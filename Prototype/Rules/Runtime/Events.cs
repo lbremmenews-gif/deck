@@ -6,7 +6,8 @@ namespace Deck.Rules
     {
         CombatStarted, RoundStarted, IntentSet, CardDrawn, CardPlayed, Damaged, Blocked, Healed, Marked,
         Taunting, Summoned, Equipped, ReactionArmed, ReactionTriggered, CurseAdded, Downed, Died,
-        PlayerEndedTurn, Warded, MonsterTurnStarted, Victory, Defeat, Shuffled, EnergyGained
+        PlayerEndedTurn, Warded,
+        ChapterStarted, RewardOffered, RewardTaken, CampStarted, CampChosen, CampRevealed, Rested, Forged, ForgeFailed, Watched, Defiled, RunWon, RunLost, MonsterTurnStarted, Victory, Defeat, Shuffled, EnergyGained
     }
 
     public enum Visibility { Public, Private, HostOnly }

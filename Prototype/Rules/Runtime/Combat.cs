@@ -25,6 +25,7 @@ namespace Deck.Rules
         public readonly List<GameEvent> Log = new List<GameEvent>();
 
         public Phase Phase { get; private set; } = Phase.NotStarted;
+        public int StrengthPercent = 100;
         public int Round { get; private set; }
         public Rng Rng => _rng;
         public Catalog Catalog => _catalog;
@@ -55,7 +56,20 @@ namespace Deck.Rules
             return hero;
         }
 
-        public CardInstance NewCard(string cardId) => new CardInstance { Id = _nextId++, Def = _catalog.Cards[cardId] };
+        public Hero AddHero(HeroState state)
+        {
+            ClassDef cls = _catalog.Classes[state.ClassId];
+            var hero = new Hero
+            {
+                Id = _nextId++, Name = cls.Name, Side = Side.Heroes, PlayerId = state.PlayerId, Class = cls,
+                MaxHp = state.MaxHp, Hp = state.Hp
+            };
+            foreach (string cardId in state.Deck) hero.DrawPile.Add(NewCard(cardId));
+            Heroes.Add(hero);
+            return hero;
+        }
+
+        public CardInstance NewCard(string cardId) => new CardInstance { Id = _nextId++, Def = _catalog.Card(cardId) };
 
         public Result Start(string encounterId)
         {
@@ -64,7 +78,7 @@ namespace Deck.Rules
             foreach (string monsterId in _catalog.Encounters[encounterId].Monsters)
             {
                 MonsterDef def = _catalog.Monsters[monsterId];
-                int hp = ScaleHp(def.Hp, Heroes.Count);
+                int hp = ScaleHp(def.Hp, Heroes.Count) * StrengthPercent / 100;
                 Monsters.Add(new Monster { Id = _nextId++, Name = def.Name, Side = Side.Monsters, Def = def, Hp = hp, MaxHp = hp });
             }
             foreach (Hero hero in Heroes) _rng.Shuffle(hero.DrawPile);
@@ -83,7 +97,8 @@ namespace Deck.Rules
 
         public int ScaleDamage(int baseDamage)
         {
-            return baseDamage + baseDamage * DamagePerExtraHeroPercent * (Heroes.Count - 1) / 100;
+            int scaled = baseDamage + baseDamage * DamagePerExtraHeroPercent * (Heroes.Count - 1) / 100;
+            return scaled * StrengthPercent / 100;
         }
 
         public Result Play(int playerId, int cardInstanceId, int targetId = -1)
@@ -410,6 +425,7 @@ namespace Deck.Rules
                     {
                         CardInstance curse = NewCard(effect.RefId);
                         cursed.DrawPile.Insert(_rng.Next(cursed.DrawPile.Count + 1), curse);
+                        cursed.AddedToDeck.Add(effect.RefId);
                         Emit(EventKind.CurseAdded, source.Id, target.Id, 0, "Une malédiction se glisse dans le deck de " + target.Name + ".");
                     }
                     break;

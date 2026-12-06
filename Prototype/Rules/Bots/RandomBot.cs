@@ -7,11 +7,21 @@ namespace Deck.Rules
     {
         public static void PlayTurn(Combat combat, int playerId, Rng rng)
         {
+            PlayTurn(combat, playerId, rng, (p, c, t) => combat.Play(p, c, t), p => combat.EndTurn(p));
+        }
+
+        public static void PlayTurn(Run run, int playerId, Rng rng)
+        {
+            PlayTurn(run.Combat, playerId, rng, (p, c, t) => run.Play(p, c, t), p => run.EndTurn(p));
+        }
+
+        public static void PlayTurn(Combat combat, int playerId, Rng rng, System.Func<int, int, int, Result> play, System.Func<int, Result> endTurn)
+        {
             Hero hero = combat.HeroOf(playerId);
             while (combat.Phase == Phase.PlayerTurn && hero != null && !hero.Downed && !hero.EndedTurn)
             {
                 var options = new List<(CardInstance card, Unit target)>();
-                foreach (CardInstance card in hero.Hand.Where(c => c.Def.Playable && c.Def.Cost <= hero.Energy))
+                foreach (CardInstance card in hero.Hand.Where(c => c.Def.Playable && combat.CostOf(hero, c.Def) <= hero.Energy))
                 {
                     if (card.Def.Target == TargetKind.None || card.Def.Target == TargetKind.Self)
                     {
@@ -23,11 +33,11 @@ namespace Deck.Rules
                 }
                 if (options.Count == 0)
                 {
-                    combat.EndTurn(playerId);
+                    endTurn(playerId);
                     return;
                 }
                 var pick = rng.Pick(options);
-                combat.Play(playerId, pick.card.Id, pick.target.Id);
+                play(playerId, pick.card.Id, pick.target.Id);
             }
         }
     }

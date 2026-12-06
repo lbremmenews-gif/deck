@@ -12,8 +12,88 @@ namespace Deck.Rules
             AddPriest(c);
             AddMage(c);
             AddCurses(c);
+            AddRewards(c);
             AddMonsters(c);
+            AddChapters(c);
             return c;
+        }
+
+        private static void AddRewards(Catalog c)
+        {
+            c.Add(Spell("tour_de_passe_passe", "Tour de passe-passe", "Pioche 2 cartes.", 1, TargetKind.Self, EffectDef.Of(EffectKind.Draw, 2, Selector.Self)));
+            c.Add(Spell("pluie_de_grelots", "Pluie de grelots", "4 dégâts et 1 Marque à tous les ennemis.", 2, TargetKind.None,
+                EffectDef.Of(EffectKind.Damage, 4, Selector.AllEnemies), EffectDef.Of(EffectKind.Mark, 1, Selector.AllEnemies)));
+            c.Add(Spell("coup_bas", "Coup bas", "4 dégâts, doublés si la cible est marquée.", 0, TargetKind.Enemy,
+                new EffectDef { Kind = EffectKind.Damage, Amount = 4, MarkedMultiplier = 2 }));
+            c.Add(Spell("bouffonnerie", "Bouffonnerie", "Un allié gagne 2 énergie.", 1, TargetKind.Ally, EffectDef.Of(EffectKind.GainEnergy, 2)));
+            c.Add(Creature("singe_savant", "Singe savant", "Créature : 6 PV, attaque 3 et marque à chaque attaque.", 2,
+                new CreatureDef { Hp = 6, Attack = 3, MarkEvery = 1 }));
+            c.Add(Equipment("masque_grimacant", "Masque grimaçant", "Sur un allié : chaque monstre qui l'attaque est marqué.", 1,
+                Triggered(TriggerKind.AfterAttacked, EffectDef.Of(EffectKind.Mark, 1, Selector.Attacker))));
+            c.RewardPools["bouffon"] = new List<string> { "tour_de_passe_passe", "pluie_de_grelots", "coup_bas", "bouffonnerie", "singe_savant", "masque_grimacant" };
+
+            c.Add(Spell("sanctuaire", "Sanctuaire", "8 bouclier sur un allié et 3 sur soi.", 2, TargetKind.Ally,
+                EffectDef.Of(EffectKind.Block, 8), EffectDef.Of(EffectKind.Block, 3, Selector.Self)));
+            c.Add(Spell("grace", "Grâce", "Soigne 4 PV à chaque héros.", 1, TargetKind.None, EffectDef.Of(EffectKind.Heal, 4, Selector.AllHeroes)));
+            c.Add(Spell("jugement", "Jugement", "9 dégâts, doublés si la cible est marquée.", 2, TargetKind.Enemy,
+                new EffectDef { Kind = EffectKind.Damage, Amount = 9, MarkedMultiplier = 2 }));
+            c.Add(Creature("ange_gardien", "Ange gardien", "Créature : 7 PV, provocation ; en fin de tour, soigne 2 PV à l'allié le plus blessé.", 2,
+                new CreatureDef { Hp = 7, Attack = 0, Taunt = true, Ability = Triggered(TriggerKind.TurnEnd, EffectDef.Of(EffectKind.Heal, 2, Selector.MostWoundedAlly)) }));
+            c.Add(Equipment("aureole", "Auréole", "Sur un allié : récupère 2 PV au début de chaque tour.", 1,
+                Triggered(TriggerKind.TurnStart, EffectDef.Of(EffectKind.Heal, 2, Selector.Bearer))));
+            c.Add(Reaction("martyre", "Martyre", "Sur un allié : quand il est attaqué ce tour, +8 bouclier.", 1, TargetKind.Ally,
+                Triggered(TriggerKind.Attacked, EffectDef.Of(EffectKind.Block, 8, Selector.Bearer))));
+            c.RewardPools["pretre"] = new List<string> { "sanctuaire", "grace", "jugement", "ange_gardien", "aureole", "martyre" };
+
+            c.Add(Spell("boule_de_feu", "Boule de feu", "7 dégâts à tous les ennemis.", 2, TargetKind.None, EffectDef.Of(EffectKind.Damage, 7, Selector.AllEnemies)));
+            c.Add(Spell("chaine", "Chaîne", "3 fois : 4 dégâts à un ennemi au hasard.", 1, TargetKind.None,
+                EffectDef.Of(EffectKind.Damage, 4, Selector.RandomEnemy), EffectDef.Of(EffectKind.Damage, 4, Selector.RandomEnemy), EffectDef.Of(EffectKind.Damage, 4, Selector.RandomEnemy)));
+            c.Add(Spell("concentration", "Concentration", "+1 énergie, pioche 1 carte.", 0, TargetKind.Self,
+                EffectDef.Of(EffectKind.GainEnergy, 1, Selector.Self), EffectDef.Of(EffectKind.Draw, 1, Selector.Self)));
+            c.Add(Creature("golem_de_cendre", "Golem de cendre", "Créature : 6 PV, attaque 4, ou 8 si la cible est marquée.", 2,
+                new CreatureDef { Hp = 6, Attack = 4, MarkedMultiplier = 2 }));
+            c.Add(Equipment("orbe", "Orbe", "Sur soi : au début de chaque tour, 3 dégâts à un ennemi au hasard.", 1,
+                Triggered(TriggerKind.TurnStart, EffectDef.Of(EffectKind.Damage, 3, Selector.RandomEnemy)), TargetKind.Self));
+            c.Add(Reaction("miroir", "Miroir", "Sur un allié : quand il est attaqué ce tour, 6 dégâts à l'attaquant.", 1, TargetKind.Ally,
+                Triggered(TriggerKind.AfterAttacked, EffectDef.Of(EffectKind.Damage, 6, Selector.Attacker))));
+            c.RewardPools["mage"] = new List<string> { "boule_de_feu", "chaine", "concentration", "golem_de_cendre", "orbe", "miroir" };
+
+            c.Add(Spell("tourbillon", "Tourbillon", "7 dégâts à tous les ennemis.", 2, TargetKind.None, EffectDef.Of(EffectKind.Damage, 7, Selector.AllEnemies)));
+            c.Add(Spell("cri_de_ralliement", "Cri de ralliement", "3 bouclier sur chaque héros.", 1, TargetKind.None, EffectDef.Of(EffectKind.Block, 3, Selector.AllHeroes)));
+            c.Add(Spell("execution", "Exécution", "22 dégâts.", 3, TargetKind.Enemy, EffectDef.Of(EffectKind.Damage, 22)));
+            c.Add(Creature("ours_de_combat", "Ours de combat", "Créature : 14 PV, provocation, attaque 5.", 3,
+                new CreatureDef { Hp = 14, Attack = 5, Taunt = true }));
+            c.Add(Equipment("cuirasse", "Cuirasse", "Sur un allié : +4 bouclier au début de chaque tour.", 2,
+                Triggered(TriggerKind.TurnStart, EffectDef.Of(EffectKind.Block, 4, Selector.Bearer))));
+            c.Add(Reaction("contre_attaque", "Contre-attaque", "Quand tu es attaqué ce tour : 8 dégâts à l'attaquant.", 0, TargetKind.Self,
+                Triggered(TriggerKind.AfterAttacked, EffectDef.Of(EffectKind.Damage, 8, Selector.Attacker))));
+            c.RewardPools["guerrier"] = new List<string> { "tourbillon", "cri_de_ralliement", "execution", "ours_de_combat", "cuirasse", "contre_attaque" };
+        }
+
+        private static void AddChapters(Catalog c)
+        {
+            c.Chapters.Add(new ChapterDef
+            {
+                Name = "Le Seuil", StrengthPercent = 115,
+                Nodes = new List<NodeDef>
+                {
+                    new NodeDef { Kind = NodeKind.Combat, EncounterId = "combat_1" },
+                    new NodeDef { Kind = NodeKind.Combat, EncounterId = "combat_2" },
+                    new NodeDef { Kind = NodeKind.Camp },
+                    new NodeDef { Kind = NodeKind.Boss, EncounterId = "boss_1" }
+                }
+            });
+            c.Chapters.Add(new ChapterDef
+            {
+                Name = "La Fosse", StrengthPercent = 125,
+                Nodes = new List<NodeDef>
+                {
+                    new NodeDef { Kind = NodeKind.Combat, EncounterId = "combat_2" },
+                    new NodeDef { Kind = NodeKind.Combat, EncounterId = "combat_1" },
+                    new NodeDef { Kind = NodeKind.Camp },
+                    new NodeDef { Kind = NodeKind.Boss, EncounterId = "boss_1" }
+                }
+            });
         }
 
         private static void AddWarrior(Catalog c)
@@ -98,6 +178,21 @@ namespace Deck.Rules
                 Pattern = new List<MonsterMove> { new MonsterMove { Kind = MoveKind.AttackAll, Amount = 4 }, Attack(10) }
             });
             c.Add(new EncounterDef { Id = "combat_1", Monsters = new List<string> { "rongeur", "hurleur" } });
+            c.Add(new MonsterDef
+            {
+                Id = "larve", Name = "Larve", Hp = 12,
+                Pattern = new List<MonsterMove> { Attack(5), Attack(3, 2), new MonsterMove { Kind = MoveKind.Block, Amount = 4 } }
+            });
+            c.Add(new EncounterDef { Id = "combat_2", Monsters = new List<string> { "larve", "larve", "larve" } });
+            c.Add(new MonsterDef
+            {
+                Id = "gardien", Name = "Le Gardien", Hp = 80,
+                Pattern = new List<MonsterMove>
+                {
+                    Attack(12), new MonsterMove { Kind = MoveKind.AttackAll, Amount = 6 }, new MonsterMove { Kind = MoveKind.Block, Amount = 12 }, Attack(6, 3)
+                }
+            });
+            c.Add(new EncounterDef { Id = "boss_1", Monsters = new List<string> { "gardien" } });
         }
 
         private static ClassDef Class(string id, string name, int hp, params string[] deck)

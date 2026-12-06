@@ -45,6 +45,7 @@ namespace Deck.Rules
         public readonly List<CardInstance> Hand = new List<CardInstance>();
         public readonly List<CardInstance> DiscardPile = new List<CardInstance>();
         public readonly List<CardInstance> Removed = new List<CardInstance>();
+        public readonly List<string> AddedToDeck = new List<string>();
 
         public bool Downed => Hp <= 0;
     }

@@ -75,6 +75,21 @@ namespace Deck.Rules
         public List<string> StarterDeck = new List<string>();
     }
 
+    public enum NodeKind { Combat, Camp, Boss }
+
+    public sealed class NodeDef
+    {
+        public NodeKind Kind;
+        public string EncounterId;
+    }
+
+    public sealed class ChapterDef
+    {
+        public string Name;
+        public int StrengthPercent = 100;
+        public List<NodeDef> Nodes = new List<NodeDef>();
+    }
+
     public sealed class EncounterDef
     {
         public string Id;
@@ -89,6 +104,18 @@ namespace Deck.Rules
         public readonly Dictionary<string, EncounterDef> Encounters = new Dictionary<string, EncounterDef>();
 
         public Catalog Add(CardDef card) { Cards[card.Id] = card; return this; }
+
+        public CardDef Card(string id)
+        {
+            if (Cards.TryGetValue(id, out CardDef card)) return card;
+            if (!Upgrades.IsUpgraded(id)) throw new KeyNotFoundException("Carte inconnue : " + id);
+            CardDef upgraded = Upgrades.Build(Card(id.Substring(0, id.Length - Upgrades.Suffix.Length)));
+            Cards[id] = upgraded;
+            return upgraded;
+        }
+
+        public readonly Dictionary<string, List<string>> RewardPools = new Dictionary<string, List<string>>();
+        public readonly List<ChapterDef> Chapters = new List<ChapterDef>();
         public Catalog Add(MonsterDef monster) { Monsters[monster.Id] = monster; return this; }
         public Catalog Add(ClassDef cls) { Classes[cls.Id] = cls; return this; }
         public Catalog Add(EncounterDef encounter) { Encounters[encounter.Id] = encounter; return this; }
