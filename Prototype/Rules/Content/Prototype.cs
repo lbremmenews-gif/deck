@@ -15,7 +15,20 @@ namespace Deck.Rules
             AddRewards(c);
             AddMonsters(c);
             AddChapters(c);
+            AddObjectives(c);
             return c;
+        }
+
+        private static void AddObjectives(Catalog c)
+        {
+            c.Objectives.Add(new ObjectiveDef { Id = "allie_a_terre", Kind = ObjectiveKind.AllyDowned, Points = 2, Text = "un allié tombe à 0 PV pendant un combat" });
+            c.Objectives.Add(new ObjectiveDef { Id = "equipe_affaiblie", Kind = ObjectiveKind.TeamUnderHalf, Points = 2, Text = "l'équipe finit le chapitre sous 50 % de ses PV totaux" });
+            c.Objectives.Add(new ObjectiveDef { Id = "boss_tenace", Kind = ObjectiveKind.BossLongFight, Points = 2, Text = "le boss survit au moins 6 tours" });
+            c.Objectives.Add(new ObjectiveDef { Id = "deux_maledictions", Kind = ObjectiveKind.AllyTwoCurses, Points = 2, Text = "un allié finit le chapitre avec 2 malédictions dans son deck" });
+            c.Objectives.Add(new ObjectiveDef { Id = "innocent_accuse", Kind = ObjectiveKind.InnocentTwoVotes, Points = 3, Text = "au vote, un innocent reçoit au moins 2 voix" });
+            c.Objectives.Add(new ObjectiveDef { Id = "creature_ephemere", Kind = ObjectiveKind.CreatureDiesSameTurn, Points = 1, Text = "une créature alliée meurt le tour où elle est invoquée" });
+            c.Objectives.Add(new ObjectiveDef { Id = "nuit_sans_veille", Kind = ObjectiveKind.NobodyWatches, Points = 1, Text = "personne ne choisit Veille au camp du chapitre" });
+            c.Objectives.Add(new ObjectiveDef { Id = "le_plus_soigne", Kind = ObjectiveKind.TraitorMostHealed, Points = 2, Text = "tu es le héros qui a reçu le plus de soins dans le chapitre" });
         }
 
         private static void AddRewards(Catalog c)
@@ -74,22 +87,22 @@ namespace Deck.Rules
         {
             c.Chapters.Add(new ChapterDef
             {
-                Name = "Le Seuil", StrengthPercent = 115,
+                Name = "Le Seuil", StrengthPercent = 100,
                 Nodes = new List<NodeDef>
                 {
                     new NodeDef { Kind = NodeKind.Combat, EncounterId = "combat_1" },
-                    new NodeDef { Kind = NodeKind.Combat, EncounterId = "combat_2" },
+                    new NodeDef { Kind = NodeKind.Combat, EncounterId = "combat_2_ombre" },
                     new NodeDef { Kind = NodeKind.Camp },
                     new NodeDef { Kind = NodeKind.Boss, EncounterId = "boss_1" }
                 }
             });
             c.Chapters.Add(new ChapterDef
             {
-                Name = "La Fosse", StrengthPercent = 125,
+                Name = "La Fosse", StrengthPercent = 105,
                 Nodes = new List<NodeDef>
                 {
                     new NodeDef { Kind = NodeKind.Combat, EncounterId = "combat_2" },
-                    new NodeDef { Kind = NodeKind.Combat, EncounterId = "combat_1" },
+                    new NodeDef { Kind = NodeKind.Combat, EncounterId = "combat_1_ombre" },
                     new NodeDef { Kind = NodeKind.Camp },
                     new NodeDef { Kind = NodeKind.Boss, EncounterId = "boss_1" }
                 }
@@ -162,7 +175,18 @@ namespace Deck.Rules
 
         private static void AddCurses(Catalog c)
         {
-            c.Add(new CardDef { Id = "doute", Name = "Doute", Text = "Malédiction. Injouable.", Type = CardType.Curse });
+            c.Add(new CardDef { Id = "doute", Name = "Doute", Text = "Malédiction. Injouable. Prend une place dans ta main.", Type = CardType.Curse });
+            c.Add(new CardDef
+            {
+                Id = "lourdeur", Name = "Lourdeur", Text = "Malédiction. Injouable. Si elle est encore en main en fin de tour, perds 2 PV.", Type = CardType.Curse,
+                EndOfTurnInHand = new List<EffectDef> { EffectDef.Of(EffectKind.LoseHp, 2, Selector.Self) }
+            });
+            c.Add(new CardDef
+            {
+                Id = "begaiement", Name = "Bégaiement", Text = "Malédiction. Injouable. Quand tu la pioches, perds 1 énergie.", Type = CardType.Curse,
+                OnDraw = new List<EffectDef> { EffectDef.Of(EffectKind.LoseEnergy, 1, Selector.Self) }
+            });
+            c.CurseIds.AddRange(new[] { "doute", "lourdeur", "begaiement" });
         }
 
         private static void AddMonsters(Catalog c)
@@ -189,10 +213,20 @@ namespace Deck.Rules
                 Id = "gardien", Name = "Le Gardien", Hp = 80,
                 Pattern = new List<MonsterMove>
                 {
-                    Attack(12), new MonsterMove { Kind = MoveKind.AttackAll, Amount = 6 }, new MonsterMove { Kind = MoveKind.Block, Amount = 12 }, Attack(6, 3)
+                    Attack(12), new MonsterMove { Kind = MoveKind.AttackAll, Amount = 6 }, Shadow(ShadowKind.Malefice), new MonsterMove { Kind = MoveKind.Block, Amount = 12 }, Attack(6, 3)
                 }
             });
             c.Add(new EncounterDef { Id = "boss_1", Monsters = new List<string> { "gardien" } });
+            c.Add(new MonsterDef
+            {
+                Id = "ombre", Name = "Ombre", Hp = 16, HiddenIntent = true,
+                Pattern = new List<MonsterMove>
+                {
+                    Shadow(ShadowKind.Murmure), Attack(5), Shadow(ShadowKind.Malefice), Shadow(ShadowKind.Siphon), Attack(5), Shadow(ShadowKind.FauxPas)
+                }
+            });
+            c.Add(new EncounterDef { Id = "combat_1_ombre", Monsters = new List<string> { "rongeur", "hurleur", "ombre" } });
+            c.Add(new EncounterDef { Id = "combat_2_ombre", Monsters = new List<string> { "larve", "larve", "ombre" } });
         }
 
         private static ClassDef Class(string id, string name, int hp, params string[] deck)
@@ -225,6 +259,11 @@ namespace Deck.Rules
         private static TriggeredDef Triggered(TriggerKind trigger, params EffectDef[] effects)
         {
             return new TriggeredDef { Trigger = trigger, Effects = new List<EffectDef>(effects) };
+        }
+
+        private static MonsterMove Shadow(ShadowKind kind)
+        {
+            return new MonsterMove { Kind = MoveKind.Shadow, Shadow = kind };
         }
 
         private static MonsterMove Attack(int amount, int hits = 1)

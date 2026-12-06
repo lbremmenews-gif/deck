@@ -41,6 +41,9 @@ namespace Deck.Rules
         public int Energy;
         public bool EndedTurn;
         public int SpellDiscount;
+        public int EnergyPenalty;
+        public bool Fumble;
+        public int HealingReceived;
         public readonly List<CardInstance> DrawPile = new List<CardInstance>();
         public readonly List<CardInstance> Hand = new List<CardInstance>();
         public readonly List<CardInstance> DiscardPile = new List<CardInstance>();
@@ -58,6 +61,8 @@ namespace Deck.Rules
         public int MarkEvery;
         public int MarkedMultiplier = 1;
         public int AttackCount;
+        public int SummonedRound;
+        public int DiedRound = -1;
     }
 
     public sealed class Monster : Unit
@@ -66,5 +71,6 @@ namespace Deck.Rules
         public int MoveIndex;
         public MonsterMove Intent;
         public Unit IntentTarget;
+        public Unit RedirectTo;
     }
 }

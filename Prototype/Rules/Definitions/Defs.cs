@@ -48,6 +48,8 @@ namespace Deck.Rules
         public List<EffectDef> Effects = new List<EffectDef>();
         public CreatureDef Creature;
         public TriggeredDef Ability;
+        public List<EffectDef> OnDraw = new List<EffectDef>();
+        public List<EffectDef> EndOfTurnInHand = new List<EffectDef>();
 
         public bool Playable => Type != CardType.Curse;
     }
@@ -57,6 +59,7 @@ namespace Deck.Rules
         public MoveKind Kind;
         public int Amount;
         public int Hits = 1;
+        public ShadowKind Shadow;
     }
 
     public sealed class MonsterDef
@@ -64,6 +67,7 @@ namespace Deck.Rules
         public string Id;
         public string Name;
         public int Hp;
+        public bool HiddenIntent;
         public List<MonsterMove> Pattern = new List<MonsterMove>();
     }
 
@@ -76,6 +80,16 @@ namespace Deck.Rules
     }
 
     public enum NodeKind { Combat, Camp, Boss }
+
+    public enum ObjectiveKind { AllyDowned, TeamUnderHalf, BossLongFight, AllyTwoCurses, InnocentTwoVotes, CreatureDiesSameTurn, NobodyWatches, TraitorMostHealed }
+
+    public sealed class ObjectiveDef
+    {
+        public string Id;
+        public string Text;
+        public int Points;
+        public ObjectiveKind Kind;
+    }
 
     public sealed class NodeDef
     {
@@ -116,6 +130,8 @@ namespace Deck.Rules
 
         public readonly Dictionary<string, List<string>> RewardPools = new Dictionary<string, List<string>>();
         public readonly List<ChapterDef> Chapters = new List<ChapterDef>();
+        public readonly List<string> CurseIds = new List<string>();
+        public readonly List<ObjectiveDef> Objectives = new List<ObjectiveDef>();
         public Catalog Add(MonsterDef monster) { Monsters[monster.Id] = monster; return this; }
         public Catalog Add(ClassDef cls) { Classes[cls.Id] = cls; return this; }
         public Catalog Add(EncounterDef encounter) { Encounters[encounter.Id] = encounter; return this; }

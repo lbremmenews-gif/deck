@@ -9,7 +9,7 @@ namespace Deck.Rules
         public string ClassId;
     }
 
-    public sealed class Combat
+    public sealed partial class Combat
     {
         public const int HandSize = 4;
         public const int EnergyPerTurn = 3;
@@ -115,6 +115,7 @@ namespace Deck.Rules
             if (cost > hero.Energy) return Result.Fail("Pas assez d'énergie.");
             Unit target = ResolveChosenTarget(hero, card.Def, targetId, out string error);
             if (error != null) return Result.Fail(error);
+            target = ApplyFumble(hero, card, target);
 
             hero.Energy -= cost;
             if (card.Def.Type == CardType.Spell && hero.SpellDiscount > 0) hero.SpellDiscount = 0;
@@ -213,7 +214,8 @@ namespace Deck.Rules
             {
                 hero.EndedTurn = hero.Downed;
                 if (hero.Downed) continue;
-                hero.Energy = EnergyPerTurn;
+                hero.Energy = System.Math.Max(0, EnergyPerTurn - hero.EnergyPenalty);
+                hero.EnergyPenalty = 0;
                 Draw(hero, HandSize);
             }
             foreach (Unit unit in AllUnits)
@@ -229,6 +231,7 @@ namespace Deck.Rules
             monster.Intent = pattern[monster.MoveIndex % pattern.Count];
             monster.MoveIndex++;
             monster.IntentTarget = null;
+            monster.RedirectTo = null;
             if (monster.Intent.Kind == MoveKind.Attack)
             {
                 List<Hero> standing = Heroes.Where(h => h.Alive).ToList();
@@ -240,6 +243,7 @@ namespace Deck.Rules
         public string DescribeIntent(Monster monster)
         {
             MonsterMove move = monster.Intent;
+            if (monster.Def.HiddenIntent || move.Kind == MoveKind.Shadow) return monster.Name + " prépare quelque chose (?).";
             switch (move.Kind)
             {
                 case MoveKind.Attack:
@@ -276,6 +280,8 @@ namespace Deck.Rules
             }
             foreach (Hero hero in Heroes)
             {
+                foreach (CardInstance card in hero.Hand.ToList())
+                    if (card.Def.EndOfTurnInHand.Count > 0 && hero.Alive) RunEffects(card.Def.EndOfTurnInHand, hero, hero, hero, null);
                 hero.DiscardPile.AddRange(hero.Hand);
                 hero.Hand.Clear();
             }
@@ -283,6 +289,8 @@ namespace Deck.Rules
 
             Emit(EventKind.MonsterTurnStarted, -1, -1, 0, "Les monstres agissent.");
             foreach (Monster monster in Monsters) monster.Block = 0;
+            ResolveShadows();
+            if (CheckEnd()) return;
             foreach (Monster monster in Monsters.ToList())
             {
                 if (!monster.Alive) continue;
@@ -320,8 +328,17 @@ namespace Deck.Rules
             }
         }
 
+        internal void ExecuteIntentForTest(Monster monster) => ExecuteIntent(monster);
+
         private Unit ResolveMonsterTarget(Monster monster)
         {
+            if (monster.RedirectTo != null && monster.RedirectTo.Alive)
+            {
+                Unit redirected = monster.RedirectTo;
+                monster.RedirectTo = null;
+                Emit(EventKind.ShadowStruck, -1, redirected.Id, 0, "Une ombre détourne l'attaque de " + monster.Name + " vers " + redirected.Name + ".");
+                return redirected;
+            }
             List<Unit> taunting = Heroes.Cast<Unit>().Concat(Creatures).Where(u => u.Alive && (u.Taunting || IsPermanentTaunt(u))).ToList();
             if (taunting.Count > 0)
             {
@@ -340,7 +357,8 @@ namespace Deck.Rules
             var creature = new Creature
             {
                 Id = _nextId++, Name = def.Name, Side = Side.Heroes, Owner = owner, Hp = def.Hp, MaxHp = def.Hp,
-                Attack = def.Attack, PermanentTaunt = def.Taunt, MarkEvery = def.MarkEvery, MarkedMultiplier = def.MarkedMultiplier
+                Attack = def.Attack, PermanentTaunt = def.Taunt, MarkEvery = def.MarkEvery, MarkedMultiplier = def.MarkedMultiplier,
+                SummonedRound = Round
             };
             if (def.Ability != null) creature.Attachments.Add(new Attachment { Name = def.Name, Ability = def.Ability });
             Creatures.Add(creature);
@@ -409,6 +427,7 @@ namespace Deck.Rules
                     if (!target.Alive) return;
                     int healed = System.Math.Min(effect.Amount, target.MaxHp - target.Hp);
                     target.Hp += healed;
+                    if (target is Hero healedHero) healedHero.HealingReceived += healed;
                     Emit(EventKind.Healed, source.Id, target.Id, healed, target.Name + " récupère " + healed + " PV.");
                     break;
                 case EffectKind.Mark:
@@ -438,6 +457,17 @@ namespace Deck.Rules
                 case EffectKind.Ward:
                     target.Ward += effect.Amount;
                     Emit(EventKind.Warded, source.Id, target.Id, target.Ward, target.Name + " est protégé contre le prochain mauvais sort.");
+                    break;
+                case EffectKind.LoseEnergy:
+                    if (target is Hero drained)
+                    {
+                        int lost = System.Math.Min(effect.Amount, drained.Energy);
+                        drained.Energy -= lost;
+                        Emit(EventKind.EnergyGained, source.Id, target.Id, -lost, target.Name + " perd " + lost + " énergie.");
+                    }
+                    break;
+                case EffectKind.LoseHp:
+                    LoseHp(source, target, effect.Amount);
                     break;
                 case EffectKind.GainEnergy:
                     if (target is Hero charged)
@@ -474,6 +504,7 @@ namespace Deck.Rules
                 else
                 {
                     Emit(EventKind.Died, source.Id, target.Id, 0, target.Name + " meurt.");
+                    if (target is Creature deadCreature) deadCreature.DiedRound = Round;
                     target.Attachments.Clear();
                 }
                 CheckEnd();
@@ -517,6 +548,7 @@ namespace Deck.Rules
                 hero.DrawPile.RemoveAt(0);
                 hero.Hand.Add(card);
                 Emit(EventKind.CardDrawn, hero.Id, card.Id, 0, hero.Name + " pioche " + card.Def.Name + ".", Visibility.Private, hero.PlayerId);
+                if (card.Def.OnDraw.Count > 0) RunEffects(card.Def.OnDraw, hero, hero, hero, null);
             }
         }
 

@@ -17,6 +17,7 @@ namespace Deck.Sim
             Catalog catalog = PrototypeContent.Build();
             RunBot.UseRandomPlay = args.Length > 3 && args[3] == "hasard";
             if (mode == "combat") Combats(catalog, players, games);
+            else if (mode == "traitre") Traitor(catalog, players, games);
             else Runs(catalog, players, games);
             return 0;
         }
@@ -83,6 +84,48 @@ namespace Deck.Sim
             for (int i = 0; i < catalog.Chapters.Count; i++)
                 Console.WriteLine("Défaites au chapitre " + (i + 1) + " : " + (100.0 * reached[i] / games).ToString("0.0") + " %");
             Console.WriteLine("Tours de combat par partie : " + ((double)rounds / games).ToString("0.0"));
+        }
+
+        private static void Traitor(Catalog catalog, int players, int games)
+        {
+            Game sample = PlayGame(catalog, players, 3, new GameBot());
+            Console.WriteLine("=== Partie d'exemple avec traître (graine 3), vue publique ===");
+            var hidden = new HashSet<EventKind> { EventKind.CardDrawn, EventKind.Shuffled, EventKind.IntentSet, EventKind.PlayerEndedTurn, EventKind.RoundStarted };
+            foreach (GameEvent e in sample.Run.Log.Where(e => e.Visibility == Visibility.Public && !hidden.Contains(e.Kind)
+                     && (e.Kind != EventKind.Damaged && e.Kind != EventKind.Blocked && e.Kind != EventKind.CardPlayed && e.Kind != EventKind.Healed && e.Kind != EventKind.Marked)))
+                Console.WriteLine(e);
+
+            Console.WriteLine();
+            Console.WriteLine("=== " + games + " parties par ligne, " + players + " joueurs, bots gloutons ===");
+            Console.WriteLine("Flair des alliés | Traître gagne | Par corruption | Démasqué au 1er vote | Corruption moyenne");
+            foreach (int skill in new[] { 20, 40, 60, 80 })
+            {
+                int traitorWins = 0, byCorruption = 0, unmaskedFirst = 0;
+                long corruption = 0;
+                for (ulong seed = 1; seed <= (ulong)games; seed++)
+                {
+                    Game g = PlayGame(catalog, players, seed, new GameBot { AllySkillPercent = skill });
+                    if (g.Winner == Winner.Traitor) traitorWins++;
+                    if (g.Corruption >= Game.CorruptionThreshold) byCorruption++;
+                    if (g.Terms.Count > 0 && g.Terms[0].Unmasked && g.Terms[0].ToChapter == 1) unmaskedFirst++;
+                    corruption += g.Corruption;
+                }
+                Console.WriteLine(skill.ToString().PadLeft(14) + " % | " + Pct(traitorWins, games).PadLeft(13) + " | " + Pct(byCorruption, games).PadLeft(14)
+                    + " | " + Pct(unmaskedFirst, games).PadLeft(19) + " | " + ((double)corruption / games).ToString("0.0"));
+            }
+        }
+
+        private static string Pct(int n, int total) => (100.0 * n / total).ToString("0") + " %";
+
+        private static Game PlayGame(Catalog catalog, int players, ulong seed, GameBot bot)
+        {
+            var setups = Enumerable.Range(0, players).Select(p => new PlayerSetup { PlayerId = p, ClassId = Classes[p] });
+            var game = new Game(catalog, seed, setups);
+            game.Start();
+            var botRng = new Rng(seed * 15485863);
+            int guard = 0;
+            while (!game.Run.Over && guard++ < 3000) bot.Step(game, botRng);
+            return game;
         }
 
         private static Run PlayRun(Catalog catalog, int players, ulong seed)

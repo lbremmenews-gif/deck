@@ -155,8 +155,11 @@ namespace Deck.Rules
             return Flush();
         }
 
+        public bool Over => Phase == RunPhase.Victory || Phase == RunPhase.Defeat;
+
         private void EndCombat()
         {
+            if (Over) return;
             foreach (Hero hero in Combat.Heroes)
             {
                 HeroState state = HeroOf(hero.PlayerId);
@@ -164,6 +167,7 @@ namespace Deck.Rules
                 state.Deck.AddRange(hero.AddedToDeck);
             }
             OnCombatEnded(Combat);
+            if (Over) return;
             if (Combat.Phase == Deck.Rules.Phase.Defeat)
             {
                 Finish(RunPhase.Defeat, "L'équipe est tombée.");
@@ -230,6 +234,7 @@ namespace Deck.Rules
             if (smothered && failedForge >= 0) Emit(EventKind.ForgeFailed, -1, 0, "La forge s'est éteinte.");
             if (CampPicks.Values.Any(p => p.Choice == CampChoice.Souiller)) Defile();
             OnCampResolved();
+            if (Over) return;
             AdvanceNode();
         }
 
@@ -283,6 +288,7 @@ namespace Deck.Rules
 
         private void Finish(RunPhase phase, string text)
         {
+            if (Over) return;
             Phase = phase;
             Emit(phase == RunPhase.Victory ? EventKind.RunWon : EventKind.RunLost, -1, 0, text);
             OnRunFinished();
@@ -342,6 +348,10 @@ namespace Deck.Rules
         }
 
         public void SetPhase(RunPhase phase) => Phase = phase;
+
+        public Result TakePending() => Flush();
+
+        public string CampLabelOf(CampChoice choice) => CampLabel(choice);
 
         public void Lose(string text) => Finish(RunPhase.Defeat, text);
     }
