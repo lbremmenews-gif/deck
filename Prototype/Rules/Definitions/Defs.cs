@@ -20,6 +20,8 @@ namespace Deck.Rules
     public sealed class TriggeredDef
     {
         public TriggerKind Trigger;
+        public bool OncePerTurn;
+        public int OnlyIfHpBelow;
         public List<EffectDef> Effects = new List<EffectDef>();
     }
 
@@ -30,6 +32,9 @@ namespace Deck.Rules
         public int Hp;
         public int Attack;
         public bool Taunt;
+        public int MarkEvery;
+        public int MarkedMultiplier = 1;
+        public TriggeredDef Ability;
     }
 
     public sealed class CardDef

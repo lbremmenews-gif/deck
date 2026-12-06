@@ -6,9 +6,9 @@ namespace Deck.Rules
 
     public enum Selector { ChosenTarget, Self, AllEnemies, AllHeroes, Attacker, Bearer, MostWoundedAlly, RandomEnemy }
 
-    public enum EffectKind { Damage, Block, Heal, Mark, DamagePerMark, Taunt, AddCurse, Draw, GainEnergy }
+    public enum EffectKind { Damage, Block, Heal, Mark, DamagePerMark, Taunt, AddCurse, Draw, GainEnergy, SpellDiscount, Ward }
 
-    public enum TriggerKind { TurnStart, Attacked, AfterAttacked }
+    public enum TriggerKind { TurnStart, TurnEnd, Attacked, AfterAttacked, DealtDamage }
 
     public enum MoveKind { Attack, AttackAll, Block }
 

@@ -120,7 +120,7 @@ namespace Deck.Rules.Tests
                 combat.EndTurn(0);
                 combat.EndTurn(1);
                 Assert.Equal(60, other.Hp);
-                Assert.Equal(59, warrior.Hp);
+                Assert.Equal(60 - (combat.ScaleDamage(5) - 4), warrior.Hp);
                 return;
             }
             Assert.Fail("Aucune graine ne cible l'autre héros.");
@@ -147,7 +147,7 @@ namespace Deck.Rules.Tests
             Monster monster = combat.Monsters[0];
             combat.Play(0, hero.Hand[0].Id, monster.Id);
             combat.Play(0, hero.Hand[0].Id, monster.Id);
-            combat.Play(0, Card(hero, "detonation").Id, monster.Id);
+            combat.Play(0, Card(hero, "detonation").Id);
             Assert.Equal(100 - 6 - 12, monster.Hp);
             Assert.Equal(0, monster.Marks);
         }
@@ -204,6 +204,7 @@ namespace Deck.Rules.Tests
             Hero b = combat.AddHero(1, "guerrier", 1);
             b.Hp = 0;
             combat.Start("fragile");
+            combat.Monsters[0].Hp = 5;
             Assert.True(b.EndedTurn);
             GiveHand(combat, a, "taille");
             combat.Play(0, Card(a, "taille").Id, combat.Monsters[0].Id);

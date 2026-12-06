@@ -18,23 +18,27 @@ namespace Deck.Sim
 
             int wins = 0;
             int rounds = 0;
+            double hpLost = 0;
             for (ulong seed = 1; seed <= (ulong)games; seed++)
             {
                 Combat combat = Run(catalog, players, seed);
                 if (combat.Phase == Phase.Victory) wins++;
                 rounds += combat.Round;
+                hpLost += 1.0 - (double)combat.Heroes.Sum(h => h.Hp) / combat.Heroes.Sum(h => h.MaxHp);
             }
             Console.WriteLine();
             Console.WriteLine("=== " + games + " parties, bots au hasard, " + players + " joueur(s) ===");
             Console.WriteLine("Victoires : " + (100.0 * wins / games).ToString("0.0") + " %");
             Console.WriteLine("Tours moyens : " + ((double)rounds / games).ToString("0.0"));
+            Console.WriteLine("PV perdus en moyenne : " + (100.0 * hpLost / games).ToString("0") + " %");
             return 0;
         }
 
         private static Combat Run(Catalog catalog, int players, ulong seed)
         {
             var combat = new Combat(catalog, seed);
-            for (int p = 0; p < players; p++) combat.AddHero(p, "guerrier");
+            string[] classes = { "guerrier", "bouffon", "pretre", "mage" };
+            for (int p = 0; p < players; p++) combat.AddHero(p, classes[p]);
             combat.Start("combat_1");
             var botRng = new Rng(seed * 7919);
             while (!combat.Over && combat.Round < 50)

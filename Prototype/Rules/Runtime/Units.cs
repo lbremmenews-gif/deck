@@ -14,6 +14,7 @@ namespace Deck.Rules
         public string Name;
         public TriggeredDef Ability;
         public bool IsReaction;
+        public bool UsedThisTurn;
     }
 
     public abstract class Unit
@@ -26,6 +27,7 @@ namespace Deck.Rules
         public int Block;
         public int Marks;
         public bool Taunting;
+        public int Ward;
         public readonly List<Attachment> Attachments = new List<Attachment>();
 
         public bool Alive => Hp > 0;
@@ -38,6 +40,7 @@ namespace Deck.Rules
         public ClassDef Class;
         public int Energy;
         public bool EndedTurn;
+        public int SpellDiscount;
         public readonly List<CardInstance> DrawPile = new List<CardInstance>();
         public readonly List<CardInstance> Hand = new List<CardInstance>();
         public readonly List<CardInstance> DiscardPile = new List<CardInstance>();
@@ -51,6 +54,9 @@ namespace Deck.Rules
         public Hero Owner;
         public int Attack;
         public bool PermanentTaunt;
+        public int MarkEvery;
+        public int MarkedMultiplier = 1;
+        public int AttackCount;
     }
 
     public sealed class Monster : Unit

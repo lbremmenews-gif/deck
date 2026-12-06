@@ -27,6 +27,7 @@ namespace Deck.Rules
         public Phase Phase { get; private set; } = Phase.NotStarted;
         public int Round { get; private set; }
         public Rng Rng => _rng;
+        public Catalog Catalog => _catalog;
         public bool Over => Phase == Phase.Victory || Phase == Phase.Defeat;
 
         public Combat(Catalog catalog, ulong seed)
@@ -63,12 +64,26 @@ namespace Deck.Rules
             foreach (string monsterId in _catalog.Encounters[encounterId].Monsters)
             {
                 MonsterDef def = _catalog.Monsters[monsterId];
-                Monsters.Add(new Monster { Id = _nextId++, Name = def.Name, Side = Side.Monsters, Def = def, Hp = def.Hp, MaxHp = def.Hp });
+                int hp = ScaleHp(def.Hp, Heroes.Count);
+                Monsters.Add(new Monster { Id = _nextId++, Name = def.Name, Side = Side.Monsters, Def = def, Hp = hp, MaxHp = hp });
             }
             foreach (Hero hero in Heroes) _rng.Shuffle(hero.DrawPile);
             Emit(EventKind.CombatStarted, -1, -1, 0, "Le combat commence.");
             StartPlayerTurn();
             return Flush();
+        }
+
+        public static int ScaleHp(int baseHp, int heroes)
+        {
+            return baseHp + baseHp * HpPerExtraHeroPercent * (heroes - 1) / 100;
+        }
+
+        public const int HpPerExtraHeroPercent = 70;
+        public const int DamagePerExtraHeroPercent = 30;
+
+        public int ScaleDamage(int baseDamage)
+        {
+            return baseDamage + baseDamage * DamagePerExtraHeroPercent * (Heroes.Count - 1) / 100;
         }
 
         public Result Play(int playerId, int cardInstanceId, int targetId = -1)
@@ -81,15 +96,17 @@ namespace Deck.Rules
             CardInstance card = hero.Hand.FirstOrDefault(c => c.Id == cardInstanceId);
             if (card == null) return Result.Fail("Cette carte n'est pas dans ta main.");
             if (!card.Def.Playable) return Result.Fail("Cette carte ne peut pas être jouée.");
-            if (card.Def.Cost > hero.Energy) return Result.Fail("Pas assez d'énergie.");
+            int cost = CostOf(hero, card.Def);
+            if (cost > hero.Energy) return Result.Fail("Pas assez d'énergie.");
             Unit target = ResolveChosenTarget(hero, card.Def, targetId, out string error);
             if (error != null) return Result.Fail(error);
 
-            hero.Energy -= card.Def.Cost;
+            hero.Energy -= cost;
+            if (card.Def.Type == CardType.Spell && hero.SpellDiscount > 0) hero.SpellDiscount = 0;
             hero.Hand.Remove(card);
             bool stays = card.Def.Type == CardType.Creature || card.Def.Type == CardType.Equipment;
             (stays ? hero.Removed : hero.DiscardPile).Add(card);
-            Emit(EventKind.CardPlayed, hero.Id, target?.Id ?? -1, card.Def.Cost,
+            Emit(EventKind.CardPlayed, hero.Id, target?.Id ?? -1, cost,
                 hero.Name + " joue " + card.Def.Name + (target != null && target != hero ? " sur " + target.Name : "") + ".");
 
             switch (card.Def.Type)
@@ -102,8 +119,8 @@ namespace Deck.Rules
                     Emit(EventKind.Equipped, hero.Id, target.Id, 0, card.Def.Name + " est attaché à " + target.Name + ".");
                     break;
                 case CardType.Reaction:
-                    hero.Attachments.Add(new Attachment { Name = card.Def.Name, Ability = card.Def.Ability, IsReaction = true });
-                    Emit(EventKind.ReactionArmed, hero.Id, hero.Id, 0, hero.Name + " prépare " + card.Def.Name + ".");
+                    if (card.Def.Ability != null) target.Attachments.Add(new Attachment { Name = card.Def.Name, Ability = card.Def.Ability, IsReaction = true });
+                    Emit(EventKind.ReactionArmed, hero.Id, target.Id, 0, hero.Name + " prépare " + card.Def.Name + (target != hero ? " sur " + target.Name : "") + ".");
                     break;
             }
             RunEffects(card.Def.Effects, hero, hero, target, null);
@@ -129,6 +146,13 @@ namespace Deck.Rules
             foreach (Hero hero in Heroes) hero.EndedTurn = true;
             RunMonsterTurn();
             return Flush();
+        }
+
+        public int CostOf(Hero hero, CardDef def)
+        {
+            int cost = def.Cost;
+            if (def.Type == CardType.Spell) cost -= hero.SpellDiscount;
+            return cost < 0 ? 0 : cost;
         }
 
         public bool IsValidTarget(Hero hero, CardDef def, Unit target)
@@ -177,6 +201,8 @@ namespace Deck.Rules
                 hero.Energy = EnergyPerTurn;
                 Draw(hero, HandSize);
             }
+            foreach (Unit unit in AllUnits)
+                foreach (Attachment attachment in unit.Attachments) attachment.UsedThisTurn = false;
             foreach (Unit unit in Heroes.Cast<Unit>().Concat(Creatures).Where(u => u.Alive).ToList())
                 Fire(unit, TriggerKind.TurnStart, null);
             foreach (Monster monster in Monsters.Where(m => m.Alive)) ChooseIntent(monster);
@@ -193,32 +219,45 @@ namespace Deck.Rules
                 List<Hero> standing = Heroes.Where(h => h.Alive).ToList();
                 if (standing.Count > 0) monster.IntentTarget = _rng.Pick(standing);
             }
-            Emit(EventKind.IntentSet, monster.Id, monster.IntentTarget?.Id ?? -1, monster.Intent.Amount, DescribeIntent(monster));
+            Emit(EventKind.IntentSet, monster.Id, monster.IntentTarget?.Id ?? -1, ScaleDamage(monster.Intent.Amount), DescribeIntent(monster));
         }
 
-        public static string DescribeIntent(Monster monster)
+        public string DescribeIntent(Monster monster)
         {
             MonsterMove move = monster.Intent;
             switch (move.Kind)
             {
                 case MoveKind.Attack:
-                    return monster.Name + " va attaquer " + (monster.IntentTarget?.Name ?? "?") + " (" + move.Amount + (move.Hits > 1 ? " x" + move.Hits : "") + ").";
+                    return monster.Name + " va attaquer " + (monster.IntentTarget?.Name ?? "?") + " (" + ScaleDamage(move.Amount) + (move.Hits > 1 ? " x" + move.Hits : "") + ").";
                 case MoveKind.AttackAll:
-                    return monster.Name + " va attaquer tout le monde (" + move.Amount + ").";
+                    return monster.Name + " va attaquer tout le monde (" + ScaleDamage(move.Amount) + ").";
                 default:
-                    return monster.Name + " va se protéger (" + move.Amount + ").";
+                    return monster.Name + " va se protéger (" + ScaleDamage(move.Amount) + ").";
             }
         }
 
         private void RunMonsterTurn()
         {
             Phase = Phase.MonsterTurn;
-            foreach (Creature creature in Creatures.Where(c => c.Alive).ToList())
+            foreach (Unit unit in Heroes.Cast<Unit>().Concat(Creatures).Where(u => u.Alive).ToList())
+            {
+                Fire(unit, TriggerKind.TurnEnd, null);
+                if (Over) return;
+            }
+            foreach (Creature creature in Creatures.Where(c => c.Alive && c.Attack > 0).ToList())
             {
                 List<Monster> targets = Monsters.Where(m => m.Alive).ToList();
                 if (targets.Count == 0) break;
                 Monster target = _rng.Pick(targets);
-                DealDamage(creature, target, creature.Attack, true);
+                int damage = target.Marks > 0 ? creature.Attack * creature.MarkedMultiplier : creature.Attack;
+                creature.AttackCount++;
+                DealDamage(creature, target, damage, true);
+                if (Over) return;
+                if (creature.MarkEvery > 0 && creature.AttackCount % creature.MarkEvery == 0 && target.Alive)
+                {
+                    target.Marks++;
+                    Emit(EventKind.Marked, creature.Id, target.Id, target.Marks, target.Name + " est marqué (" + target.Marks + ").");
+                }
             }
             foreach (Hero hero in Heroes)
             {
@@ -235,7 +274,11 @@ namespace Deck.Rules
                 ExecuteIntent(monster);
                 if (CheckEnd()) return;
             }
-            foreach (Unit unit in Heroes.Cast<Unit>().Concat(Creatures)) unit.Attachments.RemoveAll(a => a.IsReaction);
+            foreach (Unit unit in Heroes.Cast<Unit>().Concat(Creatures))
+            {
+                unit.Attachments.RemoveAll(a => a.IsReaction);
+                unit.Ward = 0;
+            }
             StartPlayerTurn();
         }
 
@@ -249,15 +292,15 @@ namespace Deck.Rules
                     {
                         Unit target = ResolveMonsterTarget(monster);
                         if (target == null) return;
-                        DealDamage(monster, target, move.Amount, true);
+                        DealDamage(monster, target, ScaleDamage(move.Amount), true);
                     }
                     break;
                 case MoveKind.AttackAll:
                     foreach (Unit target in Heroes.Cast<Unit>().Concat(Creatures).Where(u => u.Alive).ToList())
-                        if (monster.Alive) DealDamage(monster, target, move.Amount, true);
+                        if (monster.Alive) DealDamage(monster, target, ScaleDamage(move.Amount), true);
                     break;
                 case MoveKind.Block:
-                    GainBlock(monster, monster, move.Amount);
+                    GainBlock(monster, monster, ScaleDamage(move.Amount));
                     break;
             }
         }
@@ -282,8 +325,9 @@ namespace Deck.Rules
             var creature = new Creature
             {
                 Id = _nextId++, Name = def.Name, Side = Side.Heroes, Owner = owner, Hp = def.Hp, MaxHp = def.Hp,
-                Attack = def.Attack, PermanentTaunt = def.Taunt
+                Attack = def.Attack, PermanentTaunt = def.Taunt, MarkEvery = def.MarkEvery, MarkedMultiplier = def.MarkedMultiplier
             };
+            if (def.Ability != null) creature.Attachments.Add(new Attachment { Name = def.Name, Ability = def.Ability });
             Creatures.Add(creature);
             Emit(EventKind.Summoned, owner.Id, creature.Id, def.Hp, owner.Name + " invoque " + def.Name + ".");
         }
@@ -335,6 +379,7 @@ namespace Deck.Rules
                         if (effect.ConsumeMark) target.Marks--;
                     }
                     DealDamage(source, target, amount, false);
+                    if (caster != null && !Over) Fire(caster, TriggerKind.DealtDamage, target);
                     break;
                 case EffectKind.DamagePerMark:
                     if (!target.Alive || target.Marks == 0) return;
@@ -370,6 +415,13 @@ namespace Deck.Rules
                     break;
                 case EffectKind.Draw:
                     if (target is Hero drawer) Draw(drawer, effect.Amount);
+                    break;
+                case EffectKind.SpellDiscount:
+                    if (target is Hero discounted) discounted.SpellDiscount = effect.Amount;
+                    break;
+                case EffectKind.Ward:
+                    target.Ward += effect.Amount;
+                    Emit(EventKind.Warded, source.Id, target.Id, target.Ward, target.Name + " est protégé contre le prochain mauvais sort.");
                     break;
                 case EffectKind.GainEnergy:
                     if (target is Hero charged)
@@ -420,6 +472,10 @@ namespace Deck.Rules
         {
             foreach (Attachment attachment in bearer.Attachments.Where(a => a.Ability != null && a.Ability.Trigger == trigger).ToList())
             {
+                if (!bearer.Alive || Over) return;
+                if (attachment.Ability.OncePerTurn && attachment.UsedThisTurn) continue;
+                if (attachment.Ability.OnlyIfHpBelow > 0 && bearer.Hp >= attachment.Ability.OnlyIfHpBelow) continue;
+                attachment.UsedThisTurn = true;
                 if (attachment.IsReaction)
                 {
                     bearer.Attachments.Remove(attachment);
