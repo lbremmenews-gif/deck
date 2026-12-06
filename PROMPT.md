@@ -69,9 +69,15 @@ Fin de partie
 * Le traître en place gagne si la corruption atteint le seuil ou si toute l'équipe meurt.
 * Écran de fin qui révèle tout : qui était traître et quand, les sabotages, les objectifs réussis. C'est un moment fait pour être partagé.
 
-Univers
-* Dans l'esprit de Slay the Spire : fantasy sombre, étrange, un peu inquiétante, avec de l'humour. Mais un univers, des personnages et un style visuel propres : aucune copie de leurs personnages, monstres, cartes ou de leur style graphique, aucun clin d'œil à des personnes réelles, des créateurs ou des marques.
-* Jeu en 2D : cartes illustrées, personnages et monstres en 2D animés, fonds peints, carte du chapitre.
+Univers et direction artistique
+* La structure de jeu vient de Slay the Spire, mais l'univers doit être complètement barré : absurde, surréaliste, dérangeant et drôle à la fois. Des créatures qui n'ont aucun sens, des lieux impossibles, une logique de rêve (ou de cauchemar). Le joueur doit se demander « mais qu'est-ce que je regarde ? » et avoir envie de le montrer à quelqu'un.
+* Mes inspirations visuelles :
+  * Sol Cesto (jeu vidéo) : son ambiance et son étrangeté
+  * le Tarot, en particulier le Tarot de Marseille : arcanes, symboles, cadres, numéros en chiffres romains, composition frontale et naïve, couleurs en aplats
+  * les shorts de la chaîne YouTube Boiled One (https://www.youtube.com/@BoiledOneReal/shorts) : dessins à l'encre noire et au fusain, créatures grotesques et inquiétantes, horreur surréaliste
+* Ce sont des inspirations, pas des modèles à copier : un univers, des personnages et un style visuel propres. Aucune copie des personnages, monstres, cartes ou du style graphique de Slay the Spire, de Sol Cesto ou de Boiled One. Ne mets jamais le nom d'un artiste, d'une chaîne ou d'un jeu dans un prompt Higgsfield : décris plutôt les qualités visuelles (trait d'encre, texture du fusain, papier, aplats, composition). Aucun clin d'œil à des personnes réelles, des créateurs ou des marques.
+* Le Tarot peut structurer le jeu lui-même : les cartes ressemblent à des arcanes, chaque classe a son arcane (par exemple le Bouffon et Le Mat, le Mage et Le Bateleur, le Prêtre et Le Pape, le Guerrier et Le Chariot), le traître est lié à un arcane caché (Le Diable, La Lune), les chapitres et les boss peuvent être des arcanes majeurs déformés. Le Tarot de Marseille ancien est libre de droits, mais on crée nos propres illustrations.
+* Jeu en 2D : cartes illustrées, personnages et monstres en 2D animés, fonds dessinés, carte du chapitre. Le côté dessiné à la main doit se sentir même en mouvement (trait qui bouge légèrement, grain du papier, animation un peu saccadée assumée).
 
 
 Phase 0 : installe et vérifie tes outils (autonome)
@@ -91,13 +97,16 @@ Fais des recherches sur le web (WebSearch et WebFetch, pas Chrome) sur deux fami
 
 Pour chaque jeu, note : la prémisse, la boucle de jeu, la progression, la durée d'une partie, ce qui le rend « clipable » sur TikTok, Shorts et Twitch, les ventes et avis si disponibles, et ce que les joueurs critiquent.
 Pour les jeux de déduction, regarde en plus : comment ils gèrent les infos secrètes, comment le traître sabote sans se faire griller tout de suite, ce qui rend les parties tendues et drôles, et ce qui casse le jeu (un joueur qui quitte, des parties trop longues, un traître trop facile à trouver).
+Étudie aussi mes inspirations visuelles (voir « Univers et direction artistique ») : Sol Cesto, l'iconographie du Tarot de Marseille, et les shorts de la chaîne Boiled One. Si YouTube ne s'ouvre pas avec WebFetch, passe par WebSearch (articles, interviews, descriptions). Note ce qui rend chacun marquant : le trait, la palette, la composition, le type d'étrangeté, ce qui fait peur et ce qui fait rire. Écris-le dans PreProd/Research/inspirations.md.
 Déduis-en la recette pour notre jeu : ce qui rend viral, ce qui fait rejouer, et les pièges à éviter. Écris la synthèse dans PreProd/Research/tendance.md.
 
 
 Phase 2 : trois univers, puis STOP
-Les règles du jeu sont fixées plus haut. Ce que tu proposes ici, c'est l'univers et l'identité du jeu. Imagine trois univers originaux, dans l'esprit de Slay the Spire mais pas des copies. Contraintes :
+Les règles du jeu sont fixées plus haut. Ce que tu proposes ici, c'est l'univers et l'identité du jeu. Imagine trois univers originaux, complètement barrés, nourris par mes inspirations (Tarot, encre et fusain, étrangeté à la Sol Cesto) mais sans les copier. Contraintes :
 
 * compréhensible en trois secondes de clip, avec un titre court et percutant
+* barré pour de vrai : pas de la fantasy classique avec un filtre bizarre, mais une logique absurde assumée jusque dans les règles (noms des cartes, monstres, lieux, raison de la trahison)
+* une place pour le Tarot dans l'univers (les arcanes, la divination, le destin, le hasard)
 * un ton qui mélange tension et humour : le traître doit être drôle à jouer et drôle à démasquer
 * une raison dans l'univers pour laquelle un des héros trahit le groupe
 * les 4 classes (Bouffon, Prêtre, Mage, Guerrier) réinterprétées dans cet univers, avec un look reconnaissable en silhouette
@@ -331,7 +340,7 @@ La skill new-unity-project ne crée pas de code de gameplay : c'est à toi. Code
 
 Phase 5 : direction artistique avec Higgsfield, puis STOP
 1. Rédige ArtDirection/bible.md.
-2. Moodboard : trois directions artistiques nettement différentes, de 6 à 8 images chacune, dans ArtDirection/moodboard/. Pour chaque direction, montre au moins : un héros, un monstre, une carte complète avec son cadre, un fond de combat. Chaque direction doit rester lisible en combat et réalisable en 2D animée.
+2. Moodboard : trois directions artistiques nettement différentes, de 6 à 8 images chacune, dans ArtDirection/moodboard/. Toutes partent de mes inspirations, mais chacune pousse un curseur différent. Par exemple : encre noire pure sur papier avec une seule couleur d'accent ; fusain grisé et sale, presque de l'horreur ; Tarot gravé avec des aplats de couleurs anciennes. Pour chaque direction, montre au moins : un héros, un monstre, une carte complète avec son cadre d'arcane, un fond de combat. Chaque direction doit rester lisible en combat et réalisable en 2D animée.
 3. Logo : trois ou quatre pistes par direction (Nano Banana Pro ou GPT Image, qui gèrent bien le texte).
 4. Montre-moi les trois directions avec ta recommandation argumentée, ainsi que l'état de la greybox (capture ou courte description).
 
