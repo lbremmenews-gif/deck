@@ -184,14 +184,14 @@ namespace Deck.UI
             Place(lt.rectTransform, 1758, 342, 260, 34);
             var rows = new List<(string picto, string name)>
             {
-                ("picto_epee", "Combat"), ("picto_crane", "Élite"), ("picto_inconnu", "Mystère"), ("picto_coeur", "Carole Hotel"), ("picto_couronne", "Gardien")
+                ("picto_epee", "Combat"), ("picto_crane", "Élite"), ("picto_inconnu", "Mystère"), ("picto_coeur", "Carole Hotel"), ("picto_oeil", "Gardien")
             };
             if (f.map.secretRevealed && !string.IsNullOrEmpty(f.map.secretName)) rows.Add(("etape_zone_secrete", f.map.secretName));
             for (int i = 0; i < rows.Count; i++)
             {
                 float y = 404f + i * 56f;
                 Image pi = Img(parent, rows[i].picto, "Légende " + rows[i].name);
-                Place(pi.rectTransform, 1674, y, 34, rows[i].picto == "picto_couronne" ? 28 : 34);
+                Place(pi.rectTransform, 1674, y, 34, rows[i].picto == "picto_oeil" ? 22 : 34);
                 TextMeshProUGUI nt = Txt(parent, rows[i].name, 21, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 PlaceTL(nt.rectTransform, 1710, y - 16, 176, 32);
                 nt.enableAutoSizing = true; nt.fontSizeMin = 13; nt.fontSizeMax = 21;

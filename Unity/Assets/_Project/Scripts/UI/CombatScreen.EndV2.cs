@@ -46,7 +46,7 @@ namespace Deck.UI
         /// <summary>Le ruban de fin (combat gagné, partie finie) : titre, phrase en italique, languette « suite ».</summary>
         private void EndIntro(string title, Color tint, string line, Action next)
         {
-            SceneVeil(0.74f);
+            SceneVeil(0.9f);
             TitleRibbon(title, 300, 680, 80, tint, UiKit.Ink, 44);
             TextMeshProUGUI t = Txt(_phase, line, 26, UiKit.Cream, false, TextAlignmentOptions.Top);
             PlaceTL(t.rectTransform, 360, 372, 1200, 200);
@@ -108,6 +108,7 @@ namespace Deck.UI
             KitButton(_phase, "bouton_creme", "PASSER", 1620, 995, 240, 70, 26, UiKit.Ink, () => PlayFlow(FK.SkipReward));
             TextMeshProUGUI note = Txt(_phase, "Les autres choisissent en même temps. Personne ne voit ta carte.", 20, UiKit.Cream, false);
             Place(note.rectTransform, 960, 998, 1000, 32);
+            _bottomNotes.Add(note);
         }
 
         /// <summary>Le récapitulatif du combat (le même pour tous) : une entrée par héros, dégâts qui comptent jusqu'à leur valeur.</summary>
@@ -259,6 +260,7 @@ namespace Deck.UI
             TextMeshProUGUI stats = Txt(_phase, "Chapitres franchis : " + o.chaptersCleared + "    ·    Délivrances : " + o.exorcisms + "    ·    Erreurs du tribunal : " + o.wrongVerdicts,
                 19, CountGrey, false, TextAlignmentOptions.MidlineLeft);
             PlaceTL(stats.rectTransform, 432, 998, 900, 32);
+            _bottomNotes.Add(stats);
             if (_seats.LocalSeats)
                 KitButton(_phase, "bouton_jaune", "REJOUER", 1530, 1015, 300, 70, 26, UiKit.Ink, () => NewGameRequested?.Invoke());
             KitButton(_phase, "bouton_creme", "QUITTER", 1790, 1015, 180, 70, 22, UiKit.Ink, QuitToTitle);

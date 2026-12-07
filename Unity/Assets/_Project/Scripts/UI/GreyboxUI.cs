@@ -13,7 +13,7 @@ namespace Deck.UI
     /// et son journal, et ne fait qu'émettre des intentions : elle ne connaît ni le moteur ni le réseau.
     /// Le même écran sert au mode test local et au jeu en réseau.
     /// </summary>
-    public sealed class GreyboxUI : MonoBehaviour
+    public sealed partial class GreyboxUI : MonoBehaviour
     {
         public event Action<PlayerIntent> IntentChosen;
         public event Action<int> SeatChosen;
@@ -574,32 +574,7 @@ namespace Deck.UI
             UiKit.Clear(_overlay);
             PlayerView v = _view;
             if (v == null || !v.isTraitor || v.over || _revealSeen.Contains(v.playerId) || _cinema == CinemaState.Playing) return;
-            RectTransform dim = UiKit.Panel("Voile", _overlay, new Color(0.08f, 0.07f, 0.10f, 0.82f));
-            UiKit.Stretch(dim);
-            dim.GetComponent<UnityEngine.UI.Image>().raycastTarget = true;
-            RectTransform box = UiKit.Panel("Carte du possédé", _overlay, UiKit.Cream);
-            UiKit.Anchor(box, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-330, -395), new Vector2(330, 395));
-            UiKit.Column(box, 14, 28).childAlignment = TextAnchor.UpperCenter;
-            var col = box.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
-            col.childForceExpandWidth = false;
-            col.childControlWidth = true;
-            RectTransform pic = UiKit.Rect("Image", box);
-            var ple = pic.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
-            ple.preferredWidth = 380;
-            ple.preferredHeight = 570;
-            var img = pic.gameObject.AddComponent<UnityEngine.UI.RawImage>();
-            img.raycastTarget = false;
-            if (_art != null)
-            {
-                img.texture = _art.possede;
-                if (_art.cardInk != null) img.material = _art.cardInk;
-            }
-            TextMeshProUGUI t = UiKit.Text(box, TraitorRevealText, 26, UiKit.Ink, FontStyles.Italic);
-            t.alignment = TextAlignmentOptions.Center;
-            t.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredWidth = 580;
-            int p = v.playerId;
-            UiKit.Button(box, "J'accepte", () => MarkRevealSeen(p), true, true, 56, 24)
-                .GetComponent<UnityEngine.UI.LayoutElement>().preferredWidth = 260;
+            DrawRevealV2(v.playerId);
         }
 
         private void ClearSelection()

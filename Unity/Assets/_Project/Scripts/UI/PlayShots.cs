@@ -70,6 +70,14 @@ namespace Deck.UI
         private IEnumerator FullGame()
         {
             ArcanaAuthority auth = _c.Authority;
+            {
+                int first = auth.Players.First(p => auth.IsPossessed(p));
+                _c.SelectSeat(first);
+                yield return Settle(1.5f);
+                _c.Ui.SkipCinematic();
+                yield return Settle(1.2f);
+                yield return Shot(v2 + "unity_possession.png");
+            }
             foreach (int p in auth.Players) _c.Ui.MarkRevealSeen(p);
             int possessed = auth.Players.First(p => auth.IsPossessed(p));
             int loyal = auth.Players.First(p => p != possessed);
