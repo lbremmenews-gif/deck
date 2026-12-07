@@ -1,0 +1,79 @@
+# Melchisedec : les effets visuels du combat à deck
+
+Version du 7 décembre 2026. Remplace la liste de l'ancien système.
+
+Deux registres, décidés par Loïc : les **cartes** sont en tarot minimaliste (gros trait noir tremblé, aplats, papier crème) ; les **effets et animations** sont à l'encre et au fusain, sur papier, avec une animation saccadée à 8 images par seconde.
+
+## 1. Comment le moteur demande un effet
+
+Chaque événement du combat porte une clé `Vfx`.
+
+- Pour une carte jouée (`CardPlayed`) et pour les dégâts qu'elle fait, la clé est **l'identifiant de la carte** (`langue`, `babiole`, `bucher`…). L'affichage retrouve la famille de l'effet avec le plan de jeu de la carte (`Archetype`) et son type (`Kind`), donnés par le catalogue. Une carte peut ensuite recevoir son effet sur mesure sans toucher aux règles.
+- Pour un effet de règle, la clé est fixe (liste en section 3).
+
+## 2. Les familles d'effets des cartes
+
+Une famille par plan de jeu. Douze familles suffisent pour 112 cartes ; les légendaires ont en plus leur effet à elles (section 4).
+
+| Classe | Plan de jeu (`Archetype`) | Effet | Couleur |
+|---|---|---|---|
+| Crapaud | `carapace` | Des plaques d'encre épaisse se posent en écailles autour du héros, une par tranche de 5 d'Armure. Quand il frappe avec, les plaques partent d'un bloc vers la cible et le papier se gondole sous le choc. | bleu cobalt |
+| Crapaud | `entaille` | Un trait de plume rapide en travers de la cible, qui reste comme une rature. Chaque Entaille ajoute une rature ; chaque coup suivant les fait saigner d'encre rouge. | vermillon |
+| Crapaud | `riposte` | Des pointes de fusain hérissent la silhouette du héros. Quand un ange se pique, la pointe casse et l'éclat lui revient. | noir, éclat blanc |
+| Rat | `babioles` | Un petit objet dessiné (clou, dé, bouton) traverse l'écran en trois images et claque. En rafale, ils laissent des traînées qui se croisent. | ocre |
+| Rat | `enchainement` | Un compteur de traits (bâtons comptés par cinq) se remplit au-dessus du Rat à chaque carte ; le Final les efface tous d'un seul geste vers la cible. | ocre, puis blanc |
+| Rat | `gage` | Un sceau de cire tombe sur l'ennemi et grossit. Une jauge fine sous sa barre de vie monte à la rencontre des PV. | or terni |
+| Hibou | `veille` | La carte gardée brûle à petit feu dans la main : une auréole de fusain qui s'épaissit à chaque tour. Quand elle part, l'auréole part avec elle. | sauge, puis blanc |
+| Hibou | `benediction` | Un fil d'encre claire part du Hibou vers l'allié, et une plume se pose sur lui. Le fil reste visible une seconde : toute la table voit qui a aidé qui. | crème, or |
+| Hibou | `aveu` | Une bouche s'ouvre dans la tache de l'ennemi et laisse couler une ligne d'écriture illisible. Chaque héros qui frappe ensuite reçoit une goutte de cette encre en armure. | violet pâle |
+| Serpent | `mue` | La carte se plisse comme une peau, se détache du papier et tombe en cendre. La cendre s'accumule en bas de l'écran pendant le combat. | gris, braise orange |
+| Serpent | `brulure` | Le papier roussit sous l'ennemi ; le bord de la brûlure avance d'un cran à chaque tour, puis recule. | orange, noir |
+| Serpent | `alambic` | Des bulles d'encre montent le long de la silhouette du Serpent ; l'énergie gagnée s'allume comme une veilleuse. | vert, jaune |
+| Toutes | `accord` | Un fil d'encre relie les deux joueurs concernés pendant tout l'effet. | crème |
+| Toutes | `louche` | Le même effet que la famille que la carte imite, avec une seule différence : pendant deux images, le trait bave. Assez discret pour être raté, assez net pour qu'on puisse le revoir en vidéo. | — |
+
+## 3. Les effets de règle
+
+| Clé | Quand | Effet |
+|---|---|---|
+| `marque_epee`, `marque_baton`, `marque_coupe`, `marque_denier` | Un Présage est posé | L'enseigne se dessine sur la roue de l'ennemi ; le quartier s'allume quand le seuil est atteint. |
+| `grand_arcane` | Les quatre Présages sont au seuil | Arrêt sur image. Les quatre enseignes se rejoignent au centre, une grande carte d'arcane se retourne plein écran, puis déflagration : l'encre de tout l'écran est aspirée vers l'ennemi et recrachée. Le papier reste blanc une demi-seconde. |
+| `grand_arcane_echo` | Les autres ennemis en prennent la moitié | Onde d'encre qui traverse le rang. |
+| `saisie` | Le Gage dépasse les PV | Le sceau de cire se referme sur l'ennemi comme un cachet, et on le range dans un tiroir dessiné. |
+| `burn_tick`, `epidemie`, `combustion` | La Brûlure ronge | Le bord roussi avance, des trous apparaissent dans la silhouette. |
+| `aveu_armure` | Un Aveu protège un héros | La goutte d'encre violette vient se poser sur lui. |
+| `langue` | Langue Collante | Une langue d'encre rose tient l'ennemi ; tant qu'elle est là, les coups des autres laissent une double trace. |
+| `relais` | Une Attaque est jouée deux fois | L'image du coup se dédouble, décalée de deux images. |
+| `decoction` | Les coups d'un allié posent des Brûlures | Ses traits deviennent orange pour le tour. |
+| `passe` | Le Grelot change de main | La carte vole d'une main à l'autre en tintant ; elle grossit à vue d'œil. |
+| `ruse` | Une carte se joue toute seule | Elle sort de la défausse par le coin, comme tirée par un fil. |
+| `mue` | Une carte est Muée | Voir la famille `mue`. |
+| `armure`, `soin`, `force`, `energie`, `pouvoir`, `sape`, `affaibli`, `provocation`, `veillee`, `resurrection` | Effets courants | Petits effets courts, une demi-seconde, toujours sur la silhouette concernée. |
+| `coup_ange` | Un ange frappe | L'œil de l'ange s'ouvre grand, un trait part de la pupille. |
+| `verrues` | Un ange se pique | Voir la famille `riposte`. |
+| `etourdi`, `purge`, `parasite`, `stigmate` | Malus | Étoiles au fusain ; gomme qui efface la roue ; tache qui se colle à une carte ; croix rouge sur une carte. |
+| `voix_murmure`, `voix_fauxpas`, `voix_parjure`, `voix_grippe`, `voix_stigmate` | Une Voix (possédé ou monstre) | L'écran s'assombrit sur les bords, une bouche sans visage s'ouvre au centre et la phrase s'écrit toute seule. Jamais d'origine visible : l'effet part du centre de l'écran, pas d'un joueur. |
+| `mort`, `chute`, `victoire`, `defaite`, `devore`, `main_basse`, `tapage` | Fins et cartes louches | L'ange se froisse comme une feuille ; le héros tombe hors du cadre ; les Présages sont avalés par une tache. |
+
+## 4. Les légendaires : un moment à elles
+
+| Carte | Effet |
+|---|---|
+| VII · Le Chariot | Deux roues d'encre traversent l'écran ; une roue de plus par allié qui a frappé avant. |
+| Séisme | Le papier se déchire à l'horizontale sous tous les ennemis. |
+| Carapace Éternelle | Les plaques d'armure cessent de tomber : elles se soudent en une coquille dessinée d'un seul trait. |
+| 0 · Le Mat | Un petit chien d'encre suit le Rat et mord un ennemi à chaque carte. |
+| Éventail | La Babiole se déploie en éventail de traits. |
+| Le Grelot | Voir `passe`. Le tintement monte d'un ton à chaque passage. |
+| Le Pompon | Le sceau de cire éclate et ses morceaux frappent. |
+| V · Le Pape | La main du Hibou s'entoure d'un cadre doré : plus rien n'en sort. |
+| Dies Irae | Une colonne de texte tombe du haut de l'écran sur chaque ennemi ; double colonne sur ceux qui ont avoué. |
+| Miracle | Une veilleuse s'allume devant chaque joueur en même temps. |
+| I · Le Bateleur | La première carte du tour laisse un double fantôme qui la rejoue. |
+| Bûcher des Vanités | Toute la cendre accumulée en bas de l'écran depuis le début du combat se soulève et retombe en feu. Plus on a Mué, plus le feu est haut. |
+| Déluge de Feu | Autant de vagues que d'énergie dépensée, de gauche à droite. |
+| Épidémie | Toutes les brûlures de l'écran avancent d'un coup. |
+
+## 5. Montrer qui a fait quoi
+
+Un combo réussi doit créditer celui qui a fait la passe autant que celui qui frappe. Quand un bonus vient d'un autre joueur (Entaille, Langue Collante, Décoction, Force donnée, Relais), le chiffre de dégâts s'affiche en deux parties : la part de la carte, puis « +12 grâce au Crapaud » dans sa couleur. C'est satisfaisant pour le passeur, et c'est une information de plus pour le tribunal.

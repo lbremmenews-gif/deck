@@ -690,7 +690,7 @@
   // Le Greffier : il tient le registre du Paradis et raye les noms.
   function clerk(ctx, P) {
     P = CUR = P || Z; const live = P.t ? 1 : 0, arm = 0.05 * Math.sin(P.t * 10) * live * (1 - P.act) - 0.55 * P.an + 0.5 * P.st, GREY = '#45424d';
-    card(ctx, 191, 'VIII', 'LE GREFFIER', '#f1e7cf', r => {
+    card(ctx, 191, 'IV', 'LE GREFFIER', '#f1e7cf', r => {
       fan(ctx, r, 206, 400, 160, 222, 4, 120, 168, 25, [CREAM], 5);
       fan(ctx, r, 306, 400, 20, -42, 4, 120, 168, 25, [CREAM], 5);
       // auréole carrée, robe, tête à un œil
@@ -727,7 +727,7 @@
   // La Voix sans Bouche : une robe vide, des rubans de paroles, et un œil qui n'est pas à elle.
   function voice(ctx, P) {
     P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 7 * Math.sin(P.t * 1.8) * live - 10 * P.an, GREY = '#45424d', ext = 0.55 + 0.45 * P.act + 0.1 * P.an;
-    card(ctx, 199, 'XVIII', 'LA VOIX', '#f1e7cf', r => {
+    card(ctx, 199, 'XVII', 'LA VOIX', '#f1e7cf', r => {
       rays(ctx, r, 256, 290, 120, 176 + 20 * P.act, 204 + 28 * P.act, 18, CREAM, P.act > 0.5 ? RED : YELLOW, 2.5);
       ctx.save(); ctx.translate(0, bob);
       ring(ctx, r, 256, 262, 112, 112, 92, 92, YELLOW, 6);
