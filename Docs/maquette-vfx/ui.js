@@ -187,7 +187,7 @@
     }
   }
 
-  window.inkUI = { titleScene: (c, t, o) => titleScene(c, t, o), edgeTab: (c, r, s, y, f, i, l) => edgeTab(c, r, s, y, f, i, l), heroWash: (c, cls) => heroWash(c, cls), heroTile: (c, r, cls, x, y, w, h, st, tag, tf) => heroTile(c, r, cls, x, y, w, h, st, tag, tf), classSign: classSign, topBar: (c, o) => topBar(c, o), mapIcon: (c, r, x, y, k) => mapIcon(c, r, x, y, k), deckIcon: (c, r, x, y, k, n) => deckIcon(c, r, x, y, k, n), glyph, glyphs: Object.keys(G), cardFrame, cardFace, cardBack, energyOrb, pile, button, hpBar, badge, intent, decor, text, at, CLASS };
+  window.inkUI = { traceColor: c => TRACE[c], crayon: (c, seed, pts, col, w) => crayon(c, seed, pts, col, w), titleScene: (c, t, o) => titleScene(c, t, o), edgeTab: (c, r, s, y, f, i, l) => edgeTab(c, r, s, y, f, i, l), heroWash: (c, cls) => heroWash(c, cls), heroTile: (c, r, cls, x, y, w, h, st, tag, tf) => heroTile(c, r, cls, x, y, w, h, st, tag, tf), classSign: classSign, topBar: (c, o) => topBar(c, o), mapIcon: (c, r, x, y, k) => mapIcon(c, r, x, y, k), deckIcon: (c, r, x, y, k, n) => deckIcon(c, r, x, y, k, n), glyph, glyphs: Object.keys(G), cardFrame, cardFace, cardBack, energyOrb, pile, button, hpBar, badge, intent, decor, text, at, CLASS };
 
   // ---------- maquette complète de l'écran de combat (1920 x 1080) ----------
   window.drawCombatMock = function (ctx, paperImg, opt) {
@@ -1144,7 +1144,19 @@
     edgeTab(ctx, r, -1, 950, RED, 'retour');
   };
   // Carte du chapitre : une feuille au milieu, on monte du bas vers le haut ; les étapes sont de petites icônes sans étiquette, la légende est à droite.
-  window.drawMapMock2 = function (ctx, paperImg, place) {
+  // Les tracés des joueurs sur la carte : un trait de craie grasse, à la couleur de la classe (le jaune du Hibou est foncé pour se lire sur le papier).
+  const TRACE = { rat: RED, crapaud: GREEN, hibou: '#d49a16', serpent: BLUE };
+  function crayon(ctx, seed, pts, color, w) {
+    const rr = K.rnd(seed), P = [], cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
+    for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)], n = Math.max(2, Math.round(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 4));
+      for (let k = 0; k < n; k++) P.push([cr(p0[0], p1[0], p2[0], p3[0], k / n), cr(p0[1], p1[1], p2[1], p3[1], k / n)]); }
+    P.push(pts[pts.length - 1]);
+    ctx.save(); ctx.fillStyle = color; ctx.globalAlpha = 0.82;
+    P.forEach(q => { if (rr() < 0.04) return; const k = w / 2 * (0.78 + rr() * 0.44); ctx.beginPath(); ctx.ellipse(q[0] + (rr() - 0.5) * 2.4, q[1] + (rr() - 0.5) * 2.4, k, k, 0, 0, 7); ctx.fill(); });
+    ctx.restore();
+  }
+  function crayonArrow(ctx, seed, a, b, color, w) { const an = Math.atan2(b[1] - a[1], b[0] - a[0]); [0.5, -0.5].forEach((d, i) => crayon(ctx, seed + i, [b, [b[0] - 26 * Math.cos(an + d), b[1] - 26 * Math.sin(an + d)]], color, w)); }
+  window.drawMapMock2 = function (ctx, paperImg, place, opt) {
     place = place || 'jardin'; const r = K.rnd(991);
     const CH = { echelle: ['I', 'L\'ÉCHELLE', 'LA FABRIQUE DE NUAGES'], firmament: ['II', 'LE FIRMAMENT', 'LE MUR DE GLACE'], jardin: ['III', 'LE JARDIN', 'AGARTHA'], mer: ['IV', 'LA MER DE VERRE', 'LE TRIANGLE'], cite: ['V', 'LA CITÉ AUX DOUZE PORTES', 'LA TREIZIÈME PORTE'], salem: ['VI', 'SALEM', 'LE HANGAR'] }[place];
     if (paperImg) ctx.drawImage(paperImg, 0, 0, 1920, 1080);
@@ -1162,6 +1174,17 @@
     const done = { '0,0,1,0': 1 }, open = { '1,0,2,0': 1, '1,0,2,1': 1 };
     links.forEach(l => { const a = pos(l[0], l[1]), b = pos(l[2], l[3]), key = l.join(','), n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 24);
       for (let k = 2; k < n - 1; k++) { const u = k / n, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u; if (done[key]) K.blob(ctx, r, x, y, 6, 6, RED, 2.5); else if (open[key]) K.blob(ctx, r, x, y, 5.5, 5.5, YELLOW, 2.5); else K.blob(ctx, r, x, y, 3, 3, INK, 0); } });
+    if (opt && opt.trace) {
+      // chacun propose son chemin, à sa couleur : les traits passent sous les étapes, pour qu'on puisse toujours cliquer dessus
+      const at = (i, j, dx, dy) => { const q = pos(i, j); return [q[0] + (dx || 0), q[1] + (dy || 0)]; };
+      const mine = [at(1, 0, 14, -44), at(2, 1, -34, 30), at(2, 1, -52, -10), at(3, 0, 40, 30), at(3, 0, 46, -30), at(4, 0, 50, 26), at(4, 0, 60, -30), at(5, 0, -40, 66)];
+      crayon(ctx, 1201, mine, TRACE.rat, 9); crayonArrow(ctx, 1202, mine[mine.length - 2], mine[mine.length - 1], TRACE.rat, 9);
+      const toad = [at(1, 0, -30, -40), at(2, 0, 44, 26), at(2, 0, 50, -24), at(3, 0, -44, 20), at(3, 0, -52, -30), at(4, 1, -40, 36), at(4, 1, -30, -40), at(5, 0, 30, 70)];
+      crayon(ctx, 1211, toad, TRACE.crapaud, 9); crayonArrow(ctx, 1212, toad[toad.length - 2], toad[toad.length - 1], TRACE.crapaud, 9);
+      // le Serpent entoure le mystère du haut ; le Hibou barre l'élite
+      { const q = pos(4, 2), c = []; for (let k = 0; k <= 14; k++) { const a = -1.2 + k / 14 * 6.9; c.push([q[0] + Math.cos(a) * (58 + k * 0.6), q[1] + Math.sin(a) * (50 + k * 0.5)]); } crayon(ctx, 1221, c, TRACE.serpent, 8); }
+      { const q = pos(3, 1); crayon(ctx, 1231, [[q[0] - 56, q[1] - 50], [q[0] + 52, q[1] + 54]], TRACE.hibou, 9); crayon(ctx, 1232, [[q[0] + 54, q[1] - 52], [q[0] - 50, q[1] + 50]], TRACE.hibou, 9); }
+    }
     const pic = { depart: 'fleche', combat: 'epee', inconnu: 'inconnu', hotel: 'coeur', elite: 'crane', boss: 'couronne' };
     rows.forEach((c, i) => c.forEach((kind, j) => { const p = pos(i, j), big = kind === 'boss', rad = big ? 60 : 38, here = i === 1 && j === 0, can = i === 2 && j < 2, past = i === 0;
       if (can) K.rays(ctx, r, p[0], p[1], rad + 4, rad + 18, rad + 26, 18, YELLOW, YELLOW, 2.5);
@@ -1183,6 +1206,15 @@
     text(ctx, 'CHOISISSEZ', 174, 340, 22, { spacing: 4 }); text(ctx, 'LE CHEMIN', 174, 370, 22, { spacing: 4 });
     text(ctx, 'Clique une étape qui brille.', 174, 416, 18, { plain: 1 }); text(ctx, 'Égalité : le sort décide.', 174, 442, 18, { plain: 1 });
     text(ctx, 'Votes : 2 / 4', 174, 488, 22, {});
+    if (opt && opt.trace) {
+      // sous le panneau du vote : comment tracer, et la couleur de chacun
+      K.shape(ctx, r, [[34, 556], [314, 552], [318, 800], [30, 804]], CREAM, 5);
+      text(ctx, 'PROPOSE UN CHEMIN', 174, 592, 17, { spacing: 2 });
+      text(ctx, 'Maintiens le clic et dessine.', 174, 630, 18, { plain: 1 }); text(ctx, 'Clic droit : efface tes traits.', 174, 656, 18, { plain: 1 });
+      ['rat', 'crapaud', 'hibou', 'serpent'].forEach((c, i) => { const x = 66 + (i % 2) * 138, y = 712 + Math.floor(i / 2) * 50; classBadge(ctx, K.rnd(1240 + i), c, x, y, 0.9); crayon(ctx, 1250 + i, [[x + 28, y + 3], [x + 56, y - 4], [x + 88, y + 2]], TRACE[c], 8); });
+      // le crayon suit la souris, à ma couleur
+      ctx.save(); ctx.translate(852, 236); ctx.rotate(0.6); K.shape(ctx, r, [[-7, -52], [7, -52], [7, 8], [0, 24], [-7, 8]], TRACE.rat, 3.5); K.shape(ctx, r, [[-7, -52], [7, -52], [7, -40], [-7, -40]], CREAM, 3); K.shape(ctx, r, [[-4, 14], [4, 14], [0, 24]], INK, 0); ctx.restore();
+    }
   };
 
   // ---------- maquette : carte du chapitre ----------

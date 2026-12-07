@@ -202,6 +202,18 @@ Fin d'un combat perdu ou gagné, fin de partie : la scène reste, assombrie ; un
 
 La table à plusieurs : c'est l'écran du choix du personnage, avec en plus en haut à gauche le code de la table et la liste des joueurs (voir `personnage_rat.png`). Pas d'autre écran de table.
 
+### Tracer sur la carte du chapitre (7 décembre, 19 h 20)
+
+Demande de Loïc : chaque joueur dessine sur la carte, à une couleur qui lui est propre, pour proposer un chemin. Maquette : `ArtDirection/interface-v2/carte_traces.png` (`node mockshot2.js <sortie.png> carte_traces`).
+
+- **Couleur** : celle de la classe. Rat `#c2412b`, Crapaud `#4f7d55`, Hibou `#d49a16` (jaune foncé, pour se lire sur le papier), Serpent `#2b4f8f`.
+- **Règles** (`Deck.Rules.Flow`) : `IntentKind.MapDraw = 16` avec `pts = x0, y0, x1, y1…` et `IntentKind.MapErase = 17` (`a = 1` : seulement le dernier trait). Côté Unity : `PlayerIntent.MapDraw(joueur, points)` (les points voyagent dans `s1`) et `PlayerIntent.Flow(joueur, MapErase)`. Acceptés à toute phase de la partie. Huit traits au plus par joueur (le plus vieux part), quarante points au plus par trait (l'hôte allège). On n'efface que les siens. Tout part quand on change de chapitre.
+- **Vue** : `flow.map.strokes` = liste de `{ player, classId, pts }`, la même pour tous, dans l'ordre où ils ont été faits. Les points sont dans le repère 1920 × 1080 de la carte, le même que `flow.map.nodes[i].x / y` (ces deux champs donnent maintenant la position de la carte v2 : le départ en bas, le gardien en haut).
+- **À l'écran** : on maintient le clic gauche sur la feuille (ailleurs que sur une étape) et on dessine ; le trait se voit tout de suite chez soi, et part à l'hôte au relâchement (un point tous les 12 px environ suffit). Clic droit sur la feuille : efface mes traits. Les traits passent au-dessus des pointillés et sous les étapes, qui restent cliquables. Le curseur devient le crayon de ma classe (`Art/UI/crayon_<classe>.png`, 40 × 100, pointe au point 20 × 96).
+- **Dessin du trait** : la pastille `Art/UI/trait_pastille.png` (blanche, 24 × 24) teintée à la couleur du joueur, posée tous les 4 px le long du trait lissé, à 9 px de large, opacité 0,82, avec un écart de ± 1 px au hasard (graine fixe par trait pour que ça ne grouille pas).
+- **Panneau** : sous « CHOISISSEZ LE CHEMIN », un papier (30..318 × 552..804) : « PROPOSE UN CHEMIN », « Maintiens le clic et dessine. », « Clic droit : efface tes traits. », puis l'écusson de chaque joueur suivi d'un petit trait à sa couleur.
+- **Robots** : avant de voter, chaque robot trace son plan (deux étapes devant lui) puis vote pour ; il efface son ancien trait à l'étape suivante.
+
 ### Le Fez (7 décembre, 19 h)
 
 Événement unique voulu par Loïc (règles : fil combat, `Catalog.Events["fez"]`). Maquette du vote : `ArtDirection/interface-v2/fez.png`. Les cinq porteurs : `fez_porteurs.png`.
