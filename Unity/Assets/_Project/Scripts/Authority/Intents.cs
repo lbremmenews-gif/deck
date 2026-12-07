@@ -1,0 +1,36 @@
+using System;
+
+namespace Deck.Authority
+{
+    /// <summary>Ce qu'un joueur demande à l'hôte. L'hôte valide tout : une intention n'est qu'une demande.</summary>
+    public enum IntentKind
+    {
+        PlayCard = 0,       // A = carte (instance), B = cible (unité, -1 si aucune)
+        EndTurn = 1,
+        TakeReward = 2,     // S1 = carte proposée, S2 = carte du deck remplacée
+        SkipReward = 3,
+        UpgradeReward = 4,  // S1 = carte du deck à améliorer
+        ChoosePath = 5,     // A = index du chemin
+        ChooseEvent = 6,    // A = index de l'option
+        ChooseCamp = 7,     // A = CampChoice, S1 = carte à forger
+        UsePower = 8,       // A = ShadowKind, B = héros visé (unité), C = monstre (Murmure)
+        Vote = 9            // A = joueur soupçonné
+    }
+
+    [Serializable]
+    public sealed class PlayerIntent
+    {
+        public int playerId;
+        public int kind;
+        public int a = -1;
+        public int b = -1;
+        public int c = -1;
+        public string s1 = "";
+        public string s2 = "";
+
+        public IntentKind Kind => (IntentKind)kind;
+
+        public static PlayerIntent Of(int playerId, IntentKind kind, int a = -1, int b = -1, int c = -1, string s1 = "", string s2 = "")
+            => new PlayerIntent { playerId = playerId, kind = (int)kind, a = a, b = b, c = c, s1 = s1 ?? "", s2 = s2 ?? "" };
+    }
+}

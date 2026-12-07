@@ -1,0 +1,144 @@
+using System;
+using System.Collections.Generic;
+
+namespace Deck.Authority
+{
+    // Ce que l'hôte envoie à UN joueur. Tout est construit pour ce joueur seulement :
+    // sa main, son deck, ses offres, son rôle. Jamais ceux des autres.
+    // Champs publics et listes : sérialisable tel quel (JsonUtility).
+
+    [Serializable]
+    public sealed class CardView
+    {
+        public int instanceId;
+        public string cardId;
+        public string name;
+        public string text;
+        public int cost;
+        public bool playable;
+        public int targetKind; // 0 aucune, 1 ennemi, 2 allié, 3 soi
+        public List<int> validTargets = new List<int>();
+    }
+
+    [Serializable]
+    public sealed class UnitView
+    {
+        public int id;
+        public int playerId = -1;
+        public string name;
+        public int hp;
+        public int maxHp;
+        public int block;
+        public int marks;
+        public bool alive;
+        public bool taunting;
+        public bool endedTurn;
+        public string intent = "";
+        public string owner = "";
+    }
+
+    [Serializable]
+    public sealed class DeckCardView
+    {
+        public string cardId;
+        public string name;
+        public string text;
+        public bool replaceable;
+        public bool upgradable;
+        public bool forgeable;
+    }
+
+    [Serializable]
+    public sealed class OfferView
+    {
+        public string cardId;
+        public string name;
+        public string text;
+        public int cost;
+    }
+
+    [Serializable]
+    public sealed class OptionView
+    {
+        public int index;
+        public string label;
+        public string text = "";
+        public bool allowed = true;
+    }
+
+    [Serializable]
+    public sealed class SeatView
+    {
+        public int playerId;
+        public string className;
+        public bool repenti;
+    }
+
+    [Serializable]
+    public sealed class PlayerView
+    {
+        public int playerId = -1;
+        public string className = "";
+        public string phase = "";
+        public string phaseLabel = "";
+        public int chapter;
+        public string chapterName = "";
+        public int round;
+        public int corruption;
+        public int corruptionThreshold;
+        public bool over;
+        public string winner = "";
+
+        public bool isTraitor;
+        public bool repenti;
+        public List<SeatView> seats = new List<SeatView>();
+
+        public int myUnitId = -1;
+        public int energy;
+        public bool endedTurn;
+        public bool downed;
+        public List<UnitView> heroes = new List<UnitView>();
+        public List<UnitView> creatures = new List<UnitView>();
+        public List<UnitView> monsters = new List<UnitView>();
+        public List<CardView> hand = new List<CardView>();
+
+        public List<DeckCardView> deck = new List<DeckCardView>();
+        public int hp;
+        public int maxHp;
+
+        public bool rewardPending;
+        public List<OfferView> rewardOffers = new List<OfferView>();
+
+        public bool pathPending;
+        public List<OptionView> pathOptions = new List<OptionView>();
+
+        public bool eventPending;
+        public string eventTitle = "";
+        public string eventText = "";
+        public List<OptionView> eventOptions = new List<OptionView>();
+
+        public bool campPending;
+        public List<OptionView> campOptions = new List<OptionView>();
+
+        public bool votePending;
+        public List<OptionView> voteCandidates = new List<OptionView>();
+
+        // Rempli seulement pour le traître, pendant un combat.
+        public int traitorCharges;
+        public bool canUsePower;
+        public List<OptionView> powers = new List<OptionView>();
+    }
+
+    [Serializable]
+    public sealed class EventLine
+    {
+        public string kind;
+        public string text;
+    }
+
+    [Serializable]
+    public sealed class EventBatch
+    {
+        public List<EventLine> lines = new List<EventLine>();
+    }
+}
