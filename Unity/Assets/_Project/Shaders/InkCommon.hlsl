@@ -80,10 +80,12 @@ float3 InkPaperColor(float2 p, float2 pixel)
 // Tache d'encre : bord déchiqueté, doigts capillaires. edge > 0 à l'intérieur.
 float InkBlot(float2 p, float radius, float seed, out float edge)
 {
-    float a = atan2(p.y, p.x), d = length(p);
+    float d = length(p);
     float2 w = p * 2.2 + seed;
     float warp = InkFbm(w + InkFbm(w * 2.0) * 1.5);
-    float fingers = pow(InkNoise(float2(a * 5.0 + seed, seed * 3.0)), 2.0) * 0.38 + InkNoise(float2(a * 17.0, d * 3.0 + seed)) * 0.10;
+    // Bruit lu sur un cercle (direction) plutôt que sur l angle : pas de couture à gauche, là où atan2 saute de -pi à +pi.
+    float2 dir = p / max(d, 1e-4);
+    float fingers = pow(InkNoise(dir * 5.0 + float2(seed, seed * 3.0)), 2.0) * 0.38 + InkNoise(dir * 17.0 + float2(d * 3.0 + seed, 0.0)) * 0.10;
     float r = radius * (0.62 + fingers + warp * 0.45);
     edge = r - d;
     return InkStep(0.0, 0.012, edge);

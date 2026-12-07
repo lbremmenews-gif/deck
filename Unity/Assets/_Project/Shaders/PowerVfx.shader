@@ -10,6 +10,7 @@ Shader "Deck/PowerVfx"
         [Enum(Derriere,0,Devant,1)] _Layer ("Couche", Float) = 0
         _T ("Temps de l'effet", Range(0, 4)) = 0
         _Seed ("Graine", Float) = 0
+        _Extent ("Marge du carré (1 = effet bord à bord)", Range(1, 2)) = 1
     }
     SubShader
     {
@@ -29,6 +30,10 @@ Shader "Deck/PowerVfx"
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Varyings { float4 positionCS : SV_POSITION; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
+
+            CBUFFER_START(UnityPerMaterial)
+                float _Extent;
+            CBUFFER_END
 
             UNITY_INSTANCING_BUFFER_START(Props)
                 UNITY_DEFINE_INSTANCED_PROP(float, _Effect)
@@ -203,7 +208,11 @@ Shader "Deck/PowerVfx"
                 float t = UNITY_ACCESS_INSTANCED_PROP(Props, _T);
                 float seed = UNITY_ACCESS_INSTANCED_PROP(Props, _Seed);
 
-                float2 p = InkBoil(i.uv * 2.0 - 1.0, 6.0, 0.008);
+                // _Extent agrandit le carré sans agrandir l effet : il laisse de la marge pour que
+                // taches, rayons et spirales ne soient plus coupés net par les bords du carré.
+                float2 q = (i.uv * 2.0 - 1.0) * max(_Extent, 1.0);
+                float edge = 1.0 - smoothstep(max(_Extent, 1.0) - 0.25, max(_Extent, 1.0), max(abs(q.x), abs(q.y)));
+                float2 p = InkBoil(q, 6.0, 0.008);
                 float tooth = InkPaperTooth(p);
                 float4 back = 0, front = 0;
                 if (effect < 0.5) Claws(p, t, tooth, back, front);
@@ -213,7 +222,7 @@ Shader "Deck/PowerVfx"
 
                 float4 c = layer < 0.5 ? back : front;
                 c.rgb *= 0.92 + 0.12 * tooth; // l'encre garde le grain du papier
-                c.a = saturate(c.a);
+                c.a = saturate(c.a) * edge;
                 return half4(c);
             }
             ENDHLSL

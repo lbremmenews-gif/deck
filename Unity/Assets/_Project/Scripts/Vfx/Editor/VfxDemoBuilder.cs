@@ -15,6 +15,8 @@ namespace Deck.Vfx.Editor
         private const string Root = "Assets/_Project";
         private const string ScenePath = Root + "/Scenes/VfxDemo.unity";
         private static readonly string[] Cards = { "rat", "crapaud", "hibou", "serpent" };
+        // Le carré d effet est 1,5 fois plus grand que le repère de l effet : marge pour les bords.
+        private const float VfxExtent = 1.5f;
 
         [MenuItem("Deck/Créer la scène de démo des effets")]
         public static void Build()
@@ -37,6 +39,8 @@ namespace Deck.Vfx.Editor
             Material paper = MakeMaterial("Papier", "Deck/PaperBackground");
             Material vfx = MakeMaterial("EffetPouvoir", "Deck/PowerVfx");
             vfx.enableInstancing = true;
+            vfx.SetFloat("_Extent", VfxExtent);
+            EditorUtility.SetDirty(vfx);
 
             GameObject table = Quad("Table", paper, new Vector3(0f, 0f, 5f), new Vector3(19.2f, 5.4f, 1f), -10);
 
@@ -51,9 +55,9 @@ namespace Deck.Vfx.Editor
 
                 // Le carré d'effet fait 2,3 unités de côté ; la carte y occupe 0,8 x 1,25 de son repère [-1, 1].
                 const float size = 2.3f;
-                GameObject back = Quad("Effet derrière", vfx, Vector3.zero, new Vector3(size, size, 1f), 0, slot.transform);
+                GameObject back = Quad("Effet derrière", vfx, Vector3.zero, new Vector3(size * VfxExtent, size * VfxExtent, 1f), 0, slot.transform);
                 GameObject card = Quad("Carte", cardMat, Vector3.zero, new Vector3(size * 0.40f * 1.2f, size * 0.625f * 1.2f, 1f), 1, slot.transform);
-                GameObject front = Quad("Effet devant", vfx, Vector3.zero, new Vector3(size, size, 1f), 2, slot.transform);
+                GameObject front = Quad("Effet devant", vfx, Vector3.zero, new Vector3(size * VfxExtent, size * VfxExtent, 1f), 2, slot.transform);
 
                 var player = slot.AddComponent<PowerVfxPlayer>();
                 player.back = back.GetComponent<Renderer>();

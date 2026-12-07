@@ -114,7 +114,13 @@ namespace Deck.Vfx
             }
             Transform tr = card.transform;
             // Les décalages sont exprimés dans le repère de l'effet (demi-largeur du carré = 1).
-            float unit = back != null ? back.transform.localScale.x * 0.5f : 1f;
+            float unit = 1f;
+            if (back != null)
+            {
+                Material m = back.sharedMaterial;
+                float extent = m != null && m.HasProperty("_Extent") ? Mathf.Max(1f, m.GetFloat("_Extent")) : 1f;
+                unit = back.transform.localScale.x * 0.5f / extent;
+            }
             tr.localPosition = _restPosition + offset * unit;
             tr.localScale = _restScale * scale;
             tr.localRotation = _restRotation * Quaternion.Euler(0f, 0f, roll);
