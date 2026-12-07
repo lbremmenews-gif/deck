@@ -102,13 +102,126 @@ namespace Deck.Rules.Flow
                     }
                 case FlowPhase.Tribunal:
                     {
+                        if (v.tribunal.stage == 0) return v.tribunal.deposed ? null : Deposition(v, rng);
                         if (v.tribunal.myVote != -2) return null;
-                        if (rng.Next(3) == 0) return FlowIntent.Of(p, IntentKind.Accuse, -1);
                         List<OptionV> ok = v.tribunal.candidates.Where(o => o.allowed).ToList();
+                        if (v.clues)
+                        {
+                            int pick = Suspect(v, rng);
+                            if (pick != -2) return FlowIntent.Of(p, IntentKind.Accuse, pick);
+                        }
+                        if (rng.Next(3) == 0) return FlowIntent.Of(p, IntentKind.Accuse, -1);
                         return FlowIntent.Of(p, IntentKind.Accuse, ok[rng.Next(ok.Count)].index);
+                    }
+                case FlowPhase.Trial:
+                    {
+                        TrialV t = v.trial;
+                        if (!t.iAct || t.myPick != -2) return null;
+                        if (t.id == "tronc")
+                        {
+                            // un loyal met sa part (2 pains s'il peut) ; le possédé boude une fois sur deux, et parfois achète le bon
+                            int give = v.possessed ? (rng.Next(2) == 0 ? 0 : t.maxPick) : System.Math.Min(2, t.maxPick);
+                            if (!v.possessed && rng.Next(6) == 0) give = System.Math.Max(0, give - 1);
+                            return FlowIntent.Of(p, IntentKind.TrialAct, give);
+                        }
+                        if (t.id == "corde" && t.stage == 1)
+                            return FlowIntent.Of(p, IntentKind.TrialAct, v.possessed ? rng.Next(2) : (rng.Next(8) == 0 ? 1 : 0));
+                        return FlowIntent.Of(p, IntentKind.TrialAct, rng.Next(v.playerCount));
+                    }
+                case FlowPhase.Vigil:
+                    {
+                        VigilV g = v.vigil;
+                        if (g.ready) return null;
+                        List<int> others = Enumerable.Range(0, v.playerCount).Where(i => i != p).ToList();
+                        if (v.possessed && g.tricksLeft > 0)
+                        {
+                            int trick = rng.Next(3);
+                            return FlowIntent.Of(p, IntentKind.VigilTrick, trick, trick == 1 ? -1 : others[rng.Next(others.Count)]);
+                        }
+                        if (others.Count >= 2)
+                        {
+                            int a = others[rng.Next(others.Count)], b = others.Where(i => i != a).ElementAt(rng.Next(others.Count - 1));
+                            if (!v.possessed && g.flairsLeft > 0 && !g.flairSelf)
+                            {
+                                // le Flair va là où mes fiches hésitent encore
+                                List<int> open = others.OrderByDescending(c => Score(v, c, false)).Take(2).ToList();
+                                bool asked = v.fiches.Any(f => f.kind == 1 && ((f.a == open[0] && f.b == open[1]) || (f.a == open[1] && f.b == open[0]))) || g.asks.Any(q => q.kind == 1);
+                                return asked ? FlowIntent.Of(p, IntentKind.VigilAsk, 1, a, b) : FlowIntent.Of(p, IntentKind.VigilAsk, 1, open[0], open[1]);
+                            }
+                            if (g.flairsLeft > 0 && g.flairSelf && !v.possessed) return FlowIntent.Of(p, IntentKind.VigilAsk, 1, p, a);
+                            if (g.peseesLeft > 0) return FlowIntent.Of(p, IntentKind.VigilAsk, 0, a, b);
+                        }
+                        return FlowIntent.Of(p, IntentKind.VigilReady);
                     }
             }
             return null;
+        }
+
+        // ---------- Les indices : ce qu'un robot en fait ----------
+
+        /// Ce que dit une fiche si « c » est le possédé : positif, elle l'accuse ; négatif, elle l'innocente.
+        private static double Weigh(FicheV f, int c)
+        {
+            bool inPair = f.a == c || f.b == c;
+            switch (f.kind)
+            {
+                case 1: return f.answer == 1 ? (inPair ? 2 : -3) : (inPair ? -3 : 1.5);
+                case 0: return f.answer == 2 || !inPair ? 0 : ((f.answer == 0 ? f.a : f.b) == c ? 1 : -1);
+                default: return f.a == c && f.answer == 0 ? 1 : 0;
+            }
+        }
+
+        /// Mes fiches comptent double : je sais qu'elles sont vraies (sauf retouche). Celles des autres comptent simple,
+        /// et celle du suspect lui-même ne compte pas : s'il est possédé, il l'a écrite.
+        private static double Score(FlowView v, int c, bool withDepositions)
+        {
+            double s = 0;
+            foreach (FicheV f in v.fiches) s += 2 * Weigh(f, c);
+            if (withDepositions)
+                foreach (DepositionV d in v.tribunal.depositions)
+                {
+                    if (d.nothing || d.player == v.player || d.player == c) continue;
+                    s += Weigh(d.fiche, c);
+                }
+            if (v.register.known && v.register.cleanest == c) s -= 0.5;
+            return s;
+        }
+
+        /// Le nom à écrire au tribunal, -1 pour s'abstenir, -2 si le robot n'a rien pour décider.
+        private static int Suspect(FlowView v, Rng rng)
+        {
+            int p = v.player;
+            List<int> others = Enumerable.Range(0, v.playerCount).Where(i => i != p).ToList();
+            bool any = v.fiches.Count > 0 || v.tribunal.depositions.Any(d => !d.nothing);
+            if (!any) return -2;
+            if (v.possessed)
+            {
+                // il suit la meute : le loyal que les dépositions accusent le plus
+                var heat = others.Select(c => new { c, s = v.tribunal.depositions.Where(d => !d.nothing && d.player != c).Sum(d => Weigh(d.fiche, c)) + rng.Next(100) / 200.0 }).OrderByDescending(x => x.s).First();
+                return heat.c;
+            }
+            var ranked = others.Select(c => new { c, s = Score(v, c, true) }).OrderByDescending(x => x.s).ToList();
+            if (ranked[0].s >= 3 && ranked[0].s - ranked[1].s >= 1.5) return ranked[0].c;
+            return -1;
+        }
+
+        private static FlowIntent Deposition(FlowView v, Rng rng)
+        {
+            int p = v.player;
+            List<int> others = Enumerable.Range(0, v.playerCount).Where(i => i != p).ToList();
+            if (v.possessed)
+            {
+                // une fausse fiche : un Flair qui met deux loyaux dans le même sac (à trois : une Pesée)
+                if (others.Count >= 2 && rng.Next(4) != 0)
+                {
+                    int a = others[rng.Next(others.Count)], b = others.Where(i => i != a).ElementAt(rng.Next(others.Count - 1));
+                    return new FlowIntent { player = p, kind = (int)IntentKind.Depose, a = -2, pts = new[] { v.playerCount > 3 ? 1 : 0, a, b, v.playerCount > 3 ? 1 : rng.Next(2) } };
+                }
+                return FlowIntent.Of(p, IntentKind.Depose, -1);
+            }
+            // un loyal montre sa fiche la plus parlante : un Flair d'abord, puis le plus récent
+            FicheV best = v.fiches.OrderByDescending(f => (f.kind == 1 ? 100 : f.kind == 2 && f.answer == 0 ? 50 : 0) + f.night).FirstOrDefault();
+            return FlowIntent.Of(p, IntentKind.Depose, best == null ? -1 : best.index);
         }
 
         private static int Rank(CardV c) => c.rarity == "legendaire" ? 3 : c.rarity == "rare" ? 2 : 1;
