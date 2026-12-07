@@ -20,8 +20,14 @@ namespace Deck.UI
         public event Action NewGameRequested;
         public event Action BotsToggled;
 
-        private RectTransform _seatBar, _state, _actions, _logBox;
+        public const string TraitorRevealText = "Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisédech.";
+
+        private RectTransform _root, _seatBar, _state, _actions, _logBox, _overlay, _fxLayer;
         private TextMeshProUGUI _title, _status, _stateText, _logText;
+        private GreyboxArt _art;
+        private readonly Dictionary<string, RectTransform> _heroTiles = new Dictionary<string, RectTransform>();
+        private readonly HashSet<int> _revealSeen = new HashSet<int>();
+        private int _lastLogCount = -1, _lastLogSeat = -1;
 
         private PlayerView _view;
         private IReadOnlyList<EventLine> _log = Array.Empty<EventLine>();
@@ -42,8 +48,26 @@ namespace Deck.UI
             public string Subtitle = "";
         }
 
-        public void Build(Camera cam)
+        public void Build(Camera cam, GreyboxArt art = null)
         {
+            _art = art;
+            // Fond papier : un carré dans le monde, derrière le canevas (le shader papier est fait pour un maillage).
+            if (art != null && art.paper != null && cam != null)
+            {
+                GameObject paper = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                paper.name = "Papier";
+                if (Application.isPlaying) Destroy(paper.GetComponent<Collider>()); else DestroyImmediate(paper.GetComponent<Collider>());
+                paper.transform.SetParent(transform, false);
+                paper.transform.position = cam.transform.position + cam.transform.forward * 9f;
+                paper.transform.rotation = cam.transform.rotation;
+                float h = cam.orthographic ? cam.orthographicSize * 2f : 2f * 9f * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+                paper.transform.localScale = new Vector3(h * 16f / 9f * 1.15f, h * 1.15f, 1f);
+                var r = paper.GetComponent<MeshRenderer>();
+                r.sharedMaterial = art.paper;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
+
             var canvasGo = new GameObject("Interface greybox", typeof(RectTransform));
             canvasGo.transform.SetParent(transform, false);
             var canvas = canvasGo.AddComponent<Canvas>();
@@ -60,8 +84,9 @@ namespace Deck.UI
             scaler.matchWidthOrHeight = 0.5f;
             canvasGo.AddComponent<UnityEngine.UI.GraphicRaycaster>();
             Transform root = canvasGo.transform;
+            _root = (RectTransform)root;
 
-            RectTransform bg = UiKit.Panel("Fond", root, new Color(0.11f, 0.10f, 0.12f));
+            RectTransform bg = UiKit.Panel("Fond", root, art != null && art.paper != null ? new Color(0, 0, 0, 0) : UiKit.Cream);
             UiKit.Stretch(bg);
 
             // Barre du haut : titre, sièges, statut.
@@ -74,7 +99,8 @@ namespace Deck.UI
             _seatBar = UiKit.Rect("Sièges", top);
             UiKit.Row(_seatBar, 8);
             _seatBar.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().flexibleWidth = 1;
-            _status = UiKit.Text(top, "", 20, UiKit.ButtonSelected);
+            _title.characterSpacing = 6;
+            _status = UiKit.Text(top, "", 20, UiKit.Blue);
             _status.alignment = TextAlignmentOptions.MidlineRight;
             _status.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredWidth = 520;
 
@@ -82,7 +108,6 @@ namespace Deck.UI
             _state = UiKit.Panel("État", root, UiKit.PanelColor);
             UiKit.Anchor(_state, new Vector2(0, 0), new Vector2(0, 1), new Vector2(12, 12), new Vector2(560, -108));
             UiKit.Column(_state, 6, 16);
-            _stateText = UiKit.Text(_state, "", 21);
 
             // Centre : actions du siège.
             _actions = UiKit.Panel("Actions", root, UiKit.PanelColor);
@@ -93,17 +118,23 @@ namespace Deck.UI
             _logBox = UiKit.Panel("Journal", root, UiKit.PanelColor);
             UiKit.Anchor(_logBox, new Vector2(1, 0), new Vector2(1, 1), new Vector2(-560, 12), new Vector2(-12, -108));
             UiKit.Column(_logBox, 6, 16);
-            UiKit.Text(_logBox, "<b>Journal</b>  <size=16><color=#b3a999>(ce que ce siège a le droit de voir)</color></size>", 22);
+            UiKit.Text(_logBox, "<b>Journal</b>  <size=16><color=#6f6559>(ce que ce siège a le droit de voir)</color></size>", 22);
             _logText = UiKit.Text(_logBox, "", 18, UiKit.Paper);
             _logText.overflowMode = TextOverflowModes.Truncate;
             _logText.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().flexibleHeight = 1;
+
+            // Couches du dessus : effets de pouvoir, puis écran de révélation.
+            _fxLayer = UiKit.Rect("Effets", root);
+            UiKit.Stretch(_fxLayer);
+            _overlay = UiKit.Rect("Révélation", root);
+            UiKit.Stretch(_overlay);
         }
 
         public void SetStatus(string text, bool error)
         {
             if (_status == null) return;
             _status.text = text ?? "";
-            _status.color = error ? new Color(1f, 0.55f, 0.45f) : UiKit.ButtonSelected;
+            _status.color = error ? UiKit.Red : UiKit.Blue;
         }
 
         public void Render(PlayerView view, IReadOnlyList<EventLine> log, SeatBarInfo seats)
@@ -114,6 +145,142 @@ namespace Deck.UI
             _seats = seats ?? new SeatBarInfo();
             if (seatChanged) ClearSelection();
             Redraw();
+
+            // Cartes jouées depuis le dernier affichage de ce siège : l'effet de la classe sur la carte du héros.
+            int seat = view != null ? view.playerId : -1;
+            if (seat == _lastLogSeat && _lastLogCount >= 0 && _log.Count > _lastLogCount && Application.isPlaying)
+                foreach (EventLine l in _log.Skip(_lastLogCount))
+                    if (l.kind == "CardPlayed") PlayVfxFor(l.text);
+            _lastLogSeat = seat;
+            _lastLogCount = _log.Count;
+        }
+
+        /// <summary>Le joueur a vu (et accepté) l'écran de révélation de son rôle.</summary>
+        public void MarkRevealSeen(int playerId) { _revealSeen.Add(playerId); Redraw(); }
+
+        /// <summary>Retire les effets en cours.</summary>
+        public void ClearVfx() { if (_fxLayer != null) UiKit.Clear(_fxLayer); }
+
+        // ------------------------------------------------------------ effets de pouvoir
+
+        private void PlayVfxFor(string playedLine)
+        {
+            int cut = playedLine.IndexOf(" joue ", StringComparison.Ordinal);
+            if (cut <= 0) return;
+            string hero = playedLine.Substring(0, cut);
+            ShowVfx(hero, -1f);
+        }
+
+        /// <summary>Lance l'effet de la classe sur la carte du héros nommé ; un temps fixe (≥ 0) fige l'effet (captures).</summary>
+        public void ShowVfx(string heroName, float fixedTime)
+        {
+            if (_art == null || _art.vfx == null || !_heroTiles.TryGetValue(heroName, out RectTransform tile) || tile == null) return;
+            _art.HeroCard(heroName, out int kind);
+            if (kind < 0) return;
+            Canvas.ForceUpdateCanvases();
+            const float extent = 1.5f;
+            RectTransform fx = UiKit.Rect("Effet " + heroName, _fxLayer);
+            var img = fx.gameObject.AddComponent<UnityEngine.UI.RawImage>();
+            img.raycastTarget = false;
+            var mat = new Material(_art.vfx);
+            mat.SetFloat("_Effect", kind);
+            mat.SetFloat("_Layer", 1f);
+            mat.SetFloat("_Extent", extent);
+            mat.SetFloat("_Seed", UnityEngine.Random.value * 10f);
+            mat.SetFloat("_T", Mathf.Max(fixedTime, 0f));
+            img.material = mat;
+            // Le repère de l'effet est [-1, 1] ; la carte y occupe 0,8 de large. Le carré déborde de 1,5 pour les bords.
+            float side = tile.rect.width / 0.4f * 0.5f * extent;
+            fx.anchorMin = fx.anchorMax = new Vector2(0.5f, 0.5f);
+            fx.sizeDelta = new Vector2(side, side);
+            fx.position = tile.TransformPoint(tile.rect.center);
+            if (fixedTime < 0f && Application.isPlaying) StartCoroutine(AnimateVfx(fx.gameObject, mat));
+        }
+
+        private System.Collections.IEnumerator AnimateVfx(GameObject go, Material mat)
+        {
+            for (float t = 0f; t < 3.6f && go != null; t += Time.deltaTime)
+            {
+                mat.SetFloat("_T", t);
+                yield return null;
+            }
+            if (go != null) Destroy(go);
+            Destroy(mat);
+        }
+
+        // ------------------------------------------------------------ cartes (héros et ennemis)
+
+        private RectTransform CardTile(Transform parent, Texture2D tex, string caption, bool highlight, bool dead, float width)
+        {
+            RectTransform tile = UiKit.Rect("Carte", parent);
+            UiKit.Column(tile, 2, 0).childAlignment = TextAnchor.UpperCenter;
+            var le = tile.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+            le.preferredWidth = width;
+            le.flexibleWidth = 0;
+            RectTransform pic = UiKit.Rect("Image", tile);
+            var ple = pic.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+            ple.preferredWidth = width;
+            ple.preferredHeight = width * 1.5625f;
+            ple.flexibleWidth = 0;
+            ple.flexibleHeight = 0;
+            if (tex != null)
+            {
+                var img = pic.gameObject.AddComponent<UnityEngine.UI.RawImage>();
+                img.texture = tex;
+                img.raycastTarget = false;
+                if (_art != null && _art.cardInk != null && !dead) img.material = _art.cardInk;
+                if (dead) img.color = new Color(0.55f, 0.52f, 0.48f, 0.6f);
+            }
+            else
+            {
+                var img = pic.gameObject.AddComponent<UnityEngine.UI.Image>();
+                img.color = UiKit.ButtonColor;
+                UiKit.InkOutline(pic.gameObject);
+            }
+            if (highlight)
+            {
+                // Bandeau ocre sous la carte du siège courant.
+                RectTransform band = UiKit.Panel("Repère", tile, UiKit.Ochre);
+                band.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 8;
+            }
+            TextMeshProUGUI t = UiKit.Text(tile, caption, 15, UiKit.Ink);
+            t.alignment = TextAlignmentOptions.Top;
+            return pic;
+        }
+
+        // ------------------------------------------------------------ révélation du rôle
+
+        private void DrawOverlay()
+        {
+            UiKit.Clear(_overlay);
+            PlayerView v = _view;
+            if (v == null || !v.isTraitor || v.over || _revealSeen.Contains(v.playerId)) return;
+            RectTransform dim = UiKit.Panel("Voile", _overlay, new Color(0.08f, 0.07f, 0.10f, 0.82f));
+            UiKit.Stretch(dim);
+            dim.GetComponent<UnityEngine.UI.Image>().raycastTarget = true;
+            RectTransform box = UiKit.Panel("Carte du possédé", _overlay, UiKit.Cream);
+            UiKit.Anchor(box, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-330, -395), new Vector2(330, 395));
+            UiKit.Column(box, 14, 28).childAlignment = TextAnchor.UpperCenter;
+            var col = box.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+            col.childForceExpandWidth = false;
+            col.childControlWidth = true;
+            RectTransform pic = UiKit.Rect("Image", box);
+            var ple = pic.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();
+            ple.preferredWidth = 380;
+            ple.preferredHeight = 570;
+            var img = pic.gameObject.AddComponent<UnityEngine.UI.RawImage>();
+            img.raycastTarget = false;
+            if (_art != null)
+            {
+                img.texture = _art.possede;
+                if (_art.cardInk != null) img.material = _art.cardInk;
+            }
+            TextMeshProUGUI t = UiKit.Text(box, TraitorRevealText, 26, UiKit.Ink, FontStyles.Italic);
+            t.alignment = TextAlignmentOptions.Center;
+            t.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredWidth = 580;
+            int p = v.playerId;
+            UiKit.Button(box, "J'accepte", () => MarkRevealSeen(p), true, true, 56, 24)
+                .GetComponent<UnityEngine.UI.LayoutElement>().preferredWidth = 260;
         }
 
         private void ClearSelection()
@@ -131,6 +298,7 @@ namespace Deck.UI
             DrawState();
             DrawActions();
             DrawLog();
+            DrawOverlay();
         }
 
         // ------------------------------------------------------------ sièges
@@ -162,46 +330,91 @@ namespace Deck.UI
 
         private void DrawState()
         {
+            UiKit.Clear(_state);
+            _heroTiles.Clear();
+            _stateText = UiKit.Text(_state, "", 21);
             PlayerView v = _view;
             if (v == null) { _stateText.text = "En attente de l'hôte…"; return; }
             var sb = new StringBuilder();
             sb.Append("<size=26><b>").Append(v.className).Append("</b></size>");
-            if (v.isTraitor) sb.Append("  <color=#e0574a><b>TRAÎTRE</b></color>");
-            if (v.repenti) sb.Append("  <color=#9fd3a0>repenti</color>");
-            sb.Append("\n<color=#b3a999>Chapitre ").Append(v.chapter).Append(v.chapterName.Length > 0 ? " · " + v.chapterName : "")
+            if (v.isTraitor) sb.Append("  <color=#c2412b><b>TRAÎTRE</b></color>");
+            if (v.repenti) sb.Append("  <color=#4f7d55>repenti</color>");
+            sb.Append("\n<color=#6f6559>Chapitre ").Append(v.chapter).Append(v.chapterName.Length > 0 ? " · " + v.chapterName : "")
               .Append("\nPhase : ").Append(v.phaseLabel).Append(v.round > 0 && v.phase == "Combat" ? " · tour " + v.round : "")
               .Append("\nCorruption : ").Append(v.corruption).Append(" / ").Append(v.corruptionThreshold).Append("</color>\n");
             if (v.phase != "Combat") sb.Append("PV : ").Append(v.hp).Append(" / ").Append(v.maxHp).Append('\n');
             if (v.over) sb.Append("\n<size=28><b>").Append(v.winner).Append("</b></size>\n");
 
-            if (v.phase == "Combat")
+            _stateText.text = sb.ToString();
+
+            // Les héros : une carte par siège.
+            RectTransform heroRow = TileRow("Héros");
+            if (v.phase == "Combat" && v.heroes.Count > 0)
             {
-                sb.Append("\n<b>Héros</b>\n");
-                foreach (UnitView h in v.heroes) sb.Append(UnitLine(h, h.playerId == v.playerId)).Append('\n');
-                if (v.creatures.Count > 0)
+                foreach (UnitView h in v.heroes)
                 {
-                    sb.Append("\n<b>Créatures</b>\n");
-                    foreach (UnitView c in v.creatures) sb.Append(UnitLine(c, false)).Append(" <color=#b3a999>(").Append(c.owner).Append(")</color>\n");
-                }
-                sb.Append("\n<b>Monstres</b>\n");
-                foreach (UnitView m in v.monsters)
-                {
-                    sb.Append(UnitLine(m, false)).Append('\n');
-                    if (m.intent.Length > 0) sb.Append("   <color=#e8b04a><size=18>→ ").Append(m.intent).Append("</size></color>\n");
+                    Texture2D tex = _art != null ? _art.HeroCard(h.name, out _) : null;
+                    _heroTiles[h.name] = CardTile(heroRow, tex, UnitCaption(h), h.playerId == v.playerId, !h.alive, 118);
                 }
             }
-            _stateText.text = sb.ToString();
+            else
+            {
+                foreach (SeatView s in v.seats)
+                {
+                    Texture2D tex = _art != null ? _art.HeroCard(s.className, out _) : null;
+                    _heroTiles[s.className] = CardTile(heroRow, tex, "<b>" + s.className + "</b>" + (s.repenti ? "\n<color=#4f7d55>repenti</color>" : ""), s.playerId == v.playerId, false, 118);
+                }
+            }
+
+            if (v.phase != "Combat") return;
+            if (v.creatures.Count > 0)
+            {
+                var csb = new StringBuilder("<b>Créatures</b>\n");
+                foreach (UnitView c in v.creatures) csb.Append(UnitLine(c, false)).Append(" <color=#6f6559>(").Append(c.owner).Append(")</color>\n");
+                UiKit.Text(_state, csb.ToString(), 17);
+            }
+            // Les ennemis : des cartes du Paradis.
+            RectTransform enemyRow = TileRow("Le Paradis");
+            foreach (UnitView m in v.monsters)
+            {
+                bool boss = m.name.Contains("Melchis") || m.name.Contains("Gardien");
+                Texture2D tex = _art != null ? _art.EnemyCard(m.id, m.name, boss) : null;
+                string cap = UnitCaption(m) + (m.intent.Length > 0 ? "\n<color=#c2412b>→ " + m.intent + "</color>" : "");
+                CardTile(enemyRow, tex, cap, false, !m.alive, v.monsters.Count > 3 ? 104 : 140);
+            }
+        }
+
+        private RectTransform TileRow(string title)
+        {
+            UiKit.Text(_state, "<b>" + title + "</b>", 20);
+            RectTransform row = UiKit.Rect("Rangée " + title, _state);
+            var h = UiKit.Row(row, 10);
+            h.childForceExpandHeight = false;
+            h.childAlignment = TextAnchor.UpperLeft;
+            return row;
+        }
+
+        private static string UnitCaption(UnitView u)
+        {
+            var sb = new StringBuilder();
+            sb.Append("<b>").Append(u.name).Append("</b>\n");
+            sb.Append(u.alive ? u.hp + "/" + u.maxHp + " PV" : "<color=#c2412b>à terre</color>");
+            if (u.block > 0) sb.Append(" · bouclier ").Append(u.block);
+            if (u.marks > 0) sb.Append("\nmarques ").Append(u.marks);
+            if (u.taunting) sb.Append("\n<i>provoque</i>");
+            if (u.playerId >= 0 && u.endedTurn && u.alive) sb.Append("\n<color=#6f6559>(a fini)</color>");
+            return sb.ToString();
         }
 
         private static string UnitLine(UnitView u, bool me)
         {
             var sb = new StringBuilder();
-            sb.Append(me ? "<color=#f0c060>► " : "• ").Append(u.name).Append(me ? "</color>" : "");
-            sb.Append("  ").Append(u.alive ? u.hp + "/" + u.maxHp + " PV" : "<color=#e0574a>à terre</color>");
+            sb.Append(me ? "<color=#9a6d10>► " : "• ").Append(u.name).Append(me ? "</color>" : "");
+            sb.Append("  ").Append(u.alive ? u.hp + "/" + u.maxHp + " PV" : "<color=#c2412b>à terre</color>");
             if (u.block > 0) sb.Append("  🛡").Append(u.block);
             if (u.marks > 0) sb.Append("  marques ").Append(u.marks);
             if (u.taunting) sb.Append("  <i>provoque</i>");
-            if (u.playerId >= 0 && u.endedTurn && u.alive) sb.Append("  <color=#b3a999>(a fini)</color>");
+            if (u.playerId >= 0 && u.endedTurn && u.alive) sb.Append("  <color=#6f6559>(a fini)</color>");
             return sb.ToString().Replace("🛡", "bouclier ");
         }
 
@@ -218,10 +431,10 @@ namespace Deck.UI
             string t = l.text;
             switch (l.kind)
             {
-                case "RoundStarted": case "ChapterStarted": return "<b><color=#f0c060>" + t + "</color></b>";
-                case "RoleRevealed": case "ObjectiveAssigned": case "ObjectiveCompleted": case "Sabotage": return "<color=#e0574a>" + t + "</color>";
-                case "Clue": return "<color=#9fd3a0>" + t + "</color>";
-                case "IntentSet": return "<color=#b3a999>" + t + "</color>";
+                case "RoundStarted": case "ChapterStarted": return "<b><color=#9a6d10>" + t + "</color></b>";
+                case "RoleRevealed": case "ObjectiveAssigned": case "ObjectiveCompleted": case "Sabotage": return "<color=#c2412b>" + t + "</color>";
+                case "Clue": return "<color=#4f7d55>" + t + "</color>";
+                case "IntentSet": return "<color=#6f6559>" + t + "</color>";
                 default: return t;
             }
         }
@@ -275,17 +488,18 @@ namespace Deck.UI
         private void DrawCombat(PlayerView v, int p)
         {
             if (v.downed) { Header("Ton héros est à terre"); Note("Attends la fin du combat."); return; }
-            Header("Ta main  <size=20><color=#b3a999>· énergie " + v.energy + "</color></size>");
+            Header("Ta main  <size=20><color=#6f6559>· " + v.hand.Count + (v.hand.Count > 1 ? " cartes" : " carte") + " · </color><color=#2b4f8f>énergie " + v.energy + "</color></size>");
             if (v.endedTurn) Note("Tour fini. En attente des autres joueurs…");
 
             if (_pendingCard != null) { DrawTargets(v, "Cible pour " + _pendingCard.name, _pendingCard.validTargets, id => Send(PlayerIntent.Of(p, IntentKind.PlayCard, _pendingCard.instanceId, id))); return; }
             if (_pendingPower >= 0) { DrawPowerTargets(v, p); return; }
 
+            Transform handArea = HandArea(v.hand.Count);
             foreach (CardView c in v.hand)
             {
                 CardView card = c;
                 string label = "<b>" + c.name + "</b> (" + c.cost + ")  <size=17>" + c.text + "</size>";
-                UiKit.Button(_actions, label, () =>
+                UiKit.Button(handArea, label, () =>
                 {
                     if (card.validTargets.Count > 0 && (card.targetKind == 1 || card.targetKind == 2)) { _pendingCard = card; Redraw(); }
                     else Send(PlayerIntent.Of(p, IntentKind.PlayCard, card.instanceId, -1));
@@ -295,13 +509,39 @@ namespace Deck.UI
 
             if (v.isTraitor)
             {
-                UiKit.Text(_actions, "<color=#e0574a><b>Pouvoirs maudits</b></color>  <size=18>charges : " + v.traitorCharges + (v.canUsePower ? "" : " · indisponible ce tour") + "</size>", 22);
+                UiKit.Text(_actions, "<color=#c2412b><b>Pouvoirs maudits</b></color>  <size=18>charges : " + v.traitorCharges + (v.canUsePower ? "" : " · indisponible ce tour") + "</size>", 22);
                 foreach (OptionView o in v.powers)
                 {
                     OptionView power = o;
                     UiKit.Button(_actions, o.label + "  <size=17>— " + o.text + "</size>", () => { _pendingPower = power.index; _pendingPowerTarget = -1; Redraw(); }, o.allowed, false, 50);
                 }
             }
+        }
+
+        /// <summary>Main de taille variable : au-delà de 6 cartes, elle défile (molette ou glisser).</summary>
+        private Transform HandArea(int count)
+        {
+            if (count <= 6) return _actions;
+            RectTransform scroll = UiKit.Rect("Main (défilement)", _actions);
+            scroll.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().preferredHeight = 6 * 72;
+            var bg = scroll.gameObject.AddComponent<UnityEngine.UI.Image>();
+            bg.color = new Color(0, 0, 0, 0.04f);
+            scroll.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+            var sr = scroll.gameObject.AddComponent<UnityEngine.UI.ScrollRect>();
+            sr.horizontal = false;
+            sr.scrollSensitivity = 30f;
+            sr.movementType = UnityEngine.UI.ScrollRect.MovementType.Clamped;
+            sr.viewport = scroll;
+            RectTransform content = UiKit.Rect("Contenu", scroll);
+            content.anchorMin = new Vector2(0, 1);
+            content.anchorMax = new Vector2(1, 1);
+            content.pivot = new Vector2(0.5f, 1);
+            content.offsetMin = new Vector2(0, 0);
+            content.offsetMax = new Vector2(-6, 0);
+            UiKit.Column(content, 10, 4);
+            content.gameObject.AddComponent<UnityEngine.UI.ContentSizeFitter>().verticalFit = UnityEngine.UI.ContentSizeFitter.FitMode.PreferredSize;
+            sr.content = content;
+            return content;
         }
 
         private void DrawPowerTargets(PlayerView v, int p)

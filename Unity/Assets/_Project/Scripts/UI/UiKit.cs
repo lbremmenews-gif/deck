@@ -7,13 +7,30 @@ namespace Deck.UI
     /// <summary>Petites fabriques uGUI pour l'interface greybox construite par code.</summary>
     public static class UiKit
     {
-        public static readonly Color Paper = new Color(0.93f, 0.89f, 0.80f);
-        public static readonly Color PanelColor = new Color(0.16f, 0.15f, 0.17f, 0.96f);
-        public static readonly Color Ink = new Color(0.10f, 0.09f, 0.10f);
-        public static readonly Color ButtonColor = new Color(0.86f, 0.80f, 0.68f);
-        public static readonly Color ButtonSelected = new Color(0.93f, 0.71f, 0.27f);
-        public static readonly Color Muted = new Color(0.70f, 0.66f, 0.60f);
-        public static readonly Color Danger = new Color(0.78f, 0.25f, 0.20f);
+        // Palette de la DA « tarot minimaliste ».
+        public static readonly Color Cream = Hex(0xefe4c8);
+        public static readonly Color Ink = Hex(0x15131a);
+        public static readonly Color Red = Hex(0xc2412b);
+        public static readonly Color Blue = Hex(0x2b4f8f);
+        public static readonly Color Ochre = Hex(0xe0ac35);
+        public static readonly Color Green = Hex(0x4f7d55);
+
+        public static readonly Color Paper = Ink;                       // couleur du texte courant
+        public static readonly Color PanelColor = new Color(0.937f, 0.894f, 0.784f, 0.93f);
+        public static readonly Color ButtonColor = Hex(0xf7efdc);
+        public static readonly Color ButtonSelected = Ochre;
+        public static readonly Color Muted = Hex(0x6f6559);
+        public static readonly Color Danger = Red;
+
+        public static Color Hex(int rgb) => new Color(((rgb >> 16) & 255) / 255f, ((rgb >> 8) & 255) / 255f, (rgb & 255) / 255f);
+
+        /// <summary>Gros contour d'encre autour d'un aplat (le trait de la DA).</summary>
+        public static void InkOutline(GameObject go, float width = 3f)
+        {
+            var o = go.AddComponent<UnityEngine.UI.Outline>();
+            o.effectColor = Ink;
+            o.effectDistance = new Vector2(width, -width);
+        }
 
         public static RectTransform Rect(string name, Transform parent)
         {
@@ -28,6 +45,7 @@ namespace Deck.UI
             var img = rt.gameObject.AddComponent<UnityEngine.UI.Image>();
             img.color = color;
             img.raycastTarget = false;
+            if (color.a > 0.5f) InkOutline(rt.gameObject);
             return rt;
         }
 
@@ -85,12 +103,13 @@ namespace Deck.UI
             var img = rt.gameObject.AddComponent<UnityEngine.UI.Image>();
             img.color = selected ? ButtonSelected : ButtonColor;
             img.raycastTarget = true;
+            InkOutline(rt.gameObject, 2f);
             var button = rt.gameObject.AddComponent<UnityEngine.UI.Button>();
             button.targetGraphic = img;
             button.interactable = interactable;
             var colors = button.colors;
-            colors.disabledColor = new Color(0.45f, 0.43f, 0.40f, 0.8f);
-            colors.highlightedColor = new Color(1f, 0.95f, 0.85f);
+            colors.disabledColor = new Color(0.80f, 0.76f, 0.66f, 0.85f);
+            colors.highlightedColor = new Color(1f, 0.93f, 0.72f);
             button.colors = colors;
             if (onClick != null) button.onClick.AddListener(onClick);
             var le = rt.gameObject.AddComponent<UnityEngine.UI.LayoutElement>();

@@ -35,8 +35,33 @@ namespace Deck.UI.Editor
             var game = new GameObject("Partie locale");
             var controller = game.AddComponent<LocalGameController>();
             controller.uiCamera = cam;
+            controller.art = MakeArt(game);
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("Scène greybox créée : " + ScenePath);
+        }
+
+        private const string ArtDir = "Assets/_Project/Art/Placeholders/";
+
+        /// <summary>Les images et matériaux de la DA, reliés à la scène (ils seront donc inclus dans les builds).</summary>
+        public static GreyboxArt MakeArt(GameObject host)
+        {
+            var art = host.AddComponent<GreyboxArt>();
+            art.paper = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/Papier.mat");
+            art.vfx = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/EffetPouvoir.mat");
+            const string inkPath = "Assets/_Project/Materials/CarteInterface.mat";
+            Material ink = AssetDatabase.LoadAssetAtPath<Material>(inkPath);
+            if (ink == null)
+            {
+                ink = new Material(Shader.Find("Deck/CardInk"));
+                AssetDatabase.CreateAsset(ink, inkPath);
+            }
+            art.cardInk = ink;
+            Texture2D T(string n) => AssetDatabase.LoadAssetAtPath<Texture2D>(ArtDir + "carte_" + n + ".png");
+            art.rat = T("rat"); art.crapaud = T("crapaud"); art.hibou = T("hibou"); art.serpent = T("serpent");
+            art.gabriel = T("gabriel"); art.roue = T("roue"); art.seraphin = T("seraphin"); art.cherubin = T("cherubin");
+            art.melchisedech = T("melchisedech"); art.possede = T("possede");
+            if (art.paper == null || art.vfx == null || art.possede == null || art.rat == null) Debug.LogWarning("Certaines images ou matériaux de la DA sont introuvables.");
+            return art;
         }
 
         public static Camera MakeCamera()
@@ -77,10 +102,21 @@ namespace Deck.UI.Editor
                 controller.Submit(PlayerIntent.Of(p, IntentKind.PlayCard, c.instanceId, c.validTargets.Count > 0 ? c.validTargets[0] : -1));
             }
             controller.SelectSeat(traitor);
-            Render(controller.uiCamera, "../ArtDirection/greybox/local_traitre.png");
+            Render(controller.uiCamera, "../ArtDirection/greybox/traitre_revelation.png");
+            controller.Ui.MarkRevealSeen(traitor);
             int loyal = auth.Players.First(p => p != traitor);
+            controller.Ui.ShowVfx(auth.ViewFor(loyal).className, 2.0f);
+            Render(controller.uiCamera, "../ArtDirection/greybox/local_traitre.png");
+            controller.Ui.ClearVfx();
             controller.SelectSeat(loyal);
             Render(controller.uiCamera, "../ArtDirection/greybox/local_loyal.png");
+
+            if (controller.AdvanceUntil(loyal, v => v.phase == "Reward" && v.rewardPending))
+                Render(controller.uiCamera, "../ArtDirection/greybox/choix_recompense.png");
+            else Debug.LogWarning("Écran de récompense non atteint.");
+            if (controller.AdvanceUntil(loyal, v => (v.phase == "PathChoice" && v.pathPending) || (v.phase == "Event" && v.eventPending)))
+                Render(controller.uiCamera, "../ArtDirection/greybox/choix_chemin.png");
+            else Debug.LogWarning("Écran de chemin non atteint.");
         }
 
         private static void Render(Camera cam, string relativePath)
