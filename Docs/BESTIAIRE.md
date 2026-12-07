@@ -18,6 +18,8 @@ Lu du côté de Slay the Spire 2 et d'Across the Obelisk, sans rien recopier :
 4. **Des règles de table.** Beaucoup de règles portent sur le groupe (plafond de cartes commun, ordre de jeu, parts égales, carte brûlante à garder ou à éteindre). Elles donnent au possédé de quoi saboter sans se montrer, et à la table de quoi le soupçonner.
 5. **Ça monte.** Les règles du chapitre 1 se contournent seul ; à partir du chapitre 3 il faut s'organiser à plusieurs ; les chapitres 5 et 6 attaquent le deck lui-même (cartes rayées, tamponnées, intentions effacées).
 
+6. **Les anges frappent toute la table.** Règle de Loïc (7 décembre, 20 h 27), comme dans le jeu de référence à plusieurs : une attaque de 10 frappe chaque héros pour 10, chacun pare de son côté, et l'Armure ne dure qu'un tour. Aucun ange ne choisit plus une cible unique : ceux qui avaient un « préféré » (Delta, Luminaire, Amoureux, Reflet) le frappent simplement moitié plus fort que les autres. La Faim du Chérubin ne monte qu'une fois par tour.
+
 ## 3. Les combats, chapitre par chapitre
 
 ### Chapitre 1 · L'Échelle
@@ -56,10 +58,10 @@ Anges qui apparaissent dans ce chapitre :
 
 | Ange | PV de base | Sa règle | Ce qu'elle dit |
 |---|---|---|---|
-| Le Delta | 95 | Il vous regarde | Il frappe le premier héros qui joue une carte ce tour, moitié plus fort. Choisissez qui bouge en premier. |
+| Le Delta | 95 | Il vous regarde | Le premier héros qui joue une carte ce tour prend ses coups moitié plus fort. Choisissez qui bouge en premier. |
 | L'Éclusier | 150 | Séparation | Il met un héros de l'autre côté : au tour suivant, ses alliés ne peuvent rien jouer sur lui. |
 | Voix sans Bouche | 110 | Écho | Elle renvoie à son auteur la moitié du plus gros coup qu'elle a reçu dans le tour. Ses intentions sont cachées. |
-| Le Luminaire | 130 | Plein feu | Il éclaire un héros : sa prochaine main est montrée à toute la table, et au tour suivant tous les coups visés sont pour lui. |
+| Le Luminaire | 130 | Plein feu | Il éclaire un héros : sa prochaine main est montrée à toute la table, et au tour suivant il prend tous les coups moitié plus fort. |
 | Le Pendu | 440 | Tête en bas | Les tours pairs, il est à l'envers : la moitié de chaque coup revient à celui qui frappe. Les tours impairs, il prend moitié plus. |
 | La Lune | 900 | Lune noire | Un tour sur trois, les Attaques ne lui font rien : seuls les Présages la rongent. Ses intentions sont cachées. |
 
@@ -80,7 +82,7 @@ Anges qui apparaissent dans ce chapitre :
 | Chérubin Jardinier | 95 | La Taille | Avant de frapper, il ramène l'Armure de tous les héros à celle du moins protégé. Protégez-vous ensemble, ou pas du tout. |
 | Le Raccrocheur | 150 | Rien n'est arrivé | À chaque tour, il relève un ange tombé avec 40 % de ses PV. Tuez-le d'abord, ou tout le monde le même tour. |
 | Le Piquet | 105 | L'Étiquette | Un tour les Attaques coûtent 1 de plus, le tour suivant les Parades. C'est écrit dessus. |
-| L'Amoureux | 560 | Le Préféré | Il s'éprend du héros qui l'a le plus blessé au tour d'avant : il ne frappe que lui, et celui-là ne le blesse plus qu'à moitié. Relayez-vous. |
+| L'Amoureux | 560 | Le Préféré | Il s'éprend du héros qui l'a le plus blessé au tour d'avant : il le frappe moitié plus fort, et celui-là ne le blesse plus qu'à moitié. Relayez-vous. |
 | Le Vivant | 760 | Quatre Faces | Une face par tour. Le Lion blesse qui le frappe. Le Bœuf se cuirasse. L'Aigle ne sent pas les coups de moins de 9. La Tache prend moitié plus : c'est là qu'il faut tout lâcher. |
 
 ### Chapitre 4 · La Mer de Verre
@@ -97,7 +99,7 @@ Anges qui apparaissent dans ce chapitre :
 
 | Ange | PV de base | Sa règle | Ce qu'elle dit |
 |---|---|---|---|
-| Le Reflet | 125 | Votre image | Chaque Reflet est celui d'un héros : il ne frappe que lui, et seul ce héros le blesse pleinement (les autres, moitié). |
+| Le Reflet | 125 | Votre image | Chaque Reflet est celui d'un héros : il le frappe moitié plus fort, et seul ce héros le blesse pleinement (les autres, moitié). |
 | La Harpe sans Cordes | 150 | Corde manquante | Tant qu'elle est debout, chaque héros a 1 énergie de moins. Elle ne frappe presque jamais. |
 | La Braise | 85 | Éclat | En mourant, elle éclate : sur toute la table, et sur les autres anges. Choisissez le moment. |
 | Le Guetteur | 85 | Silence. On vous voit. | Au-delà de 3 cartes dans le tour, chaque carte coûte 1 PV à celui qui la joue, pour chaque Guetteur debout. |
@@ -157,9 +159,9 @@ Anges qui apparaissent dans ce chapitre :
 
 Mesuré sur des parties jouées par les robots (commande : `cd Prototype && dotnet run --project Sim -c Release -- arcanes chapitres 1000`).
 
-- Partie en six chapitres : la table gagne **48 %** des parties avec un possédé, 89 % sans.
-- Partie courte : **57 %** avec un possédé, 86 % sans.
-- Réglages : `Balance.ChapterDamage = { 100, 84, 85, 86, 86, 86, 86 }`, `Balance.ChapterHp` inchangé ; rencontres de la partie courte à 96 % de PV et 95 % de dégâts.
+- Partie en six chapitres : la table gagne **46 %** des parties avec un possédé, 96 % sans.
+- Partie courte : **48 %** avec un possédé, 89 % sans.
+- Réglages : `Balance.ChapterDamage = { 100, 31, 32, 32, 32, 32, 32 }`, `Balance.ChapterHp` inchangé ; rencontres de la partie courte à 96 % de PV et 39 % de dégâts. Les dégâts par coup sont bas parce que chaque coup tombe sur tous les héros à la fois.
 
 La cible reste celle fixée avec le combat : une partie sur deux pour chaque camp.
 

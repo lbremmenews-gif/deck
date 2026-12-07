@@ -11,10 +11,13 @@ namespace Deck.Rules.Arcana
         private static Foe Angel(ArcanaCatalog c, string id, string name, int hp, string text, Trait trait, int value, string ruleName, string rule, params Move[] pattern)
         {
             var f = new Foe { Id = id, Name = name, Hp = hp, Text = text, Trait = trait, TraitValue = value, RuleName = ruleName, Rule = rule };
-            f.Pattern.AddRange(pattern);
+            f.Pattern.AddRange(pattern.Select(All));
             c.Add(f);
             return f;
         }
+
+        /// Règle de Loïc (comme dans le jeu de référence à plusieurs) : un ange qui attaque frappe TOUS les héros, chacun pare de son côté.
+        private static Move All(Move m) { if (m.Op == MoveOp.Attack) m.Op = MoveOp.AttackAll; return m; }
 
         private static Foe Guardian(ArcanaCatalog c, string id, string name, int hp, string text, Trait trait, int value, string ruleName, string rule, params Move[] pattern)
         {
@@ -25,7 +28,7 @@ namespace Deck.Rules.Arcana
 
         private static Foe Enrage(this Foe f, int below, params Move[] pattern)
         {
-            f.EnrageBelowPercent = below; f.EnragePattern.AddRange(pattern);
+            f.EnrageBelowPercent = below; f.EnragePattern.AddRange(pattern.Select(All));
             return f;
         }
 
@@ -65,7 +68,7 @@ namespace Deck.Rules.Arcana
 
             // ===== II · Le Firmament : l'ordre dans lequel on joue, ce qu'on montre, ce qu'on cache =====
             Angel(c, "delta", "Le Delta", 95, "Un triangle, un œil au milieu. Il ne fait que regarder.",
-                Trait.Regard, 150, "Il vous regarde", "Il frappe le premier héros qui joue une carte ce tour, moitié plus fort. Choisissez qui bouge en premier.",
+                Trait.Regard, 150, "Il vous regarde", "Le premier héros qui joue une carte ce tour prend ses coups moitié plus fort. Choisissez qui bouge en premier.",
                 M(MoveOp.Attack, 12), M(MoveOp.Numb, 1), M(MoveOp.Attack, 7, 2), M(MoveOp.Armor, 16));
             {
                 Foe v = Angel(c, "ombre", "Voix sans Bouche", 110, "Une étoile tombée. Elle redit ce qu'elle entend.",
@@ -77,7 +80,7 @@ namespace Deck.Rules.Arcana
                 Trait.None, 0, "Séparation", "Il met un héros de l'autre côté : au tour suivant, ses alliés ne peuvent rien jouer sur lui.",
                 M(MoveOp.Isolate), M(MoveOp.Attack, 16), M(MoveOp.Attack, 9, 2));
             Angel(c, "luminaire", "Le Luminaire", 130, "Un projecteur avec des ailes. Les étoiles, c'est lui qui les allume.",
-                Trait.None, 0, "Plein feu", "Il éclaire un héros : sa prochaine main est montrée à toute la table, et au tour suivant tous les coups visés sont pour lui.",
+                Trait.None, 0, "Plein feu", "Il éclaire un héros : sa prochaine main est montrée à toute la table, et au tour suivant il prend tous les coups moitié plus fort.",
                 M(MoveOp.Spotlight), M(MoveOp.Attack, 17), M(MoveOp.AttackAll, 7));
             Guardian(c, "le_pendu", "Le Pendu", 440, "Élite. Pendu par un pied à un clou du ciel, à la place d'une étoile. Il a dit ce qu'il a vu.",
                 Trait.TeteEnBas, 0, "Tête en bas", "Les tours pairs, il est à l'envers : la moitié de chaque coup revient à celui qui frappe. Les tours impairs, il prend moitié plus.",
@@ -101,7 +104,7 @@ namespace Deck.Rules.Arcana
                 Trait.Etiquette, 0, "L'Étiquette", "Un tour les Attaques coûtent 1 de plus, le tour suivant les Parades. C'est écrit dessus.",
                 M(MoveOp.Attack, 12), M(MoveOp.Stigma, 1), M(MoveOp.Attack, 15));
             Guardian(c, "amoureux", "L'Amoureux", 560, "Élite. L'archer vise encore l'endroit où se tenaient trois personnages.",
-                Trait.Preference, 0, "Le Préféré", "Il s'éprend du héros qui l'a le plus blessé au tour d'avant : il ne frappe que lui, et celui-là ne le blesse plus qu'à moitié. Relayez-vous.",
+                Trait.Preference, 0, "Le Préféré", "Il s'éprend du héros qui l'a le plus blessé au tour d'avant : il le frappe moitié plus fort, et celui-là ne le blesse plus qu'à moitié. Relayez-vous.",
                 M(MoveOp.Attack, 28), M(MoveOp.Attack, 15, 2), M(MoveOp.HealAllies, 40), M(MoveOp.Attack, 32), M(MoveOp.Numb, 1));
             Guardian(c, "vivant", "Le Vivant", 760, "Boss. Quatre faces, une épée de feu qui tourne. Il garde le Jardin fermé.",
                 Trait.QuatreFaces, 36, "Quatre Faces", "Une face par tour. Le Lion blesse qui le frappe. Le Bœuf se cuirasse. L'Aigle ne sent pas les coups de moins de 9. La Tache prend moitié plus : c'est là qu'il faut tout lâcher.",
@@ -110,7 +113,7 @@ namespace Deck.Rules.Arcana
 
             // ===== IV · La Mer de Verre : on vous voit, on vous compte, on vous renvoie votre image =====
             Angel(c, "reflet", "Le Reflet", 125, "Plus grand que vous, et debout. Il suit avec un léger retard.",
-                Trait.Reflet, 0, "Votre image", "Chaque Reflet est celui d'un héros : il ne frappe que lui, et seul ce héros le blesse pleinement (les autres, moitié).",
+                Trait.Reflet, 0, "Votre image", "Chaque Reflet est celui d'un héros : il le frappe moitié plus fort, et seul ce héros le blesse pleinement (les autres, moitié).",
                 M(MoveOp.Attack, 12), M(MoveOp.Attack, 15), M(MoveOp.Armor, 12));
             Angel(c, "harpe", "La Harpe sans Cordes", 150, "On a retiré les cordes, proprement. Elle joue quand même.",
                 Trait.Corde, 1, "Corde manquante", "Tant qu'elle est debout, chaque héros a 1 énergie de moins. Elle ne frappe presque jamais.",
@@ -209,7 +212,7 @@ namespace Deck.Rules.Arcana
             Ch(c, 6, "boss", "Melchisédech", "diable", "scribe").Backdrop = "La salle du Trône. On ne le voit que de dos. À sa droite, un siège vide.";
         }
 
-        private const int ShortHp = 96, ShortDamage = 95;
+        private const int ShortHp = 96, ShortDamage = 39;
 
         private static Encounter Meet(ArcanaCatalog c, string id, string name, string backdrop, params string[] foes)
         {
