@@ -19,6 +19,7 @@ namespace Deck.UI
         public event Action<int> SeatChosen;
         public event Action NewGameRequested;
         public event Action BotsToggled;
+        public event Action LengthToggled;
 
         public const string TraitorRevealText = "Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisédech.";
 
@@ -49,6 +50,8 @@ namespace Deck.UI
             public int CurrentSeat;
             public List<string> SeatLabels = new List<string>();
             public bool BotsOn;
+            /// <summary>Mode local : « Partie complète » ou « Partie courte » (vide : pas de bouton).</summary>
+            public string GameLength = "";
             public string Subtitle = "";
         }
 
@@ -139,6 +142,7 @@ namespace Deck.UI
                 _combat.SeatChosen += s => SeatChosen?.Invoke(s);
                 _combat.NewGameRequested += () => NewGameRequested?.Invoke();
                 _combat.BotsToggled += () => BotsToggled?.Invoke();
+                _combat.LengthToggled += () => LengthToggled?.Invoke();
                 _top.gameObject.SetActive(false);
                 _state.gameObject.SetActive(false);
                 _actions.gameObject.SetActive(false);
@@ -175,6 +179,7 @@ namespace Deck.UI
                 IReadOnlyList<EventLine> fresh = s0 == _lastLogSeat && _lastLogCount >= 0 && _log.Count > _lastLogCount
                     ? _log.Skip(_lastLogCount).ToList() : (IReadOnlyList<EventLine>)Array.Empty<EventLine>();
                 _combat.Render(view, _log, _seats, fresh, Application.isPlaying);
+                if (Application.isPlaying) FlowAudioAndCinematics(view, fresh);
                 DrawOverlay();
                 MaybeStartCinematic();
                 string prevPhase = _lastPhase;
@@ -198,6 +203,27 @@ namespace Deck.UI
                     TriggerFrom(l);
             _lastLogSeat = seat;
             _lastLogCount = _log.Count;
+        }
+
+        /// <summary>
+        /// Partie complète : la musique suit flow.music ; une ligne « voix_off » lance la réplique du narrateur (rien sans fichier) ;
+        /// une ligne « possession » rejoue la cinématique (après un tribunal, Melchisédech peut changer d'hôte).
+        /// </summary>
+        private void FlowAudioAndCinematics(PlayerView view, IReadOnlyList<EventLine> fresh)
+        {
+            if (view == null || !view.hasFlow || view.flow == null) return;
+            MusicPlayer.Set(view.flow.music);
+            bool possession = false;
+            foreach (EventLine l in fresh)
+            {
+                if (l.kind == "voix_off") Narrator.Play(l.key);
+                else if (l.kind == "possession") possession = true;
+            }
+            if (possession && _art != null && _art.possession != null && _cinemaLayer != null && !view.over)
+            {
+                _revealSeen.Remove(view.playerId);
+                PlayCinematic(PossessionPlan.For(view), 0f, true);
+            }
         }
 
         /// <summary>Le joueur a vu (et accepté) l'écran de révélation de son rôle.</summary>

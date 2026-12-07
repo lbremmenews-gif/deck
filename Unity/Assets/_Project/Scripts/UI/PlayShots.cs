@@ -21,6 +21,9 @@ namespace Deck.UI
             return null;
         }
 
+        /// <summary>« -deck-short » : captures sur la partie courte (2 chapitres).</summary>
+        public static bool FullFromArgs() => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-short") < 0;
+
         private LocalGameController _c;
         private string _dir;
 
@@ -35,11 +38,134 @@ namespace Deck.UI
         {
             Directory.CreateDirectory(_dir);
             yield return new WaitForSecondsRealtime(1.5f);
+            _c.Ui.SkipCinematic();
+            yield return FullGame();
+        }
+
+        private void Calm()
+        {
+            _c.Ui.SkipCinematic();
+            if (_c.Ui.Entracte != null) _c.Ui.Entracte.Skip();
+            _c.Ui.Combat?.DebugDismissNotice();
+            _c.Ui.Combat?.DebugClear();
+        }
+
+        private IEnumerator Settle(float t = 1.2f)
+        {
+            Calm();
+            yield return new WaitForSecondsRealtime(0.3f);
+            Calm();
+            yield return new WaitForSecondsRealtime(t);
+            Calm();
+        }
+
+        /// <summary>
+        /// Partie complète, jouée par les robots, avec une capture de la caméra du jeu à chaque écran :
+        /// carte du chapitre (les autres ont levé la main), combat, événement voté, Carole Hotel, tribunal,
+        /// combat final vu par le possédé (puis par un héros), écran de fin.
+        /// </summary>
+        private IEnumerator FullGame()
+        {
+            ArcanaAuthority auth = _c.Authority;
+            foreach (int p in auth.Players) _c.Ui.MarkRevealSeen(p);
+            int possessed = auth.Players.First(p => auth.IsPossessed(p));
+            int loyal = auth.Players.First(p => p != possessed);
+            Debug.Log("[SHOTS] partie " + (_c.fullGame ? "complète" : "courte") + ", possédé au départ : siège " + possessed);
+
+            if (_c.AdvanceUntil(loyal, x => x.phase == "PathChoice" && x.pathPending))
+            {
+                _c.StepOthers(loyal);
+                yield return Settle();
+                yield return Shot("carte.png");
+            }
+            else Debug.LogWarning("[SHOTS] carte non atteinte");
+
+            if (_c.AdvanceUntil(loyal, x => x.phase == "Combat" && !x.over && x.hand.Count > 0 && !x.endedTurn))
+            {
+                yield return Settle(4f);
+                CombatScreen screen = _c.Ui.Combat;
+                screen.DebugHover(screen.HandShown.Count / 2);
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Shot("combat.png");
+                screen.DebugClear();
+            }
+            else Debug.LogWarning("[SHOTS] combat non atteint");
+
+            if (_c.AdvanceUntil(loyal, x => x.phase == "Event" && x.eventPending && x.flow.evt.stage == 0))
+            {
+                _c.StepOthers(loyal);
+                yield return Settle();
+                Debug.Log("[SHOTS] événement : " + auth.ViewFor(loyal).flow.evt.title + " (mode " + auth.ViewFor(loyal).flow.evt.mode + ", vocal " + auth.ViewFor(loyal).flow.evt.vocal + ")");
+                yield return Shot("evenement.png");
+            }
+            else Debug.LogWarning("[SHOTS] événement non atteint");
+
+            if (_c.AdvanceUntil(loyal, x => x.phase == "Camp" && x.campPending))
+            {
+                yield return Settle();
+                yield return Shot("carole_hotel.png");
+            }
+            else Debug.LogWarning("[SHOTS] Carole Hotel non atteint");
+
+            if (_c.AdvanceUntil(loyal, x => x.phase == "Vote" && x.votePending))
+            {
+                yield return Settle();
+                yield return Shot("tribunal.png");
+            }
+            else Debug.LogWarning("[SHOTS] tribunal non atteint");
+
+            yield return FinalShots(auth);
+
+            if (_c.AdvanceUntil(loyal, x => x.over, 200000))
+            {
+                yield return Settle();
+                Debug.Log("[SHOTS] fin : " + auth.ViewFor(loyal).flow.over.title);
+                yield return Shot("fin.png");
+            }
+            else Debug.LogWarning("[SHOTS] fin non atteinte");
+
+            // Si les Restes sont tombés avant la fin, on rejoue d'autres parties (robots) jusqu'au combat final.
+            for (int s = 8; s < 40 && !_finalShot; s++)
+            {
+                _c.NewGame(s);
+                Calm();
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                yield return null;
+                yield return FinalShots(_c.Authority);
+            }
+            Debug.Log("[SHOTS] terminé");
+            Application.Quit(0);
+        }
+
+        private bool _finalShot;
+
+        private IEnumerator FinalShots(ArcanaAuthority auth)
+        {
+            if (_finalShot) yield break;
+            if (!_c.AdvanceUntil(0, x => x.phase == "Combat" && x.flow.combat.final, 200000)) { Debug.LogWarning("[SHOTS] combat final non atteint (graine " + _c.seed + ")"); yield break; }
+            int boss = auth.ViewFor(0).flow.combat.bossPlayer;
+            Debug.Log("[SHOTS] combat final, Melchisédech tenu par le siège " + boss + " (graine " + _c.seed + ")");
+            if (boss < 0 || !_c.AdvanceUntil(boss, x => x.phase == "Combat" && x.flow.combat.final && x.flow.combat.iAmBoss && x.flow.combat.announcing))
+            { Debug.LogWarning("[SHOTS] annonce de Melchisédech non atteinte"); yield break; }
+            yield return Settle(6f);
+            yield return Shot("final_possede.png");
+            int hero = auth.Players.First(p => p != boss);
+            _c.SelectSeat(hero);
+            yield return Settle(3f);
+            yield return Shot("final_heros.png");
+            _finalShot = true;
+        }
+
+        /// <summary>L'ancienne séquence de l'écran de combat (moteur prototype), gardée pour mémoire.</summary>
+        private IEnumerator OldSequence()
+        {
+            Directory.CreateDirectory(_dir);
+            yield return new WaitForSecondsRealtime(1.5f);
             Debug.Log("[SHOTS] cinématique en cours : " + _c.Ui.CinematicPlaying);
             yield return new WaitForSecondsRealtime(2.5f);
             _c.Ui.SkipCinematic();
-            GameAuthority auth = _c.Authority;
-            int traitor = auth.Players.First(p => auth.Game.IsTraitor(p));
+            ArcanaAuthority auth = _c.Authority;
+            int traitor = auth.Players.First(p => auth.IsPossessed(p));
             int loyal = auth.Players.First(p => p != traitor);
             foreach (int p in auth.Players) _c.Ui.MarkRevealSeen(p);
             CombatScreen screen = _c.Ui.Combat;

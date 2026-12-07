@@ -95,8 +95,8 @@ namespace Deck.UI.Editor
             var controller = Object.FindFirstObjectByType<LocalGameController>();
             controller.seed = 7;
             controller.Init();
-            GameAuthority auth = controller.Authority;
-            int traitor = auth.Players.First(p => auth.Game.IsTraitor(p));
+            ArcanaAuthority auth = controller.Authority;
+            int traitor = auth.Players.First(p => auth.IsPossessed(p));
             // Quelques actions pour remplir le journal : deux sièges jouent une carte, puis on regarde le traître.
             foreach (int p in auth.Players.Where(p => p != traitor).Take(2))
             {

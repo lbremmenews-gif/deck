@@ -20,8 +20,8 @@ namespace Deck.UI.Editor
             var controller = Object.FindFirstObjectByType<LocalGameController>();
             controller.seed = 7;
             controller.Init();
-            GameAuthority auth = controller.Authority;
-            int traitor = auth.Players.First(p => auth.Game.IsTraitor(p));
+            ArcanaAuthority auth = controller.Authority;
+            int traitor = auth.Players.First(p => auth.IsPossessed(p));
             int loyal = auth.Players.First(p => p != traitor);
             foreach (int p in auth.Players) controller.Ui.MarkRevealSeen(p);
             CombatScreen screen = controller.Ui.Combat;

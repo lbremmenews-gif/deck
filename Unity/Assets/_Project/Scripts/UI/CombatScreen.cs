@@ -16,12 +16,13 @@ namespace Deck.UI
     /// Toutes les positions sont données sur une toile de 1920 × 1080 (origine en haut à gauche), comme la maquette.
     /// Le mouvement avance par pas de 1/12 s, avec un léger tremblement, comme le reste de la DA.
     /// </summary>
-    public sealed class CombatScreen : MonoBehaviour
+    public sealed partial class CombatScreen : MonoBehaviour
     {
         public event Action<PlayerIntent> IntentChosen;
         public event Action<int> SeatChosen;
         public event Action NewGameRequested;
         public event Action BotsToggled;
+        public event Action LengthToggled;
 
         public const float StageW = 1920f, StageH = 1080f;
         private const float TableY = 722f;
@@ -94,6 +95,7 @@ namespace Deck.UI
             _banner = Layer("Bandeau");
             _seatBar = Layer("Sièges (test local)");
             _popup = Layer("Fenêtres");
+            _noticeLayer = Layer("Compte rendu");
 
             _focusVeil = Img(veilLayer, "__aucun", "Voile");
             _focusVeil.sprite = null;
@@ -288,7 +290,7 @@ namespace Deck.UI
             _defLabel = Txt(_hud, "", 1, UiKit.Ink);
             _defLabel.gameObject.SetActive(false);
 
-            _endBtn = KitButton(_hud, "bouton_jaune", "FIN DU TOUR", 1700, 900, 270, 78, 26, UiKit.Ink, () => Send(IntentKind.EndTurn));
+            _endBtn = KitButton(_hud, "bouton_jaune", "FIN DU TOUR", 1700, 900, 270, 78, 26, UiKit.Ink, OnEndTurn);
             _endImg = (Image)_endBtn.targetGraphic;
             _endRt = _endImg.rectTransform;
             _endT = _endBtn.GetComponentInChildren<TextMeshProUGUI>();
@@ -306,6 +308,8 @@ namespace Deck.UI
         /// <summary>Affiche la vue du joueur. newLines : événements arrivés depuis le dernier affichage de ce même siège (pour animer).</summary>
         public void Render(PlayerView view, IReadOnlyList<EventLine> log, GreyboxUI.SeatBarInfo seats, IReadOnlyList<EventLine> newLines, bool animate)
         {
+            // Trop d'événements d'un coup (retour sur un siège après une longue absence) : on affiche l'état sans rejouer tout l'historique.
+            if (newLines != null && newLines.Count(l => l.kind == "CardPlayed") > 8) animate = false;
             bool seatChanged = _v == null || view == null || _v.playerId != view.playerId;
             _v = view;
             _log = log ?? Array.Empty<EventLine>();
@@ -317,6 +321,9 @@ namespace Deck.UI
             UpdateJournal();
             bool combat = view != null && view.phase == "Combat" && !view.over;
             _hud.gameObject.SetActive(combat);
+            _units.gameObject.SetActive(combat);
+            _back.gameObject.SetActive(combat);
+            _focusLayer.gameObject.SetActive(combat);
             _hand.gameObject.SetActive(combat);
             _aim.gameObject.SetActive(combat);
             if (combat)
@@ -329,16 +336,19 @@ namespace Deck.UI
             else
             {
                 CancelAim();
-                foreach (CardW c in _cards.Values.ToList()) Destroy(c.root.gameObject);
+                foreach (CardW c in _cards.Values.ToList()) DestroyNow(c.root.gameObject);
+                if (_powersRt != null) { DestroyNow(_powersRt.gameObject); _powersRt = null; _powersBtn = null; _powersT = null; }
                 _cards.Clear();
             }
             DrawPhase(view);
+            RenderFlow(view, newLines, animate && !seatChanged);
             Tick();
         }
 
         private void UpdateBanner()
         {
             PlayerView v = _v;
+            if (v != null && v.hasFlow && v.flow != null) { UpdateFlowBanner(v); return; }
             if (v == null) { _chapterT.text = "MELCHISEDEC"; _roundT.text = ""; _corrT.text = ""; _corrFill.fillAmount = 0; return; }
             _chapterT.text = v.chapter > 0 ? "CHAPITRE " + v.chapter + (string.IsNullOrEmpty(v.chapterName) ? "" : "  ·  " + Caps(v.chapterName)) : "MELCHISEDEC";
             _roundT.text = Caps(v.phaseLabel) + (v.phase == "Combat" && v.round > 0 ? "   ·   TOUR " + v.round : "");
@@ -357,13 +367,13 @@ namespace Deck.UI
                 return;
             }
             _journalT.color = UiKit.Ink;
-            EventLine last = _log.LastOrDefault(l => l.kind != "CardDrawn" && l.kind != "IntentSet");
+            EventLine last = _log.LastOrDefault(l => l.kind != "CardDrawn" && l.kind != "IntentSet" && l.kind != "voix_off" && l.kind != "possession" && !string.IsNullOrEmpty(l.text));
             _journalT.text = last != null ? last.text : "";
         }
 
         private void DrawSeatBar()
         {
-            string sig = _seats.LocalSeats ? string.Join("|", _seats.SeatLabels) + _seats.CurrentSeat + _seats.BotsOn : "";
+            string sig = _seats.LocalSeats ? string.Join("|", _seats.SeatLabels) + _seats.CurrentSeat + _seats.BotsOn + _seats.GameLength : "";
             if (sig == _seatSignature) return;
             _seatSignature = sig;
             UiKit.Clear(_seatBar);
@@ -377,6 +387,7 @@ namespace Deck.UI
                 items.Add((_seats.SeatLabels[i], () => SeatChosen?.Invoke(seat), seat == _seats.CurrentSeat));
             }
             items.Add((_seats.BotsOn ? "Robots : oui" : "Robots : non", () => BotsToggled?.Invoke(), _seats.BotsOn));
+            if (!string.IsNullOrEmpty(_seats.GameLength)) items.Add((_seats.GameLength, () => LengthToggled?.Invoke(), false));
             items.Add(("Nouvelle partie", () => NewGameRequested?.Invoke(), false));
             foreach (var it in items)
             {
@@ -392,14 +403,18 @@ namespace Deck.UI
             _energyT.text = v.energy + "/" + Mathf.Max(v.maxEnergy, v.energy);
             _drawT.text = v.drawCount.ToString();
             _discardT.text = v.discardCount.ToString();
+            if (v.hasFlow && v.flow != null && v.flow.combat.final) { UpdateFinalHud(v); }
+            else
+            {
             bool canEnd = !v.endedTurn && !v.downed;
             _endBtn.interactable = canEnd;
             _endImg.sprite = _art != null ? _art.Ui(canEnd ? "bouton_jaune" : "bouton_creme") : null;
             _endT.text = canEnd ? "FIN DU TOUR" : (v.downed ? "À TERRE" : "EN ATTENTE");
             _endT.color = canEnd ? UiKit.Ink : UiKit.Muted;
+            }
 
             // Pouvoirs maudits : n'existe que chez le traître. Chez les autres, rien.
-            if (v.isTraitor)
+            if (v.isTraitor && !(v.hasFlow && v.flow != null && v.flow.combat.final))
             {
                 if (_powersRt == null)
                 {
@@ -479,10 +494,10 @@ namespace Deck.UI
             var heroes = v.heroes.OrderByDescending(h => h.playerId == v.playerId).ToList();
             float[][] slots =
             {
-                new[] { 400f, 742f, 222f },
-                new[] { 170f, 708f, 182f },
-                new[] { 630f, 708f, 182f },
-                new[] { 830f, 690f, 160f },
+                new[] { 400f, 702f, 222f },
+                new[] { 170f, 668f, 182f },
+                new[] { 630f, 668f, 182f },
+                new[] { 830f, 650f, 160f },
             };
             for (int i = 0; i < heroes.Count; i++)
             {
@@ -500,7 +515,7 @@ namespace Deck.UI
             {
                 UnitView u = v.creatures[i];
                 float w = 84f, h = w * 1.5625f;
-                float feet = 760f;
+                float feet = 720f;
                 UnitW uw = EnsureUnit(u, "c", w, h, 90f + i * 104f, feet - h * 0.5f);
                 uw.feet = feet;
                 UpdateUnit(uw, u, animate);
@@ -518,7 +533,7 @@ namespace Deck.UI
                 for (int i = 0; i < n; i++)
                 {
                     UnitView u = v.monsters[i];
-                    float feet = GroundY + 26f - (n > 2 && i % 2 == 1 ? 34f : 0f);
+                    float feet = GroundY - 14f - (n > 2 && i % 2 == 1 ? 34f : 0f);
                     UnitW uw = EnsureUnit(u, "m", w, h, x0 + i * (w + gap) + w * 0.5f, feet - h * 0.5f);
                     uw.feet = feet;
                     UpdateUnit(uw, u, animate);
@@ -573,7 +588,7 @@ namespace Deck.UI
             Texture2D still = null;
             if (_art != null)
             {
-                if (uw.hero) still = _art.HeroCard(u.name, out _);
+                if (uw.hero) { still = _art.HeroCard(u.defId, out _); if (still == null) still = _art.HeroCard(u.name, out _); }
                 else if (uw.monster) still = _art.Card(_art.MonsterCardName(u.defId, u.id, u.maxHp >= 60));
             }
             if (uw.creature)
@@ -617,7 +632,7 @@ namespace Deck.UI
             {
                 uw.pastille = Img(uw.body, "pastille_attente", "Pastille du tour");
                 Local(uw.pastille.rectTransform, w * 0.5f - 4f, -h * 0.5f + 6f, 36f, 36f);
-                uw.vfxClass = u.name;
+                uw.vfxClass = _art != null && _art.HeroCard(u.defId, out int vk) != null && vk >= 0 ? u.defId : u.name;
             }
             else if (uw.monster)
             {
@@ -879,7 +894,7 @@ namespace Deck.UI
             int i = c.order;
             float spacing = n <= 6 ? 176f : Mathf.Min(176f, 1100f / Mathf.Max(1, n - 1));
             float r = i - (n - 1) * 0.5f;
-            pos = new Vector2(960f + r * spacing, 1004f + 9f * r * r);
+            pos = new Vector2(960f + r * spacing, 902f + 8f * r * r); // la carte entière reste lisible
             rot = -4f * r; // 0,07 rad par rang
             scale = HandCardW / FaceW;
             CardW focus = _aimCard ?? _hover;
@@ -1069,6 +1084,7 @@ namespace Deck.UI
             c.from = c.pos; c.fromRot = c.rot; c.fromScale = c.scale;
             _pendingPlay.Add(c.data.instanceId);
             if (_hover == c) _hover = null;
+            if (IAmBoss) { Emit(PlayerIntent.Flow(_v.playerId, Deck.Rules.Flow.IntentKind.BossPlay, c.data.instanceId, target, _bossHidden ? 1 : 0)); _bossHidden = false; return; }
             Emit(PlayerIntent.Of(_v.playerId, IntentKind.PlayCard, c.data.instanceId, target));
         }
 
@@ -1377,6 +1393,7 @@ namespace Deck.UI
             UpdateAim(now);
             TickHud(now, st);
             TickPhase(now, st);
+            TickFlow(now, st);
         }
 
         public const float FocusScale = 1.9f;
@@ -1596,7 +1613,7 @@ namespace Deck.UI
         private void ShowHistoryPopup()
         {
             RectTransform panel = OpenPopup("Journal", 1000, 760);
-            var lines = _log.Where(l => l.kind != "CardDrawn").Select(l => l.text).ToList();
+            var lines = _log.Where(l => l.kind != "CardDrawn" && l.kind != "voix_off" && l.kind != "possession" && !string.IsNullOrEmpty(l.text)).Select(l => l.text).ToList();
             string text = string.Join("\n", lines.Skip(Mathf.Max(0, lines.Count - 22)));
             TextMeshProUGUI t = Txt(panel, text, 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             Local(t.rectTransform, 0, 10, 900, 560);
@@ -1690,7 +1707,7 @@ namespace Deck.UI
 
         private void DrawPhase(PlayerView v)
         {
-            string sig = PhaseSignature(v);
+            string sig = v != null && v.hasFlow && v.flow != null ? FlowSignature(v) : PhaseSignature(v);
             if (sig == _phaseSignature) return;
             _phaseSignature = sig;
             UiKit.Clear(_phase);
@@ -1698,6 +1715,7 @@ namespace Deck.UI
             _spinners.Clear();
             if (v == null) { Veil(0.72f); PanelMessage("En attente de l'hôte…", null); return; }
             if (v.phase == "Combat" && !v.over) return;
+            if (v.hasFlow && v.flow != null) { DrawFlowPhase(v); return; }
             Veil(0.72f);
             if (v.over) { PanelMessage(Caps(v.winner), "Le journal révèle qui était le traître."); return; }
             switch (v.phase)
@@ -2044,5 +2062,12 @@ namespace Deck.UI
         public IReadOnlyList<CardView> HandShown => _handOrder.Select(c => c.data).ToList();
 
         public void DebugClear() { CancelAim(); _hover = null; SimulatedPointer = null; }
+
+        /// <summary>Ferme le compte rendu affiché, comme le bouton « Compris » (captures).</summary>
+        public void DebugDismissNotice()
+        {
+            if (_v != null && _v.hasFlow && _v.flow != null) _noticeSeen[_v.playerId] = _v.flow.notice.id;
+            ClearNotice();
+        }
     }
 }

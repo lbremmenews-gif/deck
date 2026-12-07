@@ -28,6 +28,11 @@ namespace Deck.Authority
         /// <summary>La voix off, tenue par l'hôte. Lecteur.Frequency : 2 souvent, 1 parfois, 0 jamais.</summary>
         public Lecteur Lecteur { get; private set; }
 
+        /// <summary>Ce joueur est-il le possédé en ce moment ? (hôte seulement : captures, tests)</summary>
+        public bool IsPossessed(int player) => _game.ViewFor(player).possessed;
+
+        public bool Over => _game.Phase == FlowPhase.Over;
+
         /// <summary>Accepte les anciens noms de classe (bouffon, guerrier, pretre, mage) comme les nouveaux.</summary>
         public static string ToArcana(string classId)
         {

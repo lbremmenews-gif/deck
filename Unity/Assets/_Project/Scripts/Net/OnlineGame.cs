@@ -388,7 +388,8 @@ namespace Deck.Net
             }
             if (_viewVersion == _lastViewSeen && Time.time - _lastSendAt < 2f) return; // attendre la réponse de l'hôte
             if (v.isTraitor) _ui.MarkRevealSeen(v.playerId);
-            PlayerIntent intent = new ViewBot(_autoSent * 7919 + v.playerId).Next(v);
+            Deck.Rules.Flow.FlowIntent fi = v.hasFlow ? Deck.Rules.Flow.FlowBot.Act(v.flow, new Deck.Rules.Rng((ulong)(_autoSent * 7919 + v.playerId + 1))) : null;
+            PlayerIntent intent = fi == null ? null : PlayerIntent.Flow(v.playerId, fi.Kind, fi.a, fi.b, fi.c);
             if (intent == null) return;
             _lastViewSeen = _viewVersion;
             _lastSendAt = Time.time;
