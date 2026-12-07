@@ -368,6 +368,7 @@ namespace Deck.Rules.Arcana
             Boss(c, "berceuse", "Le Vin", 2, false, "+{0} Force pour tout le combat. Mue.", M(MoveOp.Strengthen, 2), 1, true);
             Boss(c, "il_a_faim", "Le Pain", 2, false, "Récupère {0} PV. Mue.", M(MoveOp.HealAllies, 60), 1, true);
             Boss(c, "poignee", "La Poignée de Main", 1, false, "Chaque héros a {0} énergie de moins à son prochain tour. Mue.", M(MoveOp.NumbAll, 1), 0, true);
+            c.BossCards["poignee"].Flavor = "Il y avait une réponse à cette poignée de main. Ils la savaient tous. Vous, non.";
             Boss(c, "roues", "Les Roues du Trône", 2, false, "{0} dégâts à tous les héros, deux fois.", M(MoveOp.AttackAll, 8, 2), 0);
             Boss(c, "sans_pere", "Sans Père ni Mère", 2, false, "Efface tous les Présages. Mue.", M(MoveOp.Purge), 0, true);
 
@@ -434,7 +435,8 @@ namespace Deck.Rules.Arcana
                 Why = "La table accorde sa confiance à un joueur. S'il est loyal, tout va bien. Si c'est le possédé, il ouvre la porte : les anges du prochain combat sont plus forts, et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.",
                 Options = { Opt("Désigner qui monte la garde", "Les autres dorment et récupèrent 10 PV. Celui qui veille ne récupère rien.", "Tout le monde dort, sauf un. Au matin, rien n'a l'air d'avoir bougé.", Ev(EvOp.HealOthers, 10), Ev(EvOp.Trust)) } });
             c.Add(new VoteEvent { Id = "fez", Name = "Le Fez", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 60, Unique = true,
-                Text = "Un portemanteau, tout seul, au milieu du chemin. Dessus, un fez rouge à gland noir. Dans la coiffe, une étiquette cousue : « Ne se prête pas. Ne se rend pas. » Il n'y en a qu'un, et il faut bien que quelqu'un le porte.",
+                Text = "Un portemanteau, tout seul, au milieu du chemin. Dessus, un fez rouge à gland noir. Dans la coiffe, une étiquette cousue : « Ne se prête pas. Ne se rend pas. » Il n'y en a qu'un, et il faut bien que quelqu'un le porte. Sur le portemanteau, quelqu'un a écrit : « ILS PORTENT TOUS LE MÊME CHAPEAU. » Dessous, griffé à hauteur de rat : « IL M'ALLAIT BIEN. »",
+                WhisperLoyal = "Il ne tombe pas sur tes yeux. C'est la première fois que quelque chose est à ta taille.", WhisperPossessed = "Il te va. Garde-le pour le jour où tu changeras d'habits.",
                 Why = "Une seule fois par partie. La table coiffe un joueur, qui garde le fez jusqu'au bout. Rien ne se passe sur le moment, quel que soit son camp. Au combat final, le fez sert le camp de celui qui le porte : s'il est à la table, toute la table est aidée ; s'il tient Melchisédech, c'est Melchisédech qui est aidé. Comme la possession peut changer de tête au tribunal, le porteur devient l'enjeu de toute la fin de partie.",
                 Options = { Opt("Désigner qui porte le fez", "Le désigné porte le fez jusqu'au combat final. Ce jour-là, le fez aide le camp de celui qui le porte.", "Il le coiffe. Il lui va très bien. C'est ce qui inquiète.", Ev(EvOp.Fez)) } });
             c.Add(new VoteEvent { Id = "fouille", Name = "La Fouille", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45,

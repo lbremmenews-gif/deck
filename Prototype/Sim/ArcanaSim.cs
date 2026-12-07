@@ -278,7 +278,7 @@ namespace Deck.Sim
                 + ",\"slow\":" + b.ObjectiveSlowRounds + ",\"slowBoss\":" + b.ObjectiveSlowRoundsBoss + ",\"bleed\":" + b.ObjectiveBleedPercent + "},");
             sb.Append("\"bossCards\":{" + string.Join(",", cat.BossCards.Values.Select(c =>
                 Q(c.Id) + ":{\"id\":" + Q(c.Id) + ",\"name\":" + Q(c.Name) + ",\"text\":" + Q(c.Text) + ",\"cost\":" + c.Cost + ",\"target\":" + J(c.NeedsTarget) + ",\"exhaust\":" + J(c.Exhaust)
-                + ",\"op\":" + Q(c.Move.Op.ToString()) + ",\"n\":" + c.Move.Amount + ",\"hits\":" + c.Move.Hits + "}")) + "},");
+                + ",\"flavor\":" + Q(c.Flavor ?? "") + ",\"op\":" + Q(c.Move.Op.ToString()) + ",\"n\":" + c.Move.Amount + ",\"hits\":" + c.Move.Hits + "}")) + "},");
             sb.Append("\"bossDeck\":[" + string.Join(",", cat.BossDeck.Select(Q)) + "],");
             sb.Append("\"buys\":[" + string.Join(",", cat.Buys.Values.Select(x => "{\"id\":" + Q(x.Id) + ",\"name\":" + Q(x.Name) + ",\"text\":" + Q(x.Text) + ",\"cost\":" + x.Cost + ",\"kind\":" + Q(x.Kind.ToString()) + ",\"seal\":" + J(x.Seal) + "}")) + "],");
             sb.Append("\"objectives\":[" + string.Join(",", cat.Objectives.Values.Select(x => "{\"id\":" + Q(x.Id) + ",\"name\":" + Q(x.Name) + ",\"text\":" + Q(x.Text) + ",\"kind\":" + Q(x.Kind.ToString()) + "}")) + "],");

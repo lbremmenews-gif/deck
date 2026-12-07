@@ -236,6 +236,8 @@ Un portemanteau au milieu du chemin, un fez rouge à gland noir, une étiquette 
 
 Le mauvais côté pèse plus lourd, exprès : trois joueurs sur quatre sont loyaux, donc coiffer au hasard est le plus souvent un bon pari, et il faut que l'erreur coûte assez pour que la discussion vaille la peine. À l'entrée dans la Salle du Trône, le fez est révélé avec les autres bonus : « la table l'a posé sur la tête du possédé », ou « il est resté loyal ».
 
+Ce que seul le porteur lit (textes du fil lore, `EventOutcome.Whisper` et `WhisperTo`) : loyal, « Il ne tombe pas sur tes yeux. C'est la première fois que quelque chose est à ta taille. » ; possédé, « Il te va. Garde-le pour le jour où tu changeras d'habits. » Si un tribunal fait retomber la possession sur le porteur, le nouvel hôte lit seul : « Le chapeau est resté. Ce qu'il y a dessous a changé. » (`TribunalResult.Whisper`). Ces lignes ne doivent jamais passer par un écran commun.
+
 Réglages : `Balance.FezTableEnergy`, `FezTableDraw`, `FezTableHeal`, `FezBossCard`, `FezBossCards`, `FezBossEnergy`, `FezBossHpPercent`. Le porteur est dans `run.Fez` (index du joueur, −1 si personne).
 
 Les onze événements codés sont dans `Catalog.Events` : balance, arc, champ, trou, gamelle, guichet, marteau, onction, garde, fouille, fez. Les textes sont à habiller par le fil lore (`Docs/LORE_TEXTES.md`). Le code est `VoteSession` (`ArcanaVote.cs`) et `ArcanaRun.OpenVote / ResolveEvent / ResolveNaming / UseHammer` (`ArcanaEvents.cs`).

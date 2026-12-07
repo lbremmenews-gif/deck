@@ -517,6 +517,13 @@ namespace Deck.Rules.Tests
             Assert.Equal(loyal.Party.Select(p => p.Hp), bad.Party.Select(p => p.Hp));
             Assert.Equal(loyal.DimeGauge, bad.DimeGauge);
             Assert.Empty(bad.Pending);
+            // Seul le porteur lit une ligne de plus, et elle dépend de son camp.
+            Assert.Equal(2, o1.WhisperTo);
+            Assert.Equal(2, o2.WhisperTo);
+            Assert.Equal(ev.WhisperLoyal, o1.Whisper);
+            Assert.Equal(ev.WhisperPossessed, o2.Whisper);
+            Assert.DoesNotContain(o1.Whisper, o1.Lines);
+            Assert.DoesNotContain(o2.Whisper, o2.Lines);
             // Une seule fois par partie.
             Assert.False(loyal.CanOffer(ev));
             Assert.True(Run(1).CanOffer(ev));
@@ -593,6 +600,18 @@ namespace Deck.Rules.Tests
             turn.Fez = 3;
             turn.SetPossessed(3);
             Assert.Contains(Cat.Balance.FezBossCard, turn.FinalLoadout().ExtraCards);
+            // Au tribunal, si la possession retombe sur le porteur, lui seul l'apprend.
+            ArcanaRun court = Run(1);
+            court.Fez = 3;
+            var hit = new TribunalResult { Accused = 1, Convicted = true, WasPossessed = true, NewPossessed = 3 };
+            court.ApplyVerdict(hit);
+            Assert.Equal(3, hit.WhisperTo);
+            Assert.Equal(Cat.Balance.FezMovedLine, hit.Whisper);
+            ArcanaRun other = Run(1);
+            other.Fez = 3;
+            var miss = new TribunalResult { Accused = 1, Convicted = true, WasPossessed = true, NewPossessed = 0 };
+            other.ApplyVerdict(miss);
+            Assert.Null(miss.Whisper);
         }
 
         [Fact]
