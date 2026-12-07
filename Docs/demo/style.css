@@ -116,7 +116,10 @@ header .hint{flex:1;min-width:200px;color:var(--ink-soft);font-style:italic;font
 #log .ac{color:#7a5a00;font-weight:600}
 .cardpick{flex:0 1 190px;background:none;border:none;box-shadow:none;padding:6px}
 .cardpick .card{width:100%;min-height:200px;margin:0 auto 6px} .cardpick:hover{transform:translateY(-8px)}
-.cardpick.Rare .card{border-color:var(--epee)} .cardpick.Legendaire .card{border-color:#8a6400;box-shadow:4px 5px 0 var(--denier)}
+.cardpick.PeuCommune .card{border-color:#5f8a5a} .cardpick.Rare .card{border-color:#2f4fa8} .cardpick.Legendaire .card{border-color:#8a6400;box-shadow:4px 5px 0 var(--denier)} .cardpick.Mythique .card{border-color:#c8321a;box-shadow:4px 5px 0 #c8321a,0 0 18px rgba(200,50,26,.45)}
+.cardpick .rar{font-weight:700} .cardpick.PeuCommune .rar{color:#4d7548} .cardpick.Rare .rar{color:#2f4fa8} .cardpick.Legendaire .rar{color:#8a6400} .cardpick.Mythique .rar{color:#c8321a}
+.rr{font-weight:700} .rr.rPeuCommune{color:#4d7548} .rr.rRare{color:#2f4fa8} .rr.rLegendaire{color:#8a6400} .rr.rMythique{color:#c8321a}
+.card.myth{border-color:#c8321a;box-shadow:3px 4px 0 #c8321a} .card.eph{border-style:dashed;opacity:.92}
 .picks.small .cardpick{flex-basis:150px}
 .pick.opt{padding:18px 14px} .pick.opt b{display:block;font-family:var(--display);font-size:21px;margin-bottom:6px} .pick.opt small{font-size:14px}
 .toggle{display:block;margin-top:6px;font-weight:600} .clue{font-style:italic;color:var(--ink-soft)} .poss{border:2.5px solid var(--shadow);background:#e6dcef;padding:8px 12px}
