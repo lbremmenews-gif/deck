@@ -379,5 +379,34 @@ namespace Deck.FlowTests
             Assert.True(seen.ContainsKey("recap"));
             System.Console.WriteLine("ressenti : " + string.Join(", ", seen.Select(kv => kv.Key + " " + kv.Value)));
         }
+
+        [Fact]
+        public void Chaque_mot_cle_des_cartes_a_son_explication()
+        {
+            // Demande de Loïc : passer le curseur sur un terme comme « Mue » doit dire clairement ce que ça fait.
+            Assert.Equal(new[] { "mue" }, FlowGlossary.In("6 dégâts. Mue."));
+            Assert.Equal(new[] { "armure", "veille" }, FlowGlossary.In("8 Armure. Veille."));
+            Assert.Equal(new[] { "brulure" }, FlowGlossary.In("4 dégâts. 3 Brûlures."));
+            Assert.Equal(new[] { "entaille" }, FlowGlossary.In("+2 par Entaille sur la cible"));
+            Assert.Contains("forge", FlowGlossary.In("L'Épée revient dans ta main. Forge 2."));
+            Assert.Contains("epee", FlowGlossary.In("L'Épée revient dans ta main. Forge 2."));
+            Assert.Contains("cierge", FlowGlossary.In("Allume un cierge rouge (4 dégâts à la fin de chaque tour)."));
+            Assert.Empty(FlowGlossary.In("6 dégâts, 2 fois."));
+            foreach (KeywordV k in FlowGlossary.All)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(k.text), k.id);
+                Assert.True(k.text.Length <= 260, k.id + " : explication trop longue pour une bulle");
+                foreach (string banni in new[] { "humain", "homme", "femme", "gens" }) Assert.DoesNotContain(banni, k.text.ToLowerInvariant());
+            }
+            // Tous les mots à majuscule qui terminent une phrase de carte (« Mue. », « Veille. », « Ruse. », « Éphémère. ») sont connus.
+            ArcanaCatalog cat = ArcanaContent.Build();
+            foreach (ArcanaCard c in cat.Cards.Values)
+            {
+                string t = c.Text ?? "";
+                foreach (string mot in new[] { "Mue", "Veille", "Ruse", "Éphémère", "Injouable" })
+                    if (t.Contains(mot + ".")) Assert.Contains(FlowGlossary.In(t), id => FlowGlossary.Get(id).name == mot);
+                Assert.True(FlowGlossary.For(t).Count <= 4);
+            }
+        }
     }
 }
