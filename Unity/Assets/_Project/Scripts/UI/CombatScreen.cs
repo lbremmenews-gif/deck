@@ -22,6 +22,7 @@ namespace Deck.UI
         public event Action<int> SeatChosen;
         public event Action NewGameRequested;
         public event Action BotsToggled;
+        public event Action LengthToggled;
 
         public const float StageW = 1920f, StageH = 1080f;
         private const float TableY = 722f;
@@ -363,7 +364,7 @@ namespace Deck.UI
 
         private void DrawSeatBar()
         {
-            string sig = _seats.LocalSeats ? string.Join("|", _seats.SeatLabels) + _seats.CurrentSeat + _seats.BotsOn : "";
+            string sig = _seats.LocalSeats ? string.Join("|", _seats.SeatLabels) + _seats.CurrentSeat + _seats.BotsOn + _seats.GameLength : "";
             if (sig == _seatSignature) return;
             _seatSignature = sig;
             UiKit.Clear(_seatBar);
@@ -377,6 +378,7 @@ namespace Deck.UI
                 items.Add((_seats.SeatLabels[i], () => SeatChosen?.Invoke(seat), seat == _seats.CurrentSeat));
             }
             items.Add((_seats.BotsOn ? "Robots : oui" : "Robots : non", () => BotsToggled?.Invoke(), _seats.BotsOn));
+            if (!string.IsNullOrEmpty(_seats.GameLength)) items.Add((_seats.GameLength, () => LengthToggled?.Invoke(), false));
             items.Add(("Nouvelle partie", () => NewGameRequested?.Invoke(), false));
             foreach (var it in items)
             {

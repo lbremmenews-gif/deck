@@ -1,13 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
 using Deck.Authority;
+using Deck.Rules.Flow;
 using UnityEngine;
 
 namespace Deck.UI
 {
     /// <summary>
-    /// Mode test local : un seul PC tient les 4 sièges. L'autorité tourne ici, et l'écran n'affiche
-    /// que la vue et le journal du siège courant, exactement comme le verrait ce joueur en réseau.
+    /// Mode test local : un seul PC tient les 4 sièges. L'hôte de la partie complète (ArcanaAuthority) tourne ici,
+    /// et l'écran n'affiche que la vue et le journal du siège courant, exactement comme le verrait ce joueur en réseau.
     /// « Robots : oui » fait jouer les autres sièges automatiquement (avec leur seule vue).
     /// </summary>
     public sealed class LocalGameController : MonoBehaviour
@@ -16,21 +17,23 @@ namespace Deck.UI
         public GreyboxArt art;
         public bool botsForOtherSeats;
         public int seed;
+        [Tooltip("Vrai : partie complète (6 chapitres). Faux : partie courte (2 chapitres).")]
+        public bool fullGame = true;
 
-        private GameAuthority _authority;
+        private ArcanaAuthority _authority;
         private readonly Dictionary<int, List<EventLine>> _logs = new Dictionary<int, List<EventLine>>();
-        private readonly Dictionary<int, ViewBot> _bots = new Dictionary<int, ViewBot>();
         private GreyboxUI _ui;
         private int _seat;
 
-        public GameAuthority Authority => _authority;
+        public ArcanaAuthority Authority => _authority;
         public int Seat => _seat;
         public GreyboxUI Ui => _ui;
+        public bool Over => _authority == null || _authority.Game.Phase == FlowPhase.Over;
 
         private void Start()
         {
             string shots = PlayShots.DirFromArgs();
-            if (shots != null) seed = 7;
+            if (shots != null) { seed = 7; fullGame = PlayShots.FullFromArgs(); }
             if (_ui == null) Init();
             if (shots != null) gameObject.AddComponent<PlayShots>().Run(this, shots);
         }
@@ -44,6 +47,7 @@ namespace Deck.UI
             _ui.SeatChosen += SelectSeat;
             _ui.NewGameRequested += () => NewGame(seed + 1);
             _ui.BotsToggled += () => { botsForOtherSeats = !botsForOtherSeats; RunBots(); Refresh(); };
+            _ui.LengthToggled += () => { fullGame = !fullGame; NewGame(seed + 1); };
             NewGame(seed != 0 ? seed : System.Environment.TickCount);
         }
 
@@ -51,18 +55,13 @@ namespace Deck.UI
         {
             _ui?.ResetForNewGame();
             seed = newSeed;
-            _authority = GameAuthority.NewPrototype((ulong)(uint)newSeed, GameAuthority.ClassIds);
+            _authority = ArcanaAuthority.NewGame((ulong)(uint)newSeed, ArcanaAuthority.ClassIds, null, fullGame);
             _logs.Clear();
-            _bots.Clear();
-            foreach (int p in _authority.Players)
-            {
-                _logs[p] = new List<EventLine>();
-                _bots[p] = new ViewBot(newSeed * 31 + p);
-            }
+            foreach (int p in _authority.Players) _logs[p] = new List<EventLine>();
             _seat = 0;
             Absorb(_authority.Start());
             RunBots();
-            _ui.SetStatus("Nouvelle partie (graine " + newSeed + ").", false);
+            _ui.SetStatus((fullGame ? "Partie complète" : "Partie courte") + " (graine " + newSeed + ").", false);
             Refresh();
         }
 
@@ -76,19 +75,16 @@ namespace Deck.UI
         }
 
         /// <summary>Fait jouer tous les sièges par des robots jusqu'à ce que la vue du siège donné remplisse la condition (captures, tests).</summary>
-        public bool AdvanceUntil(int seat, System.Func<PlayerView, bool> stop, int maxSteps = 5000)
+        public bool AdvanceUntil(int seat, System.Func<PlayerView, bool> stop, int maxSteps = 20000)
         {
-            for (int i = 0; i < maxSteps && !_authority.Game.Run.Over; i++)
+            for (int i = 0; i < maxSteps && !Over; i++)
             {
                 if (stop(_authority.ViewFor(seat))) { _seat = seat; Refresh(); return true; }
                 bool acted = false;
                 foreach (int p in _authority.Players)
                 {
-                    PlayerIntent intent = _bots[p].Next(_authority.ViewFor(p));
-                    if (intent == null) continue;
-                    AuthorityUpdate u = _authority.Submit(intent);
-                    if (!u.Ok && intent.Kind == IntentKind.PlayCard) u = _authority.Submit(PlayerIntent.Of(p, IntentKind.EndTurn));
-                    if (!u.Ok) continue;
+                    AuthorityUpdate u = _authority.BotStep(p);
+                    if (u == null || !u.Ok) continue;
                     Absorb(u);
                     acted = true;
                     if (stop(_authority.ViewFor(seat))) { _seat = seat; Refresh(); return true; }
@@ -114,16 +110,13 @@ namespace Deck.UI
         private void RunBots()
         {
             if (!botsForOtherSeats) return;
-            for (int guard = 0; guard < 500 && !_authority.Game.Run.Over; guard++)
+            for (int guard = 0; guard < 2000 && !Over; guard++)
             {
                 bool acted = false;
                 foreach (int p in _authority.Players.Where(p => p != _seat))
                 {
-                    PlayerIntent intent = _bots[p].Next(_authority.ViewFor(p));
-                    if (intent == null) continue;
-                    AuthorityUpdate u = _authority.Submit(intent);
-                    if (!u.Ok && intent.Kind == IntentKind.PlayCard) u = _authority.Submit(PlayerIntent.Of(p, IntentKind.EndTurn));
-                    if (!u.Ok) continue;
+                    AuthorityUpdate u = _authority.BotStep(p);
+                    if (u == null || !u.Ok) continue;
                     Absorb(u);
                     acted = true;
                 }
@@ -138,12 +131,16 @@ namespace Deck.UI
 
         private void Refresh()
         {
-            var info = new GreyboxUI.SeatBarInfo { LocalSeats = true, CurrentSeat = _seat, BotsOn = botsForOtherSeats };
+            var info = new GreyboxUI.SeatBarInfo
+            {
+                LocalSeats = true, CurrentSeat = _seat, BotsOn = botsForOtherSeats,
+                GameLength = fullGame ? "Partie complète" : "Partie courte"
+            };
             foreach (int p in _authority.Players)
             {
                 PlayerView pv = _authority.ViewFor(p);
                 string waiting = NeedsAction(pv) ? " •" : "";
-                info.SeatLabels.Add((p + 1) + ". " + pv.className + waiting);
+                info.SeatLabels.Add((p + 1) + ". " + (string.IsNullOrEmpty(pv.heroName) ? pv.className : pv.heroName) + waiting);
             }
             _ui.Render(_authority.ViewFor(_seat), _logs[_seat], info);
         }
@@ -152,6 +149,22 @@ namespace Deck.UI
         public static bool NeedsAction(PlayerView v)
         {
             if (v.over) return false;
+            if (v.hasFlow && v.flow != null)
+            {
+                FlowView f = v.flow;
+                switch ((FlowPhase)f.phase)
+                {
+                    case FlowPhase.Combat:
+                        if (f.combat.iAmBoss) return f.combat.announcing;
+                        return !f.combat.announcing && !v.endedTurn && !v.downed;
+                    case FlowPhase.Map: return f.map.myVote < 0;
+                    case FlowPhase.Reward: return !f.reward.done;
+                    case FlowPhase.Event: return f.evt.stage == 1 ? f.evt.judge == v.playerId : f.evt.myVote == -2;
+                    case FlowPhase.Hotel: return !f.hotel.ready;
+                    case FlowPhase.Tribunal: return f.tribunal.myVote == -2;
+                    default: return false;
+                }
+            }
             switch (v.phase)
             {
                 case "Combat": return !v.endedTurn && !v.downed;

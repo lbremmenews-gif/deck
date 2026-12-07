@@ -19,6 +19,7 @@ namespace Deck.UI
         public event Action<int> SeatChosen;
         public event Action NewGameRequested;
         public event Action BotsToggled;
+        public event Action LengthToggled;
 
         public const string TraitorRevealText = "Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisédech.";
 
@@ -49,6 +50,8 @@ namespace Deck.UI
             public int CurrentSeat;
             public List<string> SeatLabels = new List<string>();
             public bool BotsOn;
+            /// <summary>Mode local : « Partie complète » ou « Partie courte » (vide : pas de bouton).</summary>
+            public string GameLength = "";
             public string Subtitle = "";
         }
 
@@ -139,6 +142,7 @@ namespace Deck.UI
                 _combat.SeatChosen += s => SeatChosen?.Invoke(s);
                 _combat.NewGameRequested += () => NewGameRequested?.Invoke();
                 _combat.BotsToggled += () => BotsToggled?.Invoke();
+                _combat.LengthToggled += () => LengthToggled?.Invoke();
                 _top.gameObject.SetActive(false);
                 _state.gameObject.SetActive(false);
                 _actions.gameObject.SetActive(false);

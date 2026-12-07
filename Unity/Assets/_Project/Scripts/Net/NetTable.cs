@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Deck.Net
 {
     /// <summary>
-    /// La table de jeu en réseau. L'hôte fait autorité : lui seul tient GameAuthority (le moteur),
+    /// La table de jeu en réseau. L'hôte fait autorité : lui seul tient ArcanaAuthority (le moteur),
     /// tire le traître au sort et décide. Les clients n'envoient que des intentions ; l'hôte renvoie
     /// à chaque joueur SA vue et SES événements, par des RPC ciblées vers ce seul joueur.
     /// Rien de secret ne part donc vers un autre joueur, et rien de réservé à l'hôte ne quitte l'hôte.
@@ -25,12 +25,13 @@ namespace Deck.Net
         public event Action<string> Notice;
 
         // Côté hôte uniquement.
-        private GameAuthority _auth;
+        private ArcanaAuthority _auth;
         private readonly Dictionary<ulong, int> _clientToPlayer = new Dictionary<ulong, int>();
         private readonly Dictionary<int, ulong> _playerToClient = new Dictionary<int, ulong>();
         private readonly HashSet<int> _botPlayers = new HashSet<int>();
-        private readonly Dictionary<int, ViewBot> _bots = new Dictionary<int, ViewBot>();
 
+        /// <summary>Hôte : partie complète (6 chapitres) ou courte (2 chapitres).</summary>
+        public bool FullGame = true;
         public bool GameStarted => Lobby.started;
         public int IntentsHandled { get; private set; }
 
@@ -197,16 +198,14 @@ namespace Deck.Net
 
             var ordered = Lobby.seats.OrderBy(s => s.seat).ToList();
             ulong seed = (ulong)(uint)Guid.NewGuid().GetHashCode() | ((ulong)(uint)Environment.TickCount << 32);
-            _auth = GameAuthority.NewPrototype(seed, ordered.Select(s => s.classId).ToList());
+            _auth = ArcanaAuthority.NewGame(seed, ordered.Select(s => s.classId).ToList(), null, FullGame);
             _clientToPlayer.Clear();
             _playerToClient.Clear();
             _botPlayers.Clear();
-            _bots.Clear();
             for (int p = 0; p < ordered.Count; p++)
             {
                 _clientToPlayer[(ulong)ordered[p].clientId] = p;
                 _playerToClient[p] = (ulong)ordered[p].clientId;
-                _bots[p] = new ViewBot(unchecked((int)seed) * 31 + p);
             }
             Lobby.started = true;
             BroadcastLobby();
@@ -244,16 +243,13 @@ namespace Deck.Net
         private void RunBots()
         {
             if (_auth == null || _botPlayers.Count == 0) return;
-            for (int guard = 0; guard < 500 && !_auth.Game.Run.Over; guard++)
+            for (int guard = 0; guard < 500 && _auth.Game.Phase != Deck.Rules.Flow.FlowPhase.Over; guard++)
             {
                 bool acted = false;
                 foreach (int p in _botPlayers.ToList())
                 {
-                    PlayerIntent intent = _bots[p].Next(_auth.ViewFor(p));
-                    if (intent == null) continue;
-                    AuthorityUpdate u = _auth.Submit(intent);
-                    if (!u.Ok && intent.Kind == IntentKind.PlayCard) u = _auth.Submit(PlayerIntent.Of(p, IntentKind.EndTurn));
-                    if (!u.Ok) continue;
+                    AuthorityUpdate u = _auth.BotStep(p);
+                    if (u == null || !u.Ok) continue;
                     Distribute(u);
                     acted = true;
                 }
@@ -262,6 +258,6 @@ namespace Deck.Net
         }
 
         /// <summary>Pour l'auto-test : la partie de l'hôte est-elle finie ?</summary>
-        public bool HostGameOver => _auth != null && _auth.Game.Run.Over;
+        public bool HostGameOver => _auth != null && _auth.Game.Phase == Deck.Rules.Flow.FlowPhase.Over;
     }
 }

@@ -21,6 +21,9 @@ namespace Deck.UI
             return null;
         }
 
+        /// <summary>« -deck-short » : captures sur la partie courte (2 chapitres).</summary>
+        public static bool FullFromArgs() => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-short") < 0;
+
         private LocalGameController _c;
         private string _dir;
 
@@ -38,8 +41,8 @@ namespace Deck.UI
             Debug.Log("[SHOTS] cinématique en cours : " + _c.Ui.CinematicPlaying);
             yield return new WaitForSecondsRealtime(2.5f);
             _c.Ui.SkipCinematic();
-            GameAuthority auth = _c.Authority;
-            int traitor = auth.Players.First(p => auth.Game.IsTraitor(p));
+            ArcanaAuthority auth = _c.Authority;
+            int traitor = auth.Players.First(p => auth.IsPossessed(p));
             int loyal = auth.Players.First(p => p != traitor);
             foreach (int p in auth.Players) _c.Ui.MarkRevealSeen(p);
             CombatScreen screen = _c.Ui.Combat;
