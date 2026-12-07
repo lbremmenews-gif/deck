@@ -46,6 +46,8 @@ namespace Deck.Rules.Flow
                         if (e.myVote != -2) return null;
                         List<OptionV> ok = e.options.Where(o => o.allowed).ToList();
                         if (ok.Count == 0) return null;
+                        // Le Fez : chacun se sait de son camp, donc chacun le veut pour lui (même geste dans les deux camps : rien ne se lit)
+                        if (e.id == "fez" && ok.Any(o => o.index == p)) return FlowIntent.Of(p, IntentKind.VoteEvent, p);
                         return FlowIntent.Of(p, IntentKind.VoteEvent, ok[rng.Next(ok.Count)].index);
                     }
                 case FlowPhase.Hotel:

@@ -34,6 +34,10 @@ class Combat {
     this.shuffle(this.boss.draw); this.prepareHeroes();
     this.emit('CombatStarted', { text: 'Melchisédech' });
     for (const note of bl.notes) this.emit('Seal', { target: unit.id, vfx: 'sceau', text: note });
+    // Le Fez porté par un loyal : la table commence mieux, et le porteur lit les cartes face cachée.
+    for (const h of this.heroes) { h.energyNext += bl.tableEnergy || 0; h.drawNext += bl.tableDraw || 0; if (bl.tableHeal > 0 && h.hp > 0) h.hp = Math.min(h.maxHp, h.hp + bl.tableHeal); }
+    const fz = this.heroes[bl.fezHero]; if (fz) fz.reveal = 1;
+    for (const note of bl.tableNotes || []) this.emit('Fez', { target: bl.fezHero, vfx: 'fez', text: note });
     this.beginRound();
   }
   get announcing() { return !!this.boss && this.boss.announcing && !this.over; }
@@ -56,11 +60,11 @@ class Combat {
   bossResolve() { const s = this.boss; for (const p of s.committed.slice()) { if (this.over || s.unit.hp <= 0) break; this.emit('BossCard', { actor: s.unit.id, target: p.target, card: p.card.id, text: 'Melchisédech : « ' + p.card.name + ' ».' }); this.doMove(s.unit, p.card, p.target); (p.card.exhaust ? s.exhausted : s.discard).push(p.card); } s.committed = []; }
   moveText(f, m, target) {
     const hits = m.hits > 1 ? ' ×' + m.hits : '', t = target >= 0 && this.heroes[target] ? this.heroes[target].name : '?';
-    switch (m.op) { case 'Attack': return 'attaque ' + t + ' pour ' + this.foeHit(f, m.n) + hits; case 'AttackAll': return 'attaque tout le monde pour ' + this.foeHit(f, m.n) + hits; case 'Armor': return 'se protège (' + m.n + ')'; case 'Purge': return 'va effacer les Présages'; case 'HealAllies': return 'va se soigner (' + m.n + ')'; case 'Strengthen': return 'se renforce (+' + m.n + ')'; case 'Stigma': return 'va marquer ' + t + ' (' + m.n + ' Stigmate' + (m.n > 1 ? 's' : '') + ')'; case 'Numb': return 'va engourdir ' + t + ' (' + m.n + ' énergie de moins)'; case 'Dissonance': return 'va effacer la moitié de son Présage le plus avancé'; default: return 'prépare quelque chose'; }
+    switch (m.op) { case 'Attack': return 'attaque ' + t + ' pour ' + this.foeHit(f, m.n) + hits; case 'AttackAll': return 'attaque tout le monde pour ' + this.foeHit(f, m.n) + hits; case 'Armor': return 'se protège (' + m.n + ')'; case 'Purge': return 'va effacer les Présages'; case 'HealAllies': return 'va se soigner (' + m.n + ')'; case 'Strengthen': return 'se renforce (+' + m.n + ')'; case 'Stigma': return 'va marquer ' + t + ' (' + m.n + ' Stigmate' + (m.n > 1 ? 's' : '') + ')'; case 'Numb': return 'va engourdir ' + t + ' (' + m.n + ' énergie de moins)'; case 'NumbAll': return 'va engourdir toute la table (' + m.n + ' énergie de moins chacun)'; case 'Dissonance': return 'va effacer la moitié de son Présage le plus avancé'; default: return 'prépare quelque chose'; }
   }
   find(id) { return id >= FOE0 ? this.foes[id - FOE0] : this.heroes[id]; }
   aliveH() { return this.heroes.filter(h => h.hp > 0); } aliveF() { return this.foes.filter(f => f.hp > 0); }
-  power(h, k) { return (h.powers[k] || 0) + (h.cls.innate === k ? h.cls.innateValue : 0); }
+  power(h, k) { return (h.powers[k] || 0) + (h.cls.innate === k ? h.cls.innateValue : 0) + (k === 'RevealIntents' && h.reveal ? 1 : 0); }
   teamSuits() { return [...new Set(this.heroes.map(h => h.cls.suit))]; }
   shuffle(l) { for (let i = l.length - 1; i > 0; i--) { const j = this.rng.next(i + 1);[l[i], l[j]] = [l[j], l[i]]; } }
   emit(k, o = {}) { this.log.push(Object.assign({ k, actor: -1, target: -1, amount: 0, vis: 'Public', forP: -1 }, o, { snap: this.snap() })); }
@@ -254,6 +258,7 @@ class Combat {
         case 'Strengthen': f.force += m.n; this.emit('Buffed', { target: f.id, amount: m.n, vfx: 'force', text: f.name + ' se renforce (+' + m.n + ').' }); break;
         case 'Shadow': this.shadowMove(); break;
         case 'Stigma': { const t = this.heroes[target]; if (!t || t.hp <= 0) break; const k = Math.max(1, m.n); this.addCard(t, 'stigmate', k, 'draw'); this.emit('Cursed', { actor: f.id, target: t.id, amount: k, vfx: 'stigmate', text: f.name + ' marque ' + t.name + ' : ' + k + ' Stigmate' + (k > 1 ? 's' : '') + ' sur sa pioche.' }); break; }
+        case 'NumbAll': { const k = Math.max(1, m.n); for (const t of this.aliveH()) t.energyNext -= k; this.emit('Cursed', { actor: f.id, amount: k, vfx: 'voix_grippe', text: f.name + ' engourdit toute la table : ' + k + ' énergie de moins au prochain tour.' }); break; }
         case 'Numb': { const t = this.heroes[target]; if (!t || t.hp <= 0) break; const k = Math.max(1, m.n); t.energyNext -= k; this.emit('Cursed', { actor: f.id, target: t.id, amount: k, vfx: 'voix_grippe', text: f.name + ' engourdit ' + t.name + ' : ' + k + ' énergie de moins au prochain tour.' }); break; }
         case 'Dissonance': { if (!f.marks.some(x => x > 0)) break; let b = 0; for (let i = 1; i < 4; i++) if (f.marks[i] * B.arcaneThreshold[b] > f.marks[b] * B.arcaneThreshold[i]) b = i; const cut = Math.ceil(f.marks[b] / 2); f.marks[b] -= cut; this.emit('MarksConsumed', { actor: f.id, target: f.id, amount: cut, vfx: 'voix_parjure', text: f.name + ' efface ' + cut + ' ' + SUIT_NAME[b] + '.' }); break; }
       }
@@ -357,6 +362,7 @@ const Bot = {
         case 'Dissonance': { let near = 0; for (let q = 0; q < 4; q++) near = Math.max(near, s.unit.marks[q] / B.arcaneThreshold[q]); sc = near >= .75 ? 22 : near > 0 ? 6 : 0; break; }
         case 'Purge': sc = s.unit.marks.reduce((a, b) => a + b, 0) * 2.2; break;
         case 'Stigma': sc = 11; target = alive[k.rng.next(alive.length)].id; break;
+        case 'NumbAll': sc = 13 * alive.length; break;
         case 'Numb': sc = 13; target = alive.slice().sort((a, b) => b.hand.length - a.hand.length)[0].id; break;
         default: sc = 5;
       }
@@ -377,7 +383,7 @@ function rollOffers(cls, rng) {
 
 // ---------- la Dîme, la boutique secrète du possédé, ce que Melchisédech emporte au combat final (ArcanaRun.cs) ----------
 const Run = {
-  fresh() { return { dime: 0, gauge: 0, reign: 0, exo: 0, first: -1, seals: [], pending: [], objective: null, voiceDelta: 0 }; },
+  fresh() { return { dime: 0, gauge: 0, reign: 0, exo: 0, first: -1, seals: [], pending: [], objective: null, voiceDelta: 0, fez: -1 }; },
   buyOf(id) { return DATA.buys.find(b => b.id === id); },
   // avant un combat : les achats en attente s'appliquent, un objectif secret est tiré
   prepare(run, k, enc, rng) {
@@ -411,12 +417,15 @@ const Run = {
   exorcise(run) { run.gauge = Math.max(0, run.gauge - 1); run.dime = Math.floor(run.dime / DATA.final.inheritDiv); run.reign = 0; run.exo++; run.voiceDelta = 0; },
   wrongVerdict(run) { run.dime += DATA.final.dimeWrong; run.gauge += DATA.final.dimeWrong; },
   covenant(run, poss) { return poss >= 0 && run.exo === 0 && poss === run.first; },
-  loadout(run, poss, cls, tune = 100) {
-    const F = DATA.final, bl = { hpPct: 100, force: 0, firstTurnEnergy: 0, extraDraw: 0, shields: 0, escort: [], extraCards: [], notes: [] }, reign = Math.min(run.reign, F.reignMax);
+  loadout(run, poss, cls, tune = 100, names = null) {
+    const F = DATA.final, Z = F.fez, bl = { hpPct: 100, force: 0, firstTurnEnergy: 0, extraDraw: 0, shields: 0, escort: [], extraCards: [], notes: [], tableEnergy: 0, tableDraw: 0, tableHeal: 0, fezPlayer: -1, fezHero: -1, tableNotes: [] }, reign = Math.min(run.reign, F.reignMax);
     if (reign > 0) { bl.hpPct += reign * F.reignHp; bl.notes.push('Règne de ' + reign + ' combat' + (reign > 1 ? 's' : '') + ' sans être démasqué : +' + reign * F.reignHp + ' % de PV.'); }
     if (Run.covenant(run, poss)) { bl.force += F.covenantForce; bl.extraCards.push(F.covenantCard); bl.notes.push('Pour toujours, jamais démasqué depuis le début : +' + F.covenantForce + ' Force et la carte « ' + DATA.bossCards[F.covenantCard].name + ' ».'); }
     if (run.dime > 0) { bl.hpPct += run.dime * F.unspentHp; bl.notes.push('Dîme non dépensée (' + run.dime + ') : +' + run.dime * F.unspentHp + ' % de PV.'); }
     for (const id of run.seals) { const b = Run.buyOf(id); if (b.kind === 'SceauChair') bl.hpPct += F.sealFlesh; else if (b.kind === 'SceauColere') bl.force += F.sealWrath; else if (b.kind === 'SceauHate') { bl.firstTurnEnergy++; bl.extraDraw++; } else if (b.kind === 'SceauTrone') bl.escort.push(F.sealEscort); else if (b.kind === 'SceauSilence') bl.shields++; bl.notes.push(b.name + ' : ' + b.text); }
+    // Le Fez sert le camp de celui qui le porte au moment du combat final.
+    if (Z && run.fez >= 0 && run.fez === poss) { for (let i = 0; i < Z.bossCards; i++) bl.extraCards.push(Z.bossCard); bl.firstTurnEnergy += Z.bossEnergy; bl.hpPct += Z.bossHp; bl.notes.push('Le Fez : la table l\'a posé sur la tête du possédé. ' + Z.bossCards + ' cartes « ' + DATA.bossCards[Z.bossCard].name + ' », ' + Z.bossEnergy + ' énergie de plus au premier tour et +' + Z.bossHp + ' % de PV.'); }
+    else if (Z && run.fez >= 0) { bl.fezPlayer = run.fez; bl.tableEnergy = Z.tableEnergy; bl.tableDraw = Z.tableDraw; bl.tableHeal = Z.tableHeal; bl.tableNotes.push('Le Fez : ' + (names ? names[run.fez] : 'son porteur') + ' le porte, et il est resté loyal. Chaque héros a ' + Z.tableEnergy + ' énergie et ' + Z.tableDraw + ' carte de plus au premier tour, et le porteur lit les cartes face cachée.'); }
     bl.hpPct = Math.floor(bl.hpPct * ((DATA.final.hostHp || {})[cls] || 100) / 100 * tune / 100);
     return bl;
   }

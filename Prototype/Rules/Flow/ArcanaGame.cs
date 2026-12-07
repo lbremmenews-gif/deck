@@ -581,9 +581,13 @@ namespace Deck.Rules.Flow
             if (secret) _ev = FlowContent.SecretEvent(Chapter);
             else
             {
-                List<string> pool = Cat.Events.Keys.Where(id => !_usedEvents.Contains(id)).ToList();
-                if (pool.Count == 0) { _usedEvents.Clear(); pool = Cat.Events.Keys.ToList(); }
+                List<string> pool = Cat.Events.Keys.Where(id => !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
+                if (pool.Count == 0) { _usedEvents.Clear(); pool = Cat.Events.Keys.Where(id => Run.CanOffer(Cat.Events[id])).ToList(); }
                 string id2 = pool[Rng.Next(pool.Count)];
+                // les événements uniques (Le Fez) pèsent sur toute la fin de partie : tant qu'ils ne sont pas sortis,
+                // ils ont une chance sur UniqueOdds de passer devant les autres, pour qu'une partie les voie presque toujours
+                List<string> uniques = pool.Where(id => Cat.Events[id].Unique).ToList();
+                if (uniques.Count > 0 && Opt.UniqueOdds > 0 && Rng.Next(Opt.UniqueOdds) == 0) id2 = uniques[Rng.Next(uniques.Count)];
                 _usedEvents.Add(id2);
                 _ev = Cat.Events[id2];
                 // l'indice de la zone secrète : il tombe au premier mystère du chapitre
@@ -933,7 +937,7 @@ namespace Deck.Rules.Flow
                 case "Shadow": return "ombre";
                 case "Strengthen": return "renfort";
                 case "Stigma": return "stigmate";
-                case "Numb": return "engourdit";
+                case "Numb": case "NumbAll": return "engourdit";
                 case "Dissonance": return "dissonance";
                 default: return "inconnu";
             }
@@ -1007,8 +1011,9 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < N; i++)
             {
                 HeroLoadout l = Run.Party[i];
-                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i) });
+                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), fez = Run.Fez == i });
             }
+            v.fez = Run.Fez;
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
             v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };
 
@@ -1179,7 +1184,7 @@ namespace Deck.Rules.Flow
                 case "HealAllies": return "coeur";
                 case "Strengthen": return "flamme";
                 case "Stigma": case "Purge": case "Dissonance": return "crane";
-                case "Numb": return "goutte";
+                case "Numb": case "NumbAll": return "goutte";
                 default: return "oeil";
             }
         }

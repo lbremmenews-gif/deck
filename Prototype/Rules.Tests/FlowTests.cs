@@ -94,6 +94,36 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void Le_fez_sort_une_seule_fois_et_son_porteur_est_public()
+        {
+            int seen = 0, games = 24;
+            for (ulong seed = 1; seed <= (ulong)games; seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                int offered = 0; bool wasFez = false; int wearer = -1;
+                PlayOut(g, seed, x =>
+                {
+                    FlowView a = x.ViewFor(0);
+                    bool isFez = x.Phase == FlowPhase.Event && a.evt.id == "fez";
+                    if (isFez && !wasFez) offered++;
+                    wasFez = isFez;
+                    if (a.fez >= 0)
+                    {
+                        // une fois posé, il ne bouge plus, et tout le monde voit la même tête
+                        if (wearer < 0) wearer = a.fez;
+                        Assert.Equal(wearer, a.fez);
+                        for (int s = 1; s < x.Run.Party.Count; s++) Assert.Equal(a.fez, x.ViewFor(s).fez);
+                        Assert.True(a.seats[a.fez].fez);
+                        Assert.Equal(1, a.seats.Count(s => s.fez));
+                    }
+                });
+                Assert.True(offered <= 1, "Le Fez est sorti " + offered + " fois dans la même partie (graine " + seed + ")");
+                if (offered == 1) seen++;
+            }
+            Assert.True(seen * 2 >= games, "Le Fez ne sort que dans " + seen + " parties courtes sur " + games);
+        }
+
+        [Fact]
         public void L_ecran_des_souvenirs_porte_le_recapitulatif_du_combat()
         {
             ArcanaGame g = NewGame(31, FlowOptions.Short());

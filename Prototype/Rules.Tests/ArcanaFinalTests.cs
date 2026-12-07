@@ -495,5 +495,117 @@ namespace Deck.Rules.Tests
             Assert.False(a.Alive);
             Assert.True(k.Foes.Where(f => f.Alive).Sum(f => f.Marks[0]) >= 1);
         }
+
+        [Fact]
+        public void Le_Fez_ne_dit_rien_sur_le_moment_quel_que_soit_le_camp_du_porteur()
+        {
+            VoteEvent ev = Cat.Events["fez"];
+            Assert.True(ev.Unique);
+            Assert.True(ev.Vocal);
+            ArcanaRun loyal = Run(1);
+            VoteSession v1 = loyal.OpenVote(ev);
+            v1.Cast(0, 2); v1.Cast(1, 2); v1.Cast(2, 0); v1.Cast(3, 2);
+            EventOutcome o1 = loyal.ResolveEvent(ev, v1);
+            ArcanaRun bad = Run(2);
+            VoteSession v2 = bad.OpenVote(ev);
+            v2.Cast(0, 2); v2.Cast(1, 2); v2.Cast(2, 0); v2.Cast(3, 2);
+            EventOutcome o2 = bad.ResolveEvent(ev, v2);
+            Assert.Equal(2, loyal.Fez);
+            Assert.Equal(2, bad.Fez);
+            // La table lit la même chose, et rien ne bouge : ni PV, ni Dîme, ni achat en attente.
+            Assert.Equal(o1.Lines, o2.Lines);
+            Assert.Equal(loyal.Party.Select(p => p.Hp), bad.Party.Select(p => p.Hp));
+            Assert.Equal(loyal.DimeGauge, bad.DimeGauge);
+            Assert.Empty(bad.Pending);
+            // Une seule fois par partie.
+            Assert.False(loyal.CanOffer(ev));
+            Assert.True(Run(1).CanOffer(ev));
+            Assert.True(loyal.CanOffer(Cat.Events["garde"]));
+        }
+
+        [Fact]
+        public void Le_Fez_sur_un_loyal_aide_la_table_au_combat_final()
+        {
+            ArcanaRun run = Run(1);
+            run.Fez = 2;
+            BossLoadout bl = run.FinalLoadout();
+            Assert.DoesNotContain(Cat.Balance.FezBossCard, bl.ExtraCards);
+            ArcanaCombat k = run.StartFinal();
+            HeroUnit wearer = k.Hero(run.FinalSeats[2]);
+            Assert.Equal(ArcanaContent.Hibou, wearer.Class.Id);
+            foreach (HeroUnit h in k.Heroes)
+            {
+                Assert.Equal(Cat.Balance.Energy + Cat.Balance.FezTableEnergy, h.Energy);
+                Assert.Equal(Cat.Balance.HandSize + Cat.Balance.FezTableDraw, h.Hand.Count);
+            }
+            Assert.Contains(k.Log, e => e.Vfx == "fez");
+            // Sans fez, la même table commence avec l'énergie et la main ordinaires.
+            ArcanaCombat plain = Run(1).StartFinal();
+            Assert.All(plain.Heroes, h => Assert.Equal(Cat.Balance.Energy, h.Energy));
+            Assert.DoesNotContain(plain.Log, e => e.Vfx == "fez");
+        }
+
+        [Fact]
+        public void Le_porteur_loyal_du_Fez_lit_la_carte_face_cachee()
+        {
+            // Le Crapaud porte le fez : d'ordinaire, seul le Hibou lit la carte retournée.
+            ArcanaRun run = Run(2);
+            run.Fez = 0;
+            ArcanaCombat k = run.StartFinal();
+            int i = GiveBoss(k, "petite_main");
+            Assert.True(k.BossPlayCard(i, k.Heroes[1].Id, hidden: true));
+            IntentView seen = k.ViewFor(run.FinalSeats[0]).Foes[0].Intents.Single();
+            IntentView blind = k.ViewFor(run.FinalSeats[1]).Foes[0].Intents.Single();
+            Assert.Equal("Attack", seen.Kind);
+            Assert.NotEqual("Attack", blind.Kind);
+        }
+
+        [Fact]
+        public void Le_Fez_sur_le_possede_renforce_Melchisedech()
+        {
+            ArcanaRun plain = Run(1);
+            ArcanaRun run = Run(1);
+            run.Fez = 1;
+            BossLoadout a = plain.FinalLoadout();
+            BossLoadout b = run.FinalLoadout();
+            Assert.Equal(Cat.Balance.FezBossCards, b.ExtraCards.Count(c => c == Cat.Balance.FezBossCard));
+            Assert.Equal(a.FirstTurnEnergy + Cat.Balance.FezBossEnergy, b.FirstTurnEnergy);
+            Assert.True(b.HpPercent > a.HpPercent);
+            Assert.Equal(-1, b.FezPlayer);
+            ArcanaCombat k = run.StartFinal();
+            Assert.All(k.Heroes, h => Assert.Equal(Cat.Balance.Energy, h.Energy));
+            Assert.DoesNotContain(k.Log, e => e.Vfx == "fez");
+            Assert.Equal(Cat.Balance.BossEnergy + b.FirstTurnEnergy, k.Boss.Energy);
+        }
+
+        [Fact]
+        public void Le_Fez_suit_la_tete_pas_la_possession()
+        {
+            // Le possédé reçoit le fez, puis il est démasqué : le fez reste sur lui, et lui est redevenu loyal.
+            ArcanaRun run = Run(1);
+            run.Fez = 1;
+            run.SetPossessed(3);
+            BossLoadout bl = run.FinalLoadout();
+            Assert.Equal(1, bl.FezPlayer);
+            Assert.DoesNotContain(Cat.Balance.FezBossCard, bl.ExtraCards);
+            // Et l'inverse : un loyal coiffé qui devient possédé emporte le fez du mauvais côté.
+            ArcanaRun turn = Run(1);
+            turn.Fez = 3;
+            turn.SetPossessed(3);
+            Assert.Contains(Cat.Balance.FezBossCard, turn.FinalLoadout().ExtraCards);
+        }
+
+        [Fact]
+        public void La_Poignee_de_Main_retire_une_energie_a_chaque_heros_au_tour_suivant()
+        {
+            ArcanaCombat k = Run().StartFinal();
+            int i = GiveBoss(k, "poignee");
+            Assert.True(k.BossPlayCard(i));
+            k.BossCommit();
+            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
+            Assert.Equal(2, k.Round);
+            k.BossCommit();
+            Assert.All(k.Heroes, h => Assert.Equal(Cat.Balance.Energy - 1, h.Energy));
+        }
     }
 }
