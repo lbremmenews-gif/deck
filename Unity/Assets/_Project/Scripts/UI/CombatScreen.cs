@@ -285,6 +285,7 @@ namespace Deck.UI
             UiKit.Stretch(label.rectTransform);
             label.outlineWidth = 0.28f;
             label.outlineColor = UiKit.Ink;
+            if (fine) { label.color = UiKit.Ink; label.outlineColor = UiKit.Cream; label.outlineWidth = 0.22f; } // encre sur contour creme : lisible sur le rouge
             return bar;
         }
 

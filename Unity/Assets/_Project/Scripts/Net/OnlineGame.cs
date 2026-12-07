@@ -42,6 +42,7 @@ namespace Deck.Net
         private bool _dirty = true;
         private bool _leaving;
         private NetTable _table;
+        private TitleMenu _title;
 
         // Auto-test
         private string _autoRole, _codeFile, _autoClass;
@@ -60,6 +61,7 @@ namespace Deck.Net
             _ui.CinematicFinished += () => _dirty = true;
             _ui.SetVisible(false);
             BuildCanvas();
+            if (_autoRole == null) BuildTitle();
 
             NetworkManager nm = NetworkManager.Singleton;
             nm.OnServerStarted += SpawnTable;
@@ -72,6 +74,18 @@ namespace Deck.Net
                 if (_autoRole == "host") _ = CreateGame();
                 else _ = WaitCodeThenJoin();
             }
+        }
+
+        /// <summary>Le premier ecran du jeu : demarrage, choix de la partie, choix du personnage (TitleMenu).</summary>
+        private void BuildTitle()
+        {
+            _title = gameObject.AddComponent<TitleMenu>();
+            _title.Build(uiCamera, art);
+            _title.SoloChosen += (full, cls) => { GameLaunch.Solo(full, cls); SceneManager.LoadScene(localTestScene); };
+            _title.CreateTable += () => { _title.SetVisible(false); _ = CreateGame(); };
+            _title.JoinTable += () => { _title.SetVisible(false); SetScreen(Screen.Home, "", false); };
+            string shots = TitleMenu.ShotsDirFromArgs();
+            if (shots != null) StartCoroutine(_title.Shots(shots));
         }
 
         private void OnDestroy()
@@ -159,6 +173,7 @@ namespace Deck.Net
             _ui.ResetForNewGame();
             _ui.SetVisible(false);
             SetScreen(Screen.Home, why, error);
+            if (!error) _title?.SetVisible(true);
         }
 
         private void SpawnTable()
@@ -191,6 +206,7 @@ namespace Deck.Net
             }
             if (_table != null && _table.GameStarted && _table.MyView != null && _screen != Screen.Game) SetScreen(Screen.Game, "", false);
 
+            if (_canvas != null) _canvas.enabled = _title == null || !_title.Visible;
             if (_autoRole != null) AutoStep();
             if (!_dirty) return;
             _dirty = false;
@@ -271,7 +287,8 @@ namespace Deck.Net
             UiKit.InkOutline(field);
             field.AddComponent<UnityEngine.UI.LayoutElement>().minHeight = 70;
             UiKit.Button(box, "Rejoindre", () => _ = JoinGame(_codeField != null ? _codeField.text : ""), true, false, 62, 24);
-            UiKit.Button(box, "Test local (un seul PC, 4 sièges)", () => SceneManager.LoadScene(localTestScene), true, false, 54, 20);
+            if (CombatScreen.DebugBar) UiKit.Button(box, "Test local (un seul PC, 4 sièges)", () => SceneManager.LoadScene(localTestScene), true, false, 54, 20);
+            if (_title != null) UiKit.Button(box, "Retour", () => _title.SetVisible(true), true, false, 48, 20);
         }
 
         private void DrawLobby(RectTransform box)

@@ -111,7 +111,7 @@ namespace Deck.UI.Editor
             art.flips = AssetDatabase.FindAssets("flip_ t:Texture2D", new[] { "Assets/_Project/Art/Cards" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g)))
                 .Where(t => t != null && t.name.StartsWith("flip_")).OrderBy(t => t.name).ToArray();
-            art.decors = AssetDatabase.FindAssets("decor_ t:Texture2D", new[] { "Assets/_Project/Art/Decors" })
+            art.decors = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/_Project/Art/Decors" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g)))
                 .Where(t => t != null).OrderBy(t => t.name).ToArray();
             if (art.uiSprites.Length < 40) Debug.LogWarning("Pièces d'interface : " + art.uiSprites.Length + " sprites seulement (importer d'abord : Deck > Importer les pièces de l'écran de combat).");

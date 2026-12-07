@@ -227,9 +227,9 @@ namespace Deck.UI
                 fill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(r.hp / (float)Mathf.Max(1, r.max)), 1f);
                 Image ct = Img(bar, "barre_fine_contour"); UiKit.Stretch(ct.rectTransform);
                 if (ct.sprite == null) ct.enabled = false;
-                TextMeshProUGUI t = Txt(bar, r.hp + "/" + r.max, 14, UiKit.Cream, true);
+                TextMeshProUGUI t = Txt(bar, r.hp + "/" + r.max, 14, UiKit.Ink, true);
                 UiKit.Stretch(t.rectTransform);
-                t.outlineWidth = 0.3f; t.outlineColor = UiKit.Ink;
+                t.outlineWidth = 0.25f; t.outlineColor = UiKit.Cream;
                 if (r.hand >= 0)
                 {
                     Image card = Img(_others, "carte_dos", "Cartes en main");

@@ -1,0 +1,696 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using Deck.Rules.Arcana;
+using Deck.Rules.Flow;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// Écran de démarrage, choix de la partie, choix du personnage (Docs/maquette-vfx/README.md, « Écran de démarrage… ») :
+    /// la construction des menus des jeux de deck du genre, dans notre trait. Une scène plein écran, des mots sans cadres,
+    /// des panneaux debout, des languettes au bord, la fiche du héros sur un panneau sombre.
+    /// </summary>
+    public sealed class TitleMenu : MonoBehaviour
+    {
+        public const float StageW = 1920f, StageH = 1080f;
+
+        /// <summary>Partie seul : courte ou complète, et la classe choisie (les trois autres sont des robots).</summary>
+        public event Action<bool, string> SoloChosen;
+        public event Action CreateTable, JoinTable;
+
+        private enum Page { Title, Mode, Table, Hero, Settings }
+
+        private GreyboxArt _art;
+        private Camera _cam;
+        private RectTransform _root, _stage, _scene, _page;
+        private Image _veil, _pupil;
+        private readonly List<(RawImage img, Material mat, int idle)> _flips = new List<(RawImage, Material, int)>();
+        private Page _current = Page.Title, _settingsFrom = Page.Title;
+        private int _sel = 0, _hoverPanel = -1;
+        private bool _full = true;
+        private string _cls = "rat", _shownCls = "rat";
+        private bool _picked;
+        private float _nextBlink, _blinkUntil;
+        private float _cardIn = -10f;
+        private RawImage _lavisA, _lavisB;
+        private float _lavisAt = -10f;
+        private ArcanaCatalog _cat;
+        private Vector2? _simPointer;
+
+        // éléments de page à animer
+        private readonly List<(TextMeshProUGUI t, Image left, Image right, float y)> _words = new List<(TextMeshProUGUI, Image, Image, float)>();
+        private readonly List<(RectTransform rt, Image im, float x, float y)> _panels = new List<(RectTransform, Image, float, float)>();
+        private readonly List<(RectTransform rt, string cls)> _thumbs = new List<(RectTransform, string)>();
+        private RectTransform _bigCard;
+        private Image _okTab;
+
+        private static readonly string[] Classes = { "rat", "crapaud", "hibou", "serpent" };
+        private static readonly string[] TitleWords = { "JOUER SEUL", "JOUER À PLUSIEURS", "RÉGLAGES", "QUITTER" };
+        private static readonly float[] TitleY = { 620f, 682f, 744f, 806f };
+        private static readonly Color Veil = new Color(0.114f, 0.102f, 0.137f, 0.7f);
+        private static readonly Color HpRed = UiKit.Hex(0xe8573f);
+
+        // ------------------------------------------------------------------ construction
+
+        public void Build(Camera cam, GreyboxArt art)
+        {
+            _cam = cam;
+            _art = art;
+            try { _cat = ArcanaContent.Build(); } catch (Exception e) { Debug.LogException(e); }
+            SoundSettings.Load();
+
+            var go = new GameObject("Écran de démarrage", typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            var canvas = go.AddComponent<Canvas>();
+            if (cam != null) { canvas.renderMode = RenderMode.ScreenSpaceCamera; canvas.worldCamera = cam; canvas.planeDistance = 4f; }
+            else canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 20;
+            var scaler = go.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(StageW, StageH);
+            scaler.matchWidthOrHeight = 0.5f;
+            go.AddComponent<GraphicRaycaster>();
+            _root = (RectTransform)go.transform;
+
+            _stage = UiKit.Rect("Toile 1920x1080", _root);
+            _stage.anchorMin = _stage.anchorMax = new Vector2(0.5f, 0.5f);
+            _stage.pivot = new Vector2(0.5f, 0.5f);
+            _stage.sizeDelta = new Vector2(StageW, StageH);
+
+            // Le lavis de la classe (choix du personnage) sous la scène.
+            _lavisA = Raw(_stage, "Lavis", null); Stretch(_lavisA.rectTransform);
+            _lavisB = Raw(_stage, "Lavis (fondu)", null); Stretch(_lavisB.rectTransform);
+            _lavisA.enabled = _lavisB.enabled = false;
+
+            _scene = UiKit.Rect("Scène", _stage); Stretch(_scene);
+            BuildScene();
+            _veil = Img(_stage, null, "Voile");
+            Stretch(_veil.rectTransform);
+            _veil.color = Veil;
+            _page = UiKit.Rect("Page", _stage); Stretch(_page);
+            _nextBlink = Time.time + 3f;
+            MusicPlayer.Set("menu");
+            Show(Page.Title);
+            Fit();
+        }
+
+        public void SetVisible(bool on) { if (_root != null) _root.gameObject.SetActive(on); }
+        public bool Visible => _root != null && _root.gameObject.activeSelf;
+
+        private void Fit()
+        {
+            Rect r = _root.rect;
+            if (r.width < 1f || r.height < 1f) return;
+            float s = Mathf.Min(r.width / StageW, r.height / StageH);
+            _stage.localScale = new Vector3(s, s, 1f);
+        }
+
+        /// <summary>La scène de l'écran de démarrage : l'horizon, l'enseigne, l'échelle jusque dans l'œil, la pupille, les quatre héros.</summary>
+        private void BuildScene()
+        {
+            Texture2D fond = DecorTex("fond_titre");
+            if (fond != null) { RawImage f = Raw(_scene, "Fond du titre", fond); Stretch(f.rectTransform); }
+            _pupil = Img(_scene, "titre_pupille", "Pupille");
+            Place(_pupil.rectTransform, 1470, 214, 88, 88);
+            float[] xs = { 1160f, 1266f, 1594f, 1700f };
+            float[] tilt = { 1.5f, -1f, 2f, -1.5f };
+            for (int i = 0; i < 4; i++) HeroCard(_scene, Classes[i], xs[i], 902f - 72f, 92f, tilt[i]);
+        }
+
+        // ------------------------------------------------------------------ pages
+
+        private void Show(Page p)
+        {
+            if (p == Page.Settings && _current != Page.Settings) _settingsFrom = _current;
+            _current = p;
+            UiKit.Clear(_page);
+            _words.Clear(); _panels.Clear(); _thumbs.Clear(); _bigCard = null; _okTab = null;
+            _flips.RemoveAll(f => f.img == null);
+            for (int i = _flips.Count - 1; i >= 0; i--) if (_flips[i].img.transform.IsChildOf(_page)) _flips.RemoveAt(i);
+            _hoverPanel = -1;
+            _scene.gameObject.SetActive(p != Page.Hero);
+            _veil.gameObject.SetActive(p == Page.Mode || p == Page.Table || p == Page.Settings);
+            _lavisA.enabled = p == Page.Hero;
+            _lavisB.enabled = false;
+            switch (p)
+            {
+                case Page.Title: DrawTitle(); break;
+                case Page.Mode: DrawPanels(new[] { "PARTIE COURTE", "PARTIE COMPLÈTE" },
+                    new[] { "Deux chapitres :\nL'Échelle, puis Salem.\nPour découvrir.", "Six chapitres, de\nL'Échelle jusqu'à Salem." },
+                    new[] { 2, 6 }, new[] { true, true }); break;
+                case Page.Table: DrawPanels(new[] { "CRÉER UNE TABLE", "REJOINDRE UNE TABLE" },
+                    new[] { "Tu ouvres une table\net tu donnes le code\naux autres.", "Tu tapes le code\nqu'on t'a donné." },
+                    new[] { 0, 0 }, new[] { true, true }); break;
+                case Page.Hero: DrawHero(); break;
+                case Page.Settings: DrawSettings(); break;
+            }
+        }
+
+        private void DrawTitle()
+        {
+            TextMeshProUGUI title = Txt(_page, "MELCHISEDEC", 100, UiKit.Ink, true, TextAlignmentOptions.Center, 10);
+            Place(title.rectTransform, 660, 330, 1200, 130);
+            Image l1 = Img(_page, null, "Trait"); l1.color = UiKit.Ink; Place(l1.rectTransform, 425, 416, 310, 4);
+            Image l2 = Img(_page, null, "Trait"); l2.color = UiKit.Ink; Place(l2.rectTransform, 895, 416, 310, 4);
+            Image eye = Img(_page, "picto_oeil", "Œil"); Place(eye.rectTransform, 660, 416, 80, 52);
+            TextMeshProUGUI sub = Txt(_page, "Il reste toujours un reste.", 27, UiKit.Ink, false);
+            Place(sub.rectTransform, 660, 470, 900, 40);
+            for (int i = 0; i < TitleWords.Length; i++)
+            {
+                TextMeshProUGUI w = Txt(_page, TitleWords[i], 34, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
+                Place(w.rectTransform, 660, TitleY[i], 700, 56);
+                Image a = Img(_page, "picto_oeil", "Œil gauche"), b = Img(_page, "picto_oeil", "Œil droit");
+                a.rectTransform.sizeDelta = b.rectTransform.sizeDelta = new Vector2(46, 30);
+                a.enabled = b.enabled = false;
+                _words.Add((w, a, b, TitleY[i]));
+            }
+            Image sign = Img(_page, "signe_" + PlayerPrefs.GetString("derniere_classe", "rat"), "Ma classe");
+            Place(sign.rectTransform, 46, 44, 46, 46);
+            TextMeshProUGUI nick = Txt(_page, Caps(PlayerPrefs.GetString("pseudo", "Toi")), 21, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
+            Place(nick.rectTransform, 78 + 200, 44, 400, 40);
+            TextMeshProUGUI ver = Txt(_page, "version de travail " + Application.version, 15, UiKit.Muted, false, TextAlignmentOptions.MidlineRight);
+            Place(ver.rectTransform, 1880 - 200, 1048, 400, 24);
+        }
+
+        private void DrawPanels(string[] titles, string[] texts, int[] dots, bool[] on)
+        {
+            float[] xs = { 540f, 1000f };
+            for (int i = 0; i < 2; i++)
+            {
+                RectTransform p = UiKit.Rect("Panneau " + titles[i], _page);
+                PlaceTL(p, xs[i], 222, 380, 620);
+                Image im = Img(p, "panneau_mode", "Fond");
+                Local(im.rectTransform, 0, 0, 400, 640);
+                if (im.sprite == null) im.color = UiKit.Cream;
+                TextMeshProUGUI t = Txt(p, titles[i], 28, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+                Local(t.rectTransform, 0, 58 - 310, 360, 44);
+                RectTransform pic = UiKit.Rect("Image", p);
+                Local(pic, 0, 104 + 140 - 310, 300, 280);
+                Image frame = Img(pic, "panneau_mode_image", "Cadre");
+                Local(frame.rectTransform, 0, 0, 320, 300);
+                if (dots[i] > 0) Ladder(pic, dots[i]);
+                else
+                {
+                    Image ic = Img(pic, i == 0 ? "picto_couronne" : "picto_main", "Picto");
+                    Local(ic.rectTransform, 0, 0, 150, 150);
+                }
+                TextMeshProUGUI tx = Txt(p, texts[i], 23, UiKit.Ink, false);
+                tx.textWrappingMode = TextWrappingModes.Normal;
+                tx.lineSpacing = 4f;
+                Local(tx.rectTransform, 0, 486 + 40 - 310, 340, 140);
+                if (!on[i]) { foreach (Graphic g in p.GetComponentsInChildren<Graphic>()) g.color *= new Color(1, 1, 1, 0.45f); }
+                _panels.Add((p, im, xs[i] + 190f, 222f + 310f));
+            }
+            BackTab();
+        }
+
+        /// <summary>Autant de ronds que de chapitres, en montée ; le premier ocre ; un œil au sommet.</summary>
+        private void Ladder(RectTransform pic, int n)
+        {
+            Vector2 a = new Vector2(-80, 105), b = new Vector2(80, -60);
+            for (int k = 0; k < n; k++)
+            {
+                float t = n == 1 ? 0f : k / (float)(n - 1);
+                Vector2 p = Vector2.Lerp(a, b, t);
+                Image d = Img(pic, "pastille_nombre", "Chapitre " + (k + 1));
+                d.color = k == 0 ? UiKit.Ochre : Color.white;
+                Local(d.rectTransform, p.x, p.y, 30, 30);
+                if (k < n - 1)
+                {
+                    Vector2 q = Vector2.Lerp(a, b, (k + 1) / (float)(n - 1));
+                    for (int s = 1; s <= 3; s++)
+                    {
+                        Vector2 m = Vector2.Lerp(p, q, s / 4f);
+                        Image dot = Img(pic, null, "Pas"); dot.color = UiKit.Ink;
+                        Local(dot.rectTransform, m.x, m.y, 4, 4);
+                    }
+                }
+            }
+            Image eye = Img(pic, "picto_oeil", "Œil"); Local(eye.rectTransform, b.x, b.y - 38, 46, 30);
+        }
+
+        private void BackTab()
+        {
+            Image back = Img(_page, "languette_retour", "Retour");
+            Place(back.rectTransform, 95 - 10, 800, 190, 120);
+            if (back.sprite == null) back.color = UiKit.Red;
+            Clickable(back, Back);
+        }
+
+        private void DrawHero()
+        {
+            string cls = _shownCls;
+            SetLavis(cls);
+            HeroClass hc = _cat != null && _cat.Classes.TryGetValue(cls, out HeroClass h) ? h : null;
+            int gold = new FlowOptions().StartGold;
+
+            Image fiche = Img(_page, "fiche_perso", "Fiche");
+            PlaceTL(fiche.rectTransform, 146, 280, 790, 430);
+            fiche.color = new Color(1, 1, 1, 0.9f);
+            if (fiche.sprite == null) fiche.color = new Color(0.114f, 0.102f, 0.137f, 0.9f);
+            TextMeshProUGUI name = Txt(_page, Caps(hc != null ? hc.Name : cls), 78, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft, 2);
+            PlaceTL(name.rectTransform, 200, 366 - 50, 700, 100);
+            Image heart = Img(_page, "picto_coeur", "Coeur"); Place(heart.rectTransform, 218, 446, 34, 34);
+            TextMeshProUGUI hp = Txt(_page, hc != null ? hc.MaxHp + "/" + hc.MaxHp : "", 27, HpRed, true, TextAlignmentOptions.MidlineLeft);
+            PlaceTL(hp.rectTransform, 246, 426, 140, 40);
+            Image coin = Img(_page, "pastille_compte", "Pièce"); coin.color = UiKit.Ochre; Place(coin.rectTransform, 398, 446, 30, 30);
+            TextMeshProUGUI g = Txt(_page, gold.ToString(), 27, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft);
+            PlaceTL(g.rectTransform, 424, 426, 100, 40);
+            TextMeshProUGUI desc = Txt(_page, hc != null ? hc.MechanicText : "", 25, UiKit.Cream, false, TextAlignmentOptions.TopLeft);
+            desc.textWrappingMode = TextWrappingModes.Normal;
+            desc.lineSpacing = 2f;
+            PlaceTL(desc.rectTransform, 200, 490, 680, 100);
+            Image sign = Img(_page, "signe_" + cls, "Atout"); Place(sign.rectTransform, 228, 626, 64, 64);
+            TextMeshProUGUI an = Txt(_page, hc != null ? hc.InnateName : "", 25, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft);
+            PlaceTL(an.rectTransform, 276, 592, 620, 36);
+            TextMeshProUGUI at = Txt(_page, hc != null ? hc.InnateText : "", 21, UiKit.Cream, false, TextAlignmentOptions.TopLeft);
+            at.textWrappingMode = TextWrappingModes.Normal;
+            PlaceTL(at.rectTransform, 276, 630, 620, 60);
+
+            // La carte animée du héros, en très grand.
+            _bigCard = HeroCard(_page, cls, 1176f + 274f, 74f + 428f, 548f, -1.7f);
+
+            float[] tx = { 700f, 836f, 972f, 1108f };
+            for (int i = 0; i < 4; i++)
+            {
+                string c = Classes[i];
+                bool mine = _picked && c == _cls;
+                RectTransform t = UiKit.Rect("Vignette " + c, _page);
+                Place(t, tx[i], 926f - (mine ? 14f : 0f), 112, 140);
+                if (mine) { Image hl = Img(t, "vignette_surbrillance", "Surbrillance"); Local(hl.rectTransform, 0, 0, 152, 180); }
+                Image v = Img(t, "vignette_" + c, "Image"); Local(v.rectTransform, 0, 0, 132, 160);
+                if (mine)
+                {
+                    Image tag = Img(t, "etiquette_joueur_jaune", "Toi"); Local(tag.rectTransform, 0, 62, 132, 40);
+                    TextMeshProUGUI tt = Txt(tag.transform, "TOI", 17, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+                    Stretch(tt.rectTransform); tt.margin = new Vector4(0, 0, 0, 4);
+                }
+                _thumbs.Add((t, c));
+            }
+            BackTab();
+            _okTab = Img(_page, "languette_valider", "Prêt");
+            Place(_okTab.rectTransform, 1920 - 95 + 10, 800, 190, 120);
+            if (_okTab.sprite == null) _okTab.color = UiKit.Green;
+            _okTab.color = _picked ? Color.white : new Color(0.55f, 0.55f, 0.55f, 1f);
+            Clickable(_okTab, Validate);
+            TextMeshProUGUI ready = Txt(_page, "prêt", 19, UiKit.Ink, false);
+            Place(ready.rectTransform, 1846, 876, 120, 30);
+            TextMeshProUGUI warn = Txt(_page, "Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura.", 19, UiKit.Red, false);
+            Place(warn.rectTransform, 904, 1052, 1100, 30);
+        }
+
+        private void DrawSettings()
+        {
+            RectTransform panel = UiKit.Rect("Réglages", _page);
+            Place(panel, 960, 540, 760, 640);
+            Image bg = Img(panel, null, "Fond"); Stretch(bg.rectTransform); bg.color = UiKit.Cream;
+            UiKit.InkOutline(bg.gameObject, 5f);
+            TextMeshProUGUI title = Txt(panel, "RÉGLAGES", 34, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
+            Local(title.rectTransform, 0, -260, 600, 50);
+            string[] names = { "MUSIQUE", "VOIX", "BRUITAGES" };
+            for (int i = 0; i < 3; i++)
+            {
+                int which = i;
+                float y = -160 + i * 80;
+                TextMeshProUGUI l = Txt(panel, names[i], 22, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+                Local(l.rectTransform, -200, y, 260, 40);
+                float v = SoundSettings.Get(i);
+                for (int s = 1; s <= 10; s++)
+                {
+                    int step = s;
+                    Image cell = Img(panel, null, "Cran " + s);
+                    cell.color = s <= Mathf.RoundToInt(v * 10f) ? UiKit.Red : new Color(0.86f, 0.82f, 0.72f);
+                    Local(cell.rectTransform, -10 + s * 28, y, 22, 32);
+                    Clickable(cell, () => { SoundSettings.Set(which, step / 10f); if (which == 2) Sfx.Play("clic"); Show(Page.Settings); });
+                }
+            }
+            TextMeshProUGUI vo = Txt(panel, "VOIX OFF", 22, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            Local(vo.rectTransform, -200, 90, 260, 40);
+            string[] freq = { "JAMAIS", "PARFOIS", "SOUVENT" };
+            for (int f = 0; f < 3; f++)
+            {
+                int k = f;
+                Image b = Img(panel, SoundSettings.ReaderFrequency == f ? "onglet_jaune" : "onglet_creme", freq[f]);
+                Local(b.rectTransform, 30 + f * 130, 90, 120, 48);
+                TextMeshProUGUI bt = Txt(b.transform, freq[f], 15, UiKit.Ink, true); Stretch(bt.rectTransform); bt.margin = new Vector4(0, 0, 6, 6);
+                Clickable(b, () => { SoundSettings.ReaderFrequency = k; Show(Page.Settings); });
+            }
+            Image ret = Img(panel, "bouton_creme", "Retour");
+            Local(ret.rectTransform, 0, 220, 300, 70);
+            TextMeshProUGUI rt = Txt(ret.transform, "RETOUR", 22, UiKit.Ink, true, TextAlignmentOptions.Center, 3); Stretch(rt.rectTransform); rt.margin = new Vector4(10, 0, 16, 10);
+            Clickable(ret, Back);
+        }
+
+        // ------------------------------------------------------------------ actions
+
+        private void Activate(int i)
+        {
+            Sfx.Play("clic");
+            switch (i)
+            {
+                case 0: _table = false; Show(Page.Mode); break;
+                case 1: Show(Page.Table); break;
+                case 2: Show(Page.Settings); break;
+                case 3: Application.Quit(); break;
+            }
+        }
+
+        private bool _table;
+
+        private void ChoosePanel(int i)
+        {
+            Sfx.Play("clic");
+            if (_current == Page.Mode) { _full = i == 1; _picked = false; _shownCls = _cls; Show(Page.Hero); }
+            else if (_current == Page.Table) { if (i == 0) CreateTable?.Invoke(); else JoinTable?.Invoke(); }
+        }
+
+        private void Back()
+        {
+            Sfx.Play("clic");
+            switch (_current)
+            {
+                case Page.Hero: Show(Page.Mode); break;
+                case Page.Settings: Show(_settingsFrom == Page.Settings ? Page.Title : _settingsFrom); break;
+                default: Show(Page.Title); break;
+            }
+        }
+
+        private void Pick(string cls)
+        {
+            _cls = cls; _shownCls = cls; _picked = true;
+            _cardIn = Time.time;
+            Sfx.Play("carte_prise", 0.8f);
+            Show(Page.Hero);
+        }
+
+        private void Validate()
+        {
+            if (!_picked) return;
+            Sfx.Play("clic");
+            PlayerPrefs.SetString("derniere_classe", _cls);
+            PlayerPrefs.Save();
+            SoloChosen?.Invoke(_full, _cls);
+        }
+
+        /// <summary>Ouvre les réglages depuis l'extérieur (même panneau qu'Échap en partie).</summary>
+        public void OpenSettings() => Show(Page.Settings);
+
+        // ------------------------------------------------------------------ chaque image
+
+        private void Update()
+        {
+            if (_root == null || !_root.gameObject.activeInHierarchy) return;
+            Fit();
+            Vector2 m = Pointer();
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            bool click = _simPointer == null && mouse != null && mouse.leftButton.wasPressedThisFrame;
+
+            // La pupille suit la souris et l'œil cligne de temps en temps.
+            if (_pupil != null && _scene.gameObject.activeSelf)
+            {
+                Vector2 c = new Vector2(1470, 214), d = m - c;
+                Vector2 off = d.sqrMagnitude > 1f ? d.normalized * Mathf.Min(26f, d.magnitude * 0.05f) : Vector2.zero;
+                Place(_pupil.rectTransform, c.x + off.x, c.y + off.y, 88, 88);
+                if (Time.time > _nextBlink) { _blinkUntil = Time.time + 0.12f; _nextBlink = Time.time + UnityEngine.Random.Range(6f, 9f); }
+                _pupil.rectTransform.localScale = new Vector3(1f, Time.time < _blinkUntil ? 0.12f : 1f, 1f);
+            }
+            foreach (var f in _flips)
+                if (f.mat != null) f.mat.SetFloat("_Frame", Deck.Vfx.CardFlipbook.FrameAt(Time.time, -1f, f.idle));
+
+            switch (_current)
+            {
+                case Page.Title:
+                {
+                    int hover = -1;
+                    for (int i = 0; i < _words.Count; i++) if (Mathf.Abs(m.x - 660f) < 300f && Mathf.Abs(m.y - _words[i].y) < 28f) hover = i;
+                    if (hover >= 0 && hover != _sel) { _sel = hover; Sfx.Varied("survol", 0.4f, 0.08f); }
+                    if (kb != null && kb.downArrowKey.wasPressedThisFrame) { _sel = (_sel + 1) % _words.Count; Sfx.Varied("survol", 0.4f, 0.08f); }
+                    if (kb != null && kb.upArrowKey.wasPressedThisFrame) { _sel = (_sel + _words.Count - 1) % _words.Count; Sfx.Varied("survol", 0.4f, 0.08f); }
+                    for (int i = 0; i < _words.Count; i++)
+                    {
+                        var w = _words[i];
+                        bool on = i == _sel;
+                        w.t.color = on ? UiKit.Red : UiKit.Ink;
+                        w.t.fontSize = on ? 40f : 34f;
+                        w.left.enabled = w.right.enabled = on;
+                        if (on)
+                        {
+                            float half = w.t.preferredWidth * 0.5f;
+                            Place(w.left.rectTransform, 660f - half - 52f, w.y, 46, 30);
+                            Place(w.right.rectTransform, 660f + half + 52f, w.y, 46, 30);
+                        }
+                    }
+                    if ((click && hover >= 0) || (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))) Activate(_sel);
+                    break;
+                }
+                case Page.Mode:
+                case Page.Table:
+                {
+                    int hover = -1;
+                    for (int i = 0; i < _panels.Count; i++) if (Mathf.Abs(m.x - _panels[i].x) < 190f && Mathf.Abs(m.y - _panels[i].y) < 310f) hover = i;
+                    if (hover != _hoverPanel)
+                    {
+                        _hoverPanel = hover;
+                        if (hover >= 0) Sfx.Varied("survol", 0.4f, 0.08f);
+                        for (int i = 0; i < _panels.Count; i++)
+                        {
+                            var p = _panels[i];
+                            bool on = i == hover;
+                            p.rt.anchoredPosition = new Vector2(p.x, -(p.y - (on ? 16f : 0f)));
+                            Sprite s = _art != null ? _art.Ui(on ? "panneau_mode_survol" : "panneau_mode") : null;
+                            if (s != null) { p.im.sprite = s; p.im.rectTransform.sizeDelta = on ? new Vector2(424, 664) : new Vector2(400, 640); }
+                        }
+                    }
+                    if (click && hover >= 0) ChoosePanel(hover);
+                    if (kb != null && (kb.leftArrowKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame)) { _hoverPanel = -2; _kbPanel = 1 - Mathf.Max(0, _kbPanel); }
+                    if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) ChoosePanel(Mathf.Max(0, hover >= 0 ? hover : _kbPanel));
+                    break;
+                }
+                case Page.Hero:
+                {
+                    string over = null;
+                    foreach (var t in _thumbs)
+                    {
+                        Vector2 c = new Vector2(t.rt.anchoredPosition.x, -t.rt.anchoredPosition.y);
+                        if (Mathf.Abs(m.x - c.x) < 56f && Mathf.Abs(m.y - c.y) < 70f) over = t.cls;
+                    }
+                    if (click && over != null) { Pick(over); break; }
+                    string want = over ?? _cls;
+                    if (want != _shownCls) { _shownCls = want; _cardIn = Time.time; Show(Page.Hero); break; }
+                    if (kb != null && (kb.leftArrowKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame))
+                    {
+                        int k = Array.IndexOf(Classes, _cls);
+                        k = (k + (kb.rightArrowKey.wasPressedThisFrame ? 1 : 3)) % 4;
+                        Pick(Classes[k]);
+                        break;
+                    }
+                    if (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) { if (!_picked) Pick(_cls); else Validate(); }
+                    if (_bigCard != null)
+                    {
+                        float e = Mathf.Clamp01((Time.time - _cardIn) / 0.2f);
+                        float q = 1f - Mathf.Pow(1f - e, 3f);
+                        _bigCard.anchoredPosition = new Vector2(1176f + 274f + (1f - q) * 500f, -(74f + 428f));
+                    }
+                    break;
+                }
+            }
+            // Lavis : fondu de 0,25 s quand on change de héros.
+            if (_lavisB.enabled)
+            {
+                float a = Mathf.Clamp01((Time.time - _lavisAt) / 0.25f);
+                _lavisB.color = new Color(1, 1, 1, 1f - a);
+                if (a >= 1f) _lavisB.enabled = false;
+            }
+            if (kb != null && kb.escapeKey.wasPressedThisFrame && _current != Page.Title) Back();
+        }
+
+        private int _kbPanel;
+
+        private Vector2 Pointer()
+        {
+            if (_simPointer.HasValue) return _simPointer.Value;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            if (mouse == null) return new Vector2(-999, -999);
+            Vector2 screen = mouse.position.ReadValue();
+            Camera c = _root.GetComponent<Canvas>().renderMode == RenderMode.ScreenSpaceOverlay ? null : _cam;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(_stage, screen, c, out Vector2 local)) return new Vector2(-999, -999);
+            return new Vector2(local.x + StageW * 0.5f, StageH * 0.5f - local.y);
+        }
+
+        private void SetLavis(string cls)
+        {
+            Texture2D t = DecorTex("lavis_" + cls);
+            if (_lavisA.texture == t) return;
+            if (_lavisA.texture != null) { _lavisB.texture = _lavisA.texture; _lavisB.enabled = true; _lavisAt = Time.time; _lavisB.transform.SetSiblingIndex(1); }
+            _lavisA.texture = t;
+            _lavisA.color = t != null ? Color.white : new Color(0, 0, 0, 0);
+        }
+
+        // ------------------------------------------------------------------ captures (« -deck-title-shots dossier »)
+
+        public static string ShotsDirFromArgs()
+        {
+            string[] a = Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-deck-title-shots") return a[i + 1];
+            return null;
+        }
+
+        public IEnumerator Shots(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            yield return new WaitForSecondsRealtime(1.2f);
+            _sel = 0;
+            _simPointer = new Vector2(660, 620);
+            yield return new WaitForSecondsRealtime(0.4f);
+            yield return Shot(Path.Combine(dir, "unity_demarrage.png"));
+            Show(Page.Mode);
+            _simPointer = new Vector2(730, 520);
+            yield return new WaitForSecondsRealtime(0.5f);
+            yield return Shot(Path.Combine(dir, "unity_choix_partie.png"));
+            _simPointer = new Vector2(-999, -999);
+            Show(Page.Table);
+            yield return new WaitForSecondsRealtime(0.4f);
+            yield return Shot(Path.Combine(dir, "unity_choix_table.png"));
+            _full = true;
+            Pick("rat");
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Shot(Path.Combine(dir, "unity_personnage.png"));
+            Pick("hibou");
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Shot(Path.Combine(dir, "unity_personnage_hibou.png"));
+            Application.Quit(0);
+        }
+
+        private IEnumerator Shot(string file)
+        {
+            yield return new WaitForEndOfFrame();
+            var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            float aspect = _cam.aspect;
+            _cam.targetTexture = rt;
+            _cam.aspect = 16f / 9f;
+            Canvas.ForceUpdateCanvases();
+            _cam.Render();
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            _cam.targetTexture = null;
+            _cam.aspect = aspect;
+            File.WriteAllBytes(file, tex.EncodeToPNG());
+            Destroy(rt); Destroy(tex);
+            Debug.Log("[SHOTS] " + file);
+        }
+
+        // ------------------------------------------------------------------ petites fabriques
+
+        private Texture2D DecorTex(string name)
+        {
+            if (_art == null || _art.decors == null) return null;
+            foreach (Texture2D t in _art.decors) if (t != null && t.name == name) return t;
+            return null;
+        }
+
+        private RectTransform HeroCard(Transform parent, string cls, float cx, float cy, float w, float tilt)
+        {
+            float h = w * 1.5625f;
+            RectTransform box = UiKit.Rect("Carte " + cls, parent);
+            Place(box, cx, cy, w, h);
+            box.localEulerAngles = new Vector3(0, 0, tilt);
+            Texture2D still = _art != null ? _art.HeroCard(cls, out _) : null;
+            Texture2D flip = _art != null ? _art.FlipFor(still) : null;
+            RectTransform cr = UiKit.Rect("Planche", box);
+            Local(cr, 0, 0, w * 1.2f, h * 1.2f);
+            var raw = cr.gameObject.AddComponent<RawImage>();
+            raw.raycastTarget = false;
+            Material mat = null;
+            if (_art != null && _art.cardInk != null && still != null)
+            {
+                mat = new Material(_art.cardInk);
+                if (flip != null)
+                {
+                    mat.mainTexture = flip;
+                    mat.SetFloat("_Cols", Deck.Vfx.CardFlipbook.Columns);
+                    mat.SetFloat("_Rows", Deck.Vfx.CardFlipbook.Rows);
+                }
+                else mat.mainTexture = still;
+                raw.material = mat;
+            }
+            raw.texture = flip != null ? flip : still;
+            if (raw.texture == null) raw.color = new Color(0.85f, 0.8f, 0.7f);
+            if (flip != null) _flips.Add((raw, mat, Mathf.Abs(cls.GetHashCode()) % Deck.Vfx.CardFlipbook.IdleFrames));
+            return box;
+        }
+
+        private RawImage Raw(Transform parent, string name, Texture tex)
+        {
+            RectTransform rt = UiKit.Rect(name, parent);
+            var r = rt.gameObject.AddComponent<RawImage>();
+            r.texture = tex;
+            r.raycastTarget = false;
+            return r;
+        }
+
+        private Image Img(Transform parent, string sprite, string name)
+        {
+            RectTransform rt = UiKit.Rect(name ?? sprite, parent);
+            var im = rt.gameObject.AddComponent<Image>();
+            im.sprite = _art != null && sprite != null ? _art.Ui(sprite) : null;
+            im.raycastTarget = false;
+            if (im.sprite == null && sprite != null) im.color = new Color(0.93f, 0.89f, 0.78f, 1f);
+            return im;
+        }
+
+        private TextMeshProUGUI Txt(Transform parent, string s, float size, Color c, bool bold, TextAlignmentOptions align = TextAlignmentOptions.Center, float spacing = 0f)
+        {
+            TextMeshProUGUI t = UiKit.Text(parent, s, size, c);
+            if (_art != null)
+            {
+                TMP_FontAsset f = bold ? (_art.fontBold != null ? _art.fontBold : _art.font) : _art.font;
+                if (f != null) t.font = f;
+            }
+            if (bold && (_art == null || _art.fontBold == null)) t.fontStyle = FontStyles.Bold;
+            t.alignment = align;
+            t.characterSpacing = spacing;
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.overflowMode = TextOverflowModes.Overflow;
+            t.raycastTarget = false;
+            return t;
+        }
+
+        private static void Clickable(Image im, Action a)
+        {
+            im.raycastTarget = true;
+            var b = im.gameObject.AddComponent<Button>();
+            b.transition = Selectable.Transition.None;
+            b.onClick.AddListener(() => a());
+        }
+
+        private static string Caps(string s) => (s ?? "").ToUpperInvariant();
+        private static void Stretch(RectTransform rt) => UiKit.Stretch(rt);
+
+        private static void Place(RectTransform rt, float cx, float cy, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(w, h);
+            rt.anchoredPosition = new Vector2(cx, -cy);
+        }
+
+        private static void PlaceTL(RectTransform rt, float x, float y, float w, float h) => Place(rt, x + w * 0.5f, y + h * 0.5f, w, h);
+
+        private static void Local(RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(w, h);
+            rt.anchoredPosition = new Vector2(x, -y);
+        }
+    }
+}

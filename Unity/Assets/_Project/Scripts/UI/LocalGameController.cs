@@ -36,6 +36,7 @@ namespace Deck.UI
             string shots = PlayShots.DirFromArgs();
             // Sans les boutons de travail (jeu exporté), les autres sièges sont joués par les robots.
             if (shots == null && !CombatScreen.DebugBar) botsForOtherSeats = true;
+            if (shots == null && GameLaunch.Requested) { fullGame = GameLaunch.FullGame; botsForOtherSeats = true; } // venu de l'ecran de demarrage
             if (shots != null) { seed = 7; fullGame = PlayShots.FullFromArgs(); }
             if (_ui == null) Init();
             if (shots != null) gameObject.AddComponent<PlayShots>().Run(this, shots);
@@ -63,7 +64,7 @@ namespace Deck.UI
             if (Application.isPlaying && PlayShots.DirFromArgs() == null) _authority.Lecteur.Frequency = SoundSettings.ReaderFrequency;
             _logs.Clear();
             foreach (int p in _authority.Players) _logs[p] = new List<EventLine>();
-            _seat = 0;
+            _seat = GameLaunch.Requested && PlayShots.DirFromArgs() == null ? Mathf.Max(0, System.Array.IndexOf(ArcanaAuthority.ClassIds, GameLaunch.ClassId)) : 0;
             Absorb(_authority.Start());
             RunBots();
             _ui.SetStatus((fullGame ? "Partie complète" : "Partie courte") + " (graine " + newSeed + ").", false);
