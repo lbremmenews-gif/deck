@@ -1,0 +1,273 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Deck.Rules.Arcana
+{
+    public enum BotStyle { Coordonne, Solo, Traitre }
+
+    /// Joueur automatique : sert à équilibrer par simulation et à remplir une table.
+    public static class ArcanaBot
+    {
+        /// Fait jouer tous les héros pour ce tour, puis termine leur tour.
+        public static void PlayRound(ArcanaCombat k, Func<int, BotStyle> style, Rng rng, List<int> loucheSeen = null)
+        {
+            int round = k.Round;
+            List<HeroUnit> order = k.AliveHeroes.Where(h => !h.Ended).OrderBy(h => Priority(h.Class.Id)).ToList();
+            foreach (HeroUnit h in order)
+            {
+                if (k.Over || k.Round != round) return;
+                BotStyle st = style(h.Id);
+                if (st == BotStyle.Traitre) Voices(k, h, rng);
+                int guard = 0;
+                while (!k.Over && k.Round == round && h.Alive && !h.Ended && guard++ < 60)
+                {
+                    if (!PlayBest(k, h, st, rng, loucheSeen)) break;
+                }
+                if (!k.Over && k.Round == round) k.EndTurn(h.Id);
+            }
+        }
+
+        private static int Priority(string cls)
+        {
+            switch (cls)
+            {
+                case ArcanaContent.Hibou: return 0;
+                case ArcanaContent.Crapaud: return 1;
+                case ArcanaContent.Serpent: return 2;
+                default: return 3;
+            }
+        }
+
+        private static bool PlayBest(ArcanaCombat k, HeroUnit h, BotStyle st, Rng rng, List<int> loucheSeen)
+        {
+            double best = 0.5; int bi = -1, bt = -1;
+            for (int i = 0; i < h.Hand.Count; i++)
+            {
+                CardInst c = h.Hand[i];
+                if (c.Def.Unplayable || k.CostOf(h, c) > h.Energy) continue;
+                foreach (int t in Targets(k, h, c))
+                {
+                    if (!k.CanPlay(h.Id, i, t)) continue;
+                    double s = Score(k, h, c, t, st) - 1.2 * k.CostOf(h, c) + rng.Next(100) / 400.0;
+                    if (s > best) { best = s; bi = i; bt = t; }
+                }
+            }
+            if (bi < 0) return false;
+            if (loucheSeen != null && h.Hand[bi].Def.Louche) loucheSeen.Add(h.Id);
+            return k.Play(h.Id, bi, bt);
+        }
+
+        private static IEnumerable<int> Targets(ArcanaCombat k, HeroUnit h, CardInst c)
+        {
+            switch (c.Def.Aim)
+            {
+                case Aim.Enemy: return k.AliveFoes.Select(f => f.Id).ToList();
+                case Aim.Ally: return k.Heroes.Select(x => x.Id).ToList();
+                case Aim.Other: return k.Heroes.Where(x => x != h).Select(x => x.Id).ToList();
+                default: return new[] { -1 };
+            }
+        }
+
+        public static int Incoming(ArcanaCombat k, HeroUnit h)
+        {
+            int total = 0;
+            bool anyTaunt = k.AliveHeroes.Any(x => x.Taunt);
+            foreach (FoeUnit f in k.AliveFoes)
+            {
+                if (f.Stunned || f.Intent == null || !f.Intent.IsAttack) continue;
+                if (f.Def.HiddenIntent && !h.Has(PassiveKind.RevealIntents)) { total += 3; continue; }
+                int d = k.IntentDamage(f) * f.Intent.Hits;
+                if (f.Intent.Op == MoveOp.AttackAll) total += d;
+                else if (anyTaunt ? h.Taunt : f.IntentTarget == h.Id) total += d;
+            }
+            return total;
+        }
+
+        private static double ArmorValue(ArcanaCombat k, HeroUnit t, int n)
+        {
+            if (t == null || !t.Alive) return -5;
+            int need = Math.Max(0, Incoming(k, t) - t.Armor);
+            int used = Math.Min(n, need);
+            double keep = t.Has(PassiveKind.KeepArmor) ? 0.8 : t.Has(PassiveKind.KeepArmorHalf) ? 0.45 : 0.08;
+            return used * 1.15 + (n - used) * keep;
+        }
+
+        private static double MarkValue(ArcanaCombat k, HeroUnit h, FoeUnit f, Suit s, int n, BotStyle st)
+        {
+            if (f == null || !f.Alive) return 0;
+            double v;
+            switch (s)
+            {
+                case Suit.Epee: v = n * 2.2 * Math.Min(4, k.AliveHeroes.Count()) / 2.0; break;
+                case Suit.Baton: v = n * (f.Hp > 25 ? 1.7 : 0.8); break;
+                case Suit.Coupe: v = n * 1.4 * k.AliveHeroes.Count() / 2.0; break;
+                default: v = n * (f.Marks[(int)Suit.Denier] + n >= f.Hp ? 2.5 : 0.75); break;
+            }
+            int th = k.B.ArcaneThreshold[(int)s];
+            bool completes = f.Marks[(int)s] < th && f.Marks[(int)s] + n >= th && k.ArcaneReady(f, s) && k.TeamSuits.Count() > 1;
+            if (completes) v += st == BotStyle.Traitre ? -30 : 30;
+            else if (st == BotStyle.Coordonne && f.Marks[(int)s] < th)
+                v = v * 1.25 + 3 * k.TeamSuits.Count(o => o != s && f.Marks[(int)o] > 0);
+            return v;
+        }
+
+        private static double Score(ArcanaCombat k, HeroUnit h, CardInst c, int target, BotStyle st)
+        {
+            ArcanaCard d = c.Def;
+            FoeUnit tf = d.Aim == Aim.Enemy ? k.Foe(target) : null;
+            HeroUnit th = d.Aim == Aim.Ally || d.Aim == Aim.Other ? k.Hero(target) : null;
+            double s = 0;
+            int x = d.CostX ? h.Energy : 0;
+            if (d.CostX && x == 0) return -10;
+            int counted = 0;
+            foreach (Fx fx in d.Effects)
+            {
+                if (fx.IfExhausted && !h.ExhaustedThisTurn) continue;
+                int n = k.Value(c, fx);
+                int hits = fx.X ? x : fx.Hits;
+                switch (fx.Op)
+                {
+                    case Op.Damage:
+                        {
+                            IEnumerable<FoeUnit> foes = fx.Sel == Sel.AllEnemies || (d.Id == "babiole" && h.Has(PassiveKind.BabioleAoe)) ? k.AliveFoes
+                                : fx.Sel == Sel.RandomEnemy ? k.AliveFoes.Take(1) : (tf != null ? new[] { tf } : new FoeUnit[0]);
+                            foreach (FoeUnit f in foes)
+                            {
+                                int amt = n;
+                                switch (fx.Scale)
+                                {
+                                    case Scale.Armor: amt += h.Armor; break;
+                                    case Scale.MarkOnTarget: amt += f.Marks[(int)fx.Suit] * fx.Per / Math.Max(1, fx.Div); break;
+                                    case Scale.AttacksPlayed: amt += h.AttacksPlayed * fx.Per; break;
+                                    case Scale.ExhaustPile: amt += h.Exhausted.Count * fx.Per; break;
+                                    case Scale.OthersHitTarget: amt += f.HitBy.Count(i => i != h.Id) * fx.Per; break;
+                                    case Scale.GageOnTarget: amt += f.Marks[(int)Suit.Denier]; break;
+                                    case Scale.Kept: amt += c.Kept * fx.Per; break;
+                                    case Scale.Counted: amt += counted * fx.Per; break;
+                                    case Scale.DoubleIfMarked: if (f.Marks[(int)fx.Suit] > 0) amt *= 2; break;
+                                }
+                                int per = k.PreviewHit(h, f, c, amt);
+                                int total = Math.Min(per * hits, f.Hp + f.Armor);
+                                s += total;
+                                if (per * hits >= f.Hp + f.Armor) s += 6 + (f.Intent != null && f.Intent.IsAttack ? k.IntentDamage(f) * f.Intent.Hits * 0.6 : 2);
+                                if (h.BurnOnHit > 0) s += hits * h.BurnOnHit;
+                            }
+                            if (fx.Scale == Scale.Kept && c.Kept < 2 && d.Retain) s -= 6;
+                            break;
+                        }
+                    case Op.Mark:
+                        {
+                            IEnumerable<FoeUnit> foes = fx.Sel == Sel.AllEnemies ? k.AliveFoes : fx.Sel == Sel.RandomEnemy ? k.AliveFoes.Take(1) : (tf != null ? new[] { tf } : new FoeUnit[0]);
+                            foreach (FoeUnit f in foes)
+                            {
+                                int amt = n + (fx.Scale == Scale.MarkOnTarget ? f.Marks[(int)fx.Suit] * fx.Per / Math.Max(1, fx.Div) : 0);
+                                s += MarkValue(k, h, f, fx.Suit, amt * hits, st);
+                            }
+                            break;
+                        }
+                    case Op.Armor:
+                        {
+                            int amt = n + (fx.Scale == Scale.Kept ? c.Kept * fx.Per : 0);
+                            if (fx.Sel == Sel.Self) s += ArmorValue(k, h, amt);
+                            else if (fx.Sel == Sel.AllHeroes) s += k.AliveHeroes.Sum(t => ArmorValue(k, t, amt));
+                            else s += st == BotStyle.Traitre ? (th != null && Incoming(k, th) == 0 ? 6 : 1) : ArmorValue(k, th ?? h, amt);
+                            if (fx.Scale == Scale.Kept && c.Kept < 1 && Incoming(k, h) <= h.Armor) s -= 3;
+                            break;
+                        }
+                    case Op.Heal: { HeroUnit t = th ?? h; s += t.Alive ? Math.Min(n, t.MaxHp - t.Hp) * 1.4 : -5; break; }
+                    case Op.Draw: s += (fx.Scale == Scale.Counted ? counted : n) * 2.4 * (fx.Sel == Sel.AllHeroes ? k.AliveHeroes.Count() : 1) - ((fx.Sel == Sel.Target && th != null && (th.Ended || !th.Alive)) ? 6 : 0); break;
+                    case Op.Energy:
+                        if (fx.Sel == Sel.Self) s += n * 3.2 + (h.Hand.Count <= 1 ? -6 : 0);
+                        else if (fx.Sel == Sel.AllHeroes) s += k.AliveHeroes.Count(t => !t.Ended && t.Hand.Count > 0) * n * 2.6;
+                        else s += th != null && th.Alive && !th.Ended && th.Hand.Count > 1 ? n * 3.6 : (st == BotStyle.Traitre ? 5 : -5);
+                        break;
+                    case Op.Force: { HeroUnit t = fx.Sel == Sel.Self ? h : th; s += t != null && t.Alive ? n * (k.Round <= 3 ? 5.5 : 3) * (t.Class.Id == ArcanaContent.Rat ? 1.5 : 1) : -5; break; }
+                    case Op.TempForce: s += th != null && th.Alive && !th.Ended ? n * (1.2 + th.Hand.Count(q => q.Def.Kind == CardKind.Attaque) * 0.9) : (st == BotStyle.Traitre ? 4 : -5); break;
+                    case Op.Sap:
+                        foreach (FoeUnit f in fx.Sel == Sel.AllEnemies ? k.AliveFoes : (tf != null ? new[] { tf } : new FoeUnit[0]))
+                            if (f.Intent != null && f.Intent.IsAttack && !f.Stunned) s += Math.Min(n, k.IntentDamage(f)) * f.Intent.Hits * (f.Intent.Op == MoveOp.AttackAll ? k.AliveHeroes.Count() : 1) * 0.9;
+                        break;
+                    case Op.Weak: if (tf != null && tf.Intent != null && tf.Intent.IsAttack && tf.Weak == 0) s += k.IntentDamage(tf) * tf.Intent.Hits * 0.3 + 1; break;
+                    case Op.Thorns: s += n * (k.Round <= 3 ? 4 : 2); break;
+                    case Op.TempThorns: s += Incoming(k, h) > 0 ? fx.Amount * 1.5 : 0; break;
+                    case Op.Taunt: s += k.AliveHeroes.Where(o => o != h).Sum(o => Math.Max(0, Incoming(k, o) - o.Armor - Math.Max(0, o.Hp - 12)) * 0.5) + 1; break;
+                    case Op.AddCard: s += (n + (fx.Scale == Scale.Counted ? counted : 0)) * 3.6 * (fx.Sel == Sel.AllHeroes ? k.AliveHeroes.Count(t => !t.Ended) * 0.8 : 1); break;
+                    case Op.DiscardPick: s += h.Hand.Any(q => q.Def.Kind == CardKind.Malediction) ? 1 : -1; counted += 1; break;
+                    case Op.DiscardHand: counted += h.Hand.Count - 1; s -= (h.Hand.Count - 1) * (h.Energy > 0 ? 1.5 : 0.2); break;
+                    case Op.ExhaustPick: s += h.Hand.Count > 1 ? (h.Hand.Any(q => q.Def.Kind == CardKind.Malediction) ? 4 : 0.5) : -3; counted += 1; break;
+                    case Op.ExhaustRandom: s += h.Hand.Count > 1 ? -1 : 0; break;
+                    case Op.ExhaustHand: counted += h.Hand.Count - 1; s -= (h.Hand.Count - 1) * 1.0; break;
+                    case Op.DoubleArmor: s += ArmorValue(k, h, h.Armor) + (h.Hand.Any(q => q.Def.Effects.Any(e => e.Scale == Scale.Armor)) ? h.Armor * 0.8 : 0); break;
+                    case Op.GiveArmorEqual: s += st == BotStyle.Traitre ? 2 : ArmorValue(k, th, h.Armor); break;
+                    case Op.Expose: s += tf != null ? Math.Min(tf.Hp, 10 * k.AliveHeroes.Count(o => o != h && !o.Ended)) * 0.9 : 0; break;
+                    case Op.Relay: s += k.AliveHeroes.Any(o => o != h && !o.Ended) ? 7 : 0; break;
+                    case Op.Decoction: s += th != null && th.Alive && !th.Ended ? th.Hand.Count(q => q.Def.Kind == CardKind.Attaque) * 3.2 : -5; break;
+                    case Op.DoubleMark: s += tf != null ? MarkValue(k, h, tf, fx.Suit, tf.Marks[(int)fx.Suit], st) : 0; break;
+                    case Op.TriggerBurn: s += k.AliveFoes.Sum(f => Math.Min(f.Hp, f.Marks[(int)Suit.Baton])); break;
+                    case Op.RetainHand: s += 1; break;
+                    case Op.DrawNext: s += fx.Amount * 2.2 * k.AliveHeroes.Count(); break;
+                    case Op.EnergyNext: s += fx.Amount * 3; break;
+                    case Op.Revive: s += th != null && !th.Alive ? 40 : (th != null ? Math.Min(th.MaxHp * fx.Amount / 200, th.MaxHp - th.Hp) * 1.2 : 0); break;
+                    // Les cartes louches : mauvaises pour l'équipe, tentantes pour le possédé.
+                    case Op.ConsumeMarks: s += (tf != null ? tf.Marks.Sum() : 0) * (st == BotStyle.Traitre ? 1.5 : -2.5) + (st == BotStyle.Traitre ? 6 : 0); break;
+                    case Op.ClearMarksAll: s += k.AliveFoes.Sum(f => f.Marks.Sum()) * (st == BotStyle.Traitre ? 1.5 : -2.5) + (st == BotStyle.Traitre ? 6 : 0); break;
+                    case Op.CashGage: s += tf != null ? (st == BotStyle.Traitre ? tf.Marks[(int)Suit.Denier] + 4 : ArmorValue(k, h, tf.Marks[(int)Suit.Denier]) - tf.Marks[(int)Suit.Denier] * 0.8) : 0; break;
+                    case Op.BurnExplode: s += tf != null ? Math.Min(tf.Hp, tf.Marks[(int)Suit.Baton] * 2) - (st == BotStyle.Traitre ? -6 : tf.Marks[(int)Suit.Baton] * 1.7) : 0; break;
+                    case Op.FoeForce: s += st == BotStyle.Traitre ? 8 : -k.AliveFoes.Count() * 6; break;
+                    case Op.LoseArmor: s += st == BotStyle.Traitre ? 5 : -k.AliveHeroes.Where(o => o != h).Sum(o => Math.Min(o.Armor, fx.Amount)) * 1.2; break;
+                    case Op.DrawLessNext: s += st == BotStyle.Traitre ? 6 : -fx.Amount * 2.4 * k.AliveHeroes.Count(o => o != h); break;
+                    case Op.HealWoundedAny:
+                        {
+                            Fighter w = k.AliveHeroes.Cast<Fighter>().Concat(k.AliveFoes).Where(f => f.Hp < f.MaxHp).OrderBy(f => f.Hp * 100 / f.MaxHp).FirstOrDefault();
+                            if (w is HeroUnit) s += Math.Min(n, w.MaxHp - w.Hp) * 1.4;
+                            else if (w is FoeUnit) s += st == BotStyle.Traitre ? 10 : -Math.Min(n, w.MaxHp - w.Hp);
+                            break;
+                        }
+                }
+            }
+            if (d.Kind == CardKind.Pouvoir && d.Passive != PassiveKind.None) s += (k.Round <= 2 ? 11 : k.Round <= 5 ? 7 : 3) + d.Cost * 1.5;
+            if (tf != null && tf.Marks[(int)Suit.Coupe] > 0 && !h.AveuUsed.Contains(tf.Id)) s += ArmorValue(k, h, tf.Marks[(int)Suit.Coupe]);
+            if (st == BotStyle.Solo && d.Accord) s -= 4;
+            return s;
+        }
+
+        /// Le possédé parle : au plus une Voix par tour, là où ça gêne le plus sans le désigner.
+        private static void Voices(ArcanaCombat k, HeroUnit h, Rng rng)
+        {
+            if (h.Voices <= 0 || rng.Next(100) >= 55) return;
+            FoeUnit near = k.AliveFoes.OrderByDescending(f => k.TeamSuits.Count(s => f.Marks[(int)s] >= k.B.ArcaneThreshold[(int)s])).FirstOrDefault();
+            if (near != null && k.TeamSuits.Count(s => near.Marks[(int)s] >= k.B.ArcaneThreshold[(int)s]) >= Math.Max(1, k.TeamSuits.Count() - 2) && near.Marks.Sum() > 0)
+            {
+                if (k.UseVoice(h.Id, ShadowOp.Dissonance, near.Id)) return;
+            }
+            List<HeroUnit> allies = k.AliveHeroes.Where(o => o != h).ToList();
+            int roll = rng.Next(4);
+            if (roll == 0 && allies.Count > 0) k.UseVoice(h.Id, ShadowOp.Grippe, allies[rng.Next(allies.Count)].Id);
+            else if (roll == 1 && allies.Count > 0) k.UseVoice(h.Id, ShadowOp.Malefice, allies[rng.Next(allies.Count)].Id);
+            else
+            {
+                FoeUnit strong = k.AliveFoes.OrderByDescending(f => f.Hp).FirstOrDefault();
+                if (strong != null) k.UseVoice(h.Id, roll == 2 ? ShadowOp.FauxPas : ShadowOp.Murmure, strong.Id);
+            }
+        }
+
+        /// Choix d'un souvenir parmi les cartes proposées. Renvoie null pour passer.
+        public static ArcanaCard PickReward(List<ArcanaCard> offers, HeroLoadout l, BotStyle st, Rng rng)
+        {
+            ArcanaCard best = null; double bs = 0;
+            foreach (ArcanaCard d in offers)
+            {
+                double s = d.Rarity == Rarity.Legendaire ? 9 : d.Rarity == Rarity.Rare ? 7 : 5;
+                if (d.Louche) s = st == BotStyle.Traitre ? 12 : -10;
+                if (d.Accord) s += st == BotStyle.Solo ? -3 : 1;
+                int same = l.Deck.Count(c => c.Def.Archetype == d.Archetype && c.Def.Rarity != Rarity.Depart);
+                s += Math.Min(3, same) * 1.2;
+                if (d.Kind == CardKind.Pouvoir && l.Deck.Any(c => c.Def.Id == d.Id)) s -= 5;
+                s += rng.Next(100) / 40.0;
+                if (s > bs) { bs = s; best = d; }
+            }
+            return best;
+        }
+    }
+}
