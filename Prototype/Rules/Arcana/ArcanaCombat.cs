@@ -124,6 +124,7 @@ namespace Deck.Rules.Arcana
             Round++;
             Emit(AEvent.RoundStarted, amount: Round, text: "Tour " + Round);
             foreach (FoeUnit f in AliveFoes) { f.ExposedBy = -1; f.RelayBy = -1; f.HitBy.Clear(); f.Sap = 0; }
+            PlayedThisRound.Clear();
             SetIntents();
             foreach (HeroUnit h in Heroes)
             {
@@ -132,13 +133,19 @@ namespace Deck.Rules.Arcana
                 if (h.Has(PassiveKind.KeepArmor)) { }
                 else if (h.Has(PassiveKind.KeepArmorHalf)) h.Armor /= 2;
                 else h.Armor = 0;
-                h.Energy = Math.Max(0, B.Energy + h.EnergyNext);
+                int kept = h.Has(PassiveKind.KeepEnergy) && Round > 1 ? h.Energy : 0;
+                h.Energy = Math.Max(0, B.Energy + h.EnergyNext + kept);
+                if (h.Has(PassiveKind.LowHpEnergy) && h.Hp * 2 <= h.MaxHp) h.Energy += h.Power(PassiveKind.LowHpEnergy);
                 h.EnergyNext = 0;
                 h.TempForce = 0; h.TempThorns = 0; h.BurnOnHit = 0; h.Taunt = false; h.Sealed = false; h.HeldBy = -1; h.RetainAll = false;
                 h.FirstCardDone = false; h.ExhaustedThisTurn = false; h.AttackedThisTurn = false;
-                h.CardsPlayed = 0; h.AttacksPlayed = 0; h.AveuUsed.Clear();
+                h.CardsPlayed = 0; h.AttacksPlayed = 0; h.AveuUsed.Clear(); h.EchoNext = 0; h.CreatedThisTurn = 0;
                 foreach (CardInst c in h.Hand) c.Kept++;
+                _turnDraw = true;
                 DrawCards(h, Math.Max(0, B.HandSize + h.DrawNext));
+                _turnDraw = false;
+                int tf = h.Power(PassiveKind.TurnForge);
+                if (tf > 0) DoForge(h, tf);
                 h.DrawNext = 0;
                 int bab = h.Power(PassiveKind.TurnBabiole);
                 if (bab > 0) AddCard(h, "babiole", bab, h.Hand);
@@ -243,6 +250,12 @@ namespace Deck.Rules.Arcana
                 foreach (CardInst c in h.Hand.Where(c => c.Def.EndTurnHpLoss > 0).ToList())
                     LoseHp(h, c.Def.EndTurnHpLoss, c.Def.Name);
                 bool keepAll = h.RetainAll || h.Has(PassiveKind.NoDiscard);
+                foreach (CardInst c in h.Hand.Where(c => c.Ephemeral || c.Def.Ethereal).ToList())
+                {
+                    h.Hand.Remove(c);
+                    if (c.Ephemeral) Emit(AEvent.Exhausted, actor: h.Id, card: c.Def.Id, vfx: "copie_fin", text: null);
+                    else ExhaustCard(h, c);
+                }
                 foreach (CardInst c in h.Hand.ToList())
                 {
                     if (c.Def.Kind == CardKind.Malediction && c.Def.Exhaust) { h.Hand.Remove(c); h.Exhausted.Add(c); continue; }
@@ -250,6 +263,9 @@ namespace Deck.Rules.Arcana
                     h.Hand.Remove(c);
                     h.Discard.Add(c);
                 }
+                if (h.Alive && h.Candles.Count > 0)
+                    CandlesAct(h, h.Has(PassiveKind.CandleOnKept) && h.Hand.Count(c => c.Def.Kind != CardKind.Malediction) >= 2 ? 2 : 1);
+                if (Over) return;
             }
             if (CheckEnd()) return;
             TraitOnHeroPhaseEnd();
@@ -260,7 +276,7 @@ namespace Deck.Rules.Arcana
                 if (burn > 0)
                 {
                     LoseHp(f, burn, "burn_tick", "La Brûlure ronge " + f.Name + " : " + burn + ".");
-                    if (f.Alive) f.Marks[(int)Suit.Baton] = burn - 1;
+                    if (f.Alive && !Heroes.Any(x => x.Alive && x.Has(PassiveKind.BurnNoDecay))) f.Marks[(int)Suit.Baton] = burn - 1;
                 }
             }
             foreach (FoeUnit f in AliveFoes.ToList())
@@ -289,6 +305,7 @@ namespace Deck.Rules.Arcana
         public int CostOf(HeroUnit h, CardInst c)
         {
             if (c.Def.CostX) return h.Energy;
+            if (c.Free || (c.Def.Id == "epee" && h.Has(PassiveKind.SwordFree))) return 0;
             int cost = c.Def.Cost;
             if (c.Up && c.Def.UpCost) cost--;
             if (c.Mention != null && (c.Mention.Kind == MentionKind.Vive || c.Mention.Kind == MentionKind.Brouillonne)) cost--;
@@ -308,6 +325,7 @@ namespace Deck.Rules.Arcana
             if (handIndex < 0 || handIndex >= h.Hand.Count) return false;
             CardInst c = h.Hand[handIndex];
             if (c.Def.Unplayable) return false;
+            if (c.Def.NeedsEmptyDraw && h.Draw.Count > 0) return false;
             if (CostOf(h, c) > h.Energy) return false;
             if (!TraitAllowsPlay(h, c, c.Def.Aim == Aim.Enemy ? Foe(targetId) : null)) return false;
             switch (c.Def.Aim)
@@ -336,7 +354,9 @@ namespace Deck.Rules.Arcana
             int x = c.Def.CostX ? h.Energy + (c.Up ? 1 : 0) : 0;
             h.Energy -= cost;
             h.Hand.RemoveAt(handIndex);
+            _zeroPlay = cost == 0 && !c.Def.CostX;
             Resolve(h, c, targetId, picked, x, false);
+            _zeroPlay = false;
             return true;
         }
 
@@ -363,6 +383,15 @@ namespace Deck.Rules.Arcana
             int times = 1;
             if (!h.FirstCardDone && h.Has(PassiveKind.FirstCardTwice) && d.Kind != CardKind.Pouvoir) times++;
             h.FirstCardDone = true;
+            if (h.EchoNext > 0 && d.Kind != CardKind.Pouvoir)
+            {
+                times++; h.EchoNext--;
+                Emit(AEvent.Buffed, actor: h.Id, vfx: "bis", text: "Bis : " + c.Label + " est jouée deux fois.");
+            }
+            if (_zeroPlay && h.Has(PassiveKind.ZeroTwice) && d.Kind != CardKind.Pouvoir) times++;
+            if (d.Id == "epee" && h.Has(PassiveKind.SwordTwice)) times++;
+            _zeroPlay = false;
+            if (!c.Ephemeral && d.Kind != CardKind.Malediction) PlayedThisRound.Add(new KeyValuePair<int, CardInst>(h.Id, c));
             if (d.Kind == CardKind.Attaque && tf != null && tf.RelayBy >= 0 && tf.RelayBy != h.Id)
             {
                 times++; tf.RelayBy = -1;
@@ -398,10 +427,13 @@ namespace Deck.Rules.Arcana
                 int dmgCard = h.Power(PassiveKind.DamagePerCardPlayed);
                 if (dmgCard > 0) { FoeUnit r = RandomFoe(); if (r != null) HitFoe(h, r, dmgCard, false, "mat"); }
                 if (th != null && th != h) { int ch = h.Power(PassiveKind.ArmorOnAllyCard); if (ch > 0) GainArmor(h, ch, false); }
+                int heavy = h.Power(PassiveKind.HeavyArmor);
+                if (heavy > 0 && (d.Cost >= 2 || x >= 2)) GainArmor(h, heavy, false);
             }
             if (d.Kind == CardKind.Attaque) { h.AttacksPlayed++; h.AttackedThisTurn = true; }
 
             if (d.Kind == CardKind.Pouvoir) { }
+            else if (c.Ephemeral) Emit(AEvent.Exhausted, actor: h.Id, card: d.Id, vfx: "copie_fin", text: null);
             else if (d.Exhaust) ExhaustCard(h, c);
             else if (pass)
             {
@@ -426,12 +458,13 @@ namespace Deck.Rules.Arcana
                 a += Math.Max(1, (a * B.UpgradePercent + 50) / 100);
             if (c.Mention != null && c.Mention.Kind == MentionKind.Lourde && (fx.Op == Op.Damage || fx.Op == Op.Armor) && a > 0) a += 3;
             if (c.Mention != null && c.Mention.Kind == MentionKind.Vorace && fx.Op == Op.Damage) a += 6;
-            if (fx.Op == Op.Damage) a += c.Bonus;
+            if (fx.Op == Op.Damage || fx.Op == Op.Drain) a += c.Bonus + c.Perm;
             return a;
         }
 
         private static bool Upgradable(Op op) =>
-            op == Op.Damage || op == Op.Armor || op == Op.Mark || op == Op.Heal || op == Op.TempForce || op == Op.Sap || op == Op.Force || op == Op.Thorns;
+            op == Op.Damage || op == Op.Armor || op == Op.Mark || op == Op.Heal || op == Op.TempForce || op == Op.Sap || op == Op.Force || op == Op.Thorns
+            || op == Op.Drain || op == Op.Forge || op == Op.Flame;
 
         private int ScaleOf(HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int counted)
         {
@@ -450,6 +483,12 @@ namespace Deck.Rules.Arcana
                 case Scale.GageOnTarget: return tf != null ? tf.Marks[(int)Suit.Denier] * Math.Max(1, fx.Per) : 0;
                 case Scale.Kept: return c.Kept * fx.Per;
                 case Scale.Counted: return counted * fx.Per;
+                case Scale.Forge: return h.Forge * Math.Max(1, fx.Per);
+                case Scale.CreatedThisTurn: return h.CreatedThisTurn * fx.Per;
+                case Scale.MissingHp: return (h.MaxHp - h.Hp) * Math.Max(1, fx.Per);
+                case Scale.AlliesEnded: return Heroes.Count(o => o != h && o.Alive && o.Ended) * fx.Per;
+                case Scale.SuitsOnTarget: return tf != null ? tf.Marks.Count(m => m > 0) * fx.Per : 0;
+                case Scale.Dime: return Math.Min(B.DimeScaleCap, Dime) * fx.Per;
                 default: return 0;
             }
         }
@@ -457,18 +496,28 @@ namespace Deck.Rules.Arcana
         private void Apply(HeroUnit h, CardInst c, Fx fx, FoeUnit tf, HeroUnit th, CardInst picked, int x, ref int counted)
         {
             if (fx.IfExhausted && !h.ExhaustedThisTurn) return;
+            if (fx.IfFirst && !PlaysFirst(h)) return;
             int n = Value(c, fx) + ScaleOf(h, c, fx, tf, counted);
             int hits = fx.X ? x : fx.Hits;
-            bool aoe = c.Def.Id == "babiole" && h.Has(PassiveKind.BabioleAoe);
+            bool sword = c.Def.Id == "epee";
+            bool aoe = (c.Def.Id == "babiole" && h.Has(PassiveKind.BabioleAoe)) || (sword && h.Has(PassiveKind.SwordAoe));
             switch (fx.Op)
             {
                 case Op.Damage:
+                case Op.Drain:
                     for (int i = 0; i < hits && !Over; i++)
                         foreach (FoeUnit f in FoesFor(aoe ? Sel.AllEnemies : fx.Sel, tf))
                         {
                             int v = n;
                             if (fx.Scale == Scale.DoubleIfMarked && f.Marks[(int)fx.Suit] > 0) v *= 2;
-                            HitFoe(h, f, v, true, c.Def.Vfx ?? c.Def.Id);
+                            int dealt = HitFoe(h, f, v, true, c.Def.Vfx ?? c.Def.Id);
+                            if (fx.Op == Op.Drain && dealt > 0) Heal(h, dealt);
+                            if (sword && f.Alive && h.Has(PassiveKind.SwordGash)) AddMark(h, f, Suit.Epee, h.Power(PassiveKind.SwordGash));
+                            if (!f.Alive && c.Def.KillGrow > 0 && !c.Token)
+                            {
+                                c.Perm += c.Def.KillGrow;
+                                Emit(AEvent.Buffed, actor: h.Id, card: c.Def.Id, amount: c.Def.KillGrow, vfx: "trophee", text: c.Def.Name + " grandit pour toute la partie : +" + c.Def.KillGrow + " dégâts.");
+                            }
                         }
                     break;
                 case Op.Mark:
@@ -664,7 +713,15 @@ namespace Deck.Rules.Arcana
                         break;
                     }
                 case Op.LoseHp:
-                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) LoseHp(t, fx.Amount, c.Def.Name);
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th))
+                    {
+                        LoseHp(t, fx.Amount, c.Def.Name);
+                        int bf = t == h && h.Alive ? h.Power(PassiveKind.BleedForce) : 0;
+                        if (bf > 0) { h.Force += bf; Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: bf, vfx: "force", text: h.Name + " gagne " + bf + " Force (Sang Chaud)."); }
+                    }
+                    break;
+                default:
+                    ApplyNew(h, c, fx, tf, th, picked, n, ref counted);
                     break;
                 case Op.Revive:
                     if (th != null && !th.Alive)
@@ -706,7 +763,7 @@ namespace Deck.Rules.Arcana
             return alive.Count > 0 ? alive[Rng.Next(alive.Count)] : null;
         }
 
-        private HeroUnit MostWounded() => AliveHeroes.OrderBy(o => o.Hp * 100 / o.MaxHp).First();
+        private HeroUnit MostWounded() => AliveHeroes.OrderBy(o => o.Hp * 100 / o.MaxHp).FirstOrDefault();
 
         public CardInst AutoPick(HeroUnit h, bool forDiscard)
         {
@@ -738,6 +795,8 @@ namespace Deck.Rules.Arcana
             if (arm > 0) GainArmor(h, arm, false);
             int dr = h.Power(PassiveKind.DrawOnExhaust);
             if (dr > 0) DrawCards(h, dr);
+            int ou = h.Power(PassiveKind.ExhaustDamageAll);
+            if (ou > 0) foreach (FoeUnit f in AliveFoes.ToList()) HitFoe(h, f, ou, false, "ouroboros");
             if (!h.ExhaustedThisTurn)
             {
                 h.ExhaustedThisTurn = true;
@@ -764,6 +823,8 @@ namespace Deck.Rules.Arcana
                 drawn++;
             }
             if (drawn > 0) Emit(AEvent.Drawn, actor: h.Id, amount: drawn, text: null);
+            int dd = _turnDraw ? 0 : h.Power(PassiveKind.DrawDamage);
+            for (int i = 0; i < drawn && dd > 0 && !Over; i++) { FoeUnit r = RandomFoe(); if (r != null) HitFoe(h, r, dd, false, "doigts"); }
         }
 
         public void AddCard(HeroUnit h, string cardId, int n, List<CardInst> pile, bool top = true)
@@ -777,6 +838,7 @@ namespace Deck.Rules.Arcana
                 else pile.Add(c);
             }
             Emit(AEvent.CardAdded, target: h.Id, amount: n, card: cardId, text: null);
+            if (pile == h.Hand) Created(h, n);
         }
 
         private void Shuffle(List<CardInst> l)
@@ -798,9 +860,9 @@ namespace Deck.Rules.Arcana
             return Math.Max(0, v);
         }
 
-        private void HitFoe(HeroUnit h, FoeUnit f, int amount, bool attack, string vfx)
+        private int HitFoe(HeroUnit h, FoeUnit f, int amount, bool attack, string vfx)
         {
-            if (!f.Alive) return;
+            if (!f.Alive) return 0;
             int v = amount;
             if (attack)
             {
@@ -819,6 +881,7 @@ namespace Deck.Rules.Arcana
             if (attack && f.Alive && h.BurnOnHit > 0) AddMark(h, f, Suit.Baton, h.BurnOnHit);
             if (!f.Alive) OnFoeDeath(f);
             TraitAfterFoeHit(h, f, dealt, attack);
+            return dealt;
         }
 
         private void LoseHp(FoeUnit f, int n, string vfx, string text)
@@ -878,7 +941,7 @@ namespace Deck.Rules.Arcana
 
         private void Heal(HeroUnit h, int n)
         {
-            if (!h.Alive || n <= 0) return;
+            if (h == null || !h.Alive || n <= 0) return;
             int v = Math.Min(n, h.MaxHp - h.Hp);
             h.Hp += v;
             Emit(AEvent.Healed, target: h.Id, amount: v, vfx: "soin", text: h.Name + " récupère " + v + " PV.");

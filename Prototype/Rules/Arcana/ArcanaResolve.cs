@@ -152,6 +152,8 @@ namespace Deck.Rules.Arcana
             int thorns = t.Thorns + t.TempThorns;
             if (thorns > 0) LoseHp(f, thorns, "verrues", f.Name + " se pique : " + thorns + ".");
             TraitOnHeroHurt(f, t, dealt);
+            int ranc = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForce) : 0;
+            if (ranc > 0) { t.Force += ranc; Emit(AEvent.Buffed, actor: t.Id, target: t.Id, amount: ranc, vfx: "force", text: t.Name + " gagne " + ranc + " Force (Rancune)."); }
             if (!t.Alive) Down(t);
         }
 
@@ -161,6 +163,13 @@ namespace Deck.Rules.Arcana
         {
             HeroUnit h = Hero(heroId);
             if (Over || Announcing || h == null || !h.Possessed || h.Voices <= 0 || !h.Alive) return false;
+            if (VoiceShieldRound == Round)
+            {
+                h.Voices--;
+                Emit(AEvent.Voice, vfx: "silence_rangs", text: "Une Voix s'est levée. Le silence l'a couverte.");
+                Emit(AEvent.Voice, actor: h.Id, amount: h.Voices, text: "Ta voix n'a pas porté. Il t'en reste " + h.Voices + ".", vis: Visibility.Private, forPlayer: h.Id);
+                return true;
+            }
             if (!DoVoice(op, targetId)) return false;
             TraitOnVoice(op, targetId);
             h.Voices--;
@@ -231,14 +240,16 @@ namespace Deck.Rules.Arcana
                 {
                     Id = h.Id, Name = h.Name, ClassId = h.Class.Id, Hp = h.Hp, MaxHp = h.MaxHp, Armor = h.Armor, Energy = h.Energy,
                     Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
-                    DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count
+                    DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count,
+                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h),
+                    Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
                 };
                 if (h.Id == player)
                 {
                     hv.Hand = h.Hand.Select(c => new CardView
                     {
                         Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), Text = ArcanaText.Describe(this, h, c),
-                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended, Aim = c.Def.Aim,
+                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0), Aim = c.Def.Aim,
                         ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up,
                         MainOp = c.Def.Effects.Count > 0 ? c.Def.Effects[0].Op.ToString() : c.Def.Kind.ToString()
                     }).ToList();
@@ -318,6 +329,8 @@ namespace Deck.Rules.Arcana
         public int Id; public string Name; public string ClassId; public int Hp; public int MaxHp; public int Armor; public int Energy; public int Force;
         public bool Ended; public int HandCount; public int DrawCount; public int DiscardCount; public int ExhaustCount;
         public bool Possessed; public int Voices;
+        /// La Forge (bonus de L'Épée), la Flamme et les cierges allumés (0 rouge, 1 blanc, 2 noir ; charge du noir). Publics.
+        public int Forge; public int Flame; public int CandleSlots; public List<int> Candles = new List<int>(); public List<int> CandleCharges = new List<int>();
         public List<CardView> Hand;
     }
 

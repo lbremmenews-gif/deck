@@ -34,9 +34,22 @@ namespace Deck.Rules.Arcana
         public int Kept;
         public int Bonus;
         public bool Token;
+        /// Copie : coûte 0.
+        public bool Free;
+        /// Copie : disparaît à la fin du tour ou une fois jouée.
+        public bool Ephemeral;
+        /// Bonus de dégâts gagné pour toute la partie (Trophée).
+        public int Perm;
 
         public string Label => Def.Name + (Up ? "+" : "");
         public bool Retains => Def.Retain || (Mention != null && Mention.Kind == MentionKind.Veilleuse);
+    }
+
+    /// Un cierge du Hibou. Kind : 0 rouge (frappe), 1 blanc (protège), 2 noir (grossit, puis explose quand on le souffle).
+    public sealed class Candle
+    {
+        public int Kind;
+        public int Charge;
     }
 
     public abstract class Fighter
@@ -83,6 +96,15 @@ namespace Deck.Rules.Arcana
         public bool AttackedThisTurn;
         public int CardsPlayed;
         public int AttacksPlayed;
+        /// La Forge : ce que L'Épée a gagné pendant ce combat.
+        public int Forge;
+        /// Bis : nombre de prochaines cartes jouées deux fois ce tour.
+        public int EchoNext;
+        /// Cartes créées dans sa main ce tour (Babioles, copies).
+        public int CreatedThisTurn;
+        /// Les cierges allumés, du plus ancien au plus récent, et la Flamme qui les renforce.
+        public readonly List<Candle> Candles = new List<Candle>();
+        public int Flame;
 
         public int Power(PassiveKind k)
         {

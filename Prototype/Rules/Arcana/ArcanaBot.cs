@@ -182,8 +182,9 @@ namespace Deck.Rules.Arcana
                 switch (fx.Op)
                 {
                     case Op.Damage:
+                    case Op.Drain:
                         {
-                            IEnumerable<FoeUnit> foes = fx.Sel == Sel.AllEnemies || (d.Id == "babiole" && h.Has(PassiveKind.BabioleAoe)) ? k.AliveFoes
+                            IEnumerable<FoeUnit> foes = fx.Sel == Sel.AllEnemies || (d.Id == "babiole" && h.Has(PassiveKind.BabioleAoe)) || (d.Id == "epee" && h.Has(PassiveKind.SwordAoe)) ? k.AliveFoes
                                 : fx.Sel == Sel.RandomEnemy ? k.AliveFoes.Take(1) : (tf != null ? new[] { tf } : new FoeUnit[0]);
                             foreach (FoeUnit f in foes)
                             {
@@ -199,14 +200,22 @@ namespace Deck.Rules.Arcana
                                     case Scale.Kept: amt += c.Kept * fx.Per; break;
                                     case Scale.Counted: amt += counted * fx.Per; break;
                                     case Scale.DoubleIfMarked: if (f.Marks[(int)fx.Suit] > 0) amt *= 2; break;
+                                    case Scale.Forge: amt += h.Forge; break;
+                                    case Scale.CreatedThisTurn: amt += h.CreatedThisTurn * fx.Per; break;
+                                    case Scale.MissingHp: amt += (h.MaxHp - h.Hp) * Math.Max(1, fx.Per) / Math.Max(1, fx.Div); break;
+                                    case Scale.AlliesEnded: amt += k.Heroes.Count(o => o != h && o.Alive && o.Ended) * fx.Per; break;
+                                    case Scale.SuitsOnTarget: amt += f.Marks.Count(q => q > 0) * fx.Per; break;
                                 }
                                 int per = k.PreviewHit(h, f, c, amt);
                                 int total = Math.Min(per * hits, f.Hp + f.Armor);
                                 s += total;
                                 if (per * hits >= f.Hp + f.Armor) s += 6 + (f.Intent != null && f.Intent.IsAttack ? k.IntentDamage(f) * f.Intent.Hits * 0.6 : 2);
                                 if (h.BurnOnHit > 0) s += hits * h.BurnOnHit;
+                                if (fx.Op == Op.Drain) s += Math.Min(total, h.MaxHp - h.Hp) * 1.2;
+                                if (d.Id == "epee" && h.Has(PassiveKind.SwordGash)) s += MarkValue(k, h, f, Suit.Epee, h.Power(PassiveKind.SwordGash), st);
                             }
-                            if (fx.Scale == Scale.Kept && c.Kept < 2 && d.Retain) s -= 6;
+                            if (fx.Scale == Scale.Kept && d.Retain && fx.Per >= 5 && c.Kept < 2) s -= 6;
+                            else if (fx.Scale == Scale.Kept && d.Retain && c.Kept < 1 && k.Round < 3) s -= 2;
                             break;
                         }
                     case Op.Mark:
@@ -221,7 +230,7 @@ namespace Deck.Rules.Arcana
                         }
                     case Op.Armor:
                         {
-                            int amt = n + (fx.Scale == Scale.Kept ? c.Kept * fx.Per : 0);
+                            int amt = n + (fx.Scale == Scale.Kept ? c.Kept * fx.Per : fx.Scale == Scale.Counted ? counted * fx.Per : fx.Scale == Scale.Dime ? Math.Min(k.B.DimeScaleCap, k.Dime) * fx.Per : 0);
                             if (fx.Sel == Sel.Self) s += ArmorValue(k, h, amt);
                             else if (fx.Sel == Sel.AllHeroes) s += k.AliveHeroes.Sum(t => ArmorValue(k, t, amt));
                             else s += st == BotStyle.Traitre ? (th != null && Incoming(k, th) == 0 ? 6 : 1) : ArmorValue(k, th ?? h, amt);
@@ -262,6 +271,38 @@ namespace Deck.Rules.Arcana
                     case Op.DrawNext: s += fx.Amount * 2.2 * k.AliveHeroes.Count(); break;
                     case Op.EnergyNext: s += fx.Amount * 3; break;
                     case Op.Revive: s += th != null && !th.Alive ? 40 : (th != null ? Math.Min(th.MaxHp * fx.Amount / 200, th.MaxHp - th.Hp) * 1.2 : 0); break;
+                    // La refonte : Forge, Double, Cierges, Sang, cartes d'équipe.
+                    case Op.Forge: s += n * (k.Round <= 3 ? 2.4 : 1.4) + (h.Forge == 0 ? 4 : 0); break;
+                    case Op.Recall: s += h.Hand.Any(q => q.Def.Id == "epee") ? -6 : h.Forge > 0 ? 5 + h.Forge * 0.4 : 1; break;
+                    case Op.EchoNext:
+                        {
+                            int left = h.Energy - k.CostOf(h, c);
+                            CardInst nxt = h.Hand.Where(q => q != c && !q.Def.Unplayable && q.Def.Kind != CardKind.Pouvoir && k.CostOf(h, q) <= left).OrderByDescending(q => q.Def.Cost).FirstOrDefault();
+                            s += nxt == null || h.EchoNext > 0 ? -8 : 5 + nxt.Def.Cost * 5;
+                            break;
+                        }
+                    case Op.CopyPick: { CardInst p = k.AutoPickBest(h); s += p == null || p == c ? -8 : 3 + p.Def.Cost * 5.5; break; }
+                    case Op.CopyHand: s += h.Hand.Count(q => q != c && q.Def.Kind != CardKind.Malediction) * 6 - 4; break;
+                    case Op.CopyAllyLast: { CardInst p = k.LastAllyCard(h); s += p == null ? 2.4 : 4 + p.Def.Cost * 5.5; break; }
+                    case Op.GiveCard:
+                        {
+                            CardInst p = k.AutoPickGive(h);
+                            bool useful = p != null && th != null && th.Alive && !th.Ended && k.CostOf(h, p) > h.Energy - 0;
+                            s += st == BotStyle.Traitre ? (p != null && p.Def.Kind == CardKind.Malediction ? 9 : 1) : useful ? 2.5 : -4;
+                            break;
+                        }
+                    case Op.Light: s += (h.Candles.Count < k.CandleSlots(h) ? 1 : 0.5) * (fx.Candle == 1 ? 7 : fx.Candle == 0 ? 8 : 7) * (k.Round <= 3 ? 1.3 : 0.9); break;
+                    case Op.Blow:
+                        if (h.Candles.Count == 0) s -= 2;
+                        else if (h.Has(PassiveKind.EternalCandles)) s += 10;
+                        else { Candle q = h.Candles[0]; s += q.Kind == 2 ? (q.Charge >= 14 ? q.Charge * k.AliveFoes.Count() * 0.7 - 6 : -6) : tf != null && tf.Hp <= (k.B.RedCandle + h.Flame) * k.B.BlowFactor + 3 && q.Kind == 0 ? 8 : -5; }
+                        break;
+                    case Op.CandlesAct: s += h.Candles.Count * fx.Amount * 5.0 - 3; break;
+                    case Op.Flame: s += n * (1.5 + h.Candles.Count * 1.6) * (k.Round <= 3 ? 1.3 : 0.8); break;
+                    case Op.ExhaustCurses: counted = h.Hand.Count(q => q.Def.Kind == CardKind.Malediction); s += counted > 0 ? counted * 3 : -4; break;
+                    case Op.TakeCurses: counted = th != null ? th.Hand.Count(q => q.Def.Kind == CardKind.Malediction) : 0; s += st == BotStyle.Traitre ? 0 : counted * 4 - (counted == 0 && Incoming(k, h) <= h.Armor ? 3 : 0); break;
+                    case Op.VoiceShield: s += st == BotStyle.Traitre ? -6 : k.Round <= 2 ? 1 : 3; break;
+                    case Op.LoseHp: if (fx.Sel == Sel.Self) s -= fx.Amount * (h.Hp <= fx.Amount + 6 ? 30 : h.Hp * 3 <= h.MaxHp ? 2.2 : 0.9) - h.Power(PassiveKind.BleedForce) * 5; break;
                     // Les souvenirs interdits.
                     case Op.HoldHand: s += th != null && th.Alive && Incoming(k, th) - th.Armor >= th.Hp ? (st == BotStyle.Traitre ? -5 : 34) : 0; break;
                     case Op.Bell: s -= (st == BotStyle.Traitre ? -1 : 1) * k.AliveHeroes.Sum(o => Math.Max(0, k.AliveFoes.Where(f => !f.Stunned && f.Intent != null && f.Intent.Op == MoveOp.Attack).Sum(f => k.HitValue(f, f.Intent.Amount) * f.Intent.Hits) - o.Armor)) * 0.5; break;
@@ -316,7 +357,7 @@ namespace Deck.Rules.Arcana
             ArcanaCard best = null; double bs = 0;
             foreach (ArcanaCard d in offers)
             {
-                double s = d.Rarity == Rarity.Legendaire ? 9 : d.Rarity == Rarity.Rare ? 7 : 5;
+                double s = 3.5 + ArcanaCombat.RarityRank(d.Rarity) * 1.6;
                 if (d.Louche) s = st == BotStyle.Traitre ? 12 : -10;
                 if (d.Accord) s += st == BotStyle.Solo ? -3 : 1;
                 int same = l.Deck.Count(c => c.Def.Archetype == d.Archetype && c.Def.Rarity != Rarity.Depart);
@@ -324,8 +365,9 @@ namespace Deck.Rules.Arcana
                 if (d.Kind == CardKind.Pouvoir && l.Deck.Any(c => c.Def.Id == d.Id)) s -= 5;
                 s += rng.Next(100) / 40.0;
                 // Un deck trop gros dilue ses combos : passé 20 cartes on ne prend plus que du rare, passé 26 que du légendaire.
-                if (st != BotStyle.Traitre && l.Deck.Count >= 26 && d.Rarity != Rarity.Legendaire) continue;
-                if (st != BotStyle.Traitre && l.Deck.Count >= 20 && d.Rarity == Rarity.Commune) continue;
+                if (st != BotStyle.Traitre && l.Deck.Count >= 26 && ArcanaCombat.RarityRank(d.Rarity) < 4) continue;
+                if (st != BotStyle.Traitre && l.Deck.Count >= 20 && ArcanaCombat.RarityRank(d.Rarity) < 2) continue;
+                if (st != BotStyle.Traitre && l.Deck.Count >= 23 && ArcanaCombat.RarityRank(d.Rarity) < 3) continue;
                 if (s > bs) { bs = s; best = d; }
             }
             return best;
