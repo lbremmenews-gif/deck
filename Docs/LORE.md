@@ -266,7 +266,7 @@ Il n'est pas cruel. Il est scrupuleux. C'est pire.
 
 **On ne le frappe pas.** Un jeu où quatre bêtes rouent de coups un petit garçon serait une faute de goût, et ce serait faux : il n'a pas de fin de vie. Le combat final se livre contre ses vêtements, immenses, qui se battent tout seuls, et contre ce qu'il bénit. Lui reste assis à table, au fond, et coupe le pain. Sa barre de vie est celle de sa patience.
 
-**Qui est dans les habits.** Demande de Loïc (2026-12-07) : au combat final, c'est le possédé qui joue Melchisédech. Le canon le dit ainsi : en entrant dans Salem, l'enfant est en chemise. Sur sa chaise haute, les habits du prêtre sont pliés. Le possédé s'avance sans qu'on l'ait appelé et les passe. **Ils lui vont.** C'est la seule fois du jeu qu'un vêtement est à la taille de quelqu'un. Les trois autres affrontent donc les habits, et leur compagnon est dedans. L'enfant, lui, s'assoit à côté et coupe le pain : toutes ses répliques restent les siennes.
+**Qui est dans les habits.** Demande de Loïc (2026-12-07) : au combat final, c'est le possédé qui joue Melchisédech. Le canon le dit ainsi : en entrant dans Salem, l'enfant est en chemise. Sur sa chaise haute, les habits du prêtre sont pliés. Le possédé s'avance sans qu'on l'ait appelé et les passe. **Ils lui vont.** Avec le Fez (section 8), c'est la seule fois du jeu qu'un vêtement est à la taille de quelqu'un. Les trois autres affrontent donc les habits, et leur compagnon est dedans. L'enfant, lui, s'assoit à côté et coupe le pain : toutes ses répliques restent les siennes.
 
 Le sens caché : son sacerdoce « n'est pas transmissible » (Hébreux 7:24), et c'est exactement ce qu'il essaie de faire depuis le début. Chaque possédé était un essayage. Si les habits gagnent, il a enfin trouvé preneur (fin II : « C'est toi qui coupes, maintenant »). S'ils perdent, il les replie lui-même, soigneusement, et sert le pain (fin I).
 
@@ -411,10 +411,21 @@ Demande de Loïc : un jeu un peu dérangeant, avec des références à la Terre 
 | Traînées dans le ciel | On nous vaporise quelque chose. | Ce sont des coups de gomme. | Les ciels du chapitre I : des bandes blanches dans les hachures. |
 | Les oiseaux sont des caméras | | Le Hibou refuse de commenter. | Une réplique. |
 | La pièce interdite | Ils y cachent quelque chose. | Chambre 51 du Carole : c'est la lingerie. | Une porte. |
+| Les loges, leurs chapeaux, leur poignée de main | Ceux qui portent ce chapeau se reconnaissent à un signe et décident de tout. | Un cercle de Debout qui se réunissait le jeudi, organisait des tombolas et portait un chapeau ridicule pour se sentir frères. La poignée de main était secrète parce qu'elle était gênante. | L'événement *Le Fez* (demande de Loïc). La carte *La Poignée de Main*. |
 
 ### Les zones secrètes
 
 Demande de Loïc (2026-12-07) : des zones secrètes tirées de ces théories. Il y en a une par ciel, sur un chemin caché : la Fabrique de Nuages, le Mur de Glace, Agartha, le Triangle, la Treizième Porte, le Hangar. Chacune est un lieu que les Debout avaient deviné et mal compris. Le Complotiste y est passé avant les héros et a laissé sa ficelle. Détail et textes dans [LORE_CHAPITRES.md](LORE_CHAPITRES.md), section 3.
+
+### Le Fez
+
+Demande de Loïc : un événement unique, « le chapeau de fez ». La table coiffe l'un des siens ; au combat final, le fez sert le camp de celui qui le porte (règles : Docs/COMBAT.md, section 8).
+
+Pourquoi un fez traîne au Paradis : il est tombé d'un vestiaire le jour du Tri, comme les chaussures. Pourquoi il compte : **un fez n'a pas de taille.** C'est le seul vêtement de Debout qui aille à une bête, parce qu'il a été fait pour que des têtes différentes se ressemblent. Tous les autres couvre-chefs du jeu tombent sur les yeux. Celui-ci va, et « il lui va très bien, c'est ce qui inquiète » annonce exactement ce qui se passera à Salem avec les habits du prêtre.
+
+À Salem, un chapeau à sa taille fait de vous quelqu'un. Si le porteur est resté loyal, l'enfant reçoit la table comme des invités, et le porteur connaît les signes : il lit les cartes posées face cachée. Si le porteur est dans les habits, les habits ont un chapeau, et une manche vide vient serrer la main de chacun. Il y avait une réponse à cette poignée de main. Personne ne la sait plus.
+
+Garde-fou : aucune loge réelle n'est nommée ni dessinée, et le cercle du jeu ne dirigeait rien. C'est la même blague que la Treizième Porte.
 
 ### Le Complotiste
 

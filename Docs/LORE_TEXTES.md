@@ -554,6 +554,25 @@ Règles : `Docs/COMBAT.md`, section 8. Le micro s'ouvre le temps d'un sablier, p
 - Au veilleur, s'il est le possédé, en privé : « Tu as attendu qu'ils dorment. Tu as ouvert la porte, juste un peu. Tu l'as refermée avant le jour. »
 - Dans la Cité, où « il n'y aura plus de nuit » : « La nuit ne tombe pas, ici. Il faut quand même que quelqu'un veille. »
 
+### L'événement unique : Le Fez
+
+Demande de Loïc. Règles : `Docs/COMBAT.md`, section 8. Sens : LORE.md, section 8, « Le Fez ».
+
+**21. Le Fez** · désigner, micro ouvert, une seule fois par partie
+*Un portemanteau, tout seul, au milieu du chemin. Dessus, un fez rouge à gland noir. Dans la coiffe, une étiquette cousue : « Ne se prête pas. Ne se rend pas. » Il n'y en a qu'un, et il faut bien que quelqu'un le porte.* (texte du fil du combat, gardé tel quel)
+- Punaisé au portemanteau, avec un bout de ficelle rouge : « ILS PORTENT TOUS LE MÊME CHAPEAU. » Dessous, à hauteur de rat, griffé : « IL M'ALLAIT BIEN. »
+- Après le vote, pour tous, quel que soit le porteur : « Il le coiffe. Il lui va très bien. C'est ce qui inquiète. » (gardé tel quel)
+- Au porteur, en privé, s'il est loyal : « Il ne tombe pas sur tes yeux. C'est la première fois que quelque chose est à ta taille. »
+- Au porteur, en privé, s'il est le possédé : « Il te va. Garde-le pour le jour où tu changeras d'habits. »
+- La Taupe, au Carole suivant : « Vous avez quelque chose sur la tête. Ça sent le banquet. On en a eu, ici, les jeudis. Ils laissaient tous leur chapeau au vestiaire. Sauf un. »
+- Si la possession change de joueur et que le fez part avec elle, au nouveau possédé : « Le chapeau est resté. Ce qu'il y a dessous a changé. »
+
+À l'entrée du combat final, avec les autres bonus :
+- Porteur loyal : « Vous êtes venus coiffés. C'est poli. Il vous fait asseoir plus près. »
+- Porteur dans les habits : « Les habits ont un chapeau, maintenant. Une manche vide en sort, et vient serrer la main de chacun. »
+
+Carte *La Poignée de Main* : « Il y avait une réponse à cette poignée de main. Ils la savaient tous. Vous, non. »
+
 ### Lignes de résultat communes
 
 - Vote public, après le choix : « C'est décidé. Tout le monde a vu qui. »
