@@ -203,18 +203,27 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Le_delta_frappe_le_premier_qui_joue_et_plus_fort()
+        public void Tous_les_anges_frappent_toute_la_table()
+        {
+            var cat = ArcanaContent.Build();
+            foreach (Foe f in cat.Foes.Values.Where(f => f.RuleName != null))
+                Assert.DoesNotContain(f.Pattern.Concat(f.EnragePattern), m => m.Op == MoveOp.Attack);
+        }
+
+        [Fact]
+        public void Le_delta_frappe_plus_fort_le_premier_qui_joue()
         {
             ArcanaCombat k = Fight(3, "delta");
             FoeUnit d = Foe(k, "delta");
-            Aim(d, MoveOp.Attack, 10, 0);
+            Aim(d, MoveOp.AttackAll, 10, -1);
             Hit(k, 2, d, 1);
             Assert.Equal(2, k.FirstPlayer);
             int hp = k.Hero(2).Hp, other = k.Hero(0).Hp;
-            int expected = k.HitValue(d, 10) * 150 / 100;
+            int plain = k.HitValue(d, 10);
             EndAll(k);
-            Assert.Equal(other, k.Hero(0).Hp);
-            Assert.Equal(hp - expected, k.Hero(2).Hp);
+            // Tout le monde est frappé ; celui qui a bougé le premier prend moitié plus.
+            Assert.Equal(other - plain, k.Hero(0).Hp);
+            Assert.Equal(hp - plain * 150 / 100, k.Hero(2).Hp);
         }
 
         [Fact]
@@ -314,10 +323,11 @@ namespace Deck.Rules.Tests
             Assert.Equal(hp - 10, a.Hp);
             Hit(k, 0, a, 20);
             Assert.Equal(hp - 30, a.Hp);
-            Aim(a, MoveOp.Attack, 10, 0);
+            Aim(a, MoveOp.AttackAll, 10, -1);
             int h0 = k.Hero(0).Hp, h1 = k.Hero(1).Hp;
             EndAll(k);
-            Assert.True(k.Hero(1).Hp < h1);
+            Assert.True(k.Hero(0).Hp < h0);
+            Assert.True(h1 - k.Hero(1).Hp > h0 - k.Hero(0).Hp);
             Assert.Equal(0, a.Bound);
         }
 
@@ -535,7 +545,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Le_luminaire_montre_une_main_et_attire_tous_les_coups_sur_elle()
+        public void Le_luminaire_montre_une_main_et_fait_frapper_plus_fort_celui_qu_il_eclaire()
         {
             ArcanaCombat k = Fight(3, "luminaire", "rongeur");
             Aim(Foe(k, "luminaire"), MoveOp.Spotlight, 0, 2);
@@ -543,11 +553,11 @@ namespace Deck.Rules.Tests
             EndAll(k);
             Assert.Contains(k.Log, e => e.Vfx == "projecteur" && e.Target == 2 && e.Text.Contains("à la vue de tous"));
             Aim(Foe(k, "luminaire"), MoveOp.Wait, 0, -1);
-            Aim(Foe(k, "rongeur"), MoveOp.Attack, 10, 0);
+            Aim(Foe(k, "rongeur"), MoveOp.AttackAll, 10, -1);
             int h0 = k.Hero(0).Hp, h2 = k.Hero(2).Hp;
             EndAll(k);
-            Assert.Equal(h0, k.Hero(0).Hp);
-            Assert.True(k.Hero(2).Hp < h2);
+            Assert.True(k.Hero(0).Hp < h0);
+            Assert.True(h2 - k.Hero(2).Hp > h0 - k.Hero(0).Hp);
         }
 
         [Fact]

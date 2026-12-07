@@ -77,7 +77,7 @@ namespace Deck.Rules.Arcana
         public int CardsThisRound;
         /// Le premier héros à avoir joué une carte ce tour (-1 : personne encore).
         public int FirstPlayer = -1;
-        /// Le héros sous le projecteur : ce tour, tous les coups visés sont pour lui.
+        /// Le héros sous le projecteur : ce tour, il prend tous les coups moitié plus fort.
         public int SpotHero = -1;
         private int _spotNext = -1;
         private readonly List<KeyValuePair<HeroUnit, CardInst>> _struck = new List<KeyValuePair<HeroUnit, CardInst>>();
@@ -179,7 +179,7 @@ namespace Deck.Rules.Arcana
                     Emit(AEvent.Buffed, actor: f.Id, target: f.Bound, amount: f.Mode, vfx: "posture_" + f.Def.Trait.ToString().ToLowerInvariant(), text: f.Name + " : " + s);
             }
             if (SpotHero >= 0 && (Hero(SpotHero)?.Alive ?? false))
-                Emit(AEvent.Cursed, target: SpotHero, vfx: "projecteur", text: Hero(SpotHero).Name + " est sous le projecteur : ce tour, tous les coups visés sont pour lui.");
+                Emit(AEvent.Cursed, target: SpotHero, vfx: "projecteur", text: Hero(SpotHero).Name + " est sous le projecteur : ce tour, il prend tous les coups moitié plus fort.");
         }
 
         /// Ce que la table lit sous le nom de l'ange : l'état de sa règle ce tour. Null : rien à dire.
@@ -342,8 +342,9 @@ namespace Deck.Rules.Arcana
         /// Un ange vient de frapper un héros : dégâts réellement perdus.
         private void TraitOnHeroHurt(FoeUnit f, HeroUnit t, int dealt)
         {
-            if (dealt > 0 && f.Alive && Is(f, Trait.Faim))
+            if (dealt > 0 && f.Alive && Is(f, Trait.Faim) && !(_fedFoe == f.Id && _fedRound == Round))
             {
+                _fedFoe = f.Id; _fedRound = Round;
                 f.Force += f.Def.TraitValue;
                 Emit(AEvent.Buffed, target: f.Id, amount: f.Def.TraitValue, vfx: "faim", text: f.Name + " a goûté : +" + f.Def.TraitValue + " Force.");
             }
@@ -517,8 +518,17 @@ namespace Deck.Rules.Arcana
         }
 
         /// Multiplicateur (en %) d'un coup visé : le Delta frappe plus fort celui qu'il a vu bouger.
-        private int TraitAttackPercent(FoeUnit f, HeroUnit t) =>
-            Is(f, Trait.Regard) && t != null && t.Id == FirstPlayer ? f.Def.TraitValue : 100;
+        private int TraitAttackPercent(FoeUnit f, HeroUnit t)
+        {
+            if (t == null) return 100;
+            int pct = 100;
+            if (Is(f, Trait.Regard) && t.Id == FirstPlayer) pct = pct * f.Def.TraitValue / 100;
+            if ((Is(f, Trait.Preference) || Is(f, Trait.Reflet)) && t.Id == f.Bound && AliveHeroes.Count() > 1) pct = pct * 150 / 100;
+            if (t.Id == SpotHero) pct = pct * 150 / 100;
+            return pct;
+        }
+
+        private int _fedFoe = -1, _fedRound = -1;
 
         /// Les coups propres aux anges. Faux : ce coup n'est pas à nous.
         private bool TraitMove(FoeUnit f, Move m, int targetId)

@@ -207,9 +207,16 @@ namespace Deck.Rules.Arcana
         /// Ce que ce héros s'attend à prendre ce tour, d'après ce qu'il a le droit de voir.
         public int IncomingFor(HeroUnit h)
         {
-            int total = 0;
-            bool anyTaunt = AliveHeroes.Any(x => x.Taunt);
+            // Ce qui le vise, plus ce qui vise ceux devant qui il s'est mis ; rien s'il est lui-même couvert.
             bool sees = h.Has(PassiveKind.RevealIntents);
+            int total = 0;
+            foreach (HeroUnit x in AliveHeroes) if (Guardian(x) == h) total += RawIncoming(x, sees);
+            return total;
+        }
+
+        private int RawIncoming(HeroUnit h, bool sees)
+        {
+            int total = 0;
             foreach (FoeUnit f in AliveFoes)
             {
                 if (f.Stunned) continue;
@@ -222,7 +229,7 @@ namespace Deck.Rules.Arcana
                         if (!m.IsAttack) continue;
                         int d = FoeHit(f, m.Amount) * m.Hits;
                         if (m.Op == MoveOp.AttackAll || BellRinging) total += d;
-                        else if (anyTaunt ? h.Taunt : p.Target == h.Id) total += d;
+                        else if (p.Target == h.Id) total += d;
                     }
                     continue;
                 }
@@ -230,7 +237,7 @@ namespace Deck.Rules.Arcana
                 if (f.Def.HiddenIntent && !sees) { total += 3; continue; }
                 int dmg = IntentDamage(f) * f.Intent.Hits;
                 if (f.Intent.Op == MoveOp.AttackAll || BellRinging) total += dmg;
-                else if (anyTaunt ? h.Taunt : f.IntentTarget == h.Id) total += dmg;
+                else if (f.IntentTarget == h.Id) total += dmg;
             }
             return total;
         }

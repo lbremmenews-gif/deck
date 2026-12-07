@@ -83,6 +83,14 @@ namespace Deck.Rules.Arcana
         public int TempThorns;
         public int BurnOnHit;
         public bool Taunt;
+        /// Le Hibou : false = prêtre de Lumière (ses cartes telles qu'écrites), true = prêtre d'Ombre
+        /// (l'Armure et les soins de ses cartes deviennent des dégâts). Il y reste jusqu'à ce qu'une carte le fasse basculer.
+        public bool Shadow;
+        /// Cartes jouées en Ombre depuis qu'il y est entré : payées en Armure pour toute la table au retour en Lumière.
+        public int ShadowPlays;
+        public bool FormSwitched;
+        /// Le héros qui, ce tour, encaisse à sa place les attaques des anges (Provocation). -1 : personne.
+        public int GuardedBy = -1;
         /// La Porte : ce tour, les alliés ne peuvent rien jouer sur lui.
         public bool Sealed;
         /// L'Éclusier l'a mis de l'autre côté : au prochain tour, il sera séparé de ses alliés.

@@ -149,7 +149,7 @@ namespace Deck.Rules.Arcana
             for (int i = 0; i < Party.Count; i++)
             {
                 int max = k.Heroes[i].MaxHp;
-                Party[i].Hp = Math.Min(max, Math.Max(1, k.Heroes[i].Hp) + max * b.HealAfterFightPercent / 100);
+                Party[i].Hp = Math.Min(max, Math.Max(1, k.Heroes[i].Hp) + max * b.HealAfterFightPercent / 100 + k.Heroes[i].Power(PassiveKind.HealAfterFight));
                 Party[i].Gold += rep.Gold;
                 foreach (CardInst lost in k.Heroes[i].Cut) Party[i].Deck.Remove(lost);
             }

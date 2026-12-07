@@ -27,7 +27,9 @@ namespace Deck.Rules.Arcana
         Seal, HoldHand, Bell, HalveHp, CutCard,
         /// Refonte : la Forge du Crapaud, le Double du Rat, les Cierges du Hibou, le Sang du Serpent, cartes d'équipe.
         Forge, Recall, EchoNext, CopyPick, CopyAllyLast, CopyHand, GiveCard, Light, Blow, CandlesAct, Flame,
-        Drain, ExhaustCurses, TakeCurses, VoiceShield
+        Drain, ExhaustCurses, TakeCurses, VoiceShield,
+        /// Les deux formes du Hibou. Amount : 0 = passe en Lumière, 1 = passe en Ombre, 2 = change de forme.
+        Form
     }
 
     /// Ce qui s'ajoute au montant d'un effet : Amount + Per × (ce que compte Scale).
@@ -49,7 +51,11 @@ namespace Deck.Rules.Arcana
         SwordGash, SwordAoe, SwordTwice, SwordFree, TurnForge, HeavyArmor, HurtForce,
         CreateArmor, DrawDamage, ZeroTwice, KeepEnergy,
         CandleSlot, CandleOnKept, EternalCandles,
-        BleedForce, LowHpEnergy, ExhaustDamageAll, BurnNoDecay
+        BleedForce, LowHpEnergy, ExhaustDamageAll, BurnNoDecay,
+        /// Récupère des PV à la fin de chaque combat gagné (le don de départ du Crapaud).
+        HealAfterFight,
+        /// Formes du Hibou : énergie et pioche au premier changement de forme du tour ; en Ombre, les cartes transformées frappent tous les anges.
+        FormEnergy, ShadowAoe
     }
 
     public sealed class Fx
@@ -68,6 +74,8 @@ namespace Deck.Rules.Arcana
         public bool IfExhausted;
         /// Ne s'applique que si aucun AUTRE joueur n'a encore joué de carte ce tour.
         public bool IfFirst;
+        /// L'effet ne s'applique que si le Hibou est en Ombre.
+        public bool IfShadow;
         /// Couleur du cierge (0 rouge, 1 blanc, 2 noir) pour Op.Light.
         public int Candle;
     }
@@ -290,6 +298,10 @@ namespace Deck.Rules.Arcana
         public int WeakPercent = 25;
         public int[] HpByPlayers = { 0, 28, 46, 72, 100 };
         public int[] DamageByPlayers = { 0, 60, 72, 88, 100 };
+        /// Le Hibou en Ombre : l'Armure et les soins de ses cartes deviennent des dégâts, à ce pourcentage.
+        public int ShadowPercent = 150;
+        /// Quand il revient en Lumière : Armure donnée à chaque héros, par carte qu'il a jouée en Ombre.
+        public int DawnArmorPerCard = 2;
         public int FoeHpPercent = 110;
         public int FoeDamagePercent = 108;
         public int MurmureArmor = 10;
@@ -333,7 +345,7 @@ namespace Deck.Rules.Arcana
         public int CrownArmor = 25;
         /// Difficulté par chapitre (index 1 à 6) : les héros grossissent, les anges aussi.
         public int[] ChapterHp = { 100, 85, 104, 124, 142, 158, 172 };
-        public int[] ChapterDamage = { 100, 84, 85, 86, 86, 86, 86 };
+        public int[] ChapterDamage = { 100, 31, 32, 32, 32, 32, 32 };   // les anges frappent tous les héros à la fois : la moitié de l'ancien réglage
         /// Melchisédech tenu par le possédé, au bout des six chapitres : sa difficulté propre.
         public int FinalLongHpPercent = 108;
         public int FinalLongDamagePercent = 100;

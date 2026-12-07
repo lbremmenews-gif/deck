@@ -137,6 +137,18 @@ namespace Deck.Rules.Arcana
             k.BossCommit();
         }
 
+        /// Le Hibou en Ombre : l'Armure ou le soin de la carte devient des dégâts.
+        private static double ShadowScore(ArcanaCombat k, HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int n)
+        {
+            double s = 0;
+            foreach (FoeUnit f in k.ShadowTargets(h, fx, tf))
+            {
+                int per = k.PreviewHit(h, f, c, k.ShadowAmount(n));
+                s += Math.Min(per, f.Hp + f.Armor) + (per >= f.Hp + f.Armor ? 6 : 0);
+            }
+            return s;
+        }
+
         private static double ArmorValue(ArcanaCombat k, HeroUnit t, int n)
         {
             if (t == null || !t.Alive) return -5;
@@ -230,6 +242,7 @@ namespace Deck.Rules.Arcana
                         }
                     case Op.Armor:
                         {
+                            if (h.Shadow) { s += ShadowScore(k, h, c, fx, tf, n); break; }
                             int amt = n + (fx.Scale == Scale.Kept ? c.Kept * fx.Per : fx.Scale == Scale.Counted ? counted * fx.Per : fx.Scale == Scale.Dime ? Math.Min(k.B.DimeScaleCap, k.Dime) * fx.Per : 0);
                             if (fx.Sel == Sel.Self) s += ArmorValue(k, h, amt);
                             else if (fx.Sel == Sel.AllHeroes) s += k.AliveHeroes.Sum(t => ArmorValue(k, t, amt));
@@ -237,7 +250,7 @@ namespace Deck.Rules.Arcana
                             if (fx.Scale == Scale.Kept && c.Kept < 1 && Incoming(k, h) <= h.Armor) s -= 3;
                             break;
                         }
-                    case Op.Heal: { HeroUnit t = th ?? h; s += t.Alive ? Math.Min(n, t.MaxHp - t.Hp) * 1.4 : -5; break; }
+                    case Op.Heal: { if (h.Shadow) { s += ShadowScore(k, h, c, fx, tf, n); break; } HeroUnit t = th ?? h; s += t.Alive ? Math.Min(n, t.MaxHp - t.Hp) * 1.4 : -5; break; }
                     case Op.Draw: s += (fx.Scale == Scale.Counted ? counted : n) * 2.4 * (fx.Sel == Sel.AllHeroes ? k.AliveHeroes.Count() : 1) - ((fx.Sel == Sel.Target && th != null && (th.Ended || !th.Alive)) ? 6 : 0); break;
                     case Op.Energy:
                         if (fx.Sel == Sel.Self) s += n * 3.2 + (h.Hand.Count <= 1 ? -6 : 0);
@@ -253,7 +266,16 @@ namespace Deck.Rules.Arcana
                     case Op.Weak: if (tf != null && tf.Intent != null && tf.Intent.IsAttack && tf.Weak == 0) s += k.IntentDamage(tf) * tf.Intent.Hits * 0.3 + 1; break;
                     case Op.Thorns: s += n * (k.Round <= 3 ? 4 : 2); break;
                     case Op.TempThorns: s += Incoming(k, h) > 0 ? fx.Amount * 1.5 : 0; break;
-                    case Op.Taunt: s += k.AliveHeroes.Where(o => o != h).Sum(o => Math.Max(0, Incoming(k, o) - o.Armor - Math.Max(0, o.Hp - 12)) * 0.5) + 1; break;
+                    case Op.Taunt:
+                        {
+                            // Se mettre devant un allié : utile si lui ne pare pas tout, et si moi je peux l'encaisser.
+                            double saved = 0;
+                            foreach (HeroUnit o in fx.Sel == Sel.Target ? (th != null && th != h ? new[] { th } : new HeroUnit[0]) : k.AliveHeroes.Where(o => o != h).ToArray())
+                                if (o.Alive && k.Guardian(o) == o) saved += Math.Max(0, Incoming(k, o) - o.Armor);
+                            int spare = h.Armor + 8 - Incoming(k, h);
+                            s += saved <= 0 ? -3 : Math.Min(saved, Math.Max(0, spare) + Math.Max(0, h.Hp - 25) * 0.4) * (st == BotStyle.Traitre ? 0.2 : 1.0);
+                            break;
+                        }
                     case Op.AddCard: s += (n + (fx.Scale == Scale.Counted ? counted : 0)) * 3.6 * (fx.Sel == Sel.AllHeroes ? k.AliveHeroes.Count(t => !t.Ended) * 0.8 : 1); break;
                     case Op.DiscardPick: s += h.Hand.Any(q => q.Def.Kind == CardKind.Malediction) ? 1 : -1; counted += 1; break;
                     case Op.DiscardHand: counted += h.Hand.Count - 1; s -= (h.Hand.Count - 1) * (h.Energy > 0 ? 1.5 : 0.2); break;
@@ -279,6 +301,17 @@ namespace Deck.Rules.Arcana
                             int left = h.Energy - k.CostOf(h, c);
                             CardInst nxt = h.Hand.Where(q => q != c && !q.Def.Unplayable && q.Def.Kind != CardKind.Pouvoir && k.CostOf(h, q) <= left).OrderByDescending(q => q.Def.Cost).FirstOrDefault();
                             s += nxt == null || h.EchoNext > 0 ? -8 : 5 + nxt.Def.Cost * 5;
+                            break;
+                        }
+                    case Op.Form:
+                        {
+                            bool toShadow = fx.Amount == 2 ? !h.Shadow : fx.Amount == 1;
+                            if (toShadow == h.Shadow) break;
+                            int lack = Math.Max(0, Incoming(k, h) - h.Armor);
+                            int soft = h.Hand.Count(q => q != c && q.Def.Effects.Any(e => e.Op == Op.Armor || e.Op == Op.Heal) && k.CostOf(h, q) <= h.Energy);
+                            if (toShadow) s += st == BotStyle.Traitre ? 3 : (h.Hp - lack > h.MaxHp * 0.45 ? 2 + soft * 3.5 : -6);
+                            else s += h.ShadowPlays * k.B.DawnArmorPerCard * 1.6 + (h.Hp - lack < h.MaxHp * 0.4 ? 6 : 0) - (soft > 0 && h.ShadowPlays < 2 && h.Hp > h.MaxHp * 0.6 ? 4 : 0);
+                            if (h.Has(PassiveKind.FormEnergy) && !h.FormSwitched) s += 5;
                             break;
                         }
                     case Op.CopyPick: { CardInst p = k.AutoPickBest(h); s += p == null || p == c ? -8 : 3 + p.Def.Cost * 5.5; break; }

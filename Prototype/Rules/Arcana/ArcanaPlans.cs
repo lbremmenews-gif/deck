@@ -30,6 +30,64 @@ namespace Deck.Rules.Arcana
             return null;
         }
 
+        /// Qui encaisse le coup destiné à ce héros : celui qui s'est mis devant lui (Provocation),
+        /// celui qui s'est mis devant tout le monde (La Porte), sinon lui-même.
+        public HeroUnit Guardian(HeroUnit h)
+        {
+            if (h == null) return null;
+            HeroUnit g = h.GuardedBy >= 0 ? Hero(h.GuardedBy) : null;
+            if (g != null && g.Alive && g != h) return g;
+            g = AliveHeroes.FirstOrDefault(x => x.Taunt);
+            return g ?? h;
+        }
+
+        // ---------- Les deux formes du Hibou ----------
+
+        /// En Ombre, ce que la carte aurait donné en Armure ou en soin devient des dégâts (Balance.ShadowPercent).
+        /// Cible : l'ange visé par la carte, sinon l'ange le plus faible ; une carte qui sert toute la table frappe tous les anges.
+        public IEnumerable<FoeUnit> ShadowTargets(HeroUnit h, Fx fx, FoeUnit tf)
+        {
+            if (fx.Sel == Sel.AllHeroes || fx.Sel == Sel.OtherHeroes || h.Has(PassiveKind.ShadowAoe)) return AliveFoes.ToList();
+            FoeUnit f = tf != null && tf.Alive ? tf : WeakestFoe();
+            return f == null ? new FoeUnit[0] : new[] { f };
+        }
+
+        public int ShadowAmount(int n) => n * B.ShadowPercent / 100;
+
+        private void ShadowStrike(HeroUnit h, Fx fx, FoeUnit tf, int n)
+        {
+            foreach (FoeUnit f in ShadowTargets(h, fx, tf)) if (!Over) HitFoe(h, f, ShadowAmount(n), true, "ombre");
+        }
+
+        private void SetForm(HeroUnit h, int mode)
+        {
+            bool shadow = mode == 2 ? !h.Shadow : mode == 1;
+            if (shadow == h.Shadow) return;
+            h.Shadow = shadow;
+            if (shadow)
+            {
+                h.ShadowPlays = 0;
+                Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: 1, vfx: "forme_ombre",
+                    text: h.Name + " passe en Ombre : l'Armure et les soins de ses cartes deviennent des dégâts.");
+            }
+            else
+            {
+                int dawn = h.ShadowPlays * B.DawnArmorPerCard;
+                h.ShadowPlays = 0;
+                Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: dawn, vfx: "forme_lumiere",
+                    text: h.Name + " revient en Lumière" + (dawn > 0 ? " : " + dawn + " Armure pour chaque héros." : "."));
+                if (dawn > 0) foreach (HeroUnit t in AliveHeroes.ToList()) GainArmor(t, dawn, false);
+            }
+            int fe = h.Power(PassiveKind.FormEnergy);
+            if (fe > 0 && !h.FormSwitched)
+            {
+                h.Energy += fe;
+                Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: fe, vfx: "energie", text: h.Name + " gagne " + fe + " énergie (Pénombre).");
+                DrawCards(h, 1);
+            }
+            h.FormSwitched = true;
+        }
+
         // ---------- La Forge ----------
 
         private void DoForge(HeroUnit h, int n)
@@ -105,7 +163,7 @@ namespace Deck.Rules.Arcana
 
         public static string CandleName(int kind) => kind == 0 ? "rouge" : kind == 1 ? "blanc" : "noir";
 
-        private FoeUnit WeakestFoe() => AliveFoes.OrderBy(f => f.Hp).FirstOrDefault();
+        public FoeUnit WeakestFoe() => AliveFoes.OrderBy(f => f.Hp).FirstOrDefault();
 
         /// Tous les cierges d'un héros agissent (à la fin de son tour, ou par une carte).
         private void CandlesAct(HeroUnit h, int times)
@@ -148,6 +206,7 @@ namespace Deck.Rules.Arcana
         {
             switch (fx.Op)
             {
+                case Op.Form: SetForm(h, fx.Amount); break;
                 case Op.Forge: DoForge(h, n); break;
                 case Op.Recall: RecallSword(h); break;
                 case Op.EchoNext:
