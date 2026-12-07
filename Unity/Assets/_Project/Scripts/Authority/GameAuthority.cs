@@ -43,7 +43,9 @@ namespace Deck.Authority
         public static GameAuthority NewPrototype(ulong seed, IList<string> classIds, int forcedTraitor = -1)
         {
             var setups = classIds.Select((c, i) => new PlayerSetup { PlayerId = i, ClassId = c });
-            return new GameAuthority(PrototypeContent.Build(), seed, setups, forcedTraitor);
+            Catalog catalog = PrototypeContent.Build();
+            catalog.FixedHand = false; // mode deck : pioche, main de taille variable, défausse
+            return new GameAuthority(catalog, seed, setups, forcedTraitor);
         }
 
         public AuthorityUpdate Start() => Split(_game.Start(), -1);
@@ -92,11 +94,19 @@ namespace Deck.Authority
                 var lines = new List<EventLine>();
                 if (r.Ok)
                     foreach (GameEvent e in Combat.VisibleTo(r.Events, id))
-                        lines.Add(new EventLine { kind = e.Kind.ToString(), text = e.ToString() });
+                        lines.Add(new EventLine
+                        {
+                            kind = e.Kind.ToString(), text = e.ToString(), targetId = e.TargetId, amount = e.Amount,
+                            sourceId = SourceIsPublic(e) ? e.SourceId : -1
+                        });
                 update.EventsFor[id] = lines;
             }
             return update;
         }
+
+        /// <summary>La source d'un événement n'est transmise que si son texte la nomme déjà (carte jouée, coup porté).</summary>
+        private static bool SourceIsPublic(GameEvent e) =>
+            e.Kind == EventKind.CardPlayed || (e.Kind == EventKind.Damaged && e.Text != null && e.Text.Contains(" inflige "));
 
         // ---------------------------------------------------------------- vues
 
@@ -123,7 +133,7 @@ namespace Deck.Authority
             v.hp = me.Hp;
             v.maxHp = me.MaxHp;
             foreach (HeroState h in run.Heroes)
-                v.seats.Add(new SeatView { playerId = h.PlayerId, className = run.ClassName(h), repenti = _game.Repentis.Contains(h.PlayerId) });
+                v.seats.Add(new SeatView { playerId = h.PlayerId, className = run.ClassName(h), repenti = _game.Repentis.Contains(h.PlayerId), ready = HasChosen(run, h.PlayerId) });
 
             foreach (string id in me.Deck)
             {
@@ -169,13 +179,18 @@ namespace Deck.Authority
                 v.monsters.Add(new UnitView
                 {
                     id = m.Id, name = m.Name, hp = m.Hp, maxHp = m.MaxHp, block = m.Block, marks = m.Marks,
-                    alive = true, taunting = m.Taunting, intent = m.Intent != null && combat.Phase == Phase.PlayerTurn ? combat.DescribeIntent(m) : ""
+                    alive = true, taunting = m.Taunting, intent = m.Intent != null && combat.Phase == Phase.PlayerTurn ? combat.DescribeIntent(m) : "",
+                    defId = m.Def.Id
                 });
+            foreach (UnitView mv in v.monsters) FillIntent(mv, combat);
 
             Hero me = combat.HeroOf(playerId);
             if (me == null) return;
             v.myUnitId = me.Id;
             v.energy = me.Energy;
+            v.maxEnergy = Combat.EnergyPerTurn;
+            v.drawCount = me.DrawPile.Count;
+            v.discardCount = me.DiscardPile.Count;
             v.endedTurn = me.EndedTurn;
             v.downed = me.Downed;
             bool canAct = combat.Phase == Phase.PlayerTurn && !me.Downed && !me.EndedTurn;
@@ -186,7 +201,8 @@ namespace Deck.Authority
                 {
                     instanceId = card.Id, cardId = card.Def.Id, name = card.Def.Name, text = card.Def.Text ?? "",
                     cost = cost, targetKind = (int)card.Def.Target,
-                    playable = canAct && card.Def.Playable && cost <= me.Energy
+                    playable = canAct && card.Def.Playable && cost <= me.Energy,
+                    cardClass = CardLook.ClassOf(_game.Run.Catalog, card.Def), cardType = CardLook.TypeOf(card.Def), picto = CardLook.PictoOf(card.Def)
                 };
                 if (card.Def.Target == TargetKind.Enemy || card.Def.Target == TargetKind.Ally)
                     foreach (Unit u in combat.AllUnits)
@@ -205,6 +221,42 @@ namespace Deck.Authority
             }
         }
 
+        /// <summary>L'intention d'un ennemi, telle qu'elle est déjà annoncée en texte : cachée (« inconnue ») si le monstre la cache.</summary>
+        private static void FillIntent(UnitView mv, Combat combat)
+        {
+            Monster m = combat.Monsters.FirstOrDefault(x => x.Id == mv.id);
+            if (m == null || m.Intent == null || combat.Phase != Phase.PlayerTurn) return;
+            MonsterMove move = m.Intent;
+            if (m.Def.HiddenIntent || move.Kind == MoveKind.Shadow) { mv.intentKind = "inconnue"; return; }
+            switch (move.Kind)
+            {
+                case MoveKind.Attack:
+                    mv.intentKind = "attaque"; mv.intentValue = combat.ScaleDamage(move.Amount); mv.intentHits = move.Hits;
+                    mv.intentTarget = m.IntentTarget?.Id ?? -1;
+                    break;
+                case MoveKind.AttackAll:
+                    mv.intentKind = "attaque"; mv.intentValue = combat.ScaleDamage(move.Amount); mv.intentHits = move.Hits; mv.intentAll = true;
+                    break;
+                default:
+                    mv.intentKind = "defense"; mv.intentValue = combat.ScaleDamage(move.Amount);
+                    break;
+            }
+        }
+
+        /// <summary>Ce joueur a-t-il déjà choisi dans la phase en cours ? (jamais ce qu'il a choisi)</summary>
+        private bool HasChosen(Run run, int playerId)
+        {
+            switch (run.Phase)
+            {
+                case RunPhase.Reward: return !run.RewardOffers.ContainsKey(playerId);
+                case RunPhase.PathChoice: return run.PathVotes.ContainsKey(playerId);
+                case RunPhase.Event: return run.EventPicks.ContainsKey(playerId);
+                case RunPhase.Camp: return run.CampPicks.ContainsKey(playerId);
+                case RunPhase.Vote: return _game.Votes.ContainsKey(playerId);
+                default: return false;
+            }
+        }
+
         private static void FillReward(PlayerView v, Run run, int playerId)
         {
             if (!run.RewardOffers.TryGetValue(playerId, out List<string> offer)) return;
@@ -212,7 +264,11 @@ namespace Deck.Authority
             foreach (string id in offer)
             {
                 CardDef def = run.Catalog.Card(id);
-                v.rewardOffers.Add(new OfferView { cardId = id, name = def.Name, text = def.Text ?? "", cost = def.Cost });
+                v.rewardOffers.Add(new OfferView
+                {
+                    cardId = id, name = def.Name, text = def.Text ?? "", cost = def.Cost,
+                    cardClass = CardLook.ClassOf(run.Catalog, def), cardType = CardLook.TypeOf(def), picto = CardLook.PictoOf(def)
+                });
             }
         }
 

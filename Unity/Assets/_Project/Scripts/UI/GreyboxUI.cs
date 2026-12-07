@@ -23,6 +23,10 @@ namespace Deck.UI
         public const string TraitorRevealText = "Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisédech.";
 
         private RectTransform _root, _seatBar, _state, _actions, _logBox, _overlay, _fxLayer, _cinemaLayer;
+        private RectTransform _top;
+        private CombatScreen _combat;
+        /// <summary>L'écran de jeu dans la DA (null si les pièces d'interface manquent : on garde la greybox).</summary>
+        public CombatScreen Combat => _combat;
         private TextMeshProUGUI _title, _status, _stateText, _logText;
         private GreyboxArt _art;
         private readonly Dictionary<string, RectTransform> _heroTiles = new Dictionary<string, RectTransform>();
@@ -91,6 +95,7 @@ namespace Deck.UI
 
             // Barre du haut : titre, sièges, statut.
             RectTransform top = UiKit.Panel("Barre du haut", root, UiKit.PanelColor);
+            _top = top;
             UiKit.Anchor(top, new Vector2(0, 1), new Vector2(1, 1), new Vector2(12, -96), new Vector2(-12, -12));
             UiKit.Row(top, 10, 10);
             _title = UiKit.Text(top, "MELCHISEDEC  ·  greybox", 28, UiKit.Paper, FontStyles.Bold);
@@ -123,6 +128,23 @@ namespace Deck.UI
             _logText.overflowMode = TextOverflowModes.Truncate;
             _logText.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().flexibleHeight = 1;
 
+            // Écran de jeu dans la DA : remplace la greybox quand les pièces d'interface sont là.
+            if (art != null && art.uiSprites != null && art.uiSprites.Length > 0)
+            {
+                RectTransform screen = UiKit.Rect("Écran de jeu", root);
+                UiKit.Stretch(screen);
+                _combat = screen.gameObject.AddComponent<CombatScreen>();
+                _combat.Build(screen, cam, art);
+                _combat.IntentChosen += i => IntentChosen?.Invoke(i);
+                _combat.SeatChosen += s => SeatChosen?.Invoke(s);
+                _combat.NewGameRequested += () => NewGameRequested?.Invoke();
+                _combat.BotsToggled += () => BotsToggled?.Invoke();
+                _top.gameObject.SetActive(false);
+                _state.gameObject.SetActive(false);
+                _actions.gameObject.SetActive(false);
+                _logBox.gameObject.SetActive(false);
+            }
+
             // Couches du dessus : effets de pouvoir, puis écran de révélation.
             _fxLayer = UiKit.Rect("Effets", root);
             UiKit.Stretch(_fxLayer);
@@ -134,6 +156,7 @@ namespace Deck.UI
 
         public void SetStatus(string text, bool error)
         {
+            _combat?.SetStatus(text, error);
             if (_status == null) return;
             _status.text = text ?? "";
             _status.color = error ? UiKit.Red : UiKit.Blue;
@@ -146,6 +169,18 @@ namespace Deck.UI
             _log = log ?? Array.Empty<EventLine>();
             _seats = seats ?? new SeatBarInfo();
             if (seatChanged) ClearSelection();
+            if (_combat != null)
+            {
+                int s0 = view != null ? view.playerId : -1;
+                IReadOnlyList<EventLine> fresh = s0 == _lastLogSeat && _lastLogCount >= 0 && _log.Count > _lastLogCount
+                    ? _log.Skip(_lastLogCount).ToList() : (IReadOnlyList<EventLine>)Array.Empty<EventLine>();
+                _combat.Render(view, _log, _seats, fresh, Application.isPlaying);
+                DrawOverlay();
+                MaybeStartCinematic();
+                _lastLogSeat = s0;
+                _lastLogCount = _log.Count;
+                return;
+            }
             Redraw();
             MaybeStartCinematic();
 
@@ -454,6 +489,9 @@ namespace Deck.UI
             if (skip) _cinemaPlayer.Stop();
         }
 
+        /// <summary>Passe la cinématique (comme un clic du joueur).</summary>
+        public void SkipCinematic() { if (CinematicPlaying) StopCinematic(true); }
+
         private void StopCinematic(bool finished)
         {
             if (_cinemaLayer != null) UiKit.Clear(_cinemaLayer);
@@ -514,6 +552,7 @@ namespace Deck.UI
 
         private void Redraw()
         {
+            if (_combat != null) { DrawOverlay(); return; }
             DrawSeats();
             DrawState();
             DrawActions();

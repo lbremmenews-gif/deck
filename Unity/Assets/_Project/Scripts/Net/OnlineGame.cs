@@ -52,6 +52,7 @@ namespace Deck.Net
 
         private void Start()
         {
+            if (PlayShots.DirFromArgs() != null) { enabled = false; SceneManager.LoadScene(localTestScene); return; }
             ParseArgs();
             _ui = gameObject.AddComponent<GreyboxUI>();
             _ui.Build(uiCamera, art);
