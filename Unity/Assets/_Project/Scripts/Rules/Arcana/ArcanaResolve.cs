@@ -33,6 +33,12 @@ namespace Deck.Rules.Arcana
             {
                 case MoveOp.Attack:
                     {
+                        if (BellRinging)
+                        {
+                            for (int i = 0; i < m.Hits; i++)
+                                foreach (HeroUnit all in AliveHeroes.ToList()) if (f.Alive) HitHero(f, all, FoeHit(f, m.Amount));
+                            break;
+                        }
                         HeroUnit t = Hero(targetId);
                         HeroUnit taunt = AliveHeroes.FirstOrDefault(h => h.Taunt);
                         if (taunt != null) t = taunt;
@@ -49,8 +55,12 @@ namespace Deck.Rules.Arcana
                     Emit(AEvent.ArmorGained, target: f.Id, amount: m.Amount, vfx: "armure", text: f.Name + " se protège (" + m.Amount + ").");
                     break;
                 case MoveOp.Purge:
-                    foreach (FoeUnit o in AliveFoes) for (int i = 0; i < 4; i++) o.Marks[i] = 0;
-                    Emit(AEvent.Purged, actor: f.Id, vfx: "purge", text: f.Name + " efface tous les Présages.");
+                    {
+                        // Un boss efface tout. Un ange ordinaire n'en efface qu'une part : la table garde de quoi reconstruire.
+                        bool all = f.Def.Unstoppable || B.PurgePercent >= 100;
+                        foreach (FoeUnit o in AliveFoes) for (int i = 0; i < 4; i++) o.Marks[i] = all ? 0 : o.Marks[i] - (o.Marks[i] * B.PurgePercent + 99) / 100;
+                        Emit(AEvent.Purged, actor: f.Id, vfx: "purge", text: f.Name + (all ? " efface tous les Présages." : " gomme. Dessous, on lit encore la moitié des Présages."));
+                    }
                     break;
                 case MoveOp.HealAllies:
                     foreach (FoeUnit o in AliveFoes)
@@ -121,6 +131,13 @@ namespace Deck.Rules.Arcana
 
         private void HitHero(FoeUnit f, HeroUnit t, int amount)
         {
+            HeroUnit holder = Holder(t);
+            if (holder != null && amount - Math.Min(t.Armor, amount) >= t.Hp)
+            {
+                Emit(AEvent.Buffed, actor: holder.Id, target: t.Id, vfx: "moufle", text: holder.Name + " tient la main de " + t.Name + " : le coup est pour lui.");
+                HitHero(f, holder, amount);
+                return;
+            }
             int blocked = Math.Min(t.Armor, amount);
             t.Armor -= blocked;
             int dealt = amount - blocked;
