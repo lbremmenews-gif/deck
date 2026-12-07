@@ -183,5 +183,36 @@ namespace Deck.FlowTests
                 Console.WriteLine((full ? "Complète" : "Courte") + " : la table gagne " + table + "/" + n + ", combat final atteint " + final + "/" + n + ", chapitre moyen atteint " + (chapters / (double)n).ToString("0.0"));
             }
         }
+    
+        [Fact]
+        public void Les_moments_de_ressenti_sont_publics_et_presents()
+        {
+            var cat = ArcanaContent.Build();
+            var seen = new System.Collections.Generic.Dictionary<string, int>();
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var g = new ArcanaGame(cat, (ulong)seed, FlowOptions.Full());
+                foreach (string c in new[] { "rat", "crapaud", "hibou", "serpent" }) g.AddPlayer(c, c);
+                g.Start();
+                var rng = new Rng((ulong)(seed * 31));
+                for (int step = 0; step < 60000 && g.Phase != FlowPhase.Over; step++)
+                {
+                    bool any = false;
+                    for (int p = 0; p < 4; p++) { var it = FlowBot.Act(g.ViewFor(p), rng); if (it != null && g.Apply(it)) any = true; }
+                    if (!any) g.AutoBoss();
+                    foreach (var e in g.Drain())
+                        if (e.kind == "ressenti")
+                        {
+                            Assert.Equal(0, e.vis);
+                            Assert.False(string.IsNullOrEmpty(e.key));
+                            seen[e.key] = seen.TryGetValue(e.key, out int n) ? n + 1 : 1;
+                        }
+                }
+            }
+            Assert.True(seen.ContainsKey("enchainement"));
+            Assert.True(seen.ContainsKey("coup_de_grace"));
+            Assert.True(seen.ContainsKey("bilan_tour"));
+            System.Console.WriteLine("ressenti : " + string.Join(", ", seen.Select(kv => kv.Key + " " + kv.Value)));
+        }
     }
 }

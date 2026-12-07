@@ -169,7 +169,7 @@
     // bandeau du haut
     const r0 = K.rnd(131);
     K.shape(ctx, r0, [[-10, -10], [1930, -10], [1930, 74], [-10, 74]], CREAM, 6);
-    text(ctx, 'CHAPITRE 1  ·  L\'ÉCHELLE', 40, 36, 24, { align: 'left', spacing: 3 });
+    text(ctx, 'CHAPITRE ' + CH[0] + '  ·  ' + CH[1], 40, 36, 24, { align: 'left', spacing: 3 });
     text(ctx, 'COMBAT 2 / 4   ·   TOUR 3', 590, 36, 20, { align: 'left', spacing: 2, plain: 1 });
     glyph(ctx, 'oeil', 990, 34, 0.5, 133); text(ctx, 'CORRUPTION', 1028, 36, 20, { align: 'left', spacing: 2 });
     hpBar(ctx, 1250, 22, 230, 26, 0.3, '3 / 10', 135);
@@ -296,18 +296,171 @@
     ctx.restore(); ctx.globalAlpha = 1;
   }
 
+  // ---------- Décors de chapitre, en boucle de 2 s : exportés en planches d'images pour Unity ----------
+  // Règle de Loïc : en rapport avec le lieu, un peu animé, un détail dérangeant, un clin d'œil complotiste,
+  // et pas trop chargé : presque tout reste du papier. phi = phase de la boucle (0 à 1), f = variante du trait.
+  function chapterDecor(ctx, place, phi, f) {
+    const r = K.rnd(431 + 977 * (f % 3)), rl = K.rnd(432), TAU = Math.PI * 2;
+    const s1 = Math.sin(TAU * phi), s2 = Math.sin(TAU * phi * 2), s3 = Math.sin(TAU * phi * 3);
+    const openAt = (ph0, len) => { const d = ((phi - ph0) % 1 + 1) % 1; return d < len ? 1 : 0.1; };
+    const note = (txt, x, y, rot) => { ctx.save(); ctx.globalAlpha = 0.85; ctx.translate(x, y); ctx.rotate(rot || 0); ctx.font = 'italic 22px ' + SERIF; ctx.fillStyle = RED; ctx.textAlign = 'left'; ctx.fillText(txt, 0, 0); ctx.restore(); };
+    const cloud = (cx, cy, k) => { const p = []; for (let q = 0; q < 4; q++) for (let j = 0; j <= 5; j++) { const a = Math.PI + Math.PI * j / 5; p.push([cx + (q * 56 + 28 + Math.cos(a) * 28) * k, cy + Math.sin(a) * (22 + (q % 2) * 12) * k]); } p.push([cx + 224 * k, cy + 4]); p.unshift([cx, cy + 4]); K.shape(ctx, r, p, CREAM, 3); K.line(ctx, r, [[cx + 20 * k, cy + 16], [cx + 190 * k, cy + 16]], 2, INK, 1); };
+    const plaque = (txt, x, y, size) => { ctx.save(); ctx.font = 'bold ' + size + 'px ' + SERIF; const w = ctx.measureText(txt).width / 2 + 16 + txt.length; ctx.restore(); K.shape(ctx, r, [[x - w, y - size], [x + w, y - size], [x + w, y + size], [x - w, y + size]], CREAM, 3); text(ctx, txt, x, y + 1, size, { spacing: 2 }); };
+    ctx.save(); ctx.beginPath(); ctx.rect(84, 78, 1752, 928); ctx.clip();
+
+    if (place === 'echelle') {
+      ctx.globalAlpha = 0.3; cloud(1560 + 10 * s1, 236, 1.0); cloud(150 - 8 * s1, 828, 0.8);
+      ctx.globalAlpha = 0.7; K.almond(ctx, r, 1672 + 10 * s1, 230, 22, 12, RED, 0, 1, openAt(0.15, 0.3));
+      // l'échelle sort par le haut du cadre ; deux anges minuscules y piétinent
+      { const ax = 1236, ay = 1070, bx = 1276, by = 30, half = 50, step = 64, lw = 6, L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L, nx = -dy, ny = dx;
+        ctx.globalAlpha = 0.3;
+        for (let u = step * 0.6; u < L; u += step) { const x = ax + dx * u, y = ay + dy * u; K.shape(ctx, r, [[x - nx * half, y - ny * half - lw * 0.6], [x + nx * half, y + ny * half - lw * 0.6], [x + nx * half, y + ny * half + lw * 0.6], [x - nx * half, y - ny * half + lw * 0.6]], CREAM, lw * 0.5); }
+        [-1, 1].forEach(sg => { const ox = nx * half * sg, oy = ny * half * sg, w = lw * 1.3; K.shape(ctx, r, [[ax + ox - nx * w, ay + oy - ny * w], [bx + ox - nx * w, by + oy - ny * w], [bx + ox + nx * w, by + oy + ny * w], [ax + ox + nx * w, ay + oy + ny * w]], CREAM, lw * 0.6); });
+        [[3, -20, 0.8, BLUE, 0], [10, 22, 0.7, RED, 0.5]].forEach((c, i) => { const hop = Math.max(0, Math.sin(TAU * (phi + c[4]))), u = c[0] * step + step * 0.6 + 14 * hop, x = ax + dx * u + nx * c[1], y = ay + dy * u + ny * c[1] - 8 * hop, fl = 0.5 * Math.sin(TAU * phi * 3 + i);
+          ctx.globalAlpha = 0.6; ctx.save(); ctx.translate(x, y); ctx.scale(c[2], c[2]);
+          ctx.save(); ctx.rotate(-0.5 - fl); K.shape(ctx, r, [[-6, -4], [-40, -18], [-46, -4], [-30, 6], [-8, 6]], CREAM, 3); ctx.restore();
+          ctx.save(); ctx.rotate(0.5 + fl); K.shape(ctx, r, [[6, -4], [40, -18], [46, -4], [30, 6], [8, 6]], CREAM, 3); ctx.restore();
+          K.shape(ctx, r, [[-11, -6], [11, -6], [15, 26], [-15, 26]], c[3], 3); K.blob(ctx, r, 0, -16, 11, 11, CREAM, 3); K.almond(ctx, r, 0, -16, 7, 4, RED, 0, 1); K.ring(ctx, r, 0, -32, 12, 4, 8, 1.5, YELLOW, 2);
+          ctx.restore(); }); }
+      // dérangeant : une main immense tient le haut de l'échelle, ses doigts pianotent
+      ctx.globalAlpha = 0.85;
+      for (let i = 0; i < 4; i++) { const fx = 1210 + i * 44, tap = 10 * Math.max(0, Math.sin(TAU * phi * 2 - i * 0.7)), len = 104 + (i === 1 || i === 2 ? 16 : 0) - tap;
+        K.shape(ctx, r, [[fx - 17, 110], [fx + 17, 110], [fx + 19, 118 + len * 0.55], [fx + 12, 118 + len], [fx - 12, 118 + len], [fx - 19, 118 + len * 0.55]], FLESH, 4);
+        K.line(ctx, r, [[fx - 10, 118 + len * 0.5], [fx + 10, 118 + len * 0.5]], 2, INK, 1); K.shape(ctx, r, [[fx - 9, 118 + len - 20], [fx + 9, 118 + len - 20], [fx + 8, 118 + len - 4], [fx - 8, 118 + len - 4]], CREAM, 2); }
+      note('qui tient l\'échelle ?', 1392, 190, 0.04); K.line(ctx, r, [[1384, 184], [1362, 180], [1366, 170]], 2, RED, 1);
+      // complotiste : une petite roue d'yeux plane comme une soucoupe et aspire un épi
+      { ctx.save(); ctx.translate(300 + 40 * s1, 790 + 6 * s2); ctx.scale(0.72, 0.72);
+        ctx.globalAlpha = 0.2; K.shape(ctx, r, [[-22, 16], [22, 16], [60, 290], [-60, 290]], YELLOW, 0); ctx.globalAlpha = 0.7;
+        ctx.save(); ctx.translate(0, 260 - 210 * phi); ctx.rotate(phi * TAU); K.line(ctx, r, [[0, 22], [0, -14]], 2.5, INK, 0.5); K.shape(ctx, r, [[0, -14], [-8, -26], [-1, -30]], YELLOW, 2); K.shape(ctx, r, [[0, -14], [8, -26], [1, -30]], YELLOW, 2); ctx.restore();
+        K.ring(ctx, r, 0, 0, 78, 22, 50, 9, YELLOW, 4); K.blob(ctx, r, 0, -14, 30, 18, CREAM, 4);
+        for (let k = 0; k < 5; k++) K.almond(ctx, r, -56 + k * 28, 2 + (k % 2) * 3, 8, 5, RED, 0, 0, openAt(k / 5, 0.8));
+        ctx.restore(); }
+      ctx.globalAlpha = 0.6;
+      for (let i = 0; i < 9; i++) { const x = 110 + i * 40 + rl() * 18, h = 50 + rl() * 60, lean = (rl() - 0.5) * 26 + 14 * Math.sin(TAU * phi + x * 0.006); K.line(ctx, r, [[x, 1006], [x + lean * 0.4, 1006 - h * 0.6], [x + lean, 1006 - h]], 2.5, INK, 1); for (let k = 0; k < 4; k++) { const yy = 1006 - h + k * 11, xx = x + lean * (1 - k * 0.12); K.shape(ctx, r, [[xx, yy], [xx - 9, yy - 12], [xx - 2, yy - 16]], YELLOW, 2); K.shape(ctx, r, [[xx, yy], [xx + 9, yy - 12], [xx + 2, yy - 16]], YELLOW, 2); } }
+    }
+
+    if (place === 'firmament') {
+      // la coupole : un grand arc riveté ; les étoiles y pendent au bout d'un fil
+      const dome = x => 150 + 0.00016 * (x - 960) * (x - 960);
+      ctx.globalAlpha = 0.32; { const p = []; for (let x = 60; x <= 1860; x += 100) p.push([x, dome(x)]); K.line(ctx, r, p, 6, INK, 2); for (let x = 110; x <= 1810; x += 100) K.blob(ctx, r, x, dome(x) + 12, 4, 4, INK, 0); }
+      [[330, 70, 0], [640, 110, 1], [1500, 96, 2], [1740, 60, 3]].forEach(st => { const x0 = st[0], y0 = dome(x0), a = 0.07 * Math.sin(TAU * phi + st[2] * 1.7), x = x0 + Math.sin(a) * st[1], y = y0 + Math.cos(a) * st[1];
+        ctx.globalAlpha = 0.5; K.line(ctx, r, [[x0, y0], [x, y]], 2, INK, 0.5); ctx.globalAlpha = 0.75; K.rays(ctx, r, x, y + 16, 7, 22, 15, 10, YELLOW, YELLOW, 2); K.blob(ctx, r, x, y + 16, 8, 8, CREAM, 2); });
+      // dérangeant : là où une étoile est tombée, il reste le trou du clou, et quelque chose regarde par le trou
+      ctx.globalAlpha = 0.85; K.blob(ctx, r, 1256, dome(1256) + 30, 34, 26, INK, 0); K.almond(ctx, r, 1256, dome(1256) + 30, 22, 13, RED, 0, 1, openAt(0.1, 0.45));
+      ctx.globalAlpha = 0.5; K.line(ctx, r, [[1256, dome(1256) + 56], [1252, dome(1256) + 120], [1258, dome(1256) + 150]], 2, INK, 2);
+      ctx.globalAlpha = 0.7; ctx.save(); ctx.translate(1262, 968); ctx.rotate(0.5); K.rays(ctx, r, 0, 0, 7, 22, 15, 10, YELLOW, YELLOW, 2); ctx.restore();
+      // une goutte, une seule, qui ne tombe jamais
+      ctx.globalAlpha = 0.7; { const y = dome(960) + 20 + 7 * (1 + s1); K.line(ctx, r, [[960, dome(960)], [960, y - 12]], 2, BLUE, 0.3); K.shape(ctx, r, [[960, y - 14], [969, y + 4], [960, y + 13], [951, y + 4]], BLUE, 3); }
+      // complotiste : les coulisses. Un escabeau, un pot, une étoile commencée et jamais finie.
+      ctx.globalAlpha = 0.55;
+      K.line(ctx, r, [[150, 1000], [210, 820]], 6, INK, 1); K.line(ctx, r, [[270, 1000], [210, 820]], 6, INK, 1); for (let k = 0; k < 4; k++) K.line(ctx, r, [[164 + k * 12, 958 - k * 40], [256 - k * 12, 958 - k * 40]], 4, INK, 1);
+      K.shape(ctx, r, [[300, 960], [356, 960], [350, 1004], [306, 1004]], CREAM, 4); K.line(ctx, r, [[300, 960], [328, 934], [356, 960]], 2.5, INK, 1);
+      K.line(ctx, r, [[344, 950], [386, 900 + 4 * s2]], 5, YELLOW, 1); K.shape(ctx, r, [[380, 906 + 4 * s2], [392, 894 + 4 * s2], [400, 906 + 4 * s2], [388, 916 + 4 * s2]], CREAM, 3);
+      ctx.globalAlpha = 0.6; { const pts = []; for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + k * TAU / 10; pts.push([232 + Math.cos(a) * (k % 2 ? 12 : 30), 760 + Math.sin(a) * (k % 2 ? 12 : 30)]); } K.line(ctx, r, pts, 3, YELLOW, 1); }
+      note('c\'est peint.', 268, 772, -0.05);
+      // le bord : du blanc, passé très large
+      ctx.globalAlpha = 0.6; K.shape(ctx, r, [[1790, 250], [1840, 240], [1840, 780], [1796, 770]], '#f7f1e0', 3); K.line(ctx, r, [[1800, 330], [1822, 380], [1806, 430], [1826, 500]], 2, INK, 2);
+    }
+
+    if (place === 'jardin') {
+      // un seul arbre, taillé trop rond ; ses fruits regardent
+      ctx.globalAlpha = 0.4; K.shape(ctx, r, [[1238, 1006], [1244, 610], [1268, 610], [1276, 1006]], CREAM, 5); K.hatch(ctx, r, 1250, 660, 1256, 980, 7, 16, 0.3);
+      [[1250, 506, 80], [1196, 560, 56], [1304, 558, 56]].forEach(c => K.blob(ctx, r, c[0], c[1] + 3 * s1, c[2], c[2] * 0.86, CREAM, 5));
+      ctx.globalAlpha = 0.85; [[1222, 476, 0], [1282, 502, 0.3], [1250, 544, 0.55], [1192, 566, 0.8], [1308, 566, 0.15]].forEach(e => K.almond(ctx, r, e[0], e[1] + 3 * s1, 15, 9, RED, 0, 1, openAt(e[2], 0.55)));
+      // dérangeant : au pied, deux chaussures bien rangées, et un fruit où l'on a mordu
+      ctx.globalAlpha = 0.75; [[1196, 992], [1226, 996]].forEach(sh => K.shape(ctx, r, [[sh[0] - 14, sh[1] - 16], [sh[0] - 2, sh[1] - 16], [sh[0], sh[1] - 4], [sh[0] + 16, sh[1]], [sh[0] + 18, sh[1] + 8], [sh[0] - 14, sh[1] + 8]], INK, 3));
+      K.blob(ctx, r, 1312, 992, 15, 14, RED, 4); K.blob(ctx, r, 1322, 984, 7, 7, CREAM, 2);
+      plaque('NE TOUCHEZ À RIEN', 1250, 318, 15);
+      K.line(ctx, r, [[1250, 334], [1250, 420]], 3, INK, 0.5);
+      // les haies au carré, et les cisailles qui taillent toutes seules
+      ctx.globalAlpha = 0.45; [[960, 940, 62], [1040, 950, 48]].forEach(h => { K.shape(ctx, r, [[h[0], 1006 - h[2]], [h[0] + h[2], 1006 - h[2]], [h[0] + h[2], 1006], [h[0], 1006]], GREEN, 5); K.hatch(ctx, r, h[0] + 10, 1006 - h[2] + 14, h[0] + h[2] - 8, 1006 - h[2] + 14, 5, 10, 1.2); });
+      ctx.globalAlpha = 0.7; { const a = 0.35 * (0.5 + 0.5 * s2); ctx.save(); ctx.translate(1040, 892 + 4 * s1); ctx.scale(0.8, 0.8); [a, -a].forEach(an => { ctx.save(); ctx.rotate(an); K.shape(ctx, r, [[-4, 0], [-48, -9], [-56, 0], [-48, 6]], CREAM, 3); K.line(ctx, r, [[0, 0], [30, an > 0 ? 12 : -12]], 4, INK, 0.5); K.ring(ctx, r, 40, an > 0 ? 16 : -16, 12, 9, 7, 5, RED, 2); ctx.restore(); }); ctx.restore(); }
+      // complotiste : une souche, un puits, une lueur qui monte d'en dessous
+      ctx.globalAlpha = 0.6; K.shape(ctx, r, [[160, 1006], [170, 940], [320, 940], [330, 1006]], CREAM, 5); K.blob(ctx, r, 245, 940, 76, 22, CREAM, 5); K.blob(ctx, r, 245, 940, 44, 12, INK, 0);
+      ctx.globalAlpha = 0.25 + 0.12 * s2; K.shape(ctx, r, [[212, 934], [278, 934], [300, 820], [190, 820]], YELLOW, 0);
+      ctx.globalAlpha = 0.6; K.line(ctx, r, [[245, 938], [245, 900 + 4 * s1]], 2, INK, 0.4); K.shape(ctx, r, [[234, 884 + 4 * s1], [256, 884 + 4 * s1], [260, 904 + 4 * s1], [230, 904 + 4 * s1]], YELLOW, 3);
+      note('c\'est creux.', 120, 850, -0.06);
+    }
+
+    if (place === 'mer') {
+      // la mer de verre : de longues lignes, des reflets qui glissent
+      for (let k = 0; k < 4; k++) { const y = 268 + k * 212; ctx.globalAlpha = 0.16; K.line(ctx, r, [[90, y], [960, y + 3], [1830, y]], 2.5, BLUE, 1.5);
+        ctx.globalAlpha = 0.5; for (let j = 0; j < 6; j++) { const x = 90 + ((j * 300 + phi * 300 * (k % 2 ? 1 : -1) + k * 90) % 1800 + 1800) % 1800; K.line(ctx, r, [[x, y - 5], [x + 54, y - 5]], 2.5, CREAM, 0.5); } }
+      // la bouée : un œil posé sur l'eau, qui ne cligne presque pas
+      ctx.globalAlpha = 0.8; { const y = 520 + 8 * s1; K.ring(ctx, r, 1256, y + 20, 62, 16, 42, 8, RED, 4); K.blob(ctx, r, 1256, y - 6, 34, 30, CREAM, 5); K.almond(ctx, r, 1256, y - 6, 24, 14, BLUE, 0, 1, openAt(0.08, 0.86)); K.line(ctx, r, [[1256, y - 36], [1256, y - 64]], 3, INK, 0.5); K.shape(ctx, r, [[1256, y - 64], [1280, y - 58], [1256, y - 50]], RED, 2.5); }
+      plaque('SILENCE', 1256, 300, 15);
+      // dérangeant : une main à plat, sous le verre, qui tapote
+      ctx.globalAlpha = 0.55; { const hx = 1600, hy = 230; K.blob(ctx, r, hx, hy, 34, 30, FLESH, 4); for (let i = 0; i < 4; i++) { const tap = 5 * Math.max(0, Math.sin(TAU * phi * 2 - i * 0.8)); K.blob(ctx, r, hx - 30 + i * 20, hy - 44 + tap, 9, 20 - tap * 0.6, FLESH, 3.5); } K.blob(ctx, r, hx + 44, hy - 4, 18, 9, FLESH, 3.5); }
+      // pris dans l'épaisseur : une clé, une chaussure, une coque
+      ctx.globalAlpha = 0.3; ctx.save(); ctx.translate(4 * s1, 0);
+      K.ring(ctx, r, 560, 960, 14, 14, 7, 7, CREAM, 3); K.line(ctx, r, [[574, 960], [626, 960], [626, 972]], 4, INK, 0.5); K.line(ctx, r, [[610, 960], [610, 970]], 4, INK, 0.5);
+      K.shape(ctx, r, [[760, 944], [776, 944], [780, 962], [806, 968], [808, 980], [760, 980]], CREAM, 3);
+      K.shape(ctx, r, [[900, 950], [1070, 950], [1040, 990], [930, 990]], CREAM, 4); K.line(ctx, r, [[985, 950], [985, 900], [1030, 940]], 3, INK, 0.5);
+      ctx.restore();
+      // complotiste : trois fêlures qui se rejoignent
+      ctx.globalAlpha = 0.7; { const A = [150, 980], B = [330, 980], C = [240, 830], crack = (p, q) => { const pts = []; for (let k = 0; k <= 6; k++) { const u = k / 6; pts.push([p[0] + (q[0] - p[0]) * u + (k % 2 ? 7 : -7) * (k > 0 && k < 6), p[1] + (q[1] - p[1]) * u + (k % 2 ? -5 : 5) * (k > 0 && k < 6)]); } K.line(ctx, r, pts, 2.5, INK, 1); };
+        crack(A, B); crack(B, C); crack(C, A); K.blob(ctx, r, 240, 930, 7, 7, RED, 2.5); }
+      note('ça disparaît toujours ici', 120, 800, -0.05);
+    }
+
+    if (place === 'cite') {
+      // le mur et ses portes ; une perle au-dessus de chaque porte
+      ctx.globalAlpha = 0.36; K.shape(ctx, r, [[84, 950], [1470, 950], [1470, 1010], [84, 1010]], CREAM, 5);
+      for (let x = 96; x < 1460; x += 46) K.shape(ctx, r, [[x, 936], [x + 24, 936], [x + 24, 952], [x, 952]], CREAM, 3);
+      for (let i = 0; i < 12; i++) { const x = 150 + i * 112; ctx.globalAlpha = 0.5; K.shape(ctx, r, [[x - 20, 1010], [x - 20, 978], [x - 12, 964], [x, 958], [x + 12, 964], [x + 20, 978], [x + 20, 1010]], INK, 0); ctx.globalAlpha = 0.7; K.blob(ctx, r, x, 944, 7, 7, CREAM, 2.5); }
+      // une lettre glisse sous une porte, encore et encore
+      ctx.globalAlpha = 0.75; { const x = 486 + 0, y = 1002; ctx.save(); ctx.translate(x - 34 + 34 * phi, y); K.shape(ctx, r, [[-16, -6], [16, -6], [16, 6], [-16, 6]], CREAM, 2.5); K.line(ctx, r, [[-16, -6], [0, 2], [16, -6]], 1.5, INK, 0.3); ctx.restore(); }
+      plaque('ESSUYEZ VOS PATTES', 262, 900, 14);
+      // dérangeant : le linge propre, et la tache qui revient
+      ctx.globalAlpha = 0.5; K.line(ctx, r, [[1470, 176], [1650, 196], [1830, 180]], 2.5, INK, 1);
+      [[1520, 182, 0], [1640, 196, 1], [1760, 188, 2]].forEach(c => { const sw = 6 * Math.sin(TAU * phi + c[2]); ctx.globalAlpha = 0.62; K.shape(ctx, r, [[c[0] - 26, c[1]], [c[0] + 26, c[1]], [c[0] + 34 + sw, c[1] + 96], [c[0] - 34 + sw, c[1] + 96]], '#f7f1e0', 4); K.shape(ctx, r, [[c[0] - 26, c[1] + 6], [c[0] - 52 + sw * 0.5, c[1] + 44], [c[0] - 40 + sw * 0.5, c[1] + 52], [c[0] - 22, c[1] + 28]], '#f7f1e0', 3); K.shape(ctx, r, [[c[0] + 26, c[1] + 6], [c[0] + 52 + sw * 0.5, c[1] + 44], [c[0] + 40 + sw * 0.5, c[1] + 52], [c[0] + 22, c[1] + 28]], '#f7f1e0', 3); });
+      ctx.globalAlpha = 0.8; K.blob(ctx, r, 1642, 252, 9 + 3 * phi, 8 + 3 * phi, RED, 0); { const y = 296 + 120 * phi; K.shape(ctx, r, [[1646, y - 10], [1652, y + 2], [1646, y + 9], [1640, y + 2]], RED, 0); }
+      // complotiste : entre deux portes, une porte de trop, toute petite, avec de la lumière dessous
+      ctx.globalAlpha = 0.85; K.shape(ctx, r, [[1318, 1010], [1318, 986], [1326, 978], [1334, 986], [1334, 1010]], INK, 0); ctx.globalAlpha = 0.5 + 0.3 * s2; K.line(ctx, r, [[1314, 1008], [1338, 1008]], 3, YELLOW, 0.3);
+      note('treize.', 1216, 906, -0.08); ctx.globalAlpha = 0.85; K.line(ctx, r, [[1288, 908], [1322, 962], [1310, 958]], 2, RED, 1);
+    }
+
+    if (place === 'salem') {
+      // le Trône, vu de dos seulement
+      ctx.save(); ctx.translate(1256, 100); ctx.scale(0.62, 0.62); ctx.translate(-1256, -110);
+      ctx.globalAlpha = 0.5; K.rays(ctx, r, 1256, 250, 96, 136 + 6 * s2, 156 + 8 * s2, 20, CREAM, YELLOW, 2);
+      ctx.globalAlpha = 0.6; K.shape(ctx, r, [[1196, 150], [1316, 150], [1324, 372], [1188, 372]], YELLOW, 6); K.shape(ctx, r, [[1212, 170], [1300, 170], [1306, 356], [1206, 356]], null, 3);
+      K.blob(ctx, r, 1196, 148, 10, 10, RED, 3); K.blob(ctx, r, 1316, 148, 10, 10, RED, 3);
+      K.shape(ctx, r, [[1176, 372], [1336, 372], [1336, 396], [1176, 396]], YELLOW, 5); K.line(ctx, r, [[1190, 396], [1186, 470]], 7, INK, 0.5); K.line(ctx, r, [[1322, 396], [1326, 470]], 7, INK, 0.5);
+      // dérangeant : des manches trop longues pendent des accoudoirs, et deux pieds qui ne touchent pas le sol
+      ctx.globalAlpha = 0.75; K.shape(ctx, r, [[1176, 330], [1196, 330], [1190, 440 + 5 * s1], [1160, 436 + 5 * s1]], RED, 4); K.shape(ctx, r, [[1316, 330], [1336, 330], [1352, 436 - 5 * s1], [1322, 440 - 5 * s1]], RED, 4);
+      { const sw = 7 * s1; K.line(ctx, r, [[1240, 396], [1238 + sw, 426]], 7, FLESH, 0.3); K.line(ctx, r, [[1272, 396], [1274 - sw, 426]], 7, FLESH, 0.3); K.blob(ctx, r, 1238 + sw, 430, 9, 6, FLESH, 3); K.blob(ctx, r, 1274 - sw, 430, 9, 6, FLESH, 3); }
+      ctx.restore();
+      // la table est mise : du pain chaud, pour tout le monde
+      ctx.globalAlpha = 0.42; K.shape(ctx, r, [[300, 950], [1090, 950], [1090, 1010], [300, 1010]], CREAM, 5); K.hatch(ctx, r, 320, 966, 1070, 966, 26, 40, 1.57);
+      for (let i = 0; i < 4; i++) { const x = 400 + i * 196; ctx.globalAlpha = 0.6; K.blob(ctx, r, x, 942, 34, 15, YELLOW, 4); K.line(ctx, r, [[x - 12, 934], [x - 4, 944]], 2, INK, 0.5); K.line(ctx, r, [[x + 6, 934], [x + 14, 944]], 2, INK, 0.5);
+        ctx.globalAlpha = 0.4; for (let j = -1; j <= 1; j += 2) { const p = []; for (let q = 0; q <= 5; q++) p.push([x + j * 12 + 6 * Math.sin(TAU * phi + q * 1.1 + i), 922 - q * 11]); K.line(ctx, r, p, 2, INK, 0.5); }
+        ctx.globalAlpha = 0.6; if (i < 3) { K.shape(ctx, r, [[x + 84, 922], [x + 112, 922], [x + 106, 946], [x + 90, 946]], RED, 3); } }
+      plaque('C\'EST PRÊT', 560, 892, 15);
+      // complotiste : une bâche contre le mur. Dessous, quelque chose garde un œil ouvert.
+      ctx.save(); ctx.translate(1262, 1006); ctx.scale(0.62, 0.62); ctx.translate(-1630, -1006);
+      ctx.globalAlpha = 0.6; K.shape(ctx, r, [[1500, 1006], [1520, 860], [1600, 820 + 3 * s1], [1700, 850], [1760, 1006]], '#45424d', 5); K.hatch(ctx, r, 1540, 880, 1700, 900, 7, 60, 1.4);
+      ctx.globalAlpha = 0.85; K.blob(ctx, r, 1626, 984, 26, 15, INK, 0); K.almond(ctx, r, 1626, 984, 17, 10, RED, 0, 1, openAt(0.3, 0.5));
+      ctx.restore();
+      note('ils en ont ouvert un.', 1096, 890, -0.04);
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  window.inkUI.chapterDecor = chapterDecor;
+
   // ---------- maquette : carte du chapitre ----------
-  window.drawMapMock = function (ctx, paperImg, time) {
+  window.drawMapMock = function (ctx, paperImg, time, place) {
+    const CH = { echelle: ['1', 'L\'ÉCHELLE', 'LA FABRIQUE DE NUAGES'], firmament: ['2', 'LE FIRMAMENT', 'LE MUR DE GLACE'], jardin: ['3', 'LE JARDIN', 'AGARTHA'], mer: ['4', 'LA MER DE VERRE', 'LE TRIANGLE'], cite: ['5', 'LA CITÉ AUX DOUZE PORTES', 'LA TREIZIÈME PORTE'], salem: ['6', 'SALEM', 'LE HANGAR'] }[place || 'echelle'];
     const Wd = 1920, Hd = 1080, U = window.inkUI, live = time !== undefined, T = live ? Math.floor(time * 12) / 12 : 0;
     if (paperImg) ctx.drawImage(paperImg, 0, 0, Wd, Hd);
     const r = K.rnd(301 + 977 * (live ? Math.floor(time * 5) % 3 : 0));
     K.shape(ctx, r, [[-10, -10], [1930, -10], [1930, 74], [-10, 74]], CREAM, 6);
-    text(ctx, 'CHAPITRE 1  ·  L\'ÉCHELLE', 40, 36, 24, { align: 'left', spacing: 3 });
+    text(ctx, 'CHAPITRE ' + CH[0] + '  ·  ' + CH[1], 40, 36, 24, { align: 'left', spacing: 3 });
     glyph(ctx, 'oeil', 990, 34, 0.5, 133); text(ctx, 'CORRUPTION', 1028, 36, 20, { align: 'left', spacing: 2 }); U.hpBar(ctx, 1250, 22, 230, 26, 0.3, '3 / 10', 135);
     ['CARTE', 'DECK', 'MENU'].forEach((l, i) => { const x = 1560 + i * 118; K.shape(ctx, r, [[x, 14], [x + 104, 14], [x + 104, 58], [x, 58]], i === 0 ? YELLOW : CREAM, 4); text(ctx, l, x + 52, 37, 18, { spacing: 2 }); });
     // cadre de tarot autour de la carte
     K.shape(ctx, r, [[60, 110], [1860, 110], [1860, 1030], [60, 1030]], null, 8); K.shape(ctx, r, [[80, 130], [1840, 130], [1840, 1010], [80, 1010]], null, 3);
-    mapBackdrop(ctx, 'echelle', time);
+    if (place) chapterDecor(ctx, place, live ? (time % 2) / 2 : 0.2, live ? Math.floor(time * 3) % 3 : 0); else mapBackdrop(ctx, 'echelle', time);
     // étapes : colonnes de gauche (départ) à droite (gardien)
     const cols = [[['depart', 560]], [['combat', 380], ['combat', 720]], [['inconnu', 300], ['combat', 540], ['hotel', 800]], [['elite', 400], ['inconnu', 700]], [['hotel', 320], ['combat', 560], ['inconnu', 820]], [['boss', 560]]];
     const X = i => 220 + i * 296, pos = (i, j) => [X(i), cols[i][j][1] + 20];
@@ -331,7 +484,7 @@
     { const a = pos(4, 2), q = [1668, 876], n = 9; for (let k = 2; k < n - 1; k++) { const u = k / n, x = a[0] + (q[0] - a[0]) * u, y = a[1] + (q[1] - a[1]) * u - 14 * Math.sin(u * Math.PI); K.line(ctx, r, [[x - 7, y - 1], [x + 7, y + 1]], 3, '#45424d', 1); }
       K.blob(ctx, r, q[0], q[1], 52, 52, '#45424d', 7);
       K.shape(ctx, r, [[q[0], q[1] - 34], [q[0] + 36, q[1] + 24], [q[0] - 36, q[1] + 24]], YELLOW, 4); K.almond(ctx, r, q[0], q[1] + 4, 17, 10, RED, 0, 1);
-      const lbl = 'LA FABRIQUE DE NUAGES'; ctx.save(); ctx.font = 'bold 17px ' + SERIF; try { ctx.letterSpacing = '2px'; } catch (e) {} const lw2 = ctx.measureText(lbl).width / 2 + 14; ctx.restore();
+      const lbl = CH[2]; ctx.save(); ctx.font = 'bold 17px ' + SERIF; try { ctx.letterSpacing = '2px'; } catch (e) {} const lw2 = ctx.measureText(lbl).width / 2 + 14; ctx.restore();
       K.shape(ctx, K.rnd(377), [[q[0] - lw2, q[1] + 65], [q[0] + lw2, q[1] + 65], [q[0] + lw2, q[1] + 95], [q[0] - lw2, q[1] + 95]], '#45424d', 3); text(ctx, lbl, q[0], q[1] + 81, 17, { spacing: 2, color: CREAM });
       text(ctx, 'zone secrète', q[0], q[1] + 114, 16, { plain: 1 }); }
     // vote du chemin
