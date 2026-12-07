@@ -4,6 +4,8 @@
 // derrière elle et la phrase s'écrit à l'encre.
 // À poser sur un carré 16:9 plein écran. _T = temps de la séquence (0 à 9,5 s).
 // _Chosen = carte désignée (0 rat, 1 crapaud, 2 hibou, 3 serpent).
+// _Reveal = 1 : version du traître (le sort tombe sur lui). _Reveal = 0 : version des loyaux, l'œil cherche
+// puis se referme sans désigner personne (mettre alors dans _TextTex la phrase des loyaux).
 // _MainTex = planche des 4 héros côte à côte (atlas_heros.png). _TextTex = phrase en blanc sur transparent.
 Shader "Deck/Possession"
 {
@@ -13,6 +15,7 @@ Shader "Deck/Possession"
         _TextTex ("Phrase (alpha)", 2D) = "black" {}
         _T ("Temps de la séquence", Range(0, 9.5)) = 8.0
         _Chosen ("Carte désignée (0 à 3)", Range(0, 3)) = 2
+        _Reveal ("Désigner la carte (1 traître, 0 loyal)", Range(0, 1)) = 1
         _Aspect ("Largeur / hauteur du carré", Float) = 1.7778
     }
     SubShader
@@ -37,6 +40,7 @@ Shader "Deck/Possession"
                 float4 _TextTex_ST;
                 float _T;
                 float _Chosen;
+                float _Reveal;
                 float _Aspect;
             CBUFFER_END
 
@@ -94,9 +98,10 @@ Shader "Deck/Possession"
                 float off = InkStep(8.9, 9.4, t);
                 float2 eyeC = float2(0.0, 0.60);
                 float2 hs = float2(0.235, 0.366);
-                float poss = InkEase((t - 5.0) / 1.2) * (1.0 - off);
-                float stare = InkStep(3.6, 3.9, t) * (1.0 - off);
-                float jolt = exp(-max(t - 4.9, 0.0) * 4.0) * step(4.9, t);
+                float reveal = step(0.5, _Reveal);
+                float poss = InkEase((t - 5.0) / 1.2) * (1.0 - off) * reveal;
+                float stare = InkStep(3.6, 3.9, t) * (1.0 - off) * reveal;
+                float jolt = exp(-max(t - 4.9, 0.0) * 4.0) * step(4.9, t) * reveal;
 
                 // le fusain descend du haut de l'image
                 float dark = InkEase((t - 1.0) / 1.6) * (1.0 - off);
@@ -177,8 +182,8 @@ Shader "Deck/Possession"
                     float fm = float(m);
                     float2 e = cC + InkRotate(m == 0 ? e0 : e1, rC);
                     float born = 5.4 + 0.25 * fm;
-                    float4 ey = Eye(pw, e, eSize, rC, InkEase((t - born) / 0.3) * (1.0 - off), float2(0.0, 0.0), INK_RED * (1.0 + 0.2 * sin(clock * 9.0)), 0.6, 1.0);
-                    col = lerp(col, ey.rgb * (0.93 + 0.10 * tooth), ey.a * step(born, t) * (1.0 - off));
+                    float4 ey = Eye(pw, e, eSize, rC, InkEase((t - born) / 0.3) * (1.0 - off) * reveal, float2(0.0, 0.0), INK_RED * (1.0 + 0.2 * sin(clock * 9.0)), 0.6, 1.0);
+                    col = lerp(col, ey.rgb * (0.93 + 0.10 * tooth), ey.a * step(born, t) * (1.0 - off) * reveal);
                 }
 
                 // les fils rouges
@@ -187,7 +192,7 @@ Shader "Deck/Possession"
                     float fn = float(n) - 2.0;
                     float2 A = eyeC + float2(fn * 0.12, -0.13 + 0.02 * abs(fn));
                     float2 B = cC + InkRotate(float2(fn * 0.095, hs.y - 0.03), rC);
-                    float prog = InkEase((t - 4.0 - 0.08 * abs(fn)) / 0.9) * (1.0 - off);
+                    float prog = InkEase((t - 4.0 - 0.08 * abs(fn)) / 0.9) * (1.0 - off) * reveal;
                     float h;
                     float2 pv = pw + float2(0.006 * sin(pw.y * 40.0 + fn * 3.0 + ts * 20.0 * jolt), 0.0);
                     float d = InkSegment(pv, A, B, h);
@@ -198,12 +203,14 @@ Shader "Deck/Possession"
                 }
 
                 // l'œil de Melchisédech
-                float bigOpen = InkEase((t - 2.0) / 0.5) * (1.0 - InkStep(8.3, 8.8, t));
+                // version des loyaux : l'œil se referme plus tôt, sans avoir choisi
+                float closeAt = lerp(5.2, 8.3, reveal);
+                float bigOpen = InkEase((t - 2.0) / 0.5) * (1.0 - InkStep(closeAt, closeAt + 0.5, t));
                 float2 seek = float2(sin((t - 2.4) * 3.2) * 0.95, -0.55);
                 float2 lockOn = normalize(cC - eyeC) * 0.85;
                 float pulse = stare * (0.5 + 0.5 * sin(clock * 9.0));
                 float4 big = Eye(pw, eyeC, 0.36, 0.0, bigOpen, lerp(seek, lockOn, stare), INK_RED * (1.0 + 0.25 * pulse), 0.9, 1.0);
-                col = lerp(col, big.rgb * (0.93 + 0.10 * tooth), big.a * step(2.0, t) * (1.0 - InkStep(8.75, 8.8, t)));
+                col = lerp(col, big.rgb * (0.93 + 0.10 * tooth), big.a * step(2.0, t) * (1.0 - InkStep(closeAt + 0.45, closeAt + 0.5, t)));
 
                 // la phrase, écrite à l'encre de gauche à droite
                 float2 tuv = float2((pw.x + 1.25) / 2.5, (pw.y + 0.845) / 0.15625 + 0.5);
