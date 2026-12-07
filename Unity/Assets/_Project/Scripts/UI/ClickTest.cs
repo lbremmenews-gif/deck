@@ -155,6 +155,36 @@ namespace Deck.UI
                 Check(Screen.DebugHovering, "survol d'une carte de la main");
                 yield return Shot("../interface-v2/unity_clic_survol.png");
                 yield return Move(new Vector2(1100f, 400f));
+
+                // 2 bis. Une attaque : la carte du héros joue son action sur place, sans gros plan.
+                yield return new WaitForSecondsRealtime(0.4f);
+                Screen.DebugMaxUnitScale = 1f;
+                var atk = View(me).hand.FirstOrDefault(c => c.playable && c.targetKind == 1 && c.validTargets.Count > 0);
+                if (atk != null)
+                {
+                    _c.Submit(PlayerIntent.Of(me, IntentKind.PlayCard, atk.instanceId, atk.validTargets[0]));
+                    float t0 = Time.realtimeSinceStartup;
+                    while (!Screen.DebugAtHit && Time.realtimeSinceStartup - t0 < 4f) yield return null;
+                    Check(Screen.DebugAtHit, "une attaque joue l'action de la carte (coup à l'image du coup)");
+                    yield return Shot("../interface-v2/unity_combat_action.png");
+                    yield return new WaitForSecondsRealtime(1.5f);
+                }
+                else Debug.Log("[CLIC] (pas de carte d'attaque jouable)");
+
+                // 2 ter. Un héros touché : il recule et tremble sans grossir.
+                bool hitSeen = false;
+                for (int round = 0; round < 6 && !hitSeen; round++)
+                {
+                    if (View(me).phase != "Combat" || View(me).over) break;
+                    if (!View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
+                    _c.StepOthers(me);
+                    float t1 = Time.realtimeSinceStartup;
+                    while (!Screen.DebugHeroRecoil && Time.realtimeSinceStartup - t1 < 6f) yield return null;
+                    Debug.Log("[CLIC] (tour " + round + " : phase " + View(me).phase + ", fin de tour " + View(me).endedTurn + ", PV " + string.Join("/", View(me).heroes.Select(u => u.hp)) + ")");
+                    if (Screen.DebugHeroRecoil) { hitSeen = true; yield return Shot("../interface-v2/unity_combat_touche.png"); }
+                }
+                Check(hitSeen, "un héros touché recule et tremble");
+                Check(Screen.DebugMaxUnitScale <= 1.081f, "aucune carte de la scène ne dépasse 1,08 (max " + Screen.DebugMaxUnitScale.ToString("0.000") + ")");
             }
             else Check(false, "pas de combat trouvé");
 

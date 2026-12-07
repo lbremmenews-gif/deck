@@ -16,7 +16,7 @@ namespace Deck.UI
             float s = Mathf.Min(r.width / 1920f, r.height / 1080f);
             if (s <= 0f) s = 1f;
             Image dim = Pic(_overlay, null, "Voile");
-            dim.color = new Color(0.114f, 0.102f, 0.137f, 0.97f);
+            dim.color = new Color(0.114f, 0.102f, 0.137f, 0.985f); // rendu en espace linéaire : 0,985 ici donne le voile uniforme « 90 % » de la maquette
             dim.rectTransform.anchorMin = Vector2.zero; dim.rectTransform.anchorMax = Vector2.one;
             dim.rectTransform.offsetMin = dim.rectTransform.offsetMax = Vector2.zero;
             dim.raycastTarget = true;
