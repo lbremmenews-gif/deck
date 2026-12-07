@@ -139,5 +139,35 @@ Pièce `barre_haut_sombre` (1920 x 76, posée en haut). Dessus, de gauche à dro
 - Le Lecteur : une seule ligne en italique 24 px, en haut au milieu (y 107), sur une bande crème à 82 %, visible le temps de la réplique.
 - Ce qui disparaît de l'écran : le grand bandeau crème, le sous-titre du chapitre, le nom de la rencontre, le journal d'actions, les boutons CARTE / DECK / MENU.
 
+### Écran de démarrage, choix de la partie, choix du personnage (7 décembre, 17 h 56)
+Demande de Loïc : « regarde sur internet les menus de Slay the Spire 2, je veux la même chose à l'écran de démarrage et au choix des personnages ». Ces maquettes remplacent `maquette_titre.png` et `maquette_table.png` d'`ArtDirection/ecrans-hotel-vote`. Source : `ui.js` (`titleScene`, `drawTitleMock2`, `drawModeMock`, `drawHeroMock`), rendu avec `node mockshot2.js <sortie.png> titre2 | mode | mode_table | perso_<classe>`, pièces avec `node menukit.js <Art/UI> <Art/Decors>`.
+
+Ce qui a été observé sur les captures de référence :
+- écran de démarrage : une scène plein écran, le motif principal à droite sur toute la hauteur ; le titre en haut, un peu à gauche du milieu ; sous le titre, une courte liste de mots centrée, sans cadres ni boutons, l'entrée survolée mise en couleur entre deux petits ornements ; le profil du joueur en haut à gauche ; rien d'autre ;
+- sous-écrans (choix du mode, réglages) : la même scène, assombrie ; au milieu, des panneaux debout (un titre, une image, deux lignes) ; une languette « retour » collée au bord gauche, vers le bas ; réglages : des onglets en haut, une ligne par réglage (nom à gauche, case ou flèches à droite) ;
+- choix du personnage : le fond prend la couleur du personnage ; le personnage en très grand à droite ; à gauche, une fiche sur un panneau sombre translucide (nom en grand, PV et or sur une ligne, deux lignes de description, l'atout de départ avec son icône) ; la rangée de petites vignettes en bas au milieu, celle choisie encadrée et un peu plus haute ; languette « retour » au bord gauche, languette « valider » au bord droit, à la même hauteur.
+
+Écran de démarrage (`ArtDirection/interface-v2/demarrage.png`) :
+- Fond : le papier, puis `Art/Decors/fond_titre.png` (1920 x 1080, transparent) : l'horizon à y 900, l'enseigne du Carole au loin à gauche, l'échelle qui monte du sol jusque dans un grand œil (centre (1470, 214)), un fil rouge et une note. La pupille est à part : `titre_pupille` (88 px), posée en (1470, 214), elle suit la souris (déplacement de 26 px au plus) et l'œil cligne toutes les 6 à 9 secondes (écraser la pupille en hauteur pendant 0,12 s). Les quatre Restes sont les planches animées des héros, largeur 92, le bas à y 902, en x 1160 (rat), 1266 (crapaud), 1594 (hibou), 1700 (serpent), penchés de 1 à 2 degrés.
+- Titre : `titre_melchisedec`, ou le texte « MELCHISEDEC » en 100 px gras, espacé de 10 px, centre (660, 330). Dessous : un trait, `picto_oeil` à 80 px de large en (660, 416), un trait ; puis « Il reste toujours un reste. » en 27 px, centre (660, 470).
+- Menu : quatre mots centrés sur x 660, à y 620, 682, 744, 806 : JOUER SEUL, JOUER À PLUSIEURS, RÉGLAGES, QUITTER. 34 px gras, espacés de 4 px, encre. L'entrée survolée (ou choisie au clavier, flèches haut et bas, Entrée) passe en rouge, 40 px, entre deux `picto_oeil` de 46 px placés à 52 px du mot. Pas de cadres. Un petit son au survol, un autre au clic.
+- En haut à gauche : `signe_<classe>` de la dernière classe jouée à 46 px en (46, 44) et le pseudo en 21 px à partir de x 78. En bas à droite : la version, en 15 px gris.
+- JOUER SEUL ouvre le choix de la partie, puis le choix du personnage (les trois autres sont des robots). JOUER À PLUSIEURS ouvre deux panneaux, CRÉER UNE TABLE et REJOINDRE UNE TABLE (`choix_table.png`), puis pour l'hôte le choix de la partie, puis le choix du personnage. RÉGLAGES ouvre le même panneau qu'Échap en partie.
+
+Choix de la partie (`choix_partie.png`) :
+- La scène de l'écran de démarrage sous un voile #1d1a23 à 70 %.
+- Deux panneaux `panneau_mode` (380 x 620) en x 540 et 1000, y 222 ; celui que la souris touche monte de 16 px et prend `panneau_mode_survol`. Dans chaque panneau : le titre en 28 px gras à 58 px du haut ; `panneau_mode_image` (300 x 280) à 104 px du haut ; le texte en 23 px, centré, à 486 px du haut. PARTIE COURTE : « Deux chapitres : L'Échelle, puis Salem. Pour découvrir. » PARTIE COMPLÈTE : « Six chapitres, de L'Échelle jusqu'au Trône. » L'image : autant de ronds que de chapitres, en montée, le premier ocre, un œil au sommet.
+- `languette_retour` collée au bord gauche, centre y 800. Échap fait la même chose.
+
+Choix du personnage (`personnage_rat.png`, `_crapaud`, `_hibou`, `_serpent`) :
+- Fond : le papier, puis `Art/Decors/lavis_<classe>.png` (un lavis léger de la couleur de la classe ; fondu de 0,25 s quand on change de vignette).
+- À droite : la carte animée du héros, largeur 548 (hauteur 856), coin haut gauche (1176, 74), penchée de 1,7 degré. Quand on change de héros, la carte sort par la droite et la nouvelle entre (0,2 s), avec le son de carte posée.
+- À gauche : `fiche_perso` (790 x 430, à 90 % d'opacité) de (146, 280) à (916, 696). Dedans, alignés à gauche sur x 200 : le nom en 78 px gras ocre (y 366) ; `picto_coeur` en (218, 446) puis « 70/70 » en 27 px rouge clair #e8573f ; une pièce en (398, 446) puis l'or de départ en ocre ; deux lignes de description en 25 px crème (y 508 et 544) ; `signe_<classe>` à 64 px en (228, 626), le nom de l'atout en 25 px gras ocre (x 276, y 610) et sa phrase en 21 px crème (y 644).
+- En bas : les quatre vignettes `vignette_<classe>` (112 x 140), centres en x 700, 836, 972, 1108, y 926 ; la mienne monte de 14 px sur `vignette_surbrillance` et porte l'étiquette jaune « TOI ». Une vignette prise par un autre joueur est à 40 % d'opacité et porte son nom (`etiquette_joueur_creme`), ou « ROBOT » (`etiquette_joueur_grise`). Cliquer une vignette libre la prend ; survoler une vignette montre sa fiche et sa carte sans la prendre.
+- En haut à gauche (à plusieurs seulement) : « TABLE », le code dans une case, « copier » ; puis une ligne par joueur tous les 42 px à partir de y 108 : `signe_<classe>` (ou « ? » tant qu'il n'a pas choisi), le nom, puis « … » ou `pastille_pret`.
+- `languette_retour` au bord gauche et `languette_valider` au bord droit, centres y 800, avec « prêt » écrit dessous. La languette verte est grise tant qu'aucune vignette n'est prise. Quand tout le monde est prêt, la partie démarre.
+- Tout en bas, en rouge, 19 px, centre (904, 1052) : « Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura. »
+- Les textes des fiches de la maquette sont provisoires : prendre le nom, les PV et la phrase de chaque classe dans les règles.
+
 ### Cartes par classe
 Les cadres `carte_cadre_<classe>` sont redessinés (mêmes zones, donc rien à changer dans le code) : planche `ArtDirection/cartes-de-classe/cadres_par_classe.png`.
