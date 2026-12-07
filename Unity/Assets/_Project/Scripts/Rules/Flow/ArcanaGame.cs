@@ -898,7 +898,7 @@ namespace Deck.Rules.Flow
             {
                 player = seat, phase = (int)Phase, playerCount = N, chapterOrder = ChapterOrder, chapterCount = Opt.Chapters.Count,
                 chapterId = Chapter.Id, chapterName = Chapter.Name, chapterSubtitle = Chapter.Subtitle, lastChapter = LastChapter,
-                dime = Run.DimeGauge, dimeMax = Opt.DimeMax, music = Music()
+                dime = Run.DimeGauge, dimeMax = Math.Max(Opt.DimeMax, Run.DimeGauge), music = Music()
             };
             if (!Started || seat < 0 || seat >= N) return v;
             HeroLoadout me = Run.Party[seat];
