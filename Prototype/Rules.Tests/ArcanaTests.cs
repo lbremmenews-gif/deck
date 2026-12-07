@@ -118,7 +118,7 @@ namespace Deck.Rules.Tests
             Assert.Null(c.UseShadow(3, ShadowOp.Grippe, crapaud.Id, 3));
             var seen = c.VisibleTo(c.Since(mark), 0).ToList();
             Assert.Single(seen);
-            Assert.StartsWith("Une ombre", seen[0].Text);
+            Assert.StartsWith("Une voix", seen[0].Text);
             Assert.Equal(-1, seen[0].Actor);
             Assert.Contains(c.Since(mark), e => e.Visibility == Visibility.HostOnly);
         }
