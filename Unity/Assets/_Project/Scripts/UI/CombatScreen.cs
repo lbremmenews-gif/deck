@@ -564,6 +564,7 @@ namespace Deck.UI
             public float feet;
             public float liftUntil = -10f;
             public float actStart = -10f, recoilStart = -10f;
+            public float squashStart = -10f, liftStart = -10f, recoilAmp = 10f;
             public int actKind; // 0 attaque, 1 parade, 2 pouvoir
             public Vector2 actOff;
             public float actScale = 1f, halo;
@@ -1397,6 +1398,7 @@ namespace Deck.UI
             float hit = now;
             int lastMonster = -1, lastHero = -1;
             int li = -1;
+            StrikeSeq seq = null;
             float hitDelay = Deck.Vfx.CardFlipbook.HitTime;
             foreach (EventLine l in lines)
             {
@@ -1420,7 +1422,25 @@ namespace Deck.UI
                     }
                     case "Damaged":
                     {
-                        bool fromMonster = l.sourceId >= 0 && _v.monsters.Any(x => x.id == l.sourceId);
+                        bool fromMonster = l.sourceId >= 0 && (_v.monsters.Any(x => x.id == l.sourceId) || FoeView(l.sourceId) != null);
+                        bool onHeroCard = _unitsById.TryGetValue(l.targetId, out UnitW struck) && !struck.monster;
+                        if (fromMonster && l.vfx == "coup_ange" && onHeroCard)
+                        {
+                            // Les coups du Paradis : élan, coup dessiné sur la carte du héros, impact.
+                            if (seq == null || seq.src != l.sourceId || l.sourceId != lastMonster)
+                            {
+                                seq = BeginStrikes(lines, li, Mathf.Max(now + 0.15f, cursor));
+                                StrikeElanAt(seq);
+                                lastMonster = l.sourceId;
+                                lastHero = -1;
+                            }
+                            hit = ScheduleStrike(seq, l);
+                            cursor = Mathf.Max(cursor, seq.lastHit + 0.45f);
+                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, hit, true, l.amount);
+                            if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(hit, () => ShowClassVfx(hid, false)); } // blessé : griffures, flaque, encre qui ronge
+                            feelAt = hit;
+                            break;
+                        }
                         if (fromMonster && l.sourceId != lastMonster)
                         {
                             float start = Mathf.Max(now + 0.15f, cursor);
@@ -1593,7 +1613,7 @@ namespace Deck.UI
 
             float st = Step(now);
             foreach (UnitW uw in _unitsById.Values) TickUnit(uw, now, st, dt);
-            Color vc = _focusVeil.color; vc.a = 0f; _focusVeil.color = vc; // plus de gros plan ni de voile : la carte joue son action sur place
+            TickStrikes(dt); // plus de gros plan ; le voile ne sert qu'à l'élan des anges
             for (int i = 0; i < _dying.Count; i++)
             {
                 UnitW uw = _dying[i];
@@ -1703,7 +1723,10 @@ namespace Deck.UI
             }
             // Touchée : elle recule de 10 px (à l'opposé de l'attaquant) puis revient, sans grossir.
             float r = Step(now - uw.recoilStart);
-            if (r >= 0f && r < 0.3f) off.x -= dir * 10f * (r < 0.06f ? r / 0.06f : 1f - (r - 0.06f) / 0.24f);
+            if (r >= 0f && r < 0.3f) off.x -= dir * uw.recoilAmp * (r < 0.06f ? r / 0.06f : 1f - (r - 0.06f) / 0.24f);
+            // Coup d'ange : soulevée par la corde (40 px).
+            float lq = Step(now - uw.liftStart);
+            if (lq >= 0f && lq < 0.5f) off.y -= 40f * Bump(lq / 0.5f);
             scale = Mathf.Min(scale, ActMaxScale);
         }
 
@@ -1724,8 +1747,11 @@ namespace Deck.UI
             if (uw.root.parent != want) uw.root.SetParent(want, false);
             Place(uw.root, uw.center.x, uw.center.y, uw.w, uw.h);
             uw.root.localScale = Vector3.one;
-            uw.body.localScale = new Vector3(s, s, 1f);
-            DebugMaxUnitScale = Mathf.Max(DebugMaxUnitScale, s * uw.root.localScale.x);
+            float sq = Step(now - uw.squashStart); // écrasée par le coup : 1,07 × 0,92, une image et demie
+            float sx = 1f, sy = 1f;
+            if (sq >= 0f && sq < 0.16f) { float b = 1f - sq / 0.16f; sx = 1f + 0.07f * b; sy = 1f - 0.08f * b; }
+            uw.body.localScale = new Vector3(s * sx, s * sy, 1f);
+            DebugMaxUnitScale = Mathf.Max(DebugMaxUnitScale, s * sx * uw.root.localScale.x);
         }
 
         private void TickUnit(UnitW uw, float now, float st, float dt)
