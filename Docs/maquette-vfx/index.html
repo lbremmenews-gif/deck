@@ -220,10 +220,122 @@ vec3 cell(float id, vec2 p, vec2 g, float t, float tb) {
   return col;
 }
 
+// ---------- L'ange aux yeux : roues dans des roues, bordées d'yeux ----------
+vec4 eyeShape(vec2 p, vec2 c, float size, float ang, float open, vec2 look, vec3 irisCol, float veins) {
+  vec2 q = rot(ang) * (p - c) / size;
+  if (abs(q.x) > 1.3 || abs(q.y) > 1.0) return vec4(0.0);
+  float o = max(open, 0.05);
+  vec2 qs = vec2(q.x, q.y / o);
+  float d = max(length(qs - vec2(0.0, 0.75)), length(qs + vec2(0.0, 0.75))) - 1.25;
+  float inside = smoothstep(0.03, -0.03, d);
+  float rr = length(q);
+  vec3 col = mix(PAPER * 1.03, PAPER * 0.78, smoothstep(0.3, 1.0, rr));
+  float vein = smoothstep(0.52, 0.66, noise(vec2(atan(q.y, q.x) * 7.0, rr * 2.5 + c.x * 9.0))) * smoothstep(0.35, 0.95, rr);
+  col = mix(col, RED, veins * vein);
+  vec2 iq = q - look * 0.33;
+  float ir = length(iq);
+  vec3 iris = irisCol * (0.70 + 0.55 * noise(vec2(atan(iq.y, iq.x) * 9.0, 2.0 + c.y * 5.0)));
+  col = mix(col, iris, smoothstep(0.47, 0.43, ir));
+  col = mix(col, INK, smoothstep(0.52, 0.48, ir) * smoothstep(0.40, 0.45, ir));
+  col = mix(col, INK, smoothstep(0.23, 0.19, ir));
+  col = mix(col, PAPER * 1.05, smoothstep(0.075, 0.045, length(iq - vec2(0.13, 0.15))));
+  col *= 1.0 - 0.45 * smoothstep(-0.1, 0.5, q.y) * step(0.2, open);
+  float line = smoothstep(0.16, 0.05, abs(d)) * step(abs(q.x), 1.02);
+  col = mix(col, INK, line);
+  return vec4(col, max(inside, line));
+}
+
+vec3 angelScene(vec2 p, vec2 g, float T, float tb) {
+  float t = mod(T, 6.0);
+  vec2 pw = p + (vec2(noise(p * 6.0 + tb * 13.0), noise(p * 6.0 + 30.0 + tb * 13.0)) - 0.5) * 0.008;
+  vec3 col = paper(p, g, tb);
+  float tooth = paperTooth(p);
+  float off = smoothstep(5.2, 5.9, t);
+  float stare = smoothstep(3.3, 3.6, t) * (1.0 - off);
+  float ts = floor(T * 12.0) / 12.0;
+
+  // halo de fusain
+  float dark = ease(t / 1.2) * (1.0 - off);
+  float d0 = length(pw * vec2(0.72, 1.0)) + 0.22 * (fbm(pw * 3.0) - 0.5);
+  float sm = smoothstep(1.2, 0.15, d0);
+  col = mix(col, INK, 0.9 * dark * sm * step(0.62 - 0.55 * sm, tooth));
+  col = mix(col, RED, 0.16 * stare * smoothstep(0.4, 1.4, length(p * vec2(0.6, 1.0))));
+
+  // ailes : plumes au fusain
+  float wingOpen = ease((t - 0.5) / 1.0) * (1.0 - off);
+  for (int sgn = 0; sgn < 2; sgn++) {
+    float side = sgn == 0 ? -1.0 : 1.0;
+    for (int j = 0; j < 8; j++) {
+      float fj = float(j);
+      float a = mix(-0.95, 1.05, fj / 7.0) + 0.05 * sin(ts * 2.0 + fj);
+      float len = (0.95 + 0.55 * sin(fj * 0.45 + 0.4)) * wingOpen;
+      vec2 A = vec2(side * 0.22, 0.02), B = A + vec2(side * cos(a), sin(a)) * len;
+      float h; float d = sdSeg(pw, A, B, h);
+      float w = (0.085 * pow(sin(PI * clamp(h, 0.0, 1.0)), 0.6) + 0.004) * step(0.01, len);
+      float fill = smoothstep(w, w - 0.012, d);
+      float edge = smoothstep(0.014, 0.004, abs(d - w + 0.006)) * step(0.02, h) * step(0.004, w);
+      vec2 dir = normalize(B - A + 0.0001);
+      float barb = hatch(pw - A, atan(dir.y, dir.x) + 0.9 * side, 46.0, 0.30) * fill * smoothstep(0.0, w, d + 0.02);
+      vec3 feather = mix(PAPER * 0.86, INK, 0.75 * barb);
+      feather = mix(feather, INK, smoothstep(0.012, 0.0, d) * 0.9);
+      col = mix(col, feather * (0.9 + 0.14 * tooth), fill * step(0.2, tooth + 0.3));
+      col = mix(col, INK, edge);
+    }
+  }
+
+  // roues dans des roues
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    float R = 0.40 + 0.16 * fi;
+    float phi = fi * 1.05 + ts * (0.55 - 0.42 * fi);
+    float squash = 0.38 + 0.52 * abs(sin(ts * 0.6 + fi * 2.1));
+    vec2 q = rot(phi) * pw; q.y /= squash;
+    float rl = length(q);
+    float band = abs(rl - R) * mix(squash, 1.0, abs(q.x) / max(rl, 0.001));
+    float ang = atan(q.y, q.x);
+    float reveal = step(fract(ang / (2.0 * PI) + 0.5), ease((t - 0.7 - fi * 0.25) / 0.9)) * (1.0 - off);
+    float body = smoothstep(0.030, 0.020, band);
+    float tick = hatch(vec2(ang * R * 3.0, rl), 1.5708, 9.0, 0.35);
+    vec3 rc = mix(GOLD * 0.92, INK, max(tick * 0.8, smoothstep(0.014, 0.024, band)));
+    col = mix(col, rc * (0.92 + 0.12 * tooth), body * reveal);
+    for (int k = 0; k < 9; k++) {
+      float fk = float(k);
+      float th = fk / 9.0 * 2.0 * PI + fi * 0.5;
+      vec2 e = vec2(cos(th), sin(th) * squash) * R;
+      vec2 c = rot(-phi) * e;
+      float seed = fi * 9.0 + fk;
+      float size = 0.050 + 0.028 * hash1(seed * 1.7);
+      float blink = 1.0 - smoothstep(0.90, 0.95, fract(T * 0.35 + hash1(seed * 3.1))) * (1.0 - smoothstep(0.95, 1.0, fract(T * 0.35 + hash1(seed * 3.1))));
+      float open = ease((t - 1.5 - hash1(seed * 5.3) * 1.3) / 0.22) * blink * (1.0 - off);
+      vec2 wander = vec2(hash1(seed + floor(T * 1.7)), hash1(seed * 2.0 + floor(T * 1.7))) - 0.5;
+      vec2 look = mix(normalize(-c + 0.001) * 0.8 + wander, vec2(0.0), stare);
+      vec4 ey = eyeShape(pw, c, size, phi * 0.3 + hash1(seed) * 0.6 - 0.3, open, look, mod(seed, 4.0) < 1.0 ? RED : GOLD, 0.25);
+      col = mix(col, ey.rgb * (0.93 + 0.10 * tooth), ey.a * step(1.5 + hash1(seed * 5.3) * 1.3, t) * (1.0 - off));
+    }
+  }
+
+  // l'œil central
+  float bigOpen = ease((t - 2.5) / 0.45) * (1.0 - off);
+  float pulse = stare * (0.5 + 0.5 * sin(T * 9.0));
+  vec2 wanderC = (vec2(hash1(floor(T * 2.3)), hash1(7.0 + floor(T * 2.3))) - 0.5) * 1.6;
+  vec4 big = eyeShape(pw, vec2(0.0), 0.27, 0.0, bigOpen, mix(wanderC, vec2(0.0), stare), RED * (1.0 + 0.25 * pulse), 0.9);
+  col = mix(col, big.rgb * (0.93 + 0.10 * tooth), big.a * step(2.5, t) * (1.0 - off));
+
+  // onde du regard
+  float wave = (t - 3.5) * 1.5;
+  float ring = smoothstep(0.035, 0.0, abs(length(pw) - wave + 0.05 * fbm(pw * 6.0))) * step(3.5, t) * (1.0 - smoothstep(0.6, 1.9, wave));
+  col = mix(col, INK, ring * step(0.3, tooth + 0.2));
+
+  float v = smoothstep(0.9, 1.9, length(p * vec2(0.62, 1.0)));
+  col = mix(col, INK, v * 0.6 * step(0.25, tooth + 0.35 * v));
+  return col;
+}
+
 void main() {
   vec2 g = gl_FragCoord.xy;
   vec2 uv = g / uRes; uv.y = 1.0 - uv.y;
   float tb = floor(uTime * 12.0) / 12.0;
+  if (uSolo > 3.5) { vec2 pa = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); pa.y = -pa.y; gl_FragColor = vec4(angelScene(pa, g, uTime, tb), 1.0); return; }
   float id; vec2 p;
   if (uSolo >= 0.0) { id = uSolo; p = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); p.y = -p.y; }
   else { vec2 c = floor(uv * 2.0); id = c.x + c.y * 2.0; p = fract(uv * 2.0) * 2.0 - 1.0; p.y = -p.y; }

@@ -10,6 +10,7 @@ Ouvrir `index.html` dans un navigateur. `?solo=0` à `?solo=3` affiche un seul e
 | Encre | Crapaud | Une flaque d'encre s'étale derrière la carte, puis un dôme doré hachuré se referme devant |
 | Rayons | Hibou | Rayons gravés or et vermillon, auréole de points, la carte s'élève |
 | Venin | Serpent | Volutes d'encre bleue, coulures, la carte est rongée puis se reforme |
+| Ange aux yeux (`?solo=4`) | Monstre | Roues dans des roues bordées d'yeux qui s'ouvrent, ailes au fusain, œil central qui fixe le joueur |
 
 Les cartes dessinées dans `cards.js` sont provisoires : elles servent seulement de support aux effets.
 
