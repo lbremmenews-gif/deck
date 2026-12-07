@@ -85,7 +85,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Crapaud_garde_la_moitie_de_son_armure_et_frappe_avec()
+        public void L_armure_ne_dure_qu_un_tour_sauf_effet_d_une_carte()
         {
             ArcanaCombat k = Fight(ArcanaContent.Crapaud);
             HeroUnit h = k.Hero(0);
@@ -97,7 +97,45 @@ namespace Deck.Rules.Tests
             k.Play(0, i, t.Id);
             Assert.Equal(hp - 20, t.Hp);
             k.EndTurn(0);
+            Assert.Equal(0, h.Armor);
+            // Avec la carte Cuir Épais, il en garde la moitié.
+            foreach (FoeUnit f in k.Foes) f.Intent = new Move { Op = MoveOp.Armor, Amount = 0 };
+            k.Play(0, Give(k, 0, "cuir_epais"));
+            h.Armor = 20;
+            k.EndTurn(0);
             Assert.Equal(10, h.Armor);
+        }
+
+        [Fact]
+        public void Provocation_fait_encaisser_a_la_place_de_l_allie_choisi()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Crapaud, ArcanaContent.Rat);
+            HeroUnit toad = k.Hero(0), rat = k.Hero(1);
+            foreach (FoeUnit f in k.Foes) { f.Intent = new Move { Op = MoveOp.AttackAll, Amount = 6 }; f.IntentTarget = -1; }
+            int before = k.IncomingFor(rat);
+            Assert.True(before > 0);
+            k.Play(0, Give(k, 0, "provocation"), rat.Id);
+            Assert.Equal(0, k.IncomingFor(rat));
+            Assert.Equal(before * 2, k.IncomingFor(toad));
+            int ratHp = rat.Hp;
+            k.EndTurn(0); k.EndTurn(1);
+            Assert.Equal(ratHp, rat.Hp);
+            Assert.Equal(-1, rat.GuardedBy);
+        }
+
+        [Fact]
+        public void Le_Crapaud_recupere_des_PV_apres_chaque_combat()
+        {
+            var run = new ArcanaRun(Cat, new Rng(5));
+            run.AddPlayer(ArcanaContent.Crapaud); run.AddPlayer(ArcanaContent.Rat);
+            ArcanaCombat k = run.StartCombat("marge");
+            foreach (HeroUnit h in k.Heroes) h.Hp = 20;
+            foreach (FoeUnit f in k.Foes.ToList()) { f.Hp = 1; f.Armor = 0; k.Play(1, Give(k, 1, "babiole"), f.Id); }
+            Assert.True(k.Won);
+            run.AfterCombat(k);
+            int heal = Cat.Balance.HealAfterFightPercent;
+            Assert.Equal(20 + k.Heroes[0].MaxHp * heal / 100 + 6, run.Party[0].Hp);
+            Assert.Equal(20 + k.Heroes[1].MaxHp * heal / 100, run.Party[1].Hp);
         }
 
         [Fact]

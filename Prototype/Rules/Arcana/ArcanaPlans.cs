@@ -30,6 +30,17 @@ namespace Deck.Rules.Arcana
             return null;
         }
 
+        /// Qui encaisse le coup destiné à ce héros : celui qui s'est mis devant lui (Provocation),
+        /// celui qui s'est mis devant tout le monde (La Porte), sinon lui-même.
+        public HeroUnit Guardian(HeroUnit h)
+        {
+            if (h == null) return null;
+            HeroUnit g = h.GuardedBy >= 0 ? Hero(h.GuardedBy) : null;
+            if (g != null && g.Alive && g != h) return g;
+            g = AliveHeroes.FirstOrDefault(x => x.Taunt);
+            return g ?? h;
+        }
+
         // ---------- La Forge ----------
 
         private void DoForge(HeroUnit h, int n)

@@ -83,6 +83,8 @@ namespace Deck.Rules.Arcana
         public int TempThorns;
         public int BurnOnHit;
         public bool Taunt;
+        /// Le héros qui, ce tour, encaisse à sa place les attaques des anges (Provocation). -1 : personne.
+        public int GuardedBy = -1;
         /// La Porte : ce tour, les alliés ne peuvent rien jouer sur lui.
         public bool Sealed;
         /// La Moufle : ce tour, le coup qui le ferait tomber va à celui qui lui tient la main.

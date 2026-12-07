@@ -94,7 +94,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, C1, "carapace", "ventre_dur", "Ventre Dur", 1, P, Aim.None, "{0} Armure. Pioche 1.", Arm(8), Draw(1));
             Card(c, K, C1, "entaille", "morsure_baveuse", "Morsure Baveuse", 1, A, Aim.Enemy, "{0} dégâts. {1} Entaille.", Dmg(7), Put(Suit.Epee, 1));
             Card(c, K, C1, "riposte", "gonflement", "Gonflement", 2, P, Aim.None, "{0} Armure. Ce tour, qui te frappe subit 4.", Arm(12), new Fx { Op = Op.TempThorns, Amount = 4, NoUp = true });
-            Card(c, K, C1, "riposte", "provocation", "Provocation", 1, P, Aim.None, "{0} Armure. Ce tour, les attaques visant un seul héros te visent, toi.", Arm(7), F(Op.Taunt)).Accord = true;
+            Card(c, K, C1, "riposte", "provocation", "Provocation", 1, P, Aim.Other, "{0} Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi.", Arm(8), F(Op.Taunt)).Accord = true;
             Card(c, K, C1, "entaille", "bond", "Bond", 1, A, Aim.Enemy, "{0} dégâts, 2 fois.", Dmg(4, 2));
             ArcanaCard po = Card(c, K, C1, "carapace", "peau_offerte", "Peau Offerte", 1, P, Aim.Other, "Un allié gagne autant d'Armure que tu en as. Mue.", F(Op.GiveArmorEqual));
             po.Exhaust = true; po.Accord = true;
@@ -114,6 +114,7 @@ namespace Deck.Rules.Arcana
             t.Louche = true;
 
             Power(c, K, L, "carapace", "carapace_eternelle", "Carapace Éternelle", 3, "Tu ne perds plus ton Armure d'un tour à l'autre.", PassiveKind.KeepArmor, 1, true);
+            Power(c, K, PC, "carapace", "cuir_epais", "Cuir Épais", 1, "Tu gardes la moitié de ton Armure d'un tour à l'autre.", PassiveKind.KeepArmorHalf, 1, true);
             Card(c, K, L, "carapace", "seisme", "Séisme", 2, A, Aim.None, "Dégâts égaux à ton Armure, à TOUS les ennemis.", DmgS(0, Scale.Armor, 1, Suit.Epee, Sel.AllEnemies));
             ArcanaCard ch = Card(c, K, MY, "entaille", "chariot", "VII · Le Chariot", 3, A, Aim.Enemy, "{0} dégâts. Coûte 1 de moins par allié qui a déjà attaqué ce tour.", Dmg(28));
             ch.CostRule = CostRule.PerAllyAttacker; ch.Accord = true;
@@ -325,8 +326,8 @@ namespace Deck.Rules.Arcana
             // ----- Les quatre souvenirs interdits (textes et effets proposés par le lore, LORE_CARTES.md) -----
             // Un par héros, une seule fois par partie, tard. Très forts, et leur prix ressemble à ce qu'ils racontent.
             Card(c, Crapaud, Rarity.Interdit, "interdit", "la_porte", "La Porte", 2, CardKind.Parade, Aim.None,
-                "{0} Armure. Jusqu'à ton prochain tour, toutes les attaques te visent, et tes alliés ne peuvent rien jouer sur toi. Mue.",
-                Arm(30), F(Op.Taunt), F(Op.Seal)).Exhaust = true;
+                "{0} Armure. Jusqu'à ton prochain tour, tu encaisses tous les coups des anges à la place de tes alliés, et ils ne peuvent rien jouer sur toi. Mue.",
+                Arm(30), F(Op.Taunt, 0, Sel.Self), F(Op.Seal)).Exhaust = true;
             Card(c, Rat, Rarity.Interdit, "interdit", "la_moufle", "La Moufle", 0, CardKind.Parade, Aim.Other,
                 "Tiens la main d'un allié : ce tour, il ne peut pas tomber, et le coup qui l'aurait fait tomber est pour toi. Mue.",
                 F(Op.HoldHand)).Exhaust = true;
@@ -357,6 +358,7 @@ namespace Deck.Rules.Arcana
                 { "pas_pesant", "Le crapaud avance d'un pas ; le sol se fend sous sa patte." },
                 { "rancune", "Le crapaud, un pansement sur la joue, note un nom dans un petit carnet." },
                 { "trophee", "Le crapaud accroche une plume d'ange à son épée, parmi d'autres plumes." },
+                { "cuir_epais", "Le crapaud dort sous la pluie de coups ; son dos a la moitié des bosses de la veille." },
                 { "premier_sang", "Le crapaud bondit avant tout le monde ; les trois autres sont encore assis derrière lui." },
                 { "faux_jumeau", "Le rat tend une carte ; un second rat identique, en carton découpé, tend la même." },
                 { "bis", "Le rat salue sur une petite scène, puis revient saluer une seconde fois." },
@@ -411,8 +413,8 @@ namespace Deck.Rules.Arcana
                 return h;
             }
             Make(Crapaud, "Le Crapaud", "crapaud", "VII · Le Chariot", 80, Suit.Epee, "Carapace",
-                "Empile de l'Armure, puis frappe avec. Forge une épée qui grossit tout le combat. Ses Entailles font mal à chaque coup de toute l'équipe.",
-                PassiveKind.KeepArmorHalf, 1, "Cuir Épais", "Garde la moitié de son Armure d'un tour à l'autre.",
+                "Empile de l'Armure, puis frappe avec. Se met devant ses alliés. Forge une épée qui grossit tout le combat. Ses Entailles font mal à chaque coup de toute l'équipe.",
+                PassiveKind.HealAfterFight, 6, "Sang Épais", "Récupère 6 PV à la fin de chaque combat.",
                 Deck("langue*4", "dos_rond*4", "coup_de_tete", "ecrasement"));
             Make(Rat, "Le Rat", "rat", "0 · Le Mat", 70, Suit.Denier, "Babioles",
                 "Joue beaucoup de petites cartes à 0, copie les siennes et celles des autres. Ses Gages saisissent l'ennemi quand ils dépassent ses PV.",

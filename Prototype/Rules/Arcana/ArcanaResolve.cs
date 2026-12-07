@@ -40,15 +40,13 @@ namespace Deck.Rules.Arcana
                             break;
                         }
                         HeroUnit t = Hero(targetId);
-                        HeroUnit taunt = AliveHeroes.FirstOrDefault(h => h.Taunt);
-                        if (taunt != null) t = taunt;
                         if (t == null || !t.Alive) t = AliveHeroes.OrderBy(_ => Rng.Next(1000)).FirstOrDefault();
-                        for (int i = 0; i < m.Hits && t != null && t.Alive && f.Alive; i++) HitHero(f, t, FoeHit(f, m.Amount));
+                        for (int i = 0; i < m.Hits && t != null && t.Alive && f.Alive; i++) { HeroUnit g = Guardian(t); if (g.Alive) HitHero(f, g, FoeHit(f, m.Amount)); }
                         break;
                     }
                 case MoveOp.AttackAll:
                     for (int i = 0; i < m.Hits; i++)
-                        foreach (HeroUnit t in AliveHeroes.ToList()) if (f.Alive) HitHero(f, t, FoeHit(f, m.Amount));
+                        foreach (HeroUnit t in AliveHeroes.ToList()) { HeroUnit g = Guardian(t); if (f.Alive && g.Alive) HitHero(f, g, FoeHit(f, m.Amount)); }
                     break;
                 case MoveOp.Armor:
                     f.Armor += m.Amount;

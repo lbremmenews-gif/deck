@@ -137,7 +137,7 @@ namespace Deck.Rules.Arcana
                 h.Energy = Math.Max(0, B.Energy + h.EnergyNext + kept);
                 if (h.Has(PassiveKind.LowHpEnergy) && h.Hp * 2 <= h.MaxHp) h.Energy += h.Power(PassiveKind.LowHpEnergy);
                 h.EnergyNext = 0;
-                h.TempForce = 0; h.TempThorns = 0; h.BurnOnHit = 0; h.Taunt = false; h.Sealed = false; h.HeldBy = -1; h.RetainAll = false;
+                h.TempForce = 0; h.TempThorns = 0; h.BurnOnHit = 0; h.Taunt = false; h.GuardedBy = -1; h.Sealed = false; h.HeldBy = -1; h.RetainAll = false;
                 h.FirstCardDone = false; h.ExhaustedThisTurn = false; h.AttackedThisTurn = false;
                 h.CardsPlayed = 0; h.AttacksPlayed = 0; h.AveuUsed.Clear(); h.EchoNext = 0; h.CreatedThisTurn = 0;
                 foreach (CardInst c in h.Hand) c.Kept++;
@@ -357,6 +357,8 @@ namespace Deck.Rules.Arcana
             _zeroPlay = cost == 0 && !c.Def.CostX;
             Resolve(h, c, targetId, picked, x, false);
             _zeroPlay = false;
+            // Un héros peut tomber sur sa propre carte (cartes payées en PV, épines) : si plus personne n'a la main, les anges jouent.
+            if (!Over && !Announcing && !h.Alive && Heroes.Any(q => q.Alive) && Heroes.All(q => q.Ended || !q.Alive)) EndHeroPhase();
             return true;
         }
 
@@ -575,8 +577,16 @@ namespace Deck.Rules.Arcana
                 case Op.Thorns: h.Thorns += n; break;
                 case Op.TempThorns: h.TempThorns += n; break;
                 case Op.Taunt:
+                    // Les anges frappent tous les héros : provoquer, c'est encaisser à la place d'un allié (cible) ou de tous (sans cible).
+                    if (fx.Sel == Sel.Target)
+                    {
+                        if (th == null || th == h || !th.Alive) break;
+                        th.GuardedBy = h.Id;
+                        Emit(AEvent.Taunting, actor: h.Id, target: th.Id, vfx: "provocation", text: h.Name + " se met devant " + th.Name + " : il encaisse à sa place ce tour.");
+                        break;
+                    }
                     h.Taunt = true;
-                    Emit(AEvent.Taunting, actor: h.Id, vfx: "provocation", text: h.Name + " attire les coups.");
+                    Emit(AEvent.Taunting, actor: h.Id, vfx: "provocation", text: h.Name + " se met devant tout le monde : il encaisse tous les coups.");
                     break;
                 case Op.AddCard:
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) AddCard(t, fx.CardId, n, t.Hand);

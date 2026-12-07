@@ -49,7 +49,9 @@ namespace Deck.Rules.Arcana
         SwordGash, SwordAoe, SwordTwice, SwordFree, TurnForge, HeavyArmor, HurtForce,
         CreateArmor, DrawDamage, ZeroTwice, KeepEnergy,
         CandleSlot, CandleOnKept, EternalCandles,
-        BleedForce, LowHpEnergy, ExhaustDamageAll, BurnNoDecay
+        BleedForce, LowHpEnergy, ExhaustDamageAll, BurnNoDecay,
+        /// Récupère des PV à la fin de chaque combat gagné (le don de départ du Crapaud).
+        HealAfterFight
     }
 
     public sealed class Fx

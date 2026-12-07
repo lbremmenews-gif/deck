@@ -253,7 +253,16 @@ namespace Deck.Rules.Arcana
                     case Op.Weak: if (tf != null && tf.Intent != null && tf.Intent.IsAttack && tf.Weak == 0) s += k.IntentDamage(tf) * tf.Intent.Hits * 0.3 + 1; break;
                     case Op.Thorns: s += n * (k.Round <= 3 ? 4 : 2); break;
                     case Op.TempThorns: s += Incoming(k, h) > 0 ? fx.Amount * 1.5 : 0; break;
-                    case Op.Taunt: s += k.AliveHeroes.Where(o => o != h).Sum(o => Math.Max(0, Incoming(k, o) - o.Armor - Math.Max(0, o.Hp - 12)) * 0.5) + 1; break;
+                    case Op.Taunt:
+                        {
+                            // Se mettre devant un allié : utile si lui ne pare pas tout, et si moi je peux l'encaisser.
+                            double saved = 0;
+                            foreach (HeroUnit o in fx.Sel == Sel.Target ? (th != null && th != h ? new[] { th } : new HeroUnit[0]) : k.AliveHeroes.Where(o => o != h).ToArray())
+                                if (o.Alive && k.Guardian(o) == o) saved += Math.Max(0, Incoming(k, o) - o.Armor);
+                            int spare = h.Armor + 8 - Incoming(k, h);
+                            s += saved <= 0 ? -3 : Math.Min(saved, Math.Max(0, spare) + Math.Max(0, h.Hp - 25) * 0.4) * (st == BotStyle.Traitre ? 0.2 : 1.0);
+                            break;
+                        }
                     case Op.AddCard: s += (n + (fx.Scale == Scale.Counted ? counted : 0)) * 3.6 * (fx.Sel == Sel.AllHeroes ? k.AliveHeroes.Count(t => !t.Ended) * 0.8 : 1); break;
                     case Op.DiscardPick: s += h.Hand.Any(q => q.Def.Kind == CardKind.Malediction) ? 1 : -1; counted += 1; break;
                     case Op.DiscardHand: counted += h.Hand.Count - 1; s -= (h.Hand.Count - 1) * (h.Energy > 0 ? 1.5 : 0.2); break;
