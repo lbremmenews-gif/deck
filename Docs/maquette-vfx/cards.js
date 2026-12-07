@@ -750,6 +750,186 @@
     });
   }
 
+  // ---------- Les anges des six cieux (bestiaire du 7 décembre, deuxième série) ----------
+  function delta(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 8 * Math.sin(P.t * 1.6) * live - 14 * P.an + 10 * P.st, tilt = 0.04 * Math.sin(P.t * 1.1) * live, sway = 10 * Math.sin(P.t * 2.2) * live;
+    card(ctx, 211, 'XIX', 'LE DELTA', '#f1e7cf', r => {
+      rays(ctx, r, 256, 340 + bob, 150, 200 + 16 * P.act, 232 + 26 * P.act, 24, CREAM, P.act > 0.5 ? RED : YELLOW, 2.5);
+      if (P.act > 0.2) { ctx.save(); ctx.globalAlpha = 0.55 * P.act; shape(ctx, r, [[232, 440 + bob], [280, 440 + bob], [350, 700], [162, 700]], RED, 0); ctx.restore(); }
+      grp(ctx, 256, 340, tilt, 0, bob, 1, 1, () => {
+        fan(ctx, r, 190, 372, 150, 215, 4, 104, 150, 24, [CREAM], 5);
+        fan(ctx, r, 322, 372, 30, -35, 4, 104, 150, 24, [CREAM], 5);
+        shape(ctx, r, [[256, 186], [400, 440], [112, 440]], YELLOW, 8);
+        shape(ctx, r, [[256, 236], [356, 414], [156, 414]], null, 3);
+        almond(ctx, r, 256, 356, 60 + 6 * P.act, 33 + 5 * P.act, P.act > 0.5 ? RED : BLUE, 0, 1, blink(P, 3));
+        // fil à plomb
+        line(ctx, r, [[256, 440], [256 + sway, 540]], 3, INK, 0.5);
+        shape(ctx, r, [[244 + sway, 540], [268 + sway, 540], [256 + sway, 576]], RED, 4);
+      });
+      clouds(ctx, r, 664);
+    });
+  }
+
+  function hanged(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, sway = 0.07 * Math.sin(P.t * 1.4) * live - 0.2 * P.an + 0.28 * P.st;
+    card(ctx, 223, 'XII', 'LE PENDU', '#f1e7cf', r => {
+      [84, 400].forEach(x => { shape(ctx, r, [[x, 120], [x + 28, 120], [x + 28, 700], [x, 700]], YELLOW, 6); for (let k = 0; k < 4; k++) blob(ctx, r, x + (x < 200 ? 30 : -2), 220 + k * 110, 9, 9, RED, 3); });
+      shape(ctx, r, [[66, 132], [446, 132], [446, 160], [66, 160]], YELLOW, 6);
+      grp(ctx, 256, 160, sway, 0, 0, 1, 1, () => {
+        line(ctx, r, [[256, 160], [256, 216]], 4, INK, 0.5);
+        fan(ctx, r, 210, 430, 100, 150, 4, 110, 150, 24, [CREAM], 5);
+        fan(ctx, r, 302, 430, 80, 30, 4, 110, 150, 24, [CREAM], 5);
+        limb(ctx, r, [[256, 216], [256, 304]], 18, BLUE);
+        limb(ctx, r, [[272, 304], [318, 264], [264, 246]], 16, RED);
+        blob(ctx, r, 256, 212, 15, 10, FLESH, 4); blob(ctx, r, 262, 244, 13, 9, FLESH, 4);
+        shape(ctx, r, [[226, 294], [290, 294], [332, 474], [180, 474]], BLUE, 7);
+        hatch(ctx, r, 216, 340, 196, 450, 6, 24, 1.3);
+        limb(ctx, r, [[202, 452], [174, 540], [188, 596]], 16, BLUE); blob(ctx, r, 190, 604, 13, 12, FLESH, 5);
+        limb(ctx, r, [[310, 452], [338, 540], [324, 596]], 16, BLUE); blob(ctx, r, 322, 604, 13, 12, FLESH, 5);
+        blob(ctx, r, 256, 514, 42, 48, CREAM, 6);
+        almond(ctx, r, 256, 522, 26, 15, P.act > 0.5 ? RED : BLUE, Math.PI, 1, blink(P, 4));
+        line(ctx, r, [[244, 486], [268, 486]], 3.5, INK, 1);
+        ring(ctx, r, 256, 588 + 8 * P.act, 46, 14, 34, 8, YELLOW, 4);
+        if (P.act > 0.2) for (let i = 0; i < 5; i++) blob(ctx, r, 200 + i * 28, 612 + 46 * P.act + (i % 2) * 18, 9, 9, YELLOW, 3);
+      });
+      clouds(ctx, r, 664);
+    });
+  }
+
+  function lovers(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, lean = 6 * Math.sin(P.t * 1.5) * live + 10 * P.an, beat = 1 + 0.08 * Math.sin(P.t * 6) * live + 0.3 * P.act, drop = 12 * P.an * -1 + 150 * P.st + 110 * P.act;
+    card(ctx, 229, 'VI', 'L\'AMOUREUX', '#f1e7cf', r => {
+      rays(ctx, r, 256, 166, 30, 54, 66, 14, YELLOW, RED, 2); blob(ctx, r, 256, 166, 30, 30, YELLOW, 5); almond(ctx, r, 256, 166, 16, 9, BLUE, 0, 0, blink(P, 1));
+      fan(ctx, r, 172, 410, 160, 220, 4, 104, 146, 24, [CREAM], 5);
+      fan(ctx, r, 340, 410, 20, -40, 4, 104, 146, 24, [CREAM], 5);
+      shape(ctx, r, [[176, 424], [256, 412], [256, 700], [124, 700]], RED, 7);
+      shape(ctx, r, [[256, 412], [336, 424], [388, 700], [256, 700]], BLUE, 7);
+      for (let y = 430; y < 660; y += 26) line(ctx, r, [[247, y], [265, y + 8]], 3, INK, 0.5);
+      ring(ctx, r, 256, 288, 100, 22, 84, 12, YELLOW, 4);
+      blob(ctx, r, 208 + lean * 0.5, 356, 46, 54, CREAM, 6); blob(ctx, r, 304 - lean * 0.5, 356, 46, 54, CREAM, 6);
+      almond(ctx, r, 186 + lean * 0.5, 350, 15, 9, BLUE, 0, 0, 0.1); almond(ctx, r, 326 - lean * 0.5, 350, 15, 9, BLUE, 0, 0, 0.1);
+      line(ctx, r, [[190 + lean * 0.5, 382], [208 + lean * 0.5, 386]], 3, INK, 1); line(ctx, r, [[322 - lean * 0.5, 382], [304 - lean * 0.5, 386]], 3, INK, 1);
+      // l'œil qu'ils partagent
+      almond(ctx, r, 256, 354, 32, 19, RED, Math.PI / 2, 1, P.act > 0.3 ? 1.25 : blink(P, 6));
+      // le cœur qu'ils tiennent à deux
+      { const hs = 34 * beat, cy = 530; shape(ctx, r, [[256, cy + hs], [256 - hs * 1.1, cy - hs * 0.1], [256 - hs * 0.9, cy - hs * 0.8], [256 - hs * 0.35, cy - hs], [256, cy - hs * 0.5], [256 + hs * 0.35, cy - hs], [256 + hs * 0.9, cy - hs * 0.8], [256 + hs * 1.1, cy - hs * 0.1]], RED, 6); }
+      blob(ctx, r, 218, 552, 16, 13, FLESH, 5); blob(ctx, r, 294, 552, 16, 13, FLESH, 5);
+      // la flèche du petit soleil
+      line(ctx, r, [[256, 204 + drop], [256, 262 + drop]], 4, INK, 0.5); shape(ctx, r, [[245, 262 + drop], [267, 262 + drop], [256, 286 + drop]], RED, 4);
+      line(ctx, r, [[248, 208 + drop], [256, 220 + drop], [264, 208 + drop]], 3, INK, 0.5);
+      clouds(ctx, r, 664);
+    });
+  }
+
+  function popess(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, open = 0.12 * Math.sin(P.t * 1.3) * live + 0.5 * P.an + 0.9 * P.act;
+    card(ctx, 233, 'II', 'LA PAPESSE', '#f1e7cf', r => {
+      [92, 390].forEach(x => { shape(ctx, r, [[x, 196], [x + 30, 196], [x + 30, 700], [x, 700]], BLUE, 6); shape(ctx, r, [[x - 8, 172], [x + 38, 172], [x + 38, 198], [x - 8, 198]], YELLOW, 5); });
+      shape(ctx, r, [[122, 204], [390, 204], [390, 330], [256, 296], [122, 330]], CREAM, 5); hatch(ctx, r, 140, 232, 372, 232, 12, 34, 1.57);
+      shape(ctx, r, [[196, 388], [316, 388], [376, 700], [136, 700]], RED, 7);
+      shape(ctx, r, [[228, 388], [284, 388], [300, 700], [212, 700]], BLUE, 5);
+      shape(ctx, r, [[214, 306], [298, 306], [290, 266], [222, 266]], YELLOW, 6);
+      shape(ctx, r, [[226, 266], [286, 266], [278, 232], [234, 232]], YELLOW, 6);
+      shape(ctx, r, [[238, 232], [274, 232], [256, 194]], YELLOW, 6); blob(ctx, r, 256, 190, 7, 7, RED, 3);
+      blob(ctx, r, 256, 346, 44, 50, CREAM, 6);
+      // le livre ouvert devant le visage : ce sont les pages qui regardent
+      const lift = 22 * open, eyeOpen = P.act > 0.3 ? 1.25 : (0.1 + 0.5 * P.an);
+      [-1, 1].forEach(sg => {
+        shape(ctx, r, [[256, 336], [256 + sg * 92, 324 - lift], [256 + sg * 92, 422 - lift], [256, 434]], CREAM, 6);
+        almond(ctx, r, 256 + sg * 48, 358 - lift * 0.5, 20, 12, RED, sg * -0.1, 1, eyeOpen);
+        for (let k = 0; k < 3; k++) line(ctx, r, [[256 + sg * 16, 390 + k * 12 - lift * 0.15], [256 + sg * 78, 386 + k * 12 - lift * 0.8]], 2, INK, 0.8);
+        blob(ctx, r, 256 + sg * 86, 428 - lift, 15, 13, FLESH, 5);
+      });
+      line(ctx, r, [[256, 336], [256, 434]], 4, INK, 0.5);
+      if (P.act > 0.2) grp(ctx, 330, 250, 0.6 + P.t * 2, 60 * P.act, -40 * P.act, 1, 1, () => { shape(ctx, r, [[306, 232], [354, 232], [354, 268], [306, 268]], CREAM, 4); almond(ctx, r, 330, 250, 14, 8, RED, 0, 1, 1.2); });
+      clouds(ctx, r, 664);
+    });
+  }
+
+  function supper(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, GREY = '#45424d', rise = 14 * P.an + 30 * P.act;
+    card(ctx, 239, ' ', 'LA TABLÉE', '#f1e7cf', r => {
+      [[146, 0], [256, 1], [366, 2]].forEach(a => { const x = a[0], i = a[1], up = i === 1 ? 26 : 0, b = 5 * Math.sin(P.t * 1.6 + i * 2) * live;
+        ring(ctx, r, x, 196 + b - up, 36, 10, 26, 5, YELLOW, 3);
+        shape(ctx, r, [[x, 214 + b - up], [x + 62, 304 + b], [x + 72, 480], [x - 72, 480], [x - 62, 304 + b]], GREY, 7);
+        blob(ctx, r, x, 322 + b - up * 0.5, 34, 44, INK, 0);
+        almond(ctx, r, x, 316 + b - up * 0.5, 21, 12, RED, 0, 1, P.act > 0.3 ? 1.25 : blink(P, 2 + i * 3)); });
+      shape(ctx, r, [[66, 452], [446, 452], [446, 488], [66, 488]], YELLOW, 7);
+      shape(ctx, r, [[84, 488], [428, 488], [412, 626], [100, 626]], CREAM, 6);
+      hatch(ctx, r, 110, 506, 404, 506, 15, 96, 1.57);
+      // la coupe, le pain rompu
+      shape(ctx, r, [[322, 396], [362, 396], [352, 430], [332, 430]], RED, 5); line(ctx, r, [[342, 430], [342, 448]], 5, INK, 0.5); blob(ctx, r, 342, 450, 16, 5, RED, 4);
+      const gap = 26 * P.act;
+      shape(ctx, r, [[176 - gap, 446 - rise], [182 - gap, 418 - rise], [222 - gap, 410 - rise], [228 - gap, 446 - rise]], YELLOW, 6);
+      shape(ctx, r, [[232 + gap, 446 - rise], [238 + gap, 410 - rise], [278 + gap, 418 - rise], [284 + gap, 446 - rise]], YELLOW, 6);
+      blob(ctx, r, 180 - gap, 448 - rise, 15, 12, FLESH, 5); blob(ctx, r, 280 + gap, 448 - rise, 15, 12, FLESH, 5);
+      blob(ctx, r, 120, 454, 15, 11, FLESH, 5); blob(ctx, r, 398, 454, 15, 11, FLESH, 5);
+      // la chaise vide, de dos : la vôtre
+      shape(ctx, r, [[200, 560], [312, 560], [312, 700], [200, 700]], BLUE, 7);
+      shape(ctx, r, [[218, 578], [294, 578], [294, 700], [218, 700]], null, 3);
+      for (let k = 0; k < 3; k++) line(ctx, r, [[232 + k * 24, 584], [232 + k * 24, 690]], 3, INK, 0.6);
+      blob(ctx, r, 200, 556, 9, 9, YELLOW, 3); blob(ctx, r, 312, 556, 9, 9, YELLOW, 3);
+    });
+  }
+
+  function moon(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 6 * Math.sin(P.t * 1.2) * live - 12 * P.an, cy = 304 + bob;
+    card(ctx, 241, 'XVIII', 'LA LUNE', '#f1e7cf', r => {
+      rays(ctx, r, 256, cy, 132, 172 + 14 * P.act, 204 + 24 * P.act, 22, CREAM, P.act > 0.5 ? RED : YELLOW, 2.5);
+      blob(ctx, r, 256, cy, 126, 126, BLUE, 7);
+      [[306, cy - 54], [340, cy + 18], [298, cy + 72]].forEach((s, i) => { rays(ctx, r, s[0], s[1], 4, 12, 9, 8, CREAM, CREAM, 1.5); });
+      // le croissant et son profil
+      { const outer = ellipsePts(256, cy, 126, 126, 22, Math.PI / 2, Math.PI * 1.5), inner = ellipsePts(316, cy, 104, 126, 22, Math.PI / 2, Math.PI * 1.5).reverse();
+        outer.push([256, cy - 126]); shape(ctx, r, outer.concat([[316, cy - 126]], inner, [[316, cy + 126]]), YELLOW, 7); }
+      shape(ctx, r, [[212, cy - 6], [190, cy + 22], [214, cy + 26]], YELLOW, 5);
+      almond(ctx, r, 180, cy - 26, 24, 14, RED, 0.15, 1, P.act > 0.3 ? 1.25 : 0.1 + 0.5 * P.an);
+      line(ctx, r, [[178, cy + 52], [204, cy + 58]], 3.5, INK, 1);
+      // ce qui en tombe
+      for (let i = 0; i < 7; i++) { const x = 118 + i * 46, ph = live ? ((P.t * 0.6 + i * 0.37) % 1) : ((i * 0.37) % 1), y = 458 + 170 * ph;
+        shape(ctx, r, [[x, y - 15], [x + 8, y + 3], [x, y + 12], [x - 8, y + 3]], P.act > 0.5 ? RED : (i % 2 ? YELLOW : BLUE), 3); }
+      // les deux tours
+      [80, 372].forEach(x => { shape(ctx, r, [[x, 566], [x + 60, 566], [x + 60, 700], [x, 700]], CREAM, 6);
+        shape(ctx, r, [[x - 6, 544], [x + 10, 544], [x + 10, 556], [x + 22, 556], [x + 22, 544], [x + 38, 544], [x + 38, 556], [x + 50, 556], [x + 50, 544], [x + 66, 544], [x + 66, 568], [x - 6, 568]], YELLOW, 5);
+        blob(ctx, r, x + 30, 610, 9, 14, INK, 0); });
+      clouds(ctx, r, 664);
+    });
+  }
+
+  function justice(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, tip = 0.06 * Math.sin(P.t * 1.5) * live + 0.3 * P.an - 0.45 * P.act, sw = -0.35 * P.an + 0.8 * P.st + 0.25 * P.act;
+    card(ctx, 251, 'VIII', 'LA JUSTICE', '#f1e7cf', r => {
+      shape(ctx, r, [[150, 214], [362, 214], [362, 700], [150, 700]], YELLOW, 7); shape(ctx, r, [[170, 234], [342, 234], [342, 700], [170, 700]], null, 3);
+      blob(ctx, r, 150, 212, 12, 12, RED, 4); blob(ctx, r, 362, 212, 12, 12, RED, 4);
+      fan(ctx, r, 196, 384, 165, 225, 3, 104, 136, 24, [CREAM], 5); fan(ctx, r, 316, 384, 15, -45, 3, 104, 136, 24, [CREAM], 5);
+      shape(ctx, r, [[206, 376], [306, 376], [358, 700], [154, 700]], RED, 7);
+      shape(ctx, r, [[236, 376], [276, 376], [290, 700], [222, 700]], CREAM, 5);
+      blob(ctx, r, 256, 322, 42, 50, CREAM, 6);
+      shape(ctx, r, [[218, 280], [294, 280], [300, 244], [276, 262], [256, 236], [236, 262], [212, 244]], YELLOW, 6);
+      // le bandeau : elle ne regarde pas, elle sait
+      shape(ctx, r, [[210, 302], [302, 302], [302, 328], [210, 328]], RED, 5);
+      line(ctx, r, [[302, 314], [330, 334], [322, 362]], 6, RED, 1);
+      line(ctx, r, [[244, 350], [268, 350]], 3.5, INK, 1);
+      if (P.act > 0.3) almond(ctx, r, 256, 315, 27, 15, RED, 0, 1, 1.25);
+      // la balance : un œil d'un côté, une plume de l'autre
+      limb(ctx, r, [[216, 396], [178, 384], [150, 404]], 16, RED);
+      grp(ctx, 150, 404, tip, 0, 0, 1, 1, () => {
+        line(ctx, r, [[92, 404], [208, 404]], 5, INK, 0.5);
+        [92, 208].forEach(x => { line(ctx, r, [[x, 404], [x - 18, 456]], 2.5, INK, 0.5); line(ctx, r, [[x, 404], [x + 18, 456]], 2.5, INK, 0.5); shape(ctx, r, [[x - 28, 456], [x + 28, 456], [x + 16, 476], [x - 16, 476]], YELLOW, 4); });
+        almond(ctx, r, 92, 446, 13, 8, BLUE, 0, 0, blink(P, 2)); feather(ctx, r, 194, 452, -0.3, 30, 6, CREAM, 3);
+      });
+      blob(ctx, r, 150, 404, 13, 12, FLESH, 5);
+      // l'épée
+      limb(ctx, r, [[296, 396], [336, 404], [350, 444]], 16, RED);
+      grp(ctx, 350, 440, sw, 0, 0, 1, 1, () => {
+        shape(ctx, r, [[342, 204], [350, 180], [358, 204], [362, 424], [338, 424]], CREAM, 5); line(ctx, r, [[350, 214], [350, 414]], 2, INK, 0.6);
+        shape(ctx, r, [[316, 424], [384, 424], [384, 440], [316, 440]], YELLOW, 5);
+        shape(ctx, r, [[343, 440], [357, 440], [357, 474], [343, 474]], BLUE, 4);
+      });
+      blob(ctx, r, 350, 450, 13, 12, FLESH, 5);
+      clouds(ctx, r, 664);
+    });
+  }
+
   // mono = true : les anges passent en noir et gris, seuls les yeux restent rouges.
   // time (secondes) : les cartes vivent (clignements, ailes) et attaquent chacune à leur tour.
   // boss = true : Melchisédech ouvre les yeux à 3,3 s et les garde ouverts (cinématique d'apparition).
@@ -782,7 +962,7 @@
   };
   // Dessine une seule carte dans une pose donnée (pour exporter des planches d'images vers Unity).
   // mode 'idle' : la carte vit sans attaquer ; mode 'attack' : tl = temps local de l'action (0 à 4 s).
-  const ALL = { rat: rat, crapaud: toad, hibou: owl, serpent: snake, gabriel: gabriel, roue: wheel, seraphin: seraph, cherubin: cherub, melchisedech: melchisedech, possede: possessed, affame: hungry, clairon: bugle, choriste: chorister, greffier: clerk, voix: voice };
+  const ALL = { rat: rat, crapaud: toad, hibou: owl, serpent: snake, gabriel: gabriel, roue: wheel, seraphin: seraph, cherubin: cherub, melchisedech: melchisedech, possede: possessed, affame: hungry, clairon: bugle, choriste: chorister, greffier: clerk, voix: voice, delta: delta, pendu: hanged, amoureux: lovers, papesse: popess, tablee: supper, lune: moon, justice: justice };
   window.cardNames = Object.keys(ALL);
   window.drawCard = function (name, ctx, mode, time, tl, f) {
     let P;
