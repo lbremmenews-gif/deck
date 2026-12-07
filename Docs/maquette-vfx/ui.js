@@ -101,17 +101,33 @@
     if (name !== 'none_') glyph(ctx, name, x - (value !== undefined ? (wide ? 62 : 26) * k : 0), y - 3 * k, 0.62 * k, 63);
     if (value !== undefined) text(ctx, String(value), x + (wide ? 26 : 30) * k, y - 1 * k, (wide ? 40 : 44) * k, { color: RED });
   }
-  function decor(ctx, Wd, Hd) {
+  // Décor du combat. Plus d'aplat : du papier, un soleil gravé, une ligne d'horizon à l'encre,
+  // et en bas soit un lavis de fusain ('fusain'), soit une table sombre ('table').
+  function decor(ctx, Wd, Hd, variant) {
     const r = K.rnd(71);
-    // sol des héros à gauche, nuages du Paradis à droite, un horizon à l'encre
-    const pts = [[-20, 640]]; for (let x = 0; x <= Wd * 0.56; x += 120) pts.push([x, 628 + 14 * Math.sin(x * 0.013)]); pts.push([Wd * 0.56, 740], [Wd * 0.6, Hd + 20], [-20, Hd + 20]);
-    K.shape(ctx, r, pts, YELLOW, 6);
-    K.hatch(ctx, r, 40, 690, Wd * 0.5, 700, 46, 26, 0.5);
-    for (let i = 0; i < 12; i++) { const x = 60 + i * 86 + r() * 30; K.shape(ctx, r, [[x, 640], [x + 8, 612], [x + 16, 640]], GREEN, 4); }
-    const row = (y, step, off) => { const p = [[Wd * 0.52, Hd + 20]]; for (let x = Wd * 0.52 - off; x < Wd + 60; x += step) for (let k = 0; k <= 5; k++) { const a = Math.PI + Math.PI * k / 5; p.push([x + step / 2 + Math.cos(a) * step / 2, y + Math.sin(a) * step * 0.42]); } p.push([Wd + 60, Hd + 20]); K.shape(ctx, r, p, CREAM, 6); };
-    row(690, 150, 40); K.hatch(ctx, r, Wd * 0.58, 722, Wd - 60, 722, 30, 22, 1.2); row(762, 120, 0);
     // soleil gravé au fond
     at(ctx, 995, 300, 0.8, () => { K.rays(ctx, r, 0, 0, 92, 150, 190, 28, CREAM, CREAM, 3); K.blob(ctx, r, 0, 0, 96, 96, CREAM, 5); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; K.line(ctx, r, [[Math.cos(a) * 70, Math.sin(a) * 70], [Math.cos(a) * 88, Math.sin(a) * 88]], 2.5, INK, 0); } });
+    if (variant === 'table') {
+      const pts = [[-20, 724]]; for (let x = 0; x <= Wd + 40; x += 160) pts.push([x, 722 + 5 * Math.sin(x * 0.011)]); pts.push([Wd + 20, Hd + 20], [-20, Hd + 20]);
+      K.shape(ctx, r, pts, '#1d1a23', 6);
+      K.line(ctx, r, [[30, 744], [Wd - 30, 744]], 2.5, CREAM, 2);
+      ctx.save(); ctx.globalAlpha = 0.16; ctx.strokeStyle = CREAM; ctx.lineWidth = 1.6; for (let i = 0; i < 150; i++) { const x = r() * Wd, y = 760 + r() * 320, l = 16 + r() * 30; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + l, y - l * 0.35); ctx.stroke(); } ctx.restore();
+    } else {
+      // lavis de fusain qui monte du bas
+      const g = ctx.createLinearGradient(0, 690, 0, Hd); g.addColorStop(0, 'rgba(21,19,26,0)'); g.addColorStop(0.35, 'rgba(21,19,26,0.16)'); g.addColorStop(1, 'rgba(21,19,26,0.62)');
+      ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = g; ctx.fillRect(0, 690, Wd, Hd - 690); ctx.restore();
+      ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = INK; ctx.lineCap = 'round';
+      for (let i = 0; i < 520; i++) { const y = 720 + Math.pow(r(), 0.7) * 360, x = r() * Wd, l = 20 + r() * 46; ctx.lineWidth = 1 + r() * 1.6; ctx.globalAlpha = 0.10 + 0.34 * (y - 720) / 360 * r(); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + l, y - l * 0.32); ctx.stroke(); }
+      ctx.restore();
+    }
+    // ligne d'horizon : un trait d'encre, un second plus fin, un œil au milieu
+    if (variant !== 'table') {
+      K.line(ctx, r, [[40, 700], [500, 696], [900, 702]], 4, INK, 2.5); K.line(ctx, r, [[1020, 702], [1500, 697], [1880, 701]], 4, INK, 2.5);
+      K.line(ctx, r, [[90, 712], [860, 713]], 1.8, INK, 1.5); K.line(ctx, r, [[1060, 713], [1830, 712]], 1.8, INK, 1.5);
+      K.almond(ctx, r, 960, 702, 34, 18, RED, 0, 1);
+      // ombres hachurées sous les cartes
+      K.hatch(ctx, r, 70, 664, 880, 668, 60, 22, 2.6); K.hatch(ctx, r, 1110, 668, 1730, 664, 46, 22, 2.6);
+    }
   }
 
   window.inkUI = { glyph, glyphs: Object.keys(G), cardFrame, cardFace, cardBack, energyOrb, pile, button, hpBar, badge, intent, decor, text, at, CLASS };
@@ -120,7 +136,8 @@
   window.drawCombatMock = function (ctx, paperImg, opt) {
     opt = opt || {}; const Wd = 1920, Hd = 1080;
     if (paperImg) ctx.drawImage(paperImg, 0, 0, Wd, Hd); else { ctx.fillStyle = '#eadfc4'; ctx.fillRect(0, 0, Wd, Hd); }
-    decor(ctx, Wd, Hd);
+    decor(ctx, Wd, Hd, opt.decor);
+    const dark = opt.decor === 'table', lab = dark ? CREAM : INK;
     const one = document.createElement('canvas'); one.width = 512; one.height = 800; const ox = one.getContext('2d');
     const shadow = (x, y, w, h, rot) => { ctx.save(); ctx.translate(x + w / 2 + 10, y + h / 2 + 12); ctx.rotate(rot || 0); ctx.globalAlpha = 0.28; ctx.fillStyle = INK; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.restore(); };
     const put = (name, x, y, w, rot, mode, tl) => { const h = w * 800 / 512; window.drawCard(name, ox, mode || 'idle', 0.3, tl || 0, 0); shadow(x, y, w, h, rot); ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(rot || 0); ctx.drawImage(one, -w / 2, -h / 2, w, h); ctx.restore(); return h; };
@@ -139,7 +156,7 @@
       if (i > 0) { const r = K.rnd(110 + i); K.blob(ctx, r, x + w - 8, y + 6, 17, 17, i === 3 ? CREAM : GREEN, 5); if (i !== 3) K.line(ctx, r, [[x + w - 16, y + 6], [x + w - 10, y + 13], [x + w, y - 3]], 4, CREAM, 0.5); }
     });
     // ennemis (à droite)
-    const foes = [['cherubin', 'Chérubin affamé', 52, 68, 'epee', 13, 232], ['seraphin', 'Le Séraphin', 80, 80, 'flamme', '7 ×4', 256]];
+    const foes = [['affame', 'Chérubin affamé', 52, 68, 'epee', 13, 232], ['seraphin', 'Le Séraphin', 80, 80, 'flamme', '7 ×4', 256]];
     foes.forEach((f, i) => {
       const w = f[6], x = 1120 + i * 330, y = 196 - i * 16, hh = w * 800 / 512;
       put(f[0], x, y, w, (i ? 0.02 : -0.015), i ? 'attack' : 'idle', 1.2);
@@ -188,8 +205,8 @@
 
     // énergie, pioche (à gauche), défausse et fin de tour (à droite)
     energyOrb(ctx, 150, 880, 1.0, '2/3');
-    pile(ctx, 110, 1010, 0.62, 14, 'pioche'); text(ctx, 'PIOCHE', 210, 1040, 16, { spacing: 2, align: 'left' });
-    pile(ctx, 1800, 1000, 0.62, 6, 'defausse'); text(ctx, 'DÉFAUSSE', 1716, 1040, 16, { spacing: 2, align: 'right' });
+    pile(ctx, 110, 1010, 0.62, 14, 'pioche'); text(ctx, 'PIOCHE', 210, 1040, 16, { spacing: 2, align: 'left', color: lab });
+    pile(ctx, 1800, 1000, 0.62, 6, 'defausse'); text(ctx, 'DÉFAUSSE', 1716, 1040, 16, { spacing: 2, align: 'right', color: lab });
     button(ctx, 1560, 846, 300, 84, 'FIN DU TOUR', YELLOW, 161);
     if (opt.traitor !== false) { const r = K.rnd(171); K.shape(ctx, r, [[1560, 762], [1860, 762], [1860, 824], [1560, 824]], '#45424d', 6); glyph(ctx, 'oeil', 1598, 793, 0.40, 173); text(ctx, 'POUVOIRS MAUDITS · 3', 1742, 795, 17, { color: CREAM, spacing: 2, max: 210 }); }
     // journal replié

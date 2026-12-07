@@ -34,7 +34,7 @@ Repères, sur une toile de référence de 1920 × 1080 (origine en haut à gauch
 
 | Zone | Place | Pièces |
 |---|---|---|
-| Fond | plein écran | `decor_combat` (papier, sol ocre des héros à gauche, nuages du Paradis à droite, soleil gravé) |
+| Fond | plein écran | `decor_combat` (papier, soleil gravé, table sombre sous la main à partir de y = 722 ; les libellés posés dessus sont en crème). Variante `decor_combat_fusain` : papier partout, ligne d'horizon à l'encre et lavis de fusain en bas. Loïc a refusé l'aplat ocre et les nuages de la première maquette. |
 | Bandeau | y 0 à 74 | `bandeau_haut` ; chapitre à gauche, « Combat n / n · Tour n », jauge de corruption (`picto_oeil` + barre), onglets `onglet_jaune` / `onglet_creme` (Carte, Deck, Menu) à droite |
 | Journal | x 40 à 430, y 94 à 140 | `journal_fond`, une seule ligne : le dernier événement ; un clic déplie l'historique |
 | Héros | 4 cartes de 178 de large, x = 64 + 208 × i, y = 196 (+30 une carte sur deux) | carte animée, nom au-dessus, barre de vie dessous (`barre_fond`, `barre_plein`, `barre_contour`), bouclier (`picto_bouclier` + nombre) à gauche de la barre, états en petits pictos sous la barre, `pastille_pret` / `pastille_attente` en haut à droite ; `carte_surbrillance` derrière la carte du joueur |
@@ -49,3 +49,5 @@ Repères, sur une toile de référence de 1920 × 1080 (origine en haut à gauch
 | Pouvoirs maudits | x 1560 à 1860, y 762 à 824, **traître seulement** | `bouton_sombre` + `picto_oeil` + charges |
 
 Couleurs : encre `#15131a`, crème `#efe4c8`, rouge `#c2412b`, vert `#4f7d55`, bleu `#2b4f8f`, ocre `#e0ac35`. Police : DejaVu Serif (gras pour les titres), dans `Unity/Assets/_Project/Art/Fonts`.
+
+- Bestiaire du combat à deck, dessiné et animé dans `cards.js` : `affame` (L'Affamé, XI), `clairon` (Le Clairon, XVI), `choriste` (Le Choriste, III), `greffier` (Le Greffier, VIII), `voix` (La Voix, XVIII). Planches dans `Unity/Assets/_Project/Art/Cards`, cartes fixes dans `ArtDirection/cartes`.

@@ -34,7 +34,8 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('visee_point', 48, 48, x => K.blob(x, K.rnd(151), 24, 24, 14, 14, K.RED, 4));
     mk('visee_pointe', 96, 96, x => U.at(x, 48, 56, 1, () => K.shape(x, K.rnd(151), [[0, -44], [34, 14], [0, 2], [-34, 14]], K.RED, 6)));
     const img = new Image(); img.src = paper; await img.decode();
-    mk('decor_combat', 1920, 1080, x => { x.drawImage(img, 0, 0, 1920, 1080); U.decor(x, 1920, 1080); });
+    mk('decor_combat', 1920, 1080, x => { x.drawImage(img, 0, 0, 1920, 1080); U.decor(x, 1920, 1080, 'table'); });
+    mk('decor_combat_fusain', 1920, 1080, x => { x.drawImage(img, 0, 0, 1920, 1080); U.decor(x, 1920, 1080, 'fusain'); });
     return res;
   }, paper);
   for (const k in files) fs.writeFileSync(path.join(out, k + '.png'), Buffer.from(files[k].split(',')[1], 'base64'));
