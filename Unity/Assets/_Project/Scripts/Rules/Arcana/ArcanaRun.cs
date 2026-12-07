@@ -87,7 +87,7 @@ namespace Deck.Rules.Arcana
         {
             Balance b = Catalog.Balance;
             Encounter enc = Catalog.Encounters[encounterId];
-            var k = new ArcanaCombat(Catalog, Rng);
+            var k = new ArcanaCombat(Catalog, Rng) { Dime = DimeGauge };
             foreach (HeroLoadout l in Party) { k.AddHero(l); l.FirstTurnEnergy = 0; l.VoiceDelta = 0; }
             foreach (string id in Pending.ToList())
             {
@@ -145,6 +145,7 @@ namespace Deck.Rules.Arcana
             if (!k.Won) { Outcome = RunOutcome.Possessed; return rep; }
             if (k.Boss != null) { Outcome = RunOutcome.Table; return rep; }
             rep.Gold = k.Encounter.Boss ? b.GoldBoss : k.Encounter.Elite ? b.GoldElite : b.GoldPerFight;
+            OfferTier = k.Encounter.Boss ? 2 : k.Encounter.Elite ? 1 : 0;
             for (int i = 0; i < Party.Count; i++)
             {
                 int max = k.Heroes[i].MaxHp;
@@ -244,7 +245,7 @@ namespace Deck.Rules.Arcana
         public ArcanaCombat StartFinal()
         {
             if (Possessed < 0) return StartCombat("diable");
-            var k = new ArcanaCombat(Catalog, Rng);
+            var k = new ArcanaCombat(Catalog, Rng) { Dime = DimeGauge };
             FinalSeats = new int[Party.Count];
             for (int i = 0; i < Party.Count; i++)
             {
@@ -260,25 +261,53 @@ namespace Deck.Rules.Arcana
             return k;
         }
 
-        /// Trois souvenirs proposés à un joueur. Parfois une carte d'Accord, parfois une carte louche.
-        public List<ArcanaCard> Offers(int player)
+        /// Genre du dernier combat gagné : 0 ordinaire, 1 élite, 2 boss de chapitre. Décide des chances de rareté des souvenirs.
+        public int OfferTier;
+        /// Par joueur : nombre d'écrans de souvenirs de suite sans Rare ou mieux.
+        public readonly Dictionary<int, int> Pity = new Dictionary<int, int>();
+
+        public static readonly Rarity[] Tiers = { Rarity.Commune, Rarity.PeuCommune, Rarity.Rare, Rarity.Legendaire, Rarity.Mythique };
+
+        /// Chances (pour mille) de chaque rareté pour ce joueur à ce moment, malchance comprise.
+        public int[] RarityOdds(int player, int tier)
+        {
+            Balance b = Catalog.Balance;
+            int[] odds = (int[])(tier >= 2 ? b.RarityBoss : tier == 1 ? b.RarityElite : b.RarityNormal).Clone();
+            int shift = Math.Min(odds[0], (Pity.TryGetValue(player, out int p) ? p : 0) * b.RarityPity);
+            odds[0] -= shift; odds[2] += shift;
+            return odds;
+        }
+
+        /// Trois souvenirs proposés à un joueur, tous de sa classe. Plus un souvenir est rare, plus il est dur à obtenir :
+        /// les chances dépendent du combat qu'on vient de gagner (ordinaire, élite, boss). Parfois une carte louche.
+        public List<ArcanaCard> Offers(int player) => Offers(player, OfferTier);
+
+        public List<ArcanaCard> Offers(int player, int tier)
         {
             HeroClass cls = Catalog.Classes[Party[player].ClassId];
             Balance b = Catalog.Balance;
             var offers = new List<ArcanaCard>();
             List<ArcanaCard> clean = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => !d.Louche).ToList();
             List<ArcanaCard> louche = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => d.Louche).ToList();
+            int[] odds = RarityOdds(player, tier);
+            int total = odds.Sum();
             int guard = 0;
-            while (offers.Count < b.RewardOffers && guard++ < 100)
+            while (offers.Count < b.RewardOffers && guard++ < 200)
             {
-                int roll = Rng.Next(100);
-                Rarity r = roll < 60 ? Rarity.Commune : roll < 93 ? Rarity.Rare : Rarity.Legendaire;
-                List<ArcanaCard> pool = clean.Where(d => d.Rarity == r && !offers.Contains(d)).ToList();
+                int roll = Rng.Next(total), i = 0;
+                while (i < odds.Length - 1 && roll >= odds[i]) { roll -= odds[i]; i++; }
+                List<ArcanaCard> pool = clean.Where(d => d.Rarity == Tiers[i] && !offers.Contains(d)).ToList();
                 if (pool.Count == 0) continue;
                 offers.Add(pool[Rng.Next(pool.Count)]);
             }
-            if (louche.Count > 0 && Rng.Next(100) < b.LoucheOfferPercent) offers[Rng.Next(offers.Count)] = louche[Rng.Next(louche.Count)];
-            else if (Catalog.Neutral.Count > 0 && Rng.Next(100) < b.AccordOfferPercent) offers[Rng.Next(offers.Count)] = Catalog.Cards[Catalog.Neutral[Rng.Next(Catalog.Neutral.Count)]];
+            bool good = offers.Any(d => ArcanaCombat.RarityRank(d.Rarity) >= 3);
+            Pity[player] = good ? 0 : (Pity.TryGetValue(player, out int p) ? p : 0) + 1;
+            if (louche.Count > 0 && offers.Count > 0 && Rng.Next(100) < b.LoucheOfferPercent)
+            {
+                // La carte louche prend la place du souvenir le moins rare : elle ne vole jamais un Légendaire.
+                int low = Enumerable.Range(0, offers.Count).OrderBy(q => ArcanaCombat.RarityRank(offers[q].Rarity)).First();
+                offers[low] = louche[Rng.Next(louche.Count)];
+            }
             return offers;
         }
 

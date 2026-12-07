@@ -19,6 +19,9 @@ namespace Deck.Authority
         /// <summary>Les classes, dans l'ordre des sièges par défaut.</summary>
         public static readonly string[] ClassIds = { "rat", "crapaud", "hibou", "serpent" };
 
+        /// <summary>Les indices (épreuves, Veillée, dépositions). Faux tant que leurs écrans ne sont pas faits : sinon un joueur reste bloqué devant une phase sans écran.</summary>
+        public static bool CluesEnabled = false;
+
         private readonly ArcanaGame _game;
         private readonly List<int> _players = new List<int>();
         private readonly Deck.Rules.Rng _botRng;
@@ -71,7 +74,9 @@ namespace Deck.Authority
 
         public ArcanaAuthority(ulong seed, IList<string> classIds, IList<string> names = null, bool full = true, int forcedPossessed = -1)
         {
-            _game = new ArcanaGame(Deck.Rules.Arcana.ArcanaContent.Build(), seed, full ? FlowOptions.Full() : FlowOptions.Short()) { ForcedPossessed = forcedPossessed };
+            FlowOptions opt = full ? FlowOptions.Full() : FlowOptions.Short();
+            opt.Clues = CluesEnabled;
+            _game = new ArcanaGame(Deck.Rules.Arcana.ArcanaContent.Build(), seed, opt) { ForcedPossessed = forcedPossessed };
             Lecteur = new Lecteur(unchecked((int)seed), classIds.Count);
             for (int i = 0; i < classIds.Count; i++)
             {

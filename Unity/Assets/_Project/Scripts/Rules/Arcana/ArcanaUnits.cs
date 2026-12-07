@@ -34,9 +34,22 @@ namespace Deck.Rules.Arcana
         public int Kept;
         public int Bonus;
         public bool Token;
+        /// Copie : coûte 0.
+        public bool Free;
+        /// Copie : disparaît à la fin du tour ou une fois jouée.
+        public bool Ephemeral;
+        /// Bonus de dégâts gagné pour toute la partie (Trophée).
+        public int Perm;
 
         public string Label => Def.Name + (Up ? "+" : "");
         public bool Retains => Def.Retain || (Mention != null && Mention.Kind == MentionKind.Veilleuse);
+    }
+
+    /// Un cierge du Hibou. Kind : 0 rouge (frappe), 1 blanc (protège), 2 noir (grossit, puis explose quand on le souffle).
+    public sealed class Candle
+    {
+        public int Kind;
+        public int Charge;
     }
 
     public abstract class Fighter
@@ -72,6 +85,8 @@ namespace Deck.Rules.Arcana
         public bool Taunt;
         /// La Porte : ce tour, les alliés ne peuvent rien jouer sur lui.
         public bool Sealed;
+        /// L'Éclusier l'a mis de l'autre côté : au prochain tour, il sera séparé de ses alliés.
+        public bool Isolated;
         /// La Moufle : ce tour, le coup qui le ferait tomber va à celui qui lui tient la main.
         public int HeldBy = -1;
         /// Neuf Heures : les cartes coupées, retirées du deck pour le reste de la partie.
@@ -83,6 +98,15 @@ namespace Deck.Rules.Arcana
         public bool AttackedThisTurn;
         public int CardsPlayed;
         public int AttacksPlayed;
+        /// La Forge : ce que L'Épée a gagné pendant ce combat.
+        public int Forge;
+        /// Bis : nombre de prochaines cartes jouées deux fois ce tour.
+        public int EchoNext;
+        /// Cartes créées dans sa main ce tour (Babioles, copies).
+        public int CreatedThisTurn;
+        /// Les cierges allumés, du plus ancien au plus récent, et la Flamme qui les renforce.
+        public readonly List<Candle> Candles = new List<Candle>();
+        public int Flame;
 
         public int Power(PassiveKind k)
         {
@@ -108,6 +132,20 @@ namespace Deck.Rules.Arcana
         public bool Enraged;
         public int ExposedBy = -1;
         public int RelayBy = -1;
+        // ----- État des règles propres aux anges (ArcanaTraits.cs) -----
+        /// Compteur lisible par la table : yeux ouverts, tours avant la fauche...
+        public int Counter;
+        /// Face ou posture du tour (Pendu à l'envers, face du Vivant, Lune noire).
+        public int Mode;
+        /// Le héros lié à cet ange (son reflet, son préféré). -1 : personne.
+        public int Bound = -1;
+        public bool Awake;
+        public bool HitThisRound;
+        public int HpAtRoundStart;
+        public int BigHit;
+        public int BigHitBy = -1;
+        public int SummonsDone;
+        public readonly Dictionary<int, int> DamageBy = new Dictionary<int, int>();
     }
 
     public sealed class HeroLoadout

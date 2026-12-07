@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Deck.Authority;
@@ -61,7 +62,8 @@ namespace Deck.Net
             _ui.CinematicFinished += () => _dirty = true;
             _ui.SetVisible(false);
             BuildCanvas();
-            if (_autoRole == null) BuildTitle();
+            BuildTitle();
+            if (_autoRole != null) _title.SetVisible(false);
 
             NetworkManager nm = NetworkManager.Singleton;
             nm.OnServerStarted += SpawnTable;
@@ -82,7 +84,10 @@ namespace Deck.Net
             _title = gameObject.AddComponent<TitleMenu>();
             _title.Build(uiCamera, art);
             _title.SoloChosen += (full, cls) => { GameLaunch.Solo(full, cls); SceneManager.LoadScene(localTestScene); };
-            if (Deck.UI.SoloTest.DirFromArgs() != null || Deck.UI.ClickTest.DirFromArgs() != null) { GameLaunch.Solo(false, Deck.UI.SoloTest.SoloClass); SceneManager.LoadScene(localTestScene); }
+            _title.TablePick += cls => _table?.RequestClass(cls);
+            _title.TableReady += r => _table?.RequestReady(r);
+            _title.TableLeave += () => { _title.EndTable(); _ = Leave("", false); };
+            if (_autoRole == null && (Deck.UI.SoloTest.DirFromArgs() != null || Deck.UI.ClickTest.DirFromArgs() != null)) { GameLaunch.Solo(false, Deck.UI.SoloTest.SoloClass); SceneManager.LoadScene(localTestScene); }
             _title.CreateTable += () => { _title.SetVisible(false); _ = CreateGame(); };
             _title.JoinTable += () => { _title.SetVisible(false); SetScreen(Screen.Home, "", false); };
             string shots = TitleMenu.ShotsDirFromArgs();
@@ -171,6 +176,7 @@ namespace Deck.Net
             _table = null;
             _code = "";
             _leaving = false;
+            _title?.EndTable();
             _ui.ResetForNewGame();
             _ui.SetVisible(false);
             SetScreen(Screen.Home, why, error);
@@ -201,6 +207,7 @@ namespace Deck.Net
             if (_table == null && NetTable.Instance != null)
             {
                 _table = NetTable.Instance;
+                if (_autoRole != null) _table.FullGame = false; // auto-test : partie courte
                 _table.Changed += () => { _viewVersion++; _dirty = true; };
                 _table.Notice += t => { _message = t; _messageIsError = true; _dirty = true; if (_screen == Screen.Game) _ui.SetStatus(t, true); Debug.Log("[AUTOTEST] message : " + t); };
                 _dirty = true;
@@ -246,6 +253,7 @@ namespace Deck.Net
             _codeField = null;
             if (_screen == Screen.Game) { DrawGame(); return; }
             _ui.SetVisible(false);
+            if (_screen == Screen.Lobby && _title != null && _table != null) { _title.ShowTable(_code, TableSeats(), _messageIsError ? _message : ""); return; }
 
             RectTransform box = UiKit.Panel("Cadre", _panel, UiKit.PanelColor);
             UiKit.Anchor(box, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-440, -400), new Vector2(440, 400));
@@ -327,6 +335,15 @@ namespace Deck.Net
             UiKit.Button(box, "Quitter", () => _ = Leave("", false), true, false, 48, 20);
         }
 
+        private List<TitleMenu.TableSeatInfo> TableSeats()
+        {
+            var list = new List<TitleMenu.TableSeatInfo>();
+            ulong me = NetworkManager.Singleton.LocalClientId;
+            foreach (LobbySeat s in _table.Lobby.seats.OrderBy(x => x.seat))
+                list.Add(new TitleMenu.TableSeatInfo { label = "Joueur " + (s.seat + 1) + (s.clientId == (long)NetworkManager.ServerClientId ? " · hôte" : ""), cls = s.classId, ready = s.ready, me = s.clientId == (long)me });
+            return list;
+        }
+
         private void StartGame()
         {
             if (_table == null) return;
@@ -336,6 +353,7 @@ namespace Deck.Net
 
         private void DrawGame()
         {
+            if (_title != null && _title.TableMode) { _title.EndTable(); _title.SetVisible(false); }
             _ui.SetVisible(true);
             LobbySeat mine = _table.Lobby.SeatOf(NetworkManager.Singleton.LocalClientId);
             var seats = new GreyboxUI.SeatBarInfo
@@ -363,6 +381,7 @@ namespace Deck.Net
                 else if (a[i] == "-deck-codefile") _codeFile = a[i + 1];
                 else if (a[i] == "-deck-class") _autoClass = a[i + 1];
                 else if (a[i] == "-deck-players") int.TryParse(a[i + 1], out _autoPlayers);
+                else if (a[i] == "-deck-tableshot") _tableShot = a[i + 1];
             }
         }
 
@@ -384,12 +403,19 @@ namespace Deck.Net
                 if (mine == null) return;
                 if (string.IsNullOrEmpty(mine.classId))
                 {
-                    string want = _autoClass ?? GameAuthority.ClassIds.FirstOrDefault(c => !_table.Lobby.ClassTaken(c, me));
+                    string want = _autoClass ?? ArcanaAuthority.ClassIds.FirstOrDefault(c => !_table.Lobby.ClassTaken(c, me));
                     if (want != null) _table.RequestClass(want);
                     _autoNext = Time.time + 1f;
                     return;
                 }
-                if (NetworkManager.Singleton.IsServer && _table.Lobby.seats.Count >= _autoPlayers && _table.Lobby.CanStart) StartGame();
+                if (_table.Lobby.seats.Count < _autoPlayers || mine.ready) return;
+                if (NetworkManager.Singleton.IsServer)
+                {
+                    if (!_table.Lobby.CanStart) return;
+                    if (_tableShot != null && !_tableShotDone) { _tableShotDone = true; StartCoroutine(TableShot(_tableShot)); _autoNext = Time.time + 2.5f; return; }
+                }
+                _table.RequestReady(true);
+                _autoNext = Time.time + 1f;
                 return;
             }
 
@@ -398,7 +424,7 @@ namespace Deck.Net
             CheckSecrets(v);
             if (v.over)
             {
-                Debug.Log("[AUTOTEST] FIN : " + v.winner + " · siège " + v.playerId + " (" + v.className + ")" + (v.isTraitor ? " · c'était moi le traître" : "") +
+                Debug.Log("[AUTOTEST] FIN : " + v.winner + " · siège " + v.playerId + " (" + v.className + ")" + (_autoWasPossessed ? " · j'ai été possédé" : " · loyal toute la partie") + " · lignes privées reçues " + _autoPrivate + " · " + (v.hasFlow && v.flow != null ? v.flow.over.title : "") +
                           " · intentions envoyées " + _autoSent + " · lignes de journal reçues " + _table.MyLog.Count +
                           " · fuite de secret détectée : " + (_autoLeakSeen ? "OUI" : "non"));
                 _autoQuitAt = Time.time + (NetworkManager.Singleton.IsServer ? 6f : 2f);
@@ -407,7 +433,7 @@ namespace Deck.Net
             if (_viewVersion == _lastViewSeen && Time.time - _lastSendAt < 2f) return; // attendre la réponse de l'hôte
             if (v.isTraitor) _ui.MarkRevealSeen(v.playerId);
             Deck.Rules.Flow.FlowIntent fi = v.hasFlow ? Deck.Rules.Flow.FlowBot.Act(v.flow, new Deck.Rules.Rng((ulong)(_autoSent * 7919 + v.playerId + 1))) : null;
-            PlayerIntent intent = fi == null ? null : PlayerIntent.Flow(v.playerId, fi.Kind, fi.a, fi.b, fi.c);
+            PlayerIntent intent = fi == null ? null : fi.Kind == Deck.Rules.Flow.IntentKind.MapDraw && fi.pts != null ? PlayerIntent.MapDraw(v.playerId, fi.pts) : PlayerIntent.Flow(v.playerId, fi.Kind, fi.a, fi.b, fi.c);
             if (intent == null) return;
             _lastViewSeen = _viewVersion;
             _lastSendAt = Time.time;
@@ -418,11 +444,49 @@ namespace Deck.Net
         /// <summary>Contrôle côté joueur : un loyal ne doit jamais voir de pouvoirs, d'objectifs ni l'annonce du traître.</summary>
         private void CheckSecrets(PlayerView v)
         {
-            if (v.isTraitor || v.over) return;
-            bool leak = v.powers.Count > 0 || v.traitorCharges > 0 || v.canUsePower
-                        || _table.MyLog.Any(l => l.text.Contains("Tu es le traître") || l.text.StartsWith("Objectif") || l.text.Contains("Le traître est"));
-            if (leak && !_autoLeakSeen) Debug.Log("[AUTOTEST] FUITE : un loyal voit une information du traître");
-            _autoLeakSeen |= leak;
+            if (v.over || !v.hasFlow || v.flow == null) return;
+            var f = v.flow;
+            // Les lignes arrivées depuis le dernier contrôle : les lignes privées de quelqu'un d'autre n'ont rien à faire ici.
+            var fresh = _table.MyLog.Skip(_logChecked).ToList();
+            _logChecked = _table.MyLog.Count;
+            foreach (EventLine l in fresh) if (l.kind == "souffle" || l.kind == "souvenir_interdit") _autoPrivate++;
+            if (f.possessed) { _autoWasPossessed = true; return; }
+            string why = null;
+            if (f.secret != null && (f.secret.active || f.secret.objectiveName.Length > 0 || f.secret.shop.Count > 0 || f.secret.seals.Count > 0)) why = "l'onglet du possédé";
+            else if (v.powers.Count > 0 || v.traitorCharges > 0 || v.canUsePower) why = "les voix du possédé";
+            else if (fresh.Any(l => (l.kind == "possession" && l.key == "possession_traitre") || l.kind == "objectif" || (l.kind == "dime" && l.text.StartsWith("Tu paies")))) why = "une ligne privée du possédé";
+            else if (f.combat != null && f.combat.bossHand.Count > 0) why = "la main de Melchisédech";
+            if (why != null && !_autoLeakSeen) Debug.Log("[AUTOTEST] FUITE : un loyal reçoit " + why);
+            _autoLeakSeen |= why != null;
+        }
+
+        private int _logChecked, _autoPrivate;
+        private bool _autoWasPossessed, _tableShotDone;
+        private string _tableShot;
+
+        /// <summary>Capture de la table (rendu de la caméra du jeu, rien d'autre).</summary>
+        private System.Collections.IEnumerator TableShot(string path)
+        {
+            yield return new WaitForSecondsRealtime(1.2f);
+            yield return new WaitForEndOfFrame();
+            Camera cam = uiCamera;
+            var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            float aspect = cam.aspect;
+            cam.targetTexture = rt;
+            cam.aspect = 16f / 9f;
+            Canvas.ForceUpdateCanvases();
+            cam.Render();
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            cam.targetTexture = null;
+            cam.aspect = aspect;
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Destroy(rt);
+            Destroy(tex);
+            Debug.Log("[AUTOTEST] capture de la table : " + path);
         }
     }
 }

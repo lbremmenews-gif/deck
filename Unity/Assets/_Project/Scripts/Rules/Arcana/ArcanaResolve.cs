@@ -10,11 +10,12 @@ namespace Deck.Rules.Arcana
         private void MonsterTurn()
         {
             Emit(AEvent.MonsterTurn, text: "Les anges agissent.");
+            TraitBeforeMonsters();
             foreach (FoeUnit f in AliveFoes.ToList())
             {
-                if (Over) return;
+                if (Over) { SpotHero = -1; return; }
                 if (!f.Alive) continue;
-                f.Armor = 0;
+                if (!Is(f, Trait.Empaille) && !Is(f, Trait.Politesse)) f.Armor = 0;
                 if (f.Stunned)
                 {
                     f.Stunned = false;
@@ -22,13 +23,16 @@ namespace Deck.Rules.Arcana
                     continue;
                 }
                 if (Boss != null && Boss.Unit == f) { BossResolve(); continue; }
+                if (!TraitBeforeMove(f) || !f.Alive || Over) continue;
                 DoMove(f, f.Intent, f.IntentTarget);
             }
+            SpotHero = -1;
         }
 
         private void DoMove(FoeUnit f, Move m, int targetId)
         {
             if (m == null) return;
+            if (TraitMove(f, m, targetId)) return;
             switch (m.Op)
             {
                 case MoveOp.Attack:
@@ -41,9 +45,12 @@ namespace Deck.Rules.Arcana
                         }
                         HeroUnit t = Hero(targetId);
                         HeroUnit taunt = AliveHeroes.FirstOrDefault(h => h.Taunt);
+                        int ruled = TraitTarget(f);
+                        if (ruled >= 0) t = Hero(ruled);
                         if (taunt != null) t = taunt;
                         if (t == null || !t.Alive) t = AliveHeroes.OrderBy(_ => Rng.Next(1000)).FirstOrDefault();
-                        for (int i = 0; i < m.Hits && t != null && t.Alive && f.Alive; i++) HitHero(f, t, FoeHit(f, m.Amount));
+                        int pct = TraitAttackPercent(f, t);
+                        for (int i = 0; i < m.Hits && t != null && t.Alive && f.Alive; i++) HitHero(f, t, FoeHit(f, m.Amount) * pct / 100);
                         break;
                     }
                 case MoveOp.AttackAll:
@@ -151,6 +158,9 @@ namespace Deck.Rules.Arcana
                 text: f.Name + " frappe " + t.Name + " : " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
             int thorns = t.Thorns + t.TempThorns;
             if (thorns > 0) LoseHp(f, thorns, "verrues", f.Name + " se pique : " + thorns + ".");
+            TraitOnHeroHurt(f, t, dealt);
+            int ranc = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForce) : 0;
+            if (ranc > 0) { t.Force += ranc; Emit(AEvent.Buffed, actor: t.Id, target: t.Id, amount: ranc, vfx: "force", text: t.Name + " gagne " + ranc + " Force (Rancune)."); }
             if (!t.Alive) Down(t);
         }
 
@@ -160,7 +170,15 @@ namespace Deck.Rules.Arcana
         {
             HeroUnit h = Hero(heroId);
             if (Over || Announcing || h == null || !h.Possessed || h.Voices <= 0 || !h.Alive) return false;
+            if (VoiceShieldRound == Round)
+            {
+                h.Voices--;
+                Emit(AEvent.Voice, vfx: "silence_rangs", text: "Une Voix s'est levée. Le silence l'a couverte.");
+                Emit(AEvent.Voice, actor: h.Id, amount: h.Voices, text: "Ta voix n'a pas porté. Il t'en reste " + h.Voices + ".", vis: Visibility.Private, forPlayer: h.Id);
+                return true;
+            }
             if (!DoVoice(op, targetId)) return false;
+            TraitOnVoice(op, targetId);
             h.Voices--;
             Emit(AEvent.Voice, actor: h.Id, amount: h.Voices, text: "Ta voix a porté. Il t'en reste " + h.Voices + ".", vis: Visibility.Private, forPlayer: h.Id);
             return true;
@@ -174,7 +192,7 @@ namespace Deck.Rules.Arcana
                 ShadowOp op = ops[Rng.Next(ops.Length)];
                 bool onFoe = op == ShadowOp.Murmure || op == ShadowOp.Dissonance || op == ShadowOp.FauxPas;
                 int target = onFoe ? (RandomFoe()?.Id ?? -1) : AliveHeroes.OrderBy(_ => Rng.Next(1000)).Select(x => x.Id).FirstOrDefault();
-                if (DoVoice(op, target)) return;
+                if (DoVoice(op, target)) { TraitOnVoice(op, target); return; }
             }
         }
 
@@ -229,14 +247,16 @@ namespace Deck.Rules.Arcana
                 {
                     Id = h.Id, Name = h.Name, ClassId = h.Class.Id, Hp = h.Hp, MaxHp = h.MaxHp, Armor = h.Armor, Energy = h.Energy,
                     Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
-                    DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count
+                    DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count,
+                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h),
+                    Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
                 };
                 if (h.Id == player)
                 {
                     hv.Hand = h.Hand.Select(c => new CardView
                     {
                         Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), Text = ArcanaText.Describe(this, h, c),
-                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended, Aim = c.Def.Aim,
+                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap), Aim = c.Def.Aim,
                         ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up,
                         MainOp = c.Def.Effects.Count > 0 ? c.Def.Effects[0].Op.ToString() : c.Def.Kind.ToString()
                     }).ToList();
@@ -252,8 +272,9 @@ namespace Deck.Rules.Arcana
                 {
                     Id = f.Id, Name = f.Name, FoeId = f.Def.Id, Hp = f.Hp, MaxHp = f.MaxHp, Armor = f.Armor, Marks = (int[])f.Marks.Clone(), Weak = f.Weak, Force = f.Force,
                     Stunned = f.Stunned, PlayedBySomeone = Boss != null && Boss.Unit == f,
-                    Intent = f.Alive && (!f.Def.HiddenIntent || sees) ? IntentText(f) : (f.Alive ? "?" : ""),
-                    IntentTarget = !f.Def.HiddenIntent || sees ? f.IntentTarget : -1
+                    RuleName = f.Def.RuleName, Rule = f.Def.Rule, RuleState = TraitState(f), Bound = f.Bound,
+                    Intent = f.Alive && (!IsHidden(f) || sees) ? IntentText(f) : (f.Alive ? "?" : ""),
+                    IntentTarget = !IsHidden(f) || sees ? f.IntentTarget : -1
                 };
                 if (f.Alive && Boss != null && Boss.Unit == f)
                 {
@@ -265,9 +286,9 @@ namespace Deck.Rules.Arcana
                 }
                 else if (f.Alive && f.Intent != null)
                 {
-                    fv.Intents.Add(f.Def.HiddenIntent && !sees
+                    fv.Intents.Add(IsHidden(f) && !sees
                         ? new IntentView { Hidden = true, Kind = "Inconnue", Target = -1, Text = "?" }
-                        : new IntentView { Kind = f.Intent.Op.ToString(), Amount = f.Intent.IsAttack ? IntentDamage(f) : f.Intent.Amount, Hits = f.Intent.Hits, Target = f.IntentTarget, Text = IntentText(f), Hidden = f.Def.HiddenIntent });
+                        : new IntentView { Kind = f.Intent.Op.ToString(), Amount = f.Intent.IsAttack ? IntentDamage(f) : f.Intent.Amount, Hits = f.Intent.Hits, Target = f.IntentTarget, Text = IntentText(f), Hidden = IsHidden(f) });
                 }
                 v.Foes.Add(fv);
             }
@@ -316,6 +337,8 @@ namespace Deck.Rules.Arcana
         public int Id; public string Name; public string ClassId; public int Hp; public int MaxHp; public int Armor; public int Energy; public int Force;
         public bool Ended; public int HandCount; public int DrawCount; public int DiscardCount; public int ExhaustCount;
         public bool Possessed; public int Voices;
+        /// La Forge (bonus de L'Épée), la Flamme et les cierges allumés (0 rouge, 1 blanc, 2 noir ; charge du noir). Publics.
+        public int Forge; public int Flame; public int CandleSlots; public List<int> Candles = new List<int>(); public List<int> CandleCharges = new List<int>();
         public List<CardView> Hand;
     }
 
@@ -331,6 +354,10 @@ namespace Deck.Rules.Arcana
         public bool Stunned; public bool PlayedBySomeone;
         public string Intent; public int IntentTarget;
         public List<IntentView> Intents = new List<IntentView>();
+        /// La règle propre à cet ange : son nom, sa phrase, et son état ce tour (« Yeux ouverts : 3 »). Vide s'il n'en a pas.
+        public string RuleName; public string Rule; public string RuleState;
+        /// Le héros lié à cet ange (son reflet, son préféré), -1 sinon.
+        public int Bound = -1;
     }
 
     public static class ArcanaText

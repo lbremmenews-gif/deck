@@ -257,6 +257,8 @@ Les onze événements codés sont dans `Catalog.Events` : balance, arc, champ, t
 
 ## 9. Le tribunal
 
+> Depuis le 7 décembre, le tribunal est précédé d'une épreuve, de la Veillée et des dépositions : voir `Docs/INDICES.md` (miettes, fiches de la Taupe, registre).
+
 À chaque passage au Carole Hotel, la table tient tribunal.
 
 - Chacun écrit en secret le nom de celui qu'il croit possédé, ou s'abstient. On ne peut pas voter contre soi.

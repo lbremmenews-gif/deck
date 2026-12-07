@@ -12,7 +12,9 @@ namespace Deck.Rules.Arcana
 
     public enum CardKind { Attaque, Parade, Pouvoir, Malediction }
 
-    public enum Rarity { Depart, Commune, Rare, Legendaire, Jeton, Interdit }
+    /// Cinq niveaux de souvenirs : Commune, PeuCommune, Rare, Legendaire, Mythique. Plus c'est rare, plus c'est dur à obtenir.
+    /// (Les nouvelles valeurs sont à la fin pour ne pas déplacer les anciennes.)
+    public enum Rarity { Depart, Commune, Rare, Legendaire, Jeton, Interdit, PeuCommune, Mythique }
 
     public enum Op
     {
@@ -22,14 +24,18 @@ namespace Deck.Rules.Arcana
         DrawNext, EnergyNext, DrawLessNext, CashGage, ClearMarksAll, HealWoundedAny, LoseArmor, Revive, Pass,
         BurnExplode, LoseHp,
         /// Les quatre souvenirs interdits : La Porte, La Moufle, La Cloche, Neuf Heures.
-        Seal, HoldHand, Bell, HalveHp, CutCard
+        Seal, HoldHand, Bell, HalveHp, CutCard,
+        /// Refonte : la Forge du Crapaud, le Double du Rat, les Cierges du Hibou, le Sang du Serpent, cartes d'équipe.
+        Forge, Recall, EchoNext, CopyPick, CopyAllyLast, CopyHand, GiveCard, Light, Blow, CandlesAct, Flame,
+        Drain, ExhaustCurses, TakeCurses, VoiceShield
     }
 
     /// Ce qui s'ajoute au montant d'un effet : Amount + Per × (ce que compte Scale).
     public enum Scale
     {
         None, Armor, MarkOnTarget, AttacksPlayed, ExhaustPile, OthersHitTarget, GageOnTarget, Kept, Counted,
-        DoubleIfMarked
+        DoubleIfMarked,
+        Forge, CreatedThisTurn, MissingHp, AlliesEnded, SuitsOnTarget, Dime
     }
 
     public enum CostRule { None, PerAllyAttacker, PerExhaustAnyone, PerKept }
@@ -39,7 +45,11 @@ namespace Deck.Rules.Arcana
         None, KeepArmorHalf, KeepArmor, TurnBabiole, DrawOnFirstExhaust, RevealIntents, OnArmorGainDamage,
         ShareArmorHalf, BabioleBonus, ArmorPerCardPlayed, BabioleAoe, DamagePerCardPlayed, ArmorOnAllyCard,
         EndTurnArmorPerHandCard, NoDiscard, WoundedArmorTurn, ArmorOnExhaust, DrawOnExhaust, TurnBurnAll,
-        FirstCardTwice
+        FirstCardTwice,
+        SwordGash, SwordAoe, SwordTwice, SwordFree, TurnForge, HeavyArmor, HurtForce,
+        CreateArmor, DrawDamage, ZeroTwice, KeepEnergy,
+        CandleSlot, CandleOnKept, EternalCandles,
+        BleedForce, LowHpEnergy, ExhaustDamageAll, BurnNoDecay
     }
 
     public sealed class Fx
@@ -56,6 +66,10 @@ namespace Deck.Rules.Arcana
         public bool NoUp;
         public int Div = 1;
         public bool IfExhausted;
+        /// Ne s'applique que si aucun AUTRE joueur n'a encore joué de carte ce tour.
+        public bool IfFirst;
+        /// Couleur du cierge (0 rouge, 1 blanc, 2 noir) pour Op.Light.
+        public int Candle;
     }
 
     public sealed class ArcanaCard
@@ -78,6 +92,14 @@ namespace Deck.Rules.Arcana
         public bool Accord;
         public bool UpCost;
         public int EndTurnHpLoss;
+        /// Éphémère : si elle est encore en main à la fin du tour, elle est Muée.
+        public bool Ethereal;
+        /// Fond du sac : jouable seulement quand la pioche est vide.
+        public bool NeedsEmptyDraw;
+        /// Trophée : gagne ce bonus de dégâts pour toute la partie chaque fois qu'elle achève un ennemi.
+        public int KillGrow;
+        /// Ce que fait le héros sur l'illustration, en une ligne (pour le fil qui dessine).
+        public string Scene;
         public string Archetype;
         public string Vfx;
         public List<Fx> Effects = new List<Fx>();
@@ -96,7 +118,9 @@ namespace Deck.Rules.Arcana
         public bool Louche;
     }
 
-    public enum MoveOp { Attack, AttackAll, Armor, Purge, HealAllies, Jam, JamAll, Shadow, Strengthen, Stigma, Numb, Dissonance, NumbAll }
+    public enum MoveOp { Attack, AttackAll, Armor, Purge, HealAllies, Jam, JamAll, Shadow, Strengthen, Stigma, Numb, Dissonance, NumbAll,
+        /// Coups propres à certains anges (ArcanaTraits.cs).
+        Wait, Isolate, Spotlight, Stamp, Erase, Ember, Summon }
 
     public enum ShadowOp { Murmure, Grippe, Dissonance, FauxPas, Malefice }
 
@@ -105,6 +129,8 @@ namespace Deck.Rules.Arcana
         public MoveOp Op;
         public int Amount;
         public int Hits = 1;
+        /// Pour Summon : l'ange appelé.
+        public string FoeId;
 
         public bool IsAttack => Op == MoveOp.Attack || Op == MoveOp.AttackAll;
     }
@@ -120,6 +146,16 @@ namespace Deck.Rules.Arcana
         public List<Move> Pattern = new List<Move>();
         public int EnrageBelowPercent;
         public List<Move> EnragePattern = new List<Move>();
+        /// La règle propre à cet ange (ArcanaTraits.cs) : son nom et sa phrase, montrés à toute la table.
+        public Trait Trait;
+        public int TraitValue;
+        public string RuleName;
+        public string Rule;
+        /// Renforts : à chaque palier de PV perdus (en %), cet ange en appelle d'autres. SummonOnce : un seul palier.
+        public int SummonEveryPercent;
+        public string SummonId;
+        public int SummonCount = 1;
+        public bool SummonOnce;
     }
 
     /// Une carte de Melchisédech, quand c'est le possédé qui le joue au combat final.
@@ -197,6 +233,8 @@ namespace Deck.Rules.Arcana
         /// Difficulté du chapitre, appliquée aux PV et aux dégâts des anges de cette rencontre.
         public int HpPercent = 100;
         public int DamagePercent = 100;
+        /// Le décor propre à ce combat : ce qu'on voit derrière (une phrase), dessiné dans Docs/maquette-vfx/decors.js.
+        public string Backdrop;
         public List<string> Foes = new List<string>();
     }
 
@@ -204,6 +242,25 @@ namespace Deck.Rules.Arcana
     {
         public int HandSize = 5;
         public int MaxHand = 10;
+        /// Plafond de la jauge de Dîme lue par les cartes (Denier du Culte).
+        public int DimeScaleCap = 8;
+        /// La Forge : dégâts de L'Épée avant tout coup de marteau.
+        public int SwordDamage = 8;
+        /// Les Cierges : emplacements, effets de fin de tour, facteur du souffle.
+        public int CandleSlots = 3;
+        public int RedCandle = 4;
+        public int WhiteCandle = 3;
+        public int WhiteCandleHeal = 4;
+        public int BlackCandleStart = 6;
+        public int BlackCandleGrow = 4;
+        public int BlowFactor = 2;
+        /// Chances d'un souvenir par niveau de rareté (Commune, Peu commune, Rare, Légendaire, Mythique), en pour mille.
+        /// Une ligne par genre de combat : ordinaire, élite, boss de chapitre.
+        public int[] RarityNormal = { 560, 310, 105, 22, 3 };
+        public int[] RarityElite = { 360, 370, 200, 60, 10 };
+        public int[] RarityBoss = { 0, 300, 450, 200, 50 };
+        /// La malchance s'use : chaque écran de souvenirs sans Rare ou mieux ajoute ceci (pour mille) au Rare, pris sur le Commun.
+        public int RarityPity = 40;
         public int Energy = 3;
         public int RewardOffers = 3;
         public int LoucheOfferPercent = 22;
@@ -233,8 +290,8 @@ namespace Deck.Rules.Arcana
         public int WeakPercent = 25;
         public int[] HpByPlayers = { 0, 28, 46, 72, 100 };
         public int[] DamageByPlayers = { 0, 60, 72, 88, 100 };
-        public int FoeHpPercent = 100;
-        public int FoeDamagePercent = 100;
+        public int FoeHpPercent = 110;
+        public int FoeDamagePercent = 108;
         public int MurmureArmor = 10;
         public int FauxPasForce = 2;
         public int HealAfterFightPercent = 15;
@@ -276,7 +333,7 @@ namespace Deck.Rules.Arcana
         public int CrownArmor = 25;
         /// Difficulté par chapitre (index 1 à 6) : les héros grossissent, les anges aussi.
         public int[] ChapterHp = { 100, 85, 104, 124, 142, 158, 172 };
-        public int[] ChapterDamage = { 100, 92, 96, 100, 103, 106, 109 };
+        public int[] ChapterDamage = { 100, 84, 85, 86, 86, 86, 86 };
         /// Melchisédech tenu par le possédé, au bout des six chapitres : sa difficulté propre.
         public int FinalLongHpPercent = 108;
         public int FinalLongDamagePercent = 100;
