@@ -74,9 +74,11 @@ namespace Deck.Rules.Flow
         public int StartGold = 30;
         /// Graduation de la jauge publique de Dîme (elle n'a pas de plafond dans les règles : la vue l'agrandit si elle déborde).
         public int DimeMax = 36;
+        /// Un événement unique pas encore sorti (Le Fez) a une chance sur UniqueOdds de passer devant le tirage ordinaire. 0 : tirage ordinaire seulement.
+        public int UniqueOdds = 3;
 
         public static FlowOptions Full() => new FlowOptions();
-        public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, TribunalAtEveryHotel = true, ChapterEncounters = false, DimeMax = 12 };
+        public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, TribunalAtEveryHotel = true, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2 };
     }
 
     public sealed class ChapterDef
@@ -142,6 +144,7 @@ namespace Deck.Rules.Flow
         public int maxHp;
         public int deckCount;
         public bool ready;         // a fini ce que la phase lui demande (vote, souvenir, hôtel, bulletin)
+        public bool fez;           // porte le Fez (visible de tous, jusqu'à la fin de la partie)
     }
 
     [Serializable]
@@ -392,6 +395,7 @@ namespace Deck.Rules.Flow
         public int hp;
         public int maxHp;
         public string classId = "";
+        public int fez = -1;              // le siège qui porte le Fez (-1 : personne). Public. Au combat final, s'il vaut combat.bossPlayer, le fez est sur Melchisédech.
         public bool voiceChat;            // le vocal de groupe est ouvert pendant cette phase
         public string music = "";         // quelle musique jouer : carte_<chapitre>, combat_<chapitre>, elite, boss_<chapitre>, final, evenement, hotel, tribunal, fin_restes, fin_melchisedech
         public NoticeV notice = new NoticeV();

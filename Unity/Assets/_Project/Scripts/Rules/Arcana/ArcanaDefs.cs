@@ -96,7 +96,7 @@ namespace Deck.Rules.Arcana
         public bool Louche;
     }
 
-    public enum MoveOp { Attack, AttackAll, Armor, Purge, HealAllies, Jam, JamAll, Shadow, Strengthen, Stigma, Numb, Dissonance }
+    public enum MoveOp { Attack, AttackAll, Armor, Purge, HealAllies, Jam, JamAll, Shadow, Strengthen, Stigma, Numb, Dissonance, NumbAll }
 
     public enum ShadowOp { Murmure, Grippe, Dissonance, FauxPas, Malefice }
 
@@ -211,6 +211,16 @@ namespace Deck.Rules.Arcana
         public int ArcaneDamagePerMark = 2;
         public int ArcaneHeal = 4;
         public int ArcaneWeakTurns = 2;
+        /// Le Fez (événement unique). Porté par un loyal au combat final : chaque héros a FezTableEnergy énergie et
+        /// FezTableDraw carte de plus au premier tour, récupère FezTableHeal PV en entrant, et le porteur lit les cartes face cachée.
+        /// Porté par celui qui tient Melchisédech : FezBossCards copies de FezBossCard dans son deck, FezBossEnergy énergie de plus au premier tour et FezBossHpPercent % de PV en plus (le mauvais côté pèse plus lourd, exprès).
+        public int FezTableEnergy = 1;
+        public int FezTableDraw = 1;
+        public int FezTableHeal = 0;
+        public string FezBossCard = "poignee";
+        public int FezBossCards = 2;
+        public int FezBossEnergy = 1;
+        public int FezBossHpPercent = 20;
         /// Quand un ange meurt, ses Présages sautent sur l'ange vivant le plus marqué.
         public bool MarksJumpOnDeath = true;
         /// Un ange ordinaire qui « efface les Présages » n'en efface que cette part (les boss effacent tout).

@@ -25,6 +25,13 @@ namespace Deck.Rules.Arcana
         public int FirstTurnEnergy;
         public int ExtraDraw;
         public int ArcaneShields;
+        /// Le Fez porté par un loyal : ce que la table reçoit, et qui le porte (joueur de la partie, puis héros du combat).
+        public int TableEnergy;
+        public int TableDraw;
+        public int TableHeal;
+        public int FezPlayer = -1;
+        public int FezHero = -1;
+        public List<string> TableNotes = new List<string>();
         public List<string> Escort = new List<string>();
         public List<string> ExtraCards = new List<string>();
         /// D'où viennent les bonus, en clair (pour l'écran du possédé et la révélation finale).
@@ -81,6 +88,14 @@ namespace Deck.Rules.Arcana
             PrepareHeroes();
             Emit(AEvent.CombatStarted, text: Encounter.Name);
             foreach (string note in bl.Notes) Emit(AEvent.Buffed, target: unit.Id, vfx: "sceau", text: note);
+            foreach (HeroUnit h in Heroes)
+            {
+                h.EnergyNext += bl.TableEnergy; h.DrawNext += bl.TableDraw;
+                if (bl.TableHeal > 0 && h.Alive) h.Hp = Math.Min(h.MaxHp, h.Hp + bl.TableHeal);
+            }
+            HeroUnit fez = Hero(bl.FezHero);
+            if (fez != null) { fez.Powers.TryGetValue(PassiveKind.RevealIntents, out int seen); fez.Powers[PassiveKind.RevealIntents] = seen + 1; }
+            foreach (string note in bl.TableNotes) Emit(AEvent.Buffed, target: bl.FezHero, vfx: "fez", text: note);
             BeginRound();
         }
 
