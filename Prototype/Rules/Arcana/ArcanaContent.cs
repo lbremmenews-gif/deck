@@ -31,6 +31,9 @@ namespace Deck.Rules.Arcana
         private static Fx Forge(int n, bool noUp = false) => new Fx { Op = Op.Forge, Amount = n, Sel = Sel.Self, NoUp = noUp };
         private static Fx Light(int kind) => new Fx { Op = Op.Light, Amount = 1, Candle = kind, NoUp = true };
         private static Fx First(Fx f) { f.IfFirst = true; return f; }
+        /// Les formes du Hibou : 0 = Lumière, 1 = Ombre, 2 = l'autre forme.
+        private static Fx Form(int mode) => new Fx { Op = Op.Form, Amount = mode, Sel = Sel.Self, NoUp = true };
+        private static Fx InShadow(Fx f) { f.IfShadow = true; return f; }
         private static Fx Give(string card, int n, Sel sel = Sel.Self) => new Fx { Op = Op.AddCard, CardId = card, Amount = n, Sel = sel };
 
         private static ArcanaCard Card(ArcanaCatalog c, string cls, Rarity r, string arch, string id, string name, int cost, CardKind kind, Aim aim, string text, params Fx[] fx)
@@ -94,7 +97,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, C1, "carapace", "ventre_dur", "Ventre Dur", 1, P, Aim.None, "{0} Armure. Pioche 1.", Arm(8), Draw(1));
             Card(c, K, C1, "entaille", "morsure_baveuse", "Morsure Baveuse", 1, A, Aim.Enemy, "{0} dégâts. {1} Entaille.", Dmg(7), Put(Suit.Epee, 1));
             Card(c, K, C1, "riposte", "gonflement", "Gonflement", 2, P, Aim.None, "{0} Armure. Ce tour, qui te frappe subit 4.", Arm(12), new Fx { Op = Op.TempThorns, Amount = 4, NoUp = true });
-            Card(c, K, C1, "riposte", "provocation", "Provocation", 1, P, Aim.None, "{0} Armure. Ce tour, les attaques visant un seul héros te visent, toi.", Arm(7), F(Op.Taunt)).Accord = true;
+            Card(c, K, C1, "riposte", "provocation", "Provocation", 1, P, Aim.Other, "{0} Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi.", Arm(8), F(Op.Taunt)).Accord = true;
             Card(c, K, C1, "entaille", "bond", "Bond", 1, A, Aim.Enemy, "{0} dégâts, 2 fois.", Dmg(4, 2));
             ArcanaCard po = Card(c, K, C1, "carapace", "peau_offerte", "Peau Offerte", 1, P, Aim.Other, "Un allié gagne autant d'Armure que tu en as. Mue.", F(Op.GiveArmorEqual));
             po.Exhaust = true; po.Accord = true;
@@ -114,6 +117,7 @@ namespace Deck.Rules.Arcana
             t.Louche = true;
 
             Power(c, K, L, "carapace", "carapace_eternelle", "Carapace Éternelle", 3, "Tu ne perds plus ton Armure d'un tour à l'autre.", PassiveKind.KeepArmor, 1, true);
+            Power(c, K, PC, "carapace", "cuir_epais", "Cuir Épais", 1, "Tu gardes la moitié de ton Armure d'un tour à l'autre.", PassiveKind.KeepArmorHalf, 1, true);
             Card(c, K, L, "carapace", "seisme", "Séisme", 2, A, Aim.None, "Dégâts égaux à ton Armure, à TOUS les ennemis.", DmgS(0, Scale.Armor, 1, Suit.Epee, Sel.AllEnemies));
             ArcanaCard ch = Card(c, K, MY, "entaille", "chariot", "VII · Le Chariot", 3, A, Aim.Enemy, "{0} dégâts. Coûte 1 de moins par allié qui a déjà attaqué ce tour.", Dmg(28));
             ch.CostRule = CostRule.PerAllyAttacker; ch.Accord = true;
@@ -173,14 +177,14 @@ namespace Deck.Rules.Arcana
             t.Louche = true; t.UpCost = false;
 
             // --- Le Double : copier, rejouer, faire deux fois ---
-            Card(c, K, C1, "double", "faux_jumeau", "Faux Jumeau", 1, P, Aim.None, "Copie une carte de ta main. La copie coûte 0 et disparaît à la fin du tour.", F(Op.CopyPick));
+            Card(c, K, C1, "double", "faux_jumeau", "Faux Jumeau", 1, P, Aim.None, "Copie une carte de ta main (ni une copie, ni une carte qui copie). La copie coûte 0 et disparaît à la fin du tour.", F(Op.CopyPick));
             Card(c, K, PC, "double", "bis", "Bis !", 1, P, Aim.None, "La prochaine carte que tu joues ce tour est jouée deux fois.", F(Op.EchoNext, 1, Sel.Self));
             Card(c, K, PC, "double", "singerie", "Singerie", 1, P, Aim.None, "Reçois une copie de la dernière carte jouée par un allié ce tour : elle coûte 0. Si personne n'a joué : pioche 1.", F(Op.CopyAllyLast)).Accord = true;
             Power(c, K, PC, "enchainement", "doigts_agiles", "Doigts Agiles", 1, "Chaque carte que tu pioches pendant ton tour inflige {p} à un ennemi au hasard.", PassiveKind.DrawDamage, 3);
             Power(c, K, R, "double", "contrefacon", "Contrefaçon", 1, "Chaque carte créée dans ta main (Babiole, copie) te donne {p} Armure.", PassiveKind.CreateArmor, 3);
             Card(c, K, R, "double", "bric_a_brac", "Bric-à-Brac", 1, A, Aim.Enemy, "{0} dégâts, +5 par carte créée dans ta main ce tour.", DmgS(5, Scale.CreatedThisTurn, 5));
             Power(c, K, R, "enchainement", "bas_de_laine", "Bas de Laine", 1, "L'énergie que tu ne dépenses pas est gardée pour le tour suivant.", PassiveKind.KeepEnergy, 1, true);
-            ArcanaCard so = Card(c, K, L, "double", "sosie", "Sosies", 2, P, Aim.None, "Copie toutes les cartes de ta main. Les copies coûtent 0 et disparaissent à la fin du tour. Mue.", F(Op.CopyHand));
+            ArcanaCard so = Card(c, K, L, "double", "sosie", "Sosies", 2, P, Aim.None, "Copie toutes les cartes de ta main, sauf celles qui copient. Les copies coûtent 0 et disparaissent à la fin du tour. Mue.", F(Op.CopyHand));
             so.Exhaust = true;
             Power(c, K, MY, "double", "roi_des_rats", "Le Roi des Rats", 3, "Tes cartes qui coûtent 0 sont jouées deux fois.", PassiveKind.ZeroTwice, 1, true);
             // --- L'équipe ---
@@ -203,6 +207,16 @@ namespace Deck.Rules.Arcana
             Card(c, K, D, "base", "aile_repliee", "Aile Repliée", 1, P, Aim.Ally, "Un héros (toi ou un autre) gagne {0} Armure.", Arm(5, Sel.Target));
             Card(c, K, D, "aveu", "confession", "Confession", 1, A, Aim.Enemy, "{0} dégâts. {1} Aveux.", Dmg(4), Put(Suit.Coupe, 2));
             Card(c, K, D, "benediction", "benediction", "Bénédiction", 1, P, Aim.Ally, "Veille. Un héros gagne {0} Armure.", Arm(8, Sel.Target)).Retain = true;
+
+            // --- Les deux formes : prêtre de Lumière (ses cartes telles qu'écrites), prêtre d'Ombre (l'Armure et les soins de ses cartes
+            //     deviennent des dégâts, à +50 %). Il reste dans une forme jusqu'à ce qu'une carte le fasse basculer. ---
+            Card(c, K, D, "formes", "eclipse", "Éclipse", 1, A, Aim.Enemy, "{0} dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %.", Dmg(6), Form(1));
+            Card(c, K, D, "formes", "aube", "Aube", 1, P, Aim.Ally, "Passe en Lumière : chaque héros gagne 2 Armure par carte que tu as jouée en Ombre. Puis un héros gagne {1} Armure.", Form(0), Arm(6, Sel.Target));
+            Card(c, K, PC, "formes", "clair_obscur", "Clair-Obscur", 1, P, Aim.None, "Change de forme. Pioche 2.", Form(2), Draw(2)).UpCost = true;
+            Card(c, K, PC, "formes", "ombre_portee", "Ombre Portée", 1, A, Aim.Enemy, "{0} dégâts. En Ombre : frappe une seconde fois.", Dmg(8), InShadow(Dmg(8)));
+            Power(c, K, R, "formes", "penombre", "Pénombre", 1, "La première fois que tu changes de forme à chaque tour : +{p} énergie et pioche 1.", PassiveKind.FormEnergy, 1, true);
+            Card(c, K, R, "formes", "office_des_tenebres", "Office des Ténèbres", 2, P, Aim.None, "TOUS les héros gagnent {0} Armure. En Ombre : autant de dégâts, à +50 %, à TOUS les ennemis.", Arm(9, Sel.AllHeroes)).Accord = true;
+            Power(c, K, L, "formes", "nuit_blanche", "Nuit Blanche", 2, "En Ombre, tes cartes transformées frappent TOUS les ennemis.", PassiveKind.ShadowAoe, 1, true);
 
             Card(c, K, C1, "benediction", "hululement", "Hululement", 1, P, Aim.Other, "Un allié gagne {0} Force pour ce tour.", new Fx { Op = Op.TempForce, Amount = 4 }).Accord = true;
             Card(c, K, C1, "benediction", "plume", "Plume", 1, P, Aim.Other, "Un allié pioche 2 cartes. Pioche 1.", Draw(2, Sel.Target), Draw(1)).Accord = true;
@@ -325,8 +339,8 @@ namespace Deck.Rules.Arcana
             // ----- Les quatre souvenirs interdits (textes et effets proposés par le lore, LORE_CARTES.md) -----
             // Un par héros, une seule fois par partie, tard. Très forts, et leur prix ressemble à ce qu'ils racontent.
             Card(c, Crapaud, Rarity.Interdit, "interdit", "la_porte", "La Porte", 2, CardKind.Parade, Aim.None,
-                "{0} Armure. Jusqu'à ton prochain tour, toutes les attaques te visent, et tes alliés ne peuvent rien jouer sur toi. Mue.",
-                Arm(30), F(Op.Taunt), F(Op.Seal)).Exhaust = true;
+                "{0} Armure. Jusqu'à ton prochain tour, tu encaisses tous les coups des anges à la place de tes alliés, et ils ne peuvent rien jouer sur toi. Mue.",
+                Arm(30), F(Op.Taunt, 0, Sel.Self), F(Op.Seal)).Exhaust = true;
             Card(c, Rat, Rarity.Interdit, "interdit", "la_moufle", "La Moufle", 0, CardKind.Parade, Aim.Other,
                 "Tiens la main d'un allié : ce tour, il ne peut pas tomber, et le coup qui l'aurait fait tomber est pour toi. Mue.",
                 F(Op.HoldHand)).Exhaust = true;
@@ -357,6 +371,14 @@ namespace Deck.Rules.Arcana
                 { "pas_pesant", "Le crapaud avance d'un pas ; le sol se fend sous sa patte." },
                 { "rancune", "Le crapaud, un pansement sur la joue, note un nom dans un petit carnet." },
                 { "trophee", "Le crapaud accroche une plume d'ange à son épée, parmi d'autres plumes." },
+                { "cuir_epais", "Le crapaud dort sous la pluie de coups ; son dos a la moitié des bosses de la veille." },
+                { "eclipse", "Le hibou donne un coup de bec ; derrière lui un disque noir passe devant le soleil et ses plumes noircissent." },
+                { "aube", "Le hibou noir ouvre les ailes face au jour qui se lève ; ses plumes redeviennent blanches une à une." },
+                { "clair_obscur", "Le hibou coupé en deux par une ligne droite : une moitié blanche qui bénit, une moitié noire qui griffe." },
+                { "ombre_portee", "Le hibou frappe du bec ; son ombre, plus grande que lui, frappe un temps après." },
+                { "penombre", "Le hibou sur le pas d'une porte, un pied au soleil, un pied dans le noir ; il a l'air très reposé." },
+                { "office_des_tenebres", "Le hibou lit un grand livre ; ses trois alliés sont abrités sous ses ailes, et les lettres du livre s'envolent comme des mouches." },
+                { "nuit_blanche", "Le hibou noir, yeux grands ouverts, au milieu de cierges tous éteints ; la fumée fait le tour de la pièce." },
                 { "premier_sang", "Le crapaud bondit avant tout le monde ; les trois autres sont encore assis derrière lui." },
                 { "faux_jumeau", "Le rat tend une carte ; un second rat identique, en carton découpé, tend la même." },
                 { "bis", "Le rat salue sur une petite scène, puis revient saluer une seconde fois." },
@@ -411,17 +433,17 @@ namespace Deck.Rules.Arcana
                 return h;
             }
             Make(Crapaud, "Le Crapaud", "crapaud", "VII · Le Chariot", 80, Suit.Epee, "Carapace",
-                "Empile de l'Armure, puis frappe avec. Forge une épée qui grossit tout le combat. Ses Entailles font mal à chaque coup de toute l'équipe.",
-                PassiveKind.KeepArmorHalf, 1, "Cuir Épais", "Garde la moitié de son Armure d'un tour à l'autre.",
+                "Empile de l'Armure, puis frappe avec. Se met devant ses alliés. Forge une épée qui grossit tout le combat. Ses Entailles font mal à chaque coup de toute l'équipe.",
+                PassiveKind.HealAfterFight, 6, "Sang Épais", "Récupère 6 PV à la fin de chaque combat.",
                 Deck("langue*4", "dos_rond*4", "coup_de_tete", "ecrasement"));
             Make(Rat, "Le Rat", "rat", "0 · Le Mat", 70, Suit.Denier, "Babioles",
                 "Joue beaucoup de petites cartes à 0, copie les siennes et celles des autres. Ses Gages saisissent l'ennemi quand ils dépassent ses PV.",
                 PassiveKind.TurnBabiole, 1, "Mains Lestes", "Au début de chaque tour, reçoit 1 Babiole (0 énergie, 4 dégâts).",
                 Deck("pickpocket*4", "esquive*4", "croche_patte", "mise_en_gage"));
             Make(Hibou, "Le Hibou", "hibou", "V · Le Pape", 72, Suit.Coupe, "Veille",
-                "Garde des cartes en main pour qu'elles grandissent, allume des cierges qui agissent seuls, et joue sur ses alliés. Ses Aveux protègent ceux qui frappent.",
+                "Deux formes : en Lumière il protège et soigne, en Ombre les mêmes cartes frappent. Garde des cartes en main pour qu'elles grandissent, allume des cierges qui agissent seuls. Ses Aveux protègent ceux qui frappent.",
                 PassiveKind.RevealIntents, 1, "Œil de Nuit", "Voit seul les intentions cachées des monstres. À lui de le dire. Ou pas.",
-                Deck("coup_de_bec*4", "aile_repliee*4", "confession", "benediction"));
+                Deck("coup_de_bec*3", "aile_repliee*3", "confession", "benediction", "eclipse", "aube"));
             Make(Serpent, "Le Serpent", "serpent", "I · Le Bateleur", 66, Suit.Baton, "Mue",
                 "Brûle ses propres cartes et paie de son sang pour aller plus vite. Ses Brûlures rongent à chaque tour.",
                 PassiveKind.DrawOnFirstExhaust, 1, "Sang Froid", "La première carte Muée à chaque tour lui fait piocher 1.",

@@ -174,6 +174,107 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Deux_Faux_Jumeaux_ne_se_recopient_pas_sans_fin()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Rat);
+            HeroUnit h = k.Hero(0);
+            h.Hand.Clear();
+            int a = Give(k, 0, "faux_jumeau");
+            int b = Give(k, 0, "faux_jumeau");
+            // Le joueur désigne l'autre Faux Jumeau : refusé, rien d'autre à copier, donc aucune copie.
+            k.Play(0, a, -1, b);
+            Assert.DoesNotContain(h.Hand, c => c.Ephemeral);
+            // Une copie ne se copie pas non plus.
+            int big = Give(k, 0, "pompon");
+            k.Play(0, h.Hand.FindIndex(c => c.Def.Id == "faux_jumeau"), -1, big);
+            CardInst copy = h.Hand.First(c => c.Ephemeral);
+            Assert.False(ArcanaCombat.CanCopy(copy));
+            Assert.False(ArcanaCombat.CanCopy(new CardInst { Def = k.Catalog.Cards["sosie"] }));
+        }
+
+        // ---------- Les deux formes du Hibou ----------
+
+        [Fact]
+        public void En_Ombre_l_armure_des_cartes_du_Hibou_devient_des_degats()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Hibou, ArcanaContent.Rat);
+            HeroUnit h = k.Hero(0), rat = k.Hero(1);
+            FoeUnit f = First(k);
+            Assert.False(h.Shadow);
+            k.Play(0, Give(k, 0, "aile_repliee"), rat.Id);
+            Assert.Equal(5, rat.Armor);
+            h.Energy = 5;
+            k.Play(0, Give(k, 0, "eclipse"), f.Id);
+            Assert.True(h.Shadow);
+            // Aile Repliée en Ombre : 5 Armure deviennent 7 dégâts (150 %) sur l'ange le plus faible, et l'allié ne gagne rien.
+            FoeUnit weak = k.WeakestFoe();
+            int hp = weak.Hp, armor = rat.Armor;
+            k.Play(0, Give(k, 0, "aile_repliee"), rat.Id);
+            Assert.Equal(hp - 7, weak.Hp);
+            Assert.Equal(armor, rat.Armor);
+            Assert.True(k.ViewFor(1).Heroes[0].Shadow);
+        }
+
+        [Fact]
+        public void Le_Hibou_reste_en_Ombre_jusqu_a_ce_qu_une_carte_le_ramene_et_le_retour_protege_la_table()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Hibou, ArcanaContent.Rat);
+            HeroUnit h = k.Hero(0), rat = k.Hero(1);
+            foreach (FoeUnit f in k.Foes) f.Intent = new Move { Op = MoveOp.Armor, Amount = 0 };
+            k.Play(0, Give(k, 0, "eclipse"), First(k).Id);
+            EndAll(k);
+            Assert.True(h.Shadow);
+            h.Energy = 5;
+            k.Play(0, Give(k, 0, "aile_repliee"), rat.Id);
+            k.Play(0, Give(k, 0, "aile_repliee"), rat.Id);
+            Assert.Equal(2, h.ShadowPlays);
+            int before = rat.Armor;
+            // Aube est la troisième carte jouée en Ombre : 3 cartes, 2 Armure chacune pour chaque héros, puis 6 Armure sur l'allié visé.
+            k.Play(0, Give(k, 0, "aube"), rat.Id);
+            Assert.False(h.Shadow);
+            Assert.Equal(before + 6 + 6, rat.Armor);
+            Assert.Equal(6, h.Armor);
+            Assert.Equal(0, h.ShadowPlays);
+        }
+
+        [Fact]
+        public void Ombre_Portee_frappe_deux_fois_en_Ombre_et_Office_des_Tenebres_frappe_tout_le_monde()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Hibou, ArcanaContent.Rat);
+            HeroUnit h = k.Hero(0);
+            FoeUnit f = First(k);
+            f.Hp = f.MaxHp = 200;
+            h.Energy = 9;
+            int hp = f.Hp;
+            k.Play(0, Give(k, 0, "ombre_portee"), f.Id);
+            Assert.Equal(hp - 8, f.Hp);
+            k.Play(0, Give(k, 0, "clair_obscur"));
+            Assert.True(h.Shadow);
+            hp = f.Hp;
+            k.Play(0, Give(k, 0, "ombre_portee"), f.Id);
+            Assert.Equal(hp - 16, f.Hp);
+            int[] hps = k.AliveFoes.Select(x => x.Hp).ToArray();
+            k.Play(0, Give(k, 0, "office_des_tenebres"));
+            Assert.All(k.Foes.Where(x => x.Alive).Zip(hps, (x, old) => old - x.Hp), d => Assert.Equal(13, d));
+            Assert.Equal(0, k.Hero(1).Armor);
+        }
+
+        [Fact]
+        public void Penombre_paie_le_premier_changement_de_forme_du_tour()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Hibou);
+            HeroUnit h = k.Hero(0);
+            h.Energy = 6;
+            k.Play(0, Give(k, 0, "penombre"));
+            int e = h.Energy;
+            k.Play(0, Give(k, 0, "clair_obscur"));
+            Assert.Equal(e - 1 + 1, h.Energy);
+            e = h.Energy;
+            k.Play(0, Give(k, 0, "clair_obscur"));
+            Assert.Equal(e - 1, h.Energy);
+        }
+
+        [Fact]
         public void Singerie_copie_la_derniere_carte_d_un_allie()
         {
             ArcanaCombat k = Fight(ArcanaContent.Rat, ArcanaContent.Crapaud);
