@@ -113,12 +113,6 @@
 
   function toad(ctx) {
     const r = rnd(23); frame(ctx, r, 'VII', 'LE CRAPAUD', '#f1e7cf'); ground(ctx, r, YELLOW);
-    // épée
-    shape(ctx, r, [[392, 150], [406, 150], [412, 430], [386, 430]], CREAM, 5);
-    wobblyPath(ctx, [[399, 170], [399, 420]], r, 1.5, false); ctx.lineWidth = 2; ctx.strokeStyle = INK; ctx.stroke();
-    shape(ctx, r, [[392, 150], [399, 118], [406, 150]], CREAM, 5);
-    shape(ctx, r, [[356, 430], [442, 430], [442, 448], [356, 448]], YELLOW, 5);
-    shape(ctx, r, [[390, 448], [408, 448], [408, 500], [390, 500]], RED, 5);
     // pattes arrière
     blob(ctx, r, 140, 560, 78, 52, GREEN, 6); blob(ctx, r, 372, 560, 78, 52, GREEN, 6);
     shape(ctx, r, [[70, 596], [44, 622], [84, 614], [100, 628], [124, 612], [160, 624], [170, 600]], GREEN, 5);
@@ -132,7 +126,7 @@
     for (let i = 0; i < 6; i++) blob(ctx, r, 178 + i * 31, 444, 7, 7, YELLOW, 3);
     // pattes avant
     shape(ctx, r, [[150, 470], [116, 560], [96, 590], [130, 584], [146, 598], [166, 582], [188, 590], [180, 500]], GREEN, 6);
-    shape(ctx, r, [[362, 470], [394, 500], [412, 470], [400, 440], [372, 440]], GREEN, 6);
+    shape(ctx, r, [[344, 462], [398, 478], [404, 510], [352, 520], [330, 496]], GREEN, 6);
     // tête
     blob(ctx, r, 256, 330, 156, 96, GREEN, 7);
     wobblyPath(ctx, [[120, 350], [190, 384], [256, 390], [322, 384], [392, 350]], r, 2, false); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
@@ -143,6 +137,18 @@
     // couronne
     shape(ctx, r, [[196, 232], [186, 160], [222, 196], [256, 140], [290, 196], [326, 160], [316, 232]], YELLOW, 6);
     blob(ctx, r, 256, 208, 9, 9, RED, 3); blob(ctx, r, 214, 214, 6, 6, BLUE, 3); blob(ctx, r, 298, 214, 6, 6, BLUE, 3);
+    // épée, devant le crapaud, tenue dans sa patte
+    shape(ctx, r, [[366, 196], [386, 196], [392, 452], [360, 452]], CREAM, 6);
+    wobblyPath(ctx, [[376, 214], [376, 442]], r, 1.5, false); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
+    shape(ctx, r, [[366, 196], [376, 150], [386, 196]], CREAM, 6);
+    hatch(ctx, r, 380, 230, 384, 430, 14, 7, 0.2);
+    shape(ctx, r, [[322, 452], [430, 452], [430, 474], [322, 474]], YELLOW, 6);
+    shape(ctx, r, [[365, 474], [387, 474], [387, 548], [365, 548]], RED, 5);
+    blob(ctx, r, 376, 560, 13, 13, YELLOW, 5);
+    // patte qui serre la poignée
+    shape(ctx, r, [[346, 486], [360, 480], [394, 482], [408, 492], [408, 520], [394, 532], [358, 532], [344, 520]], GREEN, 6);
+    ctx.lineWidth = 3; ctx.strokeStyle = INK;
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(350, 496 + i * 11); ctx.lineTo(402, 494 + i * 11); ctx.stroke(); }
   }
 
   function owl(ctx) {
