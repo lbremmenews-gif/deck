@@ -1,0 +1,118 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using Deck.Authority;
+using UnityEngine;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// Essai d'une partie seul, lancée comme depuis JOUER SEUL : avec « -deck-solo-test dossier », l'écran de démarrage choisit
+    /// la partie courte et le Hibou, puis un robot joue aussi mon siège jusqu'à la fin. Une capture de la caméra du jeu à chaque
+    /// nouvel écran, le journal note les écrans traversés et les erreurs, puis le jeu se ferme.
+    /// </summary>
+    public sealed class SoloTest : MonoBehaviour
+    {
+        public const string SoloClass = "hibou";
+        private LocalGameController _c;
+        private string _dir;
+        private int _errors, _shots;
+        private readonly List<string> _trail = new List<string>();
+
+        public static string DirFromArgs()
+        {
+            string[] a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-deck-solo-test") return a[i + 1];
+            return null;
+        }
+
+        public void Run(LocalGameController c, string dir)
+        {
+            _c = c;
+            _dir = dir;
+            Directory.CreateDirectory(_dir);
+            Application.logMessageReceived += OnLog;
+            StartCoroutine(Loop());
+        }
+
+        private void OnDestroy() => Application.logMessageReceived -= OnLog;
+
+        private void OnLog(string msg, string stack, LogType type)
+        {
+            if (type != LogType.Exception && type != LogType.Error) return;
+            if (msg.StartsWith("[SOLO]")) return;
+            _errors++;
+            if (_errors <= 15) Debug.Log("[SOLO] ERREUR " + msg + "\n" + stack);
+        }
+
+        private IEnumerator Loop()
+        {
+            yield return new WaitForSecondsRealtime(2f);
+            Debug.Log("[SOLO] partie " + (_c.fullGame ? "complète" : "courte") + ", siège " + _c.Seat + " (" + GameLaunch.ClassId + ")");
+            float t0 = Time.realtimeSinceStartup;
+            string last = "";
+            int stuck = 0;
+            var seen = new HashSet<string>();
+            while (Time.realtimeSinceStartup - t0 < 1500f)
+            {
+                _c.Ui.SkipCinematic();
+                if (_c.Ui.Entracte != null) _c.Ui.Entracte.Skip();
+                PlayerView v = _c.Authority.ViewFor(_c.Seat);
+                string chapter = v.hasFlow && v.flow != null ? v.flow.chapterId : "";
+                string key = v.phase + (v.over ? " (fin)" : "") + " · " + chapter;
+                if (key != last)
+                {
+                    last = key;
+                    _trail.Add(key);
+                    Debug.Log("[SOLO] écran : " + key + (v.hasFlow && v.flow != null && v.phase == "Event" ? " — " + v.flow.evt.title : ""));
+                    string kind = v.phase + (v.over ? "_fin" : "");
+                    if (seen.Add(kind + chapter) && _shots < 30)
+                    {
+                        yield return new WaitForSecondsRealtime(1.2f);
+                        _c.Ui.Combat?.DebugDismissNotice();
+                        yield return new WaitForSecondsRealtime(0.3f);
+                        _shots++;
+                        yield return Shot("solo_" + _shots.ToString("00") + "_" + kind.ToLowerInvariant() + (chapter.Length > 0 ? "_" + chapter : "") + ".png");
+                    }
+                }
+                if (_c.Over) break;
+                bool acted = _c.StepAll();
+                stuck = acted ? 0 : stuck + 1;
+                if (stuck > 300) { Debug.Log("[SOLO] BLOQUÉ : plus personne ne joue à l'écran " + key); break; }
+                yield return new WaitForSecondsRealtime(0.03f);
+            }
+            yield return new WaitForSecondsRealtime(1.5f);
+            _c.Ui.Combat?.DebugSkipEndIntro();
+            yield return new WaitForSecondsRealtime(0.8f);
+            yield return Shot("solo_99_dernier_ecran.png");
+            PlayerView end = _c.Authority.ViewFor(_c.Seat);
+            Debug.Log("[SOLO] arrivé à la fin : " + _c.Over + (end.hasFlow && end.flow != null ? " — " + end.flow.over.title : "") + " ; erreurs : " + _errors +
+                      " ; durée " + Mathf.RoundToInt(Time.realtimeSinceStartup - t0) + " s ; écrans : " + string.Join(" > ", _trail));
+            Application.Quit(_c.Over && _errors == 0 ? 0 : 1);
+        }
+
+        private IEnumerator Shot(string name)
+        {
+            yield return new WaitForEndOfFrame();
+            Camera cam = _c.uiCamera;
+            var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            float aspect = cam.aspect;
+            cam.targetTexture = rt;
+            cam.aspect = 16f / 9f;
+            Canvas.ForceUpdateCanvases();
+            _c.Ui.Combat?.Tick();
+            Canvas.ForceUpdateCanvases();
+            cam.Render();
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            cam.targetTexture = null;
+            cam.aspect = aspect;
+            File.WriteAllBytes(Path.Combine(_dir, name), tex.EncodeToPNG());
+            Destroy(rt);
+            Destroy(tex);
+        }
+    }
+}

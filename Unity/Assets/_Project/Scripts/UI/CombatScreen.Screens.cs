@@ -1,0 +1,409 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Authority;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using F = Deck.Rules.Flow;
+using FK = Deck.Rules.Flow.IntentKind;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// Écrans hors combat, interface v2 : événement et tribunal (grande carte animée à gauche, titre rouge, larges barres sombres),
+    /// comptes rendus (ruban, phrase, languette « suite »). La barre du haut et les lignes des autres joueurs restent au-dessus.
+    /// Repères au pixel : Docs/maquette-vfx/README.md, section « Événement, tribunal, Carole Hotel, carte du chapitre ».
+    /// </summary>
+    public sealed partial class CombatScreen
+    {
+        private static readonly Color CountGrey = UiKit.Hex(0x6f6559);
+        private static Dictionary<string, string> _heroNames;
+
+        private static string HeroName(string cls)
+        {
+            if (_heroNames == null)
+            {
+                _heroNames = new Dictionary<string, string>();
+                try
+                {
+                    foreach (var kv in Deck.Rules.Arcana.ArcanaContent.Build().Classes) _heroNames[kv.Key] = kv.Value.Name;
+                }
+                catch (Exception) { }
+            }
+            return _heroNames.TryGetValue(cls ?? "", out string n) ? n : "Le " + (cls ?? "");
+        }
+
+        private Texture2D DecorTex(string name)
+        {
+            if (_art == null || _art.decors == null) return null;
+            foreach (Texture2D t in _art.decors) if (t != null && t.name == name) return t;
+            return null;
+        }
+
+        private Texture2D FlipNamed(string id)
+        {
+            if (_art == null || _art.flips == null) return null;
+            foreach (Texture2D t in _art.flips) if (t != null && t.name == "flip_" + id) return t;
+            return null;
+        }
+
+        /// <summary>Le papier clair des écrans hors combat (sans la ligne de sol), qui arrête aussi les clics vers le combat.</summary>
+        private void PaperBack(Transform parent, string decor = "fond_vote", float alpha = 1f)
+        {
+            RectTransform rt = UiKit.Rect("Papier", parent);
+            var ri = rt.gameObject.AddComponent<RawImage>();
+            Texture2D t = DecorTex(decor);
+            ri.texture = t;
+            if (decor == "fond_vote") ri.uvRect = new Rect(0f, 0.25f, 1f, 0.75f);
+            ri.color = t != null ? new Color(1f, 1f, 1f, alpha) : UiKit.Hex(0xe6dfcc);
+            PlaceTL(rt, -60, -60, StageW + 120, StageH + 120);
+            ri.raycastTarget = true;
+        }
+
+        /// <summary>Une grande carte animée posée sur le papier : planche (colonnes x rangées), ombre légère, inclinaison.</summary>
+        private RectTransform BigCard(Transform parent, Texture2D sheet, int cols, int rows, int frames, float fps, float cx, float cy, float w, float h, float tilt)
+        {
+            RectTransform holder = UiKit.Rect("Grande carte", parent);
+            Place(holder, cx, cy, w, h);
+            holder.localEulerAngles = new Vector3(0, 0, -tilt);
+            Image shade = Img(holder, "__aucun", "Ombre");
+            shade.sprite = null;
+            shade.color = new Color(0.114f, 0.102f, 0.137f, 0.22f);
+            Local(shade.rectTransform, 10, 12, w, h);
+            if (sheet != null)
+            {
+                SheetPlayer p = SheetPlayer.Make(holder, "Planche", sheet, cols, rows);
+                p.frames = frames;
+                p.fps = fps;
+                Local((RectTransform)p.transform, 0, 0, w, h);
+            }
+            else
+            {
+                Image back = Img(holder, "carte_dos", "Dos");
+                Local(back.rectTransform, 0, 0, w, h);
+            }
+            return holder;
+        }
+
+        /// <summary>Compte des bulletins : « VOTE SECRET · 3 / 4 » et un petit bulletin par joueur.</summary>
+        private void BallotCount(Transform parent, bool secret, int voted, int total, float y)
+        {
+            TextMeshProUGUI t = Txt(parent, (secret ? "VOTE SECRET" : "À PATTE LEVÉE") + "   ·   " + voted + " / " + total, 19, CountGrey, true, TextAlignmentOptions.Center, 6);
+            Place(t.rectTransform, 1310, y, 760, 30);
+            for (int i = 0; i < total; i++)
+            {
+                Image b = Img(parent, i < voted ? "bulletin_pose" : "bulletin_attendu", "Bulletin");
+                Place(b.rectTransform, 1310 + (i - (total - 1) * 0.5f) * 44f, y + 40f, 40, 29);
+            }
+        }
+
+        private sealed class BarSpec
+        {
+            public string title = "", effect = "", sign, picto;
+            public bool mine, dim, dark, clickable = true;
+            public List<string> voters;
+            public Action click;
+        }
+
+        /// <summary>Une large barre de choix (800 de large, x 910 à 1710) : titre ocre, effet crème, écusson ou picto à gauche.</summary>
+        private RectTransform OptionBar(Transform parent, float top, float h, BarSpec s)
+        {
+            RectTransform holder = UiKit.Rect("Choix " + s.title, parent);
+            Place(holder, 1310, top + h * 0.5f, 800, h);
+            Image bg = Img(holder, s.mine ? "option_barre_choisie" : (s.dark ? "option_barre_survol" : "option_barre"), "Barre");
+            if (s.mine) Local(bg.rectTransform, 0, 0, 824, h + 24f * h / 110f);
+            else Local(bg.rectTransform, 0, 0, 800, h);
+            if (bg.sprite == null) bg.color = s.dark ? UiKit.Hex(0x45424d) : UiKit.Hex(0x2b2833);
+            if (s.dim)
+            {
+                var cg = holder.gameObject.AddComponent<CanvasGroup>();
+                cg.alpha = 0.45f;
+                cg.blocksRaycasts = false;
+            }
+            float pad = 44f;
+            if (!string.IsNullOrEmpty(s.sign) || !string.IsNullOrEmpty(s.picto))
+            {
+                Image ic = Img(holder, !string.IsNullOrEmpty(s.sign) ? "signe_" + s.sign : s.picto, "Écusson");
+                float sz = !string.IsNullOrEmpty(s.sign) ? 60f : 44f;
+                Local(ic.rectTransform, -400f + 56f, 0, sz, !string.IsNullOrEmpty(s.sign) ? sz : sz * 0.66f);
+                pad = 104f;
+            }
+            bool two = !string.IsNullOrEmpty(s.effect);
+            float textW = 800f - pad - 130f;
+            TextMeshProUGUI tt = Txt(holder, s.title, 26, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft, 1);
+            Local(tt.rectTransform, -400f + pad + textW * 0.5f, two ? -h * 0.16f : 0f, textW, 36);
+            tt.enableAutoSizing = true; tt.fontSizeMin = 16; tt.fontSizeMax = 26;
+            if (two)
+            {
+                TextMeshProUGUI et = Txt(holder, s.effect, 20, UiKit.Cream, false, TextAlignmentOptions.MidlineLeft);
+                Local(et.rectTransform, -400f + pad + textW * 0.5f, h * 0.17f, textW, 30);
+                et.enableAutoSizing = true; et.fontSizeMin = 13; et.fontSizeMax = 20;
+            }
+            if (s.voters != null)
+                for (int i = 0; i < s.voters.Count; i++)
+                {
+                    Image v = Img(holder, "signe_" + s.voters[i], "Votant");
+                    Local(v.rectTransform, 400f - 44f - i * 46f - (s.mine ? 76f : 0f), 0, 40, 40);
+                }
+            if (s.mine)
+            {
+                Image bm = Img(holder, "bulletin_mini", "Mon bulletin");
+                Local(bm.rectTransform, 400f - 70f, 0, 64, 47);
+            }
+            if (s.clickable && s.click != null && !s.dim)
+            {
+                Action a = s.click;
+                MakeClickable(bg, () => a());
+                if (!s.mine) HoverLift.Add(bg, holder, new Vector2(8f, 0f), s.dark ? null : (_art != null ? _art.Ui("option_barre_survol") : null));
+            }
+            return holder;
+        }
+
+        private void VocalRibbon(Transform parent, string key, int seconds)
+        {
+            Image r = Img(parent, "ruban_vocal", "Vocal ouvert");
+            Place(r.rectTransform, 960, 108, 470, 75);
+            if (r.sprite == null) r.color = UiKit.Red;
+            TextMeshProUGUI t = Txt(r.rectTransform, "VOCAL OUVERT", 23, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 5);
+            Local(t.rectTransform, -40, 0, 250, 44);
+            _vocalT = Txt(r.rectTransform, "", 23, UiKit.Cream, true, TextAlignmentOptions.MidlineRight, 2);
+            Local(_vocalT.rectTransform, 125, 0, 90, 44);
+            if (key != _vocalKey) { _vocalKey = key; _vocalEnd = Now + Mathf.Max(0, seconds); }
+        }
+
+        /// <summary>Titre rouge et texte, à droite ; rend le y sous le texte.</summary>
+        private float EventHeader(Transform parent, string title, string text, string sub)
+        {
+            TextMeshProUGUI t = Txt(parent, Caps(title), 50, UiKit.Red, true, TextAlignmentOptions.Center, 6);
+            Place(t.rectTransform, 1310, 192, 860, 70);
+            t.enableAutoSizing = true; t.fontSizeMin = 30; t.fontSizeMax = 50;
+            float y = 254f;
+            if (!string.IsNullOrEmpty(text))
+            {
+                TextMeshProUGUI b = Txt(parent, text, 26, UiKit.Ink, false, TextAlignmentOptions.Top);
+                b.textWrappingMode = TextWrappingModes.Normal;
+                b.lineSpacing = 8f;
+                float th = Mathf.Min(b.GetPreferredValues(text, 780f, 0f).y, 210f);
+                PlaceTL(b.rectTransform, 920, y, 780, th + 6f);
+                if (th >= 210f) { b.enableAutoSizing = true; b.fontSizeMin = 18; b.fontSizeMax = 26; }
+                y += th;
+            }
+            if (!string.IsNullOrEmpty(sub))
+            {
+                TextMeshProUGUI s = Txt(parent, sub, 21, CountGrey, false, TextAlignmentOptions.Top);
+                s.textWrappingMode = TextWrappingModes.Normal;
+                float sh = Mathf.Min(s.GetPreferredValues(sub, 780f, 0f).y, 90f);
+                PlaceTL(s.rectTransform, 920, y + 4f, 780, sh + 4f);
+                y += sh + 4f;
+            }
+            return y;
+        }
+
+        private static float BarsTop(float wanted, float headerBottom, int n, float step, float h)
+        {
+            float top = Mathf.Max(wanted, headerBottom);
+            float last = top + (n - 1) * step + h;
+            if (last > 1050f) top = Mathf.Max(headerBottom - 20f, 1050f - (n - 1) * step - h);
+            return top;
+        }
+
+        private string SeatLine(F.FlowView f, int player, int me)
+        {
+            if (player == me) return "c'est toi";
+            F.SeatV s = f.seats.FirstOrDefault(x => x.player == player);
+            if (s == null) return "";
+            return string.Equals(s.name, HeroName(s.classId), StringComparison.OrdinalIgnoreCase) ? "robot" : s.name;
+        }
+
+        private string ClassOf(F.FlowView f, int player)
+        {
+            F.SeatV s = f.seats.FirstOrDefault(x => x.player == player);
+            return s != null ? s.classId : "";
+        }
+
+        // ------------------------------------------------------------------ événement
+
+        private void DrawEventV2(PlayerView v, F.FlowView f)
+        {
+            F.EventV e = f.evt;
+            int me = v.playerId;
+            PaperBack(_phase);
+            Texture2D sheet = _art != null ? _art.EventSheet(e.id) : null;
+            BigCard(_phase, sheet, 6, 6, 36, 5.73f, 590, 560, 500, 781, 1f);
+            if (e.vocal) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds);
+
+            if (e.stage == 1) { DrawHammerV2(v, f, e, me); return; }
+
+            bool designate = e.mode == 2 || e.mode == 5;
+            bool open = e.mode == 0 || e.mode == 2;
+            string text = e.text;
+            float y = EventHeader(_phase, e.title, text, null);
+            float countY = y + 56f;
+            BallotCount(_phase, !open, e.votedCount, f.playerCount, countY);
+            float under = countY + 76f;
+            bool voted = e.myVote != -2;
+            var bars = new List<(BarSpec spec, bool sep)>();
+            foreach (F.OptionV o in e.options)
+            {
+                F.OptionV opt = o;
+                var s = new BarSpec { mine = voted && e.myVote == o.index, click = () => PlayFlow(FK.VoteEvent, opt.index) };
+                if (designate && o.index >= 0)
+                {
+                    s.sign = o.text;
+                    s.title = Caps(HeroName(o.text));
+                    s.effect = SeatLine(f, o.index, me);
+                    s.dim = !o.allowed;
+                }
+                else if (designate)
+                {
+                    s.title = Caps(o.label);
+                    s.effect = "Tu ne nommes personne.";
+                }
+                else
+                {
+                    s.title = o.label;
+                    s.effect = o.text.Length > 0 && !o.label.ToLowerInvariant().Contains(o.text.ToLowerInvariant()) ? o.text : "";
+                    s.dim = !o.allowed;
+                }
+                if (open)
+                    s.voters = e.ballots.Where(b => b.option == o.index).Select(b => ClassOf(f, b.player)).Where(c => c.Length > 0).ToList();
+                bars.Add((s, designate && o.index < 0));
+            }
+            if (e.canExtra && !e.extraCast)
+            {
+                string lab = e.extraLabel ?? "";
+                int cut = lab.IndexOf(" : ", StringComparison.Ordinal);
+                var s = new BarSpec
+                {
+                    title = cut > 0 ? lab.Substring(0, cut) : "Bulletin en plus",
+                    effect = cut > 0 ? lab.Substring(cut + 3) : lab,
+                    dark = true, picto = "picto_oeil",
+                    click = () => PlayFlow(FK.ExtraBallot)
+                };
+                bars.Add((s, true));
+            }
+            float h = designate ? 92f : 110f, step = designate ? 108f : 134f;
+            int seps = bars.Count(b => b.sep);
+            float top = BarsTop(designate ? 436f : 500f, under, bars.Count, step, h + seps * 12f / Mathf.Max(1, bars.Count));
+            float yy = top;
+            foreach (var b in bars)
+            {
+                if (b.sep) yy += 12f;
+                OptionBar(_phase, yy, h, b.spec);
+                yy += step;
+            }
+            string foot = e.mode == 3 ? "Il faut l'unanimité." : (e.mode == 5 ? "Personne ne voit le nom que tu écris." : "En cas d'égalité, le sort décide.");
+            if (yy - step + h + 50f < 1060f)
+            {
+                TextMeshProUGUI ft = Txt(_phase, foot, 20, CountGrey, false);
+                Place(ft.rectTransform, 1310, yy - step + h + 50f, 800, 30);
+            }
+        }
+
+        /// <summary>Le Marteau : celui qui le tient choisit une cible (une barre par joueur), puis la sanction (une barre par sanction).</summary>
+        private void DrawHammerV2(PlayerView v, F.FlowView f, F.EventV e, int me)
+        {
+            if (e.judge != me)
+            {
+                EventHeader(_phase, e.title, "Le Marteau est entre les mains de " + SeatName(e.judge) + ".", "Tout le monde recule d'un pas.");
+                return;
+            }
+            if (_hammerTarget < 0)
+            {
+                float y = EventHeader(_phase, e.title, "Tu tiens le Marteau. Qui frappes-tu ?", null);
+                var others = f.seats.Where(s => s.player != me).ToList();
+                float top = BarsTop(436f, y + 40f, others.Count, 108f, 92f);
+                foreach (F.SeatV s in others)
+                {
+                    int target = s.player;
+                    OptionBar(_phase, top, 92f, new BarSpec { sign = s.classId, title = Caps(HeroName(s.classId)), effect = s.name, click = () => { _hammerTarget = target; Redraw(); } });
+                    top += 108f;
+                }
+                return;
+            }
+            float y2 = EventHeader(_phase, e.title, "Tu frappes " + SeatName(_hammerTarget) + ". Comment ?", null);
+            float t2 = BarsTop(436f, y2 + 40f, e.sanctions.Count + 1, 108f, 92f);
+            foreach (F.OptionV sanc in e.sanctions)
+            {
+                F.OptionV sc = sanc;
+                OptionBar(_phase, t2, 92f, new BarSpec { title = Caps(sc.label), effect = sc.text, click = () => { int t0 = _hammerTarget; _hammerTarget = -1; PlayFlow(FK.Hammer, t0, sc.index); } });
+                t2 += 108f;
+            }
+            OptionBar(_phase, t2 + 12f, 92f, new BarSpec { title = "UNE AUTRE CIBLE", effect = "Revenir au choix du joueur.", dark = true, click = () => { _hammerTarget = -1; Redraw(); } });
+        }
+
+        // ------------------------------------------------------------------ tribunal
+
+        private void DrawTribunalV2(PlayerView v, F.FlowView f)
+        {
+            int me = v.playerId;
+            F.TribunalV tr = f.tribunal;
+            PaperBack(_phase);
+            Texture2D taupe = FlipNamed("taupe");
+            BigCard(_phase, taupe, Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, 590, 560, 500, 781, 1f);
+            float y = EventHeader(_phase, "Le tribunal", "Qui Melchisédech habite-t-il ?", "Une fiche glissée sous la porte. La Taupe compte au toucher.");
+            float countY = y + 46f;
+            BallotCount(_phase, true, tr.votedCount, f.playerCount, countY);
+            bool voted = tr.myVote != -2;
+            int n = tr.candidates.Count + 1;
+            float top = BarsTop(436f, countY + 76f, n, 108f, 92f + 12f / n);
+            foreach (F.OptionV o in tr.candidates)
+            {
+                F.OptionV c = o;
+                OptionBar(_phase, top, 92f, new BarSpec
+                {
+                    sign = o.text, title = Caps(HeroName(o.text)), effect = SeatLine(f, o.index, me),
+                    dim = !o.allowed, mine = voted && tr.myVote == o.index,
+                    click = () => PlayFlow(FK.Accuse, c.index)
+                });
+                top += 108f;
+            }
+            OptionBar(_phase, top + 12f, 92f, new BarSpec { title = "FICHE BLANCHE", effect = "Tu n'accuses personne.", mine = voted && tr.myVote == -1, click = () => PlayFlow(FK.Accuse, -1) });
+        }
+
+        // ------------------------------------------------------------------ compte rendu (résultat d'un vote, d'un événement)
+
+        private void DrawNoticeV2(int seat, F.NoticeV notice)
+        {
+            int id = notice.id;
+            Image veil = Img(_noticeLayer, "__aucun", "Voile");
+            veil.sprite = null;
+            veil.color = new Color(0.114f, 0.102f, 0.137f, 0.82f);
+            PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
+            veil.raycastTarget = true;
+            Image rib = Img(_noticeLayer, "ruban_titre", "Ruban");
+            Place(rib.rectTransform, 960, 300, 780, 84);
+            if (rib.sprite == null) rib.color = UiKit.Red;
+            TextMeshProUGUI t = Txt(rib.rectTransform, Caps(notice.title), 32, UiKit.Cream, true, TextAlignmentOptions.Center, 7);
+            Local(t.rectTransform, 0, -2, 640, 60);
+            t.enableAutoSizing = true; t.fontSizeMin = 18; t.fontSizeMax = 32;
+            int n = Mathf.Min(10, notice.lines.Count);
+            TextMeshProUGUI body = Txt(_noticeLayer, string.Join("\n", notice.lines.Take(n)), 26, UiKit.Cream, false, TextAlignmentOptions.Top);
+            PlaceTL(body.rectTransform, 360, 378, 1200, 600);
+            body.textWrappingMode = TextWrappingModes.Normal;
+            body.lineSpacing = 14f;
+            body.enableAutoSizing = true; body.fontSizeMin = 17; body.fontSizeMax = 26;
+            body.fontStyle = FontStyles.Italic;
+            Action ok = () => { _noticeSeen[seat] = id; ClearNotice(); };
+            SuiteTab(_noticeLayer, "suite", ok);
+        }
+
+        /// <summary>La languette « suite » au bord droit (centre y 950), avec son mot dessous.</summary>
+        private Image SuiteTab(Transform parent, string word, Action click, bool grey = false, bool dark = true)
+        {
+            Image tab = Img(parent, "languette_suite", "Suite");
+            Place(tab.rectTransform, 1920 - 95 + 10, 950, 190, 120);
+            if (tab.sprite == null) tab.color = UiKit.Ochre;
+            if (grey) tab.color = new Color(0.55f, 0.55f, 0.55f, 1f);
+            else
+            {
+                MakeClickable(tab, click);
+                HoverLift.Add(tab, tab.rectTransform, new Vector2(-8f, 0f));
+            }
+            TextMeshProUGUI w = Txt(parent, word, 19, dark ? UiKit.Cream : UiKit.Ink, false);
+            Place(w.rectTransform, 1846, 1028, 160, 30);
+            return tab;
+        }
+    }
+}

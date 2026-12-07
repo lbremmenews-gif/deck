@@ -367,12 +367,14 @@ namespace Deck.UI
             UpdateJournal();
             bool combat = view != null && view.phase == "Combat" && !view.over;
             bool fed = false;
-            _hud.gameObject.SetActive(combat);
-            _units.gameObject.SetActive(combat);
-            _back.gameObject.SetActive(combat);
+            // Après un combat (souvenirs, fin de partie), la scène reste dessous, figée sous un voile.
+            bool scene = combat || (view != null && view.hasFlow && view.flow != null && (view.over || view.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Reward));
+            _hud.gameObject.SetActive(scene);
+            _units.gameObject.SetActive(scene);
+            _back.gameObject.SetActive(scene);
             _focusLayer.gameObject.SetActive(combat);
-            UpdateChapterDecor(combat);
-            _hand.gameObject.SetActive(combat);
+            UpdateChapterDecor(scene);
+            _hand.gameObject.SetActive(scene);
             _aim.gameObject.SetActive(combat);
             if (combat)
             {
@@ -1070,6 +1072,7 @@ namespace Deck.UI
             if (kb.f1Key.wasPressedThisFrame) { _debugBarOn = !_debugBarOn; _seatSignature = "?"; DrawSeatBar(); }
             if (!kb.escapeKey.wasPressedThisFrame || InputBlocked) return;
             if (_popupOpen) { ClosePopup(); return; }
+            if (EscapeScreen()) return;
             if (_aimCard != null || _aimPower >= 0) { CancelAim(); return; }
             ShowMenuPopup();
         }
@@ -1786,7 +1789,9 @@ namespace Deck.UI
             }
         }
 
-        private void ShowMapPopup()
+        private void ShowMapPopup() => ShowMapOverlay();
+
+        private void ShowMapPopupOld()
         {
             if (_v == null) return;
             RectTransform panel = OpenPopup("Carte du chapitre", 900, 420);

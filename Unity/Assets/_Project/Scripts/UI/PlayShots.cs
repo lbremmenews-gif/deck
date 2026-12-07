@@ -65,6 +65,8 @@ namespace Deck.UI
         /// carte du chapitre (les autres ont levé la main), combat, événement voté, Carole Hotel, tribunal,
         /// combat final vu par le possédé (puis par un héros), écran de fin.
         /// </summary>
+        private const string v2 = "../interface-v2/";
+
         private IEnumerator FullGame()
         {
             ArcanaAuthority auth = _c.Authority;
@@ -78,6 +80,7 @@ namespace Deck.UI
                 _c.StepOthers(loyal);
                 yield return Settle();
                 yield return Shot("carte.png");
+                yield return Shot(v2 + "unity_carte.png");
             }
             else Debug.LogWarning("[SHOTS] carte non atteinte");
 
@@ -94,7 +97,7 @@ namespace Deck.UI
                 yield return Shot("combat_" + ch + ".png");
 
                 // Interface v2 : main au repos, une carte survolée, une visée, le menu d'Échap.
-                const string v2 = "../interface-v2/";
+
                 yield return Shot(v2 + "unity_combat.png");
                 screen.DebugHover(screen.HandShown.Count / 2);
                 yield return new WaitForSecondsRealtime(0.6f);
@@ -114,9 +117,24 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.4f);
                 yield return Shot(v2 + "unity_menu_echap.png");
                 screen.DebugMenu(false);
+                screen.DebugMap(true);
+                yield return new WaitForSecondsRealtime(0.5f);
+                yield return Shot(v2 + "unity_carte_c.png");
+                screen.DebugMap(false);
+                screen.DebugMenu(false);
                 yield return new WaitForSecondsRealtime(0.3f);
             }
             else Debug.LogWarning("[SHOTS] combat non atteint");
+
+            if (_c.AdvanceUntil(loyal, x => x.phase == "Reward" && x.rewardPending))
+            {
+                yield return Settle();
+                yield return Shot(v2 + "unity_fin_combat.png");
+                _c.Ui.Combat.DebugSkipEndIntro();
+                yield return new WaitForSecondsRealtime(2.0f);
+                yield return Shot(v2 + "unity_souvenirs.png");
+            }
+            else Debug.LogWarning("[SHOTS] souvenirs non atteints");
 
             if (_c.AdvanceUntil(loyal, x => x.phase == "Event" && x.eventPending && x.flow.evt.stage == 0))
             {
@@ -124,6 +142,7 @@ namespace Deck.UI
                 yield return Settle();
                 Debug.Log("[SHOTS] événement : " + auth.ViewFor(loyal).flow.evt.title + " (mode " + auth.ViewFor(loyal).flow.evt.mode + ", vocal " + auth.ViewFor(loyal).flow.evt.vocal + ")");
                 yield return Shot("evenement.png");
+                yield return Shot(v2 + "unity_evenement.png");
             }
             else Debug.LogWarning("[SHOTS] événement non atteint");
 
@@ -131,6 +150,14 @@ namespace Deck.UI
             {
                 yield return Settle();
                 yield return Shot("carole_hotel.png");
+                yield return Shot(v2 + "unity_hotel.png");
+                _c.Ui.Combat.DebugHotel(1);
+                yield return new WaitForSecondsRealtime(0.6f);
+                yield return Shot(v2 + "unity_comptoir.png");
+                _c.Ui.Combat.DebugHotel(2);
+                yield return new WaitForSecondsRealtime(0.6f);
+                yield return Shot(v2 + "unity_amelioration.png");
+                _c.Ui.Combat.DebugHotel(0);
             }
             else Debug.LogWarning("[SHOTS] Carole Hotel non atteint");
 
@@ -138,6 +165,7 @@ namespace Deck.UI
             {
                 yield return Settle();
                 yield return Shot("tribunal.png");
+                yield return Shot(v2 + "unity_tribunal.png");
             }
             else Debug.LogWarning("[SHOTS] tribunal non atteint");
 
@@ -150,7 +178,11 @@ namespace Deck.UI
             {
                 yield return Settle();
                 Debug.Log("[SHOTS] fin : " + auth.ViewFor(loyal).flow.over.title);
+                yield return Shot(v2 + "unity_fin_ruban.png");
+                _c.Ui.Combat.DebugSkipEndIntro();
+                yield return new WaitForSecondsRealtime(0.8f);
                 yield return Shot("fin.png");
+                yield return Shot(v2 + "unity_fin.png");
             }
             else Debug.LogWarning("[SHOTS] fin non atteinte");
 

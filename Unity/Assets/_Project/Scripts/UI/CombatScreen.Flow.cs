@@ -352,23 +352,7 @@ namespace Deck.UI
             ClearNotice();
             _noticeShownId = f.notice.id;
             _noticeShownSeat = seat;
-            int id = f.notice.id;
-            Image veil = Img(_noticeLayer, "__aucun", "Voile");
-            veil.sprite = null;
-            veil.color = new Color(0.114f, 0.102f, 0.137f, 0.55f);
-            PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
-            veil.raycastTarget = true;
-            int n = Mathf.Min(10, f.notice.lines.Count);
-            float h = 240f + n * 34f;
-            RectTransform panel = PaperPanel(_noticeLayer, 960, 520, 1040, h);
-            panel.name = "Compte rendu";
-            TextMeshProUGUI t = Txt(panel, Caps(f.notice.title), 32, UiKit.Ink, true, TextAlignmentOptions.Center, 8);
-            Local(t.rectTransform, 0, -h * 0.5f + 52f, 960, 50);
-            TextMeshProUGUI body = Txt(panel, string.Join("\n", f.notice.lines.Take(n)), 21, UiKit.Ink, false, TextAlignmentOptions.Top);
-            Local(body.rectTransform, 0, 10, 940, n * 34f + 20f);
-            body.textWrappingMode = TextWrappingModes.Normal;
-            Button ok = KitButton(panel, "bouton_creme", "COMPRIS", 0, 0, 240, 70, 22, UiKit.Ink, () => { _noticeSeen[seat] = id; ClearNotice(); });
-            Center(ok, 0, h * 0.5f - 56f);
+            DrawNoticeV2(seat, f.notice);
         }
 
         // ------------------------------------------------------------------ hors combat
@@ -419,24 +403,19 @@ namespace Deck.UI
             _mapAnim.Clear();
             _vocalT = null;
             var phase = (F.FlowPhase)f.phase;
-            if (phase != F.FlowPhase.Hotel) _pendingBuy = -1;
-            if (phase != F.FlowPhase.Reward) _rewardSeen = false;
+            if (phase != F.FlowPhase.Hotel) { _pendingBuy = -1; _hotelView = 0; _upPick = -1; _hotelArrived = false; }
+            if (phase != F.FlowPhase.Reward) { _rewardSeen = false; _rewardIntroDone = false; }
+            if (!(v.over || phase == F.FlowPhase.Over)) _overIntroDone = false;
             if (phase != F.FlowPhase.Event || f.evt.stage != 1) _hammerTarget = -1;
-            if (v.over || phase == F.FlowPhase.Over) { DrawFlowOver(v, f); return; }
+            if (v.over || phase == F.FlowPhase.Over) { DrawOverV2(v, f); return; }
             switch (phase)
             {
-                case F.FlowPhase.Map: DrawFlowMap(v, f); return;
-                case F.FlowPhase.Reward: Veil(0.72f); DrawFlowReward(v, f); break;
-                case F.FlowPhase.Event: Veil(0.72f); DrawFlowEvent(v, f); break;
-                case F.FlowPhase.Hotel: Veil(0.72f); DrawFlowHotel(v, f); break;
-                case F.FlowPhase.Tribunal:
-                    Veil(0.72f);
-                    DrawChoicePanel("Le tribunal", "Qui Melchisédech habite-t-il ? Celui qui reçoit le plus de voix est jugé. Le vote est secret.",
-                        f.tribunal.myVote == -2, "Vote secret déposé. En attente des autres… (" + f.tribunal.votedCount + " / " + f.playerCount + ")",
-                        v.voteCandidates, o => PlayerIntent.Flow(v.playerId, FK.Accuse, o.index));
-                    break;
+                case F.FlowPhase.Map: DrawMapV2(v, f); return;
+                case F.FlowPhase.Reward: DrawRewardV2(v, f); return;
+                case F.FlowPhase.Event: DrawEventV2(v, f); return;
+                case F.FlowPhase.Hotel: DrawHotelV2(v, f); return;
+                case F.FlowPhase.Tribunal: DrawTribunalV2(v, f); return;
             }
-            DrawFlowPastilles(v, f);
         }
 
         private void DrawFlowPastilles(PlayerView v, F.FlowView f)

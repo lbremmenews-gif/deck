@@ -1,0 +1,290 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Authority;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using F = Deck.Rules.Flow;
+using FK = Deck.Rules.Flow.IntentKind;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// Fin d'un combat et fin de partie, interface v2 : la scène reste, assombrie ; un ruban, une phrase, la languette « suite » ;
+    /// puis les souvenirs (récapitulatif du combat, trois cartes) ou les distinctions de fin de partie. La barre du haut reste.
+    /// </summary>
+    public sealed partial class CombatScreen
+    {
+        /// <summary>QUITTER à la fin d'une partie en ligne : l'hôte du réseau ramène à l'écran de démarrage.</summary>
+        public event Action QuitToTitleRequested;
+
+        private bool _rewardIntroDone, _overIntroDone;
+        private float _rewardShownAt = -1f;
+
+        private void SceneVeil(float alpha)
+        {
+            Image veil = Img(_phase, "__aucun", "Voile");
+            veil.sprite = null;
+            veil.color = new Color(0.114f, 0.102f, 0.137f, alpha);
+            PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
+            veil.raycastTarget = true;
+        }
+
+        private void TitleRibbon(string title, float cy, float w, float h, Color tint, Color text, float size)
+        {
+            Image rib = Img(_phase, "ruban_titre", "Ruban " + title);
+            Place(rib.rectTransform, 960, cy, w, h);
+            rib.color = tint;
+            if (rib.sprite == null) rib.color = tint;
+            TextMeshProUGUI t = Txt(rib.rectTransform, title, size, text, true, TextAlignmentOptions.Center, 10);
+            Local(t.rectTransform, 0, -2, w - 160, h - 12);
+            t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = size;
+        }
+
+        /// <summary>Le ruban de fin (combat gagné, partie finie) : titre, phrase en italique, languette « suite ».</summary>
+        private void EndIntro(string title, Color tint, string line, Action next)
+        {
+            SceneVeil(0.74f);
+            TitleRibbon(title, 300, 680, 80, tint, UiKit.Ink, 44);
+            TextMeshProUGUI t = Txt(_phase, line, 26, UiKit.Cream, false, TextAlignmentOptions.Top);
+            PlaceTL(t.rectTransform, 360, 372, 1200, 200);
+            t.textWrappingMode = TextWrappingModes.Normal;
+            t.fontStyle = FontStyles.Italic;
+            SuiteTab(_phase, "suite", next);
+        }
+
+        // ------------------------------------------------------------------ souvenirs
+
+        private void DrawRewardV2(PlayerView v, F.FlowView f)
+        {
+            F.RewardV r = f.reward;
+            if (!_rewardSeen) { _rewardSeen = true; Sfx.Play("butin"); _rewardShownAt = -1f; }
+            if (!_rewardIntroDone && !r.done)
+            {
+                string line = r.goldGained > 0 ? "Les anges retombent en papier.   +" + r.goldGained + " pièces." : "Les anges retombent en papier.";
+                EndIntro("VICTOIRE", UiKit.Ochre, line, () => { _rewardIntroDone = true; Redraw(); });
+                return;
+            }
+            SceneVeil(0.9f);
+            TitleRibbon("VICTOIRE", 134, 640, 76, UiKit.Ochre, UiKit.Ink, 46);
+            if (r.goldGained > 0)
+            {
+                Image coin = Img(_phase, "pastille_compte", "Pièce");
+                Place(coin.rectTransform, 1349, 133, 30, 30);
+                coin.color = UiKit.Ochre;
+                TextMeshProUGUI g = Txt(_phase, "+" + r.goldGained + " PIÈCES", 25, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 4);
+                PlaceTL(g.rectTransform, 1376, 116, 300, 34);
+            }
+            if (_rewardShownAt < 0f) _rewardShownAt = Now;
+            DrawRecap(f);
+
+            if (r.done)
+            {
+                TextMeshProUGUI w = Txt(_phase, "Choix fait. En attente des autres…", 26, UiKit.Cream, true);
+                Place(w.rectTransform, 960, 640, 1200, 60);
+                return;
+            }
+            Image rib = Img(_phase, "ruban_titre", "Ruban souvenir");
+            Place(rib.rectTransform, 960, 426, 600, 64);
+            if (rib.sprite == null) rib.color = UiKit.Cream;
+            TextMeshProUGUI rt = Txt(rib.rectTransform, "UN SOUVENIR REVIENT", 25, UiKit.Ink, true, TextAlignmentOptions.Center, 7);
+            Local(rt.rectTransform, 0, -10, 460, 32);
+            TextMeshProUGUI rs = Txt(rib.rectTransform, "Choisis une carte à ajouter à ton deck", 17, UiKit.Ink, false);
+            Local(rs.rectTransform, 0, 15, 460, 24);
+            int n = r.offers.Count;
+            float scale = 264f / FaceW;
+            for (int i = 0; i < n; i++)
+            {
+                F.CardV o = r.offers[i];
+                RectTransform face = BuildFace(_phase, "Souvenir " + o.name, o.classId, FlowType(o.kind), o.glyph, o.name, o.text, o.cost, out Image frame, out Image glow, out _);
+                Place(face, 960f + (i - (n - 1) * 0.5f) * 360f, 712f, FaceW, FaceH);
+                face.localScale = new Vector3(scale, scale, 1f);
+                int idx = i;
+                MakeClickable(frame, () => PlayFlow(FK.TakeReward, idx));
+                _hoverables.Add((face, scale, glow));
+            }
+            KitButton(_phase, "bouton_creme", "PASSER", 1620, 995, 240, 70, 26, UiKit.Ink, () => PlayFlow(FK.SkipReward));
+            TextMeshProUGUI note = Txt(_phase, "Les autres choisissent en même temps. Personne ne voit ta carte.", 20, UiKit.Cream, false);
+            Place(note.rectTransform, 960, 998, 1000, 32);
+        }
+
+        /// <summary>Le récapitulatif du combat (le même pour tous) : une entrée par héros, dégâts qui comptent jusqu'à leur valeur.</summary>
+        private void DrawRecap(F.FlowView f)
+        {
+            var heroes = f.reward.recap.Where(a => a.key == "recap").ToList();
+            if (heroes.Count == 0) return;
+            int best = Mathf.Max(1, heroes.Max(a => a.amount));
+            float start = _rewardShownAt;
+            for (int i = 0; i < heroes.Count && i < 4; i++)
+            {
+                F.AwardV a = heroes[i];
+                float x = 290f + i * 350f;
+                string cls = ClassOf(f, a.player);
+                Texture2D tex = _art != null ? _art.HeroCard(cls, out _) : null;
+                RectTransform card = UiKit.Rect("Carte " + cls, _phase);
+                PlaceTL(card, x, 200, 70, 109);
+                var ri = card.gameObject.AddComponent<RawImage>();
+                ri.texture = tex; ri.raycastTarget = false;
+                if (tex == null) ri.color = UiKit.Muted;
+                UiKit.InkOutline(card.gameObject, 2f);
+                TextMeshProUGUI name = Txt(_phase, Caps(HeroName(cls)), 19, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 4);
+                PlaceTL(name.rectTransform, x + 84, 206, 260, 28);
+                TextMeshProUGUI num = Txt(_phase, "0", 38, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft);
+                PlaceTL(num.rectTransform, x + 84, 236, 100, 46);
+                TextMeshProUGUI unit = Txt(_phase, "dégâts", 20, UiKit.Cream, false, TextAlignmentOptions.MidlineLeft);
+                PlaceTL(unit.rectTransform, x + 84 + 20 + 24f * Mathf.Max(1, a.amount.ToString().Length), 246, 120, 30);
+                RectTransform track = UiKit.Rect("Barre", _phase);
+                PlaceTL(track, x + 84, 290, 216, 14);
+                Image bg = Img(track, "__aucun", "Fond"); bg.sprite = null; bg.color = UiKit.Hex(0x45424d); UiKit.Stretch(bg.rectTransform);
+                Image fill = Img(track, "__aucun", "Plein"); fill.sprite = null; fill.color = UiKit.Red; UiKit.Stretch(fill.rectTransform);
+                float ratio = a.amount / (float)best;
+                int amount = a.amount;
+                _mapAnim.Add((now, st) =>
+                {
+                    if (num == null || fill == null) return;
+                    float k = Mathf.Clamp01((now - start) / 1.4f);
+                    k = 1f - (1f - k) * (1f - k);
+                    num.text = Mathf.RoundToInt(amount * k).ToString();
+                    fill.rectTransform.anchorMax = new Vector2(ratio * k, 1f);
+                });
+                foreach (F.AwardV tag in f.reward.recap.Where(t => t.player == a.player && (t.key == "recap_gros_coup" || t.key == "recap_enchainement")))
+                {
+                    bool hit = tag.key == "recap_gros_coup";
+                    string label = hit ? "PLUS GROS COUP  " + tag.amount : "ENCHAÎNEMENT  ×" + tag.amount;
+                    Image plate = Img(_phase, "__aucun", "Étiquette");
+                    plate.sprite = null;
+                    plate.color = UiKit.Cream;
+                    Place(plate.rectTransform, x + 190, 340, 222, 34);
+                    plate.rectTransform.localEulerAngles = new Vector3(0, 0, hit ? 2f : -1.5f);
+                    UiKit.InkOutline(plate.gameObject, 2f);
+                    TextMeshProUGUI tt = Txt(plate.rectTransform, label, 17, hit ? UiKit.Red : UiKit.Blue, true, TextAlignmentOptions.Center, 3);
+                    UiKit.Stretch(tt.rectTransform);
+                    tt.enableAutoSizing = true; tt.fontSizeMin = 11; tt.fontSizeMax = 17;
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ fin de partie
+
+        private void DrawOverV2(PlayerView v, F.FlowView f)
+        {
+            F.OverV o = f.over;
+            bool restes = o.winner == "restes";
+            string head = restes ? "LES RESTES L'EMPORTENT" : "MELCHISÉDECH L'EMPORTE";
+            if (!_overIntroDone)
+            {
+                EndIntro(head, restes ? UiKit.Cream : UiKit.Hex(0xe8573f), o.text, () => { _overIntroDone = true; Redraw(); });
+                return;
+            }
+            PaperBack(_phase);
+            TextMeshProUGUI w = Txt(_phase, head, 26, restes ? UiKit.Green : UiKit.Red, true, TextAlignmentOptions.Center, 7);
+            Place(w.rectTransform, 960, 120, 1200, 36);
+            TextMeshProUGUI t = Txt(_phase, Caps(o.title), 60, UiKit.Ink, true, TextAlignmentOptions.Center, 8);
+            Place(t.rectTransform, 960, 178, 1500, 80);
+            t.enableAutoSizing = true; t.fontSizeMin = 32; t.fontSizeMax = 60;
+            TextMeshProUGUI body = Txt(_phase, o.text, 24, UiKit.Ink, false, TextAlignmentOptions.Center);
+            Place(body.rectTransform, 960, 244, 1500, 40);
+            body.enableAutoSizing = true; body.fontSizeMin = 15; body.fontSizeMax = 24;
+
+            F.AwardV pretre = o.awards.FirstOrDefault(a => a.key == "pretre");
+            if (o.possessedPlayer >= 0)
+            {
+                string cls = ClassOf(f, o.possessedPlayer);
+                BigCard(_phase, FlipNamed(cls), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, 275, 576, 330, 516, 2f);
+                Image stamp = Img(_phase, "tampon_ordonne", "L'ordonné");
+                Place(stamp.rectTransform, 275, 596, 380, 110);
+                stamp.rectTransform.localEulerAngles = new Vector3(0, 0, 11f);
+                if (stamp.sprite == null) stamp.color = UiKit.Red;
+                if (pretre != null)
+                {
+                    int cut = pretre.text.IndexOf(" : ", StringComparison.Ordinal);
+                    string line = cut > 0 ? pretre.text.Substring(cut + 3) : pretre.text;
+                    TextMeshProUGUI pl = Txt(_phase, line.Length > 0 ? char.ToUpperInvariant(line[0]) + line.Substring(1) : line, 21, UiKit.Red, false);
+                    Place(pl.rectTransform, 275, 878, 420, 30);
+                    pl.enableAutoSizing = true; pl.fontSizeMin = 13; pl.fontSizeMax = 21;
+                }
+            }
+
+            var list = o.awards.Where(a => a.key != "pretre" && a.key != "meilleur_tour").Take(5).ToList();
+            for (int i = 0; i < list.Count; i++)
+            {
+                F.AwardV a = list[i];
+                float x = 640f + i * 250f;
+                Image coc = Img(_phase, "cocarde", "Cocarde " + a.title);
+                Place(coc.rectTransform, x, 380, 130, 170);
+                Image pic = Img(coc.rectTransform, AwardPicto(a.key), "Picto");
+                Local(pic.rectTransform, 0, -24, 50, 50);
+                TextMeshProUGUI at = Txt(_phase, a.title, 17, UiKit.Ink, true, TextAlignmentOptions.Center);
+                Place(at.rectTransform, x, 476, 240, 28);
+                at.enableAutoSizing = true; at.fontSizeMin = 11; at.fontSizeMax = 17;
+                if (a.player >= 0)
+                {
+                    string cls = ClassOf(f, a.player);
+                    BigCard(_phase, FlipNamed(cls), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, x, 609, 132, 206, 0f);
+                }
+                string legend = a.text;
+                int cut = legend.IndexOf(" : ", StringComparison.Ordinal);
+                if (cut > 0) legend = legend.Substring(cut + 3);
+                string num = a.key == "moulin" ? "×" + a.amount : a.amount.ToString();
+                string amountStr = a.amount.ToString();
+                if (legend.StartsWith("×" + amountStr)) legend = legend.Substring(amountStr.Length + 1);
+                else if (legend.StartsWith(amountStr)) legend = legend.Substring(amountStr.Length);
+                legend = legend.Trim().TrimEnd('.');
+                TextMeshProUGUI nt = Txt(_phase, num, 44, UiKit.Red, true);
+                Place(nt.rectTransform, x, 748, 240, 56);
+                TextMeshProUGUI lt = Txt(_phase, legend, 17, UiKit.Ink, false);
+                Place(lt.rectTransform, x, 794, 240, 28);
+                lt.enableAutoSizing = true; lt.fontSizeMin = 11; lt.fontSizeMax = 17;
+            }
+
+            F.AwardV bestT = o.awards.FirstOrDefault(a => a.key == "meilleur_tour");
+            if (bestT != null)
+            {
+                Image rib = Img(_phase, "ruban_titre", "Meilleur tour");
+                Place(rib.rectTransform, 1140, 916, 1040, 64);
+                if (rib.sprite == null) rib.color = UiKit.Cream;
+                Image crown = Img(_phase, "picto_couronne", "Couronne");
+                Place(crown.rectTransform, 690, 914, 38, 32);
+                TextMeshProUGUI bt = Txt(_phase, "LE MEILLEUR TOUR", 21, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 5);
+                PlaceTL(bt.rectTransform, 738, 898, 340, 34);
+                string txt = bestT.text;
+                if (txt.Length > 0) txt = char.ToLowerInvariant(txt[0]) + txt.Substring(1);
+                TextMeshProUGUI bx = Txt(_phase, txt.TrimEnd('.'), 21, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+                PlaceTL(bx.rectTransform, 1114, 898, 500, 34);
+                bx.enableAutoSizing = true; bx.fontSizeMin = 13; bx.fontSizeMax = 21;
+            }
+
+            TextMeshProUGUI stats = Txt(_phase, "Chapitres franchis : " + o.chaptersCleared + "    ·    Délivrances : " + o.exorcisms + "    ·    Erreurs du tribunal : " + o.wrongVerdicts,
+                19, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+            PlaceTL(stats.rectTransform, 432, 998, 900, 32);
+            if (_seats.LocalSeats)
+                KitButton(_phase, "bouton_jaune", "REJOUER", 1530, 1015, 300, 70, 26, UiKit.Ink, () => NewGameRequested?.Invoke());
+            KitButton(_phase, "bouton_creme", "QUITTER", 1790, 1015, 180, 70, 22, UiKit.Ink, QuitToTitle);
+        }
+
+        /// <summary>Captures : passe le ruban de fin (combat gagné ou partie finie).</summary>
+        public void DebugSkipEndIntro() { _rewardIntroDone = true; _overIntroDone = true; Redraw(); }
+
+        private void QuitToTitle()
+        {
+            if (!_seats.LocalSeats && QuitToTitleRequested != null) { QuitToTitleRequested(); return; }
+            GameLaunch.Requested = false;
+            SceneManager.LoadScene(0);
+        }
+
+        private static string AwardPicto(string key)
+        {
+            switch (key)
+            {
+                case "main_lourde": return "picto_epee";
+                case "coup_du_siecle": return "picto_eclair";
+                case "moulin": return "picto_etoile";
+                case "dernier_mot": return "picto_crane";
+                case "paillasson": return "picto_coeur";
+                default: return "picto_couronne";
+            }
+        }
+    }
+}
