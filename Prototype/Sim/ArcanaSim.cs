@@ -40,6 +40,7 @@ namespace Deck.Sim
             if (mode == "json") { Console.WriteLine(Json(cat)); return; }
             if (mode == "exemple") { Example(cat, args.Length > 1 ? ulong.Parse(args[1]) : 7UL); return; }
             if (mode == "cartes") { Cards(cat); return; }
+            if (mode == "reliques") { Relics(cat); return; }
 
             // « vite » : seulement les deux parties avec possédé (courte, puis six chapitres), une ligne chacune. Pour régler.
             if (mode == "vite")
@@ -338,6 +339,15 @@ namespace Deck.Sim
             }
         }
 
+        /// Tableau des reliques (Markdown), pour les documents et les autres fils.
+        private static void Relics(ArcanaCatalog cat)
+        {
+            Console.WriteLine("| Identifiant | Nom | Pour qui | Genre | Effet | Dessin |");
+            Console.WriteLine("|---|---|---|---|---|---|");
+            foreach (Relic r in cat.Relics.Values.OrderBy(r => r.Louche ? 2 : r.ClassId == "" ? 0 : 1).ThenBy(r => r.ClassId).ThenBy(r => r.Insigne))
+                Console.WriteLine("| " + r.Id + " | " + r.Name + " | " + (r.ClassId == "" ? "tous" : cat.Classes[r.ClassId].Name) + " | " + (r.Louche ? "louche 🕳" : r.Insigne ? "insigne" : "ordinaire") + " | " + r.Text + " | " + r.Scene + " |");
+        }
+
         private static void Cards(ArcanaCatalog cat)
         {
             string R(Rarity r) => r == Rarity.Depart ? "Geste" : r == Rarity.Commune ? "Commune" : r == Rarity.PeuCommune ? "Peu commune" : r == Rarity.Rare ? "Rare" : r == Rarity.Legendaire ? "Légendaire" : r == Rarity.Mythique ? "Mythique" : r == Rarity.Interdit ? "Interdit" : "Jeton";
@@ -392,13 +402,17 @@ namespace Deck.Sim
             sb.Append("\"bossDeck\":[" + string.Join(",", cat.BossDeck.Select(Q)) + "],");
             sb.Append("\"buys\":[" + string.Join(",", cat.Buys.Values.Select(x => "{\"id\":" + Q(x.Id) + ",\"name\":" + Q(x.Name) + ",\"text\":" + Q(x.Text) + ",\"cost\":" + x.Cost + ",\"kind\":" + Q(x.Kind.ToString()) + ",\"seal\":" + J(x.Seal) + "}")) + "],");
             sb.Append("\"objectives\":[" + string.Join(",", cat.Objectives.Values.Select(x => "{\"id\":" + Q(x.Id) + ",\"name\":" + Q(x.Name) + ",\"text\":" + Q(x.Text) + ",\"kind\":" + Q(x.Kind.ToString()) + "}")) + "],");
+            sb.Append("\"relics\":{" + string.Join(",", cat.Relics.Values.Select(r =>
+                Q(r.Id) + ":{\"id\":" + Q(r.Id) + ",\"name\":" + Q(r.Name) + ",\"cls\":" + Q(r.ClassId) + ",\"insigne\":" + J(r.Insigne) + ",\"louche\":" + J(r.Louche) + ",\"note\":" + r.Note
+                + ",\"text\":" + Q(r.Text) + ",\"scene\":" + Q(r.Scene) + ",\"fx\":[" + string.Join(",", r.Effects.Select(e => "{\"kind\":" + Q(e.Kind.ToString()) + ",\"n\":" + e.Amount + ",\"every\":" + e.Every
+                    + ",\"passive\":" + Q(e.Passive.ToString()) + ",\"card\":" + Q(e.CardId) + "}")) + "]}")) + "},");
             sb.Append("\"cards\":{" + string.Join(",", cat.Cards.Values.Select(d =>
                 Q(d.Id) + ":{\"id\":" + Q(d.Id) + ",\"cls\":" + Q(d.ClassId) + ",\"name\":" + Q(d.Name) + ",\"text\":" + Q(d.Text) + ",\"cost\":" + d.Cost + ",\"costX\":" + J(d.CostX)
                 + ",\"costRule\":" + Q(d.CostRule.ToString()) + ",\"kind\":" + Q(d.Kind.ToString()) + ",\"rarity\":" + Q(d.Rarity.ToString()) + ",\"aim\":" + Q(d.Aim.ToString())
                 + ",\"exhaust\":" + J(d.Exhaust) + ",\"retain\":" + J(d.Retain) + ",\"sly\":" + J(d.Sly) + ",\"unplayable\":" + J(d.Unplayable) + ",\"louche\":" + J(d.Louche) + ",\"accord\":" + J(d.Accord)
                 + ",\"upCost\":" + J(d.UpCost) + ",\"endTurnHpLoss\":" + d.EndTurnHpLoss + ",\"ethereal\":" + J(d.Ethereal) + ",\"needsEmptyDraw\":" + J(d.NeedsEmptyDraw) + ",\"killGrow\":" + d.KillGrow + ",\"scene\":" + Q(d.Scene ?? "") + ",\"arch\":" + Q(d.Archetype) + ",\"passive\":" + Q(d.Passive.ToString()) + ",\"passiveValue\":" + d.PassiveValue
                 + ",\"fx\":[" + string.Join(",", d.Effects.Select(f => "{\"op\":" + Q(f.Op.ToString()) + ",\"n\":" + f.Amount + ",\"hits\":" + f.Hits + ",\"x\":" + J(f.X) + ",\"sel\":" + Q(f.Sel.ToString())
-                    + ",\"suit\":" + (int)f.Suit + ",\"scale\":" + Q(f.Scale.ToString()) + ",\"per\":" + f.Per + ",\"div\":" + f.Div + ",\"card\":" + Q(f.CardId) + ",\"noUp\":" + J(f.NoUp) + ",\"ifEx\":" + J(f.IfExhausted) + ",\"ifFirst\":" + J(f.IfFirst) + ",\"candle\":" + f.Candle + "}")) + "]}")) + "},");
+                    + ",\"suit\":" + (int)f.Suit + ",\"scale\":" + Q(f.Scale.ToString()) + ",\"per\":" + f.Per + ",\"div\":" + f.Div + ",\"card\":" + Q(f.CardId) + ",\"noUp\":" + J(f.NoUp) + ",\"ifEx\":" + J(f.IfExhausted) + ",\"ifFirst\":" + J(f.IfFirst) + ",\"ifShadow\":" + J(f.IfShadow) + ",\"candle\":" + f.Candle + "}")) + "]}")) + "},");
             sb.Append("\"classes\":{" + string.Join(",", cat.Classes.Values.Select(h =>
                 Q(h.Id) + ":{\"id\":" + Q(h.Id) + ",\"name\":" + Q(h.Name) + ",\"arcana\":" + Q(h.Arcana) + ",\"hp\":" + h.MaxHp + ",\"suit\":" + (int)h.Suit + ",\"mechanic\":" + Q(h.Mechanic) + ",\"mechanicText\":" + Q(h.MechanicText)
                 + ",\"innate\":" + Q(h.Innate.ToString()) + ",\"innateValue\":" + h.InnateValue + ",\"innateName\":" + Q(h.InnateName) + ",\"innateText\":" + Q(h.InnateText)
