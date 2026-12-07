@@ -41,12 +41,35 @@ Les noms en gras existent déjà dans le combat ou dans les cartes dessinées. L
 
 | Chapitre | Habitants | Élite | Boss |
 |---|---|---|---|
-| I · L'Échelle | **Chérubin Affamé**, **Le Clairon** | **L'Ophanim** (X, La Roue) dans les blés ; ou XVI · La Maison Dieu, en haut de l'échelle | **Gabriel aux Mille Yeux** (XX) |
+| I · L'Échelle | **Chérubin Affamé**, **Le Clairon** | **L'Ophanim** (X, La Roue) dans les blés | **Gabriel aux Mille Yeux** (XX) |
 | II · Le Firmament | **Choriste**, **Voix sans Bouche**, Le Delta | XII · Le Pendu | XVIII · La Lune |
 | III · Le Jardin | **Chérubin Affamé** (jardiniers), **Choriste** | VI · L'Amoureux | Le Vivant (XXI, **Le Chérubin** des cartes dessinées) |
 | IV · La Mer de Verre | **Le Clairon**, **Choriste**, Le Delta | Le Delta en nombre (« la Vigie ») | **Le Séraphin** (XIV) |
 | V · La Cité | **Le Greffier**, **Voix sans Bouche** | II · La Papesse | VIII · La Justice (l'Accusateur) |
 | VI · Salem | **Voix sans Bouche**, Le Vivant | La Tablée | **Melchisédech** (XIII) |
+
+### Les numéros d'arcane
+
+Accordés avec les cartes dessinées du fil du prototype, pour qu'aucun numéro ne serve deux fois.
+
+| Arcane | Qui le porte | | Arcane | Qui le porte |
+|---|---|---|---|---|
+| 0 · Le Mat | le Rat | | XI · La Force | Le Chérubin Affamé |
+| I · Le Bateleur | le Serpent | | XII · Le Pendu | Le Pendu |
+| II · La Papesse | La Papesse | | XIII · (sans nom) | Melchisédech |
+| III · L'Impératrice | Le Choriste | | XIV · Tempérance | Le Séraphin |
+| IV · L'Empereur | Le Greffier | | XV · Le Diable | Le Possédé |
+| V · Le Pape | le Hibou | | XVI · La Maison Dieu | Le Clairon |
+| VI · L'Amoureux | L'Amoureux | | XVII · L'Étoile | La Voix sans Bouche |
+| VII · Le Chariot | le Crapaud | | XVIII · La Lune | La Lune |
+| VIII · La Justice | La Justice (l'Accusateur) | | XIX · Le Soleil | libre |
+| IX · L'Hermite | la Taupe | | XX · Le Jugement | Gabriel |
+| X · La Roue de Fortune | L'Ophanim | | XXI · Le Monde | Le Vivant (Le Chérubin) |
+
+Trois précisions.
+- **Melchisédech garde l'œil à la place du chiffre.** Le XIII n'est jamais écrit : c'est la lame sans nom, et la sienne n'a pas non plus de numéro lisible.
+- **Le Clairon porte le XVI.** La Maison Dieu n'est donc pas un ennemi à part : c'est le lieu, la tour en haut de l'Échelle (Béthel), et les Clairons sont ses guetteurs.
+- **La Voix sans Bouche porte le XVII, L'Étoile**, et non le IX, qui est à la Taupe et à sa lanterne. Au Firmament, certaines étoiles manquent et il reste le trou du clou : les Voix sans Bouche sont ces étoiles tombées.
 
 Une correction au passage : j'avais donné l'arcane XV, Le Diable, à l'Accusateur. Les cartes dessinées donnent déjà le XV au Possédé, et c'est mieux. L'Accusateur prend le **VIII, La Justice** : une balance, une épée, un pupitre.
 
@@ -61,7 +84,7 @@ Une correction au passage : j'avais donné l'arcane XV, Le Diable, à l'Accusate
 
 **Le décor en une phrase.** La Terre d'après, sur une page lignée : des blés mûrs, des vêtements à plat, des chaussures par paires, et une échelle plantée dans un champ qui sort par le haut de la feuille.
 
-**Ce que c'est.** L'ancien chapitre « Les Marges » : tout ce qui en était écrit reste vrai. La trouvaille en plus : **les lignes de la page sont les barreaux.** Monter dans la page et monter à l'échelle, c'est le même geste. Jacob appelle l'endroit Béthel, « maison de Dieu » : c'est le nom que le Tarot de Marseille donne à l'arcane XVI, La Maison Dieu, la tour foudroyée d'où tombent deux personnages. Elle est en haut de l'échelle. Il en tombe deux robes vides.
+**Ce que c'est.** L'ancien chapitre « Les Marges » : tout ce qui en était écrit reste vrai. La trouvaille en plus : **les lignes de la page sont les barreaux.** Monter dans la page et monter à l'échelle, c'est le même geste. Jacob appelle l'endroit Béthel, « maison de Dieu » : c'est le nom que le Tarot de Marseille donne à l'arcane XVI, La Maison Dieu, la tour foudroyée d'où tombent deux personnages. Elle est en haut de l'échelle. Il en tombe deux robes vides, et ce sont les Clairons qui portent son numéro : ils sont les guetteurs de la tour.
 
 **La vertu : l'obéissance.** Dans le songe, les anges montent et descendent. Depuis le Silence, les barreaux ne sont usés que d'un côté : ils sont descendus une fois, tous ensemble, et ne sont pas remontés à pied. C'est la Moisson : « les moissonneurs, ce sont les anges » (Matthieu 13:39).
 
