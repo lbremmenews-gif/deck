@@ -754,7 +754,7 @@ namespace Deck.UI
             else uw.nameT.text = Caps(u.name);
             uw.maxHp = Mathf.Max(1, u.maxHp);
             float ratio = Mathf.Clamp01(u.hp / (float)uw.maxHp);
-            if (uw.lastHp >= 0 && u.hp < uw.lastHp && animate && uw.pendingHits == 0) uw.shakeStart = Now;
+            if (uw.lastHp >= 0 && u.hp < uw.lastHp && animate && uw.pendingHits == 0) { uw.shakeStart = Now; uw.recoilStart = Now; }
             if (uw.pendingHits > 0) uw.deferredTarget = ratio;
             else uw.target = ratio;
             if (uw.lastHp < 0 || !animate) { uw.shown = ratio; uw.target = ratio; uw.trailShown = ratio; }
@@ -934,14 +934,14 @@ namespace Deck.UI
 
         private CardW NewCard(CardView cv)
         {
-            RectTransform root = BuildFace(_hand, "Carte " + cv.name, cv.cardClass, cv.cardType, cv.picto, cv.name, cv.text, cv.cost, out Image frame, out Image glow, out TextMeshProUGUI cost);
+            RectTransform root = BuildFace(_hand, "Carte " + cv.name, cv.cardClass, cv.cardType, cv.picto, cv.name, cv.text, cv.cost, out Image frame, out Image glow, out TextMeshProUGUI cost, cv.cardId);
             var c = new CardW { data = cv, root = root, frame = frame, glow = glow, cost = cost, scale = HandCardW / FaceW };
             return c;
         }
 
         /// <summary>Une carte à jouer composée : cadre de sa classe, coût, titre, picto, type et texte (dans le repère 384 × 600 du cadre).</summary>
         private RectTransform BuildFace(Transform parent, string name, string cls, string type, string picto, string title, string text, int cost,
-                                        out Image frame, out Image glow, out TextMeshProUGUI costT)
+                                        out Image frame, out Image glow, out TextMeshProUGUI costT, string artId = null)
         {
             RectTransform root = UiKit.Rect(name, parent);
             root.anchorMin = root.anchorMax = new Vector2(0f, 1f);
@@ -963,8 +963,27 @@ namespace Deck.UI
             TextMeshProUGUI titleT = Txt(frame.transform, Caps(title), 30, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
             Local(titleT.rectTransform, 222 - 192, 46 - 300, 262, 56);
             titleT.enableAutoSizing = true; titleT.fontSizeMin = 16; titleT.fontSizeMax = 30;
+            Texture2D art = CardArt(artId);
+            if (art != null)
+            {
+                // Le héros de la classe en action, sur le panneau d'image du cadre (30, 80, 324 × 224 sur la face 384 × 600).
+                RectTransform ar = UiKit.Rect("Illustration", frame.transform);
+                Local(ar, 0, 80 + 112 - 300, 324, 224);
+                var ri = ar.gameObject.AddComponent<RawImage>();
+                ri.texture = art; ri.raycastTarget = false;
+                // L'étiquette du type du cadre (112..272 × 288..324) repasse par-dessus le bas de l'image : le même cadre, vu par cette fenêtre.
+                RectTransform win = UiKit.Rect("Étiquette", frame.transform);
+                Local(win, 192 - 192, 306 - 300, 160, 36);
+                win.gameObject.AddComponent<RectMask2D>();
+                Image again = Img(win, "__aucun", "Cadre (étiquette)");
+                again.sprite = frame.sprite; again.color = frame.color;
+                Local(again.rectTransform, 0, 300 - 306, FaceW, FaceH);
+            }
+            else
+            {
             Image pic = Img(frame.transform, "picto_" + (string.IsNullOrEmpty(picto) ? "etoile" : picto), "Picto");
             Local(pic.rectTransform, 0, 190 - 300, 158, 158);
+            }
             TextMeshProUGUI typeT = Txt(frame.transform, Caps(type), 17, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
             Local(typeT.rectTransform, 0, 307 - 300, 150, 30);
             TextMeshProUGUI body = Txt(frame.transform, text ?? "", 28, UiKit.Ink, false, TextAlignmentOptions.Center);
@@ -972,6 +991,27 @@ namespace Deck.UI
             body.textWrappingMode = TextWrappingModes.Normal;
             body.enableAutoSizing = true; body.fontSizeMin = 17; body.fontSizeMax = 30;
             return root;
+        }
+
+        private static readonly Dictionary<string, Texture2D> CardArtCache = new Dictionary<string, Texture2D>();
+
+        /// <summary>Illustration Resources/CardArt/&lt;id&gt; (mise en cache) ; une carte améliorée prend l'image de sa carte de base. Null s'il n'y en a pas.</summary>
+        private static Texture2D CardArt(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (CardArtCache.TryGetValue(id, out Texture2D t)) return t;
+            t = Resources.Load<Texture2D>("CardArt/" + id);
+            if (t == null)
+            {
+                string b = id;
+                int cut = 0;
+                while (cut < b.Length && (char.IsLetterOrDigit(b[cut]) || b[cut] == '_')) cut++;
+                b = b.Substring(0, cut);
+                foreach (string suf in new[] { "_plus", "_up", "_amelioree", "_ameliore" }) if (b.EndsWith(suf)) b = b.Substring(0, b.Length - suf.Length);
+                if (b.Length > 0 && b != id) t = Resources.Load<Texture2D>("CardArt/" + b);
+            }
+            CardArtCache[id] = t;
+            return t;
         }
 
         private void HandTarget(CardW c, out Vector2 pos, out float rot, out float scale)
@@ -2061,7 +2101,7 @@ namespace Deck.UI
             for (int i = 0; i < n; i++)
             {
                 OfferView o = v.rewardOffers[i];
-                RectTransform face = BuildFace(_phase, "Offre " + o.name, o.cardClass, o.cardType, o.picto, o.name, o.text, o.cost, out Image frame, out Image glow, out _);
+                RectTransform face = BuildFace(_phase, "Offre " + o.name, o.cardClass, o.cardType, o.picto, o.name, o.text, o.cost, out Image frame, out Image glow, out _, o.cardId);
                 Place(face, 960f + (i - (n - 1) * 0.5f) * 380f, 560f, FaceW, FaceH);
                 face.localScale = new Vector3(scale, scale, 1f);
                 string id = o.cardId;

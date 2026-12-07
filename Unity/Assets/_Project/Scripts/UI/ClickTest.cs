@@ -149,6 +149,7 @@ namespace Deck.UI
                 Settle();
                 Screen.DebugClear();
                 yield return new WaitForSecondsRealtime(0.5f);
+                yield return Shot("../illustrations-cartes/unity_main.png");
                 Vector2 hp = Screen.DebugHandPos(Mathf.Min(2, Screen.DebugHandCount - 1));
                 yield return Move(hp + new Vector2(0f, 40f));
                 yield return new WaitForSecondsRealtime(0.4f);
@@ -173,20 +174,32 @@ namespace Deck.UI
 
                 // 2 ter. Un héros touché : il recule et tremble sans grossir.
                 bool hitSeen = false;
-                for (int round = 0; round < 6 && !hitSeen; round++)
+                for (int round = 0; round < 80 && !hitSeen; round++)
                 {
                     if (View(me).phase != "Combat" || View(me).over) break;
-                    if (!View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
+                    _c.StepSeat(me); // une action à la fois (le robot de mon siège finit par passer son tour)
                     _c.StepOthers(me);
                     float t1 = Time.realtimeSinceStartup;
-                    while (!Screen.DebugHeroRecoil && Time.realtimeSinceStartup - t1 < 6f) yield return null;
-                    Debug.Log("[CLIC] (tour " + round + " : phase " + View(me).phase + ", fin de tour " + View(me).endedTurn + ", PV " + string.Join("/", View(me).heroes.Select(u => u.hp)) + ")");
+                    while (!Screen.DebugHeroRecoil && Time.realtimeSinceStartup - t1 < 0.9f) yield return null;
+                    if (round % 5 == 0) Debug.Log("[CLIC] (tour " + round + " : " + View(me).phase + ", fin de tour " + View(me).endedTurn + ", PV " + string.Join("/", View(me).heroes.Select(u => u.hp)) + ")");
                     if (Screen.DebugHeroRecoil) { hitSeen = true; yield return Shot("../interface-v2/unity_combat_touche.png"); }
                 }
                 Check(hitSeen, "un héros touché recule et tremble");
                 Check(Screen.DebugMaxUnitScale <= 1.081f, "aucune carte de la scène ne dépasse 1,08 (max " + Screen.DebugMaxUnitScale.ToString("0.000") + ")");
             }
             else Check(false, "pas de combat trouvé");
+
+            // 2 quater. Le choix d'une carte en souvenir (illustrations).
+            if (_c.AdvanceUntil(me, v => v.phase == "Reward" && v.rewardPending))
+            {
+                yield return new WaitForSecondsRealtime(1.0f);
+                Screen.DebugSkipEndIntro();
+                yield return new WaitForSecondsRealtime(2.0f);
+                Settle();
+                yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot("../illustrations-cartes/unity_recompense.png");
+            }
+            else Debug.Log("[CLIC] (pas d'écran de souvenirs)");
 
             // 3. L'hôtel : comptoir, achat, Échap, amélioration, repartir.
             if (_c.AdvanceUntil(me, v => v.phase == "Camp" && v.hasFlow && !v.flow.hotel.ready))
@@ -232,7 +245,7 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.4f);
                 Check(View(me).flow.hotel.ready || View(me).phase != "Camp", "languette « repartir »");
             }
-            else Check(false, "pas d'hôtel trouvé");
+            else Check(false, "pas d'hôtel trouvé (phase " + View(me).phase + ", fin " + View(me).over + ")");
 
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
