@@ -4,680 +4,851 @@ using System.Linq;
 
 namespace Deck.Rules.Arcana
 {
-    public enum APhase { NotStarted, HeroTurn, Victory, Defeat }
-
-    public sealed class LastPower
-    {
-        public HeroUnit Hero;
-        public CardSlot Slot;
-        public int TargetId;
-    }
-
+    /// Combat à deck : pioche, main, défausse, énergie. Tous les héros jouent pendant la même phase,
+    /// dans l'ordre qu'ils veulent, puis les monstres agissent.
     public sealed partial class ArcanaCombat
     {
-        public static readonly string[] SuitNames = { "Épée", "Bâton", "Coupe", "Denier" };
-        public static readonly string[] SuitStatus = { "Entaille", "Brûlure", "Aveu", "Dette" };
+        public const int FoeIdBase = 100;
 
-        private readonly ArcanaCatalog _cat;
-        private readonly Rng _rng;
-        private int _nextId = 1;
-        private LastPower _last;
-        public LastPower Last => _last;
-        private bool _copying;
-
+        public readonly ArcanaCatalog Catalog;
+        public readonly Balance B;
+        public readonly Rng Rng;
         public readonly List<HeroUnit> Heroes = new List<HeroUnit>();
         public readonly List<FoeUnit> Foes = new List<FoeUnit>();
         public readonly List<ArcanaEvent> Log = new List<ArcanaEvent>();
-        public APhase Phase { get; private set; } = APhase.NotStarted;
-        public int Round { get; private set; }
-        public int TraitorPlayer = -1;
-        public int TraitorCharges;
-        public bool ShadowUsedThisRound;
-        public bool ShopOpen { get; private set; }
+        public Encounter Encounter;
+        public int Round;
+        public bool Over;
+        public bool Won;
+        public int ExhaustedByAnyone;
         public int GrandArcanes;
-        public int Reactions;
-        public Balance B => _cat.Balance;
-        public ArcanaCatalog Catalog => _cat;
-        public Rng Rng => _rng;
-        public bool Over => Phase == APhase.Victory || Phase == APhase.Defeat;
 
-        public ArcanaCombat(ArcanaCatalog cat, ulong seed)
+        private int _cursor;
+
+        public ArcanaCombat(ArcanaCatalog catalog, Rng rng)
         {
-            _cat = cat;
-            _rng = new Rng(seed);
+            Catalog = catalog; B = catalog.Balance; Rng = rng;
         }
 
-        public IEnumerable<HeroUnit> AliveHeroes => Heroes.Where(h => h.Alive);
-        public IEnumerable<FoeUnit> AliveFoes => Foes.Where(f => f.Alive);
-        public HeroUnit HeroOf(int playerId) => Heroes.FirstOrDefault(h => h.PlayerId == playerId);
-        public Fighter Find(int id) => (Fighter)Heroes.FirstOrDefault(h => h.Id == id) ?? Foes.FirstOrDefault(f => f.Id == id);
+        // ---------- Mise en place ----------
 
         public HeroUnit AddHero(HeroLoadout l)
         {
-            HeroClass cls = _cat.Classes[l.ClassId];
-            var hero = new HeroUnit { Id = _nextId++, PlayerId = l.PlayerId, Class = cls, Name = cls.Name, Hp = l.Hp, MaxHp = l.MaxHp };
-            for (int i = 0; i < l.Slots.Count; i++)
+            HeroClass cls = Catalog.Classes[l.ClassId];
+            var h = new HeroUnit
             {
-                PowerCard card = _cat.Cards[l.Slots[i].CardId];
-                var slot = new CardSlot { Index = i, Card = card, Cooldown = card.StartCooldown };
-                foreach (string g in l.Slots[i].Grafts) slot.Grafts.Add(_cat.Grafts[g]);
-                hero.Slots.Add(slot);
-            }
-            Heroes.Add(hero);
-            return hero;
+                Id = Heroes.Count, Name = l.Name ?? cls.Name, Class = cls, MaxHp = cls.MaxHp,
+                Hp = l.Hp > 0 ? Math.Min(l.Hp, cls.MaxHp) : cls.MaxHp, Possessed = l.Possessed
+            };
+            h.Voices = l.Possessed ? B.VoiceCharges : 0;
+            h.Deck.AddRange(l.Deck);
+            Heroes.Add(h);
+            return h;
         }
 
-        public HeroUnit AddHero(int playerId, string classId) => AddHero(HeroLoadout.Starter(_cat, playerId, classId));
-
-        public List<HeroLoadout> Loadouts()
+        public void Start(string encounterId)
         {
-            return Heroes.Select(h => new HeroLoadout
+            Encounter = Catalog.Encounters[encounterId];
+            int n = Math.Max(1, Math.Min(4, Heroes.Count));
+            foreach (string id in Encounter.Foes)
             {
-                PlayerId = h.PlayerId, ClassId = h.Class.Id, Hp = Math.Max(1, h.Hp), MaxHp = h.MaxHp,
-                Slots = h.Slots.Select(s => new SlotLoadout { CardId = s.Card.Id, Grafts = s.Grafts.Select(g => g.Id).ToList() }).ToList()
-            }).ToList();
-        }
-
-        public List<ArcanaEvent> Start(string encounterId) => Start(_cat.Encounters[encounterId].Foes);
-
-        public List<ArcanaEvent> Start(IEnumerable<string> foeIds)
-        {
-            int mark = Log.Count;
-            int n = Math.Max(1, Heroes.Count);
-            int hpScale = B.HpByPlayers[Math.Min(4, n)];
-            foreach (string id in foeIds)
-            {
-                Foe def = _cat.Foes[id];
-                int hp = def.Hp * B.StrengthPercent / 100 * B.FoeHpPercent / 100 * hpScale / 100;
-                Foes.Add(new FoeUnit { Id = _nextId++, Def = def, Name = def.Name, Hp = hp, MaxHp = hp });
+                Foe def = Catalog.Foes[id];
+                int hp = Math.Max(1, def.Hp * B.HpByPlayers[n] / 100 * B.FoeHpPercent / 100);
+                Foes.Add(new FoeUnit { Id = FoeIdBase + Foes.Count, Name = def.Name, Def = def, Hp = hp, MaxHp = hp });
             }
-            TraitorCharges = B.TraitorCharges;
-            Phase = APhase.HeroTurn;
-            Emit(AEvent.CombatStarted, -1, -1, 0, null, "Le combat commence.");
             foreach (HeroUnit h in Heroes)
             {
-                int start = h.PassiveSum(PassiveKind.StartArmor);
-                if (start > 0) GainArmor(h, h, start);
+                foreach (CardInst c in h.Deck) { c.Kept = 0; c.Bonus = 0; }
+                h.Draw.AddRange(h.Deck);
+                Shuffle(h.Draw);
             }
-            BeginRound(true);
-            return Log.GetRange(mark, Log.Count - mark);
+            Emit(AEvent.CombatStarted, text: Encounter.Name);
+            BeginRound();
         }
 
-        private void BeginRound(bool first)
+        public HeroUnit Hero(int id) => id >= 0 && id < Heroes.Count ? Heroes[id] : null;
+        public FoeUnit Foe(int id) => Foes.FirstOrDefault(f => f.Id == id);
+        public IEnumerable<HeroUnit> AliveHeroes => Heroes.Where(h => h.Alive);
+        public IEnumerable<FoeUnit> AliveFoes => Foes.Where(f => f.Alive);
+
+        public List<ArcanaEvent> Drain()
+        {
+            List<ArcanaEvent> r = Log.GetRange(_cursor, Log.Count - _cursor);
+            _cursor = Log.Count;
+            return r;
+        }
+
+        // ---------- Tour ----------
+
+        private void BeginRound()
         {
             Round++;
-            ShadowUsedThisRound = false;
-            _last = null;
+            Emit(AEvent.RoundStarted, amount: Round, text: "Tour " + Round);
+            foreach (FoeUnit f in AliveFoes) { f.ExposedBy = -1; f.RelayBy = -1; f.HitBy.Clear(); f.Sap = 0; }
+            SetIntents();
             foreach (HeroUnit h in Heroes)
             {
                 h.Ended = !h.Alive;
-                h.ActivationsThisRound = 0;
-                h.LowTriggeredThisRound = false;
-                h.Taunt = false;
-                if (!first) h.Armor = 0;
-                if (!first) foreach (CardSlot s in h.Slots) s.Cooldown = Math.Max(0, s.Cooldown - 1);
-                h.ShopOffer.Clear();
+                if (!h.Alive) continue;
+                if (h.Has(PassiveKind.KeepArmor)) { }
+                else if (h.Has(PassiveKind.KeepArmorHalf)) h.Armor /= 2;
+                else h.Armor = 0;
+                h.Energy = Math.Max(0, B.Energy + h.EnergyNext);
+                h.EnergyNext = 0;
+                h.TempForce = 0; h.TempThorns = 0; h.BurnOnHit = 0; h.Taunt = false; h.RetainAll = false;
+                h.FirstCardDone = false; h.ExhaustedThisTurn = false; h.AttackedThisTurn = false;
+                h.CardsPlayed = 0; h.AttacksPlayed = 0; h.AveuUsed.Clear();
+                foreach (CardInst c in h.Hand) c.Kept++;
+                DrawCards(h, Math.Max(0, B.HandSize + h.DrawNext));
+                h.DrawNext = 0;
+                int bab = h.Power(PassiveKind.TurnBabiole);
+                if (bab > 0) AddCard(h, "babiole", bab, h.Hand);
+                int burn = h.Power(PassiveKind.TurnBurnAll);
+                if (burn > 0) foreach (FoeUnit f in AliveFoes.ToList()) AddMark(h, f, Suit.Baton, burn);
             }
-            foreach (FoeUnit f in AliveFoes)
+            foreach (HeroUnit h in AliveHeroes)
             {
-                f.Stunned = false;
-                f.WeakPercent = 0;
-                f.RedirectTo = -1;
-                f.AveuHealed.Clear();
-                ChooseIntent(f);
+                int sanct = h.Power(PassiveKind.WoundedArmorTurn);
+                if (sanct > 0) GainArmor(MostWounded(), sanct, false);
             }
-            Emit(AEvent.RoundStarted, -1, -1, Round, null, "Tour " + Round + ".");
-            ShopOpen = Round % B.ShopEveryRounds == 0;
-            if (ShopOpen) OpenShop();
+            CheckEnd();
         }
 
-        private void ChooseIntent(FoeUnit f)
+        private void SetIntents()
         {
-            if (!f.Enraged && f.Def.EnragePercentReached(f))
+            foreach (FoeUnit f in AliveFoes)
             {
-                f.Enraged = true;
-                f.PatternIndex = 0;
+                Foe d = f.Def;
+                if (!f.Enraged && d.EnrageBelowPercent > 0 && f.Hp * 100 <= f.MaxHp * d.EnrageBelowPercent)
+                {
+                    f.Enraged = true; f.PatternIndex = 0;
+                }
+                List<Move> pat = f.Enraged ? d.EnragePattern : d.Pattern;
+                f.Intent = pat[f.PatternIndex % pat.Count];
+                f.PatternIndex++;
+                List<HeroUnit> alive = AliveHeroes.ToList();
+                f.IntentTarget = f.Intent.Op == MoveOp.Attack || f.Intent.Op == MoveOp.Jam
+                    ? (alive.Count > 0 ? alive[Rng.Next(alive.Count)].Id : -1) : -1;
+                string txt = f.Name + " : " + IntentText(f);
+                if (!d.HiddenIntent) Emit(AEvent.IntentSet, actor: f.Id, target: f.IntentTarget, amount: IntentDamage(f), text: txt);
+                else
+                {
+                    Emit(AEvent.IntentSet, actor: f.Id, text: f.Name + " cache ses intentions.");
+                    foreach (HeroUnit h in AliveHeroes.Where(x => x.Has(PassiveKind.RevealIntents)))
+                        Emit(AEvent.IntentSet, actor: f.Id, target: f.IntentTarget, amount: IntentDamage(f), text: "Toi seul le vois. " + txt,
+                            vis: Visibility.Private, forPlayer: h.Id);
+                }
             }
-            List<Move> pattern = f.CurrentPattern;
-            if (f.Def.RandomPattern) f.Intent = pattern[_rng.Next(pattern.Count)];
-            else f.Intent = pattern[f.PatternIndex % pattern.Count];
-            f.PatternIndex++;
-            var alive = AliveHeroes.ToList();
-            f.IntentTarget = f.Intent.Op == MoveOp.Attack && alive.Count > 0 ? alive[_rng.Next(alive.Count)].Id : -1;
-            bool hidden = f.Def.HiddenIntent && !Heroes.Any(h => h.Alive && h.HasPassive(PassiveKind.RevealIntents));
-            string what = hidden ? "???" : IntentText(f);
-            Emit(AEvent.IntentSet, f.Id, f.IntentTarget, f.Intent.TotalDamage, null, f.Name + " : " + what);
+        }
+
+        public int IntentDamage(FoeUnit f)
+        {
+            if (f.Intent == null || !f.Intent.IsAttack) return 0;
+            return FoeHit(f, f.Intent.Amount);
+        }
+
+        private int FoeHit(FoeUnit f, int amount)
+        {
+            int n = Math.Max(1, Math.Min(4, Heroes.Count));
+            int v = (amount * B.DamageByPlayers[n] / 100 * B.FoeDamagePercent / 100) + f.Force - f.Sap;
+            if (f.Weak > 0) v = v * (100 - B.WeakPercent) / 100;
+            return Math.Max(0, v);
         }
 
         public string IntentText(FoeUnit f)
         {
             Move m = f.Intent;
+            if (m == null) return "";
+            string hits = m.Hits > 1 ? " x" + m.Hits : "";
             switch (m.Op)
             {
-                case MoveOp.Attack: return "attaque " + (Find(f.IntentTarget)?.Name ?? "?") + " (" + FoeDamage(f, m.Amount) + (m.Hits > 1 ? " x" + m.Hits : "") + ")";
-                case MoveOp.AttackAll: return "attaque tout le monde (" + FoeDamage(f, m.Amount) + ")";
+                case MoveOp.Attack: return "attaque " + (Hero(f.IntentTarget)?.Name ?? "?") + " pour " + IntentDamage(f) + hits;
+                case MoveOp.AttackAll: return "attaque tout le monde pour " + IntentDamage(f) + hits;
                 case MoveOp.Armor: return "se protège (" + m.Amount + ")";
-                case MoveOp.Purge: return "purge les Présages";
-                case MoveOp.HealAllies: return "soigne ses alliés (" + m.Amount + ")";
-                case MoveOp.Jam: case MoveOp.JamAll: return "grippe vos cartes";
-                case MoveOp.Dissonance: return "brouille les Présages";
+                case MoveOp.Purge: return "va effacer les Présages";
+                case MoveOp.HealAllies: return "va soigner les anges (" + m.Amount + ")";
+                case MoveOp.Jam: return "va encombrer la pioche de " + (Hero(f.IntentTarget)?.Name ?? "?");
+                case MoveOp.JamAll: return "va encombrer toutes les pioches";
                 case MoveOp.Strengthen: return "se renforce (+" + m.Amount + ")";
                 default: return "prépare quelque chose";
             }
         }
 
-        public int FoeDamage(FoeUnit f, int amount)
+        public bool EndTurn(int heroId)
         {
-            int dmg = (amount + f.Strength) * B.StrengthPercent / 100 * B.FoeDamagePercent / 100;
-            int n = Math.Max(1, Heroes.Count);
-            dmg = dmg * B.DamageByPlayers[Math.Min(4, n)] / 100;
-            return dmg * (100 - f.WeakPercent) / 100;
+            HeroUnit h = Hero(heroId);
+            if (Over || h == null || !h.Alive || h.Ended) return false;
+            h.Ended = true;
+            Emit(AEvent.TurnEnded, actor: h.Id, text: h.Name + " termine son tour.");
+            if (Heroes.All(x => x.Ended || !x.Alive)) EndHeroPhase();
+            return true;
         }
 
-        public Result ResultOk(int mark) => new Result { Ok = true };
-
-        public List<ArcanaEvent> Since(int mark) => Log.GetRange(mark, Log.Count - mark);
-
-        public string CanActivate(int playerId, int slotIndex, int targetId)
+        private void EndHeroPhase()
         {
-            if (Phase != APhase.HeroTurn) return "Ce n'est pas le tour des héros.";
-            HeroUnit h = HeroOf(playerId);
-            if (h == null || !h.Alive) return "Héros hors de combat.";
-            if (h.Ended) return "Tour déjà terminé.";
-            if (slotIndex < 0 || slotIndex >= h.Slots.Count) return "Carte inconnue.";
-            CardSlot s = h.Slots[slotIndex];
-            if (!s.Ready) return "Carte en recharge (" + s.Cooldown + ").";
-            switch (s.Card.Target)
+            foreach (HeroUnit h in AliveHeroes.ToList())
             {
-                case PowerTarget.Enemy:
-                    if (!(Find(targetId) is FoeUnit f) || !f.Alive) return "Cible ennemie invalide.";
-                    break;
-                case PowerTarget.Ally:
-                    if (!(Find(targetId) is HeroUnit a) || !a.Alive) return "Cible alliée invalide.";
-                    break;
+                int aur = h.Power(PassiveKind.EndTurnArmorPerHandCard);
+                if (aur > 0 && h.Hand.Count > 0) GainArmor(h, aur * h.Hand.Count, false);
+                foreach (CardInst c in h.Hand.Where(c => c.Def.EndTurnHpLoss > 0).ToList())
+                    LoseHp(h, c.Def.EndTurnHpLoss, c.Def.Name);
+                bool keepAll = h.RetainAll || h.Has(PassiveKind.NoDiscard);
+                foreach (CardInst c in h.Hand.ToList())
+                {
+                    if (c.Def.Kind == CardKind.Malediction && c.Def.Exhaust) { h.Hand.Remove(c); h.Exhausted.Add(c); continue; }
+                    if (keepAll || c.Retains) continue;
+                    h.Hand.Remove(c);
+                    h.Discard.Add(c);
+                }
             }
-            return null;
+            if (CheckEnd()) return;
+            foreach (FoeUnit f in AliveFoes.ToList())
+            {
+                int burn = f.Marks[(int)Suit.Baton];
+                if (burn > 0)
+                {
+                    LoseHp(f, burn, "burn_tick", "La Brûlure ronge " + f.Name + " : " + burn + ".");
+                    if (f.Alive) f.Marks[(int)Suit.Baton] = burn - 1;
+                }
+            }
+            foreach (FoeUnit f in AliveFoes.ToList())
+            {
+                int gage = f.Marks[(int)Suit.Denier];
+                if (gage > 0 && gage >= f.Hp)
+                {
+                    Emit(AEvent.Seized, target: f.Id, amount: gage, vfx: "saisie", text: f.Name + " est saisi : son Gage dépasse ses PV.");
+                    f.Hp = 0;
+                    OnFoeDeath(f);
+                }
+            }
+            if (CheckEnd()) return;
+            MonsterTurn();
+            if (CheckEnd()) return;
+            foreach (FoeUnit f in AliveFoes)
+            {
+                if (f.Marks[(int)Suit.Epee] > 0) f.Marks[(int)Suit.Epee]--;
+                if (f.Weak > 0) f.Weak--;
+            }
+            BeginRound();
         }
 
-        public List<ArcanaEvent> Activate(int playerId, int slotIndex, int targetId = -1)
+        // ---------- Jouer une carte ----------
+
+        public int CostOf(HeroUnit h, CardInst c)
         {
-            int mark = Log.Count;
-            string err = CanActivate(playerId, slotIndex, targetId);
-            if (err != null)
+            if (c.Def.CostX) return h.Energy;
+            int cost = c.Def.Cost;
+            if (c.Up && c.Def.UpCost) cost--;
+            if (c.Mention != null && (c.Mention.Kind == MentionKind.Vive || c.Mention.Kind == MentionKind.Brouillonne)) cost--;
+            switch (c.Def.CostRule)
             {
-                Emit(AEvent.Error, -1, -1, 0, null, err, Visibility.Private, playerId);
-                return Since(mark);
+                case CostRule.PerAllyAttacker: cost -= Heroes.Count(x => x != h && x.AttackedThisTurn); break;
+                case CostRule.PerExhaustAnyone: cost -= ExhaustedByAnyone; break;
+                case CostRule.PerKept: cost -= c.Kept; break;
             }
-            HeroUnit h = HeroOf(playerId);
-            CardSlot s = h.Slots[slotIndex];
-            if (s.Card.Target == PowerTarget.Self) targetId = h.Id;
-            if (s.Has(GraftFlag.RandomTarget) && s.Card.Target == PowerTarget.Enemy)
+            return Math.Max(0, cost);
+        }
+
+        public bool CanPlay(int heroId, int handIndex, int targetId = -1)
+        {
+            HeroUnit h = Hero(heroId);
+            if (Over || h == null || !h.Alive || h.Ended) return false;
+            if (handIndex < 0 || handIndex >= h.Hand.Count) return false;
+            CardInst c = h.Hand[handIndex];
+            if (c.Def.Unplayable) return false;
+            if (CostOf(h, c) > h.Energy) return false;
+            switch (c.Def.Aim)
             {
-                var foes = AliveFoes.ToList();
-                targetId = foes[_rng.Next(foes.Count)].Id;
+                case Aim.Enemy: return IsBrouillon(c) ? AliveFoes.Any() : (Foe(targetId)?.Alive ?? false);
+                case Aim.Ally: { HeroUnit t = Hero(targetId); return t != null && (t.Alive || Revives(c)); }
+                case Aim.Other: { HeroUnit t = Hero(targetId); return t != null && t != h && (t.Alive || Revives(c)); }
+                default: return true;
             }
-            bool anonymous = h.ActivationsThisRound == 0 && h.HasPassive(PassiveKind.AnonymousFirst);
-            h.ActivationsThisRound++;
-            Emit(AEvent.PowerActivated, anonymous ? -1 : h.Id, targetId, slotIndex, s.Card.Id,
-                (anonymous ? "Quelqu'un" : h.Name) + " active " + s.Card.Name + ".");
-            if (anonymous) Emit(AEvent.PowerActivated, h.Id, targetId, slotIndex, s.Card.Id, h.Name + " (anonyme) active " + s.Card.Name, Visibility.HostOnly);
-            s.Cooldown = s.EffectiveCooldown;
-            Run(h, s, s.Card.Effects.Concat(s.Grafts.SelectMany(g => g.Extra)).ToList(), targetId);
-            int armorOnUse = h.PassiveSum(PassiveKind.ArmorOnActivate);
-            if (armorOnUse > 0) GainArmor(h, h, armorOnUse);
-            if (!_copying) _last = new LastPower { Hero = h, Slot = s, TargetId = targetId };
+        }
+
+        private static bool IsBrouillon(CardInst c) => c.Mention != null && c.Mention.Kind == MentionKind.Brouillonne;
+        private static bool Revives(CardInst c) => c.Def.Effects.Any(e => e.Op == Op.Revive);
+
+        public bool Play(int heroId, int handIndex, int targetId = -1, int pick = -1)
+        {
+            if (!CanPlay(heroId, handIndex, targetId))
+            {
+                Emit(AEvent.Error, actor: heroId, text: "Carte injouable.", vis: Visibility.Private, forPlayer: heroId);
+                return false;
+            }
+            HeroUnit h = Hero(heroId);
+            CardInst c = h.Hand[handIndex];
+            CardInst picked = pick >= 0 && pick < h.Hand.Count && pick != handIndex ? h.Hand[pick] : null;
+            int cost = CostOf(h, c);
+            int x = c.Def.CostX ? h.Energy + (c.Up ? 1 : 0) : 0;
+            h.Energy -= cost;
+            h.Hand.RemoveAt(handIndex);
+            Resolve(h, c, targetId, picked, x, false);
+            return true;
+        }
+
+        private void Resolve(HeroUnit h, CardInst c, int targetId, CardInst picked, int x, bool free)
+        {
+            ArcanaCard d = c.Def;
+            FoeUnit tf = d.Aim == Aim.Enemy ? Foe(targetId) : null;
+            HeroUnit th = d.Aim == Aim.Ally || d.Aim == Aim.Other ? Hero(targetId) : null;
+            if (d.Aim == Aim.Enemy && (IsBrouillon(c) || tf == null || !tf.Alive))
+            {
+                List<FoeUnit> alive = AliveFoes.ToList();
+                tf = alive.Count > 0 ? alive[Rng.Next(alive.Count)] : null;
+            }
+            h.CardsPlayed++;
+            string who = tf != null ? " sur " + tf.Name : th != null && th != h ? " sur " + th.Name : "";
+            Emit(AEvent.CardPlayed, actor: h.Id, target: tf?.Id ?? th?.Id ?? -1, amount: h.Energy, card: d.Id, vfx: d.Vfx ?? d.Id,
+                text: h.Name + " joue " + c.Label + who + ".");
+
+            if (tf != null && tf.Marks[(int)Suit.Coupe] > 0 && h.AveuUsed.Add(tf.Id))
+                GainArmor(h, tf.Marks[(int)Suit.Coupe], false, "aveu_armure");
+
+            int times = 1;
+            if (!h.FirstCardDone && h.Has(PassiveKind.FirstCardTwice) && d.Kind != CardKind.Pouvoir) times++;
+            h.FirstCardDone = true;
+            if (d.Kind == CardKind.Attaque && tf != null && tf.RelayBy >= 0 && tf.RelayBy != h.Id)
+            {
+                times++; tf.RelayBy = -1;
+                Emit(AEvent.Buffed, actor: h.Id, target: tf.Id, vfx: "relais", text: "Relais : la carte est jouée deux fois.");
+            }
+
+            bool pass = false;
+            for (int t = 0; t < times && !Over; t++)
+            {
+                int counted = 0;
+                foreach (Fx fx in d.Effects)
+                {
+                    if (fx.Op == Op.Pass) { pass = true; continue; }
+                    Apply(h, c, fx, tf, th, picked, x, ref counted);
+                    if (Over) break;
+                }
+                if (c.Mention != null && tf != null && tf.Alive)
+                {
+                    if (c.Mention.Kind == MentionKind.Marquee) AddMark(h, tf, h.Class.Suit, 1);
+                    if (c.Mention.Kind == MentionKind.Vorace) ConsumeMarks(h, tf);
+                }
+            }
+
+            if (d.Kind == CardKind.Pouvoir && d.Passive != PassiveKind.None)
+            {
+                h.Powers[d.Passive] = (h.Powers.TryGetValue(d.Passive, out int cur) ? cur : 0) + d.PassiveValue + (c.Up && !d.UpCost ? UpPassive(d) : 0);
+                Emit(AEvent.Buffed, actor: h.Id, vfx: "pouvoir", text: h.Name + " gagne un pouvoir : " + d.Name + ".");
+            }
+            if (!Over)
+            {
+                int perCard = h.Power(PassiveKind.ArmorPerCardPlayed);
+                if (perCard > 0) GainArmor(h, perCard, false);
+                int dmgCard = h.Power(PassiveKind.DamagePerCardPlayed);
+                if (dmgCard > 0) { FoeUnit r = RandomFoe(); if (r != null) HitFoe(h, r, dmgCard, false, "mat"); }
+                if (th != null && th != h) { int ch = h.Power(PassiveKind.ArmorOnAllyCard); if (ch > 0) GainArmor(h, ch, false); }
+            }
+            if (d.Kind == CardKind.Attaque) { h.AttacksPlayed++; h.AttackedThisTurn = true; }
+
+            if (d.Kind == CardKind.Pouvoir) { }
+            else if (d.Exhaust) ExhaustCard(h, c);
+            else if (pass)
+            {
+                List<HeroUnit> others = AliveHeroes.Where(o => o != h).ToList();
+                HeroUnit to = others.Count > 0 ? others[Rng.Next(others.Count)] : h;
+                c.Bonus += 6;
+                if (to.Hand.Count < B.MaxHand) to.Hand.Add(c); else to.Discard.Add(c);
+                Emit(AEvent.CardAdded, actor: h.Id, target: to.Id, card: d.Id, vfx: "passe", text: d.Name + " passe dans la main de " + to.Name + ".");
+            }
+            else h.Discard.Add(c);
             CheckEnd();
-            return Since(mark);
         }
 
-        private void Run(HeroUnit h, CardSlot s, List<Fx> effects, int targetId)
+        private static int UpPassive(ArcanaCard d) => Math.Max(1, d.PassiveValue / 2);
+
+        // ---------- Effets ----------
+
+        public int Value(CardInst c, Fx fx)
         {
-            int rageUsed = 0;
-            bool empowerUsed = false;
-            foreach (Fx fx in effects)
+            int a = fx.Amount;
+            if (c.Up && !c.Def.UpCost && !fx.NoUp && a > 0 && Upgradable(fx.Op))
+                a += Math.Max(1, (a * B.UpgradePercent + 50) / 100);
+            if (c.Mention != null && c.Mention.Kind == MentionKind.Lourde && (fx.Op == Op.Damage || fx.Op == Op.Armor) && a > 0) a += 3;
+            if (c.Mention != null && c.Mention.Kind == MentionKind.Vorace && fx.Op == Op.Damage) a += 6;
+            if (fx.Op == Op.Damage) a += c.Bonus;
+            return a;
+        }
+
+        private static bool Upgradable(Op op) =>
+            op == Op.Damage || op == Op.Armor || op == Op.Mark || op == Op.Heal || op == Op.TempForce || op == Op.Sap || op == Op.Force || op == Op.Thorns;
+
+        private int ScaleOf(HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int counted)
+        {
+            return RawScale(h, c, fx, tf, counted) / Math.Max(1, fx.Div);
+        }
+
+        private int RawScale(HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int counted)
+        {
+            switch (fx.Scale)
             {
-                if (Over) return;
-                Fighter target = Find(targetId);
-                if (target is FoeUnit tf && !tf.Alive && fx.Sel == Sel.Target) continue;
-                switch (fx.Op)
-                {
-                    case Op.Damage:
-                    {
-                        int bonus = s.Grafts.Sum(g => g.DamageBonus);
-                        if (target is FoeUnit tfoe && fx.Sel == Sel.Target)
-                        {
-                            if (tfoe.Intent != null && tfoe.Intent.IsAttack && !tfoe.Stunned) bonus += h.PassiveSum(PassiveKind.BonusVsAttackIntent);
-                            bonus += h.PassiveSum(PassiveKind.BonusPerSuitTypeOnTarget) * tfoe.SuitTypes;
-                        }
-                        if (h.Rage > 0) { bonus += h.Rage * 3; rageUsed = h.Rage; }
-                        if (h.Empower > 0) { bonus += h.Empower; empowerUsed = true; }
-                        int pct = 100 + s.Grafts.Sum(g => g.DamagePercent);
-                        int per = (fx.Amount + bonus) * pct / 100;
-                        foreach (FoeUnit f in FoeTargets(fx.Sel, target))
-                            for (int i = 0; i < fx.Hits && f.Alive; i++) Hit(h, f, per);
-                        break;
-                    }
-                    case Op.RandomDamage:
-                        foreach (FoeUnit f in FoeTargets(fx.Sel, target))
-                            for (int i = 0; i < fx.Hits && f.Alive; i++) Hit(h, f, 1 + _rng.Next(fx.Amount));
-                        break;
-                    case Op.ApplySuit:
-                    {
-                        var targets = FoeTargets(fx.Sel, target).ToList();
-                        if (s.Has(GraftFlag.SplitSuits) && targets.Count == 1)
-                        {
-                            var alive = AliveFoes.ToList();
-                            for (int i = 0; i < fx.Amount; i++) ApplySuit(h, alive[_rng.Next(alive.Count)], fx.Suit, 1);
-                            break;
-                        }
-                        foreach (FoeUnit f in targets)
-                        {
-                            Suit suit = s.Has(GraftFlag.RandomSuit) ? (Suit)_rng.Next(4) : fx.Suit;
-                            int amount = fx.Amount + (suit == h.Class.Suit ? h.PassiveSum(PassiveKind.SuitBonus) : 0);
-                            if (fx.Sel == Sel.AllEnemies && AliveFoes.Count() >= 3) amount += h.PassiveSum(PassiveKind.SmokeBonus);
-                            ApplySuit(h, f, suit, amount);
-                        }
-                        break;
-                    }
-                    case Op.Armor:
-                        foreach (HeroUnit a in HeroTargets(h, s, fx.Sel, target, true)) GainArmor(h, a, fx.Amount);
-                        break;
-                    case Op.Heal:
-                        foreach (HeroUnit a in HeroTargets(h, s, fx.Sel, target, true))
-                        {
-                            int amount = fx.Amount + s.Grafts.Sum(g => g.HealBonus);
-                            if (fx.Sel == Sel.Target && h.LastHealTarget != a.Id) amount += h.PassiveSum(PassiveKind.HealRotationBonus);
-                            if (fx.Sel == Sel.Target) h.LastHealTarget = a.Id;
-                            Heal(h, a, amount);
-                            int emp = h.PassiveSum(PassiveKind.EmpowerAllyOnHeal);
-                            if (emp > 0 && a != h) a.Empower += emp;
-                        }
-                        break;
-                    case Op.Taunt:
-                        h.Taunt = true;
-                        Emit(AEvent.Taunting, h.Id, h.Id, 0, "taunt", h.Name + " provoque les monstres.");
-                        break;
-                    case Op.Stun:
-                        foreach (FoeUnit f in FoeTargets(fx.Sel, target))
-                        {
-                            if (f.Def.Unstoppable)
-                            {
-                                f.WeakPercent = Math.Max(f.WeakPercent, 50);
-                                Emit(AEvent.Weakened, h.Id, f.Id, 50, "stun", f.Name + " est inébranlable : son action est réduite de moitié.");
-                                continue;
-                            }
-                            f.Stunned = true;
-                            Emit(AEvent.Stunned, h.Id, f.Id, 0, "stun", f.Name + " est hypnotisé : son action est annulée.");
-                        }
-                        break;
-                    case Op.Weaken:
-                        foreach (FoeUnit f in FoeTargets(fx.Sel, target))
-                        {
-                            f.WeakPercent = Math.Max(f.WeakPercent, fx.Amount);
-                            Emit(AEvent.Weakened, h.Id, f.Id, fx.Amount, "weak", f.Name + " est affaibli (-" + fx.Amount + " %).");
-                        }
-                        break;
-                    case Op.Empower:
-                        foreach (HeroUnit a in HeroTargets(h, s, fx.Sel, target, false))
-                        {
-                            a.Empower += fx.Amount;
-                            Emit(AEvent.ArmorGained, h.Id, a.Id, fx.Amount, "empower", a.Name + " : prochain coup +" + fx.Amount + ".");
-                        }
-                        break;
-                    case Op.SwapIntent:
-                        if (target is FoeUnit sf) SwapIntent(h, sf);
-                        break;
-                    case Op.CopyLastAllyPower:
-                        CopyLast(h, targetId);
-                        break;
-                    case Op.ResolveNow:
-                        if (target is FoeUnit rf) ResolveFoe(rf, true);
-                        break;
-                    case Op.ReduceCooldowns:
-                        foreach (HeroUnit a in HeroTargets(h, s, fx.Sel, target, false))
-                        {
-                            foreach (CardSlot cs in a.Slots) cs.Cooldown = Math.Max(0, cs.Cooldown - fx.Amount);
-                            Emit(AEvent.CooldownChanged, h.Id, a.Id, -fx.Amount, "haste", a.Name + " : recharges -" + fx.Amount + ".");
-                        }
-                        break;
-                    case Op.ReduceAllyLongestCooldown:
-                        foreach (HeroUnit a in HeroTargets(h, s, fx.Sel, target, false))
-                        {
-                            CardSlot longest = a.Slots.OrderByDescending(c => c.Cooldown).First();
-                            longest.Cooldown = Math.Max(0, longest.Cooldown - fx.Amount);
-                            Emit(AEvent.CooldownChanged, h.Id, a.Id, -fx.Amount, "haste", a.Name + " : " + longest.Card.Name + " recharge -" + fx.Amount + ".");
-                        }
-                        break;
-                    case Op.Cleanse:
-                        foreach (HeroUnit a in HeroTargets(h, s, fx.Sel, target, false))
-                            foreach (CardSlot cs in a.Slots.Where(c => c.Cursed))
-                            {
-                                cs.Cursed = false;
-                                Emit(AEvent.Cleansed, h.Id, a.Id, 0, "cleanse", cs.Card.Name + " de " + a.Name + " est purifiée.");
-                            }
-                        break;
-                    case Op.DeathWard:
-                        foreach (HeroUnit a in HeroTargets(h, s, fx.Sel, target, false))
-                        {
-                            a.DeathWard = true;
-                            Emit(AEvent.DeathWarded, h.Id, a.Id, 0, "ward", a.Name + " est protégé de la mort ce tour.");
-                        }
-                        break;
-                    case Op.CollectDebt:
-                        foreach (FoeUnit f in FoeTargets(fx.Sel, target).ToList())
-                        {
-                            int debt = f[Suit.Denier];
-                            if (debt == 0) continue;
-                            f[Suit.Denier] = 0;
-                            Emit(AEvent.DebtCollected, h.Id, f.Id, debt, "debt", h.Name + " encaisse " + debt + " Dette sur " + f.Name + ".");
-                            Pure(h, f, debt * fx.Per, "debt");
-                            if (h.PassiveSum(PassiveKind.ArmorOnDebtCollected) > 0) GainArmor(h, h, debt);
-                        }
-                        break;
-                    case Op.ConsumeSuitBonus:
-                        if (target is FoeUnit cf)
-                        {
-                            int stacks = cf[fx.Suit];
-                            if (stacks > 0)
-                            {
-                                if (cf.SuitTypes >= 2) h.SuitsConsumedEarly += stacks;
-                                cf[fx.Suit] = 0;
-                                Emit(AEvent.SuitsConsumed, h.Id, cf.Id, stacks, "consume", h.Name + " consomme " + stacks + " " + SuitStatus[(int)fx.Suit] + ".");
-                                Pure(h, cf, stacks * fx.Per, "execute");
-                            }
-                        }
-                        break;
-                    case Op.BonusPerSuitType:
-                        if (target is FoeUnit bf && bf.SuitTypes > 0) Pure(h, bf, bf.SuitTypes * fx.Per, "crush");
-                        break;
-                    case Op.StealArmor:
-                        if (target is FoeUnit af && af.Armor > 0)
-                        {
-                            int stolen = af.Armor;
-                            af.Armor = 0;
-                            GainArmor(h, h, stolen);
-                        }
-                        break;
-                }
-            }
-            if (rageUsed > 0) h.Rage = 0;
-            if (empowerUsed) h.Empower = 0;
-            if (Find(targetId) is FoeUnit post && post.Alive)
-            {
-                if (s.Has(GraftFlag.CollectDebtNow) && post[Suit.Denier] > 0)
-                {
-                    int d = post[Suit.Denier];
-                    post[Suit.Denier] = 0;
-                    if (post.SuitTypes >= 1) h.SuitsConsumedEarly += d;
-                    Emit(AEvent.DebtCollected, h.Id, post.Id, d, "debt", h.Name + " encaisse " + d + " Dette tout de suite.");
-                    Pure(h, post, d * 2, "debt");
-                }
-                if (s.Has(GraftFlag.BurnNow) && post[Suit.Baton] > 0)
-                {
-                    int b = post[Suit.Baton];
-                    post[Suit.Baton] = 0;
-                    if (post.SuitTypes >= 1) h.SuitsConsumedEarly += b;
-                    Pure(h, post, b * 2, "burn");
-                }
-                if (s.Has(GraftFlag.PurifyOthers))
-                {
-                    int removed = post.Suits.Where((v, i) => i != (int)Suit.Coupe).Sum();
-                    if (removed > 0)
-                    {
-                        h.SuitsConsumedEarly += removed;
-                        for (int i = 0; i < 4; i++) if (i != (int)Suit.Coupe) post.Suits[i] = 0;
-                        Emit(AEvent.SuitsConsumed, h.Id, post.Id, removed, "purify", post.Name + " est purifié de ses autres Présages.");
-                    }
-                }
-                if (s.Has(GraftFlag.ConsumeSuitsAfter) && post.SuitTotal > 0)
-                {
-                    int total = post.SuitTotal;
-                    if (post.SuitTypes >= 2 || post.SuitTypes == 1) h.SuitsConsumedEarly += total;
-                    Array.Clear(post.Suits, 0, 4);
-                    Emit(AEvent.SuitsConsumed, h.Id, post.Id, total, "devour", h.Name + " dévore les Présages de " + post.Name + ".");
-                    Pure(h, post, total, "devour");
-                }
+                case Scale.Armor: return h.Armor * Math.Max(1, fx.Per);
+                case Scale.MarkOnTarget: return tf != null ? tf.Marks[(int)fx.Suit] * fx.Per : 0;
+                case Scale.AttacksPlayed: return h.AttacksPlayed * fx.Per;
+                case Scale.ExhaustPile: return h.Exhausted.Count * fx.Per;
+                case Scale.OthersHitTarget: return tf != null ? tf.HitBy.Count(i => i != h.Id) * fx.Per : 0;
+                case Scale.GageOnTarget: return tf != null ? tf.Marks[(int)Suit.Denier] * Math.Max(1, fx.Per) : 0;
+                case Scale.Kept: return c.Kept * fx.Per;
+                case Scale.Counted: return counted * fx.Per;
+                default: return 0;
             }
         }
 
-        private IEnumerable<FoeUnit> FoeTargets(Sel sel, Fighter target)
+        private void Apply(HeroUnit h, CardInst c, Fx fx, FoeUnit tf, HeroUnit th, CardInst picked, int x, ref int counted)
+        {
+            if (fx.IfExhausted && !h.ExhaustedThisTurn) return;
+            int n = Value(c, fx) + ScaleOf(h, c, fx, tf, counted);
+            int hits = fx.X ? x : fx.Hits;
+            bool aoe = c.Def.Id == "babiole" && h.Has(PassiveKind.BabioleAoe);
+            switch (fx.Op)
+            {
+                case Op.Damage:
+                    for (int i = 0; i < hits && !Over; i++)
+                        foreach (FoeUnit f in FoesFor(aoe ? Sel.AllEnemies : fx.Sel, tf))
+                        {
+                            int v = n;
+                            if (fx.Scale == Scale.DoubleIfMarked && f.Marks[(int)fx.Suit] > 0) v *= 2;
+                            HitFoe(h, f, v, true, c.Def.Vfx ?? c.Def.Id);
+                        }
+                    break;
+                case Op.Mark:
+                    for (int i = 0; i < hits; i++)
+                        foreach (FoeUnit f in FoesFor(fx.Sel, tf)) AddMark(h, f, fx.Suit, n);
+                    break;
+                case Op.Armor:
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) GainArmor(t, n, t == h);
+                    break;
+                case Op.Heal:
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) Heal(t, n);
+                    break;
+                case Op.Draw:
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) DrawCards(t, n);
+                    break;
+                case Op.Energy:
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th))
+                    {
+                        t.Energy += n;
+                        Emit(AEvent.Buffed, actor: h.Id, target: t.Id, amount: n, vfx: "energie", text: t.Name + " gagne " + n + " énergie.");
+                    }
+                    break;
+                case Op.Force:
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th))
+                    {
+                        t.Force += n;
+                        Emit(AEvent.Buffed, actor: h.Id, target: t.Id, amount: n, vfx: "force", text: t.Name + " gagne " + n + " Force.");
+                    }
+                    break;
+                case Op.TempForce:
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th))
+                    {
+                        t.TempForce += n;
+                        Emit(AEvent.Buffed, actor: h.Id, target: t.Id, amount: n, vfx: "force", text: t.Name + " gagne " + n + " Force pour ce tour.");
+                    }
+                    break;
+                case Op.Sap:
+                    foreach (FoeUnit f in FoesFor(fx.Sel, tf))
+                    {
+                        f.Sap += n;
+                        Emit(AEvent.Weakened, actor: h.Id, target: f.Id, amount: n, vfx: "sape", text: f.Name + " perd " + n + " Force ce tour.");
+                    }
+                    break;
+                case Op.FoeForce:
+                    foreach (FoeUnit f in FoesFor(fx.Sel, tf)) f.Force += n;
+                    Emit(AEvent.Buffed, actor: h.Id, amount: n, vfx: "tapage", text: "Les anges gagnent " + n + " Force.");
+                    break;
+                case Op.Weak:
+                    foreach (FoeUnit f in FoesFor(fx.Sel, tf))
+                    {
+                        f.Weak += n;
+                        Emit(AEvent.Weakened, actor: h.Id, target: f.Id, amount: n, vfx: "affaibli", text: f.Name + " est Affaibli (" + f.Weak + ").");
+                    }
+                    break;
+                case Op.Thorns: h.Thorns += n; break;
+                case Op.TempThorns: h.TempThorns += n; break;
+                case Op.Taunt:
+                    h.Taunt = true;
+                    Emit(AEvent.Taunting, actor: h.Id, vfx: "provocation", text: h.Name + " attire les coups.");
+                    break;
+                case Op.AddCard:
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) AddCard(t, fx.CardId, n, t.Hand);
+                    break;
+                case Op.DiscardPick:
+                    for (int i = 0; i < fx.Amount && h.Hand.Count > 0; i++)
+                    {
+                        CardInst p = i == 0 && picked != null && h.Hand.Contains(picked) ? picked : AutoPick(h, true);
+                        DiscardFromHand(h, p, tf);
+                        counted++;
+                    }
+                    break;
+                case Op.DiscardHand:
+                    foreach (CardInst p in h.Hand.ToList()) { DiscardFromHand(h, p, tf); counted++; }
+                    break;
+                case Op.ExhaustPick:
+                    for (int i = 0; i < fx.Amount && h.Hand.Count > 0; i++)
+                    {
+                        CardInst p = i == 0 && picked != null && h.Hand.Contains(picked) ? picked : AutoPick(h, false);
+                        h.Hand.Remove(p); ExhaustCard(h, p); counted++;
+                    }
+                    break;
+                case Op.ExhaustRandom:
+                    if (h.Hand.Count > 0) { CardInst p = h.Hand[Rng.Next(h.Hand.Count)]; h.Hand.Remove(p); ExhaustCard(h, p); counted++; }
+                    break;
+                case Op.ExhaustHand:
+                    foreach (CardInst p in h.Hand.ToList()) { h.Hand.Remove(p); ExhaustCard(h, p); counted++; }
+                    break;
+                case Op.ExhaustNonAttacks:
+                    foreach (CardInst p in h.Hand.Where(q => q.Def.Kind != CardKind.Attaque).ToList()) { h.Hand.Remove(p); ExhaustCard(h, p); counted++; }
+                    break;
+                case Op.DoubleArmor: GainArmor(h, h.Armor, true); break;
+                case Op.GiveArmorEqual: if (th != null) GainArmor(th, h.Armor, false); break;
+                case Op.Expose:
+                    if (tf != null)
+                    {
+                        tf.ExposedBy = h.Id;
+                        Emit(AEvent.Weakened, actor: h.Id, target: tf.Id, vfx: "langue", text: tf.Name + " est tenu : il subit le double des dégâts des autres joueurs ce tour.");
+                    }
+                    break;
+                case Op.Relay:
+                    if (tf != null) tf.RelayBy = h.Id;
+                    break;
+                case Op.Decoction:
+                    if (th != null)
+                    {
+                        th.BurnOnHit += fx.Amount;
+                        Emit(AEvent.Buffed, actor: h.Id, target: th.Id, amount: fx.Amount, vfx: "decoction", text: "Les Attaques de " + th.Name + " posent " + fx.Amount + " Brûlures ce tour.");
+                    }
+                    break;
+                case Op.DoubleMark:
+                    if (tf != null && tf.Marks[(int)fx.Suit] > 0) AddMark(h, tf, fx.Suit, tf.Marks[(int)fx.Suit]);
+                    break;
+                case Op.TriggerBurn:
+                    foreach (FoeUnit f in AliveFoes.ToList())
+                        if (f.Marks[(int)Suit.Baton] > 0) LoseHp(f, f.Marks[(int)Suit.Baton], "epidemie", "La Brûlure de " + f.Name + " se déclenche : " + f.Marks[(int)Suit.Baton] + ".");
+                    break;
+                case Op.BurnExplode:
+                    if (tf != null && tf.Marks[(int)Suit.Baton] > 0)
+                    {
+                        int b = tf.Marks[(int)Suit.Baton];
+                        tf.Marks[(int)Suit.Baton] = 0;
+                        Emit(AEvent.MarksConsumed, actor: h.Id, target: tf.Id, amount: b, vfx: "combustion", text: "La Brûlure de " + tf.Name + " part en fumée.");
+                        HitFoe(h, tf, b * Math.Max(1, fx.Per), false, "combustion");
+                    }
+                    break;
+                case Op.ConsumeMarks: if (tf != null) ConsumeMarks(h, tf); break;
+                case Op.ClearMarksAll:
+                    foreach (FoeUnit f in AliveFoes) ConsumeMarks(h, f);
+                    break;
+                case Op.CashGage:
+                    if (tf != null && tf.Marks[(int)Suit.Denier] > 0)
+                    {
+                        int g = tf.Marks[(int)Suit.Denier];
+                        tf.Marks[(int)Suit.Denier] = 0;
+                        Emit(AEvent.MarksConsumed, actor: h.Id, target: tf.Id, amount: g, vfx: "rafle", text: h.Name + " empoche le Gage de " + tf.Name + ".");
+                        GainArmor(h, g, true);
+                    }
+                    break;
+                case Op.RetainHand:
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.RetainAll = true;
+                    break;
+                case Op.DrawNext:
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.DrawNext += fx.Amount;
+                    Emit(AEvent.Buffed, actor: h.Id, amount: fx.Amount, vfx: "veillee", text: "Au prochain tour : " + fx.Amount + " carte(s) de plus.");
+                    break;
+                case Op.DrawLessNext:
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.DrawNext -= fx.Amount;
+                    break;
+                case Op.EnergyNext:
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.EnergyNext += fx.Amount;
+                    break;
+                case Op.HealWoundedAny:
+                    {
+                        Fighter w = AliveHeroes.Cast<Fighter>().Concat(AliveFoes).Where(f => f.Hp < f.MaxHp)
+                            .OrderBy(f => f.Hp * 100 / f.MaxHp).FirstOrDefault();
+                        if (w is HeroUnit wh) Heal(wh, n);
+                        else if (w is FoeUnit wf)
+                        {
+                            int v = Math.Min(n, wf.MaxHp - wf.Hp); wf.Hp += v;
+                            Emit(AEvent.Healed, actor: h.Id, target: wf.Id, amount: v, vfx: "soin", text: wf.Name + " est soigné de " + v + ".");
+                        }
+                    }
+                    break;
+                case Op.LoseArmor:
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.Armor = Math.Max(0, t.Armor - fx.Amount);
+                    break;
+                case Op.LoseHp:
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) LoseHp(t, fx.Amount, c.Def.Name);
+                    break;
+                case Op.Revive:
+                    if (th != null && !th.Alive)
+                    {
+                        th.Hp = Math.Max(1, th.MaxHp * fx.Amount / 100);
+                        th.Ended = true;
+                        Emit(AEvent.Revived, actor: h.Id, target: th.Id, amount: th.Hp, vfx: "resurrection", text: th.Name + " se relève.");
+                    }
+                    else if (th != null) Heal(th, Math.Max(1, th.MaxHp * fx.Amount / 200));
+                    break;
+            }
+        }
+
+        private IEnumerable<FoeUnit> FoesFor(Sel sel, FoeUnit tf)
         {
             switch (sel)
             {
                 case Sel.AllEnemies: return AliveFoes.ToList();
-                case Sel.OtherEnemies: return AliveFoes.Where(f => f != target).ToList();
-                case Sel.Target: return target is FoeUnit f && f.Alive ? new List<FoeUnit> { f } : new List<FoeUnit>();
-                default: return new List<FoeUnit>();
+                case Sel.RandomEnemy: { FoeUnit r = RandomFoe(); return r != null ? new[] { r } : new FoeUnit[0]; }
+                default: return tf != null && tf.Alive ? new[] { tf } : new FoeUnit[0];
             }
         }
 
-        private IEnumerable<HeroUnit> HeroTargets(HeroUnit h, CardSlot s, Sel sel, Fighter target, bool supportive)
+        private IEnumerable<HeroUnit> HeroesFor(Sel sel, HeroUnit h, HeroUnit th)
         {
-            List<HeroUnit> list;
             switch (sel)
             {
-                case Sel.Self: list = new List<HeroUnit> { h }; break;
-                case Sel.AllHeroes: list = AliveHeroes.ToList(); break;
-                case Sel.MostWoundedHero: list = AliveHeroes.OrderBy(a => (float)a.Hp / a.MaxHp).Take(1).ToList(); break;
-                case Sel.Target: list = target is HeroUnit a && a.Alive ? new List<HeroUnit> { a } : new List<HeroUnit> { h }; break;
-                default: list = new List<HeroUnit>(); break;
+                case Sel.Self: return new[] { h };
+                case Sel.AllHeroes: return AliveHeroes.ToList();
+                case Sel.OtherHeroes: return AliveHeroes.Where(o => o != h).ToList();
+                case Sel.MostWounded: return new[] { MostWounded() };
+                default: return th != null ? new[] { th } : new[] { h };
             }
-            if (supportive && sel == Sel.Target && list.Count == 1 && (h.FauxPas || s.Has(GraftFlag.RandomHealTarget)))
+        }
+
+        private FoeUnit RandomFoe()
+        {
+            List<FoeUnit> alive = AliveFoes.ToList();
+            return alive.Count > 0 ? alive[Rng.Next(alive.Count)] : null;
+        }
+
+        private HeroUnit MostWounded() => AliveHeroes.OrderBy(o => o.Hp * 100 / o.MaxHp).First();
+
+        public CardInst AutoPick(HeroUnit h, bool forDiscard)
+        {
+            CardInst p = h.Hand.FirstOrDefault(c => c.Def.Kind == CardKind.Malediction);
+            if (p == null && forDiscard) p = h.Hand.FirstOrDefault(c => c.Def.Sly);
+            if (p == null) p = h.Hand.OrderBy(c => c.Def.Rarity == Rarity.Depart ? 0 : 1).ThenByDescending(c => CostOf(h, c) > h.Energy ? 1 : 0).First();
+            return p;
+        }
+
+        private void DiscardFromHand(HeroUnit h, CardInst p, FoeUnit tf)
+        {
+            h.Hand.Remove(p);
+            Emit(AEvent.Discarded, actor: h.Id, card: p.Def.Id, text: h.Name + " défausse " + p.Label + ".", vis: Visibility.Private, forPlayer: h.Id);
+            if (p.Def.Sly && !p.Def.Unplayable)
             {
-                bool wasFauxPas = h.FauxPas;
-                h.FauxPas = false;
-                var others = AliveHeroes.Where(o => o != list[0]).ToList();
-                if (others.Count > 0)
+                Emit(AEvent.Buffed, actor: h.Id, card: p.Def.Id, vfx: "ruse", text: "Ruse : " + p.Label + " se joue toute seule.");
+                int target = p.Def.Aim == Aim.Enemy ? (tf != null && tf.Alive ? tf.Id : (RandomFoe()?.Id ?? -1)) : h.Id;
+                Resolve(h, p, target, null, 0, true);
+            }
+            else h.Discard.Add(p);
+        }
+
+        public void ExhaustCard(HeroUnit h, CardInst c)
+        {
+            h.Exhausted.Add(c);
+            ExhaustedByAnyone++;
+            Emit(AEvent.Exhausted, actor: h.Id, card: c.Def.Id, vfx: "mue", text: null);
+            int arm = h.Power(PassiveKind.ArmorOnExhaust);
+            if (arm > 0) GainArmor(h, arm, false);
+            int dr = h.Power(PassiveKind.DrawOnExhaust);
+            if (dr > 0) DrawCards(h, dr);
+            if (!h.ExhaustedThisTurn)
+            {
+                h.ExhaustedThisTurn = true;
+                int first = h.Power(PassiveKind.DrawOnFirstExhaust);
+                if (first > 0) DrawCards(h, first);
+            }
+        }
+
+        public void DrawCards(HeroUnit h, int n)
+        {
+            if (!h.Alive) return;
+            int drawn = 0;
+            for (int i = 0; i < n; i++)
+            {
+                if (h.Hand.Count >= B.MaxHand) break;
+                if (h.Draw.Count == 0)
                 {
-                    HeroUnit stray = others[_rng.Next(others.Count)];
-                    if (wasFauxPas) Emit(AEvent.ShadowStruck, -1, stray.Id, 0, "fauxpas", "Une voix fait trébucher le pouvoir de " + h.Name + " : il atteint " + stray.Name + ".");
-                    list = new List<HeroUnit> { stray };
+                    if (h.Discard.Count == 0) break;
+                    h.Draw.AddRange(h.Discard); h.Discard.Clear(); Shuffle(h.Draw);
                 }
+                CardInst c = h.Draw[h.Draw.Count - 1];
+                h.Draw.RemoveAt(h.Draw.Count - 1);
+                h.Hand.Add(c);
+                drawn++;
             }
-            return list;
+            if (drawn > 0) Emit(AEvent.Drawn, actor: h.Id, amount: drawn, text: null);
         }
 
-        private void SwapIntent(HeroUnit h, FoeUnit f)
+        public void AddCard(HeroUnit h, string cardId, int n, List<CardInst> pile, bool top = true)
         {
-            FoeUnit other = AliveFoes.Where(o => o != f).OrderBy(o => o.Intent?.TotalDamage ?? 0).FirstOrDefault();
-            if (other == null)
+            if (!h.Alive) return;
+            for (int i = 0; i < n; i++)
             {
-                f.WeakPercent = Math.Max(f.WeakPercent, 50);
-                Emit(AEvent.IntentSwapped, h.Id, f.Id, 50, "swap", f.Name + " se trompe de geste : son action est réduite de moitié.");
-                return;
+                var c = new CardInst { Def = Catalog.Cards[cardId], Token = true };
+                if (pile == h.Hand && h.Hand.Count >= B.MaxHand) h.Discard.Add(c);
+                else if (pile == h.Draw && !top) h.Draw.Insert(0, c);
+                else pile.Add(c);
             }
-            Move m = f.Intent;
-            int t = f.IntentTarget;
-            f.Intent = other.Intent;
-            f.IntentTarget = other.IntentTarget;
-            other.Intent = m;
-            other.IntentTarget = t;
-            Emit(AEvent.IntentSwapped, h.Id, f.Id, other.Id, "swap", "Bonneteau ! " + f.Name + " et " + other.Name + " échangent leurs intentions.");
+            Emit(AEvent.CardAdded, target: h.Id, amount: n, card: cardId, text: null);
         }
 
-        private void CopyLast(HeroUnit h, int targetId)
+        private void Shuffle(List<CardInst> l)
         {
-            if (_last == null || _last.Hero == h || _last.Slot.Card.Effects.Any(e => e.Op == Op.CopyLastAllyPower))
+            for (int i = l.Count - 1; i > 0; i--)
             {
-                Emit(AEvent.Error, h.Id, -1, 0, null, "Rien à copier : la Fausse Pièce tombe à plat.");
-                return;
+                int j = Rng.Next(i + 1);
+                CardInst t = l[i]; l[i] = l[j]; l[j] = t;
             }
-            int t = _last.TargetId;
-            Fighter ft = Find(t);
-            if (ft == null || !ft.Alive)
+        }
+
+        // ---------- Dégâts, armure, Présages ----------
+
+        public int PreviewHit(HeroUnit h, FoeUnit f, CardInst c, int amount)
+        {
+            int v = amount + h.Force + h.TempForce + f.Marks[(int)Suit.Epee];
+            if (c != null && c.Def.Id == "babiole") v += h.Power(PassiveKind.BabioleBonus);
+            if (f.ExposedBy >= 0 && f.ExposedBy != h.Id) v *= 2;
+            return Math.Max(0, v);
+        }
+
+        private void HitFoe(HeroUnit h, FoeUnit f, int amount, bool attack, string vfx)
+        {
+            if (!f.Alive) return;
+            int v = amount;
+            if (attack)
             {
-                if (_last.Slot.Card.Target == PowerTarget.Enemy) t = AliveFoes.FirstOrDefault()?.Id ?? -1;
-                else t = h.Id;
+                v += h.Force + h.TempForce + f.Marks[(int)Suit.Epee];
+                if (vfx == "babiole") v += h.Power(PassiveKind.BabioleBonus);
+                if (f.ExposedBy >= 0 && f.ExposedBy != h.Id) v *= 2;
+                f.HitBy.Add(h.Id);
             }
-            if (_last.Slot.Card.Target == PowerTarget.Self) t = h.Id;
-            Emit(AEvent.PowerActivated, h.Id, t, -1, _last.Slot.Card.Id, h.Name + " copie " + _last.Slot.Card.Name + " !");
-            _copying = true;
-            var probe = new CardSlot { Card = _last.Slot.Card };
-            foreach (Graft g in _last.Slot.Grafts) probe.Grafts.Add(g);
-            Run(h, probe, _last.Slot.Card.Effects.ToList(), t);
-            _copying = false;
+            v = Math.Max(0, v);
+            int blocked = Math.Min(f.Armor, v);
+            f.Armor -= blocked;
+            int dealt = v - blocked;
+            f.Hp = Math.Max(0, f.Hp - dealt);
+            Emit(AEvent.Damaged, actor: h.Id, target: f.Id, amount: dealt, vfx: vfx,
+                text: f.Name + " subit " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
+            if (attack && f.Alive && h.BurnOnHit > 0) AddMark(h, f, Suit.Baton, h.BurnOnHit);
+            if (!f.Alive) OnFoeDeath(f);
         }
 
-        private void Hit(HeroUnit h, FoeUnit f, int amount)
+        private void LoseHp(FoeUnit f, int n, string vfx, string text)
         {
-            int dmg = amount + f[Suit.Epee];
-            DamageFoe(h, f, dmg, "hit");
-            if (f[Suit.Coupe] > 0 && !f.AveuHealed.Contains(h.Id) && h.Hp < h.MaxHp)
+            if (!f.Alive || n <= 0) return;
+            f.Hp = Math.Max(0, f.Hp - n);
+            Emit(AEvent.Damaged, target: f.Id, amount: n, vfx: vfx, text: text);
+            if (!f.Alive) OnFoeDeath(f);
+        }
+
+        private void LoseHp(HeroUnit h, int n, string why)
+        {
+            if (!h.Alive || n <= 0) return;
+            h.Hp = Math.Max(0, h.Hp - n);
+            Emit(AEvent.Damaged, target: h.Id, amount: n, vfx: "stigmate", text: h.Name + " perd " + n + " PV (" + why + ").");
+            if (!h.Alive) Down(h);
+        }
+
+        private void OnFoeDeath(FoeUnit f)
+        {
+            for (int i = 0; i < 4; i++) f.Marks[i] = 0;
+            Emit(AEvent.FoeDied, target: f.Id, vfx: "mort", text: f.Name + " tombe.");
+        }
+
+        private void Down(HeroUnit h)
+        {
+            h.Armor = 0; h.Ended = true;
+            Emit(AEvent.Downed, target: h.Id, vfx: "chute", text: h.Name + " tombe à terre.");
+        }
+
+        public void GainArmor(HeroUnit h, int n, bool fromOwnCard, string vfx = "armure")
+        {
+            if (h == null || !h.Alive || n <= 0) return;
+            h.Armor += n;
+            Emit(AEvent.ArmorGained, target: h.Id, amount: n, vfx: vfx, text: h.Name + " gagne " + n + " Armure.");
+            if (!fromOwnCard) return;
+            int jug = h.Power(PassiveKind.OnArmorGainDamage);
+            if (jug > 0) { FoeUnit r = RandomFoe(); if (r != null) HitFoe(h, r, jug, false, "maree"); }
+            if (h.Has(PassiveKind.ShareArmorHalf) && n / 2 > 0)
+                foreach (HeroUnit o in AliveHeroes.Where(o => o != h).ToList()) GainArmor(o, n / 2, false);
+        }
+
+        private void Heal(HeroUnit h, int n)
+        {
+            if (!h.Alive || n <= 0) return;
+            int v = Math.Min(n, h.MaxHp - h.Hp);
+            h.Hp += v;
+            Emit(AEvent.Healed, target: h.Id, amount: v, vfx: "soin", text: h.Name + " récupère " + v + " PV.");
+        }
+
+        public void AddMark(HeroUnit h, FoeUnit f, Suit s, int n)
+        {
+            if (!f.Alive || n <= 0) return;
+            f.Marks[(int)s] += n;
+            Emit(AEvent.MarkApplied, actor: h?.Id ?? -1, target: f.Id, amount: n, vfx: "marque_" + s.ToString().ToLowerInvariant(),
+                text: f.Name + " : +" + n + " " + SuitName(s) + " (" + f.Marks[(int)s] + ").");
+            CheckArcane(f);
+        }
+
+        private void ConsumeMarks(HeroUnit h, FoeUnit f)
+        {
+            int total = f.Marks.Sum();
+            if (total == 0) return;
+            for (int i = 0; i < 4; i++) f.Marks[i] = 0;
+            Emit(AEvent.MarksConsumed, actor: h.Id, target: f.Id, amount: total, vfx: "devore", text: "Les Présages de " + f.Name + " sont effacés.");
+        }
+
+        public static string SuitName(Suit s)
+        {
+            switch (s)
             {
-                f.AveuHealed.Add(h.Id);
-                Heal(null, h, f[Suit.Coupe]);
+                case Suit.Epee: return "Entaille";
+                case Suit.Baton: return "Brûlure";
+                case Suit.Coupe: return "Aveu";
+                default: return "Gage";
             }
         }
 
-        private void Pure(HeroUnit h, FoeUnit f, int amount, string vfx) => DamageFoe(h, f, amount, vfx);
+        public IEnumerable<Suit> TeamSuits => Heroes.Select(h => h.Class.Suit).Distinct();
 
-        private void DamageFoe(HeroUnit h, FoeUnit f, int amount, string vfx)
+        public bool ArcaneReady(FoeUnit f, Suit except) =>
+            TeamSuits.All(s => s == except || f.Marks[(int)s] >= B.ArcaneThreshold[(int)s]);
+
+        private void CheckArcane(FoeUnit f)
         {
-            if (!f.Alive || amount <= 0) return;
-            int absorbed = Math.Min(f.Armor, amount);
-            f.Armor -= absorbed;
-            int dmg = Math.Min(f.Hp, amount - absorbed);
-            f.Hp -= dmg;
-            if (h != null) h.DamageDealt += dmg;
-            Emit(AEvent.Damaged, h?.Id ?? -1, f.Id, amount - absorbed, vfx, f.Name + " subit " + (amount - absorbed) + (absorbed > 0 ? " (" + absorbed + " bloqués)" : "") + ".");
-            if (!f.Alive) FoeDies(f);
-        }
-
-        private void FoeDies(FoeUnit f)
-        {
-            Emit(AEvent.FoeDied, -1, f.Id, 0, "death", f.Name + " se défait en plumes et en encre.");
-            int debt = f[Suit.Denier];
-            if (debt > 0 && Heroes.Any(h => h.Alive && h.HasPassive(PassiveKind.DebtSpreadOnDeath)))
-            {
-                FoeUnit next = AliveFoes.OrderByDescending(o => o.Hp).FirstOrDefault();
-                if (next != null)
-                {
-                    next[Suit.Denier] += debt;
-                    Emit(AEvent.SuitApplied, -1, next.Id, debt, "suit_denier", "La Dette passe à " + next.Name + " (" + debt + ").");
-                }
-            }
-            Array.Clear(f.Suits, 0, 4);
-            if (!AliveFoes.Any()) CheckEnd();
-        }
-
-        public void ApplySuit(HeroUnit h, FoeUnit f, Suit suit, int amount)
-        {
-            if (!f.Alive || amount <= 0) return;
-            if (f.Def.Immune == suit)
-            {
-                Emit(AEvent.SuitApplied, h?.Id ?? -1, f.Id, 0, "immune", f.Name + " est insensible à " + SuitStatus[(int)suit] + ".");
-                return;
-            }
-            f[suit] += amount;
-            if (h != null) h.SuitsApplied += amount;
-            Emit(AEvent.SuitApplied, h?.Id ?? -1, f.Id, amount, "suit_" + Vfx(suit), f.Name + " : +" + amount + " " + SuitStatus[(int)suit] + " (" + SuitNames[(int)suit] + ").");
-        }
-
-        public static string Vfx(Suit s) => s == Suit.Epee ? "epee" : s == Suit.Baton ? "baton" : s == Suit.Coupe ? "coupe" : "denier";
-
-        private void GainArmor(HeroUnit source, HeroUnit h, int amount)
-        {
-            if (!h.Alive || amount <= 0) return;
-            h.Armor += amount;
-            if (source != null && source != h) source.ArmorGiven += amount;
-            Emit(AEvent.ArmorGained, source?.Id ?? -1, h.Id, amount, "armor", h.Name + " : +" + amount + " armure.");
-        }
-
-        private void Heal(HeroUnit source, HeroUnit h, int amount)
-        {
-            if (!h.Alive || amount <= 0) return;
-            int healed = Math.Min(amount, h.MaxHp - h.Hp);
-            if (healed <= 0) return;
-            h.Hp += healed;
-            if (source != null) source.HealingDone += healed;
-            Emit(AEvent.Healed, source?.Id ?? -1, h.Id, healed, "heal", h.Name + " récupère " + healed + " PV.");
-        }
-
-        public void DamageHero(FoeUnit source, HeroUnit h, int amount, string vfx)
-        {
-            if (!h.Alive || amount <= 0) return;
-            int absorbed = Math.Min(h.Armor, amount);
-            h.Armor -= absorbed;
-            int rest = amount - absorbed;
-            if (absorbed > 0)
-            {
-                int cap = h.PassiveSum(PassiveKind.RageOnArmorLoss);
-                if (cap > 0 && h.Rage < cap) h.Rage++;
-            }
-            if (rest >= h.Hp && h.DeathWard)
-            {
-                rest = h.Hp - 1;
-                h.DeathWard = false;
-                Emit(AEvent.DeathWarded, -1, h.Id, 0, "ward_save", "Le Pape sauve " + h.Name + " in extremis !");
-            }
-            h.Hp -= Math.Min(h.Hp, rest);
-            Emit(AEvent.Damaged, source?.Id ?? -1, h.Id, rest, vfx, h.Name + " subit " + rest + (absorbed > 0 ? " (" + absorbed + " bloqués)" : "") + ".");
-            if (h.Hp * 2 < h.MaxHp && !h.BelowHalfTriggered)
-            {
-                h.BelowHalfTriggered = true;
-                foreach (CardSlot s in h.Slots.Where(s => s.PassiveActive && s.Card.Passive == PassiveKind.ReadyBelowHalf))
-                {
-                    s.Cooldown = 0;
-                    Emit(AEvent.CooldownChanged, h.Id, h.Id, 0, "second_wind", h.Name + " : Second souffle ! " + s.Card.Name + " est prête.");
-                }
-            }
-            if (h.Alive && h.Hp * 4 < h.MaxHp)
-                foreach (HeroUnit pr in AliveHeroes.Where(p => !p.LowTriggeredThisRound))
-                    foreach (CardSlot s in pr.Slots.Where(s => s.PassiveActive && s.Card.Passive == PassiveKind.ReduceOnAllyLow && s.Cooldown > 0))
-                    {
-                        pr.LowTriggeredThisRound = true;
-                        s.Cooldown--;
-                    }
-            if (!h.Alive)
-            {
-                Emit(AEvent.Downed, -1, h.Id, 0, "downed", h.Name + " est à terre.");
-                h.Ended = true;
-            }
-        }
-
-        public List<ArcanaEvent> EndTurn(int playerId)
-        {
-            int mark = Log.Count;
-            HeroUnit h = HeroOf(playerId);
-            if (Phase != APhase.HeroTurn || h == null) return Since(mark);
-            h.Ended = true;
-            if (Heroes.All(x => x.Ended || !x.Alive)) EndHeroTurn();
-            return Since(mark);
-        }
-
-        private void EndHeroTurn()
-        {
-            ShopOpen = false;
-            foreach (HeroUnit h in Heroes) h.ShopOffer.Clear();
-            Resolution();
-            if (CheckEnd()) return;
-            MonsterTurn();
-            if (CheckEnd()) return;
-            BeginRound(false);
+            List<Suit> suits = TeamSuits.ToList();
+            if (suits.Count < 2 || !f.Alive) return;
+            if (!suits.All(s => f.Marks[(int)s] >= B.ArcaneThreshold[(int)s])) return;
+            int total = suits.Sum(s => f.Marks[(int)s]);
+            foreach (Suit s in suits) f.Marks[(int)s] = 0;
+            GrandArcanes++;
+            int dmg = total * B.ArcaneDamagePerMark * suits.Count / 2;
+            Emit(AEvent.GrandArcane, target: f.Id, amount: dmg, vfx: "grand_arcane", text: "GRAND ARCANE sur " + f.Name + " : " + dmg + " dégâts.");
+            if (f.Def.Unstoppable) f.Weak += B.ArcaneWeakTurns; else f.Stunned = true;
+            foreach (FoeUnit o in AliveFoes.Where(o => o != f).ToList()) LoseHp(o, dmg / 2, "grand_arcane_echo", o.Name + " est pris dans l'éclat : " + dmg / 2 + ".");
+            LoseHp(f, dmg, "grand_arcane", null);
+            foreach (HeroUnit h in AliveHeroes.ToList()) { Heal(h, B.ArcaneHeal); DrawCards(h, 1); }
         }
 
         private bool CheckEnd()
         {
             if (Over) return true;
-            if (Phase == APhase.NotStarted) return false;
-            if (!AliveFoes.Any())
-            {
-                Phase = APhase.Victory;
-                Emit(AEvent.Victory, -1, -1, Round, "victory", "Victoire en " + Round + " tours.");
-                return true;
-            }
-            if (!AliveHeroes.Any())
-            {
-                Phase = APhase.Defeat;
-                Emit(AEvent.Defeat, -1, -1, Round, "defeat", "Les héros sont tombés.");
-                return true;
-            }
-            return false;
+            if (!AliveFoes.Any()) { Over = true; Won = true; Emit(AEvent.Victory, vfx: "victoire", text: "Victoire."); }
+            else if (!AliveHeroes.Any()) { Over = true; Won = false; Emit(AEvent.Defeat, vfx: "defaite", text: "Défaite."); }
+            return Over;
         }
-    }
 
-    public static class FoeExt
-    {
-        public static bool EnragePercentReached(this Foe def, FoeUnit f) => def.EnrageBelowPercent > 0 && f.Hp * 100 < f.MaxHp * def.EnrageBelowPercent;
+        public void Emit(AEvent kind, int actor = -1, int target = -1, int amount = 0, string card = null, string vfx = null,
+            string text = null, Visibility vis = Visibility.Public, int forPlayer = -1)
+        {
+            Log.Add(new ArcanaEvent { Kind = kind, Actor = actor, Target = target, Amount = amount, Card = card, Vfx = vfx, Text = text, Visibility = vis, ForPlayer = forPlayer });
+        }
+
+        public static bool VisibleTo(ArcanaEvent e, int player) =>
+            e.Visibility == Visibility.Public || (e.Visibility == Visibility.Private && e.ForPlayer == player);
     }
 }

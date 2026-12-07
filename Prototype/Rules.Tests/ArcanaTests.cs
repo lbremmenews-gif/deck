@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Deck.Rules;
 using Deck.Rules.Arcana;
@@ -7,257 +8,418 @@ namespace Deck.Rules.Tests
 {
     public class ArcanaTests
     {
-        private static ArcanaCombat New(out HeroUnit crapaud, out HeroUnit rat, out HeroUnit hibou, out HeroUnit serpent, params string[] foes)
+        private static readonly ArcanaCatalog Cat = ArcanaContent.Build();
+
+        private static ArcanaCombat Fight(params string[] classes)
         {
-            var c = new ArcanaCombat(ArcanaContent.Build(), 7);
-            crapaud = c.AddHero(0, ArcanaContent.Crapaud);
-            rat = c.AddHero(1, ArcanaContent.Rat);
-            hibou = c.AddHero(2, ArcanaContent.Hibou);
-            serpent = c.AddHero(3, ArcanaContent.Serpent);
-            c.Start(foes.Length == 0 ? new[] { "pendu" } : foes);
-            return c;
+            var k = new ArcanaCombat(Cat, new Rng(42));
+            foreach (string c in classes) k.AddHero(HeroLoadout.Starter(Cat, c));
+            k.Start("marge");
+            return k;
         }
 
-        private static void EndAll(ArcanaCombat c)
+        /// Met une carte précise dans la main d'un héros et renvoie sa position.
+        private static int Give(ArcanaCombat k, int hero, string cardId, bool up = false)
         {
-            foreach (HeroUnit h in c.Heroes.ToList()) c.EndTurn(h.PlayerId);
+            HeroUnit h = k.Hero(hero);
+            h.Hand.Add(new CardInst { Def = Cat.Cards[cardId], Up = up });
+            return h.Hand.Count - 1;
         }
+
+        private static FoeUnit First(ArcanaCombat k) => k.AliveFoes.First();
 
         [Fact]
-        public void ChaqueClasseAQuatreCartesToujoursDisponibles()
+        public void Chaque_classe_a_10_gestes_et_22_souvenirs()
         {
-            ArcanaCatalog cat = ArcanaContent.Build();
-            Assert.Equal(4, cat.Classes.Count);
-            foreach (HeroClass cls in cat.Classes.Values)
+            foreach (HeroClass h in Cat.Classes.Values)
             {
-                Assert.Equal(4, cls.Cards.Count);
-                Assert.Equal(8, cls.Grafts.Count);
-                Assert.Equal(2, cls.Grafts.Count(g => cat.Grafts[g].Trap));
-                Assert.Single(cls.Cards, id => cat.Cards[id].IsUltimate);
-                Assert.All(cls.Cards, id => Assert.NotEqual(PassiveKind.None, cat.Cards[id].Passive));
+                Assert.Equal(10, h.Starter.Count);
+                Assert.Equal(22, h.Loot.Count);
+                Assert.Equal(2, h.Loot.Count(id => Cat.Cards[id].Louche));
+                Assert.True(h.Loot.Count(id => Cat.Cards[id].Accord) >= 3, h.Id);
             }
         }
 
         [Fact]
-        public void UneCarteJoueeEntreEnRechargePuisRevient()
+        public void Debut_de_tour_5_cartes_3_energies()
         {
-            ArcanaCombat c = New(out HeroUnit crapaud, out _, out _, out _);
-            CardSlot peau = crapaud.Slots[1];
-            Assert.True(peau.Ready);
-            c.Activate(0, 1);
-            Assert.Equal(3, peau.Cooldown);
-            Assert.NotNull(c.CanActivate(0, 1, -1));
-            EndAll(c);
-            Assert.Equal(2, peau.Cooldown);
-            EndAll(c);
-            EndAll(c);
-            Assert.True(peau.Ready);
+            ArcanaCombat k = Fight(ArcanaContent.Crapaud, ArcanaContent.Hibou);
+            Assert.Equal(5, k.Hero(0).Hand.Count);
+            Assert.Equal(3, k.Hero(0).Energy);
+            Assert.Equal(5, k.Hero(0).Draw.Count);
         }
 
         [Fact]
-        public void LesUltimesNeSontPasPretsAuPremierTour()
+        public void Jouer_une_carte_coute_de_l_energie_et_part_en_defausse()
         {
-            ArcanaCombat c = New(out HeroUnit crapaud, out _, out _, out _);
-            Assert.False(crapaud.Slots[3].Ready);
+            ArcanaCombat k = Fight(ArcanaContent.Crapaud);
+            int i = Give(k, 0, "langue");
+            FoeUnit f = First(k);
+            int hp = f.Hp;
+            Assert.True(k.Play(0, i, f.Id));
+            Assert.Equal(hp - 6, f.Hp);
+            Assert.Equal(2, k.Hero(0).Energy);
+            Assert.Contains(k.Hero(0).Discard, c => c.Def.Id == "langue");
         }
 
         [Fact]
-        public void LePassifGobeMoucheAjouteDesDegatsContreUnAttaquant()
+        public void Pas_assez_d_energie_refuse()
         {
-            ArcanaCombat c = New(out _, out _, out _, out _);
-            FoeUnit pendu = c.Foes[0];
-            Assert.True(pendu.Intent.IsAttack);
-            int before = pendu.Hp;
-            c.Activate(0, 0, pendu.Id);
-            Assert.Equal(8, before - pendu.Hp);
-            Assert.Equal(1, pendu[Suit.Epee]);
+            ArcanaCombat k = Fight(ArcanaContent.Crapaud);
+            k.Hero(0).Energy = 1;
+            int i = Give(k, 0, "coup_de_tete");
+            Assert.False(k.Play(0, i, First(k).Id));
         }
 
         [Fact]
-        public void LesQuatrePresagesAlignesDeclenchentLeGrandArcane()
+        public void La_main_est_defaussee_et_la_pioche_se_remelange()
         {
-            ArcanaCombat c = New(out _, out _, out _, out _);
-            FoeUnit pendu = c.Foes[0];
-            c.Activate(0, 0, pendu.Id);
-            c.Activate(1, 0, pendu.Id);
-            c.Activate(2, 1, pendu.Id);
-            c.Activate(3, 0, pendu.Id);
-            EndAll(c);
-            Assert.Equal(0, c.GrandArcanes);
-            c.Activate(0, 0, pendu.Id);
-            EndAll(c);
-            Assert.Equal(1, c.GrandArcanes);
-            Assert.Equal(0, pendu.SuitTotal);
-            Assert.Contains(c.Log, e => e.Kind == AEvent.GrandArcane);
+            ArcanaCombat k = Fight(ArcanaContent.Crapaud);
+            k.EndTurn(0);
+            Assert.Equal(2, k.Round);
+            Assert.Equal(5, k.Hero(0).Hand.Count);
+            Assert.Empty(k.Hero(0).Draw);
+            k.EndTurn(0);
+            Assert.Equal(5, k.Hero(0).Hand.Count);
+            Assert.Equal(5, k.Hero(0).Draw.Count);
         }
 
         [Fact]
-        public void LaDissonanceDuTraitreCasseLAlignement()
+        public void Crapaud_garde_la_moitie_de_son_armure_et_frappe_avec()
         {
-            ArcanaCombat c = New(out _, out _, out _, out _);
-            c.TraitorPlayer = 3;
-            FoeUnit pendu = c.Foes[0];
-            c.Activate(0, 0, pendu.Id);
-            c.Activate(1, 0, pendu.Id);
-            c.Activate(2, 1, pendu.Id);
-            c.Activate(3, 0, pendu.Id);
-            EndAll(c);
-            c.Activate(0, 0, pendu.Id);
-            Assert.Null(c.UseShadow(3, ShadowOp.Dissonance, pendu.Id));
-            Assert.NotNull(c.UseShadow(3, ShadowOp.Dissonance, pendu.Id));
-            EndAll(c);
-            Assert.Equal(0, c.GrandArcanes);
+            ArcanaCombat k = Fight(ArcanaContent.Crapaud);
+            HeroUnit h = k.Hero(0);
+            foreach (FoeUnit f in k.Foes) f.Intent = new Move { Op = MoveOp.Armor, Amount = 0 };
+            h.Armor = 20;
+            int i = Give(k, 0, "ecrasement");
+            FoeUnit t = First(k);
+            int hp = t.Hp;
+            k.Play(0, i, t.Id);
+            Assert.Equal(hp - 20, t.Hp);
+            k.EndTurn(0);
+            Assert.Equal(10, h.Armor);
         }
 
         [Fact]
-        public void LeSabotageEstAnonymePourLesAutres()
+        public void Entaille_ajoute_des_degats_a_chaque_coup_de_toute_l_equipe()
         {
-            ArcanaCombat c = New(out HeroUnit crapaud, out _, out _, out _);
-            c.TraitorPlayer = 3;
-            int mark = c.Log.Count;
-            Assert.Null(c.UseShadow(3, ShadowOp.Grippe, crapaud.Id, 3));
-            var seen = c.VisibleTo(c.Since(mark), 0).ToList();
-            Assert.Single(seen);
-            Assert.StartsWith("Une voix", seen[0].Text);
-            Assert.Equal(-1, seen[0].Actor);
-            Assert.Contains(c.Since(mark), e => e.Visibility == Visibility.HostOnly);
+            ArcanaCombat k = Fight(ArcanaContent.Crapaud, ArcanaContent.Rat);
+            FoeUnit f = First(k);
+            k.Play(0, Give(k, 0, "coup_de_tete"), f.Id);
+            int hp = f.Hp;
+            k.Play(1, Give(k, 1, "babiole"), f.Id);
+            Assert.Equal(hp - 6, f.Hp);
         }
 
         [Fact]
-        public void UnNonTraitreNePeutPasUtiliserLOmbre()
+        public void Rat_recoit_une_babiole_chaque_tour_et_elle_se_mue()
         {
-            ArcanaCombat c = New(out HeroUnit crapaud, out _, out _, out _);
-            c.TraitorPlayer = 3;
-            Assert.NotNull(c.UseShadow(0, ShadowOp.Grippe, crapaud.Id, 0));
+            ArcanaCombat k = Fight(ArcanaContent.Rat);
+            HeroUnit h = k.Hero(0);
+            int i = h.Hand.FindIndex(c => c.Def.Id == "babiole");
+            Assert.True(i >= 0);
+            k.Play(0, i, First(k).Id);
+            Assert.Contains(h.Exhausted, c => c.Def.Id == "babiole");
+            Assert.Equal(3, h.Energy);
         }
 
         [Fact]
-        public void LaProvocationAttireLesAttaques()
+        public void Gage_saisit_l_ennemi_quand_il_depasse_ses_pv()
         {
-            ArcanaCombat c = New(out HeroUnit crapaud, out HeroUnit rat, out HeroUnit hibou, out HeroUnit serpent, "rongeur");
-            c.Activate(0, 1);
-            EndAll(c);
-            Assert.Equal(rat.MaxHp, rat.Hp);
-            Assert.Equal(hibou.MaxHp, hibou.Hp);
-            Assert.Equal(serpent.MaxHp, serpent.Hp);
-            Assert.True(crapaud.Hp < crapaud.MaxHp);
+            ArcanaCombat k = Fight(ArcanaContent.Rat);
+            FoeUnit f = First(k);
+            f.Hp = 8;
+            k.Play(0, Give(k, 0, "mise_en_gage"), f.Id);
+            Assert.True(f.Alive);
+            k.EndTurn(0);
+            Assert.False(f.Alive);
+            Assert.Contains(k.Log, e => e.Kind == AEvent.Seized);
         }
 
         [Fact]
-        public void LeMatEncaisseLaDette()
+        public void Brulure_ronge_a_la_fin_du_tour_puis_baisse()
         {
-            ArcanaCombat c = New(out _, out HeroUnit rat, out _, out _);
-            FoeUnit pendu = c.Foes[0];
-            c.Activate(1, 0, pendu.Id);
-            EndAll(c);
-            c.Activate(1, 0, pendu.Id);
-            int debt = pendu[Suit.Denier];
-            Assert.True(debt >= 4);
-            int before = pendu.Hp;
-            c.Activate(1, 3, pendu.Id);
-            Assert.Equal(debt * 4, before - pendu.Hp);
-            Assert.Equal(0, pendu[Suit.Denier]);
-            Assert.True(rat.Armor >= debt);
+            ArcanaCombat k = Fight(ArcanaContent.Serpent);
+            FoeUnit f = First(k);
+            k.Play(0, Give(k, 0, "venin"), f.Id);
+            int hp = f.Hp;
+            k.EndTurn(0);
+            Assert.Equal(hp - 6, f.Hp);
+            Assert.Equal(5, f.Marks[(int)Suit.Baton]);
         }
 
         [Fact]
-        public void LaFaussePieceCopieLeDernierPouvoirAllie()
+        public void Serpent_pioche_a_sa_premiere_mue_du_tour()
         {
-            ArcanaCombat c = New(out _, out _, out _, out _);
-            FoeUnit pendu = c.Foes[0];
-            c.Activate(3, 0, pendu.Id);
-            int burn = pendu[Suit.Baton];
-            c.Activate(1, 2);
-            Assert.True(pendu[Suit.Baton] > burn);
+            ArcanaCombat k = Fight(ArcanaContent.Serpent);
+            HeroUnit h = k.Hero(0);
+            int before = h.Hand.Count;
+            k.Play(0, Give(k, 0, "etincelle"), First(k).Id);
+            Assert.Equal(before + 1, h.Hand.Count);
         }
 
         [Fact]
-        public void LaBoutiqueOuvreTousLesTroisToursEtGreffeUnPouvoir()
+        public void Hibou_les_cartes_Veille_restent_en_main_et_grandissent()
         {
-            ArcanaCombat c = New(out HeroUnit crapaud, out _, out _, out _);
-            Assert.False(c.ShopOpen);
-            EndAll(c);
-            EndAll(c);
-            Assert.True(c.ShopOpen);
-            Assert.Equal(3, crapaud.ShopOffer.Count);
-            int slot = Enumerable.Range(0, 4).First(i => c.CanGraft(crapaud.Slots[i], crapaud.ShopOffer[0]));
-            Assert.Null(c.ChooseGraft(0, 0, slot));
-            Assert.Single(crapaud.Slots[slot].Grafts);
-            Assert.NotNull(c.ChooseGraft(0, 0, slot));
-            Assert.Contains(c.Log, e => e.Kind == AEvent.GraftTaken && e.Visibility == Visibility.Public);
+            ArcanaCombat k = Fight(ArcanaContent.Hibou);
+            HeroUnit h = k.Hero(0);
+            Give(k, 0, "serres");
+            k.EndTurn(0);
+            int i = h.Hand.FindIndex(c => c.Def.Id == "serres");
+            Assert.True(i >= 0);
+            Assert.Equal(1, h.Hand[i].Kept);
+            FoeUnit f = First(k);
+            f.Armor = 0;
+            int hp = f.Hp;
+            k.Play(0, i, f.Id);
+            Assert.Equal(hp - 17, f.Hp);
         }
 
         [Fact]
-        public void LaGreffePiegeDevoreLesPresages()
+        public void Aveu_donne_de_l_armure_a_la_premiere_carte_de_chaque_heros()
         {
-            ArcanaCatalog cat = ArcanaContent.Build();
-            var c = new ArcanaCombat(cat, 3);
-            HeroLoadout l = HeroLoadout.Starter(cat, 0, ArcanaContent.Crapaud);
-            l.Slots[0].Grafts.Add("g_gloutonnerie");
-            c.AddHero(l);
-            c.AddHero(1, ArcanaContent.Serpent);
-            c.Start(new[] { "pendu" });
-            FoeUnit pendu = c.Foes[0];
-            c.Activate(1, 0, pendu.Id);
-            Assert.True(pendu[Suit.Baton] > 0);
-            c.Activate(0, 0, pendu.Id);
-            Assert.Equal(0, pendu.SuitTotal);
+            ArcanaCombat k = Fight(ArcanaContent.Hibou, ArcanaContent.Crapaud);
+            FoeUnit f = First(k);
+            k.Play(0, Give(k, 0, "confession"), f.Id);
+            k.Play(1, Give(k, 1, "langue"), f.Id);
+            Assert.Equal(2, k.Hero(1).Armor);
+            k.Play(1, Give(k, 1, "langue"), f.Id);
+            Assert.Equal(2, k.Hero(1).Armor);
         }
 
         [Fact]
-        public void LAbsolutionPurifieUneCarteMaudite()
+        public void Grand_Arcane_quand_les_quatre_Presages_sont_au_seuil()
         {
-            ArcanaCombat c = New(out HeroUnit crapaud, out _, out HeroUnit hibou, out _);
-            c.TraitorPlayer = 1;
-            Assert.Null(c.UseShadow(1, ShadowOp.Malefice, crapaud.Id, 0));
-            Assert.True(crapaud.Slots[0].Cursed);
-            Assert.False(crapaud.Slots[0].PassiveActive);
-            EndAll(c);
-            Assert.True(hibou.Slots[2].Ready);
-            c.Activate(2, 2, crapaud.Id);
-            Assert.False(crapaud.Slots[0].Cursed);
+            ArcanaCombat k = Fight(ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent);
+            FoeUnit f = k.Foes[0];
+            f.Hp = f.MaxHp = 500;
+            k.Play(1, Give(k, 1, "mise_en_gage"), f.Id);
+            k.Play(2, Give(k, 2, "confession"), f.Id);
+            k.Play(3, Give(k, 3, "morsure"), f.Id);
+            Assert.Equal(0, k.GrandArcanes);
+            k.Play(0, Give(k, 0, "coup_de_tete"), f.Id);
+            Assert.Equal(1, k.GrandArcanes);
+            Assert.Equal(0, f.Marks.Sum());
+            Assert.True(f.Stunned);
         }
 
         [Fact]
-        public void LePapeEmpecheDeMourirCeTour()
+        public void Langue_Collante_double_les_degats_des_autres_seulement()
         {
-            ArcanaCombat c = New(out HeroUnit crapaud, out HeroUnit rat, out HeroUnit hibou, out HeroUnit serpent, "rongeur");
-            foreach (HeroUnit h in c.Heroes) h.Hp = 1;
-            hibou.Slots[3].Cooldown = 0;
-            c.Activate(2, 3);
-            EndAll(c);
-            Assert.All(c.Heroes, h => Assert.True(h.Alive));
+            ArcanaCombat k = Fight(ArcanaContent.Crapaud, ArcanaContent.Serpent);
+            FoeUnit f = First(k);
+            f.Hp = f.MaxHp = 300;
+            k.Play(0, Give(k, 0, "langue_collante"), f.Id);
+            f.Marks[(int)Suit.Epee] = 0;
+            int hp = f.Hp;
+            k.Play(0, Give(k, 0, "langue"), f.Id);
+            Assert.Equal(hp - 6, f.Hp);
+            k.Play(1, Give(k, 1, "crachat"), f.Id);
+            Assert.Equal(hp - 6 - 12, f.Hp);
         }
 
         [Fact]
-        public void MemeGraineMemeCombat()
+        public void Bucher_coute_moins_cher_pour_chaque_carte_muee_par_n_importe_qui()
         {
-            ArcanaCatalog cat = ArcanaContent.Build();
-            string Play()
-            {
-                var c = new ArcanaCombat(cat, 99);
-                for (int i = 0; i < 4; i++) c.AddHero(i, new[] { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent }[i]);
-                c.Start("lune");
-                ArcanaBot.PlayCombat(c, _ => BotStyle.Coordonne);
-                return string.Join("|", c.Log.Select(e => e.Text));
-            }
-            Assert.Equal(Play(), Play());
+            ArcanaCombat k = Fight(ArcanaContent.Serpent, ArcanaContent.Rat);
+            int i = Give(k, 0, "bucher");
+            Assert.Equal(9, k.CostOf(k.Hero(0), k.Hero(0).Hand[i]));
+            k.Play(1, k.Hero(1).Hand.FindIndex(c => c.Def.Id == "babiole"), First(k).Id);
+            Assert.Equal(8, k.CostOf(k.Hero(0), k.Hero(0).Hand[i]));
         }
 
         [Fact]
-        public void LesBotsCoordonnesBattentLePremierCombat()
+        public void Decoction_fait_poser_des_brulures_aux_coups_d_un_allie()
         {
-            ArcanaCatalog cat = ArcanaContent.Build();
-            int wins = 0;
-            for (ulong seed = 1; seed <= 50; seed++)
-            {
-                var c = new ArcanaCombat(cat, seed);
-                for (int i = 0; i < 4; i++) c.AddHero(i, new[] { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent }[i]);
-                c.Start("marge");
-                ArcanaBot.PlayCombat(c, _ => BotStyle.Coordonne);
-                if (c.Phase == APhase.Victory) wins++;
-            }
-            Assert.True(wins >= 48);
+            ArcanaCombat k = Fight(ArcanaContent.Serpent, ArcanaContent.Rat);
+            FoeUnit f = First(k);
+            k.Play(0, Give(k, 0, "decoction"), 1);
+            k.Play(1, Give(k, 1, "babiole"), f.Id);
+            k.Play(1, Give(k, 1, "babiole"), f.Id);
+            Assert.Equal(4, f.Marks[(int)Suit.Baton]);
+        }
+
+        [Fact]
+        public void Ruse_une_carte_defaussee_se_joue_toute_seule()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Rat);
+            HeroUnit h = k.Hero(0);
+            h.Hand.Clear();
+            Give(k, 0, "petard");
+            int i = Give(k, 0, "entourloupe");
+            int hp = k.AliveFoes.Sum(f => f.Hp);
+            k.Play(0, i, -1, 0);
+            Assert.Equal(hp - 7 * 3, k.AliveFoes.Sum(f => f.Hp));
+        }
+
+        [Fact]
+        public void Le_Grelot_grossit_et_passe_chez_un_allie()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Rat, ArcanaContent.Crapaud);
+            k.Play(0, Give(k, 0, "grelot"), First(k).Id);
+            CardInst g = k.Hero(1).Hand.FirstOrDefault(c => c.Def.Id == "grelot");
+            Assert.NotNull(g);
+            Assert.Equal(6, g.Bonus);
+        }
+
+        [Fact]
+        public void Carte_louche_Gloutonnerie_devore_les_Presages()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Crapaud, ArcanaContent.Rat);
+            FoeUnit f = First(k);
+            f.Hp = f.MaxHp = 300;
+            k.Play(1, Give(k, 1, "mise_en_gage"), f.Id);
+            k.Play(0, Give(k, 0, "gloutonnerie"), f.Id);
+            Assert.Equal(0, f.Marks.Sum());
+        }
+
+        [Fact]
+        public void Les_Voix_du_possede_sont_anonymes_et_limitees()
+        {
+            var k = new ArcanaCombat(Cat, new Rng(3));
+            k.AddHero(HeroLoadout.Starter(Cat, ArcanaContent.Crapaud));
+            k.AddHero(HeroLoadout.Starter(Cat, ArcanaContent.Rat, null, true));
+            k.Start("marge");
+            Assert.False(k.UseVoice(0, ShadowOp.Murmure, First(k).Id));
+            Assert.True(k.UseVoice(1, ShadowOp.Malefice, 0));
+            ArcanaEvent pub = k.Log.Last(e => e.Kind == AEvent.Voice && e.Visibility == Visibility.Public);
+            Assert.Equal(-1, pub.Actor);
+            Assert.StartsWith("Une voix", pub.Text);
+            Assert.Equal("stigmate", k.Hero(0).Draw.Last().Def.Id);
+            k.UseVoice(1, ShadowOp.Grippe, 0);
+            k.UseVoice(1, ShadowOp.FauxPas, First(k).Id);
+            Assert.False(k.UseVoice(1, ShadowOp.Murmure, First(k).Id));
+        }
+
+        [Fact]
+        public void La_vue_d_un_joueur_ne_montre_pas_la_main_des_autres()
+        {
+            var k = new ArcanaCombat(Cat, new Rng(3));
+            k.AddHero(HeroLoadout.Starter(Cat, ArcanaContent.Crapaud));
+            k.AddHero(HeroLoadout.Starter(Cat, ArcanaContent.Rat, null, true));
+            k.Start("soupcon");
+            PlayerView v = k.ViewFor(0);
+            Assert.NotNull(v.Heroes[0].Hand);
+            Assert.Null(v.Heroes[1].Hand);
+            Assert.False(v.Heroes[1].Possessed);
+            Assert.Equal(k.Hero(1).Hand.Count, v.Heroes[1].HandCount);
+            Assert.Equal("?", v.Foes[0].Intent);
+            Assert.True(k.ViewFor(1).Heroes[1].Possessed);
+        }
+
+        [Fact]
+        public void Le_Hibou_voit_seul_les_intentions_cachees()
+        {
+            var k = new ArcanaCombat(Cat, new Rng(3));
+            k.AddHero(HeroLoadout.Starter(Cat, ArcanaContent.Crapaud));
+            k.AddHero(HeroLoadout.Starter(Cat, ArcanaContent.Hibou));
+            k.Start("soupcon");
+            Assert.Equal("?", k.ViewFor(0).Foes[0].Intent);
+            Assert.NotEqual("?", k.ViewFor(1).Foes[0].Intent);
+        }
+
+        [Fact]
+        public void Amelioration_plus_40_pour_cent_ou_un_de_moins()
+        {
+            var k = new ArcanaCombat(Cat, new Rng(1));
+            Assert.Equal(8, k.Value(new CardInst { Def = Cat.Cards["langue"], Up = true }, Cat.Cards["langue"].Effects[0]));
+            HeroUnit h = k.AddHero(HeroLoadout.Starter(Cat, ArcanaContent.Crapaud));
+            Assert.Equal(0, k.CostOf(h, new CardInst { Def = Cat.Cards["ecrasement"], Up = true }));
+        }
+
+        [Fact]
+        public void Vote_secret_avec_bulletin_en_trop_du_possede()
+        {
+            var v = new VoteSession(VoteMode.Secret, 2, new[] { 0, 1, 2, 3 }, 2) { ExtraBallot = true };
+            v.Cast(0, 0); v.Cast(1, 0); v.Cast(2, 1); v.Cast(3, 1);
+            Assert.False(v.CastExtra(0, 1));
+            Assert.True(v.CastExtra(2, 1));
+            VoteResult r = v.Resolve(new Rng(1));
+            Assert.Equal(1, r.Winner);
+            Assert.Equal(5, r.BallotCount);
+            Assert.Null(r.PublicBallots);
+        }
+
+        [Fact]
+        public void Vote_public_montre_qui_a_vote_quoi_et_unanimite()
+        {
+            var v = new VoteSession(VoteMode.Public, 3, new[] { 0, 1, 2 }, 1);
+            v.Cast(0, 2); v.Cast(1, 2); v.Cast(2, 0);
+            VoteResult r = v.Resolve(new Rng(1));
+            Assert.Equal(2, r.Winner);
+            Assert.Equal(2, r.PublicBallots[1]);
+
+            var u = new VoteSession(VoteMode.Unanimity, 2, new[] { 0, 1, 2, 3 }, 1);
+            u.Cast(0, 0); u.Cast(1, 0); u.Cast(2, 0); u.Cast(3, 1);
+            Assert.Equal(1, u.Resolve(new Rng(1)).Winner);
+        }
+
+        [Fact]
+        public void La_Balance_penche_du_cote_du_possede()
+        {
+            var v = new VoteSession(VoteMode.Secret, 2, new[] { 0, 1, 2, 3 }, 3) { PossessedBreaksTies = true };
+            v.Cast(0, 0); v.Cast(1, 0); v.Cast(2, 1); v.Cast(3, 1);
+            VoteResult r = v.Resolve(new Rng(1));
+            Assert.True(r.Tie);
+            Assert.Equal(1, r.Winner);
+        }
+
+        [Fact]
+        public void Tribunal_possede_trouve_un_autre_joueur_le_devient()
+        {
+            var run = new ArcanaRun(Cat, new Rng(5));
+            foreach (string c in new[] { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent }) run.AddPlayer(c);
+            run.Possessed = 1; run.Party[1].Possessed = true;
+            var t = new Tribunal(new[] { 0, 1, 2, 3 });
+            t.Vote(0, 1); t.Vote(2, 1); t.Vote(3, 1); t.Vote(1, 0);
+            TribunalResult r = t.Resolve(run.Rng, run.Possessed);
+            Assert.True(r.Convicted && r.WasPossessed);
+            Assert.NotEqual(1, r.NewPossessed);
+            run.ApplyVerdict(r);
+            Assert.Equal(r.NewPossessed, run.Possessed);
+            Assert.False(run.Party[1].Possessed);
+            Assert.True(run.Party[r.NewPossessed].Possessed);
+            Assert.Equal(1, run.Exorcisms);
+        }
+
+        [Fact]
+        public void Tribunal_innocent_condamne_recoit_l_Opprobre_et_la_Dime_monte()
+        {
+            var run = new ArcanaRun(Cat, new Rng(5));
+            foreach (string c in new[] { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent }) run.AddPlayer(c);
+            run.Possessed = 1; run.Party[1].Possessed = true;
+            var t = new Tribunal(new[] { 0, 1, 2, 3 });
+            t.Vote(0, 2); t.Vote(1, 2); t.Vote(3, 2); t.Vote(2, -1);
+            TribunalResult r = t.Resolve(run.Rng, run.Possessed);
+            Assert.True(r.Convicted);
+            Assert.False(r.WasPossessed);
+            run.ApplyVerdict(r);
+            Assert.Equal(1, run.Possessed);
+            Assert.Equal(2, run.Dime);
+            Assert.Contains(run.Party[2].Deck, c => c.Def.Id == "opprobre");
+        }
+
+        [Fact]
+        public void Tribunal_sans_majorite_ne_condamne_personne()
+        {
+            var t = new Tribunal(new[] { 0, 1, 2, 3 });
+            t.Vote(0, 1); t.Vote(1, 0); t.Vote(2, 1); t.Vote(3, -1);
+            Assert.False(t.Resolve(new Rng(1), 1).Convicted);
+        }
+
+        [Fact]
+        public void Une_campagne_de_bots_se_termine()
+        {
+            var rng = new Rng(99);
+            var run = new ArcanaRun(Cat, rng);
+            foreach (string c in new[] { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent }) run.AddPlayer(c);
+            run.PickPossessed();
+            ArcanaCombat k = run.StartCombat("marge");
+            int guard = 0;
+            while (!k.Over && guard++ < 80) ArcanaBot.PlayRound(k, id => id == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
+            Assert.True(k.Over);
+            List<ArcanaCard> offers = run.Offers(0);
+            Assert.Equal(3, offers.Count);
         }
     }
 }

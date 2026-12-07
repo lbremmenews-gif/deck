@@ -2,88 +2,99 @@ using System.Collections.Generic;
 
 namespace Deck.Rules.Arcana
 {
+    /// Les quatre Présages : un par classe. Épée = Entaille (Crapaud), Bâton = Brûlure (Serpent),
+    /// Coupe = Aveu (Hibou), Denier = Gage (Rat).
     public enum Suit { Epee = 0, Baton = 1, Coupe = 2, Denier = 3 }
 
-    public enum PowerTarget { None, Enemy, Ally, Self, AllEnemies, AllHeroes }
+    public enum Aim { None, Enemy, Ally, Other }
 
-    public enum Sel { Target, Self, AllEnemies, AllHeroes, OtherEnemies, MostWoundedHero }
+    public enum Sel { Target, Self, AllEnemies, RandomEnemy, AllHeroes, OtherHeroes, MostWounded }
+
+    public enum CardKind { Attaque, Parade, Pouvoir, Malediction }
+
+    public enum Rarity { Depart, Commune, Rare, Legendaire, Jeton }
 
     public enum Op
     {
-        Damage, ApplySuit, Armor, Heal, Taunt, Stun, Weaken, Empower, SwapIntent, CopyLastAllyPower,
-        ResolveNow, ReduceCooldowns, Cleanse, DeathWard, CollectDebt, ConsumeSuitBonus, BonusPerSuitType,
-        StealArmor, RandomDamage, ReduceAllyLongestCooldown
+        Damage, Armor, Mark, Heal, Draw, Energy, Force, TempForce, Sap, FoeForce, Weak, Thorns, TempThorns, Taunt,
+        AddCard, DiscardPick, DiscardHand, ExhaustPick, ExhaustRandom, ExhaustHand, ExhaustNonAttacks,
+        DoubleArmor, GiveArmorEqual, Expose, Relay, Decoction, DoubleMark, TriggerBurn, ConsumeMarks, RetainHand,
+        DrawNext, EnergyNext, DrawLessNext, CashGage, ClearMarksAll, HealWoundedAny, LoseArmor, Revive, Pass,
+        BurnExplode, LoseHp
     }
+
+    /// Ce qui s'ajoute au montant d'un effet : Amount + Per × (ce que compte Scale).
+    public enum Scale
+    {
+        None, Armor, MarkOnTarget, AttacksPlayed, ExhaustPile, OthersHitTarget, GageOnTarget, Kept, Counted,
+        DoubleIfMarked
+    }
+
+    public enum CostRule { None, PerAllyAttacker, PerExhaustAnyone, PerKept }
 
     public enum PassiveKind
     {
-        None, BonusVsAttackIntent, RageOnArmorLoss, StartArmor, ReadyBelowHalf, RevealIntents, HealRotationBonus,
-        SuitBonus, ReduceOnAllyLow, ArmorOnDebtCollected, AnonymousFirst, DebtSpreadOnDeath, BurnTickBonus,
-        SmokeBonus, StunReactionBonus, ReduceOnReaction, BonusPerSuitTypeOnTarget, ArmorOnActivate,
-        HealOnReaction, EmpowerAllyOnHeal, DebtArmorToWounded
+        None, KeepArmorHalf, KeepArmor, TurnBabiole, DrawOnFirstExhaust, RevealIntents, OnArmorGainDamage,
+        ShareArmorHalf, BabioleBonus, ArmorPerCardPlayed, BabioleAoe, DamagePerCardPlayed, ArmorOnAllyCard,
+        EndTurnArmorPerHandCard, NoDiscard, WoundedArmorTurn, ArmorOnExhaust, DrawOnExhaust, TurnBurnAll,
+        FirstCardTwice
     }
-
-    public enum GraftFlag
-    {
-        None = 0, ConsumeSuitsAfter = 1, RandomTarget = 2, CollectDebtNow = 4, BurnNow = 8, RandomSuit = 16,
-        RandomHealTarget = 32, PurifyOthers = 64, SplitSuits = 128
-    }
-
-    public enum Needs { Any, Damage, Enemy, Support, LongCooldown }
-
-    public enum Rarity { Commune, Rare, Legendaire }
 
     public sealed class Fx
     {
         public Op Op;
         public int Amount;
         public int Hits = 1;
+        public bool X;
         public Sel Sel = Sel.Target;
         public Suit Suit;
+        public Scale Scale;
         public int Per;
-
-        public Fx Clone() => (Fx)MemberwiseClone();
+        public string CardId;
+        public bool NoUp;
+        public int Div = 1;
+        public bool IfExhausted;
     }
 
-    public sealed class PowerCard
+    public sealed class ArcanaCard
     {
         public string Id;
         public string ClassId;
         public string Name;
         public string Text;
-        public int Cooldown = 1;
-        public int StartCooldown;
-        public PowerTarget Target;
+        public int Cost = 1;
+        public bool CostX;
+        public CostRule CostRule;
+        public CardKind Kind;
+        public Rarity Rarity;
+        public Aim Aim;
+        public bool Exhaust;
+        public bool Retain;
+        public bool Sly;
+        public bool Unplayable;
+        public bool Louche;
+        public bool Accord;
+        public bool UpCost;
+        public int EndTurnHpLoss;
+        public string Archetype;
+        public string Vfx;
         public List<Fx> Effects = new List<Fx>();
         public PassiveKind Passive;
         public int PassiveValue;
-        public string PassiveName;
-        public string PassiveText;
-        public bool AppliesSuit;
-        public bool IsUltimate;
-        public string UpgradeOf;
     }
 
-    public sealed class Graft
+    public enum MentionKind { Vive, Lourde, Veilleuse, Marquee, Vorace, Brouillonne }
+
+    public sealed class Mention
     {
         public string Id;
-        public string ClassId;
+        public MentionKind Kind;
         public string Name;
         public string Text;
-        public Rarity Rarity;
-        public int CooldownDelta;
-        public int DamageBonus;
-        public int DamagePercent;
-        public int HealBonus;
-        public List<Fx> Extra = new List<Fx>();
-        public PassiveKind Passive;
-        public int PassiveValue;
-        public GraftFlag Flags;
-        public bool Trap;
-        public Needs Needs;
+        public bool Louche;
     }
 
-    public enum MoveOp { Attack, AttackAll, Armor, Purge, HealAllies, Jam, JamAll, Dissonance, Shadow, Strengthen }
+    public enum MoveOp { Attack, AttackAll, Armor, Purge, HealAllies, Jam, JamAll, Shadow, Strengthen }
 
     public enum ShadowOp { Murmure, Grippe, Dissonance, FauxPas, Malefice }
 
@@ -92,10 +103,8 @@ namespace Deck.Rules.Arcana
         public MoveOp Op;
         public int Amount;
         public int Hits = 1;
-        public ShadowOp Shadow;
 
         public bool IsAttack => Op == MoveOp.Attack || Op == MoveOp.AttackAll;
-        public int TotalDamage => IsAttack ? Amount * Hits : 0;
     }
 
     public sealed class Foe
@@ -106,11 +115,9 @@ namespace Deck.Rules.Arcana
         public int Hp;
         public bool HiddenIntent;
         public bool Unstoppable;
-        public bool RandomPattern;
         public List<Move> Pattern = new List<Move>();
         public int EnrageBelowPercent;
         public List<Move> EnragePattern = new List<Move>();
-        public Suit? Immune;
     }
 
     public sealed class HeroClass
@@ -121,9 +128,14 @@ namespace Deck.Rules.Arcana
         public string Arcana;
         public int MaxHp;
         public Suit Suit;
-        public List<string> Cards = new List<string>();
+        public string Mechanic;
+        public string MechanicText;
+        public PassiveKind Innate;
+        public int InnateValue;
+        public string InnateName;
+        public string InnateText;
+        public List<string> Starter = new List<string>();
         public List<string> Loot = new List<string>();
-        public List<string> Grafts = new List<string>();
     }
 
     public sealed class Encounter
@@ -137,39 +149,41 @@ namespace Deck.Rules.Arcana
 
     public sealed class Balance
     {
-        public int ShopEveryRounds = 3;
-        public int ShopOffers = 3;
-        public int MaxGraftsPerCard = 2;
-        public int TraitorCharges = 3;
-        public int GrandArcanePerStack = 3;
-        public int ArcaneThreshold = 2;
-        public int ForgeMult = 2;
-        public int ContagionMult = 1;
-        public int EncensHeal = 1;
-        public int SacrementArmor = 2;
-        public int RanconStunAt = 5;
-        public int SimonieAt = 4;
-        public int SoloStrikePerStack = 1;
-        public int StrengthPercent = 100;
+        public int HandSize = 5;
+        public int MaxHand = 10;
+        public int Energy = 3;
+        public int RewardOffers = 3;
+        public int LoucheOfferPercent = 22;
+        public int AccordOfferPercent = 18;
+        public int VoiceCharges = 3;
+        public int[] ArcaneThreshold = { 2, 4, 2, 8 };
+        public int ArcaneDamagePerMark = 2;
+        public int ArcaneHeal = 4;
+        public int ArcaneWeakTurns = 2;
+        public int UpgradePercent = 40;
+        public int WeakPercent = 25;
+        public int[] HpByPlayers = { 0, 28, 46, 72, 100 };
+        public int[] DamageByPlayers = { 0, 60, 72, 88, 100 };
         public int FoeHpPercent = 100;
-        public int[] HpByPlayers = { 0, 14, 42, 68, 100 };
-        public int[] DamageByPlayers = { 0, 18, 50, 74, 100 };
         public int FoeDamagePercent = 100;
-        public int GrippeAmount = 2;
-        public int JamAmount = 1;
+        public int MurmureArmor = 10;
+        public int FauxPasForce = 2;
+        public int HealAfterFightPercent = 15;
+        public int HotelHealPercent = 30;
     }
 
     public sealed class ArcanaCatalog
     {
-        public readonly Dictionary<string, PowerCard> Cards = new Dictionary<string, PowerCard>();
-        public readonly Dictionary<string, Graft> Grafts = new Dictionary<string, Graft>();
+        public readonly Dictionary<string, ArcanaCard> Cards = new Dictionary<string, ArcanaCard>();
+        public readonly Dictionary<string, Mention> Mentions = new Dictionary<string, Mention>();
         public readonly Dictionary<string, Foe> Foes = new Dictionary<string, Foe>();
         public readonly Dictionary<string, HeroClass> Classes = new Dictionary<string, HeroClass>();
         public readonly Dictionary<string, Encounter> Encounters = new Dictionary<string, Encounter>();
+        public readonly List<string> Neutral = new List<string>();
         public Balance Balance = new Balance();
 
-        public void Add(PowerCard c) => Cards[c.Id] = c;
-        public void Add(Graft g) => Grafts[g.Id] = g;
+        public void Add(ArcanaCard c) => Cards[c.Id] = c;
+        public void Add(Mention m) => Mentions[m.Id] = m;
         public void Add(Foe f) => Foes[f.Id] = f;
         public void Add(HeroClass h) => Classes[h.Id] = h;
         public void Add(Encounter e) => Encounters[e.Id] = e;

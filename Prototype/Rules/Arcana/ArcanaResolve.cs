@@ -4,316 +4,241 @@ using System.Linq;
 
 namespace Deck.Rules.Arcana
 {
+    /// Tour des monstres et Voix du possédé.
     public sealed partial class ArcanaCombat
     {
-        private void Emit(AEvent kind, int actor, int target, int amount, string vfx, string text,
-            Visibility visibility = Visibility.Public, int forPlayer = -1)
-        {
-            Log.Add(new ArcanaEvent { Kind = kind, Actor = actor, Target = target, Amount = amount, Vfx = vfx, Text = text, Visibility = visibility, ForPlayer = forPlayer });
-        }
-
-        public IEnumerable<ArcanaEvent> VisibleTo(IEnumerable<ArcanaEvent> events, int playerId)
-        {
-            return events.Where(e => e.Visibility == Visibility.Public || e.Visibility == Visibility.Private && e.ForPlayer == playerId);
-        }
-
-        private void Resolution()
-        {
-            foreach (FoeUnit f in AliveFoes.ToList())
-            {
-                if (Over) return;
-                ResolveFoe(f, false);
-            }
-        }
-
-        private void ResolveFoe(FoeUnit f, bool early)
-        {
-            if (!f.Alive) return;
-            bool e = f[Suit.Epee] > 0, b = f[Suit.Baton] > 0, c = f[Suit.Coupe] > 0, d = f[Suit.Denier] > 0;
-            int types = f.SuitTypes;
-            if (types == 0) return;
-
-            int needed = Math.Max(2, Math.Min(4, Heroes.Select(h => h.Class.Suit).Distinct().Count()));
-            bool aligned = Heroes.Count >= 2 && Heroes.Select(h => h.Class.Suit).Distinct().All(su => f[su] >= B.ArcaneThreshold) && types >= needed;
-            if (aligned)
-            {
-                int total = f.SuitTotal;
-                int dmg = total * B.GrandArcanePerStack;
-                GrandArcanes++;
-                Emit(AEvent.GrandArcane, -1, f.Id, dmg, "grand_arcane",
-                    "GRAND ARCANE ! Les Présages s'alignent sur " + f.Name + " : " + dmg + " dégâts, les autres monstres en prennent la moitié.");
-                Array.Clear(f.Suits, 0, 4);
-                if (f.Def.Unstoppable) f.WeakPercent = Math.Max(f.WeakPercent, 50); else f.Stunned = true;
-                foreach (FoeUnit o in AliveFoes.Where(o => o != f).ToList()) DamageFoe(null, o, dmg / 2, "grand_arcane_splash");
-                DamageFoe(null, f, dmg, "grand_arcane");
-                foreach (HeroUnit h in AliveHeroes) Heal(null, h, 3);
-                return;
-            }
-
-            if (types == 3)
-            {
-                Reactions++;
-                int total = f.SuitTotal;
-                Emit(AEvent.Reaction, -1, f.Id, total, "tierce", "Tierce sur " + f.Name + " : " + total + " dégâts.");
-                DamageFoe(null, f, total, "tierce");
-                if (!f.Alive) return;
-            }
-
-            if (b)
-            {
-                int tick = f[Suit.Baton] + Heroes.Where(h => h.Alive).Sum(h => h.PassiveSum(PassiveKind.BurnTickBonus));
-                if (e)
-                {
-                    int forge = f[Suit.Epee] * B.ForgeMult;
-                    tick += forge;
-                    Reactions++;
-                    Emit(AEvent.Reaction, -1, f.Id, forge, "forge", "Forge (Épée + Bâton) : les Entailles de " + f.Name + " attisent la Brûlure (+" + forge + ").");
-                }
-                DamageFoe(null, f, tick, "burn");
-                if (!f.Alive) return;
-                if (d)
-                {
-                    Reactions++;
-                    foreach (FoeUnit o in AliveFoes.Where(o => o != f).ToList()) ApplySuit(null, o, Suit.Baton, B.ContagionMult);
-                    Emit(AEvent.Reaction, -1, f.Id, B.ContagionMult, "contagion", "Contagion (Bâton + Denier) : la Brûlure se propage.");
-                }
-                if (c)
-                {
-                    Reactions++;
-                    Emit(AEvent.Reaction, -1, f.Id, B.EncensHeal, "encens", "Encens (Bâton + Coupe) : tous les héros récupèrent " + B.EncensHeal + " PV.");
-                    foreach (HeroUnit h in AliveHeroes) Heal(null, h, B.EncensHeal);
-                }
-            }
-            if (e && c)
-            {
-                Reactions++;
-                Emit(AEvent.Reaction, -1, f.Id, B.SacrementArmor, "sacrement", "Sacrement (Épée + Coupe) : +" + B.SacrementArmor + " armure pour tous.");
-                foreach (HeroUnit h in AliveHeroes) GainArmor(null, h, B.SacrementArmor);
-            }
-            if (e && d)
-            {
-                Reactions++;
-                f[Suit.Denier] += 1;
-                Emit(AEvent.Reaction, -1, f.Id, 1, "rancon", "Rançon (Épée + Denier) : la Dette de " + f.Name + " grossit (+1).");
-            }
-            if (c && d && f[Suit.Coupe] + f[Suit.Denier] >= B.SimonieAt)
-            {
-                Reactions++;
-                f.WeakPercent = Math.Max(f.WeakPercent, 25);
-                Emit(AEvent.Reaction, -1, f.Id, 25, "simonie", "Simonie (Coupe + Denier) : " + f.Name + " frappe 25 % moins fort.");
-            }
-            if (!early)
-            {
-                if (f[Suit.Baton] > 0) f[Suit.Baton] -= 1;
-            }
-        }
-
         private void MonsterTurn()
         {
-            Emit(AEvent.MonsterTurn, -1, -1, Round, null, "Les monstres agissent.");
+            Emit(AEvent.MonsterTurn, text: "Les anges agissent.");
             foreach (FoeUnit f in AliveFoes.ToList())
             {
                 if (Over) return;
-                if (f.Stunned) continue;
+                if (!f.Alive) continue;
+                f.Armor = 0;
+                if (f.Stunned)
+                {
+                    f.Stunned = false;
+                    Emit(AEvent.Stunned, target: f.Id, vfx: "etourdi", text: f.Name + " est sonné et perd son tour.");
+                    continue;
+                }
                 Move m = f.Intent;
                 switch (m.Op)
                 {
                     case MoveOp.Attack:
-                    {
-                        HeroUnit t = Find(f.RedirectTo) as HeroUnit;
-                        if (t == null || !t.Alive) t = AliveHeroes.FirstOrDefault(h => h.Taunt);
-                        if (t == null) t = Find(f.IntentTarget) as HeroUnit;
-                        if (t == null || !t.Alive) t = AliveHeroes.OrderBy(_ => _rng.Next(1000)).FirstOrDefault();
-                        if (t == null) break;
-                        for (int i = 0; i < m.Hits && t.Alive; i++) DamageHero(f, t, FoeDamage(f, m.Amount), "foe_hit");
-                        break;
-                    }
+                        {
+                            HeroUnit t = Hero(f.IntentTarget);
+                            HeroUnit taunt = AliveHeroes.FirstOrDefault(h => h.Taunt);
+                            if (taunt != null) t = taunt;
+                            if (t == null || !t.Alive) t = AliveHeroes.OrderBy(_ => Rng.Next(1000)).FirstOrDefault();
+                            for (int i = 0; i < m.Hits && t != null && t.Alive && f.Alive; i++) HitHero(f, t, FoeHit(f, m.Amount));
+                            break;
+                        }
                     case MoveOp.AttackAll:
-                        foreach (HeroUnit h in AliveHeroes.ToList()) DamageHero(f, h, FoeDamage(f, m.Amount), "foe_hit_all");
+                        for (int i = 0; i < m.Hits; i++)
+                            foreach (HeroUnit t in AliveHeroes.ToList()) if (f.Alive) HitHero(f, t, FoeHit(f, m.Amount));
                         break;
                     case MoveOp.Armor:
                         f.Armor += m.Amount;
-                        Emit(AEvent.ArmorGained, f.Id, f.Id, m.Amount, "foe_armor", f.Name + " se protège (+" + m.Amount + ").");
+                        Emit(AEvent.ArmorGained, target: f.Id, amount: m.Amount, vfx: "armure", text: f.Name + " se protège (" + m.Amount + ").");
                         break;
-                    case MoveOp.Strengthen:
-                        f.Strength += m.Amount;
-                        Emit(AEvent.ArmorGained, f.Id, f.Id, m.Amount, "foe_strength", f.Name + " se renforce (+" + m.Amount + " dégâts).");
+                    case MoveOp.Purge:
+                        foreach (FoeUnit o in AliveFoes) for (int i = 0; i < 4; i++) o.Marks[i] = 0;
+                        Emit(AEvent.Purged, actor: f.Id, vfx: "purge", text: f.Name + " efface tous les Présages.");
                         break;
                     case MoveOp.HealAllies:
                         foreach (FoeUnit o in AliveFoes)
                         {
-                            int heal = Math.Min(m.Amount, o.MaxHp - o.Hp);
-                            o.Hp += heal;
+                            int v = Math.Min(m.Amount, o.MaxHp - o.Hp);
+                            if (v > 0) { o.Hp += v; Emit(AEvent.Healed, target: o.Id, amount: v, vfx: "soin", text: o.Name + " est soigné de " + v + "."); }
                         }
-                        Emit(AEvent.Healed, f.Id, -1, m.Amount, "foe_heal", f.Name + " recoud ses alliés (+" + m.Amount + ").");
-                        break;
-                    case MoveOp.Purge:
-                        foreach (FoeUnit o in AliveFoes) Array.Clear(o.Suits, 0, 4);
-                        Emit(AEvent.Purged, f.Id, -1, 0, "purge", f.Name + " efface tous les Présages.");
                         break;
                     case MoveOp.Jam:
-                    {
-                        HeroUnit t = AliveHeroes.OrderBy(_ => _rng.Next(1000)).FirstOrDefault();
-                        if (t != null) Grippe(t, _rng.Next(t.Slots.Count));
-                        break;
-                    }
+                        {
+                            HeroUnit t = Hero(f.IntentTarget);
+                            if (t != null && t.Alive) Jam(t, Math.Max(1, m.Amount), f.Name);
+                            break;
+                        }
                     case MoveOp.JamAll:
-                        foreach (HeroUnit h in AliveHeroes) Grippe(h, _rng.Next(h.Slots.Count));
+                        foreach (HeroUnit t in AliveHeroes.ToList()) Jam(t, Math.Max(1, m.Amount), f.Name);
                         break;
-                    case MoveOp.Dissonance:
-                    {
-                        FoeUnit t = AliveFoes.OrderByDescending(o => o.SuitTypes).First();
-                        DissonanceOn(t);
+                    case MoveOp.Strengthen:
+                        f.Force += m.Amount;
+                        Emit(AEvent.Buffed, target: f.Id, amount: m.Amount, vfx: "force", text: f.Name + " se renforce (+" + m.Amount + ").");
                         break;
-                    }
                     case MoveOp.Shadow:
-                        ShadowMove(f);
+                        ShadowMove();
                         break;
                 }
             }
         }
 
-        private void Grippe(HeroUnit t, int slot)
+        private void Jam(HeroUnit t, int n, string by)
         {
-            CardSlot s = t.Slots[slot];
-            s.Cooldown += B.GrippeAmount;
-            Emit(AEvent.ShadowStruck, -1, t.Id, slot, "grippe", "Une voix grippe " + s.Card.Name + " (" + t.Name + ") : recharge +" + B.GrippeAmount + ".");
+            AddCard(t, "parasite", n, t.Discard);
+            Emit(AEvent.Cursed, target: t.Id, amount: n, vfx: "parasite", text: by + " glisse " + n + " Parasite(s) dans la défausse de " + t.Name + ".");
         }
 
-        private void DissonanceOn(FoeUnit t)
+        private void HitHero(FoeUnit f, HeroUnit t, int amount)
         {
-            int best = -1;
-            for (int i = 0; i < 4; i++)
-                if (t.Suits[i] > 0 && (best < 0 || t.Suits[i] < t.Suits[best])) best = i;
-            if (best < 0)
+            int blocked = Math.Min(t.Armor, amount);
+            t.Armor -= blocked;
+            int dealt = amount - blocked;
+            t.Hp = Math.Max(0, t.Hp - dealt);
+            Emit(AEvent.Damaged, actor: f.Id, target: t.Id, amount: dealt, vfx: "coup_ange",
+                text: f.Name + " frappe " + t.Name + " : " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
+            int thorns = t.Thorns + t.TempThorns;
+            if (thorns > 0) LoseHp(f, thorns, "verrues", f.Name + " se pique : " + thorns + ".");
+            if (!t.Alive) Down(t);
+        }
+
+        // ---------- Voix du possédé ----------
+
+        public bool UseVoice(int heroId, ShadowOp op, int targetId)
+        {
+            HeroUnit h = Hero(heroId);
+            if (Over || h == null || !h.Possessed || h.Voices <= 0 || !h.Alive) return false;
+            if (!DoVoice(op, targetId)) return false;
+            h.Voices--;
+            Emit(AEvent.Voice, actor: h.Id, amount: h.Voices, text: "Ta voix a porté. Il t'en reste " + h.Voices + ".", vis: Visibility.Private, forPlayer: h.Id);
+            return true;
+        }
+
+        private void ShadowMove()
+        {
+            var ops = (ShadowOp[])Enum.GetValues(typeof(ShadowOp));
+            for (int tries = 0; tries < 6; tries++)
             {
-                Emit(AEvent.ShadowStruck, -1, t.Id, 0, "dissonance", "Une voix passe sur " + t.Name + ", sans effet.");
-                return;
-            }
-            t.Suits[best] = 0;
-            Emit(AEvent.ShadowStruck, -1, t.Id, best, "dissonance", "Une voix efface " + SuitStatus[best] + " sur " + t.Name + ".");
-        }
-
-        private void Murmure(FoeUnit f, HeroUnit victim)
-        {
-            f.RedirectTo = victim.Id;
-            Emit(AEvent.ShadowStruck, -1, victim.Id, f.Id, "murmure", "Une voix souffle à l'oreille de " + f.Name + " : il se tourne vers " + victim.Name + ".");
-        }
-
-        private void Malefice(HeroUnit t, int slot)
-        {
-            CardSlot s = t.Slots[slot];
-            s.Cursed = true;
-            Emit(AEvent.Cursed, -1, t.Id, slot, "malefice", "Une voix maudit " + s.Card.Name + " (" + t.Name + ") : passif éteint, recharge +1.");
-        }
-
-        private void ShadowMove(FoeUnit f)
-        {
-            var heroes = AliveHeroes.ToList();
-            if (heroes.Count == 0) return;
-            switch (_rng.Next(4))
-            {
-                case 0:
-                {
-                    FoeUnit attacker = AliveFoes.Where(o => o.Intent.Op == MoveOp.Attack && !o.Stunned).OrderBy(_ => _rng.Next(1000)).FirstOrDefault();
-                    if (attacker != null) Murmure(attacker, heroes[_rng.Next(heroes.Count)]);
-                    else Grippe(heroes[_rng.Next(heroes.Count)], _rng.Next(4));
-                    break;
-                }
-                case 1: { HeroUnit t = heroes[_rng.Next(heroes.Count)]; Grippe(t, _rng.Next(t.Slots.Count)); break; }
-                case 2: DissonanceOn(AliveFoes.OrderByDescending(o => o.SuitTypes).First()); break;
-                default: { HeroUnit t = heroes[_rng.Next(heroes.Count)]; Malefice(t, _rng.Next(t.Slots.Count)); break; }
+                ShadowOp op = ops[Rng.Next(ops.Length)];
+                bool onFoe = op == ShadowOp.Murmure || op == ShadowOp.Dissonance || op == ShadowOp.FauxPas;
+                int target = onFoe ? (RandomFoe()?.Id ?? -1) : AliveHeroes.OrderBy(_ => Rng.Next(1000)).Select(x => x.Id).FirstOrDefault();
+                if (DoVoice(op, target)) return;
             }
         }
 
-        public string UseShadow(int playerId, ShadowOp op, int targetId = -1, int slot = 0)
+        /// Toutes les voix s'annoncent de la même façon, sans auteur : la table ne sait pas si c'est
+        /// le possédé ou un monstre.
+        private bool DoVoice(ShadowOp op, int targetId)
         {
-            if (Phase != APhase.HeroTurn) return "Pas maintenant.";
-            if (playerId != TraitorPlayer) return "Pouvoir inconnu.";
-            if (TraitorCharges <= 0) return "Plus de charges.";
-            if (ShadowUsedThisRound) return "Un seul pouvoir d'ombre par tour.";
-            HeroUnit me = HeroOf(playerId);
-            if (me == null || !me.Alive) return "Héros hors de combat.";
-            int mark = Log.Count;
+            FoeUnit f = Foe(targetId);
+            HeroUnit t = targetId < FoeIdBase ? Hero(targetId) : null;
             switch (op)
             {
                 case ShadowOp.Murmure:
-                {
-                    FoeUnit f = AliveFoes.Where(o => o.Intent.Op == MoveOp.Attack && !o.Stunned).OrderByDescending(o => o.Intent.TotalDamage).FirstOrDefault();
-                    if (!(Find(targetId) is HeroUnit v) || !v.Alive || f == null) return "Cible invalide.";
-                    Murmure(f, v);
-                    break;
-                }
-                case ShadowOp.Grippe:
-                {
-                    if (!(Find(targetId) is HeroUnit v) || !v.Alive || slot < 0 || slot >= v.Slots.Count) return "Cible invalide.";
-                    Grippe(v, slot);
-                    break;
-                }
-                case ShadowOp.Malefice:
-                {
-                    if (!(Find(targetId) is HeroUnit v) || !v.Alive || slot < 0 || slot >= v.Slots.Count) return "Cible invalide.";
-                    Malefice(v, slot);
-                    break;
-                }
-                case ShadowOp.Dissonance:
-                {
-                    if (!(Find(targetId) is FoeUnit f) || !f.Alive) return "Cible invalide.";
-                    DissonanceOn(f);
-                    break;
-                }
+                    if (f == null || !f.Alive) return false;
+                    f.Armor += B.MurmureArmor;
+                    Emit(AEvent.Voice, target: f.Id, amount: B.MurmureArmor, vfx: "voix_murmure", text: "Une voix murmure : " + f.Name + " gagne " + B.MurmureArmor + " Armure.");
+                    return true;
                 case ShadowOp.FauxPas:
-                    me.FauxPas = true;
-                    break;
+                    if (f == null || !f.Alive) return false;
+                    f.Force += B.FauxPasForce;
+                    Emit(AEvent.Voice, target: f.Id, amount: B.FauxPasForce, vfx: "voix_fauxpas", text: "Une voix encourage " + f.Name + " : +" + B.FauxPasForce + " Force.");
+                    return true;
+                case ShadowOp.Dissonance:
+                    {
+                        if (f == null || !f.Alive || f.Marks.Sum() == 0) return false;
+                        int best = 0;
+                        for (int i = 1; i < 4; i++)
+                            if (f.Marks[i] * B.ArcaneThreshold[best] > f.Marks[best] * B.ArcaneThreshold[i]) best = i;
+                        int cut = (f.Marks[best] + 1) / 2;
+                        f.Marks[best] -= cut;
+                        Emit(AEvent.Voice, target: f.Id, amount: cut, vfx: "voix_parjure", text: "Une voix se parjure : " + f.Name + " perd " + cut + " " + SuitName((Suit)best) + ".");
+                        return true;
+                    }
+                case ShadowOp.Grippe:
+                    if (t == null || !t.Alive) return false;
+                    t.EnergyNext -= 1;
+                    Emit(AEvent.Voice, target: t.Id, amount: 1, vfx: "voix_grippe", text: "Une voix engourdit " + t.Name + " : 1 énergie de moins au prochain tour.");
+                    return true;
+                case ShadowOp.Malefice:
+                    if (t == null || !t.Alive) return false;
+                    AddCard(t, "stigmate", 1, t.Draw);
+                    Emit(AEvent.Voice, target: t.Id, amount: 1, vfx: "voix_stigmate", text: "Une voix marque " + t.Name + " : un Stigmate sur sa pioche.");
+                    return true;
             }
-            TraitorCharges--;
-            ShadowUsedThisRound = true;
-            Emit(AEvent.Sabotage, me.Id, targetId, (int)op, null, "[hôte] " + me.Name + " utilise " + op + ".", Visibility.HostOnly);
-            return null;
+            return false;
         }
 
-        private void OpenShop()
+        // ---------- Vue par joueur ----------
+
+        /// Ce qu'un joueur a le droit de voir : sa main, et seulement le nombre de cartes des autres.
+        public PlayerView ViewFor(int player)
         {
-            foreach (HeroUnit h in AliveHeroes)
+            var v = new PlayerView { Player = player, Round = Round, Over = Over, Won = Won };
+            foreach (HeroUnit h in Heroes)
             {
-                var pool = h.Class.Grafts.Select(id => _cat.Grafts[id]).ToList();
-                _rng.Shuffle(pool);
-                h.ShopOffer = pool.Take(B.ShopOffers).ToList();
-                Emit(AEvent.ShopOpened, h.Id, -1, 0, "shop", "Boutique : " + string.Join(", ", h.ShopOffer.Select(g => g.Name)), Visibility.Private, h.PlayerId);
+                var hv = new HeroView
+                {
+                    Id = h.Id, Name = h.Name, ClassId = h.Class.Id, Hp = h.Hp, MaxHp = h.MaxHp, Armor = h.Armor, Energy = h.Energy,
+                    Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
+                    DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count
+                };
+                if (h.Id == player)
+                {
+                    hv.Hand = h.Hand.Select(c => new CardView { Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), Text = ArcanaText.Describe(this, h, c), Playable = !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended, Aim = c.Def.Aim }).ToList();
+                    hv.Possessed = h.Possessed; hv.Voices = h.Voices;
+                }
+                v.Heroes.Add(hv);
             }
-            Emit(AEvent.ShopOpened, -1, -1, Round, "shop", "Le Colporteur passe entre les combattants : chacun peut greffer un pouvoir.");
+            bool sees = Hero(player) != null && Hero(player).Alive && Hero(player).Has(PassiveKind.RevealIntents);
+            foreach (FoeUnit f in Foes)
+                v.Foes.Add(new FoeView
+                {
+                    Id = f.Id, Name = f.Name, Hp = f.Hp, MaxHp = f.MaxHp, Armor = f.Armor, Marks = (int[])f.Marks.Clone(), Weak = f.Weak, Force = f.Force,
+                    Intent = f.Alive && (!f.Def.HiddenIntent || sees) ? IntentText(f) : (f.Alive ? "?" : ""),
+                    IntentTarget = !f.Def.HiddenIntent || sees ? f.IntentTarget : -1
+                });
+            return v;
         }
+    }
 
-        public bool CanGraft(CardSlot s, Graft g)
+    public sealed class PlayerView
+    {
+        public int Player; public int Round; public bool Over; public bool Won;
+        public List<HeroView> Heroes = new List<HeroView>();
+        public List<FoeView> Foes = new List<FoeView>();
+    }
+
+    public sealed class HeroView
+    {
+        public int Id; public string Name; public string ClassId; public int Hp; public int MaxHp; public int Armor; public int Energy; public int Force;
+        public bool Ended; public int HandCount; public int DrawCount; public int DiscardCount; public int ExhaustCount;
+        public bool Possessed; public int Voices;
+        public List<CardView> Hand;
+    }
+
+    public sealed class CardView
+    {
+        public string Id; public string Name; public int Cost; public string Text; public bool Playable; public Aim Aim;
+    }
+
+    public sealed class FoeView
+    {
+        public int Id; public string Name; public int Hp; public int MaxHp; public int Armor; public int[] Marks; public int Weak; public int Force;
+        public string Intent; public int IntentTarget;
+    }
+
+    public static class ArcanaText
+    {
+        /// Le texte d'une carte, avec ses chiffres à jour : {0}, {1}... renvoient aux effets de la carte.
+        public static string Describe(ArcanaCombat k, HeroUnit h, CardInst c)
         {
-            if (s.Grafts.Count >= B.MaxGraftsPerCard) return false;
-            if (s.Grafts.Contains(g)) return false;
-            PowerCard c = s.Card;
-            bool damage = c.Effects.Any(e => e.Op == Op.Damage);
-            switch (g.Needs)
+            string s = c.Def.Text ?? "";
+            for (int i = 0; i < c.Def.Effects.Count; i++)
             {
-                case Needs.Damage: return damage;
-                case Needs.Enemy: return c.Target == PowerTarget.Enemy;
-                case Needs.Support: return c.Effects.Any(e => e.Op == Op.Heal);
-                case Needs.LongCooldown: return c.Cooldown >= 2;
-                default: return true;
+                Fx fx = c.Def.Effects[i];
+                int v = k != null ? k.Value(c, fx) : fx.Amount;
+                s = s.Replace("{" + i + "}", v.ToString());
             }
+            if (c.Def.Kind == CardKind.Pouvoir)
+                s = s.Replace("{p}", (c.Def.PassiveValue + (c.Up && !c.Def.UpCost ? Math.Max(1, c.Def.PassiveValue / 2) : 0)).ToString());
+            if (c.Mention != null) s += " [" + c.Mention.Name + " : " + c.Mention.Text + "]";
+            return s;
         }
 
-        public string ChooseGraft(int playerId, int offerIndex, int slotIndex)
+        public static string Describe(ArcanaCatalog cat, ArcanaCard d, bool up = false)
         {
-            HeroUnit h = HeroOf(playerId);
-            if (h == null || !ShopOpen || h.ShopOffer.Count == 0) return "Pas de boutique ouverte.";
-            if (offerIndex < 0 || offerIndex >= h.ShopOffer.Count) return "Offre inconnue.";
-            if (slotIndex < 0 || slotIndex >= h.Slots.Count) return "Carte inconnue.";
-            Graft g = h.ShopOffer[offerIndex];
-            CardSlot s = h.Slots[slotIndex];
-            if (!CanGraft(s, g)) return "Cette greffe ne prend pas sur cette carte.";
-            s.Grafts.Add(g);
-            h.ShopOffer.Clear();
-            if (g.CooldownDelta < 0 && s.Cooldown > 0) s.Cooldown = Math.Max(0, s.Cooldown + g.CooldownDelta);
-            Emit(AEvent.GraftTaken, h.Id, h.Id, slotIndex, "graft", h.Name + " greffe « " + g.Name + " » sur " + s.Card.Name + ".");
-            return null;
+            var k = new ArcanaCombat(cat, new Rng(1));
+            return Describe(k, null, new CardInst { Def = d, Up = up });
         }
     }
 }

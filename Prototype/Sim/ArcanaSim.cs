@@ -1,175 +1,204 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
+using Deck.Rules;
 using Deck.Rules.Arcana;
 
 namespace Deck.Sim
 {
+    /// Simulation du combat à deck : campagnes entières jouées par des bots, pour équilibrer.
     public static class ArcanaSim
     {
-        private static readonly string[] All = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
-        public static readonly string[] Chapter = { "marge", "choeur", "soupcon", "pendu", "CAMP", "lune" };
+        private static readonly string[] Path = { "marge", "choeur", "HOTEL", "rature", "soupcon", "pendu", "HOTEL", "lune", "HOTEL", "diable" };
+        private static readonly string[] Party = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
 
-        public sealed class Stat
+        private sealed class Stat
         {
-            public int Games, Wins;
-            public double Rounds, HpLeft, Arcanes, Reactions, Downs;
-            public readonly double[] Dmg = new double[4];
-            public override string ToString() =>
-                string.Format("victoires {0,5:0.0} % | tours {1,4:0.0} | PV restants {2,3:0} % | Grands Arcanes {3:0.00} | réactions {4,4:0.0} | héros à terre {5:0.00}",
-                    100.0 * Wins / Games, Rounds / Games, 100 * HpLeft / Games, Arcanes / Games, Reactions / Games, Downs / Games);
-        }
-
-        public static ArcanaCombat Fight(ArcanaCatalog cat, string encounter, List<HeroLoadout> team, ulong seed, Func<int, BotStyle> style, int traitor = -1)
-        {
-            var c = new ArcanaCombat(cat, seed) { TraitorPlayer = traitor };
-            foreach (HeroLoadout l in team) c.AddHero(l);
-            c.Start(encounter);
-            ArcanaBot.PlayCombat(c, style);
-            return c;
-        }
-
-        public static List<HeroLoadout> Team(ArcanaCatalog cat, int players, ulong seed)
-        {
-            var classes = All.ToList();
-            if (players < 4) new Deck.Rules.Rng(seed * 7919).Shuffle(classes);
-            return classes.Take(players).Select((cls, i) => HeroLoadout.Starter(cat, i, cls)).ToList();
-        }
-
-        public static Stat Encounter(ArcanaCatalog cat, string encounter, int players, int games, Func<int, BotStyle> style, int traitor = -1)
-        {
-            var st = new Stat();
-            for (ulong seed = 1; seed <= (ulong)games; seed++)
-            {
-                ArcanaCombat c = Fight(cat, encounter, Team(cat, players, seed), seed, style, traitor);
-                Add(st, c);
-            }
-            return st;
-        }
-
-        private static void Add(Stat st, ArcanaCombat c)
-        {
-            st.Games++;
-            if (c.Phase == APhase.Victory) st.Wins++;
-            st.Rounds += c.Round;
-            st.HpLeft += (double)c.Heroes.Sum(h => h.Hp) / c.Heroes.Sum(h => h.MaxHp);
-            st.Arcanes += c.GrandArcanes;
-            st.Reactions += c.Reactions;
-            st.Downs += c.Heroes.Count(h => !h.Alive);
-            double total = Math.Max(1, c.Heroes.Sum(h => h.DamageDealt));
-            foreach (HeroUnit h in c.Heroes) st.Dmg[Array.IndexOf(All, h.Class.Id)] += h.DamageDealt / total;
-        }
-
-        public sealed class RunStat
-        {
-            public int Games, Wins;
-            public double Rounds, Arcanes, Grafts;
-            public readonly int[] DiedAt = new int[Chapter.Length];
-            public readonly double[] HpAfter = new double[Chapter.Length];
-            public readonly int[] Reached = new int[Chapter.Length];
-        }
-
-        public static RunStat Runs(ArcanaCatalog cat, int players, int games, Func<int, BotStyle> style, int traitor = -1, bool loot = true)
-        {
-            var rs = new RunStat();
-            for (ulong seed = 1; seed <= (ulong)games; seed++)
-            {
-                var rng = new Deck.Rules.Rng(seed * 104729);
-                List<HeroLoadout> team = Team(cat, players, seed);
-                int t = traitor == -2 ? rng.Next(players) : traitor;
-                bool alive = true;
-                rs.Games++;
-                for (int i = 0; i < Chapter.Length && alive; i++)
-                {
-                    if (Chapter[i] == "CAMP")
-                    {
-                        foreach (HeroLoadout l in team) l.Hp = Math.Min(l.MaxHp, l.Hp + l.MaxHp * 30 / 100);
-                        rs.Reached[i]++;
-                        rs.HpAfter[i] += (double)team.Sum(l => l.Hp) / team.Sum(l => l.MaxHp);
-                        continue;
-                    }
-                    Func<int, BotStyle> st = p => p == t ? BotStyle.Traitre : style(p);
-                    ArcanaCombat c = Fight(cat, Chapter[i], team, seed * 31 + (ulong)i, st, t);
-                    rs.Rounds += c.Round;
-                    rs.Arcanes += c.GrandArcanes;
-                    rs.Reached[i]++;
-                    if (c.Phase != APhase.Victory) { alive = false; rs.DiedAt[i]++; break; }
-                    team = c.Loadouts();
-                    foreach (HeroLoadout l in team)
-                    {
-                        HeroUnit h = c.HeroOf(l.PlayerId);
-                        if (!h.Alive) l.Hp = l.MaxHp / 4;
-                        if (loot && i < 3)
-                        {
-                            HeroClass cls = cat.Classes[l.ClassId];
-                            string card = cls.Loot[rng.Next(cls.Loot.Count)];
-                            if (l.Slots.All(s => s.CardId != card) && rng.Next(100) < 50)
-                            {
-                                int slot = 1 + rng.Next(2);
-                                l.Slots[slot] = new SlotLoadout { CardId = card };
-                            }
-                        }
-                    }
-                    rs.HpAfter[i] += (double)team.Sum(l => l.Hp) / team.Sum(l => l.MaxHp);
-                }
-                if (alive) rs.Wins++;
-                rs.Grafts += team.Sum(l => l.Slots.Sum(s => s.Grafts.Count));
-            }
-            return rs;
+            public int Fights, Wins, Rounds, Arcanes, HpPct;
         }
 
         public static void Go(string[] args)
         {
-            ArcanaCatalog cat = ArcanaContent.Build();
-            string env(string k) => Environment.GetEnvironmentVariable(k);
-            if (env("HP") != null) cat.Balance.FoeHpPercent = int.Parse(env("HP"));
-            if (env("DMG") != null) cat.Balance.FoeDamagePercent = int.Parse(env("DMG"));
-            if (env("GA") != null) cat.Balance.GrandArcanePerStack = int.Parse(env("GA"));
-            if (env("PH") != null) cat.Balance.HpByPlayers = env("PH").Split(',').Select(int.Parse).ToArray();
-            if (env("PD") != null) cat.Balance.DamageByPlayers = env("PD").Split(',').Select(int.Parse).ToArray();
-            int games = args.Length > 1 ? int.Parse(args[1]) : 2000;
             string mode = args.Length > 0 ? args[0] : "tout";
+            int n = args.Length > 1 ? int.Parse(args[1]) : 500;
+            ArcanaCatalog cat = ArcanaContent.Build();
+            Env(cat);
+            if (mode == "json") { Console.WriteLine(Json(cat)); return; }
+            if (mode == "exemple") { Example(cat, args.Length > 1 ? ulong.Parse(args[1]) : 7UL); return; }
+            if (mode == "cartes") { Cards(cat); return; }
 
-            if (mode == "json")
+            Console.WriteLine("== Campagne à 4, sans possédé ==");
+            Campaigns(cat, n, 4, -2, false);
+            Console.WriteLine("== Campagne à 4, avec possédé (tiré au hasard), tribunal à l'hôtel ==");
+            Campaigns(cat, n, 4, -1, true);
+            for (int p = 0; p < 4; p++)
             {
-                var opt = new System.Text.Json.JsonSerializerOptions { IncludeFields = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
-                opt.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
-                Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { cards = cat.Cards, grafts = cat.Grafts, foes = cat.Foes, classes = cat.Classes, encounters = cat.Encounters, balance = cat.Balance }, opt));
-                return;
+                Console.WriteLine("== Possédé : " + Party[p] + " ==");
+                Campaigns(cat, n / 2, 4, p, false, true);
             }
-            if (mode == "exemple")
+            for (int players = 3; players >= 2; players--)
             {
-                ArcanaCombat c = Fight(cat, args.Length > 2 ? args[2] : "marge", Team(cat, 4, 1), (ulong)games, _ => BotStyle.Coordonne);
-                foreach (ArcanaEvent e in c.VisibleTo(c.Log, 0)) Console.WriteLine(e);
-                return;
+                Console.WriteLine("== Campagne à " + players + ", sans possédé ==");
+                Campaigns(cat, n / 2, players, -2, false, true);
             }
-
-            Console.WriteLine("=== Combats isolés, 4 joueurs coordonnés (" + games + " combats) ===");
-            foreach (string enc in cat.Encounters.Keys)
-            {
-                Stat s = Encounter(cat, enc, 4, games, _ => BotStyle.Coordonne);
-                Console.WriteLine(enc.PadRight(8) + s);
-            }
-            Stat share = Encounter(cat, "lune", 4, games, _ => BotStyle.Coordonne);
-            Console.WriteLine("Part des dégâts directs (boss) : " + string.Join(", ", All.Select((a, i) => a + " " + (100 * share.Dmg[i] / share.Games).ToString("0") + " %")));
-
-            Console.WriteLine("\n=== La coordination paie-t-elle ? (boss La Lune) ===");
-            Console.WriteLine("coordonnés  " + Encounter(cat, "lune", 4, games, _ => BotStyle.Coordonne));
-            Console.WriteLine("chacun pour soi " + Encounter(cat, "lune", 4, games, _ => BotStyle.Solo));
-
-            Console.WriteLine("\n=== Chapitre complet (3 combats, élite, camp, boss) ===");
-            for (int p = 4; p >= 1; p--) Print("coordonnés, " + p + " joueur(s)", Runs(cat, p, games, _ => BotStyle.Coordonne));
-            Print("chacun pour soi, 4 joueurs", Runs(cat, 4, games, _ => BotStyle.Solo));
-            Print("3 alliés + 1 traître (hasard)", Runs(cat, 4, games, _ => BotStyle.Coordonne, -2));
-            for (int t = 0; t < 4; t++) Print("  traître = " + All[t], Runs(cat, 4, games, _ => BotStyle.Coordonne, t));
         }
 
-        private static void Print(string label, RunStat r)
+        private static void Env(ArcanaCatalog cat)
         {
-            Console.WriteLine(label.PadRight(32) + string.Format("victoires {0,5:0.0} % | tours {1,4:0.0} | Grands Arcanes {2:0.0} | greffes {3:0.0} | morts par étape [{4}] | PV après [{5}]",
-                100.0 * r.Wins / r.Games, r.Rounds / r.Games, r.Arcanes / r.Games, r.Grafts / r.Games,
-                string.Join(" ", r.DiedAt.Select(d => (100.0 * d / r.Games).ToString("0"))),
-                string.Join(" ", r.HpAfter.Select((h, i) => r.Reached[i] == 0 ? "-" : (100 * h / Math.Max(1, r.Reached[i] - r.DiedAt[i])).ToString("0")))));
+            string v;
+            if ((v = Environment.GetEnvironmentVariable("HP")) != null) cat.Balance.FoeHpPercent = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("DMG")) != null) cat.Balance.FoeDamagePercent = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("GA")) != null) cat.Balance.ArcaneDamagePerMark = int.Parse(v);
         }
+
+        /// possessed : -2 aucun, -1 au hasard, sinon l'index du joueur.
+        private static void Campaigns(ArcanaCatalog cat, int n, int players, int possessed, bool tribunal, bool brief = false)
+        {
+            var stats = new Dictionary<string, Stat>();
+            int campaignsWon = 0, exorcisms = 0, wrong = 0, tribunals = 0, deckSize = 0;
+            for (int g = 0; g < n; g++)
+            {
+                var rng = new Rng((ulong)(g * 7919 + 13));
+                var run = new ArcanaRun(cat, rng);
+                for (int i = 0; i < players; i++) run.AddPlayer(Party[i]);
+                if (possessed == -1) run.PickPossessed();
+                else if (possessed >= 0) { run.Possessed = possessed; run.Party[possessed].Possessed = true; }
+                var suspicion = new int[players];
+                bool alive = true;
+                foreach (string step in Path)
+                {
+                    if (!alive) break;
+                    if (step == "HOTEL")
+                    {
+                        for (int i = 0; i < players; i++)
+                        {
+                            run.Rest(i);
+                            int idx = run.Party[i].Deck.FindIndex(c => !c.Up && c.Def.Rarity != Rarity.Depart && c.Def.Kind != CardKind.Malediction);
+                            if (idx < 0) idx = run.Party[i].Deck.FindIndex(c => !c.Up && c.Def.Kind != CardKind.Malediction);
+                            if (idx >= 0) run.Upgrade(i, idx);
+                        }
+                        if (tribunal && run.Possessed >= 0)
+                        {
+                            tribunals++;
+                            var t = new Tribunal(Enumerable.Range(0, players));
+                            for (int i = 0; i < players; i++)
+                            {
+                                int bestP = -1, bestS = 2;
+                                for (int j = 0; j < players; j++)
+                                {
+                                    if (j == i) continue;
+                                    int s = suspicion[j] + rng.Next(3);
+                                    if (s > bestS) { bestS = s; bestP = j; }
+                                }
+                                t.Vote(i, bestP);
+                            }
+                            TribunalResult r = t.Resolve(rng, run.Possessed);
+                            if (r.Convicted) { if (r.WasPossessed) exorcisms++; else wrong++; Array.Clear(suspicion, 0, players); }
+                            run.ApplyVerdict(r);
+                        }
+                        continue;
+                    }
+                    ArcanaCombat k = run.StartCombat(step);
+                    var seen = new List<int>();
+                    int guard = 0;
+                    int poss = run.Possessed;
+                    while (!k.Over && guard++ < 60)
+                        ArcanaBot.PlayRound(k, id => id == poss ? BotStyle.Traitre : BotStyle.Coordonne, rng, seen);
+                    foreach (int s in seen) suspicion[s] += 2;
+                    if (!stats.TryGetValue(step, out Stat st)) stats[step] = st = new Stat();
+                    st.Fights++; st.Rounds += k.Round; st.Arcanes += k.GrandArcanes;
+                    if (k.Won)
+                    {
+                        st.Wins++;
+                        st.HpPct += k.Heroes.Sum(h => h.Hp * 100 / h.MaxHp) / players;
+                        run.AfterCombat(k);
+                        for (int i = 0; i < players; i++)
+                        {
+                            ArcanaCard pick = ArcanaBot.PickReward(run.Offers(i), run.Party[i], i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
+                            if (pick != null) run.Take(i, pick);
+                        }
+                    }
+                    else alive = false;
+                }
+                if (alive) { campaignsWon++; deckSize += run.Party.Sum(p => p.Deck.Count) / players; }
+            }
+            Console.WriteLine("  campagnes gagnées : " + Pct(campaignsWon, n) + (campaignsWon > 0 ? "   deck final moyen : " + deckSize / campaignsWon + " cartes" : ""));
+            if (tribunals > 0) Console.WriteLine("  tribunaux : " + tribunals + "   possédé démasqué : " + exorcisms + "   innocent condamné : " + wrong);
+            if (brief) return;
+            foreach (string step in Path.Where(s => s != "HOTEL"))
+            {
+                if (!stats.TryGetValue(step, out Stat st)) continue;
+                Console.WriteLine("  " + step.PadRight(8) + " joué " + st.Fights.ToString().PadLeft(5) + "   gagné " + Pct(st.Wins, st.Fights).PadLeft(5)
+                    + "   tours " + (st.Rounds / (double)st.Fights).ToString("0.0") + "   grands arcanes " + (st.Arcanes / (double)st.Fights).ToString("0.00")
+                    + "   PV restants " + (st.Wins > 0 ? st.HpPct / st.Wins : 0) + " %");
+            }
+        }
+
+        private static string Pct(int a, int b) => b == 0 ? "-" : (a * 100 / b) + " %";
+
+        private static void Example(ArcanaCatalog cat, ulong seed)
+        {
+            var rng = new Rng(seed);
+            var run = new ArcanaRun(cat, rng);
+            foreach (string c in Party) run.AddPlayer(c);
+            run.PickPossessed();
+            Console.WriteLine("(possédé : " + run.Party[run.Possessed].Name + ")");
+            ArcanaCombat k = run.StartCombat("marge");
+            int guard = 0;
+            while (!k.Over && guard++ < 40)
+            {
+                ArcanaBot.PlayRound(k, id => id == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
+                foreach (ArcanaEvent e in k.Drain())
+                    if (e.Text != null && e.Visibility == Visibility.Public) Console.WriteLine(e.Text);
+            }
+        }
+
+        private static void Cards(ArcanaCatalog cat)
+        {
+            foreach (HeroClass h in cat.Classes.Values)
+            {
+                Console.WriteLine("## " + h.Name + " : " + h.Mechanic);
+                foreach (ArcanaCard d in cat.Cards.Values.Where(d => d.ClassId == h.Id).OrderBy(d => d.Rarity))
+                    Console.WriteLine("| " + d.Name + " | " + (d.CostX ? "X" : d.Cost.ToString()) + " | " + d.Kind + " | " + d.Rarity + " | " + ArcanaText.Describe(cat, d) + " | " + ArcanaText.Describe(cat, d, true) + (d.UpCost ? " (coûte 1 de moins)" : "") + " |");
+            }
+        }
+
+        // ---------- Export pour la démo navigateur ----------
+
+        private static string Q(string s) => s == null ? "null" : "\"" + s.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
+
+        public static string Json(ArcanaCatalog cat)
+        {
+            var sb = new StringBuilder();
+            Balance b = cat.Balance;
+            sb.Append("{\"balance\":{");
+            sb.Append("\"handSize\":" + b.HandSize + ",\"maxHand\":" + b.MaxHand + ",\"energy\":" + b.Energy + ",\"voiceCharges\":" + b.VoiceCharges);
+            sb.Append(",\"arcaneThreshold\":[" + string.Join(",", b.ArcaneThreshold) + "],\"arcaneDamagePerMark\":" + b.ArcaneDamagePerMark + ",\"arcaneHeal\":" + b.ArcaneHeal + ",\"arcaneWeakTurns\":" + b.ArcaneWeakTurns);
+            sb.Append(",\"upgradePercent\":" + b.UpgradePercent + ",\"weakPercent\":" + b.WeakPercent + ",\"murmureArmor\":" + b.MurmureArmor + ",\"fauxPasForce\":" + b.FauxPasForce);
+            sb.Append(",\"hpByPlayers\":[" + string.Join(",", b.HpByPlayers) + "],\"damageByPlayers\":[" + string.Join(",", b.DamageByPlayers) + "]");
+            sb.Append(",\"rewardOffers\":" + b.RewardOffers + ",\"loucheOfferPercent\":" + b.LoucheOfferPercent + ",\"accordOfferPercent\":" + b.AccordOfferPercent + ",\"healAfterFightPercent\":" + b.HealAfterFightPercent + ",\"hotelHealPercent\":" + b.HotelHealPercent + "},");
+            sb.Append("\"cards\":{" + string.Join(",", cat.Cards.Values.Select(d =>
+                Q(d.Id) + ":{\"id\":" + Q(d.Id) + ",\"cls\":" + Q(d.ClassId) + ",\"name\":" + Q(d.Name) + ",\"text\":" + Q(d.Text) + ",\"cost\":" + d.Cost + ",\"costX\":" + J(d.CostX)
+                + ",\"costRule\":" + Q(d.CostRule.ToString()) + ",\"kind\":" + Q(d.Kind.ToString()) + ",\"rarity\":" + Q(d.Rarity.ToString()) + ",\"aim\":" + Q(d.Aim.ToString())
+                + ",\"exhaust\":" + J(d.Exhaust) + ",\"retain\":" + J(d.Retain) + ",\"sly\":" + J(d.Sly) + ",\"unplayable\":" + J(d.Unplayable) + ",\"louche\":" + J(d.Louche) + ",\"accord\":" + J(d.Accord)
+                + ",\"upCost\":" + J(d.UpCost) + ",\"endTurnHpLoss\":" + d.EndTurnHpLoss + ",\"arch\":" + Q(d.Archetype) + ",\"passive\":" + Q(d.Passive.ToString()) + ",\"passiveValue\":" + d.PassiveValue
+                + ",\"fx\":[" + string.Join(",", d.Effects.Select(f => "{\"op\":" + Q(f.Op.ToString()) + ",\"n\":" + f.Amount + ",\"hits\":" + f.Hits + ",\"x\":" + J(f.X) + ",\"sel\":" + Q(f.Sel.ToString())
+                    + ",\"suit\":" + (int)f.Suit + ",\"scale\":" + Q(f.Scale.ToString()) + ",\"per\":" + f.Per + ",\"div\":" + f.Div + ",\"card\":" + Q(f.CardId) + ",\"noUp\":" + J(f.NoUp) + ",\"ifEx\":" + J(f.IfExhausted) + "}")) + "]}")) + "},");
+            sb.Append("\"classes\":{" + string.Join(",", cat.Classes.Values.Select(h =>
+                Q(h.Id) + ":{\"id\":" + Q(h.Id) + ",\"name\":" + Q(h.Name) + ",\"arcana\":" + Q(h.Arcana) + ",\"hp\":" + h.MaxHp + ",\"suit\":" + (int)h.Suit + ",\"mechanic\":" + Q(h.Mechanic) + ",\"mechanicText\":" + Q(h.MechanicText)
+                + ",\"innate\":" + Q(h.Innate.ToString()) + ",\"innateValue\":" + h.InnateValue + ",\"innateName\":" + Q(h.InnateName) + ",\"innateText\":" + Q(h.InnateText)
+                + ",\"starter\":[" + string.Join(",", h.Starter.Select(Q)) + "],\"loot\":[" + string.Join(",", h.Loot.Select(Q)) + "]}")) + "},");
+            sb.Append("\"neutral\":[" + string.Join(",", cat.Neutral.Select(Q)) + "],");
+            sb.Append("\"foes\":{" + string.Join(",", cat.Foes.Values.Select(f =>
+                Q(f.Id) + ":{\"id\":" + Q(f.Id) + ",\"name\":" + Q(f.Name) + ",\"text\":" + Q(f.Text) + ",\"hp\":" + f.Hp + ",\"hidden\":" + J(f.HiddenIntent) + ",\"unstoppable\":" + J(f.Unstoppable)
+                + ",\"enrage\":" + f.EnrageBelowPercent + ",\"pattern\":" + Moves(f.Pattern) + ",\"enragePattern\":" + Moves(f.EnragePattern) + "}")) + "},");
+            sb.Append("\"encounters\":{" + string.Join(",", cat.Encounters.Values.Select(e =>
+                Q(e.Id) + ":{\"id\":" + Q(e.Id) + ",\"name\":" + Q(e.Name) + ",\"elite\":" + J(e.Elite) + ",\"boss\":" + J(e.Boss) + ",\"foes\":[" + string.Join(",", e.Foes.Select(Q)) + "]}")) + "}}");
+            return sb.ToString();
+        }
+
+        private static string J(bool b) => b ? "true" : "false";
+        private static string Moves(List<Move> l) => "[" + string.Join(",", l.Select(m => "{\"op\":" + Q(m.Op.ToString()) + ",\"n\":" + m.Amount + ",\"hits\":" + m.Hits + "}")) + "]";
     }
 }
