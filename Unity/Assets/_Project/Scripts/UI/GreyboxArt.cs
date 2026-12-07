@@ -60,6 +60,16 @@ namespace Deck.UI
                 case "lune": return "gabriel";
                 case "diable": return "melchisedech";
                 case "gardien": return "melchisedech";
+                case "delta": return "delta";
+                case "le_pendu": return "pendu";
+                case "amoureux": return "amoureux";
+                case "papesse": return "papesse";
+                case "tablee": return "tablee";
+                case "la_lune": return "lune";
+                case "justice": return "justice";
+                case "vivant": return "cherubin";
+                case "seraphin": return "seraphin";
+                case "cherubin": return "cherubin";
             }
             if (boss) return "melchisedech";
             string[] others = { "gabriel", "roue", "seraphin", "cherubin" };
@@ -82,6 +92,8 @@ namespace Deck.UI
         public Texture2D HeroCard(string className, out int vfxKind)
         {
             string c = (className ?? "").ToLowerInvariant();
+            if (c.StartsWith("le ")) c = c.Substring(3);
+            if (c.StartsWith("rat")) c = "bouffon"; else if (c.StartsWith("crapaud")) c = "guerrier"; else if (c.StartsWith("hibou")) c = "pretre"; else if (c.StartsWith("serpent")) c = "mage";
             if (c.StartsWith("bouffon")) { vfxKind = 0; return rat; }
             if (c.StartsWith("guerrier")) { vfxKind = 1; return crapaud; }
             if (c.StartsWith("pr")) { vfxKind = 2; return hibou; }
