@@ -366,6 +366,7 @@ namespace Deck.UI
             UpdateBanner();
             UpdateJournal();
             bool combat = view != null && view.phase == "Combat" && !view.over;
+            Narrator.Bottom = view != null && !combat;
             bool fed = false;
             // Après un combat (souvenirs, fin de partie), la scène reste dessous, figée sous un voile.
             bool scene = combat || (view != null && view.hasFlow && view.flow != null && (view.over || view.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Reward));

@@ -402,6 +402,7 @@ namespace Deck.UI
             F.FlowView f = v.flow;
             _mapAnim.Clear();
             _vocalT = null;
+            _bottomNotes.Clear();
             var phase = (F.FlowPhase)f.phase;
             if (phase != F.FlowPhase.Hotel) { _pendingBuy = -1; _hotelView = 0; _upPick = -1; _hotelArrived = false; }
             if (phase != F.FlowPhase.Reward) { _rewardSeen = false; _rewardIntroDone = false; }
@@ -936,8 +937,13 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ boucle
 
+        /// <summary>Petites phrases du bas d'écran : elles s'effacent quand le Lecteur parle (sa bande descend en bas hors combat).</summary>
+        private readonly List<TextMeshProUGUI> _bottomNotes = new List<TextMeshProUGUI>();
+
         private void TickFlow(float now, float st)
         {
+            bool talk = Narrator.Showing && Narrator.Bottom;
+            foreach (TextMeshProUGUI t in _bottomNotes) if (t != null) t.alpha = talk ? 0f : 1f;
             for (int i = 0; i < _mapAnim.Count; i++) _mapAnim[i](now, st);
             if (_vocalT != null)
             {

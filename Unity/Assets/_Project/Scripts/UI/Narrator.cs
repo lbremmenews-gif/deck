@@ -107,14 +107,30 @@ namespace Deck.UI
             _box.SetAsLastSibling();
             _text.text = subtitle;
             _box.sizeDelta = new Vector2(1180f, subtitle.Length > 95 ? 84f : 52f);
-            _box.anchoredPosition = new Vector2(960f, subtitle.Length > 95 ? -124f : -107f);
+            _long = subtitle.Length > 95;
+            PlaceBox();
             _shownAt = Time.realtimeSinceStartup;
             _hideAt = _shownAt + life;
+        }
+
+        /// <summary>Hors combat, la bande descend en bas de l'écran (les titres du haut restent visibles) ; en combat, sous la barre du haut.</summary>
+        public static bool Bottom;
+        private static bool _long;
+
+        /// <summary>Une phrase est à l'écran (les petites phrases du bas se cachent pendant ce temps).</summary>
+        public static bool Showing => _box != null && Time.realtimeSinceStartup < _hideAt;
+
+        private static void PlaceBox()
+        {
+            if (_box == null) return;
+            float y = Bottom ? (_long ? -1026f : -1036f) : (_long ? -124f : -107f);
+            _box.anchoredPosition = new Vector2(960f, y);
         }
 
         private void Update()
         {
             if (_group == null) return;
+            PlaceBox();
             float now = Time.realtimeSinceStartup;
             float a = Mathf.Clamp01((now - _shownAt) / 0.2f) * Mathf.Clamp01((_hideAt - now) / 0.4f);
             _group.alpha = a;

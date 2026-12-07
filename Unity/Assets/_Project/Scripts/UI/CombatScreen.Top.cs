@@ -228,27 +228,26 @@ namespace Deck.UI
                 fill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(r.hp / (float)Mathf.Max(1, r.max)), 1f);
                 Image ct = Img(bar, "barre_fine_contour"); UiKit.Stretch(ct.rectTransform);
                 if (ct.sprite == null) ct.enabled = false;
-                TextMeshProUGUI t = Txt(bar, r.hp + "/" + r.max, 15, UiKit.Ink, true);
-                UiKit.Stretch(t.rectTransform);
-                t.outlineWidth = 0.34f; t.outlineColor = UiKit.Cream;
+                TextMeshProUGUI t = Txt(_others, r.hp + "/" + r.max, 16, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+                PlaceTL(t.rectTransform, 180, y - 13, 70, 26);
                 if (r.hand >= 0)
                 {
                     Image card = Img(_others, "carte_dos", "Cartes en main");
-                    Place(card.rectTransform, 196, y, 16, 22);
+                    Place(card.rectTransform, 262, y, 16, 22);
                     TextMeshProUGUI n = Txt(_others, r.hand.ToString(), 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-                    PlaceTL(n.rectTransform, 210, y - 14, 40, 28);
+                    PlaceTL(n.rectTransform, 276, y - 14, 40, 28);
                 }
                 if (r.en >= 0)
                 {
                     Image orb = Img(_others, "orbe_energie", "Energie");
-                    Place(orb.rectTransform, 252, y, 24, 24);
+                    Place(orb.rectTransform, 318, y, 24, 24);
                     TextMeshProUGUI e = Txt(_others, r.en.ToString(), 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-                    PlaceTL(e.rectTransform, 267, y - 14, 30, 28);
+                    PlaceTL(e.rectTransform, 333, y - 14, 30, 28);
                 }
                 if (r.done && r.alive)
                 {
                     Image ok = Img(_others, "pastille_pret", "A fini");
-                    Place(ok.rectTransform, r.en >= 0 ? 300 : 250, y, 22, 22);
+                    Place(ok.rectTransform, r.en >= 0 ? 366 : (r.hand >= 0 ? 316 : 262), y, 22, 22);
                 }
             }
         }
