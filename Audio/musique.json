@@ -1,67 +1,293 @@
 {
-  "modele": "elevenlabs_music_v2_5 (Higgsfield)",
-  "suffixe_boucle": "Consistent mood from start to end, no big intro or ending, made to loop seamlessly in a video game.",
-  "pistes": [
-    {"id": "mus_menu", "titre": "Il reste toujours un reste", "usage": "Écran titre, menus, salon d'attente", "duree": 90, "tonalite": "ré mineur", "bpm": 66, "boucle": true,
-     "prompt": "Instrumental main theme for a strange hand-drawn tarot card game set in a bureaucratic heaven. Small broken chamber ensemble: wheezing pump harmonium, slightly detuned upright piano, bowed double bass, a fragile music box melody, a wordless choir humming one held note far away. Slow 3/4, D minor, 66 bpm. Solemn like a hymn but a little crooked and darkly funny, intimate, lo-fi tape warmth, paper and pencil texture. No drums, no sung words, no epic orchestra. Consistent mood from start to end, no big intro or ending, made to loop seamlessly in a video game."},
-
-    {"id": "mus_ch1_carte", "titre": "L'Échelle", "usage": "Chapitre I : carte, événements, butin", "duree": 90, "tonalite": "ré mineur", "bpm": 72, "boucle": true,
-     "prompt": "Instrumental exploration music for the first chapter of a hand-drawn tarot card game: a ladder planted in a wheat field under a ruled-paper sky. Rustic and densely drawn: hurdy-gurdy drone, mandolin picking a walking melody, pump harmonium, a small jingle bell, wind in wheat, and very far away a lone trumpet tuning up. D minor, 72 bpm, walking pace. Melancholic, playful, slightly eerie, hand-made and a little crooked, lo-fi tape warmth. No drum kit, no sung words. Consistent mood from start to end, no big intro or ending, made to loop seamlessly in a video game."},
-    {"id": "mus_ch1_combat", "titre": "La Moisson", "usage": "Chapitre I : combats", "duree": 120, "tonalite": "ré mineur", "bpm": 144, "boucle": true,
-     "prompt": "Instrumental battle music for a hand-drawn tarot card game, first chapter, fighting polite many-eyed angels in a wheat field. A stomping macabre folk dance: driving hurdy-gurdy riff, col legno strings, foot stomps and hand claps, frame drum, growling bass clarinet, pump organ stabs, distant trumpet calls answering each other. D minor, 144 bpm. Tense, bouncy, darkly comic, small crooked ensemble, lo-fi tape warmth, no synths, no epic orchestra, no sung words. Constant energy from start to end, no long intro or ending, made to loop seamlessly in a video game."},
-
-    {"id": "mus_ch2_carte", "titre": "Le Firmament", "usage": "Chapitre II : carte, événements, butin", "duree": 90, "tonalite": "si mineur", "bpm": 60, "boucle": true,
-     "prompt": "Instrumental exploration music for a hand-drawn card game chapter set inside a huge damp dome: stars nailed to the ceiling, still water behind glass. Bowed vibraphone and glass bowls in the long reverb of an empty tiled swimming pool, slow water drips used as rhythm, a wordless choir holding one single note without moving, a breathing pump harmonium. B minor, 60 bpm. Cold, cobalt blue, humid, orderly, quietly eerie. No drums, no sung words. Consistent mood from start to end, no big intro or ending, made to loop seamlessly in a video game."},
-    {"id": "mus_ch2_combat", "titre": "Promesse tenue", "usage": "Chapitre II : combats", "duree": 120, "tonalite": "si mineur", "bpm": 120, "boucle": true,
-     "prompt": "Instrumental battle music for a hand-drawn card game chapter set inside a huge damp dome with still water behind glass. Marimba and pizzicato string ostinato, deep reverberant toms like knocking pipes, water drip percussion, a wordless choir sustaining one note that swells and threatens, bass clarinet, bowed cymbals. B minor, 120 bpm. Tense, echoing like an empty swimming pool, cold and precise, darkly funny. No synths, no sung words. Constant energy from start to end, no long intro or ending, made to loop seamlessly in a video game."},
-
-    {"id": "mus_ch3_carte", "titre": "Le Jardin", "usage": "Chapitre III : carte, événements, butin", "duree": 90, "tonalite": "fa majeur", "bpm": 80, "boucle": true,
-     "prompt": "Instrumental exploration music for a hand-drawn card game chapter set in a garden kept far too perfectly, where nothing has happened for a very long time. A too-pretty pastoral lullaby: celesta, harp, music box, a solo flute, birdsong that sounds slightly mechanical. F major, 80 bpm, with now and then one wrong note that nobody corrects. Innocent, spotless, uncanny, gently disturbing. No bass, no drums, no sung words. Consistent mood from start to end, no big intro or ending, made to loop seamlessly in a video game."},
-    {"id": "mus_ch3_combat", "titre": "Ne touchez à rien", "usage": "Chapitre III : combats", "duree": 120, "tonalite": "fa mineur", "bpm": 132, "boucle": true,
-     "prompt": "Instrumental battle music for a hand-drawn card game chapter set in a garden kept far too perfectly. A nursery rhyme turning violent: fast music box and celesta ostinato, metallic garden shears snipping as percussion, sharp pizzicato strings, harp glissandi, growling bass clarinet, small snare with brushes. F minor, 132 bpm. Polite, pretty and menacing at the same time, darkly comic. No synths, no sung words. Constant energy from start to end, no long intro or ending, made to loop seamlessly in a video game."},
-
-    {"id": "mus_ch4_carte", "titre": "La Mer de Verre", "usage": "Chapitre IV : carte, événements, butin", "duree": 90, "tonalite": "mi (note tenue)", "bpm": 0, "boucle": true,
-     "prompt": "Instrumental ambient drone for a hand-drawn card game chapter set on an endless sea of glass with embers trapped inside. Almost nothing: one single sustained note on E played by glass harmonica and bowed crystal glasses, slow shifting overtones, now and then a small crack of ice or glass, a faint crackle of embers far below. No melody, no rhythm, no chords. Vast, silent, watched from everywhere, cold and beautiful. No drums, no sung words. Consistent from start to end, no intro or ending, made to loop seamlessly in a video game."},
-    {"id": "mus_ch4_combat", "titre": "On vous voit", "usage": "Chapitre IV : combats", "duree": 120, "tonalite": "mi mineur", "bpm": 100, "boucle": true,
-     "prompt": "Instrumental battle music for a hand-drawn card game chapter set on an endless sea of glass. Sparse and tense: one sustained glass harmonica note on E that never stops, sharp glass and crystal percussion hits, low piano strings struck by hand, a heartbeat-like bass drum, dry plucks on dead strings, and far away muted trumpets waiting for their turn. E minor, 100 bpm. Tension made of emptiness, cold, watched, precise. No synth pads, no sung words. Constant pulse from start to end, no long intro or ending, made to loop seamlessly in a video game."},
-
-    {"id": "mus_ch5_carte", "titre": "La Cité aux Douze Portes", "usage": "Chapitre V : carte, événements, butin", "duree": 90, "tonalite": "sol mineur", "bpm": 96, "boucle": true,
-     "prompt": "Instrumental exploration music for a hand-drawn card game chapter set in a golden city built for millions where nobody lives, only counters and registers. Polite waiting-room music: a small waltz on electric organ and vibraphone like telephone hold music, a fluorescent light hum, soft rubber stamps and a typewriter as percussion, footsteps in an empty street. G minor, 96 bpm. Mildly cheerful, spotless, bureaucratic and completely lifeless, darkly funny. No sung words. Consistent mood from start to end, no big intro or ending, made to loop seamlessly in a video game."},
-    {"id": "mus_ch5_combat", "titre": "Au dossier", "usage": "Chapitre V : combats", "duree": 120, "tonalite": "sol mineur", "bpm": 126, "boucle": true,
-     "prompt": "Instrumental battle music for a hand-drawn card game chapter set in a spotless bureaucratic golden city. A mechanical office march: typewriter clatter and rubber stamps as percussion, a carriage-return bell, electric organ, staccato brass quartet, brushed snare, a ticking clock. G minor, 126 bpm. Relentless, orderly, cold, absurdly official, darkly comic. No synths, no sung words. Constant energy from start to end, no long intro or ending, made to loop seamlessly in a video game."},
-
-    {"id": "mus_ch6_carte", "titre": "Salem", "usage": "Chapitre VI : carte, événements, butin", "duree": 90, "tonalite": "la mineur", "bpm": 54, "boucle": true,
-     "prompt": "Instrumental ambient music for the final chapter of a hand-drawn card game: the top of an almost blank white page, an immense table laid for dinner, a throne seen from behind. Nearly empty: single soft upright piano notes with long silences between them, a pump harmonium breathing slowly underneath, a few felt-muted low notes. A minor, 54 bpm, extremely sparse. Peaceful, white, final, a calm that becomes unsettling. No drums, no strings swell, no sung words. Consistent mood from start to end, no intro or ending, made to loop seamlessly in a video game."},
-    {"id": "mus_ch6_combat", "titre": "La Tablée", "usage": "Chapitre VI : combats", "duree": 120, "tonalite": "la mineur", "bpm": 108, "boucle": true,
-     "prompt": "Instrumental battle music for the final chapter of a hand-drawn card game: a tense fight around a huge dinner table in an almost empty white room. Restrained and solemn: felt-muted upright piano ostinato, soft frame drum heartbeat, bowed double bass, pump harmonium swells, quiet cutlery tapping on porcelain as percussion. A minor, 108 bpm. Dinner-table tension, never loud, never epic, intimate and unsettling, lo-fi tape warmth, no sung words. Constant pulse from start to end, no long intro or ending, made to loop seamlessly in a video game."},
-
-    {"id": "mus_elite", "titre": "La Roue", "usage": "Combats d'élite (tous chapitres)", "duree": 90, "tonalite": "ré mineur", "bpm": 150, "boucle": true,
-     "prompt": "Instrumental elite battle music for a hand-drawn tarot card game: a giant wheel covered in eyes standing in a field. A rotating, wheel-like ostinato that keeps turning on strings and hurdy-gurdy, big frame drums, low brass, short wordless choir stabs, pump organ. D minor, 150 bpm. Dangerous, hypnotic, circular, darkly comic, small crooked ensemble pushed to its limit. No synths, no sung words. Constant intensity from start to end, no long intro or ending, made to loop seamlessly in a video game."},
-    {"id": "mus_boss", "titre": "Ne crains point", "usage": "Boss de chapitre (Gabriel et les autres)", "duree": 120, "tonalite": "ré mineur", "bpm": 140, "boucle": true,
-     "prompt": "Instrumental boss battle music for a hand-drawn tarot card game: a towering archangel covered in a thousand eyes. An annunciation that became a threat: pipe organ, a full wordless choir singing ah, beautiful and terrifying, trumpet fanfares, timpani, tremolo strings, with the wheezing harmonium and slightly detuned piano of a small crooked ensemble still audible. D minor, 140 bpm, relentless. Grand, sacred, ominous, darkly funny in its politeness. No synths, no sung words. Constant intensity from start to end, no long intro or ending, made to loop seamlessly in a video game."},
-    {"id": "mus_final_1", "titre": "J'ai fait apporter du pain", "usage": "Combat final contre Melchisédech, première partie", "duree": 100, "tonalite": "la mineur", "bpm": 90, "boucle": true,
-     "prompt": "Instrumental final boss music, first phase, for a hand-drawn card game: the last priest is a very small child sitting in priest robes far too big, at the end of an immense table. A simple childlike lullaby on toy piano and music box over a very low pipe organ pedal note, celesta, a soft wordless choir far away. Slow 3/4, A minor, 90 bpm. Tender, sacred, patient and deeply unsettling, never comic, never loud. No drums, no sung words. Consistent mood from start to end, no long intro or ending, made to loop seamlessly in a video game."},
-    {"id": "mus_final_2", "titre": "Les roues du Trône", "usage": "Combat final, seconde partie (Melchisédech sous 35 % de PV)", "duree": 120, "tonalite": "la mineur", "bpm": 150, "boucle": true,
-     "prompt": "Instrumental final boss music, second phase, for a hand-drawn card game: the wheels of a great throne begin to turn. A childlike toy piano and music box lullaby is still heard on top while everything underneath erupts: a rotating, wheel-like ostinato on pipe organ and strings, full wordless choir, timpani, low brass. Fast 6/8, A minor, 150 bpm. Overwhelming, sacred, dizzying, a nursery tune inside a storm. No synths, no sung words. Constant intensity from start to end, no long intro or ending, made to loop seamlessly in a video game."},
-
-    {"id": "mus_hotel", "titre": "Carole Hotel", "usage": "Camp : repos, amélioration", "duree": 120, "tonalite": "do mineur", "bpm": 84, "boucle": true,
-     "prompt": "Instrumental rest-area music for a card game: the lobby of a run-down old hotel at night. Sleepy lounge jazz heard through an old gramophone: brushed drums, upright bass, slightly out of tune upright piano, vibraphone, muted trumpet, vinyl crackle, now and then faint radio interference and a distant theremin. Slow shuffle, C minor, 84 bpm. Cozy and welcoming but something is off, mildly conspiratorial, darkly funny. No sung words. Consistent mood from start to end, no long intro or ending, made to loop seamlessly in a video game."},
-    {"id": "mus_tribunal", "titre": "De la mesure dont vous mesurez", "usage": "Tribunal (salle du petit-déjeuner du Carole)", "duree": 90, "tonalite": "do mineur", "bpm": 70, "boucle": true,
-     "prompt": "Instrumental suspicion music for a social deduction card game: four friends accuse each other over breakfast in a shabby hotel dining room. A slow, sly habanera: pizzicato double bass, a teaspoon ticking on a porcelain cup like a clock, muted upright piano, low clarinet murmurs, long pauses. C minor, 70 bpm. Tense, intimate, quiet, ironic, leaving room for people talking over it. No drum kit, no sung words. Consistent mood from start to end, no long intro or ending, made to loop seamlessly in a video game."},
-    {"id": "mus_vote", "titre": "À patte levée", "usage": "Votes des événements", "duree": 60, "tonalite": "ré mineur", "bpm": 88, "boucle": true,
-     "prompt": "Instrumental decision music for a card game: the players must vote on a strange choice. A light, suspended question loop: music box, pizzicato strings, a ticking clock, a few harmonium chords that never resolve. D minor, 88 bpm. Curious, undecided, slightly mischievous, quiet enough to talk over. No drums, no sung words. Consistent mood from start to end, no intro or ending, made to loop seamlessly in a video game."},
-    {"id": "mus_boutique", "titre": "Le Colporteur", "usage": "Boutique du chat (mentions, bocaux)", "duree": 60, "tonalite": "sol mineur", "bpm": 108, "boucle": true,
-     "prompt": "Instrumental shop music for a hand-drawn card game: a sly cat merchant sells strange things kept in glass jars. A slinky little waltz: musette accordion, pizzicato double bass, a purring bass clarinet, clarinet melody, soft clinks of glass jars as percussion. 3/4, G minor, 108 bpm. Mischievous, charming and a little sinister, hand-made, lo-fi tape warmth. No drum kit, no sung words. Consistent mood from start to end, no intro or ending, made to loop seamlessly in a video game."},
-    {"id": "mus_secret", "titre": "Hors registre", "usage": "Zones secrètes (complots)", "duree": 60, "tonalite": "mi mineur", "bpm": 90, "boucle": true,
-     "prompt": "Instrumental music for a secret area of a card game themed on old conspiracy theories: a place that should not exist. Shortwave radio static and tuning noises, a lonely theremin melody, a slow analog synthesizer arpeggio, wobbly tape loop, the feel of a 1970s television documentary about unexplained mysteries. E minor, 90 bpm. Paranoid, curious, retro, a little funny. No drums, no sung words. Consistent mood from start to end, no intro or ending, made to loop seamlessly in a video game."},
-
-    {"id": "sting_possession", "titre": "Le sort est tombé", "usage": "Cinématique de la possession (début de partie, nouveau possédé)", "duree": 15, "tonalite": "ré mineur", "bpm": 0, "boucle": false,
-     "prompt": "Short instrumental sting for a card game cutscene: a secret possession. A choir breathes in sharply, a low pipe organ cluster swells, a single funeral bell strikes once, then a dry silence. D minor. Ominous, sacred, intimate, lo-fi tape warmth. No drums, no sung words. Starts immediately and ends cleanly."},
-    {"id": "sting_victoire", "titre": "Suivant", "usage": "Fin d'un combat gagné", "duree": 10, "tonalite": "ré majeur", "bpm": 0, "boucle": false,
-     "prompt": "Short instrumental victory sting for a darkly funny hand-drawn card game. A tiny modest fanfare by two slightly out of tune trumpets and a pump harmonium, one small cymbal, ending on a resolved D major chord that sounds almost sarcastic. Hand-made, crooked, lo-fi tape warmth. No sung words. Starts immediately and ends cleanly."},
-    {"id": "sting_defaite", "titre": "La Marge", "usage": "Défaite de toute la table", "duree": 20, "tonalite": "ré mineur", "bpm": 0, "boucle": false,
-     "prompt": "Short instrumental defeat sting for a hand-drawn card game where the world is a page of paper. A slow descending line on pump harmonium and detuned upright piano that sags and slows down like a tape machine stopping, then only the soft sound of an eraser rubbing on paper and someone blowing the crumbs away. D minor. Sad, quiet, gently ironic. No drums, no sung words. Starts immediately and ends in silence."},
-    {"id": "sting_verdict", "titre": "La Taupe a compté", "usage": "Annonce du résultat d'un tribunal", "duree": 8, "tonalite": "do mineur", "bpm": 0, "boucle": false,
-     "prompt": "Short instrumental verdict sting for a social deduction card game. A small hotel reception bell rings once, a low muted piano chord in C minor, a pizzicato double bass note, then silence. Dry, tense, ironic. No drums, no sung words. Starts immediately and ends cleanly."}
-  ]
+ "modele": "elevenlabs_music_v2_5 (Higgsfield)",
+ "suffixe_boucle": "Consistent mood from start to end, no big intro or ending, made to loop seamlessly in a video game.",
+ "pistes": [
+  {
+   "id": "menu",
+   "titre": "Il reste toujours un reste",
+   "usage": "Écran titre, menus, salon d'attente",
+   "duree": 90,
+   "tonalite": "ré mineur",
+   "bpm": 66,
+   "boucle": true,
+   "prompt": "Instrumental main theme for a strange hand-drawn tarot card game set in a bureaucratic heaven. Small broken chamber ensemble: wheezing pump harmonium, slightly detuned upright piano, bowed double bass, a fragile music box melody, a wordless choir humming one held note far away. Slow 3/4, D minor, 66 bpm. Solemn like a hymn but a little crooked and darkly funny, intimate, lo-fi tape warmth, paper and pencil texture. No drums, no sung words, no epic orchestra. Consistent mood from start to end, no big intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "carte_echelle",
+   "titre": "L'Échelle",
+   "usage": "Chapitre I : carte, événements, butin",
+   "duree": 90,
+   "tonalite": "ré mineur",
+   "bpm": 72,
+   "boucle": true,
+   "prompt": "Instrumental exploration music for the first chapter of a hand-drawn tarot card game: a ladder planted in a wheat field under a ruled-paper sky. Rustic and densely drawn: hurdy-gurdy drone, mandolin picking a walking melody, pump harmonium, a small jingle bell, wind in wheat, and very far away a lone trumpet tuning up. D minor, 72 bpm, walking pace. Melancholic, playful, slightly eerie, hand-made and a little crooked, lo-fi tape warmth. No drum kit, no sung words. Consistent mood from start to end, no big intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "combat_echelle",
+   "titre": "La Moisson",
+   "usage": "Chapitre I : combats",
+   "duree": 120,
+   "tonalite": "ré mineur",
+   "bpm": 144,
+   "boucle": true,
+   "prompt": "Instrumental battle music for a hand-drawn tarot card game, first chapter, fighting polite many-eyed angels in a wheat field. A stomping macabre folk dance: driving hurdy-gurdy riff, col legno strings, foot stomps and hand claps, frame drum, growling bass clarinet, pump organ stabs, distant trumpet calls answering each other. D minor, 144 bpm. Tense, bouncy, darkly comic, small crooked ensemble, lo-fi tape warmth, no synths, no epic orchestra, no sung words. Constant energy from start to end, no long intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "carte_firmament",
+   "titre": "Le Firmament",
+   "usage": "Chapitre II : carte, événements, butin",
+   "duree": 90,
+   "tonalite": "si mineur",
+   "bpm": 60,
+   "boucle": true,
+   "prompt": "Instrumental exploration music for a hand-drawn card game chapter set inside a huge damp dome: stars nailed to the ceiling, still water behind glass. Bowed vibraphone and glass bowls in the long reverb of an empty tiled swimming pool, slow water drips used as rhythm, a wordless choir holding one single note without moving, a breathing pump harmonium. B minor, 60 bpm. Cold, cobalt blue, humid, orderly, quietly eerie. No drums, no sung words. Consistent mood from start to end, no big intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "combat_firmament",
+   "titre": "Promesse tenue",
+   "usage": "Chapitre II : combats",
+   "duree": 120,
+   "tonalite": "si mineur",
+   "bpm": 120,
+   "boucle": true,
+   "prompt": "Instrumental battle music for a hand-drawn card game chapter set inside a huge damp dome with still water behind glass. Marimba and pizzicato string ostinato, deep reverberant toms like knocking pipes, water drip percussion, a wordless choir sustaining one note that swells and threatens, bass clarinet, bowed cymbals. B minor, 120 bpm. Tense, echoing like an empty swimming pool, cold and precise, darkly funny. No synths, no sung words. Constant energy from start to end, no long intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "carte_jardin",
+   "titre": "Le Jardin",
+   "usage": "Chapitre III : carte, événements, butin",
+   "duree": 90,
+   "tonalite": "fa majeur",
+   "bpm": 80,
+   "boucle": true,
+   "prompt": "Instrumental exploration music for a hand-drawn card game chapter set in a garden kept far too perfectly, where nothing has happened for a very long time. A too-pretty pastoral lullaby: celesta, harp, music box, a solo flute, birdsong that sounds slightly mechanical. F major, 80 bpm, with now and then one wrong note that nobody corrects. Innocent, spotless, uncanny, gently disturbing. No bass, no drums, no sung words. Consistent mood from start to end, no big intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "combat_jardin",
+   "titre": "Ne touchez à rien",
+   "usage": "Chapitre III : combats",
+   "duree": 120,
+   "tonalite": "fa mineur",
+   "bpm": 132,
+   "boucle": true,
+   "prompt": "Instrumental battle music for a hand-drawn card game chapter set in a garden kept far too perfectly. A nursery rhyme turning violent: fast music box and celesta ostinato, metallic garden shears snipping as percussion, sharp pizzicato strings, harp glissandi, growling bass clarinet, small snare with brushes. F minor, 132 bpm. Polite, pretty and menacing at the same time, darkly comic. No synths, no sung words. Constant energy from start to end, no long intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "carte_mer",
+   "titre": "La Mer de Verre",
+   "usage": "Chapitre IV : carte, événements, butin",
+   "duree": 90,
+   "tonalite": "mi (note tenue)",
+   "bpm": 0,
+   "boucle": true,
+   "prompt": "Instrumental ambient drone for a hand-drawn card game chapter set on an endless sea of glass with embers trapped inside. Almost nothing: one single sustained note on E played by glass harmonica and bowed crystal glasses, slow shifting overtones, now and then a small crack of ice or glass, a faint crackle of embers far below. No melody, no rhythm, no chords. Vast, silent, watched from everywhere, cold and beautiful. No drums, no sung words. Consistent from start to end, no intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "combat_mer",
+   "titre": "On vous voit",
+   "usage": "Chapitre IV : combats",
+   "duree": 120,
+   "tonalite": "mi mineur",
+   "bpm": 100,
+   "boucle": true,
+   "prompt": "Instrumental battle music for a hand-drawn card game chapter set on an endless sea of glass. Sparse and tense: one sustained glass harmonica note on E that never stops, sharp glass and crystal percussion hits, low piano strings struck by hand, a heartbeat-like bass drum, dry plucks on dead strings, and far away muted trumpets waiting for their turn. E minor, 100 bpm. Tension made of emptiness, cold, watched, precise. No synth pads, no sung words. Constant pulse from start to end, no long intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "carte_cite",
+   "titre": "La Cité aux Douze Portes",
+   "usage": "Chapitre V : carte, événements, butin",
+   "duree": 90,
+   "tonalite": "sol mineur",
+   "bpm": 96,
+   "boucle": true,
+   "prompt": "Instrumental exploration music for a hand-drawn card game chapter set in a golden city built for millions where nobody lives, only counters and registers. Polite waiting-room music: a small waltz on electric organ and vibraphone like telephone hold music, a fluorescent light hum, soft rubber stamps and a typewriter as percussion, footsteps in an empty street. G minor, 96 bpm. Mildly cheerful, spotless, bureaucratic and completely lifeless, darkly funny. No sung words. Consistent mood from start to end, no big intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "combat_cite",
+   "titre": "Au dossier",
+   "usage": "Chapitre V : combats",
+   "duree": 120,
+   "tonalite": "sol mineur",
+   "bpm": 126,
+   "boucle": true,
+   "prompt": "Instrumental battle music for a hand-drawn card game chapter set in a spotless bureaucratic golden city. A mechanical office march: typewriter clatter and rubber stamps as percussion, a carriage-return bell, electric organ, staccato brass quartet, brushed snare, a ticking clock. G minor, 126 bpm. Relentless, orderly, cold, absurdly official, darkly comic. No synths, no sung words. Constant energy from start to end, no long intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "carte_salem",
+   "titre": "Salem",
+   "usage": "Chapitre VI : carte, événements, butin",
+   "duree": 90,
+   "tonalite": "la mineur",
+   "bpm": 54,
+   "boucle": true,
+   "prompt": "Instrumental ambient music for the final chapter of a hand-drawn card game: the top of an almost blank white page, an immense table laid for dinner, a throne seen from behind. Nearly empty: single soft upright piano notes with long silences between them, a pump harmonium breathing slowly underneath, a few felt-muted low notes. A minor, 54 bpm, extremely sparse. Peaceful, white, final, a calm that becomes unsettling. No drums, no strings swell, no sung words. Consistent mood from start to end, no intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "combat_salem",
+   "titre": "La Tablée",
+   "usage": "Chapitre VI : combats",
+   "duree": 120,
+   "tonalite": "la mineur",
+   "bpm": 108,
+   "boucle": true,
+   "prompt": "Instrumental battle music for the final chapter of a hand-drawn card game: a tense fight around a huge dinner table in an almost empty white room. Restrained and solemn: felt-muted upright piano ostinato, soft frame drum heartbeat, bowed double bass, pump harmonium swells, quiet cutlery tapping on porcelain as percussion. A minor, 108 bpm. Dinner-table tension, never loud, never epic, intimate and unsettling, lo-fi tape warmth, no sung words. Constant pulse from start to end, no long intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "elite",
+   "titre": "La Roue",
+   "usage": "Combats d'élite (tous chapitres)",
+   "duree": 90,
+   "tonalite": "ré mineur",
+   "bpm": 150,
+   "boucle": true,
+   "prompt": "Instrumental elite battle music for a hand-drawn tarot card game: a giant wheel covered in eyes standing in a field. A rotating, wheel-like ostinato that keeps turning on strings and hurdy-gurdy, big frame drums, low brass, short wordless choir stabs, pump organ. D minor, 150 bpm. Dangerous, hypnotic, circular, darkly comic, small crooked ensemble pushed to its limit. No synths, no sung words. Constant intensity from start to end, no long intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "boss_echelle",
+   "titre": "Ne crains point",
+   "usage": "Gardiens de chapitre. Le même morceau sert pour l'instant aux cinq clés boss_*.",
+   "duree": 120,
+   "tonalite": "ré mineur",
+   "bpm": 140,
+   "boucle": true,
+   "prompt": "Instrumental boss battle music for a hand-drawn tarot card game: a towering archangel covered in a thousand eyes. An annunciation that became a threat: pipe organ, a full wordless choir singing ah, beautiful and terrifying, trumpet fanfares, timpani, tremolo strings, with the wheezing harmonium and slightly detuned piano of a small crooked ensemble still audible. D minor, 140 bpm, relentless. Grand, sacred, ominous, darkly funny in its politeness. No synths, no sung words. Constant intensity from start to end, no long intro or ending, made to loop seamlessly in a video game.",
+   "copies": [
+    "boss_firmament",
+    "boss_jardin",
+    "boss_mer",
+    "boss_cite"
+   ]
+  },
+  {
+   "id": "final",
+   "titre": "J'ai fait apporter du pain",
+   "usage": "Combat final contre Melchisédech, première partie",
+   "duree": 100,
+   "tonalite": "la mineur",
+   "bpm": 90,
+   "boucle": true,
+   "prompt": "Instrumental final boss music, first phase, for a hand-drawn card game: the last priest is a very small child sitting in priest robes far too big, at the end of an immense table. A simple childlike lullaby on toy piano and music box over a very low pipe organ pedal note, celesta, a soft wordless choir far away. Slow 3/4, A minor, 90 bpm. Tender, sacred, patient and deeply unsettling, never comic, never loud. No drums, no sung words. Consistent mood from start to end, no long intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "final_2",
+   "titre": "Les roues du Trône",
+   "usage": "Combat final, seconde partie (Melchisédech sous 35 % de PV)",
+   "duree": 120,
+   "tonalite": "la mineur",
+   "bpm": 150,
+   "boucle": true,
+   "prompt": "Instrumental final boss music, second phase, for a hand-drawn card game: the wheels of a great throne begin to turn. A childlike toy piano and music box lullaby is still heard on top while everything underneath erupts: a rotating, wheel-like ostinato on pipe organ and strings, full wordless choir, timpani, low brass. Fast 6/8, A minor, 150 bpm. Overwhelming, sacred, dizzying, a nursery tune inside a storm. No synths, no sung words. Constant intensity from start to end, no long intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "hotel",
+   "titre": "Carole Hotel",
+   "usage": "Camp : repos, amélioration",
+   "duree": 120,
+   "tonalite": "do mineur",
+   "bpm": 84,
+   "boucle": true,
+   "prompt": "Instrumental rest-area music for a card game: the lobby of a run-down old hotel at night. Sleepy lounge jazz heard through an old gramophone: brushed drums, upright bass, slightly out of tune upright piano, vibraphone, muted trumpet, vinyl crackle, now and then faint radio interference and a distant theremin. Slow shuffle, C minor, 84 bpm. Cozy and welcoming but something is off, mildly conspiratorial, darkly funny. No sung words. Consistent mood from start to end, no long intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "tribunal",
+   "titre": "De la mesure dont vous mesurez",
+   "usage": "Tribunal (salle du petit-déjeuner du Carole)",
+   "duree": 90,
+   "tonalite": "do mineur",
+   "bpm": 70,
+   "boucle": true,
+   "prompt": "Instrumental suspicion music for a social deduction card game: four friends accuse each other over breakfast in a shabby hotel dining room. A slow, sly habanera: pizzicato double bass, a teaspoon ticking on a porcelain cup like a clock, muted upright piano, low clarinet murmurs, long pauses. C minor, 70 bpm. Tense, intimate, quiet, ironic, leaving room for people talking over it. No drum kit, no sung words. Consistent mood from start to end, no long intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "evenement",
+   "titre": "À patte levée",
+   "usage": "Événements du chemin et leurs votes",
+   "duree": 60,
+   "tonalite": "ré mineur",
+   "bpm": 88,
+   "boucle": true,
+   "prompt": "Instrumental decision music for a card game: the players must vote on a strange choice. A light, suspended question loop: music box, pizzicato strings, a ticking clock, a few harmonium chords that never resolve. D minor, 88 bpm. Curious, undecided, slightly mischievous, quiet enough to talk over. No drums, no sung words. Consistent mood from start to end, no intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "boutique",
+   "titre": "Le Colporteur",
+   "usage": "Boutique du chat (mentions, bocaux)",
+   "duree": 60,
+   "tonalite": "sol mineur",
+   "bpm": 108,
+   "boucle": true,
+   "prompt": "Instrumental shop music for a hand-drawn card game: a sly cat merchant sells strange things kept in glass jars. A slinky little waltz: musette accordion, pizzicato double bass, a purring bass clarinet, clarinet melody, soft clinks of glass jars as percussion. 3/4, G minor, 108 bpm. Mischievous, charming and a little sinister, hand-made, lo-fi tape warmth. No drum kit, no sung words. Consistent mood from start to end, no intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "zone_secrete",
+   "titre": "Hors registre",
+   "usage": "Zones secrètes (complots)",
+   "duree": 60,
+   "tonalite": "mi mineur",
+   "bpm": 90,
+   "boucle": true,
+   "prompt": "Instrumental music for a secret area of a card game themed on old conspiracy theories: a place that should not exist. Shortwave radio static and tuning noises, a lonely theremin melody, a slow analog synthesizer arpeggio, wobbly tape loop, the feel of a 1970s television documentary about unexplained mysteries. E minor, 90 bpm. Paranoid, curious, retro, a little funny. No drums, no sung words. Consistent mood from start to end, no intro or ending, made to loop seamlessly in a video game."
+  },
+  {
+   "id": "jingle_possession",
+   "titre": "Le sort est tombé",
+   "usage": "Cinématique de la possession (début de partie, nouveau possédé)",
+   "duree": 15,
+   "tonalite": "ré mineur",
+   "bpm": 0,
+   "boucle": false,
+   "prompt": "Short instrumental sting for a card game cutscene: a secret possession. A choir breathes in sharply, a low pipe organ cluster swells, a single funeral bell strikes once, then a dry silence. D minor. Ominous, sacred, intimate, lo-fi tape warmth. No drums, no sung words. Starts immediately and ends cleanly."
+  },
+  {
+   "id": "jingle_victoire",
+   "titre": "Suivant",
+   "usage": "Fin d'un combat gagné",
+   "duree": 10,
+   "tonalite": "ré majeur",
+   "bpm": 0,
+   "boucle": false,
+   "prompt": "Short instrumental victory sting for a darkly funny hand-drawn card game. A tiny modest fanfare by two slightly out of tune trumpets and a pump harmonium, one small cymbal, ending on a resolved D major chord that sounds almost sarcastic. Hand-made, crooked, lo-fi tape warmth. No sung words. Starts immediately and ends cleanly."
+  },
+  {
+   "id": "jingle_defaite",
+   "titre": "La Marge",
+   "usage": "Défaite de toute la table",
+   "duree": 20,
+   "tonalite": "ré mineur",
+   "bpm": 0,
+   "boucle": false,
+   "prompt": "Short instrumental defeat sting for a hand-drawn card game where the world is a page of paper. A slow descending line on pump harmonium and detuned upright piano that sags and slows down like a tape machine stopping, then only the soft sound of an eraser rubbing on paper and someone blowing the crumbs away. D minor. Sad, quiet, gently ironic. No drums, no sung words. Starts immediately and ends in silence."
+  },
+  {
+   "id": "jingle_verdict",
+   "titre": "La Taupe a compté",
+   "usage": "Annonce du résultat d'un tribunal",
+   "duree": 8,
+   "tonalite": "do mineur",
+   "bpm": 0,
+   "boucle": false,
+   "prompt": "Short instrumental verdict sting for a social deduction card game. A small hotel reception bell rings once, a low muted piano chord in C minor, a pizzicato double bass note, then silence. Dry, tense, ironic. No drums, no sung words. Starts immediately and ends cleanly."
+  },
+  {
+   "id": "fin_restes",
+   "titre": "Le Pain",
+   "usage": "Fin : les Restes gagnent",
+   "duree": 60,
+   "tonalite": "ré majeur",
+   "bpm": 66,
+   "boucle": false,
+   "prompt": "Instrumental ending music for a hand-drawn card game: the four small animals have won and reached the top of the page; there is warm bread on the table. The game's crooked hymn finally resolves: pump harmonium, slightly detuned upright piano, bowed double bass, a fragile music box melody, a wordless choir humming softly. Slow 3/4, D major, 66 bpm. Warm, relieved, humble, a little sad, intimate, lo-fi tape warmth. No drums, no sung words, no epic orchestra. Begins gently and ends on a long peaceful resolved chord."
+  },
+  {
+   "id": "fin_melchisedech",
+   "titre": "La Droite",
+   "usage": "Fin : le possédé gagne",
+   "duree": 60,
+   "tonalite": "la mineur",
+   "bpm": 80,
+   "boucle": false,
+   "prompt": "Instrumental ending music for a hand-drawn card game: the possessed player has won; a very small child in priest robes far too big sits alone at an immense table. Only a childlike lullaby on toy piano and music box, very calm, over a single very low pipe organ note, with a soft wordless choir that slowly fades away. Slow 3/4, A minor, 80 bpm. Quiet, patient, tender and terrible, sacred, never loud. No drums, no sung words. Begins gently and ends with the music box slowing down and stopping."
+  }
+ ],
+ "fichier": "Unity/Assets/_Project/Resources/Audio/Musique/{id}.ogg"
 }
