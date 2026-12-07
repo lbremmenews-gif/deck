@@ -187,7 +187,7 @@
     }
   }
 
-  window.inkUI = { classSign: classSign, topBar: (c, o) => topBar(c, o), mapIcon: (c, r, x, y, k) => mapIcon(c, r, x, y, k), deckIcon: (c, r, x, y, k, n) => deckIcon(c, r, x, y, k, n), glyph, glyphs: Object.keys(G), cardFrame, cardFace, cardBack, energyOrb, pile, button, hpBar, badge, intent, decor, text, at, CLASS };
+  window.inkUI = { titleScene: (c, t, o) => titleScene(c, t, o), edgeTab: (c, r, s, y, f, i, l) => edgeTab(c, r, s, y, f, i, l), heroWash: (c, cls) => heroWash(c, cls), heroTile: (c, r, cls, x, y, w, h, st, tag, tf) => heroTile(c, r, cls, x, y, w, h, st, tag, tf), classSign: classSign, topBar: (c, o) => topBar(c, o), mapIcon: (c, r, x, y, k) => mapIcon(c, r, x, y, k), deckIcon: (c, r, x, y, k, n) => deckIcon(c, r, x, y, k, n), glyph, glyphs: Object.keys(G), cardFrame, cardFace, cardBack, energyOrb, pile, button, hpBar, badge, intent, decor, text, at, CLASS };
 
   // ---------- maquette complète de l'écran de combat (1920 x 1080) ----------
   window.drawCombatMock = function (ctx, paperImg, opt) {
@@ -891,6 +891,132 @@
     [['PARTIE COURTE', '2 chapitres, pour découvrir', true], ['PARTIE COMPLÈTE', '6 chapitres', false]].forEach((t, i) => { const x = 250 + i * 330; K.shape(ctx, K.rnd(650 + i), [[x, 890], [x + 300, 890], [x + 300, 966], [x, 966]], t[2] ? YELLOW : CREAM, 5); text(ctx, t[0], x + 150, 916, 21, { spacing: 2 }); text(ctx, t[1], x + 150, 946, 16, { plain: 1 }); });
     U.button(ctx, 1370, 884, 420, 90, 'LANCER LA PARTIE', YELLOW, 660);
     text(ctx, 'Au départ, l\'une des cartes sera ordonnée en secret. Elle seule le saura.', 960, 1024, 20, { plain: 1, color: RED });
+  };
+
+  // ---------- Interface v2 : écran de démarrage, choix de la partie, choix du personnage ----------
+  // Construction : une scène plein écran ; le titre en haut, un peu à gauche du milieu ; dessous, une courte liste de mots, sans cadres ;
+  // l'entrée survolée est encadrée de deux petits yeux. Les sous-écrans gardent la scène, assombrie, et posent des panneaux debout au milieu.
+  // Retour : une languette rouge collée au bord gauche. Valider : une languette verte collée au bord droit.
+  function titleScene(ctx, t, opt) {
+    const r = K.rnd(905); t = t || 0; opt = opt || {};
+    // l'horizon : un trait, quelques hachures
+    K.line(ctx, r, [[-10, 902], [600, 898], [1300, 903], [1930, 899]], 4, INK, 1.5);
+    K.hatch(ctx, r, 60, 934, 620, 938, 18, 22, 0.5); K.hatch(ctx, r, 1120, 942, 1880, 938, 28, 22, 0.5);
+    // très loin à gauche : l'enseigne du Carole, une lettre éteinte
+    K.line(ctx, r, [[150, 900], [151, 800]], 3, INK, 0.5); K.shape(ctx, r, [[104, 762], [200, 762], [200, 802], [104, 802]], CREAM, 3);
+    'HOTEL'.split('').forEach((ch, i) => text(ctx, ch, 120 + i * 16, 783, 17, { color: i === 3 ? '#c9bea2' : INK }));
+    // l'œil, tout en haut : c'est là que mène l'échelle
+    for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2 + 0.07, r0 = 196, r1 = i % 2 ? 220 : 240; K.line(ctx, r, [[1470 + Math.cos(a) * r0 * 1.2, 214 + Math.sin(a) * r0 * 0.74], [1470 + Math.cos(a) * r1 * 1.2, 214 + Math.sin(a) * r1 * 0.74]], 3, INK, 1); }
+    K.shape(ctx, r, [[1280, 214], [1366, 132], [1470, 106], [1574, 132], [1660, 214], [1574, 296], [1470, 322], [1366, 296]], CREAM, 9);
+    K.blob(ctx, r, 1470, 214, 84, 84, YELLOW, 6); if (!opt.bare) K.blob(ctx, r, 1470, 214, 36, 36, INK, 0);
+    // trois traits de nuage
+    [[1730, 430, 120], [1150, 540, 90]].forEach(c => { K.line(ctx, r, [[c[0], c[1]], [c[0] + c[2], c[1] - 3]], 3, INK, 1.5); K.line(ctx, r, [[c[0] + 30, c[1] + 14], [c[0] + c[2] * 0.8, c[1] + 12]], 2, INK, 1.5); });
+    // l'échelle : du sol jusque dans la pupille
+    const L = u => [1392 + (1448 - 1392) * u, 902 + (318 - 902) * u], R = u => [1548 + (1492 - 1548) * u, 902 + (318 - 902) * u];
+    K.line(ctx, r, [L(0), L(0.5), L(1)], 7, INK, 1.2); K.line(ctx, r, [R(0), R(0.5), R(1)], 7, INK, 1.2);
+    for (let i = 1; i < 19; i++) { const u = 1 - Math.pow(1 - i / 19, 1.25); K.line(ctx, r, [L(u), R(u)], 4.5 - u * 2, INK, 0.8); }
+    // un fil rouge part de l'œil ; au bout, une note : quelqu'un a enquêté ici
+    K.line(ctx, r, [[1658, 208], [1724, 152], [1796, 118]], 3, RED, 1.5); K.blob(ctx, r, 1796, 118, 7, 7, RED, 3);
+    ctx.save(); ctx.translate(1800, 150); ctx.rotate(0.07); K.shape(ctx, r, [[-104, -24], [104, -24], [104, 24], [-104, 24]], CREAM, 3.5); text(ctx, 'ILS NOUS REGARDENT', 0, 1, 14, {}); ctx.restore();
+    // les quatre Restes, tout petits, au pied de l'échelle
+    if (!opt.bare) [['rat', 1160, -0.03], ['crapaud', 1266, 0.02], ['hibou', 1594, -0.02], ['serpent', 1700, 0.03]].forEach(h => putCard(ctx, h[0], h[1], 902 - 92 * 1.5625, 92, h[2]));
+  }
+  // Languette collée à un bord de l'écran. side : -1 à gauche (retour), +1 à droite (valider, continuer).
+  function edgeTab(ctx, r, side, y, fill, icon, label) {
+    const X = v => side < 0 ? v : 1920 - v;
+    K.shape(ctx, r, [[X(-10), y - 50], [X(132), y - 50], [X(170), y], [X(132), y + 50], [X(-10), y + 50]], fill, 6);
+    if (icon === 'retour') { K.line(ctx, r, [[X(104), y + 18], [X(104), y - 6], [X(52), y - 6]], 8, CREAM, 0.5); K.shape(ctx, r, [[X(58), y - 28], [X(28), y - 6], [X(58), y + 16]], CREAM, 0); }
+    else if (icon === 'coche') K.line(ctx, r, [[X(104), y - 2], [X(84), y + 20], [X(40), y - 22]], 9, CREAM, 0.5);
+    else { K.line(ctx, r, [[X(108), y], [X(56), y]], 8, CREAM, 0.5); K.shape(ctx, r, [[X(60), y - 22], [X(30), y], [X(60), y + 22]], CREAM, 0); }
+    if (label) text(ctx, label, X(74), y + 78, 19, { plain: 1 });
+  }
+  const MENU2 = ['JOUER SEUL', 'JOUER À PLUSIEURS', 'RÉGLAGES', 'QUITTER'];
+  window.drawTitleMock2 = function (ctx, paperImg, opt) {
+    opt = opt || {}; const r = K.rnd(911), sel = opt.sel || 0;
+    if (paperImg) ctx.drawImage(paperImg, 0, 0, 1920, 1080);
+    titleScene(ctx, 0);
+    // le titre : en haut, un peu à gauche du milieu
+    text(ctx, 'MELCHISEDEC', 660, 330, 100, { spacing: 10 });
+    K.line(ctx, r, [[270, 416], [580, 416]], 4, INK, 1); glyph(ctx, 'oeil', 660, 416, 0.8, 613); K.line(ctx, r, [[740, 416], [1050, 416]], 4, INK, 1);
+    text(ctx, 'Il reste toujours un reste.', 660, 470, 27, { plain: 1 });
+    // le menu : quatre mots, sans cadres. Celui que la souris touche est rouge, entre deux petits yeux.
+    MENU2.forEach((m, i) => { const y = 620 + i * 62;
+      if (i === sel) { ctx.save(); ctx.font = 'bold 40px ' + SERIF; try { ctx.letterSpacing = '5px'; } catch (e) {} const w = ctx.measureText(m).width; ctx.restore();
+        glyph(ctx, 'oeil', 660 - w / 2 - 52, y, 0.46, 915); glyph(ctx, 'oeil', 660 + w / 2 + 52, y, 0.46, 916); text(ctx, m, 660, y, 40, { spacing: 5, color: RED }); }
+      else text(ctx, m, 660, y, 34, { spacing: 4 }); });
+    // en haut à gauche : qui joue. En haut à droite : la version.
+    classBadge(ctx, r, 'rat', 46, 44, 1.2); text(ctx, 'TON PSEUDO', 78, 45, 21, { align: 'left', spacing: 2 });
+    text(ctx, 'version de travail', 1880, 1050, 15, { plain: 1, color: '#6f6559', align: 'right' });
+  };
+  function veil(ctx, a) { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = NIGHT_UI; ctx.fillRect(0, 0, 1920, 1080); ctx.restore(); }
+  // Sous-écran : la scène assombrie, des panneaux debout. mode 'partie' (courte ou complète) ou 'table' (créer ou rejoindre).
+  window.drawModeMock = function (ctx, paperImg, mode) {
+    const r = K.rnd(921);
+    if (paperImg) ctx.drawImage(paperImg, 0, 0, 1920, 1080);
+    titleScene(ctx, 0); veil(ctx, 0.7);
+    const P = mode === 'table'
+      ? [['CRÉER UNE TABLE', 'Tu reçois un code à donner aux autres. Les places vides sont tenues par des robots.', 'creer'], ['REJOINDRE UNE TABLE', 'Tape le code que l\'on t\'a donné.', 'rejoindre']]
+      : [['PARTIE COURTE', 'Deux chapitres : L\'Échelle, puis Salem. Pour découvrir.', 2], ['PARTIE COMPLÈTE', 'Six chapitres, de L\'Échelle jusqu\'au Trône.', 6]];
+    P.forEach((p, i) => { const x = 540 + i * 460, hi = i === 0, y = hi ? 206 : 222, w = 380, h = 620, rr = K.rnd(925 + i);
+      if (hi) K.shape(ctx, rr, [[x - 12, y - 12], [x + w + 12, y - 12], [x + w + 12, y + h + 12], [x - 12, y + h + 12]], YELLOW, 6);
+      K.shape(ctx, rr, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], hi ? CREAM : '#d9cfb4', 6);
+      text(ctx, p[0], x + w / 2, y + 58, 28, { spacing: 3, max: 330 });
+      K.shape(ctx, rr, [[x + 40, y + 104], [x + w - 40, y + 104], [x + w - 40, y + 384], [x + 40, y + 384]], '#e6dcc0', 4);
+      if (typeof p[2] === 'number') { // les étapes : une échelle de points, un œil tout en haut
+        const n = p[2]; for (let k = 0; k < n; k++) { const u = n === 1 ? 0 : k / (n - 1), px = x + 110 + 160 * u, py = y + 350 - 170 * u; if (k < n - 1) { const u2 = (k + 1) / (n - 1), qx = x + 110 + 160 * u2, qy = y + 350 - 170 * u2; for (let d = 1; d < 4; d++) K.blob(ctx, rr, px + (qx - px) * d / 4, py + (qy - py) * d / 4, 2.4, 2.4, INK, 0); } K.blob(ctx, rr, px, py, 13, 13, k === 0 ? YELLOW : CREAM, 4); }
+        glyph(ctx, 'oeil', x + 270, y + 142, 0.5, 930 + i); }
+      else if (p[2] === 'creer') { [-1, 0, 1, 2].forEach(k => { ctx.save(); ctx.translate(x + 162 + k * 38, y + 250); ctx.rotate(k * 0.1 - 0.05); K.shape(ctx, rr, [[-34, -54], [34, -54], [34, 54], [-34, 54]], CREAM, 4); classSign(ctx, rr, ['rat', 'crapaud', 'hibou', 'serpent'][k + 1], 0, 0, 1.3); ctx.restore(); }); }
+      else { K.shape(ctx, rr, [[x + 80, y + 206], [x + w - 80, y + 206], [x + w - 80, y + 282], [x + 80, y + 282]], CREAM, 4); text(ctx, 'K 7 Q _', x + w / 2, y + 245, 38, { spacing: 4 }); }
+      ctx.save(); ctx.fillStyle = INK; wrap(ctx, p[1], x + w / 2, y + 486, 23, 310, 32); ctx.restore(); });
+    edgeTab(ctx, r, -1, 800, RED, 'retour');
+  };
+  // Choix du personnage. La carte du héros, en très grand, à droite ; sa fiche sur un panneau sombre à gauche ;
+  // les quatre vignettes en bas au milieu ; retour à gauche, prêt à droite. Le fond prend la couleur de la classe, en lavis léger.
+  const HEROES = {
+    rat: ['LE RAT', 70, 'Le bouffon. Beaucoup de petites cartes', 'qui ne coûtent rien.', 'Babioles', 'Chaque Babiole jouée prépare la suivante.'],
+    crapaud: ['LE CRAPAUD', 80, 'Le guerrier. Il encaisse,', 'puis il rend tout d\'un seul coup.', 'Carapace', 'Son Armure sert aussi à frapper.'],
+    hibou: ['LE HIBOU', 72, 'Le prêtre. Il garde ses cartes', 'pour qu\'elles grandissent.', 'Veille', 'Une carte gardée devient plus forte.'],
+    serpent: ['LE SERPENT', 66, 'Le mage. Il brûle ses cartes', 'pour déclencher ses pouvoirs.', 'Mue', 'Une carte muée réveille ses pouvoirs.'] };
+  function heroWash(ctx, cls) {
+    const r = K.rnd(941); ctx.save(); ctx.globalAlpha = 0.2;
+    K.shape(ctx, r, [[760, -20], [1940, -20], [1940, 1100], [1040, 1100], [900, 700]], CLASS[cls], 0);
+    ctx.globalAlpha = 0.12; K.shape(ctx, r, [[-20, 760], [900, 700], [1040, 1100], [-20, 1100]], CLASS[cls], 0); ctx.restore();
+  }
+  function heroTile(ctx, r, cls, x, y, w, h, state, tag, tagFill) {
+    const one = document.createElement('canvas'); one.width = 512; one.height = 800; window.drawCard(cls, one.getContext('2d'), 'idle', 0.3, 0, 0);
+    if (state === 'moi') K.shape(ctx, r, [[x - w / 2 - 10, y - h / 2 - 10], [x + w / 2 + 10, y - h / 2 - 10], [x + w / 2 + 10, y + h / 2 + 10], [x - w / 2 - 10, y + h / 2 + 10]], YELLOW, 5);
+    ctx.fillStyle = CREAM; ctx.fillRect(x - w / 2, y - h / 2, w, h);
+    ctx.save(); if (state === 'pris') ctx.globalAlpha = 0.4; ctx.drawImage(one, 76, 150, 360, 360 * h / w, x - w / 2, y - h / 2, w, h); ctx.restore();
+    K.shape(ctx, r, [[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]], null, 5);
+    if (tag) { K.shape(ctx, r, [[x - w / 2 - 6, y + h / 2 - 12], [x + w / 2 + 6, y + h / 2 - 12], [x + w / 2 + 6, y + h / 2 + 18], [x - w / 2 - 6, y + h / 2 + 18]], tagFill || CREAM, 3.5); text(ctx, tag, x, y + h / 2 + 4, 16, { spacing: 2 }); }
+  }
+  window.drawHeroMock = function (ctx, paperImg, cls, opt) {
+    cls = cls || 'rat'; opt = opt || {}; const r = K.rnd(951), H = HEROES[cls];
+    if (paperImg) ctx.drawImage(paperImg, 0, 0, 1920, 1080);
+    heroWash(ctx, cls);
+    // le héros : sa carte, en très grand
+    putCard(ctx, cls, 1176, 74, 548, 0.03);
+    // sa fiche : un panneau sombre, à gauche
+    ctx.save(); ctx.globalAlpha = 0.9; K.shape(ctx, r, [[150, 286], [910, 280], [916, 690], [146, 696]], NIGHT_UI, 0); ctx.restore();
+    text(ctx, H[0], 200, 366, 78, { align: 'left', color: YELLOW, spacing: 4 });
+    glyph(ctx, 'coeur', 218, 446, 0.4, 953); text(ctx, H[1] + '/' + H[1], 246, 447, 27, { align: 'left', color: '#e8573f' });
+    K.blob(ctx, r, 398, 446, 15, 15, YELLOW, 3.5); text(ctx, '15', 424, 447, 27, { align: 'left', color: YELLOW });
+    text(ctx, H[2], 200, 508, 25, { align: 'left', plain: 1, color: CREAM }); text(ctx, H[3], 200, 544, 25, { align: 'left', plain: 1, color: CREAM });
+    classBadge(ctx, r, cls, 228, 626, 1.7); text(ctx, H[4], 276, 610, 25, { align: 'left', color: YELLOW }); text(ctx, H[5], 276, 644, 21, { align: 'left', plain: 1, color: CREAM });
+    // les quatre vignettes, en bas au milieu. Une vignette prise par un autre porte son nom.
+    const others = ['rat', 'crapaud', 'hibou', 'serpent'].filter(c => c !== cls), sam = others.indexOf('crapaud') >= 0 ? 'crapaud' : others[0], robot = others.filter(c => c !== sam).pop();
+    const who = {}; who[cls] = ['moi', 'TOI', YELLOW]; who[sam] = ['pris', 'SAM', CREAM]; who[robot] = ['pris', 'ROBOT', '#cfc4a8'];
+    ['rat', 'crapaud', 'hibou', 'serpent'].forEach((c, i) => { const w = who[c] || ['libre', null, null], me = w[0] === 'moi'; heroTile(ctx, K.rnd(960 + i), c, 700 + i * 136, me ? 912 : 926, 112, 140, w[0], w[1], w[2]); });
+    // en haut à gauche : la table (code, qui est là, qui est prêt)
+    if (!opt.solo) {
+      text(ctx, 'TABLE', 44, 44, 20, { align: 'left', spacing: 3 }); K.shape(ctx, r, [[148, 22], [280, 22], [280, 66], [148, 66]], CREAM, 4); text(ctx, 'K7Q2', 214, 45, 24, { spacing: 4 }); text(ctx, 'copier', 300, 46, 18, { align: 'left', plain: 1 });
+      [[cls, 'TOI', 'choisit'], [sam, 'SAM', 'prêt'], [null, 'LÉA', 'choisit'], [robot, 'ROBOT', 'prêt']].forEach((m, i) => { const y = 108 + i * 42;
+        if (m[0]) classBadge(ctx, r, m[0], 56, y, 1.05); else { K.blob(ctx, r, 56, y, 19, 19, CREAM, 3.5); text(ctx, '?', 56, y + 1, 22); }
+        text(ctx, m[1], 90, y + 1, 20, { align: 'left', spacing: 2 });
+        if (m[2] === 'prêt') { K.blob(ctx, r, 210, y, 11, 11, GREEN, 3); K.line(ctx, r, [[204, y], [208, y + 5], [216, y - 6]], 3, CREAM, 0.2); } else text(ctx, '…', 210, y - 4, 24, { plain: 1 }); });
+    }
+    edgeTab(ctx, r, -1, 800, RED, 'retour'); edgeTab(ctx, r, 1, 800, GREEN, 'coche', 'prêt');
+    text(ctx, 'Au départ, l\'une des cartes sera ordonnée en secret. Elle seule le saura.', 904, 1052, 19, { plain: 1, color: RED });
   };
 
   // ---------- maquette : carte du chapitre ----------
