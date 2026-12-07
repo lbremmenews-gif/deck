@@ -1,0 +1,348 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Rules;
+using Deck.Rules.Arcana;
+using Deck.Rules.Flow;
+using Xunit;
+
+namespace Deck.FlowTests
+{
+    /// Les indices : épreuves, miettes, Veillée, registre, dépositions.
+    public class CluesTests
+    {
+        private static readonly string[] Classes = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
+        private const int P = 2; // le possédé des tests
+
+        private static ArcanaGame NewGame(ulong seed = 7, int players = 4, bool clues = true)
+        {
+            FlowOptions opt = FlowOptions.Short();
+            opt.Clues = clues;
+            var g = new ArcanaGame(ArcanaContent.Build(), seed, opt) { ForcedPossessed = P };
+            for (int i = 0; i < players; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
+            g.Start();
+            g.Drain();
+            return g;
+        }
+
+        private static bool Act(ArcanaGame g, int seat, IntentKind k, int a = -1, int b = -1, int c = -1) => g.Apply(FlowIntent.Of(seat, k, a, b, c));
+
+        private static void Sleep(ArcanaGame g) { for (int i = 0; i < g.Run.Party.Count; i++) Act(g, i, IntentKind.VigilReady); }
+
+        private static void DeposeNothing(ArcanaGame g) { for (int i = 0; i < g.Run.Party.Count; i++) Act(g, i, IntentKind.Depose, -1); }
+
+        [Fact]
+        public void Le_tronc_rempli_soigne_la_table_et_donne_un_bon_au_plus_genereux()
+        {
+            ArcanaGame g = NewGame();
+            foreach (HeroLoadout l in g.Run.Party) l.Hp -= 20;
+            int hp = g.Run.Party[0].Hp, gold = g.Run.Party[1].Gold;
+            g.ForceTrial("tronc", false);
+            Assert.Equal(FlowPhase.Trial, g.Phase);
+            Assert.True(g.ViewFor(0).voiceChat);
+            Assert.False(Act(g, 0, IntentKind.TrialAct, 4));
+            Assert.True(Act(g, 0, IntentKind.TrialAct, 2));
+            Assert.False(Act(g, 0, IntentKind.TrialAct, 1));
+            Assert.True(Act(g, 1, IntentKind.TrialAct, 3));
+            Assert.True(Act(g, 2, IntentKind.TrialAct, 0));
+            Assert.True(Act(g, 3, IntentKind.TrialAct, 2));
+            Assert.Equal(FlowPhase.Map, g.Phase);
+            Assert.Equal(hp + ArcanaGame.TroncHeal, g.Run.Party[0].Hp);
+            Assert.Equal(gold - 3 * ArcanaGame.TroncPainPrice, g.Run.Party[1].Gold);
+            FlowView v = g.ViewFor(0);
+            Assert.Equal(1, v.seats[1].bons);
+            Assert.Equal(0, v.seats[0].bons);
+            Assert.Equal(1, g.CrumbsOf(2));
+            // chacun a vu son voisin de gauche, et lui seul
+            FicheV f = Assert.Single(v.fiches);
+            Assert.Equal(ArcanaGame.KindTemoin, f.kind);
+            Assert.Equal(1, f.a);
+            Assert.Equal(3, f.answer);
+            Assert.Equal(0, Assert.Single(g.ViewFor(1).fiches).answer);
+            // le compte rendu public donne le total, jamais qui a mis quoi
+            Assert.Contains(v.notice.lines, s => s.Contains("7 pains"));
+            Assert.DoesNotContain(v.notice.lines, s => s.Contains("J3"));
+        }
+
+        [Fact]
+        public void Le_tronc_vide_fait_monter_la_dime()
+        {
+            ArcanaGame g = NewGame();
+            int dime = g.Run.DimeGauge;
+            g.ForceTrial("tronc", false);
+            for (int i = 0; i < 4; i++) Assert.True(Act(g, i, IntentKind.TrialAct, i == 0 ? 1 : 0));
+            Assert.Equal(dime + 1, g.Run.DimeGauge);
+            Assert.All(g.ViewFor(0).seats, s => Assert.Equal(0, s.bons));
+        }
+
+        private static void Rope(ArcanaGame g, int a, int b, bool dropA, bool dropB)
+        {
+            g.ForceTrial("corde", false);
+            for (int i = 0; i < 4; i++) Assert.True(Act(g, i, IntentKind.TrialAct, i < 2 ? a : b));
+            FlowView v = g.ViewFor(a);
+            Assert.Equal(1, v.trial.stage);
+            Assert.Contains(a, v.trial.roped);
+            Assert.Contains(b, v.trial.roped);
+            int other = Enumerable.Range(0, 4).First(i => i != a && i != b);
+            Assert.False(g.ViewFor(other).trial.iAct);
+            Assert.False(Act(g, other, IntentKind.TrialAct, 0));
+            Assert.True(Act(g, a, IntentKind.TrialAct, dropA ? 1 : 0));
+            Assert.True(Act(g, b, IntentKind.TrialAct, dropB ? 1 : 0));
+        }
+
+        [Fact]
+        public void La_corde_tenue_paie_toute_la_table()
+        {
+            ArcanaGame g = NewGame();
+            int gold = g.Run.Party[3].Gold;
+            Rope(g, 0, 1, false, false);
+            Assert.Equal(gold + ArcanaGame.RopeGoldAll, g.Run.Party[3].Gold);
+            FlowView v = g.ViewFor(3);
+            Assert.Equal(1, v.seats[0].bons);
+            Assert.Equal(1, v.seats[1].bons);
+        }
+
+        [Fact]
+        public void La_corde_lachee_ne_dit_pas_qui_a_lache()
+        {
+            foreach (bool first in new[] { true, false })
+            {
+                ArcanaGame g = NewGame();
+                int hp0 = g.Run.Party[0].Hp, hp1 = g.Run.Party[1].Hp, gold = g.Run.Party[first ? 0 : 1].Gold;
+                Rope(g, 0, 1, first, !first);
+                // les deux perdent autant : les PV, publics, ne désignent personne
+                Assert.Equal(hp0 - ArcanaGame.RopeHurt, g.Run.Party[0].Hp);
+                Assert.Equal(hp1 - ArcanaGame.RopeHurt, g.Run.Party[1].Hp);
+                Assert.Equal(gold + ArcanaGame.RopeGoldThief, g.Run.Party[first ? 0 : 1].Gold);
+                Assert.Equal(ArcanaGame.CrumbRopeDropped, g.CrumbsOf(first ? 0 : 1));
+                List<FlowEvent> log = g.Drain();
+                // ce qu'un tiers lit est le même texte dans les deux cas
+                string seen = string.Join("|", log.Where(e => ArcanaGame.Visible(e, 3) && e.kind != "voix_off").Select(e => e.text));
+                Assert.DoesNotContain("Tu as", seen);
+                Assert.Contains(log, e => e.vis == 1 && e.forPlayer == (first ? 1 : 0) && e.text.Contains("L'autre a lâché"));
+                Assert.All(g.ViewFor(3).seats, s => Assert.Equal(0, s.bons));
+            }
+        }
+
+        [Fact]
+        public void Un_tiers_lit_la_meme_chose_quel_que_soit_le_lacheur()
+        {
+            string Seen(bool first)
+            {
+                ArcanaGame g = NewGame();
+                Rope(g, 0, 1, first, !first);
+                FlowView v = g.ViewFor(3);
+                return string.Join("|", v.notice.lines) + "|" + string.Join(",", v.seats.Select(s => s.hp + "/" + s.bons)) + "|" + v.gold;
+            }
+            Assert.Equal(Seen(true), Seen(false));
+        }
+
+        private static ArcanaGame AtVigil(int players = 4)
+        {
+            ArcanaGame g = NewGame(7, players);
+            g.ForceTrial("tronc", true);
+            for (int i = 0; i < players; i++) Assert.True(Act(g, i, IntentKind.TrialAct, 2));
+            Assert.Equal(FlowPhase.Vigil, g.Phase);
+            return g;
+        }
+
+        [Fact]
+        public void La_veillee_donne_une_pesee_a_chacun_et_un_flair_par_bon()
+        {
+            ArcanaGame g = AtVigil(); // tout le monde a mis 2 : tout le monde a un bon
+            FlowView v = g.ViewFor(0);
+            Assert.Equal(1, v.vigil.peseesLeft);
+            Assert.Equal(1, v.vigil.flairsLeft);
+            Assert.Empty(v.vigil.tricks);
+            Assert.Equal(0, v.vigil.tricksLeft);
+            Assert.False(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindFlair, 0, 1)); // pas soi-même à quatre
+            Assert.True(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindFlair, 1, P));
+            Assert.False(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindFlair, 1, 3)); // plus de bon
+            Assert.True(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindPesee, 1, 3));
+            Assert.False(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindPesee, 1, 2));
+            Assert.True(Act(g, 1, IntentKind.VigilAsk, ArcanaGame.KindFlair, 0, 3));
+            Assert.False(Act(g, 0, IntentKind.VigilTrick, ArcanaGame.TrickSow, 1)); // un loyal n'a pas de tour
+            Sleep(g);
+            Assert.Equal(FlowPhase.Tribunal, g.Phase);
+            FlowView a = g.ViewFor(0), b = g.ViewFor(1);
+            FicheV flair = a.fiches.Single(f => f.kind == ArcanaGame.KindFlair);
+            Assert.Equal(1, flair.answer);
+            Assert.Contains("sent le pain", flair.text);
+            Assert.Equal(0, b.fiches.Single(f => f.kind == ArcanaGame.KindFlair).answer);
+            Assert.Equal(0, a.seats[0].bons);
+            Assert.True(a.register.known);
+            Assert.False(a.register.retouched);
+            Assert.Equal(4, a.register.rows.Count);
+            Assert.Equal("Le registre de la Taupe", a.notice.title);
+        }
+
+        [Fact]
+        public void Le_possede_seme_s_essuie_ou_retouche()
+        {
+            ArcanaGame g = AtVigil();
+            FlowView v = g.ViewFor(P);
+            Assert.Equal(3, v.vigil.tricks.Count);
+            Assert.Equal(2, v.vigil.tricksLeft); // un tour, plus un par bon
+            Assert.True(Act(g, P, IntentKind.VigilTrick, ArcanaGame.TrickRetouch, 0));
+            Assert.True(Act(g, P, IntentKind.VigilTrick, ArcanaGame.TrickSow, 3));
+            Assert.False(Act(g, P, IntentKind.VigilTrick, ArcanaGame.TrickWipe));
+            Assert.True(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindFlair, 1, P));   // retouché : dira non
+            Assert.True(Act(g, 1, IntentKind.VigilAsk, ArcanaGame.KindFlair, 0, P));   // intact : dira oui
+            Assert.True(Act(g, 1, IntentKind.VigilAsk, ArcanaGame.KindPesee, 3, 0));   // les miettes semées chez J4
+            Sleep(g);
+            Assert.Equal(0, g.ViewFor(0).fiches.Single(f => f.kind == ArcanaGame.KindFlair).answer);
+            Assert.Equal(1, g.ViewFor(1).fiches.Single(f => f.kind == ArcanaGame.KindFlair).answer);
+            Assert.Equal(0, g.ViewFor(1).fiches.Single(f => f.kind == ArcanaGame.KindPesee).answer);
+            Assert.Equal(ArcanaGame.CrumbSown, g.CrumbsOf(3));
+            RegisterV r = g.ViewFor(3).register;
+            Assert.True(r.retouched);
+            Assert.Contains(r.lines, s => s.Contains("encre fraîche"));
+            Assert.Equal(0, g.ViewFor(0).seats[P].bons); // le bon du possédé est parti dans son second tour
+        }
+
+        [Fact]
+        public void Les_depositions_sont_retournees_ensemble_et_un_faux_ressemble_a_un_vrai()
+        {
+            ArcanaGame g = AtVigil();
+            Assert.True(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindFlair, 1, P));
+            Sleep(g);
+            FlowView v = g.ViewFor(0);
+            Assert.Equal(0, v.tribunal.stage);
+            Assert.False(Act(g, 0, IntentKind.Accuse, P)); // pas de vote avant les dépositions
+            int flair = v.fiches.Single(f => f.kind == ArcanaGame.KindFlair).index;
+            Assert.True(Act(g, 0, IntentKind.Depose, flair));
+            Assert.Empty(g.ViewFor(1).tribunal.depositions); // rien ne se lit avant que tout le monde ait posé
+            Assert.True(g.ViewFor(1).seats[0].ready);
+            // le possédé écrit un Flair qui accuse J1 et J2
+            Assert.True(g.Apply(new FlowIntent { player = P, kind = (int)IntentKind.Depose, a = -2, pts = new[] { ArcanaGame.KindFlair, 0, 1, 1 } }));
+            Assert.False(g.Apply(new FlowIntent { player = 1, kind = (int)IntentKind.Depose, a = -2, pts = new[] { ArcanaGame.KindFlair, 1, 3, 1 } })); // pas soi-même
+            Assert.True(Act(g, 1, IntentKind.Depose, -1));
+            Assert.True(Act(g, 3, IntentKind.Depose, 0)); // son Témoin
+            v = g.ViewFor(3);
+            Assert.Equal(1, v.tribunal.stage);
+            Assert.Equal(4, v.tribunal.depositions.Count);
+            DepositionV real = v.tribunal.depositions[0], fake = v.tribunal.depositions[P];
+            Assert.Equal(real.fiche.kind, fake.fiche.kind);
+            Assert.Equal(real.fiche.title, fake.fiche.title);
+            Assert.Equal("J1 ou J2 : l'un des deux sent le pain.", fake.fiche.text);
+            Assert.True(v.tribunal.depositions[1].nothing);
+            // puis on vote comme avant
+            Assert.True(Act(g, 0, IntentKind.Accuse, P));
+            Assert.True(Act(g, 1, IntentKind.Accuse, P));
+            Assert.True(Act(g, 3, IntentKind.Accuse, P));
+            Assert.True(Act(g, P, IntentKind.Accuse, 0));
+            Assert.Equal(1, g.Run.Exorcisms);
+            // le possédé a changé : les vieilles fiches sont brûlées, les miettes repartent de zéro
+            for (int i = 0; i < 4; i++) { Assert.Empty(g.ViewFor(i).fiches); Assert.Equal(0, g.CrumbsOf(i)); }
+        }
+
+        [Fact]
+        public void Les_gestes_du_possede_laissent_des_miettes()
+        {
+            ArcanaGame g = NewGame();
+            g.Run.Dime = 10;
+            Assert.True(Act(g, P, IntentKind.SecretBuy, 0));
+            Assert.Equal(ArcanaGame.CrumbSecretBuy, g.CrumbsOf(P));
+            Assert.Equal(0, g.CrumbsOf(0));
+        }
+
+        [Fact]
+        public void Un_loyal_ne_voit_ni_miettes_ni_tours_ni_fiches_des_autres()
+        {
+            // Les trois moments doivent être vus sur l'ensemble des graines : une table de robots peut tomber avant l'hôtel sur l'une d'elles.
+            bool sawVigil = false, sawTrial = false, sawDepo = false;
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                FlowOptions opt = FlowOptions.Short();
+                var g = new ArcanaGame(ArcanaContent.Build(), seed, opt);
+                for (int i = 0; i < 4; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
+                g.Start();
+                var rng = new Rng(seed * 31 + 5);
+                int steps = 0;
+                while (g.Phase != FlowPhase.Over && steps++ < 300000)
+                {
+                    for (int seat = 0; seat < 4 && g.Phase != FlowPhase.Over; seat++)
+                    {
+                        FlowView v = g.ViewFor(seat);
+                        sawVigil |= g.Phase == FlowPhase.Vigil; sawTrial |= g.Phase == FlowPhase.Trial;
+                        sawDepo |= g.Phase == FlowPhase.Tribunal && v.tribunal.stage == 1 && v.tribunal.depositions.Count == 4;
+                        if (seat != g.Run.Possessed)
+                        {
+                            Assert.Empty(v.vigil.tricks);
+                            Assert.Empty(v.vigil.myTricks);
+                            Assert.Equal(0, v.vigil.tricksLeft);
+                        }
+                        if (g.BotStep(seat, rng)) continue;
+                        FlowIntent it = FlowBot.Act(v, rng);
+                        if (it == null) continue;
+                        if (!g.Apply(it) && g.Phase == FlowPhase.Combat) g.Apply(FlowIntent.Of(seat, it.Kind == IntentKind.BossPlay ? IntentKind.BossCommit : IntentKind.EndTurn));
+                    }
+                    foreach (FlowEvent e in g.Drain())
+                        if (e.kind == "fiche") Assert.Equal(1, e.vis);
+                }
+                Assert.Equal(FlowPhase.Over, g.Phase);
+            }
+            Assert.True(sawVigil && sawTrial && sawDepo, "veillée " + sawVigil + ", épreuve " + sawTrial + ", dépositions " + sawDepo);
+        }
+
+        [Fact]
+        public void Sans_indices_la_partie_se_joue_comme_avant()
+        {
+            ArcanaGame g = NewGame(7, 4, false);
+            g.ForceTrial("tronc", true);
+            Assert.Equal(FlowPhase.Map, g.Phase);
+            Assert.False(g.ViewFor(0).clues);
+            var rng = new Rng(99);
+            int steps = 0;
+            while (g.Phase != FlowPhase.Over && steps++ < 300000)
+                for (int seat = 0; seat < 4 && g.Phase != FlowPhase.Over; seat++)
+                {
+                    Assert.NotEqual(FlowPhase.Trial, g.Phase);
+                    Assert.NotEqual(FlowPhase.Vigil, g.Phase);
+                    FlowView v = g.ViewFor(seat);
+                    if (g.Phase == FlowPhase.Tribunal) Assert.Equal(1, v.tribunal.stage);
+                    if (g.BotStep(seat, rng)) continue;
+                    FlowIntent it = FlowBot.Act(v, rng);
+                    if (it == null) continue;
+                    if (!g.Apply(it) && g.Phase == FlowPhase.Combat) g.Apply(FlowIntent.Of(seat, it.Kind == IntentKind.BossPlay ? IntentKind.BossCommit : IntentKind.EndTurn));
+                }
+            Assert.Equal(FlowPhase.Over, g.Phase);
+        }
+
+        [Fact]
+        public void A_trois_le_flair_peut_compter_celui_qui_demande()
+        {
+            ArcanaGame g = AtVigil(3);
+            Assert.True(g.ViewFor(0).vigil.flairSelf);
+            Assert.True(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindFlair, 0, 1));
+            Sleep(g);
+            Assert.Equal(0, g.ViewFor(0).fiches.Single(f => f.kind == ArcanaGame.KindFlair).answer);
+        }
+
+        [Fact]
+        public void La_question_de_la_taupe_recompense_ceux_qui_ont_regarde()
+        {
+            // on joue jusqu'au premier souvenir, pour qu'il y ait des dégâts à compter
+            ArcanaGame g = NewGame(11);
+            var rng = new Rng(3);
+            int steps = 0;
+            while (g.Phase != FlowPhase.Reward && g.Phase != FlowPhase.Over && steps++ < 100000)
+                for (int seat = 0; seat < 4; seat++)
+                {
+                    if (g.Phase == FlowPhase.Reward || g.Phase == FlowPhase.Over) break;
+                    if (g.BotStep(seat, rng)) continue;
+                    FlowIntent it = FlowBot.Act(g.ViewFor(seat), rng);
+                    if (it != null && !g.Apply(it) && g.Phase == FlowPhase.Combat) g.Apply(FlowIntent.Of(seat, IntentKind.EndTurn));
+                }
+            if (g.Phase != FlowPhase.Reward) return;
+            g.ForceTrial("question", false);
+            FlowView v = g.ViewFor(0);
+            if (v.trial.id != "question") return; // égalité parfaite : la Taupe se rabat sur le Tronc
+            for (int i = 0; i < 4; i++) Assert.True(Act(g, i, IntentKind.TrialAct, i % 2));
+            v = g.ViewFor(0);
+            int winners = v.seats.Count(s => s.bons == 1);
+            Assert.True(winners == 0 || winners == 2);
+            Assert.Contains(v.notice.lines, s => s.Contains("La Taupe répond"));
+        }
+    }
+}

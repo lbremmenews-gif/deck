@@ -6,7 +6,14 @@ namespace Deck.Rules.Flow
     /// Le déroulé d'une partie entière, au-dessus du combat à deck (Deck.Rules.Arcana) :
     /// carte du chapitre, combats, souvenirs, événements votés, Carole Hotel, tribunal, combat final.
     /// Tout ce qui sort d'ici vers un joueur passe par FlowView et FlowEvent, filtrés pour lui.
-    public enum FlowPhase { Map = 0, Combat = 1, Reward = 2, Event = 3, Hotel = 4, Tribunal = 5, Over = 6 }
+    public enum FlowPhase
+    {
+        Map = 0, Combat = 1, Reward = 2, Event = 3, Hotel = 4, Tribunal = 5, Over = 6,
+        /// Une épreuve (Le Tronc, La Corde, La Question de la Taupe) : on y gagne des bons pour interroger la Taupe.
+        Trial = 7,
+        /// La Veillée : la nuit au Carole Hotel, juste avant le tribunal. Chacun interroge la Taupe ; le possédé fait un tour.
+        Vigil = 8
+    }
 
     public enum NodeKind { Start = 0, Combat = 1, Elite = 2, Mystery = 3, Hotel = 4, Boss = 5, Secret = 6 }
 
@@ -29,7 +36,13 @@ namespace Deck.Rules.Flow
         Hammer = 14,      // le porteur du Marteau : a = joueur puni, b = 0 saisie, 1 confiscation, 2 bâillon
         SecretBuy = 15,   // possédé : a = index dans sa boutique secrète
         MapDraw = 16,     // tracer sur la carte du chapitre, à sa couleur, pour proposer un chemin : pts = x0, y0, x1, y1… (repère de la maquette 1920 × 1080). À tout moment de la partie.
-        MapErase = 17     // effacer ses propres tracés (a = 1 : seulement le dernier)
+        MapErase = 17,    // effacer ses propres tracés (a = 1 : seulement le dernier)
+        // ----- les indices (voir ArcanaGame.Clues.cs) -----
+        TrialAct = 18,    // épreuve. Tronc : a = pains glissés (0 à trial.maxPick). Corde, étape 0 : a = joueur envoyé ; étape 1 (les deux encordés) : a = 0 tenir, 1 lâcher. Question : a = joueur.
+        VigilAsk = 19,    // veillée : a = 0 la Pesée (gratuite), 1 le Flair (coûte un bon) ; b et c = les deux joueurs
+        VigilTrick = 20,  // veillée, possédé seulement : a = 0 semer, 1 s'essuyer, 2 retoucher ; b = joueur visé (semer, retoucher)
+        VigilReady = 21,  // veillée : j'ai fini, je dors
+        Depose = 22       // tribunal, étape 0 : a = -1 rien à déclarer ; a >= 0 : je montre ma fiche n° a ; a = -2 : j'en écris une, pts = { genre, joueur, joueur, réponse }
     }
 
     [Serializable]
@@ -81,6 +94,10 @@ namespace Deck.Rules.Flow
         public int DimeMax = 36;
         /// Un événement unique pas encore sorti (Le Fez) a une chance sur UniqueOdds de passer devant le tirage ordinaire. 0 : tirage ordinaire seulement.
         public int UniqueOdds = 3;
+        /// Les indices : épreuves, miettes, Veillée et dépositions avant le tribunal. Faux : la partie se joue comme avant.
+        public bool Clues = true;
+        /// Un « mystère » du chemin est une épreuve une fois sur TrialOdds (0 : jamais ; il en reste une avant chaque tribunal).
+        public int TrialOdds = 3;
 
         public static FlowOptions Full() => new FlowOptions();
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, TribunalAtEveryHotel = true, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2 };
@@ -132,6 +149,8 @@ namespace Deck.Rules.Flow
         public string glyph = "";  // epee, croc, bouclier, oeil, goutte, flamme, crane, coeur, eclair, main, couronne, etoile, fleche
         public bool up;
         public bool louche;
+        public bool ephemeral;      // copie : coûte 0 et disparaît à la fin du tour
+        public int pick;            // 0 : rien à choisir ; 1 : la carte demande de choisir une autre carte de sa main (paramètre c de PlayCard ; -1 = au mieux)
         public string mention = "";
         public bool upgradable;
         public string upName = "";     // si la carte peut être améliorée : ce qu'elle devient (pour montrer avant / après)
@@ -151,6 +170,7 @@ namespace Deck.Rules.Flow
         public int deckCount;
         public bool ready;         // a fini ce que la phase lui demande (vote, souvenir, hôtel, bulletin)
         public bool fez;           // porte le Fez (visible de tous, jusqu'à la fin de la partie)
+        public int bons;           // bons gagnés aux épreuves (publics) : une question de plus à la Taupe pendant la Veillée
     }
 
     [Serializable]
@@ -210,6 +230,12 @@ namespace Deck.Rules.Flow
         public bool ended;
         public bool taunt;
         public int energy;         // énergie qu'il lui reste ce tour (visible de tous, comme le nombre de cartes en main)
+        public int played;         // cartes qu'il a déjà jouées ce tour (visible de tous)
+        public int forge;          // Crapaud : bonus de L'Épée (public)
+        public int flame;          // Hibou : la Flamme (public)
+        public int candleSlots;    // Hibou : nombre de bougeoirs
+        public List<int> candles = new List<int>();        // cierges allumés : 0 rouge, 1 blanc, 2 noir
+        public List<int> candleCharges = new List<int>();  // charge de chaque cierge (sert au noir)
         public int handCount;
         public int drawCount;
         public int discardCount;
@@ -365,6 +391,96 @@ namespace Deck.Rules.Flow
         public List<OptionV> candidates = new List<OptionV>();
         public int myVote = -2;           // -2 pas voté, -1 abstention
         public int votedCount;
+        public int stage = 1;             // 0 : les dépositions (chacun pose une fiche, vraie ou fausse, ou rien) ; 1 : le vote
+        public bool deposed;              // étape 0 : j'ai déposé
+        public List<DepositionV> depositions = new List<DepositionV>();   // étape 1 : toutes, retournées en même temps
+    }
+
+    // ---------- Les indices ----------
+
+    /// Une fiche de la Taupe. genre 0 = la Pesée (qui de a ou b a laissé le plus de miettes : answer 0 = a, 1 = b, 2 = pareil),
+    /// 1 = le Flair (le possédé est-il a ou b : answer 1 = oui, 0 = non), 2 = le Témoin (au Tronc, a a glissé « answer » pains).
+    [Serializable]
+    public sealed class FicheV
+    {
+        public int index;                 // sa place dans mon carnet (pour la déposer)
+        public int night;
+        public int kind;
+        public int a = -1;
+        public int b = -1;
+        public int answer;
+        public string title = "";
+        public string text = "";
+    }
+
+    [Serializable]
+    public sealed class DepositionV
+    {
+        public int player;
+        public bool nothing;              // « rien à déclarer »
+        public FicheV fiche = new FicheV();
+    }
+
+    [Serializable]
+    public sealed class RegisterRowV
+    {
+        public int player;
+        public int damage;                // dégâts portés aux anges depuis le dernier tribunal
+        public int help;                  // armure et soins donnés aux autres
+        public int energyLeft;            // énergie laissée sur la table en fin de tour
+        public int louche;                // cartes louches jouées
+        public int hpLost;
+    }
+
+    /// Le registre de la Taupe : ce que toute la table lit au matin, avant le tribunal.
+    [Serializable]
+    public sealed class RegisterV
+    {
+        public bool known;
+        public int night;
+        public int crumbs;                // miettes balayées dans tout l'hôtel
+        public int cleanest = -1;         // le palier le plus propre (-1 : égalité)
+        public bool retouched;            // une fiche de cette nuit a été retouchée par le possédé
+        public List<RegisterRowV> rows = new List<RegisterRowV>();
+        public List<string> lines = new List<string>();
+    }
+
+    [Serializable]
+    public sealed class TrialV
+    {
+        public string id = "";            // tronc, corde, question
+        public string title = "";
+        public string text = "";
+        public int stage;                 // corde : 0 on désigne les deux, 1 ils choisissent
+        public List<OptionV> options = new List<OptionV>();
+        public int myPick = -2;           // -2 : pas encore joué
+        public bool iAct;                 // c'est à moi de jouer à cette étape
+        public int votedCount;
+        public int maxPick;               // tronc : le plus de pains que ma bourse permet
+        public int witnessOf = -1;        // tronc : le voisin dont je verrai la patte
+        public List<int> roped = new List<int>();   // corde, étape 1 : les deux encordés
+    }
+
+    [Serializable]
+    public sealed class AskV
+    {
+        public int kind;
+        public int a = -1;
+        public int b = -1;
+    }
+
+    [Serializable]
+    public sealed class VigilV
+    {
+        public bool ready;
+        public int peseesLeft;            // questions gratuites qu'il me reste cette nuit
+        public int flairsLeft;            // bons qu'il me reste
+        public bool flairSelf;            // à trois joueurs, le Flair peut me compter dans la paire
+        public List<AskV> asks = new List<AskV>();
+        // pour le possédé seulement
+        public int tricksLeft;
+        public List<OptionV> tricks = new List<OptionV>();
+        public List<AskV> myTricks = new List<AskV>();   // kind = le tour, a = le joueur visé
     }
 
     /// <summary>Une distinction de fin de partie : « La main lourde : J2, 412 dégâts ».</summary>
@@ -424,5 +540,12 @@ namespace Deck.Rules.Flow
         public HotelV hotel = new HotelV();
         public TribunalV tribunal = new TribunalV();
         public OverV over = new OverV();
+        // les indices
+        public bool clues;                // la partie se joue avec les indices
+        public int night;                 // numéro de la dernière Veillée
+        public List<FicheV> fiches = new List<FicheV>();   // mon carnet : les fiches que la Taupe m'a glissées (à moi seul)
+        public RegisterV register = new RegisterV();
+        public TrialV trial = new TrialV();
+        public VigilV vigil = new VigilV();
     }
 }

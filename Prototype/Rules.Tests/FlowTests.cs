@@ -27,6 +27,7 @@ namespace Deck.FlowTests
         {
             var rng = new Rng(seed * 7919 + 1);
             int steps = 0;
+            var last = new Queue<string>();
             while (g.Phase != FlowPhase.Over)
             {
                 bool moved = false;
@@ -35,16 +36,18 @@ namespace Deck.FlowTests
                     FlowView seen = g.ViewFor(seat);
                     FlowIntent it = FlowBot.Act(seen, rng);
                     if (swap != null) it = swap(seen, it);
-                    if (it == null) continue;
+                    if (it == null) { last.Enqueue(seat + ":rien"); if (last.Count > 24) last.Dequeue(); continue; }
                     bool ok = g.Apply(it);
                     if (!ok && g.Phase == FlowPhase.Combat)
                         ok = g.Apply(FlowIntent.Of(seat, it.Kind == IntentKind.BossPlay ? IntentKind.BossCommit : IntentKind.EndTurn));
                     if (!ok && g.Phase == FlowPhase.Hotel) ok = g.Apply(FlowIntent.Of(seat, IntentKind.HotelReady));
                     moved |= ok;
                     onStep?.Invoke(g);
-                    Assert.True(++steps < maxSteps, "Partie trop longue (" + g.Phase + ")");
+                    last.Enqueue(seat + ":" + it.Kind + "(" + it.a + "," + it.b + ")" + (ok ? "" : "!"));
+                    if (last.Count > 24) last.Dequeue();
+                    Assert.True(++steps < maxSteps, "Partie trop longue (" + g.Phase + ", chapitre " + g.ChapterOrder + (g.Combat != null ? ", manche " + g.Combat.Round : "") + ") : " + string.Join(" ", last));
                 }
-                Assert.True(moved || g.Phase == FlowPhase.Over, "Partie bloquée en phase " + g.Phase + ", chapitre " + g.ChapterOrder);
+                Assert.True(moved || g.Phase == FlowPhase.Over, "Partie bloquée en phase " + g.Phase + ", chapitre " + g.ChapterOrder + " : " + string.Join(" ", last) + (g.Combat == null ? "" : " | ennemis " + string.Join(",", g.Combat.Foes.Select(f => f.Hp + (f.Alive ? "" : "x"))) + " | héros " + string.Join(",", g.Combat.Heroes.Select(h => h.Hp + (h.Alive ? "" : "x") + (h.Ended ? "f" : "") + " e" + h.Energy + " m" + h.Hand.Count))));
             }
         }
 
