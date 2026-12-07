@@ -12,6 +12,7 @@ Légende des tableaux : 🤝 carte d'Accord (elle sert un allié ou toute la tab
 - Chaque classe a sa mécanique, ses cartes à elle, et un Présage qu'elle pose sur les ennemis. Quand un ennemi porte les Présages de toute la table, le **Grand Arcane** éclate.
 - Après chaque combat, chacun choisit un « souvenir » (une nouvelle carte) parmi trois. Au Carole Hotel, on se soigne, on améliore une carte, on achète une mention au Colporteur, et on tient **tribunal**.
 - Un joueur est possédé par Melchisédech. Il joue les mêmes cartes que les autres, mais il a trois **Voix** anonymes par combat, des cartes louches à glisser dans son deck, et parfois un bulletin en trop dans l'urne.
+- Plus le possédé reste caché, plus il amasse de **Dîme**, qu'il dépense en secret pour renforcer les anges. Et au **combat final, c'est lui qui joue Melchisédech**, à un contre trois, avec son propre deck. Le démasquer à temps affaiblit ce dernier combat.
 
 ## 2. Ce que j'ai tiré de Slay the Spire 2
 
@@ -172,6 +173,8 @@ Il a le même deck que les autres et il gagne si la table tombe. Ses outils :
 
 **Jouer mal sans le montrer.** La main est cachée : « je ne l'ai pas piochée » est toujours plausible. Il peut donner sa Force à celui qui n'a plus d'attaques, garder son Présage pour lui, frapper le mauvais ennemi, laisser filer le tour de la Langue Collante.
 
+**La Dîme.** Il gagne une monnaie secrète et s'en sert pour renforcer les anges ou préparer le combat final, où c'est lui qui joue Melchisédech (sections 10 et 11).
+
 **Ce que la table voit.** Chaque carte jouée est publique, avec sa cible. Qui a posé quel Présage, qui a frappé la cible de la Meute, dans quelle main le Grelot s'est arrêté, qui a pris une carte louche : tout cela est de la matière pour le tribunal.
 
 ## 8. Les votes pendant les événements
@@ -191,19 +194,41 @@ En cas d'égalité, le sort décide. Trois variantes, à utiliser dans quelques 
 - **La Balance** : en cas d'égalité, c'est le côté du possédé qui gagne. Un 2 contre 2 apprend donc à la table qu'il est l'un des deux gagnants.
 - **Le Guichet** : chacun écrit en secret un nom ou « rien à déclarer ». Un joueur nommé deux fois reçoit une malédiction.
 
-Les textes des événements sont dans `Docs/LORE_TEXTES.md` (fil lore). Le code du vote est `VoteSession` dans `ArcanaVote.cs`.
+### Les événements où le micro s'ouvre
+
+Demande de Loïc : des événements où le vocal s'active, pour que la table discute puis vote. Dans ces événements, le micro de tout le monde s'ouvre pendant 30 à 45 secondes, puis chacun vote. Le reste du temps, la discussion est libre ou non selon ce que décidera le jeu en ligne ; ici le temps de parole est compté, et c'est ce qui le rend précieux.
+
+| Événement | Vote | Ce qui se passe | Ce que ça fait au possédé |
+|---|---|---|---|
+| **Le Marteau** | Désigner | La table confie le Marteau à un joueur. Celui-ci choisit un autre joueur et le punit : **saisir** la moitié de son argent, lui **confisquer** un souvenir au hasard, ou le **bâillonner** (1 énergie de moins au début du prochain combat). | Si la cible est le possédé, il perd en plus 1 Dîme (saisie) ou 1 Voix (bâillon), sans que personne le voie. Si la table confie le Marteau au possédé, il frappe un innocent. |
+| **L'Onction** | Désigner | Un seul joueur reçoit l'huile : 1 énergie de plus au premier tour de chaque combat, jusqu'à la fin. | Donnée au possédé, elle est perdue pour le combat final, puisqu'il sera en face. |
+| **La Fouille** | Désigner | Le deck entier du désigné est montré à toute la table. | Les cartes louches se voient. Un innocent en a parfois une aussi. |
+| **Le Guichet** | Secret | Chacun écrit un nom ou « rien à déclarer ». Nommé deux fois : une malédiction, et la Dîme baisse d'un cran si c'était le possédé, monte d'un cran sinon. | Une répétition du tribunal, avec un vrai prix. |
+| **Le Tour de Garde** | Désigner | Le vote de confiance (ci-dessous). | |
+
+### Le vote de confiance : Le Tour de Garde
+
+Demande de Loïc : un événement où la table accorde sa confiance à un joueur, avec un malus si c'est le traître, sans que cela le dévoile.
+
+La nuit tombe, il faut que quelqu'un veille. La table désigne le veilleur. Les autres dorment et récupèrent 10 PV ; le veilleur ne récupère rien. Sur le moment, tout le monde lit exactement la même chose, quel que soit le veilleur.
+
+Si le veilleur était le possédé, il a ouvert la porte : au combat suivant, les anges ont 15 % de PV et 1 Force de plus. La table lit alors « Quelqu'un a payé la Dîme », la même phrase que pour un achat ordinaire du possédé (section 10). Le malus est donc réel, mais il ne prouve rien : le possédé aurait pu payer ce renfort de sa poche, veilleur ou pas.
+
+Les dix événements codés sont dans `Catalog.Events` : balance, arc, champ, trou, gamelle, guichet, marteau, onction, garde, fouille. Les textes sont à habiller par le fil lore (`Docs/LORE_TEXTES.md`). Le code est `VoteSession` (`ArcanaVote.cs`) et `ArcanaRun.OpenVote / ResolveEvent / ResolveNaming / UseHammer` (`ArcanaEvents.cs`).
 
 ## 9. Le tribunal
 
-À chaque passage au Carole Hotel (trois fois par partie), la table tient tribunal.
+À chaque passage au Carole Hotel, la table tient tribunal.
 
 - Chacun écrit en secret le nom de celui qu'il croit possédé, ou s'abstient. On ne peut pas voter contre soi.
 - On affiche le nombre de voix par joueur, pas qui a voté quoi.
 - Il faut **plus de la moitié** de la table sur le même nom pour condamner (3 voix à quatre joueurs). Sinon, personne n'est condamné et rien ne se passe.
 
-**Si le condamné est le possédé** : il est délivré. Il redevient un allié comme les autres et garde son deck. Toute la table se repose (30 % des PV) et la Dîme baisse de 1. Mais Melchisédech ne part pas : il entre aussitôt dans une autre âme, tirée au hasard parmi les autres joueurs. Le nouveau possédé l'apprend seul, sur son écran. La table sait seulement que ce n'est plus celui qu'elle vient de délivrer.
+**Si le condamné est le possédé** : il est délivré. Il redevient un allié comme les autres et garde son deck. Toute la table se repose (30 % des PV) et la jauge de Dîme recule d'un cran. Mais Melchisédech ne part pas : il entre aussitôt dans une autre âme, tirée au hasard parmi les autres joueurs. Le nouveau possédé l'apprend seul, sur son écran. La table sait seulement que ce n'est plus celui qu'elle vient de délivrer.
 
-**Si le condamné est innocent** : il reçoit l'Opprobre, une malédiction injouable qui reste collée dans sa main. La Dîme monte de 2. Le vrai possédé n'a rien eu à faire.
+**Si le condamné est innocent** : il reçoit l'Opprobre, une malédiction injouable qui reste collée dans sa main. La Dîme monte de 2 (dans la jauge, et dans la bourse du possédé). Le vrai possédé n'a rien eu à faire.
+
+**Ce que le nouveau possédé hérite.** Son ancienneté (le Règne) repart de zéro, et il ne reçoit que la moitié de la bourse de l'ancien. Les Sceaux déjà achetés restent à Melchisédech. Le joueur délivré sait lesquels : il peut le dire à la table, et la table peut le croire ou non.
 
 Ce que ça change dans la partie : démasquer le possédé n'arrête pas le jeu, ça le relance. Celui qui vient d'être délivré est le seul dont on est sûr, jusqu'au prochain tribunal. Et le nouveau possédé a joué en allié jusque-là : son deck est propre, ses habitudes aussi. Voter trop vite coûte cher, ne jamais voter laisse le possédé tranquille.
 
@@ -211,10 +236,111 @@ En simulation (des bots qui soupçonnent ceux qu'ils ont vus jouer des cartes lo
 
 Le code est `Tribunal` (vote) et `ArcanaRun.ApplyVerdict` (conséquences).
 
-## 10. Entre les combats
+## 10. La Dîme : ce que le possédé gagne à rester caché
+
+Demande de Loïc : le traître a des bonus selon le temps passé caché et les objectifs qu'il réussit, et il peut s'acheter de quoi renforcer les monstres, les boss ou son combat final.
+
+**La Dîme** est sa monnaie. La table en voit le total dans une jauge (la paupière qui s'ouvre), jamais ce qu'il en fait.
+
+| Il gagne | Quand |
+|---|---|
+| +1 Dîme | À chaque combat gagné par la table sans qu'il ait été démasqué. C'est le temps qui passe. |
+| +1 Dîme | S'il réussit son **objectif secret** du combat. |
+| +2 Dîme | Quand le tribunal condamne un innocent. |
+
+**Les objectifs secrets.** Au début de chaque combat, il en reçoit un, visible de lui seul. La table voit seulement, à la fin, que la jauge a monté de 2 au lieu de 1 : quelqu'un a réussi quelque chose.
+
+| Objectif | Condition |
+|---|---|
+| La Chute | Qu'un autre que lui tombe à terre pendant le combat. |
+| La Lenteur | Que le combat dure au moins 7 tours (9 contre un élite ou un boss). |
+| Le Silence | Qu'aucun Grand Arcane n'éclate. |
+| La Saignée | Que la table perde au moins 30 % de ses PV pendant le combat. |
+| L'Indemne | Finir le combat en meilleur état que tous les autres. |
+
+Les robots les réussissent trois fois sur dix. Ils le poussent à des gestes qui se remarquent : traîner, se protéger seul, casser un Présage au mauvais moment.
+
+**Sa boutique secrète.** Entre deux combats, pendant que chacun choisit son souvenir, il peut dépenser sa Dîme :
+
+| Achat | Prix | Effet |
+|---|---|---|
+| Bénir les anges | 2 | Au prochain combat, les anges ont 15 % de PV en plus. |
+| Aiguiser les plumes | 2 | Au prochain combat, chaque ange a +1 Force. |
+| Appeler un Choriste | 3 | Au prochain combat, un Choriste de plus. |
+| Sacrer le gardien | 3 | Le prochain élite ou boss a 20 % de PV en plus et commence avec 25 Armure. |
+| Une Voix de plus | 1 | Au prochain combat, 4 Voix au lieu de 3. |
+| Sceau de Chair | 3 | Combat final : Melchisédech a 10 % de PV en plus. |
+| Sceau de Colère | 3 | Combat final : +1 Force dès le début. |
+| Sceau de Hâte | 3 | Combat final : 1 carte de plus par tour, 1 énergie de plus au premier tour. |
+| Sceau du Silence | 3 | Combat final : le premier Grand Arcane sur Melchisédech est étouffé. |
+| Sceau du Trône | 4 | Combat final : Le Greffier se tient à côté de lui. |
+
+Quand un achat fait effet, toute la table lit « Quelqu'un a payé la Dîme : … ». Elle sait donc que le possédé est riche et ce qu'il a choisi, pas qui il est. Chaque Sceau ne s'achète qu'une fois.
+
+Le choix est réel. En simulation, tout dépenser en Sceaux donne 35 % de victoires à la table ; tout dépenser pour renforcer les anges, 49 % ; un mélange, 47 %.
+
+## 11. Le combat final : Melchisédech, joué par le possédé
+
+Demande de Loïc : à la fin, le boss Melchisédech est joué par le traître.
+
+**Qui le joue.** Celui qui est possédé au moment d'entrer. Si la possession a changé de joueur au dernier tribunal, c'est le nouveau qui prend le siège, avec peu de bonus. Son héros quitte la table : le combat se joue à trois contre un.
+
+**Comment il joue.** Melchisédech a son propre deck, 3 énergies par tour et une main de 5 cartes, comme un héros. La différence : il joue **avant** la table.
+
+1. Il pose ses cartes. Chacune devient une intention que les héros lisent : « Petite Main sur le Rat : 12 ».
+2. Une carte par tour peut être posée **face cachée**. Seul le Hibou la voit. À lui de le dire, et à la table de le croire.
+3. La table joue son tour en sachant ce qui arrive : se protéger, provoquer avec le Crapaud, ou tout miser sur l'attaque.
+4. Les cartes de Melchisédech s'appliquent.
+
+C'est ce qui garde la lecture d'intentions de Slay the Spire, avec un joueur en face : il choisit qui viser, quand se soigner, quand effacer les Présages, et il peut bluffer avec sa carte cachée.
+
+| Carte de Melchisédech | Coût | Effet | Exemplaires |
+|---|---|---|---|
+| Petite Main | 1 | 12 dégâts à un héros. | 3 |
+| Caprice | 1 | 4 dégâts, trois fois, au même héros. | 2 |
+| Colère d'Enfant | 2 | 12 dégâts à tous les héros. | 2 |
+| Grands Habits | 1 | 18 Armure. | 2 |
+| Dent de Lait | 1 | 2 Stigmates sur la pioche d'un héros. | 1 |
+| Prénom | 1 | Un héros a 1 énergie de moins à son prochain tour. | 1 |
+| Trou de Mémoire | 1 | Efface la moitié de son Présage le plus avancé. | 1 |
+| Berceuse | 2 | +2 Force pour tout le combat. Mue. | 1 |
+| Il a Faim | 2 | Récupère 60 PV. Mue. | 1 |
+| Les Roues du Trône | 2 | 8 dégâts à tous, deux fois. | ajoutées à mi-combat |
+| Sans Père ni Mère | 2 | Efface tous les Présages. Mue. | Alliance intacte seulement |
+
+**À la moitié de ses PV, les roues du Trône tournent** : il gagne 1 énergie par tour et deux cartes « Les Roues du Trône ». (Le lore : on frappe les vêtements de l'enfant, jamais l'enfant.)
+
+**Ses bonus, selon ce qu'il a fait de la partie :**
+
+| Bonus | D'où il vient | Effet |
+|---|---|---|
+| **Règne** | Chaque combat terminé par l'hôte actuel sans être démasqué (8 au plus). | +2 % de PV par combat. |
+| **Alliance intacte** | Le possédé du début l'est encore et n'a jamais été démasqué. | +1 Force, et la carte « Sans Père ni Mère ». |
+| **Sceaux** | Achetés avec la Dîme. | Voir section 10. |
+| **Dîme restante** | Ce qu'il n'a pas dépensé. | +1 % de PV par Dîme. |
+
+Démasquer le possédé affaiblit donc directement le combat final. Sur 773 combats finaux simulés (partie courte) :
+
+| Melchisédech entre avec | La table gagne |
+|---|---|
+| Un hôte tout neuf, aucun Sceau | presque toujours |
+| Un hôte tout neuf, 2 Sceaux | 74 % |
+| 4 combats de Règne, 2 Sceaux | 36 % |
+| 6 combats de Règne (jamais démasqué), 2 Sceaux | 23 % |
+
+Si personne ne tient le siège (partie d'entraînement sans possédé, joueur déconnecté), un robot joue Melchisédech.
+
+## 12. Qui gagne
+
+- **Le possédé gagne** si tous les héros tombent pendant un combat, n'importe lequel, ou si Melchisédech gagne le combat final.
+- **La table gagne** si elle va au bout et bat Melchisédech. Le joueur qui le tenait est libéré, et le Paradis tombe.
+- Un joueur délivré par un tribunal est dans le camp de la table jusqu'à la fin.
+
+## 13. Entre les combats
 
 - **Souvenirs** : après chaque combat gagné, chacun choisit 1 carte parmi 3 de sa classe (60 % commune, 33 % rare, 7 % légendaire). Une fois sur cinq, une carte louche prend une des trois places. Une fois sur six, c'est une carte d'Accord commune à toutes les classes. On peut ne rien prendre.
 - **PV** : ils ne remontent presque pas entre deux combats (15 %). Un héros tombé revient à 1 PV.
+- **Argent** : chaque combat gagné donne 20 pièces à chacun (35 pour un élite, 50 pour un boss). Une mention chez le Colporteur coûte 45.
 - **Carole Hotel** : repos (30 % des PV), une carte améliorée (+40 % ou 1 énergie de moins), une mention au Colporteur, et le tribunal.
 - **Mentions** (au Colporteur, une par carte) :
 
@@ -227,7 +353,7 @@ Le code est `Tribunal` (vote) et `ArcanaRun.ApplyVerdict` (conséquences).
 | Vorace 🕳 | +6 dégâts. Dévore les Présages de la cible. |
 | Brouillonne 🕳 | Coûte 1 de moins. La cible est tirée au hasard. |
 
-## 11. Toutes les cartes
+## 14. Toutes les cartes
 
 112 cartes : 26 par classe, 4 cartes d'Accord, 4 jetons et malédictions.
 
@@ -363,7 +489,7 @@ Le code est `Tribunal` (vote) et `ArcanaRun.ApplyVerdict` (conséquences).
 
 Jetons et malédictions : Babiole (ci-dessus), Stigmate (injouable, 2 PV perdus s'il est en main à la fin du tour), Membre fantôme (injouable, occupe la main un tour puis disparaît, glissé par certains anges), Opprobre (injouable, reste en main, reçue au tribunal).
 
-## 12. Le bestiaire
+## 15. Le bestiaire et les six chapitres
 
 | Ange | PV (à 4) | Ce qu'il fait |
 |---|---|---|
@@ -376,29 +502,66 @@ Jetons et malédictions : Babiole (ci-dessus), Stigmate (injouable, 2 PV perdus 
 | Gabriel aux Mille Yeux (boss) | 900 | Six coups différents. Sous 40 % de PV, il s'emballe et efface les Présages. |
 | Melchisédech (boss final) | 1200 | Lance des Voix lui-même. Sous 35 % de PV, il s'emballe. |
 
+| Le Delta | 100 | Un triangle à un œil. Engourdit un héros (1 énergie de moins), frappe, se protège. |
+| Le Pendu (élite) | 560 | Marque de Stigmates, frappe fort, se barricade. |
+| L'Amoureux (élite) | 580 | Frappe deux fois, soigne les anges, engourdit. |
+| La Papesse (élite) | 620 | Efface tous les Présages un tour sur six, encombre les pioches. |
+| La Tablée (élite) | 640 | Intentions cachées. Lance des Voix. |
+| La Lune (boss) | 940 | Intentions cachées : seul le Hibou voit ce qu'elle prépare. |
+| Le Vivant (boss) | 900 | Frappe deux fois, se renforce, frappe tout le monde. |
+| Le Séraphin (boss) | 1000 | Trois petits coups à tous, se soigne, marque de Stigmates. |
+| La Justice (boss) | 940 | Efface les Présages, à moitié puis en entier. Combat long. |
+
 Les PV et les dégâts baissent quand on est moins de quatre (72 % des PV à trois, 46 % à deux).
 
-## 13. Équilibrage
+**Les six chapitres** (zones du lore, `Docs/LORE_CHAPITRES.md`). Chaque chapitre a trois rencontres normales, un élite et un boss. Les anges d'un chapitre avancé ont plus de PV et frappent plus fort, et le Grand Arcane grandit d'autant.
 
-1000 campagnes complètes jouées par des bots (7 combats, 3 passages à l'hôtel) :
+| Chapitre | Rencontres normales | Élite | Boss | PV | Dégâts |
+|---|---|---|---|---|---|
+| I · L'Échelle | Chérubins Affamés, Clairon, Choristes | L'Ophanim | Gabriel | 85 % | 92 % |
+| II · Le Firmament | Voix sans Bouche, Choristes, Deltas | Le Pendu | La Lune | 100 % | 96 % |
+| III · Le Jardin | Chérubins Affamés, Choristes, Clairon | L'Amoureux | Le Vivant | 116 % | 100 % |
+| IV · La Mer de Verre | Clairon, Choristes, Deltas | La Vigie (quatre Deltas) | Le Séraphin | 132 % | 103 % |
+| V · La Cité | Greffiers, Voix sans Bouche, Delta | La Papesse | La Justice | 148 % | 106 % |
+| VI · Salem | Voix sans Bouche, Greffier, Delta | La Tablée | Melchisédech | 162 % | 109 % |
 
-| Table | Campagnes gagnées |
+## 16. Équilibrage
+
+**Partie courte** (7 combats, 3 passages à l'hôtel, combat final tenu par le possédé), 1000 parties jouées par des robots :
+
+| Table | Parties gagnées par la table |
 |---|---|
-| 4 joueurs, pas de possédé | 76 % |
-| 4 joueurs, un possédé, tribunal à chaque hôtel | 51 % |
+| 4 joueurs, pas de possédé (Melchisédech joué par le jeu) | 76 % |
+| 4 joueurs, un possédé, tribunal à chaque hôtel | 47 % |
 | 3 joueurs, pas de possédé | 76 % |
 | 2 joueurs, pas de possédé | 39 % (à adoucir) |
 
-Un combat normal dure 5 tours, l'élite 7, Gabriel 9, Melchisédech 11. Le possédé fait perdre une partie sur trois que la table aurait gagnée sans lui.
+Avec un possédé, la table arrive au combat final 77 fois sur 100 et le gagne 60 fois sur 100. Un combat normal dure 5 tours, l'élite 7, Gabriel 9, le combat final 9.
 
-Tous les possédés ne se valent pas encore : un Crapaud ou un Rat possédé fait tomber la table à 23 % et 32 % de victoires, un Hibou ou un Serpent seulement à 52 % et 46 %. C'est le prochain réglage à faire.
+**Partie complète** (six chapitres ; par chapitre : deux combats, un repos, l'élite, le Carole Hotel avec tribunal, le boss), 500 parties :
 
-Pour relancer la simulation : `dotnet run --project Prototype/Sim -- arcanes tout 1000`.
+| Table | Parties gagnées par la table |
+|---|---|
+| 4 joueurs, pas de possédé | 93 % |
+| 4 joueurs, un possédé | 39 % (combat final gagné 53 fois sur 100) |
 
-## 14. Pour brancher le jeu (fil Unity)
+Ces chiffres dépendent du nombre de repos : avec un seul repos par chapitre, la table sans possédé ne gagne plus que 29 fois sur 100. Si la carte du chapitre change, il faut re-régler les tables `ChapterHp` et `ChapterDamage`.
+
+Ce qui reste à régler :
+- Les possédés ne se valent pas. Quand c'est le Rat qui est possédé, la table ne gagne que 12 fois sur 100 : sans lui au combat final, il lui manque son meilleur frappeur. Crapaud 25 %, Hibou 32 %, Serpent 37 %.
+- Les robots votent mal au tribunal (un tiers de condamnations d'innocents dans la partie longue). Des joueurs feront mieux, ce qui aidera la table.
+- La partie à deux joueurs est trop dure.
+
+Pour relancer : `dotnet run --project Prototype/Sim -- arcanes tout 1000` (partie courte) ou `arcanes chapitres 500` (partie complète). Variables : `BUY` (sceaux, anges, mix, rien) pour la stratégie d'achat du possédé, `CHHP` et `CHDMG` pour la difficulté des chapitres, `FHP` et `FDMG` pour le combat final.
+
+## 17. Pour brancher le jeu (fil Unity)
 
 - `ArcanaCombat` : `AddHero`, `Start(rencontre)`, `Play(joueur, carte en main, cible, choix)`, `EndTurn(joueur)`, `UseVoice(joueur, voix, cible)`. Le tour des anges part tout seul quand tous les héros ont terminé.
 - `ViewFor(joueur)` donne ce que ce joueur a le droit de voir : sa main, le nombre de cartes des autres, les intentions (cachées ou non). Rien ne suppose une taille de main.
 - `Drain()` donne les événements depuis le dernier appel. Chacun a une visibilité (public, privé pour un joueur) et une clé `Vfx` : le nom de la carte jouée, ou un effet de règle (`grand_arcane`, `saisie`, `marque_epee`, `voix_murmure`…). La liste est dans `Docs/VFX.md`.
-- `ArcanaRun` : souvenirs proposés, repos, amélioration, mention, verdict du tribunal.
+- `ArcanaRun` : souvenirs proposés, repos, amélioration, mention, verdict du tribunal, argent, Dîme et boutique du possédé (`Shop`, `Buy`), objectif secret (`Objective`), issue de la partie (`Outcome`).
+- Combat final : `run.StartFinal()`. `run.FinalSeats[siège]` donne l'identifiant du héros dans le combat, ou `ArcanaCombat.BossPlayerId` pour celui qui tient Melchisédech. Tant que `k.Announcing` est vrai, lui seul joue : `k.BossPlayCard(carte en main, héros visé, face cachée)`, puis `k.BossCommit()`. `k.ViewFor(BossPlayerId).Boss` donne sa main. `ArcanaBot.PlayBoss` tient le siège si personne n'y est.
+- Partie complète : mettre `run.Chapter` à jour (1 à 6), il règle le niveau du combat final. Rencontres `ch1_a` … `ch6_boss`.
+- Événements votés : `Catalog.Events`, `run.OpenVote(ev)`, `run.ResolveEvent(ev, vote)`, `run.ResolveNaming` (Guichet), `run.UseHammer` (Marteau). Le champ `Vocal` dit si le micro s'ouvre, `DiscussSeconds` pour combien de temps.
+- `FoeView.Intents` : les intentions sous forme lisible par l'écran (genre, valeur, nombre de coups, cible, cachée ou non).
 - `VoteSession` et `Tribunal` : votes d'événements et tribunal.
