@@ -222,9 +222,9 @@ Le traître est une âme possédée par Melchisédech. Il a trois familles d'out
 
 **Écran de fin** : la liste complète des voix utilisées, tour par tour, avec leur auteur. Le moteur les enregistre toutes.
 
-## 8. L'hôtel : le camp entre les combats
+## 8. Le Carole Hotel : le camp entre les combats
 
-Le camp est un hôtel délabré tenu par un animal. Tout le monde choisit **en secret, en même temps**, une chambre ; le registre du tenancier affiche ensuite **ce qui a été pris, sans dire par qui**.
+Le camp est le Carole Hotel, un hôtel délabré tenu par un animal. Tout le monde choisit **en secret, en même temps**, une chambre ; le registre du tenancier affiche ensuite **ce qui a été pris, sans dire par qui**.
 
 | Chambre | Effet | Ce que voit le groupe |
 | --- | --- | --- |
@@ -238,8 +238,6 @@ Le camp est un hôtel délabré tenu par un animal. Tout le monde choisit **en s
 Ce qui sert la déduction : le registre donne **le compte des chambres**. Si trois joueurs jurent avoir dormi et que le registre n'affiche que deux repos, quelqu'un ment. Le possédé doit donc choisir quelle chambre il prétendra avoir prise, et un vrai dormeur peut le contredire. Un joueur qui a veillé peut aussi mentir sur son indice, mais l'indice vrai est stocké et montré à l'écran de fin.
 
 **Le tenancier** vend une fois par séjour, contre des PV max ou une greffe, **la clé d'une chambre** : le joueur voit ce qu'un autre joueur a réellement choisi. C'est la seule vérification directe du jeu, et elle coûte cher.
-
-Remarque : le Cecil Hotel est un lieu réel, lié à des drames réels et à des personnes réelles. Pour une sortie Steam, je conseille un hôtel inventé qui en garde l'ambiance (un nom, une enseigne, une histoire à nous), à décider avec le fil qui écrit l'histoire.
 
 ## 9. Bestiaire : le Paradis
 
