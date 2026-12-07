@@ -1,7 +1,8 @@
 {
     "name": "Deck.Tests.EditMode",
     "rootNamespace": "Deck.Tests",
-    "references": ["Deck.Rules", "Deck.Authority", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["Deck.Rules", "Deck.Authority",
+        "Deck.Net", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

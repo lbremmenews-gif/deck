@@ -161,6 +161,9 @@ namespace Deck.UI
         /// <summary>Retire les effets en cours.</summary>
         public void ClearVfx() { if (_fxLayer != null) UiKit.Clear(_fxLayer); }
 
+        /// <summary>Montre ou cache le canevas de jeu (le fond papier reste).</summary>
+        public void SetVisible(bool visible) { if (_root != null) _root.gameObject.SetActive(visible); }
+
         // ------------------------------------------------------------ effets de pouvoir
 
         private void PlayVfxFor(string playedLine)

@@ -1,0 +1,405 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Deck.Authority;
+using Deck.UI;
+using TMPro;
+using Unity.Netcode;
+using Unity.Services.Authentication;
+using Unity.Services.Core;
+using Unity.Services.Multiplayer;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Deck.Net
+{
+    /// <summary>
+    /// Écran d'accueil, salon et partie en ligne. Créer une partie donne un code ; les amis le tapent pour rejoindre.
+    /// L'hôte (celui qui a créé) fait tourner le moteur ; la connexion passe par un relais, donc pas de réglage de box.
+    /// Ligne de commande pour l'auto-test à deux instances :
+    ///   -deck-autotest host|join  -deck-codefile chemin  [-deck-class pretre]  [-deck-players 2]
+    /// </summary>
+    public sealed class OnlineGame : MonoBehaviour
+    {
+        public Camera uiCamera;
+        public GreyboxArt art;
+        public GameObject tablePrefab;
+        public string localTestScene = "Greybox";
+
+        private enum Screen { Home, Busy, Lobby, Game }
+
+        private GreyboxUI _ui;
+        private RectTransform _panel;
+        private Canvas _canvas;
+        private TMP_InputField _codeField;
+        private TextMeshProUGUI _status;
+        private Screen _screen = Screen.Home;
+        private ISession _session;
+        private string _code = "";
+        private string _message = "";
+        private bool _messageIsError;
+        private bool _dirty = true;
+        private bool _leaving;
+        private NetTable _table;
+
+        // Auto-test
+        private string _autoRole, _codeFile, _autoClass;
+        private int _autoPlayers = 2, _autoSent, _lastViewSeen;
+        private float _autoNext, _autoDeadline, _autoQuitAt = -1f, _lastSendAt = -10f;
+        private int _viewVersion;
+        private bool _autoLeakSeen;
+
+        private void Start()
+        {
+            ParseArgs();
+            _ui = gameObject.AddComponent<GreyboxUI>();
+            _ui.Build(uiCamera, art);
+            _ui.IntentChosen += i => _table?.Submit(i);
+            _ui.SetVisible(false);
+            BuildCanvas();
+
+            NetworkManager nm = NetworkManager.Singleton;
+            nm.OnServerStarted += SpawnTable;
+            nm.OnClientStopped += OnStopped;
+
+            if (_autoRole != null)
+            {
+                _autoDeadline = Time.time + 600f;
+                Debug.Log("[AUTOTEST] rôle " + _autoRole);
+                if (_autoRole == "host") _ = CreateGame();
+                else _ = WaitCodeThenJoin();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (NetworkManager.Singleton == null) return;
+            NetworkManager.Singleton.OnServerStarted -= SpawnTable;
+            NetworkManager.Singleton.OnClientStopped -= OnStopped;
+        }
+
+        // ================================================================ services et session
+
+        private static async Task EnsureSignedIn()
+        {
+            if (UnityServices.State != ServicesInitializationState.Initialized)
+            {
+                // Un profil par lancement : deux fenêtres sur le même PC sont deux joueurs différents.
+                string profile = "p" + Guid.NewGuid().ToString("N").Substring(0, 12);
+                await UnityServices.InitializeAsync(new InitializationOptions().SetProfile(profile));
+            }
+            if (!AuthenticationService.Instance.IsSignedIn) await AuthenticationService.Instance.SignInAnonymouslyAsync();
+        }
+
+        private async Task CreateGame()
+        {
+            SetScreen(Screen.Busy, "Création de la partie…", false);
+            try
+            {
+                await EnsureSignedIn();
+                var options = new SessionOptions { MaxPlayers = LobbyState.MaxSeats, IsPrivate = true }.WithRelayNetwork();
+                _session = await MultiplayerService.Instance.CreateSessionAsync(options);
+                _code = _session.Code;
+                Debug.Log("[AUTOTEST] code " + _code);
+                if (_codeFile != null) File.WriteAllText(_codeFile, _code);
+                SetScreen(Screen.Lobby, "", false);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                SetScreen(Screen.Home, "Impossible de créer la partie : " + e.Message, true);
+            }
+        }
+
+        private async Task JoinGame(string code)
+        {
+            code = (code ?? "").Trim().ToUpperInvariant();
+            if (code.Length == 0) { SetScreen(Screen.Home, "Tape le code donné par l'hôte.", true); return; }
+            SetScreen(Screen.Busy, "Connexion à la partie " + code + "…", false);
+            try
+            {
+                await EnsureSignedIn();
+                _session = await MultiplayerService.Instance.JoinSessionByCodeAsync(code);
+                _code = code;
+                SetScreen(Screen.Lobby, "", false);
+            }
+            catch (Exception e)
+            {
+                Debug.LogException(e);
+                SetScreen(Screen.Home, "Impossible de rejoindre : " + e.Message, true);
+            }
+        }
+
+        private async Task WaitCodeThenJoin()
+        {
+            while (_codeFile == null || !File.Exists(_codeFile) || new FileInfo(_codeFile).Length == 0)
+            {
+                if (Time.time > _autoDeadline) { Debug.Log("[AUTOTEST] ÉCHEC : pas de code"); Application.Quit(2); return; }
+                await Task.Delay(500);
+            }
+            await JoinGame(File.ReadAllText(_codeFile));
+        }
+
+        private async Task Leave(string why, bool error)
+        {
+            _leaving = true;
+            try
+            {
+                if (_session != null) await _session.LeaveAsync();
+            }
+            catch (Exception e) { Debug.LogWarning("Départ de la session : " + e.Message); }
+            if (NetworkManager.Singleton != null && NetworkManager.Singleton.IsListening) NetworkManager.Singleton.Shutdown();
+            _session = null;
+            _table = null;
+            _code = "";
+            _leaving = false;
+            _ui.SetVisible(false);
+            SetScreen(Screen.Home, why, error);
+        }
+
+        private void SpawnTable()
+        {
+            NetworkManager nm = NetworkManager.Singleton;
+            if (!nm.IsServer || tablePrefab == null) return;
+            GameObject go = Instantiate(tablePrefab);
+            go.GetComponent<NetworkObject>().Spawn();
+        }
+
+        private void OnStopped(bool wasHost)
+        {
+            if (_leaving || _screen == Screen.Home) return;
+            string reason = NetworkManager.Singleton != null ? NetworkManager.Singleton.DisconnectReason : "";
+            string text = wasHost ? "La partie est terminée." : "Connexion perdue" + (string.IsNullOrEmpty(reason) ? " : l'hôte a quitté la partie." : " : " + reason);
+            Debug.Log("[AUTOTEST] arrêt réseau : " + text);
+            _ = Leave(text, !wasHost);
+        }
+
+        // ================================================================ boucle
+
+        private void Update()
+        {
+            if (_table == null && NetTable.Instance != null)
+            {
+                _table = NetTable.Instance;
+                _table.Changed += () => { _viewVersion++; _dirty = true; };
+                _table.Notice += t => { _message = t; _messageIsError = true; _dirty = true; if (_screen == Screen.Game) _ui.SetStatus(t, true); Debug.Log("[AUTOTEST] message : " + t); };
+                _dirty = true;
+            }
+            if (_table != null && _table.GameStarted && _table.MyView != null && _screen != Screen.Game) SetScreen(Screen.Game, "", false);
+
+            if (_autoRole != null) AutoStep();
+            if (!_dirty) return;
+            _dirty = false;
+            Redraw();
+        }
+
+        private void SetScreen(Screen s, string message, bool error)
+        {
+            _screen = s;
+            _message = message ?? "";
+            _messageIsError = error;
+            _dirty = true;
+        }
+
+        // ================================================================ affichage
+
+        private void BuildCanvas()
+        {
+            var go = new GameObject("Accueil et salon", typeof(RectTransform));
+            go.transform.SetParent(transform, false);
+            _canvas = go.AddComponent<Canvas>();
+            _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            _canvas.sortingOrder = 10;
+            var scaler = go.AddComponent<UnityEngine.UI.CanvasScaler>();
+            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+            go.AddComponent<UnityEngine.UI.GraphicRaycaster>();
+            _panel = UiKit.Rect("Écran", go.transform);
+            UiKit.Stretch(_panel);
+        }
+
+        private void Redraw()
+        {
+            UiKit.Clear(_panel);
+            _codeField = null;
+            if (_screen == Screen.Game) { DrawGame(); return; }
+            _ui.SetVisible(false);
+
+            RectTransform box = UiKit.Panel("Cadre", _panel, UiKit.PanelColor);
+            UiKit.Anchor(box, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-440, -400), new Vector2(440, 400));
+            UiKit.Column(box, 14, 36);
+            TextMeshProUGUI title = UiKit.Text(box, "MELCHISEDEC", 64, UiKit.Ink, FontStyles.Bold);
+            title.alignment = TextAlignmentOptions.Center;
+            title.characterSpacing = 14;
+
+            switch (_screen)
+            {
+                case Screen.Home: DrawHome(box); break;
+                case Screen.Busy: Centered(box, "<color=#2b4f8f>" + _message + "</color>", 26); return;
+                case Screen.Lobby: DrawLobby(box); break;
+            }
+            _status = UiKit.Text(box, _message, 21, _messageIsError ? UiKit.Red : UiKit.Blue);
+            _status.alignment = TextAlignmentOptions.Center;
+        }
+
+        private static void Centered(Transform parent, string text, float size)
+        {
+            TextMeshProUGUI t = UiKit.Text(parent, text, size, UiKit.Ink);
+            t.alignment = TextAlignmentOptions.Center;
+        }
+
+        private void DrawHome(RectTransform box)
+        {
+            Centered(box, "<i>Jusqu'à 4 joueurs. L'un d'eux est possédé.</i>", 24);
+            UiKit.Button(box, "Créer une partie en ligne", () => _ = CreateGame(), true, true, 70, 26);
+            Centered(box, "<color=#6f6559>ou rejoindre avec le code d'un ami :</color>", 20);
+            GameObject field = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources());
+            field.transform.SetParent(box, false);
+            _codeField = field.GetComponent<TMP_InputField>();
+            _codeField.characterLimit = 12;
+            _codeField.characterValidation = TMP_InputField.CharacterValidation.Alphanumeric;
+            _codeField.textComponent.fontSize = 34;
+            _codeField.textComponent.alignment = TextAlignmentOptions.Center;
+            _codeField.textComponent.color = UiKit.Ink;
+            if (_codeField.placeholder is TextMeshProUGUI ph) { ph.text = "CODE"; ph.fontSize = 34; ph.alignment = TextAlignmentOptions.Center; }
+            field.GetComponent<UnityEngine.UI.Image>().color = UiKit.ButtonColor;
+            UiKit.InkOutline(field);
+            field.AddComponent<UnityEngine.UI.LayoutElement>().minHeight = 70;
+            UiKit.Button(box, "Rejoindre", () => _ = JoinGame(_codeField != null ? _codeField.text : ""), true, false, 62, 24);
+            UiKit.Button(box, "Test local (un seul PC, 4 sièges)", () => SceneManager.LoadScene(localTestScene), true, false, 54, 20);
+        }
+
+        private void DrawLobby(RectTransform box)
+        {
+            Centered(box, "Code de la partie", 22);
+            TextMeshProUGUI code = UiKit.Text(box, _code, 64, UiKit.Red, FontStyles.Bold);
+            code.alignment = TextAlignmentOptions.Center;
+            code.characterSpacing = 18;
+            Centered(box, "<color=#6f6559>Donne ce code à tes amis (2 à 4 joueurs).</color>", 20);
+
+            if (_table == null) { Centered(box, "Ouverture de la table…", 22); return; }
+            LobbyState lobby = _table.Lobby;
+            ulong me = NetworkManager.Singleton.LocalClientId;
+            var sb = new System.Text.StringBuilder();
+            foreach (LobbySeat s in lobby.seats)
+                sb.Append(s.clientId == (long)me ? "<b>► " : "• ").Append(s.label).Append(" — ").Append(LobbyState.ClassLabel(s.classId)).Append(s.clientId == (long)me ? "</b>" : "").Append('\n');
+            Centered(box, sb.ToString(), 24);
+
+            Centered(box, "Choisis ta classe (chacun la sienne) :", 21);
+            RectTransform row = UiKit.Rect("Classes", box);
+            UiKit.Row(row, 10).childForceExpandWidth = true;
+            row.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().minHeight = 64;
+            LobbySeat mine = lobby.SeatOf(me);
+            foreach (string id in GameAuthority.ClassIds)
+            {
+                string cls = id;
+                bool taken = lobby.ClassTaken(cls, me);
+                UiKit.Button(row, LobbyState.ClassLabel(cls), () => _table.RequestClass(cls), !taken, mine != null && mine.classId == cls, 64, 19)
+                    .GetComponent<UnityEngine.UI.LayoutElement>().flexibleWidth = 1;
+            }
+
+            if (NetworkManager.Singleton.IsServer)
+                UiKit.Button(box, lobby.CanStart ? "Lancer la partie" : "Lancer la partie (il faut 2 joueurs, chacun avec sa classe)", StartGame, lobby.CanStart, lobby.CanStart, 66, 24);
+            else Centered(box, "<color=#6f6559>L'hôte lancera la partie quand tout le monde sera prêt.</color>", 20);
+            UiKit.Button(box, "Quitter", () => _ = Leave("", false), true, false, 48, 20);
+        }
+
+        private void StartGame()
+        {
+            if (_table == null) return;
+            if (!_table.StartGame(out string error)) { _message = error; _messageIsError = true; _dirty = true; }
+            else Debug.Log("[AUTOTEST] partie lancée avec " + _table.Lobby.seats.Count + " joueurs");
+        }
+
+        private void DrawGame()
+        {
+            _ui.SetVisible(true);
+            LobbySeat mine = _table.Lobby.SeatOf(NetworkManager.Singleton.LocalClientId);
+            var seats = new GreyboxUI.SeatBarInfo
+            {
+                LocalSeats = false,
+                Subtitle = "En ligne · code " + _code + " · " + (mine != null ? mine.label : "") + " · " + _table.Lobby.seats.Count + " joueurs",
+            };
+            _ui.Render(_table.MyView, _table.MyLog, seats);
+            // Petit bouton pour quitter, dans le coin.
+            RectTransform corner = UiKit.Rect("Coin", _panel);
+            UiKit.Anchor(corner, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-230, -86), new Vector2(-22, -22));
+            UiKit.Column(corner, 0, 0);
+            UiKit.Button(corner, "Quitter la partie", () => _ = Leave("Tu as quitté la partie.", false), true, false, 56, 19);
+        }
+
+        // ================================================================ auto-test (deux instances)
+
+        private void ParseArgs()
+        {
+            string[] a = Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++)
+            {
+                if (a[i] == "-deck-autotest") _autoRole = a[i + 1];
+                else if (a[i] == "-deck-codefile") _codeFile = a[i + 1];
+                else if (a[i] == "-deck-class") _autoClass = a[i + 1];
+                else if (a[i] == "-deck-players") int.TryParse(a[i + 1], out _autoPlayers);
+            }
+        }
+
+        private void AutoStep()
+        {
+            if (_autoQuitAt > 0f)
+            {
+                if (Time.time > _autoQuitAt) Application.Quit(0);
+                return;
+            }
+            if (Time.time > _autoDeadline) { Debug.Log("[AUTOTEST] ÉCHEC : délai dépassé à l'écran " + _screen); Application.Quit(3); _autoQuitAt = Time.time + 1; return; }
+            if (_table == null || Time.time < _autoNext) return;
+            _autoNext = Time.time + 0.15f;
+            ulong me = NetworkManager.Singleton.LocalClientId;
+
+            if (!_table.GameStarted)
+            {
+                LobbySeat mine = _table.Lobby.SeatOf(me);
+                if (mine == null) return;
+                if (string.IsNullOrEmpty(mine.classId))
+                {
+                    string want = _autoClass ?? GameAuthority.ClassIds.FirstOrDefault(c => !_table.Lobby.ClassTaken(c, me));
+                    if (want != null) _table.RequestClass(want);
+                    _autoNext = Time.time + 1f;
+                    return;
+                }
+                if (NetworkManager.Singleton.IsServer && _table.Lobby.seats.Count >= _autoPlayers && _table.Lobby.CanStart) StartGame();
+                return;
+            }
+
+            PlayerView v = _table.MyView;
+            if (v == null) return;
+            CheckSecrets(v);
+            if (v.over)
+            {
+                Debug.Log("[AUTOTEST] FIN : " + v.winner + " · siège " + v.playerId + " (" + v.className + ")" + (v.isTraitor ? " · c'était moi le traître" : "") +
+                          " · intentions envoyées " + _autoSent + " · lignes de journal reçues " + _table.MyLog.Count +
+                          " · fuite de secret détectée : " + (_autoLeakSeen ? "OUI" : "non"));
+                _autoQuitAt = Time.time + (NetworkManager.Singleton.IsServer ? 6f : 2f);
+                return;
+            }
+            if (_viewVersion == _lastViewSeen && Time.time - _lastSendAt < 2f) return; // attendre la réponse de l'hôte
+            if (v.isTraitor) _ui.MarkRevealSeen(v.playerId);
+            PlayerIntent intent = new ViewBot(_autoSent * 7919 + v.playerId).Next(v);
+            if (intent == null) return;
+            _lastViewSeen = _viewVersion;
+            _lastSendAt = Time.time;
+            _autoSent++;
+            _table.Submit(intent);
+        }
+
+        /// <summary>Contrôle côté joueur : un loyal ne doit jamais voir de pouvoirs, d'objectifs ni l'annonce du traître.</summary>
+        private void CheckSecrets(PlayerView v)
+        {
+            if (v.isTraitor || v.over) return;
+            bool leak = v.powers.Count > 0 || v.traitorCharges > 0 || v.canUsePower
+                        || _table.MyLog.Any(l => l.text.Contains("Tu es le traître") || l.text.StartsWith("Objectif") || l.text.Contains("Le traître est"));
+            if (leak && !_autoLeakSeen) Debug.Log("[AUTOTEST] FUITE : un loyal voit une information du traître");
+            _autoLeakSeen |= leak;
+        }
+    }
+}
