@@ -1,0 +1,1001 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Rules.Arcana;
+
+namespace Deck.Rules.Flow
+{
+    /// Une partie entière, du tirage du possédé au combat final.
+    /// Usage : AddPlayer × N, Start(), puis Apply(intention) pour chaque geste d'un joueur ;
+    /// ViewFor(siège) donne ce que ce joueur a le droit de voir, Drain() le journal (à filtrer avec Visible).
+    /// Les règles (combat, votes, Dîme, boutique du possédé, combat final) sont celles du fil combat
+    /// (Deck.Rules.Arcana) : cette classe ne fait que les enchaîner.
+    public sealed class ArcanaGame
+    {
+        public readonly ArcanaCatalog Cat;
+        public readonly Rng Rng;
+        public readonly FlowOptions Opt;
+        public readonly ArcanaRun Run;
+
+        public FlowPhase Phase { get; private set; }
+        public int ChapterOrder { get; private set; }
+        public bool Started { get; private set; }
+        public readonly List<MapNode> Nodes = new List<MapNode>();
+        public int Current { get; private set; }
+        public ArcanaCombat Combat { get; private set; }
+        public bool Final { get; private set; }
+        /// Pour les tests et les captures : impose le possédé du début (-1 : tirage au sort).
+        public int ForcedPossessed = -1;
+
+        private const int BossId = ArcanaCombat.BossPlayerId;
+        private readonly List<FlowEvent> _events = new List<FlowEvent>();
+        private readonly ArcanaCombat _describer;
+        private int N => Run.Party.Count;
+        private ChapterDef Chapter => FlowContent.Chapters[Opt.Chapters[ChapterOrder]];
+        private bool LastChapter => ChapterOrder == Opt.Chapters.Count - 1;
+
+        // carte
+        private VoteSession _pathVote;
+        private List<int> _pathOptions = new List<int>();
+        private int[] _pathBallot = new int[0];
+        private int _secretNode = -1;
+        private int _fights;
+        // combat
+        private NodeKind _fightKind;
+        // souvenirs
+        private List<ArcanaCard>[] _offers = new List<ArcanaCard>[0];
+        private bool[] _rewardDone = new bool[0];
+        private int _lastGold;
+        private bool _thenHotel;
+        // événement
+        private VoteEvent _ev;
+        private VoteSession _evVote;
+        private int[] _evBallot = new int[0];
+        private bool _extraCast;
+        private int _evStage;
+        private bool _evSecret;
+        private readonly List<string> _evLines = new List<string>();
+        private readonly List<string> _usedEvents = new List<string>();
+        // hôtel
+        private sealed class ShopItem { public string Kind; public ArcanaCard Card; public Mention Mention; public int Price; public bool Sold; }
+        private int[] _hotelAction = new int[0];
+        private bool[] _hotelReady = new bool[0];
+        private List<ShopItem>[] _shop = new List<ShopItem>[0];
+        private bool _hotelBetween;
+        // tribunal
+        private Tribunal _trib;
+        private int[] _tribBallot = new int[0];
+        // compte rendu
+        private int _noticeId;
+        private string _noticeTitle = "";
+        private List<string> _noticeLines = new List<string>();
+
+        public ArcanaGame(ArcanaCatalog cat, ulong seed, FlowOptions opt = null)
+        {
+            Cat = cat; Rng = new Rng(seed); Opt = opt ?? FlowOptions.Full();
+            Run = new ArcanaRun(cat, Rng);
+            _describer = new ArcanaCombat(cat, new Rng(1));
+            Phase = FlowPhase.Map;
+        }
+
+        public void AddPlayer(string classId, string name = null)
+        {
+            if (Started) throw new InvalidOperationException("La partie a commencé.");
+            Run.AddPlayer(classId, name);
+        }
+
+        public void Start()
+        {
+            if (Started || N == 0) return;
+            Started = true;
+            foreach (HeroLoadout l in Run.Party) l.Gold = Opt.StartGold;
+            if (ForcedPossessed >= 0 && ForcedPossessed < N) Run.SetPossessed(ForcedPossessed); else Run.PickPossessed();
+            Say("possession", "Melchisédech est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
+            for (int i = 0; i < N; i++)
+                if (i != Run.Possessed) Say("possession", "L'un de vous a mangé. Ce n'est pas toi.", 1, i, "possession_loyal");
+            EnterChapter(0);
+        }
+
+        // ================= Journal =================
+
+        private void Say(string kind, string text, int vis = 0, int forPlayer = -1, string key = "")
+            => _events.Add(new FlowEvent { kind = kind, text = text ?? "", vis = vis, forPlayer = forPlayer, key = key ?? "" });
+
+        /// La voix off : l'écran joue la réplique « key » (les textes et les sons viennent du fil audio).
+        private void Narrate(string key) => Say("voix_off", "", 0, -1, key);
+
+        public List<FlowEvent> Drain()
+        {
+            var l = new List<FlowEvent>(_events);
+            _events.Clear();
+            return l;
+        }
+
+        public static bool Visible(FlowEvent e, int player) => e.vis == 0 || (e.vis == 1 && e.forPlayer == player);
+
+        private void Notice(string title, IEnumerable<string> lines)
+        {
+            _noticeId++;
+            _noticeTitle = title;
+            _noticeLines = lines.Where(s => !string.IsNullOrEmpty(s)).ToList();
+            foreach (string s in _noticeLines) Say("compte_rendu", s);
+        }
+
+        // ================= Carte du chapitre =================
+
+        private static readonly float[][] Rows =
+        {
+            new[] { 560f }, new[] { 380f, 720f }, new[] { 300f, 540f, 800f }, new[] { 400f, 700f }, new[] { 320f, 560f, 820f }, new[] { 560f }
+        };
+
+        private static readonly int[][] Links =
+        {
+            new[] { 0, 0, 1, 0 }, new[] { 0, 0, 1, 1 }, new[] { 1, 0, 2, 0 }, new[] { 1, 0, 2, 1 }, new[] { 1, 1, 2, 1 }, new[] { 1, 1, 2, 2 },
+            new[] { 2, 0, 3, 0 }, new[] { 2, 1, 3, 0 }, new[] { 2, 1, 3, 1 }, new[] { 2, 2, 3, 1 }, new[] { 3, 0, 4, 0 }, new[] { 3, 0, 4, 1 },
+            new[] { 3, 1, 4, 1 }, new[] { 3, 1, 4, 2 }, new[] { 4, 0, 5, 0 }, new[] { 4, 1, 5, 0 }, new[] { 4, 2, 5, 0 }
+        };
+
+        private void EnterChapter(int order)
+        {
+            ChapterOrder = order;
+            Run.Chapter = Opt.ChapterEncounters ? Opt.Chapters[order] + 1 : 0;
+            BuildMap();
+            _fights = 0;
+            Say("chapitre", Chapter.Name.ToUpperInvariant() + ". " + Chapter.Subtitle, 0, -1, "chapitre_" + Chapter.Id);
+            Narrate("chapitre_" + Chapter.Id);
+            BackToMap();
+        }
+
+        private void BuildMap()
+        {
+            Nodes.Clear();
+            var kinds = new List<NodeKind>[]
+            {
+                new List<NodeKind> { NodeKind.Start },
+                new List<NodeKind> { NodeKind.Combat, NodeKind.Combat },
+                new List<NodeKind> { NodeKind.Mystery, NodeKind.Combat, NodeKind.Hotel },
+                new List<NodeKind> { NodeKind.Elite, NodeKind.Mystery },
+                new List<NodeKind> { NodeKind.Hotel, NodeKind.Combat, NodeKind.Mystery },
+                new List<NodeKind> { NodeKind.Boss }
+            };
+            var ids = new int[6][];
+            for (int c = 0; c < 6; c++)
+            {
+                Rng.Shuffle(kinds[c]);
+                ids[c] = new int[Rows[c].Length];
+                for (int j = 0; j < Rows[c].Length; j++)
+                {
+                    ids[c][j] = Nodes.Count;
+                    Nodes.Add(new MapNode { Id = Nodes.Count, Column = c, Row = Rows[c][j], Kind = kinds[c][j] });
+                }
+            }
+            foreach (int[] l in Links) Nodes[ids[l[0]][l[1]]].Next.Add(ids[l[2]][l[3]]);
+            // la zone secrète : une étape cachée, juste avant le gardien
+            _secretNode = Nodes.Count;
+            var secret = new MapNode { Id = _secretNode, Column = 4, Row = 856f, Kind = NodeKind.Secret, Hidden = true };
+            secret.Next.Add(ids[5][0]);
+            Nodes.Add(secret);
+            foreach (int id in ids[4]) Nodes[id].Next.Add(_secretNode);
+            Current = ids[0][0];
+            Nodes[Current].Visited = true;
+        }
+
+        private void BackToMap()
+        {
+            Phase = FlowPhase.Map;
+            Combat = null; Final = false;
+            _pathOptions = Nodes[Current].Next.Where(id => !Nodes[id].Hidden).ToList();
+            _pathVote = new VoteSession(VoteMode.Public, _pathOptions.Count, Enumerable.Range(0, N), Run.Possessed);
+            _pathBallot = Enumerable.Repeat(-1, N).ToArray();
+        }
+
+        private bool VotePath(int p, int option)
+        {
+            if (_pathVote == null || !_pathVote.Cast(p, option)) return false;
+            _pathBallot[p] = option;
+            if (!_pathVote.Complete) return true;
+            VoteResult r = _pathVote.Resolve(Rng);
+            int distinct = _pathBallot.Distinct().Count();
+            if (r.Tie) { Say("vote", "Égalité. Le sort décide."); Narrate("vote_egalite"); }
+            else if (distinct > 1) Narrate("vote_desaccord");
+            int node = _pathOptions[r.Winner];
+            if (Nodes[node].Kind == NodeKind.Secret) Say("vote", "La table fait le détour.");
+            EnterNode(node);
+            return true;
+        }
+
+        private void EnterNode(int id)
+        {
+            Current = id;
+            MapNode n = Nodes[id];
+            n.Visited = true;
+            switch (n.Kind)
+            {
+                case NodeKind.Combat:
+                case NodeKind.Elite:
+                case NodeKind.Boss:
+                    StartCombat(n.Kind);
+                    break;
+                case NodeKind.Mystery:
+                    StartEvent(false);
+                    break;
+                case NodeKind.Secret:
+                    StartEvent(true);
+                    break;
+                case NodeKind.Hotel:
+                    StartHotel(false);
+                    break;
+                default:
+                    BackToMap();
+                    break;
+            }
+        }
+
+        // ================= Combat =================
+
+        private int HeroOf(int seat) => Final && Run.FinalSeats != null ? Run.FinalSeats[seat] : seat;
+
+        private int SeatOf(int who)
+        {
+            if (!Final || Run.FinalSeats == null) return who;
+            if (who == BossId) return Run.Possessed;
+            return Array.IndexOf(Run.FinalSeats, who);
+        }
+
+        private void StartCombat(NodeKind kind)
+        {
+            _fightKind = kind;
+            Phase = FlowPhase.Combat;
+            int ci = Opt.Chapters[ChapterOrder];
+            if (kind == NodeKind.Boss && LastChapter)
+            {
+                Combat = Run.StartFinal();
+                Final = Run.FinalSeats != null && Combat.Boss != null;
+                Narrate("combat_final");
+            }
+            else
+            {
+                string slot = kind == NodeKind.Boss ? "boss" : kind == NodeKind.Elite ? "elite" : (_fights == 0 ? "a" : "x");
+                Combat = Run.StartCombat(FlowContent.Encounter(Cat, ci, slot, Rng, Opt.ChapterEncounters));
+                Final = false;
+                if (Run.Objective != null && Run.Possessed >= 0)
+                    Say("objectif", "Ton objectif secret : " + Run.Objective.Name + ". " + Run.Objective.Text, 1, Run.Possessed);
+                if (kind == NodeKind.Boss) Narrate("gardien_" + Chapter.Id);
+            }
+            _fights++;
+            Pump();
+        }
+
+        private bool CombatIntent(FlowIntent it)
+        {
+            ArcanaCombat k = Combat;
+            if (k == null || k.Over) return false;
+            int hero = HeroOf(it.player);
+            bool ok = false;
+            switch (it.Kind)
+            {
+                case IntentKind.PlayCard: ok = hero != BossId && k.Play(hero, it.a, it.b, it.c); break;
+                case IntentKind.EndTurn: ok = hero != BossId && k.EndTurn(hero); break;
+                case IntentKind.UseVoice: ok = hero != BossId && it.a >= 0 && it.a <= (int)ShadowOp.Malefice && k.UseVoice(hero, (ShadowOp)it.a, it.b); break;
+                case IntentKind.BossPlay: ok = hero == BossId && k.BossPlayCard(it.a, it.b, it.c == 1); break;
+                case IntentKind.BossCommit: ok = hero == BossId && k.BossCommit(); break;
+            }
+            Pump();
+            return ok;
+        }
+
+        /// Fait jouer à la place de Melchisédech quand son joueur est absent (ou un robot).
+        public void AutoBoss()
+        {
+            if (Phase != FlowPhase.Combat || Combat == null || !Combat.Announcing) return;
+            ArcanaBot.PlayBoss(Combat, Rng);
+            if (Combat.Announcing) Combat.BossCommit();
+            Pump();
+        }
+
+        private void Pump()
+        {
+            ArcanaCombat k = Combat;
+            if (k == null) return;
+            foreach (ArcanaEvent e in k.Drain())
+            {
+                if (e.Visibility == Visibility.HostOnly) continue;
+                var fe = new FlowEvent
+                {
+                    kind = e.Kind.ToString(), text = e.Text ?? "", actor = e.Actor, target = e.Target, amount = e.Amount,
+                    card = e.Card ?? "", vfx = e.Vfx ?? ""
+                };
+                if (e.Visibility == Visibility.Private) { fe.vis = 1; fe.forPlayer = SeatOf(e.ForPlayer); }
+                _events.Add(fe);
+                switch (e.Kind)
+                {
+                    case AEvent.Downed: Narrate("heros_tombe"); break;
+                    case AEvent.GrandArcane: Narrate("grand_arcane"); break;
+                    case AEvent.RoundStarted: if (k.Round == 7) Narrate("combat_long"); break;
+                }
+            }
+            if (k.Over && Phase == FlowPhase.Combat) EndCombat();
+        }
+
+        private void EndCombat()
+        {
+            ArcanaCombat k = Combat;
+            bool wasBoss = _fightKind == NodeKind.Boss;
+            CombatReport rep = Run.AfterCombat(k);
+            if (k.Won && wasBoss && LastChapter && Run.Outcome == RunOutcome.None) Run.Outcome = RunOutcome.Table;
+            if (Run.Outcome != RunOutcome.None) { GameOver(); return; }
+            Narrate(wasBoss ? "gardien_vaincu" : "victoire");
+            if (rep.Gold > 0) Say("or", "Chacun ramasse " + rep.Gold + " pièces.");
+            if (rep.DimeGained > 0) Say("dime", "La Dîme monte de " + rep.DimeGained + ".");
+            if (rep.ObjectiveDone && Run.Possessed >= 0) Say("objectif", "Objectif réussi. La Dîme te revient.", 1, Run.Possessed);
+            _lastGold = rep.Gold;
+            StartReward(wasBoss && !LastChapter);
+        }
+
+        // ================= Souvenirs =================
+
+        private void StartReward(bool thenHotel)
+        {
+            Phase = FlowPhase.Reward;
+            _thenHotel = thenHotel;
+            _offers = new List<ArcanaCard>[N];
+            _rewardDone = new bool[N];
+            for (int i = 0; i < N; i++) _offers[i] = Run.Offers(i);
+        }
+
+        private bool RewardIntent(FlowIntent it)
+        {
+            int p = it.player;
+            if (_rewardDone[p]) return false;
+            if (it.Kind == IntentKind.TakeReward)
+            {
+                if (it.a < 0 || it.a >= _offers[p].Count) return false;
+                Run.Take(p, _offers[p][it.a]);
+            }
+            else if (it.Kind != IntentKind.SkipReward) return false;
+            _rewardDone[p] = true;
+            if (_rewardDone.All(d => d))
+            {
+                _lastGold = 0;
+                if (_thenHotel) StartHotel(true); else BackToMap();
+            }
+            return true;
+        }
+
+        // ================= Événements votés =================
+
+        private void StartEvent(bool secret)
+        {
+            Phase = FlowPhase.Event;
+            _evSecret = secret;
+            _evStage = 0;
+            _extraCast = false;
+            _evLines.Clear();
+            _evBallot = Enumerable.Repeat(-2, N).ToArray();
+            if (secret) _ev = FlowContent.SecretEvent(Chapter);
+            else
+            {
+                List<string> pool = Cat.Events.Keys.Where(id => !_usedEvents.Contains(id)).ToList();
+                if (pool.Count == 0) { _usedEvents.Clear(); pool = Cat.Events.Keys.ToList(); }
+                string id2 = pool[Rng.Next(pool.Count)];
+                _usedEvents.Add(id2);
+                _ev = Cat.Events[id2];
+                // l'indice de la zone secrète : il tombe au premier mystère du chapitre
+                MapNode s = _secretNode >= 0 ? Nodes[_secretNode] : null;
+                if (s != null && s.Hidden)
+                {
+                    s.Hidden = false;
+                    Say("indice", Chapter.SecretClue, 0, -1, "indice_" + Chapter.Id);
+                }
+            }
+            _evVote = _ev.Naming ? null : Run.OpenVote(_ev);
+            Say("evenement", _ev.Name + ". " + _ev.Text);
+            if (_ev.Vocal) Narrate("vote_ouvert");
+        }
+
+        private bool EventIntent(FlowIntent it)
+        {
+            int p = it.player;
+            if (_ev == null) return false;
+            if (_evStage == 1)
+            {
+                if (it.Kind != IntentKind.Hammer || p != Run.PendingHammer || it.b < 0 || it.b > 2) return false;
+                string line = Run.UseHammer(p, it.a, (SanctionKind)it.b);
+                if (line == null) return false;
+                _evLines.Add(line);
+                FinishEvent(-1);
+                return true;
+            }
+            if (it.Kind == IntentKind.ExtraBallot)
+            {
+                if (_evVote == null || _ev.Extra == null || p != Run.Possessed || _extraCast) return false;
+                if (!_evVote.CastExtra(p, _ev.ExtraCountsAs)) return false;
+                _extraCast = true;
+                return true;
+            }
+            if (it.Kind != IntentKind.VoteEvent) return false;
+            if (_ev.Naming)
+            {
+                if (it.a < -1 || it.a >= N || it.a == p) return false;
+                _evBallot[p] = it.a;
+                if (_evBallot.Any(b => b == -2)) return true;
+                var names = new Dictionary<int, int>();
+                for (int i = 0; i < N; i++) names[i] = _evBallot[i];
+                EventOutcome o = Run.ResolveNaming(_ev, names);
+                _evLines.AddRange(o.Lines);
+                if (o.Named.Count == 0) Narrate("vote_desaccord");
+                FinishEvent(-1);
+                return true;
+            }
+            if (!_evVote.Cast(p, it.a)) return false;
+            _evBallot[p] = it.a;
+            if (!_evVote.Complete) return true;
+            {
+                EventOutcome o = Run.ResolveEvent(_ev, _evVote);
+                VoteResult r = o.Vote;
+                bool pub = _ev.Mode == VoteMode.Public || _ev.Mode == VoteMode.Designate;
+                if (pub)
+                    for (int i = 0; i < N; i++)
+                        _evLines.Add(Run.Party[i].Name + " : " + (_ev.Mode == VoteMode.Designate ? Run.Party[_evBallot[i]].Name : _ev.Options[_evBallot[i]].Label) + ".");
+                else
+                {
+                    var parts = new List<string>();
+                    for (int i = 0; i < r.Tally.Length && i < _ev.Options.Count; i++) parts.Add(r.Tally[i] + " pour « " + _ev.Options[i].Label + " »");
+                    _evLines.Add("Dans l'urne : " + string.Join(", ", parts) + ".");
+                }
+                foreach (string s in o.Lines)
+                    if (!s.StartsWith("Vote à patte levée") && !s.StartsWith("Décompte :")) _evLines.Add(s);
+                if (o.Searched != null) _evLines.Add("Dans ses poches : " + string.Join(", ", o.Searched) + ".");
+                if (r.Tie) Narrate("vote_egalite");
+                else if (_ev.Mode == VoteMode.Unanimity && r.Winner != 0) Narrate("vote_desaccord");
+                else if (r.Tally.Count(t => t > 0) > 1) Narrate("vote_desaccord");
+                else Narrate("vote_unanime");
+                if (o.HammerPending)
+                {
+                    _evStage = 1;
+                    Say("evenement", Run.Party[Run.PendingHammer].Name + " tient le Marteau.");
+                    return true;
+                }
+                FinishEvent(r.Winner);
+            }
+            return true;
+        }
+
+        private void FinishEvent(int winner)
+        {
+            Notice(_ev.Name, _evLines);
+            bool dig = _evSecret && winner == 0;
+            _ev = null; _evVote = null;
+            if (dig) StartReward(false); else BackToMap();
+        }
+
+        // ================= Carole Hotel =================
+
+        private void StartHotel(bool between)
+        {
+            Phase = FlowPhase.Hotel;
+            _hotelBetween = between;
+            _hotelAction = Enumerable.Repeat(-1, N).ToArray();
+            _hotelReady = new bool[N];
+            _shop = new List<ShopItem>[N];
+            List<Mention> mentions = Cat.Mentions.Values.ToList();
+            for (int i = 0; i < N; i++)
+            {
+                Run.Rest(i); // la chambre et la soupe : soin pour tout le monde, puis chacun améliore une carte
+                var items = new List<ShopItem>();
+                foreach (ArcanaCard d in Run.Offers(i)) items.Add(new ShopItem { Kind = "carte", Card = d, Price = FlowContent.PriceOf(d) });
+                for (int m = 0; m < 2 && mentions.Count > 0; m++)
+                {
+                    Mention mm = mentions[Rng.Next(mentions.Count)];
+                    if (items.Any(x => x.Mention == mm)) continue;
+                    items.Add(new ShopItem { Kind = "mention", Mention = mm, Price = Cat.Balance.MentionPrice });
+                }
+                items.Add(new ShopItem { Kind = "retrait", Price = FlowContent.RemovePrice });
+                _shop[i] = items;
+            }
+            Say("hotel", between ? "Le Carole Hotel. La Taupe a gardé vos chambres." : "Le Carole Hotel. Une chambre, une soupe, un comptoir.");
+            Narrate("hotel");
+        }
+
+        private bool HotelIntent(FlowIntent it)
+        {
+            int p = it.player;
+            if (_hotelReady[p]) return false;
+            HeroLoadout l = Run.Party[p];
+            switch (it.Kind)
+            {
+                case IntentKind.HotelAction:
+                    // a = 1 : améliorer la carte b. (Le soin est donné à tout le monde en arrivant.)
+                    if (_hotelAction[p] >= 0 || it.a != 1) return false;
+                    if (it.b < 0 || it.b >= l.Deck.Count || !Run.Upgrade(p, it.b)) return false;
+                    _hotelAction[p] = it.a;
+                    return true;
+                case IntentKind.Buy:
+                    {
+                        if (it.a < 0 || it.a >= _shop[p].Count) return false;
+                        ShopItem item = _shop[p][it.a];
+                        if (item.Sold || l.Gold < item.Price) return false;
+                        if (item.Kind == "carte") { l.Gold -= item.Price; Run.Take(p, item.Card); }
+                        else if (item.Kind == "mention")
+                        {
+                            if (it.b < 0 || it.b >= l.Deck.Count || !Run.BuyMention(p, it.b, item.Mention.Id)) return false;
+                        }
+                        else
+                        {
+                            if (it.b < 0 || it.b >= l.Deck.Count || l.Deck.Count <= FlowContent.MinDeck) return false;
+                            l.Gold -= item.Price;
+                            l.Deck.RemoveAt(it.b);
+                        }
+                        item.Sold = true;
+                        return true;
+                    }
+                case IntentKind.HotelReady:
+                    _hotelReady[p] = true;
+                    if (_hotelReady.All(r => r))
+                    {
+                        if (Opt.Tribunal && Run.Possessed >= 0 && N >= 3 && (_hotelBetween || Opt.TribunalAtEveryHotel)) StartTribunal();
+                        else AfterHotel();
+                    }
+                    return true;
+            }
+            return false;
+        }
+
+        private void AfterHotel()
+        {
+            if (_hotelBetween) EnterChapter(ChapterOrder + 1); else BackToMap();
+        }
+
+        // ================= Tribunal =================
+
+        private void StartTribunal()
+        {
+            Phase = FlowPhase.Tribunal;
+            _trib = new Tribunal(Enumerable.Range(0, N));
+            _tribBallot = Enumerable.Repeat(-2, N).ToArray();
+            Say("tribunal", "Le tribunal. Dans la salle du petit-déjeuner, chacun glisse une fiche sous la porte : un nom, ou rien.");
+            Narrate("tribunal_ouvert");
+        }
+
+        private bool TribunalIntent(FlowIntent it)
+        {
+            int p = it.player;
+            if (it.Kind != IntentKind.Accuse || _trib == null || !_trib.Vote(p, it.a)) return false;
+            _tribBallot[p] = it.a;
+            if (!_trib.Complete) return true;
+            int before = Run.Possessed;
+            TribunalResult r = _trib.Resolve(Rng, Run.Possessed);
+            Run.ApplyVerdict(r);
+            var lines = new List<string>();
+            var parts = new List<string>();
+            for (int i = 0; i < N; i++) if (r.Tally[i] > 0) parts.Add(Run.Party[i].Name + " " + r.Tally[i]);
+            lines.Add("La Taupe compte au toucher. " + (parts.Count > 0 ? string.Join(", ", parts) + "." : "Aucun nom.") + (r.Abstentions > 0 ? " Fiches blanches : " + r.Abstentions + "." : ""));
+            if (!r.Convicted)
+            {
+                lines.Add("Pas de majorité. Personne n'est condamné.");
+                Narrate("tribunal_rien");
+            }
+            else if (r.WasPossessed)
+            {
+                lines.Add(Run.Party[r.Accused].Name + " portait Melchisédech. Il est délivré. La table souffle et se soigne.");
+                lines.Add("Mais Melchisédech ne part pas. Il est entré dans une autre âme.");
+                Narrate("tribunal_juste");
+                Say("delivrance", "Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.", 1, before, "delivrance");
+                if (Run.Possessed >= 0) Say("possession", "Melchisédech est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
+            }
+            else
+            {
+                lines.Add(Run.Party[r.Accused].Name + " n'avait rien mangé. Il reçoit l'Opprobre, et la Dîme monte.");
+                Narrate("tribunal_erreur");
+            }
+            _trib = null;
+            Notice("Le tribunal", lines);
+            AfterHotel();
+            return true;
+        }
+
+        // ================= Fin =================
+
+        private void GameOver()
+        {
+            Phase = FlowPhase.Over;
+            bool table = Run.Outcome == RunOutcome.Table;
+            Say("fin", table ? "Melchisédech tombe. Le Paradis se referme comme un livre." : "Les Restes sont tombés. Le pain est servi.", 0, -1, table ? "fin_restes" : "fin_melchisedech");
+            Narrate(table ? "fin_restes" : "fin_melchisedech");
+        }
+
+        // ================= Intentions =================
+
+        public bool Apply(FlowIntent it)
+        {
+            if (!Started || it == null || it.player < 0 || it.player >= N || Phase == FlowPhase.Over) return false;
+            if (it.Kind == IntentKind.SecretBuy) return SecretBuy(it.player, it.a);
+            switch (Phase)
+            {
+                case FlowPhase.Map: return it.Kind == IntentKind.VotePath && VotePath(it.player, it.a);
+                case FlowPhase.Combat: return CombatIntent(it);
+                case FlowPhase.Reward: return RewardIntent(it);
+                case FlowPhase.Event: return EventIntent(it);
+                case FlowPhase.Hotel: return HotelIntent(it);
+                case FlowPhase.Tribunal: return TribunalIntent(it);
+            }
+            return false;
+        }
+
+        private bool SecretBuy(int p, int index)
+        {
+            if (p != Run.Possessed || Phase == FlowPhase.Combat || Phase == FlowPhase.Over) return false;
+            List<PossessedBuy> all = Cat.Buys.Values.ToList();
+            if (index < 0 || index >= all.Count) return false;
+            if (!Run.Buy(p, all[index].Id)) return false;
+            Say("dime", "Tu paies : " + all[index].Name + ".", 1, p);
+            return true;
+        }
+
+        // ================= Vue par joueur =================
+
+        private static string Frame(ArcanaCard d)
+        {
+            if (d.Kind == CardKind.Malediction) return "malediction";
+            switch (d.ClassId)
+            {
+                case ArcanaContent.Crapaud: case ArcanaContent.Rat: case ArcanaContent.Hibou: case ArcanaContent.Serpent: return d.ClassId;
+                default: return "neutre";
+            }
+        }
+
+        private static string Glyph(string mainOp, CardKind kind)
+        {
+            switch (mainOp)
+            {
+                case "Damage": case "BurnExplode": return "epee";
+                case "Armor": case "DoubleArmor": case "GiveArmorEqual": return "bouclier";
+                case "Mark": case "DoubleMark": case "ConsumeMarks": case "Expose": return "oeil";
+                case "Heal": case "HealWoundedAny": case "Revive": return "coeur";
+                case "Draw": case "DrawNext": case "Relay": return "main";
+                case "Energy": case "EnergyNext": return "eclair";
+                case "Force": case "TempForce": case "TriggerBurn": return "flamme";
+                case "Weak": case "Sap": case "Decoction": return "goutte";
+                case "Taunt": return "couronne";
+                case "Thorns": case "TempThorns": return "croc";
+                case "AddCard": return "etoile";
+            }
+            switch (kind)
+            {
+                case CardKind.Attaque: return "epee";
+                case CardKind.Parade: return "bouclier";
+                case CardKind.Malediction: return "crane";
+                default: return "etoile";
+            }
+        }
+
+        private static string KindName(CardKind k)
+        {
+            switch (k)
+            {
+                case CardKind.Attaque: return "attaque";
+                case CardKind.Parade: return "parade";
+                case CardKind.Pouvoir: return "pouvoir";
+                default: return "malediction";
+            }
+        }
+
+        private CardV CardOf(CardInst c, int index)
+        {
+            ArcanaCard d = c.Def;
+            return new CardV
+            {
+                index = index, id = d.Id, name = c.Label, text = ArcanaText.Describe(_describer, null, c), cost = d.Cost,
+                aim = (int)d.Aim, kind = KindName(d.Kind), classId = Frame(d), rarity = d.Rarity.ToString().ToLowerInvariant(),
+                glyph = Glyph(d.Effects.Count > 0 ? d.Effects[0].Op.ToString() : "", d.Kind), up = c.Up, louche = d.Louche,
+                mention = c.Mention != null ? c.Mention.Name : "", upgradable = !c.Up && d.Kind != CardKind.Malediction
+            };
+        }
+
+        private CardV CardOf(ArcanaCard d, int index, int price = 0)
+        {
+            CardV v = CardOf(new CardInst { Def = d }, index);
+            v.price = price;
+            return v;
+        }
+
+        private static string IntentKindName(string op)
+        {
+            switch (op)
+            {
+                case "Attack": return "attaque";
+                case "AttackAll": return "attaque_tous";
+                case "Armor": return "armure";
+                case "Purge": return "purge";
+                case "HealAllies": return "soin";
+                case "Jam": return "encombre";
+                case "JamAll": return "encombre_tous";
+                case "Shadow": return "ombre";
+                case "Strengthen": return "renfort";
+                case "Stigma": return "stigmate";
+                case "Numb": return "engourdit";
+                case "Dissonance": return "dissonance";
+                default: return "inconnu";
+            }
+        }
+
+        private string NodeLabel(MapNode n)
+        {
+            switch (n.Kind)
+            {
+                case NodeKind.Start: return "DÉPART";
+                case NodeKind.Combat: return "COMBAT";
+                case NodeKind.Elite: return "ÉLITE";
+                case NodeKind.Mystery: return "MYSTÈRE";
+                case NodeKind.Hotel: return "CAROLE HOTEL";
+                case NodeKind.Boss: return LastChapter ? "LE TRÔNE" : "GARDIEN";
+                default: return Chapter.SecretName.ToUpperInvariant();
+            }
+        }
+
+        private string Music()
+        {
+            switch (Phase)
+            {
+                case FlowPhase.Combat:
+                    if (Final || (_fightKind == NodeKind.Boss && LastChapter)) return "final";
+                    return _fightKind == NodeKind.Boss ? "boss_" + Chapter.Id : _fightKind == NodeKind.Elite ? "elite" : "combat_" + Chapter.Id;
+                case FlowPhase.Event: return "evenement";
+                case FlowPhase.Hotel: return "hotel";
+                case FlowPhase.Tribunal: return "tribunal";
+                case FlowPhase.Over: return Run.Outcome == RunOutcome.Table ? "fin_restes" : "fin_melchisedech";
+                default: return "carte_" + Chapter.Id;
+            }
+        }
+
+        private bool SeatReady(int i)
+        {
+            switch (Phase)
+            {
+                case FlowPhase.Map: return _pathBallot.Length > i && _pathBallot[i] >= 0;
+                case FlowPhase.Reward: return _rewardDone.Length > i && _rewardDone[i];
+                case FlowPhase.Event:
+                    if (_evStage == 1) return i != Run.PendingHammer;
+                    return _evBallot.Length > i && _evBallot[i] != -2;
+                case FlowPhase.Hotel: return _hotelReady.Length > i && _hotelReady[i];
+                case FlowPhase.Tribunal: return _tribBallot.Length > i && _tribBallot[i] != -2;
+                case FlowPhase.Combat:
+                    {
+                        if (Combat == null) return false;
+                        int h = HeroOf(i);
+                        if (h == BossId) return !Combat.Announcing;
+                        HeroUnit u = Combat.Hero(h);
+                        return u == null || !u.Alive || u.Ended;
+                    }
+            }
+            return false;
+        }
+
+        public FlowView ViewFor(int seat)
+        {
+            var v = new FlowView
+            {
+                player = seat, phase = (int)Phase, playerCount = N, chapterOrder = ChapterOrder, chapterCount = Opt.Chapters.Count,
+                chapterId = Chapter.Id, chapterName = Chapter.Name, chapterSubtitle = Chapter.Subtitle, lastChapter = LastChapter,
+                dime = Run.DimeGauge, dimeMax = Opt.DimeMax, music = Music()
+            };
+            if (!Started || seat < 0 || seat >= N) return v;
+            HeroLoadout me = Run.Party[seat];
+            bool poss = seat == Run.Possessed;
+            v.possessed = poss; v.gold = me.Gold; v.hp = me.Hp; v.maxHp = Run.MaxHpOf(seat); v.classId = me.ClassId;
+            v.voiceChat = Phase == FlowPhase.Tribunal || (Phase == FlowPhase.Event && _ev != null && _ev.Vocal);
+            for (int i = 0; i < N; i++)
+            {
+                HeroLoadout l = Run.Party[i];
+                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i) });
+            }
+            for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
+            v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };
+
+            // la carte du chapitre (toujours envoyée : l'onglet CARTE s'ouvre à tout moment)
+            foreach (MapNode n in Nodes)
+            {
+                if (n.Hidden) continue;
+                bool pick = Phase == FlowPhase.Map && _pathOptions.Contains(n.Id);
+                var nv = new NodeV
+                {
+                    id = n.Id, column = n.Column, row = n.Row, kind = (int)n.Kind, label = NodeLabel(n),
+                    x = n.Kind == NodeKind.Secret ? 1668f : 220f + n.Column * 296f, y = n.Kind == NodeKind.Secret ? 876f : n.Row + 20f,
+                    state = n.Id == Current ? 2 : pick ? 3 : n.Visited ? 1 : 0
+                };
+                nv.next.AddRange(n.Next.Where(id => !Nodes[id].Hidden));
+                v.map.nodes.Add(nv);
+            }
+            MapNode sn = _secretNode >= 0 && _secretNode < Nodes.Count ? Nodes[_secretNode] : null;
+            v.map.secretRevealed = sn != null && !sn.Hidden;
+            v.map.secretName = v.map.secretRevealed ? Chapter.SecretName : "";
+            if (Phase == FlowPhase.Map)
+            {
+                v.map.options.AddRange(_pathOptions);
+                v.map.myVote = _pathBallot[seat];
+                for (int i = 0; i < N; i++)
+                    if (_pathBallot[i] >= 0) { v.map.votedCount++; v.map.ballots.Add(new BallotV { player = i, option = _pathBallot[i] }); }
+            }
+
+            if (Phase == FlowPhase.Combat && Combat != null) FillCombat(v, seat);
+            if (Phase == FlowPhase.Reward)
+            {
+                v.reward.done = _rewardDone[seat];
+                v.reward.goldGained = _lastGold;
+                if (!v.reward.done)
+                    for (int i = 0; i < _offers[seat].Count; i++) v.reward.offers.Add(CardOf(_offers[seat][i], i));
+            }
+            if (Phase == FlowPhase.Event && _ev != null) FillEvent(v, seat);
+            if (Phase == FlowPhase.Hotel)
+            {
+                v.hotel.action = _hotelAction[seat];
+                v.hotel.ready = _hotelReady[seat];
+                v.hotel.healAmount = Run.MaxHpOf(seat) * Cat.Balance.HotelHealPercent / 100;
+                for (int i = 0; i < _shop[seat].Count; i++)
+                {
+                    ShopItem s = _shop[seat][i];
+                    var sv = new ShopItemV { index = i, kind = s.Kind, price = s.Price, sold = s.Sold };
+                    if (s.Kind == "carte") { sv.id = s.Card.Id; sv.name = s.Card.Name; sv.card = CardOf(s.Card, i, s.Price); sv.text = sv.card.text; }
+                    else if (s.Kind == "mention") { sv.id = s.Mention.Id; sv.name = "Mention « " + s.Mention.Name + " »"; sv.text = s.Mention.Text; sv.needsCard = true; }
+                    else { sv.id = "retrait"; sv.name = "Oublier une carte"; sv.text = "Retire une carte de ton deck, pour de bon."; sv.needsCard = true; }
+                    v.hotel.shop.Add(sv);
+                }
+            }
+            if (Phase == FlowPhase.Tribunal)
+            {
+                v.tribunal.myVote = _tribBallot[seat];
+                v.tribunal.votedCount = _tribBallot.Count(b => b != -2);
+                for (int i = 0; i < N; i++)
+                    v.tribunal.candidates.Add(new OptionV { index = i, label = Run.Party[i].Name, text = Run.Party[i].ClassId, allowed = i != seat });
+            }
+            if (Phase == FlowPhase.Over)
+            {
+                bool table = Run.Outcome == RunOutcome.Table;
+                string who = Run.Possessed >= 0 ? Run.Party[Run.Possessed].Name : "Personne";
+                v.over = new OverV
+                {
+                    winner = table ? "restes" : "melchisedech",
+                    title = table ? "IL RESTE TOUJOURS UN RESTE" : "PRÊTRE POUR TOUJOURS",
+                    text = table
+                        ? "Melchisédech tombe. " + who + " est délivré. Le Paradis se referme comme un livre."
+                        : "Les Restes sont tombés. " + who + " portait Melchisédech. Il s'assoit. Le pain est servi.",
+                    possessedPlayer = Run.Possessed, chaptersCleared = ChapterOrder, exorcisms = Run.Exorcisms, wrongVerdicts = Run.WrongVerdicts
+                };
+            }
+
+            // ce que seul le possédé voit
+            if (poss && Phase != FlowPhase.Over)
+            {
+                SecretV s = v.secret;
+                s.active = true; s.dime = Run.Dime; s.canBuy = Phase != FlowPhase.Combat;
+                if (Run.Objective != null && Phase == FlowPhase.Combat) { s.objectiveName = Run.Objective.Name; s.objectiveText = Run.Objective.Text; }
+                List<PossessedBuy> open = Run.Shop();
+                int idx = 0;
+                foreach (PossessedBuy b in Cat.Buys.Values)
+                    s.shop.Add(new ShopItemV { index = idx++, kind = "secret", id = b.Id, name = b.Name, text = b.Text, price = b.Cost, sold = !open.Contains(b), secret = true });
+                foreach (string id in Run.Seals) s.seals.Add(Cat.Buys[id].Name);
+                foreach (string id in Run.Pending) s.pending.Add(Cat.Buys[id].Name);
+                s.finalNotes.AddRange(Run.FinalLoadout().Notes);
+            }
+            return v;
+        }
+
+        private void FillCombat(FlowView v, int seat)
+        {
+            ArcanaCombat k = Combat;
+            int hero = HeroOf(seat);
+            PlayerView pv = k.ViewFor(hero);
+            CombatV c = v.combat;
+            c.encounterId = k.Encounter != null ? k.Encounter.Id : "";
+            c.encounterName = k.Encounter != null ? k.Encounter.Name : "";
+            c.round = k.Round; c.final = Final; c.bossPlayer = Final ? Run.Possessed : -1; c.announcing = k.Announcing;
+            c.iAmBoss = hero == BossId; c.myHero = hero == BossId ? -1 : hero; c.maxEnergy = pv.EnergyMax;
+            foreach (HeroView h in pv.Heroes)
+            {
+                HeroUnit u = k.Hero(h.Id);
+                c.heroes.Add(new HeroV
+                {
+                    id = h.Id, player = SeatOf(h.Id), name = h.Name, classId = h.ClassId, hp = h.Hp, maxHp = h.MaxHp, armor = h.Armor, force = h.Force,
+                    alive = u != null && u.Alive, ended = h.Ended, taunt = u != null && u.Taunt, handCount = h.HandCount, drawCount = h.DrawCount,
+                    discardCount = h.DiscardCount, exhaustCount = h.ExhaustCount
+                });
+                if (h.Id != hero || h.Hand == null) continue;
+                c.energy = h.Energy;
+                for (int i = 0; i < h.Hand.Count; i++)
+                {
+                    CardView cv = h.Hand[i];
+                    ArcanaCard d = Cat.Cards[cv.Id];
+                    c.hand.Add(new CardV
+                    {
+                        index = i, id = cv.Id, name = cv.Name, text = cv.Text, cost = cv.Cost, playable = cv.Playable, aim = (int)cv.Aim,
+                        kind = KindName(cv.Kind), classId = Frame(d), rarity = cv.Rarity.ToString().ToLowerInvariant(), glyph = Glyph(cv.MainOp, cv.Kind),
+                        up = cv.Up, louche = d.Louche
+                    });
+                }
+                if (h.Possessed)
+                {
+                    c.voices = h.Voices;
+                    for (int i = 0; i < FlowContent.VoiceNames.Length; i++)
+                        c.voiceOptions.Add(new OptionV { index = i, label = FlowContent.VoiceNames[i], text = FlowContent.VoiceTexts[i], allowed = h.Voices > 0 });
+                }
+            }
+            foreach (FoeView f in pv.Foes)
+            {
+                var fv = new FoeV
+                {
+                    id = f.Id, foeId = f.FoeId, name = f.Name, hp = f.Hp, maxHp = f.MaxHp, armor = f.Armor, alive = f.Hp > 0, force = f.Force, weak = f.Weak,
+                    intentText = f.Intent ?? "", playedBySomeone = f.PlayedBySomeone
+                };
+                if (f.Marks != null) fv.marks.AddRange(f.Marks);
+                foreach (IntentView iv in f.Intents)
+                    fv.intents.Add(new IntentV { kind = iv.Hidden && iv.Text == "?" ? "inconnu" : IntentKindName(iv.Kind), value = iv.Amount, hits = iv.Hits, target = iv.Target, hidden = iv.Hidden, text = iv.Text ?? "" });
+                c.foes.Add(fv);
+            }
+            if (pv.Boss != null)
+            {
+                c.bossEnergy = pv.Boss.Energy; c.bossEnergyMax = pv.Boss.EnergyMax; c.bossHiddenLeft = pv.Boss.HiddenLeft;
+                c.bossDraw = pv.Boss.DrawCount; c.bossDiscard = pv.Boss.DiscardCount;
+                for (int i = 0; i < pv.Boss.Hand.Count; i++)
+                {
+                    BossCardView b = pv.Boss.Hand[i];
+                    c.bossHand.Add(new CardV
+                    {
+                        index = i, id = b.Id, name = b.Name, text = b.Text, cost = b.Cost, playable = b.Playable, aim = b.NeedsTarget ? 2 : 0,
+                        kind = "boss", classId = "malediction", rarity = "boss", glyph = BossGlyph(b.MainOp)
+                    });
+                }
+                c.bossNotes.AddRange(Run.FinalLoadout().Notes);
+            }
+        }
+
+        private static string BossGlyph(string op)
+        {
+            switch (op)
+            {
+                case "Attack": case "AttackAll": return "croc";
+                case "Armor": return "bouclier";
+                case "HealAllies": return "coeur";
+                case "Strengthen": return "flamme";
+                case "Stigma": case "Purge": case "Dissonance": return "crane";
+                case "Numb": return "goutte";
+                default: return "oeil";
+            }
+        }
+
+        private void FillEvent(FlowView v, int seat)
+        {
+            EventV e = v.evt;
+            e.id = _ev.Id; e.title = _ev.Name; e.text = _ev.Text; e.vocal = _ev.Vocal; e.discussSeconds = _ev.DiscussSeconds;
+            e.secretZone = _evSecret; e.stage = _evStage;
+            e.mode = _ev.Naming ? 5 : (int)_ev.Mode;
+            bool designate = _ev.Naming || _ev.Mode == VoteMode.Designate;
+            if (designate)
+            {
+                if (_ev.Options.Count > 0) e.text += " " + _ev.Options[0].Text;
+                for (int i = 0; i < N; i++)
+                    e.options.Add(new OptionV { index = i, label = Run.Party[i].Name, text = Run.Party[i].ClassId, allowed = !_ev.Naming || i != seat });
+                if (_ev.Naming) e.options.Add(new OptionV { index = -1, label = "Rien à déclarer", text = "" });
+            }
+            else
+                for (int i = 0; i < _ev.Options.Count; i++)
+                    e.options.Add(new OptionV { index = i, label = _ev.Options[i].Label, text = _ev.Options[i].Text });
+            e.myVote = _evBallot[seat];
+            e.votedCount = _evBallot.Count(b => b != -2);
+            bool pub = !_ev.Naming && (_ev.Mode == VoteMode.Public || _ev.Mode == VoteMode.Designate);
+            if (pub)
+                for (int i = 0; i < N; i++)
+                    if (_evBallot[i] != -2) e.ballots.Add(new BallotV { player = i, option = _evBallot[i] });
+            if (seat == Run.Possessed && _ev.Extra != null && _evStage == 0)
+            {
+                e.canExtra = !_extraCast; e.extraCast = _extraCast;
+                e.extraLabel = _ev.Extra.Label + " : " + _ev.Extra.Text;
+            }
+            if (_evStage == 1)
+            {
+                e.judge = Run.PendingHammer;
+                for (int i = 0; i < FlowContent.SanctionNames.Length; i++)
+                    e.sanctions.Add(new OptionV { index = i, label = FlowContent.SanctionNames[i], text = FlowContent.SanctionTexts[i] });
+            }
+        }
+    }
+}

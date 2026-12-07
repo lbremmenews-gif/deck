@@ -24,6 +24,8 @@ namespace Deck.Rules.Flow
         public int Current { get; private set; }
         public ArcanaCombat Combat { get; private set; }
         public bool Final { get; private set; }
+        /// Pour les tests et les captures : impose le possédé du début (-1 : tirage au sort).
+        public int ForcedPossessed = -1;
 
         private const int BossId = ArcanaCombat.BossPlayerId;
         private readonly List<FlowEvent> _events = new List<FlowEvent>();
@@ -87,7 +89,7 @@ namespace Deck.Rules.Flow
             if (Started || N == 0) return;
             Started = true;
             foreach (HeroLoadout l in Run.Party) l.Gold = Opt.StartGold;
-            Run.PickPossessed();
+            if (ForcedPossessed >= 0 && ForcedPossessed < N) Run.SetPossessed(ForcedPossessed); else Run.PickPossessed();
             Say("possession", "Melchisédech est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
             for (int i = 0; i < N; i++)
                 if (i != Run.Possessed) Say("possession", "L'un de vous a mangé. Ce n'est pas toi.", 1, i, "possession_loyal");

@@ -1,0 +1,368 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Rules.Flow;
+using FK = Deck.Rules.Flow.IntentKind;
+
+namespace Deck.Authority
+{
+    /// <summary>
+    /// L'hôte de la PARTIE COMPLÈTE : il fait tourner ArcanaGame (six chapitres, votes, Carole Hotel,
+    /// tribunal, combat final) et rend à chaque joueur sa vue privée.
+    /// Même forme que GameAuthority (Start, Submit, ViewFor) pour que le réseau et les écrans existants
+    /// continuent de marcher : les anciens champs de PlayerView sont remplis pour l'écran de combat,
+    /// et PlayerView.flow porte tout le reste (carte du chapitre, événements, hôtel, boutique, secrets du possédé,
+    /// main de Melchisédech). Aucune dépendance à Unity : testable seul (Prototype/AuthorityCheck).
+    /// </summary>
+    public sealed class ArcanaAuthority
+    {
+        /// <summary>Les classes, dans l'ordre des sièges par défaut.</summary>
+        public static readonly string[] ClassIds = { "rat", "crapaud", "hibou", "serpent" };
+
+        private readonly ArcanaGame _game;
+        private readonly List<int> _players = new List<int>();
+        private readonly Deck.Rules.Rng _botRng;
+
+        public ArcanaGame Game => _game;
+        public IReadOnlyList<int> Players => _players;
+
+        /// <summary>Accepte les anciens noms de classe (bouffon, guerrier, pretre, mage) comme les nouveaux.</summary>
+        public static string ToArcana(string classId)
+        {
+            switch ((classId ?? "").ToLowerInvariant())
+            {
+                case "bouffon": case "rat": return "rat";
+                case "guerrier": case "crapaud": return "crapaud";
+                case "pretre": case "hibou": return "hibou";
+                case "mage": case "serpent": return "serpent";
+                default: return "rat";
+            }
+        }
+
+        /// <summary>Le nom que les écrans existants attendent pour choisir l'illustration du héros.</summary>
+        public static string LegacyClass(string classId)
+        {
+            switch (classId)
+            {
+                case "rat": return "bouffon";
+                case "crapaud": return "guerrier";
+                case "hibou": return "pretre";
+                default: return "mage";
+            }
+        }
+
+        public static string HeroLabel(string classId)
+        {
+            switch (classId)
+            {
+                case "rat": return "Le Rat";
+                case "crapaud": return "Le Crapaud";
+                case "hibou": return "Le Hibou";
+                default: return "Le Serpent";
+            }
+        }
+
+        public ArcanaAuthority(ulong seed, IList<string> classIds, IList<string> names = null, bool full = true, int forcedPossessed = -1)
+        {
+            _game = new ArcanaGame(Deck.Rules.Arcana.ArcanaContent.Build(), seed, full ? FlowOptions.Full() : FlowOptions.Short()) { ForcedPossessed = forcedPossessed };
+            for (int i = 0; i < classIds.Count; i++)
+            {
+                string cls = ToArcana(classIds[i]);
+                string name = names != null && i < names.Count && !string.IsNullOrEmpty(names[i]) ? names[i] : HeroLabel(cls);
+                _game.AddPlayer(cls, name);
+                _players.Add(i);
+            }
+            _botRng = new Deck.Rules.Rng(seed * 2654435761UL + 17);
+        }
+
+        public static ArcanaAuthority NewGame(ulong seed, IList<string> classIds, IList<string> names = null, bool full = true, int forcedPossessed = -1)
+            => new ArcanaAuthority(seed, classIds, names, full, forcedPossessed);
+
+        public AuthorityUpdate Start()
+        {
+            _game.Start();
+            return Split(true, null, -1);
+        }
+
+        public AuthorityUpdate Submit(PlayerIntent intent)
+        {
+            if (intent == null || !_players.Contains(intent.playerId)) return Split(false, "Joueur inconnu.", intent?.playerId ?? -1);
+            bool ok;
+            try
+            {
+                FlowIntent fi = ToFlow(intent);
+                ok = fi != null && _game.Apply(fi);
+            }
+            catch (Exception e) { return Split(false, "Action refusée : " + e.Message, intent.playerId); }
+            return Split(ok, ok ? null : "Action refusée.", intent.playerId);
+        }
+
+        /// <summary>
+        /// Fait jouer un siège par le robot (siège vide, joueur absent). Renvoie null s'il n'a rien à faire.
+        /// Le robot ne regarde que la vue de ce siège.
+        /// </summary>
+        public AuthorityUpdate BotStep(int seat)
+        {
+            if (_game.Phase == FlowPhase.Over) return null;
+            FlowView v = _game.ViewFor(seat);
+            FlowIntent it = FlowBot.Act(v, _botRng);
+            if (it == null) return null;
+            bool ok = _game.Apply(it);
+            if (!ok && _game.Phase == FlowPhase.Combat)
+                ok = _game.Apply(FlowIntent.Of(seat, it.Kind == FK.BossPlay ? FK.BossCommit : FK.EndTurn));
+            if (!ok && _game.Phase == FlowPhase.Hotel) ok = _game.Apply(FlowIntent.Of(seat, FK.HotelReady));
+            return Split(ok, ok ? null : "Robot : action refusée.", seat);
+        }
+
+        /// <summary>Melchisédech joue seul son annonce (son joueur est absent ou trop lent).</summary>
+        public AuthorityUpdate AutoBoss()
+        {
+            _game.AutoBoss();
+            return Split(true, null, -1);
+        }
+
+        private FlowIntent ToFlow(PlayerIntent i)
+        {
+            int p = i.playerId;
+            switch (i.Kind)
+            {
+                case IntentKind.Flow: return FlowIntent.Of(p, (FK)i.a, i.b, i.c, i.d);
+                case IntentKind.PlayCard: return FlowIntent.Of(p, FK.PlayCard, i.a, i.b, i.c);
+                case IntentKind.EndTurn: return FlowIntent.Of(p, FK.EndTurn);
+                case IntentKind.TakeReward:
+                    {
+                        FlowView v = _game.ViewFor(p);
+                        int idx = string.IsNullOrEmpty(i.s1) ? i.a : v.reward.offers.FindIndex(o => o.id == i.s1);
+                        return idx < 0 ? null : FlowIntent.Of(p, FK.TakeReward, idx);
+                    }
+                case IntentKind.SkipReward: return FlowIntent.Of(p, FK.SkipReward);
+                case IntentKind.ChoosePath: return FlowIntent.Of(p, FK.VotePath, i.a);
+                case IntentKind.ChooseEvent:
+                    {
+                        FlowView v = _game.ViewFor(p);
+                        // Le Marteau, vu par l'ancien panneau à choix : index = 3 × joueur puni + sanction
+                        if (v.evt.stage == 1) return FlowIntent.Of(p, FK.Hammer, i.a / 3, i.a % 3);
+                        if (i.a == ExtraOption) return FlowIntent.Of(p, FK.ExtraBallot);
+                        return FlowIntent.Of(p, FK.VoteEvent, i.a);
+                    }
+                case IntentKind.ChooseCamp:
+                    // ancien panneau à choix : 0 = quitter l'hôtel, 1 + n = améliorer la carte n du deck
+                    return i.a <= 0 ? FlowIntent.Of(p, FK.HotelReady) : FlowIntent.Of(p, FK.HotelAction, 1, i.a - 1);
+                case IntentKind.UsePower: return FlowIntent.Of(p, FK.UseVoice, i.a, i.b);
+                case IntentKind.Vote: return FlowIntent.Of(p, FK.Accuse, i.a);
+                default: return null;
+            }
+        }
+
+        /// <summary>Dans l'ancien panneau à choix, l'option « bulletin en plus » du possédé.</summary>
+        public const int ExtraOption = 99;
+
+        private AuthorityUpdate Split(bool ok, string error, int fromPlayer)
+        {
+            var update = new AuthorityUpdate { Ok = ok, Error = error, FromPlayer = fromPlayer };
+            List<FlowEvent> events = _game.Drain();
+            foreach (int id in _players)
+            {
+                var lines = new List<EventLine>();
+                foreach (FlowEvent e in events)
+                {
+                    if (!ArcanaGame.Visible(e, id)) continue;
+                    lines.Add(new EventLine
+                    {
+                        kind = LegacyKind(e.kind), text = e.text, sourceId = e.actor, targetId = e.target, amount = e.amount,
+                        key = e.key, vfx = e.vfx, card = e.card
+                    });
+                }
+                update.EventsFor[id] = lines;
+            }
+            return update;
+        }
+
+        /// <summary>Les noms d'événements que l'écran de combat anime déjà.</summary>
+        private static string LegacyKind(string kind)
+        {
+            switch (kind)
+            {
+                case "ArmorGained": return "Blocked";
+                case "MarkApplied": return "Marked";
+                default: return kind;
+            }
+        }
+
+        // ---------------------------------------------------------------- vues
+
+        public static string PhaseLabel(FlowView f)
+        {
+            switch ((FlowPhase)f.phase)
+            {
+                case FlowPhase.Map: return "Carte du chapitre";
+                case FlowPhase.Combat: return f.combat.final ? "Combat final" : string.IsNullOrEmpty(f.combat.encounterName) ? "Combat" : f.combat.encounterName;
+                case FlowPhase.Reward: return "Souvenirs";
+                case FlowPhase.Event: return f.evt.title;
+                case FlowPhase.Hotel: return "Carole Hotel";
+                case FlowPhase.Tribunal: return "Le tribunal";
+                default: return "Fin";
+            }
+        }
+
+        private static string LegacyPhase(FlowPhase p)
+        {
+            switch (p)
+            {
+                case FlowPhase.Map: return "PathChoice";
+                case FlowPhase.Combat: return "Combat";
+                case FlowPhase.Reward: return "Reward";
+                case FlowPhase.Event: return "Event";
+                case FlowPhase.Hotel: return "Camp";
+                case FlowPhase.Tribunal: return "Vote";
+                default: return "Over";
+            }
+        }
+
+        public PlayerView ViewFor(int playerId)
+        {
+            FlowView f = _game.ViewFor(playerId);
+            var phase = (FlowPhase)f.phase;
+            var v = new PlayerView
+            {
+                playerId = playerId, hasFlow = true, flow = f, classId = f.classId, className = LegacyClass(f.classId),
+                phase = LegacyPhase(phase), phaseLabel = PhaseLabel(f), chapter = f.chapterOrder + 1, chapterName = f.chapterName,
+                corruption = f.dime, corruptionThreshold = f.dimeMax, over = phase == FlowPhase.Over,
+                winner = phase == FlowPhase.Over ? f.over.title + ". " + f.over.text : "",
+                isTraitor = f.possessed, hp = f.hp, maxHp = f.maxHp
+            };
+            foreach (SeatV s in f.seats)
+            {
+                v.seats.Add(new SeatView { playerId = s.player, className = LegacyClass(s.classId), ready = s.ready });
+                if (s.player == playerId) v.heroName = s.name;
+            }
+            foreach (CardV c in f.deck)
+                v.deck.Add(new DeckCardView { cardId = c.id, name = c.name, text = c.text, upgradable = c.upgradable, forgeable = c.upgradable });
+
+            if (phase == FlowPhase.Combat) FillCombat(v, f);
+            if (phase == FlowPhase.Reward)
+            {
+                v.rewardPending = !f.reward.done;
+                foreach (CardV c in f.reward.offers)
+                    v.rewardOffers.Add(new OfferView { cardId = c.id, name = c.name, text = c.text, cost = c.cost, cardClass = c.classId, cardType = TypeLabel(c.kind), picto = c.glyph });
+            }
+            if (phase == FlowPhase.Map)
+            {
+                v.pathPending = f.map.myVote < 0;
+                for (int i = 0; i < f.map.options.Count; i++)
+                {
+                    NodeV n = f.map.nodes.FirstOrDefault(x => x.id == f.map.options[i]);
+                    v.pathOptions.Add(new OptionView { index = i, label = n != null ? n.label : "?", text = "" });
+                }
+            }
+            if (phase == FlowPhase.Event)
+            {
+                EventV e = f.evt;
+                v.eventTitle = e.title; v.eventText = e.text;
+                if (e.stage == 1)
+                {
+                    v.eventPending = e.judge == playerId;
+                    v.eventText = e.judge == playerId ? "Tu tiens le Marteau. Qui frappes-tu, et comment ?" : "Le Marteau est levé. Tout le monde recule d'un pas.";
+                    if (e.judge == playerId)
+                        foreach (SeatV s in f.seats)
+                        {
+                            if (s.player == playerId) continue;
+                            foreach (OptionV k in e.sanctions)
+                                v.eventOptions.Add(new OptionView { index = s.player * 3 + k.index, label = k.label + " : " + s.name, text = k.text });
+                        }
+                }
+                else
+                {
+                    v.eventPending = e.myVote == -2;
+                    foreach (OptionV o in e.options) v.eventOptions.Add(new OptionView { index = o.index, label = o.label, text = o.text, allowed = o.allowed });
+                    if (e.canExtra) v.eventOptions.Add(new OptionView { index = ExtraOption, label = "Bulletin en plus", text = e.extraLabel });
+                }
+            }
+            if (phase == FlowPhase.Hotel)
+            {
+                v.campPending = !f.hotel.ready;
+                v.campOptions.Add(new OptionView { index = 0, label = "Quitter l'hôtel", text = "Tu as dormi : +" + f.hotel.healAmount + " PV." });
+                if (f.hotel.action < 0)
+                    foreach (CardV c in f.deck)
+                        if (c.upgradable) v.campOptions.Add(new OptionView { index = 1 + c.index, label = "Améliorer " + c.name, text = c.text });
+            }
+            if (phase == FlowPhase.Tribunal)
+            {
+                v.votePending = f.tribunal.myVote == -2;
+                foreach (OptionV o in f.tribunal.candidates)
+                    if (o.allowed) v.voteCandidates.Add(new OptionView { index = o.index, label = o.label, text = "" });
+                v.voteCandidates.Add(new OptionView { index = -1, label = "Fiche blanche", text = "Tu n'accuses personne." });
+            }
+            return v;
+        }
+
+        private static string TypeLabel(string kind)
+        {
+            switch (kind)
+            {
+                case "attaque": return "Attaque";
+                case "parade": return "Parade";
+                case "pouvoir": return "Pouvoir";
+                case "boss": return "Melchisédech";
+                default: return "Malédiction";
+            }
+        }
+
+        private static void FillCombat(PlayerView v, FlowView f)
+        {
+            CombatV c = f.combat;
+            v.round = c.round; v.myUnitId = c.myHero; v.energy = c.iAmBoss ? c.bossEnergy : c.energy; v.maxEnergy = c.iAmBoss ? c.bossEnergyMax : c.maxEnergy;
+            List<int> foeIds = c.foes.Where(x => x.alive).Select(x => x.id).ToList();
+            List<int> heroIds = c.heroes.Where(x => x.alive).Select(x => x.id).ToList();
+            foreach (HeroV h in c.heroes)
+            {
+                v.heroes.Add(new UnitView
+                {
+                    id = h.id, playerId = h.player, name = h.name, hp = h.hp, maxHp = h.maxHp, block = h.armor, alive = h.alive, taunting = h.taunt,
+                    endedTurn = h.ended, defId = LegacyClass(h.classId)
+                });
+                if (h.id != c.myHero) continue;
+                v.drawCount = h.drawCount; v.discardCount = h.discardCount; v.endedTurn = h.ended; v.downed = !h.alive;
+            }
+            if (c.iAmBoss) { v.drawCount = c.bossDraw; v.discardCount = c.bossDiscard; v.endedTurn = !c.announcing; }
+            foreach (FoeV m in c.foes)
+            {
+                var u = new UnitView
+                {
+                    id = m.id, name = m.name, hp = m.hp, maxHp = m.maxHp, block = m.armor, marks = m.marks.Sum(), alive = m.alive, intent = m.intentText, defId = m.foeId
+                };
+                if (m.alive && m.intents.Count > 0)
+                {
+                    IntentV it = m.intents[0];
+                    u.intentValue = it.value; u.intentHits = it.hits; u.intentTarget = it.target;
+                    switch (it.kind)
+                    {
+                        case "attaque": u.intentKind = "attaque"; break;
+                        case "attaque_tous": u.intentKind = "attaque"; u.intentAll = true; break;
+                        case "armure": u.intentKind = "defense"; break;
+                        case "renfort": case "soin": u.intentKind = "bonus"; break;
+                        case "inconnu": u.intentKind = "inconnue"; u.intentValue = 0; break;
+                        default: u.intentKind = "malus"; break;
+                    }
+                }
+                v.monsters.Add(u);
+            }
+            foreach (CardV card in c.iAmBoss ? c.bossHand : c.hand)
+            {
+                var cv = new CardView
+                {
+                    instanceId = card.index, cardId = card.id, name = card.name, text = card.text, cost = card.cost, playable = card.playable,
+                    targetKind = card.aim == 0 ? 0 : card.aim == 1 ? 1 : 2, cardClass = card.classId, cardType = TypeLabel(card.kind), picto = card.glyph
+                };
+                if (c.iAmBoss) { if (card.aim != 0) cv.validTargets.AddRange(heroIds); }
+                else if (card.aim == 1) cv.validTargets.AddRange(foeIds);
+                else if (card.aim == 2) cv.validTargets.AddRange(c.heroes.Select(x => x.id));
+                else if (card.aim == 3) cv.validTargets.AddRange(c.heroes.Where(x => x.id != c.myHero).Select(x => x.id));
+                v.hand.Add(cv);
+            }
+            v.traitorCharges = c.voices;
+            v.canUsePower = c.voices > 0 && !c.announcing;
+            foreach (OptionV o in c.voiceOptions) v.powers.Add(new OptionView { index = o.index, label = o.label, text = o.text, allowed = o.allowed });
+        }
+    }
+}

@@ -144,6 +144,13 @@ namespace Deck.Authority
         public int traitorCharges;
         public bool canUsePower;
         public List<OptionView> powers = new List<OptionView>();
+
+        // Partie complète (ArcanaAuthority) : tout le déroulé, filtré pour ce joueur.
+        // Les champs ci-dessus restent remplis pour l'écran de combat ; les nouveaux écrans lisent flow.
+        public bool hasFlow;
+        public string heroName = "";
+        public string classId = "";
+        public Deck.Rules.Flow.FlowView flow = new Deck.Rules.Flow.FlowView();
     }
 
     [Serializable]
@@ -155,6 +162,10 @@ namespace Deck.Authority
         public int sourceId = -1;
         public int targetId = -1;
         public int amount;
+        // Partie complète : clé de voix off ou de cinématique, effet visuel, carte jouée.
+        public string key = "";
+        public string vfx = "";
+        public string card = "";
     }
 
     [Serializable]

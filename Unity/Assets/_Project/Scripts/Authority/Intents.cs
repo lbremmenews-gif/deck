@@ -14,7 +14,10 @@ namespace Deck.Authority
         ChooseEvent = 6,    // A = index de l'option
         ChooseCamp = 7,     // A = CampChoice, S1 = carte à forger
         UsePower = 8,       // A = ShadowKind, B = héros visé (unité), C = monstre (Murmure)
-        Vote = 9            // A = joueur soupçonné
+        Vote = 9,           // A = joueur soupçonné (-1 : fiche blanche)
+        /// Partie complète (ArcanaAuthority) : une intention du déroulé, telle quelle.
+        /// A = Deck.Rules.Flow.IntentKind, B, C, D = ses paramètres a, b, c.
+        Flow = 10
     }
 
     [Serializable]
@@ -25,6 +28,7 @@ namespace Deck.Authority
         public int a = -1;
         public int b = -1;
         public int c = -1;
+        public int d = -1;
         public string s1 = "";
         public string s2 = "";
 
@@ -32,5 +36,9 @@ namespace Deck.Authority
 
         public static PlayerIntent Of(int playerId, IntentKind kind, int a = -1, int b = -1, int c = -1, string s1 = "", string s2 = "")
             => new PlayerIntent { playerId = playerId, kind = (int)kind, a = a, b = b, c = c, s1 = s1 ?? "", s2 = s2 ?? "" };
+
+        /// Une intention du déroulé complet (vote, hôtel, boutique, Marteau, Melchisédech…).
+        public static PlayerIntent Flow(int playerId, Deck.Rules.Flow.IntentKind kind, int a = -1, int b = -1, int c = -1)
+            => new PlayerIntent { playerId = playerId, kind = (int)IntentKind.Flow, a = (int)kind, b = a, c = b, d = c };
     }
 }
