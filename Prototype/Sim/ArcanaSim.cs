@@ -176,12 +176,13 @@ namespace Deck.Sim
                             ArcanaCard pick = ArcanaBot.PickReward(run.Offers(i), run.Party[i], i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
                             if (pick != null) run.Take(i, pick);
                         }
-                        // Le Fez : une fois par partie, après le deuxième combat. FEZ=table|boss force le camp du porteur, FEZ=0 le retire.
+                        // Le Fez : une fois par partie, après le deuxième combat. Les robots coiffent le possédé une fois sur deux (il plaide pour lui, la table n'en sait rien).
+                        // FEZ=table|boss force le camp du porteur au combat final, FEZ=0 retire l'événement, FEZ=hasard coiffe n'importe qui.
                         string fezMode = Environment.GetEnvironmentVariable("FEZ");
                         if (run.Fez < 0 && run.Possessed >= 0 && fezMode != "0" && (step == "choeur" || step == "ch1_b"))
                         {
                             int[] loyal = Enumerable.Range(0, players).Where(i => i != run.Possessed).ToArray();
-                            run.Fez = fezMode == "boss" ? run.Possessed : fezMode == "table" ? loyal[rng.Next(loyal.Length)] : rng.Next(players);
+                            run.Fez = fezMode == "boss" ? run.Possessed : fezMode == "table" ? loyal[rng.Next(loyal.Length)] : fezMode == "hasard" ? rng.Next(players) : rng.Next(100) < 50 ? run.Possessed : loyal[rng.Next(loyal.Length)];
                         }
                         // Les souvenirs interdits tombent tard : après Gabriel (partie courte) ou le boss du chapitre IV.
                         if ((step == "lune" || step == "ch4_boss") && Environment.GetEnvironmentVariable("INTERDITS") != "0")
@@ -273,6 +274,7 @@ namespace Deck.Sim
                 + ",\"throneBelow\":" + b.ThroneBelowPercent + ",\"throneCard\":" + Q(b.ThroneCard) + ",\"throneCards\":" + b.ThroneCards + ",\"sealFlesh\":" + b.SealFleshPercent + ",\"sealWrath\":" + b.SealWrathForce
                 + ",\"sealEscort\":" + Q(b.SealThroneEscort) + ",\"blessHp\":" + b.BlessHpPercent + ",\"sharpen\":" + b.SharpenForce + ",\"reinforce\":" + Q(b.ReinforceFoe) + ",\"crownHp\":" + b.CrownHpPercent + ",\"crownArmor\":" + b.CrownArmor
                 + ",\"dimeCombat\":" + b.DimePerCombat + ",\"dimeObjective\":" + b.DimePerObjective + ",\"dimeWrong\":" + b.DimeWrongVerdict + ",\"inheritDiv\":" + b.DimeInheritDivisor + ",\"hostHp\":{" + string.Join(",", b.FinalHostHpPercent.Select(kv => "\"" + kv.Key + "\":" + kv.Value)) + "}"
+                + ",\"fez\":{\"tableEnergy\":" + b.FezTableEnergy + ",\"tableDraw\":" + b.FezTableDraw + ",\"tableHeal\":" + b.FezTableHeal + ",\"bossCard\":" + Q(b.FezBossCard) + ",\"bossCards\":" + b.FezBossCards + ",\"bossEnergy\":" + b.FezBossEnergy + ",\"bossHp\":" + b.FezBossHpPercent + "}"
                 + ",\"slow\":" + b.ObjectiveSlowRounds + ",\"slowBoss\":" + b.ObjectiveSlowRoundsBoss + ",\"bleed\":" + b.ObjectiveBleedPercent + "},");
             sb.Append("\"bossCards\":{" + string.Join(",", cat.BossCards.Values.Select(c =>
                 Q(c.Id) + ":{\"id\":" + Q(c.Id) + ",\"name\":" + Q(c.Name) + ",\"text\":" + Q(c.Text) + ",\"cost\":" + c.Cost + ",\"target\":" + J(c.NeedsTarget) + ",\"exhaust\":" + J(c.Exhaust)

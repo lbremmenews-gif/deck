@@ -209,6 +209,7 @@ Demande de Loïc : des événements où le vocal s'active, pour que la table dis
 | **La Fouille** | Désigner | Le deck entier du désigné est montré à toute la table. | Les cartes louches se voient. Un innocent en a parfois une aussi. |
 | **Le Guichet** | Secret | Chacun écrit un nom ou « rien à déclarer ». Nommé deux fois : une malédiction, et la Dîme baisse d'un cran si c'était le possédé, monte d'un cran sinon. | Une répétition du tribunal, avec un vrai prix. |
 | **Le Tour de Garde** | Désigner | Le vote de confiance (ci-dessous). | |
+| **Le Fez** | Désigner | Une seule fois par partie (ci-dessous). La table coiffe un joueur, qui garde le fez jusqu'au combat final. | S'il le porte encore en tenant Melchisédech, le fez travaille pour lui. |
 
 ### Le vote de confiance : Le Tour de Garde
 
@@ -218,7 +219,26 @@ La nuit tombe, il faut que quelqu'un veille. La table désigne le veilleur. Les 
 
 Si le veilleur était le possédé, il a ouvert la porte : au combat suivant, les anges ont 15 % de PV et 1 Force de plus. La table lit alors « Quelqu'un a payé la Dîme », la même phrase que pour un achat ordinaire du possédé (section 10). Le malus est donc réel, mais il ne prouve rien : le possédé aurait pu payer ce renfort de sa poche, veilleur ou pas.
 
-Les dix événements codés sont dans `Catalog.Events` : balance, arc, champ, trou, gamelle, guichet, marteau, onction, garde, fouille. Les textes sont à habiller par le fil lore (`Docs/LORE_TEXTES.md`). Le code est `VoteSession` (`ArcanaVote.cs`) et `ArcanaRun.OpenVote / ResolveEvent / ResolveNaming / UseHammer` (`ArcanaEvents.cs`).
+### L'événement unique : Le Fez
+
+Demande de Loïc : un événement aléatoire unique, le chapeau de fez. Les joueurs doivent le donner à l'un d'eux. Si c'est un allié, la table est aidée au combat final ; si c'est le traître, il reçoit des cartes ou des bonus pour le combat final.
+
+Un portemanteau au milieu du chemin, un fez rouge à gland noir, une étiquette : « Ne se prête pas. Ne se rend pas. » Le micro s'ouvre une minute, puis chacun désigne celui qui le portera. En cas d'égalité, la courte paille tranche.
+
+- **Une seule fois par partie.** `VoteEvent.Unique` ; le déroulé demande `run.CanOffer(ev)` avant de le tirer.
+- **Rien ne se passe sur le moment.** La table lit la même phrase quel que soit le camp du porteur, et rien ne bouge : ni PV, ni Dîme, ni renfort des anges. Le fez ne dévoile donc personne.
+- **Le fez ne change pas de tête, la possession si.** C'est le camp du porteur *au moment du combat final* qui compte. Un possédé coiffé puis démasqué au tribunal redevient loyal, et son fez sert la table. Un loyal coiffé sur qui la possession retombe emporte le fez en face. Le porteur devient l'enjeu des tribunaux qui suivent.
+
+| Au combat final, le porteur est | Effet | Poids mesuré (robots) |
+|---|---|---|
+| **À la table** (loyal) | Chaque héros commence avec 1 énergie et 1 carte de plus au premier tour. Le porteur lit les cartes que Melchisédech pose face cachée, comme le Hibou. | La table gagne le combat final 8 fois de plus sur 100. |
+| **Sur la chaise haute** (possédé) | Melchisédech a 20 % de PV en plus, 1 énergie de plus au premier tour, et 2 cartes « La Poignée de Main » dans son deck (coût 1 : chaque héros a 1 énergie de moins à son prochain tour ; Mue). | La table gagne le combat final 14 fois de moins sur 100. |
+
+Le mauvais côté pèse plus lourd, exprès : trois joueurs sur quatre sont loyaux, donc coiffer au hasard est le plus souvent un bon pari, et il faut que l'erreur coûte assez pour que la discussion vaille la peine. À l'entrée dans la Salle du Trône, le fez est révélé avec les autres bonus : « la table l'a posé sur la tête du possédé », ou « il est resté loyal ».
+
+Réglages : `Balance.FezTableEnergy`, `FezTableDraw`, `FezTableHeal`, `FezBossCard`, `FezBossCards`, `FezBossEnergy`, `FezBossHpPercent`. Le porteur est dans `run.Fez` (index du joueur, −1 si personne).
+
+Les onze événements codés sont dans `Catalog.Events` : balance, arc, champ, trou, gamelle, guichet, marteau, onction, garde, fouille, fez. Les textes sont à habiller par le fil lore (`Docs/LORE_TEXTES.md`). Le code est `VoteSession` (`ArcanaVote.cs`) et `ArcanaRun.OpenVote / ResolveEvent / ResolveNaming / UseHammer` (`ArcanaEvents.cs`).
 
 ## 9. Le tribunal
 
@@ -311,6 +331,7 @@ C'est ce qui garde la lecture d'intentions de Slay the Spire, avec un joueur en 
 | Le Pain | 2 | Récupère 60 PV. Mue. | 1 |
 | Les Roues du Trône | 2 | 8 dégâts à tous, deux fois. | ajoutées à mi-combat |
 | Sans Père ni Mère | 2 | Efface tous les Présages. Mue. | « Pour toujours » seulement |
+| La Poignée de Main | 1 | Chaque héros a 1 énergie de moins à son prochain tour. Mue. | 2, seulement s'il porte le Fez |
 
 **À la moitié de ses PV, les roues du Trône tournent** : il gagne 1 énergie par tour et deux cartes « Les Roues du Trône ». (Le lore : on frappe les vêtements de l'enfant, jamais l'enfant.)
 
@@ -322,6 +343,9 @@ C'est ce qui garde la lecture d'intentions de Slay the Spire, avec un joueur en 
 | **Pour toujours** | Le possédé du début l'est encore et n'a jamais été démasqué. | +1 Force, et la carte « Sans Père ni Mère ». |
 | **Sceaux** | Achetés avec la Dîme. | Voir section 10. |
 | **Dîme restante** | Ce qu'il n'a pas dépensé. | +1 % de PV par Dîme. |
+| **Le Fez** | La table l'a posé sur sa tête et il le porte encore (section 8). | +20 % de PV, 1 énergie de plus au premier tour, 2 cartes « La Poignée de Main ». |
+
+La table peut elle aussi entrer avec un bonus : si le porteur du Fez est resté loyal, chaque héros commence avec 1 énergie et 1 carte de plus, et le porteur lit les cartes face cachée.
 
 Démasquer le possédé affaiblit donc directement le combat final. Sur 773 combats finaux simulés (partie courte) :
 
@@ -564,6 +588,8 @@ Avec un possédé, la table arrive au combat final 87 fois sur 100 et le gagne 6
 
 Ces chiffres dépendent du nombre de repos : avec un seul repos par chapitre, la table sans possédé ne gagne plus que 29 fois sur 100. Si la carte du chapitre change, il faut re-régler les tables `ChapterHp` et `ChapterDamage`.
 
+**Avec le Fez** (les robots coiffent le possédé une fois sur deux, pour imiter un possédé qui plaide sa cause) : la table gagne 62 parties courtes sur 100 et 55 parties complètes sur 100, contre 59 et 52 sans l'événement. Le Fez penche un peu vers la table parce qu'un possédé coiffé puis démasqué laisse son fez à la table. Mesure du poids seul : `FEZ=table` ou `FEZ=boss` force le camp du porteur, `FEZ=0` retire l'événement.
+
 Ce qui reste à régler :
 - Les possédés se valent à peu près, grâce à un réglage : au combat final, la table joue sans la classe du possédé, et sans le Rat il lui manque son meilleur frappeur. Melchisédech a donc 26 % de PV en moins quand c'est le Rat qui le tient, et 5 % de plus quand c'est le Serpent (`FinalHostHpPercent`). Possédé fixe et jamais démasqué, la table gagne le combat final : Crapaud 56 %, Rat 50 %, Hibou 55 %, Serpent 53 %.
 - Les robots votent mal au tribunal (un tiers de condamnations d'innocents dans la partie longue). Des joueurs feront mieux, ce qui aidera la table.
@@ -579,6 +605,7 @@ Pour relancer : `dotnet run --project Prototype/Sim -- arcanes tout 1000` (parti
 - `ArcanaRun` : souvenirs proposés, repos, amélioration, mention, verdict du tribunal, argent, Dîme et boutique du possédé (`Shop`, `Buy`), objectif secret (`Objective`), issue de la partie (`Outcome`).
 - Combat final : `run.StartFinal()`. `run.FinalSeats[siège]` donne l'identifiant du héros dans le combat, ou `ArcanaCombat.BossPlayerId` pour celui qui tient Melchisédech. Tant que `k.Announcing` est vrai, lui seul joue : `k.BossPlayCard(carte en main, héros visé, face cachée)`, puis `k.BossCommit()`. `k.ViewFor(BossPlayerId).Boss` donne sa main. `ArcanaBot.PlayBoss` tient le siège si personne n'y est.
 - Partie complète : mettre `run.Chapter` à jour (1 à 6), il règle le niveau du combat final. Rencontres `ch1_a` … `ch6_boss`.
+- Le Fez : événement `fez`, à ne proposer que si `run.CanOffer(ev)` (une fois par partie). Rien à faire ensuite : `run.StartFinal()` applique le bonus du bon camp, et le combat émet un événement `Buffed` de clé `fez` (table aidée) ou `sceau` (Melchisédech aidé). Pour dessiner le fez sur le porteur : `run.Fez`.
 - Événements votés : `Catalog.Events`, `run.OpenVote(ev)`, `run.ResolveEvent(ev, vote)`, `run.ResolveNaming` (Guichet), `run.UseHammer` (Marteau). Le champ `Vocal` dit si le micro s'ouvre, `DiscussSeconds` pour combien de temps.
 - `FoeView.Intents` : les intentions sous forme lisible par l'écran (genre, valeur, nombre de coups, cible, cachée ou non).
 - `VoteSession` et `Tribunal` : votes d'événements et tribunal.

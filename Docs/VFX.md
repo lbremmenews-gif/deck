@@ -86,6 +86,8 @@ Un combo réussi doit créditer celui qui a fait la passe autant que celui qui f
 | `sceau` | Entrée dans la Salle du Trône, une fois par bonus de Melchisédech (Règne, « Pour toujours », Sceaux, Dîme gardée) | Un cachet de cire violet se pose sur le Trône, un par un, avec son texte. C'est la révélation de toute la partie du possédé : laisser le temps de lire. |
 | `trone` | Melchisédech passe sous la moitié de ses PV | Les deux roues d'yeux derrière le Trône se mettent à tourner vite, secousse, fond sombre. |
 | `sceau_silence` | Le premier Grand Arcane sur Melchisédech est étouffé | Le tampon « Grand Arcane » commence à tomber et s'efface avant de toucher la table. Bandeau « Grand Arcane étouffé ». |
+| `fez` | Entrée dans la Salle du Trône, quand le porteur du Fez est resté loyal | Le fez rouge se soulève de la tête du porteur, salue, et se repose. Bandeau « Le Fez », une pulsation claire sur toute la table, les trois jauges d'énergie gagnent un cran. Si au contraire c'est le possédé qui le porte, l'effet passe par `sceau` comme ses autres bonus, et le fez est dessiné sur la chaise haute. |
+| `poignee` | Melchisédech joue « La Poignée de Main » (clé `voix_grippe` à l'application) | Une manche vide sort des habits et serre la main de chaque héros, l'un après l'autre. Chaque jauge d'énergie perd un cran, avec un petit bruit de gant mouillé. |
 | identifiant d'une carte de Melchisédech (`petite_main`, `caprice`, `colere`, `habits`, `dent_de_lait`, `prenom`, `trou_de_memoire`, `berceuse`, `il_a_faim`, `roues`, `sans_pere`) | La carte est posée (annonce), puis jouée après le tour de la table | À l'annonce : la carte se pose au-dessus de Melchisédech, face visible ou face cachée (dos de carte ; le Hibou la voit quand même). À la résolution : bandeau violet au nom de la carte, puis l'effet. |
 
 Melchisédech se dessine comme une chaise haute et noire au bout de la table, deux roues d'yeux derrière, et dessus les habits du prêtre, trop grands et vides (longue robe crème, étole rouge), un seul œil là où devrait être le visage. Le Trône lui-même ne se voit que de dos (canon du lore).
@@ -112,3 +114,11 @@ Loïc veut un jeu « vraiment amusant et satisfaisant ». Ce qui suit est dans l
 | `neuf_heures`, `coupe` | Neuf Heures (Serpent) | Une ligne horizontale coupe l'ange en deux, la barre de PV perd sa moitié d'un coup. Puis une carte du deck du Serpent sort, se coupe en deux et tombe. |
 
 Un souvenir interdit ne montre son texte qu'à celui qui le reçoit. Les autres voient un dos de carte, et l'effet.
+
+## 9. Le Fez
+
+Le fez est un objet de la partie, pas un effet : une fois posé, il se voit **tout le temps** sur la tête de son porteur (portrait, carte de héros, écran de vote, tribunal). Rouge vermillon, contour noir tremblé, un gland noir qui pend sur le côté et se balance d'une image à l'autre. Il ne dit jamais pour qui il travaille : même dessin sur un loyal et sur le possédé.
+
+- **Le vote** : un portemanteau seul sur le papier, le fez dessus. Quand la table a tranché, le fez saute du portemanteau à la tête du désigné, et le portemanteau reste vide jusqu'à la fin de la partie.
+- **Au combat final** : si le porteur est à la table, effet `fez` (plus haut). S'il tient Melchisédech, le fez est posé sur la chaise haute, au-dessus de l'œil, sous l'auréole : c'est la seule tache rouge en haut du dessin, on doit la voir avant de lire le texte.
+- Dans la démo navigateur : fonction `drawFez` de `Docs/demo/ui.js`.
