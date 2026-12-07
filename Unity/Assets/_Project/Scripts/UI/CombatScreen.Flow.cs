@@ -90,6 +90,7 @@ namespace Deck.UI
                 if (f.combat.final) DrawFinalExtras(v, f);
             }
             DrawFez(v, f, newLines, animate);
+            RefreshStrokes();
             if (!IAmBoss) _bossHidden = false;
             DrawNotice(v, f);
         }
@@ -947,6 +948,7 @@ namespace Deck.UI
             bool talk = Narrator.Showing && Narrator.Bottom;
             foreach (TextMeshProUGUI t in _bottomNotes) if (t != null) t.alpha = talk ? 0f : 1f;
             TickFez(now);
+            TickPencil();
             for (int i = 0; i < _mapAnim.Count; i++) _mapAnim[i](now, st);
             if (_vocalT != null)
             {

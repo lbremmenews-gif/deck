@@ -97,9 +97,9 @@ namespace Deck.UI
             foreach (var l in cols.Values) l.Sort((a, b) => a.row.CompareTo(b.row));
             int lastCol = cols.Count > 0 ? cols.Keys.Max() : 0;
             var pos = new Dictionary<int, Vector2>();
-            foreach (F.NodeV n in nodes) pos[n.id] = NodePos(n, cols, lastCol);
+            foreach (F.NodeV n in nodes) pos[n.id] = n.x != 0f || n.y != 0f ? new Vector2(n.x, n.y) : NodePos(n, cols, lastCol);
             F.NodeV secret = f.map.nodes.FirstOrDefault(n => n.kind == (int)F.NodeKind.Secret);
-            if (secret != null && f.map.secretRevealed) pos[secret.id] = new Vector2(1440f, 250f);
+            if (secret != null && f.map.secretRevealed) pos[secret.id] = secret.x != 0f || secret.y != 0f ? new Vector2(secret.x, secret.y) : new Vector2(1440f, 250f);
             var byId = f.map.nodes.ToDictionary(n => n.id);
 
             RectTransform paths = UiKit.Rect("Chemins", parent);
@@ -114,6 +114,7 @@ namespace Deck.UI
                     Color col = walked ? UiKit.Red : offer ? UiKit.Ochre : UiKit.Ink;
                     Dots(paths, pos[n.id], pos[m], col, walked || offer ? 13f : 7f, offer);
                 }
+            StrokeLayer(parent, sheet);
 
             bool canVote = vote && f.map.myVote < 0 && f.map.options.Count > 0;
             foreach (F.NodeV n in f.map.nodes)
@@ -209,6 +210,7 @@ namespace Deck.UI
             Place(vs.rectTransform, 174, 428, 270, 54);
             TextMeshProUGUI vc = Txt(parent, "Votes : " + f.map.votedCount + " / " + f.playerCount, 22, UiKit.Ink, true, TextAlignmentOptions.Center);
             Place(vc.rectTransform, 174, 486, 260, 32);
+            DrawHowToDraw(parent, f);
         }
 
         private void MiniOn(Transform parent, int player, Vector2 p, float w, float rot)

@@ -82,7 +82,7 @@ namespace Deck.Net
             _title = gameObject.AddComponent<TitleMenu>();
             _title.Build(uiCamera, art);
             _title.SoloChosen += (full, cls) => { GameLaunch.Solo(full, cls); SceneManager.LoadScene(localTestScene); };
-            if (Deck.UI.SoloTest.DirFromArgs() != null) { GameLaunch.Solo(false, Deck.UI.SoloTest.SoloClass); SceneManager.LoadScene(localTestScene); }
+            if (Deck.UI.SoloTest.DirFromArgs() != null || Deck.UI.ClickTest.DirFromArgs() != null) { GameLaunch.Solo(false, Deck.UI.SoloTest.SoloClass); SceneManager.LoadScene(localTestScene); }
             _title.CreateTable += () => { _title.SetVisible(false); _ = CreateGame(); };
             _title.JoinTable += () => { _title.SetVisible(false); SetScreen(Screen.Home, "", false); };
             string shots = TitleMenu.ShotsDirFromArgs();

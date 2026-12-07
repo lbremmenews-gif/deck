@@ -1,0 +1,236 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Deck.Authority;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// Essai de vrais clics : « -deck-click-test dossier ». La souris et le clavier sont simulés au niveau du système d'entrée
+    /// (états de la souris envoyés à l'Input System) : l'EventSystem et l'écran les reçoivent comme ceux d'un joueur.
+    /// On trace sur la carte, on efface, on vote une étape ; au combat on survole une carte ; à l'hôtel on ouvre le comptoir,
+    /// on achète, Échap, on améliore une carte, on repart. Le journal note OK ou ÉCHEC pour chaque geste, puis le jeu se ferme.
+    /// </summary>
+    public sealed class ClickTest : MonoBehaviour
+    {
+        private LocalGameController _c;
+        private string _dir;
+        private int _fails, _oks;
+        private Mouse _mouse;
+        private Keyboard _kb;
+
+        public static string DirFromArgs()
+        {
+            string[] a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-deck-click-test") return a[i + 1];
+            return null;
+        }
+
+        public void Run(LocalGameController c, string dir)
+        {
+            _c = c;
+            _dir = dir;
+            Directory.CreateDirectory(_dir);
+            StartCoroutine(Loop());
+        }
+
+        private void Check(bool ok, string what)
+        {
+            if (ok) _oks++; else _fails++;
+            Debug.Log("[CLIC] " + (ok ? "OK     " : "ÉCHEC  ") + what);
+        }
+
+        private CombatScreen Screen => _c.Ui.Combat;
+        private int Seat => _c.Seat;
+        private PlayerView View(int seat) => _c.Authority.ViewFor(seat);
+
+        // ------------------------------------------------------------------ souris et clavier simulés
+
+        private Vector2 _pos;
+        private MouseButton? _held;
+
+        private void SendMouse(Vector2 stage, bool left, bool right)
+        {
+            _pos = Screen.DebugStageToScreen(stage);
+            var st = new MouseState { position = _pos };
+            if (left) st = st.WithButton(MouseButton.Left, true);
+            if (right) st = st.WithButton(MouseButton.Right, true);
+            InputSystem.QueueStateEvent(_mouse, st);
+        }
+
+        private IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
+
+        private IEnumerator Move(Vector2 stage) { SendMouse(stage, false, false); yield return Frames(3); }
+
+        private IEnumerator Click(Vector2 stage, bool right = false)
+        {
+            SendMouse(stage, false, false); yield return Frames(3);
+            SendMouse(stage, !right, right); yield return Frames(3);
+            SendMouse(stage, false, false); yield return Frames(4);
+        }
+
+        private IEnumerator Drag(List<Vector2> path)
+        {
+            SendMouse(path[0], false, false); yield return Frames(3);
+            SendMouse(path[0], true, false); yield return Frames(3);
+            for (int i = 1; i < path.Count; i++) { SendMouse(path[i], true, false); yield return Frames(1); }
+            SendMouse(path[path.Count - 1], false, false); yield return Frames(4);
+        }
+
+        private IEnumerator Key(Key k)
+        {
+            InputSystem.QueueStateEvent(_kb, new KeyboardState(k)); yield return Frames(3);
+            InputSystem.QueueStateEvent(_kb, new KeyboardState()); yield return Frames(3);
+        }
+
+        private void Settle()
+        {
+            _c.Ui.SkipCinematic();
+            if (_c.Ui.Entracte != null) _c.Ui.Entracte.Skip();
+            Screen?.DebugDismissNotice();
+        }
+
+        // ------------------------------------------------------------------ le parcours
+
+        private IEnumerator Loop()
+        {
+            yield return new WaitForSecondsRealtime(2f);
+            _mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
+            _kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            Settle();
+            int me = Seat;
+            int other = _c.Authority.Players.First(p => p != me);
+            Debug.Log("[CLIC] siège " + me + " (" + View(me).flow.classId + ")");
+
+            // 1. La carte : tracer, voir le trait chez les autres, effacer, voter.
+            _c.AdvanceUntil(me, v => v.phase == "PathChoice" && v.pathPending);
+            _c.StepOthers(me);
+            yield return new WaitForSecondsRealtime(1.2f);
+            Settle();
+            yield return new WaitForSecondsRealtime(0.5f);
+            int robots = View(other).flow.map.strokes.Count(s => s.player != me);
+            Check(robots >= 1, "les robots ont tracé leur plan avant de voter (" + robots + " traits)");
+            var path = new List<Vector2>();
+            for (int i = 0; i <= 30; i++) { float t = i / 30f; path.Add(new Vector2(560f + 420f * t, 960f - 330f * t + 60f * Mathf.Sin(t * 6f))); }
+            yield return Move(path[0]);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Check(Screen.DebugPencil, "le crayon de ma classe remplace la souris sur la feuille");
+            yield return Drag(path);
+            yield return new WaitForSecondsRealtime(0.4f);
+            var mine = View(other).flow.map.strokes.Where(s => s.player == me).ToList();
+            Check(mine.Count == 1 && mine[0].pts.Count >= 6, "mon trait est arrivé chez l'hôte et dans la vue d'un autre siège (" + (mine.Count > 0 ? mine[0].pts.Count / 2 : 0) + " points)");
+            yield return new WaitForSecondsRealtime(0.8f);
+            Check(View(me).flow.map.strokes.Any(s => s.player == me), "le trait reste après le relâchement");
+            yield return Move(new Vector2(1100f, 140f));
+            yield return Shot("../interface-v2/unity_carte_traces.png");
+            yield return Click(new Vector2(1300f, 900f), true);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Check(!View(other).flow.map.strokes.Any(s => s.player == me), "clic droit : mes traits sont effacés");
+            Check(View(other).flow.map.strokes.Count(s => s.player != me) == robots, "clic droit : les traits des autres restent");
+            Deck.Rules.Flow.NodeV target = View(me).flow.map.nodes.FirstOrDefault(n => n.state == 3);
+            if (target != null)
+            {
+                yield return Click(new Vector2(target.x, target.y));
+                yield return new WaitForSecondsRealtime(0.3f);
+                Check(View(me).flow.map.myVote >= 0 || View(me).phase != "PathChoice", "un clic sur une étape vote toujours");
+            }
+            else Check(false, "pas d'étape choisissable");
+
+            // 2. Le combat : survoler une carte de la main.
+            Screen.SimulatedPointer = null;
+            if (_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn))
+            {
+                yield return new WaitForSecondsRealtime(2.5f);
+                Settle();
+                Screen.DebugClear();
+                yield return new WaitForSecondsRealtime(0.5f);
+                Vector2 hp = Screen.DebugHandPos(Mathf.Min(2, Screen.DebugHandCount - 1));
+                yield return Move(hp + new Vector2(0f, 40f));
+                yield return new WaitForSecondsRealtime(0.4f);
+                Check(Screen.DebugHovering, "survol d'une carte de la main");
+                yield return Shot("../interface-v2/unity_clic_survol.png");
+                yield return Move(new Vector2(1100f, 400f));
+            }
+            else Check(false, "pas de combat trouvé");
+
+            // 3. L'hôtel : comptoir, achat, Échap, amélioration, repartir.
+            if (_c.AdvanceUntil(me, v => v.phase == "Camp" && v.hasFlow && !v.flow.hotel.ready))
+            {
+                yield return new WaitForSecondsRealtime(3.5f);
+                Settle();
+                yield return new WaitForSecondsRealtime(0.4f);
+                yield return Click(new Vector2(1545f, 586f));
+                yield return new WaitForSecondsRealtime(0.4f);
+                Check(Screen.DebugHotelView == 1, "clic sur le colporteur : le comptoir s'ouvre");
+                int gold = View(me).flow.gold;
+                var shop = View(me).flow.hotel.shop;
+                var cards = shop.Where(s => s.kind == "carte").ToList();
+                int pick = cards.FindIndex(s => !s.sold && s.price <= gold);
+                if (pick >= 0)
+                {
+                    yield return Click(new Vector2(330f + 110f + pick * 270f, 408f));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Check(View(me).flow.gold < gold, "achat d'une carte au comptoir (" + gold + " → " + View(me).flow.gold + " pièces)");
+                }
+                else Debug.Log("[CLIC] (pas assez de pièces pour une carte : " + gold + ")");
+                yield return Shot("../interface-v2/unity_clic_comptoir.png");
+                yield return Key(UnityEngine.InputSystem.Key.Escape);
+                yield return new WaitForSecondsRealtime(0.3f);
+                Check(Screen.DebugHotelView == 0, "Échap au comptoir : retour à l'hôtel");
+                if (View(me).flow.hotel.action < 0)
+                {
+                    yield return Click(new Vector2(1145f, 586f));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Check(Screen.DebugHotelView == 2, "clic sur la taupe : l'amélioration s'ouvre");
+                    int upBefore = View(me).flow.deck.Count(d => d.up);
+                    int n = View(me).flow.deck.Count(d => d.upgradable);
+                    bool small = n > 12;
+                    float cw = small ? 140f : 160f, top = small ? 200f : 214f;
+                    yield return Click(new Vector2(150f + cw * 0.5f, top + cw * 0.78f));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    yield return Shot("../interface-v2/unity_clic_amelioration.png");
+                    yield return Click(new Vector2(1550f, 738f));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Check(View(me).flow.deck.Count(d => d.up) > upBefore, "amélioration d'une carte (AMÉLIORER)");
+                }
+                yield return Click(new Vector2(1835f, 950f));
+                yield return new WaitForSecondsRealtime(0.4f);
+                Check(View(me).flow.hotel.ready || View(me).phase != "Camp", "languette « repartir »");
+            }
+            else Check(false, "pas d'hôtel trouvé");
+
+            Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
+            yield return new WaitForSecondsRealtime(0.5f);
+            Application.Quit(_fails == 0 ? 0 : 1);
+        }
+
+        private IEnumerator Shot(string name)
+        {
+            yield return new WaitForEndOfFrame();
+            Camera cam = _c.uiCamera;
+            var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
+            float aspect = cam.aspect;
+            cam.targetTexture = rt;
+            cam.aspect = 16f / 9f;
+            Canvas.ForceUpdateCanvases();
+            cam.Render();
+            RenderTexture.active = rt;
+            tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            cam.targetTexture = null;
+            cam.aspect = aspect;
+            string path = Path.GetFullPath(Path.Combine(_dir, name));
+            Directory.CreateDirectory(Path.GetDirectoryName(path));
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Destroy(rt);
+            Destroy(tex);
+        }
+    }
+}
