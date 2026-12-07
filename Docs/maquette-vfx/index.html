@@ -8,6 +8,7 @@ precision highp float;
 uniform sampler2D uCards;
 uniform sampler2D uText;
 uniform sampler2D uMonsters;
+uniform sampler2D uText2;
 uniform float uTime;
 uniform vec2 uRes;
 uniform float uSolo; // -1 : grille des 4, sinon un seul effet plein cadre
@@ -499,10 +500,120 @@ vec3 bestiaryScene(vec2 p, vec2 g, float T, float tb) {
   return col;
 }
 
+// ---------- Cinématique : l'apparition de Melchisédech (avant le combat final) ----------
+vec3 bossScene(vec2 p, vec2 g, float T, float tb) {
+  float t = mod(T, 8.0);
+  vec2 pw = p + (vec2(noise(p * 6.0 + tb * 13.0), noise(p * 6.0 + 30.0 + tb * 13.0)) - 0.5) * 0.008;
+  vec3 col = paper(p, g, tb);
+  float tooth = paperTooth(p);
+  float off = smoothstep(7.3, 7.9, t);
+  float ts = floor(T * 12.0) / 12.0;
+  vec2 c0 = vec2(0.0, 0.17);
+  float wake = smoothstep(3.25, 3.4, t) * (1.0 - off);          // il ouvre les yeux
+  float hit = exp(-max(t - 3.3, 0.0) * 5.0) * step(3.3, t);
+  vec2 pc = pw - c0;
+
+  // la nuit de fusain se referme depuis les bords, un halo se forme derrière la carte
+  float night = ease(t / 1.8) * (1.0 - off);
+  float vn = smoothstep(0.55, 1.75, length(p * vec2(0.62, 1.0)) + 0.2 * (fbm(p * 2.5) - 0.5));
+  col = mix(col, INK, 0.93 * night * vn * step(0.60 - 0.55 * vn, tooth));
+  float d0 = length(pc * vec2(0.72, 1.0)) + 0.22 * (fbm(pw * 3.0) - 0.5);
+  float sm = smoothstep(1.0, 0.15, d0);
+  col = mix(col, INK, 0.9 * ease((t - 0.3) / 1.2) * (1.0 - off) * sm * step(0.62 - 0.55 * sm, tooth));
+  col = mix(col, RED, 0.20 * wake * smoothstep(0.3, 1.5, length(p * vec2(0.6, 1.0))));
+
+  // deux ailes de plumes gravées
+  float wingOpen = ease((t - 0.8) / 1.0) * (1.0 - off);
+  for (int sgn = 0; sgn < 2; sgn++) {
+    float side = sgn == 0 ? -1.0 : 1.0;
+    for (int j = 0; j < 9; j++) {
+      float fj = float(j);
+      float a = mix(-0.85, 1.25, fj / 8.0) + 0.05 * sin(ts * 2.0 + fj) + 0.10 * wake;
+      float len = (0.85 + 0.60 * sin(fj * 0.40 + 0.3)) * wingOpen * (1.0 + 0.12 * wake);
+      vec2 A = vec2(side * 0.20, 0.05), B = A + vec2(side * cos(a), sin(a)) * len;
+      float h; float d = sdSeg(pc, A, B, h);
+      float w = (0.085 * pow(sin(PI * clamp(h, 0.0, 1.0)), 0.6) + 0.004) * step(0.01, len);
+      float fill = smoothstep(w, w - 0.012, d);
+      float edge = smoothstep(0.014, 0.004, abs(d - w + 0.006)) * step(0.02, h) * step(0.004, w);
+      vec2 dir = normalize(B - A + 0.0001);
+      float barb = hatch(pc - A, atan(dir.y, dir.x) + 0.9 * side, 46.0, 0.30) * fill * smoothstep(0.0, w, d + 0.02);
+      vec3 feather = mix(PAPER * 0.86, INK, 0.75 * barb);
+      feather = mix(feather, INK, smoothstep(0.012, 0.0, d) * 0.9);
+      col = mix(col, feather * (0.9 + 0.14 * tooth), fill * step(0.2, tooth + 0.3));
+      col = mix(col, INK, edge);
+    }
+  }
+
+  // les roues d'or et leurs yeux
+  for (int i = 0; i < 3; i++) {
+    float fi = float(i);
+    float R = 0.60 + 0.15 * fi;
+    float phi = fi * 1.05 + ts * (0.55 - 0.42 * fi);
+    float squash = 0.42 + 0.50 * abs(sin(ts * 0.6 + fi * 2.1));
+    vec2 q = rot(phi) * pc; q.y /= squash;
+    float rl = length(q);
+    float band = abs(rl - R) * mix(squash, 1.0, abs(q.x) / max(rl, 0.001));
+    float ang = atan(q.y, q.x);
+    float reveal = step(fract(ang / (2.0 * PI) + 0.5), ease((t - 1.2 - fi * 0.25) / 0.9)) * (1.0 - off);
+    float body = smoothstep(0.030, 0.020, band);
+    float tick = hatch(vec2(ang * R * 3.0, rl), 1.5708, 9.0, 0.35);
+    vec3 rc = mix(GOLD * 0.92, INK, max(tick * 0.8, smoothstep(0.014, 0.024, band)));
+    col = mix(col, rc * (0.92 + 0.12 * tooth), body * reveal);
+    for (int k = 0; k < 9; k++) {
+      float fk = float(k);
+      float th = fk / 9.0 * 2.0 * PI + fi * 0.5;
+      vec2 e = vec2(cos(th), sin(th) * squash) * R;
+      vec2 c = rot(-phi) * e;
+      float seed = fi * 9.0 + fk;
+      float size = 0.050 + 0.028 * hash1(seed * 1.7);
+      float bl = fract(T * 0.35 + hash1(seed * 3.1));
+      float blink = 1.0 - smoothstep(0.90, 0.95, bl) * (1.0 - smoothstep(0.95, 1.0, bl));
+      float born = 2.0 + hash1(seed * 5.3) * 1.2;
+      float open = ease((t - born) / 0.22) * mix(blink, 1.0, wake) * (1.0 - off);
+      vec2 wander = vec2(hash1(seed + floor(T * 1.7)), hash1(seed * 2.0 + floor(T * 1.7))) - 0.5;
+      vec2 look = mix(normalize(-c + 0.001) * 0.8 + wander, vec2(0.0), wake);
+      vec4 ey = eyeShape(pc, c, size, phi * 0.3 + hash1(seed) * 0.6 - 0.3, open, look, wake > 0.5 || mod(seed, 4.0) < 1.0 ? RED : GOLD, 0.25, wake);
+      col = mix(col, ey.rgb * (0.93 + 0.10 * tooth), ey.a * step(born, t) * (1.0 - off));
+    }
+  }
+
+  // onde du regard
+  float wave = (t - 3.35) * 1.5;
+  float ring = smoothstep(0.04, 0.0, abs(length(pc) - wave + 0.05 * fbm(pw * 6.0))) * step(3.35, t) * (1.0 - smoothstep(0.7, 2.1, wave));
+  col = mix(col, INK, ring * step(0.3, tooth + 0.2));
+
+  // la carte de Melchisédech tombe au centre, puis grandit quand il ouvre les yeux
+  float deal = ease((t - 0.2) / 0.6) * (1.0 - off);
+  vec2 cc0 = c0 + vec2(0.0, (1.0 - deal) * 1.6) + (vec2(hash1(tb * 3.1), hash1(tb * 7.7)) - 0.5) * 0.05 * hit;
+  float rc0 = (1.0 - deal) * 0.6 + (hash1(tb * 5.3) - 0.5) * 0.08 * hit;
+  vec2 hs = vec2(0.25, 0.39) * (1.0 + 0.22 * ease((t - 3.3) / 0.5) * (1.0 - off));
+  vec2 q = rot(rc0) * (pw - cc0);
+  float sh = sdBox(q - vec2(0.03, -0.04), hs, 0.03);
+  col = mix(col, INK, 0.6 * smoothstep(0.05, -0.02, sh) * step(0.33, tooth + 0.1 * noise(p * 50.0)));
+  float dc = sdBox(q, hs, 0.03) + (fbm(q * 30.0 + 28.0) - 0.5) * 0.008;
+  float mask = smoothstep(0.004, -0.004, dc);
+  vec2 cuv = q / hs * 0.5 + 0.5;
+  cuv += (vec2(noise(cuv * 22.0 + tb * 37.0), noise(cuv * 22.0 + 50.0 + tb * 37.0)) - 0.5) * 0.006;
+  cuv = clamp(cuv, 0.002, 0.998);
+  vec3 cc = texture2D(uMonsters, vec2((4.0 + cuv.x) / 6.0, 1.0 - cuv.y)).rgb;
+  cc = cc * (0.90 + 0.14 * tooth) - 0.03 * hash(g + tb * 3.3);
+  col = mix(col, cc, mask);
+
+  // la phrase, écrite à l'encre
+  vec2 tuv = vec2((pw.x + 1.5) / 3.0, (pw.y + 0.80) / 0.1875 + 0.5);
+  if (tuv.x > 0.0 && tuv.x < 1.0 && tuv.y > 0.0 && tuv.y < 1.0) {
+    float a = texture2D(uText2, vec2(tuv.x, 1.0 - tuv.y)).a;
+    float rev = smoothstep(0.0, 0.04, ease((t - 4.2) / 1.8) * 1.08 - tuv.x + 0.05 * (fbm(pw * 12.0) - 0.5));
+    col = mix(col, INK, a * rev * (1.0 - off) * (0.82 + 0.18 * step(0.3, tooth + 0.25)));
+  }
+  return col;
+}
+
 void main() {
   vec2 g = gl_FragCoord.xy;
   vec2 uv = g / uRes; uv.y = 1.0 - uv.y;
   float tb = floor(uTime * 12.0) / 12.0;
+  if (uSolo > 6.5) { vec2 pa = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); pa.y = -pa.y; gl_FragColor = vec4(bossScene(pa, g, uTime, tb), 1.0); return; }
   if (uSolo > 5.5) { vec2 pa = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); pa.y = -pa.y; gl_FragColor = vec4(bestiaryScene(pa, g, uTime, tb), 1.0); return; }
   if (uSolo > 4.5) { vec2 pa = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); pa.y = -pa.y; gl_FragColor = vec4(possessionScene(pa, g, uTime, tb), 1.0); return; }
   if (uSolo > 3.5) { vec2 pa = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); pa.y = -pa.y; gl_FragColor = vec4(angelScene(pa, g, uTime, tb), 1.0); return; }
@@ -544,6 +655,16 @@ gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tcv);
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 gl.uniform1i(gl.getUniformLocation(prog, 'uText'), 1); gl.uniform1i(gl.getUniformLocation(prog, 'uCards'), 0); gl.activeTexture(gl.TEXTURE0);
+// phrase de l'apparition de Melchisédech
+const t2 = document.createElement('canvas'); t2.width = 2048; t2.height = 128;
+const t2x = t2.getContext('2d'); t2x.fillStyle = '#fff'; t2x.textAlign = 'center'; t2x.textBaseline = 'middle';
+t2x.font = 'bold 44px Georgia, "DejaVu Serif", serif'; try { t2x.letterSpacing = '8px'; } catch (e) {}
+t2x.fillText('SANS PÈRE, SANS MÈRE, SANS COMMENCEMENT NI FIN', 1024, 66);
+const tex4 = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tex4);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, t2);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.uniform1i(gl.getUniformLocation(prog, 'uText2'), 3); gl.activeTexture(gl.TEXTURE0);
 // cartes du Paradis (animées)
 const matlas = window.buildMonsterAtlas(false);
 const tex3 = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex3);
@@ -553,7 +674,7 @@ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texPara
 gl.uniform1i(gl.getUniformLocation(prog, 'uMonsters'), 2); gl.activeTexture(gl.TEXTURE0);
 const solo = params.has('solo') ? +params.get('solo') : -1;
 window.draw = function (t) {
-  if (solo === 6) { window.buildMonsterAtlas(false, t, matlas); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, matlas); gl.activeTexture(gl.TEXTURE0); }
+  if (solo === 6 || solo === 7) { window.buildMonsterAtlas(false, solo === 7 ? (t % 8) : t, matlas, solo === 7); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, matlas); gl.activeTexture(gl.TEXTURE0); }
   if (solo < 4) { window.buildCardAtlas(t, atlas); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas); }
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.uniform1f(gl.getUniformLocation(prog, 'uTime'), t);
