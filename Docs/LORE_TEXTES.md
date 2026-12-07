@@ -328,54 +328,113 @@ Pour tous, l'effet s'affiche sans auteur. Proposition de formule : « Une voix d
 
 ## 8. Les événements du chemin
 
-### Les six événements existants, rhabillés
+Demande de Loïc (2026-12-07) : comme dans Slay the Spire en coopération, les événements proposent des choix **votés par les joueurs**, et le vote est **caché ou visible selon ce qui est intéressant avec le possédé**. La mécanique exacte appartient au fil du combat. Les treize événements ci-dessous sont écrits pour elle.
 
-Les effets ne changent pas. Seuls les textes changent.
+### Les quatre façons de voter
 
-| Événement | Nouveau texte | Ce que ça cache |
-|---|---|---|
-| `roue` La Roue qui bégaie | Une roue plus haute qu'une maison est couchée dans les blés. Elle a écrasé un cercle parfait. Ses yeux clignent l'un après l'autre, jamais ensemble. | Un Ophan échoué. Les cercles dans les blés. |
-| Le puits | À force de gommer, on a troué la page. Dessous, c'est creux. Quelque chose y sourit de toutes ses dents et réclame une offrande. | La Terre creuse. |
-| Le marchand | Un séraphin tient un comptoir. Deux ailes sur les yeux, deux sur les pieds. Il échange tout contre tout sans jamais regarder : il n'a pas le droit de voir ça. | Les yeux purs ne regardent pas l'impur. |
-| Le miroir | Un miroir sur pattes. Dedans, tu es plus grand, et debout. Il chuchote ce que les autres cachent, contre un peu de toi. | Le reflet d'avant. |
-| La fontaine | Le ciel fuit. Une eau tiède goutte d'une fissure, très haut. C'est de l'eau qui a déjà servi. | L'eau du premier Déluge, rangée au-dessus du Firmament. |
-| Le pendu | Quelqu'un est pendu par un pied à un clou du ciel. Il te propose de te prêter sa patience : il en a trop. | À corriger : le texte actuel dit « Un homme ». Mot interdit. |
+Chaque événement en utilise une seule, choisie pour ce qu'elle fait au possédé.
 
-Texte public du sabotage du puits : « Quelqu'un a versé quelque chose dans le trou. Le dessous a toussé : tout le monde perd 4 PV. »
+| Vote | Comment | Ce que ça fait au possédé | Quand l'utiliser |
+|---|---|---|---|
+| **À patte levée** | Public. Tout le monde voit qui vote quoi. | Il doit plaider à voix haute pour la mauvaise option, ou voter contre son camp. Ça laisse une trace qu'on ressortira au vote de fin de chapitre. | Quand l'intérêt est la discussion. |
+| **À bulletin secret** | Seul le décompte s'affiche : « 3 contre 1 ». | Il peut faire basculer un vote serré sans signature. Mais un allié prudent vote parfois comme lui : c'est son alibi, et c'est le doute. | Quand une option arrange le possédé et tente aussi un allié blessé. |
+| **Désigner** | Public. Chacun pointe un joueur. Le plus désigné reçoit l'effet. | Il oriente le coût vers le plus fragile, ou se fait désigner pour être soigné. C'est un petit bouc émissaire avant le grand. | Quand un seul doit payer ou recevoir. |
+| **À l'unanimité** | Secret. L'option forte ne passe que si les quatre la veulent. | Un seul bulletin suffit à tout bloquer. On cherche le « contre », qui est peut-être juste quelqu'un de prudent. | Quand le gain est gros et le blocage discret. |
 
-### Six événements nouveaux
+Règles communes proposées : l'effet voté s'applique à **toute l'équipe** (sauf *Désigner*). En cas d'égalité, **le sort décide**, comme au Lévitique. Dans un vote secret, le possédé a parfois un **bulletin en plus**, visible de lui seul : il le glisse à la place d'un bulletin normal, et le décompte l'affiche comme l'option de son choix. C'est le principe de la Chambre 14.
 
-Les effets sont exprimés avec ceux qui existent déjà dans le moteur des événements (soin, perte de PV, PV max, amélioration ou remplacement d'une carte, malédiction, indice, perte de PV pour tous). Un seul effet est nouveau, il est signalé.
+Le sens caché : chaque vote entraîne les Restes à juger. Melchisédech veut des jurés exercés.
 
-**Le Champ.** *Du blé mûr à perte de vue. Personne ne l'a coupé. Au milieu, des habits tiennent debout tout seuls, les bras en croix. Ce ne sont pas des épouvantails : il n'y a rien à épouvanter.*
-- Fouiller les poches : une de tes cartes au hasard devient une nouvelle carte. « Des clefs, un ticket, une photo au visage gratté. Et quelque chose qui te revient. »
-- Se coucher dans les blés : récupérer 10 PV. « Tu dors. Tu rêves que tu as des genoux. »
-- Possédé seulement, Secouer les habits : tout le monde perd 4 PV, sans savoir qui. Texte public : « Quelqu'un a dérangé les habits. Ils ont eu l'air de se retourner. »
+### Les treize événements
 
-**La Gamelle.** *Une gamelle pleine, au milieu de rien. C'est frais. Il y a un nom écrit dessus, au feutre. Ce n'est le nom d'aucun de vous. Ça pourrait l'avoir été.*
-- Manger : récupérer 12 PV. « C'est ce que tu préférais. Tu ne sais pas comment tu le sais. »
-- Attendre de voir qui vient la remplir : perdre 4 PV max pour recevoir un indice. « Personne ne vient. Mais tu as vu qui d'autre attendait. »
-- La laisser : rien ne se passe. « Elle sera encore pleine demain. C'est ça qui t'inquiète. »
+Les effets sont exprimés avec ceux du moteur des événements (soin, perte de PV, PV max, amélioration ou remplacement d'une carte, malédiction, indice). Les effets nouveaux sont signalés.
 
-**Le Guichet.** *Un guichet au milieu du chemin. Un écriteau : PRENEZ UN NUMÉRO. Le distributeur te donne le 144 001. Le panneau affiche : dernier numéro appelé, 144 000. Il n'y a pas de file. Il n'y a personne derrière la vitre.*
-- Attendre son tour : perdre 6 PV pour améliorer une carte au hasard. « Environ une demi-heure. »
-- Remplir le formulaire « Déclaration de reste » : une chance sur deux de gagner 6 PV max, sinon une malédiction. « Motif du séjour ? Tu coches : autre. »
-- Passer par-dessus la vitre : une carte au hasard devient une autre carte. « Derrière, il n'y a qu'un tampon. Il dit : RADIÉ. »
+**1. La Roue** · vote à patte levée
+*Une roue plus haute qu'une maison est couchée dans les blés. Elle a écrasé un cercle parfait. Ses yeux clignent l'un après l'autre, jamais ensemble.*
+- La relancer : une chance sur deux. Tout le monde améliore une carte, ou tout le monde perd 6 PV. « Elle tourne. Elle vous regarde tourner. »
+- La laisser dormir : rien. « Un œil vous suit jusqu'au bout du champ. »
+- Pourquoi public : le possédé doit dire tout haut « on tente » quand l'équipe est à bout. Remplace l'ancien événement `roue`.
 
-**Les Chaussures.** *Des centaines de paires de chaussures, alignées, pointes tournées dans la même direction : celle où vous allez. Elles ont l'air d'attendre qu'on revienne les chercher.*
-- En essayer une paire : 60 % de chances de gagner 6 PV max, sinon la malédiction Lourdeur. « Trop grandes. Presque à ta taille, dans une autre vie. »
-- Les ranger par pointure : récupérer 8 PV. « Tu ne sais pas pourquoi ça te calme. »
-- Possédé seulement, Dénouer tous les lacets : tout le monde perd 4 PV, sans savoir qui. Texte public : « Quelqu'un a défait tous les lacets. Tout le monde a trébuché. »
+**2. Le Trou** · désigner
+*À force de gommer, on a troué la page. Dessous, c'est creux. Quelque chose y sourit de toutes ses dents et réclame une offrande.*
+- Chacun désigne celui qui descendra. Le désigné perd 7 PV. Les trois autres améliorent une carte. « Il remonte. Il ne dit pas ce qu'il a vu. »
+- Si tout le monde refuse de désigner : rien. « Le trou fait la moue. »
+- Pourquoi désigner : on regarde qui envoie qui. Le possédé pousse le plus fragile. Remplace l'ancien puits.
 
-**L'Arc.** *Un arc-en-ciel est tombé assez bas pour qu'on le touche. C'est la seule chose vraiment en couleurs que tu aies vue depuis longtemps. Il est tiède, comme une promesse qu'on tient encore.*
-- Le toucher : récupérer 12 PV. « Aucune chair ne sera plus exterminée par les eaux. C'est précis, comme formule. »
-- En détacher un morceau : améliorer une carte au hasard, perdre 4 PV max. « Il en reste six couleurs. Personne ne recomptera. »
-- Passer dessous : rien ne se passe. « Il paraît que ça change quelque chose. Ça ne change rien. »
+**3. Le Comptoir du Séraphin** · bulletin secret
+*Un séraphin tient un comptoir. Deux ailes sur les yeux, deux sur les pieds. Il échange tout contre tout sans jamais regarder : il n'a pas le droit de voir ça.*
+- Échanger : une carte au hasard de chaque joueur devient une autre carte. « Il vous rend autre chose. Il ne saura jamais quoi. »
+- Refuser : rien. « Il hausse quatre ailes. »
+- Pourquoi secret : le possédé veut le chaos, un joueur au deck raté aussi. Remplace l'ancien marchand.
 
-**Le Mur aux ficelles.** *Un pan de mur resté debout. Des coupures de journaux, des punaises, de la ficelle rouge tendue dans tous les sens. Au centre, un mot entouré dix fois : ILS.*
-- Suivre la ficelle rouge jusqu'au bout : perdre 4 PV max pour recevoir un indice sur le possédé. « Elle mène à une photo de vous quatre. Elle n'a pas pu être prise. »
-- Tirer une punaise au hasard : une chance sur deux d'améliorer une carte, sinon perdre 6 PV. « Tout tenait par celle-là. »
-- Possédé seulement, Ajouter une ficelle : le prochain indice reçu par un allié est faux (effet nouveau, à coder plus tard). Texte public : aucun.
+**4. Le Miroir** · bulletin secret
+*Un miroir sur pattes. Dedans, vous êtes plus grands, et debout. Il chuchote ce que les autres cachent, contre un peu de vous.*
+- Regarder ensemble : tout le monde perd 4 PV max, l'équipe reçoit un indice vrai sur le possédé. « Il chuchote. Tout le monde a entendu la même chose. »
+- Le briser : tout le monde récupère 8 PV. « Les éclats chantent une berceuse. »
+- Pourquoi secret : c'est l'événement le plus dangereux pour le possédé. Il vote *briser*. Un allié à 5 PV aussi.
+
+**5. La Fuite** · pas de vote, chacun choisit
+*Le ciel fuit. Une eau tiède goutte d'une fissure, très haut. C'est de l'eau qui a déjà servi.*
+- Boire : récupérer 12 PV. « Elle a un goût d'il y a longtemps. »
+- Se baigner : 60 % de chances de gagner 6 PV max, sinon une malédiction. « Quelque chose s'accroche à toi dans l'eau. Ça date de la première fois. »
+- Garder un événement sans vote de temps en temps : ça repose. Remplace l'ancienne fontaine.
+
+**6. Le Pendu** · vote à patte levée
+*Quelqu'un est pendu par un pied à un clou du ciel. Il dit qu'il a tout vu, et qu'il peut le répéter, mais que ça pèse.*
+- L'écouter : il annonce combien de Voix ont été lancées au dernier combat. Tout le monde reçoit la malédiction Lourdeur. « Il parle. C'est écrit à l'envers. Vous comprenez quand même. »
+- Le laisser se balancer : rien. « Il continue de se balancer. Il continue de savoir. »
+- Pourquoi public : refuser d'écouter un témoin, ça se remarque. Le texte actuel de cet événement dit « Un homme » : mot interdit, à corriger.
+
+**7. Le Champ** · bulletin secret, avec un bulletin en plus pour le possédé
+*Du blé mûr à perte de vue. Personne ne l'a coupé. Au milieu, des habits tiennent debout tout seuls, les bras en croix. Ce ne sont pas des épouvantails : il n'y a rien à épouvanter.*
+- Fouiller les poches : une carte au hasard de chaque joueur devient une autre carte. « Des clefs, un ticket, une photo au visage gratté. Et quelque chose qui vous revient. »
+- Dormir dans les blés : tout le monde récupère 10 PV. « Vous rêvez que vous avez des genoux. »
+- Bulletin du possédé, Secouer les habits : compte comme l'option qu'il veut dans le décompte. En plus, tout le monde perd 4 PV. Texte public : « Quelqu'un a dérangé les habits. Ils ont eu l'air de se retourner. »
+
+**8. La Gamelle** · désigner
+*Une gamelle pleine, au milieu de rien. C'est frais. Il y a un nom écrit dessus, au feutre. Ce n'est le nom d'aucun de vous. Ça pourrait l'avoir été.*
+- Chacun désigne celui qui mangera. Le désigné récupère 14 PV. « C'est ce qu'il préférait. Il ne sait pas comment il le sait. »
+- Égalité parfaite, une voix chacun : on partage, tout le monde récupère 4 PV. « Chacun a voté pour soi. La gamelle n'est pas surprise. »
+- Pourquoi désigner : on voit qui nourrit qui. Le possédé a un objectif caché qui lui demande d'être le plus soigné : il doit se faire désigner sans le réclamer.
+
+**9. Le Guichet** · bulletin secret
+*Un guichet au milieu du chemin. PRENEZ UN NUMÉRO. Vous avez le 144 001. Dernier numéro appelé : 144 000. Personne derrière la vitre. Sur la tablette, un formulaire en quatre exemplaires : « Déclaration de reste. Y a-t-il un prêtre parmi vous ? Si oui, lequel ? »*
+- Chacun écrit en secret un nom, ou « rien à déclarer ».
+- Un joueur nommé au moins deux fois reçoit une malédiction. Si c'était le possédé, la Dîme baisse de 1 cran. Si c'était un innocent, elle monte de 1. « Le tampon tombe tout seul. Il dit : NOTÉ. »
+- Si personne n'est nommé deux fois : rien. « Dossier incomplet. Revenez avec les pièces. »
+- Pourquoi secret : c'est une répétition générale du vote de fin de chapitre, avec un vrai prix. Le possédé nomme un innocent et espère une seconde voix. Effet nouveau : la Dîme qui bouge.
+
+**10. Les Chaussures** · vote à patte levée
+*Des centaines de paires de chaussures, alignées, pointes tournées dans la même direction : celle où vous allez. Elles ont l'air d'attendre qu'on revienne les chercher.*
+- Les essayer : pour chaque joueur, 60 % de chances de gagner 6 PV max, sinon la malédiction Lourdeur. « Trop grandes. Presque à votre taille, dans une autre vie. »
+- Les ranger par pointure : tout le monde récupère 8 PV. « Vous ne savez pas pourquoi ça vous calme. »
+- Pourquoi public : un pari raisonnable. On discute, on se souvient de qui a insisté.
+
+**11. L'Arc** · à l'unanimité
+*Un arc-en-ciel est tombé assez bas pour qu'on le touche. C'est la seule chose vraiment en couleurs que vous ayez vue depuis longtemps. Il est tiède, comme une promesse qu'on tient encore.*
+- En détacher un morceau, si les quatre le veulent : tout le monde améliore deux cartes. « Il en reste six couleurs. Personne ne recomptera. »
+- Sinon, on se contente de le toucher : tout le monde récupère 6 PV. « Aucune chair ne sera plus exterminée par les eaux. C'est précis, comme formule. »
+- Le décompte s'affiche : « 3 pour, 1 contre ». Pourquoi l'unanimité : un seul bulletin bloque le meilleur gain du chapitre. Tout le monde cherche le « contre ». Il a peut-être juste trouvé ça mal.
+
+**12. Le Mur aux ficelles** · bulletin secret, avec un bulletin en plus pour le possédé
+*Un pan de mur resté debout. Des coupures de journaux, des punaises, de la ficelle rouge tendue dans tous les sens. Au centre, un mot entouré dix fois : ILS.*
+- Suivre la ficelle rouge : tout le monde perd 4 PV max, l'équipe reçoit un indice sur le possédé. « Elle mène à une photo de vous quatre. Elle n'a pas pu être prise. »
+- Tirer une punaise : une chance sur deux. Tout le monde améliore une carte, ou tout le monde perd 6 PV. « Tout tenait par celle-là. »
+- Bulletin du possédé, Ajouter une ficelle : compte comme *Suivre* dans le décompte. Si *Suivre* l'emporte, l'indice reçu est faux. Aucun texte public. Effet nouveau : l'indice faux.
+
+**13. La Balance** · bulletin secret, égalité spéciale
+*Une balance plus grande que vous. Deux plateaux vides. Un écriteau : « Posez un caillou. Un seul. » Derrière, quelqu'un d'immense attend, les bras croisés, sans vous regarder.*
+- Plateau de gauche : tout le monde récupère 8 PV.
+- Plateau de droite : tout le monde améliore une carte et perd 4 PV max.
+- **En cas d'égalité, c'est le plateau où se trouve le possédé qui descend.** « L'un de vous pèse plus lourd qu'il n'en a l'air. »
+- Pourquoi : un deux contre deux apprend à toute la table que le possédé est l'un des deux gagnants. Il doit donc choisir entre voter ce qui l'arrange et ne pas se montrer. Source : « Tu as été pesé dans la balance, et tu as été trouvé léger » (Daniel 5:27, cité de mémoire).
+
+### Lignes de résultat communes
+
+- Vote public, après le choix : « C'est décidé. Tout le monde a vu qui. »
+- Vote secret, après le décompte : « Trois cailloux d'un côté, un de l'autre. Les cailloux ne sont pas signés. »
+- Égalité : « Le sort décide. Il a l'habitude. »
+- Unanimité manquée : « Il manquait une voix. Personne ne la réclame. »
 
 ---
 

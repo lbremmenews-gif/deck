@@ -276,7 +276,8 @@ Aucune règle ne change. Chacune reçoit un sens.
 | Jauge de corruption | La Dîme. Dix crans. À l'écran : une paupière qui s'ouvre. |
 | Le camp | Le Carole Hotel, seul endroit que le Ciel ne peut pas regarder. D'où les choix secrets. |
 | Un indice coûte toujours quelque chose | Depuis Genèse 3, savoir se paie. |
-| Le vote | Le bouc émissaire. « De la mesure dont vous mesurez. » |
+| Les votes pendant les événements | Un entraînement. Melchisédech veut des jurés exercés. Chaque petit vote prépare le grand. |
+| Le vote de fin de chapitre | Le bouc émissaire. « De la mesure dont vous mesurez. » |
 | Le repenti | Ce qui n'était prévu nulle part. |
 | Mini-jeux (Conciliabule, Interrogatoire, Messager) | L'audience : témoins, prévenu, messager. « Ange » veut dire messager. |
 | Héros relevé à 1 PV après un combat | Il reste toujours un reste. |
@@ -458,7 +459,7 @@ Même entre nous, ces questions restent ouvertes. Le jeu fournit des éléments 
 
 **Vérifié mot pour mot le 2026-12-07 sur le texte Segond 1910 :** Genèse 6:6-7 ; 9:5 ; 9:10-11 ; 9:13 ; 14:9 ; 14:18-20. Lévitique 11:16-17 ; 11:29-30 ; 11:42 ; 16:8 ; 16:10 ; 16:22. Psaume 110:1 ; 110:4. Ésaïe 6:2 ; 6:6-7. Ézéchiel 1:10 ; 1:18 ; 10:12 ; 10:14. Daniel 4:16-17 ; 4:34. Habacuc 1:13. Matthieu 7:1-2 ; 13:30 ; 13:39. Romains 11:23. Hébreux 5:1 ; 5:6 ; 7:1-3 ; 7:7 ; 7:23-25. Apocalypse 4:6-8 ; 8:1 ; 14:15 ; 14:19-20.
 
-**Cité de mémoire, à recoller sur le texte avant intégration :** Genèse 1:7 ; 1:16 ; 5:1 ; 28:17. Exode 32:32. Ecclésiaste 3:19. Hébreux 4:9. Luc 1:30. Apocalypse 20:12. Les vers de La Fontaine.
+**Cité de mémoire, à recoller sur le texte avant intégration :** Genèse 1:7 ; 1:16 ; 5:1 ; 28:17. Exode 32:32. Ecclésiaste 3:19. Daniel 5:27. Hébreux 4:9. Luc 1:30. Apocalypse 20:12. Les vers de La Fontaine.
 
 **Vérifié sur des sources secondaires :** le récit du Deuxième Livre d'Hénoch (chapitres 71-72 : Nir, Sopanim, l'archange Michel) ; le contenu du manuscrit 11Q13 (Jour des Expiations, dixième jubilé, « lot de Melchisédech ») ; les graphies du nom selon les traductions ; l'absence du chat domestique dans la Bible hébraïque et le Nouveau Testament (une seule mention dans un livre deutérocanonique, la Lettre de Jérémie) ; le verbe hébreu de Genèse 6:7 et 7:23 ; les quatre figures aux coins de l'arcane XXI.
 
