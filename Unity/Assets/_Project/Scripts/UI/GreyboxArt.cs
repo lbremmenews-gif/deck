@@ -88,6 +88,16 @@ namespace Deck.UI
             return null;
         }
 
+        [Tooltip("Cartes animees des evenements (Art/Cards/evt_*.png, 6 x 6).")]
+        public Texture2D[] events = new Texture2D[0];
+
+        public Texture2D EventSheet(string id)
+        {
+            if (events == null || string.IsNullOrEmpty(id)) return null;
+            foreach (Texture2D t in events) if (t != null && t.name == "evt_" + id) return t;
+            return null;
+        }
+
         [Tooltip("Planches d'animation (Art/Cards/flip_*.png).")]
         public Texture2D[] flips = new Texture2D[0];
 

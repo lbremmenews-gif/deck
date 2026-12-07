@@ -111,6 +111,9 @@ namespace Deck.UI.Editor
             art.flips = AssetDatabase.FindAssets("flip_ t:Texture2D", new[] { "Assets/_Project/Art/Cards" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g)))
                 .Where(t => t != null && t.name.StartsWith("flip_")).OrderBy(t => t.name).ToArray();
+            art.events = AssetDatabase.FindAssets("evt_ t:Texture2D", new[] { "Assets/_Project/Art/Cards" })
+                .Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g)))
+                .Where(t => t != null && t.name.StartsWith("evt_")).OrderBy(t => t.name).ToArray();
             art.decors = AssetDatabase.FindAssets("t:Texture2D", new[] { "Assets/_Project/Art/Decors" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g)))
                 .Where(t => t != null).OrderBy(t => t.name).ToArray();

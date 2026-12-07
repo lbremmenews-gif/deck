@@ -40,6 +40,7 @@ namespace Deck.UI
             if (shots != null) { seed = 7; fullGame = PlayShots.FullFromArgs(); }
             if (_ui == null) Init();
             if (shots != null) gameObject.AddComponent<PlayShots>().Run(this, shots);
+            else if (SoloTest.DirFromArgs() != null) gameObject.AddComponent<SoloTest>().Run(this, SoloTest.DirFromArgs());
         }
 
         /// <summary>Construit l'interface et lance une partie (appelable hors Play pour les captures).</summary>
@@ -100,6 +101,21 @@ namespace Deck.UI
             _seat = seat;
             Refresh();
             return stop(_authority.ViewFor(seat));
+        }
+
+        /// <summary>Une action de robot pour chaque siège, le mien compris (essai d'une partie seul) ; la vue reste celle de mon siège.</summary>
+        public bool StepAll()
+        {
+            bool acted = false;
+            foreach (int p in _authority.Players)
+            {
+                AuthorityUpdate u = _authority.BotStep(p);
+                if (u == null || !u.Ok) continue;
+                Absorb(u);
+                acted = true;
+            }
+            Refresh();
+            return acted;
         }
 
         /// <summary>Fait jouer une action au robot de ce siège, comme s'il cliquait (captures) ; rend les lignes qu'il reçoit.</summary>

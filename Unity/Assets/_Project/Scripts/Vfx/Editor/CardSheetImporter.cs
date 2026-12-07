@@ -10,7 +10,8 @@ namespace Deck.Vfx.Editor
     {
         private void OnPreprocessTexture()
         {
-            if (!assetPath.Replace((char)92, '/').Contains("/_Project/Art/Cards/flip_")) return;
+            string p = assetPath.Replace((char)92, '/');
+            if (!p.Contains("/_Project/Art/Cards/flip_") && !p.Contains("/_Project/Art/Cards/evt_")) return;
             var ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Default;
             ti.mipmapEnabled = false;

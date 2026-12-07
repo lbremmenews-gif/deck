@@ -178,6 +178,7 @@ namespace Deck.UI
                 rt.localScale = new Vector3(s, s, 1f);
             }
             var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb != null && MapOverlayOpen && kb.cKey.wasPressedThisFrame) { ClosePopup(); return; }
             if (kb == null || InputBlocked || _popupOpen || _v == null) return;
             if (kb.cKey.wasPressedThisFrame) ShowMapPopup();
             else if (kb.dKey.wasPressedThisFrame) ShowDeckPopup();
@@ -191,22 +192,22 @@ namespace Deck.UI
         {
             if (_others == null) return;
             F.FlowView f = Flow;
-            var rows = new List<(string cls, int hp, int max, int hand, bool done, string name, bool alive)>();
+            var rows = new List<(string cls, int hp, int max, int hand, bool done, string name, bool alive, int en)>();
             if (f != null && !(f.combat != null && f.combat.final))
             {
                 bool combat = v.phase == "Combat" && f.combat != null && f.combat.heroes.Count > 0;
                 foreach (F.SeatV s in f.seats)
                 {
                     if (s.player == v.playerId) continue;
-                    int hand = -1; bool done = s.ready, alive = s.hp > 0; int hp = s.hp, max = s.maxHp;
+                    int hand = -1, en = -1; bool done = s.ready, alive = s.hp > 0; int hp = s.hp, max = s.maxHp;
                     if (combat)
                         foreach (F.HeroV h in f.combat.heroes)
-                            if (h.player == s.player) { hand = h.handCount; done = h.ended; hp = h.hp; max = h.maxHp; alive = h.alive; }
-                    rows.Add((s.classId, hp, max, hand, done, s.name, alive));
+                            if (h.player == s.player) { hand = h.handCount; en = h.energy; done = h.ended; hp = h.hp; max = h.maxHp; alive = h.alive; }
+                    rows.Add((s.classId, hp, max, hand, done, s.name, alive, en));
                 }
             }
             var sb = new StringBuilder();
-            foreach (var r in rows) sb.Append(r.cls).Append(r.hp).Append('/').Append(r.max).Append(r.hand).Append(r.done).Append(r.alive).Append('|');
+            foreach (var r in rows) sb.Append(r.cls).Append(r.hp).Append('/').Append(r.max).Append(r.hand).Append('e').Append(r.en).Append(r.done).Append(r.alive).Append('|');
             string sig = sb.ToString();
             if (sig == _othersSig) return;
             _othersSig = sig;
@@ -227,9 +228,9 @@ namespace Deck.UI
                 fill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(r.hp / (float)Mathf.Max(1, r.max)), 1f);
                 Image ct = Img(bar, "barre_fine_contour"); UiKit.Stretch(ct.rectTransform);
                 if (ct.sprite == null) ct.enabled = false;
-                TextMeshProUGUI t = Txt(bar, r.hp + "/" + r.max, 14, UiKit.Ink, true);
+                TextMeshProUGUI t = Txt(bar, r.hp + "/" + r.max, 15, UiKit.Ink, true);
                 UiKit.Stretch(t.rectTransform);
-                t.outlineWidth = 0.25f; t.outlineColor = UiKit.Cream;
+                t.outlineWidth = 0.34f; t.outlineColor = UiKit.Cream;
                 if (r.hand >= 0)
                 {
                     Image card = Img(_others, "carte_dos", "Cartes en main");
@@ -237,10 +238,17 @@ namespace Deck.UI
                     TextMeshProUGUI n = Txt(_others, r.hand.ToString(), 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                     PlaceTL(n.rectTransform, 210, y - 14, 40, 28);
                 }
+                if (r.en >= 0)
+                {
+                    Image orb = Img(_others, "orbe_energie", "Energie");
+                    Place(orb.rectTransform, 252, y, 24, 24);
+                    TextMeshProUGUI e = Txt(_others, r.en.ToString(), 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+                    PlaceTL(e.rectTransform, 267, y - 14, 30, 28);
+                }
                 if (r.done && r.alive)
                 {
                     Image ok = Img(_others, "pastille_pret", "A fini");
-                    Place(ok.rectTransform, 250, y, 22, 22);
+                    Place(ok.rectTransform, r.en >= 0 ? 300 : 250, y, 22, 22);
                 }
             }
         }
