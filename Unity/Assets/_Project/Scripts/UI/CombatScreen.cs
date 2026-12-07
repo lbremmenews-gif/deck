@@ -1384,9 +1384,9 @@ namespace Deck.UI
                         feelAt = hit;
                         break;
                     case "Buffed":
-                        if (l.vfx == "fez")
+                        if (l.vfx == "fez" || l.vfx == "sceau")
                         {
-                            Pop(l.targetId, "", UiKit.Ochre, "fez", Mathf.Max(hit, now), false);
+                            if (l.vfx == "fez") Pop(l.targetId, "", UiKit.Ochre, "fez", Mathf.Max(hit, now), false);
                             string note = l.text;
                             At(Mathf.Max(hit, now), () => ShowFezNote(note));
                         }

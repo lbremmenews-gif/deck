@@ -16,7 +16,7 @@ namespace Deck.UI
             float s = Mathf.Min(r.width / 1920f, r.height / 1080f);
             if (s <= 0f) s = 1f;
             Image dim = Pic(_overlay, null, "Voile");
-            dim.color = new Color(0.114f, 0.102f, 0.137f, 0.94f);
+            dim.color = new Color(0.114f, 0.102f, 0.137f, 0.97f);
             dim.rectTransform.anchorMin = Vector2.zero; dim.rectTransform.anchorMax = Vector2.one;
             dim.rectTransform.offsetMin = dim.rectTransform.offsetMax = Vector2.zero;
             dim.raycastTarget = true;
@@ -25,18 +25,18 @@ namespace Deck.UI
             stage.sizeDelta = new Vector2(1920f, 1080f);
             stage.localScale = new Vector3(s, s, 1f);
 
-            Image rib = Pic(stage, "ruban_titre", "Ruban");
-            At(rib.rectTransform, 960, 150, 760, 84);
-            if (rib.sprite == null) rib.color = UiKit.Red;
-            rib.color = UiKit.Hex(0xe8573f);
-            Label(rib.rectTransform, "TU ES LE POSSÉDÉ", 36, UiKit.Cream, true, 0, -2, 620, 60, 10f);
-
+            // Maquette possession.png : la carte à gauche, à droite le ruban, la phrase, un filet, trois lignes, une note.
             Texture2D flip = null;
             if (_art != null && _art.flips != null)
                 foreach (Texture2D t in _art.flips) if (t != null && t.name == "flip_possede") flip = t;
             RectTransform card = UiKit.Rect("Le Possédé", stage);
-            At(card, 960, 540, 330, 516);
-            card.localEulerAngles = new Vector3(0, 0, -1.5f);
+            At(card, 340 + 250, 170 + 390, 500, 781);
+            card.localEulerAngles = new Vector3(0, 0, 1f);
+            Image shade = Pic(card, null, "Ombre");
+            shade.color = new Color(0.08f, 0.07f, 0.1f, 0.35f);
+            shade.rectTransform.anchorMin = shade.rectTransform.anchorMax = new Vector2(0.5f, 0.5f);
+            shade.rectTransform.sizeDelta = new Vector2(500, 781);
+            shade.rectTransform.anchoredPosition = new Vector2(10, -12);
             if (flip != null)
             {
                 SheetPlayer sp = SheetPlayer.Make(card, "Planche", flip, Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows);
@@ -46,15 +46,38 @@ namespace Deck.UI
             }
             else
             {
-                var ri = card.gameObject.AddComponent<RawImage>();
+                RectTransform still = UiKit.Rect("Carte", card);
+                still.anchorMin = Vector2.zero; still.anchorMax = Vector2.one; still.offsetMin = still.offsetMax = Vector2.zero;
+                var ri = still.gameObject.AddComponent<RawImage>();
                 ri.texture = _art != null ? _art.possede : null;
                 ri.raycastTarget = false;
             }
 
-            TextMeshProUGUI line = Label(stage, TraitorRevealText, 28, UiKit.Cream, false, 960 - 960, 870 - 540, 1100, 90, 0f);
-            line.fontStyle = FontStyles.Italic;
-            line.textWrappingMode = TextWrappingModes.Normal;
-            Label(stage, "Personne d'autre ne le sait. Cache-le bien.", 21, UiKit.Hex(0xb9ac8f), false, 0, 940 - 540, 1000, 34, 0f);
+            Image rib = Pic(stage, "ruban_titre", "Ruban");
+            At(rib.rectTransform, 1310, 196, 760, 92);
+            rib.color = UiKit.Hex(0xc2412b);
+            Label(rib.rectTransform, "LE SORT EST TOMBÉ SUR TOI", 34, UiKit.Cream, true, 0, -2, 660, 60, 8f);
+
+            string phrase = TraitorRevealText.StartsWith("Le sort est tombé sur toi. ") ? TraitorRevealText.Substring(27) : TraitorRevealText;
+            phrase = phrase.Replace("toujours, ", "toujours,\n");
+            TextMeshProUGUI line = Label(stage, phrase, 32, UiKit.Cream, false, 1310 - 960, 350 - 540, 820, 110, 0f);
+            line.lineSpacing = 6f;
+            Image rule = Pic(stage, null, "Filet");
+            rule.color = UiKit.Hex(0x6f6559);
+            At(rule.rectTransform, 1310, 440, 400, 3);
+
+            string[] pictos = { "picto_oeil", "picto_crane", "picto_couronne" };
+            string[] lines = { "Personne d'autre ne le sait.", "Fais tomber la table sans te faire prendre au tribunal.", "Au combat final, c'est toi qui tiendras Melchisédech." };
+            for (int i = 0; i < 3; i++)
+            {
+                float y = 520f + i * 84f;
+                Image pi = Pic(stage, pictos[i], "Picto");
+                At(pi.rectTransform, 970, y, 44, i == 0 ? 30 : 42);
+                TextMeshProUGUI l = Label(stage, lines[i], 27, UiKit.Cream, false, 0, 0, 760, 40, 0f);
+                l.alignment = TextAlignmentOptions.MidlineLeft;
+                At(l.rectTransform, 1012 + 380, y, 760, 40);
+            }
+            Label(stage, "Ton onglet secret s'ouvre en haut à droite : la Dîme, ta boutique, tes voix.", 21, UiKit.Hex(0xb9ac8f), false, 1310 - 960, 798 - 540, 860, 32, 0f);
 
             Image tab = Pic(stage, "languette_valider", "J'accepte");
             At(tab.rectTransform, 1920 - 95 + 10, 950, 190, 120);

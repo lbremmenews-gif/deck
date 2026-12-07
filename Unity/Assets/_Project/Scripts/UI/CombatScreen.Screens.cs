@@ -185,6 +185,7 @@ namespace Deck.UI
                 TextMeshProUGUI b = Txt(parent, text, 26, UiKit.Ink, false, TextAlignmentOptions.Top);
                 b.textWrappingMode = TextWrappingModes.Normal;
                 b.lineSpacing = 8f;
+                if (b.GetPreferredValues(text, 780f, 0f).y > 5.4f * 26f * 1.3f) b.fontSize = 22; // plus de cinq lignes : le récit passe à 22 px
                 float th = Mathf.Min(b.GetPreferredValues(text, 780f, 0f).y, 210f);
                 PlaceTL(b.rectTransform, 920, y, 780, th + 6f);
                 if (th >= 210f) { b.enableAutoSizing = true; b.fontSizeMin = 18; b.fontSizeMax = 26; }
@@ -192,11 +193,11 @@ namespace Deck.UI
             }
             if (!string.IsNullOrEmpty(sub))
             {
-                TextMeshProUGUI s = Txt(parent, sub, 21, CountGrey, false, TextAlignmentOptions.Top);
+                TextMeshProUGUI s = Txt(parent, sub, 20, CountGrey, false, TextAlignmentOptions.Top);
                 s.textWrappingMode = TextWrappingModes.Normal;
                 float sh = Mathf.Min(s.GetPreferredValues(sub, 780f, 0f).y, 90f);
-                PlaceTL(s.rectTransform, 920, y + 4f, 780, sh + 4f);
-                y += sh + 4f;
+                PlaceTL(s.rectTransform, 920, y + 10f, 780, sh + 4f);
+                y += sh + 10f;
             }
             return y;
         }
@@ -205,7 +206,7 @@ namespace Deck.UI
         {
             float top = Mathf.Max(wanted, headerBottom);
             float last = top + (n - 1) * step + h;
-            if (last > 1050f) top = Mathf.Max(headerBottom - 20f, 1050f - (n - 1) * step - h);
+            if (last > 995f) top = Mathf.Max(headerBottom - 20f, 995f - (n - 1) * step - h); // le sous-titre du bas commence vers y 1010
             return top;
         }
 
@@ -239,7 +240,14 @@ namespace Deck.UI
             bool designate = e.mode == 2 || e.mode == 5;
             bool open = e.mode == 0 || e.mode == 2;
             string text = e.text;
-            float y = EventHeader(_phase, e.title, text, null);
+            string rule = null;
+            if (designate)
+                foreach (string mark in new[] { " Le désigné", " La désignée", " Le nommé" })
+                {
+                    int cut = text.IndexOf(mark, StringComparison.Ordinal);
+                    if (cut > 0) { rule = text.Substring(cut + 1); text = text.Substring(0, cut); break; }
+                }
+            float y = EventHeader(_phase, e.title, text, rule);
             float countY = y + 56f;
             BallotCount(_phase, !open, e.votedCount, f.playerCount, countY);
             float under = countY + 76f;
@@ -287,6 +295,7 @@ namespace Deck.UI
             float h = designate ? 92f : 110f, step = designate ? 108f : 134f;
             int seps = bars.Count(b => b.sep);
             float top = BarsTop(designate ? 436f : 500f, under, bars.Count, step, h + seps * 12f / Mathf.Max(1, bars.Count));
+            if (bars.Count > 1 && top + (bars.Count - 1) * step + h + seps * 12f > 995f) step = Mathf.Max(h + 6f, (995f - h - seps * 12f - top) / (bars.Count - 1));
             float yy = top;
             foreach (var b in bars)
             {

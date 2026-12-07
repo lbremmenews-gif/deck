@@ -311,11 +311,15 @@ namespace Deck.UI
                 // Ses bonus, en marge, et la carte qu'il peut poser face cachée.
                 if (c.bossNotes.Count > 0)
                 {
-                    RectTransform box = PaperPanel(_finalRt, 300, 210, 540, 40 + 26 * Mathf.Min(6, c.bossNotes.Count) + 40);
-                    box.name = "Bonus de Melchisédech";
-                    TextMeshProUGUI t = Txt(box, "<b>TES BONUS</b>\n" + string.Join("\n", c.bossNotes.Take(6).Select(x => "• " + x)), 16, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-                    Local(t.rectTransform, 0, 0, 500, 40 + 26 * Mathf.Min(6, c.bossNotes.Count) + 20);
+                    // La boîte grandit avec le texte (marges de 40 px), rien ne déborde.
+                    string notes = "<b>TES BONUS</b>\n" + string.Join("\n", c.bossNotes.Take(6).Select(x => "• " + x));
+                    TextMeshProUGUI t = Txt(_finalRt, notes, 16, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
                     t.textWrappingMode = TextWrappingModes.Normal;
+                    float th = t.GetPreferredValues(notes, 460f, 0f).y;
+                    RectTransform box = PaperPanel(_finalRt, 300, 170f + (th + 60f) * 0.5f, 540, th + 60f);
+                    box.name = "Bonus de Melchisédech";
+                    t.transform.SetParent(box, false);
+                    Local(t.rectTransform, 0, 0, 460, th + 4f);
                 }
                 if (c.announcing && c.bossHiddenLeft > 0)
                 {
@@ -947,6 +951,7 @@ namespace Deck.UI
         {
             bool talk = Narrator.Showing && Narrator.Bottom;
             foreach (TextMeshProUGUI t in _bottomNotes) if (t != null) t.alpha = talk ? 0f : 1f;
+            if (_v != null && _v.phase != "Combat") Juice.ClearChains(); // aucun « ×N / dégâts » ne survit au combat, même animé en retard
             TickFez(now);
             TickPencil();
             for (int i = 0; i < _mapAnim.Count; i++) _mapAnim[i](now, st);

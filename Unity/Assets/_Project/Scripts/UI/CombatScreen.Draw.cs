@@ -135,7 +135,7 @@ namespace Deck.UI
             Color c = ClassInk(Flow != null ? Flow.classId : "");
             c.a = 0.82f;
             dot.color = c;
-            Place(dot.rectTransform, p.x, p.y, 9f, 9f);
+            Place(dot.rectTransform, p.x, p.y, 10.5f, 10.5f);
         }
 
         private void ClearLive()
@@ -217,7 +217,7 @@ namespace Deck.UI
         {
             c.x += (float)(rng.NextDouble() * 2.0 - 1.0);
             c.y += (float)(rng.NextDouble() * 2.0 - 1.0);
-            const float r = 4.5f, alpha = 0.82f;
+            const float r = 5.2f, alpha = 0.82f; // 9 px de trait plein, bord adouci
             int x0 = Mathf.FloorToInt(c.x - r - 1), x1 = Mathf.CeilToInt(c.x + r + 1);
             int y0 = Mathf.FloorToInt(c.y - r - 1), y1 = Mathf.CeilToInt(c.y + r + 1);
             for (int y = Mathf.Max(0, y0); y <= Mathf.Min(h - 1, y1); y++)
@@ -244,8 +244,8 @@ namespace Deck.UI
             Image box = Img(parent, "panneau_chemin", "Propose un chemin");
             PlaceTL(box.rectTransform, 30, 552, 288, 252);
             if (box.sprite == null) { box.color = UiKit.Cream; UiKit.InkOutline(box.gameObject, 4f); }
-            TextMeshProUGUI t = Txt(parent, "PROPOSE UN CHEMIN", 19, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-            t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 19;
+            TextMeshProUGUI t = Txt(parent, "PROPOSE UN CHEMIN", 17, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
+            t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 17;
             Place(t.rectTransform, 174, 590, 250, 30);
             TextMeshProUGUI h = Txt(parent, "Maintiens le clic et dessine.\nClic droit : efface tes traits.", 16, UiKit.Ink, false, TextAlignmentOptions.Center);
             Place(h.rectTransform, 174, 632, 270, 46);

@@ -108,6 +108,10 @@ namespace Deck.UI
                     if (_fezWorn && !_fezFinal && v.phase == "Combat" && v.flow.combat.final)
                     {
                         _fezFinal = true;
+                        foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                        _c.Ui.SkipCinematic();
+                        yield return new WaitForSecondsRealtime(0.6f);
+                        _c.Ui.Combat?.DebugDismissNotice();
                         yield return new WaitForSecondsRealtime(1.5f);
                         yield return Shot("unity_fez_final.png");
                     }

@@ -26,6 +26,7 @@ namespace Deck.UI
         private void TickFez(float now)
         {
             for (int i = _fezAnim.Count - 1; i >= 0; i--) if (!_fezAnim[i](now)) _fezAnim.RemoveAt(i);
+            TickEntryNotes();
         }
 
         private bool WearsFez(UnitView u, string kind)
@@ -149,7 +150,17 @@ namespace Deck.UI
         private RectTransform _fezNoteRt;
 
         /// <summary>Au combat final, la note d'entrée du Fez (comme celles des sceaux) : une bande de papier sous la barre du haut.</summary>
-        private void ShowFezNote(string text) => PaperStrip(text, 200f, false, 9f, null, ref _fezNoteRt);
+        private readonly Queue<string> _entryNotes = new Queue<string>();
+        private bool NoticeOpen => _noticeLayer != null && _noticeLayer.childCount > 0;
+
+        /// <summary>Notes d'entrée du combat final (Fez, sceaux) : une à la fois, et seulement quand aucun compte rendu n'est ouvert.</summary>
+        private void ShowFezNote(string text) { if (!string.IsNullOrEmpty(text)) _entryNotes.Enqueue(text); }
+
+        private void TickEntryNotes()
+        {
+            if (_entryNotes.Count == 0 || _fezNoteRt != null || NoticeOpen) return;
+            PaperStrip(_entryNotes.Dequeue(), 200f, false, 7f, null, ref _fezNoteRt);
+        }
 
         private void PaperStrip(string text, float y, bool italic, float seconds, string sound, ref RectTransform slot)
         {
@@ -158,7 +169,7 @@ namespace Deck.UI
             RectTransform strip = UiKit.Rect("Souffle", _topStage);
             strip.anchorMin = strip.anchorMax = new Vector2(0f, 1f);
             strip.pivot = new Vector2(0.5f, 0.5f);
-            strip.sizeDelta = new Vector2(italic ? 980 : 1180, italic ? 86 : 110);
+            float sw = italic ? 980f : 1180f;
             strip.anchoredPosition = new Vector2(960, -y);
             slot = strip;
             Image paper = Img(strip, "panneau_chemin", "Papier");
@@ -167,8 +178,12 @@ namespace Deck.UI
             TextMeshProUGUI t = Txt(strip, text, italic ? 24 : 21, UiKit.Ink, false, TextAlignmentOptions.Center);
             if (italic) t.fontStyle = FontStyles.Italic;
             t.textWrappingMode = TextWrappingModes.Normal;
-            Local(t.rectTransform, 0, 0, italic ? 900 : 1100, italic ? 70 : 96);
-            t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = italic ? 24 : 21;
+            // Marges de 40 px : le texte revient à la ligne et la bandelette grandit en hauteur.
+            float tw = sw - 80f, th = t.GetPreferredValues(text, tw, 0f).y;
+            float sh = Mathf.Max(italic ? 86f : 100f, th + 40f);
+            strip.sizeDelta = new Vector2(sw, sh);
+            if (!italic) strip.anchoredPosition = new Vector2(960, -(y + sh * 0.5f - 50f));
+            Local(t.rectTransform, 0, 0, tw, th + 4f);
             var cg = strip.gameObject.AddComponent<CanvasGroup>();
             cg.blocksRaycasts = false;
             if (sound != null) Sfx.Play(sound, 0.7f);
