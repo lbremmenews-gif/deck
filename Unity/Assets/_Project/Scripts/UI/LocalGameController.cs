@@ -34,6 +34,8 @@ namespace Deck.UI
         {
             SoundSettings.Load();
             string shots = PlayShots.DirFromArgs();
+            // Sans les boutons de travail (jeu exporté), les autres sièges sont joués par les robots.
+            if (shots == null && !CombatScreen.DebugBar) botsForOtherSeats = true;
             if (shots != null) { seed = 7; fullGame = PlayShots.FullFromArgs(); }
             if (_ui == null) Init();
             if (shots != null) gameObject.AddComponent<PlayShots>().Run(this, shots);

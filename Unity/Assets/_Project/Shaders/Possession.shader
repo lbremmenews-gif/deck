@@ -76,8 +76,9 @@ Shader "Deck/Possession"
                 col = lerp(col, INK_BLACK, InkStep(0.23, 0.19, lerp(ir, length(iq * float2(3.4, 0.60)), slit)));
                 col = lerp(col, INK_PAPER * 1.05, InkStep(0.075, 0.045, length(iq - float2(0.13, 0.15))));
                 col *= 1.0 - 0.45 * InkStep(-0.1, 0.5, q.y) * step(0.2, open);
-                float lineA = InkStep(0.16, 0.05, abs(d)) * step(abs(q.x), 1.02);
-                col = lerp(col, INK_BLACK, lineA);
+                float lineA = InkStep(0.16, 0.08, abs(d)) * InkStep(1.12, 0.98, abs(q.x));
+                // hors de l'amande, le trait est noir pur (rien ne depasse sous la paupiere)
+                col = lerp(col, INK_BLACK, max(lineA, InkStep(-0.02, 0.02, d)));
                 return float4(col, max(inside, lineA));
             }
 

@@ -299,9 +299,9 @@ namespace Deck.UI
             _roundT = Txt(_banner, "", 18, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft, 4);
             PlaceTL(_roundT.rectTransform, 600, 4, 360, 50);
             Image eye = Img(_banner, "picto_oeil", "Œil de la corruption");
-            Place(eye.rectTransform, 1010, 28, 40, 40);
+            Place(eye.rectTransform, 1222, 28, 40, 40);
             RectTransform cbar = UiKit.Rect("Corruption", _banner);
-            PlaceTL(cbar, 1040, 14, 200, 30);
+            PlaceTL(cbar, 1250, 14, 200, 30);
             Image bg = Img(cbar, "barre_fond"); UiKit.Stretch(bg.rectTransform);
             _corrFill = Img(cbar, "barre_plein"); UiKit.Stretch(_corrFill.rectTransform);
             _corrFill.type = Image.Type.Filled; _corrFill.fillMethod = Image.FillMethod.Horizontal;
@@ -309,9 +309,9 @@ namespace Deck.UI
             _corrT = Txt(cbar, "", 18, UiKit.Ink, true);
             UiKit.Stretch(_corrT.rectTransform);
 
-            KitButton(_banner, "onglet_jaune", "CARTE", 1640, 28, 96, 44, 15, UiKit.Ink, ShowMapPopup);
-            KitButton(_banner, "onglet_creme", "DECK", 1744, 28, 96, 44, 15, UiKit.Ink, ShowDeckPopup);
-            KitButton(_banner, "onglet_creme", "MENU", 1848, 28, 96, 44, 15, UiKit.Ink, ShowMenuPopup);
+            // Comme dans les jeux du genre : la carte et le deck en haut à droite ; le menu n'a pas de bouton, il s'ouvre avec Échap.
+            KitButton(_banner, "onglet_jaune", "CARTE", 1716, 28, 110, 44, 15, UiKit.Ink, ShowMapPopup);
+            KitButton(_banner, "onglet_creme", "DECK", 1836, 28, 110, 44, 15, UiKit.Ink, ShowDeckPopup);
         }
 
         private void BuildHud()
@@ -359,13 +359,14 @@ namespace Deck.UI
             _endImg = (Image)_endBtn.targetGraphic;
             _endRt = _endImg.rectTransform;
             _endT = _endBtn.GetComponentInChildren<TextMeshProUGUI>();
+            _endT.enableAutoSizing = true; _endT.fontSizeMin = 16; _endT.fontSizeMax = 26;
         }
 
         // ------------------------------------------------------------------ rendu
 
         public void SetStatus(string text, bool error)
         {
-            _status = text ?? "";
+            _status = (DebugBar || error) ? (text ?? "") : ""; // messages de travail : dans l'éditeur ou avec F1 ; les erreurs restent visibles
             _statusError = error;
             UpdateJournal();
         }
@@ -437,7 +438,7 @@ namespace Deck.UI
             if (v != null && v.hasFlow && v.flow != null) { UpdateFlowBanner(v); return; }
             if (v == null) { _chapterT.text = "MELCHISEDEC"; _roundT.text = ""; _corrT.text = ""; _corrFill.fillAmount = 0; return; }
             _chapterT.text = v.chapter > 0 ? "CHAPITRE " + v.chapter + (string.IsNullOrEmpty(v.chapterName) ? "" : "  ·  " + Caps(v.chapterName)) : "MELCHISEDEC";
-            _roundT.text = Caps(v.phaseLabel) + (v.phase == "Combat" && v.round > 0 ? "   ·   TOUR " + v.round : "");
+            _roundT.text = Caps(v.phaseLabel) + "";
             int thr = Mathf.Max(1, v.corruptionThreshold);
             _corrFill.fillAmount = Mathf.Clamp01(v.corruption / (float)thr);
             _corrT.text = v.corruption + " / " + thr;
@@ -460,10 +461,12 @@ namespace Deck.UI
         private void DrawSeatBar()
         {
             string sig = _seats.LocalSeats ? string.Join("|", _seats.SeatLabels) + _seats.CurrentSeat + _seats.BotsOn + _seats.GameLength : "";
+            sig += DebugBar;
             if (sig == _seatSignature) return;
             _seatSignature = sig;
             UiKit.Clear(_seatBar);
-            if (!_seats.LocalSeats) return;
+            if (!_seats.LocalSeats) return; 
+            if (!DebugBar) return; // boutons de travail : dans l'éditeur, ou avec F1
             // Petite barre discrète du test local, sous le bandeau, à droite du journal.
             float x = 28f;
             var items = new List<(string label, Action act, bool on)>();
@@ -495,7 +498,7 @@ namespace Deck.UI
             bool canEnd = !v.endedTurn && !v.downed;
             _endBtn.interactable = canEnd;
             _endImg.sprite = _art != null ? _art.Ui(canEnd ? "bouton_jaune" : "bouton_creme") : null;
-            _endT.text = canEnd ? "FIN DU TOUR" : (v.downed ? "À TERRE" : "EN ATTENTE");
+            _endT.text = canEnd ? "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "") : (v.downed ? "À TERRE" : "EN ATTENTE");
             _endT.color = canEnd ? UiKit.Ink : UiKit.Muted;
             }
 
@@ -1074,6 +1077,25 @@ namespace Deck.UI
 
         private static bool NeedsTarget(CardView c) => (c.targetKind == 1 || c.targetKind == 2) && c.validTargets.Count > 0;
 
+        /// <summary>Boutons de travail (sièges, robots, longueur) : visibles dans l'éditeur, ou après F1 dans le jeu.</summary>
+        public static bool DebugBar => Application.isEditor || _debugBarOn;
+        private static bool _debugBarOn;
+
+        /// <summary>
+        /// Échap : ferme la fenêtre ouverte, sinon annule la visée, sinon ouvre le menu (il n'a pas de bouton à l'écran).
+        /// F1 montre ou cache les boutons de travail.
+        /// </summary>
+        private void EscapeKey()
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb == null) return;
+            if (kb.f1Key.wasPressedThisFrame) { _debugBarOn = !_debugBarOn; _seatSignature = "?"; DrawSeatBar(); }
+            if (!kb.escapeKey.wasPressedThisFrame || InputBlocked) return;
+            if (_popupOpen) { ClosePopup(); return; }
+            if (_aimCard != null || _aimPower >= 0) { CancelAim(); return; }
+            ShowMenuPopup();
+        }
+
         private void HandleInput()
         {
             if (InputBlocked) return;
@@ -1084,7 +1106,7 @@ namespace Deck.UI
             bool down = !sim && mouse != null && mouse.leftButton.wasPressedThisFrame;
             bool up = !sim && mouse != null && mouse.leftButton.wasReleasedThisFrame;
             bool held = !sim && mouse != null && mouse.leftButton.isPressed;
-            bool cancel = !sim && ((mouse != null && mouse.rightButton.wasPressedThisFrame) || (kb != null && kb.escapeKey.wasPressedThisFrame));
+            bool cancel = !sim && mouse != null && mouse.rightButton.wasPressedThisFrame; // Échap est géré par EscapeKey (menu)
             Vector2 m = MouseMock();
 
             if (_popupOpen) { if (cancel) ClosePopup(); return; }
@@ -1499,6 +1521,7 @@ namespace Deck.UI
             if (!Application.isPlaying) Juice.Tick();
             float now = Now;
             float dt = Application.isPlaying ? Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 1f;
+            if (Application.isPlaying) EscapeKey();
             if (Application.isPlaying) HandleInput();
 
             for (int i = 0; i < _timeline.Count; i++)
