@@ -127,6 +127,7 @@ namespace Deck.UI
                 Image ic = Img(holder, !string.IsNullOrEmpty(s.sign) ? "signe_" + s.sign : s.picto, "Écusson");
                 float sz = !string.IsNullOrEmpty(s.sign) ? 60f : 44f;
                 Local(ic.rectTransform, -400f + 56f, 0, sz, !string.IsNullOrEmpty(s.sign) ? sz : sz * 0.66f);
+                if (!string.IsNullOrEmpty(s.sign) && SeatHasFez(s.sign)) FezBadge(holder, -400f + 56f, 0, sz, true);
                 pad = 104f;
             }
             bool two = !string.IsNullOrEmpty(s.effect);
@@ -374,7 +375,7 @@ namespace Deck.UI
             veil.raycastTarget = true;
             Image rib = Img(_noticeLayer, "ruban_titre", "Ruban");
             Place(rib.rectTransform, 960, 300, 780, 84);
-            if (rib.sprite == null) rib.color = UiKit.Red;
+            rib.color = UiKit.Hex(0xe8573f);
             TextMeshProUGUI t = Txt(rib.rectTransform, Caps(notice.title), 32, UiKit.Cream, true, TextAlignmentOptions.Center, 7);
             Local(t.rectTransform, 0, -2, 640, 60);
             t.enableAutoSizing = true; t.fontSizeMin = 18; t.fontSizeMax = 32;

@@ -57,7 +57,7 @@ namespace Deck.UI
             foreach (var (s, left, w) in list)
             {
                 float h = w * 1.5625f, cx = left + w * 0.5f;
-                Texture2D flip = FlipNamed(s.classId);
+                Texture2D flip = s.fez ? (FlipNamed(s.classId + "_fez") ?? FlipNamed(s.classId)) : FlipNamed(s.classId);
                 RectTransform card = BigCard(_phase, flip, Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, cx, ground - h * 0.5f, w, h, 0f);
                 card.name = "Héros " + s.name;
                 Transform shade = card.Find("Ombre");

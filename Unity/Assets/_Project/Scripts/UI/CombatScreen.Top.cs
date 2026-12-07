@@ -208,6 +208,7 @@ namespace Deck.UI
             }
             var sb = new StringBuilder();
             foreach (var r in rows) sb.Append(r.cls).Append(r.hp).Append('/').Append(r.max).Append(r.hand).Append('e').Append(r.en).Append(r.done).Append(r.alive).Append('|');
+            sb.Append("fez").Append(f != null ? f.fez : -1);
             string sig = sb.ToString();
             if (sig == _othersSig) return;
             _othersSig = sig;
@@ -219,6 +220,7 @@ namespace Deck.UI
                 Image sign = Img(_others, "signe_" + r.cls, Caps(r.name));
                 Place(sign.rectTransform, 36, y, 40, 40);
                 if (!r.alive) sign.color = new Color(0.6f, 0.58f, 0.56f, 1f);
+                if (SeatHasFez(r.cls)) FezBadge(_others, 36, y, 40, false);
                 RectTransform bar = UiKit.Rect("Vie de " + r.name, _others);
                 PlaceTL(bar, 64, y - 9, 110, 18);
                 Image bg = Img(bar, "barre_fine_fond"); UiKit.Stretch(bg.rectTransform);

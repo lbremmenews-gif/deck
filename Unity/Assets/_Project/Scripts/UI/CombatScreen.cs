@@ -563,6 +563,8 @@ namespace Deck.UI
 
         private void SyncUnits(PlayerView v, bool animate)
         {
+            _fezSeat = v.hasFlow && v.flow != null ? v.flow.fez : -1;
+            _fezOnBoss = _fezSeat >= 0 && v.flow.combat != null && v.flow.combat.final && v.flow.combat.bossPlayer == _fezSeat;
             var seen = new HashSet<int>();
             // Héros groupés à gauche, posés sur la ligne de sol : les autres en largeur 180, le mien devant (le plus à droite) en largeur 232.
             const float feetY = 690f;
@@ -629,6 +631,8 @@ namespace Deck.UI
         private UnitW EnsureUnit(UnitView u, string kind, float w, float h, float cx, float cy)
         {
             string key = kind + ":" + u.id + ":" + u.name;
+            bool fezOn = WearsFez(u, kind);
+            if (fezOn) key += ":fez";
             if (_unitsById.TryGetValue(u.id, out UnitW existing))
             {
                 if (existing.key == key && Mathf.Approximately(existing.w, w))
@@ -673,6 +677,7 @@ namespace Deck.UI
                 uw.card = cr.gameObject.AddComponent<RawImage>();
                 uw.card.raycastTarget = false;
                 Texture2D flip = _art != null ? _art.FlipFor(still) : null;
+                if (fezOn && flip != null) flip = FezVariant(flip) ?? flip;
                 if (_art != null && _art.cardInk != null)
                 {
                     uw.mat = new Material(_art.cardInk);
@@ -1378,6 +1383,14 @@ namespace Deck.UI
                         Pop(l.targetId, "", UiKit.Ink, "picto_oeil", Mathf.Max(hit, now), false);
                         feelAt = hit;
                         break;
+                    case "Buffed":
+                        if (l.vfx == "fez")
+                        {
+                            Pop(l.targetId, "", UiKit.Ochre, "fez", Mathf.Max(hit, now), false);
+                            string note = l.text;
+                            At(Mathf.Max(hit, now), () => ShowFezNote(note));
+                        }
+                        break;
                     case "FoeDied": case "Downed": case "GrandArcane": case "ressenti": case "MarksConsumed":
                         feelAt = hit;
                         break;
@@ -1767,7 +1780,7 @@ namespace Deck.UI
         {
             Sfx.Play("onglet");
             RectTransform panel = OpenPopup("Journal", 1000, 760);
-            var lines = _log.Where(l => l.kind != "CardDrawn" && l.kind != "voix_off" && l.kind != "possession" && !string.IsNullOrEmpty(l.text)).Select(l => l.text).ToList();
+            var lines = _log.Where(l => l.kind != "CardDrawn" && l.kind != "voix_off" && l.kind != "possession" && l.kind != "souffle" && !string.IsNullOrEmpty(l.text)).Select(l => l.text).ToList();
             string text = string.Join("\n", lines.Skip(Mathf.Max(0, lines.Count - 22)));
             TextMeshProUGUI t = Txt(panel, text, 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             Local(t.rectTransform, 0, 10, 900, 560);

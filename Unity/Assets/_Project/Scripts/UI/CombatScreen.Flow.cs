@@ -83,12 +83,13 @@ namespace Deck.UI
             DrawMemory(v, newLines);
             SyncSecretTab(f);
             if (_finalRt != null) { DestroyNow(_finalRt.gameObject); _finalRt = null; }
-            if (f == null) { ClearNotice(); return; }
+            if (f == null) { UpdateFezTop(v); ClearNotice(); return; }
             if (v.phase == "Combat" && !v.over)
             {
                 FlowFoes(f);
                 if (f.combat.final) DrawFinalExtras(v, f);
             }
+            DrawFez(v, f, newLines, animate);
             if (!IAmBoss) _bossHidden = false;
             DrawNotice(v, f);
         }
@@ -401,6 +402,7 @@ namespace Deck.UI
         {
             F.FlowView f = v.flow;
             _mapAnim.Clear();
+            if (v.phase != "Combat") Juice.ClearChains();
             _vocalT = null;
             _bottomNotes.Clear();
             var phase = (F.FlowPhase)f.phase;
@@ -944,6 +946,7 @@ namespace Deck.UI
         {
             bool talk = Narrator.Showing && Narrator.Bottom;
             foreach (TextMeshProUGUI t in _bottomNotes) if (t != null) t.alpha = talk ? 0f : 1f;
+            TickFez(now);
             for (int i = 0; i < _mapAnim.Count; i++) _mapAnim[i](now, st);
             if (_vocalT != null)
             {

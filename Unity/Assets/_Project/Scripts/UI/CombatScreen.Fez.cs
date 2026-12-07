@@ -1,0 +1,186 @@
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Authority;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using F = Deck.Rules.Flow;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// Le Fez, à l'écran : la carte du porteur coiffée (combat, hôtel, Melchisédech au combat final), la petite pièce fez.png
+    /// posée de travers sur l'écusson du porteur (lignes des autres, ma barre du haut, barres de vote), l'envol du fez quand
+    /// la table a désigné, et le souffle : une ligne privée, pour son seul destinataire, sur une bande de papier en bas.
+    /// </summary>
+    public sealed partial class CombatScreen
+    {
+        private int _fezSeat = -1;
+        private bool _fezOnBoss;
+        private Image _fezTop;
+        private int _fezSeen = -2;
+        private bool _wasFezEvent;
+        private RectTransform _whisperRt;
+        private readonly List<System.Func<float, bool>> _fezAnim = new List<System.Func<float, bool>>();
+
+        private void TickFez(float now)
+        {
+            for (int i = _fezAnim.Count - 1; i >= 0; i--) if (!_fezAnim[i](now)) _fezAnim.RemoveAt(i);
+        }
+
+        private bool WearsFez(UnitView u, string kind)
+        {
+            if (_fezSeat < 0 || u == null) return false;
+            if (kind == "h") return !_fezOnBoss && u.playerId == _fezSeat;
+            if (kind == "m") return _fezOnBoss;
+            return false;
+        }
+
+        private Texture2D FezVariant(Texture2D flip)
+        {
+            if (flip == null || _art == null || _art.flips == null) return null;
+            string key = flip.name + "_fez";
+            foreach (Texture2D t in _art.flips) if (t != null && t.name == key) return t;
+            return null;
+        }
+
+        private bool SeatHasFez(string classId)
+        {
+            F.FlowView f = Flow;
+            if (f == null || f.fez < 0 || string.IsNullOrEmpty(classId)) return false;
+            return f.seats.Any(s => s.fez && s.classId == classId);
+        }
+
+        /// <summary>La pièce fez.png, de travers, sur le haut d'un écusson de taille « size » (centre cx, cy ; repères du parent).</summary>
+        private Image FezBadge(RectTransform parent, float cx, float cy, float size, bool local)
+        {
+            Image fz = Img(parent, "fez", "Fez");
+            float s = size * 0.95f;
+            if (local) Local(fz.rectTransform, cx + size * 0.22f, cy - size * 0.42f, s, s);
+            else Place(fz.rectTransform, cx + size * 0.22f, cy - size * 0.42f, s, s);
+            fz.rectTransform.localEulerAngles = new Vector3(0, 0, -14f);
+            return fz;
+        }
+
+        private void UpdateFezTop(PlayerView v)
+        {
+            if (_banner == null || _signImg == null) return;
+            bool on = v != null && v.hasFlow && v.flow != null && v.flow.fez >= 0 && v.flow.fez == v.playerId;
+            if (_fezTop == null)
+            {
+                _fezTop = FezBadge(_banner, 44, 32, 52, false);
+                _fezTop.name = "Mon fez";
+            }
+            _fezTop.gameObject.SetActive(on);
+        }
+
+        /// <summary>Où se trouve l'écusson d'un joueur dans la barre (le mien en haut, les autres en lignes à gauche).</summary>
+        private Vector2 SeatSignPos(F.FlowView f, int me, int seat)
+        {
+            if (seat == me) return new Vector2(44, 32);
+            int i = 0;
+            foreach (F.SeatV s in f.seats)
+            {
+                if (s.player == me) continue;
+                if (s.player == seat) return new Vector2(36, 100f + i * 50f);
+                i++;
+            }
+            return new Vector2(960, 540);
+        }
+
+        /// <summary>Appelé à chaque vue : souffle privé, envol du fez au résultat du vote.</summary>
+        private void DrawFez(PlayerView v, F.FlowView f, IReadOnlyList<EventLine> newLines, bool animate)
+        {
+            UpdateFezTop(v);
+            if (newLines != null)
+                foreach (EventLine l in newLines)
+                    if (l.kind == "souffle" && !string.IsNullOrEmpty(l.text)) ShowWhisper(l.text);
+            if (f == null) return;
+            bool fezEvent = v.phase == "Event" && f.evt != null && f.evt.id == "fez";
+            if (_fezSeen == -2) _fezSeen = f.fez;
+            if (f.fez >= 0 && _fezSeen < 0 && (_wasFezEvent || fezEvent)) FezFlight(f, v.playerId);
+            _fezSeen = f.fez;
+            _wasFezEvent = fezEvent;
+        }
+
+        /// <summary>La carte de l'événement passe à evt_fez_vide, le fez s'envole jusqu'à l'écusson du désigné (0,6 s, petit rebond).</summary>
+        private void FezFlight(F.FlowView f, int me)
+        {
+            if (_topStage == null) return;
+            RectTransform layer = UiKit.Rect("Envol du fez", _topStage);
+            layer.anchorMin = layer.anchorMax = new Vector2(0f, 1f);
+            layer.pivot = new Vector2(0f, 1f);
+            layer.sizeDelta = new Vector2(StageW, StageH);
+            layer.anchoredPosition = Vector2.zero;
+            var cg = layer.gameObject.AddComponent<CanvasGroup>();
+            cg.blocksRaycasts = false;
+            Texture2D empty = _art != null ? _art.EventSheet("fez_vide") : null;
+            RectTransform card = empty != null ? BigCard(layer, empty, 6, 6, 36, 5.73f, 590, 560, 500, 781, 1f) : null;
+            Image hat = Img(layer, "fez", "Fez qui s'envole");
+            Vector2 from = new Vector2(590, 300), to = SeatSignPos(f, me, f.fez);
+            to += new Vector2(10f, -18f);
+            float start = Now + 0.5f;
+            Place(hat.rectTransform, from.x, from.y, 190, 190);
+            bool landed = false;
+            _fezAnim.Add(now =>
+            {
+                if (layer == null) return false;
+                float k = (now - start) / 0.6f;
+                if (k < 0f) { hat.rectTransform.localScale = Vector3.one; return true; }
+                float e = Mathf.Clamp01(k);
+                float ease = 1f - Mathf.Pow(1f - e, 3f);
+                Vector2 p = Vector2.Lerp(from, to, ease);
+                p.y -= Mathf.Sin(e * Mathf.PI) * 140f;
+                float size = Mathf.Lerp(190f, 50f, ease);
+                if (k > 1f && k < 1.5f) size *= 1f + Mathf.Sin((k - 1f) / 0.5f * Mathf.PI) * 0.18f; // petit rebond
+                Place(hat.rectTransform, p.x, p.y, size, size);
+                hat.rectTransform.localEulerAngles = new Vector3(0, 0, Mathf.Lerp(0f, -14f, ease) + Mathf.Sin(e * Mathf.PI * 2f) * 12f);
+                if (k >= 1f && !landed) { landed = true; Sfx.Play("carte_prise", 0.8f); }
+                if (card != null) card.gameObject.SetActive(k < 1.2f);
+                if (k > 2.2f) cg.alpha = Mathf.Clamp01(1f - (k - 2.2f) / 0.4f);
+                if (k > 2.7f) { Destroy(layer.gameObject); return false; }
+                return true;
+            });
+        }
+
+        /// <summary>Le souffle : une ligne pour moi seul, en italique, sur une bande de papier en bas au milieu, 6 secondes.</summary>
+        private void ShowWhisper(string text) => PaperStrip(text, 900f, true, 6f, "murmure", ref _whisperRt);
+
+        private RectTransform _fezNoteRt;
+
+        /// <summary>Au combat final, la note d'entrée du Fez (comme celles des sceaux) : une bande de papier sous la barre du haut.</summary>
+        private void ShowFezNote(string text) => PaperStrip(text, 200f, false, 9f, null, ref _fezNoteRt);
+
+        private void PaperStrip(string text, float y, bool italic, float seconds, string sound, ref RectTransform slot)
+        {
+            if (_topStage == null) return;
+            if (slot != null) Destroy(slot.gameObject);
+            RectTransform strip = UiKit.Rect("Souffle", _topStage);
+            strip.anchorMin = strip.anchorMax = new Vector2(0f, 1f);
+            strip.pivot = new Vector2(0.5f, 0.5f);
+            strip.sizeDelta = new Vector2(italic ? 980 : 1180, italic ? 86 : 110);
+            strip.anchoredPosition = new Vector2(960, -y);
+            slot = strip;
+            Image paper = Img(strip, "panneau_chemin", "Papier");
+            UiKit.Stretch(paper.rectTransform);
+            if (paper.sprite == null) paper.color = UiKit.Cream;
+            TextMeshProUGUI t = Txt(strip, text, italic ? 24 : 21, UiKit.Ink, false, TextAlignmentOptions.Center);
+            if (italic) t.fontStyle = FontStyles.Italic;
+            t.textWrappingMode = TextWrappingModes.Normal;
+            Local(t.rectTransform, 0, 0, italic ? 900 : 1100, italic ? 70 : 96);
+            t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = italic ? 24 : 21;
+            var cg = strip.gameObject.AddComponent<CanvasGroup>();
+            cg.blocksRaycasts = false;
+            if (sound != null) Sfx.Play(sound, 0.7f);
+            float start = Now;
+            _fezAnim.Add(now =>
+            {
+                if (strip == null) return false;
+                float k = now - start;
+                cg.alpha = k < 0.3f ? k / 0.3f : k > seconds - 0.5f ? Mathf.Clamp01(1f - (k - seconds + 0.5f) / 0.5f) : 1f;
+                if (k > seconds) { Destroy(strip.gameObject); return false; }
+                return true;
+            });
+        }
+    }
+}

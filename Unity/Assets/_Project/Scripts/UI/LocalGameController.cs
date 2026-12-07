@@ -54,7 +54,15 @@ namespace Deck.UI
             _ui.BotsToggled += () => { botsForOtherSeats = !botsForOtherSeats; RunBots(); Refresh(); };
             _ui.LengthToggled += () => { fullGame = !fullGame; NewGame(seed + 1); };
             _ui.ReaderFrequencyChanged += f => { if (_authority?.Lecteur != null) _authority.Lecteur.Frequency = f; };
-            NewGame(seed != 0 ? seed : System.Environment.TickCount);
+            NewGame(seed != 0 ? seed : SeedFromArgs() ?? System.Environment.TickCount);
+        }
+
+        /// <summary>« -deck-seed N » : rejouer une partie précise (tests).</summary>
+        public static int? SeedFromArgs()
+        {
+            string[] a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-deck-seed" && int.TryParse(a[i + 1], out int s)) return s;
+            return null;
         }
 
         public void NewGame(int newSeed)

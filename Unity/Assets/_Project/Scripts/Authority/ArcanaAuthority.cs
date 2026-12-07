@@ -376,7 +376,7 @@ namespace Deck.Authority
             {
                 var cv = new CardView
                 {
-                    instanceId = card.index, cardId = card.id, name = card.name, text = card.text, cost = card.cost, playable = card.playable,
+                    instanceId = card.index, cardId = card.id, name = card.name, text = string.IsNullOrEmpty(card.flavor) ? card.text : card.text + "\n<i><size=80%>" + card.flavor + "</size></i>", cost = card.cost, playable = card.playable,
                     targetKind = card.aim == 0 ? 0 : card.aim == 1 ? 1 : 2, cardClass = card.classId, cardType = TypeLabel(card.kind), picto = card.glyph
                 };
                 if (c.iAmBoss) { if (card.aim != 0) cv.validTargets.AddRange(heroIds); }

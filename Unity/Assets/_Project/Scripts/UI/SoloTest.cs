@@ -17,6 +17,7 @@ namespace Deck.UI
         private LocalGameController _c;
         private string _dir;
         private int _errors, _shots;
+        private bool _fezVote, _fezFlight, _fezWorn, _fezFinal;
         private readonly List<string> _trail = new List<string>();
 
         public static string DirFromArgs()
@@ -73,6 +74,42 @@ namespace Deck.UI
                         yield return new WaitForSecondsRealtime(0.3f);
                         _shots++;
                         yield return Shot("solo_" + _shots.ToString("00") + "_" + kind.ToLowerInvariant() + (chapter.Length > 0 ? "_" + chapter : "") + ".png");
+                    }
+                }
+                if (v.hasFlow && v.flow != null)
+                {
+                    if (!_fezVote && v.phase == "Event" && v.flow.evt.id == "fez")
+                    {
+                        _fezVote = true;
+                        yield return new WaitForSecondsRealtime(1.5f);
+                        yield return Shot("unity_fez.png");
+                        Debug.Log("[SOLO] le Fez sort");
+                    }
+                    if (_fezVote && !_fezFlight && v.flow.fez >= 0)
+                    {
+                        _fezFlight = true;
+                        Debug.Log("[SOLO] le Fez va au siège " + v.flow.fez);
+                        yield return new WaitForSecondsRealtime(1.0f);
+                        yield return Shot("unity_fez_envol.png");
+                    }
+                    if (_fezFlight && !_fezWorn && v.phase == "Combat" && !v.over)
+                    {
+                        _fezWorn = true;
+                        int back = _c.Seat;
+                        _c.SelectSeat(v.flow.fez);
+                        yield return new WaitForSecondsRealtime(2.5f);
+                        _c.Ui.Combat?.DebugDismissNotice();
+                        _c.Ui.Combat?.DebugClear();
+                        Juice.ClearChains();
+                        yield return new WaitForSecondsRealtime(1.2f);
+                        yield return Shot("unity_fez_porte.png");
+                        _c.SelectSeat(back);
+                    }
+                    if (_fezWorn && !_fezFinal && v.phase == "Combat" && v.flow.combat.final)
+                    {
+                        _fezFinal = true;
+                        yield return new WaitForSecondsRealtime(1.5f);
+                        yield return Shot("unity_fez_final.png");
                     }
                 }
                 if (_c.Over) break;
