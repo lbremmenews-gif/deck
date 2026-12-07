@@ -18,6 +18,9 @@ namespace Deck.Authority
         public bool playable;
         public int targetKind; // 0 aucune, 1 ennemi, 2 allié, 3 soi
         public List<int> validTargets = new List<int>();
+        public string cardClass = "neutre"; // rat, crapaud, hibou, serpent, neutre, malediction
+        public string cardType = "";        // Attaque, Compétence, Pouvoir, Malédiction
+        public string picto = "etoile";     // epee, croc, bouclier, oeil, goutte, flamme, crane, coeur, eclair, main, couronne, etoile, fleche
     }
 
     [Serializable]
@@ -35,6 +38,13 @@ namespace Deck.Authority
         public bool endedTurn;
         public string intent = "";
         public string owner = "";
+        public string defId = "";
+        // Intention structurée (ennemis, pendant le tour des joueurs) : attaque, defense, bonus, malus, inconnue ; vide sinon.
+        public string intentKind = "";
+        public int intentValue;
+        public int intentHits = 1;
+        public bool intentAll;
+        public int intentTarget = -1;
     }
 
     [Serializable]
@@ -55,6 +65,9 @@ namespace Deck.Authority
         public string name;
         public string text;
         public int cost;
+        public string cardClass = "neutre";
+        public string cardType = "";
+        public string picto = "etoile";
     }
 
     [Serializable]
@@ -72,6 +85,7 @@ namespace Deck.Authority
         public int playerId;
         public string className;
         public bool repenti;
+        public bool ready; // a déjà fait son choix (butin, chemin, événement, camp, vote) ; jamais lequel
     }
 
     [Serializable]
@@ -95,6 +109,9 @@ namespace Deck.Authority
 
         public int myUnitId = -1;
         public int energy;
+        public int maxEnergy;
+        public int drawCount;
+        public int discardCount;
         public bool endedTurn;
         public bool downed;
         public List<UnitView> heroes = new List<UnitView>();
@@ -134,6 +151,10 @@ namespace Deck.Authority
     {
         public string kind;
         public string text;
+        // Pour les animations : unités concernées et quantité. La source n'est donnée que si le texte la nomme déjà.
+        public int sourceId = -1;
+        public int targetId = -1;
+        public int amount;
     }
 
     [Serializable]

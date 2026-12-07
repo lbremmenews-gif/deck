@@ -60,12 +60,10 @@ namespace Deck.UI.Editor
             art.rat = T("rat"); art.crapaud = T("crapaud"); art.hibou = T("hibou"); art.serpent = T("serpent");
             art.gabriel = T("gabriel"); art.roue = T("roue"); art.seraphin = T("seraphin"); art.cherubin = T("cherubin");
             art.melchisedech = T("melchisedech"); art.possede = T("possede");
-            art.flips = new[] { "rat", "crapaud", "hibou", "serpent", "gabriel", "roue", "seraphin", "cherubin", "melchisedech", "possede" }
-                .Select(n => AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Cards/flip_" + n + ".png")).Where(t => t != null).ToArray();
             art.possession = Deck.Vfx.Editor.PossessionDemoBuilder.EnsureMaterial();
             art.possessionTextTraitor = AssetDatabase.LoadAssetAtPath<Texture2D>(Deck.Vfx.Editor.PossessionDemoBuilder.ArtDir + "texte_sort.png");
             art.possessionTextLoyal = AssetDatabase.LoadAssetAtPath<Texture2D>(Deck.Vfx.Editor.PossessionDemoBuilder.ArtDir + "texte_loyal.png");
-            if (art.flips.Length < 10) Debug.LogWarning("Planches d'animation manquantes : " + art.flips.Length + "/10.");
+            CombatArtBuilder.Fill(art);
             if (art.paper == null || art.vfx == null || art.possede == null || art.rat == null) Debug.LogWarning("Certaines images ou matériaux de la DA sont introuvables.");
             return art;
         }
@@ -141,7 +139,7 @@ namespace Deck.UI.Editor
             controller.Ui.ResetForNewGame();
         }
 
-        private static void Render(Camera cam, string relativePath)
+        public static void Render(Camera cam, string relativePath)
         {
             string file = Path.GetFullPath(Path.Combine(Application.dataPath, "..", relativePath));
             Directory.CreateDirectory(Path.GetDirectoryName(file));
@@ -149,6 +147,8 @@ namespace Deck.UI.Editor
             var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
             cam.targetTexture = rt;
             cam.aspect = 16f / 9f;
+            Canvas.ForceUpdateCanvases();
+            foreach (var cs in Object.FindObjectsByType<CombatScreen>(FindObjectsSortMode.None)) cs.Tick();
             Canvas.ForceUpdateCanvases();
             foreach (var t in Object.FindObjectsByType<TMPro.TextMeshProUGUI>(FindObjectsSortMode.None)) t.ForceMeshUpdate();
             Canvas.ForceUpdateCanvases();

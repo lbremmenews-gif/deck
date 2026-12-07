@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 
 namespace Deck.UI
@@ -18,6 +19,49 @@ namespace Deck.UI
         [Tooltip("Cinématique de la possession : matériau Deck/Possession (planche des héros), phrases du traître et des loyaux.")]
         public Material possession;
         public Texture2D possessionTextTraitor, possessionTextLoyal;
+
+        [Header("Écran de combat")]
+        public TMP_FontAsset font, fontBold;
+        public Sprite[] uiSprites = new Sprite[0];
+        public Texture2D[] cardArt = new Texture2D[0];
+        [Tooltip("Décor au fusain (table claire) au lieu de la table sombre.")]
+        public bool fusainDecor;
+
+        /// <summary>Une pièce d'interface par son nom (Art/UI/nom.png), ou null.</summary>
+        public Sprite Ui(string name)
+        {
+            if (uiSprites == null) return null;
+            foreach (Sprite s in uiSprites) if (s != null && s.name == name) return s;
+            return null;
+        }
+
+        /// <summary>La carte fixe d'un nom (carte_nom), ou null.</summary>
+        public Texture2D Card(string name)
+        {
+            if (cardArt == null) return null;
+            foreach (Texture2D t in cardArt) if (t != null && t.name == "carte_" + name) return t;
+            return null;
+        }
+
+        /// <summary>La carte du Paradis d'un ennemi d'après son identifiant de définition (bestiaire du combat à deck).</summary>
+        public string MonsterCardName(string defId, int unitId, bool boss)
+        {
+            switch ((defId ?? "").ToLowerInvariant())
+            {
+                case "rongeur": return "affame";
+                case "hurleur": return "clairon";
+                case "larve": return "choriste";
+                case "gomme": return "greffier";
+                case "ombre": return "voix";
+                case "pendu": return "roue";
+                case "lune": return "gabriel";
+                case "diable": return "melchisedech";
+                case "gardien": return "melchisedech";
+            }
+            if (boss) return "melchisedech";
+            string[] others = { "gabriel", "roue", "seraphin", "cherubin" };
+            return others[((unitId % 4) + 4) % 4];
+        }
 
         [Tooltip("Planches d'animation (Art/Cards/flip_*.png).")]
         public Texture2D[] flips = new Texture2D[0];

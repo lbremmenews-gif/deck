@@ -29,7 +29,10 @@ namespace Deck.UI
 
         private void Start()
         {
+            string shots = PlayShots.DirFromArgs();
+            if (shots != null) seed = 7;
             if (_ui == null) Init();
+            if (shots != null) gameObject.AddComponent<PlayShots>().Run(this, shots);
         }
 
         /// <summary>Construit l'interface et lance une partie (appelable hors Play pour les captures).</summary>
