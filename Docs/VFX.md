@@ -78,7 +78,7 @@ Une famille par plan de jeu. Douze familles suffisent pour 112 cartes ; les lég
 
 Un combo réussi doit créditer celui qui a fait la passe autant que celui qui frappe. Quand un bonus vient d'un autre joueur (Entaille, Langue Collante, Décoction, Force donnée, Relais), le chiffre de dégâts s'affiche en deux parties : la part de la carte, puis « +12 grâce au Crapaud » dans sa couleur. C'est satisfaisant pour le passeur, et c'est une information de plus pour le tribunal.
 
-## 7. Le combat final et la Dîme
+## 6. Le combat final et la Dîme
 
 | Clef `vfx` | Quand | Ce qu'on doit voir |
 |---|---|---|
@@ -90,7 +90,7 @@ Un combo réussi doit créditer celui qui a fait la passe autant que celui qui f
 
 Melchisédech se dessine comme un trône haut et noir, deux roues d'yeux derrière, et dessus des habits d'enfant vides (blouse crème, col rouge), un seul œil là où devrait être le visage.
 
-## 8. Sensations de jeu (ce que la démo fait, à reprendre dans Unity)
+## 7. Sensations de jeu (ce que la démo fait, à reprendre dans Unity)
 
 Loïc veut un jeu « vraiment amusant et satisfaisant ». Ce qui suit est dans la démo navigateur (`Docs/demo`) et se sent tout de suite :
 
