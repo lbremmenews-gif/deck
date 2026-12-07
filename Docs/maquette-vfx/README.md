@@ -101,3 +101,43 @@ La table, avant de partir (maquette `maquette_table.png`, fond `fond_vote.png`) 
 - bandeau : « LA TABLE », le code de la table au centre avec COPIER (en ligne seulement), RETOUR à droite ;
 - « Choisis ta carte » (960, 124) ; les quatre cartes animées (largeur 270, hauteur 422, centres x 385, 775, 1165, 1555, centre y 417) : on touche une carte libre pour la prendre ; cadre jaune autour de la sienne ; sous chaque carte une étiquette épinglée (`etiquette_joueur_jaune` = toi, `_creme` = un autre joueur avec son nom, `_grise` = ROBOT, `_libre` = PRENDRE) ; dessous le nom de la mécanique et les PV, puis une ligne ;
 - en bas : PARTIE COURTE / PARTIE COMPLÈTE (deux onglets 300 x 76 en x 400 et 730, y 928), LANCER LA PARTIE (jaune, 1580, 929, 420 x 90 ; pour l'hôte seulement, sinon « en attente de l'hôte ») ; ligne rouge du bas (960, 1024).
+
+## Interface v2 : même construction que les jeux de deck du genre (7 décembre, 17 h 33)
+
+Demandes de Loïc : « regarde des images de comment est construite l'interface de Slay the Spire 2, je veux la même chose pour ce jeu » et « je n'aime pas que le menu soit en haut, on y accède si on fait Échap sinon il n'y est pas ». On reprend la construction des écrans (où sont les choses, leur taille, ce qui est visible), jamais les dessins : tout reste dans notre trait. Maquettes : `ArtDirection/interface-v2/`. Source : `ui.js` (`topBar`, `drawCombatMock2`…), outil `mockshot2.js`. Cette section remplace, là où elles se contredisent, les sections « Écran de combat » et « Carole Hotel et écran de vote ».
+
+Ce qui a été observé sur les captures de référence (1920 x 1080) :
+- une barre fine et sombre tout en haut (environ 64 px), avec de petites icônes et des nombres, jamais de phrases : à gauche le personnage, les PV, l'or, puis les objets, puis le genre de salle et le numéro d'étage ; à droite la carte et le deck avec son nombre de cartes ;
+- sous la barre, à gauche, une rangée de petites icônes ; en coopération, l'état des autres joueurs est en haut à gauche (PV, énergie, cartes en main) ;
+- la scène prend tout l'écran : pas de table ni de bandeau en bas. Les personnages sont debout à gauche, les ennemis à droite, une barre de vie fine sous chacun (le nombre au milieu, l'armure dans un écu au bout gauche, les états en petites icônes dessous), l'intention au-dessus de la tête ;
+- la main est posée sur la scène, en éventail, coupée par le bas de l'écran : au repos on ne voit que le haut des cartes (coût, titre, haut de l'image). La carte survolée monte, grandit et se lit en entier ;
+- en bas à gauche : l'énergie, et la pioche dans le coin ; en bas à droite : le bouton de fin de tour avec le numéro du tour, la défausse dans le coin, le compte des cartes épuisées au-dessus ;
+- événement : une grande image à gauche, le titre en couleur à droite, le texte dessous, puis les choix en larges barres sombres (un titre en gras, une ligne d'effet) ;
+- salles (marchand, repos) : une scène avec les personnages, et une grande flèche « continuer » sur le bord droit ;
+- choix du personnage : le dessin en grand, une fiche à gauche (nom, PV, or, une phrase, le pouvoir de départ), la rangée des portraits en bas au milieu, une flèche retour à gauche, une coche de validation à droite.
+
+### La barre du haut (sur tous les écrans de la partie)
+Pièce `barre_haut_sombre` (1920 x 76, posée en haut). Dessus, de gauche à droite, centres en px :
+- (44, 32) l'écusson de ma classe, `signe_<classe>` à 52 px ;
+- (104, 32) `picto_coeur` à 34 px, puis « 54/70 » en rouge clair #e8573f, 25 px gras, à partir de x 128 ;
+- (262, 32) une pièce (`pastille_compte` à 30 px), puis l'or en ocre à partir de x 286 ;
+- la Dîme : `dime_fond` (501, 32, 290 x 52), `picto_oeil` à 34 px en (392, 32), une jauge de 150 x 18 de x 424 à 574 (fond #45424d, plein rouge), le nombre en crème en (608, 33) ;
+- (700, 32) le picto du genre d'étape (épée, crâne, point d'interrogation, cœur, œil), puis le numéro de l'étape en crème en (736, 33), puis le chapitre en petites capitales espacées #b9ac8f à partir de x 790 (« II · LE FIRMAMENT ») ;
+- à droite : `icone_carte` (1784, 32) et `icone_deck` (1856, 30) avec `pastille_compte` et le nombre de cartes. Survol : l'icône grossit de 10 %. Raccourcis : C pour la carte, D pour le deck.
+- Aucun bouton de menu. Échap ouvre le menu (réglages du son, voix off, retour à l'écran-titre, quitter) ; Échap le referme. Les boutons de travail (« 1. Le Rat », « Robots », « Nouvelle partie »…) n'apparaissent plus : touche F1 seulement.
+- Sous la barre, à gauche, une ligne par autre joueur, tous les 50 px à partir de y 100 : `signe_<classe>` à 40 px en x 36, une barre de vie de 110 x 18 de x 64 à 174 avec le nombre dedans (14 px), trois points d'énergie (pleins en ocre, vides en gris) à partir de x 192, une petite carte et le nombre de cartes en main en x 251 et 272, `pastille_pret` à 22 px en x 304 quand il a fini son tour. Survol d'une ligne : son nom.
+
+### Combat (maquette `ArtDirection/interface-v2/combat.png`, version du possédé `combat_possede.png`)
+- Fond : le papier et la planche animée du chapitre sur toute la scène. Plus de table sombre sous la main : seulement un léger voile de fusain qui s'épaissit vers le bas (de 0 % à y 720 à 36 % à y 1080).
+- Ligne de sol à y 694. Les cartes des personnages sont posées dessus (leur bas à y 690).
+- Héros groupés à gauche : les trois autres en largeur 180 (x 96, 262, 428), le mien devant en largeur 232 (x 596). Anges à droite : largeur 212 à 224 (x 1170, 1400, 1642 pour trois ; centrer le groupe sur x 1510 s'ils sont moins).
+- Sous chaque personnage, à y 706 : barre de vie fine (hauteur 20 ; pièces `barre_fine_fond`, `barre_fine_plein`, `barre_fine_contour`), nombre au milieu en 17 px, `ecu_armure` au bout gauche avec le nombre en crème quand il y a de l'armure. Dessous, à y 750 : les états en petites icônes de 26 px avec leur nombre (force, faiblesse, présages…), sans texte ; le nom de l'état au survol.
+- Intention : bulle au-dessus de la tête, 62 px au-dessus de la carte.
+- La main : cartes de largeur 208 (hauteur 325), en éventail, centres tous les 168 px autour de x 960, le haut des cartes du milieu à y 908 et celles des bords 7 px plus bas par cran au carré, penchées de 2,6 degrés par cran. Resserrer le pas au-delà de 7 cartes pour rester entre x 380 et 1540. La carte survolée : largeur 280 (hauteur 437), droite, son bas au bas de l'écran (haut à y 644), ses voisines s'écartent de 46 px ; cadre jaune quand elle est jouable.
+- Viser : on tire la carte vers un personnage ; une flèche en pointillés rouges qui grossissent part du haut de la carte et se termine par une pointe sur la cible. Une carte sans cible se joue en la lâchant au-dessus de y 620.
+- En bas à gauche : l'énergie (163, 890) à 62 % de sa taille, la pioche (62, 1008) à 50 % avec son nombre. En bas à droite : FIN DU TOUR + numéro du tour (bouton jaune 230 x 76, centre (1715, 890)), la défausse (1852, 1008) à 50 %, le nombre de cartes muées dans `case_sombre` (1859, 842). Chez le possédé seulement : l'onglet sombre « POUVOIRS · n » (1715, 798, 230 x 56).
+- Le Lecteur : une seule ligne en italique 24 px, en haut au milieu (y 107), sur une bande crème à 82 %, visible le temps de la réplique.
+- Ce qui disparaît de l'écran : le grand bandeau crème, le sous-titre du chapitre, le nom de la rencontre, le journal d'actions, les boutons CARTE / DECK / MENU.
+
+### Cartes par classe
+Les cadres `carte_cadre_<classe>` sont redessinés (mêmes zones, donc rien à changer dans le code) : planche `ArtDirection/cartes-de-classe/cadres_par_classe.png`.

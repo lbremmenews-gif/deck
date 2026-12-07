@@ -187,7 +187,7 @@
     }
   }
 
-  window.inkUI = { classSign: classSign, glyph, glyphs: Object.keys(G), cardFrame, cardFace, cardBack, energyOrb, pile, button, hpBar, badge, intent, decor, text, at, CLASS };
+  window.inkUI = { classSign: classSign, topBar: (c, o) => topBar(c, o), mapIcon: (c, r, x, y, k) => mapIcon(c, r, x, y, k), deckIcon: (c, r, x, y, k, n) => deckIcon(c, r, x, y, k, n), glyph, glyphs: Object.keys(G), cardFrame, cardFace, cardBack, energyOrb, pile, button, hpBar, badge, intent, decor, text, at, CLASS };
 
   // ---------- maquette complète de l'écran de combat (1920 x 1080) ----------
   window.drawCombatMock = function (ctx, paperImg, opt) {
@@ -619,6 +619,86 @@
     ctx.restore(); ctx.globalAlpha = 1;
   }
   window.inkUI.combatDecor = combatDecor;
+
+  // =====================================================================================================
+  // Interface « à la manière des jeux de deck » (demande du 7 décembre, 17 h 33) : même construction d'écran,
+  // dans notre trait. Une barre fine et sombre en haut avec de petites icônes ; pas de bouton de menu (Échap) ;
+  // la scène prend tout l'écran ; la main est posée dessus, coupée par le bas de l'écran ; l'énergie et la pioche
+  // en bas à gauche, la fin du tour et la défausse en bas à droite.
+  // =====================================================================================================
+  const NIGHT_UI = '#1d1a23';
+  function mapIcon(ctx, r, x, y, k) { at(ctx, x, y, k, () => { K.shape(ctx, r, [[-24, -18], [-8, -22], [8, -16], [24, -20], [24, 18], [8, 22], [-8, 16], [-24, 20]], CREAM, 4); K.line(ctx, r, [[-8, -22], [-8, 16]], 2, INK, 0.2); K.line(ctx, r, [[8, -16], [8, 22]], 2, INK, 0.2); K.line(ctx, r, [[10, -4], [20, 6]], 3, RED, 0.2); K.line(ctx, r, [[20, -4], [10, 6]], 3, RED, 0.2); [[-18, 8], [-13, 2], [-4, 0], [2, 4]].forEach(d => K.blob(ctx, r, d[0], d[1], 1.6, 1.6, INK, 0)); }); }
+  function deckIcon(ctx, r, x, y, k, n) { at(ctx, x, y, k, () => { K.grp(ctx, 0, 0, -0.22, -5, 2, 1, 1, () => K.shape(ctx, r, [[-15, -22], [15, -22], [15, 22], [-15, 22]], CREAM, 4)); K.grp(ctx, 0, 0, 0.12, 4, 0, 1, 1, () => { K.shape(ctx, r, [[-15, -22], [15, -22], [15, 22], [-15, 22]], CREAM, 4); K.almond(ctx, r, 0, 0, 10, 6, RED, 0, 1); }); if (n !== undefined) { K.blob(ctx, r, 22, 20, 15, 15, YELLOW, 3.5); text(ctx, String(n), 22, 21, 17); } }); }
+  function classBadge(ctx, r, cls, x, y, k) { K.blob(ctx, r, x, y, 18 * k, 18 * k, CLASS[cls], 4); classSign(ctx, r, cls, x, y, k); }
+  // o : { cls, hp, hpMax, gold, dime, dimeMax, room: 'epee' | 'inconnu' | 'coeur' | …, step, chapter, deck, mates: [{cls, hp, hpMax, energy, hand, ready}] }
+  function topBar(ctx, o) {
+    const r = K.rnd(131);
+    K.shape(ctx, r, [[-10, -10], [1930, -10], [1930, 62], [1640, 66], [1300, 61], [960, 65], [600, 61], [280, 66], [-10, 62]], NIGHT_UI, 5);
+    classBadge(ctx, r, o.cls, 44, 32, 1.35);
+    glyph(ctx, 'coeur', 104, 32, 0.38, 133); text(ctx, o.hp + '/' + o.hpMax, 128, 33, 25, { align: 'left', color: '#e8573f' });
+    K.blob(ctx, r, 262, 32, 14, 14, YELLOW, 3.5); text(ctx, String(o.gold), 286, 33, 25, { align: 'left', color: YELLOW });
+    // la Dîme, à la place des potions
+    K.shape(ctx, r, [[362, 12], [640, 12], [640, 52], [362, 52]], '#2c2a33', 3);
+    glyph(ctx, 'oeil', 392, 32, 0.42, 135);
+    K.shape(ctx, r, [[424, 23], [574, 23], [574, 41], [424, 41]], '#45424d', 0); K.shape(ctx, r, [[424, 23], [424 + 150 * o.dime / o.dimeMax, 23], [424 + 150 * o.dime / o.dimeMax, 41], [424, 41]], RED, 0); K.shape(ctx, r, [[424, 23], [574, 23], [574, 41], [424, 41]], null, 2.5);
+    text(ctx, String(o.dime), 608, 33, 21, { color: CREAM });
+    // où l'on est : le genre de l'étape, son numéro, le chapitre
+    glyph(ctx, o.room || 'epee', 700, 32, 0.36, 137); text(ctx, String(o.step), 736, 33, 25, { align: 'left', color: CREAM });
+    text(ctx, o.chapter, 790, 34, 17, { align: 'left', color: '#b9ac8f', spacing: 3 });
+    // à droite : la carte et le deck. Pas de bouton de menu : Échap.
+    mapIcon(ctx, r, 1784, 32, 0.95); deckIcon(ctx, r, 1856, 30, 0.95, o.deck);
+    // sous la barre, à gauche : les autres joueurs, en tout petit (PV, énergie, cartes en main)
+    (o.mates || []).forEach((m, i) => { const y = 100 + i * 50;
+      classBadge(ctx, r, m.cls, 36, y, 1.05);
+      K.shape(ctx, r, [[64, y - 9], [174, y - 9], [174, y + 9], [64, y + 9]], CREAM, 0); K.shape(ctx, r, [[64, y - 9], [64 + 110 * m.hp / m.hpMax, y - 9], [64 + 110 * m.hp / m.hpMax, y + 9], [64, y + 9]], RED, 0); K.shape(ctx, r, [[64, y - 9], [174, y - 9], [174, y + 9], [64, y + 9]], null, 3);
+      text(ctx, m.hp + '/' + m.hpMax, 119, y + 1, 14, {});
+      if (m.energy !== undefined) { for (let e = 0; e < 3; e++) { if (e < m.energy) K.blob(ctx, r, 192 + e * 15, y, 6, 6, YELLOW, 2.5); else K.blob(ctx, r, 192 + e * 15, y, 3, 3, '#8d8372', 0); } K.shape(ctx, r, [[244, y - 10], [258, y - 10], [258, y + 10], [244, y + 10]], CREAM, 2.5); text(ctx, String(m.hand), 272, y + 1, 16, { align: 'left' }); }
+      if (m.ready) { K.blob(ctx, r, 304, y, 10, 10, GREEN, 3); K.line(ctx, r, [[299, y], [303, y + 4], [309, y - 5]], 2.5, CREAM, 0.2); } });
+  }
+  // Barre de vie fine sous un personnage : l'armure dans un écu au bout gauche, le nombre au milieu.
+  function thinBar(ctx, r, x, y, w, hp, max, armor) {
+    K.shape(ctx, r, [[x, y], [x + w, y], [x + w, y + 20], [x, y + 20]], CREAM, 0); K.shape(ctx, r, [[x, y], [x + w * hp / max, y], [x + w * hp / max, y + 20], [x, y + 20]], RED, 0); K.shape(ctx, r, [[x, y], [x + w, y], [x + w, y + 20], [x, y + 20]], null, 4);
+    ctx.save(); ctx.lineWidth = 4; ctx.strokeStyle = CREAM; ctx.font = 'bold 17px ' + SERIF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(hp + '/' + max, x + w / 2, y + 11); ctx.restore(); text(ctx, hp + '/' + max, x + w / 2, y + 11, 17);
+    if (armor) { K.shape(ctx, r, [[x - 34, y - 12], [x + 2, y - 12], [x + 2, y + 12], [x - 16, y + 30], [x - 34, y + 12]], BLUE, 4); text(ctx, String(armor), x - 16, y + 5, 21, { color: CREAM }); }
+  }
+
+  window.drawCombatMock2 = function (ctx, paperImg, opt) {
+    opt = opt || {}; const r = K.rnd(801);
+    if (paperImg) ctx.drawImage(paperImg, 0, 0, 1920, 1080);
+    combatDecor(ctx, opt.place || 'firmament', 0.2, 0);
+    // le sol : une ligne, des hachures. Rien d'autre : la scène va jusqu'en bas de l'écran.
+    K.line(ctx, r, [[40, 694], [900, 691], [1880, 695]], 4, INK, 1.5); K.hatch(ctx, r, 60, 770, 800, 772, 24, 20, 0.5); K.hatch(ctx, r, 1140, 770, 1860, 772, 26, 20, 0.5);
+    ctx.save(); const g = ctx.createLinearGradient(0, 720, 0, 1080); g.addColorStop(0, 'rgba(29,26,35,0)'); g.addColorStop(1, 'rgba(29,26,35,0.36)'); ctx.fillStyle = g; ctx.fillRect(0, 720, 1920, 360); ctx.restore();
+    topBar(ctx, { cls: 'rat', hp: 54, hpMax: 70, gold: 15, dime: 2, dimeMax: 36, room: 'epee', step: 3, chapter: 'II  ·  LE FIRMAMENT', deck: 14,
+      mates: [{ cls: 'crapaud', hp: 79, hpMax: 80, energy: 2, hand: 4 }, { cls: 'hibou', hp: 61, hpMax: 72, energy: 3, hand: 5 }, { cls: 'serpent', hp: 29, hpMax: 66, energy: 0, hand: 1, ready: true }] });
+    // les héros, groupés à gauche, debout sur la ligne ; le mien devant, plus grand
+    [['crapaud', 96, 180, -0.02, 79, 80, 6], ['hibou', 262, 180, 0.015, 61, 72, 0], ['serpent', 428, 180, -0.01, 29, 66, 0]].forEach((h, i) => { putCard(ctx, h[0], h[1], 690 - h[2] * 1.5625, h[2], h[3]); thinBar(ctx, K.rnd(810 + i), h[1] + 22, 706, 136, h[4], h[5], h[6]); });
+    putCard(ctx, 'rat', 596, 690 - 232 * 1.5625, 232, 0.01); thinBar(ctx, K.rnd(815), 626, 706, 180, 54, 70, 5);
+    // un bonus sous la barre, comme une petite icône
+    glyph(ctx, 'eclair', 640, 750, 0.3, 816); text(ctx, '2', 660, 752, 17, { align: 'left' });
+    // les anges, à droite, leur intention au-dessus de la tête
+    [['voix', 1170, 212, 131, 131, null, null], ['choriste', 1400, 224, 97, 101, 'epee', 10], ['delta', 1642, 212, 119, 119, 'eclair', 1]].forEach((f, i) => { const top = 690 - f[2] * 1.5625; putCard(ctx, f[0], f[1], top, f[2], (i - 1) * 0.012);
+      thinBar(ctx, K.rnd(820 + i), f[1] + 20, 706, f[2] - 40, f[3], f[4], 0);
+      if (f[5]) intent(ctx, f[1] + f[2] / 2, top - 62, 0.9, f[5], f[6]); else { K.blob(ctx, K.rnd(826), f[1] + f[2] / 2, top - 56, 26, 26, CREAM, 5); text(ctx, '?', f[1] + f[2] / 2, top - 54, 34); } });
+    glyph(ctx, 'goutte', 1436, 750, 0.3, 829); text(ctx, '3', 1456, 752, 17, { align: 'left' });
+    // la flèche de visée : de la carte tenue vers l'ange visé
+    { const pts = []; for (let k = 0; k <= 13; k++) { const u = k / 13; pts.push([1010 + (1490 - 1010) * u, 640 + (520 - 640) * u - 130 * Math.sin(Math.PI * u)]); } for (let k = 0; k < 13; k += 1) K.blob(ctx, r, pts[k][0], pts[k][1], 6 + k * 0.6, 6 + k * 0.6, RED, 3); K.shape(ctx, r, [[1462, 470], [1530, 516], [1470, 548], [1484, 508]], RED, 5); }
+    // la main : posée sur la scène, coupée par le bas de l'écran. La carte survolée monte et grandit.
+    const hand = [
+      { cls: 'rat', cost: 1, title: 'Pickpocket', type: 'Attaque', glyph: 'main', text: '6 dégâts.' }, { cls: 'rat', cost: 1, title: 'Esquive', type: 'Parade', glyph: 'bouclier', text: '5 Armure.' },
+      { cls: 'rat', cost: 0, title: 'Babiole', type: 'Attaque', glyph: 'epee', text: '4 dégâts. Mue.' }, { cls: 'rat', cost: 1, title: 'Croc-en-jambe', type: 'Attaque', glyph: 'croc', text: '6 dégâts. La cible perd 2 de force.' },
+      { cls: 'neutre', cost: 2, title: 'Vieille relique', type: 'Pouvoir', glyph: 'couronne', text: 'Au début de ton tour, 2 Armure.' }, { cls: 'rat', cost: 0, title: 'Babiole', type: 'Attaque', glyph: 'epee', text: '4 dégâts. Mue.' } ];
+    hand.forEach((d, i) => { if (i === 3) return; const u = i - 2.5; putFace(ctx, d, 960 + u * 168 - 104 + (i > 3 ? 46 : i < 3 ? -46 : 0), 908 + Math.abs(u) * Math.abs(u) * 7, 208, u * 0.045, 840 + i); });
+    putFace(ctx, hand[3], 1010 - 140, 644, 280, 0, 843, true);
+    // en bas à gauche : l'énergie, la pioche. En bas à droite : la fin du tour (avec son numéro), la défausse, les cartes muées.
+    energyOrb(ctx, 163, 890, 0.62, '2/3');
+    pile(ctx, 62, 1008, 0.5, 10, 'pioche'); pile(ctx, 1852, 1008, 0.5, 6, 'defausse');
+    K.shape(ctx, r, [[1840, 818], [1878, 818], [1878, 866], [1840, 866]], '#45424d', 4); text(ctx, '1', 1859, 843, 22, { color: CREAM });
+    button(ctx, 1600, 852, 230, 76, 'FIN DU TOUR 3', YELLOW, 161);
+    if (opt.traitor) { K.shape(ctx, r, [[1600, 770], [1830, 770], [1830, 826], [1600, 826]], '#45424d', 4); glyph(ctx, 'oeil', 1632, 798, 0.36, 860); text(ctx, 'POUVOIRS  ·  3', 1736, 799, 17, { color: CREAM, spacing: 2 }); }
+    // le Lecteur, quand il parle : une ligne, en haut au milieu
+    if (opt.lecteur) { ctx.save(); ctx.globalAlpha = 0.82; K.shape(ctx, r, [[520, 84], [1400, 84], [1400, 128], [520, 128]], CREAM, 0); ctx.restore(); ctx.save(); ctx.font = 'italic 24px ' + SERIF; ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(opt.lecteur, 960, 107); ctx.restore(); }
+  };
 
   // ---------- maquettes : Carole Hotel et écran de vote (événement, tribunal) ----------
   // Même principe que le combat : on ne clique pas sur des listes, on clique sur des cartes et des objets.
