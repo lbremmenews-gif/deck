@@ -250,6 +250,22 @@ namespace Deck.Rules.Arcana
             Card(c, K, C1, "accord", "renfort", "Renfort", 1, P, Aim.Other, "Un allié gagne {0} Armure.", Arm(10, Sel.Target)).Accord = true;
             ArcanaCard co = Card(c, K, C1, "accord", "confiance", "Confiance", 0, P, Aim.Other, "Un allié gagne 1 énergie et pioche 1 carte. Mue.", F(Op.Energy, 1), Draw(1, Sel.Target));
             co.Accord = true; co.Exhaust = true; co.UpCost = false;
+            // ----- Les quatre souvenirs interdits (textes et effets proposés par le lore, LORE_CARTES.md) -----
+            // Un par héros, une seule fois par partie, tard. Très forts, et leur prix ressemble à ce qu'ils racontent.
+            Card(c, Crapaud, Rarity.Interdit, "interdit", "la_porte", "La Porte", 2, CardKind.Parade, Aim.None,
+                "{0} Armure. Jusqu'à ton prochain tour, toutes les attaques te visent, et tes alliés ne peuvent rien jouer sur toi. Mue.",
+                Arm(30), F(Op.Taunt), F(Op.Seal)).Exhaust = true;
+            Card(c, Rat, Rarity.Interdit, "interdit", "la_moufle", "La Moufle", 0, CardKind.Parade, Aim.Other,
+                "Tiens la main d'un allié : ce tour, il ne peut pas tomber, et le coup qui l'aurait fait tomber est pour toi. Mue.",
+                F(Op.HoldHand)).Exhaust = true;
+            Card(c, Hibou, Rarity.Interdit, "interdit", "la_cloche", "La Cloche", 1, CardKind.Parade, Aim.None,
+                "TOUS les joueurs piochent 3 cartes. Jusqu'à ton prochain tour, chaque attaque ennemie frappe tous les héros. Mue.",
+                new Fx { Op = Op.Draw, Amount = 3, Sel = Sel.AllHeroes, NoUp = true }, F(Op.Bell)).Exhaust = true;
+            Card(c, Serpent, Rarity.Interdit, "interdit", "neuf_heures", "Neuf Heures", 2, CardKind.Attaque, Aim.Enemy,
+                "La cible perd la moitié de ses PV restants (un quart pour un boss). Une carte de ton deck, tirée au hasard, est coupée : elle ne revient pas de la partie. Mue.",
+                F(Op.HalveHp, 50), F(Op.CutCard)).Exhaust = true;
+            foreach (string fid in new[] { "la_porte", "la_moufle", "la_cloche", "neuf_heures" }) c.Cards[fid].UpCost = false;
+
             foreach (ArcanaCard d in c.Cards.Values.Where(d => d.ClassId == K)) c.Neutral.Add(d.Id);
         }
 
@@ -258,7 +274,8 @@ namespace Deck.Rules.Arcana
             HeroClass Make(string id, string name, string animal, string arcana, int hp, Suit suit, string mech, string mechText, PassiveKind innate, int innateValue, string innateName, string innateText, List<string> starter)
             {
                 var h = new HeroClass { Id = id, Name = name, Animal = animal, Arcana = arcana, MaxHp = hp, Suit = suit, Mechanic = mech, MechanicText = mechText, Innate = innate, InnateValue = innateValue, InnateName = innateName, InnateText = innateText, Starter = starter };
-                h.Loot = c.Cards.Values.Where(d => d.ClassId == id && d.Rarity != Rarity.Depart && d.Rarity != Rarity.Jeton).Select(d => d.Id).ToList();
+                h.Loot = c.Cards.Values.Where(d => d.ClassId == id && d.Rarity != Rarity.Depart && d.Rarity != Rarity.Jeton && d.Rarity != Rarity.Interdit).Select(d => d.Id).ToList();
+                h.Forbidden = c.Cards.Values.Where(d => d.ClassId == id && d.Rarity == Rarity.Interdit).Select(d => d.Id).FirstOrDefault();
                 c.Add(h);
                 return h;
             }
@@ -342,14 +359,14 @@ namespace Deck.Rules.Arcana
 
             // ----- Melchisédech joué par le possédé : son deck -----
             Boss(c, "petite_main", "Petite Main", 1, true, "{0} dégâts à un héros.", M(MoveOp.Attack, 12), 3);
-            Boss(c, "caprice", "Caprice", 1, true, "{0} dégâts, trois fois, au même héros.", M(MoveOp.Attack, 4, 3), 2);
-            Boss(c, "colere", "Colère d'Enfant", 2, false, "{0} dégâts à tous les héros.", M(MoveOp.AttackAll, 12), 2);
+            Boss(c, "caprice", "Trois Fois Béni", 1, true, "{0} dégâts, trois fois, au même héros.", M(MoveOp.Attack, 4, 3), 2);
+            Boss(c, "colere", "La Paix", 2, false, "{0} dégâts à tous les héros.", M(MoveOp.AttackAll, 12), 2);
             Boss(c, "habits", "Grands Habits", 1, false, "{0} Armure.", M(MoveOp.Armor, 18), 2);
             Boss(c, "dent_de_lait", "Dent de Lait", 1, true, "{0} Stigmates sur la pioche d'un héros.", M(MoveOp.Stigma, 2), 1);
             Boss(c, "prenom", "Prénom", 1, true, "Un héros a {0} énergie de moins à son prochain tour.", M(MoveOp.Numb, 1), 1);
             Boss(c, "trou_de_memoire", "Trou de Mémoire", 1, false, "Efface la moitié de ton Présage le plus avancé.", M(MoveOp.Dissonance), 1);
-            Boss(c, "berceuse", "Berceuse", 2, false, "+{0} Force pour tout le combat. Mue.", M(MoveOp.Strengthen, 2), 1, true);
-            Boss(c, "il_a_faim", "Il a Faim", 2, false, "Récupère {0} PV. Mue.", M(MoveOp.HealAllies, 60), 1, true);
+            Boss(c, "berceuse", "Le Vin", 2, false, "+{0} Force pour tout le combat. Mue.", M(MoveOp.Strengthen, 2), 1, true);
+            Boss(c, "il_a_faim", "Le Pain", 2, false, "Récupère {0} PV. Mue.", M(MoveOp.HealAllies, 60), 1, true);
             Boss(c, "roues", "Les Roues du Trône", 2, false, "{0} dégâts à tous les héros, deux fois.", M(MoveOp.AttackAll, 8, 2), 0);
             Boss(c, "sans_pere", "Sans Père ni Mère", 2, false, "Efface tous les Présages. Mue.", M(MoveOp.Purge), 0, true);
 
@@ -368,7 +385,7 @@ namespace Deck.Rules.Arcana
             // ----- Les objectifs secrets du possédé (un par combat, +1 Dîme) -----
             c.Add(new Objective { Id = "chute", Name = "La Chute", Kind = ObjectiveKind.Chute, Text = "Qu'un autre que toi tombe à terre pendant ce combat." });
             c.Add(new Objective { Id = "lenteur", Name = "La Lenteur", Kind = ObjectiveKind.Lenteur, Text = "Que ce combat dure au moins 7 tours (9 contre un élite ou un boss)." });
-            c.Add(new Objective { Id = "silence", Name = "Le Silence", Kind = ObjectiveKind.Silence, Text = "Qu'aucun Grand Arcane n'éclate pendant ce combat." });
+            c.Add(new Objective { Id = "silence", Name = "La Sourdine", Kind = ObjectiveKind.Silence, Text = "Qu'aucun Grand Arcane n'éclate pendant ce combat." });
             c.Add(new Objective { Id = "saignee", Name = "La Saignée", Kind = ObjectiveKind.Saignee, Text = "Que la table perde au moins 30 % de ses PV pendant ce combat." });
             c.Add(new Objective { Id = "indemne", Name = "L'Indemne", Kind = ObjectiveKind.Indemne, Text = "Finis ce combat en meilleur état que tous les autres." });
 

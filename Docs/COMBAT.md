@@ -77,7 +77,11 @@ Chaque classe pose son Présage sur les ennemis. Chacun a une règle simple, uti
 
 Deux Présages restent (Aveu, Gage), deux s'effacent (Entaille, Brûlure). La bonne manœuvre est donc de poser d'abord ceux qui restent, puis les deux autres dans le même tour. Ça demande de se parler, et c'est exactement ce que le possédé peut faire dérailler sans se montrer : il suffit qu'il « n'ait pas pioché » sa carte.
 
-En simulation, des joueurs qui se coordonnent déclenchent un Grand Arcane dans deux combats sur trois, et un à deux fois par boss. Avec un possédé à la table, ce chiffre tombe d'un tiers.
+**Les Présages sautent.** Quand un ange meurt, ses Présages ne meurent pas avec lui : ils passent à l'ange vivant le plus marqué. Rien de ce que la table a posé n'est perdu, et si le saut complète la roue du voisin, le Grand Arcane part aussitôt. Tuer le petit pour charger le gros devient un vrai plan.
+
+**Effacer n'est plus tout perdre.** Un ange ordinaire qui « efface les Présages » (le Greffier) n'en efface que la moitié. Seuls les boss effacent tout.
+
+Ces deux règles viennent d'une mesure : dans la partie longue, le Grand Arcane devenait rare après le deuxième chapitre (un combat normal sur dix), parce que les Greffiers effaçaient tout et que les Présages mouraient avec les petits anges. Avec elles, il éclate deux à trois fois plus souvent dans les derniers chapitres, et reste le grand moment de chaque élite et de chaque boss (une fois par combat en moyenne au début, une fois sur deux à la fin). Avec un possédé à la table, ces chiffres tombent d'un tiers.
 
 ## 5. Les quatre classes
 
@@ -254,7 +258,7 @@ Demande de Loïc : le traître a des bonus selon le temps passé caché et les o
 |---|---|
 | La Chute | Qu'un autre que lui tombe à terre pendant le combat. |
 | La Lenteur | Que le combat dure au moins 7 tours (9 contre un élite ou un boss). |
-| Le Silence | Qu'aucun Grand Arcane n'éclate. |
+| La Sourdine | Qu'aucun Grand Arcane n'éclate. |
 | La Saignée | Que la table perde au moins 30 % de ses PV pendant le combat. |
 | L'Indemne | Finir le combat en meilleur état que tous les autres. |
 
@@ -297,16 +301,16 @@ C'est ce qui garde la lecture d'intentions de Slay the Spire, avec un joueur en 
 | Carte de Melchisédech | Coût | Effet | Exemplaires |
 |---|---|---|---|
 | Petite Main | 1 | 12 dégâts à un héros. | 3 |
-| Caprice | 1 | 4 dégâts, trois fois, au même héros. | 2 |
-| Colère d'Enfant | 2 | 12 dégâts à tous les héros. | 2 |
+| Trois Fois Béni | 1 | 4 dégâts, trois fois, au même héros. | 2 |
+| La Paix | 2 | 12 dégâts à tous les héros. | 2 |
 | Grands Habits | 1 | 18 Armure. | 2 |
 | Dent de Lait | 1 | 2 Stigmates sur la pioche d'un héros. | 1 |
 | Prénom | 1 | Un héros a 1 énergie de moins à son prochain tour. | 1 |
 | Trou de Mémoire | 1 | Efface la moitié de son Présage le plus avancé. | 1 |
-| Berceuse | 2 | +2 Force pour tout le combat. Mue. | 1 |
-| Il a Faim | 2 | Récupère 60 PV. Mue. | 1 |
+| Le Vin | 2 | +2 Force pour tout le combat. Mue. | 1 |
+| Le Pain | 2 | Récupère 60 PV. Mue. | 1 |
 | Les Roues du Trône | 2 | 8 dégâts à tous, deux fois. | ajoutées à mi-combat |
-| Sans Père ni Mère | 2 | Efface tous les Présages. Mue. | Alliance intacte seulement |
+| Sans Père ni Mère | 2 | Efface tous les Présages. Mue. | « Pour toujours » seulement |
 
 **À la moitié de ses PV, les roues du Trône tournent** : il gagne 1 énergie par tour et deux cartes « Les Roues du Trône ». (Le lore : on frappe les vêtements de l'enfant, jamais l'enfant.)
 
@@ -315,7 +319,7 @@ C'est ce qui garde la lecture d'intentions de Slay the Spire, avec un joueur en 
 | Bonus | D'où il vient | Effet |
 |---|---|---|
 | **Règne** | Chaque combat terminé par l'hôte actuel sans être démasqué (8 au plus). | +2 % de PV par combat. |
-| **Alliance intacte** | Le possédé du début l'est encore et n'a jamais été démasqué. | +1 Force, et la carte « Sans Père ni Mère ». |
+| **Pour toujours** | Le possédé du début l'est encore et n'a jamais été démasqué. | +1 Force, et la carte « Sans Père ni Mère ». |
 | **Sceaux** | Achetés avec la Dîme. | Voir section 10. |
 | **Dîme restante** | Ce qu'il n'a pas dépensé. | +1 % de PV par Dîme. |
 
@@ -487,6 +491,19 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
 | Ralliement 🤝 | 2 | Parade | Rare | TOUS les héros gagnent 9 Armure. | TOUS les héros gagnent 13 Armure. |
 
 
+### Les quatre souvenirs interdits
+
+Un par héros, le dernier, le pire : la seule carte gagnée qui soit une faute (textes et idées du lore, `LORE_CARTES.md`). Elle tombe une seule fois par partie, tard, et n'est jamais proposée dans les récompenses ordinaires. Son texte ne s'affiche qu'à celui qui la reçoit. Elle est très forte, et son prix ressemble à ce qu'elle raconte. Aucune ne se bonifie en baissant de coût.
+
+| Héros | Carte | Coût | Effet |
+|---|---|---|---|
+| Crapaud | La Porte | 2 | 30 Armure. Jusqu'à ton prochain tour, toutes les attaques te visent, et tes alliés ne peuvent rien jouer sur toi. Mue. |
+| Rat | La Moufle | 0 | Tiens la main d'un allié : ce tour, il ne peut pas tomber, et le coup qui l'aurait fait tomber est pour toi. Mue. |
+| Hibou | La Cloche | 1 | TOUS les joueurs piochent 3 cartes. Jusqu'à ton prochain tour, chaque attaque ennemie frappe tous les héros. Mue. |
+| Serpent | Neuf Heures | 2 | La cible perd la moitié de ses PV restants (un quart pour un boss). Une carte de ton deck, tirée au hasard, est coupée : elle ne revient pas de la partie. Mue. |
+
+Côté code : `HeroClass.Forbidden` donne l'identifiant, `ArcanaRun.GiveForbidden(joueur)` la met dans le deck (une seule fois par joueur). Le déroulé décide du moment ; la simulation les donne après Gabriel (partie courte) ou après le boss du chapitre IV.
+
 Jetons et malédictions : Babiole (ci-dessus), Stigmate (injouable, 2 PV perdus s'il est en main à la fin du tour), Membre fantôme (injouable, occupe la main un tour puis disparaît, glissé par certains anges), Opprobre (injouable, reste en main, reçue au tribunal).
 
 ## 15. Le bestiaire et les six chapitres
@@ -496,7 +513,7 @@ Jetons et malédictions : Babiole (ci-dessus), Stigmate (injouable, 2 PV perdus 
 | Chérubin Affamé | 115 | Frappe, frappe deux fois, se protège. |
 | Le Clairon | 155 | Frappe tout le monde, frappe fort, se renforce. |
 | Choriste | 85 | Soigne les autres anges un tour sur trois. À tuer d'abord. |
-| Le Greffier | 145 | Un tour sur trois, efface tous les Présages. |
+| Le Greffier | 145 | Un tour sur trois, efface la moitié des Présages. |
 | Voix sans Bouche | 110 | Intentions cachées. Lance les mêmes Voix que le possédé. |
 | L'Ophanim (élite) | 540 | Encombre les pioches de Membres fantômes, se barricade, frappe tout le monde. |
 | Gabriel aux Mille Yeux (boss) | 900 | Six coups différents. Sous 40 % de PV, il s'emballe et efface les Présages. |
@@ -519,11 +536,11 @@ Les PV et les dégâts baissent quand on est moins de quatre (72 % des PV à tro
 | Chapitre | Rencontres normales | Élite | Boss | PV | Dégâts |
 |---|---|---|---|---|---|
 | I · L'Échelle | Chérubins Affamés, Clairon, Choristes | L'Ophanim | Gabriel | 85 % | 92 % |
-| II · Le Firmament | Voix sans Bouche, Choristes, Deltas | Le Pendu | La Lune | 100 % | 96 % |
-| III · Le Jardin | Chérubins Affamés, Choristes, Clairon | L'Amoureux | Le Vivant | 116 % | 100 % |
-| IV · La Mer de Verre | Clairon, Choristes, Deltas | La Vigie (quatre Deltas) | Le Séraphin | 132 % | 103 % |
-| V · La Cité | Greffiers, Voix sans Bouche, Delta | La Papesse | La Justice | 148 % | 106 % |
-| VI · Salem | Voix sans Bouche, Greffier, Delta | La Tablée | Melchisédech | 162 % | 109 % |
+| II · Le Firmament | Voix sans Bouche, Choristes, Deltas | Le Pendu | La Lune | 104 % | 96 % |
+| III · Le Jardin | Chérubins Affamés, Choristes, Clairon | L'Amoureux | Le Vivant | 124 % | 100 % |
+| IV · La Mer de Verre | Clairon, Choristes, Deltas | La Vigie (quatre Deltas) | Le Séraphin | 142 % | 103 % |
+| V · La Cité | Greffiers, Voix sans Bouche, Delta | La Papesse | La Justice | 158 % | 106 % |
+| VI · Salem | Voix sans Bouche, Greffier, Delta | La Tablée | Melchisédech | 172 % | 109 % |
 
 ## 16. Équilibrage
 
@@ -531,26 +548,26 @@ Les PV et les dégâts baissent quand on est moins de quatre (72 % des PV à tro
 
 | Table | Parties gagnées par la table |
 |---|---|
-| 4 joueurs, pas de possédé (Melchisédech joué par le jeu) | 74 % |
-| 4 joueurs, un possédé, tribunal à chaque hôtel | 53 % |
-| 3 joueurs, pas de possédé | 78 % |
-| 2 joueurs, pas de possédé | 41 % (à adoucir) |
+| 4 joueurs, pas de possédé (Melchisédech joué par le jeu) | 90 % |
+| 4 joueurs, un possédé, tribunal à chaque hôtel | 57 % |
+| 3 joueurs, pas de possédé | 86 % |
+| 2 joueurs, pas de possédé | 53 % |
 
-Avec un possédé, la table arrive au combat final 78 fois sur 100 et le gagne 68 fois sur 100. La cible est une partie sur deux pour chaque camp : en dessous, la table se décourage ; au-dessus, le possédé n'a plus de raison d'y croire. Un combat normal dure 5 tours, l'élite 7, Gabriel 9, le combat final 9.
+Avec un possédé, la table arrive au combat final 87 fois sur 100 et le gagne 65 fois sur 100. La cible est une partie sur deux pour chaque camp : en dessous, la table se décourage ; au-dessus, le possédé n'a plus de raison d'y croire. Un combat normal dure 5 tours, l'élite 7, Gabriel 9, le combat final 9.
 
 **Partie complète** (six chapitres ; par chapitre : deux combats, un repos, l'élite, le Carole Hotel avec tribunal, le boss), 500 parties :
 
 | Table | Parties gagnées par la table |
 |---|---|
-| 4 joueurs, pas de possédé | 93 % |
-| 4 joueurs, un possédé | 46 % (combat final gagné 63 fois sur 100) |
+| 4 joueurs, pas de possédé | 95 % |
+| 4 joueurs, un possédé | 50 % (combat final gagné 69 fois sur 100) |
 
 Ces chiffres dépendent du nombre de repos : avec un seul repos par chapitre, la table sans possédé ne gagne plus que 29 fois sur 100. Si la carte du chapitre change, il faut re-régler les tables `ChapterHp` et `ChapterDamage`.
 
 Ce qui reste à régler :
-- Les possédés se valent à peu près, grâce à un réglage : au combat final, la table joue sans la classe du possédé, et sans le Rat il lui manque son meilleur frappeur. Melchisédech a donc 22 % de PV en moins quand c'est le Rat qui le tient (`FinalHostHpPercent`). Possédé fixe et jamais démasqué, la table gagne : Crapaud 31 %, Rat 29 %, Hibou 37 %, Serpent 40 %.
+- Les possédés se valent à peu près, grâce à un réglage : au combat final, la table joue sans la classe du possédé, et sans le Rat il lui manque son meilleur frappeur. Melchisédech a donc 26 % de PV en moins quand c'est le Rat qui le tient, et 5 % de plus quand c'est le Serpent (`FinalHostHpPercent`). Possédé fixe et jamais démasqué, la table gagne le combat final : Crapaud 56 %, Rat 50 %, Hibou 55 %, Serpent 53 %.
 - Les robots votent mal au tribunal (un tiers de condamnations d'innocents dans la partie longue). Des joueurs feront mieux, ce qui aidera la table.
-- La partie à deux joueurs est trop dure.
+- Dans les derniers chapitres, les combats normaux restent courts (4 tours) : le Grand Arcane y éclate une fois sur quatre.
 
 Pour relancer : `dotnet run --project Prototype/Sim -- arcanes tout 1000` (partie courte) ou `arcanes chapitres 500` (partie complète). Variables : `BUY` (sceaux, anges, mix, rien) pour la stratégie d'achat du possédé, `CHHP` et `CHDMG` pour la difficulté des chapitres, `FHP` et `FDMG` pour le combat final, `HOST` (quatre valeurs : crapaud, rat, hibou, serpent) pour les PV de Melchisédech selon la classe de son hôte.
 

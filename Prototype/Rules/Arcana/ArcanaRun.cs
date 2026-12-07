@@ -150,6 +150,7 @@ namespace Deck.Rules.Arcana
                 int max = k.Heroes[i].MaxHp;
                 Party[i].Hp = Math.Min(max, Math.Max(1, k.Heroes[i].Hp) + max * b.HealAfterFightPercent / 100);
                 Party[i].Gold += rep.Gold;
+                foreach (CardInst lost in k.Heroes[i].Cut) Party[i].Deck.Remove(lost);
             }
             if (Possessed >= 0)
             {
@@ -183,7 +184,7 @@ namespace Deck.Rules.Arcana
 
         // ---------- Le combat final ----------
 
-        /// Alliance intacte : celui qui a été possédé au début l'est encore, sans jamais avoir été démasqué.
+        /// « Pour toujours » : celui qui a été possédé au début l'est encore, sans jamais avoir été démasqué.
         public bool Covenant => Possessed >= 0 && Exorcisms == 0 && Possessed == FirstPossessed;
 
         /// Ce que Melchisédech emporte au combat final : le Règne de son hôte, ses Sceaux, sa Dîme restante.
@@ -202,7 +203,7 @@ namespace Deck.Rules.Arcana
             {
                 bl.Force += b.CovenantForce;
                 bl.ExtraCards.Add(b.CovenantCard);
-                bl.Notes.Add("Alliance intacte, jamais démasqué depuis le début : +" + b.CovenantForce + " Force et la carte « " + Catalog.BossCards[b.CovenantCard].Name + " ».");
+                bl.Notes.Add("Pour toujours, jamais démasqué depuis le début : +" + b.CovenantForce + " Force et la carte « " + Catalog.BossCards[b.CovenantCard].Name + " ».");
             }
             if (Dime > 0)
             {
@@ -266,6 +267,19 @@ namespace Deck.Rules.Arcana
             else if (Catalog.Neutral.Count > 0 && Rng.Next(100) < b.AccordOfferPercent) offers[Rng.Next(offers.Count)] = Catalog.Cards[Catalog.Neutral[Rng.Next(Catalog.Neutral.Count)]];
             return offers;
         }
+
+        /// Donne à ce joueur le souvenir interdit de sa classe (une seule fois par partie et par joueur).
+        /// Le déroulé décide quand : tard, sur le boss qui porte l'œil de ce héros.
+        public ArcanaCard GiveForbidden(int player)
+        {
+            string id = Catalog.Classes[Party[player].ClassId].Forbidden;
+            if (id == null || Party[player].Deck.Any(x => x.Def.Id == id) || ForbiddenGiven.Contains(player)) return null;
+            ForbiddenGiven.Add(player);
+            ArcanaCard card = Catalog.Cards[id];
+            Party[player].Deck.Add(new CardInst { Def = card });
+            return card;
+        }
+        public readonly HashSet<int> ForbiddenGiven = new HashSet<int>();
 
         public void Take(int player, ArcanaCard card) => Party[player].Deck.Add(new CardInst { Def = card });
 

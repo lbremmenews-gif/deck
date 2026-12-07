@@ -99,6 +99,12 @@ namespace Deck.Rules.Arcana
             if (GuardianArmor > 0 && Foes.Any(f => f.Def.Unstoppable)) Emit(AEvent.Voice, amount: GuardianArmor, vfx: "dime_sacre", text: "Quelqu'un a payé la Dîme : le gardien est sacré (" + GuardianArmor + " Armure).");
         }
 
+        /// La cloche a sonné ce tour : les attaques ennemies frappent tout le monde.
+        public int BellRound = -1;
+        public bool BellRinging => BellRound == Round;
+        /// Celui qui tient la main de ce héros (La Moufle), s'il est encore debout.
+        private HeroUnit Holder(HeroUnit t) { HeroUnit o = t.HeldBy >= 0 && t.HeldBy != t.Id ? Hero(t.HeldBy) : null; return o != null && o.Alive && o.HeldBy < 0 ? o : null; }
+
         public HeroUnit Hero(int id) => id >= 0 && id < Heroes.Count ? Heroes[id] : null;
         public FoeUnit Foe(int id) => Foes.FirstOrDefault(f => f.Id == id);
         public IEnumerable<HeroUnit> AliveHeroes => Heroes.Where(h => h.Alive);
@@ -128,7 +134,7 @@ namespace Deck.Rules.Arcana
                 else h.Armor = 0;
                 h.Energy = Math.Max(0, B.Energy + h.EnergyNext);
                 h.EnergyNext = 0;
-                h.TempForce = 0; h.TempThorns = 0; h.BurnOnHit = 0; h.Taunt = false; h.RetainAll = false;
+                h.TempForce = 0; h.TempThorns = 0; h.BurnOnHit = 0; h.Taunt = false; h.Sealed = false; h.HeldBy = -1; h.RetainAll = false;
                 h.FirstCardDone = false; h.ExhaustedThisTurn = false; h.AttackedThisTurn = false;
                 h.CardsPlayed = 0; h.AttacksPlayed = 0; h.AveuUsed.Clear();
                 foreach (CardInst c in h.Hand) c.Kept++;
@@ -302,8 +308,8 @@ namespace Deck.Rules.Arcana
             switch (c.Def.Aim)
             {
                 case Aim.Enemy: return IsBrouillon(c) ? AliveFoes.Any() : (Foe(targetId)?.Alive ?? false);
-                case Aim.Ally: { HeroUnit t = Hero(targetId); return t != null && (t.Alive || Revives(c)); }
-                case Aim.Other: { HeroUnit t = Hero(targetId); return t != null && t != h && (t.Alive || Revives(c)); }
+                case Aim.Ally: { HeroUnit t = Hero(targetId); return t != null && (t.Alive || Revives(c)) && !(t.Sealed && t != h); }
+                case Aim.Other: { HeroUnit t = Hero(targetId); return t != null && t != h && (t.Alive || Revives(c)) && !t.Sealed; }
                 default: return true;
             }
         }
@@ -623,6 +629,34 @@ namespace Deck.Rules.Arcana
                 case Op.LoseArmor:
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.Armor = Math.Max(0, t.Armor - fx.Amount);
                     break;
+                case Op.Seal:
+                    h.Sealed = true;
+                    Emit(AEvent.Buffed, actor: h.Id, target: h.Id, vfx: "porte", text: h.Name + " ferme la porte : ce tour, ses alliés ne peuvent rien jouer sur lui.");
+                    break;
+                case Op.HoldHand:
+                    if (th != null && th != h) { th.HeldBy = h.Id; Emit(AEvent.Buffed, actor: h.Id, target: th.Id, vfx: "moufle", text: h.Name + " tient la main de " + th.Name + " : ce tour, il ne peut pas tomber."); }
+                    break;
+                case Op.Bell:
+                    BellRound = Round;
+                    Emit(AEvent.Cursed, actor: h.Id, vfx: "cloche", text: "La cloche sonne : jusqu'au prochain tour, chaque attaque ennemie frappe tous les héros.");
+                    break;
+                case Op.HalveHp:
+                    if (tf != null && tf.Alive)
+                    {
+                        int pct = tf.Def.Unstoppable ? fx.Amount / 2 : fx.Amount;
+                        int cut = Math.Max(1, tf.Hp * pct / 100);
+                        LoseHp(tf, cut, "neuf_heures", tf.Name + " est coupé : " + cut + " PV.");
+                    }
+                    break;
+                case Op.CutCard:
+                    {
+                        List<CardInst> pool = h.Deck.Where(x => x != c && !h.Cut.Contains(x)).ToList();
+                        if (pool.Count == 0) break;
+                        CardInst lost = pool[Rng.Next(pool.Count)];
+                        h.Cut.Add(lost); h.Draw.Remove(lost); h.Hand.Remove(lost); h.Discard.Remove(lost); h.Exhausted.Remove(lost);
+                        Emit(AEvent.Exhausted, actor: h.Id, target: h.Id, card: lost.Def.Id, vfx: "coupe", text: lost.Def.Name + " est coupée du deck de " + h.Name + " : elle ne reviendra pas de la partie.");
+                        break;
+                    }
                 case Op.LoseHp:
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) LoseHp(t, fx.Amount, c.Def.Name);
                     break;
@@ -791,6 +825,8 @@ namespace Deck.Rules.Arcana
         private void LoseHp(HeroUnit h, int n, string why)
         {
             if (!h.Alive || n <= 0) return;
+            if (n >= h.Hp && Holder(h) != null) n = h.Hp - 1;
+            if (n <= 0) return;
             HeroHpLost += Math.Min(n, h.Hp);
             h.Hp = Math.Max(0, h.Hp - n);
             Emit(AEvent.Damaged, target: h.Id, amount: n, vfx: "stigmate", text: h.Name + " perd " + n + " PV (" + why + ").");
@@ -799,8 +835,18 @@ namespace Deck.Rules.Arcana
 
         private void OnFoeDeath(FoeUnit f)
         {
+            int carried = f.Marks.Sum();
+            int[] left = (int[])f.Marks.Clone();
             for (int i = 0; i < 4; i++) f.Marks[i] = 0;
             Emit(AEvent.FoeDied, target: f.Id, vfx: "mort", text: f.Name + " tombe.");
+            // Les Présages ne meurent pas avec l'ange : ils sautent sur le voisin le plus marqué.
+            // Rien de ce que la table a posé n'est perdu, et le Grand Arcane reste à portée dans les combats à plusieurs anges.
+            if (!B.MarksJumpOnDeath || carried == 0 || Over) return;
+            FoeUnit next = AliveFoes.Where(o => o != f).OrderByDescending(o => o.Marks.Sum()).ThenByDescending(o => o.Hp).FirstOrDefault();
+            if (next == null) return;
+            for (int i = 0; i < 4; i++) next.Marks[i] += left[i];
+            Emit(AEvent.MarkApplied, target: next.Id, amount: carried, vfx: "saut", text: "Ce qui était écrit sur " + f.Name + " change de ligne : ses Présages sautent sur " + next.Name + ".");
+            CheckArcane(next);
         }
 
         private void Down(HeroUnit h)
