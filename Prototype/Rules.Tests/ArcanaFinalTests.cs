@@ -71,12 +71,14 @@ namespace Deck.Rules.Tests
             Assert.Equal(hp, target.Hp);
             PlayerView v = k.ViewFor(0);
             IntentView iv = v.Foes[0].Intents.Single();
-            Assert.Equal("Attack", iv.Kind);
-            Assert.Equal(target.Id, iv.Target);
+            // Petite Main frappe toute la table, comme les anges.
+            Assert.Equal("AttackAll", iv.Kind);
             Assert.True(iv.Amount > 0);
+            int[] before = k.Heroes.Select(h => h.Hp).ToArray();
             k.BossCommit();
             foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
             Assert.Equal(hp - iv.Amount, target.Hp);
+            Assert.All(k.Heroes.Zip(before, (h, b) => b - h.Hp), d => Assert.Equal(iv.Amount, d));
             Assert.Equal(2, k.Round);
             Assert.True(k.Announcing);
         }
@@ -87,12 +89,12 @@ namespace Deck.Rules.Tests
             ArcanaCombat k = Run(1).StartFinal();
             int owl = k.Heroes.First(h => h.Class.Id == ArcanaContent.Hibou).Id;
             int toad = k.Heroes.First(h => h.Class.Id == ArcanaContent.Crapaud).Id;
-            int i = GiveBoss(k, "petite_main");
+            int i = GiveBoss(k, "caprice");
             Assert.True(k.BossPlayCard(i, toad, hidden: true));
             Assert.Equal("Inconnue", k.ViewFor(toad).Foes[0].Intents.Single().Kind);
             Assert.Equal("Attack", k.ViewFor(owl).Foes[0].Intents.Single().Kind);
             Assert.Equal("Attack", k.ViewFor(ArcanaCombat.BossPlayerId).Foes[0].Intents.Single().Kind);
-            int j = GiveBoss(k, "petite_main");
+            int j = GiveBoss(k, "caprice");
             Assert.False(k.BossPlayCard(j, toad, hidden: true));
             Assert.True(k.BossPlayCard(j, toad));
             // Seul celui qui tient Melchisédech voit sa main.
@@ -559,7 +561,7 @@ namespace Deck.Rules.Tests
             ArcanaRun run = Run(2);
             run.Fez = 0;
             ArcanaCombat k = run.StartFinal();
-            int i = GiveBoss(k, "petite_main");
+            int i = GiveBoss(k, "caprice");
             Assert.True(k.BossPlayCard(i, k.Heroes[1].Id, hidden: true));
             IntentView seen = k.ViewFor(run.FinalSeats[0]).Foes[0].Intents.Single();
             IntentView blind = k.ViewFor(run.FinalSeats[1]).Foes[0].Intents.Single();

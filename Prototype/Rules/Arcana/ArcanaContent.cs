@@ -495,7 +495,7 @@ namespace Deck.Rules.Arcana
         {
             Angels(c);
             // ----- Melchisédech joué par le possédé : son deck -----
-            Boss(c, "petite_main", "Petite Main", 1, true, "{0} dégâts à un héros.", M(MoveOp.Attack, 12), 3);
+            Boss(c, "petite_main", "Petite Main", 1, false, "{0} dégâts à tous les héros.", M(MoveOp.AttackAll, 8), 3);
             Boss(c, "caprice", "Trois Fois Béni", 1, true, "{0} dégâts, trois fois, au même héros.", M(MoveOp.Attack, 4, 3), 2);
             Boss(c, "colere", "La Paix", 2, false, "{0} dégâts à tous les héros.", M(MoveOp.AttackAll, 12), 2);
             Boss(c, "habits", "Grands Habits", 1, false, "{0} Armure.", M(MoveOp.Armor, 18), 2);

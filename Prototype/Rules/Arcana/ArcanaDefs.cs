@@ -314,8 +314,8 @@ namespace Deck.Rules.Arcana
         public int ShadowPercent = 150;
         /// Quand il revient en Lumière : Armure donnée à chaque héros, par carte qu'il a jouée en Ombre.
         public int DawnArmorPerCard = 2;
-        public int FoeHpPercent = 110;
-        public int FoeDamagePercent = 108;
+        public int FoeHpPercent = 116;
+        public int FoeDamagePercent = 112;
         public int MurmureArmor = 10;
         public int FauxPasForce = 2;
         public int HealAfterFightPercent = 15;
@@ -331,7 +331,7 @@ namespace Deck.Rules.Arcana
         public int ObjectiveSlowRoundsBoss = 9;
         public int ObjectiveBleedPercent = 30;
         /// Melchisédech joué par le possédé : PV de base (pour 3 héros en face), énergie, main.
-        public int FinalHp = 540;
+        public int FinalHp = 600;
         public int[] FinalHpByHeroes = { 0, 42, 70, 100, 128 };
         public int BossEnergy = 3;
         public int BossHand = 5;
