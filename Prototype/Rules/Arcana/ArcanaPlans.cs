@@ -69,9 +69,15 @@ namespace Deck.Rules.Arcana
             Created(h, 1);
         }
 
+        /// Ce qu'on a le droit de copier : ni une Malédiction, ni une copie, ni une carte qui copie
+        /// (sinon deux Faux Jumeaux se recopient sans fin, chaque copie gratuite en créant une autre).
+        public static bool CanCopy(CardInst c) =>
+            c != null && c.Def.Kind != CardKind.Malediction && !c.Ephemeral
+            && !c.Def.Effects.Any(f => f.Op == Op.CopyPick || f.Op == Op.CopyHand || f.Op == Op.CopyAllyLast);
+
         /// La meilleure carte de la main à copier quand le joueur n'a rien choisi.
         public CardInst AutoPickBest(HeroUnit h) =>
-            h.Hand.Where(c => c.Def.Kind != CardKind.Malediction && !c.Def.CostX && !c.Ephemeral)
+            h.Hand.Where(c => CanCopy(c) && !c.Def.CostX)
                 .OrderByDescending(c => c.Def.Cost * 10 + (int)RarityRank(c.Def.Rarity)).FirstOrDefault();
 
         public static int RarityRank(Rarity r)
@@ -150,17 +156,17 @@ namespace Deck.Rules.Arcana
                     break;
                 case Op.CopyPick:
                     {
-                        CardInst p = picked != null && h.Hand.Contains(picked) && picked.Def.Kind != CardKind.Malediction ? picked : AutoPickBest(h);
+                        CardInst p = picked != null && h.Hand.Contains(picked) && CanCopy(picked) ? picked : AutoPickBest(h);
                         if (p != null) CopyToHand(h, p, null);
                         break;
                     }
                 case Op.CopyHand:
-                    foreach (CardInst p in h.Hand.Where(q => q.Def.Kind != CardKind.Malediction && !q.Ephemeral).ToList()) CopyToHand(h, p, null);
+                    foreach (CardInst p in h.Hand.Where(CanCopy).ToList()) CopyToHand(h, p, null);
                     break;
                 case Op.CopyAllyLast:
                     {
                         CardInst last = LastAllyCard(h);
-                        if (last != null) CopyToHand(h, last, Hero(PlayedThisRound.Last(p => p.Value == last).Key));
+                        if (last != null && CanCopy(last)) CopyToHand(h, last, Hero(PlayedThisRound.Last(p => p.Value == last).Key));
                         else DrawCards(h, 1);
                         break;
                     }

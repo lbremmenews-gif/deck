@@ -174,6 +174,25 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Deux_Faux_Jumeaux_ne_se_recopient_pas_sans_fin()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Rat);
+            HeroUnit h = k.Hero(0);
+            h.Hand.Clear();
+            int a = Give(k, 0, "faux_jumeau");
+            int b = Give(k, 0, "faux_jumeau");
+            // Le joueur désigne l'autre Faux Jumeau : refusé, rien d'autre à copier, donc aucune copie.
+            k.Play(0, a, -1, b);
+            Assert.DoesNotContain(h.Hand, c => c.Ephemeral);
+            // Une copie ne se copie pas non plus.
+            int big = Give(k, 0, "pompon");
+            k.Play(0, h.Hand.FindIndex(c => c.Def.Id == "faux_jumeau"), -1, big);
+            CardInst copy = h.Hand.First(c => c.Ephemeral);
+            Assert.False(ArcanaCombat.CanCopy(copy));
+            Assert.False(ArcanaCombat.CanCopy(new CardInst { Def = k.Catalog.Cards["sosie"] }));
+        }
+
+        [Fact]
         public void Singerie_copie_la_derniere_carte_d_un_allie()
         {
             ArcanaCombat k = Fight(ArcanaContent.Rat, ArcanaContent.Crapaud);

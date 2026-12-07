@@ -2,14 +2,18 @@
 const B = DATA.balance, SUIT_NAME = ['Entaille', 'Brûlure', 'Aveu', 'Gage'], FOE0 = 100;
 const VOICES = { Murmure: { name: 'Murmure', text: 'Un ennemi gagne ' + B.murmureArmor + ' Armure.', foe: true }, FauxPas: { name: 'Faux Pas', text: 'Un ennemi gagne ' + B.fauxPasForce + ' Force.', foe: true }, Dissonance: { name: 'Parjure', text: 'Un ennemi perd la moitié de son Présage le plus avancé.', foe: true }, Grippe: { name: 'Engourdissement', text: 'Un héros a 1 énergie de moins au prochain tour.', foe: false }, Malefice: { name: 'Stigmate', text: 'Un Stigmate sur la pioche d\'un héros.', foe: false } };
 class Rng { constructor(s) { this.s = (s >>> 0) || 1; } next(n) { if (n <= 1) return 0; let t = this.s += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return Math.floor(((t ^ t >>> 14) >>> 0) / 4294967296 * n); } }
-const mk = (id, up) => ({ def: DATA.cards[id], up: !!up, kept: 0, bonus: 0, token: false });
-const UPG = { Damage: 1, Armor: 1, Mark: 1, Heal: 1, TempForce: 1, Sap: 1, Force: 1, Thorns: 1 };
+const mk = (id, up) => ({ def: DATA.cards[id], up: !!up, kept: 0, bonus: 0, token: false, free: false, eph: false, perm: 0 });
+const UPG = { Damage: 1, Armor: 1, Mark: 1, Heal: 1, TempForce: 1, Sap: 1, Force: 1, Thorns: 1, Drain: 1, Forge: 1, Flame: 1 };
+const RANK = { Commune: 1, PeuCommune: 2, Rare: 3, Legendaire: 4, Mythique: 5, Interdit: 5 }, TIERS = ['Commune', 'PeuCommune', 'Rare', 'Legendaire', 'Mythique'];
+const canCopy = c => !!c && c.def.kind !== 'Malediction' && !c.eph && !c.def.fx.some(e => e.op === 'CopyPick' || e.op === 'CopyHand' || e.op === 'CopyAllyLast');
+const RARITY_NAME = { Depart: 'Geste', Commune: 'Commune', PeuCommune: 'Peu commune', Rare: 'Rare', Legendaire: 'Légendaire', Mythique: 'Mythique', Interdit: 'Interdit', Jeton: 'Jeton' };
+const CANDLE = ['rouge', 'blanc', 'noir'];
 
 class Combat {
-  constructor(seed) { this.rng = new Rng(seed); this.heroes = []; this.foes = []; this.log = []; this.round = 0; this.over = false; this.won = false; this.exAny = 0; this.ga = 0; this.louche = []; this.boss = null; this.hpBonus = 0; this.forceBonus = 0; this.guardArmor = 0; this.extraFoes = []; this.hpLost = 0; this.downed = new Set(); this.elite = false; this.ease = 0; this.bell = -1; }
-  addHero(l) { const cls = DATA.classes[l.cls]; const h = { id: this.heroes.length, hero: true, name: cls.name, cls, maxHp: l.max || cls.hp, hp: l.hp > 0 ? Math.min(l.hp, l.max || cls.hp) : (l.max || cls.hp), armor: 0, possessed: !!l.possessed, voices: l.possessed ? B.voiceCharges + (l.voiceDelta || 0) : 0, deck: l.deck, draw: [], hand: [], discard: [], exhausted: [], powers: {}, aveuUsed: new Set(), energy: 0, energyNext: 0, drawNext: 0, force: 0, tempForce: 0, thorns: 0, tempThorns: 0, burnOnHit: 0, taunt: false, sealed: false, heldBy: -1, cut: [], retainAll: false, ended: false, firstDone: false, exTurn: false, attacked: false, played: 0, attacks: 0 }; this.heroes.push(h); return h; }
+  constructor(seed) { this.rng = new Rng(seed); this.heroes = []; this.foes = []; this.log = []; this.round = 0; this.over = false; this.won = false; this.exAny = 0; this.ga = 0; this.louche = []; this.boss = null; this.hpBonus = 0; this.forceBonus = 0; this.guardArmor = 0; this.extraFoes = []; this.hpLost = 0; this.downed = new Set(); this.elite = false; this.ease = 0; this.bell = -1; this.dime = 0; this.voiceShield = -1; this.playedRound = []; this.turnDraw = false; this.zeroPlay = false; }
+  addHero(l) { const cls = DATA.classes[l.cls]; const h = { id: this.heroes.length, hero: true, name: cls.name, cls, maxHp: l.max || cls.hp, hp: l.hp > 0 ? Math.min(l.hp, l.max || cls.hp) : (l.max || cls.hp), armor: 0, possessed: !!l.possessed, voices: l.possessed ? B.voiceCharges + (l.voiceDelta || 0) : 0, deck: l.deck, draw: [], hand: [], discard: [], exhausted: [], powers: {}, aveuUsed: new Set(), forge: 0, echo: 0, created: 0, candles: [], flame: 0, energy: 0, energyNext: 0, drawNext: 0, force: 0, tempForce: 0, thorns: 0, tempThorns: 0, burnOnHit: 0, taunt: false, sealed: false, heldBy: -1, cut: [], retainAll: false, ended: false, firstDone: false, exTurn: false, attacked: false, played: 0, attacks: 0 }; this.heroes.push(h); return h; }
   start(encId) {
-    const enc = DATA.encounters[encId]; this.elite = !!(enc.elite || enc.boss);
+    const enc = DATA.encounters[encId]; this.elite = !!(enc.elite || enc.boss); this.tier = enc.boss ? 2 : enc.elite ? 1 : 0;
     for (const id of enc.foes.concat(this.extraFoes)) this.addFoe(id);
     this.prepareHeroes();
     this.emit('CombatStarted', { text: enc.name });
@@ -20,7 +24,7 @@ class Combat {
     this.beginRound();
   }
   addFoe(id, hpOverride = 0) {
-    const n = Math.max(1, Math.min(4, this.heroes.length)), d = DATA.foes[id]; let hp = hpOverride > 0 ? hpOverride : Math.max(1, Math.floor(d.hp * B.hpByPlayers[n] / 100)); hp = Math.floor(hp * (100 + this.hpBonus) / 100 * (100 - this.ease) / 100);
+    const n = Math.max(1, Math.min(4, this.heroes.length)), d = DATA.foes[id]; let hp = hpOverride > 0 ? hpOverride : Math.max(1, Math.floor(Math.floor(d.hp * B.hpByPlayers[n] / 100) * B.foeHp / 100)); hp = Math.floor(hp * (100 + this.hpBonus) / 100 * (100 - this.ease) / 100);
     const f = { id: FOE0 + this.foes.length, hero: false, name: d.name, def: d, hp, maxHp: hp, armor: d.unstoppable ? this.guardArmor : 0, marks: [0, 0, 0, 0], hitBy: new Set(), force: this.forceBonus, sap: 0, weak: 0, stunned: false, intent: null, intentTarget: -1, pi: 0, enraged: false, exposedBy: -1, relayBy: -1 };
     this.foes.push(f); return f;
   }
@@ -69,20 +73,21 @@ class Combat {
   shuffle(l) { for (let i = l.length - 1; i > 0; i--) { const j = this.rng.next(i + 1);[l[i], l[j]] = [l[j], l[i]]; } }
   emit(k, o = {}) { this.log.push(Object.assign({ k, actor: -1, target: -1, amount: 0, vis: 'Public', forP: -1 }, o, { snap: this.snap() })); }
   snap() {
-    return { round: this.round, h: this.heroes.map(h => ({ id: h.id, hp: h.hp, armor: h.armor, energy: h.energy, force: h.force + h.tempForce, thorns: h.thorns + h.tempThorns, taunt: h.taunt, ended: h.ended, draw: h.draw.length, disc: h.discard.length, ex: h.exhausted.length, burnOnHit: h.burnOnHit, voices: h.voices, powers: Object.keys(h.powers), hand: h.hand.map(c => ({ c, cost: this.costOf(h, c), text: this.describe(c) })) })),
+    return { round: this.round, h: this.heroes.map(h => ({ id: h.id, hp: h.hp, armor: h.armor, energy: h.energy, force: h.force + h.tempForce, thorns: h.thorns + h.tempThorns, taunt: h.taunt, ended: h.ended, draw: h.draw.length, disc: h.discard.length, ex: h.exhausted.length, burnOnHit: h.burnOnHit, voices: h.voices, forge: h.forge, flame: h.flame, slots: this.candleSlots(h), candles: h.candles.map(q => ({ kind: q.kind, charge: q.charge })), powers: Object.keys(h.powers), hand: h.hand.map(c => ({ c, cost: this.costOf(h, c), text: this.describe(c) })) })),
       f: this.foes.map(f => ({ id: f.id, hp: f.hp, armor: f.armor, marks: f.marks.slice(), weak: f.weak, force: f.force, sap: f.sap, stunned: f.stunned, exposed: f.exposedBy >= 0, relay: f.relayBy >= 0, intent: f.hp > 0 && f.intent && !(this.boss && this.boss.unit === f) ? { text: this.intentText(f), dmg: f.intent.op === 'Attack' || f.intent.op === 'AttackAll', target: f.intentTarget, hidden: f.def.hidden } : null, plays: this.boss && this.boss.unit === f && f.hp > 0 ? this.boss.committed.map(p => ({ name: p.card.name, text: this.moveText(f, p.card, p.target), dmg: p.card.op === 'Attack' || p.card.op === 'AttackAll', target: p.target, hidden: p.hidden })) : null })),
       boss: this.boss ? { energy: this.boss.energy, energyMax: this.boss.energyMax, draw: this.boss.draw.length, disc: this.boss.discard.length, hiddenLeft: this.boss.hiddenLeft, announcing: this.announcing, shields: this.boss.shields, throne: this.boss.throne, hand: this.boss.hand.map(c => ({ c, text: this.bossCardText(c) })) } : null };
   }
   // ----- tour -----
   beginRound() {
-    this.round++; for (const f of this.aliveF()) { f.exposedBy = -1; f.relayBy = -1; f.hitBy.clear(); f.sap = 0; }
+    this.round++; this.playedRound = []; for (const f of this.aliveF()) { f.exposedBy = -1; f.relayBy = -1; f.hitBy.clear(); f.sap = 0; }
     this.setIntents();
     for (const h of this.heroes) {
       h.ended = h.hp <= 0; if (h.hp <= 0) continue;
       if (this.power(h, 'KeepArmor')) { } else if (this.power(h, 'KeepArmorHalf')) h.armor = Math.floor(h.armor / 2); else h.armor = 0;
-      h.energy = Math.max(0, B.energy + h.energyNext); h.energyNext = 0; h.tempForce = 0; h.tempThorns = 0; h.burnOnHit = 0; h.taunt = false; h.sealed = false; h.heldBy = -1; h.retainAll = false; h.firstDone = false; h.exTurn = false; h.attacked = false; h.played = 0; h.attacks = 0; h.aveuUsed.clear();
+      const keptE = this.power(h, 'KeepEnergy') && this.round > 1 ? h.energy : 0; h.energy = Math.max(0, B.energy + h.energyNext + keptE); if (this.power(h, 'LowHpEnergy') && h.hp * 2 <= h.maxHp) h.energy += this.power(h, 'LowHpEnergy'); h.energyNext = 0; h.echo = 0; h.created = 0; h.tempForce = 0; h.tempThorns = 0; h.burnOnHit = 0; h.taunt = false; h.sealed = false; h.heldBy = -1; h.retainAll = false; h.firstDone = false; h.exTurn = false; h.attacked = false; h.played = 0; h.attacks = 0; h.aveuUsed.clear();
       for (const c of h.hand) c.kept++;
-      this.drawCards(h, Math.max(0, B.handSize + h.drawNext)); h.drawNext = 0;
+      this.turnDraw = true; this.drawCards(h, Math.max(0, B.handSize + h.drawNext)); this.turnDraw = false; h.drawNext = 0;
+      const tfo = this.power(h, 'TurnForge'); if (tfo) this.doForge(h, tfo);
       const bab = this.power(h, 'TurnBabiole'); if (bab) this.addCard(h, 'babiole', bab, 'hand');
       const burn = this.power(h, 'TurnBurnAll'); if (burn) for (const f of this.aliveF()) this.addMark(h, f, 1, burn);
     }
@@ -97,7 +102,7 @@ class Combat {
       const al = this.aliveH(); f.intentTarget = (f.intent.op === 'Attack' || f.intent.op === 'Jam') && al.length ? al[this.rng.next(al.length)].id : -1;
     }
   }
-  foeHit(f, amount) { const n = Math.max(1, Math.min(4, this.heroes.length)); let v = Math.floor(amount * B.damageByPlayers[n] / 100) + f.force - f.sap; if (f.weak > 0) v = Math.floor(v * (100 - B.weakPercent) / 100); return Math.max(0, v); }
+  foeHit(f, amount) { const n = Math.max(1, Math.min(4, this.heroes.length)); let v = Math.floor(Math.floor(amount * B.damageByPlayers[n] / 100) * B.foeDamage / 100) + f.force - f.sap; if (f.weak > 0) v = Math.floor(v * (100 - B.weakPercent) / 100); return Math.max(0, v); }
   intentDamage(f) { return f.intent && (f.intent.op === 'Attack' || f.intent.op === 'AttackAll') ? this.foeHit(f, f.intent.n) : 0; }
   intentText(f) {
     const m = f.intent, hits = m.hits > 1 ? ' ×' + m.hits : '', t = f.intentTarget >= 0 ? this.heroes[f.intentTarget].name : '?';
@@ -109,10 +114,13 @@ class Combat {
       const aur = this.power(h, 'EndTurnArmorPerHandCard'); if (aur && h.hand.length) this.gainArmor(h, aur * h.hand.length, false);
       for (const c of h.hand.filter(c => c.def.endTurnHpLoss > 0)) this.loseHpHero(h, c.def.endTurnHpLoss, c.def.name);
       const keepAll = h.retainAll || this.power(h, 'NoDiscard');
+      for (const c of h.hand.filter(c => c.eph || c.def.ethereal)) { h.hand.splice(h.hand.indexOf(c), 1); if (c.eph) this.emit('Exhausted', { actor: h.id, target: h.id, card: c.def.id, vfx: 'copie_fin' }); else this.exhaustCard(h, c); }
       for (const c of h.hand.slice()) { if (c.def.kind === 'Malediction' && c.def.exhaust) { h.hand.splice(h.hand.indexOf(c), 1); h.exhausted.push(c); continue; } if (keepAll || c.def.retain) continue; h.hand.splice(h.hand.indexOf(c), 1); h.discard.push(c); }
+      if (h.hp > 0 && h.candles.length) this.candlesAct(h, this.power(h, 'CandleOnKept') && h.hand.filter(c => c.def.kind !== 'Malediction').length >= 2 ? 2 : 1);
+      if (this.over) return;
     }
     if (this.checkEnd()) return;
-    for (const f of this.aliveF()) { const b = f.marks[1]; if (b > 0) { this.loseHpFoe(f, b, 'burn_tick', 'La Brûlure ronge ' + f.name + ' : ' + b + '.'); if (f.hp > 0) f.marks[1] = b - 1; } }
+    for (const f of this.aliveF()) { const b = f.marks[1]; if (b > 0) { this.loseHpFoe(f, b, 'burn_tick', 'La Brûlure ronge ' + f.name + ' : ' + b + '.'); if (f.hp > 0 && !this.aliveH().some(x => this.power(x, 'BurnNoDecay'))) f.marks[1] = b - 1; } }
     for (const f of this.aliveF()) { const g = f.marks[3]; if (g > 0 && g >= f.hp) { f.hp = 0; this.emit('Seized', { target: f.id, amount: g, vfx: 'saisie', text: f.name + ' est saisi : son Gage dépasse ses PV.' }); this.onFoeDeath(f); } }
     if (this.checkEnd()) return;
     this.monsterTurn(); if (this.checkEnd()) return;
@@ -120,11 +128,11 @@ class Combat {
     this.beginRound();
   }
   // ----- cartes -----
-  costOf(h, c) { const d = c.def; if (d.costX) return h.energy; let cost = d.cost; if (c.up && d.upCost) cost--; if (d.costRule === 'PerAllyAttacker') cost -= this.heroes.filter(x => x !== h && x.attacked).length; else if (d.costRule === 'PerExhaustAnyone') cost -= this.exAny; else if (d.costRule === 'PerKept') cost -= c.kept; return Math.max(0, cost); }
-  value(c, fx) { let a = fx.n; if (c.up && !c.def.upCost && !fx.noUp && a > 0 && UPG[fx.op]) a += Math.max(1, Math.floor((a * B.upgradePercent + 50) / 100)); if (fx.op === 'Damage') a += c.bonus; return a; }
+  costOf(h, c) { const d = c.def; if (d.costX) return h.energy; if (c.free || (d.id === 'epee' && this.power(h, 'SwordFree'))) return 0; let cost = d.cost; if (c.up && d.upCost) cost--; if (d.costRule === 'PerAllyAttacker') cost -= this.heroes.filter(x => x !== h && x.attacked).length; else if (d.costRule === 'PerExhaustAnyone') cost -= this.exAny; else if (d.costRule === 'PerKept') cost -= c.kept; return Math.max(0, cost); }
+  value(c, fx) { let a = fx.n; if (c.up && !c.def.upCost && !fx.noUp && a > 0 && UPG[fx.op]) a += Math.max(1, Math.floor((a * B.upgradePercent + 50) / 100)); if (fx.op === 'Damage' || fx.op === 'Drain') a += c.bonus + (c.perm || 0); return a; }
   describe(c) { let s = c.def.text || ''; c.def.fx.forEach((fx, i) => { s = s.replace('{' + i + '}', this.value(c, fx)); }); if (c.def.kind === 'Pouvoir') s = s.replace('{p}', c.def.passiveValue + (c.up && !c.def.upCost ? Math.max(1, Math.floor(c.def.passiveValue / 2)) : 0)); return s; }
-  canPlay(id, i, tid = -1) { const h = this.heroes[id]; if (this.over || this.announcing || !h || h.hp <= 0 || h.ended || i < 0 || i >= h.hand.length) return false; const c = h.hand[i]; if (c.def.unplayable || this.costOf(h, c) > h.energy) return false; const rev = c.def.fx.some(e => e.op === 'Revive'); const t = this.find(tid); switch (c.def.aim) { case 'Enemy': return !!t && !t.hero && t.hp > 0; case 'Ally': return !!t && t.hero && (t.hp > 0 || rev) && !(t.sealed && t !== h); case 'Other': return !!t && t.hero && t !== h && (t.hp > 0 || rev) && !t.sealed; default: return true; } }
-  play(id, i, tid = -1, pick = -1) { if (!this.canPlay(id, i, tid)) return false; const h = this.heroes[id], c = h.hand[i], picked = pick >= 0 && pick < h.hand.length && pick !== i ? h.hand[pick] : null; const x = c.def.costX ? h.energy + (c.up ? 1 : 0) : 0; h.energy -= this.costOf(h, c); h.hand.splice(i, 1); if (c.def.louche) this.louche.push(h.id); this.resolve(h, c, tid, picked, x); return true; }
+  canPlay(id, i, tid = -1) { const h = this.heroes[id]; if (this.over || this.announcing || !h || h.hp <= 0 || h.ended || i < 0 || i >= h.hand.length) return false; const c = h.hand[i]; if (c.def.unplayable || this.costOf(h, c) > h.energy || (c.def.needsEmptyDraw && h.draw.length > 0)) return false; const rev = c.def.fx.some(e => e.op === 'Revive'); const t = this.find(tid); switch (c.def.aim) { case 'Enemy': return !!t && !t.hero && t.hp > 0; case 'Ally': return !!t && t.hero && (t.hp > 0 || rev) && !(t.sealed && t !== h); case 'Other': return !!t && t.hero && t !== h && (t.hp > 0 || rev) && !t.sealed; default: return true; } }
+  play(id, i, tid = -1, pick = -1) { if (!this.canPlay(id, i, tid)) return false; const h = this.heroes[id], c = h.hand[i], picked = pick >= 0 && pick < h.hand.length && pick !== i ? h.hand[pick] : null; const x = c.def.costX ? h.energy + (c.up ? 1 : 0) : 0; const cost = this.costOf(h, c); h.energy -= cost; h.hand.splice(i, 1); if (c.def.louche) this.louche.push(h.id); this.zeroPlay = cost === 0 && !c.def.costX; this.resolve(h, c, tid, picked, x); this.zeroPlay = false; if (!this.over && h.hp <= 0 && this.heroes.every(o => o.ended || o.hp <= 0)) this.endHeroPhase(); return true; }
   resolve(h, c, tid, picked, x) {
     const d = c.def; let tf = d.aim === 'Enemy' ? this.find(tid) : null; const th = d.aim === 'Ally' || d.aim === 'Other' ? this.find(tid) : null;
     if (d.aim === 'Enemy' && (!tf || tf.hp <= 0)) tf = this.randomFoe();
@@ -132,27 +140,47 @@ class Combat {
     this.emit('CardPlayed', { actor: h.id, target: tf ? tf.id : th ? th.id : -1, card: d.id, vfx: d.id, text: h.name + ' joue ' + d.name + (c.up ? '+' : '') + who + '.' });
     if (tf && tf.marks[2] > 0 && !h.aveuUsed.has(tf.id)) { h.aveuUsed.add(tf.id); this.gainArmor(h, tf.marks[2], false, 'aveu_armure'); }
     let times = 1; if (!h.firstDone && this.power(h, 'FirstCardTwice') && d.kind !== 'Pouvoir') times++; h.firstDone = true;
+    if (h.echo > 0 && d.kind !== 'Pouvoir') { times++; h.echo--; this.emit('Buffed', { actor: h.id, target: h.id, vfx: 'bis', text: 'Bis : ' + d.name + ' est jouée deux fois.' }); }
+    if (this.zeroPlay && this.power(h, 'ZeroTwice') && d.kind !== 'Pouvoir') times++;
+    if (d.id === 'epee' && this.power(h, 'SwordTwice')) times++;
+    this.zeroPlay = false; if (!c.eph && d.kind !== 'Malediction') this.playedRound.push([h.id, c]);
     if (d.kind === 'Attaque' && tf && tf.relayBy >= 0 && tf.relayBy !== h.id) { times++; this.emit('Buffed', { actor: h.id, target: tf.id, vfx: 'relais', text: 'Relais de ' + this.heroes[tf.relayBy].name + ' : la carte est jouée deux fois.' }); tf.relayBy = -1; }
     let pass = false;
     for (let t = 0; t < times && !this.over; t++) { const st = { counted: 0 }; for (const fx of d.fx) { if (fx.op === 'Pass') { pass = true; continue; } this.apply(h, c, fx, tf, th, picked, x, st); if (this.over) break; } }
     if (d.kind === 'Pouvoir' && d.passive !== 'None') { h.powers[d.passive] = (h.powers[d.passive] || 0) + d.passiveValue + (c.up && !d.upCost ? Math.max(1, Math.floor(d.passiveValue / 2)) : 0); }
     if (d.kind === 'Pouvoir') this.emit('Buffed', { actor: h.id, target: h.id, vfx: 'pouvoir', text: h.name + ' gagne un pouvoir : ' + d.name + '.' });
-    if (!this.over) { const pc = this.power(h, 'ArmorPerCardPlayed'); if (pc) this.gainArmor(h, pc, false); const dc = this.power(h, 'DamagePerCardPlayed'); if (dc) { const r = this.randomFoe(); if (r) this.hitFoe(h, r, dc, false, 'mat'); } if (th && th !== h) { const ch = this.power(h, 'ArmorOnAllyCard'); if (ch) this.gainArmor(h, ch, false); } }
+    if (!this.over) { const pc = this.power(h, 'ArmorPerCardPlayed'); if (pc) this.gainArmor(h, pc, false); const dc = this.power(h, 'DamagePerCardPlayed'); if (dc) { const r = this.randomFoe(); if (r) this.hitFoe(h, r, dc, false, 'mat'); } if (th && th !== h) { const ch = this.power(h, 'ArmorOnAllyCard'); if (ch) this.gainArmor(h, ch, false); } const hv = this.power(h, 'HeavyArmor'); if (hv && (d.cost >= 2 || x >= 2)) this.gainArmor(h, hv, false); }
     if (d.kind === 'Attaque') { h.attacks++; h.attacked = true; }
-    if (d.kind === 'Pouvoir') { } else if (d.exhaust) this.exhaustCard(h, c);
+    if (d.kind === 'Pouvoir') { } else if (c.eph) this.emit('Exhausted', { actor: h.id, target: h.id, card: d.id, vfx: 'copie_fin' }); else if (d.exhaust) this.exhaustCard(h, c);
     else if (pass) { const o = this.aliveH().filter(q => q !== h), to = o.length ? o[this.rng.next(o.length)] : h; c.bonus += 6; (to.hand.length < B.maxHand ? to.hand : to.discard).push(c); this.emit('CardAdded', { actor: h.id, target: to.id, card: d.id, vfx: 'passe', text: d.name + ' passe dans la main de ' + to.name + ' (+6 dégâts).' }); }
     else h.discard.push(c);
     this.checkEnd();
   }
-  scaleOf(h, c, fx, tf, counted) { let v = 0; switch (fx.scale) { case 'Armor': v = h.armor * Math.max(1, fx.per); break; case 'MarkOnTarget': v = tf ? tf.marks[fx.suit] * fx.per : 0; break; case 'AttacksPlayed': v = h.attacks * fx.per; break; case 'ExhaustPile': v = h.exhausted.length * fx.per; break; case 'OthersHitTarget': v = tf ? [...tf.hitBy].filter(i => i !== h.id).length * fx.per : 0; break; case 'GageOnTarget': v = tf ? tf.marks[3] * Math.max(1, fx.per) : 0; break; case 'Kept': v = c.kept * fx.per; break; case 'Counted': v = counted * fx.per; break; } return Math.floor(v / Math.max(1, fx.div)); }
+  scaleOf(h, c, fx, tf, counted) { let v = 0; switch (fx.scale) { case 'Armor': v = h.armor * Math.max(1, fx.per); break; case 'MarkOnTarget': v = tf ? tf.marks[fx.suit] * fx.per : 0; break; case 'AttacksPlayed': v = h.attacks * fx.per; break; case 'ExhaustPile': v = h.exhausted.length * fx.per; break; case 'OthersHitTarget': v = tf ? [...tf.hitBy].filter(i => i !== h.id).length * fx.per : 0; break; case 'GageOnTarget': v = tf ? tf.marks[3] * Math.max(1, fx.per) : 0; break; case 'Kept': v = c.kept * fx.per; break; case 'Counted': v = counted * fx.per; break; case 'Forge': v = h.forge * Math.max(1, fx.per); break; case 'CreatedThisTurn': v = h.created * fx.per; break; case 'MissingHp': v = (h.maxHp - h.hp) * Math.max(1, fx.per); break; case 'AlliesEnded': v = this.heroes.filter(o => o !== h && o.hp > 0 && o.ended).length * fx.per; break; case 'SuitsOnTarget': v = tf ? tf.marks.filter(m => m > 0).length * fx.per : 0; break; case 'Dime': v = Math.min(B.dimeScaleCap, this.dime) * fx.per; break; } return Math.floor(v / Math.max(1, fx.div)); }
   foesFor(sel, tf) { return sel === 'AllEnemies' ? this.aliveF() : sel === 'RandomEnemy' ? [this.randomFoe()].filter(Boolean) : tf && tf.hp > 0 ? [tf] : []; }
   heroesFor(sel, h, th) { return sel === 'Self' ? [h] : sel === 'AllHeroes' ? this.aliveH() : sel === 'OtherHeroes' ? this.aliveH().filter(o => o !== h) : sel === 'MostWounded' ? [this.mostWounded()] : [th || h]; }
   apply(h, c, fx, tf, th, picked, x, st) {
     if (fx.ifEx && !h.exTurn) return;
-    const n = this.value(c, fx) + this.scaleOf(h, c, fx, tf, st.counted), hits = fx.x ? x : fx.hits, aoe = c.def.id === 'babiole' && this.power(h, 'BabioleAoe');
+    if (fx.ifFirst && !this.playsFirst(h)) return;
+    const n = this.value(c, fx) + this.scaleOf(h, c, fx, tf, st.counted), hits = fx.x ? x : fx.hits, sword = c.def.id === 'epee', aoe = (c.def.id === 'babiole' && this.power(h, 'BabioleAoe')) || (sword && this.power(h, 'SwordAoe'));
     const say = (k, t, o) => this.emit(k, Object.assign({ actor: h.id, text: t }, o));
     switch (fx.op) {
-      case 'Damage': for (let i = 0; i < hits && !this.over; i++) for (const f of this.foesFor(aoe ? 'AllEnemies' : fx.sel, tf)) { let v = n; if (fx.scale === 'DoubleIfMarked' && f.marks[fx.suit] > 0) v *= 2; this.hitFoe(h, f, v, true, c.def.id); } break;
+      case 'Damage': case 'Drain': for (let i = 0; i < hits && !this.over; i++) for (const f of this.foesFor(aoe ? 'AllEnemies' : fx.sel, tf)) { let v = n; if (fx.scale === 'DoubleIfMarked' && f.marks[fx.suit] > 0) v *= 2; const dealt = this.hitFoe(h, f, v, true, c.def.id); if (fx.op === 'Drain' && dealt > 0) this.heal(h, dealt); if (sword && f.hp > 0 && this.power(h, 'SwordGash')) this.addMark(h, f, 0, this.power(h, 'SwordGash')); if (f.hp <= 0 && c.def.killGrow > 0 && !c.token) { c.perm = (c.perm || 0) + c.def.killGrow; say('Buffed', c.def.name + ' grandit pour toute la partie : +' + c.def.killGrow + ' dégâts.', { target: h.id, vfx: 'trophee' }); } } break;
+      case 'LoseHp': for (const t of this.heroesFor(fx.sel, h, th)) { this.loseHpHero(t, fx.n, c.def.name); const bf = t === h && h.hp > 0 ? this.power(h, 'BleedForce') : 0; if (bf) { h.force += bf; say('Buffed', h.name + ' gagne ' + bf + ' Force (Sang Chaud).', { target: h.id, amount: bf, vfx: 'force' }); } } break;
+      case 'Forge': this.doForge(h, n); break;
+      case 'Recall': this.recallSword(h); break;
+      case 'EchoNext': h.echo += Math.max(1, fx.n); say('Buffed', 'La prochaine carte de ' + h.name + ' sera jouée deux fois.', { target: h.id, vfx: 'bis' }); break;
+      case 'CopyPick': { const p = picked && h.hand.includes(picked) && canCopy(picked) ? picked : this.autoPickBest(h); if (p) this.copyToHand(h, p); break; }
+      case 'CopyHand': for (const p of h.hand.filter(canCopy)) this.copyToHand(h, p); break;
+      case 'CopyAllyLast': { const last = this.lastAllyCard(h); if (last && canCopy(last)) this.copyToHand(h, last); else this.drawCards(h, 1); break; }
+      case 'GiveCard': { if (!th || th === h || th.hp <= 0) break; const p = picked && h.hand.includes(picked) ? picked : this.autoPickGive(h); if (!p) break; h.hand.splice(h.hand.indexOf(p), 1); (th.hand.length < B.maxHand ? th.hand : th.discard).push(p); say('CardAdded', h.name + ' glisse une carte à ' + th.name + '.', { target: th.id, vfx: 'passe' }); this.emit('CardAdded', { actor: h.id, target: th.id, card: p.def.id, vis: 'Private', forP: th.id, text: h.name + ' t\'a glissé ' + p.def.name + '.' }); break; }
+      case 'Light': for (let i = 0; i < Math.max(1, fx.n); i++) this.light(h, fx.candle); break;
+      case 'Blow': for (let i = 0; i < Math.max(1, fx.n) && !this.over; i++) this.blow(h, tf); break;
+      case 'CandlesAct': this.candlesAct(h, Math.max(1, fx.n)); break;
+      case 'Flame': h.flame += n; say('Buffed', 'Les cierges de ' + h.name + ' brûlent plus fort (+' + n + ' Flamme).', { target: h.id, amount: n, vfx: 'flamme' }); break;
+      case 'ExhaustCurses': for (const p of h.hand.filter(q => q.def.kind === 'Malediction')) { h.hand.splice(h.hand.indexOf(p), 1); this.exhaustCard(h, p); st.counted++; } break;
+      case 'TakeCurses': if (th) for (const p of th.hand.filter(q => q.def.kind === 'Malediction')) { th.hand.splice(th.hand.indexOf(p), 1); th.exhausted.push(p); st.counted++; say('Exhausted', h.name + ' prend sur lui : ' + p.def.name + ' quitte la main de ' + th.name + '.', { target: th.id, card: p.def.id, vfx: 'mue' }); } break;
+      case 'VoiceShield': this.voiceShield = this.round; say('Buffed', 'Silence dans les rangs : jusqu\'au prochain tour, aucune Voix ne porte.', { vfx: 'silence_rangs' }); break;
       case 'Mark': for (let i = 0; i < hits; i++) for (const f of this.foesFor(fx.sel, tf)) this.addMark(h, f, fx.suit, n); break;
       case 'Armor': for (const t of this.heroesFor(fx.sel, h, th)) this.gainArmor(t, n, t === h); break;
       case 'Heal': for (const t of this.heroesFor(fx.sel, h, th)) this.heal(t, n); break;
@@ -196,29 +224,44 @@ class Combat {
       case 'Revive': if (th && th.hp <= 0) { th.hp = Math.max(1, Math.floor(th.maxHp * fx.n / 100)); th.ended = true; say('Revived', th.name + ' se relève.', { target: th.id, vfx: 'resurrection' }); } else if (th) this.heal(th, Math.max(1, Math.floor(th.maxHp * fx.n / 200))); break;
     }
   }
+  // ----- la refonte : Forge, Double, Cierges (ArcanaPlans.cs) -----
+  playsFirst(h) { return !this.heroes.some(o => o !== h && o.played > 0); }
+  candleSlots(h) { return B.candleSlots + this.power(h, 'CandleSlot'); }
+  lastAllyCard(h) { for (let i = this.playedRound.length - 1; i >= 0; i--) if (this.playedRound[i][0] !== h.id) return this.playedRound[i][1]; return null; }
+  doForge(h, n) { if (h.hp <= 0 || n <= 0) return; h.forge += n; const has = [...h.hand, ...h.draw, ...h.discard].some(c => c.def.id === 'epee'); this.emit('Buffed', { actor: h.id, target: h.id, amount: n, vfx: 'forge', text: h.name + ' forge : L\'Épée gagne ' + n + ' dégâts (' + (B.swordDamage + h.forge) + ').' }); if (!has) this.addCard(h, 'epee', 1, 'hand'); }
+  recallSword(h) { const s = [...h.draw, ...h.discard].find(c => c.def.id === 'epee'); if (!s) { if (!h.hand.some(c => c.def.id === 'epee')) this.addCard(h, 'epee', 1, 'hand'); return; } if (h.hand.length >= B.maxHand) return; for (const p of [h.draw, h.discard]) { const i = p.indexOf(s); if (i >= 0) p.splice(i, 1); } h.hand.push(s); this.emit('CardAdded', { target: h.id, amount: 1, card: 'epee', vfx: 'rappel', text: 'L\'Épée revient dans la main de ' + h.name + '.' }); }
+  created(h, n) { h.created += n; const a = this.power(h, 'CreateArmor'); if (a) this.gainArmor(h, a * n, false); }
+  copyToHand(h, src) { if (h.hand.length >= B.maxHand) return; const c = mk(src.def.id, src.up); c.token = true; c.free = true; c.eph = true; h.hand.push(c); this.emit('CardAdded', { actor: h.id, target: h.id, amount: 1, card: src.def.id, vfx: 'copie', text: h.name + ' reçoit une copie de ' + src.def.name + ' : elle coûte 0 et disparaît à la fin du tour.' }); this.created(h, 1); }
+  autoPickBest(h) { return h.hand.filter(c => canCopy(c) && !c.def.costX).sort((a, b) => (b.def.cost * 10 + (RANK[b.def.rarity] || 0)) - (a.def.cost * 10 + (RANK[a.def.rarity] || 0)))[0] || null; }
+  autoPickGive(h) { if (h.possessed) { const cu = h.hand.find(c => c.def.kind === 'Malediction'); if (cu) return cu; } return h.hand.filter(c => c.def.kind !== 'Malediction' && !c.eph && c.def.id !== 'epee').sort((a, b) => ((this.costOf(h, b) > h.energy ? 1 : 0) - (this.costOf(h, a) > h.energy ? 1 : 0)) || b.def.cost - a.def.cost)[0] || null; }
+  weakestFoe() { return this.aliveF().sort((a, b) => a.hp - b.hp)[0] || null; }
+  light(h, kind) { if (h.candles.length >= this.candleSlots(h)) this.blow(h, null, true); h.candles.push({ kind, charge: kind === 2 ? B.blackStart : 0 }); this.emit('Buffed', { actor: h.id, target: h.id, amount: kind, vfx: 'cierge_' + CANDLE[kind], text: h.name + ' allume un cierge ' + CANDLE[kind] + '.' }); }
+  candlesAct(h, times) { for (let t = 0; t < times && !this.over; t++) for (const q of h.candles.slice()) { if (this.over) break; if (q.kind === 0) { const f = this.weakestFoe(); if (f) this.hitFoe(h, f, B.redCandle + h.flame, false, 'cierge_rouge'); } else if (q.kind === 1) this.gainArmor(this.mostWounded(), B.whiteCandle + h.flame, false, 'cierge_blanc'); else q.charge += B.blackGrow + h.flame; } }
+  blow(h, tf, forced) { if (!h.candles.length) return; const q = h.candles.shift(); if (!forced && this.power(h, 'EternalCandles')) h.candles.push(q); this.emit('Buffed', { actor: h.id, target: h.id, amount: q.kind, vfx: 'souffle_' + CANDLE[q.kind], text: h.name + ' souffle un cierge ' + CANDLE[q.kind] + '.' }); if (q.kind === 0) { const f = tf && tf.hp > 0 ? tf : this.weakestFoe(); if (f) this.hitFoe(h, f, (B.redCandle + h.flame) * B.blowFactor, false, 'souffle_rouge'); } else if (q.kind === 1) { const w = this.mostWounded(); if (w) this.heal(w, B.whiteCandleHeal + h.flame); } else { for (const f of this.aliveF()) this.hitFoe(h, f, q.charge, false, 'souffle_noir'); q.charge = B.blackStart; } }
   randomFoe() { const a = this.aliveF(); return a.length ? a[this.rng.next(a.length)] : null; }
   mostWounded() { return this.aliveH().sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]; }
   autoPick(h, forDiscard) { return h.hand.find(c => c.def.kind === 'Malediction') || (forDiscard && h.hand.find(c => c.def.sly)) || h.hand.slice().sort((a, b) => (a.def.rarity === 'Depart' ? 0 : 1) - (b.def.rarity === 'Depart' ? 0 : 1))[0]; }
   discardFromHand(h, p, tf) { h.hand.splice(h.hand.indexOf(p), 1); if (p.def.sly && !p.def.unplayable) { this.emit('Buffed', { actor: h.id, target: h.id, card: p.def.id, vfx: 'ruse', text: 'Ruse : ' + p.def.name + ' se joue toute seule.' }); this.resolve(h, p, p.def.aim === 'Enemy' ? (tf && tf.hp > 0 ? tf.id : (this.randomFoe() || {}).id) : h.id, null, 0); } else h.discard.push(p); }
-  exhaustCard(h, c) { h.exhausted.push(c); this.exAny++; this.emit('Exhausted', { actor: h.id, target: h.id, card: c.def.id, vfx: 'mue' }); const a = this.power(h, 'ArmorOnExhaust'); if (a) this.gainArmor(h, a, false); const d = this.power(h, 'DrawOnExhaust'); if (d) this.drawCards(h, d); if (!h.exTurn) { h.exTurn = true; const f = this.power(h, 'DrawOnFirstExhaust'); if (f) this.drawCards(h, f); } }
-  drawCards(h, n) { if (h.hp <= 0) return; for (let i = 0; i < n; i++) { if (h.hand.length >= B.maxHand) break; if (!h.draw.length) { if (!h.discard.length) break; h.draw = h.discard; h.discard = []; this.shuffle(h.draw); } h.hand.push(h.draw.pop()); } }
-  addCard(h, id, n, pile) { if (h.hp <= 0) return; for (let i = 0; i < n; i++) { const c = mk(id); c.token = true; if (pile === 'hand') (h.hand.length < B.maxHand ? h.hand : h.discard).push(c); else h[pile].push(c); } }
+  exhaustCard(h, c) { h.exhausted.push(c); this.exAny++; this.emit('Exhausted', { actor: h.id, target: h.id, card: c.def.id, vfx: 'mue' }); const a = this.power(h, 'ArmorOnExhaust'); if (a) this.gainArmor(h, a, false); const d = this.power(h, 'DrawOnExhaust'); if (d) this.drawCards(h, d); const ou = this.power(h, 'ExhaustDamageAll'); if (ou) for (const f of this.aliveF()) this.hitFoe(h, f, ou, false, 'ouroboros'); if (!h.exTurn) { h.exTurn = true; const f = this.power(h, 'DrawOnFirstExhaust'); if (f) this.drawCards(h, f); } }
+  drawCards(h, n) { if (h.hp <= 0) return; let drawn = 0; for (let i = 0; i < n; i++) { if (h.hand.length >= B.maxHand) break; if (!h.draw.length) { if (!h.discard.length) break; h.draw = h.discard; h.discard = []; this.shuffle(h.draw); } h.hand.push(h.draw.pop()); drawn++; } const dd = this.turnDraw ? 0 : this.power(h, 'DrawDamage'); for (let i = 0; i < drawn && dd && !this.over; i++) { const r = this.randomFoe(); if (r) this.hitFoe(h, r, dd, false, 'doigts'); } }
+  addCard(h, id, n, pile) { if (h.hp <= 0) return; for (let i = 0; i < n; i++) { const c = mk(id); c.token = true; if (pile === 'hand') (h.hand.length < B.maxHand ? h.hand : h.discard).push(c); else h[pile].push(c); } if (pile === 'hand') this.created(h, n); }
   // ----- dégâts -----
   previewHit(h, f, c, amount) { let v = amount + h.force + h.tempForce + f.marks[0]; if (c && c.def.id === 'babiole') v += this.power(h, 'BabioleBonus'); if (f.exposedBy >= 0 && f.exposedBy !== h.id) v *= 2; return Math.max(0, v); }
   hitFoe(h, f, amount, attack, vfx) {
-    if (f.hp <= 0) return; let v = amount, credit = '';
+    if (f.hp <= 0) return 0; let v = amount, credit = '';
     if (attack) { const base = amount + h.force + h.tempForce + (vfx === 'babiole' ? this.power(h, 'BabioleBonus') : 0); v = base + f.marks[0]; if (f.marks[0] > 0) credit = '+' + f.marks[0] + ' Entaille'; if (f.exposedBy >= 0 && f.exposedBy !== h.id) { credit = '×2 grâce à ' + this.heroes[f.exposedBy].name; v *= 2; } f.hitBy.add(h.id); }
     v = Math.max(0, v); const blocked = Math.min(f.armor, v); f.armor -= blocked; const dealt = v - blocked; f.hp = Math.max(0, f.hp - dealt);
     this.emit('Damaged', { actor: h.id, target: f.id, amount: dealt, vfx, credit, text: f.name + ' subit ' + dealt + '.' });
     if (attack && f.hp > 0 && h.burnOnHit > 0) this.addMark(h, f, 1, h.burnOnHit);
     if (f.hp <= 0) this.onFoeDeath(f);
+    return dealt;
   }
   loseHpFoe(f, n, vfx, text) { if (f.hp <= 0 || n <= 0) return; f.hp = Math.max(0, f.hp - n); this.emit('Damaged', { target: f.id, amount: n, vfx, text }); if (f.hp <= 0) this.onFoeDeath(f); }
   loseHpHero(h, n, why) { if (h.hp <= 0 || n <= 0) return; if (n >= h.hp && this.holder(h)) n = h.hp - 1; if (n <= 0) return; this.hpLost += Math.min(n, h.hp); h.hp = Math.max(0, h.hp - n); this.emit('Damaged', { target: h.id, amount: n, vfx: 'stigmate', text: h.name + ' perd ' + n + ' PV (' + why + ').' }); if (h.hp <= 0) this.down(h); }
   onFoeDeath(f) { const left = f.marks, carried = left.reduce((a, b) => a + b, 0); f.marks = [0, 0, 0, 0]; this.emit('FoeDied', { target: f.id, vfx: 'mort', text: f.name + ' tombe.' }); if (!carried || this.over) return; const next = this.aliveF().filter(o => o !== f).sort((a, b) => b.marks.reduce((p, q) => p + q, 0) - a.marks.reduce((p, q) => p + q, 0) || b.hp - a.hp)[0]; if (!next) return; for (let i = 0; i < 4; i++) next.marks[i] += left[i]; this.emit('Jump', { target: next.id, amount: carried, vfx: 'saut', text: 'Ce qui était écrit sur ' + f.name + ' change de ligne : ses Présages sautent sur ' + next.name + '.' }); this.checkArcane(next); }
   down(h) { h.armor = 0; h.ended = true; this.downed.add(h.id); this.emit('Downed', { target: h.id, vfx: 'chute', text: h.name + ' tombe à terre.' }); }
   gainArmor(h, n, own, vfx = 'armure') { if (!h || h.hp <= 0 || n <= 0) return; h.armor += n; this.emit('ArmorGained', { target: h.id, amount: n, vfx, text: h.name + ' gagne ' + n + ' Armure.' }); if (!own) return; const j = this.power(h, 'OnArmorGainDamage'); if (j) { const r = this.randomFoe(); if (r) this.hitFoe(h, r, j, false, 'maree'); } if (this.power(h, 'ShareArmorHalf') && n >= 2) for (const o of this.aliveH().filter(o => o !== h)) this.gainArmor(o, Math.floor(n / 2), false); }
-  heal(h, n) { if (h.hp <= 0 || n <= 0) return; const v = Math.min(n, h.maxHp - h.hp); h.hp += v; this.emit('Healed', { target: h.id, amount: v, vfx: 'soin', text: h.name + ' récupère ' + v + ' PV.' }); }
+  heal(h, n) { if (!h || h.hp <= 0 || n <= 0) return; const v = Math.min(n, h.maxHp - h.hp); h.hp += v; this.emit('Healed', { target: h.id, amount: v, vfx: 'soin', text: h.name + ' récupère ' + v + ' PV.' }); }
   addMark(h, f, s, n) { if (f.hp <= 0 || n <= 0) return; f.marks[s] += n; this.emit('MarkApplied', { actor: h ? h.id : -1, target: f.id, amount: n, suit: s, vfx: 'marque', text: f.name + ' : +' + n + ' ' + SUIT_NAME[s] + ' (' + f.marks[s] + ').' }); this.checkArcane(f); }
   consume(h, f) { const t = f.marks.reduce((a, b) => a + b, 0); if (!t) return; f.marks = [0, 0, 0, 0]; this.emit('MarksConsumed', { actor: h.id, target: f.id, amount: t, vfx: 'devore', text: 'Les Présages de ' + f.name + ' sont effacés par ' + h.name + '.' }); }
   arcaneReady(f, except) { return this.teamSuits().every(s => s === except || f.marks[s] >= B.arcaneThreshold[s]); }
@@ -266,9 +309,9 @@ class Combat {
   }
   jam(t, n, by) { this.addCard(t, 'parasite', n, 'discard'); this.emit('Cursed', { target: t.id, amount: n, vfx: 'parasite', text: by + ' glisse un Membre fantôme dans la défausse de ' + t.name + '.' }); }
   holder(t) { const o = t.heldBy >= 0 && t.heldBy !== t.id ? this.heroes[t.heldBy] : null; return o && o.hp > 0 && o.heldBy < 0 ? o : null; }
-  hitHero(f, t, amount) { const ho = this.holder(t); if (ho && amount - Math.min(t.armor, amount) >= t.hp) { this.emit('Buffed', { actor: ho.id, target: t.id, vfx: 'moufle', text: ho.name + ' tient la main de ' + t.name + ' : le coup est pour lui.' }); return this.hitHero(f, ho, amount); } const blocked = Math.min(t.armor, amount); t.armor -= blocked; const dealt = amount - blocked; t.hp = Math.max(0, t.hp - dealt); this.hpLost += dealt; this.emit('Damaged', { actor: f.id, target: t.id, amount: dealt, blocked, vfx: 'coup_ange', text: f.name + ' frappe ' + t.name + ' : ' + dealt + (blocked ? ' (' + blocked + ' parés)' : '') + '.' }); const th = t.thorns + t.tempThorns; if (th > 0) this.loseHpFoe(f, th, 'verrues', f.name + ' se pique : ' + th + '.'); if (t.hp <= 0) this.down(t); }
+  hitHero(f, t, amount) { const ho = this.holder(t); if (ho && amount - Math.min(t.armor, amount) >= t.hp) { this.emit('Buffed', { actor: ho.id, target: t.id, vfx: 'moufle', text: ho.name + ' tient la main de ' + t.name + ' : le coup est pour lui.' }); return this.hitHero(f, ho, amount); } const blocked = Math.min(t.armor, amount); t.armor -= blocked; const dealt = amount - blocked; t.hp = Math.max(0, t.hp - dealt); this.hpLost += dealt; this.emit('Damaged', { actor: f.id, target: t.id, amount: dealt, blocked, vfx: 'coup_ange', text: f.name + ' frappe ' + t.name + ' : ' + dealt + (blocked ? ' (' + blocked + ' parés)' : '') + '.' }); const th = t.thorns + t.tempThorns; if (th > 0) this.loseHpFoe(f, th, 'verrues', f.name + ' se pique : ' + th + '.'); const ra = dealt > 0 && t.hp > 0 ? this.power(t, 'HurtForce') : 0; if (ra) { t.force += ra; this.emit('Buffed', { actor: t.id, target: t.id, amount: ra, vfx: 'force', text: t.name + ' gagne ' + ra + ' Force (Rancune).' }); } if (t.hp <= 0) this.down(t); }
   // ----- voix -----
-  useVoice(id, op, tid) { const h = this.heroes[id]; if (this.over || this.announcing || !h || !h.possessed || h.voices <= 0 || h.hp <= 0) return false; if (!this.doVoice(op, tid, h)) return false; h.voices--; return true; }
+  useVoice(id, op, tid) { const h = this.heroes[id]; if (this.over || this.announcing || !h || !h.possessed || h.voices <= 0 || h.hp <= 0) return false; if (this.voiceShield === this.round) { h.voices--; this.emit('Voice', { vfx: 'silence_rangs', text: 'Une Voix s\'est levée. Le silence l\'a couverte.' }); return true; } if (!this.doVoice(op, tid, h)) return false; h.voices--; return true; }
   shadowMove() { const ops = Object.keys(VOICES); for (let i = 0; i < 6; i++) { const op = ops[this.rng.next(ops.length)]; const a = this.aliveH(), t = VOICES[op].foe ? this.randomFoe() : a[this.rng.next(a.length)]; if (t && this.doVoice(op, t.id, null)) return; } }
   doVoice(op, tid, by) {
     const t = this.find(tid); if (!t || t.hp <= 0 || VOICES[op].foe === !!t.hero) return false; const secret = by ? by.name + ' (' + VOICES[op].name + ')' : null; const E = (text, amount) => this.emit('Voice', { target: t.id, amount, vfx: 'voix', text, secret });
@@ -293,9 +336,9 @@ const Bot = {
     for (const fx of d.fx) {
       if (fx.ifEx && !h.exTurn) continue; const n = k.value(c, fx), hits = fx.x ? x : fx.hits;
       switch (fx.op) {
-        case 'Damage': { const foes = fx.sel === 'AllEnemies' || (d.id === 'babiole' && k.power(h, 'BabioleAoe')) ? k.aliveF() : fx.sel === 'RandomEnemy' ? k.aliveF().slice(0, 1) : tf ? [tf] : []; for (const f of foes) { let amt = n + (fx.scale === 'Counted' ? counted * fx.per : k.scaleOf(h, c, fx, f, counted)); if (fx.scale === 'DoubleIfMarked' && f.marks[fx.suit] > 0) amt *= 2; const per = k.previewHit(h, f, c, amt); s += Math.min(per * hits, f.hp + f.armor); if (per * hits >= f.hp + f.armor) s += 6 + (k.intentDamage(f) ? k.intentDamage(f) * f.intent.hits * .6 : 2); if (h.burnOnHit) s += hits * h.burnOnHit; } if (fx.scale === 'Kept' && c.kept < 2 && d.retain) s -= 6; break; }
+        case 'Damage': case 'Drain': { const foes = fx.sel === 'AllEnemies' || (d.id === 'babiole' && k.power(h, 'BabioleAoe')) || (d.id === 'epee' && k.power(h, 'SwordAoe')) ? k.aliveF() : fx.sel === 'RandomEnemy' ? k.aliveF().slice(0, 1) : tf ? [tf] : []; for (const f of foes) { let amt = n + (fx.scale === 'Counted' ? counted * fx.per : k.scaleOf(h, c, fx, f, counted)); if (fx.scale === 'DoubleIfMarked' && f.marks[fx.suit] > 0) amt *= 2; const per = k.previewHit(h, f, c, amt); s += Math.min(per * hits, f.hp + f.armor); if (per * hits >= f.hp + f.armor) s += 6 + (k.intentDamage(f) ? k.intentDamage(f) * f.intent.hits * .6 : 2); if (h.burnOnHit) s += hits * h.burnOnHit; if (fx.op === 'Drain') s += Math.min(per * hits, h.maxHp - h.hp) * 1.2; } if (fx.scale === 'Kept' && d.retain && fx.per >= 5 && c.kept < 2) s -= 6; else if (fx.scale === 'Kept' && d.retain && c.kept < 1 && k.round < 3) s -= 2; break; }
         case 'Mark': for (const f of (fx.sel === 'AllEnemies' ? k.aliveF() : fx.sel === 'RandomEnemy' ? k.aliveF().slice(0, 1) : tf ? [tf] : [])) s += Bot.markValue(k, f, fx.suit, (n + k.scaleOf(h, c, fx, f, 0)) * hits, tr); break;
-        case 'Armor': { const amt = n + (fx.scale === 'Kept' ? c.kept * fx.per : 0); if (fx.sel === 'Self') s += Bot.armorValue(k, h, amt); else if (fx.sel === 'AllHeroes') s += k.aliveH().reduce((a, t) => a + Bot.armorValue(k, t, amt), 0); else s += tr ? (th && !Bot.incoming(k, th) ? 6 : 1) : Bot.armorValue(k, th || h, amt); if (fx.scale === 'Kept' && c.kept < 1 && Bot.incoming(k, h) <= h.armor) s -= 3; break; }
+        case 'Armor': { const amt = n + (fx.scale === 'Kept' ? c.kept * fx.per : fx.scale === 'Counted' ? counted * fx.per : fx.scale === 'Dime' ? Math.min(B.dimeScaleCap, k.dime) * fx.per : 0); if (fx.sel === 'Self') s += Bot.armorValue(k, h, amt); else if (fx.sel === 'AllHeroes') s += k.aliveH().reduce((a, t) => a + Bot.armorValue(k, t, amt), 0); else s += tr ? (th && !Bot.incoming(k, th) ? 6 : 1) : Bot.armorValue(k, th || h, amt); if (fx.scale === 'Kept' && c.kept < 1 && Bot.incoming(k, h) <= h.armor) s -= 3; break; }
         case 'Heal': { const t = th || h; s += t.hp > 0 ? Math.min(n, t.maxHp - t.hp) * 1.4 : -5; break; }
         case 'Draw': s += (fx.scale === 'Counted' ? counted : n) * 2.4 * (fx.sel === 'AllHeroes' ? nh : 1) - (fx.sel === 'Target' && th && (th.ended || th.hp <= 0) ? 6 : 0); break;
         case 'Energy': if (fx.sel === 'Self') s += n * 3.2 + (h.hand.length <= 1 ? -6 : 0); else if (fx.sel === 'AllHeroes') s += k.aliveH().filter(t => !t.ended && t.hand.length).length * n * 2.6; else s += th && th.hp > 0 && !th.ended && th.hand.length > 1 ? n * 3.6 : tr ? 5 : -5; break;
@@ -328,6 +371,21 @@ const Bot = {
         case 'Bell': s -= (tr ? -1 : 1) * k.aliveH().reduce((a, o) => a + Math.max(0, k.aliveF().filter(f => !f.stunned && f.intent && f.intent.op === 'Attack').reduce((p, f) => p + k.intentDamage(f) * f.intent.hits, 0) - o.armor), 0) * .5; break;
         case 'HalveHp': if (tf) s += Math.floor(tf.hp * (tf.def.unstoppable ? Math.floor(fx.n / 2) : fx.n) / 100) * (tf.hp > 60 ? 1 : .3); break;
         case 'CutCard': s -= 5; break;
+        case 'Forge': s += n * (k.round <= 3 ? 2.4 : 1.4) + (h.forge === 0 ? 4 : 0); break;
+        case 'Recall': s += h.hand.some(q => q.def.id === 'epee') ? -6 : h.forge > 0 ? 5 + h.forge * .4 : 1; break;
+        case 'EchoNext': { const left = h.energy - k.costOf(h, c), nx = h.hand.filter(q => q !== c && !q.def.unplayable && q.def.kind !== 'Pouvoir' && k.costOf(h, q) <= left).sort((a, b) => b.def.cost - a.def.cost)[0]; s += !nx || h.echo > 0 ? -8 : 5 + nx.def.cost * 5; break; }
+        case 'CopyPick': { const p = k.autoPickBest(h); s += !p || p === c ? -8 : 3 + p.def.cost * 5.5; break; }
+        case 'CopyHand': s += h.hand.filter(q => q !== c && canCopy(q)).length * 6 - 4; break;
+        case 'CopyAllyLast': { const p = k.lastAllyCard(h); s += !p ? 2.4 : 4 + p.def.cost * 5.5; break; }
+        case 'GiveCard': { const p = k.autoPickGive(h), useful = p && th && th.hp > 0 && !th.ended && k.costOf(h, p) > h.energy; s += tr ? (p && p.def.kind === 'Malediction' ? 9 : 1) : useful ? 2.5 : -4; break; }
+        case 'Light': s += (h.candles.length < k.candleSlots(h) ? 1 : .5) * (fx.candle === 0 ? 8 : 7) * (k.round <= 3 ? 1.3 : .9); break;
+        case 'Blow': if (!h.candles.length) s -= 2; else if (k.power(h, 'EternalCandles')) s += 10; else { const q = h.candles[0]; s += q.kind === 2 ? (q.charge >= 14 ? q.charge * k.aliveF().length * .7 - 6 : -6) : tf && q.kind === 0 && tf.hp <= (B.redCandle + h.flame) * B.blowFactor + 3 ? 8 : -5; } break;
+        case 'CandlesAct': s += h.candles.length * fx.n * 5 - 3; break;
+        case 'Flame': s += n * (1.5 + h.candles.length * 1.6) * (k.round <= 3 ? 1.3 : .8); break;
+        case 'ExhaustCurses': counted = h.hand.filter(q => q.def.kind === 'Malediction').length; s += counted > 0 ? counted * 3 : -4; break;
+        case 'TakeCurses': counted = th ? th.hand.filter(q => q.def.kind === 'Malediction').length : 0; s += tr ? 0 : counted * 4 - (counted === 0 && Bot.incoming(k, h) <= h.armor ? 3 : 0); break;
+        case 'VoiceShield': s += tr ? -6 : k.round <= 2 ? 1 : 3; break;
+        case 'LoseHp': if (fx.sel === 'Self') s -= fx.n * (h.hp <= fx.n + 6 ? 30 : h.hp * 3 <= h.maxHp ? 2.2 : .9) - k.power(h, 'BleedForce') * 5; break;
         case 'LoseArmor': s += tr ? 5 : -k.aliveH().filter(o => o !== h).reduce((a, o) => a + Math.min(o.armor, fx.n), 0) * 1.2; break;
         case 'DrawLessNext': s += tr ? 6 : -fx.n * 2.4 * (nh - 1); break;
         case 'HealWoundedAny': { const w = [...k.aliveH(), ...k.aliveF()].filter(f => f.hp < f.maxHp).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0]; if (w && w.hero) s += Math.min(n, w.maxHp - w.hp) * 1.4; else if (w) s += tr ? 10 : -Math.min(n, w.maxHp - w.hp); break; }
@@ -372,12 +430,16 @@ const Bot = {
     return [best, bt, s.hiddenLeft > 0 && (c.op === 'Attack' || c.op === 'AttackAll') && k.rng.next(100) < 50];
   },
   boss(k) { let g = 0, b; while (k.announcing && g++ < 20 && (b = Bot.bossBest(k))) if (!k.bossPlay(b[0], b[1], b[2])) break; k.bossCommit(); },
-  pickReward(offers, deck, tr, rng) { let best = null, bs = 0; for (const d of offers) { let s = d.rarity === 'Legendaire' ? 9 : d.rarity === 'Rare' ? 7 : 5; if (d.louche) s = tr ? 12 : -10; if (d.accord) s += 1; s += Math.min(3, deck.filter(c => c.def.arch === d.arch && c.def.rarity !== 'Depart').length) * 1.2; if (d.kind === 'Pouvoir' && deck.some(c => c.def.id === d.id)) s -= 5; s += rng.next(100) / 40; if (s > bs) { bs = s; best = d; } } return best; }
+  pickReward(offers, deck, tr, rng) { let best = null, bs = 0; for (const d of offers) { let s = 3.5 + (RANK[d.rarity] || 0) * 1.6; if (d.louche) s = tr ? 12 : -10; if (d.accord) s += 1; s += Math.min(3, deck.filter(c => c.def.arch === d.arch && c.def.rarity !== 'Depart').length) * 1.2; if (d.kind === 'Pouvoir' && deck.some(c => c.def.id === d.id)) s -= 5; s += rng.next(100) / 40; if (s > bs) { bs = s; best = d; } } return best; }
 };
-function rollOffers(cls, rng) {
-  const loot = DATA.classes[cls].loot.map(id => DATA.cards[id]), clean = loot.filter(d => !d.louche), louche = loot.filter(d => d.louche), out = []; let g = 0;
-  while (out.length < B.rewardOffers && g++ < 100) { const r = rng.next(100), rar = r < 60 ? 'Commune' : r < 93 ? 'Rare' : 'Legendaire', pool = clean.filter(d => d.rarity === rar && !out.includes(d)); if (pool.length) out.push(pool[rng.next(pool.length)]); }
-  if (louche.length && rng.next(100) < B.loucheOfferPercent) out[rng.next(out.length)] = louche[rng.next(louche.length)]; else if (DATA.neutral.length && rng.next(100) < B.accordOfferPercent) out[rng.next(out.length)] = DATA.cards[DATA.neutral[rng.next(DATA.neutral.length)]];
+const PITY = {};
+function rarityOdds(key, tier) { const odds = (tier >= 2 ? B.rarityBoss : tier === 1 ? B.rarityElite : B.rarityNormal).slice(), shift = Math.min(odds[0], (PITY[key] || 0) * B.rarityPity); odds[0] -= shift; odds[2] += shift; return odds; }
+// Trois souvenirs de la classe. Plus c'est rare, plus c'est dur à obtenir ; tier : 0 combat ordinaire, 1 élite, 2 boss.
+function rollOffers(cls, rng, tier = 0, key = cls) {
+  const loot = DATA.classes[cls].loot.map(id => DATA.cards[id]), clean = loot.filter(d => !d.louche), louche = loot.filter(d => d.louche), out = [], odds = rarityOdds(key, tier), total = odds.reduce((a, b) => a + b, 0); let g = 0;
+  while (out.length < B.rewardOffers && g++ < 200) { let r = rng.next(total), i = 0; while (i < odds.length - 1 && r >= odds[i]) { r -= odds[i]; i++; } const pool = clean.filter(d => d.rarity === TIERS[i] && !out.includes(d)); if (pool.length) out.push(pool[rng.next(pool.length)]); }
+  PITY[key] = out.some(d => RANK[d.rarity] >= 3) ? 0 : (PITY[key] || 0) + 1;
+  if (louche.length && out.length && rng.next(100) < B.loucheOfferPercent) { let low = 0; out.forEach((d, i) => { if (RANK[d.rarity] < RANK[out[low].rarity]) low = i; }); out[low] = louche[rng.next(louche.length)]; }
   return out;
 }
 

@@ -173,14 +173,14 @@ namespace Deck.Rules.Arcana
             t.Louche = true; t.UpCost = false;
 
             // --- Le Double : copier, rejouer, faire deux fois ---
-            Card(c, K, C1, "double", "faux_jumeau", "Faux Jumeau", 1, P, Aim.None, "Copie une carte de ta main. La copie coûte 0 et disparaît à la fin du tour.", F(Op.CopyPick));
+            Card(c, K, C1, "double", "faux_jumeau", "Faux Jumeau", 1, P, Aim.None, "Copie une carte de ta main (ni une copie, ni une carte qui copie). La copie coûte 0 et disparaît à la fin du tour.", F(Op.CopyPick));
             Card(c, K, PC, "double", "bis", "Bis !", 1, P, Aim.None, "La prochaine carte que tu joues ce tour est jouée deux fois.", F(Op.EchoNext, 1, Sel.Self));
             Card(c, K, PC, "double", "singerie", "Singerie", 1, P, Aim.None, "Reçois une copie de la dernière carte jouée par un allié ce tour : elle coûte 0. Si personne n'a joué : pioche 1.", F(Op.CopyAllyLast)).Accord = true;
             Power(c, K, PC, "enchainement", "doigts_agiles", "Doigts Agiles", 1, "Chaque carte que tu pioches pendant ton tour inflige {p} à un ennemi au hasard.", PassiveKind.DrawDamage, 3);
             Power(c, K, R, "double", "contrefacon", "Contrefaçon", 1, "Chaque carte créée dans ta main (Babiole, copie) te donne {p} Armure.", PassiveKind.CreateArmor, 3);
             Card(c, K, R, "double", "bric_a_brac", "Bric-à-Brac", 1, A, Aim.Enemy, "{0} dégâts, +5 par carte créée dans ta main ce tour.", DmgS(5, Scale.CreatedThisTurn, 5));
             Power(c, K, R, "enchainement", "bas_de_laine", "Bas de Laine", 1, "L'énergie que tu ne dépenses pas est gardée pour le tour suivant.", PassiveKind.KeepEnergy, 1, true);
-            ArcanaCard so = Card(c, K, L, "double", "sosie", "Sosies", 2, P, Aim.None, "Copie toutes les cartes de ta main. Les copies coûtent 0 et disparaissent à la fin du tour. Mue.", F(Op.CopyHand));
+            ArcanaCard so = Card(c, K, L, "double", "sosie", "Sosies", 2, P, Aim.None, "Copie toutes les cartes de ta main, sauf celles qui copient. Les copies coûtent 0 et disparaissent à la fin du tour. Mue.", F(Op.CopyHand));
             so.Exhaust = true;
             Power(c, K, MY, "double", "roi_des_rats", "Le Roi des Rats", 3, "Tes cartes qui coûtent 0 sont jouées deux fois.", PassiveKind.ZeroTwice, 1, true);
             // --- L'équipe ---

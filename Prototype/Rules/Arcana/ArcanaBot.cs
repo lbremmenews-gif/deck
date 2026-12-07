@@ -282,7 +282,7 @@ namespace Deck.Rules.Arcana
                             break;
                         }
                     case Op.CopyPick: { CardInst p = k.AutoPickBest(h); s += p == null || p == c ? -8 : 3 + p.Def.Cost * 5.5; break; }
-                    case Op.CopyHand: s += h.Hand.Count(q => q != c && q.Def.Kind != CardKind.Malediction) * 6 - 4; break;
+                    case Op.CopyHand: s += h.Hand.Count(q => q != c && ArcanaCombat.CanCopy(q)) * 6 - 4; break;
                     case Op.CopyAllyLast: { CardInst p = k.LastAllyCard(h); s += p == null ? 2.4 : 4 + p.Def.Cost * 5.5; break; }
                     case Op.GiveCard:
                         {
