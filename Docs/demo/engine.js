@@ -6,13 +6,57 @@ const mk = (id, up) => ({ def: DATA.cards[id], up: !!up, kept: 0, bonus: 0, toke
 const UPG = { Damage: 1, Armor: 1, Mark: 1, Heal: 1, TempForce: 1, Sap: 1, Force: 1, Thorns: 1 };
 
 class Combat {
-  constructor(seed) { this.rng = new Rng(seed); this.heroes = []; this.foes = []; this.log = []; this.round = 0; this.over = false; this.won = false; this.exAny = 0; this.ga = 0; this.louche = []; }
-  addHero(l) { const cls = DATA.classes[l.cls]; const h = { id: this.heroes.length, hero: true, name: cls.name, cls, maxHp: l.max || cls.hp, hp: l.hp > 0 ? Math.min(l.hp, l.max || cls.hp) : (l.max || cls.hp), armor: 0, possessed: !!l.possessed, voices: l.possessed ? B.voiceCharges : 0, deck: l.deck, draw: [], hand: [], discard: [], exhausted: [], powers: {}, aveuUsed: new Set(), energy: 0, energyNext: 0, drawNext: 0, force: 0, tempForce: 0, thorns: 0, tempThorns: 0, burnOnHit: 0, taunt: false, retainAll: false, ended: false, firstDone: false, exTurn: false, attacked: false, played: 0, attacks: 0 }; this.heroes.push(h); return h; }
+  constructor(seed) { this.rng = new Rng(seed); this.heroes = []; this.foes = []; this.log = []; this.round = 0; this.over = false; this.won = false; this.exAny = 0; this.ga = 0; this.louche = []; this.boss = null; this.hpBonus = 0; this.forceBonus = 0; this.guardArmor = 0; this.extraFoes = []; this.hpLost = 0; this.downed = new Set(); this.elite = false; this.ease = 0; }
+  addHero(l) { const cls = DATA.classes[l.cls]; const h = { id: this.heroes.length, hero: true, name: cls.name, cls, maxHp: l.max || cls.hp, hp: l.hp > 0 ? Math.min(l.hp, l.max || cls.hp) : (l.max || cls.hp), armor: 0, possessed: !!l.possessed, voices: l.possessed ? B.voiceCharges + (l.voiceDelta || 0) : 0, deck: l.deck, draw: [], hand: [], discard: [], exhausted: [], powers: {}, aveuUsed: new Set(), energy: 0, energyNext: 0, drawNext: 0, force: 0, tempForce: 0, thorns: 0, tempThorns: 0, burnOnHit: 0, taunt: false, retainAll: false, ended: false, firstDone: false, exTurn: false, attacked: false, played: 0, attacks: 0 }; this.heroes.push(h); return h; }
   start(encId) {
-    const n = Math.max(1, Math.min(4, this.heroes.length));
-    for (const id of DATA.encounters[encId].foes) { const d = DATA.foes[id], hp = Math.max(1, Math.floor(d.hp * B.hpByPlayers[n] / 100)); this.foes.push({ id: FOE0 + this.foes.length, hero: false, name: d.name, def: d, hp, maxHp: hp, armor: 0, marks: [0, 0, 0, 0], hitBy: new Set(), force: 0, sap: 0, weak: 0, stunned: false, intent: null, intentTarget: -1, pi: 0, enraged: false, exposedBy: -1, relayBy: -1 }); }
-    for (const h of this.heroes) { for (const c of h.deck) { c.kept = 0; c.bonus = 0; } h.draw = h.deck.slice(); this.shuffle(h.draw); }
-    this.emit('CombatStarted', { text: DATA.encounters[encId].name }); this.beginRound();
+    const enc = DATA.encounters[encId]; this.elite = !!(enc.elite || enc.boss);
+    for (const id of enc.foes.concat(this.extraFoes)) this.addFoe(id);
+    this.prepareHeroes();
+    this.emit('CombatStarted', { text: enc.name });
+    if (this.hpBonus > 0) this.emit('Dime', { amount: this.hpBonus, vfx: 'dime_benir', text: 'Quelqu\'un a payé la Dîme : les anges ont ' + this.hpBonus + ' % de PV en plus.' });
+    if (this.forceBonus > 0) this.emit('Dime', { amount: this.forceBonus, vfx: 'dime_aiguiser', text: 'Quelqu\'un a payé la Dîme : les anges frappent plus fort (+' + this.forceBonus + ' Force).' });
+    if (this.extraFoes.length) this.emit('Dime', { amount: this.extraFoes.length, vfx: 'dime_renfort', text: 'Quelqu\'un a payé la Dîme : un ange de plus vous attendait.' });
+    if (this.guardArmor > 0 && this.foes.some(f => f.def.unstoppable)) this.emit('Dime', { amount: this.guardArmor, vfx: 'dime_sacre', text: 'Quelqu\'un a payé la Dîme : le gardien est sacré (' + this.guardArmor + ' Armure).' });
+    this.beginRound();
+  }
+  addFoe(id, hpOverride = 0) {
+    const n = Math.max(1, Math.min(4, this.heroes.length)), d = DATA.foes[id]; let hp = hpOverride > 0 ? hpOverride : Math.max(1, Math.floor(d.hp * B.hpByPlayers[n] / 100)); hp = Math.floor(hp * (100 + this.hpBonus) / 100 * (100 - this.ease) / 100);
+    const f = { id: FOE0 + this.foes.length, hero: false, name: d.name, def: d, hp, maxHp: hp, armor: d.unstoppable ? this.guardArmor : 0, marks: [0, 0, 0, 0], hitBy: new Set(), force: this.forceBonus, sap: 0, weak: 0, stunned: false, intent: null, intentTarget: -1, pi: 0, enraged: false, exposedBy: -1, relayBy: -1 };
+    this.foes.push(f); return f;
+  }
+  prepareHeroes() { for (const h of this.heroes) { for (const c of h.deck) { c.kept = 0; c.bonus = 0; } h.draw = h.deck.slice(); this.shuffle(h.draw); } }
+  // ----- le combat final : Melchisédech est tenu par le possédé (ArcanaFinal.cs) -----
+  startFinal(bl) {
+    const F = DATA.final, n = Math.max(1, Math.min(4, this.heroes.length)); this.elite = true;
+    const hp = Math.max(1, Math.floor(Math.floor(F.hp * F.hpByHeroes[n] / 100) * bl.hpPct / 100));
+    const unit = this.addFoe('diable', hp); unit.force += bl.force; for (const id of bl.escort) this.addFoe(id);
+    this.boss = { unit, draw: DATA.bossDeck.concat(bl.extraCards).map(id => DATA.bossCards[id]), hand: [], discard: [], exhausted: [], committed: [], energy: 0, energyMax: F.energy, handSize: F.hand + bl.extraDraw, hiddenLeft: 0, firstTurnEnergy: bl.firstTurnEnergy, shields: bl.shields, announcing: false, throne: false };
+    this.shuffle(this.boss.draw); this.prepareHeroes();
+    this.emit('CombatStarted', { text: 'Melchisédech' });
+    for (const note of bl.notes) this.emit('Seal', { target: unit.id, vfx: 'sceau', text: note });
+    this.beginRound();
+  }
+  get announcing() { return !!this.boss && this.boss.announcing && !this.over; }
+  bossBeginAnnounce() {
+    const s = this.boss, F = DATA.final;
+    if (!s.throne && s.unit.hp * 100 <= s.unit.maxHp * F.throneBelow) { s.throne = true; s.energyMax++; for (let i = 0; i < F.throneCards; i++) s.draw.push(DATA.bossCards[F.throneCard]); this.shuffle(s.draw); this.emit('Throne', { target: s.unit.id, amount: 1, vfx: 'trone', text: 'Les roues du Trône tournent : Melchisédech gagne 1 énergie par tour.' }); }
+    s.energy = s.energyMax + (this.round === 1 ? s.firstTurnEnergy : 0); s.hiddenLeft = F.hidden; s.committed = [];
+    for (let i = 0; i < s.handSize; i++) { if (!s.draw.length) { if (!s.discard.length) break; s.draw = s.discard; s.discard = []; this.shuffle(s.draw); } s.hand.push(s.draw.pop()); }
+    s.announcing = true; this.emit('BossThinks', { actor: s.unit.id, text: 'Melchisédech choisit ce qu\'il va faire.' });
+  }
+  bossCardText(c) { const v = c.op === 'Attack' || c.op === 'AttackAll' ? this.foeHit(this.boss.unit, c.n) : c.n; return (c.text || '').replace('{0}', v); }
+  bossCanPlay(i, tid = -1, hidden = false) { const s = this.boss; if (!s || !this.announcing || i < 0 || i >= s.hand.length) return false; const c = s.hand[i]; if (c.cost > s.energy || (hidden && s.hiddenLeft <= 0)) return false; if (c.target) { const t = this.heroes[tid]; if (!t || t.hp <= 0) return false; } return true; }
+  bossPlay(i, tid = -1, hidden = false) {
+    if (!this.bossCanPlay(i, tid, hidden)) return false; const s = this.boss, c = s.hand[i]; s.hand.splice(i, 1); s.energy -= c.cost; if (hidden) s.hiddenLeft--;
+    const target = c.target ? tid : -1; s.committed.push({ card: c, target, hidden });
+    this.emit('BossPlay', { actor: s.unit.id, target, card: c.id, hidden, text: hidden ? 'Melchisédech pose une carte face cachée.' : 'Melchisédech annonce « ' + c.name + ' » : ' + this.moveText(s.unit, c, target) + '.', real: 'Melchisédech annonce « ' + c.name + ' » : ' + this.moveText(s.unit, c, target) + '.' });
+    return true;
+  }
+  bossCommit() { const s = this.boss; if (!s || !this.announcing) return false; s.discard.push(...s.hand); s.hand = []; s.announcing = false; this.emit('BossSpoke', { actor: s.unit.id, text: 'Melchisédech a parlé. À la table de jouer.' }); return true; }
+  bossResolve() { const s = this.boss; for (const p of s.committed.slice()) { if (this.over || s.unit.hp <= 0) break; this.emit('BossCard', { actor: s.unit.id, target: p.target, card: p.card.id, text: 'Melchisédech : « ' + p.card.name + ' ».' }); this.doMove(s.unit, p.card, p.target); (p.card.exhaust ? s.exhausted : s.discard).push(p.card); } s.committed = []; }
+  moveText(f, m, target) {
+    const hits = m.hits > 1 ? ' ×' + m.hits : '', t = target >= 0 && this.heroes[target] ? this.heroes[target].name : '?';
+    switch (m.op) { case 'Attack': return 'attaque ' + t + ' pour ' + this.foeHit(f, m.n) + hits; case 'AttackAll': return 'attaque tout le monde pour ' + this.foeHit(f, m.n) + hits; case 'Armor': return 'se protège (' + m.n + ')'; case 'Purge': return 'va effacer les Présages'; case 'HealAllies': return 'va se soigner (' + m.n + ')'; case 'Strengthen': return 'se renforce (+' + m.n + ')'; case 'Stigma': return 'va marquer ' + t + ' (' + m.n + ' Stigmate' + (m.n > 1 ? 's' : '') + ')'; case 'Numb': return 'va engourdir ' + t + ' (' + m.n + ' énergie de moins)'; case 'Dissonance': return 'va effacer la moitié de son Présage le plus avancé'; default: return 'prépare quelque chose'; }
   }
   find(id) { return id >= FOE0 ? this.foes[id - FOE0] : this.heroes[id]; }
   aliveH() { return this.heroes.filter(h => h.hp > 0); } aliveF() { return this.foes.filter(f => f.hp > 0); }
@@ -22,7 +66,8 @@ class Combat {
   emit(k, o = {}) { this.log.push(Object.assign({ k, actor: -1, target: -1, amount: 0, vis: 'Public', forP: -1 }, o, { snap: this.snap() })); }
   snap() {
     return { round: this.round, h: this.heroes.map(h => ({ id: h.id, hp: h.hp, armor: h.armor, energy: h.energy, force: h.force + h.tempForce, thorns: h.thorns + h.tempThorns, taunt: h.taunt, ended: h.ended, draw: h.draw.length, disc: h.discard.length, ex: h.exhausted.length, burnOnHit: h.burnOnHit, voices: h.voices, powers: Object.keys(h.powers), hand: h.hand.map(c => ({ c, cost: this.costOf(h, c), text: this.describe(c) })) })),
-      f: this.foes.map(f => ({ id: f.id, hp: f.hp, armor: f.armor, marks: f.marks.slice(), weak: f.weak, force: f.force, sap: f.sap, stunned: f.stunned, exposed: f.exposedBy >= 0, relay: f.relayBy >= 0, intent: f.hp > 0 && f.intent ? { text: this.intentText(f), dmg: f.intent.op === 'Attack' || f.intent.op === 'AttackAll', target: f.intentTarget, hidden: f.def.hidden } : null })) };
+      f: this.foes.map(f => ({ id: f.id, hp: f.hp, armor: f.armor, marks: f.marks.slice(), weak: f.weak, force: f.force, sap: f.sap, stunned: f.stunned, exposed: f.exposedBy >= 0, relay: f.relayBy >= 0, intent: f.hp > 0 && f.intent && !(this.boss && this.boss.unit === f) ? { text: this.intentText(f), dmg: f.intent.op === 'Attack' || f.intent.op === 'AttackAll', target: f.intentTarget, hidden: f.def.hidden } : null, plays: this.boss && this.boss.unit === f && f.hp > 0 ? this.boss.committed.map(p => ({ name: p.card.name, text: this.moveText(f, p.card, p.target), dmg: p.card.op === 'Attack' || p.card.op === 'AttackAll', target: p.target, hidden: p.hidden })) : null })),
+      boss: this.boss ? { energy: this.boss.energy, energyMax: this.boss.energyMax, draw: this.boss.draw.length, disc: this.boss.discard.length, hiddenLeft: this.boss.hiddenLeft, announcing: this.announcing, shields: this.boss.shields, throne: this.boss.throne, hand: this.boss.hand.map(c => ({ c, text: this.bossCardText(c) })) } : null };
   }
   // ----- tour -----
   beginRound() {
@@ -38,10 +83,11 @@ class Combat {
       const burn = this.power(h, 'TurnBurnAll'); if (burn) for (const f of this.aliveF()) this.addMark(h, f, 1, burn);
     }
     for (const h of this.aliveH()) { const s = this.power(h, 'WoundedArmorTurn'); if (s) this.gainArmor(this.mostWounded(), s, false); }
-    this.emit('RoundStarted', { amount: this.round, text: 'Tour ' + this.round }); this.checkEnd();
+    this.emit('RoundStarted', { amount: this.round, text: 'Tour ' + this.round }); if (!this.checkEnd() && this.boss && this.boss.unit.hp > 0) this.bossBeginAnnounce();
   }
   setIntents() {
     for (const f of this.aliveF()) {
+      if (this.boss && this.boss.unit === f) { f.intent = null; f.intentTarget = -1; continue; }
       const d = f.def; if (!f.enraged && d.enrage > 0 && f.hp * 100 <= f.maxHp * d.enrage) { f.enraged = true; f.pi = 0; }
       const pat = f.enraged ? d.enragePattern : d.pattern; f.intent = pat[f.pi % pat.length]; f.pi++;
       const al = this.aliveH(); f.intentTarget = (f.intent.op === 'Attack' || f.intent.op === 'Jam') && al.length ? al[this.rng.next(al.length)].id : -1;
@@ -53,7 +99,7 @@ class Combat {
     const m = f.intent, hits = m.hits > 1 ? ' ×' + m.hits : '', t = f.intentTarget >= 0 ? this.heroes[f.intentTarget].name : '?';
     switch (m.op) { case 'Attack': return 'Attaque ' + t + ' : ' + this.intentDamage(f) + hits; case 'AttackAll': return 'Attaque tout le monde : ' + this.intentDamage(f) + hits; case 'Armor': return 'Se protège (' + m.n + ')'; case 'Purge': return 'Va effacer les Présages'; case 'HealAllies': return 'Va soigner les anges (' + m.n + ')'; case 'Jam': return 'Va encombrer ' + t; case 'JamAll': return 'Va encombrer les pioches'; case 'Strengthen': return 'Se renforce (+' + m.n + ')'; default: return 'Prépare quelque chose'; }
   }
-  endTurn(id) { const h = this.heroes[id]; if (this.over || !h || h.hp <= 0 || h.ended) return false; h.ended = true; if (this.heroes.every(x => x.ended || x.hp <= 0)) this.endHeroPhase(); return true; }
+  endTurn(id) { const h = this.heroes[id]; if (this.over || this.announcing || !h || h.hp <= 0 || h.ended) return false; h.ended = true; if (this.heroes.every(x => x.ended || x.hp <= 0)) this.endHeroPhase(); return true; }
   endHeroPhase() {
     for (const h of this.aliveH()) {
       const aur = this.power(h, 'EndTurnArmorPerHandCard'); if (aur && h.hand.length) this.gainArmor(h, aur * h.hand.length, false);
@@ -73,7 +119,7 @@ class Combat {
   costOf(h, c) { const d = c.def; if (d.costX) return h.energy; let cost = d.cost; if (c.up && d.upCost) cost--; if (d.costRule === 'PerAllyAttacker') cost -= this.heroes.filter(x => x !== h && x.attacked).length; else if (d.costRule === 'PerExhaustAnyone') cost -= this.exAny; else if (d.costRule === 'PerKept') cost -= c.kept; return Math.max(0, cost); }
   value(c, fx) { let a = fx.n; if (c.up && !c.def.upCost && !fx.noUp && a > 0 && UPG[fx.op]) a += Math.max(1, Math.floor((a * B.upgradePercent + 50) / 100)); if (fx.op === 'Damage') a += c.bonus; return a; }
   describe(c) { let s = c.def.text || ''; c.def.fx.forEach((fx, i) => { s = s.replace('{' + i + '}', this.value(c, fx)); }); if (c.def.kind === 'Pouvoir') s = s.replace('{p}', c.def.passiveValue + (c.up && !c.def.upCost ? Math.max(1, Math.floor(c.def.passiveValue / 2)) : 0)); return s; }
-  canPlay(id, i, tid = -1) { const h = this.heroes[id]; if (this.over || !h || h.hp <= 0 || h.ended || i < 0 || i >= h.hand.length) return false; const c = h.hand[i]; if (c.def.unplayable || this.costOf(h, c) > h.energy) return false; const rev = c.def.fx.some(e => e.op === 'Revive'); const t = this.find(tid); switch (c.def.aim) { case 'Enemy': return !!t && !t.hero && t.hp > 0; case 'Ally': return !!t && t.hero && (t.hp > 0 || rev); case 'Other': return !!t && t.hero && t !== h && (t.hp > 0 || rev); default: return true; } }
+  canPlay(id, i, tid = -1) { const h = this.heroes[id]; if (this.over || this.announcing || !h || h.hp <= 0 || h.ended || i < 0 || i >= h.hand.length) return false; const c = h.hand[i]; if (c.def.unplayable || this.costOf(h, c) > h.energy) return false; const rev = c.def.fx.some(e => e.op === 'Revive'); const t = this.find(tid); switch (c.def.aim) { case 'Enemy': return !!t && !t.hero && t.hp > 0; case 'Ally': return !!t && t.hero && (t.hp > 0 || rev); case 'Other': return !!t && t.hero && t !== h && (t.hp > 0 || rev); default: return true; } }
   play(id, i, tid = -1, pick = -1) { if (!this.canPlay(id, i, tid)) return false; const h = this.heroes[id], c = h.hand[i], picked = pick >= 0 && pick < h.hand.length && pick !== i ? h.hand[pick] : null; const x = c.def.costX ? h.energy + (c.up ? 1 : 0) : 0; h.energy -= this.costOf(h, c); h.hand.splice(i, 1); if (c.def.louche) this.louche.push(h.id); this.resolve(h, c, tid, picked, x); return true; }
   resolve(h, c, tid, picked, x) {
     const d = c.def; let tf = d.aim === 'Enemy' ? this.find(tid) : null; const th = d.aim === 'Ally' || d.aim === 'Other' ? this.find(tid) : null;
@@ -159,9 +205,9 @@ class Combat {
     if (f.hp <= 0) this.onFoeDeath(f);
   }
   loseHpFoe(f, n, vfx, text) { if (f.hp <= 0 || n <= 0) return; f.hp = Math.max(0, f.hp - n); this.emit('Damaged', { target: f.id, amount: n, vfx, text }); if (f.hp <= 0) this.onFoeDeath(f); }
-  loseHpHero(h, n, why) { if (h.hp <= 0 || n <= 0) return; h.hp = Math.max(0, h.hp - n); this.emit('Damaged', { target: h.id, amount: n, vfx: 'stigmate', text: h.name + ' perd ' + n + ' PV (' + why + ').' }); if (h.hp <= 0) this.down(h); }
+  loseHpHero(h, n, why) { if (h.hp <= 0 || n <= 0) return; this.hpLost += Math.min(n, h.hp); h.hp = Math.max(0, h.hp - n); this.emit('Damaged', { target: h.id, amount: n, vfx: 'stigmate', text: h.name + ' perd ' + n + ' PV (' + why + ').' }); if (h.hp <= 0) this.down(h); }
   onFoeDeath(f) { f.marks = [0, 0, 0, 0]; this.emit('FoeDied', { target: f.id, vfx: 'mort', text: f.name + ' tombe.' }); }
-  down(h) { h.armor = 0; h.ended = true; this.emit('Downed', { target: h.id, vfx: 'chute', text: h.name + ' tombe à terre.' }); }
+  down(h) { h.armor = 0; h.ended = true; this.downed.add(h.id); this.emit('Downed', { target: h.id, vfx: 'chute', text: h.name + ' tombe à terre.' }); }
   gainArmor(h, n, own, vfx = 'armure') { if (!h || h.hp <= 0 || n <= 0) return; h.armor += n; this.emit('ArmorGained', { target: h.id, amount: n, vfx, text: h.name + ' gagne ' + n + ' Armure.' }); if (!own) return; const j = this.power(h, 'OnArmorGainDamage'); if (j) { const r = this.randomFoe(); if (r) this.hitFoe(h, r, j, false, 'maree'); } if (this.power(h, 'ShareArmorHalf') && n >= 2) for (const o of this.aliveH().filter(o => o !== h)) this.gainArmor(o, Math.floor(n / 2), false); }
   heal(h, n) { if (h.hp <= 0 || n <= 0) return; const v = Math.min(n, h.maxHp - h.hp); h.hp += v; this.emit('Healed', { target: h.id, amount: v, vfx: 'soin', text: h.name + ' récupère ' + v + ' PV.' }); }
   addMark(h, f, s, n) { if (f.hp <= 0 || n <= 0) return; f.marks[s] += n; this.emit('MarkApplied', { actor: h ? h.id : -1, target: f.id, amount: n, suit: s, vfx: 'marque', text: f.name + ' : +' + n + ' ' + SUIT_NAME[s] + ' (' + f.marks[s] + ').' }); this.checkArcane(f); }
@@ -169,7 +215,9 @@ class Combat {
   arcaneReady(f, except) { return this.teamSuits().every(s => s === except || f.marks[s] >= B.arcaneThreshold[s]); }
   checkArcane(f) {
     const suits = this.teamSuits(); if (suits.length < 2 || f.hp <= 0 || !suits.every(s => f.marks[s] >= B.arcaneThreshold[s])) return;
-    const total = suits.reduce((a, s) => a + f.marks[s], 0); for (const s of suits) f.marks[s] = 0; this.ga++;
+    const total = suits.reduce((a, s) => a + f.marks[s], 0); for (const s of suits) f.marks[s] = 0;
+    if (this.boss && this.boss.unit === f && this.boss.shields > 0) { this.boss.shields--; this.emit('Purged', { actor: f.id, target: f.id, vfx: 'sceau_silence', text: 'Le Sceau du Silence étouffe le Grand Arcane. Il ne servira qu\'une fois.' }); return; }
+    this.ga++;
     const dmg = Math.floor(total * B.arcaneDamagePerMark * suits.length / 2);
     if (f.def.unstoppable) f.weak += B.arcaneWeakTurns; else f.stunned = true;
     this.emit('GrandArcane', { target: f.id, amount: dmg, vfx: 'grand_arcane', text: 'GRAND ARCANE sur ' + f.name + ' : ' + dmg + ' dégâts.' });
@@ -184,24 +232,32 @@ class Combat {
     for (const f of this.aliveF()) {
       if (this.over) return; if (f.hp <= 0) continue; f.armor = 0;
       if (f.stunned) { f.stunned = false; this.emit('Stunned', { target: f.id, vfx: 'etourdi', text: f.name + ' est sonné et perd son tour.' }); continue; }
-      const m = f.intent;
+      if (this.boss && this.boss.unit === f) this.bossResolve(); else this.doMove(f, f.intent, f.intentTarget);
+    }
+  }
+  doMove(f, m, target) {
+    if (!m) return;
+    {
       switch (m.op) {
-        case 'Attack': { let t = this.heroes[f.intentTarget]; const ta = this.aliveH().find(h => h.taunt); if (ta) t = ta; if (!t || t.hp <= 0) { const a = this.aliveH(); t = a[this.rng.next(a.length)]; } for (let i = 0; i < m.hits && t && t.hp > 0 && f.hp > 0; i++) this.hitHero(f, t, this.foeHit(f, m.n)); break; }
+        case 'Attack': { let t = this.heroes[target]; const ta = this.aliveH().find(h => h.taunt); if (ta) t = ta; if (!t || t.hp <= 0) { const a = this.aliveH(); t = a[this.rng.next(a.length)]; } for (let i = 0; i < m.hits && t && t.hp > 0 && f.hp > 0; i++) this.hitHero(f, t, this.foeHit(f, m.n)); break; }
         case 'AttackAll': for (let i = 0; i < m.hits; i++) for (const t of this.aliveH()) if (f.hp > 0) this.hitHero(f, t, this.foeHit(f, m.n)); break;
         case 'Armor': f.armor += m.n; this.emit('ArmorGained', { target: f.id, amount: m.n, vfx: 'armure', text: f.name + ' se protège (' + m.n + ').' }); break;
         case 'Purge': for (const o of this.aliveF()) o.marks = [0, 0, 0, 0]; this.emit('Purged', { actor: f.id, target: f.id, vfx: 'purge', text: f.name + ' efface tous les Présages.' }); break;
         case 'HealAllies': for (const o of this.aliveF()) { const v = Math.min(m.n, o.maxHp - o.hp); if (v > 0) { o.hp += v; this.emit('Healed', { target: o.id, amount: v, vfx: 'soin', text: o.name + ' est soigné de ' + v + '.' }); } } break;
-        case 'Jam': { const t = this.heroes[f.intentTarget]; if (t && t.hp > 0) this.jam(t, Math.max(1, m.n), f.name); break; }
+        case 'Jam': { const t = this.heroes[target]; if (t && t.hp > 0) this.jam(t, Math.max(1, m.n), f.name); break; }
         case 'JamAll': for (const t of this.aliveH()) this.jam(t, Math.max(1, m.n), f.name); break;
         case 'Strengthen': f.force += m.n; this.emit('Buffed', { target: f.id, amount: m.n, vfx: 'force', text: f.name + ' se renforce (+' + m.n + ').' }); break;
         case 'Shadow': this.shadowMove(); break;
+        case 'Stigma': { const t = this.heroes[target]; if (!t || t.hp <= 0) break; const k = Math.max(1, m.n); this.addCard(t, 'stigmate', k, 'draw'); this.emit('Cursed', { actor: f.id, target: t.id, amount: k, vfx: 'stigmate', text: f.name + ' marque ' + t.name + ' : ' + k + ' Stigmate' + (k > 1 ? 's' : '') + ' sur sa pioche.' }); break; }
+        case 'Numb': { const t = this.heroes[target]; if (!t || t.hp <= 0) break; const k = Math.max(1, m.n); t.energyNext -= k; this.emit('Cursed', { actor: f.id, target: t.id, amount: k, vfx: 'voix_grippe', text: f.name + ' engourdit ' + t.name + ' : ' + k + ' énergie de moins au prochain tour.' }); break; }
+        case 'Dissonance': { if (!f.marks.some(x => x > 0)) break; let b = 0; for (let i = 1; i < 4; i++) if (f.marks[i] * B.arcaneThreshold[b] > f.marks[b] * B.arcaneThreshold[i]) b = i; const cut = Math.ceil(f.marks[b] / 2); f.marks[b] -= cut; this.emit('MarksConsumed', { actor: f.id, target: f.id, amount: cut, vfx: 'voix_parjure', text: f.name + ' efface ' + cut + ' ' + SUIT_NAME[b] + '.' }); break; }
       }
     }
   }
   jam(t, n, by) { this.addCard(t, 'parasite', n, 'discard'); this.emit('Cursed', { target: t.id, amount: n, vfx: 'parasite', text: by + ' glisse un Membre fantôme dans la défausse de ' + t.name + '.' }); }
-  hitHero(f, t, amount) { const blocked = Math.min(t.armor, amount); t.armor -= blocked; const dealt = amount - blocked; t.hp = Math.max(0, t.hp - dealt); this.emit('Damaged', { actor: f.id, target: t.id, amount: dealt, blocked, vfx: 'coup_ange', text: f.name + ' frappe ' + t.name + ' : ' + dealt + (blocked ? ' (' + blocked + ' parés)' : '') + '.' }); const th = t.thorns + t.tempThorns; if (th > 0) this.loseHpFoe(f, th, 'verrues', f.name + ' se pique : ' + th + '.'); if (t.hp <= 0) this.down(t); }
+  hitHero(f, t, amount) { const blocked = Math.min(t.armor, amount); t.armor -= blocked; const dealt = amount - blocked; t.hp = Math.max(0, t.hp - dealt); this.hpLost += dealt; this.emit('Damaged', { actor: f.id, target: t.id, amount: dealt, blocked, vfx: 'coup_ange', text: f.name + ' frappe ' + t.name + ' : ' + dealt + (blocked ? ' (' + blocked + ' parés)' : '') + '.' }); const th = t.thorns + t.tempThorns; if (th > 0) this.loseHpFoe(f, th, 'verrues', f.name + ' se pique : ' + th + '.'); if (t.hp <= 0) this.down(t); }
   // ----- voix -----
-  useVoice(id, op, tid) { const h = this.heroes[id]; if (this.over || !h || !h.possessed || h.voices <= 0 || h.hp <= 0) return false; if (!this.doVoice(op, tid, h)) return false; h.voices--; return true; }
+  useVoice(id, op, tid) { const h = this.heroes[id]; if (this.over || this.announcing || !h || !h.possessed || h.voices <= 0 || h.hp <= 0) return false; if (!this.doVoice(op, tid, h)) return false; h.voices--; return true; }
   shadowMove() { const ops = Object.keys(VOICES); for (let i = 0; i < 6; i++) { const op = ops[this.rng.next(ops.length)]; const a = this.aliveH(), t = VOICES[op].foe ? this.randomFoe() : a[this.rng.next(a.length)]; if (t && this.doVoice(op, t.id, null)) return; } }
   doVoice(op, tid, by) {
     const t = this.find(tid); if (!t || t.hp <= 0 || VOICES[op].foe === !!t.hero) return false; const secret = by ? by.name + ' (' + VOICES[op].name + ')' : null; const E = (text, amount) => this.emit('Voice', { target: t.id, amount, vfx: 'voix', text, secret });
@@ -218,7 +274,7 @@ class Combat {
 
 // ---------- joueurs automatiques (même logique que ArcanaBot.cs) ----------
 const Bot = {
-  incoming(k, h) { let tot = 0; const anyT = k.aliveH().some(x => x.taunt); for (const f of k.aliveF()) { const m = f.intent; if (f.stunned || !m || (m.op !== 'Attack' && m.op !== 'AttackAll')) continue; if (f.def.hidden && !k.power(h, 'RevealIntents')) { tot += 3; continue; } const d = k.intentDamage(f) * m.hits; if (m.op === 'AttackAll') tot += d; else if (anyT ? h.taunt : f.intentTarget === h.id) tot += d; } return tot; },
+  incoming(k, h) { let tot = 0; const anyT = k.aliveH().some(x => x.taunt); for (const f of k.aliveF()) { if (f.stunned) continue; if (k.boss && k.boss.unit === f) { for (const p of k.boss.committed) { if (p.hidden && !k.power(h, 'RevealIntents')) { tot += 4; continue; } const m = p.card; if (m.op !== 'Attack' && m.op !== 'AttackAll') continue; const d = k.foeHit(f, m.n) * m.hits; if (m.op === 'AttackAll') tot += d; else if (anyT ? h.taunt : p.target === h.id) tot += d; } continue; } const m = f.intent; if (f.stunned || !m || (m.op !== 'Attack' && m.op !== 'AttackAll')) continue; if (f.def.hidden && !k.power(h, 'RevealIntents')) { tot += 3; continue; } const d = k.intentDamage(f) * m.hits; if (m.op === 'AttackAll') tot += d; else if (anyT ? h.taunt : f.intentTarget === h.id) tot += d; } return tot; },
   armorValue(k, t, n) { if (!t || t.hp <= 0) return -5; const need = Math.max(0, Bot.incoming(k, t) - t.armor), used = Math.min(n, need), keep = k.power(t, 'KeepArmor') ? .8 : k.power(t, 'KeepArmorHalf') ? .45 : .08; return used * 1.15 + (n - used) * keep; },
   markValue(k, f, s, n, tr) { if (!f || f.hp <= 0) return 0; const nh = k.aliveH().length; let v = s === 0 ? n * 2.2 * Math.min(4, nh) / 2 : s === 1 ? n * (f.hp > 25 ? 1.7 : .8) : s === 2 ? n * 1.4 * nh / 2 : n * (f.marks[3] + n >= f.hp ? 2.5 : .75); const th = B.arcaneThreshold[s]; if (f.marks[s] < th && f.marks[s] + n >= th && k.arcaneReady(f, s) && k.teamSuits().length > 1) v += tr ? -30 : 30; else if (!tr && f.marks[s] < th) v = v * 1.25 + 3 * k.teamSuits().filter(o => o !== s && f.marks[o] > 0).length; return v; },
   score(k, h, c, tid, tr) {
@@ -276,6 +332,30 @@ const Bot = {
     if (near && suits.filter(s => near.marks[s] >= B.arcaneThreshold[s]).length >= Math.max(1, suits.length - 2) && k.useVoice(h.id, 'Dissonance', near.id)) return;
     const al = k.aliveH().filter(o => o !== h), r = k.rng.next(4); if (r === 0 && al.length) k.useVoice(h.id, 'Grippe', al[k.rng.next(al.length)].id); else if (r === 1 && al.length) k.useVoice(h.id, 'Malefice', al[k.rng.next(al.length)].id); else { const st = k.aliveF().sort((a, b) => b.hp - a.hp)[0]; if (st) k.useVoice(h.id, r === 2 ? 'FauxPas' : 'Murmure', st.id); }
   },
+  // une carte de Melchisédech à poser, ou null : [index, cible, face cachée]
+  bossBest(k) {
+    const s = k.boss, alive = k.aliveH(); if (!s || !k.announcing || !alive.length) return null;
+    const weak = alive.slice().sort((a, b) => a.hp + a.armor - b.hp - b.armor)[0]; let best = -1, bs = .5, bt = -1;
+    s.hand.forEach((c, i) => {
+      if (c.cost > s.energy) return; let sc = 0, target = c.target ? weak.id : -1;
+      switch (c.op) {
+        case 'Attack': { const d = k.foeHit(s.unit, c.n) * c.hits, already = s.committed.filter(p => p.target === weak.id && p.card.op === 'Attack').reduce((a, p) => a + k.foeHit(s.unit, p.card.n) * p.card.hits, 0); sc = d + (d + already >= weak.hp + weak.armor ? 25 : 0); break; }
+        case 'AttackAll': sc = k.foeHit(s.unit, c.n) * c.hits * alive.length * .85; break;
+        case 'Armor': sc = c.n * .45; break;
+        case 'Strengthen': sc = k.round <= 4 ? 34 : 10; break;
+        case 'HealAllies': sc = s.unit.maxHp - s.unit.hp >= c.n ? 38 : 0; break;
+        case 'Dissonance': { let near = 0; for (let q = 0; q < 4; q++) near = Math.max(near, s.unit.marks[q] / B.arcaneThreshold[q]); sc = near >= .75 ? 22 : near > 0 ? 6 : 0; break; }
+        case 'Purge': sc = s.unit.marks.reduce((a, b) => a + b, 0) * 2.2; break;
+        case 'Stigma': sc = 11; target = alive[k.rng.next(alive.length)].id; break;
+        case 'Numb': sc = 13; target = alive.slice().sort((a, b) => b.hand.length - a.hand.length)[0].id; break;
+        default: sc = 5;
+      }
+      sc = sc / (Math.max(1, c.cost) * .6 + .4) + k.rng.next(100) / 100; if (sc > bs) { bs = sc; best = i; bt = target; }
+    });
+    if (best < 0) return null; const c = s.hand[best];
+    return [best, bt, s.hiddenLeft > 0 && (c.op === 'Attack' || c.op === 'AttackAll') && k.rng.next(100) < 50];
+  },
+  boss(k) { let g = 0, b; while (k.announcing && g++ < 20 && (b = Bot.bossBest(k))) if (!k.bossPlay(b[0], b[1], b[2])) break; k.bossCommit(); },
   pickReward(offers, deck, tr, rng) { let best = null, bs = 0; for (const d of offers) { let s = d.rarity === 'Legendaire' ? 9 : d.rarity === 'Rare' ? 7 : 5; if (d.louche) s = tr ? 12 : -10; if (d.accord) s += 1; s += Math.min(3, deck.filter(c => c.def.arch === d.arch && c.def.rarity !== 'Depart').length) * 1.2; if (d.kind === 'Pouvoir' && deck.some(c => c.def.id === d.id)) s -= 5; s += rng.next(100) / 40; if (s > bs) { bs = s; best = d; } } return best; }
 };
 function rollOffers(cls, rng) {
@@ -284,3 +364,50 @@ function rollOffers(cls, rng) {
   if (louche.length && rng.next(100) < B.loucheOfferPercent) out[rng.next(out.length)] = louche[rng.next(louche.length)]; else if (DATA.neutral.length && rng.next(100) < B.accordOfferPercent) out[rng.next(out.length)] = DATA.cards[DATA.neutral[rng.next(DATA.neutral.length)]];
   return out;
 }
+
+// ---------- la Dîme, la boutique secrète du possédé, ce que Melchisédech emporte au combat final (ArcanaRun.cs) ----------
+const Run = {
+  fresh() { return { dime: 0, gauge: 0, reign: 0, exo: 0, first: -1, seals: [], pending: [], objective: null, voiceDelta: 0 }; },
+  buyOf(id) { return DATA.buys.find(b => b.id === id); },
+  // avant un combat : les achats en attente s'appliquent, un objectif secret est tiré
+  prepare(run, k, enc, rng) {
+    const F = DATA.final, elite = !!(enc && (enc.elite || enc.boss));
+    for (const id of run.pending.slice()) {
+      const kind = Run.buyOf(id).kind;
+      if (kind === 'Benir') k.hpBonus += F.blessHp; else if (kind === 'Aiguiser') k.forceBonus += F.sharpen; else if (kind === 'Renfort') k.extraFoes.push(F.reinforce);
+      else if (kind === 'Sacre') { if (!elite) continue; k.hpBonus += F.crownHp; k.guardArmor += F.crownArmor; } else continue;
+      run.pending.splice(run.pending.indexOf(id), 1);
+    }
+    run.objective = DATA.objectives[rng.next(DATA.objectives.length)]; run.voiceDelta = 0;
+  },
+  objectiveMet(run, k, poss) {
+    const o = run.objective, F = DATA.final; if (!o || poss < 0 || !k.won) return false; const me = k.heroes[poss];
+    switch (o.kind) {
+      case 'Chute': return [...k.downed].some(id => id !== poss);
+      case 'Lenteur': return k.round >= (k.elite ? F.slowBoss : F.slow);
+      case 'Silence': return k.ga === 0;
+      case 'Saignee': return k.hpLost * 100 >= k.heroes.reduce((a, h) => a + h.maxHp, 0) * F.bleed;
+      case 'Indemne': return !!me && me.hp > 0 && k.heroes.filter(h => h !== me).every(h => h.hp * me.maxHp < me.hp * h.maxHp);
+    }
+    return false;
+  },
+  // après un combat gagné : la Dîme monte (le temps qui passe, plus l'objectif), le Règne aussi
+  after(run, k, poss) { const F = DATA.final, done = Run.objectiveMet(run, k, poss), gain = F.dimeCombat + (done ? F.dimeObjective : 0); run.dime += gain; run.gauge += gain; run.reign++; const o = run.objective; run.objective = null; return { gain, done, objective: o }; },
+  shop(run) { return DATA.buys.filter(b => !(b.seal && run.seals.includes(b.id)) && !(b.kind === 'Voix' && run.voiceDelta > 0)); },
+  buy(run, id) { const b = Run.buyOf(id); if (!b || run.dime < b.cost || (b.seal && run.seals.includes(id)) || (b.kind === 'Voix' && run.voiceDelta > 0)) return false; run.dime -= b.cost; if (b.seal) run.seals.push(id); else if (b.kind === 'Voix') run.voiceDelta++; else run.pending.push(id); return true; },
+  // le possédé joué par l'ordinateur dépense sa Dîme : un Sceau s'il peut, sinon un coup de pouce aux anges
+  botBuy(run, rng) { const seals = ['sceau_chair', 'sceau_colere', 'sceau_hate', 'sceau_silence', 'sceau_trone'], now = ['benir', 'aiguiser', 'voix', 'renfort', 'sacre']; let g = 0; while (run.dime > 0 && g++ < 10) { let pick = seals.find(x => !run.seals.includes(x) && Run.buyOf(x).cost <= run.dime && rng.next(100) < 60); if (!pick) { const c = now[rng.next(now.length)]; if (Run.buyOf(c).cost <= run.dime) pick = c; } if (!pick || !Run.buy(run, pick)) break; } },
+  // le possédé est démasqué : la Dîme est coupée en deux, le Règne repart de zéro, les Sceaux restent
+  exorcise(run) { run.gauge = Math.max(0, run.gauge - 1); run.dime = Math.floor(run.dime / DATA.final.inheritDiv); run.reign = 0; run.exo++; run.voiceDelta = 0; },
+  wrongVerdict(run) { run.dime += DATA.final.dimeWrong; run.gauge += DATA.final.dimeWrong; },
+  covenant(run, poss) { return poss >= 0 && run.exo === 0 && poss === run.first; },
+  loadout(run, poss, cls, tune = 100) {
+    const F = DATA.final, bl = { hpPct: 100, force: 0, firstTurnEnergy: 0, extraDraw: 0, shields: 0, escort: [], extraCards: [], notes: [] }, reign = Math.min(run.reign, F.reignMax);
+    if (reign > 0) { bl.hpPct += reign * F.reignHp; bl.notes.push('Règne de ' + reign + ' combat' + (reign > 1 ? 's' : '') + ' sans être démasqué : +' + reign * F.reignHp + ' % de PV.'); }
+    if (Run.covenant(run, poss)) { bl.force += F.covenantForce; bl.extraCards.push(F.covenantCard); bl.notes.push('Alliance intacte, jamais démasqué depuis le début : +' + F.covenantForce + ' Force et la carte « ' + DATA.bossCards[F.covenantCard].name + ' ».'); }
+    if (run.dime > 0) { bl.hpPct += run.dime * F.unspentHp; bl.notes.push('Dîme non dépensée (' + run.dime + ') : +' + run.dime * F.unspentHp + ' % de PV.'); }
+    for (const id of run.seals) { const b = Run.buyOf(id); if (b.kind === 'SceauChair') bl.hpPct += F.sealFlesh; else if (b.kind === 'SceauColere') bl.force += F.sealWrath; else if (b.kind === 'SceauHate') { bl.firstTurnEnergy++; bl.extraDraw++; } else if (b.kind === 'SceauTrone') bl.escort.push(F.sealEscort); else if (b.kind === 'SceauSilence') bl.shields++; bl.notes.push(b.name + ' : ' + b.text); }
+    bl.hpPct = Math.floor(bl.hpPct * ((DATA.final.hostHp || {})[cls] || 100) / 100 * tune / 100);
+    return bl;
+  }
+};

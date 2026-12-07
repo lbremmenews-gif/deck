@@ -228,7 +228,7 @@ namespace Deck.Rules.Arcana
         public int ObjectiveSlowRoundsBoss = 9;
         public int ObjectiveBleedPercent = 30;
         /// Melchisédech joué par le possédé : PV de base (pour 3 héros en face), énergie, main.
-        public int FinalHp = 500;
+        public int FinalHp = 470;
         public int[] FinalHpByHeroes = { 0, 42, 70, 100, 128 };
         public int BossEnergy = 3;
         public int BossHand = 5;
@@ -256,8 +256,11 @@ namespace Deck.Rules.Arcana
         public int[] ChapterHp = { 100, 85, 100, 116, 132, 148, 162 };
         public int[] ChapterDamage = { 100, 92, 96, 100, 103, 106, 109 };
         /// Melchisédech tenu par le possédé, au bout des six chapitres : sa difficulté propre.
-        public int FinalLongHpPercent = 125;
+        public int FinalLongHpPercent = 122;
         public int FinalLongDamagePercent = 100;
+        /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
+        /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
+        public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 78 }, { "hibou", 100 }, { "serpent", 100 } };
         public int GoldPerFight = 20;
         public int GoldElite = 35;
         public int GoldBoss = 50;

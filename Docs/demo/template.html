@@ -13,13 +13,14 @@
 <body>
 <canvas id="bg"></canvas>
 <div id="app">
-  <header><h1>Melchisédech</h1><span class="stage" id="stageLabel"></span><span class="hint" id="hintLine"></span><button class="ghost" id="speed">Vitesse ×1</button></header>
+  <header><h1>Melchisédech</h1><span class="stage" id="stageLabel"></span><span class="dime" id="dime"></span><span class="hint" id="hintLine"></span><button class="ghost" id="mute">Son : oui</button><button class="ghost" id="speed">Vitesse ×1</button></header>
   <section id="foes" aria-label="Monstres"></section>
   <section id="heroes" aria-label="Héros"></section>
   <section id="hand" aria-label="Ta main"></section>
   <aside id="side"><div id="log" aria-live="polite" aria-label="Chronique du combat"></div><div id="voices"></div><div id="turnbox"><div id="energy"></div><div><div id="piles"></div><button id="end">Fin du tour</button></div></div></aside>
 </div>
 <canvas id="fx"></canvas>
+<div id="combo"></div>
 <div id="stamp"><div>Grand Arcane</div></div>
 <script>
 const DATA = /*DATA*/;

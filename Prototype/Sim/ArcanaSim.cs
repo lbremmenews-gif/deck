@@ -73,6 +73,7 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("GA")) != null) cat.Balance.ArcaneDamagePerMark = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FHP")) != null) cat.Balance.FinalLongHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FDMG")) != null) cat.Balance.FinalLongDamagePercent = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("HOST")) != null) { string[] hv = v.Split(','); string[] hk = { "crapaud", "rat", "hibou", "serpent" }; for (int i = 0; i < hk.Length && i < hv.Length; i++) cat.Balance.FinalHostHpPercent[hk[i]] = int.Parse(hv[i]); }
             if ((v = Environment.GetEnvironmentVariable("CHHP")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter > 0)) e.HpPercent = t[e.Chapter - 1]; }
             if ((v = Environment.GetEnvironmentVariable("CHDMG")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter > 0)) e.DamagePercent = t[e.Chapter - 1]; }
         }
@@ -255,6 +256,18 @@ namespace Deck.Sim
             sb.Append(",\"upgradePercent\":" + b.UpgradePercent + ",\"weakPercent\":" + b.WeakPercent + ",\"murmureArmor\":" + b.MurmureArmor + ",\"fauxPasForce\":" + b.FauxPasForce);
             sb.Append(",\"hpByPlayers\":[" + string.Join(",", b.HpByPlayers) + "],\"damageByPlayers\":[" + string.Join(",", b.DamageByPlayers) + "]");
             sb.Append(",\"rewardOffers\":" + b.RewardOffers + ",\"loucheOfferPercent\":" + b.LoucheOfferPercent + ",\"accordOfferPercent\":" + b.AccordOfferPercent + ",\"healAfterFightPercent\":" + b.HealAfterFightPercent + ",\"hotelHealPercent\":" + b.HotelHealPercent + "},");
+            sb.Append("\"final\":{\"hp\":" + b.FinalHp + ",\"hpByHeroes\":[" + string.Join(",", b.FinalHpByHeroes) + "],\"energy\":" + b.BossEnergy + ",\"hand\":" + b.BossHand + ",\"hidden\":" + b.BossHiddenPerTurn
+                + ",\"reignHp\":" + b.ReignHpPercent + ",\"reignMax\":" + b.ReignMax + ",\"unspentHp\":" + b.UnspentDimeHpPercent + ",\"covenantForce\":" + b.CovenantForce + ",\"covenantCard\":" + Q(b.CovenantCard)
+                + ",\"throneBelow\":" + b.ThroneBelowPercent + ",\"throneCard\":" + Q(b.ThroneCard) + ",\"throneCards\":" + b.ThroneCards + ",\"sealFlesh\":" + b.SealFleshPercent + ",\"sealWrath\":" + b.SealWrathForce
+                + ",\"sealEscort\":" + Q(b.SealThroneEscort) + ",\"blessHp\":" + b.BlessHpPercent + ",\"sharpen\":" + b.SharpenForce + ",\"reinforce\":" + Q(b.ReinforceFoe) + ",\"crownHp\":" + b.CrownHpPercent + ",\"crownArmor\":" + b.CrownArmor
+                + ",\"dimeCombat\":" + b.DimePerCombat + ",\"dimeObjective\":" + b.DimePerObjective + ",\"dimeWrong\":" + b.DimeWrongVerdict + ",\"inheritDiv\":" + b.DimeInheritDivisor + ",\"hostHp\":{" + string.Join(",", b.FinalHostHpPercent.Select(kv => "\"" + kv.Key + "\":" + kv.Value)) + "}"
+                + ",\"slow\":" + b.ObjectiveSlowRounds + ",\"slowBoss\":" + b.ObjectiveSlowRoundsBoss + ",\"bleed\":" + b.ObjectiveBleedPercent + "},");
+            sb.Append("\"bossCards\":{" + string.Join(",", cat.BossCards.Values.Select(c =>
+                Q(c.Id) + ":{\"id\":" + Q(c.Id) + ",\"name\":" + Q(c.Name) + ",\"text\":" + Q(c.Text) + ",\"cost\":" + c.Cost + ",\"target\":" + J(c.NeedsTarget) + ",\"exhaust\":" + J(c.Exhaust)
+                + ",\"op\":" + Q(c.Move.Op.ToString()) + ",\"n\":" + c.Move.Amount + ",\"hits\":" + c.Move.Hits + "}")) + "},");
+            sb.Append("\"bossDeck\":[" + string.Join(",", cat.BossDeck.Select(Q)) + "],");
+            sb.Append("\"buys\":[" + string.Join(",", cat.Buys.Values.Select(x => "{\"id\":" + Q(x.Id) + ",\"name\":" + Q(x.Name) + ",\"text\":" + Q(x.Text) + ",\"cost\":" + x.Cost + ",\"kind\":" + Q(x.Kind.ToString()) + ",\"seal\":" + J(x.Seal) + "}")) + "],");
+            sb.Append("\"objectives\":[" + string.Join(",", cat.Objectives.Values.Select(x => "{\"id\":" + Q(x.Id) + ",\"name\":" + Q(x.Name) + ",\"text\":" + Q(x.Text) + ",\"kind\":" + Q(x.Kind.ToString()) + "}")) + "],");
             sb.Append("\"cards\":{" + string.Join(",", cat.Cards.Values.Select(d =>
                 Q(d.Id) + ":{\"id\":" + Q(d.Id) + ",\"cls\":" + Q(d.ClassId) + ",\"name\":" + Q(d.Name) + ",\"text\":" + Q(d.Text) + ",\"cost\":" + d.Cost + ",\"costX\":" + J(d.CostX)
                 + ",\"costRule\":" + Q(d.CostRule.ToString()) + ",\"kind\":" + Q(d.Kind.ToString()) + ",\"rarity\":" + Q(d.Rarity.ToString()) + ",\"aim\":" + Q(d.Aim.ToString())
@@ -271,7 +284,7 @@ namespace Deck.Sim
                 Q(f.Id) + ":{\"id\":" + Q(f.Id) + ",\"name\":" + Q(f.Name) + ",\"text\":" + Q(f.Text) + ",\"hp\":" + f.Hp + ",\"hidden\":" + J(f.HiddenIntent) + ",\"unstoppable\":" + J(f.Unstoppable)
                 + ",\"enrage\":" + f.EnrageBelowPercent + ",\"pattern\":" + Moves(f.Pattern) + ",\"enragePattern\":" + Moves(f.EnragePattern) + "}")) + "},");
             sb.Append("\"encounters\":{" + string.Join(",", cat.Encounters.Values.Select(e =>
-                Q(e.Id) + ":{\"id\":" + Q(e.Id) + ",\"name\":" + Q(e.Name) + ",\"elite\":" + J(e.Elite) + ",\"boss\":" + J(e.Boss) + ",\"foes\":[" + string.Join(",", e.Foes.Select(Q)) + "]}")) + "}}");
+                Q(e.Id) + ":{\"id\":" + Q(e.Id) + ",\"name\":" + Q(e.Name) + ",\"elite\":" + J(e.Elite) + ",\"boss\":" + J(e.Boss) + ",\"chapter\":" + e.Chapter + ",\"hpPct\":" + e.HpPercent + ",\"dmgPct\":" + e.DamagePercent + ",\"foes\":[" + string.Join(",", e.Foes.Select(Q)) + "]}")) + "}}");
             return sb.ToString();
         }
 

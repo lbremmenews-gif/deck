@@ -149,7 +149,7 @@ namespace Deck.Rules.Tests
             Assert.Equal(1, run.Reign);
             Assert.True(run.Party[0].Gold > 0);
             BossLoadout bl = run.FinalLoadout();
-            Assert.True(bl.HpPercent > 100);
+            Assert.True(bl.HpPercent > Cat.Balance.FinalHostHpPercent[run.Party[run.Possessed].ClassId]);
             Assert.True(run.Covenant);
             Assert.Contains(Cat.Balance.CovenantCard, bl.ExtraCards);
         }
