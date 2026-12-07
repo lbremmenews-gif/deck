@@ -307,6 +307,7 @@ namespace Deck.Rules.Flow
                 };
                 if (e.Visibility == Visibility.Private) { fe.vis = 1; fe.forPlayer = SeatOf(e.ForPlayer); }
                 _events.Add(fe);
+                if (e.Visibility == Visibility.Public) Feel(k, e);
                 switch (e.Kind)
                 {
                     case AEvent.Downed: Narrate("heros_tombe"); break;
@@ -315,6 +316,66 @@ namespace Deck.Rules.Flow
                 }
             }
             if (k.Over && Phase == FlowPhase.Combat) EndCombat();
+        }
+
+        // ---------------------------------------------------------------- ressenti
+        // Les moments à mettre en scène (enchaînements, gros coups, coups de grâce, bilan du tour).
+        // Calculés ici, à partir de ce que toute la table voit déjà : chaque écran reçoit donc les mêmes,
+        // et rien n'en sort qui renseigne sur le possédé. Lignes de journal kind « ressenti », le type dans key.
+        private int _chain, _roundDamage, _killsThisCard, _angelHits, _angelDamage, _lastCardActor = -1;
+        /// Meilleur total de dégâts infligés par la table en un seul tour, depuis le début de la partie.
+        public int BestRound { get; private set; }
+
+        private void Thrill(string key, string text, int amount, int actor = -1, int target = -1)
+            => _events.Add(new FlowEvent { kind = "ressenti", key = key, text = text, amount = amount, actor = actor, target = target });
+
+        /// Le compteur d'enchaînement monte à chaque carte posée par la table dans le tour ; un mot ne tombe qu'aux paliers.
+        private static string ChainWord(int n) => n == 5 ? "BELLE SUITE" : n == 10 ? "DÉCHAÎNÉS" : n == 15 ? "INARRÊTABLES" : n == 20 ? "LE LIVRE TREMBLE" : "";
+
+        private void ResetFeel() { _chain = 0; _roundDamage = 0; _killsThisCard = 0; _angelHits = 0; _angelDamage = 0; _lastCardActor = -1; }
+
+        private void Feel(ArcanaCombat k, ArcanaEvent e)
+        {
+            bool foeTarget = e.Target >= 0 && k.Foe(e.Target) != null;
+            bool heroTarget = e.Target >= 0 && !foeTarget && k.Heroes.Any(h => h.Id == e.Target);
+            bool heroActor = e.Actor >= 0 && k.Heroes.Any(h => h.Id == e.Actor);
+            switch (e.Kind)
+            {
+                case AEvent.CombatStarted: ResetFeel(); break;
+                case AEvent.RoundStarted:
+                    if (_angelHits > 0 && _angelDamage == 0) Thrill("rempart", "REMPART. Pas une égratignure.", _angelHits);
+                    ResetFeel();
+                    break;
+                case AEvent.CardPlayed:
+                    if (!heroActor) break;
+                    _chain++; _killsThisCard = 0; _lastCardActor = e.Actor;
+                    if (_chain >= 2) Thrill("enchainement", ChainWord(_chain), _chain, e.Actor);
+                    break;
+                case AEvent.Damaged:
+                case AEvent.GrandArcane:
+                    if (foeTarget)
+                    {
+                        _roundDamage += e.Amount;
+                        FoeUnit f = k.Foe(e.Target);
+                        if (e.Kind == AEvent.Damaged && e.Amount >= Math.Max(12, f.MaxHp / 4)) Thrill("gros_coup", "GROS COUP", e.Amount, e.Actor, e.Target);
+                    }
+                    else if (heroTarget && e.Kind == AEvent.Damaged && e.Actor >= 0 && !heroActor) { _angelHits++; _angelDamage += e.Amount; }
+                    break;
+                case AEvent.FoeDied:
+                    _killsThisCard++;
+                    if (_killsThisCard == 1) Thrill("coup_de_grace", "COUP DE GRÂCE", 1, _lastCardActor, e.Target);
+                    else Thrill("carnage", _killsThisCard == 2 ? "DOUBLÉ" : "CARNAGE", _killsThisCard, _lastCardActor, e.Target);
+                    break;
+                case AEvent.MonsterTurn:
+                    if (_roundDamage > 0)
+                    {
+                        bool record = _roundDamage > BestRound && BestRound > 0 && _roundDamage >= 20;
+                        if (_roundDamage > BestRound) BestRound = _roundDamage;
+                        Thrill(record ? "record" : "bilan_tour", record ? "RECORD DE LA TABLE" : "La table inflige " + _roundDamage + ".", _roundDamage);
+                    }
+                    _chain = 0; _killsThisCard = 0; _lastCardActor = -1;
+                    break;
+            }
         }
 
         private void EndCombat()
