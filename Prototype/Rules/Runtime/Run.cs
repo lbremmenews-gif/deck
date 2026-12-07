@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace Deck.Rules
 {
-    public enum RunPhase { NotStarted, Combat, Reward, Camp, Vote, Victory, Defeat }
+    public enum RunPhase { NotStarted, Combat, Reward, Camp, Vote, PathChoice, Event, Victory, Defeat }
 
     public enum CampChoice { Repos, Forge, Veille, Souiller, Etouffer }
 
@@ -13,7 +13,7 @@ namespace Deck.Rules
         public string ForgeCardId;
     }
 
-    public sealed class Run
+    public sealed partial class Run
     {
         public const int RewardChoices = 3;
         public const int RestHealPercent = 30;
@@ -35,7 +35,7 @@ namespace Deck.Rules
         public Rng Rng => _rng;
 
         public ChapterDef Chapter => _catalog.Chapters[ChapterIndex];
-        public NodeDef Node => Chapter.Nodes[NodeIndex];
+        public NodeDef Node => _map[NodeIndex][_position].Def;
 
         public Run(Catalog catalog, ulong seed, IEnumerable<PlayerSetup> players)
         {
@@ -82,20 +82,47 @@ namespace Deck.Rules
             return AfterCombatAction(Combat.ForceEndPlayerTurn());
         }
 
-        public Result ChooseReward(int playerId, string cardId)
+        public Result ChooseReward(int playerId, string cardId, string replacedCardId = null)
         {
             if (Phase != RunPhase.Reward) return Result.Fail("Pas de récompense à choisir.");
             if (!RewardOffers.TryGetValue(playerId, out List<string> offer)) return Result.Fail("Tu as déjà choisi.");
             if (cardId != null && !offer.Contains(cardId)) return Result.Fail("Cette carte n'est pas proposée.");
             HeroState hero = HeroOf(playerId);
+            if (cardId != null && _catalog.FixedHand && !IsReplaceable(hero, replacedCardId)) return Result.Fail("Choisis la carte de ton deck à remplacer.");
             RewardOffers.Remove(playerId);
             if (cardId != null)
             {
-                hero.Deck.Add(cardId);
-                Emit(EventKind.RewardTaken, playerId, 0, ClassName(hero) + " ajoute " + _catalog.Card(cardId).Name + " à son deck.", Visibility.Private, playerId);
+                if (_catalog.FixedHand)
+                {
+                    hero.Deck[hero.Deck.IndexOf(replacedCardId)] = cardId;
+                    Emit(EventKind.RewardTaken, playerId, 0, ClassName(hero) + " remplace " + _catalog.Card(replacedCardId).Name + " par " + _catalog.Card(cardId).Name + ".", Visibility.Private, playerId);
+                }
+                else
+                {
+                    hero.Deck.Add(cardId);
+                    Emit(EventKind.RewardTaken, playerId, 0, ClassName(hero) + " ajoute " + _catalog.Card(cardId).Name + " à son deck.", Visibility.Private, playerId);
+                }
             }
             if (RewardOffers.Count == 0) AdvanceNode();
             return Flush();
+        }
+
+        public Result ChooseRewardUpgrade(int playerId, string deckCardId)
+        {
+            if (Phase != RunPhase.Reward) return Result.Fail("Pas de récompense à choisir.");
+            if (!RewardOffers.ContainsKey(playerId)) return Result.Fail("Tu as déjà choisi.");
+            HeroState hero = HeroOf(playerId);
+            if (!IsReplaceable(hero, deckCardId) || Upgrades.IsUpgraded(deckCardId)) return Result.Fail("Choisis une carte non améliorée de ton deck.");
+            RewardOffers.Remove(playerId);
+            hero.Deck[hero.Deck.IndexOf(deckCardId)] = deckCardId + Upgrades.Suffix;
+            Emit(EventKind.RewardTaken, playerId, 0, _catalog.Card(deckCardId).Name + " est améliorée.", Visibility.Private, playerId);
+            if (RewardOffers.Count == 0) AdvanceNode();
+            return Flush();
+        }
+
+        public bool IsReplaceable(HeroState hero, string deckCardId)
+        {
+            return deckCardId != null && hero.Deck.Contains(deckCardId) && _catalog.Card(deckCardId).Type != CardType.Curse;
         }
 
         public Result ChooseCamp(int playerId, CampChoice choice, string forgeCardId = null)
@@ -106,7 +133,7 @@ namespace Deck.Rules
             if (CampPicks.ContainsKey(playerId)) return Result.Fail("Tu as déjà choisi.");
             if (!CanChooseCamp(playerId, choice)) return Result.Fail("Ce choix n'est pas possible pour toi.");
             if (choice == CampChoice.Forge && (forgeCardId == null || !hero.Deck.Contains(forgeCardId) || Upgrades.IsUpgraded(forgeCardId)))
-                return Result.Fail("Choisis une carte non améliorée de ton deck.");
+                return Result.Fail("Choisis une carte non améliorée de ton deck, ou une malédiction à retirer.");
             CampPicks[playerId] = new CampPick { Choice = choice, ForgeCardId = forgeCardId };
             Emit(EventKind.CampChosen, playerId, 0, ClassName(hero) + " a fait son choix.");
             if (CampPicks.Count == Heroes.Count) ResolveCamp();
@@ -125,6 +152,7 @@ namespace Deck.Rules
         {
             ChapterIndex = index;
             NodeIndex = 0;
+            BuildMap();
             Emit(EventKind.ChapterStarted, -1, index + 1, "Chapitre " + (index + 1) + " : " + Chapter.Name + ".");
             OnChapterStarting();
             EnterNode();
@@ -138,6 +166,11 @@ namespace Deck.Rules
                 Phase = RunPhase.Camp;
                 CampPicks.Clear();
                 Emit(EventKind.CampStarted, -1, 0, "L'équipe arrive au camp. Chacun choisit en secret.");
+                return;
+            }
+            if (node.Kind == NodeKind.Event)
+            {
+                StartEvent(_map[NodeIndex][_position].EventId);
                 return;
             }
             Phase = RunPhase.Combat;
@@ -182,7 +215,7 @@ namespace Deck.Rules
             RewardOffers.Clear();
             foreach (HeroState hero in Heroes)
             {
-                List<string> pool = _catalog.RewardPools.TryGetValue(hero.ClassId, out List<string> p) ? new List<string>(p) : new List<string>();
+                List<string> pool = RewardPool(hero);
                 _rng.Shuffle(pool);
                 List<string> offer = pool.Take(RewardChoices).ToList();
                 RewardOffers[hero.PlayerId] = offer;
@@ -223,6 +256,12 @@ namespace Deck.Rules
                             break;
                         }
                         int index = hero.Deck.IndexOf(pick.Value.ForgeCardId);
+                        if (_catalog.Card(pick.Value.ForgeCardId).Type == CardType.Curse)
+                        {
+                            hero.Deck.RemoveAt(index);
+                            Emit(EventKind.Forged, hero.PlayerId, 0, "La malédiction " + _catalog.Card(pick.Value.ForgeCardId).Name + " est brûlée.", Visibility.Private, hero.PlayerId);
+                            break;
+                        }
                         hero.Deck[index] = pick.Value.ForgeCardId + Upgrades.Suffix;
                         Emit(EventKind.Forged, hero.PlayerId, 0, _catalog.Card(pick.Value.ForgeCardId).Name + " est améliorée.", Visibility.Private, hero.PlayerId);
                         break;
@@ -272,6 +311,12 @@ namespace Deck.Rules
                 return;
             }
             NodeIndex++;
+            if (_map[NodeIndex].Count > 1)
+            {
+                StartPathChoice();
+                return;
+            }
+            _position = 0;
             EnterNode();
         }
 

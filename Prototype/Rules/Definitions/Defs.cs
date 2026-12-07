@@ -79,7 +79,7 @@ namespace Deck.Rules
         public List<string> StarterDeck = new List<string>();
     }
 
-    public enum NodeKind { Combat, Camp, Boss }
+    public enum NodeKind { Combat, Camp, Boss, Event }
 
     public enum ObjectiveKind { AllyDowned, TeamUnderHalf, BossLongFight, AllyTwoCurses, InnocentTwoVotes, CreatureDiesSameTurn, NobodyWatches, TraitorMostHealed }
 
@@ -97,11 +97,49 @@ namespace Deck.Rules
         public string EncounterId;
     }
 
+    public sealed class LayerDef
+    {
+        public int Width = 1;
+        public List<NodeDef> Options = new List<NodeDef>();
+    }
+
     public sealed class ChapterDef
     {
         public string Name;
         public int StrengthPercent = 100;
         public List<NodeDef> Nodes = new List<NodeDef>();
+        public List<LayerDef> Layers = new List<LayerDef>();
+    }
+
+    public enum RunEffectKind { Heal, LoseHp, GainMaxHp, LoseMaxHp, UpgradeRandomCard, AddRewardCard, ReplaceRandomCard, AddCurse, Clue, EveryoneLosesHp }
+
+    public sealed class RunEffect
+    {
+        public RunEffectKind Kind;
+        public int Amount;
+
+        public static RunEffect Of(RunEffectKind kind, int amount = 0) => new RunEffect { Kind = kind, Amount = amount };
+    }
+
+    public sealed class EventOption
+    {
+        public string Label;
+        public string Text;
+        public int ChancePercent = 100;
+        public List<RunEffect> Success = new List<RunEffect>();
+        public List<RunEffect> Failure = new List<RunEffect>();
+        public string SuccessText;
+        public string FailureText;
+        public bool TraitorOnly;
+        public string PublicText;
+    }
+
+    public sealed class EventDef
+    {
+        public string Id;
+        public string Title;
+        public string Text;
+        public List<EventOption> Options = new List<EventOption>();
     }
 
     public sealed class EncounterDef
@@ -131,7 +169,10 @@ namespace Deck.Rules
         public readonly Dictionary<string, List<string>> RewardPools = new Dictionary<string, List<string>>();
         public readonly List<ChapterDef> Chapters = new List<ChapterDef>();
         public readonly List<string> CurseIds = new List<string>();
+        public bool FixedHand;
         public readonly List<ObjectiveDef> Objectives = new List<ObjectiveDef>();
+        public readonly Dictionary<string, EventDef> Events = new Dictionary<string, EventDef>();
+        public Catalog Add(EventDef e) { Events[e.Id] = e; return this; }
         public Catalog Add(MonsterDef monster) { Monsters[monster.Id] = monster; return this; }
         public Catalog Add(ClassDef cls) { Classes[cls.Id] = cls; return this; }
         public Catalog Add(EncounterDef encounter) { Encounters[encounter.Id] = encounter; return this; }

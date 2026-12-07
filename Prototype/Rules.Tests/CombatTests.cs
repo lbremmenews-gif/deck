@@ -38,14 +38,14 @@ namespace Deck.Rules.Tests
         private static CardInstance Card(Hero hero, string id) => hero.Hand.First(c => c.Def.Id == id);
 
         [Fact]
-        public void StartDrawsFourCardsAndGivesThreeEnergy()
+        public void StartPutsTheWholeDeckInHandAndGivesThreeEnergy()
         {
             var combat = new Combat(Content(), 1);
             Hero hero = combat.AddHero(0, "guerrier");
             combat.Start("combat_1");
             Assert.Equal(Phase.PlayerTurn, combat.Phase);
             Assert.Equal(4, hero.Hand.Count);
-            Assert.Equal(5, hero.DrawPile.Count);
+            Assert.Empty(hero.DrawPile);
             Assert.Equal(3, hero.Energy);
             Assert.All(combat.Monsters, m => Assert.NotNull(m.Intent));
         }
@@ -233,14 +233,16 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void DiscardIsReshuffledWhenDrawPileRunsOut()
+        public void TheWholeDeckComesBackInHandEveryTurn()
         {
             var combat = new Combat(Content(), 9);
             Hero hero = combat.AddHero(0, "guerrier");
             combat.Start("mur");
+            combat.Play(0, hero.Hand.First(c => c.Def.Id == "taille").Id, combat.Monsters[0].Id);
             for (int i = 0; i < 4; i++) combat.EndTurn(0);
             Assert.Equal(4, hero.Hand.Count);
-            Assert.Equal(9, hero.Hand.Count + hero.DrawPile.Count + hero.DiscardPile.Count);
+            Assert.Empty(hero.DrawPile);
+            Assert.Empty(hero.DiscardPile);
         }
 
         [Fact]

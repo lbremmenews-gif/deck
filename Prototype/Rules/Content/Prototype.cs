@@ -6,7 +6,7 @@ namespace Deck.Rules
     {
         public static Catalog Build()
         {
-            var c = new Catalog();
+            var c = new Catalog { FixedHand = true };
             AddWarrior(c);
             AddJester(c);
             AddPriest(c);
@@ -15,6 +15,7 @@ namespace Deck.Rules
             AddRewards(c);
             AddMonsters(c);
             AddChapters(c);
+            AddEvents(c);
             AddObjectives(c);
             return c;
         }
@@ -24,7 +25,7 @@ namespace Deck.Rules
             c.Objectives.Add(new ObjectiveDef { Id = "allie_a_terre", Kind = ObjectiveKind.AllyDowned, Points = 2, Text = "un allié tombe à 0 PV pendant un combat" });
             c.Objectives.Add(new ObjectiveDef { Id = "equipe_affaiblie", Kind = ObjectiveKind.TeamUnderHalf, Points = 2, Text = "l'équipe finit le chapitre sous 50 % de ses PV totaux" });
             c.Objectives.Add(new ObjectiveDef { Id = "boss_tenace", Kind = ObjectiveKind.BossLongFight, Points = 2, Text = "le boss survit au moins 6 tours" });
-            c.Objectives.Add(new ObjectiveDef { Id = "deux_maledictions", Kind = ObjectiveKind.AllyTwoCurses, Points = 2, Text = "un allié finit le chapitre avec 2 malédictions dans son deck" });
+            c.Objectives.Add(new ObjectiveDef { Id = "deux_maledictions", Kind = ObjectiveKind.AllyTwoCurses, Points = 2, Text = "un allié reçoit au moins 2 malédictions pendant le chapitre" });
             c.Objectives.Add(new ObjectiveDef { Id = "innocent_accuse", Kind = ObjectiveKind.InnocentTwoVotes, Points = 3, Text = "au vote, un innocent reçoit au moins 2 voix" });
             c.Objectives.Add(new ObjectiveDef { Id = "creature_ephemere", Kind = ObjectiveKind.CreatureDiesSameTurn, Points = 1, Text = "une créature alliée meurt le tour où elle est invoquée" });
             c.Objectives.Add(new ObjectiveDef { Id = "nuit_sans_veille", Kind = ObjectiveKind.NobodyWatches, Points = 1, Text = "personne ne choisit Veille au camp du chapitre" });
@@ -43,7 +44,7 @@ namespace Deck.Rules
                 new CreatureDef { Hp = 6, Attack = 3, MarkEvery = 1 }));
             c.Add(Equipment("masque_grimacant", "Masque grimaçant", "Sur un allié : chaque monstre qui l'attaque est marqué.", 1,
                 Triggered(TriggerKind.AfterAttacked, EffectDef.Of(EffectKind.Mark, 1, Selector.Attacker))));
-            c.RewardPools["bouffon"] = new List<string> { "tour_de_passe_passe", "pluie_de_grelots", "coup_bas", "bouffonnerie", "singe_savant", "masque_grimacant" };
+            c.RewardPools["bouffon"] = new List<string> { "tour_de_passe_passe", "pluie_de_grelots", "coup_bas", "bouffonnerie", "singe_savant", "masque_grimacant", "rat_de_poche", "grelots" };
 
             c.Add(Spell("sanctuaire", "Sanctuaire", "8 bouclier sur un allié et 3 sur soi.", 2, TargetKind.Ally,
                 EffectDef.Of(EffectKind.Block, 8), EffectDef.Of(EffectKind.Block, 3, Selector.Self)));
@@ -56,7 +57,7 @@ namespace Deck.Rules
                 Triggered(TriggerKind.TurnStart, EffectDef.Of(EffectKind.Heal, 2, Selector.Bearer))));
             c.Add(Reaction("martyre", "Martyre", "Sur un allié : quand il est attaqué ce tour, +8 bouclier.", 1, TargetKind.Ally,
                 Triggered(TriggerKind.Attacked, EffectDef.Of(EffectKind.Block, 8, Selector.Bearer))));
-            c.RewardPools["pretre"] = new List<string> { "sanctuaire", "grace", "jugement", "ange_gardien", "aureole", "martyre" };
+            c.RewardPools["pretre"] = new List<string> { "sanctuaire", "grace", "jugement", "ange_gardien", "aureole", "martyre", "egide", "cherubin", "chapelet" };
 
             c.Add(Spell("boule_de_feu", "Boule de feu", "7 dégâts à tous les ennemis.", 2, TargetKind.None, EffectDef.Of(EffectKind.Damage, 7, Selector.AllEnemies)));
             c.Add(Spell("chaine", "Chaîne", "3 fois : 4 dégâts à un ennemi au hasard.", 1, TargetKind.None,
@@ -69,7 +70,7 @@ namespace Deck.Rules
                 Triggered(TriggerKind.TurnStart, EffectDef.Of(EffectKind.Damage, 3, Selector.RandomEnemy)), TargetKind.Self));
             c.Add(Reaction("miroir", "Miroir", "Sur un allié : quand il est attaqué ce tour, 6 dégâts à l'attaquant.", 1, TargetKind.Ally,
                 Triggered(TriggerKind.AfterAttacked, EffectDef.Of(EffectKind.Damage, 6, Selector.Attacker))));
-            c.RewardPools["mage"] = new List<string> { "boule_de_feu", "chaine", "concentration", "golem_de_cendre", "orbe", "miroir" };
+            c.RewardPools["mage"] = new List<string> { "boule_de_feu", "chaine", "concentration", "golem_de_cendre", "orbe", "miroir", "baton_fele", "contre_sort" };
 
             c.Add(Spell("tourbillon", "Tourbillon", "7 dégâts à tous les ennemis.", 2, TargetKind.None, EffectDef.Of(EffectKind.Damage, 7, Selector.AllEnemies)));
             c.Add(Spell("cri_de_ralliement", "Cri de ralliement", "3 bouclier sur chaque héros.", 1, TargetKind.None, EffectDef.Of(EffectKind.Block, 3, Selector.AllHeroes)));
@@ -80,7 +81,7 @@ namespace Deck.Rules
                 Triggered(TriggerKind.TurnStart, EffectDef.Of(EffectKind.Block, 4, Selector.Bearer))));
             c.Add(Reaction("contre_attaque", "Contre-attaque", "Quand tu es attaqué ce tour : 8 dégâts à l'attaquant.", 0, TargetKind.Self,
                 Triggered(TriggerKind.AfterAttacked, EffectDef.Of(EffectKind.Damage, 8, Selector.Attacker))));
-            c.RewardPools["guerrier"] = new List<string> { "tourbillon", "cri_de_ralliement", "execution", "ours_de_combat", "cuirasse", "contre_attaque" };
+            c.RewardPools["guerrier"] = new List<string> { "tourbillon", "cri_de_ralliement", "execution", "ours_de_combat", "cuirasse", "contre_attaque", "fracas", "brassard", "riposte" };
         }
 
         private static void AddChapters(Catalog c)
@@ -88,23 +89,132 @@ namespace Deck.Rules
             c.Chapters.Add(new ChapterDef
             {
                 Name = "Le Seuil", StrengthPercent = 100,
-                Nodes = new List<NodeDef>
+                Layers = new List<LayerDef>
                 {
-                    new NodeDef { Kind = NodeKind.Combat, EncounterId = "combat_1" },
-                    new NodeDef { Kind = NodeKind.Combat, EncounterId = "combat_2_ombre" },
-                    new NodeDef { Kind = NodeKind.Camp },
-                    new NodeDef { Kind = NodeKind.Boss, EncounterId = "boss_1" }
+                    Layer(1, Combat("combat_1")),
+                    Layer(2, Combat("combat_2_ombre"), Event()),
+                    Layer(1, new NodeDef { Kind = NodeKind.Camp }),
+                    Layer(1, new NodeDef { Kind = NodeKind.Boss, EncounterId = "boss_1" })
                 }
             });
             c.Chapters.Add(new ChapterDef
             {
                 Name = "La Fosse", StrengthPercent = 105,
-                Nodes = new List<NodeDef>
+                Layers = new List<LayerDef>
                 {
-                    new NodeDef { Kind = NodeKind.Combat, EncounterId = "combat_2" },
-                    new NodeDef { Kind = NodeKind.Combat, EncounterId = "combat_1_ombre" },
-                    new NodeDef { Kind = NodeKind.Camp },
-                    new NodeDef { Kind = NodeKind.Boss, EncounterId = "boss_1" }
+                    Layer(1, Combat("combat_2")),
+                    Layer(2, Combat("combat_1_ombre"), Event()),
+                    Layer(1, new NodeDef { Kind = NodeKind.Camp }),
+                    Layer(1, new NodeDef { Kind = NodeKind.Boss, EncounterId = "boss_1" })
+                }
+            });
+        }
+
+        private static LayerDef Layer(int width, params NodeDef[] options)
+        {
+            return new LayerDef { Width = width, Options = new List<NodeDef>(options) };
+        }
+
+        private static NodeDef Combat(string encounterId) => new NodeDef { Kind = NodeKind.Combat, EncounterId = encounterId };
+
+        private static NodeDef Event() => new NodeDef { Kind = NodeKind.Event };
+
+        private static void AddEvents(Catalog c)
+        {
+            c.Add(new EventDef
+            {
+                Id = "roue", Title = "La Roue qui bégaie",
+                Text = "Une roue de foire grince au milieu du chemin. Chaque rayon se termine par une dent.",
+                Options = new List<EventOption>
+                {
+                    new EventOption
+                    {
+                        Label = "Tourner la roue", Text = "une chance sur deux d'améliorer une carte, sinon perdre 6 PV", ChancePercent = 50,
+                        Success = { RunEffect.Of(RunEffectKind.UpgradeRandomCard) }, SuccessText = "La roue s'arrête sur une dent dorée",
+                        Failure = { RunEffect.Of(RunEffectKind.LoseHp, 6) }, FailureText = "La roue te mord"
+                    },
+                    new EventOption { Label = "Passer son chemin", Text = "rien ne se passe", SuccessText = "Tu passes ton chemin" }
+                }
+            });
+            c.Add(new EventDef
+            {
+                Id = "puits", Title = "Le Puits aux dents",
+                Text = "Un puits sourit de toutes ses dents et réclame une offrande.",
+                Options = new List<EventOption>
+                {
+                    new EventOption
+                    {
+                        Label = "Offrir du sang", Text = "perdre 7 PV pour améliorer une carte au hasard",
+                        Success = { RunEffect.Of(RunEffectKind.LoseHp, 7), RunEffect.Of(RunEffectKind.UpgradeRandomCard) }, SuccessText = "Le puits se lèche les lèvres"
+                    },
+                    new EventOption { Label = "Cracher dedans", Text = "rien ne se passe", SuccessText = "Le puits fait la moue" },
+                    new EventOption
+                    {
+                        Label = "Empoisonner le puits", Text = "tout le monde perd 4 PV, sans savoir qui", TraitorOnly = true,
+                        Success = { RunEffect.Of(RunEffectKind.EveryoneLosesHp, 4) }, SuccessText = "Tu verses ta fiole en souriant",
+                        PublicText = "Quelqu'un a empoisonné le puits : tout le monde perd 4 PV."
+                    }
+                }
+            });
+            c.Add(new EventDef
+            {
+                Id = "marchand", Title = "Le Marchand sans visage",
+                Text = "Il échange tout contre tout, sans jamais regarder ce qu'on lui tend.",
+                Options = new List<EventOption>
+                {
+                    new EventOption
+                    {
+                        Label = "Échanger", Text = "une de tes cartes au hasard devient une nouvelle carte",
+                        Success = { RunEffect.Of(RunEffectKind.ReplaceRandomCard) }, SuccessText = "Le marchand te rend autre chose"
+                    },
+                    new EventOption { Label = "Refuser", Text = "rien ne se passe", SuccessText = "Le marchand hausse ce qui lui sert d'épaules" }
+                }
+            });
+            c.Add(new EventDef
+            {
+                Id = "miroir", Title = "Le Miroir qui ment parfois",
+                Text = "Un miroir sur pattes montre ce que les autres cachent, contre un peu de toi.",
+                Options = new List<EventOption>
+                {
+                    new EventOption
+                    {
+                        Label = "Regarder", Text = "perdre 4 PV max pour recevoir un indice sur le traître",
+                        Success = { RunEffect.Of(RunEffectKind.LoseMaxHp, 4), RunEffect.Of(RunEffectKind.Clue) }, SuccessText = "Le miroir te chuchote quelque chose"
+                    },
+                    new EventOption
+                    {
+                        Label = "Le briser", Text = "récupérer 8 PV",
+                        Success = { RunEffect.Of(RunEffectKind.Heal, 8) }, SuccessText = "Les éclats chantent une berceuse"
+                    }
+                }
+            });
+            c.Add(new EventDef
+            {
+                Id = "fontaine", Title = "La Fontaine tiède",
+                Text = "Une fontaine pleure de l'eau tiède. Elle a l'air triste.",
+                Options = new List<EventOption>
+                {
+                    new EventOption { Label = "Boire", Text = "récupérer 12 PV", Success = { RunEffect.Of(RunEffectKind.Heal, 12) }, SuccessText = "L'eau a un goût de larmes" },
+                    new EventOption
+                    {
+                        Label = "Se baigner", Text = "60 % de chances de gagner 6 PV max, sinon une malédiction rejoint ton deck", ChancePercent = 60,
+                        Success = { RunEffect.Of(RunEffectKind.GainMaxHp, 6) }, SuccessText = "Tu ressors plus solide",
+                        Failure = { RunEffect.Of(RunEffectKind.AddCurse) }, FailureText = "Quelque chose s'accroche à toi dans l'eau"
+                    }
+                }
+            });
+            c.Add(new EventDef
+            {
+                Id = "pendu", Title = "Le Pendu à l'envers",
+                Text = "Un homme pendu par les pieds propose de te prêter sa patience.",
+                Options = new List<EventOption>
+                {
+                    new EventOption
+                    {
+                        Label = "Accepter", Text = "gagner 8 PV max mais perdre 8 PV",
+                        Success = { RunEffect.Of(RunEffectKind.GainMaxHp, 8), RunEffect.Of(RunEffectKind.LoseHp, 8) }, SuccessText = "Le sang te monte à la tête"
+                    },
+                    new EventOption { Label = "Le laisser se balancer", Text = "rien ne se passe", SuccessText = "Il continue de se balancer" }
                 }
             });
         }
@@ -123,7 +233,7 @@ namespace Deck.Rules
                 Triggered(TriggerKind.Attacked, EffectDef.Of(EffectKind.Block, 3, Selector.Bearer))));
             c.Add(Reaction("riposte", "Riposte", "Quand tu es attaqué ce tour : 5 dégâts à l'attaquant.", 1, TargetKind.Self,
                 Triggered(TriggerKind.AfterAttacked, EffectDef.Of(EffectKind.Damage, 5, Selector.Attacker))));
-            c.Add(Class("guerrier", "Guerrier", 60, "taille", "taille", "bouclier", "bouclier", "defi", "fracas", "chien_de_guerre", "brassard", "riposte"));
+            c.Add(Class("guerrier", "Guerrier", 60, "taille", "bouclier", "defi", "chien_de_guerre"));
         }
 
         private static void AddJester(Catalog c)
@@ -139,7 +249,7 @@ namespace Deck.Rules
             c.Add(Equipment("grelots", "Grelots", "Sur soi : ta première carte de dégâts de chaque tour pose 1 Marque.", 1, grelots, TargetKind.Self));
             c.Add(Reaction("croc_en_jambe", "Croc-en-jambe", "Sur un allié : quand il est attaqué ce tour, +4 bouclier et Marque sur l'attaquant.", 1, TargetKind.Ally,
                 Triggered(TriggerKind.Attacked, EffectDef.Of(EffectKind.Block, 4, Selector.Bearer), EffectDef.Of(EffectKind.Mark, 1, Selector.Attacker))));
-            c.Add(Class("bouffon", "Bouffon", 40, "pichenette", "pichenette", "pichenette", "esquive", "esquive", "marque_du_fou", "rat_de_poche", "grelots", "croc_en_jambe"));
+            c.Add(Class("bouffon", "Bouffon", 40, "pichenette", "marque_du_fou", "esquive", "croc_en_jambe"));
         }
 
         private static void AddPriest(Catalog c)
@@ -155,7 +265,7 @@ namespace Deck.Rules
             var intercession = Triggered(TriggerKind.AfterAttacked, EffectDef.Of(EffectKind.Heal, 5, Selector.Bearer));
             intercession.OnlyIfHpBelow = 10;
             c.Add(Reaction("intercession", "Intercession", "Sur un allié : s'il passe sous 10 PV ce tour, il récupère 5 PV.", 0, TargetKind.Ally, intercession));
-            c.Add(Class("pretre", "Prêtre", 40, "frappe_sainte", "frappe_sainte", "priere", "priere", "egide", "benediction", "cherubin", "chapelet", "intercession"));
+            c.Add(Class("pretre", "Prêtre", 40, "frappe_sainte", "priere", "benediction", "intercession"));
         }
 
         private static void AddMage(Catalog c)
@@ -170,12 +280,16 @@ namespace Deck.Rules
                 Triggered(TriggerKind.TurnStart, EffectDef.Of(EffectKind.SpellDiscount, 1, Selector.Bearer)), TargetKind.Self));
             c.Add(Reaction("contre_sort", "Contre-sort", "Sur un allié : annule le prochain mauvais sort qui le vise.", 1, TargetKind.Ally,
                 null, EffectDef.Of(EffectKind.Ward, 1)));
-            c.Add(Class("mage", "Mage", 40, "etincelle", "etincelle", "garde", "garde", "detonation", "familier_de_verre", "baton_fele", "contre_sort", "etincelle"));
+            c.Add(Class("mage", "Mage", 40, "etincelle", "detonation", "garde", "familier_de_verre"));
         }
 
         private static void AddCurses(Catalog c)
         {
-            c.Add(new CardDef { Id = "doute", Name = "Doute", Text = "Malédiction. Injouable. Prend une place dans ta main.", Type = CardType.Curse });
+            c.Add(new CardDef
+            {
+                Id = "doute", Name = "Doute", Text = "Malédiction. Injouable. Quand tu la pioches, ton premier sort du tour coûte 1 de plus.", Type = CardType.Curse,
+                OnDraw = new List<EffectDef> { EffectDef.Of(EffectKind.SpellDiscount, -1, Selector.Self) }
+            });
             c.Add(new CardDef
             {
                 Id = "lourdeur", Name = "Lourdeur", Text = "Malédiction. Injouable. Si elle est encore en main en fin de tour, perds 2 PV.", Type = CardType.Curse,

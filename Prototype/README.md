@@ -8,11 +8,12 @@ Moteur de jeu complet en C# pur, sans dépendance à Unity ni au réseau. Il ser
   - `Definitions/` : les données (cartes, effets, monstres, classes, rencontres, chapitres, objectifs du traître, améliorations). Elles deviendront des ScriptableObjects.
   - `Runtime/Combat.cs` : combat simultané à 4, effets composables, créatures, équipements, réactions, marques, provocation, RNG avec graine.
   - `Runtime/Shadows.cs` : pouvoirs du traître (Murmure, Maléfice, Siphon, Faux pas) et monstre Ombre qui produit les mêmes effets, avec le même texte anonyme.
-  - `Runtime/Run.cs` : une partie de 2 chapitres (2 combats, camp secret, boss), récompenses, Forge, Veille.
+  - `Runtime/Run.cs` : une partie de 2 chapitres (combat, embranchement, camp secret, boss), butin qui remplace ou améliore une des 4 cartes, Forge (qui peut aussi brûler une malédiction), Veille.
+  - `Runtime/RunMap.cs` : la carte du chapitre à chemins (les joueurs votent à chaque embranchement, égalité tirée au sort) et les événements aléatoires (choix secret de chacun, options réservées au traître annoncées anonymement).
   - `Runtime/Game.cs` : le traître : tirage secret, objectifs cachés, corruption, vote, repenti, nouveau traître, révélation de fin.
-  - `Content/Prototype.cs` : le contenu (4 classes, 9 cartes de départ et 6 récompenses chacune, 3 malédictions, 5 monstres dont l'Ombre et un boss, 8 objectifs).
+  - `Content/Prototype.cs` : le contenu (4 classes avec un deck de 4 cartes toujours en main et 9 à 11 cartes de butin chacune, 3 malédictions, 5 monstres dont l'Ombre et un boss, 6 événements, 8 objectifs).
   - `Bots/` : bot au hasard, bot glouton, bot de partie (alliés et traître) pour tester et équilibrer.
-- `Rules.Tests/` : 61 tests xUnit.
+- `Rules.Tests/` : 66 tests xUnit.
 - `Sim/` : simulations en console.
 
 Chaque événement a une visibilité : public, privé (un seul joueur) ou hôte seul. `Combat.VisibleTo(events, joueur)` donne ce qu'un joueur a le droit de voir. Le rôle du traître, ses objectifs et l'auteur des sabotages ne sortent jamais de l'hôte avant l'écran de fin.
@@ -21,7 +22,9 @@ Chaque événement a une visibilité : public, privé (un seul joueur) ou hôte 
 
 | Réglage | Valeur |
 | --- | --- |
-| Main, énergie | 4 cartes, 3 énergies par tour |
+| Main, énergie | les 4 cartes du deck à chaque tour, 3 énergies par tour |
+| Butin après combat | 3 cartes proposées : en prendre une à la place d'une des 4, ou améliorer une des 4 |
+| Carte du chapitre | combat, puis choix entre un combat et un événement, camp, boss |
 | Monstres selon le nombre de joueurs | +70 % de PV et +30 % de dégâts par héros en plus |
 | Force des chapitres | 100 % puis 105 % |
 | Charges du traître | 3 par combat, 1 pouvoir par tour |
@@ -32,14 +35,16 @@ Chaque événement a une visibilité : public, privé (un seul joueur) ou hôte 
 
 ## Équilibrage simulé (4 joueurs, 500 parties)
 
-Sans traître, les bots gloutons gagnent 99 % des parties : le danger vient du traître. Avec un traître bot, le résultat dépend du « flair » des alliés au vote (probabilité de voter pour le vrai traître) :
+Sans traître, les bots gloutons gagnent presque toutes les parties : le danger vient du traître. Avec un traître bot, le résultat dépend du « flair » des alliés au vote (probabilité de voter pour le vrai traître) :
 
 | Flair des alliés | Traître gagne | Démasqué au 1er vote |
 | --- | --- | --- |
-| 20 % | 89 % | 9 % |
-| 40 % | 75 % | 21 % |
-| 60 % | 55 % | 39 % |
-| 80 % | 35 % | 64 % |
+| 20 % | 85 % | 8 % |
+| 40 % | 69 % | 18 % |
+| 60 % | 48 % | 38 % |
+| 80 % | 23 % | 67 % |
+
+Les cartes à pouvoirs avec recharge, leurs passifs et la boutique de greffes sont conçus à part (voir `Docs/COMBAT.md` quand il sera ajouté) et remplaceront le système d'énergie actuel.
 
 Les bots ne jouent pas comme des humains : ces chiffres servent à vérifier que mieux déduire fait gagner, pas à fixer l'équilibrage final. Le playtest décidera.
 
