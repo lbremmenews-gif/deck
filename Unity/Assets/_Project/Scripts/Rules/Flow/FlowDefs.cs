@@ -347,6 +347,17 @@ namespace Deck.Rules.Flow
         public int votedCount;
     }
 
+    /// <summary>Une distinction de fin de partie : « La main lourde : J2, 412 dégâts ».</summary>
+    [Serializable]
+    public sealed class AwardV
+    {
+        public string key = "";           // main_lourde, coup_du_siecle, moulin, dernier_mot, paillasson, pretre, meilleur_tour
+        public string title = "";
+        public int player = -1;           // -1 : toute la table
+        public string text = "";
+        public int amount;
+    }
+
     [Serializable]
     public sealed class OverV
     {
@@ -357,6 +368,7 @@ namespace Deck.Rules.Flow
         public int chaptersCleared;
         public int exorcisms;
         public int wrongVerdicts;
+        public List<AwardV> awards = new List<AwardV>();   // distinctions de fin de partie, les mêmes pour tous
     }
 
     [Serializable]

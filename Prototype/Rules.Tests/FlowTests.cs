@@ -62,6 +62,20 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void La_fin_de_partie_distribue_les_memes_distinctions_a_tous()
+        {
+            ArcanaGame g = NewGame(23, FlowOptions.Short());
+            PlayOut(g, 23);
+            FlowView a = g.ViewFor(0), b = g.ViewFor(3);
+            Assert.NotEmpty(a.over.awards);
+            Assert.Contains(a.over.awards, x => x.key == "main_lourde");
+            Assert.Equal(a.over.awards.Select(x => x.key + x.text), b.over.awards.Select(x => x.key + x.text));
+            foreach (AwardV x in a.over.awards)
+                foreach (string mot in new[] { "humain", "homme", "femme", "gens" })
+                    Assert.DoesNotContain(mot, (x.title + " " + x.text).ToLowerInvariant());
+        }
+
+        [Fact]
         public void Partie_courte_va_au_bout()
         {
             for (ulong seed = 1; seed <= 25; seed++)

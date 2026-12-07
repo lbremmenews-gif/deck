@@ -77,3 +77,10 @@ Vote (événement à noms et tribunal ; fond `Art/Decors/fond_vote.png`) :
 - ne nommer personne : `fente` (1726, 560, 264 x 284), « FICHE BLANCHE » au tribunal, « RIEN À DÉCLARER » ailleurs ;
 - en bas : « Bulletins : n / 4 » (960, 900) et quatre `bulletin_petit_pose` ou `bulletin_petit_attente` (880 + 54 i, 962).
 - Événements à choix sans nom : mêmes fond, carte du lieu et panneau ; chaque choix est une grande fiche crème (largeur 380, hauteur 300) posée sur la table, avec titre, une ligne d'effet et les bulletins déjà posés dessus si le vote est public.
+
+Fin de partie (maquette `ArtDirection/ecrans-hotel-vote/maquette_fin.png`, fond `fond_vote.png`) :
+- petit titre rouge (960, 122), grand titre 60 px (960, 182), phrase (960, 246) ;
+- à gauche la carte animée de celui qui portait Melchisédech (275, 576, 330 x 516), penchée de 2 degrés ; elle arrive de dos, se retourne, puis `tampon_ordonne` (380 x 110, penché de 11 degrés) s'abat dessus ; dessous sa ligne (flow.over.awards, clé « pretre ») en rouge ;
+- les distinctions (flow.over.awards, sauf « pretre » et « meilleur_tour ») : une colonne tous les 250 px à partir de x 640 ; `cocarde` (·, 380, 130 x 170) avec le picto dedans (main_lourde = epee, coup_du_siecle = eclair, moulin = etoile, dernier_mot = crane, paillasson = coeur), titre 17 px (·, 478), carte animée du joueur (largeur 132, centre y 609), le nombre en rouge 44 px (·, 752), la légende 17 px (·, 796) ;
+- `ruban_titre` étiré (1140, 916, 1040 x 64) : picto couronne, « LE MEILLEUR TOUR », texte de la clé « meilleur_tour » ;
+- boutons REJOUER (jaune, 1530, 1015, 300 x 70) et MENU (crème, 1790, 1015, 180 x 70) ; en gris : chapitres franchis, délivrances, erreurs du tribunal.

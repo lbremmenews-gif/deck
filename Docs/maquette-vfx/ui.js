@@ -666,6 +666,35 @@
     text(ctx, 'Bulletins : 3 / 4', 960, 900, 24, {}); for (let i = 0; i < 4; i++) { ctx.save(); ctx.translate(880 + i * 54, 962); ctx.rotate((i - 1.5) * 0.08); K.shape(ctx, K.rnd(560 + i), [[-20, -14], [20, -14], [20, 14], [-20, 14]], i < 3 ? CREAM : '#cfc4a8', 3.5); ctx.restore(); }
   };
 
+  // ---------- maquette : fin de partie, avec les distinctions ----------
+  window.drawOverMock = function (ctx, paperImg) {
+    const r = K.rnd(571);
+    if (paperImg) ctx.drawImage(paperImg, 0, 0, 1920, 1080);
+    ctx.save(); ctx.globalAlpha = 0.5; K.shape(ctx, r, [[-10, 866], [1930, 860], [1930, 1090], [-10, 1090]], '#b9ac8f', 5); ctx.restore();
+    bannerMock(ctx, r, 'CHAPITRE 6  ·  SALEM', 'FIN');
+    text(ctx, 'MELCHISÉDECH L\'EMPORTE', 960, 122, 24, { color: RED, spacing: 5 });
+    text(ctx, 'PRÊTRE POUR TOUJOURS', 960, 182, 60, { spacing: 6 });
+    text(ctx, 'Les Restes sont tombés. Le Serpent portait Melchisédech. Il s\'assoit. Le pain est servi.', 960, 246, 24, { plain: 1 });
+    // celui qui portait Melchisédech : sa carte, frappée d'un tampon
+    putCard(ctx, 'serpent', 110, 318, 330, -0.03);
+    ctx.save(); ctx.translate(275, 600); ctx.rotate(-0.2); K.shape(ctx, r, [[-170, -40], [170, -40], [170, 40], [-170, 40]], null, 6); ctx.globalAlpha = 0.9; K.shape(ctx, r, [[-164, -34], [164, -34], [164, 34], [-164, 34]], RED, 0); ctx.globalAlpha = 1; text(ctx, 'L\'ORDONNÉ', 0, 2, 40, { color: CREAM, spacing: 5 }); ctx.restore();
+    text(ctx, 'Dîme à 24, jamais pris.', 275, 880, 22, { plain: 1, color: RED });
+    // les distinctions : une cocarde, un titre, la carte du joueur, un chiffre
+    const aw = [['epee', 'LA MAIN LOURDE', 'crapaud', '412', 'dégâts en tout'], ['eclair', 'LE COUP DU SIÈCLE', 'rat', '47', 'd\'un seul geste'], ['etoile', 'LE MOULIN', 'rat', '×9', 'cartes dans le même tour'], ['crane', 'LE DERNIER MOT', 'hibou', '7', 'anges achevés'], ['coeur', 'LE PAILLASSON', 'crapaud', '128', 'PV laissés aux anges']];
+    aw.forEach((a, i) => { const x = 640 + i * 250, rr = K.rnd(580 + i);
+      // les rubans de la cocarde
+      K.shape(ctx, rr, [[x - 30, 378], [x - 6, 378], [x - 14, 446], [x - 26, 432], [x - 40, 444]], RED, 4); K.shape(ctx, rr, [[x + 6, 378], [x + 30, 378], [x + 40, 444], [x + 26, 432], [x + 14, 446]], BLUE, 4);
+      K.blob(ctx, rr, x, 356, 50, 50, YELLOW, 5); K.blob(ctx, rr, x, 356, 36, 36, CREAM, 4); glyph(ctx, a[0], x, 356, 0.55, 590 + i);
+      text(ctx, a[1], x, 478, 17, {});
+      putCard(ctx, a[2], x - 66, 506, 132, (i - 2) * 0.012);
+      text(ctx, a[3], x, 752, 44, { color: RED }); text(ctx, a[4], x, 796, 17, { plain: 1 }); });
+    // la table
+    K.shape(ctx, r, [[620, 884], [1660, 884], [1630, 916], [1660, 948], [620, 948], [650, 916]], CREAM, 5);
+    glyph(ctx, 'couronne', 690, 916, 0.42, 601); text(ctx, 'LE MEILLEUR TOUR', 890, 917, 22, { spacing: 3 }); text(ctx, 'la table : 86 dégâts en un seul tour', 1300, 917, 21, { plain: 1 });
+    window.inkUI.button(ctx, 1380, 980, 300, 70, 'REJOUER', YELLOW, 161); window.inkUI.button(ctx, 1700, 980, 180, 70, 'MENU', CREAM, 162);
+    text(ctx, 'Chapitres franchis : 5   ·   Délivrances : 0   ·   Erreurs du tribunal : 1', 760, 1016, 19, { plain: 1, color: '#6f6559' });
+  };
+
   // ---------- maquette : carte du chapitre ----------
   window.drawMapMock = function (ctx, paperImg, time, place) {
     const CH = { echelle: ['1', 'L\'ÉCHELLE', 'LA FABRIQUE DE NUAGES'], firmament: ['2', 'LE FIRMAMENT', 'LE MUR DE GLACE'], jardin: ['3', 'LE JARDIN', 'AGARTHA'], mer: ['4', 'LA MER DE VERRE', 'LE TRIANGLE'], cite: ['5', 'LA CITÉ AUX DOUZE PORTES', 'LA TREIZIÈME PORTE'], salem: ['6', 'SALEM', 'LE HANGAR'] }[place || 'echelle'];
