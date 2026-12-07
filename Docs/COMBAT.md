@@ -277,7 +277,7 @@ Les robots les réussissent trois fois sur dix. Ils le poussent à des gestes qu
 
 Quand un achat fait effet, toute la table lit « Quelqu'un a payé la Dîme : … ». Elle sait donc que le possédé est riche et ce qu'il a choisi, pas qui il est. Chaque Sceau ne s'achète qu'une fois.
 
-Le choix est réel. En simulation, tout dépenser en Sceaux donne 35 % de victoires à la table ; tout dépenser pour renforcer les anges, 49 % ; un mélange, 47 %.
+Le choix est réel. En simulation, tout dépenser en Sceaux donne 40 % de victoires à la table ; tout dépenser pour renforcer les anges, 57 % ; un mélange, 53 %.
 
 ## 11. Le combat final : Melchisédech, joué par le possédé
 
@@ -531,28 +531,28 @@ Les PV et les dégâts baissent quand on est moins de quatre (72 % des PV à tro
 
 | Table | Parties gagnées par la table |
 |---|---|
-| 4 joueurs, pas de possédé (Melchisédech joué par le jeu) | 76 % |
-| 4 joueurs, un possédé, tribunal à chaque hôtel | 47 % |
-| 3 joueurs, pas de possédé | 76 % |
-| 2 joueurs, pas de possédé | 39 % (à adoucir) |
+| 4 joueurs, pas de possédé (Melchisédech joué par le jeu) | 74 % |
+| 4 joueurs, un possédé, tribunal à chaque hôtel | 53 % |
+| 3 joueurs, pas de possédé | 78 % |
+| 2 joueurs, pas de possédé | 41 % (à adoucir) |
 
-Avec un possédé, la table arrive au combat final 77 fois sur 100 et le gagne 60 fois sur 100. Un combat normal dure 5 tours, l'élite 7, Gabriel 9, le combat final 9.
+Avec un possédé, la table arrive au combat final 78 fois sur 100 et le gagne 68 fois sur 100. La cible est une partie sur deux pour chaque camp : en dessous, la table se décourage ; au-dessus, le possédé n'a plus de raison d'y croire. Un combat normal dure 5 tours, l'élite 7, Gabriel 9, le combat final 9.
 
 **Partie complète** (six chapitres ; par chapitre : deux combats, un repos, l'élite, le Carole Hotel avec tribunal, le boss), 500 parties :
 
 | Table | Parties gagnées par la table |
 |---|---|
 | 4 joueurs, pas de possédé | 93 % |
-| 4 joueurs, un possédé | 39 % (combat final gagné 53 fois sur 100) |
+| 4 joueurs, un possédé | 46 % (combat final gagné 63 fois sur 100) |
 
 Ces chiffres dépendent du nombre de repos : avec un seul repos par chapitre, la table sans possédé ne gagne plus que 29 fois sur 100. Si la carte du chapitre change, il faut re-régler les tables `ChapterHp` et `ChapterDamage`.
 
 Ce qui reste à régler :
-- Les possédés ne se valent pas. Quand c'est le Rat qui est possédé, la table ne gagne que 12 fois sur 100 : sans lui au combat final, il lui manque son meilleur frappeur. Crapaud 25 %, Hibou 32 %, Serpent 37 %.
+- Les possédés se valent à peu près, grâce à un réglage : au combat final, la table joue sans la classe du possédé, et sans le Rat il lui manque son meilleur frappeur. Melchisédech a donc 22 % de PV en moins quand c'est le Rat qui le tient (`FinalHostHpPercent`). Possédé fixe et jamais démasqué, la table gagne : Crapaud 31 %, Rat 29 %, Hibou 37 %, Serpent 40 %.
 - Les robots votent mal au tribunal (un tiers de condamnations d'innocents dans la partie longue). Des joueurs feront mieux, ce qui aidera la table.
 - La partie à deux joueurs est trop dure.
 
-Pour relancer : `dotnet run --project Prototype/Sim -- arcanes tout 1000` (partie courte) ou `arcanes chapitres 500` (partie complète). Variables : `BUY` (sceaux, anges, mix, rien) pour la stratégie d'achat du possédé, `CHHP` et `CHDMG` pour la difficulté des chapitres, `FHP` et `FDMG` pour le combat final.
+Pour relancer : `dotnet run --project Prototype/Sim -- arcanes tout 1000` (partie courte) ou `arcanes chapitres 500` (partie complète). Variables : `BUY` (sceaux, anges, mix, rien) pour la stratégie d'achat du possédé, `CHHP` et `CHDMG` pour la difficulté des chapitres, `FHP` et `FDMG` pour le combat final, `HOST` (quatre valeurs : crapaud, rat, hibou, serpent) pour les PV de Melchisédech selon la classe de son hôte.
 
 ## 17. Pour brancher le jeu (fil Unity)
 
