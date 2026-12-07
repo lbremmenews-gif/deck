@@ -115,7 +115,7 @@ const SFX = {
 // l'enchaînement du joueur en train de jouer : nombre de cartes et dégâts du tour
 function comboShow(bump) {
   const e = $('#combo'), k = G.combo; if (!e) return; if (!k || k.who < 0 || (k.n < 2 && k.dmg < 20)) { e.className = ''; return; }
-  const [x, y] = center(k.who); e.style.left = x + 'px'; e.style.top = y - 104 + 'px';
+  const [x, y] = center(k.who); e.style.left = x + 'px'; e.style.top = y + 76 + 'px';
   e.innerHTML = (k.n >= 2 ? '<b>×' + k.n + '</b>' : '') + (k.dmg ? '<span>' + k.dmg + ' dégâts</span>' : '');
   e.className = 'on' + (k.n >= 8 || k.dmg >= 100 ? ' c3' : k.n >= 5 || k.dmg >= 50 ? ' c2' : ''); if (bump) { e.classList.remove('bump'); void e.offsetWidth; e.classList.add('bump'); }
 }
