@@ -1,7 +1,7 @@
 # Melchisedec : les textes du jeu
 
 > La distillation de [LORE.md](LORE.md) : des textes prêts à poser dans le jeu.
-> Les textes du camp sont dans [CAROLE_HOTEL.md](CAROLE_HOTEL.md).
+> Les textes du camp sont dans [CAROLE_HOTEL.md](CAROLE_HOTEL.md). Les cartons des six chapitres et les textes des zones secrètes sont dans [LORE_CHAPITRES.md](LORE_CHAPITRES.md).
 > État au 2026-12-07 : le combat est passé à un vrai deck (pioche, main, défausse). Les textes des 112 cartes, des mentions et des malédictions sont dans [LORE_CARTES.md](LORE_CARTES.md), écrits sur la liste de `Docs/COMBAT.md`.
 
 ## Règles d'écriture
@@ -76,6 +76,7 @@ Les trois premiers cartons sont la formule officielle (Hébreux 7:3). Le deuxiè
 - Promesse tenue : pas une goutte.
 - Veuillez rester triés.
 - Environ une demi-heure.
+- Vous n'êtes pas au septième ciel. Il n'y en a que six d'ouverts.
 - La Terre est plate. Elle est même lignée.
 - Ne jugez point. Votez quand même.
 - Les vêtements ne sont pas à votre taille. C'est normal.
@@ -184,7 +185,10 @@ Ennemis proposés (LORE.md, section 5) :
 | Le Delta | Un triangle, un œil. Ils en avaient un dessin sur leurs billets. Ils trouvaient ça joli. |
 | XII · Le Pendu | Il a dit ce qu'il a vu. On l'a rangé dans ce sens-là pour que ça ne se lise pas. |
 | XVIII · La Lune | Ment sur tout, y compris sur elle-même. |
-| XV · Le Diable | Il ne vous veut aucun mal. Il veut que ce soit consigné. |
+| VIII · La Justice | Il ne vous veut aucun mal. Il veut que ce soit consigné. |
+| VI · L'Amoureux | Il vise toujours le même endroit. Il n'y a plus personne à cet endroit. Il est très patient. |
+| II · La Papesse | Elle lit. Elle ne lève pas la tête. Vous n'êtes pas sur la page. |
+| La Tablée | Ils ont servi. Ils se poussent pour vous faire de la place. |
 | XVI · La Maison Dieu | C'est ici la porte des cieux. Elle s'ouvre vers l'extérieur, et de haut. |
 
 ### Répliques en combat
@@ -213,7 +217,7 @@ Ennemis proposés (LORE.md, section 5) :
 - « Je ne vous regarde pas. »
 - Quand le décor tombe : « Bon. D'accord. »
 
-**Le Diable** :
+**La Justice** (l'Accusateur) :
 
 - « Je ne suis pas contre vous. Je suis au dossier. »
 - « Signe ici. Tu gardes tes cartes, je garde ton nom. Tu ne t'en servais pas. »
@@ -436,7 +440,7 @@ Les effets sont exprimés avec ceux du moteur des événements (soin, perte de P
 - Bulletin du possédé, Le renverser : compte comme *L'ouvrir*. En plus, tout le monde reçoit une malédiction. Texte public : « Quelqu'un a tout fait tomber. Ça ne bat plus. »
 - Pourquoi secret : ouvrir est un vrai bon choix qui coûte. Le possédé s'y cache.
 
-**16. ◆◆ Le Pressoir** · à l'unanimité (chapitre III seulement, une fois par partie)
+**16. ◆◆ Le Pressoir** · à l'unanimité (devant les portes de la Cité seulement, une fois par partie)
 *Une cuve de pierre, large comme une place. Des chérubins la foulent en rond, pieds nus, en chantant. Ça leur monte aux chevilles. Ça sent le raisin, presque. Un gobelet est posé sur le bord, pour les visiteurs.*
 - Boire, si les quatre le veulent : tout le monde récupère tous ses PV et gagne un souvenir. « C'est du vin. C'est du très bon vin. Quelqu'un, dans le vin, se souvient d'une plage. »
 - Sinon, on passe : rien. « Un chérubin vous tend quand même le gobelet. Il insiste gentiment. Il ne comprend pas. »
@@ -525,7 +529,7 @@ Les fragments les plus durs. Chacun se débloque une seule fois, après une cond
 | La bouilloire | Première victoire | Elle a sifflé jusqu'à ce qu'il n'y ait plus d'eau. Personne n'est venu. Dans la pièce d'à côté, la télévision a continué d'expliquer la météo du lendemain. |
 | Le tri | Dix parties | Ça ne s'est pas fait d'un coup. Ils ont pris un par un, en regardant bien. Ça a duré une demi-heure pour tout le monde. Une demi-heure chacun. |
 | La gamelle | Avoir choisi « manger » à l'événement | Il y avait un chien. Il a attendu devant la porte. Puis il a attendu devant la gamelle. Puis quelque chose de petit et de sale est sorti de sous le canapé, avec ton odeur, et il n'a pas compris. |
-| Le grenier | Avoir battu le boss du chapitre III | Ils sont rangés par couleur. Les bleus avec les bleus. Personne ne leur a dit que c'était fini, alors ils regardent. |
+| Le grenier | Avoir battu la Justice, dans la Cité | Ils sont rangés par couleur. Les bleus avec les bleus. Personne ne leur a dit que c'était fini, alors ils regardent. |
 | Le moulin | Fin I obtenue | On ne moud pas les yeux. On moud ce qu'ils ont vu. Ça fait une farine très blanche. |
 | La moufle | Souvenir interdit du Rat | Elle est trop petite pour être à toi. Tu l'as depuis le début. Tu la changes de côté quand tu dors. |
 | Le drap | Fin III obtenue | Il s'est assis à côté d'elle le premier jour, il a essuyé ses habits, et il a dit une bénédiction. On l'a emmené le quarantième. Il a demandé si elle venait aussi. On lui a dit : ne crains point. |

@@ -37,11 +37,11 @@ Le nom s'écrit à l'américaine, sur une enseigne verticale au néon : **CAROLE
 
 Trois secrets dans six lettres :
 
-- **CAROLE est l'anagramme d'ORACLE.** Les lettres du néon tiennent mal. Au chapitre III, elles ont été raccrochées dans le désordre : ORACLE HOTEL. Un jeu de tarot, un oracle.
+- **CAROLE est l'anagramme d'ORACLE.** Les lettres du néon tiennent mal. Au troisième séjour, elles ont été raccrochées dans le désordre : ORACLE HOTEL. Un jeu de tarot, un oracle.
 - **Quand le C et le A grillent, il reste ROLE.** Quand le L de HOTEL grille aussi, on lit ROLE HOTE. Dans cet hôtel, chacun a un rôle, et l'un des hôtes n'est pas celui qu'il prétend.
 - Une *carole* est une ronde du Moyen Âge, celle des danses macabres, et un *carol* est un cantique chanté par les anges.
 
-États de l'enseigne par chapitre : I, CAROLE HOTEL · II, ROLE HOTE · III, ORACLE HOTEL · IV, toutes les lettres éteintes sauf le O, qui ressemble à un œil fermé.
+États de l'enseigne, de séjour en séjour : CAROLE HOTEL, puis ROLE HOTE, puis ORACLE HOTEL, et au dernier séjour toutes les lettres éteintes sauf le O, qui ressemble à un œil fermé.
 
 ---
 
@@ -70,14 +70,17 @@ Aspect : petite, voûtée, gilet de portier trop grand aux boutons dépareillés
 - Quand elle vend une clé : « Je ne regarde pas dans les chambres. Je n'ai pas dit que vous ne pouviez pas. »
 - Après la Chambre 14 : « Quelqu'un a ouvert les rideaux. Je sens le courant d'air. On nous a vus. »
 - Au départ : « Ces messieurs-dames nous quittent. La note est pour plus tard. Elle est toujours pour plus tard. »
-- Chapitre IV : « On a fait votre chambre. Je ne sais pas qui. »
+- Au dernier séjour : « On a fait votre chambre. Je ne sais pas qui. »
+- Avant le Jardin : « Si vous trouvez un puits sous une souche, dites que vous venez de ma part. »
+- Après Agartha, si la table a creusé : « Vous avez creusé. Je le sens à la terre. Je ne vous en veux pas. Je vous ai changé de chambre. »
+- Sur le palier de trop : « Ce palier n'est pas à moi. Je ne le balaie pas. Il est toujours propre. »
 - Au Serpent : « Vos gants, monsieur. Vous les aviez laissés la dernière fois. »
 - Au Rat, une seule fois par sauvegarde : « La 51, comme d'habitude ? »
 - ◆ « Le petit-déjeuner est servi. Ne me demandez pas par qui. Je n'ai jamais demandé non plus. »
 - ◆ « Si vous entendez battre dans le bureau, n'ouvrez pas le tiroir. Ils sont très bien où ils sont. »
 - ◆ « J'ai retrouvé ça sous le lit de la 208. C'est à l'un de vous, je crois. Ça a votre pointure. Enfin. Votre ancienne. »
 - ◆◆ À un héros suivi par son œil : « Vous êtes deux, ce soir ? Je ne compte qu'un lit. Il dormira dans le verre à dents. »
-- ◆◆ Une fois, au chapitre IV, sans raison : « Je me souviens de vous quatre. Vous aviez demandé à être réveillés à sept heures. Je suis montée. Il n'y avait plus que les pyjamas. »
+- ◆◆ Une fois, au dernier séjour, sans raison : « Je me souviens de vous quatre. Vous aviez demandé à être réveillés à sept heures. Je suis montée. Il n'y avait plus que les pyjamas. »
 
 ---
 
@@ -85,12 +88,15 @@ Aspect : petite, voûtée, gilet de portier trop grand aux boutons dépareillés
 
 Le même hôtel, de plus en plus haut, de plus en plus propre. La propreté n'est pas une bonne nouvelle : c'est le blanc du Paradis qui gagne.
 
-| Chapitre | Étage | État |
-|---|---|---|
-| I | Le hall | Délabré, chaleureux, encombré. Tableau des clefs complet sauf quatre. Chaussures alignées devant chaque porte, jamais ramassées. |
-| II | 7e | Humide : le Firmament goutte au plafond. Des seaux partout. |
-| III | 12e | Trop bien rangé. Quelqu'un a commencé à classer. Entre le 12e et le 14e, un palier de trop, sans porte. |
-| IV | 14e | Blanc, vide, parfait. Les draps sont tirés. Il n'y a plus de numéros sur les portes. |
+| Séjour | Après le ciel | Étage | État |
+|---|---|---|---|
+| 1 | L'Échelle | Le hall | Délabré, chaleureux, encombré. Tableau des clefs complet sauf quatre. Chaussures alignées devant chaque porte, jamais ramassées. |
+| 2 | Le Firmament | 7e | Humide : le Firmament goutte au plafond. Des seaux partout. |
+| 3 | Le Jardin | 9e | Du lierre est entré par les fenêtres. Il est taillé au carré. Quelqu'un passe, la nuit, avec un sécateur. |
+| 4 | La Mer de Verre | 12e | Trop bien rangé. Quelqu'un a commencé à classer. Entre le 12e et le 14e, un palier de trop, sans porte : c'est l'envers de la Treizième Porte. |
+| 5 | La Cité | 14e | Blanc, vide, parfait. Les draps sont tirés. Il n'y a plus de numéros sur les portes. |
+
+Si une partie ne compte que trois séjours, on garde le hall, le 7e et le 14e ; le palier de trop se place alors entre les deux derniers.
 
 **Il n'y a pas de treizième étage**, comme dans beaucoup d'hôtels. Le XIII est l'arcane sans nom, celui de Melchisédech.
 

@@ -2,7 +2,7 @@
 
 > Bible du lore caché. Document d'équipe, spoilers intégraux.
 > Tout ce qui est écrit ici est vrai dans l'univers du jeu. Presque rien ne doit être dit au joueur.
-> Documents liés : [LORE_TEXTES.md](LORE_TEXTES.md) (les textes prêts à poser dans le jeu), [LORE_CARTES.md](LORE_CARTES.md) (une phrase par carte du combat à deck) et [CAROLE_HOTEL.md](CAROLE_HOTEL.md) (le camp).
+> Documents liés : [LORE_CHAPITRES.md](LORE_CHAPITRES.md) (les six cieux et leurs zones secrètes), [LORE_TEXTES.md](LORE_TEXTES.md) (les textes prêts à poser dans le jeu), [LORE_CARTES.md](LORE_CARTES.md) (une phrase par carte du combat à deck) et [CAROLE_HOTEL.md](CAROLE_HOTEL.md) (le camp).
 > Validé par Loïc le 2026-12-07 (« partons sur ça »), avec une demande : plus dérangeant, parfois très dérangeant. La réponse est la section 1 bis. Le même jour, sur Melchisédech en enfant de trois ans : « fais le choix le plus dérangeant ». C'est donc l'enfant, et c'est la règle pour les arbitrages à venir, dans les limites écrites en 1 bis.
 > État au 2026-12-07 : aligné sur le bestiaire et le vocabulaire du fil du combat (le possédé, les Voix, le Colporteur) et sur la décision de Loïc de passer à un vrai deck (pioche, main, défausse). Le lore ne dépend d'aucune carte précise.
 
@@ -300,8 +300,11 @@ Chacun porte un indice. Les anges mettent les arcanes restés libres comme on me
 | Le Delta | (invention) | Un triangle avec un œil. | Voir section 8. |
 | XII · Le Pendu | (invention) | Un Veilleur pendu par un pied à un clou du ciel. | Il a dit ce qu'il a vu pendant le Tri. On l'a rangé à l'envers pour que ça ne se lise pas. Tout ce qu'il dit est vrai, et affiché tête en bas. |
 | XVIII · La Lune | Genèse 1:16 | Le « petit luminaire », accroché à la coupole. | C'est le projecteur de nuit des Veilleurs. Elle ment sur tout. Quand elle perd, le décor tombe : un disque plat au bout d'une perche, et derrière, un seul œil énorme. |
-| XV · Le Diable | Job 1 | L'Accusateur, derrière un pupitre. | Dans le livre de Job, c'est un fonctionnaire de la cour céleste, pas un rebelle. Il ne vous veut aucun mal : il veut que ce soit consigné. |
-| XVI · La Maison Dieu | Genèse 28:17 : « C'est ici la maison de Dieu, c'est ici la porte des cieux ! » | Une tour-portail foudroyée, d'où tombent deux robes vides. | Le nom de l'arcane est celui du Tarot de Marseille. |
+| VIII · La Justice | Job 1 | L'Accusateur, derrière un pupitre, avec la balance et l'épée de la carte. L'arcane XV, Le Diable, reste au Possédé, comme sur les cartes dessinées. | Dans le livre de Job, c'est un fonctionnaire de la cour céleste, pas un rebelle. Il ne vous veut aucun mal : il veut que ce soit consigné. |
+| XVI · La Maison Dieu | Genèse 28:17 : « C'est ici la maison de Dieu, c'est ici la porte des cieux ! » | Une tour-portail foudroyée, d'où tombent deux robes vides. En haut de l'Échelle. | Le nom de l'arcane est celui du Tarot de Marseille, et c'est la traduction de Béthel, le nom que Jacob donne au pied de l'échelle. |
+| VI · L'Amoureux | (invention) | L'archer ailé de la carte, seul dans le Jardin, qui vise encore l'endroit où se tenaient trois personnages. | Par terre, à cet endroit : trois feuilles de figuier. |
+| II · La Papesse | Apocalypse 20:12 | Une robe vide assise, le Livre de vie ouvert sur les genoux. Dans la Cité. | Elle tourne des pages de lignes rayées sans lever la tête. |
+| La Tablée | (invention) | Les possédés d'avant, assis à la table de Salem, sans bouche. | Ils se poussent pour vous faire de la place. |
 
 Le charbon de la direction artistique a lui aussi une source : un séraphin purifie le prophète avec une braise prise sur l'autel et dit « ton péché est expié » (Ésaïe 6:6-7). Le fusain du jeu est ce charbon. Les séraphins prononcent cette phrase en frappant.
 
@@ -354,16 +357,22 @@ Aucune règle ne change. Chacune reçoit un sens.
 
 ---
 
-## 7. Les quatre chapitres
+## 7. Les six cieux
 
-Les spécifications prévoient quatre chapitres, le prototype deux. Proposition de parcours ; les deux chapitres du prototype peuvent être le I et le IV.
+Demande de Loïc (2026-12-07) : chaque chapitre est un thème, nommé d'après une zone du Paradis prise dans la Bible, comme les cercles de l'Enfer chez Dante. Il a validé six chapitres, et demandé des zones secrètes tirées des théories du complot. Le détail (ambiance, habitants, fragments, textes d'écran, zones secrètes) est dans [LORE_CHAPITRES.md](LORE_CHAPITRES.md).
 
-| | Lieu | Ce qu'on voit | Ce que ça veut dire | Boss | Étage du Carole |
+Le principe : Dante range le Paradis par vertus. Ici, **chaque ciel est une vertu que personne n'a arrêtée à temps.**
+
+| | Ciel | La vertu | Ce qu'on voit | Boss | Zone secrète |
 |---|---|---|---|---|---|
-| I | **Les Marges** | La Terre d'après. Papier ligné, marge rouge à gauche, dessin dense. Blés mûrs avec des cercles. Vêtements à plat. | La Terre est plate : c'est une page. Tout y est encore écrit. | Gabriel aux Mille Yeux, XX (élite : l'Ophanim, X) | Hall |
-| II | **Le Firmament** | L'intérieur d'une coupole. Derrière la vitre, de l'eau immobile où flottent de vieilles choses. | « Les eaux d'en haut » (Genèse 1:7). L'eau du premier Déluge, rangée, inutilisable. | XVIII · La Lune | 7e |
-| III | **La Chancellerie** | Guichets, formulaires, registres aux lignes barrées. Des silos pleins de grains clos. | Le Tribunal et le Grenier. Les grains sont des yeux fermés. | XV · Le Diable (élite : XII · Le Pendu) | 12e |
-| IV | **Salem** | Une page presque blanche, quelques traits de construction au crayon. Une table mise. | Le haut de la page, entièrement gommé. Salem veut dire paix. | XIII · (sans nom) (élite : XVI · La Maison Dieu) | 14e |
+| I | **L'Échelle** (Genèse 28) | L'obéissance | La Terre d'après, sur une page lignée dont les lignes sont les barreaux. Blés, chaussures, vêtements à plat. | Gabriel aux Mille Yeux, XX | La Fabrique de Nuages |
+| II | **Le Firmament** (Genèse 1) | L'ordre | Une coupole, des étoiles clouées, et derrière la vitre l'eau du premier Déluge. | XVIII · La Lune | Le Mur de Glace |
+| III | **Le Jardin** (Genèse 2-3) | L'innocence | Un jardin trop bien tenu. Les premiers vêtements, les premiers noms, une épée de feu. | Le Vivant, XXI | Agartha |
+| IV | **La Mer de Verre** (Apocalypse 4 et 15) | La vigilance | Le plancher du ciel est une vitre. Le reflet des héros est debout. | Le Séraphin, XIV | Le Triangle |
+| V | **La Cité aux Douze Portes** (Apocalypse 21) | La pureté | Une ville pour des millions, vide. Guichets, registres, silos d'yeux fermés. | VIII · La Justice | La Treizième Porte |
+| VI | **Salem** (Genèse 14) | La paix | Le haut de la page, presque blanc. Une table mise, le Trône de dos. | XIII · (sans nom) | Le Hangar |
+
+Les anciens noms : Les Marges deviennent L'Échelle, La Chancellerie devient l'administration de la Cité. Le septième ciel n'est pas un chapitre : il est derrière le Trône, et on ne l'aperçoit que dans deux fins. Le prototype joue L'Échelle puis Salem.
 
 La blancheur croissante est un indice et une économie : plus on monte, moins il y a à dessiner.
 
@@ -386,6 +395,10 @@ Demande de Loïc : un jeu un peu dérangeant, avec des références à la Terre 
 | Traînées dans le ciel | On nous vaporise quelque chose. | Ce sont des coups de gomme. | Les ciels du chapitre I : des bandes blanches dans les hachures. |
 | Les oiseaux sont des caméras | | Le Hibou refuse de commenter. | Une réplique. |
 | La pièce interdite | Ils y cachent quelque chose. | Chambre 51 du Carole : c'est la lingerie. | Une porte. |
+
+### Les zones secrètes
+
+Demande de Loïc (2026-12-07) : des zones secrètes tirées de ces théories. Il y en a une par ciel, sur un chemin caché : la Fabrique de Nuages, le Mur de Glace, Agartha, le Triangle, la Treizième Porte, le Hangar. Chacune est un lieu que les Debout avaient deviné et mal compris. Le Complotiste y est passé avant les héros et a laissé sa ficelle. Détail et textes dans [LORE_CHAPITRES.md](LORE_CHAPITRES.md), section 3.
 
 ### Le Complotiste
 
@@ -539,7 +552,9 @@ Même entre nous, ces questions restent ouvertes. Le jeu fournit des éléments 
 
 **Vérifié mot pour mot le 2026-12-07 sur le texte Segond 1910 :** Genèse 6:6-7 ; 9:5 ; 9:10-11 ; 9:13 ; 14:9 ; 14:18-20. Lévitique 11:16-17 ; 11:29-30 ; 11:42 ; 16:8 ; 16:10 ; 16:22. Psaume 110:1 ; 110:4. Ésaïe 6:2 ; 6:6-7. Ézéchiel 1:8 ; 1:10 ; 1:18 ; 10:12 ; 10:14. Daniel 4:16-17 ; 4:34. Habacuc 1:13. Matthieu 7:1-2 ; 13:30 ; 13:39. Romains 11:23. Hébreux 5:1 ; 5:6 ; 7:1-3 ; 7:7 ; 7:23-25. Apocalypse 4:6-8 ; 8:1 ; 14:15 ; 14:19-20.
 
-**Cité de mémoire, à recoller sur le texte avant intégration :** Genèse 1:7 ; 1:16 ; 5:1 ; 28:17. Exode 32:32. Ecclésiaste 3:19. Daniel 5:27. Hébreux 4:9. Luc 1:30. Apocalypse 20:12. Les vers de La Fontaine.
+**Vérifié le même jour pour les six cieux** (liste dans [LORE_CHAPITRES.md](LORE_CHAPITRES.md), section 4) : Genèse 1:6-7 ; 1:16 ; 2:10-25 ; 3:21-24 ; 7:11 ; 28:12-17. Jean 14:2. 2 Corinthiens 12:2-4. Apocalypse 15:2 ; 20:12 ; 21 ; 22:2-5.
+
+**Cité de mémoire, à recoller sur le texte avant intégration :** Genèse 5:1. Exode 32:32. Ecclésiaste 3:19. Daniel 5:27. Hébreux 4:9. Luc 1:30. Les vers de La Fontaine.
 
 **Vérifié sur des sources secondaires :** le récit du Deuxième Livre d'Hénoch (chapitres 71-72 : Nir, Sopanim, l'archange Michel ; l'enfant « développé comme un enfant de trois ans », assis sur le lit de sa mère morte, qui essuie ses vêtements, parle et bénit, l'insigne du sacerdoce sur la poitrine) ; le contenu du manuscrit 11Q13 (Jour des Expiations, dixième jubilé, « lot de Melchisédech ») ; les graphies du nom selon les traductions ; l'absence du chat domestique dans la Bible hébraïque et le Nouveau Testament (une seule mention dans un livre deutérocanonique, la Lettre de Jérémie) ; le verbe hébreu de Genèse 6:7 et 7:23 ; les quatre figures aux coins de l'arcane XXI.
 
