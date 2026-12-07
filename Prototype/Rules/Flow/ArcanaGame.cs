@@ -297,6 +297,41 @@ namespace Deck.Rules.Flow
             return ok;
         }
 
+        /// Un pas de robot pour ce siège, avec le joueur automatique du fil combat (il joue mieux que FlowBot, qui ne voit que sa vue).
+        /// Ne sert qu'à remplir une table : le robot est du côté de l'hôte. Rend faux quand ce n'est pas à lui de jouer ici
+        /// (hors combat et hors souvenirs) : l'appelant se rabat alors sur FlowBot.
+        public bool BotStep(int seat, Rng rng)
+        {
+            if (!Started || seat < 0 || seat >= N) return false;
+            BotStyle st = seat == Run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne;
+            if (Phase == FlowPhase.Combat && Combat != null && !Combat.Over)
+            {
+                ArcanaCombat k = Combat;
+                int hero = HeroOf(seat);
+                if (hero == BossId)
+                {
+                    if (!k.Announcing) return false;
+                    ArcanaBot.PlayBoss(k, rng);
+                    if (k.Announcing) k.BossCommit();
+                    Pump();
+                    return true;
+                }
+                if (k.Announcing) return false;
+                HeroUnit h = k.Heroes.FirstOrDefault(x => x.Id == hero);
+                if (h == null || !h.Alive || h.Ended) return false;
+                if (!ArcanaBot.PlayOne(k, hero, st, rng)) k.EndTurn(hero);
+                Pump();
+                return true;
+            }
+            if (Phase == FlowPhase.Reward && seat < _offers.Length && _offers[seat] != null && !_rewardDone[seat])
+            {
+                ArcanaCard pick = ArcanaBot.PickReward(_offers[seat], Run.Party[seat], st, rng);
+                int idx = pick == null ? -1 : _offers[seat].IndexOf(pick);
+                return Apply(idx >= 0 ? FlowIntent.Of(seat, IntentKind.TakeReward, idx) : FlowIntent.Of(seat, IntentKind.SkipReward));
+            }
+            return false;
+        }
+
         /// Fait jouer à la place de Melchisédech quand son joueur est absent (ou un robot).
         public void AutoBoss()
         {
