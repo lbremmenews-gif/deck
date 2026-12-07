@@ -271,17 +271,19 @@
     { const r = K.rnd(181); K.shape(ctx, r, [[40, 94], [430, 94], [430, 140], [40, 140]], CREAM, 4); text(ctx, 'Sam joue Prière sur Loïc  ·  +6 bouclier', 235, 118, 17, { plain: 1 }); }
   };
   // ---------- maquette : butin après un combat ----------
-  window.drawRewardMock = function (ctx, paperImg) {
-    const Wd = 1920, Hd = 1080, U = window.inkUI;
-    window.drawCombatMock(ctx, paperImg, { decor: 'table', bare: true });
-    ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = '#1d1a23'; ctx.fillRect(0, 74, Wd, Hd); ctx.restore();
+  window.drawRewardMock = function (ctx, paperImg, v2) {
+    const Wd = 1920, Hd = 1080, U = window.inkUI, RX = v2 ? 440 : 330, RS = v2 ? 350 : 360;
+    if (v2) { window.drawCombatMock2(ctx, paperImg, {}); ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = '#1d1a23'; ctx.fillRect(0, 0, Wd, Hd); ctx.restore();
+      topBar(ctx, { cls: 'rat', hp: 54, hpMax: 70, gold: 33, dime: 2, dimeMax: 36, room: 'epee', step: 3, chapter: 'II  ·  LE FIRMAMENT', deck: 14, mates: [{ cls: 'crapaud', hp: 79, hpMax: 80, ready: true }, { cls: 'hibou', hp: 61, hpMax: 72 }, { cls: 'serpent', hp: 29, hpMax: 66 }] }); }
+    else { window.drawCombatMock(ctx, paperImg, { decor: 'table', bare: true });
+    ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = '#1d1a23'; ctx.fillRect(0, 74, Wd, Hd); ctx.restore(); }
     const r = K.rnd(201);
     // la victoire, et ce que chacun a fait : gratifiant, et une pièce au dossier pour le tribunal
     K.shape(ctx, r, [[640, 96], [1280, 96], [1246, 134], [1280, 172], [640, 172], [674, 134]], YELLOW, 6);
     text(ctx, 'VICTOIRE', 960, 135, 40, { spacing: 12 });
     K.blob(ctx, r, 1350, 134, 15, 15, YELLOW, 4); text(ctx, '+18 PIÈCES', 1376, 135, 22, { align: 'left', color: CREAM, spacing: 2 });
     const rec = [['rat', 'LE RAT', 84, 'PLUS GROS COUP  31', RED], ['crapaud', 'LE CRAPAUD', 61, '', null], ['hibou', 'LE HIBOU', 22, '', null], ['serpent', 'LE SERPENT', 47, 'ENCHAÎNEMENT  ×6', BLUE]];
-    rec.forEach((h, i) => { const x = 330 + i * 360, rr = K.rnd(230 + i);
+    rec.forEach((h, i) => { const x = RX + i * RS, rr = K.rnd(230 + i);
       const one = document.createElement('canvas'); one.width = 512; one.height = 800; window.drawCard(h[0], one.getContext('2d'), 'idle', 0.3, 0, 0);
       ctx.drawImage(one, x - 150, 200, 70, 109);
       text(ctx, h[1], x - 66, 222, 17, { align: 'left', color: CREAM, spacing: 2 });
@@ -305,7 +307,7 @@
     });
     U.button(ctx, 1500, 960, 240, 70, 'PASSER', CREAM, 211);
     text(ctx, 'Les autres choisissent en même temps. Personne ne voit ta carte.', 960, 1000, 19, { plain: 1, color: CREAM });
-    ['LE CRAPAUD', 'LE HIBOU', 'LE SERPENT'].forEach((n, i) => { const x = 150, y = 900 + i * 44; K.blob(ctx, K.rnd(220 + i), x, y, 15, 15, i === 0 ? GREEN : CREAM, 5); if (i === 0) K.line(ctx, r, [[x - 7, y], [x - 2, y + 6], [x + 7, y - 8]], 4, CREAM, 0.5); text(ctx, n, x + 28, y + 1, 16, { align: 'left', color: CREAM, spacing: 2 }); });
+    if (!v2) ['LE CRAPAUD', 'LE HIBOU', 'LE SERPENT'].forEach((n, i) => { const x = 150, y = 900 + i * 44; K.blob(ctx, K.rnd(220 + i), x, y, 15, 15, i === 0 ? GREEN : CREAM, 5); if (i === 0) K.line(ctx, r, [[x - 7, y], [x - 2, y + 6], [x + 7, y - 8]], 4, CREAM, 0.5); text(ctx, n, x + 28, y + 1, 16, { align: 'left', color: CREAM, spacing: 2 }); });
   };
 
 
@@ -817,11 +819,11 @@
   };
 
   // ---------- maquette : fin de partie, avec les distinctions ----------
-  window.drawOverMock = function (ctx, paperImg) {
+  window.drawOverMock = function (ctx, paperImg, v2) {
     const r = K.rnd(571);
     if (paperImg) ctx.drawImage(paperImg, 0, 0, 1920, 1080);
     ctx.save(); ctx.globalAlpha = 0.5; K.shape(ctx, r, [[-10, 866], [1930, 860], [1930, 1090], [-10, 1090]], '#b9ac8f', 5); ctx.restore();
-    bannerMock(ctx, r, 'CHAPITRE 6  ·  SALEM', 'FIN');
+    if (v2) topBar(ctx, { cls: 'rat', hp: 0, hpMax: 70, gold: 61, dime: 24, dimeMax: 36, room: 'couronne', step: 31, chapter: 'VI  ·  SALEM', deck: 22 }); else bannerMock(ctx, r, 'CHAPITRE 6  ·  SALEM', 'FIN');
     text(ctx, 'MELCHISÉDECH L\'EMPORTE', 960, 122, 24, { color: RED, spacing: 5 });
     text(ctx, 'PRÊTRE POUR TOUJOURS', 960, 182, 60, { spacing: 6 });
     text(ctx, 'Les Restes sont tombés. Le Serpent portait Melchisédech. Il s\'assoit. Le pain est servi.', 960, 246, 24, { plain: 1 });
@@ -841,7 +843,7 @@
     // la table
     K.shape(ctx, r, [[620, 884], [1660, 884], [1630, 916], [1660, 948], [620, 948], [650, 916]], CREAM, 5);
     glyph(ctx, 'couronne', 690, 916, 0.42, 601); text(ctx, 'LE MEILLEUR TOUR', 890, 917, 22, { spacing: 3 }); text(ctx, 'la table : 86 dégâts en un seul tour', 1300, 917, 21, { plain: 1 });
-    window.inkUI.button(ctx, 1380, 980, 300, 70, 'REJOUER', YELLOW, 161); window.inkUI.button(ctx, 1700, 980, 180, 70, 'MENU', CREAM, 162);
+    window.inkUI.button(ctx, 1380, 980, 300, 70, 'REJOUER', YELLOW, 161); window.inkUI.button(ctx, 1700, 980, 180, 70, v2 ? 'QUITTER' : 'MENU', CREAM, 162);
     text(ctx, 'Chapitres franchis : 5   ·   Délivrances : 0   ·   Erreurs du tribunal : 1', 760, 1016, 19, { plain: 1, color: '#6f6559' });
   };
 

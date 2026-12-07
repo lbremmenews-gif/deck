@@ -198,7 +198,9 @@ Carte du chapitre (`carte.png`, `carte_echelle.png`) :
 - À droite : `legende_carte` (280 x 460, posée en (1618, 290)) : « LÉGENDE », puis une ligne tous les 56 px à partir de y 404 (picto à 34 px en x 1674, nom en 21 px à partir de x 1710) : Combat, Élite, Mystère, Carole Hotel, Gardien, et le nom de la zone secrète quand elle est révélée.
 - Hors vote, la carte s'ouvre avec C ou l'icône de la barre du haut, par-dessus l'écran en cours (même feuille, sans le panneau de vote), et se referme avec C ou Échap.
 
-Fin d'un combat perdu ou gagné, fin de partie : la scène reste, assombrie ; un ruban en haut au milieu avec le titre (`ruban_titre`), une phrase en italique dessous, `languette_suite` au bord droit pour passer à l'écran suivant (souvenirs, ou distinctions de fin de partie : maquettes `maquette_souvenirs.png` et `maquette_fin.png`, toujours valables, avec la barre du haut v2 à la place de l'ancien bandeau).
+Fin d'un combat perdu ou gagné, fin de partie : la scène reste, assombrie ; un ruban en haut au milieu avec le titre (`ruban_titre`), une phrase en italique dessous, `languette_suite` au bord droit pour passer à l'écran suivant (souvenirs, ou distinctions de fin de partie). Maquettes à jour : `ArtDirection/interface-v2/souvenirs.png` (le combat reste dessous sous un voile à 90 %, la barre du haut reste, le récapitulatif par héros part de x 290, la coche de ceux qui ont choisi est dans les lignes des joueurs en haut à gauche) et `fin.png` (barre du haut, REJOUER et QUITTER en bas à droite ; QUITTER ramène à l'écran de démarrage). Les repères des sections « Souvenirs après un combat » et « Fin de partie » restent valables pour le reste.
+
+La table à plusieurs : c'est l'écran du choix du personnage, avec en plus en haut à gauche le code de la table et la liste des joueurs (voir `personnage_rat.png`). Pas d'autre écran de table.
 
 ### Cartes par classe
 Les cadres `carte_cadre_<classe>` sont redessinés (mêmes zones, donc rien à changer dans le code) : planche `ArtDirection/cartes-de-classe/cadres_par_classe.png`.
