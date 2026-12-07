@@ -202,6 +202,15 @@ Fin d'un combat perdu ou gagné, fin de partie : la scène reste, assombrie ; un
 
 La table à plusieurs : c'est l'écran du choix du personnage, avec en plus en haut à gauche le code de la table et la liste des joueurs (voir `personnage_rat.png`). Pas d'autre écran de table.
 
+### Une illustration par carte (7 décembre, 19 h 50)
+
+Demande de Loïc : plus de pictos d'épées partout ; chaque carte a une image à elle, où le héros de la classe fait ce que dit la carte (le Rat donne un coup de couteau, le Serpent crache…), dans la DA du jeu.
+
+- **Source** : `cardart.js` (à charger après `cards.js`). Trois étages : les quatre héros en petit et articulés (`rat`, `toad`, `owl`, `snake`, avec leurs poses), l'ange d'en face qui encaisse (`angel`), les objets et effets (couteau, babiole, ticket de gage, éclat, flamme, bouclier…), puis **une scène par carte** dans la table `S`, sous l'identifiant de la carte dans les règles (`S.pickpocket`, `S.langue`…). Repère d'une scène : 324 × 224, sol à y 180, la scène est jouée agrandie de 1,16 dans une vignette de papier.
+- **Dans le jeu** : `Unity/Assets/_Project/Resources/CardArt/<id>.png` (486 × 336, fond transparent hors de la vignette). Sur la face de carte 384 × 600, l'image se pose sur le panneau du cadre : coin haut gauche à 30 × 80, taille 324 × 224, sous l'étiquette du type. S'il n'y a pas d'image pour une carte, on garde le picto.
+- **Outils** : `node artsheet.js <planche.png> [dossier de sortie] [échelle]` (planche contact et une image par carte) ; `node facesheet.js <sortie.png> cartes.json [ids] [colonnes]` (cartes entières, cadre + image + texte). `cartes.json` est la liste des cartes tirée de `ArcanaContent.cs`.
+- **État** : les 16 cartes de départ et la Babiole sont faites (`ArtDirection/illustrations-cartes/cartes_de_depart.png`). Les autres suivent par lots.
+
 ### Tracer sur la carte du chapitre (7 décembre, 19 h 20)
 
 Demande de Loïc : chaque joueur dessine sur la carte, à une couleur qui lui est propre, pour proposer un chemin. Maquette : `ArtDirection/interface-v2/carte_traces.png` (`node mockshot2.js <sortie.png> carte_traces`).

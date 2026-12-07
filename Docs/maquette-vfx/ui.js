@@ -109,7 +109,9 @@
   function cardFace(ctx, d, seed) {
     cardFrame(ctx, d.cls, seed);
     if (d.cls === 'malediction') { ctx.save(); ctx.globalAlpha = 0.0; ctx.restore(); }
-    glyph(ctx, d.glyph, 192, 190, 1.9, (seed || 3) + 11);
+    // l'image : la scène propre à la carte quand elle existe (cardart.js), sinon le picto
+    if (d.id && window.drawCardArt && window.cardArtNames.indexOf(d.id) >= 0) { ctx.save(); ctx.translate(30, 80); window.drawCardArt(ctx, d.id); ctx.restore(); K.shape(ctx, K.rnd((seed || 3) + 5), [[112, 288], [272, 288], [272, 324], [112, 324]], CREAM, 4); }
+    else glyph(ctx, d.glyph, 192, 190, 1.9, (seed || 3) + 11);
     text(ctx, String(d.cost), 48, 49, 44);
     text(ctx, d.title.toUpperCase(), 222, 46, 30, { max: 250, spacing: 2 });
     text(ctx, d.type.toUpperCase(), 192, 307, 15, { spacing: 3, max: 150 });
@@ -187,7 +189,7 @@
     }
   }
 
-  window.inkUI = { traceColor: c => TRACE[c], crayon: (c, seed, pts, col, w) => crayon(c, seed, pts, col, w), titleScene: (c, t, o) => titleScene(c, t, o), edgeTab: (c, r, s, y, f, i, l) => edgeTab(c, r, s, y, f, i, l), heroWash: (c, cls) => heroWash(c, cls), heroTile: (c, r, cls, x, y, w, h, st, tag, tf) => heroTile(c, r, cls, x, y, w, h, st, tag, tf), classSign: classSign, topBar: (c, o) => topBar(c, o), mapIcon: (c, r, x, y, k) => mapIcon(c, r, x, y, k), deckIcon: (c, r, x, y, k, n) => deckIcon(c, r, x, y, k, n), glyph, glyphs: Object.keys(G), cardFrame, cardFace, cardBack, energyOrb, pile, button, hpBar, badge, intent, decor, text, at, CLASS };
+  window.inkUI = { cardFace: (c, d, seed) => cardFace(c, d, seed), traceColor: c => TRACE[c], crayon: (c, seed, pts, col, w) => crayon(c, seed, pts, col, w), titleScene: (c, t, o) => titleScene(c, t, o), edgeTab: (c, r, s, y, f, i, l) => edgeTab(c, r, s, y, f, i, l), heroWash: (c, cls) => heroWash(c, cls), heroTile: (c, r, cls, x, y, w, h, st, tag, tf) => heroTile(c, r, cls, x, y, w, h, st, tag, tf), classSign: classSign, topBar: (c, o) => topBar(c, o), mapIcon: (c, r, x, y, k) => mapIcon(c, r, x, y, k), deckIcon: (c, r, x, y, k, n) => deckIcon(c, r, x, y, k, n), glyph, glyphs: Object.keys(G), cardFrame, cardFace, cardBack, energyOrb, pile, button, hpBar, badge, intent, decor, text, at, CLASS };
 
   // ---------- maquette complète de l'écran de combat (1920 x 1080) ----------
   window.drawCombatMock = function (ctx, paperImg, opt) {
