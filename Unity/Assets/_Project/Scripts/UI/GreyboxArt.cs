@@ -27,8 +27,8 @@ namespace Deck.UI
         public TMP_FontAsset font, fontBold;
         public Sprite[] uiSprites = new Sprite[0];
         public Texture2D[] cardArt = new Texture2D[0];
-        [Tooltip("Décor au fusain (table claire) au lieu de la table sombre.")]
-        public bool fusainDecor;
+        [Tooltip("Ancienne table sombre sous la main (par défaut : la scène au fusain, sol hachuré).")]
+        public bool tableSombre;
 
         /// <summary>Une pièce d'interface par son nom (Art/UI/nom.png), ou null.</summary>
         public Sprite Ui(string name)

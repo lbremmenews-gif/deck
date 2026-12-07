@@ -25,7 +25,7 @@ namespace Deck.UI
 
         public const float StageW = 1920f, StageH = 1080f;
         private const float TableY = 722f;
-        private const float HandCardW = 190f, HoverCardW = 262f, FaceW = 384f, FaceH = 600f;
+        private const float HandCardW = 220f, HoverCardW = 290f, FaceW = 384f, FaceH = 600f;
 
         public static float Step(float t) => Mathf.Floor(t * 12f) / 12f;
         private static float Ease(float x) { x = Mathf.Clamp01(x); return 1f - Mathf.Pow(1f - x, 3f); }
@@ -65,7 +65,7 @@ namespace Deck.UI
             _root = root;
             _cam = cam;
             _art = art;
-            FusainDecor = art != null && art.fusainDecor;
+            FusainDecor = art == null || !art.tableSombre;
 
             // Décor : couvre tout l'écran, quelle que soit sa forme.
             RectTransform decorBox = UiKit.Rect("Décor", root);
@@ -224,70 +224,71 @@ namespace Deck.UI
 
         private void BuildBanner()
         {
+            // Bandeau fin, comme dans les jeux du genre : on garde l'essentiel et on laisse la scène respirer.
             Image band = Img(_banner, "bandeau_haut", "Bandeau du haut");
-            PlaceTL(band.rectTransform, 0, 0, StageW, 90);
-            _chapterT = Txt(_banner, "", 28, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 7);
-            PlaceTL(_chapterT.rectTransform, 40, 8, 560, 54);
-            _roundT = Txt(_banner, "", 21, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft, 5);
-            PlaceTL(_roundT.rectTransform, 600, 8, 360, 54);
+            PlaceTL(band.rectTransform, 0, 0, StageW, 64);
+            _chapterT = Txt(_banner, "", 22, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 6);
+            PlaceTL(_chapterT.rectTransform, 32, 4, 560, 50);
+            _roundT = Txt(_banner, "", 18, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft, 4);
+            PlaceTL(_roundT.rectTransform, 600, 4, 360, 50);
             Image eye = Img(_banner, "picto_oeil", "Œil de la corruption");
-            Place(eye.rectTransform, 990, 34, 52, 52);
-            TextMeshProUGUI corr = Txt(_banner, "CORRUPTION", 21, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 5);
-            PlaceTL(corr.rectTransform, 1028, 8, 220, 54);
+            Place(eye.rectTransform, 1010, 28, 40, 40);
             RectTransform cbar = UiKit.Rect("Corruption", _banner);
-            PlaceTL(cbar, 1248, 16, 234, 36);
+            PlaceTL(cbar, 1040, 14, 200, 30);
             Image bg = Img(cbar, "barre_fond"); UiKit.Stretch(bg.rectTransform);
             _corrFill = Img(cbar, "barre_plein"); UiKit.Stretch(_corrFill.rectTransform);
             _corrFill.type = Image.Type.Filled; _corrFill.fillMethod = Image.FillMethod.Horizontal;
             Image ct = Img(cbar, "barre_contour"); UiKit.Stretch(ct.rectTransform);
-            _corrT = Txt(cbar, "", 22, UiKit.Ink, true);
+            _corrT = Txt(cbar, "", 18, UiKit.Ink, true);
             UiKit.Stretch(_corrT.rectTransform);
 
-            KitButton(_banner, "onglet_jaune", "CARTE", 1612, 36, 112, 54, 18, UiKit.Ink, ShowMapPopup);
-            KitButton(_banner, "onglet_creme", "DECK", 1730, 36, 112, 54, 18, UiKit.Ink, ShowDeckPopup);
-            KitButton(_banner, "onglet_creme", "MENU", 1848, 36, 112, 54, 18, UiKit.Ink, ShowMenuPopup);
+            KitButton(_banner, "onglet_jaune", "CARTE", 1640, 28, 96, 44, 15, UiKit.Ink, ShowMapPopup);
+            KitButton(_banner, "onglet_creme", "DECK", 1744, 28, 96, 44, 15, UiKit.Ink, ShowDeckPopup);
+            KitButton(_banner, "onglet_creme", "MENU", 1848, 28, 96, 44, 15, UiKit.Ink, ShowMenuPopup);
         }
 
         private void BuildHud()
         {
-            // Journal : une ligne, le dernier événement ; un clic déplie l'historique.
-            Image j = Img(_hud, "journal_fond", "Journal");
-            PlaceTL(j.rectTransform, 40, 90, 420, 60);
+            // Journal : une ligne discrète sous le bandeau, sans cadre ; un clic déplie l'historique.
+            Image j = Img(_hud, "__aucun", "Journal");
+            j.sprite = null;
+            j.color = new Color(0, 0, 0, 0);
+            PlaceTL(j.rectTransform, 28, 100, 760, 34);
             _journalRt = j.rectTransform;
             j.raycastTarget = true;
             var jb = j.gameObject.AddComponent<Button>();
-            jb.targetGraphic = j;
+            jb.transition = Selectable.Transition.None;
             jb.onClick.AddListener(ShowHistoryPopup);
             _journalT = Txt(j.transform, "", 17, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
             UiKit.Stretch(_journalT.rectTransform);
-            _journalT.margin = new Vector4(20, 0, 20, 6);
+            _journalT.fontStyle = FontStyles.Italic;
             _journalT.overflowMode = TextOverflowModes.Ellipsis;
 
-            // Énergie, pioche, défausse.
+            // Énergie au-dessus de la pioche, en bas à gauche ; défausse en bas à droite ; fin du tour au-dessus.
             Image orb = Img(_hud, "orbe_energie", "Orbe d'énergie");
-            Place(orb.rectTransform, 150, 880, 230, 230);
-            _energyT = Txt(orb.transform, "", 62, UiKit.Ink, true);
+            Place(orb.rectTransform, 150, 862, 196, 196);
+            _energyT = Txt(orb.transform, "", 52, UiKit.Ink, true);
             UiKit.Stretch(_energyT.rectTransform);
 
             Image draw = Img(_hud, "pile_pioche", "Pioche");
-            Place(draw.rectTransform, 110, 1010, 118, 144);
+            Place(draw.rectTransform, 74, 1010, 96, 118);
             Image dn = Img(draw.transform, "pastille_nombre", "Nombre");
-            Local(dn.rectTransform, 44, 52, 50, 50);
-            _drawT = Txt(dn.transform, "", 22, UiKit.Ink, true);
+            Local(dn.rectTransform, 36, 44, 44, 44);
+            _drawT = Txt(dn.transform, "", 20, UiKit.Ink, true);
             UiKit.Stretch(_drawT.rectTransform);
-            _pioLabel = Txt(_hud, "PIOCHE", 18, FusainDecor ? UiKit.Ink : UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 4);
-            PlaceTL(_pioLabel.rectTransform, 210, 1022, 200, 34);
+            _pioLabel = Txt(_hud, "", 1, UiKit.Ink);
+            _pioLabel.gameObject.SetActive(false);
 
             Image disc = Img(_hud, "pile_defausse", "Défausse");
-            Place(disc.rectTransform, 1800, 1000, 118, 144);
+            Place(disc.rectTransform, 1846, 1010, 96, 118);
             Image dd = Img(disc.transform, "pastille_nombre", "Nombre");
-            Local(dd.rectTransform, 30, 52, 50, 50);
-            _discardT = Txt(dd.transform, "", 22, UiKit.Ink, true);
+            Local(dd.rectTransform, -36, 44, 44, 44);
+            _discardT = Txt(dd.transform, "", 20, UiKit.Ink, true);
             UiKit.Stretch(_discardT.rectTransform);
-            _defLabel = Txt(_hud, "DÉFAUSSE", 18, FusainDecor ? UiKit.Ink : UiKit.Cream, true, TextAlignmentOptions.MidlineRight, 4);
-            PlaceTL(_defLabel.rectTransform, 1520, 1022, 200, 34);
+            _defLabel = Txt(_hud, "", 1, UiKit.Ink);
+            _defLabel.gameObject.SetActive(false);
 
-            _endBtn = KitButton(_hud, "bouton_jaune", "FIN DU TOUR", 1710, 888, 300, 84, 30, UiKit.Ink, () => Send(IntentKind.EndTurn));
+            _endBtn = KitButton(_hud, "bouton_jaune", "FIN DU TOUR", 1700, 900, 270, 78, 26, UiKit.Ink, () => Send(IntentKind.EndTurn));
             _endImg = (Image)_endBtn.targetGraphic;
             _endRt = _endImg.rectTransform;
             _endT = _endBtn.GetComponentInChildren<TextMeshProUGUI>();
@@ -368,7 +369,7 @@ namespace Deck.UI
             UiKit.Clear(_seatBar);
             if (!_seats.LocalSeats) return;
             // Petite barre discrète du test local, sous le bandeau, à droite du journal.
-            float x = 484f;
+            float x = 28f;
             var items = new List<(string label, Action act, bool on)>();
             for (int i = 0; i < _seats.SeatLabels.Count; i++)
             {
@@ -380,7 +381,7 @@ namespace Deck.UI
             foreach (var it in items)
             {
                 float w = Mathf.Max(80f, it.label.Length * 7.4f + 22f);
-                Button b = KitButton(_seatBar, it.on ? "onglet_jaune" : "onglet_creme", it.label, x + w * 0.5f, 114, w, 30, 12, UiKit.Ink, it.act);
+                Button b = KitButton(_seatBar, it.on ? "onglet_jaune" : "onglet_creme", it.label, x + w * 0.5f, 82, w, 26, 11, UiKit.Ink, it.act);
                 b.GetComponentInChildren<TextMeshProUGUI>().margin = new Vector4(4, 0, 8, 4);
                 x += w + 5f;
             }
@@ -402,7 +403,7 @@ namespace Deck.UI
             {
                 if (_powersRt == null)
                 {
-                    _powersBtn = KitButton(_hud, "bouton_sombre", "", 1710, 793, 300, 62, 15, UiKit.Cream, ShowPowersPopup);
+                    _powersBtn = KitButton(_hud, "bouton_sombre", "", 1700, 822, 270, 54, 14, UiKit.Cream, ShowPowersPopup);
                     _powersRt = ((Image)_powersBtn.targetGraphic).rectTransform;
                     _powersRt.name = "Pouvoirs maudits";
                     Image eye = Img(_powersRt, "picto_oeil", "Œil");
@@ -455,6 +456,7 @@ namespace Deck.UI
             public float w, h;
             public float dyingStart = -1f;
             public float focusStart = -10f;
+            public float feet;
             public float liftUntil = -10f;
             public Vector2 shownCenter;
             public float shownScale = 1f;
@@ -467,47 +469,65 @@ namespace Deck.UI
         private readonly Dictionary<int, UnitW> _unitsById = new Dictionary<int, UnitW>();
         private readonly List<UnitW> _dying = new List<UnitW>();
 
+        /// <summary>Le sol de la scène (ligne d'horizon du décor) : héros et anges s'y tiennent debout, comme sur une scène de théâtre.</summary>
+        public const float GroundY = 700f;
+
         private void SyncUnits(PlayerView v, bool animate)
         {
             var seen = new HashSet<int>();
-            // Héros : 4 cartes de 178 de large, x = 64 + 208 i, y = 196 (+30 une carte sur deux).
-            for (int i = 0; i < v.heroes.Count; i++)
+            // Héros : en groupe à gauche, le sien devant et au milieu, les autres un peu en retrait (plus petits, plus haut).
+            var heroes = v.heroes.OrderByDescending(h => h.playerId == v.playerId).ToList();
+            float[][] slots =
             {
-                UnitView u = v.heroes[i];
-                float w = 178f, h = w * 1.5625f;
-                float x = 64f + 208f * i + w * 0.5f, top = 196f + (i % 2 == 1 ? 30f : 0f);
-                UnitW uw = EnsureUnit(u, "h", w, h, x, top + h * 0.5f);
+                new[] { 400f, 742f, 222f },
+                new[] { 170f, 708f, 182f },
+                new[] { 630f, 708f, 182f },
+                new[] { 830f, 690f, 160f },
+            };
+            for (int i = 0; i < heroes.Count; i++)
+            {
+                UnitView u = heroes[i];
+                float[] s = slots[Mathf.Min(i, slots.Length - 1)];
+                float w = s[2], h = w * 1.5625f;
+                UnitW uw = EnsureUnit(u, "h", w, h, s[0], s[1] - h * 0.5f);
                 uw.mine = u.playerId == v.playerId;
+                uw.feet = s[1];
                 UpdateUnit(uw, u, animate);
                 seen.Add(u.id);
             }
-            // Créatures alliées : petites cartes sous les héros.
+            // Créatures alliées : petites cartes au pied des héros.
             for (int i = 0; i < v.creatures.Count; i++)
             {
                 UnitView u = v.creatures[i];
                 float w = 84f, h = w * 1.5625f;
-                UnitW uw = EnsureUnit(u, "c", w, h, 70f + i * 112f + w * 0.5f, 600f + h * 0.5f);
+                float feet = 760f;
+                UnitW uw = EnsureUnit(u, "c", w, h, 90f + i * 104f, feet - h * 0.5f);
+                uw.feet = feet;
                 UpdateUnit(uw, u, animate);
                 seen.Add(u.id);
             }
-            // Anges : 1 à 4 cartes, à droite, centrées dans la zone.
+            // Anges : 1 à 4, à droite, debout sur le sol ; au-delà de deux, un sur deux recule d'un pas.
             int n = v.monsters.Count;
             if (n > 0)
             {
-                float area0 = 1060f, area1 = 1900f, gap = 26f;
-                float w = Mathf.Min(256f, (area1 - area0 - gap * (n - 1)) / n);
+                float area0 = 1090f, area1 = 1880f, gap = 22f;
+                float w = Mathf.Min(280f, (area1 - area0 - gap * (n - 1)) / n);
                 float h = w * 1.5625f;
                 float total = n * w + (n - 1) * gap;
                 float x0 = (area0 + area1) * 0.5f - total * 0.5f;
                 for (int i = 0; i < n; i++)
                 {
                     UnitView u = v.monsters[i];
-                    float top = 196f + (n > 2 && i % 2 == 1 ? 24f : 0f);
-                    UnitW uw = EnsureUnit(u, "m", w, h, x0 + i * (w + gap) + w * 0.5f, top + h * 0.5f);
+                    float feet = GroundY + 26f - (n > 2 && i % 2 == 1 ? 34f : 0f);
+                    UnitW uw = EnsureUnit(u, "m", w, h, x0 + i * (w + gap) + w * 0.5f, feet - h * 0.5f);
+                    uw.feet = feet;
                     UpdateUnit(uw, u, animate);
                     seen.Add(u.id);
                 }
             }
+            // Profondeur : ceux qui ont les pieds plus bas passent devant.
+            foreach (UnitW uw in _unitsById.Values.Where(x => seen.Contains(x.id)).OrderBy(x => x.feet))
+                if (uw.root.parent == _units) uw.root.SetAsLastSibling();
             foreach (UnitW uw in _unitsById.Values.ToList())
             {
                 if (seen.Contains(uw.id)) continue;
@@ -538,6 +558,9 @@ namespace Deck.UI
             uw.idle = Mathf.Abs((u.name ?? "").GetHashCode() + u.id * 7) % Deck.Vfx.CardFlipbook.IdleFrames;
             uw.root = UiKit.Rect((uw.hero ? "Héros " : uw.monster ? "Ange " : "Créature ") + u.name, _units);
             Place(uw.root, cx, cy, w, h);
+            Image shadow = Img(uw.root, "pastille_nombre", "Ombre au sol");
+            shadow.color = new Color(0.08f, 0.07f, 0.1f, 0.22f);
+            Local(shadow.rectTransform, 6f, h * 0.5f - 4f, w * 1.15f, 30f);
             uw.body = UiKit.Rect("Corps", uw.root);
             Local(uw.body, 0, 0, w, h);
 
@@ -582,50 +605,41 @@ namespace Deck.UI
                 if (uw.card.texture == null) uw.card.color = new Color(0.85f, 0.8f, 0.7f);
             }
 
-            float barW = Mathf.Min(w, 200f), barH = Mathf.Max(24f, barW * 0.17f);
+            // Barre de vie sous les pieds, nom en petit dessous, états encore dessous (comme les jeux du genre).
+            float barW = Mathf.Min(w * 0.95f, 200f), barH = uw.creature ? 20f : 26f;
+            float barY = h * 0.5f + (uw.creature ? 16f : 26f);
+            Bar(uw.root, 0, barY, uw.creature ? w + 10f : barW, barH, out uw.fill, out uw.hpT);
+            uw.nameT = Txt(uw.root, "", uw.creature ? 12 : 15, UiKit.Ink, true, TextAlignmentOptions.Top, 3);
+            Local(uw.nameT.rectTransform, 0, barY + barH * 0.5f + 14f, w + 120f, 24f);
+            uw.status = UiKit.Rect("États", uw.root);
+            Local(uw.status, 0, barY + barH * 0.5f + 46f, w, 30f);
             if (uw.hero)
             {
-                uw.nameT = Txt(uw.root, "", 20, UiKit.Ink, true, TextAlignmentOptions.Bottom, 4);
-                Local(uw.nameT.rectTransform, 0, -h * 0.5f - 22f, w + 80f, 30f);
-                Bar(uw.root, 0, h * 0.5f + 22f, barW, barH, out uw.fill, out uw.hpT);
-                uw.status = UiKit.Rect("États", uw.root);
-                Local(uw.status, 0, h * 0.5f + 56f, w, 30f);
                 uw.pastille = Img(uw.body, "pastille_attente", "Pastille du tour");
-                Local(uw.pastille.rectTransform, w * 0.5f - 4f, -h * 0.5f + 6f, 40f, 40f);
+                Local(uw.pastille.rectTransform, w * 0.5f - 4f, -h * 0.5f + 6f, 36f, 36f);
                 uw.vfxClass = u.name;
             }
             else if (uw.monster)
             {
-                uw.nameT = Txt(uw.root, "", 20, UiKit.Ink, true, TextAlignmentOptions.Top, 4);
-                Local(uw.nameT.rectTransform, 0, h * 0.5f + 38f, w + 90f, 30f);
-                Bar(uw.root, 0, h * 0.5f + 70f, barW, barH, out uw.fill, out uw.hpT);
-                uw.status = UiKit.Rect("États", uw.root);
-                Local(uw.status, 0, h * 0.5f + 104f, w, 30f);
-                // Bulle d'intention au-dessus de la carte.
+                // Intention au-dessus de la tête : picto et nombre à l'encre, sans bulle.
                 Image bub = Img(uw.root, "bulle_intention", "Intention");
+                bub.enabled = false;
                 uw.bubble = bub.rectTransform;
-                Local(uw.bubble, 0, -h * 0.5f - 62f, 148f, 112f);
+                Local(uw.bubble, 0, -h * 0.5f - 56f, 148f, 112f);
                 uw.bubblePicto = Img(uw.bubble, "picto_epee", "Picto");
-                Local(uw.bubblePicto.rectTransform, -36f, -8f, 62f, 62f);
-                uw.bubbleT = Txt(uw.bubble, "", 44, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
+                Local(uw.bubblePicto.rectTransform, -36f, -8f, 70f, 70f);
+                uw.bubbleT = Txt(uw.bubble, "", 50, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
                 Local(uw.bubbleT.rectTransform, 40f, -8f, 120f, 70f);
+                uw.bubbleT.outlineWidth = 0.22f;
+                uw.bubbleT.outlineColor = UiKit.Cream;
                 uw.bubble.gameObject.SetActive(false);
-            }
-            else
-            {
-                uw.nameT = Txt(uw.root, "", 14, UiKit.Cream, true, TextAlignmentOptions.Center);
-                Local(uw.nameT.rectTransform, 0, -10f, w - 8f, 40f);
-                uw.nameT.textWrappingMode = TextWrappingModes.Normal;
-                Bar(uw.root, 0, h * 0.5f + 16f, w + 10f, 22f, out uw.fill, out uw.hpT);
-                uw.status = UiKit.Rect("États", uw.root);
-                Local(uw.status, 0, h * 0.5f + 40f, w, 24f);
             }
             if (!uw.creature)
             {
                 Image shield = Img(uw.root, "picto_bouclier", "Bouclier");
                 uw.blockRt = shield.rectTransform;
-                Local(uw.blockRt, -barW * 0.5f - 6f, (uw.hero ? h * 0.5f + 22f : h * 0.5f + 70f) - 2f, 52f, 52f);
-                uw.blockT = Txt(uw.blockRt, "", 24, UiKit.Ink, true);
+                Local(uw.blockRt, -barW * 0.5f - 8f, barY - 2f, 50f, 50f);
+                uw.blockT = Txt(uw.blockRt, "", 22, UiKit.Ink, true);
                 UiKit.Stretch(uw.blockT.rectTransform);
                 uw.blockT.margin = new Vector4(0, 0, 0, 6);
             }
@@ -750,8 +764,8 @@ namespace Deck.UI
         private int _aimPower = -1, _aimPowerHero = -1;
         private readonly HashSet<int> _pendingPlay = new HashSet<int>();
 
-        private static readonly Vector2 DrawPilePos = new Vector2(110f, 1010f);
-        private static readonly Vector2 DiscardPos = new Vector2(1800f, 1000f);
+        private static readonly Vector2 DrawPilePos = new Vector2(74f, 1010f);
+        private static readonly Vector2 DiscardPos = new Vector2(1846f, 1010f);
         private static readonly Vector2 PlayCenter = new Vector2(960f, 470f);
 
         private void SyncHand(PlayerView v, bool animate)
@@ -863,9 +877,9 @@ namespace Deck.UI
         {
             int n = _handOrder.Count;
             int i = c.order;
-            float spacing = n <= 7 ? 164f : Mathf.Min(164f, 1000f / Mathf.Max(1, n - 1));
+            float spacing = n <= 6 ? 176f : Mathf.Min(176f, 1100f / Mathf.Max(1, n - 1));
             float r = i - (n - 1) * 0.5f;
-            pos = new Vector2(960f + r * spacing, 1012f + 9f * r * r);
+            pos = new Vector2(960f + r * spacing, 1004f + 9f * r * r);
             rot = -4f * r; // 0,07 rad par rang
             scale = HandCardW / FaceW;
             CardW focus = _aimCard ?? _hover;
@@ -879,7 +893,7 @@ namespace Deck.UI
             {
                 scale = HoverCardW / FaceW;
                 rot = 0f;
-                pos.y = 636f + FaceH * scale * 0.5f; // le haut de la carte remonte à y = 636
+                pos.y = 600f + FaceH * scale * 0.5f; // le haut de la carte remonte à y = 600
                 pos.x = Mathf.Clamp(pos.x, 300f, 1620f);
             }
             if (c == _drag)
@@ -1422,7 +1436,7 @@ namespace Deck.UI
             if (uw.bubble != null && uw.bubble.gameObject.activeSelf)
             {
                 float bob = Mathf.Sin(st * 2.4f + uw.id) * 5f;
-                uw.bubble.anchoredPosition = new Vector2(0f, uw.h * 0.5f + 62f + bob);
+                uw.bubble.anchoredPosition = new Vector2(0f, uw.h * 0.5f + 56f + bob);
             }
             // Surbrillance : héros du joueur, ou cible valide pendant la visée.
             bool aimTarget = (_aimCard != null || _aimPower >= 0) && AimTargets().Contains(uw.id);
