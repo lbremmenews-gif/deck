@@ -258,6 +258,12 @@ namespace Deck.Rules.Flow
         public List<IntentV> intents = new List<IntentV>();
         public string intentText = "";
         public bool playedBySomeone;                  // Melchisédech tenu par un joueur
+        public string ruleName = "";                 // la règle propre à cet ange : son nom, sa phrase, son état du moment (à montrer sous l'ange)
+        public string rule = "";
+        public string ruleState = "";
+        public int bound = -1;                        // héros auquel l'ange est lié (-1 : aucun)
+        public string strike = "";                   // le coup qu'on voit quand il frappe un héros : Resources/Strikes/coup_<strike> (16 images, impact à l'image 5)
+        public string strikeAll = "";                // le coup qu'on voit quand il frappe toute la table (rejoué sur chaque héros, en cascade)
     }
 
     [Serializable]

@@ -173,6 +173,36 @@ namespace Deck.Rules.Flow
             "Il commence le prochain combat avec 1 énergie de moins."
         };
 
+        /// Les coups du Paradis : ce qu'on voit quand un ange frappe (dessins : Docs/maquette-vfx/strikes.js, planches Resources/Strikes/coup_<nom>.png).
+        /// Neuf coups : main, machoire, rayon, glaive, trompette, plumes, roue, corde, calice.
+        private static readonly Dictionary<string, string> Strikes = new Dictionary<string, string>
+        {
+            { "rongeur", "machoire" }, { "hurleur", "trompette" }, { "larve", "trompette" }, { "epouvantail", "main" }, { "moissonneur", "glaive" },
+            { "pendu", "roue" }, { "lune", "rayon" }, { "delta", "rayon" }, { "ombre", "trompette" }, { "eclusier", "main" }, { "luminaire", "rayon" },
+            { "le_pendu", "corde" }, { "la_lune", "rayon" }, { "jardinier", "glaive" }, { "raccrocheur", "corde" }, { "piquet", "main" },
+            { "amoureux", "plumes" }, { "vivant", "glaive" }, { "reflet", "main" }, { "harpe", "corde" }, { "braise", "rayon" }, { "guetteur", "rayon" },
+            { "seraphin", "plumes" }, { "gomme", "main" }, { "scribe", "main" }, { "guichetier", "main" }, { "tamponneur", "main" }, { "oeil", "rayon" },
+            { "papesse", "main" }, { "justice", "glaive" }, { "convive", "calice" }, { "blanc", "main" }, { "tablee", "machoire" }, { "diable", "calice" }
+        };
+
+        /// Quand l'ange frappe toute la table : le même coup sur chacun, sauf ceux qui ont un geste à part.
+        private static readonly Dictionary<string, string> StrikesAll = new Dictionary<string, string>
+        {
+            { "lune", "trompette" }, { "seraphin", "plumes" }, { "vivant", "glaive" }, { "pendu", "roue" }, { "justice", "glaive" }, { "moissonneur", "glaive" }
+        };
+
+        public static string StrikeOf(string foeId)
+        {
+            string s;
+            return foeId != null && Strikes.TryGetValue(foeId, out s) ? s : "main";
+        }
+
+        public static string StrikeAllOf(string foeId)
+        {
+            string s;
+            return foeId != null && StrikesAll.TryGetValue(foeId, out s) ? s : StrikeOf(foeId);
+        }
+
         public static int PriceOf(ArcanaCard d)
         {
             switch (d.Rarity)
