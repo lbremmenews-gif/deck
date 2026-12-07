@@ -169,7 +169,7 @@
     // bandeau du haut
     const r0 = K.rnd(131);
     K.shape(ctx, r0, [[-10, -10], [1930, -10], [1930, 74], [-10, 74]], CREAM, 6);
-    text(ctx, 'CHAPITRE 1  ·  LES MARGES', 40, 36, 24, { align: 'left', spacing: 3 });
+    text(ctx, 'CHAPITRE 1  ·  L\'ÉCHELLE', 40, 36, 24, { align: 'left', spacing: 3 });
     text(ctx, 'COMBAT 2 / 4   ·   TOUR 3', 590, 36, 20, { align: 'left', spacing: 2, plain: 1 });
     glyph(ctx, 'oeil', 990, 34, 0.5, 133); text(ctx, 'CORRUPTION', 1028, 36, 20, { align: 'left', spacing: 2 });
     hpBar(ctx, 1250, 22, 230, 26, 0.3, '3 / 10', 135);
@@ -244,7 +244,7 @@
     if (paperImg) ctx.drawImage(paperImg, 0, 0, Wd, Hd);
     const r = K.rnd(301);
     K.shape(ctx, r, [[-10, -10], [1930, -10], [1930, 74], [-10, 74]], CREAM, 6);
-    text(ctx, 'CHAPITRE 1  ·  LES MARGES', 40, 36, 24, { align: 'left', spacing: 3 });
+    text(ctx, 'CHAPITRE 1  ·  L\'ÉCHELLE', 40, 36, 24, { align: 'left', spacing: 3 });
     glyph(ctx, 'oeil', 990, 34, 0.5, 133); text(ctx, 'CORRUPTION', 1028, 36, 20, { align: 'left', spacing: 2 }); U.hpBar(ctx, 1250, 22, 230, 26, 0.3, '3 / 10', 135);
     ['CARTE', 'DECK', 'MENU'].forEach((l, i) => { const x = 1560 + i * 118; K.shape(ctx, r, [[x, 14], [x + 104, 14], [x + 104, 58], [x, 58]], i === 0 ? YELLOW : CREAM, 4); text(ctx, l, x + 52, 37, 18, { spacing: 2 }); });
     // cadre de tarot autour de la carte
@@ -268,6 +268,13 @@
         text(ctx, lbl, p[0], ly + 1, 17, { spacing: 2 }); }
       if (here) { const one = document.createElement('canvas'); one.width = 512; one.height = 800; ['rat', 'crapaud', 'hibou', 'serpent'].forEach((n, k) => { window.drawCard(n, one.getContext('2d'), 'idle', 0.3, 0, 0); ctx.save(); ctx.translate(p[0] - 66 + k * 44, p[1] - 118); ctx.rotate((k - 1.5) * 0.08); ctx.drawImage(one, -26, -40, 52, 81); ctx.restore(); }); }
     }));
+    // zone secrète : une étape hors du chemin, sombre, reliée par des tirets à peine visibles
+    { const a = pos(4, 2), q = [1668, 876], n = 9; for (let k = 2; k < n - 1; k++) { const u = k / n, x = a[0] + (q[0] - a[0]) * u, y = a[1] + (q[1] - a[1]) * u - 14 * Math.sin(u * Math.PI); K.line(ctx, r, [[x - 7, y - 1], [x + 7, y + 1]], 3, '#45424d', 1); }
+      K.blob(ctx, r, q[0], q[1], 52, 52, '#45424d', 7);
+      K.shape(ctx, r, [[q[0], q[1] - 34], [q[0] + 36, q[1] + 24], [q[0] - 36, q[1] + 24]], YELLOW, 4); K.almond(ctx, r, q[0], q[1] + 4, 17, 10, RED, 0, 1);
+      const lbl = 'LA FABRIQUE DE NUAGES'; ctx.save(); ctx.font = 'bold 17px ' + SERIF; try { ctx.letterSpacing = '2px'; } catch (e) {} const lw2 = ctx.measureText(lbl).width / 2 + 14; ctx.restore();
+      K.shape(ctx, K.rnd(377), [[q[0] - lw2, q[1] + 65], [q[0] + lw2, q[1] + 65], [q[0] + lw2, q[1] + 95], [q[0] - lw2, q[1] + 95]], '#45424d', 3); text(ctx, lbl, q[0], q[1] + 81, 17, { spacing: 2, color: CREAM });
+      text(ctx, 'zone secrète', q[0], q[1] + 114, 16, { plain: 1 }); }
     // vote du chemin
     K.shape(ctx, r, [[112, 156], [700, 156], [700, 238], [112, 238]], CREAM, 6);
     text(ctx, 'CHOISISSEZ LE CHEMIN', 406, 182, 22, { spacing: 4 }); text(ctx, 'Chacun vote. En cas d\'égalité, le sort décide.   Votes : 2 / 4', 406, 215, 18, { plain: 1 });

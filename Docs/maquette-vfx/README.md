@@ -52,3 +52,4 @@ Couleurs : encre `#15131a`, crème `#efe4c8`, rouge `#c2412b`, vert `#4f7d55`, b
 
 - Bestiaire du combat à deck, dessiné et animé dans `cards.js` : `affame` (L'Affamé, XI), `clairon` (Le Clairon, XVI), `choriste` (Le Choriste, III), `greffier` (Le Greffier, VIII), `voix` (La Voix, XVIII). Planches dans `Unity/Assets/_Project/Art/Cards`, cartes fixes dans `ArtDirection/cartes`.
 - Carte du chapitre : chaque nom d'étape est posé sur une petite étiquette crème à contour d'encre, dessinée après les chemins, pour qu'aucun pointillé ne traverse un texte (retour de Loïc).
+- Chapitres (validés par Loïc le 7 décembre) : L'Échelle, Le Firmament, Le Jardin, La Mer de Verre, La Cité aux Douze Portes, Salem ; prototype = L'Échelle puis Salem. Chaque chapitre cache une zone secrète (étape sombre hors du chemin, reliée par des tirets, picto pyramide et œil) : voir `maquette_carte.png`. Noms et textes définitifs : fil lore.
