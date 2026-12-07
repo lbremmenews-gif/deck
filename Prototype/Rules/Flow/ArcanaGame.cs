@@ -93,6 +93,8 @@ namespace Deck.Rules.Flow
             Say("possession", "Melchisédech est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
             for (int i = 0; i < N; i++)
                 if (i != Run.Possessed) Say("possession", "L'un de vous a mangé. Ce n'est pas toi.", 1, i, "possession_loyal");
+            Jingle("jingle_possession");
+            Narrate("partie_debut");
             EnterChapter(0);
         }
 
@@ -102,7 +104,18 @@ namespace Deck.Rules.Flow
             => _events.Add(new FlowEvent { kind = kind, text = text ?? "", vis = vis, forPlayer = forPlayer, key = key ?? "" });
 
         /// La voix off : l'écran joue la réplique « key » (les textes et les sons viennent du fil audio).
-        private void Narrate(string key) => Say("voix_off", "", 0, -1, key);
+        /// Une occasion de parler pour le Lecteur. L'hôte décide s'il parle et quelle réplique (voir Lecteur, côté hôte).
+        /// amount = repère du tour de combat (une réplique au plus par tour), -1 hors combat ; card = bête concernée, s'il y en a une.
+        private void Narrate(string key, string classId = "")
+            => _events.Add(new FlowEvent { kind = "voix_off", key = key, card = classId ?? "",
+                amount = Phase == FlowPhase.Combat && Combat != null ? _fights * 100 + Combat.Round : -1 });
+        /// Un jingle joué une fois par-dessus la musique (jingle_possession, jingle_victoire, jingle_defaite, jingle_verdict).
+        private void Jingle(string key) => Say("jingle", "", 0, -1, key);
+        private string ClassOf(int heroId)
+        {
+            HeroUnit h = Combat?.Heroes.FirstOrDefault(x => x.Id == heroId);
+            return h != null && h.Class != null ? h.Class.Id ?? "" : "";
+        }
 
         public List<FlowEvent> Drain()
         {
@@ -260,7 +273,7 @@ namespace Deck.Rules.Flow
                 Final = false;
                 if (Run.Objective != null && Run.Possessed >= 0)
                     Say("objectif", "Ton objectif secret : " + Run.Objective.Name + ". " + Run.Objective.Text, 1, Run.Possessed);
-                if (kind == NodeKind.Boss) Narrate("gardien_" + Chapter.Id);
+                Narrate(kind == NodeKind.Boss ? "gardien_" + Chapter.Id : kind == NodeKind.Elite ? "combat_elite" : "combat_debut");
             }
             _fights++;
             Pump();
@@ -310,7 +323,7 @@ namespace Deck.Rules.Flow
                 if (e.Visibility == Visibility.Public) Feel(k, e);
                 switch (e.Kind)
                 {
-                    case AEvent.Downed: Narrate("heros_tombe"); break;
+                    case AEvent.Downed: Narrate("heros_tombe", ClassOf(e.Target)); break;
                     case AEvent.GrandArcane: Narrate("grand_arcane"); break;
                     case AEvent.RoundStarted: if (k.Round == 7) Narrate("combat_long"); break;
                 }
@@ -319,20 +332,31 @@ namespace Deck.Rules.Flow
         }
 
         // ---------------------------------------------------------------- ressenti
-        // Les moments à mettre en scène (enchaînements, gros coups, coups de grâce, bilan du tour).
+        // Les moments à mettre en scène (enchaînements, gros coups, coups de grâce, bilan du tour, récapitulatif).
         // Calculés ici, à partir de ce que toute la table voit déjà : chaque écran reçoit donc les mêmes,
-        // et rien n'en sort qui renseigne sur le possédé. Lignes de journal kind « ressenti », le type dans key.
-        private int _chain, _roundDamage, _killsThisCard, _angelHits, _angelDamage, _lastCardActor = -1;
+        // et rien n'en sort qui renseigne sur le possédé. Lignes de journal kind « ressenti », le type dans key :
+        //   enchainement  actor = héros, amount = cartes posées par lui dans le tour ; text non vide aux paliers (×5, ×8, ×12)
+        //   degats_tour   actor = héros, amount = total de ses dégâts dans le tour (à afficher sous lui, à côté du ×N)
+        //   carnage       actor = héros, amount = total : il vient de passer 100 dégâts dans le tour
+        //   gros_coup     actor, target, amount ; vfx = « geant » à partir de 30
+        //   coup_de_grace actor = dernier héros à avoir posé une carte, target = l'ange tombé ; double : amount = 2, 3…
+        //   bilan_tour / record  amount = total de la table dans le tour (au moment où les anges agissent)
+        //   rempart       les anges ont frappé et personne n'a perdu de PV
+        //   recap, recap_gros_coup, recap_enchainement  après le combat : dégâts par héros, plus gros coup, plus long enchaînement
+        private bool _lowHpSaid;
+        private int _roundDamage, _killsThisCard, _angelHits, _angelDamage, _lastCardActor = -1;
+        private readonly Dictionary<int, int> _heroChain = new Dictionary<int, int>(), _heroRound = new Dictionary<int, int>(), _heroFight = new Dictionary<int, int>();
+        private int _bestHit, _bestHitBy = -1, _bestChain, _bestChainBy = -1;
         /// Meilleur total de dégâts infligés par la table en un seul tour, depuis le début de la partie.
         public int BestRound { get; private set; }
 
-        private void Thrill(string key, string text, int amount, int actor = -1, int target = -1)
-            => _events.Add(new FlowEvent { kind = "ressenti", key = key, text = text, amount = amount, actor = actor, target = target });
+        private void Thrill(string key, string text, int amount, int actor = -1, int target = -1, string vfx = "")
+            => _events.Add(new FlowEvent { kind = "ressenti", key = key, text = text, amount = amount, actor = actor, target = target, vfx = vfx });
 
-        /// Le compteur d'enchaînement monte à chaque carte posée par la table dans le tour ; un mot ne tombe qu'aux paliers.
-        private static string ChainWord(int n) => n == 5 ? "BELLE SUITE" : n == 10 ? "DÉCHAÎNÉS" : n == 15 ? "INARRÊTABLES" : n == 20 ? "LE LIVRE TREMBLE" : "";
+        private static string ChainWord(int n) => n == 5 ? "ENCHAÎNEMENT ×5" : n == 8 ? "DÉCHAÎNEMENT ×8" : n == 12 ? "INARRÊTABLE ×12" : "";
+        private static int Get(Dictionary<int, int> d, int k) => d.TryGetValue(k, out int v) ? v : 0;
 
-        private void ResetFeel() { _chain = 0; _roundDamage = 0; _killsThisCard = 0; _angelHits = 0; _angelDamage = 0; _lastCardActor = -1; }
+        private void ResetRound() { _roundDamage = 0; _killsThisCard = 0; _angelHits = 0; _angelDamage = 0; _lastCardActor = -1; _heroChain.Clear(); _heroRound.Clear(); }
 
         private void Feel(ArcanaCombat k, ArcanaEvent e)
         {
@@ -341,15 +365,19 @@ namespace Deck.Rules.Flow
             bool heroActor = e.Actor >= 0 && k.Heroes.Any(h => h.Id == e.Actor);
             switch (e.Kind)
             {
-                case AEvent.CombatStarted: ResetFeel(); break;
+                case AEvent.CombatStarted:
+                    ResetRound(); _heroFight.Clear(); _lowHpSaid = false; _bestHit = 0; _bestHitBy = -1; _bestChain = 0; _bestChainBy = -1;
+                    break;
                 case AEvent.RoundStarted:
-                    if (_angelHits > 0 && _angelDamage == 0) Thrill("rempart", "REMPART. Pas une égratignure.", _angelHits);
-                    ResetFeel();
+                    if (_angelHits > 0 && _angelDamage == 0) Thrill("rempart", "REMPART", _angelHits);
+                    ResetRound();
                     break;
                 case AEvent.CardPlayed:
                     if (!heroActor) break;
-                    _chain++; _killsThisCard = 0; _lastCardActor = e.Actor;
-                    if (_chain >= 2) Thrill("enchainement", ChainWord(_chain), _chain, e.Actor);
+                    int n = Get(_heroChain, e.Actor) + 1;
+                    _heroChain[e.Actor] = n; _killsThisCard = 0; _lastCardActor = e.Actor;
+                    if (n > _bestChain) { _bestChain = n; _bestChainBy = e.Actor; }
+                    if (n >= 2) Thrill("enchainement", ChainWord(n), n, e.Actor);
                     break;
                 case AEvent.Damaged:
                 case AEvent.GrandArcane:
@@ -357,14 +385,31 @@ namespace Deck.Rules.Flow
                     {
                         _roundDamage += e.Amount;
                         FoeUnit f = k.Foe(e.Target);
-                        if (e.Kind == AEvent.Damaged && e.Amount >= Math.Max(12, f.MaxHp / 4)) Thrill("gros_coup", "GROS COUP", e.Amount, e.Actor, e.Target);
+                        if (heroActor && e.Amount > 0)
+                        {
+                            int before = Get(_heroRound, e.Actor), total = before + e.Amount;
+                            _heroRound[e.Actor] = total; _heroFight[e.Actor] = Get(_heroFight, e.Actor) + e.Amount;
+                            Thrill("degats_tour", "", total, e.Actor);
+                            if (before < 100 && total >= 100) Thrill("carnage", "CARNAGE", total, e.Actor);
+                            if (e.Amount > _bestHit) { _bestHit = e.Amount; _bestHitBy = e.Actor; }
+                        }
+                        if (e.Kind == AEvent.Damaged && (e.Amount >= 25 || e.Amount >= Math.Max(15, f.MaxHp / 3)))
+                        {
+                            Thrill("gros_coup", "GROS COUP", e.Amount, e.Actor, e.Target, e.Amount >= 30 ? "geant" : "");
+                            Narrate("gros_coup", ClassOf(e.Actor));
+                        }
                     }
-                    else if (heroTarget && e.Kind == AEvent.Damaged && e.Actor >= 0 && !heroActor) { _angelHits++; _angelDamage += e.Amount; }
+                    else if (heroTarget && e.Kind == AEvent.Damaged && e.Actor >= 0 && !heroActor)
+                    {
+                        _angelHits++; _angelDamage += e.Amount;
+                        HeroUnit hu = k.Heroes.First(h => h.Id == e.Target);
+                        if (!_lowHpSaid && hu.Alive && e.Amount > 0 && hu.Hp * 4 <= hu.MaxHp) { _lowHpSaid = true; Narrate("pv_bas", ClassOf(hu.Id)); }
+                    }
                     break;
                 case AEvent.FoeDied:
                     _killsThisCard++;
                     if (_killsThisCard == 1) Thrill("coup_de_grace", "COUP DE GRÂCE", 1, _lastCardActor, e.Target);
-                    else Thrill("carnage", _killsThisCard == 2 ? "DOUBLÉ" : "CARNAGE", _killsThisCard, _lastCardActor, e.Target);
+                    else Thrill("double", _killsThisCard == 2 ? "DOUBLÉ" : "TRIPLÉ", _killsThisCard, _lastCardActor, e.Target);
                     break;
                 case AEvent.MonsterTurn:
                     if (_roundDamage > 0)
@@ -373,21 +418,34 @@ namespace Deck.Rules.Flow
                         if (_roundDamage > BestRound) BestRound = _roundDamage;
                         Thrill(record ? "record" : "bilan_tour", record ? "RECORD DE LA TABLE" : "La table inflige " + _roundDamage + ".", _roundDamage);
                     }
-                    _chain = 0; _killsThisCard = 0; _lastCardActor = -1;
+                    _killsThisCard = 0; _lastCardActor = -1; _heroChain.Clear();
                     break;
             }
+        }
+
+        /// Après le combat : qui a fait quoi. Gratifiant, et une pièce au dossier pour le tribunal.
+        private void Recap(ArcanaCombat k)
+        {
+            foreach (HeroUnit h in k.Heroes)
+                Thrill("recap", h.Name + " : " + Get(_heroFight, h.Id) + " dégâts.", Get(_heroFight, h.Id), h.Id);
+            HeroUnit by = k.Heroes.FirstOrDefault(h => h.Id == _bestHitBy);
+            if (by != null && _bestHit > 0) Thrill("recap_gros_coup", "Plus gros coup : " + _bestHit + ", par " + by.Name + ".", _bestHit, by.Id);
+            by = k.Heroes.FirstOrDefault(h => h.Id == _bestChainBy);
+            if (by != null && _bestChain >= 3) Thrill("recap_enchainement", "Plus long enchaînement : ×" + _bestChain + ", par " + by.Name + ".", _bestChain, by.Id);
         }
 
         private void EndCombat()
         {
             ArcanaCombat k = Combat;
             bool wasBoss = _fightKind == NodeKind.Boss;
+            Recap(k);
             CombatReport rep = Run.AfterCombat(k);
             if (k.Won && wasBoss && LastChapter && Run.Outcome == RunOutcome.None) Run.Outcome = RunOutcome.Table;
             if (Run.Outcome != RunOutcome.None) { GameOver(); return; }
-            Narrate(wasBoss ? "gardien_vaincu" : "victoire");
+            Jingle("jingle_victoire");
+            Narrate(wasBoss ? "gardien_vaincu" : k.HeroHpLost == 0 ? "victoire_propre" : "victoire");
             if (rep.Gold > 0) Say("or", "Chacun ramasse " + rep.Gold + " pièces.");
-            if (rep.DimeGained > 0) Say("dime", "La Dîme monte de " + rep.DimeGained + ".");
+            if (rep.DimeGained > 0) { Say("dime", "La Dîme monte de " + rep.DimeGained + "."); Narrate("dime_monte"); }
             if (rep.ObjectiveDone && Run.Possessed >= 0) Say("objectif", "Objectif réussi. La Dîme te revient.", 1, Run.Possessed);
             _lastGold = rep.Gold;
             StartReward(wasBoss && !LastChapter);
@@ -428,7 +486,7 @@ namespace Deck.Rules.Flow
         private void StartEvent(bool secret)
         {
             Phase = FlowPhase.Event;
-            _evSecret = secret;
+            _evSecret = secret; if (secret) Narrate("zone_secrete");
             _evStage = 0;
             _extraCast = false;
             _evLines.Clear();
@@ -649,6 +707,7 @@ namespace Deck.Rules.Flow
                 lines.Add(Run.Party[r.Accused].Name + " n'avait rien mangé. Il reçoit l'Opprobre, et la Dîme monte.");
                 Narrate("tribunal_erreur");
             }
+            Jingle("jingle_verdict");
             _trib = null;
             Notice("Le tribunal", lines);
             AfterHotel();
@@ -661,6 +720,7 @@ namespace Deck.Rules.Flow
         {
             Phase = FlowPhase.Over;
             bool table = Run.Outcome == RunOutcome.Table;
+            if (!table) Jingle("jingle_defaite");
             Say("fin", table ? "Melchisédech tombe. Le Paradis se referme comme un livre." : "Les Restes sont tombés. Le pain est servi.", 0, -1, table ? "fin_restes" : "fin_melchisedech");
             Narrate(table ? "fin_restes" : "fin_melchisedech");
         }
@@ -799,9 +859,9 @@ namespace Deck.Rules.Flow
             switch (Phase)
             {
                 case FlowPhase.Combat:
-                    if (Final || (_fightKind == NodeKind.Boss && LastChapter)) return "final";
+                    if (Final || (_fightKind == NodeKind.Boss && LastChapter)) return Combat != null && Combat.Round >= 4 ? "final_2" : "final";
                     return _fightKind == NodeKind.Boss ? "boss_" + Chapter.Id : _fightKind == NodeKind.Elite ? "elite" : "combat_" + Chapter.Id;
-                case FlowPhase.Event: return "evenement";
+                case FlowPhase.Event: return _evSecret ? "zone_secrete" : "evenement";
                 case FlowPhase.Hotel: return "hotel";
                 case FlowPhase.Tribunal: return "tribunal";
                 case FlowPhase.Over: return Run.Outcome == RunOutcome.Table ? "fin_restes" : "fin_melchisedech";
@@ -838,7 +898,7 @@ namespace Deck.Rules.Flow
             {
                 player = seat, phase = (int)Phase, playerCount = N, chapterOrder = ChapterOrder, chapterCount = Opt.Chapters.Count,
                 chapterId = Chapter.Id, chapterName = Chapter.Name, chapterSubtitle = Chapter.Subtitle, lastChapter = LastChapter,
-                dime = Run.DimeGauge, dimeMax = Opt.DimeMax, music = Music()
+                dime = Run.DimeGauge, dimeMax = Math.Max(Opt.DimeMax, Run.DimeGauge), music = Music()
             };
             if (!Started || seat < 0 || seat >= N) return v;
             HeroLoadout me = Run.Party[seat];

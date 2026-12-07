@@ -12,5 +12,7 @@
     <Compile Include="../../Unity/Assets/_Project/Scripts/Authority/ArcanaAuthority.cs" Link="Authority/ArcanaAuthority.cs" />
     <Compile Include="../../Unity/Assets/_Project/Scripts/Authority/Intents.cs" Link="Authority/Intents.cs" />
     <Compile Include="../../Unity/Assets/_Project/Scripts/Authority/Views.cs" Link="Authority/Views.cs" />
+    <Compile Include="../../Unity/Assets/_Project/Scripts/Authority/Lecteur.cs" Link="Authority/Lecteur.cs" />
+    <Compile Include="../../Unity/Assets/_Project/Scripts/Authority/LecteurTable.cs" Link="Authority/LecteurTable.cs" />
   </ItemGroup>
 </Project>

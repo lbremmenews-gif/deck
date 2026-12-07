@@ -222,6 +222,7 @@ namespace Deck.Rules.Arcana
                 }
                 bl.Notes.Add(s.Name + " : " + s.Text);
             }
+            if (Possessed >= 0 && b.FinalHostHpPercent.TryGetValue(Party[Possessed].ClassId, out int host)) bl.HpPercent = bl.HpPercent * host / 100;
             return bl;
         }
 

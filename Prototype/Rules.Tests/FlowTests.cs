@@ -212,6 +212,8 @@ namespace Deck.FlowTests
             Assert.True(seen.ContainsKey("enchainement"));
             Assert.True(seen.ContainsKey("coup_de_grace"));
             Assert.True(seen.ContainsKey("bilan_tour"));
+            Assert.True(seen.ContainsKey("degats_tour"));
+            Assert.True(seen.ContainsKey("recap"));
             System.Console.WriteLine("ressenti : " + string.Join(", ", seen.Select(kv => kv.Key + " " + kv.Value)));
         }
     }

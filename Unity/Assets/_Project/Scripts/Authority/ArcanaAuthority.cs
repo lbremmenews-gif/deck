@@ -25,6 +25,8 @@ namespace Deck.Authority
 
         public ArcanaGame Game => _game;
         public IReadOnlyList<int> Players => _players;
+        /// <summary>La voix off, tenue par l'hôte. Lecteur.Frequency : 2 souvent, 1 parfois, 0 jamais.</summary>
+        public Lecteur Lecteur { get; private set; }
 
         /// <summary>Ce joueur est-il le possédé en ce moment ? (hôte seulement : captures, tests)</summary>
         public bool IsPossessed(int player) => _game.ViewFor(player).possessed;
@@ -70,6 +72,7 @@ namespace Deck.Authority
         public ArcanaAuthority(ulong seed, IList<string> classIds, IList<string> names = null, bool full = true, int forcedPossessed = -1)
         {
             _game = new ArcanaGame(Deck.Rules.Arcana.ArcanaContent.Build(), seed, full ? FlowOptions.Full() : FlowOptions.Short()) { ForcedPossessed = forcedPossessed };
+            Lecteur = new Lecteur(unchecked((int)seed), classIds.Count);
             for (int i = 0; i < classIds.Count; i++)
             {
                 string cls = ToArcana(classIds[i]);
@@ -166,12 +169,27 @@ namespace Deck.Authority
         {
             var update = new AuthorityUpdate { Ok = ok, Error = error, FromPlayer = fromPlayer };
             List<FlowEvent> events = _game.Drain();
+            // Le Lecteur : chaque occasion publique devient, ou non, une réplique. Décidé une fois, ici, pour toute la table.
+            var said = new Dictionary<FlowEvent, Lecteur.Spoken>();
+            foreach (FlowEvent e in events)
+                if (e.kind == "voix_off")
+                {
+                    Lecteur.Spoken sp = Lecteur?.Trigger(e.key, e.card, e.amount);
+                    if (sp != null) said[e] = sp;
+                }
             foreach (int id in _players)
             {
                 var lines = new List<EventLine>();
                 foreach (FlowEvent e in events)
                 {
                     if (!ArcanaGame.Visible(e, id)) continue;
+                    if (e.kind == "voix_off")
+                    {
+                        // kind « lecteur » : key = fichier son (Resources/Audio/VoixOff/<key>), text = sous-titre, amount = durée en dixièmes de seconde
+                        if (said.TryGetValue(e, out Lecteur.Spoken sp))
+                            lines.Add(new EventLine { kind = "lecteur", key = sp.id, text = sp.text, amount = (int)(sp.seconds * 10) });
+                        continue;
+                    }
                     lines.Add(new EventLine
                     {
                         kind = LegacyKind(e.kind), text = e.text, sourceId = e.actor, targetId = e.target, amount = e.amount,

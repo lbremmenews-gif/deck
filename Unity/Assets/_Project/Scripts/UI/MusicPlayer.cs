@@ -3,18 +3,23 @@ using UnityEngine;
 namespace Deck.UI
 {
     /// <summary>
-    /// La musique de fond : charge Resources/Audio/Musique/&lt;clé&gt; s'il existe (carte_&lt;chapitre&gt;, combat_&lt;chapitre&gt;, elite, boss_&lt;chapitre&gt;,
-    /// final, evenement, hotel, tribunal, fin_restes, fin_melchisedech) et l'enchaîne en fondu ; sans fichier, elle se tait.
+    /// La musique de fond : charge Resources/Audio/Musique/&lt;clé&gt; s'il existe (menu, carte_&lt;chapitre&gt;, combat_&lt;chapitre&gt;, elite,
+    /// boss_&lt;chapitre&gt;, final, final_2, evenement, zone_secrete, hotel, boutique, tribunal, fin_restes, fin_melchisedech) et l'enchaîne
+    /// en fondu ; sans fichier, elle se tait. Elle s'efface quand le Lecteur parle (Duck) et pendant un jingle (Jingle).
     /// </summary>
     public sealed class MusicPlayer : MonoBehaviour
     {
         private static MusicPlayer _instance;
-        private AudioSource _a, _b;
+        private AudioSource _a, _b, _jingle;
         private string _key = "";
-        private float _fade = 1f;
-        public const float Volume = 0.55f, FadeTime = 1.5f;
+        private float _fade = 1f, _fadeTime = FadeTime;
+        private float _duck = 1f, _duckTarget = 1f, _duckUntil = -1f;
+        public const float FadeTime = 1.5f;
+        /// <summary>Volume de la musique, de 0 à 1 (réglage du joueur).</summary>
+        public static float Volume = 0.55f;
 
         public static string CurrentKey => _instance != null ? _instance._key : "";
+        public static string LastJingle { get; private set; } = "";
 
         private static MusicPlayer Instance
         {
@@ -26,7 +31,9 @@ namespace Deck.UI
                 _instance = go.AddComponent<MusicPlayer>();
                 _instance._a = go.AddComponent<AudioSource>();
                 _instance._b = go.AddComponent<AudioSource>();
+                _instance._jingle = go.AddComponent<AudioSource>();
                 foreach (AudioSource s in new[] { _instance._a, _instance._b }) { s.loop = true; s.playOnAwake = false; s.volume = 0f; }
+                _instance._jingle.loop = false; _instance._jingle.playOnAwake = false;
                 return _instance;
             }
         }
@@ -39,6 +46,8 @@ namespace Deck.UI
             if (_instance != null && _instance._key == key) return;
             if (_instance == null && key.Length == 0) return;
             MusicPlayer m = Instance;
+            // vers final_2 (Melchisédech s'emballe) : fondu de 2 secondes
+            m._fadeTime = key == "final_2" ? 2f : FadeTime;
             m._key = key;
             AudioClip clip = key.Length > 0 ? Resources.Load<AudioClip>("Audio/Musique/" + key) : null;
             // L'ancienne passe sur la source B et s'éteint ; la nouvelle monte sur A.
@@ -50,13 +59,42 @@ namespace Deck.UI
             m._fade = 0f;
         }
 
+        /// <summary>Baisse la musique un moment (level : 0,4 pendant que le Lecteur parle, 0,5 pendant le vocal de groupe).</summary>
+        public static void Duck(float seconds, float level = 0.4f)
+        {
+            if (!Application.isPlaying || _instance == null) return;
+            _instance._duckTarget = Mathf.Clamp01(level);
+            _instance._duckUntil = Mathf.Max(_instance._duckUntil, Time.realtimeSinceStartup + seconds);
+        }
+
+        /// <summary>
+        /// Un jingle joué une fois par-dessus (jingle_possession, jingle_victoire, jingle_defaite, jingle_verdict) ; la musique se tait le temps qu'il passe.
+        /// Renvoie faux si le fichier n'existe pas (l'appelant joue alors un bruitage à la place).
+        /// </summary>
+        public static bool Jingle(string key)
+        {
+            LastJingle = key ?? "";
+            if (!Application.isPlaying || string.IsNullOrEmpty(key)) return false;
+            AudioClip clip = Resources.Load<AudioClip>("Audio/Musique/" + key);
+            if (clip == null) return false;
+            MusicPlayer m = Instance;
+            m._jingle.Stop();
+            m._jingle.clip = clip;
+            m._jingle.volume = Mathf.Clamp01(Volume * 1.3f);
+            m._jingle.Play();
+            Duck(clip.length, 0.08f);
+            return true;
+        }
+
         private void Update()
         {
-            if (_fade >= 1f) return;
-            _fade = Mathf.Min(1f, _fade + Time.unscaledDeltaTime / FadeTime);
-            _a.volume = _a.clip != null ? Volume * _fade : 0f;
-            _b.volume = Volume * (1f - _fade);
-            if (_fade >= 1f) _b.Stop();
+            float dt = Time.unscaledDeltaTime;
+            if (_fade < 1f) _fade = Mathf.Min(1f, _fade + dt / _fadeTime);
+            float target = Time.realtimeSinceStartup < _duckUntil ? _duckTarget : 1f;
+            _duck = Mathf.MoveTowards(_duck, target, dt / 0.35f);
+            _a.volume = _a.clip != null ? Volume * _fade * _duck : 0f;
+            _b.volume = Volume * (1f - _fade) * _duck;
+            if (_fade >= 1f && _b.isPlaying) _b.Stop();
         }
     }
 }

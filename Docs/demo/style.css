@@ -137,3 +137,18 @@ header .hint{flex:1;min-width:200px;color:var(--ink-soft);font-style:italic;font
 .reveal li{margin-bottom:3px}
 @media (max-width:900px){body{overflow:auto}#app{grid-template-columns:1fr;height:auto}#side{grid-column:1;grid-row:auto}#log{max-height:160px}header{grid-column:1}#hand,#foes,#heroes{flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+
+header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shadow);padding:0 8px;font-size:13.5px;cursor:help;white-space:nowrap}
+.intent.multi{display:block;text-align:left;font-weight:400;font-size:12.5px;line-height:1.35;padding:3px 8px;max-width:340px;margin-left:auto;margin-right:auto}
+.intent.multi div.d{font-weight:600}.intent.multi div+div{border-top:1px dashed var(--ink-soft)}.intent.multi small{font-style:italic;color:var(--ink-soft)}
+.card.bosscard{border-color:var(--shadow);box-shadow:3px 3px 0 var(--shadow)}.card.bosscard h3{color:var(--shadow)}
+#voices .obj{flex-basis:100%;font-size:12px;line-height:1.3;color:var(--shadow)}
+.dimeshop .picks.shop{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.dimeshop .pick.opt b{font-size:17px}.dimeshop .pick.opt small{font-size:13px}.dimeshop .pick:disabled{opacity:.4;cursor:not-allowed}.dimeshop .rar{display:block;margin-top:6px;font-weight:700;color:var(--shadow)}
+
+.bar u{position:absolute;inset:0 auto 0 0;background:#f0cf6a;transition:width .7s .28s}
+.card.fly{position:fixed;z-index:60;pointer-events:none;margin:0;min-height:0;transition:transform .34s cubic-bezier(.5,0,.2,1),opacity .34s ease-in}
+#combo{position:fixed;z-index:44;transform:translate(-50%,-50%);pointer-events:none;display:none;font-family:var(--display);text-align:center;line-height:1;white-space:nowrap}
+#combo.on{display:block}#combo b{display:block;font-size:30px;color:var(--ink);text-shadow:2px 2px 0 var(--paper)}#combo span{display:inline-block;font-size:14px;background:var(--ink);color:var(--paper);padding:1px 8px;margin-top:2px}
+#combo.c2 b{font-size:40px;color:var(--baton)}#combo.c3 b{font-size:52px;color:var(--baton);text-shadow:3px 3px 0 var(--denier)}#combo.c2 span,#combo.c3 span{background:var(--baton)}
+#combo.bump{animation:bump .22s}@keyframes bump{0%{transform:translate(-50%,-50%) scale(1.45) rotate(-4deg)}100%{transform:translate(-50%,-50%) scale(1)}}
+.recap{border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);padding:5px 0;font-size:14px}

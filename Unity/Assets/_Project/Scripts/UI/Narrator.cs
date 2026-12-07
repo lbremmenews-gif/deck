@@ -1,17 +1,30 @@
+using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Deck.UI
 {
     /// <summary>
-    /// La voix off cynique : joue Resources/Audio/VoixOff/&lt;clé&gt; s'il existe, sinon ne fait rien (et n'affiche rien).
-    /// Une réplique à la fois : la nouvelle coupe l'ancienne.
+    /// Le Lecteur, la voix off : joue Resources/Audio/VoixOff/&lt;clé&gt; s'il existe et affiche son sous-titre dans la marge.
+    /// La réplique est choisie par l'hôte (ligne de journal kind « lecteur » : key = fichier, text = sous-titre, amount = durée en dixièmes).
+    /// Une réplique à la fois : la nouvelle coupe l'ancienne. La musique s'efface pendant qu'il parle.
     /// </summary>
     public sealed class Narrator : MonoBehaviour
     {
+        /// <summary>Volume de la voix, de 0 à 1, et affichage des sous-titres (réglages du joueur).</summary>
+        public static float Volume = 1f;
+        public static bool Subtitles = true;
+
         private static Narrator _instance;
         private AudioSource _source;
+        private static RectTransform _layer, _box;
+        private static TMP_FontAsset _font;
+        private static TextMeshProUGUI _text;
+        private static CanvasGroup _group;
+        private static float _shownAt = -100f, _hideAt = -100f;
 
         public static string LastKey { get; private set; } = "";
+        public static string LastSubtitle { get; private set; } = "";
 
         private static Narrator Instance
         {
@@ -27,18 +40,83 @@ namespace Deck.UI
             }
         }
 
-        /// <summary>Joue la réplique si son fichier existe. Renvoie vrai si un son part.</summary>
-        public static bool Play(string key)
+        /// <summary>La couche (étirée sur la scène 1920 x 1080) où s'écrit le sous-titre, et la police du jeu.</summary>
+        public static void Bind(RectTransform layer, TMP_FontAsset font)
         {
-            if (string.IsNullOrEmpty(key) || !Application.isPlaying) return false;
-            LastKey = key;
+            _layer = layer; _font = font; _box = null; _text = null; _group = null;
+        }
+
+        /// <summary>Ancienne entrée : joue la réplique sans sous-titre.</summary>
+        public static bool Play(string key) => Say(key, "", 0f);
+
+        /// <summary>Dit une réplique : le son s'il existe, le sous-titre dans tous les cas. Renvoie vrai si un son part.</summary>
+        public static bool Say(string key, string subtitle, float seconds)
+        {
+            if (string.IsNullOrEmpty(key)) return false;
+            LastKey = key; LastSubtitle = subtitle ?? "";
+            if (!Application.isPlaying) return false;
             AudioClip clip = Resources.Load<AudioClip>("Audio/VoixOff/" + key);
-            if (clip == null) return false;
-            Narrator n = Instance;
-            n._source.Stop();
-            n._source.clip = clip;
-            n._source.Play();
-            return true;
+            float life = Mathf.Max(seconds, 2.5f);
+            bool sound = false;
+            if (clip != null && Volume > 0f)
+            {
+                Narrator n = Instance;
+                n._source.Stop();
+                n._source.clip = clip;
+                n._source.volume = Mathf.Clamp01(Volume);
+                n._source.Play();
+                life = clip.length + 0.6f;
+                MusicPlayer.Duck(clip.length + 0.3f, 0.4f);
+                sound = true;
+            }
+            else if (_instance == null) { Narrator unused = Instance; } // pour que le sous-titre s'efface tout seul
+            if (Subtitles && !string.IsNullOrEmpty(subtitle)) Show(subtitle, life);
+            return sound;
+        }
+
+        private static void Show(string subtitle, float life)
+        {
+            if (_layer == null) return;
+            if (_box == null)
+            {
+                var go = new GameObject("Sous-titre du Lecteur", typeof(RectTransform));
+                go.transform.SetParent(_layer, false);
+                _box = (RectTransform)go.transform;
+                _box.anchorMin = _box.anchorMax = new Vector2(0f, 1f);
+                _box.pivot = new Vector2(0.5f, 0.5f);
+                _box.sizeDelta = new Vector2(1180f, 84f);
+                _box.anchoredPosition = new Vector2(960f, -146f);
+                var back = go.AddComponent<Image>();
+                back.color = new Color(0.937f, 0.894f, 0.784f, 0.9f);
+                back.raycastTarget = false;
+                _group = go.AddComponent<CanvasGroup>();
+                _group.blocksRaycasts = false; _group.interactable = false;
+                var tg = new GameObject("Texte", typeof(RectTransform));
+                tg.transform.SetParent(_box, false);
+                var rt = (RectTransform)tg.transform;
+                rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = new Vector2(18f, 6f); rt.offsetMax = new Vector2(-18f, -6f);
+                _text = tg.AddComponent<TextMeshProUGUI>();
+                if (_font != null) _text.font = _font;
+                _text.fontStyle = FontStyles.Italic;
+                _text.fontSize = 25f;
+                _text.color = UiKit.Ink;
+                _text.alignment = TextAlignmentOptions.Center;
+                _text.textWrappingMode = TextWrappingModes.Normal;
+                _text.raycastTarget = false;
+            }
+            _box.SetAsLastSibling();
+            _text.text = subtitle;
+            _box.sizeDelta = new Vector2(1180f, subtitle.Length > 95 ? 84f : 52f);
+            _shownAt = Time.realtimeSinceStartup;
+            _hideAt = _shownAt + life;
+        }
+
+        private void Update()
+        {
+            if (_group == null) return;
+            float now = Time.realtimeSinceStartup;
+            float a = Mathf.Clamp01((now - _shownAt) / 0.2f) * Mathf.Clamp01((_hideAt - now) / 0.4f);
+            _group.alpha = a;
         }
     }
 }

@@ -72,10 +72,11 @@ namespace Deck.Rules.Flow
         /// Vrai : rencontres propres à chaque chapitre, à difficulté croissante (partie complète).
         public bool ChapterEncounters = true;
         public int StartGold = 30;
-        public int DimeMax = 12;
+        /// Graduation de la jauge publique de Dîme (elle n'a pas de plafond dans les règles : la vue l'agrandit si elle déborde).
+        public int DimeMax = 36;
 
         public static FlowOptions Full() => new FlowOptions();
-        public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, TribunalAtEveryHotel = true, ChapterEncounters = false };
+        public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, TribunalAtEveryHotel = true, ChapterEncounters = false, DimeMax = 12 };
     }
 
     public sealed class ChapterDef
