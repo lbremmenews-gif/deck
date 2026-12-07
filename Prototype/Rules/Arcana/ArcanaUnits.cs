@@ -94,6 +94,8 @@ namespace Deck.Rules.Arcana
         public int GuardedBy = -1;
         /// La Porte : ce tour, les alliés ne peuvent rien jouer sur lui.
         public bool Sealed;
+        /// L'Éclusier l'a mis de l'autre côté : au prochain tour, il sera séparé de ses alliés.
+        public bool Isolated;
         /// La Moufle : ce tour, le coup qui le ferait tomber va à celui qui lui tient la main.
         public int HeldBy = -1;
         /// Neuf Heures : les cartes coupées, retirées du deck pour le reste de la partie.
@@ -139,6 +141,20 @@ namespace Deck.Rules.Arcana
         public bool Enraged;
         public int ExposedBy = -1;
         public int RelayBy = -1;
+        // ----- État des règles propres aux anges (ArcanaTraits.cs) -----
+        /// Compteur lisible par la table : yeux ouverts, tours avant la fauche...
+        public int Counter;
+        /// Face ou posture du tour (Pendu à l'envers, face du Vivant, Lune noire).
+        public int Mode;
+        /// Le héros lié à cet ange (son reflet, son préféré). -1 : personne.
+        public int Bound = -1;
+        public bool Awake;
+        public bool HitThisRound;
+        public int HpAtRoundStart;
+        public int BigHit;
+        public int BigHitBy = -1;
+        public int SummonsDone;
+        public readonly Dictionary<int, int> DamageBy = new Dictionary<int, int>();
     }
 
     public sealed class HeroLoadout

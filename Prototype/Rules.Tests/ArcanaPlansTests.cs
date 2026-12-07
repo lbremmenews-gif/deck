@@ -336,6 +336,8 @@ namespace Deck.Rules.Tests
             k.Play(0, Give(k, 0, "cierge_rouge"));
             k.Play(0, Give(k, 0, "cierge_noir"));
             int hp = f.Hp;
+            // Le Choriste soignerait l'ange blessé s'il n'avait pas été frappé du tour : on lui coupe le souffle.
+            foreach (FoeUnit o in k.AliveFoes.Where(x => x.Def.Trait == Trait.NoteTenue)) o.HitThisRound = true;
             EndAll(k);
             Assert.Equal(hp - 4, f.Hp);
             Assert.Equal(6 + 4, h.Candles[1].Charge);

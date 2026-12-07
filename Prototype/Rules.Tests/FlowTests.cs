@@ -1,0 +1,380 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Rules;
+using Deck.Rules.Arcana;
+using Deck.Rules.Flow;
+using Xunit;
+using ChapterDef = Deck.Rules.Flow.ChapterDef;
+using NodeKind = Deck.Rules.Flow.NodeKind;
+
+namespace Deck.FlowTests
+{
+    public class FlowTests
+    {
+        private static readonly string[] Classes = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
+
+        private static ArcanaGame NewGame(ulong seed, FlowOptions opt, int players = 4)
+        {
+            var g = new ArcanaGame(ArcanaContent.Build(), seed, opt);
+            for (int i = 0; i < players; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
+            g.Start();
+            return g;
+        }
+
+        /// Fait jouer tous les sièges par des robots jusqu'à la fin. onStep est appelé après chaque geste.
+        private static void PlayOut(ArcanaGame g, ulong seed, Action<ArcanaGame> onStep = null, int maxSteps = 400000, Func<FlowView, FlowIntent, FlowIntent> swap = null)
+        {
+            var rng = new Rng(seed * 7919 + 1);
+            int steps = 0;
+            while (g.Phase != FlowPhase.Over)
+            {
+                bool moved = false;
+                for (int seat = 0; seat < g.Run.Party.Count && g.Phase != FlowPhase.Over; seat++)
+                {
+                    FlowView seen = g.ViewFor(seat);
+                    FlowIntent it = FlowBot.Act(seen, rng);
+                    if (swap != null) it = swap(seen, it);
+                    if (it == null) continue;
+                    bool ok = g.Apply(it);
+                    if (!ok && g.Phase == FlowPhase.Combat)
+                        ok = g.Apply(FlowIntent.Of(seat, it.Kind == IntentKind.BossPlay ? IntentKind.BossCommit : IntentKind.EndTurn));
+                    if (!ok && g.Phase == FlowPhase.Hotel) ok = g.Apply(FlowIntent.Of(seat, IntentKind.HotelReady));
+                    moved |= ok;
+                    onStep?.Invoke(g);
+                    Assert.True(++steps < maxSteps, "Partie trop longue (" + g.Phase + ")");
+                }
+                Assert.True(moved || g.Phase == FlowPhase.Over, "Partie bloquée en phase " + g.Phase + ", chapitre " + g.ChapterOrder);
+            }
+        }
+
+        [Fact]
+        public void Le_deck_montre_ce_que_devient_une_carte_amelioree()
+        {
+            ArcanaGame g = NewGame(11, FlowOptions.Short());
+            FlowView v = g.ViewFor(0);
+            Assert.NotEmpty(v.deck);
+            Assert.Contains(v.deck, c => c.upgradable);
+            foreach (CardV c in v.deck.Where(c => c.upgradable))
+            {
+                Assert.EndsWith("+", c.upName);
+                Assert.False(string.IsNullOrEmpty(c.upText));
+                Assert.True(c.upText != c.text || c.upCost < c.cost, c.name + " : l'amélioration ne change rien à l'écran");
+            }
+        }
+
+        [Fact]
+        public void La_fin_de_partie_distribue_les_memes_distinctions_a_tous()
+        {
+            ArcanaGame g = NewGame(23, FlowOptions.Short());
+            PlayOut(g, 23);
+            FlowView a = g.ViewFor(0), b = g.ViewFor(3);
+            Assert.NotEmpty(a.over.awards);
+            Assert.Contains(a.over.awards, x => x.key == "main_lourde");
+            Assert.Equal(a.over.awards.Select(x => x.key + x.text), b.over.awards.Select(x => x.key + x.text));
+            foreach (AwardV x in a.over.awards)
+                foreach (string mot in new[] { "humain", "homme", "femme", "gens" })
+                    Assert.DoesNotContain(mot, (x.title + " " + x.text).ToLowerInvariant());
+        }
+
+        [Fact]
+        public void Au_combat_chacun_voit_l_energie_des_autres()
+        {
+            ArcanaGame g = NewGame(33, FlowOptions.Short());
+            bool seen = false;
+            PlayOut(g, 33, x =>
+            {
+                if (seen || x.Phase != FlowPhase.Combat) return;
+                FlowView a = x.ViewFor(0), b = x.ViewFor(1);
+                if (a.combat == null || a.combat.iAmBoss || b.combat.iAmBoss || a.combat.myHero < 0 || b.combat.myHero < 0) return;
+                seen = true;
+                // la vue du siège 1 donne au héros du siège 0 la même énergie que celle que le siège 0 lit chez lui
+                Assert.Equal(a.combat.energy, b.combat.heroes.First(h => h.id == a.combat.myHero).energy);
+                Assert.Equal(a.combat.heroes.Select(h => h.id + ":" + h.energy), b.combat.heroes.Select(h => h.id + ":" + h.energy));
+            });
+            Assert.True(seen);
+        }
+
+        [Fact]
+        public void Chacun_trace_sur_la_carte_a_sa_couleur_et_tous_le_voient()
+        {
+            ArcanaGame g = NewGame(31, FlowOptions.Short());
+            Assert.False(g.Apply(FlowIntent.Draw(0, null)));
+            Assert.False(g.Apply(FlowIntent.Draw(0, new[] { 10, 10 })));
+            Assert.True(g.Apply(FlowIntent.Draw(0, new[] { 100, 100, 200, 220, 300, 250 })));
+            for (int seat = 0; seat < 4; seat++)
+            {
+                StrokeV st = Assert.Single(g.ViewFor(seat).map.strokes);
+                Assert.Equal(0, st.player);
+                Assert.Equal(Classes[0], st.classId);
+                Assert.Equal(new[] { 100, 100, 200, 220, 300, 250 }, st.pts);
+            }
+            // un tracé trop long est allégé, les deux bouts gardés ; un point hors de l'écran est ramené au bord
+            var big = new int[400];
+            for (int i = 0; i < 200; i++) { big[i * 2] = i * 20; big[i * 2 + 1] = 500; }
+            Assert.True(g.Apply(FlowIntent.Draw(1, big)));
+            StrokeV longOne = g.ViewFor(2).map.strokes.Single(x => x.player == 1);
+            Assert.Equal(ArcanaGame.MaxStrokePoints * 2, longOne.pts.Count);
+            Assert.Equal(0, longOne.pts[0]);
+            Assert.Equal(1920, longOne.pts[longOne.pts.Count - 2]);
+            // pas plus de MaxStrokesPerPlayer tracés par joueur : les plus vieux partent
+            for (int i = 0; i < ArcanaGame.MaxStrokesPerPlayer + 3; i++) Assert.True(g.Apply(FlowIntent.Draw(2, new[] { i, i, i + 50, i + 50 })));
+            List<StrokeV> third = g.ViewFor(0).map.strokes.Where(x => x.player == 2).ToList();
+            Assert.Equal(ArcanaGame.MaxStrokesPerPlayer, third.Count);
+            Assert.Equal(3, third[0].pts[0]);
+            // on n'efface que les siens : le dernier, ou tous
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.MapErase, 1)));
+            Assert.Equal(ArcanaGame.MaxStrokesPerPlayer - 1, g.ViewFor(0).map.strokes.Count(x => x.player == 2));
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.MapErase)));
+            Assert.DoesNotContain(g.ViewFor(0).map.strokes, x => x.player == 2);
+            Assert.False(g.Apply(FlowIntent.Of(3, IntentKind.MapErase)));
+            Assert.Single(g.ViewFor(3).map.strokes, x => x.player == 0);
+        }
+
+        [Fact]
+        public void Les_traces_partent_avec_la_carte_du_chapitre_et_les_robots_tracent_leur_plan()
+        {
+            bool reached = false;
+            for (ulong seed = 1; seed <= 12 && !reached; seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                Assert.True(g.Apply(FlowIntent.Draw(0, new[] { 7, 7, 90, 90 })));
+                bool botDrew = false;
+                PlayOut(g, seed, x =>
+                {
+                    List<StrokeV> all = x.ViewFor(1).map.strokes;
+                    if (all.Any(st => st.player != 0)) botDrew = true;
+                    if (x.ChapterOrder == 0) Assert.Contains(all, st => st.player == 0 && st.pts[0] == 7);
+                    else { reached = true; Assert.DoesNotContain(all, st => st.player == 0); }
+                },
+                // le siège 0 vote sans tracer ni effacer : son trait à lui doit tenir tout le chapitre
+                swap: (v, it) => v.player == 0 && it != null && (it.Kind == IntentKind.MapDraw || it.Kind == IntentKind.MapErase) ? FlowIntent.Of(0, IntentKind.VotePath, 0) : it);
+                Assert.True(botDrew, "Aucun robot n'a tracé son plan (graine " + seed + ")");
+            }
+            Assert.True(reached, "Aucune partie n'a atteint le deuxième chapitre");
+        }
+
+        [Fact]
+        public void Le_fez_sort_une_seule_fois_et_son_porteur_est_public()
+        {
+            int seen = 0, games = 24;
+            for (ulong seed = 1; seed <= (ulong)games; seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                int offered = 0; bool wasFez = false; int wearer = -1;
+                var whispers = new List<FlowEvent>();
+                PlayOut(g, seed, x =>
+                {
+                    FlowView a = x.ViewFor(0);
+                    foreach (FlowEvent e in x.Drain())
+                        if (e.kind == "souffle") { Assert.Equal(1, e.vis); Assert.Equal(x.Run.Fez, e.forPlayer); whispers.Add(e); }
+                    bool isFez = x.Phase == FlowPhase.Event && a.evt.id == "fez";
+                    if (isFez && !wasFez) offered++;
+                    wasFez = isFez;
+                    if (a.fez >= 0)
+                    {
+                        // une fois posé, il ne bouge plus, et tout le monde voit la même tête
+                        if (wearer < 0) wearer = a.fez;
+                        Assert.Equal(wearer, a.fez);
+                        for (int s = 1; s < x.Run.Party.Count; s++) Assert.Equal(a.fez, x.ViewFor(s).fez);
+                        Assert.True(a.seats[a.fez].fez);
+                        Assert.Equal(1, a.seats.Count(s => s.fez));
+                    }
+                });
+                Assert.True(offered <= 1, "Le Fez est sorti " + offered + " fois dans la même partie (graine " + seed + ")");
+                if (offered == 1) seen++;
+                // le porteur, et lui seul, reçoit une phrase quand on le coiffe (et une autre si la possession lui retombe dessus)
+                if (wearer >= 0) Assert.NotEmpty(whispers);
+                else Assert.Empty(whispers);
+            }
+            Assert.True(seen * 2 >= games, "Le Fez ne sort que dans " + seen + " parties courtes sur " + games);
+        }
+
+        [Fact]
+        public void L_ecran_des_souvenirs_porte_le_recapitulatif_du_combat()
+        {
+            ArcanaGame g = NewGame(31, FlowOptions.Short());
+            bool seen = false;
+            PlayOut(g, 31, x =>
+            {
+                if (seen || x.Phase != FlowPhase.Reward) return;
+                seen = true;
+                FlowView a = x.ViewFor(0), b = x.ViewFor(2);
+                Assert.Equal(x.Run.Party.Count, a.reward.recap.Count(r => r.key == "recap"));
+                Assert.Equal(a.reward.recap.Select(r => r.key + r.player + r.amount), b.reward.recap.Select(r => r.key + r.player + r.amount));
+            });
+            Assert.True(seen);
+        }
+
+        [Fact]
+        public void Partie_courte_va_au_bout()
+        {
+            for (ulong seed = 1; seed <= 25; seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                PlayOut(g, seed);
+                Assert.Equal(FlowPhase.Over, g.Phase);
+                Assert.NotEqual(RunOutcome.None, g.Run.Outcome);
+                FlowView v = g.ViewFor(0);
+                Assert.Contains(v.over.winner, new[] { "restes", "melchisedech" });
+                Assert.Equal(g.Run.Possessed, v.over.possessedPlayer);
+            }
+        }
+
+        [Fact]
+        public void Partie_complete_va_au_bout()
+        {
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Full());
+                PlayOut(g, seed);
+                Assert.Equal(FlowPhase.Over, g.Phase);
+            }
+        }
+
+        [Fact]
+        public void Partie_a_trois_et_a_deux_va_au_bout()
+        {
+            foreach (int n in new[] { 2, 3 })
+            {
+                ArcanaGame g = NewGame(5, FlowOptions.Short(), n);
+                PlayOut(g, 5);
+                Assert.Equal(FlowPhase.Over, g.Phase);
+            }
+        }
+
+        [Fact]
+        public void Un_loyal_ne_voit_rien_du_possede()
+        {
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                PlayOut(g, seed, game =>
+                {
+                    if (game.Phase == FlowPhase.Over) return;
+                    for (int seat = 0; seat < 4; seat++)
+                    {
+                        FlowView v = game.ViewFor(seat);
+                        bool poss = seat == game.Run.Possessed;
+                        Assert.Equal(poss, v.possessed);
+                        Assert.Equal(poss, v.secret.active);
+                        if (poss) continue;
+                        Assert.Empty(v.secret.shop);
+                        Assert.Equal(0, v.secret.dime);
+                        Assert.Equal("", v.secret.objectiveText);
+                        Assert.Equal(0, v.combat.voices);
+                        Assert.Empty(v.combat.voiceOptions);
+                        Assert.False(v.evt.canExtra);
+                        Assert.Equal("", v.evt.extraLabel);
+                        if (!v.combat.iAmBoss) Assert.Empty(v.combat.bossHand);
+                    }
+                    foreach (FlowEvent e in game.Drain())
+                        if (e.vis == 1) Assert.InRange(e.forPlayer, 0, 3);
+                });
+            }
+        }
+
+        [Fact]
+        public void Au_combat_final_le_possede_tient_Melchisedech()
+        {
+            bool seen = false;
+            for (ulong seed = 1; seed <= 40 && !seen; seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                PlayOut(g, seed, game =>
+                {
+                    if (!game.Final || game.Phase != FlowPhase.Combat) return;
+                    seen = true;
+                    int boss = game.Run.Possessed;
+                    for (int seat = 0; seat < 4; seat++)
+                    {
+                        FlowView v = game.ViewFor(seat);
+                        Assert.Equal(boss, v.combat.bossPlayer);
+                        Assert.Equal(seat == boss, v.combat.iAmBoss);
+                        Assert.Equal(3, v.combat.heroes.Count);
+                        if (seat != boss) { Assert.Empty(v.combat.bossHand); Assert.Empty(v.combat.bossNotes); }
+                        else Assert.Equal(-1, v.combat.myHero);
+                    }
+                });
+            }
+            Assert.True(seen, "Aucune partie n'a atteint le combat final.");
+        }
+
+        [Fact]
+        public void La_zone_secrete_reste_cachee_sans_indice()
+        {
+            ArcanaGame g = NewGame(3, FlowOptions.Short());
+            FlowView v = g.ViewFor(0);
+            Assert.False(v.map.secretRevealed);
+            Assert.DoesNotContain(v.map.nodes, n => n.kind == (int)NodeKind.Secret);
+            Assert.Equal(12, v.map.nodes.Count);
+        }
+
+        [Fact]
+        public void Les_textes_du_jeu_evitent_les_mots_interdits()
+        {
+            string[] banned = { "humain", "homme", "femme", "gens" };
+            var texts = new List<string>();
+            foreach (ChapterDef c in FlowContent.Chapters)
+            {
+                texts.Add(c.Name); texts.Add(c.Subtitle); texts.Add(c.SecretName); texts.Add(c.SecretClue); texts.Add(c.SecretSign); texts.Add(c.SecretText);
+                texts.AddRange(c.SecretLabels); texts.AddRange(c.SecretResults);
+            }
+            foreach (string t in texts)
+                foreach (string b in banned)
+                    Assert.DoesNotContain(b, t.ToLowerInvariant().Split(' ', '.', ',', '\'', '’', ':', ';', '«', '»'));
+        }
+
+        [Fact]
+        public void Statistiques_des_robots()
+        {
+            foreach (bool full in new[] { false, true })
+            {
+                int table = 0, final = 0, n = full ? 40 : 60, chapters = 0;
+                for (ulong seed = 100; seed < 100 + (ulong)n; seed++)
+                {
+                    ArcanaGame g = NewGame(seed, full ? FlowOptions.Full() : FlowOptions.Short());
+                    bool sawFinal = false;
+                    PlayOut(g, seed, game => { if (game.Final) sawFinal = true; });
+                    if (g.Run.Outcome == RunOutcome.Table) table++;
+                    if (sawFinal) final++;
+                    chapters += g.ChapterOrder;
+                }
+                Console.WriteLine((full ? "Complète" : "Courte") + " : la table gagne " + table + "/" + n + ", combat final atteint " + final + "/" + n + ", chapitre moyen atteint " + (chapters / (double)n).ToString("0.0"));
+            }
+        }
+    
+        [Fact]
+        public void Les_moments_de_ressenti_sont_publics_et_presents()
+        {
+            var cat = ArcanaContent.Build();
+            var seen = new System.Collections.Generic.Dictionary<string, int>();
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var g = new ArcanaGame(cat, (ulong)seed, FlowOptions.Full());
+                foreach (string c in new[] { "rat", "crapaud", "hibou", "serpent" }) g.AddPlayer(c, c);
+                g.Start();
+                var rng = new Rng((ulong)(seed * 31));
+                for (int step = 0; step < 60000 && g.Phase != FlowPhase.Over; step++)
+                {
+                    bool any = false;
+                    for (int p = 0; p < 4; p++) { var it = FlowBot.Act(g.ViewFor(p), rng); if (it != null && g.Apply(it)) any = true; }
+                    if (!any) g.AutoBoss();
+                    foreach (var e in g.Drain())
+                        if (e.kind == "ressenti")
+                        {
+                            Assert.Equal(0, e.vis);
+                            Assert.False(string.IsNullOrEmpty(e.key));
+                            seen[e.key] = seen.TryGetValue(e.key, out int n) ? n + 1 : 1;
+                        }
+                }
+            }
+            Assert.True(seen.ContainsKey("enchainement"));
+            Assert.True(seen.ContainsKey("coup_de_grace"));
+            Assert.True(seen.ContainsKey("bilan_tour"));
+            Assert.True(seen.ContainsKey("degats_tour"));
+            Assert.True(seen.ContainsKey("recap"));
+            System.Console.WriteLine("ressenti : " + string.Join(", ", seen.Select(kv => kv.Key + " " + kv.Value)));
+        }
+    }
+}

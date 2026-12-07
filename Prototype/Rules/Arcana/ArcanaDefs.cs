@@ -126,7 +126,9 @@ namespace Deck.Rules.Arcana
         public bool Louche;
     }
 
-    public enum MoveOp { Attack, AttackAll, Armor, Purge, HealAllies, Jam, JamAll, Shadow, Strengthen, Stigma, Numb, Dissonance, NumbAll }
+    public enum MoveOp { Attack, AttackAll, Armor, Purge, HealAllies, Jam, JamAll, Shadow, Strengthen, Stigma, Numb, Dissonance, NumbAll,
+        /// Coups propres à certains anges (ArcanaTraits.cs).
+        Wait, Isolate, Spotlight, Stamp, Erase, Ember, Summon }
 
     public enum ShadowOp { Murmure, Grippe, Dissonance, FauxPas, Malefice }
 
@@ -135,6 +137,8 @@ namespace Deck.Rules.Arcana
         public MoveOp Op;
         public int Amount;
         public int Hits = 1;
+        /// Pour Summon : l'ange appelé.
+        public string FoeId;
 
         public bool IsAttack => Op == MoveOp.Attack || Op == MoveOp.AttackAll;
     }
@@ -150,6 +154,16 @@ namespace Deck.Rules.Arcana
         public List<Move> Pattern = new List<Move>();
         public int EnrageBelowPercent;
         public List<Move> EnragePattern = new List<Move>();
+        /// La règle propre à cet ange (ArcanaTraits.cs) : son nom et sa phrase, montrés à toute la table.
+        public Trait Trait;
+        public int TraitValue;
+        public string RuleName;
+        public string Rule;
+        /// Renforts : à chaque palier de PV perdus (en %), cet ange en appelle d'autres. SummonOnce : un seul palier.
+        public int SummonEveryPercent;
+        public string SummonId;
+        public int SummonCount = 1;
+        public bool SummonOnce;
     }
 
     /// Une carte de Melchisédech, quand c'est le possédé qui le joue au combat final.
@@ -227,6 +241,8 @@ namespace Deck.Rules.Arcana
         /// Difficulté du chapitre, appliquée aux PV et aux dégâts des anges de cette rencontre.
         public int HpPercent = 100;
         public int DamagePercent = 100;
+        /// Le décor propre à ce combat : ce qu'on voit derrière (une phrase), dessiné dans Docs/maquette-vfx/decors.js.
+        public string Backdrop;
         public List<string> Foes = new List<string>();
     }
 
@@ -335,7 +351,7 @@ namespace Deck.Rules.Arcana
         public int CrownArmor = 25;
         /// Difficulté par chapitre (index 1 à 6) : les héros grossissent, les anges aussi.
         public int[] ChapterHp = { 100, 85, 104, 124, 142, 158, 172 };
-        public int[] ChapterDamage = { 100, 92, 96, 100, 103, 106, 109 };
+        public int[] ChapterDamage = { 100, 31, 32, 32, 32, 32, 32 };   // les anges frappent tous les héros à la fois : la moitié de l'ancien réglage
         /// Melchisédech tenu par le possédé, au bout des six chapitres : sa difficulté propre.
         public int FinalLongHpPercent = 108;
         public int FinalLongDamagePercent = 100;

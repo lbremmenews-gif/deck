@@ -178,9 +178,11 @@ namespace Deck.Rules.Tests
         public void Brulure_ronge_a_la_fin_du_tour_puis_baisse()
         {
             ArcanaCombat k = Fight(ArcanaContent.Serpent);
-            FoeUnit f = First(k);
+            FoeUnit f = k.AliveFoes.First(x => x.Def.Id == "rongeur");
             k.Play(0, Give(k, 0, "venin"), f.Id);
             int hp = f.Hp;
+            // Le Choriste soignerait l'ange blessé s'il n'avait pas été frappé du tour : on lui coupe le souffle.
+            foreach (FoeUnit o in k.AliveFoes.Where(x => x.Def.Trait == Trait.NoteTenue)) o.HitThisRound = true;
             k.EndTurn(0);
             Assert.Equal(hp - 6, f.Hp);
             Assert.Equal(5, f.Marks[(int)Suit.Baton]);
