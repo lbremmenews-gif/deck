@@ -1058,6 +1058,156 @@
   // mode 'idle' : la carte vit sans attaquer ; mode 'attack' : tl = temps local de l'action (0 à 4 s).
   const ALL = { rat: rat, crapaud: toad, hibou: owl, serpent: snake, gabriel: gabriel, roue: wheel, seraphin: seraph, cherubin: cherub, melchisedech: melchisedech, possede: possessed, affame: hungry, clairon: bugle, choriste: chorister, greffier: clerk, voix: voice, delta: delta, pendu: hanged, amoureux: lovers, papesse: popess, tablee: supper, lune: moon, justice: justice, taupe: mole, colporteur: peddler };
   window.cardNames = Object.keys(ALL);
+  // ---------- Les cartes des événements votés : un lieu, un objet, un détail qui dérange. Repos seulement. ----------
+  const SKY = '#f1e7cf', NIGHT = '#45424d';
+  function ground(ctx, r, y, fill) { shape(ctx, r, [[30, y], [482, y - 4], [482, 700], [30, 700]], fill || YELLOW, 5); hatch(ctx, r, 70, y + 44, 440, y + 48, 14, 24, 0.5); }
+  function evBalance(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, tilt = 0.07 * Math.sin(P.t * 1) * live;
+    card(ctx, 701, ' ', 'LA BALANCE', SKY, r => {
+      ground(ctx, r, 590);
+      shape(ctx, r, [[244, 220], [268, 220], [276, 590], [236, 590]], INK, 4); shape(ctx, r, [[196, 590], [316, 590], [336, 620], [176, 620]], RED, 5);
+      const ax = 256, ay = 226, L = 168, c = Math.cos(tilt), s = Math.sin(tilt), lx = ax - L * c, ly = ay - L * s, rx = ax + L * c, ry = ay + L * s;
+      line(ctx, r, [[lx, ly], [rx, ry]], 12, INK, 0); line(ctx, r, [[lx, ly], [rx, ry]], 6, YELLOW, 0);
+      [[lx, ly], [rx, ry]].forEach((p, i) => { line(ctx, r, [[p[0], p[1]], [p[0] - 52, p[1] + 150]], 2.5, INK, 0.3); line(ctx, r, [[p[0], p[1]], [p[0] + 52, p[1] + 150]], 2.5, INK, 0.3);
+        shape(ctx, r, [[p[0] - 66, p[1] + 150], [p[0] + 66, p[1] + 150], [p[0] + 44, p[1] + 176], [p[0] - 44, p[1] + 176]], i ? BLUE : RED, 5); });
+      blob(ctx, r, ax, ay, 26, 26, CREAM, 5); almond(ctx, r, ax, ay, 19, 11, RED, 0, 1, blink(P, 3));
+      blob(ctx, r, 256, 640, 20, 13, CREAM, 4); line(ctx, r, [[246, 636], [262, 640]], 2, INK, 0.3);
+      shape(ctx, r, [[366, 470], [456, 470], [456, 524], [366, 524]], CREAM, 4); line(ctx, r, [[410, 524], [410, 590]], 4, INK, 0.3); [484, 498, 512].forEach((y, i) => line(ctx, r, [[378, y], [444 - i * 14, y]], 2.2, INK, 0.3));
+    });
+  }
+  function evArc(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, pu = 1 + 0.03 * Math.sin(P.t * 2) * live;
+    card(ctx, 702, ' ', 'L\'ARC', SKY, r => {
+      rays(ctx, r, 256, 600, 150 * pu, 250 * pu, 290 * pu, 16, YELLOW, YELLOW, 2);
+      ground(ctx, r, 600, GREEN);
+      [[250, RED], [214, YELLOW], [178, BLUE], [142, GREEN], [106, RED], [70, YELLOW], [34, SKY]].forEach((b, i) => { const pts = []; for (let k = 0; k <= 20; k++) { const a = Math.PI * (1 + k / 20); pts.push([256 + b[0] * Math.cos(a), 600 + b[0] * 1.5 * Math.sin(a)]); } pts.push([256 + b[0], 610], [256 - b[0], 610]); shape(ctx, r, pts, b[1], i === 6 ? 4 : 3.5); });
+      // un morceau manque déjà
+      shape(ctx, r, [[372, 300], [446, 318], [426, 392], [356, 366]], SKY, 0); line(ctx, r, [[372, 300], [384, 322], [366, 338], [380, 356], [356, 366]], 3, INK, 1); line(ctx, r, [[446, 318], [434, 344], [448, 364], [426, 392]], 3, INK, 1);
+      const dy = ((P.t / Math.PI) % 1) * 120 * live; blob(ctx, r, 404, 420 + dy, 5, 8, RED, 2);
+      blob(ctx, r, 256, 606, 22, 8, CREAM, 3);
+    });
+  }
+  function evChamp(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, sw = Math.sin(P.t * 2) * live;
+    card(ctx, 703, ' ', 'LE CHAMP', SKY, r => {
+      blob(ctx, r, 396, 190, 34, 34, RED, 5);
+      ground(ctx, r, 520);
+      for (let i = 0; i < 15; i++) { const x = 56 + i * 29, b = 6 * Math.sin(P.t * 2 + i * 0.7) * live; line(ctx, r, [[x, 560], [x + b * 0.5, 500], [x + b, 452]], 2.5, INK, 0.3); feather(ctx, r, x + b, 452, -90 + b * 2, 34, 9, YELLOW, 2.5); }
+      // les habits, debout tout seuls, les bras en croix : personne dedans
+      line(ctx, r, [[256, 250], [256, 600]], 5, INK, 0.3);
+      shape(ctx, r, [[92, 300 + 4 * sw], [420, 300 - 4 * sw], [420, 338 - 4 * sw], [306, 348], [314, 520], [198, 520], [206, 348], [92, 338 + 4 * sw]], RED, 6);
+      line(ctx, r, [[256, 350], [256, 518]], 3, INK, 0.3); [380, 420, 460].forEach(y => blob(ctx, r, 256, y, 5, 5, YELLOW, 2));
+      shape(ctx, r, [[236, 296], [276, 296], [270, 322], [242, 322]], INK, 0);
+      shape(ctx, r, [[92, 300 + 4 * sw], [70, 340 + 10 * sw], [92, 338 + 4 * sw]], INK, 0); shape(ctx, r, [[420, 300 - 4 * sw], [444, 344 - 10 * sw], [420, 338 - 4 * sw]], INK, 0);
+      shape(ctx, r, [[196, 262 + 3 * sw], [316, 262 + 3 * sw], [296, 248 + 3 * sw], [286, 196 + 3 * sw], [226, 196 + 3 * sw], [216, 248 + 3 * sw]], BLUE, 5);
+      for (let i = 0; i < 14; i++) { const x = 44 + i * 32, b = 7 * Math.sin(P.t * 2 + i) * live; line(ctx, r, [[x, 690], [x + b * 0.5, 620], [x + b, 566]], 3, INK, 0.3); feather(ctx, r, x + b, 566, -90 + b * 2, 42, 11, YELLOW, 3); }
+    });
+  }
+  function evTrou(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, g = 1 + 0.04 * Math.sin(P.t * 1) * live;
+    card(ctx, 704, ' ', 'LE TROU', SKY, r => {
+      [150, 190, 230, 590, 630].forEach((y, i) => line(ctx, r, [[70, y], [440 - (i % 3) * 50, y]], 2.2, '#b9ac8f', 0.3));
+      const pts = []; for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2, rr = (118 + 26 * Math.sin(k * 2.3) + 10 * Math.sin(k * 5.1)) * g; pts.push([256 + rr * 1.2 * Math.cos(a), 410 + rr * Math.sin(a)]); }
+      shape(ctx, r, pts, INK, 7);
+      almond(ctx, r, 204, 372, 26, 15, YELLOW, -0.1, 1, blink(P, 2)); almond(ctx, r, 308, 372, 26, 15, YELLOW, 0.1, 1, blink(P, 2));
+      { const m = []; for (let k = 0; k <= 10; k++) { const u = k / 10; m.push([176 + 160 * u, 430 + 46 * Math.sin(Math.PI * u)]); } for (let k = 10; k >= 0; k--) { const u = k / 10; m.push([176 + 160 * u, 430 + 16 * Math.sin(Math.PI * u)]); } shape(ctx, r, m, CREAM, 3); for (let k = 1; k < 8; k++) line(ctx, r, [[176 + 20 * k, 432 + 16 * Math.sin(Math.PI * k / 8)], [176 + 20 * k, 432 + 44 * Math.sin(Math.PI * k / 8)]], 2, INK, 0.2); }
+      // la gomme, et ses miettes
+      ctx.save(); ctx.translate(396, 214); ctx.rotate(0.5); shape(ctx, r, [[-44, -22], [44, -22], [44, 22], [-44, 22]], RED, 5); shape(ctx, r, [[-44, -22], [-6, -22], [-6, 22], [-44, 22]], BLUE, 4); ctx.restore();
+      [[330, 262], [352, 280], [318, 290], [366, 258], [300, 270]].forEach(c => blob(ctx, r, c[0], c[1], 5, 3, RED, 1.5));
+      line(ctx, r, [[256, 96], [256, 300]], 2.5, INK, 0.5); blob(ctx, r, 256, 304, 7, 7, CREAM, 3);
+    });
+  }
+  function evGamelle(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0;
+    card(ctx, 705, ' ', 'LA GAMELLE', SKY, r => {
+      ground(ctx, r, 560, '#d8ccb0');
+      for (let i = 0; i < 3; i++) { const pts = []; for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push([206 + i * 50 + 12 * Math.sin(u * 6 + P.t * 2 + i) * (live || 1), 440 - 190 * u]); } line(ctx, r, pts, 3, '#b9ac8f', 0.3); }
+      blob(ctx, r, 256, 470, 120, 30, FLESH, 5); for (let i = 0; i < 6; i++) blob(ctx, r, 180 + i * 30, 462 + (i % 2) * 8, 13, 9, RED, 2.5);
+      shape(ctx, r, [[120, 470], [392, 470], [420, 590], [92, 590]], RED, 6);
+      shape(ctx, r, [[176, 506], [336, 506], [336, 560], [176, 560]], CREAM, 4); line(ctx, r, [[190, 524], [214, 540], [232, 520], [256, 544], [280, 522], [322, 536]], 3, INK, 1.5); line(ctx, r, [[190, 550], [300, 550]], 2, INK, 0.3);
+      // une laisse, coupée
+      line(ctx, r, [[420, 600], [450, 620], [430, 648], [470, 660]], 5, INK, 0.5); blob(ctx, r, 420, 600, 9, 9, YELLOW, 3);
+      const fx = 256 + 110 * Math.cos(P.t * 2) * (live || 0.6), fy = 330 + 40 * Math.sin(P.t * 4) * live; blob(ctx, r, fx, fy, 5, 4, INK, 0); line(ctx, r, [[fx - 8, fy - 6], [fx, fy], [fx + 8, fy - 6]], 1.6, INK, 0.2);
+    });
+  }
+  function evGuichet(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0;
+    card(ctx, 706, ' ', 'LE GUICHET', SKY, r => {
+      ground(ctx, r, 620, '#d8ccb0');
+      shape(ctx, r, [[86, 170], [426, 170], [426, 620], [86, 620]], BLUE, 6);
+      shape(ctx, r, [[120, 130], [392, 130], [392, 184], [120, 184]], CREAM, 5); ctx.fillStyle = INK; ctx.font = 'bold 21px Georgia, "DejaVu Serif", serif'; ctx.textAlign = 'center'; ctx.fillText('PRENEZ UN NUMÉRO', 256, 158);
+      shape(ctx, r, [[136, 220], [376, 220], [376, 440], [136, 440]], NIGHT, 6);
+      almond(ctx, r, 256, 326, 58, 34, RED, 0, 1, blink(P, 5)); for (let i = 0; i < 4; i++) line(ctx, r, [[166 + i * 60, 220], [166 + i * 60, 440]], 2.5, INK, 0.2);
+      shape(ctx, r, [[112, 440], [400, 440], [416, 474], [96, 474]], YELLOW, 5);
+      shape(ctx, r, [[222, 500], [290, 500], [290, 572], [222, 572]], CREAM, 4); ctx.fillStyle = RED; ctx.font = 'bold 34px Georgia, "DejaVu Serif", serif'; ctx.fillText('81', 256, 538);
+      const dy = 6 * Math.sin(P.t * 2) * live; shape(ctx, r, [[322, 452 + dy * 0.2], [380, 446 + dy * 0.2], [384, 468], [326, 474]], CREAM, 3); line(ctx, r, [[332, 460], [372, 456]], 2, INK, 0.2);
+    });
+  }
+  function evMarteau(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, tr = 0.012 * Math.sin(P.t * 9) * live * (Math.sin(P.t * 1) > 0.6 ? 1 : 0);
+    card(ctx, 707, ' ', 'LE MARTEAU', SKY, r => {
+      ground(ctx, r, 580, GREEN);
+      shape(ctx, r, [[150, 470], [362, 470], [384, 640], [128, 640]], FLESH, 6); blob(ctx, r, 256, 470, 106, 26, CREAM, 5); ring(ctx, r, 256, 470, 70, 17, 62, 14, INK, 0); ring(ctx, r, 256, 470, 36, 9, 30, 7, INK, 0);
+      [[176, 520], [216, 560], [300, 530], [336, 590]].forEach(c => line(ctx, r, [[c[0], c[1]], [c[0] + 4, c[1] + 40]], 2.2, INK, 0.3));
+      ctx.save(); ctx.translate(256, 452); ctx.rotate(-0.3 + tr);
+      shape(ctx, r, [[-11, 0], [11, 0], [9, -230], [-9, -230]], YELLOW, 5);
+      shape(ctx, r, [[-96, -306], [96, -306], [96, -218], [-96, -218]], RED, 7); shape(ctx, r, [[-96, -306], [-66, -306], [-66, -218], [-96, -218]], YELLOW, 4); shape(ctx, r, [[66, -306], [96, -306], [96, -218], [66, -218]], YELLOW, 4);
+      almond(ctx, r, 0, -262, 26, 14, CREAM, 0, 1, blink(P, 4)); ctx.restore();
+      line(ctx, r, [[300, 474], [326, 468], [340, 480]], 2.2, INK, 0.3);
+    });
+  }
+  function evOnction(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, dy = ((P.t / (Math.PI / 2)) % 1), pu = 1 + 0.04 * Math.sin(P.t * 2) * live;
+    card(ctx, 708, ' ', 'L\'ONCTION', SKY, r => {
+      rays(ctx, r, 276, 300, 120 * pu, 190 * pu, 230 * pu, 14, YELLOW, RED, 2.5);
+      ground(ctx, r, 600, RED);
+      ctx.save(); ctx.translate(276, 300); ctx.rotate(-2.2);
+      shape(ctx, r, [[-22, -150], [22, -150], [22, -96], [58, -60], [58, 96], [-58, 96], [-58, -60], [-22, -96]], '#cfe0d8', 6);
+      shape(ctx, r, [[-52, -20], [52, -20], [52, 90], [-52, 90]], YELLOW, 3); shape(ctx, r, [[-26, -176], [26, -176], [26, -148], [-26, -148]], FLESH, 4);
+      ctx.restore();
+      const hx = 134, hy = 400; blob(ctx, r, hx, hy + 14, 9, 12, YELLOW, 3);
+      if (live) blob(ctx, r, hx, hy + 34 + 160 * dy * dy, 8, 12 + 6 * dy, YELLOW, 3);
+      blob(ctx, r, 134, 612, 40 + 6 * Math.sin(P.t * 4) * live, 10, YELLOW, 3);
+      // un front attend : juste un bandeau de lin plié
+      shape(ctx, r, [[290, 590], [430, 584], [436, 620], [296, 628]], CREAM, 4); line(ctx, r, [[300, 606], [430, 600]], 2, INK, 0.3);
+    });
+  }
+  function evGarde(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, fl = 1 + 0.08 * Math.sin(P.t * 7) * live;
+    card(ctx, 709, ' ', 'LE TOUR DE GARDE', NIGHT, r => {
+      // le rideau qui tombe
+      for (let i = 0; i < 8; i++) { const x = 40 + i * 56, d = 8 * Math.sin(P.t * 1 + i) * live; shape(ctx, r, [[x, 90], [x + 58, 90], [x + 58, 250 + d + (i % 2) * 16], [x + 29, 272 + d + (i % 2) * 16], [x, 250 + d + (i % 2) * 16]], RED, 4); }
+      shape(ctx, r, [[30, 590], [482, 586], [482, 700], [30, 700]], '#2c2a33', 5);
+      // la lanterne
+      rays(ctx, r, 256, 520, 40 * fl, 86 * fl, 110 * fl, 12, YELLOW, YELLOW, 2);
+      shape(ctx, r, [[236, 486], [276, 486], [284, 560], [228, 560]], YELLOW, 5); shape(ctx, r, [[230, 474], [282, 474], [276, 488], [236, 488]], INK, 3); line(ctx, r, [[256, 474], [256, 452]], 3, CREAM, 0.3); shape(ctx, r, [[224, 560], [288, 560], [292, 574], [220, 574]], INK, 3);
+      // trois qui dorment
+      [[110, 610, BLUE], [392, 606, GREEN], [330, 646, CREAM]].forEach((s, i) => { const br = 3 * Math.sin(P.t * 2 + i * 2) * live; blob(ctx, r, s[0], s[1], 54, 20 + br, s[2], 5); line(ctx, r, [[s[0] - 26, s[1] - 4], [s[0] - 12, s[1] - 1]], 2.5, INK, 0.2); });
+      ctx.fillStyle = CREAM; ctx.font = 'bold 22px Georgia, "DejaVu Serif", serif'; ctx.textAlign = 'center'; const zz = ((P.t / Math.PI) % 1); ctx.globalAlpha = live ? 1 - zz : 1; ctx.fillText('z', 150 + 20 * zz, 570 - 50 * zz); ctx.fillText('z', 430 + 14 * zz, 566 - 40 * zz); ctx.globalAlpha = 1;
+      // celui qui veille : on ne voit que ses yeux
+      almond(ctx, r, 230, 350, 20, 12, YELLOW, 0, 1, blink(P, 6)); almond(ctx, r, 286, 350, 20, 12, YELLOW, 0, 1, blink(P, 6));
+      // et, dans le rideau, un œil de trop
+      almond(ctx, r, 410, 214, 13, 8, CREAM, 0.2, 1, blink(P, 9));
+    });
+  }
+  function evFouille(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, on = !live || Math.sin(P.t * 5) > 0;
+    card(ctx, 710, ' ', 'LA FOUILLE', SKY, r => {
+      ground(ctx, r, 590, '#d8ccb0');
+      shape(ctx, r, [[120, 180], [392, 180], [392, 600], [336, 600], [336, 240], [176, 240], [176, 600], [120, 600]], BLUE, 7);
+      blob(ctx, r, 256, 168, 22, 16, on ? RED : CREAM, 5); if (on && live) rays(ctx, r, 256, 164, 26, 44, 54, 9, RED, RED, 2);
+      almond(ctx, r, 148, 300, 15, 9, CREAM, 1.57, 1, blink(P, 1)); almond(ctx, r, 364, 300, 15, 9, CREAM, 1.57, 1, blink(P, 2));
+      // les poches vidées, devant tout le monde
+      blob(ctx, r, 96, 640, 13, 13, YELLOW, 3); blob(ctx, r, 124, 656, 13, 13, YELLOW, 3);
+      line(ctx, r, [[190, 646], [236, 646]], 5, INK, 0.2); blob(ctx, r, 184, 646, 11, 11, null, 4); line(ctx, r, [[224, 646], [224, 658]], 4, INK, 0.2); line(ctx, r, [[236, 646], [236, 660]], 4, INK, 0.2);
+      ctx.save(); ctx.translate(300, 648); ctx.rotate(-0.2); shape(ctx, r, [[-22, -30], [22, -30], [22, 30], [-22, 30]], CREAM, 4); almond(ctx, r, 0, 0, 13, 8, RED, 0, 1, 1); ctx.restore();
+      shape(ctx, r, [[366, 634], [384, 634], [382, 650], [378, 664], [375, 652], [372, 664], [368, 650]], CREAM, 3);
+      blob(ctx, r, 430, 650, 16, 10, RED, 3); line(ctx, r, [[420, 646], [440, 654]], 2, INK, 0.2);
+    });
+  }
+  const EVENTS = { balance: evBalance, arc: evArc, champ: evChamp, trou: evTrou, gamelle: evGamelle, guichet: evGuichet, marteau: evMarteau, onction: evOnction, garde: evGarde, fouille: evFouille };
+  window.eventNames = Object.keys(EVENTS);
+  Object.keys(EVENTS).forEach(k => { ALL['evt_' + k] = EVENTS[k]; });
   window.drawCard = function (name, ctx, mode, time, tl, f) {
     let P;
     if (mode === 'attack') { P = poseAt(tl, f); if (window.cardNames.indexOf(name) > 3) P.t = time + 0.001; }

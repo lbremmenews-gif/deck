@@ -64,8 +64,10 @@ Shader "Deck/AngelEyes"
                 col = lerp(col, INK_BLACK, InkStep(0.23, 0.19, ir));
                 col = lerp(col, INK_PAPER * 1.05, InkStep(0.075, 0.045, length(iq - float2(0.13, 0.15))));
                 col *= 1.0 - 0.45 * InkStep(-0.1, 0.5, q.y) * step(0.2, open);
-                float lineA = InkStep(0.16, 0.05, abs(d)) * step(abs(q.x), 1.02);
-                col = lerp(col, INK_BLACK, lineA);
+                // Le trait de la paupière : net, et noir jusqu'au bord. Hors de l'amande la couleur est du noir pur
+                // (sinon le blanc de l'œil bave sous la paupière), et les coins finissent en pointe au lieu d'être coupés droit.
+                float lineA = InkStep(0.13, 0.085, abs(d));
+                col = lerp(col, INK_BLACK, max(lineA, step(0.0, d)));
                 return float4(col, max(inside, lineA));
             }
 

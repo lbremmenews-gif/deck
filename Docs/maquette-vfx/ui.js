@@ -40,14 +40,71 @@
   function glyph(ctx, name, x, y, k, seed) { at(ctx, x, y, k, () => (G[name] || G.etoile)(ctx, K.rnd(seed || 7))); }
 
   // ---------- carte à jouer (dessinée en 384 x 600) ----------
+  // Le cadre d'une carte. Chaque classe a le sien, reconnaissable même quand on ne voit que le haut de la carte dans la main :
+  // un liseré de sa couleur tout autour, une pastille de coût à sa forme, un panneau découpé à sa façon, un motif, un sceau.
+  //   rat      rouge   · pièce ronde   · collerette de bouffon à grelots · losanges d'arlequin
+  //   crapaud  vert    · écu           · créneaux                         · rivets et verrues
+  //   hibou    ocre    · auréole       · arche de vitrail                 · plumes
+  //   serpent  bleu    · losange       · bord en écailles                 · écailles
+  // Les zones utiles ne bougent pas : coût (48, 46), titre (222, 46), image (192, 190), type (112..272, 288..324), texte (26..358, 336..572).
   function cardFrame(ctx, cls, seed) {
-    const r = K.rnd(seed || 3);
-    K.shape(ctx, r, [[6, 6], [378, 6], [378, 594], [6, 594]], CREAM, 9);
-    K.shape(ctx, r, [[26, 78], [358, 78], [358, 306], [26, 306]], CLASS[cls] || CLASS.neutre, 5);
-    K.hatch(ctx, r, 40, 290, 344, 290, 22, 12, -1.2);
+    const r = K.rnd(seed || 3), col = CLASS[cls] || CLASS.neutre, own = cls === 'rat' || cls === 'crapaud' || cls === 'hibou' || cls === 'serpent';
+    K.shape(ctx, r, [[6, 6], [378, 6], [378, 594], [6, 594]], own ? col : CREAM, 9);
+    if (own) K.shape(ctx, r, [[19, 19], [365, 19], [365, 581], [19, 581]], CREAM, 3);
+    const arc = (cx, cy, rx, ry, a0, a1, n) => { const pts = []; for (let k = 0; k <= n; k++) { const a = a0 + (a1 - a0) * k / n; pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); } return pts; };
+    if (cls === 'rat') {
+      // la collerette : le bas du panneau pend en pointes, un grelot au bout de chacune
+      const pts = [[30, 80], [354, 80], [354, 300]]; const tips = [[320, 326], [286, 300], [98, 300], [64, 326], [30, 300]];
+      pts.push([337, 326], [320, 300], [303, 326], [286, 300], [98, 300], [81, 326], [64, 300], [47, 326], [30, 300]);
+      K.shape(ctx, r, pts, col, 5);
+      [[337, 328], [303, 328], [81, 328], [47, 328]].forEach(t => K.blob(ctx, r, t[0], t[1], 6, 6, YELLOW, 2.5));
+      // losanges d'arlequin, sur les côtés seulement : le milieu reste libre pour l'image
+      [[56, 0], [328, 0]].forEach(c => { for (let j = 0; j < 4; j++) K.shape(ctx, r, [[c[0], 96 + j * 50], [c[0] + 16, 121 + j * 50], [c[0], 146 + j * 50], [c[0] - 16, 121 + j * 50]], j % 2 ? CREAM : null, 2.5); });
+    } else if (cls === 'crapaud') {
+      // des créneaux en haut, des rivets aux coins
+      const pts = [[30, 96]]; for (let i = 0; i < 9; i++) { const x0 = 30 + i * 36, up = i % 2 === 0; pts.push([x0, up ? 80 : 96], [x0 + 36, up ? 80 : 96]); if (i < 8) pts.push([x0 + 36, up ? 96 : 80]); }
+      pts.push([354, 304], [30, 304]); K.shape(ctx, r, pts, col, 5);
+      [[48, 120], [336, 120], [48, 282], [336, 282]].forEach(t => { K.blob(ctx, r, t[0], t[1], 8, 8, CREAM, 3); K.blob(ctx, r, t[0], t[1], 2.5, 2.5, INK, 0); });
+      [[58, 170, 9], [44, 200, 6], [62, 228, 7], [326, 166, 7], [340, 198, 9], [322, 232, 6]].forEach(w => K.blob(ctx, r, w[0], w[1], w[2], w[2], null, 2.5));
+      K.hatch(ctx, r, 96, 292, 290, 292, 12, 10, -1.2);
+    } else if (cls === 'hibou') {
+      // une arche de vitrail : la carte est une fenêtre d'église
+      const pts = [[30, 304], [30, 150]].concat(arc(192, 150, 162, 72, Math.PI, Math.PI * 2, 14)).concat([[354, 150], [354, 304]]);
+      K.shape(ctx, r, pts, col, 5);
+      K.shape(ctx, r, [[46, 300], [46, 154]].concat(arc(192, 154, 146, 60, Math.PI, Math.PI * 2, 14)).concat([[338, 154], [338, 300]]), null, 2.5, false);
+      // dans les écoinçons : une étoile de chaque côté
+      [[44, 96], [340, 96]].forEach(t => { K.line(ctx, r, [[t[0] - 9, t[1]], [t[0] + 9, t[1]]], 2.5, INK, 0.3); K.line(ctx, r, [[t[0], t[1] - 9], [t[0], t[1] + 9]], 2.5, INK, 0.3); });
+      // un rang de plumes en bas
+      for (let i = 0; i < 4; i++) { [62 + i * 18, 322 - i * 18].forEach(x => K.line(ctx, r, arc(x, 286, 9, 9, 0, Math.PI, 6), 2.2, INK, 0.2)); }
+    } else if (cls === 'serpent') {
+      // le haut et le bas du panneau en écailles
+      let pts = [[30, 300], [30, 94]]; for (let i = 0; i < 9; i++) pts = pts.concat(arc(48 + i * 36, 94, 18, 16, Math.PI, Math.PI * 2, 5));
+      pts.push([354, 300]); for (let i = 8; i >= 0; i--) { if (i >= 2 && i <= 6) { if (i === 6) pts.push([282, 300], [102, 300]); continue; } pts = pts.concat(arc(48 + i * 36, 300, 18, 16, 0, Math.PI, 5)); }
+      K.shape(ctx, r, pts, col, 5);
+      for (let j = 0; j < 2; j++) for (let i = 0; i < (j ? 8 : 9); i++) { const x = (j ? 66 : 48) + i * 36; if (x > 96 && x < 288 && j === 1) continue; K.line(ctx, r, arc(x, 112 + j * 20, 15, 12, Math.PI, Math.PI * 2, 5), 2, INK, 0.2); }
+    } else {
+      K.shape(ctx, r, [[26, 78], [358, 78], [358, 306], [26, 306]], col, 5);
+      K.hatch(ctx, r, 40, 290, 344, 290, 22, 12, -1.2);
+    }
+    // le texte, l'étiquette du type
     K.shape(ctx, r, [[26, 336], [358, 336], [358, 572], [26, 572]], null, 3);
     K.shape(ctx, r, [[112, 288], [272, 288], [272, 324], [112, 324]], CREAM, 4);
-    K.blob(ctx, r, 48, 46, 36, 36, YELLOW, 7);
+    // la pastille de coût, à la forme de la classe
+    if (cls === 'crapaud') K.shape(ctx, r, [[14, 12], [82, 12], [82, 52], [48, 88], [14, 52]], YELLOW, 7);
+    else if (cls === 'serpent') K.shape(ctx, r, [[48, 2], [92, 46], [48, 90], [4, 46]], YELLOW, 7);
+    else if (cls === 'hibou') { K.rays(ctx, r, 48, 46, 34, 44, 50, 14, YELLOW, YELLOW, 2.5); K.blob(ctx, r, 48, 46, 34, 34, YELLOW, 7); }
+    else { K.blob(ctx, r, 48, 46, 36, 36, YELLOW, 7); if (cls === 'rat') K.line(ctx, r, K.ellipsePts(48, 46, 28, 28, 24).concat([[76, 46]]), 2.2, INK, 0.2); }
+    // le sceau de la classe, à cheval sur le bas du cadre
+    if (own) { K.blob(ctx, r, 192, 573, 19, 19, col, 4); classSign(ctx, r, cls, 192, 573, 1); }
+  }
+  // Le signe d'une classe, tout petit : il sert de sceau sur les cartes et d'écusson dans l'interface.
+  function classSign(ctx, r, cls, x, y, k) {
+    at(ctx, x, y, k, () => {
+      if (cls === 'rat') { K.blob(ctx, r, -7, -4, 6, 6, CREAM, 2); K.blob(ctx, r, 7, -4, 6, 6, CREAM, 2); K.shape(ctx, r, [[-8, 0], [8, 0], [0, 12]], CREAM, 2); }
+      else if (cls === 'crapaud') K.shape(ctx, r, [[-11, 8], [-11, -6], [-5, 2], [0, -9], [5, 2], [11, -6], [11, 8]], CREAM, 2);
+      else if (cls === 'hibou') { K.blob(ctx, r, -6, 0, 6.5, 6.5, CREAM, 2); K.blob(ctx, r, 6, 0, 6.5, 6.5, CREAM, 2); K.blob(ctx, r, -6, 0, 2, 2, INK, 0); K.blob(ctx, r, 6, 0, 2, 2, INK, 0); K.shape(ctx, r, [[-3, 6], [3, 6], [0, 11]], CREAM, 1.5); }
+      else if (cls === 'serpent') K.line(ctx, r, [[8, -8], [-2, -9], [-8, -4], [-2, 1], [6, 3], [8, 8], [-2, 10], [-9, 8]], 4.5, CREAM, 0.2);
+    });
   }
   function cardFace(ctx, d, seed) {
     cardFrame(ctx, d.cls, seed);
@@ -130,7 +187,7 @@
     }
   }
 
-  window.inkUI = { glyph, glyphs: Object.keys(G), cardFrame, cardFace, cardBack, energyOrb, pile, button, hpBar, badge, intent, decor, text, at, CLASS };
+  window.inkUI = { classSign: classSign, glyph, glyphs: Object.keys(G), cardFrame, cardFace, cardBack, energyOrb, pile, button, hpBar, badge, intent, decor, text, at, CLASS };
 
   // ---------- maquette complète de l'écran de combat (1920 x 1080) ----------
   window.drawCombatMock = function (ctx, paperImg, opt) {
