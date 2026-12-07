@@ -117,6 +117,7 @@ namespace Deck.Rules.Flow
         public string id = "";
         public string name = "";
         public string text = "";
+        public string flavor = "";  // une ligne d'ambiance sous l'effet (cartes de Melchisédech seulement, souvent vide)
         public int cost;
         public bool playable;
         public int aim;            // 0 aucune, 1 ennemi, 2 allié, 3 un autre héros

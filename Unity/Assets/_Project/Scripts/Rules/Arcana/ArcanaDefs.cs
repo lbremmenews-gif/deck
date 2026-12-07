@@ -134,6 +134,8 @@ namespace Deck.Rules.Arcana
         public bool Exhaust;
         public Move Move;
         public string Vfx;
+        /// Une ligne d'ambiance sous l'effet (facultative).
+        public string Flavor;
     }
 
     public enum BuyKind { Benir, Aiguiser, Renfort, Sacre, Voix, SceauChair, SceauColere, SceauHate, SceauTrone, SceauSilence }
@@ -221,6 +223,8 @@ namespace Deck.Rules.Arcana
         public int FezBossCards = 2;
         public int FezBossEnergy = 1;
         public int FezBossHpPercent = 20;
+        /// Soufflé au nouvel hôte quand la possession retombe sur le porteur du Fez.
+        public string FezMovedLine = "Le chapeau est resté. Ce qu'il y a dessous a changé.";
         /// Quand un ange meurt, ses Présages sautent sur l'ange vivant le plus marqué.
         public bool MarksJumpOnDeath = true;
         /// Un ange ordinaire qui « efface les Présages » n'en efface que cette part (les boss effacent tout).

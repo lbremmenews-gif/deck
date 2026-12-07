@@ -101,9 +101,12 @@ namespace Deck.FlowTests
             {
                 ArcanaGame g = NewGame(seed, FlowOptions.Short());
                 int offered = 0; bool wasFez = false; int wearer = -1;
+                var whispers = new List<FlowEvent>();
                 PlayOut(g, seed, x =>
                 {
                     FlowView a = x.ViewFor(0);
+                    foreach (FlowEvent e in x.Drain())
+                        if (e.kind == "souffle") { Assert.Equal(1, e.vis); Assert.Equal(x.Run.Fez, e.forPlayer); whispers.Add(e); }
                     bool isFez = x.Phase == FlowPhase.Event && a.evt.id == "fez";
                     if (isFez && !wasFez) offered++;
                     wasFez = isFez;
@@ -119,6 +122,9 @@ namespace Deck.FlowTests
                 });
                 Assert.True(offered <= 1, "Le Fez est sorti " + offered + " fois dans la même partie (graine " + seed + ")");
                 if (offered == 1) seen++;
+                // le porteur, et lui seul, reçoit une phrase quand on le coiffe (et une autre si la possession lui retombe dessus)
+                if (wearer >= 0) Assert.NotEmpty(whispers);
+                else Assert.Empty(whispers);
             }
             Assert.True(seen * 2 >= games, "Le Fez ne sort que dans " + seen + " parties courtes sur " + games);
         }

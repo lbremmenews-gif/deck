@@ -104,6 +104,9 @@ namespace Deck.Rules.Arcana
         public bool Convicted;
         public bool WasPossessed;
         public int NewPossessed = -1;
+        /// Rempli par ArcanaRun.ApplyVerdict : une ligne pour un seul joueur (le nouvel hôte, s'il porte le Fez).
+        public string Whisper;
+        public int WhisperTo = -1;
         public int[] Tally;
         public int Abstentions;
     }

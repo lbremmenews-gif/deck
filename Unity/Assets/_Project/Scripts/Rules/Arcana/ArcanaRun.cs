@@ -228,12 +228,12 @@ namespace Deck.Rules.Arcana
                 for (int i = 0; i < b.FezBossCards; i++) bl.ExtraCards.Add(b.FezBossCard);
                 bl.FirstTurnEnergy += b.FezBossEnergy;
                 bl.HpPercent += b.FezBossHpPercent;
-                bl.Notes.Add("Le Fez : la table l'a posé sur la tête du possédé. " + b.FezBossCards + " cartes « " + Catalog.BossCards[b.FezBossCard].Name + " », " + b.FezBossEnergy + " énergie de plus au premier tour et +" + b.FezBossHpPercent + " % de PV.");
+                bl.Notes.Add("Le Fez : Les habits ont un chapeau, maintenant. Une manche vide en sort, et vient serrer la main de chacun. La table l'a posé sur la tête du possédé : " + b.FezBossCards + " cartes « " + Catalog.BossCards[b.FezBossCard].Name + " », " + b.FezBossEnergy + " énergie de plus au premier tour et +" + b.FezBossHpPercent + " % de PV.");
             }
             else if (Fez >= 0)
             {
                 bl.FezPlayer = Fez; bl.TableEnergy = b.FezTableEnergy; bl.TableDraw = b.FezTableDraw; bl.TableHeal = b.FezTableHeal;
-                bl.TableNotes.Add("Le Fez : " + Party[Fez].Name + " le porte, et il est resté loyal. Chaque héros a " + b.FezTableEnergy + " énergie et " + b.FezTableDraw + " carte de plus au premier tour, et le porteur lit les cartes face cachée.");
+                bl.TableNotes.Add("Le Fez : Vous êtes venus coiffés. C'est poli. Il vous fait asseoir plus près. " + Party[Fez].Name + " le porte, et il est resté loyal : chaque héros a " + b.FezTableEnergy + " énergie et " + b.FezTableDraw + " carte de plus au premier tour, et le porteur, qui connaît les signes, lit les cartes face cachée.");
             }
             if (Possessed >= 0 && b.FinalHostHpPercent.TryGetValue(Party[Possessed].ClassId, out int host)) bl.HpPercent = bl.HpPercent * host / 100;
             return bl;
@@ -367,6 +367,7 @@ namespace Deck.Rules.Arcana
                 for (int i = 0; i < Party.Count; i++) Rest(i);
                 Possessed = r.NewPossessed;
                 for (int i = 0; i < Party.Count; i++) Party[i].Possessed = i == Possessed;
+                if (Fez >= 0 && Fez == Possessed) { r.WhisperTo = Fez; r.Whisper = Catalog.Balance.FezMovedLine; }
             }
             else
             {

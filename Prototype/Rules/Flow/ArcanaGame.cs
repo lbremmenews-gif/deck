@@ -643,6 +643,8 @@ namespace Deck.Rules.Flow
             {
                 EventOutcome o = Run.ResolveEvent(_ev, _evVote);
                 VoteResult r = o.Vote;
+                // une ligne pour le seul désigné (Le Fez) : elle dépend de son camp, personne d'autre ne la reçoit
+                if (o.Whisper != null && o.WhisperTo >= 0) Say("souffle", o.Whisper, 1, o.WhisperTo, _ev.Id);
                 bool pub = _ev.Mode == VoteMode.Public || _ev.Mode == VoteMode.Designate;
                 if (pub)
                     for (int i = 0; i < N; i++)
@@ -776,6 +778,8 @@ namespace Deck.Rules.Flow
             int before = Run.Possessed;
             TribunalResult r = _trib.Resolve(Rng, Run.Possessed);
             Run.ApplyVerdict(r);
+            // la possession retombe sur le porteur du Fez : lui seul le lit
+            if (r.Whisper != null && r.WhisperTo >= 0) Say("souffle", r.Whisper, 1, r.WhisperTo, "fez");
             var lines = new List<string>();
             var parts = new List<string>();
             for (int i = 0; i < N; i++) if (r.Tally[i] > 0) parts.Add(Run.Party[i].Name + " " + r.Tally[i]);
@@ -1168,7 +1172,8 @@ namespace Deck.Rules.Flow
                     c.bossHand.Add(new CardV
                     {
                         index = i, id = b.Id, name = b.Name, text = b.Text, cost = b.Cost, playable = b.Playable, aim = b.NeedsTarget ? 2 : 0,
-                        kind = "boss", classId = "malediction", rarity = "boss", glyph = BossGlyph(b.MainOp)
+                        kind = "boss", classId = "malediction", rarity = "boss", glyph = BossGlyph(b.MainOp),
+                        flavor = Cat.BossCards.TryGetValue(b.Id, out BossCard bc) && bc.Flavor != null ? bc.Flavor : ""
                     });
                 }
                 c.bossNotes.AddRange(Run.FinalLoadout().Notes);
