@@ -584,7 +584,14 @@ namespace Deck.Rules.Flow
 
         private void StartEvent(bool secret)
         {
-            if (!secret && CluesOn && Opt.TrialOdds > 0 && Rng.Next(Opt.TrialOdds) == 0) { RevealSecretClue(); StartTrial(false); return; }
+            // un événement unique encore à sortir (Le Fez) passe avant l'épreuve : sinon les épreuves lui prendraient ses mystères
+            string forced = null;
+            if (!secret && Opt.UniqueOdds > 0)
+            {
+                List<string> waiting = Cat.Events.Keys.Where(id => Cat.Events[id].Unique && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
+                if (waiting.Count > 0 && Rng.Next(Opt.UniqueOdds) == 0) forced = waiting[Rng.Next(waiting.Count)];
+            }
+            if (forced == null && !secret && CluesOn && Opt.TrialOdds > 0 && Rng.Next(Opt.TrialOdds) == 0) { RevealSecretClue(); StartTrial(false); return; }
             Phase = FlowPhase.Event;
             _evSecret = secret; if (secret) Narrate("zone_secrete");
             _evStage = 0;
@@ -599,8 +606,7 @@ namespace Deck.Rules.Flow
                 string id2 = pool[Rng.Next(pool.Count)];
                 // les événements uniques (Le Fez) pèsent sur toute la fin de partie : tant qu'ils ne sont pas sortis,
                 // ils ont une chance sur UniqueOdds de passer devant les autres, pour qu'une partie les voie presque toujours
-                List<string> uniques = pool.Where(id => Cat.Events[id].Unique).ToList();
-                if (uniques.Count > 0 && Opt.UniqueOdds > 0 && Rng.Next(Opt.UniqueOdds) == 0) id2 = uniques[Rng.Next(uniques.Count)];
+                if (forced != null) id2 = forced;
                 _usedEvents.Add(id2);
                 _ev = Cat.Events[id2];
                 // l'indice de la zone secrète : il tombe au premier mystère du chapitre

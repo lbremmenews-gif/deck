@@ -4,18 +4,18 @@ using System.Linq;
 namespace Deck.Rules.Arcana
 {
     /// Tout le contenu du combat à deck : 4 classes, leurs cartes, les cartes d'Accord, les mentions, le bestiaire.
-    public static class ArcanaContent
+    public static partial class ArcanaContent
     {
         public const string Crapaud = "crapaud", Rat = "rat", Hibou = "hibou", Serpent = "serpent", Neutre = "accord";
         private const CardKind A = CardKind.Attaque, P = CardKind.Parade, W = CardKind.Pouvoir;
-        private const Rarity D = Rarity.Depart, C1 = Rarity.Commune, R = Rarity.Rare, L = Rarity.Legendaire;
+        private const Rarity D = Rarity.Depart, C1 = Rarity.Commune, PC = Rarity.PeuCommune, R = Rarity.Rare, L = Rarity.Legendaire, MY = Rarity.Mythique;
 
         public static ArcanaCatalog Build()
         {
             var c = new ArcanaCatalog();
             Tokens(c);
             CrapaudCards(c); RatCards(c); HibouCards(c); SerpentCards(c); NeutralCards(c);
-            Classes(c); Mentions(c); Bestiary(c);
+            Classes(c); Mentions(c); Bestiary(c); Scenes(c);
             return c;
         }
 
@@ -28,6 +28,9 @@ namespace Deck.Rules.Arcana
         private static Fx Arm(int n, Sel sel = Sel.Self) => new Fx { Op = Op.Armor, Amount = n, Sel = sel };
         private static Fx Put(Suit s, int n, Sel sel = Sel.Target, int hits = 1) => new Fx { Op = Op.Mark, Suit = s, Amount = n, Sel = sel, Hits = hits };
         private static Fx Draw(int n, Sel sel = Sel.Self) => new Fx { Op = Op.Draw, Amount = n, Sel = sel };
+        private static Fx Forge(int n, bool noUp = false) => new Fx { Op = Op.Forge, Amount = n, Sel = Sel.Self, NoUp = noUp };
+        private static Fx Light(int kind) => new Fx { Op = Op.Light, Amount = 1, Candle = kind, NoUp = true };
+        private static Fx First(Fx f) { f.IfFirst = true; return f; }
         private static Fx Give(string card, int n, Sel sel = Sel.Self) => new Fx { Op = Op.AddCard, CardId = card, Amount = n, Sel = sel };
 
         private static ArcanaCard Card(ArcanaCatalog c, string cls, Rarity r, string arch, string id, string name, int cost, CardKind kind, Aim aim, string text, params Fx[] fx)
@@ -35,7 +38,7 @@ namespace Deck.Rules.Arcana
             var d = new ArcanaCard { Id = id, ClassId = cls, Rarity = r, Archetype = arch, Name = name, Cost = cost, Kind = kind, Aim = aim, Text = text };
             d.Effects.AddRange(fx);
             if (cost < 0) { d.CostX = true; d.Cost = 0; }
-            if (!fx.Any(f => !f.NoUp && f.Amount > 0 && (f.Op == Op.Damage || f.Op == Op.Armor || f.Op == Op.Mark || f.Op == Op.Heal || f.Op == Op.TempForce || f.Op == Op.Sap)) && kind != W && !d.CostX)
+            if (!fx.Any(f => !f.NoUp && f.Amount > 0 && (f.Op == Op.Damage || f.Op == Op.Armor || f.Op == Op.Mark || f.Op == Op.Heal || f.Op == Op.TempForce || f.Op == Op.Sap || f.Op == Op.Drain || f.Op == Op.Forge || f.Op == Op.Flame)) && kind != W && !d.CostX)
                 d.UpCost = cost > 0;
             c.Add(d);
             return d;
@@ -66,6 +69,8 @@ namespace Deck.Rules.Arcana
         {
             ArcanaCard b = Card(c, Rat, Rarity.Jeton, "babioles", "babiole", "Babiole", 0, A, Aim.Enemy, "{0} dégâts. Mue.", Dmg(4));
             b.Exhaust = true;
+            ArcanaCard ep = Card(c, Crapaud, Rarity.Jeton, "forge", "epee", "L'Épée", 2, A, Aim.Enemy, "Veille. {0} dégâts, plus tout ce que tu as forgé pendant ce combat.", DmgS(8, Scale.Forge, 1));
+            ep.Retain = true;
             c.Add(new ArcanaCard { Id = "stigmate", ClassId = "", Rarity = Rarity.Jeton, Name = "Stigmate", Kind = CardKind.Malediction, Unplayable = true, EndTurnHpLoss = 2,
                 Text = "Injouable. Si elle est dans ta main à la fin du tour : perds 2 PV." });
             c.Add(new ArcanaCard { Id = "parasite", ClassId = "", Rarity = Rarity.Jeton, Name = "Membre fantôme", Kind = CardKind.Malediction, Unplayable = true, Exhaust = true,
@@ -79,8 +84,8 @@ namespace Deck.Rules.Arcana
         private static void CrapaudCards(ArcanaCatalog c)
         {
             const string K = Crapaud;
-            Card(c, K, D, "base", "langue", "Coup de Langue", 1, A, Aim.Enemy, "{0} dégâts.", Dmg(6));
-            Card(c, K, D, "base", "dos_rond", "Dos Rond", 1, P, Aim.None, "{0} Armure.", Arm(5));
+            Card(c, K, D, "base", "langue", "Coup de Langue", 1, A, Aim.Enemy, "{0} dégâts. {1} Armure.", Dmg(5), Arm(2));
+            Card(c, K, D, "base", "dos_rond", "Dos Rond", 1, P, Aim.None, "{0} Armure.", Arm(6));
             Card(c, K, D, "entaille", "coup_de_tete", "Coup de Tête", 2, A, Aim.Enemy, "{0} dégâts. {1} Entailles.", Dmg(8), Put(Suit.Epee, 2));
             Card(c, K, D, "carapace", "ecrasement", "Écrasement", 1, A, Aim.Enemy, "Dégâts égaux à ton Armure.", DmgS(0, Scale.Armor, 1));
 
@@ -94,24 +99,42 @@ namespace Deck.Rules.Arcana
             ArcanaCard po = Card(c, K, C1, "carapace", "peau_offerte", "Peau Offerte", 1, P, Aim.Other, "Un allié gagne autant d'Armure que tu en as. Mue.", F(Op.GiveArmorEqual));
             po.Exhaust = true; po.Accord = true;
 
-            Card(c, K, R, "entaille", "demembrement", "Démembrement", 1, A, Aim.Enemy, "{0} dégâts. Le double si la cible porte une Entaille.", new Fx { Op = Op.Damage, Amount = 8, Scale = Scale.DoubleIfMarked, Suit = Suit.Epee });
-            Card(c, K, R, "entaille", "rouleau", "Rouleau", 0, A, Aim.Enemy, "{0} dégâts, +2 par Entaille sur la cible.", DmgS(3, Scale.MarkOnTarget, 2, Suit.Epee));
-            Power(c, K, R, "riposte", "verrues", "Verrues", 1, "Qui te frappe subit {p}.", PassiveKind.None, 3).Effects.Add(new Fx { Op = Op.Thorns, Amount = 3 });
+            Card(c, K, PC, "entaille", "demembrement", "Démembrement", 1, A, Aim.Enemy, "{0} dégâts. Le double si la cible porte une Entaille.", new Fx { Op = Op.Damage, Amount = 8, Scale = Scale.DoubleIfMarked, Suit = Suit.Epee });
+            Card(c, K, PC, "entaille", "rouleau", "Rouleau", 0, A, Aim.Enemy, "{0} dégâts, +2 par Entaille sur la cible.", DmgS(3, Scale.MarkOnTarget, 2, Suit.Epee));
+            Power(c, K, PC, "riposte", "verrues", "Verrues", 1, "Qui te frappe subit {p}.", PassiveKind.None, 3).Effects.Add(new Fx { Op = Op.Thorns, Amount = 3 });
             Power(c, K, R, "carapace", "maree", "Marée", 2, "Chaque fois qu'une de tes cartes te donne de l'Armure : {p} dégâts à un ennemi au hasard.", PassiveKind.OnArmorGainDamage, 5);
             ArcanaCard lc = Card(c, K, R, "entaille", "langue_collante", "Langue Collante", 2, P, Aim.Enemy, "Ce tour, la cible subit le double des dégâts des AUTRES joueurs. 2 Entailles. Mue.", F(Op.Expose), new Fx { Op = Op.Mark, Suit = Suit.Epee, Amount = 2, NoUp = true });
             lc.Exhaust = true; lc.Accord = true; lc.UpCost = true;
-            Card(c, K, R, "carapace", "forteresse", "Forteresse", 2, P, Aim.None, "{0} Armure. Mue.", Arm(24)).Exhaust = true;
-            Power(c, K, R, "entaille", "colere_froide", "Colère Froide", 1, "+{p} Force.", PassiveKind.None, 2).Effects.Add(new Fx { Op = Op.Force, Amount = 2, Sel = Sel.Self });
+            Card(c, K, PC, "carapace", "forteresse", "Forteresse", 2, P, Aim.None, "{0} Armure. Mue.", Arm(24)).Exhaust = true;
+            Power(c, K, PC, "entaille", "colere_froide", "Colère Froide", 1, "+{p} Force.", PassiveKind.None, 2).Effects.Add(new Fx { Op = Op.Force, Amount = 2, Sel = Sel.Self });
             Card(c, K, R, "carapace", "double_peau", "Double Peau", 2, P, Aim.None, "Double ton Armure.", F(Op.DoubleArmor));
-            ArcanaCard t = Card(c, K, R, "louche", "gloutonnerie", "Gloutonnerie", 1, A, Aim.Enemy, "{0} dégâts. Dévore tous les Présages de la cible.", Dmg(16), F(Op.ConsumeMarks));
+            ArcanaCard t = Card(c, K, PC, "louche", "gloutonnerie", "Gloutonnerie", 1, A, Aim.Enemy, "{0} dégâts. Dévore tous les Présages de la cible.", Dmg(16), F(Op.ConsumeMarks));
             t.Louche = true;
-            t = Card(c, K, R, "louche", "eclaboussure", "Éclaboussure", 1, A, Aim.None, "{0} dégâts à TOUS les ennemis. Chaque allié perd 4 Armure.", Dmg(11, 1, Sel.AllEnemies), F(Op.LoseArmor, 4, Sel.OtherHeroes));
+            t = Card(c, K, PC, "louche", "eclaboussure", "Éclaboussure", 1, A, Aim.None, "{0} dégâts à TOUS les ennemis. Chaque allié perd 4 Armure.", Dmg(11, 1, Sel.AllEnemies), F(Op.LoseArmor, 4, Sel.OtherHeroes));
             t.Louche = true;
 
             Power(c, K, L, "carapace", "carapace_eternelle", "Carapace Éternelle", 3, "Tu ne perds plus ton Armure d'un tour à l'autre.", PassiveKind.KeepArmor, 1, true);
             Card(c, K, L, "carapace", "seisme", "Séisme", 2, A, Aim.None, "Dégâts égaux à ton Armure, à TOUS les ennemis.", DmgS(0, Scale.Armor, 1, Suit.Epee, Sel.AllEnemies));
-            ArcanaCard ch = Card(c, K, L, "entaille", "chariot", "VII · Le Chariot", 3, A, Aim.Enemy, "{0} dégâts. Coûte 1 de moins par allié qui a déjà attaqué ce tour.", Dmg(28));
+            ArcanaCard ch = Card(c, K, MY, "entaille", "chariot", "VII · Le Chariot", 3, A, Aim.Enemy, "{0} dégâts. Coûte 1 de moins par allié qui a déjà attaqué ce tour.", Dmg(28));
             ch.CostRule = CostRule.PerAllyAttacker; ch.Accord = true;
+            // --- La Forge : une seule épée, qui grossit pendant tout le combat ---
+            Card(c, K, C1, "forge", "coup_d_enclume", "Coup d'Enclume", 1, A, Aim.Enemy, "{0} dégâts. Forge {1}.", Dmg(6), Forge(3));
+            Card(c, K, PC, "forge", "fourneau", "Ventre-Fourneau", 1, P, Aim.None, "{0} Armure. Forge {1}.", Arm(7), Forge(4));
+            Card(c, K, PC, "forge", "main_sur_la_garde", "Main sur la Garde", 0, P, Aim.None, "L'Épée revient dans ta main. Forge {1}.", F(Op.Recall), Forge(2)).UpCost = false;
+            Power(c, K, R, "forge", "trempe", "Trempe", 1, "Au début de ton tour : Forge {p}.", PassiveKind.TurnForge, 3);
+            Power(c, K, R, "forge", "fil_du_rasoir", "Fil du Rasoir", 1, "Forge 2. L'Épée pose {p} Entailles à chaque coup.", PassiveKind.SwordGash, 2).Effects.Add(Forge(2, true));
+            Power(c, K, R, "forge", "grand_moulinet", "Grand Moulinet", 2, "Forge 3. L'Épée frappe TOUS les ennemis.", PassiveKind.SwordAoe, 1, true).Effects.Add(Forge(3, true));
+            Power(c, K, L, "forge", "lame_jumelle", "Lame Jumelle", 2, "Forge 4. L'Épée est jouée deux fois.", PassiveKind.SwordTwice, 1, true).Effects.Add(Forge(4, true));
+            Power(c, K, MY, "forge", "epee_nenuphar", "L'Épée dans le Nénuphar", 2, "Forge 10. L'Épée ne coûte plus rien.", PassiveKind.SwordFree, 1, true).Effects.Add(Forge(10, true));
+            // --- Le Lourd et la Rancune ---
+            Power(c, K, PC, "carapace", "pas_pesant", "Pas Pesant", 1, "Chaque carte à 2 énergie ou plus que tu joues te donne {p} Armure.", PassiveKind.HeavyArmor, 5);
+            Power(c, K, R, "riposte", "rancune", "Rancune", 1, "Chaque fois qu'un ange te blesse : +{p} Force.", PassiveKind.HurtForce, 1, true);
+            Card(c, K, R, "entaille", "trophee", "Trophée", 1, A, Aim.Enemy, "{0} dégâts. Si elle achève un ennemi : +4 dégâts pour TOUTE la partie.", Dmg(9)).KillGrow = 4;
+            // --- L'équipe ---
+            ArcanaCard ps = Card(c, K, C1, "entaille", "premier_sang", "Premier Sang", 1, A, Aim.Enemy, "{0} dégâts. Si personne d'autre n'a encore joué ce tour : {1} Entailles et pioche 1.", Dmg(8), First(Put(Suit.Epee, 2)), First(Draw(1)));
+            ps.Accord = true;
+            Card(c, K, C1, "riposte", "renfort", "Renfort", 1, P, Aim.Other, "Un allié gagne {0} Armure.", Arm(10, Sel.Target)).Accord = true;
+            Card(c, K, PC, "riposte", "ralliement", "Tous Derrière Moi", 2, P, Aim.None, "TOUS les héros gagnent {0} Armure.", Arm(9, Sel.AllHeroes)).Accord = true;
             Power(c, K, L, "riposte", "mur_vivant", "Mur Vivant", 2, "Quand une de tes cartes te donne de l'Armure, chaque allié en gagne la moitié.", PassiveKind.ShareArmorHalf, 1, true).Accord = true;
         }
 
@@ -120,8 +143,8 @@ namespace Deck.Rules.Arcana
         private static void RatCards(ArcanaCatalog c)
         {
             const string K = Rat;
-            Card(c, K, D, "base", "pickpocket", "Pickpocket", 1, A, Aim.Enemy, "{0} dégâts.", Dmg(6));
-            Card(c, K, D, "base", "esquive", "Esquive", 1, P, Aim.None, "{0} Armure.", Arm(5));
+            Card(c, K, D, "base", "pickpocket", "Pickpocket", 1, A, Aim.Enemy, "{0} dégâts, 2 fois.", Dmg(3, 2));
+            Card(c, K, D, "base", "esquive", "Esquive", 1, P, Aim.None, "{0} Armure. Pioche 1.", Arm(4), Draw(1));
             Card(c, K, D, "enchainement", "croche_patte", "Croche-Patte", 0, A, Aim.Enemy, "{0} dégâts. Affaibli 1.", Dmg(3), F(Op.Weak, 1));
             Card(c, K, D, "gage", "mise_en_gage", "Mise en Gage", 1, P, Aim.Enemy, "{0} Gages.", Put(Suit.Denier, 8));
 
@@ -135,23 +158,39 @@ namespace Deck.Rules.Arcana
             Card(c, K, C1, "enchainement", "flechette", "Fléchette", 0, A, Aim.Enemy, "{0} dégâts. Pioche 1.", Dmg(4), Draw(1));
             Card(c, K, C1, "enchainement", "petard", "Pétard", 1, A, Aim.None, "Ruse. {0} dégâts à TOUS les ennemis.", Dmg(7, 1, Sel.AllEnemies)).Sly = true;
 
-            Card(c, K, R, "enchainement", "final", "Final", 1, A, Aim.Enemy, "{0} dégâts, +5 par Attaque déjà jouée ce tour.", DmgS(4, Scale.AttacksPlayed, 5));
-            Power(c, K, R, "babioles", "aiguisees", "Babioles Aiguisées", 1, "Tes Babioles font {p} dégâts de plus.", PassiveKind.BabioleBonus, 3);
+            Card(c, K, PC, "enchainement", "final", "Final", 1, A, Aim.Enemy, "{0} dégâts, +5 par Attaque déjà jouée ce tour.", DmgS(4, Scale.AttacksPlayed, 5));
+            Power(c, K, PC, "babioles", "aiguisees", "Babioles Aiguisées", 1, "Tes Babioles font {p} dégâts de plus.", PassiveKind.BabioleBonus, 3);
             Power(c, K, R, "enchainement", "mille_tours", "Mille Tours", 1, "Chaque carte que tu joues te donne {p} Armure.", PassiveKind.ArmorPerCardPlayed, 1);
             Card(c, K, R, "babioles", "meute", "Meute", 1, A, Aim.Enemy, "{0} dégâts, +6 par autre joueur qui a déjà frappé la cible ce tour.", DmgS(5, Scale.OthersHitTarget, 6)).Accord = true;
             Card(c, K, R, "babioles", "fanfare", "Fanfare", 2, P, Aim.None, "Chaque joueur reçoit 2 Babioles dans sa main.", Give("babiole", 2, Sel.AllHeroes)).Accord = true;
-            Card(c, K, R, "gage", "surenchere", "Surenchère", 1, P, Aim.Enemy, "{0} Gages, +1 pour 2 Gages déjà posés sur la cible.", new Fx { Op = Op.Mark, Suit = Suit.Denier, Amount = 8, Scale = Scale.MarkOnTarget, Per = 1, Div = 2 });
+            Card(c, K, PC, "gage", "surenchere", "Surenchère", 1, P, Aim.Enemy, "{0} Gages, +1 pour 2 Gages déjà posés sur la cible.", new Fx { Op = Op.Mark, Suit = Suit.Denier, Amount = 8, Scale = Scale.MarkOnTarget, Per = 1, Div = 2 });
             ArcanaCard tc = Card(c, K, R, "enchainement", "tour_de_cartes", "Tour de Cartes", 0, P, Aim.None, "Défausse ta main, puis pioche autant de cartes. Mue.", F(Op.DiscardHand), new Fx { Op = Op.Draw, Scale = Scale.Counted, Per = 1, Sel = Sel.Self });
             tc.Exhaust = true; tc.UpCost = false;
-            Card(c, K, R, "babioles", "tempete", "Tempête de Babioles", 1, P, Aim.None, "Défausse ta main. Ajoute 1 Babiole par carte défaussée, plus 1.", F(Op.DiscardHand), new Fx { Op = Op.AddCard, CardId = "babiole", Amount = 1, Sel = Sel.Self, Scale = Scale.Counted, Per = 1, NoUp = true });
-            ArcanaCard t = Card(c, K, R, "louche", "main_basse", "Main Basse", 0, P, Aim.Enemy, "Empoche tout le Gage de la cible : gagne autant d'Armure.", F(Op.CashGage));
+            Card(c, K, PC, "babioles", "tempete", "Tempête de Babioles", 1, P, Aim.None, "Défausse ta main. Ajoute 1 Babiole par carte défaussée, plus 1.", F(Op.DiscardHand), new Fx { Op = Op.AddCard, CardId = "babiole", Amount = 1, Sel = Sel.Self, Scale = Scale.Counted, Per = 1, NoUp = true });
+            ArcanaCard t = Card(c, K, PC, "louche", "main_basse", "Main Basse", 0, P, Aim.Enemy, "Empoche tout le Gage de la cible : gagne autant d'Armure.", F(Op.CashGage));
             t.Louche = true; t.UpCost = false;
-            t = Card(c, K, R, "louche", "tapage", "Tapage", 0, P, Aim.None, "Gagne 2 énergie. Les ennemis gagnent 1 Force.", F(Op.Energy, 2, Sel.Self), F(Op.FoeForce, 1, Sel.AllEnemies));
+            t = Card(c, K, PC, "louche", "tapage", "Tapage", 0, P, Aim.None, "Gagne 2 énergie. Les ennemis gagnent 1 Force.", F(Op.Energy, 2, Sel.Self), F(Op.FoeForce, 1, Sel.AllEnemies));
             t.Louche = true; t.UpCost = false;
 
+            // --- Le Double : copier, rejouer, faire deux fois ---
+            Card(c, K, C1, "double", "faux_jumeau", "Faux Jumeau", 1, P, Aim.None, "Copie une carte de ta main (ni une copie, ni une carte qui copie). La copie coûte 0 et disparaît à la fin du tour.", F(Op.CopyPick));
+            Card(c, K, PC, "double", "bis", "Bis !", 1, P, Aim.None, "La prochaine carte que tu joues ce tour est jouée deux fois.", F(Op.EchoNext, 1, Sel.Self));
+            Card(c, K, PC, "double", "singerie", "Singerie", 1, P, Aim.None, "Reçois une copie de la dernière carte jouée par un allié ce tour : elle coûte 0. Si personne n'a joué : pioche 1.", F(Op.CopyAllyLast)).Accord = true;
+            Power(c, K, PC, "enchainement", "doigts_agiles", "Doigts Agiles", 1, "Chaque carte que tu pioches pendant ton tour inflige {p} à un ennemi au hasard.", PassiveKind.DrawDamage, 3);
+            Power(c, K, R, "double", "contrefacon", "Contrefaçon", 1, "Chaque carte créée dans ta main (Babiole, copie) te donne {p} Armure.", PassiveKind.CreateArmor, 3);
+            Card(c, K, R, "double", "bric_a_brac", "Bric-à-Brac", 1, A, Aim.Enemy, "{0} dégâts, +5 par carte créée dans ta main ce tour.", DmgS(5, Scale.CreatedThisTurn, 5));
+            Power(c, K, R, "enchainement", "bas_de_laine", "Bas de Laine", 1, "L'énergie que tu ne dépenses pas est gardée pour le tour suivant.", PassiveKind.KeepEnergy, 1, true);
+            ArcanaCard so = Card(c, K, L, "double", "sosie", "Sosies", 2, P, Aim.None, "Copie toutes les cartes de ta main, sauf celles qui copient. Les copies coûtent 0 et disparaissent à la fin du tour. Mue.", F(Op.CopyHand));
+            so.Exhaust = true;
+            Power(c, K, MY, "double", "roi_des_rats", "Le Roi des Rats", 3, "Tes cartes qui coûtent 0 sont jouées deux fois.", PassiveKind.ZeroTwice, 1, true);
+            // --- L'équipe ---
+            ArcanaCard pp = Card(c, K, C1, "enchainement", "passe_passe", "Passe-Passe", 0, P, Aim.Other, "Glisse une carte de ta main à un allié. Pioche 2.", F(Op.GiveCard), Draw(2));
+            pp.Accord = true; pp.UpCost = false;
+            Card(c, K, PC, "enchainement", "relais", "Relais", 1, A, Aim.Enemy, "{0} dégâts. La prochaine Attaque d'un AUTRE joueur sur cette cible est jouée deux fois.", Dmg(7), F(Op.Relay)).Accord = true;
+            Card(c, K, R, "gage", "brelan", "Brelan", 1, A, Aim.Enemy, "{0} dégâts, +7 par Présage différent sur la cible.", DmgS(6, Scale.SuitsOnTarget, 7)).Accord = true;
             Card(c, K, L, "gage", "pompon", "Le Pompon", 2, A, Aim.Enemy, "Dégâts égaux au Gage de la cible. Le Gage reste.", DmgS(0, Scale.GageOnTarget, 1));
             Power(c, K, L, "babioles", "eventail", "Éventail", 2, "Tes Babioles frappent TOUS les ennemis.", PassiveKind.BabioleAoe, 1, true);
-            Power(c, K, L, "enchainement", "le_mat", "0 · Le Mat", 3, "Chaque carte que tu joues inflige {p} à un ennemi au hasard.", PassiveKind.DamagePerCardPlayed, 3);
+            Power(c, K, MY, "enchainement", "le_mat", "0 · Le Mat", 3, "Chaque carte que tu joues inflige {p} à un ennemi au hasard.", PassiveKind.DamagePerCardPlayed, 3);
             Card(c, K, L, "babioles", "grelot", "Le Grelot", 1, A, Aim.Enemy, "{0} dégâts. Gagne +6 dégâts pour ce combat, puis passe dans la main d'un allié au hasard.", new Fx { Op = Op.Damage, Amount = 8, NoUp = false }, F(Op.Pass)).Accord = true;
         }
 
@@ -160,8 +199,8 @@ namespace Deck.Rules.Arcana
         private static void HibouCards(ArcanaCatalog c)
         {
             const string K = Hibou;
-            Card(c, K, D, "base", "coup_de_bec", "Coup de Bec", 1, A, Aim.Enemy, "{0} dégâts.", Dmg(6));
-            Card(c, K, D, "base", "aile_repliee", "Aile Repliée", 1, P, Aim.None, "{0} Armure.", Arm(5));
+            Card(c, K, D, "veille", "coup_de_bec", "Coup de Bec", 1, A, Aim.Enemy, "Veille. {0} dégâts, +3 par tour passé dans ta main.", DmgS(5, Scale.Kept, 3)).Retain = true;
+            Card(c, K, D, "base", "aile_repliee", "Aile Repliée", 1, P, Aim.Ally, "Un héros (toi ou un autre) gagne {0} Armure.", Arm(5, Sel.Target));
             Card(c, K, D, "aveu", "confession", "Confession", 1, A, Aim.Enemy, "{0} dégâts. {1} Aveux.", Dmg(4), Put(Suit.Coupe, 2));
             Card(c, K, D, "benediction", "benediction", "Bénédiction", 1, P, Aim.Ally, "Veille. Un héros gagne {0} Armure.", Arm(8, Sel.Target)).Retain = true;
 
@@ -174,9 +213,9 @@ namespace Deck.Rules.Arcana
             Card(c, K, C1, "veille", "vigile", "Vigile", 1, P, Aim.None, "{0} Armure. Garde ta main à la fin de ce tour.", Arm(7), F(Op.RetainHand, 0, Sel.Self));
             Card(c, K, C1, "aveu", "regard_percant", "Regard Perçant", 1, A, Aim.Enemy, "{0} dégâts. La cible perd {1} Force ce tour.", Dmg(6), F(Op.Sap, 4));
 
-            Card(c, K, R, "aveu", "penitence", "Pénitence", 1, A, Aim.Enemy, "{0} dégâts, +3 par Aveu sur la cible.", DmgS(4, Scale.MarkOnTarget, 3, Suit.Coupe));
-            Power(c, K, R, "benediction", "charite", "Charité", 1, "Chaque carte que tu joues sur un allié te donne {p} Armure.", PassiveKind.ArmorOnAllyCard, 3);
-            Card(c, K, R, "benediction", "don", "Don", 1, P, Aim.Other, "Un allié gagne 2 énergie.", F(Op.Energy, 2)).Accord = true;
+            Card(c, K, PC, "aveu", "penitence", "Pénitence", 1, A, Aim.Enemy, "{0} dégâts, +3 par Aveu sur la cible.", DmgS(4, Scale.MarkOnTarget, 3, Suit.Coupe));
+            Power(c, K, PC, "benediction", "charite", "Charité", 1, "Chaque carte que tu joues sur un allié te donne {p} Armure.", PassiveKind.ArmorOnAllyCard, 3);
+            Card(c, K, PC, "benediction", "don", "Don", 1, P, Aim.Other, "Un allié gagne 2 énergie.", F(Op.Energy, 2)).Accord = true;
             c.Cards["don"].UpCost = true;
             Card(c, K, R, "veille", "veillee", "Veillée", 1, P, Aim.None, "Au prochain tour, TOUS les joueurs piochent 2 cartes de plus.", F(Op.DrawNext, 2, Sel.AllHeroes)).Accord = true;
             Card(c, K, R, "benediction", "ferveur", "Ferveur", 2, P, Aim.Other, "Un allié gagne 3 Force pour tout le combat. Mue.", F(Op.Force, 3)).Accord = true;
@@ -184,13 +223,34 @@ namespace Deck.Rules.Arcana
             Card(c, K, R, "benediction", "extreme_onction", "Extrême-Onction", 2, P, Aim.Ally, "Relève un héros à terre avec 30 % de ses PV (sinon le soigne de 15 %). Mue.", F(Op.Revive, 30)).Exhaust = true;
             ArcanaCard lv = Card(c, K, R, "veille", "longue_veille", "Longue Veille", 3, A, Aim.Enemy, "Veille. {0} dégâts. Coûte 1 de moins par tour passé dans ta main.", Dmg(26));
             lv.Retain = true; lv.CostRule = CostRule.PerKept;
-            Power(c, K, R, "veille", "aureole", "Auréole", 1, "À la fin de ton tour : {p} Armure par carte encore dans ta main.", PassiveKind.EndTurnArmorPerHandCard, 2);
-            ArcanaCard t = Card(c, K, R, "louche", "charite_aveugle", "Charité Aveugle", 1, P, Aim.None, "Soigne de {0} PV le plus blessé de tous. Les ennemis comptent aussi.", new Fx { Op = Op.HealWoundedAny, Amount = 14 });
+            Power(c, K, PC, "veille", "aureole", "Auréole", 1, "À la fin de ton tour : {p} Armure par carte encore dans ta main.", PassiveKind.EndTurnArmorPerHandCard, 2);
+            ArcanaCard t = Card(c, K, PC, "louche", "charite_aveugle", "Charité Aveugle", 1, P, Aim.None, "Soigne de {0} PV le plus blessé de tous. Les ennemis comptent aussi.", new Fx { Op = Op.HealWoundedAny, Amount = 14 });
             t.Louche = true;
-            t = Card(c, K, R, "louche", "grand_pardon", "Grand Pardon", 1, P, Aim.None, "Tous les héros gagnent {0} Armure. Efface tous les Présages de tous les ennemis.", Arm(8, Sel.AllHeroes), F(Op.ClearMarksAll));
+            t = Card(c, K, PC, "louche", "grand_pardon", "Grand Pardon", 1, P, Aim.None, "Tous les héros gagnent {0} Armure. Efface tous les Présages de tous les ennemis.", Arm(8, Sel.AllHeroes), F(Op.ClearMarksAll));
             t.Louche = true;
 
-            Power(c, K, L, "veille", "le_pape", "V · Le Pape", 3, "Tu ne défausses plus ta main à la fin du tour.", PassiveKind.NoDiscard, 1, true);
+            // --- Les Cierges : allumés, ils agissent seuls à la fin de chaque tour ; soufflés, ils donnent tout d'un coup ---
+            Card(c, K, C1, "cierges", "cierge_rouge", "Cierge Rouge", 1, P, Aim.None, "Allume un cierge rouge (4 dégâts à la fin de chaque tour). {1} Armure.", Light(0), Arm(4));
+            Card(c, K, C1, "cierges", "cierge_blanc", "Cierge Blanc", 1, P, Aim.None, "Allume un cierge blanc (3 Armure au plus blessé à la fin de chaque tour). Pioche 1.", Light(1), Draw(1)).UpCost = true;
+            Card(c, K, PC, "cierges", "cierge_noir", "Cierge Noir", 1, P, Aim.None, "Allume un cierge noir : il grossit à chaque tour. Soufflé, il frappe TOUS les ennemis.", Light(2));
+            Card(c, K, PC, "cierges", "souffle", "Souffle", 0, A, Aim.Enemy, "{0} dégâts. Souffle ton plus vieux cierge sur la cible.", Dmg(3), F(Op.Blow, 1));
+            Power(c, K, PC, "cierges", "meche_longue", "Mèche Longue", 1, "+{p} Flamme : tous tes cierges sont plus forts.", PassiveKind.None, 2).Effects.Add(new Fx { Op = Op.Flame, Amount = 2, Sel = Sel.Self });
+            Power(c, K, R, "cierges", "chandelier", "Chandelier", 1, "Un emplacement de cierge en plus. Allume un cierge rouge.", PassiveKind.CandleSlot, 1, true).Effects.Add(Light(0));
+            Card(c, K, R, "cierges", "procession", "Procession", 2, P, Aim.None, "Allume un cierge rouge, un blanc et un noir.", Light(0), Light(1), Light(2));
+            Power(c, K, R, "cierges", "veillee_aux_chandelles", "Veillée aux Chandelles", 1, "À la fin de ton tour, si tu gardes au moins 2 cartes en main, tes cierges agissent deux fois.", PassiveKind.CandleOnKept, 1, true);
+            Card(c, K, L, "cierges", "grand_soir", "Le Grand Soir", 2, P, Aim.None, "Tous tes cierges agissent 3 fois, tout de suite.", F(Op.CandlesAct, 3, Sel.Self));
+            ArcanaCard ba = Power(c, K, MY, "cierges", "buisson_ardent", "Le Buisson Ardent", 3, "Souffler un cierge ne l'éteint plus. Allume un cierge de chaque couleur.", PassiveKind.EternalCandles, 1, true);
+            ba.Effects.Add(Light(0)); ba.Effects.Add(Light(1)); ba.Effects.Add(Light(2));
+            // --- L'équipe, et le possédé ---
+            ArcanaCard dm = Card(c, K, PC, "veille", "dernier_mot", "Dernier Mot", 1, A, Aim.Enemy, "Veille. {0} dégâts, +6 par allié qui a déjà fini son tour.", DmgS(6, Scale.AlliesEnded, 6));
+            dm.Retain = true; dm.Accord = true;
+            Card(c, K, PC, "benediction", "prendre_sur_soi", "Prendre sur Soi", 1, P, Aim.Other, "Retire toutes les Malédictions de la main d'un allié. Gagne {1} Armure, +5 par carte retirée.", F(Op.TakeCurses), new Fx { Op = Op.Armor, Amount = 6, Sel = Sel.Self, Scale = Scale.Counted, Per = 5 }).Accord = true;
+            ArcanaCard sr = Card(c, K, R, "benediction", "silence_rangs", "Silence dans les Rangs", 1, P, Aim.None, "Jusqu'au prochain tour, aucune Voix du possédé ne porte. TOUS les héros gagnent {1} Armure. Mue.", F(Op.VoiceShield), Arm(5, Sel.AllHeroes));
+            sr.Exhaust = true; sr.Accord = true;
+            Card(c, K, R, "benediction", "denier_du_culte", "Denier du Culte", 1, P, Aim.None, "TOUS les héros gagnent {0} Armure, +2 par point de la jauge de Dîme (8 points au plus).", new Fx { Op = Op.Armor, Amount = 4, Sel = Sel.AllHeroes, Scale = Scale.Dime, Per = 2 }).Accord = true;
+            ArcanaCard cf = Card(c, K, C1, "benediction", "confiance", "Confiance", 0, P, Aim.Other, "Un allié gagne 1 énergie et pioche 1 carte. Mue.", F(Op.Energy, 1), Draw(1, Sel.Target));
+            cf.Accord = true; cf.Exhaust = true; cf.UpCost = false;
+            Power(c, K, MY, "veille", "le_pape", "V · Le Pape", 3, "Tu ne défausses plus ta main à la fin du tour.", PassiveKind.NoDiscard, 1, true);
             ArcanaCard mi = Card(c, K, L, "benediction", "miracle", "Miracle", 1, P, Aim.None, "TOUS les joueurs gagnent 2 énergie. Mue.", F(Op.Energy, 2, Sel.AllHeroes));
             mi.Exhaust = true; mi.Accord = true; mi.UpCost = true;
             Power(c, K, L, "benediction", "sanctuaire", "Sanctuaire", 2, "Au début de chaque tour, le héros le plus blessé gagne {p} Armure.", PassiveKind.WoundedArmorTurn, 7).Accord = true;
@@ -202,8 +262,8 @@ namespace Deck.Rules.Arcana
         private static void SerpentCards(ArcanaCatalog c)
         {
             const string K = Serpent;
-            Card(c, K, D, "base", "crachat", "Crachat", 1, A, Aim.Enemy, "{0} dégâts.", Dmg(6));
-            Card(c, K, D, "base", "ecailles", "Écailles", 1, P, Aim.None, "{0} Armure.", Arm(5));
+            Card(c, K, D, "base", "crachat", "Crachat", 1, A, Aim.Enemy, "{0} dégâts. {1} Brûlures.", Dmg(4), Put(Suit.Baton, 2));
+            Card(c, K, D, "base", "ecailles", "Écailles", 1, P, Aim.None, "{0} Armure. Encore {1} si tu as Mué une carte ce tour.", Arm(5), new Fx { Op = Op.Armor, Amount = 3, Sel = Sel.Self, IfExhausted = true });
             Card(c, K, D, "brulure", "morsure", "Morsure", 1, A, Aim.Enemy, "{0} dégâts. {1} Brûlures.", Dmg(3), Put(Suit.Baton, 4));
             Card(c, K, D, "mue", "mue", "Mue", 1, P, Aim.None, "Mue une carte de ta main. Pioche 2.", F(Op.ExhaustPick, 1), Draw(2));
 
@@ -217,39 +277,51 @@ namespace Deck.Rules.Arcana
             Card(c, K, C1, "mue", "anneaux", "Anneaux", 1, P, Aim.None, "{0} Armure. Encore {1} si tu as Mué une carte ce tour.", Arm(8), new Fx { Op = Op.Armor, Amount = 8, Sel = Sel.Self, IfExhausted = true });
             Card(c, K, C1, "brulure", "braise", "Braise", 1, A, Aim.None, "{0} dégâts et {1} Brûlures à TOUS les ennemis.", Dmg(5, 1, Sel.AllEnemies), Put(Suit.Baton, 2, Sel.AllEnemies));
 
-            Card(c, K, R, "mue", "cendres", "Cendres", 1, A, Aim.Enemy, "{0} dégâts, +2 par carte que tu as Muée ce combat.", DmgS(6, Scale.ExhaustPile, 2));
-            ArcanaCard cat = Card(c, K, R, "brulure", "catalyseur", "Catalyseur", 1, P, Aim.Enemy, "Double la Brûlure de la cible. Mue.", new Fx { Op = Op.DoubleMark, Suit = Suit.Baton });
+            Card(c, K, PC, "mue", "cendres", "Cendres", 1, A, Aim.Enemy, "{0} dégâts, +2 par carte que tu as Muée ce combat.", DmgS(6, Scale.ExhaustPile, 2));
+            ArcanaCard cat = Card(c, K, PC, "brulure", "catalyseur", "Catalyseur", 1, P, Aim.Enemy, "Double la Brûlure de la cible. Mue.", new Fx { Op = Op.DoubleMark, Suit = Suit.Baton });
             cat.Exhaust = true;
-            Power(c, K, R, "mue", "peau_neuve", "Peau Neuve", 1, "Chaque carte que tu Mues te donne {p} Armure.", PassiveKind.ArmorOnExhaust, 3);
+            Power(c, K, PC, "mue", "peau_neuve", "Peau Neuve", 1, "Chaque carte que tu Mues te donne {p} Armure.", PassiveKind.ArmorOnExhaust, 3);
             Power(c, K, R, "mue", "instinct", "Instinct", 2, "Chaque carte que tu Mues te fait piocher 1.", PassiveKind.DrawOnExhaust, 1, true);
             Card(c, K, R, "brulure", "decoction", "Décoction", 0, P, Aim.Other, "Ce tour, chaque coup d'Attaque d'un allié pose 2 Brûlures.", F(Op.Decoction, 2)).Accord = true;
-            ArcanaCard al = Card(c, K, R, "alambic", "alambic", "Alambic", 0, P, Aim.None, "Gagne 2 énergie. Mue.", F(Op.Energy, 2, Sel.Self));
+            ArcanaCard al = Card(c, K, PC, "alambic", "alambic", "Alambic", 0, P, Aim.None, "Gagne 2 énergie. Mue.", F(Op.Energy, 2, Sel.Self));
             al.Exhaust = true;
             Power(c, K, R, "brulure", "vapeurs", "Vapeurs", 1, "Au début de ton tour : {p} Brûlures à TOUS les ennemis.", PassiveKind.TurnBurnAll, 2);
             ArcanaCard br = Card(c, K, R, "mue", "brasier", "Brasier", 2, A, Aim.Enemy, "Mue toute ta main. 7 dégâts par carte Muée ainsi. Mue.", F(Op.ExhaustHand), DmgS(0, Scale.Counted, 7));
             br.Exhaust = true; br.UpCost = true;
-            ArcanaCard t = Card(c, K, R, "louche", "combustion", "Combustion", 1, A, Aim.Enemy, "{0} dégâts. La Brûlure de la cible part d'un coup : 2 dégâts par Brûlure, puis elle disparaît.", Dmg(4), new Fx { Op = Op.BurnExplode, Per = 2 });
+            ArcanaCard t = Card(c, K, PC, "louche", "combustion", "Combustion", 1, A, Aim.Enemy, "{0} dégâts. La Brûlure de la cible part d'un coup : 2 dégâts par Brûlure, puis elle disparaît.", Dmg(4), new Fx { Op = Op.BurnExplode, Per = 2 });
             t.Louche = true;
-            t = Card(c, K, R, "louche", "fumee_acre", "Fumée Âcre", 1, P, Aim.None, "{0} Brûlures à TOUS les ennemis. Chaque allié pioche 1 carte de moins au prochain tour.", Put(Suit.Baton, 6, Sel.AllEnemies), F(Op.DrawLessNext, 1, Sel.OtherHeroes));
+            t = Card(c, K, PC, "louche", "fumee_acre", "Fumée Âcre", 1, P, Aim.None, "{0} Brûlures à TOUS les ennemis. Chaque allié pioche 1 carte de moins au prochain tour.", Put(Suit.Baton, 6, Sel.AllEnemies), F(Op.DrawLessNext, 1, Sel.OtherHeroes));
             t.Louche = true;
 
-            Power(c, K, L, "alambic", "le_bateleur", "I · Le Bateleur", 3, "La première carte que tu joues chaque tour est jouée deux fois.", PassiveKind.FirstCardTwice, 1, true);
+            // --- Le Sang : payer en PV, et en tirer sa force ---
+            Card(c, K, C1, "sang", "saignee", "Saignée", 0, P, Aim.None, "Perds 3 PV. Pioche 2.", F(Op.LoseHp, 3, Sel.Self), Draw(2)).UpCost = false;
+            Card(c, K, PC, "sang", "morsure_profonde", "Morsure Profonde", 1, A, Aim.Enemy, "Perds 2 PV. {1} dégâts.", F(Op.LoseHp, 2, Sel.Self), Dmg(13));
+            Card(c, K, PC, "sang", "ventouse", "Ventouse", 1, A, Aim.Enemy, "{0} dégâts. Récupère autant de PV que de dégâts faits.", new Fx { Op = Op.Drain, Amount = 6 });
+            Card(c, K, PC, "sang", "transfusion", "Transfusion", 1, P, Aim.Other, "Perds 5 PV. Un allié récupère {1} PV.", F(Op.LoseHp, 5, Sel.Self), new Fx { Op = Op.Heal, Amount = 10 }).Accord = true;
+            Power(c, K, R, "sang", "sang_chaud", "Sang Chaud", 1, "Chaque fois qu'une de tes cartes te fait perdre des PV : +{p} Force.", PassiveKind.BleedForce, 1, true);
+            Card(c, K, R, "sang", "dernier_souffle", "Dernier Souffle", 1, A, Aim.Enemy, "{0} dégâts, +1 pour 2 PV qui te manquent.", new Fx { Op = Op.Damage, Amount = 4, Scale = Scale.MissingHp, Per = 1, Div = 2 });
+            Power(c, K, R, "sang", "fievre", "Fièvre", 1, "Au début de ton tour, si tu es à la moitié de tes PV ou moins : +{p} énergie.", PassiveKind.LowHpEnergy, 1, true);
+            // --- L'Éphémère et le fond du sac ---
+            Card(c, K, C1, "mue", "feu_follet", "Feu Follet", 0, A, Aim.Enemy, "Éphémère. {0} dégâts. {1} Brûlures.", Dmg(6), Put(Suit.Baton, 3)).Ethereal = true;
+            Card(c, K, PC, "mue", "mirage", "Mirage", 1, P, Aim.None, "Éphémère. {0} Armure.", Arm(12)).Ethereal = true;
+            ArcanaCard ab = Card(c, K, PC, "mue", "exorcisme", "Crever l'Abcès", 0, P, Aim.None, "Mue toutes les Malédictions de ta main. Pour chacune : 6 Armure et pioche 1.", F(Op.ExhaustCurses),
+                new Fx { Op = Op.Armor, Sel = Sel.Self, Scale = Scale.Counted, Per = 6 }, new Fx { Op = Op.Draw, Sel = Sel.Self, Scale = Scale.Counted, Per = 1 });
+            ab.UpCost = false;
+            Card(c, K, R, "mue", "fond_du_sac", "Fond du Sac", 0, A, Aim.None, "Jouable seulement si ta pioche est vide. {0} dégâts à TOUS les ennemis.", Dmg(18, 1, Sel.AllEnemies)).NeedsEmptyDraw = true;
+            Power(c, K, L, "mue", "ouroboros", "Ouroboros", 2, "Chaque carte que tu Mues inflige {p} dégâts à TOUS les ennemis.", PassiveKind.ExhaustDamageAll, 4);
+            Power(c, K, MY, "brulure", "pierre_philosophale", "La Pierre Philosophale", 3, "Les Brûlures ne baissent plus.", PassiveKind.BurnNoDecay, 1, true);
+            Power(c, K, MY, "alambic", "le_bateleur", "I · Le Bateleur", 3, "La première carte que tu joues chaque tour est jouée deux fois.", PassiveKind.FirstCardTwice, 1, true);
             ArcanaCard bu = Card(c, K, L, "mue", "bucher", "Bûcher des Vanités", 9, A, Aim.None, "{0} dégâts à TOUS les ennemis. Coûte 1 de moins par carte Muée par N'IMPORTE QUEL joueur pendant ce combat.", Dmg(40, 1, Sel.AllEnemies));
             bu.CostRule = CostRule.PerExhaustAnyone; bu.Accord = true;
             Card(c, K, L, "alambic", "deluge", "Déluge de Feu", -1, A, Aim.None, "Coûte X. X fois : {0} dégâts et 2 Brûlures à TOUS les ennemis.", new Fx { Op = Op.Damage, Amount = 5, Sel = Sel.AllEnemies, X = true }, new Fx { Op = Op.Mark, Suit = Suit.Baton, Amount = 2, Sel = Sel.AllEnemies, X = true, NoUp = true });
             Card(c, K, L, "brulure", "epidemie", "Épidémie", 2, P, Aim.None, "La Brûlure de TOUS les ennemis se déclenche tout de suite, sans baisser.", F(Op.TriggerBurn));
         }
 
-        // ---------- Cartes d'Accord : offertes à toutes les classes ----------
+        // ---------- Les souvenirs interdits ----------
 
         private static void NeutralCards(ArcanaCatalog c)
         {
-            const string K = Neutre;
-            Card(c, K, R, "accord", "relais", "Relais", 1, A, Aim.Enemy, "{0} dégâts. La prochaine Attaque d'un AUTRE joueur sur cette cible est jouée deux fois.", Dmg(7), F(Op.Relay)).Accord = true;
-            Card(c, K, R, "accord", "ralliement", "Ralliement", 2, P, Aim.None, "TOUS les héros gagnent {0} Armure.", Arm(9, Sel.AllHeroes)).Accord = true;
-            Card(c, K, C1, "accord", "renfort", "Renfort", 1, P, Aim.Other, "Un allié gagne {0} Armure.", Arm(10, Sel.Target)).Accord = true;
-            ArcanaCard co = Card(c, K, C1, "accord", "confiance", "Confiance", 0, P, Aim.Other, "Un allié gagne 1 énergie et pioche 1 carte. Mue.", F(Op.Energy, 1), Draw(1, Sel.Target));
-            co.Accord = true; co.Exhaust = true; co.UpCost = false;
+            // Il n'y a plus de cartes communes à toutes les classes : Relais est au Rat, Renfort et Tous Derrière Moi au Crapaud, Confiance au Hibou.
             // ----- Les quatre souvenirs interdits (textes et effets proposés par le lore, LORE_CARTES.md) -----
             // Un par héros, une seule fois par partie, tard. Très forts, et leur prix ressemble à ce qu'ils racontent.
             Card(c, Crapaud, Rarity.Interdit, "interdit", "la_porte", "La Porte", 2, CardKind.Parade, Aim.None,
@@ -266,7 +338,66 @@ namespace Deck.Rules.Arcana
                 F(Op.HalveHp, 50), F(Op.CutCard)).Exhaust = true;
             foreach (string fid in new[] { "la_porte", "la_moufle", "la_cloche", "neuf_heures" }) c.Cards[fid].UpCost = false;
 
-            foreach (ArcanaCard d in c.Cards.Values.Where(d => d.ClassId == K)) c.Neutral.Add(d.Id);
+        }
+
+        /// Ce que fait le héros sur l'illustration des nouvelles cartes, en une ligne (demande du fil qui dessine).
+        private static void Scenes(ArcanaCatalog c)
+        {
+            var scenes = new Dictionary<string, string>
+            {
+                { "epee", "Le crapaud tient à deux pattes une épée trop grande pour lui, plantée devant lui." },
+                { "coup_d_enclume", "Le crapaud abat un marteau sur une enclume ; des étincelles sautent vers l'ange." },
+                { "fourneau", "Le crapaud, ventre rougi comme un poêle, souffle sur la lame qu'il tient contre lui." },
+                { "main_sur_la_garde", "Le crapaud, de dos, pose la patte sur la garde de l'épée restée plantée dans le sol." },
+                { "trempe", "Le crapaud plonge l'épée fumante dans une mare ; un nuage de vapeur monte." },
+                { "fil_du_rasoir", "Le crapaud passe sa langue le long de la lame pour l'affûter." },
+                { "grand_moulinet", "Le crapaud tourne sur lui-même, l'épée à bout de bras, en grand cercle." },
+                { "lame_jumelle", "Le crapaud tient une épée dans chaque patte ; la seconde est le reflet de la première dans l'eau." },
+                { "epee_nenuphar", "Une épée plantée dans un nénuphar géant ; le crapaud la tire d'une seule patte, sans effort." },
+                { "pas_pesant", "Le crapaud avance d'un pas ; le sol se fend sous sa patte." },
+                { "rancune", "Le crapaud, un pansement sur la joue, note un nom dans un petit carnet." },
+                { "trophee", "Le crapaud accroche une plume d'ange à son épée, parmi d'autres plumes." },
+                { "premier_sang", "Le crapaud bondit avant tout le monde ; les trois autres sont encore assis derrière lui." },
+                { "faux_jumeau", "Le rat tend une carte ; un second rat identique, en carton découpé, tend la même." },
+                { "bis", "Le rat salue sur une petite scène, puis revient saluer une seconde fois." },
+                { "singerie", "Le rat imite la pose d'un allié juste derrière lui, en plus petit et en moins bien." },
+                { "doigts_agiles", "Le rat tire des cartes de sa manche ; chacune file comme une lame." },
+                { "contrefacon", "Le rat peint une fausse carte à la loupe, la langue entre les dents." },
+                { "bric_a_brac", "Le rat renverse un sac entier d'objets sur l'ange." },
+                { "bas_de_laine", "Le rat range une petite flamme d'énergie dans une chaussette déjà bien pleine." },
+                { "sosie", "Cinq rats identiques en rang ; un seul a une ombre." },
+                { "roi_des_rats", "Plusieurs rats noués par la queue portent une seule couronne." },
+                { "passe_passe", "Le rat glisse une carte dans la poche d'un allié en regardant ailleurs." },
+                { "brelan", "Le rat abat trois cartes en éventail sur la table, l'air sûr de lui." },
+                { "cierge_rouge", "Le hibou allume un cierge rouge avec une allumette tenue dans le bec." },
+                { "cierge_blanc", "Le hibou abrite de son aile la flamme d'un cierge blanc." },
+                { "cierge_noir", "Le hibou recule d'un pas devant un cierge noir dont la flamme monte trop haut." },
+                { "souffle", "Le hibou souffle une flamme, qui part droit devant comme une flèche." },
+                { "meche_longue", "Le hibou déroule une mèche interminable d'un cierge minuscule." },
+                { "chandelier", "Le hibou porte un chandelier à quatre branches en équilibre sur la tête." },
+                { "procession", "Le hibou marche en tête, trois cierges allumés derrière lui qui le suivent tout seuls." },
+                { "veillee_aux_chandelles", "Le hibou lit ses cartes à la lueur de deux cierges, sans en jouer aucune." },
+                { "grand_soir", "Tous les cierges flambent en même temps ; le hibou écarte les ailes au milieu." },
+                { "buisson_ardent", "Un buisson en feu qui ne brûle pas ; le hibou y rallume ses cierges." },
+                { "dernier_mot", "Le hibou lève une aile pour parler, pendant que les trois autres sont déjà partis." },
+                { "prendre_sur_soi", "Le hibou ôte un clou du dos d'un allié et le plante dans sa propre aile." },
+                { "silence_rangs", "Le hibou, une plume en travers du bec, fait signe de se taire." },
+                { "denier_du_culte", "Le hibou tend un panier de quête ; il est plein, et pas de pièces." },
+                { "saignee", "Le serpent se mord la queue ; trois gouttes tombent, et deux cartes sortent de la plaie." },
+                { "morsure_profonde", "Le serpent, un croc cassé, mord l'ange à pleine gueule." },
+                { "ventouse", "Le serpent, collé à l'ange par la bouche, gonfle comme une outre." },
+                { "transfusion", "Le serpent, noué en tuyau, relie son cou au bras d'un allié." },
+                { "sang_chaud", "Le serpent fume par les écailles ; ses yeux sont rouges." },
+                { "dernier_souffle", "Le serpent, presque à plat, crache tout ce qui lui reste." },
+                { "fievre", "Le serpent, un thermomètre dans la gueule, tremble, et jongle plus vite que jamais." },
+                { "feu_follet", "Le serpent crache une petite flamme bleue qui s'éteint déjà." },
+                { "mirage", "Un second serpent en vapeur se dresse devant le vrai et prend le coup." },
+                { "exorcisme", "Le serpent perce une cloque noire sur son dos ; il en sort des cartes." },
+                { "fond_du_sac", "Le serpent, la tête entière dans un sac vide, en ressort une boule de feu." },
+                { "ouroboros", "Le serpent en cercle se dévore la queue ; l'anneau brûle." },
+                { "pierre_philosophale", "Le serpent, lové autour d'une pierre rouge, la couve comme un œuf." },
+            };
+            foreach (KeyValuePair<string, string> kv in scenes) c.Cards[kv.Key].Scene = kv.Value;
         }
 
         private static void Classes(ArcanaCatalog c)
@@ -280,19 +411,19 @@ namespace Deck.Rules.Arcana
                 return h;
             }
             Make(Crapaud, "Le Crapaud", "crapaud", "VII · Le Chariot", 80, Suit.Epee, "Carapace",
-                "Empile de l'Armure, puis frappe avec. Ses Entailles font mal à chaque coup de toute l'équipe.",
+                "Empile de l'Armure, puis frappe avec. Forge une épée qui grossit tout le combat. Ses Entailles font mal à chaque coup de toute l'équipe.",
                 PassiveKind.KeepArmorHalf, 1, "Cuir Épais", "Garde la moitié de son Armure d'un tour à l'autre.",
                 Deck("langue*4", "dos_rond*4", "coup_de_tete", "ecrasement"));
             Make(Rat, "Le Rat", "rat", "0 · Le Mat", 70, Suit.Denier, "Babioles",
-                "Joue beaucoup de petites cartes à 0. Ses Gages saisissent l'ennemi quand ils dépassent ses PV.",
+                "Joue beaucoup de petites cartes à 0, copie les siennes et celles des autres. Ses Gages saisissent l'ennemi quand ils dépassent ses PV.",
                 PassiveKind.TurnBabiole, 1, "Mains Lestes", "Au début de chaque tour, reçoit 1 Babiole (0 énergie, 4 dégâts).",
                 Deck("pickpocket*4", "esquive*4", "croche_patte", "mise_en_gage"));
             Make(Hibou, "Le Hibou", "hibou", "V · Le Pape", 72, Suit.Coupe, "Veille",
-                "Garde des cartes en main pour qu'elles grandissent, et joue sur ses alliés. Ses Aveux protègent ceux qui frappent.",
+                "Garde des cartes en main pour qu'elles grandissent, allume des cierges qui agissent seuls, et joue sur ses alliés. Ses Aveux protègent ceux qui frappent.",
                 PassiveKind.RevealIntents, 1, "Œil de Nuit", "Voit seul les intentions cachées des monstres. À lui de le dire. Ou pas.",
                 Deck("coup_de_bec*4", "aile_repliee*4", "confession", "benediction"));
             Make(Serpent, "Le Serpent", "serpent", "I · Le Bateleur", 66, Suit.Baton, "Mue",
-                "Brûle ses propres cartes pour s'alléger et déclencher ses pouvoirs. Ses Brûlures rongent à chaque tour.",
+                "Brûle ses propres cartes et paie de son sang pour aller plus vite. Ses Brûlures rongent à chaque tour.",
                 PassiveKind.DrawOnFirstExhaust, 1, "Sang Froid", "La première carte Muée à chaque tour lui fait piocher 1.",
                 Deck("crachat*4", "ecailles*4", "morsure", "mue"));
         }
@@ -338,25 +469,7 @@ namespace Deck.Rules.Arcana
 
         private static void Bestiary(ArcanaCatalog c)
         {
-            c.Add(new Foe { Id = "rongeur", Name = "Chérubin Affamé", Hp = 115, Text = "Un visage d'enfant, trop de dents.",
-                Pattern = { M(MoveOp.Attack, 14), M(MoveOp.Attack, 8, 2), M(MoveOp.Armor, 20) } });
-            c.Add(new Foe { Id = "hurleur", Name = "Le Clairon", Hp = 155, Text = "Un ange dont la tête est une trompette.",
-                Pattern = { M(MoveOp.AttackAll, 8), M(MoveOp.Attack, 21), M(MoveOp.Strengthen, 3) } });
-            c.Add(new Foe { Id = "larve", Name = "Choriste", Hp = 85, Text = "Chante, et les plaies des anges se referment.",
-                Pattern = { M(MoveOp.Attack, 11), M(MoveOp.HealAllies, 20), M(MoveOp.Attack, 13) } });
-            c.Add(new Foe { Id = "gomme", Name = "Le Greffier", Hp = 145, Text = "Raye des noms dans le Livre de Vie.",
-                Pattern = { M(MoveOp.Attack, 14), M(MoveOp.Attack, 18), M(MoveOp.Purge) } });
-            c.Add(new Foe { Id = "ombre", Name = "Voix sans Bouche", Hp = 110, HiddenIntent = true, Text = "Un écho de Melchisédech. Fait exactement ce que ferait le possédé.",
-                Pattern = { M(MoveOp.Shadow), M(MoveOp.Attack, 16), M(MoveOp.Shadow), M(MoveOp.Attack, 11, 2) } });
-            c.Add(new Foe { Unstoppable = true, Id = "pendu", Name = "L'Ophanim", Hp = 540, Text = "Élite. Des roues dans des roues, couvertes d'yeux.",
-                Pattern = { M(MoveOp.Attack, 29), M(MoveOp.JamAll, 1), M(MoveOp.AttackAll, 14), M(MoveOp.Armor, 50), M(MoveOp.Attack, 16, 2) } });
-            c.Add(new Foe { Unstoppable = true, Id = "lune", Name = "Gabriel aux Mille Yeux", Hp = 900, Text = "Boss. L'annonciateur. Il vous a vus venir.",
-                Pattern = { M(MoveOp.AttackAll, 14), M(MoveOp.Attack, 35), M(MoveOp.JamAll, 1), M(MoveOp.Attack, 16, 2), M(MoveOp.Strengthen, 3), M(MoveOp.AttackAll, 18) },
-                EnrageBelowPercent = 40, EnragePattern = { M(MoveOp.AttackAll, 22), M(MoveOp.Attack, 45), M(MoveOp.Purge), M(MoveOp.Attack, 21, 2) } });
-            c.Add(new Foe { Unstoppable = true, Id = "diable", Name = "Melchisédech", Hp = 1200, Text = "Boss final. Roi de Salem, prêtre sans père ni mère, sans commencement ni fin.",
-                Pattern = { M(MoveOp.Attack, 38), M(MoveOp.JamAll, 1), M(MoveOp.AttackAll, 19), M(MoveOp.Shadow), M(MoveOp.Attack, 21, 2), M(MoveOp.Strengthen, 4) },
-                EnrageBelowPercent = 35, EnragePattern = { M(MoveOp.AttackAll, 25), M(MoveOp.Attack, 50), M(MoveOp.Shadow), M(MoveOp.Attack, 25, 2) } });
-
+            Angels(c);
             // ----- Melchisédech joué par le possédé : son deck -----
             Boss(c, "petite_main", "Petite Main", 1, true, "{0} dégâts à un héros.", M(MoveOp.Attack, 12), 3);
             Boss(c, "caprice", "Trois Fois Béni", 1, true, "{0} dégâts, trois fois, au même héros.", M(MoveOp.Attack, 4, 3), 2);
@@ -443,70 +556,6 @@ namespace Deck.Rules.Arcana
                 Text = "Un portique au milieu du chemin, sans mur autour. Il ne laisse passer qu'un seul d'entre vous, et il vide ses poches devant tout le monde.",
                 Why = "Le deck du désigné est montré à tous : les cartes louches se voient.",
                 Options = { Opt("Désigner qui passe le portique", "Toutes les cartes du désigné sont montrées à la table.", "Le portique sonne. Tout est étalé par terre.", Ev(EvOp.Search)) } });
-
-            // ----- Les anges des chapitres II à VI -----
-            c.Add(new Foe { Id = "delta", Name = "Le Delta", Hp = 100, Text = "Un triangle, un œil au milieu. Il vous regarde penser, et ça fatigue.",
-                Pattern = { M(MoveOp.Numb, 1), M(MoveOp.Attack, 13), M(MoveOp.Armor, 16), M(MoveOp.Attack, 7, 2) } });
-            c.Add(new Foe { Unstoppable = true, Id = "le_pendu", Name = "Le Pendu", Hp = 560, Text = "Élite. Pendu par un pied à un clou du ciel. Il a tout vu.",
-                Pattern = { M(MoveOp.Stigma, 2), M(MoveOp.Attack, 31), M(MoveOp.Armor, 45), M(MoveOp.AttackAll, 15), M(MoveOp.Attack, 17, 2) } });
-            c.Add(new Foe { Unstoppable = true, Id = "amoureux", Name = "L'Amoureux", Hp = 580, Text = "Élite. Il ne frappe que ceux qu'il préfère. Il vous préfère tous.",
-                Pattern = { M(MoveOp.Attack, 17, 2), M(MoveOp.HealAllies, 45), M(MoveOp.AttackAll, 16), M(MoveOp.Numb, 1), M(MoveOp.Attack, 35) } });
-            c.Add(new Foe { Unstoppable = true, Id = "papesse", Name = "La Papesse", Hp = 620, Text = "Élite. Elle tient le Livre de Vie ouvert à votre page.",
-                Pattern = { M(MoveOp.Attack, 34), M(MoveOp.JamAll, 1), M(MoveOp.Purge), M(MoveOp.AttackAll, 17), M(MoveOp.Armor, 50), M(MoveOp.Stigma, 2) } });
-            c.Add(new Foe { Unstoppable = true, Id = "tablee", Name = "La Tablée", Hp = 640, HiddenIntent = true, Text = "Élite. Les anciens possédés, assis, le couvert mis. Personne ne dit ce qu'il va faire.",
-                Pattern = { M(MoveOp.Shadow), M(MoveOp.AttackAll, 17), M(MoveOp.Attack, 38), M(MoveOp.Shadow), M(MoveOp.Strengthen, 3), M(MoveOp.Attack, 19, 2) } });
-            c.Add(new Foe { Unstoppable = true, Id = "la_lune", Name = "La Lune", Hp = 940, HiddenIntent = true, Text = "Boss. Elle ne montre jamais la même face. Seul le Hibou voit ce qu'elle prépare.",
-                Pattern = { M(MoveOp.AttackAll, 14), M(MoveOp.Attack, 34), M(MoveOp.Numb, 1), M(MoveOp.Attack, 16, 2), M(MoveOp.Armor, 45), M(MoveOp.AttackAll, 18) },
-                EnrageBelowPercent = 40, EnragePattern = { M(MoveOp.AttackAll, 21), M(MoveOp.Attack, 44), M(MoveOp.Dissonance), M(MoveOp.Attack, 21, 2) } });
-            c.Add(new Foe { Unstoppable = true, Id = "vivant", Name = "Le Vivant", Hp = 900, Text = "Boss. Quatre faces, une épée de feu qui tourne. Il garde le Jardin fermé.",
-                Pattern = { M(MoveOp.Attack, 16, 2), M(MoveOp.Strengthen, 2), M(MoveOp.AttackAll, 15), M(MoveOp.Attack, 36), M(MoveOp.Armor, 40), M(MoveOp.AttackAll, 10, 2) },
-                EnrageBelowPercent = 35, EnragePattern = { M(MoveOp.AttackAll, 20), M(MoveOp.Attack, 21, 2), M(MoveOp.Armor, 30), M(MoveOp.Attack, 44) } });
-            c.Add(new Foe { Unstoppable = true, Id = "seraphin", Name = "Le Séraphin", Hp = 1000, Text = "Boss. Six ailes : deux sur les yeux, deux sur les pieds, deux pour vous.",
-                Pattern = { M(MoveOp.AttackAll, 7, 3), M(MoveOp.Armor, 60), M(MoveOp.Stigma, 2), M(MoveOp.Attack, 38), M(MoveOp.HealAllies, 50), M(MoveOp.AttackAll, 19) },
-                EnrageBelowPercent = 35, EnragePattern = { M(MoveOp.AttackAll, 9, 3), M(MoveOp.Attack, 46), M(MoveOp.Stigma, 2), M(MoveOp.AttackAll, 24) } });
-            c.Add(new Foe { Unstoppable = true, Id = "justice", Name = "La Justice", Hp = 940, Text = "Boss. L'Accusateur, à son pupitre : une balance, une épée, votre dossier.",
-                Pattern = { M(MoveOp.Dissonance), M(MoveOp.Attack, 40), M(MoveOp.JamAll, 1), M(MoveOp.AttackAll, 19), M(MoveOp.Purge), M(MoveOp.Attack, 22, 2) },
-                EnrageBelowPercent = 35, EnragePattern = { M(MoveOp.AttackAll, 24), M(MoveOp.Attack, 50), M(MoveOp.Dissonance), M(MoveOp.Attack, 25, 2) } });
-
-            c.Add(new Encounter { Id = "marge", Name = "Le Parvis", Foes = { "rongeur", "rongeur", "larve" } });
-            c.Add(new Encounter { Id = "choeur", Name = "Le Chœur", Foes = { "hurleur", "larve", "larve" } });
-            c.Add(new Encounter { Id = "rature", Name = "Le Greffe", Foes = { "gomme", "rongeur", "hurleur" } });
-            c.Add(new Encounter { Id = "soupcon", Name = "L'Écho", Foes = { "ombre", "rongeur", "rongeur" } });
-            c.Add(new Encounter { Id = "pendu", Name = "L'Ophanim", Elite = true, Foes = { "pendu", "larve" } });
-            c.Add(new Encounter { Id = "lune", Name = "Gabriel", Boss = true, Foes = { "lune", "ombre" } });
-            c.Add(new Encounter { Id = "diable", Name = "Melchisédech", Boss = true, Foes = { "diable", "gomme" } });
-            // ----- Les six chapitres : trois rencontres normales (a, b, c), un élite, un boss -----
-            Ch(c, 1, "a", "Les Premiers Barreaux", "rongeur", "rongeur", "larve");
-            Ch(c, 1, "b", "Les Guetteurs", "hurleur", "larve", "larve");
-            Ch(c, 1, "c", "Les Blés", "rongeur", "hurleur", "rongeur");
-            Ch(c, 1, "elite", "L'Ophanim", "pendu", "larve");
-            Ch(c, 1, "boss", "Gabriel", "lune", "ombre");
-            Ch(c, 2, "a", "Les Étoiles Tombées", "ombre", "larve", "delta");
-            Ch(c, 2, "b", "Les Yeux du Plafond", "delta", "delta", "larve");
-            Ch(c, 2, "c", "Le Chant du Dessus", "larve", "ombre", "larve");
-            Ch(c, 2, "elite", "Le Pendu", "le_pendu", "delta");
-            Ch(c, 2, "boss", "La Lune", "la_lune", "ombre");
-            Ch(c, 3, "a", "Les Jardiniers", "rongeur", "rongeur", "rongeur");
-            Ch(c, 3, "b", "La Taille", "rongeur", "larve", "larve");
-            Ch(c, 3, "c", "Le Verger", "larve", "rongeur", "hurleur");
-            Ch(c, 3, "elite", "L'Amoureux", "amoureux", "larve");
-            Ch(c, 3, "boss", "Le Vivant", "vivant", "rongeur");
-            Ch(c, 4, "a", "Les Sonneurs", "hurleur", "larve", "delta");
-            Ch(c, 4, "b", "La Surface", "delta", "larve", "delta");
-            Ch(c, 4, "c", "Les Reflets", "hurleur", "delta", "delta");
-            Ch(c, 4, "elite", "La Vigie", "delta", "delta", "delta", "delta");
-            Ch(c, 4, "boss", "Le Séraphin", "seraphin", "larve");
-            Ch(c, 5, "a", "Le Greffe", "gomme", "ombre", "gomme");
-            Ch(c, 5, "b", "Les Douze Portes", "gomme", "hurleur", "delta");
-            Ch(c, 5, "c", "La Salle d'Attente", "ombre", "ombre", "gomme");
-            Ch(c, 5, "elite", "La Papesse", "papesse", "gomme");
-            Ch(c, 5, "boss", "La Justice", "justice", "gomme");
-            Ch(c, 6, "a", "Les Échos de Salem", "ombre", "ombre", "ombre");
-            Ch(c, 6, "b", "L'Antichambre", "ombre", "gomme", "delta");
-            Ch(c, 6, "c", "Les Vêtements Vides", "ombre", "rongeur", "ombre");
-            Ch(c, 6, "elite", "La Tablée", "tablee", "ombre");
-            Ch(c, 6, "boss", "Melchisédech", "diable", "gomme");
-
         }
     }
 }
