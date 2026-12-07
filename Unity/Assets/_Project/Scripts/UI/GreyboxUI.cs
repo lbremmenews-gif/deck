@@ -20,6 +20,7 @@ namespace Deck.UI
         public event Action NewGameRequested;
         public event Action BotsToggled;
         public event Action LengthToggled;
+        public event Action<int> ReaderFrequencyChanged;
 
         public const string TraitorRevealText = "Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisédech.";
 
@@ -143,6 +144,7 @@ namespace Deck.UI
                 _combat.NewGameRequested += () => NewGameRequested?.Invoke();
                 _combat.BotsToggled += () => BotsToggled?.Invoke();
                 _combat.LengthToggled += () => LengthToggled?.Invoke();
+                _combat.ReaderFrequencyChanged += f => ReaderFrequencyChanged?.Invoke(f);
                 _top.gameObject.SetActive(false);
                 _state.gameObject.SetActive(false);
                 _actions.gameObject.SetActive(false);
@@ -216,8 +218,7 @@ namespace Deck.UI
             bool possession = false;
             foreach (EventLine l in fresh)
             {
-                if (l.kind == "voix_off") Narrator.Play(l.key);
-                else if (l.kind == "possession") possession = true;
+                if (l.kind == "possession") possession = true; // sons, jingles et voix off : CombatScreen, Feel.OnLine
             }
             if (possession && _art != null && _art.possession != null && _cinemaLayer != null && !view.over)
             {

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Deck.Authority;
+using FK = Deck.Rules.Flow.IntentKind;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,13 +27,13 @@ namespace Deck.UI
 
         public const float StageW = 1920f, StageH = 1080f;
         private const float TableY = 722f;
-        private const float HandCardW = 220f, HoverCardW = 290f, FaceW = 384f, FaceH = 600f;
+        private const float HandCardW = 204f, HoverCardW = 290f, FaceW = 384f, FaceH = 600f;
 
         public static float Step(float t) => Mathf.Floor(t * 12f) / 12f;
         private static float Ease(float x) { x = Mathf.Clamp01(x); return 1f - Mathf.Pow(1f - x, 3f); }
 
         private float _timeShift;
-        private float Now => Time.realtimeSinceStartup + _timeShift;
+        private float Now => Juice.Now + _timeShift; // figée pendant les arrêts sur image
 
         private GreyboxArt _art;
         private Camera _cam;
@@ -91,11 +92,15 @@ namespace Deck.UI
             _focusLayer = Layer("Carte en vedette");
             _fx = Layer("Effets");
             _aim = Layer("Visée");
+            RectTransform feelLayer = Layer("Ressenti");
             _phase = Layer("Hors combat");
             _banner = Layer("Bandeau");
             _seatBar = Layer("Sièges (test local)");
             _popup = Layer("Fenêtres");
             _noticeLayer = Layer("Compte rendu");
+            RectTransform readerLayer = Layer("Lecteur");
+            Juice.Bind(feelLayer, art != null ? art.font : null, art != null ? art.fontBold : null);
+            Narrator.Bind(readerLayer, art != null ? art.font : null);
 
             _focusVeil = Img(veilLayer, "__aucun", "Voile");
             _focusVeil.sprite = null;
@@ -124,6 +129,8 @@ namespace Deck.UI
             if (r.width < 1f || r.height < 1f) return;
             float s = Mathf.Min(r.width / StageW, r.height / StageH);
             _stage.localScale = new Vector3(s, s, 1f);
+            Vector2 shake = Juice.ShakeOffset;
+            _stage.anchoredPosition = new Vector2(shake.x * s, -shake.y * s);
         }
 
         // ------------------------------------------------------------------ petites fabriques
@@ -193,6 +200,7 @@ namespace Deck.UI
             cb.disabledColor = new Color(0.72f, 0.70f, 0.66f, 1f);
             cb.fadeDuration = 0.05f;
             b.colors = cb;
+            b.onClick.AddListener(() => Sfx.Varied("clic", 0.6f, 0.05f));
             if (onClick != null) b.onClick.AddListener(() => onClick());
             TextMeshProUGUI t = Txt(im.transform, label, size, textColor, true, TextAlignmentOptions.Center, size * 0.12f);
             UiKit.Stretch(t.rectTransform);
@@ -309,7 +317,8 @@ namespace Deck.UI
         public void Render(PlayerView view, IReadOnlyList<EventLine> log, GreyboxUI.SeatBarInfo seats, IReadOnlyList<EventLine> newLines, bool animate)
         {
             // Trop d'événements d'un coup (retour sur un siège après une longue absence) : on affiche l'état sans rejouer tout l'historique.
-            if (newLines != null && newLines.Count(l => l.kind == "CardPlayed") > 8) animate = false;
+            bool backlog = newLines != null && newLines.Count(l => l.kind == "CardPlayed") > 8;
+            if (backlog) animate = false;
             bool seatChanged = _v == null || view == null || _v.playerId != view.playerId;
             _v = view;
             _log = log ?? Array.Empty<EventLine>();
@@ -320,6 +329,7 @@ namespace Deck.UI
             UpdateBanner();
             UpdateJournal();
             bool combat = view != null && view.phase == "Combat" && !view.over;
+            bool fed = false;
             _hud.gameObject.SetActive(combat);
             _units.gameObject.SetActive(combat);
             _back.gameObject.SetActive(combat);
@@ -331,7 +341,7 @@ namespace Deck.UI
                 SyncUnits(view, animate && !seatChanged);
                 SyncHand(view, animate && !seatChanged);
                 UpdateHud(view);
-                if (animate && !seatChanged && newLines != null && newLines.Count > 0) Animate(newLines);
+                if (animate && !seatChanged && newLines != null && newLines.Count > 0) { Animate(newLines); fed = true; }
             }
             else
             {
@@ -342,7 +352,25 @@ namespace Deck.UI
             }
             DrawPhase(view);
             RenderFlow(view, newLines, animate && !seatChanged);
+            FeelRest(newLines, fed, backlog);
             Tick();
+        }
+
+        /// <summary>
+        /// Lignes que l'écran n'anime pas (carte, hôtel, tribunal, événement…) : Feel en tire jingles, voix off, sons de l'or et du vote.
+        /// Après une longue absence (trop de lignes d'un coup), seules la dernière réplique et le dernier jingle passent.
+        /// </summary>
+        private void FeelRest(IReadOnlyList<EventLine> lines, bool fed, bool backlog)
+        {
+            if (fed || lines == null || lines.Count == 0 || !Application.isPlaying) return;
+            if (backlog)
+            {
+                EventLine say = lines.LastOrDefault(l => l.kind == "lecteur"), jingle = lines.LastOrDefault(l => l.kind == "jingle");
+                if (jingle != null) Feel.OnLine(jingle, TryUnitRect, 0f);
+                if (say != null) Feel.OnLine(say, TryUnitRect, 0f);
+                return;
+            }
+            foreach (EventLine l in lines) Feel.OnLine(l, TryUnitRect, 0f);
         }
 
         private void UpdateBanner()
@@ -464,6 +492,8 @@ namespace Deck.UI
             public int idle;
             public TextMeshProUGUI nameT, hpT, blockT, bubbleT;
             public Image fill, pastille, bubblePicto;
+            public Image trail; // traînée ocre qui fond un quart de seconde après le coup
+            public float trailShown = 1f, trailWait = -10f;
             public float shown = 1f, target = 1f;
             public int lastHp = -1, maxHp = 1;
             public float shakeStart = -10f;
@@ -624,6 +654,12 @@ namespace Deck.UI
             float barW = Mathf.Min(w * 0.95f, 200f), barH = uw.creature ? 20f : 26f;
             float barY = h * 0.5f + (uw.creature ? 16f : 26f);
             Bar(uw.root, 0, barY, uw.creature ? w + 10f : barW, barH, out uw.fill, out uw.hpT);
+            uw.trail = Img(uw.fill.transform.parent, "__aucun", "Traînée");
+            uw.trail.sprite = null;
+            UiKit.Stretch(uw.trail.rectTransform);
+            uw.trail.rectTransform.offsetMin = new Vector2(4f, 4f); uw.trail.rectTransform.offsetMax = new Vector2(-4f, -4f);
+            uw.trail.color = UiKit.Ochre;
+            uw.trail.rectTransform.SetSiblingIndex(uw.fill.rectTransform.GetSiblingIndex());
             uw.nameT = Txt(uw.root, "", uw.creature ? 12 : 15, UiKit.Ink, true, TextAlignmentOptions.Top, 3);
             Local(uw.nameT.rectTransform, 0, barY + barH * 0.5f + 14f, w + 120f, 24f);
             uw.status = UiKit.Rect("États", uw.root);
@@ -672,7 +708,7 @@ namespace Deck.UI
             if (uw.lastHp >= 0 && u.hp < uw.lastHp && animate && uw.pendingHits == 0) uw.shakeStart = Now;
             if (uw.pendingHits > 0) uw.deferredTarget = ratio;
             else uw.target = ratio;
-            if (uw.lastHp < 0 || !animate) { uw.shown = ratio; uw.target = ratio; }
+            if (uw.lastHp < 0 || !animate) { uw.shown = ratio; uw.target = ratio; uw.trailShown = ratio; }
             uw.lastHp = u.hp;
             uw.hpT.text = u.hp + " / " + u.maxHp;
             uw.dead = !u.alive;
@@ -768,6 +804,7 @@ namespace Deck.UI
             public Vector2 from;
             public float fromRot, fromScale;
             public int order;
+            public Vector2 flyTo = new Vector2(960f, 470f); // carte jouée : elle file vers sa cible en rapetissant
         }
 
         private readonly Dictionary<int, CardW> _cards = new Dictionary<int, CardW>();
@@ -894,7 +931,8 @@ namespace Deck.UI
             int i = c.order;
             float spacing = n <= 6 ? 176f : Mathf.Min(176f, 1100f / Mathf.Max(1, n - 1));
             float r = i - (n - 1) * 0.5f;
-            pos = new Vector2(960f + r * spacing, 902f + 8f * r * r); // la carte entière reste lisible
+            float hh = FaceH * HandCardW / FaceW;
+            pos = new Vector2(960f + r * spacing, Mathf.Min(886f + 4f * r * r, StageH - hh * 0.5f - 6f)); // la carte entière reste lisible, texte compris
             rot = -4f * r; // 0,07 rad par rang
             scale = HandCardW / FaceW;
             CardW focus = _aimCard ?? _hover;
@@ -1019,14 +1057,16 @@ namespace Deck.UI
                 return;
             }
 
+            CardW wasHover = _hover;
             _hover = HitHand(m);
-            if (down && _hover != null) { _press = _hover; _pressAt = m; }
+            if (_hover != null && _hover != wasHover) Sfx.Varied("survol", 0.4f, 0.08f);
+            if (down && _hover != null) { _press = _hover; _pressAt = m; if (_hover.data.playable) Sfx.Play("carte_prise", 0.7f); }
             if (_press != null && held && (m - _pressAt).magnitude > 18f)
             {
                 CardW c = _press;
                 _press = null;
-                if (!c.data.playable) return;
-                if (NeedsTarget(c.data)) { _aimCard = c; _aimByClick = false; }
+                if (!c.data.playable) { Refused(c); return; }
+                if (NeedsTarget(c.data)) { _aimCard = c; _aimByClick = false; Sfx.Play("viser", 0.7f); }
                 else { _drag = c; HandTarget(c, out Vector2 p, out _, out _); _dragOffset = new Vector2(0f, 0f); }
                 return;
             }
@@ -1034,10 +1074,17 @@ namespace Deck.UI
             {
                 CardW c = _press;
                 _press = null;
-                if (!c.data.playable) { c.t0 = Now; return; }
-                if (NeedsTarget(c.data)) { _aimCard = c; _aimByClick = true; }
+                if (!c.data.playable) { c.t0 = Now; Refused(c); return; }
+                if (NeedsTarget(c.data)) { _aimCard = c; _aimByClick = true; Sfx.Play("viser", 0.7f); }
                 else PlayCard(c, -1);
             }
+        }
+
+        /// <summary>Carte qu'on ne peut pas jouer : pas assez d'énergie, ou refusée pour une autre raison.</summary>
+        private void Refused(CardW c)
+        {
+            bool noEnergy = _v != null && _v.energy < c.data.cost;
+            Sfx.Play(noEnergy ? "energie_vide" : "carte_refusee", 0.8f);
         }
 
         private ICollection<int> AimTargets()
@@ -1075,6 +1122,14 @@ namespace Deck.UI
             _aimByClick = false;
         }
 
+        /// <summary>Où file une carte jouée : sa cible, sinon le héros qui la joue, sinon le centre.</summary>
+        private Vector2 FlyTarget(int target)
+        {
+            if (target >= 0 && TryUnitRect(target, out Vector2 c, out _)) return c;
+            foreach (UnitW uw in _unitsById.Values) if (uw.hero && uw.mine) return uw.center;
+            return PlayCenter;
+        }
+
         private void PlayCard(CardW c, int target)
         {
             if (_v == null) return;
@@ -1082,6 +1137,7 @@ namespace Deck.UI
             c.state = 2;
             c.t0 = Now;
             c.from = c.pos; c.fromRot = c.rot; c.fromScale = c.scale;
+            c.flyTo = FlyTarget(target);
             _pendingPlay.Add(c.data.instanceId);
             if (_hover == c) _hover = null;
             if (IAmBoss) { Emit(PlayerIntent.Flow(_v.playerId, Deck.Rules.Flow.IntentKind.BossPlay, c.data.instanceId, target, _bossHidden ? 1 : 0)); _bossHidden = false; return; }
@@ -1095,7 +1151,28 @@ namespace Deck.UI
             Emit(PlayerIntent.Of(_v.playerId, kind));
         }
 
-        private void Emit(PlayerIntent intent) => IntentChosen?.Invoke(intent);
+        private void Emit(PlayerIntent intent)
+        {
+            IntentSound(intent);
+            IntentChosen?.Invoke(intent);
+        }
+
+        /// <summary>Le son de la décision du joueur, tout de suite (l'hôte répondra ensuite par ses propres lignes).</summary>
+        private static void IntentSound(PlayerIntent i)
+        {
+            if (!Application.isPlaying || i == null) return;
+            if (i.Kind != IntentKind.Flow) return;
+            switch ((FK)i.a)
+            {
+                case FK.VoteEvent: case FK.ExtraBallot: Sfx.Play("vote"); break;
+                case FK.VotePath: Sfx.Play("chemin"); break;
+                case FK.TakeReward: Sfx.Play("butin_choisi"); break;
+                case FK.Buy: case FK.SecretBuy: Sfx.Play("achat"); break;
+                case FK.HotelAction: Sfx.Play(i.b == 1 ? "amelioration" : "clic"); break;
+                case FK.Hammer: Sfx.Play("marteau"); break;
+                case FK.Accuse: Sfx.Play("accuse"); break;
+            }
+        }
 
         // ------------------------------------------------------------------ visée
 
@@ -1191,19 +1268,22 @@ namespace Deck.UI
             float now = Now;
             float cursor = Mathf.Max(now, _lastHitAt - 0.3f);
             float hit = now;
-            int lastMonster = -1;
+            int lastMonster = -1, lastHero = -1;
             float hitDelay = Deck.Vfx.CardFlipbook.HitTime;
             foreach (EventLine l in lines)
             {
+                float feelAt = now;
                 switch (l.kind)
                 {
                     case "CardPlayed":
                     {
+                        // Rythme : 0,45 s entre deux cartes d'un même héros (les actions se chevauchent), un peu plus quand la main change.
                         float start = Mathf.Max(now, cursor);
                         int src = l.sourceId;
                         At(start, () => { StartAttack(src, Now); Focus(src); ShowClassVfx(src); });
                         hit = start + hitDelay;
-                        cursor = start + 1.4f;
+                        cursor = start + (src == lastHero ? 0.45f : 0.7f);
+                        lastHero = src;
                         lastMonster = -1;
                         break;
                     }
@@ -1218,26 +1298,36 @@ namespace Deck.UI
                             hit = start + hitDelay;
                             cursor = start + 0.8f;
                             lastMonster = l.sourceId;
+                            lastHero = -1;
                         }
-                        Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", UiKit.Red, null, hit, true);
+                        Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", UiKit.Red, null, hit, true, l.amount);
+                        feelAt = hit;
                         break;
                     }
                     case "Blocked":
                         if (l.amount > 0) Pop(l.targetId, "+" + l.amount, UiKit.Blue, "picto_bouclier", Mathf.Max(hit, now), false);
+                        feelAt = hit;
                         break;
                     case "Healed":
                         if (l.amount > 0) Pop(l.targetId, "+" + l.amount, UiKit.Green, "picto_coeur", Mathf.Max(hit, now), false);
+                        feelAt = hit;
                         break;
                     case "Marked":
                         Pop(l.targetId, "", UiKit.Ink, "picto_oeil", Mathf.Max(hit, now), false);
+                        feelAt = hit;
+                        break;
+                    case "FoeDied": case "Downed": case "GrandArcane": case "ressenti": case "MarksConsumed":
+                        feelAt = hit;
                         break;
                 }
+                // Un seul appel par ligne : son, secousse, arrêt sur image, mots, compteur, calés sur le coup à l'écran.
+                if (Application.isPlaying) Feel.OnLine(l, TryUnitRect, Mathf.Max(0f, feelAt - now));
             }
             _lastHitAt = Mathf.Max(_lastHitAt, hit);
         }
 
         /// <summary>Chiffre qui éclate à l'encre sur la cible ; les dégâts font trembler la carte et la barre de vie.</summary>
-        private void Pop(int targetId, string text, Color color, string picto, float at, bool damage)
+        private void Pop(int targetId, string text, Color color, string picto, float at, bool damage, int amount = 0)
         {
             if (!_unitsById.TryGetValue(targetId, out UnitW uw)) return;
             if (damage) uw.pendingHits++;
@@ -1272,8 +1362,10 @@ namespace Deck.UI
                 TextMeshProUGUI t = null;
                 if (text.Length > 0)
                 {
-                    t = Txt(rt, text, damage ? 76f : 54f, color, true);
-                    Local(t.rectTransform, picto != null ? 26f : 0f, 0f, 220f, 100f);
+                    // La taille dit le poids du coup : petit sous 8, normal, gros dès 16, géant dès 30.
+                    float big = !damage ? 54f : amount < 8 ? 56f : amount < 16 ? 78f : amount < 30 ? 104f : 140f;
+                    t = Txt(rt, text, big, color, true);
+                    Local(t.rectTransform, picto != null ? 26f : 0f, 0f, 120f + big * 2.6f, big * 1.4f);
                     t.outlineWidth = 0.22f;
                     t.outlineColor = UiKit.Ink;
                 }
@@ -1346,6 +1438,7 @@ namespace Deck.UI
         {
             if (_stage == null) return;
             FitStage();
+            if (!Application.isPlaying) Juice.Tick();
             float now = Now;
             float dt = Application.isPlaying ? Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 1f;
             if (Application.isPlaying) HandleInput();
@@ -1442,8 +1535,14 @@ namespace Deck.UI
             uw.body.localEulerAngles = new Vector3(0, 0, boil + shake * 0.25f);
             uw.body.anchoredPosition = new Vector2(shake, 0f);
             // Barre de vie : elle rattrape la valeur par à-coups.
+            // Elle tombe vite ; la traînée ocre reste un quart de seconde puis fond.
+            if (uw.target < uw.shown - 0.001f && uw.trailShown <= uw.shown + 0.001f) uw.trailWait = now + 0.25f;
             if (Mathf.Abs(uw.shown - uw.target) > 0.001f)
-                uw.shown = Mathf.MoveTowards(uw.shown, uw.target, Application.isPlaying ? dt * 0.9f : 1f);
+                uw.shown = Mathf.MoveTowards(uw.shown, uw.target, Application.isPlaying ? dt * 4f : 1f);
+            if (uw.trailShown < uw.shown) uw.trailShown = uw.shown;
+            else if (now >= uw.trailWait) uw.trailShown = Mathf.MoveTowards(uw.trailShown, uw.shown, Application.isPlaying ? dt * 0.8f : 1f);
+            if (uw.trail != null) uw.trail.enabled = uw.trailShown > uw.shown + 0.01f;
+            if (uw.trail != null) uw.trail.rectTransform.anchorMax = new Vector2(Mathf.Round(uw.trailShown * 48f) / 48f, 1f);
             if (uw.fill != null)
             {
                 uw.fill.fillAmount = Mathf.Round(uw.shown * 48f) / 48f;
@@ -1525,21 +1624,11 @@ namespace Deck.UI
             if (c.state == 2)
             {
                 if (c.root.parent != _focusLayer) c.root.SetParent(_focusLayer, false);
-                if (ts < 0.25f)
-                {
-                    float q = Ease(ts / 0.25f);
-                    pos = Vector2.Lerp(c.from, PlayCenter, q); rot = Mathf.Lerp(c.fromRot, 0f, q); scale = Mathf.Lerp(c.fromScale, 0.62f, q);
-                }
-                else if (ts < 0.9f)
-                {
-                    pos = PlayCenter + new Vector2(0f, -6f * Mathf.Sin((ts - 0.25f) * 9f)); rot = Mathf.Sin(ts * 23f) * 0.6f; scale = 0.62f;
-                }
-                else
-                {
-                    float q = Ease((ts - 0.9f) / 0.38f);
-                    pos = Bez(PlayCenter, new Vector2(1500f, 560f), DiscardPos, q); rot = Mathf.Lerp(0f, 24f, q); scale = Mathf.Lerp(0.62f, 0.1f, q);
-                    if (q >= 1f) return true;
-                }
+                // Un tiers de seconde : elle quitte la main et vole vers sa cible en rapetissant, puis l'impact prend le relais.
+                float q = Ease(ts / 0.33f);
+                Vector2 mid = Vector2.Lerp(c.from, c.flyTo, 0.5f) + new Vector2(0f, -120f);
+                pos = Bez(c.from, mid, c.flyTo, q); rot = Mathf.Lerp(c.fromRot, 0f, q) + q * 8f; scale = Mathf.Lerp(c.fromScale, 0.12f, q * q);
+                if (t >= 0.33f) return true;
                 c.root.SetAsLastSibling();
             }
             else
@@ -1612,6 +1701,7 @@ namespace Deck.UI
 
         private void ShowHistoryPopup()
         {
+            Sfx.Play("onglet");
             RectTransform panel = OpenPopup("Journal", 1000, 760);
             var lines = _log.Where(l => l.kind != "CardDrawn" && l.kind != "voix_off" && l.kind != "possession" && !string.IsNullOrEmpty(l.text)).Select(l => l.text).ToList();
             string text = string.Join("\n", lines.Skip(Mathf.Max(0, lines.Count - 22)));
@@ -1646,22 +1736,65 @@ namespace Deck.UI
             t.textWrappingMode = TextWrappingModes.Normal;
         }
 
+        /// <summary>La voix off change de fréquence (2 souvent, 1 parfois, 0 jamais) : l'hôte l'applique.</summary>
+        public event Action<int> ReaderFrequencyChanged;
+
         private void ShowMenuPopup()
         {
-            RectTransform panel = OpenPopup("Menu", 640, 520);
+            Sfx.Play("onglet");
+            RectTransform panel = OpenPopup("Menu", 760, 860);
+            // Le son : trois curseurs par pas de 10 %, et la fréquence du Lecteur.
+            string[] names = { "MUSIQUE", "VOIX", "BRUITAGES" };
+            for (int i = 0; i < 3; i++) VolumeRow(panel, i, names[i], -250f + i * 76f);
+            TextMeshProUGUI vo = Txt(panel, "VOIX OFF", 20, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            Local(vo.rectTransform, -220f, -12f, 200f, 40f);
+            string[] freq = { "JAMAIS", "PARFOIS", "SOUVENT" };
+            int cur = SoundSettings.ReaderFrequency;
+            for (int k = 2; k >= 0; k--)
+            {
+                int f = k;
+                Button b = KitButton(panel, cur == f ? "onglet_jaune" : "onglet_creme", freq[f], 0, 0, 130, 50, 16, UiKit.Ink, () =>
+                {
+                    SoundSettings.ReaderFrequency = f;
+                    ReaderFrequencyChanged?.Invoke(f);
+                    ShowMenuPopup();
+                });
+                Center(b, 230f - (2 - f) * 140f - 0f, -12f);
+            }
             if (_seats.LocalSeats)
             {
-                Button a = KitButton(panel, "bouton_creme", "NOUVELLE PARTIE", 0, 0, 380, 80, 22, UiKit.Ink, () => { ClosePopup(); NewGameRequested?.Invoke(); });
-                Center(a, 0, -60);
-                Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 380, 80, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
-                Center(b, 0, 40);
+                Button a = KitButton(panel, "bouton_creme", "NOUVELLE PARTIE", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); NewGameRequested?.Invoke(); });
+                Center(a, 0, 90);
+                Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
+                Center(b, 0, 180);
             }
             else
             {
                 TextMeshProUGUI t = Txt(panel, "Partie en ligne.\nPour partir : « Quitter la partie », sous le bandeau.", 21, UiKit.Ink, false);
-                Local(t.rectTransform, 0, -10, 560, 160);
+                Local(t.rectTransform, 0, 130, 560, 120);
                 t.textWrappingMode = TextWrappingModes.Normal;
             }
+        }
+
+        private void VolumeRow(RectTransform panel, int which, string label, float y)
+        {
+            TextMeshProUGUI l = Txt(panel, label, 20, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            Local(l.rectTransform, -220f, y, 200f, 40f);
+            float v = SoundSettings.Get(which);
+            // dix cases d'encre : pleines jusqu'au volume
+            for (int k = 0; k < 10; k++)
+            {
+                Image cell = Img(panel, "__aucun", "Case");
+                cell.sprite = null;
+                cell.color = k < Mathf.RoundToInt(v * 10f) ? UiKit.Red : new Color(0.08f, 0.07f, 0.1f, 0.18f);
+                Local(cell.rectTransform, -10f + k * 26f, y, 20f, 30f);
+                int step = k + 1;
+                MakeClickable(cell, () => { SoundSettings.Set(which, step / 10f); if (which == 2) Sfx.Play("clic"); ShowMenuPopup(); });
+            }
+            Button minus = KitButton(panel, "bouton_creme", "−", 0, 0, 52, 48, 24, UiKit.Ink, () => { SoundSettings.Set(which, v - 0.1f); ShowMenuPopup(); });
+            Center(minus, -60f, y);
+            Button plus = KitButton(panel, "bouton_creme", "+", 0, 0, 52, 48, 24, UiKit.Ink, () => { SoundSettings.Set(which, v + 0.1f); ShowMenuPopup(); });
+            Center(plus, 290f, y);
         }
 
         private static void Center(Button b, float x, float y)
@@ -1804,6 +1937,7 @@ namespace Deck.UI
             var b = im.gameObject.AddComponent<Button>();
             b.transition = Selectable.Transition.None;
             b.onClick.AddListener(() => a());
+            b.onClick.AddListener(() => Sfx.Varied("clic", 0.6f, 0.05f));
         }
 
         private void DrawReadyPastilles(PlayerView v)

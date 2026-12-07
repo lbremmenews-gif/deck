@@ -27,6 +27,7 @@ namespace Deck.UI
         private string _vocalKey = "";
         private float _vocalEnd;
         private int _pendingBuy = -1, _hammerTarget = -1;
+        private bool _rewardSeen;
         private readonly List<Action<float, float>> _mapAnim = new List<Action<float, float>>();
 
         private F.FlowView Flow => _v != null && _v.hasFlow ? _v.flow : null;
@@ -144,6 +145,7 @@ namespace Deck.UI
 
         private void ShowSecretPopup()
         {
+            Sfx.Play("onglet");
             F.FlowView f = Flow;
             if (f == null || !f.secret.active) return;
             F.SecretV s = f.secret;
@@ -402,6 +404,7 @@ namespace Deck.UI
             _vocalT = null;
             var phase = (F.FlowPhase)f.phase;
             if (phase != F.FlowPhase.Hotel) _pendingBuy = -1;
+            if (phase != F.FlowPhase.Reward) _rewardSeen = false;
             if (phase != F.FlowPhase.Event || f.evt.stage != 1) _hammerTarget = -1;
             if (v.over || phase == F.FlowPhase.Over) { DrawFlowOver(v, f); return; }
             switch (phase)
@@ -436,6 +439,17 @@ namespace Deck.UI
         private void DrawFlowReward(PlayerView v, F.FlowView f)
         {
             Banner("Souvenirs", 176);
+            if (!_rewardSeen) { _rewardSeen = true; Sfx.Play("butin"); }
+            if (Feel.Recap.Count > 0)
+            {
+                // Le récapitulatif du combat : dégâts par héros, plus gros coup, plus long enchaînement.
+                TextMeshProUGUI head = Txt(_phase, "LE COMBAT", 22, UiKit.Ochre, true, TextAlignmentOptions.Left);
+                PlaceTL(head.rectTransform, 48, 380, 360, 34);
+                TextMeshProUGUI lines = Txt(_phase, string.Join("\n", Feel.Recap.Take(8)), 18, UiKit.Cream, false, TextAlignmentOptions.TopLeft);
+                PlaceTL(lines.rectTransform, 48, 420, 360, 380);
+                lines.textWrappingMode = TextWrappingModes.Normal;
+                lines.lineSpacing = 10f;
+            }
             if (f.reward.done)
             {
                 TextMeshProUGUI w = Txt(_phase, "Choix fait. En attente des autres…", 26, UiKit.Cream, true);

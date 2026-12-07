@@ -199,6 +199,7 @@ namespace Deck.Net
             var ordered = Lobby.seats.OrderBy(s => s.seat).ToList();
             ulong seed = (ulong)(uint)Guid.NewGuid().GetHashCode() | ((ulong)(uint)Environment.TickCount << 32);
             _auth = ArcanaAuthority.NewGame(seed, ordered.Select(s => s.classId).ToList(), null, FullGame);
+            _auth.Lecteur.Frequency = Mathf.Clamp(PlayerPrefs.GetInt("lecteur_frequence", 2), 0, 2); // réglage du menu de l'hôte (SoundSettings)
             _clientToPlayer.Clear();
             _playerToClient.Clear();
             _botPlayers.Clear();

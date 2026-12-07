@@ -32,6 +32,7 @@ namespace Deck.UI
 
         private void Start()
         {
+            SoundSettings.Load();
             string shots = PlayShots.DirFromArgs();
             if (shots != null) { seed = 7; fullGame = PlayShots.FullFromArgs(); }
             if (_ui == null) Init();
@@ -48,6 +49,7 @@ namespace Deck.UI
             _ui.NewGameRequested += () => NewGame(seed + 1);
             _ui.BotsToggled += () => { botsForOtherSeats = !botsForOtherSeats; RunBots(); Refresh(); };
             _ui.LengthToggled += () => { fullGame = !fullGame; NewGame(seed + 1); };
+            _ui.ReaderFrequencyChanged += f => { if (_authority?.Lecteur != null) _authority.Lecteur.Frequency = f; };
             NewGame(seed != 0 ? seed : System.Environment.TickCount);
         }
 
@@ -56,6 +58,7 @@ namespace Deck.UI
             _ui?.ResetForNewGame();
             seed = newSeed;
             _authority = ArcanaAuthority.NewGame((ulong)(uint)newSeed, ArcanaAuthority.ClassIds, null, fullGame);
+            if (Application.isPlaying && PlayShots.DirFromArgs() == null) _authority.Lecteur.Frequency = SoundSettings.ReaderFrequency;
             _logs.Clear();
             foreach (int p in _authority.Players) _logs[p] = new List<EventLine>();
             _seat = 0;
