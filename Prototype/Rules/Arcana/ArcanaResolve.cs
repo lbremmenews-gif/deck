@@ -151,6 +151,7 @@ namespace Deck.Rules.Arcana
                 text: f.Name + " frappe " + t.Name + " : " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
             int thorns = t.Thorns + t.TempThorns;
             if (thorns > 0) LoseHp(f, thorns, "verrues", f.Name + " se pique : " + thorns + ".");
+            TraitOnHeroHurt(f, t, dealt);
             if (!t.Alive) Down(t);
         }
 
@@ -161,6 +162,7 @@ namespace Deck.Rules.Arcana
             HeroUnit h = Hero(heroId);
             if (Over || Announcing || h == null || !h.Possessed || h.Voices <= 0 || !h.Alive) return false;
             if (!DoVoice(op, targetId)) return false;
+            TraitOnVoice(op, targetId);
             h.Voices--;
             Emit(AEvent.Voice, actor: h.Id, amount: h.Voices, text: "Ta voix a porté. Il t'en reste " + h.Voices + ".", vis: Visibility.Private, forPlayer: h.Id);
             return true;
@@ -174,7 +176,7 @@ namespace Deck.Rules.Arcana
                 ShadowOp op = ops[Rng.Next(ops.Length)];
                 bool onFoe = op == ShadowOp.Murmure || op == ShadowOp.Dissonance || op == ShadowOp.FauxPas;
                 int target = onFoe ? (RandomFoe()?.Id ?? -1) : AliveHeroes.OrderBy(_ => Rng.Next(1000)).Select(x => x.Id).FirstOrDefault();
-                if (DoVoice(op, target)) return;
+                if (DoVoice(op, target)) { TraitOnVoice(op, target); return; }
             }
         }
 

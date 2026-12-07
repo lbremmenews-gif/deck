@@ -150,6 +150,7 @@ namespace Deck.Rules.Arcana
                 int sanct = h.Power(PassiveKind.WoundedArmorTurn);
                 if (sanct > 0) GainArmor(MostWounded(), sanct, false);
             }
+            TraitOnRoundStart();
             if (!CheckEnd() && Boss != null && Boss.Unit.Alive) BossBeginAnnounce();
         }
 
@@ -251,6 +252,8 @@ namespace Deck.Rules.Arcana
                 }
             }
             if (CheckEnd()) return;
+            TraitOnHeroPhaseEnd();
+            if (CheckEnd()) return;
             foreach (FoeUnit f in AliveFoes.ToList())
             {
                 int burn = f.Marks[(int)Suit.Baton];
@@ -306,6 +309,7 @@ namespace Deck.Rules.Arcana
             CardInst c = h.Hand[handIndex];
             if (c.Def.Unplayable) return false;
             if (CostOf(h, c) > h.Energy) return false;
+            if (!TraitAllowsPlay(h, c, c.Def.Aim == Aim.Enemy ? Foe(targetId) : null)) return false;
             switch (c.Def.Aim)
             {
                 case Aim.Enemy: return IsBrouillon(c) ? AliveFoes.Any() : (Foe(targetId)?.Alive ?? false);
@@ -351,6 +355,7 @@ namespace Deck.Rules.Arcana
             if (d.Louche) LouchePlayedBy.Add(h.Id);
             Emit(AEvent.CardPlayed, actor: h.Id, target: tf?.Id ?? th?.Id ?? -1, amount: h.Energy, card: d.Id, vfx: d.Vfx ?? d.Id,
                 text: h.Name + " joue " + c.Label + who + ".");
+            TraitOnCardPlayed(h, c, tf);
 
             if (tf != null && tf.Marks[(int)Suit.Coupe] > 0 && h.AveuUsed.Add(tf.Id))
                 GainArmor(h, tf.Marks[(int)Suit.Coupe], false, "aveu_armure");
@@ -804,7 +809,7 @@ namespace Deck.Rules.Arcana
                 if (f.ExposedBy >= 0 && f.ExposedBy != h.Id) v *= 2;
                 f.HitBy.Add(h.Id);
             }
-            v = Math.Max(0, v);
+            v = Math.Max(0, TraitOnFoeHit(h, f, Math.Max(0, v), attack));
             int blocked = Math.Min(f.Armor, v);
             f.Armor -= blocked;
             int dealt = v - blocked;
@@ -813,6 +818,7 @@ namespace Deck.Rules.Arcana
                 text: f.Name + " subit " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
             if (attack && f.Alive && h.BurnOnHit > 0) AddMark(h, f, Suit.Baton, h.BurnOnHit);
             if (!f.Alive) OnFoeDeath(f);
+            TraitAfterFoeHit(h, f, dealt, attack);
         }
 
         private void LoseHp(FoeUnit f, int n, string vfx, string text)
@@ -840,6 +846,7 @@ namespace Deck.Rules.Arcana
             int[] left = (int[])f.Marks.Clone();
             for (int i = 0; i < 4; i++) f.Marks[i] = 0;
             Emit(AEvent.FoeDied, target: f.Id, vfx: "mort", text: f.Name + " tombe.");
+            TraitOnFoeDeath(f);
             // Les Présages ne meurent pas avec l'ange : ils sautent sur le voisin le plus marqué.
             // Rien de ce que la table a posé n'est perdu, et le Grand Arcane reste à portée dans les combats à plusieurs anges.
             if (!B.MarksJumpOnDeath || carried == 0 || Over) return;
