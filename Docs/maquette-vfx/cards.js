@@ -474,7 +474,7 @@
       almond(ctx, r, 318, 280, 9, 6, YELLOW, 0); almond(ctx, r, 350, 280, 9, 6, YELLOW, 0);
       blob(ctx, r, 334, 310, 25, 16, FLESH, 4); blob(ctx, r, 325, 310, 3.5, 4.5, INK, 0); blob(ctx, r, 343, 310, 3.5, 4.5, INK, 0);
       ctx.restore();
-      // homme (au centre), orbites vides
+      // visage (au centre), orbites vides
       blob(ctx, r, 256, 284, 44, 58, FLESH, 6);
       blob(ctx, r, 240, 274, 9, 11, INK, 0); blob(ctx, r, 272, 274, 9, 11, INK, 0);
       blob(ctx, r, 241, 276, 2.5 + 3 * P.act, 2.5 + 3 * P.act, P.act > 0.5 ? RED : YELLOW, 0); blob(ctx, r, 273, 276, 2.5 + 3 * P.act, 2.5 + 3 * P.act, P.act > 0.5 ? RED : YELLOW, 0);
@@ -574,6 +574,182 @@
     });
   }
 
+
+  // ---------- Bestiaire du combat à deck (fil combat) ----------
+  // Ruban (phylactère) le long d'une ligne.
+  function ribbon(ctx, r, pts, wid, fill) {
+    const L = [], R = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+      L.push([pts[i][0] - dy / l * wid, pts[i][1] + dx / l * wid]); R.unshift([pts[i][0] + dy / l * wid, pts[i][1] - dx / l * wid]);
+    }
+    const e = pts[pts.length - 1], p = pts[pts.length - 2], dx = e[0] - p[0], dy = e[1] - p[1], l = Math.hypot(dx, dy) || 1;
+    shape(ctx, r, L.concat([[e[0] - dx / l * wid * 0.9, e[1] - dy / l * wid * 0.9]]).concat(R), fill, 5);
+    for (let i = 1; i < pts.length - 1; i++) { const q = L[i], w = R[pts.length - 1 - i]; line(ctx, r, [[q[0] * 0.75 + w[0] * 0.25, q[1] * 0.75 + w[1] * 0.25], [q[0] * 0.3 + w[0] * 0.7, q[1] * 0.3 + w[1] * 0.7]], 1.8, INK, 1); }
+  }
+
+  // L'Affamé : une tête de poupon ailée, sereine, avec beaucoup trop de dents.
+  function hungry(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, fl = 0.22 * Math.sin(P.t * 9) * live + 0.3 * P.st, bob = 6 * Math.sin(P.t * 2.4) * live - 12 * P.an + 16 * P.st;
+    const open = 0.10 + 0.9 * P.act + 0.12 * P.an;
+    card(ctx, 163, 'XI', "L'AFFAME", '#f1e7cf', r => {
+      rays(ctx, r, 256, 336, 168, 204 + 16 * P.act, 228 + 22 * P.act, 20, YELLOW, P.act > 0.5 ? RED : YELLOW, 2.5);
+      ctx.save(); ctx.translate(0, bob);
+      grp(ctx, 156, 356, -fl, 0, 0, 1, 1, () => fan(ctx, r, 156, 356, 148, 212, 4, 96, 128, 23, [CREAM], 5));
+      grp(ctx, 356, 356, fl, 0, 0, 1, 1, () => fan(ctx, r, 356, 356, 32, -32, 4, 96, 128, 23, [CREAM], 5));
+      ring(ctx, r, 256, 198, 78, 22, 58, 11, YELLOW, 5);
+      blob(ctx, r, 256, 344, 126, 122 + 12 * P.act, CREAM, 7);
+      line(ctx, r, [[244, 226], [262, 208], [276, 222], [262, 234]], 4, INK, 1);
+      blob(ctx, r, 168, 352, 17, 12, RED, 0); blob(ctx, r, 344, 352, 17, 12, RED, 0);
+      if (P.act < 0.3) { line(ctx, r, [[192, 300], [208, 311], [226, 300]], 5, INK, 1); line(ctx, r, [[286, 300], [304, 311], [320, 300]], 5, INK, 1); }
+      else { blob(ctx, r, 208, 300, 20, 20, INK, 0); blob(ctx, r, 304, 300, 20, 20, INK, 0); blob(ctx, r, 208, 300, 5, 5, RED, 0); blob(ctx, r, 304, 300, 5, 5, RED, 0); }
+      line(ctx, r, [[249, 330], [256, 339], [263, 330]], 3, INK, 1);
+      // la bouche : un sourire plein de dents, qui s'ouvre bien trop grand
+      const mw = 84 + 14 * P.act, my = 378 - 6 * P.act, mh = 14 + 74 * open, n = 13;
+      const top = u => [256 - mw + 2 * mw * u, my + 12 * Math.sin(Math.PI * u) * (1 - open)], bot = u => [256 - mw + 2 * mw * u, my + (12 + mh) * Math.pow(Math.sin(Math.PI * u), 0.75)];
+      const pts = []; for (let i = 0; i <= 12; i++) pts.push(top(i / 12)); for (let i = 12; i >= 0; i--) pts.push(bot(i / 12));
+      shape(ctx, r, pts, INK, 5);
+      if (open > 0.5) almond(ctx, r, 256, my + mh * 0.55, 20 * open, 12 * open, RED, 0, 1);
+      const th = Math.min(17, 5 + mh * 0.3);
+      for (let i = 0; i < n; i++) { const a = top((i + 0.08) / n), b = top((i + 0.92) / n), c = top((i + 0.5) / n); shape(ctx, r, [a, b, [c[0], c[1] + th]], CREAM, 2); }
+      for (let i = 1; i < n - 1; i++) { const a = bot((i + 0.08) / n), b = bot((i + 0.92) / n), c = bot((i + 0.5) / n); shape(ctx, r, [a, b, [c[0], c[1] - th * 0.85]], CREAM, 2); }
+      ctx.restore();
+      clouds(ctx, r, 640);
+    });
+  }
+
+  // Le Clairon : un ange dont la tête est une trompette.
+  function bugle(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, sw = -0.42 + 0.03 * Math.sin(P.t * 3) * live - 0.2 * P.an + 0.12 * P.st, fl = 5 * Math.sin(P.t * 3.5) * live;
+    const px = 200, py = 404, rot = (x, y) => { const c = Math.cos(sw), n = Math.sin(sw); return [px + (x - px) * c - (y - py) * n, py + (x - px) * n + (y - py) * c]; };
+    card(ctx, 173, 'XVI', 'LE CLAIRON', '#f1e7cf', r => {
+      rays(ctx, r, 200, 330, 130, 166 + 14 * P.act, 184 + 20 * P.act, 20, YELLOW, P.act > 0.5 ? RED : YELLOW, 2.5);
+      blob(ctx, r, 200, 330, 134, 134, YELLOW, 5);
+      fan(ctx, r, 166, 436, 150 - fl * 0.5, 214 + fl, 5, 130, 178, 25, [CREAM], 5);
+      fan(ctx, r, 234, 436, 30 + fl * 0.5, -34 - fl, 5, 130, 178, 25, [CREAM], 5);
+      shape(ctx, r, [[150, 414], [250, 414], [318, 660], [82, 660]], BLUE, 7);
+      shape(ctx, r, [[184, 470], [216, 470], [236, 660], [164, 660]], RED, 4);
+      hatch(ctx, r, 132, 490, 106, 620, 9, 26, 0.2); hatch(ctx, r, 268, 490, 294, 620, 9, 26, 2.9);
+      shape(ctx, r, [[146, 406], [254, 406], [262, 436], [138, 436]], YELLOW, 5);
+      // la trompette (cou, tube, pavillon) : elle se cabre, puis sonne
+      grp(ctx, px, py, sw, 0, 0, 1, 1, () => {
+        shape(ctx, r, [[188, 410], [212, 410], [212, 270], [188, 270]], YELLOW, 6);
+        shape(ctx, r, [[252, 292], [322, 292], [322, 376], [287, 358], [252, 376]], RED, 5);
+        blob(ctx, r, 287, 324, 11, 11, CREAM, 3); blob(ctx, r, 287, 324, 4, 4, INK, 0);
+        const k = 1 + 0.22 * P.st;
+        shape(ctx, r, [[184, 252], [306, 248], [384, 256 - 66 * k], [404, 256], [384, 256 + 66 * k], [306, 290], [184, 294]], YELLOW, 7);
+        for (let i = 0; i < 3; i++) { const dn = live ? 5 * Math.max(0, Math.sin(P.t * 8 + i * 2.1)) : 0; shape(ctx, r, [[224 + i * 26, 226 + dn], [240 + i * 26, 226 + dn], [240 + i * 26, 250], [224 + i * 26, 250]], CREAM, 4); blob(ctx, r, 232 + i * 26, 222 + dn, 11, 6, RED, 3); }
+        blob(ctx, r, 390, 256, 21, 66 * k, INK, 0);
+        almond(ctx, r, 390, 256, 42 * k, 12, RED, Math.PI / 2, 1, P.act > 0.3 ? 1.2 : blink(P, 4));
+        if (P.act > 0.15) for (let i = 0; i < 3; i++) { const g = ((P.t * 2.2 + i / 3) % 1); line(ctx, r, ellipsePts(420 + g * 80, 256, 12 + g * 18, 46 + g * 90, 12, -1.15, 1.15), 6 - g * 3, RED, 1.5); }
+      });
+      // manches et mains qui tiennent le tube
+      const h1 = rot(232, 300), h2 = rot(296, 296);
+      limb(ctx, r, [[160, 430], [150, 360], h1], 20, BLUE); blob(ctx, r, h1[0], h1[1], 14, 14, FLESH, 5);
+      limb(ctx, r, [[244, 432], [286, 390], h2], 20, BLUE); blob(ctx, r, h2[0], h2[1], 14, 14, FLESH, 5);
+      clouds(ctx, r, 652);
+    });
+  }
+
+  // Le Choriste : trois têtes, une seule robe, une seule note. Il soigne en chantant.
+  function chorister(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0;
+    card(ctx, 181, 'III', 'LE CHORISTE', '#f1e7cf', r => {
+      rays(ctx, r, 256, 300, 150, 190 + 16 * P.act, 210 + 22 * P.act, 22, YELLOW, YELLOW, 2.5);
+      fan(ctx, r, 170, 452, 158, 214, 4, 120, 160, 25, [CREAM], 5);
+      fan(ctx, r, 342, 452, 22, -34, 4, 120, 160, 25, [CREAM], 5);
+      shape(ctx, r, [[168, 440], [344, 440], [396, 660], [116, 660]], RED, 7);
+      const hem = [[160, 436], [352, 436], [378, 560]]; for (let i = 0; i < 8; i++) hem.push([378 - (i + 0.5) * 30.5, 584], [378 - (i + 1) * 30.5, 560]);
+      shape(ctx, r, hem, CREAM, 6);
+      hatch(ctx, r, 170, 470, 160, 548, 7, 22, 0.25); hatch(ctx, r, 338, 470, 350, 548, 7, 22, 2.9);
+      // les trois cous et les trois têtes
+      const heads = [[168, 316, 216], [256, 250, 256], [344, 316, 296]];
+      heads.forEach((h, i) => {
+        const sw = 7 * Math.sin(P.t * 2.2 + i * 2.1) * live, x = h[0] + sw, y = h[1] - 12 * P.act + 6 * P.an;
+        limb(ctx, r, [[h[2], 446], [(h[2] + x) / 2 + (i - 1) * 6, (446 + y) / 2 + 30], [x, y + 36]], 15, CREAM);
+        ring(ctx, r, x, y - 52, 40, 12, 28, 5, YELLOW, 4);
+        blob(ctx, r, x, y, 44, 46, CREAM, 6);
+        if (P.act > 0.4) { blob(ctx, r, x - 16, y - 10, 7, 7, RED, 3); blob(ctx, r, x + 16, y - 10, 7, 7, RED, 3); }
+        else { line(ctx, r, [[x - 25, y - 12], [x - 16, y - 6], [x - 7, y - 12]], 3.5, INK, 1); line(ctx, r, [[x + 7, y - 12], [x + 16, y - 6], [x + 25, y - 12]], 3.5, INK, 1); }
+        const m = 7 + 4 * Math.max(0, Math.sin(P.t * 6 + i * 2.1)) * live + 10 * P.act;
+        blob(ctx, r, x, y + 18, m * 0.85, m, INK, 0);
+        blob(ctx, r, x - 28, y + 6, 5, 4, RED, 0); blob(ctx, r, x + 28, y + 6, 5, 4, RED, 0);
+        // les notes qui soignent
+        if (P.act > 0.15) for (let k = 0; k < 2; k++) { const g = (P.t * 0.9 + i * 0.37 + k * 0.5) % 1, nx = x + (i - 1) * 30 * g + 14 * Math.sin(g * 9 + i), ny = y - 70 - g * 110, sz = 9 + 5 * (1 - g); shape(ctx, r, [[nx, ny - sz * 1.5], [nx + sz, ny], [nx, ny + sz * 1.5], [nx - sz, ny]], GREEN, 3.5); }
+      });
+      // col et livre de chant
+      shape(ctx, r, [[176, 430], [336, 430], [322, 462], [256, 476], [190, 462]], RED, 6);
+      shape(ctx, r, [[186, 510], [326, 510], [330, 584], [182, 584]], RED, 5);
+      shape(ctx, r, [[194, 502], [256, 512], [256, 576], [194, 570]], CREAM, 4); shape(ctx, r, [[318, 502], [256, 512], [256, 576], [318, 570]], CREAM, 4);
+      for (let i = 0; i < 4; i++) { line(ctx, r, [[204, 520 + i * 12], [246, 526 + i * 12]], 1.8, INK, 0.5); line(ctx, r, [[266, 526 + i * 12], [308, 520 + i * 12]], 1.8, INK, 0.5); }
+      blob(ctx, r, 188, 548, 13, 13, FLESH, 5); blob(ctx, r, 324, 548, 13, 13, FLESH, 5);
+      clouds(ctx, r, 664);
+    });
+  }
+
+  // Le Greffier : il tient le registre du Paradis et raye les noms.
+  function clerk(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, arm = 0.05 * Math.sin(P.t * 10) * live * (1 - P.act) - 0.55 * P.an + 0.5 * P.st, GREY = '#45424d';
+    card(ctx, 191, 'VIII', 'LE GREFFIER', '#f1e7cf', r => {
+      fan(ctx, r, 206, 400, 160, 222, 4, 120, 168, 25, [CREAM], 5);
+      fan(ctx, r, 306, 400, 20, -42, 4, 120, 168, 25, [CREAM], 5);
+      // auréole carrée, robe, tête à un œil
+      shape(ctx, r, [[200, 208], [312, 208], [312, 320], [200, 320]], YELLOW, 6);
+      shape(ctx, r, [[214, 336], [298, 336], [330, 470], [182, 470]], GREY, 7);
+      shape(ctx, r, [[228, 332], [284, 332], [272, 372], [256, 352], [240, 372]], CREAM, 5);
+      blob(ctx, r, 256, 280, 40, 52, CREAM, 6);
+      almond(ctx, r, 256, 272, 24, 14, P.act > 0.5 ? RED : BLUE, 0, P.act > 0.5, blink(P, 5));
+      ring(ctx, r, 256, 272, 32, 24, 27, 19, YELLOW, 3); line(ctx, r, [[288, 276], [300, 320], [292, 352]], 2, INK, 1);
+      line(ctx, r, [[244, 310], [268, 310]], 3.5, INK, 1);
+      // pupitre et registre qui déroule
+      shape(ctx, r, [[146, 474], [366, 474], [366, 660], [146, 660]], YELLOW, 7);
+      shape(ctx, r, [[166, 494], [346, 494], [346, 660], [166, 660]], null, 3);
+      hatch(ctx, r, 174, 520, 174, 640, 8, 20, 0);
+      shape(ctx, r, [[130, 450], [382, 450], [382, 476], [130, 476]], RED, 6);
+      shape(ctx, r, [[210, 440], [302, 440], [302, 632], [210, 632]], CREAM, 5);
+      blob(ctx, r, 256, 636, 50, 13, CREAM, 5); blob(ctx, r, 210, 636, 6, 9, INK, 0);
+      const struck = 2 + Math.round(3 * P.act);
+      for (let i = 0; i < 9; i++) { const y = 462 + i * 18, w = 50 + ((i * 37) % 24); line(ctx, r, [[222, y], [222 + w, y]], 2.2, INK, 0.8); if (i < struck) line(ctx, r, [[216, y + 2], [228 + w, y - 2]], 3.5, RED, 1); }
+      if (P.act > 0.2) line(ctx, r, [[204, 470], [308, 606]], 7, RED, 2);
+      blob(ctx, r, 222, 444, 14, 12, FLESH, 5);
+      shape(ctx, r, [[340, 424], [366, 424], [370, 450], [336, 450]], INK, 3);
+      // le bras et la plume
+      grp(ctx, 306, 372, arm, 0, 0, 1, 1, () => {
+        limb(ctx, r, [[304, 372], [338, 410], [322, 452]], 20, GREY);
+        feather(ctx, r, 318, 452, -1.05, 150, 19, RED, 5);
+        line(ctx, r, [[318, 452], [300, 482]], 4, INK, 0);
+        blob(ctx, r, 320, 452, 14, 14, FLESH, 5);
+      });
+      clouds(ctx, r, 672);
+    });
+  }
+
+  // La Voix sans Bouche : une robe vide, des rubans de paroles, et un œil qui n'est pas à elle.
+  function voice(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 7 * Math.sin(P.t * 1.8) * live - 10 * P.an, GREY = '#45424d', ext = 0.55 + 0.45 * P.act + 0.1 * P.an;
+    card(ctx, 199, 'XVIII', 'LA VOIX', '#f1e7cf', r => {
+      rays(ctx, r, 256, 290, 120, 176 + 20 * P.act, 204 + 28 * P.act, 18, CREAM, P.act > 0.5 ? RED : YELLOW, 2.5);
+      ctx.save(); ctx.translate(0, bob);
+      ring(ctx, r, 256, 262, 112, 112, 92, 92, YELLOW, 6);
+      // manches vides
+      shape(ctx, r, [[178, 356], [118, 470], [150, 500], [204, 420]], GREY, 6); blob(ctx, r, 134, 486, 20, 11, INK, 0);
+      shape(ctx, r, [[334, 356], [394, 470], [362, 500], [308, 420]], GREY, 6); blob(ctx, r, 378, 486, 20, 11, INK, 0);
+      // robe qui flotte, sans pieds
+      const hw = 5 * Math.sin(P.t * 3) * live;
+      shape(ctx, r, [[256, 168], [326, 226], [342, 330], [384, 556], [350, 604 + hw], [320, 566], [290, 616 - hw], [256, 574], [222, 616 + hw], [192, 566], [162, 604 - hw], [128, 556], [170, 330], [186, 226]], GREY, 7);
+      hatch(ctx, r, 180, 400, 150, 540, 9, 30, 1.3); hatch(ctx, r, 332, 400, 362, 540, 9, 30, 1.8);
+      blob(ctx, r, 256, 288, 56, 74, INK, 0);
+      // les rubans sortent là où il devrait y avoir une bouche
+      const rib = (dir, len, ph) => { const pts = []; const n = Math.max(3, Math.round(9 * len)); for (let i = 0; i <= n; i++) { const u = i / 9; pts.push([256 + dir * (20 + 190 * u - 60 * u * u), 322 + 150 * u * (1 - u * 1.25) * 1.2 - 190 * u * u + 12 * Math.sin(P.t * 3 + u * 7 + ph) * live * u]); } ribbon(ctx, r, pts, 15, CREAM); };
+      rib(-1, ext, 0); rib(1, ext, 2);
+      if (P.act > 0.2) { const pts = []; for (let i = 0; i <= 7; i++) { const u = i / 7; pts.push([256 + 26 * Math.sin(u * 6 + P.t * 3), 330 + 230 * u * P.act]); } ribbon(ctx, r, pts, 15, CREAM); }
+      // l'œil
+      almond(ctx, r, 256, 268, 30 + 8 * P.act, 18 + 4 * P.act, RED, 0, 1, P.act > 0.3 ? 1.25 : (blink(P, 9) ? 0.2 + 0.25 * P.an : 0));
+      ctx.restore();
+      clouds(ctx, r, 664);
+    });
+  }
+
   // mono = true : les anges passent en noir et gris, seuls les yeux restent rouges.
   // time (secondes) : les cartes vivent (clignements, ailes) et attaquent chacune à leur tour.
   // boss = true : Melchisédech ouvre les yeux à 3,3 s et les garde ouverts (cinématique d'apparition).
@@ -606,7 +782,7 @@
   };
   // Dessine une seule carte dans une pose donnée (pour exporter des planches d'images vers Unity).
   // mode 'idle' : la carte vit sans attaquer ; mode 'attack' : tl = temps local de l'action (0 à 4 s).
-  const ALL = { rat: rat, crapaud: toad, hibou: owl, serpent: snake, gabriel: gabriel, roue: wheel, seraphin: seraph, cherubin: cherub, melchisedech: melchisedech, possede: possessed };
+  const ALL = { rat: rat, crapaud: toad, hibou: owl, serpent: snake, gabriel: gabriel, roue: wheel, seraphin: seraph, cherubin: cherub, melchisedech: melchisedech, possede: possessed, affame: hungry, clairon: bugle, choriste: chorister, greffier: clerk, voix: voice };
   window.cardNames = Object.keys(ALL);
   window.drawCard = function (name, ctx, mode, time, tl, f) {
     let P;
