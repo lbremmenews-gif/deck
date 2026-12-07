@@ -249,6 +249,8 @@ namespace Deck.FlowTests
         [Fact]
         public void Un_loyal_ne_voit_ni_miettes_ni_tours_ni_fiches_des_autres()
         {
+            // Les trois moments doivent être vus sur l'ensemble des graines : une table de robots peut tomber avant l'hôtel sur l'une d'elles.
+            bool sawVigil = false, sawTrial = false, sawDepo = false;
             for (ulong seed = 1; seed <= 6; seed++)
             {
                 FlowOptions opt = FlowOptions.Short();
@@ -256,7 +258,7 @@ namespace Deck.FlowTests
                 for (int i = 0; i < 4; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
                 g.Start();
                 var rng = new Rng(seed * 31 + 5);
-                int steps = 0; bool sawVigil = false, sawTrial = false, sawDepo = false;
+                int steps = 0;
                 while (g.Phase != FlowPhase.Over && steps++ < 300000)
                 {
                     for (int seat = 0; seat < 4 && g.Phase != FlowPhase.Over; seat++)
@@ -279,8 +281,8 @@ namespace Deck.FlowTests
                         if (e.kind == "fiche") Assert.Equal(1, e.vis);
                 }
                 Assert.Equal(FlowPhase.Over, g.Phase);
-                Assert.True(sawVigil && sawTrial && sawDepo, "graine " + seed + " : veillée " + sawVigil + ", épreuve " + sawTrial + ", dépositions " + sawDepo);
             }
+            Assert.True(sawVigil && sawTrial && sawDepo, "veillée " + sawVigil + ", épreuve " + sawTrial + ", dépositions " + sawDepo);
         }
 
         [Fact]

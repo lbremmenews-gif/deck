@@ -120,6 +120,8 @@ namespace Deck.UI
         private RectTransform _chapterLayer;
         private SheetPlayer _chapterDecor;
         private string _chapterDecorId = "";
+        private Texture2D _fightSheet;
+        private string _fightMiss = "";
 
         /// <summary>
         /// En combat, la planche du chapitre (Art/Decors/decor_combat_&lt;chapitre&gt;.png) s'anime derrière les héros et les anges,
@@ -129,16 +131,30 @@ namespace Deck.UI
         {
             if (_chapterLayer == null) return;
             string id = combat && Flow != null ? Flow.chapterId ?? "" : "";
-            Texture2D sheet = _art != null && id.Length > 0 ? _art.Decor("combat", id) : null;
+            // Un décor par combat : Resources/Decors/decor_combat_<rencontre>.png (12 images, 4 x 3, 6 images par seconde),
+            // chargé à la demande pour ne garder qu'une planche en mémoire. Sans planche pour la rencontre : celle du chapitre.
+            string fight = combat && Flow != null && Flow.combat != null ? Flow.combat.encounterId ?? "" : "";
+            bool own = false;
+            Texture2D sheet = null;
+            if (fight.Length > 0)
+            {
+                if (fight == _chapterDecorId) { sheet = _fightSheet; own = sheet != null; }
+                else if (fight != _fightMiss) { sheet = Resources.Load<Texture2D>("Decors/decor_combat_" + fight); own = sheet != null; if (!own) _fightMiss = fight; }
+            }
+            if (own) id = fight;
+            else sheet = _art != null && id.Length > 0 ? _art.Decor("combat", id) : null;
             if (sheet == null) id = "";
             if (id != _chapterDecorId)
             {
                 _chapterDecorId = id;
                 if (_chapterDecor != null) DestroyNow(_chapterDecor.gameObject);
                 _chapterDecor = null;
+                if (_fightSheet != null && _fightSheet != sheet) Resources.UnloadAsset(_fightSheet);
+                _fightSheet = own ? sheet : null;
                 if (sheet != null)
                 {
-                    _chapterDecor = SheetPlayer.Make(_chapterLayer, "Décor " + id, sheet);
+                    _chapterDecor = own ? SheetPlayer.Make(_chapterLayer, "Décor " + id, sheet, 4, 3) : SheetPlayer.Make(_chapterLayer, "Décor " + id, sheet);
+                    if (own) _chapterDecor.fps = 6f;
                     UiKit.Stretch((RectTransform)_chapterDecor.transform);
                 }
                 if (_decor != null && FusainDecor && _art != null)

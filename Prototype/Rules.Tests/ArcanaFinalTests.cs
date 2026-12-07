@@ -376,7 +376,7 @@ namespace Deck.Rules.Tests
             }
             // Les anges d'un chapitre avancé sont plus solides que ceux du premier.
             var early = new ArcanaCombat(Cat, new Rng(1)); foreach (string c in Four) early.AddHero(HeroLoadout.Starter(Cat, c)); early.Start("ch1_a");
-            var late = new ArcanaCombat(Cat, new Rng(1)); foreach (string c in Four) late.AddHero(HeroLoadout.Starter(Cat, c)); late.Start("ch6_c");
+            var late = new ArcanaCombat(Cat, new Rng(1)); foreach (string c in Four) late.AddHero(HeroLoadout.Starter(Cat, c)); late.Start("ch3_b");
             Assert.True(late.Foes.First(f => f.Def.Id == "rongeur").MaxHp > early.Foes.First(f => f.Def.Id == "rongeur").MaxHp);
         }
 
