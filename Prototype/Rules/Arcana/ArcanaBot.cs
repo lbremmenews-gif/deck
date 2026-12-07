@@ -385,6 +385,20 @@ namespace Deck.Rules.Arcana
         }
 
         /// Choix d'un souvenir parmi les cartes proposées. Renvoie null pour passer.
+        /// Quelle relique du coffre ce robot demande. Un loyal évite les louches ; le possédé les aime bien.
+        public static string PickRelic(ArcanaRun run, int player, IEnumerable<Relic> offers, BotStyle st, Rng rng)
+        {
+            Relic best = null; double bestScore = -1;
+            foreach (Relic r in offers)
+            {
+                if (!run.CanUse(player, r)) continue;
+                double s = r.Note + rng.Next(300) / 100.0 + (r.ClassId != "" ? 1.5 : 0);
+                if (r.Louche) s = st == BotStyle.Traitre ? s + 3 : 0.5;
+                if (s > bestScore) { bestScore = s; best = r; }
+            }
+            return best?.Id;
+        }
+
         public static ArcanaCard PickReward(List<ArcanaCard> offers, HeroLoadout l, BotStyle st, Rng rng)
         {
             ArcanaCard best = null; double bs = 0;

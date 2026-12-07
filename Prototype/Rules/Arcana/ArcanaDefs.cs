@@ -282,6 +282,12 @@ namespace Deck.Rules.Arcana
         public int WeakPercent = 25;
         public int[] HpByPlayers = { 0, 28, 46, 72, 100 };
         public int[] DamageByPlayers = { 0, 60, 72, 88, 100 };
+        /// Reliques : chance qu'une relique louche prenne une place dans un coffre ; or reçu quand le coffre n'a plus rien
+        /// d'utilisable pour un joueur ; nombre d'insignes proposés après un boss ; PV de Melchisédech en plus par relique de son hôte.
+        public int LoucheRelicPercent = 18;
+        public int ChestGold = 30;
+        public int InsigneOffers = 3;
+        public int FinalRelicHpPercent = 3;
         /// Le Hibou en Ombre : l'Armure et les soins de ses cartes deviennent des dégâts, à ce pourcentage.
         public int ShadowPercent = 150;
         /// Quand il revient en Lumière : Armure donnée à chaque héros, par carte qu'il a jouée en Ombre.
@@ -356,6 +362,7 @@ namespace Deck.Rules.Arcana
         public readonly Dictionary<string, PossessedBuy> Buys = new Dictionary<string, PossessedBuy>();
         public readonly Dictionary<string, Objective> Objectives = new Dictionary<string, Objective>();
         public readonly Dictionary<string, VoteEvent> Events = new Dictionary<string, VoteEvent>();
+        public readonly Dictionary<string, Relic> Relics = new Dictionary<string, Relic>();
         public Balance Balance = new Balance();
 
         public void Add(ArcanaCard c) => Cards[c.Id] = c;

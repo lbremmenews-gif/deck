@@ -176,6 +176,25 @@ namespace Deck.Sim
                             ArcanaCard pick = ArcanaBot.PickReward(run.Offers(i), run.Party[i], i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
                             if (pick != null) run.Take(i, pick);
                         }
+                        // Reliques : un coffre après chaque élite (une par joueur, pas deux fois la même), une insigne au choix après chaque boss. RELIQUES=0 les retire.
+                        if (Environment.GetEnvironmentVariable("RELIQUES") != "0")
+                        {
+                            if (k.Encounter.Elite)
+                            {
+                                List<Relic> chest = run.OpenChest();
+                                var wishes = new Dictionary<int, string>();
+                                for (int i = 0; i < players; i++) wishes[i] = ArcanaBot.PickRelic(run, i, chest, i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
+                                foreach (ChestResult cr in run.ResolveChest(wishes))
+                                    if (cr.RelicId != null && cat.Relics[cr.RelicId].Louche && cr.Player != run.Possessed) { }
+                                    else if (cr.RelicId != null && cat.Relics[cr.RelicId].Louche) suspicion[cr.Player] += 1;
+                            }
+                            else if (k.Encounter.Boss)
+                                for (int i = 0; i < players; i++)
+                                {
+                                    string id = ArcanaBot.PickRelic(run, i, run.InsigneOffers(i), i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
+                                    if (id != null) run.GiveRelic(i, id);
+                                }
+                        }
                         // Le Fez : une fois par partie, après le deuxième combat. Les robots coiffent le possédé une fois sur deux (il plaide pour lui, la table n'en sait rien).
                         // FEZ=table|boss force le camp du porteur au combat final, FEZ=0 retire l'événement, FEZ=hasard coiffe n'importe qui.
                         string fezMode = Environment.GetEnvironmentVariable("FEZ");

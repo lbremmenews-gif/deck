@@ -151,6 +151,7 @@ namespace Deck.Rules.Arcana
                 int max = k.Heroes[i].MaxHp;
                 Party[i].Hp = Math.Min(max, Math.Max(1, k.Heroes[i].Hp) + max * b.HealAfterFightPercent / 100 + k.Heroes[i].Power(PassiveKind.HealAfterFight));
                 Party[i].Gold += rep.Gold;
+                RelicsAfterCombat(i);
                 foreach (CardInst lost in k.Heroes[i].Cut) Party[i].Deck.Remove(lost);
             }
             if (Possessed >= 0)
@@ -236,6 +237,12 @@ namespace Deck.Rules.Arcana
                 bl.FezPlayer = Fez; bl.TableEnergy = b.FezTableEnergy; bl.TableDraw = b.FezTableDraw; bl.TableHeal = b.FezTableHeal;
                 bl.TableNotes.Add("Le Fez : Vous êtes venus coiffés. C'est poli. Il vous fait asseoir plus près. " + Party[Fez].Name + " le porte, et il est resté loyal : chaque héros a " + b.FezTableEnergy + " énergie et " + b.FezTableDraw + " carte de plus au premier tour, et le porteur, qui connaît les signes, lit les cartes face cachée.");
             }
+            if (Possessed >= 0 && Party[Possessed].Relics.Count > 0)
+            {
+                int n = Party[Possessed].Relics.Count;
+                bl.HpPercent += n * b.FinalRelicHpPercent;
+                bl.Notes.Add("Les reliques de l'hôte rentrent au Paradis (" + n + ") : +" + n * b.FinalRelicHpPercent + " % de PV.");
+            }
             if (Possessed >= 0 && b.FinalHostHpPercent.TryGetValue(Party[Possessed].ClassId, out int host)) bl.HpPercent = bl.HpPercent * host / 100;
             return bl;
         }
@@ -292,7 +299,8 @@ namespace Deck.Rules.Arcana
             int[] odds = RarityOdds(player, tier);
             int total = odds.Sum();
             int guard = 0;
-            while (offers.Count < b.RewardOffers && guard++ < 200)
+            int want = b.RewardOffers + RelicsOf(player).Sum(r => r.Sum(RelicKind.ExtraOffer));
+            while (offers.Count < want && guard++ < 200)
             {
                 int roll = Rng.Next(total), i = 0;
                 while (i < odds.Length - 1 && roll >= odds[i]) { roll -= odds[i]; i++; }

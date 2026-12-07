@@ -53,6 +53,7 @@ namespace Deck.Rules.Arcana
             h.Voices = l.Possessed ? Math.Max(0, B.VoiceCharges + l.VoiceDelta) : 0;
             h.EnergyNext = l.FirstTurnEnergy + l.Anointed;
             h.Deck.AddRange(l.Deck);
+            foreach (string r in l.Relics) if (Catalog.Relics.TryGetValue(r, out Relic rel)) h.Relics.Add(rel);
             Heroes.Add(h);
             return h;
         }
@@ -87,6 +88,7 @@ namespace Deck.Rules.Arcana
                 foreach (CardInst c in h.Deck) { c.Kept = 0; c.Bonus = 0; }
                 h.Draw.AddRange(h.Deck);
                 Shuffle(h.Draw);
+                RelicsPrepare(h);
             }
         }
 
@@ -151,6 +153,7 @@ namespace Deck.Rules.Arcana
                 if (bab > 0) AddCard(h, "babiole", bab, h.Hand);
                 int burn = h.Power(PassiveKind.TurnBurnAll);
                 if (burn > 0) foreach (FoeUnit f in AliveFoes.ToList()) AddMark(h, f, Suit.Baton, burn);
+                RelicsOnTurn(h);
             }
             foreach (HeroUnit h in AliveHeroes)
             {
@@ -1015,6 +1018,7 @@ namespace Deck.Rules.Arcana
             foreach (FoeUnit o in AliveFoes.Where(o => o != f).ToList()) LoseHp(o, dmg / 2, "grand_arcane_echo", o.Name + " est pris dans l'éclat : " + dmg / 2 + ".");
             LoseHp(f, dmg, "grand_arcane", null);
             foreach (HeroUnit h in AliveHeroes.ToList()) { Heal(h, B.ArcaneHeal); DrawCards(h, 1); }
+            RelicsOnArcane();
         }
 
         private bool CheckEnd()
