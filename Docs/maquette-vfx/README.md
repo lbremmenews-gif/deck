@@ -241,3 +241,8 @@ Maquette `ArtDirection/interface-v2/possession.png` (`node mockshot2.js <sortie.
 
 ### Cartes par classe
 Les cadres `carte_cadre_<classe>` sont redessinés (mêmes zones, donc rien à changer dans le code) : planche `ArtDirection/cartes-de-classe/cadres_par_classe.png`.
+
+## Un décor par combat
+
+`decors.js` dessine les trente décors de combat (`window.inkUI.fightDecor(ctx, 'ch1_a', phi, f)`), `fightdecor.js` les exporte :
+`node fightdecor.js ../../Unity/Assets/_Project/Resources/Decors /tmp/controle` (12 images de 960 x 540, 4 x 3, 6 images par seconde ; passer ensuite `pngquant` pour alléger). Détail dans `Docs/BESTIAIRE.md`, section 6.

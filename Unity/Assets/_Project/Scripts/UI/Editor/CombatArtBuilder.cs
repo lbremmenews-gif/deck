@@ -37,7 +37,7 @@ namespace Deck.UI.Editor
         private void OnPreprocessTexture()
         {
             string path = assetPath.Replace((char)92, '/');
-            if (!path.Contains("/_Project/Art/Decors/")) return;
+            if (!path.Contains("/_Project/Art/Decors/") && !path.Contains("/_Project/Resources/Decors/")) return;
             var ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Default;
             ti.mipmapEnabled = false;
