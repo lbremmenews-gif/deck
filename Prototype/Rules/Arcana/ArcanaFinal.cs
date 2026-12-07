@@ -18,6 +18,9 @@ namespace Deck.Rules.Arcana
         /// Le siège (index dans la partie) du joueur qui tient Melchisédech.
         public int Player = -1;
         public int HpPercent = 100;
+        /// Difficulté du chapitre final (100 pour la partie courte).
+        public int TierHpPercent = 100;
+        public int TierDamagePercent = 100;
         public int Force;
         public int FirstTurnEnergy;
         public int ExtraDraw;
@@ -62,9 +65,9 @@ namespace Deck.Rules.Arcana
         /// Le combat final : les héros (sans le possédé) contre Melchisédech, tenu par le possédé.
         public void StartFinal(BossLoadout bl)
         {
-            Encounter = new Encounter { Id = "final", Name = "Melchisédech", Boss = true };
+            Encounter = new Encounter { Id = "final", Name = "Melchisédech", Boss = true, Chapter = bl.TierHpPercent > 100 ? 6 : 0, HpPercent = bl.TierHpPercent, DamagePercent = bl.TierDamagePercent };
             int n = Math.Max(1, Math.Min(4, Heroes.Count));
-            int hp = Math.Max(1, B.FinalHp * B.FinalHpByHeroes[n] / 100 * bl.HpPercent / 100 * B.FoeHpPercent / 100);
+            int hp = Math.Max(1, B.FinalHp * B.FinalHpByHeroes[n] / 100 * bl.HpPercent / 100 * bl.TierHpPercent / 100 * B.FoeHpPercent / 100);
             FoeUnit unit = AddFoe("diable", hp);
             unit.Force += bl.Force;
             foreach (string id in bl.Escort) AddFoe(id);

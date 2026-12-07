@@ -308,6 +308,9 @@ namespace Deck.Rules.Arcana
                 s += Math.Min(3, same) * 1.2;
                 if (d.Kind == CardKind.Pouvoir && l.Deck.Any(c => c.Def.Id == d.Id)) s -= 5;
                 s += rng.Next(100) / 40.0;
+                // Un deck trop gros dilue ses combos : passé 20 cartes on ne prend plus que du rare, passé 26 que du légendaire.
+                if (st != BotStyle.Traitre && l.Deck.Count >= 26 && d.Rarity != Rarity.Legendaire) continue;
+                if (st != BotStyle.Traitre && l.Deck.Count >= 20 && d.Rarity == Rarity.Commune) continue;
                 if (s > bs) { bs = s; best = d; }
             }
             return best;

@@ -10,7 +10,19 @@ namespace Deck.Sim
     /// Simulation du combat à deck : campagnes entières jouées par des bots, pour équilibrer.
     public static class ArcanaSim
     {
-        private static readonly string[] Path = { "marge", "choeur", "HOTEL", "rature", "soupcon", "pendu", "HOTEL", "lune", "HOTEL", "diable" };
+        private static string[] Path = { "marge", "choeur", "HOTEL", "rature", "soupcon", "pendu", "HOTEL", "lune", "HOTEL", "diable" };
+
+        /// La partie complète : six chapitres, deux rencontres normales, un hôtel, un élite, un hôtel, un boss.
+        private static string[] ChapterPath()
+        {
+            var p = new List<string>();
+            for (int ch = 1; ch <= 6; ch++)
+            {
+                p.Add("ch" + ch + "_a"); p.Add("ch" + ch + "_b"); p.Add("REPOS"); p.Add("ch" + ch + "_elite"); p.Add("HOTEL");
+                p.Add(ch == 6 ? "diable" : "ch" + ch + "_boss");
+            }
+            return p.ToArray();
+        }
         private static readonly string[] Party = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
 
         private sealed class Stat
@@ -28,6 +40,15 @@ namespace Deck.Sim
             if (mode == "exemple") { Example(cat, args.Length > 1 ? ulong.Parse(args[1]) : 7UL); return; }
             if (mode == "cartes") { Cards(cat); return; }
 
+            if (mode == "chapitres")
+            {
+                Path = ChapterPath();
+                Console.WriteLine("== Six chapitres à 4, sans possédé ==");
+                Campaigns(cat, n, 4, -2, false);
+                Console.WriteLine("== Six chapitres à 4, avec possédé, tribunal à chaque hôtel ==");
+                Campaigns(cat, n, 4, -1, true);
+                return;
+            }
             Console.WriteLine("== Campagne à 4, sans possédé ==");
             Campaigns(cat, n, 4, -2, false);
             Console.WriteLine("== Campagne à 4, avec possédé (tiré au hasard), tribunal à l'hôtel ==");
@@ -50,6 +71,10 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("HP")) != null) cat.Balance.FoeHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("DMG")) != null) cat.Balance.FoeDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("GA")) != null) cat.Balance.ArcaneDamagePerMark = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("FHP")) != null) cat.Balance.FinalLongHpPercent = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("FDMG")) != null) cat.Balance.FinalLongDamagePercent = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("CHHP")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter > 0)) e.HpPercent = t[e.Chapter - 1]; }
+            if ((v = Environment.GetEnvironmentVariable("CHDMG")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter > 0)) e.DamagePercent = t[e.Chapter - 1]; }
         }
 
         /// possessed : -2 aucun, -1 au hasard, sinon l'index du joueur.
@@ -72,7 +97,7 @@ namespace Deck.Sim
                 foreach (string step in Path)
                 {
                     if (!alive) break;
-                    if (step == "HOTEL")
+                    if (step == "HOTEL" || step == "REPOS")
                     {
                         for (int i = 0; i < players; i++)
                         {
@@ -81,13 +106,13 @@ namespace Deck.Sim
                             if (idx < 0) idx = run.Party[i].Deck.FindIndex(c => !c.Up && c.Def.Kind != CardKind.Malediction);
                             if (idx >= 0) run.Upgrade(i, idx);
                         }
-                        if (tribunal && run.Possessed >= 0)
+                        if (tribunal && run.Possessed >= 0 && step == "HOTEL")
                         {
                             tribunals++;
                             var t = new Tribunal(Enumerable.Range(0, players));
                             for (int i = 0; i < players; i++)
                             {
-                                int bestP = -1, bestS = 2;
+                                int bestP = -1, bestS = Path.Length > 12 ? 3 : 2;
                                 for (int j = 0; j < players; j++)
                                 {
                                     if (j == i) continue;
@@ -102,6 +127,8 @@ namespace Deck.Sim
                         }
                         continue;
                     }
+                    if (step.Length > 3 && step.StartsWith("ch") && char.IsDigit(step[2])) run.Chapter = step[2] - '0';
+                    else if (step == "diable" && run.Chapter > 0) run.Chapter = 6;
                     bool final = step == "diable" && run.Possessed >= 0;
                     ArcanaCombat k = final ? run.StartFinal() : run.StartCombat(step);
                     var seen = new List<int>();
@@ -161,7 +188,7 @@ namespace Deck.Sim
                 if (!brief) foreach (KeyValuePair<int, int[]> kv in byReign) Console.WriteLine("    règne " + kv.Key / 10 + ", sceaux " + kv.Key % 10 + " : " + kv.Value[0].ToString().PadLeft(4) + " finales, table " + Pct(kv.Value[1], kv.Value[0]));
             }
             if (brief) return;
-            foreach (string step in Path.Where(s => s != "HOTEL"))
+            foreach (string step in Path.Where(s => s != "HOTEL" && s != "REPOS"))
             {
                 if (!stats.TryGetValue(step, out Stat st)) continue;
                 Console.WriteLine("  " + step.PadRight(8) + " joué " + st.Fights.ToString().PadLeft(5) + "   gagné " + Pct(st.Wins, st.Fights).PadLeft(5)

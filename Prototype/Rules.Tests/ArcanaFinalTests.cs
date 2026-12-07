@@ -182,7 +182,7 @@ namespace Deck.Rules.Tests
             run.Dime = 3;
             Assert.False(run.Buy(0, "benir"));           // un innocent ne peut rien acheter
             Assert.True(run.Buy(1, "benir"));
-            Assert.Equal(2, run.Dime);
+            Assert.Equal(3 - Cat.Buys["benir"].Cost, run.Dime);
             ArcanaCombat plain = Run(1).StartCombat("marge");
             ArcanaCombat k = run.StartCombat("marge");
             Assert.True(k.Foes[0].MaxHp > plain.Foes[0].MaxHp);
@@ -358,6 +358,26 @@ namespace Deck.Rules.Tests
             Assert.Equal(5, o.Vote.BallotCount);
             Assert.All(run.Party, p => Assert.Equal(46, p.Hp));
             Assert.All(run.Party, p => Assert.Equal(15, p.Gold));
+        }
+
+        [Fact]
+        public void Les_six_chapitres_ont_chacun_trois_rencontres_un_elite_et_un_boss()
+        {
+            for (int ch = 1; ch <= 6; ch++)
+            {
+                foreach (string slot in new[] { "a", "b", "c", "elite", "boss" })
+                {
+                    Encounter e = Cat.Encounters["ch" + ch + "_" + slot];
+                    Assert.Equal(ch, e.Chapter);
+                    Assert.Equal(slot == "elite", e.Elite);
+                    Assert.Equal(slot == "boss", e.Boss);
+                    Assert.All(e.Foes, id => Assert.True(Cat.Foes.ContainsKey(id), id));
+                }
+            }
+            // Les anges d'un chapitre avancé sont plus solides que ceux du premier.
+            var early = new ArcanaCombat(Cat, new Rng(1)); foreach (string c in Four) early.AddHero(HeroLoadout.Starter(Cat, c)); early.Start("ch1_a");
+            var late = new ArcanaCombat(Cat, new Rng(1)); foreach (string c in Four) late.AddHero(HeroLoadout.Starter(Cat, c)); late.Start("ch6_c");
+            Assert.True(late.Foes.First(f => f.Def.Id == "rongeur").MaxHp > early.Foes.First(f => f.Def.Id == "rongeur").MaxHp);
         }
 
         [Fact]
