@@ -77,3 +77,26 @@ Une famille par plan de jeu. Douze familles suffisent pour 112 cartes ; les lég
 ## 5. Montrer qui a fait quoi
 
 Un combo réussi doit créditer celui qui a fait la passe autant que celui qui frappe. Quand un bonus vient d'un autre joueur (Entaille, Langue Collante, Décoction, Force donnée, Relais), le chiffre de dégâts s'affiche en deux parties : la part de la carte, puis « +12 grâce au Crapaud » dans sa couleur. C'est satisfaisant pour le passeur, et c'est une information de plus pour le tribunal.
+
+## 7. Le combat final et la Dîme
+
+| Clef `vfx` | Quand | Ce qu'on doit voir |
+|---|---|---|
+| `dime_benir`, `dime_aiguiser`, `dime_renfort`, `dime_sacre` | Début d'un combat, quand un achat du possédé s'applique (ou quand la table a confié le Tour de Garde au possédé) | L'écran s'assombrit une seconde, un bandeau violet sans auteur : « Quelqu'un a payé la Dîme ». Jamais de portrait, jamais de couleur de classe : rien ne doit désigner un joueur. |
+| `sceau` | Entrée dans la Salle du Trône, une fois par bonus de Melchisédech (Règne, Alliance intacte, Sceaux, Dîme gardée) | Un cachet de cire violet se pose sur le Trône, un par un, avec son texte. C'est la révélation de toute la partie du possédé : laisser le temps de lire. |
+| `trone` | Melchisédech passe sous la moitié de ses PV | Les deux roues d'yeux derrière le Trône se mettent à tourner vite, secousse, fond sombre. |
+| `sceau_silence` | Le premier Grand Arcane sur Melchisédech est étouffé | Le tampon « Grand Arcane » commence à tomber et s'efface avant de toucher la table. Bandeau « Grand Arcane étouffé ». |
+| identifiant d'une carte de Melchisédech (`petite_main`, `caprice`, `colere`, `habits`, `dent_de_lait`, `prenom`, `trou_de_memoire`, `berceuse`, `il_a_faim`, `roues`, `sans_pere`) | La carte est posée (annonce), puis jouée après le tour de la table | À l'annonce : la carte se pose au-dessus de Melchisédech, face visible ou face cachée (dos de carte ; le Hibou la voit quand même). À la résolution : bandeau violet au nom de la carte, puis l'effet. |
+
+Melchisédech se dessine comme un trône haut et noir, deux roues d'yeux derrière, et dessus des habits d'enfant vides (blouse crème, col rouge), un seul œil là où devrait être le visage.
+
+## 8. Sensations de jeu (ce que la démo fait, à reprendre dans Unity)
+
+Loïc veut un jeu « vraiment amusant et satisfaisant ». Ce qui suit est dans la démo navigateur (`Docs/demo`) et se sent tout de suite :
+
+- **Chaque carte fait un bruit et un geste.** La carte jouée quitte la main et vole vers sa cible en rapetissant (un tiers de seconde). Un son court par type d'événement : carte, coup (plus grave et plus long quand le coup est gros), armure, soin, Présage (une note par Présage), mort d'un ange, Voix (deux notes graves désaccordées).
+- **L'enchaînement se compte.** Sous le héros qui joue : « ×4 » et le total de dégâts de son tour. Le chiffre grossit et rougit à 5 puis à 8 cartes, la note monte à chaque carte, bandeau « Enchaînement ×5 », « Déchaînement ×8 », « Carnage : 100 dégâts en un tour ».
+- **Les gros coups pèsent.** Au-dessus de 25 dégâts : flash du fond et chiffre plus gros ; au-dessus de 30 : chiffre géant. La barre de PV laisse une traînée jaune qui fond avec un quart de seconde de retard, pour qu'on voie ce qu'on vient d'enlever.
+- **Le Grand Arcane est le sommet.** Accord de six notes qui monte, tampon plein écran, puis le coup grave et la secousse.
+- **On voit qui a fait quoi.** Après chaque combat, une ligne : dégâts par joueur, plus gros coup, plus long enchaînement. C'est gratifiant, et c'est aussi une pièce au dossier pour le tribunal (« tu n'as presque rien fait à ce combat »).
+- **Le rythme.** Les tours des robots vont vite (un tiers de seconde par carte), le tour des anges est plus lent et plus lourd. Rien ne doit durer plus d'une seconde et demie, sauf le Grand Arcane.
