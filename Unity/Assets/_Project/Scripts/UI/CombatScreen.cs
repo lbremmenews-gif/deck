@@ -1410,7 +1410,8 @@ namespace Deck.UI
                         float start = Mathf.Max(now, cursor);
                         int src = l.sourceId;
                         int ak = ActKindAt(lines, li);
-                        At(start, () => { StartAttack(src, Now); Act(src, ak); ShowClassVfx(src); });
+                        bool bless = ak != 0 && BlessesAlly(lines, li, src);
+                        At(start, () => { StartAttack(src, Now); Act(src, ak); if (bless) ShowClassVfx(src, true); }); // l'encre de classe ne part plus quand on frappe ; seules les bénédictions du Hibou gardent leurs rayons
                         hit = start + hitDelay;
                         cursor = start + (src == lastHero ? 0.45f : 0.7f);
                         lastHero = src;
@@ -1431,6 +1432,7 @@ namespace Deck.UI
                             lastHero = -1;
                         }
                         Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", UiKit.Red, null, hit, true, l.amount);
+                        if (l.amount > 0 && _unitsById.TryGetValue(l.targetId, out UnitW hurt) && hurt.hero) { int hid = l.targetId; At(hit, () => ShowClassVfx(hid, false)); } // blessé : griffures, flaque, encre qui ronge
                         feelAt = hit;
                         break;
                     }
@@ -1534,11 +1536,13 @@ namespace Deck.UI
         }
 
         /// <summary>L'effet d'encre de la classe du héros (shader PowerVfx) : la tache derrière la rangée, le trait par-dessus.</summary>
-        private void ShowClassVfx(int heroId)
+        private void ShowClassVfx(int heroId, bool blessing)
         {
             if (_art == null || _art.vfx == null || !_unitsById.TryGetValue(heroId, out UnitW uw) || !uw.hero) return;
             _art.HeroCard(uw.vfxClass, out int kind);
             if (kind < 0) return;
+            if (kind == 2 && !blessing) kind = 0; // le Hibou blessé reçoit les griffures ; ses rayons dorés restent pour ses bénédictions
+            if (blessing && kind != 2) return;
             const float extent = 1.5f;
             float side = uw.w / 0.4f * 0.5f * extent;
             float seed = UnityEngine.Random.value * 10f;
@@ -1650,6 +1654,18 @@ namespace Deck.UI
                 if (k == "Blocked") block = true;
             }
             return block ? 1 : 2;
+        }
+
+        /// <summary>La carte jouée à la ligne i vise-t-elle un autre héros (soin, armure donnée…) ? C'est une bénédiction.</summary>
+        private bool BlessesAlly(IReadOnlyList<EventLine> lines, int i, int src)
+        {
+            for (int j = i + 1; j < lines.Count; j++)
+            {
+                EventLine l = lines[j];
+                if (l.kind == "CardPlayed") break;
+                if ((l.kind == "Healed" || l.kind == "Blocked" || l.kind == "Buffed") && l.targetId != src && _unitsById.TryGetValue(l.targetId, out UnitW u) && u.hero) return true;
+            }
+            return false;
         }
 
         private static float Bump(float x) => x <= 0f || x >= 1f ? 0f : Mathf.Sin(x * Mathf.PI);
