@@ -845,12 +845,24 @@ namespace Deck.Rules.Flow
             }
         }
 
+        /// <summary>Le coût écrit sur la carte hors combat : amélioration et mention comprises.</summary>
+        private static int BaseCost(CardInst c)
+        {
+            int cost = c.Def.Cost;
+            if (c.Up && c.Def.UpCost) cost--;
+            if (c.Mention != null && (c.Mention.Kind == MentionKind.Vive || c.Mention.Kind == MentionKind.Brouillonne)) cost--;
+            return Math.Max(0, cost);
+        }
+
         private CardV CardOf(CardInst c, int index)
         {
             ArcanaCard d = c.Def;
+            bool canUp = !c.Up && d.Kind != CardKind.Malediction;
+            var after = canUp ? new CardInst { Def = d, Up = true, Mention = c.Mention } : null;
             return new CardV
             {
-                index = index, id = d.Id, name = c.Label, text = ArcanaText.Describe(_describer, null, c), cost = d.Cost,
+                upName = canUp ? after.Label : "", upText = canUp ? ArcanaText.Describe(_describer, null, after) : "", upCost = canUp ? BaseCost(after) : 0,
+                index = index, id = d.Id, name = c.Label, text = ArcanaText.Describe(_describer, null, c), cost = BaseCost(c),
                 aim = (int)d.Aim, kind = KindName(d.Kind), classId = Frame(d), rarity = d.Rarity.ToString().ToLowerInvariant(),
                 glyph = Glyph(d.Effects.Count > 0 ? d.Effects[0].Op.ToString() : "", d.Kind), up = c.Up, louche = d.Louche,
                 mention = c.Mention != null ? c.Mention.Name : "", upgradable = !c.Up && d.Kind != CardKind.Malediction

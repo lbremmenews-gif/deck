@@ -126,6 +126,9 @@ namespace Deck.Rules.Flow
         public bool louche;
         public string mention = "";
         public bool upgradable;
+        public string upName = "";     // si la carte peut être améliorée : ce qu'elle devient (pour montrer avant / après)
+        public string upText = "";
+        public int upCost;
         public int price;
     }
 

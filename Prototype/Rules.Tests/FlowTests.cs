@@ -47,6 +47,21 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void Le_deck_montre_ce_que_devient_une_carte_amelioree()
+        {
+            ArcanaGame g = NewGame(11, FlowOptions.Short());
+            FlowView v = g.ViewFor(0);
+            Assert.NotEmpty(v.deck);
+            Assert.Contains(v.deck, c => c.upgradable);
+            foreach (CardV c in v.deck.Where(c => c.upgradable))
+            {
+                Assert.EndsWith("+", c.upName);
+                Assert.False(string.IsNullOrEmpty(c.upText));
+                Assert.True(c.upText != c.text || c.upCost < c.cost, c.name + " : l'amélioration ne change rien à l'écran");
+            }
+        }
+
+        [Fact]
         public void Partie_courte_va_au_bout()
         {
             for (ulong seed = 1; seed <= 25; seed++)
