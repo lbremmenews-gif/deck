@@ -270,6 +270,76 @@ Pour tous, l'effet s'affiche sans auteur. Proposition de formule : « Une voix d
 
 Les textes des trois malédictions du combat (Stigmate, Parasite rebaptisé « Membre fantôme », Opprobre) et les deux habillages en réserve (Prénom, Dent de lait) sont dans [LORE_CARTES.md](LORE_CARTES.md).
 
+### L'office du possédé (textes visibles de lui seul)
+
+Règles : `Docs/COMBAT.md`, section 10.
+
+**Objectifs secrets**, un par combat.
+
+| Objectif | Texte |
+|---|---|
+| La Chute | Que l'un d'eux tombe. Pas toi. Tu n'as pas à pousser : il suffit de ne pas retenir. |
+| La Lenteur | Fais durer. Un office bâclé ne compte pas. |
+| La Sourdine | Qu'aucun Grand Arcane n'éclate. Ici, on n'aime pas le bruit. |
+| La Saignée | Qu'ils arrivent abîmés. On bénit mieux ce qui est ouvert. |
+| L'Indemne | Sors-en plus propre qu'eux. Un prêtre ne se tache pas. |
+
+« La Sourdine » est le nom proposé pour l'objectif appelé « Le Silence » dans COMBAT.md : dans le lore, le Silence est un événement précis (Apocalypse 8:1), et il vaut mieux lui garder le mot. Objectif réussi : « C'est noté. De tout, un dixième. »
+
+**Sa boutique.**
+
+| Achat | Texte |
+|---|---|
+| Bénir les anges | Tu lèves la patte. Là-haut, quelque chose se sent mieux. |
+| Aiguiser les plumes | Elles servaient à écrire. Elles peuvent servir à autre chose. |
+| Appeler un Choriste | Il ne sait qu'un mot. Il viendra le dire. |
+| Sacrer le gardien | Un peu d'huile sur ce qui les attend. |
+| Une Voix de plus | Tu avais encore quelque chose à dire. |
+| Sceau de Chair | Les habits seront plus épais. |
+| Sceau de Colère | Ce n'est pas la tienne. Tu la portes, c'est tout. |
+| Sceau de Hâte | Le jour venu, tes pattes iront plus vite que toi. |
+| Sceau du Silence | Le septième. Il a déjà servi une fois. |
+| Sceau du Trône | Quelqu'un se tiendra à ta gauche, avec une gomme. |
+
+Pour tous, sans auteur : « Quelqu'un a payé la Dîme. »
+
+### Le combat final : les habits
+
+Demande de Loïc : Melchisédech est joué par le possédé. Mise en scène dans LORE.md, section 4.
+
+Écran d'entrée, pour tous :
+
+> Au bout de la table, une chaise haute. Dessus, les habits du prêtre, pliés avec soin.
+> L'un de vous s'avance sans qu'on l'ait appelé, et les passe.
+> Ils lui vont.
+> ◆ L'enfant, en chemise, lui tend le couteau à pain. Puis il va s'asseoir à côté du drap.
+
+Au possédé, en privé : « Ils sont à ta taille. Ils l'ont toujours été. Fais ton office. »
+
+Aux trois autres, en privé : « Ce n'est pas lui que vous frappez. Ce sont les habits. Il est dedans. »
+
+Si la possession a changé de joueur au dernier tribunal : « Ils sont un peu grands. Ça ira. »
+
+À la moitié des PV : « Derrière la table, les roues du Trône se mettent à tourner. Elles ne vont nulle part. »
+
+**Les cartes des habits.** Le possédé ne joue pas des colères : il officie. Trois noms de COMBAT.md juraient avec un Melchisédech qui ne s'énerve jamais et ne fait que bénir ; je propose de les changer (première colonne), les autres sont parfaits.
+
+| Carte | Nom actuel | Texte d'ambiance |
+|---|---|---|
+| Petite Main | (inchangé) | Elle dépasse à peine de la manche. Elle a eu tout le temps d'apprendre. |
+| **Trois Fois Béni** | Caprice | Béni, béni, béni. Ils disent tout trois fois, ici. |
+| **La Paix** | Colère d'Enfant | Salem veut dire paix. Il y en a pour tout le monde. |
+| Grands Habits | (inchangé) | Il y a de la place là-dedans pour quelqu'un d'autre. C'est fait pour. |
+| Dent de Lait | (inchangé) | Elle est dans une enveloppe, avec une date. Ce n'est pas ton écriture. C'est ta dent. |
+| Prénom | (inchangé) | Il t'appelle par l'ancien. Tu te retournes. Ça te coûte un tour. |
+| Trou de Mémoire | (inchangé) | Un coup de gomme, pas plus large qu'un pouce. |
+| **Le Vin** | Berceuse | Il n'en boit pas. Il en verse. Les habits se tiennent plus droit. |
+| **Le Pain** | Il a Faim | Il ne mange jamais. Les habits, si. |
+| Les Roues du Trône | (inchangé) | Une roue dans une roue. Elles tournent sur place. Ça fait du vent quand même. |
+| Sans Père ni Mère | (inchangé) | Ni commencement, ni fin, ni rien à quoi le rattraper. |
+
+« Berceuse » peut rester si le fil du combat y tient : l'enfant chante alors, très bas, une berceuse qu'on ne lui a jamais chantée.
+
 ### La Dîme (jauge de corruption, dix crans, une paupière qui s'ouvre)
 
 | Cran | Texte |
@@ -445,6 +515,39 @@ Les effets sont exprimés avec ceux du moteur des événements (soin, perte de P
 - Boire, si les quatre le veulent : tout le monde récupère tous ses PV et gagne un souvenir. « C'est du vin. C'est du très bon vin. Quelqu'un, dans le vin, se souvient d'une plage. »
 - Sinon, on passe : rien. « Un chérubin vous tend quand même le gobelet. Il insiste gentiment. Il ne comprend pas. »
 - Le décompte s'affiche. Pourquoi l'unanimité : c'est le meilleur soin du jeu, et il faut que les quatre acceptent de boire ça. Un allié peut refuser par dégoût. Le possédé aussi, par calcul. Source : Apocalypse 14:19-20, la cuve dont il sort du sang.
+
+### Quatre événements où le micro s'ouvre
+
+Règles : `Docs/COMBAT.md`, section 8. Le micro s'ouvre le temps d'un sablier, puis on vote. À l'ouverture : « Vous avez la parole. Elle est comptée. »
+
+**17. Le Marteau** · désigner
+*Un pupitre vide. Dessus, un marteau de juge, trop lourd pour une seule patte. Une plaque vissée : « Celui qui le tient a raison. »*
+- La table le confie : « Le marteau est à {nom}. Il a raison jusqu'à ce qu'il le repose. »
+- Saisir : « Il frappe une fois. La moitié de ce que tu avais change de poche. Ce n'est la poche de personne. »
+- Confisquer : « Il frappe une fois. Un souvenir t'est retiré, pour examen. Tu ne sais déjà plus lequel. »
+- Bâillonner : « Il frappe une fois. Tu n'as plus la parole. Tu respires par le nez. »
+- Au possédé, s'il est frappé, en privé : « Ça t'a coûté plus qu'à un autre. Ne le montre pas. »
+- Au possédé, s'il tient le marteau, en privé : « Ils te l'ont donné. Choisis quelqu'un de bien. »
+- Le sens caché : c'est le marteau de la Justice. La table s'en sert très bien.
+
+**18. L'Onction** · désigner
+*Une fiole d'huile, grande comme un dé à coudre, sur un coussin. Il y en a pour un front, pas pour deux.*
+- « L'huile coule sur le front de {nom}. C'est chaud. Il se tient plus droit, sans savoir pourquoi. »
+- Au possédé, s'il la reçoit, en privé : « Tu étais déjà oint. Ça fait double. Ça ne servira à personne. »
+- Le sens caché : on oint les rois et les prêtres. La table choisit le sien.
+
+**19. La Fouille** · désigner
+*Un portique. Deux chérubins en gants blancs. « Un seul d'entre vous, s'il vous plaît. Videz vos souvenirs sur la table. »*
+- « Tout ce dont {nom} se souvient est étalé sur la table. Les chérubins ne regardent pas. Vous, si. »
+- Au fouillé, en privé : « Ils lisent tout. Même celle-là. »
+- Après : « Il remballe. Les chérubins lui souhaitent une bonne montée. »
+
+**20. Le Tour de Garde** · désigner
+*La nuit tombe d'un coup, comme un rideau. Il faut que l'un de vous veille pendant que les autres dorment. Choisissez bien à qui vous tournez le dos.* (texte du fil du combat, gardé tel quel)
+- Pour tous, quel que soit le veilleur : « {nom} a veillé. Les autres ont dormi. Au matin, il dit que tout va bien. »
+- Au veilleur, s'il est innocent, en privé : « Tu as compté les heures. Personne n'est venu. Tu ne sais pas si c'est bon signe. »
+- Au veilleur, s'il est le possédé, en privé : « Tu as attendu qu'ils dorment. Tu as ouvert la porte, juste un peu. Tu l'as refermée avant le jour. »
+- Dans la Cité, où « il n'y aura plus de nuit » : « La nuit ne tombe pas, ici. Il faut quand même que quelqu'un veille. »
 
 ### Lignes de résultat communes
 

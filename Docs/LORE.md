@@ -266,6 +266,12 @@ Il n'est pas cruel. Il est scrupuleux. C'est pire.
 
 **On ne le frappe pas.** Un jeu où quatre bêtes rouent de coups un petit garçon serait une faute de goût, et ce serait faux : il n'a pas de fin de vie. Le combat final se livre contre ses vêtements, immenses, qui se battent tout seuls, et contre ce qu'il bénit. Lui reste assis à table, au fond, et coupe le pain. Sa barre de vie est celle de sa patience.
 
+**Qui est dans les habits.** Demande de Loïc (2026-12-07) : au combat final, c'est le possédé qui joue Melchisédech. Le canon le dit ainsi : en entrant dans Salem, l'enfant est en chemise. Sur sa chaise haute, les habits du prêtre sont pliés. Le possédé s'avance sans qu'on l'ait appelé et les passe. **Ils lui vont.** C'est la seule fois du jeu qu'un vêtement est à la taille de quelqu'un. Les trois autres affrontent donc les habits, et leur compagnon est dedans. L'enfant, lui, s'assoit à côté et coupe le pain : toutes ses répliques restent les siennes.
+
+Le sens caché : son sacerdoce « n'est pas transmissible » (Hébreux 7:24), et c'est exactement ce qu'il essaie de faire depuis le début. Chaque possédé était un essayage. Si les habits gagnent, il a enfin trouvé preneur (fin II : « C'est toi qui coupes, maintenant »). S'ils perdent, il les replie lui-même, soigneusement, et sert le pain (fin I).
+
+Le Trône est derrière la table, de dos. On ne pose jamais rien dessus, et surtout pas les habits : ce n'est pas le siège de l'enfant.
+
 ---
 
 ## 5. Le Paradis
@@ -341,7 +347,15 @@ Aucune règle ne change. Chacune reçoit un sens.
 | Parjure, Stigmate, Engourdissement | Mentir sous serment, marquer, endormir : les gestes d'un tribunal qui veut un coupable. |
 | Malédictions (Stigmate, Membre fantôme, Opprobre) | Les symptômes de l'humanité qui revient : porter une marque, sentir une main qu'on n'a plus, avoir honte. |
 | Voix sans Bouche | Les possédés d'avant. |
-| Jauge de corruption | La Dîme. Dix crans. À l'écran : une paupière qui s'ouvre. |
+| La Dîme, jauge publique et bourse secrète du possédé | « Et Abram lui donna la dîme de tout » (Genèse 14:20). Le possédé la perçoit au nom de son ordre. À l'écran : une paupière qui s'ouvre. |
+| Le Règne (combats passés sans être démasqué) | Melchisédech est roi avant d'être prêtre : « roi de justice », puis « roi de paix » (Hébreux 7:2). Plus le possédé règne, mieux les habits lui iront. |
+| « Pour toujours » (possédé depuis le début, jamais démasqué) | « Tu es sacrificateur pour toujours » (Psaume 110:4). Nom proposé à la place d'« Alliance intacte » : dans ce jeu, l'alliance est la promesse d'après le Déluge, et une bague dans le pain. |
+| Les objectifs secrets du possédé | Son office. Il ne lui est pas demandé de trahir : il lui est demandé de servir, et chaque service est noté. |
+| Sa boutique secrète | Il ne paie pas des monstres. Il bénit, il aiguise, il sacre : ce sont des gestes de prêtre. |
+| Les Sceaux | Le livre « scellé de sept sceaux » de l'Apocalypse. Cinq sont à vendre. Le septième est celui du Silence (Apocalypse 8:1) : il a déjà servi une fois. |
+| « Quelqu'un a payé la Dîme » | La seule phrase du jeu qui dit la vérité à tout le monde et ne sert à rien. |
+| Le combat final, joué par le possédé | Voir section 4, « Qui est dans les habits ». |
+| L'argent (les pièces) | Les deniers de la table du Bateleur. On les ramasse par terre, comme les Babioles. |
 | Le camp | Le Carole Hotel, seul endroit que le Ciel ne peut pas regarder. D'où les choix secrets. |
 | Un indice coûte toujours quelque chose | Depuis Genèse 3, savoir se paie. |
 | Les votes pendant les événements | Un entraînement. Melchisédech veut des jurés exercés. Chaque petit vote prépare le grand. |
@@ -436,7 +450,7 @@ Retour au menu. C'est pour ça qu'on recommence une partie : gagner vous rend hu
 
 ### Fin II : « La Droite » (le traître gagne)
 
-La Dîme est payée. Melchisédech dit au traître la première phrase du Psaume 110 : « Assieds-toi à ma droite. » Le verset continue : « jusqu'à ce que je fasse de tes ennemis ton marchepied ». Le traître s'assied à la table. Ses trois compagnons, vidés de leurs derniers souvenirs, redevenus de simples bêtes, lui servent de repose-pieds. Ils ne le reconnaissent plus. L'un d'eux lui lèche la patte. C'est une image de victoire grotesque, faite pour être partagée.
+La Dîme est payée, les habits ont gagné, et le possédé est toujours dedans. L'enfant lui dit la première phrase du Psaume 110 : « Assieds-toi à ma droite. » Le verset continue : « jusqu'à ce que je fasse de tes ennemis ton marchepied ». Le traître s'assied à la table. Ses trois compagnons, vidés de leurs derniers souvenirs, redevenus de simples bêtes, lui servent de repose-pieds. Ils ne le reconnaissent plus. L'un d'eux lui lèche la patte. C'est une image de victoire grotesque, faite pour être partagée.
 
 Melchisédech lui tend le couteau à pain : « C'est toi qui coupes, maintenant. » On lui retire la bouche. Il n'en aura plus besoin.
 
@@ -550,7 +564,7 @@ Même entre nous, ces questions restent ouvertes. Le jeu fournit des éléments 
 
 ## 14. Sources
 
-**Vérifié mot pour mot le 2026-12-07 sur le texte Segond 1910 :** Genèse 6:6-7 ; 9:5 ; 9:10-11 ; 9:13 ; 14:9 ; 14:18-20. Lévitique 11:16-17 ; 11:29-30 ; 11:42 ; 16:8 ; 16:10 ; 16:22. Psaume 110:1 ; 110:4. Ésaïe 6:2 ; 6:6-7. Ézéchiel 1:8 ; 1:10 ; 1:18 ; 10:12 ; 10:14. Daniel 4:16-17 ; 4:34. Habacuc 1:13. Matthieu 7:1-2 ; 13:30 ; 13:39. Romains 11:23. Hébreux 5:1 ; 5:6 ; 7:1-3 ; 7:7 ; 7:23-25. Apocalypse 4:6-8 ; 8:1 ; 14:15 ; 14:19-20.
+**Vérifié mot pour mot le 2026-12-07 sur le texte Segond 1910 :** Genèse 6:6-7 ; 9:5 ; 9:10-11 ; 9:13 ; 14:9 ; 14:18-20. Lévitique 11:16-17 ; 11:29-30 ; 11:42 ; 16:8 ; 16:10 ; 16:22. Psaume 110:1 ; 110:4. Ésaïe 6:2 ; 6:6-7. Ézéchiel 1:8 ; 1:10 ; 1:18 ; 10:12 ; 10:14. Daniel 4:16-17 ; 4:34. Habacuc 1:13. Matthieu 7:1-2 ; 13:30 ; 13:39. Romains 11:23. Hébreux 5:1 ; 5:6 ; 7:1-3 ; 7:7 ; 7:23-25. Apocalypse 4:6-8 ; 5:1 ; 8:1 ; 14:15 ; 14:19-20.
 
 **Vérifié le même jour pour les six cieux** (liste dans [LORE_CHAPITRES.md](LORE_CHAPITRES.md), section 4) : Genèse 1:6-7 ; 1:16 ; 2:10-25 ; 3:21-24 ; 7:11 ; 28:12-17. Jean 14:2. 2 Corinthiens 12:2-4. Apocalypse 15:2 ; 20:12 ; 21 ; 22:2-5.
 
