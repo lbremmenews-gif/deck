@@ -238,17 +238,64 @@
     ['Inès', 'Sam', 'Noé'].forEach((n, i) => { const x = 1560 + i * 110; K.blob(ctx, K.rnd(220 + i), x, 150, 17, 17, i === 0 ? GREEN : CREAM, 5); if (i === 0) K.line(ctx, r, [[x - 8, 150], [x - 2, 157], [x + 8, 141]], 4, CREAM, 0.5); text(ctx, n.toUpperCase(), x, 186, 16, { color: CREAM, spacing: 2 }); });
   };
 
+
+  // Décor de la carte d'un chapitre, imprimé en fond (trait fin, peu contrasté) : le lieu doit se reconnaître.
+  // time : le décor vit (nuages qui glissent, blés qui ondulent, petits anges qui grimpent), à 12 images par seconde.
+  function mapBackdrop(ctx, place, time) {
+    const live = time !== undefined, t = live ? Math.floor(time * 12) / 12 : 0, f = live ? Math.floor(time * 5) : 0;
+    const r = K.rnd(401 + 977 * (f % 3)), rl = K.rnd(402);
+    ctx.save(); ctx.beginPath(); ctx.rect(84, 78, 1752, 928); ctx.clip();
+    if (place === 'echelle') {
+      // page lignée : les lignes sont des barreaux
+      ctx.globalAlpha = 0.13; for (let y = 176; y < 1000; y += 46) K.line(ctx, r, [[90, y], [960, y + 2], [1830, y]], 2, BLUE, 1.5);
+      // nuages au trait, qui glissent lentement
+      ctx.globalAlpha = 0.42;
+      [[330, 300, 1.2, 9], [1500, 250, 1.0, -6], [1210, 640, 0.8, 12], [640, 470, 0.7, -8], [1650, 760, 0.9, 7], [240, 800, 0.8, -10]].forEach((c, i) => { const cx = ((c[0] + c[3] * t * 4 + 300) % 2100 + 2100) % 2100 - 300, cy = c[1] + 5 * Math.sin(t * 0.9 + i); const p = []; for (let k = 0; k < 4; k++) for (let j = 0; j <= 5; j++) { const a = Math.PI + Math.PI * j / 5; p.push([cx + (k * 56 + 28 + Math.cos(a) * 28) * c[2], cy + Math.sin(a) * (22 + (k % 2) * 12) * c[2]]); } p.push([cx + 224 * c[2], cy + 4]); p.unshift([cx, cy + 4]); K.shape(ctx, r, p, CREAM, 3); K.line(ctx, r, [[cx + 20 * c[2], cy + 16], [cx + 190 * c[2], cy + 16]], 2, INK, 1); });
+      // les échelles ; la grande sort par le haut du cadre, des anges minuscules y grimpent
+      const lad = (ax, ay, bx, by, half, step, lw, alpha, climbers) => {
+        const L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L, nx = -dy, ny = dx;
+        ctx.globalAlpha = alpha;
+        for (let u = step * 0.6; u < L; u += step) { const x = ax + dx * u, y = ay + dy * u; K.shape(ctx, r, [[x - nx * half, y - ny * half - lw * 0.6], [x + nx * half, y + ny * half - lw * 0.6], [x + nx * half, y + ny * half + lw * 0.6], [x - nx * half, y - ny * half + lw * 0.6]], CREAM, lw * 0.5); }
+        [-1, 1].forEach(sg => { const ox = nx * half * sg, oy = ny * half * sg, w = lw * 1.3; K.shape(ctx, r, [[ax + ox - nx * w, ay + oy - ny * w], [bx + ox - nx * w, by + oy - ny * w], [bx + ox + nx * w, by + oy + ny * w], [ax + ox + nx * w, ay + oy + ny * w]], CREAM, lw * 0.6); });
+        (climbers || []).forEach((c, i) => {
+          // un barreau à la fois, avec un petit sursaut
+          const prog = live ? t * c[1] + c[0] : c[0], rung = Math.floor(prog), fr = prog - rung, hop = Math.min(1, fr * 3), u = ((rung + hop) * step + step * 0.6) % (L + 80), up = c[2];
+          const x = ax + dx * (up ? u : L - u) + nx * c[3], y = ay + dy * (up ? u : L - u) + ny * c[3] - 10 * Math.sin(hop * Math.PI), k = c[4], fl = live ? 0.5 * Math.sin(t * 9 + i) : 0.2;
+          ctx.globalAlpha = Math.min(1, alpha + 0.3);
+          ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+          ctx.save(); ctx.rotate(-0.5 - fl); K.shape(ctx, r, [[-6, -4], [-40, -18], [-46, -4], [-30, 6], [-8, 6]], CREAM, 3); ctx.restore();
+          ctx.save(); ctx.rotate(0.5 + fl); K.shape(ctx, r, [[6, -4], [40, -18], [46, -4], [30, 6], [8, 6]], CREAM, 3); ctx.restore();
+          K.shape(ctx, r, [[-11, -6], [11, -6], [15, 26], [-15, 26]], c[5], 3);
+          K.blob(ctx, r, 0, -16, 11, 11, CREAM, 3); K.almond(ctx, r, 0, -16, 7, 4, RED, 0, 1);
+          K.ring(ctx, r, 0, -32, 12, 4, 8, 1.5, YELLOW, 2);
+          ctx.restore();
+        });
+      };
+      lad(150, 1040, 250, 620, 26, 34, 4, 0.30);
+      lad(1500, 1060, 1640, 420, 34, 40, 5, 0.34, [[3, 0.9, false, 0, 0.6, RED]]);
+      lad(520, 1080, 1250, 20, 96, 74, 9, 0.55, [[1.2, 1.3, true, -40, 1.0, BLUE], [6.5, 1.0, true, 44, 0.9, RED], [10.1, 1.6, false, 10, 0.8, BLUE]]);
+      // chaussures laissées sur les barreaux
+      ctx.globalAlpha = 0.7;
+      [[668, 868, 0.5], [842, 610, -0.4], [1012, 366, 0.7]].forEach(sh => { ctx.save(); ctx.translate(sh[0], sh[1]); ctx.rotate(sh[2]); K.shape(ctx, r, [[-20, -22], [-2, -22], [0, -4], [24, 2], [26, 14], [-20, 14]], sh[2] > 0.6 ? RED : INK, 3); K.line(ctx, r, [[-20, 8], [26, 8]], 2, CREAM, 0.5); ctx.restore(); });
+      // blés au pied de l'échelle, qui ondulent
+      ctx.globalAlpha = 0.75;
+      for (let i = 0; i < 46; i++) { const x = 100 + i * 38 + rl() * 20, h = 60 + rl() * 70, lean = (rl() - 0.5) * 30 + (live ? 16 * Math.sin(t * 1.7 + x * 0.006) : 0); if (x > 420 && x < 640) continue; K.line(ctx, r, [[x, 1006], [x + lean * 0.4, 1006 - h * 0.6], [x + lean, 1006 - h]], 2.5, INK, 1); for (let k = 0; k < 4; k++) { const yy = 1006 - h + k * 11, xx = x + lean * (1 - k * 0.12); K.shape(ctx, r, [[xx, yy], [xx - 9, yy - 12], [xx - 2, yy - 16]], YELLOW, 2); K.shape(ctx, r, [[xx, yy], [xx + 9, yy - 12], [xx + 2, yy - 16]], YELLOW, 2); } }
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+
   // ---------- maquette : carte du chapitre ----------
-  window.drawMapMock = function (ctx, paperImg) {
-    const Wd = 1920, Hd = 1080, U = window.inkUI;
+  window.drawMapMock = function (ctx, paperImg, time) {
+    const Wd = 1920, Hd = 1080, U = window.inkUI, live = time !== undefined, T = live ? Math.floor(time * 12) / 12 : 0;
     if (paperImg) ctx.drawImage(paperImg, 0, 0, Wd, Hd);
-    const r = K.rnd(301);
+    const r = K.rnd(301 + 977 * (live ? Math.floor(time * 5) % 3 : 0));
     K.shape(ctx, r, [[-10, -10], [1930, -10], [1930, 74], [-10, 74]], CREAM, 6);
     text(ctx, 'CHAPITRE 1  ·  L\'ÉCHELLE', 40, 36, 24, { align: 'left', spacing: 3 });
     glyph(ctx, 'oeil', 990, 34, 0.5, 133); text(ctx, 'CORRUPTION', 1028, 36, 20, { align: 'left', spacing: 2 }); U.hpBar(ctx, 1250, 22, 230, 26, 0.3, '3 / 10', 135);
     ['CARTE', 'DECK', 'MENU'].forEach((l, i) => { const x = 1560 + i * 118; K.shape(ctx, r, [[x, 14], [x + 104, 14], [x + 104, 58], [x, 58]], i === 0 ? YELLOW : CREAM, 4); text(ctx, l, x + 52, 37, 18, { spacing: 2 }); });
     // cadre de tarot autour de la carte
     K.shape(ctx, r, [[60, 110], [1860, 110], [1860, 1030], [60, 1030]], null, 8); K.shape(ctx, r, [[80, 130], [1840, 130], [1840, 1010], [80, 1010]], null, 3);
+    mapBackdrop(ctx, 'echelle', time);
     // étapes : colonnes de gauche (départ) à droite (gardien)
     const cols = [[['depart', 560]], [['combat', 380], ['combat', 720]], [['inconnu', 300], ['combat', 540], ['hotel', 800]], [['elite', 400], ['inconnu', 700]], [['hotel', 320], ['combat', 560], ['inconnu', 820]], [['boss', 560]]];
     const X = i => 220 + i * 296, pos = (i, j) => [X(i), cols[i][j][1] + 20];
@@ -256,17 +303,17 @@
     const done = { '0,0,1,0': 1 }, open = { '1,0,2,0': 1, '1,0,2,1': 1 };
     links.forEach(l => { const a = pos(l[0], l[1]), b = pos(l[2], l[3]), key = l.join(','), n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 26);
       for (let k = 2; k < n - 1; k++) { const u = k / n, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u + 10 * Math.sin(u * Math.PI);
-        if (done[key]) K.blob(ctx, r, x, y, 7, 7, RED, 3); else if (open[key]) K.blob(ctx, r, x, y, 6, 6, YELLOW, 3); else K.blob(ctx, r, x, y, 3.5, 3.5, INK, 0); } });
+        if (done[key]) K.blob(ctx, r, x, y, 7, 7, RED, 3); else if (open[key]) { const on = live ? ((k - Math.floor(T * 6)) % 4 + 4) % 4 === 0 : false; K.blob(ctx, r, x, y, on ? 9 : 6, on ? 9 : 6, on ? RED : YELLOW, 3); } else K.blob(ctx, r, x, y, 3.5, 3.5, INK, 0); } });
     const names = { depart: ['fleche', 'DÉPART'], combat: ['epee', 'COMBAT'], inconnu: ['inconnu', 'MYSTÈRE'], hotel: ['coeur', 'CAROLE HOTEL'], elite: ['crane', 'ÉLITE'], boss: ['couronne', 'GARDIEN'] };
     cols.forEach((c, i) => c.forEach((nd, j) => { const p = pos(i, j), big = nd[0] === 'boss', rad = big ? 74 : 50, here = i === 1 && j === 0, can = i === 2 && j < 2, past = i === 0;
-      if (can) K.rays(ctx, r, p[0], p[1], rad + 4, rad + 22, rad + 30, 18, YELLOW, YELLOW, 2.5);
+      if (can) { ctx.save(); ctx.translate(p[0], p[1]); ctx.rotate(T * 0.5); const pu = 4 * Math.sin(T * 3 + j * 2); K.rays(ctx, r, 0, 0, rad + 4, rad + 22 + pu, rad + 30 + pu, 18, YELLOW, YELLOW, 2.5); ctx.restore(); }
       K.blob(ctx, r, p[0], p[1], rad, rad, here ? YELLOW : (big ? RED : CREAM), 7);
-      if (nd[0] === 'boss') K.almond(ctx, r, p[0], p[1], 52, 30, RED, 0, 1); else glyph(ctx, names[nd[0]][0], p[0], p[1], big ? 1.0 : 0.66, 310 + i * 7 + j);
+      if (nd[0] === 'boss') K.almond(ctx, r, p[0], p[1], 52, 30, RED, 0, 1, live && (T % 3.2) > 3.0 ? 0.1 : 1); else glyph(ctx, names[nd[0]][0], p[0], p[1], big ? 1.0 : 0.66, 310 + i * 7 + j);
       if (past) K.line(ctx, r, [[p[0] - 30, p[1] + 26], [p[0] + 30, p[1] - 26]], 6, RED, 2);
       { const ly = p[1] + rad + (can ? 50 : 28), lbl = names[nd[0]][1]; ctx.save(); ctx.font = 'bold 17px ' + SERIF; try { ctx.letterSpacing = '2px'; } catch (e) {} const lw2 = ctx.measureText(lbl).width / 2 + 14; ctx.restore();
         K.shape(ctx, K.rnd(330 + i * 7 + j), [[p[0] - lw2, ly - 15], [p[0] + lw2, ly - 15], [p[0] + lw2, ly + 15], [p[0] - lw2, ly + 15]], CREAM, 3);
         text(ctx, lbl, p[0], ly + 1, 17, { spacing: 2 }); }
-      if (here) { const one = document.createElement('canvas'); one.width = 512; one.height = 800; ['rat', 'crapaud', 'hibou', 'serpent'].forEach((n, k) => { window.drawCard(n, one.getContext('2d'), 'idle', 0.3, 0, 0); ctx.save(); ctx.translate(p[0] - 66 + k * 44, p[1] - 118); ctx.rotate((k - 1.5) * 0.08); ctx.drawImage(one, -26, -40, 52, 81); ctx.restore(); }); }
+      if (here) { const one = document.createElement('canvas'); one.width = 512; one.height = 800; ['rat', 'crapaud', 'hibou', 'serpent'].forEach((n, k) => { window.drawCard(n, one.getContext('2d'), 'idle', 0.3, 0, 0); ctx.save(); ctx.translate(p[0] - 66 + k * 44, p[1] - 118 + (live ? 5 * Math.sin(T * 2.4 + k * 1.3) : 0)); ctx.rotate((k - 1.5) * 0.08); ctx.drawImage(one, -26, -40, 52, 81); ctx.restore(); }); }
     }));
     // zone secrète : une étape hors du chemin, sombre, reliée par des tirets à peine visibles
     { const a = pos(4, 2), q = [1668, 876], n = 9; for (let k = 2; k < n - 1; k++) { const u = k / n, x = a[0] + (q[0] - a[0]) * u, y = a[1] + (q[1] - a[1]) * u - 14 * Math.sin(u * Math.PI); K.line(ctx, r, [[x - 7, y - 1], [x + 7, y + 1]], 3, '#45424d', 1); }
