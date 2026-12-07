@@ -1,0 +1,198 @@
+[
+ {
+  "cle": "menu",
+  "duree": 87.04,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 1238
+ },
+ {
+  "cle": "carte_echelle",
+  "duree": 87.04,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 1462
+ },
+ {
+  "cle": "combat_echelle",
+  "duree": 117.03,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 1612
+ },
+ {
+  "cle": "carte_firmament",
+  "duree": 87.04,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 1188
+ },
+ {
+  "cle": "combat_firmament",
+  "duree": 117.03,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 1692
+ },
+ {
+  "cle": "carte_jardin",
+  "duree": 87.04,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 1237
+ },
+ {
+  "cle": "combat_jardin",
+  "duree": 117.03,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 1803
+ },
+ {
+  "cle": "carte_mer",
+  "duree": 86.87,
+  "lufs": -21.0,
+  "boucle": true,
+  "ko": 1088
+ },
+ {
+  "cle": "combat_mer",
+  "duree": 117.03,
+  "lufs": -20.6,
+  "boucle": true,
+  "ko": 1717
+ },
+ {
+  "cle": "carte_cite",
+  "duree": 87.04,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 1274
+ },
+ {
+  "cle": "combat_cite",
+  "duree": 117.03,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 1939
+ },
+ {
+  "cle": "carte_salem",
+  "duree": 87.04,
+  "lufs": -23.0,
+  "boucle": true,
+  "ko": 1137
+ },
+ {
+  "cle": "combat_salem",
+  "duree": 117.03,
+  "lufs": -19.0,
+  "boucle": true,
+  "ko": 1633
+ },
+ {
+  "cle": "elite",
+  "duree": 87.04,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 1248
+ },
+ {
+  "cle": "boss_echelle",
+  "duree": 117.03,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 1719
+ },
+ {
+  "cle": "final",
+  "duree": 95.4,
+  "lufs": -19.0,
+  "boucle": true,
+  "ko": 1309
+ },
+ {
+  "cle": "final_2",
+  "duree": 117.03,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 1642
+ },
+ {
+  "cle": "hotel",
+  "duree": 117.03,
+  "lufs": -19.0,
+  "boucle": true,
+  "ko": 1678
+ },
+ {
+  "cle": "tribunal",
+  "duree": 85.16,
+  "lufs": -20.0,
+  "boucle": true,
+  "ko": 1043
+ },
+ {
+  "cle": "evenement",
+  "duree": 57.03,
+  "lufs": -20.0,
+  "boucle": true,
+  "ko": 746
+ },
+ {
+  "cle": "boutique",
+  "duree": 57.03,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 817
+ },
+ {
+  "cle": "zone_secrete",
+  "duree": 57.03,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 679
+ },
+ {
+  "cle": "jingle_possession",
+  "duree": 9.23,
+  "lufs": -17.0,
+  "boucle": false,
+  "ko": 130
+ },
+ {
+  "cle": "jingle_victoire",
+  "duree": 8.42,
+  "lufs": -17.0,
+  "boucle": false,
+  "ko": 138
+ },
+ {
+  "cle": "jingle_defaite",
+  "duree": 19.12,
+  "lufs": -17.0,
+  "boucle": false,
+  "ko": 267
+ },
+ {
+  "cle": "jingle_verdict",
+  "duree": 2.11,
+  "lufs": -17.0,
+  "boucle": false,
+  "ko": 30
+ },
+ {
+  "cle": "fin_restes",
+  "duree": 59.25,
+  "lufs": -18.0,
+  "boucle": false,
+  "ko": 830
+ },
+ {
+  "cle": "fin_melchisedech",
+  "duree": 56.46,
+  "lufs": -21.0,
+  "boucle": false,
+  "ko": 840
+ }
+]

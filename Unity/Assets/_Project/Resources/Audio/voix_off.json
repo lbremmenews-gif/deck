@@ -1,0 +1,2654 @@
+{
+ "narrateur": "le Lecteur",
+ "voix": {
+  "service": "Higgsfield",
+  "modele": "elevenlabs_v4",
+  "preset": "Gideon",
+  "voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
+ },
+ "fichier": "Unity/Assets/_Project/Resources/Audio/VoixOff/{id}.ogg",
+ "total_repliques": 271,
+ "declencheurs": [
+  {
+   "id": "partie_debut",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Début de partie, juste après la cinématique de la possession.",
+   "repliques": [
+    {
+     "id": "partie_debut_1",
+     "texte": "Quatre bêtes, un chemin, et une odeur de pain. J'ai déjà lu cette page. Elle ne s'arrange pas.",
+     "diction": "Quatre bêtes, un chemin, et une odeur de pain. J'ai déjà lu cette page. Elle ne s'arrange pas.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "partie_debut_2",
+     "texte": "On m'a demandé de lire tout ceci à voix haute. Personne n'a précisé pour qui. Allez-y. Je vous regarde.",
+     "diction": "On m'a demandé de lire tout ceci à voix haute. Personne n'a précisé pour qui. Allez-y. Je vous regarde.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "partie_debut_3",
+     "texte": "Vous êtes quatre. L'un de vous a déjà mangé. Les trois autres vont passer la soirée à le chercher au mauvais endroit.",
+     "diction": "Vous êtes quatre. L'un de vous a déjà mangé. Les trois autres vont passer la soirée à le chercher au mauvais endroit.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "partie_debut_4",
+     "texte": "Bienvenue. Rangez vos espoirs dans le casier prévu à cet effet. Il n'y a pas de casier.",
+     "diction": "Bienvenue. Rangez vos espoirs dans le casier prévu à cet effet. Il n'y a pas de casier.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "partie_debut_5",
+     "texte": "Nouvelle lecture. Mêmes bêtes, mêmes erreurs, je suppose. Surprenez-moi. Non, vraiment. Ça me changerait.",
+     "diction": "Nouvelle lecture. Mêmes bêtes, mêmes erreurs, je suppose. Surprenez-moi. Non, vraiment. Ça me changerait.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "partie_debut_6",
+     "texte": "Je précise que je ne suis pas de votre côté. Je ne suis du côté de personne. Je suis au pupitre.",
+     "diction": "Je précise que je ne suis pas de votre côté. Je ne suis du côté de personne. Je suis au pupitre.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "partie_reprise",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Nouvelle partie lancée après une défaite dans la même session (remplace partie_debut).",
+   "repliques": [
+    {
+     "id": "partie_reprise_1",
+     "texte": "Vous revoilà. La page était à peine sèche.",
+     "diction": "Vous revoilà. La page était à peine sèche.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "partie_reprise_2",
+     "texte": "Encore vous. J'admire la persévérance. C'est le nom poli de ce que vous faites.",
+     "diction": "Encore vous. J'admire la persévérance. C'est le nom poli de ce que vous faites.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "partie_reprise_3",
+     "texte": "On reprend au début. Je connais le texte par cœur. Vous, visiblement, toujours pas.",
+     "diction": "On reprend au début. Je connais le texte par cœur. Vous, visiblement, toujours pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "partie_reprise_4",
+     "texte": "La dernière fois s'est mal terminée. Je le dis pour ceux qui n'écoutaient pas. C'est-à-dire tout le monde.",
+     "diction": "La dernière fois s'est mal terminée. Je le dis pour ceux qui n'écoutaient pas. C'est-à-dire tout le monde.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "classe_rat",
+   "priorite": 1,
+   "chance": 50,
+   "quand": "Un joueur verrouille le Rat à l'écran de choix des classes.",
+   "repliques": [
+    {
+     "id": "classe_rat_1",
+     "texte": "Le Rat. Un choix qui en dit long. Je ne dirai pas sur quoi.",
+     "diction": "Le Rat. Un choix qui en dit long. Je ne dirai pas sur quoi.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "classe_rat_2",
+     "texte": "Quelqu'un a pris le Rat. Surveillez vos babioles. Et vos attentes.",
+     "diction": "Quelqu'un a pris le Rat. Surveillez vos babioles. Et vos attentes.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "classe_crapaud",
+   "priorite": 1,
+   "chance": 50,
+   "quand": "Un joueur verrouille le Crapaud.",
+   "repliques": [
+    {
+     "id": "classe_crapaud_1",
+     "texte": "Le Crapaud. Gros, lent, couvert d'armure. Enfin quelqu'un qui assume.",
+     "diction": "Le Crapaud. Gros, lent, couvert d'armure. Enfin quelqu'un qui assume.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "classe_crapaud_2",
+     "texte": "Quelqu'un a pris le Crapaud. Il encaissera pour vous. Il vous le rappellera.",
+     "diction": "Quelqu'un a pris le Crapaud. Il encaissera pour vous. Il vous le rappellera.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "classe_hibou",
+   "priorite": 1,
+   "chance": 50,
+   "quand": "Un joueur verrouille le Hibou.",
+   "repliques": [
+    {
+     "id": "classe_hibou_1",
+     "texte": "Le Hibou. Celui qui sait tout, et qui le dit trop tard.",
+     "diction": "Le Hibou. Celui qui sait tout, et qui le dit trop tard.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "classe_hibou_2",
+     "texte": "Quelqu'un a pris le Hibou. Il veille. C'est ce qu'on dit quand on ne fait rien.",
+     "diction": "Quelqu'un a pris le Hibou. Il veille. C'est ce qu'on dit quand on ne fait rien.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "classe_serpent",
+   "priorite": 1,
+   "chance": 50,
+   "quand": "Un joueur verrouille le Serpent.",
+   "repliques": [
+    {
+     "id": "classe_serpent_1",
+     "texte": "Le Serpent. Personne ne lui fait confiance. Pour une fois, ce ne sera pas à cause du possédé.",
+     "diction": "Le Serpent. Personne ne lui fait confiance. Pour une fois, ce ne sera pas à cause du possédé.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "classe_serpent_2",
+     "texte": "Quelqu'un a pris le Serpent. Il change de peau à chaque combat. D'avis aussi.",
+     "diction": "Quelqu'un a pris le Serpent. Il change de peau à chaque combat. D'avis aussi.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "classes_choisies",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Les quatre classes sont verrouillées, juste avant le tirage du possédé.",
+   "repliques": [
+    {
+     "id": "classes_choisies_1",
+     "texte": "Tout le monde a choisi. Le sort va tomber sur l'un de vous. Faites comme si de rien n'était. Vous ferez ça toute la partie.",
+     "diction": "Tout le monde a choisi. Le sort va tomber sur l'un de vous. Faites comme si de rien n'était. Vous ferez ça toute la partie.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "classes_choisies_2",
+     "texte": "Les rôles sont distribués. Regardez-vous bien. C'est la dernière fois que vous vous faites confiance.",
+     "diction": "Les rôles sont distribués. Regardez-vous bien. C'est la dernière fois que vous vous faites confiance.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "chapitre_echelle",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Carton du chapitre I, L'Échelle.",
+   "repliques": [
+    {
+     "id": "chapitre_echelle_1",
+     "texte": "L'Échelle. Montée seulement. Ça tombe bien, vous n'aviez nulle part où redescendre.",
+     "diction": "L'Échelle. Montée seulement. Ça tombe bien, vous n'aviez nulle part où redescendre.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "chapitre_echelle_2",
+     "texte": "Premier ciel. Des blés, des chaussures, une échelle. On commence doucement. Ça ne durera pas.",
+     "diction": "Premier ciel. Des blés, des chaussures, une échelle. On commence doucement. Ça ne durera pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "chapitre_firmament",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Carton du chapitre II, Le Firmament.",
+   "repliques": [
+    {
+     "id": "chapitre_firmament_1",
+     "texte": "Le Firmament. Ne touchez pas aux robinets. Je le dis parce que l'un de vous allait le faire.",
+     "diction": "Le Firmament. Ne touchez pas aux robinets. Je le dis parce que l'un de vous allait le faire.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "chapitre_firmament_2",
+     "texte": "Deuxième ciel. C'est humide et ça résonne. Parlez moins fort. On vous entend réfléchir.",
+     "diction": "Deuxième ciel. C'est humide et ça résonne. Parlez moins fort. On vous entend réfléchir.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "chapitre_jardin",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Carton du chapitre III, Le Jardin.",
+   "repliques": [
+    {
+     "id": "chapitre_jardin_1",
+     "texte": "Le Jardin. Ne touchez à rien. On n'a touché à rien. Vous serez les premiers à tout abîmer.",
+     "diction": "Le Jardin. Ne touchez à rien. On n'a touché à rien. Vous serez les premiers à tout abîmer.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "chapitre_jardin_2",
+     "texte": "Troisième ciel. Tout y est parfait depuis toujours. Et puis vous êtes arrivés.",
+     "diction": "Troisième ciel. Tout y est parfait depuis toujours. Et puis vous êtes arrivés.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "chapitre_mer",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Carton du chapitre IV, La Mer de Verre.",
+   "repliques": [
+    {
+     "id": "chapitre_mer_1",
+     "texte": "La Mer de Verre. Silence. On vous voit. Moi aussi, d'ailleurs. Ce n'est pas un spectacle.",
+     "diction": "La Mer de Verre. Silence. On vous voit. Moi aussi, d'ailleurs. Ce n'est pas un spectacle.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "chapitre_mer_2",
+     "texte": "Quatrième ciel. Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'était médiocre.",
+     "diction": "Quatrième ciel. Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'était médiocre.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "chapitre_cite",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Carton du chapitre V, La Cité aux Douze Portes.",
+   "repliques": [
+    {
+     "id": "chapitre_cite_1",
+     "texte": "La Cité aux Douze Portes. Rien de souillé n'entrera. Essuyez vos pattes. Toutes.",
+     "diction": "La Cité aux Douze Portes. Rien de souillé n'entrera. Essuyez vos pattes. Toutes.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "chapitre_cite_2",
+     "texte": "Cinquième ciel. Des millions de chambres, toutes libres. Vous n'avez pas réservé. Ça va quand même poser un problème.",
+     "diction": "Cinquième ciel. Des millions de chambres, toutes libres. Vous n'avez pas réservé. Ça va quand même poser un problème.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "chapitre_salem",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Carton du chapitre VI, Salem.",
+   "repliques": [
+    {
+     "id": "chapitre_salem_1",
+     "texte": "Salem. C'est prêt. On n'attendait plus que vous. C'est dire où nous en sommes.",
+     "diction": "Salem. C'est prêt. On n'attendait plus que vous. C'est dire où nous en sommes.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "chapitre_salem_2",
+     "texte": "Dernier ciel. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir.",
+     "diction": "Dernier ciel. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "carte_lente",
+   "priorite": 1,
+   "chance": 60,
+   "quand": "Sur la carte du chapitre, personne n'a choisi de chemin depuis 30 secondes.",
+   "repliques": [
+    {
+     "id": "carte_lente_1",
+     "texte": "Deux chemins. Quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.",
+     "diction": "Deux chemins. Quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "carte_lente_2",
+     "texte": "Vous hésitez. C'est touchant. Les deux chemins mènent au même endroit, vous savez. Vers le haut.",
+     "diction": "Vous hésitez. C'est touchant. Les deux chemins mènent au même endroit, vous savez. Vers le haut.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "carte_lente_3",
+     "texte": "Je pourrais lire autre chose en attendant. Non. Je n'ai que vous. Ça donne une idée de ma journée.",
+     "diction": "Je pourrais lire autre chose en attendant. Non. Je n'ai que vous. Ça donne une idée de ma journée.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "carte_lente_4",
+     "texte": "Choisissez. N'importe lequel. Vous le regretterez de la même façon.",
+     "diction": "Choisissez. N'importe lequel. Vous le regretterez de la même façon.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "zone_secrete",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "La table entre dans une zone secrète.",
+   "repliques": [
+    {
+     "id": "zone_secrete_1",
+     "texte": "Tiens. Cette page n'est pas dans mon exemplaire. Continuez. Faites comme si je n'étais pas là. Je vais faire pareil.",
+     "diction": "Tiens. Cette page n'est pas dans mon exemplaire. Continuez. Faites comme si je n'étais pas là. Je vais faire pareil.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "zone_secrete_2",
+     "texte": "Vous n'êtes pas censés être ici. Moi non plus. Nous allons tous nous taire. C'est encore ce que vous faites de mieux.",
+     "diction": "Vous n'êtes pas censés être ici. Moi non plus. Nous allons tous nous taire. C'est encore ce que vous faites de mieux.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "zone_secrete_3",
+     "texte": "Un endroit qui n'existe pas. Je le lis quand même. On ne me paie pas pour avoir des doutes.",
+     "diction": "Un endroit qui n'existe pas. Je le lis quand même. On ne me paie pas pour avoir des doutes.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "combat_debut",
+   "priorite": 1,
+   "chance": 35,
+   "quand": "Début d'un combat normal.",
+   "repliques": [
+    {
+     "id": "combat_debut_1",
+     "texte": "Des anges. Ils sont polis, ils sont nombreux, et ils ont plus d'yeux que vous d'idées.",
+     "diction": "Des anges. Ils sont polis, ils sont nombreux, et ils ont plus d'yeux que vous d'idées.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_debut_2",
+     "texte": "Un combat. Rappel : vous avez trois énergies par tour. Certains d'entre vous en gaspillent quatre.",
+     "diction": "Un combat. Rappel : vous avez trois énergies par tour. Certains d'entre vous en gaspillent quatre.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_debut_3",
+     "texte": "Les revoilà. Tâchez de vous coordonner. Je plaisante. Faites comme d'habitude.",
+     "diction": "Les revoilà. Tâchez de vous coordonner. Je plaisante. Faites comme d'habitude.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_debut_4",
+     "texte": "On vous regarde. De partout. Ça ne vous a jamais rendus meilleurs, mais on continue d'essayer.",
+     "diction": "On vous regarde. De partout. Ça ne vous a jamais rendus meilleurs, mais on continue d'essayer.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_debut_5",
+     "texte": "Piochez. Avec un peu de chance, vous aurez de bonnes cartes. Avec beaucoup de chance, vous saurez quoi en faire.",
+     "diction": "Piochez. Avec un peu de chance, vous aurez de bonnes cartes. Avec beaucoup de chance, vous saurez quoi en faire.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_debut_6",
+     "texte": "Un ange annonce ce qu'il va faire avant de le faire. Vous devriez essayer entre vous.",
+     "diction": "Un ange annonce ce qu'il va faire avant de le faire. Vous devriez essayer entre vous.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_debut_7",
+     "texte": "Combat. Je résume la stratégie de la table : chacun pour soi, et on s'étonnera après.",
+     "diction": "Combat. Je résume la stratégie de la table : chacun pour soi, et on s'étonnera après.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_debut_8",
+     "texte": "Ils ne vous veulent aucun mal. Ils veulent vous ranger. C'est différent. C'est pire.",
+     "diction": "Ils ne vous veulent aucun mal. Ils veulent vous ranger. C'est différent. C'est pire.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "combat_elite",
+   "priorite": 2,
+   "chance": 70,
+   "quand": "Début d'un combat d'élite.",
+   "repliques": [
+    {
+     "id": "combat_elite_1",
+     "texte": "Celui-ci est plus gros que les autres. Je le précise au cas où votre plan serait le même.",
+     "diction": "Celui-ci est plus gros que les autres. Je le précise au cas où votre plan serait le même.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_elite_2",
+     "texte": "Une élite. Le mot veut dire qu'elle est meilleure que vous. Ce n'est pas un grand compliment.",
+     "diction": "Une élite. Le mot veut dire qu'elle est meilleure que vous. Ce n'est pas un grand compliment.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_elite_3",
+     "texte": "Je vous conseille de vous parler, cette fois. Je sais. Je demande beaucoup.",
+     "diction": "Je vous conseille de vous parler, cette fois. Je sais. Je demande beaucoup.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_elite_4",
+     "texte": "Ah. Ce passage-là. J'aime bien ce passage. Il est court.",
+     "diction": "Ah. Ce passage-là. J'aime bien ce passage. Il est court.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "gardien",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Début d'un combat contre un gardien (boss de chapitre) : répliques communes, en plus de celles du gardien.",
+   "repliques": [
+    {
+     "id": "gardien_1",
+     "texte": "Un boss. C'est le moment où l'on découvre qui a construit son deck, et qui a ramassé des cartes parce qu'elles étaient jolies.",
+     "diction": "Un boss. C'est le moment où l'on découvre qui a construit son deck, et qui a ramassé des cartes parce qu'elles étaient jolies.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gardien_2",
+     "texte": "Respirez. Comptez vos cartes. Comptez-vous. Vous êtes toujours quatre. Profitez-en.",
+     "diction": "Respirez. Comptez vos cartes. Comptez-vous. Vous êtes toujours quatre. Profitez-en.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "gardien_3",
+     "texte": "Voici quelqu'un d'important. Tenez-vous droits. Enfin, comme vous pouvez.",
+     "diction": "Voici quelqu'un d'important. Tenez-vous droits. Enfin, comme vous pouvez.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gardien_4",
+     "texte": "Je vais lire lentement. Ce passage est généralement le dernier.",
+     "diction": "Je vais lire lentement. Ce passage est généralement le dernier.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "gardien_echelle",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Avant le gardien de L'Échelle : Gabriel aux Mille Yeux.",
+   "repliques": [
+    {
+     "id": "gardien_echelle_1",
+     "texte": "Gabriel. Mille yeux, et pas un seul pour vous trouver intéressants.",
+     "diction": "Gabriel. Mille yeux, et pas un seul pour vous trouver intéressants.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gardien_echelle_2",
+     "texte": "Il a dit : ne crains point. Il le dit à chaque fois. Ça n'a jamais rassuré personne.",
+     "diction": "Il a dit : ne crains point. Il le dit à chaque fois. Ça n'a jamais rassuré personne.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gardien_echelle_3",
+     "texte": "Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.",
+     "diction": "Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.",
+     "malaise": false,
+     "table_de_quatre": true
+    }
+   ]
+  },
+  {
+   "id": "gardien_firmament",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Avant le gardien du Firmament : La Lune.",
+   "repliques": [
+    {
+     "id": "gardien_firmament_1",
+     "texte": "La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.",
+     "diction": "La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gardien_firmament_2",
+     "texte": "Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.",
+     "diction": "Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "gardien_jardin",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Avant le gardien du Jardin : Le Vivant.",
+   "repliques": [
+    {
+     "id": "gardien_jardin_1",
+     "texte": "Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.",
+     "diction": "Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gardien_jardin_2",
+     "texte": "Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.",
+     "diction": "Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "gardien_mer",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Avant le gardien de La Mer de Verre : Le Séraphin.",
+   "repliques": [
+    {
+     "id": "gardien_mer_1",
+     "texte": "Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.",
+     "diction": "Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gardien_mer_2",
+     "texte": "Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.",
+     "diction": "Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "gardien_cite",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Avant le gardien de La Cité aux Douze Portes : La Justice.",
+   "repliques": [
+    {
+     "id": "gardien_cite_1",
+     "texte": "La Justice. Une balance, une épée, un pupitre. Il n'est pas contre vous. Il est au dossier. Le dossier, lui, est contre vous.",
+     "diction": "La Justice. Une balance, une épée, un pupitre. Il n'est pas contre vous. Il est au dossier. Le dossier, lui, est contre vous.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gardien_cite_2",
+     "texte": "Un collègue. Lui aussi a un pupitre. Le sien sert à quelque chose.",
+     "diction": "Un collègue. Lui aussi a un pupitre. Le sien sert à quelque chose.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "gardien_vaincu",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Un gardien (boss de chapitre) est vaincu.",
+   "repliques": [
+    {
+     "id": "gardien_vaincu_1",
+     "texte": "Il est à terre. Tous ses yeux sont fermés. Je ne pensais pas lire ça aujourd'hui.",
+     "diction": "Il est à terre. Tous ses yeux sont fermés. Je ne pensais pas lire ça aujourd'hui.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gardien_vaincu_2",
+     "texte": "Vous avez battu quelqu'un d'important. Il y aura des papiers à remplir. Pas par vous. Vous ne savez pas remplir.",
+     "diction": "Vous avez battu quelqu'un d'important. Il y aura des papiers à remplir. Pas par vous. Vous ne savez pas remplir.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gardien_vaincu_3",
+     "texte": "Le gardien est vaincu. Le ciel suivant est ouvert. Je ne vous félicite pas. Ça vous ralentirait.",
+     "diction": "Le gardien est vaincu. Le ciel suivant est ouvert. Je ne vous félicite pas. Ça vous ralentirait.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gardien_vaincu_4",
+     "texte": "Bien. Un ciel de moins. Ne comptez pas ceux qui restent. Ça gâche.",
+     "diction": "Bien. Un ciel de moins. Ne comptez pas ceux qui restent. Ça gâche.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "combat_final",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Début du combat final : le possédé joue Melchisédech, à trois contre un.",
+   "repliques": [
+    {
+     "id": "combat_final_1",
+     "texte": "Nous y voilà. Trois contre un. Vous savez enfin qui c'était. Certains diront qu'ils s'en doutaient. Ils mentent.",
+     "diction": "Nous y voilà. Trois contre un. Vous savez enfin qui c'était. Certains diront qu'ils s'en doutaient. Ils mentent.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "combat_final_2",
+     "texte": "Melchisédech. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.",
+     "diction": "Melkisédek. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_final_3",
+     "texte": "Dernière page. L'un de vous est assis de l'autre côté de la table. Il a l'air mieux installé.",
+     "diction": "Dernière page. L'un de vous est assis de l'autre côté de la table. Il a l'air mieux installé.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_final_4",
+     "texte": "Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.",
+     "diction": "Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "gardien_emballe",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Un boss passe sous son seuil et s'emballe (40 % pour Gabriel, 35 % pour Melchisédech).",
+   "repliques": [
+    {
+     "id": "gardien_emballe_1",
+     "texte": "Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.",
+     "diction": "Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gardien_emballe_2",
+     "texte": "Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.",
+     "diction": "Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gardien_emballe_3",
+     "texte": "Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.",
+     "diction": "Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "tour_dernier",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Tous les héros ont terminé leur tour sauf un, depuis 20 secondes.",
+   "repliques": [
+    {
+     "id": "tour_dernier_1",
+     "texte": "Trois ont fini. Un réfléchit encore. Je ne dirai pas lequel. Tout le monde le regarde déjà.",
+     "diction": "Trois ont fini. Un réfléchit encore. Je ne dirai pas lequel. Tout le monde le regarde déjà.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "tour_dernier_2",
+     "texte": "Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.",
+     "diction": "Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tour_dernier_3",
+     "texte": "On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.",
+     "diction": "On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tour_dernier_4",
+     "texte": "Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.",
+     "diction": "Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tour_dernier_5",
+     "texte": "Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi.",
+     "diction": "Si c'est une stratégie, elle est très lente. Si ce n'en est pas une, elle est très lente aussi.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tour_dernier_6",
+     "texte": "Je peux relire le tour d'avant, si vous voulez. Il était aussi long.",
+     "diction": "Je peux relire le tour d'avant, si vous voulez. Il était aussi long.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "tour_dernier_rat",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Comme tour_dernier, quand le retardataire est le Rat.",
+   "repliques": [
+    {
+     "id": "tour_dernier_rat_1",
+     "texte": "Le Rat réfléchit. C'est nouveau. Laissons-lui le temps de s'habituer.",
+     "diction": "Le Rat réfléchit. C'est nouveau. Laissons-lui le temps de s'habituer.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "tour_dernier_crapaud",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Comme tour_dernier, quand le retardataire est le Crapaud.",
+   "repliques": [
+    {
+     "id": "tour_dernier_crapaud_1",
+     "texte": "Le Crapaud hésite. Entre une défense et une défense, j'imagine.",
+     "diction": "Le Crapaud hésite. Entre une défense et une défense, j'imagine.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "tour_dernier_hibou",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Comme tour_dernier, quand le retardataire est le Hibou.",
+   "repliques": [
+    {
+     "id": "tour_dernier_hibou_1",
+     "texte": "Le Hibou médite. Il garde ses cartes pour plus tard. À ce rythme, il n'y aura pas de plus tard.",
+     "diction": "Le Hibou médite. Il garde ses cartes pour plus tard. À ce rythme, il n'y aura pas de plus tard.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "tour_dernier_serpent",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Comme tour_dernier, quand le retardataire est le Serpent.",
+   "repliques": [
+    {
+     "id": "tour_dernier_serpent_1",
+     "texte": "Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.",
+     "diction": "Le Serpent calcule. Il lui reste de l'énergie, des cartes, et aucune décision.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "energie_restante",
+   "priorite": 1,
+   "chance": 25,
+   "quand": "Un héros termine son tour avec 2 énergies ou plus. Seulement si l'énergie des autres est affichée à toute la table.",
+   "repliques": [
+    {
+     "id": "energie_restante_1",
+     "texte": "Il restait de l'énergie sur la table. Je le signale. Je ne juge pas. Si. Je juge.",
+     "diction": "Il restait de l'énergie sur la table. Je le signale. Je ne juge pas. Si. Je juge.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "energie_restante_2",
+     "texte": "Fin du tour, et de l'énergie non dépensée. Vous la gardez pour quoi, au juste. Elle ne se garde pas.",
+     "diction": "Fin du tour, et de l'énergie non dépensée. Vous la gardez pour quoi, au juste. Elle ne se garde pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "energie_restante_3",
+     "texte": "Quelqu'un a fini son tour avec de quoi jouer. Je ne dis pas que c'est louche. Je dis que c'est noté.",
+     "diction": "Quelqu'un a fini son tour avec de quoi jouer. Je ne dis pas que c'est louche. Je dis que c'est noté.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "gros_coup",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Un héros perd d'un seul coup 30 % ou plus de ses PV maximum.",
+   "repliques": [
+    {
+     "id": "gros_coup_1",
+     "texte": "Ça, c'était annoncé. C'était écrit au-dessus de sa tête. En gros.",
+     "diction": "Ça, c'était annoncé. C'était écrit au-dessus de sa tête. En gros.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gros_coup_2",
+     "texte": "Aïe. Enfin, aïe pour vous. Moi, je trouve que la page gagne en rythme.",
+     "diction": "Aïe. Enfin, aïe pour vous. Moi, je trouve que la page gagne en rythme.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gros_coup_3",
+     "texte": "L'ange avait prévenu. Quelqu'un pouvait bloquer. Personne ne l'a fait. C'est beau, une équipe.",
+     "diction": "L'ange avait prévenu. Quelqu'un pouvait bloquer. Personne ne l'a fait. C'est beau, une équipe.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gros_coup_4",
+     "texte": "Un coup pareil, ça se voyait venir de trois ciels plus bas.",
+     "diction": "Un coup pareil, ça se voyait venir de trois ciels plus bas.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gros_coup_5",
+     "texte": "Je note : encaisser avec le visage. Technique audacieuse. Peu reprise depuis.",
+     "diction": "Je note : encaisser avec le visage. Technique audacieuse. Peu reprise depuis.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "gros_coup_crapaud",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Comme gros_coup, quand c'est le Crapaud qui encaisse.",
+   "repliques": [
+    {
+     "id": "gros_coup_crapaud_1",
+     "texte": "Le Crapaud a tout pris. C'est son travail. Il le fait mal, mais il le fait.",
+     "diction": "Le Crapaud a tout pris. C'est son travail. Il le fait mal, mais il le fait.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "gros_coup_rat",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Comme gros_coup, quand c'est le Rat.",
+   "repliques": [
+    {
+     "id": "gros_coup_rat_1",
+     "texte": "Le Rat a pris le coup. Il est petit, pourtant. Il fallait viser.",
+     "diction": "Le Rat a pris le coup. Il est petit, pourtant. Il fallait viser.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "gros_coup_hibou",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Comme gros_coup, quand c'est le Hibou.",
+   "repliques": [
+    {
+     "id": "gros_coup_hibou_1",
+     "texte": "Le Hibou l'avait vu venir. Il voit tout venir. Ça ne l'a pas aidé.",
+     "diction": "Le Hibou l'avait vu venir. Il voit tout venir. Ça ne l'a pas aidé.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "gros_coup_serpent",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Comme gros_coup, quand c'est le Serpent.",
+   "repliques": [
+    {
+     "id": "gros_coup_serpent_1",
+     "texte": "Le Serpent a pris cher. Il muera. C'est ce qu'il fait quand ça va mal. Il mue souvent.",
+     "diction": "Le Serpent a pris cher. Il muera. C'est ce qu'il fait quand ça va mal. Il mue souvent.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "pv_bas",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Un héros passe sous 25 % de ses PV.",
+   "repliques": [
+    {
+     "id": "pv_bas_1",
+     "texte": "Quelqu'un, ici, tient debout par habitude.",
+     "diction": "Quelqu'un, ici, tient debout par habitude.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "pv_bas_2",
+     "texte": "Je ne veux inquiéter personne, mais l'un de vous est surtout composé de regrets, à ce stade.",
+     "diction": "Je ne veux inquiéter personne, mais l'un de vous est surtout composé de regrets, à ce stade.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "pv_bas_3",
+     "texte": "Il serait temps de soigner quelqu'un. Ou de lui dire au revoir. Les deux se défendent.",
+     "diction": "Il serait temps de soigner quelqu'un. Ou de lui dire au revoir. Les deux se défendent.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "pv_bas_4",
+     "texte": "Il lui reste très peu de vie. Et trois camarades. C'est-à-dire très peu de vie.",
+     "diction": "Il lui reste très peu de vie. Et trois camarades. C'est-à-dire très peu de vie.",
+     "malaise": false,
+     "table_de_quatre": true
+    }
+   ]
+  },
+  {
+   "id": "heros_tombe",
+   "priorite": 2,
+   "chance": 80,
+   "quand": "Un héros tombe à 0 PV.",
+   "repliques": [
+    {
+     "id": "heros_tombe_1",
+     "texte": "Un de moins. Vous étiez quatre. C'était écrit page un. Il faut suivre.",
+     "diction": "Un de moins. Vous étiez quatre. C'était écrit page un. Il faut suivre.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "heros_tombe_2",
+     "texte": "Il est tombé. Il reviendra avec un point de vie et beaucoup de rancune.",
+     "diction": "Il est tombé. Il reviendra avec un point de vie et beaucoup de rancune.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "heros_tombe_3",
+     "texte": "Et voilà. Je l'avais dit. Je ne l'avais pas dit, mais je l'avais pensé très fort.",
+     "diction": "Et voilà. Je l'avais dit. Je ne l'avais pas dit, mais je l'avais pensé très fort.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "heros_tombe_4",
+     "texte": "Quelqu'un vient de tomber. Regardez bien qui n'a pas l'air surpris.",
+     "diction": "Quelqu'un vient de tomber. Regardez bien qui n'a pas l'air surpris.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "heros_tombe_5",
+     "texte": "Une bête à terre. Les trois autres font semblant d'avoir tout tenté.",
+     "diction": "Une bête à terre. Les trois autres font semblant d'avoir tout tenté.",
+     "malaise": false,
+     "table_de_quatre": true
+    }
+   ]
+  },
+  {
+   "id": "heros_tombe_crapaud",
+   "priorite": 2,
+   "chance": 80,
+   "quand": "Comme heros_tombe, quand c'est le Crapaud.",
+   "repliques": [
+    {
+     "id": "heros_tombe_crapaud_1",
+     "texte": "Le Crapaud est tombé. Celui qui devait encaisser pour tout le monde. Vous voilà bien.",
+     "diction": "Le Crapaud est tombé. Celui qui devait encaisser pour tout le monde. Vous voilà bien.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "heros_tombe_rat",
+   "priorite": 2,
+   "chance": 80,
+   "quand": "Comme heros_tombe, quand c'est le Rat.",
+   "repliques": [
+    {
+     "id": "heros_tombe_rat_1",
+     "texte": "Le Rat est tombé. Ses babioles sont à qui veut. Personne ne veut.",
+     "diction": "Le Rat est tombé. Ses babioles sont à qui veut. Personne ne veut.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "heros_tombe_hibou",
+   "priorite": 2,
+   "chance": 80,
+   "quand": "Comme heros_tombe, quand c'est le Hibou.",
+   "repliques": [
+    {
+     "id": "heros_tombe_hibou_1",
+     "texte": "Le Hibou est tombé. Il veillait sur vous. Personne ne veillait sur lui. C'est d'une logique.",
+     "diction": "Le Hibou est tombé. Il veillait sur vous. Personne ne veillait sur lui. C'est d'une logique.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "heros_tombe_serpent",
+   "priorite": 2,
+   "chance": 80,
+   "quand": "Comme heros_tombe, quand c'est le Serpent.",
+   "repliques": [
+    {
+     "id": "heros_tombe_serpent_1",
+     "texte": "Le Serpent est tombé. Cette fois, ce n'est pas une mue. J'ai vérifié.",
+     "diction": "Le Serpent est tombé. Cette fois, ce n'est pas une mue. J'ai vérifié.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "armure_perdue",
+   "priorite": 1,
+   "chance": 30,
+   "quand": "Un héros perd 15 points d'armure ou plus en fin de tour sans avoir été attaqué.",
+   "repliques": [
+    {
+     "id": "armure_perdue_1",
+     "texte": "Beaucoup d'armure. Contre rien du tout. La prudence est une vertu. Ici, elles finissent toutes mal.",
+     "diction": "Beaucoup d'armure. Contre rien du tout. La prudence est une vertu. Ici, elles finissent toutes mal.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "armure_perdue_2",
+     "texte": "Personne ne vous attaquait. Vous vous êtes protégé quand même. On n'est jamais trop seul.",
+     "diction": "Personne ne vous attaquait. Vous vous êtes protégé quand même. On n'est jamais trop seul.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "armure_perdue_3",
+     "texte": "Toute cette armure pour un ange qui regardait ailleurs.",
+     "diction": "Toute cette armure pour un ange qui regardait ailleurs.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "acharnement",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Un ennemi est achevé par un coup qui fait au moins trois fois ses PV restants.",
+   "repliques": [
+    {
+     "id": "acharnement_1",
+     "texte": "Il ne lui restait presque rien. Vous avez tout mis. Le message est passé.",
+     "diction": "Il ne lui restait presque rien. Vous avez tout mis. Le message est passé.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "acharnement_2",
+     "texte": "C'était beaucoup. Il était déjà en train de partir.",
+     "diction": "C'était beaucoup. Il était déjà en train de partir.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "acharnement_3",
+     "texte": "La prochaine fois, gardez-en pour le suivant. Il y a toujours un suivant.",
+     "diction": "La prochaine fois, gardez-en pour le suivant. Il y a toujours un suivant.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "grand_arcane",
+   "priorite": 2,
+   "chance": 80,
+   "quand": "Un Grand Arcane éclate.",
+   "repliques": [
+    {
+     "id": "grand_arcane_1",
+     "texte": "Le Grand Arcane. Tous les Présages, un seul ennemi, au bon moment. Je relis. Oui. C'est bien vous. C'est écrit.",
+     "diction": "Le Grand Arcane. Tous les Présages, un seul ennemi, au bon moment. Je relis. Oui. C'est bien vous. C'est écrit.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "grand_arcane_2",
+     "texte": "Vous vous êtes coordonnés. Je ne sais pas quoi dire. Ça ne m'arrive jamais.",
+     "diction": "Vous vous êtes coordonnés. Je ne sais pas quoi dire. Ça ne m'arrive jamais.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "grand_arcane_3",
+     "texte": "Bien. Voilà. Ne me regardez pas comme ça. J'ai dit bien. Une fois.",
+     "diction": "Bien. Voilà. Ne me regardez pas comme ça. J'ai dit bien. Une fois.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "grand_arcane_4",
+     "texte": "Un Grand Arcane. Si l'un de vous sabote cette table, il s'y prend très mal.",
+     "diction": "Un Grand Arcane. Si l'un de vous sabote cette table, il s'y prend très mal.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "grand_arcane_5",
+     "texte": "C'était presque beau. Je retire presque. Non. Je le laisse.",
+     "diction": "C'était presque beau. Je retire presque. Non. Je le laisse.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "grand_arcane_rate",
+   "priorite": 2,
+   "chance": 60,
+   "quand": "Il ne manquait qu'un seul Présage sur un ennemi, et un Présage s'efface avant que le dernier arrive.",
+   "repliques": [
+    {
+     "id": "grand_arcane_rate_1",
+     "texte": "Il manquait un Présage. Un seul. Quelqu'un ne l'avait pas pioché, sans doute. C'est toujours la faute de la pioche.",
+     "diction": "Il manquait un Présage. Un seul. Quelqu'un ne l'avait pas pioché, sans doute. C'est toujours la faute de la pioche.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "grand_arcane_rate_2",
+     "texte": "On y était presque. Presque, c'est le mot préféré de cette table.",
+     "diction": "On y était presque. Presque, c'est le mot préféré de cette table.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "grand_arcane_rate_3",
+     "texte": "Le Grand Arcane n'aura pas lieu. Ne cherchez pas le coupable. Si. Cherchez. C'est le jeu.",
+     "diction": "Le Grand Arcane n'aura pas lieu. Ne cherchez pas le coupable. Si. Cherchez. C'est le jeu.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "entraide",
+   "priorite": 1,
+   "chance": 15,
+   "quand": "Un héros donne de l'armure, de la force, de l'énergie ou un soin à un allié.",
+   "repliques": [
+    {
+     "id": "entraide_1",
+     "texte": "Il a aidé un camarade. Par bonté. Ou pour qu'on s'en souvienne au tribunal.",
+     "diction": "Il a aidé un camarade. Par bonté. Ou pour qu'on s'en souvienne au tribunal.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "entraide_2",
+     "texte": "Un geste généreux. Notez-le. Ce genre de chose sert d'alibi, plus tard.",
+     "diction": "Un geste généreux. Notez-le. Ce genre de chose sert d'alibi, plus tard.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "entraide_3",
+     "texte": "De l'entraide. Comme c'est suspect.",
+     "diction": "De l'entraide. Comme c'est suspect.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "voix_murmure",
+   "priorite": 1,
+   "chance": 30,
+   "quand": "Une Voix est annoncée à la table (« Une voix murmure… »), quel que soit son auteur.",
+   "repliques": [
+    {
+     "id": "voix_murmure_1",
+     "texte": "Une voix a murmuré. Ce n'était pas moi. Moi, je parle distinctement.",
+     "diction": "Une voix a murmuré. Ce n'était pas moi. Moi, je parle distinctement.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "voix_murmure_2",
+     "texte": "Une voix murmure. Peut-être l'un de vous. Peut-être pas. Je sais lequel des deux. Je garde ça pour moi.",
+     "diction": "Une voix murmure. Peut-être l'un de vous. Peut-être pas. Je sais lequel des deux. Je garde ça pour moi.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "voix_murmure_3",
+     "texte": "Encore un murmure. Vous vous regardez tous. C'est exactement ce qu'il voulait. S'il existe.",
+     "diction": "Encore un murmure. Vous vous regardez tous. C'est exactement ce qu'il voulait. S'il existe.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "combat_long",
+   "priorite": 1,
+   "chance": 100,
+   "quand": "Le combat traîne : septième tour atteint (une fois par combat).",
+   "repliques": [
+    {
+     "id": "combat_long_1",
+     "texte": "Ce combat s'éternise. Je précise que les anges ne se fatiguent pas. Vous, si. Ça s'entend.",
+     "diction": "Ce combat s'éternise. Je précise que les anges ne se fatiguent pas. Vous, si. Ça s'entend.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_long_2",
+     "texte": "Ce combat dure. J'ai lu des chapitres entiers plus courts que ce tour.",
+     "diction": "Ce combat dure. J'ai lu des chapitres entiers plus courts que ce tour.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_long_3",
+     "texte": "Vous y êtes encore. Eux aussi. À ce stade, c'est une colocation.",
+     "diction": "Vous y êtes encore. Eux aussi. À ce stade, c'est une colocation.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "combat_long_4",
+     "texte": "On m'avait promis une demi-heure. Environ.",
+     "diction": "On m'avait promis une demi-heure. Environ.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "crapaud_armure",
+   "priorite": 1,
+   "chance": 30,
+   "quand": "Le Crapaud joue sa troisième carte d'armure du tour.",
+   "repliques": [
+    {
+     "id": "crapaud_armure_1",
+     "texte": "Le Crapaud se protège. Encore. Un jour il attaquera, et ce sera un événement.",
+     "diction": "Le Crapaud se protège. Encore. Un jour il attaquera, et ce sera un événement.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "crapaud_armure_2",
+     "texte": "Le Crapaud garde son armure. Il la garde très bien. Les autres, moins.",
+     "diction": "Le Crapaud garde son armure. Il la garde très bien. Les autres, moins.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "crapaud_provoque",
+   "priorite": 1,
+   "chance": 30,
+   "quand": "Le Crapaud joue une provocation.",
+   "repliques": [
+    {
+     "id": "crapaud_provoque_1",
+     "texte": "Le Crapaud provoque un ange. C'est courageux. C'est le mot qu'on emploie juste avant regrettable.",
+     "diction": "Le Crapaud provoque un ange. C'est courageux. C'est le mot qu'on emploie juste avant regrettable.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "rat_babioles",
+   "priorite": 1,
+   "chance": 30,
+   "quand": "Le Rat joue sa cinquième carte du tour.",
+   "repliques": [
+    {
+     "id": "rat_babioles_1",
+     "texte": "Le Rat a joué beaucoup de cartes. Aucune ne faisait grand-chose. C'était très animé.",
+     "diction": "Le Rat a joué beaucoup de cartes. Aucune ne faisait grand-chose. C'était très animé.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "rat_babioles_2",
+     "texte": "Encore une babiole. Le Rat joue comme on vide ses poches.",
+     "diction": "Encore une babiole. Le Rat joue comme on vide ses poches.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "rat_gage",
+   "priorite": 1,
+   "chance": 20,
+   "quand": "Le Rat pose un Gage.",
+   "repliques": [
+    {
+     "id": "rat_gage_1",
+     "texte": "Le Rat pose un Gage. Il parie sur la fin de quelqu'un d'autre. Enfin un qui a compris le jeu.",
+     "diction": "Le Rat pose un Gage. Il parie sur la fin de quelqu'un d'autre. Enfin un qui a compris le jeu.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "hibou_passif",
+   "priorite": 1,
+   "chance": 30,
+   "quand": "Le Hibou termine son tour en ayant joué une carte ou moins.",
+   "repliques": [
+    {
+     "id": "hibou_passif_1",
+     "texte": "Le Hibou garde ses cartes pour plus tard. Ce n'est plus une main, c'est une collection.",
+     "diction": "Le Hibou garde ses cartes pour plus tard. Ce n'est plus une main, c'est une collection.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "hibou_passif_2",
+     "texte": "Le Hibou n'a presque rien joué. Il attend le bon moment. Il l'attend depuis le début.",
+     "diction": "Le Hibou n'a presque rien joué. Il attend le bon moment. Il l'attend depuis le début.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "hibou_benit",
+   "priorite": 1,
+   "chance": 20,
+   "quand": "Le Hibou bénit un allié.",
+   "repliques": [
+    {
+     "id": "hibou_benit_1",
+     "texte": "Le Hibou bénit un camarade. Au hasard, je crois. La bénédiction aussi a l'air surprise.",
+     "diction": "Le Hibou bénit un camarade. Au hasard, je crois. La bénédiction aussi a l'air surprise.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "hibou_intention",
+   "priorite": 1,
+   "chance": 30,
+   "quand": "Début d'un tour où un ange cache son intention, avec un Hibou à la table.",
+   "repliques": [
+    {
+     "id": "hibou_intention_1",
+     "texte": "Le Hibou voit ce que l'ange prépare. Il va vous le dire. Ou pas. Fiez-vous à lui. Vous n'avez que ça.",
+     "diction": "Le Hibou voit ce que l'ange prépare. Il va vous le dire. Ou pas. Fiez-vous à lui. Vous n'avez que ça.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "serpent_mue",
+   "priorite": 1,
+   "chance": 20,
+   "quand": "Le Serpent joue une carte à Mue.",
+   "repliques": [
+    {
+     "id": "serpent_mue_1",
+     "texte": "Le Serpent brûle une carte. Elle ne reviendra pas. Il a l'air sûr de lui. Il a toujours l'air sûr de lui.",
+     "diction": "Le Serpent brûle une carte. Elle ne reviendra pas. Il a l'air sûr de lui. Il a toujours l'air sûr de lui.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "serpent_brulure",
+   "priorite": 1,
+   "chance": 20,
+   "quand": "Le Serpent pose de la Brûlure.",
+   "repliques": [
+    {
+     "id": "serpent_brulure_1",
+     "texte": "Du poison. Le Serpent ne tue personne, il attend que ça se fasse. C'est une forme de politesse.",
+     "diction": "Du poison. Le Serpent ne tue personne, il attend que ça se fasse. C'est une forme de politesse.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "serpent_x",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Le Serpent dépense toute son énergie dans un sort à X.",
+   "repliques": [
+    {
+     "id": "serpent_x_1",
+     "texte": "Le Serpent a tout dépensé dans un seul sort. On appelle ça un plan, quand ça marche.",
+     "diction": "Le Serpent a tout dépensé dans un seul sort. On appelle ça un plan, quand ça marche.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "victoire",
+   "priorite": 1,
+   "chance": 50,
+   "quand": "Combat gagné.",
+   "repliques": [
+    {
+     "id": "victoire_1",
+     "texte": "Vous avez gagné. Je relis la phrase. Elle est correcte.",
+     "diction": "Vous avez gagné. Je relis la phrase. Elle est correcte.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "victoire_2",
+     "texte": "Victoire. Ne vous habituez pas.",
+     "diction": "Victoire. Ne vous habituez pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "victoire_3",
+     "texte": "Les anges sont à terre, les yeux fermés. Vous êtes debout, les yeux ouverts. Ça ne prouve rien.",
+     "diction": "Les anges sont à terre, les yeux fermés. Vous êtes debout, les yeux ouverts. Ça ne prouve rien.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "victoire_4",
+     "texte": "C'est gagné. Chacun de vous pense que c'est grâce à lui. Trois d'entre vous se trompent. Peut-être quatre.",
+     "diction": "C'est gagné. Chacun de vous pense que c'est grâce à lui. Trois d'entre vous se trompent. Peut-être quatre.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "victoire_5",
+     "texte": "Bien joué. Je dis ça à la table. Individuellement, ce serait malhonnête.",
+     "diction": "Bien joué. Je dis ça à la table. Individuellement, ce serait malhonnête.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "victoire_6",
+     "texte": "Fin du combat. Choisissez un souvenir. Prenez le plus beau, comme d'habitude. Ne lisez surtout pas ce qu'il fait.",
+     "diction": "Fin du combat. Choisissez un souvenir. Prenez le plus beau, comme d'habitude. Ne lisez surtout pas ce qu'il fait.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "victoire_7",
+     "texte": "Vous avez gagné. C'est une mauvaise nouvelle pour l'un d'entre vous. Il sourit quand même. Regardez.",
+     "diction": "Vous avez gagné. C'est une mauvaise nouvelle pour l'un d'entre vous. Il sourit quand même. Regardez.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "victoire_8",
+     "texte": "Suivant.",
+     "diction": "Suivant.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "victoire_juste",
+   "priorite": 2,
+   "chance": 80,
+   "quand": "Combat gagné avec au moins un héros à terre, ou toute la table sous 30 % de PV.",
+   "repliques": [
+    {
+     "id": "victoire_juste_1",
+     "texte": "Vous appelez ça une victoire. Soit. Moi, j'appelle ça un sursis. Mais c'est vous qui tenez les cartes.",
+     "diction": "Vous appelez ça une victoire. Soit. Moi, j'appelle ça un sursis. Mais c'est vous qui tenez les cartes.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "victoire_juste_2",
+     "texte": "Gagné. De justesse. À la prochaine page, il n'y aura plus de justesse.",
+     "diction": "Gagné. De justesse. À la prochaine page, il n'y aura plus de justesse.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "victoire_juste_3",
+     "texte": "Vous avez survécu. Le verbe est exact. Je n'en choisirais pas un plus flatteur.",
+     "diction": "Vous avez survécu. Le verbe est exact. Je n'en choisirais pas un plus flatteur.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "victoire_juste_4",
+     "texte": "C'était laid. Ça compte quand même. C'est tout le charme de ce livre.",
+     "diction": "C'était laid. Ça compte quand même. C'est tout le charme de ce livre.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "victoire_propre",
+   "priorite": 2,
+   "chance": 80,
+   "quand": "Combat gagné en trois tours ou moins, ou sans qu'aucun héros perde de PV.",
+   "repliques": [
+    {
+     "id": "victoire_propre_1",
+     "texte": "Rapide. Propre. Je cherche une remarque. Laissez-moi un instant. Non. Rien. C'est agaçant.",
+     "diction": "Rapide. Propre. Je cherche une remarque. Laissez-moi un instant. Non. Rien. C'est agaçant.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "victoire_propre_2",
+     "texte": "Pas une égratignure. Qui êtes-vous, et qu'avez-vous fait des quatre autres.",
+     "diction": "Pas une égratignure. Qui êtes-vous, et qu'avez-vous fait des quatre autres.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "victoire_propre_3",
+     "texte": "Déjà fini. Les anges n'ont pas eu le temps d'être polis.",
+     "diction": "Déjà fini. Les anges n'ont pas eu le temps d'être polis.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "butin_rien",
+   "priorite": 1,
+   "chance": 50,
+   "quand": "Un joueur ne prend aucun souvenir après un combat.",
+   "repliques": [
+    {
+     "id": "butin_rien_1",
+     "texte": "Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.",
+     "diction": "Il n'a rien pris. Trois souvenirs offerts, et rien. Il préfère ne pas se souvenir. Je le comprends.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "butin_rien_2",
+     "texte": "Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.",
+     "diction": "Aucune carte. C'est de la discipline, ou de la bouderie. D'ici, on ne distingue pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "butin_lent",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Un joueur met plus de 30 secondes à choisir son souvenir alors que les autres ont fini.",
+   "repliques": [
+    {
+     "id": "butin_lent_1",
+     "texte": "Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.",
+     "diction": "Trois cartes. Vous n'en prenez qu'une. Ce n'est pas un mariage. Choisissez.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "butin_lent_2",
+     "texte": "Il lit les cartes. Toutes. En entier. C'est bien le premier.",
+     "diction": "Il lit les cartes. Toutes. En entier. C'est bien le premier.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "defaite",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Toute la table est tombée.",
+   "repliques": [
+    {
+     "id": "defaite_1",
+     "texte": "Voilà. Tout le monde est tombé. Retour à la marge. Je referme.",
+     "diction": "Voilà. Tout le monde est tombé. Retour à la marge. Je referme.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "defaite_2",
+     "texte": "C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.",
+     "diction": "C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "defaite_3",
+     "texte": "Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.",
+     "diction": "Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "defaite_4",
+     "texte": "Défaite. Ne soyez pas tristes. Il reste toujours un reste. C'est écrit en tout petit.",
+     "diction": "Défaite. Ne soyez pas tristes. Il reste toujours un reste. C'est écrit en tout petit.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "defaite_5",
+     "texte": "Vous êtes tombés. Ensemble. C'est la seule chose que vous aurez réussie en équipe.",
+     "diction": "Vous êtes tombés. Ensemble. C'est la seule chose que vous aurez réussie en équipe.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "defaite_6",
+     "texte": "Fin. On passe la gomme. Soufflez sur les pelures en sortant.",
+     "diction": "Fin. On passe la gomme. Soufflez sur les pelures en sortant.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "vote_ouvert",
+   "priorite": 1,
+   "chance": 50,
+   "quand": "Un vote d'événement s'ouvre.",
+   "repliques": [
+    {
+     "id": "vote_ouvert_1",
+     "texte": "Un vote. Mon moment préféré. Quatre bêtes qui découvrent qu'elles ne sont d'accord sur rien.",
+     "diction": "Un vote. Mon moment préféré. Quatre bêtes qui découvrent qu'elles ne sont d'accord sur rien.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "vote_ouvert_2",
+     "texte": "Vous allez voter. Parlez-vous d'abord. Mentez-vous, plutôt. C'est plus honnête.",
+     "diction": "Vous allez voter. Parlez-vous d'abord. Mentez-vous, plutôt. C'est plus honnête.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_ouvert_3",
+     "texte": "Ne jugez point. Votez quand même. Ce n'est pas de moi. C'est affiché partout.",
+     "diction": "Ne jugez point. Votez quand même. Ce n'est pas de moi. C'est affiché partout.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_ouvert_4",
+     "texte": "Une décision collective. Qu'est-ce qui pourrait mal tourner. À part l'un de vous.",
+     "diction": "Une décision collective. Qu'est-ce qui pourrait mal tourner. À part l'un de vous.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_ouvert_5",
+     "texte": "Écoutez bien qui plaide pour quoi. Vous ne retiendrez rien, mais ça vous occupera.",
+     "diction": "Écoutez bien qui plaide pour quoi. Vous ne retiendrez rien, mais ça vous occupera.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "vote_lent",
+   "priorite": 1,
+   "chance": 50,
+   "quand": "Un vote est ouvert depuis 20 secondes et il manque encore des bulletins.",
+   "repliques": [
+    {
+     "id": "vote_lent_1",
+     "texte": "On attend un bulletin. Un seul. Quelqu'un pèse le pour, le contre, et sa couverture.",
+     "diction": "On attend un bulletin. Un seul. Quelqu'un pèse le pour, le contre, et sa couverture.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_lent_2",
+     "texte": "Vous débattez. C'est bien. Aucun de vous n'écoute, mais le volume est là.",
+     "diction": "Vous débattez. C'est bien. Aucun de vous n'écoute, mais le volume est là.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_lent_3",
+     "texte": "Ce n'est qu'un vote. Vous en raterez d'autres.",
+     "diction": "Ce n'est qu'un vote. Vous en raterez d'autres.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_lent_4",
+     "texte": "Je peux voter à votre place. Non. Je ne peux pas. J'aurais mieux voté, c'est tout.",
+     "diction": "Je peux voter à votre place. Non. Je ne peux pas. J'aurais mieux voté, c'est tout.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_lent_5",
+     "texte": "Le temps passe. Celui qui hésite a l'air coupable. Celui qui n'hésite pas aussi. Bon courage.",
+     "diction": "Le temps passe. Celui qui hésite a l'air coupable. Celui qui n'hésite pas aussi. Bon courage.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "vote_egalite",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Résultat d'un vote : égalité, deux contre deux.",
+   "repliques": [
+    {
+     "id": "vote_egalite_1",
+     "texte": "Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.",
+     "diction": "Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "vote_egalite_2",
+     "texte": "Égalité. Le sort décidera. Il décide mieux que vous. Il n'a pas d'avis, lui.",
+     "diction": "Égalité. Le sort décidera. Il décide mieux que vous. Il n'a pas d'avis, lui.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_egalite_3",
+     "texte": "Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.",
+     "diction": "Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "vote_egalite_4",
+     "texte": "Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.",
+     "diction": "Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_egalite_5",
+     "texte": "Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.",
+     "diction": "Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_egalite_6",
+     "texte": "Égalité parfaite. On tire au sort. Comme pour le reste.",
+     "diction": "Égalité parfaite. On tire au sort. Comme pour le reste.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "vote_desaccord",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Résultat d'un vote : les joueurs n'ont pas tous voté pareil (hors égalité). Répliques valables quel que soit le décompte.",
+   "repliques": [
+    {
+     "id": "vote_desaccord_1",
+     "texte": "Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.",
+     "diction": "Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_desaccord_2",
+     "texte": "Des avis différents. Chez vous, ça s'appelle un débat. Chez nous, ça s'appelle un indice.",
+     "diction": "Des avis différents. Chez vous, ça s'appelle un débat. Chez nous, ça s'appelle un indice.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_desaccord_3",
+     "texte": "Le vote est passé. Pas à l'unanimité. Quelqu'un, ici, voulait autre chose. Il s'en souviendra. Vous aussi, j'espère.",
+     "diction": "Le vote est passé. Pas à l'unanimité. Quelqu'un, ici, voulait autre chose. Il s'en souviendra. Vous aussi, j'espère.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_desaccord_4",
+     "texte": "La majorité a parlé. Elle a souvent tort, mais elle a parlé plus fort.",
+     "diction": "La majorité a parlé. Elle a souvent tort, mais elle a parlé plus fort.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "vote_3_1",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Variante de vote_desaccord quand le décompte est trois contre un (vote public ou secret).",
+   "repliques": [
+    {
+     "id": "vote_3_1_1",
+     "texte": "Trois d'accord, un contre. Soit il sait quelque chose, soit il ne sait rien. Dans les deux cas, méfiance.",
+     "diction": "Trois d'accord, un contre. Soit il sait quelque chose, soit il ne sait rien. Dans les deux cas, méfiance.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_3_1_2",
+     "texte": "Un seul a voté autrement. Du courage, de la bêtise, ou une mission. Je vous laisse trier.",
+     "diction": "Un seul a voté autrement. Du courage, de la bêtise, ou une mission. Je vous laisse trier.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_3_1_3",
+     "texte": "Trois contre un. Le un boude. Les trois se félicitent. Personne n'a relu la question.",
+     "diction": "Trois contre un. Le un boude. Les trois se félicitent. Personne n'a relu la question.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "vote_3_1_public",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Trois contre un dans un vote à patte levée (on voit qui a voté quoi).",
+   "repliques": [
+    {
+     "id": "vote_3_1_public_1",
+     "texte": "Trois contre un. Il y en a toujours un. Regardez-le bien. Ou ne le regardez pas. C'est peut-être juste le seul à avoir lu.",
+     "diction": "Trois contre un. Il y en a toujours un. Regardez-le bien. Ou ne le regardez pas. C'est peut-être juste le seul à avoir lu.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_3_1_public_2",
+     "texte": "Quelqu'un n'est pas d'accord. Retenez son nom. Vous voterez contre lui plus tard, par principe.",
+     "diction": "Quelqu'un n'est pas d'accord. Retenez son nom. Vous voterez contre lui plus tard, par principe.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_3_1_public_3",
+     "texte": "Il a voté seul, devant tout le monde. C'est soit très honnête, soit très bien joué. Je vous laisse dans le doute, il vous va bien.",
+     "diction": "Il a voté seul, devant tout le monde. C'est soit très honnête, soit très bien joué. Je vous laisse dans le doute, il vous va bien.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "vote_3_1_secret",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Trois contre un dans un vote à bulletin secret (on ne voit que le décompte).",
+   "repliques": [
+    {
+     "id": "vote_3_1_secret_1",
+     "texte": "Trois contre un, à bulletin secret. L'un de vous sait qu'il est le un. Il fait très bien semblant.",
+     "diction": "Trois contre un, à bulletin secret. L'un de vous sait qu'il est le un. Il fait très bien semblant.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_3_1_secret_2",
+     "texte": "Un bulletin contre. Pas de nom dessus. Vous allez quand même en trouver un. Vous trouvez toujours.",
+     "diction": "Un bulletin contre. Pas de nom dessus. Vous allez quand même en trouver un. Vous trouvez toujours.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "vote_unanime",
+   "priorite": 2,
+   "chance": 70,
+   "quand": "Résultat d'un vote : les quatre bulletins sont identiques.",
+   "repliques": [
+    {
+     "id": "vote_unanime_1",
+     "texte": "Unanimité. Quatre bulletins identiques. Ça ne veut pas dire que vous êtes d'accord. Ça veut dire que l'un de vous est patient.",
+     "diction": "Unanimité. Quatre bulletins identiques. Ça ne veut pas dire que vous êtes d'accord. Ça veut dire que l'un de vous est patient.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "vote_unanime_2",
+     "texte": "Tous d'accord. C'est louche. C'est même la chose la plus louche que vous ayez faite.",
+     "diction": "Tous d'accord. C'est louche. C'est même la chose la plus louche que vous ayez faite.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_unanime_3",
+     "texte": "Quatre voix, un seul avis. Je ne pensais pas lire ça un jour. Je le relirai ce soir, pour être sûr.",
+     "diction": "Quatre voix, un seul avis. Je ne pensais pas lire ça un jour. Je le relirai ce soir, pour être sûr.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "vote_unanime_4",
+     "texte": "Vous avez tous voté pareil. Y compris celui qui voulait le contraire. Bravo à lui.",
+     "diction": "Vous avez tous voté pareil. Y compris celui qui voulait le contraire. Bravo à lui.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "vote_bloque",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Vote à l'unanimité : un seul refus fait tout échouer.",
+   "repliques": [
+    {
+     "id": "vote_bloque_1",
+     "texte": "Trois oui. Un non. Un seul bulletin, et tout s'arrête. Quelqu'un, ici, a beaucoup de pouvoir et très peu de visage.",
+     "diction": "Trois oui. Un non. Un seul bulletin, et tout s'arrête. Quelqu'un, ici, a beaucoup de pouvoir et très peu de visage.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "vote_bloque_2",
+     "texte": "Il suffisait d'être tous d'accord. C'était trop demander. Ça l'a toujours été.",
+     "diction": "Il suffisait d'être tous d'accord. C'était trop demander. Ça l'a toujours été.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_bloque_3",
+     "texte": "Quelqu'un a dit non. Peut-être par prudence. Dites-vous ça. Vous dormirez mieux.",
+     "diction": "Quelqu'un a dit non. Peut-être par prudence. Dites-vous ça. Vous dormirez mieux.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_bloque_4",
+     "texte": "Un refus anonyme. Chacun jure que ce n'est pas lui. Il y a donc un menteur, ou un bulletin très indépendant.",
+     "diction": "Un refus anonyme. Chacun jure que ce n'est pas lui. Il y a donc un menteur, ou un bulletin très indépendant.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "vote_bulletin_en_trop",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Le décompte affiche cinq bulletins pour quatre votants.",
+   "repliques": [
+    {
+     "id": "vote_bulletin_en_trop_1",
+     "texte": "Cinq bulletins. Quatre votants. Je ne suis pas fort en calcul. Vous non plus, apparemment.",
+     "diction": "Cinq bulletins. Quatre votants. Je ne suis pas fort en calcul. Vous non plus, apparemment.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "vote_bulletin_en_trop_2",
+     "texte": "Il y a un bulletin de trop. Quelqu'un a triché. Rassurez-vous, vous ne saurez jamais qui.",
+     "diction": "Il y a un bulletin de trop. Quelqu'un a triché. Rassurez-vous, vous ne saurez jamais qui.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "vote_designe",
+   "priorite": 2,
+   "chance": 80,
+   "quand": "Vote « Désigner » : un joueur vient d'être désigné par les autres.",
+   "repliques": [
+    {
+     "id": "vote_designe_1",
+     "texte": "Vous avez pointé quelqu'un du doigt. Ou de la patte. Ça vous vient naturellement, je trouve.",
+     "diction": "Vous avez pointé quelqu'un du doigt. Ou de la patte. Ça vous vient naturellement, je trouve.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_designe_2",
+     "texte": "Il a été désigné. À la majorité. C'est le mot qu'on emploie pour ne pas dire : par les autres.",
+     "diction": "Il a été désigné. À la majorité. C'est le mot qu'on emploie pour ne pas dire : par les autres.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_designe_3",
+     "texte": "Un petit bouc émissaire, en attendant le grand. Vous vous échauffez.",
+     "diction": "Un petit bouc émissaire, en attendant le grand. Vous vous échauffez.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "vote_girouette",
+   "priorite": 1,
+   "chance": 60,
+   "quand": "Dans un vote à patte levée, un joueur change deux fois d'avis avant la clôture.",
+   "repliques": [
+    {
+     "id": "vote_girouette_1",
+     "texte": "Il a changé d'avis. Deux fois. Les convictions, ici, tiennent moins longtemps que l'armure.",
+     "diction": "Il a changé d'avis. Deux fois. Les convictions, ici, tiennent moins longtemps que l'armure.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "vote_girouette_2",
+     "texte": "Pour, puis contre, puis pour. Une girouette. Les girouettes, au moins, on sait d'où vient le vent.",
+     "diction": "Pour, puis contre, puis pour. Une girouette. Les girouettes, au moins, on sait d'où vient le vent.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "tribunal_ouvert",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Le tribunal s'ouvre au Carole Hotel.",
+   "repliques": [
+    {
+     "id": "tribunal_ouvert_1",
+     "texte": "Le tribunal. Salle du petit-déjeuner. Vous allez accuser un ami entre le thé et le café.",
+     "diction": "Le tribunal. Salle du petit-déjeuner. Vous allez accuser un ami entre le thé et le café.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_ouvert_2",
+     "texte": "Écrivez un nom. Ou rien. Personne ne voit qui écrit. C'est ce qui rend la chose si agréable.",
+     "diction": "Écrivez un nom. Ou rien. Personne ne voit qui écrit. C'est ce qui rend la chose si agréable.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_ouvert_3",
+     "texte": "C'est l'heure de juger. Vous n'avez aucune preuve. Ça ne vous a jamais arrêtés.",
+     "diction": "C'est l'heure de juger. Vous n'avez aucune preuve. Ça ne vous a jamais arrêtés.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_ouvert_4",
+     "texte": "Rappel : l'un de vous est possédé. Les trois autres jouent seulement mal. La nuance est mince. Bon courage.",
+     "diction": "Rappel : l'un de vous est possédé. Les trois autres jouent seulement mal. La nuance est mince. Bon courage.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "tribunal_ouvert_5",
+     "texte": "Regardez-vous. Souvenez-vous de qui a mal joué. Tout le monde a mal joué. Voilà qui n'aide pas.",
+     "diction": "Regardez-vous. Souvenez-vous de qui a mal joué. Tout le monde a mal joué. Voilà qui n'aide pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_ouvert_6",
+     "texte": "De la mesure dont vous mesurez. C'est écrit en haut. Vous ne lisez jamais ce qui est écrit en haut.",
+     "diction": "De la mesure dont vous mesurez. C'est écrit en haut. Vous ne lisez jamais ce qui est écrit en haut.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "tribunal_long",
+   "priorite": 1,
+   "chance": 60,
+   "quand": "Le débat du tribunal dure depuis plus de 90 secondes.",
+   "repliques": [
+    {
+     "id": "tribunal_long_1",
+     "texte": "Vous parlez depuis longtemps. Celui qui parle le plus n'a pas forcément quelque chose à cacher. Il a forcément quelque chose à dire, hélas.",
+     "diction": "Vous parlez depuis longtemps. Celui qui parle le plus n'a pas forcément quelque chose à cacher. Il a forcément quelque chose à dire, hélas.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_long_2",
+     "texte": "J'entends beaucoup de : je le sens. C'est une preuve, chez vous.",
+     "diction": "J'entends beaucoup de : je le sens. C'est une preuve, chez vous.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_long_3",
+     "texte": "Quelqu'un se défend très bien. Trop bien. Ou alors juste bien. Vous ne saurez pas. C'est le sel de la chose.",
+     "diction": "Quelqu'un se défend très bien. Trop bien. Ou alors juste bien. Vous ne saurez pas. C'est le sel de la chose.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "tribunal_rien",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Tribunal : des noms ont été écrits, mais aucune majorité.",
+   "repliques": [
+    {
+     "id": "tribunal_rien_1",
+     "texte": "Deux voix ne font pas un jugement. Elles font un soupçon. Vous repartez avec. Il tiendra chaud.",
+     "diction": "Deux voix ne font pas un jugement. Elles font un soupçon. Vous repartez avec. Il tiendra chaud.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_rien_2",
+     "texte": "Pas de majorité. Vous n'arrivez même pas à vous mettre d'accord sur qui détester.",
+     "diction": "Pas de majorité. Vous n'arrivez même pas à vous mettre d'accord sur qui détester.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_rien_3",
+     "texte": "Personne n'est condamné. Le possédé vous remercie. Il ne le dira pas. Il est occupé à avoir l'air soulagé, comme vous.",
+     "diction": "Personne n'est condamné. Le possédé vous remercie. Il ne le dira pas. Il est occupé à avoir l'air soulagé, comme vous.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_rien_4",
+     "texte": "Des noms partout, une décision nulle part. C'est un tribunal, ou un tirage au sort.",
+     "diction": "Des noms partout, une décision nulle part. C'est un tribunal, ou un tirage au sort.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_rien_5",
+     "texte": "Vous avez chacun votre coupable. C'est commode. Ça évite de discuter.",
+     "diction": "Vous avez chacun votre coupable. C'est commode. Ça évite de discuter.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "tribunal_personne",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Tribunal : personne n'a écrit de nom.",
+   "repliques": [
+    {
+     "id": "tribunal_personne_1",
+     "texte": "Personne n'a écrit de nom. Quelle confiance. Quelle naïveté. Je confonds toujours les deux.",
+     "diction": "Personne n'a écrit de nom. Quelle confiance. Quelle naïveté. Je confonds toujours les deux.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_personne_2",
+     "texte": "Aucun bulletin. Vous vous aimez trop. Ou vous vous craignez trop. Le résultat est le même sur la fiche.",
+     "diction": "Aucun bulletin. Vous vous aimez trop. Ou vous vous craignez trop. Le résultat est le même sur la fiche.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_personne_3",
+     "texte": "Vous n'avez jugé personne. C'est noté. Dans les deux colonnes.",
+     "diction": "Vous n'avez jugé personne. C'est noté. Dans les deux colonnes.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "tribunal_erreur",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Tribunal : un innocent est condamné.",
+   "repliques": [
+    {
+     "id": "tribunal_erreur_1",
+     "texte": "Un innocent. Vous avez condamné un innocent. À la majorité. Avec conviction. Je suis presque ému.",
+     "diction": "Un innocent. Vous avez condamné un innocent. À la majorité. Avec conviction. Je suis presque ému.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_erreur_2",
+     "texte": "Ce n'était pas lui. Il vous l'avait dit. Vous avez trouvé qu'il le disait mal.",
+     "diction": "Ce n'était pas lui. Il vous l'avait dit. Vous avez trouvé qu'il le disait mal.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_erreur_3",
+     "texte": "Raté. Le possédé a dû trouver ça délicieux. Il n'a rien eu à faire. Vous jugez très bien tout seuls.",
+     "diction": "Raté. Le possédé a dû trouver ça délicieux. Il n'a rien eu à faire. Vous jugez très bien tout seuls.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_erreur_4",
+     "texte": "Vous avez chassé le mauvais. Il reste parmi vous, avec une malédiction et de très bonnes raisons de vous en vouloir.",
+     "diction": "Vous avez chassé le mauvais. Il reste parmi vous, avec une malédiction et de très bonnes raisons de vous en vouloir.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_erreur_5",
+     "texte": "Erreur judiciaire. La première. Je ne compte pas les suivantes, je n'ai que deux mains.",
+     "diction": "Erreur judiciaire. La première. Je ne compte pas les suivantes, je n'ai que deux mains.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_erreur_6",
+     "texte": "Ce n'était pas lui. Présentez vos excuses. Non. Laissez. Vous les feriez mal.",
+     "diction": "Ce n'était pas lui. Présentez vos excuses. Non. Laissez. Vous les feriez mal.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "tribunal_juste",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Tribunal : le possédé est démasqué (et le sort retombe sur un autre).",
+   "repliques": [
+    {
+     "id": "tribunal_juste_1",
+     "texte": "C'était lui. Vous avez trouvé. Je relis. Oui. Ne me demandez pas comment vous avez fait. Vous ne le savez pas non plus.",
+     "diction": "C'était lui. Vous avez trouvé. Je relis. Oui. Ne me demandez pas comment vous avez fait. Vous ne le savez pas non plus.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_juste_2",
+     "texte": "Démasqué. Félicitations. Il tousse, il est délivré, et le sort retombe déjà sur un autre. Vous avez gagné une page.",
+     "diction": "Démasqué. Félicitations. Il tousse, il est délivré, et le sort retombe déjà sur un autre. Vous avez gagné une page.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_juste_3",
+     "texte": "Bravo. Vous aviez raison. Ça vous arrive. Ne changez rien, surtout. Vous ne saviez pas ce que vous faisiez.",
+     "diction": "Bravo. Vous aviez raison. Ça vous arrive. Ne changez rien, surtout. Vous ne saviez pas ce que vous faisiez.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "tribunal_juste_4",
+     "texte": "Il est délivré. C'est donc le seul d'entre vous dont on soit sûr. Les trois autres, en revanche.",
+     "diction": "Il est délivré. C'est donc le seul d'entre vous dont on soit sûr. Les trois autres, en revanche.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "tribunal_juste_5",
+     "texte": "Trouvé. Et aussitôt remplacé. C'est un poste, voyez-vous. Il est toujours pourvu.",
+     "diction": "Trouvé. Et aussitôt remplacé. C'est un poste, voyez-vous. Il est toujours pourvu.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "hotel",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "La table arrive au Carole Hotel.",
+   "repliques": [
+    {
+     "id": "hotel_1",
+     "texte": "Le Carole Hotel. Les draps sont propres. Je n'ai pas dit qu'ils étaient à vous.",
+     "diction": "Le Carole Hôtel. Les draps sont propres. Je n'ai pas dit qu'ils étaient à vous.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "hotel_2",
+     "texte": "Un hôtel. Enfin un endroit où personne ne veut vous ranger. On veut seulement vous faire payer.",
+     "diction": "Un hôtel. Enfin un endroit où personne ne veut vous ranger. On veut seulement vous faire payer.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "hotel_3",
+     "texte": "Vous avez une chambre. Ne lisez pas le numéro. Ne demandez pas pourquoi. Dormez.",
+     "diction": "Vous avez une chambre. Ne lisez pas le numéro. Ne demandez pas pourquoi. Dormez.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "hotel_4",
+     "texte": "Le Carole. Trois étoiles. Deux sont tombées. La troisième hésite.",
+     "diction": "Le Carole. Trois étoiles. Deux sont tombées. La troisième hésite.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "hotel_5",
+     "texte": "Reposez-vous. La tenancière ne vous regardera pas. Elle a ses raisons. Elles sont cousues.",
+     "diction": "Reposez-vous. La tenancière ne vous regardera pas. Elle a ses raisons. Elles sont cousues.",
+     "malaise": true,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "boutique_entree",
+   "priorite": 1,
+   "chance": 60,
+   "quand": "Un joueur ouvre la boutique du Colporteur.",
+   "repliques": [
+    {
+     "id": "boutique_entree_1",
+     "texte": "Le Colporteur. Un chat. Il vend des mentions. Il ne dit pas d'où elles viennent. Ne demandez pas ce qu'il y a dans les bocaux.",
+     "diction": "Le Colporteur. Un chat. Il vend des mentions. Il ne dit pas d'où elles viennent. Ne demandez pas ce qu'il y a dans les bocaux.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "boutique_entree_2",
+     "texte": "Achetez quelque chose. Ou regardez les bocaux en faisant semblant de comprendre. Tout le monde fait ça.",
+     "diction": "Achetez quelque chose. Ou regardez les bocaux en faisant semblant de comprendre. Tout le monde fait ça.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "boutique_entree_3",
+     "texte": "Il propose d'améliorer une carte. Il ne propose pas de vous améliorer, vous. Il connaît ses limites.",
+     "diction": "Il propose d'améliorer une carte. Il ne propose pas de vous améliorer, vous. Il connaît ses limites.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "boutique_rien",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Un joueur quitte la boutique sans rien acheter.",
+   "repliques": [
+    {
+     "id": "boutique_rien_1",
+     "texte": "Il n'a rien acheté. Il économise. Pour quoi, on se le demande. Il n'y a pas de chapitre où l'on rembourse.",
+     "diction": "Il n'a rien acheté. Il économise. Pour quoi, on se le demande. Il n'y a pas de chapitre où l'on rembourse.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "boutique_rien_2",
+     "texte": "Rien. Le chat vous regarde partir. Il ne dit rien. C'est pire.",
+     "diction": "Rien. Le chat vous regarde partir. Il ne dit rien. C'est pire.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "dime_monte",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "La Dîme monte d'un cran ou plus.",
+   "repliques": [
+    {
+     "id": "dime_monte_1",
+     "texte": "La Dîme monte. Une paupière s'ouvre un peu plus. Ce n'est rien. Il en reste.",
+     "diction": "La Dîme monte. Une paupière s'ouvre un peu plus. Ce n'est rien. Il en reste.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "dime_monte_2",
+     "texte": "Un cran de plus. Je ne vous dis pas ce qui se passe à dix. Continuez comme ça, vous verrez bien.",
+     "diction": "Un cran de plus. Je ne vous dis pas ce qui se passe à dix. Continuez comme ça, vous verrez bien.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "dime_monte_3",
+     "texte": "La Dîme a encore monté. Quelqu'un s'en réjouit. Il a la même tête que vous.",
+     "diction": "La Dîme a encore monté. Quelqu'un s'en réjouit. Il a la même tête que vous.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "dime_haute",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "La Dîme atteint 8 pour la première fois de la partie.",
+   "repliques": [
+    {
+     "id": "dime_haute_1",
+     "texte": "Huit crans sur dix. À ce rythme, je range mon pupitre avant la fin du chapitre.",
+     "diction": "Huit crans sur dix. À ce rythme, je range mon pupitre avant la fin du chapitre.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "dime_haute_2",
+     "texte": "La paupière est presque ouverte. Je vous conseillerais bien de vous dépêcher, mais vous êtes déjà en retard.",
+     "diction": "La paupière est presque ouverte. Je vous conseillerais bien de vous dépêcher, mais vous êtes déjà en retard.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "fin_restes",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Les alliés battent Melchisédech.",
+   "repliques": [
+    {
+     "id": "fin_restes_1",
+     "texte": "Vous avez gagné. C'est écrit. Je l'ai relu trois fois. Je ne comprends pas, mais c'est écrit.",
+     "diction": "Vous avez gagné. C'est écrit. Je l'ai relu trois fois. Je ne comprends pas, mais c'est écrit.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "fin_restes_2",
+     "texte": "Fin. Vous êtes arrivés en haut. Je n'ai plus de page. Je ne sais pas quoi faire de mes mains.",
+     "diction": "Fin. Vous êtes arrivés en haut. Je n'ai plus de page. Je ne sais pas quoi faire de mes mains.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "fin_restes_3",
+     "texte": "Bravo. Sincèrement. Ne le répétez pas.",
+     "diction": "Bravo. Sincèrement. Ne le répétez pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "fin_melchisedech",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Le possédé gagne le combat final.",
+   "repliques": [
+    {
+     "id": "fin_melchisedech_1",
+     "texte": "Le possédé a gagné. Seul contre trois. On lui avait pourtant laissé toutes ses chances de perdre.",
+     "diction": "Le possédé a gagné. Seul contre trois. On lui avait pourtant laissé toutes ses chances de perdre.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "fin_melchisedech_2",
+     "texte": "Trois contre un, et c'est le un qui reste. Vous aviez l'avantage du nombre. Seulement du nombre.",
+     "diction": "Trois contre un, et c'est le un qui reste. Vous aviez l'avantage du nombre. Seulement du nombre.",
+     "malaise": false,
+     "table_de_quatre": true
+    },
+    {
+     "id": "fin_melchisedech_3",
+     "texte": "C'est fini. L'un de vous a très bien joué. Depuis le début. Contre vous.",
+     "diction": "C'est fini. L'un de vous a très bien joué. Depuis le début. Contre vous.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "inactivite",
+   "priorite": 1,
+   "chance": 100,
+   "quand": "Personne n'a rien fait depuis 60 secondes, hors vote et tribunal (au plus une fois toutes les cinq minutes).",
+   "repliques": [
+    {
+     "id": "inactivite_1",
+     "texte": "Je suis toujours là. Je le précise parce que, pour vous, on se pose la question.",
+     "diction": "Je suis toujours là. Je le précise parce que, pour vous, on se pose la question.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "inactivite_2",
+     "texte": "Personne ne joue. C'est encore ce que vous faites avec le moins de dégâts.",
+     "diction": "Personne ne joue. C'est encore ce que vous faites avec le moins de dégâts.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "inactivite_3",
+     "texte": "J'attends. J'ai l'éternité. C'est le seul avantage du poste.",
+     "diction": "J'attends. J'ai l'éternité. C'est le seul avantage du poste.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "depart",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Un joueur quitte la partie pour revenir au menu.",
+   "repliques": [
+    {
+     "id": "depart_1",
+     "texte": "Vous partez. Bien. Je marque la page. Elle n'en avait pas besoin, vous n'êtes pas allés loin.",
+     "diction": "Vous partez. Bien. Je marque la page. Elle n'en avait pas besoin, vous n'êtes pas allés loin.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "depart_2",
+     "texte": "À bientôt. Vous reviendrez. Ils reviennent tous. C'est la seule chose qui me fasse peur.",
+     "diction": "À bientôt. Vous reviendrez. Ils reviennent tous. C'est la seule chose qui me fasse peur.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  }
+ ]
+}
