@@ -845,7 +845,7 @@ namespace Deck.Rules.Arcana
             FoeUnit next = AliveFoes.Where(o => o != f).OrderByDescending(o => o.Marks.Sum()).ThenByDescending(o => o.Hp).FirstOrDefault();
             if (next == null) return;
             for (int i = 0; i < 4; i++) next.Marks[i] += left[i];
-            Emit(AEvent.MarkApplied, target: next.Id, amount: carried, vfx: "saut", text: "Les Présages de " + f.Name + " sautent sur " + next.Name + ".");
+            Emit(AEvent.MarkApplied, target: next.Id, amount: carried, vfx: "saut", text: "Ce qui était écrit sur " + f.Name + " change de ligne : ses Présages sautent sur " + next.Name + ".");
             CheckArcane(next);
         }
 

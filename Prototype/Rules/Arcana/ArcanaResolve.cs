@@ -59,7 +59,7 @@ namespace Deck.Rules.Arcana
                         // Un boss efface tout. Un ange ordinaire n'en efface qu'une part : la table garde de quoi reconstruire.
                         bool all = f.Def.Unstoppable || B.PurgePercent >= 100;
                         foreach (FoeUnit o in AliveFoes) for (int i = 0; i < 4; i++) o.Marks[i] = all ? 0 : o.Marks[i] - (o.Marks[i] * B.PurgePercent + 99) / 100;
-                        Emit(AEvent.Purged, actor: f.Id, vfx: "purge", text: f.Name + (all ? " efface tous les Présages." : " efface la moitié des Présages."));
+                        Emit(AEvent.Purged, actor: f.Id, vfx: "purge", text: f.Name + (all ? " efface tous les Présages." : " gomme. Dessous, on lit encore la moitié des Présages."));
                     }
                     break;
                 case MoveOp.HealAllies:

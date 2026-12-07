@@ -339,7 +339,7 @@ function giveForbidden() { G.party.forEach(q => { const id = DATA.classes[q.cls]
 function forbidden() {
   return new Promise(res => {
     giveForbidden(); const me = G.party[G.me], d = DATA.cards[DATA.classes[me.cls].forbidden]; dark = 1.2; SFX.voice();
-    const [ov, p] = overlay('<h2>Le souvenir interdit</h2><p class="clue">Dans la poussière de Gabriel, chacun ramasse quelque chose qui était à lui. Personne ne montre ce qu\'il a trouvé.</p><p class="poss">' + FORBID[me.cls] + '</p><div class="picks"></div><p>Cette carte rejoint ton deck. Elle est très forte, et elle coûte ce qu\'elle raconte. Tes compagnons ont reçu la leur : tu n\'en verras que le dos, et l\'effet.</p><button class="ghost" id="next">La garder</button>');
+    const [ov, p] = overlay('<h2>Le souvenir interdit</h2><p class="clue">Il ferme ses yeux, un par un. Quatre restent ouverts une seconde de plus. Chacun ramasse le sien. Personne ne montre ce qu\'il a trouvé.</p><p class="poss">' + FORBID[me.cls] + '</p><div class="picks"></div><p>Cette carte rejoint ton deck. Elle est très forte, et elle coûte ce qu\'elle raconte. Tes compagnons ont reçu la leur : tu n\'en verras que le dos, et l\'effet.</p><button class="ghost" id="next">La garder</button>');
     const b = cardPick(d); b.disabled = true; b.style.flex = '0 0 210px'; b.style.margin = '0 auto'; p.querySelector('.picks').append(b);
     p.querySelector('#next').onclick = () => { ov.remove(); res(); };
   });
