@@ -496,47 +496,61 @@
     AMP = old;
   }
 
+  // Melchisédech : une chaise haute, noire, deux roues d'yeux derrière, et dessus les habits du prêtre, vides et trop grands
+  // (chasuble rouge, manches trop longues), un seul œil là où devrait être le visage. On ne voit jamais personne.
   function melchisedech(ctx, P) {
-    P = CUR = P || Z; const live = P.t ? 1 : 0;
-    card(ctx, 131, null, 'MELCHISEDECH', BLUE, r => {
-      const rs = rnd(4);
-      for (let i = 0; i < 14; i++) { const x = 60 + rs() * 392, y = 110 + rs() * 250, s = (4 + rs() * 5) * (1 + 0.5 * live * Math.sin(P.t * 4 + i * 1.7)); shape(ctx, r, [[x, y - s * 2], [x + s * 0.5, y - s * 0.5], [x + s * 2, y], [x + s * 0.5, y + s * 0.5], [x, y + s * 2], [x - s * 0.5, y + s * 0.5], [x - s * 2, y], [x - s * 0.5, y - s * 0.5]], YELLOW, 2); }
-      for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2 + P.t * 0.15, l = (i % 2 ? 150 : 128) + 40 * P.act; line(ctx, r, [[256 + Math.cos(a) * 92, 214 + Math.sin(a) * 92], [256 + Math.cos(a) * l, 214 + Math.sin(a) * l]], 2.5, CREAM, 0); }
-      blob(ctx, r, 256, 214, 82, 82, YELLOW, 5);
-      // sol : les quatre âmes, minuscules
+    P = CUR = P || Z; const live = P.t ? 1 : 0, TAU = Math.PI * 2;
+    const sway = 0.03 * Math.sin(P.t * 1.7) * live, lift = 46 * P.act, breathe = 3 * Math.sin(P.t * 2.1) * live;
+    card(ctx, 131, null, 'MELCHISEDECH', '#f1e7cf', r => {
+      // les deux roues d'yeux, derrière : lentes au repos, folles quand il agit
+      [[128, 262, 1], [384, 262, -1]].forEach((w, wi) => {
+        const rot = w[2] * (P.t * 0.35 + P.act * 2.4);
+        ring(ctx, r, w[0], w[1], 96, 96, 62, 62, YELLOW, 6);
+        for (let i = 0; i < 8; i++) { const a = rot + i * TAU / 8; almond(ctx, r, w[0] + Math.cos(a) * 79, w[1] + Math.sin(a) * 79, 13, 8, RED, a + Math.PI / 2, 0, P.act > 0.3 ? 1 : blink(P, i + wi * 8)); }
+        for (let i = 0; i < 4; i++) { const a = rot + i * TAU / 4 + 0.4; line(ctx, r, [[w[0] + Math.cos(a) * 20, w[1] + Math.sin(a) * 20], [w[0] + Math.cos(a) * 60, w[1] + Math.sin(a) * 60]], 4, INK, 1); }
+        blob(ctx, r, w[0], w[1], 20, 20, RED, 5);
+      });
+      // sol
       shape(ctx, r, [[30, 652], [150, 646], [300, 654], [490, 644], [490, 700], [30, 700]], YELLOW, 4);
-      // bras trop longs
-      shape(ctx, r, [[202, 328], [108, 404], [122, 428], [216, 372]], RED, 6);
-      shape(ctx, r, [[310, 328], [404, 404], [390, 428], [296, 372]], RED, 6);
-      // robe
-      shape(ctx, r, [[196, 318], [316, 318], [350, 470], [378, 606], [342, 590], [312, 616], [284, 592], [256, 618], [228, 592], [200, 616], [170, 590], [134, 606], [162, 470]], RED, 7);
-      shape(ctx, r, [[234, 322], [278, 322], [290, 574], [256, 600], [222, 574]], CREAM, 5);
-      for (let i = 0; i < 3; i++) almond(ctx, r, 256, 388 + i * 64, 17, 10, P.act > 0.5 ? RED : YELLOW, 0, P.act > 0.5, blink(P, i));
-      hatch(ctx, r, 176, 480, 190, 570, 9, 26, 1.35); hatch(ctx, r, 336, 480, 322, 570, 9, 26, 1.8);
-      // cou, tête : paupières closes, sourire, troisième œil ouvert
-      shape(ctx, r, [[245, 256], [267, 256], [270, 326], [242, 326]], FLESH, 5);
-      blob(ctx, r, 256, 224, 35, 45, CREAM, 6);
-      // au repos les paupières sont closes ; quand il agit, tout s'ouvre
-      if (P.act > 0.4) { almond(ctx, r, 243, 224, 9, 6, RED, 0, 1); almond(ctx, r, 269, 224, 9, 6, RED, 0, 1); }
-      else { line(ctx, r, [[235, 222], [243, 229], [251, 222]], 3, INK, 1); line(ctx, r, [[261, 222], [269, 229], [277, 222]], 3, INK, 1); }
-      line(ctx, r, [[236 - 4 * P.act, 242 - 2 * P.act], [256, 254 + 4 * P.act], [276 + 4 * P.act, 242 - 2 * P.act]], 3, INK, 1);
-      almond(ctx, r, 256, 202, 11 + 3 * P.act, 7, RED, Math.PI / 2, 1, blink(P, 5));
-      shape(ctx, r, [[222, 190], [210, 126], [236, 158], [256, 108], [276, 158], [302, 126], [290, 190]], YELLOW, 6);
-      blob(ctx, r, 256, 168, 7, 7, RED, 3); blob(ctx, r, 232, 174, 5, 5, BLUE, 2.5); blob(ctx, r, 280, 174, 5, 5, BLUE, 2.5);
-      // main droite : le calice qui déborde
-      limb(ctx, r, [[386, 376], [386, 440 + (30 + 40 * live * ((P.t * 0.7) % 1))]], 4, RED); limb(ctx, r, [[420, 380], [422, 410 + (30 + 50 * live * ((P.t * 0.7 + 0.5) % 1))]], 4, RED);
-      shape(ctx, r, [[376, 360], [432, 360], [420, 398], [388, 398]], YELLOW, 5);
-      blob(ctx, r, 404, 360, 28, 7, RED, 3.5);
-      shape(ctx, r, [[399, 398], [409, 398], [409, 414], [399, 414]], YELLOW, 4);
-      blob(ctx, r, 404, 420, 17, 15, CREAM, 5);
-      // main gauche : les fils
-      const hx = 108, hy = 420;
-      [[-18, 16], [-9, 24], [0, 27], [9, 24], [18, 16]].forEach(f => limb(ctx, r, [[hx + f[0] * 0.5, hy + 6], [hx + f[0], hy + f[1] + 16]], 5, CREAM));
-      blob(ctx, r, hx, hy, 17, 15, CREAM, 5);
-      const tx = 204 + live * 5 * Math.sin(P.t * 6) * (0.3 + P.act), ty = 648 - 16 * P.act - 10 * P.hop * (P.act > 0 ? 1 : 0);
-      [[-18, 32, -14, -30], [-9, 40, -4, -44], [0, 43, 4, -40], [9, 40, 16, -30], [18, 32, 22, -20]].forEach(f => line(ctx, r, [[hx + f[0], hy + f[1]], [tx + f[2], ty + f[3]]], 2, CREAM, 0));
-      mini(ctx, r, 0, 100, 650, CREAM); mini(ctx, r, 1, tx, ty, RED); mini(ctx, r, 2, 318, 652, CREAM); mini(ctx, r, 3, 420, 648, CREAM);
-      blob(ctx, r, tx + 4, ty - 30, 2.6, 2.6, YELLOW, 0);
+      // la chaise haute : noire, trop haute, avec sa tablette et son repose-pieds
+      shape(ctx, r, [[198, 474], [194, 214], [214, 176], [256, 164], [298, 176], [318, 214], [314, 474]], INK, 6);
+      line(ctx, r, [[214, 222], [256, 204], [298, 222], [298, 440], [214, 440], [214, 222]], 2.5, '#6b6475', 1);
+      [[204, 470, 164, 652], [308, 470, 348, 652]].forEach(l => shape(ctx, r, [[l[0] - 9, l[1]], [l[0] + 9, l[1]], [l[2] + 9, l[3]], [l[2] - 9, l[3]]], INK, 5));
+      shape(ctx, r, [[180, 556], [332, 556], [334, 570], [178, 570]], INK, 4);
+      shape(ctx, r, [[170, 604], [342, 604], [346, 622], [166, 622]], INK, 5);
+      shape(ctx, r, [[146, 452], [366, 452], [370, 482], [142, 482]], INK, 6);
+      blob(ctx, r, 214, 176, 8, 8, RED, 3); blob(ctx, r, 298, 176, 8, 8, RED, 3);
+      // les fils qui pendent d'une manche, et les quatre âmes, minuscules
+      const cuffL = [142 - 10 * P.act, 548 - lift], cuffR = [370 + 10 * P.act, 548 - lift];
+      const tx = 96 + live * 5 * Math.sin(P.t * 6) * (0.3 + P.act), ty = 648 - 16 * P.act - 10 * P.hop * (P.act > 0 ? 1 : 0);
+      [-10, -4, 2, 8].forEach((o, i) => line(ctx, r, [[cuffL[0] + o, cuffL[1] + 8], [tx + (i - 1.5) * 9, ty - 34 - (i % 2) * 8]], 2, INK, 0));
+      mini(ctx, r, 1, tx, ty, RED); mini(ctx, r, 0, 404, 650, CREAM); mini(ctx, r, 2, 444, 652, CREAM); mini(ctx, r, 3, 54, 652, CREAM);
+      // deux petites chaussures, bien rangées devant le trône
+      [[232, 640], [268, 642]].forEach(sh => shape(ctx, r, [[sh[0] - 13, sh[1] - 14], [sh[0] - 2, sh[1] - 14], [sh[0], sh[1] - 4], [sh[0] + 15, sh[1]], [sh[0] + 17, sh[1] + 8], [sh[0] - 13, sh[1] + 8]], RED, 4));
+      // les habits du prêtre, vides et bien trop grands, posés sur la chaise
+      ctx.save(); ctx.translate(256, 470); ctx.rotate(sway); ctx.translate(-256, -470);
+      // manches trop longues : elles pendent de la tablette, et se lèvent quand il agit
+      shape(ctx, r, [[222, 384], [200, 392], [160, 440 - lift * 0.4], [cuffL[0] - 18, cuffL[1]], [cuffL[0] + 18, cuffL[1] + 6], [186, 452 - lift * 0.3], [218, 424]], RED, 6);
+      shape(ctx, r, [[290, 384], [312, 392], [352, 440 - lift * 0.4], [cuffR[0] + 18, cuffR[1]], [cuffR[0] - 18, cuffR[1] + 6], [326, 452 - lift * 0.3], [294, 424]], RED, 6);
+      blob(ctx, r, cuffL[0], cuffL[1] + 4, 17, 7, CREAM, 4); blob(ctx, r, cuffL[0], cuffL[1] + 4, 10, 3.5, INK, 0);
+      blob(ctx, r, cuffR[0], cuffR[1] + 4, 17, 7, CREAM, 4); blob(ctx, r, cuffR[0], cuffR[1] + 4, 10, 3.5, INK, 0);
+      // la chasuble : elle déborde du siège et traîne presque par terre
+      shape(ctx, r, [[222, 378 - breathe], [290, 378 - breathe], [306, 440], [330, 540], [344, 606], [322, 594], [300, 612], [278, 594], [256, 614], [234, 594], [212, 612], [190, 594], [168, 606], [182, 540], [206, 440]], RED, 7);
+      shape(ctx, r, [[238, 384 - breathe], [274, 384 - breathe], [284, 580], [256, 602], [228, 580]], CREAM, 5);
+      for (let i = 0; i < 3; i++) almond(ctx, r, 256, 424 + i * 54, 15, 9, P.act > 0.5 ? RED : YELLOW, 0, P.act > 0.5, blink(P, i + 30));
+      hatch(ctx, r, 196, 500, 204, 580, 7, 24, 1.35); hatch(ctx, r, 316, 500, 308, 580, 7, 24, 1.8);
+      // le col : un trou, rien dedans
+      blob(ctx, r, 256, 378 - breathe, 36, 13, CREAM, 6); blob(ctx, r, 256, 376 - breathe, 22, 6, INK, 3);
+      ctx.restore();
+      // là où devrait être le visage : un œil, seul, qui flotte
+      { const ey = 318 - breathe - 6 * P.act, ew = 30 + 16 * P.act, eh = 18 + 12 * P.act;
+        if (P.act > 0.3) rays(ctx, r, 256, ey, eh + 10, eh + 26, eh + 44 + 10 * P.act, 14, CREAM, RED, 2);
+        almond(ctx, r, 256, ey, ew, eh, RED, 0, 1, P.act > 0.2 ? 1 : blink(P, 21)); }
+      // une couronne trop grande, qui ne tient sur rien
+      ctx.save(); ctx.translate(256, 250 - breathe - 10 * P.act); ctx.rotate(-0.12 + sway * 2 + 0.1 * P.act);
+      shape(ctx, r, [[-44, 22], [-52, -30], [-26, -4], [0, -44], [26, -4], [52, -30], [44, 22]], YELLOW, 6);
+      blob(ctx, r, 0, 6, 7, 7, RED, 3); blob(ctx, r, -26, 10, 5, 5, BLUE, 2.5); blob(ctx, r, 26, 10, 5, 5, BLUE, 2.5);
+      ctx.restore();
     });
   }
 
