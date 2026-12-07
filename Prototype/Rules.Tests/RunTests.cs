@@ -34,6 +34,11 @@ namespace Deck.Rules.Tests
         private static void SkipRewards(Run run)
         {
             foreach (int p in run.RewardOffers.Keys.ToList()) run.ChooseReward(p, null);
+            if (run.Phase == RunPhase.PathChoice)
+            {
+                int combat = run.PathOptions.ToList().FindIndex(n => n.Def.Kind == NodeKind.Combat);
+                foreach (HeroState h in run.Heroes) run.ChoosePath(h.PlayerId, combat);
+            }
         }
 
         [Fact]
@@ -63,10 +68,13 @@ namespace Deck.Rules.Tests
             Assert.Equal(4, run.RewardOffers.Count);
             Assert.All(run.RewardOffers.Values, o => Assert.Equal(3, o.Count));
             string pick = run.RewardOffers[0][0];
-            Assert.False(run.ChooseReward(0, "taille").Ok);
-            Assert.True(run.ChooseReward(0, pick).Ok);
+            Assert.DoesNotContain("taille", run.RewardOffers[0]);
+            Assert.False(run.ChooseReward(0, "taille", "bouclier").Ok);
+            Assert.False(run.ChooseReward(0, pick).Ok);
+            Assert.True(run.ChooseReward(0, pick, "taille").Ok);
             Assert.Contains(pick, run.HeroOf(0).Deck);
-            Assert.Equal(10, run.HeroOf(0).Deck.Count);
+            Assert.DoesNotContain("taille", run.HeroOf(0).Deck);
+            Assert.Equal(4, run.HeroOf(0).Deck.Count);
             Assert.False(run.ChooseReward(0, pick).Ok);
             SkipRewards(run);
             Assert.Equal(RunPhase.Combat, run.Phase);
@@ -104,7 +112,7 @@ namespace Deck.Rules.Tests
             Assert.Contains(r.Events, e => e.Kind == EventKind.CampRevealed && e.Text == "Au camp : 2 Repos, 1 Forge, 1 Veille.");
             Assert.Equal(48, run.HeroOf(0).Hp);
             Assert.Contains("pichenette+", run.HeroOf(1).Deck);
-            Assert.Equal(2, run.HeroOf(1).Deck.Count(id => id == "pichenette"));
+            Assert.DoesNotContain("pichenette", run.HeroOf(1).Deck);
             Assert.Equal(RunPhase.Combat, run.Phase);
             Assert.Equal(NodeKind.Boss, run.Node.Kind);
         }
@@ -121,7 +129,7 @@ namespace Deck.Rules.Tests
             run.ChooseCamp(2, CampChoice.Repos);
             Result r = run.ChooseCamp(3, CampChoice.Forge, "garde");
             Assert.All(r.Events.Where(e => e.Kind == EventKind.Rested || e.Kind == EventKind.Forged), e => Assert.Equal(Visibility.Private, e.Visibility));
-            Assert.DoesNotContain(r.Events, e => e.Visibility == Visibility.Public && e.Text.Contains("Mage") && e.Kind != EventKind.CampChosen);
+            Assert.DoesNotContain(r.Events, e => e.Visibility == Visibility.Public && e.Text.Contains("Mage") && e.Kind != EventKind.CampChosen && e.Kind != EventKind.IntentSet && e.Kind != EventKind.CombatStarted);
             Assert.Contains(r.Events, e => e.Visibility == Visibility.Public && e.Text == "Au camp : 3 Repos, 1 Forge.");
         }
 
@@ -162,6 +170,94 @@ namespace Deck.Rules.Tests
             Assert.Equal(0, c.Card("contre_sort+").Cost);
             Assert.Equal(12, c.Card("chien_de_guerre+").Creature.Hp);
             Assert.Equal(5, c.Card("brassard+").Ability.Effects[0].Amount);
+        }
+
+        [Fact]
+        public void RewardCanUpgradeOneOfTheFourCards()
+        {
+            Run run = NewRun();
+            run.Start();
+            WinCurrentCombat(run);
+            Assert.False(run.ChooseRewardUpgrade(0, "fracas").Ok);
+            Assert.True(run.ChooseRewardUpgrade(0, "defi").Ok);
+            Assert.Contains("defi+", run.HeroOf(0).Deck);
+            Assert.Equal(4, run.HeroOf(0).Deck.Count);
+            Assert.False(run.ChooseRewardUpgrade(0, "taille").Ok);
+        }
+
+        [Fact]
+        public void TheChapterMapOffersAForkBetweenCombatAndEvent()
+        {
+            Run run = NewRun();
+            run.Start();
+            Assert.Contains(run.Log, e => e.Kind == EventKind.MapRevealed);
+            WinCurrentCombat(run);
+            foreach (int p in run.RewardOffers.Keys.ToList()) run.ChooseReward(p, null);
+            Assert.Equal(RunPhase.PathChoice, run.Phase);
+            Assert.Equal(2, run.PathOptions.Count);
+            int ev = run.PathOptions.ToList().FindIndex(n => n.Def.Kind == NodeKind.Event);
+            Assert.True(ev >= 0);
+            Assert.False(run.ChoosePath(0, 5).Ok);
+            run.ChoosePath(0, ev);
+            run.ChoosePath(1, ev);
+            run.ChoosePath(2, 1 - ev);
+            Assert.False(run.ChoosePath(2, ev).Ok);
+            Result r = run.ChoosePath(3, ev);
+            Assert.Contains(r.Events, e => e.Kind == EventKind.PathChosen);
+            Assert.Equal(RunPhase.Event, run.Phase);
+            Assert.NotNull(run.CurrentEvent);
+        }
+
+        [Fact]
+        public void EventOptionsResolveOncePerPlayerThenTheRunMovesOn()
+        {
+            Catalog catalog = PrototypeContent.Build();
+            catalog.Events.Clear();
+            catalog.Add(new EventDef
+            {
+                Id = "test", Title = "Test", Text = "Un test.",
+                Options = new List<EventOption>
+                {
+                    new EventOption { Label = "Soin", Text = "+5 PV", Success = { RunEffect.Of(RunEffectKind.Heal, 5) }, SuccessText = "Ça va mieux" },
+                    new EventOption { Label = "Force", Text = "+3 PV max", Success = { RunEffect.Of(RunEffectKind.GainMaxHp, 3) }, SuccessText = "Plus fort" },
+                    new EventOption { Label = "Poison", Text = "secret", TraitorOnly = true, Success = { RunEffect.Of(RunEffectKind.EveryoneLosesHp, 2) }, PublicText = "Quelqu'un a triché." }
+                }
+            });
+            var setups = Enumerable.Range(0, 4).Select(p => new PlayerSetup { PlayerId = p, ClassId = Classes[p] });
+            var run = new Run(catalog, 1, setups);
+            run.Start();
+            WinCurrentCombat(run);
+            foreach (int p in run.RewardOffers.Keys.ToList()) run.ChooseReward(p, null);
+            int ev = run.PathOptions.ToList().FindIndex(n => n.Def.Kind == NodeKind.Event);
+            foreach (HeroState h in run.Heroes) run.ChoosePath(h.PlayerId, ev);
+            Assert.Equal(RunPhase.Event, run.Phase);
+            run.HeroOf(0).Hp = 10;
+            Assert.False(run.ChooseEventOption(0, 2).Ok);
+            Assert.True(run.ChooseEventOption(0, 0).Ok);
+            Assert.False(run.ChooseEventOption(0, 1).Ok);
+            int maxHp = run.HeroOf(1).MaxHp;
+            run.ChooseEventOption(1, 1);
+            run.ChooseEventOption(2, 0);
+            Result r = run.ChooseEventOption(3, 0);
+            Assert.Contains(r.Events, e => e.Kind == EventKind.EventResolved);
+            Assert.Equal(15, run.HeroOf(0).Hp);
+            Assert.Equal(maxHp + 3, run.HeroOf(1).MaxHp);
+            Assert.Equal(RunPhase.Camp, run.Phase);
+        }
+
+        [Fact]
+        public void ForgeCanBurnACurse()
+        {
+            Run run = NewRun();
+            run.Start();
+            run.HeroOf(3).Deck.Add("doute");
+            WinCurrentCombat(run); SkipRewards(run);
+            WinCurrentCombat(run); SkipRewards(run);
+            Assert.Equal(RunPhase.Camp, run.Phase);
+            Assert.True(run.ChooseCamp(3, CampChoice.Forge, "doute").Ok);
+            foreach (HeroState h in run.Heroes.Where(h => h.PlayerId != 3)) run.ChooseCamp(h.PlayerId, CampChoice.Repos);
+            Assert.DoesNotContain("doute", run.HeroOf(3).Deck);
+            Assert.Equal(4, run.HeroOf(3).Deck.Count);
         }
 
         [Fact]

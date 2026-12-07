@@ -29,9 +29,21 @@ namespace Deck.Rules
                     break;
                 case RunPhase.Reward:
                     foreach (int playerId in run.RewardOffers.Keys.ToList())
+                        RunBot.PickReward(run, playerId, rng, (p, c, r) => game.ChooseReward(p, c, r), (p, c) => game.ChooseRewardUpgrade(p, c));
+                    break;
+                case RunPhase.PathChoice:
+                    foreach (HeroState hero in run.Heroes.ToList())
                     {
-                        List<string> offer = run.RewardOffers[playerId];
-                        game.ChooseReward(playerId, offer.Count == 0 ? null : rng.Pick(offer));
+                        if (run.Phase != RunPhase.PathChoice || run.PathVotes.ContainsKey(hero.PlayerId)) continue;
+                        game.ChoosePath(hero.PlayerId, rng.Next(run.PathOptions.Count));
+                    }
+                    break;
+                case RunPhase.Event:
+                    foreach (HeroState hero in run.Heroes.ToList())
+                    {
+                        if (run.Phase != RunPhase.Event || run.EventPicks.ContainsKey(hero.PlayerId)) continue;
+                        bool sabotage = game.IsTraitor(hero.PlayerId) && rng.Next(100) < TraitorDefilePercent;
+                        game.ChooseEventOption(hero.PlayerId, RunBot.PickEventOption(run, hero, rng, sabotage));
                     }
                     break;
                 case RunPhase.Camp:

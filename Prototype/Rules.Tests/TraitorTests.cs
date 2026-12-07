@@ -37,6 +37,11 @@ namespace Deck.Rules.Tests
         private static void SkipRewards(Game g)
         {
             foreach (int p in g.Run.RewardOffers.Keys.ToList()) g.ChooseReward(p, null);
+            if (g.Run.Phase == RunPhase.PathChoice)
+            {
+                int combat = g.Run.PathOptions.ToList().FindIndex(n => n.Def.Kind == NodeKind.Combat);
+                foreach (HeroState h in g.Run.Heroes) g.ChoosePath(h.PlayerId, combat);
+            }
         }
 
         private static void ReachVote(Game g, CampChoice traitorCamp = CampChoice.Repos)
@@ -102,16 +107,17 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void MaleficeAddsCurseThatStaysInDeck()
+        public void MaleficeCurseLastsOnlyForTheCombat()
         {
             Game g = NewGame(1);
             Hero mage = C(g).HeroOf(3);
             foreach (Hero h in C(g).Heroes) h.Hp = 999;
             g.UsePower(1, ShadowKind.Malefice, mage.Id);
             g.ForceEndPlayerTurn();
-            Assert.Single(mage.AddedToDeck);
+            Assert.Equal(1, mage.CursesReceived);
+            Assert.Contains(mage.Hand, c => c.Def.Type == CardType.Curse);
             WinCombat(g);
-            Assert.Equal(10, g.Run.HeroOf(3).Deck.Count);
+            Assert.Equal(4, g.Run.HeroOf(3).Deck.Count);
         }
 
         [Fact]

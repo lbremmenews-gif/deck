@@ -133,9 +133,9 @@ namespace Deck.Rules
                     {
                         string curseId = _catalog.CurseIds[_rng.Next(_catalog.CurseIds.Count)];
                         cursed.DrawPile.Insert(_rng.Next(cursed.DrawPile.Count + 1), NewCard(curseId));
-                        cursed.AddedToDeck.Add(curseId);
+                        cursed.CursesReceived++;
                         action.Outcome = _catalog.Card(curseId).Name + " dans le deck de " + target.Name;
-                        Emit(EventKind.ShadowStruck, -1, target.Id, 0, "Une ombre glisse une malédiction dans le deck de " + target.Name + ".");
+                        Emit(EventKind.ShadowStruck, -1, target.Id, 0, "Une ombre glisse une malédiction dans le deck de " + target.Name + " pour ce combat.");
                     }
                     break;
                 case ShadowKind.Siphon:

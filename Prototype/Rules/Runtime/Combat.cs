@@ -216,7 +216,7 @@ namespace Deck.Rules
                 if (hero.Downed) continue;
                 hero.Energy = System.Math.Max(0, EnergyPerTurn - hero.EnergyPenalty);
                 hero.EnergyPenalty = 0;
-                Draw(hero, HandSize);
+                Draw(hero, _catalog.FixedHand ? hero.DrawPile.Count + hero.DiscardPile.Count : HandSize);
             }
             foreach (Unit unit in AllUnits)
                 foreach (Attachment attachment in unit.Attachments) attachment.UsedThisTurn = false;
@@ -449,7 +449,7 @@ namespace Deck.Rules
                     }
                     break;
                 case EffectKind.Draw:
-                    if (target is Hero drawer) Draw(drawer, effect.Amount);
+                    if (target is Hero drawer) Draw(drawer, effect.Amount, !_catalog.FixedHand);
                     break;
                 case EffectKind.SpellDiscount:
                     if (target is Hero discounted) discounted.SpellDiscount = effect.Amount;
@@ -532,13 +532,13 @@ namespace Deck.Rules
             }
         }
 
-        private void Draw(Hero hero, int count)
+        private void Draw(Hero hero, int count, bool reshuffle = true)
         {
             for (int i = 0; i < count; i++)
             {
                 if (hero.DrawPile.Count == 0)
                 {
-                    if (hero.DiscardPile.Count == 0) return;
+                    if (hero.DiscardPile.Count == 0 || !reshuffle) return;
                     hero.DrawPile.AddRange(hero.DiscardPile);
                     hero.DiscardPile.Clear();
                     _rng.Shuffle(hero.DrawPile);

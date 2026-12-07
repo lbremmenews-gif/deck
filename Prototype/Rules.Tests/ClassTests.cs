@@ -46,17 +46,15 @@ namespace Deck.Rules.Tests
         [InlineData("bouffon", 40)]
         [InlineData("pretre", 40)]
         [InlineData("mage", 40)]
-        public void EveryClassHasNineCardsCoveringFourTypes(string classId, int hp)
+        public void EveryClassHasFourDifferentCardsAndAFullRewardPool(string classId, int hp)
         {
             Catalog catalog = PrototypeContent.Build();
             ClassDef cls = catalog.Classes[classId];
             Assert.Equal(hp, cls.MaxHp);
-            Assert.Equal(9, cls.StarterDeck.Count);
-            var types = cls.StarterDeck.Select(id => catalog.Cards[id].Type).Distinct().ToList();
-            Assert.Contains(CardType.Spell, types);
-            Assert.Contains(CardType.Creature, types);
-            Assert.Contains(CardType.Equipment, types);
-            Assert.Contains(CardType.Reaction, types);
+            Assert.Equal(4, cls.StarterDeck.Count);
+            Assert.Equal(4, cls.StarterDeck.Distinct().Count());
+            Assert.True(catalog.RewardPools[classId].Count >= 8);
+            Assert.DoesNotContain(catalog.RewardPools[classId], id => cls.StarterDeck.Contains(id));
         }
 
         [Fact]

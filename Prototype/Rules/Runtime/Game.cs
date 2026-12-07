@@ -27,6 +27,7 @@ namespace Deck.Rules
         private readonly HashSet<string> _completed = new HashSet<string>();
         private readonly List<int> _powersPerCombat = new List<int>();
         private readonly Dictionary<int, int> _healing = new Dictionary<int, int>();
+        private readonly Dictionary<int, int> _curses = new Dictionary<int, int>();
         private readonly Dictionary<int, CampPick> _lastCamp = new Dictionary<int, CampPick>();
         private bool _watchedThisChapter;
 
@@ -72,7 +73,13 @@ namespace Deck.Rules
 
         public Result ForceEndPlayerTurn() => AfterAction(Run.ForceEndPlayerTurn());
 
-        public Result ChooseReward(int playerId, string cardId) => Run.ChooseReward(playerId, cardId);
+        public Result ChooseReward(int playerId, string cardId, string replacedCardId = null) => Run.ChooseReward(playerId, cardId, replacedCardId);
+
+        public Result ChooseRewardUpgrade(int playerId, string deckCardId) => Run.ChooseRewardUpgrade(playerId, deckCardId);
+
+        public Result ChoosePath(int playerId, int optionIndex) => Run.ChoosePath(playerId, optionIndex);
+
+        public Result ChooseEventOption(int playerId, int optionIndex) => Run.ChooseEventOption(playerId, optionIndex);
 
         public Result ChooseCamp(int playerId, CampChoice choice, string forgeCardId = null) => Run.ChooseCamp(playerId, choice, forgeCardId);
 
@@ -137,6 +144,7 @@ namespace Deck.Rules
             _completed.Clear();
             _powersPerCombat.Clear();
             _healing.Clear();
+            _curses.Clear();
             _watchedThisChapter = false;
             Votes.Clear();
             DrawObjectives();
@@ -163,7 +171,10 @@ namespace Deck.Rules
         {
             _powersPerCombat.Add(combat.ShadowHistory.Count(a => a.FromTraitor));
             foreach (Hero hero in combat.Heroes)
+            {
                 _healing[hero.PlayerId] = (_healing.TryGetValue(hero.PlayerId, out int h) ? h : 0) + hero.HealingReceived;
+                _curses[hero.PlayerId] = (_curses.TryGetValue(hero.PlayerId, out int c) ? c : 0) + hero.CursesReceived;
+            }
             foreach (ShadowAction a in combat.ShadowHistory.Where(a => a.FromTraitor))
                 Report.Add("Chapitre " + (Run.ChapterIndex + 1) + ", combat " + _powersPerCombat.Count + ", tour " + a.Round + " : "
                            + NameOf(a.TraitorPlayerId) + " utilise " + Combat.PowerName(a.Kind) + " (" + a.Outcome + ").");
@@ -223,7 +234,7 @@ namespace Deck.Rules
                 int total = Run.Heroes.Sum(h => h.Hp);
                 int max = Run.Heroes.Sum(h => h.MaxHp);
                 if (total * 2 < max) Complete(ObjectiveKind.TeamUnderHalf);
-                if (Run.Heroes.Any(h => h.PlayerId != TraitorPlayerId && h.Deck.Count(id => _catalog.CurseIds.Contains(id)) >= 2)) Complete(ObjectiveKind.AllyTwoCurses);
+                if (_curses.Any(kv => kv.Key != TraitorPlayerId && kv.Value >= 2)) Complete(ObjectiveKind.AllyTwoCurses);
                 if (!_watchedThisChapter) Complete(ObjectiveKind.NobodyWatches);
                 int traitorHealing = _healing.TryGetValue(TraitorPlayerId, out int th) ? th : 0;
                 if (traitorHealing > 0 && _healing.Where(kv => kv.Key != TraitorPlayerId).All(kv => kv.Value < traitorHealing)) Complete(ObjectiveKind.TraitorMostHealed);

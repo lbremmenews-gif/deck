@@ -44,6 +44,7 @@ namespace Deck.Rules
         public int EnergyPenalty;
         public bool Fumble;
         public int HealingReceived;
+        public int CursesReceived;
         public readonly List<CardInstance> DrawPile = new List<CardInstance>();
         public readonly List<CardInstance> Hand = new List<CardInstance>();
         public readonly List<CardInstance> DiscardPile = new List<CardInstance>();
