@@ -29,6 +29,15 @@ namespace Deck.Rules.Arcana
             }
         }
 
+        /// Un seul pas pour un seul héros (table remplie par des robots, un siège à la fois) : joue sa meilleure carte.
+        /// Faux s'il n'a plus rien d'utile à jouer : à l'appelant de terminer son tour.
+        public static bool PlayOne(ArcanaCombat k, int heroId, BotStyle st, Rng rng)
+        {
+            HeroUnit h = k.Heroes.FirstOrDefault(x => x.Id == heroId);
+            if (h == null || k.Over || !h.Alive || h.Ended) return false;
+            return PlayBest(k, h, st, rng, null);
+        }
+
         private static int Priority(string cls)
         {
             switch (cls)

@@ -112,6 +112,8 @@ namespace Deck.Authority
         public AuthorityUpdate BotStep(int seat)
         {
             if (_game.Phase == FlowPhase.Over) return null;
+            // en combat et aux souvenirs : le joueur automatique du fil combat (plus fort) ; ailleurs : FlowBot
+            if (_game.BotStep(seat, _botRng)) return Split(true, null, seat);
             FlowView v = _game.ViewFor(seat);
             FlowIntent it = FlowBot.Act(v, _botRng);
             if (it == null) return null;
