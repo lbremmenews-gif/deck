@@ -55,3 +55,25 @@ Couleurs : encre `#15131a`, crème `#efe4c8`, rouge `#c2412b`, vert `#4f7d55`, b
 - Chapitres (validés par Loïc le 7 décembre) : L'Échelle, Le Firmament, Le Jardin, La Mer de Verre, La Cité aux Douze Portes, Salem ; prototype = L'Échelle puis Salem. Chaque chapitre cache une zone secrète (étape sombre hors du chemin, reliée par des tirets, picto pyramide et œil) : voir `maquette_carte.png`. Noms et textes définitifs : fil lore.
 - Demande de Loïc : chaque carte de chapitre a un décor en rapport avec le lieu, un peu animé comme les cartes. Pour L'Échelle : `mapBackdrop` dans `ui.js` (page lignée, grande échelle qui sort par le haut, petits anges qui grimpent un barreau à la fois, nuages qui glissent, blés qui ondulent, chaussures sur les barreaux), le tout en trait fin peu contrasté derrière les étapes, à 12 images par seconde. `outils/mapvideo.js` en fait une vidéo.
 - Demande de Loïc pour tous les décors : un peu animés, avec des détails dérangeants et des clins d'œil complotistes. Dans la carte de L'Échelle : une main immense tient le haut de l'échelle et pianote, une chaussure tombe de là-haut, un œil s'ouvre dans un nuage et dans les blés, une roue d'yeux plane comme une soucoupe et aspire un épi, un ange passe en laissant deux traînées, et la ficelle rouge du Complotiste relie des punaises avec ses notes à l'encre rouge. Jamais les mots humain, homme, femme ou gens dans ces notes.
+
+## Carole Hotel et écran de vote (7 décembre)
+
+Maquettes : `ArtDirection/ecrans-hotel-vote/maquette_hotel.png`, `maquette_tribunal.png`, `maquette_evenement.png` (source : `ui.js`, `drawHotelMock` et `drawVoteMock` ; outil `mockshot2.js`). Pièces : `hotelkit.js` vers `Art/UI` et `Art/Decors`. Principe : plus de listes de boutons, on touche des cartes et des objets. Repères sur une scène de 1920 x 1080, origine en haut à gauche, (centre x, centre y, largeur, hauteur) sauf mention.
+
+Carole Hotel (fond `Art/Decors/fond_hotel.png`) :
+- enseigne `hotel_enseigne` (980, 121, 560 x 130), pendue sous le bandeau ;
+- la Taupe : planche `flip_taupe`, boucle de repos (243, 462, 318 x 497), penchée de 1 degré ; dessous, cadre crème (245, 789, 370 x 98) avec sa phrase et « +N PV » en vert ;
+- la sonnette = bouton « prêt » : `hotel_sonnette` (245, 930, 240 x 140), mot PRÊT dessus ; une fois sonnée : `hotel_sonnette_sonnee` ;
+- au centre : `ruban_titre` (868, 246, 780 x 84) « UNE AMÉLIORATION OFFERTE » ; le deck du joueur en une rangée de vraies cartes (largeur 124, pas de 66 px à partir de x 508, y 322 ; resserrer le pas si plus de 10 cartes, deux rangées au-delà de 20) ; la carte touchée se soulève avec `carte_surbrillance` ; dessous, « avant » (688, 701, 196 x 306), une flèche, « après » (1052, 701, 196 x 306) ; bouton jaune AMÉLIORER (870, 960, 260 x 60) ;
+- à droite : le Colporteur `flip_colporteur` (1702, 410, 264 x 412) ; « LE COMPTOIR » (1415, 238, 250 x 48) ; cartes à vendre largeur 122 en (1351, 387), (1483, 387), (1351, 635), chacune avec `etiquette_prix_ok` ou `etiquette_prix_grise` 22 px sous la carte ; mentions = `tampon_mention` en (1500, 700) et (1650, 700) avec le nom en rouge, étiquette en (·, 792) ; « oublier une carte » = `corbeille` (1800, 701), étiquette (1800, 792) ;
+- en bas à droite : les autres joueurs, `pastille_attente` ou `pastille_pret` + nom, tous les 215 px à partir de x 1270, y 968.
+
+Vote (événement à noms et tribunal ; fond `Art/Decors/fond_vote.png`) :
+- `ruban_vocal` (960, 126, 500 x 80) : « VOCAL OUVERT » et le temps restant, seulement quand le vocal est ouvert ;
+- à gauche, la carte du lieu (261, 464, 330 x 516) : la Taupe au tribunal, `evenement_guichet` au guichet, sinon une carte crème avec le titre ;
+- `panneau_texte` (1155, 275, 1400 x 160) : la question en 30 px, la consigne en 20 px gris ;
+- les quatre joueurs sont leurs cartes animées (largeur 210, hauteur 328, centres x 625, 895, 1165, 1435, centre y 562) ; dessous « toi », « a voté » (vert, avec `pastille_pret` au coin), « réfléchit » ;
+- on vote en posant son `bulletin` (180 x 124, suit la souris, penché de 7 degrés) sur une carte : cadre jaune autour de la carte choisie ;
+- ne nommer personne : `fente` (1726, 560, 264 x 284), « FICHE BLANCHE » au tribunal, « RIEN À DÉCLARER » ailleurs ;
+- en bas : « Bulletins : n / 4 » (960, 900) et quatre `bulletin_petit_pose` ou `bulletin_petit_attente` (880 + 54 i, 962).
+- Événements à choix sans nom : mêmes fond, carte du lieu et panneau ; chaque choix est une grande fiche crème (largeur 380, hauteur 300) posée sur la table, avec titre, une ligne d'effet et les bulletins déjà posés dessus si le vote est public.

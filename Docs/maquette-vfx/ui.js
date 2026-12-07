@@ -550,6 +550,122 @@
   }
   window.inkUI.combatDecor = combatDecor;
 
+  // ---------- maquettes : Carole Hotel et écran de vote (événement, tribunal) ----------
+  // Même principe que le combat : on ne clique pas sur des listes, on clique sur des cartes et des objets.
+  function bannerMock(ctx, r, left, mid) {
+    K.shape(ctx, r, [[-10, -10], [1930, -10], [1930, 74], [-10, 74]], CREAM, 6);
+    text(ctx, left, 40, 36, 24, { align: 'left', spacing: 3 }); text(ctx, mid, 760, 36, 20, { plain: 1, spacing: 2 });
+    glyph(ctx, 'oeil', 1010, 34, 0.5, 133); window.inkUI.hpBar(ctx, 1046, 22, 190, 26, 0.3, 'DÎME  10', 135);
+    K.blob(ctx, r, 1286, 36, 15, 15, YELLOW, 4); text(ctx, '15 PIÈCES', 1312, 37, 20, { align: 'left', spacing: 2 });
+    ['CARTE', 'DECK', 'MENU'].forEach((l, i) => { const x = 1560 + i * 118; K.shape(ctx, r, [[x, 14], [x + 104, 14], [x + 104, 58], [x, 58]], i === 0 ? YELLOW : CREAM, 4); text(ctx, l, x + 52, 37, 18, { spacing: 2 }); });
+  }
+  function putCard(ctx, name, x, y, w, rot, mode, tl) {
+    const one = document.createElement('canvas'); one.width = 512; one.height = 800; window.drawCard(name, one.getContext('2d'), mode || 'idle', 0.3, tl || 0, 0);
+    const h = w * 800 / 512; ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(rot || 0); ctx.globalAlpha = 0.25; ctx.fillStyle = INK; ctx.fillRect(-w / 2 + 8, -h / 2 + 10, w, h); ctx.globalAlpha = 1; ctx.drawImage(one, -w / 2, -h / 2, w, h); ctx.restore(); return h;
+  }
+  function putFace(ctx, d, x, y, w, rot, seed, hi) {
+    const face = document.createElement('canvas'); face.width = 384; face.height = 600; window.inkUI.cardFace(face.getContext('2d'), d, seed);
+    const h = w * 600 / 384; ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(rot || 0);
+    if (hi) K.shape(ctx, K.rnd(141), [[-w / 2 - 10, -h / 2 - 10], [w / 2 + 10, -h / 2 - 10], [w / 2 + 10, h / 2 + 10], [-w / 2 - 10, h / 2 + 10]], YELLOW, 5);
+    ctx.globalAlpha = 0.22; ctx.fillStyle = INK; ctx.fillRect(-w / 2 + 6, -h / 2 + 8, w, h); ctx.globalAlpha = 1; ctx.drawImage(face, -w / 2, -h / 2, w, h); ctx.restore(); return h;
+  }
+  function priceTag(ctx, r, x, y, price, ok) {
+    K.shape(ctx, r, [[x - 46, y - 18], [x + 34, y - 18], [x + 50, y], [x + 34, y + 18], [x - 46, y + 18]], ok ? YELLOW : '#cfc4a8', 4); K.blob(ctx, r, x + 34, y, 4, 4, INK, 0);
+    text(ctx, String(price), x - 8, y + 1, 22, { color: ok ? INK : '#6f6559' });
+  }
+
+  window.drawHotelMock = function (ctx, paperImg) {
+    const r = K.rnd(511);
+    if (paperImg) ctx.drawImage(paperImg, 0, 0, 1920, 1080);
+    // le hall : un papier peint à rayures pâles, une plinthe, la moquette
+    ctx.save(); ctx.globalAlpha = 0.07; for (let x = 30; x < 1920; x += 70) K.line(ctx, r, [[x, 80], [x + 4, 800]], 14, RED, 2); ctx.restore();
+    ctx.save(); ctx.globalAlpha = 0.5; K.shape(ctx, r, [[-10, 806], [1930, 800], [1930, 1090], [-10, 1090]], '#b9ac8f', 5); K.hatch(ctx, r, 40, 900, 1880, 910, 40, 30, 0.5); ctx.restore();
+    bannerMock(ctx, r, 'CHAPITRE 3  ·  LE JARDIN', 'CAROLE HOTEL');
+    // l'enseigne : une lettre ne s'allume plus
+    K.line(ctx, r, [[760, 74], [760, 110]], 3, INK, 0.5); K.line(ctx, r, [[1160, 74], [1160, 110]], 3, INK, 0.5);
+    K.shape(ctx, r, [[700, 108], [1220, 108], [1220, 186], [700, 186]], CREAM, 6);
+    'CAROLE HOTEL'.split('').forEach((ch, i) => text(ctx, ch, 744 + i * 39.5, 148, 40, { color: i === 4 ? '#c9bea2' : INK }));
+    // à gauche : la Taupe, à la réception
+    putCard(ctx, 'taupe', 84, 214, 318, -0.02);
+    K.shape(ctx, r, [[60, 740], [430, 740], [430, 838], [60, 838]], CREAM, 4);
+    text(ctx, '« Tu as dormi. »', 245, 770, 23, { plain: 1 }); text(ctx, '+21 PV', 245, 808, 30, { color: GREEN });
+    // la sonnette : c'est le bouton « prêt »
+    K.blob(ctx, r, 245, 968, 96, 20, INK, 0); K.shape(ctx, r, [[165, 962], [176, 918], [214, 892], [276, 892], [314, 918], [325, 962]], YELLOW, 6); K.blob(ctx, r, 245, 886, 12, 10, RED, 4);
+    text(ctx, 'PRÊT', 245, 940, 30, { spacing: 5 }); text(ctx, 'sonne quand tu as fini', 245, 1010, 18, { plain: 1 });
+    // au centre : ton deck, à plat sur le comptoir. On choisit la carte à améliorer.
+    K.shape(ctx, r, [[500, 214], [1236, 214], [1206, 246], [1236, 278], [500, 278], [530, 246]], CREAM, 5);
+    text(ctx, 'UNE AMÉLIORATION OFFERTE', 868, 238, 24, { spacing: 4 }); text(ctx, 'Touche une carte de ton deck', 868, 264, 16, { plain: 1 });
+    const deck = [
+      { cls: 'rat', cost: 1, title: 'Pickpocket', type: 'Attaque', glyph: 'main', text: '6 dégâts.' }, { cls: 'rat', cost: 1, title: 'Pickpocket', type: 'Attaque', glyph: 'main', text: '6 dégâts.' },
+      { cls: 'rat', cost: 1, title: 'Esquive', type: 'Parade', glyph: 'bouclier', text: '5 Armure.' }, { cls: 'rat', cost: 1, title: 'Esquive', type: 'Parade', glyph: 'bouclier', text: '5 Armure.' },
+      { cls: 'rat', cost: 0, title: 'Babiole', type: 'Attaque', glyph: 'epee', text: '4 dégâts. Mue.' }, { cls: 'rat', cost: 1, title: 'Croc-en-jambe', type: 'Attaque', glyph: 'croc', text: '6 dégâts. La cible perd 2 de force.' },
+      { cls: 'rat', cost: 2, title: 'Pétard', type: 'Ruse', glyph: 'flamme', text: '7 dégâts à TOUS les ennemis.' }, { cls: 'rat', cost: 1, title: 'Esquive', type: 'Parade', glyph: 'bouclier', text: '5 Armure.' },
+      { cls: 'neutre', cost: 2, title: 'Vieille relique', type: 'Pouvoir', glyph: 'couronne', text: 'Au début de ton tour, 2 Armure.' }, { cls: 'rat', cost: 1, title: 'Pickpocket', type: 'Attaque', glyph: 'main', text: '6 dégâts.' },
+    ];
+    deck.forEach((d, i) => { if (i !== 6) putFace(ctx, d, 508 + i * 66, 322, 124, (i - 4.5) * 0.012, 20 + i); });
+    putFace(ctx, deck[6], 508 + 6 * 66, 302, 124, 0, 26, true);
+    // la carte touchée, en grand, et ce qu'elle devient
+    putFace(ctx, deck[6], 590, 548, 196, -0.02, 26);
+    K.line(ctx, r, [[812, 700], [900, 700]], 7, INK, 1); K.shape(ctx, r, [[896, 680], [930, 700], [896, 720]], INK, 0);
+    putFace(ctx, { cls: 'rat', cost: 2, title: 'Pétard +', type: 'Ruse', glyph: 'flamme', text: '10 dégâts à TOUS les ennemis.' }, 954, 548, 196, 0.02, 27);
+    text(ctx, 'avant', 688, 884, 18, { plain: 1 }); text(ctx, 'après', 1052, 884, 18, { plain: 1, color: RED });
+    K.shape(ctx, r, [[740, 930], [1000, 930], [1000, 990], [740, 990]], YELLOW, 5); text(ctx, 'AMÉLIORER', 870, 961, 24, { spacing: 3 });
+    // à droite : le Colporteur derrière sa vitre, et ce qu'il vend, posé sur le comptoir avec une étiquette
+    putCard(ctx, 'colporteur', 1570, 204, 264, 0.02);
+    K.shape(ctx, r, [[1290, 214], [1540, 214], [1540, 262], [1290, 262]], CREAM, 5); text(ctx, 'LE COMPTOIR', 1415, 239, 22, { spacing: 4 });
+    const shop = [
+      [{ cls: 'rat', cost: 1, title: 'Babioles aiguisées', type: 'Pouvoir', glyph: 'epee', text: 'Tes Babioles font 3 dégâts de plus.' }, 55, false],
+      [{ cls: 'rat', cost: 2, title: 'Pétard', type: 'Ruse', glyph: 'flamme', text: '7 dégâts à TOUS les ennemis.' }, 30, false],
+      [{ cls: 'rat', cost: 1, title: 'Poignée de babioles', type: 'Ruse', glyph: 'main', text: 'Ajoute 3 Babioles à ta main. Mue.' }, 30, false],
+    ];
+    shop.forEach((s, i) => { const x = 1290 + i * 96 - (i === 0 ? 0 : 0), y = 290 + i * 26; if (i < 2) { putFace(ctx, s[0], 1290 + i * 132, 292, 122, (i - 0.5) * 0.03, 30 + i); priceTag(ctx, r, 1351 + i * 132, 500, s[1], s[1] <= 15); } });
+    putFace(ctx, shop[2][0], 1290, 540, 122, -0.02, 33); priceTag(ctx, r, 1351, 748, 30, false);
+    // les mentions : deux tampons encreurs
+    [['MARQUÉE', 45, 1500], ['VORACE', 45, 1650]].forEach((m, i) => { K.blob(ctx, r, m[2], 700, 64, 64, CREAM, 5); K.ring(ctx, r, m[2], 700, 56, 56, 50, 50, RED, 2); text(ctx, 'mention', m[2], 682, 14, { plain: 1, color: RED }); text(ctx, m[0], m[2], 706, 15, { color: RED }); priceTag(ctx, r, m[2], 792, m[1], false); });
+    // oublier une carte : la corbeille
+    K.shape(ctx, r, [[1752, 650], [1848, 650], [1836, 752], [1764, 752]], '#cfc4a8', 5); text(ctx, 'OUBLIER', 1800, 690, 13, {}); text(ctx, 'une carte', 1800, 714, 13, { plain: 1 }); priceTag(ctx, r, 1800, 792, 40, false);
+    text(ctx, 'Étiquette grise : il te manque des pièces.', 1575, 850, 17, { plain: 1 });
+    // les autres : leur clé est encore au tableau tant qu'ils n'ont pas fini
+    ['LE CRAPAUD', 'LE HIBOU', 'LE SERPENT'].forEach((n, i) => { const x = 1270 + i * 215; K.blob(ctx, K.rnd(520 + i), x, 968, 16, 16, i === 1 ? GREEN : CREAM, 5); if (i === 1) K.line(ctx, r, [[x - 8, 968], [x - 2, 975], [x + 8, 959]], 4, CREAM, 0.5); text(ctx, n, x + 28, 969, 17, { align: 'left', spacing: 2 }); });
+  };
+
+  // Vote : on ne lit pas une liste de noms, on pose son bulletin sur la carte d'un joueur.
+  // mode 'tribunal' : la salle du petit-déjeuner, la fiche glissée sous la porte ; mode 'evenement' : un guichet.
+  window.drawVoteMock = function (ctx, paperImg, mode) {
+    const r = K.rnd(531), trib = mode === 'tribunal';
+    if (paperImg) ctx.drawImage(paperImg, 0, 0, 1920, 1080);
+    ctx.save(); ctx.globalAlpha = 0.5; K.shape(ctx, r, [[-10, 846], [1930, 840], [1930, 1090], [-10, 1090]], '#b9ac8f', 5); ctx.restore();
+    bannerMock(ctx, r, 'CHAPITRE 3  ·  LE JARDIN', trib ? 'LE TRIBUNAL' : 'LE GUICHET');
+    // le vocal : un ruban rouge et une bougie qui fond
+    K.shape(ctx, r, [[730, 96], [1190, 96], [1168, 126], [1190, 156], [730, 156], [752, 126]], RED, 5); text(ctx, 'VOCAL OUVERT', 930, 127, 24, { color: CREAM, spacing: 4 }); text(ctx, '0:29', 1120, 127, 24, { color: CREAM });
+    // la scène de l'événement : une grande carte à gauche
+    if (trib) { putCard(ctx, 'taupe', 96, 206, 330, -0.02); }
+    else {
+      K.shape(ctx, r, [[96, 206], [426, 206], [426, 722], [96, 722]], CREAM, 7); K.shape(ctx, r, [[112, 222], [410, 222], [410, 706], [112, 706]], null, 3);
+      K.shape(ctx, r, [[150, 300], [372, 300], [372, 520], [150, 520]], '#45424d', 6); K.shape(ctx, r, [[150, 520], [372, 520], [384, 548], [138, 548]], YELLOW, 5);
+      K.almond(ctx, r, 261, 404, 50, 30, RED, 0, 1, 1); text(ctx, 'PRENEZ UN NUMÉRO', 261, 262, 20, { spacing: 2 }); K.shape(ctx, r, [[226, 572], [296, 572], [296, 640], [226, 640]], CREAM, 4); text(ctx, '81', 261, 607, 30, { color: RED });
+      text(ctx, 'LE GUICHET', 261, 676, 24, { spacing: 4 });
+    }
+    // le texte, à côté, court
+    K.shape(ctx, r, [[470, 206], [1840, 206], [1840, 344], [470, 344]], CREAM, 5);
+    text(ctx, trib ? 'Qui Melchisédech habite-t-il ?' : 'Un formulaire sur la tablette : « Y a-t-il un prêtre parmi vous ? Si oui, lequel ? »', 1155, 250, trib ? 30 : 25, { plain: 1 });
+    text(ctx, trib ? 'Glisse ta fiche sous la porte : pose-la sur un nom, ou rends-la blanche. Le vote est secret.' : 'Pose ton bulletin sur un nom, en secret, ou n\'écris rien.', 1155, 302, 20, { plain: 1, color: '#6f6559' });
+    // les joueurs : leurs cartes, debout. On vote en posant son bulletin dessus.
+    const names = [['rat', 'LE RAT', 'toi'], ['crapaud', 'LE CRAPAUD', 'a voté'], ['hibou', 'LE HIBOU', 'a voté'], ['serpent', 'LE SERPENT', 'réfléchit']];
+    names.forEach((n, i) => { const x = 520 + i * 270, w = 210, sel = i === 2, me = i === 0;
+      if (sel) K.shape(ctx, K.rnd(540), [[x - 12, 386], [x + w + 12, 386], [x + w + 12, 386 + w * 800 / 512 + 24], [x - 12, 386 + w * 800 / 512 + 24]], YELLOW, 6);
+      ctx.save(); if (me && trib) ctx.globalAlpha = 0.45; putCard(ctx, n[0], x, 398, w, (i - 1.5) * 0.012); ctx.restore();
+      text(ctx, n[2], x + w / 2, 760, 18, { plain: 1, color: n[2] === 'a voté' ? GREEN : '#6f6559' });
+      if (n[2] === 'a voté') { K.blob(ctx, K.rnd(545 + i), x + w - 6, 404, 17, 17, GREEN, 5); K.line(ctx, r, [[x + w - 14, 404], [x + w - 8, 411], [x + w + 2, 395]], 4, CREAM, 0.5); } });
+    // mon bulletin, que je tiens : il suit la souris et se pose sur la carte choisie
+    ctx.save(); ctx.translate(1168, 598); ctx.rotate(-0.12); K.shape(ctx, r, [[-78, -50], [78, -50], [78, 50], [-78, 50]], CREAM, 5); text(ctx, trib ? 'thé ou café ?' : 'N° 81', 0, -24, 16, { plain: 1 }); K.line(ctx, r, [[-60, -6], [60, -6]], 2, INK, 0.5); text(ctx, trib ? 'Qui ?' : 'Lequel ?', -30, 18, 18, { plain: 1, color: RED }); K.line(ctx, r, [[2, 28], [62, 28]], 2, RED, 0.5); ctx.restore();
+    // ne rien écrire : la fente, ou la porte
+    K.shape(ctx, r, [[1606, 430], [1846, 430], [1846, 690], [1606, 690]], '#cfc4a8', 6); K.shape(ctx, r, [[1650, 600], [1802, 600], [1802, 616], [1650, 616]], INK, 0);
+    text(ctx, trib ? 'FICHE BLANCHE' : 'RIEN À DÉCLARER', 1726, 500, 16, {}); text(ctx, trib ? 'tu n\'accuses personne' : 'tu n\'écris aucun nom', 1726, 536, 16, { plain: 1 });
+    // en bas : le compte des bulletins, sans les noms
+    text(ctx, 'Bulletins : 3 / 4', 960, 900, 24, {}); for (let i = 0; i < 4; i++) { ctx.save(); ctx.translate(880 + i * 54, 962); ctx.rotate((i - 1.5) * 0.08); K.shape(ctx, K.rnd(560 + i), [[-20, -14], [20, -14], [20, 14], [-20, 14]], i < 3 ? CREAM : '#cfc4a8', 3.5); ctx.restore(); }
+  };
+
   // ---------- maquette : carte du chapitre ----------
   window.drawMapMock = function (ctx, paperImg, time, place) {
     const CH = { echelle: ['1', 'L\'ÉCHELLE', 'LA FABRIQUE DE NUAGES'], firmament: ['2', 'LE FIRMAMENT', 'LE MUR DE GLACE'], jardin: ['3', 'LE JARDIN', 'AGARTHA'], mer: ['4', 'LA MER DE VERRE', 'LE TRIANGLE'], cite: ['5', 'LA CITÉ AUX DOUZE PORTES', 'LA TREIZIÈME PORTE'], salem: ['6', 'SALEM', 'LE HANGAR'] }[place || 'echelle'];
