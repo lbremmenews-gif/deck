@@ -1,0 +1,248 @@
+using System.Collections.Generic;
+using System.Text;
+using Deck.Authority;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using F = Deck.Rules.Flow;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// Barre du haut : fine et sombre, de petites icônes et des nombres, jamais de phrases ; la même sur tous les écrans de la partie.
+    /// Repères au pixel : Docs/maquette-vfx/README.md, section « Interface v2 ».
+    /// </summary>
+    public sealed partial class CombatScreen
+    {
+        private static readonly Color TopRed = UiKit.Hex(0xe8573f), TopGold = UiKit.Hex(0xe0ac35), TopMuted = UiKit.Hex(0xb9ac8f), TopTrack = UiKit.Hex(0x45424d);
+        private Image _signImg, _stepPicto;
+        private TextMeshProUGUI _hpTopT, _stepT, _deckCountT;
+        private RectTransform _mapIcon, _deckIcon, _others, _corrTrack;
+        private string _othersSig = "";
+
+        private void BuildBanner()
+        {
+            Image band = Img(_banner, "barre_haut_sombre", "Barre du haut");
+            PlaceTL(band.rectTransform, 0, 0, StageW, 76);
+            if (band.sprite == null) band.color = UiKit.Ink;
+
+            _signImg = Img(_banner, "signe_rat", "Ma classe");
+            Place(_signImg.rectTransform, 44, 32, 52, 52);
+            Image heart = Img(_banner, "picto_coeur", "Coeur");
+            Place(heart.rectTransform, 104, 32, 34, 34);
+            _hpTopT = Txt(_banner, "", 25, TopRed, true, TextAlignmentOptions.MidlineLeft, 1);
+            PlaceTL(_hpTopT.rectTransform, 128, 8, 120, 48);
+            Image coin = Img(_banner, "pastille_compte", "Pièce");
+            coin.color = TopGold;
+            Place(coin.rectTransform, 262, 32, 30, 30);
+            _goldT = Txt(_banner, "", 25, TopGold, true, TextAlignmentOptions.MidlineLeft, 1);
+            PlaceTL(_goldT.rectTransform, 286, 8, 70, 48);
+
+            // La Dîme : un œil, une petite jauge et le nombre.
+            Image dime = Img(_banner, "dime_fond", "Fond de la Dîme");
+            Place(dime.rectTransform, 501, 32, 290, 52);
+            Image eye = Img(_banner, "picto_oeil", "Œil de la Dîme");
+            Place(eye.rectTransform, 392, 32, 34, 34);
+            _corrTrack = UiKit.Rect("Jauge de la Dîme", _banner);
+            PlaceTL(_corrTrack, 424, 23, 150, 18);
+            Image track = Img(_corrTrack, "__aucun", "Fond"); track.sprite = null; track.color = TopTrack; UiKit.Stretch(track.rectTransform);
+            _corrFill = Img(_corrTrack, "__aucun", "Plein"); _corrFill.sprite = null; _corrFill.color = UiKit.Red;
+            SetDime(0f);
+            _corrT = Txt(_banner, "", 22, UiKit.Cream, true);
+            Place(_corrT.rectTransform, 608, 33, 60, 40);
+
+            // L'étape : son picto, son numéro, puis le chapitre en petites capitales.
+            _stepPicto = Img(_banner, "picto_epee", "Genre d'étape");
+            Place(_stepPicto.rectTransform, 700, 32, 34, 34);
+            _stepT = Txt(_banner, "", 25, UiKit.Cream, true);
+            Place(_stepT.rectTransform, 736, 33, 44, 40);
+            _chapterT = Txt(_banner, "", 19, TopMuted, true, TextAlignmentOptions.MidlineLeft, 9);
+            PlaceTL(_chapterT.rectTransform, 790, 10, 820, 44);
+            _chapterT.overflowMode = TextOverflowModes.Ellipsis;
+            _roundT = Txt(_banner, "", 1, UiKit.Cream);
+            _roundT.gameObject.SetActive(false);
+
+            // À droite : la carte (C) et le deck (D). Pas de bouton de menu : Échap.
+            Image map = Img(_banner, "icone_carte", "Carte (C)");
+            Place(map.rectTransform, 1784, 32, 60, 52);
+            MakeClickable(map, ShowMapPopup);
+            _mapIcon = map.rectTransform;
+            Image deck = Img(_banner, "icone_deck", "Deck (D)");
+            Place(deck.rectTransform, 1856, 30, 54, 56);
+            MakeClickable(deck, ShowDeckPopup);
+            _deckIcon = deck.rectTransform;
+            Image dc = Img(deck.transform, "pastille_compte", "Nombre de cartes");
+            dc.color = TopGold;
+            Local(dc.rectTransform, 18, 18, 30, 30);
+            _deckCountT = Txt(dc.transform, "", 15, UiKit.Ink, true); _deckCountT.margin = Vector4.zero; _deckCountT.characterSpacing = -4f;
+            UiKit.Stretch(_deckCountT.rectTransform);
+
+            _others = UiKit.Rect("Autres joueurs", _banner);
+            UiKit.Stretch(_others);
+        }
+
+        private TextMeshProUGUI _exhaustT;
+        private RectTransform _exhaustRt;
+        private Texture2D _veilTex;
+
+        /// <summary>
+        /// Combat : un léger voile de fusain qui s'épaissit vers le bas (0 % à y 720, 36 % à y 1080), à la place de la table sombre ;
+        /// et le nombre de cartes muées, dans une petite case sombre au-dessus de la défausse.
+        /// </summary>
+        private void BuildExhaustAndVeil()
+        {
+            _veilTex = new Texture2D(1, 64, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = "Voile de fusain" };
+            for (int y = 0; y < 64; y++)
+            {
+                float t = y / 63f; // 0 en bas (y 1080), 1 en haut (y 720)
+                _veilTex.SetPixel(0, y, new Color(0.114f, 0.102f, 0.137f, 0.36f * (1f - t) * (1f - t * 0.25f)));
+            }
+            _veilTex.Apply();
+            RectTransform vr = UiKit.Rect("Voile de fusain", _back);
+            vr.SetAsFirstSibling();
+            PlaceTL(vr, -200, 720, StageW + 400, 560);
+            var raw = vr.gameObject.AddComponent<RawImage>();
+            raw.texture = _veilTex;
+            raw.raycastTarget = false;
+
+            Image box = Img(_hud, "case_sombre", "Cartes muées");
+            if (box.sprite == null) box.color = UiKit.Ink;
+            Place(box.rectTransform, 1859, 842, 42, 50);
+            _exhaustRt = box.rectTransform;
+            _exhaustT = Txt(box.transform, "", 22, UiKit.Cream, true);
+            UiKit.Stretch(_exhaustT.rectTransform);
+            _exhaustRt.gameObject.SetActive(false);
+        }
+
+        private void UpdateExhaust()
+        {
+            if (_exhaustRt == null) return;
+            F.FlowView f = Flow;
+            int n = 0;
+            if (f != null && f.combat != null)
+                foreach (F.HeroV h in f.combat.heroes) if (h.id == f.combat.myHero) n = h.exhaustCount;
+            _exhaustRt.gameObject.SetActive(n > 0);
+            _exhaustT.text = n.ToString();
+        }
+
+        private void SetDime(float ratio)
+        {
+            if (_corrFill == null) return;
+            RectTransform rt = _corrFill.rectTransform;
+            rt.anchorMin = Vector2.zero; rt.anchorMax = new Vector2(Mathf.Clamp01(ratio), 1f);
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+        }
+
+        private static string Roman(int n)
+        {
+            string[] r = { "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" };
+            return n >= 1 && n <= r.Length ? r[n - 1] : n.ToString();
+        }
+
+        private void SetSign(string classId)
+        {
+            Sprite s = _art != null ? _art.Ui("signe_" + (classId ?? "")) : null;
+            _signImg.enabled = s != null;
+            if (s != null) _signImg.sprite = s;
+        }
+
+        private void UpdateFlowBanner(PlayerView v)
+        {
+            F.FlowView f = v.flow;
+            SetSign(f.classId);
+            _hpTopT.text = f.hp + "/" + f.maxHp;
+            _goldT.text = f.gold.ToString();
+            int thr = Mathf.Max(1, f.dimeMax);
+            SetDime(f.dime / (float)thr);
+            _corrT.text = f.dime.ToString();
+            F.NodeV here = null;
+            foreach (F.NodeV n in f.map.nodes) if (n.state == 2) here = n;
+            _stepPicto.enabled = here != null;
+            if (here != null) _stepPicto.sprite = _art != null ? _art.Ui(NodePicto(here.kind)) : null;
+            _stepT.text = here != null ? here.column.ToString() : "";
+            _chapterT.text = Roman(f.chapterOrder + 1) + "  ·  " + Caps(f.chapterName);
+            _deckCountT.text = f.deck.Count.ToString();
+            DrawOthers(v);
+        }
+
+        /// <summary>Les icônes de la barre du haut grossissent de 10 % au survol ; C et D les ouvrent.</summary>
+        private void TickTopIcons()
+        {
+            if (_mapIcon == null) return;
+            Vector2 m = MouseMock();
+            foreach (RectTransform rt in new[] { _mapIcon, _deckIcon })
+            {
+                Vector2 c = new Vector2(rt.anchoredPosition.x, -rt.anchoredPosition.y);
+                bool over = Mathf.Abs(m.x - c.x) < rt.sizeDelta.x * 0.5f && Mathf.Abs(m.y - c.y) < rt.sizeDelta.y * 0.5f;
+                float s = over ? 1.1f : 1f;
+                rt.localScale = new Vector3(s, s, 1f);
+            }
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb == null || InputBlocked || _popupOpen || _v == null) return;
+            if (kb.cKey.wasPressedThisFrame) ShowMapPopup();
+            else if (kb.dKey.wasPressedThisFrame) ShowDeckPopup();
+        }
+
+        /// <summary>
+        /// Sous la barre, à gauche : une ligne par autre joueur (écusson, vie, cartes en main, coche quand il a fini).
+        /// Rien de secret : ce que tout le monde voit à la table.
+        /// </summary>
+        private void DrawOthers(PlayerView v)
+        {
+            if (_others == null) return;
+            F.FlowView f = Flow;
+            var rows = new List<(string cls, int hp, int max, int hand, bool done, string name, bool alive)>();
+            if (f != null && !(f.combat != null && f.combat.final))
+            {
+                bool combat = v.phase == "Combat" && f.combat != null && f.combat.heroes.Count > 0;
+                foreach (F.SeatV s in f.seats)
+                {
+                    if (s.player == v.playerId) continue;
+                    int hand = -1; bool done = s.ready, alive = s.hp > 0; int hp = s.hp, max = s.maxHp;
+                    if (combat)
+                        foreach (F.HeroV h in f.combat.heroes)
+                            if (h.player == s.player) { hand = h.handCount; done = h.ended; hp = h.hp; max = h.maxHp; alive = h.alive; }
+                    rows.Add((s.classId, hp, max, hand, done, s.name, alive));
+                }
+            }
+            var sb = new StringBuilder();
+            foreach (var r in rows) sb.Append(r.cls).Append(r.hp).Append('/').Append(r.max).Append(r.hand).Append(r.done).Append(r.alive).Append('|');
+            string sig = sb.ToString();
+            if (sig == _othersSig) return;
+            _othersSig = sig;
+            UiKit.Clear(_others);
+            for (int i = 0; i < rows.Count; i++)
+            {
+                var r = rows[i];
+                float y = 100f + i * 50f;
+                Image sign = Img(_others, "signe_" + r.cls, Caps(r.name));
+                Place(sign.rectTransform, 36, y, 40, 40);
+                if (!r.alive) sign.color = new Color(0.6f, 0.58f, 0.56f, 1f);
+                RectTransform bar = UiKit.Rect("Vie de " + r.name, _others);
+                PlaceTL(bar, 64, y - 9, 110, 18);
+                Image bg = Img(bar, "barre_fine_fond"); UiKit.Stretch(bg.rectTransform);
+                if (bg.sprite == null) bg.color = UiKit.Cream;
+                Image fill = Img(bar, "barre_fine_plein"); UiKit.Stretch(fill.rectTransform);
+                if (fill.sprite == null) fill.color = UiKit.Red;
+                fill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(r.hp / (float)Mathf.Max(1, r.max)), 1f);
+                Image ct = Img(bar, "barre_fine_contour"); UiKit.Stretch(ct.rectTransform);
+                if (ct.sprite == null) ct.enabled = false;
+                TextMeshProUGUI t = Txt(bar, r.hp + "/" + r.max, 14, UiKit.Cream, true);
+                UiKit.Stretch(t.rectTransform);
+                t.outlineWidth = 0.3f; t.outlineColor = UiKit.Ink;
+                if (r.hand >= 0)
+                {
+                    Image card = Img(_others, "carte_dos", "Cartes en main");
+                    Place(card.rectTransform, 196, y, 16, 22);
+                    TextMeshProUGUI n = Txt(_others, r.hand.ToString(), 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+                    PlaceTL(n.rectTransform, 210, y - 14, 40, 28);
+                }
+                if (r.done && r.alive)
+                {
+                    Image ok = Img(_others, "pastille_pret", "A fini");
+                    Place(ok.rectTransform, 250, y, 22, 22);
+                }
+            }
+        }
+    }
+}

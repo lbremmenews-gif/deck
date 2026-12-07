@@ -85,9 +85,9 @@ namespace Deck.UI
                 _box.anchorMin = _box.anchorMax = new Vector2(0f, 1f);
                 _box.pivot = new Vector2(0.5f, 0.5f);
                 _box.sizeDelta = new Vector2(1180f, 84f);
-                _box.anchoredPosition = new Vector2(960f, -146f);
+                _box.anchoredPosition = new Vector2(960f, -107f); // Interface v2 : une ligne en haut au milieu, sous la barre
                 var back = go.AddComponent<Image>();
-                back.color = new Color(0.937f, 0.894f, 0.784f, 0.9f);
+                back.color = new Color(0.937f, 0.894f, 0.784f, 0.82f);
                 back.raycastTarget = false;
                 _group = go.AddComponent<CanvasGroup>();
                 _group.blocksRaycasts = false; _group.interactable = false;
@@ -98,7 +98,7 @@ namespace Deck.UI
                 _text = tg.AddComponent<TextMeshProUGUI>();
                 if (_font != null) _text.font = _font;
                 _text.fontStyle = FontStyles.Italic;
-                _text.fontSize = 25f;
+                _text.fontSize = 24f;
                 _text.color = UiKit.Ink;
                 _text.alignment = TextAlignmentOptions.Center;
                 _text.textWrappingMode = TextWrappingModes.Normal;
@@ -107,6 +107,7 @@ namespace Deck.UI
             _box.SetAsLastSibling();
             _text.text = subtitle;
             _box.sizeDelta = new Vector2(1180f, subtitle.Length > 95 ? 84f : 52f);
+            _box.anchoredPosition = new Vector2(960f, subtitle.Length > 95 ? -124f : -107f);
             _shownAt = Time.realtimeSinceStartup;
             _hideAt = _shownAt + life;
         }

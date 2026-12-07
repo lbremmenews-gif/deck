@@ -92,6 +92,29 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.3f);
                 string ch = auth.ViewFor(loyal).flow.chapterId;
                 yield return Shot("combat_" + ch + ".png");
+
+                // Interface v2 : main au repos, une carte survolée, une visée, le menu d'Échap.
+                const string v2 = "../interface-v2/";
+                yield return Shot(v2 + "unity_combat.png");
+                screen.DebugHover(screen.HandShown.Count / 2);
+                yield return new WaitForSecondsRealtime(0.6f);
+                yield return Shot(v2 + "unity_combat_survol.png");
+                screen.DebugClear();
+                PlayerView pv = auth.ViewFor(loyal);
+                int aim = screen.FirstTargetedCard();
+                if (aim >= 0 && pv.monsters.Count > 0)
+                {
+                    screen.DebugAim(aim, screen.UnitCenter(pv.monsters[pv.monsters.Count - 1].id) + new Vector2(-20, 40));
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    yield return Shot(v2 + "unity_combat_visee.png");
+                }
+                else Debug.LogWarning("[SHOTS] pas de carte à viser");
+                screen.DebugClear();
+                screen.DebugMenu(true);
+                yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot(v2 + "unity_menu_echap.png");
+                screen.DebugMenu(false);
+                yield return new WaitForSecondsRealtime(0.3f);
             }
             else Debug.LogWarning("[SHOTS] combat non atteint");
 

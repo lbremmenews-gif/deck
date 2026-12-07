@@ -142,53 +142,6 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ bandeau
 
-        private RectTransform _hpRt;
-        private TextMeshProUGUI _hpT;
-
-        private void UpdateFlowBanner(PlayerView v)
-        {
-            F.FlowView f = v.flow;
-            if (_goldT == null)
-            {
-                _goldRt = UiKit.Rect("Argent", _banner);
-                PlaceTL(_goldRt, 250, 8, 190, 44);
-                Image coin = Img(_goldRt, "pastille_nombre", "Pièce");
-                coin.color = UiKit.Ochre;
-                Local(coin.rectTransform, -62, 0, 34, 34);
-                Image c2 = Img(coin.transform, "picto_couronne", "Effigie");
-                Local(c2.rectTransform, 0, 0, 20, 20);
-                _goldT = Txt(_goldRt, "", 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
-                Local(_goldT.rectTransform, 22, 0, 130, 40);
-                // A gauche, comme dans les jeux du genre : mes points de vie puis mon argent.
-                _hpRt = UiKit.Rect("Vie", _banner);
-                PlaceTL(_hpRt, 24, 8, 210, 44);
-                Image heart = Img(_hpRt, "picto_coeur", "Coeur");
-                heart.color = UiKit.Red;
-                Local(heart.rectTransform, -82, 0, 34, 34);
-                _hpT = Txt(_hpRt, "", 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
-                Local(_hpT.rectTransform, 22, 0, 160, 40);
-            }
-            // Nom du chapitre et, dessous en petit, son sous-titre : tout tient dans le bandeau, sans déborder sur la phase.
-            bool sub = !string.IsNullOrEmpty(f.chapterSubtitle);
-            PlaceTL(_chapterT.rectTransform, 460, 4, 520, 50); _chapterT.alignment = TextAlignmentOptions.Center;
-            _chapterT.enableAutoSizing = true; _chapterT.fontSizeMin = 12; _chapterT.fontSizeMax = sub ? 20 : 22;
-            _chapterT.overflowMode = TextOverflowModes.Ellipsis;
-            _chapterT.text = "CHAPITRE " + (f.chapterOrder + 1) + (string.IsNullOrEmpty(f.chapterName) ? "" : "  ·  " + Caps(f.chapterName))
-                + (sub ? "\n<size=60%><i><font-weight=400>" + f.chapterSubtitle + "</font-weight></i></size>" : "");
-            _chapterT.lineSpacing = -12f;
-            PlaceTL(_roundT.rectTransform, 990, 4, 200, 50);
-            _roundT.enableAutoSizing = true; _roundT.fontSizeMin = 11; _roundT.fontSizeMax = 18;
-            _roundT.overflowMode = TextOverflowModes.Ellipsis;
-            _roundT.text = Caps(v.phaseLabel) + "";
-            int thr = Mathf.Max(1, f.dimeMax);
-            _corrFill.fillAmount = Mathf.Clamp01(f.dime / (float)thr);
-            _corrT.text = "DÎME  " + f.dime + " / " + thr;
-            F.SeatV me = null;
-            foreach (var s in f.seats) if (s.player == v.playerId) me = s;
-            _hpRt.gameObject.SetActive(me != null);
-            if (me != null) _hpT.text = me.hp + " / " + me.maxHp;
-            _goldT.text = f.gold + " PIÈCES";
-        }
 
         // ------------------------------------------------------------------ onglet sombre (le possédé seulement)
 
@@ -201,7 +154,7 @@ namespace Deck.UI
                 return;
             }
             if (_secretTab != null) return;
-            Button b = KitButton(_banner, "bouton_sombre", "ONGLET SOMBRE", 1515, 30, 140, 44, 12, UiKit.Cream, ShowSecretPopup);
+            Button b = KitButton(_banner, "bouton_sombre", "ONGLET SOMBRE", 1806, 104, 196, 44, 13, UiKit.Cream, ShowSecretPopup);
             _secretTab = (RectTransform)b.transform;
             _secretTab.name = "Onglet sombre";
         }

@@ -27,7 +27,7 @@ namespace Deck.UI
 
         public const float StageW = 1920f, StageH = 1080f;
         private const float TableY = 722f;
-        private const float HandCardW = 204f, HoverCardW = 290f, FaceW = 384f, FaceH = 600f;
+        private const float HandCardW = 208f, HoverCardW = 280f, FaceW = 384f, FaceH = 600f;
 
         public static float Step(float t) => Mathf.Floor(t * 12f) / 12f;
         private static float Ease(float x) { x = Mathf.Clamp01(x); return 1f - Mathf.Pow(1f - x, 3f); }
@@ -266,21 +266,22 @@ namespace Deck.UI
             return b;
         }
 
-        private RectTransform Bar(Transform parent, float x, float y, float w, float h, out Image fill, out TextMeshProUGUI label)
+        private RectTransform Bar(Transform parent, float x, float y, float w, float h, out Image fill, out TextMeshProUGUI label, bool fine = false)
         {
             RectTransform bar = UiKit.Rect("Barre de vie", parent);
             Local(bar, x, y, w, h);
-            Image bg = Img(bar, "barre_fond");
+            string pre = fine ? "barre_fine_" : "barre_";
+            Image bg = Img(bar, pre + "fond");
             UiKit.Stretch(bg.rectTransform);
-            fill = Img(bar, "barre_plein");
+            fill = Img(bar, pre + "plein");
             UiKit.Stretch(fill.rectTransform);
             fill.type = Image.Type.Filled;
             fill.fillMethod = Image.FillMethod.Horizontal;
             if (fill.sprite == null) fill.color = UiKit.Red;
-            Image contour = Img(bar, "barre_contour");
+            Image contour = Img(bar, pre + "contour");
             UiKit.Stretch(contour.rectTransform);
             if (contour.sprite == null) contour.color = new Color(0, 0, 0, 0);
-            label = Txt(bar, "", h * 0.72f, UiKit.Cream, true);
+            label = Txt(bar, "", fine ? h * 0.85f : h * 0.72f, UiKit.Cream, true);
             UiKit.Stretch(label.rectTransform);
             label.outlineWidth = 0.28f;
             label.outlineColor = UiKit.Ink;
@@ -289,30 +290,6 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ bandeau, table
 
-        private void BuildBanner()
-        {
-            // Bandeau fin, comme dans les jeux du genre : on garde l'essentiel et on laisse la scène respirer.
-            Image band = Img(_banner, "bandeau_haut", "Bandeau du haut");
-            PlaceTL(band.rectTransform, 0, 0, StageW, 64);
-            _chapterT = Txt(_banner, "", 22, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 6);
-            PlaceTL(_chapterT.rectTransform, 32, 4, 560, 50);
-            _roundT = Txt(_banner, "", 18, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft, 4);
-            PlaceTL(_roundT.rectTransform, 600, 4, 360, 50);
-            Image eye = Img(_banner, "picto_oeil", "Œil de la corruption");
-            Place(eye.rectTransform, 1222, 28, 40, 40);
-            RectTransform cbar = UiKit.Rect("Corruption", _banner);
-            PlaceTL(cbar, 1250, 14, 200, 30);
-            Image bg = Img(cbar, "barre_fond"); UiKit.Stretch(bg.rectTransform);
-            _corrFill = Img(cbar, "barre_plein"); UiKit.Stretch(_corrFill.rectTransform);
-            _corrFill.type = Image.Type.Filled; _corrFill.fillMethod = Image.FillMethod.Horizontal;
-            Image ct = Img(cbar, "barre_contour"); UiKit.Stretch(ct.rectTransform);
-            _corrT = Txt(cbar, "", 18, UiKit.Ink, true);
-            UiKit.Stretch(_corrT.rectTransform);
-
-            // Comme dans les jeux du genre : la carte et le deck en haut à droite ; le menu n'a pas de bouton, il s'ouvre avec Échap.
-            KitButton(_banner, "onglet_jaune", "CARTE", 1716, 28, 110, 44, 15, UiKit.Ink, ShowMapPopup);
-            KitButton(_banner, "onglet_creme", "DECK", 1836, 28, 110, 44, 15, UiKit.Ink, ShowDeckPopup);
-        }
 
         private void BuildHud()
         {
@@ -320,7 +297,7 @@ namespace Deck.UI
             Image j = Img(_hud, "__aucun", "Journal");
             j.sprite = null;
             j.color = new Color(0, 0, 0, 0);
-            PlaceTL(j.rectTransform, 28, 100, 760, 34);
+            PlaceTL(j.rectTransform, 300, 124, 760, 34);
             _journalRt = j.rectTransform;
             j.raycastTarget = true;
             var jb = j.gameObject.AddComponent<Button>();
@@ -333,33 +310,34 @@ namespace Deck.UI
 
             // Énergie au-dessus de la pioche, en bas à gauche ; défausse en bas à droite ; fin du tour au-dessus.
             Image orb = Img(_hud, "orbe_energie", "Orbe d'énergie");
-            Place(orb.rectTransform, 150, 862, 196, 196);
-            _energyT = Txt(orb.transform, "", 52, UiKit.Ink, true);
+            Place(orb.rectTransform, 163, 890, 122, 122);
+            _energyT = Txt(orb.transform, "", 34, UiKit.Ink, true);
             UiKit.Stretch(_energyT.rectTransform);
 
             Image draw = Img(_hud, "pile_pioche", "Pioche");
-            Place(draw.rectTransform, 74, 1010, 96, 118);
+            Place(draw.rectTransform, 62, 1008, 72, 88);
             Image dn = Img(draw.transform, "pastille_nombre", "Nombre");
-            Local(dn.rectTransform, 36, 44, 44, 44);
-            _drawT = Txt(dn.transform, "", 20, UiKit.Ink, true);
+            Local(dn.rectTransform, 27, 33, 34, 34);
+            _drawT = Txt(dn.transform, "", 17, UiKit.Ink, true);
             UiKit.Stretch(_drawT.rectTransform);
             _pioLabel = Txt(_hud, "", 1, UiKit.Ink);
             _pioLabel.gameObject.SetActive(false);
 
             Image disc = Img(_hud, "pile_defausse", "Défausse");
-            Place(disc.rectTransform, 1846, 1010, 96, 118);
+            Place(disc.rectTransform, 1852, 1008, 72, 88);
             Image dd = Img(disc.transform, "pastille_nombre", "Nombre");
-            Local(dd.rectTransform, -36, 44, 44, 44);
-            _discardT = Txt(dd.transform, "", 20, UiKit.Ink, true);
+            Local(dd.rectTransform, -27, 33, 34, 34);
+            _discardT = Txt(dd.transform, "", 17, UiKit.Ink, true);
             UiKit.Stretch(_discardT.rectTransform);
             _defLabel = Txt(_hud, "", 1, UiKit.Ink);
             _defLabel.gameObject.SetActive(false);
 
-            _endBtn = KitButton(_hud, "bouton_jaune", "FIN DU TOUR", 1700, 900, 270, 78, 26, UiKit.Ink, OnEndTurn);
+            _endBtn = KitButton(_hud, "bouton_jaune", "FIN DU TOUR", 1715, 890, 230, 76, 24, UiKit.Ink, OnEndTurn);
             _endImg = (Image)_endBtn.targetGraphic;
             _endRt = _endImg.rectTransform;
             _endT = _endBtn.GetComponentInChildren<TextMeshProUGUI>();
-            _endT.enableAutoSizing = true; _endT.fontSizeMin = 16; _endT.fontSizeMax = 26;
+            _endT.enableAutoSizing = true; _endT.fontSizeMin = 14; _endT.fontSizeMax = 22; _endT.characterSpacing = 6f;
+            BuildExhaustAndVeil();
         }
 
         // ------------------------------------------------------------------ rendu
@@ -436,12 +414,13 @@ namespace Deck.UI
         {
             PlayerView v = _v;
             if (v != null && v.hasFlow && v.flow != null) { UpdateFlowBanner(v); return; }
-            if (v == null) { _chapterT.text = "MELCHISEDEC"; _roundT.text = ""; _corrT.text = ""; _corrFill.fillAmount = 0; return; }
+            if (v == null) { _chapterT.text = "MELCHISEDEC"; _roundT.text = ""; _corrT.text = ""; SetDime(0f); return; }
             _chapterT.text = v.chapter > 0 ? "CHAPITRE " + v.chapter + (string.IsNullOrEmpty(v.chapterName) ? "" : "  ·  " + Caps(v.chapterName)) : "MELCHISEDEC";
             _roundT.text = Caps(v.phaseLabel) + "";
             int thr = Mathf.Max(1, v.corruptionThreshold);
-            _corrFill.fillAmount = Mathf.Clamp01(v.corruption / (float)thr);
-            _corrT.text = v.corruption + " / " + thr;
+            SetDime(v.corruption / (float)thr);
+            _corrT.text = v.corruption.ToString();
+            _hpTopT.text = v.hp + "/" + v.maxHp; _goldT.text = ""; _deckCountT.text = v.deck.Count.ToString(); SetSign("");
         }
 
         private void UpdateJournal()
@@ -453,9 +432,8 @@ namespace Deck.UI
                 _journalT.color = _statusError ? UiKit.Red : UiKit.Blue;
                 return;
             }
-            _journalT.color = UiKit.Ink;
-            EventLine last = _log.LastOrDefault(l => l.kind != "CardDrawn" && l.kind != "IntentSet" && l.kind != "voix_off" && l.kind != "possession" && !string.IsNullOrEmpty(l.text));
-            _journalT.text = last != null ? last.text : "";
+            // Plus de journal d'actions a l'ecran (Interface v2) : seulement les messages de travail et les erreurs.
+            _journalT.text = "";
         }
 
         private void DrawSeatBar()
@@ -468,7 +446,7 @@ namespace Deck.UI
             if (!_seats.LocalSeats) return; 
             if (!DebugBar) return; // boutons de travail : dans l'éditeur, ou avec F1
             // Petite barre discrète du test local, sous le bandeau, à droite du journal.
-            float x = 28f;
+            float x = 300f;
             var items = new List<(string label, Action act, bool on)>();
             for (int i = 0; i < _seats.SeatLabels.Count; i++)
             {
@@ -481,7 +459,7 @@ namespace Deck.UI
             foreach (var it in items)
             {
                 float w = Mathf.Max(80f, it.label.Length * 7.4f + 22f);
-                Button b = KitButton(_seatBar, it.on ? "onglet_jaune" : "onglet_creme", it.label, x + w * 0.5f, 82, w, 26, 11, UiKit.Ink, it.act);
+                Button b = KitButton(_seatBar, it.on ? "onglet_jaune" : "onglet_creme", it.label, x + w * 0.5f, 96, w, 26, 11, UiKit.Ink, it.act);
                 b.GetComponentInChildren<TextMeshProUGUI>().margin = new Vector4(4, 0, 8, 4);
                 x += w + 5f;
             }
@@ -489,6 +467,7 @@ namespace Deck.UI
 
         private void UpdateHud(PlayerView v)
         {
+            UpdateExhaust();
             _energyT.text = v.energy + "/" + Mathf.Max(v.maxEnergy, v.energy);
             _drawT.text = v.drawCount.ToString();
             _discardT.text = v.discardCount.ToString();
@@ -507,15 +486,15 @@ namespace Deck.UI
             {
                 if (_powersRt == null)
                 {
-                    _powersBtn = KitButton(_hud, "bouton_sombre", "", 1700, 822, 270, 54, 14, UiKit.Cream, ShowPowersPopup);
+                    _powersBtn = KitButton(_hud, "bouton_sombre", "", 1715, 798, 230, 56, 14, UiKit.Cream, ShowPowersPopup);
                     _powersRt = ((Image)_powersBtn.targetGraphic).rectTransform;
                     _powersRt.name = "Pouvoirs maudits";
                     Image eye = Img(_powersRt, "picto_oeil", "Œil");
-                    Local(eye.rectTransform, -112, -4, 44, 44);
+                    Local(eye.rectTransform, -86, -4, 40, 40);
                     _powersT = _powersBtn.GetComponentInChildren<TextMeshProUGUI>();
-                    _powersT.margin = new Vector4(56, 0, 14, 8);
+                    _powersT.margin = new Vector4(50, 0, 14, 8);
                 }
-                _powersT.text = "POUVOIRS MAUDITS  ·  " + v.traitorCharges;
+                _powersT.text = "POUVOIRS  ·  " + v.traitorCharges;
                 _powersBtn.interactable = v.canUsePower;
             }
             else if (_powersRt != null)
@@ -576,55 +555,51 @@ namespace Deck.UI
         private readonly List<UnitW> _dying = new List<UnitW>();
 
         /// <summary>Le sol de la scène (ligne d'horizon du décor) : héros et anges s'y tiennent debout, comme sur une scène de théâtre.</summary>
-        public const float GroundY = 700f;
+        public const float GroundY = 694f;
 
         private void SyncUnits(PlayerView v, bool animate)
         {
             var seen = new HashSet<int>();
-            // Héros : en groupe à gauche, le sien devant et au milieu, les autres un peu en retrait (plus petits, plus haut).
-            var heroes = v.heroes.OrderByDescending(h => h.playerId == v.playerId).ToList();
-            float[][] slots =
-            {
-                new[] { 400f, 702f, 222f },
-                new[] { 170f, 668f, 182f },
-                new[] { 630f, 668f, 182f },
-                new[] { 830f, 650f, 160f },
-            };
+            // Héros groupés à gauche, posés sur la ligne de sol : les autres en largeur 180, le mien devant (le plus à droite) en largeur 232.
+            const float feetY = 690f;
+            var heroes = v.heroes.Where(h => h.playerId != v.playerId).OrderBy(h => h.playerId).ToList();
+            heroes.AddRange(v.heroes.Where(h => h.playerId == v.playerId));
+            float[] otherX = { 96f, 262f, 428f };
+            int oi = 0;
             for (int i = 0; i < heroes.Count; i++)
             {
                 UnitView u = heroes[i];
-                float[] s = slots[Mathf.Min(i, slots.Length - 1)];
-                float w = s[2], h = w * 1.5625f;
-                UnitW uw = EnsureUnit(u, "h", w, h, s[0], s[1] - h * 0.5f);
-                uw.mine = u.playerId == v.playerId;
-                uw.feet = s[1];
+                bool mine = u.playerId == v.playerId;
+                float w = mine ? 232f : 180f, h = w * 1.5625f;
+                float left = mine ? 596f : otherX[Mathf.Min(oi++, otherX.Length - 1)];
+                UnitW uw = EnsureUnit(u, "h", w, h, left + w * 0.5f, feetY - h * 0.5f);
+                uw.mine = mine;
+                uw.feet = feetY;
                 UpdateUnit(uw, u, animate);
                 seen.Add(u.id);
             }
-            // Créatures alliées : petites cartes au pied des héros.
+            // Créatures alliées : petites cartes sur le sol, entre les héros et les anges.
             for (int i = 0; i < v.creatures.Count; i++)
             {
                 UnitView u = v.creatures[i];
                 float w = 84f, h = w * 1.5625f;
-                float feet = 720f;
-                UnitW uw = EnsureUnit(u, "c", w, h, 90f + i * 104f, feet - h * 0.5f);
-                uw.feet = feet;
+                UnitW uw = EnsureUnit(u, "c", w, h, 890f + i * 100f, feetY - h * 0.5f);
+                uw.feet = feetY;
                 UpdateUnit(uw, u, animate);
                 seen.Add(u.id);
             }
-            // Anges : 1 à 4, à droite, debout sur le sol ; au-delà de deux, un sur deux recule d'un pas.
+            // Anges à droite, tous sur la même ligne de sol, le groupe centré sur x 1510 (1 à 3) ; à quatre, plus étroits.
             int n = v.monsters.Count;
             if (n > 0)
             {
-                float area0 = 1090f, area1 = 1880f, gap = 22f;
-                float w = Mathf.Min(280f, (area1 - area0 - gap * (n - 1)) / n);
+                float w = n <= 3 ? 212f : 186f, gap = n <= 3 ? 22f : 20f;
                 float h = w * 1.5625f;
                 float total = n * w + (n - 1) * gap;
-                float x0 = (area0 + area1) * 0.5f - total * 0.5f;
+                float x0 = (n <= 3 ? 1510f : 1490f) - total * 0.5f;
                 for (int i = 0; i < n; i++)
                 {
                     UnitView u = v.monsters[i];
-                    float feet = GroundY - 14f - (n > 2 && i % 2 == 1 ? 34f : 0f);
+                    float feet = feetY;
                     UnitW uw = EnsureUnit(u, "m", w, h, x0 + i * (w + gap) + w * 0.5f, feet - h * 0.5f);
                     uw.feet = feet;
                     UpdateUnit(uw, u, animate);
@@ -712,9 +687,9 @@ namespace Deck.UI
             }
 
             // Barre de vie sous les pieds, nom en petit dessous, états encore dessous (comme les jeux du genre).
-            float barW = Mathf.Min(w * 0.95f, 200f), barH = uw.creature ? 20f : 26f;
-            float barY = h * 0.5f + (uw.creature ? 16f : 26f);
-            Bar(uw.root, 0, barY, uw.creature ? w + 10f : barW, barH, out uw.fill, out uw.hpT);
+            float barW = uw.creature ? w + 10f : w * 0.82f, barH = uw.creature ? 16f : 20f;
+            float barY = h * 0.5f + (uw.creature ? 14f : 26f); // le haut de la barre a y 706
+            Bar(uw.root, 0, barY, barW, barH, out uw.fill, out uw.hpT, true);
             uw.trail = Img(uw.fill.transform.parent, "__aucun", "Traînée");
             uw.trail.sprite = null;
             UiKit.Stretch(uw.trail.rectTransform);
@@ -723,8 +698,9 @@ namespace Deck.UI
             uw.trail.rectTransform.SetSiblingIndex(uw.fill.rectTransform.GetSiblingIndex());
             uw.nameT = Txt(uw.root, "", uw.creature ? 12 : 15, UiKit.Ink, true, TextAlignmentOptions.Top, 3);
             Local(uw.nameT.rectTransform, 0, barY + barH * 0.5f + 14f, w + 120f, 24f);
+            uw.nameT.gameObject.SetActive(false); // plus de nom sous la carte : le nom est sur la carte
             uw.status = UiKit.Rect("États", uw.root);
-            Local(uw.status, 0, barY + barH * 0.5f + 46f, w, 30f);
+            Local(uw.status, 0, barY + 34f, w, 30f); // etats a y 750
             if (uw.hero)
             {
                 uw.pastille = Img(uw.body, "pastille_attente", "Pastille du tour");
@@ -735,9 +711,8 @@ namespace Deck.UI
             {
                 // Intention au-dessus de la tête : picto et nombre à l'encre, sans bulle.
                 Image bub = Img(uw.root, "bulle_intention", "Intention");
-                bub.enabled = false;
                 uw.bubble = bub.rectTransform;
-                Local(uw.bubble, 0, -h * 0.5f - 56f, 148f, 112f);
+                Local(uw.bubble, 0, -h * 0.5f - 62f, 148f, 112f);
                 uw.bubblePicto = Img(uw.bubble, "picto_epee", "Picto");
                 Local(uw.bubblePicto.rectTransform, -36f, -8f, 70f, 70f);
                 uw.bubbleT = Txt(uw.bubble, "", 50, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
@@ -748,10 +723,10 @@ namespace Deck.UI
             }
             if (!uw.creature)
             {
-                Image shield = Img(uw.root, "picto_bouclier", "Bouclier");
+                Image shield = Img(uw.root, "ecu_armure", "Armure");
                 uw.blockRt = shield.rectTransform;
-                Local(uw.blockRt, -barW * 0.5f - 8f, barY - 2f, 50f, 50f);
-                uw.blockT = Txt(uw.blockRt, "", 22, UiKit.Ink, true);
+                Local(uw.blockRt, -barW * 0.5f - 4f, barY - 2f, 34f, 42f);
+                uw.blockT = Txt(uw.blockRt, "", 19, UiKit.Cream, true);
                 UiKit.Stretch(uw.blockT.rectTransform);
                 uw.blockT.margin = new Vector4(0, 0, 0, 6);
             }
@@ -792,18 +767,18 @@ namespace Deck.UI
             if (u.marks > 0) states.Add(("picto_oeil", u.marks.ToString()));
             if (u.taunting) states.Add(("picto_couronne", ""));
             if (!u.alive && uw.hero) states.Add(("picto_crane", ""));
-            float sx = -(states.Count - 1) * 22f;
+            float sx = -(states.Count - 1) * 17f;
             foreach (var s in states)
             {
                 Image im = Img(uw.status, s.picto);
-                Local(im.rectTransform, sx, 0, 34, 34);
+                Local(im.rectTransform, sx, 0, 26, 26);
                 if (s.n.Length > 0)
                 {
                     TextMeshProUGUI t = Txt(im.transform, s.n, 16, UiKit.Ink, true);
-                    Local(t.rectTransform, 14, 10, 24, 20);
+                    Local(t.rectTransform, 22, 2, 24, 20);
                     t.outlineWidth = 0.25f; t.outlineColor = UiKit.Cream;
                 }
-                sx += 44f;
+                sx += 34f;
             }
 
             if (uw.bubble != null)
@@ -877,8 +852,8 @@ namespace Deck.UI
         private int _aimPower = -1, _aimPowerHero = -1;
         private readonly HashSet<int> _pendingPlay = new HashSet<int>();
 
-        private static readonly Vector2 DrawPilePos = new Vector2(74f, 1010f);
-        private static readonly Vector2 DiscardPos = new Vector2(1846f, 1010f);
+        private static readonly Vector2 DrawPilePos = new Vector2(62f, 1008f);
+        private static readonly Vector2 DiscardPos = new Vector2(1852f, 1008f);
         private static readonly Vector2 PlayCenter = new Vector2(960f, 470f);
 
         private void SyncHand(PlayerView v, bool animate)
@@ -990,24 +965,26 @@ namespace Deck.UI
         {
             int n = _handOrder.Count;
             int i = c.order;
-            float spacing = n <= 6 ? 176f : Mathf.Min(176f, 1100f / Mathf.Max(1, n - 1));
+            // La main posée sur la scène et coupée par le bas de l'écran : au repos on ne voit que le haut des cartes.
+            float spacing = n <= 7 ? 168f : Mathf.Min(168f, 1160f / Mathf.Max(1, n - 1));
             float r = i - (n - 1) * 0.5f;
             float hh = FaceH * HandCardW / FaceW;
-            pos = new Vector2(960f + r * spacing, Mathf.Min(886f + 4f * r * r, StageH - hh * 0.5f - 6f)); // la carte entière reste lisible, texte compris
-            rot = -4f * r; // 0,07 rad par rang
+            pos = new Vector2(960f + r * spacing, 908f + 7f * r * r + hh * 0.5f); // le haut des cartes du milieu à y 908
+            rot = -2.6f * r;
             scale = HandCardW / FaceW;
             CardW focus = _aimCard ?? _hover;
             if (focus != null && focus != c && focus.state == 0 && _drag == null)
             {
                 int d = i - focus.order;
-                if (Mathf.Abs(d) == 1) pos.x += Mathf.Sign(d) * 54f;
-                else if (Mathf.Abs(d) == 2) pos.x += Mathf.Sign(d) * 26f;
+                if (Mathf.Abs(d) == 1) pos.x += Mathf.Sign(d) * 46f;
+                else if (Mathf.Abs(d) == 2) pos.x += Mathf.Sign(d) * 20f;
             }
             if (c == focus)
             {
+                // La carte survolée monte, grandit et se lit en entier : droite, son bas au bas de l'écran.
                 scale = HoverCardW / FaceW;
                 rot = 0f;
-                pos.y = 600f + FaceH * scale * 0.5f; // le haut de la carte remonte à y = 600
+                pos.y = StageH - FaceH * scale * 0.5f;
                 pos.x = Mathf.Clamp(pos.x, 300f, 1620f);
             }
             if (c == _drag)
@@ -1132,7 +1109,7 @@ namespace Deck.UI
                 {
                     CardW c = _drag;
                     _drag = null;
-                    if (m.y < 700f && c.data.playable) PlayCard(c, -1);
+                    if (m.y < 620f && c.data.playable) PlayCard(c, -1);
                 }
                 return;
             }
@@ -1522,6 +1499,7 @@ namespace Deck.UI
             float now = Now;
             float dt = Application.isPlaying ? Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 1f;
             if (Application.isPlaying) EscapeKey();
+            if (Application.isPlaying) TickTopIcons();
             if (Application.isPlaying) HandleInput();
 
             for (int i = 0; i < _timeline.Count; i++)
@@ -1846,15 +1824,20 @@ namespace Deck.UI
             {
                 Button a = KitButton(panel, "bouton_creme", "NOUVELLE PARTIE", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); NewGameRequested?.Invoke(); });
                 Center(a, 0, 90);
-                Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
-                Center(b, 0, 180);
+                if (DebugBar)
+                {
+                    Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
+                    Center(b, 0, 180);
+                }
             }
             else
             {
-                TextMeshProUGUI t = Txt(panel, "Partie en ligne.\nPour partir : « Quitter la partie », sous le bandeau.", 21, UiKit.Ink, false);
-                Local(t.rectTransform, 0, 130, 560, 120);
-                t.textWrappingMode = TextWrappingModes.Normal;
+                TextMeshProUGUI t = Txt(panel, "Partie en ligne.", 21, UiKit.Ink, false);
+                Local(t.rectTransform, 0, 100, 560, 60);
             }
+            // Quitter le jeu ; Échap referme le menu.
+            Button q = KitButton(panel, "bouton_sombre", "QUITTER LE JEU", 0, 0, 380, 76, 22, UiKit.Cream, () => Application.Quit());
+            Center(q, 0, 230);
         }
 
         private void VolumeRow(RectTransform panel, int which, string label, float y)
@@ -2277,6 +2260,7 @@ namespace Deck.UI
         public IReadOnlyList<CardView> HandShown => _handOrder.Select(c => c.data).ToList();
 
         public void DebugClear() { CancelAim(); _hover = null; SimulatedPointer = null; }
+        public void DebugMenu(bool open) { if (open) ShowMenuPopup(); else ClosePopup(); }
 
         /// <summary>Ferme le compte rendu affiché, comme le bouton « Compris » (captures).</summary>
         public void DebugDismissNotice()
