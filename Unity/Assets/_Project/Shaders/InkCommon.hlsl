@@ -102,12 +102,24 @@ float InkHatch(float2 p, float ang, float freq, float value)
 // Tremblement du trait : décale les UV à chaque pas de temps.
 // Les couleurs des effets sont pensées comme sur la maquette (espace sRGB).
 // Dans un projet en espace linéaire, on convertit à l'entrée (textures) et à la sortie.
+// Conversions sRGB <-> linéaire écrites ici : Core.hlsl d URP 17.3 n inclut pas Color.hlsl.
+float3 InkLinearToSRGB(float3 c)
+{
+    c = max(c, 0.0);
+    return lerp(1.055 * pow(c, 1.0 / 2.4) - 0.055, c * 12.92, step(c, 0.0031308));
+}
+
+float3 InkSRGBToLinear(float3 c)
+{
+    return lerp(pow(max(c, 0.0) + 0.055, 2.4) / pow(1.055, 2.4), c / 12.92, step(c, 0.04045));
+}
+
 float3 InkFromTexture(float3 c)
 {
 #ifdef UNITY_COLORSPACE_GAMMA
     return c;
 #else
-    return LinearToSRGB(c);
+    return InkLinearToSRGB(c);
 #endif
 }
 
@@ -116,7 +128,7 @@ float3 InkToOutput(float3 c)
 #ifdef UNITY_COLORSPACE_GAMMA
     return c;
 #else
-    return SRGBToLinear(saturate(c));
+    return InkSRGBToLinear(saturate(c));
 #endif
 }
 
