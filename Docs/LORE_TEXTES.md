@@ -589,5 +589,5 @@ Les fragments les plus durs. Chacun se débloque une seule fois, après une cond
 | La seconde bouche | Dix victoires en possédé | Tu les comptes, maintenant, à table. À ta droite, ceux d'avant toi. Ils te regardent couper. Aucun ne peut te dire d'arrêter. |
 | Les pointillés | Fin IV obtenue | Sur le bord de chacun de vous, si on regarde de très près, il y a une ligne de petits trous. Elle était là avant. Elle était là depuis le début. Quelqu'un avait prévu. |
 
-« Les pointillés » est la dernière ligne du jeu, et la seule qui accuse.
+« Les pointillés » est la dernière ligne du jeu. Elle ne dit pas qui.
 
