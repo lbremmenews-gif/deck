@@ -198,32 +198,32 @@ namespace Deck.Rules.Arcana
 
         private static void Bestiary(ArcanaCatalog c)
         {
-            c.Add(new Foe { Id = "rongeur", Name = "Rongeur de Marge", Hp = 150, Text = "Grignote le bord des cartes.",
+            c.Add(new Foe { Id = "rongeur", Name = "Chérubin Affamé", Hp = 150, Text = "Un visage d'enfant, trop de dents.",
                 Pattern = { M(MoveOp.Attack, 18), M(MoveOp.Attack, 11, 2), M(MoveOp.Armor, 20) } });
-            c.Add(new Foe { Id = "hurleur", Name = "Hurleur", Hp = 190, Text = "Une bouche sur pattes.",
+            c.Add(new Foe { Id = "hurleur", Name = "Le Clairon", Hp = 190, Text = "Un ange dont la tête est une trompette.",
                 Pattern = { M(MoveOp.AttackAll, 13), M(MoveOp.Attack, 29), M(MoveOp.Strengthen, 3) } });
-            c.Add(new Foe { Id = "larve", Name = "Larve d'Encre", Hp = 95, Text = "Recoud ses camarades avec du fil noir.",
+            c.Add(new Foe { Id = "larve", Name = "Choriste", Hp = 95, Text = "Chante, et les plaies des anges se referment.",
                 Pattern = { M(MoveOp.Attack, 16), M(MoveOp.HealAllies, 18), M(MoveOp.Attack, 18) } });
-            c.Add(new Foe { Id = "gomme", Name = "La Gomme", Hp = 170, Text = "Efface ce qui a été écrit.",
+            c.Add(new Foe { Id = "gomme", Name = "Le Greffier", Hp = 170, Text = "Raye des noms dans le Livre de Vie.",
                 Pattern = { M(MoveOp.Attack, 18), M(MoveOp.Attack, 23), M(MoveOp.Purge) } });
-            c.Add(new Foe { Id = "ombre", Name = "Ombre", Hp = 120, HiddenIntent = true, Text = "Fait exactement ce que ferait un traître.",
+            c.Add(new Foe { Id = "ombre", Name = "Voix sans Bouche", Hp = 120, HiddenIntent = true, Text = "Un écho de Melchisédech. Fait exactement ce que ferait le possédé.",
                 Pattern = { M(MoveOp.Shadow), M(MoveOp.Attack, 21), M(MoveOp.Shadow), M(MoveOp.Attack, 16, 2) } });
-            c.Add(new Foe { Unstoppable = true, Id = "pendu", Name = "XII · Le Pendu", Hp = 645, Text = "Élite. Regarde le monde à l'envers.",
+            c.Add(new Foe { Unstoppable = true, Id = "pendu", Name = "L'Ophanim", Hp = 645, Text = "Élite. Des roues dans des roues, couvertes d'yeux.",
                 Pattern = { M(MoveOp.Attack, 36), M(MoveOp.JamAll), M(MoveOp.AttackAll, 21), M(MoveOp.Armor, 35), M(MoveOp.Attack, 23, 2) } });
-            c.Add(new Foe { Unstoppable = true, Id = "lune", Name = "XVIII · La Lune", Hp = 1120, Text = "Boss. Ment sur tout, y compris sur elle-même.",
+            c.Add(new Foe { Unstoppable = true, Id = "lune", Name = "Gabriel aux Mille Yeux", Hp = 1120, Text = "Boss. L'annonciateur. Il vous a vus venir.",
                 Pattern = { M(MoveOp.AttackAll, 18), M(MoveOp.Attack, 42), M(MoveOp.Dissonance), M(MoveOp.Attack, 21, 2), M(MoveOp.Strengthen, 3), M(MoveOp.AttackAll, 23) },
                 EnrageBelowPercent = 40, EnragePattern = { M(MoveOp.AttackAll, 29), M(MoveOp.Attack, 52), M(MoveOp.Purge), M(MoveOp.Attack, 26, 2) } });
-            c.Add(new Foe { Unstoppable = true, Id = "diable", Name = "XV · Le Diable", Hp = 1430, Text = "Boss final. Propose des marchés.",
+            c.Add(new Foe { Unstoppable = true, Id = "diable", Name = "Melchisédech", Hp = 1430, Text = "Boss final. Roi de Salem, prêtre sans père ni mère, sans commencement ni fin.",
                 Pattern = { M(MoveOp.Attack, 47), M(MoveOp.JamAll), M(MoveOp.AttackAll, 26), M(MoveOp.Shadow), M(MoveOp.Attack, 29, 2), M(MoveOp.Strengthen, 4) },
                 EnrageBelowPercent = 35, EnragePattern = { M(MoveOp.AttackAll, 34), M(MoveOp.Attack, 62), M(MoveOp.Dissonance), M(MoveOp.Attack, 34, 2) } });
 
-            c.Add(new Encounter { Id = "marge", Name = "Les Marges", Foes = { "rongeur", "rongeur", "larve" } });
+            c.Add(new Encounter { Id = "marge", Name = "Le Parvis", Foes = { "rongeur", "rongeur", "larve" } });
             c.Add(new Encounter { Id = "choeur", Name = "Le Chœur", Foes = { "hurleur", "larve", "larve" } });
-            c.Add(new Encounter { Id = "rature", Name = "La Rature", Foes = { "gomme", "rongeur", "hurleur" } });
-            c.Add(new Encounter { Id = "soupcon", Name = "Le Soupçon", Foes = { "ombre", "rongeur", "rongeur" } });
-            c.Add(new Encounter { Id = "pendu", Name = "Le Pendu", Elite = true, Foes = { "pendu", "larve" } });
-            c.Add(new Encounter { Id = "lune", Name = "La Lune", Boss = true, Foes = { "lune", "ombre" } });
-            c.Add(new Encounter { Id = "diable", Name = "Le Diable", Boss = true, Foes = { "diable", "gomme" } });
+            c.Add(new Encounter { Id = "rature", Name = "Le Greffe", Foes = { "gomme", "rongeur", "hurleur" } });
+            c.Add(new Encounter { Id = "soupcon", Name = "L'Écho", Foes = { "ombre", "rongeur", "rongeur" } });
+            c.Add(new Encounter { Id = "pendu", Name = "L'Ophanim", Elite = true, Foes = { "pendu", "larve" } });
+            c.Add(new Encounter { Id = "lune", Name = "Gabriel", Boss = true, Foes = { "lune", "ombre" } });
+            c.Add(new Encounter { Id = "diable", Name = "Melchisédech", Boss = true, Foes = { "diable", "gomme" } });
         }
     }
 }

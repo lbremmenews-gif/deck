@@ -177,7 +177,7 @@ namespace Deck.Rules.Arcana
         {
             CardSlot s = t.Slots[slot];
             s.Cooldown += B.GrippeAmount;
-            Emit(AEvent.ShadowStruck, -1, t.Id, slot, "grippe", "Une ombre grippe " + s.Card.Name + " (" + t.Name + ") : recharge +" + B.GrippeAmount + ".");
+            Emit(AEvent.ShadowStruck, -1, t.Id, slot, "grippe", "Une voix grippe " + s.Card.Name + " (" + t.Name + ") : recharge +" + B.GrippeAmount + ".");
         }
 
         private void DissonanceOn(FoeUnit t)
@@ -187,24 +187,24 @@ namespace Deck.Rules.Arcana
                 if (t.Suits[i] > 0 && (best < 0 || t.Suits[i] < t.Suits[best])) best = i;
             if (best < 0)
             {
-                Emit(AEvent.ShadowStruck, -1, t.Id, 0, "dissonance", "Une ombre passe sur " + t.Name + ", sans effet.");
+                Emit(AEvent.ShadowStruck, -1, t.Id, 0, "dissonance", "Une voix passe sur " + t.Name + ", sans effet.");
                 return;
             }
             t.Suits[best] = 0;
-            Emit(AEvent.ShadowStruck, -1, t.Id, best, "dissonance", "Une ombre efface " + SuitStatus[best] + " sur " + t.Name + ".");
+            Emit(AEvent.ShadowStruck, -1, t.Id, best, "dissonance", "Une voix efface " + SuitStatus[best] + " sur " + t.Name + ".");
         }
 
         private void Murmure(FoeUnit f, HeroUnit victim)
         {
             f.RedirectTo = victim.Id;
-            Emit(AEvent.ShadowStruck, -1, victim.Id, f.Id, "murmure", "Une ombre murmure à l'oreille de " + f.Name + " : il se tourne vers " + victim.Name + ".");
+            Emit(AEvent.ShadowStruck, -1, victim.Id, f.Id, "murmure", "Une voix souffle à l'oreille de " + f.Name + " : il se tourne vers " + victim.Name + ".");
         }
 
         private void Malefice(HeroUnit t, int slot)
         {
             CardSlot s = t.Slots[slot];
             s.Cursed = true;
-            Emit(AEvent.Cursed, -1, t.Id, slot, "malefice", "Une ombre maudit " + s.Card.Name + " (" + t.Name + ") : passif éteint, recharge +1.");
+            Emit(AEvent.Cursed, -1, t.Id, slot, "malefice", "Une voix maudit " + s.Card.Name + " (" + t.Name + ") : passif éteint, recharge +1.");
         }
 
         private void ShadowMove(FoeUnit f)

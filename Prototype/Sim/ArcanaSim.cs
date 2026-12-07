@@ -130,6 +130,13 @@ namespace Deck.Sim
             int games = args.Length > 1 ? int.Parse(args[1]) : 2000;
             string mode = args.Length > 0 ? args[0] : "tout";
 
+            if (mode == "json")
+            {
+                var opt = new System.Text.Json.JsonSerializerOptions { IncludeFields = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
+                opt.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+                Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(new { cards = cat.Cards, grafts = cat.Grafts, foes = cat.Foes, classes = cat.Classes, encounters = cat.Encounters, balance = cat.Balance }, opt));
+                return;
+            }
             if (mode == "exemple")
             {
                 ArcanaCombat c = Fight(cat, args.Length > 2 ? args[2] : "marge", Team(cat, 4, 1), (ulong)games, _ => BotStyle.Coordonne);

@@ -470,7 +470,7 @@ namespace Deck.Rules.Arcana
                 if (others.Count > 0)
                 {
                     HeroUnit stray = others[_rng.Next(others.Count)];
-                    if (wasFauxPas) Emit(AEvent.ShadowStruck, -1, stray.Id, 0, "fauxpas", "Une ombre fait trébucher le pouvoir de " + h.Name + " : il atteint " + stray.Name + ".");
+                    if (wasFauxPas) Emit(AEvent.ShadowStruck, -1, stray.Id, 0, "fauxpas", "Une voix fait trébucher le pouvoir de " + h.Name + " : il atteint " + stray.Name + ".");
                     list = new List<HeroUnit> { stray };
                 }
             }
@@ -545,7 +545,7 @@ namespace Deck.Rules.Arcana
 
         private void FoeDies(FoeUnit f)
         {
-            Emit(AEvent.FoeDied, -1, f.Id, 0, "death", f.Name + " s'effondre en taches d'encre.");
+            Emit(AEvent.FoeDied, -1, f.Id, 0, "death", f.Name + " se défait en plumes et en encre.");
             int debt = f[Suit.Denier];
             if (debt > 0 && Heroes.Any(h => h.Alive && h.HasPassive(PassiveKind.DebtSpreadOnDeath)))
             {
@@ -608,7 +608,7 @@ namespace Deck.Rules.Arcana
             {
                 rest = h.Hp - 1;
                 h.DeathWard = false;
-                Emit(AEvent.DeathWarded, -1, h.Id, 0, "ward_save", "L'Indulgence sauve " + h.Name + " in extremis !");
+                Emit(AEvent.DeathWarded, -1, h.Id, 0, "ward_save", "Le Pape sauve " + h.Name + " in extremis !");
             }
             h.Hp -= Math.Min(h.Hp, rest);
             Emit(AEvent.Damaged, source?.Id ?? -1, h.Id, rest, vfx, h.Name + " subit " + rest + (absorbed > 0 ? " (" + absorbed + " bloqués)" : "") + ".");
