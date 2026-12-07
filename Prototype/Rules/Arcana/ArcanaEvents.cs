@@ -14,7 +14,9 @@ namespace Deck.Rules.Arcana
         /// La confiance : si le désigné est le possédé, les anges du prochain combat sont renforcés.
         /// La table lira seulement « Quelqu'un a payé la Dîme », comme pour un achat ordinaire du possédé :
         /// rien ne dit que cela vient de ce vote.
-        Trust
+        Trust,
+        /// « Le Fez » : le désigné porte le fez jusqu'au combat final. Rien ne se passe sur le moment, quel que soit son camp.
+        Fez
     }
 
     public sealed class EvFx
@@ -60,6 +62,8 @@ namespace Deck.Rules.Arcana
         public VoteOption Extra;
         public int ExtraCountsAs;
         public bool PossessedBreaksTies;
+        /// Ne peut arriver qu'une fois par partie (ArcanaRun.CanOffer).
+        public bool Unique;
         /// « Le Guichet » : chacun écrit un nom en secret ; nommé au moins NamingThreshold fois, on paie.
         public bool Naming;
         public int NamingThreshold = 2;
@@ -95,9 +99,14 @@ namespace Deck.Rules.Arcana
             };
         }
 
+        /// Les événements déjà joués dans cette partie, et le droit de proposer celui-ci (les uniques ne reviennent pas).
+        public readonly HashSet<string> SeenEvents = new HashSet<string>();
+        public bool CanOffer(VoteEvent ev) => !(ev.Unique && SeenEvents.Contains(ev.Id));
+
         public EventOutcome ResolveEvent(VoteEvent ev, VoteSession vote)
         {
             var o = new EventOutcome { Vote = vote.Resolve(Rng) };
+            SeenEvents.Add(ev.Id);
             o.Winner = o.Vote.Winner;
             foreach (ArcanaEvent e in o.Vote.Events) o.Lines.Add(e.Text);
             VoteOption opt;
@@ -156,6 +165,7 @@ namespace Deck.Rules.Arcana
                 case EvOp.UpgradeAll: for (int i = 0; i < Party.Count; i++) UpgradeRandom(i, fx.Amount); break;
                 case EvOp.UpgradeOthers: for (int i = 0; i < Party.Count; i++) if (i != o.Designated) UpgradeRandom(i, fx.Amount); break;
                 case EvOp.HealOthers: for (int i = 0; i < Party.Count; i++) if (i != o.Designated) HealPlayer(i, fx.Amount); break;
+                case EvOp.Fez: Fez = o.Designated; break;
                 case EvOp.Trust:
                     if (o.Designated >= 0 && o.Designated == Possessed) { Pending.Add("benir"); Pending.Add("aiguiser"); }
                     break;

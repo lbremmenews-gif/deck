@@ -122,6 +122,7 @@ namespace Deck.Rules.Arcana
                             }
                         case MoveOp.Purge: sc = s.Unit.Marks.Sum() * 2.2; break;
                         case MoveOp.Stigma: sc = 11; target = alive[rng.Next(alive.Count)].Id; break;
+                        case MoveOp.NumbAll: sc = 13 * alive.Count; break;
                         case MoveOp.Numb: sc = 13; target = alive.OrderByDescending(h => h.Hand.Count).First().Id; break;
                         default: sc = 5; break;
                     }

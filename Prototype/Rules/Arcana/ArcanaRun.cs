@@ -223,6 +223,18 @@ namespace Deck.Rules.Arcana
                 }
                 bl.Notes.Add(s.Name + " : " + s.Text);
             }
+            if (Fez >= 0 && Fez == Possessed)
+            {
+                for (int i = 0; i < b.FezBossCards; i++) bl.ExtraCards.Add(b.FezBossCard);
+                bl.FirstTurnEnergy += b.FezBossEnergy;
+                bl.HpPercent += b.FezBossHpPercent;
+                bl.Notes.Add("Le Fez : la table l'a posé sur la tête du possédé. " + b.FezBossCards + " cartes « " + Catalog.BossCards[b.FezBossCard].Name + " », " + b.FezBossEnergy + " énergie de plus au premier tour et +" + b.FezBossHpPercent + " % de PV.");
+            }
+            else if (Fez >= 0)
+            {
+                bl.FezPlayer = Fez; bl.TableEnergy = b.FezTableEnergy; bl.TableDraw = b.FezTableDraw; bl.TableHeal = b.FezTableHeal;
+                bl.TableNotes.Add("Le Fez : " + Party[Fez].Name + " le porte, et il est resté loyal. Chaque héros a " + b.FezTableEnergy + " énergie et " + b.FezTableDraw + " carte de plus au premier tour, et le porteur lit les cartes face cachée.");
+            }
             if (Possessed >= 0 && b.FinalHostHpPercent.TryGetValue(Party[Possessed].ClassId, out int host)) bl.HpPercent = bl.HpPercent * host / 100;
             return bl;
         }
@@ -242,7 +254,9 @@ namespace Deck.Rules.Arcana
                 l.FirstTurnEnergy = 0; l.VoiceDelta = 0;
             }
             Objective = null;
-            k.StartFinal(FinalLoadout());
+            BossLoadout bl = FinalLoadout();
+            if (bl.FezPlayer >= 0) bl.FezHero = FinalSeats[bl.FezPlayer];
+            k.StartFinal(bl);
             return k;
         }
 
@@ -280,6 +294,9 @@ namespace Deck.Rules.Arcana
             return card;
         }
         public readonly HashSet<int> ForbiddenGiven = new HashSet<int>();
+
+        /// Qui porte le Fez (index du joueur), ou -1. Il le garde jusqu'au combat final, même si la possession change de tête.
+        public int Fez = -1;
 
         public void Take(int player, ArcanaCard card) => Party[player].Deck.Add(new CardInst { Def = card });
 
