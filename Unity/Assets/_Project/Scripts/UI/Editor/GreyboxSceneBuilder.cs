@@ -62,6 +62,9 @@ namespace Deck.UI.Editor
             art.melchisedech = T("melchisedech"); art.possede = T("possede");
             art.flips = new[] { "rat", "crapaud", "hibou", "serpent", "gabriel", "roue", "seraphin", "cherubin", "melchisedech", "possede" }
                 .Select(n => AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Cards/flip_" + n + ".png")).Where(t => t != null).ToArray();
+            art.possession = Deck.Vfx.Editor.PossessionDemoBuilder.EnsureMaterial();
+            art.possessionTextTraitor = AssetDatabase.LoadAssetAtPath<Texture2D>(Deck.Vfx.Editor.PossessionDemoBuilder.ArtDir + "texte_sort.png");
+            art.possessionTextLoyal = AssetDatabase.LoadAssetAtPath<Texture2D>(Deck.Vfx.Editor.PossessionDemoBuilder.ArtDir + "texte_loyal.png");
             if (art.flips.Length < 10) Debug.LogWarning("Planches d'animation manquantes : " + art.flips.Length + "/10.");
             if (art.paper == null || art.vfx == null || art.possede == null || art.rat == null) Debug.LogWarning("Certaines images ou matériaux de la DA sont introuvables.");
             return art;
@@ -126,6 +129,16 @@ namespace Deck.UI.Editor
             if (controller.AdvanceUntil(loyal, v => (v.phase == "PathChoice" && v.pathPending) || (v.phase == "Event" && v.eventPending)))
                 Render(controller.uiCamera, "../ArtDirection/greybox/choix_chemin.png");
             else Debug.LogWarning("Écran de chemin non atteint.");
+
+            // La cinématique de la possession dans l'interface, figée (traître puis loyal).
+            Shader.SetGlobalFloat("_InkStep", 8f);
+            controller.SelectSeat(traitor);
+            controller.Ui.PlayCinematic(PossessionPlan.For(auth.ViewFor(traitor)), 8.0f, false);
+            Render(controller.uiCamera, "../ArtDirection/greybox/cinematique_traitre.png");
+            controller.SelectSeat(loyal);
+            controller.Ui.PlayCinematic(PossessionPlan.For(auth.ViewFor(loyal)), 7.5f, false);
+            Render(controller.uiCamera, "../ArtDirection/greybox/cinematique_loyal.png");
+            controller.Ui.ResetForNewGame();
         }
 
         private static void Render(Camera cam, string relativePath)

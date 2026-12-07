@@ -15,6 +15,10 @@ namespace Deck.UI
         public Texture2D rat, crapaud, hibou, serpent;
         public Texture2D gabriel, roue, seraphin, cherubin, melchisedech, possede;
 
+        [Tooltip("Cinématique de la possession : matériau Deck/Possession (planche des héros), phrases du traître et des loyaux.")]
+        public Material possession;
+        public Texture2D possessionTextTraitor, possessionTextLoyal;
+
         [Tooltip("Planches d'animation (Art/Cards/flip_*.png).")]
         public Texture2D[] flips = new Texture2D[0];
 

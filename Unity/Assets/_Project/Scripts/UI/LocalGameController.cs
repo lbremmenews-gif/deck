@@ -46,6 +46,7 @@ namespace Deck.UI
 
         public void NewGame(int newSeed)
         {
+            _ui?.ResetForNewGame();
             seed = newSeed;
             _authority = GameAuthority.NewPrototype((ulong)(uint)newSeed, GameAuthority.ClassIds);
             _logs.Clear();

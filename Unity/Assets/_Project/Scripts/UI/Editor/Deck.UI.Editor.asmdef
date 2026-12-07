@@ -1,7 +1,7 @@
 {
     "name": "Deck.UI.Editor",
     "rootNamespace": "Deck.UI.Editor",
-    "references": ["Deck.UI", "Deck.Vfx", "Deck.Authority", "Deck.Rules", "Unity.TextMeshPro", "UnityEngine.UI", "Unity.InputSystem"],
+    "references": ["Deck.UI", "Deck.Vfx", "Deck.Vfx.Editor", "Deck.Authority", "Deck.Rules", "Unity.TextMeshPro", "UnityEngine.UI", "Unity.InputSystem"],
     "includePlatforms": ["Editor"],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
