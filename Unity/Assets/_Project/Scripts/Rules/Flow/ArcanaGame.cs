@@ -494,14 +494,22 @@ namespace Deck.Rules.Flow
         }
 
         /// Après le combat : qui a fait quoi. Gratifiant, et une pièce au dossier pour le tribunal.
+        private readonly List<AwardV> _lastRecap = new List<AwardV>();
+
         private void Recap(ArcanaCombat k)
         {
+            _lastRecap.Clear();
+            void Add(string key, string text, int amount, int heroId)
+            {
+                Thrill(key, text, amount, heroId);
+                _lastRecap.Add(new AwardV { key = key, title = "", player = SeatOf(heroId), text = text, amount = amount });
+            }
             foreach (HeroUnit h in k.Heroes)
-                Thrill("recap", h.Name + " : " + Get(_heroFight, h.Id) + " dégâts.", Get(_heroFight, h.Id), h.Id);
+                Add("recap", h.Name + " : " + Get(_heroFight, h.Id) + " dégâts.", Get(_heroFight, h.Id), h.Id);
             HeroUnit by = k.Heroes.FirstOrDefault(h => h.Id == _bestHitBy);
-            if (by != null && _bestHit > 0) Thrill("recap_gros_coup", "Plus gros coup : " + _bestHit + ", par " + by.Name + ".", _bestHit, by.Id);
+            if (by != null && _bestHit > 0) Add("recap_gros_coup", "Plus gros coup : " + _bestHit + ", par " + by.Name + ".", _bestHit, by.Id);
             by = k.Heroes.FirstOrDefault(h => h.Id == _bestChainBy);
-            if (by != null && _bestChain >= 3) Thrill("recap_enchainement", "Plus long enchaînement : ×" + _bestChain + ", par " + by.Name + ".", _bestChain, by.Id);
+            if (by != null && _bestChain >= 3) Add("recap_enchainement", "Plus long enchaînement : ×" + _bestChain + ", par " + by.Name + ".", _bestChain, by.Id);
         }
 
         private void EndCombat()
@@ -1034,6 +1042,7 @@ namespace Deck.Rules.Flow
             {
                 v.reward.done = _rewardDone[seat];
                 v.reward.goldGained = _lastGold;
+                v.reward.recap.AddRange(_lastRecap);
                 if (!v.reward.done)
                     for (int i = 0; i < _offers[seat].Count; i++) v.reward.offers.Add(CardOf(_offers[seat][i], i));
             }

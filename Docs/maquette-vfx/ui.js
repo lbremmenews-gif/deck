@@ -135,6 +135,7 @@
   // ---------- maquette complète de l'écran de combat (1920 x 1080) ----------
   window.drawCombatMock = function (ctx, paperImg, opt) {
     opt = opt || {}; const Wd = 1920, Hd = 1080;
+    const CH = opt.chapter || ['1', 'L\'ÉCHELLE'];
     if (paperImg) ctx.drawImage(paperImg, 0, 0, Wd, Hd); else { ctx.fillStyle = '#eadfc4'; ctx.fillRect(0, 0, Wd, Hd); }
     decor(ctx, Wd, Hd, opt.decor);
     const dark = opt.decor === 'table', lab = dark ? CREAM : INK;
@@ -216,26 +217,38 @@
   window.drawRewardMock = function (ctx, paperImg) {
     const Wd = 1920, Hd = 1080, U = window.inkUI;
     window.drawCombatMock(ctx, paperImg, { decor: 'table', bare: true });
-    ctx.save(); ctx.globalAlpha = 0.72; ctx.fillStyle = '#1d1a23'; ctx.fillRect(0, 74, Wd, Hd); ctx.restore();
+    ctx.save(); ctx.globalAlpha = 0.9; ctx.fillStyle = '#1d1a23'; ctx.fillRect(0, 74, Wd, Hd); ctx.restore();
     const r = K.rnd(201);
-    K.shape(ctx, r, [[560, 120], [1360, 120], [1320, 163], [1360, 206], [560, 206], [600, 163]], CREAM, 6);
-    text(ctx, 'BUTIN', 960, 150, 34, { spacing: 10 }); text(ctx, 'Choisis une carte à ajouter à ton deck', 960, 186, 20, { plain: 1 });
+    // la victoire, et ce que chacun a fait : gratifiant, et une pièce au dossier pour le tribunal
+    K.shape(ctx, r, [[640, 96], [1280, 96], [1246, 134], [1280, 172], [640, 172], [674, 134]], YELLOW, 6);
+    text(ctx, 'VICTOIRE', 960, 135, 40, { spacing: 12 });
+    K.blob(ctx, r, 1350, 134, 15, 15, YELLOW, 4); text(ctx, '+18 PIÈCES', 1376, 135, 22, { align: 'left', color: CREAM, spacing: 2 });
+    const rec = [['rat', 'LE RAT', 84, 'PLUS GROS COUP  31', RED], ['crapaud', 'LE CRAPAUD', 61, '', null], ['hibou', 'LE HIBOU', 22, '', null], ['serpent', 'LE SERPENT', 47, 'ENCHAÎNEMENT  ×6', BLUE]];
+    rec.forEach((h, i) => { const x = 330 + i * 360, rr = K.rnd(230 + i);
+      const one = document.createElement('canvas'); one.width = 512; one.height = 800; window.drawCard(h[0], one.getContext('2d'), 'idle', 0.3, 0, 0);
+      ctx.drawImage(one, x - 150, 200, 70, 109);
+      text(ctx, h[1], x - 66, 222, 17, { align: 'left', color: CREAM, spacing: 2 });
+      text(ctx, String(h[2]), x - 66, 262, 38, { align: 'left', color: YELLOW }); text(ctx, 'dégâts', x - 66 + String(h[2]).length * 24 + 12, 268, 17, { align: 'left', plain: 1, color: CREAM });
+      K.shape(ctx, rr, [[x - 66, 290], [x + 150, 290], [x + 150, 304], [x - 66, 304]], '#45424d', 3); K.shape(ctx, rr, [[x - 66, 290], [x - 66 + 216 * h[2] / 84, 290], [x - 66 + 216 * h[2] / 84, 304], [x - 66, 304]], RED, 0);
+      if (h[3]) { ctx.save(); ctx.translate(x + 42, 340); ctx.rotate(-0.03); K.shape(ctx, rr, [[-112, -17], [112, -17], [112, 17], [-112, 17]], CREAM, 4); text(ctx, h[3], 0, 1, 16, { color: h[4], spacing: 1 }); ctx.restore(); } });
+    K.shape(ctx, r, [[660, 396], [1260, 396], [1232, 426], [1260, 456], [660, 456], [688, 426]], CREAM, 5);
+    text(ctx, 'UN SOUVENIR REVIENT', 960, 416, 24, { spacing: 5 }); text(ctx, 'Choisis une carte à ajouter à ton deck', 960, 442, 16, { plain: 1 });
     const offers = [
-      { cls: 'rat', cost: 1, title: 'Croc-en-jambe', type: 'Attaque', glyph: 'croc', text: 'Inflige 6 dégâts. La cible perd 2 de force ce tour.' },
-      { cls: 'rat', cost: 0, title: 'Tour de passe-passe', type: 'Compétence', glyph: 'main', text: 'Pioche 2 cartes, puis défausse 1 carte.' },
-      { cls: 'neutre', cost: 2, title: 'Vieille relique', type: 'Pouvoir', glyph: 'couronne', text: 'Au début de ton tour, gagne 2 de bouclier.' },
+      { cls: 'rat', cost: 1, title: 'Croc-en-jambe', type: 'Attaque', glyph: 'croc', text: '6 dégâts. La cible perd 2 de force ce tour.' },
+      { cls: 'rat', cost: 0, title: 'Tour de passe-passe', type: 'Ruse', glyph: 'main', text: 'Pioche 2 cartes, puis défausse 1 carte.' },
+      { cls: 'neutre', cost: 2, title: 'Vieille relique', type: 'Pouvoir', glyph: 'couronne', text: 'Au début de ton tour, 2 Armure.' },
     ];
     const face = document.createElement('canvas'); face.width = 384; face.height = 600; const fx = face.getContext('2d');
     offers.forEach((d, i) => {
-      const w = i === 1 ? 372 : 330, h = w * 600 / 384, x = 960 + (i - 1) * 420 - w / 2, y = 560 - h / 2 + (i === 1 ? -10 : 0);
+      const w = i === 1 ? 300 : 264, h = w * 600 / 384, x = 960 + (i - 1) * 360 - w / 2, y = 712 - h / 2 + (i === 1 ? -8 : 0);
       fx.clearRect(0, 0, 384, 600); U.cardFace(fx, d, 13 + i);
       ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate((i - 1) * 0.03);
       if (i === 1) K.shape(ctx, K.rnd(141), [[-w / 2 - 12, -h / 2 - 12], [w / 2 + 12, -h / 2 - 12], [w / 2 + 12, h / 2 + 12], [-w / 2 - 12, h / 2 + 12]], YELLOW, 6);
       ctx.drawImage(face, -w / 2, -h / 2, w, h); ctx.restore();
     });
-    U.button(ctx, 810, 920, 300, 76, 'PASSER', CREAM, 211);
-    text(ctx, 'Les autres choisissent en même temps. Personne ne voit ta carte.', 960, 1036, 19, { plain: 1, color: CREAM });
-    ['Inès', 'Sam', 'Noé'].forEach((n, i) => { const x = 1560 + i * 110; K.blob(ctx, K.rnd(220 + i), x, 150, 17, 17, i === 0 ? GREEN : CREAM, 5); if (i === 0) K.line(ctx, r, [[x - 8, 150], [x - 2, 157], [x + 8, 141]], 4, CREAM, 0.5); text(ctx, n.toUpperCase(), x, 186, 16, { color: CREAM, spacing: 2 }); });
+    U.button(ctx, 1500, 960, 240, 70, 'PASSER', CREAM, 211);
+    text(ctx, 'Les autres choisissent en même temps. Personne ne voit ta carte.', 960, 1000, 19, { plain: 1, color: CREAM });
+    ['LE CRAPAUD', 'LE HIBOU', 'LE SERPENT'].forEach((n, i) => { const x = 150, y = 900 + i * 44; K.blob(ctx, K.rnd(220 + i), x, y, 15, 15, i === 0 ? GREEN : CREAM, 5); if (i === 0) K.line(ctx, r, [[x - 7, y], [x - 2, y + 6], [x + 7, y - 8]], 4, CREAM, 0.5); text(ctx, n, x + 28, y + 1, 16, { align: 'left', color: CREAM, spacing: 2 }); });
   };
 
 

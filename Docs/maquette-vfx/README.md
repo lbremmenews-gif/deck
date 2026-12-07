@@ -84,3 +84,9 @@ Fin de partie (maquette `ArtDirection/ecrans-hotel-vote/maquette_fin.png`, fond 
 - les distinctions (flow.over.awards, sauf « pretre » et « meilleur_tour ») : une colonne tous les 250 px à partir de x 640 ; `cocarde` (·, 380, 130 x 170) avec le picto dedans (main_lourde = epee, coup_du_siecle = eclair, moulin = etoile, dernier_mot = crane, paillasson = coeur), titre 17 px (·, 478), carte animée du joueur (largeur 132, centre y 609), le nombre en rouge 44 px (·, 752), la légende 17 px (·, 796) ;
 - `ruban_titre` étiré (1140, 916, 1040 x 64) : picto couronne, « LE MEILLEUR TOUR », texte de la clé « meilleur_tour » ;
 - boutons REJOUER (jaune, 1530, 1015, 300 x 70) et MENU (crème, 1790, 1015, 180 x 70) ; en gris : chapitres franchis, délivrances, erreurs du tribunal.
+
+Souvenirs après un combat (maquette `ArtDirection/ecrans-hotel-vote/maquette_souvenirs.png`, voile sombre à 90 % sur le combat) :
+- ruban jaune VICTOIRE (960, 134, 640 x 76), « +N PIÈCES » à sa droite (flow.reward.goldGained) ;
+- le récapitulatif (flow.reward.recap, le même pour tous) : une entrée par héros tous les 360 px à partir de x 330 : petite carte (70 x 109) à gauche, nom, total de dégâts en jaune 38 px qui compte de 0 à sa valeur, barre rouge proportionnelle au meilleur total ; sous le héros concerné, une étiquette crème penchée : « PLUS GROS COUP n » (clé recap_gros_coup, rouge) ou « ENCHAÎNEMENT ×n » (clé recap_enchainement, bleu) ;
+- ruban crème « UN SOUVENIR REVIENT » (960, 426, 600 x 60) puis les trois cartes (largeur 264, celle survolée 300 avec cadre jaune), centres x 600, 960, 1320, centre y 712 ;
+- PASSER (crème, 1620, 995, 240 x 70) ; en bas à gauche les autres joueurs avec leur pastille.

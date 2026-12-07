@@ -268,6 +268,7 @@ namespace Deck.Rules.Flow
         public List<CardV> offers = new List<CardV>();
         public bool done;
         public int goldGained;
+        public List<AwardV> recap = new List<AwardV>();   // le combat qui vient de finir : clés recap (une par héros), recap_gros_coup, recap_enchainement
     }
 
     [Serializable]

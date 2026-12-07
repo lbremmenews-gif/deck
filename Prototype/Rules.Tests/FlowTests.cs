@@ -76,6 +76,22 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void L_ecran_des_souvenirs_porte_le_recapitulatif_du_combat()
+        {
+            ArcanaGame g = NewGame(31, FlowOptions.Short());
+            bool seen = false;
+            PlayOut(g, 31, x =>
+            {
+                if (seen || x.Phase != FlowPhase.Reward) return;
+                seen = true;
+                FlowView a = x.ViewFor(0), b = x.ViewFor(2);
+                Assert.Equal(x.Run.Party.Count, a.reward.recap.Count(r => r.key == "recap"));
+                Assert.Equal(a.reward.recap.Select(r => r.key + r.player + r.amount), b.reward.recap.Select(r => r.key + r.player + r.amount));
+            });
+            Assert.True(seen);
+        }
+
+        [Fact]
         public void Partie_courte_va_au_bout()
         {
             for (ulong seed = 1; seed <= 25; seed++)
