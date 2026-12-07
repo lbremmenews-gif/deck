@@ -232,7 +232,7 @@ namespace Deck.Sim
 
         private static void Cards(ArcanaCatalog cat)
         {
-            string R(Rarity r) => r == Rarity.Depart ? "Geste" : r == Rarity.Commune ? "Commune" : r == Rarity.Rare ? "Rare" : r == Rarity.Legendaire ? "Légendaire" : "Jeton";
+            string R(Rarity r) => r == Rarity.Depart ? "Geste" : r == Rarity.Commune ? "Commune" : r == Rarity.PeuCommune ? "Peu commune" : r == Rarity.Rare ? "Rare" : r == Rarity.Legendaire ? "Légendaire" : r == Rarity.Mythique ? "Mythique" : r == Rarity.Interdit ? "Interdit" : "Jeton";
             void Table(IEnumerable<ArcanaCard> cards)
             {
                 Console.WriteLine("| Carte | Coût | Type | Rareté | Effet | Améliorée |");

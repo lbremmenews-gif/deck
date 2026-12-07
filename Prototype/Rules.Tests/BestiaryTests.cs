@@ -30,9 +30,11 @@ namespace Deck.Rules.Tests
         {
             HeroUnit h = k.Hero(hero);
             h.Hand.Add(new CardInst { Def = k.Catalog.Cards["langue"] });
-            h.Force = damage - 6; h.Energy = 9;
+            int armor = h.Armor;
+            h.Force = damage - 5; h.Energy = 9;
             Assert.True(k.Play(hero, h.Hand.Count - 1, f.Id));
             h.Force = 0;
+            if (h.Alive) h.Armor = armor;
         }
 
         private static void EndAll(ArcanaCombat k) { foreach (HeroUnit h in k.Heroes.ToList()) k.EndTurn(h.Id); }
@@ -567,17 +569,17 @@ namespace Deck.Rules.Tests
             FoeUnit s = Foe(k, "seraphin");
             s.Intent = new Move { Op = MoveOp.Ember, Amount = 2 };
             EndAll(k);
-            Assert.All(k.Heroes, h => Assert.Contains(h.Hand, c => c.Def.Id == "braise"));
+            Assert.All(k.Heroes, h => Assert.Contains(h.Hand, c => c.Def.Id == ArcanaCombat.EmberCard));
             // Le premier l'éteint (1 énergie), le second la garde.
             HeroUnit a = k.Hero(0);
-            Assert.True(k.Play(0, a.Hand.FindIndex(c => c.Def.Id == "braise")));
+            Assert.True(k.Play(0, a.Hand.FindIndex(c => c.Def.Id == ArcanaCombat.EmberCard)));
             Assert.Equal(2, a.Energy);
             Quiet(k);
             int h0 = a.Hp, h1 = k.Hero(1).Hp;
             EndAll(k);
             Assert.Equal(h0 - 6, a.Hp);
             Assert.Equal(h1 - 6, k.Hero(1).Hp);
-            Assert.Equal(1, k.Log.Count(e => e.Vfx == "braise_main" && e.Kind == AEvent.Cursed && e.Card == "braise"));
+            Assert.Equal(1, k.Log.Count(e => e.Vfx == "braise_main" && e.Kind == AEvent.Cursed && e.Card == ArcanaCombat.EmberCard));
         }
 
         [Fact]

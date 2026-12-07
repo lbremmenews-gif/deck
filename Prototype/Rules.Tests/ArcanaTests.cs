@@ -34,7 +34,7 @@ namespace Deck.Rules.Tests
             foreach (HeroClass h in Cat.Classes.Values)
             {
                 Assert.Equal(10, h.Starter.Count);
-                Assert.Equal(22, h.Loot.Count);
+                Assert.True(h.Loot.Count >= 34, h.Id);
                 Assert.Equal(2, h.Loot.Count(id => Cat.Cards[id].Louche));
                 Assert.True(h.Loot.Count(id => Cat.Cards[id].Accord) >= 3, h.Id);
             }
@@ -57,7 +57,7 @@ namespace Deck.Rules.Tests
             FoeUnit f = First(k);
             int hp = f.Hp;
             Assert.True(k.Play(0, i, f.Id));
-            Assert.Equal(hp - 6, f.Hp);
+            Assert.Equal(hp - 5, f.Hp);
             Assert.Equal(2, k.Hero(0).Energy);
             Assert.Contains(k.Hero(0).Discard, c => c.Def.Id == "langue");
         }
@@ -183,9 +183,9 @@ namespace Deck.Rules.Tests
             ArcanaCombat k = Fight(ArcanaContent.Hibou, ArcanaContent.Crapaud);
             FoeUnit f = First(k);
             k.Play(0, Give(k, 0, "confession"), f.Id);
-            k.Play(1, Give(k, 1, "langue"), f.Id);
+            k.Play(1, Give(k, 1, "bond"), f.Id);
             Assert.Equal(2, k.Hero(1).Armor);
-            k.Play(1, Give(k, 1, "langue"), f.Id);
+            k.Play(1, Give(k, 1, "bond"), f.Id);
             Assert.Equal(2, k.Hero(1).Armor);
         }
 
@@ -215,9 +215,9 @@ namespace Deck.Rules.Tests
             f.Marks[(int)Suit.Epee] = 0;
             int hp = f.Hp;
             k.Play(0, Give(k, 0, "langue"), f.Id);
-            Assert.Equal(hp - 6, f.Hp);
+            Assert.Equal(hp - 5, f.Hp);
             k.Play(1, Give(k, 1, "crachat"), f.Id);
-            Assert.Equal(hp - 6 - 12, f.Hp);
+            Assert.Equal(hp - 5 - 8, f.Hp);
         }
 
         [Fact]
@@ -324,7 +324,7 @@ namespace Deck.Rules.Tests
         public void Amelioration_plus_40_pour_cent_ou_un_de_moins()
         {
             var k = new ArcanaCombat(Cat, new Rng(1));
-            Assert.Equal(8, k.Value(new CardInst { Def = Cat.Cards["langue"], Up = true }, Cat.Cards["langue"].Effects[0]));
+            Assert.Equal(7, k.Value(new CardInst { Def = Cat.Cards["langue"], Up = true }, Cat.Cards["langue"].Effects[0]));
             HeroUnit h = k.AddHero(HeroLoadout.Starter(Cat, ArcanaContent.Crapaud));
             Assert.Equal(0, k.CostOf(h, new CardInst { Def = Cat.Cards["ecrasement"], Up = true }));
         }

@@ -84,7 +84,7 @@ namespace Deck.Rules.Arcana
         private readonly HashSet<CardInst> _emberDone = new HashSet<CardInst>();
         private readonly Dictionary<CardInst, int> _tax = new Dictionary<CardInst, int>();
 
-        public const string EmberCard = "braise";
+        public const string EmberCard = "braise_ardente";
 
         private static bool Is(FoeUnit f, Trait t) => f.Def.Trait == t;
         private IEnumerable<FoeUnit> With(Trait t) => Foes.Where(f => f.Alive && f.Def.Trait == t);
