@@ -191,6 +191,11 @@ Ennemis proposés (LORE.md, section 5) :
 | La Tablée | Ils ont servi. Ils se poussent pour vous faire de la place. |
 | XVI · La Maison Dieu | C'est ici la porte des cieux. Elle s'ouvre vers l'extérieur, et de haut. |
 
+### Deux règles du combat, dites à l'écran
+
+- Les Présages sautent (un ange meurt, ses Présages passent à son voisin) : « Il tombe. Ce qui était écrit sur lui change de ligne. »
+- Le Greffier efface la moitié des Présages : « Il gomme. Dessous, on lit encore la moitié. »
+
 ### Répliques en combat
 
 **Tous les anges**, avant de frapper : « Ne crains point. » ou « N'ayez pas peur. »

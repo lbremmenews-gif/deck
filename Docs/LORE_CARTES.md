@@ -201,7 +201,9 @@ Les seize bocaux écrits pour l'ancien système (un pouce calleux, une dent en o
 
 Un par héros, le dernier, le pire : la seule carte gagnée qui soit une faute. Elle tombe une seule fois par partie, tard, du boss qui porte l'œil de ce héros. Son texte ne s'affiche qu'à celui qui la reçoit ; les autres voient une carte face cachée et son effet. Elle est très forte, et son prix ressemble à ce qu'elle raconte.
 
-Les effets ci-dessous sont des propositions pour le fil du combat, qui les règle et les équilibre.
+Les effets ci-dessous sont codés par le fil du combat, qui les règle et les équilibre.
+
+Quand ils tombent, pour tous : « Il ferme ses yeux, un par un. Quatre restent ouverts une seconde de plus. Chacun ramasse le sien. Personne ne montre ce qu'il a trouvé. »
 
 | Héros | Carte | Effet proposé | Texte |
 |---|---|---|---|

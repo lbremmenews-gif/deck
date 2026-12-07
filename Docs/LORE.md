@@ -341,6 +341,8 @@ Aucune règle ne change. Chacune reçoit un sens.
 | Babioles du Rat | Ce qu'on ramasse par terre depuis le Tri : boutons, alliances, lacets. Il ne manque jamais de munitions. |
 | Gage | Au jeu des gages, qui perd laisse un objet. Quand l'ange a laissé plus qu'il ne lui reste, il n'y a plus d'ange. |
 | Les quatre Présages (Épée, Bâton, Coupe, Denier) | Les quatre objets de la table du Bateleur : payer par le sang, le feu, l'aveu ou la dette. |
+| Les Présages sautent (un ange meurt, ses Présages passent à son voisin) | Ce qui est écrit reste écrit : ça change seulement de ligne. C'est la devise, appliquée aux anges : il reste toujours un reste. |
+| Le Greffier n'efface que la moitié des Présages | Un repentir : sous le coup de gomme, on lit encore la moitié du trait. Il n'a jamais su gommer proprement, et tout le jeu repose là-dessus. |
 | Grand Arcane | Le rôle entièrement endossé. Pendant un instant, la silhouette manquante de la carte réapparaît. |
 | Tirage du possédé | Le sort jeté sur les boucs (Lévitique 16:8). |
 | Les Voix du possédé | La seule voix qui parle encore au Paradis. Les anges l'écoutent : il est de la maison. |
