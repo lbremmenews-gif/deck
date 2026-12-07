@@ -1,4 +1,19 @@
-# Prompts d'illustration (Higgsfield)
+# Direction artistique retenue (7 décembre) : le tarot minimaliste dessiné en code
+
+Loïc a choisi la DA des cartes dessinées en code : c'est elle, et elle seule, qui fait foi.
+
+- Source : `Docs/maquette-vfx/cards.js` (héros : `buildCardAtlas`, Paradis : `buildMonsterAtlas`). Pour refaire les PNG : `node Docs/maquette-vfx/outils/cardshot.js <dossier>`.
+- Cartes prêtes : `ArtDirection/cartes/` (planche : `planche.jpg`) et `Unity/Assets/_Project/Art/Placeholders/`.
+- Règles du trait : gros contour noir tremblé, aplats sans dégradé, palette crème `#efe4c8`, encre `#15131a`, rouge `#c2412b`, bleu `#2b4f8f`, ocre `#e0ac35`, vert `#4f7d55`, chair `#eac39a` ; formes simples et naïves, quelques hachures, beaucoup de papier vide ; cadre double, chiffre romain en haut, nom en capitales espacées en bas.
+- Cartes du Paradis : Gabriel (XX), La Roue (X), Le Séraphin (XIV), Le Chérubin (XXI), Melchisédech (un œil à la place du numéro), Le Possédé (XV). Les yeux sont en amande et fixent le joueur ; l'œil rouge à pupille fendue est la marque de Melchisédech.
+
+Si on passe par un générateur d'images, joindre deux cartes comme modèle de style et décrire : « thick uneven wobbly black ink outlines, flat solid colour fills, limited palette (cream paper, vermilion red, cobalt blue, ochre yellow, sage green, near-black), naive frontal composition, simple geometric shapes, a few short hatching strokes, lots of empty cream background, no gradients, no shading, no texture, no 3D ».
+
+---
+
+# Archives : premiers essais en gravure ancienne détaillée (non retenus)
+
+## Prompts d'illustration (Higgsfield)
 
 Règles : ne jamais citer un artiste, une chaîne, un jeu ou une marque. On décrit les qualités visuelles.
 Modèles utilisés : modèle image par défaut (qualité haute, 2k, format 2:3), plus une variante avec un second modèle pour comparer.

@@ -2,13 +2,14 @@
 // Les vraies illustrations viendront plus tard ; ici on veut juste une base encre + aplats façon tarot.
 (function () {
   const W = 512, H = 800;
-  const INK = '#15131a', CREAM = '#efe4c8', RED = '#c2412b', BLUE = '#2b4f8f', YELLOW = '#e0ac35', FLESH = '#eac39a', GREEN = '#4f7d55';
+  const INK = '#15131a', CREAM = '#efe4c8', RED = '#c2412b', GREEN = '#4f7d55';
+  let BLUE = '#2b4f8f', YELLOW = '#e0ac35', FLESH = '#eac39a';
 
   function rnd(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 
   // Trait à la main : on découpe le segment et on le fait trembler un peu.
-  function wobblyPath(ctx, pts, r, amp, closed) {
-    ctx.beginPath();
+  function wobblyPath(ctx, pts, r, amp, closed, keep) {
+    if (!keep) ctx.beginPath();
     const n = pts.length;
     for (let i = 0; i < (closed ? n : n - 1); i++) {
       const a = pts[i], b = pts[(i + 1) % n];
@@ -23,8 +24,9 @@
     if (closed) ctx.closePath();
   }
 
+  let AMP = 2.2;
   function shape(ctx, r, pts, fill, lw, closed) {
-    wobblyPath(ctx, pts, r, 2.2, closed !== false);
+    wobblyPath(ctx, pts, r, AMP, closed !== false);
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     if (lw) { ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(); }
   }
@@ -211,6 +213,287 @@
     blob(ctx, r, 92, 152, 10, 10, YELLOW, 4);
     for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; ctx.beginPath(); ctx.moveTo(92 + Math.cos(a) * 18, 152 + Math.sin(a) * 18); ctx.lineTo(92 + Math.cos(a) * 30, 152 + Math.sin(a) * 30); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke(); }
   }
+
+
+  // ---------- Bestiaire du Paradis, le possédé et Melchisédech (même trait, mêmes aplats) ----------
+  function line(ctx, r, pts, lw, color, amp) {
+    wobblyPath(ctx, pts, r, amp === undefined ? 2 : amp, false);
+    ctx.lineWidth = lw; ctx.strokeStyle = color || INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+  }
+  function limb(ctx, r, pts, lw, color) { line(ctx, r, pts, lw + 5, INK, 0); line(ctx, r, pts, lw, color, 0); }
+
+  // Œil en amande qui fixe le joueur.
+  function almond(ctx, r, cx, cy, w, h, iris, rot, slit) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot || 0);
+    const old = AMP; AMP = Math.min(2.2, w * 0.06);
+    shape(ctx, r, [[-w, 0], [-w * 0.55, -h * 0.8], [0, -h], [w * 0.55, -h * 0.8], [w, 0], [w * 0.55, h * 0.8], [0, h], [-w * 0.55, h * 0.8]], CREAM, Math.max(2.5, w * 0.13));
+    blob(ctx, r, 0, 0, h * 0.8, h * 0.8, iris, Math.max(1.5, w * 0.07));
+    if (slit) blob(ctx, r, 0, 0, h * 0.17, h * 0.62, INK, 0); else blob(ctx, r, 0, 0, h * 0.36, h * 0.36, INK, 0);
+    AMP = old; ctx.restore();
+  }
+
+  function feather(ctx, r, x, y, ang, len, wid, fill, lw, iris) {
+    const dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx;
+    const P = (t, s) => [x + dx * len * t + px * wid * s, y + dy * len * t + py * wid * s];
+    shape(ctx, r, [P(0, 0.35), P(0.35, 1), P(0.8, 0.85), P(1, 0), P(0.8, -0.85), P(0.35, -1), P(0, -0.35)], fill, lw || 5);
+    if (iris) { const c = P(0.66, 0); almond(ctx, r, c[0], c[1], wid * 0.66, wid * 0.42, iris, ang + Math.PI / 2); }
+    else line(ctx, r, [P(0.2, 0), P(0.86, 0)], 2, INK, 1);
+  }
+  function fan(ctx, r, x, y, a0, a1, n, len0, len1, wid, fills, lw, iris) {
+    for (let i = 0; i < n; i++) {
+      const t = n > 1 ? i / (n - 1) : 0;
+      feather(ctx, r, x, y, (a0 + (a1 - a0) * t) * Math.PI / 180, len0 + (len1 - len0) * t, wid, fills[i % fills.length], lw, iris);
+    }
+  }
+  function rays(ctx, r, cx, cy, r0, r1, r2, n, c1, c2, lw) {
+    const half = Math.PI / n * 0.62;
+    for (let i = 0; i < n; i++) {
+      const a = i / n * Math.PI * 2, l = i % 2 ? r2 : r1;
+      shape(ctx, r, [[cx + Math.cos(a - half) * r0, cy + Math.sin(a - half) * r0], [cx + Math.cos(a) * l, cy + Math.sin(a) * l], [cx + Math.cos(a + half) * r0, cy + Math.sin(a + half) * r0]], i % 2 ? c2 : c1, lw || 2.5);
+    }
+  }
+  function ring(ctx, r, cx, cy, rxo, ryo, rxi, ryi, fill, lw) {
+    wobblyPath(ctx, ellipsePts(cx, cy, rxo, ryo, 40), r, 2.2, true);
+    wobblyPath(ctx, ellipsePts(cx, cy, rxi, ryi, 32), r, 2.2, true, true);
+    ctx.fillStyle = fill; ctx.fill('evenodd');
+    ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.lineJoin = 'round'; ctx.stroke();
+  }
+  function clouds(ctx, r, y0) {
+    const row = (y, step, off) => {
+      const pts = [[30, H]];
+      for (let x = 30 - off; x < 490; x += step) for (let k = 0; k <= 5; k++) { const a = Math.PI + Math.PI * k / 5; pts.push([x + step / 2 + Math.cos(a) * step / 2, y + Math.sin(a) * step * 0.42]); }
+      pts.push([490, H]); shape(ctx, r, pts, CREAM, 5);
+    };
+    row(y0, 78, 22); hatch(ctx, r, 60, y0 + 14, 452, y0 + 14, 24, 13, 1.2);
+    row(y0 + 38, 62, 0); hatch(ctx, r, 70, y0 + 54, 440, y0 + 54, 20, 13, 1.2);
+  }
+  function card(ctx, seed, numeral, name, sky, draw) {
+    const r = rnd(seed);
+    ctx.fillStyle = CREAM; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = sky; ctx.fillRect(40, 96, W - 80, H - 208);
+    ctx.save(); ctx.beginPath(); ctx.rect(40, 96, W - 80, H - 208); ctx.clip(); draw(r); ctx.restore();
+    shape(ctx, r, [[18, 18], [W - 18, 18], [W - 18, H - 18], [18, H - 18]], null, 9);
+    shape(ctx, r, [[40, 96], [W - 40, 96], [W - 40, H - 112], [40, H - 112]], null, 4);
+    shape(ctx, r, [[40, 40], [W - 40, 40], [W - 40, 96], [40, 96]], null, 4);
+    shape(ctx, r, [[40, H - 112], [W - 40, H - 112], [W - 40, H - 42], [40, H - 42]], null, 4);
+    ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    if (numeral) { ctx.font = 'bold 38px Georgia, "DejaVu Serif", serif'; ctx.fillText(numeral, W / 2, 70); }
+    else almond(ctx, r, W / 2, 68, 30, 15, RED, 0, true);
+    const label = name.split('').join(' '); let size = 40;
+    do { ctx.font = 'bold ' + size + 'px Georgia, "DejaVu Serif", serif'; size -= 2; } while (ctx.measureText(label).width > 404 && size > 18);
+    ctx.fillStyle = INK; ctx.fillText(label, W / 2, H - 76);
+  }
+
+  function gabriel(ctx) {
+    card(ctx, 71, 'XX', 'GABRIEL', '#f1e7cf', r => {
+      rays(ctx, r, 256, 226, 58, 98, 124, 18, YELLOW, RED); blob(ctx, r, 256, 226, 62, 62, YELLOW, 5);
+      fan(ctx, r, 214, 344, 140, 255, 7, 120, 190, 25, [CREAM], 5, BLUE);
+      fan(ctx, r, 298, 344, 40, -75, 7, 120, 190, 25, [CREAM], 5, BLUE);
+      // robe couverte d'yeux
+      shape(ctx, r, [[204, 322], [308, 322], [334, 470], [356, 700], [156, 700], [178, 470]], BLUE, 6);
+      const re = rnd(9);
+      [[256, 404, 34, 20, RED, 1], [212, 462, 17, 10, YELLOW], [300, 456, 17, 10, YELLOW], [240, 506, 20, 12, YELLOW], [290, 520, 16, 10, YELLOW], [198, 546, 17, 10, YELLOW],
+       [256, 566, 21, 13, RED, 1], [318, 566, 16, 10, YELLOW], [218, 598, 16, 10, YELLOW], [296, 604, 18, 11, YELLOW], [226, 372, 12, 7, YELLOW], [288, 368, 12, 7, YELLOW]]
+        .forEach(e => almond(ctx, r, e[0], e[1], e[2], e[3], e[4], (re() - 0.5) * 0.5, e[5]));
+      // bras gauche qui pend, main aux doigts trop longs
+      shape(ctx, r, [[206, 328], [182, 336], [136, 440], [160, 452], [216, 374]], YELLOW, 5);
+      [[134, 470, 118, 540], [142, 474, 134, 552], [150, 476, 150, 558], [158, 474, 166, 550], [164, 468, 180, 534]].forEach(f => limb(ctx, r, [[f[0], f[1]], [f[2], f[3]]], 5, FLESH));
+      blob(ctx, r, 148, 458, 19, 19, FLESH, 5); almond(ctx, r, 148, 458, 11, 7, RED, 0, 1);
+      // tête sans visage : un seul œil
+      blob(ctx, r, 256, 240, 42, 50, FLESH, 6);
+      almond(ctx, r, 252, 228, 26, 16, RED, 0);
+      // trompette du Jugement
+      shape(ctx, r, [[262, 258], [268, 272], [420, 198], [414, 184]], YELLOW, 5);
+      shape(ctx, r, [[406, 176], [430, 210], [470, 202], [440, 138]], YELLOW, 6);
+      blob(ctx, r, 456, 170, 9, 30, INK, 0);
+      shape(ctx, r, [[372, 222], [410, 204], [420, 276], [396, 260], [382, 286]], RED, 5);
+      almond(ctx, r, 396, 240, 10, 6, YELLOW, 1.2);
+      shape(ctx, r, [[300, 326], [328, 334], [366, 252], [344, 238]], YELLOW, 5);
+      blob(ctx, r, 354, 238, 14, 14, FLESH, 5);
+      clouds(ctx, r, 612);
+    });
+  }
+
+  function wheel(ctx) {
+    card(ctx, 83, 'X', 'LA ROUE', '#f1e7cf', r => {
+      const cx = 256, cy = 362;
+      rays(ctx, r, cx, cy, 150, 198, 226, 24, RED, YELLOW);
+      ring(ctx, r, cx, cy, 78, 190, 48, 160, BLUE, 6);
+      for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 12 * Math.PI * 2; almond(ctx, r, cx + Math.cos(a) * 63, cy + Math.sin(a) * 175, 13, 8, YELLOW, Math.atan2(175 * Math.cos(a), -63 * Math.sin(a))); }
+      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.39; limb(ctx, r, [[cx + Math.cos(a) * 50, cy + Math.sin(a) * 50], [cx + Math.cos(a) * 118, cy + Math.sin(a) * 118]], 5, RED); }
+      ring(ctx, r, cx, cy, 152, 152, 114, 114, YELLOW, 7);
+      for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; almond(ctx, r, cx + Math.cos(a) * 133, cy + Math.sin(a) * 133, 16, 10, BLUE, a + Math.PI / 2); }
+      blob(ctx, r, cx, cy, 62, 62, INK, 0);
+      almond(ctx, r, cx, cy, 52, 33, RED, 0, 1);
+      clouds(ctx, r, 618);
+    });
+  }
+
+  function seraph(ctx) {
+    card(ctx, 97, 'XIV', 'LE SERAPHIN', '#f1e7cf', r => {
+      rays(ctx, r, 256, 356, 150, 186, 206, 28, YELLOW, YELLOW, 2.5);
+      blob(ctx, r, 256, 356, 154, 154, YELLOW, 5);
+      // ailes du milieu, déployées, un œil par plume
+      fan(ctx, r, 238, 380, 162, 200, 3, 170, 196, 30, [RED], 5, YELLOW);
+      fan(ctx, r, 274, 380, 18, -20, 3, 170, 196, 30, [RED], 5, YELLOW);
+      // pieds nus, puis les ailes du bas qui les cachent mal
+      shape(ctx, r, [[236, 580], [252, 580], [252, 650], [216, 662], [214, 646], [236, 638]], FLESH, 5);
+      shape(ctx, r, [[276, 580], [260, 580], [260, 650], [296, 662], [298, 646], [276, 638]], FLESH, 5);
+      fan(ctx, r, 244, 400, 124, 101, 3, 196, 226, 31, [RED], 5);
+      fan(ctx, r, 268, 400, 56, 79, 3, 196, 226, 31, [RED], 5);
+      // tête dans l'ombre : un œil, des dents
+      blob(ctx, r, 256, 262, 44, 58, INK, 0);
+      almond(ctx, r, 256, 240, 21, 13, YELLOW, 0);
+      shape(ctx, r, [[237, 280], [275, 280], [271, 297], [241, 297]], CREAM, 2.5);
+      for (let i = 1; i < 6; i++) line(ctx, r, [[237 + i * 6.3, 281], [237 + i * 6.3, 296]], 1.6, INK, 0);
+      // ailes du haut, presque refermées sur le visage
+      fan(ctx, r, 238, 368, 232, 254, 3, 226, 214, 30, [RED], 5);
+      fan(ctx, r, 274, 368, 308, 286, 3, 226, 214, 30, [RED], 5);
+      blob(ctx, r, 256, 382, 32, 32, YELLOW, 5); almond(ctx, r, 256, 382, 21, 13, RED, Math.PI / 2, 1);
+      clouds(ctx, r, 664);
+    });
+  }
+
+  function cherub(ctx) {
+    card(ctx, 109, 'XXI', 'LE CHERUBIN', '#f1e7cf', r => {
+      blob(ctx, r, 256, 266, 132, 132, YELLOW, 5);
+      fan(ctx, r, 212, 376, 185, 245, 5, 150, 195, 25, [CREAM], 5);
+      fan(ctx, r, 300, 376, -5, -65, 5, 150, 195, 25, [CREAM], 5);
+      fan(ctx, r, 214, 392, 142, 106, 4, 150, 205, 27, [CREAM], 5, BLUE);
+      fan(ctx, r, 298, 392, 38, 74, 4, 150, 205, 27, [CREAM], 5, BLUE);
+      // jambes droites, sabots de veau
+      [[226, 250], [262, 286]].forEach(l => {
+        shape(ctx, r, [[l[0], 540], [l[1], 540], [l[1], 612], [l[0], 612]], FLESH, 5);
+        shape(ctx, r, [[l[0] - 5, 612], [l[1] + 5, 612], [l[1] + 7, 636], [l[0] - 7, 636]], INK, 3);
+        line(ctx, r, [[(l[0] + l[1]) / 2, 618], [(l[0] + l[1]) / 2, 634]], 2.5, CREAM, 0);
+      });
+      shape(ctx, r, [[206, 372], [306, 372], [328, 550], [184, 550]], BLUE, 6);
+      shape(ctx, r, [[197, 446], [315, 446], [318, 468], [194, 468]], YELLOW, 5);
+      // aigle (en haut)
+      shape(ctx, r, [[232, 168], [240, 146], [250, 162], [258, 142], [266, 162], [278, 148], [280, 170]], CREAM, 4);
+      blob(ctx, r, 256, 194, 37, 34, CREAM, 6);
+      shape(ctx, r, [[262, 194], [302, 198], [290, 218], [282, 207], [262, 210]], YELLOW, 4);
+      almond(ctx, r, 248, 186, 10, 6, YELLOW, 0.25); line(ctx, r, [[234, 174], [262, 182]], 4, INK, 1);
+      // lion (à gauche)
+      rays(ctx, r, 176, 290, 40, 66, 60, 14, RED, RED, 3);
+      blob(ctx, r, 176, 290, 45, 43, YELLOW, 6);
+      almond(ctx, r, 160, 280, 9, 6, RED, 0); almond(ctx, r, 188, 280, 9, 6, RED, 0);
+      shape(ctx, r, [[164, 296], [184, 296], [174, 308]], INK, 2);
+      line(ctx, r, [[174, 308], [174, 316]], 3, INK, 0); line(ctx, r, [[160, 322], [174, 316], [188, 322]], 3, INK, 1);
+      // bœuf (à droite)
+      shape(ctx, r, [[312, 262], [296, 244], [292, 212], [306, 236], [322, 250]], CREAM, 5);
+      shape(ctx, r, [[354, 262], [370, 244], [374, 212], [360, 236], [344, 250]], CREAM, 5);
+      blob(ctx, r, 334, 290, 44, 42, RED, 6);
+      almond(ctx, r, 318, 280, 9, 6, YELLOW, 0); almond(ctx, r, 350, 280, 9, 6, YELLOW, 0);
+      blob(ctx, r, 334, 310, 25, 16, FLESH, 4); blob(ctx, r, 325, 310, 3.5, 4.5, INK, 0); blob(ctx, r, 343, 310, 3.5, 4.5, INK, 0);
+      // homme (au centre), orbites vides
+      blob(ctx, r, 256, 284, 44, 58, FLESH, 6);
+      blob(ctx, r, 240, 274, 9, 11, INK, 0); blob(ctx, r, 272, 274, 9, 11, INK, 0);
+      blob(ctx, r, 241, 276, 2.5, 2.5, YELLOW, 0); blob(ctx, r, 273, 276, 2.5, 2.5, YELLOW, 0);
+      line(ctx, r, [[256, 272], [256, 300], [249, 303]], 3, INK, 1);
+      line(ctx, r, [[228, 310], [242, 322], [270, 322], [284, 310]], 3.5, INK, 1);
+      blob(ctx, r, 228, 300, 5, 5, RED, 0); blob(ctx, r, 284, 300, 5, 5, RED, 0);
+      // mains jointes
+      shape(ctx, r, [[243, 404], [256, 378], [269, 404], [265, 440], [247, 440]], FLESH, 5); line(ctx, r, [[256, 386], [256, 438]], 2.5, INK, 0);
+      clouds(ctx, r, 652);
+    });
+  }
+
+  function mini(ctx, r, kind, x, y, fill) {
+    const old = AMP; AMP = 1.2;
+    if (kind === 0) { shape(ctx, r, [[x - 13, y], [x - 15, y - 34], [x - 13, y - 48], [x - 5, y - 39], [x + 5, y - 39], [x + 13, y - 48], [x + 15, y - 34], [x + 13, y]], fill, 3.5); }
+    if (kind === 1) { limb(ctx, r, [[x - 12, y - 6], [x - 30, y - 2], [x - 34, y - 16]], 3, fill); shape(ctx, r, [[x - 12, y], [x - 14, y - 24], [x - 4, y - 38], [x + 12, y - 34], [x + 24, y - 25], [x + 10, y - 19], [x + 12, y]], fill, 3.5); blob(ctx, r, x - 6, y - 40, 7, 7, fill, 3.5); }
+    if (kind === 2) { blob(ctx, r, x - 10, y - 27, 7, 7, fill, 3.5); blob(ctx, r, x + 10, y - 27, 7, 7, fill, 3.5); blob(ctx, r, x, y - 13, 23, 14, fill, 3.5); }
+    if (kind === 3) { limb(ctx, r, [[x - 16, y - 5], [x + 9, y - 6], [x + 10, y - 19], [x - 8, y - 22], [x - 6, y - 37], [x + 12, y - 39]], 7, fill); }
+    AMP = old;
+  }
+
+  function melchisedech(ctx) {
+    card(ctx, 131, null, 'MELCHISEDECH', BLUE, r => {
+      const rs = rnd(4);
+      for (let i = 0; i < 14; i++) { const x = 60 + rs() * 392, y = 110 + rs() * 250, s = 4 + rs() * 5; shape(ctx, r, [[x, y - s * 2], [x + s * 0.5, y - s * 0.5], [x + s * 2, y], [x + s * 0.5, y + s * 0.5], [x, y + s * 2], [x - s * 0.5, y + s * 0.5], [x - s * 2, y], [x - s * 0.5, y - s * 0.5]], YELLOW, 2); }
+      for (let i = 0; i < 36; i++) { const a = i / 36 * Math.PI * 2, l = i % 2 ? 150 : 128; line(ctx, r, [[256 + Math.cos(a) * 92, 214 + Math.sin(a) * 92], [256 + Math.cos(a) * l, 214 + Math.sin(a) * l]], 2.5, CREAM, 0); }
+      blob(ctx, r, 256, 214, 82, 82, YELLOW, 5);
+      // sol : les quatre âmes, minuscules
+      shape(ctx, r, [[30, 652], [150, 646], [300, 654], [490, 644], [490, 700], [30, 700]], YELLOW, 4);
+      // bras trop longs
+      shape(ctx, r, [[202, 328], [108, 404], [122, 428], [216, 372]], RED, 6);
+      shape(ctx, r, [[310, 328], [404, 404], [390, 428], [296, 372]], RED, 6);
+      // robe
+      shape(ctx, r, [[196, 318], [316, 318], [350, 470], [378, 606], [342, 590], [312, 616], [284, 592], [256, 618], [228, 592], [200, 616], [170, 590], [134, 606], [162, 470]], RED, 7);
+      shape(ctx, r, [[234, 322], [278, 322], [290, 574], [256, 600], [222, 574]], CREAM, 5);
+      almond(ctx, r, 256, 388, 17, 10, YELLOW, 0); almond(ctx, r, 256, 452, 17, 10, YELLOW, 0); almond(ctx, r, 256, 516, 17, 10, YELLOW, 0);
+      hatch(ctx, r, 176, 480, 190, 570, 9, 26, 1.35); hatch(ctx, r, 336, 480, 322, 570, 9, 26, 1.8);
+      // cou, tête : paupières closes, sourire, troisième œil ouvert
+      shape(ctx, r, [[245, 256], [267, 256], [270, 326], [242, 326]], FLESH, 5);
+      blob(ctx, r, 256, 224, 35, 45, CREAM, 6);
+      line(ctx, r, [[235, 222], [243, 229], [251, 222]], 3, INK, 1); line(ctx, r, [[261, 222], [269, 229], [277, 222]], 3, INK, 1);
+      line(ctx, r, [[236, 242], [256, 254], [276, 242]], 3, INK, 1);
+      almond(ctx, r, 256, 202, 11, 7, RED, Math.PI / 2, 1);
+      shape(ctx, r, [[222, 190], [210, 126], [236, 158], [256, 108], [276, 158], [302, 126], [290, 190]], YELLOW, 6);
+      blob(ctx, r, 256, 168, 7, 7, RED, 3); blob(ctx, r, 232, 174, 5, 5, BLUE, 2.5); blob(ctx, r, 280, 174, 5, 5, BLUE, 2.5);
+      // main droite : le calice qui déborde
+      limb(ctx, r, [[386, 376], [386, 470]], 4, RED); limb(ctx, r, [[420, 380], [422, 440]], 4, RED);
+      shape(ctx, r, [[376, 360], [432, 360], [420, 398], [388, 398]], YELLOW, 5);
+      blob(ctx, r, 404, 360, 28, 7, RED, 3.5);
+      shape(ctx, r, [[399, 398], [409, 398], [409, 414], [399, 414]], YELLOW, 4);
+      blob(ctx, r, 404, 420, 17, 15, CREAM, 5);
+      // main gauche : les fils
+      const hx = 108, hy = 420;
+      [[-18, 16], [-9, 24], [0, 27], [9, 24], [18, 16]].forEach(f => limb(ctx, r, [[hx + f[0] * 0.5, hy + 6], [hx + f[0], hy + f[1] + 16]], 5, CREAM));
+      blob(ctx, r, hx, hy, 17, 15, CREAM, 5);
+      const tx = 204, ty = 648;
+      [[-18, 32, -14, -30], [-9, 40, -4, -44], [0, 43, 4, -40], [9, 40, 16, -30], [18, 32, 22, -20]].forEach(f => line(ctx, r, [[hx + f[0], hy + f[1]], [tx + f[2], ty + f[3]]], 2, CREAM, 0));
+      mini(ctx, r, 0, 100, 650, CREAM); mini(ctx, r, 1, tx, ty, RED); mini(ctx, r, 2, 318, 652, CREAM); mini(ctx, r, 3, 420, 648, CREAM);
+      blob(ctx, r, tx + 4, ty - 30, 2.6, 2.6, YELLOW, 0);
+    });
+  }
+
+  function possessed(ctx) {
+    card(ctx, 151, 'XV', 'LE POSSEDE', '#f1e7cf', r => {
+      ground(ctx, r, YELLOW);
+      // l'ombre n'est pas la sienne
+      shape(ctx, r, [[262, 612], [340, 596], [404, 604], [404, 590], [414, 600], [422, 584], [430, 600], [440, 588], [440, 608], [462, 622], [440, 644], [330, 646]], INK, 0);
+      // la main qui descend du haut de la carte
+      shape(ctx, r, [[190, 90], [322, 90], [318, 132], [194, 132]], RED, 6);
+      [[206, 250], [231, 262], [256, 268], [281, 262], [306, 250]].forEach(f => shape(ctx, r, [[f[0] - 9, 186], [f[0] + 9, 186], [f[0] + 7, f[1]], [f[0] - 7, f[1]]], FLESH, 5));
+      shape(ctx, r, [[200, 130], [312, 130], [320, 176], [300, 200], [212, 200], [192, 176]], FLESH, 6);
+      almond(ctx, r, 256, 164, 28, 17, RED, 0, 1);
+      // fils
+      [[206, 252, 164, 448], [231, 264, 216, 398], [256, 270, 256, 304], [281, 264, 296, 398], [306, 252, 348, 446]].forEach(f => line(ctx, r, [[f[0], f[1]], [f[2], f[3]]], 2, INK, 0));
+      // poignard dans le dos
+      shape(ctx, r, [[346, 462], [362, 462], [357, 548], [352, 548]], CREAM, 4);
+      shape(ctx, r, [[336, 454], [372, 454], [372, 464], [336, 464]], YELLOW, 4);
+      // cape et capuche
+      shape(ctx, r, [[298, 398], [350, 436], [338, 458], [292, 436]], BLUE, 6);
+      blob(ctx, r, 350, 446, 13, 13, FLESH, 5);
+      shape(ctx, r, [[214, 606], [212, 620], [192, 626], [246, 626], [246, 606]], INK, 3); shape(ctx, r, [[266, 606], [266, 626], [320, 626], [300, 620], [298, 606]], INK, 3);
+      shape(ctx, r, [[210, 390], [302, 390], [342, 606], [170, 606]], BLUE, 7);
+      shape(ctx, r, [[256, 420], [300, 400], [342, 606], [256, 606]], RED, 4);
+      hatch(ctx, r, 196, 470, 184, 580, 10, 28, 0.2);
+      shape(ctx, r, [[204, 404], [212, 332], [256, 300], [300, 332], [308, 404], [256, 422]], BLUE, 7);
+      blob(ctx, r, 256, 366, 33, 37, INK, 0);
+      almond(ctx, r, 242, 358, 10, 6.5, YELLOW, 0); almond(ctx, r, 271, 358, 10, 6.5, RED, 0, 1);
+      line(ctx, r, [[240, 380], [256, 389], [272, 380]], 3, CREAM, 1);
+      // la main qui salue
+      shape(ctx, r, [[214, 402], [158, 452], [174, 472], [228, 438]], BLUE, 6);
+      blob(ctx, r, 162, 450, 14, 14, FLESH, 5);
+    });
+  }
+
+  // mono = true : les anges passent en noir et gris, seuls les yeux restent rouges.
+  window.buildMonsterAtlas = function (mono) {
+    const list = [gabriel, wheel, seraph, cherub, melchisedech, possessed];
+    const keep = [BLUE, YELLOW, FLESH];
+    const atlas = document.createElement('canvas'); atlas.width = W * list.length; atlas.height = H;
+    const ctx = atlas.getContext('2d');
+    list.forEach((draw, i) => {
+      if (mono && i < 4) { BLUE = '#45424d'; YELLOW = '#aaa391'; FLESH = '#d8cfba'; } else { BLUE = keep[0]; YELLOW = keep[1]; FLESH = keep[2]; }
+      ctx.save(); ctx.translate(i * W, 0); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); draw(ctx); ctx.restore();
+    });
+    BLUE = keep[0]; YELLOW = keep[1]; FLESH = keep[2];
+    return atlas;
+  };
 
   window.buildCardAtlas = function () {
     const atlas = document.createElement('canvas'); atlas.width = W * 4; atlas.height = H;
