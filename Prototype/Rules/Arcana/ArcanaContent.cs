@@ -31,6 +31,9 @@ namespace Deck.Rules.Arcana
         private static Fx Forge(int n, bool noUp = false) => new Fx { Op = Op.Forge, Amount = n, Sel = Sel.Self, NoUp = noUp };
         private static Fx Light(int kind) => new Fx { Op = Op.Light, Amount = 1, Candle = kind, NoUp = true };
         private static Fx First(Fx f) { f.IfFirst = true; return f; }
+        /// Les formes du Hibou : 0 = Lumière, 1 = Ombre, 2 = l'autre forme.
+        private static Fx Form(int mode) => new Fx { Op = Op.Form, Amount = mode, Sel = Sel.Self, NoUp = true };
+        private static Fx InShadow(Fx f) { f.IfShadow = true; return f; }
         private static Fx Give(string card, int n, Sel sel = Sel.Self) => new Fx { Op = Op.AddCard, CardId = card, Amount = n, Sel = sel };
 
         private static ArcanaCard Card(ArcanaCatalog c, string cls, Rarity r, string arch, string id, string name, int cost, CardKind kind, Aim aim, string text, params Fx[] fx)
@@ -205,6 +208,16 @@ namespace Deck.Rules.Arcana
             Card(c, K, D, "aveu", "confession", "Confession", 1, A, Aim.Enemy, "{0} dégâts. {1} Aveux.", Dmg(4), Put(Suit.Coupe, 2));
             Card(c, K, D, "benediction", "benediction", "Bénédiction", 1, P, Aim.Ally, "Veille. Un héros gagne {0} Armure.", Arm(8, Sel.Target)).Retain = true;
 
+            // --- Les deux formes : prêtre de Lumière (ses cartes telles qu'écrites), prêtre d'Ombre (l'Armure et les soins de ses cartes
+            //     deviennent des dégâts, à +50 %). Il reste dans une forme jusqu'à ce qu'une carte le fasse basculer. ---
+            Card(c, K, D, "formes", "eclipse", "Éclipse", 1, A, Aim.Enemy, "{0} dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %.", Dmg(6), Form(1));
+            Card(c, K, D, "formes", "aube", "Aube", 1, P, Aim.Ally, "Passe en Lumière : chaque héros gagne 2 Armure par carte que tu as jouée en Ombre. Puis un héros gagne {1} Armure.", Form(0), Arm(6, Sel.Target));
+            Card(c, K, PC, "formes", "clair_obscur", "Clair-Obscur", 1, P, Aim.None, "Change de forme. Pioche 2.", Form(2), Draw(2)).UpCost = true;
+            Card(c, K, PC, "formes", "ombre_portee", "Ombre Portée", 1, A, Aim.Enemy, "{0} dégâts. En Ombre : frappe une seconde fois.", Dmg(8), InShadow(Dmg(8)));
+            Power(c, K, R, "formes", "penombre", "Pénombre", 1, "La première fois que tu changes de forme à chaque tour : +{p} énergie et pioche 1.", PassiveKind.FormEnergy, 1, true);
+            Card(c, K, R, "formes", "office_des_tenebres", "Office des Ténèbres", 2, P, Aim.None, "TOUS les héros gagnent {0} Armure. En Ombre : autant de dégâts, à +50 %, à TOUS les ennemis.", Arm(9, Sel.AllHeroes)).Accord = true;
+            Power(c, K, L, "formes", "nuit_blanche", "Nuit Blanche", 2, "En Ombre, tes cartes transformées frappent TOUS les ennemis.", PassiveKind.ShadowAoe, 1, true);
+
             Card(c, K, C1, "benediction", "hululement", "Hululement", 1, P, Aim.Other, "Un allié gagne {0} Force pour ce tour.", new Fx { Op = Op.TempForce, Amount = 4 }).Accord = true;
             Card(c, K, C1, "benediction", "plume", "Plume", 1, P, Aim.Other, "Un allié pioche 2 cartes. Pioche 1.", Draw(2, Sel.Target), Draw(1)).Accord = true;
             Card(c, K, C1, "aveu", "sermon", "Sermon", 1, A, Aim.Enemy, "{0} dégâts. {1} Aveux.", Dmg(7), Put(Suit.Coupe, 2));
@@ -359,6 +372,13 @@ namespace Deck.Rules.Arcana
                 { "rancune", "Le crapaud, un pansement sur la joue, note un nom dans un petit carnet." },
                 { "trophee", "Le crapaud accroche une plume d'ange à son épée, parmi d'autres plumes." },
                 { "cuir_epais", "Le crapaud dort sous la pluie de coups ; son dos a la moitié des bosses de la veille." },
+                { "eclipse", "Le hibou donne un coup de bec ; derrière lui un disque noir passe devant le soleil et ses plumes noircissent." },
+                { "aube", "Le hibou noir ouvre les ailes face au jour qui se lève ; ses plumes redeviennent blanches une à une." },
+                { "clair_obscur", "Le hibou coupé en deux par une ligne droite : une moitié blanche qui bénit, une moitié noire qui griffe." },
+                { "ombre_portee", "Le hibou frappe du bec ; son ombre, plus grande que lui, frappe un temps après." },
+                { "penombre", "Le hibou sur le pas d'une porte, un pied au soleil, un pied dans le noir ; il a l'air très reposé." },
+                { "office_des_tenebres", "Le hibou lit un grand livre ; ses trois alliés sont abrités sous ses ailes, et les lettres du livre s'envolent comme des mouches." },
+                { "nuit_blanche", "Le hibou noir, yeux grands ouverts, au milieu de cierges tous éteints ; la fumée fait le tour de la pièce." },
                 { "premier_sang", "Le crapaud bondit avant tout le monde ; les trois autres sont encore assis derrière lui." },
                 { "faux_jumeau", "Le rat tend une carte ; un second rat identique, en carton découpé, tend la même." },
                 { "bis", "Le rat salue sur une petite scène, puis revient saluer une seconde fois." },
@@ -421,9 +441,9 @@ namespace Deck.Rules.Arcana
                 PassiveKind.TurnBabiole, 1, "Mains Lestes", "Au début de chaque tour, reçoit 1 Babiole (0 énergie, 4 dégâts).",
                 Deck("pickpocket*4", "esquive*4", "croche_patte", "mise_en_gage"));
             Make(Hibou, "Le Hibou", "hibou", "V · Le Pape", 72, Suit.Coupe, "Veille",
-                "Garde des cartes en main pour qu'elles grandissent, allume des cierges qui agissent seuls, et joue sur ses alliés. Ses Aveux protègent ceux qui frappent.",
+                "Deux formes : en Lumière il protège et soigne, en Ombre les mêmes cartes frappent. Garde des cartes en main pour qu'elles grandissent, allume des cierges qui agissent seuls. Ses Aveux protègent ceux qui frappent.",
                 PassiveKind.RevealIntents, 1, "Œil de Nuit", "Voit seul les intentions cachées des monstres. À lui de le dire. Ou pas.",
-                Deck("coup_de_bec*4", "aile_repliee*4", "confession", "benediction"));
+                Deck("coup_de_bec*3", "aile_repliee*3", "confession", "benediction", "eclipse", "aube"));
             Make(Serpent, "Le Serpent", "serpent", "I · Le Bateleur", 66, Suit.Baton, "Mue",
                 "Brûle ses propres cartes et paie de son sang pour aller plus vite. Ses Brûlures rongent à chaque tour.",
                 PassiveKind.DrawOnFirstExhaust, 1, "Sang Froid", "La première carte Muée à chaque tour lui fait piocher 1.",
