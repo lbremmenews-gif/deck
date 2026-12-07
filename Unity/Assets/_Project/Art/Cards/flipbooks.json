@@ -1,0 +1,23 @@
+{
+  "frameWidth": 384,
+  "frameHeight": 600,
+  "columns": 9,
+  "rows": 6,
+  "fps": 12,
+  "idleFrames": 12,
+  "attackFrames": 42,
+  "attackHitFrame": 20,
+  "order": "ligne par ligne depuis le haut à gauche ; images 0 à 11 = repos en boucle, puis action jouée une fois",
+  "cards": [
+    "rat",
+    "crapaud",
+    "hibou",
+    "serpent",
+    "gabriel",
+    "roue",
+    "seraphin",
+    "cherubin",
+    "melchisedech",
+    "possede"
+  ]
+}

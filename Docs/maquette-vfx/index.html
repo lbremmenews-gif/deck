@@ -7,6 +7,7 @@
 precision highp float;
 uniform sampler2D uCards;
 uniform sampler2D uText;
+uniform sampler2D uMonsters;
 uniform float uTime;
 uniform vec2 uRes;
 uniform float uSolo; // -1 : grille des 4, sinon un seul effet plein cadre
@@ -452,10 +453,57 @@ vec3 possessionScene(vec2 p, vec2 g, float T, float tb) {
   return col;
 }
 
+// ---------- Le bestiaire du Paradis : six cartes vivantes, chacune attaque à son tour ----------
+vec3 bestiaryScene(vec2 p, vec2 g, float T, float tb) {
+  vec2 pw = p + (vec2(noise(p * 6.0 + tb * 13.0), noise(p * 6.0 + 30.0 + tb * 13.0)) - 0.5) * 0.008;
+  vec3 col = paper(p, g, tb);
+  float tooth = paperTooth(p);
+  vec2 hs0 = vec2(0.245, 0.381);
+  // d'abord tout ce qui est derrière les cartes : halo de fusain et onde d'encre
+  for (int i = 0; i < 6; i++) {
+    float fi = float(i);
+    float t = floor(mod(T + 4.0 - fi * 0.6, 4.0) * 12.0) / 12.0;
+    float act = smoothstep(0.80, 0.92, t) * (1.0 - smoothstep(2.9, 3.6, t));
+    vec2 c = vec2(-1.12 + 1.12 * mod(fi, 3.0), fi < 2.5 ? 0.46 : -0.46);
+    vec2 q = pw - c;
+    float d0 = length(q * vec2(1.0, 0.72)) + 0.16 * (fbm(pw * 4.0 + fi) - 0.5);
+    float sm = smoothstep(0.62, 0.18, d0);
+    col = mix(col, fi > 3.5 && fi < 4.5 ? mix(INK, RED, 0.25) : INK, 0.9 * act * sm * step(0.66 - 0.6 * sm, tooth));
+    float wave = (t - 0.9) * 1.1;
+    float ring = smoothstep(0.03, 0.0, abs(length(q * vec2(1.0, 0.8)) - wave + 0.04 * fbm(pw * 7.0))) * step(0.9, t) * (1.0 - smoothstep(0.25, 0.75, wave));
+    col = mix(col, INK, ring * step(0.3, tooth + 0.2));
+  }
+  for (int i = 0; i < 6; i++) {
+    float fi = float(i);
+    float t = floor(mod(T + 4.0 - fi * 0.6, 4.0) * 12.0) / 12.0;
+    float act = smoothstep(0.80, 0.92, t) * (1.0 - smoothstep(2.9, 3.6, t));
+    float hit = exp(-max(t - 0.9, 0.0) * 6.0) * step(0.9, t);
+    vec2 c = vec2(-1.12 + 1.12 * mod(fi, 3.0), fi < 2.5 ? 0.46 : -0.46);
+    c += (vec2(hash1(tb * 3.1 + fi), hash1(tb * 7.7 + fi)) - 0.5) * 0.05 * hit;
+    float rc = 0.035 * sin(fi * 2.1 + 0.7) + (hash1(tb * 5.3 + fi) - 0.5) * 0.08 * hit;
+    vec2 hs = hs0 * (1.0 + 0.07 * act);
+    vec2 q = rot(rc) * (pw - c);
+    float sh = sdBox(q - vec2(0.03, -0.04), hs, 0.03);
+    col = mix(col, INK, 0.55 * smoothstep(0.05, -0.02, sh) * step(0.33, tooth + 0.1 * noise(p * 50.0)));
+    float d = sdBox(q, hs, 0.03) + (fbm(q * 30.0 + fi * 7.0) - 0.5) * 0.008;
+    float mask = smoothstep(0.004, -0.004, d);
+    vec2 cuv = q / hs * 0.5 + 0.5;
+    cuv += (vec2(noise(cuv * 22.0 + tb * 37.0), noise(cuv * 22.0 + 50.0 + tb * 37.0)) - 0.5) * 0.006;
+    cuv = clamp(cuv, 0.002, 0.998);
+    vec3 cc = texture2D(uMonsters, vec2((fi + cuv.x) / 6.0, 1.0 - cuv.y)).rgb;
+    cc = cc * (0.90 + 0.14 * tooth) - 0.03 * hash(g + tb * 3.3);
+    col = mix(col, cc, mask);
+  }
+  float v = smoothstep(0.9, 1.9, length(p * vec2(0.62, 1.0)));
+  col = mix(col, INK, v * 0.6 * step(0.25, tooth + 0.35 * v));
+  return col;
+}
+
 void main() {
   vec2 g = gl_FragCoord.xy;
   vec2 uv = g / uRes; uv.y = 1.0 - uv.y;
   float tb = floor(uTime * 12.0) / 12.0;
+  if (uSolo > 5.5) { vec2 pa = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); pa.y = -pa.y; gl_FragColor = vec4(bestiaryScene(pa, g, uTime, tb), 1.0); return; }
   if (uSolo > 4.5) { vec2 pa = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); pa.y = -pa.y; gl_FragColor = vec4(possessionScene(pa, g, uTime, tb), 1.0); return; }
   if (uSolo > 3.5) { vec2 pa = (uv * 2.0 - 1.0) * vec2(uRes.x / uRes.y, 1.0); pa.y = -pa.y; gl_FragColor = vec4(angelScene(pa, g, uTime, tb), 1.0); return; }
   float id; vec2 p;
@@ -496,8 +544,16 @@ gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tcv);
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
 gl.uniform1i(gl.getUniformLocation(prog, 'uText'), 1); gl.uniform1i(gl.getUniformLocation(prog, 'uCards'), 0); gl.activeTexture(gl.TEXTURE0);
+// cartes du Paradis (animées)
+const matlas = window.buildMonsterAtlas(false);
+const tex3 = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex3);
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, matlas);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+gl.uniform1i(gl.getUniformLocation(prog, 'uMonsters'), 2); gl.activeTexture(gl.TEXTURE0);
 const solo = params.has('solo') ? +params.get('solo') : -1;
 window.draw = function (t) {
+  if (solo === 6) { window.buildMonsterAtlas(false, t, matlas); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tex3); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, matlas); gl.activeTexture(gl.TEXTURE0); }
   if (solo < 4) { window.buildCardAtlas(t, atlas); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas); }
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.uniform1f(gl.getUniformLocation(prog, 'uTime'), t);
