@@ -76,6 +76,24 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void Au_combat_chacun_voit_l_energie_des_autres()
+        {
+            ArcanaGame g = NewGame(33, FlowOptions.Short());
+            bool seen = false;
+            PlayOut(g, 33, x =>
+            {
+                if (seen || x.Phase != FlowPhase.Combat) return;
+                FlowView a = x.ViewFor(0), b = x.ViewFor(1);
+                if (a.combat == null || a.combat.iAmBoss || b.combat.iAmBoss || a.combat.myHero < 0 || b.combat.myHero < 0) return;
+                seen = true;
+                // la vue du siège 1 donne au héros du siège 0 la même énergie que celle que le siège 0 lit chez lui
+                Assert.Equal(a.combat.energy, b.combat.heroes.First(h => h.id == a.combat.myHero).energy);
+                Assert.Equal(a.combat.heroes.Select(h => h.id + ":" + h.energy), b.combat.heroes.Select(h => h.id + ":" + h.energy));
+            });
+            Assert.True(seen);
+        }
+
+        [Fact]
         public void L_ecran_des_souvenirs_porte_le_recapitulatif_du_combat()
         {
             ArcanaGame g = NewGame(31, FlowOptions.Short());

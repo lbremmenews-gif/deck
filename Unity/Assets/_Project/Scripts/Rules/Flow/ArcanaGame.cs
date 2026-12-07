@@ -1118,7 +1118,7 @@ namespace Deck.Rules.Flow
                 c.heroes.Add(new HeroV
                 {
                     id = h.Id, player = SeatOf(h.Id), name = h.Name, classId = h.ClassId, hp = h.Hp, maxHp = h.MaxHp, armor = h.Armor, force = h.Force,
-                    alive = u != null && u.Alive, ended = h.Ended, taunt = u != null && u.Taunt, handCount = h.HandCount, drawCount = h.DrawCount,
+                    alive = u != null && u.Alive, ended = h.Ended, taunt = u != null && u.Taunt, energy = h.Energy, handCount = h.HandCount, drawCount = h.DrawCount,
                     discardCount = h.DiscardCount, exhaustCount = h.ExhaustCount
                 });
                 if (h.Id != hero || h.Hand == null) continue;

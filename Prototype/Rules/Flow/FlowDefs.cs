@@ -191,6 +191,7 @@ namespace Deck.Rules.Flow
         public bool alive;
         public bool ended;
         public bool taunt;
+        public int energy;         // énergie qu'il lui reste ce tour (visible de tous, comme le nombre de cartes en main)
         public int handCount;
         public int drawCount;
         public int discardCount;
