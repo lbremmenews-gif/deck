@@ -17,6 +17,8 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       mk('vignette_' + cls, 132, 160, x => U.heroTile(x, K.rnd(960), cls, 66, 80, 112, 140, 'libre'));
     });
     mk('vignette_surbrillance', 152, 180, x => box(x, K.rnd(960), 10, 10, 142, 170, K.YELLOW, 5));
+    // le Fez : la pièce qu'on pose sur l'écusson du porteur (et qui vole du portemanteau à sa tête)
+    mk('fez', 200, 200, x => K.fez(x, K.rnd(731), 86, 168, 124, 0));
     mk('languette_retour', 190, 120, x => { x.translate(0, 60); U.edgeTab(x, K.rnd(951), -1, 0, K.RED, 'retour'); });
     mk('languette_valider', 190, 120, x => { x.translate(-1730, 60); U.edgeTab(x, K.rnd(951), 1, 0, K.GREEN, 'coche'); });
     mk('languette_suite', 190, 120, x => { x.translate(-1730, 60); U.edgeTab(x, K.rnd(951), 1, 0, K.RED, 'suite'); });

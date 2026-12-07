@@ -1,5 +1,5 @@
 // Exporte, pour chaque carte, une planche d'images (flipbook) : d'abord la boucle de repos, puis l'action.
-// node flipbooks.js <dossier de sortie>
+// node flipbooks.js <dossier de sortie> [fez]
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const FW = 384, FH = 600, COLS = 9, IDLE = 12, ATTACK = 42, FPS = 12, T0 = 0.25;
 (async () => {
@@ -8,7 +8,9 @@ const FW = 384, FH = 600, COLS = 9, IDLE = 12, ATTACK = 42, FPS = 12, T0 = 0.25;
   p.on('pageerror', e => console.log('ERR', e.message));
   await p.setContent('<html><body></body></html>');
   await p.addScriptTag({ path: fs.existsSync(path.resolve(__dirname, 'cards.js')) ? path.resolve(__dirname, 'cards.js') : path.resolve(__dirname, '..', 'cards.js') });
-  const names = await p.evaluate(() => window.cardNames);
+  // troisième argument « fez » : seulement les porteurs du Fez (flip_<nom>_fez.png), sans toucher à flipbooks.json
+  const only = process.argv[3] === 'fez';
+  const names = await p.evaluate(only => only ? window.fezNames : window.cardNames, only);
   const rows = Math.ceil((IDLE + ATTACK) / COLS);
   for (const name of names) {
     const d = await p.evaluate(a => {
@@ -24,6 +26,6 @@ const FW = 384, FH = 600, COLS = 9, IDLE = 12, ATTACK = 42, FPS = 12, T0 = 0.25;
     }, [name, FW, FH, COLS, IDLE, ATTACK, FPS, T0, rows]);
     fs.writeFileSync(path.join(out, 'flip_' + name + '.png'), Buffer.from(d.split(',')[1], 'base64'));
   }
-  fs.writeFileSync(path.join(out, 'flipbooks.json'), JSON.stringify({ frameWidth: FW, frameHeight: FH, columns: COLS, rows: rows, fps: FPS, idleFrames: IDLE, attackFrames: ATTACK, attackHitFrame: IDLE + Math.round((0.9 - T0) * FPS), order: 'ligne par ligne depuis le haut à gauche ; images 0 à ' + (IDLE - 1) + ' = repos en boucle, puis action jouée une fois', cards: names }, null, 2));
+  if (!only) fs.writeFileSync(path.join(out, 'flipbooks.json'), JSON.stringify({ frameWidth: FW, frameHeight: FH, columns: COLS, rows: rows, fps: FPS, idleFrames: IDLE, attackFrames: ATTACK, attackHitFrame: IDLE + Math.round((0.9 - T0) * FPS), order: 'ligne par ligne depuis le haut à gauche ; images 0 à ' + (IDLE - 1) + ' = repos en boucle, puis action jouée une fois', cards: names }, null, 2));
   await b.close();
 })();

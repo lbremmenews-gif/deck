@@ -1044,8 +1044,16 @@
     const r = K.rnd(971), trib = mode === 'tribunal';
     if (paperImg) ctx.drawImage(paperImg, 0, 0, 1920, 1080);
     topBar(ctx, { cls: 'rat', hp: 54, hpMax: 70, gold: 15, dime: 10, dimeMax: 36, room: trib ? 'oeil' : 'inconnu', step: trib ? 9 : 4, chapter: trib ? 'III  ·  LE JARDIN  ·  CAROLE HOTEL' : 'III  ·  LE JARDIN', deck: 14, mates: MATES2 });
-    putCard(ctx, trib ? 'taupe' : 'evt_balance', 340, 170, 500, -0.015);
-    if (trib) {
+    putCard(ctx, trib ? 'taupe' : mode === 'fez' ? 'evt_fez' : 'evt_balance', 340, 170, 500, -0.015);
+    if (mode === 'fez') {
+      // Le Fez : on désigne à patte levée qui le porte ; les écussons des votants se posent sur la barre du joueur qu'ils nomment
+      vocalRibbon(ctx, r, '0:41');
+      text(ctx, 'LE FEZ', 1310, 196, 50, { color: RED, spacing: 6 });
+      ['Un portemanteau, tout seul, au milieu du chemin. Dessus, un fez rouge', 'à gland noir. Dans la coiffe, une étiquette cousue :', '« Ne se prête pas. Ne se rend pas. »'].forEach((l, i) => text(ctx, l, 1310, 262 + i * 36, 24, { plain: 1 }));
+      ballotCount(ctx, r, 1310, 384, 'À PATTE LEVÉE  ·  2 / 4', 2, 4);
+      [['rat', 'LE RAT', 'c\'est toi', { hover: true }], ['crapaud', 'LE CRAPAUD', 'Sam', { votes: ['crapaud'] }], ['hibou', 'LE HIBOU', 'Léa', { votes: ['hibou'] }], ['serpent', 'LE SERPENT', 'robot', {}]].forEach((o, i) => optionBar(ctx, K.rnd(975 + i), 910, 462 + i * 108, 800, 92, o[1], o[2], Object.assign({ cls: o[0] }, o[3])));
+      ['Le désigné porte le fez jusqu\'au combat final.', 'Ce jour-là, le fez aide le camp de celui qui le porte.'].forEach((l, i) => text(ctx, l, 1310, 918 + i * 28, 20, { plain: 1, color: '#6f6559' }));
+    } else if (trib) {
       vocalRibbon(ctx, r, '0:29');
       text(ctx, 'LE TRIBUNAL', 1310, 196, 50, { color: RED, spacing: 6 });
       text(ctx, 'Qui Melchisédech habite-t-il ?', 1310, 264, 27, { plain: 1 });

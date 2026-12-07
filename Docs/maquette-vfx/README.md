@@ -202,5 +202,17 @@ Fin d'un combat perdu ou gagné, fin de partie : la scène reste, assombrie ; un
 
 La table à plusieurs : c'est l'écran du choix du personnage, avec en plus en haut à gauche le code de la table et la liste des joueurs (voir `personnage_rat.png`). Pas d'autre écran de table.
 
+### Le Fez (7 décembre, 19 h)
+
+Événement unique voulu par Loïc (règles : fil combat, `Catalog.Events["fez"]`). Maquette du vote : `ArtDirection/interface-v2/fez.png`. Les cinq porteurs : `fez_porteurs.png`.
+
+- **Dans la vue** : `flow.fez` = siège du porteur (-1 : personne), `flow.seats[i].fez`. Public, jusqu'à la fin de la partie, même dessin pour tous. Au combat final, si `flow.fez == flow.combat.bossPlayer`, c'est Melchisédech qui le porte.
+- **Tirage** : une seule fois par partie (`run.CanOffer`). Tant qu'il n'est pas sorti, il a une chance sur trois de passer devant le tirage ordinaire à chaque mystère (une sur deux en partie courte : `FlowOptions.UniqueOdds`), pour qu'une partie le voie presque toujours.
+- **Le vote** : écran d'événement ordinaire, une barre par joueur (on peut se désigner), écussons des votants sur la barre qu'ils nomment, ruban du vocal. Grande carte `Art/Cards/evt_fez.png` (36 images, comme les autres). Au résultat : la carte passe à `evt_fez_vide.png` (portemanteau vide, l'ombre garde son chapeau) et la pièce `Art/UI/fez.png` (200 × 200, le chapeau occupe 18..178 × 62..173) vole du haut de la carte à la barre du désigné.
+- **Sur le porteur** : planches `Art/Cards/flip_<classe>_fez.png` (rat, crapaud, hibou, serpent) et `flip_melchisedech_fez.png`, même découpage que `flip_<classe>.png` (voir `flipbooks.json`) : le chapeau du héros est remplacé par le fez, qui suit la tête dans toutes les poses. Sur les écussons (lignes des autres joueurs, barre du haut, barres de vote) : la pièce `fez.png` en petit, posée en haut de l'écusson, penchée de 10°.
+- **La phrase soufflée** : ligne de journal `kind = "souffle"`, privée (`vis = 1`, `forPlayer` = le porteur). Elle dépend de son camp : ne jamais l'afficher ailleurs que chez lui. Une autre tombe au tribunal si la possession retombe sur le porteur.
+- **Combat final** : événement `Buffed` avec `vfx = "fez"` (texte prêt) si la table est aidée ; côté possédé, une note `sceau` de plus et deux cartes « La Poignée de Main » (`CardV.flavor` porte sa ligne d'ambiance).
+- Outils : `node outils/flipbooks.js <Art/Cards> fez` (planches des porteurs), `node evtsheet.js <contact.jpg> <Art/Cards>` (toutes les cartes d'événements), `node menukit.js <Art/UI> <Art/Decors>` (la pièce), `node mockshot2.js <sortie.png> fez2` (la maquette), `node outils/one.js <sortie.png> <nom,nom…> [t]` (une ou plusieurs cartes côte à côte).
+
 ### Cartes par classe
 Les cadres `carte_cadre_<classe>` sont redessinés (mêmes zones, donc rien à changer dans le code) : planche `ArtDirection/cartes-de-classe/cadres_par_classe.png`.

@@ -129,8 +129,11 @@
         wobblyPath(ctx, [[330, 308 + 8 * P.st], [362, 306], [384, 298]], r, 1.5, false); ctx.lineWidth = 3; ctx.stroke();
         shape(ctx, r, [[344, 306], [348, 322 + 8 * P.st], [356, 306]], CREAM, 2.5);
         // bonnet de fou : les pointes retombent avec un temps de retard
+        if (FEZ) grp(ctx, 244, 212, -0.34 - 0.10 * P.st + 0.06 * P.an, 0, 0, 1, 1, () => fez(ctx, r, 244, 212, 112, tass(P)));
+        else {
         grp(ctx, 190, 226, -0.30 * P.st + 0.15 * P.an, 0, 0, 1, 1, () => { shape(ctx, r, [[190, 226], [150, 150], [112, 130], [176, 132], [236, 196]], RED, 6); blob(ctx, r, 108, 128, 11, 11, YELLOW, 4); });
         grp(ctx, 262, 200, -0.35 * P.st + 0.18 * P.an, 0, 0, 1, 1, () => { shape(ctx, r, [[236, 196], [262, 118], [306, 96], [296, 150], [300, 206]], BLUE, 6); blob(ctx, r, 310, 92, 11, 11, YELLOW, 4); });
+        }
       });
     });
   }
@@ -163,6 +166,7 @@
       for (let i = 0; i < 14; i++) blob(ctx, r, 130 + rw() * 250, 300 + rw() * 60, 5 + rw() * 5, 5 + rw() * 4, null, 2.5);
       // couronne qui saute
       grp(ctx, 256, 232, -0.12 * P.hop * P.st, 0, 10 * P.an - 26 * P.hop * (P.st > 0 ? 1 : 0), 1, 1, () => {
+        if (FEZ) { fez(ctx, r, 256, 234, 124, tass(P)); return; }
         shape(ctx, r, [[196, 232], [186, 160], [222, 196], [256, 140], [290, 196], [326, 160], [316, 232]], YELLOW, 6);
         blob(ctx, r, 256, 208, 9, 9, RED, 3); blob(ctx, r, 214, 214, 6, 6, BLUE, 3); blob(ctx, r, 298, 214, 6, 6, BLUE, 3);
       });
@@ -221,6 +225,7 @@
       shape(ctx, r, [[240, 288], [256, 330 + 6 * P.act], [272, 288]], YELLOW, 5);
       // tiare
       grp(ctx, 256, 192, 0, 0, -20 * P.hop * (P.act > 0 ? 1 : 0), 1, 1, () => {
+        if (FEZ) { fez(ctx, r, 256, 194, 104, tass(P)); return; }
         shape(ctx, r, [[206, 192], [216, 150], [296, 150], [306, 192]], RED, 6);
         shape(ctx, r, [[220, 150], [228, 116], [284, 116], [292, 150]], YELLOW, 6);
         shape(ctx, r, [[234, 116], [256, 84], [278, 116]], RED, 6);
@@ -261,6 +266,7 @@
       wobblyPath(ctx, [[418 + 34 * tl, 268], [418 + 50 * tl, 284]], r, 1.5, false); ctx.stroke();
       // chapeau du bateleur, en retard sur la tête
       grp(ctx, 330, 190, -0.16 * hop, -10 * P.st * hop, -20 * hop, 1, 1, () => {
+        if (FEZ) { ctx.save(); ctx.translate(390, 220); ctx.rotate(0.1); fez(ctx, r, 0, 0, 100, tass(P)); ctx.restore(); return; }
         shape(ctx, r, [[262, 208], [222, 176], [262, 150], [330, 150], [392, 164], [440, 196], [398, 216], [330, 210]], YELLOW, 6);
         shape(ctx, r, [[300, 156], [310, 118], [362, 122], [372, 162]], RED, 6);
       });
@@ -307,6 +313,8 @@
     else line(ctx, r, [P(0.2, 0), P(0.86, 0)], 2, INK, 1);
   }
   let CUR = Z;
+  let FEZ = 0;   // 1 : le héros dessiné porte le Fez à la place de son chapeau
+  const tass = (P, k) => (k || 1) * (7 * Math.sin((P.t || 0) * Math.PI * 2) + 16 * P.st - 10 * P.an);
   function fan(ctx, r, x, y, a0, a1, n, len0, len1, wid, fills, lw, iris) {
     for (let i = 0; i < n; i++) {
       const t = n > 1 ? i / (n - 1) : 0;
@@ -548,8 +556,11 @@
         almond(ctx, r, 256, ey, ew, eh, RED, 0, 1, P.act > 0.2 ? 1 : blink(P, 21)); }
       // une couronne trop grande, qui ne tient sur rien
       ctx.save(); ctx.translate(256, 250 - breathe - 10 * P.act); ctx.rotate(-0.12 + sway * 2 + 0.1 * P.act);
+      if (FEZ) fez(ctx, r, 0, 24, 98, 8 * Math.sin((P.t || 0) * Math.PI * 2) + 14 * P.act);
+      else {
       shape(ctx, r, [[-44, 22], [-52, -30], [-26, -4], [0, -44], [26, -4], [52, -30], [44, 22]], YELLOW, 6);
       blob(ctx, r, 0, 6, 7, 7, RED, 3); blob(ctx, r, -26, 10, 5, 5, BLUE, 2.5); blob(ctx, r, 26, 10, 5, 5, BLUE, 2.5);
+      }
       ctx.restore();
     });
   }
@@ -1058,6 +1069,9 @@
   // mode 'idle' : la carte vit sans attaquer ; mode 'attack' : tl = temps local de l'action (0 à 4 s).
   const ALL = { rat: rat, crapaud: toad, hibou: owl, serpent: snake, gabriel: gabriel, roue: wheel, seraphin: seraph, cherubin: cherub, melchisedech: melchisedech, possede: possessed, affame: hungry, clairon: bugle, choriste: chorister, greffier: clerk, voix: voice, delta: delta, pendu: hanged, amoureux: lovers, papesse: popess, tablee: supper, lune: moon, justice: justice, taupe: mole, colporteur: peddler };
   window.cardNames = Object.keys(ALL);
+  // les porteurs du Fez : même carte, le chapeau remplacé (planches flip_<nom>_fez)
+  window.fezNames = ['rat', 'crapaud', 'hibou', 'serpent', 'melchisedech'].map(k => k + '_fez');
+  ['rat', 'crapaud', 'hibou', 'serpent', 'melchisedech'].forEach(k => { const base = ALL[k]; ALL[k + '_fez'] = (ctx, P) => { FEZ = 1; try { base(ctx, P); } finally { FEZ = 0; } }; });
   // ---------- Les cartes des événements votés : un lieu, un objet, un détail qui dérange. Repos seulement. ----------
   const SKY = '#f1e7cf', NIGHT = '#45424d';
   function ground(ctx, r, y, fill) { shape(ctx, r, [[30, y], [482, y - 4], [482, 700], [30, 700]], fill || YELLOW, 5); hatch(ctx, r, 70, y + 44, 440, y + 48, 14, 24, 0.5); }
@@ -1205,6 +1219,42 @@
       blob(ctx, r, 430, 650, 16, 10, RED, 3); line(ctx, r, [[420, 646], [440, 654]], 2, INK, 0.2);
     });
   }
+  // ----- Le Fez (événement unique) : un portemanteau tout seul, un fez rouge à gland noir -----
+  // x, y : milieu du bas du chapeau ; s : largeur du bas ; sw : balancement du gland (en pixels)
+  function fez(ctx, r, x, y, s, sw, fill) {
+    const lw = Math.max(2.5, s * 0.065);
+    shape(ctx, r, [[x - s * 0.5, y], [x - s * 0.37, y - s * 0.78], [x + s * 0.37, y - s * 0.78], [x + s * 0.5, y]], fill || RED, lw);
+    const a = [x, y - s * 0.78], b = [x + s * 0.5, y - s * 1.0], c = [x + s * 0.66 + sw, y - s * 0.26], pts = [];
+    for (let i = 0; i <= 8; i++) { const u = i / 8, v = 1 - u; pts.push([v * v * a[0] + 2 * u * v * b[0] + u * u * c[0], v * v * a[1] + 2 * u * v * b[1] + u * u * c[1]]); }
+    line(ctx, r, pts, Math.max(2, s * 0.045), INK, 0.12);
+    blob(ctx, r, c[0], c[1] + s * 0.12, s * 0.075, s * 0.16, INK, 0);
+    blob(ctx, r, x, y - s * 0.78, s * 0.06, s * 0.035, INK, 0);
+  }
+  function evFezCard(ctx, P, empty) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, sw = 9 * Math.sin(P.t * 2) * live, sw2 = 7 * Math.sin(P.t * 2 + 2.2) * live;
+    card(ctx, 731, ' ', 'LE FEZ', SKY, r => {
+      ground(ctx, r, 590, '#d8ccb0');
+      // l'ombre du portemanteau : elle a des épaules, et elle garde son chapeau même quand le crochet est vide
+      ctx.save(); ctx.translate(258, 606); ctx.rotate(0.19); ctx.globalAlpha = 0.42;
+      shape(ctx, r, [[0, -4], [74, -5], [84, -12], [128, -30], [136, -8], [136, 8], [128, 30], [84, 12], [74, 5], [0, 4]], NIGHT, 0);
+      blob(ctx, r, 154, 0, 19, 17, NIGHT, 0);
+      shape(ctx, r, [[168, -16], [198, -12], [198, 12], [168, 16]], NIGHT, 0);
+      line(ctx, r, [[198, -4], [210, -14], [206 + sw2 * 0.4, -26 + sw2 * 0.5]], 3, NIGHT, 0.1);
+      ctx.globalAlpha = 1; almond(ctx, r, 152, 0, 10, 6, CREAM, 1.57, 1, blink(P, 5));
+      ctx.restore();
+      // le portemanteau : un pied, un mât, quatre crochets
+      shape(ctx, r, [[250, 600], [250, 250], [262, 250], [262, 600]], NIGHT, 4);
+      line(ctx, r, [[256, 560], [196, 606]], 6, INK, 0.2); line(ctx, r, [[256, 560], [316, 606]], 6, INK, 0.2); line(ctx, r, [[256, 566], [256, 612]], 6, INK, 0.2);
+      [[-1, 312], [1, 312], [-1, 356], [1, 356]].forEach(h => line(ctx, r, [[256, h[1]], [256 + h[0] * 34, h[1] - 6], [256 + h[0] * 46, h[1] - 26]], 5, INK, 0.15));
+      blob(ctx, r, 256, 246, 10, 8, NIGHT, 3);
+      // un ticket de vestiaire oublié à un crochet
+      line(ctx, r, [[210, 330], [206, 356]], 2, INK, 0.1);
+      ctx.save(); ctx.translate(204, 378); ctx.rotate(0.08 + 0.05 * Math.sin(P.t * 1) * live); shape(ctx, r, [[-17, -22], [17, -22], [17, 22], [-17, 22]], CREAM, 3); lab(ctx, 'N°', 0, -9, 11); lab(ctx, '33', 0, 8, 17, RED); ctx.restore();
+      if (!empty) fez(ctx, r, 256, 240, 104, sw);
+    });
+  }
+  function evFez(ctx, P) { evFezCard(ctx, P, false); }
+  function evFezVide(ctx, P) { evFezCard(ctx, P, true); }
   // ----- Les zones secrètes (une par chapitre) : même format que les cartes d'événements -----
   function lab(ctx, str, x, y, size, color) { ctx.fillStyle = color || INK; ctx.font = 'bold ' + size + 'px Georgia, "DejaVu Serif", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(str, x, y); }
   function puff(ctx, r, x, y, k) { shape(ctx, r, [[x - 30 * k, y + 10 * k], [x - 34 * k, y - 6 * k], [x - 16 * k, y - 20 * k], [x + 2 * k, y - 26 * k], [x + 22 * k, y - 16 * k], [x + 34 * k, y - 2 * k], [x + 28 * k, y + 10 * k]], CREAM, 3.5); }
@@ -1322,17 +1372,17 @@
       [[392, 628], [432, 636]].forEach(b => { shape(ctx, r, [[b[0] - 14, b[1] - 24], [b[0] + 14, b[1] - 24], [b[0] + 14, b[1] + 20], [b[0] - 14, b[1] + 20]], CREAM, 3); shape(ctx, r, [[b[0] - 16, b[1] - 32], [b[0] + 16, b[1] - 32], [b[0] + 16, b[1] - 24], [b[0] - 16, b[1] - 24]], RED, 2.5); });
     });
   }
-  const EVENTS = { balance: evBalance, arc: evArc, champ: evChamp, trou: evTrou, gamelle: evGamelle, guichet: evGuichet, marteau: evMarteau, onction: evOnction, garde: evGarde, fouille: evFouille, secret_echelle: secFabrique, secret_firmament: secMur, secret_jardin: secAgartha, secret_mer: secTriangle, secret_cite: secLoge, secret_salem: secHangar };
+  const EVENTS = { balance: evBalance, arc: evArc, champ: evChamp, trou: evTrou, gamelle: evGamelle, guichet: evGuichet, marteau: evMarteau, onction: evOnction, garde: evGarde, fouille: evFouille, fez: evFez, fez_vide: evFezVide, secret_echelle: secFabrique, secret_firmament: secMur, secret_jardin: secAgartha, secret_mer: secTriangle, secret_cite: secLoge, secret_salem: secHangar };
   window.eventNames = Object.keys(EVENTS);
   Object.keys(EVENTS).forEach(k => { ALL['evt_' + k] = EVENTS[k]; });
   window.drawCard = function (name, ctx, mode, time, tl, f) {
     let P;
-    if (mode === 'attack') { P = poseAt(tl, f); if (window.cardNames.indexOf(name) > 3) P.t = time + 0.001; }
+    if (mode === 'attack') { P = poseAt(tl, f); if (window.cardNames.indexOf(name.replace(/_fez$/, '')) > 3) P.t = time + 0.001; }
     else P = { an: 0, st: 0, act: 0, hop: 0, t: time + 0.001, f: f };
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); ALL[name](ctx, P); ctx.restore(); CUR = Z;
   };
   window.cardPoseAt = poseAt;
   // Boîte à outils du trait, pour dessiner l'interface dans le même style (ui.js).
-  window.inkKit = { W: W, H: H, rnd: rnd, wobblyPath: wobblyPath, shape: shape, blob: blob, line: line, limb: limb, almond: almond, hatch: hatch, rays: rays, ring: ring, ellipsePts: ellipsePts, grp: grp,
+  window.inkKit = { W: W, H: H, rnd: rnd, wobblyPath: wobblyPath, shape: shape, blob: blob, line: line, limb: limb, almond: almond, hatch: hatch, rays: rays, ring: ring, ellipsePts: ellipsePts, grp: grp, fez: fez,
     setAmp: v => { AMP = v; }, INK: INK, CREAM: CREAM, RED: RED, GREEN: GREEN, BLUE: BLUE, YELLOW: YELLOW, FLESH: FLESH };
 })();
