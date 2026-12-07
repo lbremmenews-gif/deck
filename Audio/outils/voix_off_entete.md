@@ -42,6 +42,8 @@ Chaque réplique s'affiche aussi en **sous-titre**, dans la marge de la page, en
 
 ## 4. Les fichiers
 
-- Un fichier par réplique : `Unity/Assets/_Project/Audio/VoixOff/vo_<déclencheur>_<numéro>.ogg` (mono, 44,1 kHz, volume égalisé).
-- Les variantes par bête portent le nom de la bête à la fin du déclencheur (`heros_tombe_crapaud`). Si la variante existe, le jeu tire une fois sur deux dans la variante, une fois sur deux dans la liste commune.
+- Un fichier par réplique : `Unity/Assets/_Project/Resources/Audio/VoixOff/<clé>_<numéro>.ogg` (mono, 44,1 kHz, volume égalisé à -18 LUFS). C'est la convention du fil prototype : la clé est celle que le jeu émet, les variantes sont numérotées à partir de 1.
+- Les clés que le jeu émet déjà (`ArcanaGame.cs`) sont toutes servies : `chapitre_*`, `victoire`, `gardien_*`, `gardien_vaincu`, `heros_tombe`, `grand_arcane`, `combat_long`, `vote_ouvert`, `vote_desaccord`, `vote_egalite`, `vote_unanime`, `hotel`, `tribunal_ouvert`, `tribunal_rien`, `tribunal_juste`, `tribunal_erreur`, `combat_final`, `fin_restes`, `fin_melchisedech`. Les autres clés de ce document sont des propositions : elles demandent chacune un petit branchement côté jeu.
+- Les variantes par bête portent le nom de la bête à la fin de la clé (`heros_tombe_crapaud`). Si la variante existe, le jeu tire une fois sur deux dans la variante, une fois sur deux dans la liste commune.
+- Les répliques marquées ④ supposent une table de quatre joueurs (« Vous êtes quatre », « Deux contre deux ») : à écarter quand on joue à deux ou trois. Le champ `table_de_quatre` du JSON le dit.
 - La voix : preset « Gideon » de Higgsfield (modèle `elevenlabs_v4`), choisie par Loïc le 2026-12-07 après écoute de trois essais.

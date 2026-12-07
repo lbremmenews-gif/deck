@@ -1,15 +1,15 @@
 # Voix off de Melchisedec : « le Lecteur ». Source des répliques.
 # Format :
 #   @ identifiant | priorité (1 à 3) | chance en % | quand la réplique part
-#   une réplique par ligne. « ◆ » en tête = malaise marqué (rare). « texte || texte à prononcer » si la diction diffère.
+#   une réplique par ligne. « ◆ » en tête = malaise marqué (rare). « ④ » en tête = réplique qui suppose une table de quatre joueurs. « texte || texte à prononcer » si la diction diffère.
 # Construire Audio/voix_off.json et Docs/VOIX_OFF.md : python3 Audio/outils/construire_voix.py
 
 ## Début de partie
 
 @ partie_debut | 3 | 100 | Début de partie, juste après la cinématique de la possession.
-Quatre bêtes, un chemin, et une odeur de pain. J'ai déjà lu cette page. Elle ne s'arrange pas.
+④ Quatre bêtes, un chemin, et une odeur de pain. J'ai déjà lu cette page. Elle ne s'arrange pas.
 On m'a demandé de lire tout ceci à voix haute. Personne n'a précisé pour qui. Allez-y. Je vous regarde.
-Vous êtes quatre. L'un de vous a déjà mangé. Les trois autres vont passer la soirée à le chercher au mauvais endroit.
+④ Vous êtes quatre. L'un de vous a déjà mangé. Les trois autres vont passer la soirée à le chercher au mauvais endroit.
 Bienvenue. Rangez vos espoirs dans le casier prévu à cet effet. Il n'y a pas de casier.
 Nouvelle lecture. Mêmes bêtes, mêmes erreurs, je suppose. Surprenez-moi. Non, vraiment. Ça me changerait.
 Je précise que je ne suis pas de votre côté. Je ne suis du côté de personne. Je suis au pupitre.
@@ -42,32 +42,32 @@ Les rôles sont distribués. Regardez-vous bien. C'est la dernière fois que vou
 
 ## Chapitres et chemin
 
-@ chapitre_1 | 3 | 100 | Carton du chapitre I, L'Échelle.
+@ chapitre_echelle | 3 | 100 | Carton du chapitre I, L'Échelle.
 L'Échelle. Montée seulement. Ça tombe bien, vous n'aviez nulle part où redescendre.
 Premier ciel. Des blés, des chaussures, une échelle. On commence doucement. Ça ne durera pas.
 
-@ chapitre_2 | 3 | 100 | Carton du chapitre II, Le Firmament.
+@ chapitre_firmament | 3 | 100 | Carton du chapitre II, Le Firmament.
 Le Firmament. Ne touchez pas aux robinets. Je le dis parce que l'un de vous allait le faire.
 Deuxième ciel. C'est humide et ça résonne. Parlez moins fort. On vous entend réfléchir.
 
-@ chapitre_3 | 3 | 100 | Carton du chapitre III, Le Jardin.
+@ chapitre_jardin | 3 | 100 | Carton du chapitre III, Le Jardin.
 Le Jardin. Ne touchez à rien. On n'a touché à rien. Vous serez les premiers à tout abîmer.
 Troisième ciel. Tout y est parfait depuis toujours. Et puis vous êtes arrivés.
 
-@ chapitre_4 | 3 | 100 | Carton du chapitre IV, La Mer de Verre.
+@ chapitre_mer | 3 | 100 | Carton du chapitre IV, La Mer de Verre.
 La Mer de Verre. Silence. On vous voit. Moi aussi, d'ailleurs. Ce n'est pas un spectacle.
 Quatrième ciel. Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'était médiocre.
 
-@ chapitre_5 | 3 | 100 | Carton du chapitre V, La Cité aux Douze Portes.
+@ chapitre_cite | 3 | 100 | Carton du chapitre V, La Cité aux Douze Portes.
 La Cité aux Douze Portes. Rien de souillé n'entrera. Essuyez vos pattes. Toutes.
 Cinquième ciel. Des millions de chambres, toutes libres. Vous n'avez pas réservé. Ça va quand même poser un problème.
 
-@ chapitre_6 | 3 | 100 | Carton du chapitre VI, Salem.
+@ chapitre_salem | 3 | 100 | Carton du chapitre VI, Salem.
 Salem. C'est prêt. On n'attendait plus que vous. C'est dire où nous en sommes.
 Dernier ciel. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir.
 
 @ carte_lente | 1 | 60 | Sur la carte du chapitre, personne n'a choisi de chemin depuis 30 secondes.
-Deux chemins. Quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.
+④ Deux chemins. Quatre avis. Prenez votre temps. La page ne va pas se tourner toute seule. Enfin, si. Mais plus tard.
 Vous hésitez. C'est touchant. Les deux chemins mènent au même endroit, vous savez. Vers le haut.
 Je pourrais lire autre chose en attendant. Non. Je n'ai que vous. Ça donne une idée de ma journée.
 Choisissez. N'importe lequel. Vous le regretterez de la même façon.
@@ -95,24 +95,46 @@ Une élite. Le mot veut dire qu'elle est meilleure que vous. Ce n'est pas un gra
 Je vous conseille de vous parler, cette fois. Je sais. Je demande beaucoup.
 Ah. Ce passage-là. J'aime bien ce passage. Il est court.
 
-@ combat_boss | 3 | 100 | Début d'un combat de boss de chapitre qui n'a pas ses propres répliques.
+@ gardien | 3 | 100 | Début d'un combat contre un gardien (boss de chapitre) : répliques communes, en plus de celles du gardien.
 Un boss. C'est le moment où l'on découvre qui a construit son deck, et qui a ramassé des cartes parce qu'elles étaient jolies.
-Respirez. Comptez vos cartes. Comptez-vous. Vous êtes toujours quatre. Profitez-en.
+④ Respirez. Comptez vos cartes. Comptez-vous. Vous êtes toujours quatre. Profitez-en.
 Voici quelqu'un d'important. Tenez-vous droits. Enfin, comme vous pouvez.
 Je vais lire lentement. Ce passage est généralement le dernier.
 
-@ boss_gabriel | 3 | 100 | Début du combat contre Gabriel aux Mille Yeux.
+@ gardien_echelle | 3 | 100 | Avant le gardien de L'Échelle : Gabriel aux Mille Yeux.
 Gabriel. Mille yeux, et pas un seul pour vous trouver intéressants.
 Il a dit : ne crains point. Il le dit à chaque fois. Ça n'a jamais rassuré personne.
-Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.
+④ Gabriel aux Mille Yeux. Vous en avez huit, à vous quatre. Faites le calcul.
 
-@ boss_melchisedech | 3 | 100 | Début du combat final : le possédé joue Melchisédech, à trois contre un.
-Nous y voilà. Trois contre un. Vous savez enfin qui c'était. Certains diront qu'ils s'en doutaient. Ils mentent.
+@ gardien_firmament | 3 | 100 | Avant le gardien du Firmament : La Lune.
+La Lune. Elle confirme tout ce qu'on veut. Demandez-lui si vous allez gagner. Vous verrez, elle est charmante.
+Voici la Lune. Elle est au bout d'une perche. Ne le lui faites pas remarquer.
+
+@ gardien_jardin | 3 | 100 | Avant le gardien du Jardin : Le Vivant.
+Le Vivant. Trois faces, une épée de feu, et un jardin à garder. Vous avez marché sur la pelouse.
+Il a trois visages. Aucun n'a l'air content de vous voir. J'ai vérifié les trois.
+
+@ gardien_mer | 3 | 100 | Avant le gardien de La Mer de Verre : Le Séraphin.
+Le Séraphin. Il se couvre le visage de deux ailes. Ne le prenez pas pour vous. Enfin, si. Un peu.
+Il tient une braise. Il veut vous la poser sur les lèvres. C'est une politesse, chez eux. Déclinez.
+
+@ gardien_cite | 3 | 100 | Avant le gardien de La Cité aux Douze Portes : La Justice.
+La Justice. Une balance, une épée, un pupitre. Il n'est pas contre vous. Il est au dossier. Le dossier, lui, est contre vous.
+Un collègue. Lui aussi a un pupitre. Le sien sert à quelque chose.
+
+@ gardien_vaincu | 3 | 100 | Un gardien (boss de chapitre) est vaincu.
+Il est à terre. Tous ses yeux sont fermés. Je ne pensais pas lire ça aujourd'hui.
+Vous avez battu quelqu'un d'important. Il y aura des papiers à remplir. Pas par vous. Vous ne savez pas remplir.
+Le gardien est vaincu. Le ciel suivant est ouvert. Je ne vous félicite pas. Ça vous ralentirait.
+Bien. Un ciel de moins. Ne comptez pas ceux qui restent. Ça gâche.
+
+@ combat_final | 3 | 100 | Début du combat final : le possédé joue Melchisédech, à trois contre un.
+④ Nous y voilà. Trois contre un. Vous savez enfin qui c'était. Certains diront qu'ils s'en doutaient. Ils mentent.
 Melchisédech. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter. || Melkisédek. Il a fait apporter du pain. C'est la moindre des choses, vu le temps que vous avez mis à monter.
 Dernière page. L'un de vous est assis de l'autre côté de la table. Il a l'air mieux installé.
 Je ne vous souhaite pas bonne chance. Ce n'est pas écrit.
 
-@ boss_emballe | 2 | 100 | Un boss passe sous son seuil et s'emballe (40 % pour Gabriel, 35 % pour Melchisédech).
+@ gardien_emballe | 2 | 100 | Un boss passe sous son seuil et s'emballe (40 % pour Gabriel, 35 % pour Melchisédech).
 Il s'emballe. C'est le signe que vous faisiez quelque chose de bien. Ça ne va pas durer.
 Ah. Vous l'avez contrarié. Je n'aurais pas fait ça. Mais je ne fais jamais rien.
 Seconde moitié du combat. La première était la moitié facile. Je vous le dis maintenant.
@@ -120,7 +142,7 @@ Seconde moitié du combat. La première était la moitié facile. Je vous le dis
 ## Combat : pendant le tour
 
 @ tour_dernier | 1 | 40 | Tous les héros ont terminé leur tour sauf un, depuis 20 secondes.
-Trois ont fini. Un réfléchit encore. Je ne dirai pas lequel. Tout le monde le regarde déjà.
+④ Trois ont fini. Un réfléchit encore. Je ne dirai pas lequel. Tout le monde le regarde déjà.
 Prenez votre temps. Vous avez cinq cartes. C'est vrai que c'est beaucoup, cinq.
 On attend. Les anges attendent. Même eux commencent à trouver ça long, et ils sont éternels.
 Quelqu'un hésite entre deux cartes. Les deux sont mauvaises. Je vous fais gagner du temps.
@@ -167,14 +189,14 @@ Le Serpent a pris cher. Il muera. C'est ce qu'il fait quand ça va mal. Il mue s
 Quelqu'un, ici, tient debout par habitude.
 Je ne veux inquiéter personne, mais l'un de vous est surtout composé de regrets, à ce stade.
 Il serait temps de soigner quelqu'un. Ou de lui dire au revoir. Les deux se défendent.
-Il lui reste très peu de vie. Et trois camarades. C'est-à-dire très peu de vie.
+④ Il lui reste très peu de vie. Et trois camarades. C'est-à-dire très peu de vie.
 
 @ heros_tombe | 2 | 80 | Un héros tombe à 0 PV.
-Un de moins. Vous étiez quatre. C'était écrit page un. Il faut suivre.
+④ Un de moins. Vous étiez quatre. C'était écrit page un. Il faut suivre.
 Il est tombé. Il reviendra avec un point de vie et beaucoup de rancune.
 Et voilà. Je l'avais dit. Je ne l'avais pas dit, mais je l'avais pensé très fort.
 Quelqu'un vient de tomber. Regardez bien qui n'a pas l'air surpris.
-Une bête à terre. Les trois autres font semblant d'avoir tout tenté.
+④ Une bête à terre. Les trois autres font semblant d'avoir tout tenté.
 
 @ heros_tombe_crapaud | 2 | 80 | Comme heros_tombe, quand c'est le Crapaud.
 Le Crapaud est tombé. Celui qui devait encaisser pour tout le monde. Vous voilà bien.
@@ -220,8 +242,8 @@ Une voix a murmuré. Ce n'était pas moi. Moi, je parle distinctement.
 Une voix murmure. Peut-être l'un de vous. Peut-être pas. Je sais lequel des deux. Je garde ça pour moi.
 Encore un murmure. Vous vous regardez tous. C'est exactement ce qu'il voulait. S'il existe.
 
-@ combat_long | 1 | 100 | Le combat atteint son huitième tour (une fois par combat).
-Tour huit. Je précise que les anges ne se fatiguent pas. Vous, si. Ça s'entend.
+@ combat_long | 1 | 100 | Le combat traîne : septième tour atteint (une fois par combat).
+Ce combat s'éternise. Je précise que les anges ne se fatiguent pas. Vous, si. Ça s'entend.
 Ce combat dure. J'ai lu des chapitres entiers plus courts que ce tour.
 Vous y êtes encore. Eux aussi. À ce stade, c'est une colocation.
 On m'avait promis une demi-heure. Environ.
@@ -263,25 +285,25 @@ Le Serpent a tout dépensé dans un seul sort. On appelle ça un plan, quand ça
 
 ## Combat : la fin
 
-@ combat_gagne | 1 | 50 | Combat gagné.
+@ victoire | 1 | 50 | Combat gagné.
 Vous avez gagné. Je relis la phrase. Elle est correcte.
 Victoire. Ne vous habituez pas.
 Les anges sont à terre, les yeux fermés. Vous êtes debout, les yeux ouverts. Ça ne prouve rien.
-C'est gagné. Chacun de vous pense que c'est grâce à lui. Trois d'entre vous se trompent. Peut-être quatre.
+④ C'est gagné. Chacun de vous pense que c'est grâce à lui. Trois d'entre vous se trompent. Peut-être quatre.
 Bien joué. Je dis ça à la table. Individuellement, ce serait malhonnête.
 Fin du combat. Choisissez un souvenir. Prenez le plus beau, comme d'habitude. Ne lisez surtout pas ce qu'il fait.
 Vous avez gagné. C'est une mauvaise nouvelle pour l'un d'entre vous. Il sourit quand même. Regardez.
 Suivant.
 
-@ combat_gagne_juste | 2 | 80 | Combat gagné avec au moins un héros à terre, ou toute la table sous 30 % de PV.
+@ victoire_juste | 2 | 80 | Combat gagné avec au moins un héros à terre, ou toute la table sous 30 % de PV.
 Vous appelez ça une victoire. Soit. Moi, j'appelle ça un sursis. Mais c'est vous qui tenez les cartes.
 Gagné. De justesse. À la prochaine page, il n'y aura plus de justesse.
 Vous avez survécu. Le verbe est exact. Je n'en choisirais pas un plus flatteur.
 C'était laid. Ça compte quand même. C'est tout le charme de ce livre.
 
-@ combat_gagne_propre | 2 | 80 | Combat gagné en trois tours ou moins, ou sans qu'aucun héros perde de PV.
+@ victoire_propre | 2 | 80 | Combat gagné en trois tours ou moins, ou sans qu'aucun héros perde de PV.
 Rapide. Propre. Je cherche une remarque. Laissez-moi un instant. Non. Rien. C'est agaçant.
-Pas une égratignure. Qui êtes-vous, et qu'avez-vous fait des quatre autres.
+④ Pas une égratignure. Qui êtes-vous, et qu'avez-vous fait des quatre autres.
 Déjà fini. Les anges n'ont pas eu le temps d'être polis.
 
 @ butin_rien | 1 | 50 | Un joueur ne prend aucun souvenir après un combat.
@@ -295,7 +317,7 @@ Il lit les cartes. Toutes. En entier. C'est bien le premier.
 @ defaite | 3 | 100 | Toute la table est tombée.
 Voilà. Tout le monde est tombé. Retour à la marge. Je referme.
 C'est fini. Je le savais dès la page un, mais on m'a demandé de tout lire.
-Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.
+④ Quatre bêtes, aucune debout. L'un de vous a gagné, d'ailleurs. Félicitez-le. Vous saurez enfin qui c'est.
 Défaite. Ne soyez pas tristes. Il reste toujours un reste. C'est écrit en tout petit.
 Vous êtes tombés. Ensemble. C'est la seule chose que vous aurez réussie en équipe.
 Fin. On passe la gomme. Soufflez sur les pelures en sortant.
@@ -303,7 +325,7 @@ Fin. On passe la gomme. Soufflez sur les pelures en sortant.
 ## Votes des événements
 
 @ vote_ouvert | 1 | 50 | Un vote d'événement s'ouvre.
-Un vote. Mon moment préféré. Quatre bêtes qui découvrent qu'elles ne sont d'accord sur rien.
+④ Un vote. Mon moment préféré. Quatre bêtes qui découvrent qu'elles ne sont d'accord sur rien.
 Vous allez voter. Parlez-vous d'abord. Mentez-vous, plutôt. C'est plus honnête.
 Ne jugez point. Votez quand même. Ce n'est pas de moi. C'est affiché partout.
 Une décision collective. Qu'est-ce qui pourrait mal tourner. À part l'un de vous.
@@ -317,17 +339,22 @@ Je peux voter à votre place. Non. Je ne peux pas. J'aurais mieux voté, c'est t
 Le temps passe. Celui qui hésite a l'air coupable. Celui qui n'hésite pas aussi. Bon courage.
 
 @ vote_egalite | 3 | 100 | Résultat d'un vote : égalité, deux contre deux.
-Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.
+④ Deux contre deux. Une table coupée en deux. Ici, c'est presque une tradition.
 Égalité. Le sort décidera. Il décide mieux que vous. Il n'a pas d'avis, lui.
-Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.
+④ Deux pour, deux contre. Et dans l'un des deux camps, quelqu'un sourit. Je ne dis pas lequel. Je ne sais pas sourire.
 Vous n'êtes d'accord sur rien. C'est la première chose que vous faites ensemble.
 Moitié, moitié. Vous aviez une chance sur deux de vous entendre, et vous l'avez prise à l'envers.
 Égalité parfaite. On tire au sort. Comme pour le reste.
 
-@ vote_3_1 | 2 | 100 | Résultat d'un vote : trois contre un (vote public ou secret).
+@ vote_desaccord | 2 | 100 | Résultat d'un vote : les joueurs n'ont pas tous voté pareil (hors égalité). Répliques valables quel que soit le décompte.
+Vous n'êtes pas d'accord. Je note. Je note toujours. Ça fera un joli dossier pour le tribunal.
+Des avis différents. Chez vous, ça s'appelle un débat. Chez nous, ça s'appelle un indice.
+Le vote est passé. Pas à l'unanimité. Quelqu'un, ici, voulait autre chose. Il s'en souviendra. Vous aussi, j'espère.
+La majorité a parlé. Elle a souvent tort, mais elle a parlé plus fort.
+
+@ vote_3_1 | 2 | 100 | Variante de vote_desaccord quand le décompte est trois contre un (vote public ou secret).
 Trois d'accord, un contre. Soit il sait quelque chose, soit il ne sait rien. Dans les deux cas, méfiance.
 Un seul a voté autrement. Du courage, de la bêtise, ou une mission. Je vous laisse trier.
-La majorité a parlé. Elle a souvent tort, mais elle a parlé plus fort.
 Trois contre un. Le un boude. Les trois se félicitent. Personne n'a relu la question.
 
 @ vote_3_1_public | 2 | 100 | Trois contre un dans un vote à patte levée (on voit qui a voté quoi).
@@ -340,19 +367,19 @@ Trois contre un, à bulletin secret. L'un de vous sait qu'il est le un. Il fait 
 Un bulletin contre. Pas de nom dessus. Vous allez quand même en trouver un. Vous trouvez toujours.
 
 @ vote_unanime | 2 | 70 | Résultat d'un vote : les quatre bulletins sont identiques.
-Unanimité. Quatre bulletins identiques. Ça ne veut pas dire que vous êtes d'accord. Ça veut dire que l'un de vous est patient.
+④ Unanimité. Quatre bulletins identiques. Ça ne veut pas dire que vous êtes d'accord. Ça veut dire que l'un de vous est patient.
 Tous d'accord. C'est louche. C'est même la chose la plus louche que vous ayez faite.
-Quatre voix, un seul avis. Je ne pensais pas lire ça un jour. Je le relirai ce soir, pour être sûr.
+④ Quatre voix, un seul avis. Je ne pensais pas lire ça un jour. Je le relirai ce soir, pour être sûr.
 Vous avez tous voté pareil. Y compris celui qui voulait le contraire. Bravo à lui.
 
 @ vote_bloque | 3 | 100 | Vote à l'unanimité : un seul refus fait tout échouer.
-Trois oui. Un non. Un seul bulletin, et tout s'arrête. Quelqu'un, ici, a beaucoup de pouvoir et très peu de visage.
+④ Trois oui. Un non. Un seul bulletin, et tout s'arrête. Quelqu'un, ici, a beaucoup de pouvoir et très peu de visage.
 Il suffisait d'être tous d'accord. C'était trop demander. Ça l'a toujours été.
 Quelqu'un a dit non. Peut-être par prudence. Dites-vous ça. Vous dormirez mieux.
 Un refus anonyme. Chacun jure que ce n'est pas lui. Il y a donc un menteur, ou un bulletin très indépendant.
 
 @ vote_bulletin_en_trop | 3 | 100 | Le décompte affiche cinq bulletins pour quatre votants.
-Cinq bulletins. Quatre votants. Je ne suis pas fort en calcul. Vous non plus, apparemment.
+④ Cinq bulletins. Quatre votants. Je ne suis pas fort en calcul. Vous non plus, apparemment.
 Il y a un bulletin de trop. Quelqu'un a triché. Rassurez-vous, vous ne saurez jamais qui.
 
 @ vote_designe | 2 | 80 | Vote « Désigner » : un joueur vient d'être désigné par les autres.
@@ -370,7 +397,7 @@ Pour, puis contre, puis pour. Une girouette. Les girouettes, au moins, on sait d
 Le tribunal. Salle du petit-déjeuner. Vous allez accuser un ami entre le thé et le café.
 Écrivez un nom. Ou rien. Personne ne voit qui écrit. C'est ce qui rend la chose si agréable.
 C'est l'heure de juger. Vous n'avez aucune preuve. Ça ne vous a jamais arrêtés.
-Rappel : l'un de vous est possédé. Les trois autres jouent seulement mal. La nuance est mince. Bon courage.
+④ Rappel : l'un de vous est possédé. Les trois autres jouent seulement mal. La nuance est mince. Bon courage.
 Regardez-vous. Souvenez-vous de qui a mal joué. Tout le monde a mal joué. Voilà qui n'aide pas.
 De la mesure dont vous mesurez. C'est écrit en haut. Vous ne lisez jamais ce qui est écrit en haut.
 
@@ -379,7 +406,7 @@ Vous parlez depuis longtemps. Celui qui parle le plus n'a pas forcément quelque
 J'entends beaucoup de : je le sens. C'est une preuve, chez vous.
 Quelqu'un se défend très bien. Trop bien. Ou alors juste bien. Vous ne saurez pas. C'est le sel de la chose.
 
-@ tribunal_sans_majorite | 3 | 100 | Tribunal : des noms ont été écrits, mais aucune majorité.
+@ tribunal_rien | 3 | 100 | Tribunal : des noms ont été écrits, mais aucune majorité.
 Deux voix ne font pas un jugement. Elles font un soupçon. Vous repartez avec. Il tiendra chaud.
 Pas de majorité. Vous n'arrivez même pas à vous mettre d'accord sur qui détester.
 Personne n'est condamné. Le possédé vous remercie. Il ne le dira pas. Il est occupé à avoir l'air soulagé, comme vous.
@@ -391,7 +418,7 @@ Personne n'a écrit de nom. Quelle confiance. Quelle naïveté. Je confonds touj
 Aucun bulletin. Vous vous aimez trop. Ou vous vous craignez trop. Le résultat est le même sur la fiche.
 Vous n'avez jugé personne. C'est noté. Dans les deux colonnes.
 
-@ tribunal_innocent | 3 | 100 | Tribunal : un innocent est condamné.
+@ tribunal_erreur | 3 | 100 | Tribunal : un innocent est condamné.
 Un innocent. Vous avez condamné un innocent. À la majorité. Avec conviction. Je suis presque ému.
 Ce n'était pas lui. Il vous l'avait dit. Vous avez trouvé qu'il le disait mal.
 Raté. Le possédé a dû trouver ça délicieux. Il n'a rien eu à faire. Vous jugez très bien tout seuls.
@@ -399,16 +426,16 @@ Vous avez chassé le mauvais. Il reste parmi vous, avec une malédiction et de t
 Erreur judiciaire. La première. Je ne compte pas les suivantes, je n'ai que deux mains.
 Ce n'était pas lui. Présentez vos excuses. Non. Laissez. Vous les feriez mal.
 
-@ tribunal_trouve | 3 | 100 | Tribunal : le possédé est démasqué (et le sort retombe sur un autre).
+@ tribunal_juste | 3 | 100 | Tribunal : le possédé est démasqué (et le sort retombe sur un autre).
 C'était lui. Vous avez trouvé. Je relis. Oui. Ne me demandez pas comment vous avez fait. Vous ne le savez pas non plus.
 Démasqué. Félicitations. Il tousse, il est délivré, et le sort retombe déjà sur un autre. Vous avez gagné une page.
 Bravo. Vous aviez raison. Ça vous arrive. Ne changez rien, surtout. Vous ne saviez pas ce que vous faisiez.
-Il est délivré. C'est donc le seul d'entre vous dont on soit sûr. Les trois autres, en revanche.
+④ Il est délivré. C'est donc le seul d'entre vous dont on soit sûr. Les trois autres, en revanche.
 Trouvé. Et aussitôt remplacé. C'est un poste, voyez-vous. Il est toujours pourvu.
 
 ## Carole Hotel et boutique
 
-@ hotel_arrivee | 2 | 100 | La table arrive au Carole Hotel.
+@ hotel | 2 | 100 | La table arrive au Carole Hotel.
 Le Carole Hotel. Les draps sont propres. Je n'ai pas dit qu'ils étaient à vous. || Le Carole Hôtel. Les draps sont propres. Je n'ai pas dit qu'ils étaient à vous.
 Un hôtel. Enfin un endroit où personne ne veut vous ranger. On veut seulement vous faire payer.
 Vous avez une chambre. Ne lisez pas le numéro. Ne demandez pas pourquoi. Dormez.
@@ -437,14 +464,14 @@ La paupière est presque ouverte. Je vous conseillerais bien de vous dépêcher,
 
 ## Fins et à-côtés
 
-@ victoire_allies | 3 | 100 | Les alliés battent Melchisédech.
+@ fin_restes | 3 | 100 | Les alliés battent Melchisédech.
 Vous avez gagné. C'est écrit. Je l'ai relu trois fois. Je ne comprends pas, mais c'est écrit.
 Fin. Vous êtes arrivés en haut. Je n'ai plus de page. Je ne sais pas quoi faire de mes mains.
 Bravo. Sincèrement. Ne le répétez pas.
 
-@ victoire_possede | 3 | 100 | Le possédé gagne le combat final.
-Le possédé a gagné. Seul contre trois. On lui avait pourtant laissé toutes ses chances de perdre.
-Trois contre un, et c'est le un qui reste. Vous aviez l'avantage du nombre. Seulement du nombre.
+@ fin_melchisedech | 3 | 100 | Le possédé gagne le combat final.
+④ Le possédé a gagné. Seul contre trois. On lui avait pourtant laissé toutes ses chances de perdre.
+④ Trois contre un, et c'est le un qui reste. Vous aviez l'avantage du nombre. Seulement du nombre.
 C'est fini. L'un de vous a très bien joué. Depuis le début. Contre vous.
 
 @ inactivite | 1 | 100 | Personne n'a rien fait depuis 60 secondes, hors vote et tribunal (au plus une fois toutes les cinq minutes).

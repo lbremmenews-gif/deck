@@ -33,16 +33,19 @@ def lire():
             courant = {"id": ident, "priorite": int(prio), "chance": int(chance), "quand": quand, "repliques": []}
             section["declencheurs"].append(courant)
             continue
-        malaise = ligne.startswith("◆")
-        if malaise:
+        malaise = quatre = False
+        while ligne[:1] in "◆④":
+            malaise = malaise or ligne[0] == "◆"
+            quatre = quatre or ligne[0] == "④"
             ligne = ligne[1:].strip()
         texte, _, diction = [p.strip() for p in ligne.partition("||")]
         numero = len(courant["repliques"]) + 1
         courant["repliques"].append({
-            "id": f"vo_{courant['id']}_{numero:02d}",
+            "id": f"{courant['id']}_{numero}",
             "texte": texte,
             "diction": diction or texte,
             "malaise": malaise,
+            "table_de_quatre": quatre,
         })
     return sections
 
@@ -68,7 +71,7 @@ def ecrire_json(sections):
         "narrateur": "le Lecteur",
         "voix": {"service": "Higgsfield", "modele": "elevenlabs_v4", "preset": "Gideon",
                  "voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"},
-        "fichier": "Unity/Assets/_Project/Audio/VoixOff/{id}.ogg",
+        "fichier": "Unity/Assets/_Project/Resources/Audio/VoixOff/{id}.ogg",
         "total_repliques": total,
         "declencheurs": declencheurs,
     }
@@ -80,15 +83,17 @@ def ecrire_md(sections, total, nb):
     lignes = [ENTETE_MD.read_text(encoding="utf-8").rstrip(), ""]
     lignes.append(f"## 5. Les répliques ({total} répliques, {nb} déclencheurs)")
     lignes.append("")
-    lignes.append("Priorité : 3 passe toujours et coupe la file, 2 passe si le Lecteur ne parle pas déjà, 1 respecte en plus le temps de repos. "
-                  "Chance : probabilité que la réplique parte quand le déclencheur arrive.")
+    lignes.append("Chaque déclencheur est une clé du jeu ; chaque réplique a son fichier `<clé>_<numéro>.ogg`. "
+                  "Priorité : 3 passe toujours et coupe la file, 2 passe si le Lecteur ne parle pas déjà, 1 respecte en plus le temps de repos. "
+                  "Chance : probabilité que la réplique parte quand le déclencheur arrive. "
+                  "◆ : malaise marqué, à garder rare. ④ : la réplique suppose une table de quatre joueurs, à écarter à deux ou trois.")
     for s in sections:
         lignes += ["", f"### {s['titre']}"]
         for d in s["declencheurs"]:
             lignes += ["", f"**`{d['id']}`** · priorité {d['priorite']} · chance {d['chance']} %  ", f"*{d['quand']}*", ""]
             for r in d["repliques"]:
-                marque = "◆ " if r["malaise"] else ""
-                lignes.append(f"- `{r['id'][-2:]}` {marque}{r['texte']}")
+                marque = ("◆ " if r["malaise"] else "") + ("④ " if r["table_de_quatre"] else "")
+                lignes.append(f"- `{r['id']}` {marque}{r['texte']}")
     SORTIE_MD.parent.mkdir(parents=True, exist_ok=True)
     SORTIE_MD.write_text("\n".join(lignes) + "\n", encoding="utf-8")
 
