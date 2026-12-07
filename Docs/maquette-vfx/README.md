@@ -90,3 +90,14 @@ Souvenirs après un combat (maquette `ArtDirection/ecrans-hotel-vote/maquette_so
 - le récapitulatif (flow.reward.recap, le même pour tous) : une entrée par héros tous les 360 px à partir de x 330 : petite carte (70 x 109) à gauche, nom, total de dégâts en jaune 38 px qui compte de 0 à sa valeur, barre rouge proportionnelle au meilleur total ; sous le héros concerné, une étiquette crème penchée : « PLUS GROS COUP n » (clé recap_gros_coup, rouge) ou « ENCHAÎNEMENT ×n » (clé recap_enchainement, bleu) ;
 - ruban crème « UN SOUVENIR REVIENT » (960, 426, 600 x 60) puis les trois cartes (largeur 264, celle survolée 300 avec cadre jaune), centres x 600, 960, 1320, centre y 712 ;
 - PASSER (crème, 1620, 995, 240 x 70) ; en bas à gauche les autres joueurs avec leur pastille.
+
+Écran-titre (maquette `ArtDirection/ecrans-hotel-vote/maquette_titre.png`, fond papier seul) :
+- à gauche, quatre cartes de héros en éventail (largeur 250 ; rat en (275, 525) penché de -11 degrés, crapaud (425, 481) -5, hibou (685, 481) +5, serpent (835, 525) +11) et, devant, Melchisédech animé (558, 493, 380 x 594) ;
+- un fil rouge part du coin haut droit de sa carte et sort par le haut de l'écran ; `note_complotiste` (1380, 120), penchée de 3 degrés ;
+- `titre_melchisedec` (1390, 320, 960 x 260) ;
+- boutons 440 x 74 centrés en x 1390, tous les 96 px à partir de y 537 : JOUER SEUL (jaune), CRÉER UNE TABLE, REJOINDRE UNE TABLE, RÉGLAGES, QUITTER ; une petite légende grise à droite des trois premiers.
+
+La table, avant de partir (maquette `maquette_table.png`, fond `fond_vote.png`) :
+- bandeau : « LA TABLE », le code de la table au centre avec COPIER (en ligne seulement), RETOUR à droite ;
+- « Choisis ta carte » (960, 124) ; les quatre cartes animées (largeur 270, hauteur 422, centres x 385, 775, 1165, 1555, centre y 417) : on touche une carte libre pour la prendre ; cadre jaune autour de la sienne ; sous chaque carte une étiquette épinglée (`etiquette_joueur_jaune` = toi, `_creme` = un autre joueur avec son nom, `_grise` = ROBOT, `_libre` = PRENDRE) ; dessous le nom de la mécanique et les PV, puis une ligne ;
+- en bas : PARTIE COURTE / PARTIE COMPLÈTE (deux onglets 300 x 76 en x 400 et 730, y 928), LANCER LA PARTIE (jaune, 1580, 929, 420 x 90 ; pour l'hôte seulement, sinon « en attente de l'hôte ») ; ligne rouge du bas (960, 1024).
