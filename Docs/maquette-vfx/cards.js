@@ -1205,7 +1205,124 @@
       blob(ctx, r, 430, 650, 16, 10, RED, 3); line(ctx, r, [[420, 646], [440, 654]], 2, INK, 0.2);
     });
   }
-  const EVENTS = { balance: evBalance, arc: evArc, champ: evChamp, trou: evTrou, gamelle: evGamelle, guichet: evGuichet, marteau: evMarteau, onction: evOnction, garde: evGarde, fouille: evFouille };
+  // ----- Les zones secrètes (une par chapitre) : même format que les cartes d'événements -----
+  function lab(ctx, str, x, y, size, color) { ctx.fillStyle = color || INK; ctx.font = 'bold ' + size + 'px Georgia, "DejaVu Serif", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(str, x, y); }
+  function puff(ctx, r, x, y, k) { shape(ctx, r, [[x - 30 * k, y + 10 * k], [x - 34 * k, y - 6 * k], [x - 16 * k, y - 20 * k], [x + 2 * k, y - 26 * k], [x + 22 * k, y - 16 * k], [x + 34 * k, y - 2 * k], [x + 28 * k, y + 10 * k]], CREAM, 3.5); }
+  // L'Échelle : la Fabrique de Nuages. Ce qu'on efface fait des tas ; on en fait des nuages.
+  function secFabrique(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, ph = (P.t / (Math.PI * 2)) % 1;
+    card(ctx, 721, ' ', 'LA FABRIQUE', SKY, r => {
+      ground(ctx, r, 610, '#d8ccb0');
+      // le plafond bas, et les crochets qui tiennent l'atelier sous le ciel
+      shape(ctx, r, [[30, 96], [482, 96], [482, 140], [30, 146]], NIGHT, 5); [110, 256, 400].forEach(x => line(ctx, r, [[x, 96], [x, 124]], 3, CREAM, 0.3));
+      // la machine : une trémie, une cuve, un tuyau
+      shape(ctx, r, [[250, 330], [400, 330], [400, 610], [250, 610]], BLUE, 6); shape(ctx, r, [[236, 270], [414, 270], [384, 330], [266, 330]], YELLOW, 5);
+      blob(ctx, r, 325, 440, 40, 40, CREAM, 5); line(ctx, r, [[325, 440], [325 + 30 * Math.cos(P.t * 2 * live), 440 + 30 * Math.sin(P.t * 2 * live)]], 5, RED, 0.3); blob(ctx, r, 325, 440, 7, 7, INK, 0);
+      shape(ctx, r, [[400, 380], [446, 380], [446, 200], [420, 200], [420, 356], [400, 356]], BLUE, 5);
+      // les nuages sortent du tuyau, un par un
+      for (let i = 0; i < 3; i++) { const u = live ? (ph + i / 3) % 1 : 0.2 + i * 0.3; ctx.save(); ctx.globalAlpha = u > 0.85 ? (1 - u) / 0.15 : 1; puff(ctx, r, 432 - 60 * u * u, 190 - 40 * u, 0.5 + u * 0.7); ctx.restore(); }
+      // le tapis, et les tas : ce qui reste quand on efface
+      shape(ctx, r, [[60, 520], [250, 500], [250, 520], [60, 542]], NIGHT, 4); for (let i = 0; i < 6; i++) { const u = live ? (i / 6 + ph) % 1 : i / 6; blob(ctx, r, 70 + 170 * u, 512 - 20 * u, 7, 5, CREAM, 2.5); }
+      [[100, 610, 62, 54], [186, 616, 44, 34]].forEach(t => shape(ctx, r, [[t[0] - t[2], t[1]], [t[0] - t[2] * 0.4, t[1] - t[3] * 0.8], [t[0], t[1] - t[3]], [t[0] + t[2] * 0.5, t[1] - t[3] * 0.7], [t[0] + t[2], t[1]]], CREAM, 5));
+      // dans un tas : une monture de lunettes
+      blob(ctx, r, 86, 584, 9, 8, null, 2.5); blob(ctx, r, 110, 580, 9, 8, null, 2.5); line(ctx, r, [[95, 583], [101, 581]], 2.5, INK, 0.2);
+      shape(ctx, r, [[262, 560], [388, 560], [388, 594], [262, 594]], CREAM, 3.5); lab(ctx, 'C\'EST PLUS PROPRE', 325, 578, 11);
+    });
+  }
+  // Le Firmament : le Mur de Glace. Ce n'est pas de la glace. Quelqu'un a passé du blanc.
+  function secMur(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0;
+    card(ctx, 722, ' ', 'LE MUR DE GLACE', SKY, r => {
+      ground(ctx, r, 620, '#d8ccb0');
+      shape(ctx, r, [[30, 120], [482, 110], [482, 620], [30, 620]], '#fbf6e6', 6);
+      [[[90, 120], [120, 220], [96, 300], [140, 380]], [[380, 112], [350, 200], [392, 262]], [[250, 620], [270, 540], [236, 480]], [[430, 620], [410, 520], [440, 450]]].forEach(c => line(ctx, r, c, 2.5, INK, 2));
+      // là où c'est gratté : dessous, quelqu'un regarde
+      shape(ctx, r, [[150, 240], [210, 222], [262, 236], [270, 300], [222, 330], [160, 316], [138, 280]], NIGHT, 4); almond(ctx, r, 206, 278, 36, 20, YELLOW, 0, 0, blink(P, 3));
+      [[150, 340], [176, 352], [198, 344], [226, 356]].forEach(c => shape(ctx, r, [[c[0], c[1]], [c[0] + 12, c[1] + 4], [c[0] + 4, c[1] + 12]], '#fbf6e6', 2));
+      // l'étoile commencée, à la craie rouge : il manque deux traits
+      { const st = []; for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 5; st.push([360 + 64 * Math.cos(a), 400 + 64 * Math.sin(a)]); } line(ctx, r, [st[0], st[2]], 5, RED, 1.5); line(ctx, r, [st[2], st[4]], 5, RED, 1.5); line(ctx, r, [st[4], st[1]], 5, RED, 1.5); blob(ctx, r, st[1][0] + 8, st[1][1] + 6, 7, 4, RED, 2); }
+      // le rouleau, le seau de blanc
+      line(ctx, r, [[96, 620], [124, 470]], 6, YELLOW, 0.5); shape(ctx, r, [[92, 430], [168, 444], [162, 474], [86, 460]], CREAM, 5);
+      const d = live ? ((P.t / (Math.PI * 2)) * 2) % 1 : 0.4; blob(ctx, r, 128, 478 + d * 120, 4, 6, '#fbf6e6', 2.5);
+      shape(ctx, r, [[176, 560], [248, 560], [240, 620], [184, 620]], BLUE, 5); blob(ctx, r, 212, 560, 36, 8, '#fbf6e6', 3.5);
+    });
+  }
+  // Le Jardin : Agartha. Le verso de la page. Le soleil est une lanterne pendue à un clou.
+  function secAgartha(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, sw = 0.12 * Math.sin(P.t) * live;
+    card(ctx, 723, ' ', 'AGARTHA', NIGHT, r => {
+      shape(ctx, r, [[30, 96], [482, 96], [482, 150], [330, 164], [180, 152], [30, 170]], '#6b5a48', 5); for (let i = 0; i < 9; i++) line(ctx, r, [[60 + i * 48, 150 + (i % 2) * 8], [56 + i * 48, 178 + (i % 3) * 8]], 2.5, '#6b5a48', 1);
+      // la lanterne, au bout de son clou
+      ctx.save(); ctx.translate(256, 150); ctx.rotate(sw); line(ctx, r, [[0, 0], [0, 86]], 3, CREAM, 0.3);
+      rays(ctx, r, 0, 136, 46, 78 + 6 * Math.sin(P.t * 3) * live, 62, 14, YELLOW, YELLOW, 2.5);
+      shape(ctx, r, [[-26, 100], [26, 100], [32, 172], [-32, 172]], YELLOW, 5); shape(ctx, r, [[-16, 88], [16, 88], [26, 100], [-26, 100]], RED, 4); shape(ctx, r, [[-12, 116], [12, 116], [14, 158], [-14, 158]], CREAM, 3); ctx.restore();
+      blob(ctx, r, 256, 150, 6, 6, CREAM, 3);
+      // le sol : des taupinières à perte de vue, une chaussure sur chacune
+      shape(ctx, r, [[30, 470], [482, 462], [482, 700], [30, 700]], '#6b5a48', 5);
+      [[110, 452, 0.5], [230, 446, 0.45], [350, 450, 0.5], [440, 456, 0.4], [70, 520, 0.75], [210, 512, 0.8], [360, 520, 0.75], [140, 624, 1.25], [372, 630, 1.3]].forEach((m, i) => { const k = m[2];
+        shape(ctx, r, [[m[0] - 60 * k, m[1] + 34 * k], [m[0] - 36 * k, m[1] - 4 * k], [m[0], m[1] - 20 * k], [m[0] + 36 * k, m[1] - 4 * k], [m[0] + 60 * k, m[1] + 34 * k]], '#8a745c', 4 * Math.max(0.7, k));
+        const sx = m[0] - 4 * k, sy = m[1] - 26 * k, c = [RED, BLUE, CREAM, YELLOW][i % 4];
+        shape(ctx, r, [[sx - 16 * k, sy - 14 * k], [sx - 2 * k, sy - 14 * k], [sx, sy - 2 * k], [sx + 20 * k, sy + 2 * k], [sx + 22 * k, sy + 10 * k], [sx - 16 * k, sy + 10 * k]], c, 3 * Math.max(0.7, k)); });
+    });
+  }
+  // La Mer de Verre : le Triangle. Trois fêlures qui se rejoignent ; dans l'épaisseur du verre, tout ce qui a disparu, étiqueté.
+  function secTriangle(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, sw = 0.25 * Math.sin(P.t * 2) * live;
+    card(ctx, 724, ' ', 'LE TRIANGLE', '#dfe6e2', r => {
+      for (let i = 0; i < 7; i++) line(ctx, r, [[60 + i * 20, 130 + i * 80], [150 + i * 20, 120 + i * 80]], 2, CREAM, 0.5);
+      const A = [256, 170], B = [96, 590], C = [420, 600];
+      shape(ctx, r, [A, B, C], '#b9c9cf', 0); line(ctx, r, [[256, 96], A, B, [30, 660]], 4, INK, 3); line(ctx, r, [A, C, [482, 690]], 4, INK, 3); line(ctx, r, [[30, 560], B, C, [482, 570]], 4, INK, 3);
+      // dans le verre : une coque, une aile, des clés, un vêtement à plat. Chacun son étiquette.
+      const tag = (x, y, a) => { ctx.save(); ctx.translate(x, y); ctx.rotate(a); line(ctx, r, [[0, 0], [0, 18]], 2, INK, 0.2); shape(ctx, r, [[-10, 18], [10, 18], [10, 44], [-10, 44]], CREAM, 2.5); line(ctx, r, [[-5, 28], [5, 28]], 1.5, RED, 0.2); line(ctx, r, [[-5, 35], [3, 35]], 1.5, INK, 0.2); ctx.restore(); };
+      shape(ctx, r, [[206, 300], [306, 300], [290, 336], [222, 336]], RED, 4); line(ctx, r, [[256, 300], [256, 250]], 3, INK, 0.3); shape(ctx, r, [[256, 254], [286, 290], [256, 290]], CREAM, 3); tag(300, 318, sw);
+      shape(ctx, r, [[150, 430], [250, 400], [262, 416], [168, 452]], CREAM, 4); line(ctx, r, [[176, 436], [246, 414]], 2, INK, 0.3); tag(170, 448, -sw * 0.6);
+      [[300, 470], [322, 486], [344, 468], [316, 452]].forEach((k, i) => { ring(ctx, r, k[0], k[1], 10, 10, 5, 5, YELLOW, 2.5); line(ctx, r, [[k[0] + 8, k[1] + 6], [k[0] + 24, k[1] + 20]], 3.5, YELLOW, 0.2); }); tag(350, 486, sw * 0.8);
+      shape(ctx, r, [[196, 520], [236, 510], [252, 524], [300, 524], [316, 510], [356, 520], [344, 548], [312, 540], [306, 580], [246, 580], [240, 540], [208, 548]], BLUE, 4); tag(300, 572, -sw);
+      // un reflet qui passe
+      const g = live ? ((P.t / (Math.PI * 2)) % 1) : 0.3; ctx.save(); ctx.globalAlpha = 0.6; line(ctx, r, [[60 + 360 * g, 200], [20 + 360 * g, 300]], 6, '#ffffff', 0.5); ctx.restore();
+    });
+  }
+  // La Cité : la Treizième Porte. Une porte de service, « LOGE », un mot : « Je reviens. » Et le courrier, jamais ouvert.
+  function secLoge(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, sw = 0.3 * Math.sin(P.t * 2) * live, d = live ? (P.t / (Math.PI * 2)) % 1 : 0.5;
+    card(ctx, 725, ' ', 'PORTE XIII', SKY, r => {
+      ground(ctx, r, 630, '#d8ccb0');
+      shape(ctx, r, [[150, 170], [340, 170], [340, 630], [150, 630]], GREEN, 6); shape(ctx, r, [[172, 196], [318, 196], [318, 380], [172, 380]], null, 3); blob(ctx, r, 316, 420, 9, 9, YELLOW, 4);
+      shape(ctx, r, [[196, 128], [294, 128], [294, 164], [196, 164]], YELLOW, 4); lab(ctx, '13', 245, 147, 26);
+      shape(ctx, r, [[196, 216], [294, 216], [294, 250], [196, 250]], CREAM, 3.5); lab(ctx, 'LOGE', 245, 234, 20);
+      ctx.save(); ctx.translate(245, 300); ctx.rotate(-0.06); shape(ctx, r, [[-48, -22], [48, -22], [48, 22], [-48, 22]], CREAM, 3); ctx.fillStyle = INK; ctx.font = 'italic 17px Georgia, "DejaVu Serif", serif'; ctx.textAlign = 'center'; ctx.fillText('Je reviens.', 0, 2); blob(ctx, r, 0, -20, 4, 4, RED, 2); ctx.restore();
+      // la fente : une lettre de plus
+      shape(ctx, r, [[206, 452], [284, 452], [284, 464], [206, 464]], INK, 0); ctx.save(); ctx.globalAlpha = d > 0.8 ? (1 - d) * 5 : 1; ctx.translate(245, 470 + d * 120); ctx.rotate(d * 1.4); shape(ctx, r, [[-22, -14], [22, -14], [22, 14], [-22, 14]], CREAM, 3); line(ctx, r, [[-22, -14], [0, 2], [22, -14]], 2, INK, 0.2); ctx.restore();
+      // le tableau de clés : il en manque une
+      shape(ctx, r, [[370, 220], [462, 220], [462, 340], [370, 340]], YELLOW, 5);
+      [[390, 250], [416, 250], [442, 250], [390, 296], [442, 296]].forEach((k, i) => { ctx.save(); ctx.translate(k[0], k[1]); ctx.rotate(i === 2 ? sw : 0); blob(ctx, r, 0, 0, 4, 4, INK, 0); ring(ctx, r, 0, 12, 7, 7, 3, 3, CREAM, 2); line(ctx, r, [[0, 19], [0, 34]], 3, INK, 0.2); ctx.restore(); }); blob(ctx, r, 416, 296, 4, 4, INK, 0);
+      // le courrier, jusqu'au plafond
+      for (let i = 0; i < 26; i++) { const y = 626 - i * 20, x = 50 + (r() - 0.5) * 16; ctx.save(); ctx.translate(x + 40, y); ctx.rotate((r() - 0.5) * 0.3); shape(ctx, r, [[-40, -9], [40, -9], [40, 9], [-40, 9]], i % 5 === 2 ? '#d8ccb0' : CREAM, 2.5); if (i % 3 === 0) blob(ctx, r, 26, 0, 4, 4, RED, 1.5); ctx.restore(); }
+      for (let i = 0; i < 7; i++) { ctx.save(); ctx.translate(180 + i * 34 + r() * 10, 640 + r() * 30); ctx.rotate((r() - 0.5) * 1.2); shape(ctx, r, [[-22, -13], [22, -13], [22, 13], [-22, 13]], CREAM, 2.5); ctx.restore(); }
+    });
+  }
+  // Salem : le Hangar. Une roue d'yeux sous une bâche, des peaux d'anges sur des cintres, une veste épinglée bras en croix.
+  function secHangar(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, sw = 0.05 * Math.sin(P.t) * live;
+    card(ctx, 726, ' ', 'LE HANGAR', '#d8ccb0', r => {
+      ground(ctx, r, 600, '#b9ac8f');
+      // la tringle, les cintres, les peaux
+      line(ctx, r, [[40, 150], [472, 146]], 5, INK, 0.5);
+      [96, 196].forEach((x, i) => { ctx.save(); ctx.translate(x, 150); ctx.rotate(sw * (i ? -1 : 1)); line(ctx, r, [[0, 0], [0, 22]], 3, INK, 0.2); line(ctx, r, [[-40, 46], [0, 22], [40, 46]], 3.5, INK, 0.3);
+        shape(ctx, r, [[-40, 46], [40, 46], [34, 250], [12, 236], [-8, 256], [-34, 240]], CREAM, 4); feather(ctx, r, -36, 70, Math.PI * 0.72, 70, 16, CREAM, 3); feather(ctx, r, 36, 70, Math.PI * 0.28, 70, 16, CREAM, 3);
+        blob(ctx, r, 0, 60, 14, 6, YELLOW, 2.5); ctx.restore(); });
+      // la veste, épinglée bras en croix, avec ses étiquettes
+      shape(ctx, r, [[262, 220], [316, 204], [356, 204], [410, 220], [470, 214], [470, 250], [404, 262], [396, 400], [276, 400], [268, 262], [262, 250]], NIGHT, 5); line(ctx, r, [[336, 206], [336, 400]], 2.5, CREAM, 0.3);
+      [[270, 232], [462, 232], [336, 212]].forEach(p => blob(ctx, r, p[0], p[1], 5, 5, RED, 2.5));
+      [[300, 300, 0.1], [372, 330, -0.1], [440, 250, 0.2]].forEach(t => { ctx.save(); ctx.translate(t[0], t[1]); ctx.rotate(t[2]); shape(ctx, r, [[-13, -9], [13, -9], [13, 9], [-13, 9]], CREAM, 2); line(ctx, r, [[-7, 0], [7, 0]], 1.5, RED, 0.2); ctx.restore(); });
+      // sous la bâche : une roue. Un œil dépasse.
+      shape(ctx, r, [[60, 600], [84, 500], [150, 452], [250, 440], [350, 456], [420, 510], [450, 600]], BLUE, 6); for (let i = 0; i < 5; i++) line(ctx, r, [[130 + i * 60, 470 + (i % 2) * 14], [112 + i * 64, 590]], 2.5, INK, 2);
+      shape(ctx, r, [[196, 600], [226, 566], [290, 566], [318, 600]], NIGHT, 4); almond(ctx, r, 258, 584, 26, 13, YELLOW, 0, 0, blink(P, 8));
+      // les bocaux
+      [[392, 628], [432, 636]].forEach(b => { shape(ctx, r, [[b[0] - 14, b[1] - 24], [b[0] + 14, b[1] - 24], [b[0] + 14, b[1] + 20], [b[0] - 14, b[1] + 20]], CREAM, 3); shape(ctx, r, [[b[0] - 16, b[1] - 32], [b[0] + 16, b[1] - 32], [b[0] + 16, b[1] - 24], [b[0] - 16, b[1] - 24]], RED, 2.5); });
+    });
+  }
+  const EVENTS = { balance: evBalance, arc: evArc, champ: evChamp, trou: evTrou, gamelle: evGamelle, guichet: evGuichet, marteau: evMarteau, onction: evOnction, garde: evGarde, fouille: evFouille, secret_echelle: secFabrique, secret_firmament: secMur, secret_jardin: secAgartha, secret_mer: secTriangle, secret_cite: secLoge, secret_salem: secHangar };
   window.eventNames = Object.keys(EVENTS);
   Object.keys(EVENTS).forEach(k => { ALL['evt_' + k] = EVENTS[k]; });
   window.drawCard = function (name, ctx, mode, time, tl, f) {
