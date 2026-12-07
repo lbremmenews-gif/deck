@@ -448,6 +448,108 @@
   }
   window.inkUI.chapterDecor = chapterDecor;
 
+  // ---------- Décors de combat par chapitre, en boucle de 2 s, légers : derrière les héros et les anges ----------
+  // Scène 1920 x 1080. Places libres : la bande en haut à gauche (au-dessus des héros) et la colonne du milieu.
+  function combatDecor(ctx, place, phi, f) {
+    const r = K.rnd(977 + 431 * (f % 3)), rl = K.rnd(978), TAU = Math.PI * 2;
+    const s1 = Math.sin(TAU * phi), s2 = Math.sin(TAU * phi * 2);
+    const openAt = (ph0, len) => { const d = ((phi - ph0) % 1 + 1) % 1; return d < len ? 1 : 0.1; };
+    const note = (txt, x, y, rot) => { ctx.save(); ctx.globalAlpha = 0.8; ctx.translate(x, y); ctx.rotate(rot || 0); ctx.font = 'italic 24px ' + SERIF; ctx.fillStyle = RED; ctx.textAlign = 'left'; ctx.fillText(txt, 0, 0); ctx.restore(); };
+    const cloud = (cx, cy, k) => { const p = []; for (let q = 0; q < 4; q++) for (let j = 0; j <= 5; j++) { const a = Math.PI + Math.PI * j / 5; p.push([cx + (q * 56 + 28 + Math.cos(a) * 28) * k, cy + Math.sin(a) * (22 + (q % 2) * 12) * k]); } p.push([cx + 224 * k, cy + 4]); p.unshift([cx, cy + 4]); K.shape(ctx, r, p, CREAM, 3); K.line(ctx, r, [[cx + 20 * k, cy + 16], [cx + 190 * k, cy + 16]], 2, INK, 1); };
+    const plaque = (txt, x, y, size) => { ctx.save(); ctx.font = 'bold ' + size + 'px ' + SERIF; const w = ctx.measureText(txt).width / 2 + 16 + txt.length; ctx.restore(); K.line(ctx, r, [[x - w + 14, y - size], [x - w + 14, y - size - 60]], 2, INK, 0.5); K.line(ctx, r, [[x + w - 14, y - size], [x + w - 14, y - size - 60]], 2, INK, 0.5); K.shape(ctx, r, [[x - w, y - size], [x + w, y - size], [x + w, y + size], [x - w, y + size]], CREAM, 3); text(ctx, txt, x, y + 1, size, { spacing: 2 }); };
+    const star = (x, y, k) => { K.rays(ctx, r, x, y, 8 * k, 24 * k, 16 * k, 10, YELLOW, YELLOW, 2); K.blob(ctx, r, x, y, 9 * k, 9 * k, CREAM, 2); };
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 62, 1920, 648); ctx.clip();
+
+    if (place === 'echelle') {
+      ctx.globalAlpha = 0.34; cloud(170 + 10 * s1, 232, 1.0); cloud(560 - 8 * s1, 168, 0.7);
+      ctx.globalAlpha = 0.75; K.almond(ctx, r, 282 + 10 * s1, 226, 22, 12, RED, 0, 1, openAt(0.15, 0.3));
+      { const ax = 1000, ay = 760, bx = 1010, by = 40, half = 46, step = 62, lw = 6, L = Math.hypot(bx - ax, by - ay), dx = (bx - ax) / L, dy = (by - ay) / L, nx = -dy, ny = dx;
+        ctx.globalAlpha = 0.34;
+        for (let u = step * 0.6; u < L; u += step) { const x = ax + dx * u, y = ay + dy * u; K.shape(ctx, r, [[x - nx * half, y - ny * half - lw * 0.6], [x + nx * half, y + ny * half - lw * 0.6], [x + nx * half, y + ny * half + lw * 0.6], [x - nx * half, y - ny * half + lw * 0.6]], CREAM, lw * 0.5); }
+        [-1, 1].forEach(sg => { const ox = nx * half * sg, oy = ny * half * sg, w = lw * 1.3; K.shape(ctx, r, [[ax + ox - nx * w, ay + oy - ny * w], [bx + ox - nx * w, by + oy - ny * w], [bx + ox + nx * w, by + oy + ny * w], [ax + ox + nx * w, ay + oy + ny * w]], CREAM, lw * 0.6); });
+        [[3, -18, 0.8, BLUE, 0], [7, 20, 0.7, RED, 0.5]].forEach((c, i) => { const hop = Math.max(0, Math.sin(TAU * (phi + c[4]))), u = c[0] * step + step * 0.6 + 14 * hop, x = ax + dx * u + nx * c[1], y = ay + dy * u + ny * c[1] - 8 * hop, fl = 0.5 * Math.sin(TAU * phi * 3 + i);
+          ctx.globalAlpha = 0.62; ctx.save(); ctx.translate(x, y); ctx.scale(c[2], c[2]);
+          ctx.save(); ctx.rotate(-0.5 - fl); K.shape(ctx, r, [[-6, -4], [-40, -18], [-46, -4], [-30, 6], [-8, 6]], CREAM, 3); ctx.restore();
+          ctx.save(); ctx.rotate(0.5 + fl); K.shape(ctx, r, [[6, -4], [40, -18], [46, -4], [30, 6], [8, 6]], CREAM, 3); ctx.restore();
+          K.shape(ctx, r, [[-11, -6], [11, -6], [15, 26], [-15, 26]], c[3], 3); K.blob(ctx, r, 0, -16, 11, 11, CREAM, 3); K.almond(ctx, r, 0, -16, 7, 4, RED, 0, 1); K.ring(ctx, r, 0, -32, 12, 4, 8, 1.5, YELLOW, 2);
+          ctx.restore(); }); }
+      ctx.globalAlpha = 0.85;
+      for (let i = 0; i < 4; i++) { const fx = 940 + i * 44, tap = 10 * Math.max(0, Math.sin(TAU * phi * 2 - i * 0.7)), len = 96 + (i === 1 || i === 2 ? 16 : 0) - tap;
+        K.shape(ctx, r, [[fx - 17, 50], [fx + 17, 50], [fx + 19, 70 + len * 0.55], [fx + 12, 70 + len], [fx - 12, 70 + len], [fx - 19, 70 + len * 0.55]], FLESH, 4);
+        K.line(ctx, r, [[fx - 10, 70 + len * 0.5], [fx + 10, 70 + len * 0.5]], 2, INK, 1); K.shape(ctx, r, [[fx - 9, 70 + len - 20], [fx + 9, 70 + len - 20], [fx + 8, 70 + len - 4], [fx - 8, 70 + len - 4]], CREAM, 2); }
+      note('qui tient l\'échelle ?', 700, 118, 0.03);
+      { ctx.save(); ctx.translate(690 + 30 * s1, 250 + 5 * s2); ctx.scale(0.6, 0.6); ctx.globalAlpha = 0.18; K.shape(ctx, r, [[-22, 16], [22, 16], [60, 290], [-60, 290]], YELLOW, 0); ctx.globalAlpha = 0.7;
+        K.ring(ctx, r, 0, 0, 78, 22, 50, 9, YELLOW, 4); K.blob(ctx, r, 0, -14, 30, 18, CREAM, 4); for (let k = 0; k < 5; k++) K.almond(ctx, r, -56 + k * 28, 2 + (k % 2) * 3, 8, 5, RED, 0, 0, openAt(k / 5, 0.8)); ctx.restore(); }
+    }
+
+    if (place === 'firmament') {
+      const dome = x => 96 + 0.00011 * (x - 960) * (x - 960);
+      ctx.globalAlpha = 0.34; { const p = []; for (let x = -20; x <= 1940; x += 100) p.push([x, dome(x)]); K.line(ctx, r, p, 6, INK, 2); for (let x = 30; x <= 1890; x += 100) K.blob(ctx, r, x, dome(x) + 12, 4, 4, INK, 0); }
+      [[190, 80, 0], [430, 120, 1], [700, 70, 2]].forEach(st => { const x0 = st[0], y0 = dome(x0), a = 0.07 * Math.sin(TAU * phi + st[2] * 1.7), x = x0 + Math.sin(a) * st[1], y = y0 + Math.cos(a) * st[1];
+        ctx.globalAlpha = 0.5; K.line(ctx, r, [[x0, y0], [x, y]], 2, INK, 0.5); ctx.globalAlpha = 0.75; star(x, y + 16, 1); });
+      ctx.globalAlpha = 0.85; K.blob(ctx, r, 1000, dome(1000) + 40, 38, 28, INK, 0); K.almond(ctx, r, 1000, dome(1000) + 40, 24, 14, RED, 0, 1, openAt(0.1, 0.45));
+      ctx.globalAlpha = 0.5; K.line(ctx, r, [[1000, dome(1000) + 68], [996, dome(1000) + 150], [1002, dome(1000) + 190]], 2, INK, 2);
+      ctx.globalAlpha = 0.7; { const y = dome(560) + 20 + 7 * (1 + s1); K.line(ctx, r, [[560, dome(560)], [560, y - 12]], 2, BLUE, 0.3); K.shape(ctx, r, [[560, y - 14], [569, y + 4], [560, y + 13], [551, y + 4]], BLUE, 3); }
+      ctx.globalAlpha = 0.5; K.line(ctx, r, [[950, 700], [1000, 540]], 6, INK, 1); K.line(ctx, r, [[1050, 700], [1000, 540]], 6, INK, 1); for (let k = 0; k < 3; k++) K.line(ctx, r, [[962 + k * 11, 664 - k * 40], [1038 - k * 11, 664 - k * 40]], 4, INK, 1);
+      K.shape(ctx, r, [[976, 506], [1024, 506], [1020, 540], [980, 540]], CREAM, 4); K.line(ctx, r, [[1010, 500], [1046, 458 + 4 * s2]], 5, YELLOW, 1);
+      ctx.globalAlpha = 0.7; ctx.save(); ctx.translate(900, 690); ctx.rotate(0.5); star(0, 0, 0.9); ctx.restore();
+      note('c\'est peint.', 250, 318, -0.04);
+    }
+
+    if (place === 'jardin') {
+      ctx.globalAlpha = 0.42; K.shape(ctx, r, [[984, 706], [990, 372], [1012, 372], [1018, 706]], CREAM, 5); K.hatch(ctx, r, 996, 420, 1002, 690, 7, 16, 0.3);
+      [[1000, 262, 86], [942, 318, 58], [1058, 316, 58]].forEach(c => K.blob(ctx, r, c[0], c[1] + 3 * s1, c[2], c[2] * 0.86, CREAM, 5));
+      ctx.globalAlpha = 0.85; [[968, 232, 0], [1034, 258, 0.3], [1000, 304, 0.55], [938, 324, 0.8], [1064, 324, 0.15]].forEach(e => K.almond(ctx, r, e[0], e[1] + 3 * s1, 15, 9, RED, 0, 1, openAt(e[2], 0.55)));
+      ctx.globalAlpha = 0.75; [[1046, 694], [1074, 697]].forEach(sh => K.shape(ctx, r, [[sh[0] - 13, sh[1] - 15], [sh[0] - 2, sh[1] - 15], [sh[0], sh[1] - 4], [sh[0] + 15, sh[1]], [sh[0] + 17, sh[1] + 8], [sh[0] - 13, sh[1] + 8]], INK, 3));
+      K.blob(ctx, r, 934, 692, 14, 13, RED, 4); K.blob(ctx, r, 943, 685, 6, 6, CREAM, 2);
+      ctx.globalAlpha = 0.8; plaque('NE TOUCHEZ À RIEN', 300, 190, 16);
+      ctx.globalAlpha = 0.7; { const a = 0.35 * (0.5 + 0.5 * s2); ctx.save(); ctx.translate(660, 230 + 5 * s1); [a, -a].forEach(an => { ctx.save(); ctx.rotate(an); K.shape(ctx, r, [[-4, 0], [-48, -9], [-56, 0], [-48, 6]], CREAM, 3); K.line(ctx, r, [[0, 0], [30, an > 0 ? 12 : -12]], 4, INK, 0.5); K.ring(ctx, r, 40, an > 0 ? 16 : -16, 12, 9, 7, 5, RED, 2); ctx.restore(); }); ctx.restore(); }
+      ctx.globalAlpha = 0.5; for (let i = 0; i < 5; i++) { const x = 610 + i * 22, y = 262 + ((phi * 70 + i * 23) % 70); K.shape(ctx, r, [[x, y], [x + 7, y + 4], [x, y + 9], [x - 6, y + 4]], GREEN, 1.5); }
+      note('c\'est creux.', 120, 318, -0.05);
+    }
+
+    if (place === 'mer') {
+      [176, 262, 348, 520, 640].forEach((y, k) => { ctx.globalAlpha = 0.16; K.line(ctx, r, [[0, y], [960, y + 3], [1920, y]], 2.5, BLUE, 1.5);
+        ctx.globalAlpha = 0.5; for (let j = 0; j < 7; j++) { const x = ((j * 300 + phi * 300 * (k % 2 ? 1 : -1) + k * 90) % 2100 + 2100) % 2100 - 90; K.line(ctx, r, [[x, y - 5], [x + 54, y - 5]], 2.5, CREAM, 0.5); } });
+      ctx.globalAlpha = 0.8; { const y = 400 + 8 * s1; K.ring(ctx, r, 1000, y + 22, 66, 17, 44, 8, RED, 4); K.blob(ctx, r, 1000, y - 6, 36, 32, CREAM, 5); K.almond(ctx, r, 1000, y - 6, 25, 15, BLUE, 0, 1, openAt(0.08, 0.86)); K.line(ctx, r, [[1000, y - 38], [1000, y - 68]], 3, INK, 0.5); K.shape(ctx, r, [[1000, y - 68], [1026, y - 62], [1000, y - 53]], RED, 2.5); }
+      ctx.globalAlpha = 0.8; plaque('SILENCE', 300, 190, 16);
+      ctx.globalAlpha = 0.55; { const hx = 650, hy = 250; K.blob(ctx, r, hx, hy, 34, 30, FLESH, 4); for (let i = 0; i < 4; i++) { const tap = 5 * Math.max(0, Math.sin(TAU * phi * 2 - i * 0.8)); K.blob(ctx, r, hx - 30 + i * 20, hy - 44 + tap, 9, 20 - tap * 0.6, FLESH, 3.5); } K.blob(ctx, r, hx + 44, hy - 4, 18, 9, FLESH, 3.5); }
+      ctx.globalAlpha = 0.7; { const A = [944, 690], B = [1056, 690], C = [1000, 596], crack = (p, q) => { const pts = []; for (let k = 0; k <= 6; k++) { const u = k / 6; pts.push([p[0] + (q[0] - p[0]) * u + (k % 2 ? 5 : -5) * (k > 0 && k < 6), p[1] + (q[1] - p[1]) * u + (k % 2 ? -4 : 4) * (k > 0 && k < 6)]); } K.line(ctx, r, pts, 2.5, INK, 1); };
+        crack(A, B); crack(B, C); crack(C, A); K.blob(ctx, r, 1000, 660, 6, 6, RED, 2.5); }
+      note('ça disparaît toujours ici', 120, 318, -0.04);
+    }
+
+    if (place === 'cite') {
+      ctx.globalAlpha = 0.36; K.shape(ctx, r, [[0, 560], [1920, 560], [1920, 706], [0, 706]], CREAM, 5);
+      for (let x = 10; x < 1920; x += 46) K.shape(ctx, r, [[x, 546], [x + 24, 546], [x + 24, 562], [x, 562]], CREAM, 3);
+      for (let i = 0; i < 12; i++) { const x = 70 + i * 162; ctx.globalAlpha = 0.5; K.shape(ctx, r, [[x - 30, 706], [x - 30, 640], [x - 18, 616], [x, 606], [x + 18, 616], [x + 30, 640], [x + 30, 706]], INK, 0); ctx.globalAlpha = 0.7; K.blob(ctx, r, x, 586, 8, 8, CREAM, 2.5); }
+      ctx.globalAlpha = 0.85; K.shape(ctx, r, [[992, 706], [992, 676], [1001, 666], [1010, 676], [1010, 706]], INK, 0); ctx.globalAlpha = 0.5 + 0.3 * s2; K.line(ctx, r, [[986, 703], [1016, 703]], 3, YELLOW, 0.3);
+      note('treize.', 1016, 540, -0.06);
+      ctx.globalAlpha = 0.5; K.line(ctx, r, [[90, 146], [470, 172], [850, 150]], 2.5, INK, 1);
+      [[220, 158, 0], [470, 172, 1], [720, 160, 2]].forEach(c => { const sw = 6 * Math.sin(TAU * phi + c[2]); ctx.globalAlpha = 0.62; K.shape(ctx, r, [[c[0] - 28, c[1]], [c[0] + 28, c[1]], [c[0] + 36 + sw, c[1] + 104], [c[0] - 36 + sw, c[1] + 104]], '#f7f1e0', 4); K.shape(ctx, r, [[c[0] - 28, c[1] + 6], [c[0] - 56 + sw * 0.5, c[1] + 48], [c[0] - 44 + sw * 0.5, c[1] + 56], [c[0] - 24, c[1] + 30]], '#f7f1e0', 3); K.shape(ctx, r, [[c[0] + 28, c[1] + 6], [c[0] + 56 + sw * 0.5, c[1] + 48], [c[0] + 44 + sw * 0.5, c[1] + 56], [c[0] + 24, c[1] + 30]], '#f7f1e0', 3); });
+      ctx.globalAlpha = 0.8; K.blob(ctx, r, 472, 232, 9 + 3 * phi, 8 + 3 * phi, RED, 0); { const y = 284 + 60 * phi; K.shape(ctx, r, [[476, y - 10], [482, y + 2], [476, y + 9], [470, y + 2]], RED, 0); }
+    }
+
+    if (place === 'salem') {
+      ctx.save(); ctx.translate(1000, 120); ctx.scale(0.86, 0.86); ctx.translate(-1256, -110);
+      ctx.globalAlpha = 0.5; K.rays(ctx, r, 1256, 250, 96, 136 + 6 * s2, 156 + 8 * s2, 20, CREAM, YELLOW, 2);
+      ctx.globalAlpha = 0.6; K.shape(ctx, r, [[1196, 150], [1316, 150], [1324, 372], [1188, 372]], YELLOW, 6); K.shape(ctx, r, [[1212, 170], [1300, 170], [1306, 356], [1206, 356]], null, 3);
+      K.blob(ctx, r, 1196, 148, 10, 10, RED, 3); K.blob(ctx, r, 1316, 148, 10, 10, RED, 3);
+      K.shape(ctx, r, [[1176, 372], [1336, 372], [1336, 396], [1176, 396]], YELLOW, 5); K.line(ctx, r, [[1190, 396], [1186, 470]], 7, INK, 0.5); K.line(ctx, r, [[1322, 396], [1326, 470]], 7, INK, 0.5);
+      ctx.globalAlpha = 0.75; K.shape(ctx, r, [[1176, 330], [1196, 330], [1190, 440 + 5 * s1], [1160, 436 + 5 * s1]], RED, 4); K.shape(ctx, r, [[1316, 330], [1336, 330], [1352, 436 - 5 * s1], [1322, 440 - 5 * s1]], RED, 4);
+      { const sw = 7 * s1; K.line(ctx, r, [[1240, 396], [1238 + sw, 426]], 7, FLESH, 0.3); K.line(ctx, r, [[1272, 396], [1274 - sw, 426]], 7, FLESH, 0.3); K.blob(ctx, r, 1238 + sw, 430, 9, 6, FLESH, 3); K.blob(ctx, r, 1274 - sw, 430, 9, 6, FLESH, 3); }
+      ctx.restore();
+      ctx.globalAlpha = 0.6; K.shape(ctx, r, [[930, 706], [944, 610], [1000, 584 + 3 * s1], [1056, 606], [1076, 706]], '#45424d', 5); K.hatch(ctx, r, 956, 626, 1050, 640, 6, 50, 1.4);
+      ctx.globalAlpha = 0.85; K.blob(ctx, r, 1004, 690, 24, 13, INK, 0); K.almond(ctx, r, 1004, 690, 16, 9, RED, 0, 1, openAt(0.3, 0.5));
+      ctx.globalAlpha = 0.8; plaque('C\'EST PRÊT', 300, 190, 16);
+      ctx.globalAlpha = 0.45; for (let i = 0; i < 3; i++) { const x = 560 + i * 90; K.blob(ctx, r, x, 300, 30, 13, YELLOW, 4); for (let j = -1; j <= 1; j += 2) { const p = []; for (let q = 0; q <= 5; q++) p.push([x + j * 11 + 6 * Math.sin(TAU * phi + q * 1.1 + i), 282 - q * 11]); K.line(ctx, r, p, 2, INK, 0.5); } }
+      K.line(ctx, r, [[500, 316], [800, 316]], 3, INK, 1);
+      note('ils en ont ouvert un.', 120, 318, -0.04);
+    }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  window.inkUI.combatDecor = combatDecor;
+
   // ---------- maquette : carte du chapitre ----------
   window.drawMapMock = function (ctx, paperImg, time, place) {
     const CH = { echelle: ['1', 'L\'ÉCHELLE', 'LA FABRIQUE DE NUAGES'], firmament: ['2', 'LE FIRMAMENT', 'LE MUR DE GLACE'], jardin: ['3', 'LE JARDIN', 'AGARTHA'], mer: ['4', 'LA MER DE VERRE', 'LE TRIANGLE'], cite: ['5', 'LA CITÉ AUX DOUZE PORTES', 'LA TREIZIÈME PORTE'], salem: ['6', 'SALEM', 'LE HANGAR'] }[place || 'echelle'];

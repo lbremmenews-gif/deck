@@ -403,5 +403,97 @@ namespace Deck.Rules.Tests
             run.AfterCombat(f);
             Assert.NotEqual(RunOutcome.None, run.Outcome);
         }
+
+        // ---------- Les souvenirs interdits, les Présages qui sautent ----------
+
+        private static ArcanaCombat With(string cls0, string cardId, out HeroUnit h)
+        {
+            var k = new ArcanaCombat(Cat, new Rng(5));
+            k.AddHero(HeroLoadout.Starter(Cat, cls0)); k.AddHero(HeroLoadout.Starter(Cat, cls0 == "hibou" ? "rat" : "hibou"));
+            k.Start("marge");
+            h = k.Heroes[0];
+            h.Hand.Clear(); h.Hand.Add(new CardInst { Def = Cat.Cards[cardId] }); h.Energy = 3;
+            return k;
+        }
+
+        [Fact]
+        public void Les_souvenirs_interdits_ne_sont_pas_dans_les_recompenses()
+        {
+            foreach (HeroClass c in Cat.Classes.Values)
+            {
+                Assert.NotNull(c.Forbidden);
+                Assert.DoesNotContain(c.Forbidden, c.Loot);
+            }
+            ArcanaRun run = Run(1);
+            Assert.NotNull(run.GiveForbidden(0));
+            Assert.Null(run.GiveForbidden(0));
+        }
+
+        [Fact]
+        public void La_Porte_attire_les_coups_et_se_ferme_aux_allies()
+        {
+            ArcanaCombat k = With("crapaud", "la_porte", out HeroUnit h);
+            Assert.True(k.Play(0, 0));
+            Assert.True(h.Armor >= 30 && h.Taunt && h.Sealed);
+            HeroUnit ally = k.Heroes[1];
+            ally.Hand.Clear(); ally.Hand.Add(new CardInst { Def = Cat.Cards["renfort"] }); ally.Energy = 3;
+            Assert.False(k.CanPlay(1, 0, 0));
+        }
+
+        [Fact]
+        public void La_Moufle_prend_le_coup_qui_ferait_tomber_l_allie()
+        {
+            ArcanaCombat k = With("rat", "la_moufle", out HeroUnit h);
+            HeroUnit ally = k.Heroes[1];
+            Assert.True(k.Play(0, 0, 1));
+            ally.Hp = 1; ally.Armor = 0;
+            foreach (FoeUnit f in k.Foes) { f.Intent = new Move { Op = MoveOp.Attack, Amount = 5 }; f.IntentTarget = 1; }
+            int before = h.Hp + h.Armor;
+            k.EndTurn(0); k.EndTurn(1);
+            Assert.True(ally.Alive);
+            Assert.True(h.Hp < before);
+        }
+
+        [Fact]
+        public void La_Cloche_fait_piocher_tout_le_monde_et_les_attaques_frappent_tous()
+        {
+            ArcanaCombat k = With("hibou", "la_cloche", out HeroUnit h);
+            HeroUnit ally = k.Heroes[1];
+            int hand = ally.Hand.Count;
+            Assert.True(k.Play(0, 0));
+            Assert.Equal(hand + 3, ally.Hand.Count);
+            foreach (FoeUnit f in k.Foes) { f.Intent = new Move { Op = MoveOp.Attack, Amount = 5 }; f.IntentTarget = 0; }
+            int hp = ally.Hp;
+            k.EndTurn(0); k.EndTurn(1);
+            Assert.True(ally.Hp < hp);
+        }
+
+        [Fact]
+        public void Neuf_Heures_coupe_la_cible_en_deux_et_une_carte_du_deck()
+        {
+            ArcanaCombat k = With("serpent", "neuf_heures", out HeroUnit h);
+            FoeUnit f = k.Foes[0];
+            int hp = f.Hp, deck = h.Deck.Count;
+            Assert.True(k.Play(0, 0, f.Id));
+            Assert.Equal(hp - hp / 2, f.Hp);
+            Assert.Single(h.Cut);
+            Assert.DoesNotContain(h.Cut[0], h.Draw);
+            Assert.Equal(deck, h.Deck.Count);
+        }
+
+        [Fact]
+        public void Les_Presages_d_un_ange_mort_sautent_sur_son_voisin()
+        {
+            var k = new ArcanaCombat(Cat, new Rng(5));
+            k.AddHero(HeroLoadout.Starter(Cat, "crapaud")); k.AddHero(HeroLoadout.Starter(Cat, "rat"));
+            k.Start("marge");
+            FoeUnit a = k.Foes[0], b = k.Foes[1];
+            a.Marks[0] = 1; a.Hp = 1;
+            HeroUnit h = k.Heroes[0];
+            h.Hand.Clear(); h.Hand.Add(new CardInst { Def = Cat.Cards[Cat.Classes["crapaud"].Starter.First(id => Cat.Cards[id].Kind == CardKind.Attaque && Cat.Cards[id].Aim == Aim.Enemy)] }); h.Energy = 3;
+            Assert.True(k.Play(0, 0, a.Id));
+            Assert.False(a.Alive);
+            Assert.True(k.Foes.Where(f => f.Alive).Sum(f => f.Marks[0]) >= 1);
+        }
     }
 }

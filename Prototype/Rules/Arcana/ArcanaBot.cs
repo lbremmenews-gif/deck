@@ -252,6 +252,11 @@ namespace Deck.Rules.Arcana
                     case Op.DrawNext: s += fx.Amount * 2.2 * k.AliveHeroes.Count(); break;
                     case Op.EnergyNext: s += fx.Amount * 3; break;
                     case Op.Revive: s += th != null && !th.Alive ? 40 : (th != null ? Math.Min(th.MaxHp * fx.Amount / 200, th.MaxHp - th.Hp) * 1.2 : 0); break;
+                    // Les souvenirs interdits.
+                    case Op.HoldHand: s += th != null && th.Alive && Incoming(k, th) - th.Armor >= th.Hp ? (st == BotStyle.Traitre ? -5 : 34) : 0; break;
+                    case Op.Bell: s -= (st == BotStyle.Traitre ? -1 : 1) * k.AliveHeroes.Sum(o => Math.Max(0, k.AliveFoes.Where(f => !f.Stunned && f.Intent != null && f.Intent.Op == MoveOp.Attack).Sum(f => k.HitValue(f, f.Intent.Amount) * f.Intent.Hits) - o.Armor)) * 0.5; break;
+                    case Op.HalveHp: if (tf != null) s += tf.Hp * (tf.Def.Unstoppable ? fx.Amount / 2 : fx.Amount) / 100 * (tf.Hp > 60 ? 1.0 : 0.3); break;
+                    case Op.CutCard: s -= 5; break;
                     // Les cartes louches : mauvaises pour l'équipe, tentantes pour le possédé.
                     case Op.ConsumeMarks: s += (tf != null ? tf.Marks.Sum() : 0) * (st == BotStyle.Traitre ? 1.5 : -2.5) + (st == BotStyle.Traitre ? 6 : 0); break;
                     case Op.ClearMarksAll: s += k.AliveFoes.Sum(f => f.Marks.Sum()) * (st == BotStyle.Traitre ? 1.5 : -2.5) + (st == BotStyle.Traitre ? 6 : 0); break;

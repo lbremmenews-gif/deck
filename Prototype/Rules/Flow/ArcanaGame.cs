@@ -442,6 +442,15 @@ namespace Deck.Rules.Flow
             CombatReport rep = Run.AfterCombat(k);
             if (k.Won && wasBoss && LastChapter && Run.Outcome == RunOutcome.None) Run.Outcome = RunOutcome.Table;
             if (Run.Outcome != RunOutcome.None) { GameOver(); return; }
+            // Le souvenir interdit : il revient à chacun, en privé, tard dans la partie (après le gardien du quatrième ciel ;
+            // en partie courte, après le premier gardien). Personne d'autre n'en voit le texte.
+            if (wasBoss && !LastChapter && (Opt.Chapters[ChapterOrder] == 3 || !Opt.ChapterEncounters))
+                for (int i = 0; i < N; i++)
+                {
+                    ArcanaCard fc = Run.GiveForbidden(i);
+                    if (fc != null) _events.Add(new FlowEvent { kind = "souvenir_interdit", vis = 1, forPlayer = i, card = fc.Id, vfx = fc.Vfx ?? fc.Id, key = fc.Id,
+                        text = "Un souvenir te revient : « " + fc.Name + " ». " + fc.Text });
+                }
             Jingle("jingle_victoire");
             Narrate(wasBoss ? "gardien_vaincu" : k.HeroHpLost == 0 ? "victoire_propre" : "victoire");
             if (rep.Gold > 0) Say("or", "Chacun ramasse " + rep.Gold + " pièces.");

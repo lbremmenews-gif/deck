@@ -206,7 +206,7 @@ namespace Deck.Rules.Arcana
                         Move m = p.Card.Move;
                         if (!m.IsAttack) continue;
                         int d = FoeHit(f, m.Amount) * m.Hits;
-                        if (m.Op == MoveOp.AttackAll) total += d;
+                        if (m.Op == MoveOp.AttackAll || BellRinging) total += d;
                         else if (anyTaunt ? h.Taunt : p.Target == h.Id) total += d;
                     }
                     continue;
@@ -214,7 +214,7 @@ namespace Deck.Rules.Arcana
                 if (f.Intent == null || !f.Intent.IsAttack) continue;
                 if (f.Def.HiddenIntent && !sees) { total += 3; continue; }
                 int dmg = IntentDamage(f) * f.Intent.Hits;
-                if (f.Intent.Op == MoveOp.AttackAll) total += dmg;
+                if (f.Intent.Op == MoveOp.AttackAll || BellRinging) total += dmg;
                 else if (anyTaunt ? h.Taunt : f.IntentTarget == h.Id) total += dmg;
             }
             return total;

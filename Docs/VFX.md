@@ -83,12 +83,12 @@ Un combo réussi doit créditer celui qui a fait la passe autant que celui qui f
 | Clef `vfx` | Quand | Ce qu'on doit voir |
 |---|---|---|
 | `dime_benir`, `dime_aiguiser`, `dime_renfort`, `dime_sacre` | Début d'un combat, quand un achat du possédé s'applique (ou quand la table a confié le Tour de Garde au possédé) | L'écran s'assombrit une seconde, un bandeau violet sans auteur : « Quelqu'un a payé la Dîme ». Jamais de portrait, jamais de couleur de classe : rien ne doit désigner un joueur. |
-| `sceau` | Entrée dans la Salle du Trône, une fois par bonus de Melchisédech (Règne, Alliance intacte, Sceaux, Dîme gardée) | Un cachet de cire violet se pose sur le Trône, un par un, avec son texte. C'est la révélation de toute la partie du possédé : laisser le temps de lire. |
+| `sceau` | Entrée dans la Salle du Trône, une fois par bonus de Melchisédech (Règne, « Pour toujours », Sceaux, Dîme gardée) | Un cachet de cire violet se pose sur le Trône, un par un, avec son texte. C'est la révélation de toute la partie du possédé : laisser le temps de lire. |
 | `trone` | Melchisédech passe sous la moitié de ses PV | Les deux roues d'yeux derrière le Trône se mettent à tourner vite, secousse, fond sombre. |
 | `sceau_silence` | Le premier Grand Arcane sur Melchisédech est étouffé | Le tampon « Grand Arcane » commence à tomber et s'efface avant de toucher la table. Bandeau « Grand Arcane étouffé ». |
 | identifiant d'une carte de Melchisédech (`petite_main`, `caprice`, `colere`, `habits`, `dent_de_lait`, `prenom`, `trou_de_memoire`, `berceuse`, `il_a_faim`, `roues`, `sans_pere`) | La carte est posée (annonce), puis jouée après le tour de la table | À l'annonce : la carte se pose au-dessus de Melchisédech, face visible ou face cachée (dos de carte ; le Hibou la voit quand même). À la résolution : bandeau violet au nom de la carte, puis l'effet. |
 
-Melchisédech se dessine comme un trône haut et noir, deux roues d'yeux derrière, et dessus des habits d'enfant vides (blouse crème, col rouge), un seul œil là où devrait être le visage.
+Melchisédech se dessine comme une chaise haute et noire au bout de la table, deux roues d'yeux derrière, et dessus les habits du prêtre, trop grands et vides (longue robe crème, étole rouge), un seul œil là où devrait être le visage. Le Trône lui-même ne se voit que de dos (canon du lore).
 
 ## 7. Sensations de jeu (ce que la démo fait, à reprendre dans Unity)
 
@@ -100,3 +100,15 @@ Loïc veut un jeu « vraiment amusant et satisfaisant ». Ce qui suit est dans l
 - **Le Grand Arcane est le sommet.** Accord de six notes qui monte, tampon plein écran, puis le coup grave et la secousse.
 - **On voit qui a fait quoi.** Après chaque combat, une ligne : dégâts par joueur, plus gros coup, plus long enchaînement. C'est gratifiant, et c'est aussi une pièce au dossier pour le tribunal (« tu n'as presque rien fait à ce combat »).
 - **Le rythme.** Les tours des robots vont vite (un tiers de seconde par carte), le tour des anges est plus lent et plus lourd. Rien ne doit durer plus d'une seconde et demie, sauf le Grand Arcane.
+
+## 8. Les Présages qui sautent, les souvenirs interdits
+
+| Clef `vfx` | Quand | Ce qu'on doit voir |
+|---|---|---|
+| `saut` | Un ange meurt en portant des Présages : ils passent à l'ange vivant le plus marqué | Les jetons de Présage quittent la roue du mort et volent en arc vers celle du voisin. Bandeau « Les Présages sautent ». Si cela complète la roue, le Grand Arcane part aussitôt. |
+| `porte` | La Porte (Crapaud) | Un battant noir se ferme devant le Crapaud. Tant qu'il est fermé, sa vignette ne peut pas être ciblée par un allié. |
+| `moufle` | La Moufle (Rat), puis le coup détourné | Un fil rouge relie les deux héros. Quand le coup mortel arrive, il suit le fil jusqu'au Rat. |
+| `cloche` | La Cloche (Hibou) | Une onde part du Hibou et rapproche les quatre vignettes. Les intentions d'attaque des anges passent toutes à « tout le monde ». |
+| `neuf_heures`, `coupe` | Neuf Heures (Serpent) | Une ligne horizontale coupe l'ange en deux, la barre de PV perd sa moitié d'un coup. Puis une carte du deck du Serpent sort, se coupe en deux et tombe. |
+
+Un souvenir interdit ne montre son texte qu'à celui qui le reçoit. Les autres voient un dos de carte, et l'effet.

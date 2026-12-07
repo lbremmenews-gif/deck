@@ -70,6 +70,12 @@ namespace Deck.Rules.Arcana
         public int TempThorns;
         public int BurnOnHit;
         public bool Taunt;
+        /// La Porte : ce tour, les alliés ne peuvent rien jouer sur lui.
+        public bool Sealed;
+        /// La Moufle : ce tour, le coup qui le ferait tomber va à celui qui lui tient la main.
+        public int HeldBy = -1;
+        /// Neuf Heures : les cartes coupées, retirées du deck pour le reste de la partie.
+        public readonly List<CardInst> Cut = new List<CardInst>();
         public bool RetainAll;
         public bool Ended;
         public bool FirstCardDone;
