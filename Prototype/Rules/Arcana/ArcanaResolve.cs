@@ -75,7 +75,7 @@ namespace Deck.Rules.Arcana
         private void Jam(HeroUnit t, int n, string by)
         {
             AddCard(t, "parasite", n, t.Discard);
-            Emit(AEvent.Cursed, target: t.Id, amount: n, vfx: "parasite", text: by + " glisse " + n + " Parasite(s) dans la défausse de " + t.Name + ".");
+            Emit(AEvent.Cursed, target: t.Id, amount: n, vfx: "parasite", text: by + " glisse " + n + " Membre(s) fantôme(s) dans la défausse de " + t.Name + ".");
         }
 
         private void HitHero(FoeUnit f, HeroUnit t, int amount)

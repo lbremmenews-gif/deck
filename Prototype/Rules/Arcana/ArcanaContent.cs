@@ -68,7 +68,7 @@ namespace Deck.Rules.Arcana
             b.Exhaust = true;
             c.Add(new ArcanaCard { Id = "stigmate", ClassId = "", Rarity = Rarity.Jeton, Name = "Stigmate", Kind = CardKind.Malediction, Unplayable = true, EndTurnHpLoss = 2,
                 Text = "Injouable. Si elle est dans ta main à la fin du tour : perds 2 PV." });
-            c.Add(new ArcanaCard { Id = "parasite", ClassId = "", Rarity = Rarity.Jeton, Name = "Parasite", Kind = CardKind.Malediction, Unplayable = true, Exhaust = true,
+            c.Add(new ArcanaCard { Id = "parasite", ClassId = "", Rarity = Rarity.Jeton, Name = "Membre fantôme", Kind = CardKind.Malediction, Unplayable = true, Exhaust = true,
                 Text = "Injouable. Prend une place dans ta main, puis disparaît." });
             c.Add(new ArcanaCard { Id = "opprobre", ClassId = "", Rarity = Rarity.Jeton, Name = "Opprobre", Kind = CardKind.Malediction, Unplayable = true, Retain = true,
                 Text = "Injouable. Reste dans ta main. Reçue pour avoir été condamné à tort au tribunal." });
@@ -144,12 +144,12 @@ namespace Deck.Rules.Arcana
             ArcanaCard tc = Card(c, K, R, "enchainement", "tour_de_cartes", "Tour de Cartes", 0, P, Aim.None, "Défausse ta main, puis pioche autant de cartes. Mue.", F(Op.DiscardHand), new Fx { Op = Op.Draw, Scale = Scale.Counted, Per = 1, Sel = Sel.Self });
             tc.Exhaust = true; tc.UpCost = false;
             Card(c, K, R, "babioles", "tempete", "Tempête de Babioles", 1, P, Aim.None, "Défausse ta main. Ajoute 1 Babiole par carte défaussée, plus 1.", F(Op.DiscardHand), new Fx { Op = Op.AddCard, CardId = "babiole", Amount = 1, Sel = Sel.Self, Scale = Scale.Counted, Per = 1, NoUp = true });
-            ArcanaCard t = Card(c, K, R, "louche", "rafle_hative", "Rafle Hâtive", 0, P, Aim.Enemy, "Empoche tout le Gage de la cible : gagne autant d'Armure.", F(Op.CashGage));
+            ArcanaCard t = Card(c, K, R, "louche", "main_basse", "Main Basse", 0, P, Aim.Enemy, "Empoche tout le Gage de la cible : gagne autant d'Armure.", F(Op.CashGage));
             t.Louche = true; t.UpCost = false;
             t = Card(c, K, R, "louche", "tapage", "Tapage", 0, P, Aim.None, "Gagne 2 énergie. Les ennemis gagnent 1 Force.", F(Op.Energy, 2, Sel.Self), F(Op.FoeForce, 1, Sel.AllEnemies));
             t.Louche = true; t.UpCost = false;
 
-            Card(c, K, L, "gage", "rafle", "La Rafle", 2, A, Aim.Enemy, "Dégâts égaux au Gage de la cible. Le Gage reste.", DmgS(0, Scale.GageOnTarget, 1));
+            Card(c, K, L, "gage", "pompon", "Le Pompon", 2, A, Aim.Enemy, "Dégâts égaux au Gage de la cible. Le Gage reste.", DmgS(0, Scale.GageOnTarget, 1));
             Power(c, K, L, "babioles", "eventail", "Éventail", 2, "Tes Babioles frappent TOUS les ennemis.", PassiveKind.BabioleAoe, 1, true);
             Power(c, K, L, "enchainement", "le_mat", "0 · Le Mat", 3, "Chaque carte que tu joues inflige {p} à un ennemi au hasard.", PassiveKind.DamagePerCardPlayed, 3);
             Card(c, K, L, "babioles", "grelot", "Le Grelot", 1, A, Aim.Enemy, "{0} dégâts. Gagne +6 dégâts pour ce combat, puis passe dans la main d'un allié au hasard.", new Fx { Op = Op.Damage, Amount = 8, NoUp = false }, F(Op.Pass)).Accord = true;

@@ -1,17 +1,19 @@
 const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const sleep = ms => new Promise(r => setTimeout(r, ms / G.speed));
-const CLASSES = ['crapaud', 'rat', 'hibou', 'serpent'];
-const ROMAN = { crapaud: 'VII', rat: '0', hibou: 'V', serpent: 'I' };
-const ROLE = { crapaud: 'Guerrier · Épée', rat: 'Bouffon · Denier', hibou: 'Prêtre · Coupe', serpent: 'Mage · Bâton' };
-const PITCH = { crapaud: 'Encaisse, provoque, entaille.', rat: 'Endette, copie, encaisse le magot.', hibou: 'Soigne, purifie, fait avouer.', serpent: 'Brûle, hypnotise, précipite.' };
-const STAGES = [{ enc: 'marge', label: 'I · Le Parvis' }, { enc: 'pendu', label: 'II · L\'Ophanim (élite)' }, { enc: 'lune', label: 'III · Gabriel (boss)' }];
+const CLASSES = ['crapaud', 'rat', 'hibou', 'serpent'], ORDER = ['hibou', 'crapaud', 'serpent', 'rat'];
+const ROLE = { crapaud: 'Carapace · Entaille', rat: 'Babioles · Gage', hibou: 'Veille · Aveu', serpent: 'Mue · Brûlure' };
+const STAGES = [{ enc: 'marge', label: 'I · Le Parvis' }, { event: 'balance', label: 'Sur le chemin : La Balance' }, { enc: 'choeur', label: 'II · Le Chœur' }, { hotel: true, label: 'Le Carole Hotel' }, { enc: 'pendu', label: 'III · L\'Ophanim (élite)' }, { event: 'arc', label: 'Sur le chemin : L\'Arc' }, { enc: 'lune', label: 'IV · Gabriel (boss)' }];
+const KIND = { Attaque: 'Attaque', Parade: 'Parade', Pouvoir: 'Pouvoir', Malediction: 'Malédiction' };
+const RAR = { Depart: 'Geste', Commune: 'Commune', Rare: 'Rare', Legendaire: 'Légendaire', Jeton: 'Jeton' };
+const CLSCOL = { crapaud: 0, serpent: 1, hibou: 2, rat: 3, accord: 2, '': 1 };
+const ARCHFX = { carapace: 6, entaille: 4, riposte: 4, babioles: 2, enchainement: 2, gage: 2, veille: 9, benediction: 3, aveu: 3, mue: 1, brulure: 1, alambic: 1, accord: 3, louche: 0, base: 0 };
+const G = { speed: 1, me: 0, traitor: -1, stage: 0, c: null, cursor: 0, busy: true, sel: -1, pickFor: -1, voice: null, view: null, focus: null, secrets: [], history: [], frame: 0, party: null, rng: null, susp: [0, 0, 0, 0], clues: [], iAmPossessed: false };
 const SVG = [
   '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1l2.2 13h-4.4zM6 14h12v2.4H6zM10.8 16.4h2.4V22h-2.4z"/></svg>',
   '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 1.5c2.6.6 4.3 3 3.4 5.3L9.2 21.6c-1 1.5-3.4 1.6-4.8.6s-1.800-3-.8-4.500L13.300 3c.4-.9 1.200-1.500 2.200-1.500zM5 6l3 1-1 3-3-1zM17 14l3 1-1 3-3-1z"/></svg>',
   '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M4 2h16c0 6-2.500 10-6.800 11v5.500H17V22H7v-3.500h3.800V13C6.500 12 4 8 4 2z"/></svg>',
   '<svg viewBox="0 0 24 24"><path fill="currentColor" fill-rule="evenodd" d="M12 1.500a10.500 10.500 0 110 21 10.500 10.500 0 010-21zm0 3.500a7 7 0 100 14 7 7 0 000-14zm-1.200 2.500h2.400v3.300h3.300v2.400h-3.300v3.300h-2.400v-3.300H7.500v-2.400h3.300z"/></svg>'];
 const SUITCOL = ['#294d85', '#c43a1c', '#2a7f66', '#d19a12'];
-const G = { speed: 1, me: 0, traitor: -1, stage: 0, c: null, cursor: 0, busy: true, sel: -1, view: null, grafting: null, focus: null, secrets: [], frame: 0, floats: [] };
 
 // ---------- dessins à l'encre (canvas 2D, redessinés 8 fois par seconde pour que le trait « tremble ») ----------
 function n1(x, y) { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); }
@@ -42,7 +44,7 @@ function drawFoe(cv, kind, seed, fr, state) {
   if (state && state.stunned) { ctx.strokeStyle = '#4b1f6e'; ctx.lineWidth = 3; ctx.beginPath(); for (let t = 0; t < 14; t += .3) { const r = t * 2.2, a = t + fr; const x = cx + Math.cos(a) * r, y = H * .16 + Math.sin(a) * r * .5; t ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); }
 }
 function drawHero(cv, cls, fr) {
-  const ctx = cv.getContext('2d'), W = cv.width, c = W / 2, ink = '#15120f', si = SUITS.indexOf(DATA.classes[cls].Suit);
+  const ctx = cv.getContext('2d'), W = cv.width, c = W / 2, ink = '#15120f', si = DATA.classes[cls].suit;
   ctx.clearRect(0, 0, W, W); ctx.fillStyle = SUITCOL[si]; ctx.beginPath(); ctx.arc(c, c, W * .46, 0, 7); ctx.fill(); ctx.strokeStyle = ink; ctx.lineWidth = W * .035; ctx.stroke(); ctx.fillStyle = ink;
   if (cls === 'crapaud') { blob(ctx, c, c + W * .1, W * .33, W * .2, 3, fr, .08); ctx.fill(); blob(ctx, c - W * .15, c - W * .08, W * .1, W * .1, 4, fr, .08); ctx.fill(); blob(ctx, c + W * .15, c - W * .08, W * .1, W * .1, 5, fr, .08); ctx.fill(); eye(ctx, c - W * .15, c - W * .1, W * .06, fr, 1); eye(ctx, c + W * .15, c - W * .1, W * .06, fr, 2); ctx.strokeStyle = '#f4ecd8'; ctx.lineWidth = W * .03; ctx.beginPath(); ctx.moveTo(c - W * .2, c + W * .12); ctx.quadraticCurveTo(c, c + W * .2, c + W * .2, c + W * .12); ctx.stroke(); }
   else if (cls === 'rat') { ctx.beginPath(); ctx.moveTo(c - W * .28, c - W * .08); ctx.lineTo(c + W * .28, c - W * .08); ctx.lineTo(c, c + W * .34); ctx.closePath(); ctx.fill(); blob(ctx, c - W * .22, c - W * .16, W * .13, W * .13, 6, fr, .1); ctx.fill(); blob(ctx, c + W * .22, c - W * .16, W * .13, W * .13, 7, fr, .1); ctx.fill(); eye(ctx, c - W * .1, c + W * .02, W * .05, fr, 3); eye(ctx, c + W * .1, c + W * .02, W * .05, fr, 4); ctx.fillStyle = '#c43a1c'; ctx.beginPath(); ctx.arc(c, c + W * .32, W * .04, 0, 7); ctx.fill(); ctx.fillStyle = '#d19a12'; ctx.beginPath(); ctx.moveTo(c - W * .2, c - W * .3); ctx.lineTo(c, c - W * .44); ctx.lineTo(c + W * .2, c - W * .3); ctx.closePath(); ctx.fill(); ctx.stroke(); }
@@ -80,57 +82,62 @@ function flashCls(id, cls) { const e = document.querySelector('[data-id="' + id 
 function build() {
   const c = G.c, foes = $('#foes'), heroes = $('#heroes'); foes.innerHTML = ''; heroes.innerHTML = '';
   for (const f of c.foes) {
-    const d = el('div', 'foe' + (f.def.Unstoppable ? ' boss' : '')); d.dataset.id = f.id;
-    d.innerHTML = '<div class="intent"></div><div class="frame"><canvas width="240" height="197" data-foe="' + f.def.Id + '" data-seed="' + (f.id * 3.7) + '"></canvas><div class="name">' + f.name + '</div></div><div class="bar"><i></i><b></b></div><div class="wheel">' + [0, 1, 2, 3].map(i => '<div class="q s' + i + '" title="' + SUIT_STATUS[i] + ' (' + SUIT_NAME[i] + ')">' + SVG[i] + '<span>0</span></div>').join('') + '</div><div class="tags"></div>';
+    const d = el('div', 'foe' + (f.def.unstoppable ? ' boss' : '')); d.dataset.id = f.id;
+    d.innerHTML = '<div class="intent"></div><div class="frame"><canvas width="240" height="197" data-foe="' + f.def.id + '" data-seed="' + (f.id * 3.7) + '"></canvas><div class="name">' + f.name + '</div></div><div class="bar"><i></i><b></b></div><div class="wheel">' + [0, 1, 2, 3].map(i => '<div class="q s' + i + '" title="' + SUIT_NAME[i] + ' : seuil ' + B.arcaneThreshold[i] + '">' + SVG[i] + '<span>0</span></div>').join('') + '</div><div class="tags"></div>';
     d.onclick = () => clickUnit(f.id); foes.append(d);
   }
   for (const h of c.heroes) {
-    const d = el('div', 'hero' + (h.pid === G.me ? ' me' : '')); d.dataset.id = h.id;
-    d.innerHTML = '<div class="port"><canvas width="92" height="92" data-hero="' + h.cls.Id + '"></canvas><div class="who"><b>' + h.name + (h.pid === G.me ? ' (toi)' : '') + '</b><small>' + ROLE[h.cls.Id] + '</small><div class="pips">' + h.slots.map(s => '<div class="pip" title="' + s.card.Name + '"></div>').join('') + '</div></div></div><div class="bar"><i></i><b></b></div><div class="st"></div>';
+    const d = el('div', 'hero' + (h.id === G.me ? ' me' : '')); d.dataset.id = h.id;
+    d.innerHTML = '<div class="port"><canvas width="92" height="92" data-hero="' + h.cls.id + '"></canvas><div class="who"><b>' + h.name + (h.id === G.me ? ' (toi)' : '') + '</b><small>' + ROLE[h.cls.id] + '</small><small class="piles"></small></div></div><div class="bar"><i></i><b></b></div><div class="st"></div>';
     d.onclick = () => clickUnit(h.id); heroes.append(d);
   }
   $('#stageLabel').textContent = STAGES[G.stage].label;
   G.view = c.snap(); render();
 }
+function myCard() { return G.sel >= 0 ? G.c.heroes[G.me].hand[G.sel] : null; }
+function targeting() { if (G.busy) return null; if (G.voice) return VOICES[G.voice].foe ? 'Enemy' : 'Hero'; const c = myCard(); return c ? c.def.aim : null; }
 function render() {
-  const v = G.view, c = G.c; if (!v) return;
+  const v = G.view, c = G.c; if (!v) return; const tg = targeting(), team = c.teamSuits();
   v.f.forEach((s, i) => {
     const f = c.foes[i], d = document.querySelector('[data-id="' + s.id + '"]'); if (!d) return;
     d.classList.toggle('dead', s.hp <= 0); d.querySelector('.bar i').style.width = 100 * s.hp / f.maxHp + '%'; d.querySelector('.bar b').textContent = s.hp + ' / ' + f.maxHp + (s.armor ? '  +' + s.armor + ' armure' : '');
-    const it = d.querySelector('.intent'), info = s.intent; d.querySelector('canvas')._st = s;
-    if (info) { const to = info.to > 0 ? c.find(info.to) : null; it.textContent = info.icon === 'atk' ? 'Attaque ' + (to ? to.name : '?') + ' : ' + info.text : info.icon === 'all' ? 'Attaque : ' + info.text : info.text; it.className = 'intent' + (info.dmg ? ' dmg' : '') + (s.stunned ? ' stun' : ''); }
-    const team = c.heroes.map(h => SUITS.indexOf(h.cls.Suit));
-    d.querySelectorAll('.q').forEach((q, k) => { const old = +q.lastChild.textContent; q.lastChild.textContent = s.suits[k]; q.classList.toggle('on', s.suits[k] >= B.ArcaneThreshold); q.classList.toggle('some', s.suits[k] > 0); if (s.suits[k] > old) { q.classList.remove('pulse'); void q.offsetWidth; q.classList.add('pulse'); } });
-    d.querySelector('.wheel').classList.toggle('aligned', team.every(k => s.suits[k] >= B.ArcaneThreshold));
-    d.querySelector('.tags').textContent = [s.stunned ? 'hypnotisé' : '', s.weak ? 'affaibli -' + s.weak + ' %' : '', s.str ? 'force +' + s.str : ''].filter(Boolean).join(' · ');
-    d.classList.toggle('targetable', targeting() === 'Enemy' && s.hp > 0);
+    const it = d.querySelector('.intent'), info = s.intent, sees = !info || !info.hidden || c.heroes[G.me].cls.id === 'hibou'; d.querySelector('canvas')._st = s;
+    it.textContent = info ? (sees ? (info.hidden ? '👁 ' : '') + info.text : '? ? ?') : ''; it.className = 'intent' + (info && info.dmg && sees ? ' dmg' : '') + (s.stunned ? ' stun' : '') + (info && sees && info.target === G.me ? ' onme' : '');
+    d.querySelectorAll('.q').forEach((q, k) => { const old = +q.dataset.v || 0; q.dataset.v = s.marks[k]; q.lastChild.textContent = s.marks[k] + '/' + B.arcaneThreshold[k]; q.classList.toggle('on', s.marks[k] >= B.arcaneThreshold[k]); q.classList.toggle('some', s.marks[k] > 0); q.classList.toggle('off', !team.includes(k)); if (s.marks[k] > old) { q.classList.remove('pulse'); void q.offsetWidth; q.classList.add('pulse'); } });
+    d.querySelector('.wheel').classList.toggle('aligned', team.filter(k => s.marks[k] >= B.arcaneThreshold[k]).length >= team.length - 1 && s.hp > 0);
+    d.querySelector('.tags').textContent = [s.stunned ? 'sonné' : '', s.weak ? 'affaibli ' + s.weak : '', s.force ? 'force +' + s.force : '', s.sap ? 'sapé −' + s.sap : '', s.exposed ? 'tenu : dégâts ×2' : '', s.relay ? 'relais prêt' : ''].filter(Boolean).join(' · ');
+    d.classList.toggle('targetable', tg === 'Enemy' && s.hp > 0);
   });
   v.h.forEach((s, i) => {
     const h = c.heroes[i], d = document.querySelector('[data-id="' + s.id + '"]'); if (!d) return;
-    d.classList.toggle('down', s.hp <= 0); d.querySelector('.bar i').style.width = 100 * s.hp / h.maxHp + '%'; d.querySelector('.bar b').textContent = s.hp + ' / ' + h.maxHp;
-    d.querySelectorAll('.pip').forEach((p, k) => { p.className = 'pip' + (s.cursed[k] ? ' c' : s.cds[k] <= 0 ? ' r' : ''); p.textContent = s.cds[k] > 0 ? s.cds[k] : ''; });
-    d.querySelector('.st').textContent = [s.armor ? 'armure ' + s.armor : '', s.taunt ? 'provoque' : '', s.rage ? 'rage ' + s.rage : '', s.empower ? 'coup +' + s.empower : '', s.ward ? 'protégé' : ''].filter(Boolean).join(' · ');
-    d.classList.toggle('targetable', targeting() === 'Ally' && s.hp > 0);
+    d.classList.toggle('down', s.hp <= 0); d.classList.toggle('ended', s.ended && s.hp > 0); d.querySelector('.bar i').style.width = 100 * s.hp / h.maxHp + '%'; d.querySelector('.bar b').textContent = s.hp + ' / ' + h.maxHp;
+    d.querySelector('.piles').textContent = '⚡' + s.energy + ' · main ' + s.hand.length + ' · pioche ' + s.draw + ' · mue ' + s.ex;
+    d.querySelector('.st').textContent = [s.armor ? 'armure ' + s.armor : '', s.force ? 'force +' + s.force : '', s.thorns ? 'piquants ' + s.thorns : '', s.taunt ? 'provoque' : '', s.burnOnHit ? 'décoction' : '', s.powers.length ? s.powers.length + ' pouvoir' + (s.powers.length > 1 ? 's' : '') : ''].filter(Boolean).join(' · ');
+    d.classList.toggle('targetable', (tg === 'Hero' || tg === 'Ally' || (tg === 'Other' && s.id !== G.me)) && (s.hp > 0 || (myCard() && myCard().def.fx.some(e => e.op === 'Revive'))));
   });
   renderHand();
 }
-function targeting() { if (G.busy || G.sel < 0) return null; return G.c.heroOf(G.me).slots[G.sel].card.Target; }
+function cardHtml(d, cost, text, up) {
+  const col = SUITCOL[CLSCOL[d.cls] ?? 1], kw = [d.retain ? 'Veille' : '', d.exhaust && d.kind !== 'Malediction' ? 'Mue' : '', d.sly ? 'Ruse' : '', d.accord ? 'Accord' : ''].filter(Boolean);
+  return '<div class="cost" style="background:' + col + '">' + (d.unplayable ? '✕' : d.costX ? 'X' : cost) + '</div><h3>' + d.name.replace(/^.* · /, '') + (up ? '+' : '') + '</h3><div class="kind">' + KIND[d.kind] + (d.rarity === 'Legendaire' ? ' · légendaire' : '') + '</div><p>' + text + '</p>' + (kw.length ? '<div class="gr">' + kw.map(k => '<span class="chip">' + k + '</span>').join('') + '</div>' : '');
+}
 function renderHand() {
-  const me = G.c.heroOf(G.me), v = G.view.h[G.c.heroes.indexOf(me)], hand = $('#hand'); hand.innerHTML = '';
-  me.slots.forEach((s, i) => {
-    const cd = v.cds[i], ready = cd <= 0 && !G.busy && me.hp > 0 && !me.ended, si = SUITS.indexOf(me.cls.Suit);
-    const gs = v.grafts[i].map(id => DATA.grafts[id]);
-    const canG = G.grafting && G.c.canGraft(s, G.grafting.g);
-    const d = el('div', 'card' + (ready ? ' ready' : '') + (cd > 0 ? ' cool' : '') + (G.sel === i ? ' sel' : '') + (v.cursed[i] ? ' cursed' : '') + (canG ? ' graftable' : ''));
-    d.tabIndex = 0; d.dataset.slot = i;
-    d.innerHTML = '<div class="top"><span>' + (s.card.IsUltimate ? ROMAN[me.cls.Id] : ['i', 'ii', 'iii'][i] || '') + '</span><span title="Recharge">↻ ' + G.c.effCd(s) + (G.c.effCd(s) > 1 ? ' tours' : ' tour') + '</span></div><h3>' + s.card.Name.replace(/^.* · /, '') + '</h3><div class="glyph" style="color:' + SUITCOL[si] + '">' + SVG[si] + '</div><p>' + s.card.Text + '</p>' +
-      (gs.length ? '<div class="gr">' + gs.map(g => '<span class="chip" title="' + g.Text + '">' + g.Name + '</span>').join('') + '</div>' : '') +
-      '<p class="pas"><b>' + s.card.PassiveName + '.</b> ' + s.card.PassiveText + '</p>' + (cd > 0 ? '<div class="cd"><b>' + cd + '</b><span>' + (cd > 1 ? 'tours' : 'tour') + '</span></div>' : '');
+  const me = G.c.heroes[G.me], v = G.view.h[G.me], hand = $('#hand'); hand.innerHTML = '';
+  const live = !G.busy; hand.classList.toggle('many', v.hand.length > 6);
+  v.hand.forEach((hc, i) => {
+    const d0 = hc.c.def, ok = live && me.hp > 0 && !me.ended && !d0.unplayable && hc.cost <= v.energy, pickable = live && G.pickFor >= 0 && i !== G.pickFor;
+    const d = el('div', 'card k' + d0.kind + (ok ? ' ready' : '') + (!ok && !pickable ? ' cool' : '') + (G.sel === i || G.pickFor === i ? ' sel' : '') + (d0.kind === 'Malediction' ? ' cursed' : '') + (pickable ? ' graftable' : '') + (d0.rarity === 'Legendaire' ? ' leg' : ''));
+    d.tabIndex = 0; d.dataset.slot = i; d.innerHTML = cardHtml(d0, hc.cost, hc.text, hc.c.up) + (hc.c.kept > 0 && d0.retain ? '<div class="kept">gardée ' + hc.c.kept + ' tour' + (hc.c.kept > 1 ? 's' : '') + '</div>' : '');
     const go = () => clickCard(i); d.onclick = go; d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
     hand.append(d);
   });
   $('#end').disabled = G.busy; $('#end').textContent = G.busy ? '…' : 'Fin du tour';
+  $('#energy').innerHTML = '<b>' + v.energy + '</b><span>énergie</span>';
+  $('#piles').textContent = 'Pioche ' + v.draw + ' · Défausse ' + v.disc + ' · Mue ' + v.ex;
+  const vb = $('#voices'); vb.style.display = G.iAmPossessed ? '' : 'none';
+  if (G.iAmPossessed) { vb.innerHTML = '<b>Tes Voix (' + v.voices + ')</b>'; for (const k in VOICES) { const b = el('button', 'vbtn' + (G.voice === k ? ' on' : ''), VOICES[k].name); b.title = VOICES[k].text; b.disabled = G.busy || v.voices <= 0; b.onclick = () => { G.voice = G.voice === k ? null : k; G.sel = -1; G.pickFor = -1; hint(); render(); }; vb.append(b); } }
 }
+function hint(t) { $('#hintLine').textContent = t || (G.voice ? 'Voix « ' + VOICES[G.voice].name + ' » : clique ' + (VOICES[G.voice].foe ? 'un ange.' : 'un héros.') + ' Personne ne saura que c\'est toi.' : G.pickFor >= 0 ? 'Clique la carte de ta main à sacrifier.' : G.sel >= 0 ? 'Clique la cible.' : HINT); }
 function logLine(txt, cls) { const l = $('#log'), p = el('p', cls); p.textContent = txt; l.append(p); l.scrollTop = l.scrollHeight; }
 
 // ---------- lecture animée des événements ----------
@@ -138,111 +145,195 @@ const CLSFX = { crapaud: 4, rat: 2, hibou: 3, serpent: 1 };
 async function flush() {
   const c = G.c; G.busy = true;
   while (G.cursor < c.log.length) {
-    const e = c.log[G.cursor++]; G.view = e.snap; if (e.secret) G.secrets.push('Tour ' + e.snap.round + ' (' + STAGES[G.stage].label + ') : ' + e.secret + ' → ' + e.text);
-    const actor = c.find(e.realActor || e.actor), [x, y] = e.target > 0 ? center(e.target) : [innerWidth / 2, innerHeight / 2]; let wait = 0;
+    const e = c.log[G.cursor++]; G.view = e.snap; if (e.secret) G.secrets.push(STAGES[G.stage].label + ', tour ' + e.snap.round + ' : ' + e.secret + ' → ' + e.text);
+    const actor = e.actor >= 0 ? c.find(e.actor) : null, tgt = e.target >= 0 ? c.find(e.target) : null, [x, y] = e.target >= 0 ? center(e.target) : [innerWidth / 2, innerHeight * .4]; let wait = 0;
     switch (e.k) {
       case 'RoundStarted': logLine('Tour ' + e.amount, 'r'); wait = 250; break;
-      case 'PowerActivated': logLine(e.text); if (e.actor > 0) { flashCls(e.actor, 'active'); banner(e.actor, DATA.cards[e.vfx].Name.replace(/^.* · /, '')); } else banner(-1, 'Quelqu\'un : ' + DATA.cards[e.vfx].Name, 'sh');
-        if (actor && actor.pid === G.me) { const cd = document.querySelector('.card[data-slot="' + e.amount + '"]'); if (cd) cd.classList.add('play'); } wait = 420; break;
-      case 'Damaged': { const hero = c.find(e.target).hero; if (e.amount > 0) floatTxt(e.target, '-' + e.amount, e.amount >= 30 ? 'big' : ''); flashCls(e.target, 'hit');
-        const ty = e.vfx === 'burn' ? 1 : e.vfx === 'debt' ? 2 : e.vfx === 'hit' && actor ? CLSFX[actor.cls.Id] : 0; spawn(ty, x, y, hero ? 1.1 : e.amount >= 30 ? 1.6 : 1); if (ty !== 0 && e.amount >= 12) spawn(0, x, y, 1.2);
-        if (hero) { shake(e.amount >= 18); if (e.amount > 0) logLine(e.text); } else if (e.amount >= 25) shake(false); wait = hero ? 380 : 230; break; }
-      case 'SuitApplied': spawn([4, 1, 3, 2][['suit_epee', 'suit_baton', 'suit_coupe', 'suit_denier'].indexOf(e.vfx)], x, y, .7); wait = 150; break;
-      case 'ArmorGained': if (e.vfx === 'armor') { spawn(6, x, y); floatTxt(e.target, '+' + e.amount, 'arm'); wait = 110; } else if (e.vfx !== 'empower') { logLine(e.text); wait = 110; } break;
-      case 'Healed': spawn(3, x, y); if (e.target > 0 && c.find(e.target).hero) floatTxt(e.target, '+' + e.amount, 'heal'); else logLine(e.text); wait = 170; break;
-      case 'Stunned': case 'Weakened': if (e.vfx === 'stun') { spawn(8, x, y, 1.4); banner(e.target, 'Hypnose'); logLine(e.text); wait = 450; } break;
-      case 'Taunting': spawn(6, x, y, 1.25); logLine(e.text); wait = 250; break;
-      case 'IntentSwapped': spawn(2, x, y, 1.3); banner(e.target, 'Bonneteau !'); logLine(e.text); wait = 600; break;
-      case 'Reaction': banner(e.target, e.text.split(/ [:(]/)[0], 're'); logLine(e.text, 're'); spawn({ forge: 1, contagion: 1, encens: 3, sacrement: 6, rancon: 2, simonie: 2, tierce: 0 }[e.vfx] || 0, x, y, 1.3); pulse = .5; wait = 520; break;
-      case 'GrandArcane': logLine(e.text, 'ga'); $('#stamp').className = ''; void $('#stamp').offsetWidth; $('#stamp').className = 'on'; spawn(7, x, y, 1); pulse = 1.6; shake(true); await sleep(900); for (let k = 0; k < 4; k++) spawn(k === 0 ? 4 : k, x + (Math.random() - .5) * 120, y + (Math.random() - .5) * 90, 1.6); wait = 800; break;
-      case 'ShadowStruck': case 'Cursed': case 'Purged': dark = 1; spawn(5, x, y, 1.7); banner(e.target, e.k === 'Purged' ? 'Tout s\'efface' : 'Une voix…', 'sh'); logLine(e.text, 'sh'); wait = 950; break;
-      case 'DebtCollected': spawn(2, x, y, 1.8); banner(e.target, 'Encaissé : ' + e.amount); logLine(e.text); wait = 380; break;
-      case 'SuitsConsumed': spawn(0, x, y, 1.4); logLine(e.text, 'sh'); wait = 420; break;
+      case 'CardPlayed': { const d = DATA.cards[e.card]; logLine(e.text, d.louche ? 'sh' : d.accord ? 'ac' : ''); flashCls(e.actor, 'active'); if (e.actor !== G.me || d.accord || d.rarity === 'Legendaire') banner(e.actor, d.name.replace(/^.* · /, ''), d.accord ? 're' : ''); if (d.rarity === 'Legendaire') { pulse = .8; spawn(7, x, y, .55); } if (d.accord && tgt && tgt.hero && tgt !== actor) link(e.actor, e.target); wait = e.actor === G.me ? 120 : 330; break; }
+      case 'Damaged': { const hero = tgt.hero; if (e.amount > 0) floatTxt(e.target, '-' + e.amount, e.amount >= 30 ? 'big' : ''); if (e.credit) floatTxt(e.target, e.credit, 'credit'); flashCls(e.target, 'hit');
+        const ty = e.vfx === 'burn_tick' || e.vfx === 'epidemie' || e.vfx === 'combustion' ? 1 : e.vfx === 'verrues' ? 4 : actor && actor.hero ? (ARCHFX[(DATA.cards[e.vfx] || {}).arch] ?? CLSFX[actor.cls.id]) : 0; spawn(ty === 9 ? 3 : ty, x, y, hero ? 1.1 : e.amount >= 30 ? 1.6 : e.amount >= 12 ? 1.2 : .8); if (ty !== 0 && e.amount >= 14) spawn(0, x, y, 1.2);
+        if (hero) { shake(e.amount >= 18); logLine(e.text); } else if (e.amount >= 25) shake(false); if (e.vfx === 'burn_tick' || e.vfx === 'verrues' || e.vfx === 'grand_arcane_echo') logLine(e.text); wait = hero ? 360 : e.vfx === 'babiole' ? 110 : 190; break; }
+      case 'MarkApplied': spawn([4, 1, 3, 2][e.suit], x, y, .7); wait = 120; break;
+      case 'ArmorGained': spawn(6, x, y, tgt.hero ? 1 : 1.3); floatTxt(e.target, '+' + e.amount, 'arm'); if (!tgt.hero) logLine(e.text); wait = 90; break;
+      case 'Healed': spawn(3, x, y); floatTxt(e.target, '+' + e.amount, 'heal'); if (!tgt.hero) logLine(e.text, 'sh'); wait = 150; break;
+      case 'Stunned': spawn(8, x, y, 1.4); banner(e.target, 'Sonné'); logLine(e.text); wait = 420; break;
+      case 'Weakened': if (e.vfx === 'langue') { spawn(4, x, y, 1.5); banner(e.target, 'Tenu : dégâts ×2', 're'); logLine(e.text, 'ac'); wait = 420; } else { spawn(8, x, y, .8); wait = 150; } break;
+      case 'Taunting': spawn(6, x, y, 1.25); logLine(e.text, 'ac'); wait = 250; break;
+      case 'Buffed': if (e.vfx === 'relais' || e.vfx === 'ruse' || e.vfx === 'decoction' || e.vfx === 'veillee' || e.vfx === 'tapage') { banner(e.target >= 0 ? e.target : -1, e.vfx === 'relais' ? 'Relais !' : e.vfx === 'ruse' ? 'Ruse !' : e.vfx === 'decoction' ? 'Décoction' : e.vfx === 'veillee' ? 'Veillée' : 'Tapage', e.vfx === 'tapage' ? 'sh' : 're'); logLine(e.text, e.vfx === 'tapage' ? 'sh' : 'ac'); wait = 380; } else if (e.vfx === 'pouvoir') { spawn(9, x, y, 1.4); logLine(e.text, 'gt'); wait = 300; } else { spawn(9, x, y); if (e.amount) floatTxt(e.target, '+' + e.amount + (e.vfx === 'energie' ? ' ⚡' : e.vfx === 'force' ? ' force' : ''), 'arm'); wait = 180; } break;
+      case 'GrandArcane': logLine(e.text, 'ga'); $('#stamp').className = ''; void $('#stamp').offsetWidth; $('#stamp').className = 'on'; spawn(7, x, y, 1); pulse = 1.6; shake(true); await sleep(900); for (let k = 0; k < 4; k++) spawn(k === 0 ? 4 : k, x + (Math.random() - .5) * 120, y + (Math.random() - .5) * 90, 1.6); wait = 700; break;
+      case 'Seized': spawn(2, x, y, 2.2); banner(e.target, 'Saisi !', 're'); logLine(e.text, 'ga'); pulse = .8; wait = 700; break;
+      case 'Voice': case 'Purged': dark = 1; spawn(5, x, y, 1.7); banner(e.target, e.k === 'Purged' ? 'Tout s\'efface' : 'Une voix…', 'sh'); logLine(e.text, 'sh'); wait = 900; break;
+      case 'Cursed': spawn(5, x, y, 1); logLine(e.text, 'sh'); wait = 350; break;
+      case 'MarksConsumed': spawn(0, x, y, 1.6); banner(e.target, 'Présages dévorés', 'sh'); logLine(e.text, 'sh'); wait = 500; break;
+      case 'CardAdded': if (e.vfx === 'passe') { link(e.actor, e.target); banner(e.target, 'Le Grelot !', 're'); logLine(e.text, 'ac'); wait = 450; } break;
+      case 'Exhausted': if (e.actor >= 0) { const [hx, hy] = center(e.actor); spawn(1, hx, hy, .5); } wait = 40; break;
       case 'FoeDied': spawn(0, x, y, 2.2); spawn(0, x + 30, y - 20, 1.5); logLine(e.text); wait = 420; break;
       case 'Downed': logLine(e.text, 'sh'); shake(true); wait = 500; break;
-      case 'DeathWarded': spawn(3, x, y, e.target > 0 ? 1.5 : 3); logLine(e.text, 're'); if (e.vfx === 'ward_save') banner(e.target, 'Sauvé !', 're'); wait = 400; break;
-      case 'Cleansed': case 'CooldownChanged': spawn(9, x, y); logLine(e.text); wait = 220; break;
-      case 'GraftTaken': spawn(9, x, y, 1.3); logLine(e.text, 'gt'); wait = 380; break;
-      case 'ShopOpened': logLine(e.text, 're'); wait = 200; break;
-      case 'Resolution': wait = 200; break;
-      case 'MonsterTurn': logLine('Les monstres agissent.', 'r'); wait = 350; break;
-      case 'Error': logLine(e.text); break;
+      case 'Revived': spawn(3, x, y, 2); banner(e.target, 'Relevé !', 're'); logLine(e.text, 'ac'); wait = 450; break;
+      case 'MonsterTurn': logLine('Les anges agissent.', 'r'); wait = 350; break;
     }
     render(); if (wait) await sleep(wait);
   }
-  G.view = c.snap(); G.busy = false; render();
+  G.view = c.snap(); G.busy = c.over; render();
 }
+function link(a, b) { const [x1, y1] = center(a), [x2, y2] = center(b), l = el('div', 'link'), len = Math.hypot(x2 - x1, y2 - y1); l.style.cssText = 'left:' + x1 + 'px;top:' + y1 + 'px;width:' + len + 'px;transform:rotate(' + Math.atan2(y2 - y1, x2 - x1) + 'rad)'; document.body.append(l); setTimeout(() => l.remove(), 900); }
 
-// ---------- déroulé ----------
-function order() { return G.c.heroes.slice().sort((a, b) => ORDER.indexOf(a.cls.Id) - ORDER.indexOf(b.cls.Id)); }
+// ---------- déroulé du combat ----------
+function order() { return G.c.heroes.slice().sort((a, b) => ORDER.indexOf(a.cls.id) - ORDER.indexOf(b.cls.id)); }
+async function botTurn(h) {
+  const c = G.c, tr = h.id === G.traitor, r = c.round; if (tr) { Bot.voice(c, h); await flush(); }
+  let n = 0; while (!c.over && c.round === r && !h.ended && h.hp > 0 && n++ < 40) { const b = Bot.best(c, h, tr, G.focus); if (!b) break; c.play(h.id, b[0], b[1]); await flush(); }
+  if (!c.over && c.round === r) c.endTurn(h.id);
+}
 async function botsPlay(before) {
-  const c = G.c, mine = ORDER.indexOf(c.heroOf(G.me).cls.Id);
-  for (const h of order()) { const k = ORDER.indexOf(h.cls.Id); if (h.pid === G.me || (before ? k > mine : k < mine) || h.hp <= 0 || h.ended || c.over) continue; Bot.turn(c, h, h.pid === G.traitor, G.focus); c.endTurn(h.pid); await flush(); }
+  const c = G.c, mine = ORDER.indexOf(c.heroes[G.me].cls.id), r = c.round;
+  for (const h of order()) { const k = ORDER.indexOf(h.cls.id); if (h.id === G.me || (before ? k > mine : k < mine) || h.hp <= 0 || h.ended || c.over || c.round !== r) continue; await botTurn(h); await flush(); }
 }
 async function roundStart() {
-  const c = G.c; G.focus = null; G.sel = -1; await flush(); if (c.over) return finish();
-  if (c.shopOpen) { for (const h of c.aliveH()) if (h.pid !== G.me && h.offer.length) Bot.shop(c, h, h.pid === G.traitor); await flush(); const me = c.heroOf(G.me); if (me.hp > 0 && me.offer.length) await playerShop(me); }
+  const c = G.c; G.focus = null; G.sel = -1; G.pickFor = -1; G.voice = null; await flush(); if (c.over) return finish();
   await botsPlay(true); if (c.over) return finish();
-  if (c.heroOf(G.me).hp <= 0) return endTurn();
-  G.busy = false; render();
+  if (c.heroes[G.me].hp <= 0) return endTurn(true);
+  G.busy = false; hint(); render();
 }
-async function endTurn() {
-  if (G.busy && G.c.heroOf(G.me).hp > 0) return; const c = G.c; G.busy = true; G.sel = -1; render();
-  await botsPlay(false); if (!c.over) c.endTurn(G.me); await flush(); if (c.over) return finish(); roundStart();
+async function endTurn(force) {
+  if (G.busy && force !== true) return; const c = G.c, r = c.round; G.busy = true; G.sel = -1; G.pickFor = -1; G.voice = null; render();
+  await botsPlay(false); if (!c.over && c.round === r) c.endTurn(G.me); await flush(); if (c.over) return finish(); roundStart();
 }
+function needsPick(c) { return c.def.fx.some(e => e.op === 'DiscardPick' || e.op === 'ExhaustPick'); }
 function clickCard(i) {
-  if (G.grafting) { const c = G.c, s = c.heroOf(G.me).slots[i]; if (!c.canGraft(s, G.grafting.g)) return; c.chooseGraft(G.me, G.grafting.i, i); const done = G.grafting.done; G.grafting = null; flush().then(done); return; }
-  if (G.busy) return; const me = G.c.heroOf(G.me), s = me.slots[i]; if (s.cd > 0 || me.ended) return;
-  const t = s.card.Target; if (t === 'Enemy' || t === 'Ally') { G.sel = G.sel === i ? -1 : i; const fs = G.c.aliveF(); if (G.sel >= 0 && t === 'Enemy' && fs.length === 1) return act(i, fs[0].id); render(); return; }
+  if (G.busy) return; const c = G.c, me = c.heroes[G.me], card = me.hand[i]; if (!card || me.ended) return;
+  if (G.pickFor >= 0) { if (i === G.pickFor) { G.pickFor = -1; hint(); render(); return; } const p = G.pickFor; G.pickFor = -1; return act(p, -1, i); }
+  G.voice = null; if (card.def.unplayable || c.costOf(me, card) > me.energy) return;
+  const t = card.def.aim;
+  if (t !== 'None') { G.sel = G.sel === i ? -1 : i; const fs = c.aliveF(); if (G.sel >= 0 && t === 'Enemy' && fs.length === 1) return act(i, fs[0].id); hint(); render(); return; }
+  if (needsPick(card) && me.hand.length > 1) { G.pickFor = i; G.sel = -1; hint(); render(); return; }
   act(i, -1);
 }
-function clickUnit(id) { if (G.busy || G.sel < 0) return; const u = G.c.find(id), t = targeting(); if ((t === 'Enemy') === !!u.hero || u.hp <= 0) return; act(G.sel, id); }
-async function act(i, tid) { const c = G.c; G.sel = -1; const t = c.find(tid); if (t && !t.hero) G.focus = t; const err = c.activate(G.me, i, tid); if (err) { logLine(err); return; } await flush(); if (c.over) finish(); }
-function playerShop(me) {
-  return new Promise(res => {
-    const ov = el('div', 'overlay'), p = el('div', 'panel'); ov.append(p);
-    p.innerHTML = '<h2>Le Colporteur</h2><p>Choisis un pouvoir à greffer sur une de tes cartes (2 greffes au plus par carte). Tout le monde verra ce que tu as pris.</p><div class="picks"></div><button class="ghost" id="skip">Ne rien prendre</button>';
-    me.offer.forEach((g, i) => { const b = el('button', 'pick ' + g.Rarity, '<span class="rar">' + { Commune: 'Commune', Rare: 'Rare', Legendaire: 'Légendaire' }[g.Rarity] + '</span><b>' + g.Name + '</b><small>' + g.Text + '</small>'); b.disabled = !me.slots.some(s => G.c.canGraft(s, g)); if (b.disabled) b.style.opacity = .4;
-      b.onclick = () => { ov.remove(); G.grafting = { g, i, done: res }; $('#hintLine').textContent = 'Clique la carte qui reçoit « ' + g.Name + ' ».'; render(); }; p.querySelector('.picks').append(b); });
-    p.querySelector('#skip').onclick = () => { ov.remove(); res(); }; document.body.append(ov);
-  }).then(() => { $('#hintLine').textContent = HINT; });
+function clickUnit(id) {
+  if (G.busy) return; const c = G.c, u = c.find(id);
+  if (G.voice) { const k = G.voice; G.voice = null; if (c.useVoice(G.me, k, id)) { G.susp[G.me] += .5; flush().then(() => { hint(); if (c.over) finish(); }); } else { hint(); render(); } return; }
+  if (G.sel < 0) return; const t = myCard().def.aim; if ((t === 'Enemy') === !!u.hero) return; act(G.sel, id);
 }
-const HINT = 'Posez 2 de chaque Présage (Entaille, Brûlure, Aveu, Dette) sur un même monstre : Grand Arcane en fin de tour.';
+async function act(i, tid, pick = -1) { const c = G.c; G.sel = -1; const t = tid >= 0 ? c.find(tid) : null; if (t && !t.hero) G.focus = t; if (!c.play(G.me, i, tid, pick)) { hint(); render(); return; } await flush(); hint(); if (c.over) finish(); }
+const HINT = 'Clique une carte, puis sa cible. Un ennemi qui porte les quatre Présages à leur seuil déclenche le Grand Arcane.';
+
+// ---------- entre les combats ----------
+function overlay(html) { const ov = el('div', 'overlay'), p = el('div', 'panel', html); ov.append(p); document.body.append(ov); return [ov, p]; }
+function cardPick(d, up) { const b = el('button', 'pick cardpick ' + d.rarity + (d.louche ? ' louche' : ''), '<div class="card k' + d.kind + '">' + cardHtml(d, d.cost - (up && d.upCost ? 1 : 0), G.c.describe({ def: d, up: !!up, bonus: 0, kept: 0 }), up) + '</div><span class="rar">' + RAR[d.rarity] + (d.accord ? ' · carte d\'Accord' : '') + '</span>'); return b; }
 async function finish() {
-  const c = G.c; await sleep(500);
-  if (c.phase === 'victory' && G.stage < STAGES.length - 1) {
-    const lo = c.loadouts(); for (const l of lo) { const h = c.heroOf(l.pid); l.hp = h.hp <= 0 ? Math.floor(l.maxHp / 4) : Math.min(l.maxHp, h.hp + Math.floor(l.maxHp * .3)); }
-    const ov = el('div', 'overlay'), p = el('div', 'panel', '<h2>Victoire</h2><p>Combat gagné en ' + c.round + ' tours, ' + c.ga + ' Grand' + (c.ga > 1 ? 's' : '') + ' Arcane' + (c.ga > 1 ? 's' : '') + '. Le groupe se repose au camp (+30 % PV, les héros à terre se relèvent). Les greffes sont conservées.</p><button class="ghost" id="next">Combat suivant : ' + STAGES[G.stage + 1].label + '</button>'); ov.append(p); document.body.append(ov);
-    p.querySelector('#next').onclick = () => { ov.remove(); G.stage++; startCombat(lo); };
-  } else vote(c.phase === 'victory');
+  const c = G.c; if (G.fin === c) return; G.fin = c; G.busy = true; render(); await sleep(500);
+  for (const id of c.louche) { G.susp[id] += 2; G.louche[id]++; }
+  c.heroes.forEach((h, i) => { G.party[i].hp = Math.min(h.maxHp, Math.max(1, h.hp) + Math.floor(h.maxHp * B.healAfterFightPercent / 100)); if (i !== G.me && i === G.traitor && h.voices < B.voiceCharges) G.susp[i] += .5; });
+  if (!c.won) return ending(false);
+  if (G.stage >= STAGES.length - 1) return ending(true);
+  G.party.forEach((p, i) => { if (i === G.me) return; const d = Bot.pickReward(rollOffers(p.cls, G.rng), p.deck, i === G.traitor, G.rng); if (d) p.deck.push(mk(d.id)); });
+  await souvenir(c);
+  G.stage++; while (!STAGES[G.stage].enc) { $('#stageLabel').textContent = STAGES[G.stage].label; if (STAGES[G.stage].hotel) await hotel(); else await eventVote(STAGES[G.stage].event); G.stage++; }
+  startCombat();
 }
-function vote(won) {
-  const c = G.c, ov = el('div', 'overlay'), p = el('div', 'panel'); ov.append(p);
-  p.innerHTML = '<h2>' + (won ? 'Gabriel est tombé.' : 'Le groupe est tombé.') + '</h2><p>Melchisédech parlait par la bouche d\'un de tes trois compagnons. Lequel ?</p><div class="picks"></div>';
-  for (const h of c.heroes.filter(h => h.pid !== G.me)) { const b = el('button', 'pick', '<canvas width="168" height="168" data-hero="' + h.cls.Id + '"></canvas><b>' + h.name + '</b><small>' + ROLE[h.cls.Id] + '</small>'); b.onclick = () => reveal(ov, p, h, won); p.querySelector('.picks').append(b); }
-  document.body.append(ov);
+function souvenir(c) {
+  return new Promise(res => {
+    const offers = rollOffers(G.party[G.me].cls, G.rng);
+    const [ov, p] = overlay('<h2>Victoire</h2><p>Combat gagné en ' + c.round + ' tours' + (c.ga ? ', ' + c.ga + ' Grand' + (c.ga > 1 ? 's' : '') + ' Arcane' + (c.ga > 1 ? 's' : '') : '') + '. Choisis un souvenir : il rejoint ton deck pour le reste de la partie. Tes compagnons choisissent le leur de leur côté.</p><div class="picks"></div><button class="ghost" id="skip">Ne rien prendre</button>');
+    for (const d of offers) { const b = cardPick(d); b.onclick = () => { G.party[G.me].deck.push(mk(d.id)); ov.remove(); res(); }; p.querySelector('.picks').append(b); }
+    p.querySelector('#skip').onclick = () => { ov.remove(); res(); };
+  });
 }
-function reveal(ov, p, pick, won) {
-  const t = G.c.heroOf(G.traitor), ok = pick === t; dark = ok ? 0 : 1.5; pulse = ok ? 1.5 : 0; shake(true);
-  p.innerHTML = '<h2>' + (ok ? 'Démasqué : c\'était le ' + t.name + '.' : 'Raté. C\'était le ' + t.name + '.') + '</h2><p>' + (ok ? 'Bien vu.' : 'Tu as accusé le ' + pick.name + ', qui était innocent.') + ' Voici tout ce que le traître a fait dans ton dos :</p><ul class="reveal">' + (G.secrets.length ? G.secrets.map(s => '<li>' + s + '</li>').join('') : '<li>Aucun pouvoir d\'ombre utilisé : il s\'est contenté de mal jouer.</li>') + '</ul><p>Il a aussi posé ses Présages sur le mauvais monstre une fois sur deux, et pris les greffes pièges quand le Colporteur lui en proposait. La Voix sans Bouche (le monstre) produit les mêmes effets que lui : c\'est ce qui lui sert d\'alibi.</p><button class="ghost" id="again">Rejouer</button>';
+function healAll(n, pct) { G.party.forEach(p => { p.hp = Math.min(p.max, p.hp + (pct ? Math.floor(p.max * n / 100) : n)); }); }
+function upgradeBots() { G.party.forEach((p, i) => { if (i === G.me) return; const ok = c => !c.up && c.def.kind !== 'Malediction', cd = p.deck.find(c => ok(c) && c.def.rarity !== 'Depart') || p.deck.find(ok); if (cd) cd.up = true; }); }
+function pickUpgrade(h2, txt) {
+  return new Promise(res => {
+    const [ov, p] = overlay('<h2>' + h2 + '</h2><p>' + txt + '</p><div class="picks small"></div>'); const seen = new Set(); let n = 0;
+    for (const cd of G.party[G.me].deck) { if (cd.up || seen.has(cd.def.id) || cd.def.kind === 'Malediction') continue; seen.add(cd.def.id); n++; const b = cardPick(cd.def, true); b.onclick = () => { cd.up = true; ov.remove(); res(); }; p.querySelector('.picks').append(b); }
+    if (!n) { ov.remove(); res(); }
+  });
+}
+async function hotel() {
+  healAll(B.hotelHealPercent, true); upgradeBots();
+  await pickUpgrade('Le Carole Hotel', 'Un hôtel délabré, tenu par une taupe qui ne pose pas de questions. Tout le monde se repose (+30 % PV). Choisis une de tes cartes à améliorer.');
+  await tribunal();
+}
+
+// ---------- événements votés ----------
+const EVENTS = {
+  balance: { title: 'La Balance', mode: 'Vote à bulletin secret', text: 'Une balance plus grande que vous. Deux plateaux vides. Un écriteau : « Posez un caillou. Un seul. » Derrière, quelqu\'un d\'immense attend, les bras croisés, sans vous regarder.',
+    opts: [['Plateau de gauche', 'Tout le monde récupère 8 PV.'], ['Plateau de droite', 'Tout le monde améliore une carte et perd 4 PV max.']],
+    rule: 'Seul le décompte s\'affiche : les cailloux ne sont pas signés. En cas d\'égalité, c\'est le plateau où se trouve le possédé qui descend.',
+    poss: 'Tu es le possédé : à deux contre deux, ton plateau l\'emporte. Mais toute la table saura alors de quel côté tu étais.' },
+  arc: { title: 'L\'Arc', mode: 'Vote à l\'unanimité', text: 'Un arc-en-ciel est tombé assez bas pour qu\'on le touche. C\'est la seule chose vraiment en couleurs que vous ayez vue depuis longtemps. Il est tiède, comme une promesse qu\'on tient encore.',
+    opts: [['En détacher un morceau', 'Si les quatre le veulent : tout le monde améliore deux cartes.'], ['Se contenter de le toucher', 'Tout le monde récupère 6 PV.']],
+    rule: 'Vote secret. Le morceau ne se détache que si les quatre bulletins disent oui. Le décompte s\'affiche, pas les noms.',
+    poss: 'Tu es le possédé : un seul « contre » suffit à tout bloquer, et rien ne dit que c\'est le tien.' }
+};
+function eventVote(id) {
+  return new Promise(res => {
+    const ev = EVENTS[id];
+    const [ov, p] = overlay('<h2>' + ev.title + '</h2><p class="clue">' + ev.text + '</p><p><b>' + ev.mode + '.</b> ' + ev.rule + '</p>' + (G.iAmPossessed ? '<p class="poss">' + ev.poss + '</p>' : '') + '<div class="picks"></div>');
+    const cast = async mine => {
+      const votes = G.party.map((q, i) => { if (i === G.me) return mine; const low = q.hp < q.max * .65, team = G.party.reduce((a, x) => a + x.hp / x.max, 0) / 4 < .65;
+        if (id === 'balance') return i === G.traitor ? (team ? 1 : 0) : (low ? 0 : 1);
+        return i === G.traitor ? (G.rng.next(10) < 7 ? 1 : 0) : (G.rng.next(10) < 1 ? 1 : 0); });
+      const n = [votes.filter(v => v === 0).length, votes.filter(v => v === 1).length]; let win, out = '<h2>' + ev.title + '</h2>', up = 0;
+      if (id === 'balance') {
+        const tie = n[0] === n[1]; win = tie ? votes[G.traitor] : n[0] > n[1] ? 0 : 1;
+        out += '<p>Décompte : gauche ' + n[0] + ', droite ' + n[1] + '. Les cailloux ne sont pas signés.</p>';
+        if (tie) { out += '<p><b>Égalité.</b> Le plateau de ' + (win ? 'droite' : 'gauche') + ' descend quand même. « L\'un de vous pèse plus lourd qu\'il n\'en a l\'air. »</p><p>Toute la table vient d\'apprendre que le possédé a posé son caillou à ' + (win ? 'droite' : 'gauche') + '.</p>'; G.clues.push('À la Balance, il y a eu égalité : le possédé avait voté « ' + (win ? 'droite' : 'gauche') + ' ».'); dark = 1; }
+        if (win === 0) { healAll(8); out += '<p>Tout le monde récupère 8 PV.</p>'; } else { G.party.forEach(q => { q.max -= 4; q.hp = Math.min(q.hp, q.max); }); upgradeBots(); up = 1; out += '<p>Tout le monde améliore une carte et perd 4 PV max.</p>'; }
+      } else {
+        win = n[1] === 0 ? 0 : 1; out += '<p>Décompte : ' + n[0] + ' pour, ' + n[1] + ' contre.</p>';
+        if (win === 0) { upgradeBots(); upgradeBots(); up = 2; out += '<p><b>Unanimité.</b> Il en reste six couleurs. Personne ne recomptera. Tout le monde améliore deux cartes.</p>'; pulse = 1.2; }
+        else { healAll(6); out += '<p><b>Il manquait ' + (n[1] > 1 ? n[1] + ' voix' : 'une voix') + '.</b> Personne ne la réclame. Tout le monde récupère 6 PV.</p><p>Quelqu\'un a dit non. Il a peut-être juste trouvé ça mal.</p>'; G.clues.push('À l\'Arc, ' + n[1] + ' bulletin' + (n[1] > 1 ? 's ont' : ' a') + ' bloqué le meilleur gain du chemin.'); dark = .6; }
+      }
+      p.innerHTML = out + '<button class="ghost" id="next">Continuer</button>';
+      p.querySelector('#next').onclick = async () => { ov.remove(); for (let k = 0; k < up; k++) await pickUpgrade(ev.title, 'Choisis une de tes cartes à améliorer' + (up > 1 ? ' (' + (k + 1) + ' sur ' + up + ').' : '.')); res(); };
+    };
+    ev.opts.forEach((o, k) => { const b = el('button', 'pick opt', '<b>' + o[0] + '</b><small>' + o[1] + '</small>'); b.onclick = () => cast(k); p.querySelector('.picks').append(b); });
+  });
+}
+function tribunal() {
+  return new Promise(res => {
+    const names = G.party.map(p => DATA.classes[p.cls].name);
+    const [ov, p] = overlay('<h2>Le tribunal</h2><p class="clue">« De la mesure dont vous mesurez. » Dans la salle du petit-déjeuner du Carole, chacun trouve une fiche accrochée à sa poignée de porte. Sous « thé ou café », une ligne : « Qui ? »</p><p>Melchisédech parle par la bouche de l\'un d\'entre vous. Écris un nom, ou rien : ici, personne ne voit qui écrit. Il faut 3 voix sur le même nom pour condamner. Si vous trouvez le possédé, il est délivré, et Melchisédech entre dans un autre. Si vous condamnez un innocent, il le paie.</p>' + (G.iAmPossessed ? '<p class="poss">C\'est toi que Melchisédech habite. Vote comme un innocent, et fais condamner quelqu\'un d\'autre.</p>' : '') + '<p>Ce que la table a vu : ' + (G.louche.some(s => s > 0) ? names.map((n, i) => G.louche[i] ? n + ' a joué ' + G.louche[i] + ' carte' + (G.louche[i] > 1 ? 's' : '') + ' louche' + (G.louche[i] > 1 ? 's' : '') : null).filter(Boolean).join(' ; ') + '.' : 'aucune carte louche jouée, seulement des voix sans auteur.') + ' ' + G.clues.join(' ') + '</p><div class="picks"></div><button class="ghost" id="skip">M\'abstenir</button>');
+    const cast = mine => {
+      const votes = [-1, -1, -1, -1];
+      for (let i = 0; i < 4; i++) { if (i === G.me) { votes[i] = mine; continue; } let bp = -1, bs = i === G.traitor ? -1 : 2.4; for (let j = 0; j < 4; j++) { if (j === i || (i === G.traitor && j === G.traitor)) continue; const s = G.susp[j] + G.rng.next(4) * .8 + (j === G.traitor ? 1 : 0); if (s > bs) { bs = s; bp = j; } } votes[i] = bp; }
+      const tally = [0, 0, 0, 0]; votes.forEach(v => { if (v >= 0) tally[v]++; }); const max = Math.max(...tally), who = tally.filter(t => t === max).length === 1 && max * 2 > 4 ? tally.indexOf(max) : -1;
+      let out = '<h2>Le verdict</h2><p>Voix reçues : ' + names.map((n, i) => n + ' ' + tally[i]).join(' · ') + ' · abstentions ' + votes.filter(v => v < 0).length + '.</p>';
+      out = out.replace('<p>', '<p>La Taupe a compté. Elle n\'a pas pu lire les écritures. '); if (who < 0) out += votes.every(v => v < 0) ? '<p><b>Vous n\'avez jugé personne.</b> C\'est noté en votre faveur. C\'est noté aussi dans l\'autre colonne.</p>' : '<p><b>Pas de majorité.</b> Deux voix ne font pas un jugement. Elles font un soupçon. Le possédé est toujours parmi vous.</p>';
+      else if (who === G.traitor) {
+        const old = G.traitor, others = [0, 1, 2, 3].filter(i => i !== old); G.traitor = others[G.rng.next(3)]; G.history.push(names[old] + ' était possédé jusqu\'au Carole Hotel, puis délivré.'); G.susp = [0, 0, 0, 0]; G.louche = [0, 0, 0, 0]; G.clues = []; healAll(B.hotelHealPercent, true);
+        const wasMe = old === G.me; G.iAmPossessed = G.traitor === G.me;
+        out += '<p><b>Le sort est levé.</b> ' + (wasMe ? 'Tu es démasqué, et délivré. Tu tousses. Quelque chose est sorti. Tu as de nouveau faim, comme les autres : tu joues maintenant pour la table.' : names[old] + ' était bien possédé. Il est délivré. Il tousse. Quelque chose est sorti. La table se repose encore (+30 % PV).') + '</p><p>Ça a roulé sous une porte. Vous n\'avez pas vu laquelle. Le sort est retombé' + (G.iAmPossessed ? '.' : (wasMe ? ' sur un autre.' : '. Pas sur toi. Pas sur celui qui tousse.')) + '</p>' + (G.iAmPossessed ? '<p class="poss"><b>Sur toi, cette fois.</b> Ouvre la bouche. C\'est encore tiède. Tu es le possédé. Tu gagnes si la table tombe. Tu as 3 Voix par combat : personne ne saura qu\'elles viennent de toi.</p>' : '');
+        dark = 1.5; shake(true);
+      } else { G.party[who].deck.push(mk('opprobre')); G.history.push(names[who] + ' a été condamné à tort au Carole Hotel.'); out += '<p><b>Vous avez chassé un innocent au désert.</b> ' + (who === G.me ? 'C\'était toi. ' : names[who] + ' n\'était pas possédé. ') + (who === G.me ? 'Tu reçois' : 'Il reçoit') + ' l\'Opprobre, une carte injouable qui reste collée en main. ' + (G.iAmPossessed ? 'Tu n\'as rien eu à faire. Ils jugent très bien tout seuls.' : 'Le vrai possédé n\'a rien eu à faire.') + '</p>'; dark = 1; }
+      p.innerHTML = out + '<button class="ghost" id="next">Reprendre la route</button>'; p.querySelector('#next').onclick = () => { ov.remove(); res(); };
+    };
+    G.party.forEach((q, i) => { if (i === G.me) return; const b = el('button', 'pick', '<canvas width="168" height="168" data-hero="' + q.cls + '"></canvas><b>' + names[i] + '</b><small>' + ROLE[q.cls] + '</small>'); b.onclick = () => cast(i); p.querySelector('.picks').append(b); });
+    p.querySelector('#skip').onclick = () => cast(-1);
+  });
+}
+function ending(won) {
+  const names = G.party.map(p => DATA.classes[p.cls].name), tname = names[G.traitor], iWin = G.iAmPossessed ? !won : won;
+  dark = iWin ? 0 : 1.5; pulse = iWin ? 1.5 : 0; shake(true);
+  const [ov, p] = overlay('<h2>' + (won ? 'Gabriel est tombé.' : 'La table est tombée.') + '</h2><p>' + (G.iAmPossessed ? (won ? 'Tu étais le possédé, et ils ont gagné malgré toi.' : 'Tu étais le possédé. Melchisédech te remercie.') : (won ? 'Vous avez gagné. ' : 'Vous avez perdu. ') + 'À la fin, le possédé était <b>' + tname + '</b>.') + '</p>' + (G.history.length ? '<ul class="reveal">' + G.history.map(s => '<li>' + s + '</li>').join('') + '</ul>' : '') + '<p>Tout ce que les Voix ont fait dans le dos de la table :</p><ul class="reveal">' + (G.secrets.length ? G.secrets.map(s => '<li>' + s + '</li>').join('') : '<li>Aucune Voix lancée par un joueur.</li>') + '</ul><p>Les Voix du monstre « Voix sans Bouche » ne sont pas dans cette liste : sur le moment, rien ne les distingue de celles du possédé.</p><button class="ghost" id="again">Rejouer</button>');
   p.querySelector('#again').onclick = () => { ov.remove(); title(); };
 }
-function startCombat(loadouts) {
-  const c = new Combat((Math.random() * 1e9) | 0, G.traitor); G.c = c; G.cursor = 0; G.sel = -1; G.grafting = null;
-  logLine(STAGES[G.stage].label, 'ga'); for (const l of loadouts) c.addHero(l); c.start(DATA.encounters[STAGES[G.stage].enc].Foes); build(); roundStart();
+function startCombat() {
+  const c = new Combat((Math.random() * 1e9) | 0); G.c = c; G.cursor = 0; G.sel = -1; G.pickFor = -1; G.voice = null;
+  logLine(STAGES[G.stage].label, 'ga'); G.party.forEach((p, i) => c.addHero({ cls: p.cls, hp: p.hp, max: p.max, deck: p.deck, possessed: i === G.traitor })); c.start(STAGES[G.stage].enc); build(); roundStart();
 }
+function newParty() { return CLASSES.map(cls => ({ cls, hp: DATA.classes[cls].hp, max: DATA.classes[cls].hp, deck: DATA.classes[cls].starter.map(id => mk(id)) })); }
 function title() {
-  const ov = el('div', 'overlay'), p = el('div', 'panel'); ov.append(p);
-  p.innerHTML = '<h2>Melchisédech : le combat</h2><p>Quatre animaux montent à l\'assaut du Paradis. Quatre cartes chacun, toujours en main. Chaque carte a un pouvoir qui se recharge et un passif. Trois combats t\'attendent. Tes trois compagnons sont joués par l\'ordinateur, et l\'un d\'eux est possédé par Melchisédech.</p><div class="rules"><div><b>Présages.</b> Chaque classe pose le sien sur les monstres : Entaille (Crapaud), Brûlure (Serpent), Aveu (Hibou), Dette (Rat).</div><div><b>Grand Arcane.</b> 2 de chaque Présage sur le même monstre en fin de tour : explosion, dégâts à tous, monstre sonné.</div><div><b>Colporteur.</b> Tous les 3 tours, chacun greffe un pouvoir sur une carte. Certaines greffes sont des pièges.</div><div><b>Le possédé.</b> Il vise à côté, prend les mauvaises greffes, et des voix anonymes sabotent le groupe. À la fin, tu votes.</div></div><p><b>Choisis ton animal :</b></p><div class="picks"></div>';
-  CLASSES.forEach((cls, i) => { const k = DATA.classes[cls]; const b = el('button', 'pick', '<canvas width="168" height="168" data-hero="' + cls + '"></canvas><b>' + k.Name + '</b><small>' + k.Arcana + ' · ' + ROLE[cls] + '</small><small>' + PITCH[cls] + '</small>');
-    b.onclick = () => { ov.remove(); G.me = i; const others = [0, 1, 2, 3].filter(x => x !== i); G.traitor = others[Math.floor(Math.random() * 3)]; G.stage = 0; G.secrets = []; $('#log').innerHTML = ''; startCombat(CLASSES.map((c2, pid) => { const kk = DATA.classes[c2]; return { pid, cls: c2, hp: kk.MaxHp, maxHp: kk.MaxHp, slots: kk.Cards.map(x => ({ card: x, grafts: [] })) }; })); };
+  let poss = false;
+  const [ov, p] = overlay('<h2>Melchisédech : le combat</h2><p>Quatre animaux montent à l\'assaut du Paradis. Chacun a son deck : tu pioches 5 cartes par tour, tu as 3 énergies, et tu gagnes de nouvelles cartes après chaque combat. Tes trois compagnons sont joués par l\'ordinateur. L\'un des quatre est possédé par Melchisédech.</p><div class="rules"><div><b>Présages.</b> Chaque classe pose le sien : Entaille (les coups font +1), Brûlure (ronge à chaque tour), Aveu (protège qui frappe), Gage (saisit l\'ennemi quand il dépasse ses PV).</div><div><b>Grand Arcane.</b> Les quatre Présages à leur seuil sur le même ange : tout éclate.</div><div><b>Accords.</b> Certaines cartes servent un allié ou comptent sur lui. L\'ordre dans lequel la table joue fait les combos.</div><div><b>Le possédé.</b> Des voix sans auteur sabotent la table, et des cartes louches traînent dans les récompenses. Au Carole Hotel, tribunal.</div></div><p><b>Choisis ton animal :</b></p><div class="picks"></div><label class="toggle"><input type="checkbox" id="poss"> Je veux jouer le possédé (tu gagnes si la table tombe)</label>');
+  CLASSES.forEach((cls, i) => { const k = DATA.classes[cls]; const b = el('button', 'pick', '<canvas width="168" height="168" data-hero="' + cls + '"></canvas><b>' + k.name + '</b><small>' + k.arcana + '</small><small><b>' + k.mechanic + '.</b> ' + k.mechanicText + '</small><small><i>' + k.innateName + ' : ' + k.innateText + '</i></small>');
+    b.onclick = () => { poss = p.querySelector('#poss').checked; ov.remove(); G.me = i; const others = [0, 1, 2, 3].filter(x => x !== i); G.traitor = poss ? i : others[Math.floor(Math.random() * 3)]; G.iAmPossessed = poss; G.stage = 0; G.secrets = []; G.history = []; G.clues = []; G.fin = null; G.louche = [0, 0, 0, 0]; G.susp = [0, 0, 0, 0]; G.rng = new Rng((Math.random() * 1e9) | 0); G.party = newParty(); $('#log').innerHTML = ''; startCombat(); };
     p.querySelector('.picks').append(b); });
-  document.body.append(ov);
 }
 addEventListener('DOMContentLoaded', () => {
-  initGL(); $('#end').onclick = endTurn; $('#hintLine').textContent = HINT;
+  initGL(); $('#end').onclick = () => endTurn(); $('#hintLine').textContent = HINT;
   $('#speed').onclick = e => { G.speed = G.speed === 1 ? 2.5 : 1; e.target.textContent = G.speed === 1 ? 'Vitesse ×1' : 'Vitesse ×2,5'; };
   // décor d'attente derrière l'écran-titre : un combat prêt, pour que la page ne soit jamais vide
-  G.me = 0; G.traitor = 3; G.c = new Combat(7, 3); CLASSES.forEach((c2, pid) => { const kk = DATA.classes[c2]; G.c.addHero({ pid, cls: c2, hp: kk.MaxHp, maxHp: kk.MaxHp, slots: kk.Cards.map(x => ({ card: x, grafts: [] })) }); }); G.c.start(DATA.encounters.marge.Foes); G.cursor = G.c.log.length; build();
+  G.me = 0; G.traitor = 3; G.louche = [0, 0, 0, 0]; G.party = newParty(); G.rng = new Rng(7); G.c = new Combat(7); G.party.forEach((q, i) => G.c.addHero({ cls: q.cls, hp: q.hp, deck: q.deck, possessed: i === 3 })); G.c.start('marge'); G.cursor = G.c.log.length; build();
   title();
 });

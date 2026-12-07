@@ -101,12 +101,12 @@ Combos dans son deck :
 
 - **Babioles** : inonder sa main de cartes à 0. Babioles Aiguisées les fait passer de 4 à 7. Éventail les fait toucher tous les ennemis.
 - **Enchaînement** : piocher, défausser, rejouer. Final fait +5 par Attaque déjà jouée ce tour. Mille Tours donne 1 Armure par carte. Le Mat inflige 3 à chaque carte.
-- **Gage** : marquer l'ennemi jusqu'à le saisir. Surenchère grossit avec le Gage déjà posé. La Rafle fait des dégâts égaux au Gage.
+- **Gage** : marquer l'ennemi jusqu'à le saisir. Surenchère grossit avec le Gage déjà posé. Le Pompon fait des dégâts égaux au Gage.
 
 Combos dans son deck :
 - *La Pluie* : Poignée de Babioles (3) + la Babiole du tour + Babioles Aiguisées = 4 coups à 7 pour 1 énergie, puis Final à 24.
 - *Le Bonneteau* : Entourloupe défausse un Pétard, qui se joue tout seul (Ruse). Tempête de Babioles défausse toute la main et la change en Babioles.
-- *La Saisie* : Mise en Gage, Surenchère, Surenchère : 8, puis 20, puis 38 de Gage en deux tours. La Rafle frappe alors à 38, et l'ennemi tombe dès que ses PV passent dessous.
+- *La Saisie* : Mise en Gage, Surenchère, Surenchère : 8, puis 20, puis 38 de Gage en deux tours. Le Pompon frappe alors à 38, et l'ennemi tombe dès que ses PV passent dessous.
 
 ### Le Hibou (V · Le Pape) : la Veille
 
@@ -148,7 +148,7 @@ C'est le cœur du jeu. Chaque combo demande de se parler et de jouer dans le bon
 | **Le Sermon armé** | Hibou + Rat | Hululement (+4 Force pour ce tour) sur le Rat avant sa pluie de Babioles : chaque coup à 0 passe de 4 à 8. Ferveur le rend permanent. |
 | **Le Rempart commun** | Crapaud + Hibou | Peau Offerte donne à un allié toute l'Armure du Crapaud. Mur Vivant partage la moitié de tout ce qu'il gagne. Les Aveux du Hibou font le reste. |
 | **Le Grand Tour** | Hibou + tous | Veillée : tout le monde pioche 2 de plus au tour suivant. Miracle : tout le monde gagne 2 énergies. On annonce, on prépare, et la table joue un tour double. |
-| **Le Relais** | Carte d'Accord | Relais : la prochaine Attaque d'un autre joueur sur cette cible est jouée deux fois. À poser juste avant La Rafle ou Écrasement. |
+| **Le Relais** | Carte d'Accord | Relais : la prochaine Attaque d'un autre joueur sur cette cible est jouée deux fois. À poser juste avant Le Pompon ou Écrasement. |
 | **La Saisie** | Rat + tous | Le Rat monte le Gage, les autres descendent les PV. L'ennemi tombe quand les deux se croisent. Les Brûlures comptent : elles rongent juste avant la saisie. |
 | **Le Grand Arcane** | Toute la table | Les quatre Présages au seuil sur le même ennemi. |
 
@@ -284,9 +284,9 @@ Le code est `Tribunal` (vote) et `ArcanaRun.ApplyVerdict` (conséquences).
 | Surenchère | 1 | Parade | Rare | 8 Gages, +1 pour 2 Gages déjà posés sur la cible. | 11 Gages, +1 pour 2 Gages déjà posés sur la cible. |
 | Tour de Cartes | 0 | Parade | Rare | Défausse ta main, puis pioche autant de cartes. Mue. | — |
 | Tempête de Babioles | 1 | Parade | Rare | Défausse ta main. Ajoute 1 Babiole par carte défaussée, plus 1. | Coûte 1 de moins. |
-| Rafle Hâtive 🕳 | 0 | Parade | Rare | Empoche tout le Gage de la cible : gagne autant d'Armure. | — |
+| Main Basse 🕳 | 0 | Parade | Rare | Empoche tout le Gage de la cible : gagne autant d'Armure. | — |
 | Tapage 🕳 | 0 | Parade | Rare | Gagne 2 énergie. Les ennemis gagnent 1 Force. | — |
-| La Rafle | 2 | Attaque | Légendaire | Dégâts égaux au Gage de la cible. Le Gage reste. | Coûte 1 de moins. |
+| Le Pompon | 2 | Attaque | Légendaire | Dégâts égaux au Gage de la cible. Le Gage reste. | Coûte 1 de moins. |
 | Éventail | 2 | Pouvoir | Légendaire | Tes Babioles frappent TOUS les ennemis. | Coûte 1 de moins. |
 | 0 · Le Mat | 3 | Pouvoir | Légendaire | Chaque carte que tu joues inflige 3 à un ennemi au hasard. | Chaque carte que tu joues inflige 4 à un ennemi au hasard. |
 | Le Grelot 🤝 | 1 | Attaque | Légendaire | 8 dégâts. Gagne +6 dégâts pour ce combat, puis passe dans la main d'un allié au hasard. | 11 dégâts. Gagne +6 dégâts pour ce combat, puis passe dans la main d'un allié au hasard. |
@@ -361,7 +361,7 @@ Le code est `Tribunal` (vote) et `ArcanaRun.ApplyVerdict` (conséquences).
 | Ralliement 🤝 | 2 | Parade | Rare | TOUS les héros gagnent 9 Armure. | TOUS les héros gagnent 13 Armure. |
 
 
-Jetons et malédictions : Babiole (ci-dessus), Stigmate (injouable, 2 PV perdus s'il est en main à la fin du tour), Parasite (injouable, occupe la main un tour puis disparaît, glissé par certains anges), Opprobre (injouable, reste en main, reçue au tribunal).
+Jetons et malédictions : Babiole (ci-dessus), Stigmate (injouable, 2 PV perdus s'il est en main à la fin du tour), Membre fantôme (injouable, occupe la main un tour puis disparaît, glissé par certains anges), Opprobre (injouable, reste en main, reçue au tribunal).
 
 ## 12. Le bestiaire
 
@@ -372,7 +372,7 @@ Jetons et malédictions : Babiole (ci-dessus), Stigmate (injouable, 2 PV perdus 
 | Choriste | 85 | Soigne les autres anges un tour sur trois. À tuer d'abord. |
 | Le Greffier | 145 | Un tour sur trois, efface tous les Présages. |
 | Voix sans Bouche | 110 | Intentions cachées. Lance les mêmes Voix que le possédé. |
-| L'Ophanim (élite) | 540 | Encombre les pioches de Parasites, se barricade, frappe tout le monde. |
+| L'Ophanim (élite) | 540 | Encombre les pioches de Membres fantômes, se barricade, frappe tout le monde. |
 | Gabriel aux Mille Yeux (boss) | 900 | Six coups différents. Sous 40 % de PV, il s'emballe et efface les Présages. |
 | Melchisédech (boss final) | 1200 | Lance des Voix lui-même. Sous 35 % de PV, il s'emballe. |
 

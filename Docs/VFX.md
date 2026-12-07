@@ -53,7 +53,7 @@ Une famille par plan de jeu. Douze familles suffisent pour 112 cartes ; les lég
 | `verrues` | Un ange se pique | Voir la famille `riposte`. |
 | `etourdi`, `purge`, `parasite`, `stigmate` | Malus | Étoiles au fusain ; gomme qui efface la roue ; tache qui se colle à une carte ; croix rouge sur une carte. |
 | `voix_murmure`, `voix_fauxpas`, `voix_parjure`, `voix_grippe`, `voix_stigmate` | Une Voix (possédé ou monstre) | L'écran s'assombrit sur les bords, une bouche sans visage s'ouvre au centre et la phrase s'écrit toute seule. Jamais d'origine visible : l'effet part du centre de l'écran, pas d'un joueur. |
-| `mort`, `chute`, `victoire`, `defaite`, `devore`, `rafle`, `tapage` | Fins et cartes louches | L'ange se froisse comme une feuille ; le héros tombe hors du cadre ; les Présages sont avalés par une tache. |
+| `mort`, `chute`, `victoire`, `defaite`, `devore`, `main_basse`, `tapage` | Fins et cartes louches | L'ange se froisse comme une feuille ; le héros tombe hors du cadre ; les Présages sont avalés par une tache. |
 
 ## 4. Les légendaires : un moment à elles
 
@@ -65,7 +65,7 @@ Une famille par plan de jeu. Douze familles suffisent pour 112 cartes ; les lég
 | 0 · Le Mat | Un petit chien d'encre suit le Rat et mord un ennemi à chaque carte. |
 | Éventail | La Babiole se déploie en éventail de traits. |
 | Le Grelot | Voir `passe`. Le tintement monte d'un ton à chaque passage. |
-| La Rafle | Le sceau de cire éclate et ses morceaux frappent. |
+| Le Pompon | Le sceau de cire éclate et ses morceaux frappent. |
 | V · Le Pape | La main du Hibou s'entoure d'un cadre doré : plus rien n'en sort. |
 | Dies Irae | Une colonne de texte tombe du haut de l'écran sur chaque ennemi ; double colonne sur ceux qui ont avoué. |
 | Miracle | Une veilleuse s'allume devant chaque joueur en même temps. |

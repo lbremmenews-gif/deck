@@ -548,7 +548,7 @@ namespace Deck.Rules.Arcana
                     {
                         int g = tf.Marks[(int)Suit.Denier];
                         tf.Marks[(int)Suit.Denier] = 0;
-                        Emit(AEvent.MarksConsumed, actor: h.Id, target: tf.Id, amount: g, vfx: "rafle", text: h.Name + " empoche le Gage de " + tf.Name + ".");
+                        Emit(AEvent.MarksConsumed, actor: h.Id, target: tf.Id, amount: g, vfx: "main_basse", text: h.Name + " empoche le Gage de " + tf.Name + ".");
                         GainArmor(h, g, true);
                     }
                     break;
