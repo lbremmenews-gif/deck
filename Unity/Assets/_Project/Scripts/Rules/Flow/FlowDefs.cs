@@ -27,7 +27,9 @@ namespace Deck.Rules.Flow
         BossPlay = 12,    // combat final, celui qui tient Melchisédech : a = index dans sa main, b = héros visé (id d'unité), c = 1 pour face cachée
         BossCommit = 13,  // Melchisédech a fini d'annoncer
         Hammer = 14,      // le porteur du Marteau : a = joueur puni, b = 0 saisie, 1 confiscation, 2 bâillon
-        SecretBuy = 15    // possédé : a = index dans sa boutique secrète
+        SecretBuy = 15,   // possédé : a = index dans sa boutique secrète
+        MapDraw = 16,     // tracer sur la carte du chapitre, à sa couleur, pour proposer un chemin : pts = x0, y0, x1, y1… (repère de la maquette 1920 × 1080). À tout moment de la partie.
+        MapErase = 17     // effacer ses propres tracés (a = 1 : seulement le dernier)
     }
 
     [Serializable]
@@ -38,8 +40,11 @@ namespace Deck.Rules.Flow
         public int a = -1;
         public int b = -1;
         public int c = -1;
+        public int[] pts;          // MapDraw seulement : les points du tracé
 
         public IntentKind Kind => (IntentKind)kind;
+
+        public static FlowIntent Draw(int player, int[] pts) => new FlowIntent { player = player, kind = (int)IntentKind.MapDraw, pts = pts };
 
         public static FlowIntent Of(int player, IntentKind kind, int a = -1, int b = -1, int c = -1)
             => new FlowIntent { player = player, kind = (int)kind, a = a, b = b, c = c };
@@ -154,7 +159,7 @@ namespace Deck.Rules.Flow
         public int id;
         public int column;
         public float row;
-        public float x;            // position sur la maquette 1920 × 1080
+        public float x;            // position sur la maquette 1920 × 1080 de la carte v2 (on monte : le départ en bas, le gardien en haut)
         public float y;
         public int kind;
         public int state;          // 0 à venir, 1 parcouru, 2 position actuelle, 3 choisissable
@@ -170,9 +175,18 @@ namespace Deck.Rules.Flow
     }
 
     [Serializable]
+    public sealed class StrokeV
+    {
+        public int player;         // qui l'a tracé : sa couleur est celle de sa classe
+        public string classId = "";
+        public List<int> pts = new List<int>();   // x0, y0, x1, y1… dans le repère de la maquette 1920 × 1080 (le même que NodeV.x / y)
+    }
+
+    [Serializable]
     public sealed class MapV
     {
         public List<NodeV> nodes = new List<NodeV>();
+        public List<StrokeV> strokes = new List<StrokeV>();   // les tracés des joueurs, visibles de tous, dans l'ordre où ils ont été faits
         public List<int> options = new List<int>();   // ids des étapes choisissables, dans l'ordre des options du vote
         public int myVote = -1;
         public int votedCount;

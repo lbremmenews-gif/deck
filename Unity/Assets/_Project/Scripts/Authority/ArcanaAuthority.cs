@@ -131,12 +131,28 @@ namespace Deck.Authority
             return Split(true, null, -1);
         }
 
+        private static int[] ParsePoints(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return null;
+            string[] parts = s.Split(',');
+            var pts = new System.Collections.Generic.List<int>(parts.Length);
+            foreach (string part in parts)
+                if (int.TryParse(part, out int v)) pts.Add(v); else return null;
+            return pts.Count >= 4 && pts.Count % 2 == 0 ? pts.ToArray() : null;
+        }
+
         private FlowIntent ToFlow(PlayerIntent i)
         {
             int p = i.playerId;
             switch (i.Kind)
             {
-                case IntentKind.Flow: return FlowIntent.Of(p, (FK)i.a, i.b, i.c, i.d);
+                case IntentKind.Flow:
+                    {
+                        FlowIntent fi = FlowIntent.Of(p, (FK)i.a, i.b, i.c, i.d);
+                        // un tracé sur la carte : ses points voyagent dans s1, « x,y,x,y… »
+                        if (fi.Kind == FK.MapDraw) fi.pts = ParsePoints(i.s1);
+                        return fi;
+                    }
                 case IntentKind.PlayCard: return FlowIntent.Of(p, FK.PlayCard, i.a, i.b, i.c);
                 case IntentKind.EndTurn: return FlowIntent.Of(p, FK.EndTurn);
                 case IntentKind.TakeReward:

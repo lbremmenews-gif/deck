@@ -162,6 +162,7 @@ namespace Deck.Rules.Flow
         private void BuildMap()
         {
             Nodes.Clear();
+            _strokes.Clear();
             var kinds = new List<NodeKind>[]
             {
                 new List<NodeKind> { NodeKind.Start },
@@ -826,6 +827,8 @@ namespace Deck.Rules.Flow
         {
             if (!Started || it == null || it.player < 0 || it.player >= N || Phase == FlowPhase.Over) return false;
             if (it.Kind == IntentKind.SecretBuy) return SecretBuy(it.player, it.a);
+            if (it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
+            if (it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             switch (Phase)
             {
                 case FlowPhase.Map: return it.Kind == IntentKind.VotePath && VotePath(it.player, it.a);
@@ -836,6 +839,47 @@ namespace Deck.Rules.Flow
                 case FlowPhase.Tribunal: return TribunalIntent(it);
             }
             return false;
+        }
+
+        // ================= Tracés sur la carte =================
+        // Chaque joueur dessine à sa couleur sur la carte du chapitre pour proposer un chemin. Rien que du dessin :
+        // aucun effet sur les règles, visible de tous, effacé au chapitre suivant.
+
+        public const int MaxStrokesPerPlayer = 8, MaxStrokePoints = 40;
+        private sealed class Stroke { public int Player; public int[] Pts; }
+        private readonly List<Stroke> _strokes = new List<Stroke>();
+
+        private bool MapDraw(int p, int[] pts)
+        {
+            if (pts == null || pts.Length < 4) return false;
+            int n = pts.Length / 2, keep = Math.Min(n, MaxStrokePoints);
+            var o = new int[keep * 2];
+            for (int i = 0; i < keep; i++)
+            {
+                int k = keep == 1 ? 0 : (int)Math.Round(i * (n - 1) / (double)(keep - 1));   // trop de points : on en garde à pas régulier, les deux bouts compris
+                o[i * 2] = Math.Max(0, Math.Min(1920, pts[k * 2]));
+                o[i * 2 + 1] = Math.Max(0, Math.Min(1080, pts[k * 2 + 1]));
+            }
+            _strokes.Add(new Stroke { Player = p, Pts = o });
+            while (_strokes.Count(s => s.Player == p) > MaxStrokesPerPlayer) _strokes.Remove(_strokes.First(s => s.Player == p));
+            return true;
+        }
+
+        private bool MapErase(int p, bool lastOnly)
+        {
+            if (!_strokes.Any(s => s.Player == p)) return false;
+            if (lastOnly) _strokes.Remove(_strokes.Last(s => s.Player == p));
+            else _strokes.RemoveAll(s => s.Player == p);
+            return true;
+        }
+
+        /// Où se pose une étape sur la carte v2 (repère 1920 × 1080) : on monte du départ, en bas, au gardien, en haut.
+        private static void NodeXY(MapNode n, out float x, out float y)
+        {
+            if (n.Kind == NodeKind.Secret) { x = 1440f; y = 250f; return; }
+            int k = Rows[n.Column].Length, j = Math.Max(0, Array.IndexOf(Rows[n.Column], n.Row));
+            x = 850f + (j - (k - 1) * 0.5f) * 280f + (n.Column % 2 == 1 ? 26f : -18f);
+            y = 990f - 158f * n.Column - (n.Column == Rows.Length - 1 ? 14f : 0f);
         }
 
         private bool SecretBuy(int p, int index)
@@ -1026,15 +1070,18 @@ namespace Deck.Rules.Flow
             {
                 if (n.Hidden) continue;
                 bool pick = Phase == FlowPhase.Map && _pathOptions.Contains(n.Id);
+                NodeXY(n, out float nx, out float ny);
                 var nv = new NodeV
                 {
                     id = n.Id, column = n.Column, row = n.Row, kind = (int)n.Kind, label = NodeLabel(n),
-                    x = n.Kind == NodeKind.Secret ? 1668f : 220f + n.Column * 296f, y = n.Kind == NodeKind.Secret ? 876f : n.Row + 20f,
+                    x = nx, y = ny,
                     state = n.Id == Current ? 2 : pick ? 3 : n.Visited ? 1 : 0
                 };
                 nv.next.AddRange(n.Next.Where(id => !Nodes[id].Hidden));
                 v.map.nodes.Add(nv);
             }
+            foreach (Stroke st in _strokes)
+                v.map.strokes.Add(new StrokeV { player = st.Player, classId = Run.Party[st.Player].ClassId, pts = new List<int>(st.Pts) });
             MapNode sn = _secretNode >= 0 && _secretNode < Nodes.Count ? Nodes[_secretNode] : null;
             v.map.secretRevealed = sn != null && !sn.Hidden;
             v.map.secretName = v.map.secretRevealed ? Chapter.SecretName : "";
