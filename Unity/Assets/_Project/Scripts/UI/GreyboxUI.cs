@@ -150,7 +150,7 @@ namespace Deck.UI
             int seat = view != null ? view.playerId : -1;
             if (seat == _lastLogSeat && _lastLogCount >= 0 && _log.Count > _lastLogCount && Application.isPlaying)
                 foreach (EventLine l in _log.Skip(_lastLogCount))
-                    if (l.kind == "CardPlayed") PlayVfxFor(l.text);
+                    TriggerFrom(l);
             _lastLogSeat = seat;
             _lastLogCount = _log.Count;
         }
@@ -159,22 +159,88 @@ namespace Deck.UI
         public void MarkRevealSeen(int playerId) { _revealSeen.Add(playerId); Redraw(); }
 
         /// <summary>Retire les effets en cours.</summary>
-        public void ClearVfx() { if (_fxLayer != null) UiKit.Clear(_fxLayer); }
+        public void ClearVfx()
+        {
+            if (_fxLayer != null) UiKit.Clear(_fxLayer);
+            foreach (GameObject g in _fxBacks) if (g != null) { if (Application.isPlaying) Destroy(g); else DestroyImmediate(g); }
+            _fxBacks.Clear();
+        }
 
         /// <summary>Montre ou cache le canevas de jeu (le fond papier reste).</summary>
         public void SetVisible(bool visible) { if (_root != null) _root.gameObject.SetActive(visible); }
 
         // ------------------------------------------------------------ effets de pouvoir
 
-        private void PlayVfxFor(string playedLine)
+        /// <summary>Un héros joue une carte : sa carte s'anime et l'effet de sa classe part, calé sur le coup. Un ennemi frappe : sa carte s'anime.</summary>
+        private void TriggerFrom(EventLine l)
         {
-            int cut = playedLine.IndexOf(" joue ", StringComparison.Ordinal);
-            if (cut <= 0) return;
-            string hero = playedLine.Substring(0, cut);
-            ShowVfx(hero, -1f);
+            if (l.kind == "CardPlayed")
+            {
+                int cut = l.text.IndexOf(" joue ", StringComparison.Ordinal);
+                if (cut <= 0) return;
+                string hero = l.text.Substring(0, cut);
+                StartAttack(hero, 0f);
+                ShowVfx(hero, -1f);
+            }
+            else if (l.kind == "Damaged" && _view != null)
+            {
+                int cut = l.text.IndexOf(" inflige ", StringComparison.Ordinal);
+                if (cut <= 0) return;
+                string who = l.text.Substring(0, cut);
+                if (_view.monsters.Any(m => m.name == who)) StartAttack("m:" + who, 0f);
+            }
         }
 
-        /// <summary>Lance l'effet de la classe sur la carte du héros nommé ; un temps fixe (≥ 0) fige l'effet (captures).</summary>
+        // ------------------------------------------------------------ cartes animées (planches)
+
+        private sealed class CardAnim { public Material Mat; public float AttackStart = -1f; public int Offset; }
+        private readonly Dictionary<string, CardAnim> _anims = new Dictionary<string, CardAnim>();
+        private static float AnimClock => Time.realtimeSinceStartup;
+
+        /// <summary>Lance l'action d'une carte (héros : son nom ; ennemi : « m: » + nom). « depuis » recule le départ (captures).</summary>
+        public void StartAttack(string key, float elapsed)
+        {
+            if (!_anims.TryGetValue(key, out CardAnim a)) return;
+            if (elapsed <= 0f && a.AttackStart >= 0f && AnimClock - a.AttackStart < 0.8f) return; // déjà en plein coup
+            a.AttackStart = AnimClock - Mathf.Max(elapsed, 0f);
+            TickAnimations();
+        }
+
+        /// <summary>Avance toutes les cartes animées d'après l'horloge (pas de 1/12 s).</summary>
+        public void TickAnimations()
+        {
+            float now = AnimClock;
+            foreach (CardAnim a in _anims.Values)
+                if (a.Mat != null) a.Mat.SetFloat("_Frame", Deck.Vfx.CardFlipbook.FrameAt(now, a.AttackStart, a.Offset));
+        }
+
+        private void Update() => TickAnimations();
+
+        private Material AnimMaterial(string key, Texture2D flip)
+        {
+            if (!_anims.TryGetValue(key, out CardAnim a))
+            {
+                a = new CardAnim { Offset = Mathf.Abs(key.GetHashCode()) % Deck.Vfx.CardFlipbook.IdleFrames };
+                _anims[key] = a;
+            }
+            if (a.Mat == null || a.Mat.mainTexture != flip)
+            {
+                a.Mat = new Material(_art.cardInk) { mainTexture = flip };
+                a.Mat.SetFloat("_Cols", Deck.Vfx.CardFlipbook.Columns);
+                a.Mat.SetFloat("_Rows", Deck.Vfx.CardFlipbook.Rows);
+            }
+            return a.Mat;
+        }
+
+        /// <summary>Décalage entre le début de l'action d'une carte et le temps de l'effet : le coup de l'effet (vers 0,9 s) tombe sur l'image 20 de la planche.</summary>
+        public static float VfxLead => 0.9f - Deck.Vfx.CardFlipbook.HitTime;
+
+        private readonly List<GameObject> _fxBacks = new List<GameObject>();
+
+        /// <summary>
+        /// Lance l'effet de la classe sur la carte du héros nommé ; un temps fixe (≥ 0) fige l'effet (captures).
+        /// Deux couches : l'encre (tache, éclaboussures) derrière la rangée de cartes, le trait (anneau, griffes…) par-dessus.
+        /// </summary>
         public void ShowVfx(string heroName, float fixedTime)
         {
             if (_art == null || _art.vfx == null || !_heroTiles.TryGetValue(heroName, out RectTransform tile) || tile == null) return;
@@ -182,38 +248,61 @@ namespace Deck.UI
             if (kind < 0) return;
             Canvas.ForceUpdateCanvases();
             const float extent = 1.5f;
-            RectTransform fx = UiKit.Rect("Effet " + heroName, _fxLayer);
-            var img = fx.gameObject.AddComponent<UnityEngine.UI.RawImage>();
-            img.raycastTarget = false;
-            var mat = new Material(_art.vfx);
-            mat.SetFloat("_Effect", kind);
-            mat.SetFloat("_Layer", 1f);
-            mat.SetFloat("_Extent", extent);
-            mat.SetFloat("_Seed", UnityEngine.Random.value * 10f);
-            mat.SetFloat("_T", Mathf.Max(fixedTime, 0f));
-            img.material = mat;
+            float seed = UnityEngine.Random.value * 10f;
             // Le repère de l'effet est [-1, 1] ; la carte y occupe 0,8 de large. Le carré déborde de 1,5 pour les bords.
             float side = tile.rect.width / 0.4f * 0.5f * extent;
-            fx.anchorMin = fx.anchorMax = new Vector2(0.5f, 0.5f);
-            fx.sizeDelta = new Vector2(side, side);
-            fx.position = tile.TransformPoint(tile.rect.center);
-            if (fixedTime < 0f && Application.isPlaying) StartCoroutine(AnimateVfx(fx.gameObject, mat));
+            Vector3 center = tile.TransformPoint(tile.rect.center);
+
+            Material Layer(Transform parent, float layer, out GameObject go)
+            {
+                RectTransform fx = UiKit.Rect((layer < 0.5f ? "Encre " : "Effet ") + heroName, parent);
+                fx.gameObject.AddComponent<UnityEngine.UI.LayoutElement>().ignoreLayout = true;
+                var img = fx.gameObject.AddComponent<UnityEngine.UI.RawImage>();
+                img.raycastTarget = false;
+                var mat = new Material(_art.vfx);
+                mat.SetFloat("_Effect", kind);
+                mat.SetFloat("_Layer", layer);
+                mat.SetFloat("_Extent", extent);
+                mat.SetFloat("_Seed", seed);
+                mat.SetFloat("_T", Mathf.Max(fixedTime, 0f));
+                img.material = mat;
+                fx.anchorMin = fx.anchorMax = new Vector2(0.5f, 0.5f);
+                fx.sizeDelta = new Vector2(side, side);
+                fx.position = center;
+                go = fx.gameObject;
+                return mat;
+            }
+
+            Material front = Layer(_fxLayer, 1f, out GameObject frontGo);
+            Material back = null;
+            GameObject backGo = null;
+            Transform row = tile.parent != null ? tile.parent.parent : null; // image → carte → rangée des héros
+            if (row != null)
+            {
+                back = Layer(row, 0f, out backGo);
+                backGo.transform.SetAsFirstSibling();
+                _fxBacks.Add(backGo);
+            }
+            if (fixedTime < 0f && Application.isPlaying) StartCoroutine(AnimateVfx(frontGo, front, backGo, back));
         }
 
-        private System.Collections.IEnumerator AnimateVfx(GameObject go, Material mat)
+        private System.Collections.IEnumerator AnimateVfx(GameObject go, Material mat, GameObject backGo, Material back)
         {
-            for (float t = 0f; t < 3.6f && go != null; t += Time.deltaTime)
+            for (float t = VfxLead; t < 3.6f && (go != null || backGo != null); t += Time.deltaTime)
             {
                 mat.SetFloat("_T", t);
+                if (back != null) back.SetFloat("_T", t);
                 yield return null;
             }
             if (go != null) Destroy(go);
+            if (backGo != null) Destroy(backGo);
             Destroy(mat);
+            if (back != null) Destroy(back);
         }
 
         // ------------------------------------------------------------ cartes (héros et ennemis)
 
-        private RectTransform CardTile(Transform parent, Texture2D tex, string caption, bool highlight, bool dead, float width)
+        private RectTransform CardTile(Transform parent, Texture2D tex, string caption, bool highlight, bool dead, float width, string animKey = null)
         {
             RectTransform tile = UiKit.Rect("Carte", parent);
             UiKit.Column(tile, 2, 0).childAlignment = TextAnchor.UpperCenter;
@@ -229,9 +318,18 @@ namespace Deck.UI
             if (tex != null)
             {
                 var img = pic.gameObject.AddComponent<UnityEngine.UI.RawImage>();
-                img.texture = tex;
                 img.raycastTarget = false;
-                if (_art != null && _art.cardInk != null && !dead) img.material = _art.cardInk;
+                Texture2D flip = _art != null && animKey != null && !dead ? _art.FlipFor(tex) : null;
+                if (flip != null && _art.cardInk != null)
+                {
+                    img.texture = flip;
+                    img.material = AnimMaterial(animKey, flip);
+                }
+                else
+                {
+                    img.texture = tex;
+                    if (_art != null && _art.cardInk != null && !dead) img.material = _art.cardInk;
+                }
                 if (dead) img.color = new Color(0.55f, 0.52f, 0.48f, 0.6f);
             }
             else
@@ -357,7 +455,7 @@ namespace Deck.UI
                 foreach (UnitView h in v.heroes)
                 {
                     Texture2D tex = _art != null ? _art.HeroCard(h.name, out _) : null;
-                    _heroTiles[h.name] = CardTile(heroRow, tex, UnitCaption(h), h.playerId == v.playerId, !h.alive, 118);
+                    _heroTiles[h.name] = CardTile(heroRow, tex, UnitCaption(h), h.playerId == v.playerId, !h.alive, 118, h.name);
                 }
             }
             else
@@ -365,7 +463,7 @@ namespace Deck.UI
                 foreach (SeatView s in v.seats)
                 {
                     Texture2D tex = _art != null ? _art.HeroCard(s.className, out _) : null;
-                    _heroTiles[s.className] = CardTile(heroRow, tex, "<b>" + s.className + "</b>" + (s.repenti ? "\n<color=#4f7d55>repenti</color>" : ""), s.playerId == v.playerId, false, 118);
+                    _heroTiles[s.className] = CardTile(heroRow, tex, "<b>" + s.className + "</b>" + (s.repenti ? "\n<color=#4f7d55>repenti</color>" : ""), s.playerId == v.playerId, false, 118, s.className);
                 }
             }
 
@@ -383,7 +481,7 @@ namespace Deck.UI
                 bool boss = m.name.Contains("Melchis") || m.name.Contains("Gardien");
                 Texture2D tex = _art != null ? _art.EnemyCard(m.id, m.name, boss) : null;
                 string cap = UnitCaption(m) + (m.intent.Length > 0 ? "\n<color=#c2412b>→ " + m.intent + "</color>" : "");
-                CardTile(enemyRow, tex, cap, false, !m.alive, v.monsters.Count > 3 ? 104 : 140);
+                CardTile(enemyRow, tex, cap, false, !m.alive, v.monsters.Count > 3 ? 104 : 140, "m:" + m.name);
             }
         }
 

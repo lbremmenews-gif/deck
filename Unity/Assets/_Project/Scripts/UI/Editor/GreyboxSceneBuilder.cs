@@ -60,6 +60,9 @@ namespace Deck.UI.Editor
             art.rat = T("rat"); art.crapaud = T("crapaud"); art.hibou = T("hibou"); art.serpent = T("serpent");
             art.gabriel = T("gabriel"); art.roue = T("roue"); art.seraphin = T("seraphin"); art.cherubin = T("cherubin");
             art.melchisedech = T("melchisedech"); art.possede = T("possede");
+            art.flips = new[] { "rat", "crapaud", "hibou", "serpent", "gabriel", "roue", "seraphin", "cherubin", "melchisedech", "possede" }
+                .Select(n => AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/Art/Cards/flip_" + n + ".png")).Where(t => t != null).ToArray();
+            if (art.flips.Length < 10) Debug.LogWarning("Planches d'animation manquantes : " + art.flips.Length + "/10.");
             if (art.paper == null || art.vfx == null || art.possede == null || art.rat == null) Debug.LogWarning("Certaines images ou matériaux de la DA sont introuvables.");
             return art;
         }
@@ -105,7 +108,13 @@ namespace Deck.UI.Editor
             Render(controller.uiCamera, "../ArtDirection/greybox/traitre_revelation.png");
             controller.Ui.MarkRevealSeen(traitor);
             int loyal = auth.Players.First(p => p != traitor);
-            controller.Ui.ShowVfx(auth.ViewFor(loyal).className, 2.0f);
+            // Image figée d'une action : la carte du héros loyal frappe (0,9 s après le début), l'effet est calé dessus ;
+            // la première carte ennemie est en pleine attaque.
+            string loyalHero = auth.ViewFor(loyal).className;
+            controller.Ui.StartAttack(loyalHero, 0.9f);
+            PlayerView tv = auth.ViewFor(traitor);
+            if (tv.monsters.Count > 0) controller.Ui.StartAttack("m:" + tv.monsters[0].name, 0.55f);
+            controller.Ui.ShowVfx(loyalHero, 0.9f + GreyboxUI.VfxLead);
             Render(controller.uiCamera, "../ArtDirection/greybox/local_traitre.png");
             controller.Ui.ClearVfx();
             controller.SelectSeat(loyal);

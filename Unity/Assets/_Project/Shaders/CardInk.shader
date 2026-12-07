@@ -9,6 +9,9 @@ Shader "Deck/CardInk"
         _Eat ("Carte rongée", Range(0, 1)) = 0
         _EatGlow ("Couleur du liseré", Color) = (0.35, 0.75, 1, 1)
         _Shadow ("Ombre au fusain", Range(0, 1)) = 0.55
+        _Cols ("Planche : colonnes (1 = image simple)", Float) = 1
+        _Rows ("Planche : lignes", Float) = 1
+        _Frame ("Planche : image (0 = en haut à gauche)", Float) = 0
     }
     SubShader
     {
@@ -34,6 +37,10 @@ Shader "Deck/CardInk"
                 float _Boil;
                 float _Eat;
                 float _Shadow;
+                float4 _MainTex_TexelSize;
+                float _Cols;
+                float _Rows;
+                float _Frame;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
@@ -70,7 +77,20 @@ Shader "Deck/CardInk"
                 float2 cuv = q / hs * 0.5 + 0.5;
                 cuv += (float2(InkNoise(cuv * 22.0 + _InkStep * 37.0), InkNoise(cuv * 22.0 + 50.0 + _InkStep * 37.0)) - 0.5) * _Boil;
                 cuv = clamp(cuv, 0.002, 0.998);
-                float3 cc = InkFromTexture(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, cuv * _MainTex_ST.xy + _MainTex_ST.zw).rgb);
+                float2 tuv = cuv * _MainTex_ST.xy + _MainTex_ST.zw;
+                if (_Cols > 1.5 || _Rows > 1.5)
+                {
+                    // Planche d'animation : l'image 0 est en haut à gauche, lecture ligne par ligne.
+                    float cols = max(_Cols, 1.0), rows = max(_Rows, 1.0);
+                    float f = clamp(floor(_Frame + 0.5), 0.0, cols * rows - 1.0);
+                    float cx = f - cols * floor(f / cols);
+                    float cy = floor(f / cols);
+                    float2 cellMin = float2(cx / cols, 1.0 - (cy + 1.0) / rows);
+                    float2 cellMax = cellMin + float2(1.0 / cols, 1.0 / rows);
+                    float2 inset = 0.5 * _MainTex_TexelSize.xy; // un demi-texel : les images voisines ne bavent pas
+                    tuv = lerp(cellMin + inset, cellMax - inset, cuv);
+                }
+                float3 cc = InkFromTexture(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, tuv).rgb);
                 cc = cc * (0.90 + 0.14 * tooth) - 0.03 * InkHash(i.positionCS.xy + _InkStep * 3.3);
 
                 if (_Eat > 0.0)
