@@ -77,6 +77,7 @@ namespace Deck.Rules.Arcana
             var f = new FoeUnit { Id = FoeIdBase + Foes.Count, Name = def.Name, Def = def, Hp = hp, MaxHp = hp, Force = FoeForceBonus };
             if (def.Unstoppable) f.Armor = GuardianArmor;
             Foes.Add(f);
+            TraitInit(f);
             return f;
         }
 
@@ -154,8 +155,11 @@ namespace Deck.Rules.Arcana
             if (!CheckEnd() && Boss != null && Boss.Unit.Alive) BossBeginAnnounce();
         }
 
+        private static readonly Move Asleep = new Move { Op = MoveOp.Wait };
+
         private void SetIntents()
         {
+            TraitRoundSetup();
             foreach (FoeUnit f in AliveFoes)
             {
                 Foe d = f.Def;
@@ -165,13 +169,14 @@ namespace Deck.Rules.Arcana
                     f.Enraged = true; f.PatternIndex = 0;
                 }
                 List<Move> pat = f.Enraged ? d.EnragePattern : d.Pattern;
-                f.Intent = pat[f.PatternIndex % pat.Count];
-                f.PatternIndex++;
+                if (Is(f, Trait.Sommeil) && !f.Awake) f.Intent = Asleep;
+                else { f.Intent = pat[f.PatternIndex % pat.Count]; f.PatternIndex++; }
                 List<HeroUnit> alive = AliveHeroes.ToList();
-                f.IntentTarget = f.Intent.Op == MoveOp.Attack || f.Intent.Op == MoveOp.Jam
-                    ? (alive.Count > 0 ? alive[Rng.Next(alive.Count)].Id : -1) : -1;
+                f.IntentTarget = Targeted(f.Intent.Op) ? (alive.Count > 0 ? alive[Rng.Next(alive.Count)].Id : -1) : -1;
+                if (f.Intent.Op == MoveOp.Attack && (Is(f, Trait.Preference) || Is(f, Trait.Reflet)) && TraitTarget(f) >= 0) f.IntentTarget = TraitTarget(f);
+                if (f.Intent.Op == MoveOp.Attack && Is(f, Trait.Regard)) f.IntentTarget = -1;
                 string txt = f.Name + " : " + IntentText(f);
-                if (!d.HiddenIntent) Emit(AEvent.IntentSet, actor: f.Id, target: f.IntentTarget, amount: IntentDamage(f), text: txt);
+                if (!IsHidden(f)) Emit(AEvent.IntentSet, actor: f.Id, target: f.IntentTarget, amount: IntentDamage(f), text: txt);
                 else
                 {
                     Emit(AEvent.IntentSet, actor: f.Id, text: f.Name + " cache ses intentions.");
@@ -182,6 +187,9 @@ namespace Deck.Rules.Arcana
             }
         }
 
+        private static bool Targeted(MoveOp op) =>
+            op == MoveOp.Attack || op == MoveOp.Jam || op == MoveOp.Stigma || op == MoveOp.Numb || op == MoveOp.Isolate || op == MoveOp.Spotlight || op == MoveOp.Stamp || op == MoveOp.Erase;
+
         public int IntentDamage(FoeUnit f)
         {
             if (f.Intent == null || !f.Intent.IsAttack) return 0;
@@ -191,7 +199,7 @@ namespace Deck.Rules.Arcana
         private int FoeHit(FoeUnit f, int amount)
         {
             int n = Math.Max(1, Math.Min(4, Heroes.Count));
-            int v = (amount * B.DamageByPlayers[n] / 100 * B.FoeDamagePercent / 100 * (Encounter?.DamagePercent ?? 100) / 100) + f.Force - f.Sap;
+            int v = (amount * B.DamageByPlayers[n] / 100 * B.FoeDamagePercent / 100 * (Encounter?.DamagePercent ?? 100) / 100) + f.Force - f.Sap + TraitHitBonus(f);
             if (f.Weak > 0) v = v * (100 - B.WeakPercent) / 100;
             return Math.Max(0, v);
         }
@@ -203,6 +211,10 @@ namespace Deck.Rules.Arcana
             if (m == null) return "";
             string hits = m.Hits > 1 ? " x" + m.Hits : "";
             string who = Hero(target)?.Name ?? "?";
+            string own = TraitMoveText(f, m, who);
+            if (own != null) return own;
+            if (m.Op == MoveOp.Attack && Is(f, Trait.Regard))
+                return "attaque le premier qui jouera une carte pour " + FoeHit(f, m.Amount) * f.Def.TraitValue / 100 + hits;
             switch (m.Op)
             {
                 case MoveOp.Attack: return "attaque " + who + " pour " + FoeHit(f, m.Amount) + hits;
@@ -298,7 +310,7 @@ namespace Deck.Rules.Arcana
                 case CostRule.PerExhaustAnyone: cost -= ExhaustedByAnyone; break;
                 case CostRule.PerKept: cost -= c.Kept; break;
             }
-            return Math.Max(0, cost);
+            return Math.Max(0, cost + TraitCostDelta(h, c));
         }
 
         public bool CanPlay(int heroId, int handIndex, int targetId = -1)
@@ -337,6 +349,8 @@ namespace Deck.Rules.Arcana
             h.Energy -= cost;
             h.Hand.RemoveAt(handIndex);
             Resolve(h, c, targetId, picked, x, false);
+            // Un héros peut tomber pendant son propre tour (reflet du Pendu, compte de la Vigie) : si plus personne n'a la main, les anges jouent.
+            if (!Over && !h.Alive && Heroes.All(o => o.Ended || !o.Alive)) EndHeroPhase();
             return true;
         }
 

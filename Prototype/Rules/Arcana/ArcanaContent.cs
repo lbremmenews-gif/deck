@@ -323,7 +323,7 @@ namespace Deck.Rules.Arcana
         private static EvFx Ev(EvOp op, int amount = 0, string card = null) => new EvFx { Op = op, Amount = amount, CardId = card };
 
         /// Une rencontre de chapitre : identifiant « ch3_elite », difficulté du chapitre appliquée.
-        private static void Ch(ArcanaCatalog c, int chapter, string slot, string name, params string[] foes)
+        private static Encounter Ch(ArcanaCatalog c, int chapter, string slot, string name, params string[] foes)
         {
             var e = new Encounter
             {
@@ -332,6 +332,7 @@ namespace Deck.Rules.Arcana
             };
             e.Foes.AddRange(foes);
             c.Add(e);
+            return e;
         }
 
         private static Move M(MoveOp op, int amount = 0, int hits = 1) => new Move { Op = op, Amount = amount, Hits = hits };

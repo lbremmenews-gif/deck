@@ -59,7 +59,7 @@ namespace Deck.Rules.Arcana
                 foreach (int t in Targets(k, h, c))
                 {
                     if (!k.CanPlay(h.Id, i, t)) continue;
-                    double s = Score(k, h, c, t, st) - 1.2 * k.CostOf(h, c) + rng.Next(100) / 400.0;
+                    double s = Score(k, h, c, t, st) + (st == BotStyle.Traitre ? 0 : k.TraitAdvice(h, c, t)) - 1.2 * k.CostOf(h, c) + rng.Next(100) / 400.0;
                     if (s > best) { best = s; bi = i; bt = t; }
                 }
             }

@@ -18,7 +18,7 @@ namespace Deck.Sim
             var p = new List<string>();
             for (int ch = 1; ch <= 6; ch++)
             {
-                p.Add("ch" + ch + "_a"); p.Add("ch" + ch + "_b"); p.Add("REPOS"); p.Add("ch" + ch + "_elite"); p.Add("HOTEL");
+                p.Add("ch" + ch + "_a"); p.Add("ch" + ch + "_b"); p.Add("ch" + ch + "_c"); p.Add("REPOS"); p.Add("ch" + ch + "_elite"); p.Add("HOTEL");
                 p.Add(ch == 6 ? "diable" : "ch" + ch + "_boss");
             }
             return p.ToArray();
