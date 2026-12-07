@@ -61,6 +61,7 @@ namespace Deck.UI.Editor
             art.gabriel = T("gabriel"); art.roue = T("roue"); art.seraphin = T("seraphin"); art.cherubin = T("cherubin");
             art.melchisedech = T("melchisedech"); art.possede = T("possede");
             art.possession = Deck.Vfx.Editor.PossessionDemoBuilder.EnsureMaterial();
+            art.angel = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materials/AngeAuxYeux.mat");
             art.possessionTextTraitor = AssetDatabase.LoadAssetAtPath<Texture2D>(Deck.Vfx.Editor.PossessionDemoBuilder.ArtDir + "texte_sort.png");
             art.possessionTextLoyal = AssetDatabase.LoadAssetAtPath<Texture2D>(Deck.Vfx.Editor.PossessionDemoBuilder.ArtDir + "texte_loyal.png");
             CombatArtBuilder.Fill(art);

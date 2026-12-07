@@ -895,6 +895,9 @@ namespace Deck.UI
         /// <summary>Position simulée (captures, tests) : si non nulle, remplace la souris.</summary>
         public Vector2? SimulatedPointer;
 
+        /// <summary>Une cinématique couvre l'écran : la souris ne joue rien dessous.</summary>
+        public bool InputBlocked;
+
         private Vector2 MouseMock()
         {
             if (SimulatedPointer.HasValue) return SimulatedPointer.Value;
@@ -948,6 +951,7 @@ namespace Deck.UI
 
         private void HandleInput()
         {
+            if (InputBlocked) return;
             if (_v == null || _v.phase != "Combat" || _v.over) return;
             var mouse = UnityEngine.InputSystem.Mouse.current;
             var kb = UnityEngine.InputSystem.Keyboard.current;
