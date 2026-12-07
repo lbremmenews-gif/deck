@@ -214,5 +214,9 @@ La table à plusieurs : c'est l'écran du choix du personnage, avec en plus en h
 - **Combat final** : événement `Buffed` avec `vfx = "fez"` (texte prêt) si la table est aidée ; côté possédé, une note `sceau` de plus et deux cartes « La Poignée de Main » (`CardV.flavor` porte sa ligne d'ambiance).
 - Outils : `node outils/flipbooks.js <Art/Cards> fez` (planches des porteurs), `node evtsheet.js <contact.jpg> <Art/Cards>` (toutes les cartes d'événements), `node menukit.js <Art/UI> <Art/Decors>` (la pièce), `node mockshot2.js <sortie.png> fez2` (la maquette), `node outils/one.js <sortie.png> <nom,nom…> [t]` (une ou plusieurs cartes côte à côte).
 
+### « Tu es possédé » (7 décembre, 19 h 05)
+
+Maquette `ArtDirection/interface-v2/possession.png` (`node mockshot2.js <sortie.png> possession2`). Même construction que l'événement, sur la scène assombrie à 90 % : la carte du Possédé à gauche (largeur 500, à 340 × 170), à droite un ruban rouge « LE SORT EST TOMBÉ SUR TOI » (930..1690 × 150..242), la phrase en crème 32 px, un filet, trois lignes avec un petit dessin (œil, crâne, couronne) à partir de y 520 tous les 84 px, une note en gris clair à y 800, et la languette verte « j'accepte » au bord droit (y 950, libellé en crème). Pas de barre du haut.
+
 ### Cartes par classe
 Les cadres `carte_cadre_<classe>` sont redessinés (mêmes zones, donc rien à changer dans le code) : planche `ArtDirection/cartes-de-classe/cadres_par_classe.png`.

@@ -1070,6 +1070,22 @@
       text(ctx, 'En cas d\'égalité, le sort décide.', 1310, 800, 20, { plain: 1, color: '#6f6559' });
     }
   };
+  // « Tu es possédé » : même construction que l'événement, sur la scène assombrie. La carte du Possédé à gauche, le texte à droite, la languette verte pour accepter.
+  window.drawPossessedMock = function (ctx, paperImg) {
+    const r = K.rnd(991);
+    window.drawTitleMock2 && titleScene(ctx, 0, { bare: true });
+    veil(ctx, 0.9);
+    putCard(ctx, 'possede', 340, 170, 500, -0.015);
+    K.shape(ctx, r, [[930, 150], [1690, 150], [1664, 196], [1690, 242], [930, 242], [956, 196]], RED, 6);
+    text(ctx, 'LE SORT EST TOMBÉ SUR TOI', 1310, 197, 32, { color: CREAM, spacing: 4 });
+    ['Tu es prêtre pour toujours,', 'selon l\'ordre de Melchisédech.'].forEach((l, i) => text(ctx, l, 1310, 330 + i * 46, 32, { plain: 1, color: CREAM }));
+    K.line(ctx, r, [[1110, 440], [1510, 440]], 3, '#6f6559', 0.6);
+    [['oeil', 'Personne d\'autre ne le sait.'], ['crane', 'Fais tomber la table sans te faire prendre au tribunal.'], ['couronne', 'Au combat final, c\'est toi qui tiendras Melchisédech.']].forEach((l, i) => {
+      glyph(ctx, l[0], 970, 520 + i * 84, 0.5, 993 + i); text(ctx, l[1], 1012, 521 + i * 84, 25, { plain: 1, color: CREAM, align: 'left' });
+    });
+    text(ctx, 'Ton onglet secret s\'ouvre en haut à droite : la Dîme, ta boutique, tes voix.', 1310, 800, 21, { plain: 1, color: '#b8ad94' });
+    edgeTab(ctx, r, 1, 950, GREEN, 'coche'); text(ctx, 'j\'accepte', 1846, 1027, 20, { plain: 1, color: CREAM });
+  };
   // Carole Hotel : une scène, comme un combat sans ennemis. On clique sur la Taupe (amélioration) ou sur le Colporteur (comptoir) ; la flèche du bord droit repart.
   const DECK2 = [
     { cls: 'rat', cost: 1, title: 'Pickpocket', type: 'Attaque', glyph: 'main', text: '6 dégâts.' }, { cls: 'rat', cost: 1, title: 'Pickpocket', type: 'Attaque', glyph: 'main', text: '6 dégâts.' },
