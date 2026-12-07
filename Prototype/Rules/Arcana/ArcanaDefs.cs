@@ -333,7 +333,7 @@ namespace Deck.Rules.Arcana
         public int CrownArmor = 25;
         /// Difficulté par chapitre (index 1 à 6) : les héros grossissent, les anges aussi.
         public int[] ChapterHp = { 100, 85, 104, 124, 142, 158, 172 };
-        public int[] ChapterDamage = { 100, 85, 87, 89, 91, 93, 95 };
+        public int[] ChapterDamage = { 100, 84, 85, 86, 86, 86, 86 };
         /// Melchisédech tenu par le possédé, au bout des six chapitres : sa difficulté propre.
         public int FinalLongHpPercent = 108;
         public int FinalLongDamagePercent = 100;
