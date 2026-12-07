@@ -156,12 +156,27 @@ namespace Deck.Sim
 
         private static void Cards(ArcanaCatalog cat)
         {
+            string R(Rarity r) => r == Rarity.Depart ? "Geste" : r == Rarity.Commune ? "Commune" : r == Rarity.Rare ? "Rare" : r == Rarity.Legendaire ? "Légendaire" : "Jeton";
+            void Table(IEnumerable<ArcanaCard> cards)
+            {
+                Console.WriteLine("| Carte | Coût | Type | Rareté | Effet | Améliorée |");
+                Console.WriteLine("|---|---|---|---|---|---|");
+                foreach (ArcanaCard d in cards.OrderBy(d => d.Rarity))
+                {
+                    string up = d.UpCost ? "Coûte 1 de moins." : ArcanaText.Describe(cat, d, true);
+                    if (up == ArcanaText.Describe(cat, d)) up = "—";
+                    string tag = d.Accord ? " 🤝" : d.Louche ? " 🕳" : "";
+                    Console.WriteLine("| " + d.Name + tag + " | " + (d.CostX ? "X" : d.Cost.ToString()) + " | " + d.Kind + " | " + R(d.Rarity) + " | " + ArcanaText.Describe(cat, d) + " | " + up + " |");
+                }
+                Console.WriteLine();
+            }
             foreach (HeroClass h in cat.Classes.Values)
             {
-                Console.WriteLine("## " + h.Name + " : " + h.Mechanic);
-                foreach (ArcanaCard d in cat.Cards.Values.Where(d => d.ClassId == h.Id).OrderBy(d => d.Rarity))
-                    Console.WriteLine("| " + d.Name + " | " + (d.CostX ? "X" : d.Cost.ToString()) + " | " + d.Kind + " | " + d.Rarity + " | " + ArcanaText.Describe(cat, d) + " | " + ArcanaText.Describe(cat, d, true) + (d.UpCost ? " (coûte 1 de moins)" : "") + " |");
+                Console.WriteLine("### " + h.Name + " : " + h.Mechanic);
+                Table(cat.Cards.Values.Where(d => d.ClassId == h.Id));
             }
+            Console.WriteLine("### Accord");
+            Table(cat.Cards.Values.Where(d => d.ClassId == ArcanaContent.Neutre));
         }
 
         // ---------- Export pour la démo navigateur ----------

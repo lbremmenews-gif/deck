@@ -59,11 +59,13 @@ dotnet run --project Sim -- partie 4 500
 dotnet run --project Sim -- combat 4 500
 ```
 
-## Nouveau combat : `Rules/Arcana/`
+## Combat à deck : `Rules/Arcana/`
 
-Le combat à 4 cartes fixes, pouvoirs à recharge, passifs, Présages, Grand Arcane, greffes de boutique et voix du possédé est dans `Rules/Arcana/` (namespace `Deck.Rules.Arcana`). Il est indépendant de l'ancien `Combat` et n'est pas encore branché dans `Run`. Design : `Docs/COMBAT.md`. Effets visuels : `Docs/VFX.md`. Démo navigateur : `Docs/demo/index.html` (reconstruite par `python3 Docs/demo/build.py arcana.json` à partir de `dotnet run --project Sim -- arcanes json > arcana.json`).
+Le combat façon Slay the Spire (pioche, main, défausse, énergie) est dans `Rules/Arcana/` (namespace `Deck.Rules.Arcana`) : 4 classes de 26 cartes, Présages et Grand Arcane, cartes d'Accord, cartes louches, Voix du possédé, votes d'événements (`VoteSession`), tribunal (`Tribunal`) et entre-combats (`ArcanaRun`). Il est indépendant de l'ancien `Combat` et n'est pas encore branché dans `Run`. Design : `Docs/COMBAT.md`. Effets visuels : `Docs/VFX.md`.
 
 ```
-dotnet run --project Sim -- arcanes tout 2000
-dotnet run --project Sim -- arcanes exemple 3 lune
+dotnet run --project Sim -- arcanes tout 1000     # campagnes de bots, équilibrage
+dotnet run --project Sim -- arcanes exemple 11    # un combat raconté
+dotnet run --project Sim -- arcanes cartes        # toutes les cartes en tableau
+dotnet run --project Sim -- arcanes json          # export pour la démo navigateur
 ```

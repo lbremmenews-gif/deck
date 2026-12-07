@@ -1,72 +1,79 @@
-# Melchisédech : effets visuels des pouvoirs
+# Melchisedec : les effets visuels du combat à deck
 
-Chaque `ArcanaEvent` du moteur porte une clé `Vfx`. Ce document dit quoi montrer pour chaque clé. La démo `Docs/demo/index.html` en est la maquette animée : les shaders GLSL sont dans `Docs/demo/shaders.js` (un seul fragment shader, 10 effets) et se portent presque tels quels en HLSL pour URP 2D (un quad plein écran en `Blend One OneMinusSrcAlpha`, ou un quad par effet).
+Version du 7 décembre 2026. Remplace la liste de l'ancien système.
 
-## Principes
+Deux registres, décidés par Loïc : les **cartes** sont en tarot minimaliste (gros trait noir tremblé, aplats, papier crème) ; les **effets et animations** sont à l'encre et au fusain, sur papier, avec une animation saccadée à 8 images par seconde.
 
-1. **Tout est encre, fusain et papier.** Pas de particules lumineuses génériques. Un effet est une tache, un trait, une hachure ou un aplat de couleur du Tarot (bleu Épée `#294d85`, rouge Bâton `#c43a1c`, vert Coupe `#2a7f66`, or Denier `#d19a12`, violet des Voix `#4b1f6e`, encre `#15120f`, papier `#e7dcc4`).
-2. **Le trait tremble à 8 images par seconde.** Les silhouettes, les bords de taches et le bruit du papier sont recalculés 8 fois par seconde (`floor(time * 8) / 8`), jamais en continu. C'est ce qui donne l'animation saccadée assumée.
-3. **Trois niveaux d'intensité.** Petit (pose d'un Présage, 0,2 s, local), moyen (coup, réaction, 0,5 s, secousse légère), grand (Grand Arcane, voix, mort d'un boss : plein écran, arrêt sur image, secousse forte).
-4. **Chaque couleur dit qui a agi.** Un coup du Crapaud est une entaille blanche bordée d'encre, du Serpent une flamme, du Hibou un rayon, du Rat une pluie de pièces. On sait qui a frappé sans lire le journal, sauf pour la carte anonyme du Rat, volontairement neutre.
-5. **Le sabotage a son propre langage.** Violet, sans source, avec un œil qui s'ouvre une fraction de seconde. Le même effet exactement pour le possédé et pour la Voix sans Bouche.
+## 1. Comment le moteur demande un effet
 
-## Fond et écran
+Chaque événement du combat porte une clé `Vfx`.
 
-| Élément | Recette |
-| --- | --- |
-| Papier | Couleur papier × bruit fibreux (fbm étiré 1:30) + grain par pixel rafraîchi à 8 i/s. Taches d'humidité en fbm basse fréquence. |
-| Bords | Lavis d'encre qui avance depuis les bords (fbm animé lentement × distance au centre), plus hachures diagonales au fusain dans la zone de transition. |
-| `uDark` | Monte à 1 quand une voix frappe, redescend en 1 s : le lavis devient violet et gagne vers le centre. |
-| `uPulse` | Monte sur une réaction (0,5) et sur un Grand Arcane (1,6) : le centre du papier s'éclaire en or. |
-| Secousse | Translation + rotation de la caméra, 0,45 s (coup reçu par un héros) ou 0,9 s (Grand Arcane, héros à terre). |
-| Arrêt sur image | 0,9 s de pause du jeu au Grand Arcane, 0,08 s sur tout coup de 25 dégâts et plus. |
+- Pour une carte jouée (`CardPlayed`) et pour les dégâts qu'elle fait, la clé est **l'identifiant de la carte** (`langue`, `babiole`, `bucher`…). L'affichage retrouve la famille de l'effet avec le plan de jeu de la carte (`Archetype`) et son type (`Kind`), donnés par le catalogue. Une carte peut ensuite recevoir son effet sur mesure sans toucher aux règles.
+- Pour un effet de règle, la clé est fixe (liste en section 3).
 
-## Effets par clé
+## 2. Les familles d'effets des cartes
 
-| Clé `Vfx` | Quand | Effet |
-| --- | --- | --- |
-| `hit` | Coup d'un héros | Selon la classe de l'auteur. **Crapaud** : entaille (type 4), un trait blanc qui balaie en diagonale en 0,15 s, bordé d'encre irrégulière, avec projection de gouttes. **Serpent** : flamme (type 1). **Hibou** : rayons (type 3). **Rat** : pièces (type 2). À 12 dégâts et plus, ajouter une tache d'encre (type 0) derrière. Le monstre recule de 5 px et tourne de 2°. Chiffre de dégât qui saute, en rouge, plus gros à partir de 30. |
-| `suit_epee` | Entaille posée | Petite entaille (type 4, échelle 0,7). Le quartier Épée de la roue grossit puis revient. |
-| `suit_baton` | Brûlure posée | Petite flamme (type 1) : fbm qui monte, cœur jaune, bord rouge, liseré d'encre carbonisée, braises. |
-| `suit_coupe` | Aveu posé | Rayons verts et blancs (type 3) : 7 rayons fins qui tournent lentement, halo. |
-| `suit_denier` | Dette posée | Deux anneaux d'or qui s'élargissent et 7 pièces qui tournent sur elles-mêmes en retombant (type 2). |
-| `burn` | Brûlure de fin de tour, Combustion | Flamme (type 1), échelle selon les dégâts. |
-| `forge` | Réaction Épée + Bâton | Flamme + bandeau « Forge » rouge au-dessus du monstre. Le papier pulse. |
-| `contagion` | Réaction Bâton + Denier | Une flamme part du monstre vers chacun des autres. |
-| `encens` | Réaction Bâton + Coupe | Rayons (type 3) sur le monstre, puis soin sur chaque héros. |
-| `sacrement` | Réaction Épée + Coupe | Anneau hachuré (type 6) sur chaque héros. |
-| `rancon`, `simonie` | Réactions avec Denier | Pièces (type 2). |
-| `tierce` | Trois Présages | Tache d'encre (type 0) large, bandeau « Tierce ». |
-| `grand_arcane` | Les quatre Présages alignés | **Le grand moment.** 1) Éclair blanc plein écran, 0,2 s. 2) Depuis le monstre, un soleil de Tarot : 16 rayons en aplats qui tournent, partagés en quatre quarts aux couleurs des quatre enseignes, qui s'étendent à tout l'écran en 0,5 s. 3) Deux ondes de choc en trait d'encre. 4) Un tampon « GRAND ARCANE » qui s'abat de travers au centre (échelle 3 vers 1 en 0,2 s, bordure double). 5) Arrêt sur image 0,9 s, secousse forte. 6) Quatre impacts, un par enseigne, sur le monstre, puis le chiffre de dégâts en très gros. 7) Les autres monstres reçoivent une tache d'encre (`grand_arcane_splash`). Son : quatre notes, une par enseigne, puis un accord. |
-| `debt` | Le Mat, Encaissement | Pluie de pièces large (type 2, échelle 1,8), bandeau « Encaissé : N ». |
-| `crush` | Écrasement, Alambic | Tache d'encre (type 0) écrasée verticalement. |
-| `armor` | Armure gagnée | Anneau fin au trait de fusain avec hachures à l'intérieur (type 6), chiffre bleu. |
-| `taunt` | Provocation | Même anneau, plus large, autour du Crapaud. Les étiquettes d'intention des monstres se tournent vers lui. |
-| `heal` | Soin | Rayons (type 3) et chiffre vert. |
-| `ward`, `ward_save` | Le Pape, sauvetage | Rayons très larges sur tout le groupe. Au sauvetage : bandeau « Sauvé ! » et ralenti de 0,3 s. C'est un moment à clipper. |
-| `stun` | Regard Hypnotique | Spirale violette (type 8) qui tourne sur le monstre, puis une spirale au trait reste dessinée au-dessus de sa tête tant qu'il est sonné. |
-| `weak` | Affaiblissement | Le monstre se désature et son étiquette d'intention affiche le nouveau chiffre. |
-| `swap` | Bonneteau | Les deux étiquettes d'intention se croisent en arc, pièces, bandeau « Bonneteau ! ». |
-| `empower`, `haste`, `cleanse`, `second_wind`, `graft` | Bonus, recharge, purification, greffe | Étoile à quatre branches dorée (type 9), courte. Pour `graft` : la greffe vient se coudre sur la carte avec un point de fil noir. |
-| `murmure`, `grippe`, `dissonance`, `malefice`, `fauxpas`, `purge` | Voix du possédé ou d'un monstre | Fumée violette en volutes (type 5) qui se referme sur la cible pendant 1,3 s, un œil clair qui s'ouvre et cligne au centre, tout l'écran s'assombrit (`uDark`). Bandeau violet « Une voix… ». Aucune ligne ne relie l'effet à un héros. |
-| `devour`, `purify` | Greffes pièges qui mangent les Présages | Tache d'encre qui avale les quartiers de la roue un par un. Ligne violette dans le journal : c'est un indice public. |
-| `foe_hit`, `foe_hit_all` | Coup d'un monstre | Grosse tache d'encre sur le héros, secousse, chiffre rouge. |
-| `death` | Mort d'un monstre | Deux taches d'encre, la silhouette se dissout (flou + chute de 20 px + plumes). |
-| `downed` | Héros à terre | Portrait désaturé, secousse forte, silence d'une demi-seconde. |
-| `shop` | Le Colporteur | Les cartes des joueurs se soulèvent, un panneau papier descend. |
+Une famille par plan de jeu. Douze familles suffisent pour 112 cartes ; les légendaires ont en plus leur effet à elles (section 4).
 
-## Dessin des personnages
+| Classe | Plan de jeu (`Archetype`) | Effet | Couleur |
+|---|---|---|---|
+| Crapaud | `carapace` | Des plaques d'encre épaisse se posent en écailles autour du héros, une par tranche de 5 d'Armure. Quand il frappe avec, les plaques partent d'un bloc vers la cible et le papier se gondole sous le choc. | bleu cobalt |
+| Crapaud | `entaille` | Un trait de plume rapide en travers de la cible, qui reste comme une rature. Chaque Entaille ajoute une rature ; chaque coup suivant les fait saigner d'encre rouge. | vermillon |
+| Crapaud | `riposte` | Des pointes de fusain hérissent la silhouette du héros. Quand un ange se pique, la pointe casse et l'éclat lui revient. | noir, éclat blanc |
+| Rat | `babioles` | Un petit objet dessiné (clou, dé, bouton) traverse l'écran en trois images et claque. En rafale, ils laissent des traînées qui se croisent. | ocre |
+| Rat | `enchainement` | Un compteur de traits (bâtons comptés par cinq) se remplit au-dessus du Rat à chaque carte ; le Final les efface tous d'un seul geste vers la cible. | ocre, puis blanc |
+| Rat | `gage` | Un sceau de cire tombe sur l'ennemi et grossit. Une jauge fine sous sa barre de vie monte à la rencontre des PV. | or terni |
+| Hibou | `veille` | La carte gardée brûle à petit feu dans la main : une auréole de fusain qui s'épaissit à chaque tour. Quand elle part, l'auréole part avec elle. | sauge, puis blanc |
+| Hibou | `benediction` | Un fil d'encre claire part du Hibou vers l'allié, et une plume se pose sur lui. Le fil reste visible une seconde : toute la table voit qui a aidé qui. | crème, or |
+| Hibou | `aveu` | Une bouche s'ouvre dans la tache de l'ennemi et laisse couler une ligne d'écriture illisible. Chaque héros qui frappe ensuite reçoit une goutte de cette encre en armure. | violet pâle |
+| Serpent | `mue` | La carte se plisse comme une peau, se détache du papier et tombe en cendre. La cendre s'accumule en bas de l'écran pendant le combat. | gris, braise orange |
+| Serpent | `brulure` | Le papier roussit sous l'ennemi ; le bord de la brûlure avance d'un cran à chaque tour, puis recule. | orange, noir |
+| Serpent | `alambic` | Des bulles d'encre montent le long de la silhouette du Serpent ; l'énergie gagnée s'allume comme une veilleuse. | vert, jaune |
+| Toutes | `accord` | Un fil d'encre relie les deux joueurs concernés pendant tout l'effet. | crème |
+| Toutes | `louche` | Le même effet que la famille que la carte imite, avec une seule différence : pendant deux images, le trait bave. Assez discret pour être raté, assez net pour qu'on puisse le revoir en vidéo. | — |
 
-- **Silhouettes à l'encre pleine**, bord recalculé 8 fois par seconde avec un bruit de 6 à 16 % du rayon (voir `blob()` dans `Docs/demo/ui.js`).
-- **Les anges ont trop d'yeux.** Yeux blancs en ellipse, pupille noire qui tressaute. Sur les ailes, sur les roues de l'Ophanim, en colonne sur le corps de Gabriel.
-- **Auréoles en aplat or**, seule couleur vive sur les monstres.
-- **Hachures claires** dans les masses noires pour le fusain.
-- **Héros** : médaillon rond à la couleur de leur enseigne, animal en silhouette.
+## 3. Les effets de règle
 
-## Cartes
+| Clé | Quand | Effet |
+|---|---|---|
+| `marque_epee`, `marque_baton`, `marque_coupe`, `marque_denier` | Un Présage est posé | L'enseigne se dessine sur la roue de l'ennemi ; le quartier s'allume quand le seuil est atteint. |
+| `grand_arcane` | Les quatre Présages sont au seuil | Arrêt sur image. Les quatre enseignes se rejoignent au centre, une grande carte d'arcane se retourne plein écran, puis déflagration : l'encre de tout l'écran est aspirée vers l'ennemi et recrachée. Le papier reste blanc une demi-seconde. |
+| `grand_arcane_echo` | Les autres ennemis en prennent la moitié | Onde d'encre qui traverse le rang. |
+| `saisie` | Le Gage dépasse les PV | Le sceau de cire se referme sur l'ennemi comme un cachet, et on le range dans un tiroir dessiné. |
+| `burn_tick`, `epidemie`, `combustion` | La Brûlure ronge | Le bord roussi avance, des trous apparaissent dans la silhouette. |
+| `aveu_armure` | Un Aveu protège un héros | La goutte d'encre violette vient se poser sur lui. |
+| `langue` | Langue Collante | Une langue d'encre rose tient l'ennemi ; tant qu'elle est là, les coups des autres laissent une double trace. |
+| `relais` | Une Attaque est jouée deux fois | L'image du coup se dédouble, décalée de deux images. |
+| `decoction` | Les coups d'un allié posent des Brûlures | Ses traits deviennent orange pour le tour. |
+| `passe` | Le Grelot change de main | La carte vole d'une main à l'autre en tintant ; elle grossit à vue d'œil. |
+| `ruse` | Une carte se joue toute seule | Elle sort de la défausse par le coin, comme tirée par un fil. |
+| `mue` | Une carte est Muée | Voir la famille `mue`. |
+| `armure`, `soin`, `force`, `energie`, `pouvoir`, `sape`, `affaibli`, `provocation`, `veillee`, `resurrection` | Effets courants | Petits effets courts, une demi-seconde, toujours sur la silhouette concernée. |
+| `coup_ange` | Un ange frappe | L'œil de l'ange s'ouvre grand, un trait part de la pupille. |
+| `verrues` | Un ange se pique | Voir la famille `riposte`. |
+| `etourdi`, `purge`, `parasite`, `stigmate` | Malus | Étoiles au fusain ; gomme qui efface la roue ; tache qui se colle à une carte ; croix rouge sur une carte. |
+| `voix_murmure`, `voix_fauxpas`, `voix_parjure`, `voix_grippe`, `voix_stigmate` | Une Voix (possédé ou monstre) | L'écran s'assombrit sur les bords, une bouche sans visage s'ouvre au centre et la phrase s'écrit toute seule. Jamais d'origine visible : l'effet part du centre de l'écran, pas d'un joueur. |
+| `mort`, `chute`, `victoire`, `defaite`, `devore`, `rafle`, `tapage` | Fins et cartes louches | L'ange se froisse comme une feuille ; le héros tombe hors du cadre ; les Présages sont avalés par une tache. |
 
-- Cadre double trait, numéro d'arcane en chiffres romains pour l'ultime, enseigne au centre.
-- **Prête** : la carte se soulève au survol. **Jouée** : elle bondit de 34 px, grossit de 8 % et tourne de 2° avant de retomber.
-- **En recharge** : désaturée, avec un tampon rond noir qui porte le nombre de tours restants à la place de l'enseigne.
-- **Maudite** : aplat violet.
-- **Greffes** : petites étiquettes or cousues en bas de la carte.
+## 4. Les légendaires : un moment à elles
+
+| Carte | Effet |
+|---|---|
+| VII · Le Chariot | Deux roues d'encre traversent l'écran ; une roue de plus par allié qui a frappé avant. |
+| Séisme | Le papier se déchire à l'horizontale sous tous les ennemis. |
+| Carapace Éternelle | Les plaques d'armure cessent de tomber : elles se soudent en une coquille dessinée d'un seul trait. |
+| 0 · Le Mat | Un petit chien d'encre suit le Rat et mord un ennemi à chaque carte. |
+| Éventail | La Babiole se déploie en éventail de traits. |
+| Le Grelot | Voir `passe`. Le tintement monte d'un ton à chaque passage. |
+| La Rafle | Le sceau de cire éclate et ses morceaux frappent. |
+| V · Le Pape | La main du Hibou s'entoure d'un cadre doré : plus rien n'en sort. |
+| Dies Irae | Une colonne de texte tombe du haut de l'écran sur chaque ennemi ; double colonne sur ceux qui ont avoué. |
+| Miracle | Une veilleuse s'allume devant chaque joueur en même temps. |
+| I · Le Bateleur | La première carte du tour laisse un double fantôme qui la rejoue. |
+| Bûcher des Vanités | Toute la cendre accumulée en bas de l'écran depuis le début du combat se soulève et retombe en feu. Plus on a Mué, plus le feu est haut. |
+| Déluge de Feu | Autant de vagues que d'énergie dépensée, de gauche à droite. |
+| Épidémie | Toutes les brûlures de l'écran avancent d'un coup. |
+
+## 5. Montrer qui a fait quoi
+
+Un combo réussi doit créditer celui qui a fait la passe autant que celui qui frappe. Quand un bonus vient d'un autre joueur (Entaille, Langue Collante, Décoction, Force donnée, Relais), le chiffre de dégâts s'affiche en deux parties : la part de la carte, puis « +12 grâce au Crapaud » dans sa couleur. C'est satisfaisant pour le passeur, et c'est une information de plus pour le tribunal.
