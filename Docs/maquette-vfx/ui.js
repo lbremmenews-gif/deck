@@ -274,6 +274,35 @@
       lad(150, 1040, 250, 620, 26, 34, 4, 0.30);
       lad(1500, 1060, 1640, 420, 34, 40, 5, 0.34, [[3, 0.9, false, 0, 0.6, RED]]);
       lad(520, 1080, 1250, 20, 96, 74, 9, 0.55, [[1.2, 1.3, true, -40, 1.0, BLUE], [6.5, 1.0, true, 44, 0.9, RED], [10.1, 1.6, false, 10, 0.8, BLUE]]);
+      // --- dérangeant : une main immense tient le haut de l'échelle, ses doigts pianotent ---
+      ctx.globalAlpha = 0.9;
+      for (let i = 0; i < 4; i++) { const fx = 1118 + i * 44, tap = live ? 10 * Math.max(0, Math.sin(t * 2.2 - i * 0.7)) : 0, len = 86 + (i === 1 || i === 2 ? 16 : 0) - tap;
+        K.shape(ctx, r, [[fx - 17, 70], [fx + 17, 70], [fx + 19, 78 + len * 0.55], [fx + 12, 78 + len], [fx - 12, 78 + len], [fx - 19, 78 + len * 0.55]], FLESH, 4);
+        K.line(ctx, r, [[fx - 10, 78 + len * 0.5], [fx + 10, 78 + len * 0.5]], 2, INK, 1); K.shape(ctx, r, [[fx - 9, 78 + len - 20], [fx + 9, 78 + len - 20], [fx + 8, 78 + len - 4], [fx - 8, 78 + len - 4]], CREAM, 2); }
+      // une chaussure tombe de là-haut, de temps en temps
+      if (live) { const ph = (t % 6.5) / 6.5; if (ph < 0.45) { const u = ph / 0.45, x = 1210 - 640 * u + 60 * Math.sin(u * 9), y = 120 + 900 * u * u; ctx.globalAlpha = 0.85; ctx.save(); ctx.translate(x, y); ctx.rotate(u * 14); K.shape(ctx, r, [[-20, -22], [-2, -22], [0, -4], [24, 2], [26, 14], [-20, 14]], INK, 3); ctx.restore(); } }
+      // un œil s'ouvre dans un nuage, puis dans les blés
+      { const op = live ? ((t % 5) < 1.6 ? 1 : 0.1) : 1, op2 = live ? (((t + 2.5) % 7) < 1.2 ? 1 : 0.1) : 0.1; ctx.globalAlpha = 0.8; K.almond(ctx, r, 1296, 640, 26, 14, RED, 0, 1, op); K.almond(ctx, r, 372, 952, 20, 11, RED, 0, 1, op2); }
+      // --- complotiste : une roue d'yeux plane comme une soucoupe et aspire un épi ---
+      { const sx = 300 + (live ? 50 * Math.sin(t * 0.5) : 0), sy = 748 + (live ? 8 * Math.sin(t * 1.3) : 0); ctx.globalAlpha = 0.8;
+        ctx.save(); ctx.globalAlpha = 0.28; K.shape(ctx, r, [[sx - 22, sy + 16], [sx + 22, sy + 16], [sx + 60, sy + 250], [sx - 60, sy + 250]], YELLOW, 0); ctx.restore();
+        for (let k = 0; k < 6; k++) { const yy = sy + 40 + ((k * 40 + (live ? t * 60 : 0)) % 210); K.line(ctx, r, [[sx - 8 - (yy - sy) * 0.12, yy], [sx + 8 + (yy - sy) * 0.12, yy]], 2, INK, 1); }
+        { const u = live ? (t % 4) / 4 : 0.5, ey = sy + 230 - 190 * u; ctx.save(); ctx.translate(sx, ey); ctx.rotate(u * 5); K.line(ctx, r, [[0, 22], [0, -14]], 2.5, INK, 0.5); K.shape(ctx, r, [[0, -14], [-8, -26], [-1, -30]], YELLOW, 2); K.shape(ctx, r, [[0, -14], [8, -26], [1, -30]], YELLOW, 2); ctx.restore(); }
+        K.ring(ctx, r, sx, sy, 78, 22, 50, 9, YELLOW, 4); K.blob(ctx, r, sx, sy - 14, 30, 18, CREAM, 4);
+        for (let k = 0; k < 5; k++) K.almond(ctx, r, sx - 56 + k * 28, sy + 2 + (k % 2) * 3, 8, 5, RED, 0, 0, live ? ((t * 2 + k) % 5 < 4 ? 1 : 0.1) : 1); }
+      // un ange passe en laissant deux traînées
+      { const ax = live ? 1900 - ((t * 90) % 2300) : 1380, ay = 190 + (live ? 10 * Math.sin(t * 2) : 0); ctx.globalAlpha = 0.55;
+        K.line(ctx, r, [[ax + 20, ay - 7], [ax + 560, ay - 16]], 5, CREAM, 2); K.line(ctx, r, [[ax + 20, ay + 7], [ax + 560, ay + 2]], 5, CREAM, 2);
+        K.line(ctx, r, [[ax + 20, ay - 12], [ax + 560, ay - 21]], 1.5, INK, 1.5); K.line(ctx, r, [[ax + 20, ay + 12], [ax + 560, ay + 7]], 1.5, INK, 1.5);
+        ctx.globalAlpha = 0.85; K.shape(ctx, r, [[ax - 26, ay], [ax, ay - 9], [ax + 22, ay], [ax, ay + 9]], BLUE, 3); K.shape(ctx, r, [[ax - 2, ay - 6], [ax + 16, ay - 30], [ax + 24, ay - 8]], CREAM, 3); K.shape(ctx, r, [[ax - 2, ay + 6], [ax + 16, ay + 30], [ax + 24, ay + 8]], CREAM, 3); K.blob(ctx, r, ax - 26, ay, 8, 8, CREAM, 3); }
+      // la ficelle rouge du Complotiste : punaises, fils, notes dans la marge
+      { ctx.globalAlpha = 0.9; const sw = live ? 4 * Math.sin(t * 1.6) : 0; const pins = [[1668, 812], [1560, 300], [1206, 196], [392, 742]];
+        const str = (a, b, sag) => { const p = []; for (let k = 0; k <= 8; k++) { const u = k / 8; p.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + (sag + sw) * Math.sin(u * Math.PI)]); } K.line(ctx, r, p, 2.2, RED, 0.8); };
+        str(pins[0], pins[1], 26); str(pins[1], pins[2], 18); str(pins[2], pins[3], 40);
+        pins.forEach(p => { K.blob(ctx, r, p[0], p[1], 7, 7, RED, 2.5); });
+        const note = (txt, x, y, rot) => { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.font = 'italic 22px ' + SERIF; ctx.fillStyle = RED; ctx.textAlign = 'left'; ctx.fillText(txt, 0, 0); ctx.restore(); };
+        note('ils fabriquent les nuages', 1500, 356, -0.06); K.line(ctx, r, K.ellipsePts(1560, 258, 150, 62, 22), 2, RED, 3);
+        note('qui tient l\'échelle ?', 1296, 150, 0.05); note('ça n\'aspire pas que le blé', 100, 706, -0.05); note('13 barreaux. toujours 13.', 890, 986, -0.03); }
       // chaussures laissées sur les barreaux
       ctx.globalAlpha = 0.7;
       [[668, 868, 0.5], [842, 610, -0.4], [1012, 366, 0.7]].forEach(sh => { ctx.save(); ctx.translate(sh[0], sh[1]); ctx.rotate(sh[2]); K.shape(ctx, r, [[-20, -22], [-2, -22], [0, -4], [24, 2], [26, 14], [-20, 14]], sh[2] > 0.6 ? RED : INK, 3); K.line(ctx, r, [[-20, 8], [26, 8]], 2, CREAM, 0.5); ctx.restore(); });
