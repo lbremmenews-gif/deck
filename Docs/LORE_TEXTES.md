@@ -13,6 +13,7 @@
 - **Cartes gagnées en route : des souvenirs.** Une image d'avant, que la bête ne comprend pas.
 - **Greffes : des mentions.** Une ligne de dossier, recopiée au greffe par le Colporteur avant qu'on la raye.
 - Le jeu dit « le possédé ». Il ne dit jamais « traître » à l'écran.
+- **Le malaise** (LORE.md, section 1 bis) : il vient d'un détail intime et logique, dit gentiment. Trois niveaux, marqués dans ce document : sans marque, partout ; ◆ souvent ; ◆◆ rare et tardif, une fois par partie au plus.
 - Les anges sont polis. Melchisédech bénit.
 - Le nom du boss s'écrit en rotation : Melchisédech, Melchisédek, Melchisédec, Melkisédeq.
 
@@ -38,8 +39,11 @@ En bas, en tout petit : *Il reste toujours un reste.*
 Au possédé :
 
 > Le sort est tombé sur toi.
+> Ouvre la bouche.
+> *(un temps)*
 > **Tu es prêtre pour toujours, selon l'ordre de Melchisédech.**
 > Fais ton office. Ne te fais pas voir.
+> ◆ Ce que tu viens d'avaler était à l'un d'eux. Il ne s'en est pas aperçu.
 
 Aux alliés :
 
@@ -61,6 +65,14 @@ Aux alliés :
 - On a souvent besoin d'un plus petit que soi.
 - Interroge les bêtes, elles t'instruiront. *(Job 12:7)*
 - Ne demande pas avec quelle farine.
+- ◆ Ça ne fait pas mal. Ça a fait mal.
+- ◆ Tout le monde a été sauvé. Il ne manque personne. Recomptez.
+- ◆ Détacher selon les pointillés.
+- ◆ Si tu retrouves un doigt, il est peut-être à toi.
+- ◆ Ne te retourne pas sur ta mue.
+- ◆ Les dents de lait sont à l'accueil.
+- ◆◆ Quelque part, un cœur bat dans un tiroir.
+- ◆◆ Il connaît le nom de chaque tranche.
 
 ---
 
@@ -155,54 +167,69 @@ En tête de chaque carte gagnée, la mention *Souvenir*. Quand on en ramasse une
 
 **Serpent** (quelqu'un qui faisait des tours)
 
+
 - Un jeu de cartes usé. La dame de cœur était cornée. Tu disais que c'était de la magie.
 - Une assistante sciée en deux tous les soirs à neuf heures. Elle se relevait entière. C'était ça, le tour.
 - Des gants blancs. Rien dans les mains, rien dans les manches.
 - Un vieux livre acheté trop cher. Il était faux. Tu en as tiré quelque chose de vrai.
 - Un lapin dans un chapeau. Tu t'es toujours demandé ce qu'il en pensait. Maintenant tu sais.
 
+### ◆◆ Les quatre souvenirs interdits
+
+Un par héros, le dernier, le pire. Il tombe une seule fois, tard, du boss qui porte l'œil de ce héros. La carte est très forte. Son texte ne s'affiche qu'à celui qui la reçoit.
+
+| Héros | Texte |
+|---|---|
+| Crapaud | Tu gardais une porte. Derrière, on frappait. On t'avait dit de ne pas ouvrir. Tu n'as pas ouvert. Tu es un très bon garde. |
+| Rat | Il riait trop fort, au premier rang. Ce jour-là, tu lui tenais la main. Ensuite tu tenais une moufle. Tu la tiens encore. |
+| Hibou | Tu as senti que ça venait. Tu as sonné la cloche. Ils sont tous venus. Ça a été plus simple pour tout le monde. |
+| Serpent | À neuf heures, tu l'as sciée en deux, comme tous les soirs. Elle ne s'est pas relevée. Dans la salle non plus, personne. Tu as salué quand même. |
+
 ---
 
 ## 4. La boutique : le Colporteur
 
-Proposition : le Colporteur est un chat, le seul animal du jeu qui ne soit pas un Reste (LORE.md, section 3). Il revend aux héros des lignes de leur propre dossier, recopiées au greffe du Tribunal avant qu'on les raye.
+Le Colporteur est un chat, le seul animal du jeu qui n'ait jamais été humain (LORE.md, section 3).
+
+◆ Ce qu'il vend : **des pièces à conviction.** Chaque faute d'un Inscrit est conservée au greffe du Tribunal avec le morceau de corps qui l'a commise, dans un bocal étiqueté. Le chat vole les bocaux. Une greffe, c'est une greffe : on se la coud. Elle se voit ensuite sur le héros, au mauvais endroit.
 
 ### Répliques du Colporteur
 
-- Accueil : « Almanachs, lacets, lignes de registre. Tout est d'origine. Ne demandez pas l'origine. »
-- « Là-haut, ils rayent. Moi, je recopie avant. Chacun son métier. »
+- Accueil : « Almanachs, lacets, pièces à conviction. Tout est d'origine. Vous êtes l'origine. »
+- « Là-haut, ils rayent. Moi, je passe avant. Chacun son métier. »
 - « Je ne suis écrit nulle part. Ça me laisse les pattes libres. »
-- Achat : « C'est greffé. Ils voient tout, là-haut, mais ils ne lisent jamais les marges. »
-- Refus : « Rien ? Vous reviendrez. Tout le monde finit par vouloir se rappeler. »
+- ◆ « Celui-ci a encore l'ongle. C'est plus cher. »
+- ◆ « Ne faites pas cette tête. C'était à vous. Je vous le rends, c'est presque honnête. »
+- Achat : « C'est cousu. Ça va tirer un peu, les premiers jours. »
+- ◆ Deuxième greffe sur la même carte : « Vous commencez à ressembler à quelqu'un. »
+- Refus : « Rien ? Vous reviendrez. Tout le monde finit par vouloir ses mains. »
 - Au Rat : « Avant, je t'aurais mangé. Maintenant tu es un client. C'est pire pour nous deux. »
 - Au Serpent : « Reptilien, confirmé. Ne me regarde pas comme ça, c'est dans ton dossier. »
 - Au Hibou : « Non, je ne dirai pas si les oiseaux sont des caméras. »
-- Au possédé, en privé : « Vous, je ne vous ai pas vu. Je ne vois jamais ceux de la maison. »
+- Au possédé, en privé : « Vous, je ne vous ai pas vu. Je ne vois jamais ceux de la maison. ◆ Vous avez quelque chose au coin de la bouche. »
 
 ### Textes des greffes
 
-Chaque greffe est une ligne ajoutée au dossier du héros. Les greffes pièges gardent exactement le même ton : rien ne doit les distinguer.
+Chaque greffe est un bocal et une mention de dossier. Les greffes pièges gardent exactement le même ton : rien ne doit les distinguer. Écrites sur les greffes de la PR 3 ; le moule vaut pour les suivantes.
 
-| Greffe | Mention |
-|---|---|
-| `g_aiguise` Aiguisé | A toujours préféré le tranchant. |
-| `g_tambour` Tambour de guerre | Les autres marchaient à son pas. |
-| `g_roue` Roue du Chariot | Une des roues a cligné. |
-| `g_furie` Furie aveugle | Ne regardait pas toujours où il frappait. Personne n'a porté plainte. |
-| `g_doigts` Doigts agiles | Mains propres, rarement vides. |
-| `g_complice` Complice | Il y avait toujours quelqu'un pour faire le guet. |
-| `g_jackpot` Jackpot | A gagné une fois. En parle encore. |
-| `g_singe` Monnaie de singe | Payait en grimaces. Les grimaces ont eu cours légal un mardi. |
-| `g_baume` Baume | Posait la main sur les fronts. |
-| `g_sermon` Sermon | Parlait longtemps. On en ressortait remonté, ou endormi. |
-| `g_miracle` Miracle | Une fois, ça a marché. Enquête classée. |
-| `g_charite` Charité aveugle | Donnait sans regarder à qui. Circonstance atténuante, ou aggravante. Le dossier hésite. |
-| `g_tison` Tison | Jouait avec le feu, au sens propre. |
-| `g_miroir` Miroir de fumée | Faisait croire. C'était son métier, il le faisait honnêtement. |
-| `g_ouroboros` Ouroboros | A commencé par la fin. |
-| `g_combustion` Combustion | Pressé de voir le résultat. |
-
-Les seize greffes restantes suivent le même moule : une phrase d'employé sur quelqu'un dont on a perdu le nom.
+| Greffe | Dans le bocal | Mention au dossier |
+|---|---|---|
+| `g_aiguise` Aiguisé | Un pouce, calleux. | A toujours préféré le tranchant. |
+| `g_tambour` Tambour de guerre | Une paire de tympans. | Les autres marchaient à son pas. Il n'entendait pas ce qu'ils disaient. |
+| `g_roue` Roue du Chariot | Une rotule. | A beaucoup marché sur des choses. |
+| `g_furie` Furie aveugle | Deux paupières, cousues. | Ne regardait pas où il frappait. Personne n'a porté plainte. Personne n'était en état. |
+| `g_doigts` Doigts agiles | Deux doigts, main droite. | Mains propres, rarement vides. |
+| `g_complice` Complice | Une oreille. | Il y avait toujours quelqu'un pour faire le guet. Lui, une fois, n'a pas fait le guet. |
+| `g_jackpot` Jackpot | Une dent en or. | A gagné une fois. En parle encore. A perdu le reste. |
+| `g_singe` Monnaie de singe | Une langue, tirée. | Payait en grimaces. Faisait rire ceux à qui il devait. |
+| `g_baume` Baume | Une paume. | Posait la main sur les fronts. Parfois trop longtemps. |
+| `g_sermon` Sermon | Une luette. | Parlait longtemps. Ne disait pas ce qu'il savait. |
+| `g_miracle` Miracle | Un genou, usé. | Une fois, ça a marché. Il a laissé croire que c'était lui. |
+| `g_charite` Charité aveugle | Un œil de verre. | Donnait sans regarder à qui. Donnait surtout devant du monde. |
+| `g_tison` Tison | Un bout de doigt, noirci. | Jouait avec le feu, au sens propre. Pas toujours chez lui. |
+| `g_miroir` Miroir de fumée | Des cordes vocales. | Faisait croire. C'était son métier. Il l'a aussi fait le dimanche. |
+| `g_ouroboros` Ouroboros | Un nombril. | A commencé par la fin. A laissé quelqu'un au milieu. |
+| `g_combustion` Combustion | Des cils, roussis. | Pressé de voir le résultat. |
 
 ---
 
@@ -214,14 +241,14 @@ Bestiaire actuel du fil du combat :
 
 | Ennemi | Texte |
 |---|---|
-| Chérubin Affamé | Un visage d'enfant, trop de dents. Quelqu'un a essayé de se rappeler à quoi ressemblait un visage. |
-| Le Clairon | Sa tête est une trompette. Il annonce. Il n'a jamais su quoi. |
-| Choriste | Il n'a retenu qu'un mot du cantique. Il le dit jour et nuit. Ça referme les plaies. |
-| Le Greffier | Raye des noms dans le Livre de Vie. Ensuite il gomme. Il laisse des pelures. Ne demande pas de quoi. |
-| Voix sans Bouche | Elle a eu une bouche. Elle a eu trois compagnons, aussi. |
-| L'Ophanim | Une roue dans une roue, pleine d'yeux. Dans les champs, ça laisse des cercles. |
-| Gabriel aux Mille Yeux | L'annonciateur. Il vous a vus venir. Presque tous ses yeux regardent à côté. |
-| Melchisédech | Roi de Salem. Sans père, sans mère, sans orthographe. |
+| Chérubin Affamé | Un visage d'enfant, trop de dents. Ce n'est pas son visage. Il l'a choisi parce que c'était le plus facile à porter. |
+| Le Clairon | Sa tête est une trompette. Il annonce. Il n'a jamais su quoi. ◆ Dans le pavillon, tout au fond, quelque chose essaie de dire un prénom. |
+| Choriste | Il n'a retenu qu'un mot du cantique. Il le dit jour et nuit. ◆ Il recoud les autres avec des cils. |
+| Le Greffier | Raye des noms dans le Livre de Vie. Ensuite il gomme. ◆ Les pelures ont des empreintes digitales. |
+| Voix sans Bouche | Elle a eu une bouche. Elle a eu trois compagnons, aussi. ◆ Elle a gagné. |
+| L'Ophanim | Une roue dans une roue, pleine d'yeux. Dans les champs, ça laisse des cercles. ◆ Un des yeux a du mascara. Il a coulé. |
+| Gabriel aux Mille Yeux | L'annonciateur. Il vous a vus venir. ◆ Certains de ses yeux sont très jeunes. Ils regardent partout : tout est nouveau. |
+| Melchisédech | Roi de Salem. Sans père, sans mère, sans orthographe. ◆◆ Il a trois ans. Il les a depuis toujours. |
 
 Ennemis proposés (LORE.md, section 5) :
 
@@ -276,6 +303,12 @@ Ennemis proposés (LORE.md, section 5) :
 - Sous la moitié de ses PV : « Je n'ai ni commencement ni fin. Vous comprenez que c'est long. »
 - Au possédé, visible de lui seul : « Fais ton office. »
 - Battu : « Bien. Asseyez-vous. Il est encore tiède. »
+- ◆ En coupant le pain, à mi-voix, sans lever la tête : « Pardon, Madeleine. Pardon, Youssef. Pardon, petit. » Les prénoms changent à chaque partie.
+- ◆ « Je ne me suis jamais couché. On m'a posé ici le quarantième jour. »
+- ◆◆ Quand un héros tombe : « Ne le secouez pas. Maman non plus ne se réveillait pas. »
+- ◆◆ Une fois par sauvegarde, à l'ouverture du combat : il lève les bras vers le plus grand des quatre, comme un petit qui veut être porté. Personne ne le porte. Il les rabaisse. « Excusez-moi. L'habitude. »
+
+Mise en scène : on ne frappe jamais l'enfant (LORE.md, section 4). On affronte ses vêtements, trop grands, qui se battent seuls.
 
 ---
 
@@ -295,6 +328,15 @@ Depuis le Silence, il ne reste qu'une voix au Paradis. Le possédé la prête.
 
 Pour tous, l'effet s'affiche sans auteur. Proposition de formule : « Une voix dit : Paix. » suivie de l'effet.
 
+◆ Lignes privées du possédé, une au hasard quand il lance une Voix :
+
+- Ça sort de toi. Ce n'est pas ta voix. Tu la connais pourtant.
+- Dans ton ventre, quelque chose d'innocent demande où il est.
+- Ta seconde bouche a parlé. La première a souri pour faire diversion.
+- ◆◆ La voix a dit le prénom de l'un d'eux. Lui n'a pas réagi. Il ne sait plus que c'est le sien.
+
+◆ Quand il se repent : « Tu le rends. Ça remonte entier, tiède, rond comme une hostie. Ça a un visage. Tu ne regardes pas lequel. »
+
 ### Malédictions
 
 | Carte | Texte d'ambiance |
@@ -302,6 +344,14 @@ Pour tous, l'effet s'affiche sans auteur. Proposition de formule : « Une voix d
 | `doute` Doute | Ça ne t'arrivait pas, quand tu étais simple. |
 | `lourdeur` Lourdeur | Quelque chose pèse, et ce n'est pas le casque. Ça a un vieux nom. Tu l'as sur le bout de la langue. |
 | `begaiement` Bégaiement | Un mot veut sortir. Tu n'as pas la bouche pour. |
+
+Trois malédictions proposées, dans le même esprit :
+
+| Carte | Texte d'ambiance |
+|---|---|
+| ◆ Membre fantôme | Tu as tendu la main. Tu n'as pas de main. Tu l'as sentie quand même se refermer sur quelque chose. |
+| ◆ Prénom | Quelqu'un t'a appelé. Tu t'es retourné. Tu ne sais pas pourquoi tu t'es retourné sur ce mot-là. |
+| ◆◆ Dent de lait | Elle est dans une enveloppe, avec une date. Ce n'est pas ton écriture. C'est ta dent. |
 
 ### La Dîme (jauge de corruption, dix crans, une paupière qui s'ouvre)
 
@@ -328,7 +378,7 @@ Pour tous, l'effet s'affiche sans auteur. Proposition de formule : « Une voix d
 
 ## 8. Les événements du chemin
 
-Demande de Loïc (2026-12-07) : comme dans Slay the Spire en coopération, les événements proposent des choix **votés par les joueurs**, et le vote est **caché ou visible selon ce qui est intéressant avec le possédé**. La mécanique exacte appartient au fil du combat. Les treize événements ci-dessous sont écrits pour elle.
+Demande de Loïc (2026-12-07) : comme dans Slay the Spire en coopération, les événements proposent des choix **votés par les joueurs**, et le vote est **caché ou visible selon ce qui est intéressant avec le possédé**. La mécanique exacte appartient au fil du combat. Les seize événements ci-dessous sont écrits pour elle.
 
 ### Les quatre façons de voter
 
@@ -345,7 +395,7 @@ Règles communes proposées : l'effet voté s'applique à **toute l'équipe** (s
 
 Le sens caché : chaque vote entraîne les Restes à juger. Melchisédech veut des jurés exercés.
 
-### Les treize événements
+### Les seize événements
 
 Les effets sont exprimés avec ceux du moteur des événements (soin, perte de PV, PV max, amélioration ou remplacement d'une carte, malédiction, indice). Les effets nouveaux sont signalés.
 
@@ -429,6 +479,26 @@ Les effets sont exprimés avec ceux du moteur des événements (soin, perte de P
 - **En cas d'égalité, c'est le plateau où se trouve le possédé qui descend.** « L'un de vous pèse plus lourd qu'il n'en a l'air. »
 - Pourquoi : un deux contre deux apprend à toute la table que le possédé est l'un des deux gagnants. Il doit donc choisir entre voter ce qui l'arrange et ne pas se montrer. Source : « Tu as été pesé dans la balance, et tu as été trouvé léger » (Daniel 5:27, cité de mémoire).
 
+**14. ◆ La Marelle** · vote à patte levée
+*Une marelle à la craie, sur le chemin. Elle va de TERRE à CIEL. Sur la case 7, deux petites chaussures, bien rangées, pointes vers le haut. La craie est restée par terre.*
+- Sauter jusqu'au bout : tout le monde gagne 4 PV max. « À cloche-pied, sur quatre pattes, sur le ventre. Vous arrivez à CIEL. Ça ne fait rien de spécial. »
+- L'effacer : tout le monde récupère 10 PV et reçoit la malédiction Lourdeur. « C'est plus facile de passer. Vous avez de la craie sous les pattes pendant longtemps. »
+- La contourner : rien. « Personne ne dit pourquoi. »
+- Pourquoi public : personne ne veut être celui qui a proposé d'effacer. Le possédé doit trouver une bonne raison.
+
+**15. ◆ Le Tiroir** · bulletin secret
+*Une commode, seule, au milieu du chemin. Un seul tiroir. Il en sort un bruit régulier, plusieurs bruits réguliers, pas tout à fait ensemble.*
+- L'ouvrir : chaque joueur prend ce qui bat pour lui. Tout le monde améliore une carte et perd 4 PV max. « Des petites boîtes de métal, avec leurs fils. Elles battent. Il y en a une qui accélère quand tu t'approches. »
+- Le laisser fermé : rien. « Ça continue de battre derrière vous. Longtemps. Puis c'est vous qui êtes trop loin. »
+- Bulletin du possédé, Le renverser : compte comme *L'ouvrir*. En plus, tout le monde reçoit une malédiction. Texte public : « Quelqu'un a tout fait tomber. Ça ne bat plus. »
+- Pourquoi secret : ouvrir est un vrai bon choix qui coûte. Le possédé s'y cache.
+
+**16. ◆◆ Le Pressoir** · à l'unanimité (chapitre III seulement, une fois par partie)
+*Une cuve de pierre, large comme une place. Des chérubins la foulent en rond, pieds nus, en chantant. Ça leur monte aux chevilles. Ça sent le raisin, presque. Un gobelet est posé sur le bord, pour les visiteurs.*
+- Boire, si les quatre le veulent : tout le monde récupère tous ses PV et gagne un souvenir. « C'est du vin. C'est du très bon vin. Quelqu'un, dans le vin, se souvient d'une plage. »
+- Sinon, on passe : rien. « Un chérubin vous tend quand même le gobelet. Il insiste gentiment. Il ne comprend pas. »
+- Le décompte s'affiche. Pourquoi l'unanimité : c'est le meilleur soin du jeu, et il faut que les quatre acceptent de boire ça. Un allié peut refuser par dégoût. Le possédé aussi, par calcul. Source : Apocalypse 14:19-20, la cuve dont il sort du sang.
+
 ### Lignes de résultat communes
 
 - Vote public, après le choix : « C'est décidé. Tout le monde a vu qui. »
@@ -464,21 +534,27 @@ Mises en scène dans LORE.md, section 9. Voici les textes à l'écran.
 
 **Fin I, Le Pain.**
 > Bien. Asseyez-vous. Il est encore tiède.
+> *(ils mangent ; l'un d'eux recrache une alliance)*
+> ◆ Ah. Celle-là, je ne l'avais pas vue. Garde-la. Elle t'allait.
 > *(blanc)*
 > **N'ayez pas peur.**
+> *(dans le noir : une feuille qu'on déchire, quatre fois)*
 
 **Fin II, La Droite.**
 > Assieds-toi à ma droite.
-> *(l'image)*
+> *(l'image : les trois autres, redevenus bêtes, sous ses pattes)*
+> ◆ C'est toi qui coupes, maintenant.
 > Tu es prêtre pour toujours.
+> ◆◆ *(à gauche du mot « toujours », le curseur continue de clignoter)*
 
-**Fin III, Le Repenti.** Aucun texte.
+**Fin III, Le Repenti.** Aucun texte. Un enfant dort, le pouce dans la bouche. Le pain rassit.
 
 **Fin IV, XXI.** Aucun texte. Un trait.
 
 **Défaite, La Marge.**
 > Ils sont retournés dans la marge.
 > Il reste toujours un reste.
+> ◆ *(le bruit d'une gomme ; puis, très bas, quatre respirations)*
 
 ---
 
@@ -493,3 +569,25 @@ Aux statistiques déjà prévues (qui était possédé, les Voix lancées, les o
 - **Durée :** toujours affichée « environ une demi-heure », quelle que soit la durée réelle.
 
 « Yeux fermés » est la ligne la plus importante du jeu. C'est un score amusant pendant vingt parties. Puis un jour le joueur comprend ce qu'étaient les yeux, et il regarde son total.
+
+---
+
+## 12. ◆◆ Les pages arrachées du Registre
+
+Les fragments les plus durs. Chacun se débloque une seule fois, après une condition précise, et se range dans le Registre du Carole comme une page recollée. Aucun n'est nécessaire pour comprendre le jeu. Tous aggravent ce qu'on avait compris.
+
+| Page | Se débloque quand | Texte |
+|---|---|---|
+| Le plombage | Première partie perdue | Dans la poussière, quelque chose brille. C'est petit, gris, moulé sur une dent. Il y en a d'autres. Il y en a une rue entière. |
+| La bouilloire | Première victoire | Elle a sifflé jusqu'à ce qu'il n'y ait plus d'eau. Personne n'est venu. Dans la pièce d'à côté, la télévision a continué d'expliquer la météo du lendemain. |
+| Le tri | Dix parties | Ça ne s'est pas fait d'un coup. Ils ont pris un par un, en regardant bien. Ça a duré une demi-heure pour tout le monde. Une demi-heure chacun. |
+| La gamelle | Avoir choisi « manger » à l'événement | Il y avait un chien. Il a attendu devant la porte. Puis il a attendu devant la gamelle. Puis quelque chose de petit et de sale est sorti de sous le canapé, avec ton odeur, et il n'a pas compris. |
+| Le grenier | Avoir battu le boss du chapitre III | Ils sont rangés par couleur. Les bleus avec les bleus. Personne ne leur a dit que c'était fini, alors ils regardent. |
+| Le moulin | Fin I obtenue | On ne moud pas les yeux. On moud ce qu'ils ont vu. Ça fait une farine très blanche. |
+| La moufle | Souvenir interdit du Rat | Elle est trop petite pour être à toi. Tu l'as depuis le début. Tu la changes de côté quand tu dors. |
+| Le drap | Fin III obtenue | Il s'est assis à côté d'elle le premier jour, il a essuyé ses habits, et il a dit une bénédiction. On l'a emmené le quarantième. Il a demandé si elle venait aussi. On lui a dit : ne crains point. |
+| La seconde bouche | Dix victoires en possédé | Tu les comptes, maintenant, à table. À ta droite, ceux d'avant toi. Ils te regardent couper. Aucun ne peut te dire d'arrêter. |
+| Les pointillés | Fin IV obtenue | Sur le bord de chacun de vous, si on regarde de très près, il y a une ligne de petits trous. Elle était là avant. Elle était là depuis le début. Quelqu'un avait prévu. |
+
+« Les pointillés » est la dernière ligne du jeu, et la seule qui accuse.
+

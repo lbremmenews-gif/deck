@@ -3,6 +3,7 @@
 > Bible du lore caché. Document d'équipe, spoilers intégraux.
 > Tout ce qui est écrit ici est vrai dans l'univers du jeu. Presque rien ne doit être dit au joueur.
 > Documents liés : [LORE_TEXTES.md](LORE_TEXTES.md) (les textes prêts à poser dans le jeu) et [CAROLE_HOTEL.md](CAROLE_HOTEL.md) (le camp).
+> Validé par Loïc le 2026-12-07 (« partons sur ça »), avec une demande : plus dérangeant, parfois très dérangeant. La réponse est la section 1 bis.
 > État au 2026-12-07 : aligné sur le bestiaire et le vocabulaire du fil du combat (le possédé, les Voix, le Colporteur) et sur la décision de Loïc de passer à un vrai deck (pioche, main, défausse). Le lore ne dépend d'aucune carte précise.
 
 ---
@@ -35,6 +36,52 @@ L'idée de Loïc : le joueur croit jouer quatre animaux rigolos qui tapent sur d
 5. **Les mots interdits.** Les mots « humain », « homme », « femme », « gens » n'apparaissent jamais dans le jeu. Les anges disent *les Inscrits* (avant), *les Radiés* (après), *les Restes* (nous). Les animaux disent *les Debout*, ou ne disent rien. Dieu n'est jamais nommé, jamais montré, jamais accusé : on dit *la Voix*, puis *le Silence*.
 6. **Des sources qui se contredisent.** La Lune ment. Le Pendu dit vrai, mais à l'envers. Le Complotiste a tort sur tout sauf sur l'essentiel. Le joueur doit peser ses sources, exactement comme au vote.
 7. **Peu de motifs, répétés partout.** Les vêtements vides. Les yeux. Le pain. Le chiffre 10. Une couleur absente. Un nom que personne n'écrit pareil.
+
+---
+
+## 1 bis. Le malaise : ce qu'on pousse, et jusqu'où
+
+Loïc a validé ce canon le 2026-12-07 (« partons sur ça ») avec une demande : **plus dérangeant, parfois très dérangeant.** Voici comment, sans changer l'histoire. On ne rajoute pas d'horreur : on arrête de détourner les yeux des conséquences.
+
+### Cinq règles pour déranger
+
+1. **Le malaise vient de la logique, pas du sang.** Chaque image pénible doit découler du canon. Si les corps ont disparu, que reste-t-il par terre ? Les habits, et tout ce qui n'était pas le corps : les plombages, les lunettes, les stimulateurs cardiaques qui battent encore.
+2. **L'intime plutôt que le spectaculaire.** Une moufle. Une dent de lait dans une enveloppe datée. Une alliance. On ne montre jamais un massacre : on montre un tiroir.
+3. **Le corps au mauvais endroit.** Ce qui revient aux héros revient mal : une oreille sur le dos, des doigts au bout d'une patte, des lèvres sous un bec.
+4. **La douceur.** Les pires choses sont dites gentiment, par des gens qui croient bien faire. Personne ne crie dans ce jeu, sauf un choriste, et il crie « Saint ».
+5. **La rareté.** Trois niveaux. *Partout* : un léger décalage. *Souvent* : ce qui met mal à l'aise. *Rarement et tard* : le très dérangeant, débloqué au fil des parties, jamais plus d'une fois par partie. Un fragment atroce toutes les trois minutes ne dérange plus personne.
+
+### Douze durcissements du canon
+
+**1. La déchirure.** On n'a pas coupé proprement. Le monde est en papier : on a détaché chaque humain *selon les pointillés*. Chaque Reste a un bord déchiré, quelque part sur lui, que rien ne referme. Chaque œil d'ange a le bord correspondant. Ça a fait mal. Par temps humide, ça fait encore mal.
+
+**2. Qui a gardé quoi.** Le bouc chassé au désert emporte « toutes leurs iniquités » (Lévitique 16:22). Le partage n'était donc pas équitable : **les yeux ont gardé l'innocence, les bêtes ont gardé les fautes.** Voilà pourquoi les yeux ne peuvent pas regarder les Restes : ils ne supportent pas de voir ce qu'ils ont fait. Et voilà pourquoi la mémoire revient en deux sortes :
+- les **cartes gagnées** tombent des yeux : ce sont les bons souvenirs ;
+- les **greffes** viennent du dossier : ce sont les fautes. Le Colporteur vous revend vos péchés, et ils vous rendent plus forts.
+
+**3. Les greffes sont des greffes.** Au sens propre. Chaque faute est conservée au greffe du Tribunal sous forme de *pièce à conviction* : le morceau de corps qui l'a commise. Un doigt, une langue, une dent, dans un bocal étiqueté. Le chat les vend. On se les coud.
+
+**4. Le corps qui revient.** Chaque greffe se voit sur le héros, au mauvais endroit. En fin de partie, les quatre bêtes sont des chimères : un rat avec une oreille humaine sur l'échine, un crapaud dont une patte se termine par cinq doigts, un hibou avec des lèvres, un serpent avec une rangée de petites mains. Plus ils sont forts, plus ils sont difficiles à regarder. C'est notre équivalent du héros qui change d'apparence à chaque objet ramassé.
+
+**5. Ce que le Tri a laissé par terre.** Avec les habits : les plombages, les lunettes, les appareils auditifs qui sifflent, les prothèses de hanche, les dentiers, les yeux de verre, et les stimulateurs cardiaques. Certains battent encore. La Taupe en a un tiroir plein.
+
+**6. Les enfants.** Ils ont été triés aussi. Le jeu ne montre jamais un enfant et ne dit jamais le mot. Il montre une marelle tracée à la craie, de TERRE à CIEL, avec de petites chaussures posées sur le 7. Un cartable. Des têtards dans une botte en caoutchouc jaune. Le Crapaud reste longtemps devant la botte. Le baluchon du Rat, quand on regarde bien, est une moufle.
+
+**7. Les yeux ont des détails.** Un œil dont le mascara a coulé. Un œil avec une lentille de travers. Un œil cerné qui n'a pas dormi depuis le Tri. Un œil avec une poussière dedans, qu'il ne peut pas frotter. Sur Gabriel, certains yeux sont très jeunes et regardent partout, parce que tout est nouveau.
+
+**8. L'œil qui suit.** Quand tombe le boss qui portait l'œil d'un héros, cet œil ne se ferme pas. Il se détache, roule, et suit son héros jusqu'à la fin de la partie, à un pas derrière, comme un chien. Il ne peut toujours pas le regarder en face. Au Carole, on peut le mettre dans un bocal, ou l'avaler.
+
+**9. Melchisédech a trois ans.** Le Deuxième Livre d'Hénoch est précis : l'enfant est sorti du corps de sa mère morte « développé comme un enfant de trois ans », s'est assis sur le lit à côté d'elle, a essuyé ses vêtements, a parlé et a béni. Il portait sur la poitrine l'insigne du sacerdoce. Sans commencement ni fin : **il n'a jamais grandi.** Le boss final est un tout petit garçon dans des habits de prêtre beaucoup trop grands, exactement comme nos héros dans leurs habits d'homme. Il a des mains couleur chair, très vieilles. Il n'a jamais dormi. Il parle comme un adulte fatigué. Il est assis à côté de quelque chose, sous un drap, qu'il n'a jamais quitté.
+
+**10. Il s'excuse auprès du pain.** Chaque soir il dit le bénédicité, coupe une tranche, et lui demande pardon par son nom. Il connaît tous les noms. C'est pour ça que c'est long.
+
+**11. Le possédé a mangé.** « L'un de vous a déjà mangé » est littéral. On l'ordonne en lui mettant du pain dans la bouche. Ce pain était quelqu'un : la part innocente de l'un de ses trois compagnons. Il a l'innocence d'un ami dans le ventre, et c'est elle qui parle quand il lance une Voix. Sur son écran, et sur le sien seulement, son portrait a une seconde bouche. Quand il se repent, il la rend : une hostie intacte, tiède, avec un visage. Une Voix sans Bouche est un possédé qui a gagné : on lui a retiré la sienne, il n'en avait plus besoin.
+
+**12. La Taupe s'est cousu les yeux.** Les taupes ne naissent pas aveugles. Elle a vu le Tri depuis la réception. Elle a du fil dans la poche de son gilet.
+
+### Les limites
+
+Ce qu'on ne fait pas, même pour déranger : aucune violence sexuelle ; aucun enfant montré ou décrit en train de souffrir, les enfants n'existent que par les objets qu'ils ont laissés ; aucune torture complaisante ; aucune personne ni victime réelle ; aucune moquerie de la foi. Sur la page Steam, il faudra cocher l'avertissement de contenu pour public averti et le décrire honnêtement : horreur corporelle, thèmes religieux, deuil.
 
 ---
 
@@ -160,6 +207,15 @@ Sur chaque carte de héros, la composition est celle de l'arcane ancien, avec un
 | Vêtement trop grand | Un bonnet à grelots qui lui tombe sur les yeux. | Un casque dans lequel il tient tout entier. | Une tiare posée de travers. | Des gants. Il n'a pas de mains. |
 | Miroir secret | Le Lion | Le Bœuf | L'Aigle | L'Homme |
 
+### Le souvenir interdit
+
+Chaque héros a un dernier souvenir, le pire, qui ne tombe qu'une fois, tard, d'un boss précis. Les Restes ont gardé les fautes (section 1 bis, point 2) : ce qui leur revient en dernier, c'est ce qu'ils ont fait.
+
+- **Crapaud.** Il gardait une porte. Derrière, on frappait. On lui avait dit de ne pas ouvrir. Il n'a pas ouvert.
+- **Rat.** Un enfant riait trop fort au premier rang. Le jour du Tri, il lui tenait la main. Il a gardé la moufle. C'est son baluchon.
+- **Hibou.** Le dernier matin, il a senti que ça venait. Il a sonné la cloche. Ils sont tous venus. C'est comme ça qu'ils étaient tous au même endroit.
+- **Serpent.** Le tour de la femme sciée en deux. Ce soir-là, à neuf heures, elle ne s'est pas relevée. Ce n'était pas lui. C'était partout. Il a salué quand même.
+
 ### Le miroir secret
 
 Autour du Trône, la Bible place quatre Vivants : « Le premier être vivant est semblable à un lion, le second être vivant est semblable à un veau, le troisième être vivant a la face d'un homme, et le quatrième être vivant est semblable à un aigle qui vole » (Apocalypse 4:7). Ce sont eux qui portent le char de Dieu chez Ézéchiel, et ce sont eux qu'on voit aux quatre coins de l'arcane XXI, Le Monde.
@@ -184,7 +240,7 @@ Depuis le Tri, la face d'homme des Vivants a disparu : il n'y a plus d'homme à 
 
 ## 4. Melchisédech
 
-**Qui il est.** Le dernier être dont les deux moitiés tiennent encore ensemble. Un humain entier, le seul. Il est petit : taille d'homme, au milieu d'anges grands comme des immeubles. C'est le seul adversaire du jeu qui n'a que deux yeux.
+**Qui il est.** Le dernier être dont les deux moitiés tiennent encore ensemble. Un humain entier, le seul. Et c'est un enfant de trois ans (section 1 bis, point 9) : minuscule au milieu d'anges grands comme des immeubles, noyé dans des vêtements de prêtre. C'est le seul adversaire du jeu qui n'a que deux yeux, et le seul qui vous regarde en face.
 
 **Pourquoi il a signé.** Il est « roi de justice ». Il croyait à un jugement.
 
@@ -206,7 +262,9 @@ Il n'est pas cruel. Il est scrupuleux. C'est pire.
 
 **Son arcane.** Le XIII. Dans le Tarot de Marseille, c'est la seule lame sans nom : un squelette avec une faux, dans un champ. Le faucheur de la Moisson, sans nom parce que son nom ne tient pas sur le papier. Symétrie avec le Rat : le Mat est la seule lame sans numéro, le XIII est la seule lame sans nom.
 
-**Ses mains** sont la seule chose couleur chair de tout le jeu (voir section 10).
+**Ses mains** sont la seule chose couleur chair de tout le jeu (voir section 10). Ce sont de petites mains, et elles sont très vieilles.
+
+**On ne le frappe pas.** Un jeu où quatre bêtes rouent de coups un petit garçon serait une faute de goût, et ce serait faux : il n'a pas de fin de vie. Le combat final se livre contre ses vêtements, immenses, qui se battent tout seuls, et contre ce qu'il bénit. Lui reste assis à table, au fond, et coupe le pain. Sa barre de vie est celle de sa patience.
 
 ---
 
@@ -342,25 +400,27 @@ Cinq fins. Les deux premières existent déjà dans les règles : il suffit de c
 
 Melchisédech ne meurt pas : il n'a pas de fin de vie. Battu, il s'assied. « Bien. Asseyez-vous. Il est encore tiède. » Il sert le pain et le vin à ceux qui reviennent de la bataille, et il les bénit.
 
-Ils mangent. Fondu au blanc.
+Ils mangent. L'un des quatre mord sur quelque chose de dur et le recrache dans sa patte : un anneau d'or. **Une alliance.** Il ne sait pas ce que c'est. Il essaie de la mettre. Il n'a pas de doigt pour ça. Fondu au blanc.
 
 Première lecture : un festin de victoire, les animaux ont eu leur pain. Générique.
 
-Seconde lecture, pour qui sait : ils viennent de manger le grain du Grenier. Leurs moitiés se rejoignent. Pendant une demi-seconde, la couleur chair apparaît pour l'unique fois du jeu : des silhouettes se redressent. « La raison me revint » (Daniel 4:34).
+Seconde lecture, pour qui sait : ils viennent de manger le grain du Grenier. *Alliance* veut dire deux choses en français, et le jeu vient de montrer les deux : la promesse faite après le Déluge, et la bague de quelqu'un. Leurs moitiés se rejoignent. Pendant une demi-seconde, la couleur chair apparaît pour l'unique fois du jeu : des silhouettes se redressent. « La raison me revint » (Daniel 4:34).
 
 Puis tous les yeux du Paradis, qui regardaient à côté depuis le début, se tournent vers eux d'un seul coup. Ils sont de nouveau entiers. Donc de nouveau visibles. Donc de nouveau à trier.
 
-Écran noir. Une ligne : **« N'ayez pas peur. »**
+Écran noir. Une ligne : **« N'ayez pas peur. »** Puis, dans le noir, le bruit d'une feuille qu'on déchire lentement. Quatre fois.
 
 Retour au menu. C'est pour ça qu'on recommence une partie : gagner vous rend humain, et le Ciel sait quoi faire des humains.
 
 ### Fin II : « La Droite » (le traître gagne)
 
-La Dîme est payée. Melchisédech dit au traître la première phrase du Psaume 110 : « Assieds-toi à ma droite. » Le verset continue : « jusqu'à ce que je fasse de tes ennemis ton marchepied ». Le traître s'assied à la table. Ses trois compagnons, vidés de leurs derniers souvenirs, redevenus de simples bêtes, lui servent de repose-pieds. C'est une image de victoire grotesque, faite pour être partagée.
+La Dîme est payée. Melchisédech dit au traître la première phrase du Psaume 110 : « Assieds-toi à ma droite. » Le verset continue : « jusqu'à ce que je fasse de tes ennemis ton marchepied ». Le traître s'assied à la table. Ses trois compagnons, vidés de leurs derniers souvenirs, redevenus de simples bêtes, lui servent de repose-pieds. Ils ne le reconnaissent plus. L'un d'eux lui lèche la patte. C'est une image de victoire grotesque, faite pour être partagée.
+
+Melchisédech lui tend le couteau à pain : « C'est toi qui coupes, maintenant. » On lui retire la bouche. Il n'en aura plus besoin.
 
 Puis la ligne : « Tu es prêtre pour toujours. » Et le joueur comprend que *pour toujours* n'était pas une récompense.
 
-**Persistance** : à chaque victoire en traître sur la même sauvegarde, la table s'allonge d'une chaise, occupée par la silhouette de l'animal gagnant. Les anciennes parties restent assises là, à la droite de Melchisédech.
+**Persistance** : à chaque victoire en traître sur la même sauvegarde, la table s'allonge d'une chaise, occupée par la silhouette de l'animal gagnant. Les anciennes parties restent assises là, à la droite de Melchisédech, sans bouche, les mains à plat de chaque côté de l'assiette. Ce sont elles, les Voix sans Bouche qu'on affronte en chemin.
 
 ### Fin III : « Le Repenti » (secrète)
 
@@ -370,7 +430,7 @@ Condition : battre Melchisédech au cours d'une partie où un traître a été d
 
 « C'est sans contredit l'inférieur qui est béni par le supérieur » (Hébreux 7:7). Un rat bénit le prêtre éternel : l'ordre est renversé, le serment n'a plus de sens. Un être a reçu la charge *pour toujours* et l'a rendue. Donc elle peut se rendre.
 
-Melchisédech pose la tête sur la table et dort. C'est la première fois depuis le Silence que quelqu'un dort au Paradis.
+Melchisédech pose la tête sur la table et dort, le pouce dans la bouche. C'est la première fois depuis le Silence que quelqu'un dort au Paradis. Le repenti tire sur lui un coin de la nappe. Le drap, à côté, a glissé : dessous, il n'y a qu'un lit vide, fait au carré. Sur la table, pour la première fois, le pain commence à rassir.
 
 Aucun texte. L'enseigne du Carole clignote au loin.
 
@@ -386,7 +446,7 @@ Sur le blanc, une plume invisible pose un premier trait vertical. Un seul. On ne
 
 ### Défaite : « La Marge »
 
-Toute l'équipe tombe. « Ils sont retournés dans la marge. Il reste toujours un reste. » On voit quatre petites traces grises sur le papier.
+Toute l'équipe tombe. « Ils sont retournés dans la marge. Il reste toujours un reste. » Un Greffier passe la gomme, sans se presser, en soufflant sur les pelures. On voit quatre petites traces grises sur le papier. Si l'on écoute, elles respirent.
 
 ---
 
@@ -410,6 +470,12 @@ Du moins cher au plus cher. Tous fonctionnent avec la direction artistique minim
 14. **Pas de treizième étage** au Carole. Entre le 12e et le 14e, il y a un palier de trop.
 15. **La table qui s'allonge** (fin II).
 16. **Les numéros de chambre du Carole sont des versets.**
+17. **Le bord déchiré.** Chaque héros a un côté de sa silhouette en papier arraché. Chaque œil aussi.
+18. **Les greffes se voient.** Un morceau humain cousu sur l'animal, au mauvais endroit, pour chaque greffe prise.
+19. **Les yeux ont des détails** : mascara coulé, cernes, lentille de travers.
+20. **L'œil qui roule** derrière son héros après la mort du boss qui le portait.
+21. **La seconde bouche** du possédé, visible sur son seul écran.
+22. **Le drap** à côté de Melchisédech.
 
 ---
 
@@ -439,12 +505,16 @@ Même entre nous, ces questions restent ouvertes. Le jeu fournit des éléments 
 - Si les quatre se connaissaient avant. (La Taupe reconnaît leur pas dans l'escalier.)
 - Si le Rat était le Complotiste.
 - Si le chat sait.
+- De qui le possédé a mangé l'innocence.
+- Ce qu'il y a sous le drap, avant la fin III.
+- À qui était l'alliance.
 - Quelle lettre commence à la fin.
 
 ---
 
 ## 13. Garde-fous
 
+- **Le malaise a des limites écrites** : voir la fin de la section 1 bis.
 - **Dieu n'est jamais montré, nommé ni accusé.** La cible du jeu est une administration sans chef et la certitude de ceux qui jugent. Pas la foi, pas les croyants.
 - **Aucune personne réelle, aucune victime réelle, aucun fait divers réel.** Le Carole Hotel est fictif (voir son document).
 - **Complots** : voir le garde-fou de la section 8.
@@ -461,6 +531,6 @@ Même entre nous, ces questions restent ouvertes. Le jeu fournit des éléments 
 
 **Cité de mémoire, à recoller sur le texte avant intégration :** Genèse 1:7 ; 1:16 ; 5:1 ; 28:17. Exode 32:32. Ecclésiaste 3:19. Daniel 5:27. Hébreux 4:9. Luc 1:30. Apocalypse 20:12. Les vers de La Fontaine.
 
-**Vérifié sur des sources secondaires :** le récit du Deuxième Livre d'Hénoch (chapitres 71-72 : Nir, Sopanim, l'archange Michel) ; le contenu du manuscrit 11Q13 (Jour des Expiations, dixième jubilé, « lot de Melchisédech ») ; les graphies du nom selon les traductions ; l'absence du chat domestique dans la Bible hébraïque et le Nouveau Testament (une seule mention dans un livre deutérocanonique, la Lettre de Jérémie) ; le verbe hébreu de Genèse 6:7 et 7:23 ; les quatre figures aux coins de l'arcane XXI.
+**Vérifié sur des sources secondaires :** le récit du Deuxième Livre d'Hénoch (chapitres 71-72 : Nir, Sopanim, l'archange Michel ; l'enfant « développé comme un enfant de trois ans », assis sur le lit de sa mère morte, qui essuie ses vêtements, parle et bénit, l'insigne du sacerdoce sur la poitrine) ; le contenu du manuscrit 11Q13 (Jour des Expiations, dixième jubilé, « lot de Melchisédech ») ; les graphies du nom selon les traductions ; l'absence du chat domestique dans la Bible hébraïque et le Nouveau Testament (une seule mention dans un livre deutérocanonique, la Lettre de Jérémie) ; le verbe hébreu de Genèse 6:7 et 7:23 ; les quatre figures aux coins de l'arcane XXI.
 
 **À savoir** : le lien entre les vingt-deux arcanes et les vingt-deux lettres hébraïques est une tradition occultiste tardive, pas un fait historique. Dans notre fiction, il est littéral.

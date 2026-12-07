@@ -50,6 +50,7 @@ Trois secrets dans six lettres :
 **IX · L'Hermite.** Dans le Tarot de Marseille, un vieillard avance avec une lanterne. Ici le vieillard manque, et c'est une taupe qui tient la lanterne.
 
 - **Elle est aveugle.** Elle ne voit pas ce que font ses clients, ne voit pas les yeux du Ciel, et les yeux ne voient pas son hôtel. La lanterne, « c'est pour vous ».
+- **Elle ne l'a pas toujours été.** Les taupes ne naissent pas aveugles. Elle était à la réception le jour du Tri. Elle a tout vu. Ses yeux sont cousus, d'un point régulier, soigneux, et elle garde une bobine de fil dans la poche de son gilet. Elle n'en parle pas. Si on insiste : « J'ai fait le nécessaire. »
 - **C'est un Reste**, comme les héros. Le Lévitique la range parmi les impurs dans le même verset que la souris (11:29). Avant, elle était veilleuse de nuit ici. Elle est restée à son poste. Elle ne le sait pas, elle sait juste où sont toutes les clefs.
 - **« Il y a une taupe dans cet hôtel. »** En français, une taupe est aussi un agent infiltré. Dans un jeu où l'on cherche un traître, la tenancière s'appelle littéralement la Taupe. C'est une fausse piste assumée : elle n'est du côté de personne. Elle le dit elle-même : « Il y a une taupe ici. C'est moi. C'est écrit sur la porte. »
 - **Elle creuse.** Ses galeries passent sous la page. C'est elle, la Terre creuse. C'est peut-être pour ça que l'hôtel est toujours sur le chemin. Elle n'explique pas.
@@ -72,6 +73,11 @@ Aspect : petite, voûtée, gilet de portier trop grand aux boutons dépareillés
 - Chapitre IV : « On a fait votre chambre. Je ne sais pas qui. »
 - Au Serpent : « Vos gants, monsieur. Vous les aviez laissés la dernière fois. »
 - Au Rat, une seule fois par sauvegarde : « La 51, comme d'habitude ? »
+- ◆ « Le petit-déjeuner est servi. Ne me demandez pas par qui. Je n'ai jamais demandé non plus. »
+- ◆ « Si vous entendez battre dans le bureau, n'ouvrez pas le tiroir. Ils sont très bien où ils sont. »
+- ◆ « J'ai retrouvé ça sous le lit de la 208. C'est à l'un de vous, je crois. Ça a votre pointure. Enfin. Votre ancienne. »
+- ◆◆ À un héros suivi par son œil : « Vous êtes deux, ce soir ? Je ne compte qu'un lit. Il dormira dans le verre à dents. »
+- ◆◆ Une fois, au chapitre IV, sans raison : « Je me souviens de vous quatre. Vous aviez demandé à être réveillés à sept heures. Je suis montée. Il n'y avait plus que les pyjamas. »
 
 ---
 
@@ -106,6 +112,10 @@ Tout le monde choisit une chambre en secret, en même temps. Le registre de la T
 | **Chambre 14** (possédé seulement) | Souiller l'hôtel. | Genèse 14 : le chapitre de Melchisédech. Sur le plan, la chambre n'existe pas. Le possédé y entre et **ouvre les rideaux**. L'hôtel est un refuge parce qu'il est invisible : il laisse entrer le regard. | « Une chambre n'a pas été faite. » |
 
 Un seul changement demandé : la chambre du pari s'appelle *L'Ascenseur* dans COMBAT.md. Je propose **Les Objets trouvés** à la place, pour la raison donnée en section 1, et parce que fouiller dans les affaires des disparus dit mieux ce qu'on y risque.
+
+**◆ Ce qu'il y a aux Objets trouvés.** Des lunettes par centaines. Des dentiers. Des appareils auditifs qui sifflent encore. Une prothèse de hanche. Des yeux de verre, dans un bol. Des enveloppes avec une dent de lait et une date. Des alliances, dans un bocal à cornichons. Et un tiroir qu'elle préfère qu'on n'ouvre pas : les stimulateurs cardiaques. Ils battent encore, pas tout à fait ensemble.
+
+**◆◆ Le verre à dents.** Un héros suivi par son œil (LORE.md, section 1 bis, point 8) trouve dans sa chambre un verre à dents plein d'eau. Deux choix, privés : y poser l'œil pour la nuit, ou l'avaler. L'avaler donne le souvenir interdit de ce héros, tout de suite. Le texte : « Ça passe mal. Ça regarde en descendant. »
 
 **La clé de la Taupe.** Une fois par séjour, elle vend la clé d'une chambre : on voit ce qu'un autre a réellement choisi. C'est cohérent avec elle : elle a toutes les clés et ne regarde jamais.
 
@@ -152,7 +162,8 @@ Les numéros de chambre sont des versets. Rien ne l'explique dans le jeu. Un jou
 
 ## 9. Ce qu'on voit (note pour la direction artistique)
 
-- Les **vêtements à plat sur les lits**, comme si le dormeur s'était évaporé. Montres encore au poignet des manches.
+- Les **vêtements à plat sur les lits**, comme si le dormeur s'était évaporé. Montres encore au poignet des manches. ◆ Dans une chambre, un pyjama d'adulte et, contre lui, un tout petit pyjama, la manche de l'un sur l'autre.
+- ◆ Sous certains lits, **de petites chaussures**. La Taupe les aligne dans le couloir avec les grandes.
 - Les **chaussures devant les portes**, par paires, attendant d'être cirées.
 - Les **miroirs recouverts de draps**. Sauf un.
 - Le **tableau des clefs** : toutes là, sauf quatre.
