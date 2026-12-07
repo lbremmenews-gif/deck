@@ -55,7 +55,7 @@ namespace Deck.Rules.Arcana
                     }
                 case MoveOp.AttackAll:
                     for (int i = 0; i < m.Hits; i++)
-                        foreach (HeroUnit t in AliveHeroes.ToList()) if (f.Alive) HitHero(f, t, FoeHit(f, m.Amount));
+                        foreach (HeroUnit t in AliveHeroes.ToList()) if (f.Alive) HitHero(f, t, FoeHit(f, m.Amount) * TraitAttackPercent(f, t) / 100);
                     break;
                 case MoveOp.Armor:
                     f.Armor += m.Amount;
