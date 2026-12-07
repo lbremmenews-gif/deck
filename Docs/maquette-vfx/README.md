@@ -51,3 +51,4 @@ Repères, sur une toile de référence de 1920 × 1080 (origine en haut à gauch
 Couleurs : encre `#15131a`, crème `#efe4c8`, rouge `#c2412b`, vert `#4f7d55`, bleu `#2b4f8f`, ocre `#e0ac35`. Police : DejaVu Serif (gras pour les titres), dans `Unity/Assets/_Project/Art/Fonts`.
 
 - Bestiaire du combat à deck, dessiné et animé dans `cards.js` : `affame` (L'Affamé, XI), `clairon` (Le Clairon, XVI), `choriste` (Le Choriste, III), `greffier` (Le Greffier, VIII), `voix` (La Voix, XVIII). Planches dans `Unity/Assets/_Project/Art/Cards`, cartes fixes dans `ArtDirection/cartes`.
+- Carte du chapitre : chaque nom d'étape est posé sur une petite étiquette crème à contour d'encre, dessinée après les chemins, pour qu'aucun pointillé ne traverse un texte (retour de Loïc).

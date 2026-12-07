@@ -263,7 +263,9 @@
       K.blob(ctx, r, p[0], p[1], rad, rad, here ? YELLOW : (big ? RED : CREAM), 7);
       if (nd[0] === 'boss') K.almond(ctx, r, p[0], p[1], 52, 30, RED, 0, 1); else glyph(ctx, names[nd[0]][0], p[0], p[1], big ? 1.0 : 0.66, 310 + i * 7 + j);
       if (past) K.line(ctx, r, [[p[0] - 30, p[1] + 26], [p[0] + 30, p[1] - 26]], 6, RED, 2);
-      text(ctx, names[nd[0]][1], p[0], p[1] + rad + (can ? 48 : 24), 17, { spacing: 2 });
+      { const ly = p[1] + rad + (can ? 50 : 28), lbl = names[nd[0]][1]; ctx.save(); ctx.font = 'bold 17px ' + SERIF; try { ctx.letterSpacing = '2px'; } catch (e) {} const lw2 = ctx.measureText(lbl).width / 2 + 14; ctx.restore();
+        K.shape(ctx, K.rnd(330 + i * 7 + j), [[p[0] - lw2, ly - 15], [p[0] + lw2, ly - 15], [p[0] + lw2, ly + 15], [p[0] - lw2, ly + 15]], CREAM, 3);
+        text(ctx, lbl, p[0], ly + 1, 17, { spacing: 2 }); }
       if (here) { const one = document.createElement('canvas'); one.width = 512; one.height = 800; ['rat', 'crapaud', 'hibou', 'serpent'].forEach((n, k) => { window.drawCard(n, one.getContext('2d'), 'idle', 0.3, 0, 0); ctx.save(); ctx.translate(p[0] - 66 + k * 44, p[1] - 118); ctx.rotate((k - 1.5) * 0.08); ctx.drawImage(one, -26, -40, 52, 81); ctx.restore(); }); }
     }));
     // vote du chemin
