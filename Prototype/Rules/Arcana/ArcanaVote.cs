@@ -36,6 +36,12 @@ namespace Deck.Rules.Arcana
 
         private readonly Dictionary<int, int> _ballots = new Dictionary<int, int>();
         private int _extra = -1;
+        /// Événements de confiance (VoteEvent.Spoiled) : le possédé décide en secret, pendant le vote, de gâcher la récompense
+        /// si c'est lui que la table désigne. Personne d'autre ne peut poser ce choix.
+        public bool Spoil { get; private set; }
+        public bool SetSpoil(int player, bool spoil) { if (player != Possessed) return false; Spoil = spoil; return true; }
+        /// Le bulletin d'un joueur (-1 s'il n'a pas voté). Pour le serveur seulement : un vote secret ne se montre pas.
+        public int BallotOf(int player) => _ballots.TryGetValue(player, out int b) ? b : -1;
 
         public VoteSession(VoteMode mode, int options, IEnumerable<int> voters, int possessed)
         {

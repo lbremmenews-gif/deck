@@ -304,6 +304,12 @@ namespace Deck.Rules.Arcana
         public int ChestGold = 30;
         public int InsigneOffers = 3;
         public int FinalRelicHpPercent = 3;
+        /// Événements : ce que coûte au possédé, en Dîme, de gâcher une récompense quand la table lui a fait confiance.
+        public int SpoilCost = 1;
+        /// Le Pari : anges plus solides et plus forts au prochain combat ; or en plus pour chacun s'il est gagné.
+        public int WagerHpPercent = 25;
+        public int WagerDamagePercent = 15;
+        public int WagerGold = 20;
         /// Le Hibou en Ombre : l'Armure et les soins de ses cartes deviennent des dégâts, à ce pourcentage.
         public int ShadowPercent = 150;
         /// Quand il revient en Lumière : Armure donnée à chaque héros, par carte qu'il a jouée en Ombre.

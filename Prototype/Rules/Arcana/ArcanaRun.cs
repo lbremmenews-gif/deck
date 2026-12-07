@@ -22,6 +22,8 @@ namespace Deck.Rules.Arcana
         public int DimeGained;
         /// Privé, pour le possédé seulement.
         public bool ObjectiveDone;
+        /// Le Pari était tenu et le combat est gagné : souvenirs un niveau au-dessus, or en plus (déjà compté dans Gold).
+        public bool WagerWon;
     }
 
     /// Ce qui se passe entre deux combats : souvenirs (cartes gagnées), Carole Hotel, tribunal,
@@ -105,6 +107,8 @@ namespace Deck.Rules.Arcana
                 }
                 Pending.Remove(id);
             }
+            _wagered = Wager;
+            if (Wager) { k.WagerHpPercent = b.WagerHpPercent; k.WagerDamagePercent = b.WagerDamagePercent; Wager = false; }
             Objective = null;
             if (Possessed >= 0 && Catalog.Objectives.Count > 0)
             {
@@ -146,6 +150,7 @@ namespace Deck.Rules.Arcana
             if (k.Boss != null) { Outcome = RunOutcome.Table; return rep; }
             rep.Gold = k.Encounter.Boss ? b.GoldBoss : k.Encounter.Elite ? b.GoldElite : b.GoldPerFight;
             OfferTier = k.Encounter.Boss ? 2 : k.Encounter.Elite ? 1 : 0;
+            if (_wagered) { OfferTier = Math.Min(2, OfferTier + 1); rep.Gold += b.WagerGold; rep.WagerWon = true; _wagered = false; }
             for (int i = 0; i < Party.Count; i++)
             {
                 int max = k.Heroes[i].MaxHp;

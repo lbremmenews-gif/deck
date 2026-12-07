@@ -289,7 +289,7 @@ namespace Deck.Rules.Tests
             Assert.Equal(o1.Lines, o2.Lines);
             Assert.Equal(loyal.Party.Select(p => p.Hp), bad.Party.Select(p => p.Hp));
             Assert.Equal(30, loyal.Party[2].Hp);
-            Assert.Equal(40, loyal.Party[0].Hp);
+            Assert.Equal(50, loyal.Party[0].Hp);
             Assert.Equal(loyal.DimeGauge, bad.DimeGauge);
             // Le malus arrive au combat suivant, sous la forme d'un achat ordinaire du possédé.
             Assert.Empty(loyal.Pending);
@@ -356,8 +356,8 @@ namespace Deck.Rules.Tests
             EventOutcome o = run.ResolveEvent(ev, v);
             Assert.Equal(0, o.Winner);
             Assert.Equal(5, o.Vote.BallotCount);
-            Assert.All(run.Party, p => Assert.Equal(46, p.Hp));
-            Assert.All(run.Party, p => Assert.Equal(15, p.Gold));
+            Assert.All(run.Party, p => Assert.Equal(43, p.Hp));
+            Assert.All(run.Party, p => Assert.Equal(35, p.Gold));
         }
 
         [Fact]

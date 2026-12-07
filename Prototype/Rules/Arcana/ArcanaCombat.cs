@@ -28,6 +28,9 @@ namespace Deck.Rules.Arcana
         public readonly List<int> LouchePlayedBy = new List<int>();
         /// Achats du possédé pour ce combat : à régler AVANT Start.
         public int FoeHpBonusPercent;
+        /// Le Pari tenu par la table : anges plus solides et plus forts pour ce combat. Annoncé à tous.
+        public int WagerHpPercent;
+        public int WagerDamagePercent;
         public int FoeForceBonus;
         public int GuardianArmor;
         public readonly List<string> ExtraFoes = new List<string>();
@@ -74,7 +77,7 @@ namespace Deck.Rules.Arcana
             int n = Math.Max(1, Math.Min(4, Heroes.Count));
             Foe def = Catalog.Foes[id];
             int hp = hpOverride > 0 ? hpOverride : Math.Max(1, def.Hp * B.HpByPlayers[n] / 100 * B.FoeHpPercent / 100 * (Encounter?.HpPercent ?? 100) / 100);
-            hp = hp * (100 + FoeHpBonusPercent) / 100;
+            hp = hp * (100 + FoeHpBonusPercent + WagerHpPercent) / 100;
             var f = new FoeUnit { Id = FoeIdBase + Foes.Count, Name = def.Name, Def = def, Hp = hp, MaxHp = hp, Force = FoeForceBonus };
             if (def.Unstoppable) f.Armor = GuardianArmor;
             Foes.Add(f);
@@ -96,6 +99,7 @@ namespace Deck.Rules.Arcana
         /// Ce que la Dîme a payé se voit, mais pas qui a payé.
         private void AnnounceBuys()
         {
+            if (WagerHpPercent > 0 || WagerDamagePercent > 0) Emit(AEvent.Voice, amount: WagerHpPercent, vfx: "pari", text: "Le Pari est tenu : les anges ont " + WagerHpPercent + " % de PV en plus et frappent " + WagerDamagePercent + " % plus fort.");
             if (FoeHpBonusPercent > 0) Emit(AEvent.Voice, amount: FoeHpBonusPercent, vfx: "dime_benir", text: "Quelqu'un a payé la Dîme : les anges ont " + FoeHpBonusPercent + " % de PV en plus.");
             if (FoeForceBonus > 0) Emit(AEvent.Voice, amount: FoeForceBonus, vfx: "dime_aiguiser", text: "Quelqu'un a payé la Dîme : les anges frappent plus fort (+" + FoeForceBonus + " Force).");
             if (ExtraFoes.Count > 0) Emit(AEvent.Voice, amount: ExtraFoes.Count, vfx: "dime_renfort", text: "Quelqu'un a payé la Dîme : un ange de plus vous attendait.");
@@ -210,6 +214,7 @@ namespace Deck.Rules.Arcana
         {
             int n = Math.Max(1, Math.Min(4, Heroes.Count));
             int v = (amount * B.DamageByPlayers[n] / 100 * B.FoeDamagePercent / 100 * (Encounter?.DamagePercent ?? 100) / 100) + f.Force - f.Sap + TraitHitBonus(f);
+            if (WagerDamagePercent > 0) v = v * (100 + WagerDamagePercent) / 100;
             if (f.Weak > 0) v = v * (100 - B.WeakPercent) / 100;
             return Math.Max(0, v);
         }
