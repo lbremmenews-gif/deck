@@ -308,6 +308,8 @@ namespace Deck.UI
         /// <summary>Affiche la vue du joueur. newLines : événements arrivés depuis le dernier affichage de ce même siège (pour animer).</summary>
         public void Render(PlayerView view, IReadOnlyList<EventLine> log, GreyboxUI.SeatBarInfo seats, IReadOnlyList<EventLine> newLines, bool animate)
         {
+            // Trop d'événements d'un coup (retour sur un siège après une longue absence) : on affiche l'état sans rejouer tout l'historique.
+            if (newLines != null && newLines.Count(l => l.kind == "CardPlayed") > 8) animate = false;
             bool seatChanged = _v == null || view == null || _v.playerId != view.playerId;
             _v = view;
             _log = log ?? Array.Empty<EventLine>();
@@ -319,6 +321,9 @@ namespace Deck.UI
             UpdateJournal();
             bool combat = view != null && view.phase == "Combat" && !view.over;
             _hud.gameObject.SetActive(combat);
+            _units.gameObject.SetActive(combat);
+            _back.gameObject.SetActive(combat);
+            _focusLayer.gameObject.SetActive(combat);
             _hand.gameObject.SetActive(combat);
             _aim.gameObject.SetActive(combat);
             if (combat)
@@ -2057,5 +2062,12 @@ namespace Deck.UI
         public IReadOnlyList<CardView> HandShown => _handOrder.Select(c => c.data).ToList();
 
         public void DebugClear() { CancelAim(); _hover = null; SimulatedPointer = null; }
+
+        /// <summary>Ferme le compte rendu affiché, comme le bouton « Compris » (captures).</summary>
+        public void DebugDismissNotice()
+        {
+            if (_v != null && _v.hasFlow && _v.flow != null) _noticeSeen[_v.playerId] = _v.flow.notice.id;
+            ClearNotice();
+        }
     }
 }

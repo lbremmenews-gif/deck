@@ -96,6 +96,17 @@ namespace Deck.UI
             return stop(_authority.ViewFor(seat));
         }
 
+        /// <summary>Fait jouer une fois les robots de tous les sièges sauf celui-ci (captures : les autres ont voté, pas lui).</summary>
+        public void StepOthers(int seat)
+        {
+            foreach (int p in _authority.Players.Where(p => p != seat))
+            {
+                AuthorityUpdate u = _authority.BotStep(p);
+                if (u != null && u.Ok) Absorb(u);
+            }
+            Refresh();
+        }
+
         private void OnIntent(PlayerIntent intent)
         {
             intent.playerId = _seat; // le siège courant parle, jamais un autre

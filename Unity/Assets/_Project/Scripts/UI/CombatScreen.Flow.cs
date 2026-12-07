@@ -21,7 +21,7 @@ namespace Deck.UI
         private bool _bossHidden;
         private readonly Dictionary<int, int> _noticeSeen = new Dictionary<int, int>();
         private int _noticeShownId = -1, _noticeShownSeat = -1;
-        private TextMeshProUGUI _subtitleT, _goldT;
+        private TextMeshProUGUI _goldT;
         private RectTransform _goldRt, _secretTab, _finalRt;
         private TextMeshProUGUI _vocalT;
         private string _vocalKey = "";
@@ -96,11 +96,8 @@ namespace Deck.UI
         private void UpdateFlowBanner(PlayerView v)
         {
             F.FlowView f = v.flow;
-            if (_subtitleT == null)
+            if (_goldT == null)
             {
-                _subtitleT = Txt(_banner, "", 14, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft, 2);
-                PlaceTL(_subtitleT.rectTransform, 34, 38, 560, 22);
-                _subtitleT.fontStyle = FontStyles.Italic;
                 _goldRt = UiKit.Rect("Argent", _banner);
                 PlaceTL(_goldRt, 1262, 8, 170, 44);
                 Image coin = Img(_goldRt, "pastille_nombre", "Pièce");
@@ -111,10 +108,17 @@ namespace Deck.UI
                 _goldT = Txt(_goldRt, "", 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
                 Local(_goldT.rectTransform, 22, 0, 130, 40);
             }
+            // Nom du chapitre et, dessous en petit, son sous-titre : tout tient dans le bandeau, sans déborder sur la phase.
             bool sub = !string.IsNullOrEmpty(f.chapterSubtitle);
-            PlaceTL(_chapterT.rectTransform, 32, sub ? -2 : 4, 560, sub ? 44 : 50);
-            _chapterT.text = "CHAPITRE " + (f.chapterOrder + 1) + (string.IsNullOrEmpty(f.chapterName) ? "" : "  ·  " + Caps(f.chapterName));
-            _subtitleT.text = f.chapterSubtitle ?? "";
+            PlaceTL(_chapterT.rectTransform, 32, 4, 590, 50);
+            _chapterT.enableAutoSizing = true; _chapterT.fontSizeMin = 12; _chapterT.fontSizeMax = sub ? 20 : 22;
+            _chapterT.overflowMode = TextOverflowModes.Ellipsis;
+            _chapterT.text = "CHAPITRE " + (f.chapterOrder + 1) + (string.IsNullOrEmpty(f.chapterName) ? "" : "  ·  " + Caps(f.chapterName))
+                + (sub ? "\n<size=60%><i><font-weight=400>" + f.chapterSubtitle + "</font-weight></i></size>" : "");
+            _chapterT.lineSpacing = -12f;
+            PlaceTL(_roundT.rectTransform, 650, 4, 330, 50);
+            _roundT.enableAutoSizing = true; _roundT.fontSizeMin = 11; _roundT.fontSizeMax = 18;
+            _roundT.overflowMode = TextOverflowModes.Ellipsis;
             _roundT.text = Caps(v.phaseLabel) + (v.phase == "Combat" && v.round > 0 ? "   ·   TOUR " + v.round : "");
             int thr = Mathf.Max(1, f.dimeMax);
             _corrFill.fillAmount = Mathf.Clamp01(f.dime / (float)thr);
@@ -133,7 +137,7 @@ namespace Deck.UI
                 return;
             }
             if (_secretTab != null) return;
-            Button b = KitButton(_banner, "bouton_sombre", "ONGLET SOMBRE", 1500, 30, 190, 46, 14, UiKit.Cream, ShowSecretPopup);
+            Button b = KitButton(_banner, "bouton_sombre", "ONGLET SOMBRE", 1515, 30, 140, 44, 12, UiKit.Cream, ShowSecretPopup);
             _secretTab = (RectTransform)b.transform;
             _secretTab.name = "Onglet sombre";
         }
@@ -542,7 +546,8 @@ namespace Deck.UI
             {
                 F.OptionV opt = o;
                 bool mine = voted && e.myVote == o.index;
-                string label = o.text.Length > 0 ? Caps(o.label) + "  <size=15><font-weight=400>— " + o.text + "</font-weight></size>" : Caps(o.label);
+                bool showText = o.text.Length > 0 && !o.label.ToLowerInvariant().Contains(o.text.ToLowerInvariant());
+                string label = showText ? Caps(o.label) + "  <size=15><font-weight=400>— " + o.text + "</font-weight></size>" : Caps(o.label);
                 Button btn = KitButton(panel, mine ? "bouton_jaune" : "bouton_creme", label, 0, 0, open ? 760 : 1000, 80, 20, UiKit.Ink, () => PlayFlow(FK.VoteEvent, opt.index));
                 btn.interactable = !voted && o.allowed;
                 Center(btn, open ? -170f : 0f, y + 40f);
