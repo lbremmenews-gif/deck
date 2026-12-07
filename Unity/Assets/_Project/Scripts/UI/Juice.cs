@@ -284,10 +284,11 @@ namespace Deck.UI
             if (!Ready) return;
             if (!Chains.TryGetValue(heroId, out ChainW c) || c.rt == null)
             {
-                RectTransform rt = Rect("Enchaînement " + heroId, _layer, under.x, under.y, 320f, 60f);
+                RectTransform rt = Rect("Enchaînement " + heroId, _layer, under.x, under.y, 170f, 96f);
                 var cg = rt.gameObject.AddComponent<CanvasGroup>();
                 cg.blocksRaycasts = false; cg.interactable = false;
                 TextMeshProUGUI t = Label(rt, "", 40f, UiKit.Ink, true);
+                t.lineSpacing = -18f; // « ×N » au-dessus, les dégâts dessous : un compteur par héros, sans chevaucher le voisin
                 t.outlineWidth = 0.2f;
                 t.outlineColor = UiKit.Cream;
                 c = new ChainW { rt = rt, text = t, cg = cg };
@@ -300,7 +301,7 @@ namespace Deck.UI
             Color col = c.n >= 8 ? UiKit.Red : c.n >= 5 ? UiKit.Ochre : UiKit.Ink;
             float size = c.n >= 8 ? 58f : c.n >= 5 ? 50f : 40f;
             string s = c.n >= 2 ? "×" + c.n : "";
-            if (c.damage > 0) s += (s.Length > 0 ? "  " : "") + "<size=62%>" + c.damage + " dégâts</size>";
+            if (c.damage > 0) s += (s.Length > 0 ? "\n" : "") + "<size=62%>" + c.damage + " dégâts</size>";
             c.text.text = s; c.text.color = col; c.text.fontSize = size;
             c.text.outlineColor = c.n >= 5 ? UiKit.Ink : UiKit.Cream;
         }

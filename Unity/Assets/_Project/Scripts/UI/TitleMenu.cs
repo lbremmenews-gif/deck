@@ -15,7 +15,7 @@ namespace Deck.UI
     /// la construction des menus des jeux de deck du genre, dans notre trait. Une scène plein écran, des mots sans cadres,
     /// des panneaux debout, des languettes au bord, la fiche du héros sur un panneau sombre.
     /// </summary>
-    public sealed class TitleMenu : MonoBehaviour
+    public sealed partial class TitleMenu : MonoBehaviour
     {
         public const float StageW = 1920f, StageH = 1080f;
 
@@ -280,10 +280,19 @@ namespace Deck.UI
             {
                 string c = Classes[i];
                 bool mine = _picked && c == _cls;
+                TableSeatInfo taker = TakenBy(c);
                 RectTransform t = UiKit.Rect("Vignette " + c, _page);
                 Place(t, tx[i], 926f - (mine ? 14f : 0f), 112, 140);
                 if (mine) { Image hl = Img(t, "vignette_surbrillance", "Surbrillance"); Local(hl.rectTransform, 0, 0, 152, 180); }
                 Image v = Img(t, "vignette_" + c, "Image"); Local(v.rectTransform, 0, 0, 132, 160);
+                if (taker != null)
+                {
+                    v.color = new Color(0.45f, 0.43f, 0.42f, 1f); // pris par un autre joueur : grisé
+                    Image tag = Img(t, "etiquette_joueur_jaune", "Pris"); Local(tag.rectTransform, 0, 62, 132, 40);
+                    tag.color = new Color(0.7f, 0.68f, 0.66f, 1f);
+                    TextMeshProUGUI tt = Txt(tag.transform, Caps(taker.label), 15, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+                    Stretch(tt.rectTransform); tt.margin = new Vector4(0, 0, 0, 4);
+                }
                 if (mine)
                 {
                     Image tag = Img(t, "etiquette_joueur_jaune", "Toi"); Local(tag.rectTransform, 0, 62, 132, 40);
@@ -292,15 +301,16 @@ namespace Deck.UI
                 }
                 _thumbs.Add((t, c));
             }
+            if (_tableSeats != null) DrawTableInfo();
             BackTab();
             _okTab = Img(_page, "languette_valider", "Prêt");
             Place(_okTab.rectTransform, 1920 - 95 + 10, 800, 190, 120);
             if (_okTab.sprite == null) _okTab.color = UiKit.Green;
             _okTab.color = _picked ? Color.white : new Color(0.55f, 0.55f, 0.55f, 1f);
             Clickable(_okTab, Validate);
-            TextMeshProUGUI ready = Txt(_page, "prêt", 19, UiKit.Ink, false);
+            TextMeshProUGUI ready = Txt(_page, _tableSeats != null && MeReady ? "prêt ✓" : "prêt", 19, UiKit.Ink, _tableSeats != null && MeReady);
             Place(ready.rectTransform, 1846, 876, 120, 30);
-            TextMeshProUGUI warn = Txt(_page, "Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura.", 19, UiKit.Red, false);
+            TextMeshProUGUI warn = Txt(_page, _tableSeats != null ? "Les sièges vides seront tenus par des robots. La partie part quand tout le monde est prêt." : "Au départ, l'une des cartes sera ordonnée en secret. Elle seule le saura.", 19, UiKit.Red, false);
             Place(warn.rectTransform, 904, 1052, 1100, 30);
         }
 
@@ -372,6 +382,7 @@ namespace Deck.UI
         private void Back()
         {
             Sfx.Play("clic");
+            if (_tableSeats != null) { TableLeave?.Invoke(); return; }
             switch (_current)
             {
                 case Page.Hero: Show(Page.Mode); break;
@@ -382,6 +393,7 @@ namespace Deck.UI
 
         private void Pick(string cls)
         {
+            if (_tableSeats != null) { if (TakenBy(cls) != null) { Sfx.Play("carte_refusee", 0.6f); return; } _cls = cls; _shownCls = cls; _picked = true; _cardIn = Time.time; Sfx.Play("carte_prise", 0.8f); TablePick?.Invoke(cls); Show(Page.Hero); return; }
             _cls = cls; _shownCls = cls; _picked = true;
             _cardIn = Time.time;
             Sfx.Play("carte_prise", 0.8f);
@@ -391,6 +403,7 @@ namespace Deck.UI
         private void Validate()
         {
             if (!_picked) return;
+            if (_tableSeats != null) { Sfx.Play("clic"); TableReady?.Invoke(!MeReady); return; }
             Sfx.Play("clic");
             PlayerPrefs.SetString("derniere_classe", _cls);
             PlayerPrefs.Save();

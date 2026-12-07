@@ -67,6 +67,26 @@ namespace Deck.Net
             else RequestClassRpc(classId);
         }
 
+        /// <summary>Dire « prêt » (ou se raviser). Quand tous les joueurs présents sont prêts, l'hôte lance la partie.</summary>
+        public void RequestReady(bool ready)
+        {
+            if (IsServer) HandleReady(NetworkManager.LocalClientId, ready);
+            else RequestReadyRpc(ready);
+        }
+
+        [Rpc(SendTo.Server)]
+        private void RequestReadyRpc(bool ready, RpcParams rpc = default) => HandleReady(rpc.Receive.SenderClientId, ready);
+
+        private void HandleReady(ulong client, bool ready)
+        {
+            LobbySeat s = Lobby.SeatOf(client);
+            if (s == null || Lobby.started) return;
+            if (ready && string.IsNullOrEmpty(s.classId)) { NoticeTo(client, "Choisis d'abord ton héros."); return; }
+            s.ready = ready;
+            BroadcastLobby();
+            if (Lobby.AllReady) StartGame(out _);
+        }
+
         /// <summary>Envoyer une intention de jeu. Le siège est déduit de la connexion par l'hôte, jamais déclaré.</summary>
         public void Submit(PlayerIntent intent)
         {
@@ -163,9 +183,10 @@ namespace Deck.Net
         {
             LobbySeat s = Lobby.SeatOf(client);
             if (s == null || Lobby.started) return;
-            if (!GameAuthority.ClassIds.Contains(classId)) { NoticeTo(client, "Classe inconnue."); return; }
+            if (!ArcanaAuthority.ClassIds.Contains(classId)) { NoticeTo(client, "Classe inconnue."); return; }
             if (Lobby.ClassTaken(classId, client)) { NoticeTo(client, LobbyState.ClassLabel(classId) + " est déjà pris."); return; }
             s.classId = classId;
+            s.ready = false;
             BroadcastLobby();
         }
 
@@ -194,11 +215,16 @@ namespace Deck.Net
         {
             error = null;
             if (!IsServer) { error = "Seul l'hôte peut lancer la partie."; return false; }
-            if (!Lobby.CanStart) { error = "Il faut 2 à 4 joueurs, chacun avec une classe différente."; return false; }
+            if (!Lobby.CanStart) { error = "Chacun doit choisir un héros différent."; return false; }
 
+            // Les joueurs d'abord (dans l'ordre des sièges), puis un robot pour chaque héros resté libre : on est toujours quatre.
             var ordered = Lobby.seats.OrderBy(s => s.seat).ToList();
+            var classes = ordered.Select(s => s.classId).ToList();
+            var names = ordered.Select(s => "Joueur " + (s.seat + 1)).ToList();
+            foreach (string cls in ArcanaAuthority.ClassIds)
+                if (!classes.Contains(cls) && classes.Count < LobbyState.MaxSeats) { classes.Add(cls); names.Add(null); }
             ulong seed = (ulong)(uint)Guid.NewGuid().GetHashCode() | ((ulong)(uint)Environment.TickCount << 32);
-            _auth = ArcanaAuthority.NewGame(seed, ordered.Select(s => s.classId).ToList(), null, FullGame);
+            _auth = ArcanaAuthority.NewGame(seed, classes, names, FullGame);
             _auth.Lecteur.Frequency = Mathf.Clamp(PlayerPrefs.GetInt("lecteur_frequence", 2), 0, 2); // réglage du menu de l'hôte (SoundSettings)
             _clientToPlayer.Clear();
             _playerToClient.Clear();
@@ -208,9 +234,11 @@ namespace Deck.Net
                 _clientToPlayer[(ulong)ordered[p].clientId] = p;
                 _playerToClient[p] = (ulong)ordered[p].clientId;
             }
+            for (int p = ordered.Count; p < classes.Count; p++) _botPlayers.Add(p);
             Lobby.started = true;
             BroadcastLobby();
             Distribute(_auth.Start());
+            RunBots();
             return true;
         }
 

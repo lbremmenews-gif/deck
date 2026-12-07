@@ -127,7 +127,7 @@ namespace Deck.UI
             if (card != null)
             {
                 float scale = 260f / FaceW;
-                RectTransform face = BuildFace(panel, "Souvenir " + card.name, card.classId, FlowType(card.kind), card.glyph, card.name, card.text, card.cost, out _, out _, out _);
+                RectTransform face = BuildFace(panel, "Souvenir " + card.name, card.classId, FlowType(card.kind), card.glyph, card.name, card.text, card.cost, out _, out _, out _, card.id);
                 Local(face, -330f, 20f, FaceW, FaceH);
                 face.localScale = new Vector3(scale, scale, 1f);
                 textX = 150f; textW = 620f;
@@ -467,7 +467,7 @@ namespace Deck.UI
             for (int i = 0; i < n; i++)
             {
                 F.CardV o = f.reward.offers[i];
-                RectTransform face = BuildFace(_phase, "Souvenir " + o.name, o.classId, FlowType(o.kind), o.glyph, o.name, o.text, o.cost, out Image frame, out Image glow, out _);
+                RectTransform face = BuildFace(_phase, "Souvenir " + o.name, o.classId, FlowType(o.kind), o.glyph, o.name, o.text, o.cost, out Image frame, out Image glow, out _, o.id);
                 Place(face, 960f + (i - (n - 1) * 0.5f) * 380f, 560f, FaceW, FaceH);
                 face.localScale = new Vector3(scale, scale, 1f);
                 int idx = i;

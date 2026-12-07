@@ -547,6 +547,10 @@ namespace Deck.UI
             public float focusStart = -10f;
             public float feet;
             public float liftUntil = -10f;
+            public float actStart = -10f, recoilStart = -10f;
+            public int actKind; // 0 attaque, 1 parade, 2 pouvoir
+            public Vector2 actOff;
+            public float actScale = 1f, halo;
             public Vector2 shownCenter;
             public float shownScale = 1f;
             public int pendingHits;
@@ -750,7 +754,7 @@ namespace Deck.UI
             else uw.nameT.text = Caps(u.name);
             uw.maxHp = Mathf.Max(1, u.maxHp);
             float ratio = Mathf.Clamp01(u.hp / (float)uw.maxHp);
-            if (uw.lastHp >= 0 && u.hp < uw.lastHp && animate && uw.pendingHits == 0) uw.shakeStart = Now;
+            if (uw.lastHp >= 0 && u.hp < uw.lastHp && animate && uw.pendingHits == 0) { uw.shakeStart = Now; uw.recoilStart = Now; }
             if (uw.pendingHits > 0) uw.deferredTarget = ratio;
             else uw.target = ratio;
             if (uw.lastHp < 0 || !animate) { uw.shown = ratio; uw.target = ratio; uw.trailShown = ratio; }
@@ -930,14 +934,14 @@ namespace Deck.UI
 
         private CardW NewCard(CardView cv)
         {
-            RectTransform root = BuildFace(_hand, "Carte " + cv.name, cv.cardClass, cv.cardType, cv.picto, cv.name, cv.text, cv.cost, out Image frame, out Image glow, out TextMeshProUGUI cost);
+            RectTransform root = BuildFace(_hand, "Carte " + cv.name, cv.cardClass, cv.cardType, cv.picto, cv.name, cv.text, cv.cost, out Image frame, out Image glow, out TextMeshProUGUI cost, cv.cardId);
             var c = new CardW { data = cv, root = root, frame = frame, glow = glow, cost = cost, scale = HandCardW / FaceW };
             return c;
         }
 
         /// <summary>Une carte à jouer composée : cadre de sa classe, coût, titre, picto, type et texte (dans le repère 384 × 600 du cadre).</summary>
         private RectTransform BuildFace(Transform parent, string name, string cls, string type, string picto, string title, string text, int cost,
-                                        out Image frame, out Image glow, out TextMeshProUGUI costT)
+                                        out Image frame, out Image glow, out TextMeshProUGUI costT, string artId = null)
         {
             RectTransform root = UiKit.Rect(name, parent);
             root.anchorMin = root.anchorMax = new Vector2(0f, 1f);
@@ -959,8 +963,27 @@ namespace Deck.UI
             TextMeshProUGUI titleT = Txt(frame.transform, Caps(title), 30, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
             Local(titleT.rectTransform, 222 - 192, 46 - 300, 262, 56);
             titleT.enableAutoSizing = true; titleT.fontSizeMin = 16; titleT.fontSizeMax = 30;
+            Texture2D art = CardArt(artId);
+            if (art != null)
+            {
+                // Le héros de la classe en action, sur le panneau d'image du cadre (30, 80, 324 × 224 sur la face 384 × 600).
+                RectTransform ar = UiKit.Rect("Illustration", frame.transform);
+                Local(ar, 0, 80 + 112 - 300, 324, 224);
+                var ri = ar.gameObject.AddComponent<RawImage>();
+                ri.texture = art; ri.raycastTarget = false;
+                // L'étiquette du type du cadre (112..272 × 288..324) repasse par-dessus le bas de l'image : le même cadre, vu par cette fenêtre.
+                RectTransform win = UiKit.Rect("Étiquette", frame.transform);
+                Local(win, 192 - 192, 306 - 300, 160, 36);
+                win.gameObject.AddComponent<RectMask2D>();
+                Image again = Img(win, "__aucun", "Cadre (étiquette)");
+                again.sprite = frame.sprite; again.color = frame.color;
+                Local(again.rectTransform, 0, 300 - 306, FaceW, FaceH);
+            }
+            else
+            {
             Image pic = Img(frame.transform, "picto_" + (string.IsNullOrEmpty(picto) ? "etoile" : picto), "Picto");
             Local(pic.rectTransform, 0, 190 - 300, 158, 158);
+            }
             TextMeshProUGUI typeT = Txt(frame.transform, Caps(type), 17, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
             Local(typeT.rectTransform, 0, 307 - 300, 150, 30);
             TextMeshProUGUI body = Txt(frame.transform, text ?? "", 28, UiKit.Ink, false, TextAlignmentOptions.Center);
@@ -968,6 +991,27 @@ namespace Deck.UI
             body.textWrappingMode = TextWrappingModes.Normal;
             body.enableAutoSizing = true; body.fontSizeMin = 17; body.fontSizeMax = 30;
             return root;
+        }
+
+        private static readonly Dictionary<string, Texture2D> CardArtCache = new Dictionary<string, Texture2D>();
+
+        /// <summary>Illustration Resources/CardArt/&lt;id&gt; (mise en cache) ; une carte améliorée prend l'image de sa carte de base. Null s'il n'y en a pas.</summary>
+        private static Texture2D CardArt(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (CardArtCache.TryGetValue(id, out Texture2D t)) return t;
+            t = Resources.Load<Texture2D>("CardArt/" + id);
+            if (t == null)
+            {
+                string b = id;
+                int cut = 0;
+                while (cut < b.Length && (char.IsLetterOrDigit(b[cut]) || b[cut] == '_')) cut++;
+                b = b.Substring(0, cut);
+                foreach (string suf in new[] { "_plus", "_up", "_amelioree", "_ameliore" }) if (b.EndsWith(suf)) b = b.Substring(0, b.Length - suf.Length);
+                if (b.Length > 0 && b != id) t = Resources.Load<Texture2D>("CardArt/" + b);
+            }
+            CardArtCache[id] = t;
+            return t;
         }
 
         private void HandTarget(CardW c, out Vector2 pos, out float rot, out float scale)
@@ -1336,9 +1380,11 @@ namespace Deck.UI
             float cursor = Mathf.Max(now, _lastHitAt - 0.3f);
             float hit = now;
             int lastMonster = -1, lastHero = -1;
+            int li = -1;
             float hitDelay = Deck.Vfx.CardFlipbook.HitTime;
             foreach (EventLine l in lines)
             {
+                li++;
                 float feelAt = now;
                 switch (l.kind)
                 {
@@ -1347,7 +1393,8 @@ namespace Deck.UI
                         // Rythme : 0,45 s entre deux cartes d'un même héros (les actions se chevauchent), un peu plus quand la main change.
                         float start = Mathf.Max(now, cursor);
                         int src = l.sourceId;
-                        At(start, () => { StartAttack(src, Now); Focus(src); ShowClassVfx(src); });
+                        int ak = ActKindAt(lines, li);
+                        At(start, () => { StartAttack(src, Now); Act(src, ak); ShowClassVfx(src); });
                         hit = start + hitDelay;
                         cursor = start + (src == lastHero ? 0.45f : 0.7f);
                         lastHero = src;
@@ -1361,7 +1408,7 @@ namespace Deck.UI
                         {
                             float start = Mathf.Max(now + 0.15f, cursor);
                             int src = l.sourceId;
-                            At(start, () => StartAttack(src, Now));
+                            At(start, () => { StartAttack(src, Now); Act(src, 0); });
                             hit = start + hitDelay;
                             cursor = start + 0.8f;
                             lastMonster = l.sourceId;
@@ -1413,6 +1460,7 @@ namespace Deck.UI
                     uw.pendingHits = Mathf.Max(0, uw.pendingHits - 1);
                     uw.liftUntil = Now + 1.3f; // la cible sort du voile pour encaisser
                     if (uw.pendingHits == 0 && uw.deferredTarget >= 0f) { uw.target = uw.deferredTarget; uw.deferredTarget = -1f; }
+                    uw.recoilStart = Now;
                     uw.shakeStart = Now;
                 }
                 if (uw.root == null) return;
@@ -1525,9 +1573,7 @@ namespace Deck.UI
 
             float st = Step(now);
             foreach (UnitW uw in _unitsById.Values) TickUnit(uw, now, st, dt);
-            float spot = 0f;
-            foreach (UnitW uw in _unitsById.Values) if (uw.hero) spot = Mathf.Max(spot, FocusAmount(now - uw.focusStart));
-            Color vc = _focusVeil.color; vc.a = 0.4f * Mathf.Clamp01(spot); _focusVeil.color = vc;
+            Color vc = _focusVeil.color; vc.a = 0f; _focusVeil.color = vc; // plus de gros plan ni de voile : la carte joue son action sur place
             for (int i = 0; i < _dying.Count; i++)
             {
                 UnitW uw = _dying[i];
@@ -1566,36 +1612,88 @@ namespace Deck.UI
             TickFlow(now, st);
         }
 
-        public const float FocusScale = 1.9f;
+        /// <summary>Plafond de taille d'une carte de la scène pendant une action (plus de gros plan).</summary>
+        public const float ActMaxScale = 1.08f;
 
-        /// <summary>Le héros qui joue une carte passe au premier plan : sa carte grossit, le reste pâlit sous un voile de papier, le temps du coup.</summary>
-        private void Focus(int unitId)
+        /// <summary>La carte qui joue lance son action sur place : 0 attaque (petit pas vers la cible), 1 parade (tassement), 2 pouvoir (soulèvement et halo).</summary>
+        private void Act(int unitId, int kind)
         {
-            if (_unitsById.TryGetValue(unitId, out UnitW uw) && uw.hero) uw.focusStart = Now;
+            if (!_unitsById.TryGetValue(unitId, out UnitW uw)) return;
+            uw.actStart = Now; uw.actKind = kind;
         }
 
-        private static float FocusAmount(float t)
+        /// <summary>Genre de la carte jouée à la ligne i, d'après ce qu'elle produit avant la carte suivante : dégâts → attaque, bouclier → parade, sinon pouvoir.</summary>
+        private static int ActKindAt(IReadOnlyList<EventLine> lines, int i)
         {
-            if (t < 0f) return 0f;
-            t = Step(t);
-            if (t < 0.25f) return Ease(t / 0.25f);
-            if (t < 1.75f) return 1f;
-            return 1f - Ease((t - 1.75f) / 0.33f);
+            bool block = false;
+            for (int j = i + 1; j < lines.Count; j++)
+            {
+                string k = lines[j].kind;
+                if (k == "CardPlayed") break;
+                if (k == "Damaged" || k == "MarksConsumed") return 0;
+                if (k == "Blocked") block = true;
+            }
+            return block ? 1 : 2;
         }
+
+        private static float Bump(float x) => x <= 0f || x >= 1f ? 0f : Mathf.Sin(x * Mathf.PI);
+
+        /// <summary>Décalage, échelle et halo de l'action en cours ; la racine (barre de vie, nombres) ne bouge pas, seul le corps de la carte joue.</summary>
+        private void ActPose(UnitW uw, float now, out Vector2 off, out float scale, out float halo)
+        {
+            off = Vector2.zero; scale = 1f; halo = 0f;
+            float dir = uw.monster ? -1f : 1f; // les héros regardent vers la droite, les anges vers la gauche
+            float a = Step(now - uw.actStart);
+            if (a >= 0f && a < 1.4f)
+            {
+                float hit = Deck.Vfx.CardFlipbook.HitTime;
+                switch (uw.actKind)
+                {
+                    case 0: // un pas de 24 px vers la cible, aller-retour en 0,35 s, 1,06 au moment du coup
+                    {
+                        float p = (a - (hit - 0.175f)) / 0.35f;
+                        float b = Bump(p);
+                        off.x = dir * 24f * b;
+                        scale = 1f + 0.06f * b;
+                        break;
+                    }
+                    case 1: // petit tassement puis 1,04 avec l'éclat du bouclier
+                        if (a < 0.17f) scale = 1f - 0.03f * Bump(a / 0.34f);
+                        else scale = 1f + 0.04f * Bump((a - 0.17f) / 0.42f);
+                        halo = Bump(a / 0.6f) * 0.7f;
+                        break;
+                    default: // léger soulèvement de 8 px et halo
+                        off.y = -8f * Bump(a / 0.9f);
+                        scale = 1f + 0.03f * Bump(a / 0.9f);
+                        halo = Bump(a / 0.9f);
+                        break;
+                }
+            }
+            // Touchée : elle recule de 10 px (à l'opposé de l'attaquant) puis revient, sans grossir.
+            float r = Step(now - uw.recoilStart);
+            if (r >= 0f && r < 0.3f) off.x -= dir * 10f * (r < 0.06f ? r / 0.06f : 1f - (r - 0.06f) / 0.24f);
+            scale = Mathf.Min(scale, ActMaxScale);
+        }
+
+        /// <summary>Tests : la plus grande taille prise par une carte de la scène depuis le début.</summary>
+        public float DebugMaxUnitScale { get; set; } = 1f;
+        /// <summary>Tests : une carte de la scène est au moment du coup de son attaque.</summary>
+        public bool DebugAtHit { get { float h = Deck.Vfx.CardFlipbook.HitTime; foreach (UnitW u in _unitsById.Values) { float a = Now - u.actStart; if (u.actKind == 0 && a > h - 0.04f && a < h + 0.06f) return true; } return false; } }
+        /// <summary>Tests : un héros vient d'être touché (il recule).</summary>
+        public bool DebugHeroRecoil { get { foreach (UnitW u in _unitsById.Values) { float r = Now - u.recoilStart; if (!u.monster && r > 0.04f && r < 0.14f) return true; } return false; } }
 
         private void TickFocus(UnitW uw, float now)
         {
-            float f = uw.hero ? Mathf.Clamp01(FocusAmount(now - uw.focusStart)) : 0f;
-            float s = Mathf.Lerp(1f, FocusScale, f);
-            float halfW = uw.w * FocusScale * 0.5f;
-            Vector2 target = new Vector2(Mathf.Clamp(uw.center.x, halfW + 40f, 900f - halfW), 440f);
-            uw.shownCenter = Vector2.Lerp(uw.center, target, f);
+            ActPose(uw, now, out Vector2 off, out float s, out float halo);
+            uw.actOff = off; uw.actScale = s; uw.halo = halo;
+            uw.shownCenter = uw.center + off;
             uw.shownScale = s;
-            Transform want = f > 0.001f || now < uw.liftUntil ? _focusLayer : _units;
+            Transform want = now < uw.liftUntil ? _focusLayer : _units;
             if (uw.root.parent != want) uw.root.SetParent(want, false);
-            Place(uw.root, uw.shownCenter.x, uw.shownCenter.y, uw.w, uw.h);
-            uw.root.localScale = new Vector3(s, s, 1f);
-            if (uw.nameT != null) uw.nameT.alpha = 1f - f; // en vedette, la carte parle seule
+            Place(uw.root, uw.center.x, uw.center.y, uw.w, uw.h);
+            uw.root.localScale = Vector3.one;
+            uw.body.localScale = new Vector3(s, s, 1f);
+            DebugMaxUnitScale = Mathf.Max(DebugMaxUnitScale, s * uw.root.localScale.x);
         }
 
         private void TickUnit(UnitW uw, float now, float st, float dt)
@@ -1608,9 +1706,9 @@ namespace Deck.UI
             float boil = Mathf.Sin(st * 31f + uw.id * 1.7f) * 0.35f;
             float shake = 0f;
             float sk = now - uw.shakeStart;
-            if (sk >= 0f && sk < 0.42f) shake = Mathf.Sin(Step(sk) * 12f * 2.6f) * 9f * (1f - sk / 0.42f);
+            if (sk >= 0f && sk < 0.2f) shake = Mathf.Sin(Step(sk) * 12f * 2.6f * 2.1f) * 5f * (1f - sk / 0.2f); // 0,2 s, sans grossir
             uw.body.localEulerAngles = new Vector3(0, 0, boil + shake * 0.25f);
-            uw.body.anchoredPosition = new Vector2(shake, 0f);
+            uw.body.anchoredPosition = new Vector2(uw.actOff.x + shake, -uw.actOff.y); // seul le corps de la carte bouge : barre et nombres restent en place
             // Barre de vie : elle rattrape la valeur par à-coups.
             // Elle tombe vite ; la traînée ocre reste un quart de seconde puis fond.
             if (uw.target < uw.shown - 0.001f && uw.trailShown <= uw.shown + 0.001f) uw.trailWait = now + 0.25f;
@@ -1623,8 +1721,6 @@ namespace Deck.UI
             if (uw.fill != null)
             {
                 uw.fill.fillAmount = Mathf.Round(uw.shown * 48f) / 48f;
-                if (uw.fill.transform.parent is RectTransform bar)
-                    bar.localEulerAngles = new Vector3(0, 0, shake * 0.15f);
             }
             if (uw.bubble != null && uw.bubble.gameObject.activeSelf)
             {
@@ -1633,7 +1729,7 @@ namespace Deck.UI
             }
             // Surbrillance : héros du joueur, ou cible valide pendant la visée.
             bool aimTarget = (_aimCard != null || _aimPower >= 0) && AimTargets().Contains(uw.id);
-            bool showGlow = uw.mine || aimTarget;
+            bool showGlow = uw.mine || aimTarget || uw.halo > 0.01f;
             if (uw.glow.gameObject.activeSelf != showGlow) uw.glow.gameObject.SetActive(showGlow);
             if (showGlow)
             {
@@ -1641,6 +1737,8 @@ namespace Deck.UI
                 float pulse = aimTarget ? 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(st * 4f)) : 1f;
                 if (aimTarget && _aimHover == uw.id) pulse = 1f;
                 g.color = aimTarget && !uw.mine ? new Color(1f, 0.82f, 0.62f, pulse * 0.85f) : new Color(1, 1, 1, pulse);
+                if (!uw.mine && !aimTarget) g.color = new Color(1f, 0.9f, 0.6f, uw.halo);
+                else if (uw.halo > 0.01f) g.color = Color.Lerp(g.color, new Color(1f, 0.9f, 0.6f, 1f), uw.halo * 0.6f);
                 float sc = aimTarget && _aimHover == uw.id ? 1.06f : 1f;
                 uw.glow.localScale = new Vector3(sc, sc, 1);
             }
@@ -2003,7 +2101,7 @@ namespace Deck.UI
             for (int i = 0; i < n; i++)
             {
                 OfferView o = v.rewardOffers[i];
-                RectTransform face = BuildFace(_phase, "Offre " + o.name, o.cardClass, o.cardType, o.picto, o.name, o.text, o.cost, out Image frame, out Image glow, out _);
+                RectTransform face = BuildFace(_phase, "Offre " + o.name, o.cardClass, o.cardType, o.picto, o.name, o.text, o.cost, out Image frame, out Image glow, out _, o.cardId);
                 Place(face, 960f + (i - (n - 1) * 0.5f) * 380f, 560f, FaceW, FaceH);
                 face.localScale = new Vector3(scale, scale, 1f);
                 string id = o.cardId;
