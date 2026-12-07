@@ -174,22 +174,25 @@ namespace Deck.Rules.Flow
         };
 
         /// Les coups du Paradis : ce qu'on voit quand un ange frappe (dessins : Docs/maquette-vfx/strikes.js, planches Resources/Strikes/coup_<nom>.png).
-        /// Neuf coups : main, machoire, rayon, glaive, trompette, plumes, roue, corde, calice.
+        /// Quinze coups : main, machoire, rayon, glaive, trompette, plumes, roue, corde, calice, faux, fleche, tampon, gomme, etoile, vague.
         private static readonly Dictionary<string, string> Strikes = new Dictionary<string, string>
         {
-            { "rongeur", "machoire" }, { "hurleur", "trompette" }, { "larve", "trompette" }, { "epouvantail", "main" }, { "moissonneur", "glaive" },
-            { "pendu", "roue" }, { "lune", "rayon" }, { "delta", "rayon" }, { "ombre", "trompette" }, { "eclusier", "main" }, { "luminaire", "rayon" },
-            { "le_pendu", "corde" }, { "la_lune", "rayon" }, { "jardinier", "glaive" }, { "raccrocheur", "corde" }, { "piquet", "main" },
-            { "amoureux", "plumes" }, { "vivant", "glaive" }, { "reflet", "main" }, { "harpe", "corde" }, { "braise", "rayon" }, { "guetteur", "rayon" },
-            { "seraphin", "plumes" }, { "gomme", "main" }, { "scribe", "main" }, { "guichetier", "main" }, { "tamponneur", "main" }, { "oeil", "rayon" },
-            { "papesse", "main" }, { "justice", "glaive" }, { "convive", "calice" }, { "blanc", "main" }, { "tablee", "machoire" }, { "diable", "calice" }
+            { "rongeur", "machoire" }, { "hurleur", "trompette" }, { "larve", "trompette" }, { "epouvantail", "main" }, { "moissonneur", "faux" },
+            { "pendu", "roue" }, { "lune", "rayon" }, { "delta", "rayon" }, { "ombre", "etoile" }, { "eclusier", "vague" }, { "luminaire", "rayon" },
+            { "le_pendu", "corde" }, { "la_lune", "rayon" }, { "jardinier", "faux" }, { "raccrocheur", "corde" }, { "piquet", "main" },
+            { "amoureux", "fleche" }, { "vivant", "glaive" }, { "reflet", "main" }, { "harpe", "corde" }, { "braise", "etoile" }, { "guetteur", "rayon" },
+            { "seraphin", "plumes" }, { "gomme", "gomme" }, { "scribe", "gomme" }, { "guichetier", "tampon" }, { "tamponneur", "tampon" }, { "oeil", "rayon" },
+            { "papesse", "main" }, { "justice", "glaive" }, { "convive", "calice" }, { "blanc", "gomme" }, { "tablee", "machoire" }, { "diable", "calice" }
         };
 
         /// Quand l'ange frappe toute la table : le même coup sur chacun, sauf ceux qui ont un geste à part.
         private static readonly Dictionary<string, string> StrikesAll = new Dictionary<string, string>
         {
-            { "lune", "trompette" }, { "seraphin", "plumes" }, { "vivant", "glaive" }, { "pendu", "roue" }, { "justice", "glaive" }, { "moissonneur", "glaive" }
+            { "lune", "trompette" }, { "la_lune", "etoile" }, { "eclusier", "vague" }
         };
+
+        /// Les noms de tous les coups dessinés (une planche chacun).
+        public static readonly string[] StrikeNames = { "main", "machoire", "rayon", "glaive", "trompette", "plumes", "roue", "corde", "calice", "faux", "fleche", "tampon", "gomme", "etoile", "vague" };
 
         public static string StrikeOf(string foeId)
         {
