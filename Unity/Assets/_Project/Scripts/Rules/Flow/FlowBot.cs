@@ -14,8 +14,40 @@ namespace Deck.Rules.Flow
             switch ((FlowPhase)v.phase)
             {
                 case FlowPhase.Map:
-                    if (v.map.myVote >= 0 || v.map.options.Count == 0) return null;
-                    return FlowIntent.Of(p, IntentKind.VotePath, rng.Next(v.map.options.Count));
+                    {
+                        if (v.map.myVote >= 0 || v.map.options.Count == 0) return null;
+                        // Le robot a un plan (toujours le même pour une étape donnée), il le trace à sa couleur, puis il vote pour.
+                        NodeV here = v.map.nodes.FirstOrDefault(n => n.state == 2);
+                        int choice = here == null ? rng.Next(v.map.options.Count) : (p * 5 + here.id * 3 + v.chapterOrder) % v.map.options.Count;
+                        NodeV first = v.map.nodes.FirstOrDefault(n => n.id == v.map.options[choice]);
+                        if (here != null && first != null)
+                        {
+                            List<StrokeV> mine = v.map.strokes.Where(s => s.player == p).ToList();
+                            float off = (p - 1.5f) * 7f;
+                            int sx = (int)(here.x + off), sy = (int)here.y;
+                            bool current = mine.Any(s => s.pts.Count >= 2 && s.pts[0] == sx && s.pts[1] == sy);
+                            if (mine.Count > 0 && !current) return FlowIntent.Of(p, IntentKind.MapErase);
+                            if (!current)
+                            {
+                                var path = new List<NodeV> { here, first };
+                                NodeV then = first.next.Count == 0 ? null : v.map.nodes.FirstOrDefault(n => n.id == first.next[(p + first.id) % first.next.Count]);
+                                if (then != null) path.Add(then);
+                                var pts = new List<int>();
+                                for (int i = 0; i < path.Count; i++)
+                                {
+                                    if (i > 0)
+                                    {
+                                        // un point au milieu, un peu de côté : un trait de main, pas une règle
+                                        pts.Add((int)((path[i - 1].x + path[i].x) * 0.5f + off + (i % 2 == 0 ? 10 : -10)));
+                                        pts.Add((int)((path[i - 1].y + path[i].y) * 0.5f));
+                                    }
+                                    pts.Add((int)(path[i].x + off)); pts.Add((int)path[i].y);
+                                }
+                                return FlowIntent.Draw(p, pts.ToArray());
+                            }
+                        }
+                        return FlowIntent.Of(p, IntentKind.VotePath, choice);
+                    }
                 case FlowPhase.Combat: return Fight(v, rng);
                 case FlowPhase.Reward:
                     {

@@ -23,7 +23,7 @@ namespace Deck.FlowTests
         }
 
         /// Fait jouer tous les sièges par des robots jusqu'à la fin. onStep est appelé après chaque geste.
-        private static void PlayOut(ArcanaGame g, ulong seed, Action<ArcanaGame> onStep = null, int maxSteps = 400000)
+        private static void PlayOut(ArcanaGame g, ulong seed, Action<ArcanaGame> onStep = null, int maxSteps = 400000, Func<FlowView, FlowIntent, FlowIntent> swap = null)
         {
             var rng = new Rng(seed * 7919 + 1);
             int steps = 0;
@@ -32,7 +32,9 @@ namespace Deck.FlowTests
                 bool moved = false;
                 for (int seat = 0; seat < g.Run.Party.Count && g.Phase != FlowPhase.Over; seat++)
                 {
-                    FlowIntent it = FlowBot.Act(g.ViewFor(seat), rng);
+                    FlowView seen = g.ViewFor(seat);
+                    FlowIntent it = FlowBot.Act(seen, rng);
+                    if (swap != null) it = swap(seen, it);
                     if (it == null) continue;
                     bool ok = g.Apply(it);
                     if (!ok && g.Phase == FlowPhase.Combat)
@@ -91,6 +93,65 @@ namespace Deck.FlowTests
                 Assert.Equal(a.combat.heroes.Select(h => h.id + ":" + h.energy), b.combat.heroes.Select(h => h.id + ":" + h.energy));
             });
             Assert.True(seen);
+        }
+
+        [Fact]
+        public void Chacun_trace_sur_la_carte_a_sa_couleur_et_tous_le_voient()
+        {
+            ArcanaGame g = NewGame(31, FlowOptions.Short());
+            Assert.False(g.Apply(FlowIntent.Draw(0, null)));
+            Assert.False(g.Apply(FlowIntent.Draw(0, new[] { 10, 10 })));
+            Assert.True(g.Apply(FlowIntent.Draw(0, new[] { 100, 100, 200, 220, 300, 250 })));
+            for (int seat = 0; seat < 4; seat++)
+            {
+                StrokeV st = Assert.Single(g.ViewFor(seat).map.strokes);
+                Assert.Equal(0, st.player);
+                Assert.Equal(Classes[0], st.classId);
+                Assert.Equal(new[] { 100, 100, 200, 220, 300, 250 }, st.pts);
+            }
+            // un tracé trop long est allégé, les deux bouts gardés ; un point hors de l'écran est ramené au bord
+            var big = new int[400];
+            for (int i = 0; i < 200; i++) { big[i * 2] = i * 20; big[i * 2 + 1] = 500; }
+            Assert.True(g.Apply(FlowIntent.Draw(1, big)));
+            StrokeV longOne = g.ViewFor(2).map.strokes.Single(x => x.player == 1);
+            Assert.Equal(ArcanaGame.MaxStrokePoints * 2, longOne.pts.Count);
+            Assert.Equal(0, longOne.pts[0]);
+            Assert.Equal(1920, longOne.pts[longOne.pts.Count - 2]);
+            // pas plus de MaxStrokesPerPlayer tracés par joueur : les plus vieux partent
+            for (int i = 0; i < ArcanaGame.MaxStrokesPerPlayer + 3; i++) Assert.True(g.Apply(FlowIntent.Draw(2, new[] { i, i, i + 50, i + 50 })));
+            List<StrokeV> third = g.ViewFor(0).map.strokes.Where(x => x.player == 2).ToList();
+            Assert.Equal(ArcanaGame.MaxStrokesPerPlayer, third.Count);
+            Assert.Equal(3, third[0].pts[0]);
+            // on n'efface que les siens : le dernier, ou tous
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.MapErase, 1)));
+            Assert.Equal(ArcanaGame.MaxStrokesPerPlayer - 1, g.ViewFor(0).map.strokes.Count(x => x.player == 2));
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.MapErase)));
+            Assert.DoesNotContain(g.ViewFor(0).map.strokes, x => x.player == 2);
+            Assert.False(g.Apply(FlowIntent.Of(3, IntentKind.MapErase)));
+            Assert.Single(g.ViewFor(3).map.strokes, x => x.player == 0);
+        }
+
+        [Fact]
+        public void Les_traces_partent_avec_la_carte_du_chapitre_et_les_robots_tracent_leur_plan()
+        {
+            bool reached = false;
+            for (ulong seed = 1; seed <= 12 && !reached; seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                Assert.True(g.Apply(FlowIntent.Draw(0, new[] { 7, 7, 90, 90 })));
+                bool botDrew = false;
+                PlayOut(g, seed, x =>
+                {
+                    List<StrokeV> all = x.ViewFor(1).map.strokes;
+                    if (all.Any(st => st.player != 0)) botDrew = true;
+                    if (x.ChapterOrder == 0) Assert.Contains(all, st => st.player == 0 && st.pts[0] == 7);
+                    else { reached = true; Assert.DoesNotContain(all, st => st.player == 0); }
+                },
+                // le siège 0 vote sans tracer ni effacer : son trait à lui doit tenir tout le chapitre
+                swap: (v, it) => v.player == 0 && it != null && (it.Kind == IntentKind.MapDraw || it.Kind == IntentKind.MapErase) ? FlowIntent.Of(0, IntentKind.VotePath, 0) : it);
+                Assert.True(botDrew, "Aucun robot n'a tracé son plan (graine " + seed + ")");
+            }
+            Assert.True(reached, "Aucune partie n'a atteint le deuxième chapitre");
         }
 
         [Fact]

@@ -40,5 +40,9 @@ namespace Deck.Authority
         /// Une intention du déroulé complet (vote, hôtel, boutique, Marteau, Melchisédech…).
         public static PlayerIntent Flow(int playerId, Deck.Rules.Flow.IntentKind kind, int a = -1, int b = -1, int c = -1)
             => new PlayerIntent { playerId = playerId, kind = (int)IntentKind.Flow, a = (int)kind, b = a, c = b, d = c };
+
+        /// Un tracé sur la carte du chapitre (Deck.Rules.Flow.IntentKind.MapDraw = 16) : les points, en pixels de la maquette 1920 × 1080, « x,y,x,y… ».
+        public static PlayerIntent MapDraw(int playerId, System.Collections.Generic.IList<int> pts)
+            => new PlayerIntent { playerId = playerId, kind = (int)IntentKind.Flow, a = 16, s1 = string.Join(",", pts) };
     }
 }
