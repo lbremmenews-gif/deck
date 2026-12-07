@@ -94,7 +94,7 @@ namespace Deck.Rules.Arcana
         public bool Louche;
     }
 
-    public enum MoveOp { Attack, AttackAll, Armor, Purge, HealAllies, Jam, JamAll, Shadow, Strengthen }
+    public enum MoveOp { Attack, AttackAll, Armor, Purge, HealAllies, Jam, JamAll, Shadow, Strengthen, Stigma, Numb, Dissonance }
 
     public enum ShadowOp { Murmure, Grippe, Dissonance, FauxPas, Malefice }
 
@@ -118,6 +118,48 @@ namespace Deck.Rules.Arcana
         public List<Move> Pattern = new List<Move>();
         public int EnrageBelowPercent;
         public List<Move> EnragePattern = new List<Move>();
+    }
+
+    /// Une carte de Melchisédech, quand c'est le possédé qui le joue au combat final.
+    /// Il les pose AVANT le tour des héros (ce sont ses intentions), elles s'appliquent après.
+    public sealed class BossCard
+    {
+        public string Id;
+        public string Name;
+        public string Text;
+        public int Cost;
+        public bool NeedsTarget;
+        public bool Exhaust;
+        public Move Move;
+        public string Vfx;
+    }
+
+    public enum BuyKind { Benir, Aiguiser, Renfort, Sacre, Voix, SceauChair, SceauColere, SceauHate, SceauTrone, SceauSilence }
+
+    /// Ce que le possédé peut s'offrir avec sa Dîme, en secret, entre deux combats.
+    public sealed class PossessedBuy
+    {
+        public string Id;
+        public string Name;
+        public string Text;
+        public int Cost;
+        public BuyKind Kind;
+        public int Value;
+        /// Vrai : c'est un Sceau, il sert au combat final et ne s'achète qu'une fois.
+        public bool Seal;
+        /// Ce que toute la table lit quand l'achat fait effet (jamais qui a payé).
+        public string PublicText;
+    }
+
+    public enum ObjectiveKind { Chute, Lenteur, Silence, Saignee, Indemne }
+
+    /// L'objectif secret du possédé pour un combat. Réussi : +1 Dîme.
+    public sealed class Objective
+    {
+        public string Id;
+        public string Name;
+        public string Text;
+        public ObjectiveKind Kind;
     }
 
     public sealed class HeroClass
@@ -170,6 +212,45 @@ namespace Deck.Rules.Arcana
         public int FauxPasForce = 2;
         public int HealAfterFightPercent = 15;
         public int HotelHealPercent = 30;
+
+        // ----- Le possédé, sa Dîme et le combat final -----
+        public int DimePerCombat = 1;
+        public int DimePerObjective = 1;
+        public int DimeWrongVerdict = 2;
+        /// À un exorcisme, la bourse non dépensée est divisée par ce nombre avant de passer au nouvel hôte.
+        public int DimeInheritDivisor = 2;
+        public int ObjectiveSlowRounds = 7;
+        public int ObjectiveSlowRoundsBoss = 9;
+        public int ObjectiveBleedPercent = 30;
+        /// Melchisédech joué par le possédé : PV de base (pour 3 héros en face), énergie, main.
+        public int FinalHp = 500;
+        public int[] FinalHpByHeroes = { 0, 42, 70, 100, 128 };
+        public int BossEnergy = 3;
+        public int BossHand = 5;
+        public int BossHiddenPerTurn = 1;
+        /// Règne : chaque combat terminé sans être démasqué par l'hôte actuel.
+        public int ReignHpPercent = 2;
+        public int ReignMax = 8;
+        public int UnspentDimeHpPercent = 1;
+        /// Alliance intacte : le premier possédé n'a jamais été démasqué.
+        public int CovenantForce = 1;
+        public string CovenantCard = "sans_pere";
+        /// À la moitié de ses PV, les roues du Trône tournent : +1 énergie, deux cartes de plus.
+        public int ThroneBelowPercent = 50;
+        public string ThroneCard = "roues";
+        public int ThroneCards = 2;
+        public int SealFleshPercent = 10;
+        public int SealWrathForce = 1;
+        public string SealThroneEscort = "gomme";
+        public int BlessHpPercent = 15;
+        public int SharpenForce = 1;
+        public string ReinforceFoe = "larve";
+        public int CrownHpPercent = 20;
+        public int CrownArmor = 25;
+        public int GoldPerFight = 20;
+        public int GoldElite = 35;
+        public int GoldBoss = 50;
+        public int MentionPrice = 45;
     }
 
     public sealed class ArcanaCatalog
@@ -180,6 +261,12 @@ namespace Deck.Rules.Arcana
         public readonly Dictionary<string, HeroClass> Classes = new Dictionary<string, HeroClass>();
         public readonly Dictionary<string, Encounter> Encounters = new Dictionary<string, Encounter>();
         public readonly List<string> Neutral = new List<string>();
+        public readonly Dictionary<string, BossCard> BossCards = new Dictionary<string, BossCard>();
+        /// Le deck de base de Melchisédech (identifiants répétés).
+        public readonly List<string> BossDeck = new List<string>();
+        public readonly Dictionary<string, PossessedBuy> Buys = new Dictionary<string, PossessedBuy>();
+        public readonly Dictionary<string, Objective> Objectives = new Dictionary<string, Objective>();
+        public readonly Dictionary<string, VoteEvent> Events = new Dictionary<string, VoteEvent>();
         public Balance Balance = new Balance();
 
         public void Add(ArcanaCard c) => Cards[c.Id] = c;
@@ -187,5 +274,9 @@ namespace Deck.Rules.Arcana
         public void Add(Foe f) => Foes[f.Id] = f;
         public void Add(HeroClass h) => Classes[h.Id] = h;
         public void Add(Encounter e) => Encounters[e.Id] = e;
+        public void Add(BossCard b) => BossCards[b.Id] = b;
+        public void Add(PossessedBuy b) => Buys[b.Id] = b;
+        public void Add(Objective o) => Objectives[o.Id] = o;
+        public void Add(VoteEvent e) => Events[e.Id] = e;
     }
 }

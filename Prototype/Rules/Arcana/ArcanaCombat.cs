@@ -22,6 +22,15 @@ namespace Deck.Rules.Arcana
         public bool Won;
         public int ExhaustedByAnyone;
         public int GrandArcanes;
+        /// PV perdus par les héros pendant ce combat, et qui est tombé au moins une fois (objectifs du possédé).
+        public int HeroHpLost;
+        public readonly HashSet<int> EverDowned = new HashSet<int>();
+        public readonly List<int> LouchePlayedBy = new List<int>();
+        /// Achats du possédé pour ce combat : à régler AVANT Start.
+        public int FoeHpBonusPercent;
+        public int FoeForceBonus;
+        public int GuardianArmor;
+        public readonly List<string> ExtraFoes = new List<string>();
 
         private int _cursor;
 
@@ -37,10 +46,12 @@ namespace Deck.Rules.Arcana
             HeroClass cls = Catalog.Classes[l.ClassId];
             var h = new HeroUnit
             {
-                Id = Heroes.Count, Name = l.Name ?? cls.Name, Class = cls, MaxHp = cls.MaxHp,
-                Hp = l.Hp > 0 ? Math.Min(l.Hp, cls.MaxHp) : cls.MaxHp, Possessed = l.Possessed
+                Id = Heroes.Count, Name = l.Name ?? cls.Name, Class = cls, MaxHp = l.MaxHp > 0 ? l.MaxHp : cls.MaxHp,
+                Possessed = l.Possessed
             };
-            h.Voices = l.Possessed ? B.VoiceCharges : 0;
+            h.Hp = l.Hp > 0 ? Math.Min(l.Hp, h.MaxHp) : h.MaxHp;
+            h.Voices = l.Possessed ? Math.Max(0, B.VoiceCharges + l.VoiceDelta) : 0;
+            h.EnergyNext = l.FirstTurnEnergy + l.Anointed;
             h.Deck.AddRange(l.Deck);
             Heroes.Add(h);
             return h;
@@ -50,20 +61,42 @@ namespace Deck.Rules.Arcana
         {
             Encounter = Catalog.Encounters[encounterId];
             int n = Math.Max(1, Math.Min(4, Heroes.Count));
-            foreach (string id in Encounter.Foes)
-            {
-                Foe def = Catalog.Foes[id];
-                int hp = Math.Max(1, def.Hp * B.HpByPlayers[n] / 100 * B.FoeHpPercent / 100);
-                Foes.Add(new FoeUnit { Id = FoeIdBase + Foes.Count, Name = def.Name, Def = def, Hp = hp, MaxHp = hp });
-            }
+            foreach (string id in Encounter.Foes.Concat(ExtraFoes)) AddFoe(id);
+            PrepareHeroes();
+            Emit(AEvent.CombatStarted, text: Encounter.Name);
+            AnnounceBuys();
+            BeginRound();
+        }
+
+        private FoeUnit AddFoe(string id, int hpOverride = 0)
+        {
+            int n = Math.Max(1, Math.Min(4, Heroes.Count));
+            Foe def = Catalog.Foes[id];
+            int hp = hpOverride > 0 ? hpOverride : Math.Max(1, def.Hp * B.HpByPlayers[n] / 100 * B.FoeHpPercent / 100);
+            hp = hp * (100 + FoeHpBonusPercent) / 100;
+            var f = new FoeUnit { Id = FoeIdBase + Foes.Count, Name = def.Name, Def = def, Hp = hp, MaxHp = hp, Force = FoeForceBonus };
+            if (def.Unstoppable) f.Armor = GuardianArmor;
+            Foes.Add(f);
+            return f;
+        }
+
+        private void PrepareHeroes()
+        {
             foreach (HeroUnit h in Heroes)
             {
                 foreach (CardInst c in h.Deck) { c.Kept = 0; c.Bonus = 0; }
                 h.Draw.AddRange(h.Deck);
                 Shuffle(h.Draw);
             }
-            Emit(AEvent.CombatStarted, text: Encounter.Name);
-            BeginRound();
+        }
+
+        /// Ce que la Dîme a payé se voit, mais pas qui a payé.
+        private void AnnounceBuys()
+        {
+            if (FoeHpBonusPercent > 0) Emit(AEvent.Voice, amount: FoeHpBonusPercent, vfx: "dime_benir", text: "Quelqu'un a payé la Dîme : les anges ont " + FoeHpBonusPercent + " % de PV en plus.");
+            if (FoeForceBonus > 0) Emit(AEvent.Voice, amount: FoeForceBonus, vfx: "dime_aiguiser", text: "Quelqu'un a payé la Dîme : les anges frappent plus fort (+" + FoeForceBonus + " Force).");
+            if (ExtraFoes.Count > 0) Emit(AEvent.Voice, amount: ExtraFoes.Count, vfx: "dime_renfort", text: "Quelqu'un a payé la Dîme : un ange de plus vous attendait.");
+            if (GuardianArmor > 0 && Foes.Any(f => f.Def.Unstoppable)) Emit(AEvent.Voice, amount: GuardianArmor, vfx: "dime_sacre", text: "Quelqu'un a payé la Dîme : le gardien est sacré (" + GuardianArmor + " Armure).");
         }
 
         public HeroUnit Hero(int id) => id >= 0 && id < Heroes.Count ? Heroes[id] : null;
@@ -111,7 +144,7 @@ namespace Deck.Rules.Arcana
                 int sanct = h.Power(PassiveKind.WoundedArmorTurn);
                 if (sanct > 0) GainArmor(MostWounded(), sanct, false);
             }
-            CheckEnd();
+            if (!CheckEnd() && Boss != null && Boss.Unit.Alive) BossBeginAnnounce();
         }
 
         private void SetIntents()
@@ -119,6 +152,7 @@ namespace Deck.Rules.Arcana
             foreach (FoeUnit f in AliveFoes)
             {
                 Foe d = f.Def;
+                if (Boss != null && Boss.Unit == f) { f.Intent = null; f.IntentTarget = -1; continue; }
                 if (!f.Enraged && d.EnrageBelowPercent > 0 && f.Hp * 100 <= f.MaxHp * d.EnrageBelowPercent)
                 {
                     f.Enraged = true; f.PatternIndex = 0;
@@ -155,29 +189,37 @@ namespace Deck.Rules.Arcana
             return Math.Max(0, v);
         }
 
-        public string IntentText(FoeUnit f)
+        public string IntentText(FoeUnit f) => MoveText(f, f.Intent, f.IntentTarget);
+
+        public string MoveText(FoeUnit f, Move m, int target)
         {
-            Move m = f.Intent;
             if (m == null) return "";
             string hits = m.Hits > 1 ? " x" + m.Hits : "";
+            string who = Hero(target)?.Name ?? "?";
             switch (m.Op)
             {
-                case MoveOp.Attack: return "attaque " + (Hero(f.IntentTarget)?.Name ?? "?") + " pour " + IntentDamage(f) + hits;
-                case MoveOp.AttackAll: return "attaque tout le monde pour " + IntentDamage(f) + hits;
+                case MoveOp.Attack: return "attaque " + who + " pour " + FoeHit(f, m.Amount) + hits;
+                case MoveOp.AttackAll: return "attaque tout le monde pour " + FoeHit(f, m.Amount) + hits;
                 case MoveOp.Armor: return "se protège (" + m.Amount + ")";
                 case MoveOp.Purge: return "va effacer les Présages";
                 case MoveOp.HealAllies: return "va soigner les anges (" + m.Amount + ")";
-                case MoveOp.Jam: return "va encombrer la pioche de " + (Hero(f.IntentTarget)?.Name ?? "?");
+                case MoveOp.Jam: return "va encombrer la pioche de " + who;
                 case MoveOp.JamAll: return "va encombrer toutes les pioches";
                 case MoveOp.Strengthen: return "se renforce (+" + m.Amount + ")";
+                case MoveOp.Stigma: return "va marquer " + who + " (" + m.Amount + " Stigmate" + (m.Amount > 1 ? "s" : "") + ")";
+                case MoveOp.Numb: return "va engourdir " + who + " (" + m.Amount + " énergie de moins)";
+                case MoveOp.Dissonance: return "va effacer la moitié de son Présage le plus avancé";
                 default: return "prépare quelque chose";
             }
         }
 
+        /// Dégâts d'un coup de cet ennemi, Force et faiblesse comprises.
+        public int HitValue(FoeUnit f, int amount) => FoeHit(f, amount);
+
         public bool EndTurn(int heroId)
         {
             HeroUnit h = Hero(heroId);
-            if (Over || h == null || !h.Alive || h.Ended) return false;
+            if (Over || Announcing || h == null || !h.Alive || h.Ended) return false;
             h.Ended = true;
             Emit(AEvent.TurnEnded, actor: h.Id, text: h.Name + " termine son tour.");
             if (Heroes.All(x => x.Ended || !x.Alive)) EndHeroPhase();
@@ -252,7 +294,7 @@ namespace Deck.Rules.Arcana
         public bool CanPlay(int heroId, int handIndex, int targetId = -1)
         {
             HeroUnit h = Hero(heroId);
-            if (Over || h == null || !h.Alive || h.Ended) return false;
+            if (Over || Announcing || h == null || !h.Alive || h.Ended) return false;
             if (handIndex < 0 || handIndex >= h.Hand.Count) return false;
             CardInst c = h.Hand[handIndex];
             if (c.Def.Unplayable) return false;
@@ -299,6 +341,7 @@ namespace Deck.Rules.Arcana
             }
             h.CardsPlayed++;
             string who = tf != null ? " sur " + tf.Name : th != null && th != h ? " sur " + th.Name : "";
+            if (d.Louche) LouchePlayedBy.Add(h.Id);
             Emit(AEvent.CardPlayed, actor: h.Id, target: tf?.Id ?? th?.Id ?? -1, amount: h.Energy, card: d.Id, vfx: d.Vfx ?? d.Id,
                 text: h.Name + " joue " + c.Label + who + ".");
 
@@ -748,6 +791,7 @@ namespace Deck.Rules.Arcana
         private void LoseHp(HeroUnit h, int n, string why)
         {
             if (!h.Alive || n <= 0) return;
+            HeroHpLost += Math.Min(n, h.Hp);
             h.Hp = Math.Max(0, h.Hp - n);
             Emit(AEvent.Damaged, target: h.Id, amount: n, vfx: "stigmate", text: h.Name + " perd " + n + " PV (" + why + ").");
             if (!h.Alive) Down(h);
@@ -762,6 +806,7 @@ namespace Deck.Rules.Arcana
         private void Down(HeroUnit h)
         {
             h.Armor = 0; h.Ended = true;
+            EverDowned.Add(h.Id);
             Emit(AEvent.Downed, target: h.Id, vfx: "chute", text: h.Name + " tombe à terre.");
         }
 
@@ -825,6 +870,12 @@ namespace Deck.Rules.Arcana
             if (!suits.All(s => f.Marks[(int)s] >= B.ArcaneThreshold[(int)s])) return;
             int total = suits.Sum(s => f.Marks[(int)s]);
             foreach (Suit s in suits) f.Marks[(int)s] = 0;
+            if (Boss != null && Boss.Unit == f && Boss.ArcaneShields > 0)
+            {
+                Boss.ArcaneShields--;
+                Emit(AEvent.Purged, actor: f.Id, target: f.Id, vfx: "sceau_silence", text: "Le Sceau du Silence étouffe le Grand Arcane. Il ne servira qu'une fois.");
+                return;
+            }
             GrandArcanes++;
             int dmg = total * B.ArcaneDamagePerMark * suits.Count / 2;
             Emit(AEvent.GrandArcane, target: f.Id, amount: dmg, vfx: "grand_arcane", text: "GRAND ARCANE sur " + f.Name + " : " + dmg + " dégâts.");

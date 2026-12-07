@@ -45,6 +45,7 @@ namespace Deck.Rules.Arcana
 
         public bool IsSecret => Mode == VoteMode.Secret || Mode == VoteMode.Unanimity;
         public bool Complete => Voters.All(v => _ballots.ContainsKey(v));
+        public bool ExtraUsed => _extra >= 0;
 
         public bool Cast(int player, int option)
         {

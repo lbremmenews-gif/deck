@@ -290,6 +290,21 @@ namespace Deck.Rules.Arcana
             c.Add(new Mention { Id = "brouillonne", Kind = MentionKind.Brouillonne, Name = "Brouillonne", Text = "Coûte 1 de moins. La cible est tirée au hasard.", Louche = true });
         }
 
+        private static void Boss(ArcanaCatalog c, string id, string name, int cost, bool target, string text, Move move, int copies, bool exhaust = false)
+        {
+            c.Add(new BossCard { Id = id, Name = name, Cost = cost, NeedsTarget = target, Text = text, Move = move, Exhaust = exhaust, Vfx = id });
+            for (int i = 0; i < copies; i++) c.BossDeck.Add(id);
+        }
+
+        private static VoteOption Opt(string label, string text, string result, params EvFx[] fx)
+        {
+            var o = new VoteOption { Label = label, Text = text, Result = result };
+            o.Effects.AddRange(fx);
+            return o;
+        }
+
+        private static EvFx Ev(EvOp op, int amount = 0, string card = null) => new EvFx { Op = op, Amount = amount, CardId = card };
+
         private static Move M(MoveOp op, int amount = 0, int hits = 1) => new Move { Op = op, Amount = amount, Hits = hits };
 
         private static void Bestiary(ArcanaCatalog c)
@@ -312,6 +327,86 @@ namespace Deck.Rules.Arcana
             c.Add(new Foe { Unstoppable = true, Id = "diable", Name = "Melchisédech", Hp = 1200, Text = "Boss final. Roi de Salem, prêtre sans père ni mère, sans commencement ni fin.",
                 Pattern = { M(MoveOp.Attack, 38), M(MoveOp.JamAll, 1), M(MoveOp.AttackAll, 19), M(MoveOp.Shadow), M(MoveOp.Attack, 21, 2), M(MoveOp.Strengthen, 4) },
                 EnrageBelowPercent = 35, EnragePattern = { M(MoveOp.AttackAll, 25), M(MoveOp.Attack, 50), M(MoveOp.Shadow), M(MoveOp.Attack, 25, 2) } });
+
+            // ----- Melchisédech joué par le possédé : son deck -----
+            Boss(c, "petite_main", "Petite Main", 1, true, "{0} dégâts à un héros.", M(MoveOp.Attack, 12), 3);
+            Boss(c, "caprice", "Caprice", 1, true, "{0} dégâts, trois fois, au même héros.", M(MoveOp.Attack, 4, 3), 2);
+            Boss(c, "colere", "Colère d'Enfant", 2, false, "{0} dégâts à tous les héros.", M(MoveOp.AttackAll, 12), 2);
+            Boss(c, "habits", "Grands Habits", 1, false, "{0} Armure.", M(MoveOp.Armor, 18), 2);
+            Boss(c, "dent_de_lait", "Dent de Lait", 1, true, "{0} Stigmates sur la pioche d'un héros.", M(MoveOp.Stigma, 2), 1);
+            Boss(c, "prenom", "Prénom", 1, true, "Un héros a {0} énergie de moins à son prochain tour.", M(MoveOp.Numb, 1), 1);
+            Boss(c, "trou_de_memoire", "Trou de Mémoire", 1, false, "Efface la moitié de ton Présage le plus avancé.", M(MoveOp.Dissonance), 1);
+            Boss(c, "berceuse", "Berceuse", 2, false, "+{0} Force pour tout le combat. Mue.", M(MoveOp.Strengthen, 2), 1, true);
+            Boss(c, "il_a_faim", "Il a Faim", 2, false, "Récupère {0} PV. Mue.", M(MoveOp.HealAllies, 60), 1, true);
+            Boss(c, "roues", "Les Roues du Trône", 2, false, "{0} dégâts à tous les héros, deux fois.", M(MoveOp.AttackAll, 8, 2), 0);
+            Boss(c, "sans_pere", "Sans Père ni Mère", 2, false, "Efface tous les Présages. Mue.", M(MoveOp.Purge), 0, true);
+
+            // ----- La boutique secrète du possédé -----
+            c.Add(new PossessedBuy { Id = "benir", Name = "Bénir les anges", Cost = 1, Kind = BuyKind.Benir, Text = "Au prochain combat, les anges ont 15 % de PV en plus." });
+            c.Add(new PossessedBuy { Id = "aiguiser", Name = "Aiguiser les plumes", Cost = 1, Kind = BuyKind.Aiguiser, Text = "Au prochain combat, chaque ange frappe plus fort (+1 Force)." });
+            c.Add(new PossessedBuy { Id = "renfort", Name = "Appeler un Choriste", Cost = 2, Kind = BuyKind.Renfort, Text = "Au prochain combat, un Choriste de plus attend la table." });
+            c.Add(new PossessedBuy { Id = "sacre", Name = "Sacrer le gardien", Cost = 2, Kind = BuyKind.Sacre, Text = "Le prochain élite ou boss a 20 % de PV en plus et commence avec 25 Armure." });
+            c.Add(new PossessedBuy { Id = "voix", Name = "Une Voix de plus", Cost = 1, Kind = BuyKind.Voix, Text = "Au prochain combat, tu as une Voix de plus." });
+            c.Add(new PossessedBuy { Id = "sceau_chair", Name = "Sceau de Chair", Cost = 3, Kind = BuyKind.SceauChair, Seal = true, Text = "Au combat final, Melchisédech a 10 % de PV en plus." });
+            c.Add(new PossessedBuy { Id = "sceau_colere", Name = "Sceau de Colère", Cost = 3, Kind = BuyKind.SceauColere, Seal = true, Text = "Au combat final, Melchisédech commence avec +1 Force." });
+            c.Add(new PossessedBuy { Id = "sceau_hate", Name = "Sceau de Hâte", Cost = 3, Kind = BuyKind.SceauHate, Seal = true, Text = "Au combat final, tu pioches 1 carte de plus par tour et tu as 1 énergie de plus au premier tour." });
+            c.Add(new PossessedBuy { Id = "sceau_trone", Name = "Sceau du Trône", Cost = 4, Kind = BuyKind.SceauTrone, Seal = true, Text = "Au combat final, Le Greffier se tient à côté de Melchisédech." });
+            c.Add(new PossessedBuy { Id = "sceau_silence", Name = "Sceau du Silence", Cost = 3, Kind = BuyKind.SceauSilence, Seal = true, Text = "Au combat final, le premier Grand Arcane sur Melchisédech est étouffé." });
+
+            // ----- Les objectifs secrets du possédé (un par combat, +1 Dîme) -----
+            c.Add(new Objective { Id = "chute", Name = "La Chute", Kind = ObjectiveKind.Chute, Text = "Qu'un autre que toi tombe à terre pendant ce combat." });
+            c.Add(new Objective { Id = "lenteur", Name = "La Lenteur", Kind = ObjectiveKind.Lenteur, Text = "Que ce combat dure au moins 7 tours (9 contre un élite ou un boss)." });
+            c.Add(new Objective { Id = "silence", Name = "Le Silence", Kind = ObjectiveKind.Silence, Text = "Qu'aucun Grand Arcane n'éclate pendant ce combat." });
+            c.Add(new Objective { Id = "saignee", Name = "La Saignée", Kind = ObjectiveKind.Saignee, Text = "Que la table perde au moins 30 % de ses PV pendant ce combat." });
+            c.Add(new Objective { Id = "indemne", Name = "L'Indemne", Kind = ObjectiveKind.Indemne, Text = "Finis ce combat en meilleur état que tous les autres." });
+
+            // ----- Les événements votés -----
+            c.Add(new VoteEvent { Id = "balance", Name = "La Balance", Mode = VoteMode.Secret, PossessedBreaksTies = true,
+                Text = "Une balance plus grande que vous. Deux plateaux vides. Un écriteau : « Posez un caillou. Un seul. »",
+                Why = "À deux contre deux, toute la table apprend de quel côté le possédé a voté.",
+                Options = {
+                    Opt("Plateau de gauche", "Tout le monde récupère 8 PV.", "Le plateau de gauche descend.", Ev(EvOp.HealAll, 8)),
+                    Opt("Plateau de droite", "Tout le monde améliore une carte et perd 4 PV max.", "Le plateau de droite descend.", Ev(EvOp.UpgradeAll, 1), Ev(EvOp.MaxHpAll, -4)) } });
+            c.Add(new VoteEvent { Id = "arc", Name = "L'Arc", Mode = VoteMode.Unanimity,
+                Text = "Un arc-en-ciel est tombé assez bas pour qu'on le touche. Il est tiède, comme une promesse qu'on tient encore.",
+                Why = "Un seul bulletin bloque le meilleur gain. Tout le monde cherche le « contre ».",
+                Options = {
+                    Opt("En détacher un morceau", "Si tout le monde le veut : chacun améliore deux cartes.", "Il en reste six couleurs.", Ev(EvOp.UpgradeAll, 2)),
+                    Opt("Se contenter de le toucher", "Tout le monde récupère 6 PV.", "Il manquait une voix. Personne ne la réclame.", Ev(EvOp.HealAll, 6)) } });
+            c.Add(new VoteEvent { Id = "champ", Name = "Le Champ", Mode = VoteMode.Secret, ExtraCountsAs = 0,
+                Text = "Du blé mûr à perte de vue. Au milieu, des habits tiennent debout tout seuls, les bras en croix.",
+                Why = "Le possédé glisse un bulletin de plus : la table compte un bulletin de trop, sans savoir de qui.",
+                Options = {
+                    Opt("Fouiller les poches", "Tout le monde gagne 15 pièces.", "Des clefs, un ticket, quelques pièces.", Ev(EvOp.GoldAll, 15)),
+                    Opt("Dormir dans les blés", "Tout le monde récupère 10 PV.", "Vous dormez. Personne ne rêve la même chose.", Ev(EvOp.HealAll, 10)) },
+                Extra = Opt("Secouer les habits", "Compte comme « Fouiller ». En plus, tout le monde perd 4 PV.", "Quelqu'un a dérangé les habits. Ils ont eu l'air de se retourner.", Ev(EvOp.LoseHpAll, 4)) });
+            c.Add(new VoteEvent { Id = "trou", Name = "Le Trou", Mode = VoteMode.Designate,
+                Text = "À force de gommer, on a troué la page. Dessous, c'est creux. Quelque chose y sourit et réclame une offrande.",
+                Why = "On regarde qui envoie qui. Le possédé pousse le plus fragile.",
+                Options = { Opt("Désigner celui qui descend", "Le désigné perd 7 PV. Les autres améliorent une carte.", "Il remonte. Il ne dit pas ce qu'il a vu.", Ev(EvOp.LoseHpOne, 7), Ev(EvOp.UpgradeOthers, 1)) } });
+            c.Add(new VoteEvent { Id = "gamelle", Name = "La Gamelle", Mode = VoteMode.Designate,
+                Text = "Une gamelle pleine, au milieu de rien. Il y a un nom écrit dessus. Ce n'est le nom d'aucun de vous.",
+                Why = "On voit qui nourrit qui.",
+                Options = { Opt("Désigner celui qui mange", "Le désigné récupère 14 PV.", "C'est ce qu'il préférait. Il ne sait pas comment il le sait.", Ev(EvOp.HealOne, 14)) } });
+            c.Add(new VoteEvent { Id = "guichet", Name = "Le Guichet", Mode = VoteMode.Secret, Naming = true, NamingThreshold = 2, Vocal = true, DiscussSeconds = 30,
+                Text = "Un guichet au milieu du chemin. PRENEZ UN NUMÉRO. Sur la tablette, un formulaire : « Y a-t-il un prêtre parmi vous ? Si oui, lequel ? »",
+                Why = "Une répétition du tribunal, avec un vrai prix : nommé deux fois, on est maudit, et la Dîme bouge selon qu'on a visé juste." });
+            c.Add(new VoteEvent { Id = "marteau", Name = "Le Marteau", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45,
+                Text = "Un marteau de juge posé sur une souche, trop lourd pour une seule patte. Celui qui le soulève devra frapper quelqu'un.",
+                Why = "La table confie un pouvoir à un joueur, qui punit celui qu'il soupçonne. Si elle le confie au possédé, il frappe un innocent.",
+                Options = { Opt("Désigner qui porte le Marteau", "Le désigné choisit un autre joueur et le punit : saisir la moitié de son argent, lui confisquer un souvenir, ou le bâillonner.", "Il soulève le Marteau. Tout le monde recule d'un pas.", Ev(EvOp.Hammer)) } });
+            c.Add(new VoteEvent { Id = "onction", Name = "L'Onction", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45,
+                Text = "Une fiole d'huile tiède, assez pour un seul front. Celui qui la reçoit ira plus vite que les autres, jusqu'au bout.",
+                Why = "Un pouvoir durable pour un seul. Donné au possédé, il est perdu pour le combat final.",
+                Options = { Opt("Désigner qui reçoit l'huile", "Le désigné a 1 énergie de plus au premier tour de chaque combat.", "L'huile coule. Ça sent le pain chaud.", Ev(EvOp.Anoint, 1)) } });
+            c.Add(new VoteEvent { Id = "garde", Name = "Le Tour de Garde", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45,
+                Text = "La nuit tombe d'un coup, comme un rideau. Il faut que l'un de vous veille pendant que les autres dorment. Choisissez bien à qui vous tournez le dos.",
+                Why = "La table accorde sa confiance à un joueur. S'il est loyal, tout va bien. Si c'est le possédé, il ouvre la porte : les anges du prochain combat sont plus forts, et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.",
+                Options = { Opt("Désigner qui monte la garde", "Les autres dorment et récupèrent 10 PV. Celui qui veille ne récupère rien.", "Tout le monde dort, sauf un. Au matin, rien n'a l'air d'avoir bougé.", Ev(EvOp.HealOthers, 10), Ev(EvOp.Trust)) } });
+            c.Add(new VoteEvent { Id = "fouille", Name = "La Fouille", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45,
+                Text = "Un portique au milieu du chemin, sans mur autour. Il ne laisse passer qu'un seul d'entre vous, et il vide ses poches devant tout le monde.",
+                Why = "Le deck du désigné est montré à tous : les cartes louches se voient.",
+                Options = { Opt("Désigner qui passe le portique", "Toutes les cartes du désigné sont montrées à la table.", "Le portique sonne. Tout est étalé par terre.", Ev(EvOp.Search)) } });
 
             c.Add(new Encounter { Id = "marge", Name = "Le Parvis", Foes = { "rongeur", "rongeur", "larve" } });
             c.Add(new Encounter { Id = "choeur", Name = "Le Chœur", Foes = { "hurleur", "larve", "larve" } });
