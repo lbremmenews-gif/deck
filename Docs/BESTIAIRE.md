@@ -182,6 +182,6 @@ Chaque combat a son décor, dessiné en code dans la même main que les cartes (
 
 ## 8. Reste à faire
 
-- Dessiner les anges nouveaux (aujourd'hui ils empruntent une carte existante) : L'Épouvantail, Le Moissonneur, Le Delta, L'Éclusier, Le Luminaire, Le Pendu, La Lune, Chérubin Jardinier, Le Raccrocheur, Le Piquet, L'Amoureux, Le Vivant, Le Reflet, La Harpe sans Cordes, La Braise, Le Guetteur, Le Guichetier, Le Tamponneur, L'Œil Fermé, La Papesse, La Justice, Le Convive, Le Blanc, La Tablée.
+- Fait : les 16 anges qui n'avaient pas de carte sont dessinés et animés (repos et attaque) dans `Docs/maquette-vfx/cards.js`, planches `flip_<nom>.png` dans `Unity/Assets/_Project/Art/Cards`, cartes fixes dans `Art/Placeholders`, correspondance dans `GreyboxArt.MonsterCardName`. Le Vivant emprunte encore la carte du Chérubin, l'Ophanim celle de la Roue. Relancer `CombatArtBuilder` dans Unity pour qu'ils apparaissent.
 - Afficher la règle de chaque ange à l'écran dans Unity (nom, phrase, état).
 - Idée gardée de côté : les Convives ne frappent jamais le possédé (ils le reconnaissent), ce qui deviendrait un indice pour la table.
