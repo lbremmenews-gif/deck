@@ -12,7 +12,7 @@ namespace Deck.Rules.Arcana
 
     public enum CardKind { Attaque, Parade, Pouvoir, Malediction }
 
-    public enum Rarity { Depart, Commune, Rare, Legendaire, Jeton }
+    public enum Rarity { Depart, Commune, Rare, Legendaire, Jeton, Interdit }
 
     public enum Op
     {
@@ -20,7 +20,9 @@ namespace Deck.Rules.Arcana
         AddCard, DiscardPick, DiscardHand, ExhaustPick, ExhaustRandom, ExhaustHand, ExhaustNonAttacks,
         DoubleArmor, GiveArmorEqual, Expose, Relay, Decoction, DoubleMark, TriggerBurn, ConsumeMarks, RetainHand,
         DrawNext, EnergyNext, DrawLessNext, CashGage, ClearMarksAll, HealWoundedAny, LoseArmor, Revive, Pass,
-        BurnExplode, LoseHp
+        BurnExplode, LoseHp,
+        /// Les quatre souvenirs interdits : La Porte, La Moufle, La Cloche, Neuf Heures.
+        Seal, HoldHand, Bell, HalveHp, CutCard
     }
 
     /// Ce qui s'ajoute au montant d'un effet : Amount + Per × (ce que compte Scale).
@@ -178,6 +180,8 @@ namespace Deck.Rules.Arcana
         public string InnateText;
         public List<string> Starter = new List<string>();
         public List<string> Loot = new List<string>();
+        /// Le souvenir interdit de cette classe : une seule fois par partie, donné par ArcanaRun.GiveForbidden.
+        public string Forbidden;
     }
 
     public sealed class Encounter
@@ -207,6 +211,10 @@ namespace Deck.Rules.Arcana
         public int ArcaneDamagePerMark = 2;
         public int ArcaneHeal = 4;
         public int ArcaneWeakTurns = 2;
+        /// Quand un ange meurt, ses Présages sautent sur l'ange vivant le plus marqué.
+        public bool MarksJumpOnDeath = true;
+        /// Un ange ordinaire qui « efface les Présages » n'en efface que cette part (les boss effacent tout).
+        public int PurgePercent = 50;
         public int UpgradePercent = 40;
         public int WeakPercent = 25;
         public int[] HpByPlayers = { 0, 28, 46, 72, 100 };
@@ -228,7 +236,7 @@ namespace Deck.Rules.Arcana
         public int ObjectiveSlowRoundsBoss = 9;
         public int ObjectiveBleedPercent = 30;
         /// Melchisédech joué par le possédé : PV de base (pour 3 héros en face), énergie, main.
-        public int FinalHp = 470;
+        public int FinalHp = 540;
         public int[] FinalHpByHeroes = { 0, 42, 70, 100, 128 };
         public int BossEnergy = 3;
         public int BossHand = 5;
@@ -237,7 +245,7 @@ namespace Deck.Rules.Arcana
         public int ReignHpPercent = 2;
         public int ReignMax = 8;
         public int UnspentDimeHpPercent = 1;
-        /// Alliance intacte : le premier possédé n'a jamais été démasqué.
+        /// « Pour toujours » : le premier possédé n'a jamais été démasqué.
         public int CovenantForce = 1;
         public string CovenantCard = "sans_pere";
         /// À la moitié de ses PV, les roues du Trône tournent : +1 énergie, deux cartes de plus.
@@ -253,14 +261,14 @@ namespace Deck.Rules.Arcana
         public int CrownHpPercent = 20;
         public int CrownArmor = 25;
         /// Difficulté par chapitre (index 1 à 6) : les héros grossissent, les anges aussi.
-        public int[] ChapterHp = { 100, 85, 100, 116, 132, 148, 162 };
+        public int[] ChapterHp = { 100, 85, 104, 124, 142, 158, 172 };
         public int[] ChapterDamage = { 100, 92, 96, 100, 103, 106, 109 };
         /// Melchisédech tenu par le possédé, au bout des six chapitres : sa difficulté propre.
-        public int FinalLongHpPercent = 122;
+        public int FinalLongHpPercent = 108;
         public int FinalLongDamagePercent = 100;
         /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
         /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
-        public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 78 }, { "hibou", 100 }, { "serpent", 100 } };
+        public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 74 }, { "hibou", 100 }, { "serpent", 105 } };
         public int GoldPerFight = 20;
         public int GoldElite = 35;
         public int GoldBoss = 50;

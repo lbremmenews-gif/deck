@@ -2,9 +2,9 @@ const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document
 const sleep = ms => new Promise(r => setTimeout(r, ms / G.speed));
 const CLASSES = ['crapaud', 'rat', 'hibou', 'serpent'], ORDER = ['hibou', 'crapaud', 'serpent', 'rat'];
 const ROLE = { crapaud: 'Carapace · Entaille', rat: 'Babioles · Gage', hibou: 'Veille · Aveu', serpent: 'Mue · Brûlure' };
-const STAGES = [{ enc: 'marge', label: 'I · Le Parvis' }, { event: 'balance', label: 'Sur le chemin : La Balance' }, { enc: 'choeur', label: 'II · Le Chœur' }, { hotel: true, label: 'Le Carole Hotel' }, { event: 'garde', label: 'Sur le chemin : Le Tour de Garde' }, { enc: 'pendu', label: 'III · L\'Ophanim (élite)' }, { event: 'arc', label: 'Sur le chemin : L\'Arc' }, { enc: 'lune', ease: 25, label: 'IV · Gabriel (boss)' }, { hotel: true, last: true, label: 'Le Carole Hotel, dernière nuit' }, { final: true, label: 'V · La Salle du Trône' }];
+const STAGES = [{ enc: 'marge', label: 'I · Le Parvis' }, { event: 'balance', label: 'Sur le chemin : La Balance' }, { enc: 'choeur', label: 'II · Le Chœur' }, { hotel: true, label: 'Le Carole Hotel' }, { event: 'garde', label: 'Sur le chemin : Le Tour de Garde' }, { enc: 'pendu', label: 'III · L\'Ophanim (élite)' }, { event: 'arc', label: 'Sur le chemin : L\'Arc' }, { enc: 'lune', ease: 25, forbidden: true, label: 'IV · Gabriel (boss)' }, { hotel: true, last: true, label: 'Le Carole Hotel, dernière nuit' }, { final: true, label: 'V · La Salle du Trône' }];
 const KIND = { Attaque: 'Attaque', Parade: 'Parade', Pouvoir: 'Pouvoir', Malediction: 'Malédiction' };
-const RAR = { Depart: 'Geste', Commune: 'Commune', Rare: 'Rare', Legendaire: 'Légendaire', Jeton: 'Jeton' };
+const RAR = { Depart: 'Geste', Commune: 'Commune', Rare: 'Rare', Legendaire: 'Légendaire', Jeton: 'Jeton', Interdit: 'Souvenir interdit' };
 const CLSCOL = { crapaud: 0, serpent: 1, hibou: 2, rat: 3, accord: 2, '': 1 };
 const ARCHFX = { carapace: 6, entaille: 4, riposte: 4, babioles: 2, enchainement: 2, gage: 2, veille: 9, benediction: 3, aveu: 3, mue: 1, brulure: 1, alambic: 1, accord: 3, louche: 0, base: 0 };
 const G = { speed: 1, me: 0, seat: 0, tseat: -1, boss: false, hide: false, run: null, traitor: -1, stage: 0, c: null, cursor: 0, busy: true, sel: -1, pickFor: -1, voice: null, view: null, focus: null, secrets: [], history: [], frame: 0, party: null, rng: null, susp: [0, 0, 0, 0], clues: [], iAmPossessed: false };
@@ -47,8 +47,8 @@ function drawFoe(cv, kind, seed, fr, state) {
     ctx.beginPath(); ctx.moveTo(cx - W * .17, cy - H * .46); ctx.lineTo(cx, cy - H * .56); ctx.lineTo(cx + W * .17, cy - H * .46); ctx.fill();
     hatch(ctx, cx - W * .15, cy - H * .4, W * .3, H * .5, 8, fr);
     ctx.fillStyle = '#f4ecd8'; ctx.strokeStyle = ink; ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.moveTo(cx - W * .07, cy - H * .16); ctx.lineTo(cx + W * .07, cy - H * .16); ctx.lineTo(cx + W * .1, cy + H * .12); ctx.lineTo(cx - W * .1, cy + H * .12); ctx.closePath(); ctx.fill(); ctx.stroke();
-    for (let sg = -1; sg <= 1; sg += 2) { ctx.beginPath(); ctx.moveTo(cx + sg * W * .07, cy - H * .15); ctx.quadraticCurveTo(cx + sg * W * .17, cy - H * .08, cx + sg * (W * .15 + (n1(fr, sg) - .5) * 4), cy + H * .08); ctx.lineTo(cx + sg * W * .1, cy + H * .06); ctx.lineTo(cx + sg * W * .075, cy - H * .04); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(cx - W * .08, cy - H * .16); ctx.lineTo(cx + W * .08, cy - H * .16); ctx.lineTo(cx + W * .17, cy + H * .33); ctx.lineTo(cx - W * .17, cy + H * .33); ctx.closePath(); ctx.fill(); ctx.stroke();
+    for (let sg = -1; sg <= 1; sg += 2) { ctx.beginPath(); ctx.moveTo(cx + sg * W * .07, cy - H * .15); ctx.quadraticCurveTo(cx + sg * W * .2, cy - H * .06, cx + sg * (W * .2 + (n1(fr, sg) - .5) * 4), cy + H * .2); ctx.lineTo(cx + sg * W * .13, cy + H * .18); ctx.lineTo(cx + sg * W * .085, cy - H * .02); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.fillStyle = '#c43a1c'; ctx.fillRect(cx + sg * W * .035 - W * .012, cy - H * .14, W * .024, H * .4); ctx.fillStyle = '#f4ecd8'; }
     ctx.fillStyle = '#c43a1c'; ctx.beginPath(); ctx.ellipse(cx, cy - H * .16, W * .05, H * .025, 0, 0, 7); ctx.fill(); ctx.stroke();
     eye(ctx, cx, cy - H * .27, W * .05, fr, seed + 77); ctx.fillStyle = '#c43a1c'; ctx.beginPath(); ctx.arc(cx, cy - H * .27, W * .012, 0, 7); ctx.fill(); ctx.fillStyle = ink;
     halo(cx, cy - H * .37, W * .07);
@@ -242,6 +242,7 @@ async function flush() {
       case 'Downed': logLine(e.text, 'sh'); shake(true); wait = 500; break;
       case 'Revived': spawn(3, x, y, 2); banner(e.target, 'Relevé !', 're'); logLine(e.text, 'ac'); wait = 450; break;
       case 'MonsterTurn': logLine(c.boss ? 'Melchisédech agit.' : 'Les anges agissent.', 'r'); G.combo = { who: -1, n: 0, dmg: 0 }; comboShow(); wait = 350; break;
+      case 'Jump': spawn(7, x, y, .5); banner(e.target, 'Les Présages sautent', 're'); logLine(e.text, 'ac'); SFX.mark(3); wait = 420; break;
       case 'Dime': SFX.voice(); dark = 1.2; banner(-1, 'Quelqu\'un a payé la Dîme', 'sh'); logLine(e.text, 'sh'); wait = 1100; break;
       case 'Seal': dark = .8; spawn(5, x, y, 1.3); logLine(e.text, 'sh'); wait = 650; break;
       case 'Throne': SFX.arcane(); dark = 1.5; pulse = 1.2; shake(true); spawn(7, x, y, .8); banner(e.target, 'Les roues du Trône tournent', 'sh'); logLine(e.text, 'ga'); wait = 1200; break;
@@ -323,12 +324,25 @@ async function finish() {
   c.heroes.forEach((h, i) => { G.party[i].hp = Math.min(h.maxHp, Math.max(1, h.hp) + Math.floor(h.maxHp * B.healAfterFightPercent / 100)); if (i !== G.me && i === G.traitor && h.voices < B.voiceCharges) G.susp[i] += .5; });
   if (!c.won) return ending(false);
   const rep = Run.after(G.run, c, G.traitor); renderDime();
+  c.heroes.forEach((h, i) => { for (const lost of h.cut) { const k = G.party[i].deck.indexOf(lost); if (k >= 0) G.party[i].deck.splice(k, 1); } });
   G.party.forEach((p, i) => { if (i === G.me) return; const d = Bot.pickReward(rollOffers(p.cls, G.rng), p.deck, i === G.traitor, G.rng); if (d) p.deck.push(mk(d.id)); });
   await souvenir(c);
+  if (STAGES[G.stage].forbidden) await forbidden();
   const next = STAGES.slice(G.stage + 1).find(x => x.enc || x.final);
   if (G.iAmPossessed) await dimeShop(rep, !!next.final); else Run.botBuy(G.run, G.rng);
   G.stage++; while (!STAGES[G.stage].enc && !STAGES[G.stage].final) { const st = STAGES[G.stage]; $('#stageLabel').textContent = st.label; if (st.hotel) await hotel(st.last); else if (st.event === 'garde') await gardeVote(); else await eventVote(st.event); renderDime(); G.stage++; }
   startCombat();
+}
+// Le souvenir interdit : un par héros, une seule fois par partie, tard. Les autres ne voient qu'une carte face cachée.
+const FORBID = { crapaud: 'Tu gardais une porte. Derrière, on frappait. On t\'avait dit de ne pas ouvrir. Tu n\'as pas ouvert. Tu es un très bon garde.', rat: 'Il riait trop fort, au premier rang. Ce jour-là, tu lui tenais la main. Ensuite tu tenais une moufle. Tu la tiens encore.', hibou: 'Tu as senti que ça venait. Tu as sonné la cloche. Ils sont tous venus. Ça a été plus simple pour tout le monde.', serpent: 'À neuf heures, tu l\'as sciée en deux, comme tous les soirs. Elle ne s\'est pas relevée. Dans la salle non plus, personne. Tu as salué quand même.' };
+function giveForbidden() { G.party.forEach(q => { const id = DATA.classes[q.cls].forbidden; if (id && !q.deck.some(c => c.def.id === id)) q.deck.push(mk(id)); }); }
+function forbidden() {
+  return new Promise(res => {
+    giveForbidden(); const me = G.party[G.me], d = DATA.cards[DATA.classes[me.cls].forbidden]; dark = 1.2; SFX.voice();
+    const [ov, p] = overlay('<h2>Le souvenir interdit</h2><p class="clue">Dans la poussière de Gabriel, chacun ramasse quelque chose qui était à lui. Personne ne montre ce qu\'il a trouvé.</p><p class="poss">' + FORBID[me.cls] + '</p><div class="picks"></div><p>Cette carte rejoint ton deck. Elle est très forte, et elle coûte ce qu\'elle raconte. Tes compagnons ont reçu la leur : tu n\'en verras que le dos, et l\'effet.</p><button class="ghost" id="next">La garder</button>');
+    const b = cardPick(d); b.disabled = true; b.style.flex = '0 0 210px'; b.style.margin = '0 auto'; p.querySelector('.picks').append(b);
+    p.querySelector('#next').onclick = () => { ov.remove(); res(); };
+  });
 }
 // La boutique secrète du possédé. Personne d'autre ne voit cet écran.
 function dimeShop(rep, finalNext, intro) {
@@ -444,7 +458,7 @@ function ending(won) {
   const mine = G.iAmPossessed
     ? (won ? 'Tu tenais Melchisédech, et ils t\'ont délivré malgré toi. Tu tousses. Tu as de nouveau faim, comme les autres. La table gagne la partie.' : fin ? 'Tu tenais Melchisédech. Les trois sont tombés devant le Trône. <b>Tu gagnes la partie.</b>' : 'Tu étais le possédé, et la table est tombée avant d\'atteindre le Trône. <b>Tu gagnes la partie.</b>')
     : (won ? '<b>Vous gagnez la partie.</b> ' + tname + ' tenait Melchisédech : il est délivré. Derrière vous, le Paradis s\'effondre sans faire de bruit.' : fin ? 'Vous avez perdu. ' + tname + ' tenait Melchisédech, et il gagne la partie.' : 'Vous avez perdu avant d\'atteindre le Trône. Le possédé était <b>' + tname + '</b> : il gagne la partie.');
-  const [ov, p] = overlay('<h2>' + (won ? 'Melchisédech est tombé.' : fin ? 'Melchisédech reste sur le Trône.' : 'La table est tombée.') + '</h2><p>' + mine + '</p>' + recapHtml(G.c) + (G.history.length ? '<ul class="reveal">' + G.history.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '') + '<p>La Dîme du possédé : jauge à ' + r.gauge + (r.seals.length ? ', Sceaux payés : ' + r.seals.map(id => Run.buyOf(id).name).join(', ') : ', aucun Sceau payé') + '.</p><p>Tout ce que les Voix ont fait dans le dos de la table :</p><ul class="reveal">' + (G.secrets.length ? G.secrets.map(x => '<li>' + x + '</li>').join('') : '<li>Aucune Voix lancée par un joueur.</li>') + '</ul><p>Les Voix du monstre « Voix sans Bouche » ne sont pas dans cette liste : sur le moment, rien ne les distingue de celles du possédé.</p><button class="ghost" id="again">Rejouer</button>');
+  const [ov, p] = overlay('<h2>' + (won ? 'Melchisédech est tombé.' : fin ? 'Melchisédech n\'est pas tombé.' : 'La table est tombée.') + '</h2><p>' + mine + '</p>' + recapHtml(G.c) + (G.history.length ? '<ul class="reveal">' + G.history.map(x => '<li>' + x + '</li>').join('') + '</ul>' : '') + '<p>La Dîme du possédé : jauge à ' + r.gauge + (r.seals.length ? ', Sceaux payés : ' + r.seals.map(id => Run.buyOf(id).name).join(', ') : ', aucun Sceau payé') + '.</p><p>Tout ce que les Voix ont fait dans le dos de la table :</p><ul class="reveal">' + (G.secrets.length ? G.secrets.map(x => '<li>' + x + '</li>').join('') : '<li>Aucune Voix lancée par un joueur.</li>') + '</ul><p>Les Voix du monstre « Voix sans Bouche » ne sont pas dans cette liste : sur le moment, rien ne les distingue de celles du possédé.</p><button class="ghost" id="again">Rejouer</button>');
   p.querySelector('#again').onclick = () => { ov.remove(); title(); };
 }
 function startCombat() {
@@ -465,10 +479,10 @@ async function startFinal(c) {
   dark = 1.5;
   await new Promise(res => {
     const hib = !G.boss && G.party[G.me].cls === 'hibou';
-    const [ov, p] = overlay('<h2>La Salle du Trône</h2><p class="clue">Sur le Trône, il n\'y a que des habits d\'enfant, pliés avec soin. L\'un de vous s\'avance sans qu\'on l\'ait appelé, et s\'assoit dedans. Ils lui vont.</p>' + (G.boss
+    const [ov, p] = overlay('<h2>La Salle du Trône</h2><p class="clue">Au bout de la table, une chaise haute. Dessus, les habits du prêtre, pliés avec soin. L\'un de vous s\'avance sans qu\'on l\'ait appelé, et les passe. Ils lui vont.</p>' + (G.boss
       ? '<p class="poss"><b>C\'est toi.</b> Tu quittes la table : tu tiens Melchisédech, seul contre les trois autres. À chaque tour, tu poses tes cartes <b>avant</b> eux : ils voient ce qui les attend, sauf une carte par tour que tu peux poser face cachée. Tes cartes s\'appliquent après leur tour. Sous la moitié de tes PV, les roues du Trône tournent : 1 énergie de plus par tour et deux cartes nouvelles. Tu gagnes si les trois tombent.</p>'
       : '<p><b>C\'était ' + names[G.traitor] + '.</b> Il quitte la table : c\'est lui qui tient Melchisédech, à trois contre un. Il pose ses cartes avant vous : vous voyez ce qui vous attend, sauf une carte par tour, posée face cachée' + (hib ? ' (toi, le Hibou, tu la lis quand même)' : '') + '. Sous la moitié de ses PV, il devient plus dangereux. Faites-le tomber pour le délivrer.</p>')
-      + '<p>Ce que Melchisédech emporte de toute la partie :</p><ul class="reveal">' + (bl.notes.length ? bl.notes.map(x => '<li>' + x + '</li>').join('') : '<li>Rien. Le possédé a été démasqué trop tard pour régner, et n\'a payé aucun Sceau.</li>') + '</ul><button class="ghost" id="next">' + (G.boss ? 'Monter sur le Trône' : 'Entrer') + '</button>');
+      + '<p>Ce que Melchisédech emporte de toute la partie :</p><ul class="reveal">' + (bl.notes.length ? bl.notes.map(x => '<li>' + x + '</li>').join('') : '<li>Rien. Le possédé a été démasqué trop tard pour régner, et n\'a payé aucun Sceau.</li>') + '</ul><button class="ghost" id="next">' + (G.boss ? 'Passer les habits' : 'Entrer') + '</button>');
     p.querySelector('#next').onclick = () => { ov.remove(); res(); };
   });
   c.startFinal(bl); build(); roundStart();
@@ -477,7 +491,7 @@ async function startFinal(c) {
 async function shortcut() {
   const r = G.run;
   G.party.forEach((q, i) => { for (let k = 0; k < 4; k++) { const d = Bot.pickReward(rollOffers(q.cls, G.rng), q.deck, false, G.rng); if (d) q.deck.push(mk(d.id)); } for (let k = 0; k < 2; k++) { const ok = c => !c.up && c.def.kind !== 'Malediction', cd = q.deck.find(c => ok(c) && c.def.rarity !== 'Depart') || q.deck.find(ok); if (cd) cd.up = true; } q.hp = Math.floor(q.max * .85); });
-  r.reign = 4; r.dime = 6; r.gauge = 6; G.stage = STAGES.findIndex(x => x.final); $('#stageLabel').textContent = STAGES[G.stage].label; renderDime();
+  giveForbidden(); r.reign = 4; r.dime = 6; r.gauge = 6; G.stage = STAGES.findIndex(x => x.final); $('#stageLabel').textContent = STAGES[G.stage].label; renderDime();
   if (G.iAmPossessed) await dimeShop(null, true, 'Tu as régné quatre combats sans être démasqué.'); else Run.botBuy(r, G.rng);
 }
 function newParty() { return CLASSES.map(cls => ({ cls, hp: DATA.classes[cls].hp, max: DATA.classes[cls].hp, deck: DATA.classes[cls].starter.map(id => mk(id)) })); }

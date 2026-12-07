@@ -174,6 +174,9 @@ namespace Deck.Sim
                             ArcanaCard pick = ArcanaBot.PickReward(run.Offers(i), run.Party[i], i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
                             if (pick != null) run.Take(i, pick);
                         }
+                        // Les souvenirs interdits tombent tard : après Gabriel (partie courte) ou le boss du chapitre IV.
+                        if ((step == "lune" || step == "ch4_boss") && Environment.GetEnvironmentVariable("INTERDITS") != "0")
+                            for (int i = 0; i < players; i++) run.GiveForbidden(i);
                     }
                     else alive = false;
                 }
@@ -185,7 +188,7 @@ namespace Deck.Sim
             {
                 Console.WriteLine("  combat final (Melchisédech tenu par le possédé) : joué " + finals + "   gagné par la table " + Pct(finalsWon, finals) + "   tours " + (finalRounds / (double)finals).ToString("0.0")
                     + "   Dîme moyenne " + (dimeTotal / (double)finals).ToString("0.0") + "   Sceaux " + (sealsTotal / (double)finals).ToString("0.0"));
-                Console.WriteLine("  objectifs secrets réussis : " + Pct(objDone, objTried) + "   Alliance intacte : " + covenant + " finales, gagnées par la table " + Pct(covenantWon, covenant));
+                Console.WriteLine("  objectifs secrets réussis : " + Pct(objDone, objTried) + "   « Pour toujours » : " + covenant + " finales, gagnées par la table " + Pct(covenantWon, covenant));
                 if (!brief) foreach (KeyValuePair<int, int[]> kv in byReign) Console.WriteLine("    règne " + kv.Key / 10 + ", sceaux " + kv.Key % 10 + " : " + kv.Value[0].ToString().PadLeft(4) + " finales, table " + Pct(kv.Value[1], kv.Value[0]));
             }
             if (brief) return;
@@ -278,7 +281,7 @@ namespace Deck.Sim
             sb.Append("\"classes\":{" + string.Join(",", cat.Classes.Values.Select(h =>
                 Q(h.Id) + ":{\"id\":" + Q(h.Id) + ",\"name\":" + Q(h.Name) + ",\"arcana\":" + Q(h.Arcana) + ",\"hp\":" + h.MaxHp + ",\"suit\":" + (int)h.Suit + ",\"mechanic\":" + Q(h.Mechanic) + ",\"mechanicText\":" + Q(h.MechanicText)
                 + ",\"innate\":" + Q(h.Innate.ToString()) + ",\"innateValue\":" + h.InnateValue + ",\"innateName\":" + Q(h.InnateName) + ",\"innateText\":" + Q(h.InnateText)
-                + ",\"starter\":[" + string.Join(",", h.Starter.Select(Q)) + "],\"loot\":[" + string.Join(",", h.Loot.Select(Q)) + "]}")) + "},");
+                + ",\"starter\":[" + string.Join(",", h.Starter.Select(Q)) + "],\"loot\":[" + string.Join(",", h.Loot.Select(Q)) + "],\"forbidden\":" + Q(h.Forbidden) + "}")) + "},");
             sb.Append("\"neutral\":[" + string.Join(",", cat.Neutral.Select(Q)) + "],");
             sb.Append("\"foes\":{" + string.Join(",", cat.Foes.Values.Select(f =>
                 Q(f.Id) + ":{\"id\":" + Q(f.Id) + ",\"name\":" + Q(f.Name) + ",\"text\":" + Q(f.Text) + ",\"hp\":" + f.Hp + ",\"hidden\":" + J(f.HiddenIntent) + ",\"unstoppable\":" + J(f.Unstoppable)
