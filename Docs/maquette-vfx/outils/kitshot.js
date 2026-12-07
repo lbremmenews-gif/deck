@@ -1,0 +1,42 @@
+// Exporte les pièces de l'interface (fond transparent) pour Unity.  node kitshot.js <dossier>
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+(async () => {
+  const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+  const b = await chromium.launch(); const p = await b.newPage();
+  p.on('pageerror', e => console.log('ERR', e.message));
+  await p.setContent('<html><body></body></html>');
+  await p.addScriptTag({ path: path.resolve(__dirname, '../cards.js') }); await p.addScriptTag({ path: path.resolve(__dirname, '../ui.js') });
+  const paper = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, 'papier.png')).toString('base64');
+  const files = await p.evaluate(async (paper) => {
+    const K = window.inkKit, U = window.inkUI, res = {};
+    const mk = (name, w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); fn(x); res[name] = c.toDataURL('image/png'); };
+    const box = (x, r, x0, y0, x1, y1, fill, lw) => K.shape(x, r, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], fill, lw);
+    Object.keys(U.CLASS).forEach(cls => mk('carte_cadre_' + cls, 384, 600, x => U.cardFrame(x, cls, 3)));
+    mk('carte_dos', 384, 600, x => U.cardBack(x, 5));
+    mk('carte_surbrillance', 424, 640, x => box(x, K.rnd(141), 8, 8, 416, 632, K.YELLOW, 6));
+    mk('carte_ombre', 384, 600, x => { x.globalAlpha = 0.28; x.fillStyle = K.INK; x.fillRect(6, 6, 372, 588); });
+    U.glyphs.forEach(g => mk('picto_' + g, 128, 128, x => U.glyph(x, g, 64, 64, 1.05, 7)));
+    mk('orbe_energie', 256, 256, x => U.energyOrb(x, 128, 128, 1.0));
+    mk('pile_pioche', 180, 220, x => U.pile(x, 100, 108, 1.0, undefined, 'pioche'));
+    mk('pile_defausse', 180, 220, x => U.pile(x, 100, 108, 1.0, undefined, 'defausse'));
+    mk('pastille_nombre', 72, 72, x => K.blob(x, K.rnd(33), 36, 36, 30, 30, K.CREAM, 6));
+    mk('bulle_intention', 148, 116, x => U.intent(x, 74, 50, 1.0, 'none_'));
+    mk('bulle_intention_large', 220, 116, x => U.at(x, 110, 50, 1, () => K.shape(x, K.rnd(61), [[-100, -40], [100, -40], [100, 34], [14, 34], [0, 54], [-14, 34], [-100, 34]], K.CREAM, 6)));
+    [['jaune', K.YELLOW], ['creme', K.CREAM], ['sombre', '#45424d'], ['rouge', K.RED]].forEach(([n, col]) => mk('bouton_' + n, 320, 110, x => U.button(x, 8, 6, 300, 84, '', col, 161)));
+    [['jaune', K.YELLOW], ['creme', K.CREAM]].forEach(([n, col]) => mk('onglet_' + n, 120, 60, x => box(x, K.rnd(131), 8, 8, 112, 52, col, 4)));
+    mk('barre_fond', 260, 44, x => box(x, K.rnd(51), 8, 8, 252, 36, K.CREAM, 0));
+    mk('barre_plein', 260, 44, x => box(x, K.rnd(51), 8, 8, 252, 36, K.RED, 0));
+    mk('barre_contour', 260, 44, x => box(x, K.rnd(51), 8, 8, 252, 36, null, 5));
+    mk('bandeau_haut', 1920, 90, x => box(x, K.rnd(131), -10, -10, 1930, 74, K.CREAM, 6));
+    mk('journal_fond', 420, 64, x => box(x, K.rnd(181), 8, 8, 412, 56, K.CREAM, 4));
+    mk('pastille_pret', 48, 48, x => { const r = K.rnd(112); K.blob(x, r, 24, 24, 17, 17, K.GREEN, 5); K.line(x, r, [[16, 24], [22, 31], [32, 15]], 4, K.CREAM, 0.5); });
+    mk('pastille_attente', 48, 48, x => K.blob(x, K.rnd(113), 24, 24, 17, 17, K.CREAM, 5));
+    mk('visee_point', 48, 48, x => K.blob(x, K.rnd(151), 24, 24, 14, 14, K.RED, 4));
+    mk('visee_pointe', 96, 96, x => U.at(x, 48, 56, 1, () => K.shape(x, K.rnd(151), [[0, -44], [34, 14], [0, 2], [-34, 14]], K.RED, 6)));
+    const img = new Image(); img.src = paper; await img.decode();
+    mk('decor_combat', 1920, 1080, x => { x.drawImage(img, 0, 0, 1920, 1080); U.decor(x, 1920, 1080); });
+    return res;
+  }, paper);
+  for (const k in files) fs.writeFileSync(path.join(out, k + '.png'), Buffer.from(files[k].split(',')[1], 'base64'));
+  console.log(Object.keys(files).length, 'images'); await b.close();
+})();

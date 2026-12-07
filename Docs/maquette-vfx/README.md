@@ -25,3 +25,27 @@ Le portage Unity (URP) est dans `Unity/Assets/_Project/Shaders` (`InkCommon.hlsl
 - `?solo=6` : le bestiaire vivant (les six cartes du Paradis clignent, battent des ailes et attaquent chacune à leur tour).
 - `?solo=7` : cinématique « l'apparition de Melchisédech » (avant le combat final) : ailes gravées, roues d'or aux yeux rouges, la carte grandit quand il ouvre les paupières, phrase à l'encre.
 - `outils/flipbooks.js` : exporte les planches d'animation des dix cartes pour Unity (`Unity/Assets/_Project/Art/Cards`).
+
+## Écran de combat (7 décembre)
+
+Loïc veut un écran de combat disposé comme les jeux de deck du genre, dans notre DA. La maquette est `ArtDirection/ecran-combat/maquette.png`, dessinée par `ui.js` (`drawCombatMock`) ; `outils/mockshot.js` la redessine, `outils/kitshot.js` exporte les pièces dans `Unity/Assets/_Project/Art/UI` (aperçu : `ArtDirection/ecran-combat/pieces.png`).
+
+Repères, sur une toile de référence de 1920 × 1080 (origine en haut à gauche) :
+
+| Zone | Place | Pièces |
+|---|---|---|
+| Fond | plein écran | `decor_combat` (papier, sol ocre des héros à gauche, nuages du Paradis à droite, soleil gravé) |
+| Bandeau | y 0 à 74 | `bandeau_haut` ; chapitre à gauche, « Combat n / n · Tour n », jauge de corruption (`picto_oeil` + barre), onglets `onglet_jaune` / `onglet_creme` (Carte, Deck, Menu) à droite |
+| Journal | x 40 à 430, y 94 à 140 | `journal_fond`, une seule ligne : le dernier événement ; un clic déplie l'historique |
+| Héros | 4 cartes de 178 de large, x = 64 + 208 × i, y = 196 (+30 une carte sur deux) | carte animée, nom au-dessus, barre de vie dessous (`barre_fond`, `barre_plein`, `barre_contour`), bouclier (`picto_bouclier` + nombre) à gauche de la barre, états en petits pictos sous la barre, `pastille_pret` / `pastille_attente` en haut à droite ; `carte_surbrillance` derrière la carte du joueur |
+| Anges | 1 à 4 cartes de 230 à 256 de large, à partir de x = 1120, y ≈ 190 | carte animée, bulle d'intention au-dessus (`bulle_intention` ou `bulle_intention_large`, picto + nombre rouge ; `picto_inconnu` si l'intention est cachée), nom puis barre de vie dessous, états en pictos |
+| Main | éventail centré sur x = 960, cartes de 190 × 297, écart 164 (resserré au-delà de 7 cartes), rotation 0,07 rad par rang, bas de la carte hors écran | carte à jouer : `carte_cadre_<classe>` (384 × 600) + coût dans le disque (48, 46), titre (222, 46), picto dans la case (192, 190), type (192, 307), texte (case 26 à 358 × 336 à 572) |
+| Carte survolée | grandit à 262 de large, se redresse, remonte à y = 636, passe devant | `carte_surbrillance` si elle est jouable |
+| Visée | de la carte tenue vers la cible | `visee_point` (de plus en plus gros) puis `visee_pointe` |
+| Énergie | centre (150, 880) | `orbe_energie` + « 2/3 » |
+| Pioche | (110, 1010) | `pile_pioche` + `pastille_nombre` |
+| Défausse | (1800, 1000) | `pile_defausse` + `pastille_nombre` |
+| Fin du tour | x 1560 à 1860, y 846 à 930 | `bouton_jaune` (`bouton_creme` quand le tour est déjà fini) |
+| Pouvoirs maudits | x 1560 à 1860, y 762 à 824, **traître seulement** | `bouton_sombre` + `picto_oeil` + charges |
+
+Couleurs : encre `#15131a`, crème `#efe4c8`, rouge `#c2412b`, vert `#4f7d55`, bleu `#2b4f8f`, ocre `#e0ac35`. Police : DejaVu Serif (gras pour les titres), dans `Unity/Assets/_Project/Art/Fonts`.

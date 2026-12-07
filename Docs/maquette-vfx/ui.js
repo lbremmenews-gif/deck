@@ -1,0 +1,198 @@
+// Interface du combat dessinée dans le même trait que les cartes (tarot minimaliste).
+// Sert à deux choses : composer la maquette de l'écran de combat, et exporter le kit d'images pour Unity.
+(function () {
+  const K = window.inkKit, { INK, CREAM, RED, GREEN, BLUE, YELLOW, FLESH } = K;
+  const SERIF = 'Georgia, "DejaVu Serif", serif';
+  const CLASS = { rat: RED, crapaud: GREEN, hibou: YELLOW, serpent: BLUE, neutre: '#d8cdb0', malediction: '#45424d' };
+
+  function at(ctx, x, y, k, fn) { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); fn(); ctx.restore(); }
+  function text(ctx, str, x, y, size, opt) {
+    opt = opt || {}; ctx.save();
+    ctx.fillStyle = opt.color || INK; ctx.textAlign = opt.align || 'center'; ctx.textBaseline = 'middle';
+    let s = size; ctx.font = (opt.plain ? '' : 'bold ') + s + 'px ' + SERIF; try { ctx.letterSpacing = (opt.spacing || 0) + 'px'; } catch (e) {}
+    if (opt.max) while (ctx.measureText(str).width > opt.max && s > 8) { s -= 1; ctx.font = (opt.plain ? '' : 'bold ') + s + 'px ' + SERIF; }
+    ctx.fillText(str, x, y); ctx.restore();
+  }
+  function wrap(ctx, str, x, y, size, maxW, lh) {
+    ctx.save(); ctx.font = size + 'px ' + SERIF; ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const words = str.split(' '); const lines = []; let cur = '';
+    words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (ctx.measureText(t).width > maxW && cur) { lines.push(cur); cur = w; } else cur = t; }); if (cur) lines.push(cur);
+    lines.forEach((l, i) => ctx.fillText(l, x, y + (i - (lines.length - 1) / 2) * lh)); ctx.restore();
+  }
+
+  // ---------- pictogrammes (dessinés dans une boîte de ±50) ----------
+  const G = {
+    epee: (c, r) => { c.rotate(0.6); K.shape(c, r, [[-7, -40], [0, -54], [7, -40], [8, 12], [-8, 12]], CREAM, 5); K.line(c, r, [[0, -40], [0, 8]], 2, INK, 1); K.shape(c, r, [[-26, 12], [26, 12], [26, 21], [-26, 21]], YELLOW, 5); K.shape(c, r, [[-5, 21], [5, 21], [5, 42], [-5, 42]], RED, 4); K.blob(c, r, 0, 47, 7, 7, YELLOW, 4); },
+    bouclier: (c, r) => { K.shape(c, r, [[-36, -38], [36, -38], [36, 4], [0, 46], [-36, 4]], BLUE, 6); K.shape(c, r, [[-36, -38], [0, -38], [0, 46], [-36, 4]], CREAM, 4); K.blob(c, r, 0, -6, 10, 10, YELLOW, 4); },
+    oeil: (c, r) => { K.almond(c, r, 0, 0, 44, 26, RED, 0, 1); },
+    goutte: (c, r) => { K.shape(c, r, [[0, -46], [24, 2], [20, 30], [0, 42], [-20, 30], [-24, 2]], GREEN, 6); K.line(c, r, [[-10, 8], [-8, 24]], 3, CREAM, 1); },
+    flamme: (c, r) => { K.shape(c, r, [[2, -48], [22, -10], [32, 18], [16, 44], [-16, 44], [-32, 18], [-14, -4], [-6, -24]], RED, 6); K.shape(c, r, [[0, -8], [12, 14], [10, 32], [-10, 32], [-14, 16]], YELLOW, 4); },
+    crane: (c, r) => { K.shape(c, r, [[-20, 12], [20, 12], [16, 40], [-16, 40]], CREAM, 5); K.blob(c, r, 0, -10, 34, 30, CREAM, 6); K.blob(c, r, -13, -8, 9, 10, INK, 0); K.blob(c, r, 13, -8, 9, 10, INK, 0); K.shape(c, r, [[-4, 8], [0, 0], [4, 8]], INK, 1); for (let i = -1; i <= 1; i++) K.line(c, r, [[i * 9, 22], [i * 9, 38]], 2.5, INK, 0); },
+    coeur: (c, r) => { K.shape(c, r, [[0, 42], [-40, 2], [-36, -26], [-16, -36], [0, -18], [16, -36], [36, -26], [40, 2]], RED, 6); K.line(c, r, [[-24, -14], [-18, -22]], 3, CREAM, 1); },
+    eclair: (c, r) => { K.shape(c, r, [[10, -48], [-24, 4], [-2, 4], [-12, 48], [26, -10], [4, -10]], YELLOW, 6); },
+    main: (c, r) => { K.grp(c, 0, 30, -0.35, 0, 0, 1, 1, () => K.shape(c, r, [[-18, -34], [18, -34], [18, 30], [-18, 30]], CREAM, 5)); K.grp(c, 0, 30, 0.0, 4, -4, 1, 1, () => K.shape(c, r, [[-18, -34], [18, -34], [18, 30], [-18, 30]], CREAM, 5)); K.grp(c, 0, 30, 0.35, 8, 0, 1, 1, () => { K.shape(c, r, [[-18, -34], [18, -34], [18, 30], [-18, 30]], CREAM, 5); K.blob(c, r, 0, -4, 8, 8, RED, 3); }); },
+    couronne: (c, r) => { K.shape(c, r, [[-36, 28], [-42, -26], [-18, -4], [0, -40], [18, -4], [42, -26], [36, 28]], YELLOW, 6); K.blob(c, r, 0, 10, 7, 7, RED, 3); K.blob(c, r, -20, 12, 5, 5, BLUE, 3); K.blob(c, r, 20, 12, 5, 5, BLUE, 3); },
+    etoile: (c, r) => { const p = []; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 - Math.PI / 2, l = i % 2 ? 16 : (i % 4 ? 30 : 46); p.push([Math.cos(a) * l, Math.sin(a) * l]); } K.shape(c, r, p, YELLOW, 5); },
+    fleche: (c, r) => { K.shape(c, r, [[0, -44], [30, -6], [12, -6], [12, 42], [-12, 42], [-12, -6], [-30, -6]], GREEN, 6); },
+    inconnu: (c, r) => { K.blob(c, r, 0, 0, 40, 40, CREAM, 6); text(c, '?', 0, 4, 56); },
+    croc: (c, r) => { for (let i = -1; i <= 1; i++) { K.shape(c, r, [[i * 26 - 10, -40], [i * 26 + 8, -40], [i * 26 + 2, 44]], CREAM, 5); } K.line(c, r, [[-44, -40], [44, -40]], 6, RED, 1.5); },
+  };
+  function glyph(ctx, name, x, y, k, seed) { at(ctx, x, y, k, () => (G[name] || G.etoile)(ctx, K.rnd(seed || 7))); }
+
+  // ---------- carte à jouer (dessinée en 384 x 600) ----------
+  function cardFrame(ctx, cls, seed) {
+    const r = K.rnd(seed || 3);
+    K.shape(ctx, r, [[6, 6], [378, 6], [378, 594], [6, 594]], CREAM, 9);
+    K.shape(ctx, r, [[26, 78], [358, 78], [358, 306], [26, 306]], CLASS[cls] || CLASS.neutre, 5);
+    K.hatch(ctx, r, 40, 290, 344, 290, 22, 12, -1.2);
+    K.shape(ctx, r, [[26, 336], [358, 336], [358, 572], [26, 572]], null, 3);
+    K.shape(ctx, r, [[112, 288], [272, 288], [272, 324], [112, 324]], CREAM, 4);
+    K.blob(ctx, r, 48, 46, 36, 36, YELLOW, 7);
+  }
+  function cardFace(ctx, d, seed) {
+    cardFrame(ctx, d.cls, seed);
+    if (d.cls === 'malediction') { ctx.save(); ctx.globalAlpha = 0.0; ctx.restore(); }
+    glyph(ctx, d.glyph, 192, 190, 1.9, (seed || 3) + 11);
+    text(ctx, String(d.cost), 48, 49, 44);
+    text(ctx, d.title.toUpperCase(), 222, 46, 30, { max: 250, spacing: 2 });
+    text(ctx, d.type.toUpperCase(), 192, 307, 15, { spacing: 3, max: 150 });
+    wrap(ctx, d.text, 192, 454, 25, 300, 32);
+  }
+  function cardBack(ctx, seed) {
+    const r = K.rnd(seed || 5);
+    K.shape(ctx, r, [[6, 6], [378, 6], [378, 594], [6, 594]], CREAM, 9);
+    K.shape(ctx, r, [[30, 30], [354, 30], [354, 570], [30, 570]], BLUE, 5);
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 14; j++) if ((i + j) % 2 === 0) K.shape(ctx, r, [[48 + i * 36, 62 + j * 38 - 14], [48 + i * 36 + 12, 62 + j * 38], [48 + i * 36, 62 + j * 38 + 14], [48 + i * 36 - 12, 62 + j * 38]], null, 2);
+    K.blob(ctx, r, 192, 300, 78, 78, CREAM, 6); K.almond(ctx, r, 192, 300, 56, 34, RED, 0, 1);
+  }
+
+  // ---------- éléments d'interface ----------
+  function energyOrb(ctx, x, y, k, label) {
+    at(ctx, x, y, k, () => { const r = K.rnd(21); K.rays(ctx, r, 0, 0, 70, 98, 112, 20, YELLOW, RED, 3); K.blob(ctx, r, 0, 0, 74, 74, YELLOW, 8); K.blob(ctx, r, 0, 0, 56, 56, CREAM, 4); if (label) text(ctx, label, 0, 4, 52); });
+  }
+  function pile(ctx, x, y, k, count, kind) {
+    at(ctx, x, y, k, () => {
+      const r = K.rnd(kind === 'defausse' ? 31 : 33);
+      for (let i = 2; i >= 0; i--) K.grp(ctx, 0, 0, (kind === 'defausse' ? 0.10 : -0.06) * i, -i * 7, i * 5, 1, 1, () => { K.shape(ctx, r, [[-52, -78], [52, -78], [52, 78], [-52, 78]], i === 0 ? (kind === 'defausse' ? '#d8cdb0' : BLUE) : CREAM, 6); });
+      if (kind === 'defausse') K.line(ctx, r, [[-28, -30], [28, 30]], 5, INK, 2), K.line(ctx, r, [[28, -30], [-28, 30]], 5, INK, 2); else K.almond(ctx, r, 0, 0, 30, 18, RED, 0, 1);
+      if (count !== undefined) { K.blob(ctx, r, 46, 70, 30, 30, CREAM, 6); text(ctx, String(count), 46, 73, 34); }
+    });
+  }
+  function button(ctx, x, y, w, h, label, fill, seed) {
+    const r = K.rnd(seed || 41);
+    K.shape(ctx, r, [[x + 6, y + 10], [x + w + 6, y + 10], [x + w + 6, y + h + 10], [x + 6, y + h + 10]], INK, 0);
+    K.shape(ctx, r, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], fill || YELLOW, 7);
+    if (label) text(ctx, label, x + w / 2, y + h / 2 + 2, h * 0.36, { spacing: 3, max: w - 40 });
+  }
+  function hpBar(ctx, x, y, w, h, frac, label, seed) {
+    const r = K.rnd(seed || 51);
+    K.shape(ctx, r, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], CREAM, 0);
+    if (frac > 0.02) K.shape(ctx, r, [[x, y], [x + w * frac, y], [x + w * frac, y + h], [x, y + h]], RED, 0);
+    K.shape(ctx, r, [[x, y], [x + w, y], [x + w, y + h], [x, y + h]], null, 5);
+    if (label) { ctx.save(); ctx.lineWidth = 5; ctx.strokeStyle = CREAM; ctx.font = 'bold ' + (h * 0.78) + 'px ' + SERIF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(label, x + w / 2, y + h / 2 + 1); ctx.restore(); text(ctx, label, x + w / 2, y + h / 2 + 1, h * 0.78); }
+  }
+  function badge(ctx, name, x, y, k, value, seed) {
+    glyph(ctx, name, x, y, k, seed);
+    if (value !== undefined) { ctx.save(); ctx.lineWidth = 6; ctx.strokeStyle = CREAM; ctx.font = 'bold ' + (46 * k) + 'px ' + SERIF; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.strokeText(String(value), x, y + 2 * k); ctx.restore(); text(ctx, String(value), x, y + 2 * k, 46 * k); }
+  }
+  function intent(ctx, x, y, k, name, value) {
+    const wide = value !== undefined && String(value).length > 2, hw = wide ? 100 : 64;
+    at(ctx, x, y, k, () => { const r = K.rnd(61); K.shape(ctx, r, [[-hw, -40], [hw, -40], [hw, 34], [14, 34], [0, 54], [-14, 34], [-hw, 34]], CREAM, 6); });
+    if (name !== 'none_') glyph(ctx, name, x - (value !== undefined ? (wide ? 62 : 26) * k : 0), y - 3 * k, 0.62 * k, 63);
+    if (value !== undefined) text(ctx, String(value), x + (wide ? 26 : 30) * k, y - 1 * k, (wide ? 40 : 44) * k, { color: RED });
+  }
+  function decor(ctx, Wd, Hd) {
+    const r = K.rnd(71);
+    // sol des héros à gauche, nuages du Paradis à droite, un horizon à l'encre
+    const pts = [[-20, 640]]; for (let x = 0; x <= Wd * 0.56; x += 120) pts.push([x, 628 + 14 * Math.sin(x * 0.013)]); pts.push([Wd * 0.56, 740], [Wd * 0.6, Hd + 20], [-20, Hd + 20]);
+    K.shape(ctx, r, pts, YELLOW, 6);
+    K.hatch(ctx, r, 40, 690, Wd * 0.5, 700, 46, 26, 0.5);
+    for (let i = 0; i < 12; i++) { const x = 60 + i * 86 + r() * 30; K.shape(ctx, r, [[x, 640], [x + 8, 612], [x + 16, 640]], GREEN, 4); }
+    const row = (y, step, off) => { const p = [[Wd * 0.52, Hd + 20]]; for (let x = Wd * 0.52 - off; x < Wd + 60; x += step) for (let k = 0; k <= 5; k++) { const a = Math.PI + Math.PI * k / 5; p.push([x + step / 2 + Math.cos(a) * step / 2, y + Math.sin(a) * step * 0.42]); } p.push([Wd + 60, Hd + 20]); K.shape(ctx, r, p, CREAM, 6); };
+    row(690, 150, 40); K.hatch(ctx, r, Wd * 0.58, 722, Wd - 60, 722, 30, 22, 1.2); row(762, 120, 0);
+    // soleil gravé au fond
+    at(ctx, 995, 300, 0.8, () => { K.rays(ctx, r, 0, 0, 92, 150, 190, 28, CREAM, CREAM, 3); K.blob(ctx, r, 0, 0, 96, 96, CREAM, 5); for (let i = 0; i < 24; i++) { const a = i / 24 * Math.PI * 2; K.line(ctx, r, [[Math.cos(a) * 70, Math.sin(a) * 70], [Math.cos(a) * 88, Math.sin(a) * 88]], 2.5, INK, 0); } });
+  }
+
+  window.inkUI = { glyph, glyphs: Object.keys(G), cardFrame, cardFace, cardBack, energyOrb, pile, button, hpBar, badge, intent, decor, text, at, CLASS };
+
+  // ---------- maquette complète de l'écran de combat (1920 x 1080) ----------
+  window.drawCombatMock = function (ctx, paperImg, opt) {
+    opt = opt || {}; const Wd = 1920, Hd = 1080;
+    if (paperImg) ctx.drawImage(paperImg, 0, 0, Wd, Hd); else { ctx.fillStyle = '#eadfc4'; ctx.fillRect(0, 0, Wd, Hd); }
+    decor(ctx, Wd, Hd);
+    const one = document.createElement('canvas'); one.width = 512; one.height = 800; const ox = one.getContext('2d');
+    const shadow = (x, y, w, h, rot) => { ctx.save(); ctx.translate(x + w / 2 + 10, y + h / 2 + 12); ctx.rotate(rot || 0); ctx.globalAlpha = 0.28; ctx.fillStyle = INK; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.restore(); };
+    const put = (name, x, y, w, rot, mode, tl) => { const h = w * 800 / 512; window.drawCard(name, ox, mode || 'idle', 0.3, tl || 0, 0); shadow(x, y, w, h, rot); ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate(rot || 0); ctx.drawImage(one, -w / 2, -h / 2, w, h); ctx.restore(); return h; };
+
+    // héros (à gauche)
+    const heroes = [['rat', 'Loïc', 34, 40, 5, 1], ['crapaud', 'Inès', 60, 60, 6, 0], ['hibou', 'Sam', 31, 40, 0, 0], ['serpent', 'Noé', 40, 40, 0, 0]];
+    heroes.forEach((h, i) => {
+      const w = 178, x = 64 + i * 208, y = 196 + (i % 2) * 30, hh = w * 800 / 512;
+      if (h[5]) { const r = K.rnd(81); K.shape(ctx, r, [[x - 12, y - 12], [x + w + 12, y - 12], [x + w + 12, y + hh + 12], [x - 12, y + hh + 12]], YELLOW, 6); }
+      put(h[0], x, y, w, (i - 1.5) * 0.012, i === 0 ? 'attack' : 'idle', 1.0);
+      text(ctx, h[1].toUpperCase() + (h[5] ? '  (TOI)' : ''), x + w / 2, y - 30, 20, { spacing: 2 });
+      hpBar(ctx, x + 4, y + hh + 16, w - 8, 26, h[2] / h[3], h[2] + ' / ' + h[3], 90 + i);
+      if (h[4]) badge(ctx, 'bouclier', x - 4, y + hh + 28, 0.56, h[4], 95 + i);
+      if (i === 2) badge(ctx, 'crane', x + 26, y + hh + 74, 0.40, 1, 99);
+      if (i === 1) badge(ctx, 'flamme', x + 26, y + hh + 74, 0.40, 2, 98);
+      if (i > 0) { const r = K.rnd(110 + i); K.blob(ctx, r, x + w - 8, y + 6, 17, 17, i === 3 ? CREAM : GREEN, 5); if (i !== 3) K.line(ctx, r, [[x + w - 16, y + 6], [x + w - 10, y + 13], [x + w, y - 3]], 4, CREAM, 0.5); }
+    });
+    // ennemis (à droite)
+    const foes = [['cherubin', 'Chérubin affamé', 52, 68, 'epee', 13, 232], ['seraphin', 'Le Séraphin', 80, 80, 'flamme', '7 ×4', 256]];
+    foes.forEach((f, i) => {
+      const w = f[6], x = 1120 + i * 330, y = 196 - i * 16, hh = w * 800 / 512;
+      put(f[0], x, y, w, (i ? 0.02 : -0.015), i ? 'attack' : 'idle', 1.2);
+      intent(ctx, x + w / 2, y - 56, 0.92, f[4], f[5]);
+      text(ctx, f[1].toUpperCase(), x + w / 2, y + hh + 26, 21, { spacing: 2 });
+      hpBar(ctx, x + 10, y + hh + 46, w - 20, 28, f[2] / f[3], f[2] + ' / ' + f[3], 120 + i);
+      if (i === 0) badge(ctx, 'goutte', x + 30, y + hh + 104, 0.42, 3, 125);
+    });
+
+    // bandeau du haut
+    const r0 = K.rnd(131);
+    K.shape(ctx, r0, [[-10, -10], [1930, -10], [1930, 74], [-10, 74]], CREAM, 6);
+    text(ctx, 'CHAPITRE 1  ·  LES MARGES', 40, 36, 24, { align: 'left', spacing: 3 });
+    text(ctx, 'COMBAT 2 / 4   ·   TOUR 3', 590, 36, 20, { align: 'left', spacing: 2, plain: 1 });
+    glyph(ctx, 'oeil', 990, 34, 0.5, 133); text(ctx, 'CORRUPTION', 1028, 36, 20, { align: 'left', spacing: 2 });
+    hpBar(ctx, 1250, 22, 230, 26, 0.3, '3 / 10', 135);
+    ['CARTE', 'DECK', 'MENU'].forEach((l, i) => { const x = 1560 + i * 118; K.shape(ctx, r0, [[x, 14], [x + 104, 14], [x + 104, 58], [x, 58]], i === 0 ? YELLOW : CREAM, 4); text(ctx, l, x + 52, 37, 18, { spacing: 2 }); });
+
+    // main en éventail (en bas)
+    const hand = [
+      { cls: 'rat', cost: 1, title: 'Pichenette', type: 'Attaque', glyph: 'croc', text: 'Inflige 5 dégâts.' },
+      { cls: 'rat', cost: 1, title: 'Marque du fou', type: 'Attaque', glyph: 'oeil', text: 'Inflige 3 dégâts. Pose 1 Marque.' },
+      { cls: 'rat', cost: 2, title: 'Coup bas', type: 'Attaque', glyph: 'epee', text: 'Inflige 9 dégâts. Pioche 1 carte.' },
+      { cls: 'rat', cost: 1, title: 'Esquive', type: 'Compétence', glyph: 'bouclier', text: 'Gagne 5 de bouclier.' },
+      { cls: 'neutre', cost: 0, title: 'Babiole', type: 'Compétence', glyph: 'etoile', text: 'Gagne 1 énergie. Épuise.' },
+      { cls: 'malediction', cost: 1, title: 'Doute', type: 'Malédiction', glyph: 'crane', text: 'Injouable tant que tu hésites. Coûte 1 de plus ce tour.' },
+    ];
+    const face = document.createElement('canvas'); face.width = 384; face.height = 600; const fx = face.getContext('2d');
+    const n = hand.length, cx = 960, hover = 2;
+    const drawHand = (i, raised) => {
+      const d = hand[i], t = i - (n - 1) / 2, w = raised ? 262 : 190, h = w * 600 / 384;
+      const x = cx + t * 164, y = raised ? 636 : 818 + t * t * 9, rot = raised ? 0 : t * 0.07;
+      fx.clearRect(0, 0, 384, 600); cardFace(fx, d, 3 + i);
+      ctx.save(); ctx.translate(x, y + h / 2); ctx.rotate(rot);
+      ctx.globalAlpha = 0.28; ctx.fillStyle = INK; ctx.fillRect(-w / 2 + 10, -h / 2 + 12, w, h); ctx.globalAlpha = 1;
+      if (raised) { const r = K.rnd(141); K.shape(ctx, r, [[-w / 2 - 10, -h / 2 - 10], [w / 2 + 10, -h / 2 - 10], [w / 2 + 10, h / 2 + 10], [-w / 2 - 10, h / 2 + 10]], YELLOW, 5); }
+      ctx.drawImage(face, -w / 2, -h / 2, w, h); ctx.restore();
+    };
+    for (let i = 0; i < n; i++) if (i !== hover) drawHand(i, false);
+    // flèche de visée, de la carte levée vers l'ennemi
+    { const r = K.rnd(151); const p = []; for (let k = 0; k <= 14; k++) { const u = k / 14; const x = 940 + (1150 - 940) * u - 40 * Math.sin(u * Math.PI), y = 632 + (470 - 632) * u - 70 * Math.sin(u * Math.PI); p.push([x, y]); }
+      for (let k = 0; k < p.length - 2; k++) { const s = 6 + k * 0.7; K.blob(ctx, r, p[k][0], p[k][1], s, s, RED, 4); }
+      const e = p[p.length - 1], b = p[p.length - 2], a = Math.atan2(e[1] - b[1], e[0] - b[0]);
+      at(ctx, e[0], e[1], 1, () => { ctx.rotate(a + Math.PI / 2); K.shape(ctx, r, [[0, -44], [34, 14], [0, 2], [-34, 14]], RED, 6); }); }
+    drawHand(hover, true);
+
+    // énergie, pioche (à gauche), défausse et fin de tour (à droite)
+    energyOrb(ctx, 150, 880, 1.0, '2/3');
+    pile(ctx, 110, 1010, 0.62, 14, 'pioche'); text(ctx, 'PIOCHE', 210, 1040, 16, { spacing: 2, align: 'left' });
+    pile(ctx, 1800, 1000, 0.62, 6, 'defausse'); text(ctx, 'DÉFAUSSE', 1716, 1040, 16, { spacing: 2, align: 'right' });
+    button(ctx, 1560, 846, 300, 84, 'FIN DU TOUR', YELLOW, 161);
+    if (opt.traitor !== false) { const r = K.rnd(171); K.shape(ctx, r, [[1560, 762], [1860, 762], [1860, 824], [1560, 824]], '#45424d', 6); glyph(ctx, 'oeil', 1598, 793, 0.40, 173); text(ctx, 'POUVOIRS MAUDITS · 3', 1742, 795, 17, { color: CREAM, spacing: 2, max: 210 }); }
+    // journal replié
+    { const r = K.rnd(181); K.shape(ctx, r, [[40, 94], [430, 94], [430, 140], [40, 140]], CREAM, 4); text(ctx, 'Sam joue Prière sur Loïc  ·  +6 bouclier', 235, 118, 17, { plain: 1 }); }
+  };
+})();
