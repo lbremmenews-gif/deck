@@ -134,6 +134,8 @@ namespace Deck.Rules.Flow
             if (c.announcing) return null;
             HeroV me = c.heroes.FirstOrDefault(h => h.id == c.myHero);
             if (me == null || !me.alive || me.ended) return null;
+            // Garde-fou : certaines cartes se recopient sans fin (copie d'une copie à 0). Un robot s'arrête à douze cartes par tour.
+            if (me.played >= 12) return FlowIntent.Of(p, IntentKind.EndTurn);
             List<FoeV> foes = c.foes.Where(f => f.alive).ToList();
             if (foes.Count == 0) return null;
 

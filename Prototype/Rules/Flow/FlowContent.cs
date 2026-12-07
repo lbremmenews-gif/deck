@@ -177,8 +177,10 @@ namespace Deck.Rules.Flow
         {
             switch (d.Rarity)
             {
-                case Rarity.Legendaire: return 90;
-                case Rarity.Rare: return 55;
+                case Rarity.Mythique: return 150;
+                case Rarity.Legendaire: return 95;
+                case Rarity.Rare: return 60;
+                case Rarity.PeuCommune: return 45;
                 default: return 30;
             }
         }

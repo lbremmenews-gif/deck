@@ -132,6 +132,8 @@ namespace Deck.Rules.Flow
         public string glyph = "";  // epee, croc, bouclier, oeil, goutte, flamme, crane, coeur, eclair, main, couronne, etoile, fleche
         public bool up;
         public bool louche;
+        public bool ephemeral;      // copie : coûte 0 et disparaît à la fin du tour
+        public int pick;            // 0 : rien à choisir ; 1 : la carte demande de choisir une autre carte de sa main (paramètre c de PlayCard ; -1 = au mieux)
         public string mention = "";
         public bool upgradable;
         public string upName = "";     // si la carte peut être améliorée : ce qu'elle devient (pour montrer avant / après)
@@ -210,6 +212,12 @@ namespace Deck.Rules.Flow
         public bool ended;
         public bool taunt;
         public int energy;         // énergie qu'il lui reste ce tour (visible de tous, comme le nombre de cartes en main)
+        public int played;         // cartes qu'il a déjà jouées ce tour (visible de tous)
+        public int forge;          // Crapaud : bonus de L'Épée (public)
+        public int flame;          // Hibou : la Flamme (public)
+        public int candleSlots;    // Hibou : nombre de bougeoirs
+        public List<int> candles = new List<int>();        // cierges allumés : 0 rouge, 1 blanc, 2 noir
+        public List<int> candleCharges = new List<int>();  // charge de chaque cierge (sert au noir)
         public int handCount;
         public int drawCount;
         public int discardCount;

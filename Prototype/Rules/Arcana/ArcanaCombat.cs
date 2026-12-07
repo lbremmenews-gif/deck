@@ -357,6 +357,8 @@ namespace Deck.Rules.Arcana
             _zeroPlay = cost == 0 && !c.Def.CostX;
             Resolve(h, c, targetId, picked, x, false);
             _zeroPlay = false;
+            // Un héros peut tomber sur sa propre carte (cartes qui coûtent des PV, épines) : si plus personne n'a de tour à jouer, la manche avance.
+            if (!Over && !Announcing && !h.Alive && Heroes.Any(q => q.Alive) && Heroes.All(q => q.Ended || !q.Alive)) EndHeroPhase();
             return true;
         }
 

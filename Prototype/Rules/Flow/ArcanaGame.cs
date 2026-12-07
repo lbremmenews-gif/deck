@@ -696,7 +696,7 @@ namespace Deck.Rules.Flow
             {
                 Run.Rest(i); // la chambre et la soupe : soin pour tout le monde, puis chacun améliore une carte
                 var items = new List<ShopItem>();
-                foreach (ArcanaCard d in Run.Offers(i)) items.Add(new ShopItem { Kind = "carte", Card = d, Price = FlowContent.PriceOf(d) });
+                foreach (ArcanaCard d in Run.Offers(i, 1)) items.Add(new ShopItem { Kind = "carte", Card = d, Price = FlowContent.PriceOf(d) });
                 for (int m = 0; m < 2 && mentions.Count > 0; m++)
                 {
                     Mention mm = mentions[Rng.Next(mentions.Count)];
@@ -1175,7 +1175,8 @@ namespace Deck.Rules.Flow
                 {
                     id = h.Id, player = SeatOf(h.Id), name = h.Name, classId = h.ClassId, hp = h.Hp, maxHp = h.MaxHp, armor = h.Armor, force = h.Force,
                     alive = u != null && u.Alive, ended = h.Ended, taunt = u != null && u.Taunt, energy = h.Energy, handCount = h.HandCount, drawCount = h.DrawCount,
-                    discardCount = h.DiscardCount, exhaustCount = h.ExhaustCount
+                    discardCount = h.DiscardCount, exhaustCount = h.ExhaustCount, played = u != null ? u.CardsPlayed : 0,
+                    forge = h.Forge, flame = h.Flame, candleSlots = h.CandleSlots, candles = new List<int>(h.Candles), candleCharges = new List<int>(h.CandleCharges)
                 });
                 if (h.Id != hero || h.Hand == null) continue;
                 c.energy = h.Energy;
@@ -1187,7 +1188,9 @@ namespace Deck.Rules.Flow
                     {
                         index = i, id = cv.Id, name = cv.Name, text = cv.Text, cost = cv.Cost, playable = cv.Playable, aim = (int)cv.Aim,
                         kind = KindName(cv.Kind), classId = Frame(d), rarity = cv.Rarity.ToString().ToLowerInvariant(), glyph = Glyph(cv.MainOp, cv.Kind),
-                        up = cv.Up, louche = d.Louche
+                        up = cv.Up, louche = d.Louche,
+                        ephemeral = u != null && i < u.Hand.Count && u.Hand[i].Ephemeral,
+                        pick = d.Effects.Any(f => f.Op == Op.DiscardPick || f.Op == Op.ExhaustPick || f.Op == Op.CopyPick || f.Op == Op.GiveCard) ? 1 : 0
                     });
                 }
                 if (h.Possessed)
