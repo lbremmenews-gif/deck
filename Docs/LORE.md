@@ -3,6 +3,7 @@
 > Bible du lore caché. Document d'équipe, spoilers intégraux.
 > Tout ce qui est écrit ici est vrai dans l'univers du jeu. Presque rien ne doit être dit au joueur.
 > Documents liés : [LORE_TEXTES.md](LORE_TEXTES.md) (les textes prêts à poser dans le jeu) et [CAROLE_HOTEL.md](CAROLE_HOTEL.md) (le camp).
+> État au 2026-12-07 : aligné sur le bestiaire et le vocabulaire du fil du combat (le possédé, les Voix, le Colporteur) et sur la décision de Loïc de passer à un vrai deck (pioche, main, défausse). Le lore ne dépend d'aucune carte précise.
 
 ---
 
@@ -105,23 +106,27 @@ Du point de vue du Ciel, personne n'a été détruit. Tout le monde a été *sau
 
 ### 2.7 Après
 
-- **Les Gommes** nettoient. Une page d'où l'on a retiré les Inscrits est pleine de choses écrites pour eux : maisons, routes, enseignes. On gomme de haut en bas. Plus on monte, plus la page est blanche. Le Paradis n'est pas un lieu doré : c'est du papier redevenu vierge.
-- **Le fusain ne s'efface jamais tout à fait.** Il reste une trace grise. Ces traces sont les Ombres.
-- **Les Arcanes** sont ce que les Gommes ne peuvent pas retirer. Il y a vingt-deux arcanes majeurs comme il y a vingt-deux lettres dans l'alphabet avec lequel le Livre est écrit, et l'on n'efface pas l'alphabet sans effacer le Livre. Les Arcanes sont des rôles restés vacants. Quiconque ramasse un Arcane occupe le rôle. Nos quatre héros en ont ramassé quatre. Les anges en portent d'autres comme des masques. Le XIII n'a pas de nom. Le XXI n'est encore à personne.
+- **Les Greffiers** nettoient. Ils rayent les noms, puis ils gomment : une page d'où l'on a retiré les Inscrits est pleine de choses écrites pour eux, maisons, routes, enseignes. On gomme de haut en bas. Plus on monte, plus la page est blanche. Le Paradis n'est pas un lieu doré : c'est du papier redevenu vierge.
+- **Le fusain ne s'efface jamais tout à fait.** Il reste toujours une trace grise. C'est la devise du jeu, et c'est une propriété du matériau.
+- **Les Arcanes** sont ce que les Greffiers ne peuvent pas retirer. Il y a vingt-deux arcanes majeurs comme il y a vingt-deux lettres dans l'alphabet avec lequel le Livre est écrit, et l'on n'efface pas l'alphabet sans effacer le Livre. Les Arcanes sont des rôles restés vacants. Quiconque ramasse un Arcane occupe le rôle. Nos quatre héros en ont ramassé quatre. Les anges en portent d'autres comme des masques. Le XIII n'a pas de nom. Le XXI n'est encore à personne.
 
 ### 2.8 L'Appel
 
 Un jour, ça s'est mis à sentir le pain. Quatre Restes ont levé le nez et commencé à monter.
 
-Ce qu'ils ne savent pas : **la montée est une convocation.** Chaque ange qui tombe ferme ses yeux, et les parts qu'il gardait retombent comme du grain. Le butin d'après combat, ce sont ces parts : des **souvenirs**. Les greffes de la boutique en sont aussi : « Dieu est puissant pour les enter de nouveau » (Romains 11:23), *enter* voulant dire greffer.
+Ce qu'ils ne savent pas : **la montée est une convocation.** Chaque ange qui tombe ferme ses yeux, et les parts qu'il gardait retombent comme du grain. Les cartes gagnées après un combat, ce sont ces parts : des **souvenirs**. Les greffes du Colporteur en sont aussi : « Dieu est puissant pour les enter de nouveau » (Romains 11:23), *enter* voulant dire greffer.
 
-Devenir plus fort, dans ce jeu, c'est redevenir humain. La courbe de puissance du deckbuilding est une résurrection lente. Et elle est voulue par quelqu'un.
+**Le deck est la mémoire.** Au départ, quelques gestes pauvres : ce qui restait. Chaque carte ajoutée est un morceau de quelqu'un qui revient. La pioche, c'est ce dont on pourrait se souvenir ; la main, ce dont on se souvient maintenant ; la défausse, ce qu'on a déjà reperdu. On remélange, et ça revient. L'énergie est le *souffle* : « ils ont tous un même souffle, et la supériorité de l'homme sur la bête est nulle » (Ecclésiaste 3:19).
+
+Devenir plus fort, dans ce jeu, c'est redevenir humain. Un deck qui grossit est une personne qui se reconstitue. Et c'est voulu par quelqu'un.
 
 ### 2.9 Le sort
 
 Juste après le choix des classes, un des quatre est tiré au sort. C'est le geste de Lévitique 16:8. Le manuscrit de Qumrân appelle les siens « les hommes du lot de Melchisédech ». Le traître n'est pas un méchant : c'est celui sur qui le sort est tombé.
 
-Il n'est pas possédé au sens d'un démon. Il est **ordonné** : « Tu es sacrificateur pour toujours, selon l'ordre de Melchisédek » (Hébreux 5:6). En français la formule a deux sens, et le jeu joue sur les deux : *selon l'ordre de*, c'est « du même rang que », et c'est aussi « sur l'ordre de ».
+Le jeu l'appelle *le possédé*. C'est le mot des autres. Il n'est pas possédé au sens d'un démon : il est **ordonné** : « Tu es sacrificateur pour toujours, selon l'ordre de Melchisédek » (Hébreux 5:6). En français la formule a deux sens, et le jeu joue sur les deux : *selon l'ordre de*, c'est « du même rang que », et c'est aussi « sur l'ordre de ».
+
+Ses pouvoirs s'appellent des **Voix**, et ce n'est pas un hasard. Depuis le Silence, il ne reste qu'une voix au Paradis, et elle n'a pas de bouche : celle de Melchisédech. Elle parle par le possédé.
 
 Son office : monter le dossier. Chaque allié qui tombe est du sang à redemander (Genèse 9:5). Chaque malédiction est une rature dans la ligne d'un autre. Quand le dossier est complet, Melchisédech prélève ce qui lui revient : **la dîme**, « de tout », un dixième. D'où la jauge en dix crans.
 
@@ -141,7 +146,7 @@ Un traître démasqué qui devient « repenti » est donc un événement sans pr
 
 ## 3. Les quatre Restes
 
-Chacun est la moitié chassée d'un Debout. De sa vie d'avant il garde un métier (sa classe), quatre gestes (ses quatre cartes) et des vêtements trop grands. Il ne sait pas qu'il a eu une vie d'avant. **Le jeu ne raconte jamais ces vies** : elles n'apparaissent que par les souvenirs du butin, des phrases de deux lignes que l'animal ne comprend pas.
+Chacun est la moitié chassée d'un Debout. De sa vie d'avant il garde un métier (sa classe), quelques gestes (son deck de départ) et des vêtements trop grands. Il ne sait pas qu'il a eu une vie d'avant. **Le jeu ne raconte jamais ces vies** : elles n'apparaissent que par les souvenirs, c'est-à-dire les cartes gagnées en route, avec leurs phrases de deux lignes que l'animal ne comprend pas.
 
 Sur chaque carte de héros, la composition est celle de l'arcane ancien, avec un trou à la place du personnage. L'animal occupe le trou.
 
@@ -173,7 +178,7 @@ Depuis le Tri, la face d'homme des Vivants a disparu : il n'y a plus d'homme à 
 ### Deux autres bêtes
 
 - **La Taupe**, IX · L'Hermite, tient le Carole Hotel. C'est un Reste, comme les héros (Lévitique 11:29 : « la taupe »). Voir [CAROLE_HOTEL.md](CAROLE_HOTEL.md).
-- **Le Greffier** tient la boutique des greffes. C'est un chat, et ce n'est *pas* un Reste : c'est un vrai chat. Le chat domestique n'est mentionné dans aucun livre de la Bible hébraïque ni du Nouveau Testament. Il n'est écrit nulle part, donc on ne peut pas le rayer, donc il peut s'asseoir au greffe du Tribunal et trafiquer les lignes des autres. Triple jeu de mots : *greffier* est le scribe d'un tribunal, celui qui fait des greffes, et un mot d'argot pour dire chat. Proposition pour le fil du combat, qui possède la boutique.
+- **Le Colporteur** tient la boutique des greffes. Proposition : c'est un chat, et ce n'est *pas* un Reste, c'est un vrai chat. Le chat domestique n'est mentionné dans aucun livre de la Bible hébraïque ni du Nouveau Testament. Il n'est écrit nulle part, donc on ne peut pas le rayer, donc il peut se servir au greffe du Tribunal et revendre aux Restes les lignes qu'on leur a retirées. Les Greffiers rayent, le Colporteur greffe. Les colporteurs d'autrefois vendaient de porte en porte des almanachs, des jeux de cartes et des Bibles. En argot, un *greffier* est aussi un chat : les anges de la Chancellerie détestent qu'on le leur rappelle.
 
 ---
 
@@ -185,7 +190,7 @@ Depuis le Tri, la face d'homme des Vivants a disparu : il n'y a plus d'homme à 
 
 **Pourquoi il convoque les Restes.** Parce que le Tri n'était pas un jugement. Personne n'a été entendu. Personne n'était assez entier pour répondre. Une moitié de personne ne se juge pas. Alors il refait la procédure proprement :
 
-1. reconstituer les prévenus (la montée, le butin, les greffes) ;
+1. reconstituer les prévenus (la montée, les cartes gagnées, les greffes) ;
 2. les faire juger par leurs pairs (le vote) ;
 3. conclure (la dîme).
 
@@ -213,31 +218,32 @@ Trois services : **le Chœur** (ceux qui répètent), **les Veilleurs** (ceux qu
 
 ### Le bestiaire existant, relu
 
-Les noms et les effets viennent du fil du combat. Rien à renommer, seulement un sens à ajouter.
+Les noms et les effets viennent du fil du combat (Docs/COMBAT.md, section 9). Rien à renommer, seulement un sens à ajouter.
 
 | Ennemi | Ce qu'il est vraiment |
 |---|---|
-| Rongeur de Marge | Petit agent de la Chancellerie. Il réduit la page par les bords. Le bord du monde est plus près qu'hier. |
-| Hurleur | Un choriste qui n'a retenu qu'un mot du cantique et le dit jour et nuit. |
-| Larve d'Encre | Ce qui tombe de la plume quand on écrit trop vite. Elle recoud les siens. |
-| La Gomme | L'instrument du Déluge sec. Elle efface ce qui a été écrit pour les Inscrits. |
-| Ombre | La trace grise qui reste quand on efface du fusain. Ce qui reste d'un Reste. Elle a gardé des habitudes, et elle est « du lot de Melchisédech » : voilà pourquoi elle fait exactement ce que ferait un traître. |
-| XII · Le Pendu | Un Veilleur qui a dit ce qu'il a vu pendant le Tri. On l'a rangé à l'envers pour que ça ne se lise pas. Tout ce qu'il dit est vrai, et affiché tête en bas. |
-| XVIII · La Lune | Le projecteur de nuit des Veilleurs, déguisé en astre. Elle ment sur tout. Quand elle perd, le décor tombe : un disque plat au bout d'une perche, et derrière, un seul œil énorme. |
-| XV · Le Diable | L'Accusateur. Dans le livre de Job, c'est un fonctionnaire de la cour céleste, pas un rebelle. Il ne vous veut aucun mal : il veut que ce soit consigné. Ses « marchés » sont des aveux à signer. |
+| Chérubin Affamé | Le plus bas grade du Chœur. Un visage d'enfant, trop de dents : c'est ce que donne un visage copié par quelqu'un qui en a vu des milliards et n'en a compris aucun. |
+| Le Clairon | Sa tête est une trompette. Il annonce. Il n'a jamais su quoi. |
+| Choriste | Il n'a retenu qu'un mot du cantique et le dit jour et nuit. Ça referme les plaies des autres. |
+| Le Greffier | L'instrument du Déluge sec. Il raye les noms dans le Livre, puis il gomme ce qui était écrit pour eux. Quand il efface les Présages, il fait son métier. |
+| Voix sans Bouche | Un ancien possédé. Il a servi, la dîme a été prise, et de lui il ne reste que ce qui parlait à sa place. Il est « du lot de Melchisédech » : voilà pourquoi il fait exactement ce que ferait le possédé. |
+| L'Ophanim (élite) | Une roue dans une roue, pleine d'yeux (Ézéchiel 1:18). Elle porte l'arcane X, La Roue de Fortune. Là où elle se pose dans les blés, elle laisse un cercle. |
+| Gabriel aux Mille Yeux (boss) | L'annonciateur. Il porte l'arcane XX, Le Jugement : l'ange à la trompette. Il commence par « Ne crains point », comme dans Luc 1:30, puis il dit « Levez-vous » à des bêtes à quatre pattes. |
+| Melchisédech (boss final) | Voir section 4. Arcane XIII, sans nom. Sa barre de vie sans bout visible (idée du fil du combat) dit exactement ce qu'il faut : ni commencement ni fin. |
 
-### Les anges à ajouter
+### Les anges et les arcanes à ajouter
 
-Des anges « bibliquement exacts », chacun porteur d'un indice.
+Chacun porte un indice. Les anges mettent les arcanes restés libres comme on met un masque.
 
-| Ange | Source | Ce qu'on voit | L'indice |
+| Ennemi | Source | Ce qu'on voit | L'indice |
 |---|---|---|---|
-| Ophan | Ézéchiel 1:18 : « les quatre roues étaient remplies d'yeux tout autour » | Une roue dans une roue, haute comme une maison. | Là où elle se pose dans les blés, elle laisse un cercle. |
-| Chérubin | Ézéchiel 1:10, 10:14 | Quatre ailes, quatre faces : lion, bœuf, aigle, et une tache de gomme. | La face d'homme a été effacée. |
+| Le Vivant | Ézéchiel 1:10, 10:14 | Quatre ailes, quatre faces : lion, bœuf, aigle, et une tache de gomme. | La face d'homme a été effacée. |
 | Séraphin | Ésaïe 6:2 | Six ailes : deux pour voler, deux sur les pieds, deux sur la face. | Il se couvre les yeux. Il ne veut pas voir, ou n'a pas le droit. |
 | Le Delta | (invention) | Un triangle avec un œil. | Voir section 8. |
+| XII · Le Pendu | (invention) | Un Veilleur pendu par un pied à un clou du ciel. | Il a dit ce qu'il a vu pendant le Tri. On l'a rangé à l'envers pour que ça ne se lise pas. Tout ce qu'il dit est vrai, et affiché tête en bas. |
+| XVIII · La Lune | Genèse 1:16 | Le « petit luminaire », accroché à la coupole. | C'est le projecteur de nuit des Veilleurs. Elle ment sur tout. Quand elle perd, le décor tombe : un disque plat au bout d'une perche, et derrière, un seul œil énorme. |
+| XV · Le Diable | Job 1 | L'Accusateur, derrière un pupitre. | Dans le livre de Job, c'est un fonctionnaire de la cour céleste, pas un rebelle. Il ne vous veut aucun mal : il veut que ce soit consigné. |
 | XVI · La Maison Dieu | Genèse 28:17 : « C'est ici la maison de Dieu, c'est ici la porte des cieux ! » | Une tour-portail foudroyée, d'où tombent deux robes vides. | Le nom de l'arcane est celui du Tarot de Marseille. |
-| XX · Le Jugement | Luc 1:19, 1:30 | L'annonceur à la trompette. Il dit « Ne crains point », puis « Levez-vous ». | Il s'adresse à des bêtes à quatre pattes comme à des gens couchés. |
 
 Le charbon de la direction artistique a lui aussi une source : un séraphin purifie le prophète avec une braise prise sur l'autel et dit « ton péché est expié » (Ésaïe 6:6-7). Le fusain du jeu est ce charbon. Les séraphins prononcent cette phrase en frappant.
 
@@ -255,16 +261,18 @@ Aucune règle ne change. Chacune reçoit un sens.
 
 | Règle du jeu | Sens caché |
 |---|---|
-| Quatre cartes, toujours en main | Tout ce qui reste d'une personne : quatre gestes. |
-| Recharges | Se souvenir prend du temps. |
-| Butin après combat | Des souvenirs tombés des yeux qui se ferment. |
-| Greffes de la boutique | Des lignes rajoutées en marge du registre (Romains 11:23). |
+| Le deck de départ, faible | Tout ce qui reste d'une personne : quelques gestes. |
+| Pioche, main, défausse | Ce dont on pourrait se souvenir, ce dont on se souvient, ce qu'on a reperdu. |
+| L'énergie | Le souffle (Ecclésiaste 3:19). |
+| Cartes gagnées après un combat | Des souvenirs tombés des yeux qui se ferment. |
+| Greffes du Colporteur | Des lignes rajoutées en marge du registre (Romains 11:23). Les pièges sont de vrais souvenirs aussi : simplement de mauvais souvenirs. |
 | Les quatre Présages (Épée, Bâton, Coupe, Denier) | Les quatre objets de la table du Bateleur : payer par le sang, le feu, l'aveu ou la dette. |
-| Grand Arcane | Le rôle entièrement endossé. Pendant un tour, la silhouette manquante de la carte réapparaît. |
-| Tirage du traître | Le sort jeté sur les boucs (Lévitique 16:8). |
-| Pouvoirs du traître | Il est de la maison : les anges l'écoutent (Murmure), il peut raturer la ligne d'un autre (Maléfice), prélever à la source (Siphon). |
-| Malédictions : Doute, Lourdeur, Bégaiement | Les symptômes de l'humanité qui revient : douter, se sentir coupable, chercher ses mots. |
-| Ombres qui imitent le traître | Elles sont du même lot que lui. |
+| Grand Arcane | Le rôle entièrement endossé. Pendant un instant, la silhouette manquante de la carte réapparaît. |
+| Tirage du possédé | Le sort jeté sur les boucs (Lévitique 16:8). |
+| Les Voix du possédé | La seule voix qui parle encore au Paradis. Les anges l'écoutent : il est de la maison. |
+| Parjure, Stigmate, Engourdissement | Mentir sous serment, marquer, endormir : les gestes d'un tribunal qui veut un coupable. |
+| Malédictions | Les symptômes de l'humanité qui revient : douter, se sentir coupable, chercher ses mots. |
+| Voix sans Bouche | Les possédés d'avant. |
 | Jauge de corruption | La Dîme. Dix crans. À l'écran : une paupière qui s'ouvre. |
 | Le camp | Le Carole Hotel, seul endroit que le Ciel ne peut pas regarder. D'où les choix secrets. |
 | Un indice coûte toujours quelque chose | Depuis Genèse 3, savoir se paie. |
@@ -284,10 +292,10 @@ Les spécifications prévoient quatre chapitres, le prototype deux. Proposition 
 
 | | Lieu | Ce qu'on voit | Ce que ça veut dire | Boss | Étage du Carole |
 |---|---|---|---|---|---|
-| I | **Les Marges** | La Terre d'après. Papier ligné, marge rouge à gauche, dessin dense. Blés mûrs avec des cercles. Vêtements à plat. | La Terre est plate : c'est une page. Tout y est encore écrit. | XVIII · La Lune (élite : XII · Le Pendu) | Hall |
-| II | **Le Firmament** | L'intérieur d'une coupole. Derrière la vitre, de l'eau immobile où flottent de vieilles choses. | « Les eaux d'en haut » (Genèse 1:7). L'eau du premier Déluge, rangée, inutilisable. | XVI · La Maison Dieu | 7e |
-| III | **La Chancellerie** | Guichets, formulaires, registres aux lignes barrées. Des silos pleins de grains clos. | Le Tribunal et le Grenier. Les grains sont des yeux fermés. | XV · Le Diable | 12e |
-| IV | **Salem** | Une page presque blanche, quelques traits de construction au crayon. Une table mise. | Le haut de la page, entièrement gommé. Salem veut dire paix. | XIII · (sans nom) (élite : XX · Le Jugement) | 14e |
+| I | **Les Marges** | La Terre d'après. Papier ligné, marge rouge à gauche, dessin dense. Blés mûrs avec des cercles. Vêtements à plat. | La Terre est plate : c'est une page. Tout y est encore écrit. | Gabriel aux Mille Yeux, XX (élite : l'Ophanim, X) | Hall |
+| II | **Le Firmament** | L'intérieur d'une coupole. Derrière la vitre, de l'eau immobile où flottent de vieilles choses. | « Les eaux d'en haut » (Genèse 1:7). L'eau du premier Déluge, rangée, inutilisable. | XVIII · La Lune | 7e |
+| III | **La Chancellerie** | Guichets, formulaires, registres aux lignes barrées. Des silos pleins de grains clos. | Le Tribunal et le Grenier. Les grains sont des yeux fermés. | XV · Le Diable (élite : XII · Le Pendu) | 12e |
+| IV | **Salem** | Une page presque blanche, quelques traits de construction au crayon. Une table mise. | Le haut de la page, entièrement gommé. Salem veut dire paix. | XIII · (sans nom) (élite : XVI · La Maison Dieu) | 14e |
 
 La blancheur croissante est un indice et une économie : plus on monte, moins il y a à dessiner.
 
@@ -306,7 +314,7 @@ Demande de Loïc : un jeu un peu dérangeant, avec des références à la Terre 
 | Reptiliens | Des reptiles déguisés en hommes. | C'est l'inverse, et c'est arrivé plus tard : un homme réduit à l'état de reptile. Sa mue a cinq doigts à chaque manche. | Le Serpent. Dans les dossiers du Paradis : « reptilien (confirmé) ». |
 | Illuminati, l'œil dans le triangle | Une société secrète qui gouverne le monde. | Personne ne gouverne. On regarde. C'est pire, et c'est moins organisé. Les « éclairés » étaient juste ceux qui avaient remarqué l'œil. | L'ennemi *Le Delta*. La jauge de la Dîme est une paupière. |
 | La Lune est un décor | On n'y est jamais allé. | La Lune confirme. La Lune confirme tout ce qu'on veut. | Le boss XVIII, dont le décor tombe. |
-| Soucoupes et cercles dans les blés | Des visiteurs venus d'ailleurs. | Une roue dans une roue, pleine d'yeux, posée dans un champ. Ils avaient le bon dessin et la mauvaise planète. | Les Ophanim. L'événement *La Roue*. |
+| Soucoupes et cercles dans les blés | Des visiteurs venus d'ailleurs. | Une roue dans une roue, pleine d'yeux, posée dans un champ. Ils avaient le bon dessin et la mauvaise planète. | L'Ophanim. L'événement *La Roue*. |
 | Traînées dans le ciel | On nous vaporise quelque chose. | Ce sont des coups de gomme. | Les ciels du chapitre I : des bandes blanches dans les hachures. |
 | Les oiseaux sont des caméras | | Le Hibou refuse de commenter. | Une réplique. |
 | La pièce interdite | Ils y cachent quelque chose. | Chambre 51 du Carole : c'est la lingerie. | Une porte. |
@@ -377,13 +385,13 @@ Sur le blanc, une plume invisible pose un premier trait vertical. Un seul. On ne
 
 ### Défaite : « La Marge »
 
-Toute l'équipe tombe. « Ils sont retournés dans la marge. Il reste toujours un reste. » On voit quatre petites traces grises. Quatre Ombres de plus pour la prochaine partie.
+Toute l'équipe tombe. « Ils sont retournés dans la marge. Il reste toujours un reste. » On voit quatre petites traces grises sur le papier.
 
 ---
 
 ## 10. Indices visuels
 
-Du moins cher au plus cher.
+Du moins cher au plus cher. Tous fonctionnent avec la direction artistique minimaliste des maquettes que Loïc a validée : ce sont des règles de couleur, de regard et de texte, pas des illustrations en plus.
 
 1. **Les vêtements trop grands.** Chaque héros porte une pièce de taille humaine.
 2. **La couleur chair n'existe pas.** La palette traditionnelle du Tarot de Marseille comporte une couleur chair. La nôtre la retire. Là où elle devrait être, on laisse le papier nu. Deux exceptions : les mains de Melchisédech, et une demi-seconde de la fin I.
@@ -393,11 +401,11 @@ Du moins cher au plus cher.
 6. **La marge rouge.** La carte du chapitre est une feuille lignée. Le trait de marge est le seul rouge du décor, avec la ficelle du Complotiste.
 7. **Les visages grattés.** Toutes les pièces, toutes les statues, tous les portraits ont le visage gommé.
 8. **Les repentirs du dessin.** Sous l'animal de chaque carte de héros, on devine au fusain mal effacé une silhouette plus grande. En peinture, cette trace d'un premier dessin s'appelle un *repentir*.
-9. **Les chérubins à trois faces et une tache.**
+9. **Le Vivant à trois faces et une tache.**
 10. **La page blanchit en montant.**
 11. **La mue du Serpent a des doigts.**
 12. **Les chaussures.** Par paires, pointes vers le haut de la page, partout au chapitre I.
-13. **Les cercles dans les blés** ont le diamètre exact des Ophanim.
+13. **Les cercles dans les blés** ont le diamètre exact de l'Ophanim.
 14. **Pas de treizième étage** au Carole. Entre le 12e et le 14e, il y a un palier de trop.
 15. **La table qui s'allonge** (fin II).
 16. **Les numéros de chambre du Carole sont des versets.**
@@ -410,8 +418,8 @@ Du moins cher au plus cher.
 |---|---|---|
 | Surface | joue une partie | « Quatre bestioles tapent sur des anges pleins d'yeux, et mon pote est un traître. » |
 | 1 | remarque les vêtements, les chaussures, les visages grattés | « Il n'y a plus d'humains. C'est le Paradis qui a fait ça. » |
-| 2 | lit les souvenirs du butin, voit l'œil qui pleure | « Les animaux *étaient* les humains. Et les yeux aussi. » |
-| 3 | décode les chambres, le vote, la formule du traître | « Toute la partie est un procès. Le vote est le rite du bouc émissaire. Le traître est ordonné, pas possédé. » |
+| 2 | lit les souvenirs sur les cartes gagnées, voit l'œil qui pleure | « Les animaux *étaient* les humains. Et les yeux aussi. » |
+| 3 | décode les chambres, le vote, la formule du possédé | « Toute la partie est un procès. Le vote est le rite du bouc émissaire. Le possédé n'est pas possédé : il est ordonné. » |
 | 4 | obtient les fins III et IV | « Melchisédech voulait qu'on l'arrête. » |
 | Jamais | | Voir section 12. |
 
@@ -450,7 +458,7 @@ Même entre nous, ces questions restent ouvertes. Le jeu fournit des éléments 
 
 **Vérifié mot pour mot le 2026-12-07 sur le texte Segond 1910 :** Genèse 6:6-7 ; 9:5 ; 9:10-11 ; 9:13 ; 14:9 ; 14:18-20. Lévitique 11:16-17 ; 11:29-30 ; 11:42 ; 16:8 ; 16:10 ; 16:22. Psaume 110:1 ; 110:4. Ésaïe 6:2 ; 6:6-7. Ézéchiel 1:10 ; 1:18 ; 10:12 ; 10:14. Daniel 4:16-17 ; 4:34. Habacuc 1:13. Matthieu 7:1-2 ; 13:30 ; 13:39. Romains 11:23. Hébreux 5:1 ; 5:6 ; 7:1-3 ; 7:7 ; 7:23-25. Apocalypse 4:6-8 ; 8:1 ; 14:15 ; 14:19-20.
 
-**Cité de mémoire, à recoller sur le texte avant intégration :** Genèse 1:7 ; 5:1 ; 28:17. Exode 32:32. Hébreux 4:9. Luc 1:19 ; 1:30. Apocalypse 20:12. Les vers de La Fontaine.
+**Cité de mémoire, à recoller sur le texte avant intégration :** Genèse 1:7 ; 1:16 ; 5:1 ; 28:17. Exode 32:32. Ecclésiaste 3:19. Hébreux 4:9. Luc 1:30. Apocalypse 20:12. Les vers de La Fontaine.
 
 **Vérifié sur des sources secondaires :** le récit du Deuxième Livre d'Hénoch (chapitres 71-72 : Nir, Sopanim, l'archange Michel) ; le contenu du manuscrit 11Q13 (Jour des Expiations, dixième jubilé, « lot de Melchisédech ») ; les graphies du nom selon les traductions ; l'absence du chat domestique dans la Bible hébraïque et le Nouveau Testament (une seule mention dans un livre deutérocanonique, la Lettre de Jérémie) ; le verbe hébreu de Genèse 6:7 et 7:23 ; les quatre figures aux coins de l'arcane XXI.
 

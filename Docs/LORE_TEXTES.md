@@ -1,17 +1,18 @@
 # Melchisedec : les textes du jeu
 
 > La distillation de [LORE.md](LORE.md) : des textes prêts à poser dans le jeu.
-> Les identifiants entre accents graves sont ceux du code (`ArcanaContent.cs` pour le combat, `Prototype.cs` pour les événements).
 > Les textes du camp sont dans [CAROLE_HOTEL.md](CAROLE_HOTEL.md).
+> État au 2026-12-07 : Loïc a demandé un combat avec un vrai deck (pioche, main, défausse), donc la liste des cartes va changer. Les textes de cartes ci-dessous sont écrits sur les cartes de la PR 3 (identifiants de `ArcanaContent.cs`, entre accents graves) et servent de modèles : les noms bougeront, le moule reste. Une réserve de souvenirs sans carte attitrée est fournie pour les nouvelles cartes.
 
 ## Règles d'écriture
 
 - Deux lignes au plus. Tutoiement. Ton plat, jamais de point d'exclamation.
 - Une blague ou une image d'abord. Le sens caché ensuite, pour qui sait.
 - Jamais les mots « humain », « homme », « femme », « gens ». On dit « quelqu'un », « on », « ils ».
-- **Cartes de base : des gestes.** Ce que la bête fait sans savoir pourquoi.
-- **Cartes de butin : des souvenirs.** Une image d'avant, que la bête ne comprend pas.
-- **Greffes : des mentions.** Une ligne ajoutée en marge d'un dossier par le Greffier.
+- **Cartes du deck de départ : des gestes.** Ce que la bête fait sans savoir pourquoi.
+- **Cartes gagnées en route : des souvenirs.** Une image d'avant, que la bête ne comprend pas.
+- **Greffes : des mentions.** Une ligne de dossier, recopiée au greffe par le Colporteur avant qu'on la raye.
+- Le jeu dit « le possédé ». Il ne dit jamais « traître » à l'écran.
 - Les anges sont polis. Melchisédech bénit.
 - Le nom du boss s'écrit en rotation : Melchisédech, Melchisédek, Melchisédec, Melkisédeq.
 
@@ -34,7 +35,7 @@ En bas, en tout petit : *Il reste toujours un reste.*
 
 ### Révélation du rôle (écran privé)
 
-Au traître :
+Au possédé :
 
 > Le sort est tombé sur toi.
 > **Tu es prêtre pour toujours, selon l'ordre de Melchisédech.**
@@ -63,7 +64,7 @@ Aux alliés :
 
 ---
 
-## 2. Cartes de base : les gestes
+## 2. Cartes de départ : les gestes
 
 ### Crapaud · VII · Le Chariot
 
@@ -103,9 +104,11 @@ Aux alliés :
 
 ---
 
-## 3. Cartes de butin : les souvenirs
+## 3. Cartes gagnées : les souvenirs
 
-En tête de chaque carte de butin, la mention *Souvenir*. Quand on en ramasse une : « Quelque chose te revient. Ce n'est pas à toi. Si. »
+En tête de chaque carte gagnée, la mention *Souvenir*. Quand on en ramasse une : « Quelque chose te revient. Ce n'est pas à toi. Si. »
+
+### Sur les cartes de la PR 3
 
 | Carte | Texte d'ambiance |
 |---|---|
@@ -122,23 +125,59 @@ En tête de chaque carte de butin, la mention *Souvenir*. Quand on en ramasse un
 | `constriction` Constriction | Le numéro de la malle. On t'enfermait, tu ressortais. Cette fois, tu n'es pas ressorti du bon côté. |
 | `alambic` Alambic | Tu cherchais comment changer une chose en une autre. Félicitations. |
 
+### Réserve : vingt souvenirs sans carte attitrée
+
+À poser sur les nouvelles cartes du deck, classe par classe. Mis bout à bout, ceux d'une classe dessinent une vie. Jamais dans l'ordre.
+
+**Crapaud** (quelqu'un qui montait la garde)
+
+- Une guérite. Il pleut. On t'a dit de ne laisser passer personne. Personne n'est venu. Tu es resté.
+- Une paire de bottes, cirées la veille de quelque chose d'important.
+- Un sifflet. Trois coups : danger. Tu ne sais plus ce que voulait dire un seul.
+- Une médaille dans un tiroir. Tu ne la portais pas. Tu savais ce qu'elle avait coûté.
+- On t'appelait « chef ». Quelqu'un d'autre t'appelait autrement, plus doucement.
+
+**Rat** (quelqu'un qui faisait rire pour manger)
+
+- Un chapeau à l'envers sur le trottoir. Tu remerciais même quand c'était un bouton.
+- Une blague que tu gardais pour les jours difficiles. Elle a beaucoup servi.
+- Une ardoise chez l'épicier. Il ne t'a jamais réclamé le total. Tu ne le lui as jamais pardonné.
+- Un enfant qui riait trop fort au premier rang. Tu jouais pour lui. Les autres payaient.
+- Une chambre d'hôtel louée au mois. Un mur entier de papiers punaisés. Tu cherchais quelque chose.
+
+**Hibou** (quelqu'un qui veillait sur les autres)
+
+- Une clé d'église, lourde et froide. Tu ouvrais avant tout le monde. Il n'y avait personne à qui ouvrir.
+- Tu savais des noms par centaines : les vivants, les morts, les dates. Maintenant tu sais « hou ».
+- Une main qu'on serre au bord d'un lit. Tu disais que ça irait. Tu ne mentais pas : tu espérais à voix haute.
+- Un petit rideau, une grille, une voix qui chuchote de l'autre côté. Tu gardais tout. Tu gardes encore, mais tu ne sais plus quoi.
+- Un doute, un soir, à genoux. Tu t'es relevé avec. Tu as continué. C'était peut-être ça, le métier.
+
+**Serpent** (quelqu'un qui faisait des tours)
+
+- Un jeu de cartes usé. La dame de cœur était cornée. Tu disais que c'était de la magie.
+- Une assistante sciée en deux tous les soirs à neuf heures. Elle se relevait entière. C'était ça, le tour.
+- Des gants blancs. Rien dans les mains, rien dans les manches.
+- Un vieux livre acheté trop cher. Il était faux. Tu en as tiré quelque chose de vrai.
+- Un lapin dans un chapeau. Tu t'es toujours demandé ce qu'il en pensait. Maintenant tu sais.
+
 ---
 
-## 4. La boutique : le Greffe
+## 4. La boutique : le Colporteur
 
-Le Greffier est un chat. Il parle comme un employé de tribunal. Il ne vend pas : il *consigne*.
+Proposition : le Colporteur est un chat, le seul animal du jeu qui ne soit pas un Reste (LORE.md, section 3). Il revend aux héros des lignes de leur propre dossier, recopiées au greffe du Tribunal avant qu'on les raye.
 
-### Répliques du Greffier
+### Répliques du Colporteur
 
-- Accueil : « Greffe du Tribunal. Ici on ajoute. Pour retirer, c'est l'étage au-dessus. »
-- « Une mention en marge, d'en haut ça se voit. Mais ça ne se lit pas. »
+- Accueil : « Almanachs, lacets, lignes de registre. Tout est d'origine. Ne demandez pas l'origine. »
+- « Là-haut, ils rayent. Moi, je recopie avant. Chacun son métier. »
 - « Je ne suis écrit nulle part. Ça me laisse les pattes libres. »
-- Achat : « C'est noté. »
-- Refus : « Rien à déclarer. Très bien. Ça aussi, c'est noté. »
-- Au Rat : « Avant, je t'aurais mangé. Maintenant tu es un dossier. »
-- Au Serpent : « Reptilien, confirmé. Ne me regarde pas comme ça, c'est écrit. »
+- Achat : « C'est greffé. Ils voient tout, là-haut, mais ils ne lisent jamais les marges. »
+- Refus : « Rien ? Vous reviendrez. Tout le monde finit par vouloir se rappeler. »
+- Au Rat : « Avant, je t'aurais mangé. Maintenant tu es un client. C'est pire pour nous deux. »
+- Au Serpent : « Reptilien, confirmé. Ne me regarde pas comme ça, c'est dans ton dossier. »
 - Au Hibou : « Non, je ne dirai pas si les oiseaux sont des caméras. »
-- Si le joueur est le traître, en privé : « Vous, je ne vous ai pas vu. Je ne vois jamais ceux de la maison. »
+- Au possédé, en privé : « Vous, je ne vous ai pas vu. Je ne vois jamais ceux de la maison. »
 
 ### Textes des greffes
 
@@ -171,28 +210,40 @@ Les seize greffes restantes suivent le même moule : une phrase d'employé sur q
 
 ### Textes de fiche
 
+Bestiaire actuel du fil du combat :
+
 | Ennemi | Texte |
 |---|---|
-| `rongeur` Rongeur de Marge | Grignote le bord du monde. Le bord est plus près qu'hier. |
-| `hurleur` Hurleur | Il n'a retenu qu'un mot du cantique. Il le dit jour et nuit. |
-| `larve` Larve d'Encre | Ce qui tombe de la plume quand on écrit trop vite. Recoud les siens au fil noir. |
-| `gomme` La Gomme | Efface ce qui a été écrit. Laisse des pelures. Ne demande pas de quoi. |
-| `ombre` Ombre | Quand on efface du fusain, il reste une trace grise. La trace a gardé des habitudes. |
-| `pendu` XII · Le Pendu | Il a dit ce qu'il a vu. On l'a rangé dans ce sens-là pour que ça ne se lise pas. |
-| `lune` XVIII · La Lune | Ment sur tout, y compris sur elle-même. |
-| `diable` XV · Le Diable | Il ne vous veut aucun mal. Il veut que ce soit consigné. |
-| Ophan | Une roue dans une roue, pleine d'yeux. Dans les champs, ça laisse des cercles. |
-| Chérubin | Quatre faces : un lion, un bœuf, un aigle, et une tache. |
+| Chérubin Affamé | Un visage d'enfant, trop de dents. Quelqu'un a essayé de se rappeler à quoi ressemblait un visage. |
+| Le Clairon | Sa tête est une trompette. Il annonce. Il n'a jamais su quoi. |
+| Choriste | Il n'a retenu qu'un mot du cantique. Il le dit jour et nuit. Ça referme les plaies. |
+| Le Greffier | Raye des noms dans le Livre de Vie. Ensuite il gomme. Il laisse des pelures. Ne demande pas de quoi. |
+| Voix sans Bouche | Elle a eu une bouche. Elle a eu trois compagnons, aussi. |
+| L'Ophanim | Une roue dans une roue, pleine d'yeux. Dans les champs, ça laisse des cercles. |
+| Gabriel aux Mille Yeux | L'annonciateur. Il vous a vus venir. Presque tous ses yeux regardent à côté. |
+| Melchisédech | Roi de Salem. Sans père, sans mère, sans orthographe. |
+
+Ennemis proposés (LORE.md, section 5) :
+
+| Ennemi | Texte |
+|---|---|
+| Le Vivant | Quatre faces : un lion, un bœuf, un aigle, et une tache. |
 | Séraphin | Six ailes. Deux pour voler. Quatre pour ne pas voir et ne pas être vu. |
 | Le Delta | Un triangle, un œil. Ils en avaient un dessin sur leurs billets. Ils trouvaient ça joli. |
+| XII · Le Pendu | Il a dit ce qu'il a vu. On l'a rangé dans ce sens-là pour que ça ne se lise pas. |
+| XVIII · La Lune | Ment sur tout, y compris sur elle-même. |
+| XV · Le Diable | Il ne vous veut aucun mal. Il veut que ce soit consigné. |
 | XVI · La Maison Dieu | C'est ici la porte des cieux. Elle s'ouvre vers l'extérieur, et de haut. |
-| XX · Le Jugement | Ne crains point. |
 
 ### Répliques en combat
 
 **Tous les anges**, avant de frapper : « Ne crains point. » ou « N'ayez pas peur. »
 
-**Hurleur** : « SAINT. » Rien d'autre, jamais.
+**Choriste** : « SAINT. » Rien d'autre, jamais.
+
+**Gabriel aux Mille Yeux** : « Ne crains point. » Puis, à des bêtes à quatre pattes : « Levez-vous. » Puis, agacé : « Debout. » Sous la moitié de ses PV : « J'ai déjà annoncé pire que vous. »
+
+**Le Greffier**, quand il efface les Présages : « Nul et non avenu. »
 
 **Séraphin**, en brûlant : « Ton péché est expié. »
 
@@ -216,8 +267,6 @@ Les seize greffes restantes suivent le même moule : une phrase d'employé sur q
 - « Signe ici. Tu gardes tes cartes, je garde ton nom. Tu ne t'en servais pas. »
 - « S'il fallait condamner tous les ingrats qui sont au monde, à qui pourrait-on pardonner ? » *(La Fontaine, L'Homme et la Couleuvre)*
 
-**Le Jugement** : « Ne crains point. » Puis, à des bêtes à quatre pattes : « Levez-vous. » Puis, agacé : « Debout. »
-
 **Melchisédech** (orthographe du nom en rotation sur sa barre de vie) :
 
 - Ouverture : « Vous revenez de la bataille. J'ai fait apporter du pain. »
@@ -225,22 +274,26 @@ Les seize greffes restantes suivent le même moule : une phrase d'employé sur q
 - *Paix* : « Je suis roi de Salem. Cela veut dire paix. Laissez-moi vous montrer. »
 - *La Dîme* : « De tout, un dixième. J'arrondis. »
 - Sous la moitié de ses PV : « Je n'ai ni commencement ni fin. Vous comprenez que c'est long. »
-- Au traître, visible de lui seul : « Fais ton office. »
+- Au possédé, visible de lui seul : « Fais ton office. »
 - Battu : « Bien. Asseyez-vous. Il est encore tiède. »
 
 ---
 
-## 6. Le traître
+## 6. Le possédé
 
-### Pouvoirs (textes visibles du traître seul)
+### Les Voix (textes visibles du possédé seul)
 
-| Pouvoir | Texte |
+Depuis le Silence, il ne reste qu'une voix au Paradis. Le possédé la prête.
+
+| Voix | Texte |
 |---|---|
 | Murmure | Tu parles bas. Là-haut, on t'écoute : tu es de la maison. |
-| Maléfice | Une rature dans la ligne d'un autre. Personne ne relit jamais. |
-| Siphon | La dîme se prélève à la source. |
+| Engourdissement | Tu leur souhaites une bonne nuit. Techniquement, c'est une bénédiction. |
+| Parjure | Tu jures que ce Présage n'a jamais été posé. On te croit sur parole : tu es prêtre. |
+| Stigmate | Une marque sur la carte d'un autre. Il la sentira. Il ne saura pas d'où. |
 | Faux pas | Ta main a glissé. Elle glisse toujours du même côté. |
-| Dissonance | Une fausse note dans le cantique. Ils chercheront qui chante. |
+
+Pour tous, l'effet s'affiche sans auteur. Proposition de formule : « Une voix dit : Paix. » suivie de l'effet.
 
 ### Malédictions
 
@@ -265,7 +318,7 @@ Les seize greffes restantes suivent le même moule : une phrase d'employé sur q
 ## 7. Le vote
 
 - En-tête de l'écran de vote : **« De la mesure dont vous mesurez. »**
-- Traître démasqué à l'unanimité : « Le sort est levé. Il s'est repenti. Là-haut, personne n'avait prévu ça. »
+- Possédé démasqué à l'unanimité : « Le sort est levé. Il s'est repenti. Là-haut, personne n'avait prévu ça. »
 - Aussitôt après : « Le sort retombe. »
 - Un innocent désigné : « Vous avez chassé un innocent au désert. Il reviendra. Pas content. »
 - Pas d'unanimité : « Deux voix ne font pas un jugement. Elles font un soupçon. »
@@ -297,7 +350,7 @@ Les effets sont exprimés avec ceux qui existent déjà dans le moteur des évé
 **Le Champ.** *Du blé mûr à perte de vue. Personne ne l'a coupé. Au milieu, des habits tiennent debout tout seuls, les bras en croix. Ce ne sont pas des épouvantails : il n'y a rien à épouvanter.*
 - Fouiller les poches : une de tes cartes au hasard devient une nouvelle carte. « Des clefs, un ticket, une photo au visage gratté. Et quelque chose qui te revient. »
 - Se coucher dans les blés : récupérer 10 PV. « Tu dors. Tu rêves que tu as des genoux. »
-- Traître seulement, Secouer les habits : tout le monde perd 4 PV, sans savoir qui. Texte public : « Quelqu'un a dérangé les habits. Ils ont eu l'air de se retourner. »
+- Possédé seulement, Secouer les habits : tout le monde perd 4 PV, sans savoir qui. Texte public : « Quelqu'un a dérangé les habits. Ils ont eu l'air de se retourner. »
 
 **La Gamelle.** *Une gamelle pleine, au milieu de rien. C'est frais. Il y a un nom écrit dessus, au feutre. Ce n'est le nom d'aucun de vous. Ça pourrait l'avoir été.*
 - Manger : récupérer 12 PV. « C'est ce que tu préférais. Tu ne sais pas comment tu le sais. »
@@ -312,7 +365,7 @@ Les effets sont exprimés avec ceux qui existent déjà dans le moteur des évé
 **Les Chaussures.** *Des centaines de paires de chaussures, alignées, pointes tournées dans la même direction : celle où vous allez. Elles ont l'air d'attendre qu'on revienne les chercher.*
 - En essayer une paire : 60 % de chances de gagner 6 PV max, sinon la malédiction Lourdeur. « Trop grandes. Presque à ta taille, dans une autre vie. »
 - Les ranger par pointure : récupérer 8 PV. « Tu ne sais pas pourquoi ça te calme. »
-- Traître seulement, Dénouer tous les lacets : tout le monde perd 4 PV, sans savoir qui. Texte public : « Quelqu'un a défait tous les lacets. Tout le monde a trébuché. »
+- Possédé seulement, Dénouer tous les lacets : tout le monde perd 4 PV, sans savoir qui. Texte public : « Quelqu'un a défait tous les lacets. Tout le monde a trébuché. »
 
 **L'Arc.** *Un arc-en-ciel est tombé assez bas pour qu'on le touche. C'est la seule chose vraiment en couleurs que tu aies vue depuis longtemps. Il est tiède, comme une promesse qu'on tient encore.*
 - Le toucher : récupérer 12 PV. « Aucune chair ne sera plus exterminée par les eaux. C'est précis, comme formule. »
@@ -320,9 +373,9 @@ Les effets sont exprimés avec ceux qui existent déjà dans le moteur des évé
 - Passer dessous : rien ne se passe. « Il paraît que ça change quelque chose. Ça ne change rien. »
 
 **Le Mur aux ficelles.** *Un pan de mur resté debout. Des coupures de journaux, des punaises, de la ficelle rouge tendue dans tous les sens. Au centre, un mot entouré dix fois : ILS.*
-- Suivre la ficelle rouge jusqu'au bout : perdre 4 PV max pour recevoir un indice sur le traître. « Elle mène à une photo de vous quatre. Elle n'a pas pu être prise. »
+- Suivre la ficelle rouge jusqu'au bout : perdre 4 PV max pour recevoir un indice sur le possédé. « Elle mène à une photo de vous quatre. Elle n'a pas pu être prise. »
 - Tirer une punaise au hasard : une chance sur deux d'améliorer une carte, sinon perdre 6 PV. « Tout tenait par celle-là. »
-- Traître seulement, Ajouter une ficelle : le prochain indice reçu par un allié est faux (effet nouveau, à coder plus tard). Texte public : aucun.
+- Possédé seulement, Ajouter une ficelle : le prochain indice reçu par un allié est faux (effet nouveau, à coder plus tard). Texte public : aucun.
 
 ---
 
@@ -372,10 +425,10 @@ Mises en scène dans LORE.md, section 9. Voici les textes à l'écran.
 
 ## 11. L'écran de fin de partie
 
-Aux statistiques déjà prévues (qui était traître, sabotages, objectifs), ajouter cinq lignes, sans commentaire :
+Aux statistiques déjà prévues (qui était possédé, les Voix lancées, les objectifs), ajouter cinq lignes, sans commentaire :
 
 - **Yeux fermés :** le total des yeux portés par les anges vaincus.
-- **Souvenirs retrouvés :** le nombre de cartes de butin et de greffes prises.
+- **Souvenirs retrouvés :** le nombre de cartes gagnées et de greffes prises.
 - **Dîme perçue :** x / 10.
 - **Innocents chassés au désert :** le nombre de mauvais votes.
 - **Durée :** toujours affichée « environ une demi-heure », quelle que soit la durée réelle.

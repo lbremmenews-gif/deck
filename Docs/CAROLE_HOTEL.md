@@ -2,7 +2,7 @@
 
 > Le camp du jeu : l'endroit où l'on se repose et où l'on prend des bonus entre les combats.
 > Idée et nom de Loïc (2026-12-07) : un grand hôtel délabré à la réputation sinistre, tenu par une carte-animal.
-> Ce document donne le lieu, sa tenancière, ses services et leurs textes. Les chiffres sont des points de départ : l'équilibrage appartient au fil du combat.
+> Ce document donne le lieu, sa tenancière, le sens de ses chambres et leurs textes. Les mécaniques du camp (chambres choisies en secret, registre anonyme, clé du tenancier) sont celles du fil du combat, décrites dans Docs/COMBAT.md, section 8 : ce document les habille et propose quelques ajouts.
 > Le sens caché renvoie à [LORE.md](LORE.md).
 
 ---
@@ -11,7 +11,7 @@
 
 Un immense hôtel de centre-ville, autrefois chic, aujourd'hui en ruine : moquette gondolée, papier peint qui pèle, néon qui grésille. Il s'y est passé trop de choses, et tout le monde le sait. Il se dresse sur le chemin à chaque chapitre, toujours le même, toujours un peu plus haut, et personne ne sait comment.
 
-**C'est un hôtel fictif.** Il s'inspire de l'imaginaire des vieux hôtels à mauvaise réputation, sans reprendre le nom, l'adresse, la façade ni l'histoire d'aucun établissement réel, et sans aucune allusion à une victime réelle. Deux motifs sont à éviter parce qu'ils renverraient à un fait divers précis : la citerne d'eau sur le toit et l'ascenseur qui se comporte bizarrement. Au Carole, on prend l'escalier.
+**C'est un hôtel fictif.** Il s'inspire de l'imaginaire des vieux hôtels à mauvaise réputation, sans reprendre le nom, l'adresse, la façade ni l'histoire d'aucun établissement réel, et sans aucune allusion à une victime réelle. Deux motifs sont à éviter parce qu'ils renverraient à un fait divers précis et à une personne réelle : la citerne d'eau sur le toit et l'ascenseur. Au Carole, l'ascenseur est condamné et on prend l'escalier.
 
 ---
 
@@ -24,7 +24,7 @@ Les yeux qui couvrent les anges sont des parts pures. Ils ne peuvent pas regarde
 Trois conséquences, qui justifient les règles existantes :
 
 - **Les choix au camp sont secrets** parce que personne, ici, ne regarde.
-- **Les Gommes n'entrent pas.** L'hôtel est le dernier endroit entièrement dessiné, jusqu'au sommet de la page.
+- **Les Greffiers n'entrent pas.** L'hôtel est le dernier endroit entièrement dessiné, jusqu'au sommet de la page.
 - **Le registre de l'hôtel est le dernier livre où des noms sont encore écrits.** C'est l'anti-Livre de Vie. Il sert de carnet de collection au joueur (section 7).
 
 Le jeu ne raconte jamais ce qui s'est passé au Carole. La Taupe dit seulement : « Il s'est passé ici des choses que personne n'a voulu regarder. C'est pour ça qu'on y est tranquille. »
@@ -66,7 +66,8 @@ Aspect : petite, voûtée, gilet de portier trop grand aux boutons dépareillés
 - « Ne faites pas attention aux vêtements sur les lits. Ces clients sont partis sans leurs affaires. Tous le même jour. »
 - « Si vous croisez quelqu'un dans le couloir, c'est l'un de vous. Il n'y a personne d'autre. »
 - Si quelqu'un choisit le Judas : « Vous veillez ? Vous verrez mieux que moi. Ce n'est pas difficile. »
-- Après *Ouvrir les rideaux* : « Quelqu'un a ouvert. Je sens le courant d'air. On nous a vus. »
+- Quand elle vend une clé : « Je ne regarde pas dans les chambres. Je n'ai pas dit que vous ne pouviez pas. »
+- Après la Chambre 14 : « Quelqu'un a ouvert les rideaux. Je sens le courant d'air. On nous a vus. »
 - Au départ : « Ces messieurs-dames nous quittent. La note est pour plus tard. Elle est toujours pour plus tard. »
 - Chapitre IV : « On a fait votre chambre. Je ne sais pas qui. »
 - Au Serpent : « Vos gants, monsieur. Vous les aviez laissés la dernière fois. »
@@ -89,43 +90,33 @@ Le même hôtel, de plus en plus haut, de plus en plus propre. La propreté n'es
 
 ---
 
-## 6. Les services
+## 6. Les chambres du camp
 
-Les quatre choix alliés et le sabotage des spécifications sont conservés tels quels et simplement rhabillés. Tout le monde choisit en secret, les résultats sont annoncés de façon anonyme.
+### La base : les mécaniques du fil du combat, habillées
 
-### Pour tout le monde
+Tout le monde choisit une chambre en secret, en même temps. Le registre de la Taupe affiche ensuite ce qui a été pris, sans dire par qui. Les effets et les chiffres sont dans Docs/COMBAT.md, section 8, et appartiennent au fil du combat. Voici le sens et les textes.
 
-| Service | Remplace | Effet | Annonce anonyme |
+| Chambre | Effet (rappel) | Ce que ça veut dire | Ligne du registre |
 |---|---|---|---|
-| **Une chambre** | Repos | Soin. | « Quelqu'un a dormi dans un lit trop grand. » |
-| **La Chaufferie** | Forge | Améliorer une carte. | « La chaudière a tourné cette nuit. » |
-| **Les Objets trouvés** | Autel | Recevoir un équipement ou un passif, parmi ce que les clients ont laissé. | « Il manque quelque chose aux Objets trouvés. » |
-| **Le Judas** | Veille | Renoncer au soin pour recevoir un indice. On passe la nuit l'œil collé au judas de la porte. | « Quelqu'un n'a pas dormi. » |
+| **La Chambre** | Repos : on récupère des PV. | Un lit de Debout. On y tient à quatre. On y fait des rêves avec des genoux. | « Un client a dormi dans un lit trop grand. » |
+| **L'Atelier** | Améliorer une carte. | La chaufferie du sous-sol. La chaudière tourne encore, personne ne sait avec quoi. Un souvenir se précise. | « La chaudière a tourné cette nuit. » |
+| **Le Comptoir** | Une offre du Colporteur hors combat. | Le chat tient boutique derrière la vitre de la réception de nuit. | Le nom de la greffe, avec son auteur. |
+| **Le Judas** | Renoncer au soin pour un indice vrai. | On passe la nuit l'œil collé au judas de la porte. C'est le seul œil de tout l'hôtel, et il porte le nom du traître le plus célèbre du Livre. | « Quelqu'un n'a pas dormi. » |
+| **Les Objets trouvés** | Le pari : une carte en plus, ou une malédiction. | Tout ce que les clients ont laissé le jour du Tri. On fouille. On trouve parfois un souvenir, parfois quelque chose qu'il valait mieux ne pas se rappeler. | « Il manque quelque chose aux Objets trouvés. » |
+| **Chambre 14** (possédé seulement) | Souiller l'hôtel. | Genèse 14 : le chapitre de Melchisédech. Sur le plan, la chambre n'existe pas. Le possédé y entre et **ouvre les rideaux**. L'hôtel est un refuge parce qu'il est invisible : il laisse entrer le regard. | « Une chambre n'a pas été faite. » |
 
-Le judas est le nom français de l'œilleton d'une porte. C'est le seul œil de tout l'hôtel, et il porte le nom du traître le plus célèbre du Livre.
+Un seul changement demandé : la chambre du pari s'appelle *L'Ascenseur* dans COMBAT.md. Je propose **Les Objets trouvés** à la place, pour la raison donnée en section 1, et parce que fouiller dans les affaires des disparus dit mieux ce qu'on y risque.
 
-### Trois services nouveaux (propositions)
+**La clé de la Taupe.** Une fois par séjour, elle vend la clé d'une chambre : on voit ce qu'un autre a réellement choisi. C'est cohérent avec elle : elle a toutes les clés et ne regarde jamais.
 
-| Service | Effet proposé | Pourquoi c'est intéressant |
-|---|---|---|
-| **Signer le Registre** | Petit bonus (+3 PV max). **Ce choix est public** : la Taupe lit le nom à voix haute. | C'est un alibi. Qui signe n'a pas pu saboter ce soir. Le traître peut signer pour se couvrir, mais il perd une occasion. |
-| **Ne pas déranger** | Aucun bonus. Le prochain sabotage de camp ou d'événement ne vous touche pas. | Se protéger sans rien gagner : est-ce de la prudence, ou est-ce que vous saviez ? |
-| **Le Minibar** | Payer de l'or : une de vos cartes commence le prochain combat prête. | Une dépense d'or utile. « Tout est périmé depuis longtemps. C'est meilleur. » |
+### Propositions d'ajouts (au fil du combat de décider)
 
-### Pour le traître seulement
-
-| Sabotage | Remplace | Effet | Annonce anonyme |
+| Chambre | Pour qui | Effet proposé | Pourquoi c'est intéressant |
 |---|---|---|---|
-| **Ouvrir les rideaux** | Souiller | Tout le monde perd 5 PV max. | « Quelqu'un a ouvert les rideaux. Le Ciel a regardé. » |
-| **Appeler le service d'étage** | (nouveau) | Une Ombre s'ajoute au prochain combat. | « Quelqu'un a appelé la réception d'en haut. Le service monte. » |
-| **Changer les numéros des portes** | (nouveau) | Les soins de la nuit sont redistribués au hasard entre ceux qui dorment. | « Quelqu'un a échangé les numéros. Tout le monde s'est réveillé ailleurs. » |
-| **Retourner les écriteaux** | (nouveau) | Annule les « Ne pas déranger » de la nuit. | « Tous les écriteaux disaient : Merci de faire la chambre. » |
-
-*Ouvrir les rideaux* est le sabotage qui a le plus de sens : l'hôtel est un refuge parce qu'il est invisible, et le traître laisse entrer le regard.
-
-### La boutique des greffes
-
-Si la boutique tombe au même moment qu'un camp, le Greffier tient son guichet dans le hall, derrière la vitre de la réception de nuit. Sinon il est itinérant. Au fil du combat de décider.
+| **Signer le Registre** | Tous | Petit bonus (+3 PV max). Ce choix est public : la Taupe lit le nom à voix haute. | Un alibi. Qui signe n'a pas pu entrer dans la Chambre 14 ce soir. Le possédé peut signer pour se couvrir, mais il perd une occasion. |
+| **Ne pas déranger** | Tous | Aucun bonus. Le prochain sabotage de camp ne vous touche pas. | Se protéger sans rien gagner : prudence, ou est-ce que vous saviez ? |
+| **Le service d'étage** | Possédé | Une Voix sans Bouche s'ajoute au prochain combat. Ligne du registre : « Quelqu'un a appelé la réception d'en haut. Le service monte. » | Fabrique un alibi pour ses propres Voix. |
+| **Les numéros des portes** | Possédé | Les soins de la nuit sont redistribués au hasard entre ceux qui dorment. Ligne du registre : « Quelqu'un a échangé les numéros. Tout le monde s'est réveillé ailleurs. » | Un sabotage qui ressemble à une farce. |
 
 ---
 
@@ -146,6 +137,7 @@ Les numéros de chambre sont des versets. Rien ne l'explique dans le jeu. Un jou
 
 | Chambre | Verset | Ce qu'on y trouve |
 |---|---|---|
+| 14 | Genèse 14 | La chambre du possédé. Elle n'est pas sur le plan. |
 | 110 | Psaume 110 | Une chaise vide, à droite d'une autre chaise vide. |
 | 81 | Apocalypse 8:1 | La chambre silencieuse. La musique du jeu se coupe quand on y entre. Une horloge arrêtée sur la demie. |
 | 113 | Habacuc 1:13 | Toutes les fenêtres sont murées. C'est la plus sûre. |
