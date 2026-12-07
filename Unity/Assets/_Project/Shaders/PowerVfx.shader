@@ -223,6 +223,7 @@ Shader "Deck/PowerVfx"
                 float4 c = layer < 0.5 ? back : front;
                 c.rgb *= 0.92 + 0.12 * tooth; // l'encre garde le grain du papier
                 c.a = saturate(c.a) * edge;
+                c.rgb = InkToOutput(c.rgb);
                 return half4(c);
             }
             ENDHLSL

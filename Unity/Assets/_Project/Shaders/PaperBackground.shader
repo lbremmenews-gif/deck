@@ -45,7 +45,7 @@ Shader "Deck/PaperBackground"
                 float2 c = i.uv * 2.0 - 1.0;
                 float v = InkStep(0.75, 1.45, length(c * float2(0.95, 1.0)));
                 col = lerp(col, INK_BLACK, v * _Vignette * step(0.25, tooth + 0.35 * v));
-                return half4(col, 1.0);
+                return half4(InkToOutput(col), 1.0);
             }
             ENDHLSL
         }

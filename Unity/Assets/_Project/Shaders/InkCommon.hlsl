@@ -100,6 +100,26 @@ float InkHatch(float2 p, float ang, float freq, float value)
 }
 
 // Tremblement du trait : décale les UV à chaque pas de temps.
+// Les couleurs des effets sont pensées comme sur la maquette (espace sRGB).
+// Dans un projet en espace linéaire, on convertit à l'entrée (textures) et à la sortie.
+float3 InkFromTexture(float3 c)
+{
+#ifdef UNITY_COLORSPACE_GAMMA
+    return c;
+#else
+    return LinearToSRGB(c);
+#endif
+}
+
+float3 InkToOutput(float3 c)
+{
+#ifdef UNITY_COLORSPACE_GAMMA
+    return c;
+#else
+    return SRGBToLinear(saturate(c));
+#endif
+}
+
 float2 InkBoil(float2 p, float freq, float amount)
 {
     return p + (float2(InkNoise(p * freq + _InkStep * 13.0), InkNoise(p * freq + 30.0 + _InkStep * 13.0)) - 0.5) * amount;

@@ -42,7 +42,7 @@ namespace Deck.Vfx.Editor
             vfx.SetFloat("_Extent", VfxExtent);
             EditorUtility.SetDirty(vfx);
 
-            GameObject table = Quad("Table", paper, new Vector3(0f, 0f, 5f), new Vector3(19.2f, 5.4f, 1f), -10);
+            GameObject table = Quad("Table", paper, new Vector3(0f, 0f, 5f), new Vector3(9.6f, 5.4f, 1f), -10);
 
             for (int i = 0; i < Cards.Length; i++)
             {

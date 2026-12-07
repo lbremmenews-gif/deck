@@ -70,7 +70,7 @@ Shader "Deck/CardInk"
                 float2 cuv = q / hs * 0.5 + 0.5;
                 cuv += (float2(InkNoise(cuv * 22.0 + _InkStep * 37.0), InkNoise(cuv * 22.0 + 50.0 + _InkStep * 37.0)) - 0.5) * _Boil;
                 cuv = clamp(cuv, 0.002, 0.998);
-                float3 cc = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, cuv * _MainTex_ST.xy + _MainTex_ST.zw).rgb;
+                float3 cc = InkFromTexture(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, cuv * _MainTex_ST.xy + _MainTex_ST.zw).rgb);
                 cc = cc * (0.90 + 0.14 * tooth) - 0.03 * InkHash(i.positionCS.xy + _InkStep * 3.3);
 
                 if (_Eat > 0.0)
@@ -86,7 +86,7 @@ Shader "Deck/CardInk"
 
                 float3 col = lerp(INK_BLACK, cc, mask);
                 float alpha = max(mask, shadow * (1.0 - mask));
-                return half4(col, alpha);
+                return half4(InkToOutput(col), alpha);
             }
             ENDHLSL
         }
