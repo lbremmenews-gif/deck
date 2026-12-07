@@ -1185,7 +1185,7 @@
       [[110, 610, BLUE], [392, 606, GREEN], [330, 646, CREAM]].forEach((s, i) => { const br = 3 * Math.sin(P.t * 2 + i * 2) * live; blob(ctx, r, s[0], s[1], 54, 20 + br, s[2], 5); line(ctx, r, [[s[0] - 26, s[1] - 4], [s[0] - 12, s[1] - 1]], 2.5, INK, 0.2); });
       ctx.fillStyle = CREAM; ctx.font = 'bold 22px Georgia, "DejaVu Serif", serif'; ctx.textAlign = 'center'; const zz = ((P.t / Math.PI) % 1); ctx.globalAlpha = live ? 1 - zz : 1; ctx.fillText('z', 150 + 20 * zz, 570 - 50 * zz); ctx.fillText('z', 430 + 14 * zz, 566 - 40 * zz); ctx.globalAlpha = 1;
       // celui qui veille : on ne voit que ses yeux
-      almond(ctx, r, 230, 350, 20, 12, YELLOW, 0, 1, blink(P, 6)); almond(ctx, r, 286, 350, 20, 12, YELLOW, 0, 1, blink(P, 6));
+      almond(ctx, r, 230, 350, 20, 12, YELLOW, 0, 1, blink(P, 8)); almond(ctx, r, 286, 350, 20, 12, YELLOW, 0, 1, blink(P, 8));
       // et, dans le rideau, un œil de trop
       almond(ctx, r, 410, 214, 13, 8, CREAM, 0.2, 1, blink(P, 9));
     });

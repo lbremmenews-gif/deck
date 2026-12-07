@@ -24,6 +24,18 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('panneau_mode', 400, 640, x => box(x, K.rnd(925), 10, 10, 390, 630, K.CREAM, 6));
     mk('panneau_mode_survol', 424, 664, x => { box(x, K.rnd(925), 10, 10, 414, 654, K.YELLOW, 6); box(x, K.rnd(925), 22, 22, 402, 642, K.CREAM, 6); });
     mk('panneau_mode_image', 320, 300, x => box(x, K.rnd(926), 10, 10, 310, 290, '#e6dcc0', 4));
+    // événement, tribunal, hôtel, carte du chapitre
+    const bar = (x, fill, sel) => { if (sel) K.shape(x, K.rnd(975), [[22, 4], [802, 4], [824, 67], [802, 130], [22, 130], [0, 67]], K.YELLOW, 4); K.shape(x, K.rnd(975), [[28, 12], [796, 12], [812, 67], [796, 122], [28, 122], [12, 67]], fill, 5); };
+    mk('option_barre_choisie', 824, 134, x => bar(x, '#2c2a33', true));
+    mk('bulletin_mini', 76, 56, x => { x.translate(38, 28); x.rotate(-0.1); const r = K.rnd(975); K.shape(x, r, [[-30, -20], [30, -20], [30, 20], [-30, 20]], K.CREAM, 3.5); K.line(x, r, [[-18, -4], [18, -4]], 2, K.INK, 0.5); K.line(x, r, [[-18, 6], [8, 6]], 2, K.RED, 0.5); });
+    mk('bulletin_pose', 44, 32, x => box(x, K.rnd(560), 6, 5, 38, 27, K.CREAM, 3)); mk('bulletin_attendu', 44, 32, x => box(x, K.rnd(560), 6, 5, 38, 27, '#cfc4a8', 3));
+    mk('pancarte_large', 460, 96, x => K.shape(x, K.rnd(981), [[10, 10], [450, 10], [450, 62], [244, 62], [230, 80], [216, 62], [10, 62]], K.CREAM, 5));
+    mk('pancarte', 300, 96, x => K.shape(x, K.rnd(981), [[10, 10], [290, 10], [290, 62], [164, 62], [150, 80], [136, 62], [10, 62]], K.CREAM, 5));
+    mk('etiquette_offert', 104, 44, x => { x.translate(52, 22); K.shape(x, K.rnd(981), [[-44, -15], [44, -15], [44, 15], [-44, 15]], K.YELLOW, 3.5); U.text(x, 'offert', 0, 1, 16, {}); });
+    mk('feuille_carte', 1248, 1000, x => { x.translate(-340, -80); x.globalAlpha = 0.3; x.fillStyle = K.INK; x.fillRect(362, 104, 1220, 970); x.globalAlpha = 1; K.shape(x, K.rnd(991), [[352, 92], [960, 86], [1568, 94], [1574, 560], [1566, 1064], [960, 1070], [356, 1062], [346, 560]], '#f1e8cf', 6); });
+    mk('legende_carte', 280, 460, x => { x.translate(-1618, -290); K.shape(x, K.rnd(991), [[1626, 300], [1890, 306], [1884, 742], [1632, 736]], K.CREAM, 5); });
+    mk('panneau_chemin', 300, 244, x => { x.translate(-24, -288); K.shape(x, K.rnd(991), [[36, 300], [312, 296], [316, 520], [32, 524]], K.CREAM, 5); });
+    mk('etape_zone_secrete', 96, 96, x => { const r = K.rnd(991); K.blob(x, r, 48, 48, 40, 40, '#45424d', 6); K.shape(x, r, [[48, 22], [76, 66], [20, 66]], K.YELLOW, 3.5); K.almond(x, r, 48, 51, 13, 8, K.RED, 0, 1); });
     return res;
   });
   let n = 0; for (const k in files) { const d = k.startsWith('D:'); fs.writeFileSync(path.join(d ? dec : ui, (d ? k.slice(2) : k) + '.png'), Buffer.from(files[k].split(',')[1], 'base64')); n++; }
