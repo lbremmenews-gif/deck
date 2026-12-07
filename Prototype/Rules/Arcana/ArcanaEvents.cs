@@ -64,6 +64,9 @@ namespace Deck.Rules.Arcana
         public bool PossessedBreaksTies;
         /// Ne peut arriver qu'une fois par partie (ArcanaRun.CanOffer).
         public bool Unique;
+        /// Ce que le désigné lit, lui seul, selon son camp (EventOutcome.Whisper). La table, elle, lit la même chose dans les deux cas.
+        public string WhisperLoyal;
+        public string WhisperPossessed;
         /// « Le Guichet » : chacun écrit un nom en secret ; nommé au moins NamingThreshold fois, on paie.
         public bool Naming;
         public int NamingThreshold = 2;
@@ -78,6 +81,9 @@ namespace Deck.Rules.Arcana
         public VoteResult Vote;
         /// Ce que toute la table lit.
         public List<string> Lines = new List<string>();
+        /// Une ligne pour un seul joueur (WhisperTo), à ne montrer à personne d'autre. Null s'il n'y en a pas.
+        public string Whisper;
+        public int WhisperTo = -1;
         /// Le Marteau attend que son porteur frappe (ArcanaRun.UseHammer).
         public bool HammerPending;
         /// « La Fouille » : le deck du désigné, montré à tous.
@@ -124,6 +130,7 @@ namespace Deck.Rules.Arcana
                 if (!string.IsNullOrEmpty(ev.Extra.Result)) o.Lines.Add(ev.Extra.Result);
                 foreach (EvFx fx in ev.Extra.Effects) ApplyEvent(fx, o);
             }
+            if (ev.WhisperLoyal != null && o.Designated >= 0) { o.WhisperTo = o.Designated; o.Whisper = o.Designated == Possessed ? ev.WhisperPossessed : ev.WhisperLoyal; }
             return o;
         }
 
@@ -165,7 +172,9 @@ namespace Deck.Rules.Arcana
                 case EvOp.UpgradeAll: for (int i = 0; i < Party.Count; i++) UpgradeRandom(i, fx.Amount); break;
                 case EvOp.UpgradeOthers: for (int i = 0; i < Party.Count; i++) if (i != o.Designated) UpgradeRandom(i, fx.Amount); break;
                 case EvOp.HealOthers: for (int i = 0; i < Party.Count; i++) if (i != o.Designated) HealPlayer(i, fx.Amount); break;
-                case EvOp.Fez: Fez = o.Designated; break;
+                case EvOp.Fez:
+                    Fez = o.Designated;
+                    break;
                 case EvOp.Trust:
                     if (o.Designated >= 0 && o.Designated == Possessed) { Pending.Add("benir"); Pending.Add("aiguiser"); }
                     break;
