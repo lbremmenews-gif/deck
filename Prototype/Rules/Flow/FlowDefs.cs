@@ -236,6 +236,9 @@ namespace Deck.Rules.Flow
         public int candleSlots;    // Hibou : nombre de bougeoirs
         public List<int> candles = new List<int>();        // cierges allumés : 0 rouge, 1 blanc, 2 noir
         public List<int> candleCharges = new List<int>();  // charge de chaque cierge (sert au noir)
+        public bool shadow;        // Hibou : vrai en forme d'Ombre, faux en forme de Lumière (public)
+        public int shadowPlays;    // Hibou : cartes jouées en Ombre depuis qu'il y est (public)
+        public int guardedBy = -1; // id d'unité du héros qui encaisse à sa place ce tour (Provocation), -1 sinon
         public int handCount;
         public int drawCount;
         public int discardCount;

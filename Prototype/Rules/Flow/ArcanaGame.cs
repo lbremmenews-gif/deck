@@ -1209,7 +1209,8 @@ namespace Deck.Rules.Flow
                     id = h.Id, player = SeatOf(h.Id), name = h.Name, classId = h.ClassId, hp = h.Hp, maxHp = h.MaxHp, armor = h.Armor, force = h.Force,
                     alive = u != null && u.Alive, ended = h.Ended, taunt = u != null && u.Taunt, energy = h.Energy, handCount = h.HandCount, drawCount = h.DrawCount,
                     discardCount = h.DiscardCount, exhaustCount = h.ExhaustCount, played = u != null ? u.CardsPlayed : 0,
-                    forge = h.Forge, flame = h.Flame, candleSlots = h.CandleSlots, candles = new List<int>(h.Candles), candleCharges = new List<int>(h.CandleCharges)
+                    forge = h.Forge, flame = h.Flame, candleSlots = h.CandleSlots, candles = new List<int>(h.Candles), candleCharges = new List<int>(h.CandleCharges),
+                    shadow = h.Shadow, shadowPlays = h.ShadowPlays, guardedBy = u != null ? u.GuardedBy : -1
                 });
                 if (h.Id != hero || h.Hand == null) continue;
                 c.energy = h.Energy;
