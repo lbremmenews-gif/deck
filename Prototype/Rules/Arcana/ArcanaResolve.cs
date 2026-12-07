@@ -101,6 +101,10 @@ namespace Deck.Rules.Arcana
                         Emit(AEvent.Cursed, actor: f.Id, target: t.Id, amount: m.Amount, vfx: "voix_grippe", text: f.Name + " engourdit " + t.Name + " : " + Math.Max(1, m.Amount) + " énergie de moins au prochain tour.");
                         break;
                     }
+                case MoveOp.NumbAll:
+                    foreach (HeroUnit t in AliveHeroes.ToList()) t.EnergyNext -= Math.Max(1, m.Amount);
+                    Emit(AEvent.Cursed, actor: f.Id, amount: m.Amount, vfx: "voix_grippe", text: f.Name + " engourdit toute la table : " + Math.Max(1, m.Amount) + " énergie de moins au prochain tour.");
+                    break;
                 case MoveOp.Dissonance:
                     {
                         int cut = HalveBestMark(f, out Suit suit);

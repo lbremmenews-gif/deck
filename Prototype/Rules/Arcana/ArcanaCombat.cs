@@ -214,6 +214,7 @@ namespace Deck.Rules.Arcana
                 case MoveOp.Strengthen: return "se renforce (+" + m.Amount + ")";
                 case MoveOp.Stigma: return "va marquer " + who + " (" + m.Amount + " Stigmate" + (m.Amount > 1 ? "s" : "") + ")";
                 case MoveOp.Numb: return "va engourdir " + who + " (" + m.Amount + " énergie de moins)";
+                case MoveOp.NumbAll: return "va engourdir toute la table (" + m.Amount + " énergie de moins chacun)";
                 case MoveOp.Dissonance: return "va effacer la moitié de son Présage le plus avancé";
                 default: return "prépare quelque chose";
             }

@@ -131,6 +131,8 @@ namespace Deck.Sim
                     if (step.Length > 3 && step.StartsWith("ch") && char.IsDigit(step[2])) run.Chapter = step[2] - '0';
                     else if (step == "diable" && run.Chapter > 0) run.Chapter = 6;
                     bool final = step == "diable" && run.Possessed >= 0;
+                    if (final && Environment.GetEnvironmentVariable("FEZ") == "boss") run.Fez = run.Possessed;
+                    if (final && Environment.GetEnvironmentVariable("FEZ") == "table") run.Fez = (run.Possessed + 1) % players;
                     ArcanaCombat k = final ? run.StartFinal() : run.StartCombat(step);
                     var seen = new List<int>();
                     int guard = 0;
@@ -173,6 +175,13 @@ namespace Deck.Sim
                         {
                             ArcanaCard pick = ArcanaBot.PickReward(run.Offers(i), run.Party[i], i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
                             if (pick != null) run.Take(i, pick);
+                        }
+                        // Le Fez : une fois par partie, après le deuxième combat. FEZ=table|boss force le camp du porteur, FEZ=0 le retire.
+                        string fezMode = Environment.GetEnvironmentVariable("FEZ");
+                        if (run.Fez < 0 && run.Possessed >= 0 && fezMode != "0" && (step == "choeur" || step == "ch1_b"))
+                        {
+                            int[] loyal = Enumerable.Range(0, players).Where(i => i != run.Possessed).ToArray();
+                            run.Fez = fezMode == "boss" ? run.Possessed : fezMode == "table" ? loyal[rng.Next(loyal.Length)] : rng.Next(players);
                         }
                         // Les souvenirs interdits tombent tard : après Gabriel (partie courte) ou le boss du chapitre IV.
                         if ((step == "lune" || step == "ch4_boss") && Environment.GetEnvironmentVariable("INTERDITS") != "0")
