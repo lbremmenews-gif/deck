@@ -22,3 +22,6 @@ Le portage Unity (URP) est dans `Unity/Assets/_Project/Shaders` (`InkCommon.hlsl
 - `cards.js` dessine aussi les cartes du Paradis (`buildMonsterAtlas`) et sait **animer les quatre héros** : `buildCardAtlas(temps)` redessine chaque carte dans la pose de son action (élan, coup, effet tenu, sursaut), à 12 images par seconde, avec un trait qui « bout » sur trois variantes. La grille des effets (`index.html` sans paramètre) montre donc la carte qui prend vie en même temps que l'effet d'encre.
 - `?solo=5` : cinématique « la possession » (désignation du traître), dans le style encre et fusain de l'ange (`?solo=4`).
 - `outils/cardshot.js` : exporte les cartes en PNG.
+- `?solo=6` : le bestiaire vivant (les six cartes du Paradis clignent, battent des ailes et attaquent chacune à leur tour).
+- `?solo=7` : cinématique « l'apparition de Melchisédech » (avant le combat final) : ailes gravées, roues d'or aux yeux rouges, la carte grandit quand il ouvre les paupières, phrase à l'encre.
+- `outils/flipbooks.js` : exporte les planches d'animation des dix cartes pour Unity (`Unity/Assets/_Project/Art/Cards`).

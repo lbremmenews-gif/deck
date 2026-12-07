@@ -576,7 +576,8 @@
 
   // mono = true : les anges passent en noir et gris, seuls les yeux restent rouges.
   // time (secondes) : les cartes vivent (clignements, ailes) et attaquent chacune à leur tour.
-  window.buildMonsterAtlas = function (mono, time, canvas) {
+  // boss = true : Melchisédech ouvre les yeux à 3,3 s et les garde ouverts (cinématique d'apparition).
+  window.buildMonsterAtlas = function (mono, time, canvas, boss) {
     const list = [gabriel, wheel, seraph, cherub, melchisedech, possessed];
     const keep = [BLUE, YELLOW, FLESH];
     const atlas = canvas || document.createElement('canvas'); atlas.width = W * list.length; atlas.height = H;
@@ -584,7 +585,7 @@
     list.forEach((draw, i) => {
       if (mono && i < 4) { BLUE = '#45424d'; YELLOW = '#aaa391'; FLESH = '#d8cfba'; } else { BLUE = keep[0]; YELLOW = keep[1]; FLESH = keep[2]; }
       let P = Z;
-      if (time !== undefined && time !== null) { const t = Math.floor(((time + 4 - i * 0.6) % 4) * 12) / 12; P = poseAt(t, Math.floor(time * 5)); P.t = Math.floor(time * 12) / 12 + 0.001; P.lt = t; }
+      if (time !== undefined && time !== null) { let t = Math.floor(((time + 4 - i * 0.6) % 4) * 12) / 12; if (boss && i === 4) t = time < 2.4 ? 0 : Math.min(time - 2.4, 2.6); P = poseAt(t, Math.floor(time * 5)); P.t = Math.floor(time * 12) / 12 + 0.001; P.lt = t; }
       ctx.save(); ctx.translate(i * W, 0); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); draw(ctx, P); ctx.restore();
     });
     BLUE = keep[0]; YELLOW = keep[1]; FLESH = keep[2]; CUR = Z;
