@@ -98,9 +98,36 @@ Le même hôtel, de plus en plus haut, de plus en plus propre. La propreté n'es
 
 ## 6. Les chambres du camp
 
-### La base : les mécaniques du fil du combat, habillées
+### Le séjour, dans les règles du combat à deck
 
-Tout le monde choisit une chambre en secret, en même temps. Le registre de la Taupe affiche ensuite ce qui a été pris, sans dire par qui. Les effets et les chiffres sont dans Docs/COMBAT.md, section 8, et appartiennent au fil du combat. Voici le sens et les textes.
+État au 2026-12-07 (Docs/COMBAT.md, sections 9 et 10) : à chaque passage au Carole, trois fois par partie, tout le monde fait les quatre mêmes choses. Voici où elles se passent.
+
+| Ce qu'on fait | Où | Ce que ça veut dire |
+|---|---|---|
+| Se reposer (30 % des PV) | **La Chambre** | Un lit de Debout. On y tient à quatre. On y fait des rêves avec des genoux. |
+| Améliorer une carte | **La chaufferie** | La chaudière tourne encore, personne ne sait avec quoi. Près d'elle, un souvenir se précise. |
+| Acheter une mention | **Le Comptoir** | Le chat tient boutique derrière la vitre de la réception de nuit, avec ses bocaux. |
+| Tenir tribunal | **La salle du petit-déjeuner** | Voir ci-dessous. |
+
+### Le tribunal : la salle du petit-déjeuner
+
+Elle est dressée pour des centaines de couverts. Les quatre s'assoient au bout d'une table, toujours la même. Le café est froid depuis le Tri.
+
+**Le bulletin est la fiche de petit-déjeuner** qu'on accroche le soir à la poignée de sa porte. Sous « thé ou café », une ligne a été ajoutée à la main : « Qui ? ». On écrit un nom, ou rien. La Taupe ramasse les fiches dans le couloir avant l'aube et les compte au toucher, au creux du crayon. Elle est aveugle : elle sait combien de fois un nom a été écrit, jamais par quelle écriture. C'est pour cela que le vote est secret, et que le tribunal ne peut se tenir qu'ici.
+
+- La Taupe, en posant les fiches : « J'ai compté trois fois. Je ne sais pas lire, ça rassure tout le monde. »
+- Pas de majorité : « Pas assez de fiches pareilles. Je vous sers quand même. »
+- Possédé trouvé : elle pose une bassine. « Crachez. Pas sur la nappe. »
+- ◆ Ensuite : « Ça a filé dans le couloir. J'ai entendu une porte. Je ne dirai pas laquelle, je ne l'ai pas vue. »
+- Innocent condamné : « Je lui mets son couvert quand même. Il a une tête à avoir faim. »
+
+Les textes d'écran du tribunal sont dans LORE_TEXTES.md, section 7.
+
+### Les chambres secrètes (proposition en réserve)
+
+La version précédente des règles faisait choisir à chacun une chambre en secret. Elle n'est plus dans COMBAT.md. Je garde l'habillage ici : il redevient utile si le fil du combat veut redonner au possédé un geste à faire pendant la nuit (la Chambre 14) ou aux alliés un moyen d'enquêter (le Judas).
+
+Principe : tout le monde choisit une chambre en secret, en même temps. Le registre de la Taupe affiche ensuite ce qui a été pris, sans dire par qui.
 
 | Chambre | Effet (rappel) | Ce que ça veut dire | Ligne du registre |
 |---|---|---|---|
@@ -111,7 +138,7 @@ Tout le monde choisit une chambre en secret, en même temps. Le registre de la T
 | **Les Objets trouvés** | Le pari : une carte en plus, ou une malédiction. | Tout ce que les clients ont laissé le jour du Tri. On fouille. On trouve parfois un souvenir, parfois quelque chose qu'il valait mieux ne pas se rappeler. | « Il manque quelque chose aux Objets trouvés. » |
 | **Chambre 14** (possédé seulement) | Souiller l'hôtel. | Genèse 14 : le chapitre de Melchisédech. Sur le plan, la chambre n'existe pas. Le possédé y entre et **ouvre les rideaux**. L'hôtel est un refuge parce qu'il est invisible : il laisse entrer le regard. | « Une chambre n'a pas été faite. » |
 
-Un seul changement demandé : la chambre du pari s'appelle *L'Ascenseur* dans COMBAT.md. Je propose **Les Objets trouvés** à la place, pour la raison donnée en section 1, et parce que fouiller dans les affaires des disparus dit mieux ce qu'on y risque.
+La chambre du pari s'appelait *L'Ascenseur* dans une version précédente. Elle s'appelle ici **Les Objets trouvés**, pour la raison donnée en section 1, et parce que fouiller dans les affaires des disparus dit mieux ce qu'on y risque.
 
 **◆ Ce qu'il y a aux Objets trouvés.** Des lunettes par centaines. Des dentiers. Des appareils auditifs qui sifflent encore. Une prothèse de hanche. Des yeux de verre, dans un bol. Des enveloppes avec une dent de lait et une date. Des alliances, dans un bocal à cornichons. Et un tiroir qu'elle préfère qu'on n'ouvre pas : les stimulateurs cardiaques. Ils battent encore, pas tout à fait ensemble.
 

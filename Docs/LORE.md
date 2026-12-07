@@ -2,8 +2,8 @@
 
 > Bible du lore caché. Document d'équipe, spoilers intégraux.
 > Tout ce qui est écrit ici est vrai dans l'univers du jeu. Presque rien ne doit être dit au joueur.
-> Documents liés : [LORE_TEXTES.md](LORE_TEXTES.md) (les textes prêts à poser dans le jeu) et [CAROLE_HOTEL.md](CAROLE_HOTEL.md) (le camp).
-> Validé par Loïc le 2026-12-07 (« partons sur ça »), avec une demande : plus dérangeant, parfois très dérangeant. La réponse est la section 1 bis.
+> Documents liés : [LORE_TEXTES.md](LORE_TEXTES.md) (les textes prêts à poser dans le jeu), [LORE_CARTES.md](LORE_CARTES.md) (une phrase par carte du combat à deck) et [CAROLE_HOTEL.md](CAROLE_HOTEL.md) (le camp).
+> Validé par Loïc le 2026-12-07 (« partons sur ça »), avec une demande : plus dérangeant, parfois très dérangeant. La réponse est la section 1 bis. Le même jour, sur Melchisédech en enfant de trois ans : « fais le choix le plus dérangeant ». C'est donc l'enfant, et c'est la règle pour les arbitrages à venir, dans les limites écrites en 1 bis.
 > État au 2026-12-07 : aligné sur le bestiaire et le vocabulaire du fil du combat (le possédé, les Voix, le Colporteur) et sur la décision de Loïc de passer à un vrai deck (pioche, main, défausse). Le lore ne dépend d'aucune carte précise.
 
 ---
@@ -71,7 +71,7 @@ Loïc a validé ce canon le 2026-12-07 (« partons sur ça ») avec une demande 
 
 **8. L'œil qui suit.** Quand tombe le boss qui portait l'œil d'un héros, cet œil ne se ferme pas. Il se détache, roule, et suit son héros jusqu'à la fin de la partie, à un pas derrière, comme un chien. Il ne peut toujours pas le regarder en face. Au Carole, on peut le mettre dans un bocal, ou l'avaler.
 
-**9. Melchisédech a trois ans.** Le Deuxième Livre d'Hénoch est précis : l'enfant est sorti du corps de sa mère morte « développé comme un enfant de trois ans », s'est assis sur le lit à côté d'elle, a essuyé ses vêtements, a parlé et a béni. Il portait sur la poitrine l'insigne du sacerdoce. Sans commencement ni fin : **il n'a jamais grandi.** Le boss final est un tout petit garçon dans des habits de prêtre beaucoup trop grands, exactement comme nos héros dans leurs habits d'homme. Il a des mains couleur chair, très vieilles. Il n'a jamais dormi. Il parle comme un adulte fatigué. Il est assis à côté de quelque chose, sous un drap, qu'il n'a jamais quitté.
+**9. Melchisédech a trois ans.** Le Deuxième Livre d'Hénoch est précis : l'enfant est sorti du corps de sa mère morte « développé comme un enfant de trois ans », s'est assis sur le lit à côté d'elle, a essuyé ses vêtements, a parlé et a béni. Il portait sur la poitrine l'insigne du sacerdoce. Sans commencement ni fin : **il n'a jamais grandi.** Le boss final est un tout petit garçon dans des habits de prêtre beaucoup trop grands, exactement comme nos héros dans leurs habits d'homme. Il a des mains couleur chair, très vieilles. Il n'a jamais dormi. Il parle comme un adulte fatigué. Il est assis à côté de quelque chose, sous un drap, qu'il n'a jamais quitté. *Confirmé par Loïc le 2026-12-07 (« fais le choix le plus dérangeant »).*
 
 **10. Il s'excuse auprès du pain.** Chaque soir il dit le bénédicité, coupe une tranche, et lui demande pardon par son nom. Il connaît tous les noms. C'est pour ça que c'est long.
 
@@ -262,7 +262,7 @@ Il n'est pas cruel. Il est scrupuleux. C'est pire.
 
 **Son arcane.** Le XIII. Dans le Tarot de Marseille, c'est la seule lame sans nom : un squelette avec une faux, dans un champ. Le faucheur de la Moisson, sans nom parce que son nom ne tient pas sur le papier. Symétrie avec le Rat : le Mat est la seule lame sans numéro, le XIII est la seule lame sans nom.
 
-**Ses mains** sont la seule chose couleur chair de tout le jeu (voir section 10). Ce sont de petites mains, et elles sont très vieilles.
+**Sa peau.** Il est le seul personnage entièrement couleur chair, visage et mains (section 10, indice 2). Ce sont de petites mains, et elles sont très vieilles.
 
 **On ne le frappe pas.** Un jeu où quatre bêtes rouent de coups un petit garçon serait une faute de goût, et ce serait faux : il n'a pas de fin de vie. Le combat final se livre contre ses vêtements, immenses, qui se battent tout seuls, et contre ce qu'il bénit. Lui reste assis à table, au fond, et coupe le pain. Sa barre de vie est celle de sa patience.
 
@@ -323,19 +323,28 @@ Aucune règle ne change. Chacune reçoit un sens.
 | Pioche, main, défausse | Ce dont on pourrait se souvenir, ce dont on se souvient, ce qu'on a reperdu. |
 | L'énergie | Le souffle (Ecclésiaste 3:19). |
 | Cartes gagnées après un combat | Des souvenirs tombés des yeux qui se ferment. |
-| Greffes du Colporteur | Des lignes rajoutées en marge du registre (Romains 11:23). Les pièges sont de vrais souvenirs aussi : simplement de mauvais souvenirs. |
+| Mentions du Colporteur (Vive, Lourde, Veilleuse, Marquée, Vorace, Brouillonne) | Des lignes rajoutées en marge du registre (Romains 11:23), avec le morceau de corps qui a commis la faute. Les deux louches sont de vraies fautes aussi, simplement moins avouables. |
+| Cartes louches | Des souvenirs vus d'en haut. Ce n'est pas la bête qui se rappelle : c'est son œil, là-haut, qui la regardait faire. Leurs textes sont les seuls écrits de ce point de vue. |
+| Cartes d'Accord | Des souvenirs à plusieurs. Les seuls où il y a un « vous ». |
+| Armure | Ce qu'on s'est mis sur le dos pour ne plus rien sentir. |
+| Mue (une carte brûlée pour le combat) | Un souvenir qu'on lâche pour avancer. Le Serpent en fait un métier : il sait qu'on se retrouve mieux avec moins. |
+| Veille (une carte gardée qui grandit) | Ce à quoi on pense trop longtemps. |
+| Babioles du Rat | Ce qu'on ramasse par terre depuis le Tri : boutons, alliances, lacets. Il ne manque jamais de munitions. |
+| Gage | Au jeu des gages, qui perd laisse un objet. Quand l'ange a laissé plus qu'il ne lui reste, il n'y a plus d'ange. |
 | Les quatre Présages (Épée, Bâton, Coupe, Denier) | Les quatre objets de la table du Bateleur : payer par le sang, le feu, l'aveu ou la dette. |
 | Grand Arcane | Le rôle entièrement endossé. Pendant un instant, la silhouette manquante de la carte réapparaît. |
 | Tirage du possédé | Le sort jeté sur les boucs (Lévitique 16:8). |
 | Les Voix du possédé | La seule voix qui parle encore au Paradis. Les anges l'écoutent : il est de la maison. |
 | Parjure, Stigmate, Engourdissement | Mentir sous serment, marquer, endormir : les gestes d'un tribunal qui veut un coupable. |
-| Malédictions | Les symptômes de l'humanité qui revient : douter, se sentir coupable, chercher ses mots. |
+| Malédictions (Stigmate, Membre fantôme, Opprobre) | Les symptômes de l'humanité qui revient : porter une marque, sentir une main qu'on n'a plus, avoir honte. |
 | Voix sans Bouche | Les possédés d'avant. |
 | Jauge de corruption | La Dîme. Dix crans. À l'écran : une paupière qui s'ouvre. |
 | Le camp | Le Carole Hotel, seul endroit que le Ciel ne peut pas regarder. D'où les choix secrets. |
 | Un indice coûte toujours quelque chose | Depuis Genèse 3, savoir se paie. |
 | Les votes pendant les événements | Un entraînement. Melchisédech veut des jurés exercés. Chaque petit vote prépare le grand. |
-| Le vote de fin de chapitre | Le bouc émissaire. « De la mesure dont vous mesurez. » |
+| Le tribunal, à chaque passage au Carole | Le bouc émissaire. « De la mesure dont vous mesurez. » Il se tient à l'hôtel parce que c'est le seul endroit où le Ciel ne voit pas qui vote. |
+| Possédé démasqué : il est délivré, et un autre le devient | Le sacerdoce « n'est pas transmissible » (Hébreux 7:24). Melchisédech essaie quand même, d'une bouche à l'autre. Ce que le délivré recrache, quelqu'un d'autre l'avale. |
+| Innocent condamné : l'Opprobre, et la Dîme monte de 2 | Le second bouc, chassé au désert, emporte « toutes leurs iniquités » (Lévitique 16:22). Il n'avait rien fait : c'est le principe. |
 | Le repenti | Ce qui n'était prévu nulle part. |
 | Mini-jeux (Conciliabule, Interrogatoire, Messager) | L'audience : témoins, prévenu, messager. « Ange » veut dire messager. |
 | Héros relevé à 1 PV après un combat | Il reste toujours un reste. |
@@ -404,7 +413,7 @@ Ils mangent. L'un des quatre mord sur quelque chose de dur et le recrache dans s
 
 Première lecture : un festin de victoire, les animaux ont eu leur pain. Générique.
 
-Seconde lecture, pour qui sait : ils viennent de manger le grain du Grenier. *Alliance* veut dire deux choses en français, et le jeu vient de montrer les deux : la promesse faite après le Déluge, et la bague de quelqu'un. Leurs moitiés se rejoignent. Pendant une demi-seconde, la couleur chair apparaît pour l'unique fois du jeu : des silhouettes se redressent. « La raison me revint » (Daniel 4:34).
+Seconde lecture, pour qui sait : ils viennent de manger le grain du Grenier. *Alliance* veut dire deux choses en français, et le jeu vient de montrer les deux : la promesse faite après le Déluge, et la bague de quelqu'un. Leurs moitiés se rejoignent. Pendant une demi-seconde, la couleur chair, qui n'existait que par plaques, gagne les quatre silhouettes entières : elles se redressent. « La raison me revint » (Daniel 4:34).
 
 Puis tous les yeux du Paradis, qui regardaient à côté depuis le début, se tournent vers eux d'un seul coup. Ils sont de nouveau entiers. Donc de nouveau visibles. Donc de nouveau à trier.
 
@@ -455,11 +464,11 @@ Toute l'équipe tombe. « Ils sont retournés dans la marge. Il reste toujours u
 Du moins cher au plus cher. Tous fonctionnent avec la direction artistique minimaliste des maquettes que Loïc a validée : ce sont des règles de couleur, de regard et de texte, pas des illustrations en plus.
 
 1. **Les vêtements trop grands.** Chaque héros porte une pièce de taille humaine.
-2. **La couleur chair n'existe pas.** La palette traditionnelle du Tarot de Marseille comporte une couleur chair. La nôtre la retire. Là où elle devrait être, on laisse le papier nu. Deux exceptions : les mains de Melchisédech, et une demi-seconde de la fin I.
-3. **La couleur est ce qui reste de l'arc.** Les héros, leurs cartes et le Carole ont les aplats du vieux Tarot. Les anges et le Paradis sont en noir, blanc et gris. Bonus : c'est très lisible en combat.
+2. **La couleur chair marque ce qui est de l'homme.** La palette validée garde la couleur chair du vieux Tarot. Règle : on ne la pose jamais sur un décor ni sur un objet, seulement à trois endroits. Par plaques sur les Restes, là où la planche en met déjà (le pelage du Rat, celui du Hibou) : ce qui dépasse encore de la personne. Suggestion pour les deux autres : la mue du Serpent, l'intérieur de la bouche du Crapaud. Sur les mains des anges : « Ils avaient des mains d'homme sous les ailes » (Ézéchiel 1:8). Le jeu prend le verset au pied de la lettre : c'est avec ces mains-là qu'on a déchiré selon les pointillés. Et sur Melchisédech, le seul qui en soit entièrement fait. À la fin I, pendant une demi-seconde, elle gagne les quatre silhouettes entières.
+3. **Tout le monde est de la même encre.** Les anges sont peints avec les aplats des héros : même vermillon, même cobalt, même ocre. Ce n'est pas une facilité, c'est un aveu : les yeux qu'ils portent et les bêtes d'en bas sortent des mêmes personnes. Deux règles en découlent. L'iris de l'œil qui appartient à un héros a la couleur dominante de sa carte. Et le seul endroit sans couleur est le haut de la page (indice 10). *Une première version de ce document demandait des anges en noir et gris et aucune couleur chair. Elle est retirée : Loïc a validé la planche en couleur.*
 4. **Les yeux regardent à côté.** Sauf un par héros.
 5. **Le nom qui change d'orthographe.** Quatre graphies en rotation.
-6. **La marge rouge.** La carte du chapitre est une feuille lignée. Le trait de marge est le seul rouge du décor, avec la ficelle du Complotiste.
+6. **La marge rouge.** La carte du chapitre est une feuille lignée. Le trait de marge est du même rouge que la ficelle du Complotiste et que l'œil de Melchisédech (indice 23). Trois choses rouges, une seule main.
 7. **Les visages grattés.** Toutes les pièces, toutes les statues, tous les portraits ont le visage gommé.
 8. **Les repentirs du dessin.** Sous l'animal de chaque carte de héros, on devine au fusain mal effacé une silhouette plus grande. En peinture, cette trace d'un premier dessin s'appelle un *repentir*.
 9. **Le Vivant à trois faces et une tache.**
@@ -476,6 +485,7 @@ Du moins cher au plus cher. Tous fonctionnent avec la direction artistique minim
 20. **L'œil qui roule** derrière son héros après la mort du boss qui le portait.
 21. **La seconde bouche** du possédé, visible sur son seul écran.
 22. **Le drap** à côté de Melchisédech.
+23. **L'œil à la place du chiffre.** Déjà dans les cartes dessinées : celle de Melchisédech ne porte pas de numéro mais un œil rouge à pupille fendue, paupière close au repos. Sa lame est le XIII, la seule sans nom : la sienne n'a ni chiffre lisible ni nom fixe. L'œil ne s'ouvre qu'avec la Dîme.
 
 ---
 
@@ -527,7 +537,7 @@ Même entre nous, ces questions restent ouvertes. Le jeu fournit des éléments 
 
 ## 14. Sources
 
-**Vérifié mot pour mot le 2026-12-07 sur le texte Segond 1910 :** Genèse 6:6-7 ; 9:5 ; 9:10-11 ; 9:13 ; 14:9 ; 14:18-20. Lévitique 11:16-17 ; 11:29-30 ; 11:42 ; 16:8 ; 16:10 ; 16:22. Psaume 110:1 ; 110:4. Ésaïe 6:2 ; 6:6-7. Ézéchiel 1:10 ; 1:18 ; 10:12 ; 10:14. Daniel 4:16-17 ; 4:34. Habacuc 1:13. Matthieu 7:1-2 ; 13:30 ; 13:39. Romains 11:23. Hébreux 5:1 ; 5:6 ; 7:1-3 ; 7:7 ; 7:23-25. Apocalypse 4:6-8 ; 8:1 ; 14:15 ; 14:19-20.
+**Vérifié mot pour mot le 2026-12-07 sur le texte Segond 1910 :** Genèse 6:6-7 ; 9:5 ; 9:10-11 ; 9:13 ; 14:9 ; 14:18-20. Lévitique 11:16-17 ; 11:29-30 ; 11:42 ; 16:8 ; 16:10 ; 16:22. Psaume 110:1 ; 110:4. Ésaïe 6:2 ; 6:6-7. Ézéchiel 1:8 ; 1:10 ; 1:18 ; 10:12 ; 10:14. Daniel 4:16-17 ; 4:34. Habacuc 1:13. Matthieu 7:1-2 ; 13:30 ; 13:39. Romains 11:23. Hébreux 5:1 ; 5:6 ; 7:1-3 ; 7:7 ; 7:23-25. Apocalypse 4:6-8 ; 8:1 ; 14:15 ; 14:19-20.
 
 **Cité de mémoire, à recoller sur le texte avant intégration :** Genèse 1:7 ; 1:16 ; 5:1 ; 28:17. Exode 32:32. Ecclésiaste 3:19. Daniel 5:27. Hébreux 4:9. Luc 1:30. Apocalypse 20:12. Les vers de La Fontaine.
 

@@ -2,7 +2,7 @@
 
 > La distillation de [LORE.md](LORE.md) : des textes prêts à poser dans le jeu.
 > Les textes du camp sont dans [CAROLE_HOTEL.md](CAROLE_HOTEL.md).
-> État au 2026-12-07 : Loïc a demandé un combat avec un vrai deck (pioche, main, défausse), donc la liste des cartes va changer. Les textes de cartes ci-dessous sont écrits sur les cartes de la PR 3 (identifiants de `ArcanaContent.cs`, entre accents graves) et servent de modèles : les noms bougeront, le moule reste. Une réserve de souvenirs sans carte attitrée est fournie pour les nouvelles cartes.
+> État au 2026-12-07 : le combat est passé à un vrai deck (pioche, main, défausse). Les textes des 112 cartes, des mentions et des malédictions sont dans [LORE_CARTES.md](LORE_CARTES.md), écrits sur la liste de `Docs/COMBAT.md`.
 
 ## Règles d'écriture
 
@@ -50,6 +50,26 @@ Aux alliés :
 > Le sort est tombé sur un autre.
 > Tu ne sais pas lequel. Lui, si.
 
+### Cartons des cinématiques (capitales, 45 caractères au plus)
+
+**La possession**, jouée en début de partie pour tout le monde. Trois cartons de chaque côté, même durée, pour que rien ne distingue l'écran du possédé vu de loin.
+
+| | Carton 1 | Carton 2 | Carton 3 |
+|---|---|---|---|
+| Au possédé | LE SORT EST TOMBÉ SUR TOI | OUVRE LA BOUCHE | TU ES PRÊTRE POUR TOUJOURS |
+| Aux autres | LE SORT EST TOMBÉ SUR UN AUTRE | TU NE SAIS PAS LEQUEL | LUI, SI |
+
+**L'apparition de Melchisédech.** Quatre cartons.
+
+| Carton | Ce qu'on voit |
+|---|---|
+| SANS PÈRE | Une table immense. Au bout, des vêtements de prêtre trop grands, posés sur une chaise. |
+| SANS MÈRE | ◆◆ Le plan glisse sur le côté et tient deux secondes : un lit, un drap, une forme dessous. Rien d'autre. |
+| SANS COMMENCEMENT NI FIN | Retour à la chaise. Dans les vêtements, quelque chose de très petit relève la tête. Paupières closes. |
+| J'AI FAIT APPORTER DU PAIN | Il ouvre les yeux. Il n'en a que deux. Il vous regarde en face. |
+
+Les trois premiers cartons sont la formule officielle (Hébreux 7:3). Le deuxième ment, et l'image le montre sans le dire. On ne voit jamais l'enfant souffrir, et on ne voit jamais ce qu'il y a sous le drap.
+
 ### Phrases d'attente (écrans de chargement, une au hasard)
 
 - N'ayez pas peur.
@@ -78,112 +98,15 @@ Aux alliés :
 
 ## 2. Cartes de départ : les gestes
 
-### Crapaud · VII · Le Chariot
-
-| Carte | Texte d'ambiance |
-|---|---|
-| `langue` Coup de Langue | Le geste est plus vieux que la langue. |
-| `peau` Peau de Pierre | Tu ne sais plus ce que tu gardais. Tu gardes quand même. |
-| `ecrasement` Écrasement | La grenouille voulait être aussi grosse que le bœuf. Personne ne dit ce que voulait le bœuf. |
-| `chariot` VII · Le Chariot | Le siège était vide. Tu es monté. Les roues ont des yeux, c'est pratique. |
-
-### Rat · 0 · Le Mat
-
-| Carte | Texte d'ambiance |
-|---|---|
-| `pickpocket` Pickpocket | Tu prends. Ensuite seulement, tu te demandes à qui. |
-| `bonneteau` Bonneteau | La bille est sous le gobelet du milieu. Elle n'est sous aucun gobelet. Avant, il y avait un public. |
-| `fausse_piece` Fausse Pièce | Côté pile : un visage gratté. Côté face : pareil. |
-| `mat` 0 · Le Mat | Sur la carte, il y avait quelqu'un, et une bête qui lui mordait la jambe. Il reste la bête. |
-
-### Hibou · V · Le Pape
-
-| Carte | Texte d'ambiance |
-|---|---|
-| `hululement` Hululement | Deux notes. Dans le temps, il y avait des paroles. |
-| `confession` Confession | Tu écoutes. C'est tout ce que tu sais encore faire, et ça suffit à les abîmer. |
-| `absolution` Absolution | Tu ne te rappelles plus la formule. Tu fais le geste. Ça marche quand même, ce qui pose des questions. |
-| `pape` V · Le Pape | Devant le trône, deux robes à genoux, vides. Tu les bénis par habitude. |
-
-### Serpent · I · Le Bateleur
-
-| Carte | Texte d'ambiance |
-|---|---|
-| `crachat` Crachat de Braise | Une braise prise sur l'autel. Sans les pincettes. |
-| `mue` Mue de Fumée | Tu laisses ta peau derrière toi. Elle a cinq doigts à chaque manche. Tu ne te retournes pas. |
-| `regard` Regard Hypnotique | Choisis-en une. N'importe laquelle. C'est comme ça que tout a commencé. |
-| `bateleur` I · Le Bateleur | Sur la table : une coupe, une lame, un bâton, des pièces. Tout est là. Il manque les mains. |
+Tous les textes de cartes sont dans [LORE_CARTES.md](LORE_CARTES.md) : une phrase pour chacune des 112 cartes du combat à deck.
 
 ---
 
 ## 3. Cartes gagnées : les souvenirs
 
+Voir [LORE_CARTES.md](LORE_CARTES.md), y compris les souvenirs louches (les seuls écrits « vus d'en haut »), les cartes d'Accord et les quatre souvenirs interdits avec un effet proposé.
+
 En tête de chaque carte gagnée, la mention *Souvenir*. Quand on en ramasse une : « Quelque chose te revient. Ce n'est pas à toi. Si. »
-
-### Sur les cartes de la PR 3
-
-| Carte | Texte d'ambiance |
-|---|---|
-| `enclume` L'Enclume | On tapait là-dessus tous les matins. Tu ne sais pas pourquoi tu le sais. |
-| `gobeur` Gobe-Tout | Une table, un dimanche, une voix : « Finis ton assiette. » Tu finis. |
-| `rempart` Rempart de Vase | Un mur de sacs de sable. Tu te tenais du bon côté. Tu ne sais plus lequel c'était. |
-| `usurier` L'Usurier | Un carnet avec des noms et des chiffres. Les noms sont barrés. Les chiffres, non. |
-| `grelots` Grelots | Ça tintait quand tu tombais. Ils riaient. Tu tombais exprès. |
-| `poche_percee` Poche Percée | Tout ce que tu as eu est passé par ce trou. Tu l'avais recousu une fois, pour quelqu'un. |
-| `calice_plein` Calice Plein | Tu le levais à deux mains. Il y avait une phrase à dire. Elle commençait par « Ceci ». |
-| `matines` Matines | Se lever avant le jour pour parler à quelqu'un qui ne répond pas. Tu étais doué pour ça. Tu l'es toujours. |
-| `encensoir` Encensoir | La fumée montait. On t'avait dit que c'était bon signe. |
-| `brasier` Brasier | Une salle, des chaises, quelqu'un au premier rang qui n'applaudit pas. Tu as mis le feu au rideau, pour voir. |
-| `constriction` Constriction | Le numéro de la malle. On t'enfermait, tu ressortais. Cette fois, tu n'es pas ressorti du bon côté. |
-| `alambic` Alambic | Tu cherchais comment changer une chose en une autre. Félicitations. |
-
-### Réserve : vingt souvenirs sans carte attitrée
-
-À poser sur les nouvelles cartes du deck, classe par classe. Mis bout à bout, ceux d'une classe dessinent une vie. Jamais dans l'ordre.
-
-**Crapaud** (quelqu'un qui montait la garde)
-
-- Une guérite. Il pleut. On t'a dit de ne laisser passer personne. Personne n'est venu. Tu es resté.
-- Une paire de bottes, cirées la veille de quelque chose d'important.
-- Un sifflet. Trois coups : danger. Tu ne sais plus ce que voulait dire un seul.
-- Une médaille dans un tiroir. Tu ne la portais pas. Tu savais ce qu'elle avait coûté.
-- On t'appelait « chef ». Quelqu'un d'autre t'appelait autrement, plus doucement.
-
-**Rat** (quelqu'un qui faisait rire pour manger)
-
-- Un chapeau à l'envers sur le trottoir. Tu remerciais même quand c'était un bouton.
-- Une blague que tu gardais pour les jours difficiles. Elle a beaucoup servi.
-- Une ardoise chez l'épicier. Il ne t'a jamais réclamé le total. Tu ne le lui as jamais pardonné.
-- Un enfant qui riait trop fort au premier rang. Tu jouais pour lui. Les autres payaient.
-- Une chambre d'hôtel louée au mois. Un mur entier de papiers punaisés. Tu cherchais quelque chose.
-
-**Hibou** (quelqu'un qui veillait sur les autres)
-
-- Une clé d'église, lourde et froide. Tu ouvrais avant tout le monde. Il n'y avait personne à qui ouvrir.
-- Tu savais des noms par centaines : les vivants, les morts, les dates. Maintenant tu sais « hou ».
-- Une main qu'on serre au bord d'un lit. Tu disais que ça irait. Tu ne mentais pas : tu espérais à voix haute.
-- Un petit rideau, une grille, une voix qui chuchote de l'autre côté. Tu gardais tout. Tu gardes encore, mais tu ne sais plus quoi.
-- Un doute, un soir, à genoux. Tu t'es relevé avec. Tu as continué. C'était peut-être ça, le métier.
-
-**Serpent** (quelqu'un qui faisait des tours)
-
-
-- Un jeu de cartes usé. La dame de cœur était cornée. Tu disais que c'était de la magie.
-- Une assistante sciée en deux tous les soirs à neuf heures. Elle se relevait entière. C'était ça, le tour.
-- Des gants blancs. Rien dans les mains, rien dans les manches.
-- Un vieux livre acheté trop cher. Il était faux. Tu en as tiré quelque chose de vrai.
-- Un lapin dans un chapeau. Tu t'es toujours demandé ce qu'il en pensait. Maintenant tu sais.
-
-### ◆◆ Les quatre souvenirs interdits
-
-Un par héros, le dernier, le pire. Il tombe une seule fois, tard, du boss qui porte l'œil de ce héros. La carte est très forte. Son texte ne s'affiche qu'à celui qui la reçoit.
-
-| Héros | Texte |
-|---|---|
-| Crapaud | Tu gardais une porte. Derrière, on frappait. On t'avait dit de ne pas ouvrir. Tu n'as pas ouvert. Tu es un très bon garde. |
-| Rat | Il riait trop fort, au premier rang. Ce jour-là, tu lui tenais la main. Ensuite tu tenais une moufle. Tu la tiens encore. |
-| Hibou | Tu as senti que ça venait. Tu as sonné la cloche. Ils sont tous venus. Ça a été plus simple pour tout le monde. |
-| Serpent | À neuf heures, tu l'as sciée en deux, comme tous les soirs. Elle ne s'est pas relevée. Dans la salle non plus, personne. Tu as salué quand même. |
 
 ---
 
@@ -208,11 +131,13 @@ Le Colporteur est un chat, le seul animal du jeu qui n'ait jamais été humain (
 - Au Hibou : « Non, je ne dirai pas si les oiseaux sont des caméras. »
 - Au possédé, en privé : « Vous, je ne vous ai pas vu. Je ne vois jamais ceux de la maison. ◆ Vous avez quelque chose au coin de la bouche. »
 
-### Textes des greffes
+### Les mentions, et les bocaux en vitrine
 
-Chaque greffe est un bocal et une mention de dossier. Les greffes pièges gardent exactement le même ton : rien ne doit les distinguer. Écrites sur les greffes de la PR 3 ; le moule vaut pour les suivantes.
+Les six mentions du combat à deck (Vive, Lourde, Veilleuse, Marquée, Vorace, Brouillonne) ont leur bocal et leur ligne de dossier dans [LORE_CARTES.md](LORE_CARTES.md).
 
-| Greffe | Dans le bocal | Mention au dossier |
+Les seize bocaux ci-dessous avaient été écrits pour l'ancien système. Ils restent comme décor : ce sont les étagères du Colporteur, avec leurs étiquettes, que le joueur peut lire sans pouvoir les acheter.
+
+| Ancienne greffe | Dans le bocal | Étiquette |
 |---|---|---|
 | `g_aiguise` Aiguisé | Un pouce, calleux. | A toujours préféré le tranchant. |
 | `g_tambour` Tambour de guerre | Une paire de tympans. | Les autres marchaient à son pas. Il n'entendait pas ce qu'ils disaient. |
@@ -339,19 +264,7 @@ Pour tous, l'effet s'affiche sans auteur. Proposition de formule : « Une voix d
 
 ### Malédictions
 
-| Carte | Texte d'ambiance |
-|---|---|
-| `doute` Doute | Ça ne t'arrivait pas, quand tu étais simple. |
-| `lourdeur` Lourdeur | Quelque chose pèse, et ce n'est pas le casque. Ça a un vieux nom. Tu l'as sur le bout de la langue. |
-| `begaiement` Bégaiement | Un mot veut sortir. Tu n'as pas la bouche pour. |
-
-Trois malédictions proposées, dans le même esprit :
-
-| Carte | Texte d'ambiance |
-|---|---|
-| ◆ Membre fantôme | Tu as tendu la main. Tu n'as pas de main. Tu l'as sentie quand même se refermer sur quelque chose. |
-| ◆ Prénom | Quelqu'un t'a appelé. Tu t'es retourné. Tu ne sais pas pourquoi tu t'es retourné sur ce mot-là. |
-| ◆◆ Dent de lait | Elle est dans une enveloppe, avec une date. Ce n'est pas ton écriture. C'est ta dent. |
+Les textes des trois malédictions du combat (Stigmate, Parasite rebaptisé « Membre fantôme », Opprobre) et les deux habillages en réserve (Prénom, Dent de lait) sont dans [LORE_CARTES.md](LORE_CARTES.md).
 
 ### La Dîme (jauge de corruption, dix crans, une paupière qui s'ouvre)
 
@@ -365,14 +278,44 @@ Trois malédictions proposées, dans le même esprit :
 
 ---
 
-## 7. Le vote
+## 7. Le tribunal
 
-- En-tête de l'écran de vote : **« De la mesure dont vous mesurez. »**
-- Possédé démasqué à l'unanimité : « Le sort est levé. Il s'est repenti. Là-haut, personne n'avait prévu ça. »
-- Aussitôt après : « Le sort retombe. »
-- Un innocent désigné : « Vous avez chassé un innocent au désert. Il reviendra. Pas content. »
-- Pas d'unanimité : « Deux voix ne font pas un jugement. Elles font un soupçon. »
-- Personne n'est désigné : « Vous n'avez jugé personne. C'est noté en votre faveur. C'est noté aussi dans l'autre colonne. »
+Il se tient à chaque passage au Carole Hotel, dans la salle du petit-déjeuner (règles : `Docs/COMBAT.md`, section 9 ; mise en scène et répliques de la Taupe : CAROLE_HOTEL.md, section 6). Vote secret, majorité stricte. Le bulletin est la fiche de petit-déjeuner accrochée à la poignée de la porte.
+
+- En-tête de l'écran : **« De la mesure dont vous mesurez. »**
+- Sur la fiche, sous « thé ou café » : « Qui ? »
+- Sous l'en-tête, en petit : « Écrivez un nom, ou rien. Ici, personne ne voit qui écrit. »
+- Dépouillement : « La Taupe a compté. Elle n'a pas pu lire les écritures. »
+- Pas de majorité : « Deux voix ne font pas un jugement. Elles font un soupçon. »
+- Personne n'a écrit de nom : « Vous n'avez jugé personne. C'est noté en votre faveur. C'est noté aussi dans l'autre colonne. »
+
+**Le possédé est trouvé.** Pour tous :
+
+> Le sort est levé.
+> Il est délivré. Il tousse. Quelque chose est sorti.
+> ◆ Ça a roulé sous une porte. Vous n'avez pas vu laquelle.
+> La Dîme recule d'un cran. Reposez-vous.
+
+Au délivré, en privé : « C'est parti. Tu as de nouveau faim, comme les autres. C'est bon signe. »
+
+Au nouveau possédé, en privé, sur la même durée d'écran que pour les autres :
+
+> Le sort est retombé.
+> Sur toi, cette fois.
+> Ouvre la bouche.
+> ◆ C'est encore tiède. Ça sort de quelqu'un que tu connais.
+
+Aux deux autres, en privé : « Le sort est retombé. Pas sur toi. Pas sur celui qui tousse. »
+
+**Un innocent est condamné.** Pour tous :
+
+> Vous avez chassé un innocent au désert.
+> Il reviendra. Pas content.
+> La Dîme monte de deux crans.
+
+À l'innocent, en privé, avec la carte Opprobre : « Ils ont voté. Ce n'était pas toi. Ça ne s'en va pas pour autant. »
+
+Au possédé, en privé : « Tu n'as rien eu à faire. Ils jugent très bien tout seuls. »
 
 ---
 
@@ -431,9 +374,9 @@ Les effets sont exprimés avec ceux du moteur des événements (soin, perte de P
 
 **6. Le Pendu** · vote à patte levée
 *Quelqu'un est pendu par un pied à un clou du ciel. Il dit qu'il a tout vu, et qu'il peut le répéter, mais que ça pèse.*
-- L'écouter : il annonce combien de Voix ont été lancées au dernier combat. Tout le monde reçoit la malédiction Lourdeur. « Il parle. C'est écrit à l'envers. Vous comprenez quand même. »
+- L'écouter : il annonce combien de Voix ont été lancées au dernier combat. Tout le monde reçoit la malédiction Prénom. « Il parle. C'est écrit à l'envers. Vous comprenez quand même. »
 - Le laisser se balancer : rien. « Il continue de se balancer. Il continue de savoir. »
-- Pourquoi public : refuser d'écouter un témoin, ça se remarque. Le texte actuel de cet événement dit « Un homme » : mot interdit, à corriger.
+- Pourquoi public : refuser d'écouter un témoin, ça se remarque. Le mot interdit de l'ancien texte est corrigé côté prototype (« Un pendu, la tête en bas »).
 
 **7. Le Champ** · bulletin secret, avec un bulletin en plus pour le possédé
 *Du blé mûr à perte de vue. Personne ne l'a coupé. Au milieu, des habits tiennent debout tout seuls, les bras en croix. Ce ne sont pas des épouvantails : il n'y a rien à épouvanter.*
@@ -456,7 +399,7 @@ Les effets sont exprimés avec ceux du moteur des événements (soin, perte de P
 
 **10. Les Chaussures** · vote à patte levée
 *Des centaines de paires de chaussures, alignées, pointes tournées dans la même direction : celle où vous allez. Elles ont l'air d'attendre qu'on revienne les chercher.*
-- Les essayer : pour chaque joueur, 60 % de chances de gagner 6 PV max, sinon la malédiction Lourdeur. « Trop grandes. Presque à votre taille, dans une autre vie. »
+- Les essayer : pour chaque joueur, 60 % de chances de gagner 6 PV max, sinon la malédiction Prénom. « Trop grandes. Presque à votre taille, dans une autre vie. »
 - Les ranger par pointure : tout le monde récupère 8 PV. « Vous ne savez pas pourquoi ça vous calme. »
 - Pourquoi public : un pari raisonnable. On discute, on se souvient de qui a insisté.
 
@@ -482,7 +425,7 @@ Les effets sont exprimés avec ceux du moteur des événements (soin, perte de P
 **14. ◆ La Marelle** · vote à patte levée
 *Une marelle à la craie, sur le chemin. Elle va de TERRE à CIEL. Sur la case 7, deux petites chaussures, bien rangées, pointes vers le haut. La craie est restée par terre.*
 - Sauter jusqu'au bout : tout le monde gagne 4 PV max. « À cloche-pied, sur quatre pattes, sur le ventre. Vous arrivez à CIEL. Ça ne fait rien de spécial. »
-- L'effacer : tout le monde récupère 10 PV et reçoit la malédiction Lourdeur. « C'est plus facile de passer. Vous avez de la craie sous les pattes pendant longtemps. »
+- L'effacer : tout le monde récupère 10 PV et reçoit la malédiction Prénom. « C'est plus facile de passer. Vous avez de la craie sous les pattes pendant longtemps. »
 - La contourner : rien. « Personne ne dit pourquoi. »
 - Pourquoi public : personne ne veut être celui qui a proposé d'effacer. Le possédé doit trouver une bonne raison.
 
