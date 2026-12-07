@@ -16,6 +16,9 @@ namespace Deck.UI
         public Texture2D rat, crapaud, hibou, serpent;
         public Texture2D gabriel, roue, seraphin, cherubin, melchisedech, possede;
 
+        [Tooltip("Entracte entre les combats : matériau Deck/AngelEyes (l'ange aux yeux).")]
+        public Material angel;
+
         [Tooltip("Cinématique de la possession : matériau Deck/Possession (planche des héros), phrases du traître et des loyaux.")]
         public Material possession;
         public Texture2D possessionTextTraitor, possessionTextLoyal;

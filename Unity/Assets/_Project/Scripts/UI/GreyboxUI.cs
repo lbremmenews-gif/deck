@@ -177,6 +177,13 @@ namespace Deck.UI
                 _combat.Render(view, _log, _seats, fresh, Application.isPlaying);
                 DrawOverlay();
                 MaybeStartCinematic();
+                string prevPhase = _lastPhase;
+                int prevSeat = _lastPhaseSeat;
+                _lastPhase = view != null ? view.phase : null;
+                _lastPhaseSeat = s0;
+                if (Application.isPlaying && view != null && !view.over && view.phase == "Combat" && prevPhase != null && prevPhase != "Combat"
+                    && prevSeat == s0 && !CinematicPlaying && _entracte == null)
+                    PlayEntracte(view);
                 _lastLogSeat = s0;
                 _lastLogCount = _log.Count;
                 return;
@@ -256,6 +263,7 @@ namespace Deck.UI
         {
             TickAnimations();
             TickCinematic();
+            if (_combat != null) _combat.InputBlocked = CinematicPlaying || _entracte != null;
         }
 
         private Material AnimMaterial(string key, Texture2D flip)
@@ -413,6 +421,9 @@ namespace Deck.UI
         {
             StopCinematic(false);
             _cinema = CinemaState.NotPlayed;
+            if (_entracte != null) _entracte.Skip();
+            _entracte = null;
+            _lastPhase = null;
             _revealSeen.Clear();
             _lastLogCount = -1;
         }
@@ -487,6 +498,28 @@ namespace Deck.UI
             var touch = UnityEngine.InputSystem.Touchscreen.current;
             if (touch != null && touch.primaryTouch.press.wasPressedThisFrame) skip = true;
             if (skip) _cinemaPlayer.Stop();
+        }
+
+        // ------------------------------------------------------------ entracte entre les combats (l'ange aux yeux)
+
+        private EntracteCinematic _entracte;
+        private string _lastPhase;
+        private int _lastPhaseSeat = -1;
+
+        /// <summary>L'entracte de l'ange aux yeux est à l'écran.</summary>
+        public bool EntractePlaying => _entracte != null;
+        public EntracteCinematic Entracte => _entracte;
+
+        /// <summary>Avant chaque nouveau combat : l'ange aux yeux s'ouvre sur le papier, puis le nom des adversaires s'écrit à l'encre.</summary>
+        public void PlayEntracte(PlayerView v)
+        {
+            if (_cinemaLayer == null || _art == null || _art.angel == null) return;
+            string over = v.chapter > 0 ? "CHAPITRE " + v.chapter + (string.IsNullOrEmpty(v.chapterName) ? "" : "  ·  " + v.chapterName.ToUpperInvariant()) : "";
+            string title = string.Join("  ·  ", v.monsters.Select(m => (m.name ?? "").ToUpperInvariant()));
+            _entracte = EntracteCinematic.Create(_cinemaLayer, _art, over, title);
+            EntracteCinematic mine = _entracte;
+            _entracte.Finished += () => { if (_entracte == mine) _entracte = null; Debug.Log("[ENTRACTE] fin"); };
+            Debug.Log("[ENTRACTE] début : " + title);
         }
 
         /// <summary>Passe la cinématique (comme un clic du joueur).</summary>

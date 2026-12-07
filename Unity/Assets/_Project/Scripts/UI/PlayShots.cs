@@ -10,7 +10,7 @@ namespace Deck.UI
     /// Vérification en Play de l'écran de combat : avec « -deck-shots dossier », le jeu joue une courte séquence réelle
     /// (cartes jouées par l'écran, robots pour avancer) et enregistre le rendu de la caméra du jeu, rien d'autre :
     /// unity_1 loyal (carte jouée en cours d'animation), unity_2 traître (onglet des pouvoirs), unity_3 survol et visée,
-    /// unity_4 butin, unity_5 carte du chapitre. Puis il quitte.
+    /// unity_4 butin, unity_5 carte du chapitre, unity_6 entracte de l'ange aux yeux. Puis il quitte.
     /// </summary>
     public sealed class PlayShots : MonoBehaviour
     {
@@ -96,6 +96,16 @@ namespace Deck.UI
                 yield return Shot("unity_5.png");
             }
             else Debug.LogWarning("[SHOTS] carte du chapitre non atteinte");
+            // 6. Entracte avant le combat suivant : l'ange aux yeux.
+            if (_c.AdvanceUntil(loyal, x => x.phase == "Combat" && !x.over))
+            {
+                Debug.Log("[SHOTS] entracte à l'écran : " + _c.Ui.EntractePlaying);
+                yield return new WaitForSecondsRealtime(3.4f);
+                yield return Shot("unity_6.png");
+                yield return new WaitForSecondsRealtime(2.6f);
+                Debug.Log("[SHOTS] entracte fini : " + !_c.Ui.EntractePlaying);
+            }
+            else Debug.LogWarning("[SHOTS] combat suivant non atteint");
             Debug.Log("[SHOTS] terminé");
             Application.Quit(0);
         }

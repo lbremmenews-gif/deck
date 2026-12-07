@@ -37,6 +37,8 @@ namespace Deck.UI
         private Camera _cam;
         private RectTransform _root, _stage;
         private RectTransform _back, _units, _hud, _hand, _fx, _aim, _phase, _banner, _seatBar, _popup;
+        private RectTransform _focusLayer;
+        private Image _focusVeil;
         private Image _decor;
 
         // HUD
@@ -84,12 +86,19 @@ namespace Deck.UI
             _units = Layer("Héros et anges");
             _hud = Layer("Table");
             _hand = Layer("Main");
+            RectTransform veilLayer = Layer("Voile du coup");
+            _focusLayer = Layer("Carte en vedette");
             _fx = Layer("Effets");
             _aim = Layer("Visée");
             _phase = Layer("Hors combat");
             _banner = Layer("Bandeau");
             _seatBar = Layer("Sièges (test local)");
             _popup = Layer("Fenêtres");
+
+            _focusVeil = Img(veilLayer, "__aucun", "Voile");
+            _focusVeil.sprite = null;
+            PlaceTL(_focusVeil.rectTransform, -400, -400, StageW + 800, StageH + 800);
+            _focusVeil.color = new Color(0.114f, 0.102f, 0.137f, 0f);
 
             BuildBanner();
             BuildHud();
@@ -445,6 +454,10 @@ namespace Deck.UI
             public Vector2 center;
             public float w, h;
             public float dyingStart = -1f;
+            public float focusStart = -10f;
+            public float liftUntil = -10f;
+            public Vector2 shownCenter;
+            public float shownScale = 1f;
             public int pendingHits;
             public float deferredTarget = -1f;
             public string vfxClass;
@@ -882,6 +895,9 @@ namespace Deck.UI
         /// <summary>Position simulée (captures, tests) : si non nulle, remplace la souris.</summary>
         public Vector2? SimulatedPointer;
 
+        /// <summary>Une cinématique couvre l'écran : la souris ne joue rien dessous.</summary>
+        public bool InputBlocked;
+
         private Vector2 MouseMock()
         {
             if (SimulatedPointer.HasValue) return SimulatedPointer.Value;
@@ -935,6 +951,7 @@ namespace Deck.UI
 
         private void HandleInput()
         {
+            if (InputBlocked) return;
             if (_v == null || _v.phase != "Combat" || _v.over) return;
             var mouse = UnityEngine.InputSystem.Mouse.current;
             var kb = UnityEngine.InputSystem.Keyboard.current;
@@ -1154,9 +1171,9 @@ namespace Deck.UI
                     {
                         float start = Mathf.Max(now, cursor);
                         int src = l.sourceId;
-                        At(start, () => { StartAttack(src, Now); ShowClassVfx(src); });
+                        At(start, () => { StartAttack(src, Now); Focus(src); ShowClassVfx(src); });
                         hit = start + hitDelay;
-                        cursor = start + 0.35f;
+                        cursor = start + 1.4f;
                         lastMonster = -1;
                         break;
                     }
@@ -1199,6 +1216,7 @@ namespace Deck.UI
                 if (damage)
                 {
                     uw.pendingHits = Mathf.Max(0, uw.pendingHits - 1);
+                    uw.liftUntil = Now + 1.3f; // la cible sort du voile pour encaisser
                     if (uw.pendingHits == 0 && uw.deferredTarget >= 0f) { uw.target = uw.deferredTarget; uw.deferredTarget = -1f; }
                     uw.shakeStart = Now;
                 }
@@ -1269,7 +1287,8 @@ namespace Deck.UI
                 m.SetFloat("_Effect", kind); m.SetFloat("_Layer", layer); m.SetFloat("_Extent", extent); m.SetFloat("_Seed", seed); m.SetFloat("_T", GreyboxUI.VfxLead);
                 return m;
             }
-            RectTransform back = UiKit.Rect("Encre " + uw.vfxClass, _back);
+            RectTransform back = UiKit.Rect("Encre " + uw.vfxClass, _focusLayer);
+            back.SetAsFirstSibling();
             Place(back, uw.center.x, uw.center.y, side, side);
             var bi = back.gameObject.AddComponent<RawImage>(); bi.raycastTarget = false; bi.material = Make(0f);
             RectTransform front = UiKit.Rect("Trait " + uw.vfxClass, _fx);
@@ -1281,6 +1300,9 @@ namespace Deck.UI
                 float t = GreyboxUI.VfxLead + (Now - f.t0);
                 f.mat.SetFloat("_T", t);
                 f.mat2.SetFloat("_T", t);
+                // L'effet suit la carte mise en vedette (elle grossit et vient au premier plan).
+                Place(f.rt, uw.shownCenter.x, uw.shownCenter.y, side * uw.shownScale, side * uw.shownScale);
+                Place(f.rt2, uw.shownCenter.x, uw.shownCenter.y, side * uw.shownScale, side * uw.shownScale);
             };
             _fxList.Add(fx);
         }
@@ -1303,6 +1325,9 @@ namespace Deck.UI
 
             float st = Step(now);
             foreach (UnitW uw in _unitsById.Values) TickUnit(uw, now, st, dt);
+            float spot = 0f;
+            foreach (UnitW uw in _unitsById.Values) if (uw.hero) spot = Mathf.Max(spot, FocusAmount(now - uw.focusStart));
+            Color vc = _focusVeil.color; vc.a = 0.4f * Mathf.Clamp01(spot); _focusVeil.color = vc;
             for (int i = 0; i < _dying.Count; i++)
             {
                 UnitW uw = _dying[i];
@@ -1340,9 +1365,42 @@ namespace Deck.UI
             TickPhase(now, st);
         }
 
+        public const float FocusScale = 1.9f;
+
+        /// <summary>Le héros qui joue une carte passe au premier plan : sa carte grossit, le reste pâlit sous un voile de papier, le temps du coup.</summary>
+        private void Focus(int unitId)
+        {
+            if (_unitsById.TryGetValue(unitId, out UnitW uw) && uw.hero) uw.focusStart = Now;
+        }
+
+        private static float FocusAmount(float t)
+        {
+            if (t < 0f) return 0f;
+            t = Step(t);
+            if (t < 0.25f) return Ease(t / 0.25f);
+            if (t < 1.75f) return 1f;
+            return 1f - Ease((t - 1.75f) / 0.33f);
+        }
+
+        private void TickFocus(UnitW uw, float now)
+        {
+            float f = uw.hero ? Mathf.Clamp01(FocusAmount(now - uw.focusStart)) : 0f;
+            float s = Mathf.Lerp(1f, FocusScale, f);
+            float halfW = uw.w * FocusScale * 0.5f;
+            Vector2 target = new Vector2(Mathf.Clamp(uw.center.x, halfW + 40f, 900f - halfW), 440f);
+            uw.shownCenter = Vector2.Lerp(uw.center, target, f);
+            uw.shownScale = s;
+            Transform want = f > 0.001f || now < uw.liftUntil ? _focusLayer : _units;
+            if (uw.root.parent != want) uw.root.SetParent(want, false);
+            Place(uw.root, uw.shownCenter.x, uw.shownCenter.y, uw.w, uw.h);
+            uw.root.localScale = new Vector3(s, s, 1f);
+            if (uw.nameT != null) uw.nameT.alpha = 1f - f; // en vedette, la carte parle seule
+        }
+
         private void TickUnit(UnitW uw, float now, float st, float dt)
         {
             if (uw.root == null) return;
+            TickFocus(uw, now);
             if (uw.mat != null && uw.flip)
                 uw.mat.SetFloat("_Frame", Deck.Vfx.CardFlipbook.FrameAt(now, uw.attackStart, uw.idle));
             // Tremblement : la carte frissonne au pas de 1/12 s ; plus fort quand elle encaisse un coup.
@@ -1435,6 +1493,7 @@ namespace Deck.UI
             Vector2 pos; float rot, scale;
             if (c.state == 2)
             {
+                if (c.root.parent != _focusLayer) c.root.SetParent(_focusLayer, false);
                 if (ts < 0.25f)
                 {
                     float q = Ease(ts / 0.25f);
