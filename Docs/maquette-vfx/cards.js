@@ -554,6 +554,86 @@
     });
   }
 
+  // La Taupe, tenancière du Carole Hotel (IX, l'Hermite) : les yeux cousus d'un point soigneux, la lanterne, la bobine dans le gilet.
+  function mole(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, sw = 0.16 * Math.sin(P.t * 2.4) * live, bob = 3 * Math.sin(P.t * 2.0) * live, up = 60 * P.act;
+    card(ctx, 163, 'IX', 'LA TAUPE', '#f1e7cf', r => {
+      // le tableau des clés : il en manque une
+      shape(ctx, r, [[92, 118], [420, 118], [420, 214], [92, 214]], YELLOW, 5);
+      for (let i = 0; i < 6; i++) { const x = 122 + i * 54; blob(ctx, r, x, 138, 4, 4, INK, 0); if (i !== 4) { const a = 0.08 * Math.sin(P.t * 3 + i) * live; grp(ctx, x, 138, a, 0, 0, 1, 1, () => { line(ctx, r, [[x, 140], [x, 176]], 4, INK, 0.5); ring(ctx, r, x, 186, 10, 10, 5, 5, CREAM, 3); line(ctx, r, [[x, 160], [x + 8, 160]], 3, INK, 0.3); line(ctx, r, [[x, 168], [x + 6, 168]], 3, INK, 0.3); }); } }
+      // sol : la moquette
+      shape(ctx, r, [[42, 600], [470, 596], [470, 686], [42, 686]], RED, 4); hatch(ctx, r, 60, 640, 450, 644, 20, 22, 0.5);
+      // la lanterne, au bout du bras
+      const lx = 388 + 14 * sw * 3, ly = 386 - up + 6 * Math.abs(sw) * 4;
+      if (P.act > 0.05 || live) rays(ctx, r, lx, ly + 34, 38, 52 + 16 * P.act + 3 * Math.sin(P.t * 9) * live, 70 + 40 * P.act, 14, CREAM, YELLOW, 2);
+      limb(ctx, r, [[326, 392], [362, 372 - up * 0.6], [lx, ly - 8]], 12, '#45424d');
+      line(ctx, r, [[lx, ly - 8], [lx, ly + 8]], 3, INK, 0.3);
+      shape(ctx, r, [[lx - 22, ly + 8], [lx + 22, ly + 8], [lx + 18, ly + 62], [lx - 18, ly + 62]], YELLOW, 5); shape(ctx, r, [[lx - 26, ly], [lx + 26, ly], [lx + 22, ly + 10], [lx - 22, ly + 10]], INK, 3); shape(ctx, r, [[lx - 22, ly + 60], [lx + 22, ly + 60], [lx + 24, ly + 70], [lx - 24, ly + 70]], INK, 3);
+      shape(ctx, r, [[lx, ly + 22], [lx + 8, ly + 40], [lx, ly + 52], [lx - 8, ly + 40]], RED, 2.5);
+      // le corps : rond, sombre, en gilet
+      blob(ctx, r, 244, 470 + bob, 112, 140, '#45424d', 7);
+      shape(ctx, r, [[176, 400 + bob], [312, 400 + bob], [330, 560 + bob], [244, 600 + bob], [158, 560 + bob]], RED, 6);
+      shape(ctx, r, [[228, 402 + bob], [260, 402 + bob], [252, 592 + bob], [236, 592 + bob]], CREAM, 4);
+      for (let i = 0; i < 4; i++) blob(ctx, r, 244, 430 + i * 38 + bob, 5, 5, YELLOW, 2.5);
+      // la bobine de fil dans la poche, et l'aiguille
+      shape(ctx, r, [[276, 496 + bob], [316, 496 + bob], [312, 530 + bob], [280, 530 + bob]], RED, 4);
+      shape(ctx, r, [[286, 478 + bob], [306, 478 + bob], [306, 502 + bob], [286, 502 + bob]], CREAM, 3); for (let i = 0; i < 3; i++) line(ctx, r, [[286, 484 + i * 6 + bob], [306, 484 + i * 6 + bob]], 2, INK, 0.3);
+      line(ctx, r, [[310, 470 + bob], [300, 500 + bob]], 2.5, INK, 0.2);
+      // les pattes de fouisseuse
+      limb(ctx, r, [[168, 420 + bob], [124, 470 + bob], [118, 520 + bob]], 12, '#45424d');
+      [[-16, 14], [-6, 22], [5, 22], [15, 14]].forEach(c => shape(ctx, r, [[118 + c[0] - 5, 520 + bob], [118 + c[0] + 5, 520 + bob], [118 + c[0] * 1.3, 520 + c[1] + 18 + bob]], CREAM, 3));
+      blob(ctx, r, 118, 518 + bob, 22, 16, FLESH, 5);
+      [[188, 600], [300, 600]].forEach(f => blob(ctx, r, f[0], f[1], 30, 13, FLESH, 5));
+      // la tête : un museau, pas d'yeux. Deux coutures.
+      blob(ctx, r, 244, 322 + bob, 84, 76, '#45424d', 7);
+      shape(ctx, r, [[218, 330 + bob], [270, 330 + bob], [262, 388 + bob + 4 * P.act], [244, 400 + bob + 6 * P.act], [226, 388 + bob + 4 * P.act]], FLESH, 5);
+      blob(ctx, r, 244, 394 + bob + 6 * P.act, 13, 10, RED, 4);
+      [[-1, 0], [1, 0]].forEach(sd => { const x = 244 + sd[0] * 44, y = 306 + bob; line(ctx, r, [[x - 20, y], [x + 20, y + sd[0] * 2]], 3.5, CREAM, 0.6); for (let k = -2; k <= 2; k++) line(ctx, r, [[x + k * 8 - 3, y - 6], [x + k * 8 + 3, y + 6]], 2.5, CREAM, 0.3); });
+      [[-1], [1]].forEach(sd => { for (let k = 0; k < 3; k++) line(ctx, r, [[244 + sd[0] * 28, 366 + k * 7 + bob], [244 + sd[0] * (64 + 6 * Math.sin(P.t * 5 + k) * live), 360 + k * 12 + bob]], 2, CREAM, 0.3); });
+      // le calot de la réception
+      shape(ctx, r, [[196, 262 + bob], [292, 262 + bob], [286, 222 + bob], [202, 222 + bob]], BLUE, 5); line(ctx, r, [[198, 250 + bob], [290, 250 + bob]], 3, YELLOW, 0.5); blob(ctx, r, 244, 220 + bob, 7, 7, YELLOW, 3);
+    });
+  }
+
+  // Le Colporteur : le chat qui tient boutique derrière la vitre de la réception de nuit, avec ses bocaux.
+  function peddler(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 2.5 * Math.sin(P.t * 2.2) * live, tail = Math.sin(P.t * 3.1) * live + 1.5 * P.act;
+    card(ctx, 167, ' ', 'LE COLPORTEUR', '#45424d', r => {
+      // les étagères et les bocaux : dans chacun, quelque chose
+      [[150, 0], [276, 1]].forEach(sh => {
+        shape(ctx, r, [[58, sh[0] + 70], [454, sh[0] + 70], [454, sh[0] + 82], [58, sh[0] + 82]], YELLOW, 4);
+        for (let i = 0; i < 4; i++) { const x = 100 + i * 104 + (sh[1] ? 14 : 0), y = sh[0];
+          if (sh[1] && (i === 1 || i === 2)) continue;
+          shape(ctx, r, [[x - 24, y + 10], [x + 24, y + 10], [x + 28, y + 70], [x - 28, y + 70]], '#cfe0d8', 4); shape(ctx, r, [[x - 20, y], [x + 20, y], [x + 20, y + 12], [x - 20, y + 12]], RED, 3);
+          const k = (i + sh[1] * 2) % 4, fl = 4 * Math.sin(P.t * 1.6 + i * 2) * live;
+          if (k === 0) almond(ctx, r, x, y + 42 + fl, 15, 9, BLUE, 0, 1, blink(P, i + 40));
+          else if (k === 1) { shape(ctx, r, [[x - 5, y + 28 + fl], [x + 5, y + 28 + fl], [x + 6, y + 58 + fl], [x - 6, y + 58 + fl]], FLESH, 3); line(ctx, r, [[x - 4, y + 44 + fl], [x + 4, y + 44 + fl]], 2, INK, 0.2); }
+          else if (k === 2) shape(ctx, r, [[x - 9, y + 32 + fl], [x + 9, y + 32 + fl], [x + 7, y + 48 + fl], [x + 3, y + 58 + fl], [x, y + 46 + fl], [x - 3, y + 58 + fl], [x - 7, y + 48 + fl]], CREAM, 3);
+          else { blob(ctx, r, x, y + 44 + fl, 11, 9, RED, 3); line(ctx, r, [[x - 6, y + 40 + fl], [x + 6, y + 48 + fl]], 2, INK, 0.2); }
+        } });
+      // la queue, derrière
+      { const pts = []; for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push([330 + 70 * u + 26 * tail * u * u, 560 - 190 * u + 18 * Math.sin(u * 5 + P.t * 3) * live * u]); } limb(ctx, r, pts, 12, INK); }
+      // le chat : noir, assis bien droit
+      shape(ctx, r, [[196, 380 + bob], [316, 380 + bob], [352, 600], [160, 600]], INK, 6);
+      blob(ctx, r, 256, 330 + bob, 74, 62, INK, 6);
+      shape(ctx, r, [[192, 300 + bob], [200, 226 + bob - 8 * P.act], [240, 280 + bob]], INK, 5); shape(ctx, r, [[320, 300 + bob], [312, 226 + bob - 8 * P.act], [272, 280 + bob]], INK, 5);
+      shape(ctx, r, [[204, 280 + bob], [206, 250 + bob], [222, 276 + bob]], RED, 2); shape(ctx, r, [[308, 280 + bob], [306, 250 + bob], [290, 276 + bob]], RED, 2);
+      almond(ctx, r, 226, 326 + bob, 19 + 5 * P.act, 12 + 6 * P.act, YELLOW, -0.12, 1, P.act > 0.3 ? 1 : blink(P, 7)); almond(ctx, r, 286, 326 + bob, 19 + 5 * P.act, 12 + 6 * P.act, YELLOW, 0.12, 1, P.act > 0.3 ? 1 : blink(P, 7));
+      shape(ctx, r, [[250, 350 + bob], [262, 350 + bob], [256, 358 + bob]], RED, 2); line(ctx, r, [[244, 368 + bob], [256, 360 + bob], [268, 368 + bob]], 2.5, CREAM, 0.4);
+      [[-1], [1]].forEach(sd => { for (let k = 0; k < 3; k++) line(ctx, r, [[256 + sd[0] * 22, 356 + k * 5 + bob], [256 + sd[0] * 78, 346 + k * 12 + bob]], 1.8, CREAM, 0.3); });
+      // un col, une petite cravate rouge
+      shape(ctx, r, [[232, 388 + bob], [280, 388 + bob], [268, 404 + bob], [244, 404 + bob]], CREAM, 3); shape(ctx, r, [[250, 404 + bob], [262, 404 + bob], [266, 446 + bob], [256, 458 + bob], [246, 446 + bob]], RED, 3);
+      // le comptoir et la vitre
+      shape(ctx, r, [[42, 560], [470, 560], [470, 686], [42, 686]], RED, 5); shape(ctx, r, [[36, 548], [476, 548], [476, 566], [36, 566]], YELLOW, 5); hatch(ctx, r, 70, 610, 440, 614, 16, 26, 0.5);
+      line(ctx, r, [[60, 120], [60, 548]], 3, CREAM, 0.5); line(ctx, r, [[452, 120], [452, 548]], 3, CREAM, 0.5); line(ctx, r, [[96, 180], [132, 150]], 2.5, CREAM, 0.3); line(ctx, r, [[96, 204], [150, 158]], 2.5, CREAM, 0.3);
+      // les pattes sur le comptoir, et les pièces qu'il empile
+      [[206, 546], [306, 546]].forEach(pw => blob(ctx, r, pw[0], pw[1], 24, 13, INK, 5));
+      for (let i = 0; i < 4; i++) blob(ctx, r, 386, 540 - i * 9, 20, 6, YELLOW, 3);
+      { const fy = 500 - 70 * Math.sin(Math.PI * Math.min(1, P.act)) - (live && !P.act ? 0 : 0), sq = Math.abs(Math.cos(P.t * 14)) * (P.act > 0 ? 1 : 0); if (P.act > 0.02) blob(ctx, r, 386, fy, 20, 3 + 14 * sq, YELLOW, 3); }
+      blob(ctx, r, 120, 540, 26, 9, CREAM, 4); line(ctx, r, [[102, 538], [138, 538]], 2, INK, 0.3);
+    });
+  }
+
   function possessed(ctx, P) {
     P = CUR = P || Z; const live = P.t ? 1 : 0, sway = 0.035 * Math.sin(P.t * 2.2) * live + 0.05 * P.st;
     card(ctx, 151, 'XV', 'LE POSSEDE', '#f1e7cf', r => {
@@ -976,7 +1056,7 @@
   };
   // Dessine une seule carte dans une pose donnée (pour exporter des planches d'images vers Unity).
   // mode 'idle' : la carte vit sans attaquer ; mode 'attack' : tl = temps local de l'action (0 à 4 s).
-  const ALL = { rat: rat, crapaud: toad, hibou: owl, serpent: snake, gabriel: gabriel, roue: wheel, seraphin: seraph, cherubin: cherub, melchisedech: melchisedech, possede: possessed, affame: hungry, clairon: bugle, choriste: chorister, greffier: clerk, voix: voice, delta: delta, pendu: hanged, amoureux: lovers, papesse: popess, tablee: supper, lune: moon, justice: justice };
+  const ALL = { rat: rat, crapaud: toad, hibou: owl, serpent: snake, gabriel: gabriel, roue: wheel, seraphin: seraph, cherubin: cherub, melchisedech: melchisedech, possede: possessed, affame: hungry, clairon: bugle, choriste: chorister, greffier: clerk, voix: voice, delta: delta, pendu: hanged, amoureux: lovers, papesse: popess, tablee: supper, lune: moon, justice: justice, taupe: mole, colporteur: peddler };
   window.cardNames = Object.keys(ALL);
   window.drawCard = function (name, ctx, mode, time, tl, f) {
     let P;

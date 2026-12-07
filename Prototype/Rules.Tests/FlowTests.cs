@@ -47,6 +47,51 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void Le_deck_montre_ce_que_devient_une_carte_amelioree()
+        {
+            ArcanaGame g = NewGame(11, FlowOptions.Short());
+            FlowView v = g.ViewFor(0);
+            Assert.NotEmpty(v.deck);
+            Assert.Contains(v.deck, c => c.upgradable);
+            foreach (CardV c in v.deck.Where(c => c.upgradable))
+            {
+                Assert.EndsWith("+", c.upName);
+                Assert.False(string.IsNullOrEmpty(c.upText));
+                Assert.True(c.upText != c.text || c.upCost < c.cost, c.name + " : l'amélioration ne change rien à l'écran");
+            }
+        }
+
+        [Fact]
+        public void La_fin_de_partie_distribue_les_memes_distinctions_a_tous()
+        {
+            ArcanaGame g = NewGame(23, FlowOptions.Short());
+            PlayOut(g, 23);
+            FlowView a = g.ViewFor(0), b = g.ViewFor(3);
+            Assert.NotEmpty(a.over.awards);
+            Assert.Contains(a.over.awards, x => x.key == "main_lourde");
+            Assert.Equal(a.over.awards.Select(x => x.key + x.text), b.over.awards.Select(x => x.key + x.text));
+            foreach (AwardV x in a.over.awards)
+                foreach (string mot in new[] { "humain", "homme", "femme", "gens" })
+                    Assert.DoesNotContain(mot, (x.title + " " + x.text).ToLowerInvariant());
+        }
+
+        [Fact]
+        public void L_ecran_des_souvenirs_porte_le_recapitulatif_du_combat()
+        {
+            ArcanaGame g = NewGame(31, FlowOptions.Short());
+            bool seen = false;
+            PlayOut(g, 31, x =>
+            {
+                if (seen || x.Phase != FlowPhase.Reward) return;
+                seen = true;
+                FlowView a = x.ViewFor(0), b = x.ViewFor(2);
+                Assert.Equal(x.Run.Party.Count, a.reward.recap.Count(r => r.key == "recap"));
+                Assert.Equal(a.reward.recap.Select(r => r.key + r.player + r.amount), b.reward.recap.Select(r => r.key + r.player + r.amount));
+            });
+            Assert.True(seen);
+        }
+
+        [Fact]
         public void Partie_courte_va_au_bout()
         {
             for (ulong seed = 1; seed <= 25; seed++)

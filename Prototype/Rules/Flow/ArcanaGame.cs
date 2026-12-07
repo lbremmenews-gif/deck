@@ -382,6 +382,9 @@ namespace Deck.Rules.Flow
         private int _roundDamage, _killsThisCard, _angelHits, _angelDamage, _lastCardActor = -1;
         private readonly Dictionary<int, int> _heroChain = new Dictionary<int, int>(), _heroRound = new Dictionary<int, int>(), _heroFight = new Dictionary<int, int>();
         private int _bestHit, _bestHitBy = -1, _bestChain, _bestChainBy = -1;
+        // toute la partie, par siège : pour les distinctions de fin
+        private readonly Dictionary<int, int> _gDamage = new Dictionary<int, int>(), _gTaken = new Dictionary<int, int>(), _gKills = new Dictionary<int, int>();
+        private int _gBestHit, _gBestHitBy = -1, _gBestChain, _gBestChainBy = -1;
         /// Meilleur total de dégâts infligés par la table en un seul tour, depuis le début de la partie.
         public int BestRound { get; private set; }
 
@@ -412,6 +415,7 @@ namespace Deck.Rules.Flow
                     int n = Get(_heroChain, e.Actor) + 1;
                     _heroChain[e.Actor] = n; _killsThisCard = 0; _lastCardActor = e.Actor;
                     if (n > _bestChain) { _bestChain = n; _bestChainBy = e.Actor; }
+                    if (n > _gBestChain) { _gBestChain = n; _gBestChainBy = SeatOf(e.Actor); }
                     if (n >= 2) Thrill("enchainement", ChainWord(n), n, e.Actor);
                     break;
                 case AEvent.Damaged:
@@ -427,6 +431,8 @@ namespace Deck.Rules.Flow
                             Thrill("degats_tour", "", total, e.Actor);
                             if (before < 100 && total >= 100) Thrill("carnage", "CARNAGE", total, e.Actor);
                             if (e.Amount > _bestHit) { _bestHit = e.Amount; _bestHitBy = e.Actor; }
+                            int seat = SeatOf(e.Actor); _gDamage[seat] = Get(_gDamage, seat) + e.Amount;
+                            if (e.Amount > _gBestHit) { _gBestHit = e.Amount; _gBestHitBy = seat; }
                         }
                         if (e.Kind == AEvent.Damaged && (e.Amount >= 25 || e.Amount >= Math.Max(15, f.MaxHp / 3)))
                         {
@@ -437,12 +443,14 @@ namespace Deck.Rules.Flow
                     else if (heroTarget && e.Kind == AEvent.Damaged && e.Actor >= 0 && !heroActor)
                     {
                         _angelHits++; _angelDamage += e.Amount;
+                        int hurt = SeatOf(e.Target); _gTaken[hurt] = Get(_gTaken, hurt) + e.Amount;
                         HeroUnit hu = k.Heroes.First(h => h.Id == e.Target);
                         if (!_lowHpSaid && hu.Alive && e.Amount > 0 && hu.Hp * 4 <= hu.MaxHp) { _lowHpSaid = true; Narrate("pv_bas", ClassOf(hu.Id)); }
                     }
                     break;
                 case AEvent.FoeDied:
                     _killsThisCard++;
+                    if (_lastCardActor >= 0) { int ks = SeatOf(_lastCardActor); _gKills[ks] = Get(_gKills, ks) + 1; }
                     if (_killsThisCard == 1) Thrill("coup_de_grace", "COUP DE GRÂCE", 1, _lastCardActor, e.Target);
                     else Thrill("double", _killsThisCard == 2 ? "DOUBLÉ" : "TRIPLÉ", _killsThisCard, _lastCardActor, e.Target);
                     break;
@@ -458,15 +466,50 @@ namespace Deck.Rules.Flow
             }
         }
 
+        /// Fin de partie : les distinctions, les mêmes pour tous. Rien n'y est secret : la partie est finie.
+        private List<AwardV> Awards()
+        {
+            var list = new List<AwardV>();
+            string Name(int seat) => seat >= 0 && seat < Run.Party.Count ? Run.Party[seat].Name : "";
+            void Best(string key, string title, Dictionary<int, int> d, Func<int, string> text, int min)
+            {
+                if (d.Count == 0) return;
+                KeyValuePair<int, int> top = d.OrderByDescending(x => x.Value).ThenBy(x => x.Key).First();
+                if (top.Value < min || top.Key < 0) return;
+                list.Add(new AwardV { key = key, title = title, player = top.Key, amount = top.Value, text = Name(top.Key) + " : " + text(top.Value) });
+            }
+            Best("main_lourde", "LA MAIN LOURDE", _gDamage, v => v + " dégâts en tout.", 1);
+            if (_gBestHitBy >= 0 && _gBestHit > 0)
+                list.Add(new AwardV { key = "coup_du_siecle", title = "LE COUP DU SIÈCLE", player = _gBestHitBy, amount = _gBestHit, text = Name(_gBestHitBy) + " : " + _gBestHit + " dégâts d'un seul geste." });
+            if (_gBestChainBy >= 0 && _gBestChain >= 3)
+                list.Add(new AwardV { key = "moulin", title = "LE MOULIN", player = _gBestChainBy, amount = _gBestChain, text = Name(_gBestChainBy) + " : " + _gBestChain + " cartes dans le même tour." });
+            Best("dernier_mot", "LE DERNIER MOT", _gKills, v => v + (v > 1 ? " anges achevés." : " ange achevé."), 1);
+            Best("paillasson", "LE PAILLASSON", _gTaken, v => v + " PV laissés aux anges.", 1);
+            if (BestRound > 0)
+                list.Add(new AwardV { key = "meilleur_tour", title = "LE MEILLEUR TOUR", player = -1, amount = BestRound, text = "La table : " + BestRound + " dégâts en un seul tour." });
+            if (Run.Possessed >= 0)
+                list.Add(new AwardV { key = "pretre", title = "L'ORDONNÉ", player = Run.Possessed, amount = Run.DimeGauge,
+                    text = Name(Run.Possessed) + " : Dîme à " + Run.DimeGauge + (Run.Exorcisms > 0 ? ", " + Run.Exorcisms + " délivrance" + (Run.Exorcisms > 1 ? "s" : "") + " avant lui." : ", jamais pris.") });
+            return list;
+        }
+
         /// Après le combat : qui a fait quoi. Gratifiant, et une pièce au dossier pour le tribunal.
+        private readonly List<AwardV> _lastRecap = new List<AwardV>();
+
         private void Recap(ArcanaCombat k)
         {
+            _lastRecap.Clear();
+            void Add(string key, string text, int amount, int heroId)
+            {
+                Thrill(key, text, amount, heroId);
+                _lastRecap.Add(new AwardV { key = key, title = "", player = SeatOf(heroId), text = text, amount = amount });
+            }
             foreach (HeroUnit h in k.Heroes)
-                Thrill("recap", h.Name + " : " + Get(_heroFight, h.Id) + " dégâts.", Get(_heroFight, h.Id), h.Id);
+                Add("recap", h.Name + " : " + Get(_heroFight, h.Id) + " dégâts.", Get(_heroFight, h.Id), h.Id);
             HeroUnit by = k.Heroes.FirstOrDefault(h => h.Id == _bestHitBy);
-            if (by != null && _bestHit > 0) Thrill("recap_gros_coup", "Plus gros coup : " + _bestHit + ", par " + by.Name + ".", _bestHit, by.Id);
+            if (by != null && _bestHit > 0) Add("recap_gros_coup", "Plus gros coup : " + _bestHit + ", par " + by.Name + ".", _bestHit, by.Id);
             by = k.Heroes.FirstOrDefault(h => h.Id == _bestChainBy);
-            if (by != null && _bestChain >= 3) Thrill("recap_enchainement", "Plus long enchaînement : ×" + _bestChain + ", par " + by.Name + ".", _bestChain, by.Id);
+            if (by != null && _bestChain >= 3) Add("recap_enchainement", "Plus long enchaînement : ×" + _bestChain + ", par " + by.Name + ".", _bestChain, by.Id);
         }
 
         private void EndCombat()
@@ -845,12 +888,24 @@ namespace Deck.Rules.Flow
             }
         }
 
+        /// <summary>Le coût écrit sur la carte hors combat : amélioration et mention comprises.</summary>
+        private static int BaseCost(CardInst c)
+        {
+            int cost = c.Def.Cost;
+            if (c.Up && c.Def.UpCost) cost--;
+            if (c.Mention != null && (c.Mention.Kind == MentionKind.Vive || c.Mention.Kind == MentionKind.Brouillonne)) cost--;
+            return Math.Max(0, cost);
+        }
+
         private CardV CardOf(CardInst c, int index)
         {
             ArcanaCard d = c.Def;
+            bool canUp = !c.Up && d.Kind != CardKind.Malediction;
+            var after = canUp ? new CardInst { Def = d, Up = true, Mention = c.Mention } : null;
             return new CardV
             {
-                index = index, id = d.Id, name = c.Label, text = ArcanaText.Describe(_describer, null, c), cost = d.Cost,
+                upName = canUp ? after.Label : "", upText = canUp ? ArcanaText.Describe(_describer, null, after) : "", upCost = canUp ? BaseCost(after) : 0,
+                index = index, id = d.Id, name = c.Label, text = ArcanaText.Describe(_describer, null, c), cost = BaseCost(c),
                 aim = (int)d.Aim, kind = KindName(d.Kind), classId = Frame(d), rarity = d.Rarity.ToString().ToLowerInvariant(),
                 glyph = Glyph(d.Effects.Count > 0 ? d.Effects[0].Op.ToString() : "", d.Kind), up = c.Up, louche = d.Louche,
                 mention = c.Mention != null ? c.Mention.Name : "", upgradable = !c.Up && d.Kind != CardKind.Malediction
@@ -987,6 +1042,7 @@ namespace Deck.Rules.Flow
             {
                 v.reward.done = _rewardDone[seat];
                 v.reward.goldGained = _lastGold;
+                v.reward.recap.AddRange(_lastRecap);
                 if (!v.reward.done)
                     for (int i = 0; i < _offers[seat].Count; i++) v.reward.offers.Add(CardOf(_offers[seat][i], i));
             }
@@ -1024,7 +1080,8 @@ namespace Deck.Rules.Flow
                     text = table
                         ? "Melchisédech tombe. " + who + " est délivré. Le Paradis se referme comme un livre."
                         : "Les Restes sont tombés. " + who + " portait Melchisédech. Il s'assoit. Le pain est servi.",
-                    possessedPlayer = Run.Possessed, chaptersCleared = ChapterOrder, exorcisms = Run.Exorcisms, wrongVerdicts = Run.WrongVerdicts
+                    possessedPlayer = Run.Possessed, chaptersCleared = ChapterOrder, exorcisms = Run.Exorcisms, wrongVerdicts = Run.WrongVerdicts,
+                    awards = Awards()
                 };
             }
 

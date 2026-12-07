@@ -126,6 +126,9 @@ namespace Deck.Rules.Flow
         public bool louche;
         public string mention = "";
         public bool upgradable;
+        public string upName = "";     // si la carte peut être améliorée : ce qu'elle devient (pour montrer avant / après)
+        public string upText = "";
+        public int upCost;
         public int price;
     }
 
@@ -265,6 +268,7 @@ namespace Deck.Rules.Flow
         public List<CardV> offers = new List<CardV>();
         public bool done;
         public int goldGained;
+        public List<AwardV> recap = new List<AwardV>();   // le combat qui vient de finir : clés recap (une par héros), recap_gros_coup, recap_enchainement
     }
 
     [Serializable]
@@ -344,6 +348,17 @@ namespace Deck.Rules.Flow
         public int votedCount;
     }
 
+    /// <summary>Une distinction de fin de partie : « La main lourde : J2, 412 dégâts ».</summary>
+    [Serializable]
+    public sealed class AwardV
+    {
+        public string key = "";           // main_lourde, coup_du_siecle, moulin, dernier_mot, paillasson, pretre, meilleur_tour
+        public string title = "";
+        public int player = -1;           // -1 : toute la table
+        public string text = "";
+        public int amount;
+    }
+
     [Serializable]
     public sealed class OverV
     {
@@ -354,6 +369,7 @@ namespace Deck.Rules.Flow
         public int chaptersCleared;
         public int exorcisms;
         public int wrongVerdicts;
+        public List<AwardV> awards = new List<AwardV>();   // distinctions de fin de partie, les mêmes pour tous
     }
 
     [Serializable]
