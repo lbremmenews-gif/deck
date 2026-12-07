@@ -236,6 +236,9 @@ namespace Deck.Rules.Flow
         public int candleSlots;    // Hibou : nombre de bougeoirs
         public List<int> candles = new List<int>();        // cierges allumés : 0 rouge, 1 blanc, 2 noir
         public List<int> candleCharges = new List<int>();  // charge de chaque cierge (sert au noir)
+        public bool shadow;        // Hibou : vrai en forme d'Ombre, faux en forme de Lumière (public)
+        public int shadowPlays;    // Hibou : cartes jouées en Ombre depuis qu'il y est (public)
+        public int guardedBy = -1; // id d'unité du héros qui encaisse à sa place ce tour (Provocation), -1 sinon
         public int handCount;
         public int drawCount;
         public int discardCount;
@@ -258,6 +261,12 @@ namespace Deck.Rules.Flow
         public List<IntentV> intents = new List<IntentV>();
         public string intentText = "";
         public bool playedBySomeone;                  // Melchisédech tenu par un joueur
+        public string ruleName = "";                 // la règle propre à cet ange : son nom, sa phrase, son état du moment (à montrer sous l'ange)
+        public string rule = "";
+        public string ruleState = "";
+        public int bound = -1;                        // héros auquel l'ange est lié (-1 : aucun)
+        public string strike = "";                   // le coup qu'on voit quand il frappe un héros : Resources/Strikes/coup_<strike> (16 images, impact à l'image 5)
+        public string strikeAll = "";                // le coup qu'on voit quand il frappe toute la table (rejoué sur chaque héros, en cascade)
     }
 
     [Serializable]

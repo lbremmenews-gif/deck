@@ -1209,7 +1209,8 @@ namespace Deck.Rules.Flow
                     id = h.Id, player = SeatOf(h.Id), name = h.Name, classId = h.ClassId, hp = h.Hp, maxHp = h.MaxHp, armor = h.Armor, force = h.Force,
                     alive = u != null && u.Alive, ended = h.Ended, taunt = u != null && u.Taunt, energy = h.Energy, handCount = h.HandCount, drawCount = h.DrawCount,
                     discardCount = h.DiscardCount, exhaustCount = h.ExhaustCount, played = u != null ? u.CardsPlayed : 0,
-                    forge = h.Forge, flame = h.Flame, candleSlots = h.CandleSlots, candles = new List<int>(h.Candles), candleCharges = new List<int>(h.CandleCharges)
+                    forge = h.Forge, flame = h.Flame, candleSlots = h.CandleSlots, candles = new List<int>(h.Candles), candleCharges = new List<int>(h.CandleCharges),
+                    shadow = h.Shadow, shadowPlays = h.ShadowPlays, guardedBy = u != null ? u.GuardedBy : -1
                 });
                 if (h.Id != hero || h.Hand == null) continue;
                 c.energy = h.Energy;
@@ -1238,7 +1239,9 @@ namespace Deck.Rules.Flow
                 var fv = new FoeV
                 {
                     id = f.Id, foeId = f.FoeId, name = f.Name, hp = f.Hp, maxHp = f.MaxHp, armor = f.Armor, alive = f.Hp > 0, force = f.Force, weak = f.Weak,
-                    intentText = f.Intent ?? "", playedBySomeone = f.PlayedBySomeone
+                    intentText = f.Intent ?? "", playedBySomeone = f.PlayedBySomeone,
+                    ruleName = f.RuleName ?? "", rule = f.Rule ?? "", ruleState = f.RuleState ?? "", bound = f.Bound,
+                    strike = FlowContent.StrikeOf(f.FoeId), strikeAll = FlowContent.StrikeAllOf(f.FoeId)
                 };
                 if (f.Marks != null) fv.marks.AddRange(f.Marks);
                 foreach (IntentView iv in f.Intents)
