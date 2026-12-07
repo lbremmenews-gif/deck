@@ -12,6 +12,7 @@ namespace Deck.Rules.Arcana
         /// Fait jouer tous les héros pour ce tour, puis termine leur tour.
         public static void PlayRound(ArcanaCombat k, Func<int, BotStyle> style, Rng rng, List<int> loucheSeen = null)
         {
+            if (k.Announcing) PlayBoss(k, rng);
             int round = k.Round;
             List<HeroUnit> order = k.AliveHeroes.Where(h => !h.Ended).OrderBy(h => Priority(h.Class.Id)).ToList();
             foreach (HeroUnit h in order)
@@ -69,19 +70,61 @@ namespace Deck.Rules.Arcana
             }
         }
 
-        public static int Incoming(ArcanaCombat k, HeroUnit h)
+        public static int Incoming(ArcanaCombat k, HeroUnit h) => k.IncomingFor(h);
+
+        /// Joue le tour d'annonce de Melchisédech quand personne ne tient le siège (simulations,
+        /// joueur absent, temps écoulé). Glouton : frappe le plus fragile, se soigne et se renforce à propos.
+        public static void PlayBoss(ArcanaCombat k, Rng rng)
         {
-            int total = 0;
-            bool anyTaunt = k.AliveHeroes.Any(x => x.Taunt);
-            foreach (FoeUnit f in k.AliveFoes)
+            BossSeat s = k.Boss;
+            if (s == null || !k.Announcing) return;
+            int guard = 0;
+            while (k.Announcing && guard++ < 20)
             {
-                if (f.Stunned || f.Intent == null || !f.Intent.IsAttack) continue;
-                if (f.Def.HiddenIntent && !h.Has(PassiveKind.RevealIntents)) { total += 3; continue; }
-                int d = k.IntentDamage(f) * f.Intent.Hits;
-                if (f.Intent.Op == MoveOp.AttackAll) total += d;
-                else if (anyTaunt ? h.Taunt : f.IntentTarget == h.Id) total += d;
+                List<HeroUnit> alive = k.AliveHeroes.ToList();
+                if (alive.Count == 0) break;
+                HeroUnit weak = alive.OrderBy(h => h.Hp + h.Armor).First();
+                int best = -1; double bestScore = 0.5; int bestTarget = -1;
+                for (int i = 0; i < s.Hand.Count; i++)
+                {
+                    BossCard c = s.Hand[i];
+                    if (c.Cost > s.Energy) continue;
+                    Move m = c.Move;
+                    double sc = 0; int target = c.NeedsTarget ? weak.Id : -1;
+                    switch (m.Op)
+                    {
+                        case MoveOp.Attack:
+                            {
+                                int d = k.HitValue(s.Unit, m.Amount) * m.Hits;
+                                int already = s.Committed.Where(p => p.Target == weak.Id && p.Card.Move.Op == MoveOp.Attack).Sum(p => k.HitValue(s.Unit, p.Card.Move.Amount) * p.Card.Move.Hits);
+                                sc = d + (d + already >= weak.Hp + weak.Armor ? 25 : 0);
+                                break;
+                            }
+                        case MoveOp.AttackAll: sc = k.HitValue(s.Unit, m.Amount) * m.Hits * alive.Count * 0.85; break;
+                        case MoveOp.Armor: sc = m.Amount * 0.45; break;
+                        case MoveOp.Strengthen: sc = k.Round <= 4 ? 34 : 10; break;
+                        case MoveOp.HealAllies: sc = s.Unit.MaxHp - s.Unit.Hp >= m.Amount ? 38 : 0; break;
+                        case MoveOp.Dissonance:
+                            {
+                                double near = 0;
+                                for (int q = 0; q < 4; q++) near = Math.Max(near, s.Unit.Marks[q] / (double)k.B.ArcaneThreshold[q]);
+                                sc = near >= 0.75 ? 22 : near > 0 ? 6 : 0;
+                                break;
+                            }
+                        case MoveOp.Purge: sc = s.Unit.Marks.Sum() * 2.2; break;
+                        case MoveOp.Stigma: sc = 11; target = alive[rng.Next(alive.Count)].Id; break;
+                        case MoveOp.Numb: sc = 13; target = alive.OrderByDescending(h => h.Hand.Count).First().Id; break;
+                        default: sc = 5; break;
+                    }
+                    sc /= Math.Max(1, c.Cost) * 0.6 + 0.4;
+                    sc += rng.Next(100) / 100.0;
+                    if (sc > bestScore) { bestScore = sc; best = i; bestTarget = target; }
+                }
+                if (best < 0) break;
+                bool hide = s.HiddenLeft > 0 && s.Hand[best].Move.IsAttack && rng.Next(100) < 50;
+                if (!k.BossPlayCard(best, bestTarget, hide)) break;
             }
-            return total;
+            k.BossCommit();
         }
 
         private static double ArmorValue(ArcanaCombat k, HeroUnit t, int n)
@@ -265,6 +308,9 @@ namespace Deck.Rules.Arcana
                 s += Math.Min(3, same) * 1.2;
                 if (d.Kind == CardKind.Pouvoir && l.Deck.Any(c => c.Def.Id == d.Id)) s -= 5;
                 s += rng.Next(100) / 40.0;
+                // Un deck trop gros dilue ses combos : passé 20 cartes on ne prend plus que du rare, passé 26 que du légendaire.
+                if (st != BotStyle.Traitre && l.Deck.Count >= 26 && d.Rarity != Rarity.Legendaire) continue;
+                if (st != BotStyle.Traitre && l.Deck.Count >= 20 && d.Rarity == Rarity.Commune) continue;
                 if (s > bs) { bs = s; best = d; }
             }
             return best;

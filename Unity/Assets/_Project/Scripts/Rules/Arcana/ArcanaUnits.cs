@@ -1,0 +1,135 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Deck.Rules.Arcana
+{
+    public enum AEvent
+    {
+        CombatStarted, RoundStarted, IntentSet, CardPlayed, Damaged, ArmorGained, Healed, MarkApplied, MarksConsumed,
+        GrandArcane, Stunned, Weakened, Taunting, Drawn, CardAdded, Exhausted, Discarded, Buffed, Cursed, Seized,
+        Downed, Revived, FoeDied, Voice, MonsterTurn, Purged, TurnEnded, Victory, Defeat, Error
+    }
+
+    public sealed class ArcanaEvent
+    {
+        public AEvent Kind;
+        public Visibility Visibility = Visibility.Public;
+        public int ForPlayer = -1;
+        public int Actor = -1;
+        public int Target = -1;
+        public int Amount;
+        public string Card;
+        public string Vfx;
+        public string Text;
+
+        public override string ToString() => Text ?? Kind.ToString();
+    }
+
+    /// Une carte précise dans le deck d'un joueur (avec son amélioration et sa mention).
+    public sealed class CardInst
+    {
+        public ArcanaCard Def;
+        public bool Up;
+        public Mention Mention;
+        public int Kept;
+        public int Bonus;
+        public bool Token;
+
+        public string Label => Def.Name + (Up ? "+" : "");
+        public bool Retains => Def.Retain || (Mention != null && Mention.Kind == MentionKind.Veilleuse);
+    }
+
+    public abstract class Fighter
+    {
+        public int Id;
+        public string Name;
+        public int Hp;
+        public int MaxHp;
+        public int Armor;
+        public bool Alive => Hp > 0;
+    }
+
+    public sealed class HeroUnit : Fighter
+    {
+        public HeroClass Class;
+        public bool Possessed;
+        public int Voices;
+        public readonly List<CardInst> Deck = new List<CardInst>();
+        public readonly List<CardInst> Draw = new List<CardInst>();
+        public readonly List<CardInst> Hand = new List<CardInst>();
+        public readonly List<CardInst> Discard = new List<CardInst>();
+        public readonly List<CardInst> Exhausted = new List<CardInst>();
+        public readonly Dictionary<PassiveKind, int> Powers = new Dictionary<PassiveKind, int>();
+        public readonly HashSet<int> AveuUsed = new HashSet<int>();
+        public int Energy;
+        public int EnergyNext;
+        public int DrawNext;
+        public int Force;
+        public int TempForce;
+        public int Thorns;
+        public int TempThorns;
+        public int BurnOnHit;
+        public bool Taunt;
+        public bool RetainAll;
+        public bool Ended;
+        public bool FirstCardDone;
+        public bool ExhaustedThisTurn;
+        public bool AttackedThisTurn;
+        public int CardsPlayed;
+        public int AttacksPlayed;
+
+        public int Power(PassiveKind k)
+        {
+            int v = Powers.TryGetValue(k, out int x) ? x : 0;
+            if (Class.Innate == k) v += Class.InnateValue;
+            return v;
+        }
+        public bool Has(PassiveKind k) => Power(k) > 0;
+    }
+
+    public sealed class FoeUnit : Fighter
+    {
+        public Foe Def;
+        public readonly int[] Marks = new int[4];
+        public readonly HashSet<int> HitBy = new HashSet<int>();
+        public int Force;
+        public int Sap;
+        public int Weak;
+        public bool Stunned;
+        public Move Intent;
+        public int IntentTarget = -1;
+        public int PatternIndex;
+        public bool Enraged;
+        public int ExposedBy = -1;
+        public int RelayBy = -1;
+    }
+
+    public sealed class HeroLoadout
+    {
+        public string ClassId;
+        public string Name;
+        public bool Possessed;
+        public int Hp = -1;
+        /// PV max du joueur (0 = ceux de sa classe). Certains événements les font bouger.
+        public int MaxHp;
+        /// L'argent du Colporteur.
+        public int Gold;
+        /// Énergie en plus (ou en moins) au premier tour du prochain combat : Onction, Bâillon.
+        public int FirstTurnEnergy;
+        /// Énergie en plus au premier tour de CHAQUE combat (l'Onction).
+        public int Anointed;
+        /// Voix en plus (achat du possédé) ou en moins (Bâillon) au prochain combat.
+        public int VoiceDelta;
+        public List<CardInst> Deck = new List<CardInst>();
+
+        public static HeroLoadout Starter(ArcanaCatalog c, string classId, string name = null, bool possessed = false)
+        {
+            HeroClass cls = c.Classes[classId];
+            return new HeroLoadout
+            {
+                ClassId = classId, Name = name ?? cls.Name, Possessed = possessed,
+                Deck = cls.Starter.Select(id => new CardInst { Def = c.Cards[id] }).ToList()
+            };
+        }
+    }
+}

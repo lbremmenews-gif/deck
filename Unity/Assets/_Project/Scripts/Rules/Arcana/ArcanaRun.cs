@@ -1,0 +1,348 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Deck.Rules.Arcana
+{
+    public enum RunOutcome
+    {
+        None,
+        /// La table a battu Melchisédech : le possédé est libéré, le Paradis tombe.
+        Table,
+        /// Tous les héros sont tombés pendant un combat, ou Melchisédech a gagné le combat final.
+        Possessed
+    }
+
+    /// Ce que la table apprend à la fin d'un combat.
+    public sealed class CombatReport
+    {
+        public bool Won;
+        public int Gold;
+        /// De combien la Dîme (jauge publique) a monté. Si c'est plus que le temps qui passe, un objectif a réussi.
+        public int DimeGained;
+        /// Privé, pour le possédé seulement.
+        public bool ObjectiveDone;
+    }
+
+    /// Ce qui se passe entre deux combats : souvenirs (cartes gagnées), Carole Hotel, tribunal,
+    /// Dîme du possédé, et la partie entière jusqu'au combat final.
+    public sealed partial class ArcanaRun
+    {
+        public readonly ArcanaCatalog Catalog;
+        public readonly Rng Rng;
+        public readonly List<HeroLoadout> Party = new List<HeroLoadout>();
+        public int Possessed = -1;
+        /// La Dîme, côté possédé : sa bourse secrète. Il la gagne avec le temps (chaque combat passé sans
+        /// être démasqué), ses objectifs secrets et les erreurs du tribunal ; il la dépense pour renforcer
+        /// les anges ou acheter des Sceaux pour le combat final.
+        public int Dime;
+        /// La Dîme, côté table : la jauge publique (la paupière qui s'ouvre). Tout ce que Melchisédech a prélevé.
+        public int DimeGauge;
+        /// Règne : combats terminés par l'hôte actuel sans être démasqué. Repart de zéro à chaque exorcisme.
+        public int Reign;
+        public int Exorcisms;
+        public int WrongVerdicts;
+        public int FirstPossessed = -1;
+        public readonly List<int> FormerPossessed = new List<int>();
+        /// Les Sceaux achetés pour le combat final. Ils restent à Melchisédech même s'il change d'hôte.
+        public readonly List<string> Seals = new List<string>();
+        /// Les achats qui s'appliqueront au prochain combat.
+        public readonly List<string> Pending = new List<string>();
+        /// L'objectif secret du possédé pour le combat en cours.
+        public Objective Objective;
+        public RunOutcome Outcome;
+        /// Le chapitre en cours (1 à 6) dans la partie complète ; 0 dans la partie courte du prototype.
+        /// Sert à mettre Melchisédech au niveau du dernier chapitre.
+        public int Chapter;
+        /// Au combat final : pour chaque siège, l'identifiant du héros dans le combat, ou
+        /// ArcanaCombat.BossPlayerId pour celui qui tient Melchisédech.
+        public int[] FinalSeats;
+
+        public ArcanaRun(ArcanaCatalog catalog, Rng rng) { Catalog = catalog; Rng = rng; }
+
+        public void AddPlayer(string classId, string name = null)
+        {
+            HeroLoadout l = HeroLoadout.Starter(Catalog, classId, name);
+            l.Hp = Catalog.Classes[classId].MaxHp;
+            Party.Add(l);
+        }
+
+        public void PickPossessed()
+        {
+            SetPossessed(Rng.Next(Party.Count));
+        }
+
+        public void SetPossessed(int player)
+        {
+            Possessed = player;
+            if (FirstPossessed < 0) FirstPossessed = player;
+            for (int i = 0; i < Party.Count; i++) Party[i].Possessed = i == Possessed;
+        }
+
+        public int MaxHpOf(int player) => Party[player].MaxHp > 0 ? Party[player].MaxHp : Catalog.Classes[Party[player].ClassId].MaxHp;
+
+        private void HealPlayer(int player, int n) => Party[player].Hp = Math.Min(MaxHpOf(player), Party[player].Hp + n);
+
+        public ArcanaCombat StartCombat(string encounterId)
+        {
+            Balance b = Catalog.Balance;
+            Encounter enc = Catalog.Encounters[encounterId];
+            var k = new ArcanaCombat(Catalog, Rng);
+            foreach (HeroLoadout l in Party) { k.AddHero(l); l.FirstTurnEnergy = 0; l.VoiceDelta = 0; }
+            foreach (string id in Pending.ToList())
+            {
+                PossessedBuy buy = Catalog.Buys[id];
+                switch (buy.Kind)
+                {
+                    case BuyKind.Benir: k.FoeHpBonusPercent += b.BlessHpPercent; break;
+                    case BuyKind.Aiguiser: k.FoeForceBonus += b.SharpenForce; break;
+                    case BuyKind.Renfort: k.ExtraFoes.Add(b.ReinforceFoe); break;
+                    case BuyKind.Sacre:
+                        if (!enc.Elite && !enc.Boss) continue;
+                        k.FoeHpBonusPercent += b.CrownHpPercent; k.GuardianArmor += b.CrownArmor;
+                        break;
+                    default: continue;
+                }
+                Pending.Remove(id);
+            }
+            Objective = null;
+            if (Possessed >= 0 && Catalog.Objectives.Count > 0)
+            {
+                List<Objective> pool = Catalog.Objectives.Values.Where(o => o.Kind != ObjectiveKind.Chute || Party.Count > 1).ToList();
+                Objective = pool[Rng.Next(pool.Count)];
+            }
+            k.Start(encounterId);
+            return k;
+        }
+
+        /// L'objectif secret du possédé est-il réussi ? (à lire à la fin du combat)
+        public bool ObjectiveMet(ArcanaCombat k)
+        {
+            if (Objective == null || Possessed < 0 || !k.Won) return false;
+            Balance b = Catalog.Balance;
+            switch (Objective.Kind)
+            {
+                case ObjectiveKind.Chute: return k.EverDowned.Any(id => id != Possessed);
+                case ObjectiveKind.Lenteur: return k.Round >= (k.Encounter.Elite || k.Encounter.Boss ? b.ObjectiveSlowRoundsBoss : b.ObjectiveSlowRounds);
+                case ObjectiveKind.Silence: return k.GrandArcanes == 0;
+                case ObjectiveKind.Saignee: return k.HeroHpLost * 100 >= k.Heroes.Sum(h => h.MaxHp) * b.ObjectiveBleedPercent;
+                case ObjectiveKind.Indemne:
+                    {
+                        HeroUnit me = k.Hero(Possessed);
+                        return me != null && me.Alive && k.Heroes.Where(h => h != me).All(h => h.Hp * me.MaxHp < me.Hp * h.MaxHp);
+                    }
+                default: return false;
+            }
+        }
+
+        /// Après un combat. Gagné : les PV restent, un héros tombé revient à 1 PV, petit soin, un peu d'argent,
+        /// et la Dîme du possédé monte (le temps qui passe, plus son objectif s'il l'a réussi).
+        /// Perdu : tous les héros sont tombés, le possédé gagne la partie.
+        public CombatReport AfterCombat(ArcanaCombat k)
+        {
+            Balance b = Catalog.Balance;
+            var rep = new CombatReport { Won = k.Won };
+            if (!k.Won) { Outcome = RunOutcome.Possessed; return rep; }
+            if (k.Boss != null) { Outcome = RunOutcome.Table; return rep; }
+            rep.Gold = k.Encounter.Boss ? b.GoldBoss : k.Encounter.Elite ? b.GoldElite : b.GoldPerFight;
+            for (int i = 0; i < Party.Count; i++)
+            {
+                int max = k.Heroes[i].MaxHp;
+                Party[i].Hp = Math.Min(max, Math.Max(1, k.Heroes[i].Hp) + max * b.HealAfterFightPercent / 100);
+                Party[i].Gold += rep.Gold;
+            }
+            if (Possessed >= 0)
+            {
+                rep.ObjectiveDone = ObjectiveMet(k);
+                rep.DimeGained = b.DimePerCombat + (rep.ObjectiveDone ? b.DimePerObjective : 0);
+                Dime += rep.DimeGained;
+                DimeGauge += rep.DimeGained;
+                Reign++;
+            }
+            Objective = null;
+            return rep;
+        }
+
+        // ---------- La boutique secrète du possédé ----------
+
+        /// Ce que le possédé peut encore acheter (les Sceaux ne s'achètent qu'une fois).
+        public List<PossessedBuy> Shop() => Catalog.Buys.Values.Where(x => !(x.Seal && Seals.Contains(x.Id)) && !(x.Kind == BuyKind.Voix && Possessed >= 0 && Party[Possessed].VoiceDelta > 0)).ToList();
+
+        public bool Buy(int player, string buyId)
+        {
+            if (player != Possessed || Possessed < 0 || !Catalog.Buys.TryGetValue(buyId, out PossessedBuy buy)) return false;
+            if (Dime < buy.Cost) return false;
+            if (buy.Seal && Seals.Contains(buy.Id)) return false;
+            if (buy.Kind == BuyKind.Voix && Party[Possessed].VoiceDelta > 0) return false;
+            Dime -= buy.Cost;
+            if (buy.Seal) Seals.Add(buy.Id);
+            else if (buy.Kind == BuyKind.Voix) Party[Possessed].VoiceDelta += 1;
+            else Pending.Add(buy.Id);
+            return true;
+        }
+
+        // ---------- Le combat final ----------
+
+        /// Alliance intacte : celui qui a été possédé au début l'est encore, sans jamais avoir été démasqué.
+        public bool Covenant => Possessed >= 0 && Exorcisms == 0 && Possessed == FirstPossessed;
+
+        /// Ce que Melchisédech emporte au combat final : le Règne de son hôte, ses Sceaux, sa Dîme restante.
+        public BossLoadout FinalLoadout()
+        {
+            Balance b = Catalog.Balance;
+            var bl = new BossLoadout { Player = Possessed };
+            if (Chapter > 0) { bl.TierHpPercent = b.FinalLongHpPercent; bl.TierDamagePercent = b.FinalLongDamagePercent; }
+            int reign = Math.Min(Reign, b.ReignMax);
+            if (reign > 0)
+            {
+                bl.HpPercent += reign * b.ReignHpPercent;
+                bl.Notes.Add("Règne de " + reign + " combat" + (reign > 1 ? "s" : "") + " sans être démasqué : +" + reign * b.ReignHpPercent + " % de PV.");
+            }
+            if (Covenant)
+            {
+                bl.Force += b.CovenantForce;
+                bl.ExtraCards.Add(b.CovenantCard);
+                bl.Notes.Add("Alliance intacte, jamais démasqué depuis le début : +" + b.CovenantForce + " Force et la carte « " + Catalog.BossCards[b.CovenantCard].Name + " ».");
+            }
+            if (Dime > 0)
+            {
+                bl.HpPercent += Dime * b.UnspentDimeHpPercent;
+                bl.Notes.Add("Dîme non dépensée (" + Dime + ") : +" + Dime * b.UnspentDimeHpPercent + " % de PV.");
+            }
+            foreach (string id in Seals)
+            {
+                PossessedBuy s = Catalog.Buys[id];
+                switch (s.Kind)
+                {
+                    case BuyKind.SceauChair: bl.HpPercent += b.SealFleshPercent; break;
+                    case BuyKind.SceauColere: bl.Force += b.SealWrathForce; break;
+                    case BuyKind.SceauHate: bl.FirstTurnEnergy += 1; bl.ExtraDraw += 1; break;
+                    case BuyKind.SceauTrone: bl.Escort.Add(b.SealThroneEscort); break;
+                    case BuyKind.SceauSilence: bl.ArcaneShields += 1; break;
+                }
+                bl.Notes.Add(s.Name + " : " + s.Text);
+            }
+            return bl;
+        }
+
+        /// Le combat final. Celui qui est possédé à ce moment-là quitte la table et tient Melchisédech ;
+        /// les autres l'affrontent. Sans possédé (partie d'entraînement), Melchisédech est joué par le jeu.
+        public ArcanaCombat StartFinal()
+        {
+            if (Possessed < 0) return StartCombat("diable");
+            var k = new ArcanaCombat(Catalog, Rng);
+            FinalSeats = new int[Party.Count];
+            for (int i = 0; i < Party.Count; i++)
+            {
+                if (i == Possessed) { FinalSeats[i] = ArcanaCombat.BossPlayerId; continue; }
+                HeroLoadout l = Party[i];
+                FinalSeats[i] = k.AddHero(l).Id;
+                l.FirstTurnEnergy = 0; l.VoiceDelta = 0;
+            }
+            Objective = null;
+            k.StartFinal(FinalLoadout());
+            return k;
+        }
+
+        /// Trois souvenirs proposés à un joueur. Parfois une carte d'Accord, parfois une carte louche.
+        public List<ArcanaCard> Offers(int player)
+        {
+            HeroClass cls = Catalog.Classes[Party[player].ClassId];
+            Balance b = Catalog.Balance;
+            var offers = new List<ArcanaCard>();
+            List<ArcanaCard> clean = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => !d.Louche).ToList();
+            List<ArcanaCard> louche = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => d.Louche).ToList();
+            int guard = 0;
+            while (offers.Count < b.RewardOffers && guard++ < 100)
+            {
+                int roll = Rng.Next(100);
+                Rarity r = roll < 60 ? Rarity.Commune : roll < 93 ? Rarity.Rare : Rarity.Legendaire;
+                List<ArcanaCard> pool = clean.Where(d => d.Rarity == r && !offers.Contains(d)).ToList();
+                if (pool.Count == 0) continue;
+                offers.Add(pool[Rng.Next(pool.Count)]);
+            }
+            if (louche.Count > 0 && Rng.Next(100) < b.LoucheOfferPercent) offers[Rng.Next(offers.Count)] = louche[Rng.Next(louche.Count)];
+            else if (Catalog.Neutral.Count > 0 && Rng.Next(100) < b.AccordOfferPercent) offers[Rng.Next(offers.Count)] = Catalog.Cards[Catalog.Neutral[Rng.Next(Catalog.Neutral.Count)]];
+            return offers;
+        }
+
+        public void Take(int player, ArcanaCard card) => Party[player].Deck.Add(new CardInst { Def = card });
+
+        public void Rest(int player)
+        {
+            int max = MaxHpOf(player);
+            Party[player].Hp = Math.Min(max, Party[player].Hp + max * Catalog.Balance.HotelHealPercent / 100);
+        }
+
+        /// Chez le Colporteur : une mention se paie.
+        public bool BuyMention(int player, int deckIndex, string mentionId)
+        {
+            int price = Catalog.Balance.MentionPrice;
+            if (Party[player].Gold < price || !SetMention(player, deckIndex, mentionId)) return false;
+            Party[player].Gold -= price;
+            return true;
+        }
+
+        public bool Upgrade(int player, int deckIndex)
+        {
+            CardInst c = Party[player].Deck[deckIndex];
+            if (c.Up || c.Def.Kind == CardKind.Malediction) return false;
+            c.Up = true;
+            return true;
+        }
+
+        public bool SetMention(int player, int deckIndex, string mentionId)
+        {
+            CardInst c = Party[player].Deck[deckIndex];
+            Mention m = Catalog.Mentions[mentionId];
+            if (c.Mention != null || !MentionFits(c.Def, m)) return false;
+            c.Mention = m;
+            return true;
+        }
+
+        public static bool MentionFits(ArcanaCard d, Mention m)
+        {
+            if (d.Kind == CardKind.Malediction || d.Kind == CardKind.Pouvoir) return false;
+            switch (m.Kind)
+            {
+                case MentionKind.Vive: return d.Cost > 0 && !d.CostX;
+                case MentionKind.Lourde: return d.Effects.Any(f => (f.Op == Op.Damage || f.Op == Op.Armor) && f.Amount > 0);
+                case MentionKind.Veilleuse: return !d.Retain;
+                case MentionKind.Marquee: return d.Aim == Aim.Enemy;
+                case MentionKind.Vorace: return d.Aim == Aim.Enemy && d.Effects.Any(f => f.Op == Op.Damage);
+                case MentionKind.Brouillonne: return d.Aim == Aim.Enemy && d.Cost > 0;
+                default: return false;
+            }
+        }
+
+        /// Applique le verdict du tribunal.
+        /// Possédé trouvé : il est délivré, la table souffle, la jauge de Dîme recule d'un cran, et
+        /// Melchisédech entre dans une autre âme. Le nouvel hôte repart avec un Règne à zéro et la moitié
+        /// de la bourse ; les Sceaux déjà achetés restent (le délivré sait lesquels, et peut le dire).
+        /// Innocent condamné : il reçoit l'Opprobre, et la Dîme monte.
+        public void ApplyVerdict(TribunalResult r)
+        {
+            if (!r.Convicted) return;
+            Balance b = Catalog.Balance;
+            if (r.WasPossessed)
+            {
+                Exorcisms++;
+                FormerPossessed.Add(Possessed);
+                DimeGauge = Math.Max(0, DimeGauge - 1);
+                Dime /= Math.Max(1, b.DimeInheritDivisor);
+                Reign = 0;
+                Party[Possessed].VoiceDelta = 0;
+                for (int i = 0; i < Party.Count; i++) Rest(i);
+                Possessed = r.NewPossessed;
+                for (int i = 0; i < Party.Count; i++) Party[i].Possessed = i == Possessed;
+            }
+            else
+            {
+                WrongVerdicts++;
+                Dime += b.DimeWrongVerdict;
+                DimeGauge += b.DimeWrongVerdict;
+                Party[r.Accused].Deck.Add(new CardInst { Def = Catalog.Cards["opprobre"] });
+            }
+        }
+    }
+}

@@ -10,7 +10,19 @@ namespace Deck.Sim
     /// Simulation du combat à deck : campagnes entières jouées par des bots, pour équilibrer.
     public static class ArcanaSim
     {
-        private static readonly string[] Path = { "marge", "choeur", "HOTEL", "rature", "soupcon", "pendu", "HOTEL", "lune", "HOTEL", "diable" };
+        private static string[] Path = { "marge", "choeur", "HOTEL", "rature", "soupcon", "pendu", "HOTEL", "lune", "HOTEL", "diable" };
+
+        /// La partie complète : six chapitres, deux rencontres normales, un hôtel, un élite, un hôtel, un boss.
+        private static string[] ChapterPath()
+        {
+            var p = new List<string>();
+            for (int ch = 1; ch <= 6; ch++)
+            {
+                p.Add("ch" + ch + "_a"); p.Add("ch" + ch + "_b"); p.Add("REPOS"); p.Add("ch" + ch + "_elite"); p.Add("HOTEL");
+                p.Add(ch == 6 ? "diable" : "ch" + ch + "_boss");
+            }
+            return p.ToArray();
+        }
         private static readonly string[] Party = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
 
         private sealed class Stat
@@ -28,6 +40,15 @@ namespace Deck.Sim
             if (mode == "exemple") { Example(cat, args.Length > 1 ? ulong.Parse(args[1]) : 7UL); return; }
             if (mode == "cartes") { Cards(cat); return; }
 
+            if (mode == "chapitres")
+            {
+                Path = ChapterPath();
+                Console.WriteLine("== Six chapitres à 4, sans possédé ==");
+                Campaigns(cat, n, 4, -2, false);
+                Console.WriteLine("== Six chapitres à 4, avec possédé, tribunal à chaque hôtel ==");
+                Campaigns(cat, n, 4, -1, true);
+                return;
+            }
             Console.WriteLine("== Campagne à 4, sans possédé ==");
             Campaigns(cat, n, 4, -2, false);
             Console.WriteLine("== Campagne à 4, avec possédé (tiré au hasard), tribunal à l'hôtel ==");
@@ -50,12 +71,19 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("HP")) != null) cat.Balance.FoeHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("DMG")) != null) cat.Balance.FoeDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("GA")) != null) cat.Balance.ArcaneDamagePerMark = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("FHP")) != null) cat.Balance.FinalLongHpPercent = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("FDMG")) != null) cat.Balance.FinalLongDamagePercent = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("CHHP")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter > 0)) e.HpPercent = t[e.Chapter - 1]; }
+            if ((v = Environment.GetEnvironmentVariable("CHDMG")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter > 0)) e.DamagePercent = t[e.Chapter - 1]; }
         }
 
         /// possessed : -2 aucun, -1 au hasard, sinon l'index du joueur.
         private static void Campaigns(ArcanaCatalog cat, int n, int players, int possessed, bool tribunal, bool brief = false)
         {
             var stats = new Dictionary<string, Stat>();
+            string buyMode = Environment.GetEnvironmentVariable("BUY") ?? "mix";
+            int finals = 0, finalsWon = 0, finalRounds = 0, objTried = 0, objDone = 0, dimeTotal = 0, sealsTotal = 0, covenant = 0, covenantWon = 0;
+            var byReign = new SortedDictionary<int, int[]>();
             int campaignsWon = 0, exorcisms = 0, wrong = 0, tribunals = 0, deckSize = 0;
             for (int g = 0; g < n; g++)
             {
@@ -63,13 +91,13 @@ namespace Deck.Sim
                 var run = new ArcanaRun(cat, rng);
                 for (int i = 0; i < players; i++) run.AddPlayer(Party[i]);
                 if (possessed == -1) run.PickPossessed();
-                else if (possessed >= 0) { run.Possessed = possessed; run.Party[possessed].Possessed = true; }
+                else if (possessed >= 0) run.SetPossessed(possessed);
                 var suspicion = new int[players];
                 bool alive = true;
                 foreach (string step in Path)
                 {
                     if (!alive) break;
-                    if (step == "HOTEL")
+                    if (step == "HOTEL" || step == "REPOS")
                     {
                         for (int i = 0; i < players; i++)
                         {
@@ -78,13 +106,13 @@ namespace Deck.Sim
                             if (idx < 0) idx = run.Party[i].Deck.FindIndex(c => !c.Up && c.Def.Kind != CardKind.Malediction);
                             if (idx >= 0) run.Upgrade(i, idx);
                         }
-                        if (tribunal && run.Possessed >= 0)
+                        if (tribunal && run.Possessed >= 0 && step == "HOTEL")
                         {
                             tribunals++;
                             var t = new Tribunal(Enumerable.Range(0, players));
                             for (int i = 0; i < players; i++)
                             {
-                                int bestP = -1, bestS = 2;
+                                int bestP = -1, bestS = Path.Length > 12 ? 3 : 2;
                                 for (int j = 0; j < players; j++)
                                 {
                                     if (j == i) continue;
@@ -99,13 +127,26 @@ namespace Deck.Sim
                         }
                         continue;
                     }
-                    ArcanaCombat k = run.StartCombat(step);
+                    if (step.Length > 3 && step.StartsWith("ch") && char.IsDigit(step[2])) run.Chapter = step[2] - '0';
+                    else if (step == "diable" && run.Chapter > 0) run.Chapter = 6;
+                    bool final = step == "diable" && run.Possessed >= 0;
+                    ArcanaCombat k = final ? run.StartFinal() : run.StartCombat(step);
                     var seen = new List<int>();
                     int guard = 0;
-                    int poss = run.Possessed;
+                    int poss = final ? -1 : run.Possessed;
                     while (!k.Over && guard++ < 60)
                         ArcanaBot.PlayRound(k, id => id == poss ? BotStyle.Traitre : BotStyle.Coordonne, rng, seen);
-                    foreach (int s in seen) suspicion[s] += 2;
+                    if (!final) foreach (int s in seen) suspicion[s] += 2;
+                    if (final)
+                    {
+                        finals++; finalRounds += k.Round; if (k.Won) finalsWon++;
+                        dimeTotal += run.DimeGauge; sealsTotal += run.Seals.Count;
+                        if (run.Covenant) { covenant++; if (k.Won) covenantWon++; }
+                        int key = Math.Min(run.Reign, 6) * 10 + Math.Min(run.Seals.Count, 5);
+                        if (!byReign.TryGetValue(key, out int[] br)) byReign[key] = br = new int[2];
+                        br[0]++; if (k.Won) br[1]++;
+                    }
+                    else if (run.Possessed >= 0 && k.Won) { objTried++; if (run.ObjectiveMet(k)) objDone++; }
                     if (!stats.TryGetValue(step, out Stat st)) stats[step] = st = new Stat();
                     st.Fights++; st.Rounds += k.Round; st.Arcanes += k.GrandArcanes;
                     if (k.Won)
@@ -113,6 +154,20 @@ namespace Deck.Sim
                         st.Wins++;
                         st.HpPct += k.Heroes.Sum(h => h.Hp * 100 / h.MaxHp) / players;
                         run.AfterCombat(k);
+                        if (final) continue;
+                        if (run.Possessed >= 0 && buyMode != "rien")
+                        {
+                            string[] seals = { "sceau_chair", "sceau_colere", "sceau_hate", "sceau_silence", "sceau_trone" };
+                            string[] now = { "benir", "aiguiser", "voix", "renfort", "sacre" };
+                            int g2 = 0;
+                            while (run.Dime > 0 && g2++ < 10)
+                            {
+                                string pick = null;
+                                if (buyMode != "anges") pick = seals.FirstOrDefault(s => !run.Seals.Contains(s) && cat.Buys[s].Cost <= run.Dime);
+                                if (pick == null && buyMode != "sceaux") { string c2 = now[rng.Next(now.Length)]; if (cat.Buys[c2].Cost <= run.Dime) pick = c2; }
+                                if (pick == null || !run.Buy(run.Possessed, pick)) break;
+                            }
+                        }
                         for (int i = 0; i < players; i++)
                         {
                             ArcanaCard pick = ArcanaBot.PickReward(run.Offers(i), run.Party[i], i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
@@ -125,8 +180,15 @@ namespace Deck.Sim
             }
             Console.WriteLine("  campagnes gagnées : " + Pct(campaignsWon, n) + (campaignsWon > 0 ? "   deck final moyen : " + deckSize / campaignsWon + " cartes" : ""));
             if (tribunals > 0) Console.WriteLine("  tribunaux : " + tribunals + "   possédé démasqué : " + exorcisms + "   innocent condamné : " + wrong);
+            if (finals > 0)
+            {
+                Console.WriteLine("  combat final (Melchisédech tenu par le possédé) : joué " + finals + "   gagné par la table " + Pct(finalsWon, finals) + "   tours " + (finalRounds / (double)finals).ToString("0.0")
+                    + "   Dîme moyenne " + (dimeTotal / (double)finals).ToString("0.0") + "   Sceaux " + (sealsTotal / (double)finals).ToString("0.0"));
+                Console.WriteLine("  objectifs secrets réussis : " + Pct(objDone, objTried) + "   Alliance intacte : " + covenant + " finales, gagnées par la table " + Pct(covenantWon, covenant));
+                if (!brief) foreach (KeyValuePair<int, int[]> kv in byReign) Console.WriteLine("    règne " + kv.Key / 10 + ", sceaux " + kv.Key % 10 + " : " + kv.Value[0].ToString().PadLeft(4) + " finales, table " + Pct(kv.Value[1], kv.Value[0]));
+            }
             if (brief) return;
-            foreach (string step in Path.Where(s => s != "HOTEL"))
+            foreach (string step in Path.Where(s => s != "HOTEL" && s != "REPOS"))
             {
                 if (!stats.TryGetValue(step, out Stat st)) continue;
                 Console.WriteLine("  " + step.PadRight(8) + " joué " + st.Fights.ToString().PadLeft(5) + "   gagné " + Pct(st.Wins, st.Fights).PadLeft(5)

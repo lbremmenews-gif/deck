@@ -1,0 +1,293 @@
+using System.Collections.Generic;
+
+namespace Deck.Rules.Arcana
+{
+    /// Les quatre Présages : un par classe. Épée = Entaille (Crapaud), Bâton = Brûlure (Serpent),
+    /// Coupe = Aveu (Hibou), Denier = Gage (Rat).
+    public enum Suit { Epee = 0, Baton = 1, Coupe = 2, Denier = 3 }
+
+    public enum Aim { None, Enemy, Ally, Other }
+
+    public enum Sel { Target, Self, AllEnemies, RandomEnemy, AllHeroes, OtherHeroes, MostWounded }
+
+    public enum CardKind { Attaque, Parade, Pouvoir, Malediction }
+
+    public enum Rarity { Depart, Commune, Rare, Legendaire, Jeton }
+
+    public enum Op
+    {
+        Damage, Armor, Mark, Heal, Draw, Energy, Force, TempForce, Sap, FoeForce, Weak, Thorns, TempThorns, Taunt,
+        AddCard, DiscardPick, DiscardHand, ExhaustPick, ExhaustRandom, ExhaustHand, ExhaustNonAttacks,
+        DoubleArmor, GiveArmorEqual, Expose, Relay, Decoction, DoubleMark, TriggerBurn, ConsumeMarks, RetainHand,
+        DrawNext, EnergyNext, DrawLessNext, CashGage, ClearMarksAll, HealWoundedAny, LoseArmor, Revive, Pass,
+        BurnExplode, LoseHp
+    }
+
+    /// Ce qui s'ajoute au montant d'un effet : Amount + Per × (ce que compte Scale).
+    public enum Scale
+    {
+        None, Armor, MarkOnTarget, AttacksPlayed, ExhaustPile, OthersHitTarget, GageOnTarget, Kept, Counted,
+        DoubleIfMarked
+    }
+
+    public enum CostRule { None, PerAllyAttacker, PerExhaustAnyone, PerKept }
+
+    public enum PassiveKind
+    {
+        None, KeepArmorHalf, KeepArmor, TurnBabiole, DrawOnFirstExhaust, RevealIntents, OnArmorGainDamage,
+        ShareArmorHalf, BabioleBonus, ArmorPerCardPlayed, BabioleAoe, DamagePerCardPlayed, ArmorOnAllyCard,
+        EndTurnArmorPerHandCard, NoDiscard, WoundedArmorTurn, ArmorOnExhaust, DrawOnExhaust, TurnBurnAll,
+        FirstCardTwice
+    }
+
+    public sealed class Fx
+    {
+        public Op Op;
+        public int Amount;
+        public int Hits = 1;
+        public bool X;
+        public Sel Sel = Sel.Target;
+        public Suit Suit;
+        public Scale Scale;
+        public int Per;
+        public string CardId;
+        public bool NoUp;
+        public int Div = 1;
+        public bool IfExhausted;
+    }
+
+    public sealed class ArcanaCard
+    {
+        public string Id;
+        public string ClassId;
+        public string Name;
+        public string Text;
+        public int Cost = 1;
+        public bool CostX;
+        public CostRule CostRule;
+        public CardKind Kind;
+        public Rarity Rarity;
+        public Aim Aim;
+        public bool Exhaust;
+        public bool Retain;
+        public bool Sly;
+        public bool Unplayable;
+        public bool Louche;
+        public bool Accord;
+        public bool UpCost;
+        public int EndTurnHpLoss;
+        public string Archetype;
+        public string Vfx;
+        public List<Fx> Effects = new List<Fx>();
+        public PassiveKind Passive;
+        public int PassiveValue;
+    }
+
+    public enum MentionKind { Vive, Lourde, Veilleuse, Marquee, Vorace, Brouillonne }
+
+    public sealed class Mention
+    {
+        public string Id;
+        public MentionKind Kind;
+        public string Name;
+        public string Text;
+        public bool Louche;
+    }
+
+    public enum MoveOp { Attack, AttackAll, Armor, Purge, HealAllies, Jam, JamAll, Shadow, Strengthen, Stigma, Numb, Dissonance }
+
+    public enum ShadowOp { Murmure, Grippe, Dissonance, FauxPas, Malefice }
+
+    public sealed class Move
+    {
+        public MoveOp Op;
+        public int Amount;
+        public int Hits = 1;
+
+        public bool IsAttack => Op == MoveOp.Attack || Op == MoveOp.AttackAll;
+    }
+
+    public sealed class Foe
+    {
+        public string Id;
+        public string Name;
+        public string Text;
+        public int Hp;
+        public bool HiddenIntent;
+        public bool Unstoppable;
+        public List<Move> Pattern = new List<Move>();
+        public int EnrageBelowPercent;
+        public List<Move> EnragePattern = new List<Move>();
+    }
+
+    /// Une carte de Melchisédech, quand c'est le possédé qui le joue au combat final.
+    /// Il les pose AVANT le tour des héros (ce sont ses intentions), elles s'appliquent après.
+    public sealed class BossCard
+    {
+        public string Id;
+        public string Name;
+        public string Text;
+        public int Cost;
+        public bool NeedsTarget;
+        public bool Exhaust;
+        public Move Move;
+        public string Vfx;
+    }
+
+    public enum BuyKind { Benir, Aiguiser, Renfort, Sacre, Voix, SceauChair, SceauColere, SceauHate, SceauTrone, SceauSilence }
+
+    /// Ce que le possédé peut s'offrir avec sa Dîme, en secret, entre deux combats.
+    public sealed class PossessedBuy
+    {
+        public string Id;
+        public string Name;
+        public string Text;
+        public int Cost;
+        public BuyKind Kind;
+        public int Value;
+        /// Vrai : c'est un Sceau, il sert au combat final et ne s'achète qu'une fois.
+        public bool Seal;
+        /// Ce que toute la table lit quand l'achat fait effet (jamais qui a payé).
+        public string PublicText;
+    }
+
+    public enum ObjectiveKind { Chute, Lenteur, Silence, Saignee, Indemne }
+
+    /// L'objectif secret du possédé pour un combat. Réussi : +1 Dîme.
+    public sealed class Objective
+    {
+        public string Id;
+        public string Name;
+        public string Text;
+        public ObjectiveKind Kind;
+    }
+
+    public sealed class HeroClass
+    {
+        public string Id;
+        public string Name;
+        public string Animal;
+        public string Arcana;
+        public int MaxHp;
+        public Suit Suit;
+        public string Mechanic;
+        public string MechanicText;
+        public PassiveKind Innate;
+        public int InnateValue;
+        public string InnateName;
+        public string InnateText;
+        public List<string> Starter = new List<string>();
+        public List<string> Loot = new List<string>();
+    }
+
+    public sealed class Encounter
+    {
+        public string Id;
+        public string Name;
+        public bool Elite;
+        public bool Boss;
+        /// 0 = rencontre hors chapitre (prototype court). 1 à 6 : le chapitre où on la croise.
+        public int Chapter;
+        /// Difficulté du chapitre, appliquée aux PV et aux dégâts des anges de cette rencontre.
+        public int HpPercent = 100;
+        public int DamagePercent = 100;
+        public List<string> Foes = new List<string>();
+    }
+
+    public sealed class Balance
+    {
+        public int HandSize = 5;
+        public int MaxHand = 10;
+        public int Energy = 3;
+        public int RewardOffers = 3;
+        public int LoucheOfferPercent = 22;
+        public int AccordOfferPercent = 18;
+        public int VoiceCharges = 3;
+        public int[] ArcaneThreshold = { 2, 4, 2, 8 };
+        public int ArcaneDamagePerMark = 2;
+        public int ArcaneHeal = 4;
+        public int ArcaneWeakTurns = 2;
+        public int UpgradePercent = 40;
+        public int WeakPercent = 25;
+        public int[] HpByPlayers = { 0, 28, 46, 72, 100 };
+        public int[] DamageByPlayers = { 0, 60, 72, 88, 100 };
+        public int FoeHpPercent = 100;
+        public int FoeDamagePercent = 100;
+        public int MurmureArmor = 10;
+        public int FauxPasForce = 2;
+        public int HealAfterFightPercent = 15;
+        public int HotelHealPercent = 30;
+
+        // ----- Le possédé, sa Dîme et le combat final -----
+        public int DimePerCombat = 1;
+        public int DimePerObjective = 1;
+        public int DimeWrongVerdict = 2;
+        /// À un exorcisme, la bourse non dépensée est divisée par ce nombre avant de passer au nouvel hôte.
+        public int DimeInheritDivisor = 2;
+        public int ObjectiveSlowRounds = 7;
+        public int ObjectiveSlowRoundsBoss = 9;
+        public int ObjectiveBleedPercent = 30;
+        /// Melchisédech joué par le possédé : PV de base (pour 3 héros en face), énergie, main.
+        public int FinalHp = 500;
+        public int[] FinalHpByHeroes = { 0, 42, 70, 100, 128 };
+        public int BossEnergy = 3;
+        public int BossHand = 5;
+        public int BossHiddenPerTurn = 1;
+        /// Règne : chaque combat terminé sans être démasqué par l'hôte actuel.
+        public int ReignHpPercent = 2;
+        public int ReignMax = 8;
+        public int UnspentDimeHpPercent = 1;
+        /// Alliance intacte : le premier possédé n'a jamais été démasqué.
+        public int CovenantForce = 1;
+        public string CovenantCard = "sans_pere";
+        /// À la moitié de ses PV, les roues du Trône tournent : +1 énergie, deux cartes de plus.
+        public int ThroneBelowPercent = 50;
+        public string ThroneCard = "roues";
+        public int ThroneCards = 2;
+        public int SealFleshPercent = 10;
+        public int SealWrathForce = 1;
+        public string SealThroneEscort = "gomme";
+        public int BlessHpPercent = 15;
+        public int SharpenForce = 1;
+        public string ReinforceFoe = "larve";
+        public int CrownHpPercent = 20;
+        public int CrownArmor = 25;
+        /// Difficulté par chapitre (index 1 à 6) : les héros grossissent, les anges aussi.
+        public int[] ChapterHp = { 100, 85, 100, 116, 132, 148, 162 };
+        public int[] ChapterDamage = { 100, 92, 96, 100, 103, 106, 109 };
+        /// Melchisédech tenu par le possédé, au bout des six chapitres : sa difficulté propre.
+        public int FinalLongHpPercent = 125;
+        public int FinalLongDamagePercent = 100;
+        public int GoldPerFight = 20;
+        public int GoldElite = 35;
+        public int GoldBoss = 50;
+        public int MentionPrice = 45;
+    }
+
+    public sealed class ArcanaCatalog
+    {
+        public readonly Dictionary<string, ArcanaCard> Cards = new Dictionary<string, ArcanaCard>();
+        public readonly Dictionary<string, Mention> Mentions = new Dictionary<string, Mention>();
+        public readonly Dictionary<string, Foe> Foes = new Dictionary<string, Foe>();
+        public readonly Dictionary<string, HeroClass> Classes = new Dictionary<string, HeroClass>();
+        public readonly Dictionary<string, Encounter> Encounters = new Dictionary<string, Encounter>();
+        public readonly List<string> Neutral = new List<string>();
+        public readonly Dictionary<string, BossCard> BossCards = new Dictionary<string, BossCard>();
+        /// Le deck de base de Melchisédech (identifiants répétés).
+        public readonly List<string> BossDeck = new List<string>();
+        public readonly Dictionary<string, PossessedBuy> Buys = new Dictionary<string, PossessedBuy>();
+        public readonly Dictionary<string, Objective> Objectives = new Dictionary<string, Objective>();
+        public readonly Dictionary<string, VoteEvent> Events = new Dictionary<string, VoteEvent>();
+        public Balance Balance = new Balance();
+
+        public void Add(ArcanaCard c) => Cards[c.Id] = c;
+        public void Add(Mention m) => Mentions[m.Id] = m;
+        public void Add(Foe f) => Foes[f.Id] = f;
+        public void Add(HeroClass h) => Classes[h.Id] = h;
+        public void Add(Encounter e) => Encounters[e.Id] = e;
+        public void Add(BossCard b) => BossCards[b.Id] = b;
+        public void Add(PossessedBuy b) => Buys[b.Id] = b;
+        public void Add(Objective o) => Objectives[o.Id] = o;
+        public void Add(VoteEvent e) => Events[e.Id] = e;
+    }
+}

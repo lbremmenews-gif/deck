@@ -1,0 +1,187 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Rules;
+using Deck.Rules.Arcana;
+using Deck.Rules.Flow;
+using Xunit;
+using ChapterDef = Deck.Rules.Flow.ChapterDef;
+using NodeKind = Deck.Rules.Flow.NodeKind;
+
+namespace Deck.FlowTests
+{
+    public class FlowTests
+    {
+        private static readonly string[] Classes = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
+
+        private static ArcanaGame NewGame(ulong seed, FlowOptions opt, int players = 4)
+        {
+            var g = new ArcanaGame(ArcanaContent.Build(), seed, opt);
+            for (int i = 0; i < players; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
+            g.Start();
+            return g;
+        }
+
+        /// Fait jouer tous les sièges par des robots jusqu'à la fin. onStep est appelé après chaque geste.
+        private static void PlayOut(ArcanaGame g, ulong seed, Action<ArcanaGame> onStep = null, int maxSteps = 400000)
+        {
+            var rng = new Rng(seed * 7919 + 1);
+            int steps = 0;
+            while (g.Phase != FlowPhase.Over)
+            {
+                bool moved = false;
+                for (int seat = 0; seat < g.Run.Party.Count && g.Phase != FlowPhase.Over; seat++)
+                {
+                    FlowIntent it = FlowBot.Act(g.ViewFor(seat), rng);
+                    if (it == null) continue;
+                    bool ok = g.Apply(it);
+                    if (!ok && g.Phase == FlowPhase.Combat)
+                        ok = g.Apply(FlowIntent.Of(seat, it.Kind == IntentKind.BossPlay ? IntentKind.BossCommit : IntentKind.EndTurn));
+                    if (!ok && g.Phase == FlowPhase.Hotel) ok = g.Apply(FlowIntent.Of(seat, IntentKind.HotelReady));
+                    moved |= ok;
+                    onStep?.Invoke(g);
+                    Assert.True(++steps < maxSteps, "Partie trop longue (" + g.Phase + ")");
+                }
+                Assert.True(moved || g.Phase == FlowPhase.Over, "Partie bloquée en phase " + g.Phase + ", chapitre " + g.ChapterOrder);
+            }
+        }
+
+        [Fact]
+        public void Partie_courte_va_au_bout()
+        {
+            for (ulong seed = 1; seed <= 25; seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                PlayOut(g, seed);
+                Assert.Equal(FlowPhase.Over, g.Phase);
+                Assert.NotEqual(RunOutcome.None, g.Run.Outcome);
+                FlowView v = g.ViewFor(0);
+                Assert.Contains(v.over.winner, new[] { "restes", "melchisedech" });
+                Assert.Equal(g.Run.Possessed, v.over.possessedPlayer);
+            }
+        }
+
+        [Fact]
+        public void Partie_complete_va_au_bout()
+        {
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Full());
+                PlayOut(g, seed);
+                Assert.Equal(FlowPhase.Over, g.Phase);
+            }
+        }
+
+        [Fact]
+        public void Partie_a_trois_et_a_deux_va_au_bout()
+        {
+            foreach (int n in new[] { 2, 3 })
+            {
+                ArcanaGame g = NewGame(5, FlowOptions.Short(), n);
+                PlayOut(g, 5);
+                Assert.Equal(FlowPhase.Over, g.Phase);
+            }
+        }
+
+        [Fact]
+        public void Un_loyal_ne_voit_rien_du_possede()
+        {
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                PlayOut(g, seed, game =>
+                {
+                    if (game.Phase == FlowPhase.Over) return;
+                    for (int seat = 0; seat < 4; seat++)
+                    {
+                        FlowView v = game.ViewFor(seat);
+                        bool poss = seat == game.Run.Possessed;
+                        Assert.Equal(poss, v.possessed);
+                        Assert.Equal(poss, v.secret.active);
+                        if (poss) continue;
+                        Assert.Empty(v.secret.shop);
+                        Assert.Equal(0, v.secret.dime);
+                        Assert.Equal("", v.secret.objectiveText);
+                        Assert.Equal(0, v.combat.voices);
+                        Assert.Empty(v.combat.voiceOptions);
+                        Assert.False(v.evt.canExtra);
+                        Assert.Equal("", v.evt.extraLabel);
+                        if (!v.combat.iAmBoss) Assert.Empty(v.combat.bossHand);
+                    }
+                    foreach (FlowEvent e in game.Drain())
+                        if (e.vis == 1) Assert.InRange(e.forPlayer, 0, 3);
+                });
+            }
+        }
+
+        [Fact]
+        public void Au_combat_final_le_possede_tient_Melchisedech()
+        {
+            bool seen = false;
+            for (ulong seed = 1; seed <= 40 && !seen; seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                PlayOut(g, seed, game =>
+                {
+                    if (!game.Final || game.Phase != FlowPhase.Combat) return;
+                    seen = true;
+                    int boss = game.Run.Possessed;
+                    for (int seat = 0; seat < 4; seat++)
+                    {
+                        FlowView v = game.ViewFor(seat);
+                        Assert.Equal(boss, v.combat.bossPlayer);
+                        Assert.Equal(seat == boss, v.combat.iAmBoss);
+                        Assert.Equal(3, v.combat.heroes.Count);
+                        if (seat != boss) { Assert.Empty(v.combat.bossHand); Assert.Empty(v.combat.bossNotes); }
+                        else Assert.Equal(-1, v.combat.myHero);
+                    }
+                });
+            }
+            Assert.True(seen, "Aucune partie n'a atteint le combat final.");
+        }
+
+        [Fact]
+        public void La_zone_secrete_reste_cachee_sans_indice()
+        {
+            ArcanaGame g = NewGame(3, FlowOptions.Short());
+            FlowView v = g.ViewFor(0);
+            Assert.False(v.map.secretRevealed);
+            Assert.DoesNotContain(v.map.nodes, n => n.kind == (int)NodeKind.Secret);
+            Assert.Equal(12, v.map.nodes.Count);
+        }
+
+        [Fact]
+        public void Les_textes_du_jeu_evitent_les_mots_interdits()
+        {
+            string[] banned = { "humain", "homme", "femme", "gens" };
+            var texts = new List<string>();
+            foreach (ChapterDef c in FlowContent.Chapters)
+            {
+                texts.Add(c.Name); texts.Add(c.Subtitle); texts.Add(c.SecretName); texts.Add(c.SecretClue); texts.Add(c.SecretSign); texts.Add(c.SecretText);
+                texts.AddRange(c.SecretLabels); texts.AddRange(c.SecretResults);
+            }
+            foreach (string t in texts)
+                foreach (string b in banned)
+                    Assert.DoesNotContain(b, t.ToLowerInvariant().Split(' ', '.', ',', '\'', '’', ':', ';', '«', '»'));
+        }
+
+        [Fact]
+        public void Statistiques_des_robots()
+        {
+            foreach (bool full in new[] { false, true })
+            {
+                int table = 0, final = 0, n = full ? 40 : 60, chapters = 0;
+                for (ulong seed = 100; seed < 100 + (ulong)n; seed++)
+                {
+                    ArcanaGame g = NewGame(seed, full ? FlowOptions.Full() : FlowOptions.Short());
+                    bool sawFinal = false;
+                    PlayOut(g, seed, game => { if (game.Final) sawFinal = true; });
+                    if (g.Run.Outcome == RunOutcome.Table) table++;
+                    if (sawFinal) final++;
+                    chapters += g.ChapterOrder;
+                }
+                Console.WriteLine((full ? "Complète" : "Courte") + " : la table gagne " + table + "/" + n + ", combat final atteint " + final + "/" + n + ", chapitre moyen atteint " + (chapters / (double)n).ToString("0.0"));
+            }
+        }
+    }
+}

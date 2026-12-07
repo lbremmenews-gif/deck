@@ -110,6 +110,16 @@ namespace Deck.Rules.Arcana
         public string Name;
         public bool Possessed;
         public int Hp = -1;
+        /// PV max du joueur (0 = ceux de sa classe). Certains événements les font bouger.
+        public int MaxHp;
+        /// L'argent du Colporteur.
+        public int Gold;
+        /// Énergie en plus (ou en moins) au premier tour du prochain combat : Onction, Bâillon.
+        public int FirstTurnEnergy;
+        /// Énergie en plus au premier tour de CHAQUE combat (l'Onction).
+        public int Anointed;
+        /// Voix en plus (achat du possédé) ou en moins (Bâillon) au prochain combat.
+        public int VoiceDelta;
         public List<CardInst> Deck = new List<CardInst>();
 
         public static HeroLoadout Starter(ArcanaCatalog c, string classId, string name = null, bool possessed = false)
