@@ -80,6 +80,7 @@ namespace Deck.UI
         private void RenderFlow(PlayerView v, IReadOnlyList<EventLine> newLines, bool animate)
         {
             F.FlowView f = v != null && v.hasFlow ? v.flow : null;
+            DrawMemory(v, newLines);
             SyncSecretTab(f);
             if (_finalRt != null) { DestroyNow(_finalRt.gameObject); _finalRt = null; }
             if (f == null) { ClearNotice(); return; }
@@ -90,6 +91,53 @@ namespace Deck.UI
             }
             if (!IAmBoss) _bossHidden = false;
             DrawNotice(v, f);
+        }
+
+        // ------------------------------------------------------------------ le souvenir interdit (privé)
+
+        private RectTransform _memoryLayer;
+        private readonly Dictionary<int, EventLine> _memoryPending = new Dictionary<int, EventLine>();
+
+        /// <summary>
+        /// Ligne privée « souvenir_interdit » : elle n'arrive qu'à son destinataire. Un petit compte rendu à fermer, avec la carte.
+        /// </summary>
+        private void DrawMemory(PlayerView v, IReadOnlyList<EventLine> newLines)
+        {
+            if (_memoryLayer == null || v == null) return;
+            bool fresh = false;
+            int seat = v.playerId;
+            if (newLines != null)
+                foreach (EventLine l in newLines)
+                    if (l.kind == "souvenir_interdit") { _memoryPending[seat] = l; fresh = true; }
+            UiKit.Clear(_memoryLayer);
+            if (!_memoryPending.TryGetValue(seat, out EventLine m)) return;
+            Image veil = Img(_memoryLayer, "__aucun", "Voile");
+            veil.sprite = null;
+            veil.color = new Color(0.114f, 0.102f, 0.137f, 0.62f);
+            PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
+            veil.raycastTarget = true;
+            RectTransform panel = PaperPanel(_memoryLayer, 960, 540, 1080, 620);
+            panel.name = "Souvenir interdit";
+            TextMeshProUGUI t = Txt(panel, "UN SOUVENIR TE REVIENT", 32, UiKit.Red, true, TextAlignmentOptions.Center, 8);
+            Local(t.rectTransform, 0, -250, 1000, 50);
+            F.CardV card = v.hasFlow && v.flow != null ? v.flow.deck.FirstOrDefault(c => c.id == m.card) : null;
+            float textX = 0f, textW = 940f;
+            if (card != null)
+            {
+                float scale = 260f / FaceW;
+                RectTransform face = BuildFace(panel, "Souvenir " + card.name, card.classId, FlowType(card.kind), card.glyph, card.name, card.text, card.cost, out _, out _, out _);
+                Local(face, -330f, 20f, FaceW, FaceH);
+                face.localScale = new Vector3(scale, scale, 1f);
+                textX = 150f; textW = 620f;
+            }
+            TextMeshProUGUI body = Txt(panel, (m.text ?? "").Replace("Un souvenir te revient : ", ""), 22, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+            Local(body.rectTransform, textX, 0f, textW, 300f);
+            body.textWrappingMode = TextWrappingModes.Normal;
+            TextMeshProUGUI hush = Txt(panel, "Toi seul le sais.", 18, UiKit.Muted, false);
+            Local(hush.rectTransform, textX, 150f, textW, 30f);
+            Button ok = KitButton(panel, "bouton_creme", "COMPRIS", 0, 0, 240, 70, 22, UiKit.Ink, () => { _memoryPending.Remove(seat); UiKit.Clear(_memoryLayer); });
+            Center(ok, 0, 250);
+            if (fresh) Sfx.Play("murmure");
         }
 
         // ------------------------------------------------------------------ bandeau
@@ -723,7 +771,14 @@ namespace Deck.UI
             RectTransform panel = PaperPanel(_phase, 960, 569, 1800, 922);
             panel.name = "Carte du chapitre";
             Frame(panel, 1800 - 46, 922 - 46, 3f);
-            BuildMapDecor();
+            Texture2D mapSheet = _art != null ? _art.Decor("carte", f.chapterId) : null;
+            if (mapSheet != null)
+            {
+                // La planche du chapitre, 24 images à 12 par seconde, dans l'intérieur du cadre, derrière les étapes.
+                SheetPlayer sp = SheetPlayer.Make(_phase, "Décor de la carte", mapSheet);
+                PlaceTL((RectTransform)sp.transform, 84, 132, 1752, 874);
+            }
+            else BuildMapDecor();
 
             var byId = f.map.nodes.ToDictionary(n => n.id);
             Vector2 P(F.NodeV n) => new Vector2(n.x, n.y);

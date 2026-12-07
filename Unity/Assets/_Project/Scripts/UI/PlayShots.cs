@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Deck.Authority;
@@ -88,6 +89,9 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.5f);
                 yield return Shot("combat.png");
                 screen.DebugClear();
+                yield return new WaitForSecondsRealtime(0.3f);
+                string ch = auth.ViewFor(loyal).flow.chapterId;
+                yield return Shot("combat_" + ch + ".png");
             }
             else Debug.LogWarning("[SHOTS] combat non atteint");
 
@@ -114,6 +118,9 @@ namespace Deck.UI
             }
             else Debug.LogWarning("[SHOTS] tribunal non atteint");
 
+            yield return FeelShots(loyal);
+            yield return ChapterShots(loyal);
+
             yield return FinalShots(auth);
 
             if (_c.AdvanceUntil(loyal, x => x.over, 200000))
@@ -138,6 +145,58 @@ namespace Deck.UI
         }
 
         private bool _finalShot;
+
+        /// <summary>
+        /// Le ressenti en vrai : le héros du siège joue ses cartes (robot, comme un clic), les autres aussi ;
+        /// on capture le compteur d'enchaînement sous le héros, un mot tamponné, puis le sous-titre du Lecteur.
+        /// </summary>
+        private IEnumerator FeelShots(int seat)
+        {
+            bool chain = false, stamp = false, reader = false;
+            string[] stamps = { "carnage", "gros_coup", "coup_de_grace", "double", "rempart", "record" };
+            for (int i = 0; i < 1500 && !(chain && stamp && reader) && !_c.Over; i++)
+            {
+                PlayerView v = _c.Authority.ViewFor(seat);
+                bool combat = v.phase == "Combat" && !v.over;
+                // Le siège joue (comme un clic), puis les autres ; on garde tout ce que le siège reçoit.
+                var lines = new List<EventLine>();
+                List<EventLine> mine = _c.StepSeat(seat);
+                if (mine != null) lines.AddRange(mine);
+                else lines.AddRange(_c.StepOthers(seat));
+                if (lines.Count == 0 && mine == null) { _c.AdvanceUntil(seat, x => true); }
+                bool c = combat && lines.Any(l => l.kind == "ressenti" && l.key == "enchainement" && l.amount >= 2);
+                bool s = combat && lines.Any(l => (l.kind == "ressenti" && (stamps.Contains(l.key) || (l.key == "enchainement" && !string.IsNullOrEmpty(l.text)))) || l.kind == "GrandArcane");
+                bool r = lines.Any(l => l.kind == "lecteur" && !string.IsNullOrEmpty(l.text));
+                if (s && !stamp) { yield return new WaitForSecondsRealtime(0.85f); yield return Shot("ressenti_2.png"); stamp = true; Debug.Log("[SHOTS] mot tamponné"); }
+                else if (c && !chain) { yield return new WaitForSecondsRealtime(0.75f); yield return Shot("ressenti_1.png"); chain = true; Debug.Log("[SHOTS] enchaînement"); }
+                else if (r && !reader) { Calm(); yield return new WaitForSecondsRealtime(1.0f); yield return Shot("ressenti_3.png"); reader = true; Debug.Log("[SHOTS] Lecteur : " + lines.First(l => l.kind == "lecteur").text); }
+                else if (combat || chain && stamp) yield return new WaitForSecondsRealtime(0.35f);
+                else { Calm(); yield return null; }
+            }
+            if (!chain || !stamp || !reader) Debug.LogWarning("[SHOTS] ressenti incomplet : enchaînement " + chain + ", mot " + stamp + ", Lecteur " + reader);
+        }
+
+        /// <summary>Un combat par chapitre (décor animé du chapitre derrière les héros) ; on ne revient jamais en arrière.</summary>
+        private IEnumerator ChapterShots(int seat)
+        {
+            string[] order = { "echelle", "firmament", "jardin", "mer", "cite", "salem" };
+            int Rank(PlayerView x) => x.hasFlow ? System.Array.IndexOf(order, x.flow.chapterId) : -1;
+            for (int k = 0; k < order.Length; k++)
+            {
+                if (_c.Over) yield break;
+                string chapter = order[k];
+                if (File.Exists(Path.Combine(_dir, "combat_" + chapter + ".png")) && _shotThisRun.Contains("combat_" + chapter + ".png")) continue;
+                if (Rank(_c.Authority.ViewFor(seat)) > k) { Debug.LogWarning("[SHOTS] chapitre " + chapter + " déjà passé"); continue; }
+                int kk = k;
+                bool ok = _c.AdvanceUntil(seat, x => Rank(x) > kk || (x.phase == "Combat" && !x.over && x.hand.Count > 0 && !x.endedTurn && Rank(x) == kk && !x.flow.combat.final), 200000);
+                if (ok && Rank(_c.Authority.ViewFor(seat)) == k)
+                {
+                    yield return Settle(3f);
+                    yield return Shot("combat_" + chapter + ".png");
+                }
+                else Debug.LogWarning("[SHOTS] combat du chapitre " + chapter + " non atteint");
+            }
+        }
 
         private IEnumerator FinalShots(ArcanaAuthority auth)
         {
@@ -237,6 +296,8 @@ namespace Deck.UI
         }
 
         /// <summary>Rendu de la caméra du jeu seule, en 1920 × 1080 (jamais l'écran du PC).</summary>
+        private readonly HashSet<string> _shotThisRun = new HashSet<string>();
+
         private IEnumerator Shot(string name)
         {
             yield return new WaitForEndOfFrame();
@@ -256,6 +317,7 @@ namespace Deck.UI
             RenderTexture.active = null;
             cam.targetTexture = null;
             cam.aspect = aspect;
+            _shotThisRun.Add(name);
             string file = Path.Combine(_dir, name);
             File.WriteAllBytes(file, tex.EncodeToPNG());
             Destroy(rt);

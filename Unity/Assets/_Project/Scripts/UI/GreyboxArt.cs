@@ -76,6 +76,18 @@ namespace Deck.UI
             return others[((unitId % 4) + 4) % 4];
         }
 
+        [Tooltip("Décors animés des chapitres (Art/Decors/decor_carte_*.png, decor_combat_*.png).")]
+        public Texture2D[] decors = new Texture2D[0];
+
+        /// <summary>La planche de décor d'un chapitre : Decor("carte", "echelle"), ou null.</summary>
+        public Texture2D Decor(string kind, string chapterId)
+        {
+            if (decors == null || string.IsNullOrEmpty(chapterId)) return null;
+            string want = "decor_" + kind + "_" + chapterId;
+            foreach (Texture2D t in decors) if (t != null && t.name == want) return t;
+            return null;
+        }
+
         [Tooltip("Planches d'animation (Art/Cards/flip_*.png).")]
         public Texture2D[] flips = new Texture2D[0];
 

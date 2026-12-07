@@ -31,6 +31,26 @@ namespace Deck.UI.Editor
         }
     }
 
+    /// <summary>Planches des décors de chapitre (Art/Decors) : sans mipmaps, sans compression, jusqu'à 4096.</summary>
+    public sealed class DecorSheetImporter : AssetPostprocessor
+    {
+        private void OnPreprocessTexture()
+        {
+            string path = assetPath.Replace((char)92, '/');
+            if (!path.Contains("/_Project/Art/Decors/")) return;
+            var ti = (TextureImporter)assetImporter;
+            ti.textureType = TextureImporterType.Default;
+            ti.mipmapEnabled = false;
+            ti.filterMode = FilterMode.Bilinear;
+            ti.wrapMode = TextureWrapMode.Clamp;
+            ti.sRGBTexture = true;
+            ti.alphaIsTransparency = true;
+            ti.npotScale = TextureImporterNPOTScale.None;
+            ti.maxTextureSize = 4096;
+            ti.textureCompression = TextureImporterCompression.CompressedHQ; // BC7 : fidèle, quatre fois plus léger que sans compression
+        }
+    }
+
     public static class CombatArtBuilder
     {
         public const string UiDir = "Assets/_Project/Art/UI";
@@ -91,6 +111,9 @@ namespace Deck.UI.Editor
             art.flips = AssetDatabase.FindAssets("flip_ t:Texture2D", new[] { "Assets/_Project/Art/Cards" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g)))
                 .Where(t => t != null && t.name.StartsWith("flip_")).OrderBy(t => t.name).ToArray();
+            art.decors = AssetDatabase.FindAssets("decor_ t:Texture2D", new[] { "Assets/_Project/Art/Decors" })
+                .Select(g => AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GUIDToAssetPath(g)))
+                .Where(t => t != null).OrderBy(t => t.name).ToArray();
             if (art.uiSprites.Length < 40) Debug.LogWarning("Pièces d'interface : " + art.uiSprites.Length + " sprites seulement (importer d'abord : Deck > Importer les pièces de l'écran de combat).");
             if (art.font == null) Debug.LogWarning("Police DejaVu Serif absente.");
         }

@@ -228,7 +228,7 @@ namespace Deck.UI
             float rot = (Hash(Real * 91.7f) - 0.5f) * 9f;
             Item it = Add(rt, 1.25f, (i, s) =>
             {
-                int frame = Mathf.FloorToInt(s * 12f);
+                int frame = Mathf.Max(0, Mathf.FloorToInt(s * 12f));
                 float sc = frame < Slam.Length ? Slam[frame] : 1f;
                 i.rt.localScale = new Vector3(sc, sc, 1f);
                 i.rt.localEulerAngles = new Vector3(0f, 0f, rot);
@@ -249,7 +249,7 @@ namespace Deck.UI
             float rot = (Hash(Real * 37.3f) - 0.5f) * 10f;
             Add(rt, 1.0f, (i, s) =>
             {
-                int frame = Mathf.FloorToInt(s * 12f);
+                int frame = Mathf.Max(0, Mathf.FloorToInt(s * 12f));
                 float sc = frame < Slam.Length ? Mathf.Lerp(1f, Slam[frame], 0.6f) : 1f;
                 i.rt.localScale = new Vector3(sc, sc, 1f);
                 i.rt.localEulerAngles = new Vector3(0f, 0f, rot);

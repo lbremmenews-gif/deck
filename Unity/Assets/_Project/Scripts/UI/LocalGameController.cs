@@ -99,15 +99,30 @@ namespace Deck.UI
             return stop(_authority.ViewFor(seat));
         }
 
-        /// <summary>Fait jouer une fois les robots de tous les sièges sauf celui-ci (captures : les autres ont voté, pas lui).</summary>
-        public void StepOthers(int seat)
+        /// <summary>Fait jouer une action au robot de ce siège, comme s'il cliquait (captures) ; rend les lignes qu'il reçoit.</summary>
+        public List<EventLine> StepSeat(int seat)
         {
+            _seat = seat;
+            AuthorityUpdate u = _authority.BotStep(seat);
+            if (u == null || !u.Ok) return null;
+            Absorb(u);
+            Refresh();
+            return u.EventsFor.TryGetValue(seat, out List<EventLine> l) ? l : new List<EventLine>();
+        }
+
+        /// <summary>Fait jouer une fois les robots de tous les sièges sauf celui-ci (captures : les autres ont voté, pas lui).</summary>
+        public List<EventLine> StepOthers(int seat)
+        {
+            var mine = new List<EventLine>();
             foreach (int p in _authority.Players.Where(p => p != seat))
             {
                 AuthorityUpdate u = _authority.BotStep(p);
-                if (u != null && u.Ok) Absorb(u);
+                if (u == null || !u.Ok) continue;
+                Absorb(u);
+                if (u.EventsFor.TryGetValue(seat, out List<EventLine> l)) mine.AddRange(l);
             }
             Refresh();
+            return mine;
         }
 
         private void OnIntent(PlayerIntent intent)

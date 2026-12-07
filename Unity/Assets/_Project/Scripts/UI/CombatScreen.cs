@@ -84,6 +84,7 @@ namespace Deck.UI
             _stage.pivot = new Vector2(0.5f, 0.5f);
             _stage.sizeDelta = new Vector2(StageW, StageH);
 
+            _chapterLayer = Layer("Décor du chapitre");
             _back = Layer("Encre derrière les cartes");
             _units = Layer("Héros et anges");
             _hud = Layer("Table");
@@ -98,6 +99,7 @@ namespace Deck.UI
             _seatBar = Layer("Sièges (test local)");
             _popup = Layer("Fenêtres");
             _noticeLayer = Layer("Compte rendu");
+            _memoryLayer = Layer("Souvenir interdit");
             RectTransform readerLayer = Layer("Lecteur");
             Juice.Bind(feelLayer, art != null ? art.font : null, art != null ? art.fontBold : null);
             Narrator.Bind(readerLayer, art != null ? art.font : null);
@@ -110,6 +112,60 @@ namespace Deck.UI
             BuildBanner();
             BuildHud();
             BuildAim();
+            FitStage();
+        }
+
+        // ------------------------------------------------------------------ décor animé du chapitre (combat)
+
+        private RectTransform _chapterLayer;
+        private SheetPlayer _chapterDecor;
+        private string _chapterDecorId = "";
+
+        /// <summary>
+        /// En combat, la planche du chapitre (Art/Decors/decor_combat_&lt;chapitre&gt;.png) s'anime derrière les héros et les anges,
+        /// étirée sur toute la scène ; le grand soleil générique disparaît alors du fond au fusain (lavis et ligne de sol gardés).
+        /// </summary>
+        private void UpdateChapterDecor(bool combat)
+        {
+            if (_chapterLayer == null) return;
+            string id = combat && Flow != null ? Flow.chapterId ?? "" : "";
+            Texture2D sheet = _art != null && id.Length > 0 ? _art.Decor("combat", id) : null;
+            if (sheet == null) id = "";
+            if (id != _chapterDecorId)
+            {
+                _chapterDecorId = id;
+                if (_chapterDecor != null) DestroyNow(_chapterDecor.gameObject);
+                _chapterDecor = null;
+                if (sheet != null)
+                {
+                    _chapterDecor = SheetPlayer.Make(_chapterLayer, "Décor " + id, sheet);
+                    UiKit.Stretch((RectTransform)_chapterDecor.transform);
+                }
+                if (_decor != null && FusainDecor && _art != null)
+                {
+                    Sprite s = _art.Ui(sheet != null ? "decor_combat_fusain_nu" : "decor_combat_fusain");
+                    if (s != null) _decor.sprite = s;
+                }
+            }
+            _chapterLayer.gameObject.SetActive(_chapterDecor != null);
+        }
+
+        private RectTransform _topStage;
+
+        /// <summary>
+        /// Toile du dessus (mêmes repères 1920 x 1080), posée au-dessus des effets de classe de GreyboxUI :
+        /// les mots tamponnés, le compteur d'enchaînement et le sous-titre du Lecteur ne passent jamais sous la grande carte d'un coup.
+        /// </summary>
+        public void BuildTop(Transform parent)
+        {
+            _topStage = UiKit.Rect("Toile du dessus 1920x1080", parent);
+            _topStage.anchorMin = _topStage.anchorMax = new Vector2(0.5f, 0.5f);
+            _topStage.pivot = new Vector2(0.5f, 0.5f);
+            _topStage.sizeDelta = new Vector2(StageW, StageH);
+            RectTransform feel = UiKit.Rect("Ressenti", _topStage); UiKit.Stretch(feel);
+            RectTransform reader = UiKit.Rect("Lecteur", _topStage); UiKit.Stretch(reader);
+            Juice.Bind(feel, _art != null ? _art.font : null, _art != null ? _art.fontBold : null);
+            Narrator.Bind(reader, _art != null ? _art.font : null);
             FitStage();
         }
 
@@ -129,6 +185,7 @@ namespace Deck.UI
             if (r.width < 1f || r.height < 1f) return;
             float s = Mathf.Min(r.width / StageW, r.height / StageH);
             _stage.localScale = new Vector3(s, s, 1f);
+            if (_topStage != null) _topStage.localScale = new Vector3(s, s, 1f);
             Vector2 shake = Juice.ShakeOffset;
             _stage.anchoredPosition = new Vector2(shake.x * s, -shake.y * s);
         }
@@ -334,6 +391,7 @@ namespace Deck.UI
             _units.gameObject.SetActive(combat);
             _back.gameObject.SetActive(combat);
             _focusLayer.gameObject.SetActive(combat);
+            UpdateChapterDecor(combat);
             _hand.gameObject.SetActive(combat);
             _aim.gameObject.SetActive(combat);
             if (combat)
@@ -2202,6 +2260,8 @@ namespace Deck.UI
         {
             if (_v != null && _v.hasFlow && _v.flow != null) _noticeSeen[_v.playerId] = _v.flow.notice.id;
             ClearNotice();
+            _memoryPending.Clear();
+            if (_memoryLayer != null) UiKit.Clear(_memoryLayer);
         }
     }
 }

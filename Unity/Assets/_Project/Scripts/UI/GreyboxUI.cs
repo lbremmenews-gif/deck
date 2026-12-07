@@ -154,6 +154,7 @@ namespace Deck.UI
             // Couches du dessus : effets de pouvoir, puis écran de révélation.
             _fxLayer = UiKit.Rect("Effets", root);
             UiKit.Stretch(_fxLayer);
+            _combat?.BuildTop(root); // mots, compteur et sous-titre au-dessus des grandes cartes d'effet
             _overlay = UiKit.Rect("Révélation", root);
             UiKit.Stretch(_overlay);
             _cinemaLayer = UiKit.Rect("Cinématique", root);
