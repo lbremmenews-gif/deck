@@ -186,6 +186,11 @@ namespace Deck.Rules.Arcana
         public string Name;
         public bool Elite;
         public bool Boss;
+        /// 0 = rencontre hors chapitre (prototype court). 1 à 6 : le chapitre où on la croise.
+        public int Chapter;
+        /// Difficulté du chapitre, appliquée aux PV et aux dégâts des anges de cette rencontre.
+        public int HpPercent = 100;
+        public int DamagePercent = 100;
         public List<string> Foes = new List<string>();
     }
 
@@ -247,6 +252,12 @@ namespace Deck.Rules.Arcana
         public string ReinforceFoe = "larve";
         public int CrownHpPercent = 20;
         public int CrownArmor = 25;
+        /// Difficulté par chapitre (index 1 à 6) : les héros grossissent, les anges aussi.
+        public int[] ChapterHp = { 100, 85, 100, 116, 132, 148, 162 };
+        public int[] ChapterDamage = { 100, 92, 96, 100, 103, 106, 109 };
+        /// Melchisédech tenu par le possédé, au bout des six chapitres : sa difficulté propre.
+        public int FinalLongHpPercent = 125;
+        public int FinalLongDamagePercent = 100;
         public int GoldPerFight = 20;
         public int GoldElite = 35;
         public int GoldBoss = 50;

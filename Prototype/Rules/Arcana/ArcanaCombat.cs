@@ -72,7 +72,7 @@ namespace Deck.Rules.Arcana
         {
             int n = Math.Max(1, Math.Min(4, Heroes.Count));
             Foe def = Catalog.Foes[id];
-            int hp = hpOverride > 0 ? hpOverride : Math.Max(1, def.Hp * B.HpByPlayers[n] / 100 * B.FoeHpPercent / 100);
+            int hp = hpOverride > 0 ? hpOverride : Math.Max(1, def.Hp * B.HpByPlayers[n] / 100 * B.FoeHpPercent / 100 * (Encounter?.HpPercent ?? 100) / 100);
             hp = hp * (100 + FoeHpBonusPercent) / 100;
             var f = new FoeUnit { Id = FoeIdBase + Foes.Count, Name = def.Name, Def = def, Hp = hp, MaxHp = hp, Force = FoeForceBonus };
             if (def.Unstoppable) f.Armor = GuardianArmor;
@@ -184,7 +184,7 @@ namespace Deck.Rules.Arcana
         private int FoeHit(FoeUnit f, int amount)
         {
             int n = Math.Max(1, Math.Min(4, Heroes.Count));
-            int v = (amount * B.DamageByPlayers[n] / 100 * B.FoeDamagePercent / 100) + f.Force - f.Sap;
+            int v = (amount * B.DamageByPlayers[n] / 100 * B.FoeDamagePercent / 100 * (Encounter?.DamagePercent ?? 100) / 100) + f.Force - f.Sap;
             if (f.Weak > 0) v = v * (100 - B.WeakPercent) / 100;
             return Math.Max(0, v);
         }
@@ -877,7 +877,8 @@ namespace Deck.Rules.Arcana
                 return;
             }
             GrandArcanes++;
-            int dmg = total * B.ArcaneDamagePerMark * suits.Count / 2;
+            // Le Grand Arcane grandit avec la difficulté du chapitre, pour rester le grand moment de la table.
+            int dmg = total * B.ArcaneDamagePerMark * suits.Count / 2 * (Encounter?.HpPercent ?? 100) / 100;
             Emit(AEvent.GrandArcane, target: f.Id, amount: dmg, vfx: "grand_arcane", text: "GRAND ARCANE sur " + f.Name + " : " + dmg + " dégâts.");
             if (f.Def.Unstoppable) f.Weak += B.ArcaneWeakTurns; else f.Stunned = true;
             foreach (FoeUnit o in AliveFoes.Where(o => o != f).ToList()) LoseHp(o, dmg / 2, "grand_arcane_echo", o.Name + " est pris dans l'éclat : " + dmg / 2 + ".");

@@ -51,6 +51,9 @@ namespace Deck.Rules.Arcana
         /// L'objectif secret du possédé pour le combat en cours.
         public Objective Objective;
         public RunOutcome Outcome;
+        /// Le chapitre en cours (1 à 6) dans la partie complète ; 0 dans la partie courte du prototype.
+        /// Sert à mettre Melchisédech au niveau du dernier chapitre.
+        public int Chapter;
         /// Au combat final : pour chaque siège, l'identifiant du héros dans le combat, ou
         /// ArcanaCombat.BossPlayerId pour celui qui tient Melchisédech.
         public int[] FinalSeats;
@@ -188,6 +191,7 @@ namespace Deck.Rules.Arcana
         {
             Balance b = Catalog.Balance;
             var bl = new BossLoadout { Player = Possessed };
+            if (Chapter > 0) { bl.TierHpPercent = b.FinalLongHpPercent; bl.TierDamagePercent = b.FinalLongDamagePercent; }
             int reign = Math.Min(Reign, b.ReignMax);
             if (reign > 0)
             {
