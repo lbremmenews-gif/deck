@@ -119,7 +119,7 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!1 &524060506
+--- !u!1 &598750516
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -127,8 +127,96 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 524060508}
-  - component: {fileID: 524060507}
+  - component: {fileID: 598750519}
+  - component: {fileID: 598750518}
+  - component: {fileID: 598750517}
+  m_Layer: 0
+  m_Name: Partie locale
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &598750517
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 598750516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94c5be1515d1d2a4eafc8baf71b6577d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Deck.UI::Deck.UI.GreyboxArt
+  paper: {fileID: 2100000, guid: 1f028dde4b741c146800998b66357034, type: 2}
+  cardInk: {fileID: 2100000, guid: 86cfde099bdde324995d1dba30cec8b0, type: 2}
+  vfx: {fileID: 2100000, guid: 147c59df31658dc4181124f9f596fd69, type: 2}
+  rat: {fileID: 2800000, guid: bf7cef9cd1b237f4598ad5a3e25b06b2, type: 3}
+  crapaud: {fileID: 2800000, guid: e22cfba5c66e180419f0a70bcb0ce6d9, type: 3}
+  hibou: {fileID: 2800000, guid: 5b250c2739c04f7488f31872394fa0d5, type: 3}
+  serpent: {fileID: 2800000, guid: 652cff8f99b076e449843fd6d1a204cd, type: 3}
+  gabriel: {fileID: 2800000, guid: f802fcdf8e04e574da979a64057c6a23, type: 3}
+  roue: {fileID: 2800000, guid: d6ba54e2297c5c44daf8875fe5842f92, type: 3}
+  seraphin: {fileID: 2800000, guid: d8530c5eb18642545aebe558292dbb65, type: 3}
+  cherubin: {fileID: 2800000, guid: d2751544e3b816d4c88c2cc8733f7af7, type: 3}
+  melchisedech: {fileID: 2800000, guid: abea1f2719a472043bd2ebbe4701e322, type: 3}
+  possede: {fileID: 2800000, guid: a7de2548e32d5cb4da14363c1a102cd2, type: 3}
+  possession: {fileID: 2100000, guid: fbf706578b2d0b141a00938f054aecbf, type: 2}
+  possessionTextTraitor: {fileID: 2800000, guid: 194e6950935517c4d8b88c0f1605fcc4, type: 3}
+  possessionTextLoyal: {fileID: 2800000, guid: 6ea5fd060f044de4e84f015568cee228, type: 3}
+  flips:
+  - {fileID: 2800000, guid: d4fefe5fc61e97a46ae297d7d6ce56e6, type: 3}
+  - {fileID: 2800000, guid: 44891cac93d30d846b73bf8af12f84fa, type: 3}
+  - {fileID: 2800000, guid: cab5c55b24f0c4f46abfca2ff069775a, type: 3}
+  - {fileID: 2800000, guid: 70be7543a78ebcf42a47cb2139d921ac, type: 3}
+  - {fileID: 2800000, guid: 4dfd1f5bf9ea9c1418bd1a9429dee204, type: 3}
+  - {fileID: 2800000, guid: 07543aa95fb93a74f981ea96be50d117, type: 3}
+  - {fileID: 2800000, guid: 0bacb76030f04c34894bab9b88f70446, type: 3}
+  - {fileID: 2800000, guid: 036089fd35a9ebd469176d65ab46b960, type: 3}
+  - {fileID: 2800000, guid: dff22108f9b0b834387c821f595fb787, type: 3}
+  - {fileID: 2800000, guid: 0063a4160e4dc644381c0a600f0efbf8, type: 3}
+--- !u!114 &598750518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 598750516}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c688ac41dca426429882a84ac409f5d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Deck.UI::Deck.UI.LocalGameController
+  uiCamera: {fileID: 1168157234}
+  art: {fileID: 598750517}
+  botsForOtherSeats: 0
+  seed: 0
+--- !u!4 &598750519
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 598750516}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1168157233
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1168157235}
+  - component: {fileID: 1168157234}
   m_Layer: 0
   m_Name: "Cam\xE9ra"
   m_TagString: MainCamera
@@ -136,13 +224,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!20 &524060507
+--- !u!20 &1168157234
 Camera:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 524060506}
+  m_GameObject: {fileID: 1168157233}
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
@@ -187,13 +275,13 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
---- !u!4 &524060508
+--- !u!4 &1168157235
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 524060506}
+  m_GameObject: {fileID: 1168157233}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: -10}
@@ -202,7 +290,7 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &746342231
+--- !u!1 &1529908067
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -210,9 +298,9 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 746342234}
-  - component: {fileID: 746342233}
-  - component: {fileID: 746342232}
+  - component: {fileID: 1529908070}
+  - component: {fileID: 1529908069}
+  - component: {fileID: 1529908068}
   m_Layer: 0
   m_Name: EventSystem
   m_TagString: Untagged
@@ -220,13 +308,13 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &746342232
+--- !u!114 &1529908068
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 746342231}
+  m_GameObject: {fileID: 1529908067}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 01614664b831546d2ae94a42149d80ac, type: 3}
@@ -251,13 +339,13 @@ MonoBehaviour:
   m_PointerBehavior: 0
   m_CursorLockBehavior: 0
   m_ScrollDeltaPerTick: 6
---- !u!114 &746342233
+--- !u!114 &1529908069
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 746342231}
+  m_GameObject: {fileID: 1529908067}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 76c392e42b5098c458856cdf6ecaaaa1, type: 3}
@@ -266,98 +354,13 @@ MonoBehaviour:
   m_FirstSelected: {fileID: 0}
   m_sendNavigationEvents: 1
   m_DragThreshold: 10
---- !u!4 &746342234
+--- !u!4 &1529908070
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 746342231}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1818400510
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1818400513}
-  - component: {fileID: 1818400512}
-  - component: {fileID: 1818400511}
-  m_Layer: 0
-  m_Name: Partie locale
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1818400511
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1818400510}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 94c5be1515d1d2a4eafc8baf71b6577d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Deck.UI::Deck.UI.GreyboxArt
-  paper: {fileID: 2100000, guid: 1f028dde4b741c146800998b66357034, type: 2}
-  cardInk: {fileID: 2100000, guid: 86cfde099bdde324995d1dba30cec8b0, type: 2}
-  vfx: {fileID: 2100000, guid: 147c59df31658dc4181124f9f596fd69, type: 2}
-  rat: {fileID: 2800000, guid: bf7cef9cd1b237f4598ad5a3e25b06b2, type: 3}
-  crapaud: {fileID: 2800000, guid: e22cfba5c66e180419f0a70bcb0ce6d9, type: 3}
-  hibou: {fileID: 2800000, guid: 5b250c2739c04f7488f31872394fa0d5, type: 3}
-  serpent: {fileID: 2800000, guid: 652cff8f99b076e449843fd6d1a204cd, type: 3}
-  gabriel: {fileID: 2800000, guid: f802fcdf8e04e574da979a64057c6a23, type: 3}
-  roue: {fileID: 2800000, guid: d6ba54e2297c5c44daf8875fe5842f92, type: 3}
-  seraphin: {fileID: 2800000, guid: d8530c5eb18642545aebe558292dbb65, type: 3}
-  cherubin: {fileID: 2800000, guid: d2751544e3b816d4c88c2cc8733f7af7, type: 3}
-  melchisedech: {fileID: 2800000, guid: abea1f2719a472043bd2ebbe4701e322, type: 3}
-  possede: {fileID: 2800000, guid: a7de2548e32d5cb4da14363c1a102cd2, type: 3}
-  flips:
-  - {fileID: 2800000, guid: d4fefe5fc61e97a46ae297d7d6ce56e6, type: 3}
-  - {fileID: 2800000, guid: 44891cac93d30d846b73bf8af12f84fa, type: 3}
-  - {fileID: 2800000, guid: cab5c55b24f0c4f46abfca2ff069775a, type: 3}
-  - {fileID: 2800000, guid: 70be7543a78ebcf42a47cb2139d921ac, type: 3}
-  - {fileID: 2800000, guid: 4dfd1f5bf9ea9c1418bd1a9429dee204, type: 3}
-  - {fileID: 2800000, guid: 07543aa95fb93a74f981ea96be50d117, type: 3}
-  - {fileID: 2800000, guid: 0bacb76030f04c34894bab9b88f70446, type: 3}
-  - {fileID: 2800000, guid: 036089fd35a9ebd469176d65ab46b960, type: 3}
-  - {fileID: 2800000, guid: dff22108f9b0b834387c821f595fb787, type: 3}
-  - {fileID: 2800000, guid: 0063a4160e4dc644381c0a600f0efbf8, type: 3}
---- !u!114 &1818400512
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1818400510}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5c688ac41dca426429882a84ac409f5d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Deck.UI::Deck.UI.LocalGameController
-  uiCamera: {fileID: 524060507}
-  art: {fileID: 1818400511}
-  botsForOtherSeats: 0
-  seed: 0
---- !u!4 &1818400513
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1818400510}
+  m_GameObject: {fileID: 1529908067}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -370,6 +373,6 @@ Transform:
 SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
-  - {fileID: 524060508}
-  - {fileID: 746342234}
-  - {fileID: 1818400513}
+  - {fileID: 1168157235}
+  - {fileID: 1529908070}
+  - {fileID: 598750519}

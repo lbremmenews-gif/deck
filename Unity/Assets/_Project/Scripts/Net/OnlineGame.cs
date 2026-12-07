@@ -56,6 +56,7 @@ namespace Deck.Net
             _ui = gameObject.AddComponent<GreyboxUI>();
             _ui.Build(uiCamera, art);
             _ui.IntentChosen += i => _table?.Submit(i);
+            _ui.CinematicFinished += () => _dirty = true;
             _ui.SetVisible(false);
             BuildCanvas();
 
@@ -154,6 +155,7 @@ namespace Deck.Net
             _table = null;
             _code = "";
             _leaving = false;
+            _ui.ResetForNewGame();
             _ui.SetVisible(false);
             SetScreen(Screen.Home, why, error);
         }
@@ -323,6 +325,7 @@ namespace Deck.Net
                 Subtitle = "En ligne · code " + _code + " · " + (mine != null ? mine.label : "") + " · " + _table.Lobby.seats.Count + " joueurs",
             };
             _ui.Render(_table.MyView, _table.MyLog, seats);
+            if (_ui.CinematicPlaying) return; // plein écran : rien par-dessus pendant la cinématique
             // Petit bouton pour quitter, dans le coin.
             RectTransform corner = UiKit.Rect("Coin", _panel);
             UiKit.Anchor(corner, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-230, -86), new Vector2(-22, -22));

@@ -22,7 +22,7 @@ namespace Deck.UI
 
         public const string TraitorRevealText = "Le sort est tombé sur toi. Tu es prêtre pour toujours, selon l'ordre de Melchisédech.";
 
-        private RectTransform _root, _seatBar, _state, _actions, _logBox, _overlay, _fxLayer;
+        private RectTransform _root, _seatBar, _state, _actions, _logBox, _overlay, _fxLayer, _cinemaLayer;
         private TextMeshProUGUI _title, _status, _stateText, _logText;
         private GreyboxArt _art;
         private readonly Dictionary<string, RectTransform> _heroTiles = new Dictionary<string, RectTransform>();
@@ -128,6 +128,8 @@ namespace Deck.UI
             UiKit.Stretch(_fxLayer);
             _overlay = UiKit.Rect("Révélation", root);
             UiKit.Stretch(_overlay);
+            _cinemaLayer = UiKit.Rect("Cinématique", root);
+            UiKit.Stretch(_cinemaLayer);
         }
 
         public void SetStatus(string text, bool error)
@@ -145,6 +147,7 @@ namespace Deck.UI
             _seats = seats ?? new SeatBarInfo();
             if (seatChanged) ClearSelection();
             Redraw();
+            MaybeStartCinematic();
 
             // Cartes jouées depuis le dernier affichage de ce siège : l'effet de la classe sur la carte du héros.
             int seat = view != null ? view.playerId : -1;
@@ -214,7 +217,11 @@ namespace Deck.UI
                 if (a.Mat != null) a.Mat.SetFloat("_Frame", Deck.Vfx.CardFlipbook.FrameAt(now, a.AttackStart, a.Offset));
         }
 
-        private void Update() => TickAnimations();
+        private void Update()
+        {
+            TickAnimations();
+            TickCinematic();
+        }
 
         private Material AnimMaterial(string key, Texture2D flip)
         {
@@ -349,13 +356,125 @@ namespace Deck.UI
             return pic;
         }
 
+        // ------------------------------------------------------------ cinématique de la possession
+
+        /// <summary>On ne peut passer la cinématique qu'après ce délai (secondes).</summary>
+        public const float CinematicSkipDelay = 2f;
+        /// <summary>Fin de la cinématique (jouée, ou passée) : l'écran de révélation peut suivre.</summary>
+        public event Action CinematicFinished;
+
+        private enum CinemaState { NotPlayed, Playing, Done }
+        private CinemaState _cinema = CinemaState.NotPlayed;
+        private Deck.Vfx.PossessionCinematic _cinemaPlayer;
+        private Material _cinemaMat;
+        private TextMeshProUGUI _cinemaHint;
+
+        public bool CinematicPlaying => _cinema == CinemaState.Playing;
+        /// <summary>Les paramètres envoyés au shader pour ce joueur (pour les tests et le journal).</summary>
+        public PossessionPlan CinematicPlan { get; private set; }
+
+        /// <summary>Nouvelle partie : la cinématique et l'écran de révélation seront rejoués.</summary>
+        public void ResetForNewGame()
+        {
+            StopCinematic(false);
+            _cinema = CinemaState.NotPlayed;
+            _revealSeen.Clear();
+            _lastLogCount = -1;
+        }
+
+        /// <summary>
+        /// Lance la cinématique plein écran pour le joueur de cette vue (une fois par partie et par écran) ;
+        /// le traître voit le sort tomber sur lui, les loyaux voient l'œil se refermer sans choisir. Même durée pour tous.
+        /// </summary>
+        private void MaybeStartCinematic()
+        {
+            if (_cinema != CinemaState.NotPlayed || _view == null || _view.over || !Application.isPlaying) return;
+            if (_art == null || _art.possession == null || _cinemaLayer == null) { _cinema = CinemaState.Done; return; }
+            PlayCinematic(PossessionPlan.For(_view), 0f, true);
+        }
+
+        /// <summary>Affiche la cinématique ; « figée » ≥ 0 montre un instant précis sans la jouer (captures).</summary>
+        public void PlayCinematic(PossessionPlan plan, float frozenAt, bool play)
+        {
+            StopCinematic(false);
+            CinematicPlan = plan;
+            _cinema = CinemaState.Playing;
+
+            RectTransform veil = UiKit.Panel("Voile de la cinématique", _cinemaLayer, UiKit.Ink);
+            UiKit.Stretch(veil);
+            veil.GetComponent<UnityEngine.UI.Image>().raycastTarget = true; // rien ne se clique dessous
+            RectTransform screen = UiKit.Rect("La possession", _cinemaLayer);
+            UiKit.Stretch(screen);
+            var img = screen.gameObject.AddComponent<UnityEngine.UI.RawImage>();
+            img.raycastTarget = false;
+            _cinemaMat = new Material(_art.possession);
+            img.material = _cinemaMat;
+            UpdateCinemaAspect();
+
+            _cinemaPlayer = screen.gameObject.AddComponent<Deck.Vfx.PossessionCinematic>();
+            _cinemaPlayer.playOnEnable = false;
+            _cinemaPlayer.materialTarget = _cinemaMat;
+            _cinemaPlayer.traitorText = _art.possessionTextTraitor;
+            _cinemaPlayer.loyalText = _art.possessionTextLoyal;
+            bool traitor = plan.Reveal > 0.5f;
+            if (play)
+            {
+                _cinemaPlayer.Finished += () => StopCinematic(true);
+                Debug.Log("[CINEMATIQUE] début, siège " + (_view != null ? _view.playerId : -1) + ", durée " + Deck.Vfx.PossessionCinematic.Duration + " s");
+                _cinemaPlayer.Play(plan.Chosen, traitor);
+            }
+            else _cinemaPlayer.Show(Mathf.Max(frozenAt, 0f), plan.Chosen, traitor);
+
+            _cinemaHint = UiKit.Text(_cinemaLayer, "clic ou Échap pour passer", 20, UiKit.Ink, FontStyles.Italic);
+            _cinemaHint.alignment = TextAlignmentOptions.BottomRight;
+            UiKit.Anchor(_cinemaHint.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-420, 18), new Vector2(-24, 52));
+            _cinemaHint.gameObject.SetActive(!play && frozenAt >= CinematicSkipDelay);
+            Redraw();
+        }
+
+        private void UpdateCinemaAspect()
+        {
+            if (_cinemaMat == null || _cinemaLayer == null) return;
+            Rect r = _cinemaLayer.rect;
+            if (r.height > 1f) _cinemaMat.SetFloat("_Aspect", r.width / r.height);
+        }
+
+        private void TickCinematic()
+        {
+            if (_cinema != CinemaState.Playing || _cinemaPlayer == null) return;
+            UpdateCinemaAspect();
+            bool canSkip = _cinemaPlayer.Elapsed >= CinematicSkipDelay;
+            if (_cinemaHint != null && _cinemaHint.gameObject.activeSelf != canSkip) _cinemaHint.gameObject.SetActive(canSkip);
+            if (!canSkip || !_cinemaPlayer.IsPlaying) return;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            var keyboard = UnityEngine.InputSystem.Keyboard.current;
+            bool skip = (mouse != null && mouse.leftButton.wasPressedThisFrame) || (keyboard != null && keyboard.escapeKey.wasPressedThisFrame);
+            var touch = UnityEngine.InputSystem.Touchscreen.current;
+            if (touch != null && touch.primaryTouch.press.wasPressedThisFrame) skip = true;
+            if (skip) _cinemaPlayer.Stop();
+        }
+
+        private void StopCinematic(bool finished)
+        {
+            if (_cinemaLayer != null) UiKit.Clear(_cinemaLayer);
+            if (_cinemaMat != null) { if (Application.isPlaying) Destroy(_cinemaMat); else DestroyImmediate(_cinemaMat); }
+            _cinemaMat = null;
+            _cinemaPlayer = null;
+            _cinemaHint = null;
+            if (!finished) return;
+            _cinema = CinemaState.Done;
+            Debug.Log("[CINEMATIQUE] fin");
+            Redraw();
+            CinematicFinished?.Invoke();
+        }
+
         // ------------------------------------------------------------ révélation du rôle
 
         private void DrawOverlay()
         {
             UiKit.Clear(_overlay);
             PlayerView v = _view;
-            if (v == null || !v.isTraitor || v.over || _revealSeen.Contains(v.playerId)) return;
+            if (v == null || !v.isTraitor || v.over || _revealSeen.Contains(v.playerId) || _cinema == CinemaState.Playing) return;
             RectTransform dim = UiKit.Panel("Voile", _overlay, new Color(0.08f, 0.07f, 0.10f, 0.82f));
             UiKit.Stretch(dim);
             dim.GetComponent<UnityEngine.UI.Image>().raycastTarget = true;

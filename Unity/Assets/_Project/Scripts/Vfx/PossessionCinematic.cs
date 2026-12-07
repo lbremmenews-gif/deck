@@ -8,7 +8,8 @@ namespace Deck.Vfx
     /// par pas de 1/12 s, comme le reste des animations à l'encre.
     /// Play(classe) désigne la carte : 0 rat, 1 crapaud, 2 hibou, 3 serpent.
     /// Play(classe, false) joue la version des loyaux : l'œil cherche puis se referme sans choisir
-    /// (donner alors au matériau la texture de phrase des loyaux, texte_loyal.png).
+    /// (la phrase des loyaux, loyalText, remplace alors celle du traître).
+    /// Pilote soit un Renderer (bloc de propriétés), soit un matériau (interface).
     /// </summary>
     public sealed class PossessionCinematic : MonoBehaviour
     {
@@ -19,6 +20,8 @@ namespace Deck.Vfx
         private static readonly int TextId = Shader.PropertyToID("_TextTex");
 
         public Renderer target;
+        [Tooltip("Pour l'interface (RawImage) : le matériau à piloter directement.")]
+        public Material materialTarget;
         [Range(0, 3)] public int chosen = 2;
         public bool traitor = true;
         public Texture traitorText;
@@ -34,7 +37,7 @@ namespace Deck.Vfx
 
         private MaterialPropertyBlock _block;
 
-        private void OnEnable() { if (playOnEnable) Play(chosen); }
+        private void OnEnable() { if (playOnEnable) Play(chosen, traitor); }
 
         public void Play(int chosenClass, bool isTraitor = true)
         {
@@ -55,6 +58,14 @@ namespace Deck.Vfx
             Apply();
         }
 
+        /// <summary>Arrête la séquence (le joueur l'a passée) ; Finished est appelé.</summary>
+        public void Stop()
+        {
+            if (!IsPlaying) return;
+            IsPlaying = false;
+            Finished?.Invoke();
+        }
+
         private void Update()
         {
             if (!IsPlaying) return;
@@ -70,13 +81,21 @@ namespace Deck.Vfx
 
         private void Apply()
         {
+            float t = Mathf.Floor(Elapsed * 12f) / 12f;
+            Texture text = traitor ? traitorText : loyalText;
+            if (materialTarget != null)
+            {
+                materialTarget.SetFloat(TimeId, t);
+                materialTarget.SetFloat(ChosenId, chosen);
+                materialTarget.SetFloat(RevealId, traitor ? 1f : 0f);
+                if (text != null) materialTarget.SetTexture(TextId, text);
+            }
             if (target == null) return;
             _block ??= new MaterialPropertyBlock();
             target.GetPropertyBlock(_block);
-            _block.SetFloat(TimeId, Mathf.Floor(Elapsed * 12f) / 12f);
+            _block.SetFloat(TimeId, t);
             _block.SetFloat(ChosenId, chosen);
             _block.SetFloat(RevealId, traitor ? 1f : 0f);
-            Texture text = traitor ? traitorText : loyalText;
             if (text != null) _block.SetTexture(TextId, text);
             target.SetPropertyBlock(_block);
         }
