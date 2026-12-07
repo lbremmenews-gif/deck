@@ -195,13 +195,13 @@
       if (raised) { const r = K.rnd(141); K.shape(ctx, r, [[-w / 2 - 10, -h / 2 - 10], [w / 2 + 10, -h / 2 - 10], [w / 2 + 10, h / 2 + 10], [-w / 2 - 10, h / 2 + 10]], YELLOW, 5); }
       ctx.drawImage(face, -w / 2, -h / 2, w, h); ctx.restore();
     };
-    for (let i = 0; i < n; i++) if (i !== hover) drawHand(i, false);
+    for (let i = 0; i < n; i++) if (i !== hover || opt.bare) drawHand(i, false);
     // flèche de visée, de la carte levée vers l'ennemi
-    { const r = K.rnd(151); const p = []; for (let k = 0; k <= 14; k++) { const u = k / 14; const x = 940 + (1150 - 940) * u - 40 * Math.sin(u * Math.PI), y = 632 + (470 - 632) * u - 70 * Math.sin(u * Math.PI); p.push([x, y]); }
+    if (!opt.bare) { const r = K.rnd(151); const p = []; for (let k = 0; k <= 14; k++) { const u = k / 14; const x = 940 + (1150 - 940) * u - 40 * Math.sin(u * Math.PI), y = 632 + (470 - 632) * u - 70 * Math.sin(u * Math.PI); p.push([x, y]); }
       for (let k = 0; k < p.length - 2; k++) { const s = 6 + k * 0.7; K.blob(ctx, r, p[k][0], p[k][1], s, s, RED, 4); }
       const e = p[p.length - 1], b = p[p.length - 2], a = Math.atan2(e[1] - b[1], e[0] - b[0]);
       at(ctx, e[0], e[1], 1, () => { ctx.rotate(a + Math.PI / 2); K.shape(ctx, r, [[0, -44], [34, 14], [0, 2], [-34, 14]], RED, 6); }); }
-    drawHand(hover, true);
+    if (!opt.bare) drawHand(hover, true);
 
     // énergie, pioche (à gauche), défausse et fin de tour (à droite)
     energyOrb(ctx, 150, 880, 1.0, '2/3');
@@ -211,5 +211,63 @@
     if (opt.traitor !== false) { const r = K.rnd(171); K.shape(ctx, r, [[1560, 762], [1860, 762], [1860, 824], [1560, 824]], '#45424d', 6); glyph(ctx, 'oeil', 1598, 793, 0.40, 173); text(ctx, 'POUVOIRS MAUDITS · 3', 1742, 795, 17, { color: CREAM, spacing: 2, max: 210 }); }
     // journal replié
     { const r = K.rnd(181); K.shape(ctx, r, [[40, 94], [430, 94], [430, 140], [40, 140]], CREAM, 4); text(ctx, 'Sam joue Prière sur Loïc  ·  +6 bouclier', 235, 118, 17, { plain: 1 }); }
+  };
+  // ---------- maquette : butin après un combat ----------
+  window.drawRewardMock = function (ctx, paperImg) {
+    const Wd = 1920, Hd = 1080, U = window.inkUI;
+    window.drawCombatMock(ctx, paperImg, { decor: 'table', bare: true });
+    ctx.save(); ctx.globalAlpha = 0.72; ctx.fillStyle = '#1d1a23'; ctx.fillRect(0, 74, Wd, Hd); ctx.restore();
+    const r = K.rnd(201);
+    K.shape(ctx, r, [[560, 120], [1360, 120], [1320, 163], [1360, 206], [560, 206], [600, 163]], CREAM, 6);
+    text(ctx, 'BUTIN', 960, 150, 34, { spacing: 10 }); text(ctx, 'Choisis une carte à ajouter à ton deck', 960, 186, 20, { plain: 1 });
+    const offers = [
+      { cls: 'rat', cost: 1, title: 'Croc-en-jambe', type: 'Attaque', glyph: 'croc', text: 'Inflige 6 dégâts. La cible perd 2 de force ce tour.' },
+      { cls: 'rat', cost: 0, title: 'Tour de passe-passe', type: 'Compétence', glyph: 'main', text: 'Pioche 2 cartes, puis défausse 1 carte.' },
+      { cls: 'neutre', cost: 2, title: 'Vieille relique', type: 'Pouvoir', glyph: 'couronne', text: 'Au début de ton tour, gagne 2 de bouclier.' },
+    ];
+    const face = document.createElement('canvas'); face.width = 384; face.height = 600; const fx = face.getContext('2d');
+    offers.forEach((d, i) => {
+      const w = i === 1 ? 372 : 330, h = w * 600 / 384, x = 960 + (i - 1) * 420 - w / 2, y = 560 - h / 2 + (i === 1 ? -10 : 0);
+      fx.clearRect(0, 0, 384, 600); U.cardFace(fx, d, 13 + i);
+      ctx.save(); ctx.translate(x + w / 2, y + h / 2); ctx.rotate((i - 1) * 0.03);
+      if (i === 1) K.shape(ctx, K.rnd(141), [[-w / 2 - 12, -h / 2 - 12], [w / 2 + 12, -h / 2 - 12], [w / 2 + 12, h / 2 + 12], [-w / 2 - 12, h / 2 + 12]], YELLOW, 6);
+      ctx.drawImage(face, -w / 2, -h / 2, w, h); ctx.restore();
+    });
+    U.button(ctx, 810, 920, 300, 76, 'PASSER', CREAM, 211);
+    text(ctx, 'Les autres choisissent en même temps. Personne ne voit ta carte.', 960, 1036, 19, { plain: 1, color: CREAM });
+    ['Inès', 'Sam', 'Noé'].forEach((n, i) => { const x = 1560 + i * 110; K.blob(ctx, K.rnd(220 + i), x, 150, 17, 17, i === 0 ? GREEN : CREAM, 5); if (i === 0) K.line(ctx, r, [[x - 8, 150], [x - 2, 157], [x + 8, 141]], 4, CREAM, 0.5); text(ctx, n.toUpperCase(), x, 186, 16, { color: CREAM, spacing: 2 }); });
+  };
+
+  // ---------- maquette : carte du chapitre ----------
+  window.drawMapMock = function (ctx, paperImg) {
+    const Wd = 1920, Hd = 1080, U = window.inkUI;
+    if (paperImg) ctx.drawImage(paperImg, 0, 0, Wd, Hd);
+    const r = K.rnd(301);
+    K.shape(ctx, r, [[-10, -10], [1930, -10], [1930, 74], [-10, 74]], CREAM, 6);
+    text(ctx, 'CHAPITRE 1  ·  LES MARGES', 40, 36, 24, { align: 'left', spacing: 3 });
+    glyph(ctx, 'oeil', 990, 34, 0.5, 133); text(ctx, 'CORRUPTION', 1028, 36, 20, { align: 'left', spacing: 2 }); U.hpBar(ctx, 1250, 22, 230, 26, 0.3, '3 / 10', 135);
+    ['CARTE', 'DECK', 'MENU'].forEach((l, i) => { const x = 1560 + i * 118; K.shape(ctx, r, [[x, 14], [x + 104, 14], [x + 104, 58], [x, 58]], i === 0 ? YELLOW : CREAM, 4); text(ctx, l, x + 52, 37, 18, { spacing: 2 }); });
+    // cadre de tarot autour de la carte
+    K.shape(ctx, r, [[60, 110], [1860, 110], [1860, 1030], [60, 1030]], null, 8); K.shape(ctx, r, [[80, 130], [1840, 130], [1840, 1010], [80, 1010]], null, 3);
+    // étapes : colonnes de gauche (départ) à droite (gardien)
+    const cols = [[['depart', 560]], [['combat', 380], ['combat', 720]], [['inconnu', 300], ['combat', 540], ['hotel', 800]], [['elite', 400], ['inconnu', 700]], [['hotel', 320], ['combat', 560], ['inconnu', 820]], [['boss', 560]]];
+    const X = i => 220 + i * 296, pos = (i, j) => [X(i), cols[i][j][1] + 20];
+    const links = [[0, 0, 1, 0], [0, 0, 1, 1], [1, 0, 2, 0], [1, 0, 2, 1], [1, 1, 2, 1], [1, 1, 2, 2], [2, 0, 3, 0], [2, 1, 3, 0], [2, 1, 3, 1], [2, 2, 3, 1], [3, 0, 4, 0], [3, 0, 4, 1], [3, 1, 4, 1], [3, 1, 4, 2], [4, 0, 5, 0], [4, 1, 5, 0], [4, 2, 5, 0]];
+    const done = { '0,0,1,0': 1 }, open = { '1,0,2,0': 1, '1,0,2,1': 1 };
+    links.forEach(l => { const a = pos(l[0], l[1]), b = pos(l[2], l[3]), key = l.join(','), n = Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 26);
+      for (let k = 2; k < n - 1; k++) { const u = k / n, x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u + 10 * Math.sin(u * Math.PI);
+        if (done[key]) K.blob(ctx, r, x, y, 7, 7, RED, 3); else if (open[key]) K.blob(ctx, r, x, y, 6, 6, YELLOW, 3); else K.blob(ctx, r, x, y, 3.5, 3.5, INK, 0); } });
+    const names = { depart: ['fleche', 'DÉPART'], combat: ['epee', 'COMBAT'], inconnu: ['inconnu', 'MYSTÈRE'], hotel: ['coeur', 'CAROLE HOTEL'], elite: ['crane', 'ÉLITE'], boss: ['couronne', 'GARDIEN'] };
+    cols.forEach((c, i) => c.forEach((nd, j) => { const p = pos(i, j), big = nd[0] === 'boss', rad = big ? 74 : 50, here = i === 1 && j === 0, can = i === 2 && j < 2, past = i === 0;
+      if (can) K.rays(ctx, r, p[0], p[1], rad + 4, rad + 22, rad + 30, 18, YELLOW, YELLOW, 2.5);
+      K.blob(ctx, r, p[0], p[1], rad, rad, here ? YELLOW : (big ? RED : CREAM), 7);
+      if (nd[0] === 'boss') K.almond(ctx, r, p[0], p[1], 52, 30, RED, 0, 1); else glyph(ctx, names[nd[0]][0], p[0], p[1], big ? 1.0 : 0.66, 310 + i * 7 + j);
+      if (past) K.line(ctx, r, [[p[0] - 30, p[1] + 26], [p[0] + 30, p[1] - 26]], 6, RED, 2);
+      text(ctx, names[nd[0]][1], p[0], p[1] + rad + (can ? 48 : 24), 17, { spacing: 2 });
+      if (here) { const one = document.createElement('canvas'); one.width = 512; one.height = 800; ['rat', 'crapaud', 'hibou', 'serpent'].forEach((n, k) => { window.drawCard(n, one.getContext('2d'), 'idle', 0.3, 0, 0); ctx.save(); ctx.translate(p[0] - 66 + k * 44, p[1] - 118); ctx.rotate((k - 1.5) * 0.08); ctx.drawImage(one, -26, -40, 52, 81); ctx.restore(); }); }
+    }));
+    // vote du chemin
+    K.shape(ctx, r, [[112, 156], [700, 156], [700, 238], [112, 238]], CREAM, 6);
+    text(ctx, 'CHOISISSEZ LE CHEMIN', 406, 182, 22, { spacing: 4 }); text(ctx, 'Chacun vote. En cas d\'égalité, le sort décide.   Votes : 2 / 4', 406, 215, 18, { plain: 1 });
   };
 })();
