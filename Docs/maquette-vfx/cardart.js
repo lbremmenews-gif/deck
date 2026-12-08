@@ -155,6 +155,7 @@
   const spiky = (ctx, r, x, y, k) => { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.3; tri(ctx, r, [x + Math.cos(a - 0.35) * 7 * k, y + Math.sin(a - 0.35) * 7 * k], [x + Math.cos(a) * 15 * k, y + Math.sin(a) * 15 * k], [x + Math.cos(a + 0.35) * 7 * k, y + Math.sin(a + 0.35) * 7 * k], CREAM, 2); } bauble(ctx, r, x, y, k); };
   const wave = (ctx, r, x, y, k, col) => at(ctx, x, y, 0, k, () => { K.shape(ctx, r, [[-70, 0], [-56, -40], [-20, -72], [26, -78], [56, -56], [60, -30], [40, -40], [22, -30], [30, 0]], col || GREEN, 4); [[-30, -44], [0, -56], [-44, -20]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 18, q[1] - 6]], 2.5, CREAM, 0.3)); [[62, -66], [74, -44], [70, -20]].forEach(q => drop(ctx, r, q[0], q[1], 0.7, col || GREEN)); });
 
+  const SHORT = [[-28, -6], [8, -8], [34, -28], [8, -50], [-22, -60], [-26, -86], [-2, -106], [28, -104]];   // le Serpent, queue courte (près d'un bord)
   const flip = (ctx, x, y, k, fn) => { ctx.save(); ctx.translate(x, y); ctx.scale(-k, k); fn(); ctx.restore(); };
   const hourglass = (ctx, r, x, y, k) => at(ctx, x, y, 0, k || 1, () => { K.shape(ctx, r, [[-13, -44], [13, -44], [3, -22], [13, 0], [-13, 0], [-3, -22]], CREAM, 3); K.line(ctx, r, [[-16, -44], [16, -44]], 4, INK, 0.1); K.line(ctx, r, [[-16, 0], [16, 0]], 4, INK, 0.1); tri(ctx, r, [-7, -2], [7, -2], [0, -12], YELLOW, 0); });
   const candle = (ctx, r, x, y, h) => { K.shape(ctx, r, [[x - 6, y], [x - 6, y - h], [x + 6, y - h], [x + 6, y]], CREAM, 3); at(ctx, x, y - h - 2, 0, 0.55, () => flame(ctx, r, 0, 0, 1)); };
@@ -590,19 +591,19 @@
     });
   }
   // La scène est jouée en plus grand (ZOOM) : ce qui se voit va de x 46 à 278 et de y 40 à 204.
-  S.atout_braise = (ctx, r) => { paper(ctx, r); rat(ctx, r, 92, G, 0.68, { lean: -0.08, armR: -0.95, armL: 2.5, head: -0.15, step: 0.5 });
-    dashed(ctx, r, [[118, 108], [138, 74], [162, 66], [178, 84]]); flip(ctx, 236, G, 0.68, () => toad(ctx, r, 0, 0, 1, { tongue: [74, -124], crown: -0.1 }));
+  S.atout_braise = (ctx, r) => { paper(ctx, r); rat(ctx, r, 98, G, 0.68, { lean: -0.08, armR: -0.95, armL: 2.5, head: -0.15, step: 0.5 });
+    dashed(ctx, r, [[124, 108], [142, 74], [162, 66], [178, 84]]); flip(ctx, 236, G, 0.68, () => toad(ctx, r, 0, 0, 1, { tongue: [74, -124], crown: -0.1 }));
     ember(ctx, r, 185, 90, 1.1); [[206, 66], [160, 104], [212, 106]].forEach(q => spark(ctx, r, q[0], q[1], 0.6, YELLOW)); };
-  S.oeil_taupe = (ctx, r) => { paper(ctx, r); flip(ctx, 240, G, 0.66, () => rat(ctx, r, 0, 0, 1, { lean: -0.1, armR: -1.0, armL: 3.9, head: -0.2 }));
+  S.oeil_taupe = (ctx, r) => { paper(ctx, r); flip(ctx, 234, G, 0.66, () => rat(ctx, r, 0, 0, 1, { lean: -0.1, armR: -1.0, armL: 3.9, head: -0.2 }));
     [[150, 76, -0.35, RED], [171, 68, 0, BLUE], [192, 76, 0.35, RED]].forEach(q => card(ctx, r, q[0], q[1], q[2], 1.2, q[3]));
-    taupe(ctx, r, 86, G, 0.8, { cane: [108, -98] }); [[136, 108], [204, 106]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0], q[1] + 12]], 2.5, INK, 0.2)); sweat(ctx, r, 258, 78); };
-  S.signal = (ctx, r) => { paper(ctx, r); angel(ctx, r, 250, 106, 0.7, { tilt: 0.14, halo: 0.3 }); omen(ctx, r, 250, 56, 0.72);
-    snake(ctx, r, 60, G, 0.36, { path: [[-44, -6], [8, -8], [34, -28], [8, -50], [-16, -62], [-8, -88], [20, -100], [50, -112]] }); toad(ctx, r, 104, G, 0.36, { armR: -0.75 }); owl(ctx, r, 148, G, 0.36, { wingR: 1.05 }); rat(ctx, r, 196, G, 0.38, { armR: -0.8, armL: 2.6 });
-    [[88, 122], [130, 130], [172, 112], [218, 122]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 10, q[1] - 8]], 2.5, RED, 0.2)); };
+    taupe(ctx, r, 86, G, 0.8, { cane: [108, -98] }); [[136, 108], [204, 106]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0], q[1] + 12]], 2.5, INK, 0.2)); sweat(ctx, r, 252, 78); };
+  S.signal = (ctx, r) => { paper(ctx, r); angel(ctx, r, 238, 108, 0.62, { tilt: 0.14, halo: 0.3 }); omen(ctx, r, 238, 60, 0.72);
+    snake(ctx, r, 66, G, 0.36, { path: [[-44, -6], [8, -8], [34, -28], [8, -50], [-16, -62], [-8, -88], [14, -102], [38, -112]] }); toad(ctx, r, 110, G, 0.36, { armR: -0.75 }); owl(ctx, r, 150, G, 0.36, { wingR: 0.3 }); rat(ctx, r, 192, G, 0.38, { armR: -0.8 });
+    [[96, 122], [132, 130], [170, 112], [206, 122]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 10, q[1] - 8]], 2.5, RED, 0.2)); };
   S.atout_transfusion = (ctx, r) => { paper(ctx, r); rat(ctx, r, 96, G, 0.7, { lean: -0.16, head: 0.4, armR: 0.3, armL: 2.2 }); flip(ctx, 230, G, 0.7, () => toad(ctx, r, 0, 0, 1, { armR: -0.15 }));
     limb(ctx, r, [[117, 133], [136, 152], [164, 156], [183, 146]], 4, RED); [[146, 170], [160, 172]].forEach(q => drop(ctx, r, q[0], q[1], 0.45, RED));
     sweat(ctx, r, 62, 72); heart(ctx, r, 232, 64, 0.95, RED); arrowTo(ctx, r, 150, 124, 0, RED, 0.75); };
-  S.bouc = (ctx, r) => { paper(ctx, r); snake(ctx, r, 60, G, 0.36, { path: [[-44, -6], [8, -8], [34, -28], [8, -50], [-16, -62], [-8, -88], [22, -98], [54, -96]] }); owl(ctx, r, 106, G, 0.38, { wingR: 1.0 }); rat(ctx, r, 156, G, 0.4, { armR: -0.1, armL: 2.6 });
+  S.bouc = (ctx, r) => { paper(ctx, r); snake(ctx, r, 70, G, 0.36, { path: [[-44, -6], [8, -8], [34, -28], [8, -50], [-16, -62], [-8, -88], [22, -98], [54, -96]] }); owl(ctx, r, 112, G, 0.38, { wingR: 0.3 }); rat(ctx, r, 162, G, 0.4, { armR: -0.1 });
     toad(ctx, r, 232, G, 0.62, {});
     at(ctx, 232, G, 0, 0.62, () => { [-1, 1].forEach(sd => K.shape(ctx, r, [[sd * 30, -98], [sd * 50, -122], [sd * 42, -152], [sd * 34, -126], [sd * 20, -104]], KR, 3.5)); });
     [[274, 62, 2.3], [278, 106, 2.8]].forEach(a => shaft(ctx, r, a[0], a[1], a[2])); sweat(ctx, r, 188, 92); };
@@ -615,7 +616,7 @@
     const jar = (x, lvl) => { K.shape(ctx, r, [[x - 32, G - 2], [x - 36, 92], [x - 24, 80], [x + 24, 80], [x + 36, 92], [x + 32, G - 2]], PAPER, 4); K.shape(ctx, r, [[x - 30, G - 5], [x - 33, lvl], [x + 33, lvl], [x + 30, G - 5]], RED, 0); K.line(ctx, r, [[x - 29, 80], [x + 29, 80]], 5, INK, 0.2); K.line(ctx, r, [[x - 33, lvl], [x + 33, lvl]], 2, INK, 0.4); };
     limb(ctx, r, [[146, G - 16], [178, G - 16]], 7, RED); jar(116, 100); jar(208, 154);
     arrowTo(ctx, r, 162, 50, 0, RED, 0.85); arrowTo(ctx, r, 162, 68, Math.PI, BLUE, 0.85);
-    rat(ctx, r, 56, G, 0.3, {}); flip(ctx, 266, G, 0.3, () => toad(ctx, r, 0, 0, 1, {})); [[116, 128], [128, 144], [104, 150]].forEach(q => K.blob(ctx, r, q[0], q[1], 3, 3, CREAM, 0)); };
+    rat(ctx, r, 62, G, 0.3, {}); flip(ctx, 262, G, 0.3, () => toad(ctx, r, 0, 0, 1, {})); [[116, 128], [128, 144], [104, 150]].forEach(q => K.blob(ctx, r, q[0], q[1], 3, 3, CREAM, 0)); };
   S.banquet = (ctx, r) => { paper(ctx, r); const B = G - 36;
     rat(ctx, r, 86, B, 0.42, {}); toad(ctx, r, 136, B, 0.44, {}); owl(ctx, r, 190, B, 0.42, {}); snake(ctx, r, 236, B, 0.4, {});
     // le gardien tombé sert de table : son corps couché, l'œil fermé, l'auréole par terre
@@ -624,25 +625,28 @@
     K.line(ctx, r, K.ellipsePts(64, G + 10, 16, 5, 12).concat([[80, G + 10]]), 3.5, YELLOW, 0.2);
     K.shape(ctx, r, [[104, G - 48], [256, G - 48], [262, G - 32], [100, G - 32]], RED, 3.5); [118, 146, 174, 202, 230].forEach(xx => dot(ctx, r, xx, G - 29, 2.4, YELLOW));
     [[130, 0], [180, 1], [230, 0]].forEach((q, i) => { K.blob(ctx, r, q[0], G - 50, 19, 5, CREAM, 2.5); if (i === 1) orb(ctx, r, q[0], G - 62, 0.75); else card(ctx, r, q[0], G - 63, i ? 0.2 : -0.2, 0.72, i ? BLUE : RED); }); };
-  S.coup_de_theatre = (ctx, r) => { paper(ctx, r); minis(ctx, r, [84, 136, 194, 244], 0.4, 0.25);
-    const pts = [[20, 10], [304, 10], [304, 116]]; for (let i = 0; i < 9; i++) pts.push([286 - i * 31, i % 2 ? 118 : 136]); pts.push([20, 116]);
-    K.shape(ctx, r, pts, RED, 4.5); for (let i = 1; i < 9; i++) K.line(ctx, r, [[20 + i * 31.5, 16], [20 + i * 31.5 + (i % 2 ? 3 : -3), 112]], 2, INK, 0.5);
+  S.coup_de_theatre = (ctx, r) => { paper(ctx, r);
+    // le rideau se lève, les mains s'envolent : deux héros de chaque côté, les cartes en l'air au milieu, rien ne se touche
+    const pts = [[20, 10], [304, 10], [304, 84]]; for (let i = 0; i < 9; i++) pts.push([286 - i * 31, i % 2 ? 86 : 102]); pts.push([20, 84]);
+    K.shape(ctx, r, pts, RED, 4.5); for (let i = 1; i < 9; i++) K.line(ctx, r, [[20 + i * 31.5, 16], [20 + i * 31.5 + (i % 2 ? 3 : -3), 80]], 2, INK, 0.5);
     K.line(ctx, r, pts.slice(3, 13), 3, YELLOW, 0.2); K.line(ctx, r, [[18, 44], [306, 44]], 6, YELLOW, 0.2);
-    [[58, 160, -0.6, RED], [110, 170, 0.5, BLUE], [166, 160, -0.3, RED], [220, 172, 0.7, BLUE], [268, 158, 0.4, RED]].forEach(q => card(ctx, r, q[0], q[1], q[2], 0.85, q[3])); };
+    rat(ctx, r, 70, G, 0.36, { armR: -0.9 }); toad(ctx, r, 106, G, 0.36, { armR: -0.75 });
+    flip(ctx, 212, G, 0.36, () => owl(ctx, r, 0, 0, 1, { wingR: 0.7 })); flip(ctx, 260, G, 0.36, () => snake(ctx, r, 0, 0, 1, { path: SHORT }));
+    [[136, 150, -0.5, RED], [146, 128, -0.25, BLUE], [160, 118, 0, RED], [174, 128, 0.25, BLUE], [184, 150, 0.5, RED]].forEach(q => card(ctx, r, q[0], q[1], q[2], 0.8, q[3])); };
   S.temps_mort = (ctx, r) => { paper(ctx, r); angel(ctx, r, 204, 88, 0.55, { tilt: -0.2 }); angel(ctx, r, 250, 132, 0.55, { tilt: 0.22, halo: 0.3 }); zig(ctx, r, 226, 50, 0.9); zig(ctx, r, 268, 92, 0.8);
-    K.shape(ctx, r, [[86, 42], [138, 42], [138, 98], [86, 98]], KR, 4); K.blob(ctx, r, 112, 70, 21, 21, CREAM, 3); K.line(ctx, r, [[112, 70], [112, 55]], 2.5, INK, 0.1); K.line(ctx, r, [[112, 70], [122, 76]], 2.5, INK, 0.1); dot(ctx, r, 112, 70, 2.6);
-    K.line(ctx, r, [[112, 98], [96, 132]], 3, INK, 0.1); arc(ctx, r, 112, 98, 40, 42, Math.PI * 0.3, Math.PI * 0.6, 2, INK, [5, 6]);
-    rat(ctx, r, 62, G, 0.56, { armR: -0.42, armL: 2.6, head: -0.1 }); K.blob(ctx, r, 94, 136, 9, 9, YELLOW, 3); };
-  S.tribut = (ctx, r) => { paper(ctx, r); K.blob(ctx, r, 86, G - 8, 40, 10, RED, 4); [[46, G - 8], [126, G - 8]].forEach(q => dot(ctx, r, q[0], q[1], 4, YELLOW));
-    toad(ctx, r, 86, G - 14, 0.52, { armR: 0.05 }); K.shape(ctx, r, [[112, 144], [136, 144], [132, 156], [116, 156]], CREAM, 2.5);
-    flip(ctx, 176, G, 0.36, () => rat(ctx, r, 0, 0, 1, { armR: -0.2, head: 0.25 })); flip(ctx, 220, G, 0.36, () => owl(ctx, r, 0, 0, 1, { shut: true })); flip(ctx, 262, G, 0.36, () => snake(ctx, r, 0, 0, 1, {}));
-    [[124, 126], [148, 140], [198, 132], [240, 146]].forEach((q, i) => drop(ctx, r, q[0], q[1], i ? 0.5 : 0.7, RED)); };
+    K.shape(ctx, r, [[100, 42], [152, 42], [152, 98], [100, 98]], KR, 4); K.blob(ctx, r, 126, 70, 21, 21, CREAM, 3); K.line(ctx, r, [[126, 70], [126, 55]], 2.5, INK, 0.1); K.line(ctx, r, [[126, 70], [136, 76]], 2.5, INK, 0.1); dot(ctx, r, 126, 70, 2.6);
+    K.line(ctx, r, [[126, 98], [112, 131]], 3, INK, 0.1); arc(ctx, r, 126, 98, 40, 42, Math.PI * 0.3, Math.PI * 0.6, 2, INK, [5, 6]);
+    rat(ctx, r, 78, G, 0.56, { armR: -0.42, armL: 2.6, head: -0.1 }); K.blob(ctx, r, 110, 136, 9, 9, YELLOW, 3); };
+  S.tribut = (ctx, r) => { paper(ctx, r); K.blob(ctx, r, 94, G - 8, 40, 10, RED, 4); [[54, G - 8], [134, G - 8]].forEach(q => dot(ctx, r, q[0], q[1], 4, YELLOW));
+    toad(ctx, r, 94, G - 14, 0.52, { armR: 0.05 }); K.shape(ctx, r, [[120, 144], [144, 144], [140, 156], [124, 156]], CREAM, 2.5);
+    flip(ctx, 178, G, 0.33, () => rat(ctx, r, 0, 0, 1, { armR: -0.2, head: 0.25 })); flip(ctx, 214, G, 0.33, () => owl(ctx, r, 0, 0, 1, { shut: true })); flip(ctx, 265, G, 0.33, () => snake(ctx, r, 0, 0, 1, { path: SHORT }));
+    [[132, 126], [156, 138], [196, 132], [238, 140]].forEach((q, i) => drop(ctx, r, q[0], q[1], i ? 0.5 : 0.7, RED)); };
   S.courte_paille = (ctx, r) => { paper(ctx, r, { noGround: true });
     [[142, 152, 124, 62], [156, 152, 148, 52], [171, 152, 176, 56], [186, 152, 204, 104]].forEach(q => { K.line(ctx, r, [[q[0], q[1]], [q[2], q[3]]], 7, INK, 0.2); K.line(ctx, r, [[q[0], q[1]], [q[2], q[3]]], 3.5, YELLOW, 0.2); });
     K.shape(ctx, r, [[120, 214], [120, 200], [202, 200], [202, 214]], NIGHT, 4);
     K.shape(ctx, r, [[126, 202], [124, 164], [130, 152], [196, 152], [202, 166], [200, 202]], FLESH, 4.5);
     [138, 155, 172, 189].forEach(xx => K.blob(ctx, r, xx, 154, 9.5, 8, FLESH, 3)); K.shape(ctx, r, [[122, 172], [150, 166], [172, 174], [168, 186], [146, 184], [124, 188]], FLESH, 3.5);
-    at(ctx, 58, G, -0.2, 0.3, () => rat(ctx, r, 0, 0, 1, {})); at(ctx, 98, G, -0.1, 0.3, () => toad(ctx, r, 0, 0, 1, { mouth: true })); at(ctx, 228, G, 0.1, 0.3, () => owl(ctx, r, 0, 0, 1, {})); at(ctx, 264, G, 0.18, 0.3, () => snake(ctx, r, 0, 0, 1, {}));
+    at(ctx, 64, G, -0.2, 0.3, () => rat(ctx, r, 0, 0, 1, {})); at(ctx, 100, G, -0.1, 0.3, () => toad(ctx, r, 0, 0, 1, { mouth: true })); at(ctx, 222, G, 0.1, 0.28, () => owl(ctx, r, 0, 0, 1, {})); flip(ctx, 262, G, 0.28, () => snake(ctx, r, 0, 0, 1, { path: SHORT }));
     K.line(ctx, r, [[46, G], [116, G - 1]], 3, INK, 0.6); K.line(ctx, r, [[208, G], [278, G + 1]], 3, INK, 0.6); sweat(ctx, r, 74, 104); sweat(ctx, r, 236, 104); };
   S.unisson = (ctx, r) => { paper(ctx, r); bang(ctx, r, 164, 108, 1.45, YELLOW); angel(ctx, r, 164, 108, 0.7, { shut: true, halo: 0.5 });
     // quatre coups qui arrivent ensemble, un par coin : personne ne passe devant personne
