@@ -8,8 +8,118 @@ namespace Deck.AuthorityCheck
     /// en passant par les mêmes vues et les mêmes intentions que les écrans. Sort en erreur au moindre blocage.
     public static class Program
     {
+        /// « graines-conseil » : quelles parties courtes de robots arrivent jusqu'au Conseil (pour choisir les graines de ClickTest.LotConseil).
+        /// Même boucle que LocalGameController.AdvanceUntil : chaque siège joue un geste de robot à son tour.
+        private static int CouncilSeeds()
+        {
+            ArcanaAuthority.CouncilScreens = true;
+            var good = new System.Collections.Generic.List<int>();
+            for (int seed = 1; seed <= 60; seed++)
+            {
+                var auth = ArcanaAuthority.NewGame((ulong)(uint)seed, ArcanaAuthority.ClassIds, null, false);
+                auth.Start();
+                bool met = false;
+                for (int i = 0; i < 20000 && !met && auth.Game.Phase != Deck.Rules.Flow.FlowPhase.Over; i++)
+                {
+                    bool acted = false;
+                    foreach (int p in auth.Players)
+                    {
+                        AuthorityUpdate u = auth.BotStep(p);
+                        if (u == null || !u.Ok) continue;
+                        acted = true;
+                        if (auth.Game.Phase == Deck.Rules.Flow.FlowPhase.Council) { met = true; break; }
+                    }
+                    if (!acted) break;
+                }
+                if (met) good.Add(seed);
+            }
+            Console.WriteLine("Parties courtes qui arrivent au Conseil (graines 1 à 60) : " + string.Join(", ", good));
+            return 0;
+        }
+
+        /// « essai-conseil » : rejoue sans écran les gestes de ClickTest.LotConseil (les autres m'élisent Chef, je donne les Atouts,
+        /// je réquisitionne une carte, les autres s'épinglent, je glisse ma fiche blanche) et dit ce que la vue montre à chaque étape.
+        private static int CouncilWalk()
+        {
+            ArcanaAuthority.CouncilScreens = true;
+            int done = 0;
+            foreach (int seed in new[] { 3, 5, 11, 13, 21, 29, 34, 42 })
+            {
+                var auth = ArcanaAuthority.NewGame((ulong)(uint)seed, ArcanaAuthority.ClassIds, null, false);
+                auth.Start();
+                const int me = 0;
+                Func<int, bool> at = st => { PlayerView v = auth.ViewFor(me); return v.hasFlow && !v.over && v.flow.phase == 9 && v.flow.council.stage == st; };
+                Func<bool> stepAll = () => { bool acted = false; foreach (int p in auth.Players) { AuthorityUpdate u = auth.BotStep(p); if (u != null && u.Ok) { acted = true; if (at(0)) return true; } } return acted; };
+                for (int i = 0; i < 20000 && !at(0) && auth.Game.Phase != Deck.Rules.Flow.FlowPhase.Over; i++) if (!stepAll()) break;
+                if (!at(0)) { Console.WriteLine("graine " + seed + " : pas de Conseil"); continue; }
+                var others = auth.Players.Where(p => p != me).ToList();
+                Func<int, int, int, int, bool> say = (p, a, b, c) => auth.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.Council, a, b, c)).Ok;
+                var cz = auth.ViewFor(me).flow.council;
+                Console.WriteLine("graine " + seed + " : Bilan, " + cz.rows.Count + " lignes, titres " + string.Join(" / ", cz.titles.Select(t => t.title + " " + t.player)) + ", faits " + cz.minutes.Count + ", règle " + cz.rules.Length + " car.");
+                if (!say(me, 0, -1, -1)) return Fail("« vu » refusé");
+                foreach (int p in others) say(p, 0, -1, -1);
+                if (!at(1)) return Fail("pas d'élection après le Bilan");
+                foreach (int p in others)
+                {
+                    var cs = auth.ViewFor(p).flow.council.candidates;
+                    var mine = cs.FirstOrDefault(o => o.index == me && o.allowed); var any = cs.FirstOrDefault(o => o.index >= 0 && o.allowed);
+                    say(p, mine != null ? me : any.index, -1, -1);
+                }
+                cz = auth.ViewFor(me).flow.council;
+                Console.WriteLine("  Chef : " + cz.ballots.Count + " votes visibles, règle " + cz.rules.Length + " car.");
+                say(me, cz.candidates.First(o => o.index >= 0 && o.allowed).index, -1, -1);
+                if (at(1) || auth.ViewFor(me).flow.chief < 0) return Fail("pas de Chef élu");
+                Console.WriteLine("  Chef élu : " + auth.ViewFor(me).flow.chief + (auth.ViewFor(me).flow.chief == me ? " (moi)" : ""));
+                int rounds = 0;
+                while (at(2) && rounds++ < 4)
+                {
+                    cz = auth.ViewFor(me).flow.council;
+                    int cur = cz.atoutIndex;
+                    Console.WriteLine("  Atout " + cur + " : " + cz.atouts[cur].name + " (cadre " + cz.atouts[cur].classId + ", atout " + cz.atouts[cur].atout + ", texte " + cz.atouts[cur].text.Length + " car.)");
+                    foreach (int p in others) { var any = auth.ViewFor(p).flow.council.candidates.FirstOrDefault(o => o.index >= 0 && o.allowed); if (any != null) say(p, any.index, -1, -1); }
+                    var mineOk = auth.ViewFor(me).flow.council.candidates.FirstOrDefault(o => o.index >= 0 && o.allowed);
+                    if (mineOk == null) return Fail("aucun joueur à qui donner l'Atout");
+                    say(me, mineOk.index, -1, -1);
+                    if (at(2) && auth.ViewFor(me).flow.council.atoutIndex == cur) return Fail("l'Atout n'est pas donné");
+                }
+                if (!at(3)) return Fail("pas de Réquisition après les Atouts");
+                cz = auth.ViewFor(me).flow.council;
+                Console.WriteLine("  Réquisition : decks " + string.Join(", ", cz.decks.Select(d => d.player + ":" + d.cards.Count + " cartes dont " + d.cards.Count(k => k.takeable) + " prenables")) + ", à moi de jouer " + cz.iAct);
+                if (cz.iAct)
+                {
+                    var from = cz.decks.First(d => d.cards.Any(k => k.takeable));
+                    var card = from.cards.First(k => k.takeable);
+                    int to = auth.Players.First(p => p != me && p != from.player);
+                    if (!say(me, from.player, card.index, to)) return Fail("Réquisition refusée");
+                    Console.WriteLine("  je prends « " + card.name + " » à " + from.player + " pour " + to);
+                }
+                else for (int i = 0; i < 50 && at(3); i++) stepAll();
+                if (!at(4)) return Fail("pas de Soupçon après la Réquisition");
+                foreach (int p in others) say(p, others.First(o => o != p), -1, -1);
+                Console.WriteLine("  Soupçon : " + auth.ViewFor(me).flow.council.ballots.Count + " épingles visibles");
+                say(me, -1, -1, -1);
+                PlayerView end = auth.ViewFor(me);
+                if (end.hasFlow && end.flow.phase == 9) return Fail("le Conseil ne se lève pas");
+                Console.WriteLine("  levé : phase " + end.flow.phase + ", surveillé " + end.flow.watched + " (attendu " + others[0] + "), compte rendu « " + end.flow.notice.title + " » " + end.flow.notice.lines.Count + " lignes");
+                if (others.Count >= 3 && end.flow.watched != others[0]) return Fail("le plus épinglé n'est pas surveillé");
+                // jusqu'au combat suivant : la main du surveillé est-elle montrée ?
+                for (int i = 0; i < 4000; i++)
+                {
+                    PlayerView v = auth.ViewFor(me);
+                    if (v.over) break;
+                    if (v.phase == "Combat" && v.flow.combat.heroes.Any(h => h.open && h.openHand.Count > 0)) { Console.WriteLine("  combat suivant : main à découvert de " + string.Join(", ", v.flow.combat.heroes.Where(h => h.open).Select(h => h.name + " (" + h.openHand.Count + " cartes)"))); break; }
+                    if (!stepAll()) break;
+                }
+                done++;
+            }
+            Console.WriteLine("OK : " + done + " Conseils menés comme le test au clic.");
+            return done > 0 ? 0 : 1;
+        }
+
         public static int Main(string[] args)
         {
+            if (args.Contains("graines-conseil")) return CouncilSeeds();
+            if (args.Contains("essai-conseil")) return CouncilWalk();
             int games = args.Length > 0 ? int.Parse(args[0]) : 20;
             // « indices » en deuxième argument : les épreuves, la Veillée et les dépositions sont jouées aussi (ce que fera le jeu quand leurs écrans seront là).
             if (args.Length > 1 && args[1] == "indices") ArcanaAuthority.CluesEnabled = true;
