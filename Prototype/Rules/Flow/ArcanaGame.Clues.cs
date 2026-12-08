@@ -647,7 +647,7 @@ namespace Deck.Rules.Flow
             {
                 bool any = _carnet.Any(c => c.Count > 0);
                 foreach (List<Fiche> c in _carnet) c.Clear();
-                ClearPins();
+                ClearPins(); _publicPistes.Clear();
                 if (any) lines.Add("Les fiches de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.");
             }
             _tribStage = 1;
