@@ -19,6 +19,7 @@ namespace Deck.UI
         private sealed class FamW
         {
             public int heroId;
+            public float lift; // chez un allié : le familier se tient au-dessus du nom de la carte, ses étiquettes restent sous la carte
             public string id;
             public RectTransform root, body;
             public RawImage img;
@@ -70,7 +71,8 @@ namespace Deck.UI
         private FamW MakeFamiliar(F.HeroV h, UnitW uw)
         {
             var fw = new FamW { heroId = h.id, id = h.familiar.id, still = FamTex("familier_" + h.familiar.id), bite = FamTex("familier_" + h.familiar.id + "_mord") };
-            fw.size = uw.h * 0.4f / 0.86f * (uw.mine ? 1f : 0.8f); // plus petit chez un allié : il cache moins le nom de sa carte
+            fw.size = uw.h * 0.4f / 0.86f * (uw.mine ? 1f : 0.8f); // plus petit chez un allié
+            fw.lift = uw.mine ? 0f : uw.h * 0.16f; // le cartouche du nom fait environ 16 % de la hauteur de la carte
             fw.root = UiKit.Rect("Familier " + h.familiar.name, _fx);
             fw.root.anchorMin = fw.root.anchorMax = new Vector2(0f, 1f);
             fw.root.pivot = new Vector2(0.5f, 0.5f);
@@ -95,7 +97,7 @@ namespace Deck.UI
             RectTransform lab = UiKit.Rect("Étiquettes", fw.root);
             Local(lab, 0, 0, fw.size, fw.size + 60f);
             // sous la ligne des barres de PV des héros (elles passent juste sous les pieds du familier), pas dessus
-            float barW = Mathf.Max(70f, fw.size * 0.62f), y = fw.size * 0.5f + 34f;
+            float barW = Mathf.Max(70f, fw.size * 0.62f), y = fw.size * 0.5f + 34f + fw.lift;
             Image bg = Img(lab, "__aucun", "Fond"); bg.sprite = null; bg.color = UiKit.Ink; Local(bg.rectTransform, 0, y, barW + 4f, 12f);
             Image back = Img(lab, "__aucun", "Vide"); back.sprite = null; back.color = UiKit.Cream; Local(back.rectTransform, 0, y, barW, 8f);
             float r = Mathf.Clamp01(q.hp / (float)Mathf.Max(1, q.maxHp));
@@ -125,7 +127,7 @@ namespace Deck.UI
             float hh = uw != null ? uw.h : fw.size * 2.15f, ww = uw != null ? uw.w : fw.size;
             // le familier d'un allié reste devant sa propre carte (il ne mord plus sur la carte voisine) ; le mien, en bout de rang, déborde côté anges
             float side = uw != null && !uw.mine ? 0.30f : 0.22f; // au coin de sa carte, sur le jour entre deux cartes : il cache moins le nom
-            float x = c.x + ww * 0.5f - fw.size * side, y = c.y + hh * 0.5f + (uw != null && !uw.mine ? 16f : 0f) - fw.size * (452f / 512f - 0.5f);
+            float x = c.x + ww * 0.5f - fw.size * side, y = c.y + hh * 0.5f - fw.lift - fw.size * (452f / 512f - 0.5f);
             float sx = 1f, sy = 1f, rot = 0f, alpha = 1f, dx = 0f, dy = 0f;
             float th = now - fw.hopAt;
             if (th >= 0f && th < 0.45f)
