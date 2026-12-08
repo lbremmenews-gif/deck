@@ -270,3 +270,7 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .discord{font-family:var(--display);font-size:26px;margin:6px 0}
 .essais{margin-top:10px;font-size:14px;color:var(--ink-soft)} .essais summary{cursor:pointer}
 .christcv{float:right;width:176px;height:224px;margin:0 0 8px 16px;box-shadow:5px 6px 0 var(--ink);transform:rotate(1.5deg)}
+.mc.veiled{opacity:.5;filter:grayscale(.6)} .mc.veiled.t-porte,.mc.veiled.t-piege,.mc.veiled.t-repousse{opacity:.85;filter:none}
+.mc.t-bras{background:#e9c9c0} .mc.t-bras i{color:var(--baton)} .mc.t-repousse{background:#cfe3b5}
+.hero.noarm .port{clip-path:polygon(0 0,100% 0,100% 38%,91% 44%,96% 52%,88% 58%,94% 67%,86% 74%,92% 84%,86% 100%,0 100%)}
+.hero.noarm::after{content:'sans bras droit';position:absolute;right:-6px;top:38%;font-family:var(--display);font-size:11px;color:var(--baton);transform:rotate(-12deg);background:var(--paper);padding:0 3px;border:1px dashed var(--baton)}
