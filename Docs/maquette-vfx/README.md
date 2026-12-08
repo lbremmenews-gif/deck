@@ -295,4 +295,4 @@ Règles du fil combat (`/mnt/project-files/combat/RELIQUES_ET_EVENEMENTS.md`), b
 - **Le Pari** : un vote ordinaire à patte levée (`evt.beforeCombat` vrai), le combat suit aussitôt. Pendant ce combat `combat.wager` est vrai : l'afficher (un jeton « Pari tenu » dans la barre du haut). Clés d'effet : `pari`, `pari_gagne`.
 - **Souvenirs offerts par un événement** (L'Offrande) : l'écran des souvenirs s'ouvre comme après un combat.
 - **Tant que les écrans du coffre et de l'insigne n'existent pas** : `ArcanaAuthority.RelicScreens = false` (réglage de départ) fait distribuer les reliques toutes seules, personne n'est bloqué. Passer à `true` quand les deux écrans sont faits.
-- Dessins des reliques : à venir dans `Resources/Relics/<id>.png` (un objet par relique).
+- Dessins des reliques : `Resources/Relics/<id>.png` (256 × 256, fond transparent, un objet par relique ; sources `relics.js`, `relicsheet.js`, planche `ArtDirection/reliques/planche_reliques.png`).
