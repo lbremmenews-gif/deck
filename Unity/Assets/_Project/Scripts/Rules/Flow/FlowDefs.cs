@@ -308,6 +308,7 @@ namespace Deck.Rules.Flow
         public int bound = -1;                        // héros auquel l'ange est lié (-1 : aucun)
         public string strike = "";                   // le coup qu'on voit quand il frappe un héros : Resources/Strikes/coup_<strike> (16 images, impact à l'image 5)
         public string strikeAll = "";                // le coup qu'on voit quand il frappe toute la table (rejoué sur chaque héros, en cascade)
+        public string death = "";                    // comment sa carte finit quand il tombe : Resources/Deaths/mort_<death> (16 images, 12 par seconde ; la carte disparaît à l'image 1)
     }
 
     [Serializable]

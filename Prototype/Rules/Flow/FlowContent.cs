@@ -206,6 +206,27 @@ namespace Deck.Rules.Flow
             return foeId != null && StrikesAll.TryGetValue(foeId, out s) ? s : StrikeOf(foeId);
         }
 
+        // ----- La fin des anges : comment la carte d'un ange finit quand il tombe -----
+        /// Les trois fins dessinées (Resources/Deaths/mort_<nom>.png, 16 images, la carte de l'ange disparaît à l'image 1).
+        public static readonly string[] DeathNames = { "plumes", "dechirure", "encre" };
+
+        private static readonly Dictionary<string, string> Deaths = new Dictionary<string, string>
+        {
+            // les anges de papier et de bureau se déchirent
+            { "gomme", "dechirure" }, { "guichetier", "dechirure" }, { "tamponneur", "dechirure" }, { "scribe", "dechirure" }, { "blanc", "dechirure" },
+            { "papesse", "dechirure" }, { "reflet", "dechirure" }, { "epouvantail", "dechirure" }, { "piquet", "dechirure" },
+            // les anges de nuit, de faim et de fond fondent en encre
+            { "ombre", "encre" }, { "lune", "encre" }, { "la_lune", "encre" }, { "larve", "encre" }, { "hurleur", "encre" }, { "rongeur", "encre" },
+            { "pendu", "encre" }, { "le_pendu", "encre" }, { "diable", "encre" }, { "oeil", "encre" }, { "tablee", "encre" }, { "convive", "encre" }, { "eclusier", "encre" }
+        };
+
+        /// Les autres éclatent en plumes, et leur auréole roule par terre.
+        public static string DeathOf(string foeId)
+        {
+            string s;
+            return foeId != null && Deaths.TryGetValue(foeId, out s) ? s : "plumes";
+        }
+
         // ----- Les coups des héros : quelle animation se dessine sur la carte de l'ange quand une carte le touche -----
         /// Les noms de tous les coups de héros dessinés (une planche chacun, Resources/Hits/touche_<nom>.png).
         public static readonly string[] HitNames = { "lame", "lancer", "langue", "epee", "choc", "bec", "lumiere", "ombre", "crocs", "venin", "feu", "coup", "presage" };

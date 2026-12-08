@@ -570,6 +570,10 @@ namespace Deck.FlowTests
             Assert.True(seen.Count >= 8, "Trop peu de coups différents vus : " + string.Join(", ", seen));
             Assert.Equal("ombre", FlowContent.HitOf("coup_de_bec", ArcanaContent.Hibou, true));
             Assert.Equal("coup", FlowContent.HitOf(null, ""));
+            // chaque ange a sa fin
+            ArcanaCatalog all = ArcanaContent.Build();
+            foreach (string foe in all.Foes.Keys) Assert.Contains(FlowContent.DeathOf(foe), FlowContent.DeathNames);
+            Assert.Equal("dechirure", FlowContent.DeathOf("guichetier"));
             // chaque carte nommée dans la table existe vraiment
             ArcanaCatalog cat = ArcanaContent.Build();
             foreach (string id in new[] { "babiole", "flechette", "epee", "seisme", "confession", "eclipse", "crachat", "brasier" }) Assert.True(cat.Cards.ContainsKey(id), id);

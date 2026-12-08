@@ -320,3 +320,11 @@ Le pendant des coups du Paradis : quand une carte d'un héros touche un ange, le
 
 - `combat.drawPile` (ma pioche, rangée par nom : l'ordre reste caché), `combat.discardPile`, `combat.exhaustPile` : des listes de cartes comme `deck`. À l'écran : un clic sur le paquet de pioche, la défausse ou le petit tas des cartes parties ouvre la même grille que le deck (touche D), avec le titre et le nombre de cartes.
 - `hand[i].shadowText` : pour le Hibou en Ombre, ce que la carte fait vraiment (« En Ombre : 7 dégâts à un ange. »). À écrire en violet sous le texte normal, cadre de la carte liseré de violet.
+
+## La fin des anges (8 décembre)
+
+Quand un ange tombe, sa carte ne s'efface plus : elle finit d'une de trois façons, dessinées à l'encre. `plumes` (l'ange éclate en plumes, son auréole tombe, rebondit et roule), `dechirure` (la carte se déchire en deux, pour les anges de papier et de bureau), `encre` (la carte fond en tache noire où deux yeux s'attardent, puis coule en flaque, pour les anges de nuit et de faim).
+
+- **Planches** : `Resources/Deaths/mort_<nom>.png`, 4 × 4, 16 images de 640 × 800, 12 images par seconde, même repère de carte que les coups. Sources : `deaths.js` (`window.drawDeath(ctx, nom, image)`), `deathsheet.js`, `deathvideo.js` (aperçu à la fin de /mnt/project-files/vfx/coups-des-heros.mp4).
+- **Laquelle** : `foes[i].death` dans la vue du combat (`FlowContent.DeathOf(id de l'ange)`).
+- **Mise en scène** : à la ligne `FoeDied`, la planche démarre 2 images après l'impact du dernier coup ; la carte de l'ange disparaît à l'image 1 de la planche (l'image 0 la recouvre d'un éclat) ; sa barre de vie, sa bulle d'intention et ses icônes s'effacent en même temps. Le mot « COUP DE GRÂCE » et le son existants restent. Les autres anges ne se resserrent qu'une fois la planche finie.
