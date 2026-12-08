@@ -15,7 +15,10 @@ namespace Deck.Rules.Flow
         Vigil = 8,
         /// Le Conseil : après chaque gardien vaincu, avant le Carole Hotel. Le Bilan du chapitre, l'élection du Chef,
         /// les Atouts donnés par vote, la Réquisition du Chef, le Soupçon (voir ArcanaGame.Council.cs).
-        Council = 9
+        Council = 9,
+        /// Le Bagage : tout au début de la partie, après le tirage du possédé et avant le premier chemin. Chacun choisit un bonus
+        /// de départ parmi ceux qu'on lui propose (view.bag), en même temps ; le choix devient public une fois fait.
+        Bag = 10
     }
 
     public enum NodeKind { Start = 0, Combat = 1, Elite = 2, Mystery = 3, Hotel = 4, Boss = 5, Secret = 6 }
@@ -26,7 +29,7 @@ namespace Deck.Rules.Flow
         PlayCard = 1,     // a = index dans la main, b = cible (id d'unité, -1 sinon), c = carte choisie (-1 sinon)
         EndTurn = 2,
         UseVoice = 3,     // a = ShadowOp, b = cible (id d'unité)
-        TakeReward = 4,   // a = index de l'offre
+        TakeReward = 4,   // a = index de l'offre ; b = -1 la carte s'ajoute au jeu ; b = -2 le Troc : elle prend la place de la carte de base proposée (reward.swapIndex) ; b >= 0 : elle prend la place de cette carte de départ du deck
         SkipReward = 5,
         VoteEvent = 6,    // a = option, ou joueur désigné, ou -1 pour « rien à déclarer »
         ExtraBallot = 7,  // possédé seulement, votes secrets qui le permettent
@@ -54,6 +57,7 @@ namespace Deck.Rules.Flow
         Pin = 28,         // à tout moment : j'épingle un soupçon sur le joueur a, à la vue de tous (-1 : je retire mon épingle). Le plus soupçonné ne reçoit pas de piste.
         // ----- le Conseil (voir ArcanaGame.Council.cs) -----
         Council = 30,     // selon council.stage. 0 (le Bilan) : a = 0, j'ai lu. 1 (le Chef) : a = le joueur que j'élis (pas moi). 2 (les Atouts) : a = le joueur à qui je donne l'Atout en jeu (pas moi). 3 (la Réquisition), le Chef seul : a = le joueur à qui il prend (-1 : il ne prend rien), b = index de la carte dans le deck de ce joueur (council.decks), c = le joueur qui la reçoit. 4 (le Soupçon) : a = le joueur que j'épingle, -1 personne. Aux étapes 1, 2 et 4 on peut changer d'avis tant que tout le monde n'a pas voté.
+        Bag = 32,         // le Bagage (phase Bag) : a = index du bonus de départ choisi dans bag.offers
         CouncilTrap = 31, // Conseil, étape 2, possédé seulement : a = index de l'Atout à piéger (coûte council.trapCost Dîme, une seule fois par Conseil), -1 pour retirer le piège tant que l'Atout n'est pas donné
         Depose = 22       // tribunal, étape 0 : a = -1 rien à déclarer ; a >= 0 : je montre ma fiche n° a ; a = -2 : j'en écris une, pts = { genre, joueur, joueur, réponse } (une piste : { 3, mesure, forme, n° du combat })
     }
@@ -118,6 +122,12 @@ namespace Deck.Rules.Flow
         public int TrialOdds = 3;
         /// Le Conseil de fin de chapitre (Bilan, Chef, Atouts, Réquisition, Soupçon). Faux : on passe du gardien au Carole Hotel comme avant.
         public bool Council = true;
+        /// Le Bagage : avant le premier chemin, chacun choisit un bonus de départ (ArcanaRun.BagOffers). Faux : la partie commence comme avant.
+        public bool Bags = true;
+        /// Vrai : chaque siège reçoit d'office le bagage que prendrait un robot, sans écran de choix. Pour un écran de jeu qui n'a pas encore cet écran.
+        public bool AutoBags;
+        /// « L'Enlèvement » : à peu près une partie sur cinq (ArcanaRun.AbductionDue), il prend la place d'un mystère du chemin. Faux : jamais.
+        public bool Abduction = true;
 
         public static FlowOptions Full() => new FlowOptions();
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
@@ -182,6 +192,9 @@ namespace Deck.Rules.Flow
         public bool atout;          // un Atout : carte sans classe, donnée par vote au Conseil (cadre « atout »)
         public bool trapped;        // Conseil, pour le possédé seulement : il a piégé cet Atout
         public bool takeable;       // Conseil, étape de la Réquisition : le Chef peut prendre cette carte
+        public string style = "";   // le nom du style de la carte, à écrire dessus (« La Forge ») ; vide : carte de base, louche, jeton, OVNI
+        public bool myStyle;        // écran des souvenirs : cette carte est du style que je suis (étiquette « ton style »)
+        public bool ovni;           // une carte OVNI rapportée de l'Enlèvement (sans classe : cadre « ovni »)
     }
 
     [Serializable]
@@ -203,6 +216,8 @@ namespace Deck.Rules.Flow
         public List<RelicV> relics = new List<RelicV>();   // reliques portées (publiques : tout le monde voit qui porte quoi)
         public List<FioleV> fioles = new List<FioleV>();   // fioles en poche (publiques), trois au plus ; hors combat c'est cette liste qui fait foi
         public int fioleSlots;                             // nombre de poches à fioles
+        public string bag = "";    // le bagage qu'il a pris au départ (public une fois pris), vide sinon
+        public int robotLimb = -1; // enlevé par l'ovni : le membre remplacé par un membre robot (0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite), -1 sinon. Public, jusqu'à la fin de la partie.
     }
 
     /// Une relique : un objet gagné à un événement, qui change les règles pour celui qui le porte.
@@ -306,6 +321,7 @@ namespace Deck.Rules.Flow
         public int shownCover;     // Armure, soins et Gardes donnés à un allié montré du doigt (public, pour l'enquête)
         public bool open;          // sa main se joue à découvert (sous surveillance, ou L'Œil de la Taupe) : openHand est remplie pour toute la table
         public List<CardV> openHand = new List<CardV>();
+        public int robotLimb = -1; // enlevé par l'ovni : 0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite ; -1 sinon (public)
         public bool hasFamiliar;   // Serpent : un familier se tient à ses pieds (public)
         public FamiliarV familiar = new FamiliarV();       // à lire seulement si hasFamiliar
         public int handCount;
@@ -416,6 +432,34 @@ namespace Deck.Rules.Flow
         public bool done;
         public int goldGained;
         public List<AwardV> recap = new List<AwardV>();   // le combat qui vient de finir : clés recap (une par héros), recap_gros_coup, recap_enchainement
+        public int swapIndex = -1;        // le Troc : la carte de base de mon deck (index dans view.deck) que le souvenir peut remplacer ; -1 : rien à remplacer
+        public string swapName = "";      // son nom, pour le bouton « Remplacer une carte de base (Coup) »
+        public bool hidden;               // souvenirs gagnés dans un choix personnel (Les Deux Casiers) : personne ne voit qui choisit, seats[i].ready reste faux
+    }
+
+    /// Un bonus de départ proposé à un joueur (le Bagage). cards : ce qu'il met dans le deck ; relic : la relique donnée, s'il y en a une.
+    [Serializable]
+    public sealed class BagOfferV
+    {
+        public int index;
+        public string id = "";            // style_<archétype>, chance, leger, trouvaille, rode
+        public string kind = "";          // style, rare, leger, relique, rode
+        public string name = "";
+        public string text = "";          // la phrase complète à afficher
+        public string style = "";         // le nom du style qu'il lance (« La Forge »), vide sinon
+        public int remove;                // cartes de base retirées du jeu
+        public int upgrades;              // cartes améliorées
+        public List<CardV> cards = new List<CardV>();
+        public bool hasRelic;
+        public RelicV relic = new RelicV();
+    }
+
+    /// Le Bagage : ce que je peux prendre, et où en est la table.
+    [Serializable]
+    public sealed class BagV
+    {
+        public List<BagOfferV> offers = new List<BagOfferV>();
+        public int mine = -1;             // l'index de celui que j'ai pris, -1 : pas encore
     }
 
     [Serializable]
@@ -445,6 +489,7 @@ namespace Deck.Rules.Flow
         public bool vocal;
         public int discussSeconds;
         public bool secretZone;
+        public bool personal;             // chacun choisit pour lui seul, en secret, et reçoit l'effet de SON option (Les Deux Casiers) ; la table ne lira que le compte
     }
 
     [Serializable]
@@ -732,6 +777,7 @@ namespace Deck.Rules.Flow
         public MapV map = new MapV();
         public CombatV combat = new CombatV();
         public RewardV reward = new RewardV();
+        public BagV bag = new BagV();
         public EventV evt = new EventV();
         public HotelV hotel = new HotelV();
         public TribunalV tribunal = new TribunalV();

@@ -54,6 +54,14 @@ namespace Deck.Rules.Flow
                         return FlowIntent.Of(p, IntentKind.VotePath, choice);
                     }
                 case FlowPhase.Combat: return Fight(v, rng);
+                case FlowPhase.Bag:
+                    {
+                        // Le Bagage : un paquet de style d'abord (il lance un deck), sinon ce qui se présente. Le possédé prend au hasard.
+                        if (v.bag.mine >= 0 || v.bag.offers.Count == 0) return null;
+                        if (v.possessed) return FlowIntent.Of(p, IntentKind.Bag, rng.Next(v.bag.offers.Count));
+                        double BagScore(BagOfferV o) => (o.kind == "style" ? 5 : o.kind == "rare" ? 4.5 : o.kind == "relique" ? 4 : o.kind == "rode" ? 3.5 : 3) + rng.Next(100) / 40.0;
+                        return FlowIntent.Of(p, IntentKind.Bag, v.bag.offers.OrderByDescending(BagScore).First().index);
+                    }
                 case FlowPhase.Reward:
                     {
                         if (v.reward.done) return null;
@@ -68,7 +76,8 @@ namespace Deck.Rules.Flow
                         if (best < 0)
                             for (int i = 0; i < v.reward.offers.Count; i++)
                                 if (!v.reward.offers[i].louche && (best < 0 || Rank(v.reward.offers[i]) > Rank(v.reward.offers[best]))) best = i;
-                        return best < 0 ? FlowIntent.Of(p, IntentKind.SkipReward) : FlowIntent.Of(p, IntentKind.TakeReward, best);
+                        // Le Troc : tant qu'il a une carte de base en double, le souvenir prend sa place (le jeu s'affine au lieu de grossir)
+                        return best < 0 ? FlowIntent.Of(p, IntentKind.SkipReward) : FlowIntent.Of(p, IntentKind.TakeReward, best, v.reward.swapIndex >= 0 ? -2 : -1);
                     }
                 case FlowPhase.Event:
                     {

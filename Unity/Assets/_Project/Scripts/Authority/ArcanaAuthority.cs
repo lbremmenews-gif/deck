@@ -25,6 +25,8 @@ namespace Deck.Authority
         public static bool RelicScreens = true;
         /// Le Conseil d'après gardien (phase 9, FlowView.council) : à passer à true quand son écran existe dans le jeu. Tant que c'est false, les parties sautent le Conseil.
         public static bool CouncilScreens = true;
+        /// Le Bagage (phase 10, FlowView.bag) : le choix d'un bonus de départ avant le premier chemin. Tant que c'est false, chaque siège reçoit d'office le bagage que prendrait un robot.
+        public static bool BagScreens = true;
 
         private readonly ArcanaGame _game;
         private readonly List<int> _players = new List<int>();
@@ -81,6 +83,7 @@ namespace Deck.Authority
             FlowOptions opt = full ? FlowOptions.Full() : FlowOptions.Short();
             opt.Clues = CluesEnabled; opt.AutoRelics = !RelicScreens;
             opt.Council = CouncilScreens;
+            opt.AutoBags = !BagScreens;
             _game = new ArcanaGame(Deck.Rules.Arcana.ArcanaContent.Build(), seed, opt) { ForcedPossessed = forcedPossessed };
             Lecteur = new Lecteur(unchecked((int)seed), classIds.Count);
             for (int i = 0; i < classIds.Count; i++)

@@ -19,6 +19,7 @@ namespace Deck.FlowTests
             var g = new ArcanaGame(ArcanaContent.Build(), seed, opt);
             for (int i = 0; i < players; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
             g.Start();
+            g.AutoBags();   // le Bagage a ses propres tests (DeckFlowTests) : ici la partie commence sur la carte
             return g;
         }
 
@@ -813,7 +814,7 @@ namespace Deck.FlowTests
                         Assert.Equal(h.hasFamiliar, b.combat.heroes[i].hasFamiliar);
                         if (!h.hasFamiliar) { Assert.Equal("", h.familiar.id); continue; }
                         familiar = true;
-                        Assert.Equal(ArcanaContent.Serpent, h.classId);
+                        // le familier est une carte du Serpent ; une autre bête peut en avoir un si la Consigne lui a donné cette carte
                         Assert.Contains(h.familiar.id, new[] { "couleuvre", "hydre", "basilic" });
                         Assert.True(h.familiar.hp > 0 && h.familiar.maxHp >= h.familiar.hp && h.familiar.bite > 0);
                         Assert.NotEqual("", h.familiar.name);

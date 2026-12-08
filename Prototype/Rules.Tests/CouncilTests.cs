@@ -197,6 +197,7 @@ namespace Deck.Rules.Tests
             var g = new ArcanaGame(ArcanaContent.Build(), seed, opt ?? FlowOptions.Short()) { ForcedPossessed = possessed };
             for (int i = 0; i < players; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
             g.Start();
+            g.AutoBags();
             return g;
         }
 

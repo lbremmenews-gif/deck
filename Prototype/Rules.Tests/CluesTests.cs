@@ -21,6 +21,7 @@ namespace Deck.FlowTests
             var g = new ArcanaGame(ArcanaContent.Build(), seed, opt) { ForcedPossessed = P };
             for (int i = 0; i < players; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
             g.Start();
+            g.AutoBags();
             g.Drain();
             return g;
         }
