@@ -404,7 +404,7 @@ namespace Deck.Sim
             sb.Append("{\"balance\":{");
             sb.Append("\"handSize\":" + b.HandSize + ",\"maxHand\":" + b.MaxHand + ",\"energy\":" + b.Energy + ",\"voiceCharges\":" + b.VoiceCharges);
             sb.Append(",\"arcaneThreshold\":[" + string.Join(",", b.ArcaneThreshold) + "],\"arcaneDamagePerMark\":" + b.ArcaneDamagePerMark + ",\"arcaneHeal\":" + b.ArcaneHeal + ",\"arcaneWeakTurns\":" + b.ArcaneWeakTurns
-                + ",\"assaultPercent\":" + b.AssaultPercent + ",\"assaultBossPercent\":" + b.AssaultBossPercent + ",\"assaultDraw\":" + b.AssaultDraw + ",\"assaultEnergy\":" + b.AssaultEnergy);
+                + ",\"assaultPercent\":" + b.AssaultPercent + ",\"assaultBossPercent\":" + b.AssaultBossPercent + ",\"assaultDraw\":" + b.AssaultDraw + ",\"assaultEnergy\":" + b.AssaultEnergy + ",\"cagePercent\":" + b.CagePercent + ",\"cageTurns\":" + b.CageTurns);
             sb.Append(",\"upgradePercent\":" + b.UpgradePercent + ",\"weakPercent\":" + b.WeakPercent + ",\"murmureArmor\":" + b.MurmureArmor + ",\"fauxPasForce\":" + b.FauxPasForce);
             sb.Append(",\"hpByPlayers\":[" + string.Join(",", b.HpByPlayers) + "],\"damageByPlayers\":[" + string.Join(",", b.DamageByPlayers) + "]");
             sb.Append(",\"rewardOffers\":" + b.RewardOffers + ",\"loucheOfferPercent\":" + b.LoucheOfferPercent + ",\"accordOfferPercent\":" + b.AccordOfferPercent + ",\"healAfterFightPercent\":" + b.HealAfterFightPercent + ",\"hotelHealPercent\":" + b.HotelHealPercent

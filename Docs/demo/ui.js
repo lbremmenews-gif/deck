@@ -42,14 +42,14 @@ function drawFoe(cv, kind, seed, fr, state) {
   else if (kind === 'ombre') { ctx.fillStyle = '#2a1340'; for (let i = 0; i < 3; i++) { blob(ctx, cx + (n1(i, fr) - .5) * 10, cy + H * .02 + i * 4, W * (.2 - i * .03), H * (.36 - i * .05), seed + i, fr, .32); ctx.globalAlpha = .6; ctx.fill(); } ctx.globalAlpha = 1; ctx.fillStyle = '#f4ecd8'; ctx.beginPath(); ctx.ellipse(cx - W * .07, cy - H * .12, W * .03, H * .05, .3, 0, 7); ctx.ellipse(cx + W * .07, cy - H * .12, W * .03, H * .05, -.3, 0, 7); ctx.fill(); }
   else if (kind === 'pendu') { ctx.lineWidth = 7; for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(cx, cy - H * .02); ctx.rotate(fr * .09 * (i % 2 ? -1 : 1) + i * 1.1); ctx.beginPath(); ctx.ellipse(0, 0, W * (.36 - i * .07), H * (.2 + i * .09), 0, 0, 7); ctx.stroke(); for (let k = 0; k < 9 - i * 2; k++) { const a = k / (9 - i * 2) * 6.283; eye(ctx, Math.cos(a) * W * (.36 - i * .07), Math.sin(a) * H * (.2 + i * .09), W * .027, fr, seed + k + i * 9); } ctx.restore(); } blob(ctx, cx, cy - H * .02, W * .1, H * .12, seed, fr, .1); ctx.fill(); eye(ctx, cx, cy - H * .02, W * .065, fr, seed + 40); ctx.fillStyle = '#c43a1c'; ctx.beginPath(); ctx.arc(cx, cy - H * .02, W * .014, 0, 7); ctx.fill(); }
   else if (kind === 'main_dieu') {
-    // La main de l'écran du chemin : elle descend du haut de la page. Un doigt levé par coup à venir ; repliés, ils restent courts.
-    const n = state && state.fingers ? state.fingers : 5, fist = n <= 1, py = cy - H * .16, point = state && state.pointing;
+    // La main de l'écran du chemin : elle descend du haut de la page. Un doigt, un coup : celui qui joue ce tour est rouge et tendu ; repliés, ils restent courts.
+    const n = state && state.fingers ? state.fingers : 5, fist = n <= 1, py = cy - H * .16, act = state && state.finger >= 0 && state.finger < 5 ? state.finger : -1;
     ctx.fillStyle = ink; ctx.beginPath(); ctx.moveTo(cx - W * .12, 0); ctx.lineTo(cx + W * .12, 0); ctx.lineTo(cx + W * .17, py); ctx.lineTo(cx - W * .17, py); ctx.closePath(); ctx.fill();
     blob(ctx, cx, py + H * .05, W * .25, H * .19, seed, fr, .05); ctx.fill();
     ctx.lineWidth = W * .072; ctx.strokeStyle = ink;
     for (let i = 0; i < 5; i++) {
-      const up = point ? i === 1 : (!fist && i < n), a = (i - 2) * .24 + (n1(i, fr) - .5) * .03, bx = cx + (i - 2) * W * .098, by = py + H * .17, len = H * (up ? (i === 0 || i === 4 ? .27 : point ? .42 : .36) : .07);
-      ctx.strokeStyle = point && i === 1 ? '#c43a1c' : ink; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.sin(a) * len, by + Math.cos(a) * len); ctx.stroke();
+      const up = !fist && i < n, a = (i - 2) * .24 + (n1(i, fr) - .5) * .03, bx = cx + (i - 2) * W * .098, by = py + H * .17, len = H * (up ? (i === 0 || i === 4 ? .27 : .36) + (i === act ? .07 : 0) : .07);
+      ctx.strokeStyle = i === act ? '#c43a1c' : ink; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx + Math.sin(a) * len, by + Math.cos(a) * len); ctx.stroke();
     }
     ctx.strokeStyle = ink; hatch(ctx, cx - W * .1, 0, W * .2, py, 6, fr);
     eye(ctx, cx, py + H * .04, W * .075, fr, seed + 5);
@@ -191,9 +191,9 @@ function render() {
     const h = c.heroes[i], d = document.querySelector('[data-id="' + s.id + '"]'); if (!d) return;
     d.classList.toggle('down', s.hp <= 0); d.classList.toggle('ended', s.ended && s.hp > 0); d.querySelector('.bar i').style.width = 100 * s.hp / h.maxHp + '%'; d.querySelector('.bar b').textContent = s.hp + ' / ' + h.maxHp;
     d.querySelector('.piles').textContent = '⚡' + s.energy + ' · main ' + s.hand.length + ' · pioche ' + s.draw + ' · mue ' + s.ex;
-    d.classList.toggle('shadow', !!s.shadow); d.classList.toggle('shown', !!s.shown); const fm = d.querySelector('.fam'); if (fm) { fm.style.display = s.familiar ? '' : 'none'; if (s.familiar) { fm.title = s.familiar.name + ' : ' + s.familiar.text + ' ' + DATA.familiarRule; fm.innerHTML = '<b>' + short(s.familiar.name) + '</b> ' + s.familiar.hp + '/' + s.familiar.maxHp + ' · morsure ' + s.familiar.bite; } }
+    d.classList.toggle('shadow', !!s.shadow); d.classList.toggle('shown', !!s.shown); d.classList.toggle('jailed', s.jailed > 0); const fm = d.querySelector('.fam'); if (fm) { fm.style.display = s.familiar ? '' : 'none'; if (s.familiar) { fm.title = s.familiar.name + ' : ' + s.familiar.text + ' ' + DATA.familiarRule; fm.innerHTML = '<b>' + short(s.familiar.name) + '</b> ' + s.familiar.hp + '/' + s.familiar.maxHp + ' · morsure ' + s.familiar.bite; } }
     d.querySelector('.rel').innerHTML = s.relics.map(id => { const r = DATA.relics[id]; return '<span class="relic' + (r.louche ? ' louche' : '') + (r.insigne ? ' ins' : '') + '" title="' + esc(r.name + ' : ' + r.text) + '">' + short(r.name) + '</span>'; }).join('') + (s.fioles.length ? '<span class="flk" title="' + esc(s.fioles.map(id => DATA.fioles[id].name + ' : ' + DATA.fioles[id].text).join('\n')) + '">fioles ×' + s.fioles.length + '</span>' : '');
-    d.querySelector('.st').textContent = [h.cls.id === 'hibou' ? (s.shadow ? 'OMBRE' + (s.shadowPlays ? ' (' + s.shadowPlays + ')' : '') : 'lumière') : '', s.shown ? 'MONTRÉ DU DOIGT' : '', s.guardedBy >= 0 && c.heroes[s.guardedBy] ? 'couvert par ' + short(c.heroes[s.guardedBy].name) : '', s.armor ? 'armure ' + s.armor : '', s.force ? 'force +' + s.force : '', s.thorns ? 'piquants ' + s.thorns : '', s.taunt ? 'couvre tout le monde' : '', s.burnOnHit ? 'décoction' : '', s.forge ? 'épée ' + (B.swordDamage + s.forge) : '', s.candles && s.candles.length ? 'cierges ' + s.candles.map(q => CANDLE[q.kind] + (q.kind === 2 ? ' ' + q.charge : '')).join(', ') + (s.flame ? ' (flamme +' + s.flame + ')' : '') : '', s.powers.length ? s.powers.length + ' pouvoir' + (s.powers.length > 1 ? 's' : '') : ''].filter(Boolean).join(' · ');
+    d.querySelector('.st').textContent = [h.cls.id === 'hibou' ? (s.shadow ? 'OMBRE' + (s.shadowPlays ? ' (' + s.shadowPlays + ')' : '') : 'lumière') : '', s.jailed > 0 ? 'ENFERMÉ (' + s.jailed + ' tour' + (s.jailed > 1 ? 's' : '') + ' au plus)' : '', s.shown ? 'VISÉ PAR LA MAIN' : '', s.guardedBy >= 0 && c.heroes[s.guardedBy] ? 'couvert par ' + short(c.heroes[s.guardedBy].name) : '', s.armor ? 'armure ' + s.armor : '', s.force ? 'force +' + s.force : '', s.thorns ? 'piquants ' + s.thorns : '', s.taunt ? 'couvre tout le monde' : '', s.burnOnHit ? 'décoction' : '', s.forge ? 'épée ' + (B.swordDamage + s.forge) : '', s.candles && s.candles.length ? 'cierges ' + s.candles.map(q => CANDLE[q.kind] + (q.kind === 2 ? ' ' + q.charge : '')).join(', ') + (s.flame ? ' (flamme +' + s.flame + ')' : '') : '', s.powers.length ? s.powers.length + ' pouvoir' + (s.powers.length > 1 ? 's' : '') : ''].filter(Boolean).join(' · ');
     d.classList.toggle('targetable', (tg === 'Hero' || tg === 'Ally' || (tg === 'Other' && s.id !== G.seat)) && (s.hp > 0 || (myFiole() ? myFiole().fx.some(e => e.op === 'Revive') : (myCard() && myCard().def.fx.some(e => e.op === 'Revive')))));
   });
   renderHand(); renderDime();
@@ -264,8 +264,11 @@ async function flush() {
       case 'Buffed': if (e.vfx === 'forme_ombre' || e.vfx === 'forme_lumiere') { const sh = e.vfx === 'forme_ombre'; if (sh) { dark = 1; SFX.voice(); } else { pulse = .9; SFX.power(); } spawn(sh ? 5 : 3, x, y, 1.5); banner(e.target, sh ? 'Ombre' : 'Lumière', sh ? 'sh' : 're'); logLine(e.text, sh ? 'sh' : 'ac'); wait = 480; } else if (e.vfx === 'faim') { spawn(0, x, y, .9); floatTxt(e.target, '+' + e.amount + ' force', 'credit'); logLine(e.text, 'sh'); wait = 260; } else if (e.vfx === 'relais' || e.vfx === 'ruse' || e.vfx === 'decoction' || e.vfx === 'veillee' || e.vfx === 'tapage') { banner(e.target >= 0 ? e.target : -1, e.vfx === 'relais' ? 'Relais !' : e.vfx === 'ruse' ? 'Ruse !' : e.vfx === 'decoction' ? 'Décoction' : e.vfx === 'veillee' ? 'Veillée' : 'Tapage', e.vfx === 'tapage' ? 'sh' : 're'); logLine(e.text, e.vfx === 'tapage' ? 'sh' : 'ac'); wait = 380; } else if (e.vfx === 'forge' || e.vfx === 'bis' || e.vfx === 'trophee' || e.vfx === 'flamme' || e.vfx === 'silence_rangs' || (e.vfx || '').startsWith('cierge_') || (e.vfx || '').startsWith('souffle_')) { spawn(9, x, y, 1.1); if (e.vfx === 'bis' || e.vfx === 'trophee' || e.vfx === 'silence_rangs' || e.vfx.startsWith('souffle_')) banner(e.target >= 0 ? e.target : -1, e.vfx === 'bis' ? 'Bis !' : e.vfx === 'trophee' ? 'Trophée !' : e.vfx === 'silence_rangs' ? 'Silence !' : 'Soufflé', 're'); logLine(e.text, 'ac'); wait = 240; } else if (e.vfx === 'pouvoir') { SFX.power(); spawn(9, x, y, 1.4); logLine(e.text, 'gt'); wait = 300; } else { spawn(9, x, y); if (e.amount) floatTxt(e.target, '+' + e.amount + (e.vfx === 'energie' ? ' ⚡' : e.vfx === 'force' ? ' force' : ''), 'arm'); wait = 180; } break;
       case 'GrandArcane': SFX.arcane(); logLine(e.text, 'ga'); $('#stamp').className = ''; void $('#stamp').offsetWidth; $('#stamp').className = 'on'; spawn(7, x, y, 1); pulse = 1.6; shake(true); await sleep(900); for (let k = 0; k < 4; k++) spawn(k === 0 ? 4 : k, x + (Math.random() - .5) * 120, y + (Math.random() - .5) * 90, 1.6); wait = 700; break;
       case 'Familiar': { const fa = DATA.familiars[e.card] || {}; if (e.vfx === 'familier_mord') { SFX.hit(8); if (actor) link(e.actor, e.target); spawn(1, x, y, 1); wait = 220; } else if (e.vfx === 'familier_encaisse') { SFX.armor(); floatTxt(e.target, short(fa.name || 'familier') + ' −' + e.amount, 'arm'); logLine(e.text, 'ac'); wait = 260; } else if (e.vfx === 'familier_tombe') { banner(e.target, short(fa.name || 'Le familier') + ' tombe', 'sh'); logLine(e.text, 'sh'); wait = 420; } else if (e.vfx === 'familier_nourri') { SFX.heal(); floatTxt(e.target, 'nourri', 'heal'); logLine(e.text, 'ac'); wait = 200; } else { SFX.power(); spawn(3, x, y, 1.3); banner(e.target, e.vfx === 'familier_avale' ? 'Ravalé' : (fa.name || 'Familier') + ' !', 're'); logLine(e.text, 'ac'); wait = 480; } break; }
-      case 'Fingers': SFX.kill(); pulse = Math.max(pulse, .7); spawn(0, x, y, 1.8); shake(false); banner(e.target, e.amount > 1 ? 'Un doigt se replie : ' + e.amount + ' restants' : 'Le poing se ferme', e.amount > 1 ? 're' : 'sh'); logLine(e.text, 'ga'); wait = 650; break;
-      case 'Pointed': SFX.voice(); dark = 1; if (actor) link(e.actor, e.target); spawn(5, x, y, 1.6); banner(e.target, 'Montré du doigt', 'sh'); logLine(e.text, 'sh'); wait = 900; break;
+      case 'Fingers': SFX.kill(); pulse = Math.max(pulse, .7); spawn(0, x, y, 1.8); shake(false); banner(e.target, e.cancel ? 'Doigt replié : son coup est annulé !' : e.amount > 1 ? 'Un doigt se replie : ' + e.amount + ' restants' : 'Le poing se ferme', e.cancel || e.amount > 1 ? 're' : 'sh'); logLine(e.text, 'ga'); wait = e.cancel ? 900 : 650; break;
+      case 'Pointed': SFX.voice(); dark = 1; if (actor) link(e.actor, e.target); spawn(5, x, y, 1.6); banner(e.target, 'Enfermé', 'sh'); logLine(e.text, 'sh'); wait = 1000; break;
+      case 'Freed': SFX.power(); pulse = Math.max(pulse, .8); spawn(3, x, y, 1.4); banner(e.target, e.vfx === 'libere' ? 'Libéré !' : 'Relâché', 're'); logLine(e.text, 'ac'); wait = 700; break;
+      case 'Finger': banner(e.actor, FINGERS[e.amount].replace(/^l[e']\s?/, '').replace(/^./, ch => ch.toUpperCase()), 'sh'); logLine(e.text, 'sh'); wait = 420; break;
+      case 'Flinch': spawn(8, x, y, 1.2); banner(e.target, 'Coup annulé'); logLine(e.text, 'ac'); wait = 500; break;
       case 'Seized': SFX.seize(); spawn(2, x, y, 2.2); banner(e.target, 'Saisi !', 're'); logLine(e.text, 'ga'); pulse = .8; wait = 700; break;
       case 'Voice': case 'Purged': SFX.voice(); dark = 1; spawn(5, x, y, 1.7); banner(e.target, e.vfx === 'sceau_silence' ? 'Assaut général étouffé' : e.k === 'Purged' ? 'Tout s\'efface' : 'Une voix…', 'sh'); logLine(e.text, 'sh'); wait = 900; break;
       case 'Cursed': spawn(5, x, y, 1); logLine(e.text, 'sh'); if (e.vfx === 'douze_yeux') banner(-1, 'La roue a fait son tour', 'sh'); else if (e.vfx === 'echo') banner(e.actor, 'Écho', 'sh'); wait = e.vfx === 'douze_yeux' ? 700 : 350; break;
@@ -304,7 +307,8 @@ async function botTurn(h) {
 }
 async function botsPlay(before) {
   const c = G.c, mine = G.seat < 0 ? 99 : ORDER.indexOf(c.heroes[G.seat].cls.id), r = c.round;
-  for (const h of order()) { const k = ORDER.indexOf(h.cls.id); if (h.id === G.seat || (before ? k > mine : k < mine) || h.hp <= 0 || h.ended || c.over || c.round !== r) continue; await botTurn(h); await flush(); }
+  const list = order(); if (!before) list.sort((a, b) => (a.jailed > 0 ? 1 : 0) - (b.jailed > 0 ? 1 : 0));
+  for (const h of list) { const k = ORDER.indexOf(h.cls.id); if (h.id === G.seat || (before && (k > mine || h.jailed > 0)) || h.hp <= 0 || h.ended || c.over || c.round !== r) continue; await botTurn(h); await flush(); }
 }
 async function roundStart() {
   const c = G.c; G.focus = null; G.sel = -1; G.pickFor = -1; G.voice = null; G.fiole = -1; G.hide = false; await flush(); if (c.over) return finish();
@@ -316,9 +320,11 @@ async function roundStart() {
   tableTurn();
 }
 async function tableTurn() {
-  const c = G.c; await botsPlay(true); await flush(); if (c.over) return finish();
+  const c = G.c, r = c.round; await botsPlay(true); await flush(); if (c.over) return finish();
   if (G.seat < 0) return roundStart();
   if (c.heroes[G.seat].hp <= 0) return endTurn(true);
+  // Enfermé : les alliés jouent d'abord. S'ils te libèrent, tu joues ; sinon ton tour finit avec le leur.
+  if (c.heroes[G.seat].jailed > 0) { await botsPlay(false); await flush(); if (c.over) return finish(); if (c.round !== r) return roundStart(); if (c.heroes[G.seat].jailed > 0 || c.heroes[G.seat].ended) return endTurn(true); G.busy = false; hint('Libéré ! Tes alliés ont fait céder la Main : à toi de jouer.'); render(); return; }
   G.busy = false; hint(); render();
 }
 // ----- quand c'est toi qui tiens Melchisédech -----
@@ -331,7 +337,7 @@ async function bossAct(i, tid) { const c = G.c, hide = G.hide && c.boss.hiddenLe
 async function bossDone() { if (G.busy) return; const c = G.c; G.busy = true; G.sel = -1; G.hide = false; render(); c.bossCommit(); await flush(); tableTurn(); }
 async function endTurn(force) {
   if (G.busy && force !== true) return; const c = G.c, r = c.round; G.busy = true; G.sel = -1; G.pickFor = -1; G.voice = null; G.fiole = -1; render();
-  await botsPlay(false); if (!c.over && c.round === r) c.endTurn(G.seat); await flush(); if (c.over) return finish(); roundStart();
+  await botsPlay(false); if (!c.over && c.round === r && !c.heroes[G.seat].ended) c.endTurn(G.seat); await flush(); if (c.over) return finish(); roundStart();
 }
 function needsPick(c) { return c.def.fx.some(e => e.op === 'DiscardPick' || e.op === 'ExhaustPick' || e.op === 'CopyPick' || e.op === 'GiveCard'); }
 function pickVerb(c) { const o = c && c.def.fx.find(e => e.op === 'CopyPick' || e.op === 'GiveCard' || e.op === 'DiscardPick'); return !o ? 'à sacrifier' : o.op === 'CopyPick' ? 'à copier' : o.op === 'GiveCard' ? 'à glisser à un allié' : 'à défausser'; }

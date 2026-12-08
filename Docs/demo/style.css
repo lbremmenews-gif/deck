@@ -190,3 +190,6 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .q.some{background:#e9dfc8}
 .fam{font-size:11px;margin-top:3px;padding:1px 5px;border:2px solid var(--ink);background:#e7f0d8;display:inline-block}
 .hero.shown{outline:3px dashed var(--baton);outline-offset:2px}
+.hero.jailed{outline:4px solid #1c1a17;outline-offset:2px;filter:grayscale(.7) brightness(.8)}
+.hero.jailed::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(28,26,23,.75) 14px 18px)}
+.hero.jailed .st{position:relative;z-index:2;background:#1c1a17;color:#f4ecd8;padding:2px 4px;font-weight:700}
