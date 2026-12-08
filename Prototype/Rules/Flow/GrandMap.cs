@@ -11,7 +11,9 @@ namespace Deck.Rules.Flow
     public enum CaseKind
     {
         Hidden = 0, Depart = 1, Combat = 2, Elite = 3, Event = 4, Nuee = 5, Coffre = 6, Hotel = 7, Gardien = 8,
-        Secret = 9, Sacre = 10, Cloche = 11, Piege = 12, Christ = 13, Porte = 14
+        Secret = 9, Sacre = 10, Cloche = 11, Piege = 12, Christ = 13, Porte = 14,
+        /// Le Bras droit (une carte sur BrasOneIn) et la Repousse (posée quand un bras est donné).
+        Bras = 15, Repousse = 16
     }
 
     public sealed class MapCase
@@ -43,7 +45,9 @@ namespace Deck.Rules.Flow
     {
         public int N = 9, Mandate = 3, TribunalAt = 8, Night = 16, DoorMin = 5, DoorMax = 7;
         public int Gardiens = 3, Hotels = 3, Coffres = 6, Sacres = 3, Cloches = 2, Pieges = 5, Christs = 1;
-        public int CombatPercent = 50, EventPercent = 30, ElitePercent = 15;
+        public int CombatPercent = 58, EventPercent = 27, ElitePercent = 15;
+        /// « Le Bras droit » n'est sur la carte qu'une partie sur BrasOneIn (0 : jamais ; 1 : toujours). La Repousse se pose entre RepousseMin et RepousseMax pas.
+        public int BrasOneIn = 5, RepousseMin = 3, RepousseMax = 6;
         /// Une Lanterne brouillée ment de FogShift pas ; la Porte déplacée glisse de DoorShift cases.
         public int FogShift = 2, DoorShift = 2;
         public int CostFog = 3, CostAmbush = 1, CostSlip = 1, CostMoveDoor = 3;
@@ -126,6 +130,7 @@ namespace Deck.Rules.Flow
             };
             put(CaseKind.Coffre, K.Coffres, 2, 99); put(CaseKind.Sacre, K.Sacres, 2, 99); put(CaseKind.Cloche, K.Cloches, 3, 99);
             put(CaseKind.Piege, K.Pieges, 2, 99); put(CaseKind.Christ, K.Christs, 2, 4);
+            if (K.BrasOneIn > 0 && _rng.Next(K.BrasOneIn) == 0) put(CaseKind.Bras, 1, 2, 4);
             foreach (MapCase c in Cases) { if (c.Kind == CaseKind.Christ) c.Seen = true; if (c.Kind == CaseKind.Piege) c.Mask = _rng.Next(2) == 0 ? CaseKind.Nuee : CaseKind.Event; }
             List<MapCase> rest = free(c => true);
             for (int i = rest.Count - 1; i > 0; i--) { int j = _rng.Next(i + 1); MapCase t = rest[i]; rest[i] = rest[j]; rest[j] = t; }
@@ -141,14 +146,28 @@ namespace Deck.Rules.Flow
 
         private void Reveal() { Pos.Seen = true; foreach (MapCase c in Neighbors(Pos)) c.Seen = true; }
 
-        /// Ce qu'un siège voit d'une case : son vrai type, son déguisement, ou rien. Le possédé voit la Porte et les Autels de partout.
+        /// Ce qu'un siège voit d'une case : son vrai type, son déguisement, ou rien.
+        /// Le possédé connaît TOUTES les cases de la carte (règle de Loïc du 8 décembre).
         public CaseKind Shown(MapCase c, bool possessed)
         {
-            if (possessed && (c == Door || c.Kind == CaseKind.Piege)) return c.Kind;
+            if (possessed) return c.Kind;
             if (!c.Seen) return CaseKind.Hidden;
-            if (c.Kind == CaseKind.Piege && !c.Done && !possessed) return c.Mask;
+            if (c.Kind == CaseKind.Piege && !c.Done) return c.Mask;
             return c.Kind;
         }
+
+        /// Un bras vient d'être donné : la Repousse se pose, face cachée, à quelques pas. Rend la case (null : pas de place).
+        public MapCase PlaceRepousse()
+        {
+            var opts = Cases.Where(c => !c.Done && c != Pos && (c.Kind == CaseKind.Combat || c.Kind == CaseKind.Event || c.Kind == CaseKind.Nuee)
+                && Dist(c, Pos) >= K.RepousseMin && Dist(c, Pos) <= K.RepousseMax).ToList();
+            MapCase to = Pick(opts);
+            if (to != null) { to.Kind = CaseKind.Repousse; to.Encounter = null; }
+            return to;
+        }
+
+        /// Un Chef nommé sans vote (le Conseil d'après Gardien en élit un ; une table d'un seul joueur).
+        public void Appoint(int seat) { Chief = seat; Since = 0; }
 
         /// Une case peut-elle encore être la Porte, aux yeux de la table ?
         public bool Open(MapCase c) => !c.Done && (!c.Seen || c.Kind == CaseKind.Porte);

@@ -1,0 +1,260 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Rules;
+using Deck.Rules.Arcana;
+using Deck.Rules.Flow;
+using Xunit;
+
+namespace Deck.Rules.Tests
+{
+    /// La grande carte branchée sur le vrai déroulé : parties entières de robots, secrets gardés, Dîme, Bras droit.
+    public class GridFlowTests
+    {
+        private static readonly string[] Classes = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
+
+        internal static ArcanaGame NewGame(ulong seed, FlowOptions opt = null, int players = 4)
+        {
+            var g = new ArcanaGame(ArcanaContent.Build(), seed, opt ?? FlowOptions.GrandMap());
+            for (int i = 0; i < players; i++) g.AddPlayer(Classes[i], "J" + (i + 1));
+            g.Start();
+            g.AutoBags();
+            return g;
+        }
+
+        /// Les robots jouent jusqu'à « until » (ou la fin). onStep est appelé après chaque geste accepté.
+        internal static bool Play(ArcanaGame g, ulong seed, Func<ArcanaGame, bool> until = null, Action<ArcanaGame> onStep = null, int maxSteps = 600000)
+        {
+            var rng = new Rng(seed * 7919 + 1);
+            int steps = 0, n = g.Run.Party.Count;
+            Func<bool> stop = () => g.Phase == FlowPhase.Over || (until != null && until(g));
+            while (!stop())
+            {
+                bool moved = false;
+                for (int seat = 0; seat < n && !stop(); seat++)
+                {
+                    Assert.True(++steps < maxSteps, "Partie trop longue, phase " + g.Phase);
+                    bool ok = g.BotStep(seat, rng);
+                    if (!ok)
+                    {
+                        FlowIntent it = FlowBot.Act(g.ViewFor(seat), rng);
+                        if (it != null)
+                        {
+                            ok = g.Apply(it);
+                            if (!ok && g.Phase == FlowPhase.Combat) ok = g.Apply(FlowIntent.Of(seat, it.Kind == IntentKind.BossPlay ? IntentKind.BossCommit : IntentKind.EndTurn));
+                            if (!ok && g.Phase == FlowPhase.Hotel) ok = g.Apply(FlowIntent.Of(seat, IntentKind.HotelReady));
+                        }
+                    }
+                    if (ok) onStep?.Invoke(g);
+                    moved |= ok;
+                }
+                Assert.True(moved || stop(), "Partie bloquée en phase " + g.Phase + (g.Grid != null ? ", pas " + g.Grid.Steps + ", case " + g.Grid.Pos.Kind : ""));
+            }
+            return until != null && until(g);
+        }
+
+        [Fact]
+        public void Des_parties_entieres_de_robots_vont_au_bout()
+        {
+            int table = 0, final = 0;
+            for (ulong seed = 1; seed <= 16; seed++)
+            {
+                ArcanaGame g = NewGame(seed);
+                bool sawFinal = false;
+                Play(g, seed, null, x => { if (x.Final) sawFinal = true; });
+                Assert.Equal(FlowPhase.Over, g.Phase);
+                Assert.NotEqual(RunOutcome.None, g.Run.Outcome);
+                Assert.True(g.Grid.Steps >= 1);
+                if (g.Run.Outcome == RunOutcome.Table) { table++; Assert.True(sawFinal); }
+                if (sawFinal) final++;
+            }
+            Assert.True(final >= 4, "Trop peu de parties arrivent au combat final : " + final + " sur 16");
+        }
+
+        [Fact]
+        public void Une_table_de_trois_et_une_table_sans_conseil_ni_indices_vont_au_bout()
+        {
+            ArcanaGame a = NewGame(5, null, 3);
+            Play(a, 5);
+            Assert.Equal(FlowPhase.Over, a.Phase);
+            FlowOptions o = FlowOptions.GrandMap(); o.Council = false; o.Clues = false; o.Tribunal = false;
+            ArcanaGame b = NewGame(6, o);
+            Play(b, 6);
+            Assert.Equal(FlowPhase.Over, b.Phase);
+        }
+
+        [Fact]
+        public void Les_loyaux_ne_voient_ni_la_Porte_ni_les_Autels_et_seul_le_Chef_lit_la_Lanterne()
+        {
+            for (ulong seed = 21; seed <= 26; seed++)
+            {
+                ArcanaGame g = NewGame(seed);
+                Play(g, seed, null, x =>
+                {
+                    if (x.Grid == null || x.Phase == FlowPhase.Over) return;
+                    for (int s = 0; s < 4; s++)
+                    {
+                        GridV v = x.ViewFor(s).grid;
+                        Assert.True(v.on);
+                        if (s == x.Run.Possessed)
+                        {
+                            Assert.Equal(x.Grid.Door.X, v.doorX);
+                            Assert.DoesNotContain(v.cases, c => c.kind == (int)CaseKind.Hidden);
+                            continue;
+                        }
+                        Assert.Equal(-1, v.doorX); Assert.Empty(v.coups); Assert.Equal(0, v.dime); Assert.False(v.fog);
+                        Assert.DoesNotContain(v.cases, c => c.trap || c.mask != 0);
+                        foreach (GridCaseV c in v.cases)
+                        {
+                            MapCase real = x.Grid.At(c.x, c.y);
+                            if (!real.Seen) Assert.Equal((int)CaseKind.Hidden, c.kind);
+                            if (real.Kind == CaseKind.Piege && !real.Done) Assert.NotEqual((int)CaseKind.Piege, c.kind);
+                        }
+                        if (x.Phase == FlowPhase.Lantern && s != x.Grid.Chief) Assert.Equal(-1, v.lantern);
+                    }
+                });
+            }
+        }
+
+        [Fact]
+        public void La_Dime_vient_des_elections_pas_des_combats()
+        {
+            ArcanaGame g = NewGame(31);
+            int dimeAtFight = -1, elections = -1; bool checkedOne = false;
+            Play(g, 31, null, x =>
+            {
+                if (x.Final || x.Phase == FlowPhase.Over) return;
+                if (x.Phase == FlowPhase.Combat && dimeAtFight < 0) { dimeAtFight = x.Run.DimeGauge; elections = x.Grid.Elections; }
+                if (x.Phase == FlowPhase.Reward && dimeAtFight >= 0)
+                {
+                    Assert.Equal(dimeAtFight, x.Run.DimeGauge);
+                    Assert.Equal(elections, x.Grid.Elections);
+                    dimeAtFight = -1; checkedOne = true;
+                }
+            });
+            Assert.True(checkedOne);
+        }
+
+        [Fact]
+        public void L_election_se_joue_a_la_main_et_le_Chef_annonce_ce_qu_il_veut()
+        {
+            ArcanaGame g = NewGame(41);
+            Assert.Equal(FlowPhase.Election, g.Phase);
+            Assert.False(g.Apply(FlowIntent.Of(0, IntentKind.Elect, 0)));      // pas pour soi
+            Assert.False(g.Apply(FlowIntent.Of(0, IntentKind.MapMove, 0)));    // pas encore
+            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.Elect, s == 2 ? 1 : 2)));
+            Assert.Equal(FlowPhase.Lantern, g.Phase);
+            Assert.Equal(2, g.Grid.Chief);
+            Assert.Equal(2, g.ViewFor(0).chief);
+            int truth = g.Grid.DoorDistance;
+            Assert.Equal(truth, g.ViewFor(2).grid.lantern);
+            Assert.Equal(-1, g.ViewFor(0).grid.lantern);
+            Assert.False(g.Apply(FlowIntent.Of(0, IntentKind.Announce, 3)));
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.Announce, truth + 2)));   // il ment s'il veut
+            Assert.Equal(FlowPhase.GrandMap, g.Phase);
+            GridAnnounceV a = Assert.Single(g.ViewFor(1).grid.announces);
+            Assert.Equal(truth + 2, a.val); Assert.Equal(2, a.by);
+            Assert.Equal(1, g.Run.Possessed >= 0 ? g.Run.Dime : 1);
+            // le vote de direction : tout le monde au nord
+            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, 0)));
+            Assert.Equal(1, g.Grid.Steps);
+            Assert.Equal(3, g.Grid.Pos.Y);
+        }
+
+        [Fact]
+        public void Le_possede_paie_ses_coups_et_la_Porte_deplacee_relance_une_election()
+        {
+            ArcanaGame g = NewGame(51);
+            int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
+            Play(g, 51, x => x.Phase == FlowPhase.GrandMap);
+            g.Run.Dime = 0;
+            Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupMoveDoor)));
+            g.Run.Dime = 7;
+            Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.Coup, ArcanaGame.CoupFog)));
+            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupFog)));
+            Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupFog)));   // déjà brouillée
+            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupAmbush)));
+            Assert.Equal(7 - g.Grid.K.CostFog - g.Grid.K.CostAmbush, g.Run.Dime);
+            MapCase before = g.Grid.Door;
+            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupMoveDoor)));
+            Assert.NotSame(before, g.Grid.Door);
+            Assert.Equal(FlowPhase.Election, g.Phase);
+            Assert.All(g.ViewFor(loyal).grid.announces, a => Assert.True(a.old));
+            Assert.Equal(1, g.ViewFor(loyal).grid.doorMoves);
+        }
+
+        [Fact]
+        public void Un_bras_donne_coupe_l_energie_un_tour_sur_deux()
+        {
+            ArcanaCatalog cat = ArcanaContent.Build();
+            var run = new ArcanaRun(cat, new Rng(3));
+            run.AddPlayer(Classes[0]); run.AddPlayer(Classes[1]);
+            run.Party[0].LostArm = true;
+            ArcanaCombat k = run.StartCombat(cat.Encounters.Values.First(e => !e.Boss && !e.Elite).Id);
+            Assert.True(k.Hero(0).Energy > 0);                    // tour 1
+            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
+            if (!k.Over)
+            {
+                Assert.Equal(2, k.Round);
+                Assert.Equal(0, k.Hero(0).Energy);                // tour 2 : rien
+                Assert.True(k.Hero(1).Energy > 0);
+                foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
+                if (!k.Over) Assert.True(k.Hero(0).Energy > 0);   // tour 3
+            }
+        }
+
+        [Fact]
+        public void Le_Bras_droit_dechire_la_carte_et_la_Repousse_la_recolle()
+        {
+            FlowOptions o = FlowOptions.GrandMap(); o.Map.BrasOneIn = 1; o.AutoRelics = true;
+            ArcanaGame g = NewGame(61, o);
+            MapCase bras = g.Grid.Cases.First(c => c.Kind == CaseKind.Bras);
+            Play(g, 61, x => x.Phase == FlowPhase.GrandMap);
+            // on pose la table à côté de la case, puis tout le monde y entre
+            WalkTo(g, bras);
+            Assert.Equal(FlowPhase.Place, g.Phase);
+            Assert.Equal("bras", g.ViewFor(0).grid.placeId);
+            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.PlaceVote, 1)));
+            Assert.True(g.Run.Party[1].LostArm);
+            Assert.True(g.ViewFor(0).seats[1].lostArm);
+            Assert.Equal(1, g.ViewFor(2).grid.lostArm);
+            MapCase rep = g.Grid.Cases.Single(c => c.Kind == CaseKind.Repousse);
+            Assert.InRange(GrandMap.Dist(rep, bras), 3, 6);
+            // seul le possédé sait où elle est
+            int poss = g.Run.Possessed, loyal = poss == 0 ? 1 : 0;
+            Assert.Contains(g.ViewFor(poss).grid.cases, c => c.kind == (int)CaseKind.Repousse);
+            Assert.DoesNotContain(g.ViewFor(loyal).grid.cases, c => c.kind == (int)CaseKind.Repousse);
+            Play(g, 61, x => x.Phase == FlowPhase.GrandMap || x.Phase == FlowPhase.Election);
+            if (g.Phase == FlowPhase.Over) return;
+            rep.Kind = CaseKind.Repousse;
+            Play(g, 61, x => x.Phase == FlowPhase.GrandMap);
+            if (g.Phase == FlowPhase.Over) return;
+            WalkTo(g, rep);
+            Assert.False(g.Run.Party[1].LostArm);
+            Assert.Equal(-1, g.ViewFor(0).grid.lostArm);
+        }
+
+        /// Pour les tests : déplace la table sur une voisine de la case voulue (sans jouer le chemin), puis vote d'y entrer.
+        private static void WalkTo(ArcanaGame g, MapCase target)
+        {
+            Assert.Equal(FlowPhase.GrandMap, g.Phase);
+            MapCase from = g.Grid.Neighbors(target).First();
+            from.Done = true;
+            g.Grid.Pos = from;
+            int dir = Enumerable.Range(0, 4).First(d => g.Grid.Toward(d) == target);
+            for (int s = 0; s < g.Run.Party.Count; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, dir)));
+        }
+
+        [Fact]
+        public void Les_parties_a_chapitres_ne_changent_pas()
+        {
+            var g = new ArcanaGame(ArcanaContent.Build(), 9, FlowOptions.Short());
+            for (int i = 0; i < 4; i++) g.AddPlayer(Classes[i]);
+            g.Start(); g.AutoBags();
+            Assert.Equal(FlowPhase.Map, g.Phase);
+            Assert.Null(g.Grid);
+            Assert.False(g.ViewFor(0).grid.on);
+            Assert.False(g.Apply(FlowIntent.Of(g.Run.Possessed, IntentKind.Coup, 0)));
+        }
+    }
+}

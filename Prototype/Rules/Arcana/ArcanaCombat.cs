@@ -50,7 +50,7 @@ namespace Deck.Rules.Arcana
             var h = new HeroUnit
             {
                 Id = Heroes.Count, Name = l.Name ?? cls.Name, Class = cls, MaxHp = l.MaxHp > 0 ? l.MaxHp : cls.MaxHp,
-                Possessed = l.Possessed, RobotLimb = l.RobotLimb
+                Possessed = l.Possessed, RobotLimb = l.RobotLimb, LostArm = l.LostArm
             };
             h.Hp = l.Hp > 0 ? Math.Min(l.Hp, h.MaxHp) : h.MaxHp;
             h.Voices = l.Possessed ? Math.Max(0, B.VoiceCharges + l.VoiceDelta) : 0;
@@ -144,6 +144,8 @@ namespace Deck.Rules.Arcana
                 int kept = h.Has(PassiveKind.KeepEnergy) && Round > 1 ? h.Energy : 0;
                 h.Energy = Math.Max(0, B.Energy + h.EnergyNext + kept);
                 if (h.Has(PassiveKind.LowHpEnergy) && h.Hp * 2 <= h.MaxHp) h.Energy += h.Power(PassiveKind.LowHpEnergy);
+                // Le Bras droit : un bras en moins, pas d'énergie un tour sur deux
+                if (h.LostArm && Round % 2 == 0) { h.Energy = 0; Emit(AEvent.Cursed, target: h.Id, vfx: "bras_droit", text: h.Name + " n'a qu'un bras : aucune énergie ce tour."); }
                 h.EnergyNext = 0;
                 h.TempForce = 0; h.TempThorns = 0; h.BurnOnHit = 0; h.Taunt = false; h.GuardedBy = -1; h.Sealed = false; h.HeldBy = -1; h.RetainAll = false;
                 h.FirstCardDone = false; h.ExhaustedThisTurn = false; h.AttackedThisTurn = false;
