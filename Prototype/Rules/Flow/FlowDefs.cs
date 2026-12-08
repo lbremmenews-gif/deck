@@ -83,6 +83,7 @@ namespace Deck.Rules.Flow
         public string card = "";
         public string vfx = "";
         public string key = "";
+        public string hit = "";    // Damaged ou MarkApplied d'un héros sur un ange : le coup à dessiner sur la carte de l'ange (voir FlowContent.HitNames), vide sinon
     }
 
     public sealed class FlowOptions
@@ -149,6 +150,7 @@ namespace Deck.Rules.Flow
         public string name = "";
         public string text = "";
         public string flavor = "";  // une ligne d'ambiance sous l'effet (cartes de Melchisédech seulement, souvent vide)
+        public string shadowText = "";  // main du Hibou en Ombre : ce que la carte fait vraiment (« En Ombre : 7 dégâts à un ange. »), à écrire en violet sous le texte ; vide sinon
         public int cost;
         public bool playable;
         public int aim;            // 0 aucune, 1 ennemi, 2 allié, 3 un autre héros
@@ -352,6 +354,9 @@ namespace Deck.Rules.Flow
         public int energy;
         public int maxEnergy;
         public List<CardV> hand = new List<CardV>();
+        public List<CardV> drawPile = new List<CardV>();     // ma pioche, rangée par nom : on voit ce qu'il reste, jamais l'ordre
+        public List<CardV> discardPile = new List<CardV>();  // ma défausse, dans l'ordre d'arrivée
+        public List<CardV> exhaustPile = new List<CardV>();  // mes cartes parties pour ce combat (Mue, Éphémère)
         public int voices;                // possédé seulement
         public List<OptionV> voiceOptions = new List<OptionV>();
     }

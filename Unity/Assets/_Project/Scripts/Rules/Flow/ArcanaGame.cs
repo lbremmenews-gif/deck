@@ -374,6 +374,19 @@ namespace Deck.Rules.Flow
                     card = e.Card ?? "", vfx = e.Vfx ?? ""
                 };
                 if (e.Visibility == Visibility.Private) { fe.vis = 1; fe.forPlayer = SeatOf(e.ForPlayer); }
+                // Les coups des héros : on retient la dernière carte posée par chacun, et chaque blessure d'un ange dit quel coup dessiner.
+                if (e.Kind == AEvent.CardPlayed && e.Actor >= 0) _lastCardOf[e.Actor] = e.Card ?? "";
+                else if (e.Kind == AEvent.Buffed && e.Actor >= 0 && e.Vfx != null && e.Vfx.StartsWith("fiole")) _lastCardOf[e.Actor] = "";
+                else if (e.Kind == AEvent.RoundStarted) _lastCardOf.Clear();
+                if ((e.Kind == AEvent.Damaged || e.Kind == AEvent.MarkApplied) && e.Actor >= 0 && e.Target >= 0 && k.Foe(e.Target) != null)
+                {
+                    HeroUnit hu = k.Hero(e.Actor);
+                    if (hu != null)
+                    {
+                        _lastCardOf.TryGetValue(e.Actor, out string last);
+                        fe.hit = e.Kind == AEvent.MarkApplied ? "presage" : FlowContent.HitOf(string.IsNullOrEmpty(last) ? null : last, string.IsNullOrEmpty(last) ? "" : ClassOf(e.Actor), hu.Shadow);
+                    }
+                }
                 _events.Add(fe);
                 if (e.Visibility == Visibility.Public) Feel(k, e);
                 switch (e.Kind)
@@ -399,6 +412,7 @@ namespace Deck.Rules.Flow
         //   bilan_tour / record  amount = total de la table dans le tour (au moment où les anges agissent)
         //   rempart       les anges ont frappé et personne n'a perdu de PV
         //   recap, recap_gros_coup, recap_enchainement  après le combat : dégâts par héros, plus gros coup, plus long enchaînement
+        private readonly Dictionary<int, string> _lastCardOf = new Dictionary<int, string>();
         private bool _lowHpSaid;
         private int _roundDamage, _killsThisCard, _angelHits, _angelDamage, _lastCardActor = -1;
         private readonly Dictionary<int, int> _heroChain = new Dictionary<int, int>(), _heroRound = new Dictionary<int, int>(), _heroFight = new Dictionary<int, int>();
@@ -1371,10 +1385,18 @@ namespace Deck.Rules.Flow
                     {
                         index = i, id = cv.Id, name = cv.Name, text = cv.Text, cost = cv.Cost, playable = cv.Playable, aim = (int)cv.Aim,
                         kind = KindName(cv.Kind), classId = Frame(d), rarity = cv.Rarity.ToString().ToLowerInvariant(), glyph = Glyph(cv.MainOp, cv.Kind),
-                        up = cv.Up, louche = d.Louche,
+                        up = cv.Up, louche = d.Louche, shadowText = cv.ShadowText ?? "",
                         ephemeral = u != null && i < u.Hand.Count && u.Hand[i].Ephemeral,
                         pick = d.Effects.Any(f => f.Op == Op.DiscardPick || f.Op == Op.ExhaustPick || f.Op == Op.CopyPick || f.Op == Op.GiveCard) ? 1 : 0
                     });
+                }
+                if (u != null)
+                {
+                    // Mes piles, à consulter à tout moment : la pioche est rangée par nom (son ordre reste caché), la défausse et l'oubli dans l'ordre d'arrivée.
+                    int n = 0;
+                    foreach (CardInst ci in u.Draw.OrderBy(x => x.Label, StringComparer.Ordinal).ThenBy(x => x.Up)) c.drawPile.Add(CardOf(ci, n++));
+                    n = 0; foreach (CardInst ci in u.Discard) c.discardPile.Add(CardOf(ci, n++));
+                    n = 0; foreach (CardInst ci in u.Exhausted) c.exhaustPile.Add(CardOf(ci, n++));
                 }
                 if (h.Possessed)
                 {

@@ -216,6 +216,24 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void En_Ombre_la_main_du_Hibou_dit_ce_que_chaque_carte_fait_a_la_place()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Hibou, ArcanaContent.Rat);
+            HeroUnit h = k.Hero(0);
+            int aile = Give(k, 0, "aile_repliee");
+            int aube = Give(k, 0, "aube");
+            // En Lumière, rien à signaler.
+            Assert.Null(k.ViewFor(0).Heroes[0].Hand[aile].ShadowText);
+            h.Shadow = true;
+            var hand = k.ViewFor(0).Heroes[0].Hand;
+            Assert.Equal("En Ombre : 7 dégâts à un ange.", hand[aile].ShadowText);
+            // Aube ramène d'abord en Lumière : son Armure reste de l'Armure.
+            Assert.Null(hand[aube].ShadowText);
+            // Les phrases du journal contractent « de Le » et « à Le ».
+            Assert.Equal("La cloche du Hibou sonne pour le bien des Trônes, au Rat.", ArcanaCombat.Tidy("La cloche de Le Hibou sonne pour le bien de Les Trônes, à Le Rat."));
+        }
+
+        [Fact]
         public void Le_Hibou_reste_en_Ombre_jusqu_a_ce_qu_une_carte_le_ramene_et_le_retour_protege_la_table()
         {
             ArcanaCombat k = Fight(ArcanaContent.Hibou, ArcanaContent.Rat);

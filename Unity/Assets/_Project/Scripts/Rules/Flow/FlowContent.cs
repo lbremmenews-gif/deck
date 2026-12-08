@@ -206,6 +206,45 @@ namespace Deck.Rules.Flow
             return foeId != null && StrikesAll.TryGetValue(foeId, out s) ? s : StrikeOf(foeId);
         }
 
+        // ----- Les coups des héros : quelle animation se dessine sur la carte de l'ange quand une carte le touche -----
+        /// Les noms de tous les coups de héros dessinés (une planche chacun, Resources/Hits/touche_<nom>.png).
+        public static readonly string[] HitNames = { "lame", "lancer", "langue", "epee", "choc", "bec", "lumiere", "ombre", "crocs", "venin", "feu", "coup", "presage" };
+
+        private static readonly Dictionary<string, string> Hits = new Dictionary<string, string>
+        {
+            // Rat : la lame par défaut ; ce qui se lance ; le pétard
+            { "babiole", "lancer" }, { "flechette", "lancer" }, { "bric_a_brac", "lancer" }, { "pompon", "lancer" }, { "grelot", "lancer" },
+            { "petard", "feu" }, { "croche_patte", "coup" },
+            // Crapaud : la langue par défaut ; l'épée ; ce qui écrase ; la vase
+            { "epee", "epee" }, { "demembrement", "epee" }, { "chariot", "epee" }, { "coup_d_enclume", "epee" }, { "trophee", "epee" }, { "premier_sang", "epee" },
+            { "fil_du_rasoir", "epee" }, { "grand_moulinet", "epee" }, { "lame_jumelle", "epee" }, { "epee_nenuphar", "epee" }, { "main_sur_la_garde", "epee" }, { "trempe", "epee" },
+            { "ecrasement", "choc" }, { "bond", "choc" }, { "seisme", "choc" }, { "rouleau", "choc" }, { "coup_de_tete", "choc" }, { "pas_pesant", "choc" },
+            { "vague_de_vase", "venin" }, { "eclaboussure", "venin" }, { "gifle", "coup" },
+            // Hibou : le bec par défaut (l'ombre quand il est en Ombre) ; la lumière ; les serres
+            { "confession", "lumiere" }, { "sermon", "lumiere" }, { "penitence", "lumiere" }, { "dies_irae", "lumiere" }, { "dernier_mot", "lumiere" },
+            { "longue_veille", "lumiere" }, { "regard_percant", "lumiere" }, { "souffle", "feu" },
+            { "eclipse", "ombre" }, { "ombre_portee", "ombre" }, { "serres", "ombre" }, { "office_des_tenebres", "ombre" },
+            // Serpent : les crocs par défaut ; le crachat ; le feu
+            { "crachat", "venin" }, { "deluge", "venin" }, { "dernier_souffle", "venin" }, { "fond_du_sac", "lancer" }, { "coup_de_queue", "coup" },
+            { "etincelle", "feu" }, { "braise", "feu" }, { "cendres", "feu" }, { "brasier", "feu" }, { "combustion", "feu" }, { "feu_follet", "feu" }, { "bucher", "feu" }
+        };
+
+        /// Le coup dessiné pour cette carte : celui de la carte s'il y en a un, sinon celui de la classe.
+        /// Le Hibou en Ombre griffe (sauf carte de feu ou de lumière nommée ci-dessus). Une carte inconnue (fiole, relique) : « coup ».
+        public static string HitOf(string cardId, string classId, bool shadow = false)
+        {
+            string s;
+            if (cardId != null && Hits.TryGetValue(cardId, out s)) return shadow && s == "bec" ? "ombre" : s;
+            switch (classId)
+            {
+                case ArcanaContent.Rat: return "lame";
+                case ArcanaContent.Crapaud: return "langue";
+                case ArcanaContent.Hibou: return shadow ? "ombre" : "bec";
+                case ArcanaContent.Serpent: return "crocs";
+                default: return "coup";
+            }
+        }
+
         public static int PriceOf(ArcanaCard d)
         {
             switch (d.Rarity)
