@@ -347,6 +347,10 @@ namespace Deck.Net
                 if (u.Duplicate) { Debug.Log("[TABLE] doublon ignoré (siège " + player + ") : " + u.Error); return; }
                 Debug.Log("[TABLE] refusé (siège " + player + ") : " + intent.kind + " a=" + intent.a + " b=" + intent.b + " c=" + intent.c + " · " + u.Error);
                 NoticeTo(client, u.Error);
+                // Sa vue telle qu'elle est : la carte partie trop tôt revient tout de suite dans sa main, comme en partie locale
+                // (sans cela elle restait figée en l'air jusqu'au prochain geste d'un autre joueur).
+                if (client == NetworkManager.LocalClientId) ApplyView(_auth.ViewFor(player), null);
+                else ResendView(client);
                 return;
             }
             IntentsHandled++;
