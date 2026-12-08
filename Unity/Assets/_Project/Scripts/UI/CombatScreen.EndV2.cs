@@ -80,15 +80,16 @@ namespace Deck.UI
             if (_rewardShownAt < 0f) _rewardShownAt = Now;
             DrawRecap(f);
             DrawFiolesFound(f);
+            float dy = FiolesFoundRow; // la rangée des fioles trouvées pousse le reste vers le bas
 
             if (r.done)
             {
                 TextMeshProUGUI w = Txt(_phase, "Choix fait. En attente des autres…", 26, UiKit.Ink, true);
-                Place(w.rectTransform, 960, 640, 1200, 60);
+                Place(w.rectTransform, 960, 640 + dy, 1200, 60);
                 return;
             }
             Image rib = Img(_phase, "ruban_titre", "Ruban souvenir");
-            Place(rib.rectTransform, 960, 426, 600, 64);
+            Place(rib.rectTransform, 960, 426 + dy, 600, 64);
             if (rib.sprite == null) rib.color = UiKit.Cream;
             TextMeshProUGUI rt = Txt(rib.rectTransform, "UN SOUVENIR REVIENT", 25, UiKit.Ink, true, TextAlignmentOptions.Center, 7);
             Local(rt.rectTransform, 0, -10, 460, 32);
@@ -101,7 +102,7 @@ namespace Deck.UI
             {
                 F.CardV o = r.offers[i];
                 RectTransform face = BuildFace(_phase, "Souvenir " + o.name, o.classId, FlowType(o.kind), o.glyph, o.name, o.text, o.cost, out Image frame, out Image glow, out _, o.id, o);
-                Place(face, 960f + (i - (n - 1) * 0.5f) * 360f, 712f, FaceW, FaceH);
+                Place(face, 960f + (i - (n - 1) * 0.5f) * 360f, 712f + dy * 0.75f, FaceW, FaceH);
                 face.localScale = new Vector3(scale, scale, 1f);
                 int idx = i;
                 MakeClickable(frame, () => PlayFlow(FK.TakeReward, idx));

@@ -421,24 +421,51 @@ namespace Deck.UI
                 if (l.kind == "fiole" && l.vfx == "fiole_trouvee") _fiolesFound.Add((l.sourceId, l.key, l.text));
         }
 
-        /// <summary>Sous le bilan du combat : une ligne par fiole trouvée, avec son flacon.</summary>
+        /// <summary>Hauteur de la rangée des fioles trouvées sous le bilan (0 sans fiole) : l'écran des souvenirs descend d'autant.</summary>
+        private float FiolesFoundRow => _fiolesFound.Count > 0 ? 52f : 0f;
+
+        /// <summary>
+        /// Une rangée à elle, sous le bilan et ses étiquettes (ENCHAÎNEMENT, PLUS GROS COUP, jusqu'à y 357) : un petit flacon et
+        /// « … trouve une fiole » par fiole trouvée, centrés en y 392.
+        /// </summary>
         private void DrawFiolesFound(F.FlowView f)
         {
             int n = Mathf.Min(4, _fiolesFound.Count);
             if (n == 0) return;
+            const float cy = 392f, step = 440f;
             for (int i = 0; i < n; i++)
             {
                 var it = _fiolesFound[i];
-                float x = 960f + (i - (n - 1) * 0.5f) * 440f;
+                float x = 960f + (i - (n - 1) * 0.5f) * step;
                 RectTransform flask = UiKit.Rect("Fiole trouvée", _phase);
-                Place(flask, x - 170f, 362f, 56f, 56f);
-                FlaskArt(flask, it.id, false, 56f).anchoredPosition = Vector2.zero;
+                Place(flask, x - 180f, cy, 40f, 40f);
+                FlaskArt(flask, it.id, false, 40f).anchoredPosition = Vector2.zero;
+                // « X trouve une fiole : « Nom ». » en haut, ce qu'elle fait en petit dessous
                 string text = it.text ?? "";
-                TextMeshProUGUI t = Txt(_phase, text, 17, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                t.textWrappingMode = TextWrappingModes.Normal;
+                int cut = text.IndexOf("». ", StringComparison.Ordinal);
+                string head = cut >= 0 ? text.Substring(0, cut + 1) : text;
+                string rest = cut >= 0 ? text.Substring(cut + 3) : "";
+                TextMeshProUGUI t = Txt(_phase, head, 17, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 17;
-                PlaceTL(t.rectTransform, x - 136f, 336f, 330f, 54f);
+                PlaceTL(t.rectTransform, x - 152f, cy - 24f, 370f, 24f);
+                if (rest.Length == 0) { t.rectTransform.anchoredPosition += new Vector2(0f, -12f); continue; }
+                TextMeshProUGUI e = Txt(_phase, rest, 13, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+                e.textWrappingMode = TextWrappingModes.Normal;
+                e.enableAutoSizing = true; e.fontSizeMin = 9; e.fontSizeMax = 13;
+                e.fontStyle = FontStyles.Italic;
+                e.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.75f);
+                PlaceTL(e.rectTransform, x - 152f, cy + 1f, 370f, 26f);
             }
+        }
+
+        /// <summary>Captures : ajoute une fiole trouvée à l'écran des souvenirs (si le combat n'en a pas donné).</summary>
+        public void DebugFioleFound()
+        {
+            if (_fiolesFound.Count > 0) return;
+            var cat = Deck.Rules.Arcana.ArcanaContent.Build().Fioles;
+            var fd = cat.Values.First();
+            _fiolesFound.Add((_v != null ? _v.playerId : 0, fd.Id, "Le Hibou trouve une fiole : « " + fd.Name + " ». " + fd.Text));
+            Redraw();
         }
 
         /// <summary>Comptoir du Colporteur : les fioles, aux places libres à droite (après les tampons) ; grisées si mes poches sont pleines.</summary>

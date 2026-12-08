@@ -157,7 +157,7 @@ namespace Deck.UI
         {
             intent.playerId = _seat; // le siège courant parle, jamais un autre
             AuthorityUpdate u = _authority.Submit(intent);
-            if (!u.Ok) _ui.SetStatus(u.Error, true);
+            if (!u.Ok) { if (u.Duplicate) Debug.Log("[PARTIE] doublon ignoré : " + u.Error); else _ui.SetStatus(u.Error, true); }
             else _ui.SetStatus("", false);
             Absorb(u);
             RunBots();

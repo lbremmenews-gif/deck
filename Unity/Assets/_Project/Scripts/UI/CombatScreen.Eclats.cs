@@ -11,7 +11,8 @@ namespace Deck.UI
 {
     /// <summary>
     /// Éclats de carte : une carte peu commune ou plus rare qui apparaît (souvenirs, comptoir) joue la planche
-    /// Resources/Eclats/eclat_rare (dessinée en blanc, teintée à la couleur de sa rareté) ; légendaire et mythique : planche 1,25 fois
+    /// Resources/Eclats/eclat_rare (dessinée en blanc, teintée à la couleur de sa rareté). Peu commune : planche à 0,8, une fois, toujours
+    /// derrière les cartes (jamais sur le texte d'une voisine), opacité 0,7. Légendaire et mythique : planche 1,25 fois
     /// plus grande, jouée deux fois, la carte tressaute (1,06), son plus riche. Les cartes arrivent une par une (0,12 s), la plus rare
     /// en dernier. Une carte améliorée joue Resources/Eclats/amelioration ; son texte passe à l'image 3. Fonds clairs : voile de papier.
     /// Repères : Docs/maquette-vfx/README.md, « Éclats de carte ».
@@ -73,6 +74,9 @@ namespace Deck.UI
             if (!_arrived.Add(key)) return;
             var order = Enumerable.Range(0, cards.Count).OrderBy(i => RarityRank(cards[i].rarity)).ThenBy(i => i).ToList();
             float t0 = Now + 0.15f;
+            // le rang le plus bas des cartes de l'écran : l'éclat d'une peu commune passe sous toutes, il ne couvre jamais le texte d'une voisine
+            Transform layer = cards.Count > 0 && cards[0].face != null ? cards[0].face.parent : null;
+            int bottom = cards.Where(c => c.face != null && c.face.parent == layer).Select(c => c.face.GetSiblingIndex()).DefaultIfEmpty(-1).Min();
             for (int k = 0; k < order.Count; k++)
             {
                 var c = cards[order[k]];
@@ -99,24 +103,26 @@ namespace Deck.UI
                         if (b > 0f) face.localScale = new Vector3(baseScale * (1f + 0.06f * b), baseScale * (1f + 0.06f * b), 1f);
                     }
                 });
-                if (rank >= 1) SpawnEclat(face, baseScale, rarity, at);
+                if (rank >= 1) SpawnEclat(face, baseScale, rarity, at, bottom);
             }
         }
 
         private static float EclatBump(float t) => t < 0f || t > 0.3f ? 0f : Mathf.Sin(t / 0.3f * Mathf.PI);
 
         /// <summary>L'éclat d'une carte rare : teinté de la rareté, derrière la carte puis devant à l'image 3 ; deux passages pour les plus rares.</summary>
-        private void SpawnEclat(RectTransform face, float scale, string rarity, float at)
+        private void SpawnEclat(RectTransform face, float scale, string rarity, float at, int bottom = -1)
         {
             Texture2D sheet = EclatSheet("eclat_rare");
             if (sheet == null) return;
             int rank = RarityRank(rarity);
             Color tint = RarityTint(rarity, out _) ?? Color.white;
             tint.a = 1f;
-            float size = rank >= 3 ? 1.25f : 1f;
+            // peu commune : planche à 0,8, jouée une fois, toujours derrière les cartes, opacité 0,7
+            if (rank == 1) tint.a = 0.7f;
+            float size = rank >= 3 ? 1.25f : rank == 1 ? 0.8f : 1f;
             int passes = rank >= 3 ? 2 : 1;
             for (int p = 0; p < passes; p++)
-                SheetOnCard(face, scale, sheet, tint, size, at + p * EclatFrames / EclatFps, "Éclat " + rarity);
+                SheetOnCard(face, scale, sheet, tint, size, at + p * EclatFrames / EclatFps, "Éclat " + rarity, rank == 1 ? Mathf.Max(0, bottom) : -1);
             At(at, () =>
             {
                 if (rank >= 3) { Sfx.Play("palier"); Sfx.Play("bonus", 0.8f, 1.1f, 0.1f); Sfx.Play("bonus", 0.6f, 1.3f, EclatFrames / EclatFps); }
@@ -127,16 +133,16 @@ namespace Deck.UI
             DebugLastEclatAt = at;
         }
 
-        /// <summary>Une planche 4 × 3 posée sur une carte (même repère que les coups : la carte occupe x 195..445, y 275..665).</summary>
-        private void SheetOnCard(RectTransform face, float scale, Texture2D sheet, Color tint, float size, float t0, string name)
+        /// <summary>Une planche 4 × 3 posée sur une carte (même repère que les coups : la carte occupe x 195..445, y 275..665) ; behindAt ≥ 0 : posée à ce rang, sous les cartes, et y reste.</summary>
+        private void SheetOnCard(RectTransform face, float scale, Texture2D sheet, Color tint, float size, float t0, string name, int behindAt = -1)
         {
             RectTransform rt = UiKit.Rect(name, face.parent);
-            rt.SetSiblingIndex(face.GetSiblingIndex());
+            rt.SetSiblingIndex(behindAt >= 0 ? behindAt : face.GetSiblingIndex());
             var ri = rt.gameObject.AddComponent<RawImage>();
             ri.texture = sheet; ri.raycastTarget = false; ri.enabled = false; ri.color = tint;
             ri.uvRect = new Rect(0, 0, 0, 0);
             float k = FaceW * scale / 250f * size;
-            bool front = false;
+            bool front = behindAt >= 0; // « derrière » : ne repasse jamais devant
             void Put()
             {
                 if (face == null) return;
