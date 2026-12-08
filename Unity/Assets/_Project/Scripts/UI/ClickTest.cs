@@ -34,6 +34,8 @@ namespace Deck.UI
         {
             _c = c;
             _dir = dir;
+            int? want = LocalGameController.SeedFromArgs();
+            if (want.HasValue && want.Value != c.seed) c.NewGame(want.Value); // la scène peut garder une graine fixe : -deck-seed passe avant
             Directory.CreateDirectory(_dir);
             StartCoroutine(Loop());
         }
@@ -106,6 +108,8 @@ namespace Deck.UI
             int me = Seat;
             int other = _c.Authority.Players.First(p => p != me);
             Debug.Log("[CLIC] siège " + me + " (" + View(me).flow.classId + ")");
+            var missing = Deck.Rules.Flow.FlowContent.StrikeNames.Where(n => { var t = Resources.Load<Texture2D>("Strikes/coup_" + n); return t == null || t.width < 2000; }).ToList();
+            Check(missing.Count == 0, "les " + Deck.Rules.Flow.FlowContent.StrikeNames.Length + " planches de coups se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
 
             // 1. La carte : tracer, voir le trait chez les autres, effacer, voter.
             _c.AdvanceUntil(me, v => v.phase == "PathChoice" && v.pathPending);
@@ -247,6 +251,74 @@ namespace Deck.UI
                 Check(View(me).flow.hotel.ready || View(me).phase != "Camp", "languette « repartir »");
             }
             else Check(false, "pas d'hôtel trouvé (phase " + View(me).phase + ", fin " + View(me).over + ")");
+
+            // 4. Reliques : le coffre, l'insigne, la règle en clair, le Pari (selon ce que la partie rencontre).
+            bool seenChest = false, seenIns = false, seenRules = false, seenWager = false;
+            System.Func<PlayerView, int> what = v =>
+            {
+                if (!v.hasFlow || v.flow == null || v.over) return 0;
+                var e = v.flow.evt;
+                bool ev = v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Event && e != null;
+                if (ev && e.stage == 2 && e.myRelic == -2 && !seenChest) return 1;
+                if (ev && e.stage == 3 && !seenIns) return 2;
+                if (ev && e.stage == 0 && !string.IsNullOrEmpty(e.rules) && !seenRules) return 3;
+                if (v.phase == "Combat" && v.flow.combat != null && v.flow.combat.wager && !seenWager) return 4;
+                return 0;
+            };
+            // Des parties de robots dont on sait qu'elles ouvrent vite le coffre, l'insigne, Le Pari (77) et une règle en clair (90) : voir RelicSeedFinder.
+            var relicSeeds = new Queue<int>(new[] { 77, 8, 24, 65, 109, 16, 19, 55, 69, 6, 103, 83, 12, 52, 17, 90, 58 });
+            _c.NewGame(relicSeeds.Dequeue());
+            for (int guard = 0; guard < 40 && !(seenChest && seenIns && seenRules && seenWager); guard++)
+            {
+                if (!_c.AdvanceUntil(me, v => what(v) != 0))
+                {
+                    if (relicSeeds.Count == 0) break;
+                    Debug.Log("[CLIC] (partie de robots finie sans tout voir, graine suivante)");
+                    _c.NewGame(relicSeeds.Dequeue());
+                    continue;
+                }
+                int k = what(View(me));
+                yield return new WaitForSecondsRealtime(2.5f);
+                Settle();
+                yield return new WaitForSecondsRealtime(0.6f);
+                var e = View(me).flow.evt;
+                if (k == 1)
+                {
+                    seenChest = true;
+                    Check(Screen.DebugRelicStage == 2, "le coffre s'ouvre (" + e.relics.Count + " reliques)");
+                    yield return Shot("../reliques/unity_coffre.png");
+                    int n = e.relics.Count, pick = e.relics.FindIndex(r => r.allowed);
+                    if (pick >= 0)
+                    {
+                        float x = 960f + (pick - (n - 1) * 0.5f) * Mathf.Min(380f, 1500f / Mathf.Max(1, n));
+                        yield return Move(new Vector2(x, 400f));
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        yield return Shot("../reliques/unity_coffre_survol.png");
+                        yield return Click(new Vector2(x, 400f));
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        var e2 = View(me).flow.evt;
+                        Check(e2.stage != 2 || e2.myRelic == pick, "clic sur une relique du coffre : mon choix est pris (" + e2.myRelic + ")");
+                        yield return Shot("../reliques/unity_coffre_choisi.png");
+                    }
+                }
+                else if (k == 2)
+                {
+                    seenIns = true;
+                    Check(Screen.DebugRelicStage == 3, "l'écran de l'insigne (" + (e.relicFor == me ? "c'est moi qui choisis" : "un autre choisit") + ")");
+                    yield return Shot("../reliques/unity_insigne.png");
+                    if (e.relicFor == me && e.relics.Count > 0)
+                    {
+                        int n = e.relics.Count;
+                        yield return Click(new Vector2(960f + (0 - (n - 1) * 0.5f) * Mathf.Min(380f, 1500f / n), 400f));
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        Check(View(me).flow.evt == null || View(me).flow.evt.stage != 3, "clic sur une insigne : elle est prise");
+                    }
+                }
+                else if (k == 3) { seenRules = true; yield return Shot("../reliques/unity_regle.png"); }
+                else if (k == 4) { seenWager = true; yield return Shot("../reliques/unity_pari.png"); }
+                if (View(me).flow.seats.Any(s => s.relics.Count > 0)) yield return Shot("../reliques/unity_pastilles.png");
+            }
+            Debug.Log("[CLIC] reliques : coffre " + seenChest + ", insigne " + seenIns + ", règle " + seenRules + ", pari " + seenWager);
 
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);

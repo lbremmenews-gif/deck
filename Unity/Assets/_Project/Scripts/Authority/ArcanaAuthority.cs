@@ -22,7 +22,7 @@ namespace Deck.Authority
         /// <summary>Les indices (épreuves, Veillée, dépositions). Faux tant que leurs écrans ne sont pas faits : sinon un joueur reste bloqué devant une phase sans écran.</summary>
         public static bool CluesEnabled = false;
         /// Les écrans du coffre de reliques et de l'insigne existent : tant que c'est faux, les reliques se distribuent toutes seules pour ne bloquer personne.
-        public static bool RelicScreens = false;
+        public static bool RelicScreens = true;
 
         private readonly ArcanaGame _game;
         private readonly List<int> _players = new List<int>();

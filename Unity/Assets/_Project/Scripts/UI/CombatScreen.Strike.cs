@@ -201,7 +201,7 @@ namespace Deck.UI
             if (!Application.isPlaying) return;
             var mouse = UnityEngine.InputSystem.Mouse.current;
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            if ((mouse != null && mouse.leftButton.wasPressedThisFrame) || (kb != null && kb.spaceKey.wasPressedThisFrame)) _strikeFast = true;
+            if ((mouse != null && mouse.leftButton.wasPressedThisFrame) || (kb != null && kb.spaceKey.wasPressedThisFrame)) { _strikeFast = true; DebugStrikeFastSeen = true; }
             if (_strikeFast) _timeShift += dt * 2f;
         }
     }

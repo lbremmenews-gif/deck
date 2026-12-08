@@ -12,7 +12,8 @@ namespace Deck.Vfx.Editor
         {
             string path = assetPath.Replace((char)92, '/');
             bool strike = path.Contains("/_Project/Resources/Strikes/");
-            if (!path.Contains("/_Project/Resources/CardArt/") && !strike) return;
+            bool relic = path.Contains("/_Project/Resources/Relics/");
+            if (!path.Contains("/_Project/Resources/CardArt/") && !strike && !relic) return;
             var ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Default;
             ti.mipmapEnabled = false;
@@ -21,7 +22,7 @@ namespace Deck.Vfx.Editor
             ti.sRGBTexture = true;
             ti.npotScale = TextureImporterNPOTScale.None;
             ti.alphaIsTransparency = true;
-            ti.maxTextureSize = strike ? 4096 : 2048;
+            ti.maxTextureSize = strike ? 4096 : relic ? 512 : 2048;
             // Les coups du Paradis (2560 × 3200) restent compressés en haute qualité ; les illustrations, sans compression.
             ti.textureCompression = strike ? TextureImporterCompression.CompressedHQ : TextureImporterCompression.Uncompressed;
         }
