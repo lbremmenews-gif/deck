@@ -870,9 +870,9 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 |---|---|---|
 | Partie courte (6 combats, puis Melchisédech) | 53 % | 23 cartes, dont 3 de départ et 17 de son style |
 | Six chapitres | 49 % | 35 cartes |
-| Grande carte, 7 pas | 48 % | 15 cartes |
+| Grande carte, 7 pas | 48 % | 16 cartes |
 | Grande carte, 9 pas | 55 % | 17 cartes |
-| Grande carte, 11 ou 13 pas | 50 % | 18 à 20 cartes |
+| Grande carte, 11 ou 13 pas | 50 à 53 % | 18 à 20 cartes |
 | Grande carte, 16 pas (avant le bonus de la Nuit) | 44 % | 22 cartes |
 
 Réglages : partie courte, anges à 100 % de PV et 31 % de dégâts, Melchisédech à 150 % / 118 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {28, 33, 39, 45, 52, 58}, Melchisédech à 155 % / 100 %.
