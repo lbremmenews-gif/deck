@@ -173,7 +173,8 @@ namespace Deck.FlowTests
                     FlowView a = x.ViewFor(0);
                     foreach (FlowEvent e in x.Drain())
                         if (e.kind == "souffle") { Assert.Equal(1, e.vis); Assert.Equal(x.Run.Fez, e.forPlayer); whispers.Add(e); }
-                    string evt = x.Phase == FlowPhase.Event && !a.evt.beforeCombat && !a.evt.secretZone ? a.evt.id : null;
+                    // L'Enlèvement prend la place d'un mystère sans passer par le tirage : il ne compte pas comme une occasion pour le Fez
+                    string evt = x.Phase == FlowPhase.Event && !a.evt.beforeCombat && !a.evt.secretZone && a.evt.id != ArcanaGame.AbductionId ? a.evt.id : null;
                     if (evt != null && evt != lastEvt) mysteries++;
                     lastEvt = evt;
                     bool isFez = x.Phase == FlowPhase.Event && a.evt.id == "fez";

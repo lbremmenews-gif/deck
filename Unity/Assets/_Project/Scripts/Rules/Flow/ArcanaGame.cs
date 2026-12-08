@@ -240,6 +240,7 @@ namespace Deck.Rules.Flow
         private void EnterChapter(int order)
         {
             ChapterOrder = order;
+            RefillShares();
             Run.Chapter = Opt.ChapterEncounters ? Opt.Chapters[order] + 1 : 0;
             BuildMap();
             ResetChapterTally();
@@ -1243,6 +1244,8 @@ namespace Deck.Rules.Flow
             if (it.Kind == IntentKind.SecretBuy) return SecretBuy(it.player, it.a);
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
             if (it.Kind == IntentKind.Note) return Note(it.player, it.a);
+            if (it.Kind == IntentKind.Plant) return Plant(it.player, it.a, it.pts);
+            if (it.Kind == IntentKind.Share) return Share(it.player, it.a, it.b);
             if (it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
             if (it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             if (it.Kind == IntentKind.PassFiole) return PassFiole(it.player, it.a, it.b);
@@ -1527,7 +1530,7 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < N; i++)
             {
                 HeroLoadout l = Run.Party[i];
-                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, fez = Run.Fez == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
+                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, fez = Run.Fez == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), shares = SharesOf(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
                     fioles = FiolesOf(SeatFioles(i)), fioleSlots = Cat.Balance.FioleSlots });
             }
             v.fez = Run.Fez; v.chief = Chief; v.watched = Watched;
