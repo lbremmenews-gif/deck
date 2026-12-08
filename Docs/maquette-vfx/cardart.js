@@ -451,6 +451,61 @@
     at(ctx, 234, 176, -1.5, 1.3, () => { K.shape(ctx, r, [[-2, -3], [40, -15], [50, -3], [4, 4]], CREAM, 3); K.shape(ctx, r, [[-2, 3], [40, 15], [50, 3], [4, -4]], CREAM, 3); K.blob(ctx, r, -11, -9, 8, 8, RED, 3); K.blob(ctx, r, -11, 9, 8, 8, RED, 3); dot(ctx, r, -11, -9, 3.5, NIGHT); dot(ctx, r, -11, 9, 3.5, NIGHT); dot(ctx, r, 2, 0, 2.5); });
     spark(ctx, r, 268, 50, 0.9, YELLOW); spark(ctx, r, 60, 54, 0.6, YELLOW); };
 
+  // ----- Les cartes de Melchisédech (combat final) : des habits vides sur une chaise haute, un œil qui flotte, une couronne trop grande -----
+  // melch : o.armL / o.armR = où va la manchette (repère du personnage, sol en 0, il fait 210 de haut), mad (l'œil rayonne), noCrown
+  function melch(ctx, r, x, y, k, o) {
+    o = o || {};
+    at(ctx, x, y, 0, k, () => {
+      [-1, 1].forEach(sd => K.shape(ctx, r, [[sd * 30, -70], [sd * 21, -70], [sd * 38, 0], [sd * 48, 0]], INK, 3));
+      K.line(ctx, r, [[-42, -24], [42, -24]], 6, INK, 0.2);
+      K.shape(ctx, r, [[-30, -70], [-32, -160], [-18, -178], [18, -178], [32, -160], [30, -70]], INK, 4); dot(ctx, r, -18, -178, 4, RED); dot(ctx, r, 18, -178, 4, RED);
+      K.shape(ctx, r, [[-54, -80], [54, -80], [56, -66], [-56, -66]], INK, 4);
+      const cuffs = [o.armL || [-62, -50], o.armR || [62, -50]];
+      K.shape(ctx, r, [[-16, -126], [16, -126], [26, -96], [40, -40], [46, -12], [34, -18], [22, -8], [10, -18], [0, -6], [-10, -18], [-22, -8], [-34, -18], [-46, -12], [-40, -40], [-26, -96]], RED, 4.5);
+      K.shape(ctx, r, [[-8, -122], [8, -122], [12, -30], [0, -18], [-12, -30]], CREAM, 3); [-96, -64].forEach(yy => { K.almond(ctx, r, 0, yy, 7, 4.5, YELLOW, 0, 1, 1); });
+      cuffs.forEach((c, i) => { const sd = i ? 1 : -1, sx = sd * 18, sy = -116, mx = (sx + c[0]) / 2 + sd * 6, my = Math.min(sy, c[1]) - (Math.abs(c[0] - sx) > 90 ? 34 : 4);
+        limb(ctx, r, [[sx, sy], [mx, my], c], 15, RED); K.blob(ctx, r, c[0], c[1], 13, 7, CREAM, 3.5); K.blob(ctx, r, c[0], c[1], 7.5, 3.2, INK, 0); });
+      K.blob(ctx, r, 0, -128, 20, 8, CREAM, 4); K.blob(ctx, r, 0, -129, 12, 4, INK, 0);
+      if (o.mad) for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; K.line(ctx, r, [[Math.cos(a) * 26, -152 + Math.sin(a) * 20], [Math.cos(a) * 40, -152 + Math.sin(a) * 31]], 3, RED, 0.2); }
+      K.almond(ctx, r, 0, -152, o.mad ? 22 : 18, o.mad ? 14 : 11, RED, 0, 1, 1);
+      if (!o.noCrown) at(ctx, 2, -176, -0.12, 0.95, () => { K.shape(ctx, r, [[-22, 0], [-26, -24], [-12, -10], [0, -30], [12, -10], [26, -24], [22, 0]], YELLOW, 4); dot(ctx, r, 0, -8, 3, RED); });
+    });
+  }
+  const HEROES = [rat, toad, owl, snake];
+  const minis = (ctx, r, xs, k, tilt) => xs.forEach((x, i) => at(ctx, x, G, (tilt || 0) * (i % 2 ? 1 : -1), k || 0.28, () => HEROES[i % 4](ctx, r, 0, 0, 1, {})));
+  const noOrb = (ctx, r, x, y, k) => { orb(ctx, r, x, y, k); cross(ctx, r, x, y, 1.3 * k, INK); };
+  const eyeWheel = (ctx, r, x, y, R, rot) => { K.blob(ctx, r, x, y, R, R, YELLOW, 4); K.blob(ctx, r, x, y, R * 0.6, R * 0.6, PAPER, 3.5);
+    for (let i = 0; i < 4; i++) { const a = rot + i * Math.PI / 2 + 0.4; K.line(ctx, r, [[x + Math.cos(a) * R * 0.2, y + Math.sin(a) * R * 0.2], [x + Math.cos(a) * R * 0.6, y + Math.sin(a) * R * 0.6]], 3, INK, 0.2); }
+    for (let i = 0; i < 8; i++) { const a = rot + i * Math.PI / 4; K.almond(ctx, r, x + Math.cos(a) * R * 0.8, y + Math.sin(a) * R * 0.8, R * 0.16, R * 0.1, RED, a + Math.PI / 2, 1, 1); }
+    K.blob(ctx, r, x, y, R * 0.2, R * 0.2, RED, 3); };
+  S.petite_main = (ctx, r) => { paper(ctx, r); minis(ctx, r, [184, 212, 242, 268], 0.27, 0.3); melch(ctx, r, 92, G, 0.62, { armR: [205, -100] }); bang(ctx, r, 222, 140, 0.55, YELLOW); speed(ctx, r, 236, 78, 18, 3, -1.2); };
+  S.caprice = (ctx, r) => { paper(ctx, r); at(ctx, 232, G, 0.25, 0.5, () => rat(ctx, r, 0, 0, 1, {})); melch(ctx, r, 92, G, 0.62, { armR: [186, -116] }); [[196, 52], [228, 42], [260, 54]].forEach(q => spark(ctx, r, q[0], q[1], 1.3, YELLOW)); bang(ctx, r, 226, 104, 0.5, RED); };
+  S.colere = (ctx, r) => { paper(ctx, r); [[186, 150], [214, 156], [242, 150], [268, 156]].forEach(q => K.line(ctx, r, [[136, 88], q], 2.5, YELLOW, 0.3)); minis(ctx, r, [186, 214, 242, 268], 0.27, 0.9);
+    melch(ctx, r, 104, G, 0.62, { mad: true, armL: [-70, -120], armR: [70, -120] }); at(ctx, 236, 70, -0.4, 0.9, () => palm(ctx, r)); feather(ctx, r, 262, 100, 0.5, 0.5, CREAM); };
+  S.habits = (ctx, r) => { paper(ctx, r); melch(ctx, r, 162, G, 0.66, { armL: [-128, -108], armR: [128, -108] }); shieldPic(ctx, r, 70, 150, 1.0, BLUE); shieldPic(ctx, r, 254, 150, 1.0, BLUE); [[64, 60, 0.5], [262, 60, 2.6]].forEach(a => shaft(ctx, r, a[0], a[1], a[2])); };
+  S.dent_de_lait = (ctx, r) => { paper(ctx, r); [[8, 8], [4, 4], [0, 0]].forEach(d => card(ctx, r, 232 + d[0], 160 + d[1], 0.05, 1.5, RED)); melch(ctx, r, 92, G, 0.62, { armR: [196, -160] });
+    K.shape(ctx, r, [[220, 96], [244, 96], [246, 110], [240, 126], [232, 114], [224, 126], [218, 110]], '#fffdf4', 3); speed(ctx, r, 232, 80, 12, 2, -Math.PI / 2); };
+  S.prenom = (ctx, r) => { paper(ctx, r); at(ctx, 222, G, 0, 0.42, () => toad(ctx, r, 0, 0, 1, { squash: 0.5 })); melch(ctx, r, 92, G, 0.62, { armR: [150, -150] });
+    at(ctx, 222, 82, -0.08, 1, () => { K.shape(ctx, r, [[-44, -24], [44, -24], [44, 24], [-44, 24]], CREAM, 3.5); K.line(ctx, r, [[-38, -18], [38, -18], [38, 18], [-38, 18], [-38, -18]], 2, BLUE, 0.2); K.line(ctx, r, [[-30, 4], [-20, -8], [-10, 6], [0, -8], [10, 6], [20, -8], [30, 4]], 4, INK, 0.5); });
+    noOrb(ctx, r, 268, 136, 0.9); };
+  S.trou_de_memoire = (ctx, r) => { paper(ctx, r, { noGround: true }); omen(ctx, r, 150, 86, 1.5);
+    K.shape(ctx, r, [[104, 116], [132, 98], [170, 104], [206, 96], [226, 122], [214, 154], [176, 166], [134, 160], [108, 144]], INK, 0);
+    [[100, 112], [130, 92], [208, 90], [232, 122], [214, 160], [132, 166]].forEach((q, i) => tri(ctx, r, [q[0] - 8, q[1] + 4], [q[0] + 2, q[1] - 8], [q[0] + 9, q[1] + 5], PAPER, 2.5));
+    at(ctx, 256, 66, 0.5, 1, () => { K.shape(ctx, r, [[-18, -10], [18, -10], [18, 10], [-18, 10]], RED, 3); K.shape(ctx, r, [[-18, -10], [-4, -10], [-4, 10], [-18, 10]], BLUE, 3); }); [[236, 92], [226, 80], [244, 104]].forEach(q => dot(ctx, r, q[0], q[1], 2.5, RED)); };
+  S.berceuse = (ctx, r) => { paper(ctx, r); melch(ctx, r, 112, G, 0.62, { armR: [104, -196] });
+    at(ctx, 168, 54, -1.9, 0.8, () => { K.shape(ctx, r, [[-16, -22], [16, -22], [12, 0], [4, 6], [4, 18], [14, 24], [-14, 24], [-4, 18], [-4, 6], [-12, 0]], YELLOW, 3.5); });
+    K.line(ctx, r, [[146, 62], [132, 80], [118, 99]], 5, RED, 0.3); [[226, 122], [256, 96]].forEach(q => arrowTo(ctx, r, q[0], q[1], -Math.PI / 2, RED, 1.2)); };
+  S.il_a_faim = (ctx, r) => { paper(ctx, r); melch(ctx, r, 92, G, 0.62, { armR: [176, -84] });
+    [[214, -0.2], [252, 0.25]].forEach(q => at(ctx, q[0], 156, q[1], 1, () => { K.shape(ctx, r, [[-20, 20], [-22, -6], [-10, -20], [12, -20], [20, -8], [16, 20]], KR, 3.5); K.line(ctx, r, [[-10, -8], [2, -2]], 2.5, INK, 0.2); K.line(ctx, r, [[-6, 4], [6, 10]], 2.5, INK, 0.2); }));
+    [[232, 150], [228, 166], [238, 172]].forEach(q => dot(ctx, r, q[0], q[1], 2.4, KR)); heart(ctx, r, 222, 76, 1.1, RED); heart(ctx, r, 256, 96, 0.8, RED); };
+  S.poignee = (ctx, r) => { paper(ctx, r); at(ctx, 244, G, 0, 0.5, () => rat(ctx, r, 0, 0, 1, { armL: 2.7 })); melch(ctx, r, 92, G, 0.62, { armR: [184, -84] }); noOrb(ctx, r, 240, 62, 1.0); [[200, 104], [214, 150]].forEach(q => zig(ctx, r, q[0], q[1], 0.9)); };
+  S.roues = (ctx, r) => { paper(ctx, r); minis(ctx, r, [236, 262], 0.27, 0.8); eyeWheel(ctx, r, 104, 128, 48, 0.3); eyeWheel(ctx, r, 190, 142, 34, 1.0); speed(ctx, r, 52, 96, 22, 4); K.line(ctx, r, [[50, G + 8], [150, G + 6]], 2.5, INK, 0.3); bang(ctx, r, 232, 132, 0.5, RED); };
+  S.sans_pere = (ctx, r) => { paper(ctx, r);
+    K.line(ctx, r, [[162, 40], [162, 52]], 2.5, INK, 0.1); K.shape(ctx, r, [[92, 52], [232, 52], [232, 136], [92, 136]], KR, 4);
+    [128, 196].forEach(x => { K.blob(ctx, r, x, 94, 26, 32, PAPER, 3); arc(ctx, r, x, 94, 14, 18, 0, Math.PI * 2, 2, INK, [5, 5]); });
+    at(ctx, 148, G, 0.08, 1.0, () => { K.shape(ctx, r, [[-22, 0], [-26, -24], [-12, -10], [0, -30], [12, -10], [26, -24], [22, 0]], YELLOW, 4); dot(ctx, r, 0, -8, 3, RED); });
+    [[204, G], [230, G + 2]].forEach(sh => K.shape(ctx, r, [[sh[0] - 11, sh[1] - 13], [sh[0] - 2, sh[1] - 13], [sh[0], sh[1] - 5], [sh[0] + 13, sh[1] - 2], [sh[0] + 14, sh[1]], [sh[0] - 11, sh[1]]], RED, 3)); };
+
   window.cardArtNames = Object.keys(S);
   window.drawCardArt = function (ctx, id, seed) { const f = S[id]; if (!f) return false; ctx.save(); f(ctx, K.rnd(seed || 41)); ctx.restore(); K.shape(ctx, K.rnd(77), FRAME, null, 4.5); return true; };
   window.cardArtSize = [W, H];
