@@ -1,7 +1,7 @@
 # Melchisedec : le combat à deck
 
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
-Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (287 tests) et équilibré par simulation.
+Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (288 tests) et équilibré par simulation.
 
 Ce qui a changé le 8 décembre au soir, à la demande de Loïc (« on n'a pas le sentiment de construire un deck », « c'est nul », « il faut que le jeu soit plus lisible ») :
 
@@ -167,6 +167,8 @@ Les 3 cartes entrent dans le deck et **une carte de base en sort** (celle qu'on 
 
 L'écran des paquets dit où on en est (« Tu as 3 cartes de ce style. Avec ce paquet : 6, premier palier de Maîtrise »). Le choix est réel : suivre son style pour la Maîtrise, ou prendre le Pêle-Mêle pour ses cartes plus rares.
 
+**« Va avec : … »** Sous chaque carte d'un paquet, une ligne cite jusqu'à trois cartes du deck du joueur qui vont avec elle (« Final. Va avec : Fléchette, Pickpocket. »). Rien n'est écrit à la main : chaque carte donne des choses (Armure, une Marque, une Mue, des Babioles, un cierge, un familier, de l'énergie…) et en cherche (« dégâts égaux à ton Armure » cherche de l'Armure) ; deux cartes vont ensemble quand l'une donne ce que l'autre cherche. Une carte gagnée passe avant une carte de départ. Code : `ArcanaLinks.cs` (`Tags`, `Bond`, `GoesWith`, `Line`), `run.GoesWith(joueur, carte)`, `run.GoesWithLine`, et `CardPack.Links` (une ligne par carte du paquet, ou null).
+
 **Le Troc.** Une carte gagnée seule (dans un événement) peut prendre la place d'une carte de base.
 
 **Ce que les robots mesurent.** Un jeu de départ qui ne prend aucun paquet ne gagne jamais. Avec les paquets, une table gagne une partie sur deux, et un deck finit à 23 cartes dont 17 de son style. Leçon gardée : quand l'attaque de base posait une Marque, l'Assaut général partait tout seul et ajouter des cartes affaiblissait le deck.
@@ -187,7 +189,7 @@ Le fil de recherche sur les cartes a mesuré 5 000 parties de robots (`/mnt/proj
 
 L'écart entre le style le plus faible et le plus fort passe de 33 points à 24. Restent à surveiller avec de vrais joueurs : Le Double (44 %) et Clair-Obscur (48 %), que les robots jouent mal.
 
-Pas encore fait, gardé pour la suite : les cartes « pont » entre deux styles, un service (dupliquer, fusionner, transformer) à la place d'un paquet en fin de partie, la ligne « va avec : … » sous une carte proposée, les combos signés entre joueurs.
+Fait aussi : la ligne « Va avec : … » sous une carte proposée (section 4 bis). Pas encore fait, gardé pour la suite : les cartes « pont » entre deux styles, un service (dupliquer, fusionner, transformer) à la place d'un paquet en fin de partie, les combos signés entre joueurs.
 
 ## 5. Les quatre classes
 

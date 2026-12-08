@@ -121,6 +121,13 @@ namespace Deck.Sim
             }
         }
 
+        private static string Tags(ArcanaCard d, bool gives)
+        {
+            var g = new HashSet<string>(); var w = new HashSet<string>();
+            ArcanaLinks.Tags(d, g, w);
+            return "[" + string.Join(",", (gives ? g : w).OrderBy(x => x).Select(x => "\"" + x + "\"")) + "]";
+        }
+
         private static void Env(ArcanaCatalog cat)
         {
             string v;
@@ -600,7 +607,7 @@ namespace Deck.Sim
                 Q(d.Id) + ":{\"id\":" + Q(d.Id) + ",\"cls\":" + Q(d.ClassId) + ",\"name\":" + Q(d.Name) + ",\"text\":" + Q(d.Text) + ",\"cost\":" + d.Cost + ",\"costX\":" + J(d.CostX)
                 + ",\"costRule\":" + Q(d.CostRule.ToString()) + ",\"kind\":" + Q(d.Kind.ToString()) + ",\"rarity\":" + Q(d.Rarity.ToString()) + ",\"aim\":" + Q(d.Aim.ToString())
                 + ",\"exhaust\":" + J(d.Exhaust) + ",\"retain\":" + J(d.Retain) + ",\"sly\":" + J(d.Sly) + ",\"unplayable\":" + J(d.Unplayable) + ",\"louche\":" + J(d.Louche) + ",\"accord\":" + J(d.Accord)
-                + ",\"upCost\":" + J(d.UpCost) + ",\"endTurnHpLoss\":" + d.EndTurnHpLoss + ",\"ethereal\":" + J(d.Ethereal) + ",\"needsEmptyDraw\":" + J(d.NeedsEmptyDraw) + ",\"killGrow\":" + d.KillGrow + ",\"scene\":" + Q(d.Scene ?? "") + ",\"arch\":" + Q(d.Archetype) + ",\"passive\":" + Q(d.Passive.ToString()) + ",\"passiveValue\":" + d.PassiveValue
+                + ",\"upCost\":" + J(d.UpCost) + ",\"endTurnHpLoss\":" + d.EndTurnHpLoss + ",\"ethereal\":" + J(d.Ethereal) + ",\"needsEmptyDraw\":" + J(d.NeedsEmptyDraw) + ",\"killGrow\":" + d.KillGrow + ",\"scene\":" + Q(d.Scene ?? "") + ",\"gives\":" + Tags(d, true) + ",\"wants\":" + Tags(d, false) + ",\"arch\":" + Q(d.Archetype) + ",\"passive\":" + Q(d.Passive.ToString()) + ",\"passiveValue\":" + d.PassiveValue
                 + ",\"fx\":[" + string.Join(",", d.Effects.Select(f => "{\"op\":" + Q(f.Op.ToString()) + ",\"n\":" + f.Amount + ",\"hits\":" + f.Hits + ",\"x\":" + J(f.X) + ",\"sel\":" + Q(f.Sel.ToString())
                     + ",\"suit\":" + (int)f.Suit + ",\"scale\":" + Q(f.Scale.ToString()) + ",\"per\":" + f.Per + ",\"div\":" + f.Div + ",\"card\":" + Q(f.CardId) + ",\"noUp\":" + J(f.NoUp) + ",\"ifEx\":" + J(f.IfExhausted) + ",\"ifFirst\":" + J(f.IfFirst) + ",\"ifShadow\":" + J(f.IfShadow) + ",\"candle\":" + f.Candle + "}")) + "]}")) + "},");
             sb.Append("\"classes\":{" + string.Join(",", cat.Classes.Values.Select(h =>

@@ -62,6 +62,9 @@ namespace Deck.Rules.Arcana
         /// Combien de cartes de base sortent du deck si on prend ce paquet (à écrire à l'écran).
         public int Remove;
         public List<ArcanaCard> Cards = new List<ArcanaCard>();
+        /// Pour chaque carte du paquet (même ordre que Cards) : la ligne « Va avec : … » qui cite les cartes du deck du joueur
+        /// qui vont avec elle, ou null si rien ne va avec. À écrire sous la carte.
+        public List<string> Links = new List<string>();
     }
 
     /// Où en est un joueur dans son style : combien de cartes gagnées, quel palier de Maîtrise, combien il en faut pour le suivant.
@@ -264,7 +267,7 @@ namespace Deck.Rules.Arcana
             int size = PackSize(tier);
             string mine = StyleOf(player);
             if (size <= 1)
-                return Offers(player, tier).Select(c => new CardPack { Id = c.Id, Name = c.Name, Text = ArcanaBag.StyleName(Catalog, c), Style = c.Archetype, Mine = mine != null && c.Archetype == mine, Cards = { c } }).ToList();
+                return Offers(player, tier).Select(c => new CardPack { Id = c.Id, Name = c.Name, Text = ArcanaBag.StyleName(Catalog, c), Style = c.Archetype, Mine = mine != null && c.Archetype == mine, Cards = { c }, Links = { GoesWithLine(player, c) } }).ToList();
             HeroClass cls = Catalog.Classes[Party[player].ClassId];
             List<ArcanaCard> clean = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => !d.Louche).ToList();
             List<ArcanaCard> louche = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => d.Louche).ToList();
@@ -307,8 +310,14 @@ namespace Deck.Rules.Arcana
                 int low = Enumerable.Range(0, last.Cards.Count).OrderBy(q => ArcanaCombat.RarityRank(last.Cards[q].Rarity)).First();
                 last.Cards[low] = louche[Rng.Next(louche.Count)];
             }
+            foreach (CardPack p in packs) p.Links = p.Cards.Select(c => GoesWithLine(player, c)).ToList();
             return packs;
         }
+
+        /// « Va avec : … » : les cartes du deck de ce joueur qui vont avec la carte proposée (ArcanaLinks). Liste vide : aucune.
+        public List<ArcanaCard> GoesWith(int player, ArcanaCard card, int max = 3) => ArcanaLinks.GoesWith(card, Party[player].Deck, max);
+        /// La même chose en une ligne prête à écrire sous la carte, ou null.
+        public string GoesWithLine(int player, ArcanaCard card) => ArcanaLinks.Line(card, Party[player].Deck);
 
         /// Combien de cartes de base un paquet fait sortir du deck : PackRemove, ou PackRemoveMap sur la grande carte (Steps >= 0),
         /// où les combats sont plus rares : chaque paquet doit changer le deck davantage.

@@ -457,6 +457,28 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Va_avec_cite_les_cartes_du_deck_qui_nourrissent_la_carte_proposee()
+        {
+            ArcanaRun run = Run(4);
+            ArcanaCatalog cat = run.Catalog;
+            int crapaud = run.Party.FindIndex(l => l.ClassId == ArcanaContent.Crapaud);
+            // Écrasement (« dégâts égaux à ton Armure ») cherche de l'Armure : Dos Rond en donne.
+            List<ArcanaCard> with = run.GoesWith(crapaud, cat.Cards["ecrasement"]);
+            Assert.Contains(with, d => d.Id == "dos_rond");
+            Assert.StartsWith("Va avec : ", run.GoesWithLine(crapaud, cat.Cards["ecrasement"]));
+            // Une carte gagnée qui va avec passe avant les cartes de départ.
+            run.Party[crapaud].Deck.Add(new CardInst { Def = cat.Cards["forteresse"] });
+            Assert.Equal("forteresse", run.GoesWith(crapaud, cat.Cards["ecrasement"])[0].Id);
+            // Une Marque et la carte qui la paie : Sermon pose des Aveux, Pénitence frappe par Aveu.
+            Assert.True(ArcanaLinks.Bond(cat.Cards["sermon"], cat.Cards["penitence"]) > 0);
+            Assert.True(ArcanaLinks.Bond(cat.Cards["mue"], cat.Cards["cendres"]) > 0);
+            Assert.True(ArcanaLinks.Bond(cat.Cards["poignee"], cat.Cards["aiguisees"]) > 0);
+            Assert.Equal(0, ArcanaLinks.Bond(cat.Cards["sermon"], cat.Cards["cendres"]));
+            // Les paquets portent la ligne de chaque carte, dans le même ordre.
+            foreach (CardPack p in run.PackOffers(crapaud, 0)) Assert.Equal(p.Cards.Count, p.Links.Count);
+        }
+
+        [Fact]
         public void Passe_Passe_ne_se_joue_pas_sans_carte_a_glisser()
         {
             ArcanaRun run = Run(4);
