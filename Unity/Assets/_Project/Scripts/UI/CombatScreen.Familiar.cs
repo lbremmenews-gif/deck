@@ -69,7 +69,7 @@ namespace Deck.UI
         private FamW MakeFamiliar(F.HeroV h, UnitW uw)
         {
             var fw = new FamW { heroId = h.id, id = h.familiar.id, still = FamTex("familier_" + h.familiar.id), bite = FamTex("familier_" + h.familiar.id + "_mord") };
-            fw.size = uw.h * 0.4f / 0.86f;
+            fw.size = uw.h * 0.4f / 0.86f * (uw.mine ? 1f : 0.8f); // plus petit chez un allié : il cache moins le nom de sa carte
             fw.root = UiKit.Rect("Familier " + h.familiar.name, _fx);
             fw.root.anchorMin = fw.root.anchorMax = new Vector2(0f, 1f);
             fw.root.pivot = new Vector2(0.5f, 0.5f);
@@ -124,7 +124,7 @@ namespace Deck.UI
             float hh = uw != null ? uw.h : fw.size * 2.15f, ww = uw != null ? uw.w : fw.size;
             // le familier d'un allié reste devant sa propre carte (il ne mord plus sur la carte voisine) ; le mien, en bout de rang, déborde côté anges
             float side = uw != null && !uw.mine ? 0.46f : 0.22f;
-            float x = c.x + ww * 0.5f - fw.size * side, y = c.y + hh * 0.5f - fw.size * (452f / 512f - 0.5f);
+            float x = c.x + ww * 0.5f - fw.size * side, y = c.y + hh * 0.5f + (uw != null && !uw.mine ? 16f : 0f) - fw.size * (452f / 512f - 0.5f);
             float sx = 1f, sy = 1f, rot = 0f, alpha = 1f, dx = 0f, dy = 0f;
             float th = now - fw.hopAt;
             if (th >= 0f && th < 0.45f)

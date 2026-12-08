@@ -179,6 +179,7 @@ namespace Deck.UI
                 // la main au repos : 6 images à 0,5 s d'écart, pour voir que les cartes bougent peu et sans trembler
                 yield return Move(new Vector2(960f, 300f));
                 for (int k = 0; k < 6; k++) { yield return Shot("../cartes-calmes/main_" + k + ".png"); yield return new WaitForSecondsRealtime(0.5f); }
+                yield return HandSizes(me);
                 Vector2 hp = Screen.DebugHandPos(Mathf.Min(2, Screen.DebugHandCount - 1));
                 yield return Move(hp + new Vector2(0f, 40f));
                 yield return new WaitForSecondsRealtime(0.4f);
@@ -663,6 +664,59 @@ namespace Deck.UI
         private bool _deathP;
 
         /// <summary>Lot P : la première mort d'ange vue pendant un combat animé, capturée en cours de planche.</summary>
+
+        /// <summary>
+        /// Chevauchements du combat : la main à 5, 8 et 10 cartes (chaque carte se survole, pas de recouvrement jusqu'à 8),
+        /// les captures sans chevauchement, puis la même table vue par le possédé (bouton « Pouvoirs »).
+        /// </summary>
+        private IEnumerator HandSizes(int me)
+        {
+            var game = _c.Authority.Game;
+            var hero = game.Combat != null && me < game.Combat.Heroes.Count ? game.Combat.Heroes[me] : null;
+            if (hero == null) { Check(false, "main à 5, 8, 10 : pas de héros"); yield break; }
+            yield return Move(new Vector2(960f, 300f));
+            yield return new WaitForSecondsRealtime(0.6f);
+            Settle(); Screen.DebugClear();
+            yield return Shot("../combat-8-decembre/unity_sans_chevauchement_4.png");
+            foreach (int want in new[] { 5, 8, 10 })
+            {
+                if (hero.Hand.Count < want) game.Combat.DrawCards(hero, want - hero.Hand.Count);
+                _c.SelectSeat(me);
+                yield return new WaitForSecondsRealtime(1.6f);
+                Settle(); Screen.DebugClear();
+                int n = Screen.DebugHandCount;
+                float minGap = 9999f;
+                for (int i = 1; i < n; i++) minGap = Mathf.Min(minGap, Screen.DebugHandPos(i).x - Screen.DebugHandPos(i - 1).x);
+                int hovered = 0; var missed = new List<string>();
+                for (int i = 0; i < n; i++)
+                {
+                    yield return Move(Screen.DebugHandPos(i) + new Vector2(0f, -100f));
+                    yield return new WaitForSecondsRealtime(0.35f);
+                    if (Screen.DebugHoverSlot == i) hovered++; else missed.Add(i + "→" + Screen.DebugHoverSlot);
+                }
+                yield return Move(new Vector2(960f, 300f));
+                yield return new WaitForSecondsRealtime(0.5f);
+                Debug.Log("[CLIC] main de " + n + " cartes : écart mini " + minGap.ToString("0") + ", " + hovered + "/" + n + " survolées" + (missed.Count > 0 ? " (ratées : " + string.Join(", ", missed) + ")" : "") + ", gauche " + Screen.DebugHandPos(0).x.ToString("0") + ", droite " + Screen.DebugHandPos(n - 1).x.ToString("0"));
+                Check(hovered == n, "main de " + n + " cartes : chaque carte se survole (" + hovered + "/" + n + ")");
+                if (n <= 8) Check(minGap >= 200f, "main de " + n + " cartes : pas de recouvrement (écart " + minGap.ToString("0") + ")");
+                Check(Screen.DebugHandPos(0).x > 260f && Screen.DebugHandPos(n - 1).x < 1660f, "main de " + n + " cartes : la pioche, l'énergie, la défausse et la fin du tour restent libres");
+                if (n == 8) yield return Shot("../combat-8-decembre/unity_sans_chevauchement_main8.png");
+                if (n == 10) yield return Shot("../combat-8-decembre/unity_main10.png");
+            }
+            // la même table vue par le possédé, pour le bouton « Pouvoirs »
+            int was = game.Run.Possessed;
+            game.Run.SetPossessed(me);
+            _c.SelectSeat(me);
+            yield return new WaitForSecondsRealtime(1.2f);
+            Settle(); Screen.DebugClear();
+            yield return Move(new Vector2(960f, 300f));
+            yield return new WaitForSecondsRealtime(0.4f);
+            yield return Shot("../combat-8-decembre/unity_sans_chevauchement_possede.png");
+            Debug.Log("[CLIC] sous « Pouvoirs » : " + HitsAt(new Vector2(1464f, 892f)));
+            game.Run.SetPossessed(was);
+            _c.SelectSeat(me);
+            yield return new WaitForSecondsRealtime(0.8f);
+        }
         private IEnumerator WatchDeathP()
         {
             float seen = Screen.DebugLastDeathAt;

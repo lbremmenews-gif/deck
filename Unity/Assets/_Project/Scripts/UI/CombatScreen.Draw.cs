@@ -339,6 +339,7 @@ namespace Deck.UI
         }
         public int DebugHotelView => _hotelView;
         public bool DebugHovering => _hover != null;
+        public int DebugHoverSlot => _hover != null ? _handOrder.IndexOf(_hover) : -1;
         public bool DebugPencil => _pencil != null && _pencil.gameObject.activeSelf;
         public int DebugHandCount => _handOrder.Count;
         /// <summary>Où la carte i est affichée en ce moment (elle peut encore voler vers sa place).</summary>

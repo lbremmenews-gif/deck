@@ -1186,18 +1186,22 @@ namespace Deck.UI
             return t;
         }
 
+        private static float HandW(int n) => n <= 7 ? HandCardW : Mathf.Min(HandCardW, (1560f - 6f * 7f) / 8f);
+
         private void HandTarget(CardW c, out Vector2 pos, out float rot, out float scale)
         {
             int n = _handOrder.Count;
             int i = c.order;
             // La main posée sur la scène et coupée par le bas de l'écran : au repos on ne voit que le haut des cartes.
-            // Les cartes ne se recouvrent plus (retour de Loïc du 8 décembre) : 208 de large, 6 de jour, jusqu'à 8 cartes ; au-delà elles se serrent.
-            float spacing = Mathf.Min(HandCardW + 6f, 1500f / Mathf.Max(1, n - 1));
+            // Les cartes ne se recouvrent plus (retour de Loïc du 8 décembre) : 6 de jour jusqu'à 8 cartes, au-delà elles se serrent.
+            // Toute la main tient entre la pioche et la défausse (x 180 à 1740) : à 8 cartes elles rapetissent un peu.
+            float w = HandW(n);
+            float spacing = n <= 8 ? w + 6f : (1560f - w) / (n - 1);
             float r = i - (n - 1) * 0.5f;
-            float hh = FaceH * HandCardW / FaceW;
+            float hh = FaceH * w / FaceW;
             pos = new Vector2(960f + r * spacing, 908f + 5f * r * r + hh * 0.5f); // le haut des cartes du milieu à y 908
             rot = -1.6f * r;
-            scale = HandCardW / FaceW;
+            scale = w / FaceW;
             CardW focus = _aimCard ?? _hover;
             if (focus != null && focus != c && focus.state == 0 && _drag == null)
             {
