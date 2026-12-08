@@ -1015,12 +1015,12 @@ namespace Deck.UI
             frame = Img(root, frameName, "Cadre");
             Local(frame.rectTransform, 0, 0, FaceW, FaceH);
             if (frame.sprite == null && _art != null) frame.sprite = _art.Ui("carte_cadre_neutre");
-            costT = Txt(frame.transform, cost.ToString(), 46, UiKit.Ink, true);
+            LoadCardFonts();
+            costT = Txt(frame.transform, cost.ToString(), _cardTextBoldFont != null ? 50 : 46, UiKit.Ink, true);
+            if (_cardTextBoldFont != null) costT.font = _cardTextBoldFont;
             Local(costT.rectTransform, 48 - 192, 46 - 300, 70, 70);
             costT.margin = new Vector4(0, 0, 0, 4);
-            TextMeshProUGUI titleT = Txt(frame.transform, Caps(title), 30, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-            Local(titleT.rectTransform, 222 - 192, 46 - 300, 262, 56);
-            titleT.enableAutoSizing = true; titleT.fontSizeMin = 16; titleT.fontSizeMax = 30;
+            CardTitle(frame.transform, title ?? "");
             Texture2D art = CardArt(artId);
             if (art != null)
             {
@@ -1050,7 +1050,8 @@ namespace Deck.UI
                 band.sprite = null; band.color = rar.Value;
                 Local(band.rectTransform, 0, 306 - 300, 152, 28);
             }
-            TextMeshProUGUI typeT = Txt(frame.transform, Caps(type), 17, rar.HasValue && rarDark ? UiKit.Cream : UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+            TextMeshProUGUI typeT = Txt(frame.transform, Caps(type), _cardTextBoldFont != null ? 18 : 17, rar.HasValue && rarDark ? UiKit.Cream : UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+            if (_cardTextBoldFont != null) typeT.font = _cardTextBoldFont;
             Local(typeT.rectTransform, 0, 307 - 300, 150, 30);
             if (meta != null && meta.ephemeral) DashedBorder(frame.transform);
             if (meta != null && meta.pick == 1)
@@ -1058,13 +1059,87 @@ namespace Deck.UI
                 TextMeshProUGUI pk = Txt(frame.transform, "+ une carte de ta main", 15, UiKit.Hex(0x6f6559), false, TextAlignmentOptions.Center);
                 Local(pk.rectTransform, 0, 556 - 300, 300, 22);
             }
-            TextMeshProUGUI body = Txt(frame.transform, BoldKeywords(text ?? ""), 28, UiKit.Ink, false, TextAlignmentOptions.Center);
+            string bodyRich = BoldKeywords(text ?? "");
+            if (_cardTextFont != null && _cardInitialFont != null) bodyRich = WithInitial(bodyRich);
+            TextMeshProUGUI body = Txt(frame.transform, bodyRich, 28, UiKit.Ink, false, TextAlignmentOptions.Center);
+            if (_cardTextFont != null) body.font = _cardTextFont;
             if (parent != _hand) TipOnCard(root, text); // la main a son propre survol (TickTips)
             Local(body.rectTransform, (26 + 358) * 0.5f - 192, (336 + 572) * 0.5f - 300, 318, 220);
             body.textWrappingMode = TextWrappingModes.Normal;
-            body.enableAutoSizing = true; body.fontSizeMin = 17; body.fontSizeMax = 30;
+            // la police des cartes est plus étroite et plus basse que l'ancienne : un corps un peu plus grand pour la même lisibilité
+            body.enableAutoSizing = true; body.fontSizeMin = _cardTextFont != null ? 19 : 17; body.fontSizeMax = _cardTextFont != null ? 33 : 30;
             if (meta != null && !string.IsNullOrEmpty(meta.shadowText)) ShadowLine(frame.transform, body, meta.shadowText);
             return root;
+        }
+
+        // ---------------- l'écriture des cartes ----------------
+        // Retour de Loïc du 8 décembre : « changer la font des cartes, mets un truc très Moyen Âge, genre qu'on voyait dans les reliures
+        // avec la majuscule très stylisée ». Titre en gothique avec une lettrine enluminée (carré rouge, lettre crème, points d'or),
+        // texte dans une écriture médiévale lisible aux chiffres clairs, première lettre du texte en rouge quand il commence par une lettre.
+        // Polices fabriquées par Deck > Fabriquer les polices des cartes ; si elles manquent, la carte garde l'ancienne écriture.
+        private static TMP_FontAsset _cardTitleFont, _cardTextFont, _cardTextBoldFont, _cardInitialFont;
+        private static bool _cardFontsLoaded;
+        private static readonly Dictionary<char, Texture2D> _lettrines = new Dictionary<char, Texture2D>();
+        public static bool DebugCardFonts => _cardTitleFont != null && _cardTextFont != null && _cardTextBoldFont != null && _cardInitialFont != null;
+
+        private static void LoadCardFonts()
+        {
+            if (_cardFontsLoaded) return;
+            _cardFontsLoaded = true;
+            _cardTitleFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Carte Titre SDF");
+            _cardTextFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Carte Texte SDF");
+            _cardTextBoldFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Carte Texte Gras SDF");
+            _cardInitialFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Lettrine SDF");
+        }
+
+        /// <summary>La tuile de la lettrine d'une majuscule (Resources/Lettrines/lettrine_XXXX.png, XXXX = code Unicode de la lettre), ou null.</summary>
+        private static Texture2D LettrineTile(char c)
+        {
+            if (_lettrines.TryGetValue(c, out Texture2D t)) return t;
+            t = Resources.Load<Texture2D>("Lettrines/lettrine_" + ((int)c).ToString("X4"));
+            _lettrines[c] = t;
+            return t;
+        }
+
+        /// <summary>Le nom de la carte : sa première lettre en lettrine, le reste en gothique, le tout centré dans la zone du titre (262 de large, centrée en 222 × 46).</summary>
+        private void CardTitle(Transform frame, string title)
+        {
+            const float zone = 262f, tile = 53f, gap = 4f;
+            Texture2D tex = _cardTitleFont != null && title.Length > 1 && char.IsLetter(title[0]) ? LettrineTile(char.ToUpperInvariant(title[0])) : null;
+            if (tex == null)
+            {
+                // pas de lettrine pour ce nom (ou polices absentes) : le nom entier, dans l'écriture des titres si elle est là
+                bool old = _cardTitleFont == null;
+                TextMeshProUGUI plain = Txt(frame, old ? Caps(title) : title, old ? 30 : 36, UiKit.Ink, old, TextAlignmentOptions.Center, old ? 2 : 0);
+                if (!old) plain.font = _cardTitleFont;
+                Local(plain.rectTransform, 222 - 192, 46 - 300, zone, 56);
+                plain.enableAutoSizing = true; plain.fontSizeMin = 16; plain.fontSizeMax = old ? 30 : 36;
+                return;
+            }
+            float restMax = zone - tile - gap;
+            TextMeshProUGUI rest = Txt(frame, title.Substring(1), 36, UiKit.Ink, false, TextAlignmentOptions.Left, 0);
+            rest.font = _cardTitleFont;
+            Local(rest.rectTransform, 222 - 192, 48 - 300, restMax, 56);
+            rest.enableAutoSizing = true; rest.fontSizeMin = 16; rest.fontSizeMax = 36;
+            rest.ForceMeshUpdate();
+            float tw = rest.textBounds.size.x;
+            if (float.IsNaN(tw) || tw < 0f || tw > restMax) tw = restMax;
+            float x0 = 222f - (tile + gap + tw) * 0.5f; // bord gauche de l'ensemble lettrine + reste du nom
+            RectTransform lr = UiKit.Rect("Lettrine", frame);
+            Local(lr, x0 + tile * 0.5f - 192, 46 - 300, tile, tile);
+            RawImage li = lr.gameObject.AddComponent<RawImage>();
+            li.texture = tex; li.raycastTarget = false;
+            Local(rest.rectTransform, x0 + tile + gap + restMax * 0.5f - 192, 48 - 300, restMax, 56);
+        }
+
+        /// <summary>La première lettre du texte en lettrine rouge. Seulement si le texte commence par une majuscule : « 3 dégâts » reste tel quel.</summary>
+        private static string WithInitial(string rich)
+        {
+            if (string.IsNullOrEmpty(rich)) return rich;
+            int i = 0;
+            while (i < rich.Length && rich[i] == '<') { int j = rich.IndexOf('>', i); if (j < 0) return rich; i = j + 1; }
+            if (i >= rich.Length || !char.IsLetter(rich[i]) || !char.IsUpper(rich[i])) return rich;
+            return rich.Substring(0, i) + "<font=\"Lettrine SDF\"><size=165%><color=#" + ColorUtility.ToHtmlStringRGB(UiKit.Red) + ">" + rich[i] + "</color></size></font>" + rich.Substring(i + 1);
         }
 
         private static Color? RarityTint(string rarity, out bool dark)
