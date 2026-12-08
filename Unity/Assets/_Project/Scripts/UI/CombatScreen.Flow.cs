@@ -439,6 +439,14 @@ namespace Deck.UI
                 case F.FlowPhase.Trial:
                     sb.Append(f.trial.id).Append('|').Append(f.trial.stage).Append('|').Append(f.trial.myPick).Append('|').Append(f.trial.votedCount).Append('|').Append(string.Join(",", f.trial.roped)).Append('|').Append(string.Join(",", f.trial.tiles));
                     break;
+                case F.FlowPhase.Council:
+                    F.CouncilV cz = f.council;
+                    sb.Append(cz.number).Append('|').Append(cz.stage).Append('|').Append(cz.myVote).Append('|').Append(cz.votedCount).Append('|').Append(cz.atoutIndex).Append('|')
+                      .Append(cz.chief).Append('|').Append(cz.trapped).Append(cz.canTrap).Append(cz.iAct).Append('|').Append(cz.lines.Count).Append('|').Append(f.dime).Append('|');
+                    foreach (F.BallotV cb in cz.ballots) sb.Append(cb.player).Append('>').Append(cb.option).Append(',');
+                    foreach (int to in cz.atoutTo) sb.Append(to).Append(';');
+                    foreach (F.DeckV dk in cz.decks) sb.Append(dk.cards.Count).Append('/');
+                    break;
                 case F.FlowPhase.Vigil:
                     sb.Append(f.night).Append('|').Append(f.vigil.ready).Append(f.vigil.asks.Count).Append(f.vigil.myTricks.Count).Append(f.vigil.peseesLeft).Append(f.vigil.flairsLeft).Append('|').Append(f.fiches.Count);
                     break;
@@ -472,6 +480,7 @@ namespace Deck.UI
                 case F.FlowPhase.Tribunal: DrawTribunalV2(v, f); return;
                 case F.FlowPhase.Trial: DrawTrialV2(v, f); return;
                 case F.FlowPhase.Vigil: DrawVigilV2(v, f); return;
+                case F.FlowPhase.Council: DrawCouncilV2(v, f); return;
             }
         }
 

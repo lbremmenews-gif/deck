@@ -52,11 +52,23 @@ Partie complète : 4,4 Conseils, surveillance posée à 55 % des Conseils et sur
 
 ## Pour l'écran (Unity)
 
-- Phase `FlowPhase.Council = 9`, musique « evenement », `voiceChat` vrai. Option `FlowOptions.Council` (vrai par défaut, il faut 3 joueurs au moins). **Dans Unity, `ArcanaAuthority.CouncilScreens = false` coupe le Conseil tant que l'écran n'existe pas : le passer à true une fois l'écran fait.**
+- Phase `FlowPhase.Council = 9`, musique « evenement », `voiceChat` vrai. Option `FlowOptions.Council` (vrai par défaut, il faut 3 joueurs au moins). Dans Unity, `ArcanaAuthority.CouncilScreens` coupe ou ouvre le Conseil (true depuis que l'écran existe).
 - Vue `FlowView.council` (`CouncilV`) : `number`, `stage` (0 à 4), `title`, `text`, `rules` (la règle de l'étape en clair, à afficher telle quelle), `rows` (le Bilan), `titles`, `minutes`, `candidates`, `myVote`, `votedCount`, `ballots` (qui vote pour qui), `atouts`, `atoutIndex`, `atoutTo`, `canTrap`, `trapCost`, `trapped` (possédé seul), `chief`, `decks` (Réquisition : `CardV.takeable`), `iAct`, `lines`. Aussi `FlowView.chief`, `FlowView.watched`, `SeatV.chief`, `SeatV.watched`, `HeroV.open`, `HeroV.openHand`, `CardV.atout`, `CardV.trapped` (possédé seul), cadre de carte « atout ».
 - Intentions : `IntentKind.Council = 30` (étape 0 : a = 0 « vu » ; 1 : a = joueur élu ; 2 : a = destinataire de l'Atout courant ; 3, Chef seul : a = joueur source ou −1, b = index dans son jeu, c = destinataire ; 4 : a = joueur épinglé ou −1) et `IntentKind.CouncilTrap = 31` (possédé, étape 2 : a = index de l'Atout ou −1).
 - Journal : lignes de kind « conseil » (clés conseil, conseil_chef, conseil_chef_elu, conseil_atout, conseil_atout_donne, conseil_requisition_ouverte, conseil_requisition, conseil_requisition_rien, conseil_soupcon, conseil_surveillance) ; au possédé seul, kind « dime » (conseil_dime, conseil_surveille). Voix off : clé « conseil ». En combat, un piège qui saute émet `AEvent.Cursed` avec le vfx `atout_piege`.
 - Code : `Prototype/Rules/Flow/ArcanaGame.Council.cs`, `Prototype/Rules/Arcana/ArcanaAtouts.cs`, tests `Prototype/Rules.Tests/CouncilTests.cs`.
+
+## L'écran dans le jeu (Unity)
+
+`Unity/Assets/_Project/Scripts/UI/CombatScreen.Council.cs`, écrit hors du PC le 8 décembre 2026, à vérifier à l'écran.
+
+- Sur le papier du tribunal : titre de l'étape, les cinq étapes en petit dessous (faites barrées, en cours en rouge), et en bas la règle de l'étape (`council.rules`) dans un cartouche.
+- Le Bilan : feuille de chiffres à gauche (en rouge, ceux qui valent un titre), les trois titres à droite, les faits du chapitre dessous, languette « vu ».
+- Le Chef, les Atouts, le Soupçon : le rang de cartes du tribunal (`VoteCards`), signes des votants au-dessus de chaque carte, mentions sous les noms (Chef, Tire-au-flanc, Atout reçu, sous surveillance). Aux Atouts, la carte en jeu est à gauche ; le possédé a un billet sombre pour la piéger. Au Soupçon, la fente « Personne ».
+- La Réquisition : un rang de petites cartes par joueur ; une carte survolée se lit en grand à droite ; le Chef clique une carte puis « pour untel », ou la languette « ne rien prendre ».
+- En combat : une étiquette « voir sa main » sur la carte du joueur surveillé ouvre sa main (`HeroV.openHand`).
+- Cadre des Atouts : `Art/UI/carte_cadre_atout.png` ; images : `Resources/CardArt/<id>.png`. Voix off : déclencheur « conseil » dans `Audio/voix_off.json`.
+- Test au clic : `ClickTest.LotConseil` (captures dans `ArtDirection/conseil/`).
 
 ## Démo du navigateur
 

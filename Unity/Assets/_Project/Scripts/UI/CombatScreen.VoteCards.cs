@@ -52,7 +52,7 @@ namespace Deck.UI
         /// voters(joueur) : vote à main levée, les signes de ceux qui l'ont nommé (null : vote secret).
         /// </summary>
         private void VoteCards(F.FlowView f, int me, string key, Func<int, bool> allowed, int myVote, Action<int> vote,
-                               bool depositions, string blankTitle, string blankSub, Func<int, List<string>> voters)
+                               bool depositions, string blankTitle, string blankSub, Func<int, List<string>> voters, bool blank = true)
         {
             if (key != _ballotKey) { _ballotKey = key; _ballotShownFor = -2; _ballotAnimAt = -10f; _previewVote = -2; }
             if (_votePreview) { myVote = _previewVote; vote = p => { _previewVote = p; Redraw(); }; }
@@ -97,8 +97,9 @@ namespace Deck.UI
                 }
                 if (depositions) DepositionUnder(f, s.player, cx, i);
             }
-            DrawBlankSlot(blankTitle, blankSub, myVote == -1, () => vote(-1));
-            DrawBallot(f, myVote);
+            // blank faux : un vote où il faut nommer quelqu'un (le Chef, un Atout du Conseil), pas de fente
+            if (blank) DrawBlankSlot(blankTitle, blankSub, myVote == -1, () => vote(-1));
+            DrawBallot(f, blank || myVote >= 0 ? myVote : -2);
         }
 
         /// <summary>La déposition d'un joueur, retournée sous sa carte (rien s'il n'y en a pas).</summary>
