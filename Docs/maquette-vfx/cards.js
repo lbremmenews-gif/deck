@@ -171,7 +171,7 @@
     grp(ctx, 250, 622, -0.07 * P.an + 0.10 * P.st, -12 * P.an + 16 * P.st, 0, 1, 1, () => {
       // queue qui fouette
       const tw = 30 * P.st - 12 * P.an;
-      const tail = [[190, 560], [120, 590], [84 - tw, 540 - tw * 0.6], [110 - tw * 1.4, 470 + tw * 0.4], [150 - tw, 500 - tw * 0.3]];
+      const tail = [[226, 520], [196, 552], [120, 590], [84 - tw, 540 - tw * 0.6], [106 - tw * 1.4, 486 + tw * 0.4], [146 - tw, 514 - tw * 0.3]];   // elle part de sous le manteau (Loïc : « la queue n'est pas collée »)
       wobblyPath(ctx, tail, r, 3, false); ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.stroke();
       wobblyPath(ctx, tail, rnd(sd), 3, false); ctx.lineWidth = 4; ctx.strokeStyle = FLESH; ctx.stroke();
       // jambes
@@ -193,7 +193,7 @@
       });
       grp(ctx, 196, 356, 0.35 * P.an - 0.55 * P.st, 0, 0, 1, 1, () => {
         // le couteau, lame dressée à l'écart du manteau (demande de Loïc) : dans la patte, ou serré par la pince en fer-blanc
-        if (ROBOT === 0) { ratKnife(ctx, r, 117, 444, -0.47); tinClaw(ctx, r, 132, 430, 2.4); }
+        if (ROBOT === 0) { ratKnife(ctx, r, 117, 444, -0.15); tinClaw(ctx, r, 132, 430, 2.4); }   // plus droit : la pince le tient plus loin du corps, il toucherait le cadre pendant l'élan
         else ratKnife(ctx, r, 131, 431, -0.47);
         shape(ctx, r, [[196, 356], [128, 420], [142, 436], [206, 392]], LC(0, YELLOW), 5);
         if (ROBOT === 0) { tinDeco(ctx, r, [186, 386], [140, 426], [194, 372]); tinBulb(ctx, r, 190, 356, -30, -30, P); }
