@@ -125,7 +125,7 @@ namespace Deck.Rules.Tests
             for (int n = 0; n < 40; n++)
             {
                 List<ArcanaCard> offers = run.Offers(2, n % 3);
-                Assert.Equal(bag.Style, offers[0].Archetype);
+                Assert.True(offers[0].InStyle(bag.Style));
                 Assert.Equal(offers.Count, offers.Select(o => o.Id).Distinct().Count());
             }
         }
@@ -423,10 +423,10 @@ namespace Deck.Rules.Tests
                     // Le premier est du style du joueur, le deuxième d'un autre style de sa classe, le dernier est le pêle-mêle.
                     Assert.True(packs[0].Mine);
                     Assert.Equal(run.StyleOf(p), packs[0].Style);
-                    Assert.All(packs[0].Cards, c => Assert.Equal(packs[0].Style, c.Archetype));
+                    Assert.All(packs[0].Cards, c => Assert.True(c.InStyle(packs[0].Style)));
                     Assert.NotNull(packs[1].Style);
                     Assert.NotEqual(packs[0].Style, packs[1].Style);
-                    Assert.All(packs[1].Cards, c => Assert.Equal(packs[1].Style, c.Archetype));
+                    Assert.All(packs[1].Cards, c => Assert.True(c.InStyle(packs[1].Style)));
                     Assert.Equal("pele_mele", packs[2].Id);
                     // Jamais deux fois la même carte sur l'écran, jamais de carte de départ, de jeton ou de carte OVNI.
                     List<ArcanaCard> all = packs.SelectMany(k => k.Cards).ToList();
@@ -476,6 +476,26 @@ namespace Deck.Rules.Tests
             Assert.Equal(0, ArcanaLinks.Bond(cat.Cards["sermon"], cat.Cards["cendres"]));
             // Les paquets portent la ligne de chaque carte, dans le même ordre.
             foreach (CardPack p in run.PackOffers(crapaud, 0)) Assert.Equal(p.Cards.Count, p.Links.Count);
+        }
+
+        [Fact]
+        public void Une_carte_pont_compte_pour_la_Maitrise_de_ses_deux_styles()
+        {
+            ArcanaRun run = Run(4);
+            ArcanaCatalog cat = run.Catalog;
+            int crapaud = run.Party.FindIndex(l => l.ClassId == ArcanaContent.Crapaud);
+            HeroLoadout l = run.Party[crapaud];
+            ArcanaCard pont = cat.Cards["fourneau"];
+            Assert.Equal("forge", pont.Archetype);
+            Assert.Equal("carapace", pont.Archetype2);
+            Assert.True(pont.InStyle("forge") && pont.InStyle("carapace") && !pont.InStyle("riposte"));
+            l.Style = "carapace";
+            int before = run.MasteryOf(crapaud).Count;
+            l.Deck.Add(new CardInst { Def = pont });
+            Assert.Equal(before + 1, run.MasteryOf(crapaud).Count);
+            l.Style = "forge";
+            Assert.Equal(1, run.MasteryOf(crapaud).Count);
+            Assert.Contains("·", ArcanaBag.StyleName(cat, pont));
         }
 
         [Fact]

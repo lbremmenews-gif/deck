@@ -22,13 +22,19 @@ namespace Deck.Rules.Arcana
 
         public int CandleSlots(HeroUnit h) => B.CandleSlots + h.Power(PassiveKind.CandleSlot);
 
-        /// La dernière carte jouée ce tour par un autre joueur (null si personne n'a joué).
+        /// La carte que copie « Singerie » : la plus chère jouée ce tour par un autre joueur (à coût égal, la plus rare, puis la dernière).
+        /// Null si personne n'a joué. Avant le 8 décembre au soir c'était la dernière carte jouée, souvent une petite : le Double ne valait rien.
         public CardInst LastAllyCard(HeroUnit h)
         {
-            for (int i = PlayedThisRound.Count - 1; i >= 0; i--)
-                if (PlayedThisRound[i].Key != h.Id) return PlayedThisRound[i].Value;
-            return null;
+            CardInst best = null;
+            foreach (KeyValuePair<int, CardInst> p in PlayedThisRound)
+            {
+                if (p.Key == h.Id || !CanCopy(p.Value) || p.Value.Def.CostX) continue;
+                if (best == null || Worth(p.Value) >= Worth(best)) best = p.Value;
+            }
+            return best;
         }
+        private static int Worth(CardInst c) => c.Def.Cost * 10 + RarityRank(c.Def.Rarity);
 
         /// Qui encaisse le coup destiné à ce héros : celui qui s'est mis devant lui (Provocation),
         /// celui qui s'est mis devant tout le monde (La Porte), sinon lui-même.

@@ -9,6 +9,8 @@ const canCopy = c => !!c && c.def.kind !== 'Malediction' && !c.eph && !c.def.fx.
 const RARITY_NAME = { Depart: 'Geste', Commune: 'Commune', PeuCommune: 'Peu commune', Rare: 'Rare', Legendaire: 'Légendaire', Mythique: 'Mythique', Interdit: 'Interdit', Jeton: 'Jeton' };
 const CANDLE = ['rouge', 'blanc', 'noir'];
 
+// Une carte pont (arch2) appartient à deux styles : elle compte pour la Maîtrise des deux.
+const inStyle = (d, st) => !!st && (d.arch === st || d.arch2 === st);
 class Combat {
   constructor(seed) { this.rng = new Rng(seed); this.heroes = []; this.foes = []; this.log = []; this.round = 0; this.over = false; this.won = false; this.exAny = 0; this.ga = 0; this.louche = []; this.boss = null; this.hpBonus = 0; this.forceBonus = 0; this.guardArmor = 0; this.extraFoes = []; this.hpLost = 0; this.downed = new Set(); this.elite = false; this.ease = 0; this.bell = -1; this.dime = 0; this.voiceShield = -1; this.playedRound = []; this.turnDraw = false; this.zeroPlay = false; this.encHp = 100; this.encDmg = 100; this.wagerHp = 0; this.wagerDmg = 0; this.cardsRound = 0; this.fedFoe = -1; this.fedRound = -1; this.fiole = false; this.fiolesUsed = []; this.loucheFiole = []; }
   addHero(l) { const cls = DATA.classes[l.cls], sp = Bag.progress(l); const h = { masteryStyle: sp.style, mastery: sp.level, styleCards: sp.count, masteryUsed: false, id: this.heroes.length, hero: true, name: cls.name, cls, maxHp: l.max || cls.hp, hp: l.hp > 0 ? Math.min(l.hp, l.max || cls.hp) : (l.max || cls.hp), armor: 0, possessed: !!l.possessed, robot: l.robot == null ? -1 : l.robot, voices: l.possessed ? B.voiceCharges + (l.voiceDelta || 0) : 0, deck: l.deck, draw: [], hand: [], discard: [], exhausted: [], powers: {}, aveuUsed: new Set(), forge: 0, echo: 0, created: 0, candles: [], flame: 0, energy: 0, energyNext: 0, drawNext: 0, force: 0, tempForce: 0, thorns: 0, tempThorns: 0, burnOnHit: 0, taunt: false, sealed: false, heldBy: -1, cut: [], retainAll: false, ended: false, firstDone: false, exTurn: false, attacked: false, played: 0, attacks: 0, guardedBy: -1, shadow: false, shadowPlays: 0, formSwitched: false, familiar: null, heldUp: 0, jailed: 0, jailBreak: 0, relics: (l.relics || []).map(id => DATA.relics[id]).filter(Boolean), fioles: (l.fioles || []).map(id => DATA.fioles[id]).filter(Boolean) }; this.heroes.push(h); return h; }
@@ -89,7 +91,7 @@ class Combat {
       const keptE = this.power(h, 'KeepEnergy') && this.round > 1 ? h.energy : 0; h.energy = Math.max(0, B.energy + h.energyNext + keptE); if (this.power(h, 'LowHpEnergy') && h.hp * 2 <= h.maxHp) h.energy += this.power(h, 'LowHpEnergy'); h.energyNext = 0; h.echo = 0; h.created = 0; h.tempForce = 0; h.tempThorns = 0; h.burnOnHit = 0; h.taunt = false; h.guardedBy = -1; h.formSwitched = false; h.sealed = false; h.heldBy = -1; h.retainAll = false; h.firstDone = false; h.exTurn = false; h.attacked = false; h.played = 0; h.attacks = 0; h.aveuUsed.clear();
       for (const c of h.hand) c.kept++;
       this.turnDraw = true; this.drawCards(h, Math.max(0, B.handSize + h.drawNext)); this.turnDraw = false; h.drawNext = 0; h.masteryUsed = false;
-      if (this.round === 1 && h.mastery >= 1) { const mine = h.draw.filter(c => c.def.arch === h.masteryStyle && c.def.rarity !== 'Depart'); if (mine.length) { const got = mine[this.rng.next(mine.length)]; h.draw.splice(h.draw.indexOf(got), 1); h.hand.push(got); } this.emit('Mastery', { target: h.id, amount: h.mastery, vfx: 'maitrise', text: h.name + ' maîtrise « ' + DATA.styles[h.masteryStyle].name + ' » (' + h.styleCards + ' cartes) : une carte de ce style vient en plus dans sa main' + (h.mastery >= 2 ? ', et la première qu\'il joue à chaque tour coûte 1 de moins.' : '.') }); }
+      if (this.round === 1 && h.mastery >= 1) { const mine = h.draw.filter(c => inStyle(c.def, h.masteryStyle) && c.def.rarity !== 'Depart'); if (mine.length) { const got = mine[this.rng.next(mine.length)]; h.draw.splice(h.draw.indexOf(got), 1); h.hand.push(got); } this.emit('Mastery', { target: h.id, amount: h.mastery, vfx: 'maitrise', text: h.name + ' maîtrise « ' + DATA.styles[h.masteryStyle].name + ' » (' + h.styleCards + ' cartes) : une carte de ce style vient en plus dans sa main' + (h.mastery >= 2 ? ', et la première qu\'il joue à chaque tour coûte 1 de moins.' : '.') }); }
       const tfo = this.power(h, 'TurnForge'); if (tfo) this.doForge(h, tfo);
       const bab = this.power(h, 'TurnBabiole'); if (bab) this.addCard(h, 'babiole', bab, 'hand');
       const burn = this.power(h, 'TurnBurnAll'); if (burn) for (const f of this.aliveF()) this.addMark(h, f, 1, burn);
@@ -144,7 +146,7 @@ class Combat {
     this.beginRound();
   }
   // ----- cartes -----
-  masteryApplies(h, c) { return h.mastery >= 2 && !h.masteryUsed && !c.def.costX && c.def.arch === h.masteryStyle && c.def.rarity !== 'Depart' && this.baseCost(h, c) > 0; }
+  masteryApplies(h, c) { return h.mastery >= 2 && !h.masteryUsed && !c.def.costX && inStyle(c.def, h.masteryStyle) && c.def.rarity !== 'Depart' && this.baseCost(h, c) > 0; }
   costOf(h, c) { const cost = this.baseCost(h, c); return this.masteryApplies(h, c) ? cost - 1 : cost; }
   baseCost(h, c) { const d = c.def; if (d.costX) return h.energy; if (c.free || (d.id === 'epee' && this.power(h, 'SwordFree'))) return 0; let cost = d.cost; if (c.up && d.upCost) cost--; if (d.costRule === 'PerAllyAttacker') cost -= this.heroes.filter(x => x !== h && x.attacked).length; else if (d.costRule === 'PerExhaustAnyone') cost -= this.exAny; else if (d.costRule === 'PerKept') cost -= c.kept; return Math.max(0, cost); }
   value(c, fx) { let a = fx.n; if (c.up && !c.def.upCost && !fx.noUp && a > 0 && UPG[fx.op]) a += Math.max(1, Math.floor((a * B.upgradePercent + 50) / 100)); if (fx.op === 'Damage' || fx.op === 'Drain') a += c.bonus + (c.perm || 0); return a; }
@@ -364,7 +366,7 @@ class Combat {
   // ----- la refonte : Forge, Double, Cierges (ArcanaPlans.cs) -----
   playsFirst(h) { return !this.heroes.some(o => o !== h && o.played > 0); }
   candleSlots(h) { return B.candleSlots + this.power(h, 'CandleSlot'); }
-  lastAllyCard(h) { for (let i = this.playedRound.length - 1; i >= 0; i--) if (this.playedRound[i][0] !== h.id) return this.playedRound[i][1]; return null; }
+  lastAllyCard(h) { let best = null; const worth = c => c.def.cost * 10 + (RANK[c.def.rarity] || 0); for (const [who, c] of this.playedRound) { if (who === h.id || !canCopy(c) || c.def.costX) continue; if (!best || worth(c) >= worth(best)) best = c; } return best; }
   doForge(h, n) { if (h.hp <= 0 || n <= 0) return; h.forge += n; const has = [...h.hand, ...h.draw, ...h.discard].some(c => c.def.id === 'epee'); this.emit('Buffed', { actor: h.id, target: h.id, amount: n, vfx: 'forge', text: h.name + ' forge : L\'Épée gagne ' + n + ' dégâts (' + (B.swordDamage + h.forge) + ').' }); if (!has) this.addCard(h, 'epee', 1, 'hand'); }
   recallSword(h) { const s = [...h.draw, ...h.discard].find(c => c.def.id === 'epee'); if (!s) { if (!h.hand.some(c => c.def.id === 'epee')) this.addCard(h, 'epee', 1, 'hand'); return; } if (h.hand.length >= B.maxHand) return; for (const p of [h.draw, h.discard]) { const i = p.indexOf(s); if (i >= 0) p.splice(i, 1); } h.hand.push(s); this.emit('CardAdded', { target: h.id, amount: 1, card: 'epee', vfx: 'rappel', text: 'L\'Épée revient dans la main de ' + h.name + '.' }); }
   created(h, n) { h.created += n; const a = this.power(h, 'CreateArmor'); if (a) this.gainArmor(h, a * n, false); }
@@ -667,7 +669,7 @@ function rarityOdds(key, tier) { const odds = (tier >= 2 ? B.rarityBoss : tier =
 // Trois souvenirs de la classe. Plus c'est rare, plus c'est dur à obtenir ; tier : 0 combat ordinaire, 1 élite, 2 boss.
 function rollOffers(cls, rng, tier = 0, key = cls, extra = 0, style = null) {
   const loot = DATA.classes[cls].loot.map(id => DATA.cards[id]), clean = loot.filter(d => !d.louche), louche = loot.filter(d => d.louche), out = [], odds = rarityOdds(key, tier), total = odds.reduce((a, b) => a + b, 0); let g = 0;
-  while (out.length < B.rewardOffers + extra && g++ < 200) { let r = rng.next(total), i = 0; while (i < odds.length - 1 && r >= odds[i]) { r -= odds[i]; i++; } let pool = clean.filter(d => d.rarity === TIERS[i] && !out.includes(d)); if (style && out.length < DATA.bag.styleOffers) { let mine = pool.filter(d => d.arch === style); if (!mine.length && g > 20) mine = clean.filter(d => d.arch === style && !out.includes(d) && Math.abs(RANK[d.rarity] - RANK[TIERS[i]]) <= 1); if (!mine.length && g <= 60) continue; if (mine.length) pool = mine; } if (pool.length) out.push(pool[rng.next(pool.length)]); }
+  while (out.length < B.rewardOffers + extra && g++ < 200) { let r = rng.next(total), i = 0; while (i < odds.length - 1 && r >= odds[i]) { r -= odds[i]; i++; } let pool = clean.filter(d => d.rarity === TIERS[i] && !out.includes(d)); if (style && out.length < DATA.bag.styleOffers) { let mine = pool.filter(d => inStyle(d, style)); if (!mine.length && g > 20) mine = clean.filter(d => inStyle(d, style) && !out.includes(d) && Math.abs(RANK[d.rarity] - RANK[TIERS[i]]) <= 1); if (!mine.length && g <= 60) continue; if (mine.length) pool = mine; } if (pool.length) out.push(pool[rng.next(pool.length)]); }
   PITY[key] = out.some(d => RANK[d.rarity] >= 3) ? 0 : (PITY[key] || 0) + 1;
   if (louche.length && out.length && rng.next(100) < B.loucheOfferPercent) { const keep = style ? Math.min(DATA.bag.styleOffers, out.length - 1) : 0; let low = keep; out.forEach((d, i) => { if (i >= keep && RANK[d.rarity] < RANK[out[low].rarity]) low = i; }); out[low] = louche[rng.next(louche.length)]; }
   return out;
@@ -678,10 +680,10 @@ function rollOffers(cls, rng, tier = 0, key = cls, extra = 0, style = null) {
 function rollPacks(cls, rng, tier = 0, key = cls, extra = 0, style = null) {
   const K = DATA.bag, size = K.packSize, loot = DATA.classes[cls].loot.map(id => DATA.cards[id]), clean = loot.filter(d => !d.louche), louche = loot.filter(d => d.louche);
   const odds = rarityOdds(key, tier), oddsMix = rarityOdds(key, Math.min(2, tier + 1)), want = B.rewardOffers + extra, used = [], packs = [];
-  const styles = Object.values(DATA.styles).filter(s => s.cls === cls && clean.filter(d => d.arch === s.id).length >= size).map(s => [rng.next(1000), s.id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  const styles = Object.values(DATA.styles).filter(s => s.cls === cls && clean.filter(d => inStyle(d, s.id)).length >= size).map(s => [rng.next(1000), s.id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   if (style && styles.includes(style)) { styles.splice(styles.indexOf(style), 1); styles.unshift(style); }
   for (let k = 0; k < want; k++) {
-    const theme = k < want - 1 && k < styles.length ? styles[k] : null, pool = theme ? clean.filter(d => d.arch === theme) : clean;
+    const theme = k < want - 1 && k < styles.length ? styles[k] : null, pool = theme ? clean.filter(d => inStyle(d, theme)) : clean;
     const pack = { id: theme ? 'style_' + theme : 'pele_mele', style: theme, mine: !!theme && theme === style, name: theme ? DATA.styles[theme].name : 'Pêle-Mêle', text: theme ? DATA.styles[theme].text : 'Un peu de tout, sans plan, mais des cartes plus rares.', cards: [] };
     for (let n = 0; n < size; n++) {
       const o = theme ? odds : oddsMix; let r = rng.next(o.reduce((a, b) => a + b, 0)), i = 0; while (i < o.length - 1 && r >= o[i]) { r -= o[i]; i++; }
@@ -724,10 +726,10 @@ const Bag = {
     return true;
   },
   // La Maîtrise : le style dont le joueur a le plus de cartes gagnées (à égalité, celui de son bagage), et son palier.
-  progress(p) { const K = DATA.bag, n = {}; (p.deck || []).forEach(c => { const s = DATA.styles[c.def.arch]; if (c.def.rarity !== 'Depart' && s && s.cls === p.cls) n[c.def.arch] = (n[c.def.arch] || 0) + 1; }); let best = p.style && DATA.styles[p.style] ? p.style : null; for (const k of Object.keys(n).sort()) if (!best || n[k] > (n[best] || 0)) best = k; const count = best ? n[best] || 0 : 0, level = count >= K.masterySecond ? 2 : count >= K.masteryFirst ? 1 : 0; return { style: best, name: best ? DATA.styles[best].name : null, count, level, next: level === 0 ? K.masteryFirst : level === 1 ? K.masterySecond : 0 }; },
+  progress(p) { const K = DATA.bag, n = {}; (p.deck || []).forEach(c => { for (const a of [c.def.arch, c.def.arch2]) { const s = a && DATA.styles[a]; if (c.def.rarity !== 'Depart' && s && s.cls === p.cls) n[a] = (n[a] || 0) + 1; } }); let best = p.style && DATA.styles[p.style] ? p.style : null; for (const k of Object.keys(n).sort()) if (!best || n[k] > (n[best] || 0)) best = k; const count = best ? n[best] || 0 : 0, level = count >= K.masterySecond ? 2 : count >= K.masteryFirst ? 1 : 0; return { style: best, name: best ? DATA.styles[best].name : null, count, level, next: level === 0 ? K.masteryFirst : level === 1 ? K.masterySecond : 0 }; },
   // Le style d'un joueur : celui de son bagage, sinon celui dont il a le plus de cartes gagnées.
-  styleOf(p) { if (p.style) return p.style; const n = {}; p.deck.forEach(c => { const s = DATA.styles[c.def.arch]; if (c.def.rarity !== 'Depart' && s && s.cls === p.cls) n[c.def.arch] = (n[c.def.arch] || 0) + 1; }); let best = null; for (const k in n) if (!best || n[k] > n[best]) best = k; return best; },
-  styleName(d) { const s = d && DATA.styles[d.arch]; return s && s.cls === d.cls ? s.name : null; },
+  styleOf(p) { return Bag.progress(p).style; },
+  styleName(d) { const s = d && DATA.styles[d.arch], s2 = d && d.arch2 && DATA.styles[d.arch2]; return s && s.cls === d.cls ? s.name + (s2 ? ' · ' + s2.name : '') : null; },
   // Le Troc : le souvenir prend la place d'une carte de départ.
   swap(p, d, at) { if (at < 0 || at >= p.deck.length || p.deck[at].def.rarity !== 'Depart') return false; p.deck[at] = mk(d.id); return true; },
   botTake(p, d) { const at = Bag.basicIndex(p); if (at < 0 || !Bag.swap(p, d, at)) p.deck.push(mk(d.id)); },

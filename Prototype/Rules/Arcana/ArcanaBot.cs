@@ -461,7 +461,7 @@ namespace Deck.Rules.Arcana
                     double v = 3.5 + ArcanaCombat.RarityRank(d.Rarity) * 1.6;
                     if (d.Louche) v = st == BotStyle.Traitre ? 30 : -30;
                     if (d.Accord) v += st == BotStyle.Solo ? -3 : 1;
-                    v += Math.Min(3, l.Deck.Count(c => c.Def.Archetype == d.Archetype && c.Def.Rarity != Rarity.Depart)) * 1.2;
+                    v += Math.Min(3, l.Deck.Count(c => (c.Def.InStyle(d.Archetype) || c.Def.InStyle(d.Archetype2)) && c.Def.Rarity != Rarity.Depart)) * 1.2;
                     if (d.Kind == CardKind.Pouvoir && l.Deck.Any(c => c.Def.Id == d.Id)) v -= 5;
                     s += v;
                 }
@@ -479,7 +479,7 @@ namespace Deck.Rules.Arcana
                 double s = 3.5 + ArcanaCombat.RarityRank(d.Rarity) * 1.6;
                 if (d.Louche) s = st == BotStyle.Traitre ? 12 : -10;
                 if (d.Accord) s += st == BotStyle.Solo ? -3 : 1;
-                int same = l.Deck.Count(c => c.Def.Archetype == d.Archetype && c.Def.Rarity != Rarity.Depart);
+                int same = l.Deck.Count(c => (c.Def.InStyle(d.Archetype) || c.Def.InStyle(d.Archetype2)) && c.Def.Rarity != Rarity.Depart);
                 s += Math.Min(3, same) * 1.2;
                 if (d.Kind == CardKind.Pouvoir && l.Deck.Any(c => c.Def.Id == d.Id)) s -= 5;
                 s += rng.Next(100) / 40.0;

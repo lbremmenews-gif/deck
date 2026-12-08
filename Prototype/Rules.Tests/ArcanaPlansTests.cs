@@ -293,11 +293,13 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Singerie_copie_la_derniere_carte_d_un_allie()
+        public void Singerie_copie_la_carte_la_plus_chere_jouee_par_un_allie()
         {
             ArcanaCombat k = Fight(ArcanaContent.Rat, ArcanaContent.Crapaud);
             k.Hero(1).Energy = 5;
             k.Play(1, Give(k, 1, "forteresse"));
+            // Une petite carte jouée ensuite ne change rien : c'est la plus chère qui est copiée, pas la dernière.
+            k.Play(1, Give(k, 1, "dos_rond"));
             k.Play(0, Give(k, 0, "singerie"));
             CardInst copy = k.Hero(0).Hand.FirstOrDefault(c => c.Def.Id == "forteresse");
             Assert.NotNull(copy);

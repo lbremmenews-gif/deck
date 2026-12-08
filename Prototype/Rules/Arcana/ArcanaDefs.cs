@@ -118,6 +118,10 @@ namespace Deck.Rules.Arcana
         /// Ce que fait le héros sur l'illustration, en une ligne (pour le fil qui dessine).
         public string Scene;
         public string Archetype;
+        /// Carte « pont » : un second style. Elle compte pour la Maîtrise des deux et peut sortir dans les paquets des deux.
+        public string Archetype2;
+        /// Vrai si la carte appartient à ce style (le sien ou son second).
+        public bool InStyle(string style) => style != null && (Archetype == style || Archetype2 == style);
         public string Vfx;
         public List<Fx> Effects = new List<Fx>();
         public PassiveKind Passive;
