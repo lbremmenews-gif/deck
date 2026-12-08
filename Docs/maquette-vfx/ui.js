@@ -3,7 +3,7 @@
 (function () {
   const K = window.inkKit, { INK, CREAM, RED, GREEN, BLUE, YELLOW, FLESH } = K;
   const SERIF = 'Georgia, "DejaVu Serif", serif';
-  const CLASS = { rat: RED, crapaud: GREEN, hibou: YELLOW, serpent: BLUE, neutre: '#d8cdb0', malediction: '#45424d' };
+  const CLASS = { rat: RED, crapaud: GREEN, hibou: YELLOW, serpent: BLUE, neutre: '#d8cdb0', malediction: '#45424d', atout: '#45424d' };
 
   function at(ctx, x, y, k, fn) { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); fn(); ctx.restore(); }
   function text(ctx, str, x, y, size, opt) {
@@ -51,6 +51,12 @@
     const r = K.rnd(seed || 3), col = CLASS[cls] || CLASS.neutre, own = cls === 'rat' || cls === 'crapaud' || cls === 'hibou' || cls === 'serpent';
     K.shape(ctx, r, [[6, 6], [378, 6], [378, 594], [6, 594]], own ? col : CREAM, 9);
     if (own) K.shape(ctx, r, [[19, 19], [365, 19], [365, 581], [19, 581]], CREAM, 3);
+    // un Atout n'est à personne : ses quatre bords portent les couleurs des quatre bêtes
+    if (cls === 'atout') {
+      K.shape(ctx, r, [[6, 6], [378, 6], [361, 23], [23, 23]], RED, 3); K.shape(ctx, r, [[378, 6], [378, 594], [361, 577], [361, 23]], GREEN, 3);
+      K.shape(ctx, r, [[378, 594], [6, 594], [23, 577], [361, 577]], YELLOW, 3); K.shape(ctx, r, [[6, 594], [6, 6], [23, 23], [23, 577]], BLUE, 3);
+      K.shape(ctx, r, [[6, 6], [378, 6], [378, 594], [6, 594]], null, 9);
+    }
     const arc = (cx, cy, rx, ry, a0, a1, n) => { const pts = []; for (let k = 0; k <= n; k++) { const a = a0 + (a1 - a0) * k / n; pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); } return pts; };
     if (cls === 'rat') {
       // la collerette : le bas du panneau pend en pointes, un grelot au bout de chacune
@@ -82,6 +88,10 @@
       pts.push([354, 300]); for (let i = 8; i >= 0; i--) { if (i >= 2 && i <= 6) { if (i === 6) pts.push([282, 300], [102, 300]); continue; } pts = pts.concat(arc(48 + i * 36, 300, 18, 16, 0, Math.PI, 5)); }
       K.shape(ctx, r, pts, col, 5);
       for (let j = 0; j < 2; j++) for (let i = 0; i < (j ? 8 : 9); i++) { const x = (j ? 66 : 48) + i * 36; if (x > 96 && x < 288 && j === 1) continue; K.line(ctx, r, arc(x, 112 + j * 20, 15, 12, Math.PI, Math.PI * 2, 5), 2, INK, 0.2); }
+    } else if (cls === 'atout') {
+      // un panneau sombre, et de chaque côté de l'étiquette deux fanions : rouge et vert, jaune et bleu
+      K.shape(ctx, r, [[30, 78], [354, 78], [354, 306], [30, 306]], col, 5);
+      [[44, RED], [78, GREEN], [282, YELLOW], [316, BLUE]].forEach(f => K.shape(ctx, r, [[f[0], 306], [f[0] + 24, 306], [f[0] + 12, 328]], f[1], 3));
     } else {
       K.shape(ctx, r, [[26, 78], [358, 78], [358, 306], [26, 306]], col, 5);
       K.hatch(ctx, r, 40, 290, 344, 290, 22, 12, -1.2);
@@ -96,6 +106,9 @@
     else { K.blob(ctx, r, 48, 46, 36, 36, YELLOW, 7); if (cls === 'rat') K.line(ctx, r, K.ellipsePts(48, 46, 28, 28, 24).concat([[76, 46]]), 2.2, INK, 0.2); }
     // le sceau de la classe, à cheval sur le bas du cadre
     if (own) { K.blob(ctx, r, 192, 573, 19, 19, col, 4); classSign(ctx, r, cls, 192, 573, 1); }
+    // l'Atout : un sceau en quatre quartiers
+    if (cls === 'atout') { const q = [[RED, Math.PI, 1.5 * Math.PI], [GREEN, 1.5 * Math.PI, 2 * Math.PI], [YELLOW, 0, 0.5 * Math.PI], [BLUE, 0.5 * Math.PI, Math.PI]];
+      q.forEach(c => K.shape(ctx, r, [[192, 575]].concat(arc(192, 575, 19, 19, c[1], c[2], 6)), c[0], 0)); K.line(ctx, r, K.ellipsePts(192, 575, 19, 19, 24).concat([[211, 575]]), 4, INK, 0.3); }
   }
   // Le signe d'une classe, tout petit : il sert de sceau sur les cartes et d'écusson dans l'interface.
   function classSign(ctx, r, cls, x, y, k) {

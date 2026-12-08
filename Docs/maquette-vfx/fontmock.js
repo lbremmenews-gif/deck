@@ -14,13 +14,17 @@ const SETS = JSON.parse(process.argv[4] || 'null') || [
   { label: 'B', title: 'Cook', init: 'Mag', type: 'TexM', body: 'TexM', cost: 'TexB' },
   { label: 'C', title: 'Uncial', init: 'Uncial', type: 'GrenzeS', body: 'GrenzeM', cost: 'GrenzeB' }
 ];
-const CARDS = [
+// 5e argument : un fichier JSON de cartes ({ id, cls, cost, name ou title, type ou kind, text }) ; 6e : nombre de colonnes (grille, premier jeu de polices seulement)
+const CARD_FILE = process.argv[5], COLS = parseInt(process.argv[6] || '0', 10);
+const KIND = { A: 'Attaque', P: 'Parade', W: 'Pouvoir' };
+const DEFAULT_CARDS = [
   { id: 'croche_patte', cls: 'rat', cost: 0, title: 'Croche-Patte', type: 'Attaque', text: '3 dégâts. Affaibli 1.' },
   { id: 'entourloupe', cls: 'rat', cost: 1, title: 'Entourloupe', type: 'Parade', text: 'Pioche 3. Défausse 1.' },
   { id: 'faux_jumeau', cls: 'rat', cost: 1, title: 'Faux Jumeau', type: 'Parade', text: 'Copie une carte de ta main (ni une copie, ni une carte qui copie). La copie coûte 0 et disparaît à la fin du tour.' },
   { id: 'langue_collante', cls: 'crapaud', cost: 2, title: 'Langue Collante', type: 'Attaque', text: 'Attire un ange : 9 dégâts, et il te frappe en premier.' },
   { id: 'longue_veille', cls: 'hibou', cost: 1, title: 'Longue Veille', type: 'Pouvoir', text: 'Au début de ton tour, allume un cierge blanc.' }
 ];
+const CARDS = CARD_FILE ? JSON.parse(fs.readFileSync(CARD_FILE, 'utf8')).map(c => ({ id: c.id, cls: c.cls, cost: c.cost < 0 ? 'X' : c.cost, title: c.title || c.name, type: c.type || KIND[c.kind] || 'Ruse', text: c.text })) : DEFAULT_CARDS;
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage({ deviceScaleFactor: 1 });
   p.on('pageerror', e => console.log('ERR', e.message));
@@ -30,10 +34,11 @@ const CARDS = [
   await p.setContent('<html><head><style>' + css + '</style></head><body></body></html>');
   for (const f of ['cards.js', 'cardart.js', 'ui.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
   await p.evaluate(async names => { await Promise.all(names.map(n => document.fonts.load('30px "' + n + '"'))); await document.fonts.ready; }, Object.keys(FONTS));
-  const d = await p.evaluate(([SETS, CARDS]) => {
+  const d = await p.evaluate(([SETS, CARDS, COLS]) => {
     const K = window.inkKit, U = window.inkUI, INK = K.INK, RED = K.RED;
-    const k = 1.0, cw = 384 * k + 24, ch = 600 * k + 24, left = 70;
-    const c = document.createElement('canvas'); c.width = left + CARDS.length * cw + 12; c.height = SETS.length * ch + 12; const x = c.getContext('2d');
+    if (COLS > 0) SETS = SETS.slice(0, 1);
+    const k = 1.0, cw = 384 * k + 24, ch = 600 * k + 24, left = COLS > 0 ? 12 : 70, perRow = COLS > 0 ? COLS : CARDS.length, rowsN = COLS > 0 ? Math.ceil(CARDS.length / COLS) : SETS.length;
+    const c = document.createElement('canvas'); c.width = left + perRow * cw + 12; c.height = rowsN * ch + 12; const x = c.getContext('2d');
     x.fillStyle = '#cfc6ae'; x.fillRect(0, 0, c.width, c.height);
     const fit = (str, font, size, max, spacing) => { let s = size; x.font = s + 'px "' + font + '"'; try { x.letterSpacing = (spacing || 0) + 'px'; } catch (e) {} while (x.measureText(str).width > max && s > 8) { s -= 1; x.font = s + 'px "' + font + '"'; } return s; };
     function title(str, cx, cy, size, max, S) {
@@ -62,11 +67,15 @@ const CARDS = [
       x.restore();
     }
     function body(str, cx, cy, size, maxW, lh, S) {
-      x.save(); x.font = size + 'px "' + S.body + '"'; x.fillStyle = INK; x.textBaseline = 'alphabetic';
-      const words = str.split(' '); const lines = []; let cur = '';
-      const lead = /^[A-Za-zÀ-ÿ]/.test(str);   // une lettrine seulement si le texte commence par une lettre
+      x.save(); x.fillStyle = INK; x.textBaseline = 'alphabetic';
+      const words = str.split(' '); let lines = [];
+      const lead = /^[A-ZÀ-Ý]/.test(str);   // une lettrine seulement si le texte commence par une majuscule
       const W = t => { x.font = size + 'px "' + S.body + '"'; return x.measureText(t).width; };
-      words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (W(t) > maxW - (lines.length === 0 && lead ? size * 0.5 : 0) && cur) { lines.push(cur); cur = w; } else cur = t; }); if (cur) lines.push(cur);
+      // un texte long rapetisse jusqu'à tenir dans le cartouche (comme dans le jeu)
+      const k0 = lh / size;
+      for (;;) { lines = []; let cur = ''; words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (W(t) > maxW - (lines.length === 0 && lead ? size * 0.5 : 0) && cur) { lines.push(cur); cur = w; } else cur = t; }); if (cur) lines.push(cur);
+        if (lines.length * size * k0 <= 214 || size <= 15) break; size -= 1; }
+      lh = size * k0; x.font = size + 'px "' + S.body + '"';
       lines.forEach((l, i) => {
         const y = cy + (i - (lines.length - 1) / 2) * lh + size * 0.34;
         if (i === 0 && lead) {
@@ -77,9 +86,9 @@ const CARDS = [
       x.restore();
     }
     SETS.forEach((S, row) => {
-      x.fillStyle = INK; x.font = 'bold 44px Georgia'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(S.label, left / 2, 12 + row * ch + 300 * k);
+      if (!COLS) { x.fillStyle = INK; x.font = 'bold 44px Georgia'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(S.label, left / 2, 12 + row * ch + 300 * k); }
       CARDS.forEach((cd, i) => {
-        x.save(); x.translate(left + i * cw, 12 + row * ch); x.scale(k, k);
+        x.save(); x.translate(left + (COLS > 0 ? i % COLS : i) * cw, 12 + (COLS > 0 ? Math.floor(i / COLS) : row) * ch); x.scale(k, k);
         U.cardFrame(x, cd.cls, 3 + i);
         x.save(); x.translate(30, 80); window.drawCardArt(x, cd.id); x.restore(); K.shape(x, K.rnd(8 + i), [[112, 288], [272, 288], [272, 324], [112, 324]], K.CREAM, 4);
         // le coût
@@ -92,7 +101,7 @@ const CARDS = [
       });
     });
     return c.toDataURL('image/png');
-  }, [SETS, CARDS]);
+  }, [SETS, CARDS, COLS]);
   fs.writeFileSync(process.argv[2], Buffer.from(d.split(',')[1], 'base64'));
   await b.close(); console.log('ok');
 })();
