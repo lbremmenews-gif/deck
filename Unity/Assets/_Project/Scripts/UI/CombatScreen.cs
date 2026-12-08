@@ -1936,8 +1936,10 @@ namespace Deck.UI
             TickFocus(uw, now);
             if (uw.mat != null && uw.flip)
                 uw.mat.SetFloat("_Frame", Deck.Vfx.CardFlipbook.FrameAt(now, uw.attackStart, uw.idle));
-            // Tremblement : la carte frissonne au pas de 1/12 s ; plus fort quand elle encaisse un coup.
-            float boil = Mathf.Sin(st * 31f + uw.id * 1.7f) * 0.35f;
+            // La carte respire : un balancement lent et continu (un aller-retour en 7 s environ), chacune à son rythme.
+            // Plus de frisson au pas de 1/12 s (retour de Loïc : « les cartes ont un peu parkinson […] pas en mode tremblotte »).
+            // Elle ne tremble plus que lorsqu'elle encaisse un coup.
+            float boil = Mathf.Sin(now * 0.9f + uw.id * 1.7f) * 0.45f;
             float shake = 0f;
             float sk = now - uw.shakeStart;
             if (sk >= 0f && sk < 0.2f) shake = Mathf.Sin(Step(sk) * 12f * 2.6f * 2.1f) * 5f * (1f - sk / 0.2f); // 0,2 s, sans grossir
@@ -2009,8 +2011,11 @@ namespace Deck.UI
                 // Carte injouable cliquée : elle refuse d'un petit hochement.
                 float no = now - c.t0;
                 float nod = c.state == 0 && !c.data.playable && no >= 0f && no < 0.33f ? Mathf.Sin(Step(no) * 12f * 3f) * 6f : 0f;
-                float boil = Mathf.Sin(st * 29f + c.data.instanceId * 2.1f) * 0.3f;
-                Place(c.root, c.pos.x + nod, c.pos.y, FaceW, FaceH);
+                // Au repos la carte flotte doucement (balancement lent et continu, 2 pixels de haut en bas) ; celle qu'on lit ou qu'on tient ne bouge pas.
+                bool held = c == focus || c == _drag;
+                float boil = held ? 0f : Mathf.Sin(now * 1.1f + c.data.instanceId * 2.1f) * 0.35f;
+                float drift = held || c.state != 0 ? 0f : Mathf.Sin(now * 0.8f + c.data.instanceId * 1.3f) * 2f;
+                Place(c.root, c.pos.x + nod, c.pos.y + drift, FaceW, FaceH);
                 c.root.localScale = new Vector3(c.scale, c.scale, 1f);
                 c.root.localEulerAngles = new Vector3(0, 0, c.rot + boil);
                 bool glow = c == focus && c.data.playable;
@@ -2060,7 +2065,7 @@ namespace Deck.UI
             bool idle = _v.phase == "Combat" && !_v.endedTurn && !_v.downed && _v.hand.All(c => !c.playable);
             float s = idle ? 1f + 0.045f * Mathf.Abs(Mathf.Sin(st * 3.2f)) : 1f;
             _endRt.localScale = new Vector3(s, s, 1f);
-            _endRt.localEulerAngles = new Vector3(0, 0, idle ? Mathf.Sin(st * 17f) * 0.6f : 0f);
+            _endRt.localEulerAngles = new Vector3(0, 0, idle ? Mathf.Sin(now * 1.6f) * 0.6f : 0f); // balancement lent, plus de frisson
         }
 
         // ------------------------------------------------------------------ fenêtres (deck, menu, historique, pouvoirs)
@@ -2564,7 +2569,7 @@ namespace Deck.UI
 
         private void TickPhase(float now, float st)
         {
-            foreach (RectTransform r in _spinners) if (r != null) r.localEulerAngles = new Vector3(0, 0, -Step(now) * 9f + Mathf.Sin(st * 31f) * 0.8f);
+            foreach (RectTransform r in _spinners) if (r != null) r.localEulerAngles = new Vector3(0, 0, -now * 9f); // tourne sans à-coups
             if (_hoverables.Count == 0) return;
             Vector2 m = MouseMock();
             foreach (var h in _hoverables)
@@ -2584,7 +2589,7 @@ namespace Deck.UI
                 float target = h.baseScale * (over ? 1.1f : 1f);
                 float s = Mathf.Lerp(h.rt.localScale.x, target, Application.isPlaying ? 0.3f : 1f);
                 h.rt.localScale = new Vector3(s, s, 1f);
-                h.rt.localEulerAngles = new Vector3(0, 0, Mathf.Sin(st * 23f + c.x) * (over ? 0.6f : 0.25f));
+                h.rt.localEulerAngles = new Vector3(0, 0, Mathf.Sin(now * 1.3f + c.x * 0.01f) * (over ? 0.5f : 0.3f)); // balancement lent, chacune à son rythme
                 if (h.glow != null && h.glow.gameObject.activeSelf != over) h.glow.gameObject.SetActive(over);
                 if (over && !inMapPanel) h.rt.SetAsLastSibling();
             }

@@ -65,7 +65,9 @@ Shader "Deck/CardInk"
                 // q : coordonnées centrées, la carte occupe [-hs, hs], la marge sert à l'ombre.
                 const float2 hs = float2(0.40, 0.625);
                 float2 q = (i.uv * 2.0 - 1.0) * hs * 1.2;
-                q = InkBoil(q, 6.0, 0.006);
+                // Le trait ne se redessine plus que 4 fois par seconde, et moins fort : la carte vit sans trembler.
+                float calmStep = floor(_InkStep * 4.0 + 0.001) / 4.0;
+                q = q + (float2(InkNoise(q * 6.0 + calmStep * 13.0), InkNoise(q * 6.0 + 30.0 + calmStep * 13.0)) - 0.5) * 0.004;
                 float tooth = InkPaperTooth(q);
 
                 float2 qs = q - float2(0.035, -0.045);
@@ -75,7 +77,7 @@ Shader "Deck/CardInk"
                 float d = InkBox(q, hs, 0.03) + (InkFbm(q * 30.0) - 0.5) * 0.008;
                 float mask = InkStep(0.004, -0.004, d);
                 float2 cuv = q / hs * 0.5 + 0.5;
-                cuv += (float2(InkNoise(cuv * 22.0 + _InkStep * 37.0), InkNoise(cuv * 22.0 + 50.0 + _InkStep * 37.0)) - 0.5) * _Boil;
+                cuv += (float2(InkNoise(cuv * 22.0 + calmStep * 37.0), InkNoise(cuv * 22.0 + 50.0 + calmStep * 37.0)) - 0.5) * _Boil * 0.6;
                 cuv = clamp(cuv, 0.002, 0.998);
                 float2 tuv = cuv * _MainTex_ST.xy + _MainTex_ST.zw;
                 if (_Cols > 1.5 || _Rows > 1.5)
@@ -91,7 +93,7 @@ Shader "Deck/CardInk"
                     tuv = lerp(cellMin + inset, cellMax - inset, cuv);
                 }
                 float3 cc = InkFromTexture(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, tuv).rgb);
-                cc = cc * (0.90 + 0.14 * tooth) - 0.03 * InkHash(i.positionCS.xy + _InkStep * 3.3);
+                cc = cc * (0.90 + 0.14 * tooth) - 0.03 * InkHash(i.positionCS.xy + calmStep * 3.3);
 
                 if (_Eat > 0.0)
                 {
