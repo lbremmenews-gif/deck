@@ -391,6 +391,7 @@ namespace Deck.UI
             Narrator.Bottom = view != null && !combat;
             if (!combat && _fioleAim >= 0) { _fioleAim = -1; ShowFiolePrompt(null); }
             if (combat) _fioleMenu = -1;
+            if (animate && !seatChanged && newLines != null && newLines.Any(l => l.kind == "main" && l.key == "main_s_abat")) HandFall(view?.flow);
             bool fed = false;
             // Après un combat (souvenirs, fin de partie), la scène reste dessous, figée sous un voile.
             bool scene = combat || (view != null && view.hasFlow && view.flow != null && (view.over || view.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Reward));
@@ -649,6 +650,10 @@ namespace Deck.UI
             if (n > 0)
             {
                 float w = n <= 3 ? 212f : 186f, gap = n <= 3 ? 22f : 20f;
+                // la Main de Dieu seule en scène : sa carte 30 % plus grande
+                var aliveFoes = foes.OfType<UnitView>().ToList();
+                bool soloHand = aliveFoes.Count == 1 && IsHand(aliveFoes[0].defId);
+                if (soloHand) { w = 212f * 1.3f; gap = 22f; }
                 float h = w * 1.5625f;
                 float total = n * w + (n - 1) * gap;
                 float x0 = (n <= 3 ? 1510f : 1490f) - total * 0.5f;
@@ -657,7 +662,8 @@ namespace Deck.UI
                     if (foes[i] is UnitW ghost) { ghost.center = new Vector2(x0 + i * (w + gap) + w * 0.5f, feetY - ghost.h * 0.5f); continue; }
                     UnitView u = (UnitView)foes[i];
                     float feet = feetY;
-                    UnitW uw = EnsureUnit(u, "m", w, h, x0 + i * (w + gap) + w * 0.5f, feet - h * 0.5f);
+                    float ucx = soloHand ? 1430f : x0 + i * (w + gap) + w * 0.5f; // la Main seule : centrée, quels que soient les anges qui finissent de tomber
+                    UnitW uw = EnsureUnit(u, "m", w, h, ucx, feet - h * 0.5f);
                     uw.feet = feet;
                     UpdateUnit(uw, u, animate);
                     CacheDeath(uw);
@@ -1614,6 +1620,7 @@ namespace Deck.UI
                         feelAt = hit;
                         break;
                     case "Buffed":
+                        if (FamiliarFx(l, Mathf.Max(hit, now))) { feelAt = Mathf.Max(hit, now); break; }
                         if (l.vfx == "fiole" || l.vfx == "fiole_louche") { feelAt = AnimateFiole(l, Mathf.Max(hit, now)); break; }
                         if (l.vfx == "fez" || l.vfx == "sceau")
                         {
@@ -1622,11 +1629,17 @@ namespace Deck.UI
                             At(Mathf.Max(hit, now), () => ShowFezNote(note));
                         }
                         break;
+                    case "Weakened": case "Cursed":
+                        if (HandFx(l, Mathf.Max(hit, now))) feelAt = Mathf.Max(hit, now);
+                        break;
                     case "FoeDied":
                         NoteDeathHit(l, hit);
                         feelAt = hit;
                         break;
-                    case "Downed": case "GrandArcane": case "ressenti": case "MarksConsumed":
+                    case "GrandArcane":
+                        feelAt = AssaultFx(l, Mathf.Max(hit, now));
+                        break;
+                    case "Downed": case "ressenti": case "MarksConsumed":
                         feelAt = hit;
                         break;
                 }

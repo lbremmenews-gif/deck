@@ -103,7 +103,7 @@ namespace Deck.UI
 
         private static float _shakeAt = -10f, _shakeLife = 0.3f, _shakeAmp;
 
-        /// <summary>Secoue l'écran. strength en pixels de scène (4 = léger, 12 = gros coup, 24 = Grand Arcane).</summary>
+        /// <summary>Secoue l'écran. strength en pixels de scène (4 = léger, 12 = gros coup, 24 = Assaut général).</summary>
         public static void Shake(float strength, float seconds = 0.3f)
         {
             float left = _shakeAmp * Mathf.Clamp01(1f - (Real - _shakeAt) / _shakeLife);
@@ -210,7 +210,7 @@ namespace Deck.UI
         private static readonly bool[] Slots = new bool[4];
 
         /// <summary>
-        /// Un grand mot tamponné au milieu de l'écran (ENCHAÎNEMENT ×5, CARNAGE, GRAND ARCANE, REMPART…).
+        /// Un grand mot tamponné au milieu de l'écran (ENCHAÎNEMENT ×5, CARNAGE, ASSAUT GÉNÉRAL, REMPART…).
         /// Il claque en trois images, tient, puis s'efface. Plusieurs mots à la fois s'empilent.
         /// </summary>
         public static void Stamp(string word, Color color, float size = 120f)
@@ -238,6 +238,25 @@ namespace Deck.UI
                 i.cg.alpha = 1f - Mathf.Clamp01((Step(s) - 0.95f) / 0.3f);
             });
             it.slot = slot;
+        }
+
+        /// <summary>Un mot tamponné en travers d'une unité (ASSAUT GÉNÉRAL sur l'ange), de biais, qui claque puis s'efface.</summary>
+        public static void StampAt(string word, Vector2 at, Color color, float size = 64f, float rot = -18f)
+        {
+            if (!Ready || string.IsNullOrEmpty(word)) return;
+            RectTransform rt = Rect("Tampon " + word, _layer, at.x, at.y, 900f, size * 1.4f);
+            TextMeshProUGUI t = Label(rt, word, size, color, true);
+            t.characterSpacing = 4f;
+            t.outlineWidth = 0.2f;
+            t.outlineColor = UiKit.Ink;
+            Add(rt, 1.4f, (i, s) =>
+            {
+                int frame = Mathf.Max(0, Mathf.FloorToInt(s * 12f));
+                float sc = frame < Slam.Length ? Slam[frame] : 1f;
+                i.rt.localScale = new Vector3(sc, sc, 1f);
+                i.rt.localEulerAngles = new Vector3(0f, 0f, rot);
+                i.cg.alpha = 1f - Mathf.Clamp01((Step(s) - 1.05f) / 0.3f);
+            });
         }
 
         /// <summary>Un mot plus petit, posé sur une unité (GROS COUP, COUP DE GRÂCE), qui monte un peu et s'efface.</summary>

@@ -11,7 +11,7 @@ namespace Deck.UI
 {
     /// <summary>
     /// Bulles des mots-clés : au survol d'une carte (main, souvenirs, comptoir, deck), ses mots s'expliquent à côté ;
-    /// au survol d'une icône d'état (Armure, Force, Affaibli, Présages…), d'un cierge, de la Dîme ou de la règle d'un ange, la même bulle.
+    /// au survol d'une icône d'état (Armure, Force, Affaibli, Marques…), d'un cierge, de la Dîme ou de la règle d'un ange, la même bulle.
     /// Repères : Docs/maquette-vfx/README.md, « Bulles des mots-clés » ; maquette ArtDirection/interface-v2/bulles_mots_cles.png.
     /// </summary>
     public sealed partial class CombatScreen

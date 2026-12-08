@@ -159,15 +159,23 @@ namespace Deck.UI
         /// Le procès-verbal d'un combat : une feuille de registre un peu de travers, une ligne par joueur, colonnes dégâts, aide, PV perdus,
         /// cartes, énergie laissée. Renvoie le centre de chaque ligne (pour poser un billet sur un joueur). circle : les cases à cercler.
         /// </summary>
+        public int DebugReportCols;
         private Dictionary<int, Vector2> ReportTable(Transform parent, F.FlowView f, F.FightReportV r, int me, float x, float y, float w, float tilt, HashSet<(int player, int stat)> circle = null)
         {
             var rowAt = new Dictionary<int, Vector2>();
-            float nameW = w * 0.3f, colW = (w - nameW - 30f) / 5f;
+            // « a fait attendre » (l'Assaut général) et « a couvert » (le héros montré du doigt) : seulement quand une valeur n'est pas nulle
+            var heads = new List<string>(StatHeads);
+            bool held = r.rows.Any(x => x.heldUp != 0), cov = r.rows.Any(x => x.cover != 0);
+            if (held) heads.Add("a fait attendre");
+            if (cov) heads.Add("a couvert");
+            int nc = heads.Count;
+            DebugReportCols = nc;
+            float nameW = w * (nc > 5 ? 0.24f : 0.3f), colW = (w - nameW - 30f) / nc;
             float headY = y + 22f, row0 = y + 72f, rowH = 54f;
             float x0 = x + 18f;
-            for (int c = 0; c < 5; c++)
+            for (int c = 0; c < nc; c++)
             {
-                TextMeshProUGUI hh = Txt(parent, StatHeads[c], 19, CountGrey, false, TextAlignmentOptions.BottomLeft);
+                TextMeshProUGUI hh = Txt(parent, heads[c], 19, CountGrey, false, TextAlignmentOptions.BottomLeft);
                 hh.fontStyle = FontStyles.Italic;
                 RectTransform hr = hh.rectTransform;
                 Place(hr, x0 + nameW + colW * (c + 0.5f) + 18f, headY - 6f, 120f, 26f);
@@ -181,8 +189,10 @@ namespace Deck.UI
                 TextMeshProUGUI nm = Txt(parent, ClueName(f, row.player, me), 24, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 14; nm.fontSizeMax = 24;
                 PlaceTL(nm.rectTransform, x0 + 4f, ry - 18f, nameW - 8f, 36f);
-                int[] vals = { row.damage, row.help, row.hpLost, row.cards, row.energyLeft };
-                for (int c = 0; c < 5; c++)
+                var vals = new List<int> { row.damage, row.help, row.hpLost, row.cards, row.energyLeft };
+                if (held) vals.Add(row.heldUp);
+                if (cov) vals.Add(row.cover);
+                for (int c = 0; c < nc; c++)
                 {
                     float vx = x0 + nameW + colW * (c + 0.5f);
                     TextMeshProUGUI vt = Txt(parent, vals[c].ToString(), 24, UiKit.Ink, false, TextAlignmentOptions.Center);

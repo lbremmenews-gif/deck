@@ -617,9 +617,122 @@ namespace Deck.UI
                 Check(!Screen.CollectionOpen, "la collection se referme (Échap ou la croix)");
             }
             else Check(false, "Échap ouvre le menu");
+            yield return LotO(me);
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);
+        }
+
+
+        // ------------------------------------------------------------------ lot O : Assaut général, familier, la Main de Dieu, trésors
+
+        private const string LotODir = "../combat-8-decembre/";
+
+        private static bool HandFoe(PlayerView v) => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId));
+
+        private static bool HandAhead(PlayerView v)
+        {
+            var cols = new HashSet<int>(v.flow.map.nodes.Where(n => n.hand).Select(n => n.column));
+            return cols.Count > 0 && !v.flow.map.nodes.Any(n => cols.Contains(n.column) && (n.state == 1 || n.state == 2));
+        }
+
+        private IEnumerator LotO(int me)
+        {
+            // les 11 images du Serpent
+            var snake = new[] { "oeuf", "au_pied", "becquee", "nid", "hydre", "restes", "donner_de_soi", "basilic", "ravaler", "nichee", "charmeur" };
+            var snakeMissing = snake.Where(id => Resources.Load<Texture2D>("CardArt/" + id) == null).ToList();
+            Check(snakeMissing.Count == 0, "les 11 nouvelles images du Serpent se chargent" + (snakeMissing.Count > 0 ? " (manquent : " + string.Join(", ", snakeMissing) + ")" : ""));
+            var famMissing = new[] { "couleuvre", "hydre", "basilic" }.SelectMany(id => new[] { "familier_" + id, "familier_" + id + "_mord" }).Where(n => Resources.Load<Texture2D>("Familiers/" + n) == null).ToList();
+            Check(famMissing.Count == 0, "les 6 images de familiers se chargent" + (famMissing.Count > 0 ? " (manquent : " + string.Join(", ", famMissing) + ")" : ""));
+
+            bool full = _c.fullGame;
+            _c.fullGame = false;
+            bool cases = false, assault = false, familiar = false, chest = false, map = false, hand = false, index = false, poing = false;
+            var seeds = new Queue<int>(new[] { 3, 5, 11, 13, 21, 29, 34, 42, 57, 61, 77, 88 });
+            while (seeds.Count > 0 && !(cases && familiar && chest && map && hand && index && poing))
+            {
+                int seed = seeds.Dequeue();
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                Debug.Log("[CLIC] lot O : partie courte, graine " + seed);
+                // a) les cases d'assaut sous les anges, et l'Assaut général
+                if (!cases && _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.foes.Any(f => f.alive && f.tagged.Count(t => t) >= 2), 4000))
+                {
+                    Settle(); yield return new WaitForSecondsRealtime(1.2f);
+                    cases = Screen.DebugAssaultCases > 0;
+                    Check(cases, "les cases d'assaut sous l'ange (" + Screen.DebugAssaultCases + " cases ; « " + Screen.DebugAssaultLine + " »)");
+                    yield return Shot(LotODir + "unity_cases_assaut.png");
+                    if (!assault && Screen.DebugAssault())
+                    {
+                        float t0 = Screen.DebugNow;
+                        while (Screen.DebugNow < t0 + 0.32f) yield return null;
+                        yield return Shot(LotODir + "unity_assaut_general.png");
+                        assault = Screen.DebugAssaultFx > 0 && Screen.DebugLastHeroHit == "assaut";
+                        Check(assault, "l'Assaut général : la planche touche_assaut sur l'ange, les mots, les cases qui se vident");
+                        yield return new WaitForSecondsRealtime(1f);
+                    }
+                }
+                // b) un familier aux pieds du Serpent
+                if (!familiar && _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.heroes.Any(h => h.alive && h.hasFamiliar), 6000))
+                {
+                    Settle(); yield return new WaitForSecondsRealtime(1.2f);
+                    familiar = Screen.DebugFamiliars > 0;
+                    Check(familiar, "le familier se tient aux pieds du Serpent (" + Screen.DebugFamiliars + ", dernier effet « " + Screen.DebugFamiliarFx + " »)");
+                    yield return Shot(LotODir + "unity_familier.png");
+                }
+                // c) le coffre après un combat gagné, et la suite ne bloque pas
+                if (!chest && _c.AdvanceUntil(me, v => v.hasFlow && v.flow != null && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Event && v.flow.evt != null && v.flow.evt.stage == 2, 6000))
+                {
+                    Settle(); Screen.DebugCloseMemory(); yield return new WaitForSecondsRealtime(1.2f);
+                    chest = Screen.DebugRelicStage == 2;
+                    Check(chest, "après le combat : le coffre s'ouvre (" + View(me).flow.evt.relics.Count + " reliques à toucher)");
+                    yield return Shot(LotODir + "unity_coffre_apres_combat.png");
+                    bool next = _c.AdvanceUntil(me, v => !v.hasFlow || v.flow == null || v.over || v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Map || v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Hotel || v.phase == "Combat", 3000);
+                    Check(next, "après le coffre, la partie repart (chemin, hôtel ou combat) : phase " + View(me).flow?.phase);
+                }
+                // d) la Main sur le chemin, puis sa chute
+                if (!map && _c.AdvanceUntil(me, v => v.hasFlow && v.flow != null && !v.over && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Map && HandAhead(v), 12000))
+                {
+                    Settle(); Screen.DebugCloseMemory(); yield return new WaitForSecondsRealtime(1.2f);
+                    map = Screen.DebugMapHand > 0;
+                    Check(map, "la Main plane au-dessus de sa colonne sur le chemin, « LA MAIN »");
+                    yield return Shot(LotODir + "unity_chemin_main.png");
+                }
+                if (map && !hand && _c.AdvanceUntil(me, HandFoe, 6000))
+                {
+                    int falls = Screen.DebugHandFalls;
+                    Settle();
+                    if (Screen.DebugHandFalls == falls) Screen.DebugHandFall();
+                    float t0 = Screen.DebugNow;
+                    while (Screen.DebugNow < t0 + 0.1f) yield return null;
+                    Check(Screen.DebugHandFallSprite == "main_chemin_levee", "la Main se lève au-dessus des pions");
+                    while (Screen.DebugNow < t0 + 0.45f) yield return null;
+                    Check(Screen.DebugHandFallSprite == "main_chemin_abattue", "puis elle s'abat sur les pions");
+                    yield return Shot(LotODir + "unity_chemin_main_abattue.png");
+                    yield return new WaitForSecondsRealtime(2.2f);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    hand = Screen.DebugHandPose.StartsWith("main");
+                    Check(hand, "la Main de Dieu au combat, seule, plus grande (pose « " + Screen.DebugHandPose + " »)");
+                    yield return Shot(LotODir + "unity_main_de_dieu.png");
+                }
+                if (hand && !index && _c.AdvanceUntil(me, v => HandFoe(v) && v.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId) && f.bound >= 0) && v.flow.combat.heroes.Any(h => h.shown), 3000))
+                {
+                    Settle(); yield return new WaitForSecondsRealtime(1.5f);
+                    index = Screen.DebugHandPose == "main_index" && Screen.DebugShownHero >= 0;
+                    Check(index, "la Main montre un héros du doigt : planche main_index, contour pointillé et « montré du doigt : couvrez-le »");
+                    yield return Shot(LotODir + "unity_main_index.png");
+                }
+                if (hand && !poing && _c.AdvanceUntil(me, v => HandFoe(v) && v.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId) && f.counter == 1 && f.bound < 0), 4000))
+                {
+                    Settle(); yield return new WaitForSecondsRealtime(1.5f);
+                    poing = Screen.DebugHandPose == "main_poing";
+                    Check(poing, "la Main fermée en poing (planche main_poing)");
+                    yield return Shot(LotODir + "unity_main_poing.png");
+                }
+            }
+            Debug.Log("[CLIC] lot O : cases " + cases + ", assaut " + assault + ", familier " + familiar + ", coffre " + chest + ", chemin " + map + ", Main " + hand + ", index " + index + ", poing " + poing);
+            _c.fullGame = full;
         }
 
         private readonly List<string> _hitsShot = new List<string>();

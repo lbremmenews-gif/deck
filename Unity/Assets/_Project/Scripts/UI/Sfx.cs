@@ -96,7 +96,7 @@ namespace Deck.UI
             Play("enchainement", 0.8f, Mathf.Pow(2f, Scale[i] / 12f));
         }
 
-        /// <summary>Une note par Présage posé sur la cible (index 0 à 3).</summary>
+        /// <summary>Une note par Marque posée sur la cible (index 0 à 3).</summary>
         public static void Presage(int index, float delay = 0f)
             => Play("presage", 0.8f, Mathf.Pow(2f, Scale[Mathf.Clamp(index, 0, 3)] / 12f), delay);
     }

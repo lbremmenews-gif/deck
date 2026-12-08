@@ -65,10 +65,10 @@ namespace Deck.UI
                     Juice.After(delay, () =>
                     {
                         Sfx.Play("grand_arcane");
-                        Juice.Stamp("GRAND ARCANE", UiKit.Red, 170f);
+                        if (hasTarget) Juice.StampAt("ASSAUT GÉNÉRAL", c, UiKit.Red, 62f, -18f); else Juice.Stamp("ASSAUT GÉNÉRAL", UiKit.Red, 150f);
                         Juice.Flash(UiKit.Cream, 0.5f, 0.3f);
                         Juice.HitStop(0.16f);
-                        Juice.Shake(24f, 0.7f);
+                        Juice.Shake(34f, 0.8f); // la plus forte secousse du jeu
                     });
                     break;
 

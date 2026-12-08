@@ -81,6 +81,7 @@ namespace Deck.UI
                 case "guichetier": return "guichetier";
                 case "tamponneur": return "tamponneur";
                 case "oeil": return "oeil_ferme";
+                case "main_dieu": return "main";
                 case "convive": return "convive";
                 case "blanc": return "blanc";
                 case "scribe": return "greffier";
