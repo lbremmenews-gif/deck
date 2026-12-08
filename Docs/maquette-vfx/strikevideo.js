@@ -8,7 +8,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   const paper = 'data:image/png;base64,' + fs.readFileSync(path.resolve(__dirname, 'out/paper_0.png')).toString('base64');
   await p.evaluate(async (paper) => { const img = new Image(); img.src = paper; await img.decode(); window.PAPER = img; }, paper);
   const dir = process.argv[2]; fs.mkdirSync(dir, { recursive: true });
-  const segs = [['main', 'delta', 'rat', 12], ['machoire', 'tablee', 'crapaud', 16], ['rayon', 'cherubin', 'hibou', 18], ['glaive', 'justice', 'serpent', 22], ['trompette', 'gabriel', 'rat', 11], ['plumes', 'seraphin', 'crapaud', 15], ['roue', 'roue', 'hibou', 20], ['corde', 'pendu', 'serpent', 13], ['calice', 'melchisedech', 'rat', 24]];
+  const segs = [['main', 'reflet', 'rat', 12], ['machoire', 'affame', 'crapaud', 16], ['rayon', 'delta', 'hibou', 18], ['glaive', 'justice', 'serpent', 22], ['trompette', 'clairon', 'rat', 11], ['plumes', 'seraphin', 'crapaud', 15], ['roue', 'roue', 'hibou', 20], ['corde', 'pendu', 'serpent', 13], ['faux', 'moissonneur', 'crapaud', 19], ['fleche', 'amoureux', 'hibou', 14], ['tampon', 'tamponneur', 'serpent', 12], ['gomme', 'blanc', 'rat', 10], ['etoile', 'voix', 'crapaud', 16], ['vague', 'eclusier', 'hibou', 15], ['calice', 'melchisedech', 'rat', 24]];
   const PER = 24; let n = 0;
   for (let si = 0; si < segs.length; si++) for (let k = 0; k < PER; k++) {
     const d = await p.evaluate(a => { const [seg, k, si] = a, [strike, foe, hero, dmg] = seg; const c = document.createElement('canvas'); c.width = 1280; c.height = 720; const x = c.getContext('2d');

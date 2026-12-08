@@ -191,6 +191,128 @@
   };
   INFO.calice = { nom: 'Le Calice', quoi: 'un calice se penche et le vin noie la carte (Melchisédech)' };
 
+  // ---------- 10. La Faux : elle balaie la carte de haut en bas et la fend ----------
+  function scythe(ctx, r) {   // repère : le manche est tenu en (0, 0) et part vers la gauche, la lame pend au bout
+    K.line(ctx, r, [[50, 0], [-380, 0]], 24, INK, 0.6); K.line(ctx, r, [[50, 0], [-380, 0]], 12, YELLOW, 0.6);
+    K.shape(ctx, r, [[-396, -18], [-360, -16], [-338, 64], [-272, 176], [-170, 246], [-266, 226], [-352, 158], [-394, 64]], CREAM, 7);
+    K.line(ctx, r, [[-378, 34], [-332, 134], [-250, 204]], 3, INK, 0.3);
+  }
+  S.faux = (ctx, f, r) => {
+    const th = key(f, [[0, 0.62], [3, 0.94], [4, 0.1], [5, -0.67], [6, -1.12], [7, -1.36], [15, -1.36]]);
+    const swoosh = (a0, a1, al) => fade(ctx, al, () => { const pts = []; for (let i = 0; i <= 8; i++) { const t = a0 + (a1 - a0) * i / 8; pts.push([650 - 420 * Math.cos(t), 260 - 420 * Math.sin(t)]); } K.line(ctx, r, pts, 34, INK, 0.5); K.line(ctx, r, pts, 18, CREAM, 0.5); });
+    if (f <= 3) fade(ctx, 0.14 + 0.07 * f, () => K.line(ctx, r, [[232, 318], [420, 612]], 8 + f * 3, INK, 0.6));
+    if (f === 4) swoosh(0.94, 0.1, 0.8); if (f === 5) swoosh(0.4, -0.67, 0.9); if (f === 6) swoosh(-0.3, -1.12, 0.5);
+    if (f >= 5) {
+      const open = key(f, [[5, 4], [7, 18], [12, 18]]), a = key(f, [[5, 1], [10, 1], [14, 0]]);
+      fade(ctx, a, () => { K.line(ctx, r, [[210, 296], [436, 632]], 22 + open, INK, 0.5); K.line(ctx, r, [[216, 304], [430, 624]], 7 + open, RED, 0.5); });
+      fade(ctx, key(f, [[5, 1], [9, 1], [13, 0]]), () => { for (let i = 0; i < 14; i++) { const an = -2.9 + i * 0.44, d = 70 + (f - 5) * (22 + (i % 4) * 9), x = CX + Math.cos(an) * d, y = CY + Math.sin(an) * d * 0.9 + (f - 5) * (f - 5) * 1.2; K.line(ctx, r, [[x, y], [x + Math.cos(an + 0.8 + f * 0.3) * 38, y + Math.sin(an + 0.8 + f * 0.3) * 38]], 6, i % 3 ? YELLOW : INK, 0.3); } });
+    }
+    if (f <= 8) fade(ctx, key(f, [[0, 1], [6, 1], [8, 0]]), () => at(ctx, 650, 260, th, 1, () => scythe(ctx, r)));
+    if (f === 5 || f === 6) star(ctx, r, CX + 6, CY - 8, f === 5 ? 1.4 : 1.0, YELLOW);
+  };
+  INFO.faux = { nom: 'La Faux', quoi: 'une faux balaie la carte de haut en bas et la fend en biais' };
+
+  // ---------- 11. La Flèche : la mire se resserre, la flèche se plante et vibre ----------
+  function arrow(ctx, r) {   // pointe en (0, 0), le fût part vers la droite
+    K.line(ctx, r, [[10, 0], [330, 0]], 16, INK, 0.3); K.line(ctx, r, [[10, 0], [330, 0]], 7, YELLOW, 0.3);
+    K.shape(ctx, r, [[-8, 0], [52, -26], [38, 0], [52, 26]], CREAM, 6);
+    [-1, 1].forEach(sg => [262, 292].forEach(xx => K.shape(ctx, r, [[xx, 0], [xx + 44, sg * 38], [xx + 70, sg * 38], [xx + 30, 0]], RED, 5)));
+  }
+  S.fleche = (ctx, f, r) => {
+    const ang = -0.34;
+    if (f <= 4) { const R = key(f, [[0, 260], [4, 74]]); fade(ctx, 0.4 + 0.15 * f, () => { [0, 1, 2, 3].forEach(i => { const a0 = i * Math.PI / 2 + 0.25 + f * 0.22, pts = []; for (let j = 0; j <= 6; j++) { const a = a0 + j * 0.17; pts.push([CX + Math.cos(a) * R, CY + Math.sin(a) * R]); } K.line(ctx, r, pts, 8, INK, 0.4); }); [0, 1, 2, 3].forEach(i => { const a = i * Math.PI / 2; K.line(ctx, r, [[CX + Math.cos(a) * (R + 16), CY + Math.sin(a) * (R + 16)], [CX + Math.cos(a) * (R + 50), CY + Math.sin(a) * (R + 50)]], 6, INK, 0.2); }); K.blob(ctx, r, CX, CY, 9, 9, RED, 3); }); }
+    if (f === 4) at(ctx, CX, CY, ang, 1, () => { at(ctx, 190, 0, 0, 1, () => arrow(ctx, r)); [-34, 0, 34].forEach(dy => K.line(ctx, r, [[420, dy], [700, dy]], 6, INK, 0.3)); });
+    if (f >= 5 && f <= 13) { const q = f === 5 ? 0.11 : f === 6 ? -0.09 : f === 7 ? 0.06 : f === 8 ? -0.03 : 0, a = key(f, [[5, 1], [10, 1], [13, 0]]); cracks(ctx, r, CX, CY + 16, 1.25, a); fade(ctx, a, () => at(ctx, CX, CY, ang + q, 1, () => arrow(ctx, r))); }
+    if (f === 5 || f === 6) star(ctx, r, CX, CY, f === 5 ? 1.5 : 1.0, RED);
+    if (f >= 5 && f <= 10) splat(ctx, r, CX, CY, 0.8 + (f - 5) * 0.3, RED, 9);
+  };
+  INFO.fleche = { nom: 'La Flèche', quoi: 'une mire se resserre sur la carte, la flèche s\'y plante et vibre' };
+
+  // ---------- 12. Le Tampon : il s'abat, se relève, et laisse sa marque rouge ----------
+  function stamp(ctx, r, sq) {   // semelle en bas, centrée en (0, 0)
+    K.shape(ctx, r, [[-34, -60 + 18 * sq], [-26, -190 + 34 * sq], [26, -190 + 34 * sq], [34, -60 + 18 * sq]], YELLOW, 7);
+    K.blob(ctx, r, 0, -212 + 34 * sq, 52, 40, YELLOW, 7);
+    K.shape(ctx, r, [[-126, -66 + 18 * sq], [126, -66 + 18 * sq], [142, -4], [-142, -4]], RED, 7);
+    K.shape(ctx, r, [[-152, -8], [152, -8], [152, 14], [-152, 14]], INK, 4);
+  }
+  S.tampon = (ctx, f, r) => {
+    const y = key(f, [[0, -200], [3, 90], [4, 270], [5, CY + 8], [6, CY + 8], [7, CY - 50], [9, 110], [11, -320], [15, -320]]);
+    if (f <= 4) fade(ctx, 0.12 + 0.07 * f, () => K.blob(ctx, r, CX, CY + 10, 190 - f * 8, 70 - f * 4, INK, 0));
+    if (f >= 7) fade(ctx, key(f, [[7, 1], [12, 1], [15, 0.15]]), () => at(ctx, CX, CY, -0.17, 1, () => {
+      const ring = K.ellipsePts(0, 0, 122, 122, 22); ring.push(ring[0]);
+      K.line(ctx, r, ring, 15, RED, 0.8); K.line(ctx, r, [[-70, -70], [70, 70]], 18, RED, 0.8); K.line(ctx, r, [[70, -70], [-70, 70]], 18, RED, 0.8);
+      [[-150, -40], [146, 60], [-30, 150], [40, -152]].forEach(q => K.blob(ctx, r, q[0], q[1], 9, 7, RED, 0));
+    }));
+    if (f <= 11) at(ctx, CX, y, f < 5 ? -0.05 : 0, 1.25, () => stamp(ctx, r, f === 5 ? 1 : f === 6 ? 0.5 : 0));
+    if (f === 5 || f === 6) { star(ctx, r, CX - 214, CY + 16, f === 5 ? 1.15 : 0.85, YELLOW); star(ctx, r, CX + 214, CY + 12, f === 5 ? 1.15 : 0.85, RED); }
+    if (f >= 5 && f <= 9) splat(ctx, r, CX, CY, 1.3 + (f - 5) * 0.3, RED, 10);
+    if (f >= 5) dust(ctx, r, CX, CB - 4, key(f, [[5, 0.8], [11, 1.7]]), key(f, [[5, 0.7], [8, 0.5], [12, 0]]));
+  };
+  INFO.tampon = { nom: 'Le Tampon', quoi: 'un grand tampon s\'abat sur la carte, se relève et laisse sa marque rouge' };
+
+  // ---------- 13. La Gomme : trois passages, et il ne reste que du blanc ----------
+  function eraser(ctx, r) {
+    K.shape(ctx, r, [[-86, -46], [8, -46], [8, 46], [-86, 46]], RED, 7); K.shape(ctx, r, [[8, -46], [86, -46], [86, 46], [8, 46]], BLUE, 7);
+    K.line(ctx, r, [[-68, -20], [-12, -20]], 3.5, INK, 0.3); K.line(ctx, r, [[-68, 0], [-30, 0]], 3.5, INK, 0.3);
+  }
+  S.gomme = (ctx, f, r) => {
+    const rows = [[5, CT + 84, 1], [7, CY + 8, -1], [9, CB - 86, 1]];
+    rows.forEach(q => { const done = f - q[0]; if (done < -1) return; const a = key(f, [[q[0], 1], [12, 1], [15, 0]]);
+      const x0 = done >= 0 ? 168 : q[2] > 0 ? 168 : 330, x1 = done >= 0 ? 472 : q[2] > 0 ? 310 : 472;
+      fade(ctx, a, () => K.shape(ctx, r, [[x0, q[1] - 48], [x1, q[1] - 52], [x1 + 5, q[1] + 46], [x0 - 5, q[1] + 50]], '#fdfaf0', 5)); });
+    if (f >= 5) fade(ctx, key(f, [[5, 1], [12, 1], [15, 0]]), () => { for (let i = 0; i < 16; i++) { const st = [5, 7, 9][i % 3]; if (f < st) continue; const x = 186 + (i * 53) % 272, y0 = [CT + 130, CY + 54, CB - 40][i % 3]; K.blob(ctx, r, x, y0 + (f - st) * (10 + (i % 5) * 4), 8, 5, i % 2 ? RED : ASH, 2.5); } });
+    const pos = f <= 3 ? [key(f, [[0, 40], [3, 150]]), key(f, [[0, 110], [3, CT + 76]])] : f === 4 ? [300, CT + 84] : f === 5 ? [506, CT + 84] : f === 6 ? [340, CY + 8] : f === 7 ? [134, CY + 8] : f === 8 ? [300, CB - 86] : f === 9 ? [506, CB - 86] : [506 + (f - 9) * 64, CB - 86 - (f - 9) * 44];
+    if (f <= 12) at(ctx, pos[0], pos[1], f <= 3 ? -0.5 + f * 0.1 : (f % 2 ? 0.15 : -0.15), 1.15, () => eraser(ctx, r));
+    if (f === 4 || f === 8) [-30, 0, 30].forEach(dy => K.line(ctx, r, [[pos[0] - 250, pos[1] + dy], [pos[0] - 110, pos[1] + dy]], 6, INK, 0.3));
+    if (f === 6) [-30, 0, 30].forEach(dy => K.line(ctx, r, [[pos[0] + 110, pos[1] + dy], [pos[0] + 250, pos[1] + dy]], 6, INK, 0.3));
+    if (f === 5) star(ctx, r, 476, CT + 84, 0.9, YELLOW); if (f === 7) star(ctx, r, 164, CY + 8, 0.9, YELLOW); if (f === 9) star(ctx, r, 476, CB - 86, 0.9, YELLOW);
+  };
+  INFO.gomme = { nom: 'La Gomme', quoi: 'une gomme passe trois fois sur la carte et ne laisse que du blanc', carte: 'les dégâts tombent au premier passage (image 5)' };
+
+  // ---------- 14. L'Étoile : une étoile tombe et s'écrase sur la carte ----------
+  const star5 = (ctx, r, x, y, R, col, rot, lw) => { const pts = []; for (let i = 0; i < 10; i++) { const a = (rot || 0) - Math.PI / 2 + i * Math.PI / 5, d = i % 2 ? R * 0.46 : R; pts.push([x + Math.cos(a) * d, y + Math.sin(a) * d]); } K.shape(ctx, r, pts, col, lw === undefined ? 6 : lw); };
+  S.etoile = (ctx, f, r) => {
+    const px = key(f, [[0, 600], [3, 520], [4, 440], [5, CX]]), py = key(f, [[0, -110], [3, 100], [4, 290], [5, CY]]);
+    if (f <= 4) {
+      const L = 220 + f * 60;
+      K.shape(ctx, r, [[px - 46, py + 26], [px + 30, py - 44], [px + L * 0.62, py - L], [px + L * 0.5, py - L * 0.86]], YELLOW, 6);
+      K.shape(ctx, r, [[px - 20, py + 10], [px + 12, py - 20], [px + L * 0.42, py - L * 0.7]], RED, 0);
+      star5(ctx, r, px, py, 54 + f * 9, YELLOW, f * 0.5); star5(ctx, r, px, py, 22 + f * 4, CREAM, f * 0.5, 0);
+      fade(ctx, 0.12 + 0.07 * f, () => K.blob(ctx, r, CX, CY + 20, 60 + f * 22, 30 + f * 10, INK, 0));
+    }
+    if (f === 5 || f === 6) { star(ctx, r, CX, CY, f === 5 ? 2.3 : 1.6, YELLOW); star(ctx, r, CX, CY, f === 5 ? 1.3 : 0.9, RED); }
+    if (f >= 5) {
+      cracks(ctx, r, CX, CY + 40, 1.6, key(f, [[5, 1], [10, 1], [14, 0]]));
+      fade(ctx, key(f, [[5, 1], [10, 1], [14, 0]]), () => { for (let i = 0; i < 12; i++) { const an = i / 12 * Math.PI * 2 + 0.3, d = 80 + (f - 5) * (26 + (i % 4) * 10), x = CX + Math.cos(an) * d, y = CY + Math.sin(an) * d * 0.8 + (f - 5) * (f - 5) * 1.6; star5(ctx, r, x, y, 15 - (f - 5) * 0.8, i % 2 ? YELLOW : RED, f * 0.6 + i, 3); } });
+      if (f >= 7) fade(ctx, key(f, [[7, 1], [11, 1], [15, 0]]), () => { star5(ctx, r, CX, CY + 6, 60 - (f - 7) * 3, ASH, 0.3, 6); [[-18, -92], [22, -128], [-4, -168]].forEach((q, i) => K.blob(ctx, r, CX + q[0], CY + q[1] - (f - 7) * 10, 16 + i * 5, 12 + i * 4, null, 4)); });
+      dust(ctx, r, CX, CB - 4, key(f, [[5, 0.9], [11, 1.8]]), key(f, [[5, 0.8], [8, 0.55], [13, 0]]));
+    }
+  };
+  INFO.etoile = { nom: 'L\'Étoile', quoi: 'une étoile tombe du ciel en biais et s\'écrase sur la carte' };
+
+  // ---------- 15. La Vague : un mur d'eau se lève, se recourbe et s'abat ----------
+  S.vague = (ctx, f, r) => {
+    const foam = (pts) => pts.forEach((q, i) => K.blob(ctx, r, q[0], q[1], 26 + (i % 3) * 8, 20 + (i % 2) * 8, CREAM, 5));
+    if (f <= 4) {
+      const h = key(f, [[0, 120], [3, 560], [4, 640]]), x = key(f, [[0, 60], [3, 150], [4, 230]]), top = 760 - h, curl = f === 4 ? 190 : f === 3 ? 90 : 26;
+      K.shape(ctx, r, [[-30, 800], [-30, top + 70], [x - 70, top], [x + curl, top + 30], [x + curl + 30, top + 130], [x + curl - 60, top + 96], [x - 6, top + 140], [x + 24, 800]], BLUE, 8);
+      K.line(ctx, r, [[x - 60, top + 60], [x - 30, top + 220], [x - 50, top + 420]], 5, CREAM, 1); K.line(ctx, r, [[x - 130, top + 120], [x - 110, top + 330]], 5, CREAM, 1);
+      foam([[x - 60, top + 4], [x + curl * 0.4, top + 6], [x + curl, top + 34], [x + curl + 22, top + 110]]);
+      fade(ctx, 0.12 + 0.06 * f, () => K.blob(ctx, r, CX, CB, 150, 26, INK, 0));
+    } else if (f <= 12) {
+      const top = key(f, [[5, 250], [7, 400], [10, 560], [12, 700]]), x = key(f, [[5, 330], [8, 470], [12, 640]]);
+      fade(ctx, key(f, [[5, 1], [10, 1], [12, 0.5]]), () => {
+        K.shape(ctx, r, [[x - 430, 800], [x - 400, top + 60], [x - 250, top + 10], [x - 90, top], [x + 40, top + 50], [x + 110, top + 190], [x + 130, 800]], BLUE, 8);
+        K.line(ctx, r, [[x - 300, top + 90], [x - 120, top + 70], [x + 20, top + 150]], 6, CREAM, 1.5); K.line(ctx, r, [[x - 260, top + 190], [x - 60, top + 180]], 6, CREAM, 1.5);
+        foam([[x - 250, top + 6], [x - 90, top - 6], [x + 44, top + 48], [x + 112, top + 180]]);
+      });
+    }
+    if (f === 5 || f === 6) { star(ctx, r, CX - 30, CY - 150, f === 5 ? 1.4 : 1.0, CREAM); star(ctx, r, CX + 150, CY + 10, f === 5 ? 1.0 : 0.7, CREAM); }
+    if (f >= 5 && f <= 12) fade(ctx, key(f, [[5, 1], [10, 1], [12, 0]]), () => { for (let i = 0; i < 14; i++) { const an = -Math.PI + i * 0.24, d = 150 + (f - 5) * (30 + (i % 4) * 10), x = CX + Math.cos(an) * d, y = CY - 60 + Math.sin(an) * d * 0.9 + (f - 5) * (f - 5) * 3; K.blob(ctx, r, x, y, 9 + (i % 3) * 3, 12 + (i % 3) * 4, BLUE, 4); } });
+    if (f >= 8) fade(ctx, key(f, [[8, 0.7], [12, 0.7], [15, 0]]), () => { K.blob(ctx, r, CX + 20, CB + 6, 190, 22, BLUE, 5); [[-90, 4], [60, 8], [150, 2]].forEach(q => K.line(ctx, r, [[CX + q[0] - 20, CB + q[1]], [CX + q[0] + 20, CB + q[1]]], 4, CREAM, 0.5)); });
+  };
+  INFO.vague = { nom: 'La Vague', quoi: 'un mur d\'eau se lève à gauche, se recourbe et s\'abat sur la carte' };
+
   window.strikeNames = Object.keys(S);
   window.strikeInfo = INFO;
   window.strikeSize = [640, 800]; window.strikeFrames = 16; window.strikeImpact = 5;
