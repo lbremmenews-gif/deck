@@ -146,7 +146,7 @@ namespace Deck.Rules.Tests
             k.Play(0, Give(k, 0, "coup_de_tete"), f.Id);
             int hp = f.Hp;
             k.Play(1, Give(k, 1, "babiole"), f.Id);
-            Assert.Equal(hp - 6, f.Hp);
+            Assert.Equal(hp - 7, f.Hp);
         }
 
         [Fact]
@@ -212,7 +212,7 @@ namespace Deck.Rules.Tests
             f.Armor = 0;
             int hp = f.Hp;
             k.Play(0, i, f.Id);
-            Assert.Equal(hp - 17, f.Hp);
+            Assert.Equal(hp - 13, f.Hp);
         }
 
         [Fact]

@@ -622,6 +622,12 @@ namespace Deck.Authority
                 new Line { id = "grande_carte_2", four = false, text = "Plus de chemin tracé. Des cases, retournées une à une. Derrière l'une d'elles, la Terre." },
                 new Line { id = "grande_carte_3", four = false, text = "Vous partez du milieu. C'est l'endroit le plus loin de tout. Choisissez une direction, et disputez-vous en route." },
             } },
+            new Trigger { id = "premier_combat", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "premier_combat_1", four = false, text = "Premier combat. Les anges sont encore engourdis. Profitez-en : ça ne durera pas." },
+                new Line { id = "premier_combat_2", four = false, text = "Ils se réveillent à peine. C'est le moment d'apprendre vos cartes. Le prochain ne bâillera pas." },
+                new Line { id = "premier_combat_3", four = false, text = "Le premier ange dort debout. Ne vous habituez pas : chaque pas que vous faites les réveille un peu plus." },
+            } },
             new Trigger { id = "bagage", priority = 2, chance = 100, lines = new[]
             {
                 new Line { id = "bagage_1", four = false, text = "Avant de partir, un bagage chacun. On ne choisit pas ce qu'on emporte au Paradis. Ici, si." },

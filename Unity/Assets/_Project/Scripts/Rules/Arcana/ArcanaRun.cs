@@ -61,6 +61,8 @@ namespace Deck.Rules.Arcana
         /// La grande carte ouverte : le nombre de pas déjà faits (0 au départ). -1 : pas de grande carte (parties à chapitres).
         /// Dès qu'il vaut 0 ou plus, la force des anges et de Melchisédech suit ce chiffre (Balance.Awake...), plus la rencontre.
         public int Steps = -1;
+        /// Le nombre de combats déjà lancés dans cette partie (le premier est adouci : Balance.FirstFightHp / FirstFightDamage).
+        public int Fights;
         /// Au combat final : pour chaque siège, l'identifiant du héros dans le combat, ou
         /// ArcanaCombat.BossPlayerId pour celui qui tient Melchisédech.
         public int[] FinalSeats;
@@ -112,6 +114,9 @@ namespace Deck.Rules.Arcana
                 }
                 Pending.Remove(id);
             }
+            // Le premier combat de la partie : chacun n'a que son jeu de départ (et son bagage), les anges sont adoucis.
+            if (Fights == 0 && !enc.Boss) { k.EaseHpPercent = b.FirstFightHp; k.EaseDamagePercent = b.FirstFightDamage; }
+            Fights++;
             if (Steps >= 0) { k.AwakeHpPercent = b.AwakeHp + Steps * b.AwakeHpStep; k.AwakeDamagePercent = b.AwakeDamage + Steps * b.AwakeDamageStep; }
             _wagered = Wager;
             if (Wager) { k.WagerHpPercent = b.WagerHpPercent; k.WagerDamagePercent = b.WagerDamagePercent; Wager = false; }

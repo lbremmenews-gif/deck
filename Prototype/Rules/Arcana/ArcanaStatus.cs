@@ -36,7 +36,7 @@ namespace Deck.Rules.Arcana
             if (f.Weak > 0) Put(l, "affaibli", "Affaibli", f.Weak, true, "Ses coups font " + B.WeakPercent + " % de dégâts en moins, encore " + f.Weak + " tour" + (f.Weak > 1 ? "s" : "") + ".");
             if (cut > 0) Put(l, "entaille", "Entaille", cut, true, "Chaque coup qu'il reçoit fait +" + cut + " dégât" + (cut > 1 ? "s" : "") + ". Baisse de 1 par tour.");
             if (burn > 0) Put(l, "brulure", "Brûlure", burn, true, "À la fin du tour, il perd " + burn + " PV, puis la Brûlure baisse de 1.");
-            if (vow > 0) Put(l, "aveu", "Aveu", vow, true, "La première carte que chaque héros joue sur lui à chaque tour donne " + vow + " Armure à ce héros.");
+            if (vow > 0) Put(l, "aveu", "Aveu", vow, true, "La première carte que chaque héros joue sur lui à chaque tour donne " + vow + " Armure à ce héros. Baisse de " + Catalog.Balance.AveuDecay + " par tour.");
             if (pawn > 0) Put(l, "gage", "Gage", pawn, true, "À la fin du tour, s'il lui reste " + pawn + " PV ou moins, il tombe.");
             if (f.ExposedBy >= 0) Put(l, "expose", "Tenu", 0, true, "Ce tour, il subit le double des dégâts des autres joueurs que " + Hero(f.ExposedBy).Name + ".");
             if (f.RelayBy >= 0) Put(l, "relais", "Relais", 0, true, "La prochaine Attaque d'un autre joueur que " + Hero(f.RelayBy).Name + " sur lui est jouée deux fois.");

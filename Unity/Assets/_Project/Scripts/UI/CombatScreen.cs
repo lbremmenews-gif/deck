@@ -629,6 +629,8 @@ namespace Deck.UI
         {
             _fezSeat = v.hasFlow && v.flow != null ? v.flow.fez : -1;
             _fezOnBoss = _fezSeat >= 0 && v.flow.combat != null && v.flow.combat.final && v.flow.combat.bossPlayer == _fezSeat;
+            _robotLimbs.Clear();
+            if (v.hasFlow && v.flow != null) foreach (F.SeatV rs in v.flow.seats) if (rs.robotLimb >= 0) _robotLimbs[rs.player] = rs.robotLimb;
             var seen = new HashSet<int>();
             // Héros groupés à gauche, posés sur la ligne de sol, et qui ne se chevauchent jamais (retour de Loïc du 8 décembre) :
             // les autres en largeur 172, le mien devant (le plus à droite) en largeur 232. Il reste 16 de jour entre deux cartes,
@@ -712,6 +714,9 @@ namespace Deck.UI
             string key = kind + ":" + u.id + ":" + u.name;
             bool fezOn = WearsFez(u, kind);
             if (fezOn) key += ":fez";
+            // enlevé par l'ovni : sa carte montre le membre robot (planche flip_<classe>_robot<membre>)
+            int robot = kind == "h" && _robotLimbs.TryGetValue(u.playerId, out int limb) ? limb : -1;
+            if (robot >= 0) key += ":robot" + robot;
             if (_unitsById.TryGetValue(u.id, out UnitW existing))
             {
                 if (existing.key == key && Mathf.Approximately(existing.w, w))
@@ -757,6 +762,7 @@ namespace Deck.UI
                 uw.card.raycastTarget = false;
                 Texture2D flip = _art != null ? _art.FlipFor(still) : null;
                 if (fezOn && flip != null) flip = FezVariant(flip) ?? flip;
+                else if (robot >= 0 && flip != null) { Texture2D rv = RobotVariant(flip, robot); if (rv != null) { flip = rv; DebugRobotCards++; } }
                 if (_art != null && _art.cardInk != null)
                 {
                     uw.mat = new Material(_art.cardInk);

@@ -654,6 +654,55 @@
     at(ctx, 84, 100, 0.55, 0.38, () => owl(ctx, r, 0, 0, 1, { peck: 0.4, wingL: 1.0, wingR: -0.3, mad: true }));
     flip(ctx, 226, G, 0.44, () => snake(ctx, r, 0, 0, 1, { mouth: true, mad: true, path: [[-44, -6], [8, -8], [34, -28], [8, -50], [-10, -70], [14, -92], [50, -104], [84, -100]] }));
     flip(ctx, 246, 106, 0.38, () => toad(ctx, r, 0, 0, 1, { tongue: [146, -58], mad: true, lean: 0.1 })); };
+  // ---------- les deux attaques de départ sans image, et les cinq cartes OVNI (L'Enlèvement) ----------
+  // Les cartes OVNI n'ont pas de classe : on y voit le membre robot seul, qui entre par le bord de l'image (jamais un héros avec un membre en plus).
+  const GREYM = '#9aa3ad';
+  const claw = (ctx, r) => K.shape(ctx, r, [[-2, -8], [10, -10], [20, -4], [10, -2], [10, 2], [20, 4], [10, 10], [-2, 8]], GREYM, 3);
+  const rarm = (ctx, r, pts, hand) => { limb(ctx, r, pts, 9, GREYM); pts.slice(1, -1).forEach(q => K.blob(ctx, r, q[0], q[1], 5.5, 5.5, CREAM, 2.5)); const a = pts[pts.length - 2], b = pts[pts.length - 1]; at(ctx, b[0], b[1], Math.atan2(b[1] - a[1], b[0] - a[0]), 1, () => (hand || claw)(ctx, r)); dot(ctx, r, (pts[0][0] + pts[1][0]) / 2, (pts[0][1] + pts[1][1]) / 2, 2.6, RED); };
+  const plume = (ctx, r, x, y, rot) => at(ctx, x, y, rot, 1, () => { K.shape(ctx, r, [[-10, 0], [0, -5], [10, 0], [0, 5]], RED, 2.5); K.line(ctx, r, [[-8, 0], [8, 0]], 1.5, INK, 0.1); });
+  // Coup d'Aile : le hibou gifle un ange du bout de l'aile, sans même tourner la tête ; trois plumes volent.
+  S.coup_d_aile = (ctx, r) => { paper(ctx, r); angel(ctx, r, 246, 116, 0.88, { tilt: 0.34, halo: 0.7, shut: true }); owl(ctx, r, 118, G, 0.82, { wingR: 1.5, wingL: 0.08 }); bang(ctx, r, 206, 118, 0.7, RED); plume(ctx, r, 186, 78, 0.6); plume(ctx, r, 222, 66, -0.5); plume(ctx, r, 232, 160, 1.0); };
+  // Coup de Croc : le serpent, détendu comme un ressort, plante un seul croc au bas de la robe d'un ange.
+  // Le Grand Feu : geyser (colonne de feu qui retombe en pluie) et chaudron (le serpent attend)
+  S.geyser = (ctx, r) => { paper(ctx, r); angel(ctx, r, 236, 132, 0.8, { tilt: 0.2, halo: 0.5, shut: true });
+    const jet = [[108, 78], [116, 60], [134, 51], [168, 50], [198, 58]];
+    K.line(ctx, r, jet, 15, INK, 0.2); K.line(ctx, r, jet, 10, RED, 0.2); K.line(ctx, r, [[110, 76], [118, 62], [135, 54], [166, 53]], 3.5, YELLOW, 0.2);
+    snake(ctx, r, 96, G, 0.8, { mouth: true, mad: true, path: [[-46, -6], [0, -8], [22, -24], [2, -42], [-14, -54], [-10, -70], [0, -92]] });
+    [[196, 78, 0.8], [220, 68, 0.95], [248, 74, 0.8], [204, 100, 0.7], [266, 98, 0.7]].forEach(q => { drop(ctx, r, q[0], q[1], q[2], RED); dot(ctx, r, q[0], q[1] + 2 * q[2], 2.2 * q[2], YELLOW); });
+    bang(ctx, r, 236, 110, 0.4, RED); };
+  S.chaudron = (ctx, r) => { paper(ctx, r); at(ctx, -16, 0, 0, 1, () => {
+    const back = [[206, 110], [196, 120], [150, 126], [100, 122]]; limb(ctx, r, back, 15, BLUE); [[201, 115], [190, 121]].forEach(q => dot(ctx, r, q[0], q[1], 3.2, YELLOW));
+    K.blob(ctx, r, 150, 130, 44, 36, GREYM, 4);
+    K.shape(ctx, r, [[100, 92], [200, 92], [196, 104], [104, 104]], GREYM, 4); K.line(ctx, r, [[110, 92], [190, 92]], 3.5, YELLOW, 0.2);
+    K.shape(ctx, r, [[108, 90], [120, 74], [150, 66], [180, 74], [192, 90]], GREYM, 4); K.blob(ctx, r, 150, 62, 7, 6, INK, 0);
+    K.line(ctx, r, [[124, 116], [120, 132], [126, 146]], 2.5, CREAM, 0.2);
+    snake(ctx, r, 150, G, 1.0, { path: [[-52, -56], [-62, -34], [-50, -10], [-10, -4], [34, -4], [60, -12], [78, -12]] });
+    [[92, 84], [206, 84], [226, 66]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 6, q[1] - 9], [q[0] - 2, q[1] - 18], [q[0] + 6, q[1] - 27]], 2.5, INK, 0.2)); }); };
+  S.coup_de_croc = (ctx, r) => { paper(ctx, r); angel(ctx, r, 256, 108, 0.9, { tilt: 0.1, halo: 0.25 }); snake(ctx, r, 104, G, 0.95, { mouth: true, mad: true, path: [[-50, -6], [-26, -6], [-12, -26], [-30, -42], [-12, -58], [10, -42], [24, -24], [50, -16], [96, -18]] }); bang(ctx, r, 226, 160, 0.42, RED); };
+  // Rayon Laser : le membre robot s'ouvre comme un parapluie ; un trait droit traverse toute l'image et tous les anges dessus.
+  S.rayon_laser = (ctx, r) => { paper(ctx, r); angel(ctx, r, 178, 102, 0.72, { tilt: 0.22, halo: 0.5, shut: true }); angel(ctx, r, 256, 104, 0.72, { tilt: -0.18, halo: -0.4, shut: true });
+    K.shape(ctx, r, [[104, 96], [304, 96], [304, 106], [104, 106]], RED, 2.5); K.line(ctx, r, [[108, 101], [300, 101]], 2.5, CREAM, 0.1);
+    rarm(ctx, r, [[16, 160], [44, 114], [86, 101]], (c2, r2) => { [-2, -1, 0, 1, 2].forEach(i => K.line(c2, r2, [[0, 0], [17 * Math.cos(i * 0.5), 17 * Math.sin(i * 0.5)]], 2.5, INK, 0.1)); K.line(c2, r2, [-2, -1, 0, 1, 2].map(i => [19 * Math.cos(i * 0.5), 19 * Math.sin(i * 0.5)]), 4.5, GREYM, 0.2); });
+    bang(ctx, r, 178, 101, 0.45, YELLOW); bang(ctx, r, 256, 101, 0.45, YELLOW); };
+  // Rayon Tracteur : un ange flotte dans un cône de lumière, les ailes en désordre ; dessous, le membre robot tient le cône comme une lampe de poche.
+  S.rayon_tracteur = (ctx, r) => { paper(ctx, r); ctx.save(); ctx.globalAlpha = 0.55; K.shape(ctx, r, [[96, 158], [136, 44], [264, 70]], YELLOW, 0); ctx.restore(); K.line(ctx, r, [[96, 158], [136, 44]], 2.5, INK, 0.2); K.line(ctx, r, [[96, 158], [264, 70]], 2.5, INK, 0.2);
+    angel(ctx, r, 196, 100, 0.74, { tilt: 0.55, halo: 0.9, shut: true }); [[166, 146], [232, 136]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0], q[1] + 12]], 2.2, INK, 0.2));
+    rarm(ctx, r, [[16, 150], [52, 178], [84, 164]], (c2, r2) => K.shape(c2, r2, [[-4, -8], [14, -10], [20, -13], [20, 13], [14, 10], [-4, 8]], GREYM, 3)); };
+  // La Sonde : une petite boule à antennes flotte derrière l'épaule d'un autre héros et regarde ses cartes ; il ne l'a pas vue.
+  S.sonde = (ctx, r) => { paper(ctx, r); rat(ctx, r, 214, G, 0.78, { armR: -0.5, hold: (c2, r2) => { card(c2, r2, 8, -14, -0.5, 1, RED); card(c2, r2, 16, -4, -0.1, 1, BLUE); card(c2, r2, 20, 8, 0.3, 1, YELLOW); } });
+    ctx.save(); ctx.setLineDash([5, 6]); K.line(ctx, r, [[120, 96], [232, 106]], 2.2, INK, 0.1); ctx.restore();
+    K.line(ctx, r, [[92, 74], [82, 52]], 2.5, INK, 0.2); K.line(ctx, r, [[106, 72], [114, 50]], 2.5, INK, 0.2); dot(ctx, r, 82, 52, 3.5, RED); dot(ctx, r, 114, 50, 3.5, RED);
+    K.blob(ctx, r, 98, 92, 20, 20, GREYM, 4); K.blob(ctx, r, 106, 94, 8.5, 8.5, CREAM, 2.5); dot(ctx, r, 108, 95, 3.4); [[76, 122], [98, 128], [120, 122]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0], q[1] + 9]], 2.2, INK, 0.2)); };
+  // Le Signal : le membre robot levé, d'où monte un rond de lumière verte ; sur l'ange en face, quatre marques s'allument d'un coup.
+  S.signal_ovni = (ctx, r) => { paper(ctx, r); angel(ctx, r, 236, 116, 0.95, { tilt: 0.16, halo: 0.3 });
+    [[200, 70, RED], [222, 56, YELLOW], [248, 56, BLUE], [270, 70, GREEN]].forEach(q => { K.blob(ctx, r, q[0], q[1], 8.5, 8.5, q[2], 3); [[-13, -9], [0, -15], [13, -9]].forEach(d => K.line(ctx, r, [[q[0] + d[0] * 0.8, q[1] + d[1] * 0.8], [q[0] + d[0] * 1.25, q[1] + d[1] * 1.25]], 2, INK, 0.1)); });
+    rarm(ctx, r, [[20, 172], [58, 150], [74, 108]]);
+    [[78, 84, 22, 1], [80, 62, 30, 0.6]].forEach(q => { ctx.save(); ctx.globalAlpha = q[3]; K.line(ctx, r, K.ellipsePts(q[0], q[1], q[2], q[2] * 0.34, 16).concat([[q[0] + q[2], q[1]]]), 5, GREEN, 0.2); ctx.restore(); }); };
+  // Le Membre Neuf : le membre robot fait tout seul un geste qu'on ne lui a pas demandé ; l'ancien membre traîne par terre, plein de petites choses qui bougent.
+  S.implant = (ctx, r) => { paper(ctx, r); rarm(ctx, r, [[18, 158], [70, 136], [104, 88]]);
+    [[132, 70, 0.5], [142, 96, 0.9]].forEach(q => at(ctx, q[0], q[1], q[2], 1, () => K.line(ctx, r, [[-8, -8], [0, 0], [-8, 8]], 2.5, INK, 0.2)));
+    K.line(ctx, r, [[166, 52], [172, 42], [184, 42], [188, 52], [178, 62], [178, 70]], 4, INK, 0.2); dot(ctx, r, 178, 80, 3);
+    limb(ctx, r, [[196, 172], [226, 168], [256, 172]], 10, FLESH); K.blob(ctx, r, 262, 172, 7, 7, FLESH, 2.5); [[206, 168], [224, 172], [240, 166], [252, 174]].forEach(q => dot(ctx, r, q[0], q[1], 2.6, GREEN)); [[212, 150], [236, 146], [262, 152]].forEach(q => dot(ctx, r, q[0], q[1], 2.2, GREEN)); };
   S.a_toi = (ctx, r) => { paper(ctx, r); ctx.save(); ctx.globalAlpha = 0.4; K.shape(ctx, r, [[268, 30], [290, 30], [290, G + 4], [176, G + 4]], YELLOW, 0); ctx.restore();
     K.line(ctx, r, K.ellipsePts(232, G + 5, 52, 7, 14).concat([[284, G + 5]]), 2.5, YELLOW, 0.2);
     toad(ctx, r, 98, G, 0.6, { lean: 0.14, armR: -0.1 }); rat(ctx, r, 186, G, 0.64, { lean: 0.26, step: 0.9, armR: -1.1, armL: 4.1, head: -0.25 });

@@ -1,7 +1,7 @@
 # Melchisedec : le combat à deck
 
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
-Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (285 tests) et équilibré par simulation.
+Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (287 tests) et équilibré par simulation.
 
 Ce qui a changé le 8 décembre au soir, à la demande de Loïc (« on n'a pas le sentiment de construire un deck », « c'est nul », « il faut que le jeu soit plus lisible ») :
 
@@ -11,6 +11,7 @@ Ce qui a changé le 8 décembre au soir, à la demande de Loïc (« on n'a pas l
 - **Les malus se lisent en clair** : chaque état a un nom, un chiffre et une phrase (section 4).
 - **Des événements « enquête ou puissance »**, et **L'Enlèvement** avec ses cartes OVNI (section 8).
 - **La grande carte ouverte** : la force des anges suit le nombre de pas (section 16).
+- **Le premier combat est adouci**, **l'Aveu s'use** d'un point par tour, les styles lents rendent quelque chose tout de suite, et **le Grand Feu** a son bagage (section 4 ter, d'après les 5 000 parties du fil de recherche).
 
 Ce qui a changé le 8 décembre au matin, à la demande de Loïc (« plein de choses pas claires », « pas assez satisfaisant ») :
 
@@ -100,7 +101,7 @@ Chaque classe pose sa Marque sur les ennemis. Une Marque est un malus de l'ange,
 |---|---|---|
 | Entaille (Épée) | Crapaud | Chaque coup reçu par l'ennemi fait +1 dégât par Entaille. Baisse de 1 par tour. |
 | Brûlure (Bâton) | Serpent | À la fin du tour, l'ennemi perd autant de PV que de Brûlures, puis elles baissent de 1. |
-| Aveu (Coupe) | Hibou | La première carte que chaque héros joue sur cet ennemi à chaque tour lui donne autant d'Armure que d'Aveux. |
+| Aveu (Coupe) | Hibou | La première carte que chaque héros joue sur cet ennemi à chaque tour lui donne autant d'Armure que d'Aveux. Baisse de 1 par tour. |
 | Gage (Denier) | Rat | Ne baisse pas. À la fin du tour, si le Gage dépasse les PV de l'ennemi, il est **saisi** : il tombe. |
 
 **Il n'y a plus d'Assaut général.** Jusqu'au 8 décembre, un ange marqué par les quatre héros perdait un cinquième de ses PV. Loïc l'a retiré (« c'est nul ») : l'écran était chargé de cases à cocher et l'effet partait presque tout seul. Les Marques gardent chacune leur effet, rien de plus. Dans le code, `Balance.Assault` vaut `false` ; les anciens champs des vues existent encore mais restent vides.
@@ -171,6 +172,22 @@ L'écran des paquets dit où on en est (« Tu as 3 cartes de ce style. Avec ce p
 **Ce que les robots mesurent.** Un jeu de départ qui ne prend aucun paquet ne gagne jamais. Avec les paquets, une table gagne une partie sur deux, et un deck finit à 23 cartes dont 17 de son style. Leçon gardée : quand l'attaque de base posait une Marque, l'Assaut général partait tout seul et ajouter des cartes affaiblissait le deck.
 
 Dans le code : `ArcanaRun.BagOffers` / `TakeBag`, `PackOffers` / `TakePack` (classe `CardPack`), `MasteryOf` (classe `StyleProgress`), `ArcanaBot.PickPack`, `Balance.PackSize` 3, `PackRemove` 1, `MasteryFirst` 4, `MasterySecond` 8. En partie à six chapitres, seul un gardien donne un paquet de 3 (`PackSizeLong`).
+
+## 4 ter. Réglages tirés des 5 000 parties du fil de recherche
+
+Le fil de recherche sur les cartes a mesuré 5 000 parties de robots (`/mnt/project-files/recherche/RECHERCHE_CARTES_SUITE.md`). Sa sonde est maintenant dans le simulateur (`Prototype/Sim/Probe.cs` : `PROBE=/tmp/sonde.tsv dotnet run -c Release --project Prototype/Sim -- arcanes carte 3000`). Ce qui a été corrigé le 8 décembre au soir :
+
+| Ce qui était mesuré | Ce qui change | Résultat |
+|---|---|---|
+| 12 % des parties mouraient au premier combat, avant tout paquet. | **Le premier combat d'une partie est adouci** : anges à 75 % de leurs PV et 80 % de leurs dégâts (`Balance.FirstFightHp`, `FirstFightDamage`, compteur `run.Fights`). | 3 % de morts au premier combat. |
+| Le Confessionnal gagnait 73 % : l'Aveu ne baissait jamais, toute la table finissait intouchable. | **L'Aveu baisse de 1 par tour**, comme l'Entaille et la Brûlure (`Balance.AveuDecay`). Sermon : 5 dégâts au lieu de 7. | 62 %. |
+| Six styles « de mise en place » perdaient (41 à 48 %) : leurs cartes coûtaient de l'énergie sans rien faire tout de suite. | **Une carte qui prépare rend quelque chose tout de suite.** Faux Jumeau et Bis ! : pioche 1. Mue et Clair-Obscur : 4 Armure. Poignée de Babioles ne se Mue plus ; une Babiole fait 5. Serres coûte 1 (8 dégâts, +5 par tour gardée). Saignée ne coûte que 2 PV. Ventouse 8, Éclipse 7, Vieille Peau 8, Auréole 3. | 44 à 54 % (moyenne 56 %). |
+| Le Grand Feu n'avait ni bagage ni assez de cartes. | Deux Communes neuves : **Geyser** (coûte X, X fois 8 dégâts) et **Chaudron** (6 Armure, 1 énergie de plus au prochain tour). Bagage : Alambic, Geyser, Chaudron. | 52 %. |
+| Un robot Rat tournait sans fin avec Passe-Passe et un deck vidé. | Passe-Passe ne se joue que s'il reste une carte à glisser ; un robot ne joue pas plus de 40 cartes par tour. | |
+
+L'écart entre le style le plus faible et le plus fort passe de 33 points à 24. Restent à surveiller avec de vrais joueurs : Le Double (44 %) et Clair-Obscur (48 %), que les robots jouent mal.
+
+Pas encore fait, gardé pour la suite : les cartes « pont » entre deux styles, un service (dupliquer, fusionner, transformer) à la place d'un paquet en fin de partie, la ligne « va avec : … » sous une carte proposée, les combos signés entre joueurs.
 
 ## 5. Les quatre classes
 
@@ -608,7 +625,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 
 ## 14. Toutes les cartes
 
-194 cartes, dont 8 cartes de départ (deux par classe), les souvenirs de chaque classe, 5 cartes OVNI, 4 souvenirs interdits, et les jetons et malédictions. 🤝 = carte d'équipe, 🕳 = carte louche. « Geste » = carte de départ. Tableaux produits par `dotnet run --project Prototype/Sim -- arcanes cartes`.
+196 cartes, dont 8 cartes de départ (deux par classe), les souvenirs de chaque classe, 5 cartes OVNI, 4 souvenirs interdits, et les jetons et malédictions. 🤝 = carte d'équipe, 🕳 = carte louche. « Geste » = carte de départ. Tableaux produits par `dotnet run --project Prototype/Sim -- arcanes cartes`.
 
 ### Le Crapaud : Carapace
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
@@ -664,7 +681,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Esquive | 1 | Parade | Geste | 4 Armure. Pioche 1. | 6 Armure. Pioche 1. |
 | Croche-Patte | 0 | Attaque | Commune | 3 dégâts. Affaibli 1. | 4 dégâts. Affaibli 1. |
 | Mise en Gage | 1 | Parade | Commune | 8 Gages. | 11 Gages. |
-| Poignée de Babioles | 1 | Parade | Commune | Ajoute 3 Babioles à ta main. Mue. | Coûte 1 de moins. |
+| Poignée de Babioles | 1 | Parade | Commune | Ajoute 3 Babioles à ta main. | Coûte 1 de moins. |
 | Cape et Babiole | 1 | Parade | Commune | 6 Armure. Ajoute 1 Babiole à ta main. | 8 Armure. Ajoute 1 Babiole à ta main. |
 | Coup Fourré | 1 | Attaque | Commune | 8 dégâts. Affaibli 1. | 11 dégâts. Affaibli 1. |
 | Entourloupe | 1 | Parade | Commune | Pioche 3. Défausse 1. | Coûte 1 de moins. |
@@ -672,7 +689,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Roulade | 1 | Parade | Commune | 5 Armure. Pioche 2. | 7 Armure. Pioche 2. |
 | Fléchette | 0 | Attaque | Commune | 4 dégâts. Pioche 1. | 6 dégâts. Pioche 1. |
 | Pétard | 1 | Attaque | Commune | Ruse. 7 dégâts à TOUS les ennemis. | Ruse. 10 dégâts à TOUS les ennemis. |
-| Faux Jumeau | 1 | Parade | Commune | Copie une carte de ta main (ni une copie, ni une carte qui copie). La copie coûte 0 et disparaît à la fin du tour. | Coûte 1 de moins. |
+| Faux Jumeau | 1 | Parade | Commune | Copie une carte de ta main (ni une copie, ni une carte qui copie). La copie coûte 0 et disparaît à la fin du tour. Pioche 1. | Coûte 1 de moins. |
 | Passe-Passe 🤝 | 0 | Parade | Commune | Glisse une carte de ta main à un allié. Pioche 2. | — |
 | Final | 1 | Attaque | Peu commune | 4 dégâts, +5 par Attaque déjà jouée ce tour. | 6 dégâts, +5 par Attaque déjà jouée ce tour. |
 | Babioles Aiguisées | 1 | Pouvoir | Peu commune | Tes Babioles font 3 dégâts de plus. | Tes Babioles font 4 dégâts de plus. |
@@ -680,7 +697,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Tempête de Babioles | 1 | Parade | Peu commune | Défausse ta main. Ajoute 1 Babiole par carte défaussée, plus 1. | Coûte 1 de moins. |
 | Main Basse 🕳 | 0 | Parade | Peu commune | Empoche tout le Gage de la cible : gagne autant d'Armure. | — |
 | Tapage 🕳 | 0 | Parade | Peu commune | Gagne 2 énergie. Les ennemis gagnent 1 Force. | — |
-| Bis ! | 1 | Parade | Peu commune | La prochaine carte que tu joues ce tour est jouée deux fois. | Coûte 1 de moins. |
+| Bis ! | 1 | Parade | Peu commune | La prochaine carte que tu joues ce tour est jouée deux fois. Pioche 1. | Coûte 1 de moins. |
 | Singerie 🤝 | 1 | Parade | Peu commune | Reçois une copie de la dernière carte jouée par un allié ce tour : elle coûte 0. Si personne n'a joué : pioche 1. | Coûte 1 de moins. |
 | Doigts Agiles | 1 | Pouvoir | Peu commune | Chaque carte que tu pioches pendant ton tour inflige 3 à un ennemi au hasard. | Chaque carte que tu pioches pendant ton tour inflige 4 à un ennemi au hasard. |
 | Relais 🤝 | 1 | Attaque | Peu commune | 7 dégâts. La prochaine Attaque d'un AUTRE joueur sur cette cible est jouée deux fois. | 10 dégâts. La prochaine Attaque d'un AUTRE joueur sur cette cible est jouée deux fois. |
@@ -699,7 +716,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Le Roi des Rats | 3 | Pouvoir | Mythique | Tes cartes qui coûtent 0 sont jouées deux fois. | Coûte 1 de moins. |
 | 0 · Le Mat | 3 | Pouvoir | Mythique | Chaque carte que tu joues inflige 3 à un ennemi au hasard. | Chaque carte que tu joues inflige 4 à un ennemi au hasard. |
 | La Moufle | 0 | Parade | Interdit | Tiens la main d'un allié : ce tour, il ne peut pas tomber, et le coup qui l'aurait fait tomber est pour toi. Mue. | — |
-| Babiole | 0 | Attaque | Jeton | 4 dégâts. Mue. | 6 dégâts. Mue. |
+| Babiole | 0 | Attaque | Jeton | 5 dégâts. Mue. | 7 dégâts. Mue. |
 
 ### Le Hibou : Veille
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
@@ -709,25 +726,25 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Coup de Bec | 1 | Attaque | Commune | Veille. 5 dégâts, +3 par tour passé dans ta main. | Veille. 7 dégâts, +3 par tour passé dans ta main. |
 | Confession | 1 | Attaque | Commune | 4 dégâts. 2 Aveux. | 6 dégâts. 3 Aveux. |
 | Bénédiction | 1 | Parade | Commune | Veille. Un héros gagne 8 Armure. | Veille. Un héros gagne 11 Armure. |
-| Éclipse | 1 | Attaque | Commune | 6 dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %. | 8 dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %. |
+| Éclipse | 1 | Attaque | Commune | 7 dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %. | 10 dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %. |
 | Aube | 1 | Parade | Commune | Passe en Lumière : chaque héros gagne 2 Armure par carte que tu as jouée en Ombre. Puis un héros gagne 6 Armure. | Passe en Lumière : chaque héros gagne 2 Armure par carte que tu as jouée en Ombre. Puis un héros gagne 8 Armure. |
 | Hululement 🤝 | 1 | Parade | Commune | Un allié gagne 4 Force pour ce tour. | Un allié gagne 6 Force pour ce tour. |
 | Plume 🤝 | 1 | Parade | Commune | Un allié pioche 2 cartes. Pioche 1. | Coûte 1 de moins. |
-| Sermon | 1 | Attaque | Commune | 7 dégâts. 2 Aveux. | 10 dégâts. 3 Aveux. |
+| Sermon | 1 | Attaque | Commune | 5 dégâts. 2 Aveux. | 7 dégâts. 3 Aveux. |
 | Patience | 1 | Parade | Commune | Veille. 6 Armure, +4 par tour passé dans ta main. | Veille. 8 Armure, +4 par tour passé dans ta main. |
-| Serres | 2 | Attaque | Commune | Veille. 12 dégâts, +5 par tour passé dans ta main. | Veille. 17 dégâts, +5 par tour passé dans ta main. |
+| Serres | 1 | Attaque | Commune | Veille. 8 dégâts, +5 par tour passé dans ta main. | Veille. 11 dégâts, +5 par tour passé dans ta main. |
 | Onction | 1 | Parade | Commune | Un héros récupère 6 PV. Mue. | Un héros récupère 8 PV. Mue. |
 | Vigile | 1 | Parade | Commune | 7 Armure. Garde ta main à la fin de ce tour. | 10 Armure. Garde ta main à la fin de ce tour. |
 | Regard Perçant | 1 | Attaque | Commune | 6 dégâts. La cible perd 4 Force ce tour. | 8 dégâts. La cible perd 6 Force ce tour. |
 | Cierge Rouge | 1 | Parade | Commune | Allume un cierge rouge (4 dégâts à la fin de chaque tour). 4 Armure. | Allume un cierge rouge (4 dégâts à la fin de chaque tour). 6 Armure. |
 | Cierge Blanc | 1 | Parade | Commune | Allume un cierge blanc (3 Armure au plus blessé à la fin de chaque tour). Pioche 1. | Coûte 1 de moins. |
 | Confiance 🤝 | 0 | Parade | Commune | Un allié gagne 1 énergie et pioche 1 carte. Mue. | — |
-| Clair-Obscur | 1 | Parade | Peu commune | Change de forme. Pioche 2. | Coûte 1 de moins. |
+| Clair-Obscur | 1 | Parade | Peu commune | Change de forme. Pioche 2. 4 Armure. | Coûte 1 de moins. |
 | Ombre Portée | 1 | Attaque | Peu commune | 8 dégâts. En Ombre : frappe une seconde fois. | 11 dégâts. En Ombre : frappe une seconde fois. |
 | Pénitence | 1 | Attaque | Peu commune | 4 dégâts, +3 par Aveu sur la cible. | 6 dégâts, +3 par Aveu sur la cible. |
 | Charité | 1 | Pouvoir | Peu commune | Chaque carte que tu joues sur un allié te donne 3 Armure. | Chaque carte que tu joues sur un allié te donne 4 Armure. |
 | Don 🤝 | 1 | Parade | Peu commune | Un allié gagne 2 énergie. | Coûte 1 de moins. |
-| Auréole | 1 | Pouvoir | Peu commune | À la fin de ton tour : 2 Armure par carte encore dans ta main. | À la fin de ton tour : 3 Armure par carte encore dans ta main. |
+| Auréole | 1 | Pouvoir | Peu commune | À la fin de ton tour : 3 Armure par carte encore dans ta main. | À la fin de ton tour : 4 Armure par carte encore dans ta main. |
 | Charité Aveugle 🕳 | 1 | Parade | Peu commune | Soigne de 14 PV le plus blessé de tous. Les ennemis comptent aussi. | Coûte 1 de moins. |
 | Grand Pardon 🕳 | 1 | Parade | Peu commune | Tous les héros gagnent 8 Armure. Efface toutes les Marques de tous les ennemis. | Tous les héros gagnent 11 Armure. Efface toutes les Marques de tous les ennemis. |
 | Cierge Noir | 1 | Parade | Peu commune | Allume un cierge noir : il grossit à chaque tour. Soufflé, il frappe TOUS les ennemis. | Coûte 1 de moins. |
@@ -762,16 +779,18 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Écailles | 1 | Parade | Geste | 5 Armure. Encore 3 si tu as Mué une carte ce tour. | 7 Armure. Encore 4 si tu as Mué une carte ce tour. |
 | Crachat | 1 | Attaque | Commune | 4 dégâts. 2 Brûlures. | 6 dégâts. 3 Brûlures. |
 | Morsure | 1 | Attaque | Commune | 3 dégâts. 4 Brûlures. | 4 dégâts. 6 Brûlures. |
-| Mue | 1 | Parade | Commune | Mue une carte de ta main. Pioche 2. | Coûte 1 de moins. |
+| Mue | 1 | Parade | Commune | Mue une carte de ta main. Pioche 2. 4 Armure. | Coûte 1 de moins. |
 | Venin | 1 | Parade | Commune | 6 Brûlures. | 8 Brûlures. |
 | Fiole | 2 | Parade | Commune | 3 Brûlures sur un ennemi au hasard, 3 fois. | 4 Brûlures sur un ennemi au hasard, 3 fois. |
-| Vieille Peau | 1 | Parade | Commune | 7 Armure. Mue une carte de ta main. | 10 Armure. Mue une carte de ta main. |
+| Vieille Peau | 1 | Parade | Commune | 8 Armure. Mue une carte de ta main. | 11 Armure. Mue une carte de ta main. |
 | Sifflement 🤝 | 1 | Parade | Commune | TOUS les ennemis perdent 6 Force ce tour. Mue. | TOUS les ennemis perdent 8 Force ce tour. Mue. |
 | Coup de Queue | 2 | Attaque | Commune | 16 dégâts. Mue une carte de ta main au hasard. | 22 dégâts. Mue une carte de ta main au hasard. |
 | Étincelle | 0 | Attaque | Commune | 4 dégâts. 2 Brûlures. Mue. | 6 dégâts. 3 Brûlures. Mue. |
 | Anneaux | 1 | Parade | Commune | 8 Armure. Encore 8 si tu as Mué une carte ce tour. | 11 Armure. Encore 11 si tu as Mué une carte ce tour. |
 | Braise | 1 | Attaque | Commune | 5 dégâts et 2 Brûlures à TOUS les ennemis. | 7 dégâts et 3 Brûlures à TOUS les ennemis. |
-| Saignée | 0 | Parade | Commune | Perds 3 PV. Pioche 2. | — |
+| Geyser | X | Attaque | Commune | Coûte X. X fois : 8 dégâts. | Coûte X. X fois : 11 dégâts. |
+| Chaudron | 1 | Parade | Commune | 6 Armure. Au prochain tour : 1 énergie de plus. | 8 Armure. Au prochain tour : 1 énergie de plus. |
+| Saignée | 0 | Parade | Commune | Perds 2 PV. Pioche 2. | — |
 | Feu Follet | 0 | Attaque | Commune | Éphémère. 6 dégâts. 3 Brûlures. | Éphémère. 8 dégâts. 4 Brûlures. |
 | L'Œuf | 1 | Parade | Commune | Invoque une Couleuvre : 8 PV, elle mord à la fin de ton tour (3 dégâts, 1 Brûlure) et prend les coups à ta place. Mue. | Coûte 1 de moins. |
 | Au Pied ! | 1 | Attaque | Commune | Ton familier mord la cible 2 fois. Si tu n'en as pas : invoque une Couleuvre. | Coûte 1 de moins. |
@@ -784,7 +803,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Combustion 🕳 | 1 | Attaque | Peu commune | 4 dégâts. La Brûlure de la cible part d'un coup : 2 dégâts par Brûlure, puis elle disparaît. | 6 dégâts. La Brûlure de la cible part d'un coup : 2 dégâts par Brûlure, puis elle disparaît. |
 | Fumée Âcre 🕳 | 1 | Parade | Peu commune | 6 Brûlures à TOUS les ennemis. Chaque allié pioche 1 carte de moins au prochain tour. | 8 Brûlures à TOUS les ennemis. Chaque allié pioche 1 carte de moins au prochain tour. |
 | Morsure Profonde | 1 | Attaque | Peu commune | Perds 2 PV. 13 dégâts. | Perds 2 PV. 18 dégâts. |
-| Ventouse | 1 | Attaque | Peu commune | 6 dégâts. Récupère autant de PV que de dégâts faits. | 8 dégâts. Récupère autant de PV que de dégâts faits. |
+| Ventouse | 1 | Attaque | Peu commune | 8 dégâts. Récupère autant de PV que de dégâts faits. | 11 dégâts. Récupère autant de PV que de dégâts faits. |
 | Transfusion 🤝 | 1 | Parade | Peu commune | Perds 5 PV. Un allié récupère 10 PV. | Perds 5 PV. Un allié récupère 14 PV. |
 | Mirage | 1 | Parade | Peu commune | Éphémère. 12 Armure. | Éphémère. 17 Armure. |
 | Crever l'Abcès | 0 | Parade | Peu commune | Mue toutes les Malédictions de ta main. Pour chacune : 6 Armure et pioche 1. | — |
@@ -869,16 +888,18 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 
 | Format | La table gagne | Deck à la fin |
 |---|---|---|
-| Partie courte (6 combats, puis Melchisédech) | 53 % | 23 cartes, dont 3 de départ et 17 de son style |
-| Six chapitres | 49 % | 35 cartes |
-| Grande carte, 7 pas | 51 % | 14 cartes, dont 4 de départ |
-| Grande carte, 9 pas | 60 % | 16 cartes, dont 3 de départ |
-| Grande carte, 11 ou 13 pas | 53 à 55 % | 19 à 21 cartes, dont 3 de départ |
-| Grande carte, 16 pas (avant le bonus de la Nuit) | 46 % | 24 cartes, dont 3 de départ |
+| Grande carte, 7 pas | 54 % | 15 cartes, dont 3 de départ |
+| Grande carte, 9 pas | 67 % | 17 cartes, dont 3 de départ |
+| Grande carte, 11 pas | 60 % | 20 cartes, dont 3 de départ |
+| Grande carte, 13 pas | 52 % | 22 cartes, dont 3 de départ |
+| Grande carte, 16 pas (avant le bonus de la Nuit) | 44 % | 26 cartes, dont 3 de départ |
+| Démo du navigateur (6 combats, puis Melchisédech) | 51 % | |
+| Partie courte du simulateur | 69 % | 25 cartes |
+| Six chapitres | 57 % | 42 cartes |
 
-Réglages : partie courte, anges à 100 % de PV et 31 % de dégâts, Melchisédech à 150 % / 118 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {28, 33, 39, 45, 52, 58}, Melchisédech à 155 % / 100 %.
+Réglages : partie courte, anges à 108 % de PV et 34 % de dégâts, Melchisédech à 155 % / 120 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {30, 35, 41, 48, 55, 62}, Melchisédech à 200 % / 130 %. Le format qui compte désormais est la grande carte ; les deux autres ne sont plus réglés au point près.
 
-**La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 98 % de PV + 4 par pas, 30 % de dégâts + 1 par pas. Melchisédech : 55 % de PV + 5 par pas, 46 % de dégâts + 4 par pas (`Balance.Awake...`). Les chiffres du tableau sont pris avec les proportions de cases du fil « grande carte » (près d'un pas sur deux est un combat). Pour que le deck change vite, **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
+**La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 106 % de PV + 4 par pas, 33 % de dégâts + 1 par pas. Melchisédech : 62 % de PV + 5 par pas, 50 % de dégâts + 4 par pas (`Balance.Awake...`). Les chiffres du tableau sont pris avec les proportions de cases du fil « grande carte » (près d'un pas sur deux est un combat). Pour que le deck change vite, **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
 
 Ce qui suit date du 8 décembre à midi et n'est gardé que pour l'historique des réglages.
 
