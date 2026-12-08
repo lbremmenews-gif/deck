@@ -133,6 +133,8 @@ namespace Deck.Rules.Arcana
         /// Enfermé par l'Index de la Main de Dieu : tours restants (0 = libre). Il ne joue aucune carte et ne reçoit aucun coup.
         public int Jailed;
         public int RobotLimb = -1;
+        /// « Le Bras droit » : son bras a été donné. Aucune énergie aux tours pairs, jusqu'à la Repousse.
+        public bool LostArm;
         /// L'Armure gardée du tour précédent (0 : aucune), et le nom de la carte ou de la relique qui l'a fait garder.
         public int KeptArmor;
         public string KeptArmorBy;
@@ -198,6 +200,9 @@ namespace Deck.Rules.Arcana
         /// « L'Enlèvement » : le membre arraché et remplacé par un membre robot. -1 : aucun ; 0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite.
         /// Public : toute la table le voit sur la carte du héros.
         public int RobotLimb = -1;
+        /// « Le Bras droit » (grande carte) : la table a donné son bras. Il n'a aucune énergie un tour sur deux (les tours pairs),
+        /// jusqu'à ce que la table trouve la Repousse. Public : sa carte est déchirée à l'épaule.
+        public bool LostArm;
         public bool Possessed;
         public int Hp = -1;
         /// PV max du joueur (0 = ceux de sa classe). Certains événements les font bouger.

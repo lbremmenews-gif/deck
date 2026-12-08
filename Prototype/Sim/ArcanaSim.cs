@@ -26,9 +26,10 @@ namespace Deck.Sim
             bool guarded = false, slept = false;
             for (int i = 0; i < len - 1; i++)
             {
-                int r = rng.Next(74);
-                string step = r < 22 ? plain[rng.Next(plain.Count)] : r < 26 ? elite[rng.Next(elite.Count)] : r < 42 ? "EVENT" : r < 52 ? "NUEE" : r < 59 ? "VIDE"
-                    : r < 65 ? "CHEST" : r < 68 ? "HOTEL" : r < 71 ? "GARDIEN" : "SACRE";
+                // Proportions du fil « grande carte » (8 décembre au soir) : près d'un pas sur deux est un combat.
+                int r = rng.Next(76);
+                string step = r < 30 ? plain[rng.Next(plain.Count)] : r < 35 ? elite[rng.Next(elite.Count)] : r < 49 ? "EVENT" : r < 57 ? "NUEE" : r < 61 ? "VIDE"
+                    : r < 67 ? "CHEST" : r < 70 ? "HOTEL" : r < 73 ? "GARDIEN" : "SACRE";
                 // La première case est toujours calme ou un combat simple ; un seul Gardien et un seul hôtel par marche.
                 if (i == 0 && (step == "GARDIEN" || elite.Contains(step))) step = plain[rng.Next(plain.Count)];
                 if (step == "GARDIEN") { if (guarded || i < 3) step = plain[rng.Next(plain.Count)]; else { guarded = true; step = guard[rng.Next(guard.Count)]; } }

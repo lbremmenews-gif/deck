@@ -1,7 +1,7 @@
 # Melchisedec : le combat à deck
 
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
-Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (284 tests) et équilibré par simulation.
+Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (285 tests) et équilibré par simulation.
 
 Ce qui a changé le 8 décembre au soir, à la demande de Loïc (« on n'a pas le sentiment de construire un deck », « c'est nul », « il faut que le jeu soit plus lisible ») :
 
@@ -132,6 +132,7 @@ Loïc : « on ne voit pas bien les débuffs ». Chaque état porté par un ange 
 | Coups brûlants, Bis, En Ombre | L'effet de la carte qu'il vient de jouer. |
 | Armure gardée N | Ce qu'une carte ou une relique lui a fait garder du tour d'avant. |
 | Maîtrise 1 ou 2 | Son palier dans son style (section 4 bis). |
+| Un bras en moins | « Le Bras droit » (grande carte) : aucune énergie aux tours pairs, jusqu'à la Repousse (`HeroLoadout.LostArm`). |
 
 Les héros n'ont ni Brûlure, ni Faible, ni Fragile : les anges les gênent par l'énergie, la pioche, l'enfermement et les Malédictions (des cartes mortes dans le deck).
 
@@ -870,14 +871,14 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 |---|---|---|
 | Partie courte (6 combats, puis Melchisédech) | 53 % | 23 cartes, dont 3 de départ et 17 de son style |
 | Six chapitres | 49 % | 35 cartes |
-| Grande carte, 7 pas | 50 % | 13 cartes, dont 4 de départ |
-| Grande carte, 9 pas | 54 % | 15 cartes, dont 4 de départ |
-| Grande carte, 11 ou 13 pas | 52 à 54 % | 16 à 18 cartes, dont 3 de départ |
-| Grande carte, 16 pas (avant le bonus de la Nuit) | 45 % | 20 cartes, dont 3 de départ |
+| Grande carte, 7 pas | 51 % | 14 cartes, dont 4 de départ |
+| Grande carte, 9 pas | 60 % | 16 cartes, dont 3 de départ |
+| Grande carte, 11 ou 13 pas | 53 à 55 % | 19 à 21 cartes, dont 3 de départ |
+| Grande carte, 16 pas (avant le bonus de la Nuit) | 46 % | 24 cartes, dont 3 de départ |
 
 Réglages : partie courte, anges à 100 % de PV et 31 % de dégâts, Melchisédech à 150 % / 118 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {28, 33, 39, 45, 52, 58}, Melchisédech à 155 % / 100 %.
 
-**La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 98 % de PV + 4 par pas, 30 % de dégâts + 1 par pas. Melchisédech : 55 % de PV + 5 par pas, 46 % de dégâts + 4 par pas (`Balance.Awake...`). Comme on y combat moins souvent (un pas sur trois), **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
+**La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 98 % de PV + 4 par pas, 30 % de dégâts + 1 par pas. Melchisédech : 55 % de PV + 5 par pas, 46 % de dégâts + 4 par pas (`Balance.Awake...`). Les chiffres du tableau sont pris avec les proportions de cases du fil « grande carte » (près d'un pas sur deux est un combat). Pour que le deck change vite, **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
 
 Ce qui suit date du 8 décembre à midi et n'est gardé que pour l'historique des réglages.
 
