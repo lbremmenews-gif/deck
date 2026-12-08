@@ -341,4 +341,5 @@ Un écran pour feuilleter tout ce que le jeu contient, comme la bibliothèque de
   - Reliques et fioles : l'icône (`Relics/<id>`, `Fioles/<id>`), le nom et le texte dessous, en grille de quatre colonnes.
   - Anges : leur carte animée, PV, nom de la règle en gras et sa phrase ; rangés par chapitre. Au clic, l'ange joue son coup (`strike`) puis sa fin (`death`) sur place, pour le plaisir.
   - Lexique : les mots sur deux colonnes, avec leur pictogramme.
+- **Maquette** : `ArtDirection/interface-v2/maquette_collection_rat.png` et `maquette_collection_hibou.png` (script `collection.js <sortie.png> <catalogue.json> [classe]`, catalogue = `dotnet run --project Sim -- arcanes json`). À droite des cartes de départ, une note dit la façon de jouer de la classe (`mechanic`, `mechanicText`), avec un trait à sa couleur.
 - **Test des règles** : « La_collection_montre_tout_le_jeu_sans_rien_dire_de_la_partie ».
