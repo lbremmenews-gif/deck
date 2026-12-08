@@ -280,6 +280,7 @@ namespace Deck.Rules.Tests
             int hp = f.Hp;
             k.Play(0, Give(k, 0, "langue"), f.Id);
             Assert.Equal(hp - 5, f.Hp);
+            f.Marks[(int)Suit.Epee] = 0; f.Tagged[(int)Suit.Epee] = false;
             k.Play(1, Give(k, 1, "crachat"), f.Id);
             Assert.Equal(hp - 5 - 8, f.Hp);
         }

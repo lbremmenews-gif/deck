@@ -290,6 +290,11 @@ namespace Deck.Rules.Arcana
         /// « Voyager Léger » retire BagRemove cartes de base, « Bien Rodé » en améliore BagUpgrades.
         /// Le fil rouge : StyleOffers des souvenirs proposés sont toujours du style du joueur.
         /// Le Troc (RewardSwap) : un souvenir pris peut remplacer une carte de départ.
+        /// Les paquets (récompense d'un combat) : PackSize cartes par paquet en partie courte ; en partie complète, PackSizeLong selon le combat
+        /// (ordinaire, élite, boss). Prendre un paquet de plusieurs cartes retire PackRemove carte(s) de base.
+        public int PackSize = 3;
+        public int[] PackSizeLong = { 1, 1, 3 };
+        public int PackRemove = 1;
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
         public int AbductionPercent = 20;
@@ -405,13 +410,13 @@ namespace Deck.Rules.Arcana
         public int CrownArmor = 25;
         /// Difficulté par chapitre (index 1 à 6) : les héros grossissent, les anges aussi.
         public int[] ChapterHp = { 100, 92, 124, 158, 194, 228, 262 };
-        public int[] ChapterDamage = { 100, 35, 40, 45, 50, 56, 61 };   // les anges frappent tous les héros à la fois : la moitié de l'ancien réglage
+        public int[] ChapterDamage = { 100, 28, 33, 39, 45, 52, 58 };   // les anges frappent tous les héros à la fois : la moitié de l'ancien réglage
         /// Melchisédech tenu par le possédé, au bout des six chapitres : sa difficulté propre.
         public int FinalLongHpPercent = 155;
-        public int FinalLongDamagePercent = 118;
+        public int FinalLongDamagePercent = 100;
         /// La même chose en partie courte (deux chapitres).
         public int FinalShortHpPercent = 150;
-        public int FinalShortDamagePercent = 135;
+        public int FinalShortDamagePercent = 118;
         /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
         /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
         public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 74 }, { "hibou", 100 }, { "serpent", 105 } };

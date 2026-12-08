@@ -442,6 +442,28 @@ namespace Deck.Rules.Arcana
             return offers.Select(o => new { o, s = Score(o) }).OrderByDescending(x => x.s).First().o;
         }
 
+        /// Le paquet que prend un robot : celui dont les cartes lui plaisent le plus (son style d'abord). Le possédé aime le paquet où traîne une carte louche.
+        public static CardPack PickPack(List<CardPack> packs, HeroLoadout l, BotStyle st, Rng rng)
+        {
+            CardPack best = null; double bs = double.MinValue;
+            foreach (CardPack p in packs)
+            {
+                double s = rng.Next(100) / 40.0;
+                foreach (ArcanaCard d in p.Cards)
+                {
+                    double v = 3.5 + ArcanaCombat.RarityRank(d.Rarity) * 1.6;
+                    if (d.Louche) v = st == BotStyle.Traitre ? 30 : -30;
+                    if (d.Accord) v += st == BotStyle.Solo ? -3 : 1;
+                    v += Math.Min(3, l.Deck.Count(c => c.Def.Archetype == d.Archetype && c.Def.Rarity != Rarity.Depart)) * 1.2;
+                    if (d.Kind == CardKind.Pouvoir && l.Deck.Any(c => c.Def.Id == d.Id)) v -= 5;
+                    s += v;
+                }
+                if (p.Mine) s += 3;
+                if (s > bs) { bs = s; best = p; }
+            }
+            return best;
+        }
+
         public static ArcanaCard PickReward(List<ArcanaCard> offers, HeroLoadout l, BotStyle st, Rng rng)
         {
             ArcanaCard best = null; double bs = 0;

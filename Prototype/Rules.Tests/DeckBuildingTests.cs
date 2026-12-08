@@ -78,8 +78,9 @@ namespace Deck.Rules.Tests
             int size = l.Deck.Count, basics = Basics(l);
             StartBonus bag = run.BagOffers(0).First(o => o.Kind == BagKind.Style);
             Assert.True(run.TakeBag(0, bag.Id));
-            Assert.Equal(size, l.Deck.Count);
-            Assert.Equal(basics - bag.Cards.Count, Basics(l));
+            Assert.Equal(size + bag.Cards.Count - bag.Remove, l.Deck.Count);
+            Assert.Equal(1, bag.Remove);
+            Assert.Equal(basics - bag.Remove, Basics(l));
             foreach (string id in bag.Cards.Distinct()) Assert.Contains(l.Deck, c => c.Def.Id == id);
             Assert.Equal(bag.Style, run.StyleOf(0));
             Assert.Equal(bag.Id, l.Bag);
@@ -386,6 +387,118 @@ namespace Deck.Rules.Tests
             Assert.Equal(7, h.Energy);
             Assert.True(h.Armor > armor);
             Assert.Contains(h.Hand, c => c.Def.Id == "parasite");
+        }
+        // ---------- Jeux de départ nus et paquets (demande de Loïc du 8 décembre, 16 h 12) ----------
+
+        [Fact]
+        public void Chaque_classe_part_avec_quatre_attaques_nues_une_carte_a_Marque_et_cinq_armures()
+        {
+            foreach (string cls in Four)
+            {
+                List<ArcanaCard> deck = Cat.Classes[cls].Starter.Select(id => Cat.Cards[id]).ToList();
+                Assert.Equal(10, deck.Count);
+                Assert.All(deck, c => Assert.Equal(Rarity.Depart, c.Rarity));
+                List<IGrouping<string, ArcanaCard>> kinds = deck.GroupBy(c => c.Id).OrderByDescending(g => g.Count()).ToList();
+                Assert.Equal(new[] { 5, 4, 1 }, kinds.Select(g => g.Count()).ToArray());
+                // Cinq armures toutes simples, quatre attaques nues (elles ne posent aucune Marque)...
+                Assert.Equal(CardKind.Parade, kinds[0].First().Kind);
+                Assert.Contains(kinds[0].First().Effects, e => e.Op == Op.Armor);
+                Assert.Equal(CardKind.Attaque, kinds[1].First().Kind);
+                Assert.DoesNotContain(kinds[1].First().Effects, e => e.Op == Op.Mark);
+                // ... et une seule carte qui pose la Marque de la classe : l'Assaut général existe dès le premier combat, mais il se mérite.
+                Assert.Contains(kinds[2].First().Effects, e => e.Op == Op.Mark);
+                // Aucune carte de départ ne se gagne ensuite.
+                Assert.DoesNotContain(Cat.Classes[cls].Loot, id => Cat.Cards[id].Rarity == Rarity.Depart);
+            }
+        }
+
+        [Fact]
+        public void Apres_un_combat_on_propose_trois_paquets_de_trois_cartes()
+        {
+            for (ulong seed = 1; seed <= 40; seed++)
+            {
+                ArcanaRun run = Run(seed);
+                for (int p = 0; p < 4; p++)
+                {
+                    run.TakeBag(p, run.BagOffers(p).First(o => o.Kind == BagKind.Style).Id);
+                    List<CardPack> packs = run.PackOffers(p, 0);
+                    Assert.Equal(3, packs.Count);
+                    Assert.All(packs, k => Assert.Equal(3, k.Cards.Count));
+                    // Le premier est du style du joueur, le deuxième d'un autre style de sa classe, le dernier est le pêle-mêle.
+                    Assert.True(packs[0].Mine);
+                    Assert.Equal(run.StyleOf(p), packs[0].Style);
+                    Assert.All(packs[0].Cards, c => Assert.Equal(packs[0].Style, c.Archetype));
+                    Assert.NotNull(packs[1].Style);
+                    Assert.NotEqual(packs[0].Style, packs[1].Style);
+                    Assert.All(packs[1].Cards, c => Assert.Equal(packs[1].Style, c.Archetype));
+                    Assert.Equal("pele_mele", packs[2].Id);
+                    // Jamais deux fois la même carte sur l'écran, jamais de carte de départ, de jeton ou de carte OVNI.
+                    List<ArcanaCard> all = packs.SelectMany(k => k.Cards).ToList();
+                    Assert.Equal(all.Count, all.Distinct().Count());
+                    Assert.All(all, c => Assert.Equal(Four[p], c.ClassId));
+                    Assert.All(all, c => Assert.True(c.Rarity != Rarity.Depart && c.Rarity != Rarity.Jeton && c.Rarity != Rarity.Interdit));
+                    // La carte louche ne se glisse que dans le pêle-mêle.
+                    Assert.DoesNotContain(packs.Take(2).SelectMany(k => k.Cards), c => c.Louche);
+                }
+            }
+        }
+
+        [Fact]
+        public void Prendre_un_paquet_ajoute_ses_trois_cartes_et_retire_une_carte_de_base()
+        {
+            ArcanaRun run = Run(9);
+            HeroLoadout l = run.Party[1];
+            int size = l.Deck.Count, basics = Basics(l);
+            CardPack pack = run.PackOffers(1, 0)[0];
+            List<ArcanaCard> gone = run.TakePack(1, pack);
+            Assert.Single(gone);
+            Assert.Equal(Rarity.Depart, gone[0].Rarity);
+            Assert.Equal(size + 2, l.Deck.Count);
+            Assert.Equal(basics - 1, Basics(l));
+            foreach (ArcanaCard c in pack.Cards) Assert.Contains(l.Deck, q => q.Def == c);
+            // Sans bagage de style, le premier paquet de style lance le fil rouge.
+            Assert.Equal(pack.Style, run.StyleOf(1));
+            // Il reste toujours une attaque et une armure de base : on ne retire que les doublons.
+            for (int n = 0; n < 12; n++) run.TakePack(1, run.PackOffers(1, 0)[2]);
+            Assert.Equal(3, Basics(l));
+            Assert.Equal(3, l.Deck.Where(c => c.Def.Rarity == Rarity.Depart).Select(c => c.Def.Id).Distinct().Count());
+            // La carte qui pose la Marque ne sort jamais du deck toute seule.
+            Assert.Contains(l.Deck, c => c.Def.Id == "mise_en_gage");
+        }
+
+        [Fact]
+        public void En_partie_complete_seul_un_gardien_donne_un_paquet()
+        {
+            ArcanaRun run = Run(4);
+            run.Chapter = 2;
+            Assert.All(run.PackOffers(0, 0), k => Assert.Single(k.Cards));
+            Assert.All(run.PackOffers(0, 1), k => Assert.Single(k.Cards));
+            Assert.All(run.PackOffers(0, 2), k => Assert.Equal(3, k.Cards.Count));
+            // Un paquet d'une seule carte ne retire rien : c'est le Troc qui s'en charge.
+            int size = run.Party[0].Deck.Count;
+            Assert.Empty(run.TakePack(0, run.PackOffers(0, 0)[0]));
+            Assert.Equal(size + 1, run.Party[0].Deck.Count);
+        }
+
+        [Fact]
+        public void Le_robot_prend_le_paquet_de_son_style_et_le_possede_celui_ou_traine_une_carte_louche()
+        {
+            int mine = 0, louche = 0, seen = 0;
+            for (ulong seed = 1; seed <= 60; seed++)
+            {
+                ArcanaRun run = Run(seed);
+                run.TakeBag(0, run.BagOffers(0).First(o => o.Kind == BagKind.Style).Id);
+                List<CardPack> packs = run.PackOffers(0, 0);
+                if (ArcanaBot.PickPack(packs, run.Party[0], BotStyle.Coordonne, new Rng(seed)).Mine) mine++;
+                if (packs.Any(k => k.Cards.Any(c => c.Louche)))
+                {
+                    seen++;
+                    if (ArcanaBot.PickPack(packs, run.Party[0], BotStyle.Traitre, new Rng(seed)).Cards.Any(c => c.Louche)) louche++;
+                    Assert.DoesNotContain(ArcanaBot.PickPack(packs, run.Party[0], BotStyle.Coordonne, new Rng(seed)).Cards, c => c.Louche);
+                }
+            }
+            Assert.True(mine >= 30, "paquets de son style pris : " + mine);
+            Assert.True(seen > 0 && louche == seen, louche + " / " + seen);
         }
     }
 }

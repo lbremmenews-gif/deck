@@ -32,7 +32,10 @@ namespace Deck.Rules.Tests
             h.Hand.Add(new CardInst { Def = k.Catalog.Cards["langue"] });
             int armor = h.Armor;
             h.Force = damage - 5; h.Energy = 9;
+            bool tagged = f.Tagged[(int)Suit.Epee]; int gash = f.Marks[(int)Suit.Epee];
             Assert.True(k.Play(hero, h.Hand.Count - 1, f.Id));
+            // Un coup nu : l'Entaille que pose le Coup de Langue ne compte pas ici.
+            f.Marks[(int)Suit.Epee] = gash; f.Tagged[(int)Suit.Epee] = tagged;
             h.Force = 0;
             if (h.Alive) h.Armor = armor;
         }

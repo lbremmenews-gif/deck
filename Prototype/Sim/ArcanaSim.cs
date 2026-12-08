@@ -90,6 +90,9 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("FIOLES")) != null) cat.Balance.FioleSlots = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FIOLEP")) != null) cat.Balance.FioleDropPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FHP")) != null) cat.Balance.FinalLongHpPercent = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("PSIZE")) != null) cat.Balance.PackSize = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("PLONG")) != null) cat.Balance.PackSizeLong = v.Split(',').Select(int.Parse).ToArray();
+            if ((v = Environment.GetEnvironmentVariable("PREM")) != null) cat.Balance.PackRemove = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FSHP")) != null) cat.Balance.FinalShortHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FSDMG")) != null) cat.Balance.FinalShortDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FDMG")) != null) cat.Balance.FinalLongDamagePercent = int.Parse(v);
@@ -236,8 +239,19 @@ namespace Deck.Sim
                         }
                         for (int i = 0; i < players; i++)
                         {
-                            ArcanaCard pick = ArcanaBot.PickReward(run.Offers(i), run.Party[i], i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
-                            if (pick != null) TakeCard(run, i, pick);
+                            BotStyle bst = i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne;
+                            if (Environment.GetEnvironmentVariable("PACK") == "0")
+                            {
+                                ArcanaCard pick = ArcanaBot.PickReward(run.Offers(i), run.Party[i], bst, rng);
+                                if (pick != null) TakeCard(run, i, pick);
+                            }
+                            else
+                            {
+                                // Les paquets : le robot en prend un entier (une carte de base sort du deck).
+                                CardPack pack = ArcanaBot.PickPack(run.PackOffers(i), run.Party[i], bst, rng);
+                                if (pack != null && pack.Cards.Count == 1) TakeCard(run, i, pack.Cards[0]);
+                                else run.TakePack(i, pack);
+                            }
                         }
                         // Reliques : les combats n'en donnent pas, elles viennent des événements votés (coffres, couronnement).
                         // Pour essayer autre chose : RELIQUES=elite (coffre après chaque élite), RELIQUES=boss (insigne après chaque boss), RELIQUES=tout.
@@ -473,7 +487,7 @@ namespace Deck.Sim
                 + ",\"fez\":{\"tableEnergy\":" + b.FezTableEnergy + ",\"tableDraw\":" + b.FezTableDraw + ",\"tableHeal\":" + b.FezTableHeal + ",\"bossCard\":" + Q(b.FezBossCard) + ",\"bossCards\":" + b.FezBossCards + ",\"bossEnergy\":" + b.FezBossEnergy + ",\"bossHp\":" + b.FezBossHpPercent + "}"
                 + ",\"slow\":" + b.ObjectiveSlowRounds + ",\"slowBoss\":" + b.ObjectiveSlowRoundsBoss + ",\"bleed\":" + b.ObjectiveBleedPercent + "},");
             sb.Append("\"bag\":{\"choices\":" + b.BagChoices + ",\"remove\":" + b.BagRemove + ",\"upgrades\":" + b.BagUpgrades + ",\"styleOffers\":" + b.StyleOffers + ",\"swap\":" + J(b.RewardSwap)
-                + ",\"abductionPercent\":" + b.AbductionPercent + ",\"ovniCards\":" + b.OvniCards + ",\"finalShortHp\":" + b.FinalShortHpPercent + ",\"finalShortDmg\":" + b.FinalShortDamagePercent + "},");
+                + ",\"abductionPercent\":" + b.AbductionPercent + ",\"ovniCards\":" + b.OvniCards + ",\"finalShortHp\":" + b.FinalShortHpPercent + ",\"finalShortDmg\":" + b.FinalShortDamagePercent + ",\"packSize\":" + b.PackSize + ",\"packRemove\":" + b.PackRemove + ",\"rewardOffers\":" + b.RewardOffers + ",\"louchePercent\":" + b.LoucheOfferPercent + "},");
             sb.Append("\"styles\":{" + string.Join(",", cat.Styles.Values.Select(x =>
                 Q(x.Id) + ":{\"id\":" + Q(x.Id) + ",\"cls\":" + Q(x.ClassId) + ",\"name\":" + Q(x.Name) + ",\"text\":" + Q(x.Text) + ",\"pack\":[" + string.Join(",", x.Pack.Select(Q)) + "]}")) + "},");
             sb.Append("\"bossCards\":{" + string.Join(",", cat.BossCards.Values.Select(c =>

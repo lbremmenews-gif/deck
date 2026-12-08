@@ -30,9 +30,11 @@ namespace Deck.Rules.Tests
         private static int Bites(ArcanaCombat k) => k.Log.Count(e => e.Vfx == "familier_mord");
 
         [Fact]
-        public void Le_Serpent_commence_avec_un_Oeuf_et_chaque_carte_de_familier_a_sa_scene()
+        public void L_Oeuf_se_gagne_dans_les_paquets_et_chaque_carte_de_familier_a_sa_scene()
         {
-            Assert.Contains("oeuf", Cat.Classes[ArcanaContent.Serpent].Starter);
+            Assert.DoesNotContain("oeuf", Cat.Classes[ArcanaContent.Serpent].Starter);
+            Assert.Contains("oeuf", Cat.Classes[ArcanaContent.Serpent].Loot);
+            Assert.Contains("oeuf", Cat.Styles["familier"].Pack);
             Assert.Equal(10, Cat.Classes[ArcanaContent.Serpent].Starter.Count);
             string[] ids = { "oeuf", "au_pied", "becquee", "nid", "hydre", "restes", "donner_de_soi", "basilic", "ravaler", "nichee", "charmeur" };
             foreach (string id in ids)
