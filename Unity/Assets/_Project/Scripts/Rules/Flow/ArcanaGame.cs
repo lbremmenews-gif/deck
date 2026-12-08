@@ -125,6 +125,7 @@ namespace Deck.Rules.Flow
             if (Opt.Abduction && Cat.Events.ContainsKey(AbductionId) && Run.AbductionDue)
                 _abductChapter = Rng.Next(Math.Max(1, (Opt.Chapters.Count + 1) / 2));
             Narrate("partie_debut");
+            if (GridOn) Run.Steps = 0;   // la grande carte : la force des anges et les paquets suivent les pas
             if (Opt.Bags) StartBags(); else EnterChapter(0);
         }
 
