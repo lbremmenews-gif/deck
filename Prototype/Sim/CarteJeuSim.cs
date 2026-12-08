@@ -16,17 +16,17 @@ namespace Deck.Sim
         {
             int games = args.Length > 0 ? int.Parse(args[0]) : 200;
             int table = 0, door = 0, night = 0, dead = 0, steps = 0, fights = 0, deck = 0, gained = 0, trib = 0, right = 0, wrong = 0, councils = 0, finalReached = 0, finalWon = 0;
-            var deadAt = new List<int>();
+            var deadAt = new List<int>(); var deadOn = new Dictionary<string, int>();
             for (int n = 0; n < games; n++)
             {
-                ulong seed = (ulong)(1000 + n);
+                ulong seed = (ulong)(1000 + n); if (Environment.GetEnvironmentVariable("GRAINE") != null) seed = ulong.Parse(Environment.GetEnvironmentVariable("GRAINE"));
                 var g = new ArcanaGame(ArcanaContent.Build(), seed, FlowOptions.GrandMap());
                 for (int i = 0; i < 4; i++) g.AddPlayer(Classes[i]);
                 g.Start(); g.AutoBags();
                 int start = g.Run.Party[0].Deck.Count;
                 var rng = new Rng(seed * 7919 + 1);
                 int f = 0; bool inFight = false, final = false; int guard = 0;
-                while (g.Phase != FlowPhase.Over && guard++ < 2000000)
+                while (g.Phase != FlowPhase.Over && guard++ < 60000)
                 {
                     for (int seat = 0; seat < 4 && g.Phase != FlowPhase.Over; seat++)
                     {
@@ -46,10 +46,11 @@ namespace Deck.Sim
                         if (g.Final) final = true;
                     }
                 }
+                if (g.Phase != FlowPhase.Over) { Console.WriteLine("BLOQUE graine " + seed + " phase " + g.Phase + " pas " + g.Grid.Steps + " case " + g.Grid.Pos.Kind + (g.Combat != null ? " manche " + g.Combat.Round + " ennemis " + string.Join(",", g.Combat.Foes.Select(x => x.Hp)) + " heros " + string.Join(",", g.Combat.Heroes.Select(h => h.Hp + "/m" + h.Hand.Count + "/e" + h.Energy + (h.Ended ? "f" : ""))) : "")); if (g.Combat != null) { foreach (var h in g.Combat.Heroes.Where(h => h.Alive && !h.Ended)) Console.WriteLine("   main de " + h.Name + " : " + string.Join(", ", h.Hand.Select(c => c.Def.Id + "(" + c.Def.Cost + ")")) + " jailed " + h.Jailed + " lostArm " + h.LostArm); var ev = g.Drain(); Console.WriteLine("   " + string.Join(" | ", ev.Skip(Math.Max(0, ev.Count - 6)).Select(e => e.kind + ":" + e.text))); } continue; }
                 bool won = g.Run.Outcome == RunOutcome.Table;
                 if (won) table++;
                 if (final) { finalReached++; if (won) finalWon++; if (g.Grid.Pos.Kind == CaseKind.Porte) door++; else night++; }
-                else { dead++; deadAt.Add(g.Grid.Steps); }
+                else { dead++; deadAt.Add(g.Grid.Steps); string kk = g.Grid.Pos.Kind + "" + g.Grid.Pos.Region; deadOn[kk] = (deadOn.TryGetValue(kk, out int dv) ? dv : 0) + 1; }
                 steps += g.Grid.Steps; fights += f; councils += g.Councils;
                 deck += g.Run.Party.Sum(l => l.Deck.Count); gained += g.Run.Party.Sum(l => l.Deck.Count) - 4 * start;
                 trib += g.Run.Exorcisms + g.Run.WrongVerdicts; right += g.Run.Exorcisms; wrong += g.Run.WrongVerdicts;
@@ -59,6 +60,7 @@ namespace Deck.Sim
             Console.WriteLine("  la table gagne            : " + pc(table));
             Console.WriteLine("  combat final atteint      : " + pc(finalReached) + " (Porte trouvée " + pc(door) + ", Nuit " + pc(night) + "), gagné " + (100 * finalWon / Math.Max(1, finalReached)) + " % des fois");
             Console.WriteLine("  table morte en chemin     : " + pc(dead) + (deadAt.Count > 0 ? " (au pas " + (deadAt.Sum() / deadAt.Count) + " en moyenne)" : ""));
+            Console.WriteLine("    morts par case          : " + string.Join(", ", deadOn.OrderByDescending(x => x.Value).Select(x => x.Key + " " + x.Value)));
             Console.WriteLine("  pas par partie            : " + (steps * 10 / games) / 10.0);
             Console.WriteLine("  combats par partie        : " + (fights * 10 / games) / 10.0);
             Console.WriteLine("  Conseils par partie       : " + (councils * 10 / games) / 10.0);
