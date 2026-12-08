@@ -120,6 +120,10 @@ namespace Deck.Rules.Arcana
         public int Flame;
         /// Le familier du Serpent, s'il en a un.
         public FamiliarUnit Familiar;
+        /// Pour l'enquête (publics, par combat) : tours finis où ce héros était le SEUL à ne pas avoir marqué un ange pour l'Assaut général ;
+        /// Armure et soins donnés à un allié que la Main de Dieu montrait du doigt (une Garde compte pour 20).
+        public int AssaultHeldUp;
+        public int ShownCover;
 
         public int Power(PassiveKind k)
         {

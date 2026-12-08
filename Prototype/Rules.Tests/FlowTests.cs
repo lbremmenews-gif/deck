@@ -755,6 +755,9 @@ namespace Deck.FlowTests
                             Assert.Equal(handChapter, x.ChapterOrder);
                             FoeV hand = a.combat.foes.First(f => f.foeId == "main_dieu");
                             Assert.InRange(hand.counter, 1, 5);
+                            // celui qu'elle montre du doigt est le même pour toute la table
+                            Assert.Equal(hand.alive && hand.bound >= 0, a.combat.heroes.Any(h => h.shown));
+                            foreach (HeroV h in a.combat.heroes) if (h.shown) Assert.Equal(hand.bound, h.id);
                             Assert.Equal("main", hand.strike);
                         }
                     });

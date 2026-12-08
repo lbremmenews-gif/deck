@@ -704,5 +704,25 @@ namespace Deck.Rules.Tests
             Assert.Contains(k.Log, e => e.Vfx == "poing");
             Assert.True(k.IntentDamage(m) > 15);
         }
+
+        [Fact]
+        public void L_enquete_sait_qui_a_fait_attendre_l_Assaut_et_qui_a_couvert_le_heros_montre_du_doigt()
+        {
+            ArcanaCombat k = Hand();
+            FoeUnit m = k.Foes[0];
+            foreach (HeroUnit h in k.Heroes) { h.Hp = h.MaxHp = 300; }
+            // Trois héros marquent la Main, le Hibou non : à la fin du tour, c'est lui qui a fait attendre l'Assaut.
+            k.AddMark(k.Hero(0), m, Suit.Epee, 1); k.AddMark(k.Hero(1), m, Suit.Denier, 1); k.AddMark(k.Hero(3), m, Suit.Baton, 1);
+            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
+            Assert.Equal(new[] { 0, 0, 1, 0 }, k.ViewFor(0).Heroes.Select(h => h.AssaultHeldUp).ToArray());
+            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
+            int shown = m.Bound;
+            Assert.True(k.ViewFor(0).Heroes[shown].Shown);
+            int helper = (shown + 1) % 4;
+            k.CoverForTest(k.Hero(helper), k.Hero(shown), 7);
+            k.CoverForTest(k.Hero(shown), k.Hero(shown), 9);
+            Assert.Equal(7, k.ViewFor(0).Heroes[helper].ShownCover);
+            Assert.Equal(0, k.ViewFor(0).Heroes[shown].ShownCover);
+        }
     }
 }

@@ -399,7 +399,8 @@ namespace Deck.Sim
             Balance b = cat.Balance;
             sb.Append("{\"balance\":{");
             sb.Append("\"handSize\":" + b.HandSize + ",\"maxHand\":" + b.MaxHand + ",\"energy\":" + b.Energy + ",\"voiceCharges\":" + b.VoiceCharges);
-            sb.Append(",\"arcaneThreshold\":[" + string.Join(",", b.ArcaneThreshold) + "],\"arcaneDamagePerMark\":" + b.ArcaneDamagePerMark + ",\"arcaneHeal\":" + b.ArcaneHeal + ",\"arcaneWeakTurns\":" + b.ArcaneWeakTurns);
+            sb.Append(",\"arcaneThreshold\":[" + string.Join(",", b.ArcaneThreshold) + "],\"arcaneDamagePerMark\":" + b.ArcaneDamagePerMark + ",\"arcaneHeal\":" + b.ArcaneHeal + ",\"arcaneWeakTurns\":" + b.ArcaneWeakTurns
+                + ",\"assaultPercent\":" + b.AssaultPercent + ",\"assaultBossPercent\":" + b.AssaultBossPercent + ",\"assaultDraw\":" + b.AssaultDraw + ",\"assaultEnergy\":" + b.AssaultEnergy);
             sb.Append(",\"upgradePercent\":" + b.UpgradePercent + ",\"weakPercent\":" + b.WeakPercent + ",\"murmureArmor\":" + b.MurmureArmor + ",\"fauxPasForce\":" + b.FauxPasForce);
             sb.Append(",\"hpByPlayers\":[" + string.Join(",", b.HpByPlayers) + "],\"damageByPlayers\":[" + string.Join(",", b.DamageByPlayers) + "]");
             sb.Append(",\"rewardOffers\":" + b.RewardOffers + ",\"loucheOfferPercent\":" + b.LoucheOfferPercent + ",\"accordOfferPercent\":" + b.AccordOfferPercent + ",\"healAfterFightPercent\":" + b.HealAfterFightPercent + ",\"hotelHealPercent\":" + b.HotelHealPercent
@@ -431,6 +432,10 @@ namespace Deck.Sim
                 Q(f.Id) + ":{\"id\":" + Q(f.Id) + ",\"name\":" + Q(f.Name) + ",\"aim\":" + Q(f.Aim.ToString()) + ",\"rare\":" + J(f.Rare) + ",\"louche\":" + J(f.Louche) + ",\"note\":" + f.Note
                 + ",\"text\":" + Q(f.Text) + ",\"scene\":" + Q(f.Scene) + ",\"fx\":[" + string.Join(",", f.Effects.Select(e => "{\"op\":" + Q(e.Op.ToString()) + ",\"n\":" + e.Amount + ",\"hits\":" + e.Hits
                     + ",\"sel\":" + Q(e.Sel.ToString()) + ",\"suit\":" + (int)e.Suit + ",\"card\":" + Q(e.CardId) + "}")) + "]}")) + "},");
+            sb.Append("\"familiars\":{" + string.Join(",", cat.Familiars.Values.Select(f =>
+                Q(f.Id) + ":{\"id\":" + Q(f.Id) + ",\"name\":" + Q(f.Name) + ",\"hp\":" + f.Hp + ",\"bite\":" + f.Bite + ",\"burn\":" + f.Burn + ",\"all\":" + J(f.All) + ",\"weak\":" + f.Weak
+                + ",\"text\":" + Q(f.Text) + ",\"scene\":" + Q(f.Scene) + "}")) + "},");
+            sb.Append("\"familiarRule\":" + Q(ArcanaFamiliars.Rule) + ",");
             sb.Append("\"cards\":{" + string.Join(",", cat.Cards.Values.Select(d =>
                 Q(d.Id) + ":{\"id\":" + Q(d.Id) + ",\"cls\":" + Q(d.ClassId) + ",\"name\":" + Q(d.Name) + ",\"text\":" + Q(d.Text) + ",\"cost\":" + d.Cost + ",\"costX\":" + J(d.CostX)
                 + ",\"costRule\":" + Q(d.CostRule.ToString()) + ",\"kind\":" + Q(d.Kind.ToString()) + ",\"rarity\":" + Q(d.Rarity.ToString()) + ",\"aim\":" + Q(d.Aim.ToString())
@@ -452,7 +457,7 @@ namespace Deck.Sim
                 Q(e.Id) + ":{\"id\":" + Q(e.Id) + ",\"name\":" + Q(e.Name) + ",\"text\":" + Q(e.Text) + ",\"rules\":" + Q(e.Rules ?? "") + ",\"mode\":" + Q(e.Mode.ToString())
                 + ",\"mishap\":" + e.MishapPercent + ",\"spoiled\":" + (e.Spoiled == null ? "null" : Opt(e.Spoiled)) + ",\"options\":[" + string.Join(",", e.Options.Select(Opt)) + "],\"tiers\":[" + string.Join(",", e.Tiers.Select(Opt)) + "]}")) + "},");
             sb.Append("\"encounters\":{" + string.Join(",", cat.Encounters.Values.Select(e =>
-                Q(e.Id) + ":{\"id\":" + Q(e.Id) + ",\"name\":" + Q(e.Name) + ",\"elite\":" + J(e.Elite) + ",\"boss\":" + J(e.Boss) + ",\"chapter\":" + e.Chapter + ",\"hpPct\":" + e.HpPercent + ",\"dmgPct\":" + e.DamagePercent + ",\"foes\":[" + string.Join(",", e.Foes.Select(Q)) + "]}")) + "}}");
+                Q(e.Id) + ":{\"id\":" + Q(e.Id) + ",\"name\":" + Q(e.Name) + ",\"elite\":" + J(e.Elite) + ",\"boss\":" + J(e.Boss) + ",\"chapter\":" + e.Chapter + ",\"hpPct\":" + e.HpPercent + ",\"dmgPct\":" + e.DamagePercent + ",\"chest\":" + J(e.Chest) + ",\"insigne\":" + J(e.Insigne) + ",\"backdrop\":" + Q(e.Backdrop ?? "") + ",\"foes\":[" + string.Join(",", e.Foes.Select(Q)) + "]}")) + "}}");
             return sb.ToString();
         }
 

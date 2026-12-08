@@ -152,6 +152,15 @@ namespace Deck.Rules.Arcana
             f.IntentTarget = one ? shown.Id : -1;
         }
 
+        /// Ce héros est-il montré du doigt par la Main de Dieu (son prochain coup est pour lui seul) ?
+        public bool IsShown(HeroUnit t) => t != null && Foes.Any(f => f.Alive && Is(f, Trait.CinqDoigts) && f.Bound == t.Id);
+
+        /// Pour l'enquête : ce qu'un héros donne (Armure, soin, Garde) à l'allié montré du doigt.
+        private void Cover(HeroUnit by, HeroUnit t, int n)
+        {
+            if (by != null && t != null && by != t && n > 0 && IsShown(t)) by.ShownCover += n;
+        }
+
         /// Après le coup d'un ange.
         private void TraitAfterMove(FoeUnit f, Move m)
         {

@@ -285,6 +285,9 @@ namespace Deck.Rules.Flow
         public int shadowPlays;    // Hibou : cartes jouées en Ombre depuis qu'il y est (public)
         public int guardedBy = -1; // id d'unité du héros qui encaisse à sa place ce tour (Provocation), -1 sinon
         public List<FioleV> fioles = new List<FioleV>();   // ses fioles pendant ce combat (publiques)
+        public bool shown;         // la Main le montre du doigt : son prochain coup ne tombe que sur lui, deux fois plus fort (public)
+        public int assaultHeldUp;  // tours finis où il était le seul héros debout à ne pas avoir marqué un ange (public, pour l'enquête)
+        public int shownCover;     // Armure, soins et Gardes donnés à un allié montré du doigt (public, pour l'enquête)
         public bool hasFamiliar;   // Serpent : un familier se tient à ses pieds (public)
         public FamiliarV familiar = new FamiliarV();       // à lire seulement si hasFamiliar
         public int handCount;

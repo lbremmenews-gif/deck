@@ -267,6 +267,10 @@ namespace Deck.Rules.Arcana
 
         private void EndHeroPhase()
         {
+            // Pour l'enquête : qui a fait attendre l'Assaut général ce tour (le seul héros debout à ne pas avoir marqué un ange).
+            if (StandingSuits.Count() > 1)
+                foreach (int id in AliveFoes.Select(AssaultMissing).Where(m => m.Count == 1).Select(m => m[0]).Distinct().ToList())
+                    Hero(id).AssaultHeldUp++;
             foreach (HeroUnit h in AliveHeroes.ToList())
             {
                 int aur = h.Power(PassiveKind.EndTurnArmorPerHandCard);
@@ -555,11 +559,11 @@ namespace Deck.Rules.Arcana
                     break;
                 case Op.Armor:
                     if (h.Shadow && !_fiole) { ShadowStrike(h, fx, tf, n); break; }
-                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) GainArmor(t, n, t == h && !_fiole);
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) { GainArmor(t, n, t == h && !_fiole); Cover(h, t, n); }
                     break;
                 case Op.Heal:
                     if (h.Shadow && !_fiole) { ShadowStrike(h, fx, tf, n); break; }
-                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) Heal(t, n);
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) { Heal(t, n); Cover(h, t, n); }
                     break;
                 case Op.Draw:
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) DrawCards(t, n);
@@ -610,7 +614,7 @@ namespace Deck.Rules.Arcana
                     if (fx.Sel == Sel.Target)
                     {
                         if (th == null || th == h || !th.Alive) break;
-                        th.GuardedBy = h.Id;
+                        th.GuardedBy = h.Id; Cover(h, th, 20);
                         Emit(AEvent.Taunting, actor: h.Id, target: th.Id, vfx: "provocation", text: h.Name + " se met devant " + th.Name + " : il encaisse à sa place ce tour.");
                         break;
                     }
@@ -648,7 +652,7 @@ namespace Deck.Rules.Arcana
                     foreach (CardInst p in h.Hand.Where(q => q.Def.Kind != CardKind.Attaque).ToList()) { h.Hand.Remove(p); ExhaustCard(h, p); counted++; }
                     break;
                 case Op.DoubleArmor: GainArmor(h, h.Armor, true); break;
-                case Op.GiveArmorEqual: if (th != null) GainArmor(th, h.Armor, false); break;
+                case Op.GiveArmorEqual: if (th != null) { GainArmor(th, h.Armor, false); Cover(h, th, h.Armor); } break;
                 case Op.Expose:
                     if (tf != null)
                     {

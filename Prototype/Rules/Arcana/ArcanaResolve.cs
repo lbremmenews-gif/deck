@@ -252,7 +252,7 @@ namespace Deck.Rules.Arcana
                     Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
                     DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count,
                     Shadow = h.Shadow, ShadowPlays = h.ShadowPlays, Relics = h.Relics.Select(r => r.Id).ToList(), Fioles = h.Fioles.Select(f => f.Id).ToList(), GuardedBy = h.GuardedBy,
-                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h),
+                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, ShownCover = h.ShownCover, Shown = IsShown(h),
                     Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
                 };
                 if (h.Id == player)
@@ -352,6 +352,9 @@ namespace Deck.Rules.Arcana
         public int GuardedBy = -1;
         /// Le familier du Serpent (public : toute la table le voit), null s'il n'en a pas.
         public FamiliarView Familiar;
+        /// Pour l'enquête (publics, depuis le début du combat) : tours finis où ce héros était le seul à ne pas avoir marqué un ange pour l'Assaut général ;
+        /// Armure, soins et Gardes donnés à un allié montré du doigt par la Main de Dieu. Shown : la Main le montre du doigt en ce moment.
+        public int AssaultHeldUp; public int ShownCover; public bool Shown;
         public int Forge; public int Flame; public int CandleSlots; public List<int> Candles = new List<int>(); public List<int> CandleCharges = new List<int>();
         public List<CardView> Hand;
     }

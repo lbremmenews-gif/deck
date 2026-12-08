@@ -110,6 +110,9 @@ namespace Deck.Rules.Arcana
             Heal(h, q.Hp);
         }
 
+        /// Un héros donne de l'Armure à un autre, comme une carte : pour les essais.
+        public void CoverForTest(HeroUnit by, HeroUnit t, int n) { GainArmor(t, n, by == t); Cover(by, t, n); }
+
         /// Un héros blesse un ange d'un montant donné, comme une Attaque : pour les essais.
         public void DebugHit(HeroUnit h, FoeUnit f, int amount) => HitFoe(h, f, amount, true, "essai");
 

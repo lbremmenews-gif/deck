@@ -1449,6 +1449,7 @@ namespace Deck.Rules.Flow
                     forge = h.Forge, flame = h.Flame, candleSlots = h.CandleSlots, candles = new List<int>(h.Candles), candleCharges = new List<int>(h.CandleCharges),
                     shadow = h.Shadow, shadowPlays = h.ShadowPlays, guardedBy = u != null ? u.GuardedBy : -1,
                     fioles = FiolesOf(h.Fioles, h.Id == hero && u != null && u.Alive && !u.Ended && !k.Announcing && !k.Over),
+                    shown = h.Shown, assaultHeldUp = h.AssaultHeldUp, shownCover = h.ShownCover,
                     hasFamiliar = h.Familiar != null,
                     familiar = h.Familiar == null ? new FamiliarV() : new FamiliarV
                     {
