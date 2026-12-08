@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace Deck.Rules.Arcana
@@ -437,7 +438,13 @@ namespace Deck.Rules.Arcana
         public readonly Dictionary<string, Familiar> Familiars = new Dictionary<string, Familiar>();
         public Balance Balance = new Balance();
 
-        public void Add(ArcanaCard c) => Cards[c.Id] = c;
+        /// Un identifiant ne sert qu'une fois : une deuxième carte du même nom de code effacerait la première sans rien dire
+        /// (c'est arrivé : deux Atouts avaient pris la place de la Braise et de la Transfusion du Serpent).
+        public void Add(ArcanaCard c)
+        {
+            if (Cards.ContainsKey(c.Id)) throw new InvalidOperationException("Deux cartes portent l'identifiant « " + c.Id + " ».");
+            Cards[c.Id] = c;
+        }
         public void Add(Mention m) => Mentions[m.Id] = m;
         public void Add(Foe f) => Foes[f.Id] = f;
         public void Add(HeroClass h) => Classes[h.Id] = h;

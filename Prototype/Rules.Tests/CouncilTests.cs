@@ -50,7 +50,7 @@ namespace Deck.Rules.Tests
         public void La_Braise_passe_a_l_allie_choisi_et_brule_celui_qui_la_garde()
         {
             ArcanaCombat k = Fight();
-            int i = Give(k, 0, "braise");
+            int i = Give(k, 0, "atout_braise");
             CardInst braise = k.Hero(0).Hand[i];
             int[] foes = k.AliveFoes.Select(f => f.Hp).ToArray();
             Assert.True(k.Play(0, i, 1));

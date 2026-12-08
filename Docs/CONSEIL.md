@@ -22,10 +22,10 @@ Cartes sans classe (`ClassId "atout"`, `Rarity.Atout`, liste `Catalog.Atouts`), 
 
 | Id | Nom | Coût | Effet |
 | --- | --- | --- | --- |
-| braise | La Braise | 0 | 7 dégâts à tous les anges, puis passe dans la main de l'allié choisi. Une fois par tour et par héros. Fin du tour : celui qui la tient perd 7 PV. |
+| atout_braise | La Braise | 0 | 7 dégâts à tous les anges, puis passe dans la main de l'allié choisi. Une fois par tour et par héros. Fin du tour : celui qui la tient perd 7 PV. |
 | oeil_taupe | L'Œil de la Taupe | 0 | La main du héros choisi se joue à découvert jusqu'à la fin du combat. Pioche 1. Mue. |
 | signal | Le Signal | 2 | Marque l'ange au nom de tous les héros debout : Assaut général immédiat. Mue. |
-| transfusion | La Transfusion | 0 | Perds 8 PV, l'allié choisi en récupère 16. |
+| atout_transfusion | La Transfusion | 0 | Perds 8 PV, l'allié choisi en récupère 16. |
 | bouc | Le Bouc émissaire | 1 | L'allié choisi gagne 14 Armure et encaisse ce tour tous les coups des anges. |
 | pot_commun | Le Pot commun | 2 | Tous les héros montent à l'Armure du mieux protégé. |
 | vases | Les Vases communicants | 1 | Échange tes PV avec ceux de l'allié choisi. Mue. |

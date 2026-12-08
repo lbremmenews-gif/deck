@@ -21,7 +21,7 @@ namespace Deck.Rules.Arcana
             const Rarity T = Rarity.Atout;
             ArcanaCard d;
 
-            d = Card(c, K, T, "atout", "braise", "La Braise", 0, A, Aim.Other,
+            d = Card(c, K, T, "atout", "atout_braise", "La Braise", 0, A, Aim.Other,
                 "{0} dégâts à TOUS les anges. Puis elle passe dans la main de l'allié choisi. Chacun ne peut la jouer qu'une fois par tour. À la fin du tour, celui qui la tient perd 7 PV.",
                 Dmg(7, 1, Sel.AllEnemies), F(Op.PassTo));
             d.EndTurnHpLoss = 7; d.Accord = true;
@@ -39,7 +39,7 @@ namespace Deck.Rules.Arcana
             d.Exhaust = true; d.Accord = true;
             d.Scene = "Les quatre bêtes lèvent la patte en même temps vers le même ange.";
 
-            d = Card(c, K, T, "atout", "transfusion", "La Transfusion", 0, P, Aim.Other,
+            d = Card(c, K, T, "atout", "atout_transfusion", "La Transfusion", 0, P, Aim.Other,
                 "Perds 8 PV. L'allié choisi en récupère {1}.",
                 new Fx { Op = Op.LoseHp, Amount = 8, Sel = Sel.Self, NoUp = true }, new Fx { Op = Op.Heal, Amount = 16, Sel = Sel.Target });
             d.Accord = true;
