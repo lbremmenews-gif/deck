@@ -11,6 +11,35 @@ namespace Deck.Sim
     public static class ArcanaSim
     {
         // EVENT : un événement voté. Un seul tribunal par partie, à l'hôtel du milieu (demande de Loïc).
+        private static bool MapMode;
+        private static int MapLength = int.Parse(Environment.GetEnvironmentVariable("PAS") ?? "0");
+
+        /// Une marche sur la grande carte : des cases tirées dans ses proportions (26 combats dont 15 % d'anges majeurs, 16 événements,
+        /// 10 nuées, 6 coffres, 3 hôtels, 3 Gardiens, 3 Sacres, 7 cases sans effet sur les decks), le Tribunal après le 8e pas, puis la Porte.
+        private static string[] MapPath(ArcanaCatalog cat, Rng rng)
+        {
+            int len = MapLength > 0 ? MapLength : 8 + rng.Next(7);
+            List<string> plain = cat.Encounters.Values.Where(e => !e.Boss && !e.Elite && e.Foes.Count > 0 && e.Id != "final").Select(e => e.Id).ToList();
+            List<string> elite = cat.Encounters.Values.Where(e => e.Elite && !e.Boss).Select(e => e.Id).ToList();
+            List<string> guard = cat.Encounters.Values.Where(e => e.Boss && e.Id != "final" && e.Id != "diable").Select(e => e.Id).ToList();
+            var path = new List<string>();
+            bool guarded = false, slept = false;
+            for (int i = 0; i < len - 1; i++)
+            {
+                int r = rng.Next(74);
+                string step = r < 22 ? plain[rng.Next(plain.Count)] : r < 26 ? elite[rng.Next(elite.Count)] : r < 42 ? "EVENT" : r < 52 ? "NUEE" : r < 59 ? "VIDE"
+                    : r < 65 ? "CHEST" : r < 68 ? "HOTEL" : r < 71 ? "GARDIEN" : "SACRE";
+                // La première case est toujours calme ou un combat simple ; un seul Gardien et un seul hôtel par marche.
+                if (i == 0 && (step == "GARDIEN" || elite.Contains(step))) step = plain[rng.Next(plain.Count)];
+                if (step == "GARDIEN") { if (guarded || i < 3) step = plain[rng.Next(plain.Count)]; else { guarded = true; step = guard[rng.Next(guard.Count)]; } }
+                if (step == "HOTEL") { if (slept) step = "NUEE"; else slept = true; }
+                path.Add(step);
+                if (i == 7) path.Add("TRIBUNAL");
+            }
+            path.Add("diable");
+            return path.ToArray();
+        }
+
         private static string[] Path = { "marge", "EVENT", "choeur", "HOTEL", "rature", "EVENT", "soupcon", "main_de_dieu", "HOTEL", "lune", "EVENT", "HOTEL", "diable" };
 
         /// La partie complète : six chapitres, deux rencontres normales, un hôtel, un élite, un hôtel, un boss.
@@ -55,6 +84,16 @@ namespace Deck.Sim
                 Console.Write("longue "); Campaigns(cat, Math.Max(40, n / 3), 4, -1, true, true, true);
                 return;
             }
+            // « carte » : la grande carte ouverte. Une marche de PAS cases (8 à 14 au hasard sans PAS), tirées dans les proportions de la carte 9x9,
+            // puis la Porte. La force des anges suit le nombre de pas (run.Steps). Une ligne par longueur avec « carte pas N ».
+            if (mode == "carte")
+            {
+                MapMode = true;
+                if (args.Length > 2 && args[2] == "pas")
+                    foreach (int len in new[] { 7, 9, 11, 13, 16 }) { MapLength = len; Console.Write(len + " pas : "); Campaigns(cat, n, 4, -1, true, true, true); }
+                else { Console.Write("carte "); Campaigns(cat, n, 4, -1, true, true, true); }
+                return;
+            }
             if (mode == "chapitres")
             {
                 Path = ChapterPath();
@@ -90,6 +129,9 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("FIOLES")) != null) cat.Balance.FioleSlots = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FIOLEP")) != null) cat.Balance.FioleDropPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FHP")) != null) cat.Balance.FinalLongHpPercent = int.Parse(v);
+            // L'Éveil (grande carte) : AWAKE=pv,pvParPas,dégâts,dégâtsParPas et AFINAL=pv,pvParPas,dégâts,dégâtsParPas.
+            if ((v = Environment.GetEnvironmentVariable("AWAKE")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.AwakeHp = t[0]; cat.Balance.AwakeHpStep = t[1]; cat.Balance.AwakeDamage = t[2]; cat.Balance.AwakeDamageStep = t[3]; }
+            if ((v = Environment.GetEnvironmentVariable("AFINAL")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.AwakeFinalHp = t[0]; cat.Balance.AwakeFinalHpStep = t[1]; cat.Balance.AwakeFinalDamage = t[2]; cat.Balance.AwakeFinalDamageStep = t[3]; }
             if ((v = Environment.GetEnvironmentVariable("PSIZE")) != null) cat.Balance.PackSize = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("PLONG")) != null) cat.Balance.PackSizeLong = v.Split(',').Select(int.Parse).ToArray();
             if ((v = Environment.GetEnvironmentVariable("PREM")) != null) cat.Balance.PackRemove = int.Parse(v);
@@ -136,6 +178,8 @@ namespace Deck.Sim
             {
                 var rng = new Rng((ulong)(g * 7919 + 13));
                 var run = new ArcanaRun(cat, rng);
+                int mapSteps = 0;
+                if (MapMode) { Path = MapPath(cat, new Rng((ulong)(g * 31 + 7))); run.Steps = 0; }
                 for (int i = 0; i < players; i++) run.AddPlayer(Party[i]);
                 if (possessed == -1) run.PickPossessed();
                 else if (possessed >= 0) run.SetPossessed(possessed);
@@ -156,21 +200,50 @@ namespace Deck.Sim
                 {
                     string step = Path[stepIndex];
                     if (!alive) break;
+                    if (MapMode && step != "TRIBUNAL") run.Steps = ++mapSteps;
+                    if (step == "VIDE") continue;
+                    if (step == "NUEE")
+                    {
+                        // La Nuée : chacun améliore une carte gagnée, sinon retire une carte de base.
+                        for (int i = 0; i < players; i++)
+                        {
+                            int up = run.Party[i].Deck.FindIndex(c => !c.Up && c.Def.Rarity != Rarity.Depart && c.Def.Kind != CardKind.Malediction);
+                            if (up >= 0) run.Upgrade(i, up);
+                            else { int at = run.BasicIndex(i); if (at >= 0) run.Party[i].Deck.RemoveAt(at); }
+                        }
+                        continue;
+                    }
+                    if (step == "SACRE")
+                    {
+                        // Le Sacre : un seul héros couronné : +12 PV max, soin complet, 2 cartes améliorées.
+                        int who = rng.Next(players);
+                        run.Party[who].MaxHp = run.MaxHpOf(who) + 12; run.Party[who].Hp = run.Party[who].MaxHp;
+                        for (int q = 0; q < 2; q++) { int up = run.Party[who].Deck.FindIndex(c => !c.Up && c.Def.Rarity != Rarity.Depart && c.Def.Kind != CardKind.Malediction); if (up >= 0) run.Upgrade(who, up); }
+                        continue;
+                    }
+                    if (step == "CHEST")
+                    {
+                        List<Relic> chest = run.OpenChest();
+                        var wishes = new Dictionary<int, string>();
+                        for (int i = 0; i < players; i++) wishes[i] = ArcanaBot.PickRelic(run, i, chest, i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
+                        run.ResolveChest(wishes);
+                        continue;
+                    }
                     if (step == "EVENT")
                     {
                         if (Environment.GetEnvironmentVariable("EVENTS") != "0") { events++; if (PlayEvent(cat, run, rng, suspicion, stepIndex == abductAt ? "enlevement" : null, tribunal && stepIndex < court)) eventsSpoiled++; }
                         continue;
                     }
-                    if (step == "HOTEL" || step == "REPOS")
+                    if (step == "HOTEL" || step == "REPOS" || step == "TRIBUNAL")
                     {
-                        for (int i = 0; i < players; i++)
+                        for (int i = 0; i < players && step != "TRIBUNAL"; i++)
                         {
                             run.Rest(i);
                             int idx = run.Party[i].Deck.FindIndex(c => !c.Up && c.Def.Rarity != Rarity.Depart && c.Def.Kind != CardKind.Malediction);
                             if (idx < 0) idx = run.Party[i].Deck.FindIndex(c => !c.Up && c.Def.Kind != CardKind.Malediction);
                             if (idx >= 0) run.Upgrade(i, idx);
                         }
-                        if (tribunal && run.Possessed >= 0 && step == "HOTEL" && (stepIndex == court || Environment.GetEnvironmentVariable("TRIBUNAUX") == "tous"))
+                        if (tribunal && run.Possessed >= 0 && (step == "TRIBUNAL" || (step == "HOTEL" && !MapMode && (stepIndex == court || Environment.GetEnvironmentVariable("TRIBUNAUX") == "tous"))))
                         {
                             tribunals++;
                             var t = new Tribunal(Enumerable.Range(0, players));

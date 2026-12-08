@@ -301,8 +301,10 @@ namespace Deck.Rules.Arcana
         public int MasterySecond = 8;
         /// L'Éveil (grande carte ouverte, ArcanaRun.Steps >= 0) : la force des anges suit le nombre de pas, plus la région ni le chapitre.
         /// PV et dégâts en % : base + pas x palier. Melchisédech suit la même règle avec ses propres chiffres.
-        public int AwakeHp = 100, AwakeHpStep = 6, AwakeDamage = 30, AwakeDamageStep = 2;
-        public int AwakeFinalHp = 120, AwakeFinalHpStep = 5, AwakeFinalDamage = 100, AwakeFinalDamageStep = 3;
+        /// Réglé le 8 décembre au soir par des parties de robots (Sim « arcanes carte N pas ») : une table gagne environ 48 % en 7 pas,
+        /// 55 % en 9, 50 % en 11 et 13, 44 % en 16 (avant le bonus de la Nuit). Traîner coûte, se presser aussi.
+        public int AwakeHp = 90, AwakeHpStep = 4, AwakeDamage = 28, AwakeDamageStep = 1;
+        public int AwakeFinalHp = 50, AwakeFinalHpStep = 5, AwakeFinalDamage = 45, AwakeFinalDamageStep = 4;
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
         public int AbductionPercent = 20;
