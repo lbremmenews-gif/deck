@@ -1501,6 +1501,8 @@ namespace Deck.Rules.Flow
                 if (f.AssaultMissing != null) fv.assaultMissing.AddRange(f.AssaultMissing);
                 FoeUnit fu = k.Foes.FirstOrDefault(x => x.Id == f.Id);
                 if (fu != null) fv.counter = fu.Counter;
+                // La Main, poing fermé : son coup n'est plus la main à plat, c'est le poing
+                if (fu != null && f.FoeId == "main_dieu" && fu.Counter <= 1) { fv.strike = "poing"; fv.strikeAll = "poing"; }
                 foreach (IntentView iv in f.Intents)
                     fv.intents.Add(new IntentV { kind = iv.Hidden && iv.Text == "?" ? "inconnu" : IntentKindName(iv.Kind), value = iv.Amount, hits = iv.Hits, target = iv.Target, hidden = iv.Hidden, text = iv.Text ?? "" });
                 c.foes.Add(fv);

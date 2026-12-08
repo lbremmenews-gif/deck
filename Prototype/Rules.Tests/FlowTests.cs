@@ -758,7 +758,8 @@ namespace Deck.FlowTests
                             // celui qu'elle montre du doigt est le même pour toute la table
                             Assert.Equal(hand.alive && hand.bound >= 0, a.combat.heroes.Any(h => h.shown));
                             foreach (HeroV h in a.combat.heroes) if (h.shown) Assert.Equal(hand.bound, h.id);
-                            Assert.Equal("main", hand.strike);
+                            Assert.Equal(hand.counter <= 1 ? "poing" : "main", hand.strike);
+                            Assert.Contains(hand.strike, FlowContent.StrikeNames);
                         }
                     });
                     if (seen) met++;
