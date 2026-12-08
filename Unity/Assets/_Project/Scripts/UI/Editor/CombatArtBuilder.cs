@@ -74,6 +74,32 @@ namespace Deck.UI.Editor
         {
             MakeFont(FontDir + "/DejaVuSerif.ttf", FontPath);
             MakeFont(FontDir + "/DejaVuSerif-Bold.ttf", FontBoldPath);
+            EnsureCardFonts();
+        }
+
+        /// <summary>Dossier où TextMesh Pro cherche les polices nommées dans une balise &lt;font="…"&gt; et où le jeu charge celles des cartes.</summary>
+        public const string CardFontDir = "Assets/_Project/Resources/Fonts & Materials";
+
+        /// <summary>
+        /// L'écriture des cartes (retour de Loïc du 8 décembre : « un truc très Moyen Âge […] avec la majuscule très stylisée ») :
+        /// titre en gothique (Carte Titre SDF), texte et chiffres lisibles (Carte Texte SDF, Carte Texte Gras SDF), lettrine (Lettrine SDF).
+        /// Polices libres (SIL OFL 1.1), voir Art/Fonts/Licences. Le jeu les charge par Resources ; sans elles il garde l'ancienne écriture.
+        /// </summary>
+        [MenuItem("Deck/Fabriquer les polices des cartes")]
+        public static void EnsureCardFonts()
+        {
+            if (!AssetDatabase.IsValidFolder(CardFontDir)) { Directory.CreateDirectory(CardFontDir); AssetDatabase.Refresh(); }
+            TMP_FontAsset texte = MakeFont(FontDir + "/MelchisedecTexte-Medium.ttf", CardFontDir + "/Carte Texte SDF.asset");
+            TMP_FontAsset gras = MakeFont(FontDir + "/MelchisedecTexte-Bold.ttf", CardFontDir + "/Carte Texte Gras SDF.asset");
+            MakeFont(FontDir + "/MelchisedecTitre-SemiBold.ttf", CardFontDir + "/Carte Titre SDF.asset");
+            MakeFont(FontDir + "/UnifrakturCook-Bold.ttf", CardFontDir + "/Lettrine SDF.asset");
+            // les mots-clés en gras (balise <b>) prennent le vrai gras de la police, pas un gras simulé
+            if (texte != null && gras != null && texte.fontWeightTable != null && texte.fontWeightTable.Length > 7 && texte.fontWeightTable[7].regularTypeface != gras)
+            {
+                texte.fontWeightTable[7].regularTypeface = gras;
+                EditorUtility.SetDirty(texte);
+            }
+            AssetDatabase.SaveAssets();
         }
 
         private static TMP_FontAsset MakeFont(string ttfPath, string assetPath)
