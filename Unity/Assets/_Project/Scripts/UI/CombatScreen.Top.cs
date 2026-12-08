@@ -197,6 +197,12 @@ namespace Deck.UI
         {
             if (_others == null) return;
             F.FlowView f = Flow;
+            // Sur la grande carte, la rangée des joueurs est déjà à droite : la colonne de gauche recouvrirait le plateau.
+            if (f != null && f.grid != null && f.grid.on && GridPhaseOf((F.FlowPhase)f.phase))
+            {
+                if (_othersSig != "grille") { UiKit.Clear(_others); _othersSig = "grille"; }
+                return;
+            }
             var rows = new List<(string cls, int hp, int max, int hand, bool done, string name, bool alive, int en, F.SeatV seat)>();
             if (f != null && !(f.combat != null && f.combat.final))
             {

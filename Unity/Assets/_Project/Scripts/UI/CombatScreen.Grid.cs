@@ -26,7 +26,7 @@ namespace Deck.UI
         public int DebugGridCases, DebugGridSeen, DebugGridLit, DebugGridAnnounces, DebugGridDirs, DebugGridCoups;
         public string DebugGridPhase = "", DebugGridTitle = "";
 
-        private const float GridX0 = 56f, GridY0 = 176f, GridCell = 94f;
+        private const float GridX0 = 56f, GridY0 = 176f, GridCell = 88f; // 88 : la légende des régions tient au-dessus de la ligne du lecteur
         private const float GridRx = 950f, GridRw = 930f;
         private readonly HashSet<string> _gridChecked = new HashSet<string>();
         private string _gridKey = "";
@@ -440,7 +440,7 @@ namespace Deck.UI
         {
             List<F.GridAnnounceV> rows = g.announces.OrderBy(a => a.old ? 1 : 0).ThenByDescending(a => a.step).ToList();
             int factRows = Mathf.Min(2, g.facts.Count);
-            int max = 6 - factRows;
+            int max = 5 - factRows; // 5 lignes au plus : la dernière finit (y 872) au-dessus des coups du possédé (y 890)
             int more = Mathf.Max(0, rows.Count - max);
             TextMeshProUGUI h = Txt(_phase, "CE QUI A ÉTÉ DIT SUR LA PORTE" + (more > 0 ? "  (+ " + more + " plus anciennes)" : ""), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
             PlaceTL(h.rectTransform, GridRx, 663f, GridRw - 20f, 26f);
@@ -499,20 +499,20 @@ namespace Deck.UI
                 TextMeshProUGUI hint = Txt(_phase, "Coche une annonce : les cases à cette distance s'allument sur la carte. Coches-en deux : seules restent celles qui vont avec les deux.", 17, CountGrey, false, TextAlignmentOptions.TopLeft);
                 hint.fontStyle = FontStyles.Italic;
                 hint.textWrappingMode = TextWrappingModes.Normal;
-                PlaceTL(hint.rectTransform, GridRx, 940f, w, 60f);
+                PlaceTL(hint.rectTransform, GridRx, 904f, w, 60f);
                 return;
             }
             Image strip = GridBox(_phase, GridDark, "Coups du possédé");
-            PlaceTL(strip.rectTransform, GridRx, 926f, w, 116f);
+            PlaceTL(strip.rectTransform, GridRx, 890f, w, 116f); // au-dessus de la ligne du lecteur (y 1022)
             TextMeshProUGUI lab = Txt(_phase, "TES COUPS  ·  DÎME : " + g.dime + (g.fog ? "  ·  la Lanterne est brouillée pour le prochain Chef" : ""), 16, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 2);
             lab.enableAutoSizing = true; lab.fontSizeMin = 12; lab.fontSizeMax = 16;
-            PlaceTL(lab.rectTransform, GridRx + 14f, 930f, w - 28f, 26f);
+            PlaceTL(lab.rectTransform, GridRx + 14f, 894f, w - 28f, 26f);
             int n = Mathf.Min(3, g.coups.Count);
             for (int i = 0; i < n; i++)
             {
                 F.GridCoupV c = g.coups[i];
                 int id = c.id;
-                Button b = KitButton(_phase, "bouton_sombre", c.name + "  ·  " + c.cost, GridRx + 152f + i * 302f, 996f, 290f, 64f, 17f, UiKit.Cream, c.can ? () => PlayFlow(FK.Coup, id) : (Action)null);
+                Button b = KitButton(_phase, "bouton_sombre", c.name + "  ·  " + c.cost, GridRx + 152f + i * 302f, 960f, 290f, 64f, 17f, UiKit.Cream, c.can ? () => PlayFlow(FK.Coup, id) : (Action)null);
                 TextMeshProUGUI bl = b.GetComponentInChildren<TextMeshProUGUI>();
                 if (bl != null) { bl.enableAutoSizing = true; bl.fontSizeMin = 11; bl.fontSizeMax = 17; }
                 if (!c.can) { b.interactable = false; var cg = b.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0.5f; }
@@ -581,7 +581,7 @@ namespace Deck.UI
                     if (ic.sprite == null) ic.enabled = false;
                     else if (c.done) ic.color = new Color(1f, 1f, 1f, 0.45f);
                     else if (secret) ic.color = new Color(1f, 1f, 1f, 0.8f);
-                    TextMeshProUGUI lab = Txt(top, c.trap ? "AUTEL" : GridKindShort(c.kind), 12, c.trap || door ? UiKit.Red : secret ? UiKit.Cream : c.done ? CountGrey : UiKit.Ink, true);
+                    TextMeshProUGUI lab = Txt(top, c.trap ? "AUTEL" : GridKindShort(c.kind), 12, c.trap || door ? (secret ? UiKit.Hex(0xff9a80) : UiKit.Red) : secret ? UiKit.Cream : c.done ? CountGrey : UiKit.Ink, true);
                     lab.enableAutoSizing = true; lab.fontSizeMin = 8; lab.fontSizeMax = 12;
                     Local(lab.rectTransform, 0f, s * 0.5f - 19f, s - 6f, 16f);
                 }
@@ -646,15 +646,30 @@ namespace Deck.UI
         /// <summary>Sous le plateau : les six régions et leur couleur.</summary>
         private void GridLegend(Transform parent, float x0, float y, float w)
         {
-            float step = w / 6f;
+            // chaque nom prend sa largeur, l'écart restant est réparti : « Le Firmament » et « La Mer de Verre » ne touchent plus leur voisin
+            var texts = new List<TextMeshProUGUI>();
+            float used = 0f;
             for (int r = 1; r <= 6; r++)
             {
-                float x = x0 + (r - 1) * step;
+                TextMeshProUGUI t = Txt(parent, GridRegionNames[r], 15, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+                t.textWrappingMode = TextWrappingModes.NoWrap;
+                float tw = Mathf.Ceil(t.GetPreferredValues(GridRegionNames[r]).x) + 4f;
+                texts.Add(t);
+                used += 20f + tw;
+            }
+            float size = 15f;
+            if (used > w) { size = Mathf.Max(11f, 15f * w / used); }
+            float gap = Mathf.Max(8f, (w - used * size / 15f) / 5f);
+            float x = x0;
+            for (int r = 1; r <= 6; r++)
+            {
+                TextMeshProUGUI t = texts[r - 1];
+                t.fontSize = size;
+                float tw = Mathf.Ceil(t.GetPreferredValues(GridRegionNames[r]).x) + 4f;
                 Image chip = GridBox(parent, UiKit.Hex(GridRegionHex[r]), "Région " + GridRegionNames[r]);
                 PlaceTL(chip.rectTransform, x, y - 7f, 14f, 14f);
-                TextMeshProUGUI t = Txt(parent, GridRegionNames[r], 15, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 15;
-                PlaceTL(t.rectTransform, x + 20f, y - 11f, step - 24f, 22f);
+                PlaceTL(t.rectTransform, x + 20f, y - 11f, tw, 22f);
+                x += 20f + tw + gap;
             }
         }
 
@@ -673,7 +688,7 @@ namespace Deck.UI
             var vb = veil.gameObject.AddComponent<Button>();
             vb.transition = Selectable.Transition.None;
             vb.onClick.AddListener(ClosePopup);
-            float cell = 94f, x0 = (StageW - cell * 9f) * 0.5f, y0 = 150f;
+            float cell = 86f, x0 = (StageW - cell * 9f) * 0.5f, y0 = 150f; // 86 : légende et feuille finissent au-dessus de la ligne du lecteur
             Image paper = GridBox(root, UiKit.Hex(0xe6dfcc), "Feuille");
             PlaceTL(paper.rectTransform, x0 - 30f, 84f, cell * 9f + 60f, 66f + cell * 9f + 50f);
             UiKit.InkOutline(paper.gameObject, 4f);
@@ -681,8 +696,8 @@ namespace Deck.UI
             Place(title.rectTransform, StageW * 0.5f, 114f, cell * 9f, 40f);
             GridBoard(root, _v, f, x0, y0, cell, false);
             GridLegend(root, x0, y0 + cell * 9f + 22f, cell * 9f);
-            TextMeshProUGUI hint = Txt(root, "C ou Échap pour refermer", 18, UiKit.Cream, false);
-            Place(hint.rectTransform, 174f, 600f, 300f, 30f);
+            TextMeshProUGUI hint = Txt(root, "C ou Échap pour refermer", 15, CountGrey, false, TextAlignmentOptions.MidlineRight);
+            Place(hint.rectTransform, x0 + cell * 9f - 110f, 114f, 220f, 26f); // dans la feuille, en haut à droite : ni sur le plateau de gauche ni sur sa légende
         }
     }
 }

@@ -220,12 +220,26 @@ namespace Deck.UI
             // la bande libre au-dessus d'elles (autour de y 204), en plus petit, et deux tampons ne s'empilent plus : le second attend
             // que le premier s'efface.
             float wait = _stampFreeAt - Real;
-            if (wait > 0.02f && Application.isPlaying) { _stampFreeAt += 1.0f; After(wait, () => StampNow(word, color, size)); return; }
+            if (wait > 0.02f && Application.isPlaying) { _stampFreeAt += 1.0f; int gen = _stampGen; After(wait, () => { if (gen == _stampGen) StampNow(word, color, size); }); return; }
             _stampFreeAt = Real + 1.0f;
             StampNow(word, color, size);
         }
 
         private static float _stampFreeAt;
+
+        private static int _stampGen;
+        /// <summary>On quitte la scène du combat (carte, lieu) : les tampons en attente ne claquent plus, ceux affichés s'en vont.</summary>
+        public static void ClearStamps()
+        {
+            if (!Ready) return;
+            _stampGen++;
+            _stampFreeAt = 0f;
+            for (int i = _layer.childCount - 1; i >= 0; i--)
+            {
+                Transform c = _layer.GetChild(i);
+                if (c.name.StartsWith("Tampon ")) Kill(c.gameObject);
+            }
+        }
         private static readonly float[] StampSlam = { 1.6f, 0.94f, 1.05f, 1f };
         /// <summary>Pour le test : le dernier tampon posé, son centre (y de scène) et la taille de ses lettres.</summary>
         public static string DebugStamp = "";

@@ -131,6 +131,7 @@ namespace Deck.UI
                 if (lots.Contains("S")) yield return LotAllies(me);
                 if (lots.Contains("T")) yield return LotLisible(me);
                 if (lots.Contains("U")) yield return LotBagage(me);
+                if (lots.Contains("V")) yield return LotGrandeCarte(me);
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
                 Application.Quit(_fails == 0 ? 0 : 1);
@@ -780,6 +781,8 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.5f);
                 PlayerView v2 = View(me);
                 Check(v2.flow.phase != Move || v2.flow.grid.steps > 0 || (me < v2.flow.grid.votes.Count && v2.flow.grid.votes[me] == d), "un clic sur une case voisine montre cette direction");
+                // si les robots avaient déjà voté, le pas part aussitôt : on photographie l'arrivée, pas la transition
+                Settle(); yield return new WaitForSecondsRealtime(0.6f); Settle(); yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot("../grande-carte/unity_direction_votee.png");
             }
             // 4. un lieu à lire, un lieu à vote (si la partie en croise un dans les pas qui suivent)

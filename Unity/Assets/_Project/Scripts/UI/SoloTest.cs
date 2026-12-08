@@ -20,6 +20,8 @@ namespace Deck.UI
         private bool _fezVote, _fezFlight, _fezWorn, _fezFinal;
         private readonly List<string> _trail = new List<string>();
 
+        public static bool GrandFromArgs() => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-solo-grand") >= 0;
+
         public static string DirFromArgs()
         {
             string[] a = System.Environment.GetCommandLineArgs();
@@ -60,13 +62,14 @@ namespace Deck.UI
                 if (_c.Ui.Entracte != null) _c.Ui.Entracte.Skip();
                 PlayerView v = _c.Authority.ViewFor(_c.Seat);
                 string chapter = v.hasFlow && v.flow != null ? v.flow.chapterId : "";
-                string key = v.phase + (v.over ? " (fin)" : "") + " · " + chapter;
+                string grid = v.hasFlow && v.flow != null && v.flow.grid != null && v.flow.grid.on ? " · " + (Deck.Rules.Flow.FlowPhase)v.flow.phase : "";
+                string key = v.phase + (v.over ? " (fin)" : "") + " · " + chapter + grid;
                 if (key != last)
                 {
                     last = key;
                     _trail.Add(key);
                     Debug.Log("[SOLO] écran : " + key + (v.hasFlow && v.flow != null && v.phase == "Event" ? " — " + v.flow.evt.title : ""));
-                    string kind = v.phase + (v.over ? "_fin" : "");
+                    string kind = v.phase + (v.over ? "_fin" : "") + grid.Replace(" · ", "_");
                     if (seen.Add(kind + chapter) && _shots < 30)
                     {
                         yield return new WaitForSecondsRealtime(1.2f);
