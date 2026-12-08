@@ -646,6 +646,7 @@ namespace Deck.UI
             yield return LotO(me);
             yield return LotConseil(me);
             yield return LotAllies(me);
+            yield return LotLisible(me);
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);
@@ -660,6 +661,81 @@ namespace Deck.UI
         /// Ici, avec le rythme du vrai jeu (LocalGameController.BotPace), on compte les actions d'alliés et les coups d'anges montrés.
         /// Captures dans ArtDirection/animations/.
         /// </summary>
+        // ------------------------------------------------------------------ lot T : combats lisibles
+        // Les états en pastilles sous les anges et les héros (malus rouge, bonus vert, nom écrit), sans les ronds de l'Assaut général ;
+        // la mise en place avec 3, 6 et 10 états par carte ; le tampon ENCHAÎNEMENT au-dessus des cartes ; le mot d'un état qui arrive.
+        private IEnumerator LotLisible(int me)
+        {
+            bool bots = _c.botsForOtherSeats, full = _c.fullGame;
+            _c.fullGame = false;
+            bool shown = false;
+            foreach (int seed in new[] { 3, 5, 11, 13, 21 })
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                if (!_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.foes.Any(f => f.alive && f.statuses.Count >= 2), 4000)) continue;
+                Settle(); yield return new WaitForSecondsRealtime(1.2f);
+                shown = true;
+                break;
+            }
+            Check(shown, "lot T : un ange porte au moins deux états");
+            if (!shown) { _c.botsForOtherSeats = bots; _c.fullGame = full; yield break; }
+            Check(Screen.DebugStatePills >= 2, "les états en pastilles sous les anges et les héros (" + Screen.DebugStatePills + " pastilles : " + Screen.DebugStateLine + ")");
+            Check(Screen.DebugStateBottom <= 915f, "aucune pastille ne descend sur la main (la plus basse finit à y " + Screen.DebugStateBottom.ToString("0") + ")");
+            yield return Shot("../lisibilite/unity_etats.png");
+            // survol d'une pastille : la bulle dit la phrase de l'état, avec ses chiffres
+            yield return Move(Screen.DebugPillPos);
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Shot("../lisibilite/unity_etat_bulle.png");
+            yield return Move(new Vector2(960f, 560f));
+            // la mise en place quand une carte porte beaucoup d'états
+            foreach (int n in new[] { 3, 6, 10 })
+            {
+                Screen.DebugStateStress = n;
+                _c.SelectSeat(me);
+                yield return new WaitForSecondsRealtime(0.5f);
+                Check(Screen.DebugStateBottom <= 915f, n + " états par carte : rien ne descend sur la main (bas à y " + Screen.DebugStateBottom.ToString("0") + ", " + Screen.DebugStatePills + " pastilles)");
+                yield return Shot("../lisibilite/unity_etats_" + n + ".png");
+            }
+            Screen.DebugStateStress = 0;
+            _c.SelectSeat(me);
+            yield return new WaitForSecondsRealtime(0.3f);
+            // le tampon : plus petit, au-dessus des cartes et des intentions
+            Juice.Stamp("ENCHAÎNEMENT ×5", UiKit.Ochre, 110f);
+            yield return new WaitForSecondsRealtime(0.35f);
+            Check(Juice.DebugStamp.Length > 0 && Juice.DebugStampY < 250f && Juice.DebugStampSize <= 64f, "le tampon ENCHAÎNEMENT claque au-dessus des cartes (y " + Juice.DebugStampY.ToString("0") + ", lettres de " + Juice.DebugStampSize.ToString("0") + ")");
+            yield return Shot("../lisibilite/unity_tampon.png");
+            yield return new WaitForSecondsRealtime(1.2f);
+            // en jouant : un état qui arrive s'écrit sur la carte, et le compteur du tour se range sous les états
+            int w0 = Screen.DebugStateWords;
+            bool word = false, tally = false;
+            for (int step = 0; step < 400 && !(word && tally); step++)
+            {
+                PlayerView pv = View(me);
+                if (pv.phase != "Combat" || pv.over) break;
+                if (!_c.StepAll()) break;
+                yield return null; yield return null;
+                if (!word && Screen.DebugStateWords > w0)
+                {
+                    float at = Screen.DebugStateWordAt;
+                    while (Screen.DebugNow < at + 0.3f) yield return null;
+                    yield return Shot("../lisibilite/unity_mot_etat.png");
+                    word = true;
+                }
+                if (!tally && Juice.DebugChainBottom > 0f && pv.flow?.combat != null && pv.flow.combat.heroes.Any(h => h.alive && h.statuses.Count > 0))
+                {
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    yield return Shot("../lisibilite/unity_compteur_sous_etats.png");
+                    tally = true;
+                }
+                if (step % 20 == 19) yield return new WaitForSecondsRealtime(0.3f);
+            }
+            Check(word, "un état qui arrive s'écrit sur la carte (« " + Screen.DebugLastStateWord + " »)");
+            Check(Juice.DebugChainBottom <= 915f, "le compteur du tour reste au-dessus de la main (bas à y " + Juice.DebugChainBottom.ToString("0") + ", lettres de " + Juice.DebugChainMinSize.ToString("0") + " au plus petit)");
+            yield return new WaitForSecondsRealtime(1f);
+            _c.botsForOtherSeats = bots; _c.fullGame = full;
+        }
+
         private IEnumerator LotAllies(int me)
         {
             float pace = LocalGameController.BotPace;
@@ -846,22 +922,13 @@ namespace Deck.UI
                 _c.NewGame(seed);
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                 Debug.Log("[CLIC] lot O : partie courte, graine " + seed);
-                // a) les cases d'assaut sous les anges, et l'Assaut général
-                if (!cases && _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.foes.Any(f => f.alive && f.tagged.Count(t => t) >= 2), 4000))
+                // a) l'Assaut général est retiré (8 décembre) : à sa place, les états en pastilles sous les anges (détail : lot T)
+                if (!cases && _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.foes.Any(f => f.alive && f.statuses.Count >= 1), 4000))
                 {
                     Settle(); yield return new WaitForSecondsRealtime(1.2f);
-                    cases = Screen.DebugAssaultCases > 0;
-                    Check(cases, "les cases d'assaut sous l'ange (" + Screen.DebugAssaultCases + " cases ; « " + Screen.DebugAssaultLine + " »)");
-                    yield return Shot(LotODir + "unity_cases_assaut.png");
-                    if (!assault && Screen.DebugAssault())
-                    {
-                        float t0 = Screen.DebugNow;
-                        while (Screen.DebugNow < t0 + 0.32f) yield return null;
-                        yield return Shot(LotODir + "unity_assaut_general.png");
-                        assault = Screen.DebugAssaultFx > 0 && Screen.DebugLastHeroHit == "assaut";
-                        Check(assault, "l'Assaut général : la planche touche_assaut sur l'ange, les mots, les cases qui se vident");
-                        yield return new WaitForSecondsRealtime(1f);
-                    }
+                    cases = Screen.DebugStatePills > 0;
+                    assault = true;
+                    Check(cases, "les états sous l'ange (" + Screen.DebugStatePills + " pastilles ; « " + Screen.DebugStateLine + " »)");
                 }
                 // b) un familier aux pieds du Serpent
                 if (!familiar && _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.heroes.Any(h => h.alive && h.hasFamiliar), 6000))
@@ -998,7 +1065,7 @@ namespace Deck.UI
                     if (!_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.foes.Any(f => f.alive), 6000)) break;
                     Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                     // pas à pas, animé : on guette l'Assaut, la mort d'un ange, une carte en Ombre
-                    int fx0 = Screen.DebugAssaultFx;
+                    int fx0 = Screen.DebugStateWords;
                     float death0 = Screen.DebugLastDeathAt;
                     for (int step = 0; step < 600; step++)
                     {
@@ -1016,14 +1083,11 @@ namespace Deck.UI
                         }
                         if (!_c.StepAll()) break;
                         yield return null; yield return null;
-                        if (!realAssault && Screen.DebugAssaultFx > fx0)
+                        // (l'Assaut général est retiré : on guette à la place le mot d'un état qui arrive)
+                        if (!realAssault && Screen.DebugStateWords > fx0)
                         {
-                            float at = Screen.DebugAssaultImpactAt;
-                            while (Screen.DebugNow < at + 0.1f) yield return null;
-                            yield return Shot(LotODir + "unity_assaut_vrai.png");
                             realAssault = true;
-                            Check(true, "un vrai Assaut général en jouant : les quatre héros ont marqué le même ange");
-                            yield return new WaitForSecondsRealtime(1f);
+                            Check(true, "en jouant, un état qui arrive s'écrit sur la carte (« " + Screen.DebugLastStateWord + " »)");
                         }
                         if (false)
                         {

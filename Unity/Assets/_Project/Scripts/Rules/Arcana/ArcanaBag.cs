@@ -47,8 +47,52 @@ namespace Deck.Rules.Arcana
         public int Upgrades;
     }
 
+    /// Un paquet de souvenirs : la récompense d'un combat. On en propose plusieurs, le joueur en prend un, entier.
+    public sealed class CardPack
+    {
+        /// « style_<archétype> » ou « pele_mele ».
+        public string Id;
+        /// Le nom à afficher (« La Forge », « Pêle-Mêle ») et une phrase sur ce que fait le style.
+        public string Name;
+        public string Text;
+        /// L'archétype du paquet (clé de Catalog.Styles), null pour le pêle-mêle.
+        public string Style;
+        /// Vrai si c'est le style du joueur : à signaler à l'écran (« ton style »).
+        public bool Mine;
+        public List<ArcanaCard> Cards = new List<ArcanaCard>();
+    }
+
+    /// Où en est un joueur dans son style : combien de cartes gagnées, quel palier de Maîtrise, combien il en faut pour le suivant.
+    public sealed class StyleProgress
+    {
+        /// L'archétype (clé de Catalog.Styles) et son nom à afficher. Null : aucun style encore.
+        public string Style; public string Name;
+        public int Count;
+        /// 0 rien, 1 premier palier (une carte du style en plus au début du combat), 2 second palier (la première du tour coûte 1 de moins).
+        public int Level;
+        /// Le nombre de cartes du prochain palier, 0 s'il n'y en a plus.
+        public int Next;
+    }
+
     public static class ArcanaBag
     {
+        /// Le style dont le joueur a le plus de cartes gagnées (à égalité, celui de son bagage) et son palier de Maîtrise.
+        public static StyleProgress Progress(ArcanaCatalog cat, HeroLoadout l)
+        {
+            Balance b = cat.Balance;
+            var n = new Dictionary<string, int>();
+            foreach (CardInst c in l.Deck)
+                if (c.Def.Rarity != Rarity.Depart && c.Def.Archetype != null && cat.Styles.TryGetValue(c.Def.Archetype, out StyleInfo s) && s.ClassId == l.ClassId)
+                    n[c.Def.Archetype] = (n.TryGetValue(c.Def.Archetype, out int q) ? q : 0) + 1;
+            string best = l.Style != null && cat.Styles.ContainsKey(l.Style) ? l.Style : null;
+            foreach (KeyValuePair<string, int> kv in n.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+                if (best == null || kv.Value > (n.TryGetValue(best, out int cur) ? cur : 0)) best = kv.Key;
+            var p = new StyleProgress { Style = best, Name = best != null ? cat.Styles[best].Name : null, Count = best != null && n.TryGetValue(best, out int got) ? got : 0 };
+            p.Level = p.Count >= b.MasterySecond ? 2 : p.Count >= b.MasteryFirst ? 1 : 0;
+            p.Next = p.Level == 0 ? b.MasteryFirst : p.Level == 1 ? b.MasterySecond : 0;
+            return p;
+        }
+
         public static void Build(ArcanaCatalog c)
         {
             void S(string cls, string id, string name, string text, params string[] pack)
@@ -57,7 +101,7 @@ namespace Deck.Rules.Arcana
                 s.Pack.AddRange(pack);
                 c.Styles[id] = s;
             }
-            S(ArcanaContent.Crapaud, "carapace", "Le Rocher", "Empile de l'Armure, puis frappe avec.", "forteresse", "cuir_epais", "vague_de_vase");
+            S(ArcanaContent.Crapaud, "carapace", "Le Rocher", "Empile de l'Armure, puis frappe avec.", "ecrasement", "forteresse", "vague_de_vase");
             S(ArcanaContent.Crapaud, "entaille", "La Scie", "Pose des Entailles : chaque coup de toute la table fait plus mal.", "morsure_baveuse", "bond", "rouleau");
             S(ArcanaContent.Crapaud, "riposte", "L'Oursin", "Prends les coups à la place des autres : qui te frappe se pique.", "provocation", "gonflement", "verrues");
             S(ArcanaContent.Crapaud, "forge", "La Forge", "Une seule épée, qui grossit pendant tout le combat.", "coup_d_enclume", "fourneau", "main_sur_la_garde");
@@ -65,15 +109,15 @@ namespace Deck.Rules.Arcana
             S(ArcanaContent.Rat, "enchainement", "Le Bonneteau", "Pioche, défausse, enchaîne : plus tu joues de cartes, plus la dernière frappe.", "flechette", "entourloupe", "final");
             S(ArcanaContent.Rat, "gage", "La Saisie", "Empile du Gage : l'ange tombe dès que ses PV passent dessous.", "chapardage", "chapardage", "surenchere");
             S(ArcanaContent.Rat, "double", "Le Double", "Copie tes cartes, et celles des autres.", "faux_jumeau", "bis", "singerie");
-            S(ArcanaContent.Hibou, "formes", "Clair-Obscur", "Passe de Lumière en Ombre : ton Armure devient des dégâts.", "clair_obscur", "ombre_portee", "penombre");
+            S(ArcanaContent.Hibou, "formes", "Clair-Obscur", "Passe de Lumière en Ombre : ton Armure devient des dégâts.", "eclipse", "aube", "clair_obscur");
             S(ArcanaContent.Hibou, "veille", "La Longue Nuit", "Garde tes cartes en main : elles grandissent à chaque tour.", "vigile", "serres", "aureole");
             S(ArcanaContent.Hibou, "aveu", "Le Confessionnal", "Fais avouer les anges : toute la table se protège en frappant.", "sermon", "sermon", "penitence");
             S(ArcanaContent.Hibou, "cierges", "Les Cierges", "Allume des cierges qui agissent seuls à la fin de chaque tour.", "cierge_rouge", "cierge_blanc", "souffle");
             S(ArcanaContent.Hibou, "benediction", "Le Berger", "Joue sur tes alliés : force, pioche, énergie.", "hululement", "plume", "charite");
             S(ArcanaContent.Serpent, "brulure", "Le Four", "Un poison qui ronge à chaque tour, et qu'on double.", "venin", "braise", "catalyseur");
-            S(ArcanaContent.Serpent, "mue", "La Peau Morte", "Brûle tes propres cartes : chaque Mue te protège et allège ton jeu.", "vieille_peau", "anneaux", "peau_neuve");
+            S(ArcanaContent.Serpent, "mue", "La Peau Morte", "Brûle tes propres cartes : chaque Mue te protège et allège ton jeu.", "mue", "vieille_peau", "anneaux");
             S(ArcanaContent.Serpent, "sang", "Le Sang", "Paie en PV pour piocher et frapper plus fort.", "saignee", "morsure_profonde", "ventouse");
-            S(ArcanaContent.Serpent, "familier", "La Bête", "Une créature qui mord pour toi et prend les coups à ta place.", "becquee", "au_pied", "restes");
+            S(ArcanaContent.Serpent, "familier", "La Bête", "Une créature qui mord pour toi et prend les coups à ta place.", "oeuf", "au_pied", "becquee");
             S(ArcanaContent.Serpent, "alambic", "Le Grand Feu", "De l'énergie en plus, dépensée d'un seul coup.");
         }
 
@@ -98,9 +142,9 @@ namespace Deck.Rules.Arcana
             foreach (StyleInfo s in styles.Take(Math.Max(1, b.BagChoices - 1)))
                 offers.Add(new StartBonus
                 {
-                    Id = "style_" + s.Id, Kind = BagKind.Style, Name = s.Name, Style = s.Id, Remove = s.Pack.Count, Cards = s.Pack.ToList(),
+                    Id = "style_" + s.Id, Kind = BagKind.Style, Name = s.Name, Style = s.Id, Remove = b.PackRemove, Cards = s.Pack.ToList(),
                     Text = s.Text + " Tu reçois " + string.Join(", ", s.Pack.GroupBy(x => x).Select(g => (g.Count() > 1 ? g.Count() + " " : "") + Catalog.Cards[g.Key].Name))
-                        + ", à la place de " + s.Pack.Count + " cartes de base."
+                        + (b.PackRemove == 1 ? ", à la place d'une carte de base." : ", à la place de " + b.PackRemove + " cartes de base.")
                 });
             var kinds = new List<BagKind> { BagKind.Rare, BagKind.Leger, BagKind.Relique, BagKind.Rode };
             while (offers.Count < b.BagChoices && kinds.Count > 0)
@@ -154,9 +198,7 @@ namespace Deck.Rules.Arcana
             if (bag.RelicId != null) GiveRelic(player, bag.RelicId);
             for (int n = 0; n < bag.Upgrades; n++)
             {
-                // D'abord les gestes qui font le caractère de la classe, ensuite les cartes de base.
-                int i = l.Deck.FindIndex(q => !q.Up && q.Def.Kind != CardKind.Malediction && l.Deck.Count(o => o.Def.Id == q.Def.Id) == 1);
-                if (i < 0) i = BasicIndex(player, true);
+                int i = BasicIndex(player, true);
                 if (i < 0) break;
                 l.Deck[i].Up = true;
             }
@@ -194,6 +236,97 @@ namespace Deck.Rules.Arcana
             if (l.Style != null) return l.Style;
             return l.Deck.Where(q => q.Def.Rarity != Rarity.Depart && q.Def.Archetype != null && Catalog.Styles.TryGetValue(q.Def.Archetype, out StyleInfo s) && s.ClassId == l.ClassId)
                 .GroupBy(q => q.Def.Archetype).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault();
+        }
+
+        // ---------- Les paquets : la récompense d'un combat (demande de Loïc du 8 décembre, 16 h 12) ----------
+
+        /// Nombre de cartes par paquet. Partie courte : Balance.PackSize. Partie complète (Chapter > 0) : Balance.PackSizeLong selon le combat
+        /// (ordinaire, élite, boss), parce qu'on y gagne beaucoup plus de combats.
+        public int PackSize(int tier)
+        {
+            Balance b = Catalog.Balance;
+            return Steps < 0 && Chapter > 0 ? b.PackSizeLong[Math.Max(0, Math.Min(b.PackSizeLong.Length - 1, tier))] : b.PackSize;
+        }
+
+        /// La Maîtrise d'un joueur, pour l'écran des paquets (« La Scie : 3 cartes sur 4 »).
+        public StyleProgress MasteryOf(int player) => ArcanaBag.Progress(Catalog, Party[player]);
+
+        public List<CardPack> PackOffers(int player) => PackOffers(player, OfferTier);
+
+        /// Les paquets proposés à un joueur après un combat : le premier est de son style, le deuxième d'un autre style de sa classe,
+        /// le dernier est un pêle-mêle (où peut se glisser une carte louche). Les raretés suivent le combat gagné, comme pour Offers.
+        /// Chaque appel refait le tirage : le déroulé garde la liste qu'il a montrée.
+        public List<CardPack> PackOffers(int player, int tier)
+        {
+            Balance b = Catalog.Balance;
+            int size = PackSize(tier);
+            string mine = StyleOf(player);
+            if (size <= 1)
+                return Offers(player, tier).Select(c => new CardPack { Id = c.Id, Name = c.Name, Text = ArcanaBag.StyleName(Catalog, c), Style = c.Archetype, Mine = mine != null && c.Archetype == mine, Cards = { c } }).ToList();
+            HeroClass cls = Catalog.Classes[Party[player].ClassId];
+            List<ArcanaCard> clean = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => !d.Louche).ToList();
+            List<ArcanaCard> louche = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => d.Louche).ToList();
+            int[] odds = RarityOdds(player, tier), oddsMix = RarityOdds(player, Math.Min(2, tier + 1));
+            int want = b.RewardOffers + RelicsOf(player).Sum(r => r.Sum(RelicKind.ExtraOffer));
+            List<string> styles = Catalog.Styles.Values.Where(s => s.ClassId == cls.Id && clean.Count(d => d.Archetype == s.Id) >= size).Select(s => s.Id).OrderBy(_ => Rng.Next(1000)).ToList();
+            if (mine != null && styles.Remove(mine)) styles.Insert(0, mine);
+            var used = new HashSet<ArcanaCard>();
+            var packs = new List<CardPack>();
+            for (int k = 0; k < want; k++)
+            {
+                // Le dernier paquet est le pêle-mêle ; les autres ont chacun leur style.
+                string theme = k < want - 1 && k < styles.Count ? styles[k] : null;
+                var pack = new CardPack
+                {
+                    Id = theme != null ? "style_" + theme : "pele_mele", Style = theme, Mine = theme != null && theme == mine,
+                    Name = theme != null ? Catalog.Styles[theme].Name : "Pêle-Mêle", Text = theme != null ? Catalog.Styles[theme].Text : "Un peu de tout, sans plan, mais des cartes plus rares."
+                };
+                List<ArcanaCard> pool = theme != null ? clean.Where(d => d.Archetype == theme).ToList() : clean;
+                for (int n = 0; n < size; n++)
+                {
+                    int[] o = theme != null ? odds : oddsMix;
+                    int roll = Rng.Next(o.Sum()), i = 0;
+                    while (i < o.Length - 1 && roll >= o[i]) { roll -= o[i]; i++; }
+                    int rank = ArcanaCombat.RarityRank(Tiers[i]);
+                    // La rareté tirée, sinon la plus proche qui reste dans ce style.
+                    ArcanaCard pick = pool.Where(d => !used.Contains(d)).OrderBy(d => Math.Abs(ArcanaCombat.RarityRank(d.Rarity) - rank)).ThenBy(_ => Rng.Next(1000)).FirstOrDefault();
+                    if (pick == null) break;
+                    used.Add(pick); pack.Cards.Add(pick);
+                }
+                if (pack.Cards.Count > 0) packs.Add(pack);
+            }
+            bool good = packs.Any(p => p.Cards.Any(d => ArcanaCombat.RarityRank(d.Rarity) >= 3));
+            Pity[player] = good ? 0 : (Pity.TryGetValue(player, out int pity) ? pity : 0) + 1;
+            if (louche.Count > 0 && packs.Count > 0 && Rng.Next(100) < b.LoucheOfferPercent)
+            {
+                // La carte louche se glisse dans le pêle-mêle, à la place de sa carte la moins rare.
+                CardPack last = packs[packs.Count - 1];
+                int low = Enumerable.Range(0, last.Cards.Count).OrderBy(q => ArcanaCombat.RarityRank(last.Cards[q].Rarity)).First();
+                last.Cards[low] = louche[Rng.Next(louche.Count)];
+            }
+            return packs;
+        }
+
+        /// Le joueur prend un paquet entier : toutes ses cartes entrent dans son deck, et Balance.PackRemove carte(s) de base en sortent
+        /// (celles qu'il a le plus en double). Rend les cartes de base retirées, pour le dire à l'écran. Un paquet d'une seule carte
+        /// (partie complète, combat ordinaire) ne retire rien : le joueur peut la troquer (Swap).
+        public List<ArcanaCard> TakePack(int player, CardPack pack)
+        {
+            var gone = new List<ArcanaCard>();
+            if (pack == null) return gone;
+            HeroLoadout l = Party[player];
+            if (pack.Cards.Count > 1)
+                for (int n = 0; n < Catalog.Balance.PackRemove; n++)
+                {
+                    int at = BasicIndex(player);
+                    if (at < 0) break;
+                    gone.Add(l.Deck[at].Def);
+                    l.Deck.RemoveAt(at);
+                }
+            foreach (ArcanaCard c in pack.Cards) l.Deck.Add(new CardInst { Def = c });
+            // Sans bagage de style, le premier paquet de style lance le fil rouge.
+            if (l.Style == null && pack.Style != null && Catalog.Styles.ContainsKey(pack.Style)) l.Style = pack.Style;
+            return gone;
         }
 
         /// Une carte de départ peut laisser sa place au souvenir qu'on prend (le Troc).

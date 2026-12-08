@@ -44,6 +44,10 @@ namespace Deck.Rules.Flow
         private NodeKind _fightKind;
         // souvenirs
         private List<ArcanaCard>[] _offers = new List<ArcanaCard>[0];
+        /// Les paquets montrés à chaque siège (gardés tels quels : PackOffers refait le tirage à chaque appel), et ce que chacun a pris.
+        private List<CardPack>[] _packs = new List<CardPack>[0];
+        private string[] _packTook = new string[0];
+        private List<string>[] _packGone = new List<string>[0];
         private bool[] _rewardDone = new bool[0];
         private int _lastGold;
         private bool _thenHotel;
@@ -462,6 +466,13 @@ namespace Deck.Rules.Flow
                 Pump();
                 return true;
             }
+            if (Phase == FlowPhase.Reward && seat < _packs.Length && _packs[seat] != null && !_rewardDone[seat] && _packs[seat].Any(p => p.Cards.Count > 1))
+            {
+                // Des paquets entiers : le robot prend celui dont les cartes lui plaisent le plus.
+                CardPack best = ArcanaBot.PickPack(_packs[seat], Run.Party[seat], st, rng);
+                int at = best == null ? -1 : _packs[seat].IndexOf(best);
+                return Apply(at >= 0 ? FlowIntent.Of(seat, IntentKind.TakeReward, at) : FlowIntent.Of(seat, IntentKind.SkipReward));
+            }
             if (Phase == FlowPhase.Reward && seat < _offers.Length && _offers[seat] != null && !_rewardDone[seat])
             {
                 ArcanaCard pick = ArcanaBot.PickReward(_offers[seat], Run.Party[seat], st, rng);
@@ -731,25 +742,41 @@ namespace Deck.Rules.Flow
             _treasureChest = k.Won && k.Encounter != null && k.Encounter.Chest;
             _treasureInsigne = k.Won && k.Encounter != null && k.Encounter.Insigne;
             _insigneNext = 0;
-            StartReward(wasBoss && !LastChapter);
+            StartReward(wasBoss && !LastChapter, -1, null, false, true);
         }
 
         // ================= Souvenirs =================
 
         /// only : seuls ces joueurs choisissent un souvenir (un événement qui ne paie qu'eux) ; hidden : on ne montre pas qui choisit.
-        private void StartReward(bool thenHotel, int tier = -1, List<int> only = null, bool hidden = false)
+        /// packs : après un combat, des paquets de cartes (Run.PackOffers) ; sinon (événements) des souvenirs seuls, à ajouter ou à troquer.
+        private void StartReward(bool thenHotel, int tier = -1, List<int> only = null, bool hidden = false, bool packs = false)
         {
             Phase = FlowPhase.Reward;
             _thenHotel = thenHotel;
             _rewardHidden = hidden;
             _offers = new List<ArcanaCard>[N];
+            _packs = new List<CardPack>[N];
+            _packTook = new string[N];
+            _packGone = new List<string>[N];
             _rewardDone = new bool[N];
             for (int i = 0; i < N; i++)
             {
-                if (only != null && !only.Contains(i)) { _offers[i] = new List<ArcanaCard>(); _rewardDone[i] = true; continue; }
-                _offers[i] = tier >= 0 ? Run.Offers(i, tier) : Run.Offers(i);
+                _packGone[i] = new List<string>(); _packTook[i] = "";
+                if (only != null && !only.Contains(i)) { _offers[i] = new List<ArcanaCard>(); _packs[i] = new List<CardPack>(); _rewardDone[i] = true; continue; }
+                if (packs) _packs[i] = tier >= 0 ? Run.PackOffers(i, tier) : Run.PackOffers(i);
+                else
+                {
+                    string mine = Run.StyleOf(i);
+                    _packs[i] = (tier >= 0 ? Run.Offers(i, tier) : Run.Offers(i))
+                        .Select(c => new CardPack { Id = c.Id, Name = c.Name, Text = ArcanaBag.StyleName(Cat, c) ?? "", Style = c.Archetype, Mine = mine != null && c.Archetype == mine, Cards = { c } }).ToList();
+                }
+                // la première carte de chaque paquet : ce que lisent encore l'ancien écran et les robots quand les paquets n'ont qu'une carte
+                _offers[i] = _packs[i].Select(p => p.Cards[0]).ToList();
             }
         }
+
+        private static List<StatusV> StatusesOf(List<StatusView> l) =>
+            l == null ? new List<StatusV>() : l.Select(s => new StatusV { id = s.Id ?? "", name = s.Name ?? "", amount = s.Amount, bad = s.Bad, text = s.Text ?? "" }).ToList();
 
         private bool RewardIntent(FlowIntent it)
         {
@@ -757,12 +784,29 @@ namespace Deck.Rules.Flow
             if (_rewardDone[p]) return false;
             if (it.Kind == IntentKind.TakeReward)
             {
-                if (it.a < 0 || it.a >= _offers[p].Count) return false;
-                // Le Troc : le souvenir prend la place d'une carte de départ au lieu de s'ajouter (b = -2 : celle que le jeu propose).
-                int swap = it.b == -2 ? Run.BasicIndex(p) : it.b;
-                if (it.b != -1 && (swap < 0 || !Run.CanSwap(p, swap))) return false;
-                if (swap < 0 || !Run.Swap(p, _offers[p][it.a], swap)) Run.Take(p, _offers[p][it.a]);
-                if (_offers[p][it.a].Louche) Crumb(p, CrumbLoucheTaken);
+                if (it.a < 0 || it.a >= _packs[p].Count) return false;
+                CardPack pack = _packs[p][it.a];
+                if (pack.Cards.Count > 1)
+                {
+                    // Un paquet entier : ses cartes entrent, une carte de base en double sort (pas de Troc en plus).
+                    if (it.b != -1) return false;
+                    _packGone[p] = Run.TakePack(p, pack).Select(c => c.Name).ToList();
+                    _packTook[p] = pack.Name;
+                    // Toute la table sait quel paquet chacun prend (pas les cartes) ; rien si le choix est personnel (Les Deux Casiers).
+                    if (!_rewardHidden) Say("paquet", Run.Party[p].Name + " prend « " + pack.Name + " ».", 0, -1, "paquet_pris");
+                    Say("paquet", "Tu prends « " + pack.Name + " » : " + string.Join(", ", pack.Cards.Select(c => c.Name)) + "."
+                        + (_packGone[p].Count > 0 ? " " + string.Join(", ", _packGone[p]) + " quitte ton jeu." : ""), 1, p, "paquet_detail");
+                }
+                else
+                {
+                    // Le Troc : le souvenir prend la place d'une carte de départ au lieu de s'ajouter (b = -2 : celle que le jeu propose).
+                    int swap = it.b == -2 ? Run.BasicIndex(p) : it.b;
+                    if (it.b != -1 && (swap < 0 || !Run.CanSwap(p, swap))) return false;
+                    if (swap >= 0) _packGone[p] = new List<string> { Run.Party[p].Deck[swap].Label };
+                    if (swap < 0 || !Run.Swap(p, pack.Cards[0], swap)) { _packGone[p] = new List<string>(); Run.TakePack(p, pack); }
+                    _packTook[p] = pack.Cards[0].Name;
+                }
+                if (pack.Cards.Any(c => c.Louche)) Crumb(p, CrumbLoucheTaken);
             }
             else if (it.Kind != IntentKind.SkipReward) return false;
             _rewardDone[p] = true;
@@ -1572,17 +1616,38 @@ namespace Deck.Rules.Flow
                 v.reward.goldGained = _lastGold;
                 v.reward.recap.AddRange(_lastRecap);
                 v.reward.hidden = _rewardHidden;
-                if (!v.reward.done)
+                StyleProgress sp = Run.MasteryOf(seat);
+                if (sp != null) v.reward.mastery = new MasteryV { style = sp.Style ?? "", name = sp.Name ?? "", count = sp.Count, level = sp.Level, next = sp.Next };
+                if (seat < _packTook.Length) { v.reward.took = _packTook[seat] ?? ""; if (_packGone[seat] != null) v.reward.gone.AddRange(_packGone[seat]); }
+                if (!v.reward.done && seat < _packs.Length && _packs[seat] != null)
                 {
                     string mine = Run.StyleOf(seat);
-                    for (int i = 0; i < _offers[seat].Count; i++)
+                    v.reward.packSize = _packs[seat].Count == 0 ? 1 : _packs[seat].Max(p => p.Cards.Count);
+                    v.reward.packRemove = v.reward.packSize > 1 ? Cat.Balance.PackRemove : 0;
+                    for (int i = 0; i < _packs[seat].Count; i++)
                     {
-                        CardV cv = CardOf(_offers[seat][i], i);
-                        cv.myStyle = mine != null && cv.style.Length > 0 && _offers[seat][i].Archetype == mine;
-                        v.reward.offers.Add(cv);
+                        CardPack pk = _packs[seat][i];
+                        var pv = new PackV { index = i, id = pk.Id ?? "", name = pk.Name ?? "", text = pk.Text ?? "", style = pk.Style ?? "", mine = pk.Mine };
+                        for (int c = 0; c < pk.Cards.Count; c++)
+                        {
+                            CardV cv = CardOf(pk.Cards[c], c);
+                            cv.myStyle = mine != null && cv.style.Length > 0 && pk.Cards[c].Archetype == mine;
+                            pv.cards.Add(cv);
+                        }
+                        v.reward.packs.Add(pv);
                     }
-                    int sw = Cat.Balance.RewardSwap ? Run.BasicIndex(seat) : -1;
-                    if (sw >= 0 && Run.CanSwap(seat, sw)) { v.reward.swapIndex = sw; v.reward.swapName = me.Deck[sw].Label; }
+                    // paquets d'une seule carte : l'ancienne liste reste remplie (une carte = un souvenir), avec le Troc
+                    if (v.reward.packSize <= 1)
+                    {
+                        for (int i = 0; i < _offers[seat].Count; i++)
+                        {
+                            CardV cv = CardOf(_offers[seat][i], i);
+                            cv.myStyle = mine != null && cv.style.Length > 0 && _offers[seat][i].Archetype == mine;
+                            v.reward.offers.Add(cv);
+                        }
+                        int sw = Cat.Balance.RewardSwap ? Run.BasicIndex(seat) : -1;
+                        if (sw >= 0 && Run.CanSwap(seat, sw)) { v.reward.swapIndex = sw; v.reward.swapName = me.Deck[sw].Label; }
+                    }
                 }
             }
             if (Phase == FlowPhase.Bag)
@@ -1677,6 +1742,7 @@ namespace Deck.Rules.Flow
                     shadow = h.Shadow, shadowPlays = h.ShadowPlays, guardedBy = u != null ? u.GuardedBy : -1, robotLimb = h.RobotLimb,
                     fioles = FiolesOf(h.Fioles, h.Id == hero && u != null && u.Alive && !u.Ended && !k.Announcing && !k.Over),
                     shown = h.Shown, assaultHeldUp = h.AssaultHeldUp, shownCover = h.ShownCover, jailed = h.Jailed, jailBreak = h.JailBreak,
+                    statuses = StatusesOf(h.Statuses), mastery = h.Mastery, masteryName = h.MasteryName ?? "", styleCards = h.StyleCards,
                     open = u != null && u.Open, openHand = OpenHand(u),
                     hasFamiliar = h.Familiar != null,
                     familiar = h.Familiar == null ? new FamiliarV() : new FamiliarV
@@ -1725,6 +1791,7 @@ namespace Deck.Rules.Flow
                     strike = FlowContent.StrikeOf(f.FoeId), strikeAll = FlowContent.StrikeAllOf(f.FoeId), death = FlowContent.DeathOf(f.FoeId)
                 };
                 if (f.Marks != null) fv.marks.AddRange(f.Marks);
+                fv.statuses = StatusesOf(f.Statuses);
                 if (f.Tagged != null) fv.tagged.AddRange(f.Tagged);
                 if (f.AssaultMissing != null) fv.assaultMissing.AddRange(f.AssaultMissing);
                 FoeUnit fu = k.Foes.FirstOrDefault(x => x.Id == f.Id);

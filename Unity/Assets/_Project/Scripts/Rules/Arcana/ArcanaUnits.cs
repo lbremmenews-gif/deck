@@ -9,7 +9,11 @@ namespace Deck.Rules.Arcana
         GrandArcane, Stunned, Weakened, Taunting, Drawn, CardAdded, Exhausted, Discarded, Buffed, Cursed, Seized,
         Downed, Revived, FoeDied, Voice, MonsterTurn, Purged, TurnEnded, Victory, Defeat, Error,
         /// « La Sonde » : la main d'un héros est montrée à toute la table (le texte de l'événement donne les noms des cartes).
-        Probed
+        Probed,
+        /// Début du tour : l'Armure qui tombe (ArmorLost, sans texte) et celle qu'une carte fait garder (ArmorKept, avec la raison).
+        ArmorLost, ArmorKept,
+        /// La Maîtrise d'un style joue (amount : le palier). Texte prêt.
+        Mastery
     }
 
     public sealed class ArcanaEvent
@@ -133,6 +137,11 @@ namespace Deck.Rules.Arcana
         /// Enfermé par l'Index de la Main de Dieu : tours restants (0 = libre). Il ne joue aucune carte et ne reçoit aucun coup.
         public int Jailed;
         public int RobotLimb = -1;
+        /// L'Armure gardée du tour précédent (0 : aucune), et le nom de la carte ou de la relique qui l'a fait garder.
+        public int KeptArmor;
+        public string KeptArmorBy;
+        /// La Maîtrise : le style du héros, son palier (0 à 2), ses cartes de ce style, et si la remise du tour est déjà prise.
+        public string MasteryStyle; public int Mastery; public int StyleCards; public bool MasteryUsed;
         /// Pour l'enquête (public, par combat) : dégâts infligés à la Main pendant qu'un allié était enfermé, tant que la prise tenait.
         public int JailBreak;
 

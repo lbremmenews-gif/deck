@@ -40,8 +40,8 @@ namespace Deck.UI
             public RectTransform rt;
             public TextMeshProUGUI text;
             public CanvasGroup cg;
-            public int n, damage;
-            public float bumpAt, touchedAt;
+            public int n, damage, hero;
+            public float bumpAt, touchedAt, x, top, size;
         }
 
         private static readonly List<Item> Items = new List<Item>();
@@ -216,28 +216,44 @@ namespace Deck.UI
         public static void Stamp(string word, Color color, float size = 120f)
         {
             if (!Ready || string.IsNullOrEmpty(word)) return;
+            // Lisibilité (retour de Loïc du 8 décembre) : le tampon ne couvre plus les cartes ni les intentions des anges. Il claque dans
+            // la bande libre au-dessus d'elles (autour de y 204), en plus petit, et deux tampons ne s'empilent plus : le second attend
+            // que le premier s'efface.
+            float wait = _stampFreeAt - Real;
+            if (wait > 0.02f && Application.isPlaying) { _stampFreeAt += 1.0f; After(wait, () => StampNow(word, color, size)); return; }
+            _stampFreeAt = Real + 1.0f;
+            StampNow(word, color, size);
+        }
+
+        private static float _stampFreeAt;
+        private static readonly float[] StampSlam = { 1.6f, 0.94f, 1.05f, 1f };
+        /// <summary>Pour le test : le dernier tampon posé, son centre (y de scène) et la taille de ses lettres.</summary>
+        public static string DebugStamp = "";
+        public static float DebugStampY, DebugStampSize;
+
+        private static void StampNow(string word, Color color, float size)
+        {
+            if (!Ready) return;
             // Le même mot déjà affiché (trois héros à ×5 dans le même tour) : un seul tampon.
             Transform same = _layer.Find("Tampon " + word);
             if (same != null && same.gameObject.activeSelf) return;
-            int slot = 0;
-            while (slot < Slots.Length - 1 && Slots[slot]) slot++;
-            Slots[slot] = true;
-            float y = 330f + slot * (size * 1.05f);
-            RectTransform rt = Rect("Tampon " + word, _layer, StageW * 0.5f, y, 1600f, size * 1.4f);
-            TextMeshProUGUI t = Label(rt, word, size, color, true);
+            float shown = Mathf.Clamp(size * 0.5f, 42f, 64f);
+            const float y = 204f;
+            DebugStamp = word; DebugStampY = y; DebugStampSize = shown;
+            RectTransform rt = Rect("Tampon " + word, _layer, StageW * 0.5f, y, 1600f, shown * 1.4f);
+            TextMeshProUGUI t = Label(rt, word, shown, color, true);
             t.characterSpacing = 6f;
             t.outlineWidth = 0.2f;
             t.outlineColor = UiKit.Ink;
-            float rot = (Hash(Real * 91.7f) - 0.5f) * 9f;
-            Item it = Add(rt, 1.25f, (i, s) =>
+            float rot = (Hash(Real * 91.7f) - 0.5f) * 4f;
+            Add(rt, 1.25f, (i, s) =>
             {
                 int frame = Mathf.Max(0, Mathf.FloorToInt(s * 12f));
-                float sc = frame < Slam.Length ? Slam[frame] : 1f;
+                float sc = frame < StampSlam.Length ? StampSlam[frame] : 1f;
                 i.rt.localScale = new Vector3(sc, sc, 1f);
                 i.rt.localEulerAngles = new Vector3(0f, 0f, rot);
                 i.cg.alpha = 1f - Mathf.Clamp01((Step(s) - 0.95f) / 0.3f);
             });
-            it.slot = slot;
         }
 
         /// <summary>Un mot tamponné en travers d'une unité (ASSAUT GÉNÉRAL sur l'ange), de biais, qui claque puis s'efface.</summary>
@@ -308,25 +324,59 @@ namespace Deck.UI
             if (!Ready) return;
             if (!Chains.TryGetValue(heroId, out ChainW c) || c.rt == null)
             {
-                RectTransform rt = Rect("Enchaînement " + heroId, _layer, under.x, under.y, 170f, 96f);
+                RectTransform rt = Rect("Enchaînement " + heroId, _layer, under.x, under.y - 48f, 170f, 96f);
+                rt.pivot = new Vector2(0.5f, 1f); // le texte part du haut et grossit vers le bas : il ne remonte jamais sur les états du héros
                 var cg = rt.gameObject.AddComponent<CanvasGroup>();
                 cg.blocksRaycasts = false; cg.interactable = false;
                 TextMeshProUGUI t = Label(rt, "", 40f, UiKit.Ink, true);
+                t.alignment = TextAlignmentOptions.Top;
                 t.lineSpacing = -18f; // « ×N » au-dessus, les dégâts dessous : un compteur par héros, sans chevaucher le voisin
                 if (t.fontSharedMaterial != null) { t.outlineWidth = 0.2f; t.outlineColor = UiKit.Cream; } // en ligne, la police peut ne pas avoir encore son matériau
                 c = new ChainW { rt = rt, text = t, cg = cg };
                 Chains[heroId] = c;
             }
-            c.rt.anchoredPosition = new Vector2(under.x, -under.y);
+            c.hero = heroId; c.x = under.x; c.top = under.y - 48f;
             if (n >= 0 && n != c.n) { c.n = n; c.bumpAt = Real; }
             if (damage >= 0 && damage != c.damage) { c.damage = damage; if (c.n < 2) c.bumpAt = Real; }
             c.touchedAt = Real;
             Color col = c.n >= 8 ? UiKit.Red : c.n >= 5 ? UiKit.Ochre : UiKit.Ink;
-            float size = c.n >= 8 ? 58f : c.n >= 5 ? 50f : 40f;
+            c.size = c.n >= 8 ? 58f : c.n >= 5 ? 50f : 40f;
             string s = c.n >= 2 ? "×" + c.n : "";
             if (c.damage > 0) s += (s.Length > 0 ? "\n" : "") + "<size=62%>" + c.damage + " dégâts</size>";
-            c.text.text = s; c.text.color = col; c.text.fontSize = size;
+            c.text.text = s; c.text.color = col;
             if (c.text.fontSharedMaterial != null) c.text.outlineColor = c.n >= 5 ? UiKit.Ink : UiKit.Cream;
+            FitChain(c);
+        }
+
+        // La place du compteur de chaque héros, dite par l'écran de combat : x, haut et bas (y de scène).
+        private static readonly Dictionary<int, Vector3> ChainSlots = new Dictionary<int, Vector3>();
+        /// <summary>Pour le test : le bas estimé (y de scène) du compteur le plus bas, et la plus petite taille de lettres donnée.</summary>
+        public static float DebugChainBottom, DebugChainMinSize = 100f;
+
+        /// <summary>
+        /// La place du compteur d'un héros : juste sous ses états, sans descendre sous « bottom » (l'orbe d'énergie, la main).
+        /// L'écran de combat la redit à chaque affichage ; un compteur déjà posé se range aussitôt.
+        /// </summary>
+        public static void ChainSlot(int heroId, float x, float top, float bottom)
+        {
+            ChainSlots[heroId] = new Vector3(x, top, bottom);
+            if (Chains.TryGetValue(heroId, out ChainW c) && c.rt != null) FitChain(c);
+        }
+
+        public static void ClearChainSlots() => ChainSlots.Clear();
+
+        private static void FitChain(ChainW c)
+        {
+            float x = c.x, top = c.top, bottom = c.top + 400f;
+            if (ChainSlots.TryGetValue(c.hero, out Vector3 slot)) { x = slot.x; top = slot.y; bottom = slot.z; }
+            c.rt.anchoredPosition = new Vector2(x, -top);
+            // hauteur d'encre : « ×N » seul 1,05 fois la taille ; avec la ligne des dégâts 1,6 fois ; les dégâts seuls 0,73 fois
+            float size = c.size > 0f ? c.size : 40f;
+            float k = c.n >= 2 ? (c.damage > 0 ? 1.6f : 1.05f) : (c.damage > 0 ? 0.73f : 0f);
+            float room = bottom - top;
+            if (k > 0f && size * k > room) size = Mathf.Max(18f, room / k);
+            c.text.fontSize = size;
+            if (k > 0f) { DebugChainBottom = Mathf.Max(DebugChainBottom, top + size * k); DebugChainMinSize = Mathf.Min(DebugChainMinSize, size); }
         }
 
         /// <summary>Efface les compteurs (début de tour, tour des anges, fin de combat).</summary>

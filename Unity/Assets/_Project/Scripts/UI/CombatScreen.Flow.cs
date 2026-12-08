@@ -84,11 +84,15 @@ namespace Deck.UI
             SyncSecretTab(f);
             if (_finalRt != null) { DestroyNow(_finalRt.gameObject); _finalRt = null; }
             if (f == null) { UpdateFezTop(v); ClearNotice(); return; }
+            if (!(v.phase == "Combat" && !v.over)) ForgetStates();
             if (v.phase == "Combat" && !v.over)
             {
+                _stateAnimate = animate;
+                DebugStatePills = 0; DebugStateLine = ""; DebugStateBottom = 0f;
                 FlowFoes(f);
                 FlowHeroes(f);
                 UpdateFamiliars(f);
+                HeroStates(f);
                 if (f.combat.final) DrawFinalExtras(v, f);
             }
             DrawFez(v, f, newLines, animate);
@@ -268,28 +272,11 @@ namespace Deck.UI
                         }
                     }
                 }
-                // Marques (Épée, Bâton, Coupe, Denier), force et faiblesse, à la place du compteur d'yeux.
-                UiKit.Clear(uw.status);
-                var states = new List<(string picto, int n, Color tint, string word)>();
-                string[] markWords = { "entaille", "brulure", "aveu", "gage" };
-                for (int k = 0; k < 4 && k < foe.marks.Count; k++) if (foe.marks[k] > 0) states.Add((MarkPictos[k], foe.marks[k], Color.white, markWords[k]));
-                if (foe.force > 0) states.Add(("picto_eclair", foe.force, Color.white, "force"));
-                if (foe.weak > 0) states.Add(("picto_main", foe.weak, new Color(0.75f, 0.75f, 0.8f), "affaibli"));
-                float sx = -(states.Count - 1) * 22f;
-                foreach (var s in states)
-                {
-                    Image im = Img(uw.status, s.picto, "État " + s.picto);
-                    im.color = s.tint;
-                    Local(im.rectTransform, sx, 0, 34, 34);
-                    TipOnWord(im.rectTransform, s.word);
-                    TextMeshProUGUI t = Txt(im.transform, s.n.ToString(), 16, UiKit.Ink, true);
-                    Local(t.rectTransform, 14, 10, 24, 20);
-                    t.outlineWidth = 0.25f; t.outlineColor = UiKit.Cream;
-                    sx += 44f;
-                }
-                AssaultRow(uw, foe, f);
-                HandPose(uw, foe);
-                // Sa règle propre : le nom en petit titre, l'état à côté ; la phrase s'ouvre en bulle au survol. Lié à un héros : son nom dessous.
+                // Sous la barre de vie : d'abord sa règle propre (le nom en petit titre, l'état à côté ; la phrase s'ouvre en bulle au
+                // survol ; lié à un héros : son nom dessous), puis ses états en pastilles (CombatScreen.States.cs).
+                // Les quatre ronds de l'Assaut général et « manque : … » ne sont plus dessinés : la règle est retirée.
+                float foeBarY = uw.h * 0.5f + 26f, ruleH = 0f;
+                DestroyChildren(uw.root, "Assaut général");
                 DestroyChildren(uw.root, "Règle de l'ange");
                 if (foe.alive && (!string.IsNullOrEmpty(foe.ruleName) || foe.bound >= 0))
                 {
@@ -310,9 +297,15 @@ namespace Deck.UI
                     rl.textWrappingMode = TextWrappingModes.Normal;
                     rl.outlineWidth = 0.2f; rl.outlineColor = UiKit.Cream;
                     bool alone = f.combat.foes.Count(x => x.alive) == 1;
-                    Local(rl.rectTransform, 0, uw.h * 0.5f + 26f + 122f, uw.w + (alone && longState ? 180f : 60f), 44f);
+                    int ruleLines = 1 + line.Count(ch => ch == '\n');
+                    ruleH = ruleLines * 19f + 3f;
+                    float ruleBox = Mathf.Max(44f, ruleH);
+                    // le haut du texte à 14 px sous le milieu de la barre (la barre fait 20 de haut)
+                    Local(rl.rectTransform, 0, foeBarY + 14f + ruleBox * 0.5f, uw.w + (alone && longState ? 180f : 60f), ruleBox);
                     if (!string.IsNullOrEmpty(foe.rule)) TipOnText(rl.rectTransform, foe.ruleName, foe.rule);
                 }
+                FoeStates(uw, foe, foeBarY + 14f + ruleH + (ruleH > 0f ? 3f : 2f));
+                HandPose(uw, foe);
                 if (foe.playedBySomeone && f.combat.bossPlayer >= 0)
                     uw.nameT.text = Caps(foe.name) + "\n<size=12>TENU PAR " + Caps(SeatName(f.combat.bossPlayer)) + "</size>";
             }

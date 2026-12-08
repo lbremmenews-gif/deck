@@ -1,0 +1,93 @@
+// Pastilles d'état lisibles (retour de Loïc, 8 décembre : « on ne voit pas bien les débuffs »).
+// Un picto par état (128 x 128) et deux fonds de pastille (malus, bonus), dans le trait du jeu.
+//   node etats.js <dossier>          exporte les PNG (fond transparent) pour Unity/Assets/_Project/Art/UI
+//   node etats.js <dossier> planche  ajoute planche_etats.png : les pastilles à leur taille d'écran, pour juger la lisibilité
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+(async () => {
+  const out = process.argv[2]; fs.mkdirSync(out, { recursive: true });
+  const b = await chromium.launch(); const p = await b.newPage();
+  p.on('pageerror', e => console.log('ERR', e.message));
+  await p.setContent('<html><body></body></html>');
+  await p.addScriptTag({ path: path.resolve(__dirname, 'cards.js') }); await p.addScriptTag({ path: path.resolve(__dirname, 'ui.js') });
+  const files = await p.evaluate((sheet) => {
+    const K = window.inkKit, U = window.inkUI, res = {};
+    const { CREAM, RED, BLUE, YELLOW, GREEN, INK } = K;
+    const PALE_RED = '#f4cdbd', PALE_GREEN = '#d6e6c9', GREY = '#9aa3ad';
+    // ---------- les pictos, dessinés dans une boîte de ±50 ----------
+    const G = {
+      // Entaille (Crapaud) : une plaie rouge recousue de trois points
+      entaille: (c, r) => { K.grp(c, 0, 0, -0.6, 0, 0, 1, 1, () => { K.shape(c, r, [[-44, 0], [-10, -12], [44, 0], [-10, 12]], RED, 6); for (let i = -1; i <= 1; i++) K.line(c, r, [[i * 22, -24], [i * 22, 24]], 5, INK, 1); }); },
+      // Brûlure (Serpent) : une flamme
+      brulure: (c, r) => { K.shape(c, r, [[2, -48], [22, -10], [32, 18], [16, 44], [-16, 44], [-32, 18], [-14, -4], [-6, -24]], RED, 6); K.shape(c, r, [[0, -8], [12, 14], [10, 32], [-10, 32], [-14, 16]], YELLOW, 4); },
+      // Aveu (Hibou) : une bulle de parole avec trois points
+      aveu: (c, r) => { K.shape(c, r, [[-44, -34], [44, -34], [44, 16], [0, 16], [-22, 44], [-18, 16], [-44, 16]], CREAM, 6); for (let i = -1; i <= 1; i++) K.blob(c, r, i * 22, -9, 6.5, 6.5, INK, 0); },
+      // Gage (Rat) : une pièce avec son étiquette de mise en gage
+      gage: (c, r) => { K.blob(c, r, -6, 4, 36, 36, YELLOW, 6); K.blob(c, r, -6, 4, 20, 20, null, 4); K.line(c, r, [[20, -22], [40, -44]], 4, INK, 1); K.shape(c, r, [[30, -50], [50, -46], [46, -26], [28, -32]], RED, 4); },
+      // Force : un poing rouge levé
+      force: (c, r) => { K.shape(c, r, [[-16, 46], [-16, 4], [16, 4], [16, 46]], RED, 6); K.shape(c, r, [[-30, 8], [-30, -34], [-14, -40], [-12, -44], [4, -46], [6, -42], [20, -42], [30, -34], [30, 8]], RED, 6); K.line(c, r, [[-12, -38], [-12, -14]], 4, INK, 1); K.line(c, r, [[5, -40], [5, -14]], 4, INK, 1); K.line(c, r, [[-30, -10], [20, -10]], 4, INK, 1); },
+      // Affaibli : une épée cassée en deux
+      affaibli: (c, r) => { K.grp(c, 0, 0, 0.5, 0, 0, 1, 1, () => { K.shape(c, r, [[-8, 14], [-8, -8], [0, -2], [8, -10], [8, 14]], GREY, 5); K.shape(c, r, [[-26, 14], [26, 14], [26, 23], [-26, 23]], YELLOW, 5); K.shape(c, r, [[-5, 23], [5, 23], [5, 44], [-5, 44]], GREY, 4); }); K.grp(c, 14, -30, 1.25, 0, 0, 1, 1, () => K.shape(c, r, [[-7, 16], [0, 22], [7, 14], [6, -14], [0, -26], [-6, -14]], GREY, 5)); },
+      // Sonné : trois étoiles qui tournent autour de la tête
+      sonne: (c, r) => { const star = (x, y, k) => { const pts = []; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2, l = (i % 2 ? 9 : 21) * k; pts.push([x + Math.cos(a) * l, y + Math.sin(a) * l]); } K.shape(c, r, pts, YELLOW, 4.5); }; K.line(c, r, [[-40, 18], [-16, 34], [16, 34], [40, 18]], 4, INK, 1); star(-28, -4, 1); star(26, -8, 1.05); star(0, -30, 0.9); },
+      // Tenu (la langue du Crapaud) : une cible, il subit le double
+      expose: (c, r) => { K.blob(c, r, 0, 0, 42, 42, CREAM, 6); K.blob(c, r, 0, 0, 27, 27, RED, 5); K.blob(c, r, 0, 0, 10, 10, CREAM, 4); },
+      // Enfermé : une cage
+      enferme: (c, r) => { K.shape(c, r, [[-36, -30], [36, -30], [36, 42], [-36, 42]], CREAM, 6); for (let i = -1; i <= 1; i++) K.line(c, r, [[i * 18, -30], [i * 18, 42]], 6, INK, 1); K.shape(c, r, [[-12, -30], [-12, -44], [12, -44], [12, -30]], null, 5); },
+      // Provocation : un écu au milieu d'un viseur (il prend les coups)
+      provocation: (c, r) => { K.shape(c, r, [[-34, -38], [34, -38], [34, 4], [0, 44], [-34, 4]], BLUE, 6); K.line(c, r, [[-16, -8], [-2, 8], [20, -20]], 7, CREAM, 1); },
+      // Relais : deux flèches qui se suivent en rond (la prochaine attaque d'un autre est jouée deux fois)
+      relais: (c, r) => { K.shape(c, r, [[-40, -6], [-40, -30], [14, -30], [14, -44], [42, -20], [14, 2], [14, -10], [-20, -10], [-20, -6]], YELLOW, 5); K.shape(c, r, [[40, 8], [40, 32], [-14, 32], [-14, 46], [-42, 22], [-14, 0], [-14, 12], [20, 12], [20, 8]], RED, 5); },
+      // Sapé : deux chevrons rouges vers le bas (ses coups font moins mal)
+      sape: (c, r) => { for (let k = 0; k < 2; k++) K.shape(c, r, [[-34, -36 + k * 36], [0, -8 + k * 36], [34, -36 + k * 36], [34, -18 + k * 36], [0, 12 + k * 36], [-34, -18 + k * 36]], GREY, 5); },
+      // Derrière la Porte : une porte fermée
+      scelle: (c, r) => { K.shape(c, r, [[-28, -42], [28, -42], [28, 44], [-28, 44]], YELLOW, 6); K.shape(c, r, [[-16, -30], [16, -30], [16, -4], [-16, -4]], null, 4); K.shape(c, r, [[-16, 8], [16, 8], [16, 32], [-16, 32]], null, 4); K.blob(c, r, 18, 2, 5, 5, INK, 0); },
+      // Isolé : un mur entre lui et les autres
+      isole: (c, r) => { K.blob(c, r, -30, 6, 13, 13, CREAM, 5); K.shape(c, r, [[-8, -44], [8, -44], [8, 44], [-8, 44]], GREY, 6); K.line(c, r, [[-8, -14], [8, -14]], 3, INK, 0); K.line(c, r, [[-8, 14], [8, 14]], 3, INK, 0); K.blob(c, r, 30, -8, 9, 9, CREAM, 4); K.blob(c, r, 32, 18, 9, 9, CREAM, 4); },
+      // Piquants : une boule hérissée
+      epines: (c, r) => { const pts = []; for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2, l = i % 2 ? 22 : 46; pts.push([Math.cos(a) * l, Math.sin(a) * l]); } K.shape(c, r, pts, GREEN, 5); K.blob(c, r, 0, 0, 12, 12, CREAM, 3); },
+      // Main tenue : une moufle
+      main_tenue: (c, r) => { K.shape(c, r, [[-22, 44], [-22, -10], [-16, -40], [16, -40], [24, -10], [24, 44]], RED, 6); K.shape(c, r, [[24, -4], [42, -18], [46, 2], [24, 20]], RED, 5); K.shape(c, r, [[-26, 28], [28, 28], [28, 46], [-26, 46]], CREAM, 5); },
+      // Bis : « ×2 »
+      bis: (c, r) => { K.blob(c, r, 0, 0, 44, 44, YELLOW, 6); U.text(c, '×2', 0, 4, 50); },
+      // En Ombre : une lune noire
+      ombre: (c, r) => { K.blob(c, r, 0, 0, 42, 42, INK, 4); K.blob(c, r, 16, -8, 30, 30, CREAM, 0); },
+      // Maîtrise : une médaille à ruban
+      maitrise: (c, r) => { K.shape(c, r, [[-22, -46], [-4, -46], [6, -12], [-10, -6]], BLUE, 5); K.shape(c, r, [[22, -46], [4, -46], [-6, -12], [10, -6]], RED, 5); K.blob(c, r, 0, 14, 30, 30, YELLOW, 6); K.blob(c, r, 0, 14, 14, 14, CREAM, 4); },
+    };
+    const mk = (name, w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); fn(x); res[name] = c.toDataURL('image/png'); };
+    const glyph = (x, name, cx, cy, k, seed) => U.at(x, cx, cy, k, () => G[name](x, K.rnd(seed || 7)));
+    Object.keys(G).forEach(g => mk('etat_' + g, 128, 128, x => glyph(x, g, 64, 64, 1.05, 7)));
+    // ---------- les fonds de pastille (184 x 92 : posés à 92 x 46 à l'écran) ----------
+    const pill = (x, fill, edge, seed) => {
+      const r = K.rnd(seed);
+      K.shape(x, r, [[18, 8], [166, 8], [178, 22], [178, 70], [166, 84], [18, 84], [6, 70], [6, 22]], fill, 7);
+      // un liseré de couleur juste sous le trait d'encre : rouge = malus, bleu = bonus, lisible même sans regarder le picto
+      K.line(x, r, [[20, 77], [164, 77]], 6, edge, 1);
+    };
+    mk('etat_fond_malus', 184, 92, x => pill(x, PALE_RED, RED, 311));
+    mk('etat_fond_bonus', 184, 92, x => pill(x, PALE_GREEN, GREEN, 313));
+    if (sheet) {
+      // ---------- planche : les pastilles à leur taille d'écran, sur le papier du jeu ----------
+      const W = 1500, H = 430;
+      mk('planche_etats', W, H, x => {
+        x.fillStyle = '#e9e2cf'; x.fillRect(0, 0, W, H);
+        const draw = (name, n, label, malus, cx, cy, k) => {
+          const w = 92 * k, h = 46 * k;
+          x.save(); x.translate(cx - w / 2, cy - h / 2); x.scale(w / 184, h / 92); pill(x, malus ? PALE_RED : PALE_GREEN, malus ? RED : GREEN, malus ? 311 : 313); x.restore();
+          glyph(x, name, cx - 20 * k, cy - 1 * k, 0.36 * k, 7);
+          x.save(); x.font = 'bold ' + (27 * k) + 'px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 5 * k; x.strokeStyle = '#f1e7cf'; x.strokeText(String(n), cx + 22 * k, cy); x.fillStyle = INK; x.fillText(String(n), cx + 22 * k, cy); x.restore();
+          x.save(); x.font = 'bold ' + (13 * k) + 'px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = malus ? '#a8321f' : '#356a3d'; x.fillText(label.toUpperCase(), cx, cy + 36 * k); x.restore();
+        };
+        const all = [['entaille', 3, 'Entaille', 1], ['brulure', 4, 'Brûlure', 1], ['aveu', 2, 'Aveu', 1], ['gage', 8, 'Gage', 1], ['affaibli', 2, 'Affaibli', 1], ['sonne', 1, 'Sonné', 1], ['expose', 2, 'Tenu', 1], ['sape', 2, 'Sapé', 1], ['relais', 1, 'Relais', 1], ['enferme', 2, 'Enfermé', 1], ['scelle', 1, 'Porte', 1], ['isole', 1, 'Isolé', 1]];
+        const good = [['force', 3, 'Force', 0], ['provocation', 1, 'Provocation', 0], ['epines', 2, 'Piquants', 0], ['main_tenue', 1, 'Main tenue', 0], ['bis', 1, 'Bis', 0], ['ombre', 1, 'En Ombre', 0], ['maitrise', 1, 'Maîtrise', 0]];
+        good.forEach((a, i) => draw(a[0], a[1], a[2], a[3], 80 + i * 122, 360, 1));
+        all.forEach((a, i) => draw(a[0], a[1], a[2], a[3], 80 + i * 122, 70, 1));
+        all.forEach((a, i) => draw(a[0], a[1], a[2], a[3], 110 + i * 122, 260, 2 * 0.62 + (i < 0 ? 0 : 0)));
+      });
+    }
+    return res;
+  }, process.argv[3] === 'planche').catch(e => { console.log('ERR', e.message); return {}; });
+  for (const k of Object.keys(files)) fs.writeFileSync(path.join(out, k + '.png'), Buffer.from(files[k].split(',')[1], 'base64'));
+  console.log(Object.keys(files).length + ' images');
+  await b.close();
+})();

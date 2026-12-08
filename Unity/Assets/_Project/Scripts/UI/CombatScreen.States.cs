@@ -1,0 +1,317 @@
+using System.Collections.Generic;
+using System.Linq;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using F = Deck.Rules.Flow;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// Les états en clair (demande de Loïc du 8 décembre : « on ne voit pas bien les debuf, il faut que le jeu soit plus lisible »).
+    /// Sous chaque ange et chaque héros, une rangée de pastilles : fond rouge pâle pour un malus, vert pâle pour un bonus (pour celui qui
+    /// le porte), un picto propre à l'état (Art/UI/etat_<id>.png), son chiffre en gros, et son nom écrit dessous. Au survol : la phrase
+    /// des règles, avec les chiffres du moment (FoeV.statuses / HeroV.statuses, déjà rangés malus d'abord).
+    /// Quand un état arrive ou grossit, sa pastille saute et un mot s'écrit sur la carte (« +2 BRÛLURE »).
+    /// La mise en place est calculée pour que rien ne se chevauche : une rangée avec les noms si elle tient dans la largeur, sinon deux
+    /// rangées, sinon des pastilles sans nom (le nom reste dans la bulle).
+    /// Les quatre ronds de l'Assaut général et « manque : … » ne sont plus dessinés : la règle est retirée.
+    /// </summary>
+    public sealed partial class CombatScreen
+    {
+        /// <summary>Pour le test : pastilles dessinées au dernier affichage, leur liste, le bas de la plus basse (y de scène), les mots écrits.</summary>
+        public int DebugStatePills;
+        public string DebugStateLine = "";
+        public float DebugStateBottom;
+        public int DebugStateWords;
+        public string DebugLastStateWord = "";
+        public float DebugStateWordAt = -10f;
+        /// <summary>Pour le test : le centre (en scène) de la première pastille d'un ange, pour la survoler.</summary>
+        public Vector2 DebugPillPos;
+        /// <summary>Pour le test : n états factices sur chaque ange et chaque héros (mise en place avec 3, 6, 10 états).</summary>
+        public int DebugStateStress;
+        private static readonly string[] StressFoe = { "sonne", "affaibli", "entaille", "brulure", "aveu", "gage", "expose", "relais", "sape", "force" };
+        private static readonly string[] StressHero = { "enferme", "scelle", "isole", "force", "epines", "provocation", "protege", "main_tenue", "brulure_coups", "bis", "ombre", "armure_gardee", "maitrise", "energie", "pioche" };
+
+        private List<F.StatusV> Stress(List<F.StatusV> real, string[] ids)
+        {
+            if (DebugStateStress <= 0) return real;
+            var l = new List<F.StatusV>();
+            for (int i = 0; i < DebugStateStress && i < ids.Length; i++)
+                l.Add(new F.StatusV { id = ids[i], name = char.ToUpperInvariant(ids[i][0]) + ids[i].Substring(1).Replace('_', ' '), amount = i % 3 == 0 ? 0 : i + 1, bad = i * 2 < DebugStateStress, text = "État factice, pour l'essai de mise en place." });
+            return l;
+        }
+        private float _pillFirstX, _pillFirstY;
+
+        private const float PillW = 72f, PillH = 36f, PillGap = 4f, PillNameH = 15f, PillRowGap = 4f;
+        private static readonly Color PillBadInk = UiKit.Hex(0x9c2f1e), PillGoodInk = UiKit.Hex(0x2f5a38);
+
+        private bool _stateAnimate;
+        private readonly Dictionary<int, Dictionary<string, int>> _stateSeen = new Dictionary<int, Dictionary<string, int>>();
+
+        private string StatePicto(string id)
+        {
+            string own = "etat_" + id;
+            if (_art != null && _art.Ui(own) != null) return own;
+            switch (id)
+            {
+                case "energie": return "picto_eclair";
+                case "pioche": return "picto_main";
+                case "protege": case "armure_gardee": return "picto_bouclier";
+                case "brulure_coups": return "etat_brulure";
+                default: return "picto_inconnu";
+            }
+        }
+
+        /// <summary>Le nom court écrit sous la pastille (8 lettres au plus : il tient sous 72 px). Le nom entier est dans la bulle.</summary>
+        private static string StateLabel(F.StatusV s)
+        {
+            switch (s.id)
+            {
+                case "scelle": return "PORTE";
+                case "brulure_coups": return "BRÛLANT";
+                case "armure_gardee": return "GARDÉE";
+                case "main_tenue": return "TENU";
+                case "provocation": return "PROVOQUE";
+                case "pioche": return s.bad ? "MAIN −" : "MAIN +";
+                case "ombre": return "OMBRE";
+                default: return Caps(s.name ?? "");
+            }
+        }
+
+        /// <summary>La place en largeur sous une carte : jusqu'à mi-chemin de la voisine du même camp.</summary>
+        private float StateSlot(UnitW uw)
+        {
+            float gap = 400f;
+            foreach (UnitW o in _unitsById.Values)
+            {
+                if (o == uw || o.root == null || o.dead || o.creature || o.hero != uw.hero) continue;
+                gap = Mathf.Min(gap, Mathf.Abs(o.center.x - uw.center.x));
+            }
+            return Mathf.Clamp(gap - 8f, 110f, uw.hero ? 250f : 320f);
+        }
+
+        /// <summary>
+        /// Pose les pastilles dans holder (vidé), centrées, la première rangée commençant en haut de holder. Rend la hauteur prise.
+        /// slotW : largeur disponible ; maxH : hauteur disponible.
+        /// </summary>
+        private float StatePills(RectTransform holder, List<F.StatusV> list, float slotW, float maxH, HashSet<string> grown)
+        {
+            UiKit.Clear(holder);
+            if (list == null || list.Count == 0) return 0f;
+            int n = list.Count;
+            // (rangées, avec les noms, échelle minimale), par ordre de préférence
+            var tries = new (int rows, bool names, float min)[]
+            {
+                (1, true, 0.78f), (2, true, 0.78f), (1, false, 0.6f), (2, false, 0.6f), (3, true, 0.7f), (3, false, 0.45f)
+            };
+            int perRow = n; float scale = 0.45f; bool names = false; int rowsUsed = 1;
+            bool found = false;
+            foreach (var t in tries)
+            {
+                if (t.rows > n) continue;
+                int pr = Mathf.CeilToInt(n / (float)t.rows);
+                int rows = Mathf.CeilToInt(n / (float)pr);
+                float need = pr * PillW + (pr - 1) * PillGap;
+                float rowH0 = PillH + (t.names ? PillNameH : 0f);
+                float sc = Mathf.Min(1f, Mathf.Min(slotW / need, (maxH - (rows - 1) * PillRowGap) / (rows * rowH0)));
+                if (sc < t.min) continue;
+                perRow = pr; scale = sc; names = t.names; rowsUsed = rows; found = true;
+                break;
+            }
+            if (!found)
+            {
+                // trop d'états pour la place : trois rangées sans nom, aussi petites qu'il le faut
+                perRow = Mathf.CeilToInt(n / 3f); rowsUsed = Mathf.CeilToInt(n / (float)perRow); names = false;
+                float need = perRow * PillW + (perRow - 1) * PillGap;
+                scale = Mathf.Clamp(Mathf.Min(slotW / need, (maxH - (rowsUsed - 1) * PillRowGap) / (rowsUsed * PillH)), 0.3f, 1f);
+            }
+            float pw = PillW * scale, ph = PillH * scale, gap = PillGap * Mathf.Max(0.5f, scale);
+            float rowH = ph + (names ? PillNameH * scale : 0f);
+            for (int i = 0; i < n; i++)
+            {
+                F.StatusV s = list[i];
+                int row = i / perRow, col = i % perRow;
+                int inRow = Mathf.Min(perRow, n - row * perRow);
+                float x = (col - (inRow - 1) * 0.5f) * (pw + gap);
+                float y = row * (rowH + PillRowGap) + ph * 0.5f;
+                RectTransform cell = UiKit.Rect("État " + s.id, holder);
+                Local(cell, x, y, pw, ph);
+                if (i == 0) { _pillFirstX = x; _pillFirstY = y; }
+                Image bg = Img(cell, s.bad ? "etat_fond_malus" : "etat_fond_bonus", "Fond");
+                if (bg.sprite == null) bg.color = s.bad ? new Color(0.96f, 0.80f, 0.74f, 1f) : new Color(0.80f, 0.90f, 0.78f, 1f);
+                UiKit.Stretch(bg.rectTransform);
+                bool num = s.amount > 0;
+                float ps = ph * 0.86f;
+                Image p = Img(cell, StatePicto(s.id), "Picto");
+                Local(p.rectTransform, num ? -pw * 0.5f + ps * 0.5f + 3f * scale : 0f, -1f * scale, ps, ps);
+                if (num)
+                {
+                    TextMeshProUGUI t = Txt(cell, s.amount.ToString(), 25f * scale, UiKit.Ink, true, TextAlignmentOptions.Center);
+                    Local(t.rectTransform, ps * 0.5f, -1.5f * scale, pw - ps - 6f * scale, ph);
+                    t.enableAutoSizing = true; t.fontSizeMin = 8f; t.fontSizeMax = 25f * scale;
+                    t.textWrappingMode = TextWrappingModes.NoWrap;
+                    t.raycastTarget = false;
+                }
+                if (names)
+                {
+                    TextMeshProUGUI nm = Txt(cell, StateLabel(s), 12f * scale, s.bad ? PillBadInk : PillGoodInk, true, TextAlignmentOptions.Center, 1);
+                    Local(nm.rectTransform, 0f, ph * 0.5f + PillNameH * scale * 0.5f, pw + gap, PillNameH * scale);
+                    nm.enableAutoSizing = true; nm.fontSizeMin = 6f; nm.fontSizeMax = 12f * scale;
+                    nm.textWrappingMode = TextWrappingModes.NoWrap;
+                    nm.outlineWidth = 0.2f; nm.outlineColor = UiKit.Cream;
+                    nm.raycastTarget = false;
+                }
+                TipOnText(cell, s.name + (num ? " " + s.amount : ""), s.text);
+                if (grown != null && grown.Contains(s.id))
+                {
+                    // la pastille qui arrive ou grossit saute (l'effet tient tant que la pastille existe : elle est refaite à chaque affichage)
+                    RectTransform crt = cell;
+                    var fx = new Fx { rt = crt, t0 = Now, life = 1e6f };
+                    fx.tick = (ff, k) =>
+                    {
+                        if (crt == null) return;
+                        float u = Mathf.Clamp01(k / 0.3f);
+                        float sc2 = 1f + 0.5f * (1f - u) * (1f - u);
+                        crt.localScale = new Vector3(sc2, sc2, 1f);
+                    };
+                    _fxList.Add(fx);
+                }
+                DebugStatePills++;
+            }
+            return rowsUsed * rowH + (rowsUsed - 1) * PillRowGap;
+        }
+
+        /// <summary>Compare les états d'une unité à ceux du dernier affichage : ceux qui arrivent ou grossissent s'écrivent sur sa carte.</summary>
+        private HashSet<string> StateChanges(UnitW uw, List<F.StatusV> list)
+        {
+            var now = new Dictionary<string, int>();
+            if (list != null) foreach (F.StatusV s in list) now[s.id] = s.amount;
+            HashSet<string> grown = null;
+            if (_stateAnimate && list != null && _stateSeen.TryGetValue(uw.id, out Dictionary<string, int> before))
+            {
+                int rank = 0;
+                foreach (F.StatusV s in list)
+                {
+                    bool had = before.TryGetValue(s.id, out int old);
+                    if (had && s.amount <= old) continue;
+                    if (grown == null) grown = new HashSet<string>();
+                    grown.Add(s.id);
+                    int diff = had ? s.amount - old : s.amount;
+                    StateWord(uw, (diff > 0 ? "+" + diff + " " : "") + StateLabel(s), s.bad, StatePicto(s.id), rank++);
+                }
+            }
+            _stateSeen[uw.id] = now;
+            return grown;
+        }
+
+        /// <summary>Le mot de l'état, sur un papier au bas de la carte, juste au-dessus de sa pastille : il claque, tient une seconde, s'efface.</summary>
+        private void StateWord(UnitW target, string word, bool bad, string picto, int rank)
+        {
+            int uid = target.id;
+            float at = Mathf.Clamp(_lastHitAt, Now + 0.05f, Now + 1.4f) + rank * 0.2f;
+            DebugStateWords++; DebugLastStateWord = word; DebugStateWordAt = at;
+            At(at, () =>
+            {
+                if (!_unitsById.TryGetValue(uid, out UnitW uw) || uw.root == null) return;
+                RectTransform rt = UiKit.Rect("Mot d'état " + word, _fx);
+                float wPx = Mathf.Clamp(70f + word.Length * 17f, 150f, 330f);
+                Vector2 c = uw.center + new Vector2(0f, uw.h * 0.5f - 46f - rank * 48f);
+                Place(rt, c.x, c.y, wPx, 42f);
+                Image paper = Img(rt, "__aucun", "Papier"); paper.sprite = null; paper.color = UiKit.Cream; paper.raycastTarget = false;
+                UiKit.Stretch(paper.rectTransform);
+                Image rim = Img(rt, "__aucun", "Trait"); rim.sprite = null; rim.color = bad ? UiKit.Red : UiKit.Green; rim.raycastTarget = false;
+                Local(rim.rectTransform, 0, 19f, wPx, 4f);
+                Image p = Img(rt, picto, "Picto");
+                Local(p.rectTransform, -wPx * 0.5f + 24f, -1f, 34f, 34f);
+                TextMeshProUGUI t = Txt(rt, word, 27, bad ? PillBadInk : PillGoodInk, true, TextAlignmentOptions.Center, 2);
+                Local(t.rectTransform, 20f, -2f, wPx - 56f, 38f);
+                t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 27;
+                t.textWrappingMode = TextWrappingModes.NoWrap;
+                t.raycastTarget = false;
+                var cg = rt.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false; cg.interactable = false;
+                var fx = new Fx { rt = rt, t0 = Now, life = 1.5f };
+                fx.tick = (ff, k) =>
+                {
+                    if (rt == null) return;
+                    cg.alpha = k < 0.1f ? k / 0.1f : k > 1.1f ? Mathf.Clamp01(1f - (k - 1.1f) / 0.35f) : 1f;
+                    float s = k < 0.12f ? 1.3f - 0.3f * (k / 0.12f) : 1f;
+                    rt.localScale = new Vector3(s, s, 1f);
+                    rt.anchoredPosition = new Vector2(c.x, -(c.y - Step(Mathf.Min(k, 1f)) * 14f));
+                };
+                _fxList.Add(fx);
+            });
+        }
+
+        /// <summary>Hors combat : on oublie les états vus (les numéros des unités resservent au combat suivant).</summary>
+        private void ForgetStates()
+        {
+            _stateSeen.Clear();
+            Juice.ClearChainSlots();
+        }
+
+        private void StateDebug(string who, int id, List<F.StatusV> list, float bottom)
+        {
+            if (list == null || list.Count == 0) return;
+            DebugStateLine += (DebugStateLine.Length > 0 ? " | " : "") + who + " " + id + " : " + string.Join(", ", list.Select(s => StateLabel(s) + (s.amount > 0 ? " " + s.amount : "")));
+            DebugStateBottom = Mathf.Max(DebugStateBottom, bottom);
+        }
+
+        /// <summary>Les états d'un ange, sous sa règle. top : y (depuis le centre de la carte) où commence la première rangée.</summary>
+        private void FoeStates(UnitW uw, F.FoeV foe, float top)
+        {
+            List<F.StatusV> list = foe.alive ? Stress(foe.statuses, StressFoe) : null;
+            float slot = StateSlot(uw);
+            // le bouton de fin du tour (y 852) est sous l'ange le plus à droite ; ailleurs, la main commence vers y 925
+            float limit = uw.center.x + slot * 0.5f > 1590f ? 846f : 905f;
+            float maxH = Mathf.Max(PillH * 0.5f, limit - (uw.center.y + top));
+            HashSet<string> grown = StateChanges(uw, list);
+            Local(uw.status, 0, top, slot, 2f);
+            float used = StatePills(uw.status, list, slot, maxH, grown);
+            if (list != null && list.Count > 0 && DebugStateLine.Length == 0) DebugPillPos = new Vector2(uw.center.x + _pillFirstX, uw.center.y + top + _pillFirstY);
+            StateDebug("ange", foe.id, list, uw.center.y + top + used);
+        }
+
+        /// <summary>
+        /// Les états de chaque héros, sous sa barre de vie (sous les étiquettes de son familier s'il en a un). Le compteur « ×N / dégâts »
+        /// du tour se range juste dessous : Juice reçoit sa place. À appeler après UpdateFamiliars.
+        /// </summary>
+        private void HeroStates(F.FlowView f)
+        {
+            if (f == null || f.combat == null) return;
+            foreach (F.HeroV h in f.combat.heroes)
+            {
+                if (!_unitsById.TryGetValue(h.id, out UnitW uw) || uw.root == null || uw.status == null) continue;
+                float barY = uw.h * 0.5f + 26f;
+                float top = barY + 16f;
+                if (h.hasFamiliar && h.familiar != null && !string.IsNullOrEmpty(h.familiar.id))
+                {
+                    // les étiquettes du familier (sa barre de vie et sa morsure) descendent jusque-là : voir FamiliarLabels et TickFamiliar
+                    float famSize = uw.h * 0.4f / 0.86f * (uw.mine ? 1f : 0.8f);
+                    top = uw.h * 0.5f + famSize * 0.117f + 64f;
+                }
+                float slot = StateSlot(uw);
+                // sous le héros le plus à gauche : l'orbe d'énergie (son haut à y 864) ; ailleurs, la main (vers y 925)
+                float floor = uw.center.x - slot * 0.5f < 230f ? 860f : 915f;
+                if (!h.alive)
+                {
+                    // à terre : le crâne posé par UpdateUnit reste seul, à sa place d'origine sous la barre
+                    _stateSeen.Remove(h.id);
+                    Local(uw.status, 0, barY + 34f, uw.w, 30f);
+                    Juice.ChainSlot(h.id, uw.center.x, uw.center.y + top, floor);
+                    continue;
+                }
+                List<F.StatusV> list = Stress(h.statuses, StressHero);
+                int n = list != null ? list.Count : 0;
+                // une rangée avec les noms ; si le compteur du tour n'a plus 50 px dessous, les noms sautent (ils restent dans la bulle)
+                float maxH = PillH + PillNameH;
+                if (uw.center.y + top + maxH + 4f + 50f > floor) maxH = PillH;
+                HashSet<string> grown = StateChanges(uw, list);
+                Local(uw.status, 0, top, slot, 2f);
+                float used = StatePills(uw.status, list, slot, maxH, grown);
+                StateDebug("héros", h.id, list, uw.center.y + top + used);
+                Juice.ChainSlot(h.id, uw.center.x, uw.center.y + top + (n > 0 ? used + 4f : 0f), floor);
+            }
+        }
+    }
+}

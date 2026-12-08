@@ -28,6 +28,8 @@ namespace Deck.Rules.Arcana
         public readonly List<int> LouchePlayedBy = new List<int>();
         /// Achats du possédé pour ce combat : à régler AVANT Start.
         public int FoeHpBonusPercent;
+        /// L'Éveil (grande carte) : s'ils sont au-dessus de 0, ces deux chiffres remplacent ceux de la rencontre.
+        public int AwakeHpPercent, AwakeDamagePercent;
         /// Le Pari tenu par la table : anges plus solides et plus forts pour ce combat. Annoncé à tous.
         public int WagerHpPercent;
         public int WagerDamagePercent;
@@ -56,6 +58,8 @@ namespace Deck.Rules.Arcana
             h.Voices = l.Possessed ? Math.Max(0, B.VoiceCharges + l.VoiceDelta) : 0;
             h.EnergyNext = l.FirstTurnEnergy + l.Anointed;
             h.Deck.AddRange(l.Deck);
+            StyleProgress sp = ArcanaBag.Progress(Catalog, l);
+            h.MasteryStyle = sp.Style; h.Mastery = sp.Level; h.StyleCards = sp.Count;
             foreach (string r in l.Relics) if (Catalog.Relics.TryGetValue(r, out Relic rel)) h.Relics.Add(rel);
             foreach (string f in l.Fioles) if (Catalog.Fioles.TryGetValue(f, out Fiole fio)) h.Fioles.Add(fio);
             Heroes.Add(h);
@@ -77,7 +81,7 @@ namespace Deck.Rules.Arcana
         {
             int n = Math.Max(1, Math.Min(4, Heroes.Count));
             Foe def = Catalog.Foes[id];
-            int hp = hpOverride > 0 ? hpOverride : Math.Max(1, def.Hp * B.HpByPlayers[n] / 100 * B.FoeHpPercent / 100 * (Encounter?.HpPercent ?? 100) / 100);
+            int hp = hpOverride > 0 ? hpOverride : Math.Max(1, def.Hp * B.HpByPlayers[n] / 100 * B.FoeHpPercent / 100 * (AwakeHpPercent > 0 ? AwakeHpPercent : Encounter?.HpPercent ?? 100) / 100);
             hp = hp * (100 + FoeHpBonusPercent + WagerHpPercent) / 100;
             var f = new FoeUnit { Id = FoeIdBase + Foes.Count, Name = def.Name, Def = def, Hp = hp, MaxHp = hp, Force = FoeForceBonus };
             if (def.Unstoppable) f.Armor = GuardianArmor;
@@ -138,9 +142,17 @@ namespace Deck.Rules.Arcana
             {
                 h.Ended = !h.Alive;
                 if (!h.Alive) continue;
-                if (h.Has(PassiveKind.KeepArmor)) { }
-                else if (h.Has(PassiveKind.KeepArmorHalf)) h.Armor /= 2;
-                else h.Armor = 0;
+                // L'Armure tombe au début du tour, sauf si une carte dit le contraire. Pour que ce ne soit jamais un mystère :
+                // la table lit ce qui est gardé et grâce à quoi (ArmorKept), et l'écran reçoit ce qui tombe (ArmorLost).
+                int armorBefore = h.Armor;
+                PassiveKind keeper = h.Has(PassiveKind.KeepArmor) ? PassiveKind.KeepArmor : h.Has(PassiveKind.KeepArmorHalf) ? PassiveKind.KeepArmorHalf : PassiveKind.None;
+                if (keeper == PassiveKind.KeepArmorHalf) h.Armor /= 2;
+                else if (keeper == PassiveKind.None) h.Armor = 0;
+                h.KeptArmor = h.Armor; h.KeptArmorBy = h.Armor > 0 ? PassiveSource(h, keeper) : null;
+                if (armorBefore > h.Armor) Emit(AEvent.ArmorLost, target: h.Id, amount: armorBefore - h.Armor, vfx: "armure_tombe");
+                if (h.Armor > 0)
+                    Emit(AEvent.ArmorKept, target: h.Id, amount: h.Armor, vfx: "armure_gardee",
+                        text: h.Name + " garde " + h.Armor + " Armure (" + h.KeptArmorBy + (keeper == PassiveKind.KeepArmorHalf ? " : la moitié reste" : " : tout reste") + ").");
                 int kept = h.Has(PassiveKind.KeepEnergy) && Round > 1 ? h.Energy : 0;
                 h.Energy = Math.Max(0, B.Energy + h.EnergyNext + kept);
                 if (h.Has(PassiveKind.LowHpEnergy) && h.Hp * 2 <= h.MaxHp) h.Energy += h.Power(PassiveKind.LowHpEnergy);
@@ -152,6 +164,16 @@ namespace Deck.Rules.Arcana
                 _turnDraw = true;
                 DrawCards(h, Math.Max(0, B.HandSize + h.DrawNext));
                 _turnDraw = false;
+                h.MasteryUsed = false;
+                if (Round == 1 && h.Mastery >= 1)
+                {
+                    // La Maîtrise, premier palier : une carte de son style, prise dans la pioche, vient en plus dans la main.
+                    List<CardInst> mine = h.Draw.Where(c => c.Def.Archetype == h.MasteryStyle && c.Def.Rarity != Rarity.Depart).ToList();
+                    if (mine.Count > 0) { CardInst got = mine[Rng.Next(mine.Count)]; h.Draw.Remove(got); h.Hand.Add(got); }
+                    Emit(AEvent.Mastery, target: h.Id, amount: h.Mastery, vfx: "maitrise",
+                        text: h.Name + " maîtrise « " + Catalog.Styles[h.MasteryStyle].Name + " » (" + h.StyleCards + " cartes) : une carte de ce style vient en plus dans sa main"
+                            + (h.Mastery >= 2 ? ", et la première qu'il joue à chaque tour coûte 1 de moins." : "."));
+                }
                 int tf = h.Power(PassiveKind.TurnForge);
                 if (tf > 0) DoForge(h, tf);
                 h.DrawNext = 0;
@@ -217,7 +239,7 @@ namespace Deck.Rules.Arcana
         private int FoeHit(FoeUnit f, int amount)
         {
             int n = Math.Max(1, Math.Min(4, Heroes.Count));
-            int v = (amount * B.DamageByPlayers[n] / 100 * B.FoeDamagePercent / 100 * (Encounter?.DamagePercent ?? 100) / 100) + f.Force - f.Sap + TraitHitBonus(f);
+            int v = (amount * B.DamageByPlayers[n] / 100 * B.FoeDamagePercent / 100 * (AwakeDamagePercent > 0 ? AwakeDamagePercent : Encounter?.DamagePercent ?? 100) / 100) + f.Force - f.Sap + TraitHitBonus(f);
             if (WagerDamagePercent > 0) v = v * (100 + WagerDamagePercent) / 100;
             if (f.Weak > 0) v = v * (100 - B.WeakPercent) / 100;
             return Math.Max(0, v);
@@ -273,7 +295,7 @@ namespace Deck.Rules.Arcana
         private void EndHeroPhase()
         {
             // Pour l'enquête : qui a fait attendre l'Assaut général ce tour (le seul héros debout à ne pas avoir marqué un ange).
-            if (StandingSuits.Count() > 1)
+            if (B.Assault && StandingSuits.Count() > 1)
                 foreach (int id in AliveFoes.Select(AssaultMissing).Where(m => m.Count == 1).Select(m => m[0]).Distinct().ToList())
                     Hero(id).AssaultHeldUp++;
             foreach (HeroUnit h in AliveHeroes.ToList())
@@ -336,7 +358,17 @@ namespace Deck.Rules.Arcana
 
         // ---------- Jouer une carte ----------
 
+        /// La remise de la Maîtrise (second palier) : la première carte de son style que le héros joue à chaque tour coûte 1 de moins.
+        public bool MasteryApplies(HeroUnit h, CardInst c) =>
+            h.Mastery >= 2 && !h.MasteryUsed && !c.Def.CostX && c.Def.Archetype == h.MasteryStyle && c.Def.Rarity != Rarity.Depart && BaseCost(h, c) > 0;
+
         public int CostOf(HeroUnit h, CardInst c)
+        {
+            int cost = BaseCost(h, c);
+            return MasteryApplies(h, c) ? cost - 1 : cost;
+        }
+
+        private int BaseCost(HeroUnit h, CardInst c)
         {
             if (c.Def.CostX) return h.Energy;
             if (c.Free || (c.Def.Id == "epee" && h.Has(PassiveKind.SwordFree))) return 0;
@@ -386,6 +418,7 @@ namespace Deck.Rules.Arcana
             CardInst c = h.Hand[handIndex];
             CardInst picked = pick >= 0 && pick < h.Hand.Count && pick != handIndex ? h.Hand[pick] : null;
             int cost = CostOf(h, c);
+            if (MasteryApplies(h, c)) h.MasteryUsed = true;
             int x = c.Def.CostX ? h.Energy + (c.Up ? 1 : 0) : 0;
             h.Energy -= cost;
             h.Hand.RemoveAt(handIndex);
@@ -796,9 +829,8 @@ namespace Deck.Rules.Arcana
                 case Op.Signal:
                     if (tf != null && tf.Alive)
                     {
-                        foreach (Suit s in StandingSuits.ToList()) tf.Tagged[(int)s] = true;
-                        Emit(AEvent.MarkApplied, actor: h.Id, target: tf.Id, vfx: "signal", text: "Le Signal : " + tf.Name + " porte la Marque de toute la table.");
-                        CheckArcane(tf);
+                        Emit(AEvent.MarkApplied, actor: h.Id, target: tf.Id, vfx: "signal", text: "Le Signal : " + tf.Name + " reçoit les quatre Marques d'un coup.");
+                        foreach (Suit s in new[] { Suit.Epee, Suit.Baton, Suit.Coupe, Suit.Denier }) if (tf.Alive) AddMark(h, tf, s, Math.Max(1, fx.Amount));
                     }
                     break;
                 case Op.LoseHp:
@@ -1001,6 +1033,7 @@ namespace Deck.Rules.Arcana
             bool[] tags = (bool[])f.Tagged.Clone();
             for (int i = 0; i < 4; i++) { f.Marks[i] = 0; f.Tagged[i] = false; }
             Emit(AEvent.FoeDied, target: f.Id, vfx: "mort", text: f.Name + " tombe.");
+            if (!B.Assault && AliveFoes.Any()) RelicsOnArcane();
             TraitOnFoeDeath(f);
             // Les Présages ne meurent pas avec l'ange : ils sautent sur le voisin le plus marqué.
             // Rien de ce que la table a posé n'est perdu, et le Grand Arcane reste à portée dans les combats à plusieurs anges.
@@ -1018,6 +1051,16 @@ namespace Deck.Rules.Arcana
             EverDowned.Add(h.Id);
             Emit(AEvent.Downed, target: h.Id, vfx: "chute", text: h.Name + " tombe à terre.");
             if (AliveHeroes.Any() && !FreeHeroes.Any()) ReleaseAll("Plus personne ne lui tient tête : la Main lâche {0}.");
+        }
+
+        /// Le nom de ce qui donne ce pouvoir au héros : sa carte de Pouvoir, sinon sa relique, sinon le don de sa classe.
+        private string PassiveSource(HeroUnit h, PassiveKind kind)
+        {
+            ArcanaCard card = Catalog.Cards.Values.FirstOrDefault(c => c.Passive == kind && h.Deck.Any(d => d.Def == c))
+                ?? Catalog.Cards.Values.FirstOrDefault(c => c.Passive == kind);
+            Relic rel = h.Relics.FirstOrDefault(r => r.Effects.Any(e => e.Passive == kind));
+            if (rel != null && (card == null || !h.Deck.Any(d => d.Def == card))) return rel.Name;
+            return card != null ? card.Name : h.Class.InnateName;
         }
 
         public void GainArmor(HeroUnit h, int n, bool fromOwnCard, string vfx = "armure")
@@ -1043,6 +1086,12 @@ namespace Deck.Rules.Arcana
         public void AddMark(HeroUnit h, FoeUnit f, Suit s, int n)
         {
             if (!f.Alive || n <= 0) return;
+            if (!B.Assault && Boss != null && Boss.Unit == f && Boss.ArcaneShields > 0)
+            {
+                Boss.ArcaneShields--;
+                Emit(AEvent.Purged, actor: f.Id, target: f.Id, vfx: "sceau_silence", text: "Le Sceau du Silence avale la Marque (" + SuitName(s) + "). Encore " + Boss.ArcaneShields + ".");
+                return;
+            }
             f.Marks[(int)s] += n;
             f.Tagged[(int)s] = true;
             Emit(AEvent.MarkApplied, actor: h?.Id ?? -1, target: f.Id, amount: n, vfx: "marque_" + s.ToString().ToLowerInvariant(),
@@ -1080,15 +1129,16 @@ namespace Deck.Rules.Arcana
 
         /// Les héros debout qui n'ont pas encore marqué cet ange depuis le dernier Assaut général.
         public List<int> AssaultMissing(FoeUnit f) =>
-            FreeHeroes.Where(h => !f.Tagged[(int)h.Class.Suit]).Select(h => h.Id).ToList();
+            B.Assault ? FreeHeroes.Where(h => !f.Tagged[(int)h.Class.Suit]).Select(h => h.Id).ToList() : new List<int>();
 
         /// La règle, en une phrase, telle qu'il faut l'écrire à l'écran.
-        public string AssaultRule =>
+        public string AssaultRule => !B.Assault ? "" :
             "Assaut général : dès qu'un ange a été marqué par tous les héros debout, il perd " + B.AssaultPercent + " % de ses PV (" + B.AssaultBossPercent
             + " % pour un boss), il est sonné un tour, et chaque héros pioche " + B.AssaultDraw + " carte et gagne " + B.AssaultEnergy + " énergie. Ensuite, il faut le marquer à nouveau.";
 
         private void CheckArcane(FoeUnit f)
         {
+            if (!B.Assault) return;
             List<Suit> suits = StandingSuits.ToList();
             if (suits.Count < 2 || !f.Alive) return;
             if (!suits.All(s => f.Tagged[(int)s])) return;

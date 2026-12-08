@@ -339,7 +339,7 @@ namespace Deck.Rules.Arcana
             foreach (string id in got) l.Deck.Add(new CardInst { Def = Catalog.Cards[id] });
             l.Deck.Add(new CardInst { Def = Catalog.Cards["parasite"] });
             o.Abducted = player; o.RobotLimb = l.RobotLimb; o.Ovni = got;
-            string limb = new[] { "son bras gauche", "son bras droit", "sa jambe gauche", "sa jambe droite" }[l.RobotLimb];
+            string limb = l.ClassId == ArcanaContent.Serpent ? "le bout de sa queue" : new[] { "son bras gauche", "son bras droit", "sa jambe gauche", "sa jambe droite" }[l.RobotLimb];
             o.Lines.Add(l.Name + " revient au matin, posé au milieu du chemin comme un colis. Il lui manque " + limb + " ; à la place, quelque chose en fer-blanc qui bourdonne.");
             o.Lines.Add("Dans son deck : " + string.Join(", ", got.Select(id => "« " + Catalog.Cards[id].Name + " »")) + ", et un « Membre fantôme ».");
         }

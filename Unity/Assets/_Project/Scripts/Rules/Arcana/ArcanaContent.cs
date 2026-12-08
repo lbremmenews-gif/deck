@@ -97,8 +97,8 @@ namespace Deck.Rules.Arcana
             const string K = Crapaud;
             Card(c, K, D, "base", "langue", "Coup de Langue", 1, A, Aim.Enemy, "{0} dégâts. {1} Armure.", Dmg(5), Arm(2));
             Card(c, K, D, "base", "dos_rond", "Dos Rond", 1, P, Aim.None, "{0} Armure.", Arm(6));
-            Card(c, K, D, "entaille", "coup_de_tete", "Coup de Tête", 2, A, Aim.Enemy, "{0} dégâts. {1} Entailles.", Dmg(8), Put(Suit.Epee, 2));
-            Card(c, K, D, "carapace", "ecrasement", "Écrasement", 1, A, Aim.Enemy, "Dégâts égaux à ton Armure.", DmgS(0, Scale.Armor, 1));
+            Card(c, K, C1, "entaille", "coup_de_tete", "Coup de Tête", 2, A, Aim.Enemy, "{0} dégâts. {1} Entailles.", Dmg(8), Put(Suit.Epee, 2));
+            Card(c, K, C1, "carapace", "ecrasement", "Écrasement", 1, A, Aim.Enemy, "Dégâts égaux à ton Armure.", DmgS(0, Scale.Armor, 1));
 
             Card(c, K, C1, "carapace", "vague_de_vase", "Vague de Vase", 1, A, Aim.Enemy, "{0} Armure. {1} dégâts.", Arm(5), Dmg(5));
             Card(c, K, C1, "base", "gifle", "Gifle Palmée", 1, A, Aim.Enemy, "{0} dégâts. Pioche 1.", Dmg(9), Draw(1));
@@ -157,8 +157,8 @@ namespace Deck.Rules.Arcana
             const string K = Rat;
             Card(c, K, D, "base", "pickpocket", "Pickpocket", 1, A, Aim.Enemy, "{0} dégâts, 2 fois.", Dmg(3, 2));
             Card(c, K, D, "base", "esquive", "Esquive", 1, P, Aim.None, "{0} Armure. Pioche 1.", Arm(4), Draw(1));
-            Card(c, K, D, "enchainement", "croche_patte", "Croche-Patte", 0, A, Aim.Enemy, "{0} dégâts. Affaibli 1.", Dmg(3), F(Op.Weak, 1));
-            Card(c, K, D, "gage", "mise_en_gage", "Mise en Gage", 1, P, Aim.Enemy, "{0} Gages.", Put(Suit.Denier, 8));
+            Card(c, K, C1, "enchainement", "croche_patte", "Croche-Patte", 0, A, Aim.Enemy, "{0} dégâts. Affaibli 1.", Dmg(3), F(Op.Weak, 1));
+            Card(c, K, C1, "gage", "mise_en_gage", "Mise en Gage", 1, P, Aim.Enemy, "{0} Gages.", Put(Suit.Denier, 8));
 
             ArcanaCard pb = Card(c, K, C1, "babioles", "poignee", "Poignée de Babioles", 1, P, Aim.None, "Ajoute 3 Babioles à ta main. Mue.", Give("babiole", 3));
             pb.Exhaust = true;
@@ -211,15 +211,16 @@ namespace Deck.Rules.Arcana
         private static void HibouCards(ArcanaCatalog c)
         {
             const string K = Hibou;
-            Card(c, K, D, "veille", "coup_de_bec", "Coup de Bec", 1, A, Aim.Enemy, "Veille. {0} dégâts, +3 par tour passé dans ta main.", DmgS(5, Scale.Kept, 3)).Retain = true;
+            Card(c, K, C1, "veille", "coup_de_bec", "Coup de Bec", 1, A, Aim.Enemy, "Veille. {0} dégâts, +3 par tour passé dans ta main.", DmgS(5, Scale.Kept, 3)).Retain = true;
+            Card(c, K, D, "base", "coup_d_aile", "Coup d'Aile", 1, A, Aim.Enemy, "{0} dégâts.", Dmg(6));
             Card(c, K, D, "base", "aile_repliee", "Aile Repliée", 1, P, Aim.Ally, "Un héros (toi ou un autre) gagne {0} Armure.", Arm(5, Sel.Target));
-            Card(c, K, D, "aveu", "confession", "Confession", 1, A, Aim.Enemy, "{0} dégâts. {1} Aveux.", Dmg(4), Put(Suit.Coupe, 2));
-            Card(c, K, D, "benediction", "benediction", "Bénédiction", 1, P, Aim.Ally, "Veille. Un héros gagne {0} Armure.", Arm(8, Sel.Target)).Retain = true;
+            Card(c, K, C1, "aveu", "confession", "Confession", 1, A, Aim.Enemy, "{0} dégâts. {1} Aveux.", Dmg(4), Put(Suit.Coupe, 2));
+            Card(c, K, C1, "benediction", "benediction", "Bénédiction", 1, P, Aim.Ally, "Veille. Un héros gagne {0} Armure.", Arm(8, Sel.Target)).Retain = true;
 
             // --- Les deux formes : prêtre de Lumière (ses cartes telles qu'écrites), prêtre d'Ombre (l'Armure et les soins de ses cartes
             //     deviennent des dégâts, à +50 %). Il reste dans une forme jusqu'à ce qu'une carte le fasse basculer. ---
-            Card(c, K, D, "formes", "eclipse", "Éclipse", 1, A, Aim.Enemy, "{0} dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %.", Dmg(6), Form(1));
-            Card(c, K, D, "formes", "aube", "Aube", 1, P, Aim.Ally, "Passe en Lumière : chaque héros gagne 2 Armure par carte que tu as jouée en Ombre. Puis un héros gagne {1} Armure.", Form(0), Arm(6, Sel.Target));
+            Card(c, K, C1, "formes", "eclipse", "Éclipse", 1, A, Aim.Enemy, "{0} dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %.", Dmg(6), Form(1));
+            Card(c, K, C1, "formes", "aube", "Aube", 1, P, Aim.Ally, "Passe en Lumière : chaque héros gagne 2 Armure par carte que tu as jouée en Ombre. Puis un héros gagne {1} Armure.", Form(0), Arm(6, Sel.Target));
             Card(c, K, PC, "formes", "clair_obscur", "Clair-Obscur", 1, P, Aim.None, "Change de forme. Pioche 2.", Form(2), Draw(2)).UpCost = true;
             Card(c, K, PC, "formes", "ombre_portee", "Ombre Portée", 1, A, Aim.Enemy, "{0} dégâts. En Ombre : frappe une seconde fois.", Dmg(8), InShadow(Dmg(8)));
             Power(c, K, R, "formes", "penombre", "Pénombre", 1, "La première fois que tu changes de forme à chaque tour : +{p} énergie et pioche 1.", PassiveKind.FormEnergy, 1, true);
@@ -284,10 +285,11 @@ namespace Deck.Rules.Arcana
         private static void SerpentCards(ArcanaCatalog c)
         {
             const string K = Serpent;
-            Card(c, K, D, "base", "crachat", "Crachat", 1, A, Aim.Enemy, "{0} dégâts. {1} Brûlures.", Dmg(4), Put(Suit.Baton, 2));
+            Card(c, K, C1, "brulure", "crachat", "Crachat", 1, A, Aim.Enemy, "{0} dégâts. {1} Brûlures.", Dmg(4), Put(Suit.Baton, 2));
+            Card(c, K, D, "base", "coup_de_croc", "Coup de Croc", 1, A, Aim.Enemy, "{0} dégâts.", Dmg(7));
             Card(c, K, D, "base", "ecailles", "Écailles", 1, P, Aim.None, "{0} Armure. Encore {1} si tu as Mué une carte ce tour.", Arm(5), new Fx { Op = Op.Armor, Amount = 3, Sel = Sel.Self, IfExhausted = true });
-            Card(c, K, D, "brulure", "morsure", "Morsure", 1, A, Aim.Enemy, "{0} dégâts. {1} Brûlures.", Dmg(3), Put(Suit.Baton, 4));
-            Card(c, K, D, "mue", "mue", "Mue", 1, P, Aim.None, "Mue une carte de ta main. Pioche 2.", F(Op.ExhaustPick, 1), Draw(2));
+            Card(c, K, C1, "brulure", "morsure", "Morsure", 1, A, Aim.Enemy, "{0} dégâts. {1} Brûlures.", Dmg(3), Put(Suit.Baton, 4));
+            Card(c, K, C1, "mue", "mue", "Mue", 1, P, Aim.None, "Mue une carte de ta main. Pioche 2.", F(Op.ExhaustPick, 1), Draw(2));
 
             Card(c, K, C1, "brulure", "venin", "Venin", 1, P, Aim.Enemy, "{0} Brûlures.", Put(Suit.Baton, 6));
             Card(c, K, C1, "brulure", "fiole", "Fiole", 2, P, Aim.None, "{0} Brûlures sur un ennemi au hasard, 3 fois.", Put(Suit.Baton, 3, Sel.RandomEnemy, 3));
@@ -339,7 +341,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, L, "brulure", "epidemie", "Épidémie", 2, P, Aim.None, "La Brûlure de TOUS les ennemis se déclenche tout de suite, sans baisser.", F(Op.TriggerBurn));
 
             // --- Les familiers : le Serpent invoque une créature qui mord à la fin de son tour et prend les coups à sa place ---
-            Card(c, K, D, "familier", "oeuf", "L'Œuf", 1, P, Aim.None, "Invoque une Couleuvre : 8 PV, elle mord à la fin de ton tour (3 dégâts, 1 Brûlure) et prend les coups à ta place. Mue.", Summon("couleuvre")).Exhaust = true;
+            Card(c, K, C1, "familier", "oeuf", "L'Œuf", 1, P, Aim.None, "Invoque une Couleuvre : 8 PV, elle mord à la fin de ton tour (3 dégâts, 1 Brûlure) et prend les coups à ta place. Mue.", Summon("couleuvre")).Exhaust = true;
             Card(c, K, C1, "familier", "au_pied", "Au Pied !", 1, A, Aim.Enemy, "Ton familier mord la cible 2 fois. Si tu n'en as pas : invoque une Couleuvre.", Bite(2, "couleuvre"));
             Card(c, K, C1, "familier", "becquee", "La Becquée", 1, P, Aim.None, "Ton familier gagne {0} PV et +2 Morsure pour tout le combat. Si tu n'en as pas : invoque une Couleuvre.", Feed(6, 2, "couleuvre"));
             Card(c, K, C1, "familier", "nid", "Le Nid", 1, P, Aim.None, "Invoque une Couleuvre. Pioche 1.", Summon("couleuvre"), Draw(1));
@@ -384,8 +386,8 @@ namespace Deck.Rules.Arcana
                 "Montre à toute la table la main d'un autre joueur. Pioche 2 cartes. Mue.",
                 new Fx { Op = Op.Probe, NoUp = true }, new Fx { Op = Op.Draw, Amount = 2, Sel = Sel.Self, NoUp = true }).Exhaust = true;
             Card(c, "", Rarity.Rare, "ovni", "signal_ovni", "Le Signal", 1, CardKind.Parade, Aim.Enemy,
-                "Pose sur un ange la Marque de chaque héros debout : l'Assaut général part tout de suite. Mue.",
-                new Fx { Op = Op.Signal, NoUp = true }).Exhaust = true;
+                "Pose sur un ange {0} de chacune des quatre Marques : Entaille, Brûlure, Aveu et Gage. Mue.",
+                new Fx { Op = Op.Signal, Amount = 3 }).Exhaust = true;
             Card(c, "", Rarity.Rare, "ovni", "implant", "Le Membre Neuf", 0, CardKind.Parade, Aim.None,
                 "{0} Armure. Gagne 2 énergie. Un Membre fantôme arrive dans ta main.",
                 Arm(5), new Fx { Op = Op.Energy, Amount = 2, Sel = Sel.Self, NoUp = true }, Give("parasite", 1));
@@ -469,6 +471,8 @@ namespace Deck.Rules.Arcana
                 { "charmeur", "Le serpent joue de la flûte dressé dans un panier ; c'est son familier qui danse." },
             };
             // Les cartes OVNI : le héros enlevé, quel qu'il soit, avec son membre robot en fer-blanc.
+            scenes["coup_d_aile"] = "Le hibou gifle un ange du bout de l'aile, sans même tourner la tête ; trois plumes volent.";
+            scenes["coup_de_croc"] = "Le serpent, détendu comme un ressort, plante un seul croc dans le talon d'un ange.";
             scenes["rayon_laser"] = "Le héros tend son membre robot, qui s'ouvre comme un parapluie ; il en sort un trait droit qui traverse toute l'image et tous les anges dessus.";
             scenes["rayon_tracteur"] = "Un ange flotte à un mètre du sol dans un cône de lumière, les ailes en désordre ; dessous, le héros tient le cône comme une lampe de poche.";
             scenes["sonde"] = "Une petite boule à antennes flotte derrière l'épaule d'un autre héros et regarde ses cartes ; il ne l'a pas vue.";
@@ -490,19 +494,19 @@ namespace Deck.Rules.Arcana
             Make(Crapaud, "Le Crapaud", "crapaud", "VII · Le Chariot", 80, Suit.Epee, "Carapace",
                 "Empile de l'Armure, puis frappe avec. Se met devant ses alliés. Forge une épée qui grossit tout le combat. Ses Entailles font mal à chaque coup de toute l'équipe.",
                 PassiveKind.HealAfterFight, 6, "Sang Épais", "Récupère 6 PV à la fin de chaque combat.",
-                Deck("langue*4", "dos_rond*4", "coup_de_tete", "ecrasement"));
+                Deck("langue*5", "dos_rond*5"));
             Make(Rat, "Le Rat", "rat", "0 · Le Mat", 70, Suit.Denier, "Babioles",
                 "Joue beaucoup de petites cartes à 0, copie les siennes et celles des autres. Ses Gages saisissent l'ennemi quand ils dépassent ses PV.",
                 PassiveKind.TurnBabiole, 1, "Mains Lestes", "Au début de chaque tour, reçoit 1 Babiole (0 énergie, 4 dégâts).",
-                Deck("pickpocket*4", "esquive*4", "croche_patte", "mise_en_gage"));
+                Deck("pickpocket*5", "esquive*5"));
             Make(Hibou, "Le Hibou", "hibou", "V · Le Pape", 72, Suit.Coupe, "Veille",
                 "Deux formes : en Lumière il protège et soigne, en Ombre les mêmes cartes frappent. Garde des cartes en main pour qu'elles grandissent, allume des cierges qui agissent seuls. Ses Aveux protègent ceux qui frappent.",
                 PassiveKind.RevealIntents, 1, "Œil de Nuit", "Voit seul les intentions cachées des monstres. À lui de le dire. Ou pas.",
-                Deck("coup_de_bec*3", "aile_repliee*3", "confession", "benediction", "eclipse", "aube"));
+                Deck("coup_d_aile*5", "aile_repliee*5"));
             Make(Serpent, "Le Serpent", "serpent", "I · Le Bateleur", 66, Suit.Baton, "Mue",
                 "Invoque un familier qui mord à la fin de son tour et prend les coups à sa place. Brûle ses propres cartes et paie de son sang pour aller plus vite. Ses Brûlures rongent à chaque tour.",
                 PassiveKind.DrawOnFirstExhaust, 1, "Sang Froid", "La première carte Muée à chaque tour lui fait piocher 1.",
-                Deck("crachat*3", "ecailles*4", "morsure", "mue", "oeuf"));
+                Deck("coup_de_croc*5", "ecailles*5"));
         }
 
         private static void Mentions(ArcanaCatalog c)
@@ -575,7 +579,7 @@ namespace Deck.Rules.Arcana
             c.Add(new PossessedBuy { Id = "sceau_colere", Name = "Sceau de Colère", Cost = 3, Kind = BuyKind.SceauColere, Seal = true, Text = "Au combat final, Melchisédech commence avec +1 Force." });
             c.Add(new PossessedBuy { Id = "sceau_hate", Name = "Sceau de Hâte", Cost = 3, Kind = BuyKind.SceauHate, Seal = true, Text = "Au combat final, tu pioches 1 carte de plus par tour et tu as 1 énergie de plus au premier tour." });
             c.Add(new PossessedBuy { Id = "sceau_trone", Name = "Sceau du Trône", Cost = 4, Kind = BuyKind.SceauTrone, Seal = true, Text = "Au combat final, Le Greffier se tient à côté de Melchisédech." });
-            c.Add(new PossessedBuy { Id = "sceau_silence", Name = "Sceau du Silence", Cost = 3, Kind = BuyKind.SceauSilence, Seal = true, Text = "Au combat final, le premier Assaut général sur Melchisédech est étouffé." });
+            c.Add(new PossessedBuy { Id = "sceau_silence", Name = "Sceau du Silence", Cost = 3, Kind = BuyKind.SceauSilence, Seal = true, Text = "Au combat final, les 4 premières Marques posées sur Melchisédech ne prennent pas." });
 
             // ----- Les objectifs secrets du possédé (un par combat, +1 Dîme) -----
             c.Add(new Objective { Id = "chute", Name = "La Chute", Kind = ObjectiveKind.Chute, Text = "Qu'un autre que toi tombe à terre pendant ce combat." });
