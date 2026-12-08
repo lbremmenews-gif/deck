@@ -228,45 +228,29 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Assaut_general_quand_tous_les_heros_debout_ont_marque_le_meme_ange()
+        public void Marquer_un_ange_a_quatre_ne_declenche_plus_rien()
         {
+            // L'Assaut général a été retiré le 8 décembre (Loïc : « c'est nul ») : les Marques gardent chacune leur effet, rien de plus.
+            Assert.False(Cat.Balance.Assault);
             ArcanaCombat k = Fight(ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent);
             FoeUnit f = k.Foes[0];
             f.Hp = f.MaxHp = 500;
+            int[] hands = k.Heroes.Select(h => h.Hand.Count).ToArray();
             k.Play(1, Give(k, 1, "mise_en_gage"), f.Id);
             k.Play(2, Give(k, 2, "confession"), f.Id);
             k.Play(3, Give(k, 3, "morsure"), f.Id);
+            k.Play(0, Give(k, 0, "coup_de_tete"), f.Id);
             Assert.Equal(0, k.GrandArcanes);
-            // Ce qui manque est public : on sait qui n'a pas encore marqué.
-            Assert.Equal(new[] { 0 }, k.AssaultMissing(f));
-            int marks = f.Marks.Sum(), hp = f.Hp;
-            int[] hands = k.Heroes.Select(h => h.Hand.Count).ToArray();
-            k.Play(0, Give(k, 0, "coup_de_tete"), f.Id);
-            Assert.Equal(1, k.GrandArcanes);
-            // 20 % des PV de l'ange d'un coup, il est sonné, les Marques posées restent, chacun pioche 1.
-            Assert.True(hp - f.Hp >= 100);
-            Assert.True(f.Stunned);
-            Assert.True(f.Marks.Sum() > marks);
-            Assert.DoesNotContain(true, f.Tagged);
-            for (int i = 1; i < 4; i++) Assert.Equal(hands[i] + 1, k.Hero(i).Hand.Count);
-            // Il faut le marquer à nouveau, tous, pour recommencer.
-            k.Play(0, Give(k, 0, "coup_de_tete"), f.Id);
-            Assert.Equal(1, k.GrandArcanes);
-            Assert.True(k.AssaultMissing(f).Count >= 3);
-        }
-
-        [Fact]
-        public void Un_heros_a_terre_ne_bloque_pas_l_Assaut_general()
-        {
-            ArcanaCombat k = Fight(ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent);
-            FoeUnit f = k.Foes[0];
-            f.Hp = f.MaxHp = 500;
-            k.Hero(2).Hp = 0;
-            k.Play(1, Give(k, 1, "mise_en_gage"), f.Id);
-            k.Play(3, Give(k, 3, "morsure"), f.Id);
-            Assert.Equal(0, k.GrandArcanes);
-            k.Play(0, Give(k, 0, "coup_de_tete"), f.Id);
-            Assert.Equal(1, k.GrandArcanes);
+            Assert.DoesNotContain(k.Log, e => e.Kind == AEvent.GrandArcane);
+            Assert.False(f.Stunned);
+            Assert.True(f.Hp > 500 - 40);
+            Assert.All(f.Marks, n => Assert.True(n > 0));
+            for (int i = 0; i < 4; i++) Assert.Equal(hands[i], k.Hero(i).Hand.Count);
+            // L'écran n'a plus rien à montrer : ni cases cochées, ni « il manque untel », ni règle.
+            FoeView v = k.ViewFor(0).Foes[0];
+            Assert.DoesNotContain(true, v.Tagged);
+            Assert.Empty(v.AssaultMissing);
+            Assert.Equal("", k.AssaultRule);
         }
 
         [Fact]

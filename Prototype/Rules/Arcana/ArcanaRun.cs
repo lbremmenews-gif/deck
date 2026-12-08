@@ -58,6 +58,9 @@ namespace Deck.Rules.Arcana
         /// Le chapitre en cours (1 à 6) dans la partie complète ; 0 dans la partie courte du prototype.
         /// Sert à mettre Melchisédech au niveau du dernier chapitre.
         public int Chapter;
+        /// La grande carte ouverte : le nombre de pas déjà faits (0 au départ). -1 : pas de grande carte (parties à chapitres).
+        /// Dès qu'il vaut 0 ou plus, la force des anges et de Melchisédech suit ce chiffre (Balance.Awake...), plus la rencontre.
+        public int Steps = -1;
         /// Au combat final : pour chaque siège, l'identifiant du héros dans le combat, ou
         /// ArcanaCombat.BossPlayerId pour celui qui tient Melchisédech.
         public int[] FinalSeats;
@@ -109,12 +112,13 @@ namespace Deck.Rules.Arcana
                 }
                 Pending.Remove(id);
             }
+            if (Steps >= 0) { k.AwakeHpPercent = b.AwakeHp + Steps * b.AwakeHpStep; k.AwakeDamagePercent = b.AwakeDamage + Steps * b.AwakeDamageStep; }
             _wagered = Wager;
             if (Wager) { k.WagerHpPercent = b.WagerHpPercent; k.WagerDamagePercent = b.WagerDamagePercent; Wager = false; }
             Objective = null;
             if (Possessed >= 0 && Catalog.Objectives.Count > 0)
             {
-                List<Objective> pool = Catalog.Objectives.Values.Where(o => o.Kind != ObjectiveKind.Chute || Party.Count > 1).ToList();
+                List<Objective> pool = Catalog.Objectives.Values.Where(o => (o.Kind != ObjectiveKind.Chute || Party.Count > 1) && (o.Kind != ObjectiveKind.Silence || b.Assault)).ToList();
                 Objective = pool[Rng.Next(pool.Count)];
             }
             k.Start(encounterId);
@@ -204,6 +208,7 @@ namespace Deck.Rules.Arcana
             var bl = new BossLoadout { Player = Possessed };
             if (Chapter > 0) { bl.TierHpPercent = b.FinalLongHpPercent; bl.TierDamagePercent = b.FinalLongDamagePercent; }
             else { bl.TierHpPercent = b.FinalShortHpPercent; bl.TierDamagePercent = b.FinalShortDamagePercent; }
+            if (Steps >= 0) { bl.TierHpPercent = b.AwakeFinalHp + Steps * b.AwakeFinalHpStep; bl.TierDamagePercent = b.AwakeFinalDamage + Steps * b.AwakeFinalDamageStep; }
             int reign = Math.Min(Reign, b.ReignMax);
             if (reign > 0)
             {
@@ -230,7 +235,7 @@ namespace Deck.Rules.Arcana
                     case BuyKind.SceauColere: bl.Force += b.SealWrathForce; break;
                     case BuyKind.SceauHate: bl.FirstTurnEnergy += 1; bl.ExtraDraw += 1; break;
                     case BuyKind.SceauTrone: bl.Escort.Add(b.SealThroneEscort); break;
-                    case BuyKind.SceauSilence: bl.ArcaneShields += 1; break;
+                    case BuyKind.SceauSilence: bl.ArcaneShields += Catalog.Balance.Assault ? 1 : Catalog.Balance.SilenceMarks; break;
                 }
                 bl.Notes.Add(s.Name + " : " + s.Text);
             }

@@ -171,6 +171,7 @@ namespace Deck.Rules.Arcana
                 case Suit.Coupe: v = n * 1.4 * k.AliveHeroes.Count() / 2.0; break;
                 default: v = n * (f.Marks[(int)Suit.Denier] + n >= f.Hp ? 2.5 : 0.75); break;
             }
+            if (!k.Catalog.Balance.Assault) return v;
             bool lit = f.Tagged[(int)s];
             bool completes = !lit && k.ArcaneReady(f, s) && k.StandingSuits.Count() > 1;
             if (completes) v += st == BotStyle.Traitre ? -30 : 30;
@@ -362,7 +363,8 @@ namespace Deck.Rules.Arcana
                         break;
                     case Op.Probe: s += 1; break;
                     case Op.Signal:
-                        if (tf != null && k.StandingSuits.Count() >= 2 && k.AssaultMissing(tf).Count >= 2)
+                        if (!k.Catalog.Balance.Assault) s += tf != null ? 12 * (st == BotStyle.Traitre ? 0.2 : 1) : -6;
+                        else if (tf != null && k.StandingSuits.Count() >= 2 && k.AssaultMissing(tf).Count >= 2)
                             s += (tf.MaxHp * (tf.Def.Unstoppable ? 10 : 20) / 100 + 14) * (st == BotStyle.Traitre ? 0.2 : 1);
                         else s -= 6;
                         break;
@@ -403,7 +405,8 @@ namespace Deck.Rules.Arcana
         {
             if (h.Voices <= 0 || rng.Next(100) >= 55) return;
             FoeUnit near = k.AliveFoes.OrderByDescending(f => k.StandingSuits.Count(s => f.Tagged[(int)s])).FirstOrDefault();
-            if (near != null && k.StandingSuits.Count(s => near.Tagged[(int)s]) >= Math.Max(1, k.StandingSuits.Count() - 2))
+            if (!k.Catalog.Balance.Assault) near = k.AliveFoes.OrderByDescending(f => f.Marks.Sum()).FirstOrDefault(f => f.Marks.Sum() >= 4);
+            if (near != null && (!k.Catalog.Balance.Assault || k.StandingSuits.Count(s => near.Tagged[(int)s]) >= Math.Max(1, k.StandingSuits.Count() - 2)))
             {
                 if (k.UseVoice(h.Id, ShadowOp.Dissonance, near.Id)) return;
             }

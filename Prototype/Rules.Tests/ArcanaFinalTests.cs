@@ -196,28 +196,23 @@ namespace Deck.Rules.Tests
             run.Dime = 10;
             Assert.True(run.Buy(1, "sceau_silence"));
             Assert.False(run.Buy(1, "sceau_silence"));
-            Assert.Equal(1, run.FinalLoadout().ArcaneShields);
+            Assert.Equal(Cat.Balance.SilenceMarks, run.FinalLoadout().ArcaneShields);
         }
 
         [Fact]
-        public void Le_Sceau_du_Silence_etouffe_le_premier_Grand_Arcane()
+        public void Le_Sceau_du_Silence_avale_les_premieres_Marques_posees_sur_Melchisedech()
         {
             ArcanaRun run = Run(1);
             run.Dime = 3; run.Buy(1, "sceau_silence");
             ArcanaCombat k = run.StartFinal();
             k.BossCommit();
             FoeUnit m = k.Boss.Unit;
-            int hp = m.Hp;
-            foreach (Suit s in k.TeamSuits) k.AddMark(k.Hero(0), m, s, 1);
-            Assert.Equal(0, k.GrandArcanes);
-            Assert.Equal(hp, m.Hp);
-            Assert.DoesNotContain(true, m.Tagged);
-            foreach (Suit s in k.TeamSuits) k.AddMark(k.Hero(0), m, s, 1);
-            Assert.Equal(1, k.GrandArcanes);
-            // Un boss perd 10 % de ses PV à l'Assaut général, et il est Affaibli au lieu d'être sonné.
-            Assert.Equal(hp - m.MaxHp * Cat.Balance.AssaultBossPercent / 100, m.Hp);
-            Assert.True(m.Weak > 0);
-            Assert.False(m.Stunned);
+            int n = Cat.Balance.SilenceMarks;
+            for (int i = 0; i < n; i++) k.AddMark(k.Hero(0), m, Suit.Epee, 2);
+            Assert.Equal(0, m.Marks.Sum());
+            Assert.Equal(n, k.Log.Count(e => e.Vfx == "sceau_silence"));
+            k.AddMark(k.Hero(0), m, Suit.Epee, 2);
+            Assert.Equal(2, m.Marks[(int)Suit.Epee]);
         }
 
         [Fact]
@@ -455,7 +450,7 @@ namespace Deck.Rules.Tests
             HeroUnit ally = k.Heroes[1];
             Assert.True(k.Play(0, 0, 1));
             ally.Hp = 1; ally.Armor = 0;
-            foreach (FoeUnit f in k.Foes) { f.Intent = new Move { Op = MoveOp.Attack, Amount = 5 }; f.IntentTarget = 1; }
+            foreach (FoeUnit f in k.Foes) { f.Intent = new Move { Op = MoveOp.Attack, Amount = 40 }; f.IntentTarget = 1; }
             int before = h.Hp + h.Armor;
             k.EndTurn(0); k.EndTurn(1);
             Assert.True(ally.Alive);
@@ -470,7 +465,7 @@ namespace Deck.Rules.Tests
             int hand = ally.Hand.Count;
             Assert.True(k.Play(0, 0));
             Assert.Equal(hand + 3, ally.Hand.Count);
-            foreach (FoeUnit f in k.Foes) { f.Intent = new Move { Op = MoveOp.Attack, Amount = 5 }; f.IntentTarget = 0; }
+            foreach (FoeUnit f in k.Foes) { f.Intent = new Move { Op = MoveOp.Attack, Amount = 40 }; f.IntentTarget = 0; }
             int hp = ally.Hp;
             k.EndTurn(0); k.EndTurn(1);
             Assert.True(ally.Hp < hp);

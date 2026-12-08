@@ -151,16 +151,16 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void La_morsure_du_familier_marque_pour_l_Assaut_general()
+        public void La_morsure_du_familier_pose_la_Brulure_du_Serpent()
         {
             ArcanaCombat k = Fight(ArcanaContent.Serpent, ArcanaContent.Crapaud);
             FoeUnit f = k.Foes[0];
             f.Hp = 100;
             k.Summon(k.Hero(0), "couleuvre");
-            k.Play(1, Give(k, 1, "langue_collante"), f.Id);
-            Assert.Equal(0, k.GrandArcanes);
+            int burn = f.Marks[(int)Suit.Baton];
             k.FamiliarBite(k.Hero(0), null, 1);
-            Assert.Equal(1, k.GrandArcanes);
+            Assert.True(f.Marks[(int)Suit.Baton] > burn);
+            Assert.Equal(0, k.GrandArcanes);
         }
     }
 }

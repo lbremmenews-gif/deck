@@ -262,7 +262,7 @@ namespace Deck.Rules.Arcana
                     Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
                     DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count,
                     Shadow = h.Shadow, ShadowPlays = h.ShadowPlays, Relics = h.Relics.Select(r => r.Id).ToList(), Fioles = h.Fioles.Select(f => f.Id).ToList(), GuardedBy = h.GuardedBy,
-                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, ShownCover = h.ShownCover, Shown = IsShown(h), Jailed = h.Jailed, JailBreak = h.JailBreak, RobotLimb = h.RobotLimb, KeptArmor = h.KeptArmor, KeptArmorBy = h.KeptArmorBy,
+                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, MasteryStyle = h.MasteryStyle, MasteryName = h.MasteryStyle != null ? Catalog.Styles[h.MasteryStyle].Name : null, StyleCards = h.StyleCards, Mastery = h.Mastery, MasteryReady = h.Mastery >= 2 && !h.MasteryUsed, ShownCover = h.ShownCover, Shown = IsShown(h), Jailed = h.Jailed, JailBreak = h.JailBreak, RobotLimb = h.RobotLimb, KeptArmor = h.KeptArmor, KeptArmorBy = h.KeptArmorBy,
                     Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
                 };
                 if (h.Id == player)
@@ -284,7 +284,7 @@ namespace Deck.Rules.Arcana
             {
                 var fv = new FoeView
                 {
-                    Id = f.Id, Name = f.Name, FoeId = f.Def.Id, Hp = f.Hp, MaxHp = f.MaxHp, Armor = f.Armor, Marks = (int[])f.Marks.Clone(), Tagged = (bool[])f.Tagged.Clone(), AssaultMissing = f.Alive ? AssaultMissing(f) : new List<int>(), Weak = f.Weak, Force = f.Force,
+                    Id = f.Id, Name = f.Name, FoeId = f.Def.Id, Hp = f.Hp, MaxHp = f.MaxHp, Armor = f.Armor, Marks = (int[])f.Marks.Clone(), Tagged = B.Assault ? (bool[])f.Tagged.Clone() : new bool[4], AssaultMissing = f.Alive ? AssaultMissing(f) : new List<int>(), Weak = f.Weak, Force = f.Force,
                     Stunned = f.Stunned, PlayedBySomeone = Boss != null && Boss.Unit == f,
                     RuleName = f.Def.RuleName, Rule = f.Def.Rule, RuleState = TraitState(f), Bound = f.Bound, Finger = Finger(f), Cage = f.Cage,
                     Intent = f.Alive && (!IsHidden(f) || sees) ? IntentText(f) : (f.Alive ? "?" : ""),
@@ -372,6 +372,9 @@ namespace Deck.Rules.Arcana
         /// L'Armure tombe à zéro au début de chaque tour. Si une carte en fait garder (Cuir Épais, Carapace Éternelle) : combien a été gardé ce tour, et grâce à quoi.
         /// À écrire à côté de l'Armure, pour que la table ne croie pas à une erreur.
         public int KeptArmor; public string KeptArmorBy;
+        /// La Maîtrise (publique) : le style du héros (archétype et nom), ses cartes de ce style, son palier (0 à 2),
+        /// et si la remise du tour (palier 2) est encore à prendre.
+        public string MasteryStyle; public string MasteryName; public int StyleCards; public int Mastery; public bool MasteryReady;
         public int Forge; public int Flame; public int CandleSlots; public List<int> Candles = new List<int>(); public List<int> CandleCharges = new List<int>();
         public List<CardView> Hand;
     }

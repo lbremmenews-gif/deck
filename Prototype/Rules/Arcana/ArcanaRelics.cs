@@ -13,7 +13,7 @@ namespace Deck.Rules.Arcana
         StartDraw, StartEnergy,
         /// À chaque tour (ou tous les Every tours).
         TurnArmor, TurnEnergy, TurnDraw, TurnLowHpArmor,
-        /// Quand la table déclenche un Assaut général.
+        /// Quand un ange tombe (avant le 8 décembre au soir : quand la table déclenchait un Assaut général).
         ArcaneArmorAll, ArcaneEnergyAll,
         /// Hors combat.
         MaxHp, HealAfter, Gold, GoldAllies, ExtraOffer,
@@ -104,8 +104,8 @@ namespace Deck.Rules.Arcana
                 "Un chapelet dont on ne trouve pas le bout ; il fait trois fois le tour du cou.", E(RelicKind.TurnEnergy, 1, 3));
             Add(c, "vertebre", "La Vertèbre de Secours", All, false, 6, "Au début de ton tour, si tu es à la moitié de tes PV ou moins : 6 Armure.",
                 "Une vertèbre accrochée derrière une vitre, avec un petit marteau.", E(RelicKind.TurnLowHpArmor, 6));
-            Add(c, "calice", "Le Calice Ébréché", All, false, 6, "Quand la table déclenche un Assaut général : chaque héros gagne 8 Armure.",
-                "Un calice ébréché d'un côté ; quatre pailles dedans.", E(RelicKind.ArcaneArmorAll, 8));
+            Add(c, "calice", "Le Calice Ébréché", All, false, 6, "Quand un ange tombe : chaque héros gagne 6 Armure.",
+                "Un calice ébréché d'un côté ; quatre pailles dedans.", E(RelicKind.ArcaneArmorAll, 6));
             Add(c, "clochette", "La Clochette du Bedeau", All, false, 5, "Au début de chaque combat : le héros le plus blessé gagne 10 Armure.",
                 "Une clochette sans battant ; elle sonne quand même quand quelqu'un a mal.", E(RelicKind.StartArmorWounded, 10));
 
@@ -118,7 +118,7 @@ namespace Deck.Rules.Arcana
                 "Une auréole tordue, redressée à la main, qui ne tient plus qu'avec du fil de fer.", E(RelicKind.StartEcho, 1));
             Add(c, "coeur_en_bocal", "Le Cœur en Bocal", All, true, 8, "+15 PV max. Après chaque combat gagné : récupère 4 PV de plus.",
                 "Un bocal à cornichons ; dedans un cœur bat lentement, étiquette « ne pas secouer ».", E(RelicKind.MaxHp, 15), E(RelicKind.HealAfter, 4));
-            Add(c, "langue_de_feu", "La Langue de Feu", All, true, 9, "Quand la table déclenche un Assaut général : chaque héros gagne 1 énergie.",
+            Add(c, "langue_de_feu", "La Langue de Feu", All, true, 9, "Quand un ange tombe : chaque héros gagne 1 énergie.",
                 "Une petite flamme qui flotte au-dessus d'un bougeoir vide et tire la langue.", E(RelicKind.ArcaneEnergyAll, 1));
 
             // --- Le Crapaud ---

@@ -62,8 +62,37 @@ namespace Deck.Rules.Arcana
         public List<ArcanaCard> Cards = new List<ArcanaCard>();
     }
 
+    /// Où en est un joueur dans son style : combien de cartes gagnées, quel palier de Maîtrise, combien il en faut pour le suivant.
+    public sealed class StyleProgress
+    {
+        /// L'archétype (clé de Catalog.Styles) et son nom à afficher. Null : aucun style encore.
+        public string Style; public string Name;
+        public int Count;
+        /// 0 rien, 1 premier palier (une carte du style en plus au début du combat), 2 second palier (la première du tour coûte 1 de moins).
+        public int Level;
+        /// Le nombre de cartes du prochain palier, 0 s'il n'y en a plus.
+        public int Next;
+    }
+
     public static class ArcanaBag
     {
+        /// Le style dont le joueur a le plus de cartes gagnées (à égalité, celui de son bagage) et son palier de Maîtrise.
+        public static StyleProgress Progress(ArcanaCatalog cat, HeroLoadout l)
+        {
+            Balance b = cat.Balance;
+            var n = new Dictionary<string, int>();
+            foreach (CardInst c in l.Deck)
+                if (c.Def.Rarity != Rarity.Depart && c.Def.Archetype != null && cat.Styles.TryGetValue(c.Def.Archetype, out StyleInfo s) && s.ClassId == l.ClassId)
+                    n[c.Def.Archetype] = (n.TryGetValue(c.Def.Archetype, out int q) ? q : 0) + 1;
+            string best = l.Style != null && cat.Styles.ContainsKey(l.Style) ? l.Style : null;
+            foreach (KeyValuePair<string, int> kv in n.OrderBy(kv => kv.Key, StringComparer.Ordinal))
+                if (best == null || kv.Value > (n.TryGetValue(best, out int cur) ? cur : 0)) best = kv.Key;
+            var p = new StyleProgress { Style = best, Name = best != null ? cat.Styles[best].Name : null, Count = best != null && n.TryGetValue(best, out int got) ? got : 0 };
+            p.Level = p.Count >= b.MasterySecond ? 2 : p.Count >= b.MasteryFirst ? 1 : 0;
+            p.Next = p.Level == 0 ? b.MasteryFirst : p.Level == 1 ? b.MasterySecond : 0;
+            return p;
+        }
+
         public static void Build(ArcanaCatalog c)
         {
             void S(string cls, string id, string name, string text, params string[] pack)
@@ -216,8 +245,11 @@ namespace Deck.Rules.Arcana
         public int PackSize(int tier)
         {
             Balance b = Catalog.Balance;
-            return Chapter > 0 ? b.PackSizeLong[Math.Max(0, Math.Min(b.PackSizeLong.Length - 1, tier))] : b.PackSize;
+            return Steps < 0 && Chapter > 0 ? b.PackSizeLong[Math.Max(0, Math.Min(b.PackSizeLong.Length - 1, tier))] : b.PackSize;
         }
+
+        /// La Maîtrise d'un joueur, pour l'écran des paquets (« La Scie : 3 cartes sur 4 »).
+        public StyleProgress MasteryOf(int player) => ArcanaBag.Progress(Catalog, Party[player]);
 
         public List<CardPack> PackOffers(int player) => PackOffers(player, OfferTier);
 
@@ -234,7 +266,7 @@ namespace Deck.Rules.Arcana
             HeroClass cls = Catalog.Classes[Party[player].ClassId];
             List<ArcanaCard> clean = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => !d.Louche).ToList();
             List<ArcanaCard> louche = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => d.Louche).ToList();
-            int[] odds = RarityOdds(player, tier);
+            int[] odds = RarityOdds(player, tier), oddsMix = RarityOdds(player, Math.Min(2, tier + 1));
             int want = b.RewardOffers + RelicsOf(player).Sum(r => r.Sum(RelicKind.ExtraOffer));
             List<string> styles = Catalog.Styles.Values.Where(s => s.ClassId == cls.Id && clean.Count(d => d.Archetype == s.Id) >= size).Select(s => s.Id).OrderBy(_ => Rng.Next(1000)).ToList();
             if (mine != null && styles.Remove(mine)) styles.Insert(0, mine);
@@ -247,13 +279,14 @@ namespace Deck.Rules.Arcana
                 var pack = new CardPack
                 {
                     Id = theme != null ? "style_" + theme : "pele_mele", Style = theme, Mine = theme != null && theme == mine,
-                    Name = theme != null ? Catalog.Styles[theme].Name : "Pêle-Mêle", Text = theme != null ? Catalog.Styles[theme].Text : "Un peu de tout, sans plan."
+                    Name = theme != null ? Catalog.Styles[theme].Name : "Pêle-Mêle", Text = theme != null ? Catalog.Styles[theme].Text : "Un peu de tout, sans plan, mais des cartes plus rares."
                 };
                 List<ArcanaCard> pool = theme != null ? clean.Where(d => d.Archetype == theme).ToList() : clean;
                 for (int n = 0; n < size; n++)
                 {
-                    int roll = Rng.Next(odds.Sum()), i = 0;
-                    while (i < odds.Length - 1 && roll >= odds[i]) { roll -= odds[i]; i++; }
+                    int[] o = theme != null ? odds : oddsMix;
+                    int roll = Rng.Next(o.Sum()), i = 0;
+                    while (i < o.Length - 1 && roll >= o[i]) { roll -= o[i]; i++; }
                     int rank = ArcanaCombat.RarityRank(Tiers[i]);
                     // La rareté tirée, sinon la plus proche qui reste dans ce style.
                     ArcanaCard pick = pool.Where(d => !used.Contains(d)).OrderBy(d => Math.Abs(ArcanaCombat.RarityRank(d.Rarity) - rank)).ThenBy(_ => Rng.Next(1000)).FirstOrDefault();
