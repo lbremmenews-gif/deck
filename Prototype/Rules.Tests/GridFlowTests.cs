@@ -162,25 +162,48 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Le_possede_paie_ses_coups_et_la_Porte_deplacee_relance_une_election()
+        public void Le_possede_sabote_les_cases_voisines_une_seule_fois_chacune()
         {
             ArcanaGame g = NewGame(51);
             int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
             Play(g, 51, x => x.Phase == FlowPhase.GrandMap);
-            g.Run.Dime = 0;
-            Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupMoveDoor)));
-            g.Run.Dime = 7;
-            Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.Coup, ArcanaGame.CoupFog)));
-            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupFog)));
-            Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupFog)));   // déjà brouillée
-            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupAmbush)));
-            Assert.Equal(7 - g.Grid.K.CostFog - g.Grid.K.CostAmbush, g.Run.Dime);
-            MapCase before = g.Grid.Door;
-            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupMoveDoor)));
-            Assert.NotSame(before, g.Grid.Door);
-            Assert.Equal(FlowPhase.Election, g.Phase);
-            Assert.All(g.ViewFor(loyal).grid.announces, a => Assert.True(a.old));
+            GrandMap m = g.Grid;
+            // on prépare trois voisines : un événement au nord, une nuée à l'est, un combat au sud
+            MapCase n = m.Toward(0), e = m.Toward(1), so = m.Toward(2);
+            foreach (MapCase c in new[] { n, e, so }) { c.Done = false; c.Mask = CaseKind.Hidden; c.Rigged = false; if (c == m.Door) c.Kind = CaseKind.Nuee; }
+            n.Kind = CaseKind.Event; e.Kind = CaseKind.Nuee; so.Kind = CaseKind.Combat;
+            if (m.Door == n || m.Door == e || m.Door == so) { MapCase d = m.Cases.First(c => !c.Done && c.Kind == CaseKind.Nuee && GrandMap.Dist(c, m.Pos) > 2); d.Kind = CaseKind.Porte; m.Door = d; }
+
+            GridV pv = g.ViewFor(poss).grid;
+            Assert.Equal(3, pv.coups.Count);
+            Assert.All(pv.coups, c => Assert.False(c.used));
+            Assert.Empty(g.ViewFor(loyal).grid.coups);
+            Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.Coup, ArcanaGame.CoupSpoil, 0)));   // pas lui
+            Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupSpoil, 1)));    // une nuée ne se gâte pas
+
+            // gâter : l'événement devient un Autel, la table voit toujours un événement
+            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupSpoil, 0)));
+            Assert.Equal(CaseKind.Piege, n.Kind);
+            Assert.Equal((int)CaseKind.Event, g.ViewFor(loyal).grid.cases.First(c => c.x == n.X && c.y == n.Y).kind);
+            Assert.True(g.ViewFor(poss).grid.cases.First(c => c.x == n.X && c.y == n.Y).trap);
+            Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupSpoil, 0)));    // une seule fois
+            Assert.True(g.ViewFor(poss).grid.coups[ArcanaGame.CoupSpoil].used);
+
+            // ange majeur : la nuée devient un combat de mini-boss, la table voit toujours une nuée
+            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupElite, 1)));
+            Assert.Equal(CaseKind.Elite, e.Kind);
+            Assert.Equal((int)CaseKind.Nuee, g.ViewFor(loyal).grid.cases.First(c => c.x == e.X && c.y == e.Y).kind);
+
+            // fausser : la table entre au sud, la Porte saute, les annonces tombent
+            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupRig, 2)));
+            Assert.True(g.ViewFor(poss).grid.cases.First(c => c.x == so.X && c.y == so.Y).rigged);
+            Assert.DoesNotContain(g.ViewFor(loyal).grid.cases, c => c.rigged || c.trap);
+            MapCase before = m.Door;
+            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, 2)));
+            Assert.NotSame(before, m.Door);
             Assert.Equal(1, g.ViewFor(loyal).grid.doorMoves);
+            Assert.All(g.ViewFor(loyal).grid.announces, a => Assert.True(a.old));
+            Assert.Equal(FlowPhase.Combat, g.Phase);   // la case faussée se joue quand même
         }
 
         [Fact]
