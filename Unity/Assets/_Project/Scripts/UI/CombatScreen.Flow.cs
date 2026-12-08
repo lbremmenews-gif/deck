@@ -260,20 +260,41 @@ namespace Deck.UI
                 }
                 // Présages (Épée, Bâton, Coupe, Denier), force et faiblesse, à la place du compteur d'yeux.
                 UiKit.Clear(uw.status);
-                var states = new List<(string picto, int n, Color tint)>();
-                for (int k = 0; k < 4 && k < foe.marks.Count; k++) if (foe.marks[k] > 0) states.Add((MarkPictos[k], foe.marks[k], Color.white));
-                if (foe.force > 0) states.Add(("picto_eclair", foe.force, Color.white));
-                if (foe.weak > 0) states.Add(("picto_main", foe.weak, new Color(0.75f, 0.75f, 0.8f)));
+                var states = new List<(string picto, int n, Color tint, string word)>();
+                string[] markWords = { "entaille", "brulure", "aveu", "gage" };
+                for (int k = 0; k < 4 && k < foe.marks.Count; k++) if (foe.marks[k] > 0) states.Add((MarkPictos[k], foe.marks[k], Color.white, markWords[k]));
+                if (foe.force > 0) states.Add(("picto_eclair", foe.force, Color.white, "force"));
+                if (foe.weak > 0) states.Add(("picto_main", foe.weak, new Color(0.75f, 0.75f, 0.8f), "affaibli"));
                 float sx = -(states.Count - 1) * 22f;
                 foreach (var s in states)
                 {
                     Image im = Img(uw.status, s.picto, "État " + s.picto);
                     im.color = s.tint;
                     Local(im.rectTransform, sx, 0, 34, 34);
+                    TipOnWord(im.rectTransform, s.word);
                     TextMeshProUGUI t = Txt(im.transform, s.n.ToString(), 16, UiKit.Ink, true);
                     Local(t.rectTransform, 14, 10, 24, 20);
                     t.outlineWidth = 0.25f; t.outlineColor = UiKit.Cream;
                     sx += 44f;
+                }
+                // Sa règle propre : le nom en petit titre, l'état à côté ; la phrase s'ouvre en bulle au survol. Lié à un héros : son nom dessous.
+                Transform oldRule = uw.root.Find("Règle de l'ange");
+                if (oldRule != null) DestroyNow(oldRule.gameObject);
+                if (foe.alive && (!string.IsNullOrEmpty(foe.ruleName) || foe.bound >= 0))
+                {
+                    string line = string.IsNullOrEmpty(foe.ruleName) ? "" : "<b>" + Caps(foe.ruleName) + "</b>";
+                    if (!string.IsNullOrEmpty(foe.ruleState)) line += "  <color=#c2412b>" + foe.ruleState + "</color>";
+                    if (foe.bound >= 0)
+                    {
+                        F.HeroV tied = f.combat.heroes.FirstOrDefault(h => h.id == foe.bound);
+                        if (tied != null) line += (line.Length > 0 ? "\n" : "") + "<size=85%>lié à " + Caps(tied.name) + "</size>";
+                    }
+                    TextMeshProUGUI rl = Txt(uw.root, line, 15, UiKit.Ink, false, TextAlignmentOptions.Top, 1);
+                    rl.gameObject.name = "Règle de l'ange";
+                    rl.textWrappingMode = TextWrappingModes.Normal;
+                    rl.outlineWidth = 0.2f; rl.outlineColor = UiKit.Cream;
+                    Local(rl.rectTransform, 0, uw.h * 0.5f + 26f + 66f, uw.w + 60f, 44f);
+                    if (!string.IsNullOrEmpty(foe.rule)) TipOnText(rl.rectTransform, foe.ruleName, foe.rule);
                 }
                 if (foe.playedBySomeone && f.combat.bossPlayer >= 0)
                     uw.nameT.text = Caps(foe.name) + "\n<size=12>TENU PAR " + Caps(SeatName(f.combat.bossPlayer)) + "</size>";

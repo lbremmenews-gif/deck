@@ -755,6 +755,7 @@ namespace Deck.UI
             {
                 Image shield = Img(uw.root, "ecu_armure", "Armure");
                 uw.blockRt = shield.rectTransform;
+                TipOnWord(uw.blockRt, "armure");
                 Local(uw.blockRt, -barW * 0.5f - 4f, barY - 2f, 34f, 42f);
                 uw.blockT = Txt(uw.blockRt, "", 19, UiKit.Cream, true);
                 UiKit.Stretch(uw.blockT.rectTransform);
@@ -1003,7 +1004,8 @@ namespace Deck.UI
             }
             TextMeshProUGUI typeT = Txt(frame.transform, Caps(type), 17, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
             Local(typeT.rectTransform, 0, 307 - 300, 150, 30);
-            TextMeshProUGUI body = Txt(frame.transform, text ?? "", 28, UiKit.Ink, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI body = Txt(frame.transform, BoldKeywords(text ?? ""), 28, UiKit.Ink, false, TextAlignmentOptions.Center);
+            if (parent != _hand) TipOnCard(root, text); // la main a son propre survol (TickTips)
             Local(body.rectTransform, (26 + 358) * 0.5f - 192, (336 + 572) * 0.5f - 300, 318, 220);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.enableAutoSizing = true; body.fontSizeMin = 17; body.fontSizeMax = 30;
@@ -1650,6 +1652,7 @@ namespace Deck.UI
             TickHud(now, st);
             TickPhase(now, st);
             TickFlow(now, st);
+            TickTips(now);
         }
 
         /// <summary>Plafond de taille d'une carte de la scène pendant une action (plus de gros plan).</summary>
