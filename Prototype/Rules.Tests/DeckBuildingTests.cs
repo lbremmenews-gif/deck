@@ -600,5 +600,32 @@ namespace Deck.Rules.Tests
             // Sans grande carte (Steps = -1), rien ne change.
             Assert.Equal(0, Run(2).StartCombat("marge").AwakeHpPercent);
         }
+        // ---------- États lisibles : un nom, un chiffre, une phrase (demande de Loïc du 8 décembre) ----------
+
+        [Fact]
+        public void Chaque_etat_d_un_ange_ou_d_un_heros_a_son_nom_son_chiffre_et_sa_phrase()
+        {
+            ArcanaCombat k = Fight("rongeur", "larve");
+            FoeUnit f = k.Foes[0]; f.Hp = f.MaxHp = 300;
+            Assert.Empty(k.ViewFor(0).Foes[0].Statuses);
+            k.AddMark(k.Hero(0), f, Suit.Epee, 2); k.AddMark(k.Hero(3), f, Suit.Baton, 5); k.AddMark(k.Hero(2), f, Suit.Coupe, 1); k.AddMark(k.Hero(1), f, Suit.Denier, 9);
+            f.Weak = 2; f.Stunned = true; f.Force = 3;
+            List<StatusView> st = k.ViewFor(0).Foes[0].Statuses;
+            Assert.Equal(new[] { "sonne", "affaibli", "entaille", "brulure", "aveu", "gage", "force" }, st.Select(x => x.Id).ToArray());
+            Assert.Equal(new[] { 0, 2, 2, 5, 1, 9, 3 }, st.Select(x => x.Amount).ToArray());
+            // Les malus de l'ange d'abord ; sa Force est un bonus pour lui.
+            Assert.All(st.Take(6), x => Assert.True(x.Bad));
+            Assert.False(st[6].Bad);
+            Assert.All(st, x => Assert.False(string.IsNullOrWhiteSpace(x.Name) || string.IsNullOrWhiteSpace(x.Text)));
+            Assert.Contains("perd 5 PV", st[3].Text);
+            Assert.Contains("9 PV ou moins", st[5].Text);
+            // Un héros : sa Force, ses Piquants, et ce qui l'attend au prochain tour.
+            HeroUnit h = k.Hero(0);
+            h.Force = 2; h.Thorns = 3; h.EnergyNext = -1;
+            List<StatusView> hs = k.ViewFor(1).Heroes[0].Statuses;
+            Assert.Equal(new[] { "energie", "force", "epines" }, hs.Select(x => x.Id).ToArray());
+            Assert.True(hs[0].Bad); Assert.Equal("Engourdi", hs[0].Name);
+            Assert.False(hs[1].Bad); Assert.Equal(2, hs[1].Amount);
+        }
     }
 }
