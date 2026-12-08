@@ -106,7 +106,7 @@ namespace Deck.UI
                 case 10: return "picto_couronne";
                 case 11: return "case_cloche";
                 case 12: return "case_autel";
-                case 13: return "picto_etoile";
+                case 13: return "case_christ";
                 case 14: return "etat_scelle";
                 case 15: return "etat_bras_droit";
                 case 16: return "picto_goutte";
@@ -422,13 +422,33 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ 24 : ce qui vient de se passer
 
+        /// <summary>Tests : la carte illustrée posée à côté du lieu qu'on lit (« carte_christ » ou rien).</summary>
+        public string DebugGridCard = "";
+
         private void GridInfoZone(F.FlowView f, F.GridV g, int me)
         {
+            // Le faux Christ cosmique a sa carte (une caricature dessinée, sans nom ni photo) : elle se pose à gauche du texte.
+            float tx = GridRx, tw = GridRw - 30f;
+            F.GridCaseV here = g.cases.FirstOrDefault(c => c.x == g.x && c.y == g.y);
+            DebugGridCard = "";
+            if (here != null && here.kind == 13)
+            {
+                Image card = Img(_phase, "carte_christ", "Carte du Christ cosmique");
+                if (card.sprite != null)
+                {
+                    PlaceTL(card.rectTransform, GridRx, 322f, 188f, 300f);
+                    card.rectTransform.localEulerAngles = new Vector3(0f, 0f, 1.5f);
+                    card.raycastTarget = false;
+                    tx += 216f; tw -= 216f;
+                    DebugGridCard = "carte_christ";
+                }
+                else card.enabled = false;
+            }
             TextMeshProUGUI t = Txt(_phase, string.Join("\n\n", g.lines), 24, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             t.textWrappingMode = TextWrappingModes.Normal;
             t.lineSpacing = 4f;
             t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 24;
-            PlaceTL(t.rectTransform, GridRx, 322f, GridRw - 30f, 210f);
+            PlaceTL(t.rectTransform, tx, 322f, tw, 210f);
             if (g.acked) { WaitLine(_phase, "En attente des autres…", 590f, 1415f, 900f); return; }
             Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, 590f, 300f, 72f, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));
             DebugTarget("grid:ack", b.targetGraphic);
