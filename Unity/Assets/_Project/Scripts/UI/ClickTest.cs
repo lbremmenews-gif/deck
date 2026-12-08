@@ -655,6 +655,7 @@ namespace Deck.UI
             yield return LotAllies(me);
             yield return LotLisible(me);
             yield return LotBagage(me);
+            yield return LotGrandeCarte(me);
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);
@@ -696,6 +697,103 @@ namespace Deck.UI
                 Check(v.flow.bag.mine == bag.offers[0].index || v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag, "un clic sur PRENDRE prend le bagage (« " + Screen.DebugBagTaken + " », deck " + deck0 + " puis " + v.deck.Count + " cartes)");
                 yield return Shot("../paquets/unity_bagage_pris.png");
             }
+            _c.fullGame = full;
+        }
+
+        // ------------------------------------------------------------------ lot V : la grande carte (refonte du 8 décembre)
+        // Le plateau de 9 x 9 cases, l'élection du Chef, la Lanterne, le vote de direction, les annonces à cocher, un lieu, la vue du possédé.
+        private IEnumerator LotGrandeCarte(int me)
+        {
+            const int Elec = (int)Deck.Rules.Flow.FlowPhase.Election, Move = (int)Deck.Rules.Flow.FlowPhase.GrandMap, Lant = (int)Deck.Rules.Flow.FlowPhase.Lantern,
+                      Place = (int)Deck.Rules.Flow.FlowPhase.Place, Info = (int)Deck.Rules.Flow.FlowPhase.MapInfo;
+            bool full = _c.fullGame;
+            Deck.Authority.ArcanaAuthority.GrandMapMode = true;
+            _c.NewGame(31);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            _c.SelectSeat(me);
+            // 1. l'élection (le Bagage est pris par les robots)
+            bool ok = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Elec, 400);
+            Settle(); yield return new WaitForSecondsRealtime(1.0f);
+            Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+            Check(ok && Screen.DebugGridCases == 81, "lot V : la partie arrive à l'élection du Chef sur la grande carte (" + Screen.DebugGridCases + " cases dessinées, " + Screen.DebugGridSeen + " vues, écran « " + Screen.DebugGridTitle + " »)");
+            if (!ok) { Deck.Authority.ArcanaAuthority.GrandMapMode = false; _c.fullGame = full; yield break; }
+            yield return Shot("../grande-carte/unity_election.png");
+            int cand = _c.Authority.Players.First(p => p != me && p != View(me).flow.grid.outgoing);
+            yield return Click(Screen.DebugTargetStage("grid:elect" + cand));
+            yield return new WaitForSecondsRealtime(0.5f);
+            PlayerView v1 = View(me);
+            Check(v1.flow.phase != Elec || v1.flow.seats.Any(s => s.player == me && s.ready), "un clic sur VOTER donne ma voix");
+            // 2. la Lanterne, si je suis Chef, sinon l'attente
+            ok = _c.AdvanceUntil(me, v => v.flow.phase == Lant || v.flow.phase == Move, 400);
+            Settle(); yield return new WaitForSecondsRealtime(0.8f);
+            if (View(me).flow.phase == Lant)
+            {
+                int read = View(me).flow.grid.lantern;
+                yield return Shot(read >= 0 ? "../grande-carte/unity_lanterne_chef.png" : "../grande-carte/unity_lanterne_attente.png");
+                if (read >= 0)
+                {
+                    int before = View(me).flow.grid.announces.Count;
+                    yield return Click(Screen.DebugTargetStage("grid:say" + Mathf.Clamp(read, 1, 16)));
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    Check(View(me).flow.grid.announces.Count == before + 1, "le Chef annonce en cliquant un chiffre (la Lanterne montrait " + read + ")");
+                }
+            }
+            // 3. le vote de direction, une annonce cochée, un clic sur une case voisine
+            ok = _c.AdvanceUntil(me, v => v.flow.phase == Move, 600);
+            Settle(); yield return new WaitForSecondsRealtime(0.8f);
+            Check(ok && Screen.DebugGridDirs >= 2, "le vote de direction : " + Screen.DebugGridDirs + " directions, " + Screen.DebugGridAnnounces + " annonces écrites");
+            yield return Shot("../grande-carte/unity_direction.png");
+            Vector2 ann = Screen.DebugTargetStage("grid:ann0");
+            if (ann.x > -900f)
+            {
+                yield return Click(ann);
+                yield return new WaitForSecondsRealtime(0.4f);
+                Check(Screen.DebugGridLit > 0, "cocher une annonce allume les cases à cette distance (" + Screen.DebugGridLit + " cases)");
+                yield return Shot("../grande-carte/unity_annonce_cochee.png");
+            }
+            else Check(false, "pas d'annonce à cocher après la première Lanterne");
+            Screen.DebugMap(true);
+            yield return new WaitForSecondsRealtime(0.4f);
+            yield return Shot("../grande-carte/unity_carte_par_dessus.png");
+            Screen.DebugMap(false);
+            yield return new WaitForSecondsRealtime(0.2f);
+            if (View(me).flow.phase == Move && View(me).flow.grid.dirs.Count > 0)
+            {
+                int d = View(me).flow.grid.dirs[0];
+                yield return Click(Screen.DebugTargetStage("grid:case" + d));
+                yield return new WaitForSecondsRealtime(0.5f);
+                PlayerView v2 = View(me);
+                Check(v2.flow.phase != Move || v2.flow.grid.steps > 0 || (me < v2.flow.grid.votes.Count && v2.flow.grid.votes[me] == d), "un clic sur une case voisine montre cette direction");
+                yield return Shot("../grande-carte/unity_direction_votee.png");
+            }
+            // 4. un lieu à lire, un lieu à vote (si la partie en croise un dans les pas qui suivent)
+            if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Info, 6000))
+            {
+                Settle(); yield return new WaitForSecondsRealtime(0.8f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                yield return Shot("../grande-carte/unity_lieu_a_lire.png");
+                yield return Click(Screen.DebugTargetStage("grid:ack"));
+                yield return new WaitForSecondsRealtime(0.4f);
+                Check(View(me).flow.phase != Info || View(me).flow.grid.acked, "CONTINUER referme le lieu (« " + Screen.DebugGridTitle + " »)");
+            }
+            if (!_c.Over && _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Place, 6000))
+            {
+                Settle(); yield return new WaitForSecondsRealtime(0.8f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                yield return Shot("../grande-carte/unity_lieu_a_vote.png");
+            }
+            // 5. ce que voit le possédé : toutes les cases, la Porte, ses coups
+            if (!_c.Over && _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Move, 6000))
+            {
+                int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
+                _c.SelectSeat(poss);
+                yield return new WaitForSecondsRealtime(0.8f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                Check(Screen.DebugGridCoups == 3 && Screen.DebugGridSeen == 81, "le possédé voit toute la carte et ses trois coups (" + Screen.DebugGridSeen + " cases vues, " + Screen.DebugGridCoups + " coups)");
+                yield return Shot("../grande-carte/unity_possede.png");
+                _c.SelectSeat(me);
+            }
+            Deck.Authority.ArcanaAuthority.GrandMapMode = false;
             _c.fullGame = full;
         }
 

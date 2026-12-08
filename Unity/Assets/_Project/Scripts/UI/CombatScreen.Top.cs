@@ -163,7 +163,7 @@ namespace Deck.UI
             _stepPicto.enabled = here != null;
             if (here != null) _stepPicto.sprite = _art != null ? _art.Ui(NodePicto(here.kind)) : null;
             _stepT.text = here != null ? here.column.ToString() : "";
-            _chapterT.text = Roman(f.chapterOrder + 1) + "  ·  " + Caps(f.chapterName);
+            _chapterT.text = f.grid != null && f.grid.on ? "PAS " + f.grid.steps + "  ·  " + Caps(f.chapterName) : Roman(f.chapterOrder + 1) + "  ·  " + Caps(f.chapterName);
             _deckCountT.text = f.deck.Count.ToString();
             float relicsLeft = DrawMyRelics(v);
             _chapterT.rectTransform.sizeDelta = new Vector2(Mathf.Clamp(relicsLeft - 790f - 16f, 120f, 820f), 44f);

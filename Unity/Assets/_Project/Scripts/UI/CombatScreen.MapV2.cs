@@ -32,6 +32,7 @@ namespace Deck.UI
         private void ShowMapOverlay()
         {
             F.FlowView f = Flow;
+            if (f != null && f.grid != null && f.grid.on) { ShowGridOverlay(); return; } // la grande carte : le plateau de 9 x 9 cases
             if (f == null || f.map == null || f.map.nodes.Count == 0) { ShowMapPopupOld(); return; }
             ClosePopup();
             _popupOpen = true;

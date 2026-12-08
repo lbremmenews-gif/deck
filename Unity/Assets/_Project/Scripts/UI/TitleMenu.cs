@@ -438,7 +438,12 @@ namespace Deck.UI
             Sfx.Play("clic");
             switch (i)
             {
-                case 0: _table = false; Show(Page.Mode); break;
+                case 0:
+                    _table = false;
+                    // La grande carte (refonte du 8 décembre) : plus de partie courte ni de chapitres, on choisit tout de suite son personnage.
+                    if (GrandMapGame) { _full = true; _picked = false; _shownCls = _cls; Show(Page.Hero); }
+                    else Show(Page.Mode);
+                    break;
                 case 1: Show(Page.Table); break;
                 case 2: OpenCollection(); break;
                 case 3: Show(Page.Settings); break;
@@ -447,6 +452,12 @@ namespace Deck.UI
         }
 
         private bool _table;
+
+        /// <summary>
+        /// Vrai : les parties lancées depuis l'accueil (seul ou à plusieurs) se jouent sur la grande carte, sans choix « courte ou complète ».
+        /// Faux : on retrouve les chapitres et la page du choix de partie (en secours si l'écran de la carte a un souci).
+        /// </summary>
+        public static bool GrandMapGame = true;
 
         private CombatScreen _collection;
         public bool CollectionShown => _collection != null;
@@ -477,7 +488,7 @@ namespace Deck.UI
             if (_tableSeats != null) { TableLeave?.Invoke(); return; }
             switch (_current)
             {
-                case Page.Hero: Show(Page.Mode); break;
+                case Page.Hero: Show(GrandMapGame ? Page.Title : Page.Mode); break;
                 case Page.Settings: Show(_settingsFrom == Page.Settings ? Page.Title : _settingsFrom); break;
                 default: Show(Page.Title); break;
             }

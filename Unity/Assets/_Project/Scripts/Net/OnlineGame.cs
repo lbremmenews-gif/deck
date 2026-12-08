@@ -117,7 +117,7 @@ namespace Deck.Net
         {
             _title = gameObject.AddComponent<TitleMenu>();
             _title.Build(uiCamera, art);
-            _title.SoloChosen += (full, cls) => { GameLaunch.Solo(full, cls); SceneManager.LoadScene(localTestScene); };
+            _title.SoloChosen += (full, cls) => { Deck.Authority.ArcanaAuthority.GrandMapMode = TitleMenu.GrandMapGame; GameLaunch.Solo(full, cls); SceneManager.LoadScene(localTestScene); };
             _title.TablePick += cls => _table?.RequestClass(cls);
             _title.TableReady += r => _table?.RequestReady(r);
             _title.TableName += n => _table?.RequestName(n);
@@ -249,6 +249,8 @@ namespace Deck.Net
             {
                 _table = NetTable.Instance;
                 if (_autoRole != null) _table.FullGame = _autoFull; // auto-test : partie courte, sauf -deck-full
+                // la grande carte pour les vraies tables ; les tests automatiques gardent les chapitres, sauf « -deck-carte »
+                _table.GrandMap = _autoRole != null ? System.Environment.GetCommandLineArgs().Contains("-deck-carte") : TitleMenu.GrandMapGame;
                 // Les robots de l'hôte jouent un geste à la fois et laissent son écran finir de montrer les coups ; en auto-test, vite et sans attendre l'écran.
                 if (_autoRole != null) NetTable.BotPace = 0.12f;
                 else _table.ScreenBusy = () => _screen == Screen.Game && _ui != null ? _ui.CombatBusy : 0f;

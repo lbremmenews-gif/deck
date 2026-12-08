@@ -135,7 +135,7 @@ namespace Deck.UI
             _seat = GameLaunch.Requested && PlayShots.DirFromArgs() == null ? Mathf.Max(0, System.Array.IndexOf(ArcanaAuthority.ClassIds, GameLaunch.ClassId)) : 0;
             Absorb(_authority.Start());
             RunBots();
-            _ui.SetStatus((fullGame ? "Partie complète" : "Partie courte") + " (graine " + newSeed + ").", false);
+            _ui.SetStatus((ArcanaAuthority.GrandMapMode ? "Grande carte" : fullGame ? "Partie complète" : "Partie courte") + " (graine " + newSeed + ").", false);
             Refresh();
         }
 
@@ -251,7 +251,7 @@ namespace Deck.UI
             var info = new GreyboxUI.SeatBarInfo
             {
                 LocalSeats = true, CurrentSeat = _seat, BotsOn = botsForOtherSeats,
-                GameLength = fullGame ? "Partie complète" : "Partie courte"
+                GameLength = ArcanaAuthority.GrandMapMode ? "Grande carte" : fullGame ? "Partie complète" : "Partie courte"
             };
             foreach (int p in _authority.Players)
             {
@@ -277,6 +277,11 @@ namespace Deck.UI
                     case FlowPhase.Map: return f.map.myVote < 0;
                     case FlowPhase.Reward: return !f.reward.done;
                     case FlowPhase.Bag: return f.bag.mine < 0;
+                    case FlowPhase.GrandMap:
+                    case FlowPhase.Place: return v.playerId < 0 || v.playerId >= f.grid.votes.Count || f.grid.votes[v.playerId] == -2;
+                    case FlowPhase.Election: { SeatV me = f.seats.Find(s => s.player == v.playerId); return me != null && !me.ready; }
+                    case FlowPhase.Lantern: return f.grid.lantern >= 0;
+                    case FlowPhase.MapInfo: return !f.grid.acked;
                     case FlowPhase.Event: return f.evt.stage == 1 ? f.evt.judge == v.playerId : f.evt.myVote == -2;
                     case FlowPhase.Hotel: return !f.hotel.ready;
                     case FlowPhase.Tribunal: return f.tribunal.myVote == -2;

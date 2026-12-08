@@ -26,6 +26,13 @@ namespace Deck.Authority
         /// Le Conseil d'après gardien (phase 9, FlowView.council) : à passer à true quand son écran existe dans le jeu. Tant que c'est false, les parties sautent le Conseil.
         public static bool CouncilScreens = true;
         /// Le Bagage (phase 10, FlowView.bag) : le choix d'un bonus de départ avant le premier chemin. Tant que c'est false, chaque siège reçoit d'office le bagage que prendrait un robot.
+        /// <summary>
+        /// La grande carte (refonte décidée par Loïc le 8 décembre : plus de chapitres, une carte de 9 x 9 cases, départ au centre).
+        /// Vrai : la prochaine partie créée se joue sur la grande carte (FlowOptions.GrandMap()) ; « full » ne compte plus.
+        /// Mis à vrai par l'accueil (Jouer seul, table en ligne) ; les tests qui rejouent les chapitres le laissent à faux.
+        /// Écran : UI/CombatScreen.Grid.cs.
+        /// </summary>
+        public static bool GrandMapMode = false;
         public static bool BagScreens = true; // l'écran du Bagage : UI/CombatScreen.Bag.cs (mettre false pour que les bagages soient pris d'office, AutoBags)
 
         private readonly ArcanaGame _game;
@@ -80,7 +87,7 @@ namespace Deck.Authority
 
         public ArcanaAuthority(ulong seed, IList<string> classIds, IList<string> names = null, bool full = true, int forcedPossessed = -1)
         {
-            FlowOptions opt = full ? FlowOptions.Full() : FlowOptions.Short();
+            FlowOptions opt = GrandMapMode ? FlowOptions.GrandMap() : full ? FlowOptions.Full() : FlowOptions.Short();
             opt.Clues = CluesEnabled; opt.AutoRelics = !RelicScreens;
             opt.Council = CouncilScreens;
             opt.AutoBags = !BagScreens;
@@ -262,6 +269,12 @@ namespace Deck.Authority
                 case FlowPhase.Event: return f.evt.title;
                 case FlowPhase.Hotel: return "Carole Hotel";
                 case FlowPhase.Tribunal: return "Le tribunal";
+                case FlowPhase.Bag: return "Le Bagage";
+                case FlowPhase.GrandMap: return "La carte";
+                case FlowPhase.Election: return "L'élection du Chef";
+                case FlowPhase.Lantern: return "La Lanterne";
+                case FlowPhase.Place: return string.IsNullOrEmpty(f.grid.title) ? "Un lieu" : f.grid.title;
+                case FlowPhase.MapInfo: return string.IsNullOrEmpty(f.grid.title) ? "La carte" : f.grid.title;
                 default: return "Fin";
             }
         }

@@ -34,6 +34,8 @@ namespace Deck.Net
 
         /// <summary>Hôte : partie complète (6 chapitres) ou courte (2 chapitres).</summary>
         public bool FullGame = true;
+        /// <summary>La partie se joue sur la grande carte (refonte du 8 décembre) ; réglé par l'hôte avant le lancement.</summary>
+        public bool GrandMap = false;
         public bool GameStarted => Lobby.started;
         public int IntentsHandled { get; private set; }
 
@@ -361,6 +363,7 @@ namespace Deck.Net
             foreach (string cls in ArcanaAuthority.ClassIds)
                 if (!classes.Contains(cls) && classes.Count < LobbyState.MaxSeats) { classes.Add(cls); names.Add(null); }
             ulong seed = (ulong)(uint)Guid.NewGuid().GetHashCode() | ((ulong)(uint)Environment.TickCount << 32);
+            ArcanaAuthority.GrandMapMode = GrandMap;
             _auth = ArcanaAuthority.NewGame(seed, classes, names, FullGame);
             _auth.Lecteur.Frequency = Mathf.Clamp(PlayerPrefs.GetInt("lecteur_frequence", 2), 0, 2); // réglage du menu de l'hôte (SoundSettings)
             _clientToPlayer.Clear();
