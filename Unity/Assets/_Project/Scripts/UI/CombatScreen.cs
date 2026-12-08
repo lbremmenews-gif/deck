@@ -1099,7 +1099,7 @@ namespace Deck.UI
             Local(costT.rectTransform, 48 - 192, 46 - 300, 70, 70);
             costT.margin = new Vector4(0, 0, 0, 4);
             CardTitle(frame.transform, title ?? "");
-            Texture2D art = CardArt(artId);
+            Texture2D art = CardArt(ForgeArtId(artId)); // l'image de « L'Épée » grossit avec ma Forge (CombatScreen.Heroes.cs)
             if (art != null)
             {
                 // Le héros de la classe en action, sur le panneau d'image du cadre (30, 80, 324 × 224 sur la face 384 × 600).

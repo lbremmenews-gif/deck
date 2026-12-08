@@ -796,6 +796,8 @@ namespace Deck.UI
             // le Crapaud entre blessé : le repère doit se poser vers les deux tiers de sa barre
             int max = run.Party[crap].MaxHp > 0 ? run.Party[crap].MaxHp : run.Catalog.Classes["crapaud"].MaxHp;
             run.Party[crap].Hp = Mathf.Max(1, max * 2 / 3);
+            // douze « L'Épée » dans son deck, pour qu'il en ait une en main dès le premier tour : son image doit grossir aussi
+            if (run.Catalog.Cards.ContainsKey("epee")) for (int k = 0; k < 12; k++) run.Party[crap].Deck.Add(new Deck.Rules.Arcana.CardInst { Def = run.Catalog.Cards["epee"] });
             bool ok = _c.AdvanceUntil(crap, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn, 4000);
             if (!ok) { Check(false, "lot F : un combat arrive"); yield break; }
             _c.SelectSeat(other); _c.SelectSeat(crap);
@@ -811,6 +813,9 @@ namespace Deck.UI
                 _c.SelectSeat(other); _c.SelectSeat(crap);
                 Settle(); yield return new WaitForSecondsRealtime(0.6f);
                 Check(Screen.DebugForgeTier == t && Screen.DebugForgeSheet == "flip_crapaud_forge" + t, "Forge " + steps[t - 1] + " : l'épée passe à la taille " + t + " (affichée : " + Screen.DebugForgeTier + ", planche « " + Screen.DebugForgeSheet + " »)");
+                bool swordInHand = View(crap).hand.Any(c => c.cardId != null && c.cardId.StartsWith("epee") && !c.cardId.Contains("nenuphar"));
+                if (swordInHand) Check(Screen.DebugSwordArt == "epee_forge" + t, "la carte « L'Épée » de la main prend l'image de la taille " + t + " (image : « " + Screen.DebugSwordArt + " »)");
+                else Debug.Log("[CLIC] lot F : pas de « L'Épée » dans la main, l'image de la carte n'est pas vérifiée");
                 if (t == 1) yield return Shot("../lisibilite/unity_forge_grandit.png"); // le mot « L'ÉPÉE GRANDIT » est encore à l'écran
                 yield return new WaitForSecondsRealtime(1.8f);
                 Settle();

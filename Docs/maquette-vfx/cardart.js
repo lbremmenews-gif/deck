@@ -315,6 +315,32 @@
   // ===== Refonte du 7 décembre : 51 cartes de plus (scènes écrites par le fil combat, champ Scene des règles) =====
   // --- Le Crapaud : l'épée et la forge ---
   S.epee = (ctx, r) => { paper(ctx, r); toad(ctx, r, 124, G, 0.88, { armR: -0.85 }); sword(ctx, r, 190, 92, Math.PI, 1.05); spark(ctx, r, 226, 62, 0.8, YELLOW); };
+  // La Forge se voit aussi sur la carte « L'Épée » (demande de Loïc du 8 décembre) : quatre images de plus, l'épée plantée grossit.
+  // Le bord gauche de la lame ne bouge pas (la patte du Crapaud reste à sa place) : elle s'épaissit vers la droite et monte un peu.
+  const swordF = (ctx, r, t) => {
+    const hw = [7, 10, 13, 17, 21][t], L = [97, 102, 106, 110, 112][t], x = 183 + hw, tipY = 188, top = tipY - L, sh = tipY - 16 - hw * 0.6, gw = hw + 13;
+    K.shape(ctx, r, [[x - hw, top], [x - hw, sh], [x, tipY], [x + hw, sh], [x + hw, top]], CREAM, 3.5);
+    if (t >= 4) K.shape(ctx, r, [[x - hw * 0.32, top + 5], [x + hw * 0.32, top + 5], [x + hw * 0.32, sh - 4], [x - hw * 0.32, sh - 4]], YELLOW, 2);
+    else if (t >= 2) { K.line(ctx, r, [[x - hw * 0.35, top + 6], [x - hw * 0.35, sh - 2]], 2, INK, 0.2); K.line(ctx, r, [[x + hw * 0.35, top + 6], [x + hw * 0.35, sh - 2]], 2, INK, 0.2); }
+    else K.line(ctx, r, [[x, top + 6], [x, tipY - 22]], 2, INK, 0.2);
+    if (t >= 3) K.line(ctx, r, [[x + hw - 4.5, top + 4], [x + hw - 4.5, sh - 2]], 2.5, RED, 0.3);
+    if (t >= 4) K.line(ctx, r, [[x - hw + 4.5, top + 4], [x - hw + 4.5, sh - 2]], 2.5, RED, 0.3);
+    K.shape(ctx, r, [[x - gw, top - 9], [x + gw, top - 9], [x + gw, top], [x - gw, top]], YELLOW, 3);
+    if (t >= 2) dot(ctx, r, x, top - 4.5, 2.6, RED);
+    if (t >= 3) { dot(ctx, r, x - gw + 7, top - 4.5, 2.4, BLUE); dot(ctx, r, x + gw - 7, top - 4.5, 2.4, BLUE); }
+    const gr = 4 + t * 0.5;
+    K.shape(ctx, r, [[x - gr, top - 9], [x + gr, top - 9], [x + gr, top - 25], [x - gr, top - 25]], RED, 3);
+    dot(ctx, r, x, top - 29, 5 + t * 0.4, YELLOW);
+    return { x, top, gw };
+  };
+  [1, 2, 3, 4].forEach(t => { S['epee_forge' + t] = (ctx, r) => {
+    paper(ctx, r); toad(ctx, r, 124, G, 0.88, { armR: -0.85 });
+    const q = swordF(ctx, r, t);
+    const sx = q.x + q.gw + 12;
+    spark(ctx, r, sx, q.top - 26, 0.8, YELLOW);
+    if (t >= 3) spark(ctx, r, sx + 14, q.top + 22, 0.6, YELLOW);
+    if (t >= 4) { spark(ctx, r, sx + 4, q.top + 66, 0.7, YELLOW); spark(ctx, r, q.x - q.gw - 10, q.top - 22, 0.55, YELLOW); }
+  }; });
   S.coup_d_enclume = (ctx, r) => { paper(ctx, r); angel(ctx, r, 266, 100, 0.7, { tilt: 0.15 }); toad(ctx, r, 100, G, 0.88, { mad: true, armR: -0.2, hold: hammer }); anvil(ctx, r, 184, G, 1.1); bang(ctx, r, 182, 138, 0.5, YELLOW); [[214, 112, 0.7], [232, 128, 0.6], [224, 88, 0.6], [244, 104, 0.5]].forEach(q => spark(ctx, r, q[0], q[1], q[2], RED)); };
   S.fourneau = (ctx, r) => { paper(ctx, r); toad(ctx, r, 132, G, 1.0, { mouth: true, armR: -0.5 }); K.blob(ctx, r, 138, 150, 28, 21, RED, 3); flame(ctx, r, 138, 164, 0.8); sword(ctx, r, 200, 152, 0.5, 0.8); [[196, 92], [212, 80], [226, 96]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 14, q[1] - 6]], 2.5, INK, 0.6)); };
   S.main_sur_la_garde = (ctx, r) => { paper(ctx, r); sword(ctx, r, 214, 96, Math.PI, 1.0); toad(ctx, r, 126, G, 0.95, { back: true }); limb(ctx, r, [[168, 132], [206, 100]], 7, GREEN); K.blob(ctx, r, 208, 98, 7, 7, GREEN, 2.5); };

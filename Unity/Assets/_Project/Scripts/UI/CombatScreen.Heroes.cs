@@ -53,7 +53,8 @@ namespace Deck.UI
         private void ForgeRelease()
         {
             _forgeShown.Clear();
-            DebugForgeTier = -1; DebugForgeSheet = "";
+            _myForgeTier = 0;
+            DebugForgeTier = -1; DebugForgeSheet = ""; DebugSwordArt = "";
             if (ForgeSheets.Count == 0) return;
             // une carte encore à l'écran porte une de ces planches (écran de défaite, par exemple) : on attend qu'elle soit partie
             foreach (UnitW u in _unitsById.Values)
@@ -90,6 +91,43 @@ namespace Deck.UI
                 uw.squashStart = Now; uw.squashX = -0.08f; uw.squashY = 0.1f; uw.squashLife = 0.3f;
                 Sfx.Play("marteau", 0.7f, 0.85f + got * 0.07f);
                 StateWord(uw, got >= ForgeSteps.Length ? "L'ÉPÉE FLAMBOIE" : "L'ÉPÉE GRANDIT", false, "picto_epee", 2);
+            }
+        }
+
+        // La Forge se voit aussi sur la carte « L'Épée » de ma main : son image passe à Resources/CardArt/epee_forge1..4.
+        private int _myForgeTier;
+        /// <summary>Pour le test : image posée sur la carte « L'Épée » de ma main (vide si elle n'y est pas).</summary>
+        public string DebugSwordArt = "";
+
+        /// <summary>L'image d'une carte : celle de « L'Épée » grossit avec ma Forge pendant le combat ; les autres cartes ne changent pas.</summary>
+        private string ForgeArtId(string artId)
+        {
+            if (_myForgeTier <= 0 || string.IsNullOrEmpty(artId) || !artId.StartsWith("epee")) return artId;
+            int cut = 0;
+            while (cut < artId.Length && (char.IsLetterOrDigit(artId[cut]) || artId[cut] == '_')) cut++;
+            string b = artId.Substring(0, cut);
+            foreach (string suf in new[] { "_plus", "_up", "_amelioree", "_ameliore" }) if (b.EndsWith(suf)) b = b.Substring(0, b.Length - suf.Length);
+            if (b != "epee") return artId;
+            for (int t = _myForgeTier; t > 0; t--) if (CardArt("epee_forge" + t) != null) return "epee_forge" + t;
+            return artId;
+        }
+
+        /// <summary>Ma Forge a changé de palier : la carte « L'Épée » déjà dans ma main change d'image.</summary>
+        private void ForgeInHand(int tier)
+        {
+            _myForgeTier = tier;
+            DebugSwordArt = "";
+            foreach (CardW c in _cards.Values)
+            {
+                if (c == null || c.data == null || c.frame == null || string.IsNullOrEmpty(c.data.cardId) || !c.data.cardId.StartsWith("epee")) continue;
+                string id = ForgeArtId(c.data.cardId);
+                if (id == c.data.cardId && tier > 0) continue; // une autre carte dont le nom commence pareil (L'Épée dans le Nénuphar)
+                Texture2D want = CardArt(id);
+                Transform ill = c.frame.transform.Find("Illustration");
+                RawImage ri = ill != null ? ill.GetComponent<RawImage>() : null;
+                if (ri == null || want == null) continue;
+                if (ri.texture != want) ri.texture = want;
+                DebugSwordArt = want.name;
             }
         }
 
@@ -222,7 +260,11 @@ namespace Deck.UI
                 StartHpMark(deco, uw, h);
 
                 // Le Crapaud : son épée grandit avec la Forge, et le bonus de L'Épée s'écrit en petit chiffre près de lui.
-                if (cls == "crapaud") ForgeOnCard(uw, h);
+                if (cls == "crapaud")
+                {
+                    ForgeOnCard(uw, h);
+                    if (h.id == f.combat.myHero) ForgeInHand(ForgeTier(DebugForgeForce >= 0 ? DebugForgeForce : h.forge));
+                }
                 if (cls == "crapaud" && h.forge > 0)
                 {
                     Image sw = Img(deco, "picto_epee", "Forge");
