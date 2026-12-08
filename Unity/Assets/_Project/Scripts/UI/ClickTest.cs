@@ -104,7 +104,7 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(2f);
             _mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
             _kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
-            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             Settle();
             int me = Seat;
             int other = _c.Authority.Players.First(p => p != me);
@@ -355,6 +355,55 @@ namespace Deck.UI
             }
             else Debug.Log("[CLIC] (pas de combat avec une fiole utilisable)");
 
+            // 3 ter. Les indices : une épreuve, le carnet, la Veillée (deux cartes, la Pesée), les dépositions.
+            if (View(me).hasFlow && View(me).flow.clues)
+            {
+                if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 7 && v.flow.trial.iAct && v.flow.trial.myPick == -2))
+                {
+                    yield return new WaitForSecondsRealtime(1.0f);
+                    Check(Screen.DebugClueScreen.StartsWith("epreuve"), "l'épreuve a son écran (" + Screen.DebugClueScreen + ")");
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_epreuve.png");
+                    _c.StepSeat(me);
+                    _c.StepOthers(me);
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    if (View(me).hasFlow && View(me).flow.phase == 7 && View(me).flow.trial.iAct && View(me).flow.trial.myPick == -2) { Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_epreuve_2.png"); _c.StepSeat(me); }
+                }
+                else Debug.Log("[CLIC] (pas d'épreuve rencontrée)");
+                if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 8 && !v.flow.vigil.ready))
+                {
+                    yield return new WaitForSecondsRealtime(1.0f);
+                    Check(Screen.DebugClueScreen == "veillee", "la Veillée a son écran"); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+                    int asks = View(me).flow.vigil.asks.Count;
+                    var seatsNow = View(me).flow.seats; var others = Enumerable.Range(0, seatsNow.Count).Where(i => seatsNow[i].player != me).Take(2).ToList();
+                    foreach (int i in others) { yield return Click(new Vector2(330f + i * 250f + (4 - View(me).flow.seats.Count) * 125f, 470f)); yield return new WaitForSecondsRealtime(0.25f); }
+                    Check(Screen.DebugCluePicks == 2, "deux cartes cliquées à la Veillée");
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_veillee.png");
+                    yield return Click(new Vector2(550f, 880f));
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    Check(View(me).flow.vigil.asks.Count == asks + 1, "la Pesée est posée à la Taupe");
+                    Screen.DebugOpenCarnet();
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_carnet.png");
+                    yield return Click(new Vector2(30f, 300f));
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    _c.StepSeat(me);
+                }
+                else Debug.Log("[CLIC] (pas de Veillée rencontrée)");
+                if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 0 && !v.flow.tribunal.deposed))
+                {
+                    yield return new WaitForSecondsRealtime(1.0f);
+                    Check(Screen.DebugClueScreen == "depositions", "les dépositions ont leur écran");
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_depositions.png");
+                    _c.StepSeat(me);
+                    if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 1))
+                    {
+                        yield return new WaitForSecondsRealtime(1.0f);
+                        Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_depositions_montrees.png");
+                    }
+                }
+                else Debug.Log("[CLIC] (pas de dépositions rencontrées)");
+            }
+
             // 4. Reliques : le coffre, l'insigne, la règle en clair, le Pari (selon ce que la partie rencontre).
             bool seenChest = false, seenIns = false, seenRules = false, seenWager = false, seenSpoil = false;
             System.Func<PlayerView, int> what = v =>
@@ -372,7 +421,7 @@ namespace Deck.UI
             // Des parties de robots dont on sait qu'elles ouvrent vite le coffre, l'insigne, Le Pari (77) et une règle en clair (90) : voir RelicSeedFinder.
             var relicSeeds = new Queue<int>(new[] { 77, 8, 24, 65, 109, 16, 19, 55, 69, 6, 103, 83, 12, 52, 17, 90, 58 });
             _c.NewGame(relicSeeds.Dequeue());
-            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             for (int guard = 0; guard < 40 && !(seenChest && seenIns && seenRules && seenWager); guard++)
             {
                 if (!_c.AdvanceUntil(me, v => what(v) != 0))
@@ -380,7 +429,7 @@ namespace Deck.UI
                     if (relicSeeds.Count == 0) break;
                     Debug.Log("[CLIC] (partie de robots finie sans tout voir, graine suivante)");
                     _c.NewGame(relicSeeds.Dequeue());
-                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                     continue;
                 }
                 int k = what(View(me));

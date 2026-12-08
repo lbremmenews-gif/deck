@@ -44,5 +44,9 @@ namespace Deck.Authority
         /// Un tracé sur la carte du chapitre (Deck.Rules.Flow.IntentKind.MapDraw = 16) : les points, en pixels de la maquette 1920 × 1080, « x,y,x,y… ».
         public static PlayerIntent MapDraw(int playerId, System.Collections.Generic.IList<int> pts)
             => new PlayerIntent { playerId = playerId, kind = (int)IntentKind.Flow, a = 16, s1 = string.Join(",", pts) };
+
+        /// <summary>Tribunal : une fiche écrite de ma main (genre, joueur, joueur, réponse), voyage dans s1 comme un tracé.</summary>
+        public static PlayerIntent DeposeWritten(int playerId, int kind, int a, int b, int answer)
+            => new PlayerIntent { playerId = playerId, kind = (int)IntentKind.Flow, a = 22, b = -2, s1 = kind + "," + a + "," + b + "," + answer };
     }
 }

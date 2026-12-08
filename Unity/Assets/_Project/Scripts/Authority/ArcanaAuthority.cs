@@ -20,7 +20,7 @@ namespace Deck.Authority
         public static readonly string[] ClassIds = { "rat", "crapaud", "hibou", "serpent" };
 
         /// <summary>Les indices (épreuves, Veillée, dépositions). Faux tant que leurs écrans ne sont pas faits : sinon un joueur reste bloqué devant une phase sans écran.</summary>
-        public static bool CluesEnabled = false;
+        public static bool CluesEnabled = true;
         /// Les écrans du coffre de reliques et de l'insigne existent : tant que c'est faux, les reliques se distribuent toutes seules pour ne bloquer personne.
         public static bool RelicScreens = true;
 
@@ -157,7 +157,7 @@ namespace Deck.Authority
                     {
                         FlowIntent fi = FlowIntent.Of(p, (FK)i.a, i.b, i.c, i.d);
                         // un tracé sur la carte : ses points voyagent dans s1, « x,y,x,y… »
-                        if (fi.Kind == FK.MapDraw) fi.pts = ParsePoints(i.s1);
+                        if (fi.Kind == FK.MapDraw || fi.Kind == FK.Depose) fi.pts = ParsePoints(i.s1);
                         return fi;
                     }
                 case IntentKind.PlayCard: return FlowIntent.Of(p, FK.PlayCard, i.a, i.b, i.c);

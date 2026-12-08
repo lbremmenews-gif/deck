@@ -91,6 +91,7 @@ namespace Deck.UI
             sb.Append(wager ? "pari|" : "|");
             if (me != null) foreach (F.RelicV r in me.relics) sb.Append(r.id).Append(',');
             sb.Append(FioleSig(v));
+            sb.Append('|').Append(f.clues).Append(f.fiches.Count);
             string sig = sb.ToString();
             if (sig == _myRelicsSig && _myRelics != null) return _myRelicsLeft;
             _myRelicsSig = sig;
@@ -119,6 +120,7 @@ namespace Deck.UI
                 }, false);
             }
             x = DrawMyFioleRack(v, x);
+            x = CarnetIcon(_myRelics, f, x);
             _myRelicsLeft = x;
             return x;
         }

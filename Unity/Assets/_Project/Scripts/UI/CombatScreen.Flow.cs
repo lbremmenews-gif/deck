@@ -100,6 +100,8 @@ namespace Deck.UI
 
         private RectTransform _memoryLayer;
         private readonly Dictionary<int, EventLine> _memoryPending = new Dictionary<int, EventLine>();
+        /// <summary>Tests : referme le souvenir interdit en attente (il cacherait les écrans à capturer).</summary>
+        public void DebugCloseMemory() { _memoryPending.Clear(); if (_memoryLayer != null) UiKit.Clear(_memoryLayer); }
 
         /// <summary>
         /// Ligne privée « souvenir_interdit » : elle n'arrive qu'à son destinataire. Un petit compte rendu à fermer, avec la carte.
@@ -422,6 +424,13 @@ namespace Deck.UI
                     break;
                 case F.FlowPhase.Tribunal:
                     sb.Append(f.tribunal.myVote).Append('|').Append(f.tribunal.votedCount);
+                    sb.Append('|').Append(f.tribunal.stage).Append(f.tribunal.deposed).Append(f.tribunal.depositions.Count).Append('|').Append(f.register.known).Append(f.fiches.Count);
+                    break;
+                case F.FlowPhase.Trial:
+                    sb.Append(f.trial.id).Append('|').Append(f.trial.stage).Append('|').Append(f.trial.myPick).Append('|').Append(f.trial.votedCount).Append('|').Append(string.Join(",", f.trial.roped)).Append('|').Append(string.Join(",", f.trial.tiles));
+                    break;
+                case F.FlowPhase.Vigil:
+                    sb.Append(f.night).Append('|').Append(f.vigil.ready).Append(f.vigil.asks.Count).Append(f.vigil.myTricks.Count).Append(f.vigil.peseesLeft).Append(f.vigil.flairsLeft).Append('|').Append(f.fiches.Count);
                     break;
                 default:
                     sb.Append(f.over.title);
@@ -451,6 +460,8 @@ namespace Deck.UI
                 case F.FlowPhase.Event: DrawEventV2(v, f); return;
                 case F.FlowPhase.Hotel: DrawHotelV2(v, f); return;
                 case F.FlowPhase.Tribunal: DrawTribunalV2(v, f); return;
+                case F.FlowPhase.Trial: DrawTrialV2(v, f); return;
+                case F.FlowPhase.Vigil: DrawVigilV2(v, f); return;
             }
         }
 

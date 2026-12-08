@@ -359,10 +359,12 @@ namespace Deck.UI
         private void DrawTribunalV2(PlayerView v, F.FlowView f)
         {
             int me = v.playerId;
+            F.TribunalV tr0 = f.tribunal;
+            if (tr0.stage == 0) { DrawDepositionsV2(v, f); return; }
             F.TribunalV tr = f.tribunal;
             PaperBack(_phase);
             Texture2D taupe = FlipNamed("taupe");
-            BigCard(_phase, taupe, Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, 590, 560, 500, 781, 1f);
+            if (!DrawDepositionsShown(f, me)) BigCard(_phase, taupe, Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, 590, 560, 500, 781, 1f);
             float y = EventHeader(_phase, "Le tribunal", "Qui Melchisédech habite-t-il ?", "Une fiche glissée sous la porte. La Taupe compte au toucher.");
             float countY = y + 46f;
             BallotCount(_phase, true, tr.votedCount, f.playerCount, countY);
