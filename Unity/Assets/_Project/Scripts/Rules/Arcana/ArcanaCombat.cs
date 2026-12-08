@@ -50,7 +50,7 @@ namespace Deck.Rules.Arcana
             var h = new HeroUnit
             {
                 Id = Heroes.Count, Name = l.Name ?? cls.Name, Class = cls, MaxHp = l.MaxHp > 0 ? l.MaxHp : cls.MaxHp,
-                Possessed = l.Possessed
+                Possessed = l.Possessed, RobotLimb = l.RobotLimb
             };
             h.Hp = l.Hp > 0 ? Math.Min(l.Hp, h.MaxHp) : h.MaxHp;
             h.Voices = l.Possessed ? Math.Max(0, B.VoiceCharges + l.VoiceDelta) : 0;
@@ -506,7 +506,7 @@ namespace Deck.Rules.Arcana
 
         private static bool Upgradable(Op op) =>
             op == Op.Damage || op == Op.Armor || op == Op.Mark || op == Op.Heal || op == Op.TempForce || op == Op.Sap || op == Op.Force || op == Op.Thorns
-            || op == Op.Drain || op == Op.Forge || op == Op.Flame || op == Op.Feed;
+            || op == Op.Drain || op == Op.Forge || op == Op.Flame || op == Op.Feed || op == Op.Pierce;
 
         private int ScaleOf(HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int counted)
         {
@@ -766,6 +766,41 @@ namespace Deck.Rules.Arcana
                         Emit(AEvent.Exhausted, actor: h.Id, target: h.Id, card: lost.Def.Id, vfx: "coupe", text: lost.Def.Name + " est coupée du deck de " + h.Name + " : elle ne reviendra pas de la partie.");
                         break;
                     }
+                case Op.Pierce:
+                    foreach (FoeUnit f in FoesFor(fx.Sel, tf).ToList())
+                        LoseHp(f, n, "rayon_laser", f.Name + " perd " + n + " PV : le rayon passe à travers son Armure.");
+                    break;
+                case Op.Lift:
+                    if (tf != null && tf.Alive)
+                    {
+                        if (tf.Def.Unstoppable)
+                        {
+                            tf.Weak += fx.Amount;
+                            Emit(AEvent.Weakened, actor: h.Id, target: tf.Id, amount: fx.Amount, vfx: "rayon_tracteur", text: tf.Name + " est trop lourd pour le rayon : il est Affaibli (" + tf.Weak + ").");
+                        }
+                        else
+                        {
+                            tf.Stunned = true;
+                            Emit(AEvent.Weakened, actor: h.Id, target: tf.Id, vfx: "rayon_tracteur", text: tf.Name + " est soulevé du sol : il perd son prochain coup.");
+                        }
+                    }
+                    break;
+                case Op.Probe:
+                    if (th != null)
+                    {
+                        List<string> seen = th.Hand.Select(q => q.Label).ToList();
+                        Emit(AEvent.Probed, actor: h.Id, target: th.Id, amount: seen.Count, vfx: "sonde",
+                            text: "La Sonde montre la main de " + th.Name + " : " + (seen.Count == 0 ? "rien" : string.Join(", ", seen)) + ".");
+                    }
+                    break;
+                case Op.Signal:
+                    if (tf != null && tf.Alive)
+                    {
+                        foreach (Suit s in StandingSuits.ToList()) tf.Tagged[(int)s] = true;
+                        Emit(AEvent.MarkApplied, actor: h.Id, target: tf.Id, vfx: "signal", text: "Le Signal : " + tf.Name + " porte la Marque de toute la table.");
+                        CheckArcane(tf);
+                    }
+                    break;
                 case Op.LoseHp:
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th))
                     {

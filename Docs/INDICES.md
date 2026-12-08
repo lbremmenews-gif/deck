@@ -135,3 +135,29 @@ Tout passe par `FlowView` et `FlowIntent`, comme le reste. `FlowOptions.Clues` (
 - **Journal** : lignes publiques `piste` (clé `piste` ou `piste_rien`) et `soupcon` ; ligne privée `fiche` (clé `fiche_piste`).
 - **Écrans à prévoir** : après chaque combat, le procès-verbal et « la Taupe glisse une piste à X » ; un tableau d'enquête ouvrable à tout moment (procès-verbaux, carnet, épingles) ; une épingle à poser sur le portrait d'un joueur.
 - Les miettes restent calculées dans le code mais ne sont plus montrées ni utilisées par aucune question.
+
+### Pistes gagnées dans un événement (8 décembre, « l'enquête ou la puissance du deck »)
+
+Demande de Loïc : des événements où l'on choisit entre l'enquête et la puissance de son deck (archives, casiers, serrure : règles du fil combat, `EventOutcome.PublicClues` et `EventOutcome.ClueFor`). Deux fonctions d'`ArcanaGame` les servent :
+
+- `GivePisteTo(seat, announce)` : une piste vraie pour ce joueur seul, sur un combat déjà joué. Sûre comme une piste d'après combat (`nightly` faux). `announce` faux pour les casiers : la table ne doit pas savoir qui a pris l'enveloppe. Le possédé qui en reçoit une n'apprend rien, mais il peut en dire ce qu'il veut.
+- `ShowPublicPiste()` : une piste vraie lue à toute la table (ligne de journal publique, clé `piste_publique`), gardée dans `view.publicPistes`. Personne ne peut la déformer : c'est l'indice le plus fort du jeu.
+
+Les deux rendent faux s'il n'y a rien de neuf à dire (aucun combat joué). Le procès-verbal a aussi une colonne `jailBreak` (dégâts portés à la Main de Dieu pendant qu'un allié était enfermé), et `cover` compte l'aide au héros que la Main visait seul.
+
+### Sous la porte et le partage (8 décembre, demande de Loïc : « que le traître puisse glisser de fausses pistes aux joueurs et que les joueurs puissent parfois partager leurs pistes »)
+
+Trois sortes de fiches, du plus sûr au moins sûr :
+
+| Fiche | D'où elle vient | Peut-elle mentir ? |
+|---|---|---|
+| Glissée en main propre après un combat, ou gagnée dans un événement | la Taupe, devant tout le monde | non |
+| « De nuit » | la Taupe, à la Veillée | oui, si le possédé a retouché mes fiches cette nuit-là |
+| « Sous la porte » | la Taupe... ou le possédé | oui |
+
+- **Sous la porte.** Après un combat, un joueur trouve parfois une piste sous sa porte, sans annonce. Un combat sur deux, la Taupe en glisse une vraie à un joueur au hasard. Le possédé peut en glisser une de son choix (une tous les deux combats) à qui il veut : elle doit coller à un procès-verbal, elle arrive au même moment, et rien ne la distingue d'une vraie.
+- **Montrer une fiche.** Une fois par chapitre, chaque joueur peut montrer une de ses fiches à un autre : il en reçoit la copie exacte, avec ses mentions (« de nuit », « sous la porte ») et le nom de celui qui la montre. C'est une preuve, pas une parole : on ne peut pas montrer une fiche qu'on n'a pas. La table voit le geste, pas la fiche.
+
+Pour le fil Unity : `IntentKind.Plant = 33` (possédé : a = joueur, pts = { mesure, forme, n° du combat } ; `view.plantsLeft`, `view.plantOptions` avec `lie`), `IntentKind.Share = 34` (a = n° de ma fiche, b = joueur ; `seat.shares` public ; ligne de journal publique `partage`), `fiche.slipped`, `fiche.from`.
+
+Robots (160 parties courtes, 40 longues) : en six chapitres le tribunal démasque le possédé 61 % du temps, sans innocent condamné ; la table gagne 55 %. Le partage de preuves aide beaucoup des robots qui ne se parlent pas ; à surveiller avec de vrais joueurs.

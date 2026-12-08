@@ -134,7 +134,8 @@ namespace Deck.Rules.Arcana
         private static readonly string[] FingerKeys = { "pouce", "index", "majeur", "annulaire", "auriculaire" };
 
         /// Doigts encore levés : cinq au départ, un de moins à chaque cinquième de ses PV perdu, en partant du petit. À 1, c'est le poing.
-        public int Fingers(FoeUnit f) => Math.Max(1, 5 - (f.MaxHp - f.Hp) * 5 / Math.Max(1, f.MaxHp));
+        /// Un doigt replié ne se relève pas, même si la Main est soignée : on ne dépasse jamais le compte déjà atteint.
+        public int Fingers(FoeUnit f) => Math.Max(1, Math.Min(f.Counter > 0 ? f.Counter : 5, 5 - (f.MaxHp - f.Hp) * 5 / Math.Max(1, f.MaxHp)));
 
         /// Le doigt qui joue ce tour : 0 pouce, 1 index, 2 majeur, 3 annulaire, 4 auriculaire, 5 le poing.
         /// -1 : ce n'est pas la Main, ou son coup vient d'être annulé.

@@ -76,6 +76,14 @@ namespace Deck.Rules.Flow
         private bool _fightAfterEvent;              // Le Pari : le combat attend la fin du vote
         private NodeKind _fightAfterKind;
         private int[] _tribBallot = new int[0];
+        // le Bagage (avant le premier chemin)
+        private bool[] _bagDone = new bool[0];
+        // « L'Enlèvement » : le chapitre (ordre dans la partie) où l'ovni passe ; -1 : pas dans cette partie, ou déjà passé
+        public const string AbductionId = "enlevement";
+        private int _abductChapter = -1;
+        // souvenirs gagnés dans un choix personnel (Les Deux Casiers) : on ne montre pas qui choisit
+        private bool _rewardHidden;
+        private List<int> _eventCardsFor;           // l'événement offre un écran de souvenirs à ces joueurs seulement (null : à tous)
         // compte rendu
         private int _noticeId;
         private string _noticeTitle = "";
@@ -109,8 +117,68 @@ namespace Deck.Rules.Flow
             Jingle("jingle_possession");
             InitClues();
             InitCouncil();
+            // L'Enlèvement n'arrive qu'à peu près une partie sur cinq : s'il est dû, l'ovni passe dans la première moitié de la partie.
+            if (Opt.Abduction && Cat.Events.ContainsKey(AbductionId) && Run.AbductionDue)
+                _abductChapter = Rng.Next(Math.Max(1, (Opt.Chapters.Count + 1) / 2));
             Narrate("partie_debut");
-            EnterChapter(0);
+            if (Opt.Bags) StartBags(); else EnterChapter(0);
+        }
+
+        // ================= Le Bagage =================
+        // Avant le premier chemin, chacun choisit un bonus de départ parmi ceux qu'on lui propose (demande de Loïc du 8 décembre :
+        // « on peut au début choisir des bonus comme dans Slay the Spire pour construire un deck »). Tous en même temps ; public une fois pris.
+
+        private void StartBags()
+        {
+            Phase = FlowPhase.Bag;
+            _bagDone = new bool[N];
+            for (int i = 0; i < N; i++) if (Run.BagOffers(i).Count == 0) _bagDone[i] = true;
+            if (_bagDone.All(d => d)) { EnterChapter(0); return; }
+            if (Opt.AutoBags) { AutoBags(); return; }
+            Say("bagage", "Avant de partir, chacun choisit un bagage.", 0, -1, "bagage");
+            Narrate("bagage");
+        }
+
+        /// Chaque siège qui n'a pas encore choisi prend le bagage que prendrait un robot. Pour les tests, les captures,
+        /// et un écran de jeu qui n'a pas encore l'écran du Bagage (FlowOptions.AutoBags).
+        public void AutoBags()
+        {
+            for (int i = 0; i < N && Phase == FlowPhase.Bag; i++)
+                if (!_bagDone[i]) BotStep(i, Rng);
+        }
+
+        private bool BagIntent(FlowIntent it)
+        {
+            int p = it.player;
+            if (it.Kind != IntentKind.Bag || p >= _bagDone.Length || _bagDone[p]) return false;
+            List<StartBonus> offers = Run.BagOffers(p);
+            if (it.a < 0 || it.a >= offers.Count) return false;
+            if (!Run.TakeBag(p, offers[it.a].Id)) return false;
+            _bagDone[p] = true;
+            Say("bagage", NameOf(p) + " prend « " + offers[it.a].Name + " ».", 0, -1, "bagage_pris");
+            if (_bagDone.All(d => d)) EnterChapter(0);
+            return true;
+        }
+
+        private BagOfferV BagOf(StartBonus b, int index)
+        {
+            var o = new BagOfferV
+            {
+                index = index, id = b.Id, kind = b.Kind.ToString().ToLowerInvariant(), name = b.Name, text = b.Text ?? "",
+                style = b.Style != null && Cat.Styles.TryGetValue(b.Style, out StyleInfo st) ? st.Name : "", remove = b.Remove, upgrades = b.Upgrades
+            };
+            for (int i = 0; i < b.Cards.Count; i++) o.cards.Add(CardOf(Cat.Cards[b.Cards[i]], i));
+            if (b.RelicId != null && Cat.Relics.TryGetValue(b.RelicId, out Relic r)) { o.hasRelic = true; o.relic = RelicOf(r, true); }
+            return o;
+        }
+
+        /// Le bagage pris par ce joueur (son nom), vide tant qu'il n'a pas choisi.
+        private string BagNameOf(int seat)
+        {
+            string id = Run.Party[seat].Bag;
+            if (id == null) return "";
+            StartBonus b = Run.BagOffers(seat).FirstOrDefault(o => o.Id == id);
+            return b != null ? b.Name : "";
         }
 
         // ================= Journal =================
@@ -172,6 +240,7 @@ namespace Deck.Rules.Flow
         private void EnterChapter(int order)
         {
             ChapterOrder = order;
+            RefillShares();
             Run.Chapter = Opt.ChapterEncounters ? Opt.Chapters[order] + 1 : 0;
             BuildMap();
             ResetChapterTally();
@@ -263,10 +332,14 @@ namespace Deck.Rules.Flow
                         break;
                     }
                 case NodeKind.Boss:
-                    StartCombat(n.Kind);
+                    // l'ovni n'a trouvé aucun mystère sur le chemin de ce chapitre : il passe juste avant le gardien
+                    if (AbductionNow()) { _abductChapter = -1; _fightAfterEvent = true; _fightAfterKind = n.Kind; StartEvent(false, AbductionId); }
+                    else StartCombat(n.Kind);
                     break;
                 case NodeKind.Mystery:
-                    StartEvent(false);
+                    // « L'Enlèvement » prend la place du premier mystère du chapitre tiré au départ
+                    if (AbductionNow()) { _abductChapter = -1; StartEvent(false, AbductionId); }
+                    else StartEvent(false);
                     break;
                 case NodeKind.Secret:
                     StartEvent(true);
@@ -279,6 +352,23 @@ namespace Deck.Rules.Flow
                     break;
             }
         }
+
+        /// Vrai si l'ovni doit passer maintenant : l'Enlèvement est dû dans cette partie, on est arrivé au chapitre tiré (ou plus loin), et il n'est pas encore sorti.
+        private bool AbductionNow() => _abductChapter >= 0 && ChapterOrder >= _abductChapter && !Final
+            && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab);
+
+        /// Un événement du tirage ordinaire : tout sauf l'Enlèvement, qui ne sort que s'il est dû (une partie sur cinq).
+        /// Les événements qui paient en pistes (Les Archives, Les Deux Casiers, Le Trou de Serrure) attendent qu'un combat ait été joué :
+        /// avant, la Taupe n'a rien à dire.
+        private bool InDraw(string id)
+        {
+            if (id == AbductionId) return false;
+            VoteEvent ev = Cat.Events[id];
+            if (PaysClues(ev) && (!CluesOn || _fightLogs.Count == 0)) return false;
+            return true;
+        }
+
+        private static bool PaysClues(VoteEvent ev) => ev.Options.Any(o => o.Effects.Any(f => f.Op == EvOp.Clue || f.Op == EvOp.ClueOne));
 
         // ================= Combat =================
 
@@ -376,7 +466,15 @@ namespace Deck.Rules.Flow
             {
                 ArcanaCard pick = ArcanaBot.PickReward(_offers[seat], Run.Party[seat], st, rng);
                 int idx = pick == null ? -1 : _offers[seat].IndexOf(pick);
-                return Apply(idx >= 0 ? FlowIntent.Of(seat, IntentKind.TakeReward, idx) : FlowIntent.Of(seat, IntentKind.SkipReward));
+                // Le Troc : le robot échange le souvenir contre une carte de base tant qu'il en a en double
+                int swap = Cat.Balance.RewardSwap && Run.BasicIndex(seat) >= 0 ? -2 : -1;
+                return Apply(idx >= 0 ? FlowIntent.Of(seat, IntentKind.TakeReward, idx, swap) : FlowIntent.Of(seat, IntentKind.SkipReward));
+            }
+            if (Phase == FlowPhase.Bag && seat < _bagDone.Length && !_bagDone[seat])
+            {
+                List<StartBonus> offers = Run.BagOffers(seat);
+                StartBonus pick = ArcanaBot.PickBag(offers, st, rng);
+                return pick != null && Apply(FlowIntent.Of(seat, IntentKind.Bag, offers.IndexOf(pick)));
             }
             return false;
         }
@@ -638,13 +736,19 @@ namespace Deck.Rules.Flow
 
         // ================= Souvenirs =================
 
-        private void StartReward(bool thenHotel, int tier = -1)
+        /// only : seuls ces joueurs choisissent un souvenir (un événement qui ne paie qu'eux) ; hidden : on ne montre pas qui choisit.
+        private void StartReward(bool thenHotel, int tier = -1, List<int> only = null, bool hidden = false)
         {
             Phase = FlowPhase.Reward;
             _thenHotel = thenHotel;
+            _rewardHidden = hidden;
             _offers = new List<ArcanaCard>[N];
             _rewardDone = new bool[N];
-            for (int i = 0; i < N; i++) _offers[i] = tier >= 0 ? Run.Offers(i, tier) : Run.Offers(i);
+            for (int i = 0; i < N; i++)
+            {
+                if (only != null && !only.Contains(i)) { _offers[i] = new List<ArcanaCard>(); _rewardDone[i] = true; continue; }
+                _offers[i] = tier >= 0 ? Run.Offers(i, tier) : Run.Offers(i);
+            }
         }
 
         private bool RewardIntent(FlowIntent it)
@@ -654,14 +758,17 @@ namespace Deck.Rules.Flow
             if (it.Kind == IntentKind.TakeReward)
             {
                 if (it.a < 0 || it.a >= _offers[p].Count) return false;
-                Run.Take(p, _offers[p][it.a]);
+                // Le Troc : le souvenir prend la place d'une carte de départ au lieu de s'ajouter (b = -2 : celle que le jeu propose).
+                int swap = it.b == -2 ? Run.BasicIndex(p) : it.b;
+                if (it.b != -1 && (swap < 0 || !Run.CanSwap(p, swap))) return false;
+                if (swap < 0 || !Run.Swap(p, _offers[p][it.a], swap)) Run.Take(p, _offers[p][it.a]);
                 if (_offers[p][it.a].Louche) Crumb(p, CrumbLoucheTaken);
             }
             else if (it.Kind != IntentKind.SkipReward) return false;
             _rewardDone[p] = true;
             if (_rewardDone.All(d => d))
             {
-                _lastGold = 0;
+                _lastGold = 0; _rewardHidden = false;
                 if (!StartTreasure()) { if (_thenHotel) AfterGuardian(); else BackToMap(); }
             }
             return true;
@@ -718,22 +825,22 @@ namespace Deck.Rules.Flow
             string forced = only;
             if (forced == null && !secret && Opt.UniqueOdds > 0)
             {
-                List<string> waiting = Cat.Events.Keys.Where(id => Cat.Events[id].Unique && !Cat.Events[id].BeforeCombat && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
+                List<string> waiting = Cat.Events.Keys.Where(id => InDraw(id) && Cat.Events[id].Unique && !Cat.Events[id].BeforeCombat && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
                 if (waiting.Count > 0 && Rng.Next(Opt.UniqueOdds) == 0) forced = waiting[Rng.Next(waiting.Count)];
             }
             // une épreuve ne prend jamais la place d'un événement unique pas encore sorti (Le Fez)
-            if (forced == null && !secret && CluesOn && Opt.TrialOdds > 0 && !Cat.Events.Values.Any(e => e.Unique && Run.CanOffer(e)) && Rng.Next(Opt.TrialOdds) == 0) { RevealSecretClue(); StartTrial(false); return; }
+            if (forced == null && !secret && CluesOn && Opt.TrialOdds > 0 && !Cat.Events.Values.Any(e => e.Id != AbductionId && e.Unique && Run.CanOffer(e)) && Rng.Next(Opt.TrialOdds) == 0) { RevealSecretClue(); StartTrial(false); return; }
             Phase = FlowPhase.Event;
             _evSecret = secret; if (secret) Narrate("zone_secrete");
-            _evStage = 0; _chest = null; _insignes = null; _insigneFor = -1; _eventCardTier = -1;
+            _evStage = 0; _chest = null; _insignes = null; _insigneFor = -1; _eventCardTier = -1; _eventCardsFor = null;
             _extraCast = false;
             _evLines.Clear();
             _evBallot = Enumerable.Repeat(-2, N).ToArray();
             if (secret) _ev = FlowContent.SecretEvent(Chapter);
             else
             {
-                List<string> pool = Cat.Events.Keys.Where(id => !Cat.Events[id].BeforeCombat && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
-                if (pool.Count == 0) { _usedEvents.Clear(); pool = Cat.Events.Keys.Where(id => !Cat.Events[id].BeforeCombat && Run.CanOffer(Cat.Events[id])).ToList(); }
+                List<string> pool = Cat.Events.Keys.Where(id => InDraw(id) && !Cat.Events[id].BeforeCombat && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
+                if (pool.Count == 0) { _usedEvents.Clear(); pool = Cat.Events.Keys.Where(id => InDraw(id) && !Cat.Events[id].BeforeCombat && Run.CanOffer(Cat.Events[id])).ToList(); }
                 string id2 = pool[Rng.Next(pool.Count)];
                 // les événements uniques (Le Fez) pèsent sur toute la fin de partie : tant qu'ils ne sont pas sortis,
                 // ils ont une chance sur UniqueOdds de passer devant les autres, pour qu'une partie les voie presque toujours
@@ -747,7 +854,15 @@ namespace Deck.Rules.Flow
             if (_evVote != null) _evVote.TieBreaker = Chief;   // le Chef élu au Conseil tranche les égalités des votes à patte levée
             Say("evenement", _ev.Name + ". " + _ev.Text);
             if (!string.IsNullOrEmpty(_ev.Rules)) Say("regle", _ev.Rules);
-            if (_ev.Vocal) Narrate("vote_ouvert");
+            if (_ev.Id == AbductionId) Narrate("enlevement");
+            else if (_ev.Vocal) Narrate("vote_ouvert");
+        }
+
+        /// Pour les tests et les captures : lance tout de suite cet événement (archives, casiers, serrure, enlevement, fez…).
+        public void ForceEvent(string id)
+        {
+            if (!Started || Phase == FlowPhase.Over || Phase == FlowPhase.Bag || id == null || !Cat.Events.ContainsKey(id)) return;
+            StartEvent(false, id);
         }
 
         private void RevealSecretClue()
@@ -839,7 +954,13 @@ namespace Deck.Rules.Flow
                 // une ligne pour le seul désigné (Le Fez) : elle dépend de son camp, personne d'autre ne la reçoit
                 if (o.Whisper != null && o.WhisperTo >= 0) Say("souffle", o.Whisper, 1, o.WhisperTo, _ev.Id);
                 bool pub = _ev.Mode == VoteMode.Public || _ev.Mode == VoteMode.Designate;
-                if (pub)
+                if (_ev.Personal)
+                {
+                    // chacun pour soi, en secret : la table ne lit que le compte (la dernière ligne des règles), jamais qui
+                    if (o.Lines.Count > 0) _evLines.Add(o.Lines[o.Lines.Count - 1]);
+                    o.Lines.Clear();
+                }
+                else if (pub)
                     for (int i = 0; i < N; i++)
                         _evLines.Add(Run.Party[i].Name + " : " + (_ev.Mode == VoteMode.Designate ? Run.Party[_evBallot[i]].Name : _ev.Options[_evBallot[i]].Label) + ".");
                 else
@@ -851,12 +972,21 @@ namespace Deck.Rules.Flow
                 foreach (string s in o.Lines)
                     if (!s.StartsWith("Vote à patte levée") && !s.StartsWith("Décompte :")) _evLines.Add(s);
                 if (o.Searched != null) _evLines.Add("Dans ses poches : " + string.Join(", ", o.Searched) + ".");
-                if (r.Tie) Narrate("vote_egalite");
+                if (_ev.Personal) { }
+                else if (r.Tie) Narrate("vote_egalite");
                 else if (_ev.Mode == VoteMode.Unanimity && r.Winner != 0) Narrate("vote_desaccord");
                 else if (r.Tally.Count(t => t > 0) > 1) Narrate("vote_desaccord");
                 else Narrate("vote_unanime");
                 if (o.SpoiledBy >= 0) Crumb(o.SpoiledBy, CrumbExtraBallot);
                 if (o.CardTier >= 0) _eventCardTier = o.CardTier;
+                PayClues(o);
+                if (o.CardsFor.Count > 0) _eventCardsFor = o.CardsFor.Distinct().ToList();
+                if (o.Abducted >= 0)
+                {
+                    // l'écran joue l'enlèvement : la lumière verte, le héros qui monte, et son retour avec un membre en fer-blanc
+                    _events.Add(new FlowEvent { kind = "enlevement", text = "", target = o.Abducted, amount = o.RobotLimb, key = "enlevement", card = string.Join(",", o.Ovni) });
+                    Narrate("enlevement_retour", Run.Party[o.Abducted].ClassId);
+                }
                 if (o.HammerPending)
                 {
                     _evStage = 1;
@@ -886,6 +1016,43 @@ namespace Deck.Rules.Flow
             return true;
         }
 
+        /// L'enquête contre la puissance : les pistes gagnées dans un événement. Lue à toute la table (Les Archives), ou glissée à un seul
+        /// (Le Trou de Serrure, Les Deux Casiers : là, sans dire à qui). Si la Taupe n'a plus rien de neuf à dire, elle paie en pièces.
+        private void PayClues(EventOutcome o)
+        {
+            for (int k = 0; k < o.PublicClues; k++)
+            {
+                if (ShowPublicPiste())
+                {
+                    Fiche f = _publicPistes[_publicPistes.Count - 1];
+                    _evLines.Add("La Taupe lit à voix haute : « " + FicheText(f.Kind, f.A, f.B, f.Answer) + " »");
+                }
+                else
+                {
+                    for (int i = 0; i < N; i++) Run.Party[i].Gold += ClueConsolation;
+                    _evLines.Add("La Taupe n'a rien de neuf à dire. Elle paie le dérangement : " + ClueConsolation + " pièces chacun.");
+                }
+            }
+            foreach (int seat in o.ClueFor)
+            {
+                if (seat < 0 || seat >= N) continue;
+                bool secret = _ev != null && _ev.Personal;
+                // l'annonce a sa propre clé : la clé « piste » est celle de la piste d'après combat (une seule par combat, à tour de rôle)
+                if (GivePisteTo(seat, false))
+                {
+                    if (!secret) Say("piste", "La Taupe glisse une piste à " + NameOf(seat) + ".", 0, -1, "piste_designe");
+                    Say("piste", "La Taupe te glisse une piste. Elle est dans ton carnet.", 1, seat, "piste_evenement");
+                }
+                else
+                {
+                    Run.Party[seat].Gold += ClueConsolation;
+                    Say("piste", "La Taupe n'a rien de neuf à te dire. Elle te paie le dérangement : " + ClueConsolation + " pièces.", 1, seat, "piste_rien");
+                }
+            }
+        }
+
+        public const int ClueConsolation = 15;
+
         private void FinishEvent(int winner)
         {
             if (_inTreasure)
@@ -902,8 +1069,11 @@ namespace Deck.Rules.Flow
             bool dig = _evSecret && winner == 0;
             int tier = _eventCardTier; _eventCardTier = -1;
             bool fight = _fightAfterEvent; _fightAfterEvent = false;
+            List<int> cardsFor = _eventCardsFor; _eventCardsFor = null;
+            bool personal = _ev.Personal;
             _ev = null; _evVote = null; _chest = null; _insignes = null; _insigneFor = -1;
             if (fight) StartCombat(_fightAfterKind);
+            else if (tier >= 0 && cardsFor != null) StartReward(false, tier, cardsFor, personal);
             else if (tier >= 0) StartReward(false, tier);
             else if (dig) StartReward(false);
             else BackToMap();
@@ -1074,6 +1244,8 @@ namespace Deck.Rules.Flow
             if (it.Kind == IntentKind.SecretBuy) return SecretBuy(it.player, it.a);
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
             if (it.Kind == IntentKind.Note) return Note(it.player, it.a);
+            if (it.Kind == IntentKind.Plant) return Plant(it.player, it.a, it.pts);
+            if (it.Kind == IntentKind.Share) return Share(it.player, it.a, it.b);
             if (it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
             if (it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             if (it.Kind == IntentKind.PassFiole) return PassFiole(it.player, it.a, it.b);
@@ -1089,6 +1261,7 @@ namespace Deck.Rules.Flow
                 case FlowPhase.Trial: return TrialIntent(it);
                 case FlowPhase.Vigil: return VigilIntent(it);
                 case FlowPhase.Council: return CouncilIntent(it);
+                case FlowPhase.Bag: return BagIntent(it);
             }
             return false;
         }
@@ -1189,7 +1362,7 @@ namespace Deck.Rules.Flow
             switch (d.ClassId)
             {
                 case ArcanaContent.Crapaud: case ArcanaContent.Rat: case ArcanaContent.Hibou: case ArcanaContent.Serpent: case ArcanaContent.AtoutClass: return d.ClassId;
-                default: return "neutre";
+                default: return d.Archetype == "ovni" ? "ovni" : "neutre";
             }
         }
 
@@ -1249,7 +1422,8 @@ namespace Deck.Rules.Flow
                 index = index, id = d.Id, name = c.Label, text = ArcanaText.Describe(_describer, null, c), cost = BaseCost(c),
                 aim = (int)d.Aim, kind = KindName(d.Kind), classId = Frame(d), rarity = d.Rarity.ToString().ToLowerInvariant(),
                 glyph = Glyph(d.Effects.Count > 0 ? d.Effects[0].Op.ToString() : "", d.Kind), up = c.Up, louche = d.Louche,
-                mention = c.Mention != null ? c.Mention.Name : "", upgradable = !c.Up && d.Kind != CardKind.Malediction, atout = d.Rarity == Rarity.Atout
+                mention = c.Mention != null ? c.Mention.Name : "", upgradable = !c.Up && d.Kind != CardKind.Malediction, atout = d.Rarity == Rarity.Atout,
+                style = ArcanaBag.StyleName(Cat, d) ?? "", ovni = d.Archetype == "ovni"
             };
         }
 
@@ -1316,7 +1490,8 @@ namespace Deck.Rules.Flow
             switch (Phase)
             {
                 case FlowPhase.Map: return _pathBallot.Length > i && _pathBallot[i] >= 0;
-                case FlowPhase.Reward: return _rewardDone.Length > i && _rewardDone[i];
+                case FlowPhase.Reward: return !_rewardHidden && _rewardDone.Length > i && _rewardDone[i];
+                case FlowPhase.Bag: return _bagDone.Length > i && _bagDone[i];
                 case FlowPhase.Event:
                     if (_evStage == 1) return i != Run.PendingHammer;
                     if (_evStage == 2) return _chestWish.Length > i && _chestWish[i] != -2;
@@ -1355,7 +1530,7 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < N; i++)
             {
                 HeroLoadout l = Run.Party[i];
-                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), fez = Run.Fez == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
+                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, fez = Run.Fez == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), shares = SharesOf(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
                     fioles = FiolesOf(SeatFioles(i)), fioleSlots = Cat.Balance.FioleSlots });
             }
             v.fez = Run.Fez; v.chief = Chief; v.watched = Watched;
@@ -1396,8 +1571,28 @@ namespace Deck.Rules.Flow
                 v.reward.done = _rewardDone[seat];
                 v.reward.goldGained = _lastGold;
                 v.reward.recap.AddRange(_lastRecap);
+                v.reward.hidden = _rewardHidden;
                 if (!v.reward.done)
-                    for (int i = 0; i < _offers[seat].Count; i++) v.reward.offers.Add(CardOf(_offers[seat][i], i));
+                {
+                    string mine = Run.StyleOf(seat);
+                    for (int i = 0; i < _offers[seat].Count; i++)
+                    {
+                        CardV cv = CardOf(_offers[seat][i], i);
+                        cv.myStyle = mine != null && cv.style.Length > 0 && _offers[seat][i].Archetype == mine;
+                        v.reward.offers.Add(cv);
+                    }
+                    int sw = Cat.Balance.RewardSwap ? Run.BasicIndex(seat) : -1;
+                    if (sw >= 0 && Run.CanSwap(seat, sw)) { v.reward.swapIndex = sw; v.reward.swapName = me.Deck[sw].Label; }
+                }
+            }
+            if (Phase == FlowPhase.Bag)
+            {
+                List<StartBonus> bags = Run.BagOffers(seat);
+                for (int i = 0; i < bags.Count; i++)
+                {
+                    v.bag.offers.Add(BagOf(bags[i], i));
+                    if (bags[i].Id == me.Bag) v.bag.mine = i;
+                }
             }
             if (Phase == FlowPhase.Event && _ev != null) FillEvent(v, seat);
             if (Phase == FlowPhase.Council) FillCouncil(v, seat);
@@ -1479,7 +1674,7 @@ namespace Deck.Rules.Flow
                     alive = u != null && u.Alive, ended = h.Ended, taunt = u != null && u.Taunt, energy = h.Energy, handCount = h.HandCount, drawCount = h.DrawCount,
                     discardCount = h.DiscardCount, exhaustCount = h.ExhaustCount, played = u != null ? u.CardsPlayed : 0,
                     forge = h.Forge, flame = h.Flame, candleSlots = h.CandleSlots, candles = new List<int>(h.Candles), candleCharges = new List<int>(h.CandleCharges),
-                    shadow = h.Shadow, shadowPlays = h.ShadowPlays, guardedBy = u != null ? u.GuardedBy : -1,
+                    shadow = h.Shadow, shadowPlays = h.ShadowPlays, guardedBy = u != null ? u.GuardedBy : -1, robotLimb = h.RobotLimb,
                     fioles = FiolesOf(h.Fioles, h.Id == hero && u != null && u.Alive && !u.Ended && !k.Announcing && !k.Over),
                     shown = h.Shown, assaultHeldUp = h.AssaultHeldUp, shownCover = h.ShownCover, jailed = h.Jailed, jailBreak = h.JailBreak,
                     open = u != null && u.Open, openHand = OpenHand(u),
@@ -1592,7 +1787,7 @@ namespace Deck.Rules.Flow
         {
             EventV e = v.evt;
             e.id = _ev.Id; e.title = _ev.Name; e.text = _ev.Text; e.vocal = _ev.Vocal; e.discussSeconds = _ev.DiscussSeconds;
-            e.secretZone = _evSecret; e.stage = _evStage;
+            e.secretZone = _evSecret; e.stage = _evStage; e.personal = _ev.Personal;
             e.mode = _ev.Naming ? 5 : (int)_ev.Mode;
             bool designate = _ev.Naming || _ev.Mode == VoteMode.Designate;
             if (designate)

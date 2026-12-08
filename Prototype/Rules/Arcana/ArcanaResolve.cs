@@ -262,7 +262,7 @@ namespace Deck.Rules.Arcana
                     Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
                     DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count,
                     Shadow = h.Shadow, ShadowPlays = h.ShadowPlays, Relics = h.Relics.Select(r => r.Id).ToList(), Fioles = h.Fioles.Select(f => f.Id).ToList(), GuardedBy = h.GuardedBy,
-                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, ShownCover = h.ShownCover, Shown = IsShown(h), Jailed = h.Jailed, JailBreak = h.JailBreak,
+                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, ShownCover = h.ShownCover, Shown = IsShown(h), Jailed = h.Jailed, JailBreak = h.JailBreak, RobotLimb = h.RobotLimb,
                     Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
                 };
                 hv.Open = h.Open;
@@ -272,7 +272,7 @@ namespace Deck.Rules.Arcana
                     {
                         Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), Text = ArcanaText.Describe(this, h, c), ShadowText = ArcanaText.ShadowNote(this, h, c),
                         Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && h.Jailed == 0 && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap) && !AtoutBlocked(h, c), Aim = c.Def.Aim,
-                        ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up,
+                        ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up, Style = ArcanaBag.StyleName(Catalog, c.Def),
                         MainOp = c.Def.Effects.Count > 0 ? c.Def.Effects[0].Op.ToString() : c.Def.Kind.ToString()
                     }).ToList();
                     if (h.Id == player) { hv.Possessed = h.Possessed; hv.Voices = h.Voices; }
@@ -370,6 +370,8 @@ namespace Deck.Rules.Arcana
         public bool Open;
         /// Enfermé par l'Index de la Main de Dieu : tours restants (0 = libre). JailBreak, pour l'enquête : dégâts infligés à la Main pendant qu'un allié était enfermé.
         public int Jailed; public int JailBreak;
+        /// « L'Enlèvement » : le membre robot du héros (-1 aucun ; 0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite). Public.
+        public int RobotLimb = -1;
         public int Forge; public int Flame; public int CandleSlots; public List<int> Candles = new List<int>(); public List<int> CandleCharges = new List<int>();
         public List<CardView> Hand;
     }
@@ -378,6 +380,8 @@ namespace Deck.Rules.Arcana
     {
         public string Id; public string Name; public int Cost; public string Text; public bool Playable; public Aim Aim;
         public string ClassId; public CardKind Kind; public Rarity Rarity; public string MainOp; public string Vfx; public bool Up;
+        /// Le nom du style de la carte, à écrire dessus (« La Forge », « Clair-Obscur »…). Null : carte de base, louche, jeton, OVNI.
+        public string Style;
         /// Hibou en Ombre : ce que la carte fait à la place de son Armure ou de ses soins. Null sinon.
         public string ShadowText;
     }
