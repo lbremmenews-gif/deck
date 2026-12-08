@@ -110,6 +110,12 @@ namespace Deck.UI
             Debug.Log("[CLIC] siège " + me + " (" + View(me).flow.classId + ")");
             var missing = Deck.Rules.Flow.FlowContent.StrikeNames.Where(n => { var t = Resources.Load<Texture2D>("Strikes/coup_" + n); return t == null || t.width < 2000; }).ToList();
             Check(missing.Count == 0, "les " + Deck.Rules.Flow.FlowContent.StrikeNames.Length + " planches de coups se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
+            var bossIds = Deck.Rules.Arcana.ArcanaContent.Build().BossDeck.Distinct().ToList();
+            var bossMissing = bossIds.Where(id => Resources.Load<Texture2D>("CardArt/" + id) == null).ToList();
+            Check(bossMissing.Count == 0, "les " + bossIds.Count + " cartes de Melchisédech ont leur image" + (bossMissing.Count > 0 ? " (manquent : " + string.Join(", ", bossMissing) + ")" : ""));
+            var fioleIds = Deck.Rules.Arcana.ArcanaContent.Build().Fioles.Keys.ToList();
+            var fioleMissing = fioleIds.Where(id => Resources.Load<Texture2D>("Fioles/" + id) == null).ToList();
+            Check(fioleMissing.Count == 0, "les " + fioleIds.Count + " fioles ont leur image" + (fioleMissing.Count > 0 ? " (manquent : " + string.Join(", ", fioleMissing) + ")" : ""));
 
             // 1. La carte : tracer, voir le trait chez les autres, effacer, voter.
             _c.AdvanceUntil(me, v => v.phase == "PathChoice" && v.pathPending);
@@ -190,6 +196,25 @@ namespace Deck.UI
                     if (Screen.DebugHeroRecoil) { hitSeen = true; yield return Shot("../coups/unity_coup_impact.png"); yield return new WaitForSecondsRealtime(0.22f); yield return Shot("../coups/unity_heros_touche.png"); yield return Shot("../interface-v2/unity_combat_touche.png"); }
                 }
                 Check(hitSeen, "un héros touché recule et tremble");
+                { float tp = Time.realtimeSinceStartup; while (!Screen.DebugPunchSeen && Time.realtimeSinceStartup - tp < 2.5f) yield return null; }
+                Check(Screen.DebugPunchSeen, "le nombre d'un coup d'ange jaillit à × 1,5");
+                // 2 quinquies. Un clic pendant les coups des anges les accélère.
+                bool fastSeen = false;
+                for (int round = 0; round < 60 && !fastSeen; round++)
+                {
+                    if (View(me).phase != "Combat" || View(me).over) break;
+                    _c.StepSeat(me);
+                    _c.StepOthers(me);
+                    float t2 = Time.realtimeSinceStartup;
+                    while (!Screen.DebugStrikesPlaying && Time.realtimeSinceStartup - t2 < 0.9f) yield return null;
+                    if (!Screen.DebugStrikesPlaying) continue;
+                    float ts = Screen.DebugTimeShift;
+                    yield return Click(new Vector2(1100f, 230f));
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    fastSeen = true;
+                    Check(Screen.DebugStrikeFastSeen && Screen.DebugTimeShift - ts > 0.2f, "un clic pendant les coups des anges les accélère (+" + (Screen.DebugTimeShift - ts).ToString("0.00") + " s)");
+                }
+                if (!fastSeen) Debug.Log("[CLIC] (pas de coup d'ange pour essayer l'accélération)");
                 Check(Screen.DebugMaxUnitScale <= 1.081f, "aucune carte de la scène ne dépasse 1,08 (max " + Screen.DebugMaxUnitScale.ToString("0.000") + ")");
             }
             else Check(false, "pas de combat trouvé");
@@ -227,6 +252,19 @@ namespace Deck.UI
                 }
                 else Debug.Log("[CLIC] (pas assez de pièces pour une carte : " + gold + ")");
                 yield return Shot("../interface-v2/unity_clic_comptoir.png");
+                yield return Shot("../fioles/unity_fioles_comptoir.png");
+                var fcat = Deck.Rules.Arcana.ArcanaContent.Build().Fioles;
+                var flaskItem = View(me).flow.hotel.shop.Where(s => s.kind == "fiole" && !s.sold && !s.louche && s.price <= View(me).flow.gold)
+                    .OrderByDescending(s => fcat.TryGetValue(s.id, out var fd) && fd.Aim == Deck.Rules.Arcana.Aim.Enemy).FirstOrDefault(); // une fiole à lancer, si possible
+                if (flaskItem != null)
+                {
+                    int before = View(me).flow.seats.First(s => s.player == me).fioles.Count;
+                    _c.Submit(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.Buy, flaskItem.index));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Check(View(me).flow.seats.First(s => s.player == me).fioles.Count > before, "achat d'une fiole au comptoir (" + flaskItem.name + ")");
+                    yield return Shot("../fioles/unity_fioles_comptoir_achat.png");
+                }
+                else Debug.Log("[CLIC] (pas de fiole abordable au comptoir)");
                 yield return Key(UnityEngine.InputSystem.Key.Escape);
                 yield return new WaitForSecondsRealtime(0.3f);
                 Check(Screen.DebugHotelView == 0, "Échap au comptoir : retour à l'hôtel");
@@ -252,13 +290,49 @@ namespace Deck.UI
             }
             else Check(false, "pas d'hôtel trouvé (phase " + View(me).phase + ", fin " + View(me).over + ")");
 
+            // 3 bis. Les fioles en combat : bulle au survol, puis lancée (ou bue).
+            System.Func<PlayerView, Deck.Rules.Flow.FioleV> usableFiole = v => v.hasFlow && v.flow != null && v.phase == "Combat" && !v.over && !v.endedTurn && v.flow.combat != null
+                ? v.flow.combat.heroes.Where(h => h.player == me).SelectMany(h => h.fioles).FirstOrDefault(q => q.usable) : null;
+            if (_c.AdvanceUntil(me, v => usableFiole(v) != null))
+            {
+                yield return new WaitForSecondsRealtime(2.5f);
+                Settle();
+                yield return new WaitForSecondsRealtime(0.5f);
+                var fv = usableFiole(View(me));
+                Vector2 fp = fv != null ? Screen.DebugFiolePos(fv.slot) : new Vector2(-1f, -1f);
+                if (fv != null && fp.x >= 0f)
+                {
+                    yield return Move(fp);
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    yield return Shot("../fioles/unity_fioles_combat.png");
+                    yield return Click(fp);
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    var cb = View(me).flow.combat;
+                    int tgt = fv.aim == 1 ? cb.foes.Where(x => x.alive).Select(x => x.id).DefaultIfEmpty(-1).First() : fv.aim == 2 ? cb.myHero : -1;
+                    if (fv.aim != 0)
+                    {
+                        Check(Screen.DebugFioleAiming, "clic sur une fiole à cible : le choix de la cible s'ouvre");
+                        yield return Shot("../fioles/unity_fiole_cible.png");
+                        yield return Click(Screen.DebugUnitCenter(tgt));
+                    }
+                    yield return new WaitForSecondsRealtime(fv.aim == 1 ? 0.28f : 0.6f);
+                    yield return Shot(fv.aim == 1 ? "../fioles/unity_fiole_lancee.png" : "../fioles/unity_fiole_bue.png");
+                    yield return new WaitForSecondsRealtime(0.8f);
+                    bool gone = !View(me).flow.combat.heroes.Where(h => h.player == me).SelectMany(h => h.fioles).Any(q => q.slot == fv.slot && q.id == fv.id);
+                    Check(gone, "la fiole « " + fv.name + " » est utilisée (visée " + fv.aim + ")");
+                }
+                else Debug.Log("[CLIC] (fiole utilisable mais pas de poche à l'écran)");
+            }
+            else Debug.Log("[CLIC] (pas de combat avec une fiole utilisable)");
+
             // 4. Reliques : le coffre, l'insigne, la règle en clair, le Pari (selon ce que la partie rencontre).
-            bool seenChest = false, seenIns = false, seenRules = false, seenWager = false;
+            bool seenChest = false, seenIns = false, seenRules = false, seenWager = false, seenSpoil = false;
             System.Func<PlayerView, int> what = v =>
             {
                 if (!v.hasFlow || v.flow == null || v.over) return 0;
                 var e = v.flow.evt;
                 bool ev = v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Event && e != null;
+                if (ev && e.stage == 0 && e.canSpoil && !e.spoil && e.myVote == -2 && !seenSpoil) return 5;
                 if (ev && e.stage == 2 && e.myRelic == -2 && !seenChest) return 1;
                 if (ev && e.stage == 3 && !seenIns) return 2;
                 if (ev && e.stage == 0 && !string.IsNullOrEmpty(e.rules) && !seenRules) return 3;
@@ -268,6 +342,7 @@ namespace Deck.UI
             // Des parties de robots dont on sait qu'elles ouvrent vite le coffre, l'insigne, Le Pari (77) et une règle en clair (90) : voir RelicSeedFinder.
             var relicSeeds = new Queue<int>(new[] { 77, 8, 24, 65, 109, 16, 19, 55, 69, 6, 103, 83, 12, 52, 17, 90, 58 });
             _c.NewGame(relicSeeds.Dequeue());
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
             for (int guard = 0; guard < 40 && !(seenChest && seenIns && seenRules && seenWager); guard++)
             {
                 if (!_c.AdvanceUntil(me, v => what(v) != 0))
@@ -275,6 +350,7 @@ namespace Deck.UI
                     if (relicSeeds.Count == 0) break;
                     Debug.Log("[CLIC] (partie de robots finie sans tout voir, graine suivante)");
                     _c.NewGame(relicSeeds.Dequeue());
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
                     continue;
                 }
                 int k = what(View(me));
@@ -316,6 +392,16 @@ namespace Deck.UI
                 }
                 else if (k == 3) { seenRules = true; yield return Shot("../reliques/unity_regle.png"); }
                 else if (k == 4) { seenWager = true; yield return Shot("../reliques/unity_pari.png"); }
+                else if (k == 5)
+                {
+                    seenSpoil = true;
+                    yield return Shot("../reliques/unity_gacher.png");
+                    yield return Click(new Vector2(590f, 978f));
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    var e3 = View(me).flow.evt;
+                    Check(e3 == null || e3.stage != 0 || e3.spoil, "possédé : le bouton « je gâche » est pris en compte");
+                    yield return Shot("../reliques/unity_gacher_pris.png");
+                }
                 if (View(me).flow.seats.Any(s => s.relics.Count > 0)) yield return Shot("../reliques/unity_pastilles.png");
             }
             Debug.Log("[CLIC] reliques : coffre " + seenChest + ", insigne " + seenIns + ", règle " + seenRules + ", pari " + seenWager);

@@ -161,6 +161,7 @@ namespace Deck.UI
             Image stripe = Img(box, "__aucun", "Liseré"); stripe.sprite = null; stripe.color = cls;
             Image rule = Img(box, "__aucun", "Filet"); rule.sprite = null; rule.color = UiKit.Ink;
             TextMeshProUGUI title = Txt(box, Caps(k.name ?? ""), 23, string.IsNullOrEmpty(k.classId) ? UiKit.Ink : cls, true, TextAlignmentOptions.MidlineLeft, 2);
+            title.enableAutoSizing = true; title.fontSizeMin = 13; title.fontSizeMax = 23;
             body.transform.SetAsLastSibling();
             // positions depuis le coin haut gauche de la bulle (TipW × h)
             void TL(RectTransform r, float x, float y, float w, float hh)

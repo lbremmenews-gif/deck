@@ -12,7 +12,7 @@ namespace Deck.Vfx.Editor
         {
             string path = assetPath.Replace((char)92, '/');
             bool strike = path.Contains("/_Project/Resources/Strikes/");
-            bool relic = path.Contains("/_Project/Resources/Relics/");
+            bool relic = path.Contains("/_Project/Resources/Relics/") || path.Contains("/_Project/Resources/Fioles/");
             if (!path.Contains("/_Project/Resources/CardArt/") && !strike && !relic) return;
             var ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Default;

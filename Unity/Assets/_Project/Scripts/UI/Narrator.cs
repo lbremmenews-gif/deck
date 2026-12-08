@@ -106,8 +106,8 @@ namespace Deck.UI
             }
             _box.SetAsLastSibling();
             _text.text = subtitle;
-            _box.sizeDelta = new Vector2(1180f, subtitle.Length > 95 ? 84f : 52f);
             _long = subtitle.Length > 95;
+            SizeBox();
             PlaceBox();
             _shownAt = Time.realtimeSinceStartup;
             _hideAt = _shownAt + life;
@@ -117,13 +117,28 @@ namespace Deck.UI
         public static bool Bottom;
         private static bool _long;
 
+        /// <summary>Hors combat : une seule bande tout en bas (1500 × 56), le texte se resserre pour tenir sur une ou deux lignes ; en combat, sous la barre du haut.</summary>
+        private static void SizeBox()
+        {
+            if (_box == null || _text == null) return;
+            if (Bottom) { _box.sizeDelta = new Vector2(1500f, 56f); _text.enableAutoSizing = true; _text.fontSizeMin = 14f; _text.fontSizeMax = 22f; }
+            else { _box.sizeDelta = new Vector2(1180f, _long ? 84f : 52f); _text.enableAutoSizing = false; _text.fontSize = 24f; }
+        }
+
+        /// <summary>Efface la phrase tout de suite (une autre réplique prend la place).</summary>
+        public static void Hide() { _hideAt = Mathf.Min(_hideAt, Time.realtimeSinceStartup); }
+
+        /// <summary>Quand la dernière phrase est apparue (temps réel).</summary>
+        public static float ShownAt => _shownAt;
+
         /// <summary>Une phrase est à l'écran (les petites phrases du bas se cachent pendant ce temps).</summary>
         public static bool Showing => _box != null && Time.realtimeSinceStartup < _hideAt;
 
         private static void PlaceBox()
         {
             if (_box == null) return;
-            float y = Bottom ? (_long ? -1026f : -1036f) : (_long ? -124f : -107f);
+            SizeBox();
+            float y = Bottom ? -1048f : (_long ? -124f : -107f);
             _box.anchoredPosition = new Vector2(960f, y);
         }
 

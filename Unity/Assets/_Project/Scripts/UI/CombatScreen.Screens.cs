@@ -315,7 +315,7 @@ namespace Deck.UI
                 yy += step;
             }
             string foot = e.mode == 3 ? "Il faut l'unanimité." : (e.mode == 5 ? "Personne ne voit le nom que tu écris." : "En cas d'égalité, le sort décide.");
-            if (yy - step + h + 50f < 1060f)
+            if (yy - step + h + 50f < 1005f)
             {
                 TextMeshProUGUI ft = Txt(_phase, foot, 20, CountGrey, false);
                 Place(ft.rectTransform, 1310, yy - step + h + 50f, 800, 30);
