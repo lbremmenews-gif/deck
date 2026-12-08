@@ -405,6 +405,8 @@ namespace Deck.Rules.Flow
                             : FlowContent.HitOfKey(e.Vfx) ?? FlowContent.HitOf(string.IsNullOrEmpty(last) ? null : last, string.IsNullOrEmpty(last) ? "" : ClassOf(e.Actor), hu.Shadow);
                     }
                 }
+                // L'Assaut général a son propre dessin : quatre traits aux couleurs des héros, sur la carte de l'ange
+                if (e.Kind == AEvent.GrandArcane && e.Target >= 0 && k.Foe(e.Target) != null) fe.hit = "assaut";
                 _events.Add(fe);
                 if (e.Visibility == Visibility.Public) Feel(k, e);
                 switch (e.Kind)

@@ -248,7 +248,7 @@ namespace Deck.Rules.Flow
 
         // ----- Les coups des héros : quelle animation se dessine sur la carte de l'ange quand une carte le touche -----
         /// Les noms de tous les coups de héros dessinés (une planche chacun, Resources/Hits/touche_<nom>.png).
-        public static readonly string[] HitNames = { "lame", "lancer", "langue", "epee", "choc", "bec", "lumiere", "ombre", "crocs", "venin", "feu", "coup", "presage" };
+        public static readonly string[] HitNames = { "lame", "lancer", "langue", "epee", "choc", "bec", "lumiere", "ombre", "crocs", "venin", "feu", "coup", "presage", "assaut" };
 
         private static readonly Dictionary<string, string> Hits = new Dictionary<string, string>
         {
