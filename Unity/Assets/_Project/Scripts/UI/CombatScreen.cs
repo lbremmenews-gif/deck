@@ -2100,6 +2100,7 @@ namespace Deck.UI
         private void ShowDeckPopup()
         {
             if (_v == null) return;
+            if (Flow != null && Flow.deck != null) { ShowCardGrid("Ton deck", Flow.deck); return; }
             ShowCardList("Ton deck", _v.deck.Select(d => (d.name, d.text)).ToList());
         }
 

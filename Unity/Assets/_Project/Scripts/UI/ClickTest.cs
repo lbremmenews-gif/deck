@@ -207,16 +207,20 @@ namespace Deck.UI
                 if (View(me).phase == "Combat" && !View(me).over)
                 {
                     yield return new WaitForSecondsRealtime(1.2f);
+                    Debug.Log("[CLIC] pioche : " + (View(me).hasFlow && View(me).flow.combat != null ? View(me).flow.combat.drawPile.Count : -1) + " cartes");
                     yield return Click(new Vector2(62f, 1008f));
                     yield return new WaitForSecondsRealtime(0.4f);
                     Check(Screen.DebugPopupOpen && Screen.DebugPopupTitle.StartsWith("Ta pioche"), "un clic sur la pioche ouvre la grille (" + Screen.DebugPopupTitle + ")");
-                    yield return Shot("../interface-v2/unity_pioche.png");
+                    var cb = View(me).flow.combat;
+                    bool pileShot = cb.drawPile.Count >= cb.discardPile.Count;
+                    if (pileShot) yield return Shot("../interface-v2/unity_pioche.png");
                     yield return Click(new Vector2(30f, 300f));
                     yield return new WaitForSecondsRealtime(0.3f);
                     Check(!Screen.DebugPopupOpen, "un clic à côté referme la grille");
                     yield return Click(new Vector2(1852f, 1008f));
                     yield return new WaitForSecondsRealtime(0.4f);
                     Check(Screen.DebugPopupOpen && Screen.DebugPopupTitle.StartsWith("Ta défausse"), "un clic sur la défausse ouvre la grille (" + Screen.DebugPopupTitle + ")");
+                    if (!pileShot) yield return Shot("../interface-v2/unity_pioche.png"); // la grille la plus garnie
                     yield return Click(new Vector2(30f, 300f));
                     yield return new WaitForSecondsRealtime(0.3f);
                 }
@@ -258,6 +262,17 @@ namespace Deck.UI
                 Settle();
                 yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot("../illustrations-cartes/unity_recompense.png");
+                // Éclats : les cartes reviennent une par une, la plus rare en dernier, et jouent leur éclat.
+                var offers = View(me).flow.reward.offers;
+                Debug.Log("[CLIC] raretés des souvenirs : " + string.Join(", ", offers.Select(o => o.name + " " + o.rarity)));
+                if (!offers.Any(o => o.rarity == "peucommune" || o.rarity == "rare" || o.rarity == "legendaire" || o.rarity == "mythique")) Screen.DebugEclatRarity = "legendaire";
+                int e0 = Screen.DebugEclats;
+                Screen.DebugReplayArrival();
+                yield return new WaitForSecondsRealtime(0.62f);
+                yield return Shot("../interface-v2/unity_butin_rare.png");
+                Check(Screen.DebugEclats > e0, "un souvenir rare joue son éclat (" + Screen.DebugLastEclat + ")");
+                Screen.DebugEclatRarity = "";
+                yield return new WaitForSecondsRealtime(1.6f);
             }
             else Debug.Log("[CLIC] (pas d'écran de souvenirs)");
 
@@ -311,7 +326,10 @@ namespace Deck.UI
                     yield return new WaitForSecondsRealtime(0.4f);
                     yield return Shot("../interface-v2/unity_clic_amelioration.png");
                     yield return Click(new Vector2(1550f, 738f));
-                    yield return new WaitForSecondsRealtime(0.4f);
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    yield return Shot("../interface-v2/unity_amelioration_eclat.png");
+                    Check(Screen.DebugLastEclat == "amelioration", "AMÉLIORER joue l'éclat sur la carte");
+                    yield return new WaitForSecondsRealtime(1.5f);
                     Check(View(me).flow.deck.Count(d => d.up) > upBefore, "amélioration d'une carte (AMÉLIORER)");
                 }
                 yield return Click(new Vector2(1835f, 950f));

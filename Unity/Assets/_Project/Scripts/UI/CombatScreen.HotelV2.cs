@@ -30,7 +30,7 @@ namespace Deck.UI
             Place(sign.rectTransform, 960, 138, 476, 110);
             if (sign.sprite == null) sign.color = UiKit.Cream;
 
-            if (!_hotelArrived) { _hotelArrived = true; _hotelArriveAt = Now; if (ho.healAmount > 0) Sfx.Play("soin"); }
+            if (!_hotelArrived) { _hotelArrived = true; _hotelArriveAt = Now; _arrived.Clear(); if (ho.healAmount > 0) Sfx.Play("soin"); }
             HotelHeroes(v, f);
 
             bool upOpen = ho.action < 0 && !ho.ready;
@@ -125,11 +125,7 @@ namespace Deck.UI
 
         private void HotelOverlay(string title, float ribbonW)
         {
-            Image veil = Img(_phase, "__aucun", "Voile");
-            veil.sprite = null;
-            veil.color = new Color(0.114f, 0.102f, 0.137f, 0.88f);
-            PlaceTL(veil.rectTransform, -400, 66, StageW + 800, StageH + 400);
-            veil.raycastTarget = true;
+            PaperVeil(_phase, 0.93f, 66f);
             Image rib = Img(_phase, "ruban_titre", "Ruban");
             Place(rib.rectTransform, 960, 132, ribbonW, 84);
             if (rib.sprite == null) rib.color = UiKit.Cream;
@@ -198,6 +194,7 @@ namespace Deck.UI
             var bin = ho.shop.Where(s => s.kind == "retrait").ToList();
             var stamps = ho.shop.Where(s => s.kind != "carte" && s.kind != "retrait" && s.kind != "fiole").ToList();
             var flasks = ho.shop.Where(s => s.kind == "fiole").ToList();
+            var arrivals = new List<(RectTransform, float, string, string)>();
             for (int i = 0; i < cards.Count && i < 4; i++)
             {
                 F.ShopItemV it = cards[i];
@@ -215,8 +212,10 @@ namespace Deck.UI
                     if (ok) MakeClickable(frame, () => BuyItem(item));
                     _hoverables.Add((face, 220f / FaceW, glow));
                 }
+                if (!it.sold) arrivals.Add((face, 220f / FaceW, it.card.rarity, it.card.id + "#" + i));
                 PriceTag(cx + 6f, 622f, it.price, ok, it.sold);
             }
+            ArriveCards("comptoir|" + string.Join(",", cards.Select(c => c.card.id)), arrivals);
             float[,] spots = { { 1500, 330 }, { 1680, 330 }, { 1770, 560 }, { 1410, 560 } };
             for (int i = 0; i < stamps.Count && i < 4; i++)
             {
@@ -253,16 +252,16 @@ namespace Deck.UI
                 if (!it.sold && ok) { F.ShopItemV item = it; MakeClickable(c, () => BuyItem(item)); HoverLift.Add(c, c.rectTransform, new Vector2(0f, -6f)); }
                 PriceTag(1596, 652, it.price, ok, it.sold);
             }
-            TextMeshProUGUI h1 = Txt(_phase, "Étiquette grise : il te manque des pièces.", 21, UiKit.Cream, false);
+            TextMeshProUGUI h1 = Txt(_phase, "Étiquette grise : il te manque des pièces.", 21, UiKit.Ink, false);
             Place(h1.rectTransform, 960, 717, 1000, 32);
-            TextMeshProUGUI h2 = Txt(_phase, "Survole un article pour le lire en grand. Clique pour acheter.", 21, UiKit.Cream, false);
+            TextMeshProUGUI h2 = Txt(_phase, "Survole un article pour le lire en grand. Clique pour acheter.", 21, UiKit.Ink, false);
             Place(h2.rectTransform, 960, 753, 1000, 32);
             if (stamps.Count > 0 || bin.Count > 0)
             {
                 string desc = string.Join("   ·   ", stamps.Concat(bin).Concat(flasks).Where(s => !s.sold).Select(s => s.name + " : " + s.text));
                 TextMeshProUGUI d = Txt(_phase, desc, 17, UiKit.Muted, false);
                 Place(d.rectTransform, 960, 795, 1500, 28);
-                d.color = UiKit.Hex(0xb9ac8f);
+                d.color = UiKit.Hex(0x6f6559);
                 d.enableAutoSizing = true; d.fontSizeMin = 11; d.fontSizeMax = 17;
             }
         }
@@ -275,11 +274,12 @@ namespace Deck.UI
 
         private void DrawUpgrade(F.FlowView f)
         {
+            if (DrawUpgradeAnim(f)) return;
             DrawDeckPick(f, "UNE AMÉLIORATION OFFERTE", c => c.upgradable, c => { _upPick = c.index; Redraw(); });
             F.CardV pick = _upPick >= 0 ? f.deck.FirstOrDefault(c => c.index == _upPick) : null;
             if (pick == null || !pick.upgradable)
             {
-                TextMeshProUGUI hint = Txt(_phase, "Clique la carte à améliorer.", 22, UiKit.Cream, false);
+                TextMeshProUGUI hint = Txt(_phase, "Clique la carte à améliorer.", 22, UiKit.Ink, false);
                 Place(hint.rectTransform, 683, f.deck.Count(c => c.upgradable) > 12 ? 960 : 809, 800, 34);
                 return;
             }
@@ -288,12 +288,12 @@ namespace Deck.UI
             Image arrow = Img(_phase, "fleche_suite", "Flèche");
             Place(arrow.rectTransform, 1547, 430, 96, 35);
             arrow.color = Color.white;
-            TextMeshProUGUI a = Txt(_phase, "avant", 22, UiKit.Cream, false);
+            TextMeshProUGUI a = Txt(_phase, "avant", 22, UiKit.Ink, false);
             Place(a.rectTransform, 1375, 638, 200, 32);
-            TextMeshProUGUI b = Txt(_phase, "après", 22, UiKit.Ochre, false);
+            TextMeshProUGUI b = Txt(_phase, "après", 22, UiKit.Hex(0x9a6a10), false);
             Place(b.rectTransform, 1725, 638, 200, 32);
             int idx = pick.index;
-            KitButton(_phase, "bouton_jaune", "AMÉLIORER", 1550, 738, 300, 76, 30, UiKit.Ink, () => { _upPick = -1; _hotelView = 0; PlayFlow(FK.HotelAction, 1, idx); });
+            KitButton(_phase, "bouton_jaune", "AMÉLIORER", 1550, 738, 300, 76, 30, UiKit.Ink, () => StartUpgrade(idx));
         }
 
         /// <summary>Le deck en grille (largeur 160, 6 par rangée, pas de 178 x 290 à partir de (150, 214)).</summary>

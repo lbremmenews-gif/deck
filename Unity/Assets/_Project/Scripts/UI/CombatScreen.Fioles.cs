@@ -434,7 +434,7 @@ namespace Deck.UI
                 Place(flask, x - 170f, 362f, 56f, 56f);
                 FlaskArt(flask, it.id, false, 56f).anchoredPosition = Vector2.zero;
                 string text = it.text ?? "";
-                TextMeshProUGUI t = Txt(_phase, text, 17, UiKit.Cream, false, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI t = Txt(_phase, text, 17, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 t.textWrappingMode = TextWrappingModes.Normal;
                 t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 17;
                 PlaceTL(t.rectTransform, x - 136f, 336f, 330f, 54f);

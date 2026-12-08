@@ -44,11 +44,11 @@ namespace Deck.UI
         }
 
         /// <summary>Le ruban de fin (combat gagné, partie finie) : titre, phrase en italique, languette « suite ».</summary>
-        private void EndIntro(string title, Color tint, string line, Action next)
+        private void EndIntro(string title, Color tint, string line, Action next, bool light = false)
         {
-            SceneVeil(0.9f);
+            if (light) PaperVeil(_phase); else SceneVeil(0.9f);
             TitleRibbon(title, 300, 680, 80, tint, UiKit.Ink, 44);
-            TextMeshProUGUI t = Txt(_phase, line, 26, UiKit.Cream, false, TextAlignmentOptions.Top);
+            TextMeshProUGUI t = Txt(_phase, line, 26, light ? UiKit.Ink : UiKit.Cream, false, TextAlignmentOptions.Top);
             PlaceTL(t.rectTransform, 360, 372, 1200, 200);
             t.textWrappingMode = TextWrappingModes.Normal;
             t.fontStyle = FontStyles.Italic;
@@ -60,21 +60,21 @@ namespace Deck.UI
         private void DrawRewardV2(PlayerView v, F.FlowView f)
         {
             F.RewardV r = f.reward;
-            if (!_rewardSeen) { _rewardSeen = true; Sfx.Play("butin"); _rewardShownAt = -1f; }
+            if (!_rewardSeen) { _rewardSeen = true; Sfx.Play("butin"); _rewardShownAt = -1f; _arrived.Clear(); }
             if (!_rewardIntroDone && !r.done)
             {
                 string line = r.goldGained > 0 ? "Les anges retombent en papier.   +" + r.goldGained + " pièces." : "Les anges retombent en papier.";
-                EndIntro("VICTOIRE", UiKit.Ochre, line, () => { _rewardIntroDone = true; Redraw(); });
+                EndIntro("VICTOIRE", UiKit.Ochre, line, () => { _rewardIntroDone = true; Redraw(); }, true);
                 return;
             }
-            SceneVeil(0.9f);
+            PaperVeil(_phase);
             TitleRibbon("VICTOIRE", 134, 640, 76, UiKit.Ochre, UiKit.Ink, 46);
             if (r.goldGained > 0)
             {
                 Image coin = Img(_phase, "pastille_compte", "Pièce");
                 Place(coin.rectTransform, 1349, 133, 30, 30);
                 coin.color = UiKit.Ochre;
-                TextMeshProUGUI g = Txt(_phase, "+" + r.goldGained + " PIÈCES", 25, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 4);
+                TextMeshProUGUI g = Txt(_phase, "+" + r.goldGained + " PIÈCES", 25, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
                 PlaceTL(g.rectTransform, 1376, 116, 300, 34);
             }
             if (_rewardShownAt < 0f) _rewardShownAt = Now;
@@ -83,7 +83,7 @@ namespace Deck.UI
 
             if (r.done)
             {
-                TextMeshProUGUI w = Txt(_phase, "Choix fait. En attente des autres…", 26, UiKit.Cream, true);
+                TextMeshProUGUI w = Txt(_phase, "Choix fait. En attente des autres…", 26, UiKit.Ink, true);
                 Place(w.rectTransform, 960, 640, 1200, 60);
                 return;
             }
@@ -95,6 +95,7 @@ namespace Deck.UI
             TextMeshProUGUI rs = Txt(rib.rectTransform, "Choisis une carte à ajouter à ton deck", 17, UiKit.Ink, false);
             Local(rs.rectTransform, 0, 15, 460, 24);
             int n = r.offers.Count;
+            var arrivals = new List<(RectTransform, float, string, string)>();
             float scale = 264f / FaceW;
             for (int i = 0; i < n; i++)
             {
@@ -104,10 +105,12 @@ namespace Deck.UI
                 face.localScale = new Vector3(scale, scale, 1f);
                 int idx = i;
                 MakeClickable(frame, () => PlayFlow(FK.TakeReward, idx));
+                arrivals.Add((face, scale, o.rarity, o.id + "#" + i));
                 _hoverables.Add((face, scale, glow));
             }
+            ArriveCards("souvenirs|" + string.Join(",", r.offers.Select(c => c.id)), arrivals);
             KitButton(_phase, "bouton_creme", "PASSER", 1620, 995, 240, 70, 26, UiKit.Ink, () => PlayFlow(FK.SkipReward));
-            TextMeshProUGUI note = Txt(_phase, "Les autres choisissent en même temps. Personne ne voit ta carte.", 20, UiKit.Cream, false);
+            TextMeshProUGUI note = Txt(_phase, "Les autres choisissent en même temps. Personne ne voit ta carte.", 20, UiKit.Ink, false);
             Place(note.rectTransform, 960, 998, 1000, 32);
             _bottomNotes.Add(note);
         }
@@ -131,15 +134,15 @@ namespace Deck.UI
                 ri.texture = tex; ri.raycastTarget = false;
                 if (tex == null) ri.color = UiKit.Muted;
                 UiKit.InkOutline(card.gameObject, 2f);
-                TextMeshProUGUI name = Txt(_phase, Caps(HeroName(cls)), 19, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 4);
+                TextMeshProUGUI name = Txt(_phase, Caps(HeroName(cls)), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
                 PlaceTL(name.rectTransform, x + 84, 206, 260, 28);
                 TextMeshProUGUI num = Txt(_phase, "0", 38, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft);
                 PlaceTL(num.rectTransform, x + 84, 236, 100, 46);
-                TextMeshProUGUI unit = Txt(_phase, "dégâts", 20, UiKit.Cream, false, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI unit = Txt(_phase, "dégâts", 20, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
                 PlaceTL(unit.rectTransform, x + 84 + 20 + 24f * Mathf.Max(1, a.amount.ToString().Length), 246, 120, 30);
                 RectTransform track = UiKit.Rect("Barre", _phase);
                 PlaceTL(track, x + 84, 290, 216, 14);
-                Image bg = Img(track, "__aucun", "Fond"); bg.sprite = null; bg.color = UiKit.Hex(0x45424d); UiKit.Stretch(bg.rectTransform);
+                Image bg = Img(track, "__aucun", "Fond"); bg.sprite = null; bg.color = UiKit.Hex(0xc9bfa8); UiKit.Stretch(bg.rectTransform);
                 Image fill = Img(track, "__aucun", "Plein"); fill.sprite = null; fill.color = UiKit.Red; UiKit.Stretch(fill.rectTransform);
                 float ratio = a.amount / (float)best;
                 int amount = a.amount;
