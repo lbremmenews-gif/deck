@@ -14,8 +14,12 @@ namespace Deck.UI
     {
         private static readonly Color CandleRed = UiKit.Hex(0xc2412b), CandleWhite = UiKit.Hex(0xf3ead3), CandleBlack = UiKit.Hex(0x1d1a23);
 
+        /// <summary>Pour le test : combien de cartes de héros portent la déchirure du bras donné.</summary>
+        public int DebugTornCards;
+
         private void FlowHeroes(F.FlowView f)
         {
+            DebugTornCards = 0;
             if (f == null || f.combat == null) return;
             foreach (F.HeroV h in f.combat.heroes)
             {
@@ -38,6 +42,17 @@ namespace Deck.UI
                     UiKit.Stretch(tn.rectTransform);
                     tn.enableAutoSizing = true; tn.fontSizeMin = 10; tn.fontSizeMax = 17;
                     tn.raycastTarget = false; tagBg.raycastTarget = false;
+                }
+
+                // Un bras donné (événement « Le Bras droit », demande de Loïc du 8 décembre) : un bout de la carte est arraché à l'épaule,
+                // jusqu'à la Repousse. L'état « Un bras en moins » est aussi écrit en pastille sous la carte.
+                if (h.lostArm)
+                {
+                    Image tear = Img(deco, "carte_dechirure", "Bras arraché");
+                    float ts = uw.w * 0.5f;
+                    Local(tear.rectTransform, uw.w * 0.5f - ts * 0.5f + 3f, -uw.h * 0.06f, ts, ts);
+                    if (tear.sprite == null) tear.enabled = false;
+                    DebugTornCards++;
                 }
 
                 // Le Hibou : en Ombre, portrait assombri et plumes noires ; en Lumière, plumes blanches.

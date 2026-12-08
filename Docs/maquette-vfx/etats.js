@@ -71,6 +71,11 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       autel: (c, r) => { K.shape(c, r, [[-32, 6], [32, 6], [32, 42], [-32, 42]], GREY, 6); K.shape(c, r, [[-46, -8], [46, -8], [46, 8], [-46, 8]], CREAM, 6); K.shape(c, r, [[-12, -8], [12, -8], [12, 30], [0, 20], [-12, 30]], RED, 5); for (const x of [-30, 30]) { K.shape(c, r, [[x - 5, -30], [x + 5, -30], [x + 5, -8], [x - 5, -8]], YELLOW, 4); K.blob(c, r, x, -40, 5, 8, RED, 3); } },
     };
     Object.keys(CASES).forEach(g => mk('case_' + g, 128, 128, x => U.at(x, 64, 64, 1.05, () => CASES[g](x, K.rnd(11)))));
+    // ---------- la déchirure (un héros a donné son bras : un bout de sa carte est arraché à l'épaule, il revient à la Repousse) ----------
+    // Posée sur le bord droit de la carte : le trou sombre, une frange de papier déchiré, le trait d'encre.
+    const tearPts = [[62, -46], [30, -52], [14, -36], [-2, -42], [-14, -22], [-32, -18], [-22, 0], [-36, 14], [-16, 22], [-8, 42], [10, 34], [24, 50], [62, 46]];
+    const tear = (c, r) => { K.shape(c, r, tearPts, CREAM, 5); K.shape(c, r, tearPts.map(([x, y]) => [62 + (x - 62) * 0.8, y * 0.8]), '#2a2630', 3); };
+    mk('carte_dechirure', 256, 256, x => U.at(x, 124, 128, 2.0, () => tear(x, K.rnd(5))));
     // ---------- les fonds de pastille (184 x 92 : posés à 92 x 46 à l'écran) ----------
     const pill = (x, fill, edge, seed) => {
       const r = K.rnd(seed);
