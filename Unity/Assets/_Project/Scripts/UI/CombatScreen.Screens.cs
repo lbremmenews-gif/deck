@@ -368,6 +368,9 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ compte rendu (résultat d'un vote, d'un événement)
 
+        /// <summary>Tests : la feuille du dernier panneau « notice » (x, y, largeur, hauteur en pixels de scène).</summary>
+        public Rect DebugNoticeSheet;
+
         private void DrawNoticeV2(int seat, F.NoticeV notice)
         {
             int id = notice.id;
@@ -376,19 +379,42 @@ namespace Deck.UI
             veil.color = new Color(0.114f, 0.102f, 0.137f, 0.82f);
             PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
             veil.raycastTarget = true;
+            // Lisibilité (captures du PC, 8 décembre) : le texte s'écrivait en crème à même le décor, par-dessus les cartes.
+            // Il tient maintenant sur une feuille de papier opaque, à l'encre, le ruban du titre juste au-dessus.
+            int n = Mathf.Min(10, notice.lines.Count);
+            string text = string.Join("\n", notice.lines.Take(n));
+            int rows = 0;
+            foreach (string l in notice.lines.Take(n)) rows += Mathf.Max(1, Mathf.CeilToInt((l ?? "").Length / 84f));
+            float sheetH = Mathf.Clamp(rows * 36f + 84f, 220f, 680f);
+            float top = Mathf.Max(262f, 600f - sheetH * 0.5f);
+            DebugNoticeSheet = new Rect(340f, top, 1240f, sheetH);
+            Image shade = Img(_noticeLayer, "__aucun", "Ombre de la feuille"); shade.sprite = null;
+            shade.color = new Color(0f, 0f, 0f, 0.35f);
+            PlaceTL(shade.rectTransform, 348f, top + 10f, 1240f, sheetH);
+            shade.raycastTarget = false;
+            Image sheet = Img(_noticeLayer, "__aucun", "Feuille"); sheet.sprite = null;
+            sheet.color = UiKit.Cream;
+            PlaceTL(sheet.rectTransform, 340f, top, 1240f, sheetH);
+            UiKit.InkOutline(sheet.gameObject, 4f);
+            sheet.raycastTarget = false;
             Image rib = Img(_noticeLayer, "ruban_titre", "Ruban");
-            Place(rib.rectTransform, 960, 300, 780, 84);
+            Place(rib.rectTransform, 960, top - 54f, 780, 84);
             rib.color = UiKit.Hex(0xe8573f);
             TextMeshProUGUI t = Txt(rib.rectTransform, Caps(notice.title), 32, UiKit.Cream, true, TextAlignmentOptions.Center, 7);
             Local(t.rectTransform, 0, -2, 640, 60);
             t.enableAutoSizing = true; t.fontSizeMin = 18; t.fontSizeMax = 32;
-            int n = Mathf.Min(10, notice.lines.Count);
-            TextMeshProUGUI body = Txt(_noticeLayer, string.Join("\n", notice.lines.Take(n)), 26, UiKit.Cream, false, TextAlignmentOptions.Top);
-            PlaceTL(body.rectTransform, 360, 378, 1200, 600);
+            TextMeshProUGUI body = Txt(_noticeLayer, text, 26, UiKit.Ink, false, TextAlignmentOptions.Midline);
+            PlaceTL(body.rectTransform, 380f, top + 30f, 1160f, sheetH - 60f);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.lineSpacing = 14f;
-            body.enableAutoSizing = true; body.fontSizeMin = 17; body.fontSizeMax = 26;
+            body.enableAutoSizing = true; body.fontSizeMin = 15; body.fontSizeMax = 26;
             body.fontStyle = FontStyles.Italic;
+            body.raycastTarget = false;
+            // sous la languette, le mot « suite » sur un fond plein : il ne se mêle plus au mot de l'écran du dessous (« repartir »)
+            Image wordBack = Img(_noticeLayer, "__aucun", "Fond du mot"); wordBack.sprite = null;
+            wordBack.color = new Color(0.114f, 0.102f, 0.137f, 1f);
+            Place(wordBack.rectTransform, 1846, 1028, 170, 34);
+            wordBack.raycastTarget = false;
             Action ok = () => { _noticeSeen[seat] = id; ClearNotice(); };
             SuiteTab(_noticeLayer, "suite", ok);
         }

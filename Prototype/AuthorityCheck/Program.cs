@@ -139,7 +139,7 @@ namespace Deck.AuthorityCheck
             var lastTaken = new System.Collections.Generic.List<string>();
             long sizeSum = 0; int sizeN = 0, sizeMax = 0, rawMax = 0; string sizeWhere = "";
             var jsonOpt = new System.Text.Json.JsonSerializerOptions { IncludeFields = true };
-            int table = 0, finals = 0, spoken = 0, thrills = 0, councils = 0;
+            int table = 0, finals = 0, spoken = 0, thrills = 0, councils = 0, plantsSent = 0, sharesSent = 0;
             for (int g = 0; g < games; g++)
             {
                 bool full = g % 2 == 0;
@@ -148,7 +148,7 @@ namespace Deck.AuthorityCheck
                 if (rowdy) classes = Enumerable.Range(0, 4).Select(i => classes[(i + g / 2) % 4]).ToArray();
                 var auth = ArcanaAuthority.NewGame((ulong)(g + 1), classes, null, full);
                 auth.Start();
-                int steps = 0; bool sawFinal = false, wasCouncil = false;
+                int steps = 0; bool sawFinal = false, wasCouncil = false, planted = false, shared = false;
                 while (true)
                 {
                     PlayerView v0 = auth.ViewFor(0);
@@ -164,6 +164,26 @@ namespace Deck.AuthorityCheck
                         if (!v.hasFlow || v.flow.player != p) return Fail("vue sans déroulé");
                         if (!v.isTraitor && (v.flow.secret.active || v.traitorCharges > 0 || v.powers.Count > 0)) return Fail("fuite chez un loyal");
                         if (v.flow.combat.final) sawFinal = true;
+                        // « Sous la porte », par le chemin de l'écran (PlayerIntent) : une fois par partie, le possédé glisse une piste
+                        // et un joueur montre une fiche. L'hôte doit accepter les deux (voir UI/CombatScreen.Door.cs).
+                        if (!planted && v.flow.possessed && v.flow.plantsLeft > 0 && v.flow.plantOptions.Count > 0)
+                        {
+                            var o = v.flow.plantOptions[0];
+                            int to = auth.Players.First(x => x != p);
+                            if (!auth.Submit(PlayerIntent.Plant(p, to, o.stat, o.form, o.fight)).Ok) return Fail("l'hôte refuse une piste glissée sous une porte (partie " + g + ")");
+                            if (auth.ViewFor(p).flow.plantsLeft != v.flow.plantsLeft - 1) return Fail("la piste glissée n'est pas comptée");
+                            planted = true; plantsSent++;
+                            v = auth.ViewFor(p);
+                        }
+                        if (!shared && v.flow.fiches.Count > 0 && v.flow.seats.First(x => x.player == p).shares > 0)
+                        {
+                            int to = auth.Players.First(x => x != p), before = auth.ViewFor(to).flow.fiches.Count;
+                            if (!auth.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.Share, v.flow.fiches[0].index, to)).Ok) return Fail("l'hôte refuse une fiche montrée (partie " + g + ")");
+                            var got = auth.ViewFor(to).flow.fiches;
+                            if (got.Count != before + 1 || got[got.Count - 1].from != p) return Fail("la fiche montrée n'arrive pas chez l'autre joueur");
+                            shared = true; sharesSent++;
+                            v = auth.ViewFor(p);
+                        }
                         if (sizes && steps % 7 == 0)
                         {
                             byte[] raw = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(v, jsonOpt);
@@ -226,6 +246,7 @@ namespace Deck.AuthorityCheck
                 if (faults.Count > 0) return Fail("des demandes absurdes font lever une erreur dans les règles (l'état de la partie peut en rester abîmé)");
             }
             if (ArcanaAuthority.CouncilScreens) Console.WriteLine("Conseils tenus : " + councils + ".");
+            if (ArcanaAuthority.CluesEnabled) Console.WriteLine("Sous la porte, par le chemin de l'écran : " + plantsSent + " pistes glissées, " + sharesSent + " fiches montrées.");
             Console.WriteLine("OK : " + games + " parties jouées par l'hôte Unity. La table gagne " + table + ", combat final atteint " + finals + ". Répliques du Lecteur : " + spoken + ", moments de ressenti : " + thrills + ".");
             return 0;
         }
