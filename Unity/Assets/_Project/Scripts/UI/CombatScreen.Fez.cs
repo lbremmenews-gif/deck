@@ -45,6 +45,28 @@ namespace Deck.UI
             return null;
         }
 
+        // ------------------------------------------------------------------ L'Enlèvement : le membre robot
+        // Demande de Loïc du 8 décembre : un héros enlevé par l'ovni revient avec un membre robot, visible sur sa carte jusqu'à la fin.
+        // Planches Art/Cards/flip_<classe>_robot<0..3> (0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite ; le Serpent n'a que
+        // le bout de la queue : robot0 ; le Hibou n'a pas de planche 1). Sans planche pour ce membre : celle du membre 0.
+
+        private readonly Dictionary<int, int> _robotLimbs = new Dictionary<int, int>();
+        /// <summary>Pour le test : cartes de héros dessinées avec leur membre robot depuis le début de la partie.</summary>
+        public int DebugRobotCards;
+
+        private Texture2D RobotVariant(Texture2D flip, int limb)
+        {
+            if (flip == null || _art == null || _art.flips == null) return null;
+            Texture2D zero = null;
+            foreach (Texture2D t in _art.flips)
+            {
+                if (t == null) continue;
+                if (t.name == flip.name + "_robot" + limb) return t;
+                if (t.name == flip.name + "_robot0") zero = t;
+            }
+            return zero;
+        }
+
         private bool SeatHasFez(string classId)
         {
             F.FlowView f = Flow;

@@ -245,9 +245,12 @@ namespace Deck.UI
         public static string DebugStamp = "";
         public static float DebugStampY, DebugStampSize;
 
+        /// <summary>Faux hors combat : un tampon encore en file d'attente ne claque pas sur la carte, les paquets ou un vote.</summary>
+        public static bool StampsOn = true;
+
         private static void StampNow(string word, Color color, float size)
         {
-            if (!Ready) return;
+            if (!Ready || !StampsOn) return;
             // Le même mot déjà affiché (trois héros à ×5 dans le même tour) : un seul tampon.
             Transform same = _layer.Find("Tampon " + word);
             if (same != null && same.gameObject.activeSelf) return;

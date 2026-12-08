@@ -412,7 +412,7 @@ namespace Deck.Rules.Flow
                 Final = false;
                 if (Run.Objective != null && Run.Possessed >= 0)
                     Say("objectif", "Ton objectif secret : " + Run.Objective.Name + ". " + Run.Objective.Text, 1, Run.Possessed);
-                Narrate(hand ? "main_s_abat" : kind == NodeKind.Boss ? "gardien_" + Chapter.Id : kind == NodeKind.Elite ? "combat_elite" : "combat_debut");
+                Narrate(hand ? "main_s_abat" : kind == NodeKind.Boss ? "gardien_" + Chapter.Id : kind == NodeKind.Elite ? "combat_elite" : Run.Fights == 1 ? "premier_combat" : "combat_debut");
             }
             _fights++;
             ApplyWatch();

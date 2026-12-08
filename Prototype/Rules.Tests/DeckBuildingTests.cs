@@ -457,6 +457,34 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Passe_Passe_ne_se_joue_pas_sans_carte_a_glisser()
+        {
+            ArcanaRun run = Run(4);
+            int rat = run.Party.FindIndex(l => l.ClassId == ArcanaContent.Rat);
+            ArcanaCombat k = run.StartCombat("marge");
+            HeroUnit h = k.Heroes[rat];
+            int ally = k.Heroes.First(o => o != h).Id;
+            h.Hand.Clear();
+            h.Hand.Add(new CardInst { Def = run.Catalog.Cards["passe_passe"] });
+            Assert.False(k.CanPlay(h.Id, 0, ally));
+            h.Hand.Add(new CardInst { Def = run.Catalog.Cards["esquive"] });
+            Assert.True(k.CanPlay(h.Id, 0, ally));
+        }
+
+        [Fact]
+        public void Le_premier_combat_d_une_partie_est_adouci()
+        {
+            ArcanaRun a = Run(4);
+            Balance b = a.Catalog.Balance;
+            ArcanaCombat first = a.StartCombat("marge");
+            Assert.Equal(b.FirstFightHp, first.EaseHpPercent);
+            Assert.Equal(b.FirstFightDamage, first.EaseDamagePercent);
+            ArcanaCombat second = a.StartCombat("marge");
+            Assert.Equal(100, second.EaseHpPercent);
+            Assert.True(first.Foes.Sum(f => f.MaxHp) < second.Foes.Sum(f => f.MaxHp));
+        }
+
+        [Fact]
         public void Sur_la_grande_carte_un_paquet_fait_sortir_deux_cartes_de_base()
         {
             ArcanaRun run = Run(9);

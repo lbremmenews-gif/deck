@@ -30,6 +30,8 @@ namespace Deck.Rules.Arcana
         public int FoeHpBonusPercent;
         /// L'Éveil (grande carte) : s'ils sont au-dessus de 0, ces deux chiffres remplacent ceux de la rencontre.
         public int AwakeHpPercent, AwakeDamagePercent;
+        /// Le premier combat d'une partie est adouci (Balance.FirstFightHp / FirstFightDamage) : on n'y joue que son jeu de départ.
+        public int EaseHpPercent = 100, EaseDamagePercent = 100;
         /// Le Pari tenu par la table : anges plus solides et plus forts pour ce combat. Annoncé à tous.
         public int WagerHpPercent;
         public int WagerDamagePercent;
@@ -81,7 +83,7 @@ namespace Deck.Rules.Arcana
         {
             int n = Math.Max(1, Math.Min(4, Heroes.Count));
             Foe def = Catalog.Foes[id];
-            int hp = hpOverride > 0 ? hpOverride : Math.Max(1, def.Hp * B.HpByPlayers[n] / 100 * B.FoeHpPercent / 100 * (AwakeHpPercent > 0 ? AwakeHpPercent : Encounter?.HpPercent ?? 100) / 100);
+            int hp = hpOverride > 0 ? hpOverride : Math.Max(1, def.Hp * B.HpByPlayers[n] / 100 * B.FoeHpPercent / 100 * (AwakeHpPercent > 0 ? AwakeHpPercent : Encounter?.HpPercent ?? 100) / 100 * EaseHpPercent / 100);
             hp = hp * (100 + FoeHpBonusPercent + WagerHpPercent) / 100;
             var f = new FoeUnit { Id = FoeIdBase + Foes.Count, Name = def.Name, Def = def, Hp = hp, MaxHp = hp, Force = FoeForceBonus };
             if (def.Unstoppable) f.Armor = GuardianArmor;
@@ -241,7 +243,7 @@ namespace Deck.Rules.Arcana
         private int FoeHit(FoeUnit f, int amount)
         {
             int n = Math.Max(1, Math.Min(4, Heroes.Count));
-            int v = (amount * B.DamageByPlayers[n] / 100 * B.FoeDamagePercent / 100 * (AwakeDamagePercent > 0 ? AwakeDamagePercent : Encounter?.DamagePercent ?? 100) / 100) + f.Force - f.Sap + TraitHitBonus(f);
+            int v = (amount * B.DamageByPlayers[n] / 100 * B.FoeDamagePercent / 100 * (AwakeDamagePercent > 0 ? AwakeDamagePercent : Encounter?.DamagePercent ?? 100) / 100 * EaseDamagePercent / 100) + f.Force - f.Sap + TraitHitBonus(f);
             if (WagerDamagePercent > 0) v = v * (100 + WagerDamagePercent) / 100;
             if (f.Weak > 0) v = v * (100 - B.WeakPercent) / 100;
             return Math.Max(0, v);
@@ -353,6 +355,8 @@ namespace Deck.Rules.Arcana
             foreach (FoeUnit f in AliveFoes)
             {
                 if (f.Marks[(int)Suit.Epee] > 0) f.Marks[(int)Suit.Epee]--;
+                // L'Aveu baisse aussi (Balance.AveuDecay) : empilé sans limite, il rendait toute la table intouchable.
+                if (f.Marks[(int)Suit.Coupe] > 0) f.Marks[(int)Suit.Coupe] = Math.Max(0, f.Marks[(int)Suit.Coupe] - B.AveuDecay);
                 if (f.Weak > 0) f.Weak--;
             }
             BeginRound();
@@ -394,6 +398,8 @@ namespace Deck.Rules.Arcana
             CardInst c = h.Hand[handIndex];
             if (c.Def.Unplayable || h.Jailed > 0) return false;
             if (c.Def.NeedsEmptyDraw && h.Draw.Count > 0) return false;
+            // Glisser une carte à un allié demande une carte à glisser : sans cela, « Passe-Passe » piochait sans fin avec un deck vidé.
+            if (c.Def.Effects.Any(e => e.Op == Op.GiveCard) && !h.Hand.Any(o => o != c && o.Def.Kind != CardKind.Malediction && !o.Ephemeral && o.Def.Id != "epee") && !(h.Possessed && h.Hand.Any(o => o != c && o.Def.Kind == CardKind.Malediction))) return false;
             if (CostOf(h, c) > h.Energy) return false;
             if (AtoutBlocked(h, c)) return false;
             if (!TraitAllowsPlay(h, c, c.Def.Aim == Aim.Enemy ? Foe(targetId) : null)) return false;

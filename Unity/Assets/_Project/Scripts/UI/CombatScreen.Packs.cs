@@ -40,10 +40,10 @@ namespace Deck.UI
         private void RewardRibbon(F.RewardV r, float dy, bool packs)
         {
             Image rib = Img(_phase, "ruban_titre", "Ruban souvenir");
-            Place(rib.rectTransform, 960, 426 + dy, packs ? 760 : 600, 64);
+            Place(rib.rectTransform, 960, 426 + dy, packs ? 760 : 600, 84);   // 84 : la phrase tient dans le ruban sans toucher son bord
             if (rib.sprite == null) rib.color = UiKit.Cream;
             TextMeshProUGUI rt = Txt(rib.rectTransform, packs ? "CHOISIS UN PAQUET" : "UN SOUVENIR REVIENT", 25, UiKit.Ink, true, TextAlignmentOptions.Center, 7);
-            Local(rt.rectTransform, 0, -10, packs ? 620 : 460, 32);
+            Local(rt.rectTransform, 0, -12, packs ? 620 : 460, 32);
             string sub = "Choisis une carte à ajouter à ton deck";
             if (packs)
             {
@@ -52,13 +52,13 @@ namespace Deck.UI
             }
             DebugPackLine = sub;
             TextMeshProUGUI rs = Txt(rib.rectTransform, sub, 17, UiKit.Ink, false);
-            Local(rs.rectTransform, 0, 15, packs ? 620 : 460, 24);
+            Local(rs.rectTransform, 0, 14, packs ? 620 : 460, 22);
             rs.enableAutoSizing = true; rs.fontSizeMin = 12; rs.fontSizeMax = 17;
             DebugMasteryLine = MasteryLine(r.mastery);
             if (DebugMasteryLine.Length > 0)
             {
                 TextMeshProUGUI ml = Txt(_phase, DebugMasteryLine, 17, UiKit.Ink, false, TextAlignmentOptions.Center);
-                Place(ml.rectTransform, 960, 472 + dy, 1500, 24);
+                Place(ml.rectTransform, 960, 478 + dy, 1500, 22);
                 ml.enableAutoSizing = true; ml.fontSizeMin = 12; ml.fontSizeMax = 17;
                 ml.fontStyle = FontStyles.Italic;
                 ml.raycastTarget = false;
