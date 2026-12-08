@@ -1,4 +1,4 @@
-// node indices.js <sortie.png> <veillee|envoyes> : maquettes 1920 × 1080 des écrans d'indices (la Veillée, l'épreuve des deux envoyés)
+// node indices.js <sortie.png> <veillee|envoyes|enquete> : maquettes 1920 × 1080 des écrans d'indices (la Veillée, l'épreuve des deux envoyés)
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 (async () => {
   const b = await chromium.launch(); const p = await b.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
@@ -40,6 +40,33 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       // dormir : une bougie qu'on souffle
       K.shape(x, K.rnd(70), [[1716, 960], [1744, 960], [1742, 900], [1718, 900]], '#f6efdc', 4); K.blob(x, K.rnd(71), 1730, 874, 12, 22, '#e9b23c', 3); txt('Je dors', 1768, 948, 'bold 34px'); K.line(x, K.rnd(72), [[1766, 962], [1830, 965], [1890, 960]], 5, INK, 1.2);
       lecteur('« Une seule question gratuite. Ne la gâche pas sur ton meilleur ami. »');
+    } else if (what === 'enquete') {
+      txt('Le tableau d\'enquête', 960, 104, 'bold 60px', 'center'); txt('Ce que tu sais, et qui soupçonne qui. Clique une carte pour y épingler ton soupçon : tout le monde le voit.', 960, 150, 'italic 26px', 'center', 0.8);
+      txt('Échap : refermer', 1844, 84, 'italic 22px', 'right', 0.7);
+      const X0 = 300, DX = 250, Y = 400; const pinCol = { rat: K.RED, crapaud: K.GREEN, hibou: '#d49a16', serpent: K.BLUE };
+      const pin = (X, Y2, col, seed) => { K.line(x, K.rnd(seed), [[X, Y2], [X + 8, Y2 + 44]], 5, INK, 0.3); K.blob(x, K.rnd(seed + 1), X, Y2, 22, 22, col, 5); };
+      const stamp = (X, Y2, s2, rot) => { x.save(); x.translate(X, Y2); x.rotate(rot); x.globalAlpha = 0.85; x.strokeStyle = '#3d6b4a'; x.lineWidth = 4; x.strokeRect(-78, -22, 156, 44); x.font = 'bold 22px ' + SERIF; x.fillStyle = '#3d6b4a'; x.textAlign = 'center'; x.fillText(s2, 0, 8); x.restore(); };
+      seats.forEach((s2, i) => { const X = X0 + i * DX; hero(s2[0], X, Y, 180); txt(s2[1], X, Y + 186, 'bold 26px', 'center'); if (i === 0) txt('(toi)', X, Y + 212, 'italic 20px', 'center', 0.6); });
+      // les épingles : Maëlle (crapaud) soupçonne Noa ; Sacha (hibou) soupçonne Noa ; moi (rat) je soupçonne Sacha
+      pin(X0 + 3 * DX + 30, Y - 124, pinCol.crapaud, 200); pin(X0 + 3 * DX + 78, Y - 130, pinCol.hibou, 204); pin(X0 + 2 * DX + 70, Y - 126, pinCol.rat, 208);
+      txt('2 soupçons', X0 + 3 * DX, Y + 220, 'italic 20px', 'center', 0.75); txt('plus de piste pour lui', X0 + 3 * DX, Y + 246, 'italic 20px', 'center', 0.75); txt('1 soupçon : le tien', X0 + 2 * DX, Y + 220, 'italic 20px', 'center', 0.75);
+      // ce que mes fiches écartent
+      stamp(X0 + DX, Y + 244, 'écartée × 2', -0.05);
+      txt('Deux de tes fiches écartent Maëlle. Pour toi, il reste Sacha ou Noa.', X0 + 1.5 * DX, Y + 330, 'italic 24px', 'center');
+      // mon carnet : les pistes en billets
+      txt('Ton carnet', 150, 800, 'bold 28px'); K.line(x, K.rnd(60), [[150, 812], [420, 815], [1080, 811]], 1.6, INK, 1);
+      slip(390, 912, 460, 150, -0.02, 61); txt('Combat n° 3 · piste sûre', 180, 876, 'bold 21px'); wrap('Le possédé n\'est pas celle qui a porté le plus de dégâts (c\'était Maëlle).', 180, 908, 420, '21px', 27);
+      slip(880, 916, 460, 150, 0.025, 62, '#f1e3c0'); txt('Nuit 1 · piste de nuit', 670, 880, 'bold 21px'); wrap('Le possédé est l\'un des deux qui ont perdu le plus de PV (Sacha ou Noa).', 670, 912, 420, '21px', 27); txt('encre fraîche possible', 670, 972, 'italic 18px', 'left', 0.6);
+      // le procès-verbal d'un combat : une feuille de registre, qu'on feuillette
+      const RX = 1240, RY = 300, RW = 600, RH = 640; x.save(); x.translate(RX + RW / 2, RY + RH / 2); x.rotate(0.012); x.shadowColor = 'rgba(40,30,20,0.25)'; x.shadowBlur = 16; x.shadowOffsetY = 6; K.shape(x, K.rnd(90), [[-RW / 2, -RH / 2], [RW / 2, -RH / 2], [RW / 2, RH / 2], [-RW / 2, RH / 2]], '#f6efdc', 3); x.restore();
+      txt('Procès-verbal', RX + 36, RY + 56, 'bold 30px'); txt('combat n° 3', RX + 36, RY + 90, 'italic 22px', 'left', 0.7); txt('◀   3 / 4   ▶', RX + RW - 36, RY + 56, 'bold 22px', 'right', 0.8);
+      const cols = ['dégâts', 'aide', 'PV perdus', 'cartes', 'énergie'], cx = [230, 310, 390, 470, 540]; cols.forEach((c2, i) => { x.save(); x.translate(RX + cx[i], RY + 150); x.rotate(-0.6); txt(c2, 0, 0, 'italic 19px', 'left', 0.8); x.restore(); });
+      K.line(x, K.rnd(91), [[RX + 30, RY + 164], [RX + 300, RY + 166], [RX + RW - 30, RY + 163]], 1.6, INK, 1);
+      const rows = [['Toi', 34, 0, 21, 13, 0], ['Maëlle', 74, 12, 5, 9, 0], ['Sacha', 47, 31, 19, 14, 2], ['Noa', 51, 0, 4, 6, 1]];
+      rows.forEach((r2, j) => { const yy = RY + 214 + j * 58; txt(r2[0], RX + 40, yy, 'bold 24px'); r2.slice(1).forEach((v, i) => txt(String(v), RX + cx[i] + 22, yy, (i === 0 && j === 1 ? 'bold ' : '') + '24px', 'right')); K.line(x, K.rnd(92 + j), [[RX + 30, yy + 18], [RX + RW - 30, yy + 20]], 0.8, INK, 0.6); });
+      K.blob(x, K.rnd(99), RX + cx[0] + 4, RY + 264, 34, 22, null, 3);
+      txt('La Taupe a glissé la piste de ce combat à toi.', RX + 36, RY + 500, 'italic 22px'); wrap('Chacun peut vérifier une piste dite à voix haute contre ces chiffres.', RX + 36, RY + 548, RW - 72, 'italic 20px', 26);
+      lecteur('« Des chiffres, des épingles, et quatre amis qui se regardent. Je n\'ai rien à ajouter. »');
     } else {
       txt('Le Garde-Manger', 960, 104, 'bold 60px', 'center'); wrap('Deux d\'entre vous descendent à la cave. Chacun tire deux jetons et en remonte un seul. La table voit ce qui remonte, jamais ce qui est resté en bas.', 960, 150, 1300, 'italic 26px', 34, 'center');
       txt('Micros ouverts', 76, 92, 'bold 28px'); txt('Épreuve', 76, 126, 'italic 22px', 'left', 0.7);
