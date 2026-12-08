@@ -635,7 +635,7 @@ namespace Deck.UI
             _fezSeat = v.hasFlow && v.flow != null ? v.flow.fez : -1;
             _fezOnBoss = _fezSeat >= 0 && v.flow.combat != null && v.flow.combat.final && v.flow.combat.bossPlayer == _fezSeat;
             _robotLimbs.Clear();
-            if (v.hasFlow && v.flow != null) foreach (F.SeatV rs in v.flow.seats) if (rs.robotLimb >= 0) _robotLimbs[rs.player] = rs.robotLimb;
+            if (v.hasFlow && v.flow != null) foreach (Deck.Rules.Flow.SeatV rs in v.flow.seats) if (rs.robotLimb >= 0) _robotLimbs[rs.player] = rs.robotLimb;
             var seen = new HashSet<int>();
             // Héros groupés à gauche, posés sur la ligne de sol, et qui ne se chevauchent jamais (retour de Loïc du 8 décembre) :
             // les autres en largeur 172, le mien devant (le plus à droite) en largeur 232. Il reste 16 de jour entre deux cartes,
@@ -1681,7 +1681,16 @@ namespace Deck.UI
         private float _animEnd;     // heure d'écran où tout ce qui est déjà programmé aura été montré
         private float _myCardNext;  // ma prochaine carte ne part pas avant cette heure (0,3 s entre deux de mes cartes)
         /// <summary>Secondes d'animation de combat encore à montrer (cartes des autres, coups des anges). Les robots attendent que ce soit presque fini.</summary>
-        public float AnimBusy => Mathf.Max(0f, Mathf.Max(_animEnd, Mathf.Max(_lastHitAt, _strikesUntil)) - Now);
+        public float AnimBusy
+        {
+            get
+            {
+                float now = Now, busy = Mathf.Max(_animEnd, Mathf.Max(_lastHitAt, _strikesUntil)) - now;
+                // plus de 8 s de retard : une file d'animations restée d'un moment sans rythme ; on repart de maintenant (voir Animate)
+                if (busy > 8f) { _animEnd = now; _lastHitAt = now; _strikesUntil = now; busy = 0f; }
+                return Mathf.Max(0f, busy);
+            }
+        }
         /// <summary>Tests : cartes d'un autre héros dont l'action a été lancée à l'écran ; suites de coups d'anges lancées.</summary>
         public int DebugAllyActs, DebugAngelActs;
         /// <summary>Tests : heure (non ralentie) où ma dernière carte a fait son action à l'écran.</summary>
@@ -1694,6 +1703,10 @@ namespace Deck.UI
         private void Animate(IReadOnlyList<EventLine> lines)
         {
             float now = Now;
+            // L'écran a pris du retard (beaucoup de lots reçus sans que le temps passe : robots sans rythme, retour sur un siège) :
+            // il ne rattrape pas des minutes d'animations en file, il repart de maintenant. Sinon les robots, qui attendent l'écran,
+            // ne jouaient plus qu'un geste toutes les 6 s (test au clic complet : « écran occupé 1683 s »).
+            if (Mathf.Max(_animEnd, Mathf.Max(_lastHitAt, _strikesUntil)) - now > 8f) { _animEnd = now; _lastHitAt = now; _strikesUntil = now; }
             float cursor = Mathf.Max(now, _lastHitAt - 0.3f);
             float hit = now;
             int lastMonster = -1, lastHero = -1;

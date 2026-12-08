@@ -67,6 +67,16 @@ namespace Deck.UI
             return zero;
         }
 
+
+        /// <summary>Pour le test : les planches « _robot » chargées et la mémoire qu'elles prennent (octets).</summary>
+        public long DebugRobotFlipBytes(out int count)
+        {
+            count = 0; long bytes = 0;
+            if (_art == null || _art.flips == null) return 0;
+            foreach (Texture2D t in _art.flips)
+                if (t != null && t.name.Contains("_robot")) { count++; long b = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t); if (b <= 0) b = (long)UnityEngine.Experimental.Rendering.GraphicsFormatUtility.ComputeMipmapSize(t.width, t.height, t.graphicsFormat) * (t.mipmapCount > 1 ? 4 : 3) / 3; bytes += b; if (count == 1) Debug.Log("[CLIC] planche robot " + t.name + " : " + t.width + "×" + t.height + " " + t.format + ", " + t.mipmapCount + " mips"); }
+            return bytes;
+        }
         private bool SeatHasFez(string classId)
         {
             F.FlowView f = Flow;

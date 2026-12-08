@@ -132,6 +132,7 @@ namespace Deck.UI
                 if (lots.Contains("T")) yield return LotLisible(me);
                 if (lots.Contains("U")) yield return LotBagage(me);
                 if (lots.Contains("V")) yield return LotGrandeCarte(me);
+                if (lots.Contains("H")) yield return LotHeros(me);
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
                 Application.Quit(_fails == 0 ? 0 : 1);
@@ -673,6 +674,7 @@ namespace Deck.UI
             yield return LotLisible(me);
             yield return LotBagage(me);
             yield return LotGrandeCarte(me);
+            yield return LotHeros(me);
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);
@@ -719,6 +721,47 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ lot V : la grande carte (refonte du 8 décembre)
         // Le plateau de 9 x 9 cases, l'élection du Chef, la Lanterne, le vote de direction, les annonces à cocher, un lieu, la vue du possédé.
+
+        /// <summary>
+        /// Lot H : un héros au membre robot (enlevé par l'ovni) et un héros au bras donné (Le Bras droit), forcés sur deux sièges, au premier
+        /// combat ; puis les mains de départ du Hibou et du Serpent (Coup d'Aile, Coup de Croc), et une carte de l'ovni glissée dans un deck.
+        /// </summary>
+        private IEnumerator LotHeros(int me)
+        {
+            _c.NewGame(41);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            var run = _c.Authority.Game.Run;
+            int armSeat = _c.Authority.Players.First(p => p != me);
+            run.Party[me].RobotLimb = 1;
+            run.Party[armSeat].LostArm = true;
+            int serp = Enumerable.Range(0, run.Party.Count).FirstOrDefault(i => run.Party[i].ClassId == "serpent");
+            int hib = Enumerable.Range(0, run.Party.Count).FirstOrDefault(i => run.Party[i].ClassId == "hibou");
+            var ovni = new List<string> { "rayon_laser", "sonde", "implant", "rayon_tracteur", "signal_ovni" }.Where(id => run.Catalog.Cards.ContainsKey(id)).ToList();
+            // la carte de l'ovni : sur le Serpent, tout son deck de départ en copies, pour qu'elle sorte sûrement à la première main
+            foreach (string id in ovni) run.Party[serp].Deck.Add(new Deck.Rules.Arcana.CardInst { Def = run.Catalog.Cards[id] });
+            bool ok = _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn, 4000);
+            if (!ok) { Check(false, "lot H : un combat arrive"); yield break; }
+            _c.SelectSeat(armSeat); _c.SelectSeat(me);
+            Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.0f);
+            long bytes = Screen.DebugRobotFlipBytes(out int nRobot);
+            Debug.Log("[CLIC] planches robot chargées : " + nRobot + ", " + (bytes / 1024f / 1024f).ToString("0.0") + " Mo ; mémoire totale réservée " + (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() / 1024f / 1024f).ToString("0") + " Mo, textures " + (UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() / 1024f / 1024f).ToString("0") + " Mo (pilote graphique)");
+            Check(Screen.DebugRobotCards > 0, "le héros enlevé par l'ovni a sa carte au membre robot (" + Screen.DebugRobotCards + " cartes robot dessinées)");
+            yield return Shot("../grande-carte/unity_heros_robot.png");
+            _c.SelectSeat(armSeat);
+            Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+            Check(View(armSeat).flow.seats.Any(s => s.player == armSeat && s.lostArm), "le héros au bras donné est marqué (bras donné, carte déchirée)");
+            yield return Shot("../grande-carte/unity_heros_bras.png");
+            foreach (int s in new[] { hib, serp })
+            {
+                _c.SelectSeat(s);
+                Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+                PlayerView hv = View(s);
+                Debug.Log("[CLIC] main de " + run.Party[s].ClassId + " : " + string.Join(", ", hv.hand.Select(c => c.name)));
+                yield return Shot("../mains/unity_main_" + run.Party[s].ClassId + ".png");
+            }
+            Check(View(serp).hand.Any(c => ovni.Contains(c.cardId)), "une carte de l'ovni est dans la main du Serpent");
+            _c.SelectSeat(me);
+        }
         private IEnumerator LotGrandeCarte(int me)
         {
             const int Elec = (int)Deck.Rules.Flow.FlowPhase.Election, Move = (int)Deck.Rules.Flow.FlowPhase.GrandMap, Lant = (int)Deck.Rules.Flow.FlowPhase.Lantern,

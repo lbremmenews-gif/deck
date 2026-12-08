@@ -43,7 +43,7 @@ namespace Deck.UI
             Place(rib.rectTransform, 960, 426 + dy, packs ? 760 : 600, 84);   // 84 : la phrase tient dans le ruban sans toucher son bord
             if (rib.sprite == null) rib.color = UiKit.Cream;
             TextMeshProUGUI rt = Txt(rib.rectTransform, packs ? "CHOISIS UN PAQUET" : "UN SOUVENIR REVIENT", 25, UiKit.Ink, true, TextAlignmentOptions.Center, 7);
-            Local(rt.rectTransform, 0, -12, packs ? 620 : 460, 32);
+            Local(rt.rectTransform, 0, -15, packs ? 620 : 460, 32);
             string sub = "Choisis une carte à ajouter à ton deck";
             if (packs)
             {
@@ -52,8 +52,8 @@ namespace Deck.UI
             }
             DebugPackLine = sub;
             TextMeshProUGUI rs = Txt(rib.rectTransform, sub, 17, UiKit.Ink, false);
-            Local(rs.rectTransform, 0, 14, packs ? 620 : 460, 22);
-            rs.enableAutoSizing = true; rs.fontSizeMin = 12; rs.fontSizeMax = 17;
+            Local(rs.rectTransform, 0, 9, packs ? 620 : 460, 20); // 9 : la phrase ne touche plus le bas du ruban (capture du 8 décembre, 20 h)
+            rs.enableAutoSizing = true; rs.fontSizeMin = 12; rs.fontSizeMax = 16;
             DebugMasteryLine = MasteryLine(r.mastery);
             if (DebugMasteryLine.Length > 0)
             {
