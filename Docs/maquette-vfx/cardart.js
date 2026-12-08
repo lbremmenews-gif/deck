@@ -44,13 +44,14 @@
     limb(ctx, r, [[x, y], [ex, ey]], 7, col); K.blob(ctx, r, ex, ey, 5.5, 5.5, hand, 2.5);
     if (hold) at(ctx, ex, ey, ang, 1, () => hold(ctx, r));
   }
-  // Le Rat : museau à droite. o : lean, head, step, armR, armL, hold, holdL, mad
+  // Le Rat : museau à droite. o : lean, head, step, legL, legR, armR, armL, hold, holdL, mad
   function rat(ctx, r, x, y, k, o) {
     o = o || {};
     at(ctx, x, y, o.lean || 0, k, () => {
       K.line(ctx, r, [[-16, -24], [-38, -12], [-54, -26], [-46, -42]], 5, INK, 0.5); K.line(ctx, r, [[-16, -24], [-38, -12], [-54, -26], [-46, -42]], 2, FLESH, 0.5);
       const st = o.step || 0;
-      limb(ctx, r, [[-8, -34], [-10 - 12 * st, -3]], 7, RED); limb(ctx, r, [[8, -34], [10 + 16 * st, -3]], 7, BLUE);
+      // o.legL / o.legR : où se pose le pied (la jambe tendue d'un croche-patte, d'un coup de pied) : le Rat n'a jamais que deux jambes
+      limb(ctx, r, [[-8, -34], o.legL || [-10 - 12 * st, -3]], 7, RED); limb(ctx, r, [[8, -34], o.legR || [10 + 16 * st, -3]], 7, BLUE);
       if (o.armL !== undefined) arm(ctx, r, -8, -70, o.armL, 30, YELLOW, FLESH, o.holdL);
       K.shape(ctx, r, [[-20, -78], [0, -82], [0, -30], [-18, -32]], BLUE, 4); K.shape(ctx, r, [[0, -82], [20, -78], [18, -32], [0, -30]], RED, 4);
       [-70, -56, -42].forEach(yy => dot(ctx, r, 0, yy, 2.5, YELLOW));
@@ -184,7 +185,7 @@
   // ----- Rat -----
   S.pickpocket = (ctx, r) => { paper(ctx, r); angel(ctx, r, 262, 108, 0.95, { tilt: 0.16, halo: 0.3 }); bang(ctx, r, 226, 118, 0.9, RED); rat(ctx, r, 112, G, 0.92, { lean: 0.34, step: 1, armR: -0.1, hold: knife, armL: 2.4, mad: true }); speed(ctx, r, 52, 96, 26, 4); bauble(ctx, r, 66, 152, 1) };
   S.esquive = (ctx, r) => { paper(ctx, r); rat(ctx, r, 120, G, 0.92, { lean: -0.5, step: 0.6, armR: -2.2, armL: 2.9, head: -0.2 }); at(ctx, 214, 72, 0.06, 1, () => { K.shape(ctx, r, [[-70, -5], [40, -7], [64, 0], [40, 7], [-70, 5]], CREAM, 3); K.line(ctx, r, [[-70, -11], [-70, 11]], 5, INK, 0.2); }); speed(ctx, r, 296, 58, 30, 3); [[188, 40], [232, 104]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 14, q[1] - 6]], 2.5, INK, 0.3)); };
-  S.croche_patte = (ctx, r) => { paper(ctx, r); angel(ctx, r, 226, 106, 0.9, { tilt: 0.9, halo: -0.8 }); at(ctx, 260, 46, 0.5, 1, () => K.line(ctx, r, K.ellipsePts(0, 0, 18, 6, 12).concat([[18, 0]]), 4, YELLOW, 0.2)); rat(ctx, r, 96, G, 0.9, { lean: -0.12, armR: 2.6, armL: 2.2, head: 0.1 }); limb(ctx, r, [[104, G - 30], [168, G - 6]], 7, BLUE); [[190, 150], [208, 166], [176, 170]].forEach(q => dot(ctx, r, q[0], q[1], 2.4)); };
+  S.croche_patte = (ctx, r) => { paper(ctx, r); angel(ctx, r, 226, 106, 0.9, { tilt: 0.9, halo: -0.8 }); at(ctx, 260, 46, 0.5, 1, () => K.line(ctx, r, K.ellipsePts(0, 0, 18, 6, 12).concat([[18, 0]]), 4, YELLOW, 0.2)); rat(ctx, r, 96, G, 0.9, { lean: -0.12, armR: 2.6, armL: 2.2, head: 0.1, legL: [-4, -3], legR: [80, 2] }); [[190, 150], [208, 166], [176, 170]].forEach(q => dot(ctx, r, q[0], q[1], 2.4)); };
   S.mise_en_gage = (ctx, r) => { paper(ctx, r); angel(ctx, r, 240, 104, 0.95, { shut: true }); rat(ctx, r, 104, G, 0.92, { lean: 0.1, armR: -0.5, armL: 0.9 }); K.line(ctx, r, [[214, 112], [190, 138]], 2, INK, 0.3); ticket(ctx, r, 180, 152, -0.25); ticket(ctx, r, 262, 172, 0.2); };
   S.babiole = (ctx, r) => { paper(ctx, r, { noGround: true }); limb(ctx, r, [[26, 196], [96, 150]], 9, YELLOW); K.blob(ctx, r, 100, 146, 9, 9, FLESH, 3); [[150, 112, 1.5], [206, 80, 1.2], [252, 62, 0.9]].forEach((b, i) => { bauble(ctx, r, b[0], b[1], b[2]); }); K.line(ctx, r, [[112, 138], [136, 122]], 2.5, INK, 0.4); K.line(ctx, r, [[168, 100], [190, 90]], 2.5, INK, 0.4); bang(ctx, r, 282, 50, 0.5); };
   // ----- Crapaud -----
