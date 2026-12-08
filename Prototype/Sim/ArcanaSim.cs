@@ -135,6 +135,7 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("PSIZE")) != null) cat.Balance.PackSize = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("PLONG")) != null) cat.Balance.PackSizeLong = v.Split(',').Select(int.Parse).ToArray();
             if ((v = Environment.GetEnvironmentVariable("PREM")) != null) cat.Balance.PackRemove = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("PREMMAP")) != null) cat.Balance.PackRemoveMap = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FSHP")) != null) cat.Balance.FinalShortHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FSDMG")) != null) cat.Balance.FinalShortDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FDMG")) != null) cat.Balance.FinalLongDamagePercent = int.Parse(v);
@@ -227,6 +228,13 @@ namespace Deck.Sim
                         var wishes = new Dictionary<int, string>();
                         for (int i = 0; i < players; i++) wishes[i] = ArcanaBot.PickRelic(run, i, chest, i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
                         run.ResolveChest(wishes);
+                        // Essai : COFFREPAQUET=1, le coffre contient aussi un paquet pour chacun (cartes un niveau plus rares).
+                        if (Environment.GetEnvironmentVariable("COFFREPAQUET") == "1")
+                            for (int i = 0; i < players; i++)
+                            {
+                                CardPack pack = ArcanaBot.PickPack(run.PackOffers(i, 1), run.Party[i], i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
+                                if (pack != null) run.TakePack(i, pack);
+                            }
                         continue;
                     }
                     if (step == "EVENT")

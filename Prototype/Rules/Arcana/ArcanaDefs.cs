@@ -295,6 +295,8 @@ namespace Deck.Rules.Arcana
         public int PackSize = 3;
         public int[] PackSizeLong = { 1, 1, 3 };
         public int PackRemove = 1;
+        /// Sur la grande carte (run.Steps >= 0), un paquet fait sortir PackRemoveMap cartes de base : on y combat moins souvent.
+        public int PackRemoveMap = 2;
         /// La Maîtrise : quand un joueur a MasteryFirst cartes gagnées d'un même style, une carte de ce style vient en plus dans sa main
         /// au début de chaque combat ; à MasterySecond, la première carte de ce style qu'il joue à chaque tour coûte 1 de moins.
         public int MasteryFirst = 4;
@@ -303,8 +305,8 @@ namespace Deck.Rules.Arcana
         /// PV et dégâts en % : base + pas x palier. Melchisédech suit la même règle avec ses propres chiffres.
         /// Réglé le 8 décembre au soir par des parties de robots (Sim « arcanes carte N pas ») : une table gagne environ 48 % en 7 pas,
         /// 55 % en 9, 50 % en 11 et 13, 44 % en 16 (avant le bonus de la Nuit). Traîner coûte, se presser aussi.
-        public int AwakeHp = 90, AwakeHpStep = 4, AwakeDamage = 28, AwakeDamageStep = 1;
-        public int AwakeFinalHp = 50, AwakeFinalHpStep = 5, AwakeFinalDamage = 45, AwakeFinalDamageStep = 4;
+        public int AwakeHp = 98, AwakeHpStep = 4, AwakeDamage = 30, AwakeDamageStep = 1;
+        public int AwakeFinalHp = 55, AwakeFinalHpStep = 5, AwakeFinalDamage = 46, AwakeFinalDamageStep = 4;
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
         public int AbductionPercent = 20;
