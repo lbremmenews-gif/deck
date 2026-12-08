@@ -206,6 +206,7 @@ namespace Deck.Rules.Flow
         public bool takeable;       // Conseil, étape de la Réquisition : le Chef peut prendre cette carte
         public string style = "";   // le nom du style de la carte, à écrire dessus (« La Forge ») ; vide : carte de base, louche, jeton, OVNI
         public bool myStyle;        // écran des souvenirs : cette carte est du style que je suis (étiquette « ton style »)
+        public string goesWith = "";// écran des paquets et des souvenirs : « Va avec : Écrasement, Forteresse. » (cartes de MON deck) ; vide : rien
         public bool ovni;           // une carte OVNI rapportée de l'Enlèvement (sans classe : cadre « ovni »)
     }
 

@@ -569,7 +569,8 @@ namespace Deck.Rules.Flow
         private void GiveFiche(int seat, Fiche f)
         {
             _carnet[seat].Add(f);
-            Say("fiche", FicheTitle(f.Kind) + ". " + FicheText(f.Kind, f.A, f.B, f.Answer), 1, seat, "fiche_" + (f.Kind == KindPesee ? "pesee" : f.Kind == KindFlair ? "flair" : f.Kind == KindPiste ? "piste" : "temoin"));
+            string origin = f.From >= 0 ? NameOf(f.From) + " te montre une fiche. " : f.Slipped ? "Un billet glissé sous ta porte, sans signature. " : "";
+            Say("fiche", origin + FicheTitle(f.Kind) + ". " + FicheText(f.Kind, f.A, f.B, f.Answer), 1, seat, "fiche_" + (f.Kind == KindPesee ? "pesee" : f.Kind == KindFlair ? "flair" : f.Kind == KindPiste ? "piste" : "temoin"));
         }
 
         private FicheV FicheOf(Fiche f, int index) => new FicheV

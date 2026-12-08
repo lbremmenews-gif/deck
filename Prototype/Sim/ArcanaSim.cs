@@ -121,6 +121,13 @@ namespace Deck.Sim
             }
         }
 
+        private static string Tags(ArcanaCard d, bool gives)
+        {
+            var g = new HashSet<string>(); var w = new HashSet<string>();
+            ArcanaLinks.Tags(d, g, w);
+            return "[" + string.Join(",", (gives ? g : w).OrderBy(x => x).Select(x => "\"" + x + "\"")) + "]";
+        }
+
         private static void Env(ArcanaCatalog cat)
         {
             string v;
@@ -373,7 +380,7 @@ namespace Deck.Sim
                 }
                 Probe.OnRun(run, alive, run.Possessed); if (alive) { campaignsWon++; deckSize += run.Party.Sum(p => p.Deck.Count) / players; }
                 deckAll += run.Party.Sum(p => p.Deck.Count); basicAll += run.Party.Sum(p => p.Deck.Count(c => c.Def.Rarity == Rarity.Depart));
-                for (int i = 0; i < players; i++) { string st = run.StyleOf(i); if (st != null) styleAll += run.Party[i].Deck.Count(c => c.Def.Archetype == st); }
+                for (int i = 0; i < players; i++) { string st = run.StyleOf(i); if (st != null) styleAll += run.Party[i].Deck.Count(c => c.Def.InStyle(st)); }
                 relics += run.Party.Sum(p => p.Relics.Count);
             }
             if (oneLine)
@@ -601,7 +608,7 @@ namespace Deck.Sim
                 Q(d.Id) + ":{\"id\":" + Q(d.Id) + ",\"cls\":" + Q(d.ClassId) + ",\"name\":" + Q(d.Name) + ",\"text\":" + Q(d.Text) + ",\"cost\":" + d.Cost + ",\"costX\":" + J(d.CostX)
                 + ",\"costRule\":" + Q(d.CostRule.ToString()) + ",\"kind\":" + Q(d.Kind.ToString()) + ",\"rarity\":" + Q(d.Rarity.ToString()) + ",\"aim\":" + Q(d.Aim.ToString())
                 + ",\"exhaust\":" + J(d.Exhaust) + ",\"retain\":" + J(d.Retain) + ",\"sly\":" + J(d.Sly) + ",\"unplayable\":" + J(d.Unplayable) + ",\"louche\":" + J(d.Louche) + ",\"accord\":" + J(d.Accord)
-                + ",\"upCost\":" + J(d.UpCost) + ",\"endTurnHpLoss\":" + d.EndTurnHpLoss + ",\"ethereal\":" + J(d.Ethereal) + ",\"needsEmptyDraw\":" + J(d.NeedsEmptyDraw) + ",\"killGrow\":" + d.KillGrow + ",\"scene\":" + Q(d.Scene ?? "") + ",\"arch\":" + Q(d.Archetype) + ",\"passive\":" + Q(d.Passive.ToString()) + ",\"passiveValue\":" + d.PassiveValue
+                + ",\"upCost\":" + J(d.UpCost) + ",\"endTurnHpLoss\":" + d.EndTurnHpLoss + ",\"ethereal\":" + J(d.Ethereal) + ",\"needsEmptyDraw\":" + J(d.NeedsEmptyDraw) + ",\"killGrow\":" + d.KillGrow + ",\"scene\":" + Q(d.Scene ?? "") + ",\"gives\":" + Tags(d, true) + ",\"wants\":" + Tags(d, false) + ",\"arch\":" + Q(d.Archetype) + ",\"arch2\":" + Q(d.Archetype2 ?? "") + ",\"passive\":" + Q(d.Passive.ToString()) + ",\"passiveValue\":" + d.PassiveValue
                 + ",\"fx\":[" + string.Join(",", d.Effects.Select(f => "{\"op\":" + Q(f.Op.ToString()) + ",\"n\":" + f.Amount + ",\"hits\":" + f.Hits + ",\"x\":" + J(f.X) + ",\"sel\":" + Q(f.Sel.ToString())
                     + ",\"suit\":" + (int)f.Suit + ",\"scale\":" + Q(f.Scale.ToString()) + ",\"per\":" + f.Per + ",\"div\":" + f.Div + ",\"card\":" + Q(f.CardId) + ",\"noUp\":" + J(f.NoUp) + ",\"ifEx\":" + J(f.IfExhausted) + ",\"ifFirst\":" + J(f.IfFirst) + ",\"ifShadow\":" + J(f.IfShadow) + ",\"candle\":" + f.Candle + "}")) + "]}")) + "},");
             sb.Append("\"classes\":{" + string.Join(",", cat.Classes.Values.Select(h =>
