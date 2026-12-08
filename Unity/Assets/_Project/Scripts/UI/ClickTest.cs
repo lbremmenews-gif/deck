@@ -120,6 +120,22 @@ namespace Deck.UI
             int me = Seat;
             int other = _c.Authority.Players.First(p => p != me);
             Debug.Log("[CLIC] siège " + me + " (" + View(me).flow.classId + ")");
+            // « -deck-click-lots S,T,U » : seulement ces lots (pour reprendre vite un lot corrigé) ; le test complet reste la référence
+            string[] args = System.Environment.GetCommandLineArgs();
+            int li = System.Array.IndexOf(args, "-deck-click-lots");
+            if (li >= 0 && li < args.Length - 1)
+            {
+                var lots = new HashSet<string>(args[li + 1].ToUpperInvariant().Split(','));
+                if (lots.Contains("O")) yield return LotO(me);
+                if (lots.Contains("C")) yield return LotConseil(me);
+                if (lots.Contains("S")) yield return LotAllies(me);
+                if (lots.Contains("T")) yield return LotLisible(me);
+                if (lots.Contains("U")) yield return LotBagage(me);
+                Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
+                yield return new WaitForSecondsRealtime(0.5f);
+                Application.Quit(_fails == 0 ? 0 : 1);
+                yield break;
+            }
             var missing = Deck.Rules.Flow.FlowContent.StrikeNames.Where(n => { var t = Resources.Load<Texture2D>("Strikes/coup_" + n); return t == null || t.width < 2000; }).ToList();
             Check(missing.Count == 0, "les " + Deck.Rules.Flow.FlowContent.StrikeNames.Length + " planches de coups se chargent" + (missing.Count > 0 ? " (manquent : " + string.Join(", ", missing) + ")" : ""));
             var bossIds = Deck.Rules.Arcana.ArcanaContent.Build().BossDeck.Distinct().ToList();
@@ -712,7 +728,13 @@ namespace Deck.UI
                 _c.NewGame(seed);
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                 if (!_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.foes.Any(f => f.alive && f.statuses.Count >= 2), 4000)) continue;
+                // la partie a sauté d'un combat à un autre sans rien montrer : on repart d'un écran propre (autre siège puis le mien),
+                // et on attend la fin de la révélation du possédé avant de photographier
+                int otherSeat = _c.Authority.Players.First(p => p != me);
+                _c.SelectSeat(otherSeat); _c.SelectSeat(me);
                 Settle(); yield return new WaitForSecondsRealtime(1.2f);
+                Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                yield return new WaitForSecondsRealtime(1.5f);
                 shown = true;
                 break;
             }
@@ -806,10 +828,12 @@ namespace Deck.UI
             for (int k = 1; k <= 3; k++) { yield return new WaitForSecondsRealtime(0.9f); yield return Shot("../animations/unity_allies_" + k + ".png"); }
             float t0 = Time.realtimeSinceStartup;
             while (Screen.DebugAllyActs < 3 && Time.realtimeSinceStartup - t0 < 25f) yield return null;
-            Check(LocalGameController.DebugPacedSteps >= 3, "les robots jouent un geste à la fois (" + LocalGameController.DebugPacedSteps + " gestes ; phase du déroulé " + _c.Authority.Game.Phase + ", rythme " + LocalGameController.BotPace + ", robots " + _c.botsForOtherSeats + ", ma carte : " + LocalGameController.DebugLastIntent + ", ma vue " + View(me).phase + " fin " + View(me).endedTurn + ")");
+            Check(LocalGameController.DebugPacedSteps >= 3, "les robots jouent un geste à la fois (" + LocalGameController.DebugPacedSteps + " gestes ; phase du déroulé " + _c.Authority.Game.Phase + ", rythme " + LocalGameController.BotPace + ", robots " + _c.botsForOtherSeats + ", ma carte : " + LocalGameController.DebugLastIntent + ", ma vue " + View(me).phase + " fin " + View(me).endedTurn + ", dernier refus d'un robot : " + LocalGameController.DebugBotRefusal + ", écran occupé " + _c.Ui.CombatBusy.ToString("0.0") + " s)");
             Check(Screen.DebugAllyActs >= 3, "les cartes des alliés font leur action à l'écran (" + Screen.DebugAllyActs + " actions vues)");
             // Je passe mon tour : quand les robots ont fini, les anges frappent, et on le voit.
+            Debug.Log("[CLIC] lot S : avant ma fin du tour, manche " + View(me).round + ", robots : " + string.Join(" | ", _c.Authority.Players.Where(p => p != me).Select(p => p + " fin " + View(p).endedTurn + " énergie " + (View(p).flow?.combat?.energy ?? -1) + " main " + (View(p).flow?.combat?.hand.Count ?? -1))));
             if (View(me).phase == "Combat" && !View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
+            Debug.Log("[CLIC] lot S : ma fin du tour : " + LocalGameController.DebugLastIntent + ", fin " + View(me).endedTurn + ", manche " + View(me).round);
             t0 = Time.realtimeSinceStartup;
             while (View(me).phase == "Combat" && View(me).round == round0 && Time.realtimeSinceStartup - t0 < 40f) yield return null;
             Check(View(me).phase != "Combat" || View(me).round > round0, "la manche se termine quand les robots ont fini leur tour");
@@ -889,10 +913,11 @@ namespace Deck.UI
                         int flips = 0, last = Screen.DebugHoverSlot, held = 0;
                         for (int f = 0; f < 60; f++) { yield return null; int h = Screen.DebugHoverSlot; if (h != last) flips++; if (h == e) held++; last = h; }
                         Check(held == 60 && flips == 0, "main de " + n + " cartes : survol du bord " + (e == 0 ? "gauche" : "droit") + " (x " + edge.x.ToString("0") + ") stable (" + held + "/60 images, " + flips + " sauts)");
-                        int before = View(me).hand.Count;
+                        int before = View(me).hand.Count; int energyBefore = game.Combat.Heroes[me].Energy;
                         yield return Click(edge);
                         yield return new WaitForSecondsRealtime(0.4f);
-                        bool took = Screen.DebugAimingCard || View(me).hand.Count < before;
+                        bool played = game.Combat.Heroes[me].Energy < energyBefore || View(me).hand.Count < before; // une carte qui pioche peut laisser la main au même compte
+                        bool took = Screen.DebugAimingCard || played;
                         Check(took, "main de " + n + " cartes : un clic sur le bord " + (e == 0 ? "gauche" : "droit") + " prend la carte" + (Screen.DebugAimingCard ? " (visée)" : " (jouée)"));
                         if (Screen.DebugAimingCard) { Screen.DebugCancelAim(); yield return new WaitForSecondsRealtime(0.3f); }
                         if (View(me).hand.Count < before) { var hero2 = _c.Authority.Game.Combat.Heroes[me]; game.Combat.DrawCards(hero2, before - hero2.Hand.Count); _c.SelectSeat(me); yield return new WaitForSecondsRealtime(1.4f); Settle(); }
@@ -900,10 +925,11 @@ namespace Deck.UI
                         yield return new WaitForSecondsRealtime(0.3f);
                     }
                     // entre deux voisines au milieu : le survol passe de l'une à l'autre
-                    int a = n / 2 - 1;
+                    int a = Screen.DebugHandCount / 2 - 1; // la main a pu changer de taille (carte jouée qui pioche)
                     Vector2 pa = Screen.DebugHandPos(a), pb = Screen.DebugHandPos(a + 1);
                     yield return Move(new Vector2(pa.x, 1040f)); yield return new WaitForSecondsRealtime(0.35f);
                     int ha = Screen.DebugHoverSlot; bool sa = ha == a;
+                    pb = Screen.DebugHandPosNow(a + 1); // la voisine, là où elle est pendant que la première est levée (elle peut s'écarter)
                     yield return Move(new Vector2(pb.x, 1040f)); yield return new WaitForSecondsRealtime(0.35f);
                     int hb = Screen.DebugHoverSlot; bool sb = hb == a + 1;
                     Check(sa && sb, "main de " + n + " cartes : le survol passe d'une carte du milieu à sa voisine" + (sa && sb ? "" : " (survol " + ha + " puis " + hb + ", attendu " + a + " puis " + (a + 1) + ", x " + pa.x.ToString("0") + " → " + pb.x.ToString("0") + ", cartes " + Screen.DebugHandCount + ", visée " + Screen.DebugAimingCard + ")"));

@@ -261,7 +261,8 @@ namespace Deck.UI
                 Local(im.rectTransform, 0, 0, 400, 640);
                 if (im.sprite == null) im.color = UiKit.Cream;
                 TextMeshProUGUI t = Txt(p, titles[i], 28, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
-                Local(t.rectTransform, 0, 58 - 310, 360, 44);
+                Local(t.rectTransform, 0, 58 - 310, 336, 44);
+                t.enableAutoSizing = true; t.fontSizeMin = 20f; t.fontSizeMax = 28f; // « REJOINDRE UNE TABLE » débordait du panneau
                 RectTransform pic = UiKit.Rect("Image", p);
                 Local(pic, 0, 104 + 140 - 310, 300, 280);
                 Image frame = Img(pic, "panneau_mode_image", "Cadre");

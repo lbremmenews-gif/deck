@@ -37,6 +37,8 @@ namespace Deck.UI
         public static float DebugLastPacedAt;
         /// <summary>Tests : la dernière intention reçue de l'écran et sa réponse.</summary>
         public static string DebugLastIntent = "";
+        /// <summary>Tests : le dernier refus d'un geste de robot joué un par un.</summary>
+        public static string DebugBotRefusal = "";
         private float _botAt = -1f;   // heure du prochain geste d'un robot ; négatif : rien en attente
         private float _botWaitFrom;   // heure du dernier geste : les robots n'attendent jamais l'écran plus de 6 s
         private int _botNext;         // à qui le tour : les robots jouent chacun leur tour, pas l'un après l'autre en entier
@@ -65,6 +67,8 @@ namespace Deck.UI
             {
                 int idx = (_botNext + k) % bots.Count;
                 AuthorityUpdate u = _authority.BotStep(bots[idx]);
+                if (u != null && !u.Ok) DebugBotRefusal = bots[idx] + " : " + u.Error;
+                if (u == null) DebugBotRefusal = bots[idx] + " : rien à faire";
                 if (u == null || !u.Ok) continue;
                 Absorb(u);
                 acted = true;
