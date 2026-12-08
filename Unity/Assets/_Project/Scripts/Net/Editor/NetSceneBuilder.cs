@@ -84,7 +84,7 @@ namespace Deck.Net.Editor
             SetBuildScenes();
             PlayerSettings.productName = "Melchisedec";
             PlayerSettings.runInBackground = true; // deux fenêtres sur le même PC continuent de tourner
-            PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
+            PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; // plein écran par défaut (Alt+Entrée pour une fenêtre)
             PlayerSettings.defaultScreenWidth = 1600;
             PlayerSettings.defaultScreenHeight = 900;
             PlayerSettings.resizableWindow = true;

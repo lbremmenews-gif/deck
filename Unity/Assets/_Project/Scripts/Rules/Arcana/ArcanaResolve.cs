@@ -10,6 +10,15 @@ namespace Deck.Rules.Arcana
         private void MonsterTurn()
         {
             Emit(AEvent.MonsterTurn, text: "Les anges agissent.");
+            _foesActing = true;
+            try { MonsterMoves(); } finally { _foesActing = false; }
+        }
+
+        /// Vrai pendant le tour des anges (un doigt replié à ce moment-là n'annule plus rien : le coup est parti).
+        private bool _foesActing;
+
+        private void MonsterMoves()
+        {
             TraitBeforeMonsters();
             foreach (FoeUnit f in AliveFoes.ToList())
             {
@@ -46,13 +55,13 @@ namespace Deck.Rules.Arcana
                             break;
                         }
                         HeroUnit t = Hero(targetId);
-                        if (t == null || !t.Alive) t = AliveHeroes.OrderBy(_ => Rng.Next(1000)).FirstOrDefault();
+                        if (t == null || !t.Alive || t.Jailed > 0) t = FreeHeroes.OrderBy(_ => Rng.Next(1000)).FirstOrDefault();
                         for (int i = 0; i < m.Hits && t != null && t.Alive && f.Alive; i++) { HeroUnit g = Guardian(t); if (g.Alive) HitHero(f, g, FoeHit(f, m.Amount)); }
                         break;
                     }
                 case MoveOp.AttackAll:
                     for (int i = 0; i < m.Hits; i++)
-                        foreach (HeroUnit t in AliveHeroes.ToList()) { HeroUnit g = Guardian(t); if (f.Alive && g.Alive) HitHero(f, g, FoeHit(f, m.Amount) * TraitAttackPercent(f, t) / 100); }
+                        foreach (HeroUnit t in FreeHeroes.ToList()) { HeroUnit g = Guardian(t); if (f.Alive && g.Alive) HitHero(f, g, FoeHit(f, m.Amount) * TraitAttackPercent(f, t) / 100); }
                     break;
                 case MoveOp.Armor:
                     f.Armor += m.Amount;
@@ -145,6 +154,7 @@ namespace Deck.Rules.Arcana
 
         private void HitHero(FoeUnit f, HeroUnit t, int amount)
         {
+            if (t.Jailed > 0) return;
             HeroUnit holder = Holder(t);
             if (holder != null && amount - Math.Min(t.Armor, amount) - (t.Familiar?.Hp ?? 0) >= t.Hp)
             {
@@ -252,7 +262,7 @@ namespace Deck.Rules.Arcana
                     Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
                     DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count,
                     Shadow = h.Shadow, ShadowPlays = h.ShadowPlays, Relics = h.Relics.Select(r => r.Id).ToList(), Fioles = h.Fioles.Select(f => f.Id).ToList(), GuardedBy = h.GuardedBy,
-                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, ShownCover = h.ShownCover, Shown = IsShown(h),
+                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, ShownCover = h.ShownCover, Shown = IsShown(h), Jailed = h.Jailed, JailBreak = h.JailBreak,
                     Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
                 };
                 hv.Open = h.Open;
@@ -261,7 +271,7 @@ namespace Deck.Rules.Arcana
                     hv.Hand = h.Hand.Select(c => new CardView
                     {
                         Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), Text = ArcanaText.Describe(this, h, c), ShadowText = ArcanaText.ShadowNote(this, h, c),
-                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap) && !AtoutBlocked(h, c), Aim = c.Def.Aim,
+                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && h.Jailed == 0 && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap) && !AtoutBlocked(h, c), Aim = c.Def.Aim,
                         ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up,
                         MainOp = c.Def.Effects.Count > 0 ? c.Def.Effects[0].Op.ToString() : c.Def.Kind.ToString()
                     }).ToList();
@@ -277,7 +287,7 @@ namespace Deck.Rules.Arcana
                 {
                     Id = f.Id, Name = f.Name, FoeId = f.Def.Id, Hp = f.Hp, MaxHp = f.MaxHp, Armor = f.Armor, Marks = (int[])f.Marks.Clone(), Tagged = (bool[])f.Tagged.Clone(), AssaultMissing = f.Alive ? AssaultMissing(f) : new List<int>(), Weak = f.Weak, Force = f.Force,
                     Stunned = f.Stunned, PlayedBySomeone = Boss != null && Boss.Unit == f,
-                    RuleName = f.Def.RuleName, Rule = f.Def.Rule, RuleState = TraitState(f), Bound = f.Bound,
+                    RuleName = f.Def.RuleName, Rule = f.Def.Rule, RuleState = TraitState(f), Bound = f.Bound, Finger = Finger(f), Cage = f.Cage,
                     Intent = f.Alive && (!IsHidden(f) || sees) ? IntentText(f) : (f.Alive ? "?" : ""),
                     IntentTarget = !IsHidden(f) || sees ? f.IntentTarget : -1
                 };
@@ -358,6 +368,8 @@ namespace Deck.Rules.Arcana
         public int AssaultHeldUp; public int ShownCover; public bool Shown;
         /// Vrai : sa main se joue à découvert (sous surveillance, ou L'Œil de la Taupe) ; Hand est alors remplie pour toute la table.
         public bool Open;
+        /// Enfermé par l'Index de la Main de Dieu : tours restants (0 = libre). JailBreak, pour l'enquête : dégâts infligés à la Main pendant qu'un allié était enfermé.
+        public int Jailed; public int JailBreak;
         public int Forge; public int Flame; public int CandleSlots; public List<int> Candles = new List<int>(); public List<int> CandleCharges = new List<int>();
         public List<CardView> Hand;
     }
@@ -383,6 +395,9 @@ namespace Deck.Rules.Arcana
         public string RuleName; public string Rule; public string RuleState;
         /// Le héros lié à cet ange (son reflet, son préféré), -1 sinon.
         public int Bound = -1;
+        /// La Main de Dieu : le doigt qui joue ce tour (0 pouce, 1 index, 2 majeur, 3 annulaire, 4 auriculaire, 5 le poing ; -1 : aucun, ou ce n'est pas elle),
+        /// et les dégâts qu'il reste à lui infliger pour libérer le héros enfermé (0 : personne n'est enfermé).
+        public int Finger = -1; public int Cage;
     }
 
     public static class ArcanaText

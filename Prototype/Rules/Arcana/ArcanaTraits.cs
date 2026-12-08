@@ -114,7 +114,7 @@ namespace Deck.Rules.Arcana
                 case Trait.Empaille: f.Armor += d.TraitValue; break;
                 case Trait.MilleYeux: f.Counter = EyeCount; break;
                 case Trait.Fauchage: f.Counter = 3; break;
-                case Trait.CinqDoigts: f.Counter = 5; break;
+                case Trait.CinqDoigts: f.Counter = 5; f.Mode = -1; break;
                 case Trait.Reflet:
                     {
                         HeroUnit free = AliveHeroes.OrderBy(h => Foes.Count(o => o != f && o.Alive && Is(o, Trait.Reflet) && o.Bound == h.Id)).ThenBy(h => h.Id).FirstOrDefault();
@@ -129,42 +129,120 @@ namespace Deck.Rules.Arcana
 
         // ---------- La Main de Dieu ----------
 
-        /// Doigts encore levés : cinq au départ, un de moins à chaque cinquième de ses PV perdu. À 1, c'est le poing.
+        /// Ses cinq doigts, dans l'ordre où elle les joue. Chacun a son coup : c'est le schéma de l'ange, dans le même ordre.
+        public static readonly string[] FingerNames = { "le Pouce", "l'Index", "le Majeur", "l'Annulaire", "l'Auriculaire" };
+        private static readonly string[] FingerKeys = { "pouce", "index", "majeur", "annulaire", "auriculaire" };
+
+        /// Doigts encore levés : cinq au départ, un de moins à chaque cinquième de ses PV perdu, en partant du petit. À 1, c'est le poing.
         public int Fingers(FoeUnit f) => Math.Max(1, 5 - (f.MaxHp - f.Hp) * 5 / Math.Max(1, f.MaxHp));
 
+        /// Le doigt qui joue ce tour : 0 pouce, 1 index, 2 majeur, 3 annulaire, 4 auriculaire, 5 le poing.
+        /// -1 : ce n'est pas la Main, ou son coup vient d'être annulé.
+        public int Finger(FoeUnit f) => !Is(f, Trait.CinqDoigts) || !f.Alive || f.Flinch ? -1 : Fingers(f) <= 1 ? 5 : Math.Max(0, f.Mode);
+
+        /// Les héros debout et libres (pas enfermés par l'Index).
+        public IEnumerable<HeroUnit> FreeHeroes => AliveHeroes.Where(h => h.Jailed == 0);
+
+        /// Ce qu'il faut infliger à la Main pour qu'elle lâche celui qu'elle enferme.
+        public int CageSize(FoeUnit f) => Math.Max(1, f.MaxHp * B.CagePercent / 100);
+
+        /// Qui ce doigt vise : le Pouce le héros le plus solide, l'Auriculaire le plus fragile, l'Index un autre que la dernière fois.
+        private HeroUnit FingerTarget(FoeUnit f, int finger)
+        {
+            List<HeroUnit> free = FreeHeroes.ToList();
+            switch (finger)
+            {
+                case 0: return free.OrderByDescending(h => h.Hp).ThenBy(h => h.Id).FirstOrDefault();
+                case 1: return free.Where(h => h.Id != f.Bound).OrderBy(_ => Rng.Next(1000)).FirstOrDefault() ?? free.FirstOrDefault();
+                case 4: return free.OrderBy(h => h.Hp).ThenBy(h => h.Id).FirstOrDefault();
+                default: return null;
+            }
+        }
+
+        /// Début de tour : la Main passe au doigt levé suivant et choisit qui il vise.
+        private void PlanFinger(FoeUnit f)
+        {
+            if (!Is(f, Trait.CinqDoigts) || !f.Alive) return;
+            f.Flinch = false;
+            int n = Fingers(f);
+            f.Mode = f.Mode + 1 < n ? f.Mode + 1 : 0;
+            f.IntentTarget = n > 1 ? (FingerTarget(f, f.Mode)?.Id ?? -1) : -1;
+            RefreshFingers(f);
+        }
+
         /// Refait l'intention de la Main d'après ses doigts : on la voit changer dès qu'un doigt se replie.
+        /// Replier le doigt qui allait jouer annule son coup.
         private void RefreshFingers(FoeUnit f)
         {
             if (!Is(f, Trait.CinqDoigts) || !f.Alive) return;
             int n = Fingers(f);
-            if (n < f.Counter)
+            while (f.Counter > n)
             {
-                f.Counter = n;
-                Emit(AEvent.Weakened, target: f.Id, amount: n, vfx: n > 1 ? "doigt_replie" : "poing",
-                    text: n > 1 ? f.Name + " replie un doigt : il lui en reste " + n + "." : f.Name + " ferme le poing.");
+                f.Counter--;
+                int folded = f.Counter;
+                bool cancel = f.Shape != null && !_foesActing && !f.Flinch && f.Mode == folded;
+                if (cancel) f.Flinch = true;
+                Emit(AEvent.Weakened, target: f.Id, amount: f.Counter, vfx: f.Counter > 1 ? "doigt_replie" : "poing",
+                    text: f.Name + " replie " + FingerNames[folded] + (f.Counter > 1 ? "" : " et ferme le poing") + "." + (cancel ? " Son coup est annulé." : ""));
+                if (folded == 1) ReleaseAll("L'Index se replie : {0} est libre.");
             }
-            if (f.Shape == null || !f.Shape.IsAttack) return;
-            HeroUnit shown = Hero(f.Bound);
-            bool one = shown != null && shown.Alive && AliveHeroes.Count() > 1;
-            if (!one) f.Bound = -1;
-            int per = (n > 1 ? f.Shape.Amount : f.Def.TraitValue) * (one ? 2 : 1);
-            f.Intent = new Move { Op = one ? MoveOp.Attack : MoveOp.AttackAll, Amount = per, Hits = n > 1 ? n : 1 };
-            f.IntentTarget = one ? shown.Id : -1;
+            if (f.Shape == null) return;
+            if (f.Flinch) { f.Intent = Asleep; f.IntentTarget = -1; return; }
+            if (n <= 1) { f.Intent = new Move { Op = MoveOp.AttackAll, Amount = f.Def.TraitValue, Hits = 1 }; f.IntentTarget = -1; return; }
+            int k = Math.Max(0, Math.Min(f.Mode, n - 1));
+            Move m = f.Def.Pattern[k];
+            bool aimed = m.Op == MoveOp.Attack || m.Op == MoveOp.Point;
+            if (aimed)
+            {
+                HeroUnit t = Hero(f.IntentTarget);
+                if (t == null || !t.Alive || t.Jailed > 0) t = FingerTarget(f, k);
+                f.IntentTarget = t?.Id ?? -1;
+                // L'Index n'enferme pas le dernier héros libre : il le pique.
+                if (m.Op == MoveOp.Point && FreeHeroes.Count() < 2) m = new Move { Op = MoveOp.Attack, Amount = f.Def.Pattern[4].Amount, Hits = 1 };
+            }
+            else f.IntentTarget = -1;
+            f.Intent = m;
         }
 
-        /// Ce héros est-il montré du doigt par la Main de Dieu (son prochain coup est pour lui seul) ?
-        public bool IsShown(HeroUnit t) => t != null && Foes.Any(f => f.Alive && Is(f, Trait.CinqDoigts) && f.Bound == t.Id);
+        /// La Main s'apprête-t-elle à frapper ce héros seul (Pouce, Auriculaire) ? Ses alliés peuvent le couvrir.
+        public bool IsShown(HeroUnit t) => t != null && FreeHeroes.Count() > 1
+            && Foes.Any(f => f.Alive && Is(f, Trait.CinqDoigts) && !f.Flinch && f.Intent != null && f.Intent.Op == MoveOp.Attack && f.IntentTarget == t.Id);
 
-        /// Pour l'enquête : ce qu'un héros donne (Armure, soin, Garde) à l'allié montré du doigt.
+        /// Pour l'enquête : ce qu'un héros donne (Armure, soin, Garde) à l'allié que la Main va frapper seul.
         private void Cover(HeroUnit by, HeroUnit t, int n)
         {
             if (by != null && t != null && by != t && n > 0 && IsShown(t)) by.ShownCover += n;
         }
 
+        /// Chaque dégât infligé à la Main desserre sa prise sur le héros enfermé.
+        private void CageDamage(HeroUnit by, FoeUnit f, int dealt)
+        {
+            if (!Is(f, Trait.CinqDoigts) || f.Cage <= 0 || dealt <= 0) return;
+            if (!Heroes.Any(h => h.Alive && h.Jailed > 0)) { f.Cage = 0; return; }
+            if (by != null && by.Jailed == 0) by.JailBreak += Math.Min(dealt, f.Cage);
+            f.Cage -= dealt;
+            if (f.Cage <= 0) ReleaseAll("La prise cède : {0} est libre, et il peut jouer.");
+        }
+
+        private void ReleaseAll(string text)
+        {
+            foreach (FoeUnit f in Foes) f.Cage = 0;
+            foreach (HeroUnit h in Heroes.Where(x => x.Jailed > 0).ToList())
+            {
+                h.Jailed = 0;
+                if (h.Alive) Emit(AEvent.Buffed, target: h.Id, vfx: "libere", text: string.Format(text, h.Name));
+            }
+        }
+
         /// Après le coup d'un ange.
         private void TraitAfterMove(FoeUnit f, Move m)
         {
-            if (Is(f, Trait.CinqDoigts) && m != null && m.IsAttack) f.Bound = -1;
+            // L'Annulaire : l'anneau la protège et la renforce.
+            if (Is(f, Trait.CinqDoigts) && m != null && m.Op == MoveOp.Armor && f.Alive)
+            {
+                f.Force += 1;
+                Emit(AEvent.Buffed, target: f.Id, amount: 1, vfx: "force", text: f.Name + " se renforce (+1).");
+            }
         }
 
         // ---------- Début de tour ----------
@@ -252,9 +330,10 @@ namespace Deck.Rules.Arcana
                 case Trait.Registre: return "Cartes épuisées par la table : " + ExhaustedByAnyone;
                 case Trait.CinqDoigts:
                     {
-                        int n = Fingers(f);
-                        HeroUnit shown = Hero(f.Bound);
-                        return (n > 1 ? "Doigts levés : " + n : "Poing fermé") + (shown != null && shown.Alive ? ". Elle montre " + shown.Name + " du doigt" : "");
+                        int n = Fingers(f), k = Finger(f);
+                        HeroUnit j = Heroes.FirstOrDefault(h => h.Alive && h.Jailed > 0);
+                        return (n > 1 ? "Doigts levés : " + n : "Poing fermé") + (k >= 0 && k < 5 ? ". Ce tour : " + FingerNames[k] : "")
+                            + (j != null ? ". " + j.Name + " est enfermé : encore " + f.Cage + " dégâts pour le libérer (" + j.Jailed + " tour" + (j.Jailed > 1 ? "s" : "") + " au plus)" : "");
                     }
                 default: return null;
             }
@@ -356,6 +435,7 @@ namespace Deck.Rules.Arcana
             if (dealt > 0) f.DamageBy[h.Id] = (f.DamageBy.TryGetValue(h.Id, out int v) ? v : 0) + dealt;
             if (!f.Alive || Over) return;
             if (Is(f, Trait.Sommeil) && dealt > 0) Wake(f);
+            CageDamage(h, f, dealt);
             RefreshFingers(f);
             CheckSummons(f);
         }
@@ -416,6 +496,14 @@ namespace Deck.Rules.Arcana
         /// Tous les héros ont fini, avant les Brûlures et le tour des anges.
         private void TraitOnHeroPhaseEnd()
         {
+            // L'Index : la Main ne garde pas son prisonnier plus de CageTurns tours.
+            foreach (HeroUnit j in Heroes.Where(x => x.Jailed > 0).ToList())
+            {
+                if (--j.Jailed > 0 && j.Alive) continue;
+                j.Jailed = 0;
+                foreach (FoeUnit f in Foes) f.Cage = 0;
+                if (j.Alive) Emit(AEvent.Buffed, target: j.Id, vfx: "relache", text: "La Main rouvre les doigts : " + j.Name + " retombe sur la table.");
+            }
             foreach (KeyValuePair<HeroUnit, CardInst> s in _struck)
             {
                 HeroUnit h = s.Key; CardInst c = s.Value;
@@ -501,8 +589,17 @@ namespace Deck.Rules.Arcana
                 case Trait.Sommeil:
                     return f.Awake;
                 case Trait.CinqDoigts:
-                    RefreshFingers(f);
-                    return true;
+                    {
+                        RefreshFingers(f);
+                        if (f.Flinch)
+                        {
+                            Emit(AEvent.Stunned, target: f.Id, vfx: "doigt_secoue", text: f.Name + " secoue ses doigts : elle ne fait rien ce tour.");
+                            return false;
+                        }
+                        int k = Finger(f);
+                        if (k >= 0 && k < 5) Emit(AEvent.Buffed, actor: f.Id, target: f.IntentTarget, amount: k, vfx: "doigt_" + FingerKeys[k], text: f.Name + " joue " + FingerNames[k] + ".");
+                        return true;
+                    }
                 case Trait.Echo:
                     {
                         HeroUnit t = Hero(f.BigHitBy);
@@ -634,10 +731,19 @@ namespace Deck.Rules.Arcana
                     Summon(f, m.FoeId, Math.Max(1, m.Amount));
                     return true;
                 case MoveOp.Point:
-                    if (t == null) return true;
-                    f.Bound = t.Id;
-                    Emit(AEvent.Cursed, actor: f.Id, target: t.Id, vfx: "montre_du_doigt", text: f.Name + " montre " + t.Name + " du doigt. Son prochain coup ne tombera que sur lui, deux fois plus fort : couvrez-le.");
-                    return true;
+                    {
+                        HeroUnit j = Hero(targetId);
+                        if (j == null || !j.Alive || j.Jailed > 0) j = FingerTarget(f, 1);
+                        if (j == null || FreeHeroes.Count() < 2)
+                        {
+                            Emit(AEvent.Cursed, actor: f.Id, vfx: "montre_du_doigt", text: f.Name + " cherche qui désigner, et ne trouve personne.");
+                            return true;
+                        }
+                        j.Jailed = B.CageTurns; f.Bound = j.Id; f.Cage = CageSize(f);
+                        Emit(AEvent.Cursed, actor: f.Id, target: j.Id, amount: f.Cage, vfx: "enferme", text: f.Name + " désigne " + j.Name + " de l'Index et referme les doigts sur lui : enfermé, il ne joue plus aucune carte et ne reçoit plus aucun coup. Blessez la Main de "
+                            + f.Cage + " pour le libérer ; sinon elle le garde " + B.CageTurns + " tours.");
+                        return true;
+                    }
                 default: return false;
             }
         }
@@ -655,21 +761,25 @@ namespace Deck.Rules.Arcana
         {
             switch (m.Op)
             {
-                case MoveOp.Wait: return Is(f, Trait.Sommeil) ? "dort" : "ne fait rien";
+                case MoveOp.Wait: return Is(f, Trait.Sommeil) ? "dort" : Is(f, Trait.CinqDoigts) ? "secoue ses doigts : son coup est annulé" : "ne fait rien";
                 case MoveOp.Isolate: return "va fermer l'écluse devant " + who;
                 case MoveOp.Spotlight: return "va braquer sa lumière sur " + who + " (main montrée à tous, tous les coups pour lui)";
                 case MoveOp.Stamp: return "va tamponner une carte de " + who + " (+1 coût)";
                 case MoveOp.Erase: return "va rayer une carte de " + who;
                 case MoveOp.Ember: return "va tendre " + (m.Amount > 1 ? m.Amount + " braises" : "une braise");
                 case MoveOp.Summon: return "appelle du renfort";
-                case MoveOp.Point: return "va montrer " + who + " du doigt (son prochain coup ne tombera que sur lui, deux fois plus fort)";
+                case MoveOp.Point: return "l'Index va enfermer " + who + " (il ne jouera plus tant que la table n'aura pas blessé la Main de " + CageSize(f) + " ; " + B.CageTurns + " tours au plus)";
+                case MoveOp.Armor:
+                    return Is(f, Trait.CinqDoigts) ? "l'Annulaire serre son anneau : " + m.Amount + " Armure et +1 Force" : null;
                 case MoveOp.Attack:
                 case MoveOp.AttackAll:
                     if (!Is(f, Trait.CinqDoigts)) return null;
                     {
-                        int n = Fingers(f), v = FoeHit(f, m.Amount);
-                        string on = m.Op == MoveOp.Attack ? who + " seul" : "toute la table";
-                        return n > 1 ? "abat ses " + n + " doigts sur " + on + " : " + v + " x" + n : "abat le poing sur " + on + " : " + v;
+                        int v = FoeHit(f, m.Amount), k = f.Def.Pattern.IndexOf(m);
+                        if (k == 0) return "le Pouce écrase " + who + " : " + v;
+                        if (k == 2) return "le Majeur balaie toute la table : " + v;
+                        if (k == 4) return "l'Auriculaire donne " + m.Hits + " pichenettes à " + who + " : " + v + " x" + m.Hits;
+                        return m.Op == MoveOp.AttackAll ? "abat le poing sur toute la table : " + v : "l'Index pique " + who + " : " + v;
                     }
                 default: return null;
             }
@@ -713,7 +823,7 @@ namespace Deck.Rules.Arcana
                 case Trait.Raccroche: s += 5; break;
                 case Trait.Corde: s += 3; break;
                 case Trait.Rappel: case Trait.Rature: case Trait.Blanc: s += 2; break;
-                case Trait.CinqDoigts: if (attack && tf.Counter > 1) s += 2; break;
+                case Trait.CinqDoigts: if (attack) s += (tf.Counter > 1 ? 2 : 0) + (tf.Cage > 0 ? 4 : 0); break;
                 case Trait.NoteTenue: if (attack && !tf.HitThisRound) s += 3; break;
                 case Trait.Braise: if (attack && AliveHeroes.Any(o => o.Hp <= FoeHit(tf, tf.Def.TraitValue))) s -= 6; break;
             }

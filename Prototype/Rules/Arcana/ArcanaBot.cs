@@ -14,7 +14,8 @@ namespace Deck.Rules.Arcana
         {
             if (k.Announcing) PlayBoss(k, rng);
             int round = k.Round;
-            List<HeroUnit> order = k.AliveHeroes.Where(h => !h.Ended).OrderBy(h => Priority(h.Class.Id)).ToList();
+            // Un héros enfermé passe en dernier : ses alliés ont peut-être de quoi le libérer avant.
+            List<HeroUnit> order = k.AliveHeroes.Where(h => !h.Ended).OrderBy(h => h.Jailed > 0 ? 1 : 0).ThenBy(h => Priority(h.Class.Id)).ToList();
             foreach (HeroUnit h in order)
             {
                 if (k.Over || k.Round != round) return;

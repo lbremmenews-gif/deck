@@ -294,9 +294,11 @@ namespace Deck.UI
                 if (foe.alive && (!string.IsNullOrEmpty(foe.ruleName) || foe.bound >= 0))
                 {
                     string line = string.IsNullOrEmpty(foe.ruleName) ? "" : "<b>" + Caps(foe.ruleName) + "</b>";
-                    // un état long (la Main qui montre un héros) passe sur sa propre ligne, au lieu de se couper à côté du nom
-                    bool longState = !string.IsNullOrEmpty(foe.ruleState) && foe.ruleState.Length > 20;
-                    if (!string.IsNullOrEmpty(foe.ruleState)) line += (line.Length == 0 ? "" : longState ? "\n" : "  ") + "<color=#c2412b>" + foe.ruleState + "</color>";
+                    // la Main : l'état dit les doigts levés et le doigt qui joue ; la phrase du héros enfermé est écrite sur la carte de ce héros
+                    string state = IsHand(foe.foeId) ? HandState(foe.ruleState) : foe.ruleState;
+                    // un état long passe sur sa propre ligne, au lieu de se couper à côté du nom
+                    bool longState = !string.IsNullOrEmpty(state) && state.Length > 20;
+                    if (!string.IsNullOrEmpty(state)) line += (line.Length == 0 ? "" : longState ? "\n" : "  ") + "<color=#c2412b>" + state + "</color>";
                     // la Main dit déjà qui elle montre : pas de « lié à » en plus
                     if (foe.bound >= 0 && foe.foeId != "main_dieu")
                     {
@@ -519,6 +521,7 @@ namespace Deck.UI
                 face.localScale = new Vector3(scale, scale, 1f);
                 int idx = i;
                 MakeClickable(frame, () => PlayFlow(FK.TakeReward, idx));
+                DebugTarget("reward:" + idx, frame);
                 _hoverables.Add((face, scale, glow));
             }
             KitButton(_phase, "bouton_creme", "PASSER", 960, 900, 300, 92, 28, UiKit.Ink, () => PlayFlow(FK.SkipReward));
@@ -614,6 +617,7 @@ namespace Deck.UI
                 string label = showText ? Caps(o.label) + "  <size=15><font-weight=400>— " + o.text + "</font-weight></size>" : Caps(o.label);
                 Button btn = KitButton(panel, mine ? "bouton_jaune" : "bouton_creme", label, 0, 0, open ? 760 : 1000, 80, 20, UiKit.Ink, () => PlayFlow(FK.VoteEvent, opt.index));
                 btn.interactable = !voted && o.allowed;
+                DebugTarget("event:" + o.index, btn.targetGraphic);
                 Center(btn, open ? -170f : 0f, y + 40f);
                 TextMeshProUGUI lt = btn.GetComponentInChildren<TextMeshProUGUI>();
                 lt.textWrappingMode = TextWrappingModes.Normal;

@@ -192,7 +192,7 @@ namespace Deck.Rules.Arcana
                 f.IntentTarget = Targeted(f.Intent.Op) ? (alive.Count > 0 ? alive[Rng.Next(alive.Count)].Id : -1) : -1;
                 if (f.Intent.Op == MoveOp.Attack && (Is(f, Trait.Preference) || Is(f, Trait.Reflet)) && TraitTarget(f) >= 0) f.IntentTarget = TraitTarget(f);
                 if (f.Intent.Op == MoveOp.Attack && Is(f, Trait.Regard)) f.IntentTarget = -1;
-                RefreshFingers(f);
+                PlanFinger(f);
                 string txt = f.Name + " : " + IntentText(f);
                 if (!IsHidden(f)) Emit(AEvent.IntentSet, actor: f.Id, target: f.IntentTarget, amount: IntentDamage(f), text: txt);
                 else
@@ -261,7 +261,12 @@ namespace Deck.Rules.Arcana
             if (Over || Announcing || h == null || !h.Alive || h.Ended) return false;
             h.Ended = true;
             Emit(AEvent.TurnEnded, actor: h.Id, text: h.Name + " termine son tour.");
-            if (Heroes.All(x => x.Ended || !x.Alive)) EndHeroPhase();
+            // Un héros enfermé n'a rien à faire : quand tous les autres ont fini, son tour finit avec le leur.
+            if (Heroes.All(x => x.Ended || !x.Alive || x.Jailed > 0))
+            {
+                foreach (HeroUnit j in Heroes.Where(x => x.Alive && !x.Ended)) j.Ended = true;
+                EndHeroPhase();
+            }
             return true;
         }
 
@@ -353,7 +358,7 @@ namespace Deck.Rules.Arcana
             if (Over || Announcing || h == null || !h.Alive || h.Ended) return false;
             if (handIndex < 0 || handIndex >= h.Hand.Count) return false;
             CardInst c = h.Hand[handIndex];
-            if (c.Def.Unplayable) return false;
+            if (c.Def.Unplayable || h.Jailed > 0) return false;
             if (c.Def.NeedsEmptyDraw && h.Draw.Count > 0) return false;
             if (CostOf(h, c) > h.Energy) return false;
             if (AtoutBlocked(h, c)) return false;
@@ -940,7 +945,7 @@ namespace Deck.Rules.Arcana
             if (!f.Alive || n <= 0) return;
             f.Hp = Math.Max(0, f.Hp - n);
             Emit(AEvent.Damaged, target: f.Id, amount: n, vfx: vfx, text: text);
-            if (!f.Alive) OnFoeDeath(f); else RefreshFingers(f);
+            if (!f.Alive) OnFoeDeath(f); else { CageDamage(null, f, n); RefreshFingers(f); }
         }
 
         private void LoseHp(HeroUnit h, int n, string why)
@@ -974,9 +979,10 @@ namespace Deck.Rules.Arcana
 
         private void Down(HeroUnit h)
         {
-            h.Armor = 0; h.Ended = true; h.Familiar = null;
+            h.Armor = 0; h.Ended = true; h.Familiar = null; h.Jailed = 0;
             EverDowned.Add(h.Id);
             Emit(AEvent.Downed, target: h.Id, vfx: "chute", text: h.Name + " tombe à terre.");
+            if (AliveHeroes.Any() && !FreeHeroes.Any()) ReleaseAll("Plus personne ne lui tient tête : la Main lâche {0}.");
         }
 
         public void GainArmor(HeroUnit h, int n, bool fromOwnCard, string vfx = "armure")
@@ -1031,7 +1037,7 @@ namespace Deck.Rules.Arcana
         public IEnumerable<Suit> TeamSuits => Heroes.Select(h => h.Class.Suit).Distinct();
 
         /// Les Marques des héros encore debout : ce sont elles qu'il faut réunir sur un ange.
-        public IEnumerable<Suit> StandingSuits => AliveHeroes.Select(h => h.Class.Suit).Distinct();
+        public IEnumerable<Suit> StandingSuits => FreeHeroes.Select(h => h.Class.Suit).Distinct();
 
         /// Vrai si tous les héros debout, sauf éventuellement celui de la Marque « except », ont déjà marqué cet ange.
         public bool ArcaneReady(FoeUnit f, Suit except) =>
@@ -1039,7 +1045,7 @@ namespace Deck.Rules.Arcana
 
         /// Les héros debout qui n'ont pas encore marqué cet ange depuis le dernier Assaut général.
         public List<int> AssaultMissing(FoeUnit f) =>
-            AliveHeroes.Where(h => !f.Tagged[(int)h.Class.Suit]).Select(h => h.Id).ToList();
+            FreeHeroes.Where(h => !f.Tagged[(int)h.Class.Suit]).Select(h => h.Id).ToList();
 
         /// La règle, en une phrase, telle qu'il faut l'écrire à l'écran.
         public string AssaultRule =>

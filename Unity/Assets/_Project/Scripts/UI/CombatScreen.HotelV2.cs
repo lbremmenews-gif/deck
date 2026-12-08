@@ -50,9 +50,11 @@ namespace Deck.UI
             const float ground = 812f;
             var others = f.seats.Where(s => s.player != v.playerId).OrderBy(s => s.player).ToList();
             var list = new List<(F.SeatV s, float left, float w)>();
-            for (int i = 0; i < others.Count && i < 3; i++) list.Add((others[i], 96f + i * 166f, 180f));
+            // mêmes places qu'au combat (SyncUnits) : aucune carte n'en recouvre une autre
+            int no = Mathf.Min(others.Count, 3);
+            for (int i = 0; i < no; i++) list.Add((others[i], 428f - (no - 1 - i) * 188f, 172f));
             F.SeatV mine = f.seats.FirstOrDefault(s => s.player == v.playerId);
-            if (mine != null) list.Add((mine, 596f, 232f));
+            if (mine != null) list.Add((mine, 630f, 232f));
             int heal = f.hotel.healAmount;
             foreach (var (s, left, w) in list)
             {
@@ -67,7 +69,10 @@ namespace Deck.UI
                 Bar(holder, 0, 0, w * 0.82f, 24f, out Image fill, out TextMeshProUGUI label);
                 fill.fillAmount = Mathf.Clamp01(s.hp / (float)Mathf.Max(1, s.maxHp));
                 label.text = s.hp + "/" + s.maxHp;
-                label.color = UiKit.Ink; label.outlineColor = UiKit.Cream; label.outlineWidth = 0.22f;
+                // chiffres clairs sur le rouge, vide de la barre en sombre : lisible partout (comme sous les cartes au combat)
+                label.color = UiKit.Cream; label.outlineColor = UiKit.Ink; label.outlineWidth = 0.2f;
+                Image trough = holder.GetComponentInChildren<Image>();
+                if (trough != null) trough.color = new Color(0.27f, 0.25f, 0.3f, 1f);
                 if (heal > 0 && s.hp > 0 && Now - _hotelArriveAt < 3f)
                 {
                     TextMeshProUGUI up = Txt(_phase, "+" + heal + " PV", w > 200f ? 40 : 30, UiKit.Green, true, TextAlignmentOptions.Center, 1);

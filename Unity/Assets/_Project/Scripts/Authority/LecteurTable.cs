@@ -628,6 +628,24 @@ namespace Deck.Authority
                 new Line { id = "main_montre_3", four = false, text = "Le doigt s'arrête sur l'un de vous. Les autres peuvent se mettre devant. Ou regarder ailleurs." },
                 new Line { id = "main_montre_4", four = false, text = "Elle a choisi. Le prochain coup a un nom dessus. Couvrez-le, si vous y tenez." },
             } },
+            new Trigger { id = "main_enferme", priority = 2, chance = 70, lines = new[]
+            {
+                new Line { id = "main_enferme_1", four = false, text = "L'Index s'arrête sur l'un de vous. Les doigts se referment. Il ne jouera plus. Frappez la Main : elle lâchera." },
+                new Line { id = "main_enferme_2", four = false, text = "Enfermé. Il vous regarde entre deux phalanges. Blessez-la assez, elle ouvrira. Sinon elle s'en lassera. Plus tard." },
+                new Line { id = "main_enferme_3", four = false, text = "Elle a pris l'un de vous dans son poing. Il n'est pas le plus à plaindre : là-dedans, rien ne le touche. Vous, si." },
+                new Line { id = "main_enferme_4", four = false, text = "Un de moins à la table. Pas tombé. Rangé. À vous de décider pour combien de temps." },
+            } },
+            new Trigger { id = "main_libere", priority = 2, chance = 60, lines = new[]
+            {
+                new Line { id = "main_libere_1", four = false, text = "La prise cède. Il retombe sur la table. Il a des cartes à jouer, et sans doute un mot à dire." },
+                new Line { id = "main_libere_2", four = false, text = "Elle lâche. Libre. On saura bientôt s'il valait la peine qu'on s'est donnée." },
+                new Line { id = "main_libere_3", four = false, text = "Les doigts s'ouvrent. Quelqu'un a frappé assez fort. Retenez qui." },
+            } },
+            new Trigger { id = "main_relache", priority = 2, chance = 60, lines = new[]
+            {
+                new Line { id = "main_relache_1", four = false, text = "Elle rouvre les doigts d'elle-même. Personne n'a frappé assez fort. Je le note." },
+                new Line { id = "main_relache_2", four = false, text = "Deux tours. Elle s'est lassée avant vous. Il retombe, et il a compté." },
+            } },
             new Trigger { id = "main_poing", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "main_poing_1", four = false, text = "Plus de doigts. Un poing. Elle a fini de compter." },

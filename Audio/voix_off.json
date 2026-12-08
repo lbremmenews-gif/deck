@@ -7,7 +7,7 @@
   "voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
  },
  "fichier": "Unity/Assets/_Project/Resources/Audio/VoixOff/{id}.ogg",
- "total_repliques": 329,
+ "total_repliques": 338,
  "declencheurs": [
   {
    "id": "partie_debut",
@@ -2951,7 +2951,7 @@
    "id": "main_montre",
    "priorite": 2,
    "chance": 60,
-   "quand": "La Main montre un héros du doigt : son prochain coup ne tombera que sur lui, doublé.",
+   "quand": "Cas rare : l'Index de la Main cherche qui désigner et ne trouve personne (avant le 8 décembre midi : elle montrait un héros du doigt).",
    "repliques": [
     {
      "id": "main_montre_1",
@@ -2978,6 +2978,93 @@
      "id": "main_montre_4",
      "texte": "Elle a choisi. Le prochain coup a un nom dessus. Couvrez-le, si vous y tenez.",
      "diction": "Elle a choisi. Le prochain coup a un nom dessus. Couvrez-le, si vous y tenez.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "main_enferme",
+   "priorite": 2,
+   "chance": 70,
+   "quand": "L'Index de la Main désigne un héros et referme les doigts sur lui : enfermé, il ne joue plus et ne reçoit plus de coups, jusqu'à ce que la table blesse assez la Main (ou deux tours).",
+   "repliques": [
+    {
+     "id": "main_enferme_1",
+     "texte": "L'Index s'arrête sur l'un de vous. Les doigts se referment. Il ne jouera plus. Frappez la Main : elle lâchera.",
+     "diction": "L'Index s'arrête sur l'un de vous. Les doigts se referment. Il ne jouera plus. Frappez la Main : elle lâchera.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_enferme_2",
+     "texte": "Enfermé. Il vous regarde entre deux phalanges. Blessez-la assez, elle ouvrira. Sinon elle s'en lassera. Plus tard.",
+     "diction": "Enfermé. Il vous regarde entre deux phalanges. Blessez-la assez, elle ouvrira. Sinon elle s'en lassera. Plus tard.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_enferme_3",
+     "texte": "Elle a pris l'un de vous dans son poing. Il n'est pas le plus à plaindre : là-dedans, rien ne le touche. Vous, si.",
+     "diction": "Elle a pris l'un de vous dans son poing. Il n'est pas le plus à plaindre : là-dedans, rien ne le touche. Vous, si.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_enferme_4",
+     "texte": "Un de moins à la table. Pas tombé. Rangé. À vous de décider pour combien de temps.",
+     "diction": "Un de moins à la table. Pas tombé. Rangé. À vous de décider pour combien de temps.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "main_libere",
+   "priorite": 2,
+   "chance": 60,
+   "quand": "La table a assez blessé la Main (ou l'Index s'est replié) : le héros enfermé est libre et peut jouer tout de suite.",
+   "repliques": [
+    {
+     "id": "main_libere_1",
+     "texte": "La prise cède. Il retombe sur la table. Il a des cartes à jouer, et sans doute un mot à dire.",
+     "diction": "La prise cède. Il retombe sur la table. Il a des cartes à jouer, et sans doute un mot à dire.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_libere_2",
+     "texte": "Elle lâche. Libre. On saura bientôt s'il valait la peine qu'on s'est donnée.",
+     "diction": "Elle lâche. Libre. On saura bientôt s'il valait la peine qu'on s'est donnée.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_libere_3",
+     "texte": "Les doigts s'ouvrent. Quelqu'un a frappé assez fort. Retenez qui.",
+     "diction": "Les doigts s'ouvrent. Quelqu'un a frappé assez fort. Retenez qui.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "main_relache",
+   "priorite": 2,
+   "chance": 60,
+   "quand": "Personne n'a libéré le héros enfermé : au bout de deux tours, la Main rouvre les doigts d'elle-même.",
+   "repliques": [
+    {
+     "id": "main_relache_1",
+     "texte": "Elle rouvre les doigts d'elle-même. Personne n'a frappé assez fort. Je le note.",
+     "diction": "Elle rouvre les doigts d'elle-même. Personne n'a frappé assez fort. Je le note.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_relache_2",
+     "texte": "Deux tours. Elle s'est lassée avant vous. Il retombe, et il a compté.",
+     "diction": "Deux tours. Elle s'est lassée avant vous. Il retombe, et il a compté.",
      "malaise": false,
      "table_de_quatre": false
     }

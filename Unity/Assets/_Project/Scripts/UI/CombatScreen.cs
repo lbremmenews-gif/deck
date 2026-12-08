@@ -305,7 +305,15 @@ namespace Deck.UI
             UiKit.Stretch(label.rectTransform);
             label.outlineWidth = 0.28f;
             label.outlineColor = UiKit.Ink;
-            if (fine) { label.color = UiKit.Ink; label.outlineColor = UiKit.Cream; label.outlineWidth = 0.22f; } // encre sur contour creme : lisible sur le rouge
+            if (fine)
+            {
+                // Sous les cartes : chiffres clairs sur le rouge, et le vide de la barre en sombre pour qu'ils se lisent aussi dessus
+                // (avant : encre sur rouge, illisible). Le texte a sa propre boîte, plus haute que la barre : rien n'est rogné.
+                bg.color = new Color(0.27f, 0.25f, 0.3f, 1f);
+                label.color = UiKit.Cream; label.outlineColor = UiKit.Ink; label.outlineWidth = 0.2f;
+                label.fontSize = h * 0.8f;
+                label.rectTransform.offsetMin = new Vector2(0f, -6f); label.rectTransform.offsetMax = new Vector2(0f, 6f);
+            }
             return bar;
         }
 
@@ -507,10 +515,13 @@ namespace Deck.UI
             else
             {
             bool canEnd = !v.endedTurn && !v.downed;
+            // Enfermé par l'Index de la Main : rien à jouer tant que la table ne l'a pas libéré. Le bouton le dit, et un bandeau explique.
+            int jailCage = MyJailCage(v);
             _endBtn.interactable = canEnd;
             _endImg.sprite = _art != null ? _art.Ui(canEnd ? "bouton_jaune" : "bouton_creme") : null;
-            _endT.text = canEnd ? "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "") : (v.downed ? "À TERRE" : "EN ATTENTE");
+            _endT.text = canEnd ? (jailCage >= 0 ? "PASSER (ENFERMÉ)" : "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "")) : (v.downed ? "À TERRE" : "EN ATTENTE");
             _endT.color = canEnd ? UiKit.Ink : UiKit.Muted;
+            JailBanner(canEnd ? jailCage : -1);
             }
 
             // Pouvoirs maudits : n'existe que chez le traître. Chez les autres, rien.
@@ -518,11 +529,12 @@ namespace Deck.UI
             {
                 if (_powersRt == null)
                 {
-                    _powersBtn = KitButton(_hud, "bouton_sombre", "", 1715, 798, 230, 56, 14, UiKit.Cream, ShowPowersPopup);
+                    // à gauche de « Fin du tour » : au-dessus, il recouvrait les cases et la règle de l'ange de droite
+                    _powersBtn = KitButton(_hud, "bouton_sombre", "", 1464, 892, 216, 56, 14, UiKit.Cream, ShowPowersPopup);
                     _powersRt = ((Image)_powersBtn.targetGraphic).rectTransform;
                     _powersRt.name = "Pouvoirs maudits";
                     Image eye = Img(_powersRt, "picto_oeil", "Œil");
-                    Local(eye.rectTransform, -86, -4, 40, 40);
+                    Local(eye.rectTransform, -80, -4, 40, 40);
                     _powersT = _powersBtn.GetComponentInChildren<TextMeshProUGUI>();
                     _powersT.margin = new Vector4(50, 0, 14, 8);
                 }
@@ -615,18 +627,23 @@ namespace Deck.UI
             _fezSeat = v.hasFlow && v.flow != null ? v.flow.fez : -1;
             _fezOnBoss = _fezSeat >= 0 && v.flow.combat != null && v.flow.combat.final && v.flow.combat.bossPlayer == _fezSeat;
             var seen = new HashSet<int>();
-            // Héros groupés à gauche, posés sur la ligne de sol : les autres en largeur 180, le mien devant (le plus à droite) en largeur 232.
+            // Héros groupés à gauche, posés sur la ligne de sol, et qui ne se chevauchent jamais (retour de Loïc du 8 décembre) :
+            // les autres en largeur 172, le mien devant (le plus à droite) en largeur 232. Il reste 16 de jour entre deux cartes,
+            // cadre doré de la mienne compris (il dépasse de 12 de chaque côté). Moins de trois alliés : ils restent serrés contre la mienne.
             const float feetY = 690f;
             var heroes = v.heroes.Where(h => h.playerId != v.playerId).OrderBy(h => h.playerId).ToList();
+            int others = heroes.Count;
             heroes.AddRange(v.heroes.Where(h => h.playerId == v.playerId));
-            float[] otherX = { 96f, 262f, 428f };
+            const float otherW = 172f, otherStep = 188f, mineX = 630f;
+            // sans carte à moi (je tiens Melchisédech au combat final) : le rang se cale un cran plus à droite
+            float lastOtherX = heroes.Count > others ? 428f : 616f;
             int oi = 0;
             for (int i = 0; i < heroes.Count; i++)
             {
                 UnitView u = heroes[i];
                 bool mine = u.playerId == v.playerId;
-                float w = mine ? 232f : 180f, h = w * 1.5625f;
-                float left = mine ? 596f : otherX[Mathf.Min(oi++, otherX.Length - 1)];
+                float w = mine ? 232f : otherW, h = w * 1.5625f;
+                float left = mine ? mineX : lastOtherX - (others - 1 - oi++) * otherStep;
                 UnitW uw = EnsureUnit(u, "h", w, h, left + w * 0.5f, feetY - h * 0.5f);
                 uw.mine = mine;
                 uw.feet = feetY;
@@ -1015,12 +1032,12 @@ namespace Deck.UI
             frame = Img(root, frameName, "Cadre");
             Local(frame.rectTransform, 0, 0, FaceW, FaceH);
             if (frame.sprite == null && _art != null) frame.sprite = _art.Ui("carte_cadre_neutre");
-            costT = Txt(frame.transform, cost.ToString(), 46, UiKit.Ink, true);
+            LoadCardFonts();
+            costT = Txt(frame.transform, cost.ToString(), _cardTextBoldFont != null ? 50 : 46, UiKit.Ink, true);
+            if (_cardTextBoldFont != null) costT.font = _cardTextBoldFont;
             Local(costT.rectTransform, 48 - 192, 46 - 300, 70, 70);
             costT.margin = new Vector4(0, 0, 0, 4);
-            TextMeshProUGUI titleT = Txt(frame.transform, Caps(title), 30, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-            Local(titleT.rectTransform, 222 - 192, 46 - 300, 262, 56);
-            titleT.enableAutoSizing = true; titleT.fontSizeMin = 16; titleT.fontSizeMax = 30;
+            CardTitle(frame.transform, title ?? "");
             Texture2D art = CardArt(artId);
             if (art != null)
             {
@@ -1050,7 +1067,8 @@ namespace Deck.UI
                 band.sprite = null; band.color = rar.Value;
                 Local(band.rectTransform, 0, 306 - 300, 152, 28);
             }
-            TextMeshProUGUI typeT = Txt(frame.transform, Caps(type), 17, rar.HasValue && rarDark ? UiKit.Cream : UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+            TextMeshProUGUI typeT = Txt(frame.transform, Caps(type), _cardTextBoldFont != null ? 18 : 17, rar.HasValue && rarDark ? UiKit.Cream : UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+            if (_cardTextBoldFont != null) typeT.font = _cardTextBoldFont;
             Local(typeT.rectTransform, 0, 307 - 300, 150, 30);
             if (meta != null && meta.ephemeral) DashedBorder(frame.transform);
             if (meta != null && meta.pick == 1)
@@ -1058,13 +1076,59 @@ namespace Deck.UI
                 TextMeshProUGUI pk = Txt(frame.transform, "+ une carte de ta main", 15, UiKit.Hex(0x6f6559), false, TextAlignmentOptions.Center);
                 Local(pk.rectTransform, 0, 556 - 300, 300, 22);
             }
-            TextMeshProUGUI body = Txt(frame.transform, BoldKeywords(text ?? ""), 28, UiKit.Ink, false, TextAlignmentOptions.Center);
+            string bodyRich = BoldKeywords(text ?? "");
+            if (_cardTextFont != null && _cardInitialFont != null) bodyRich = WithInitial(bodyRich);
+            TextMeshProUGUI body = Txt(frame.transform, bodyRich, 28, UiKit.Ink, false, TextAlignmentOptions.Center);
+            if (_cardTextFont != null) body.font = _cardTextFont;
             if (parent != _hand) TipOnCard(root, text); // la main a son propre survol (TickTips)
             Local(body.rectTransform, (26 + 358) * 0.5f - 192, (336 + 572) * 0.5f - 300, 318, 220);
             body.textWrappingMode = TextWrappingModes.Normal;
-            body.enableAutoSizing = true; body.fontSizeMin = 17; body.fontSizeMax = 30;
+            // la police des cartes est plus étroite et plus basse que l'ancienne : un corps un peu plus grand pour la même lisibilité
+            body.enableAutoSizing = true; body.fontSizeMin = _cardTextFont != null ? 19 : 17; body.fontSizeMax = _cardTextFont != null ? 33 : 30;
             if (meta != null && !string.IsNullOrEmpty(meta.shadowText)) ShadowLine(frame.transform, body, meta.shadowText);
             return root;
+        }
+
+        // ---------------- l'écriture des cartes ----------------
+        // Retour de Loïc du 8 décembre : « changer la font des cartes, mets un truc très Moyen Âge, genre qu'on voyait dans les reliures
+        // avec la majuscule très stylisée ». Titre en gothique, texte dans une écriture médiévale lisible aux chiffres clairs,
+        // première lettre du texte en grand et en rouge quand il commence par une majuscule.
+        // Polices fabriquées par Deck > Fabriquer les polices des cartes ; si elles manquent, la carte garde l'ancienne écriture.
+        private static TMP_FontAsset _cardTitleFont, _cardTextFont, _cardTextBoldFont, _cardInitialFont;
+        private static bool _cardFontsLoaded;
+        public static bool DebugCardFonts => _cardTitleFont != null && _cardTextFont != null && _cardTextBoldFont != null && _cardInitialFont != null;
+
+        private static void LoadCardFonts()
+        {
+            if (_cardFontsLoaded) return;
+            _cardFontsLoaded = true;
+            _cardTitleFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Carte Titre SDF");
+            _cardTextFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Carte Texte SDF");
+            _cardTextBoldFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Carte Texte Gras SDF");
+            _cardInitialFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Lettrine SDF");
+        }
+
+        /// <summary>
+        /// Le nom de la carte, en entier dans l'écriture des titres (gothique), centré dans la zone du titre (262 de large, centrée en 222 × 46).
+        /// Pas de lettrine dans le titre : Loïc n'en veut pas (« j'aime pas dans le titre », 8 décembre). La majuscule stylisée reste en tête du texte.
+        /// </summary>
+        private void CardTitle(Transform frame, string title)
+        {
+            bool old = _cardTitleFont == null; // polices absentes : l'ancien titre en capitales
+            TextMeshProUGUI t = Txt(frame, old ? Caps(title) : title, old ? 30 : 38, UiKit.Ink, old, TextAlignmentOptions.Center, old ? 2 : 0);
+            if (!old) t.font = _cardTitleFont;
+            Local(t.rectTransform, 222 - 192, (old ? 46 : 48) - 300, 262, 56);
+            t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = old ? 30 : 38;
+        }
+
+        /// <summary>La première lettre du texte en lettrine rouge. Seulement si le texte commence par une majuscule : « 3 dégâts » reste tel quel.</summary>
+        private static string WithInitial(string rich)
+        {
+            if (string.IsNullOrEmpty(rich)) return rich;
+            int i = 0;
+            while (i < rich.Length && rich[i] == '<') { int j = rich.IndexOf('>', i); if (j < 0) return rich; i = j + 1; }
+            if (i >= rich.Length || !char.IsLetter(rich[i]) || !char.IsUpper(rich[i])) return rich;
+            return rich.Substring(0, i) + "<font=\"Lettrine SDF\"><size=165%><color=#" + ColorUtility.ToHtmlStringRGB(UiKit.Red) + ">" + rich[i] + "</color></size></font>" + rich.Substring(i + 1);
         }
 
         private static Color? RarityTint(string rarity, out bool dark)
@@ -1130,11 +1194,12 @@ namespace Deck.UI
             int n = _handOrder.Count;
             int i = c.order;
             // La main posée sur la scène et coupée par le bas de l'écran : au repos on ne voit que le haut des cartes.
-            float spacing = n <= 7 ? 168f : Mathf.Min(168f, 1160f / Mathf.Max(1, n - 1));
+            // Les cartes ne se recouvrent plus (retour de Loïc du 8 décembre) : 208 de large, 6 de jour, jusqu'à 8 cartes ; au-delà elles se serrent.
+            float spacing = Mathf.Min(HandCardW + 6f, 1500f / Mathf.Max(1, n - 1));
             float r = i - (n - 1) * 0.5f;
             float hh = FaceH * HandCardW / FaceW;
-            pos = new Vector2(960f + r * spacing, 908f + 7f * r * r + hh * 0.5f); // le haut des cartes du milieu à y 908
-            rot = -2.6f * r;
+            pos = new Vector2(960f + r * spacing, 908f + 5f * r * r + hh * 0.5f); // le haut des cartes du milieu à y 908
+            rot = -1.6f * r;
             scale = HandCardW / FaceW;
             CardW focus = _aimCard ?? _hover;
             if (focus != null && focus != c && focus.state == 0 && _drag == null)
@@ -1621,6 +1686,7 @@ namespace Deck.UI
                         break;
                     case "Buffed":
                         if (FamiliarFx(l, Mathf.Max(hit, now))) { feelAt = Mathf.Max(hit, now); break; }
+                        if (HandFx(l, Mathf.Max(hit, now))) { feelAt = Mathf.Max(hit, now); break; }
                         if (l.vfx == "fiole" || l.vfx == "fiole_louche") { feelAt = AnimateFiole(l, Mathf.Max(hit, now)); break; }
                         if (l.vfx == "fez" || l.vfx == "sceau")
                         {
@@ -1629,7 +1695,7 @@ namespace Deck.UI
                             At(Mathf.Max(hit, now), () => ShowFezNote(note));
                         }
                         break;
-                    case "Weakened": case "Cursed":
+                    case "Weakened": case "Cursed": case "Stunned":
                         if (HandFx(l, Mathf.Max(hit, now))) feelAt = Mathf.Max(hit, now);
                         break;
                     case "FoeDied":
@@ -1936,8 +2002,10 @@ namespace Deck.UI
             TickFocus(uw, now);
             if (uw.mat != null && uw.flip)
                 uw.mat.SetFloat("_Frame", Deck.Vfx.CardFlipbook.FrameAt(now, uw.attackStart, uw.idle));
-            // Tremblement : la carte frissonne au pas de 1/12 s ; plus fort quand elle encaisse un coup.
-            float boil = Mathf.Sin(st * 31f + uw.id * 1.7f) * 0.35f;
+            // La carte respire : un balancement lent et continu (un aller-retour en 7 s environ), chacune à son rythme.
+            // Plus de frisson au pas de 1/12 s (retour de Loïc : « les cartes ont un peu parkinson […] pas en mode tremblotte »).
+            // Elle ne tremble plus que lorsqu'elle encaisse un coup.
+            float boil = Mathf.Sin(now * 0.9f + uw.id * 1.7f) * 0.45f;
             float shake = 0f;
             float sk = now - uw.shakeStart;
             if (sk >= 0f && sk < 0.2f) shake = Mathf.Sin(Step(sk) * 12f * 2.6f * 2.1f) * 5f * (1f - sk / 0.2f); // 0,2 s, sans grossir
@@ -2009,8 +2077,11 @@ namespace Deck.UI
                 // Carte injouable cliquée : elle refuse d'un petit hochement.
                 float no = now - c.t0;
                 float nod = c.state == 0 && !c.data.playable && no >= 0f && no < 0.33f ? Mathf.Sin(Step(no) * 12f * 3f) * 6f : 0f;
-                float boil = Mathf.Sin(st * 29f + c.data.instanceId * 2.1f) * 0.3f;
-                Place(c.root, c.pos.x + nod, c.pos.y, FaceW, FaceH);
+                // Au repos la carte flotte doucement (balancement lent et continu, 2 pixels de haut en bas) ; celle qu'on lit ou qu'on tient ne bouge pas.
+                bool held = c == focus || c == _drag;
+                float boil = held ? 0f : Mathf.Sin(now * 1.1f + c.data.instanceId * 2.1f) * 0.35f;
+                float drift = held || c.state != 0 ? 0f : Mathf.Sin(now * 0.8f + c.data.instanceId * 1.3f) * 2f;
+                Place(c.root, c.pos.x + nod, c.pos.y + drift, FaceW, FaceH);
                 c.root.localScale = new Vector3(c.scale, c.scale, 1f);
                 c.root.localEulerAngles = new Vector3(0, 0, c.rot + boil);
                 bool glow = c == focus && c.data.playable;
@@ -2060,7 +2131,7 @@ namespace Deck.UI
             bool idle = _v.phase == "Combat" && !_v.endedTurn && !_v.downed && _v.hand.All(c => !c.playable);
             float s = idle ? 1f + 0.045f * Mathf.Abs(Mathf.Sin(st * 3.2f)) : 1f;
             _endRt.localScale = new Vector3(s, s, 1f);
-            _endRt.localEulerAngles = new Vector3(0, 0, idle ? Mathf.Sin(st * 17f) * 0.6f : 0f);
+            _endRt.localEulerAngles = new Vector3(0, 0, idle ? Mathf.Sin(now * 1.6f) * 0.6f : 0f); // balancement lent, plus de frisson
         }
 
         // ------------------------------------------------------------------ fenêtres (deck, menu, historique, pouvoirs)
@@ -2564,7 +2635,7 @@ namespace Deck.UI
 
         private void TickPhase(float now, float st)
         {
-            foreach (RectTransform r in _spinners) if (r != null) r.localEulerAngles = new Vector3(0, 0, -Step(now) * 9f + Mathf.Sin(st * 31f) * 0.8f);
+            foreach (RectTransform r in _spinners) if (r != null) r.localEulerAngles = new Vector3(0, 0, -now * 9f); // tourne sans à-coups
             if (_hoverables.Count == 0) return;
             Vector2 m = MouseMock();
             foreach (var h in _hoverables)
@@ -2584,7 +2655,7 @@ namespace Deck.UI
                 float target = h.baseScale * (over ? 1.1f : 1f);
                 float s = Mathf.Lerp(h.rt.localScale.x, target, Application.isPlaying ? 0.3f : 1f);
                 h.rt.localScale = new Vector3(s, s, 1f);
-                h.rt.localEulerAngles = new Vector3(0, 0, Mathf.Sin(st * 23f + c.x) * (over ? 0.6f : 0.25f));
+                h.rt.localEulerAngles = new Vector3(0, 0, Mathf.Sin(now * 1.3f + c.x * 0.01f) * (over ? 0.5f : 0.3f)); // balancement lent, chacune à son rythme
                 if (h.glow != null && h.glow.gameObject.activeSelf != over) h.glow.gameObject.SetActive(over);
                 if (over && !inMapPanel) h.rt.SetAsLastSibling();
             }

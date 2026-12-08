@@ -74,6 +74,7 @@ namespace Deck.UI
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(StageW, StageH);
             scaler.matchWidthOrHeight = 0.5f;
+            scaler.gameObject.AddComponent<ScalerFit>();
             go.AddComponent<GraphicRaycaster>();
             _root = (RectTransform)go.transform;
 
@@ -151,6 +152,13 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>Le tampon de version (Resources/build.txt, écrit juste avant chaque build) : tout le monde doit avoir le même pour jouer ensemble.</summary>
+        public static string BuildStampText()
+        {
+            TextAsset t = Resources.Load<TextAsset>("build");
+            return t != null && !string.IsNullOrWhiteSpace(t.text) ? t.text.Trim() : "sans tampon";
+        }
+
         private void DrawTitle()
         {
             TextMeshProUGUI title = Txt(_page, "MELCHISEDEC", 100, UiKit.Ink, true, TextAlignmentOptions.Center, 10);
@@ -173,7 +181,7 @@ namespace Deck.UI
             Place(sign.rectTransform, 46, 44, 46, 46);
             TextMeshProUGUI nick = Txt(_page, Caps(PlayerPrefs.GetString("pseudo", "Toi")), 21, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
             Place(nick.rectTransform, 78 + 200, 44, 400, 40);
-            TextMeshProUGUI ver = Txt(_page, "version de travail " + Application.version, 15, UiKit.Muted, false, TextAlignmentOptions.MidlineRight);
+            TextMeshProUGUI ver = Txt(_page, "version " + BuildStampText(), 15, UiKit.Muted, false, TextAlignmentOptions.MidlineRight);
             Place(ver.rectTransform, 1880 - 200, 1048, 400, 24);
         }
 
@@ -265,6 +273,7 @@ namespace Deck.UI
             desc.textWrappingMode = TextWrappingModes.Normal;
             desc.lineSpacing = 2f;
             PlaceTL(desc.rectTransform, 200, 490, 680, 100);
+            desc.enableAutoSizing = true; desc.fontSizeMin = 17; desc.fontSizeMax = 25; // le pouvoir est juste dessous : le texte ne doit pas déborder dessus
             Image sign = Img(_page, "signe_" + cls, "Atout"); Place(sign.rectTransform, 228, 626, 64, 64);
             TextMeshProUGUI an = Txt(_page, hc != null ? hc.InnateName : "", 25, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft);
             PlaceTL(an.rectTransform, 276, 592, 620, 36);
@@ -290,7 +299,8 @@ namespace Deck.UI
                     v.color = new Color(0.45f, 0.43f, 0.42f, 1f); // pris par un autre joueur : grisé
                     Image tag = Img(t, "etiquette_joueur_jaune", "Pris"); Local(tag.rectTransform, 0, 62, 132, 40);
                     tag.color = new Color(0.7f, 0.68f, 0.66f, 1f);
-                    TextMeshProUGUI tt = Txt(tag.transform, Caps(taker.label), 15, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+                    TextMeshProUGUI tt = Txt(tag.transform, Caps(taker.label.Replace(" · hôte", "")), 15, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+                    tt.enableAutoSizing = true; tt.fontSizeMin = 9; tt.fontSizeMax = 15;
                     Stretch(tt.rectTransform); tt.margin = new Vector4(0, 0, 0, 4);
                 }
                 if (mine)

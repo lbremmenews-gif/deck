@@ -10,21 +10,27 @@ namespace Deck.UI
 {
     /// <summary>
     /// La Main de Dieu (ennemi « main_dieu ») : six poses, chacune sa carte fixe et sa planche (main, main_4, main_3, main_2, main_poing,
-    /// main_index). main_index quand elle montre un héros (foes[i].bound), sinon selon les doigts levés (foes[i].counter : 5, 4, 3, 2, 1 = poing).
-    /// « doigt_replie » et « poing » : changement de planche avec un petit choc ; « montre_du_doigt » : le coup « doigt » sur la carte du héros.
-    /// Tant que heroes[i].shown, ce héros garde un contour pointillé rouge et l'étiquette « montré du doigt : couvrez-le ».
+    /// main_index). Depuis le 8 décembre midi elle joue un doigt par tour (foes[i].finger : 0 Pouce, 1 Index, 2 Majeur, 3 Annulaire,
+    /// 4 Auriculaire, 5 le poing, -1 coup annulé). main_index quand c'est le tour de l'Index, sinon selon les doigts levés
+    /// (foes[i].counter : 5, 4, 3, 2, 1 = poing).
+    /// Effets : « doigt_pouce » … « doigt_auriculaire » (le nom du doigt s'écrit sur la Main), « enferme » (le coup « doigt » sur le héros),
+    /// « libere » et « relache » (« LIBRE »), « doigt_replie » et « poing » (changement de planche avec un petit choc), « doigt_secoue ».
+    /// Tant que heroes[i].jailed > 0 : des barreaux sur la carte du héros et l'étiquette « ENFERMÉ » qui dit comment le libérer.
+    /// Tant que heroes[i].shown : contour pointillé rouge et « visé par la Main : couvrez-le » (le Pouce ou l'Auriculaire va le frapper seul).
     /// </summary>
     public sealed partial class CombatScreen
     {
         private readonly Dictionary<int, string> _handPose = new Dictionary<int, string>();
         public string DebugHandPose = "";
         public int DebugShownHero = -1;
+        public int DebugJailedHero = -1;
+        public string DebugFingerWord = "";
 
         public static bool IsHand(string foeId) => (foeId ?? "").ToLowerInvariant() == "main_dieu";
 
         private static string HandPoseOf(F.FoeV foe)
         {
-            if (foe.bound >= 0) return "main_index";
+            if (foe.finger == 1 && foe.counter > 1) return "main_index";
             switch (foe.counter)
             {
                 case 4: return "main_4";
@@ -33,6 +39,43 @@ namespace Deck.UI
                 case 1: return "main_poing";
                 default: return "main";
             }
+        }
+
+        /// <summary>L'état de la Main sous sa carte : « Doigts levés : 4. Ce tour : le Majeur », sans la phrase du héros enfermé.</summary>
+        private static string HandState(string ruleState)
+        {
+            if (string.IsNullOrEmpty(ruleState)) return ruleState ?? "";
+            int jail = ruleState.IndexOf(" est enfermé", System.StringComparison.Ordinal);
+            if (jail < 0) return ruleState;
+            int dot = ruleState.LastIndexOf(". ", jail, System.StringComparison.Ordinal);
+            return dot > 0 ? ruleState.Substring(0, dot) : ruleState;
+        }
+
+        /// <summary>Si mon héros est enfermé : ce qu'il reste à infliger à la Main pour le libérer (0 si on ne sait pas) ; -1 s'il est libre.</summary>
+        private static int MyJailCage(PlayerView v)
+        {
+            if (v == null || !v.hasFlow || v.flow == null || v.flow.combat == null) return -1;
+            F.CombatV c = v.flow.combat;
+            F.HeroV me = c.heroes.FirstOrDefault(h => h.id == c.myHero);
+            if (me == null || !me.alive || me.jailed <= 0) return -1;
+            int cage = 0;
+            foreach (F.FoeV foe in c.foes) if (foe.alive && foe.cage > cage) cage = foe.cage;
+            return cage;
+        }
+
+        /// <summary>Le bandeau au-dessus de ma main quand je suis enfermé (cage négatif : pas de bandeau).</summary>
+        private void JailBanner(int cage)
+        {
+            DestroyChildren(_hud, "Bandeau enfermé");
+            if (cage < 0) return;
+            Image bg = Img(_hud, "__aucun", "Bandeau enfermé"); bg.sprite = null; bg.color = UiKit.Cream; bg.raycastTarget = false;
+            Place(bg.rectTransform, 960, 884, 640, 36);
+            UiKit.InkOutline(bg.gameObject, 2f);
+            string s = "Tu es enfermé. " + (cage > 0 ? "Si tes alliés blessent la Main de " + cage + ", tu pourras jouer ce tour-ci." : "Tes alliés peuvent te libérer en blessant la Main.");
+            TextMeshProUGUI t = Txt(bg.rectTransform, s, 17, UiKit.Red, true, TextAlignmentOptions.Center);
+            UiKit.Stretch(t.rectTransform);
+            t.enableAutoSizing = true; t.fontSizeMin = 11; t.fontSizeMax = 17;
+            t.raycastTarget = false;
         }
 
         /// <summary>Change la planche de la Main quand sa pose change (un petit choc).</summary>
@@ -57,27 +100,97 @@ namespace Deck.UI
             if (!first) { uw.shakeStart = Now; uw.squashStart = Now; Sfx.Play("marteau", 0.6f, pose == "main_poing" ? 0.7f : 1.1f); }
         }
 
-        /// <summary>Les effets de la Main : doigt replié, poing, montré du doigt.</summary>
+        private static readonly string[] FingerWords = { "LE POUCE", "L'INDEX", "LE MAJEUR", "L'ANNULAIRE", "L'AURICULAIRE" };
+
+        /// <summary>Écrit un mot sur la carte de la Main (le doigt qui joue, « COUP ANNULÉ »).</summary>
+        private void HandWord(string word, Color color, float at)
+        {
+            DebugFingerWord = word;
+            foreach (int id in _handPose.Keys.ToList())
+                if (_unitsById.TryGetValue(id, out UnitW u) && u.monster) Pop(id, word, color, null, at, false);
+        }
+
+        /// <summary>Les effets de la Main : le doigt qui joue, héros enfermé puis libéré, doigt replié, coup annulé, poing.</summary>
         private bool HandFx(EventLine l, float at)
         {
             switch (l.vfx)
             {
+                case "doigt_pouce": case "doigt_index": case "doigt_majeur": case "doigt_annulaire": case "doigt_auriculaire":
+                    {
+                        int k = l.vfx == "doigt_pouce" ? 0 : l.vfx == "doigt_index" ? 1 : l.vfx == "doigt_majeur" ? 2 : l.vfx == "doigt_annulaire" ? 3 : 4;
+                        HandWord(FingerWords[k], UiKit.Red, at);
+                        At(at, () => { if (Application.isPlaying) Juice.Shake(3f, 0.15f); });
+                        return true;
+                    }
                 case "doigt_replie":
                 case "poing":
                     At(at, () => { if (Application.isPlaying) Juice.Shake(l.vfx == "poing" ? 10f : 5f, 0.25f); });
+                    if (l.vfx == "doigt_replie" && l.text != null && l.text.Contains("annulé")) HandWord("COUP ANNULÉ", UiKit.Ink, at + 0.3f);
                     return true;
+                case "doigt_secoue":
+                    HandWord("COUP ANNULÉ", UiKit.Ink, at);
+                    At(at, () => Sfx.Play("etourdi", 0.6f));
+                    return true;
+                case "enferme":
                 case "montre_du_doigt":
                     {
                         int target = l.targetId;
+                        if (target < 0) return l.vfx == "enferme";
                         SpawnStrike("doigt", target, at, 1f);
-                        At(at + StrikeImpact / StrikeFps, () => { if (Application.isPlaying) { Juice.Shake(5f, 0.2f); Juice.Flash(UiKit.Red, 0.12f, 0.12f); } Sfx.Play("malus", 0.7f); });
+                        At(at + StrikeImpact / StrikeFps, () => { if (Application.isPlaying) { Juice.Shake(l.vfx == "enferme" ? 9f : 5f, 0.25f); Juice.Flash(UiKit.Red, 0.12f, 0.12f); } Sfx.Play("malus", 0.7f); });
+                        if (l.vfx == "enferme") Pop(target, "ENFERMÉ", UiKit.Red, null, at + StrikeImpact / StrikeFps, false);
+                        return true;
+                    }
+                case "libere":
+                case "relache":
+                    {
+                        int target = l.targetId;
+                        if (target >= 0) Pop(target, "LIBRE", UiKit.Green, null, at, false);
+                        At(at, () => { if (Application.isPlaying) Juice.Shake(4f, 0.2f); Sfx.Play("bonus", 0.7f); });
                         return true;
                     }
             }
             return false;
         }
 
-        /// <summary>Le héros montré du doigt : contour pointillé rouge et étiquette, tant que shown est vrai.</summary>
+        /// <summary>Le héros enfermé par l'Index : un voile, des barreaux sur sa carte et une étiquette qui dit comment le libérer, tant que jailed est positif.
+        /// Tout tient dans la carte : rien ne déborde sur la carte voisine.</summary>
+        private void JailMark(UnitW uw, F.HeroV h, F.FlowView f)
+        {
+            DestroyChildren(uw.root, "Enfermé");
+            if (h.jailed <= 0 || !h.alive) { if (DebugJailedHero == h.id) DebugJailedHero = -1; return; }
+            DebugJailedHero = h.id;
+            RectTransform box = UiKit.Rect("Enfermé", uw.root);
+            Local(box, 0, 0, uw.w, uw.h);
+            Image veil = Img(box, "__aucun", "Voile"); veil.sprite = null; veil.color = new Color(0.1f, 0.09f, 0.13f, 0.4f); veil.raycastTarget = false;
+            Local(veil.rectTransform, 0, 0, uw.w - 6f, uw.h - 6f);
+            const int bars = 5;
+            for (int i = 0; i < bars; i++)
+            {
+                Image b = Img(box, "__aucun", "Barreau"); b.sprite = null; b.color = UiKit.Ink; b.raycastTarget = false;
+                Local(b.rectTransform, -uw.w * 0.5f + uw.w * (i + 0.5f) / bars, 0, 7f, uw.h - 6f);
+                b.rectTransform.localEulerAngles = new Vector3(0, 0, i % 2 == 0 ? 0.8f : -0.8f);
+            }
+            foreach (float y in new[] { -uw.h * 0.5f + 12f, uw.h * 0.5f - 12f })
+            {
+                Image r = Img(box, "__aucun", "Traverse"); r.sprite = null; r.color = UiKit.Ink; r.raycastTarget = false;
+                Local(r.rectTransform, 0, y, uw.w - 4f, 9f);
+            }
+            int cage = 0;
+            if (f != null && f.combat != null) foreach (F.FoeV foe in f.combat.foes) if (foe.alive && foe.cage > cage) cage = foe.cage;
+            Image tag = Img(box, "__aucun", "Étiquette"); tag.sprite = null; tag.color = UiKit.Cream; tag.raycastTarget = false;
+            Local(tag.rectTransform, 0, uw.h * 0.1f, uw.w - 12f, 78f);
+            tag.rectTransform.localEulerAngles = new Vector3(0, 0, -1.5f);
+            UiKit.InkOutline(tag.gameObject, 2f);
+            string s = "<b>ENFERMÉ</b>\n<size=76%>" + (cage > 0 ? "blessez la Main de " + cage : "la Main le tient") + "\n" + (h.jailed > 1 ? h.jailed + " tours au plus" : "dernier tour") + "</size>";
+            TextMeshProUGUI t = Txt(tag.rectTransform, s, 18, UiKit.Red, false, TextAlignmentOptions.Center);
+            UiKit.Stretch(t.rectTransform);
+            t.margin = new Vector4(4, 2, 4, 2);
+            t.enableAutoSizing = true; t.fontSizeMin = 9; t.fontSizeMax = 18;
+            t.raycastTarget = false;
+        }
+
+        /// <summary>Le héros que la Main va frapper seul (le Pouce, l'Auriculaire) : contour pointillé rouge et étiquette, tant que shown est vrai.</summary>
         private void ShownMark(UnitW uw, F.HeroV h)
         {
             DestroyChildren(uw.root, "Montré du doigt");
@@ -104,12 +217,14 @@ namespace Deck.UI
             Dashes(-w * 0.5f, -hh * 0.5f, -w * 0.5f, hh * 0.5f);
             Dashes(w * 0.5f, -hh * 0.5f, w * 0.5f, hh * 0.5f);
             Image tag = Img(box, "__aucun", "Étiquette"); tag.sprite = null; tag.color = UiKit.Cream; tag.raycastTarget = false;
-            Local(tag.rectTransform, 0, -hh * 0.5f - 24f, Mathf.Max(uw.w + 40f, 230f), 34f);
+            // pas plus large que la carte : l'étiquette ne passe pas sur la carte voisine
+            Local(tag.rectTransform, 0, -hh * 0.5f - 24f, uw.w + 8f, 34f);
             tag.rectTransform.localEulerAngles = new Vector3(0, 0, -1.5f);
             UiKit.InkOutline(tag.gameObject, 2f);
-            TextMeshProUGUI t = Txt(tag.rectTransform, "montré du doigt : couvrez-le", 15, UiKit.Red, true, TextAlignmentOptions.Center);
+            TextMeshProUGUI t = Txt(tag.rectTransform, "visé par la Main : couvrez-le", 15, UiKit.Red, true, TextAlignmentOptions.Center);
             UiKit.Stretch(t.rectTransform);
-            t.enableAutoSizing = true; t.fontSizeMin = 10; t.fontSizeMax = 15;
+            t.margin = new Vector4(4, 0, 4, 0);
+            t.enableAutoSizing = true; t.fontSizeMin = 9; t.fontSizeMax = 15;
             t.raycastTarget = false;
         }
     }

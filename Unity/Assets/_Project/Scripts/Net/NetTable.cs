@@ -229,7 +229,7 @@ namespace Deck.Net
                 LobbySeat back = Lobby.seats.FirstOrDefault(x => !x.connected);
                 int player = -1;
                 if (back != null) foreach (KeyValuePair<int, ulong> kv in _playerToClient) if (kv.Value == (ulong)back.clientId) { player = kv.Key; break; }
-                if (back == null || player < 0 || _auth == null) { NetworkManager.DisconnectClient(id, "la partie a déjà commencé, et personne n'y manque."); return; }
+                if (back == null || player < 0 || _auth == null) { NetworkManager.DisconnectClient(id, "la partie a déjà commencé et aucune place n'est libre. Si tu viens d'être coupé, réessaie dans 30 secondes avec le même code."); return; }
                 back.clientId = (long)id;
                 back.connected = true;
                 _playerToClient[player] = id;
@@ -345,6 +345,7 @@ namespace Deck.Net
             {
                 // un doublon (double clic, vote déjà compté, carte déjà jouée) ne gêne personne : au journal seulement
                 if (u.Duplicate) { Debug.Log("[TABLE] doublon ignoré (siège " + player + ") : " + u.Error); return; }
+                Debug.Log("[TABLE] refusé (siège " + player + ") : " + intent.kind + " a=" + intent.a + " b=" + intent.b + " c=" + intent.c + " · " + u.Error);
                 NoticeTo(client, u.Error);
                 return;
             }

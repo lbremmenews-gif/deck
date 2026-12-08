@@ -363,6 +363,9 @@ namespace Deck.Rules.Flow
                 if (k.Announcing) return false;
                 HeroUnit h = k.Heroes.FirstOrDefault(x => x.Id == hero);
                 if (h == null || !h.Alive || h.Ended) return false;
+                // Enfermé par l'Index de la Main : il attend que la table le libère (il pourra alors jouer dans le même tour).
+                // Son tour finit tout seul avec celui du dernier héros libre ; s'il n'en reste aucun, il le finit lui-même.
+                if (h.Jailed > 0 && k.Heroes.Any(x => x != h && x.Alive && !x.Ended && x.Jailed == 0)) return false;
                 int voices = h.Voices;
                 if (!ArcanaBot.PlayOne(k, hero, st, rng)) EndTurnOf(k, seat, hero);
                 if (h.Voices < voices) NoteVoice(seat, voices - h.Voices);
@@ -429,6 +432,9 @@ namespace Deck.Rules.Flow
                         if (e.Vfx == "doigt_replie") Narrate("main_doigt");
                         else if (e.Vfx == "poing" && e.Kind == AEvent.Weakened) Narrate("main_poing");
                         else if (e.Vfx == "montre_du_doigt") Narrate("main_montre", ClassOf(e.Target));
+                        else if (e.Vfx == "enferme") Narrate("main_enferme", ClassOf(e.Target));
+                        else if (e.Vfx == "libere") Narrate("main_libere", ClassOf(e.Target));
+                        else if (e.Vfx == "relache") Narrate("main_relache", ClassOf(e.Target));
                         else if (e.Vfx == "familier_tombe") Narrate("familier_tombe");
                         else if (e.Vfx == "familier_couleuvre" || e.Vfx == "familier_hydre" || e.Vfx == "familier_basilic") Narrate("familier_nait");
                         break;
@@ -1475,7 +1481,7 @@ namespace Deck.Rules.Flow
                     forge = h.Forge, flame = h.Flame, candleSlots = h.CandleSlots, candles = new List<int>(h.Candles), candleCharges = new List<int>(h.CandleCharges),
                     shadow = h.Shadow, shadowPlays = h.ShadowPlays, guardedBy = u != null ? u.GuardedBy : -1,
                     fioles = FiolesOf(h.Fioles, h.Id == hero && u != null && u.Alive && !u.Ended && !k.Announcing && !k.Over),
-                    shown = h.Shown, assaultHeldUp = h.AssaultHeldUp, shownCover = h.ShownCover,
+                    shown = h.Shown, assaultHeldUp = h.AssaultHeldUp, shownCover = h.ShownCover, jailed = h.Jailed, jailBreak = h.JailBreak,
                     open = u != null && u.Open, openHand = OpenHand(u),
                     hasFamiliar = h.Familiar != null,
                     familiar = h.Familiar == null ? new FamiliarV() : new FamiliarV
@@ -1520,7 +1526,7 @@ namespace Deck.Rules.Flow
                 {
                     id = f.Id, foeId = f.FoeId, name = f.Name, hp = f.Hp, maxHp = f.MaxHp, armor = f.Armor, alive = f.Hp > 0, force = f.Force, weak = f.Weak,
                     intentText = f.Intent ?? "", playedBySomeone = f.PlayedBySomeone,
-                    ruleName = f.RuleName ?? "", rule = f.Rule ?? "", ruleState = f.RuleState ?? "", bound = f.Bound,
+                    ruleName = f.RuleName ?? "", rule = f.Rule ?? "", ruleState = f.RuleState ?? "", bound = f.Bound, finger = f.Finger, cage = f.Cage,
                     strike = FlowContent.StrikeOf(f.FoeId), strikeAll = FlowContent.StrikeAllOf(f.FoeId), death = FlowContent.DeathOf(f.FoeId)
                 };
                 if (f.Marks != null) fv.marks.AddRange(f.Marks);
@@ -1528,8 +1534,13 @@ namespace Deck.Rules.Flow
                 if (f.AssaultMissing != null) fv.assaultMissing.AddRange(f.AssaultMissing);
                 FoeUnit fu = k.Foes.FirstOrDefault(x => x.Id == f.Id);
                 if (fu != null) fv.counter = fu.Counter;
-                // La Main, poing fermé : son coup n'est plus la main à plat, c'est le poing
-                if (fu != null && f.FoeId == "main_dieu" && fu.Counter <= 1) { fv.strike = "poing"; fv.strikeAll = "poing"; }
+                // La Main, poing fermé : son coup n'est plus la main à plat, c'est le poing. Le Pouce qui écrase et l'Auriculaire
+                // qui donne ses pichenettes : un seul doigt s'abat sur le héros.
+                if (fu != null && f.FoeId == "main_dieu")
+                {
+                    if (fu.Counter <= 1) { fv.strike = "poing"; fv.strikeAll = "poing"; }
+                    else if (f.Finger == 0 || f.Finger == 4) fv.strike = "doigt";
+                }
                 foreach (IntentView iv in f.Intents)
                     fv.intents.Add(new IntentV { kind = iv.Hidden && iv.Text == "?" ? "inconnu" : IntentKindName(iv.Kind), value = iv.Amount, hits = iv.Hits, target = iv.Target, hidden = iv.Hidden, text = iv.Text ?? "" });
                 c.foes.Add(fv);
