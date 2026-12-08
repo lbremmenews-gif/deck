@@ -184,38 +184,39 @@ namespace Deck.UI
         private Dictionary<int, Vector2> ReportTable(Transform parent, F.FlowView f, F.FightReportV r, int me, float x, float y, float w, float tilt, HashSet<(int player, int stat)> circle = null, int focus = -1)
         {
             var rowAt = new Dictionary<int, Vector2>();
-            // « a fait attendre » (l'Assaut général) et « a couvert » (le héros montré du doigt) : seulement quand une valeur n'est pas nulle
-            var heads = new List<string>(StatHeads);
-            bool held = r.rows.Any(x => x.heldUp != 0), cov = r.rows.Any(x => x.cover != 0);
-            if (held) heads.Add("a fait attendre");
-            if (cov) heads.Add("a couvert");
-            // la colonne c montre la statistique statOf[c] (0 dégâts, 1 aide, 2 PV perdus, 3 cartes, 4 énergie, 5 a fait attendre, 6 a couvert)
-            var statOf = new List<int> { 0, 1, 2, 3, 4 };
-            if (held) statOf.Add(5);
-            if (cov) statOf.Add(6);
-            int nc = heads.Count;
+            // Même dessin que la feuille de l'écran de Victoire (9 décembre) : un picto et un petit mot par colonne, le chiffre,
+            // et dessous une barre de la couleur de la colonne, longue comme la part du joueur. Les colonnes « attente » et « a couvert »
+            // ne viennent que si une valeur n'est pas nulle.
+            List<PvCol> cols = PvColumns(r);
+            int nc = cols.Count;
             DebugReportCols = nc;
             float nameW = w * (nc > 5 ? 0.24f : 0.3f), colW = (w - nameW - 30f) / nc;
             float headY = y + 22f, row0 = y + 72f, rowH = 54f;
             float x0 = x + 18f;
+            int[] maxs = new int[nc];
+            for (int c = 0; c < nc; c++) { int st = cols[c].stat; maxs[c] = Mathf.Max(1, r.rows.Max(q => PvValue(q, st))); }
             for (int c = 0; c < nc; c++)
             {
-                bool told = circle != null && circle.Any(k => k.stat == statOf[c]);   // une de mes pistes parle de cette colonne
-                TextMeshProUGUI hh = Txt(parent, heads[c], 19, told ? UiKit.Red : CountGrey, told, TextAlignmentOptions.BottomLeft);
-                hh.fontStyle = told ? FontStyles.Italic | FontStyles.Bold : FontStyles.Italic;
-                RectTransform hr = hh.rectTransform;
-                Place(hr, x0 + nameW + colW * (c + 0.5f) + 18f, headY - 6f, 120f, 26f);
-                hr.localEulerAngles = new Vector3(0, 0, 30f);
-                if (focus >= 0 && statOf[c] == focus)
+                PvCol col = cols[c];
+                float cx = x0 + nameW + colW * (c + 0.5f);
+                bool told = circle != null && circle.Any(k => k.stat == col.stat);   // une de mes pistes parle de cette colonne
+                Image ic = PvImg(parent, col.icon, "Picto " + col.label, UiKit.Ink);
+                Place(ic.rectTransform, cx, headY - 14f, 26f, 26f);
+                TipOnText(ic.rectTransform, col.title, col.tip);
+                TextMeshProUGUI hh = Txt(parent, col.label, 12, told ? UiKit.Red : CountGrey, true, TextAlignmentOptions.Center, 1);
+                hh.enableAutoSizing = true; hh.fontSizeMin = 8; hh.fontSizeMax = 12;
+                Place(hh.rectTransform, cx, headY + 9f, colW - 4f, 16f);
+                hh.raycastTarget = false;
+                if (focus >= 0 && col.stat == focus)
                 {
                     // la colonne de la piste cliquée : soulignée à l'encre rouge, sous son en-tête et sous ses chiffres
                     Image u = Img(parent, "__aucun", "Colonne soulignée"); u.sprite = null; u.color = UiKit.Red;
-                    Place(u.rectTransform, x0 + nameW + colW * (c + 0.5f), headY + 14f, colW * 0.8f, 4f);
+                    Place(u.rectTransform, cx, headY + 19f, colW * 0.8f, 3f);
                     Image u2 = Img(parent, "__aucun", "Colonne soulignée (bas)"); u2.sprite = null; u2.color = UiKit.Red;
-                    Place(u2.rectTransform, x0 + nameW + colW * (c + 0.5f), y + 72f + r.rows.Count * 54f - 18f, colW * 0.8f, 4f);
+                    Place(u2.rectTransform, cx, y + 72f + r.rows.Count * 54f - 18f, colW * 0.8f, 4f);
                 }
             }
-            InkStroke(parent, x0, headY + 22f, w - 36f, 2.5f, -tilt * 0.3f);
+            InkStroke(parent, x0, headY + 24f, w - 36f, 2.5f, -tilt * 0.3f);
             for (int i = 0; i < r.rows.Count; i++)
             {
                 F.FightRowV row = r.rows[i];
@@ -223,15 +224,23 @@ namespace Deck.UI
                 TextMeshProUGUI nm = Txt(parent, ClueName(f, row.player, me), 24, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 14; nm.fontSizeMax = 24;
                 PlaceTL(nm.rectTransform, x0 + 4f, ry - 18f, nameW - 8f, 36f);
-                var vals = new List<int> { row.damage, row.help, row.hpLost, row.cards, row.energyLeft };
-                if (held) vals.Add(row.heldUp);
-                if (cov) vals.Add(row.cover);
                 for (int c = 0; c < nc; c++)
                 {
                     float vx = x0 + nameW + colW * (c + 0.5f);
-                    bool toldCol = circle != null && circle.Contains((row.player, statOf[c]));
-                    TextMeshProUGUI vt = Txt(parent, vals[c].ToString(), toldCol ? 27 : 24, UiKit.Ink, toldCol, TextAlignmentOptions.Center);
-                    Place(vt.rectTransform, vx, ry, colW, 34f);
+                    int val = PvValue(row, cols[c].stat);
+                    bool toldCol = circle != null && circle.Contains((row.player, cols[c].stat));
+                    TextMeshProUGUI vt = Txt(parent, val.ToString(), toldCol ? 27 : 24, UiKit.Ink, toldCol, TextAlignmentOptions.Center);
+                    Place(vt.rectTransform, vx, ry - 4f, colW, 34f);
+                    // la barre : un rail gris pâle, et la part du joueur à la couleur de la colonne
+                    float railW = Mathf.Max(24f, colW - 22f);
+                    Image rail = Img(parent, "__aucun", "Rail"); rail.sprite = null; rail.color = new Color(0.43f, 0.4f, 0.35f, 0.18f); rail.raycastTarget = false;
+                    Place(rail.rectTransform, vx, ry + 16f, railW, 3f);
+                    if (val > 0)
+                    {
+                        float bw = Mathf.Max(4f, railW * val / maxs[c]);
+                        Image bar = Img(parent, "__aucun", "Barre"); bar.sprite = null; bar.color = cols[c].bar; bar.raycastTarget = false;
+                        Place(bar.rectTransform, vx - railW * 0.5f + bw * 0.5f, ry + 16f, bw, 5f);
+                    }
                 }
                 Image l = Img(parent, "__aucun", "Ligne"); l.sprite = null; l.color = new Color(0.43f, 0.4f, 0.35f, 0.45f);
                 PlaceTL(l.rectTransform, x0, ry + rowH * 0.5f - 2f, w - 36f, 1.5f);
