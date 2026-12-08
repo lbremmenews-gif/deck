@@ -210,6 +210,10 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .hero.jailed::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(28,26,23,.75) 14px 18px)}
 .hero.jailed .st{position:relative;z-index:2;background:#1c1a17;color:#f4ecd8;padding:2px 4px;font-weight:700}
 
+.note{all:unset;cursor:pointer;font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border:2px dashed var(--ink);opacity:.6}
+.note.on{border-style:solid;opacity:1;background:var(--ink);color:#f7f0dc;transform:rotate(-3deg)}
+
+.fiche.slipped{border-style:dotted;background:#efe6cc}
 /* ----- Le Conseil ----- */
 .regle{border:2px solid var(--ink);background:#f7f0dc;padding:8px 12px;margin:8px 0;max-width:72ch;font-size:15px}
 .regle>b:first-child{font-family:var(--display);letter-spacing:.04em}
@@ -1911,10 +1915,20 @@ function enquete() {
     let holder = k.turn % 4; if (holder === shun) holder = (holder + 1) % 4; k.turn = holder + 1;
     const piste = drawPiste(pistesOf(f, 1, holder)); if (piste) { f.holder = holder; piste.night = k.night; k.fiches[holder].push(piste); }
     const head = '<h2>L\'enquête</h2><p class="clue">Après chaque combat, la Taupe affiche le procès-verbal, et glisse une piste à un seul d\'entre vous. La piste dit toujours vrai. Celui qui la reçoit la répète... ou raconte autre chose.</p>' + pvHtml(f);
+    // sous les portes : une fois sur deux la Taupe glisse une vraie piste à quelqu'un ; le possédé (robot) en glisse une fausse un combat sur deux
+    k.shares = k.shares || [1, 1, 1, 1]; k.plants = k.plants || 0; const news = [];
+    const slip = (to, x, from) => { if (!x) return; const c = Object.assign({}, x, { night: k.night }); if (from != null) c.from = from; else c.slipped = true; k.fiches[to].push(c); if (to === G.me) news.push(c); };
+    if (!G.rng.next(2)) { let to = G.rng.next(4); if (to === f.holder) to = (to + 1) % 4; slip(to, drawPiste(pistesOf(f, 1, to))); }
+    if (!G.iAmPossessed && (k.fights.length + 1 >> 1) > k.plants) { k.plants++; const o = [0, 1, 2, 3].filter(i => i !== T), lies = pistesOf(f, -1, T); slip(o[G.rng.next(3)], drawPiste(lies.length ? lies : pistesOf(f, 0, T))); }
+    // les robots loyaux montrent parfois une piste sûre (une fois par chapitre)
+    for (let i = 0; i < 4; i++) { if (i === G.me || i === T || !k.shares[i] || G.rng.next(3)) continue; const sure = k.fiches[i].filter(x => x.kind === 3 && !x.nightly && !x.slipped && x.from == null).pop(); if (!sure) continue; const o = [0, 1, 2, 3].filter(j => j !== i); k.shares[i]--; slip(o[G.rng.next(3)], sure, i); }
     const board = () => {
       botPins();
-      p.innerHTML = '<h2>Le tableau d\'enquête</h2><p>Lis tes pistes contre les procès-verbaux, et note toi-même qui tu écartes (clique « à noter » : toi seul le vois). ' + (shun >= 0 ? '' : 'Celui que la table soupçonne le plus (deux épingles au moins) ne reçoit plus de piste.') + '</p>' + boardHtml() + k.fights.slice(-3).map(pvHtml).join('') + (k.said.length ? '<h3>Ce qui s\'est dit</h3><div class="fiches">' + k.said.slice(-4).map(x => ficheHtml(x.f, kName(x.who) + ' dit')).join('') + '</div>' : '') + carnetHtml() + '<p><b>Épingle ton soupçon</b> (tout le monde le voit) :</p><div class="picks small"></div>';
-      wireNotes(p); const box = p.querySelector('.picks'); [0, 1, 2, 3].filter(i => i !== G.me).forEach(i => { const b = el('button', 'pick opt' + (k.pins[G.me] === i ? ' on' : ''), '<b>' + kN(i) + '</b><small>' + (k.pins[G.me] === i ? 'déjà épinglé' : 'je le soupçonne') + '</small>'); b.onclick = () => { k.pins[G.me] = i; ov.remove(); res(); }; box.append(b); });
+      p.innerHTML = '<h2>Le tableau d\'enquête</h2><p>Lis tes pistes contre les procès-verbaux, et note toi-même qui tu écartes (clique « à noter » : toi seul le vois). ' + (shun >= 0 ? '' : 'Celui que la table soupçonne le plus (deux épingles au moins) ne reçoit plus de piste.') + '</p>' + boardHtml() + k.fights.slice(-3).map(pvHtml).join('') + (k.said.length ? '<h3>Ce qui s\'est dit</h3><div class="fiches">' + k.said.slice(-4).map(x => ficheHtml(x.f, kName(x.who) + ' dit')).join('') + '</div>' : '') + (news.length ? '<h3>Du nouveau dans ton carnet</h3><p>Une fiche « sous la porte » vient de la Taupe... ou du possédé : elle peut être fausse. Une fiche « montrée par » un joueur est la copie exacte de la sienne.</p><div class="fiches">' + news.map(x => ficheHtml(x)).join('') + '</div>' : '') + carnetHtml() + '<div id="acts" class="picks small"></div><p><b>Épingle ton soupçon</b> (tout le monde le voit) :</p><div class="picks small" id="pins"></div>';
+      const acts = p.querySelector('#acts'), mine = k.fiches[G.me];
+      if (k.shares[G.me] > 0 && mine.length) { const b = el('button', 'pick opt', '<b>Montrer une fiche</b><small>Une fois par chapitre : un joueur reçoit la copie exacte d\'une de tes fiches. La table voit le geste, pas la fiche.</small>'); b.onclick = () => { p.innerHTML = '<h2>Montrer une fiche</h2><p>Laquelle ?</p><div class="fiches"></div><button class="ghost" id="back">Retour</button>'; p.querySelector('#back').onclick = board; mine.forEach(x => { const bt = el('button', 'fichebtn', ficheHtml(x)); bt.onclick = () => { p.innerHTML = '<h2>Montrer une fiche</h2><p>À qui ?</p><div class="picks"></div>'; pickOne(p, who => { k.shares[G.me]--; k.fiches[who].push(Object.assign({}, x, { from: x.from != null ? x.from : G.me })); board(); }); }; p.querySelector('.fiches').append(bt); }); }; acts.append(b); }
+      if (G.iAmPossessed && (k.fights.length + 1 >> 1) > k.plants) { const b = el('button', 'pick opt', '<b>Glisser une fausse piste</b><small>Sous la porte d\'un joueur. Elle doit coller à un procès-verbal ; il ne saura pas d\'où elle vient.</small>'); b.onclick = () => { p.innerHTML = '<h2>Glisser une fausse piste</h2><p class="poss">Chez qui ?</p><div class="picks"></div>'; pickOne(p, who => { p.innerHTML = '<h2>Glisser une fausse piste</h2>' + k.fights.slice(-2).map(pvHtml).join('') + '<p class="poss">Laquelle ? Celles marquées « ment » t\'écartent, toi.</p><div class="fiches"></div>'; [].concat(...k.fights.slice(-2).map(fi => pistesOf(fi, 0, G.me))).forEach(x => { const bt = el('button', 'fichebtn', ficheHtml(x, x.cl.includes(G.me) ? 'ment' : 'dit vrai')); bt.onclick = () => { k.plants++; k.fiches[who].push(Object.assign({}, x, { night: k.night, slipped: true })); board(); }; p.querySelector('.fiches').append(bt); }); }); }; acts.append(b); }
+      wireNotes(p); const box = p.querySelector('#pins'); [0, 1, 2, 3].filter(i => i !== G.me).forEach(i => { const b = el('button', 'pick opt' + (k.pins[G.me] === i ? ' on' : ''), '<b>' + kN(i) + '</b><small>' + (k.pins[G.me] === i ? 'déjà épinglé' : 'je le soupçonne') + '</small>'); b.onclick = () => { k.pins[G.me] = i; ov.remove(); res(); }; box.append(b); });
       const n = el('button', 'pick opt', '<b>Personne</b><small>je n\'épingle pas</small>'); n.onclick = () => { k.pins[G.me] = -1; ov.remove(); res(); }; box.append(n);
     };
     if (!piste) { p.innerHTML = head + '<p>La Taupe a balayé, et n\'a rien trouvé cette fois.</p><button class="ghost" id="next">Voir le tableau</button>'; p.querySelector('#next').onclick = board; return; }
@@ -1940,8 +1954,8 @@ function ficheText(f) {
   if (f.kind === 1) return f.ans === 1 ? kN(f.a) + ' ou ' + kN(f.b) + ' : l\'un des deux sent le pain.' : 'Ni ' + kN(f.a) + ' ni ' + kN(f.b) + ' ne sent le pain.';
   return 'Au Tronc, ' + kN(f.a) + ' a glissé ' + (f.ans === 0 ? 'sa patte vide' : f.ans + ' pain' + (f.ans > 1 ? 's' : '')) + '.';
 }
-const ficheTitle = f => ['La Pesée', 'Le Flair', 'Le Témoin', 'La Piste'][f.kind] + (f.nightly ? ' (de nuit)' : '');
-const ficheHtml = (f, who) => '<div class="fiche k' + f.kind + '">' + (who != null ? '<span class="who">' + who + '</span>' : '') + '<b>' + ficheTitle(f) + '</b><span>' + ficheText(f) + '</span></div>';
+const ficheTitle = f => ['La Pesée', 'Le Flair', 'Le Témoin', 'La Piste'][f.kind] + (f.nightly ? ' (de nuit)' : '') + (f.slipped ? ' (sous la porte)' : '');
+const ficheHtml = (f, who) => '<div class="fiche k' + f.kind + (f.slipped ? ' slipped' : '') + '">' + (who == null && f.from != null ? '<span class="who">montrée par ' + kN(f.from) + '</span>' : '') + (who != null ? '<span class="who">' + who + '</span>' : '') + '<b>' + ficheTitle(f) + '</b><span>' + ficheText(f) + '</span></div>';
 function heroPick(i, sub) { return el('button', 'pick', '<canvas width="168" height="168" data-hero="' + G.party[i].cls + '"></canvas><b>' + kName(i) + '</b><small>' + (sub || ROLE[G.party[i].cls]) + '</small>'); }
 function bonLine() { const k = K(); return '<p class="bons">Bons pour la Taupe : ' + [0, 1, 2, 3].map(i => kN(i) + ' ' + k.bons[i]).join(' · ') + '.</p>'; }
 function giveBon(i) { const k = K(); k.bons[i] = Math.min(IK.maxBons, k.bons[i] + 1); }
@@ -2064,7 +2078,7 @@ function veillee(toTribunal = true) {
         for (const [kind, a, b] of list) { const f = answer(i, kind, a, b, lie); if (!f) continue; ink = ink || (kind === 1 ? lie : !!f.lied); if (i === G.me) mine.push(f); }
         if (i !== T) k.bons[i] = Math.max(0, k.bons[i] - list.filter(x => x[0] === 1).length);
       }
-      k.register = { ink };
+      k.register = { ink }; k.shares = [1, 1, 1, 1];
       p.innerHTML = '<h2>Au matin</h2><p class="clue">Sous ta porte, glissé pendant la nuit. Personne d\'autre ne le lit.</p><div class="fiches">' + (mine.length ? mine.map(f => ficheHtml(f)).join('') : '<p>Tu n\'as rien demandé. La Taupe ne t\'a rien glissé.</p>') + '</div><h3>Le registre de la Taupe</h3><p>Affiché dans le hall, pour tout le monde :</p><ul class="reveal">' + [0, 1, 2, 3].map(i => '<li>' + kName(i) + ' : ' + k.dmg[i] + ' dégâts aux anges' + (G.louche[i] ? ', ' + G.louche[i] + ' carte' + (G.louche[i] > 1 ? 's' : '') + ' louche' + (G.louche[i] > 1 ? 's' : '') : '') + '.</li>').join('') + (ink ? '<li><b>Il y a de l\'encre fraîche sur une fiche</b> : cette nuit, le possédé a retouché les fiches de quelqu\'un. Une fiche « de nuit », quelque part, ment. Les pistes d\'après combat, elles, restent sûres.</li>' : '') + '</ul><button class="ghost" id="next">' + (toTribunal ? 'Descendre au tribunal' : 'Reprendre la route') + '</button>';
       p.querySelector('#next').onclick = () => { if (!toTribunal) afterVerdict(false); ov.remove(); res(); };
     };
@@ -2093,7 +2107,7 @@ function veillee(toTribunal = true) {
 // ----- Les dépositions -----
 function weigh(f, c) { if (f.kind === 3) return f.cl.includes(c) ? -3 : 1; const inP = f.a === c || f.b === c; if (f.kind === 1) return f.ans === 1 ? (inP ? 2 : -3) : (inP ? -3 : 1.5); if (f.kind === 0) return f.ans === 2 || !inP ? 0 : ((f.ans === 0 ? f.a : f.b) === c ? 1 : -1); return f.a === c && f.ans === 0 ? 1 : 0; }
 // ce que le robot « i » pense de « c », avec ses fiches (elles comptent double) et les dépositions des autres
-function clueScore(i, c, depo) { const k = K(); let s = 0; for (const f of k.fiches[i]) s += (f.nightly ? 1 : 2.5) * weigh(f, c); depo.forEach((f, d) => { if (f && d !== i && d !== c) s += weigh(f, c); }); for (const x of k.said) if (x.who !== i && x.who !== c) s += .8 * weigh(x.f, c); return s; }
+function clueScore(i, c, depo) { const k = K(); let s = 0; for (const f of k.fiches[i]) s += (f.slipped ? .7 : f.nightly ? 1 : 2.5) * weigh(f, c); depo.forEach((f, d) => { if (f && d !== i && d !== c) s += weigh(f, c); }); for (const x of k.said) if (x.who !== i && x.who !== c) s += .8 * weigh(x.f, c); return s; }
 function depositions() {
   return new Promise(res => {
     const k = K(), mine = k.fiches[G.me];

@@ -36,7 +36,7 @@ namespace Deck.Rules.Flow
         private bool CluesOn => Opt.Clues && Run.Possessed >= 0 && N >= 3;
 
         private sealed class Ledger { public int Damage, Help, EnergyLeft, Louche, HpLost, Crumbs, IdleThisFight, VoicesThisFight, LoucheThisFight, PassedThisFight, FightScore, FDamage, FHelp, FHurt, FCards, FIdle; }
-        private sealed class Fiche { public int Night, Kind, A = -1, B = -1, Answer; public bool Nightly; public List<int> Cleared; }
+        private sealed class Fiche { public int Night, Kind, A = -1, B = -1, Answer; public bool Nightly, Slipped; public int From = -1; public List<int> Cleared; }
         private sealed class Ask { public int Kind, A, B; }
 
         private Ledger[] _led = new Ledger[0];
@@ -102,6 +102,7 @@ namespace Deck.Rules.Flow
             List<int> last = Enumerable.Range(0, N).Where(i => _led[i].FightScore == min).ToList();
             if (last.Count == 1) Crumb(last[0], CrumbLast);
             EndFightInquiry(k);
+            DeliverDoor();
         }
 
         /// Finir son tour : l'énergie laissée sur la table se note (et, à partir de 2, laisse une miette).
@@ -575,7 +576,7 @@ namespace Deck.Rules.Flow
         {
             index = index, night = f.Night, kind = f.Kind, a = f.A, b = f.B, answer = f.Answer, title = FicheTitle(f.Kind), text = FicheText(f.Kind, f.A, f.B, f.Answer),
             // une piste ne dit pas qui elle écarte : le joueur le retrouve dans le procès-verbal (le Flair, lui, nomme déjà les joueurs)
-            cleared = f.Kind == KindFlair ? ClearedBy(f) : new List<int>(), nightly = f.Nightly
+            cleared = f.Kind == KindFlair ? ClearedBy(f) : new List<int>(), nightly = f.Nightly, slipped = f.Slipped, from = f.From
         };
 
         // ================= Les dépositions =================
@@ -647,7 +648,7 @@ namespace Deck.Rules.Flow
             {
                 bool any = _carnet.Any(c => c.Count > 0);
                 foreach (List<Fiche> c in _carnet) c.Clear();
-                ClearPins(); _publicPistes.Clear();
+                ClearPins(); _publicPistes.Clear(); _plantQueue.Clear();
                 if (any) lines.Add("Les fiches de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.");
             }
             _tribStage = 1;

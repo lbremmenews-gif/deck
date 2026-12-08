@@ -200,6 +200,10 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .hero.jailed::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(28,26,23,.75) 14px 18px)}
 .hero.jailed .st{position:relative;z-index:2;background:#1c1a17;color:#f4ecd8;padding:2px 4px;font-weight:700}
 
+.note{all:unset;cursor:pointer;font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border:2px dashed var(--ink);opacity:.6}
+.note.on{border-style:solid;opacity:1;background:var(--ink);color:#f7f0dc;transform:rotate(-3deg)}
+
+.fiche.slipped{border-style:dotted;background:#efe6cc}
 /* ----- Le Conseil ----- */
 .regle{border:2px solid var(--ink);background:#f7f0dc;padding:8px 12px;margin:8px 0;max-width:72ch;font-size:15px}
 .regle>b:first-child{font-family:var(--display);letter-spacing:.04em}
