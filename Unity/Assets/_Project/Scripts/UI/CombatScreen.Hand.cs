@@ -108,7 +108,37 @@ namespace Deck.UI
         {
             DebugFingerWord = word; DebugFingerWordAt = at;
             foreach (int id in _handPose.Keys.ToList())
-                if (_unitsById.TryGetValue(id, out UnitW u) && u.monster) Pop(id, word, color, null, at, false);
+            {
+                if (!_unitsById.TryGetValue(id, out UnitW u) || !u.monster) continue;
+                int uid = id;
+                // Le nom du doigt s'écrit en haut de la carte de la Main, sur un papier, loin des chiffres des coups (au milieu de la carte) :
+                // il apparaît, reste lisible 1,4 s, puis s'efface.
+                At(at, () =>
+                {
+                    if (!_unitsById.TryGetValue(uid, out UnitW uw) || uw.root == null) return;
+                    RectTransform rt = UiKit.Rect("Doigt " + word, _fx);
+                    Vector2 c = uw.center + new Vector2(0f, -uw.h * 0.5f + 64f);
+                    Place(rt, c.x, c.y, Mathf.Max(260f, uw.w + 40f), 58f);
+                    Image paper = Img(rt, "__aucun", "Papier"); paper.sprite = null; paper.color = UiKit.Cream; paper.raycastTarget = false;
+                    UiKit.Stretch(paper.rectTransform);
+                    Image rim = Img(rt, "__aucun", "Trait"); rim.sprite = null; rim.color = UiKit.Ink; rim.raycastTarget = false;
+                    Local(rim.rectTransform, 0, 27f, Mathf.Max(260f, uw.w + 40f), 4f);
+                    TextMeshProUGUI t = Txt(rt, word, 34, color, true, TextAlignmentOptions.Center, 4);
+                    UiKit.Stretch(t.rectTransform);
+                    t.enableAutoSizing = true; t.fontSizeMin = 20; t.fontSizeMax = 34; t.raycastTarget = false;
+                    var cg = rt.gameObject.AddComponent<CanvasGroup>(); cg.blocksRaycasts = false;
+                    var fx = new Fx { rt = rt, t0 = Now, life = 1.9f };
+                    fx.tick = (ff, k) =>
+                    {
+                        if (rt == null) return;
+                        cg.alpha = k < 0.15f ? k / 0.15f : k > 1.5f ? Mathf.Clamp01(1f - (k - 1.5f) / 0.4f) : 1f;
+                        float s = k < 0.15f ? 1.25f - 0.25f * (k / 0.15f) : 1f;
+                        rt.localScale = new Vector3(s, s, 1f);
+                        if (k >= 1.9f) Destroy(rt.gameObject);
+                    };
+                    _fxList.Add(fx);
+                });
+            }
         }
 
         /// <summary>Les effets de la Main : le doigt qui joue, héros enfermé puis libéré, doigt replié, coup annulé, poing.</summary>

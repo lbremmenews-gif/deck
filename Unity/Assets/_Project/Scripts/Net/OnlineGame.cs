@@ -54,6 +54,7 @@ namespace Deck.Net
         private string _clickGuestDir, _autoName;
         private bool _autoFull, _winLobbyDone;
         private string _winShot;
+        private string _hostAutoDir;
         private Deck.UI.NetClickGuest _guest;
 
         private void Start()
@@ -79,6 +80,7 @@ namespace Deck.Net
                 Debug.Log("[AUTOTEST] rôle " + _autoRole);
                 if (_autoRole == "host" && _winShot != null) StartCoroutine(WinShots(_winShot));
                 else if (_autoRole == "host") _ = CreateGame();
+                if (_autoRole == "host" && _hostAutoDir != null) StartCoroutine(HostAutoTest(_hostAutoDir));
                 else _ = WaitCodeThenJoin();
                 if (_clickGuestDir != null && _autoRole == "join") StartClickGuest();
             }
@@ -121,6 +123,7 @@ namespace Deck.Net
             _title.TableName += n => _table?.RequestName(n);
             _title.TableLeave += () => { _title.EndTable(); _ = Leave("", false); };
             if (_autoRole == null && (Deck.UI.SoloTest.DirFromArgs() != null || Deck.UI.ClickTest.DirFromArgs() != null)) { GameLaunch.Solo(false, Deck.UI.SoloTest.SoloClass); SceneManager.LoadScene(localTestScene); }
+            if (_autoRole == null && Deck.UI.WatchTest.DirFromArgs() != null) { GameLaunch.Solo(true, "rat"); SceneManager.LoadScene(localTestScene); } // comme le bouton « Seul » de l'accueil
             _title.CreateTable += () => { _title.SetVisible(false); _ = CreateGame(); };
             _title.JoinTable += () => { _title.SetVisible(false); SetScreen(Screen.Home, "", false); };
             string shots = TitleMenu.ShotsDirFromArgs();
@@ -433,6 +436,7 @@ namespace Deck.Net
                 else if (a[i] == "-deck-name") _autoName = a[i + 1];
                 else if (a[i] == "-deck-full") _autoFull = a[i + 1] == "1";
                 else if (a[i] == "-deck-winshot") _winShot = a[i + 1];
+                else if (a[i] == "-deck-hostauto") _hostAutoDir = a[i + 1];
             }
         }
 
@@ -542,6 +546,60 @@ namespace Deck.Net
         private string _tableShot;
 
         /// <summary>Capture de la table (rendu de la caméra du jeu, rien d'autre).</summary>
+
+        /// <summary>
+        /// Essai (-deck-hostauto dossier, chez l'hôte) : au deuxième combat, Échap, puis un vrai clic sur le bouton du premier ami
+        /// (« NOM ») : le robot joue pour lui. On note quand il reprend la main de lui-même en rejouant.
+        /// </summary>
+        private System.Collections.IEnumerator HostAutoTest(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            float until = Time.time + 900f;
+            int combats = 0; bool inCombat = false;
+            while (Time.time < until)
+            {
+                bool c = _table?.MyView != null && _table.MyView.phase == "Combat" && !_ui.CinematicPlaying && !_ui.EntractePlaying;
+                if (c && !inCombat) combats++;
+                inCombat = c;
+                if (c && combats >= 2 && _table.HostOthers().Count > 0) break;
+                yield return null;
+            }
+            if (Time.time >= until) { Debug.Log("[HOTE] essai du robot : pas de deuxième combat"); yield break; }
+            yield return new WaitForSecondsRealtime(2f);
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Escape));
+            yield return null; yield return null; yield return null;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+            yield return new WaitForSecondsRealtime(1f);
+            var other = _table.HostOthers()[0];
+            string who = other.name.ToUpperInvariant();
+            UnityEngine.UI.Button btn = FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+                .FirstOrDefault(b => b.gameObject.activeInHierarchy && b.GetComponentsInChildren<TMPro.TMP_Text>().Any(t => t.text == who));
+            yield return WinShot(Path.Combine(dir, "hote_menu_robot.png"));
+            Debug.Log("[HOTE] menu Échap : bouton « " + who + " » " + (btn != null ? "présent" : "ABSENT"));
+            if (btn == null) yield break;
+            var rt = (RectTransform)btn.transform;
+            Canvas cv = rt.GetComponentInParent<Canvas>();
+            Camera cam = cv != null && cv.renderMode != RenderMode.ScreenSpaceOverlay ? cv.worldCamera : null;
+            Vector2 p = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(rt.rect.center));
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            for (int k = 0; k < 3; k++)
+            {
+                var st = new UnityEngine.InputSystem.LowLevel.MouseState { position = p };
+                if (k == 1) st = st.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left, true);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, st);
+                yield return null; yield return null; yield return null;
+            }
+            yield return new WaitForSecondsRealtime(0.5f);
+            bool auto = _table.HostOthers().Any(o => o.player == other.player && o.auto);
+            Debug.Log("[HOTE] clic sur « " + who + " » : " + (auto ? "le robot joue pour lui" : "RIEN"));
+            if (!auto) yield break;
+            float t0 = Time.time;
+            while (Time.time - t0 < 120f && _table.HostOthers().Any(o => o.player == other.player && o.auto)) yield return null;
+            bool back = !_table.HostOthers().Any(o => o.player == other.player && o.auto);
+            Debug.Log("[HOTE] " + (back ? "l'invité a repris la main en rejouant, après " + (Time.time - t0).ToString("0") + " s" : "l'invité n'a PAS repris la main en 120 s"));
+        }
+
         /// <summary>
         /// Essai des tailles de fenêtre (-deck-winshot dossier) : capture de la VRAIE fenêtre du jeu (pas une image 1920 × 1080 refaite),
         /// à l'accueil, au salon, sur le chemin, au combat et au tableau d'enquête ; puis Échap ouvre le menu et « Quitter le jeu » ferme le jeu.
