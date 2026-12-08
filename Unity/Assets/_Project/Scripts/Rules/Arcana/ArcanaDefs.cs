@@ -310,12 +310,20 @@ namespace Deck.Rules.Arcana
         public int WagerHpPercent = 25;
         public int WagerDamagePercent = 15;
         public int WagerGold = 20;
+        /// Fioles : emplacements par joueur, chance d'en trouver une après un combat gagné (elle bouge de Step à chaque combat), prix chez le Colporteur.
+        public int FioleSlots = 3;
+        public int FioleDropPercent = 40;
+        public int FioleDropStep = 10;
+        public int FioleDropMin = 10;
+        public int FioleDropMax = 70;
+        public int FiolePrice = 25;
+        public int LoucheFioleWeight = 4;
         /// Le Hibou en Ombre : l'Armure et les soins de ses cartes deviennent des dégâts, à ce pourcentage.
         public int ShadowPercent = 150;
         /// Quand il revient en Lumière : Armure donnée à chaque héros, par carte qu'il a jouée en Ombre.
         public int DawnArmorPerCard = 2;
-        public int FoeHpPercent = 116;
-        public int FoeDamagePercent = 112;
+        public int FoeHpPercent = 117;
+        public int FoeDamagePercent = 115;
         public int MurmureArmor = 10;
         public int FauxPasForce = 2;
         public int HealAfterFightPercent = 15;
@@ -356,10 +364,10 @@ namespace Deck.Rules.Arcana
         public int CrownHpPercent = 20;
         public int CrownArmor = 25;
         /// Difficulté par chapitre (index 1 à 6) : les héros grossissent, les anges aussi.
-        public int[] ChapterHp = { 100, 85, 104, 124, 142, 158, 172 };
-        public int[] ChapterDamage = { 100, 31, 32, 32, 32, 32, 32 };   // les anges frappent tous les héros à la fois : la moitié de l'ancien réglage
+        public int[] ChapterHp = { 100, 88, 108, 128, 148, 164, 180 };
+        public int[] ChapterDamage = { 100, 33, 34, 35, 36, 37, 38 };   // les anges frappent tous les héros à la fois : la moitié de l'ancien réglage
         /// Melchisédech tenu par le possédé, au bout des six chapitres : sa difficulté propre.
-        public int FinalLongHpPercent = 108;
+        public int FinalLongHpPercent = 112;
         public int FinalLongDamagePercent = 100;
         /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
         /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
@@ -385,6 +393,7 @@ namespace Deck.Rules.Arcana
         public readonly Dictionary<string, Objective> Objectives = new Dictionary<string, Objective>();
         public readonly Dictionary<string, VoteEvent> Events = new Dictionary<string, VoteEvent>();
         public readonly Dictionary<string, Relic> Relics = new Dictionary<string, Relic>();
+        public readonly Dictionary<string, Fiole> Fioles = new Dictionary<string, Fiole>();
         public Balance Balance = new Balance();
 
         public void Add(ArcanaCard c) => Cards[c.Id] = c;

@@ -476,6 +476,75 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void Les_fioles_se_trouvent_se_voient_se_boivent_et_se_vendent()
+        {
+            // Les fioles : trouvées après un combat, visibles de toute la table, utilisées en combat, vendues au comptoir.
+            bool found = false, used = false, sold = false, bought = false, inFight = false;
+            for (ulong seed = 1; seed <= 30 && !(found && used && sold && bought && inFight); seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Full());
+                PlayOut(g, seed, x =>
+                {
+                    FlowView a = x.ViewFor(0);
+                    if (a.seats.Any(s => s.fioles.Count > 0))
+                    {
+                        found = true;
+                        string mine = string.Join("|", a.seats.Select(q => string.Join(",", q.fioles.Select(f => f.id))));
+                        for (int s = 1; s < x.Run.Party.Count; s++)
+                            Assert.Equal(mine, string.Join("|", x.ViewFor(s).seats.Select(q => string.Join(",", q.fioles.Select(f => f.id)))));
+                        foreach (SeatV s in a.seats)
+                        {
+                            Assert.True(s.fioles.Count <= s.fioleSlots, "Trop de fioles en poche");
+                            foreach (FioleV f in s.fioles) { Assert.False(string.IsNullOrEmpty(f.name)); Assert.False(string.IsNullOrEmpty(f.text)); }
+                        }
+                    }
+                    if (x.Phase == FlowPhase.Combat && x.Combat != null)
+                    {
+                        if (x.Combat.FiolesUsed.Count > 0) used = true;
+                        if (a.combat.heroes.Any(h => h.fioles.Count > 0)) inFight = true;
+                        // pendant le combat, la poche affichée suit le héros (une fiole bue disparaît tout de suite)
+                        foreach (HeroV h in a.combat.heroes)
+                            if (h.player >= 0) Assert.Equal(h.fioles.Count, a.seats[h.player].fioles.Count);
+                    }
+                    if (x.Phase == FlowPhase.Hotel)
+                        for (int s = 0; s < x.Run.Party.Count; s++)
+                        {
+                            HotelV h = x.ViewFor(s).hotel;
+                            if (h.shop.Any(i => i.kind == "fiole")) sold = true;
+                            if (h.shop.Any(i => i.kind == "fiole" && i.sold)) bought = true;
+                        }
+                });
+            }
+            Assert.True(found, "Personne n'a trouvé de fiole en 30 parties");
+            Assert.True(inFight, "Les fioles ne se voient pas pendant le combat");
+            Assert.True(used, "Aucune fiole utilisée en combat");
+            Assert.True(sold, "Le Colporteur ne vend pas de fiole");
+            Assert.True(bought, "Aucune fiole achetée");
+        }
+
+        [Fact]
+        public void Une_fiole_se_tend_a_un_allie_ou_se_jette_hors_combat()
+        {
+            ArcanaGame g = NewGame(5, FlowOptions.Short());
+            Assert.NotEqual(FlowPhase.Combat, g.Phase);
+            string id = g.Cat.Fioles.Keys.First();
+            Assert.True(g.Run.AddFiole(0, id));
+            Assert.True(g.Run.AddFiole(0, id));
+            Assert.Equal(2, g.ViewFor(1).seats[0].fioles.Count);
+            g.Drain();
+            Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.PassFiole, 0, 2)));
+            Assert.Single(g.ViewFor(3).seats[2].fioles);
+            Assert.Contains(g.Drain(), e => e.kind == "fiole" && e.vis == 0 && e.actor == 0);
+            Assert.False(g.Apply(FlowIntent.Of(0, IntentKind.PassFiole, 0, 0)), "On ne se tend pas une fiole à soi-même");
+            Assert.False(g.Apply(FlowIntent.Of(0, IntentKind.PassFiole, 4, 1)));
+            Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.DropFiole, 0)));
+            Assert.Empty(g.ViewFor(0).seats[0].fioles);
+            // poches pleines : on ne peut plus rien lui tendre
+            for (int i = 0; i < g.Cat.Balance.FioleSlots; i++) g.Run.AddFiole(1, id);
+            Assert.False(g.Apply(FlowIntent.Of(2, IntentKind.PassFiole, 0, 1)));
+        }
+
+        [Fact]
         public void Sans_ecran_de_coffre_les_reliques_se_donnent_toutes_seules()
         {
             // Tant que l'écran du coffre n'existe pas dans le jeu, personne ne doit rester bloqué devant un coffre ouvert.

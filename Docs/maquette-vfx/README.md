@@ -296,3 +296,13 @@ Règles du fil combat (`/mnt/project-files/combat/RELIQUES_ET_EVENEMENTS.md`), b
 - **Souvenirs offerts par un événement** (L'Offrande) : l'écran des souvenirs s'ouvre comme après un combat.
 - **Tant que les écrans du coffre et de l'insigne n'existent pas** : `ArcanaAuthority.RelicScreens = false` (réglage de départ) fait distribuer les reliques toutes seules, personne n'est bloqué. Passer à `true` quand les deux écrans sont faits.
 - Dessins des reliques : `Resources/Relics/<id>.png` (256 × 256, fond transparent, un objet par relique ; sources `relics.js`, `relicsheet.js`, planche `ArtDirection/reliques/planche_reliques.png`).
+
+## Fioles (8 décembre)
+
+Les fioles sont les potions du jeu : un objet à usage unique, gardé d'un combat à l'autre, trois poches par joueur. Les règles sont dans `Deck.Rules.Arcana` (ArcanaFioles.cs), le déroulé les expose ainsi :
+
+- **Ce que la vue donne.** `seats[i].fioles` (publiques, avec `slot`, `id`, `name`, `text`, `aim`, `rare`, `louche`) et `seats[i].fioleSlots`. En combat, `combat.heroes[i].fioles` porte les mêmes, avec `usable` vrai pour mon héros quand je peux m'en servir. `aim` : 0 pas de cible, 1 on la lance sur un ange, 2 un héros la boit (soi ou un allié).
+- **Les gestes.** `UseFiole = 25` (en combat, à son tour : a = poche, b = cible, id d'unité), `PassFiole = 26` (hors combat : a = poche, b = joueur), `DropFiole = 27` (hors combat : a = poche). Dans Unity : `PlayerIntent.Flow(joueur, 25, poche, cible, -1)`.
+- **Les lignes du compte rendu.** `kind = "fiole"`, publiques : `vfx = "fiole_trouvee"` après un combat gagné (`actor` = celui qui la reçoit, `key` = id de la fiole), `vfx = "fiole_donnee"` quand on la tend hors combat. En combat, le moteur émet `Buffed` avec `vfx = "fiole"` ou `"fiole_louche"` et la phrase « X fait boire … à Y ».
+- **Le comptoir.** Deux articles `kind = "fiole"` chez le Colporteur (`id`, `name`, `text`, `price`, `rare`, `louche`), achetés avec `Buy` comme une carte ; refusé si les poches sont pleines.
+- **À l'écran (proposition).** Trois petits flacons sous le portrait de chaque joueur (les miens cliquables : clic puis cible si `aim` vaut 1 ou 2), bulle au survol avec le nom et le texte, liseré violet pour une fiole louche. Une fiole lancée part en cloche vers l'ange et éclate en tache d'encre ; une fiole bue monte en bulles sur la carte du héros. Images : `Resources/Fioles/<id>.png` (17 flacons, 256 × 256, fond transparent), dessinés par `fioles.js` (`window.drawFiole(ctx, id)` dans un carré de 200), exportés par `node fiolesheet.js <contact.png> <dossier> 256` ; planche avec noms et effets : `node fioleplanche.js <sortie.png> <catalogue.json>` (ArtDirection/fioles/planche_fioles.png).

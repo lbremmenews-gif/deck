@@ -41,6 +41,7 @@ namespace Deck.Sim
             if (mode == "exemple") { Example(cat, args.Length > 1 ? ulong.Parse(args[1]) : 7UL); return; }
             if (mode == "cartes") { Cards(cat); return; }
             if (mode == "reliques") { Relics(cat); return; }
+            if (mode == "fioles") { Fioles(cat); return; }
 
             // « vite » : seulement les deux parties avec possédé (courte, puis six chapitres), une ligne chacune. Pour régler.
             if (mode == "vite")
@@ -82,6 +83,8 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("DMG")) != null) cat.Balance.FoeDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("GA")) != null) cat.Balance.ArcaneDamagePerMark = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FINHP")) != null) cat.Balance.FinalHp = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("FIOLES")) != null) cat.Balance.FioleSlots = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("FIOLEP")) != null) cat.Balance.FioleDropPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FHP")) != null) cat.Balance.FinalLongHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FDMG")) != null) cat.Balance.FinalLongDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("HOST")) != null) { string[] hv = v.Split(','); string[] hk = { "crapaud", "rat", "hibou", "serpent" }; for (int i = 0; i < hk.Length && i < hv.Length; i++) cat.Balance.FinalHostHpPercent[hk[i]] = int.Parse(hv[i]); }
@@ -348,6 +351,14 @@ namespace Deck.Sim
                 Console.WriteLine("| " + r.Id + " | " + r.Name + " | " + (r.ClassId == "" ? "tous" : cat.Classes[r.ClassId].Name) + " | " + (r.Louche ? "louche 🕳" : r.Insigne ? "insigne" : "ordinaire") + " | " + r.Text + " | " + r.Scene + " |");
         }
 
+        private static void Fioles(ArcanaCatalog cat)
+        {
+            Console.WriteLine("| Identifiant | Nom | Usage | Genre | Effet | Dessin |");
+            Console.WriteLine("|---|---|---|---|---|---|");
+            foreach (Fiole f in cat.Fioles.Values.OrderBy(f => f.Louche ? 2 : f.Rare ? 1 : 0))
+                Console.WriteLine("| " + f.Id + " | " + f.Name + " | " + (f.Aim == Aim.Enemy ? "à lancer sur un ange" : f.Aim == Aim.Ally ? "à boire ou à tendre" : "à déboucher") + " | " + (f.Louche ? "louche 🕳" : f.Rare ? "rare" : "ordinaire") + " | " + f.Text + " | " + f.Scene + " |");
+        }
+
         private static void Cards(ArcanaCatalog cat)
         {
             string R(Rarity r) => r == Rarity.Depart ? "Geste" : r == Rarity.Commune ? "Commune" : r == Rarity.PeuCommune ? "Peu commune" : r == Rarity.Rare ? "Rare" : r == Rarity.Legendaire ? "Légendaire" : r == Rarity.Mythique ? "Mythique" : r == Rarity.Interdit ? "Interdit" : "Jeton";
@@ -388,7 +399,11 @@ namespace Deck.Sim
             sb.Append(",\"rewardOffers\":" + b.RewardOffers + ",\"loucheOfferPercent\":" + b.LoucheOfferPercent + ",\"accordOfferPercent\":" + b.AccordOfferPercent + ",\"healAfterFightPercent\":" + b.HealAfterFightPercent + ",\"hotelHealPercent\":" + b.HotelHealPercent
                 + ",\"foeHp\":" + b.FoeHpPercent + ",\"foeDamage\":" + b.FoeDamagePercent + ",\"swordDamage\":" + b.SwordDamage + ",\"candleSlots\":" + b.CandleSlots + ",\"redCandle\":" + b.RedCandle
                 + ",\"whiteCandle\":" + b.WhiteCandle + ",\"whiteCandleHeal\":" + b.WhiteCandleHeal + ",\"blackStart\":" + b.BlackCandleStart + ",\"blackGrow\":" + b.BlackCandleGrow + ",\"blowFactor\":" + b.BlowFactor
-                + ",\"dimeScaleCap\":" + b.DimeScaleCap + ",\"rarityPity\":" + b.RarityPity + ",\"rarityNormal\":[" + string.Join(",", b.RarityNormal) + "],\"rarityElite\":[" + string.Join(",", b.RarityElite) + "],\"rarityBoss\":[" + string.Join(",", b.RarityBoss) + "]},");
+                + ",\"dimeScaleCap\":" + b.DimeScaleCap + ",\"rarityPity\":" + b.RarityPity + ",\"rarityNormal\":[" + string.Join(",", b.RarityNormal) + "],\"rarityElite\":[" + string.Join(",", b.RarityElite) + "],\"rarityBoss\":[" + string.Join(",", b.RarityBoss) + "]"
+                + ",\"shadowPercent\":" + b.ShadowPercent + ",\"dawnArmorPerCard\":" + b.DawnArmorPerCard + ",\"fioleSlots\":" + b.FioleSlots + ",\"fioleDropPercent\":" + b.FioleDropPercent
+                + ",\"fioleDropStep\":" + b.FioleDropStep + ",\"fioleDropMin\":" + b.FioleDropMin + ",\"fioleDropMax\":" + b.FioleDropMax + ",\"loucheFioleWeight\":" + b.LoucheFioleWeight
+                + ",\"wagerHp\":" + b.WagerHpPercent + ",\"wagerDamage\":" + b.WagerDamagePercent + ",\"spoilCost\":" + b.SpoilCost + ",\"loucheRelicPercent\":" + b.LoucheRelicPercent
+                + ",\"insigneOffers\":" + b.InsigneOffers + ",\"finalRelicHp\":" + b.FinalRelicHpPercent + "},");
             sb.Append("\"final\":{\"hp\":" + b.FinalHp + ",\"hpByHeroes\":[" + string.Join(",", b.FinalHpByHeroes) + "],\"energy\":" + b.BossEnergy + ",\"hand\":" + b.BossHand + ",\"hidden\":" + b.BossHiddenPerTurn
                 + ",\"reignHp\":" + b.ReignHpPercent + ",\"reignMax\":" + b.ReignMax + ",\"unspentHp\":" + b.UnspentDimeHpPercent + ",\"covenantForce\":" + b.CovenantForce + ",\"covenantCard\":" + Q(b.CovenantCard)
                 + ",\"throneBelow\":" + b.ThroneBelowPercent + ",\"throneCard\":" + Q(b.ThroneCard) + ",\"throneCards\":" + b.ThroneCards + ",\"sealFlesh\":" + b.SealFleshPercent + ",\"sealWrath\":" + b.SealWrathForce
@@ -406,6 +421,10 @@ namespace Deck.Sim
                 Q(r.Id) + ":{\"id\":" + Q(r.Id) + ",\"name\":" + Q(r.Name) + ",\"cls\":" + Q(r.ClassId) + ",\"insigne\":" + J(r.Insigne) + ",\"louche\":" + J(r.Louche) + ",\"note\":" + r.Note
                 + ",\"text\":" + Q(r.Text) + ",\"scene\":" + Q(r.Scene) + ",\"fx\":[" + string.Join(",", r.Effects.Select(e => "{\"kind\":" + Q(e.Kind.ToString()) + ",\"n\":" + e.Amount + ",\"every\":" + e.Every
                     + ",\"passive\":" + Q(e.Passive.ToString()) + ",\"card\":" + Q(e.CardId) + "}")) + "]}")) + "},");
+            sb.Append("\"fioles\":{" + string.Join(",", cat.Fioles.Values.Select(f =>
+                Q(f.Id) + ":{\"id\":" + Q(f.Id) + ",\"name\":" + Q(f.Name) + ",\"aim\":" + Q(f.Aim.ToString()) + ",\"rare\":" + J(f.Rare) + ",\"louche\":" + J(f.Louche) + ",\"note\":" + f.Note
+                + ",\"text\":" + Q(f.Text) + ",\"scene\":" + Q(f.Scene) + ",\"fx\":[" + string.Join(",", f.Effects.Select(e => "{\"op\":" + Q(e.Op.ToString()) + ",\"n\":" + e.Amount + ",\"hits\":" + e.Hits
+                    + ",\"sel\":" + Q(e.Sel.ToString()) + ",\"suit\":" + (int)e.Suit + ",\"card\":" + Q(e.CardId) + "}")) + "]}")) + "},");
             sb.Append("\"cards\":{" + string.Join(",", cat.Cards.Values.Select(d =>
                 Q(d.Id) + ":{\"id\":" + Q(d.Id) + ",\"cls\":" + Q(d.ClassId) + ",\"name\":" + Q(d.Name) + ",\"text\":" + Q(d.Text) + ",\"cost\":" + d.Cost + ",\"costX\":" + J(d.CostX)
                 + ",\"costRule\":" + Q(d.CostRule.ToString()) + ",\"kind\":" + Q(d.Kind.ToString()) + ",\"rarity\":" + Q(d.Rarity.ToString()) + ",\"aim\":" + Q(d.Aim.ToString())
@@ -420,13 +439,19 @@ namespace Deck.Sim
             sb.Append("\"neutral\":[" + string.Join(",", cat.Neutral.Select(Q)) + "],");
             sb.Append("\"foes\":{" + string.Join(",", cat.Foes.Values.Select(f =>
                 Q(f.Id) + ":{\"id\":" + Q(f.Id) + ",\"name\":" + Q(f.Name) + ",\"text\":" + Q(f.Text) + ",\"hp\":" + f.Hp + ",\"hidden\":" + J(f.HiddenIntent) + ",\"unstoppable\":" + J(f.Unstoppable)
-                + ",\"enrage\":" + f.EnrageBelowPercent + ",\"pattern\":" + Moves(f.Pattern) + ",\"enragePattern\":" + Moves(f.EnragePattern) + "}")) + "},");
+                + ",\"enrage\":" + f.EnrageBelowPercent + ",\"pattern\":" + Moves(f.Pattern) + ",\"enragePattern\":" + Moves(f.EnragePattern)
+                + ",\"trait\":" + Q(f.Trait.ToString()) + ",\"traitValue\":" + f.TraitValue + ",\"ruleName\":" + Q(f.RuleName ?? "") + ",\"rule\":" + Q(f.Rule ?? "")
+                + ",\"summonPct\":" + f.SummonEveryPercent + ",\"summonId\":" + Q(f.SummonId ?? "") + ",\"summonCount\":" + f.SummonCount + ",\"summonOnce\":" + J(f.SummonOnce) + "}")) + "},");
+            sb.Append("\"events\":{" + string.Join(",", cat.Events.Values.Select(e =>
+                Q(e.Id) + ":{\"id\":" + Q(e.Id) + ",\"name\":" + Q(e.Name) + ",\"text\":" + Q(e.Text) + ",\"rules\":" + Q(e.Rules ?? "") + ",\"mode\":" + Q(e.Mode.ToString())
+                + ",\"mishap\":" + e.MishapPercent + ",\"spoiled\":" + (e.Spoiled == null ? "null" : Opt(e.Spoiled)) + ",\"options\":[" + string.Join(",", e.Options.Select(Opt)) + "],\"tiers\":[" + string.Join(",", e.Tiers.Select(Opt)) + "]}")) + "},");
             sb.Append("\"encounters\":{" + string.Join(",", cat.Encounters.Values.Select(e =>
                 Q(e.Id) + ":{\"id\":" + Q(e.Id) + ",\"name\":" + Q(e.Name) + ",\"elite\":" + J(e.Elite) + ",\"boss\":" + J(e.Boss) + ",\"chapter\":" + e.Chapter + ",\"hpPct\":" + e.HpPercent + ",\"dmgPct\":" + e.DamagePercent + ",\"foes\":[" + string.Join(",", e.Foes.Select(Q)) + "]}")) + "}}");
             return sb.ToString();
         }
 
         private static string J(bool b) => b ? "true" : "false";
+        private static string Opt(VoteOption o) => "{\"label\":" + Q(o.Label) + ",\"text\":" + Q(o.Text) + ",\"result\":" + Q(o.Result ?? "") + "}";
         private static string Moves(List<Move> l) => "[" + string.Join(",", l.Select(m => "{\"op\":" + Q(m.Op.ToString()) + ",\"n\":" + m.Amount + ",\"hits\":" + m.Hits + "}")) + "]";
     }
 }

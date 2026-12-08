@@ -24,6 +24,8 @@ namespace Deck.Rules.Arcana
         public bool ObjectiveDone;
         /// Le Pari était tenu et le combat est gagné : souvenirs un niveau au-dessus, or en plus (déjà compté dans Gold).
         public bool WagerWon;
+        /// Les fioles trouvées après ce combat (public).
+        public readonly List<FioleDrop> Fioles = new List<FioleDrop>();
     }
 
     /// Ce qui se passe entre deux combats : souvenirs (cartes gagnées), Carole Hotel, tribunal,
@@ -159,6 +161,7 @@ namespace Deck.Rules.Arcana
                 RelicsAfterCombat(i);
                 foreach (CardInst lost in k.Heroes[i].Cut) Party[i].Deck.Remove(lost);
             }
+            FiolesAfterCombat(k, rep);
             if (Possessed >= 0)
             {
                 rep.ObjectiveDone = ObjectiveMet(k);
