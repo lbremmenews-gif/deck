@@ -156,6 +156,22 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 #combo.bump{animation:bump .22s}@keyframes bump{0%{transform:translate(-50%,-50%) scale(1.45) rotate(-4deg)}100%{transform:translate(-50%,-50%) scale(1)}}
 .recap{border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);padding:5px 0;font-size:14px}
 
+/* règle propre de chaque ange, reliques et fioles des héros, forme du Hibou */
+.foe .rule{font-size:11.5px;line-height:1.25;color:var(--shadow);cursor:help;margin-top:1px} .foe .rule b{font-family:var(--display);font-size:12.5px;border-bottom:1.5px dotted var(--shadow)}
+.hero .rel{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:2px}
+.relic{display:inline-block;font-size:10.5px;line-height:1.3;border:1.5px solid var(--ink);background:#f4ecd8;padding:0 4px;cursor:help;white-space:nowrap}
+.relic.louche{border-color:var(--shadow);background:#e6dcef;color:var(--shadow)} .relic.ins{border-color:var(--denier);box-shadow:1.5px 1.5px 0 var(--denier)}
+.flk{font-size:10.5px;line-height:1.3;border:1.5px dashed var(--coupe);color:var(--coupe);border-radius:9px;padding:0 5px;cursor:help;white-space:nowrap}
+.reveal .relic{font-size:13px;font-family:var(--display);cursor:default}
+#fioles{border:2.5px solid var(--coupe);background:#dfeee6;padding:5px 7px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px}
+#fioles b{flex-basis:100%;font-family:var(--display);color:var(--coupe)}
+.fbtn{border:1.5px solid var(--coupe);border-radius:11px;background:var(--paper);padding:1px 9px;font-size:12px} .fbtn.on,.fbtn:hover:not(:disabled){background:var(--coupe);color:var(--paper)} .fbtn:disabled{opacity:.4}
+.fbtn.louche{border-color:var(--shadow);color:var(--shadow)} .fbtn.louche.on,.fbtn.louche:hover:not(:disabled){background:var(--shadow);color:var(--paper)}
+.hero.shadow .port{background:#d9cfe6;border-color:var(--shadow);box-shadow:2px 3px 0 var(--shadow)} .hero.shadow .st{color:var(--shadow)}
+#log .ru{color:var(--shadow);font-style:italic;border-left:3px solid var(--shadow);padding-left:5px}
+.pick.relicpick{flex:1 1 200px} .pick.relicpick b{font-size:18px} .pick.relicpick.louche{border-color:var(--shadow);box-shadow:4px 5px 0 var(--shadow)} .pick:disabled{opacity:.4;cursor:not-allowed}
+.card .om{display:block;color:var(--shadow);margin-top:3px} .card.omb{border-color:var(--shadow);box-shadow:3px 4px 0 var(--shadow)}
+
 /* les indices : fiches de la Taupe */
 .fiches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
 .fiche{flex:1 1 200px;max-width:280px;text-align:left;background:#f7f0dc;border:2px solid var(--ink);padding:10px 12px 12px;box-shadow:3px 4px 0 rgba(21,18,15,.85);transform:rotate(-.6deg);position:relative;background-image:repeating-linear-gradient(transparent 0 21px,rgba(21,18,15,.12) 21px 22px)}
@@ -165,5 +181,5 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .fiche .who{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);border-bottom:2px solid var(--ink);margin-bottom:6px;padding-bottom:2px}
 .fiche.k1{border-color:var(--epee)} .fiche.k2{border-style:dashed} .fiche.none{opacity:.6;background-image:none}
 .fichebtn{all:unset;cursor:pointer;flex:1 1 200px;max-width:280px;display:flex} .fichebtn .fiche{flex:1;max-width:none;transition:transform .14s} .fichebtn:hover .fiche,.fichebtn:focus-visible .fiche{transform:translateY(-6px) rotate(-1deg)}
-.pick.on{outline:4px solid var(--baton);transform:translateY(-6px)} .pick:disabled{opacity:.4;cursor:not-allowed}
+.pick.on{outline:4px solid var(--baton);transform:translateY(-6px)}
 .bons{font-family:var(--display);font-size:15px} .panel h3{font-family:var(--display);font-size:22px;margin:14px 0 2px}

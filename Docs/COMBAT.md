@@ -1,16 +1,26 @@
 # Melchisedec : le combat à deck
 
-Version du 7 décembre 2026. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
-Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (151 tests) et équilibré par simulation. Les cartes ont été refondues le 7 décembre au soir : cinq raretés, un quatrième plan de jeu par classe, plus aucune carte partagée entre deux classes (sections 5, 13 et 14).
+Version du 8 décembre 2026. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
+Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (240 tests) et équilibré par simulation.
+
+Ce qui a changé le 7 décembre au soir et le 8, à la demande de Loïc :
+
+- **Comme dans Slay the Spire 2** : l'Armure ne dure qu'un tour pour tout le monde (sauf carte qui dit le contraire), et les anges frappent toute la table à chaque tour (section 3).
+- **Le Hibou a deux formes**, Lumière et Ombre : en Ombre, l'Armure et les soins de ses cartes deviennent des dégâts (section 5).
+- **Les combats sont très durs, et ce sont les événements votés qui paient** : reliques, coffre, souvenirs de boss. Le possédé peut gâcher ces récompenses (sections 8 et 13).
+- **Les fioles** : trois en poche, à boire, à tendre à un allié ou à lancer (section 13).
+- **Un seul tribunal** dans toute la partie, à l'hôtel du milieu (section 9).
+- **Le Guichet** est réécrit en clair, et il ne démasque plus personne (section 8).
 
 Légende des tableaux : 🤝 carte d'équipe (elle sert un allié ou toute la table), 🕳 carte louche (elle a l'air bonne, elle abîme le jeu d'équipe).
 
 ## 1. En une minute
 
 - Chaque joueur a son deck. À chaque tour : il pioche 5 cartes, il a 3 énergies, il joue ce qu'il peut, le reste part en défausse. Quand la pioche est vide, la défausse est remélangée.
-- Les quatre joueurs jouent pendant la même phase, dans l'ordre qu'ils veulent. L'ordre compte : c'est là que naissent les combos entre joueurs. Ensuite les anges agissent, et ils annoncent toujours leur coup à l'avance.
+- Les quatre joueurs jouent pendant la même phase, dans l'ordre qu'ils veulent. L'ordre compte : c'est là que naissent les combos entre joueurs. Ensuite les anges agissent, et ils annoncent toujours leur coup à l'avance. Ils frappent **toute la table** : chacun pare pour soi, et l'Armure ne tient qu'un tour.
 - Chaque classe a sa mécanique, ses cartes à elle, et un Présage qu'elle pose sur les ennemis. Quand un ennemi porte les Présages de toute la table, le **Grand Arcane** éclate.
-- Après chaque combat, chacun choisit un « souvenir » (une nouvelle carte) parmi trois. Au Carole Hotel, on se soigne, on améliore une carte, on achète une mention au Colporteur, et on tient **tribunal**.
+- Après chaque combat, chacun choisit un « souvenir » (une nouvelle carte) parmi trois. Au Carole Hotel, on se soigne, on améliore une carte, on achète une mention au Colporteur. Il n'y a qu'**un seul tribunal** dans la partie, à l'hôtel du milieu.
+- Les combats sont durs. Ce qui fait gagner la table, ce sont les **événements votés** : un coffre de **reliques** (gardées toute la partie), des souvenirs de boss, des soins. Le possédé peut les gâcher sans se dévoiler. Chacun porte aussi jusqu'à trois **fioles**, à boire ou à tendre à un allié.
 - Un joueur est possédé par Melchisédech. Il joue les mêmes cartes que les autres, mais il a trois **Voix** anonymes par combat, des cartes louches à glisser dans son deck, et parfois un bulletin en trop dans l'urne.
 - Plus le possédé reste caché, plus il amasse de **Dîme**, qu'il dépense en secret pour renforcer les anges. Et au **combat final, c'est lui qui joue Melchisédech**, à un contre trois, avec son propre deck. Le démasquer à temps affaiblit ce dernier combat.
 
@@ -50,8 +60,8 @@ Une carte à 0 fait la moitié d'une carte à 1. Une carte à 2 fait 13 à 18, u
 
 ## 3. Le tour
 
-1. Les anges annoncent leur intention (qui ils visent, pour combien). Certains la cachent : seul le Hibou la voit, et c'est à lui de le dire. Ou de mentir.
-2. Chaque héros pioche jusqu'à 5 cartes et reçoit 3 énergies. Son Armure retombe à zéro (le Crapaud en garde la moitié).
+1. Les anges annoncent leur intention (pour combien). Presque toutes leurs attaques frappent **tous les héros** : chacun pare pour soi. Certains la cachent : seul le Hibou la voit, et c'est à lui de le dire. Ou de mentir.
+2. Chaque héros pioche jusqu'à 5 cartes et reçoit 3 énergies. Son Armure retombe à zéro, pour tout le monde, Crapaud compris. Seules quelques cartes la gardent : Cuir Épais (la moitié), Carapace Éternelle (toute).
 3. Tout le monde joue en même temps. Une carte coûte de 0 à 3 énergies. Chaque carte jouée est annoncée à toute la table.
 4. Quand chacun a terminé : les mains sont défaussées (sauf les cartes Veille), les Brûlures rongent, les Gages saisissent, puis les anges frappent.
 
@@ -61,6 +71,10 @@ Mots-clés (il n'y en a que quatre) :
 - **Veille** : la carte reste en main d'un tour à l'autre.
 - **Ruse** : si la carte est défaussée par un effet, elle se joue toute seule, gratuitement.
 - **Injouable** : une malédiction qui occupe une place dans la main.
+
+**Couvrir un allié.** Comme les anges frappent tout le monde, « attirer les coups » ne veut plus rien dire. Provocation fait autre chose : ce tour, le Crapaud encaisse les coups des anges **à la place de l'allié choisi**. Tout le monde le voit (« couvert par le Crapaud »). C'est la manière de sauver un allié sans Armure.
+
+**Fioles.** Pendant son tour, un joueur peut utiliser une de ses fioles : gratuite, une seule fois, ce n'est pas une carte (section 13).
 
 ## 4. Les Présages et le Grand Arcane
 
@@ -85,22 +99,22 @@ Ces deux règles viennent d'une mesure : dans la partie longue, le Grand Arcane 
 
 ## 5. Les quatre classes
 
-Chaque classe a 10 gestes (cartes de départ, toutes propres à la classe : plus aucune carte n'est partagée entre deux classes) et 34 à 37 souvenirs à gagner, rangés en cinq raretés (voir section 13). Chaque carte sert au moins un des quatre plans de jeu de la classe. La liste complète des styles et des synergies, avec ce qui vient de Slay the Spire 2 et ce qui est propre au jeu, est dans le document « Styles de jeu, synergies et raretés des cartes » remis à Loïc le 7 décembre.
+Chaque classe a 10 gestes (cartes de départ, toutes propres à la classe : plus aucune carte n'est partagée entre deux classes) et 34 à 42 souvenirs à gagner, rangés en cinq raretés (voir section 13). Chaque carte sert au moins un des quatre plans de jeu de la classe. La liste complète des styles et des synergies, avec ce qui vient de Slay the Spire 2 et ce qui est propre au jeu, est dans le document « Styles de jeu, synergies et raretés des cartes » remis à Loïc le 7 décembre.
 
 ### Le Crapaud (VII · Le Chariot) : la Carapace
 
-80 PV. **Cuir Épais** : il garde la moitié de son Armure d'un tour à l'autre.
+80 PV. **Sang Épais** : il récupère 6 PV à la fin de chaque combat. (Il ne garde plus d'Armure d'un tour à l'autre : c'est devenu une carte, Cuir Épais.)
 
 - **Carapace** : empiler de l'Armure, puis frapper avec. Écrasement et Séisme font des dégâts égaux à son Armure. Double Peau la double. Carapace Éternelle la garde entière. Marée fait mal à chaque fois qu'il se protège.
 - **Entaille** : ses Entailles ajoutent des dégâts à chaque coup, de n'importe qui. Rouleau et Démembrement les encaissent lui-même.
-- **Riposte** : Provocation attire les coups sur lui, Verrues et Gonflement blessent ceux qui le frappent.
+- **Riposte** : Provocation lui fait encaisser les coups à la place d'un allié, Verrues et Gonflement blessent ceux qui le frappent.
 - **Forge** (nouveau) : il n'a qu'une seule épée, le jeton L'Épée (2 énergie, Veille, 8 dégâts). Chaque « Forge N » lui ajoute N dégâts pour tout le combat, et crée l'épée s'il ne l'a pas. Fil du Rasoir lui fait poser des Entailles, Grand Moulinet la fait frapper tout le monde, Lame Jumelle la joue deux fois, L'Épée dans le Nénuphar (Mythique) la rend gratuite.
 - Autour : Pas Pesant (chaque carte à 2 énergie ou plus donne de l'Armure), Rancune (+1 Force à chaque blessure), Trophée (grandit pour toute la partie quand elle achève un ennemi), Premier Sang (bonus si personne d'autre n'a encore joué ce tour).
 
 Combos dans son deck :
 - *Le Rocher* : Forteresse (24) puis Double Peau (48) puis Écrasement amélioré (48 dégâts pour 0). Au tour suivant il lui reste 24 d'Armure.
 - *La Scie* : Coup de Tête (2 Entailles), Bond (2 coups, +2 chacun), Rouleau (3, +2 par Entaille, pour 0).
-- *L'Oursin* : Provocation + Gonflement + Verrues. Tous les anges le frappent et se piquent à chaque coup.
+- *L'Oursin* : Provocation + Gonflement + Verrues. Il prend ses coups et ceux de l'allié couvert, et les anges se piquent à chaque fois.
 
 ### Le Rat (0 · Le Mat) : les Babioles
 
@@ -120,6 +134,8 @@ Combos dans son deck :
 ### Le Hibou (V · Le Pape) : la Veille
 
 72 PV. **Œil de Nuit** : il voit seul les intentions cachées.
+
+- **Lumière et Ombre** (demande de Loïc : un prêtre qui passe d'une forme à l'autre) : il commence en Lumière. Certaines cartes le font passer en **Ombre**, et il y reste jusqu'à ce qu'une autre carte le ramène. En Ombre, **l'Armure et les soins de ses cartes deviennent des dégâts, à +50 %** : sur l'ange le plus blessé si la carte visait un héros, sur tous les anges si elle visait toute la table. Quand il revient en Lumière, **chaque héros gagne 2 Armure par carte qu'il a jouée en Ombre**. Dans sa main, chaque carte dit ce qu'elle fait à la place (« En Ombre : 7 dégâts à un ange »). Ses deux gestes de départ : Éclipse (dégâts, passe en Ombre) et Aube (revient en Lumière, puis de l'Armure). Souvenirs : Clair-Obscur (change de forme, pioche 2), Ombre Portée (frappe deux fois en Ombre), Pénombre (énergie et pioche au premier changement de forme du tour), Office des Ténèbres (Armure pour tous, ou dégâts à tous), Nuit Blanche (en Ombre, tout frappe tous les anges). Une fiole reste une fiole dans les deux formes.
 
 - **Veille** : garder des cartes en main pour qu'elles grandissent. Serres prend +5 dégâts par tour d'attente, Patience +4 Armure, Longue Veille coûte 1 de moins par tour. Auréole donne de l'Armure pour chaque carte gardée. Le Pape garde toute la main.
 - **Bénédictions** : jouer sur ses alliés. Force, pioche, énergie, soin, armure. Charité lui rend de l'Armure à chaque fois.
@@ -209,7 +225,7 @@ En cas d'égalité, le sort décide. Trois variantes, à utiliser dans quelques 
 
 - **Le bulletin en trop** : dans certains votes secrets, le possédé glisse un second bulletin. Le décompte affiche alors « 5 bulletins pour 4 votants ». La table sait qu'il a triché, pas qui il est.
 - **La Balance** : en cas d'égalité, c'est le côté du possédé qui gagne. Un 2 contre 2 apprend donc à la table qu'il est l'un des deux gagnants.
-- **Le Guichet** : chacun écrit en secret un nom ou « rien à déclarer ». Un joueur nommé deux fois reçoit une malédiction.
+- **Le Guichet** : chacun écrit en secret un nom ou « personne ». Un joueur dénoncé deux fois reçoit une malédiction (règle complète plus bas).
 
 ### Les événements où le micro s'ouvre
 
@@ -220,15 +236,43 @@ Demande de Loïc : des événements où le vocal s'active, pour que la table dis
 | **Le Marteau** | Désigner | La table confie le Marteau à un joueur. Celui-ci choisit un autre joueur et le punit : **saisir** la moitié de son argent, lui **confisquer** un souvenir au hasard, ou le **bâillonner** (1 énergie de moins au début du prochain combat). | Si la cible est le possédé, il perd en plus 1 Dîme (saisie) ou 1 Voix (bâillon), sans que personne le voie. Si la table confie le Marteau au possédé, il frappe un innocent. |
 | **L'Onction** | Désigner | Un seul joueur reçoit l'huile : 1 énergie de plus au premier tour de chaque combat, jusqu'à la fin. | Donnée au possédé, elle est perdue pour le combat final, puisqu'il sera en face. |
 | **La Fouille** | Désigner | Le deck entier du désigné est montré à toute la table. | Les cartes louches se voient. Un innocent en a parfois une aussi. |
-| **Le Guichet** | Secret | Chacun écrit un nom ou « rien à déclarer ». Nommé deux fois : une malédiction, et la Dîme baisse d'un cran si c'était le possédé, monte d'un cran sinon. | Une répétition du tribunal, avec un vrai prix. |
+| **Le Guichet** | Secret | Chacun écrit un nom ou coche « personne ». Dénoncé deux fois : une Malédiction (Stigmate) dans son deck ; la bourse secrète du possédé perd 1 Dîme si c'était lui, en gagne 1 sinon. | Dénoncer a un vrai prix, mais rien de public ne dit si la table a visé juste. |
 | **Le Tour de Garde** | Désigner | Le vote de confiance (ci-dessous). | |
 | **Le Fez** | Désigner | Une seule fois par partie (ci-dessous). La table coiffe un joueur, qui garde le fez jusqu'au combat final. | S'il le porte encore en tenant Melchisédech, le fez travaille pour lui. |
+
+### Les événements qui paient
+
+Demande de Loïc : les combats sont très durs, et les événements, si les loyaux votent bien, contrebalancent en récompensant fortement ; un possédé qui joue bien fait baisser ces récompenses. Les reliques ne viennent **que** des événements (aucun combat n'en donne).
+
+| Événement | Vote | Si la table vote bien | Ce que le possédé peut faire |
+|---|---|---|---|
+| **Le Reliquaire** | Désigner celui qui ouvre | Un coffre : une relique par joueur, gardée toute la partie. | Désigné, il peut le trouver « vide » (cela lui coûte 1 Dîme). Un innocent le rate aussi 15 fois sur 100, avec la même phrase à l'écran : la table ne peut pas trancher. |
+| **Le Couronnement** | Désigner | Le désigné choisit une relique insigne parmi trois. | Se faire couronner : l'insigne est perdue pour la table, et au combat final chaque relique de l'hôte donne 3 % de PV à Melchisédech. |
+| **L'Offrande** | Secret : donner ou garder | Tout le monde donne : chacun choisit un souvenir de boss et récupère 15 PV. | Garder son enveloppe (25 pièces). Une enveloppe gardée : chacun améliore seulement une carte. Deux ou plus : rien, et la Dîme monte de 1. On sait combien d'enveloppes manquent, jamais lesquelles, et un loyal gourmand peut garder aussi. |
+| **Le Pari** | À patte levée, juste avant un combat | Tenir : les anges ont 25 % de PV en plus et frappent 15 % plus fort ; gagné, les souvenirs sont tirés un niveau au-dessus et chacun touche 20 pièces. | Pousser au risque quand la table est blessée. À deux contre deux, son côté l'emporte. |
+| **L'Arc** | À l'unanimité | Les quatre veulent : un coffre. | Un seul refus suffit, et personne ne sait de qui. |
+
+Les autres événements paient aussi davantage qu'avant : La Balance (18 PV ou 2 améliorations), Le Champ (35 pièces ou 18 PV), Le Trou (2 améliorations aux autres), La Gamelle (30 PV), Le Tour de Garde (20 PV aux autres).
+
+Mesure sur 600 parties de robots : si la table ne gagne rien aux événements, elle gagne 28 parties courtes sur 100 ; avec des votes moyens, 45.
+
+### Le Guichet, en clair
+
+Loïc ne comprenait pas cet événement. La règle est maintenant écrite à l'écran, sous le texte d'ambiance (`VoteEvent.Rules`) :
+
+1. Chacun écrit en secret le nom du joueur qu'il croit possédé, ou coche « personne ».
+2. Un joueur dénoncé **2 fois ou plus** reçoit une Malédiction (Stigmate) dans son deck.
+3. S'il était vraiment possédé : sa bourse secrète **perd 1 Dîme**. Bon pour la table.
+4. S'il était innocent : la bourse du possédé **gagne 1 Dîme**. Bon pour Melchisédech.
+5. Le guichet ne dit jamais si la table a visé juste, ni qui a écrit quoi. On voit seulement combien de fois chacun a été dénoncé.
+
+Rien de public ne confirme le soupçon : la jauge publique de la Dîme ne bouge pas, seule la bourse secrète change, et le possédé seul lit ce qui lui est arrivé (`EventOutcome.Whisper`). C'est la règle de Loïc pour tous les votes : une sanction ne doit pas dévoiler le traître. Avec un seul tribunal dans la partie, c'est d'autant plus important.
 
 ### Le vote de confiance : Le Tour de Garde
 
 Demande de Loïc : un événement où la table accorde sa confiance à un joueur, avec un malus si c'est le traître, sans que cela le dévoile.
 
-La nuit tombe, il faut que quelqu'un veille. La table désigne le veilleur. Les autres dorment et récupèrent 10 PV ; le veilleur ne récupère rien. Sur le moment, tout le monde lit exactement la même chose, quel que soit le veilleur.
+La nuit tombe, il faut que quelqu'un veille. La table désigne le veilleur. Les autres dorment et récupèrent 20 PV ; le veilleur ne récupère rien. Sur le moment, tout le monde lit exactement la même chose, quel que soit le veilleur.
 
 Si le veilleur était le possédé, il a ouvert la porte : au combat suivant, les anges ont 15 % de PV et 1 Force de plus. La table lit alors « Quelqu'un a payé la Dîme », la même phrase que pour un achat ordinaire du possédé (section 10). Le malus est donc réel, mais il ne prouve rien : le possédé aurait pu payer ce renfort de sa poche, veilleur ou pas.
 
@@ -257,9 +301,7 @@ Les onze événements codés sont dans `Catalog.Events` : balance, arc, champ, t
 
 ## 9. Le tribunal
 
-> Depuis le 7 décembre, le tribunal est précédé d'une épreuve, de la Veillée et des dépositions : voir `Docs/INDICES.md` (miettes, fiches de la Taupe, registre).
-
-À chaque passage au Carole Hotel, la table tient tribunal.
+Il n'y a qu'**un seul tribunal** dans toute la partie, au Carole Hotel du milieu (demande de Loïc). Celui qui est possédé en sortant de ce tribunal tiendra Melchisédech au combat final. Avant, la table se fait une idée avec les événements, les cartes et les fioles louches, les Voix, et les indices du fil des indices.
 
 - Chacun écrit en secret le nom de celui qu'il croit possédé, ou s'abstient. On ne peut pas voter contre soi.
 - On affiche le nombre de voix par joueur, pas qui a voté quoi.
@@ -271,7 +313,7 @@ Les onze événements codés sont dans `Catalog.Events` : balance, arc, champ, t
 
 **Ce que le nouveau possédé hérite.** Son ancienneté (le Règne) repart de zéro, et il ne reçoit que la moitié de la bourse de l'ancien. Les Sceaux déjà achetés restent à Melchisédech. Le joueur délivré sait lesquels : il peut le dire à la table, et la table peut le croire ou non.
 
-Ce que ça change dans la partie : démasquer le possédé n'arrête pas le jeu, ça le relance. Celui qui vient d'être délivré est le seul dont on est sûr, jusqu'au prochain tribunal. Et le nouveau possédé a joué en allié jusque-là : son deck est propre, ses habitudes aussi. Voter trop vite coûte cher, ne jamais voter laisse le possédé tranquille.
+Ce que ça change dans la partie : démasquer le possédé n'arrête pas le jeu, ça le relance. Celui qui vient d'être délivré est le seul dont on est sûr, et il n'y aura pas d'autre tribunal. Et le nouveau possédé a joué en allié jusque-là : son deck est propre, ses habitudes aussi. Voter trop vite coûte cher, ne jamais voter laisse le possédé tranquille.
 
 En simulation (des bots qui soupçonnent ceux qu'ils ont vus jouer des cartes louches), sur 100 tribunaux : 27 démasquent le possédé, 17 condamnent un innocent, 56 ne condamnent personne.
 
@@ -408,9 +450,81 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
 | Vorace 🕳 | +6 dégâts. Dévore les Présages de la cible. |
 | Brouillonne 🕳 | Coûte 1 de moins. La cible est tirée au hasard. |
 
+### Les reliques
+
+Un objet qu'un joueur garde toute la partie et qui agit tout seul. Tout le monde voit qui porte quoi. Il y en a 32 : 12 ordinaires et 5 insignes pour tous, 2 ordinaires et 1 insigne par classe, et 3 **louches** qui servent mieux le possédé que la table. Elles ne viennent que des événements votés.
+
+- **Le coffre** (Le Reliquaire, L'Arc) : une relique par joueur. Chacun dit laquelle il veut. Deux joueurs ne prennent pas la même : la courte paille tranche, le perdant prend une de celles qui restent. Une fois sur cinq environ, une relique louche s'y glisse.
+- **L'insigne** (Le Couronnement) : plus forte, pour un seul joueur, à choisir parmi trois.
+- Au combat final, les reliques des héros restent. Celles du joueur qui tient Melchisédech lui donnent 3 % de PV chacune.
+
+| Identifiant | Nom | Pour qui | Genre | Effet | Dessin |
+|---|---|---|---|---|---|
+| dent_de_lait | La Dent de Lait | tous | ordinaire | Au début de chaque combat : 8 Armure. | Une minuscule dent d'ange dans un écrin beaucoup trop grand. |
+| auriculaire | L'Auriculaire Béni | tous | ordinaire | Au premier tour de chaque combat : pioche 2 cartes de plus. | Un petit doigt dressé sous une cloche de verre ; il pointe toujours vers la sortie. |
+| plume_tombee | La Plume Tombée | tous | ordinaire | Au premier tour de chaque combat : +1 énergie. | Une plume blanche, longue comme un bras, pliée en quatre dans une poche. |
+| fiole_larmes | La Fiole de Larmes | tous | ordinaire | Après chaque combat gagné : récupère 6 PV de plus. | Une fiole bouchée à la cire ; dedans, une seule larme, énorme. |
+| rotule | La Rotule du Portier | tous | ordinaire | +8 PV max. | Une rotule polie comme une boule d'escalier, avec une étiquette de consigne. |
+| ongle_incarne | L'Ongle Incarné | tous | ordinaire | Au début de chaque combat : pose 1 de ton Présage sur chaque ennemi. | Un ongle doré planté dans un coussin de velours, comme une épingle. |
+| tronc | Le Tronc des Pauvres | tous | ordinaire | Après chaque combat gagné : 12 pièces de plus. | Un tronc d'église arraché du mur, encore avec ses vis ; il tinte quand on marche. |
+| oeil_de_verre | L'Œil de Verre | tous | ordinaire | Tes écrans de souvenirs proposent une carte de plus. | Un œil de verre qui regarde ailleurs que là où on le pose. |
+| chapelet | Le Chapelet Sans Fin | tous | ordinaire | Tous les 3 tours : +1 énergie. | Un chapelet dont on ne trouve pas le bout ; il fait trois fois le tour du cou. |
+| vertebre | La Vertèbre de Secours | tous | ordinaire | Au début de ton tour, si tu es à la moitié de tes PV ou moins : 6 Armure. | Une vertèbre accrochée derrière une vitre, avec un petit marteau. |
+| calice | Le Calice Ébréché | tous | ordinaire | Quand la table déclenche un Grand Arcane : chaque héros gagne 8 Armure. | Un calice ébréché d'un côté ; quatre pailles dedans. |
+| clochette | La Clochette du Bedeau | tous | ordinaire | Au début de chaque combat : le héros le plus blessé gagne 10 Armure. | Une clochette sans battant ; elle sonne quand même quand quelqu'un a mal. |
+| suaire | Le Suaire à Carreaux | tous | insigne | +1 énergie à chaque tour. Tu pioches 1 carte de moins à chaque tour. | Un grand drap à carreaux de nappe, avec la marque d'un visage qui sourit. |
+| tibia | Le Tibia de Saint Personne | tous | insigne | Au début de chaque combat : +2 Force. | Un tibia dans une châsse dorée ; la plaque du nom a été grattée. |
+| aureole_cabossee | L'Auréole Cabossée | tous | insigne | À chaque combat, la première carte que tu joues est jouée deux fois. | Une auréole tordue, redressée à la main, qui ne tient plus qu'avec du fil de fer. |
+| coeur_en_bocal | Le Cœur en Bocal | tous | insigne | +15 PV max. Après chaque combat gagné : récupère 4 PV de plus. | Un bocal à cornichons ; dedans un cœur bat lentement, étiquette « ne pas secouer ». |
+| langue_de_feu | La Langue de Feu | tous | insigne | Quand la table déclenche un Grand Arcane : chaque héros gagne 1 énergie. | Une petite flamme qui flotte au-dessus d'un bougeoir vide et tire la langue. |
+| pierre_a_aiguiser | La Pierre à Aiguiser | Le Crapaud | ordinaire | Au début de chaque combat : Forge 3 (L'Épée arrive dans ta main). | Une pierre à aiguiser usée en creux, posée sur un nénuphar. |
+| coquille | La Coquille d'Œuf | Le Crapaud | ordinaire | Au début de chaque tour : 3 Armure. | Une demi-coquille d'œuf portée en casque, fendue et recollée. |
+| mouche_du_coche | La Mouche du Coche | Le Crapaud | insigne | Chaque fois qu'une de tes cartes te donne de l'Armure : 3 dégâts à un ennemi au hasard. | Une grosse mouche attachée par un fil à une roue de chariot ; c'est elle qui tire. |
+| eteignoir | L'Éteignoir | Le Hibou | ordinaire | Au début de chaque combat : allume un cierge blanc. | Un éteignoir de sacristie au bout d'une longue perche, coiffé comme un chapeau pointu. |
+| bougeoir | Le Bougeoir de Chevet | Le Hibou | ordinaire | À la fin de ton tour : 1 Armure par carte encore dans ta main. | Un bougeoir à anse avec un livre ouvert posé dessus, page cornée. |
+| veilleuse | La Veilleuse | Le Hibou | insigne | Un emplacement de cierge en plus. Au début de chaque combat : allume un cierge noir. | Une veilleuse d'enfant en forme de lune ; elle éclaire en noir. |
+| de_pipe | Le Dé Pipé | Le Rat | ordinaire | Au début de chaque combat : 2 Babioles dans ta main. | Un dé qui n'a que des six, et un sept. |
+| patte_de_lapin | La Patte de Lapin | Le Rat | ordinaire | Tes Babioles font 2 dégâts de plus. | Une patte de lapin au bout d'une chaînette ; le lapin, vexé, est encore au bout de la patte. |
+| couronne_en_carton | La Couronne en Carton | Le Rat | insigne | Au début de chaque tour : 1 Babiole de plus. | Une couronne découpée dans une boîte à gâteaux, tenue par un trombone. |
+| allumette_mouillee | L'Allumette Mouillée | Le Serpent | ordinaire | Au début de chaque combat : 2 Brûlures sur chaque ennemi. | Une allumette trempée qui brûle quand même, d'une flamme verte. |
+| vieille_peau | La Vieille Peau | Le Serpent | ordinaire | Chaque carte que tu Mues te donne 2 Armure. | Une mue de serpent pliée comme une chemise, avec un cintre. |
+| oeuf_de_coq | L'Œuf de Coq | Le Serpent | insigne | La première carte que tu Mues à chaque tour te fait piocher 1 carte de plus. | Un œuf rond comme une bille, couvé par un coq très digne. |
+| cloche_felee | La Cloche Fêlée | tous | louche 🕳 | +1 énergie à chaque tour. Au début de chaque combat, un Stigmate est glissé dans la pioche d'un allié au hasard. | Une cloche fendue du haut en bas ; elle sonne faux et quelqu'un d'autre grimace. |
+| part_du_lion | La Part du Lion | tous | louche 🕳 | Après chaque combat gagné : 20 pièces de plus pour toi, 6 de moins pour chaque allié. | Une assiette avec une énorme part de gâteau ; trois miettes dans les assiettes voisines. |
+| oreille_du_mur | L'Oreille du Mur | tous | louche 🕳 | Au premier tour de chaque combat : pioche 1 carte de plus. On dit qu'elle sert mieux encore celui que Melchisédech habite : 1 Voix de plus par combat. | Une oreille en plâtre arrachée à un mur, avec un morceau de papier peint. |
+
+### Les fioles
+
+Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Une fiole sert une seule fois, ne coûte pas d'énergie et ne compte pas comme une carte. On l'utilise pendant son tour, et tout est public : qui porte quoi, qui fait boire quoi à qui.
+
+- Trois usages : **à boire ou à tendre** à un allié (celui qui boit reçoit tous les effets), **à lancer** sur un ange, **à déboucher** (pas de cible).
+- On en trouve après les combats gagnés : 40 chances sur 100 par joueur, 10 de plus après chaque combat sans fiole, 10 de moins après chaque fiole trouvée. Poches pleines : la fiole va à l'allié qui en porte le moins. Le Colporteur en vend (25 pièces, 50 pour une rare).
+- Trois fioles **louches** aident et abîment à la fois (de l'énergie contre un Stigmate, de la Force contre des PV, de l'Armure pour tous contre de la Force aux anges). Un loyal peut s'en servir à bon escient ; le possédé peut « aider » un allié avec. La table voit qui en a servi une.
+- La Force ne change pas les dégâts d'une fiole, et le Hibou en Ombre boit sa fiole comme tout le monde.
+
+| Identifiant | Nom | Usage | Genre | Effet | Dessin |
+|---|---|---|---|---|---|
+| eau_benite | L'Eau Bénite Tiède | à boire ou à tendre | ordinaire | Un héros récupère 14 PV. | Un petit flacon en plastique en forme de sainte, le bouchon est sa couronne ; l'eau est un peu trouble. |
+| sirop_de_cierge | Le Sirop de Cierge | à boire ou à tendre | ordinaire | Un héros gagne 14 Armure. | Un pot de cire fondue encore tiède, avec une mèche qui flotte dedans comme une paille. |
+| vinaigre | Le Vinaigre des Quatre Voleurs | à lancer sur un ange | ordinaire | 18 dégâts à un ennemi. | Une burette de vinaigre de cantine, avec quatre petites têtes dessinées sur l'étiquette. |
+| encens_liquide | L'Encens Liquide | à déboucher | ordinaire | 9 dégâts à tous les ennemis. | Un encensoir bouché avec un bouchon de liège ; de la fumée sort quand même par les trous. |
+| cafe_de_sacristie | Le Café de Sacristie | à boire ou à tendre | ordinaire | Un héros gagne 2 énergie. | Une tasse ébréchée posée sur un missel ; le café est si noir qu'on ne voit pas le fond. |
+| tisane | La Tisane de la Taupe | à boire ou à tendre | ordinaire | Un héros pioche 3 cartes. | Un thermos à carreaux avec une paire de lunettes rondes embuées posée dessus. |
+| huile_de_coude | L'Huile de Coude | à boire ou à tendre | ordinaire | Un héros gagne 2 Force pour ce combat. | Une burette d'huile de mécanicien, avec un coude dessiné sur l'étiquette. |
+| colle_a_hosties | La Colle à Hosties | à lancer sur un ange | ordinaire | Un ennemi est Affaibli pendant 2 tours. | Un pot de colle blanche d'écolier, avec une hostie collée au bout du pinceau. |
+| larmes_de_crocodile | Les Larmes de Crocodile | à déboucher | ordinaire | Tous les ennemis perdent 4 Force ce tour. | Un compte-gouttes rempli de grosses larmes vertes ; un mouchoir brodé autour du goulot. |
+| bouillon | Le Bouillon d'Onze Heures | à lancer sur un ange | ordinaire | Pose 7 Brûlures sur un ennemi. | Une soupière fumante avec une louche ; l'horloge peinte dessus marque onze heures. |
+| eau_de_vie | L'Eau-de-Vie | à boire ou à tendre | rare | Relève un héros tombé à 30 % de ses PV. S'il est debout : il récupère 15 % de ses PV. | Une fiole de pharmacie avec une poire dedans, beaucoup trop grosse pour être passée par le goulot. |
+| fond_de_calice | Le Fond de Calice | à lancer sur un ange | rare | Pose 2 de chacun des quatre Présages sur un ennemi. | Un calice presque vide ; au fond, quatre couleurs qui ne se mélangent pas. |
+| bis_repetita | Le Bis Repetita | à boire ou à tendre | rare | La prochaine carte d'un héros est jouée deux fois. | Deux fioles identiques collées dos à dos, un seul bouchon pour les deux. |
+| liqueur_des_peres | La Liqueur des Pères | à déboucher | rare | Chaque héros gagne 8 Armure et pioche 1 carte. | Une bouteille verte en forme de moine ventru ; quatre dés à coudre en guise de verres. |
+| vin_de_messe | Le Vin de Messe | à boire ou à tendre | louche 🕳 | Un héros gagne 2 énergie et pioche 1 carte. Un Stigmate arrive dans sa main. | Une bouteille sans étiquette, entamée, rebouchée avec un mouchoir ; une trace de lèvres sur le goulot. |
+| philtre_du_lundi | Le Philtre du Lundi | à boire ou à tendre | louche 🕳 | Un héros gagne 3 Force pour ce combat et perd 7 PV. | Un flacon gris avec une étiquette « lundi » ; le liquide ne bouge pas quand on le penche. |
+| eau_du_bain | L'Eau du Bain | à déboucher | louche 🕳 | Chaque héros gagne 10 Armure. Les ennemis gagnent 1 Force pour ce combat. | Une bassine d'eau savonneuse ; un petit canard à auréole flotte dessus. |
+
 ## 14. Toutes les cartes
 
-167 cartes : 16 gestes, 142 souvenirs (34 à 37 par classe), 4 souvenirs interdits, 2 jetons (Babiole, L'Épée) et 3 malédictions. 🤝 = carte d'équipe, 🕳 = carte louche. Tableaux produits par `dotnet run --project Prototype/Sim -- arcanes cartes`.
+176 cartes : 18 gestes, 148 souvenirs (34 à 42 par classe : le Hibou en a le plus, avec ses deux formes), 4 souvenirs interdits, et 6 jetons et malédictions. 🤝 = carte d'équipe, 🕳 = carte louche. Tableaux produits par `dotnet run --project Prototype/Sim -- arcanes cartes`.
 
 ### Le Crapaud : Carapace
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
@@ -424,7 +538,7 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
 | Ventre Dur | 1 | Parade | Commune | 8 Armure. Pioche 1. | 11 Armure. Pioche 1. |
 | Morsure Baveuse | 1 | Attaque | Commune | 7 dégâts. 1 Entaille. | 10 dégâts. 2 Entaille. |
 | Gonflement | 2 | Parade | Commune | 12 Armure. Ce tour, qui te frappe subit 4. | 17 Armure. Ce tour, qui te frappe subit 4. |
-| Provocation 🤝 | 1 | Parade | Commune | 7 Armure. Ce tour, les attaques visant un seul héros te visent, toi. | 10 Armure. Ce tour, les attaques visant un seul héros te visent, toi. |
+| Provocation 🤝 | 1 | Parade | Commune | 8 Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi. | 11 Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi. |
 | Bond | 1 | Attaque | Commune | 4 dégâts, 2 fois. | 6 dégâts, 2 fois. |
 | Peau Offerte 🤝 | 1 | Parade | Commune | Un allié gagne autant d'Armure que tu en as. Mue. | Coûte 1 de moins. |
 | Coup d'Enclume | 1 | Attaque | Commune | 6 dégâts. Forge 3. | 8 dégâts. Forge 4. |
@@ -437,6 +551,7 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
 | Colère Froide | 1 | Pouvoir | Peu commune | +2 Force. | +3 Force. |
 | Gloutonnerie 🕳 | 1 | Attaque | Peu commune | 16 dégâts. Dévore tous les Présages de la cible. | 22 dégâts. Dévore tous les Présages de la cible. |
 | Éclaboussure 🕳 | 1 | Attaque | Peu commune | 11 dégâts à TOUS les ennemis. Chaque allié perd 4 Armure. | 15 dégâts à TOUS les ennemis. Chaque allié perd 4 Armure. |
+| Cuir Épais | 1 | Pouvoir | Peu commune | Tu gardes la moitié de ton Armure d'un tour à l'autre. | Coûte 1 de moins. |
 | Ventre-Fourneau | 1 | Parade | Peu commune | 7 Armure. Forge 4. | 10 Armure. Forge 6. |
 | Main sur la Garde | 0 | Parade | Peu commune | L'Épée revient dans ta main. Forge 2. | L'Épée revient dans ta main. Forge 3. |
 | Pas Pesant | 1 | Pouvoir | Peu commune | Chaque carte à 2 énergie ou plus que tu joues te donne 5 Armure. | Chaque carte à 2 énergie ou plus que tu joues te donne 7 Armure. |
@@ -455,7 +570,7 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
 | Mur Vivant 🤝 | 2 | Pouvoir | Légendaire | Quand une de tes cartes te donne de l'Armure, chaque allié en gagne la moitié. | Coûte 1 de moins. |
 | VII · Le Chariot 🤝 | 3 | Attaque | Mythique | 28 dégâts. Coûte 1 de moins par allié qui a déjà attaqué ce tour. | 39 dégâts. Coûte 1 de moins par allié qui a déjà attaqué ce tour. |
 | L'Épée dans le Nénuphar | 2 | Pouvoir | Mythique | Forge 10. L'Épée ne coûte plus rien. | Coûte 1 de moins. |
-| La Porte | 2 | Parade | Interdit | 30 Armure. Jusqu'à ton prochain tour, toutes les attaques te visent, et tes alliés ne peuvent rien jouer sur toi. Mue. | 42 Armure. Jusqu'à ton prochain tour, toutes les attaques te visent, et tes alliés ne peuvent rien jouer sur toi. Mue. |
+| La Porte | 2 | Parade | Interdit | 30 Armure. Jusqu'à ton prochain tour, tu encaisses tous les coups des anges à la place de tes alliés, et ils ne peuvent rien jouer sur toi. Mue. | 42 Armure. Jusqu'à ton prochain tour, tu encaisses tous les coups des anges à la place de tes alliés, et ils ne peuvent rien jouer sur toi. Mue. |
 | L'Épée | 2 | Attaque | Jeton | Veille. 8 dégâts, plus tout ce que tu as forgé pendant ce combat. | Veille. 11 dégâts, plus tout ce que tu as forgé pendant ce combat. |
 
 ### Le Rat : Babioles
@@ -509,6 +624,8 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
 | Aile Repliée | 1 | Parade | Geste | Un héros (toi ou un autre) gagne 5 Armure. | Un héros (toi ou un autre) gagne 7 Armure. |
 | Confession | 1 | Attaque | Geste | 4 dégâts. 2 Aveux. | 6 dégâts. 3 Aveux. |
 | Bénédiction | 1 | Parade | Geste | Veille. Un héros gagne 8 Armure. | Veille. Un héros gagne 11 Armure. |
+| Éclipse | 1 | Attaque | Geste | 6 dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %. | 8 dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %. |
+| Aube | 1 | Parade | Geste | Passe en Lumière : chaque héros gagne 2 Armure par carte que tu as jouée en Ombre. Puis un héros gagne 6 Armure. | Passe en Lumière : chaque héros gagne 2 Armure par carte que tu as jouée en Ombre. Puis un héros gagne 8 Armure. |
 | Hululement 🤝 | 1 | Parade | Commune | Un allié gagne 4 Force pour ce tour. | Un allié gagne 6 Force pour ce tour. |
 | Plume 🤝 | 1 | Parade | Commune | Un allié pioche 2 cartes. Pioche 1. | Coûte 1 de moins. |
 | Sermon | 1 | Attaque | Commune | 7 dégâts. 2 Aveux. | 10 dégâts. 3 Aveux. |
@@ -520,6 +637,8 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
 | Cierge Rouge | 1 | Parade | Commune | Allume un cierge rouge (4 dégâts à la fin de chaque tour). 4 Armure. | Allume un cierge rouge (4 dégâts à la fin de chaque tour). 6 Armure. |
 | Cierge Blanc | 1 | Parade | Commune | Allume un cierge blanc (3 Armure au plus blessé à la fin de chaque tour). Pioche 1. | Coûte 1 de moins. |
 | Confiance 🤝 | 0 | Parade | Commune | Un allié gagne 1 énergie et pioche 1 carte. Mue. | — |
+| Clair-Obscur | 1 | Parade | Peu commune | Change de forme. Pioche 2. | Coûte 1 de moins. |
+| Ombre Portée | 1 | Attaque | Peu commune | 8 dégâts. En Ombre : frappe une seconde fois. | 11 dégâts. En Ombre : frappe une seconde fois. |
 | Pénitence | 1 | Attaque | Peu commune | 4 dégâts, +3 par Aveu sur la cible. | 6 dégâts, +3 par Aveu sur la cible. |
 | Charité | 1 | Pouvoir | Peu commune | Chaque carte que tu joues sur un allié te donne 3 Armure. | Chaque carte que tu joues sur un allié te donne 4 Armure. |
 | Don 🤝 | 1 | Parade | Peu commune | Un allié gagne 2 énergie. | Coûte 1 de moins. |
@@ -531,6 +650,8 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
 | Mèche Longue | 1 | Pouvoir | Peu commune | +2 Flamme : tous tes cierges sont plus forts. | +3 Flamme : tous tes cierges sont plus forts. |
 | Dernier Mot 🤝 | 1 | Attaque | Peu commune | Veille. 6 dégâts, +6 par allié qui a déjà fini son tour. | Veille. 8 dégâts, +6 par allié qui a déjà fini son tour. |
 | Prendre sur Soi 🤝 | 1 | Parade | Peu commune | Retire toutes les Malédictions de la main d'un allié. Gagne 6 Armure, +5 par carte retirée. | Retire toutes les Malédictions de la main d'un allié. Gagne 8 Armure, +5 par carte retirée. |
+| Pénombre | 1 | Pouvoir | Rare | La première fois que tu changes de forme à chaque tour : +1 énergie et pioche 1. | Coûte 1 de moins. |
+| Office des Ténèbres 🤝 | 2 | Parade | Rare | TOUS les héros gagnent 9 Armure. En Ombre : autant de dégâts, à +50 %, à TOUS les ennemis. | TOUS les héros gagnent 13 Armure. En Ombre : autant de dégâts, à +50 %, à TOUS les ennemis. |
 | Veillée 🤝 | 1 | Parade | Rare | Au prochain tour, TOUS les joueurs piochent 2 cartes de plus. | Coûte 1 de moins. |
 | Ferveur 🤝 | 2 | Parade | Rare | Un allié gagne 3 Force pour tout le combat. Mue. | Coûte 1 de moins. |
 | Extrême-Onction | 2 | Parade | Rare | Relève un héros à terre avec 30 % de ses PV (sinon le soigne de 15 %). Mue. | Coûte 1 de moins. |
@@ -540,6 +661,7 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
 | Veillée aux Chandelles | 1 | Pouvoir | Rare | À la fin de ton tour, si tu gardes au moins 2 cartes en main, tes cierges agissent deux fois. | Coûte 1 de moins. |
 | Silence dans les Rangs 🤝 | 1 | Parade | Rare | Jusqu'au prochain tour, aucune Voix du possédé ne porte. TOUS les héros gagnent 5 Armure. Mue. | Jusqu'au prochain tour, aucune Voix du possédé ne porte. TOUS les héros gagnent 7 Armure. Mue. |
 | Denier du Culte 🤝 | 1 | Parade | Rare | TOUS les héros gagnent 4 Armure, +2 par point de la jauge de Dîme (8 points au plus). | TOUS les héros gagnent 6 Armure, +2 par point de la jauge de Dîme (8 points au plus). |
+| Nuit Blanche | 2 | Pouvoir | Légendaire | En Ombre, tes cartes transformées frappent TOUS les ennemis. | Coûte 1 de moins. |
 | Le Grand Soir | 2 | Parade | Légendaire | Tous tes cierges agissent 3 fois, tout de suite. | Coûte 1 de moins. |
 | Miracle 🤝 | 1 | Parade | Légendaire | TOUS les joueurs gagnent 2 énergie. Mue. | Coûte 1 de moins. |
 | Sanctuaire 🤝 | 2 | Pouvoir | Légendaire | Au début de chaque tour, le héros le plus blessé gagne 7 Armure. | Au début de chaque tour, le héros le plus blessé gagne 10 Armure. |
@@ -609,74 +731,40 @@ Jetons et malédictions : Babiole (ci-dessus), Stigmate (injouable, 2 PV perdus 
 
 ## 15. Le bestiaire et les six chapitres
 
-| Ange | PV (à 4) | Ce qu'il fait |
-|---|---|---|
-| Chérubin Affamé | 115 | Frappe, frappe deux fois, se protège. |
-| Le Clairon | 155 | Frappe tout le monde, frappe fort, se renforce. |
-| Choriste | 85 | Soigne les autres anges un tour sur trois. À tuer d'abord. |
-| Le Greffier | 145 | Un tour sur trois, efface la moitié des Présages. |
-| Voix sans Bouche | 110 | Intentions cachées. Lance les mêmes Voix que le possédé. |
-| L'Ophanim (élite) | 540 | Encombre les pioches de Membres fantômes, se barricade, frappe tout le monde. |
-| Gabriel aux Mille Yeux (boss) | 900 | Six coups différents. Sous 40 % de PV, il s'emballe et efface les Présages. |
-| Melchisédech (boss final) | 1200 | Lance des Voix lui-même. Sous 35 % de PV, il s'emballe. |
+Le bestiaire complet est dans `Docs/BESTIAIRE.md` (fil des monstres) : chaque ange a **une règle écrite sous son nom**, qui change la façon de le combattre, et il y a 30 combats différents sur six chapitres. Toutes leurs attaques frappent toute la table. Quelques règles, pour donner le ton :
 
-| Le Delta | 100 | Un triangle à un œil. Engourdit un héros (1 énergie de moins), frappe, se protège. |
-| Le Pendu (élite) | 560 | Marque de Stigmates, frappe fort, se barricade. |
-| L'Amoureux (élite) | 580 | Frappe deux fois, soigne les anges, engourdit. |
-| La Papesse (élite) | 620 | Efface tous les Présages un tour sur six, encombre les pioches. |
-| La Tablée (élite) | 640 | Intentions cachées. Lance des Voix. |
-| La Lune (boss) | 940 | Intentions cachées : seul le Hibou voit ce qu'elle prépare. |
-| Le Vivant (boss) | 900 | Frappe deux fois, se renforce, frappe tout le monde. |
-| Le Séraphin (boss) | 1000 | Trois petits coups à tous, se soigne, marque de Stigmates. |
-| La Justice (boss) | 940 | Efface les Présages, à moitié puis en entier. Combat long. |
+| Ange | Sa règle |
+|---|---|
+| Chérubin Affamé | Faim : chaque fois qu'il blesse quelqu'un, il gagne 2 Force. Ce qui est paré ne le nourrit pas. |
+| Choriste | Note tenue : s'il n'a pas été frappé du tour, il soigne l'ange le plus blessé. Un seul coup lui coupe le souffle. |
+| L'Ophanim | La roue tourne : la table entière ne peut jouer que 3 cartes par héros debout à chaque tour, tous joueurs confondus. Il faut décider qui joue quoi. |
+| Gabriel aux Mille Yeux | Tant qu'un œil est ouvert, aucun coup ne lui fait plus de 10. Chaque coup ferme un œil ; ils se rouvrent à chaque tour. Les petites cartes d'abord, les grosses ensuite. |
+| Voix sans Bouche | Écho : elle renvoie à son auteur la moitié du plus gros coup reçu dans le tour. Ses intentions sont cachées. |
 
-Les PV et les dégâts baissent quand on est moins de quatre (72 % des PV à trois, 46 % à deux).
-
-**Les six chapitres** (zones du lore, `Docs/LORE_CHAPITRES.md`). Chaque chapitre a trois rencontres normales, un élite et un boss. Les anges d'un chapitre avancé ont plus de PV et frappent plus fort, et le Grand Arcane grandit d'autant.
-
-| Chapitre | Rencontres normales | Élite | Boss | PV | Dégâts |
-|---|---|---|---|---|---|
-| I · L'Échelle | Chérubins Affamés, Clairon, Choristes | L'Ophanim | Gabriel | 85 % | 92 % |
-| II · Le Firmament | Voix sans Bouche, Choristes, Deltas | Le Pendu | La Lune | 104 % | 96 % |
-| III · Le Jardin | Chérubins Affamés, Choristes, Clairon | L'Amoureux | Le Vivant | 124 % | 100 % |
-| IV · La Mer de Verre | Clairon, Choristes, Deltas | La Vigie (quatre Deltas) | Le Séraphin | 142 % | 103 % |
-| V · La Cité | Greffiers, Voix sans Bouche, Delta | La Papesse | La Justice | 158 % | 106 % |
-| VI · Salem | Voix sans Bouche, Greffier, Delta | La Tablée | Melchisédech | 172 % | 109 % |
+Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâts de base : `Balance.ChapterHp` {88, 108, 128, 148, 164, 180} et `ChapterDamage` {33, 34, 35, 36, 37, 38} pour les chapitres I à VI. Les dégâts de base sont bas parce que chaque attaque touche les quatre héros. Par-dessus, `FoeHpPercent` 117 et `FoeDamagePercent` 115 durcissent tous les anges.
 
 ## 16. Équilibrage
 
-Chiffres mesurés le 7 décembre après la refonte des cartes. Les nouvelles cartes rendent les héros plus forts : les anges ont été rendus 10 % plus solides et 8 % plus forts (`Balance.FoeHpPercent` 110, `FoeDamagePercent` 108) pour revenir vers une partie sur deux.
+Chiffres mesurés le 8 décembre, après l'armure d'un tour, les anges qui frappent tout le monde, les reliques et les fioles. Le but demandé par Loïc : des combats très durs, que de bons votes aux événements rattrapent.
 
-**Partie courte** (7 combats, 3 passages à l'hôtel, combat final tenu par le possédé), 1000 parties jouées par des robots :
+Parties jouées par des robots, à quatre avec un possédé, un seul tribunal (600 parties par ligne) :
 
-| Table | Parties gagnées par la table |
-|---|---|
-| 4 joueurs, pas de possédé (Melchisédech joué par le jeu) | 88 % |
-| 4 joueurs, un possédé, tribunal à chaque hôtel | 64 % (61 % sur une autre série de 500) |
-| 3 joueurs, pas de possédé | 82 % |
-| 2 joueurs, pas de possédé | 60 % |
+| Situation | Partie courte | Six chapitres |
+|---|---|---|
+| La table ne gagne rien aux événements | 28 % | 22 % |
+| Votes moyens (les loyaux votent bien 2 fois sur 3, le possédé gâche 6 fois sur 10 quand il peut) | 45 % | 46 % |
 
-Avec un possédé, la table arrive au combat final 85 fois sur 100 et le gagne 75 fois sur 100. La cible est une partie sur deux pour chaque camp : en dessous, la table se décourage ; au-dessus, le possédé n'a plus de raison d'y croire. Un combat normal dure 4 à 5 tours, l'élite 8, Gabriel 10, le combat final 8.
+La cible reste une partie sur deux pour chaque camp : en dessous, la table se décourage ; au-dessus, le possédé n'a plus de raison d'y croire. Sans les événements, la table perd trois fois sur quatre : ce sont bien eux qui portent la partie.
 
-**Partie complète** (six chapitres ; par chapitre : deux combats, un repos, l'élite, le Carole Hotel avec tribunal, le boss), 300 parties :
-
-| Table | Parties gagnées par la table |
-|---|---|
-| 4 joueurs, pas de possédé | 89 % |
-| 4 joueurs, un possédé | 51 % (combat final gagné 75 fois sur 100) |
-
-Ces chiffres dépendent du nombre de repos. Si la carte du chapitre change, il faut re-régler les tables `ChapterHp` et `ChapterDamage`.
-
-**Avec le Fez** (les robots coiffent le possédé une fois sur deux) : 63 parties courtes sur 100 et 49 parties complètes sur 100. L'événement ne déplace presque plus l'équilibre d'ensemble ; il déplace le combat final d'un camp vers l'autre selon la tête coiffée.
-
-La partie courte penche un peu trop vers la table (64 %). Le bestiaire est en cours de refonte dans un autre fil : le réglage fin se fera sur les nouveaux anges.
+Réglages : `Balance.FoeHpPercent` 117, `FoeDamagePercent` 115, `ChapterHp` {100, 88, 108, 128, 148, 164, 180}, `ChapterDamage` {100, 33, 34, 35, 36, 37, 38}, `FinalHp` 600, `FinalLongHpPercent` 112. Les combats ne donnent **aucune** relique : si on en remet après les élites ou les boss, la table gagne 8 à 9 parties sur 10. Les fioles seules avaient fait monter la table à 59 % et 68 % ; les anges ont été durcis pour revenir vers une partie sur deux.
 
 Ce qui reste à régler :
-- Les possédés se valent à peu près, grâce à un réglage : au combat final, la table joue sans la classe du possédé, et sans le Rat il lui manque son meilleur frappeur. Melchisédech a donc 26 % de PV en moins quand c'est le Rat qui le tient, et 5 % de plus quand c'est le Serpent (`FinalHostHpPercent`). Possédé fixe et jamais démasqué, la table gagne le combat final : Crapaud 56 %, Rat 50 %, Hibou 55 %, Serpent 53 %.
-- Les robots votent mal au tribunal (un tiers de condamnations d'innocents dans la partie longue). Des joueurs feront mieux, ce qui aidera la table.
-- Dans les derniers chapitres, les combats normaux restent courts (4 tours) : le Grand Arcane y éclate une fois sur quatre.
+- Chez les robots, l'écart entre une table qui vote parfaitement et un possédé qui gâche tout reste trop faible (moins de 10 points). Des joueurs feront un écart plus grand ; à mesurer sur de vraies parties.
+- Le réglage des dégâts a des marches d'escalier : à ces petits chiffres, un point de `FoeDamagePercent` peut changer l'arrondi de beaucoup d'attaques d'un coup (114 → 115 a déplacé la partie courte de 17 points). Régler la partie courte avec `HP` et `DMG`, la partie longue avec `CHHP`, `CHDMG` et `FHP`.
+- Les possédés se valent à peu près grâce à `FinalHostHpPercent` (Melchisédech a moins de PV quand c'est le Rat qui le tient, car la table joue alors sans son meilleur frappeur).
+- Partie à deux joueurs : trop dure.
 
-Pour relancer : `dotnet run --project Prototype/Sim -- arcanes tout 1000` (partie courte) ou `arcanes chapitres 500` (partie complète). Variables : `BUY` (sceaux, anges, mix, rien) pour la stratégie d'achat du possédé, `CHHP` et `CHDMG` pour la difficulté des chapitres, `FHP` et `FDMG` pour le combat final, `HOST` (quatre valeurs : crapaud, rat, hibou, serpent) pour les PV de Melchisédech selon la classe de son hôte.
+Pour relancer : `dotnet run -c Release --project Prototype/Sim -- arcanes vite 600` (une ligne par format), `arcanes tout 1000` (partie courte, détaillée), `arcanes chapitres 500` (partie complète). Variables : `HP`, `DMG`, `CHHP`, `CHDMG`, `FHP`, `FDMG`, `FINHP` pour la difficulté ; `EVENTS=0` retire les événements ; `SKILL` (65) et `SABOT` (60) règlent la qualité des votes des loyaux et du possédé ; `TRIBUNAUX=tous` remet un tribunal à chaque hôtel ; `RELIQUES=elite|boss|tout` remet des reliques après les combats ; `FIOLES` (emplacements) et `FIOLEP` (chance de trouver une fiole) ; `BUY` pour la stratégie d'achat du possédé ; `HOST` pour les PV de Melchisédech selon la classe de son hôte. Tableaux pour ce document : `arcanes cartes`, `arcanes reliques`, `arcanes fioles` ; export pour la démo du navigateur : `arcanes json`.
 
 ## 17. Pour brancher le jeu (fil Unity)
 
@@ -696,3 +784,12 @@ Pour relancer : `dotnet run --project Prototype/Sim -- arcanes tout 1000` (parti
 - Nouvelles clés d'effet : `forge`, `rappel`, `bis`, `copie`, `copie_fin`, `passe`, `trophee`, `cierge_rouge`, `cierge_blanc`, `cierge_noir`, `souffle_rouge`, `souffle_blanc`, `souffle_noir`, `flamme`, `silence_rangs`, `ouroboros`, `doigts`.
 - `ArcanaCard.Scene` : pour chaque nouvelle carte, ce que fait le héros sur l'illustration.
 - Partage du code avec le fil des monstres : `ArcanaBestiary.cs`, `ArcanaTraits.cs` et le tour des anges sont à lui ; les cartes, `ArcanaPlans.cs` et les robots sont au fil du combat.
+- **Ajouts du 7 au soir et du 8 décembre** (détail, textes et tableaux à dessiner dans `/mnt/project-files/combat/RELIQUES_ET_EVENEMENTS.md`) :
+  - Garde : `HeroView.GuardedBy` (qui encaisse à la place de ce héros, −1 sinon).
+  - Hibou : `HeroView.Shadow`, `ShadowPlays` ; `CardView.ShadowText` (ce que la carte fait à la place en Ombre, null sinon) ; clés d'effet `forme_ombre`, `forme_lumiere`, `ombre`.
+  - Anges : `FoeView.RuleName`, `Rule`, `RuleState` (la règle écrite sous le nom, et son état ce tour).
+  - Reliques : `Catalog.Relics`, `HeroLoadout.Relics`, `HeroView.Relics` (publiques) ; `run.OpenChest()`, `run.ResolveChest(souhaits)`, `run.InsigneOffers(joueur)`, `run.GiveRelic(joueur, id)`.
+  - Fioles : `Catalog.Fioles`, `HeroLoadout.Fioles`, `HeroView.Fioles` (publiques) ; `k.CanUseFiole` et `k.UseFiole(héros, emplacement, cible)` ; `CombatReport.Fioles` (trouvées après le combat) ; `run.AddFiole`, `PassFiole`, `DropFiole`, `FioleStock`, `BuyFiole` ; clés d'effet `fiole` et `fiole_louche` ; `k.LoucheFioleBy` (qui a servi une fiole louche).
+  - Événements : `VoteEvent.Rules` (règle en clair), `BeforeCombat` (Le Pari), `Spoiled` et `vote.SetSpoil` (le possédé désigné gâche), `Tiers` (L'Offrande) ; `EventOutcome.Chest`, `InsigneFor`, `CardTier`, `Wagered`, `Kept`, `Spoiled` (publics), `Whisper` et `WhisperTo` (pour un seul joueur), `SpoiledBy` (privé, pour le fil des indices : ne jamais l'afficher).
+  - Journal : `ArcanaCombat.Tidy` contracte « de Le » en « du » et « à Le » en « au » dans toutes les phrases émises.
+- Démo du navigateur (`Docs/demo`) : elle joue une partie courte avec toutes ces règles. Pour la reconstruire : `dotnet run -c Release --project Prototype/Sim -- arcanes json > /tmp/arcana.json`, puis `python3 Docs/demo/build.py /tmp/arcana.json`.

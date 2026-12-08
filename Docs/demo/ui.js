@@ -1,13 +1,14 @@
 const $ = s => document.querySelector(s), el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.innerHTML = h; return e; };
 const sleep = ms => new Promise(r => setTimeout(r, ms / G.speed));
 const CLASSES = ['crapaud', 'rat', 'hibou', 'serpent'], ORDER = ['hibou', 'crapaud', 'serpent', 'rat'];
-const ROLE = { crapaud: 'Carapace · Entaille', rat: 'Babioles · Gage', hibou: 'Veille · Aveu', serpent: 'Mue · Brûlure' };
-const STAGES = [{ enc: 'marge', label: 'I · Le Parvis' }, { trial: 'consigne', label: 'Sur le chemin : La Consigne' }, { event: 'balance', label: 'Sur le chemin : La Balance' }, { enc: 'choeur', label: 'II · Le Chœur' }, { hotel: true, label: 'Le Carole Hotel' }, { event: 'garde', label: 'Sur le chemin : Le Tour de Garde' }, { enc: 'pendu', label: 'III · L\'Ophanim (élite)' }, { trial: 'question', label: 'Sur le chemin : La Question de la Taupe' }, { event: 'arc', label: 'Sur le chemin : L\'Arc' }, { enc: 'lune', ease: 25, forbidden: true, label: 'IV · Gabriel (boss)' }, { hotel: true, last: true, label: 'Le Carole Hotel, dernière nuit' }, { event: 'fez', label: 'Sur le chemin : Le Fez' }, { final: true, label: 'V · La Salle du Trône' }];
+const ROLE = { crapaud: 'Carapace · Entaille', rat: 'Babioles · Gage', hibou: 'Lumière et Ombre · Aveu', serpent: 'Mue · Brûlure' };
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'), short = n => n.replace(/^(L[ea]s? |L\')/, '');
+const STAGES = [{ enc: 'marge', label: 'I · Le Parvis' }, { trial: 'consigne', label: 'Sur le chemin : La Consigne' }, { event: 'reliquaire', label: 'Sur le chemin : Le Reliquaire' }, { enc: 'choeur', label: 'II · Le Chœur' }, { hotel: true, tribunal: true, label: 'Le Carole Hotel : le tribunal' }, { event: 'pari', label: 'Devant la porte : Le Pari' }, { enc: 'pendu', label: 'III · L\'Ophanim (élite)' }, { trial: 'question', label: 'Sur le chemin : La Question de la Taupe' }, { event: 'guichet', label: 'Sur le chemin : Le Guichet' }, { enc: 'lune', ease: 25, forbidden: true, label: 'IV · Gabriel (boss)' }, { event: 'offrande', label: 'Sur le chemin : L\'Offrande' }, { hotel: true, last: true, label: 'Le Carole Hotel, dernière nuit' }, { event: 'fez', label: 'Sur le chemin : Le Fez' }, { final: true, label: 'V · La Salle du Trône' }];
 const KIND = { Attaque: 'Attaque', Parade: 'Parade', Pouvoir: 'Pouvoir', Malediction: 'Malédiction' };
 const RAR = { Depart: 'Geste', Commune: 'Commune', PeuCommune: 'Peu commune', Rare: 'Rare', Legendaire: 'Légendaire', Mythique: 'Mythique', Jeton: 'Jeton', Interdit: 'Souvenir interdit' };
 const CLSCOL = { crapaud: 0, serpent: 1, hibou: 2, rat: 3, accord: 2, '': 1 };
 const ARCHFX = { carapace: 6, entaille: 4, riposte: 4, babioles: 2, enchainement: 2, gage: 2, veille: 9, benediction: 3, aveu: 3, mue: 1, brulure: 1, alambic: 1, accord: 3, louche: 0, base: 0 };
-const G = { speed: 1, me: 0, seat: 0, tseat: -1, boss: false, hide: false, run: null, traitor: -1, stage: 0, c: null, cursor: 0, busy: true, sel: -1, pickFor: -1, voice: null, view: null, focus: null, secrets: [], history: [], frame: 0, party: null, rng: null, susp: [0, 0, 0, 0], clues: [], iAmPossessed: false };
+const G = { speed: 1, me: 0, seat: 0, tseat: -1, boss: false, hide: false, run: null, traitor: -1, stage: 0, c: null, cursor: 0, busy: true, sel: -1, pickFor: -1, voice: null, view: null, focus: null, fiole: -1, loucheFiole: [0, 0, 0, 0], secrets: [], history: [], frame: 0, party: null, rng: null, susp: [0, 0, 0, 0], clues: [], iAmPossessed: false };
 const SVG = [
   '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 1l2.2 13h-4.4zM6 14h12v2.4H6zM10.8 16.4h2.4V22h-2.4z"/></svg>',
   '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M15.5 1.5c2.6.6 4.3 3 3.4 5.3L9.2 21.6c-1 1.5-3.4 1.6-4.8.6s-1.800-3-.8-4.500L13.300 3c.4-.9 1.200-1.500 2.200-1.500zM5 6l3 1-1 3-3-1zM17 14l3 1-1 3-3-1z"/></svg>',
@@ -140,21 +141,24 @@ function recapHtml(c) {
 // ---------- rendu ----------
 function build() {
   const c = G.c, foes = $('#foes'), heroes = $('#heroes'); foes.innerHTML = ''; heroes.innerHTML = '';
-  for (const f of c.foes) {
-    const d = el('div', 'foe' + (f.def.unstoppable ? ' boss' : '')); d.dataset.id = f.id;
-    d.innerHTML = '<div class="intent"></div><div class="frame"><canvas width="240" height="197" data-foe="' + f.def.id + '" data-seed="' + (f.id * 3.7) + '"></canvas><div class="name">' + f.name + '</div></div><div class="bar"><u></u><i></i><b></b></div><div class="wheel">' + [0, 1, 2, 3].map(i => '<div class="q s' + i + '" title="' + SUIT_NAME[i] + ' : seuil ' + B.arcaneThreshold[i] + '">' + SVG[i] + '<span>0</span></div>').join('') + '</div><div class="tags"></div>';
-    d.onclick = () => clickUnit(f.id); foes.append(d);
-  }
+  for (const f of c.foes) foeDom(f);
   for (const h of c.heroes) {
     const d = el('div', 'hero' + (h.id === G.seat ? ' me' : '')); d.dataset.id = h.id;
-    d.innerHTML = '<div class="port"><canvas width="92" height="92" data-hero="' + h.cls.id + '"></canvas><div class="who"><b>' + h.name + (h.id === G.seat ? ' (toi)' : '') + '</b><small>' + ROLE[h.cls.id] + '</small><small class="piles"></small></div></div><div class="bar"><i></i><b></b></div><div class="st"></div>';
+    d.innerHTML = '<div class="port"><canvas width="92" height="92" data-hero="' + h.cls.id + '"></canvas><div class="who"><b>' + h.name + (h.id === G.seat ? ' (toi)' : '') + '</b><small>' + ROLE[h.cls.id] + '</small><small class="piles"></small></div></div><div class="bar"><i></i><b></b></div><div class="st"></div><div class="rel"></div>';
     d.onclick = () => clickUnit(h.id); heroes.append(d);
   }
   $('#stageLabel').textContent = STAGES[G.stage].label;
+  if (G.run && G.party && c.round <= 1) { const seen = new Set(); for (const f of c.foes) if (f.def.ruleName && !seen.has(f.def.id)) { seen.add(f.def.id); logLine(f.def.name + ' · ' + f.def.ruleName + ' : ' + f.def.rule, 'ru'); } }
   G.view = c.snap(); render();
 }
+function foeDom(f) {
+  if (document.querySelector('[data-id="' + f.id + '"]')) return; const d = el('div', 'foe' + (f.def.unstoppable ? ' boss' : '')); d.dataset.id = f.id;
+  d.innerHTML = '<div class="intent"></div><div class="frame"><canvas width="240" height="197" data-foe="' + f.def.id + '" data-seed="' + (f.id * 3.7) + '"></canvas><div class="name">' + f.name + '</div></div><div class="bar"><u></u><i></i><b></b></div><div class="wheel">' + [0, 1, 2, 3].map(i => '<div class="q s' + i + '" title="' + SUIT_NAME[i] + ' : seuil ' + B.arcaneThreshold[i] + '">' + SVG[i] + '<span>0</span></div>').join('') + '</div>' + (f.def.ruleName ? '<div class="rule" title="' + esc(f.def.rule) + '"><b>' + f.def.ruleName + '</b><span></span></div>' : '') + '<div class="tags"></div>';
+  d.onclick = () => clickUnit(f.id); $('#foes').append(d);
+}
+function myFiole() { return G.fiole >= 0 && G.seat >= 0 ? G.c.heroes[G.seat].fioles[G.fiole] : null; }
 function myCard() { return G.sel >= 0 && G.seat >= 0 ? G.c.heroes[G.seat].hand[G.sel] : null; }
-function targeting() { if (G.busy) return null; if (G.boss) return G.sel >= 0 ? 'Hero' : null; if (G.voice) return VOICES[G.voice].foe ? 'Enemy' : 'Hero'; const c = myCard(); return c ? c.def.aim : null; }
+function targeting() { if (G.busy) return null; if (G.boss) return G.sel >= 0 ? 'Hero' : null; if (myFiole()) return myFiole().aim === 'Enemy' ? 'Enemy' : 'Hero'; if (G.voice) return VOICES[G.voice].foe ? 'Enemy' : 'Hero'; const c = myCard(); return c ? c.def.aim : null; }
 function render() {
   const v = G.view, c = G.c; if (!v) return; const tg = targeting(), team = c.teamSuits();
   v.f.forEach((s, i) => {
@@ -165,6 +169,7 @@ function render() {
     else { it.textContent = info ? (sees ? (info.hidden ? '👁 ' : '') + info.text : '? ? ?') : ''; it.className = 'intent' + (info && info.dmg && sees ? ' dmg' : '') + (s.stunned ? ' stun' : '') + (info && sees && info.target === G.seat ? ' onme' : ''); }
     d.querySelectorAll('.q').forEach((q, k) => { const old = +q.dataset.v || 0; q.dataset.v = s.marks[k]; q.lastChild.textContent = s.marks[k] + '/' + B.arcaneThreshold[k]; q.classList.toggle('on', s.marks[k] >= B.arcaneThreshold[k]); q.classList.toggle('some', s.marks[k] > 0); q.classList.toggle('off', !team.includes(k)); if (s.marks[k] > old) { q.classList.remove('pulse'); void q.offsetWidth; q.classList.add('pulse'); } });
     d.querySelector('.wheel').classList.toggle('aligned', team.filter(k => s.marks[k] >= B.arcaneThreshold[k]).length >= team.length - 1 && s.hp > 0);
+    const ru = d.querySelector('.rule span'); if (ru) ru.textContent = s.rule ? ' · ' + s.rule : '';
     d.querySelector('.tags').textContent = [s.stunned ? 'sonné' : '', s.weak ? 'affaibli ' + s.weak : '', s.force ? 'force +' + s.force : '', s.sap ? 'sapé −' + s.sap : '', s.exposed ? 'tenu : dégâts ×2' : '', s.relay ? 'relais prêt' : '', s.plays && v.boss.throne ? 'les roues tournent' : '', s.plays && v.boss.shields ? 'Sceau du Silence' : ''].filter(Boolean).join(' · ');
     d.classList.toggle('targetable', tg === 'Enemy' && s.hp > 0);
   });
@@ -172,8 +177,10 @@ function render() {
     const h = c.heroes[i], d = document.querySelector('[data-id="' + s.id + '"]'); if (!d) return;
     d.classList.toggle('down', s.hp <= 0); d.classList.toggle('ended', s.ended && s.hp > 0); d.querySelector('.bar i').style.width = 100 * s.hp / h.maxHp + '%'; d.querySelector('.bar b').textContent = s.hp + ' / ' + h.maxHp;
     d.querySelector('.piles').textContent = '⚡' + s.energy + ' · main ' + s.hand.length + ' · pioche ' + s.draw + ' · mue ' + s.ex;
-    d.querySelector('.st').textContent = [s.armor ? 'armure ' + s.armor : '', s.force ? 'force +' + s.force : '', s.thorns ? 'piquants ' + s.thorns : '', s.taunt ? 'provoque' : '', s.burnOnHit ? 'décoction' : '', s.forge ? 'épée ' + (B.swordDamage + s.forge) : '', s.candles && s.candles.length ? 'cierges ' + s.candles.map(q => CANDLE[q.kind] + (q.kind === 2 ? ' ' + q.charge : '')).join(', ') + (s.flame ? ' (flamme +' + s.flame + ')' : '') : '', s.powers.length ? s.powers.length + ' pouvoir' + (s.powers.length > 1 ? 's' : '') : ''].filter(Boolean).join(' · ');
-    d.classList.toggle('targetable', (tg === 'Hero' || tg === 'Ally' || (tg === 'Other' && s.id !== G.seat)) && (s.hp > 0 || (myCard() && myCard().def.fx.some(e => e.op === 'Revive'))));
+    d.classList.toggle('shadow', !!s.shadow);
+    d.querySelector('.rel').innerHTML = s.relics.map(id => { const r = DATA.relics[id]; return '<span class="relic' + (r.louche ? ' louche' : '') + (r.insigne ? ' ins' : '') + '" title="' + esc(r.name + ' : ' + r.text) + '">' + short(r.name) + '</span>'; }).join('') + (s.fioles.length ? '<span class="flk" title="' + esc(s.fioles.map(id => DATA.fioles[id].name + ' : ' + DATA.fioles[id].text).join('\n')) + '">fioles ×' + s.fioles.length + '</span>' : '');
+    d.querySelector('.st').textContent = [h.cls.id === 'hibou' ? (s.shadow ? 'OMBRE' + (s.shadowPlays ? ' (' + s.shadowPlays + ')' : '') : 'lumière') : '', s.guardedBy >= 0 && c.heroes[s.guardedBy] ? 'couvert par ' + short(c.heroes[s.guardedBy].name) : '', s.armor ? 'armure ' + s.armor : '', s.force ? 'force +' + s.force : '', s.thorns ? 'piquants ' + s.thorns : '', s.taunt ? 'couvre tout le monde' : '', s.burnOnHit ? 'décoction' : '', s.forge ? 'épée ' + (B.swordDamage + s.forge) : '', s.candles && s.candles.length ? 'cierges ' + s.candles.map(q => CANDLE[q.kind] + (q.kind === 2 ? ' ' + q.charge : '')).join(', ') + (s.flame ? ' (flamme +' + s.flame + ')' : '') : '', s.powers.length ? s.powers.length + ' pouvoir' + (s.powers.length > 1 ? 's' : '') : ''].filter(Boolean).join(' · ');
+    d.classList.toggle('targetable', (tg === 'Hero' || tg === 'Ally' || (tg === 'Other' && s.id !== G.seat)) && (s.hp > 0 || (myFiole() ? myFiole().fx.some(e => e.op === 'Revive') : (myCard() && myCard().def.fx.some(e => e.op === 'Revive')))));
   });
   renderHand(); renderDime();
 }
@@ -186,7 +193,7 @@ function renderDime() {
   e.title = 'La jauge de la Dîme, visible de tous : ce que le possédé a gagné depuis le début (1 par combat sans être démasqué, 1 de plus quand il réussit son objectif secret, 2 quand un innocent est condamné). Elle recule d\'un cran quand il est démasqué.';
 }
 function renderBossHand() {
-  const v = G.view.boss, hand = $('#hand'); hand.innerHTML = ''; const live = !G.busy && v.announcing; hand.classList.toggle('many', v.hand.length > 6);
+  const v = G.view.boss, hand = $('#hand'); hand.innerHTML = ''; if ($('#fioles')) $('#fioles').style.display = 'none'; const live = !G.busy && v.announcing; hand.classList.toggle('many', v.hand.length > 6);
   v.hand.forEach((hc, i) => {
     const c = hc.c, ok = live && c.cost <= v.energy, kind = c.op === 'Attack' || c.op === 'AttackAll' ? 'Attaque' : c.op === 'Armor' || c.op === 'HealAllies' ? 'Parade' : 'Pouvoir';
     const d = el('div', 'card bosscard k' + kind + (ok ? ' ready' : ' cool') + (G.sel === i ? ' sel' : '')); d.tabIndex = 0; d.dataset.slot = i;
@@ -204,18 +211,19 @@ function renderHand() {
   const live = !G.busy; hand.classList.toggle('many', v.hand.length > 6);
   v.hand.forEach((hc, i) => {
     const d0 = hc.c.def, ok = live && me.hp > 0 && !me.ended && !d0.unplayable && hc.cost <= v.energy && !(d0.needsEmptyDraw && me.draw.length > 0), pickable = live && G.pickFor >= 0 && i !== G.pickFor;
-    const d = el('div', 'card k' + d0.kind + (ok ? ' ready' : '') + (!ok && !pickable ? ' cool' : '') + (G.sel === i || G.pickFor === i ? ' sel' : '') + (d0.kind === 'Malediction' ? ' cursed' : '') + (pickable ? ' graftable' : '') + (d0.rarity === 'Legendaire' ? ' leg' : '') + (d0.rarity === 'Mythique' ? ' myth' : '') + (hc.c.eph ? ' eph' : ''));
-    d.tabIndex = 0; d.dataset.slot = i; d.innerHTML = cardHtml(d0, hc.cost, hc.text, hc.c.up) + (hc.c.kept > 0 && d0.retain ? '<div class="kept">gardée ' + hc.c.kept + ' tour' + (hc.c.kept > 1 ? 's' : '') + '</div>' : '') + (hc.c.eph ? '<div class="kept">copie</div>' : '');
+    const d = el('div', 'card k' + d0.kind + (ok ? ' ready' : '') + (!ok && !pickable ? ' cool' : '') + (G.sel === i || G.pickFor === i ? ' sel' : '') + (d0.kind === 'Malediction' ? ' cursed' : '') + (pickable ? ' graftable' : '') + (d0.rarity === 'Legendaire' ? ' leg' : '') + (d0.rarity === 'Mythique' ? ' myth' : '') + (hc.c.eph ? ' eph' : '') + (G.c.shadowNote(me, hc.c) ? ' omb' : ''));
+    d.tabIndex = 0; d.dataset.slot = i; const om = G.c.shadowNote(me, hc.c); d.innerHTML = cardHtml(d0, hc.cost, om ? hc.text + '<b class="om">' + om + '</b>' : hc.text, hc.c.up) + (hc.c.kept > 0 && d0.retain ? '<div class="kept">gardée ' + hc.c.kept + ' tour' + (hc.c.kept > 1 ? 's' : '') + '</div>' : '') + (hc.c.eph ? '<div class="kept">copie</div>' : '');
     const go = () => clickCard(i); d.onclick = go; d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
     hand.append(d);
   });
   $('#end').disabled = G.busy; $('#end').textContent = G.busy ? '…' : 'Fin du tour';
   $('#energy').innerHTML = '<b>' + v.energy + '</b><span>énergie</span>';
   $('#piles').textContent = 'Pioche ' + v.draw + ' · Défausse ' + v.disc + ' · Mue ' + v.ex;
+  const fb = $('#fioles'); if (fb) { fb.style.display = me.fioles.length ? '' : 'none'; fb.innerHTML = '<b>Tes fioles (' + me.fioles.length + ' / ' + B.fioleSlots + ')</b>'; me.fioles.forEach((f, i) => { const b = el('button', 'fbtn' + (G.fiole === i ? ' on' : '') + (f.louche ? ' louche' : ''), short(f.name)); b.title = f.text + (f.aim === 'Enemy' ? ' (à lancer sur un ange)' : f.aim === 'Ally' ? ' (à boire, ou à tendre à un allié)' : '') + ' Gratuite, une seule fois.'; b.disabled = G.busy || me.hp <= 0 || me.ended; b.onclick = () => clickFiole(i); fb.append(b); }); }
   const vb = $('#voices'), poss = G.iAmPossessed && !G.c.boss; vb.style.display = poss ? '' : 'none';
   if (poss) { vb.innerHTML = '<b>Tes Voix (' + v.voices + ')</b>'; for (const k in VOICES) { const b = el('button', 'vbtn' + (G.voice === k ? ' on' : ''), VOICES[k].name); b.title = VOICES[k].text; b.disabled = G.busy || v.voices <= 0; b.onclick = () => { G.voice = G.voice === k ? null : k; G.sel = -1; G.pickFor = -1; hint(); render(); }; vb.append(b); } const o = G.run && G.run.objective; if (o) vb.append(el('small', 'obj', '<b>Objectif secret : ' + o.name + '.</b> ' + o.text + ' Réussi : 1 Dîme de plus.')); }
 }
-function hint(t) { $('#hintLine').textContent = t || (G.boss ? (G.sel >= 0 ? 'Clique le héros visé.' : 'Tu tiens Melchisédech. Pose tes cartes : la table les voit, puis joue, puis elles s\'appliquent. Clique « J\'ai parlé » quand tu as fini.') : G.voice ? 'Voix « ' + VOICES[G.voice].name + ' » : clique ' + (VOICES[G.voice].foe ? 'un ange.' : 'un héros.') + ' Personne ne saura que c\'est toi.' : G.pickFor >= 0 ? 'Clique la carte de ta main ' + pickVerb(G.c.heroes[G.seat].hand[G.pickFor]) + '.' : G.sel >= 0 ? 'Clique la cible.' : HINT); }
+function hint(t) { $('#hintLine').textContent = t || (myFiole() ? 'Fiole « ' + short(myFiole().name) + ' » : clique ' + (myFiole().aim === 'Enemy' ? 'un ange.' : 'un héros (toi compris).') : G.boss ? (G.sel >= 0 ? 'Clique le héros visé.' : 'Tu tiens Melchisédech. Pose tes cartes : la table les voit, puis joue, puis elles s\'appliquent. Clique « J\'ai parlé » quand tu as fini.') : G.voice ? 'Voix « ' + VOICES[G.voice].name + ' » : clique ' + (VOICES[G.voice].foe ? 'un ange.' : 'un héros.') + ' Personne ne saura que c\'est toi.' : G.pickFor >= 0 ? 'Clique la carte de ta main ' + pickVerb(G.c.heroes[G.seat].hand[G.pickFor]) + '.' : G.sel >= 0 ? 'Clique la cible.' : HINT); }
 function logLine(txt, cls) { const l = $('#log'), p = el('p', cls); p.textContent = txt; l.append(p); l.scrollTop = l.scrollHeight; }
 
 // ---------- lecture animée des événements ----------
@@ -235,15 +243,15 @@ async function flush() {
         if (hero) { shake(e.amount >= 18); logLine(e.text); } else if (e.amount >= 25) shake(false); if (e.vfx === 'burn_tick' || e.vfx === 'verrues' || e.vfx === 'grand_arcane_echo') logLine(e.text); wait = hero ? 360 : e.vfx === 'babiole' ? 110 : 190; break; }
       case 'MarkApplied': spawn([4, 1, 3, 2][e.suit], x, y, .7); SFX.mark(e.suit); wait = 120; break;
       case 'ArmorGained': SFX.armor(); spawn(6, x, y, tgt.hero ? 1 : 1.3); floatTxt(e.target, '+' + e.amount, 'arm'); if (!tgt.hero) logLine(e.text); wait = 90; break;
-      case 'Healed': SFX.heal(); spawn(3, x, y); floatTxt(e.target, '+' + e.amount, 'heal'); if (!tgt.hero) logLine(e.text, 'sh'); wait = 150; break;
+      case 'Healed': SFX.heal(); spawn(3, x, y); floatTxt(e.target, '+' + e.amount, 'heal'); if (!tgt.hero) { logLine(e.text, 'sh'); if (e.vfx === 'note_tenue') banner(e.actor, 'Note tenue', 'sh'); } wait = e.vfx === 'note_tenue' ? 420 : 150; break;
       case 'Stunned': spawn(8, x, y, 1.4); banner(e.target, 'Sonné'); logLine(e.text); wait = 420; break;
-      case 'Weakened': if (e.vfx === 'langue') { spawn(4, x, y, 1.5); banner(e.target, 'Tenu : dégâts ×2', 're'); logLine(e.text, 'ac'); wait = 420; } else { spawn(8, x, y, .8); wait = 150; } break;
+      case 'Weakened': if (e.vfx === 'oeil_ferme') { spawn(8, x, y, .9); floatTxt(e.target, e.amount > 0 ? 'œil fermé' : 'plus un œil', 'credit'); if (e.amount === 0) { banner(e.target, 'Tous ses yeux sont fermés', 're'); logLine(e.text, 'ac'); } wait = 160; } else if (e.vfx === 'langue') { spawn(4, x, y, 1.5); banner(e.target, 'Tenu : dégâts ×2', 're'); logLine(e.text, 'ac'); wait = 420; } else { spawn(8, x, y, .8); wait = 150; } break;
       case 'Taunting': spawn(6, x, y, 1.25); logLine(e.text, 'ac'); wait = 250; break;
-      case 'Buffed': if (e.vfx === 'relais' || e.vfx === 'ruse' || e.vfx === 'decoction' || e.vfx === 'veillee' || e.vfx === 'tapage') { banner(e.target >= 0 ? e.target : -1, e.vfx === 'relais' ? 'Relais !' : e.vfx === 'ruse' ? 'Ruse !' : e.vfx === 'decoction' ? 'Décoction' : e.vfx === 'veillee' ? 'Veillée' : 'Tapage', e.vfx === 'tapage' ? 'sh' : 're'); logLine(e.text, e.vfx === 'tapage' ? 'sh' : 'ac'); wait = 380; } else if (e.vfx === 'forge' || e.vfx === 'bis' || e.vfx === 'trophee' || e.vfx === 'flamme' || e.vfx === 'silence_rangs' || (e.vfx || '').startsWith('cierge_') || (e.vfx || '').startsWith('souffle_')) { spawn(9, x, y, 1.1); if (e.vfx === 'bis' || e.vfx === 'trophee' || e.vfx === 'silence_rangs' || e.vfx.startsWith('souffle_')) banner(e.target >= 0 ? e.target : -1, e.vfx === 'bis' ? 'Bis !' : e.vfx === 'trophee' ? 'Trophée !' : e.vfx === 'silence_rangs' ? 'Silence !' : 'Soufflé', 're'); logLine(e.text, 'ac'); wait = 240; } else if (e.vfx === 'pouvoir') { SFX.power(); spawn(9, x, y, 1.4); logLine(e.text, 'gt'); wait = 300; } else { spawn(9, x, y); if (e.amount) floatTxt(e.target, '+' + e.amount + (e.vfx === 'energie' ? ' ⚡' : e.vfx === 'force' ? ' force' : ''), 'arm'); wait = 180; } break;
+      case 'Buffed': if (e.vfx === 'forme_ombre' || e.vfx === 'forme_lumiere') { const sh = e.vfx === 'forme_ombre'; if (sh) { dark = 1; SFX.voice(); } else { pulse = .9; SFX.power(); } spawn(sh ? 5 : 3, x, y, 1.5); banner(e.target, sh ? 'Ombre' : 'Lumière', sh ? 'sh' : 're'); logLine(e.text, sh ? 'sh' : 'ac'); wait = 480; } else if (e.vfx === 'faim') { spawn(0, x, y, .9); floatTxt(e.target, '+' + e.amount + ' force', 'credit'); logLine(e.text, 'sh'); wait = 260; } else if (e.vfx === 'relais' || e.vfx === 'ruse' || e.vfx === 'decoction' || e.vfx === 'veillee' || e.vfx === 'tapage') { banner(e.target >= 0 ? e.target : -1, e.vfx === 'relais' ? 'Relais !' : e.vfx === 'ruse' ? 'Ruse !' : e.vfx === 'decoction' ? 'Décoction' : e.vfx === 'veillee' ? 'Veillée' : 'Tapage', e.vfx === 'tapage' ? 'sh' : 're'); logLine(e.text, e.vfx === 'tapage' ? 'sh' : 'ac'); wait = 380; } else if (e.vfx === 'forge' || e.vfx === 'bis' || e.vfx === 'trophee' || e.vfx === 'flamme' || e.vfx === 'silence_rangs' || (e.vfx || '').startsWith('cierge_') || (e.vfx || '').startsWith('souffle_')) { spawn(9, x, y, 1.1); if (e.vfx === 'bis' || e.vfx === 'trophee' || e.vfx === 'silence_rangs' || e.vfx.startsWith('souffle_')) banner(e.target >= 0 ? e.target : -1, e.vfx === 'bis' ? 'Bis !' : e.vfx === 'trophee' ? 'Trophée !' : e.vfx === 'silence_rangs' ? 'Silence !' : 'Soufflé', 're'); logLine(e.text, 'ac'); wait = 240; } else if (e.vfx === 'pouvoir') { SFX.power(); spawn(9, x, y, 1.4); logLine(e.text, 'gt'); wait = 300; } else { spawn(9, x, y); if (e.amount) floatTxt(e.target, '+' + e.amount + (e.vfx === 'energie' ? ' ⚡' : e.vfx === 'force' ? ' force' : ''), 'arm'); wait = 180; } break;
       case 'GrandArcane': SFX.arcane(); logLine(e.text, 'ga'); $('#stamp').className = ''; void $('#stamp').offsetWidth; $('#stamp').className = 'on'; spawn(7, x, y, 1); pulse = 1.6; shake(true); await sleep(900); for (let k = 0; k < 4; k++) spawn(k === 0 ? 4 : k, x + (Math.random() - .5) * 120, y + (Math.random() - .5) * 90, 1.6); wait = 700; break;
       case 'Seized': SFX.seize(); spawn(2, x, y, 2.2); banner(e.target, 'Saisi !', 're'); logLine(e.text, 'ga'); pulse = .8; wait = 700; break;
       case 'Voice': case 'Purged': SFX.voice(); dark = 1; spawn(5, x, y, 1.7); banner(e.target, e.vfx === 'sceau_silence' ? 'Grand Arcane étouffé' : e.k === 'Purged' ? 'Tout s\'efface' : 'Une voix…', 'sh'); logLine(e.text, 'sh'); wait = 900; break;
-      case 'Cursed': spawn(5, x, y, 1); logLine(e.text, 'sh'); wait = 350; break;
+      case 'Cursed': spawn(5, x, y, 1); logLine(e.text, 'sh'); if (e.vfx === 'douze_yeux') banner(-1, 'La roue a fait son tour', 'sh'); else if (e.vfx === 'echo') banner(e.actor, 'Écho', 'sh'); wait = e.vfx === 'douze_yeux' ? 700 : 350; break;
       case 'MarksConsumed': spawn(0, x, y, 1.6); banner(e.target, 'Présages dévorés', 'sh'); logLine(e.text, 'sh'); wait = 500; break;
       case 'CardAdded': if (e.vis === 'Private') { if (e.forP === G.seat) { logLine(e.text, 'ac'); wait = 300; } } else if (e.vfx === 'passe') { link(e.actor, e.target); banner(e.target, e.card === 'grelot' ? 'Le Grelot !' : 'Passe-passe', 're'); logLine(e.text, 'ac'); wait = 450; } else if (e.vfx === 'copie' || e.vfx === 'rappel') { logLine(e.text, 'ac'); wait = 200; } break;
       case 'Exhausted': if (e.actor >= 0) { const [hx, hy] = center(e.actor); spawn(1, hx, hy, .5); } wait = 40; break;
@@ -252,6 +260,9 @@ async function flush() {
       case 'Revived': spawn(3, x, y, 2); banner(e.target, 'Relevé !', 're'); logLine(e.text, 'ac'); wait = 450; break;
       case 'MonsterTurn': logLine(c.boss ? 'Melchisédech agit.' : 'Les anges agissent.', 'r'); G.combo = { who: -1, n: 0, dmg: 0 }; comboShow(); wait = 350; break;
       case 'Jump': spawn(7, x, y, .5); banner(e.target, 'Les Présages sautent', 're'); logLine(e.text, 'ac'); SFX.mark(3); wait = 420; break;
+      case 'Fiole': { const f = DATA.fioles[e.fiole]; SFX.heal(); logLine(e.text, f.louche ? 'sh' : 'ac'); banner(e.actor, short(f.name), f.louche ? 'sh' : 're'); if (tgt && e.actor !== e.target) link(e.actor, e.target); spawn(f.louche ? 5 : 9, x, y, 1.2); wait = 480; break; }
+      case 'Summoned': foeDom(tgt); SFX.voice(); dark = .8; banner(e.actor, 'Il appelle', 'sh'); logLine(e.text, 'sh'); wait = 600; break;
+      case 'Wager': pulse = 1; SFX.seize(); banner(-1, 'Le Pari est tenu', 'sh'); logLine(e.text, 'sh'); wait = 900; break;
       case 'Dime': SFX.voice(); dark = 1.2; banner(-1, 'Quelqu\'un a payé la Dîme', 'sh'); logLine(e.text, 'sh'); wait = 1100; break;
       case 'Fez': pulse = 1; SFX.card(); banner(-1, 'Le Fez', 'sh'); logLine(e.text, 'sh'); wait = 900; break;
       case 'Seal': dark = .8; spawn(5, x, y, 1.3); logLine(e.text, 'sh'); wait = 650; break;
@@ -271,7 +282,7 @@ function link(a, b) { const [x1, y1] = center(a), [x2, y2] = center(b), l = el('
 function order() { return G.c.heroes.slice().sort((a, b) => ORDER.indexOf(a.cls.id) - ORDER.indexOf(b.cls.id)); }
 async function botTurn(h) {
   const c = G.c, tr = h.id === G.tseat, r = c.round; if (tr) { Bot.voice(c, h); await flush(); }
-  let n = 0; while (!c.over && c.round === r && !h.ended && h.hp > 0 && n++ < 40) { const b = Bot.best(c, h, tr, G.focus); if (!b) break; c.play(h.id, b[0], b[1]); await flush(); }
+  let n = 0; while (!c.over && c.round === r && !h.ended && h.hp > 0 && n++ < 40) { const fl = Bot.fiole(c, h, tr); if (fl) { c.useFiole(h.id, fl[0], fl[1]); await flush(); continue; } const b = Bot.best(c, h, tr, G.focus); if (!b) break; c.play(h.id, b[0], b[1]); await flush(); }
   if (!c.over && c.round === r) c.endTurn(h.id);
 }
 async function botsPlay(before) {
@@ -279,7 +290,7 @@ async function botsPlay(before) {
   for (const h of order()) { const k = ORDER.indexOf(h.cls.id); if (h.id === G.seat || (before ? k > mine : k < mine) || h.hp <= 0 || h.ended || c.over || c.round !== r) continue; await botTurn(h); await flush(); }
 }
 async function roundStart() {
-  const c = G.c; G.focus = null; G.sel = -1; G.pickFor = -1; G.voice = null; G.hide = false; await flush(); if (c.over) return finish();
+  const c = G.c; G.focus = null; G.sel = -1; G.pickFor = -1; G.voice = null; G.fiole = -1; G.hide = false; await flush(); if (c.over) return finish();
   if (c.announcing) {
     if (G.boss) { G.busy = false; hint(); render(); return; }
     let b; while (c.announcing && (b = Bot.bossBest(c)) && c.bossPlay(b[0], b[1], b[2])) await flush();
@@ -302,13 +313,18 @@ function bossClick(i) {
 async function bossAct(i, tid) { const c = G.c, hide = G.hide && c.boss.hiddenLeft > 0, fly = flyPrep(i, c.boss.unit.id); G.sel = -1; if (c.bossPlay(i, tid, hide)) { G.hide = false; SFX.card(); if (fly) fly(); } await flush(); hint(); }
 async function bossDone() { if (G.busy) return; const c = G.c; G.busy = true; G.sel = -1; G.hide = false; render(); c.bossCommit(); await flush(); tableTurn(); }
 async function endTurn(force) {
-  if (G.busy && force !== true) return; const c = G.c, r = c.round; G.busy = true; G.sel = -1; G.pickFor = -1; G.voice = null; render();
+  if (G.busy && force !== true) return; const c = G.c, r = c.round; G.busy = true; G.sel = -1; G.pickFor = -1; G.voice = null; G.fiole = -1; render();
   await botsPlay(false); if (!c.over && c.round === r) c.endTurn(G.seat); await flush(); if (c.over) return finish(); roundStart();
 }
 function needsPick(c) { return c.def.fx.some(e => e.op === 'DiscardPick' || e.op === 'ExhaustPick' || e.op === 'CopyPick' || e.op === 'GiveCard'); }
 function pickVerb(c) { const o = c && c.def.fx.find(e => e.op === 'CopyPick' || e.op === 'GiveCard' || e.op === 'DiscardPick'); return !o ? 'à sacrifier' : o.op === 'CopyPick' ? 'à copier' : o.op === 'GiveCard' ? 'à glisser à un allié' : 'à défausser'; }
+function clickFiole(i) {
+  if (G.busy || G.boss) return; const c = G.c, me = c.heroes[G.seat], f = me.fioles[i]; if (!f || me.ended || me.hp <= 0) return; G.sel = -1; G.pickFor = -1; G.voice = null;
+  if (f.aim === 'None') { G.fiole = -1; if (c.useFiole(G.seat, i, -1)) flush().then(() => { hint(); if (c.over) finish(); }); return; }
+  G.fiole = G.fiole === i ? -1 : i; hint(); render();
+}
 function clickCard(i) {
-  if (G.busy || G.boss) return; const c = G.c, me = c.heroes[G.seat], card = me.hand[i]; if (!card || me.ended) return;
+  if (G.busy || G.boss) return; const c = G.c, me = c.heroes[G.seat], card = me.hand[i]; if (!card || me.ended) return; G.fiole = -1;
   if (G.pickFor >= 0) { if (i === G.pickFor) { G.pickFor = -1; hint(); render(); return; } const p = G.pickFor; G.pickFor = -1; if (me.hand[p].def.aim !== 'None') { G.picked = i; G.sel = p; hint(); render(); return; } return act(p, -1, i); }
   G.voice = null; G.picked = -1; if (card.def.unplayable || c.costOf(me, card) > me.energy || (card.def.needsEmptyDraw && me.draw.length > 0)) return;
   if (needsPick(card) && me.hand.length > 1 && card.def.aim !== 'None') { G.pickFor = i; G.sel = -1; hint(); render(); return; }
@@ -320,11 +336,12 @@ function clickCard(i) {
 function clickUnit(id) {
   if (G.busy) return; const c = G.c, u = c.find(id);
   if (G.boss) { if (G.sel >= 0 && u.hero && u.hp > 0) bossAct(G.sel, id); return; }
+  if (G.fiole >= 0) { const i = G.fiole; G.fiole = -1; if (c.useFiole(G.seat, i, id)) flush().then(() => { hint(); if (c.over) finish(); }); else { hint(); render(); } return; }
   if (G.voice) { const k = G.voice; G.voice = null; if (c.useVoice(G.seat, k, id)) { G.susp[G.me] += .5; flush().then(() => { hint(); if (c.over) finish(); }); } else { hint(); render(); } return; }
   if (G.sel < 0) return; const t = myCard().def.aim; if ((t === 'Enemy') === !!u.hero) return; const pk = G.picked >= 0 ? G.picked : -1; G.picked = -1; act(G.sel, id, pk);
 }
 async function act(i, tid, pick = -1) { const c = G.c; G.sel = -1; const t = tid >= 0 ? c.find(tid) : null; if (t && !t.hero) G.focus = t; const fly = flyPrep(i, tid); if (!c.play(G.seat, i, tid, pick)) { hint(); render(); return; } if (fly) fly(); await flush(); hint(); if (c.over) finish(); }
-const HINT = 'Clique une carte, puis sa cible. Un ennemi qui porte les quatre Présages à leur seuil déclenche le Grand Arcane.';
+const HINT = 'Clique une carte, puis sa cible. Les anges frappent tout le monde, et ton Armure tombe au début de ton tour. Les quatre Présages à leur seuil sur un ange : Grand Arcane.';
 
 // ---------- entre les combats ----------
 function overlay(html) { const ov = el('div', 'overlay'), p = el('div', 'panel', html); ov.append(p); document.body.append(ov); return [ov, p]; }
@@ -333,17 +350,19 @@ async function finish() {
   const c = G.c; if (G.fin === c) return; G.fin = c; G.busy = true; render(); await sleep(500);
   if (c.boss) return ending(c.won);
   for (const id of c.louche) { G.susp[id] += 2; G.louche[id]++; }
+  for (const id of c.loucheFiole) { G.susp[id] += 1.5; G.loucheFiole[id]++; }
   if (c.won) noteFight(c);
-  c.heroes.forEach((h, i) => { G.party[i].hp = Math.min(h.maxHp, Math.max(1, h.hp) + Math.floor(h.maxHp * B.healAfterFightPercent / 100)); if (i !== G.me && i === G.traitor && h.voices < B.voiceCharges) G.susp[i] += .5; });
+  c.heroes.forEach((h, i) => { G.party[i].hp = Math.min(h.maxHp, Math.max(1, h.hp) + Math.floor(h.maxHp * B.healAfterFightPercent / 100) + c.power(h, 'HealAfterFight') + Run.relicSum(G.party, i, 'HealAfter')); if (i !== G.me && i === G.traitor && h.voices < B.voiceCharges) G.susp[i] += .5; });
   if (!c.won) return ending(false);
   const rep = Run.after(G.run, c, G.traitor); renderDime();
   c.heroes.forEach((h, i) => { for (const lost of h.cut) { const k = G.party[i].deck.indexOf(lost); if (k >= 0) G.party[i].deck.splice(k, 1); } });
-  G.party.forEach((p, i) => { if (i === G.me) return; const d = Bot.pickReward(rollOffers(p.cls, G.rng, (G.c && G.c.tier) || 0, 'p' + i), p.deck, i === G.traitor, G.rng); if (d) p.deck.push(mk(d.id)); });
-  await souvenir(c);
+  const drops = Run.fiolesAfter(G.run, G.party, c, G.rng), tier = Math.min(2, (c.tier || 0) + (c.wagerHp > 0 ? 1 : 0));
+  G.party.forEach((p, i) => { if (i === G.me) return; const d = Bot.pickReward(rollOffers(p.cls, G.rng, tier, 'p' + i, Run.relicSum(G.party, i, 'ExtraOffer')), p.deck, i === G.traitor, G.rng); if (d) p.deck.push(mk(d.id)); });
+  await souvenir(c, drops, tier);
   if (STAGES[G.stage].forbidden) await forbidden();
   const next = STAGES.slice(G.stage + 1).find(x => x.enc || x.final);
   if (G.iAmPossessed) await dimeShop(rep, !!next.final); else Run.botBuy(G.run, G.rng);
-  G.stage++; while (!STAGES[G.stage].enc && !STAGES[G.stage].final) { const st = STAGES[G.stage]; $('#stageLabel').textContent = st.label; if (st.hotel) await hotel(st.last); else if (st.trial) await epreuve(st.trial); else if (st.event === 'garde') await gardeVote(); else if (st.event === 'fez') await fezVote(); else await eventVote(st.event); renderDime(); G.stage++; }
+  G.stage++; while (!STAGES[G.stage].enc && !STAGES[G.stage].final) { const st = STAGES[G.stage]; $('#stageLabel').textContent = st.label; if (st.hotel) await hotel(st); else if (st.trial) await epreuve(st.trial); else if (st.event === 'garde') await gardeVote(); else if (st.event === 'fez') await fezVote(); else if (st.event === 'reliquaire') await reliquaireVote(); else if (st.event === 'guichet') await guichetVote(); else if (st.event === 'pari') await pariVote(); else if (st.event === 'offrande') await offrandeVote(); else await eventVote(st.event); renderDime(); G.stage++; }
   startCombat();
 }
 // Le souvenir interdit : un par héros, une seule fois par partie, tard. Les autres ne voient qu'une carte face cachée.
@@ -369,10 +388,11 @@ function dimeShop(rep, finalNext, intro) {
     draw();
   });
 }
-function souvenir(c) {
+function souvenir(c, drops = [], tier = c.tier || 0) {
   return new Promise(res => {
-    const offers = rollOffers(G.party[G.me].cls, G.rng, c.tier || 0, 'p' + G.me); SFX.win();
-    const [ov, p] = overlay('<h2>Victoire</h2><p>Combat gagné en ' + c.round + ' tours' + (c.ga ? ', ' + c.ga + ' Grand' + (c.ga > 1 ? 's' : '') + ' Arcane' + (c.ga > 1 ? 's' : '') : '') + '. Choisis un souvenir : il rejoint ton deck pour le reste de la partie. Tes compagnons choisissent le leur de leur côté.</p>' + recapHtml(c) + '<div class="picks"></div><button class="ghost" id="skip">Ne rien prendre</button>');
+    const names = G.party.map(q => DATA.classes[q.cls].name), offers = rollOffers(G.party[G.me].cls, G.rng, tier, 'p' + G.me, Run.relicSum(G.party, G.me, 'ExtraOffer')); SFX.win();
+    const fl = drops.length ? '<p class="recap"><b>Fioles trouvées :</b> ' + drops.map(d => (d.player === G.me ? 'toi' : names[d.player]) + ' : <span title="' + esc(DATA.fioles[d.id].text) + '"><b>' + short(DATA.fioles[d.id].name) + '</b></span>' + (d.passedBy >= 0 ? ' (' + (d.passedBy === G.me ? 'tes poches étaient' : 'les poches de ' + names[d.passedBy] + ' étaient') + ' pleines)' : '')).join(' · ') + '.</p>' : '';
+    const [ov, p] = overlay('<h2>Victoire</h2><p>Combat gagné en ' + c.round + ' tours' + (c.ga ? ', ' + c.ga + ' Grand' + (c.ga > 1 ? 's' : '') + ' Arcane' + (c.ga > 1 ? 's' : '') : '') + '. Choisis un souvenir : il rejoint ton deck pour le reste de la partie. Tes compagnons choisissent le leur de leur côté.' + (c.wagerHp > 0 ? ' <b>Pari gagné</b> : les souvenirs sont un niveau au-dessus.' : '') + '</p>' + recapHtml(c) + fl + '<div class="picks"></div><button class="ghost" id="skip">Ne rien prendre</button>');
     for (const d of offers) { const b = cardPick(d); b.onclick = () => { G.party[G.me].deck.push(mk(d.id)); ov.remove(); res(); }; p.querySelector('.picks').append(b); }
     p.querySelector('#skip').onclick = () => { ov.remove(); res(); };
   });
@@ -386,12 +406,12 @@ function pickUpgrade(h2, txt) {
     if (!n) { ov.remove(); res(); }
   });
 }
-async function hotel(last) {
-  healAll(B.hotelHealPercent, true); upgradeBots();
+async function hotel(st) {
+  const last = !!st.last; healAll(B.hotelHealPercent, true); upgradeBots();
   await pickUpgrade(last ? 'Le Carole Hotel, dernière nuit' : 'Le Carole Hotel', (last ? 'La même taupe, le même comptoir. Elle vous rend vos clefs sans demander vos noms. Derrière l\'hôtel, il n\'y a plus que la Salle du Trône. ' : 'Un hôtel délabré, tenu par une taupe qui ne pose pas de questions. ') + 'Tout le monde se repose (+30 % PV). Choisis une de tes cartes à améliorer.');
   await epreuve(last ? 'corde' : 'tronc');
-  await veillee(!last);
-  if (!last) await tribunal(true);
+  await veillee(!!st.tribunal);
+  if (st.tribunal) await tribunal();
 }
 
 // ---------- événements votés ----------
@@ -435,7 +455,7 @@ function fezVote() {
   return new Promise(res => {
     const names = G.party.map(q => DATA.classes[q.cls].name), Z = DATA.final.fez, pc = DATA.bossCards[Z.bossCard];
     const good = 'chaque héros commence avec ' + Z.tableEnergy + ' énergie et ' + Z.tableDraw + ' carte de plus, et le porteur lit les cartes que Melchisédech pose face cachée', bad = 'Melchisédech reçoit ' + Z.bossCards + ' cartes « ' + pc.name + ' » (toute la table perd 1 énergie au tour suivant), ' + Z.bossEnergy + ' énergie de plus au premier tour et ' + Z.bossHp + ' % de PV en plus';
-    const [ov, p] = overlay('<h2>Le Fez</h2><p class="clue">Un portemanteau, tout seul, au milieu du chemin. Dessus, un fez rouge à gland noir. Dans la coiffe, une étiquette cousue : « Ne se prête pas. Ne se rend pas. » Il n\'y en a qu\'un, et il faut bien que quelqu\'un le porte. Sur le portemanteau, quelqu\'un a écrit : « ILS PORTENT TOUS LE MÊME CHAPEAU. » Dessous, griffé à hauteur de rat : « IL M\'ALLAIT BIEN. »</p><p><b>Une seule fois par partie, micros ouverts.</b> Chacun désigne celui qui portera le fez. Il le garde jusqu\'au bout, et rien ne se passe aujourd\'hui. Au combat final, le fez sert le camp de celui qui le porte.</p><ul class="reveal"><li><b>S\'il est resté loyal :</b> ' + good + '.</li><li><b>S\'il est possédé ce jour-là :</b> ' + bad + '.</li></ul><p>Le tribunal est passé : plus personne ne sera jugé. Il te reste ton carnet de fiches pour choisir la bonne tête.</p>' + carnetHtml() + (G.iAmPossessed ? '<p class="poss">Tu es le possédé. Fais-toi coiffer, puis tiens jusqu\'au combat final sans être démasqué : le fez travaillera pour toi.</p>' : '') + '<div class="picks"></div>');
+    const [ov, p] = overlay('<h2>Le Fez</h2><p class="clue">Un portemanteau, tout seul, au milieu du chemin. Dessus, un fez rouge à gland noir. Dans la coiffe, une étiquette cousue : « Ne se prête pas. Ne se rend pas. » Il n\'y en a qu\'un, et il faut bien que quelqu\'un le porte. Sur le portemanteau, quelqu\'un a écrit : « ILS PORTENT TOUS LE MÊME CHAPEAU. » Dessous, griffé à hauteur de rat : « IL M\'ALLAIT BIEN. »</p><p><b>Une seule fois par partie, micros ouverts.</b> Chacun désigne celui qui portera le fez. Il le garde jusqu\'au bout, et rien ne se passe aujourd\'hui. Au combat final, le fez sert le camp de celui qui le porte.</p><ul class="reveal"><li><b>S\'il est resté loyal :</b> ' + good + '.</li><li><b>S\'il est possédé ce jour-là :</b> ' + bad + '.</li></ul><p>Le tribunal est passé : plus personne ne sera jugé. Il te reste ton carnet de fiches pour choisir la bonne tête.</p>' + carnetHtml() + (G.iAmPossessed ? '<p class="poss">Tu es le possédé. Fais-toi coiffer : plus personne ne peut te démasquer, et le fez travaillera pour toi.</p>' : '') + '<div class="picks"></div>');
     const cast = mine => {
       const votes = G.party.map((q, i) => { if (i === G.me) return mine; if (i === G.traitor) return G.rng.next(10) < 6 ? i : (i + 1 + G.rng.next(3)) % 4; if (G.rng.next(100) < 35) return i; let b = -1, bs = 1e9; for (let j = 0; j < 4; j++) { if (j === i) continue; const sc = G.susp[j] + G.rng.next(30) / 10; if (sc < bs) { bs = sc; b = j; } } return b; });
       const tally = [0, 0, 0, 0]; votes.forEach(v => tally[v]++); const max = Math.max(...tally), tied = [0, 1, 2, 3].filter(i => tally[i] === max), who = tied[G.rng.next(tied.length)];
@@ -461,19 +481,123 @@ function gardeVote() {
     G.party.forEach((q, i) => { const b = el('button', 'pick', '<canvas width="168" height="168" data-hero="' + q.cls + '"></canvas><b>' + names[i] + (i === G.me ? ' (toi)' : '') + '</b><small>' + ROLE[q.cls] + '</small>'); b.onclick = () => cast(i); p.querySelector('.picks').append(b); });
   });
 }
+// ---------- les événements qui paient : Reliquaire (coffre de reliques), Guichet, Pari, Offrande ----------
+function heroPicks(p, cast, skipMe) { const names = G.party.map(q => DATA.classes[q.cls].name); G.party.forEach((q, i) => { if (skipMe && i === G.me) return; const b = el('button', 'pick', '<canvas width="168" height="168" data-hero="' + q.cls + '"></canvas><b>' + names[i] + (i === G.me ? ' (toi)' : '') + '</b><small>' + ROLE[q.cls] + '</small>'); b.onclick = () => cast(i); p.querySelector('.picks').append(b); }); }
+function trustVotes(mine) { return G.party.map((q, i) => { if (i === G.me) return mine; if (i === G.traitor) return G.rng.next(10) < 6 ? i : (i + 1 + G.rng.next(3)) % 4; let b = -1, bs = 1e9; for (let j = 0; j < 4; j++) { const sc = G.susp[j] + G.rng.next(30) / 10 + (j === i ? .8 : 0); if (sc < bs) { bs = sc; b = j; } } return b; }); }
+function relicHtml(r) { return '<b>' + r.name + '</b><small>' + r.text + '</small><span class="rar">' + (r.louche ? 'relique louche' : r.insigne ? 'insigne' : r.cls ? 'réservée : ' + DATA.classes[r.cls].name : 'relique') + '</span>'; }
+function chestScreen(ov, p, head, res) {
+  const names = G.party.map(q => DATA.classes[q.cls].name), chest = Run.openChest(G.party, G.rng); pulse = 1; SFX.win();
+  p.innerHTML = head + '<p><b>Le coffre.</b> Une relique par joueur. Elle reste sur toi toute la partie et tout le monde la voit. Dis laquelle tu veux : si deux joueurs veulent la même, la courte paille tranche, et le perdant prend une de celles qui restent.</p><div class="picks relics"></div><button class="ghost" id="skip">Prendre ce qui restera</button>';
+  const done = mine => {
+    const w = {}; G.party.forEach((q, i) => { w[i] = i === G.me ? mine : Bot.pickRelic(G.party, i, chest, i === G.traitor, G.rng); }); const out = Run.resolveChest(G.party, chest, w, G.rng); SFX.card();
+    p.innerHTML = '<h2>Le partage</h2><ul class="reveal">' + out.map(o => { const r = o.relic && DATA.relics[o.relic]; if (!r) { const q = G.party[o.player]; q.hp = Math.min(q.max, q.hp + 10); } if (r && r.louche && o.player !== G.me) G.susp[o.player] += 1; return '<li><b>' + (o.player === G.me ? 'Toi' : names[o.player]) + ' :</b> ' + (r ? '<span class="relic' + (r.louche ? ' louche' : '') + '">' + r.name + '</span> ' + r.text : 'plus rien à sa taille dans le coffre : 10 PV à la place.') + (o.lost ? ' <i>(voulait la même qu\'un autre, a perdu à la courte paille)</i>' : o.contested ? ' <i>(disputée, gagnée à la courte paille)</i>' : '') + '</li>'; }).join('') + '</ul><p>Les reliques s\'affichent sous chaque héros pendant les combats : passe la souris dessus pour les relire.</p><button class="ghost" id="next">Reprendre la route</button>';
+    p.querySelector('#next').onclick = () => { ov.remove(); res(); };
+  };
+  chest.forEach(r => { const b = el('button', 'pick opt relicpick' + (r.louche ? ' louche' : ''), relicHtml(r)); b.disabled = !Run.canUse(G.party, G.me, r); b.onclick = () => done(r.id); p.querySelector('.picks').append(b); });
+  p.querySelector('#skip').onclick = () => done(null);
+}
+function reliquaireVote() {
+  return new Promise(res => {
+    const E = DATA.events.reliquaire, names = G.party.map(q => DATA.classes[q.cls].name), cost = B.spoilCost;
+    const [ov, p] = overlay('<h2>' + E.name + '</h2><p class="clue">' + E.text + '</p><p><b>Vote de confiance, micros ouverts.</b> Chacun désigne celui qui ouvre.</p><ul class="reveal"><li><b>S\'il ouvre pour de bon :</b> c\'est un coffre. Une relique par joueur, gardée toute la partie.</li><li><b>Mais il peut le trouver vide.</b> Le possédé le fait exprès (cela lui coûte ' + cost + ' Dîme). Un innocent le rate par maladresse ' + E.mishap + ' fois sur 100.</li><li>Dans les deux cas, la table lit exactement la même phrase.</li></ul>' + (G.iAmPossessed ? '<p class="poss">Tu es le possédé. Fais-toi désigner : tu pourras trouver le reliquaire vide' + (G.run.dime >= cost ? '' : ' (il te faudrait ' + cost + ' Dîme, tu n\'en as pas encore)') + '. Un innocent maladroit aurait donné la même chose.</p>' : '') + carnetHtml() + '<div class="picks"></div>');
+    const cast = mine => {
+      const votes = trustVotes(mine), tally = [0, 0, 0, 0]; votes.forEach(v => tally[v]++); const max = Math.max(...tally), tied = [0, 1, 2, 3].filter(i => tally[i] === max), who = tied[G.rng.next(tied.length)];
+      const head = '<h2>' + E.name + '</h2><p>Voix reçues : ' + names.map((n, i) => n + ' ' + tally[i]).join(' · ') + '.' + (tied.length > 1 ? ' Égalité : la courte paille a tranché.' : '') + '</p><p><b>' + (who === G.me ? 'C\'est toi qui ouvres.' : names[who] + ' ouvre.') + '</b></p>';
+      const empty = paid => {
+        if (paid) G.run.dime -= cost; G.susp[who] += 1.5; G.clues.push('Au Reliquaire, ' + names[who] + ' a ouvert et l\'a trouvé vide.'); dark = 1; SFX.voice();
+        p.innerHTML = head + '<p>' + E.spoiled.result + '</p><p><b>Pas de relique, pour personne.</b> Exprès ou par maladresse : rien ne le dit.</p>' + (who === G.me && !paid ? '<p class="clue">Tes pattes ont glissé. Ce n\'était pas voulu, mais personne n\'est obligé de te croire.</p>' : '') + (G.iAmPossessed ? '<p class="poss">' + (paid ? 'Tu as payé ' + cost + ' Dîme. Il t\'en reste ' + G.run.dime + '.' : 'Tu n\'y es pour rien, et cela t\'arrange bien.') + '</p>' : '') + '<button class="ghost" id="next">Reprendre la route</button>';
+        p.querySelector('#next').onclick = () => { ov.remove(); renderDime(); res(); };
+      };
+      const open = () => chestScreen(ov, p, head + '<p>' + E.options[0].result + '</p>', res);
+      if (who === G.traitor) {
+        if (who !== G.me) return G.run.dime >= cost && G.rng.next(100) < 60 ? empty(true) : open();
+        if (G.run.dime < cost) return open();
+        p.innerHTML = head + '<p class="poss">Tout le monde te regarde ouvrir. Toi seul vois ce qu\'il y a dedans. Ta bourse : ' + G.run.dime + ' Dîme.</p><div class="picks"></div>';
+        [['L\'ouvrir pour de bon', 'Le coffre apparaît : une relique par joueur, toi compris.', () => open()], ['Le trouver vide', 'Tu paies ' + cost + ' Dîme. Personne n\'a de relique. La table lira la même phrase que pour un innocent maladroit.', () => empty(true)]].forEach(o => { const b = el('button', 'pick opt', '<b>' + o[0] + '</b><small>' + o[1] + '</small>'); b.onclick = o[2]; p.querySelector('.picks').append(b); });
+        return;
+      }
+      return G.rng.next(100) < E.mishap ? empty(false) : open();
+    };
+    heroPicks(p, cast);
+  });
+}
+// Le Guichet : dénoncer a un prix, et rien de public ne dit jamais si la table a visé juste.
+function guichetVote() {
+  return new Promise(res => {
+    const E = DATA.events.guichet, names = G.party.map(q => DATA.classes[q.cls].name);
+    const [ov, p] = overlay('<h2>' + E.name + '</h2><p class="clue">' + E.text + '</p><p><b>Bulletin secret, micros ouverts.</b></p><ul class="reveal"><li>Chacun écrit en secret le nom de celui qu\'il croit possédé, ou coche « personne ».</li><li>Un joueur dénoncé <b>2 fois ou plus</b> reçoit une Malédiction (Stigmate) dans son deck.</li><li>S\'il était vraiment possédé : sa bourse secrète <b>perd 1 Dîme</b>. Bon pour la table.</li><li>S\'il était innocent : la bourse du possédé <b>gagne 1 Dîme</b>. Bon pour Melchisédech.</li><li>Le guichet ne dit jamais si vous avez visé juste, ni qui a écrit quoi. Vous voyez seulement combien de fois chacun a été dénoncé.</li></ul>' + (G.iAmPossessed ? '<p class="poss">Tu es le possédé. Écris le nom d\'un innocent : s\'il est dénoncé deux fois, il est maudit et ta bourse gagne 1 Dîme. Si c\'est toi qu\'ils dénoncent, tu perds 1 Dîme, et toi seul le sauras.</p>' : '') + carnetHtml() + '<div class="picks"></div><button class="ghost" id="skip">Cocher « personne »</button>');
+    const cast = mine => {
+      const votes = G.party.map((q, i) => { if (i === G.me) return mine; const tr = i === G.traitor; let b = -1, bs = tr ? -1 : 1.6; for (let j = 0; j < 4; j++) { if (j === i) continue; const sc = G.susp[j] + G.rng.next(tr ? 20 : 5) / (tr ? 10 : 2); if (sc > bs) { bs = sc; b = j; } } return b; });
+      const tally = [0, 0, 0, 0]; votes.forEach(v => { if (v >= 0) tally[v]++; }); const named = [0, 1, 2, 3].filter(i => tally[i] >= 2); let whisper = '';
+      let out = '<h2>' + E.name + '</h2><p>Dénonciations reçues : ' + names.map((n, i) => n + ' ' + tally[i]).join(' · ') + ' · « personne » ' + votes.filter(v => v < 0).length + '.</p>';
+      for (const i of named) {
+        G.party[i].deck.push(mk('stigmate')); const was = i === G.traitor; G.run.dime = was ? Math.max(0, G.run.dime - 1) : G.run.dime + 1; G.susp[i] += .5; G.clues.push('Au Guichet, ' + names[i] + ' a été dénoncé ' + tally[i] + ' fois.');
+        out += '<p><b>' + (i === G.me ? 'Tu as été dénoncé ' : names[i] + ' a été dénoncé ') + tally[i] + ' fois</b> : une Malédiction (Stigmate) entre dans ' + (i === G.me ? 'ton' : 'son') + ' deck.</p>';
+        whisper += (was ? 'C\'est toi qu\'ils ont dénoncé : ta bourse perd 1 Dîme. ' : 'Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme. ');
+      }
+      if (named.length) { out += '<p>Le guichet a transmis. Si c\'était le possédé, sa bourse perd 1 Dîme ; si c\'était un innocent, elle en gagne 1. <b>Le guichet ne dit pas lequel.</b></p>'; dark = .8; SFX.voice(); }
+      else out += '<p><b>Personne n\'a été dénoncé deux fois.</b> Le formulaire retourne sous la vitre. Rien ne change.</p>';
+      if (G.iAmPossessed && whisper) out += '<p class="poss">Toi seul le lis. ' + whisper + 'Il t\'en reste ' + G.run.dime + '.</p>';
+      p.innerHTML = out + '<button class="ghost" id="next">Reprendre la route</button>'; p.querySelector('#next').onclick = () => { ov.remove(); renderDime(); res(); };
+    };
+    heroPicks(p, cast, true); p.querySelector('#skip').onclick = () => cast(-1);
+  });
+}
+// Le Pari : vote public juste avant un combat. Plus dur, mieux payé.
+function pariVote() {
+  return new Promise(res => {
+    const E = DATA.events.pari, names = G.party.map(q => DATA.classes[q.cls].name), team = G.party.reduce((a, x) => a + x.hp / x.max, 0) / 4;
+    const opts = [['Tenir le Pari', 'Au prochain combat, les anges ont ' + B.wagerHp + ' % de PV en plus et frappent ' + B.wagerDamage + ' % plus fort. Si vous gagnez : les souvenirs sont tirés un niveau au-dessus.'], ['Passer', 'Rien ne change.']];
+    const [ov, p] = overlay('<h2>' + E.name + '</h2><p class="clue">' + E.text + '</p><p><b>Vote à patte levée, micros ouverts.</b> Tout le monde voit qui vote quoi. À deux contre deux, c\'est le côté du possédé qui l\'emporte. La table est à ' + Math.round(team * 100) + ' % de ses PV.</p>' + (G.iAmPossessed ? '<p class="poss">Tu es le possédé. Pousse au risque quand la table est blessée, mais le vote est public : à deux contre deux, ton côté gagne, et la table saura que le possédé en était.</p>' : '') + '<div class="picks"></div>');
+    const cast = mine => {
+      const votes = G.party.map((q, i) => { if (i === G.me) return mine; if (i === G.traitor) return team < .7 || G.rng.next(10) < 4 ? 0 : 1; const v = team > .72 ? 0 : 1; return G.rng.next(100) < 15 ? 1 - v : v; });
+      const side = k => names.filter((n, i) => votes[i] === k).map((n, i) => n).join(', ') || 'personne', n0 = votes.filter(v => v === 0).length, tie = n0 === 2, win = tie ? votes[G.traitor] : n0 > 2 ? 0 : 1;
+      if (win === 0) { G.run.wager = true; pulse = 1; SFX.seize(); } else SFX.card();
+      if (tie) G.clues.push('Au Pari, il y a eu égalité : le possédé avait voté « ' + (win ? 'passer' : 'tenir') + ' » (' + side(win) + ').');
+      if (team < .6) votes.forEach((v, i) => { if (v === 0 && i !== G.me) G.susp[i] += .7; });
+      p.innerHTML = '<h2>' + E.name + '</h2><p>Pour tenir : ' + side(0) + '. Pour passer : ' + side(1) + '.</p>' + (tie ? '<p><b>Égalité.</b> Le chat regarde l\'un de vous un peu trop longtemps, puis tranche : « ' + (win ? 'on passe' : 'pari tenu') + ' ». Le possédé était de ce côté-là.</p>' : '') + '<p>' + E.options[win].result + ' <b>' + (win ? 'Le prochain combat ne change pas.' : 'Pari tenu : au prochain combat, les anges ont ' + B.wagerHp + ' % de PV en plus et frappent ' + B.wagerDamage + ' % plus fort. Gagnez, et les souvenirs seront un niveau au-dessus.') + '</b></p><button class="ghost" id="next">Pousser la porte</button>';
+      p.querySelector('#next').onclick = () => { ov.remove(); res(); };
+    };
+    opts.forEach((o, k) => { const b = el('button', 'pick opt', '<b>' + o[0] + '</b><small>' + o[1] + '</small>'); b.onclick = () => cast(k); p.querySelector('.picks').append(b); });
+  });
+}
+// L'Offrande : chacun donne ou garde en secret. On sait combien d'enveloppes manquent, jamais lesquelles.
+function pickSouvenir(title, txt, tier) {
+  return new Promise(res => {
+    const offers = rollOffers(G.party[G.me].cls, G.rng, tier, 'p' + G.me, 0), [ov, p] = overlay('<h2>' + title + '</h2><p>' + txt + '</p><div class="picks"></div><button class="ghost" id="skip">Ne rien prendre</button>');
+    for (const d of offers) { const b = cardPick(d); b.onclick = () => { G.party[G.me].deck.push(mk(d.id)); ov.remove(); res(); }; p.querySelector('.picks').append(b); }
+    p.querySelector('#skip').onclick = () => { ov.remove(); res(); };
+  });
+}
+function offrandeVote() {
+  return new Promise(res => {
+    const E = DATA.events.offrande, T = E.tiers, KEEP = 12;
+    const [ov, p] = overlay('<h2>' + E.name + '</h2><p class="clue">' + E.text + '</p><p><b>Enveloppes secrètes, micros ouverts.</b> Chacun donne ou garde sans que personne le voie. On saura combien d\'enveloppes manquent, jamais lesquelles.</p><ul class="reveal">' + T.map(t => '<li><b>' + t.label + ' :</b> ' + t.text + '</li>').join('') + '</ul>' + (G.iAmPossessed ? '<p class="poss">Tu es le possédé. Une seule enveloppe gardée fait déjà tomber la grosse récompense, et un loyal gourmand peut l\'avoir fait aussi.</p>' : '') + '<div class="picks"></div>');
+    const cast = mine => {
+      const votes = G.party.map((q, i) => { if (i === G.me) return mine; if (i === G.traitor) return G.rng.next(100) < 65 ? 1 : 0; return (q.hp < q.max * .4 && G.rng.next(100) < 35) || G.rng.next(100) < 6 ? 1 : 0; });
+      const kept = votes.filter(v => v === 1).length, tier = Math.min(2, kept); G.party.forEach((q, i) => { if (votes[i] === 1) q.hp = Math.min(q.max, q.hp + KEEP); });
+      if (kept) G.clues.push('À l\'Offrande, ' + kept + ' enveloppe' + (kept > 1 ? 's ont' : ' a') + ' manqué dans le tronc.');
+      if (tier === 0) { healAll(15); G.party.forEach((q, i) => { if (i === G.me) return; const d = Bot.pickReward(rollOffers(q.cls, G.rng, 2, 'p' + i, 0), q.deck, i === G.traitor, G.rng); if (d) q.deck.push(mk(d.id)); }); pulse = 1.2; SFX.win(); }
+      else if (tier === 1) { upgradeBots(); SFX.card(); } else { G.run.dime++; G.run.gauge++; dark = 1; SFX.voice(); }
+      p.innerHTML = '<h2>' + E.name + '</h2><p>Enveloppes dans le tronc : <b>' + (4 - kept) + ' sur 4</b>.' + (kept ? ' On ne saura pas ' + (kept > 1 ? 'lesquelles manquent.' : 'laquelle manque.') : '') + '</p><p><b>' + T[tier].label + '.</b> ' + T[tier].result + ' ' + T[tier].text + '</p>' + (mine === 1 ? '<p class="clue">Tu as gardé la tienne : tu récupères ' + KEEP + ' PV.</p>' : '') + '<button class="ghost" id="next">Continuer</button>';
+      p.querySelector('#next').onclick = async () => { ov.remove(); renderDime(); if (tier === 0) await pickSouvenir(E.name, 'Le tronc rend plus qu\'il n\'a reçu. Choisis un souvenir de boss : il rejoint ton deck.', 2); else if (tier === 1) await pickUpgrade(E.name, 'Le tronc rend la monnaie. Choisis une de tes cartes à améliorer.'); res(); };
+    };
+    [['Donner', 'Tu glisses ton enveloppe dans le tronc.'], ['Garder', 'Tu récupères ' + KEEP + ' PV tout de suite. Chaque enveloppe gardée fait baisser la récompense de tous.']].forEach((o, k) => { const b = el('button', 'pick opt', '<b>' + o[0] + '</b><small>' + o[1] + '</small>'); b.onclick = () => cast(k); p.querySelector('.picks').append(b); });
+  });
+}
 function tribunal(last) {
   return depositions().then(depo => new Promise(res => {
     const names = G.party.map(p => DATA.classes[p.cls].name);
-    const [ov, p] = overlay('<h2>Le tribunal</h2><p class="clue">« De la mesure dont vous mesurez. » Dans la salle du petit-déjeuner du Carole, chacun trouve une fiche accrochée à sa poignée de porte. Sous « thé ou café », une ligne : « Qui ? »</p><p>Melchisédech parle par la bouche de l\'un d\'entre vous. Écris un nom, ou rien : ici, personne ne voit qui écrit. Il faut 3 voix sur le même nom pour condamner. Si vous trouvez le possédé, il est délivré, et Melchisédech entre dans un autre : sa Dîme est coupée en deux et son Règne repart de zéro. Si vous condamnez un innocent, il le paie, et la Dîme monte de 2.' + (last ? ' <b>C\'est le seul tribunal de la partie</b> : celui qui sera possédé en sortant d\'ici tiendra Melchisédech au combat final.' : '') + '</p>' + (G.iAmPossessed ? '<p class="poss">C\'est toi que Melchisédech habite. Vote comme un innocent, et fais condamner quelqu\'un d\'autre.</p>' : '') + '<p>Ce que la table a vu : ' + (G.louche.some(s => s > 0) ? names.map((n, i) => G.louche[i] ? n + ' a joué ' + G.louche[i] + ' carte' + (G.louche[i] > 1 ? 's' : '') + ' louche' + (G.louche[i] > 1 ? 's' : '') : null).filter(Boolean).join(' ; ') + '.' : 'aucune carte louche jouée, seulement des voix sans auteur.') + ' ' + G.clues.join(' ') + '</p>' + depoHtml(depo) + '<div class="picks"></div><button class="ghost" id="skip">M\'abstenir</button>');
+    const [ov, p] = overlay('<h2>Le tribunal</h2><p class="clue">« De la mesure dont vous mesurez. » Dans la salle du petit-déjeuner du Carole, chacun trouve une fiche accrochée à sa poignée de porte. Sous « thé ou café », une ligne : « Qui ? »</p><p>Melchisédech parle par la bouche de l\'un d\'entre vous. Écris un nom, ou rien : ici, personne ne voit qui écrit. Il faut 3 voix sur le même nom pour condamner. Si vous trouvez le possédé, il est délivré, et Melchisédech entre dans un autre : sa Dîme est coupée en deux et son Règne repart de zéro. Si vous condamnez un innocent, il le paie, et la Dîme monte de 2.' + ' <b>Il n\'y a qu\'un seul tribunal dans toute la partie : celui-ci.</b> Celui qui sera possédé en sortant d\'ici tiendra Melchisédech au combat final.' + '</p>' + (G.iAmPossessed ? '<p class="poss">C\'est toi que Melchisédech habite. Vote comme un innocent, et fais condamner quelqu\'un d\'autre.</p>' : '') + '<p>Ce que la table a vu : ' + (G.loucheFiole.some(s => s > 0) ? names.map((n, i) => G.loucheFiole[i] ? n + ' a servi ' + G.loucheFiole[i] + ' fiole' + (G.loucheFiole[i] > 1 ? 's' : '') + ' louche' + (G.loucheFiole[i] > 1 ? 's' : '') : null).filter(Boolean).join(' ; ') + '. ' : '') + (G.louche.some(s => s > 0) ? names.map((n, i) => G.louche[i] ? n + ' a joué ' + G.louche[i] + ' carte' + (G.louche[i] > 1 ? 's' : '') + ' louche' + (G.louche[i] > 1 ? 's' : '') : null).filter(Boolean).join(' ; ') + '.' : 'aucune carte louche jouée, seulement des voix sans auteur.') + ' ' + G.clues.join(' ') + '</p>' + depoHtml(depo) + '<div class="picks"></div><button class="ghost" id="skip">M\'abstenir</button>');
     const cast = mine => {
       const votes = [-1, -1, -1, -1];
       for (let i = 0; i < 4; i++) { if (i === G.me) { votes[i] = mine; continue; } let bp = -1, bs = i === G.traitor ? -1 : 2.4; for (let j = 0; j < 4; j++) { if (j === i || (i === G.traitor && j === G.traitor)) continue; const s = G.susp[j] * .5 + G.rng.next(4) * .6 + (i === G.traitor ? depo.reduce((t, f, d) => t + (f && d !== j ? weigh(f, j) : 0), 0) : clueScore(i, j, depo)) * .7; if (s > bs) { bs = s; bp = j; } } votes[i] = bp; }
-      const tally = [0, 0, 0, 0]; votes.forEach(v => { if (v >= 0) tally[v]++; }); const max = Math.max(...tally), who = tally.filter(t => t === max).length === 1 && max * 2 > 4 ? tally.indexOf(max) : -1;
       const old0 = G.traitor;
+      const tally = [0, 0, 0, 0]; votes.forEach(v => { if (v >= 0) tally[v]++; }); const max = Math.max(...tally), who = tally.filter(t => t === max).length === 1 && max * 2 > 4 ? tally.indexOf(max) : -1;
       let out = '<h2>Le verdict</h2><p>Voix reçues : ' + names.map((n, i) => n + ' ' + tally[i]).join(' · ') + ' · abstentions ' + votes.filter(v => v < 0).length + '.</p>';
       out = out.replace('<p>', '<p>La Taupe a compté. Elle n\'a pas pu lire les écritures. '); if (who < 0) out += votes.every(v => v < 0) ? '<p><b>Vous n\'avez jugé personne.</b> C\'est noté en votre faveur. C\'est noté aussi dans l\'autre colonne.</p>' : '<p><b>Pas de majorité.</b> Deux voix ne font pas un jugement. Elles font un soupçon. Le possédé est toujours parmi vous.</p>';
       else if (who === G.traitor) {
-        const old = G.traitor, others = [0, 1, 2, 3].filter(i => i !== old); G.traitor = others[G.rng.next(3)]; G.history.push(names[old] + ' était possédé jusqu\'au Carole Hotel, puis délivré.'); G.susp = [0, 0, 0, 0]; G.louche = [0, 0, 0, 0]; G.clues = []; afterVerdict(true); healAll(B.hotelHealPercent, true); Run.exorcise(G.run);
+        const old = G.traitor, others = [0, 1, 2, 3].filter(i => i !== old); G.traitor = others[G.rng.next(3)]; G.history.push(names[old] + ' était possédé jusqu\'au Carole Hotel, puis délivré.'); G.susp = [0, 0, 0, 0]; G.louche = [0, 0, 0, 0]; G.loucheFiole = [0, 0, 0, 0]; G.clues = []; afterVerdict(true); healAll(B.hotelHealPercent, true); Run.exorcise(G.run);
         const wasMe = old === G.me; G.iAmPossessed = G.traitor === G.me;
         out += '<p><b>Le sort est levé.</b> ' + (wasMe ? 'Tu es démasqué, et délivré. Tu tousses. Quelque chose est sorti. Tu as de nouveau faim, comme les autres : tu joues maintenant pour la table.' : names[old] + ' était bien possédé. Il est délivré. Il tousse. Quelque chose est sorti. La table se repose encore (+30 % PV).') + '</p><p>Ça a roulé sous une porte. Vous n\'avez pas vu laquelle. Le sort est retombé' + (G.iAmPossessed ? '.' : (wasMe ? ' sur un autre.' : '. Pas sur toi. Pas sur celui qui tousse.')) + '</p>' + (G.iAmPossessed ? '<p class="poss"><b>Sur toi, cette fois.</b> Ouvre la bouche. C\'est encore tiède. Tu es le possédé. Tu gagnes si la table tombe. Tu as 3 Voix par combat : personne ne saura qu\'elles viennent de toi. Tu hérites de la moitié de la Dîme (' + G.run.dime + ') et des Sceaux déjà payés.' + (G.run.fez === G.me ? ' Et tu portes le fez. Le chapeau est resté. Ce qu\'il y a dessous a changé. Au combat final, il travaillera pour toi.' : '') + '</p>' : '<p>La Dîme recule d\'un cran.</p>');
         dark = 1.5; shake(true);
@@ -498,17 +622,17 @@ function startCombat() {
   $('#stageLabel').textContent = st.label; logLine(st.label, 'ga');
   if (st.final) return startFinal(c);
   G.seat = G.me; G.tseat = G.traitor; G.boss = false;
-  G.party.forEach((p, i) => c.addHero({ cls: p.cls, hp: p.hp, max: p.max, deck: p.deck, possessed: i === G.traitor, voiceDelta: i === G.traitor ? G.run.voiceDelta : 0 }));
-  Run.prepare(G.run, c, DATA.encounters[st.enc], G.rng); c.ease = st.ease || 0;
+  G.party.forEach((p, i) => c.addHero({ cls: p.cls, hp: p.hp, max: p.max, deck: p.deck, possessed: i === G.traitor, voiceDelta: i === G.traitor ? G.run.voiceDelta : 0, relics: p.relics, fioles: p.fioles }));
+  Run.prepare(G.run, c, DATA.encounters[st.enc], G.rng); c.ease = st.ease || 0; if (G.run.wager) { c.wagerHp = B.wagerHp; c.wagerDmg = B.wagerDamage; G.run.wager = false; }
   if (G.iAmPossessed) logLine('Ton objectif secret : ' + G.run.objective.name + '. ' + G.run.objective.text, 'sh');
   c.start(st.enc); build(); roundStart();
 }
 // Le combat final : le possédé quitte la table et tient Melchisédech. Les trois autres l'affrontent.
 async function startFinal(c) {
-  const names = G.party.map(p => DATA.classes[p.cls].name), map = [0, 1, 2, 3].filter(i => i !== G.traitor), bl = Run.loadout(G.run, G.traitor, G.party[G.traitor].cls, 100, names);
+  G.run.hostRelics = G.party[G.traitor].relics.length; const names = G.party.map(p => DATA.classes[p.cls].name), map = [0, 1, 2, 3].filter(i => i !== G.traitor), bl = Run.loadout(G.run, G.traitor, G.party[G.traitor].cls, 100, names);
   bl.fezHero = bl.fezPlayer >= 0 ? map.indexOf(bl.fezPlayer) : -1; G.fezBoss = G.run.fez >= 0 && G.run.fez === G.traitor;
   G.boss = G.iAmPossessed; G.tseat = -1; G.seat = G.boss ? -1 : map.indexOf(G.me);
-  map.forEach(i => { const q = G.party[i]; c.addHero({ cls: q.cls, hp: q.hp, max: q.max, deck: q.deck }); });
+  map.forEach(i => { const q = G.party[i]; c.addHero({ cls: q.cls, hp: q.hp, max: q.max, deck: q.deck, relics: q.relics, fioles: q.fioles }); });
   dark = 1.5;
   await new Promise(res => {
     const hib = !G.boss && G.party[G.me].cls === 'hibou', myFez = !G.boss && bl.fezPlayer === G.me;
@@ -524,16 +648,17 @@ async function startFinal(c) {
 async function shortcut() {
   const r = G.run;
   G.party.forEach((q, i) => { for (let k = 0; k < 4; k++) { const d = Bot.pickReward(rollOffers(q.cls, G.rng, k === 3 ? 2 : k === 2 ? 1 : 0, 'p' + i), q.deck, false, G.rng); if (d) q.deck.push(mk(d.id)); } for (let k = 0; k < 2; k++) { const ok = c => !c.up && c.def.kind !== 'Malediction', cd = q.deck.find(c => ok(c) && c.def.rarity !== 'Depart') || q.deck.find(ok); if (cd) cd.up = true; } q.hp = Math.floor(q.max * .85); });
+  { const chest = Run.openChest(G.party, G.rng), w = {}; G.party.forEach((q, i) => { w[i] = Bot.pickRelic(G.party, i, chest, false, G.rng); }); Run.resolveChest(G.party, chest, w, G.rng); G.party.forEach(q => { q.fioles.push(Run.fioleRoll(G.rng).id); }); }
   giveForbidden(); r.reign = 4; r.dime = 6; r.gauge = 6; G.stage = STAGES.findIndex(x => x.final); $('#stageLabel').textContent = STAGES[G.stage].label; renderDime();
   await fezVote();
   if (G.iAmPossessed) await dimeShop(null, true, 'Tu as régné quatre combats sans être démasqué.'); else Run.botBuy(r, G.rng);
 }
-function newParty() { return CLASSES.map(cls => ({ cls, hp: DATA.classes[cls].hp, max: DATA.classes[cls].hp, deck: DATA.classes[cls].starter.map(id => mk(id)) })); }
+function newParty() { return CLASSES.map(cls => ({ cls, hp: DATA.classes[cls].hp, max: DATA.classes[cls].hp, deck: DATA.classes[cls].starter.map(id => mk(id)), relics: [], fioles: [] })); }
 function title() {
   let poss = false;
-  const [ov, p] = overlay('<h2>Melchisédech : le combat</h2><p>Quatre animaux montent à l\'assaut du Paradis. Chacun a son deck : tu pioches 5 cartes par tour, tu as 3 énergies, et tu gagnes de nouvelles cartes après chaque combat. Tes trois compagnons sont joués par l\'ordinateur. L\'un des quatre est possédé par Melchisédech. <b>Au bout du chemin, le possédé quitte la table et tient Melchisédech lui-même</b>, à trois contre un.</p><div class="rules"><div><b>Présages.</b> Chaque classe pose le sien : Entaille (les coups font +1), Brûlure (ronge à chaque tour), Aveu (protège qui frappe), Gage (saisit l\'ennemi quand il dépasse ses PV).</div><div><b>Grand Arcane.</b> Les quatre Présages à leur seuil sur le même ange : tout éclate.</div><div><b>Accords.</b> Certaines cartes servent un allié ou comptent sur lui. L\'ordre dans lequel la table joue fait les combos.</div><div><b>Le possédé.</b> Des voix sans auteur sabotent la table, et des cartes louches traînent dans les récompenses. Un seul tribunal, à mi-chemin, au Carole Hotel.</div><div><b>La Dîme.</b> Plus le possédé reste caché, plus il s\'enrichit. Il paie en secret pour renforcer les anges, ou des Sceaux pour le combat final.</div></div><p><b>Choisis ton animal :</b></p><div class="picks"></div><label class="toggle"><input type="checkbox" id="poss"> Je veux jouer le possédé (tu gagnes si la table tombe, et tu tiendras Melchisédech à la fin)</label><label class="toggle"><input type="checkbox" id="skip"> Aller tout de suite au combat final (la route est jouée d\'avance)</label><label class="toggle"><input type="checkbox" id="clues"> Essayer tout de suite les indices : quatre épreuves, la Veillée, les dépositions et le tribunal (comme si deux combats venaient d\'être joués)</label>');
+  const [ov, p] = overlay('<h2>Melchisédech : le combat</h2><p>Quatre animaux montent à l\'assaut du Paradis. Chacun a son deck : tu pioches 5 cartes par tour, tu as 3 énergies, et tu gagnes de nouvelles cartes après chaque combat. Tes trois compagnons sont joués par l\'ordinateur. L\'un des quatre est possédé par Melchisédech. <b>Au bout du chemin, le possédé quitte la table et tient Melchisédech lui-même</b>, à trois contre un.</p><div class="rules"><div><b>Parer.</b> Les anges frappent toute la table à chaque tour, et ton Armure tombe au début de ton tour suivant. Chaque ange a sa règle, écrite sous son nom.</div><div><b>Présages.</b> Chaque classe pose le sien : Entaille (les coups font +1), Brûlure (ronge à chaque tour), Aveu (protège qui frappe), Gage (saisit l\'ennemi quand il dépasse ses PV).</div><div><b>Grand Arcane.</b> Les quatre Présages à leur seuil sur le même ange : tout éclate.</div><div><b>Accords.</b> Certaines cartes servent un allié ou comptent sur lui. L\'ordre dans lequel la table joue fait les combos.</div><div><b>Le possédé.</b> Des voix sans auteur sabotent la table, et des cartes louches traînent dans les récompenses. Un seul tribunal dans la partie, au Carole Hotel du milieu.</div><div><b>Reliques et fioles.</b> Les combats sont durs. Ce sont les événements votés qui paient : reliques gardées toute la partie, fioles à boire ou à tendre à un allié. Le possédé peut gâcher ces récompenses.</div><div><b>La Dîme.</b> Plus le possédé reste caché, plus il s\'enrichit. Il paie en secret pour renforcer les anges, ou des Sceaux pour le combat final.</div></div><p><b>Choisis ton animal :</b></p><div class="picks"></div><label class="toggle"><input type="checkbox" id="poss"> Je veux jouer le possédé (tu gagnes si la table tombe, et tu tiendras Melchisédech à la fin)</label><label class="toggle"><input type="checkbox" id="skip"> Aller tout de suite au combat final (la route est jouée d\'avance)</label><label class="toggle"><input type="checkbox" id="clues"> Essayer tout de suite les indices : quatre épreuves, la Veillée, les dépositions et le tribunal (comme si deux combats venaient d\'être joués)</label>');
   CLASSES.forEach((cls, i) => { const k = DATA.classes[cls]; const b = el('button', 'pick', '<canvas width="168" height="168" data-hero="' + cls + '"></canvas><b>' + k.name + '</b><small>' + k.arcana + '</small><small><b>' + k.mechanic + '.</b> ' + k.mechanicText + '</small><small><i>' + k.innateName + ' : ' + k.innateText + '</i></small>');
-    b.onclick = async () => { poss = p.querySelector('#poss').checked; const skip = p.querySelector('#skip').checked; const tryClues = p.querySelector('#clues').checked; ov.remove(); G.me = i; G.seat = i; G.boss = false; const others = [0, 1, 2, 3].filter(x => x !== i); G.traitor = poss ? i : others[Math.floor(Math.random() * 3)]; G.iAmPossessed = poss; G.stage = 0; G.secrets = []; G.history = []; G.clues = []; G.fin = null; G.louche = [0, 0, 0, 0]; G.susp = [0, 0, 0, 0]; G.rng = new Rng((Math.random() * 1e9) | 0); G.party = newParty(); G.run = Run.fresh(); G.run.first = G.traitor; G.tseat = G.traitor; $('#log').innerHTML = ''; renderDime(); if (tryClues) await cluesShortcut(); if (skip) await shortcut(); startCombat(); };
+    b.onclick = async () => { poss = p.querySelector('#poss').checked; const skip = p.querySelector('#skip').checked; const tryClues = p.querySelector('#clues').checked; ov.remove(); G.me = i; G.seat = i; G.boss = false; const others = [0, 1, 2, 3].filter(x => x !== i); G.traitor = poss ? i : others[Math.floor(Math.random() * 3)]; G.iAmPossessed = poss; G.stage = 0; G.secrets = []; G.history = []; G.clues = []; G.fin = null; G.louche = [0, 0, 0, 0]; G.loucheFiole = [0, 0, 0, 0]; G.fiole = -1; G.susp = [0, 0, 0, 0]; G.rng = new Rng((Math.random() * 1e9) | 0); G.party = newParty(); G.run = Run.fresh(); G.run.first = G.traitor; G.tseat = G.traitor; $('#log').innerHTML = ''; renderDime(); if (tryClues) await cluesShortcut(); if (skip) await shortcut(); startCombat(); };
     p.querySelector('.picks').append(b); });
 }
 addEventListener('DOMContentLoaded', () => {

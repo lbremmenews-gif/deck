@@ -384,7 +384,8 @@ namespace Deck.Rules.Flow
                     if (hu != null)
                     {
                         _lastCardOf.TryGetValue(e.Actor, out string last);
-                        fe.hit = e.Kind == AEvent.MarkApplied ? "presage" : FlowContent.HitOf(string.IsNullOrEmpty(last) ? null : last, string.IsNullOrEmpty(last) ? "" : ClassOf(e.Actor), hu.Shadow);
+                        fe.hit = e.Kind == AEvent.MarkApplied ? "presage"
+                            : FlowContent.HitOfKey(e.Vfx) ?? FlowContent.HitOf(string.IsNullOrEmpty(last) ? null : last, string.IsNullOrEmpty(last) ? "" : ClassOf(e.Actor), hu.Shadow);
                     }
                 }
                 _events.Add(fe);

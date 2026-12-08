@@ -570,6 +570,12 @@ namespace Deck.FlowTests
             Assert.True(seen.Count >= 8, "Trop peu de coups différents vus : " + string.Join(", ", seen));
             Assert.Equal("ombre", FlowContent.HitOf("coup_de_bec", ArcanaContent.Hibou, true));
             Assert.Equal("coup", FlowContent.HitOf(null, ""));
+            // une blessure qui ne vient pas de la carte posée (cierge, pouvoir permanent) se lit à sa clé d'effet
+            Assert.Equal("feu", FlowContent.HitOfKey("cierge_rouge"));
+            Assert.Equal("ombre", FlowContent.HitOfKey("souffle_noir"));
+            Assert.Null(FlowContent.HitOfKey("frappe"));
+            foreach (string key in new[] { "cierge_rouge", "souffle_rouge", "combustion", "souffle_noir", "ombre", "ouroboros", "mat", "doigts", "maree" })
+                Assert.Contains(FlowContent.HitOfKey(key), FlowContent.HitNames);
             // chaque ange a sa fin
             ArcanaCatalog all = ArcanaContent.Build();
             foreach (string foe in all.Foes.Keys) Assert.Contains(FlowContent.DeathOf(foe), FlowContent.DeathNames);

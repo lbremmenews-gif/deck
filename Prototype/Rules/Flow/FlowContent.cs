@@ -252,6 +252,21 @@ namespace Deck.Rules.Flow
 
         /// Le coup dessiné pour cette carte : celui de la carte s'il y en a un, sinon celui de la classe.
         /// Le Hibou en Ombre griffe (sauf carte de feu ou de lumière nommée ci-dessus). Une carte inconnue (fiole, relique) : « coup ».
+        /// <summary>Certaines blessures ne viennent pas de la carte qu'on vient de poser (cierge qui brûle en fin de tour, pouvoir permanent) :
+        /// la clé d'effet de la ligne dit alors quel coup dessiner. Renvoie null si la clé ne dit rien.</summary>
+        public static string HitOfKey(string vfx)
+        {
+            switch (vfx)
+            {
+                case "cierge_rouge": case "souffle_rouge": case "combustion": return "feu";
+                case "souffle_noir": case "ombre": return "ombre";
+                case "ouroboros": return "venin";
+                case "mat": case "doigts": return "lancer";
+                case "maree": return "choc";
+                default: return null;
+            }
+        }
+
         public static string HitOf(string cardId, string classId, bool shadow = false)
         {
             string s;
