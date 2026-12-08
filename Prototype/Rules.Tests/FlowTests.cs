@@ -731,6 +731,7 @@ namespace Deck.FlowTests
             foreach (bool full in new[] { false, true })
             {
                 int met = 0, reached = 0;
+                bool sawJail = false;
                 for (ulong seed = 1; seed <= 10; seed++)
                 {
                     ArcanaGame g = NewGame(seed, full ? FlowOptions.Full() : FlowOptions.Short());
@@ -757,10 +758,23 @@ namespace Deck.FlowTests
                             Assert.Equal(handChapter, x.ChapterOrder);
                             FoeV hand = a.combat.foes.First(f => f.foeId == "main_dieu");
                             Assert.InRange(hand.counter, 1, 5);
-                            // celui qu'elle montre du doigt est le même pour toute la table
-                            Assert.Equal(hand.alive && hand.bound >= 0, a.combat.heroes.Any(h => h.shown));
-                            foreach (HeroV h in a.combat.heroes) if (h.shown) Assert.Equal(hand.bound, h.id);
-                            Assert.Equal(hand.counter <= 1 ? "poing" : "main", hand.strike);
+                            // un coup différent par doigt : la vue dit lequel joue, qui est enfermé et ce qu'il reste à infliger pour le libérer
+                            Assert.InRange(hand.finger, -1, 5);
+                            if (hand.alive && hand.counter <= 1) Assert.True(hand.finger == 5 || hand.finger == -1);
+                            if (hand.alive && hand.finger >= 0 && hand.finger < 5) Assert.True(hand.finger < hand.counter, "un doigt replié ne joue pas");
+                            int jailed = a.combat.heroes.Count(h => h.alive && h.jailed > 0);
+                            Assert.InRange(jailed, 0, 1);
+                            Assert.Equal(jailed > 0, hand.alive && hand.cage > 0);
+                            foreach (HeroV h in a.combat.heroes.Where(h => h.jailed > 0))
+                            {
+                                Assert.False(h.shown, "un héros enfermé ne reçoit aucun coup");
+                                // sa main n'est pas jouable (vue de son propre siège)
+                                CombatV own = x.ViewFor(h.player).combat;
+                                Assert.All(own.hand, cv => Assert.False(cv.playable));
+                                sawJail = true;
+                            }
+                            Assert.True(a.combat.heroes.Count(h => h.shown) <= 1);
+                            Assert.Equal(hand.counter <= 1 ? "poing" : hand.finger == 0 || hand.finger == 4 ? "doigt" : "main", hand.strike);
                             Assert.Contains(hand.strike, FlowContent.StrikeNames);
                         }
                     });
@@ -768,6 +782,7 @@ namespace Deck.FlowTests
                     if (past) { reached++; Assert.True(seen, "La table a dépassé la Main sans la combattre"); }
                 }
                 Assert.True(met > 0, "La Main n'a jamais été rencontrée (" + (full ? "partie complète" : "partie courte") + ")");
+                Assert.True(sawJail, "L'Index n'a jamais enfermé personne (" + (full ? "partie complète" : "partie courte") + ")");
             }
         }
 

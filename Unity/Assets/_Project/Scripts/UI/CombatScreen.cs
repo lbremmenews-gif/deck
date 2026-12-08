@@ -515,10 +515,13 @@ namespace Deck.UI
             else
             {
             bool canEnd = !v.endedTurn && !v.downed;
+            // Enfermé par l'Index de la Main : rien à jouer tant que la table ne l'a pas libéré. Le bouton le dit, et un bandeau explique.
+            int jailCage = MyJailCage(v);
             _endBtn.interactable = canEnd;
             _endImg.sprite = _art != null ? _art.Ui(canEnd ? "bouton_jaune" : "bouton_creme") : null;
-            _endT.text = canEnd ? "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "") : (v.downed ? "À TERRE" : "EN ATTENTE");
+            _endT.text = canEnd ? (jailCage >= 0 ? "PASSER (ENFERMÉ)" : "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "")) : (v.downed ? "À TERRE" : "EN ATTENTE");
             _endT.color = canEnd ? UiKit.Ink : UiKit.Muted;
+            JailBanner(canEnd ? jailCage : -1);
             }
 
             // Pouvoirs maudits : n'existe que chez le traître. Chez les autres, rien.
@@ -1683,6 +1686,7 @@ namespace Deck.UI
                         break;
                     case "Buffed":
                         if (FamiliarFx(l, Mathf.Max(hit, now))) { feelAt = Mathf.Max(hit, now); break; }
+                        if (HandFx(l, Mathf.Max(hit, now))) { feelAt = Mathf.Max(hit, now); break; }
                         if (l.vfx == "fiole" || l.vfx == "fiole_louche") { feelAt = AnimateFiole(l, Mathf.Max(hit, now)); break; }
                         if (l.vfx == "fez" || l.vfx == "sceau")
                         {
@@ -1691,7 +1695,7 @@ namespace Deck.UI
                             At(Mathf.Max(hit, now), () => ShowFezNote(note));
                         }
                         break;
-                    case "Weakened": case "Cursed":
+                    case "Weakened": case "Cursed": case "Stunned":
                         if (HandFx(l, Mathf.Max(hit, now))) feelAt = Mathf.Max(hit, now);
                         break;
                     case "FoeDied":

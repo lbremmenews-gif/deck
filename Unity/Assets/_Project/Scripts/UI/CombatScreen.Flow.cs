@@ -294,9 +294,11 @@ namespace Deck.UI
                 if (foe.alive && (!string.IsNullOrEmpty(foe.ruleName) || foe.bound >= 0))
                 {
                     string line = string.IsNullOrEmpty(foe.ruleName) ? "" : "<b>" + Caps(foe.ruleName) + "</b>";
-                    // un état long (la Main qui montre un héros) passe sur sa propre ligne, au lieu de se couper à côté du nom
-                    bool longState = !string.IsNullOrEmpty(foe.ruleState) && foe.ruleState.Length > 20;
-                    if (!string.IsNullOrEmpty(foe.ruleState)) line += (line.Length == 0 ? "" : longState ? "\n" : "  ") + "<color=#c2412b>" + foe.ruleState + "</color>";
+                    // la Main : l'état dit les doigts levés et le doigt qui joue ; la phrase du héros enfermé est écrite sur la carte de ce héros
+                    string state = IsHand(foe.foeId) ? HandState(foe.ruleState) : foe.ruleState;
+                    // un état long passe sur sa propre ligne, au lieu de se couper à côté du nom
+                    bool longState = !string.IsNullOrEmpty(state) && state.Length > 20;
+                    if (!string.IsNullOrEmpty(state)) line += (line.Length == 0 ? "" : longState ? "\n" : "  ") + "<color=#c2412b>" + state + "</color>";
                     // la Main dit déjà qui elle montre : pas de « lié à » en plus
                     if (foe.bound >= 0 && foe.foeId != "main_dieu")
                     {

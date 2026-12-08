@@ -690,7 +690,7 @@ namespace Deck.UI
 
             bool full = _c.fullGame;
             _c.fullGame = false;
-            bool cases = false, assault = false, familiar = false, chest = false, map = false, hand = false, index = false, poing = false;
+            bool cases = false, assault = false, familiar = false, chest = false, map = false, hand = false, index = false, jail = false, poing = false;
             var seeds = new Queue<int>(new[] { 3, 5, 11, 13, 21, 29, 34, 42, 57, 61, 77, 88 });
             while (seeds.Count > 0 && !(cases && familiar && chest && map && hand && index && poing))
             {
@@ -759,14 +759,21 @@ namespace Deck.UI
                     Check(hand, "la Main de Dieu au combat, seule, plus grande (pose « " + Screen.DebugHandPose + " »)");
                     yield return Shot(LotODir + "unity_main_de_dieu.png");
                 }
-                if (hand && !index && _c.AdvanceUntil(me, v => HandFoe(v) && v.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId) && f.bound >= 0) && v.flow.combat.heroes.Any(h => h.shown), 3000))
+                if (hand && !index && _c.AdvanceUntil(me, v => HandFoe(v) && v.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId) && f.finger == 1 && f.counter > 1), 3000))
                 {
                     Settle(); yield return new WaitForSecondsRealtime(1.5f);
-                    index = Screen.DebugHandPose == "main_index" && Screen.DebugShownHero >= 0;
-                    Check(index, "la Main montre un héros du doigt : planche main_index, contour pointillé et « montré du doigt : couvrez-le »");
+                    index = Screen.DebugHandPose == "main_index";
+                    Check(index, "c'est le tour de l'Index : planche main_index");
                     yield return Shot(LotODir + "unity_main_index.png");
                 }
-                if (hand && !poing && _c.AdvanceUntil(me, v => HandFoe(v) && v.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId) && f.counter == 1 && f.bound < 0), 4000))
+                if (hand && !jail && _c.AdvanceUntil(me, v => HandFoe(v) && v.flow.combat.heroes.Any(h => h.alive && h.jailed > 0), 3000))
+                {
+                    Settle(); yield return new WaitForSecondsRealtime(1.8f);
+                    jail = Screen.DebugJailedHero >= 0;
+                    Check(jail, "l'Index a enfermé un héros : barreaux sur sa carte et étiquette « ENFERMÉ »");
+                    yield return Shot(LotODir + "unity_main_enferme.png");
+                }
+                if (hand && !poing && _c.AdvanceUntil(me, v => HandFoe(v) && v.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId) && f.counter == 1), 4000))
                 {
                     Settle(); yield return new WaitForSecondsRealtime(1.5f);
                     poing = Screen.DebugHandPose == "main_poing";
@@ -774,7 +781,7 @@ namespace Deck.UI
                     yield return Shot(LotODir + "unity_main_poing.png");
                 }
             }
-            Debug.Log("[CLIC] lot O : cases " + cases + ", assaut " + assault + ", familier " + familiar + ", coffre " + chest + ", chemin " + map + ", Main " + hand + ", index " + index + ", poing " + poing);
+            Debug.Log("[CLIC] lot O : cases " + cases + ", assaut " + assault + ", familier " + familiar + ", coffre " + chest + ", chemin " + map + ", Main " + hand + ", index " + index + ", enfermé " + jail + ", poing " + poing);
             // lot P : un vrai Assaut général et une mort d'ange en jouant, une carte « en Ombre », le procès-verbal à colonnes
             bool realAssault = false, death = false, shadowShot = false, pvCols = false;
             _deathP = false;
