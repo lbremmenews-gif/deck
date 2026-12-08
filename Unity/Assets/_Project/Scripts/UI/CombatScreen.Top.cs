@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Deck.Authority;
 using TMPro;
@@ -214,6 +215,8 @@ namespace Deck.UI
             {
                 sb.Append(r.cls).Append(r.hp).Append('/').Append(r.max).Append(r.hand).Append('e').Append(r.en).Append(r.done).Append(r.alive);
                 foreach (F.RelicV rl in r.seat.relics) sb.Append(rl.id).Append(',');
+                foreach (F.FioleV fv in r.seat.fioles) sb.Append(fv.id).Append(';');
+                sb.Append(r.seat.fioleSlots);
                 sb.Append('|');
             }
             sb.Append("fez").Append(f != null ? f.fez : -1);
@@ -224,7 +227,7 @@ namespace Deck.UI
             for (int i = 0; i < rows.Count; i++)
             {
                 var r = rows[i];
-                float y = 100f + i * 50f;
+                float y = 100f + i * (rows.Any(q => q.seat.fioleSlots > 0 || q.seat.fioles.Count > 0) ? 66f : 50f);
                 Image sign = Img(_others, "signe_" + r.cls, Caps(r.name));
                 Place(sign.rectTransform, 36, y, 40, 40);
                 if (!r.alive) sign.color = new Color(0.6f, 0.58f, 0.56f, 1f);
@@ -260,6 +263,7 @@ namespace Deck.UI
                     Place(ok.rectTransform, r.en >= 0 ? 366 : (r.hand >= 0 ? 316 : 262), y, 22, 22);
                 }
                 OtherRelics(r.seat, r.en >= 0 ? 400f : (r.hand >= 0 ? 350f : 296f), y);
+                OtherFioles(r.seat, 36f, y + 31f);
             }
         }
     }

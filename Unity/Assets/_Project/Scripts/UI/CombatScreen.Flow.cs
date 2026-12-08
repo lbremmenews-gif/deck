@@ -233,8 +233,14 @@ namespace Deck.UI
                 // Intentions : jusqu'à trois, côte à côte au-dessus de la tête.
                 uw.bubblePicto.gameObject.SetActive(false);
                 uw.bubbleT.gameObject.SetActive(false);
-                Transform old = uw.bubble.Find("Intentions");
-                if (old != null) DestroyNow(old.gameObject);
+                // Toutes les anciennes rangées, même celles qui attendent leur destruction (deux mises à jour dans la même image) : un seul nombre à l'écran.
+                for (int oi = uw.bubble.childCount - 1; oi >= 0; oi--)
+                {
+                    Transform old = uw.bubble.GetChild(oi);
+                    if (old.name != "Intentions") continue;
+                    old.SetParent(null, false);
+                    DestroyNow(old.gameObject);
+                }
                 var intents = foe.alive ? foe.intents.Take(3).ToList() : new List<F.IntentV>();
                 uw.bubble.gameObject.SetActive(intents.Count > 0);
                 if (intents.Count > 0)
@@ -279,8 +285,7 @@ namespace Deck.UI
                     sx += 44f;
                 }
                 // Sa règle propre : le nom en petit titre, l'état à côté ; la phrase s'ouvre en bulle au survol. Lié à un héros : son nom dessous.
-                Transform oldRule = uw.root.Find("Règle de l'ange");
-                if (oldRule != null) DestroyNow(oldRule.gameObject);
+                DestroyChildren(uw.root, "Règle de l'ange");
                 if (foe.alive && (!string.IsNullOrEmpty(foe.ruleName) || foe.bound >= 0))
                 {
                     string line = string.IsNullOrEmpty(foe.ruleName) ? "" : "<b>" + Caps(foe.ruleName) + "</b>";
@@ -434,6 +439,7 @@ namespace Deck.UI
             _bottomNotes.Clear();
             var phase = (F.FlowPhase)f.phase;
             if (phase != F.FlowPhase.Hotel) { _pendingBuy = -1; _hotelView = 0; _upPick = -1; _hotelArrived = false; }
+            if (phase == F.FlowPhase.Map || phase == F.FlowPhase.Event || phase == F.FlowPhase.Hotel) _fiolesFound.Clear();
             if (phase != F.FlowPhase.Reward) { _rewardSeen = false; _rewardIntroDone = false; }
             if (!(v.over || phase == F.FlowPhase.Over)) _overIntroDone = false;
             if (phase != F.FlowPhase.Event || f.evt.stage != 1) _hammerTarget = -1;
@@ -971,7 +977,9 @@ namespace Deck.UI
 
         private void TickFlow(float now, float st)
         {
-            bool talk = Narrator.Showing && Narrator.Bottom;
+            // Une seule réplique à la fois : le Lecteur qui parle après un souffle le remplace.
+            if (_whisperRt != null && Narrator.Showing && Narrator.ShownAt > _whisperAt) { Destroy(_whisperRt.gameObject); _whisperRt = null; }
+            bool talk = Narrator.Bottom && (Narrator.Showing || _whisperRt != null);
             foreach (TextMeshProUGUI t in _bottomNotes) if (t != null) t.alpha = talk ? 0f : 1f;
             if (_v != null && _v.phase != "Combat") Juice.ClearChains(); // aucun « ×N / dégâts » ne survit au combat, même animé en retard
             TickFez(now);

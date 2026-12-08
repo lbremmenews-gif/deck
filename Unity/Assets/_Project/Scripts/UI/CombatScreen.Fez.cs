@@ -145,7 +145,47 @@ namespace Deck.UI
         }
 
         /// <summary>Le souffle : une ligne pour moi seul, en italique, sur une bande de papier en bas au milieu, 6 secondes.</summary>
-        private void ShowWhisper(string text) => PaperStrip(text, 900f, true, 6f, "murmure", ref _whisperRt);
+        private void ShowWhisper(string text)
+        {
+            // Hors combat (événement, coffre, insigne, carte…) : tout en bas, sur la même bande que le Lecteur, une réplique à la fois.
+            if (Narrator.Bottom) { Narrator.Hide(); BottomStrip(text, 6f, "murmure", ref _whisperRt); }
+            else PaperStrip(text, 900f, true, 6f, "murmure", ref _whisperRt);
+            _whisperAt = Time.realtimeSinceStartup;
+        }
+
+        private float _whisperAt = -10f;
+
+        /// <summary>Une réplique sur une seule bande tout en bas de l'écran (1500 × 56), comme le Lecteur hors combat.</summary>
+        private void BottomStrip(string text, float seconds, string sound, ref RectTransform slot)
+        {
+            if (_topStage == null) return;
+            if (slot != null) Destroy(slot.gameObject);
+            RectTransform strip = UiKit.Rect("Souffle", _topStage);
+            strip.anchorMin = strip.anchorMax = new Vector2(0f, 1f);
+            strip.pivot = new Vector2(0.5f, 0.5f);
+            strip.sizeDelta = new Vector2(1500f, 56f);
+            strip.anchoredPosition = new Vector2(960f, -1048f);
+            slot = strip;
+            Image back = Img(strip, "__aucun", "Papier"); back.sprite = null; back.color = new Color(0.937f, 0.894f, 0.784f, 0.92f);
+            UiKit.Stretch(back.rectTransform);
+            TextMeshProUGUI t = Txt(strip, text, 22, UiKit.Ink, false, TextAlignmentOptions.Center);
+            t.fontStyle = FontStyles.Italic;
+            t.textWrappingMode = TextWrappingModes.Normal;
+            t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 22;
+            Local(t.rectTransform, 0, 0, 1460f, 50f);
+            var cg = strip.gameObject.AddComponent<CanvasGroup>();
+            cg.blocksRaycasts = false;
+            if (sound != null) Sfx.Play(sound, 0.7f);
+            float start = Now;
+            _fezAnim.Add(now =>
+            {
+                if (strip == null) return false;
+                float k = now - start;
+                cg.alpha = k < 0.3f ? k / 0.3f : k > seconds - 0.5f ? Mathf.Clamp01(1f - (k - seconds + 0.5f) / 0.5f) : 1f;
+                if (k > seconds) { Destroy(strip.gameObject); return false; }
+                return true;
+            });
+        }
 
         private RectTransform _fezNoteRt;
 

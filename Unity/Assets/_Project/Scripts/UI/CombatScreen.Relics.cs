@@ -90,10 +90,9 @@ namespace Deck.UI
             var sb = new StringBuilder();
             sb.Append(wager ? "pari|" : "|");
             if (me != null) foreach (F.RelicV r in me.relics) sb.Append(r.id).Append(',');
+            sb.Append(FioleSig(v));
             string sig = sb.ToString();
-            int n = me != null ? me.relics.Count : 0;
-            float left = 1740f - n * 46f - (wager ? 150f : 0f);
-            if (sig == _myRelicsSig && _myRelics != null) return left;
+            if (sig == _myRelicsSig && _myRelics != null) return _myRelicsLeft;
             _myRelicsSig = sig;
             if (_myRelics == null) { _myRelics = UiKit.Rect("Mes reliques", _banner); UiKit.Stretch(_myRelics); }
             UiKit.Clear(_myRelics);
@@ -119,8 +118,12 @@ namespace Deck.UI
                     return new List<F.KeywordV> { k ?? new F.KeywordV { id = "", name = "Pari tenu", text = "La table a tenu le Pari : les anges frappent plus fort, et les souvenirs sont meilleurs si elle gagne ce combat.", classId = "" } };
                 }, false);
             }
-            return left;
+            x = DrawMyFioleRack(v, x);
+            _myRelicsLeft = x;
+            return x;
         }
+
+        private float _myRelicsLeft = 1740f;
 
         /// <summary>Les reliques d'un autre joueur, en petites pastilles au bout de sa ligne.</summary>
         private void OtherRelics(F.SeatV s, float x0, float y)
@@ -163,7 +166,7 @@ namespace Deck.UI
             Image b = Img(parent, "__aucun", "Gâcher");
             b.sprite = null;
             b.color = on ? new Color(0.45f, 0.12f, 0.10f, 0.92f) : new Color(0.114f, 0.102f, 0.137f, 0.55f);
-            Place(b.rectTransform, 590, 1012, 470, 40);
+            Place(b.rectTransform, 590, 978, 470, 38);
             TextMeshProUGUI t = Txt(b.rectTransform, "Si on me désigne, je gâche (1 Dîme)", 17, UiKit.Cream, false, TextAlignmentOptions.Center);
             t.margin = Vector4.zero;
             UiKit.Stretch(t.rectTransform);
@@ -177,17 +180,41 @@ namespace Deck.UI
         /// <summary>Une table de bois sombre au milieu de l'écran, où l'on pose les reliques.</summary>
         private void RelicTable(Transform parent, float top, float h)
         {
-            Image shade = Img(parent, "__aucun", "Ombre de la table"); shade.sprite = null; shade.color = new Color(0f, 0f, 0f, 0.18f);
-            PlaceTL(shade.rectTransform, 170, top + 14f, 1600, h);
-            Image wood = Img(parent, "__aucun", "Table"); wood.sprite = null; wood.color = TableWood;
-            PlaceTL(wood.rectTransform, 160, top, 1600, h);
-            Image edge = Img(parent, "__aucun", "Bord de la table"); edge.sprite = null; edge.color = TableEdge;
-            PlaceTL(edge.rectTransform, 160, top + h - 14f, 1600, 14f);
-            for (int i = 0; i < 5; i++)
+            // Une étagère claire dans le trait du jeu : rien qu'un trait d'encre irrégulier pour la planche, un second plus fin pour son épaisseur, deux consoles.
+            float y = top + ShelfY;
+            var rng = new System.Random(7);
+            for (float x = 170f; x < 1750f; )
             {
-                Image grain = Img(parent, "__aucun", "Veine"); grain.sprite = null; grain.color = new Color(0f, 0f, 0f, 0.10f);
-                PlaceTL(grain.rectTransform, 200 + i * 290, top + 22f + (i * 37 % 5) * 18f, 220 + (i * 53 % 90), 3f);
+                float len = 60f + (float)rng.NextDouble() * 90f;
+                float th = 4f + (float)rng.NextDouble() * 2.5f;
+                InkStroke(parent, x, y + ((float)rng.NextDouble() - 0.5f) * 3f, Mathf.Min(len + 4f, 1750f - x), th, ((float)rng.NextDouble() - 0.5f) * 0.8f);
+                x += len;
             }
+            for (float x = 190f; x < 1730f; )
+            {
+                float len = 80f + (float)rng.NextDouble() * 120f;
+                InkStroke(parent, x, y + 16f + ((float)rng.NextDouble() - 0.5f) * 2f, Mathf.Min(len, 1730f - x), 2f, ((float)rng.NextDouble() - 0.5f) * 0.6f);
+                x += len + 6f + (float)rng.NextDouble() * 18f;
+            }
+            foreach (float bx in new[] { 260f, 1660f })
+            {
+                InkStroke(parent, bx, y + 18f, 3f, 46f, 0f);
+                InkStroke(parent, bx, y + 18f, 40f, 3f, -48f);
+            }
+        }
+
+        private const float ShelfY = 142f;
+
+        /// <summary>Un trait d'encre droit (x, y : début à gauche, centré en hauteur), légèrement incliné.</summary>
+        private void InkStroke(Transform parent, float x, float y, float w, float th, float angle)
+        {
+            Image s = Img(parent, "__aucun", "Trait"); s.sprite = null; s.color = UiKit.Ink;
+            RectTransform rt = s.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0f, 0.5f);
+            rt.sizeDelta = new Vector2(w, th);
+            rt.anchoredPosition = new Vector2(x, -y);
+            rt.localEulerAngles = new Vector3(0, 0, -angle);
         }
 
         /// <summary>Une relique en grand sur la table : dessin, nom, texte ; grisée si pas pour moi ; cliquable si je peux la prendre.</summary>
@@ -219,17 +246,20 @@ namespace Deck.UI
             RectTransform icon = RelicIcon(group, r, cx, cy, size, false);
             Color ic = string.IsNullOrEmpty(r.classId) ? UiKit.Ink : ClassInk(r.classId);
             TextMeshProUGUI nm = Txt(group, Caps(r.name), 24, ic, true, TextAlignmentOptions.Center, 2);
-            Place(nm.rectTransform, cx, cy + size * 0.5f + 64f, 330f, 34f);
+            Place(nm.rectTransform, cx, cy + size * 0.5f + 90f, 330f, 34f);
             nm.enableAutoSizing = true; nm.fontSizeMin = 15; nm.fontSizeMax = 24;
             TextMeshProUGUI tx = Txt(group, BoldKeywords(r.text), 19, UiKit.Ink, false, TextAlignmentOptions.Top);
             tx.textWrappingMode = TextWrappingModes.Normal;
-            PlaceTL(tx.rectTransform, cx - 155f, cy + size * 0.5f + 88f, 310f, 140f);
+            PlaceTL(tx.rectTransform, cx - 155f, cy + size * 0.5f + 114f, 310f, 140f);
             tx.enableAutoSizing = true; tx.fontSizeMin = 13; tx.fontSizeMax = 19;
             TipOnCard(hit.rectTransform, r.text);
+            // Deux ou trois hachures d'ombre sous la relique, sur la planche.
+            for (int k = 0; k < 3; k++) InkStroke(parent, cx - 46f + k * 30f, tableTop + ShelfY + 6f, 26f, 2.5f, 35f);
             if (!string.IsNullOrEmpty(note))
             {
-                TextMeshProUGUI nt = Txt(group, note, 17, mine ? UiKit.Red : CountGrey, true, TextAlignmentOptions.Center, 3);
-                Place(nt.rectTransform, cx, cy + size * 0.5f + 244f, 330f, 26f);
+                // Hors du groupe grisé : la note reste bien lisible.
+                TextMeshProUGUI nt = Txt(parent, note, 20, mine ? UiKit.Red : UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+                Place(nt.rectTransform, cx, tableTop + ShelfY + 44f, 330f, 28f);
             }
             if (clickable && ok && click != null)
             {
@@ -270,7 +300,7 @@ namespace Deck.UI
             if (!any) HoverLift.Add(b, b.rectTransform, new Vector2(0f, -4f), _art != null ? _art.Ui("option_barre_survol") : null);
             string mineTxt = e.myRelic >= 0 && e.myRelic < n ? "Ton choix : " + e.relics[e.myRelic].name : (any ? "Ton choix : peu importe" : "Tu n'as pas encore choisi");
             TextMeshProUGUI ct = Txt(_phase, mineTxt + "   ·   " + e.votedCount + " / " + f.playerCount + " ont choisi", 20, CountGrey, true, TextAlignmentOptions.Center, 2);
-            Place(ct.rectTransform, 960, 1000, 1200, 30);
+            Place(ct.rectTransform, 960, 988, 1200, 30);
         }
 
         /// <summary>L'insigne : un seul joueur choisit parmi trois ; les autres regardent.</summary>

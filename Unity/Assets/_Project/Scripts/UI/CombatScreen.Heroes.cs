@@ -20,8 +20,7 @@ namespace Deck.UI
             foreach (F.HeroV h in f.combat.heroes)
             {
                 if (!_unitsById.TryGetValue(h.id, out UnitW uw) || uw.root == null) continue;
-                Transform old = uw.root.Find("Atours");
-                if (old != null) DestroyNow(old.gameObject);
+                DestroyChildren(uw.root, "Atours");
                 RectTransform deco = UiKit.Rect("Atours", uw.root);
                 deco.anchorMin = deco.anchorMax = new Vector2(0.5f, 0.5f);
                 deco.sizeDelta = new Vector2(uw.w, uw.h);

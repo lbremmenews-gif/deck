@@ -79,6 +79,7 @@ namespace Deck.UI
             }
             if (_rewardShownAt < 0f) _rewardShownAt = Now;
             DrawRecap(f);
+            DrawFiolesFound(f);
 
             if (r.done)
             {

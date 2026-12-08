@@ -196,7 +196,8 @@ namespace Deck.UI
             HotelOverlay("LE COMPTOIR", 560);
             var cards = ho.shop.Where(s => s.kind == "carte").ToList();
             var bin = ho.shop.Where(s => s.kind == "retrait").ToList();
-            var stamps = ho.shop.Where(s => s.kind != "carte" && s.kind != "retrait").ToList();
+            var stamps = ho.shop.Where(s => s.kind != "carte" && s.kind != "retrait" && s.kind != "fiole").ToList();
+            var flasks = ho.shop.Where(s => s.kind == "fiole").ToList();
             for (int i = 0; i < cards.Count && i < 4; i++)
             {
                 F.ShopItemV it = cards[i];
@@ -237,6 +238,7 @@ namespace Deck.UI
                 if (!it.sold && ok) { F.ShopItemV item = it; MakeClickable(st, () => BuyItem(item)); HoverLift.Add(st, st.rectTransform, new Vector2(0f, -6f)); }
                 PriceTag(cx + 6f, cy + 98f, it.price, ok, it.sold);
             }
+            DrawShopFioles(f, flasks, stamps.Count);
             if (bin.Count > 0)
             {
                 F.ShopItemV it = bin[0];
@@ -257,7 +259,7 @@ namespace Deck.UI
             Place(h2.rectTransform, 960, 753, 1000, 32);
             if (stamps.Count > 0 || bin.Count > 0)
             {
-                string desc = string.Join("   ·   ", stamps.Concat(bin).Where(s => !s.sold).Select(s => s.name + " : " + s.text));
+                string desc = string.Join("   ·   ", stamps.Concat(bin).Concat(flasks).Where(s => !s.sold).Select(s => s.name + " : " + s.text));
                 TextMeshProUGUI d = Txt(_phase, desc, 17, UiKit.Muted, false);
                 Place(d.rectTransform, 960, 795, 1500, 28);
                 d.color = UiKit.Hex(0xb9ac8f);

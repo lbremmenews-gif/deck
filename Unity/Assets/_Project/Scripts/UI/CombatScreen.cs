@@ -383,6 +383,8 @@ namespace Deck.UI
             UpdateJournal();
             bool combat = view != null && view.phase == "Combat" && !view.over;
             Narrator.Bottom = view != null && !combat;
+            if (!combat && _fioleAim >= 0) { _fioleAim = -1; ShowFiolePrompt(null); }
+            if (combat) _fioleMenu = -1;
             bool fed = false;
             // Après un combat (souvenirs, fin de partie), la scène reste dessous, figée sous un voile.
             bool scene = combat || (view != null && view.hasFlow && view.flow != null && (view.over || view.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Reward));
@@ -407,9 +409,11 @@ namespace Deck.UI
                 if (_powersRt != null) { DestroyNow(_powersRt.gameObject); _powersRt = null; _powersBtn = null; _powersT = null; }
                 _cards.Clear();
             }
+            CollectFiolesFound(newLines);
             DrawPhase(view);
             RenderFlow(view, newLines, animate && !seatChanged);
             FeelRest(newLines, fed, backlog);
+            SnapshotFioles(view);
             Tick();
         }
 
@@ -528,6 +532,19 @@ namespace Deck.UI
         {
             if (o == null) return;
             if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
+        }
+
+        /// <summary>Retire tous les enfants de ce nom, même ceux qui attendent leur destruction (deux mises à jour dans la même image).</summary>
+        private static void DestroyChildren(Transform parent, string name)
+        {
+            if (parent == null) return;
+            for (int i = parent.childCount - 1; i >= 0; i--)
+            {
+                Transform c = parent.GetChild(i);
+                if (c.name != name) continue;
+                c.SetParent(null, false);
+                DestroyNow(c.gameObject);
+            }
         }
 
         private static void DestroyNow(GameObject go)
@@ -1058,7 +1075,8 @@ namespace Deck.UI
         private Deck.Rules.Flow.CardV FlowCard(int index)
         {
             if (_v == null || !_v.hasFlow || _v.flow == null || _v.flow.combat == null) return null;
-            foreach (var c in _v.flow.combat.hand) if (c.index == index) return c;
+            // Melchisédech (le possédé au combat final) joue sa propre main : ses cartes prennent aussi CardArt/<id>.
+            foreach (var c in _v.flow.combat.iAmBoss ? _v.flow.combat.bossHand : _v.flow.combat.hand) if (c.index == index) return c;
             return null;
         }
 
@@ -1191,6 +1209,7 @@ namespace Deck.UI
             if (kb.f1Key.wasPressedThisFrame) { _debugBarOn = !_debugBarOn; _seatSignature = "?"; DrawSeatBar(); }
             if (!kb.escapeKey.wasPressedThisFrame || InputBlocked) return;
             if (_popupOpen) { ClosePopup(); return; }
+            if (CancelFiole()) return;
             if (EscapeScreen()) return;
             if (_aimCard != null || _aimPower >= 0) { CancelAim(); return; }
             ShowMenuPopup();
@@ -1208,6 +1227,7 @@ namespace Deck.UI
             bool held = !sim && mouse != null && mouse.leftButton.isPressed;
             bool cancel = !sim && mouse != null && mouse.rightButton.wasPressedThisFrame; // Échap est géré par EscapeKey (menu)
             Vector2 m = MouseMock();
+            if (_fioleAim >= 0) { HandleFioleAim(down, cancel, m); return; }
 
             if (_popupOpen) { if (cancel) ClosePopup(); return; }
 
@@ -1562,6 +1582,7 @@ namespace Deck.UI
                         feelAt = hit;
                         break;
                     case "Buffed":
+                        if (l.vfx == "fiole" || l.vfx == "fiole_louche") { feelAt = AnimateFiole(l, Mathf.Max(hit, now)); break; }
                         if (l.vfx == "fez" || l.vfx == "sceau")
                         {
                             if (l.vfx == "fez") Pop(l.targetId, "", UiKit.Ochre, "fez", Mathf.Max(hit, now), false);
@@ -1746,6 +1767,7 @@ namespace Deck.UI
             TickPhase(now, st);
             TickFlow(now, st);
             TickTips(now);
+            TickFioles();
         }
 
         /// <summary>Plafond de taille d'une carte de la scène pendant une action (plus de gros plan).</summary>
