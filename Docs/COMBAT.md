@@ -777,30 +777,42 @@ Le bestiaire complet est dans `Docs/BESTIAIRE.md` (fil des monstres) : chaque an
 | L'Ophanim | La roue tourne : la table entière ne peut jouer que 3 cartes par héros debout à chaque tour, tous joueurs confondus. Il faut décider qui joue quoi. |
 | Gabriel aux Mille Yeux | Tant qu'un œil est ouvert, aucun coup ne lui fait plus de 10. Chaque coup ferme un œil ; ils se rouvrent à chaque tour. Les petites cartes d'abord, les grosses ensuite. |
 | Voix sans Bouche | Écho : elle renvoie à son auteur la moitié du plus gros coup reçu dans le tour. Ses intentions sont cachées. |
-| **La Main de Dieu** (sous-boss) | Cinq Doigts : elle frappe une fois par doigt levé. Chaque cinquième de ses PV perdu lui replie un doigt, tout de suite. Au dernier, elle ferme le poing : un seul coup, énorme. |
+| **La Main de Dieu** (sous-boss) | Cinq Doigts : un doigt par tour, et chaque doigt a son coup (le Pouce écrase, l'Index enferme, le Majeur balaie, l'Annulaire protège, l'Auriculaire donne des pichenettes). Chaque cinquième de ses PV perdu lui replie un doigt. Au dernier, elle ferme le poing. |
 
 ### Le sous-boss : la Main de Dieu
 
 Demande de Loïc : la main qu'on voit sur l'écran où l'on choisit son chemin devient un sous-boss. C'est elle qui poussait les pions ; un jour, elle s'abat sur le chemin.
 
-- **Sa règle, Cinq Doigts.** Elle commence à cinq doigts, donc cinq coups par attaque sur toute la table. Chaque cinquième de ses PV perdu en replie un, et l'attaque annoncée baisse aussitôt : on voit « ×5 » devenir « ×4 » avant qu'elle frappe. Le combat est brutal au début et se calme si la table frappe fort et vite. Au dernier cinquième, elle ferme le poing : un seul coup, très lourd.
-- **Son geste.** Un tour sur trois environ, elle **montre un héros du doigt**. Son coup suivant ne tombe que sur lui, deux fois plus fort. La table a un tour entier pour le couvrir (Armure donnée, Garde, soin). Qui a aidé se voit ; les règles le comptent (`HeroView.ShownCover`).
+- **Sa règle, Cinq Doigts** (demande de Loïc du 8 décembre : « chaque doigt est une attaque différente »). Elle joue un doigt par tour, toujours dans le même ordre, et la table voit lequel arrive :
+
+| Doigt | Son coup | Ce que la table peut faire |
+|---|---|---|
+| **Le Pouce** | Il écrase un seul héros, celui qui a le plus de PV. Un coup très lourd. | Le couvrir : Armure donnée, Garde, soin. |
+| **L'Index** | Il désigne un héros et l'**enferme**. Enfermé, le héros ne joue plus aucune carte et ne reçoit plus aucun coup. | Blesser la Main : dès qu'elle a perdu 10 % de ses PV, elle lâche prise, et le héros peut jouer tout de suite. Sinon elle le garde deux tours. |
+| **Le Majeur** | Il balaie toute la table d'un coup moyen. | Chacun se protège. |
+| **L'Annulaire** | Il serre son anneau : 40 Armure, et +1 Force pour le reste du combat. | Un tour sans coup : c'est le moment de frapper ou de se soigner. |
+| **L'Auriculaire** | Trois pichenettes sur le héros qui a le moins de PV. | Couvrir le plus fragile. |
+
+- **Les doigts se replient.** Chaque cinquième de ses PV perdu replie un doigt, en partant du petit : l'Auriculaire, puis l'Annulaire, le Majeur, l'Index. Un doigt replié ne joue plus. Et si c'est lui qui allait jouer ce tour-ci, **son coup est annulé** : la Main secoue ses doigts et ne fait rien. Replier l'Index libère aussi le héros enfermé. Au dernier cinquième, elle ferme le poing et frappe toute la table à chaque tour.
+- **Ce que ça donne à jouer.** À chaque tour une question différente : qui couvrir, faut-il tout miser sur les dégâts pour libérer l'ami enfermé, peut-on replier le doigt avant qu'il tombe ? Un héros enfermé ne compte plus pour l'Assaut général : les trois autres peuvent le déclencher seuls, et l'Assaut suffit souvent à faire lâcher prise.
+- **Ce que l'enquête y gagne.** Qui a blessé la Main pendant qu'un allié était enfermé se sait (`HeroView.JailBreak`), comme ce que chacun a donné au héros visé par le Pouce ou l'Auriculaire (`HeroView.ShownCover`). Un possédé qui traîne des pieds se voit.
+- Le Pouce et l'Auriculaire ne visent qu'un héros : c'est une exception voulue à la règle « un ange frappe toute la table ». L'Index n'enferme jamais le dernier héros libre (il le pique à la place).
 - **Sa place.** Partie courte : rencontre `main_de_dieu`, à la place de l'Ophanim, juste avant le dernier Carole Hotel. Partie complète : rencontre `ch4_main`, premier combat du quatrième ciel, tout de suite après le tribunal du milieu. Elle est seule en scène.
 - **Ce qu'elle laisse.** Un coffre : une relique par joueur.
-- Ange `main_dieu`, 600 PV de base, attaque de 9 par doigt, poing de 62 (avant les réglages du chapitre).
+- Ange `main_dieu`, 760 PV de base ; Pouce 90, Majeur 44, Auriculaire 16 trois fois, poing 70 (avant les réglages du chapitre : en partie courte cela donne 960 PV, 43, 21, 8 trois fois et 33). Prise de l'Index : `Balance.CagePercent` 10, `CageTurns` 2. Mesuré avec les robots : la table la bat 9 fois sur 10 en partie courte, il lui reste 41 % de ses PV ; un ou deux héros enfermés par combat, presque toujours libérés par la table ; un coup annulé par combat environ.
 
 Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâts de base : `Balance.ChapterHp` {92, 124, 158, 194, 228, 262} et `ChapterDamage` {34, 38, 43, 48, 53, 58} pour les chapitres I à VI. Les dégâts de base sont bas parce que chaque attaque touche les quatre héros. Par-dessus, `FoeHpPercent` 117 et `FoeDamagePercent` 115 durcissent tous les anges.
 
 ## 16. Équilibrage
 
-Chiffres mesurés le 8 décembre au matin, après l'Assaut général, les familiers, la Main de Dieu et les trésors. Le but demandé par Loïc : des combats très durs, que de bons votes aux événements rattrapent.
+Chiffres mesurés le 8 décembre à midi, après l'Assaut général, les familiers, les trésors et la Main de Dieu aux cinq coups. Le but demandé par Loïc : des combats très durs, que de bons votes aux événements rattrapent.
 
 Parties jouées par des robots, à quatre avec un possédé, un seul tribunal (600 parties par ligne) :
 
 | Situation | Partie courte | Six chapitres |
 |---|---|---|
-| La table ne gagne rien aux événements | 37 % | 22 % |
-| Votes moyens (les loyaux votent bien 2 fois sur 3, le possédé gâche 6 fois sur 10 quand il peut) | 54 % | 48 % |
+| La table ne gagne rien aux événements | 38 % | 21 % |
+| Votes moyens (les loyaux votent bien 2 fois sur 3, le possédé gâche 6 fois sur 10 quand il peut) | 53 % | 50 % |
 
 La cible reste une partie sur deux pour chaque camp. Sans les événements, la table perd nettement plus souvent : ce sont toujours eux qui font la différence.
 
@@ -845,7 +857,7 @@ Pour relancer : `dotnet run -c Release --project Prototype/Sim -- arcanes vite 6
 - **Ajouts du 8 décembre au matin** (détail dans `/mnt/project-files/combat/CLARTE_FAMILIERS_MAIN.md`) :
   - Assaut général : `FoeView.Tagged` (quatre cases : Épée, Bâton, Coupe, Denier), `FoeView.AssaultMissing` (les héros debout qui n'ont pas encore marqué cet ange), `ArcanaCombat.AssaultRule` (la phrase à afficher). L'événement s'appelle toujours `AEvent.GrandArcane`, clé d'effet `grand_arcane`.
   - Familiers : `Catalog.Familiars`, `HeroView.Familiar` (public), `ArcanaFamiliars.Rule` ; clés d'effet `familier_couleuvre`, `familier_hydre`, `familier_basilic`, `familier_mord`, `morsure_familier`, `familier_nourri`, `familier_encaisse`, `familier_tombe`, `familier_avale`.
-  - Main de Dieu : ange `main_dieu`, rencontres `main_de_dieu` et `ch4_main`, coup `MoveOp.Point` ; `FoeView.RuleState` (« Doigts levés : 4 », « Poing fermé ») ; clés d'effet `doigt_replie`, `poing`, `montre_du_doigt`.
+  - Main de Dieu : ange `main_dieu`, rencontres `main_de_dieu` et `ch4_main`, coup `MoveOp.Point` (l'Index enferme) ; `FoeView.Finger` (le doigt qui joue ce tour : 0 pouce, 1 index, 2 majeur, 3 annulaire, 4 auriculaire, 5 le poing, -1 coup annulé), `FoeView.Cage` (dégâts qu'il reste à lui infliger pour libérer le héros enfermé), `HeroView.Jailed` (tours restants), `ArcanaCombat.Fingers(f)` (doigts encore levés) ; `FoeView.RuleState` (« Doigts levés : 4. Ce tour : le Majeur », « Poing fermé ») ; clés d'effet `doigt_pouce`, `doigt_index`, `doigt_majeur`, `doigt_annulaire`, `doigt_auriculaire` (le doigt qui joue), `enferme`, `libere` (la table l'a libéré), `relache` (délai écoulé), `doigt_replie`, `doigt_secoue` (coup annulé), `poing`.
   - Trésors : `Encounter.Chest` (ouvrir un coffre après ce combat), `Encounter.Insigne` (un insigne au choix par joueur).
-  - Enquête : `HeroView.AssaultHeldUp`, `ShownCover`, `Shown`.
+  - Enquête : `HeroView.AssaultHeldUp`, `ShownCover` (aide donnée au héros que la Main vise seul), `Shown` (ce héros est visé), `JailBreak` (dégâts infligés à la Main pendant qu'un allié était enfermé).
 - Démo du navigateur (`Docs/demo`) : elle joue une partie courte avec toutes ces règles. Pour la reconstruire : `dotnet run -c Release --project Prototype/Sim -- arcanes json > /tmp/arcana.json`, puis `python3 Docs/demo/build.py /tmp/arcana.json`.
