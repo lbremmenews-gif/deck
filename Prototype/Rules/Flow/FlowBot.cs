@@ -250,13 +250,39 @@ namespace Deck.Rules.Flow
 
         // ---------- Les indices : ce qu'un robot en fait ----------
 
+        /// Ce qu'un robot lit dans une piste, comme un joueur : la piste dit le fait (« pas celui qui a joué le plus de cartes »),
+        /// le procès-verbal du combat dit qui c'est. Rend les joueurs écartés ; vide si le procès-verbal n'est plus là ou ne tranche pas.
+        public static List<int> Reads(FlowView v, FicheV f)
+        {
+            var none = new List<int>();
+            if (v == null || f == null || f.kind != 3) return none;
+            FightReportV r = v.reports.FirstOrDefault(x => x.number == f.answer);
+            int n = r == null ? 0 : r.rows.Count;
+            if (n < 3) return none;
+            int[] val = new int[n];
+            foreach (FightRowV row in r.rows)
+            {
+                if (row.player < 0 || row.player >= n) return none;
+                val[row.player] = f.a == 0 ? row.damage : f.a == 1 ? row.help : f.a == 2 ? row.hpLost : f.a == 3 ? row.cards : f.a == 4 ? row.energyLeft : f.a == 5 ? row.heldUp : row.cover;
+            }
+            List<int> o = Enumerable.Range(0, n).OrderByDescending(i => val[i]).ToList();
+            switch (f.b)
+            {
+                case 0: return val[o[0]] > val[o[1]] ? new List<int> { o[0] } : none;
+                case 1: return val[o[n - 1]] < val[o[n - 2]] ? new List<int> { o[n - 1] } : none;
+                case 2: return n >= 4 && val[o[1]] > val[o[2]] ? o.Skip(2).OrderBy(i => i).ToList() : none;
+                case 3: return n >= 4 && val[o[n - 2]] < val[o[n - 3]] ? o.Take(n - 2).OrderBy(i => i).ToList() : none;
+            }
+            return none;
+        }
+
         /// Ce que dit une fiche si « c » est le possédé : positif, elle l'accuse ; négatif, elle l'innocente.
-        private static double Weigh(FicheV f, int c)
+        private static double Weigh(FlowView v, FicheV f, int c)
         {
             bool inPair = f.a == c || f.b == c;
             switch (f.kind)
             {
-                case 3: return f.cleared.Contains(c) ? -3 : 1;
+                case 3: { List<int> read = Reads(v, f); return read.Count == 0 ? 0 : read.Contains(c) ? -3 : 1; }
                 case 1: return f.answer == 1 ? (inPair ? 2 : -3) : (inPair ? -3 : 1.5);
                 case 0: return f.answer == 2 || !inPair ? 0 : ((f.answer == 0 ? f.a : f.b) == c ? 1 : -1);
                 default: return f.a == c && f.answer == 0 ? 1 : 0;
@@ -269,12 +295,12 @@ namespace Deck.Rules.Flow
         {
             double s = 0;
             // une piste d'après combat est sûre ; une fiche de la nuit a pu être retouchée
-            foreach (FicheV f in v.fiches) s += (f.nightly ? 1 : 2.5) * Weigh(f, c);
+            foreach (FicheV f in v.fiches) s += (f.nightly ? 1 : 2.5) * Weigh(v, f, c);
             if (withDepositions)
                 foreach (DepositionV d in v.tribunal.depositions)
                 {
                     if (d.nothing || d.player == v.player || d.player == c) continue;
-                    s += Weigh(d.fiche, c);
+                    s += Weigh(v, d.fiche, c);
                 }
             if (v.register.known && v.register.cleanest == c) s -= 0.5;
             return s;
@@ -304,7 +330,7 @@ namespace Deck.Rules.Flow
             if (v.possessed)
             {
                 // il suit la meute : le loyal que les dépositions accusent le plus
-                var heat = others.Select(c => new { c, s = v.tribunal.depositions.Where(d => !d.nothing && d.player != c).Sum(d => Weigh(d.fiche, c)) + rng.Next(100) / 200.0 }).OrderByDescending(x => x.s).First();
+                var heat = others.Select(c => new { c, s = v.tribunal.depositions.Where(d => !d.nothing && d.player != c).Sum(d => Weigh(v, d.fiche, c)) + rng.Next(100) / 200.0 }).OrderByDescending(x => x.s).First();
                 return heat.c;
             }
             var ranked = others.Select(c => new { c, s = Score(v, c, true) }).OrderByDescending(x => x.s).ToList();

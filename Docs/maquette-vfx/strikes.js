@@ -313,6 +313,53 @@
   };
   INFO.vague = { nom: 'La Vague', quoi: 'un mur d\'eau se lève à gauche, se recourbe et s\'abat sur la carte' };
 
+
+  // ---------- 16. Le Poing : la Main de Dieu a replié tous ses doigts ; un seul coup, énorme ----------
+  function fistDown(ctx, r, x, bot) {
+    const top = bot - 300;
+    K.shape(ctx, r, [[x - 110, top - 560], [x + 110, top - 560], [x + 128, top + 30], [x - 128, top + 30]], FLESH, 7);
+    K.shape(ctx, r, [[x - 170, top], [x + 170, top], [x + 184, bot - 60], [x + 150, bot], [x - 150, bot], [x - 184, bot - 60]], FLESH, 8);
+    [-114, -38, 38, 114].forEach((dx, i) => { K.blob(ctx, r, x + dx, bot - 6, 42, 34, FLESH, 7); K.line(ctx, r, [[x + dx - 20, bot - 26], [x + dx + 20, bot - 26]], 4, INK, 0.6); if (i) K.line(ctx, r, [[x + dx - 38, bot - 150], [x + dx - 38, bot - 34]], 4, INK, 0.6); });
+    K.shape(ctx, r, [[x - 196, bot - 150], [x + 80, bot - 130], [x + 100, bot - 96], [x + 80, bot - 62], [x - 190, bot - 76], [x - 212, bot - 112]], FLESH, 7);
+    K.shape(ctx, r, [[x + 30, bot - 122], [x + 78, bot - 118], [x + 74, bot - 76], [x + 30, bot - 80]], CREAM, 3.5);
+    K.almond(ctx, r, x, top + 86, 72, 40, RED, 0, 1, 1);
+  }
+  S.poing = (ctx, f, r) => {
+    const bot = key(f, [[0, -40], [2, 170], [3, 130], [4, 70], [5, 644], [7, 636], [9, 560], [11, 300], [13, -80]]);
+    if (f >= 1 && f <= 4) fade(ctx, 0.12 + 0.08 * f, () => K.blob(ctx, r, CX, CY + 80, 170 + 18 * f, 170 + 12 * f, INK, 0));
+    if (f >= 5) { cracks(ctx, r, CX, CB - 4, 2.2, key(f, [[5, 1], [10, 1], [14, 0]])); cracks(ctx, r, CX - 30, CB + 16, 1.3, key(f, [[5, 1], [10, 1], [14, 0]])); dust(ctx, r, CX, CB - 10, key(f, [[5, 1.2], [11, 2.6]]), key(f, [[5, 1], [9, 0.8], [14, 0]])); }
+    if (f >= 5 && f <= 9) fade(ctx, key(f, [[5, 0.9], [9, 0]]), () => K.blob(ctx, r, CX, CB - 6, 200 + (f - 5) * 44, 56 + (f - 5) * 14, null, 9));
+    if (f === 4) streaks(ctx, r, CX, 130, 170, 7, Math.PI / 2, 56);
+    if (f <= 13) fistDown(ctx, r, CX + (f === 6 ? 8 : f === 7 ? -6 : f === 8 ? 3 : 0), bot);
+    if (f === 5 || f === 6) { star(ctx, r, 116, 624, f === 5 ? 1.7 : 1.3, RED); star(ctx, r, 524, 632, f === 5 ? 1.6 : 1.2, YELLOW); star(ctx, r, CX + 10, 730, f === 5 ? 1.1 : 0.8, CREAM); }
+    if (f >= 5 && f <= 10) splat(ctx, r, CX, CB - 30, key(f, [[5, 1.6], [10, 3.4]]), INK, 16);
+  };
+  INFO.poing = { nom: 'Le Poing', quoi: 'la Main ferme le poing et l\'abat : un seul coup, énorme, la page se fend' };
+
+  // ---------- 17. Le Doigt : la Main montre un héros ; aucun dégât, mais son prochain coup ne tombera que sur lui ----------
+  function fingerDown(ctx, r, x, tip) {
+    const top = tip - 470;
+    K.shape(ctx, r, [[x - 40, top - 520], [x + 190, top - 520], [x + 206, top + 40], [x - 60, top + 40]], FLESH, 7);
+    K.shape(ctx, r, [[x - 78, top], [x + 226, top], [x + 236, top + 170], [x - 86, top + 170]], FLESH, 7);
+    [88, 150, 212].forEach(dx => { K.shape(ctx, r, [[x + dx - 31, top + 150], [x + dx + 31, top + 150], [x + dx + 32, top + 206], [x + dx + 16, top + 226], [x + dx - 16, top + 226], [x + dx - 32, top + 206]], FLESH, 7); K.line(ctx, r, [[x + dx - 18, top + 198], [x + dx + 18, top + 198]], 3.5, INK, 0.6); });
+    K.shape(ctx, r, [[x - 84, top + 96], [x + 60, top + 116], [x + 70, top + 150], [x - 76, top + 150]], FLESH, 7);
+    K.shape(ctx, r, [[x - 36, top + 150], [x + 36, top + 150], [x + 34, tip - 34], [x, tip], [x - 34, tip - 34]], FLESH, 7);
+    K.line(ctx, r, [[x - 22, top + 290], [x + 22, top + 290]], 3.5, INK, 0.8);
+    K.shape(ctx, r, [[x - 19, tip - 62], [x + 19, tip - 62], [x + 15, tip - 26], [x - 15, tip - 26]], CREAM, 3.5);
+    K.almond(ctx, r, x + 74, top + 64, 54, 30, RED, 0, 1, 1);
+  }
+  S.doigt = (ctx, f, r) => {
+    const tip = key(f, [[0, -80], [3, 150], [4, 120], [5, 300], [6, 290], [12, 292], [14, 100], [15, -120]]);
+    if (f >= 5) fade(ctx, key(f, [[5, 1], [12, 1], [15, 0.55]]), () => {
+      const n = 40, part = key(f, [[5, 0.25], [9, 1]]), pts = [];
+      for (let i = 0; i <= Math.round(n * part); i++) { const a = -Math.PI / 2 + i / n * Math.PI * 2; pts.push([CX + Math.cos(a) * 176, CY + 12 + Math.sin(a) * 236]); }
+      ctx.save(); ctx.setLineDash([26, 18]); K.line(ctx, r, pts, 9, RED, 0.6); ctx.restore();
+    });
+    if (f <= 14) fingerDown(ctx, r, CX + (f === 5 ? 3 : f === 6 ? -2 : 0), tip);
+    if (f === 5 || f === 6) { [[-70, -10], [70, -10], [-96, 40], [96, 40]].forEach(q => K.line(ctx, r, [[CX + q[0] * 0.6, 300 + q[1] * 0.4 + 30], [CX + q[0] * 1.3, 300 + q[1] + 30]], 6, RED, 0.3)); }
+  };
+  INFO.doigt = { nom: 'Le Doigt', quoi: 'l\'index de la Main descend et désigne la carte ; un cercle rouge pointillé se trace autour d\'elle' };
+
   window.strikeNames = Object.keys(S);
   window.strikeInfo = INFO;
   window.strikeSize = [640, 800]; window.strikeFrames = 16; window.strikeImpact = 5;

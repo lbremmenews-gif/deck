@@ -120,7 +120,9 @@ namespace Deck.Net
             try
             {
                 await EnsureSignedIn();
-                var options = new SessionOptions { MaxPlayers = LobbyState.MaxSeats, IsPrivate = true }.WithRelayNetwork();
+                // deux places de plus que la table : un joueur qui relance son jeu revient sous un nouveau profil, avant que l'ancien ne soit parti.
+                // La table elle-même refuse un cinquième joueur (NetTable.AddClient).
+                var options = new SessionOptions { MaxPlayers = LobbyState.MaxSeats + 2, IsPrivate = true }.WithRelayNetwork();
                 _session = await MultiplayerService.Instance.CreateSessionAsync(options);
                 _code = _session.Code;
                 Debug.Log("[AUTOTEST] code " + _code);

@@ -48,7 +48,7 @@ namespace Deck.UI
         private void RefreshBoardPins(PlayerView v)
         {
             if (v == null || !v.hasFlow || v.flow == null) return;
-            string sig = string.Join(",", v.flow.seats.Select(s => s.pin));
+            string sig = string.Join(",", v.flow.seats.Select(s => s.pin)) + "|" + string.Join(",", v.flow.board.Select(b => b.noted ? 1 : 0));
             bool changed = sig != _boardPins;
             _boardPins = sig;
             if (changed && DebugBoardOpen) OpenBoard();
@@ -63,6 +63,20 @@ namespace Deck.UI
             DebugLastPin = a;
             Sfx.Play(a < 0 ? "onglet" : "marteau", 0.6f, a < 0 ? 1f : 1.4f);
             PlayFlow(FK.Pin, a);
+        }
+
+        /// <summary>Pour le test : la dernière note « écarté » envoyée (joueur), -2 si aucune.</summary>
+        public int DebugLastNote = -2;
+        public void DebugToggleNote(int player) => ToggleNote(player);
+
+        /// <summary>Je note pour moi seul que j'écarte ce joueur (ou je l'efface). Personne d'autre ne le voit ; le jeu ne coche rien à ma place.</summary>
+        private void ToggleNote(int target)
+        {
+            F.FlowView f = Flow;
+            if (f == null || _v == null || !f.clues || target == _v.playerId) return;
+            DebugLastNote = target;
+            Sfx.Play("onglet", 0.6f, 1.2f);
+            PlayFlow(FK.Note, target);
         }
 
         /// <summary>Un clic droit sur cette image fait l'action (sans gêner le clic gauche déjà posé).</summary>
@@ -159,16 +173,29 @@ namespace Deck.UI
         /// Le procès-verbal d'un combat : une feuille de registre un peu de travers, une ligne par joueur, colonnes dégâts, aide, PV perdus,
         /// cartes, énergie laissée. Renvoie le centre de chaque ligne (pour poser un billet sur un joueur). circle : les cases à cercler.
         /// </summary>
+        public int DebugReportCols;
         private Dictionary<int, Vector2> ReportTable(Transform parent, F.FlowView f, F.FightReportV r, int me, float x, float y, float w, float tilt, HashSet<(int player, int stat)> circle = null)
         {
             var rowAt = new Dictionary<int, Vector2>();
-            float nameW = w * 0.3f, colW = (w - nameW - 30f) / 5f;
+            // « a fait attendre » (l'Assaut général) et « a couvert » (le héros montré du doigt) : seulement quand une valeur n'est pas nulle
+            var heads = new List<string>(StatHeads);
+            bool held = r.rows.Any(x => x.heldUp != 0), cov = r.rows.Any(x => x.cover != 0);
+            if (held) heads.Add("a fait attendre");
+            if (cov) heads.Add("a couvert");
+            // la colonne c montre la statistique statOf[c] (0 dégâts, 1 aide, 2 PV perdus, 3 cartes, 4 énergie, 5 a fait attendre, 6 a couvert)
+            var statOf = new List<int> { 0, 1, 2, 3, 4 };
+            if (held) statOf.Add(5);
+            if (cov) statOf.Add(6);
+            int nc = heads.Count;
+            DebugReportCols = nc;
+            float nameW = w * (nc > 5 ? 0.24f : 0.3f), colW = (w - nameW - 30f) / nc;
             float headY = y + 22f, row0 = y + 72f, rowH = 54f;
             float x0 = x + 18f;
-            for (int c = 0; c < 5; c++)
+            for (int c = 0; c < nc; c++)
             {
-                TextMeshProUGUI hh = Txt(parent, StatHeads[c], 19, CountGrey, false, TextAlignmentOptions.BottomLeft);
-                hh.fontStyle = FontStyles.Italic;
+                bool told = circle != null && circle.Any(k => k.stat == statOf[c]);   // une de mes pistes parle de cette colonne
+                TextMeshProUGUI hh = Txt(parent, heads[c], 19, told ? UiKit.Red : CountGrey, told, TextAlignmentOptions.BottomLeft);
+                hh.fontStyle = told ? FontStyles.Italic | FontStyles.Bold : FontStyles.Italic;
                 RectTransform hr = hh.rectTransform;
                 Place(hr, x0 + nameW + colW * (c + 0.5f) + 18f, headY - 6f, 120f, 26f);
                 hr.localEulerAngles = new Vector3(0, 0, 30f);
@@ -181,13 +208,15 @@ namespace Deck.UI
                 TextMeshProUGUI nm = Txt(parent, ClueName(f, row.player, me), 24, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 14; nm.fontSizeMax = 24;
                 PlaceTL(nm.rectTransform, x0 + 4f, ry - 18f, nameW - 8f, 36f);
-                int[] vals = { row.damage, row.help, row.hpLost, row.cards, row.energyLeft };
-                for (int c = 0; c < 5; c++)
+                var vals = new List<int> { row.damage, row.help, row.hpLost, row.cards, row.energyLeft };
+                if (held) vals.Add(row.heldUp);
+                if (cov) vals.Add(row.cover);
+                for (int c = 0; c < nc; c++)
                 {
                     float vx = x0 + nameW + colW * (c + 0.5f);
-                    TextMeshProUGUI vt = Txt(parent, vals[c].ToString(), 24, UiKit.Ink, false, TextAlignmentOptions.Center);
+                    bool toldCol = circle != null && circle.Contains((row.player, statOf[c]));
+                    TextMeshProUGUI vt = Txt(parent, vals[c].ToString(), toldCol ? 27 : 24, UiKit.Ink, toldCol, TextAlignmentOptions.Center);
                     Place(vt.rectTransform, vx, ry, colW, 34f);
-                    if (circle != null && circle.Contains((row.player, c))) InkEllipse(parent, vx, ry, Mathf.Min(38f, colW * 0.5f), 20f, 3.5f);
                 }
                 Image l = Img(parent, "__aucun", "Ligne"); l.sprite = null; l.color = new Color(0.43f, 0.4f, 0.35f, 0.45f);
                 PlaceTL(l.rectTransform, x0, ry + rowH * 0.5f - 2f, w - 36f, 1.5f);
@@ -208,15 +237,17 @@ namespace Deck.UI
             return sheet;
         }
 
-        /// <summary>Les cases à cercler d'un procès-verbal : celles des joueurs que mes pistes de ce combat écartent, dans leur colonne.</summary>
+        /// <summary>
+        /// Les colonnes d'un procès-verbal dont parlent mes pistes de ce combat (toute la colonne, pour chaque joueur). Le jeu ne désigne
+        /// plus personne (Loïc, 8 décembre : « il ne faut pas donner la réponse au joueur ») : il montre où lire, le joueur trouve qui.
+        /// </summary>
         private HashSet<(int, int)> PisteCircles(F.FlowView f, int number)
         {
             var set = new HashSet<(int, int)>();
             foreach (F.FicheV fi in f.fiches.Where(x => x.kind == 3 && x.answer == number))
             {
-                if (fi.a < 0 || fi.a > 4) continue;
-                if (fi.b <= 1) foreach (int p in fi.cleared) set.Add((p, fi.a));
-                else foreach (F.SeatV s in f.seats) if (!fi.cleared.Contains(s.player)) set.Add((s.player, fi.a));
+                if (fi.a < 0 || fi.a > 6) continue;
+                foreach (F.SeatV s in f.seats) set.Add((s.player, fi.a));
             }
             return set;
         }
@@ -333,7 +364,7 @@ namespace Deck.UI
             RawImage veil = PaperVeil(_popup, 0.97f);
             TextMeshProUGUI t = Txt(_popup, "Le tableau d'enquête", 64, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
             Place(t.rectTransform, 960, 188, 1300, 76);
-            TextMeshProUGUI st = Txt(_popup, "Ce que tu sais, et qui soupçonne qui. Clique une carte pour y épingler ton soupçon : tout le monde le voit.", 24, UiKit.Ink, false, TextAlignmentOptions.Center);
+            TextMeshProUGUI st = Txt(_popup, "Clic gauche sur une carte : tu notes pour toi seul que tu l'écartes. Clic droit : tu épingles ton soupçon, tout le monde le voit.", 24, UiKit.Ink, false, TextAlignmentOptions.Center);
             st.fontStyle = FontStyles.Italic;
             Place(st.rectTransform, 960, 246, 1500, 34);
             TextMeshProUGUI esc = Txt(_popup, "Échap : refermer", 22, UiKit.Ink, false, TextAlignmentOptions.MidlineRight);
@@ -380,14 +411,15 @@ namespace Deck.UI
                     PlaceTL(sb.rectTransform, cx - 140f, cy + ch * 0.5f + 58f, 280f, 56f);
                 }
                 F.BoardRowV row = f.board.FirstOrDefault(b => b.player == s.player);
-                if (row != null && row.cleared > 0 && s.player != me) Stamp(_popup, (row.cleared > 1 ? "écarté × " + row.cleared : "écarté"), cx, cy + ch * 0.5f + 124f, -3f);
+                // le tampon « écarté » est posé par le joueur (clic gauche), jamais par le jeu
+                if (row != null && row.noted && s.player != me) Stamp(_popup, "écarté", cx, cy + ch * 0.5f + 124f, -3f);
                 Image hit = null;
                 if (s.player != me)
                 {
                     hit = Img(_popup, "__aucun", "Épingler " + s.name); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f); hit.canvasRenderer.cullTransparentMesh = false;
                     Place(hit.rectTransform, cx, cy, cw + 16f, ch + 16f);
                     int pl = s.player;
-                    MakeClickable(hit, () => { TogglePin(pl); });
+                    MakeClickable(hit, () => { ToggleNote(pl); });
                     HoverLift.Add(hit, card, new Vector2(0f, -8f));
                 }
                 PinnableCard(_popup, f, me, s.player, cx, cy, cw, ch, hit);
@@ -461,17 +493,15 @@ namespace Deck.UI
             PlaceTL(ck.rectTransform, x + 34f, after + 70f, w - 68f, 60f);
         }
 
-        /// <summary>« Deux de tes fiches écartent Maëlle. Pour toi, il reste Sacha ou Noa. » D'après mes fiches seulement.</summary>
+        /// <summary>« Tu as écarté Maëlle. Pour toi, il reste Sacha ou Noa. » D'après mes propres notes : le jeu ne recoupe plus à ma place.</summary>
         private string BoardSummary(F.FlowView f, int me)
         {
             var others = f.board.Where(b => b.player != me).ToList();
-            var cleared = others.Where(b => b.cleared > 0).ToList();
-            if (cleared.Count == 0) return f.fiches.Count == 0 ? "Pas encore de fiche dans ton carnet." : "Tes fiches n'écartent encore personne.";
-            var left = others.Where(b => b.cleared == 0).Select(b => ClueName(f, b.player, me)).ToList();
-            string c = cleared.Count == 1
-                ? (cleared[0].cleared > 1 ? Number(cleared[0].cleared) + " de tes fiches écartent " : "Une de tes fiches écarte ") + ClueName(f, cleared[0].player, me) + "."
-                : "Tes fiches écartent " + Join(cleared.Select(b => ClueName(f, b.player, me)).ToList(), "et") + ".";
-            string l = left.Count == 0 ? " Elles écartent tout le monde : l'une d'elles ment." : left.Count == 1 ? " Pour toi, il reste " + left[0] + "." : " Pour toi, il reste " + Join(left, "ou") + ".";
+            var cleared = others.Where(b => b.noted).ToList();
+            if (cleared.Count == 0) return f.fiches.Count == 0 ? "Pas encore de fiche dans ton carnet." : "Lis tes fiches contre les procès-verbaux, puis note ici qui tu écartes.";
+            var left = others.Where(b => !b.noted).Select(b => ClueName(f, b.player, me)).ToList();
+            string c = "Tu as écarté " + Join(cleared.Select(b => ClueName(f, b.player, me)).ToList(), "et") + ".";
+            string l = left.Count == 0 ? " Tu as écarté tout le monde : une de tes fiches ment, ou tu t'es trompé." : left.Count == 1 ? " Pour toi, il reste " + left[0] + "." : " Pour toi, il reste " + Join(left, "ou") + ".";
             return c + l;
         }
 

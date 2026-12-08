@@ -189,7 +189,7 @@ namespace Deck.Rules.Flow
         };
 
         /// Les coups du Paradis : ce qu'on voit quand un ange frappe (dessins : Docs/maquette-vfx/strikes.js, planches Resources/Strikes/coup_<nom>.png).
-        /// Quinze coups : main, machoire, rayon, glaive, trompette, plumes, roue, corde, calice, faux, fleche, tampon, gomme, etoile, vague.
+        /// Dix-sept planches : main, machoire, rayon, glaive, trompette, plumes, roue, corde, calice, faux, fleche, tampon, gomme, etoile, vague, poing, doigt.
         private static readonly Dictionary<string, string> Strikes = new Dictionary<string, string>
         {
             { "rongeur", "machoire" }, { "hurleur", "trompette" }, { "larve", "trompette" }, { "epouvantail", "main" }, { "moissonneur", "faux" },
@@ -208,7 +208,9 @@ namespace Deck.Rules.Flow
         };
 
         /// Les noms de tous les coups dessinés (une planche chacun).
-        public static readonly string[] StrikeNames = { "main", "machoire", "rayon", "glaive", "trompette", "plumes", "roue", "corde", "calice", "faux", "fleche", "tampon", "gomme", "etoile", "vague" };
+        public static readonly string[] StrikeNames = { "main", "machoire", "rayon", "glaive", "trompette", "plumes", "roue", "corde", "calice", "faux", "fleche", "tampon", "gomme", "etoile", "vague", "poing", "doigt" };
+        /// « poing » : le coup de la Main de Dieu quand elle a replié tous ses doigts (foes[i].strike le dit tout seul).
+        /// « doigt » : pas un coup ; à jouer sur le héros visé quand arrive l'effet « montre_du_doigt » (elle le désigne).
 
         public static string StrikeOf(string foeId)
         {
@@ -246,7 +248,7 @@ namespace Deck.Rules.Flow
 
         // ----- Les coups des héros : quelle animation se dessine sur la carte de l'ange quand une carte le touche -----
         /// Les noms de tous les coups de héros dessinés (une planche chacun, Resources/Hits/touche_<nom>.png).
-        public static readonly string[] HitNames = { "lame", "lancer", "langue", "epee", "choc", "bec", "lumiere", "ombre", "crocs", "venin", "feu", "coup", "presage" };
+        public static readonly string[] HitNames = { "lame", "lancer", "langue", "epee", "choc", "bec", "lumiere", "ombre", "crocs", "venin", "feu", "coup", "presage", "assaut" };
 
         private static readonly Dictionary<string, string> Hits = new Dictionary<string, string>
         {

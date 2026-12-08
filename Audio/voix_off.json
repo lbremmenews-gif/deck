@@ -7,7 +7,7 @@
   "voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
  },
  "fichier": "Unity/Assets/_Project/Resources/Audio/VoixOff/{id}.ogg",
- "total_repliques": 298,
+ "total_repliques": 329,
  "declencheurs": [
   {
    "id": "partie_debut",
@@ -2906,6 +2906,295 @@
      "id": "main_s_abat_3",
      "texte": "Vous vous demandiez à qui était cette main. Ne demandez pas. Frappez.",
      "diction": "Vous vous demandiez à qui était cette main. Ne demandez pas. Frappez.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "main_doigt",
+   "priorite": 2,
+   "chance": 60,
+   "quand": "La Main (le sous-boss) replie un doigt : elle a perdu un cinquième de ses PV.",
+   "repliques": [
+    {
+     "id": "main_doigt_1",
+     "texte": "Un doigt de moins. Elle compte sur vous. C'est une façon de parler.",
+     "diction": "Un doigt de moins. Elle compte sur vous. C'est une façon de parler.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_doigt_2",
+     "texte": "Elle replie un doigt. On dirait qu'elle compte à rebours. Je ne sais pas vers quoi.",
+     "diction": "Elle replie un doigt. On dirait qu'elle compte à rebours. Je ne sais pas vers quoi.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_doigt_3",
+     "texte": "Encore un doigt plié. À ce rythme, il lui restera de quoi faire un poing. Réfléchissez-y.",
+     "diction": "Encore un doigt plié. À ce rythme, il lui restera de quoi faire un poing. Réfléchissez-y.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_doigt_4",
+     "texte": "Un doigt rentre. Elle frappe moins souvent. Je n'ai pas dit moins fort.",
+     "diction": "Un doigt rentre. Elle frappe moins souvent. Je n'ai pas dit moins fort.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "main_montre",
+   "priorite": 2,
+   "chance": 60,
+   "quand": "La Main montre un héros du doigt : son prochain coup ne tombera que sur lui, doublé.",
+   "repliques": [
+    {
+     "id": "main_montre_1",
+     "texte": "Elle montre quelqu'un du doigt. C'est mal élevé. C'est surtout mauvais signe.",
+     "diction": "Elle montre quelqu'un du doigt. C'est mal élevé. C'est surtout mauvais signe.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_montre_2",
+     "texte": "Désigné. Je ne voudrais pas être à sa place. Je ne voudrais être à la place d'aucun de vous, notez.",
+     "diction": "Désigné. Je ne voudrais pas être à sa place. Je ne voudrais être à la place d'aucun de vous, notez.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_montre_3",
+     "texte": "Le doigt s'arrête sur l'un de vous. Les autres peuvent se mettre devant. Ou regarder ailleurs.",
+     "diction": "Le doigt s'arrête sur l'un de vous. Les autres peuvent se mettre devant. Ou regarder ailleurs.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_montre_4",
+     "texte": "Elle a choisi. Le prochain coup a un nom dessus. Couvrez-le, si vous y tenez.",
+     "diction": "Elle a choisi. Le prochain coup a un nom dessus. Couvrez-le, si vous y tenez.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "main_poing",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "La Main ferme le poing : il ne lui reste qu'un cinquième de ses PV.",
+   "repliques": [
+    {
+     "id": "main_poing_1",
+     "texte": "Plus de doigts. Un poing. Elle a fini de compter.",
+     "diction": "Plus de doigts. Un poing. Elle a fini de compter.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_poing_2",
+     "texte": "Le poing est fermé. On ne lit plus rien dans cette main. On la reçoit.",
+     "diction": "Le poing est fermé. On ne lit plus rien dans cette main. On la reçoit.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_poing_3",
+     "texte": "Voilà le poing. C'est la dernière ligne de sa page. Elle est écrite en gros.",
+     "diction": "Voilà le poing. C'est la dernière ligne de sa page. Elle est écrite en gros.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "familier_nait",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Le Serpent invoque un familier (couleuvre, hydre ou basilic).",
+   "repliques": [
+    {
+     "id": "familier_nait_1",
+     "texte": "Le Serpent a pondu quelque chose. Ça siffle. Ça a faim. Ça lui ressemble.",
+     "diction": "Le Serpent a pondu quelque chose. Ça siffle. Ça a faim. Ça lui ressemble.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "familier_nait_2",
+     "texte": "Un familier. Enfin quelqu'un, à cette table, qui mord sans poser de questions.",
+     "diction": "Un familier. Enfin quelqu'un, à cette table, qui mord sans poser de questions.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "familier_nait_3",
+     "texte": "Une petite bête de plus sur la page. Elle prendra les coups à la place de son maître. Brave petite.",
+     "diction": "Une petite bête de plus sur la page. Elle prendra les coups à la place de son maître. Brave petite.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "familier_nait_4",
+     "texte": "Ça vient d'éclore. Ne vous attachez pas.",
+     "diction": "Ça vient d'éclore. Ne vous attachez pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "familier_tombe",
+   "priorite": 1,
+   "chance": 50,
+   "quand": "Le familier du Serpent tombe sous un coup.",
+   "repliques": [
+    {
+     "id": "familier_tombe_1",
+     "texte": "Le familier est tombé. Il a pris le coup à la place d'un autre. Personne ne lui avait demandé son avis.",
+     "diction": "Le familier est tombé. Il a pris le coup à la place d'un autre. Personne ne lui avait demandé son avis.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "familier_tombe_2",
+     "texte": "Une petite bête en moins. Le Serpent en refera une. Elles sont toutes pareilles, paraît-il.",
+     "diction": "Une petite bête en moins. Le Serpent en refera une. Elles sont toutes pareilles, paraît-il.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "familier_tombe_3",
+     "texte": "Il est mort pour vous. Un instant de silence. Voilà. C'est fait.",
+     "diction": "Il est mort pour vous. Un instant de silence. Voilà. C'est fait.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "coffre",
+   "priorite": 2,
+   "chance": 70,
+   "quand": "Un coffre s'ouvre après un combat gagné : chacun dit quelle relique il veut.",
+   "repliques": [
+    {
+     "id": "coffre_1",
+     "texte": "Un coffre. Ouvert. Personne ne se demande qui l'a rempli. Servez-vous.",
+     "diction": "Un coffre. Ouvert. Personne ne se demande qui l'a rempli. Servez-vous.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "coffre_2",
+     "texte": "Des reliques. Chacun veut la même, j'imagine. Réglez ça entre vous, je regarde.",
+     "diction": "Des reliques. Chacun veut la même, j'imagine. Réglez ça entre vous, je regarde.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "coffre_3",
+     "texte": "Prenez, prenez. Là-haut, on ne compte plus ce qui manque. On compte ceux qui prennent.",
+     "diction": "Prenez, prenez. Là-haut, on ne compte plus ce qui manque. On compte ceux qui prennent.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "piste",
+   "priorite": 1,
+   "chance": 35,
+   "quand": "Après un combat gagné, la Taupe glisse une piste à un seul joueur (toute la table sait à qui).",
+   "repliques": [
+    {
+     "id": "piste_1",
+     "texte": "La Taupe a glissé un billet à l'un de vous. Il va vous le lire. Ou vous lire autre chose.",
+     "diction": "La Taupe a glissé un billet à l'un de vous. Il va vous le lire. Ou vous lire autre chose.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "piste_2",
+     "texte": "Une piste. Une seule, pour un seul. Les autres devront le croire sur parole. Bonne chance.",
+     "diction": "Une piste. Une seule, pour un seul. Les autres devront le croire sur parole. Bonne chance.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "piste_3",
+     "texte": "Quelqu'un vient d'apprendre quelque chose. Regardez bien sa tête quand il le répète.",
+     "diction": "Quelqu'un vient d'apprendre quelque chose. Regardez bien sa tête quand il le répète.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "piste_4",
+     "texte": "Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose.",
+     "diction": "Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "piste_rien",
+   "priorite": 1,
+   "chance": 40,
+   "quand": "Après un combat gagné, la Taupe n'a trouvé aucune piste.",
+   "repliques": [
+    {
+     "id": "piste_rien_1",
+     "texte": "La Taupe a balayé. Rien. Soit vous êtes propres, soit vous êtes soigneux.",
+     "diction": "La Taupe a balayé. Rien. Soit vous êtes propres, soit vous êtes soigneux.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "piste_rien_2",
+     "texte": "Pas de piste cette fois. Vous allez devoir vous soupçonner sans preuve. Vous savez faire.",
+     "diction": "Pas de piste cette fois. Vous allez devoir vous soupçonner sans preuve. Vous savez faire.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "soupcon",
+   "priorite": 1,
+   "chance": 30,
+   "quand": "Un joueur épingle un soupçon sur un autre, à la vue de tous.",
+   "repliques": [
+    {
+     "id": "soupcon_1",
+     "texte": "Une épingle. Voilà. Maintenant c'est dit, et tout le monde l'a vu.",
+     "diction": "Une épingle. Voilà. Maintenant c'est dit, et tout le monde l'a vu.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "soupcon_2",
+     "texte": "On épingle. C'est plus propre que d'accuser. Ça fait le même trou.",
+     "diction": "On épingle. C'est plus propre que d'accuser. Ça fait le même trou.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "soupcon_3",
+     "texte": "Un soupçon de plus au mur. Continuez, il reste de la place.",
+     "diction": "Un soupçon de plus au mur. Continuez, il reste de la place.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "soupcon_4",
+     "texte": "Épinglé. Notez qu'on n'épingle que ce qui ne bouge plus. Ou ce qu'on veut empêcher de bouger.",
+     "diction": "Épinglé. Notez qu'on n'épingle que ce qui ne bouge plus. Ou ce qu'on veut empêcher de bouger.",
      "malaise": false,
      "table_de_quatre": false
     }

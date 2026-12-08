@@ -506,6 +506,75 @@
     at(ctx, 148, G, 0.08, 1.0, () => { K.shape(ctx, r, [[-22, 0], [-26, -24], [-12, -10], [0, -30], [12, -10], [26, -24], [22, 0]], YELLOW, 4); dot(ctx, r, 0, -8, 3, RED); });
     [[204, G], [230, G + 2]].forEach(sh => K.shape(ctx, r, [[sh[0] - 11, sh[1] - 13], [sh[0] - 2, sh[1] - 13], [sh[0], sh[1] - 5], [sh[0] + 13, sh[1] - 2], [sh[0] + 14, sh[1]], [sh[0] - 11, sh[1]]], RED, 3)); };
 
+
+  // ---------- les familiers du Serpent (8 décembre) : Couleuvre, Hydre, Basilic. Origine aux pieds. ----------
+  // la petite tête commune : gueule fermée (langue) ou ouverte (un croc)
+  const famHead = (ctx, r, o) => {
+    if (o.mouth) { K.shape(ctx, r, [[-6, -9], [8, -11], [24, -10], [8, -1], [-6, 0]], GREEN, 3); K.shape(ctx, r, [[-6, 1], [8, 3], [22, 12], [8, 11], [-6, 9]], GREEN, 3); tri(ctx, r, [14, -7], [17, -1], [19, -8], CREAM, 1.5); }
+    else { K.shape(ctx, r, [[-6, -9], [10, -8], [24, 0], [10, 8], [-6, 9]], GREEN, 3); if (!o.noTongue) { K.line(ctx, r, [[24, 0], [32, 0], [36, -4]], 2, RED, 0.2); K.line(ctx, r, [[32, 0], [36, 4]], 2, RED, 0.2); } }
+    if (o.shut) K.line(ctx, r, [[2, -4], [10, -3]], 2.2, INK, 0.1); else { K.blob(ctx, r, 6, -3.5, 3.8, 3.8, o.mad ? RED : YELLOW, 1.6); dot(ctx, r, 6.8, -3.5, 1.5); }
+  };
+  const endDir = p => { const a = p[p.length - 2], b = p[p.length - 1]; return [b[0], b[1], Math.atan2(b[1] - a[1], b[0] - a[0])]; };
+  // La Couleuvre : petite, dressée comme un point d'interrogation, très fière d'elle.
+  function couleuvre(ctx, r, x, y, k, o) {
+    o = o || {};
+    const p = o.path || [[-22, -4], [6, -5], [16, -18], [4, -32], [-6, -46], [6, -60], [24, -58]];
+    at(ctx, x, y, o.lean || 0, k, () => { limb(ctx, r, p, 8, GREEN); const e = endDir(p); at(ctx, e[0], e[1], e[2], 1, () => famHead(ctx, r, o)); });
+  }
+  // L'Hydre : trois têtes sur un seul corps emmêlé, chacune tournée ailleurs ; elles se disputent.
+  function hydre(ctx, r, x, y, k, o) {
+    o = o || {};
+    at(ctx, x, y, 0, k, () => {
+      limb(ctx, r, [[-44, -4], [-12, -6], [14, -18], [-8, -30], [-26, -18], [-6, -8], [30, -6]], 11, GREEN);
+      const necks = [[[-10, -26], [-28, -46], [-38, -68], [-58, -78]], [[0, -28], [4, -52], [-4, -78], [12, -96]], [[10, -24], [32, -42], [42, -64], [64, -70]]];
+      necks.forEach((p, i) => { limb(ctx, r, p, 8, GREEN); const e = endDir(p); at(ctx, e[0], e[1], e[2], 1, () => { if (i === 0) ctx.scale(1, -1); famHead(ctx, r, { mouth: o.mouth === true || o.mouth === i, mad: i === 1 }); }); });
+    });
+  }
+  // Le Basilic : un gros serpent couronné d'une crête de coq ; un œil fermé, l'autre fait peur même au Serpent.
+  function basilic(ctx, r, x, y, k, o) {
+    o = o || {};
+    const p = o.path || [[-50, -6], [2, -8], [30, -26], [6, -50], [-20, -68], [-10, -98], [22, -110]];
+    at(ctx, x, y, o.lean || 0, k, () => {
+      limb(ctx, r, p, 17, GREEN);
+      for (let i = 0; i < p.length - 1; i++) dot(ctx, r, (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2, 3.2, CREAM);
+      const e = endDir(p);
+      at(ctx, e[0], e[1], e[2], 1, () => {
+        K.shape(ctx, r, [[-12, -13], [-11, -30], [-3, -20], [4, -35], [11, -20], [19, -31], [21, -12]], RED, 3);
+        if (o.mouth) { K.shape(ctx, r, [[-12, -15], [16, -17], [42, -14], [14, -2], [-12, 0]], GREEN, 4); K.shape(ctx, r, [[-12, 2], [14, 4], [38, 20], [14, 18], [-12, 15]], GREEN, 4); tri(ctx, r, [26, -11], [30, -1], [34, -12], CREAM, 2); }
+        else K.shape(ctx, r, [[-12, -15], [16, -14], [42, 0], [16, 14], [-12, 15]], GREEN, 4);
+        K.shape(ctx, r, [[14, 12], [18, 26], [26, 13]], RED, 2.5);
+        K.blob(ctx, r, 6, -4, 8, 8, YELLOW, 2.5); dot(ctx, r, 7, -4, 3.6, RED); dot(ctx, r, 7.5, -4, 1.5);
+        K.line(ctx, r, [[21, -5], [30, -2]], 2.6, INK, 0.1);
+      });
+    });
+  }
+  const egg = (ctx, r, x, y, k, crack) => at(ctx, x, y, 0, k || 1, () => { K.blob(ctx, r, 0, -15, 12, 16, CREAM, 3); if (crack) K.line(ctx, r, [[-10, -18], [-4, -13], [0, -20], [5, -14], [10, -19]], 2.2, INK, 0.1); });
+  const shell = (ctx, r, x, y, rot, k) => at(ctx, x, y, rot, k || 1, () => K.shape(ctx, r, [[-11, 0], [-11, -6], [-6, -2], [-2, -8], [3, -2], [8, -7], [11, 0], [6, 7], [-6, 7]], CREAM, 2.5));
+  const nest = (ctx, r, x, y, k) => at(ctx, x, y, 0, k || 1, () => { K.shape(ctx, r, [[-46, -16], [46, -16], [36, 0], [-36, 0]], YELLOW, 3.5); for (let i = 0; i < 9; i++) K.line(ctx, r, [[-40 + i * 10, -14], [-34 + i * 10 + (i % 2 ? 6 : -6), -2]], 2, INK, 0.3); [[-50, -18, -0.5], [48, -20, 0.6], [-20, -20, -0.2], [22, -21, 0.3]].forEach(q => at(ctx, q[0], q[1], q[2], 1, () => K.line(ctx, r, [[0, 0], [0, -11]], 2.5, YELLOW, 0.3))); });
+  const sweat = (ctx, r, x, y) => { drop(ctx, r, x, y, 0.5, BLUE); drop(ctx, r, x + 12, y + 8, 0.4, BLUE); };
+
+  S.oeuf = (ctx, r) => { paper(ctx, r); snake(ctx, r, 132, G, 0.95, { path: [[96, -6], [-46, -6], [-62, -26], [-44, -46], [-6, -48], [12, -66], [-2, -86], [-28, -88]] }); egg(ctx, r, 196, G - 6, 1.9, true); couleuvre(ctx, r, 196, G - 58, 1.0, { path: [[0, 10], [0, -6], [8, -18], [22, -22]], mouth: true }); shell(ctx, r, 228, G - 60, 0.7, 0.9); spark(ctx, r, 240, 84, 0.8, YELLOW); spark(ctx, r, 164, 62, 0.6, YELLOW); };
+  S.au_pied = (ctx, r) => { paper(ctx, r); angel(ctx, r, 262, 104, 0.8, { tilt: 0.2, halo: 0.5, shut: true }); snake(ctx, r, 86, G, 0.9, { mad: true, path: [[-40, -6], [30, -8], [62, -14], [28, -34], [-10, -44], [-24, -68], [-4, -90], [26, -92]] }); [14, 26].forEach(d => arc(ctx, r, 124, 92, d, d + 4, -0.7, 0.7, 2.5, INK)); couleuvre(ctx, r, 196, 122, 1.1, { path: [[-44, 8], [-20, 2], [2, 0], [24, -6]], mouth: true, mad: true }); speed(ctx, r, 146, 122, 20, 3); bang(ctx, r, 238, 110, 0.4, RED); };
+  S.becquee = (ctx, r) => { paper(ctx, r); snake(ctx, r, 96, G, 0.95, { mouth: true, path: [[-44, -6], [8, -8], [34, -28], [8, -50], [-18, -64], [-14, -92], [14, -106], [44, -92]] }); feather(ctx, r, 178, 104, 1.2, 0.55, CREAM); ring(ctx, r, 196, 126, 0.3, 0.42); couleuvre(ctx, r, 216, G, 1.25, { path: [[26, -4], [2, -5], [-10, -18], [0, -32], [6, -46], [-4, -60]], mouth: true }); heart(ctx, r, 250, 84, 0.8, RED); spark(ctx, r, 258, 128, 0.6, YELLOW); };
+  S.nid = (ctx, r) => { paper(ctx, r); nest(ctx, r, 144, G, 1.5); shell(ctx, r, 104, G - 26, -0.3, 1.1); shell(ctx, r, 188, G - 24, 0.4, 1.0); shell(ctx, r, 224, G - 2, 2.6, 0.9); couleuvre(ctx, r, 146, G - 20, 1.3, { path: [[-8, 6], [-4, -12], [8, -26], [2, -42], [14, -56], [34, -54]], mouth: true, shut: true }); zig(ctx, r, 206, 66, 1.0); zig(ctx, r, 224, 50, 0.7); card(ctx, r, 262, 108, 0.2, 1.1, BLUE); };
+  S.hydre = (ctx, r) => { paper(ctx, r); snake(ctx, r, 82, G, 0.72, { lean: -0.12, path: [[-44, -6], [8, -8], [30, -28], [6, -48], [-18, -58], [-26, -84], [-10, -104], [14, -108]] }); sweat(ctx, r, 112, 78); hydre(ctx, r, 190, G, 1.08, { mouth: true }); bang(ctx, r, 222, 76, 0.32, YELLOW); };
+  S.restes = (ctx, r) => { paper(ctx, r); snake(ctx, r, 110, G - 30, 0.85, { path: [[-30, 30], [-22, -6], [-2, -26], [-22, -48], [-12, -72], [16, -80]] }); tri(ctx, r, [108, 96], [132, 96], [120, 122], CREAM, 3); K.shape(ctx, r, [[70, G - 46], [262, G - 46], [262, G - 34], [70, G - 34]], CREAM, 3.5); K.line(ctx, r, [[86, G - 34], [82, G]], 5, RED, 0.2); K.line(ctx, r, [[246, G - 34], [250, G]], 5, RED, 0.2);
+    K.blob(ctx, r, 176, G - 50, 24, 6, CREAM, 3); feather(ctx, r, 176, G - 56, 0.2, 0.5, CREAM); ring(ctx, r, 222, G - 54, 0.2, 0.4); [[196, G - 22], [206, G - 12]].forEach(q => dot(ctx, r, q[0], q[1], 3, YELLOW)); couleuvre(ctx, r, 176, G, 1.05, { path: [[-26, -4], [-4, -5], [8, -14], [18, -22]], mouth: true }); };
+  S.donner_de_soi = (ctx, r) => { paper(ctx, r); snake(ctx, r, 124, G, 0.9, { path: [[112, -30], [70, -12], [14, -8], [-30, -10], [-50, -34], [-36, -60], [-14, -74], [-34, -90]] }); at(ctx, 252, G, 0, 1.2, () => { ctx.scale(-1, 1); couleuvre(ctx, r, 0, 0, 1, { path: [[-22, -4], [0, -5], [10, -14], [22, -22]], mouth: true }); }); [[212, 128], [224, 118]].forEach(q => drop(ctx, r, q[0], q[1], 0.45, RED)); heart(ctx, r, 252, 96, 0.7, RED); };
+  S.basilic = (ctx, r) => { paper(ctx, r); K.shape(ctx, r, [[168, G], [182, G - 14], [206, G - 8], [226, G - 16], [246, G - 6], [258, G]], NIGHT, 3); basilic(ctx, r, 218, G - 6, 0.98, { path: [[0, 4], [2, -22], [26, -42], [6, -66], [-18, -82], [-22, -110], [-56, -112]] }); snake(ctx, r, 100, G, 0.6, { path: [[-44, -6], [8, -8], [30, -28], [6, -48], [-14, -60], [-10, -84], [-34, -92]] }); sweat(ctx, r, 58, 118); [[160, G - 14], [264, G - 16]].forEach(q => dot(ctx, r, q[0], q[1], 3)); };
+  S.ravaler = (ctx, r) => { paper(ctx, r); snake(ctx, r, 124, G, 1.05, { mouth: true, path: [[-56, -6], [0, -8], [28, -26], [4, -48], [-20, -60], [-16, -86], [8, -98], [40, -90]] }); K.blob(ctx, r, 112, G - 62, 13, 11, BLUE, 3.5); limb(ctx, r, [[176, 84], [198, 78], [214, 90], [232, 82], [246, 92]], 7, GREEN); heart(ctx, r, 86, 60, 0.9, RED); card(ctx, r, 246, 138, -0.15, 1, BLUE); card(ctx, r, 268, 140, 0.15, 1, BLUE); };
+  S.nichee = (ctx, r) => { paper(ctx, r); [[104, 0], [136, 0], [168, 0], [200, 0], [120, -26], [152, -26], [184, -26], [136, -52], [168, -52]].forEach((q, i) => egg(ctx, r, q[0], G + q[1], 1.05, i === 3)); couleuvre(ctx, r, 216, G - 8, 0.8, { path: [[-8, 8], [-2, -6], [8, -14], [20, -14]], mouth: true }); snake(ctx, r, 150, G - 76, 0.74, { path: [[-62, 10], [-20, 0], [24, 2], [52, -10], [40, -32], [14, -40], [22, -64], [50, -62]] }); K.line(ctx, r, [[232, 58], [240, 50], [248, 58], [240, 68], [240, 76]], 3, INK, 0.2); dot(ctx, r, 240, 86, 2.4); };
+  S.charmeur = (ctx, r) => { paper(ctx, r); snake(ctx, r, 92, G - 26, 0.85, { path: [[0, 26], [-6, -10], [10, -34], [-10, -56], [-4, -82], [22, -88]] }); K.shape(ctx, r, [[58, G - 40], [128, G - 40], [118, G], [68, G]], YELLOW, 3.5); for (let i = 0; i < 5; i++) K.line(ctx, r, [[66 + i * 13, G - 36], [70 + i * 11, G - 4]], 2, INK, 0.3); limb(ctx, r, [[136, 76], [182, 96]], 3, CREAM); [[150, 82], [160, 86], [170, 91]].forEach(q => dot(ctx, r, q[0], q[1], 1.8)); couleuvre(ctx, r, 224, G, 1.3, { path: [[-20, -4], [4, -6], [14, -20], [-2, -32], [10, -46], [-4, -58], [10, -70]], shut: true }); note(ctx, r, 180, 76, 1.0); note(ctx, r, 252, 62, 0.9, RED); note(ctx, r, 204, 50, 0.8); [[188, 150], [262, 146]].forEach(q => arc(ctx, r, q[0], q[1], 8, 12, -0.9, 0.9, 2.2, INK)); };
+
+  // Les familiers seuls, pour l'écran de combat (au pied du Serpent) : window.drawFamiliar(ctx, id, bite) dans un carré 256 × 256, pieds en (128, 226).
+  window.familiarNames = ['couleuvre', 'hydre', 'basilic'];
+  window.drawFamiliar = function (ctx, id, bite, seed) {
+    const r = K.rnd(seed || 53);
+    if (id === 'couleuvre') couleuvre(ctx, r, bite ? 78 : 86, 226, bite ? 2.0 : 2.2, bite ? { path: [[-26, -4], [0, -6], [14, -20], [8, -36], [26, -46], [50, -44]], mouth: true, mad: true } : {});
+    else if (id === 'hydre') hydre(ctx, r, 116, 226, 1.3, bite ? { mouth: true } : { mouth: 1 });
+    else basilic(ctx, r, bite ? 97 : 118, 226, 1.4, bite ? { path: [[-50, -6], [2, -8], [30, -26], [6, -48], [-10, -66], [14, -86], [52, -84]], mouth: true } : {});
+  };
+
   window.cardArtNames = Object.keys(S);
   window.drawCardArt = function (ctx, id, seed) { const f = S[id]; if (!f) return false; ctx.save(); f(ctx, K.rnd(seed || 41)); ctx.restore(); K.shape(ctx, K.rnd(77), FRAME, null, 4.5); return true; };
   window.cardArtSize = [W, H];

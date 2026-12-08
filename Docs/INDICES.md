@@ -4,11 +4,11 @@ Version du 8 décembre. Retours de Loïc : « il manque le côté enquête pour 
 
 ## 1. En une minute
 
-- **Après chaque combat gagné, un procès-verbal est affiché pour tous** : pour chaque joueur, ses dégâts, l'armure et les soins donnés, les PV perdus, les cartes jouées, l'énergie laissée.
-- **La Taupe glisse une piste à un seul joueur.** Tout le monde sait à qui. La piste dit toujours vrai, et elle se lit contre le procès-verbal : « Combat n° 3 : le possédé n'est pas celui qui a porté le plus de dégâts (c'était Le Hibou). » Elle écarte donc un ou deux joueurs.
+- **Après chaque combat gagné, un procès-verbal est affiché pour tous** : pour chaque joueur, ses dégâts, l'armure et les soins donnés, les PV perdus, les cartes jouées, l'énergie laissée, les tours où il a fait attendre l'Assaut général (seul à ne pas avoir marqué un ange) et ce qu'il a donné au héros que la Main de Dieu montrait du doigt.
+- **La Taupe glisse une piste à un seul joueur.** Tout le monde sait à qui. La piste dit toujours vrai, et elle se lit contre le procès-verbal : « Combat n° 3 : le possédé n'est pas celui qui a porté le plus de dégâts. » Elle ne nomme personne (Loïc, 8 décembre : « il ne faut pas donner la réponse au joueur ») : c'est au joueur de retrouver qui, dans le procès-verbal. Elle écarte donc un ou deux joueurs.
 - **Le porteur la répète à voix haute, ou raconte autre chose.** S'il est possédé, il peut choisir une autre phrase qui colle aussi aux chiffres. C'est là qu'on recoupe : deux pistes qui se contredisent, et l'un des deux porteurs ment.
 - **Chacun peut épingler un soupçon sur un joueur, à tout moment, à la vue de tous.** Celui que la table soupçonne le plus (seul en tête, deux épingles au moins) ne reçoit plus de piste.
-- **Le tableau d'enquête recoupe tout seul** : pour chaque joueur, combien de mes fiches l'écartent, et qui le soupçonne.
+- **Le tableau d'enquête ne recoupe plus à la place du joueur** : il montre qui soupçonne qui, les procès-verbaux (la colonne dont parle une piste est soulignée) et le carnet. C'est le joueur qui pose lui-même un tampon « écarté » sur une carte (clic gauche, vu de lui seul) ; le clic droit épingle un soupçon, vu de tous.
 - La nuit au Carole Hotel, chacun demande **une piste de plus** sur le combat de son choix. Le possédé, lui, **retouche** les fiches d'un joueur : sa piste de la nuit ment (elle écarte le possédé). La table lit « encre fraîche » au matin : une fiche de nuit est fausse, on ne sait pas laquelle. Les pistes d'après combat, elles, restent sûres.
 - **Un seul tribunal, à la moitié du chemin.** Avant le vote, chacun pose une fiche (vraie, ou écrite par lui) : les dépositions. Après le tribunal, pistes et épingles continuent, et servent aux votes du chemin (Tour de Garde, Marteau, Fez, envoyés).
 
@@ -130,7 +130,7 @@ Tout passe par `FlowView` et `FlowIntent`, comme le reste. `FlowOptions.Clues` (
 
 ### Ajouts du 8 décembre (enquête)
 
-- **Vue** : `view.reports` (procès-verbaux publics des 12 derniers combats : `number`, `holder`, `rows` avec `damage, help, hpLost, cards, energyLeft`), `view.board` (une ligne par joueur : `cleared` = combien de MES fiches l'écartent, `pin`, `pinnedBy`), `seat.pin` et `seat.pinnedBy` (publics), `fiche.cleared` (joueurs écartés), `fiche.nightly` (fiche de nuit, peut-être retouchée). Une piste est une fiche de genre 3 (`a` = mesure, `b` = forme, `answer` = n° du combat).
+- **Vue** : `view.reports` (procès-verbaux publics des 12 derniers combats, plus ceux dont parlent mes pistes et les dépositions : `number`, `holder`, `rows` avec `damage, help, hpLost, cards, energyLeft, heldUp, cover`), `view.board` (une ligne par joueur : `noted` = j'ai noté moi-même que je l'écarte, privé, bascule par `IntentKind.Note` ; `cleared` = réponses de Flair seulement ; `pin`, `pinnedBy`), `seat.pin` et `seat.pinnedBy` (publics), `fiche.cleared` (vide pour une piste ; Flair seulement), `fiche.nightly` (fiche de nuit, peut-être retouchée). Une piste est une fiche de genre 3 (`a` = mesure, `b` = forme, `answer` = n° du combat).
 - **Gestes** : `IntentKind.Pin` (a = joueur, -1 pour retirer ; à tout moment). `VigilAsk` a = 0 : une piste de plus, b = n° du combat. `VigilTrick` : seul a = 2 (retoucher) existe. `Depose` a = -2 avec `pts = { 3, mesure, forme, n° du combat }` : une piste écrite, acceptée si elle colle au procès-verbal.
 - **Journal** : lignes publiques `piste` (clé `piste` ou `piste_rien`) et `soupcon` ; ligne privée `fiche` (clé `fiche_piste`).
 - **Écrans à prévoir** : après chaque combat, le procès-verbal et « la Taupe glisse une piste à X » ; un tableau d'enquête ouvrable à tout moment (procès-verbaux, carnet, épingles) ; une épingle à poser sur le portrait d'un joueur.

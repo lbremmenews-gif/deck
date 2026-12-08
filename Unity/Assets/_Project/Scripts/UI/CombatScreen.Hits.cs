@@ -9,7 +9,7 @@ namespace Deck.UI
     /// Les coups des héros : quand une carte d'un héros touche un ange, le coup se dessine à l'encre sur la carte de l'ange
     /// (Resources/Hits/touche_&lt;nom&gt;, 4 × 3 images de 640 × 800, 15 images/s, impact à l'image 3). Le nom vient des règles
     /// (EventLine.hit). Impact : éclair d'une image, l'ange recule de 22 px et s'écrase (0,92 × 1,06), secousse 16 px (24 dès 15 dégâts),
-    /// nombre × 1,5. Présage : la planche seule. Repères : Docs/maquette-vfx/README.md, « Les coups des héros ».
+    /// nombre × 1,5. Marque : la planche seule. Repères : Docs/maquette-vfx/README.md, « Les coups des héros ».
     /// </summary>
     public sealed partial class CombatScreen
     {

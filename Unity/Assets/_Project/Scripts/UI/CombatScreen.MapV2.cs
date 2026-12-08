@@ -177,6 +177,7 @@ namespace Deck.UI
                 }
             }
 
+            if (!_handFalling) MapHand(parent, f, pos); else _mapPos = pos;
             // La légende, à droite.
             Image leg = Img(parent, "legende_carte", "Légende");
             PlaceTL(leg.rectTransform, 1618, 290, 280, 460);

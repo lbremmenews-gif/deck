@@ -614,6 +614,64 @@ namespace Deck.Authority
                 new Line { id = "main_s_abat_2", four = false, text = "Cinq doigts. Comptez-les souvent. Il y en aura moins. C'est bon signe, et mauvais signe." },
                 new Line { id = "main_s_abat_3", four = false, text = "Vous vous demandiez à qui était cette main. Ne demandez pas. Frappez." },
             } },
+            new Trigger { id = "main_doigt", priority = 2, chance = 60, lines = new[]
+            {
+                new Line { id = "main_doigt_1", four = false, text = "Un doigt de moins. Elle compte sur vous. C'est une façon de parler." },
+                new Line { id = "main_doigt_2", four = false, text = "Elle replie un doigt. On dirait qu'elle compte à rebours. Je ne sais pas vers quoi." },
+                new Line { id = "main_doigt_3", four = false, text = "Encore un doigt plié. À ce rythme, il lui restera de quoi faire un poing. Réfléchissez-y." },
+                new Line { id = "main_doigt_4", four = false, text = "Un doigt rentre. Elle frappe moins souvent. Je n'ai pas dit moins fort." },
+            } },
+            new Trigger { id = "main_montre", priority = 2, chance = 60, lines = new[]
+            {
+                new Line { id = "main_montre_1", four = false, text = "Elle montre quelqu'un du doigt. C'est mal élevé. C'est surtout mauvais signe." },
+                new Line { id = "main_montre_2", four = false, text = "Désigné. Je ne voudrais pas être à sa place. Je ne voudrais être à la place d'aucun de vous, notez." },
+                new Line { id = "main_montre_3", four = false, text = "Le doigt s'arrête sur l'un de vous. Les autres peuvent se mettre devant. Ou regarder ailleurs." },
+                new Line { id = "main_montre_4", four = false, text = "Elle a choisi. Le prochain coup a un nom dessus. Couvrez-le, si vous y tenez." },
+            } },
+            new Trigger { id = "main_poing", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "main_poing_1", four = false, text = "Plus de doigts. Un poing. Elle a fini de compter." },
+                new Line { id = "main_poing_2", four = false, text = "Le poing est fermé. On ne lit plus rien dans cette main. On la reçoit." },
+                new Line { id = "main_poing_3", four = false, text = "Voilà le poing. C'est la dernière ligne de sa page. Elle est écrite en gros." },
+            } },
+            new Trigger { id = "familier_nait", priority = 1, chance = 40, lines = new[]
+            {
+                new Line { id = "familier_nait_1", four = false, text = "Le Serpent a pondu quelque chose. Ça siffle. Ça a faim. Ça lui ressemble." },
+                new Line { id = "familier_nait_2", four = false, text = "Un familier. Enfin quelqu'un, à cette table, qui mord sans poser de questions." },
+                new Line { id = "familier_nait_3", four = false, text = "Une petite bête de plus sur la page. Elle prendra les coups à la place de son maître. Brave petite." },
+                new Line { id = "familier_nait_4", four = false, text = "Ça vient d'éclore. Ne vous attachez pas." },
+            } },
+            new Trigger { id = "familier_tombe", priority = 1, chance = 50, lines = new[]
+            {
+                new Line { id = "familier_tombe_1", four = false, text = "Le familier est tombé. Il a pris le coup à la place d'un autre. Personne ne lui avait demandé son avis." },
+                new Line { id = "familier_tombe_2", four = false, text = "Une petite bête en moins. Le Serpent en refera une. Elles sont toutes pareilles, paraît-il." },
+                new Line { id = "familier_tombe_3", four = false, text = "Il est mort pour vous. Un instant de silence. Voilà. C'est fait." },
+            } },
+            new Trigger { id = "coffre", priority = 2, chance = 70, lines = new[]
+            {
+                new Line { id = "coffre_1", four = false, text = "Un coffre. Ouvert. Personne ne se demande qui l'a rempli. Servez-vous." },
+                new Line { id = "coffre_2", four = false, text = "Des reliques. Chacun veut la même, j'imagine. Réglez ça entre vous, je regarde." },
+                new Line { id = "coffre_3", four = false, text = "Prenez, prenez. Là-haut, on ne compte plus ce qui manque. On compte ceux qui prennent." },
+            } },
+            new Trigger { id = "piste", priority = 1, chance = 35, lines = new[]
+            {
+                new Line { id = "piste_1", four = false, text = "La Taupe a glissé un billet à l'un de vous. Il va vous le lire. Ou vous lire autre chose." },
+                new Line { id = "piste_2", four = false, text = "Une piste. Une seule, pour un seul. Les autres devront le croire sur parole. Bonne chance." },
+                new Line { id = "piste_3", four = false, text = "Quelqu'un vient d'apprendre quelque chose. Regardez bien sa tête quand il le répète." },
+                new Line { id = "piste_4", four = false, text = "Un billet plié change de patte. Tout ce qui est écrit dessus est vrai. Ce qu'on vous en dira, c'est autre chose." },
+            } },
+            new Trigger { id = "piste_rien", priority = 1, chance = 40, lines = new[]
+            {
+                new Line { id = "piste_rien_1", four = false, text = "La Taupe a balayé. Rien. Soit vous êtes propres, soit vous êtes soigneux." },
+                new Line { id = "piste_rien_2", four = false, text = "Pas de piste cette fois. Vous allez devoir vous soupçonner sans preuve. Vous savez faire." },
+            } },
+            new Trigger { id = "soupcon", priority = 1, chance = 30, lines = new[]
+            {
+                new Line { id = "soupcon_1", four = false, text = "Une épingle. Voilà. Maintenant c'est dit, et tout le monde l'a vu." },
+                new Line { id = "soupcon_2", four = false, text = "On épingle. C'est plus propre que d'accuser. Ça fait le même trou." },
+                new Line { id = "soupcon_3", four = false, text = "Un soupçon de plus au mur. Continuez, il reste de la place." },
+                new Line { id = "soupcon_4", four = false, text = "Épinglé. Notez qu'on n'épingle que ce qui ne bouge plus. Ou ce qu'on veut empêcher de bouger." },
+            } },
         };
     }
 }

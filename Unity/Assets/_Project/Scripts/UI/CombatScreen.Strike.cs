@@ -132,7 +132,8 @@ namespace Deck.UI
             if (Application.isPlaying)
             {
                 Juice.HitStop(0.09f);
-                Juice.Shake(amount <= 0 ? 4f : amount < 10 ? 6f : amount <= 20 ? 12f : 18f, 0.3f);
+                Juice.Shake(name == "poing" ? 28f : amount <= 0 ? 4f : amount < 10 ? 6f : amount <= 20 ? 12f : 18f, name == "poing" ? 0.55f : 0.3f);
+                if (name == "poing") Juice.HitStop(0.12f);
                 Juice.Flash(UiKit.Cream, 0.45f, 1f / 12f);
             }
             if (amount > 0)

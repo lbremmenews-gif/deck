@@ -414,6 +414,8 @@ namespace Deck.Rules.Flow
                             : FlowContent.HitOfKey(e.Vfx) ?? FlowContent.HitOf(string.IsNullOrEmpty(last) ? null : last, string.IsNullOrEmpty(last) ? "" : ClassOf(e.Actor), hu.Shadow);
                     }
                 }
+                // L'Assaut général a son propre dessin : quatre traits aux couleurs des héros, sur la carte de l'ange
+                if (e.Kind == AEvent.GrandArcane && e.Target >= 0 && k.Foe(e.Target) != null) fe.hit = "assaut";
                 _events.Add(fe);
                 if (e.Visibility == Visibility.Public) Feel(k, e);
                 switch (e.Kind)
@@ -421,6 +423,15 @@ namespace Deck.Rules.Flow
                     case AEvent.Downed: Narrate("heros_tombe", ClassOf(e.Target)); NoteDowned(SeatOf(e.Target)); break;
                     case AEvent.CardAdded: if (e.Visibility == Visibility.Private && e.Actor >= 0 && e.Actor != e.ForPlayer) NotePassed(SeatOf(e.Actor), e.Card); break;
                     case AEvent.GrandArcane: Narrate("grand_arcane"); break;
+                    default:
+                        // ce que toute la table voit de la Main et des familiers : autant d'occasions de parler pour le Lecteur
+                        if (e.Visibility != Visibility.Public || string.IsNullOrEmpty(e.Vfx)) break;
+                        if (e.Vfx == "doigt_replie") Narrate("main_doigt");
+                        else if (e.Vfx == "poing" && e.Kind == AEvent.Weakened) Narrate("main_poing");
+                        else if (e.Vfx == "montre_du_doigt") Narrate("main_montre", ClassOf(e.Target));
+                        else if (e.Vfx == "familier_tombe") Narrate("familier_tombe");
+                        else if (e.Vfx == "familier_couleuvre" || e.Vfx == "familier_hydre" || e.Vfx == "familier_basilic") Narrate("familier_nait");
+                        break;
                     case AEvent.RoundStarted: if (k.Round == 7) Narrate("combat_long"); break;
                 }
             }
@@ -585,7 +596,7 @@ namespace Deck.Rules.Flow
             ArcanaCombat k = Combat;
             bool wasBoss = _fightKind == NodeKind.Boss;
             Recap(k);
-            if (k.Won) EndFightClues();
+            if (k.Won) EndFightClues(k);
             CombatReport rep = Run.AfterCombat(k);
             if (k.Won && wasBoss && LastChapter && Run.Outcome == RunOutcome.None) Run.Outcome = RunOutcome.Table;
             if (Run.Outcome != RunOutcome.None) { GameOver(); return; }
@@ -661,6 +672,7 @@ namespace Deck.Rules.Flow
                 if (opened != null && opened.Count > 0)
                 {
                     BeginTreasure("Le coffre", "Le combat gagné laisse un coffre derrière lui. Une relique pour chacun : dites laquelle vous voulez.");
+                    Narrate("coffre");
                     _evStage = 2; _chest = opened.Select(r => r.Id).ToList(); _chestWish = Enumerable.Repeat(-2, N).ToArray();
                     Say("evenement", "Un coffre. Chacun dit quelle relique il veut.", 0, -1, "coffre");
                     if (Opt.AutoRelics) for (int i = 0; i < N; i++) EventIntent(FlowIntent.Of(i, IntentKind.PickRelic, -1));
@@ -1055,6 +1067,7 @@ namespace Deck.Rules.Flow
             if (!Started || it == null || it.player < 0 || it.player >= N || Phase == FlowPhase.Over) return false;
             if (it.Kind == IntentKind.SecretBuy) return SecretBuy(it.player, it.a);
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
+            if (it.Kind == IntentKind.Note) return Note(it.player, it.a);
             if (it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
             if (it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             if (it.Kind == IntentKind.PassFiole) return PassFiole(it.player, it.a, it.b);
@@ -1515,6 +1528,8 @@ namespace Deck.Rules.Flow
                 if (f.AssaultMissing != null) fv.assaultMissing.AddRange(f.AssaultMissing);
                 FoeUnit fu = k.Foes.FirstOrDefault(x => x.Id == f.Id);
                 if (fu != null) fv.counter = fu.Counter;
+                // La Main, poing fermé : son coup n'est plus la main à plat, c'est le poing
+                if (fu != null && f.FoeId == "main_dieu" && fu.Counter <= 1) { fv.strike = "poing"; fv.strikeAll = "poing"; }
                 foreach (IntentView iv in f.Intents)
                     fv.intents.Add(new IntentV { kind = iv.Hidden && iv.Text == "?" ? "inconnu" : IntentKindName(iv.Kind), value = iv.Amount, hits = iv.Hits, target = iv.Target, hidden = iv.Hidden, text = iv.Text ?? "" });
                 c.foes.Add(fv);

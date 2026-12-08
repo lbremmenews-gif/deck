@@ -50,10 +50,11 @@ namespace Deck.Rules.Flow
         UseFiole = 25,    // combat, à son tour : a = emplacement de la fiole, b = cible (id d'unité : un ange pour une fiole à lancer, un héros pour une fiole à boire, -1 sinon). Gratuit, public.
         PassFiole = 26,   // hors combat : je tends ma fiole a au joueur b (public ; refusé s'il n'a plus de place)
         DropFiole = 27,   // hors combat : je jette ma fiole a pour faire de la place
+        Note = 29,        // à tout moment : je note pour moi seul que j'écarte le joueur a (bascule ; privé, voir board[i].noted). Le jeu ne coche plus rien à ma place.
         Pin = 28,         // à tout moment : j'épingle un soupçon sur le joueur a, à la vue de tous (-1 : je retire mon épingle). Le plus soupçonné ne reçoit pas de piste.
         // ----- le Conseil (voir ArcanaGame.Council.cs) -----
-        Council = 29,     // selon council.stage. 0 (le Bilan) : a = 0, j'ai lu. 1 (le Chef) : a = le joueur que j'élis (pas moi). 2 (les Atouts) : a = le joueur à qui je donne l'Atout en jeu (pas moi). 3 (la Réquisition), le Chef seul : a = le joueur à qui il prend (-1 : il ne prend rien), b = index de la carte dans le deck de ce joueur (council.decks), c = le joueur qui la reçoit. 4 (le Soupçon) : a = le joueur que j'épingle, -1 personne. Aux étapes 1, 2 et 4 on peut changer d'avis tant que tout le monde n'a pas voté.
-        CouncilTrap = 30, // Conseil, étape 2, possédé seulement : a = index de l'Atout à piéger (coûte council.trapCost Dîme, une seule fois par Conseil), -1 pour retirer le piège tant que l'Atout n'est pas donné
+        Council = 30,     // selon council.stage. 0 (le Bilan) : a = 0, j'ai lu. 1 (le Chef) : a = le joueur que j'élis (pas moi). 2 (les Atouts) : a = le joueur à qui je donne l'Atout en jeu (pas moi). 3 (la Réquisition), le Chef seul : a = le joueur à qui il prend (-1 : il ne prend rien), b = index de la carte dans le deck de ce joueur (council.decks), c = le joueur qui la reçoit. 4 (le Soupçon) : a = le joueur que j'épingle, -1 personne. Aux étapes 1, 2 et 4 on peut changer d'avis tant que tout le monde n'a pas voté.
+        CouncilTrap = 31, // Conseil, étape 2, possédé seulement : a = index de l'Atout à piéger (coûte council.trapCost Dîme, une seule fois par Conseil), -1 pour retirer le piège tant que l'Atout n'est pas donné
         Depose = 22       // tribunal, étape 0 : a = -1 rien à déclarer ; a >= 0 : je montre ma fiche n° a ; a = -2 : j'en écris une, pts = { genre, joueur, joueur, réponse } (une piste : { 3, mesure, forme, n° du combat })
     }
 
@@ -90,7 +91,7 @@ namespace Deck.Rules.Flow
         public string card = "";
         public string vfx = "";
         public string key = "";
-        public string hit = "";    // Damaged ou MarkApplied d'un héros sur un ange : le coup à dessiner sur la carte de l'ange (voir FlowContent.HitNames), vide sinon
+        public string hit = "";    // Damaged ou MarkApplied d'un héros sur un ange, ou GrandArcane (« assaut ») : le coup à dessiner sur la carte de l'ange (voir FlowContent.HitNames), vide sinon
     }
 
     public sealed class FlowOptions
@@ -517,7 +518,7 @@ namespace Deck.Rules.Flow
         public int answer;
         public string title = "";
         public string text = "";
-        public List<int> cleared = new List<int>();   // les joueurs que cette fiche écarte, si on la croit (piste, Flair)
+        public List<int> cleared = new List<int>();   // Flair seulement : les joueurs que sa réponse écarte. Vide pour une piste : au joueur de le lire dans le procès-verbal.
         public bool nightly;              // demandée la nuit : le possédé a pu la retoucher. Une piste d'après combat (nightly faux) dit toujours vrai.
     }
 
@@ -526,7 +527,8 @@ namespace Deck.Rules.Flow
     public sealed class BoardRowV
     {
         public int player;
-        public int cleared;               // combien de MES fiches l'écartent (privé)
+        public int cleared;               // combien de mes réponses de Flair l'écartent (privé ; les pistes ne comptent pas : voir noted)
+        public bool noted;                // j'ai noté moi-même que je l'écarte (privé, IntentKind.Note)
         public int pin = -1;              // qui il soupçonne (public)
         public int pinnedBy;              // combien le soupçonnent (public)
     }
@@ -536,6 +538,8 @@ namespace Deck.Rules.Flow
     {
         public int player;
         public int damage, help, hpLost, cards, energyLeft;
+        public int heldUp;                // tours où il était le seul à ne pas avoir marqué un ange pour l'Assaut général
+        public int cover;                 // armure, soins et Gardes donnés au héros que la Main de Dieu montrait du doigt
     }
 
     /// Le procès-verbal d'un combat gagné : public. C'est contre lui qu'on vérifie une piste répétée à voix haute.

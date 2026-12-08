@@ -564,13 +564,15 @@ namespace Deck.FlowTests
                     {
                         if (e.hit.Length == 0) continue;
                         Assert.Contains(e.hit, FlowContent.HitNames);
-                        Assert.True(e.kind == "Damaged" || e.kind == "MarkApplied", e.kind);
+                        Assert.True(e.kind == "Damaged" || e.kind == "MarkApplied" || e.kind == "GrandArcane", e.kind);
+                        // l'Assaut général a son dessin à lui, et lui seul
+                        Assert.Equal(e.kind == "GrandArcane", e.hit == "assaut");
                         seen.Add(e.hit);
                     }
                 });
             }
             // les quatre classes ont chacune leur coup, et les présages leur œil
-            foreach (string h in new[] { "lame", "langue", "bec", "crocs", "presage" }) Assert.Contains(h, seen);
+            foreach (string h in new[] { "lame", "langue", "bec", "crocs", "presage", "assaut" }) Assert.Contains(h, seen);
             Assert.True(seen.Count >= 8, "Trop peu de coups différents vus : " + string.Join(", ", seen));
             Assert.Equal("ombre", FlowContent.HitOf("coup_de_bec", ArcanaContent.Hibou, true));
             Assert.Equal("coup", FlowContent.HitOf(null, ""));
@@ -758,7 +760,8 @@ namespace Deck.FlowTests
                             // celui qu'elle montre du doigt est le même pour toute la table
                             Assert.Equal(hand.alive && hand.bound >= 0, a.combat.heroes.Any(h => h.shown));
                             foreach (HeroV h in a.combat.heroes) if (h.shown) Assert.Equal(hand.bound, h.id);
-                            Assert.Equal("main", hand.strike);
+                            Assert.Equal(hand.counter <= 1 ? "poing" : "main", hand.strike);
+                            Assert.Contains(hand.strike, FlowContent.StrikeNames);
                         }
                     });
                     if (seen) met++;

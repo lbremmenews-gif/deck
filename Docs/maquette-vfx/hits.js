@@ -162,6 +162,22 @@
   };
   INFO.presage = { nom: 'Le Présage', quoi: 'un œil rouge s\'ouvre au-dessus de la carte et y laisse sa marque' };
 
+
+  // ---------- L'Assaut général : tous les héros debout ont marqué le même ange ; quatre traits à leurs couleurs claquent ensemble ----------
+  const TEAM = [RED, GREEN, '#d49a16', BLUE];   // Rat, Crapaud, Hibou, Serpent (les couleurs des tracés sur le chemin)
+  H.assaut = (ctx, f, r) => {
+    const src = [[-60, 150], [-90, 380], [-90, 560], [-60, 790]], prog = key(f, [[0, 0.12], [2, 0.78], [3, 1]]);
+    if (f <= 3) src.forEach((q, i) => { const x = q[0] + (CX - q[0]) * prog, y = q[1] + (CY - q[1]) * prog; at(ctx, x, y, Math.atan2(CY - q[1], CX - q[0]), 1, () => {
+      K.line(ctx, r, [[-290, -8], [-176, -8]], 5, INK, 0.3); K.line(ctx, r, [[-260, 10], [-176, 10]], 5, INK, 0.3);
+      K.shape(ctx, r, [[-160, -13], [-24, -16], [30, 0], [-24, 16], [-160, 13]], TEAM[i], 6); }); });
+    if (f >= 3) TEAM.forEach((c, i) => fade(ctx, key(f, [[3, 1], [8, 1], [11, 0]]), () => at(ctx, CX, CY, [-0.95, -0.32, 0.32, 0.95][i], 1, () => { K.line(ctx, r, [[-170, 0], [170, 0]], 13, INK, 0.5); K.line(ctx, r, [[-170, 0], [170, 0]], 6.5, c, 0.5); })));
+    if (f >= 3 && f <= 5) { const k = f === 3 ? 2.0 : f === 4 ? 1.5 : 1.0; TEAM.forEach((c, i) => star(ctx, r, CX + [-78, 78, -78, 78][i] * k * 0.5, CY + [-92, -92, 92, 92][i] * k * 0.5, k * 0.72, c)); star(ctx, r, CX, CY, k * 0.66, CREAM); }
+    if (f >= 4 && f <= 10) fade(ctx, key(f, [[4, 1], [10, 0]]), () => ringLine(ctx, r, CX, CY, 130 + (f - 4) * 34, 160 + (f - 4) * 38, 6, YELLOW));
+    if (f >= 4 && f <= 9) splat(ctx, r, CX, CY, key(f, [[4, 1.2], [9, 3.0]]), INK, 14);
+    if (f >= 5) dust(ctx, r, CX, CB - 10, key(f, [[5, 1], [11, 2]]), key(f, [[5, 0.8], [11, 0]]));
+  };
+  INFO.assaut = { nom: 'L\'Assaut général', quoi: 'quatre traits aux couleurs des héros arrivent ensemble et entaillent la carte en étoile' };
+
   window.hitNames = Object.keys(H);
   window.hitInfo = INFO;
   window.hitSize = [640, 800]; window.hitFrames = 12; window.hitImpact = 3; window.hitFps = 15;
