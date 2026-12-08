@@ -423,6 +423,55 @@ namespace Deck.Net
             }
         }
 
+        /// <summary>
+        /// Secondes entre deux gestes de robots pendant un combat. Avant, ils jouaient tout leur tour d'un seul coup : chaque écran
+        /// recevait trop de cartes à la fois et ne montrait ni leurs cartes ni les coups des anges. 0 : tout d'un coup, comme avant.
+        /// </summary>
+        public static float BotPace = 0.45f;
+        /// <summary>Hôte : secondes d'animation de combat encore à montrer sur son écran (branché par OnlineGame). Les robots attendent que ce soit presque fini.</summary>
+        public Func<float> ScreenBusy;
+        /// <summary>Tests : gestes de robots joués un par un depuis le début.</summary>
+        public int PacedSteps { get; private set; }
+        private float _botAt = -1f;   // heure du prochain geste d'un robot ; négatif : rien en attente
+        private float _botWaitFrom;   // heure du dernier geste : les robots n'attendent jamais l'écran plus de 6 s
+        private int _botNext;         // à qui le tour : les robots jouent chacun leur tour
+
+        private bool Paced => BotPace > 0f && _auth != null && _auth.Game.Phase == Deck.Rules.Flow.FlowPhase.Combat;
+
+        private void Update()
+        {
+            if (_botAt < 0f) return;
+            if (!IsServer || _auth == null || (_botPlayers.Count == 0 && _autoPlayers.Count == 0) || _auth.Game.Phase == Deck.Rules.Flow.FlowPhase.Over) { _botAt = -1f; return; }
+            float now = Time.unscaledTime;
+            if (now < _botAt) return;
+            if (!Paced) { _botAt = -1f; RunBots(); return; }
+            if (ScreenBusy != null && ScreenBusy() > 0.5f && now - _botWaitFrom < 6f) { _botAt = now + 0.1f; return; }
+            List<int> bots = _botPlayers.Union(_autoPlayers).OrderBy(p => p).ToList();
+            bool acted = false;
+            for (int k = 0; k < bots.Count && !acted; k++)
+            {
+                int idx = (_botNext + k) % bots.Count;
+                AuthorityUpdate u = _auth.BotStep(bots[idx]);
+                if (u == null || !u.Ok) continue;
+                Distribute(u);
+                acted = true;
+                _botNext = (idx + 1) % bots.Count;
+                PacedSteps++;
+            }
+            if (!acted) { _botAt = -1f; return; }
+            _botWaitFrom = now;
+            // Tous les joueurs présents ont fini leur tour (ou sont à terre) : la table n'attend plus que les robots, ils se dépêchent.
+            bool someoneThinks = false;
+            foreach (int p in _auth.Players)
+            {
+                if (_botPlayers.Contains(p) || _autoPlayers.Contains(p)) continue;
+                PlayerView v = _auth.ViewFor(p);
+                if (v != null && v.phase == "Combat" && !v.endedTurn && !v.downed) { someoneThinks = true; break; }
+            }
+            _botAt = now + (someoneThinks ? BotPace : BotPace * 0.5f);
+            if (!Paced) { _botAt = -1f; RunBots(); } // le combat vient de finir : la suite (souvenirs, votes) d'un coup, comme avant
+        }
+
         private void RunBots()
         {
             if (_auth == null || (_botPlayers.Count == 0 && _autoPlayers.Count == 0)) return;
@@ -431,6 +480,8 @@ namespace Deck.Net
                 bool acted = false;
                 foreach (int p in _botPlayers.Union(_autoPlayers).ToList())
                 {
+                    // En combat, un geste à la fois (voir Update) : chacun voit les cartes des robots et les coups des anges.
+                    if (Paced) { if (_botAt < 0f) { _botAt = Time.unscaledTime + BotPace; _botWaitFrom = Time.unscaledTime; } return; }
                     AuthorityUpdate u = _auth.BotStep(p);
                     if (u == null || !u.Ok) continue;
                     Distribute(u);

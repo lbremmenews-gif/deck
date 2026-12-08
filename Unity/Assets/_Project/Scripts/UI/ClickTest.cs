@@ -645,11 +645,67 @@ namespace Deck.UI
             else Check(false, "Échap ouvre le menu");
             yield return LotO(me);
             yield return LotConseil(me);
+            yield return LotAllies(me);
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);
         }
 
+
+        // ------------------------------------------------------------------ lot S : on voit jouer les alliés et frapper les anges
+
+        /// <summary>
+        /// Lot S (retour de Loïc : « je ne vois pas les animations de mes alliés ni celles des monstres quasiment tout le temps »).
+        /// Les robots jouaient tout leur tour d'un seul coup : l'écran recevait plus de 8 cartes à la fois et n'animait rien.
+        /// Ici, avec le rythme du vrai jeu (LocalGameController.BotPace), on compte les actions d'alliés et les coups d'anges montrés.
+        /// Captures dans ArtDirection/animations/.
+        /// </summary>
+        private IEnumerator LotAllies(int me)
+        {
+            float pace = LocalGameController.BotPace;
+            bool bots = _c.botsForOtherSeats, full = _c.fullGame;
+            _c.fullGame = false;
+            _c.botsForOtherSeats = false;
+            _c.NewGame(17);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            if (!_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn))
+            {
+                Check(false, "lot S : un combat commence");
+                _c.botsForOtherSeats = bots; _c.fullGame = full;
+                yield break;
+            }
+            yield return new WaitForSecondsRealtime(2.5f);
+            Settle(); Screen.DebugCloseMemory();
+            yield return new WaitForSecondsRealtime(0.5f);
+            LocalGameController.BotPace = 0.45f;
+            LocalGameController.DebugPacedSteps = 0;
+            Screen.DebugAllyActs = 0; Screen.DebugAngelActs = 0;
+            _c.botsForOtherSeats = true;
+            int round0 = View(me).round;
+            // Je joue une carte : les robots commencent leur tour, un geste à la fois.
+            var mine = View(me).hand.FirstOrDefault(c => c.playable && c.targetKind == 1 && c.validTargets.Count > 0);
+            if (mine != null) _c.Submit(PlayerIntent.Of(me, IntentKind.PlayCard, mine.instanceId, mine.validTargets[0]));
+            else _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
+            for (int k = 1; k <= 3; k++) { yield return new WaitForSecondsRealtime(0.9f); yield return Shot("../animations/unity_allies_" + k + ".png"); }
+            float t0 = Time.realtimeSinceStartup;
+            while (Screen.DebugAllyActs < 3 && Time.realtimeSinceStartup - t0 < 25f) yield return null;
+            Check(LocalGameController.DebugPacedSteps >= 3, "les robots jouent un geste à la fois (" + LocalGameController.DebugPacedSteps + " gestes)");
+            Check(Screen.DebugAllyActs >= 3, "les cartes des alliés font leur action à l'écran (" + Screen.DebugAllyActs + " actions vues)");
+            // Je passe mon tour : quand les robots ont fini, les anges frappent, et on le voit.
+            if (View(me).phase == "Combat" && !View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
+            t0 = Time.realtimeSinceStartup;
+            while (View(me).phase == "Combat" && View(me).round == round0 && Time.realtimeSinceStartup - t0 < 40f) yield return null;
+            Check(View(me).phase != "Combat" || View(me).round > round0, "la manche se termine quand les robots ont fini leur tour");
+            t0 = Time.realtimeSinceStartup;
+            while (!Screen.DebugStrikesPlaying && Screen.DebugAngelActs == 0 && Time.realtimeSinceStartup - t0 < 6f) yield return null;
+            yield return new WaitForSecondsRealtime(0.7f);
+            yield return Shot("../animations/unity_anges_frappent.png");
+            if (View(me).phase == "Combat") Check(Screen.DebugAngelActs >= 1, "les anges frappent à l'écran (" + Screen.DebugAngelActs + " suites de coups vues)");
+            else Debug.Log("[CLIC] lot S : le combat a fini avant le tour des anges (rien à vérifier pour leurs coups)");
+            yield return new WaitForSecondsRealtime(2.5f);
+            LocalGameController.BotPace = pace;
+            _c.botsForOtherSeats = bots; _c.fullGame = full;
+        }
 
         // ------------------------------------------------------------------ lot O : Assaut général, familier, la Main de Dieu, trésors
 
