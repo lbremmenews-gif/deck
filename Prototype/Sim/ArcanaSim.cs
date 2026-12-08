@@ -90,12 +90,35 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("FIOLES")) != null) cat.Balance.FioleSlots = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FIOLEP")) != null) cat.Balance.FioleDropPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FHP")) != null) cat.Balance.FinalLongHpPercent = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("FSHP")) != null) cat.Balance.FinalShortHpPercent = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("FSDMG")) != null) cat.Balance.FinalShortDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FDMG")) != null) cat.Balance.FinalLongDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("HOST")) != null) { string[] hv = v.Split(','); string[] hk = { "crapaud", "rat", "hibou", "serpent" }; for (int i = 0; i < hk.Length && i < hv.Length; i++) cat.Balance.FinalHostHpPercent[hk[i]] = int.Parse(hv[i]); }
             if ((v = Environment.GetEnvironmentVariable("SHP")) != null) foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter == 0)) e.HpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("SDMG")) != null) foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter == 0)) e.DamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("CHHP")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter > 0)) e.HpPercent = t[e.Chapter - 1]; }
             if ((v = Environment.GetEnvironmentVariable("CHDMG")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter > 0)) e.DamagePercent = t[e.Chapter - 1]; }
+        }
+
+        /// Le Bagage : chaque joueur prend un bonus de départ. BAG=0 pour s'en passer, BAG=style / rare / leger / relique / rode pour forcer un genre.
+        private static void Bags(ArcanaRun run, Rng rng)
+        {
+            string mode = Environment.GetEnvironmentVariable("BAG") ?? "";
+            if (mode == "0") return;
+            for (int i = 0; i < run.Party.Count; i++)
+            {
+                List<StartBonus> offers = run.BagOffers(i);
+                StartBonus pick = mode == "" ? ArcanaBot.PickBag(offers, i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng)
+                    : offers.FirstOrDefault(o => o.Kind.ToString().ToLowerInvariant() == mode) ?? offers[0];
+                if (pick != null) run.TakeBag(i, pick.Id);
+            }
+        }
+
+        /// Le Troc : un robot échange le souvenir contre une carte de base tant qu'il en a en double. TROC=0 pour s'en passer.
+        private static void TakeCard(ArcanaRun run, int player, ArcanaCard pick)
+        {
+            int at = Environment.GetEnvironmentVariable("TROC") == "0" ? -1 : run.BasicIndex(player);
+            if (at < 0 || !run.Swap(player, pick, at)) run.Take(player, pick);
         }
 
         /// possessed : -2 aucun, -1 au hasard, sinon l'index du joueur.
@@ -105,7 +128,7 @@ namespace Deck.Sim
             string buyMode = Environment.GetEnvironmentVariable("BUY") ?? "mix";
             int finals = 0, finalsWon = 0, finalRounds = 0, objTried = 0, objDone = 0, dimeTotal = 0, sealsTotal = 0, covenant = 0, covenantWon = 0;
             var byReign = new SortedDictionary<int, int[]>();
-            int campaignsWon = 0, exorcisms = 0, wrong = 0, tribunals = 0, deckSize = 0, events = 0, eventsSpoiled = 0, relics = 0;
+            int abductions = 0; int campaignsWon = 0, exorcisms = 0, wrong = 0, tribunals = 0, deckSize = 0, events = 0, eventsSpoiled = 0, relics = 0, deckAll = 0, basicAll = 0, styleAll = 0;
             for (int g = 0; g < n; g++)
             {
                 var rng = new Rng((ulong)(g * 7919 + 13));
@@ -113,7 +136,16 @@ namespace Deck.Sim
                 for (int i = 0; i < players; i++) run.AddPlayer(Party[i]);
                 if (possessed == -1) run.PickPossessed();
                 else if (possessed >= 0) run.SetPossessed(possessed);
+                Bags(run, rng);
                 var suspicion = new int[players];
+                // « L'Enlèvement » : à peu près une partie sur cinq, à la place d'un événement du chemin.
+                int abductAt = -1;
+                if (Environment.GetEnvironmentVariable("EVENTS") != "0" && Environment.GetEnvironmentVariable("OVNI") != "0"
+                    && (run.AbductionDue || Environment.GetEnvironmentVariable("OVNI") == "1"))
+                {
+                    List<int> slots = Enumerable.Range(0, Path.Length).Where(q => Path[q] == "EVENT").ToList();
+                    if (slots.Count > 0) { abductAt = slots[rng.Next(slots.Count)]; abductions++; }
+                }
                 bool alive = true;
                 List<int> hotels = Enumerable.Range(0, Path.Length).Where(q => Path[q] == "HOTEL").ToList();
                 int court = hotels.Count > 0 ? hotels[(hotels.Count - 1) / 2] : -1;
@@ -123,7 +155,7 @@ namespace Deck.Sim
                     if (!alive) break;
                     if (step == "EVENT")
                     {
-                        if (Environment.GetEnvironmentVariable("EVENTS") != "0") { events++; if (PlayEvent(cat, run, rng, suspicion)) eventsSpoiled++; }
+                        if (Environment.GetEnvironmentVariable("EVENTS") != "0") { events++; if (PlayEvent(cat, run, rng, suspicion, stepIndex == abductAt ? "enlevement" : null, tribunal && stepIndex < court)) eventsSpoiled++; }
                         continue;
                     }
                     if (step == "HOTEL" || step == "REPOS")
@@ -205,7 +237,7 @@ namespace Deck.Sim
                         for (int i = 0; i < players; i++)
                         {
                             ArcanaCard pick = ArcanaBot.PickReward(run.Offers(i), run.Party[i], i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
-                            if (pick != null) run.Take(i, pick);
+                            if (pick != null) TakeCard(run, i, pick);
                         }
                         // Reliques : les combats n'en donnent pas, elles viennent des événements votés (coffres, couronnement).
                         // Pour essayer autre chose : RELIQUES=elite (coffre après chaque élite), RELIQUES=boss (insigne après chaque boss), RELIQUES=tout.
@@ -238,12 +270,15 @@ namespace Deck.Sim
                     else alive = false;
                 }
                 if (alive) { campaignsWon++; deckSize += run.Party.Sum(p => p.Deck.Count) / players; }
+                deckAll += run.Party.Sum(p => p.Deck.Count); basicAll += run.Party.Sum(p => p.Deck.Count(c => c.Def.Rarity == Rarity.Depart));
+                for (int i = 0; i < players; i++) { string st = run.StyleOf(i); if (st != null) styleAll += run.Party[i].Deck.Count(c => c.Def.Archetype == st); }
                 relics += run.Party.Sum(p => p.Relics.Count);
             }
             if (oneLine)
             {
                 Console.WriteLine("table " + Pct(campaignsWon, n) + " | finale atteinte " + Pct(finals, n) + ", gagnée " + Pct(finalsWon, finals) + " | événements gâchés " + Pct(eventsSpoiled, events)
-                    + " | reliques/joueur " + (relics / (double)(n * players)).ToString("0.0") + " | démasqué " + exorcisms + "/" + tribunals);
+                    + " | reliques/joueur " + (relics / (double)(n * players)).ToString("0.0") + " | démasqué " + exorcisms + "/" + tribunals
+                    + " | deck " + (deckAll / (double)(n * players)).ToString("0.0") + " cartes, dont " + (basicAll / (double)(n * players)).ToString("0.0") + " de départ et " + (styleAll / (double)(n * players)).ToString("0.0") + " de son style | enlèvements " + Pct(abductions, n));
                 return;
             }
             Console.WriteLine("  campagnes gagnées : " + Pct(campaignsWon, n) + (campaignsWon > 0 ? "   deck final moyen : " + deckSize / campaignsWon + " cartes" : ""));
@@ -269,15 +304,18 @@ namespace Deck.Sim
 
         /// Un événement voté joué par les robots. Les loyaux votent « bien » avec la chance SKILL (65 par défaut) ;
         /// le possédé gâche quand il le peut avec la chance SABOT (60 par défaut). Renvoie vrai si la récompense a été gâchée ou réduite.
-        private static readonly string[] EventPool = { "reliquaire", "reliquaire", "arc", "arc", "offrande", "offrande", "couronnement", "garde", "onction", "balance", "champ", "trou", "gamelle" };
+        private static readonly string[] EventPool = { "reliquaire", "reliquaire", "arc", "arc", "offrande", "offrande", "couronnement", "garde", "onction", "balance", "champ", "trou", "gamelle",
+            "archives", "archives", "casiers", "casiers", "serrure" };
 
         private static int EnvInt(string name, int def) => int.TryParse(Environment.GetEnvironmentVariable(name), out int v) ? v : def;
 
-        private static bool PlayEvent(ArcanaCatalog cat, ArcanaRun run, Rng rng, int[] suspicion)
+        private static bool PlayEvent(ArcanaCatalog cat, ArcanaRun run, Rng rng, int[] suspicion, string forced = null, bool courtAhead = false)
         {
             int players = run.Party.Count, poss = run.Possessed;
             int skill = EnvInt("SKILL", 65), sabot = EnvInt("SABOT", 60);
-            VoteEvent ev = cat.Events[EventPool[rng.Next(EventPool.Length)]];
+            VoteEvent ev = cat.Events[forced ?? EventPool[rng.Next(EventPool.Length)]];
+            // L'enquête ou la puissance : un loyal ne prend la piste que si le tribunal est encore devant lui (CLUE = chance en %, 50 par défaut).
+            int clue = EnvInt("CLUE", 50);
             VoteSession v = run.OpenVote(ev);
             List<int> loyal = Enumerable.Range(0, players).Where(i => i != poss).ToList();
             double hpPct = run.Party.Average(p => (p.Hp < 0 ? 100.0 : p.Hp * 100.0 / Math.Max(1, run.MaxHpOf(run.Party.IndexOf(p)))));
@@ -301,7 +339,8 @@ namespace Deck.Sim
                 for (int i = 0; i < players; i++)
                 {
                     int pick;
-                    if (ev.Id == "arc" || ev.Id == "offrande") pick = i == poss && sabotage ? 1 : 0;
+                    if (ev.Id == "archives" || ev.Id == "casiers") pick = i != poss && courtAhead && rng.Next(100) < clue ? 0 : 1;
+                    else if (ev.Id == "arc" || ev.Id == "offrande") pick = i == poss && sabotage ? 1 : 0;
                     else if (ev.Id == "balance") pick = (hpPct < 60) == (i != poss) ? 0 : 1;
                     else pick = (hpPct < 60) == (i != poss) ? 1 : 0;
                     v.Cast(i, pick);
@@ -321,15 +360,26 @@ namespace Deck.Sim
                 string id = ArcanaBot.PickRelic(run, o.InsigneFor, run.InsigneOffers(o.InsigneFor), BotStyle.Coordonne, rng);
                 if (id != null) run.GiveRelic(o.InsigneFor, id);
             }
+            // Les pistes : une piste lue par tous pèse lourd ; une piste confiée à un seul pèse moins, et le possédé qui la reçoit ment.
+            if (poss >= 0)
+            {
+                suspicion[poss] += 2 * o.PublicClues;
+                foreach (int i in o.ClueFor)
+                {
+                    if (i != poss) suspicion[poss] += 1;
+                    else if (rng.Next(100) < 50) suspicion[loyal[rng.Next(loyal.Count)]] += 1;
+                }
+            }
             if (o.CardTier >= 0)
                 for (int i = 0; i < players; i++)
                 {
+                    if (o.CardsFor.Count > 0 && !o.CardsFor.Contains(i)) continue;
                     ArcanaCard pick = ArcanaBot.PickReward(run.Offers(i, o.CardTier), run.Party[i], i == poss ? BotStyle.Traitre : BotStyle.Coordonne, rng);
-                    if (pick != null) run.Take(i, pick);
+                    if (pick != null) TakeCard(run, i, pick);
                 }
             // Les robots se méfient de celui à qui on a fait confiance pour rien.
             if (o.Spoiled && o.Designated >= 0) suspicion[o.Designated] += 2;
-            bool lost = o.Spoiled || (o.Designated >= 0 && o.Designated == poss && (ev.Id == "garde" || ev.Id == "onction" || ev.Id == "couronnement" || ev.Id == "gamelle"));
+            bool lost = o.Spoiled || (o.Designated >= 0 && o.Designated == poss && (ev.Id == "garde" || ev.Id == "onction" || ev.Id == "couronnement" || ev.Id == "gamelle" || ev.Id == "enlevement" || ev.Id == "serrure"));
             return lost;
         }
 
@@ -422,6 +472,10 @@ namespace Deck.Sim
                 + ",\"dimeCombat\":" + b.DimePerCombat + ",\"dimeObjective\":" + b.DimePerObjective + ",\"dimeWrong\":" + b.DimeWrongVerdict + ",\"inheritDiv\":" + b.DimeInheritDivisor + ",\"hostHp\":{" + string.Join(",", b.FinalHostHpPercent.Select(kv => "\"" + kv.Key + "\":" + kv.Value)) + "}"
                 + ",\"fez\":{\"tableEnergy\":" + b.FezTableEnergy + ",\"tableDraw\":" + b.FezTableDraw + ",\"tableHeal\":" + b.FezTableHeal + ",\"bossCard\":" + Q(b.FezBossCard) + ",\"bossCards\":" + b.FezBossCards + ",\"bossEnergy\":" + b.FezBossEnergy + ",\"bossHp\":" + b.FezBossHpPercent + "}"
                 + ",\"slow\":" + b.ObjectiveSlowRounds + ",\"slowBoss\":" + b.ObjectiveSlowRoundsBoss + ",\"bleed\":" + b.ObjectiveBleedPercent + "},");
+            sb.Append("\"bag\":{\"choices\":" + b.BagChoices + ",\"remove\":" + b.BagRemove + ",\"upgrades\":" + b.BagUpgrades + ",\"styleOffers\":" + b.StyleOffers + ",\"swap\":" + J(b.RewardSwap)
+                + ",\"abductionPercent\":" + b.AbductionPercent + ",\"ovniCards\":" + b.OvniCards + ",\"finalShortHp\":" + b.FinalShortHpPercent + ",\"finalShortDmg\":" + b.FinalShortDamagePercent + "},");
+            sb.Append("\"styles\":{" + string.Join(",", cat.Styles.Values.Select(x =>
+                Q(x.Id) + ":{\"id\":" + Q(x.Id) + ",\"cls\":" + Q(x.ClassId) + ",\"name\":" + Q(x.Name) + ",\"text\":" + Q(x.Text) + ",\"pack\":[" + string.Join(",", x.Pack.Select(Q)) + "]}")) + "},");
             sb.Append("\"bossCards\":{" + string.Join(",", cat.BossCards.Values.Select(c =>
                 Q(c.Id) + ":{\"id\":" + Q(c.Id) + ",\"name\":" + Q(c.Name) + ",\"text\":" + Q(c.Text) + ",\"cost\":" + c.Cost + ",\"target\":" + J(c.NeedsTarget) + ",\"exhaust\":" + J(c.Exhaust)
                 + ",\"flavor\":" + Q(c.Flavor ?? "") + ",\"op\":" + Q(c.Move.Op.ToString()) + ",\"n\":" + c.Move.Amount + ",\"hits\":" + c.Move.Hits + "}")) + "},");
@@ -458,7 +512,7 @@ namespace Deck.Sim
                 + ",\"trait\":" + Q(f.Trait.ToString()) + ",\"traitValue\":" + f.TraitValue + ",\"ruleName\":" + Q(f.RuleName ?? "") + ",\"rule\":" + Q(f.Rule ?? "")
                 + ",\"summonPct\":" + f.SummonEveryPercent + ",\"summonId\":" + Q(f.SummonId ?? "") + ",\"summonCount\":" + f.SummonCount + ",\"summonOnce\":" + J(f.SummonOnce) + "}")) + "},");
             sb.Append("\"events\":{" + string.Join(",", cat.Events.Values.Select(e =>
-                Q(e.Id) + ":{\"id\":" + Q(e.Id) + ",\"name\":" + Q(e.Name) + ",\"text\":" + Q(e.Text) + ",\"rules\":" + Q(e.Rules ?? "") + ",\"mode\":" + Q(e.Mode.ToString())
+                Q(e.Id) + ":{\"id\":" + Q(e.Id) + ",\"name\":" + Q(e.Name) + ",\"text\":" + Q(e.Text) + ",\"rules\":" + Q(e.Rules ?? "") + ",\"mode\":" + Q(e.Mode.ToString()) + ",\"personal\":" + J(e.Personal)
                 + ",\"mishap\":" + e.MishapPercent + ",\"spoiled\":" + (e.Spoiled == null ? "null" : Opt(e.Spoiled)) + ",\"options\":[" + string.Join(",", e.Options.Select(Opt)) + "],\"tiers\":[" + string.Join(",", e.Tiers.Select(Opt)) + "]}")) + "},");
             sb.Append("\"encounters\":{" + string.Join(",", cat.Encounters.Values.Select(e =>
                 Q(e.Id) + ":{\"id\":" + Q(e.Id) + ",\"name\":" + Q(e.Name) + ",\"elite\":" + J(e.Elite) + ",\"boss\":" + J(e.Boss) + ",\"chapter\":" + e.Chapter + ",\"hpPct\":" + e.HpPercent + ",\"dmgPct\":" + e.DamagePercent + ",\"chest\":" + J(e.Chest) + ",\"insigne\":" + J(e.Insigne) + ",\"backdrop\":" + Q(e.Backdrop ?? "") + ",\"foes\":[" + string.Join(",", e.Foes.Select(Q)) + "]}")) + "}}");

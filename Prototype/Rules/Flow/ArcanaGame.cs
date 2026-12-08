@@ -90,6 +90,13 @@ namespace Deck.Rules.Flow
             Started = true;
             foreach (HeroLoadout l in Run.Party) l.Gold = Opt.StartGold;
             if (ForcedPossessed >= 0 && ForcedPossessed < N) Run.SetPossessed(ForcedPossessed); else Run.PickPossessed();
+            // En attendant l'écran du Bagage (à faire par le fil prototype, voir /mnt/project-files/combat/DECK_RAPIDE.md) :
+            // chaque siège reçoit d'office le premier bagage qu'on lui propose (un style de sa classe). Sans bagage, les combats, réglés pour lui, sont injouables.
+            for (int i = 0; i < N; i++)
+            {
+                List<StartBonus> bags = Run.BagOffers(i);
+                if (bags.Count > 0) Run.TakeBag(i, bags[0].Id);
+            }
             Say("possession", "Melchisédech est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
             for (int i = 0; i < N; i++)
                 if (i != Run.Possessed) Say("possession", "L'un de vous a mangé. Ce n'est pas toi.", 1, i, "possession_loyal");

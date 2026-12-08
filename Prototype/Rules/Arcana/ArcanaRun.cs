@@ -203,6 +203,7 @@ namespace Deck.Rules.Arcana
             Balance b = Catalog.Balance;
             var bl = new BossLoadout { Player = Possessed };
             if (Chapter > 0) { bl.TierHpPercent = b.FinalLongHpPercent; bl.TierDamagePercent = b.FinalLongDamagePercent; }
+            else { bl.TierHpPercent = b.FinalShortHpPercent; bl.TierDamagePercent = b.FinalShortDamagePercent; }
             int reign = Math.Min(Reign, b.ReignMax);
             if (reign > 0)
             {
@@ -308,11 +309,21 @@ namespace Deck.Rules.Arcana
             int total = odds.Sum();
             int guard = 0;
             int want = b.RewardOffers + RelicsOf(player).Sum(r => r.Sum(RelicKind.ExtraOffer));
+            // Le fil rouge : les premiers souvenirs proposés sont du style du joueur, pour que son plan de jeu se monte vite.
+            string style = b.StyleOffers > 0 ? StyleOf(player) : null;
             while (offers.Count < want && guard++ < 200)
             {
                 int roll = Rng.Next(total), i = 0;
                 while (i < odds.Length - 1 && roll >= odds[i]) { roll -= odds[i]; i++; }
                 List<ArcanaCard> pool = clean.Where(d => d.Rarity == Tiers[i] && !offers.Contains(d)).ToList();
+                if (style != null && offers.Count < b.StyleOffers)
+                {
+                    List<ArcanaCard> mine = pool.Where(d => d.Archetype == style).ToList();
+                    // Pas de carte de ce style à cette rareté : la plus proche.
+                    if (mine.Count == 0 && guard > 20) mine = clean.Where(d => d.Archetype == style && !offers.Contains(d) && Math.Abs(ArcanaCombat.RarityRank(d.Rarity) - ArcanaCombat.RarityRank(Tiers[i])) <= 1).ToList();
+                    if (mine.Count == 0 && guard <= 60) continue;
+                    if (mine.Count > 0) pool = mine;
+                }
                 if (pool.Count == 0) continue;
                 offers.Add(pool[Rng.Next(pool.Count)]);
             }
@@ -321,7 +332,9 @@ namespace Deck.Rules.Arcana
             if (louche.Count > 0 && offers.Count > 0 && Rng.Next(100) < b.LoucheOfferPercent)
             {
                 // La carte louche prend la place du souvenir le moins rare : elle ne vole jamais un Légendaire.
-                int low = Enumerable.Range(0, offers.Count).OrderBy(q => ArcanaCombat.RarityRank(offers[q].Rarity)).First();
+                // Elle ne prend pas non plus la place du souvenir du fil rouge.
+                int keep = style != null ? Math.Min(b.StyleOffers, offers.Count - 1) : 0;
+                int low = Enumerable.Range(keep, offers.Count - keep).OrderBy(q => ArcanaCombat.RarityRank(offers[q].Rarity)).First();
                 offers[low] = louche[Rng.Next(louche.Count)];
             }
             return offers;

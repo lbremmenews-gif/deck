@@ -19,6 +19,7 @@ namespace Deck.Rules.Arcana
             Classes(c); Mentions(c); Bestiary(c); Scenes(c);
             ArcanaRelics.Build(c);
             ArcanaFioles.Build(c);
+            ArcanaBag.Build(c);
             return c;
         }
 
@@ -372,6 +373,22 @@ namespace Deck.Rules.Arcana
                 "La cible perd la moitié de ses PV restants (un quart pour un boss). Une carte de ton deck, tirée au hasard, est coupée : elle ne revient pas de la partie. Mue.",
                 F(Op.HalveHp, 50), F(Op.CutCard)).Exhaust = true;
             foreach (string fid in new[] { "la_porte", "la_moufle", "la_cloche", "neuf_heures" }) c.Cards[fid].UpCost = false;
+            // --- Les cartes OVNI : sans classe, jamais proposées en souvenir. Seul l'événement « L'Enlèvement » les donne. ---
+            Card(c, "", Rarity.Rare, "ovni", "rayon_laser", "Rayon Laser", 1, CardKind.Attaque, Aim.None,
+                "TOUS les anges perdent {0} PV. L'Armure n'arrête pas le rayon.",
+                new Fx { Op = Op.Pierce, Amount = 10, Sel = Sel.AllEnemies }).UpCost = false;
+            Card(c, "", Rarity.Rare, "ovni", "rayon_tracteur", "Rayon Tracteur", 2, CardKind.Parade, Aim.Enemy,
+                "Soulève un ange du sol : il perd son prochain coup. Un gardien est trop lourd : il est Affaibli 2 tours à la place. Mue.",
+                new Fx { Op = Op.Lift, Amount = 2, NoUp = true }).Exhaust = true;
+            Card(c, "", Rarity.Rare, "ovni", "sonde", "La Sonde", 1, CardKind.Parade, Aim.Other,
+                "Montre à toute la table la main d'un autre joueur. Pioche 2 cartes. Mue.",
+                new Fx { Op = Op.Probe, NoUp = true }, new Fx { Op = Op.Draw, Amount = 2, Sel = Sel.Self, NoUp = true }).Exhaust = true;
+            Card(c, "", Rarity.Rare, "ovni", "signal_ovni", "Le Signal", 1, CardKind.Parade, Aim.Enemy,
+                "Pose sur un ange la Marque de chaque héros debout : l'Assaut général part tout de suite. Mue.",
+                new Fx { Op = Op.Signal, NoUp = true }).Exhaust = true;
+            Card(c, "", Rarity.Rare, "ovni", "implant", "Le Membre Neuf", 0, CardKind.Parade, Aim.None,
+                "{0} Armure. Gagne 2 énergie. Un Membre fantôme arrive dans ta main.",
+                Arm(5), new Fx { Op = Op.Energy, Amount = 2, Sel = Sel.Self, NoUp = true }, Give("parasite", 1));
 
         }
 
@@ -451,6 +468,12 @@ namespace Deck.Rules.Arcana
                 { "nichee", "Le serpent couché sur une montagne d'œufs, comme une poule, l'air de ne pas savoir comment il en est arrivé là." },
                 { "charmeur", "Le serpent joue de la flûte dressé dans un panier ; c'est son familier qui danse." },
             };
+            // Les cartes OVNI : le héros enlevé, quel qu'il soit, avec son membre robot en fer-blanc.
+            scenes["rayon_laser"] = "Le héros tend son membre robot, qui s'ouvre comme un parapluie ; il en sort un trait droit qui traverse toute l'image et tous les anges dessus.";
+            scenes["rayon_tracteur"] = "Un ange flotte à un mètre du sol dans un cône de lumière, les ailes en désordre ; dessous, le héros tient le cône comme une lampe de poche.";
+            scenes["sonde"] = "Une petite boule à antennes flotte derrière l'épaule d'un autre héros et regarde ses cartes ; il ne l'a pas vue.";
+            scenes["signal_ovni"] = "Le héros lève son membre robot, d'où monte un rond de lumière verte ; sur l'ange en face, quatre marques s'allument d'un coup.";
+            scenes["implant"] = "Le héros regarde son membre robot faire tout seul un geste qu'il n'a pas demandé ; l'ancien membre traîne par terre, plein de petites choses qui bougent.";
             foreach (KeyValuePair<string, string> kv in scenes) c.Cards[kv.Key].Scene = kv.Value;
         }
 
@@ -633,6 +656,32 @@ namespace Deck.Rules.Arcana
                 Options = {
                     Opt("Tenir le Pari", "Au prochain combat, les anges ont 25 % de PV en plus et frappent 15 % plus fort. Gagné : souvenirs un niveau au-dessus et 20 pièces chacun.", "Le chat note quelque chose et sourit.", Ev(EvOp.Wager)),
                     Opt("Passer", "Rien ne change.", "Le chat range son carnet.") } });
+            // --- L'enquête ou la puissance du deck (demande de Loïc du 8 décembre) : on ne peut pas avoir les deux. ---
+            c.Add(new VoteEvent { Id = "archives", Name = "Les Archives", Mode = VoteMode.Public, Vocal = true, DiscussSeconds = 40, PossessedBreaksTies = true,
+                Text = "Une salle de classeurs jusqu'au plafond. Chaque tiroir porte un nom, et quatre de ces noms sont les vôtres. Le gardien dort. Vous avez le temps d'ouvrir les dossiers, ou de vider les tiroirs du bas. Pas les deux.",
+                Rules = "Vote à patte levée. « Lire les dossiers » : toute la table lit une piste vraie sur le possédé. « Vider les tiroirs » : chacun choisit un souvenir d'élite et améliore une carte.",
+                Why = "L'enquête contre la puissance, à voix haute : on voit qui pousse la table loin des dossiers. Un loyal peut vouloir les cartes aussi, ce n'est pas une preuve.",
+                Options = {
+                    Opt("Lire les dossiers", "Toute la table lit une piste vraie sur le possédé.", "Vous lisez. Quelqu'un prend des notes sur vous depuis longtemps.", Ev(EvOp.Clue, 1)),
+                    Opt("Vider les tiroirs", "Chacun choisit un souvenir d'élite et améliore une carte.", "Les tiroirs du bas étaient pleins. Les dossiers, eux, restent fermés.", Ev(EvOp.CardsAll, 1), Ev(EvOp.UpgradeAll, 1)) } });
+            c.Add(new VoteEvent { Id = "casiers", Name = "Les Deux Casiers", Mode = VoteMode.Secret, Vocal = true, DiscussSeconds = 30, Personal = true,
+                Text = "Deux rangées de casiers, une clé par tête, une seule serrure par clé. À gauche, des enveloppes. À droite, des malles. La Taupe regarde ailleurs avec application.",
+                Rules = "Chacun choisit pour lui seul, en secret. « L'enveloppe » : tu reçois une piste vraie sur le possédé, pour toi seul. « La malle » : tu choisis un souvenir de boss. La table saura combien ont pris chaque casier, jamais qui.",
+                Why = "Le même choix, mais chacun pour soi : savoir, ou être fort. Ceux qui ont pris l'enveloppe doivent encore convaincre les autres, et le possédé peut prétendre l'avoir prise.",
+                Options = {
+                    Opt("L'enveloppe", "Une piste vraie sur le possédé, pour toi seul.", "", Ev(EvOp.ClueOne)),
+                    Opt("La malle", "Tu choisis un souvenir de boss.", "", Ev(EvOp.CardsOne, 2)) } });
+            c.Add(new VoteEvent { Id = "serrure", Name = "Le Trou de Serrure", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45,
+                Text = "Une porte, et derrière, des voix qui parlent de vous. Le trou de la serrure est à hauteur d'un seul œil. Pendant que l'un de vous écoute, les autres ont l'atelier d'à côté pour eux.",
+                Rules = "La table désigne qui écoute. Il reçoit une piste vraie sur le possédé, pour lui seul : à lui de la répéter, ou de mentir. Pendant ce temps, chacun des autres retire une carte de base de son deck et améliore une carte.",
+                Why = "Celui qui écoute renonce à son deck pour l'enquête. Si la table y envoie le possédé, la piste est perdue et il racontera ce qu'il veut.",
+                Options = { Opt("Désigner qui écoute", "Le désigné reçoit une piste pour lui seul. Chacun des autres retire une carte de base et améliore une carte.", "Il colle son œil. Les autres font du bruit exprès.", Ev(EvOp.ClueOne), Ev(EvOp.TrimOthers, 1)) } });
+            // --- « L'Enlèvement » (demande de Loïc du 8 décembre) : à peu près une partie sur cinq (ArcanaRun.AbductionDue). ---
+            c.Add(new VoteEvent { Id = "enlevement", Name = "L'Enlèvement", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45, Unique = true,
+                Text = "La nuit devient verte. Au-dessus du chemin, quelque chose de rond tourne sans bruit et attend, poliment. Une lumière descend, large comme un seul d'entre vous. Elle ne repartira pas à vide.",
+                Rules = "La table désigne qui monte. Il revient au matin avec un membre en moins et un membre robot à la place, que tout le monde voit. Son deck gagne 3 cartes OVNI très fortes, dont le Rayon Laser, et un Membre fantôme (une carte morte).",
+                Why = "Une grosse puissance pour un seul joueur. Donnée au possédé, elle ne servira jamais la table. Ce que lit la table est le même quel que soit le camp de l'enlevé.",
+                Options = { Opt("Désigner qui monte", "Il revient avec un membre robot, 3 cartes OVNI et un Membre fantôme.", "La lumière le soulève par le col. Il a le temps de commencer une phrase.", Ev(EvOp.Abduct)) } });
             c.Add(new VoteEvent { Id = "fez", Name = "Le Fez", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 60, Unique = true,
                 Text = "Un portemanteau, tout seul, au milieu du chemin. Dessus, un fez rouge à gland noir. Dans la coiffe, une étiquette cousue : « Ne se prête pas. Ne se rend pas. » Il n'y en a qu'un, et il faut bien que quelqu'un le porte. Sur le portemanteau, quelqu'un a écrit : « ILS PORTENT TOUS LE MÊME CHAPEAU. » Dessous, griffé à hauteur de rat : « IL M'ALLAIT BIEN. »",
                 WhisperLoyal = "Il ne tombe pas sur tes yeux. C'est la première fois que quelque chose est à ta taille.", WhisperPossessed = "Il te va. Garde-le pour le jour où tu changeras d'habits.",

@@ -32,7 +32,11 @@ namespace Deck.Rules.Arcana
         Form,
         /// Les familiers du Serpent. Summon : CardId = le familier. Bite : il mord Amount fois (sans familier : invoque CardId).
         /// Feed : +Amount PV et +Per Morsure (sans familier : invoque CardId). Devour : le Serpent le ravale et récupère ses PV.
-        Summon, Bite, Feed, Devour
+        Summon, Bite, Feed, Devour,
+        /// Les cartes OVNI (événement « L'Enlèvement »). Pierce : les anges visés perdent Amount PV, l'Armure n'arrête rien.
+        /// Lift : la cible perd son prochain coup (un gardien : Affaibli Amount tours). Probe : montre à toute la table la main du héros visé.
+        /// Signal : pose sur la cible la Marque de chaque héros debout, ce qui déclenche l'Assaut général.
+        Pierce, Lift, Probe, Signal
     }
 
     /// Ce qui s'ajoute au montant d'un effet : Amount + Per × (ce que compte Scale).
@@ -282,6 +286,18 @@ namespace Deck.Rules.Arcana
         public int RarityPity = 40;
         public int Energy = 3;
         public int RewardOffers = 3;
+        /// Construire son deck plus vite (demande de Loïc du 8 décembre). Le Bagage : BagChoices bonus de départ au choix (deux styles et une surprise) ;
+        /// « Voyager Léger » retire BagRemove cartes de base, « Bien Rodé » en améliore BagUpgrades.
+        /// Le fil rouge : StyleOffers des souvenirs proposés sont toujours du style du joueur.
+        /// Le Troc (RewardSwap) : un souvenir pris peut remplacer une carte de départ.
+        public int BagChoices = 3;
+        /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
+        public int AbductionPercent = 20;
+        public int OvniCards = 3;
+        public int BagRemove = 3;
+        public int BagUpgrades = 3;
+        public int StyleOffers = 1;
+        public bool RewardSwap = true;
         public int LoucheOfferPercent = 22;
         public int AccordOfferPercent = 18;
         public int VoiceCharges = 3;
@@ -389,10 +405,13 @@ namespace Deck.Rules.Arcana
         public int CrownArmor = 25;
         /// Difficulté par chapitre (index 1 à 6) : les héros grossissent, les anges aussi.
         public int[] ChapterHp = { 100, 92, 124, 158, 194, 228, 262 };
-        public int[] ChapterDamage = { 100, 34, 38, 43, 48, 53, 58 };   // les anges frappent tous les héros à la fois : la moitié de l'ancien réglage
+        public int[] ChapterDamage = { 100, 35, 40, 45, 50, 56, 61 };   // les anges frappent tous les héros à la fois : la moitié de l'ancien réglage
         /// Melchisédech tenu par le possédé, au bout des six chapitres : sa difficulté propre.
-        public int FinalLongHpPercent = 120;
-        public int FinalLongDamagePercent = 100;
+        public int FinalLongHpPercent = 155;
+        public int FinalLongDamagePercent = 118;
+        /// La même chose en partie courte (deux chapitres).
+        public int FinalShortHpPercent = 150;
+        public int FinalShortDamagePercent = 135;
         /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
         /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
         public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 74 }, { "hibou", 100 }, { "serpent", 105 } };
@@ -419,6 +438,8 @@ namespace Deck.Rules.Arcana
         public readonly Dictionary<string, Relic> Relics = new Dictionary<string, Relic>();
         public readonly Dictionary<string, Fiole> Fioles = new Dictionary<string, Fiole>();
         public readonly Dictionary<string, Familiar> Familiars = new Dictionary<string, Familiar>();
+        /// Les styles de jeu des classes (clé = ArcanaCard.Archetype) : nom, phrase, et les trois cartes de leur bagage.
+        public readonly Dictionary<string, StyleInfo> Styles = new Dictionary<string, StyleInfo>();
         public Balance Balance = new Balance();
 
         public void Add(ArcanaCard c) => Cards[c.Id] = c;
