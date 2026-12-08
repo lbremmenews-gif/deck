@@ -392,6 +392,9 @@ namespace Deck.UI
             if (backlog) animate = false;
             bool seatChanged = _v == null || view == null || _v.playerId != view.playerId;
             _v = view;
+            // Les tampons du combat (et de son dernier coup, qui arrive avec l'écran des paquets) : jamais sur la carte, un vote ou le Bagage.
+            int stampPhase = view != null && view.hasFlow && view.flow != null ? view.flow.phase : (int)Deck.Rules.Flow.FlowPhase.Combat;
+            Juice.StampsOn = stampPhase == (int)Deck.Rules.Flow.FlowPhase.Combat || stampPhase == (int)Deck.Rules.Flow.FlowPhase.Reward || stampPhase == (int)Deck.Rules.Flow.FlowPhase.Over;
             _log = log ?? Array.Empty<EventLine>();
             _seats = seats ?? new GreyboxUI.SeatBarInfo();
             if (seatChanged) { CancelAim(); ClosePopup(); }

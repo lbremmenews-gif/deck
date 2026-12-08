@@ -517,7 +517,7 @@ namespace Deck.UI
             {
                 Image p = Img(_phase, s.ready ? "pastille_pret" : "pastille_attente", "Pastille " + s.name);
                 Place(p.rectTransform, x, 146, 36, 36);
-                TextMeshProUGUI t = Txt(_phase, Caps(s.name), 15, UiKit.Cream, true, TextAlignmentOptions.MidlineRight, 3);
+                TextMeshProUGUI t = Txt(_phase, Caps(s.name), 15, UiKit.Ink, true, TextAlignmentOptions.MidlineRight, 3);
                 PlaceTL(t.rectTransform, x - 24 - 180, 132, 180, 28);
                 x -= 240f;
             }

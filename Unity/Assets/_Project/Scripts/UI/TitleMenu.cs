@@ -161,7 +161,7 @@ namespace Deck.UI
         /// <summary>Pour le test : la feuille « vocal sur Discord » est à l'écran.</summary>
         public bool DebugDiscordShown => _current == Page.Discord;
         public const string DiscordTitle = "POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD";
-        public const string DiscordText = "Avant de lancer une partie, retrouve les autres joueurs dans un salon vocal Discord.\nIci tout se décide à voix haute : on vote, on se soupçonne, on ment.";
+        public const string DiscordText = "Avant de lancer une partie, retrouve les autres joueurs\ndans un salon vocal Discord.\nIci tout se décide à voix haute :\non vote, on se soupçonne, on ment.";
 
         /// <summary>Au lancement seulement, et jamais pendant un test ou une série de captures (lancés avec un argument « -deck-… »).</summary>
         private static bool DiscordAtLaunch()
