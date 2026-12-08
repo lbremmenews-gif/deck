@@ -417,6 +417,32 @@ namespace Deck.UI
                     {
                         yield return new WaitForSecondsRealtime(1.0f);
                         Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_depositions_montrees.png");
+                        // Le vote sur les cartes : un clic pose le bulletin plié, un autre clic le déplace, la fente prend la fiche blanche.
+                        Check(Screen.DebugClueScreen == "tribunal_vote", "le tribunal vote sur les cartes des héros");
+                        var keys = Screen.DebugVoteCards.Keys.ToList();
+                        Check(!Screen.DebugVoteCards.ContainsKey(me), "ma propre carte n'est pas cliquable");
+                        if (View(me).flow.tribunal.myVote == -2 && keys.Count >= 2)
+                        {
+                            // En partie locale les robots votent dès que je vote : les déplacements se vérifient à l'écran seulement.
+                            Screen.DebugVotePreview = true;
+                            yield return Click(Screen.DebugVoteCards[keys[0]]);
+                            yield return new WaitForSecondsRealtime(0.5f);
+                            Check(Screen.DebugBallotOn == keys[0], "clic sur une carte : le bulletin plié s'y pose");
+                            yield return Click(Screen.DebugVoteCards[keys[1]]);
+                            yield return new WaitForSecondsRealtime(0.15f);
+                            Check(Screen.DebugBallotOn == keys[1], "un autre clic déplace le bulletin");
+                            yield return new WaitForSecondsRealtime(0.4f);
+                            Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                            yield return Shot("../indices/unity_tribunal_vote.png");
+                            yield return Click(Screen.DebugBlankSlot);
+                            yield return new WaitForSecondsRealtime(0.5f);
+                            Check(Screen.DebugBallotOn == -1, "la fente prend la fiche blanche");
+                            yield return Shot("../indices/unity_tribunal_fiche_blanche.png");
+                            Screen.DebugVotePreview = false;
+                            yield return Click(Screen.DebugVoteCards[keys[0]]);
+                            yield return new WaitForSecondsRealtime(0.5f);
+                            Check(!(View(me).flow.phase == 5 && View(me).flow.tribunal.myVote == -2), "le clic sur une carte envoie le vote");
+                        }
                     }
                 }
                 else Debug.Log("[CLIC] (pas de dépositions rencontrées)");

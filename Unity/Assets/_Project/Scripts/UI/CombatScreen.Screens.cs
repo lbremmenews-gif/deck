@@ -161,10 +161,10 @@ namespace Deck.UI
             return holder;
         }
 
-        private void VocalRibbon(Transform parent, string key, int seconds)
+        private void VocalRibbon(Transform parent, string key, int seconds, float cx = 960f, float cy = 108f)
         {
             Image r = Img(parent, "ruban_vocal", "Vocal ouvert");
-            Place(r.rectTransform, 960, 108, 470, 75);
+            Place(r.rectTransform, cx, cy, 470, 75);
             if (r.sprite == null) r.color = UiKit.Red;
             TextMeshProUGUI t = Txt(r.rectTransform, "VOCAL OUVERT", 23, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 5);
             Local(t.rectTransform, -40, 0, 250, 44);
@@ -234,8 +234,9 @@ namespace Deck.UI
             if (e.stage == 2) { DrawChestV2(v, f, e); return; }
             if (e.stage == 3) { DrawInsigniaV2(v, f, e); return; }
             Texture2D sheet = _art != null ? _art.EventSheet(e.id) : null;
-            BigCard(_phase, sheet, 6, 6, 36, 5.73f, 590, 560, 500, 781, 1f);
-            if (e.vocal) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds);
+            bool cardsVote = e.stage == 0 && (e.mode == 2 || e.mode == 5);
+            if (!cardsVote) BigCard(_phase, sheet, 6, 6, 36, 5.73f, 590, 560, 500, 781, 1f);
+            if (e.vocal) { if (cardsVote) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 262f, 760f); else VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds); }
 
             if (e.stage == 1) { DrawHammerV2(v, f, e, me); return; }
 
@@ -249,6 +250,7 @@ namespace Deck.UI
                     int cut = text.IndexOf(mark, StringComparison.Ordinal);
                     if (cut > 0) { rule = text.Substring(cut + 1); text = text.Substring(0, cut); break; }
                 }
+            if (cardsVote) { DrawDesignateCards(v, f, e, text, rule, open); return; }
             float y = EventHeader(_phase, e.title, text, rule);
             y = RuleBox(_phase, e.rules, y);
             SpoilButton(_phase, e);
@@ -361,28 +363,7 @@ namespace Deck.UI
             int me = v.playerId;
             F.TribunalV tr0 = f.tribunal;
             if (tr0.stage == 0) { DrawDepositionsV2(v, f); return; }
-            F.TribunalV tr = f.tribunal;
-            PaperBack(_phase);
-            Texture2D taupe = FlipNamed("taupe");
-            if (!DrawDepositionsShown(f, me)) BigCard(_phase, taupe, Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, 590, 560, 500, 781, 1f);
-            float y = EventHeader(_phase, "Le tribunal", "Qui Melchisédech habite-t-il ?", "Une fiche glissée sous la porte. La Taupe compte au toucher.");
-            float countY = y + 46f;
-            BallotCount(_phase, true, tr.votedCount, f.playerCount, countY);
-            bool voted = tr.myVote != -2;
-            int n = tr.candidates.Count + 1;
-            float top = BarsTop(436f, countY + 76f, n, 108f, 92f + 12f / n);
-            foreach (F.OptionV o in tr.candidates)
-            {
-                F.OptionV c = o;
-                OptionBar(_phase, top, 92f, new BarSpec
-                {
-                    sign = o.text, title = Caps(HeroName(o.text)), effect = SeatLine(f, o.index, me),
-                    dim = !o.allowed, mine = voted && tr.myVote == o.index,
-                    click = () => PlayFlow(FK.Accuse, c.index)
-                });
-                top += 108f;
-            }
-            OptionBar(_phase, top + 12f, 92f, new BarSpec { title = "FICHE BLANCHE", effect = "Tu n'accuses personne.", mine = voted && tr.myVote == -1, click = () => PlayFlow(FK.Accuse, -1) });
+            DrawTribunalCards(v, f);
         }
 
         // ------------------------------------------------------------------ compte rendu (résultat d'un vote, d'un événement)
