@@ -216,6 +216,9 @@ namespace Deck.UI
         public static void Stamp(string word, Color color, float size = 120f)
         {
             if (!Ready || string.IsNullOrEmpty(word)) return;
+            // Le même mot déjà affiché (trois héros à ×5 dans le même tour) : un seul tampon.
+            Transform same = _layer.Find("Tampon " + word);
+            if (same != null && same.gameObject.activeSelf) return;
             int slot = 0;
             while (slot < Slots.Length - 1 && Slots[slot]) slot++;
             Slots[slot] = true;
@@ -262,6 +265,8 @@ namespace Deck.UI
         public static void Ribbon(string text)
         {
             if (!Ready || string.IsNullOrEmpty(text)) return;
+            // Une seule ligne à la fois : la nouvelle remplace l'ancienne (deux totaux superposés étaient illisibles).
+            for (int k = _layer.childCount - 1; k >= 0; k--) { Transform c = _layer.GetChild(k); if (c.name == "Ruban") Kill(c.gameObject); }
             RectTransform rt = Rect("Ruban", _layer, StageW * 0.5f, 150f, 1200f, 44f);
             TextMeshProUGUI t = Label(rt, text, 30f, UiKit.Ink, false, true);
             t.outlineWidth = 0.18f;

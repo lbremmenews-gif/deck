@@ -209,7 +209,7 @@ namespace Deck.Net
                 _table = NetTable.Instance;
                 if (_autoRole != null) _table.FullGame = false; // auto-test : partie courte
                 _table.Changed += () => { _viewVersion++; _dirty = true; };
-                _table.Notice += t => { _message = t; _messageIsError = true; _dirty = true; if (_screen == Screen.Game) _ui.SetStatus(t, true); Debug.Log("[AUTOTEST] message : " + t); };
+                _table.Notice += t => { _message = t; _messageIsError = true; _dirty = true; if (_screen == Screen.Game) _ui.SetStatus(t, true); Debug.Log("[AUTOTEST] message : " + t + (t.StartsWith("Action refusée") ? " (dernière intention : " + _lastIntentText + ")" : "")); };
                 _dirty = true;
             }
             if (_table != null && _table.GameStarted && _table.MyView != null && _screen != Screen.Game) SetScreen(Screen.Game, "", false);
@@ -382,6 +382,7 @@ namespace Deck.Net
                 else if (a[i] == "-deck-class") _autoClass = a[i + 1];
                 else if (a[i] == "-deck-players") int.TryParse(a[i + 1], out _autoPlayers);
                 else if (a[i] == "-deck-tableshot") _tableShot = a[i + 1];
+                else if (a[i] == "-deck-netshot") _netShot = a[i + 1];
             }
         }
 
@@ -421,7 +422,9 @@ namespace Deck.Net
 
             PlayerView v = _table.MyView;
             if (v == null) return;
+            _ui.Combat?.DebugDismissNotice(); // comme un joueur qui lit le compte rendu et clique « suite »
             CheckSecrets(v);
+            NetShotStep(v);
             if (v.over)
             {
                 Debug.Log("[AUTOTEST] FIN : " + v.winner + " · siège " + v.playerId + " (" + v.className + ")" + (_autoWasPossessed ? " · j'ai été possédé" : " · loyal toute la partie") + " · lignes privées reçues " + _autoPrivate + " · " + (v.hasFlow && v.flow != null ? v.flow.over.title : "") +
@@ -437,6 +440,7 @@ namespace Deck.Net
             if (intent == null) return;
             _lastViewSeen = _viewVersion;
             _lastSendAt = Time.time;
+            _lastIntentText = fi.Kind + " a=" + fi.a + " b=" + fi.b + " c=" + fi.c + " (phase " + v.flow.phase + ", " + v.phase + ")";
             _autoSent++;
             _table.Submit(intent);
         }
@@ -460,14 +464,33 @@ namespace Deck.Net
             _autoLeakSeen |= why != null;
         }
 
+        private string _lastIntentText = "";
+        private string _netShot;
+        private bool _netShotDone;
+        private float _combatSince = -1f;
+
+        /// <summary>Capture « au même instant » sur toutes les instances : au premier combat, à la première seconde ronde (horloge du PC, multiple de 10) après 4 s de combat.</summary>
+        private void NetShotStep(PlayerView v)
+        {
+            if (_netShot == null || _netShotDone) return;
+            bool combat = v.phase == "Combat" && !v.over;
+            if (!combat) { _combatSince = -1f; return; }
+            if (_combatSince < 0f) _combatSince = Time.time;
+            if (Time.time - _combatSince < 4f) return;
+            if (DateTime.Now.Second % 10 != 0) return;
+            _netShotDone = true;
+            Debug.Log("[AUTOTEST] capture du combat à " + DateTime.Now.ToString("HH:mm:ss.fff"));
+            StartCoroutine(TableShot(_netShot, 0f));
+        }
+
         private int _logChecked, _autoPrivate;
         private bool _autoWasPossessed, _tableShotDone;
         private string _tableShot;
 
         /// <summary>Capture de la table (rendu de la caméra du jeu, rien d'autre).</summary>
-        private System.Collections.IEnumerator TableShot(string path)
+        private System.Collections.IEnumerator TableShot(string path, float wait = 1.2f)
         {
-            yield return new WaitForSecondsRealtime(1.2f);
+            if (wait > 0f) yield return new WaitForSecondsRealtime(wait);
             yield return new WaitForEndOfFrame();
             Camera cam = uiCamera;
             var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
