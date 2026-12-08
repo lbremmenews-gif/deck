@@ -101,6 +101,7 @@ namespace Deck.UI
                 if (f.combat.final) DrawFinalExtras(v, f);
             }
             DrawFez(v, f, newLines, animate);
+            DrawAbduction(f, newLines, v.playerId);
             RefreshStrokes();
             if (!IAmBoss) _bossHidden = false;
             DrawNotice(v, f);

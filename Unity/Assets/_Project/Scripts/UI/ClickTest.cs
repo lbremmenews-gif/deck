@@ -134,6 +134,7 @@ namespace Deck.UI
                 if (lots.Contains("V")) yield return LotGrandeCarte(me);
                 if (lots.Contains("H")) yield return LotHeros(me);
                 if (lots.Contains("F")) yield return LotForge(me);
+                if (lots.Contains("E")) yield return LotEnlevement(me);
                 if (lots.Contains("D")) yield return LotPorte(me);
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -780,6 +781,45 @@ namespace Deck.UI
             }
             Check(View(serp).hand.Any(c => ovni.Contains(c.cardId)), "une carte de l'ovni est dans la main du Serpent");
             _c.SelectSeat(me);
+        }
+
+        /// <summary>
+        /// Lot E, l'Enlèvement à l'écran : la scène (soucoupe, rayon, la carte qui monte et retombe avec son membre en fer-blanc),
+        /// d'abord jouée seule, puis par le vrai événement. Captures ArtDirection/grande-carte/unity_enlevement_1..3.png.
+        /// </summary>
+        private IEnumerator LotEnlevement(int me)
+        {
+            _c.NewGame(47);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            int other = _c.Authority.Players.First(p => p != me);
+            _c.SelectSeat(other); _c.SelectSeat(me);
+            Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+            int n0 = Screen.DebugAbductions;
+            Screen.DebugAbduction(other, 1);
+            yield return new WaitForSecondsRealtime(1.7f);
+            Check(Screen.DebugAbductions == n0 + 1 && Screen.DebugAbductionOpen, "la scène de l'Enlèvement se joue (planche du retour : « " + Screen.DebugAbductionSheet + " »)");
+            Check(Screen.DebugAbductionSheet.Contains("_robot"), "le héros revient sur sa planche au membre en fer-blanc (« " + Screen.DebugAbductionSheet + " »)");
+            yield return Shot("../grande-carte/unity_enlevement_1.png"); // la carte monte dans le rayon
+            yield return new WaitForSecondsRealtime(2.2f);
+            yield return Shot("../grande-carte/unity_enlevement_2.png"); // il est retombé, la phrase est écrite
+            Debug.Log("[CLIC] phrase de l'Enlèvement : " + Screen.DebugAbductionLine);
+            yield return new WaitForSecondsRealtime(2.4f);
+            Check(!Screen.DebugAbductionOpen, "la scène de l'Enlèvement se referme toute seule");
+            // vu par celui qui est enlevé : « La soucoupe t'emporte. »
+            Screen.DebugAbduction(me, 2);
+            yield return new WaitForSecondsRealtime(3.9f);
+            yield return Shot("../grande-carte/unity_enlevement_3.png");
+            Check(Screen.DebugAbductionLine.StartsWith("Tu reviens"), "vu par l'enlevé, la phrase lui parle (« " + Screen.DebugAbductionLine + " »)");
+            yield return new WaitForSecondsRealtime(2.2f);
+            // le vrai événement : l'ovni passe, la table vote, la scène doit partir d'elle-même
+            int n1 = Screen.DebugAbductions;
+            _c.Authority.Game.ForceEvent("enlevement");
+            bool taken = _c.AdvanceUntil(me, v => v.hasFlow && v.flow != null && v.flow.seats.Any(s => s.robotLimb >= 0), 600);
+            Check(taken, "le vrai événement « L'Enlèvement » : un héros revient avec un membre en fer-blanc");
+            yield return new WaitForSecondsRealtime(1.2f);
+            Check(Screen.DebugAbductions > n1, "la scène part d'elle-même après le vote de l'Enlèvement (" + (Screen.DebugAbductions - n1) + " scène)");
+            yield return new WaitForSecondsRealtime(5.5f);
+            Settle();
         }
 
         /// <summary>

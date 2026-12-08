@@ -112,6 +112,19 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       [-26, 0, 26].forEach(x => star4(c, r, x, 130, 0.9));
     };
     mk('carte_christ', 400, 640, x => U.at(x, 200, 320, 2.0, () => christCard(x, K.rnd(23))));
+    // ---------- la soucoupe de « L'Enlèvement » (Resources/Ovni/soucoupe.png) : fer-blanc, hublots jaunes, la trappe vert acide dessous ----------
+    const TIN = '#b9c2c4', TIN2 = '#8b979b', ALIEN = '#a6d13c', GLASS = '#d7e7e4';
+    const saucer = (c, r) => {
+      K.line(c, r, [[0, -86], [0, -110]], 5, INK, 1); K.blob(c, r, 0, -114, 8, 8, RED, 4);
+      K.shape(c, r, [[-74, -22], [-66, -54], [-40, -78], [0, -88], [40, -78], [66, -54], [74, -22]], GLASS, 6);
+      K.line(c, r, [[-44, -60], [-28, -72]], 4, CREAM, 1);
+      K.shape(c, r, [[-112, 28], [112, 28], [84, 58], [-84, 58]], TIN2, 6);
+      K.blob(c, r, 0, 58, 44, 9, ALIEN, 4);
+      K.shape(c, r, [[-236, 4], [-150, -30], [150, -30], [236, 4], [150, 34], [-150, 34]], TIN, 6);
+      K.line(c, r, [[-196, -8], [196, -8]], 3, INK, 0.25);
+      [-152, -76, 0, 76, 152].forEach((x, i) => K.blob(c, r, x, 6, 13, 13, i % 2 ? ALIEN : YELLOW, 4));
+    };
+    mk('ovni_soucoupe', 512, 256, x => U.at(x, 256, 150, 1.0, () => saucer(x, K.rnd(31))));
     // ---------- la déchirure (un héros a donné son bras : un bout de sa carte est arraché à l'épaule, il revient à la Repousse) ----------
     // Posée sur le bord droit de la carte : le trou sombre, une frange de papier déchiré, le trait d'encre.
     const tearPts = [[62, -46], [30, -52], [14, -36], [-2, -42], [-14, -22], [-32, -18], [-22, 0], [-36, 14], [-16, 22], [-8, 42], [10, 34], [24, 50], [62, 46]];
