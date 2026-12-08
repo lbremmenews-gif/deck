@@ -5,7 +5,7 @@ Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé
 
 Ce qui a changé le 8 décembre au matin, à la demande de Loïc (« plein de choses pas claires », « pas assez satisfaisant ») :
 
-- **« Assaut général » n'existe plus.** C'est l'**Assaut général**, avec une règle plus simple, sans seuils. Les « Marques » s'appellent des **Marques** (section 4).
+- **« Grand Arcane » n'existe plus.** C'est l'**Assaut général**, avec une règle plus simple, sans seuils. Les « Présages » s'appellent des **Marques** (section 4).
 - **Le Serpent invoque un familier** qui mord et qui prend les coups à sa place (section 5).
 - **Un sous-boss, la Main de Dieu** : la main de l'écran du chemin (section 15).
 - **On monte en puissance pendant la partie** : l'Assaut général donne une carte et une énergie à chacun, et il y a un trésor par chapitre (section 13).
@@ -98,7 +98,7 @@ Chaque classe pose sa Marque sur les ennemis. Chacune a une règle simple, utile
 
 C'est toute la règle. Il n'y a plus de seuils à atteindre ni de roue à remplir : une seule Marque de chaque héros suffit. Sous chaque ange, quatre cases, une par héros : une case s'allume dès que ce héros a marqué. Quand il n'en manque qu'une, tout le monde voit laquelle, et donc **qui** fait attendre la table.
 
-Ce que cette règle change par rapport à l'ancien « Assaut général » :
+Ce que cette règle change par rapport à l'ancien « Grand Arcane » :
 
 - **On la comprend en une phrase**, et elle se lit sur l'écran sans compter.
 - **Les Marques posées ne sont plus effacées par l'Assaut** : les Brûlures continuent de ronger, les Entailles de faire mal. On ne perd rien à le déclencher.
