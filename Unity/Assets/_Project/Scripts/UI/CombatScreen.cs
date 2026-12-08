@@ -97,12 +97,16 @@ namespace Deck.UI
             _phase = Layer("Hors combat");
             _banner = Layer("Bandeau");
             _seatBar = Layer("Sièges (test local)");
-            _popup = Layer("Fenêtres");
             _noticeLayer = Layer("Compte rendu");
             _memoryLayer = Layer("Souvenir interdit");
+            // les fenêtres (menu Échap, grilles de cartes) passent devant un compte rendu ou un souvenir resté à l'écran
+            _popup = Layer("Fenêtres");
             RectTransform readerLayer = Layer("Lecteur");
-            Juice.Bind(feelLayer, art != null ? art.font : null, art != null ? art.fontBold : null);
-            Narrator.Bind(readerLayer, art != null ? art.font : null);
+            if (!_colOnly)
+            {
+                Juice.Bind(feelLayer, art != null ? art.font : null, art != null ? art.fontBold : null);
+                Narrator.Bind(readerLayer, art != null ? art.font : null);
+            }
 
             _focusVeil = Img(veilLayer, "__aucun", "Voile");
             _focusVeil.sprite = null;
@@ -1222,7 +1226,10 @@ namespace Deck.UI
             if (kb == null) return;
             if (kb.f1Key.wasPressedThisFrame) { _debugBarOn = !_debugBarOn; _seatSignature = "?"; DrawSeatBar(); }
             if (!kb.escapeKey.wasPressedThisFrame || InputBlocked) return;
+            if (_colOpen) { CloseCollection(); return; }
             if (_popupOpen) { ClosePopup(); return; }
+            // un souvenir interdit à l'écran : Échap vaut COMPRIS
+            if (_memoryLayer != null && _memoryLayer.childCount > 0) { if (_v != null) _memoryPending.Remove(_v.playerId); UiKit.Clear(_memoryLayer); return; }
             if (CancelFiole()) return;
             if (EscapeScreen()) return;
             if (_aimCard != null || _aimPower >= 0) { CancelAim(); return; }
@@ -1232,6 +1239,7 @@ namespace Deck.UI
         private void HandleInput()
         {
             if (InputBlocked) return;
+            if (_colOpen) return;
             if (_v == null || _v.phase != "Combat" || _v.over) return;
             var mouse = UnityEngine.InputSystem.Mouse.current;
             var kb = UnityEngine.InputSystem.Keyboard.current;
@@ -1745,6 +1753,8 @@ namespace Deck.UI
         {
             if (_stage == null) return;
             FitStage();
+            if (_colOnly) { if (Application.isPlaying) EscapeKey(); TickCollection(Now); TickTips(Now); return; }
+            TickCollection(Now);
             if (!Application.isPlaying) Juice.Tick();
             float now = Now;
             float dt = Application.isPlaying ? Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 1f;
@@ -2135,10 +2145,24 @@ namespace Deck.UI
         /// <summary>La voix off change de fréquence (2 souvent, 1 parfois, 0 jamais) : l'hôte l'applique.</summary>
         public event Action<int> ReaderFrequencyChanged;
 
+        /// <summary>Tests : ouvre le menu comme Échap.</summary>
+        public void DebugShowMenu() => ShowMenuPopup();
+        public bool DebugMemoryShown => _memoryLayer != null && _memoryLayer.childCount > 0;
+
+        /// <summary>Tests : appuie sur le bouton du menu qui porte ce mot.</summary>
+        public void DebugPressMenu(string label)
+        {
+            foreach (Button b in _popup.GetComponentsInChildren<Button>())
+            {
+                TextMeshProUGUI t = b.GetComponentInChildren<TextMeshProUGUI>();
+                if (t != null && t.text == label) { b.onClick.Invoke(); return; }
+            }
+        }
+
         private void ShowMenuPopup()
         {
             Sfx.Play("onglet");
-            RectTransform panel = OpenPopup("Menu", 760, 860);
+            RectTransform panel = OpenPopup("Menu", 760, 960);
             // Le son : trois curseurs par pas de 10 %, et la fréquence du Lecteur.
             string[] names = { "MUSIQUE", "VOIX", "BRUITAGES" };
             for (int i = 0; i < 3; i++) VolumeRow(panel, i, names[i], -250f + i * 76f);
@@ -2160,21 +2184,23 @@ namespace Deck.UI
             if (_seats.LocalSeats)
             {
                 Button a = KitButton(panel, "bouton_creme", "NOUVELLE PARTIE", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); NewGameRequested?.Invoke(); });
-                Center(a, 0, 90);
+                Center(a, 0, 170);
                 if (DebugBar)
                 {
                     Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
-                    Center(b, 0, 180);
+                    Center(b, 0, 260);
                 }
             }
             else
             {
                 TextMeshProUGUI t = Txt(panel, "Partie en ligne.", 21, UiKit.Ink, false);
-                Local(t.rectTransform, 0, 100, 560, 60);
+                Local(t.rectTransform, 0, 170, 560, 60);
             }
+            Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
+            Center(col, 0, 80);
             // Quitter le jeu ; Échap referme le menu.
             Button q = KitButton(panel, "bouton_sombre", "QUITTER LE JEU", 0, 0, 380, 76, 22, UiKit.Cream, () => Application.Quit());
-            Center(q, 0, 230);
+            Center(q, 0, 360);
         }
 
         private void VolumeRow(RectTransform panel, int which, string label, float y)
