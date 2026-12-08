@@ -576,7 +576,7 @@ namespace Deck.Rules.Flow
             ArcanaCombat k = Combat;
             bool wasBoss = _fightKind == NodeKind.Boss;
             Recap(k);
-            if (k.Won) EndFightClues();
+            if (k.Won) EndFightClues(k);
             CombatReport rep = Run.AfterCombat(k);
             if (k.Won && wasBoss && LastChapter && Run.Outcome == RunOutcome.None) Run.Outcome = RunOutcome.Table;
             if (Run.Outcome != RunOutcome.None) { GameOver(); return; }
