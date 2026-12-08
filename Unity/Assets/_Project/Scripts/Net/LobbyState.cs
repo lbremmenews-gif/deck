@@ -16,6 +16,8 @@ namespace Deck.Net
 
         public List<LobbySeat> seats = new List<LobbySeat>();
         public bool started;
+        /// <summary>Le tampon de version du jeu de l'hôte (BuildStamp) : un invité qui n'a pas le même n'entre pas.</summary>
+        public string build = "";
 
         public LobbySeat SeatOf(ulong clientId) => seats.FirstOrDefault(s => s.clientId == (long)clientId);
         public bool ClassTaken(string classId, ulong except) => seats.Any(s => s.classId == classId && s.clientId != (long)except);
@@ -41,7 +43,8 @@ namespace Deck.Net
     {
         public int seat;
         public long clientId;
-        public string label = "";
+        public string label = "";      // ce qu'on affiche au salon : le nom, suivi de « (hôte) » pour l'hôte
+        public string name = "";       // le nom que le joueur s'est donné (vide : « Joueur N »)
         public string classId = "";
         public bool connected = true;
         public bool ready;

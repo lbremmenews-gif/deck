@@ -22,12 +22,14 @@ namespace Deck.Rules.Flow
 
         private readonly List<FightLog> _fightLogs = new List<FightLog>();
         private int[] _pin = new int[0];
+        private bool[][] _notes = new bool[0][];   // _notes[moi][lui] : j'ai noté que je l'écarte (privé)
         private int _pisteTurn;
         private Rng _inqRng = new Rng(77);
 
         private void InitInquiry(ulong seed)
         {
             _pin = Enumerable.Repeat(-1, N).ToArray();
+            _notes = Enumerable.Range(0, N).Select(_ => new bool[N]).ToArray();
             _inqRng = new Rng(seed * 2654435761UL + 99);
             _pisteTurn = _inqRng.Next(Math.Max(1, N));
         }
@@ -74,15 +76,14 @@ namespace Deck.Rules.Flow
         private static readonly string[] StatMost = { "porté le plus de dégâts", "donné le plus d'armure et de soins", "perdu le plus de PV", "joué le plus de cartes", "laissé le plus d'énergie sur la table", "fait attendre l'Assaut général le plus souvent", "le plus couvert le héros que la Main montrait du doigt" };
         private static readonly string[] StatLeast = { "porté le moins de dégâts", "donné le moins d'armure et de soins", "perdu le moins de PV", "joué le moins de cartes", "laissé le moins d'énergie sur la table", "fait attendre l'Assaut général le moins souvent", "le moins couvert le héros que la Main montrait du doigt" };
 
+        /// La piste dit le fait, jamais les noms (Loïc, 8 décembre : « il ne faut pas donner la réponse au joueur, ça suffit de dire
+        /// que c'est le joueur qui a le moins de cartes »). À chacun de retrouver qui, dans le procès-verbal du combat.
         private string PisteText(int stat, int form, int fight)
         {
-            FightLog f = _fightLogs.FirstOrDefault(x => x.Number == fight);
-            List<int> cleared = PisteCleared(f, stat, form) ?? new List<int>();
             string head = "Combat n° " + fight + " : ";
             if (form == FormNotFirst || form == FormNotLast)
-                return head + "le possédé n'est pas celui qui a " + (form == FormNotFirst ? StatMost : StatLeast)[stat] + (cleared.Count == 1 ? " (c'était " + NameOf(cleared[0]) + ")." : ".");
-            List<int> pair = Enumerable.Range(0, N).Where(i => !cleared.Contains(i)).ToList();
-            return head + "le possédé est l'un des deux qui ont " + (form == FormTopTwo ? StatMost : StatLeast)[stat] + (pair.Count == 2 ? " (" + NameOf(pair[0]) + " ou " + NameOf(pair[1]) + ")." : ".");
+                return head + "le possédé n'est pas celui qui a " + (form == FormNotFirst ? StatMost : StatLeast)[stat] + ".";
+            return head + "le possédé est l'un des deux qui ont " + (form == FormTopTwo ? StatMost : StatLeast)[stat] + ".";
         }
 
         /// Fin d'un combat gagné : le procès-verbal est affiché, et la Taupe glisse une piste à un joueur.
@@ -171,19 +172,35 @@ namespace Deck.Rules.Flow
             return true;
         }
 
-        private void ClearPins() { for (int i = 0; i < _pin.Length; i++) _pin[i] = -1; }
+        private void ClearPins() { for (int i = 0; i < _pin.Length; i++) _pin[i] = -1; foreach (bool[] n in _notes) Array.Clear(n, 0, n.Length); }
+
+        /// Noter pour soi seul qu'on écarte un joueur (bascule). Rien n'est dit à la table : c'est le joueur qui tient son enquête,
+        /// le jeu ne coche plus rien à sa place.
+        private bool Note(int p, int target)
+        {
+            if (!CluesOn || _notes.Length != N || target == p || target < 0 || target >= N) return false;
+            _notes[p][target] = !_notes[p][target];
+            return true;
+        }
 
         private void FillInquiry(FlowView v, int seat)
         {
             for (int i = 0; i < N; i++)
             {
                 var row = new BoardRowV { player = i, pin = PinOf(i), pinnedBy = PinnedBy(i) };
-                if (seat < _carnet.Length) row.cleared = _carnet[seat].Count(f => ClearedBy(f).Contains(i));
+                // seul le Flair coche tout seul (sa réponse nomme déjà les joueurs) ; une piste ne coche rien : au joueur de lire le procès-verbal
+                if (seat < _carnet.Length) row.cleared = _carnet[seat].Count(f => f.Kind == KindFlair && ClearedBy(f).Contains(i));
+                if (seat >= 0 && seat < _notes.Length) row.noted = _notes[seat][i];
                 v.board.Add(row);
             }
-            for (int k = Math.Max(0, _fightLogs.Count - ReportsKept); k < _fightLogs.Count; k++)
+            // les derniers procès-verbaux, et ceux dont parlent mes pistes ou les dépositions : une piste doit toujours pouvoir se vérifier
+            var wanted = new HashSet<int>();
+            if (seat >= 0 && seat < _carnet.Length) foreach (Fiche fi in _carnet[seat]) if (fi.Kind == KindPiste) wanted.Add(fi.Answer);
+            if (_depo != null) foreach (Fiche d in _depo) if (d != null && d.Kind == KindPiste) wanted.Add(d.Answer);
+            for (int k = 0; k < _fightLogs.Count; k++)
             {
                 FightLog f = _fightLogs[k];
+                if (k < _fightLogs.Count - ReportsKept && !wanted.Contains(f.Number)) continue;
                 if (f.View == null || f.View.holder != f.Holder)
                 {
                     var r = new FightReportV { number = f.Number, holder = f.Holder };

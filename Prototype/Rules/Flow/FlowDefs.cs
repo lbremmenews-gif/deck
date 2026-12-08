@@ -47,6 +47,7 @@ namespace Deck.Rules.Flow
         UseFiole = 25,    // combat, à son tour : a = emplacement de la fiole, b = cible (id d'unité : un ange pour une fiole à lancer, un héros pour une fiole à boire, -1 sinon). Gratuit, public.
         PassFiole = 26,   // hors combat : je tends ma fiole a au joueur b (public ; refusé s'il n'a plus de place)
         DropFiole = 27,   // hors combat : je jette ma fiole a pour faire de la place
+        Note = 29,        // à tout moment : je note pour moi seul que j'écarte le joueur a (bascule ; privé, voir board[i].noted). Le jeu ne coche plus rien à ma place.
         Pin = 28,         // à tout moment : j'épingle un soupçon sur le joueur a, à la vue de tous (-1 : je retire mon épingle). Le plus soupçonné ne reçoit pas de piste.
         Depose = 22       // tribunal, étape 0 : a = -1 rien à déclarer ; a >= 0 : je montre ma fiche n° a ; a = -2 : j'en écris une, pts = { genre, joueur, joueur, réponse } (une piste : { 3, mesure, forme, n° du combat })
     }
@@ -502,7 +503,7 @@ namespace Deck.Rules.Flow
         public int answer;
         public string title = "";
         public string text = "";
-        public List<int> cleared = new List<int>();   // les joueurs que cette fiche écarte, si on la croit (piste, Flair)
+        public List<int> cleared = new List<int>();   // Flair seulement : les joueurs que sa réponse écarte. Vide pour une piste : au joueur de le lire dans le procès-verbal.
         public bool nightly;              // demandée la nuit : le possédé a pu la retoucher. Une piste d'après combat (nightly faux) dit toujours vrai.
     }
 
@@ -511,7 +512,8 @@ namespace Deck.Rules.Flow
     public sealed class BoardRowV
     {
         public int player;
-        public int cleared;               // combien de MES fiches l'écartent (privé)
+        public int cleared;               // combien de mes réponses de Flair l'écartent (privé ; les pistes ne comptent pas : voir noted)
+        public bool noted;                // j'ai noté moi-même que je l'écarte (privé, IntentKind.Note)
         public int pin = -1;              // qui il soupçonne (public)
         public int pinnedBy;              // combien le soupçonnent (public)
     }

@@ -40,11 +40,12 @@ namespace Deck.Net
             Instance = this;
             if (IsServer)
             {
+                Lobby.build = BuildStamp.Value;
                 NetworkManager.OnClientConnectedCallback += OnClientConnected;
                 NetworkManager.OnClientDisconnectCallback += OnClientDisconnected;
                 foreach (ulong id in NetworkManager.ConnectedClientsIds) AddClient(id);
             }
-            else HelloRpc();
+            else HelloRpc(BuildStamp.Value, LocalName);
             Changed?.Invoke();
         }
 
@@ -94,8 +95,81 @@ namespace Deck.Net
             else SubmitIntentRpc(NetCodec.Pack(intent));
         }
 
+        /// <summary>
+        /// Le bonjour d'un invité, une fois sa table en place : sa version du jeu et son nom. Pas la même version que l'hôte : il n'entre pas
+        /// (les deux jeux ne se comprendraient pas). S'il revient en cours de partie, il reçoit sa vue ici.
+        /// </summary>
         [Rpc(SendTo.Server)]
-        private void HelloRpc(RpcParams rpc = default) => SendLobbyTo(rpc.Receive.SenderClientId);
+        private void HelloRpc(string build, string name, RpcParams rpc = default)
+        {
+            ulong id = rpc.Receive.SenderClientId;
+            if ((build ?? "") != (Lobby.build ?? ""))
+            {
+                Debug.Log("[TABLE] version différente : invité « " + build + " », hôte « " + Lobby.build + " »");
+                NetworkManager.DisconnectClient(id, "ce n'est pas la même version du jeu que l'hôte. Demande-lui son dossier de jeu.");
+                return;
+            }
+            HandleName(id, name);
+            SendLobbyTo(id);
+            ResendView(id);
+        }
+
+        // ---------------------------------------------------------------- le nom du joueur
+
+        /// <summary>Le nom que ce joueur s'est donné sur cette machine (réglage « nom_joueur »), vide s'il n'en a pas.</summary>
+        public static string LocalName => CleanName(PlayerPrefs.GetString("nom_joueur", ""));
+
+        /// <summary>Un nom affichable : sans balises, sans retours à la ligne, 14 caractères au plus.</summary>
+        public static string CleanName(string raw)
+        {
+            if (string.IsNullOrEmpty(raw)) return "";
+            var sb = new System.Text.StringBuilder();
+            foreach (char c in raw)
+            {
+                if (c == '<' || c == '>' || char.IsControl(c)) continue;
+                sb.Append(c);
+            }
+            string n = string.Join(" ", sb.ToString().Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries));
+            return n.Length > 14 ? n.Substring(0, 14).TrimEnd() : n;
+        }
+
+        /// <summary>Changer son nom au salon (avant le début de la partie).</summary>
+        public void RequestName(string name)
+        {
+            PlayerPrefs.SetString("nom_joueur", CleanName(name));
+            if (IsServer) HandleName(NetworkManager.LocalClientId, name);
+            else RequestNameRpc(name ?? "");
+        }
+
+        [Rpc(SendTo.Server)]
+        private void RequestNameRpc(string name, RpcParams rpc = default) => HandleName(rpc.Receive.SenderClientId, name);
+
+        private void HandleName(ulong client, string name)
+        {
+            LobbySeat s = Lobby.SeatOf(client);
+            if (s == null || Lobby.started) return;
+            string n = CleanName(name);
+            // deux joueurs du même nom : le second porte son numéro de siège
+            if (n.Length > 0 && Lobby.seats.Any(x => x != s && string.Equals(x.name, n, StringComparison.OrdinalIgnoreCase))) n = (n.Length > 12 ? n.Substring(0, 12) : n) + " " + (s.seat + 1);
+            if (s.name == n) return;
+            s.name = n;
+            s.label = SeatLabel(s, client);
+            BroadcastLobby();
+        }
+
+        private string SeatLabel(LobbySeat s, ulong client)
+            => (string.IsNullOrEmpty(s.name) ? "Joueur " + (s.seat + 1) : s.name) + (client == NetworkManager.ServerClientId ? " (hôte)" : "");
+
+        /// <summary>Le nom d'un siège dans la partie : celui que le joueur s'est donné, sinon « Joueur N ».</summary>
+        private static string GameName(LobbySeat s) => string.IsNullOrEmpty(s.name) ? "Joueur " + (s.seat + 1) : s.name;
+
+        /// <summary>Renvoie sa vue entière à un joueur (retour en cours de partie).</summary>
+        private void ResendView(ulong id)
+        {
+            if (_auth == null || !Lobby.started || id == NetworkManager.LocalClientId) return;
+            if (!_clientToPlayer.TryGetValue(id, out int player) || !NetworkManager.ConnectedClientsIds.Contains(id)) return;
+            ViewRpc(NetCodec.Pack(_auth.ViewFor(player)), NetCodec.Pack(new EventBatch { lines = new List<EventLine>() }), RpcTarget.Single(id, RpcTargetUse.Temp));
+        }
 
         [Rpc(SendTo.Server)]
         private void RequestClassRpc(string classId, RpcParams rpc = default) => HandleClass(rpc.Receive.SenderClientId, classId);
@@ -149,10 +223,29 @@ namespace Deck.Net
         private void AddClient(ulong id)
         {
             if (Lobby.SeatOf(id) != null) { SendLobbyTo(id); return; }
-            if (Lobby.started) { NetworkManager.DisconnectClient(id, "La partie a déjà commencé."); return; }
-            if (Lobby.seats.Count >= LobbyState.MaxSeats) { NetworkManager.DisconnectClient(id, "La table est complète (4 joueurs)."); return; }
+            if (Lobby.started)
+            {
+                // Un joueur revient en cours de partie (coupure, jeu relancé) : il reprend un siège qu'un robot tenait depuis une déconnexion.
+                LobbySeat back = Lobby.seats.FirstOrDefault(x => !x.connected);
+                int player = -1;
+                if (back != null) foreach (KeyValuePair<int, ulong> kv in _playerToClient) if (kv.Value == (ulong)back.clientId) { player = kv.Key; break; }
+                if (back == null || player < 0 || _auth == null) { NetworkManager.DisconnectClient(id, "la partie a déjà commencé, et personne n'y manque."); return; }
+                back.clientId = (long)id;
+                back.connected = true;
+                _playerToClient[player] = id;
+                _clientToPlayer[id] = player;
+                _botPlayers.Remove(player);
+                foreach (ulong other in _clientToPlayer.Keys) if (other != id) NoticeTo(other, back.label + " est de retour.");
+                Debug.Log("[TABLE] retour en cours de partie : siège " + player);
+                BroadcastLobby();
+                return; // sa vue part quand il dit bonjour (HelloRpc), une fois sa table en place
+            }
+            if (Lobby.seats.Count >= LobbyState.MaxSeats) { NetworkManager.DisconnectClient(id, "la table est complète (4 joueurs)."); return; }
             int seat = Enumerable.Range(0, LobbyState.MaxSeats).First(s => Lobby.seats.All(x => x.seat != s));
-            Lobby.seats.Add(new LobbySeat { seat = seat, clientId = (long)id, label = "Joueur " + (seat + 1) + (id == NetworkManager.ServerClientId ? " (hôte)" : "") });
+            var added = new LobbySeat { seat = seat, clientId = (long)id };
+            if (id == NetworkManager.LocalClientId) added.name = LocalName; // l'hôte : son nom vient de sa machine ; un invité le donne en disant bonjour
+            added.label = SeatLabel(added, id);
+            Lobby.seats.Add(added);
             Lobby.seats.Sort((a, b) => a.seat.CompareTo(b.seat));
             BroadcastLobby();
         }
@@ -220,7 +313,7 @@ namespace Deck.Net
             // Les joueurs d'abord (dans l'ordre des sièges), puis un robot pour chaque héros resté libre : on est toujours quatre.
             var ordered = Lobby.seats.OrderBy(s => s.seat).ToList();
             var classes = ordered.Select(s => s.classId).ToList();
-            var names = ordered.Select(s => "Joueur " + (s.seat + 1)).ToList();
+            var names = ordered.Select(GameName).ToList();
             foreach (string cls in ArcanaAuthority.ClassIds)
                 if (!classes.Contains(cls) && classes.Count < LobbyState.MaxSeats) { classes.Add(cls); names.Add(null); }
             ulong seed = (ulong)(uint)Guid.NewGuid().GetHashCode() | ((ulong)(uint)Environment.TickCount << 32);
