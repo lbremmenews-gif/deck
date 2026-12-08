@@ -403,6 +403,7 @@ function overlay(html) { const ov = el('div', 'overlay'), p = el('div', 'panel',
 function cardPick(d, up) { const b = el('button', 'pick cardpick ' + d.rarity + (d.louche ? ' louche' : ''), '<div class="card k' + d.kind + '">' + cardHtml(d, d.cost - (up && d.upCost ? 1 : 0), G.c.describe({ def: d, up: !!up, bonus: 0, kept: 0 }), up) + '</div><span class="rar">' + rarLine(d) + '</span>'); return b; }
 function rarLine(d) { const sn = Bag.styleName(d), mine = G.party && G.party[G.me] && sn && d.cls === G.party[G.me].cls && d.arch === Bag.styleOf(G.party[G.me]); return (d.arch === 'ovni' ? 'OVNI' : RAR[d.rarity]) + (d.accord ? ' · carte d\'Accord' : '') + (sn ? ' · ' + sn : '') + (mine ? ' <i class="mine">ton style</i>' : ''); }
 function offersFor(i, tier, extra) { const q = G.party[i]; return rollOffers(q.cls, G.rng, tier, 'p' + i, extra == null ? Run.relicSum(G.party, i, 'ExtraOffer') : extra, Bag.styleOf(q)); }
+function packsFor(i, tier, extra) { const q = G.party[i]; return rollPacks(q.cls, G.rng, tier, 'p' + i, extra == null ? Run.relicSum(G.party, i, 'ExtraOffer') : extra, Bag.styleOf(q)); }
 // Le Troc : le souvenir choisi s'ajoute au deck, ou prend la place d'une carte de départ.
 function keepOrSwap(d) {
   return new Promise(res => {
@@ -425,7 +426,7 @@ async function finish() {
   const rep = Run.after(G.run, c, G.traitor); renderDime();
   c.heroes.forEach((h, i) => { for (const lost of h.cut) { const k = G.party[i].deck.indexOf(lost); if (k >= 0) G.party[i].deck.splice(k, 1); } });
   const drops = Run.fiolesAfter(G.run, G.party, c, G.rng), tier = Math.min(2, (c.tier || 0) + (c.wagerHp > 0 ? 1 : 0));
-  G.party.forEach((p, i) => { if (i === G.me) return; const d = Bot.pickReward(offersFor(i, tier), p.deck, i === G.traitor, G.rng); if (d) Bag.botTake(p, d); });
+  G.party.forEach((p, i) => { if (i === G.me) return; Bag.takePack(p, Bot.pickPack(packsFor(i, tier), p.deck, i === G.traitor, G.rng)); });
   await souvenir(c, drops, tier);
   const encD = DATA.encounters[STAGES[G.stage].enc] || {};
   if (encD.chest) await new Promise(res => { const [ov, p] = overlay(''); chestScreen(ov, p, '<h2>Ce qu\'elle tenait dans son poing</h2><p>' + encD.name + ' est tombée. Dans sa paume ouverte, il y avait de quoi continuer.</p>', res); });
@@ -461,10 +462,15 @@ function dimeShop(rep, finalNext, intro) {
 }
 function souvenir(c, drops = [], tier = c.tier || 0) {
   return new Promise(res => {
-    const names = G.party.map(q => DATA.classes[q.cls].name), offers = offersFor(G.me, tier); SFX.win();
+    const names = G.party.map(q => DATA.classes[q.cls].name), me = G.party[G.me], packs = packsFor(G.me, tier); SFX.win();
     const fl = drops.length ? '<p class="recap"><b>Fioles trouvées :</b> ' + drops.map(d => (d.player === G.me ? 'toi' : names[d.player]) + ' : <span title="' + esc(DATA.fioles[d.id].text) + '"><b>' + short(DATA.fioles[d.id].name) + '</b></span>' + (d.passedBy >= 0 ? ' (' + (d.passedBy === G.me ? 'tes poches étaient' : 'les poches de ' + names[d.passedBy] + ' étaient') + ' pleines)' : '')).join(' · ') + '.</p>' : '';
-    const [ov, p] = overlay('<h2>Victoire</h2><p>Combat gagné en ' + c.round + ' tours' + (c.ga ? ', ' + c.ga + (c.ga > 1 ? ' Assauts généraux' : ' Assaut général') : '') + '. Choisis un souvenir : il rejoint ton deck pour le reste de la partie, et tu pourras le mettre à la place d\'une carte de base. Le premier est toujours de ton style. Tes compagnons choisissent le leur de leur côté.' + (c.wagerHp > 0 ? ' <b>Pari gagné</b> : les souvenirs sont un niveau au-dessus.' : '') + '</p>' + recapHtml(c) + fl + '<div class="picks"></div><button class="ghost" id="skip">Ne rien prendre</button>');
-    for (const d of offers) { const b = cardPick(d); b.onclick = async () => { ov.remove(); await keepOrSwap(d); res(); }; p.querySelector('.picks').append(b); }
+    const [ov, p] = overlay('<h2>Victoire</h2><p>Combat gagné en ' + c.round + ' tours' + (c.ga ? ', ' + c.ga + (c.ga > 1 ? ' Assauts généraux' : ' Assaut général') : '') + '. Choisis <b>un paquet</b> : ses ' + DATA.bag.packSize + ' cartes rejoignent ton deck pour le reste de la partie, et <b>une carte de base en sort</b>. Ton deck compte ' + me.deck.length + ' cartes. Tes compagnons choisissent le leur de leur côté.' + (c.wagerHp > 0 ? ' <b>Pari gagné</b> : les cartes sont un niveau au-dessus.' : '') + '</p>' + recapHtml(c) + fl + '<div class="packs"></div><button class="ghost" id="skip">Ne rien prendre</button>');
+    for (const k of packs) {
+      const list = '<ul class="pack">' + k.cards.map(d => '<li class="' + d.rarity + (d.louche ? ' louche' : '') + '"><b>' + d.name + '</b><span class="rar">' + (d.arch === 'ovni' ? 'OVNI' : RAR[d.rarity]) + (d.accord ? ' · carte d\'Accord' : '') + (d.louche ? ' · louche' : '') + '</span>(' + d.cost + ') ' + G.c.describe({ def: d, up: false, bonus: 0, kept: 0 }) + '</li>').join('') + '</ul>';
+      const b = el('button', 'pick opt bag take' + (k.mine ? ' mine' : ''), '<span class="rar">' + (k.mine ? 'ton style' : k.style ? 'un autre style' : 'un peu de tout') + '</span><b>' + k.name + '</b><small>' + k.text + '</small>' + list);
+      b.onclick = () => { const gone = Bag.takePack(me, k); logLine('Tu prends le paquet « ' + k.name + ' » : ' + k.cards.map(d => d.name).join(', ') + '.' + (gone.length ? ' ' + gone.map(d => d.name).join(', ') + ' quitte ton deck.' : ''), 'ac'); ov.remove(); res(); };
+      p.querySelector('.packs').append(b);
+    }
     p.querySelector('#skip').onclick = () => { ov.remove(); res(); };
   });
 }
@@ -647,7 +653,7 @@ function bagScreen() {
     const names = G.party.map(q => DATA.classes[q.cls].name);
     G.party.forEach((q, i) => { if (i !== G.me) Bag.take(G.party, i, Bag.botPick(Bag.offers(G.party, i, G.rng), i === G.traitor, G.rng), G.rng); });
     const offers = Bag.offers(G.party, G.me, G.rng);
-    const [ov, p] = overlay('<h2>Le Bagage</h2><p class="clue">Avant de monter, chacun fait son sac. Il n\'y a de place que pour une chose.</p><p>Choisis <b>un</b> bagage. Il donne tout de suite une direction à ton deck : ensuite, le premier souvenir qu\'on te proposera après chaque combat sera toujours de ton style.</p><div class="picks"></div><p class="recap">Tes compagnons ont déjà fait leur sac : ' + G.party.map((q, i) => i === G.me ? null : names[i] + ' a pris « ' + (Bag.offers(G.party, i, G.rng).find(o => o.id === q.bag) || {}).name + ' »').filter(Boolean).join(' · ') + '.</p>');
+    const [ov, p] = overlay('<h2>Le Bagage</h2><p class="clue">Avant de monter, chacun fait son sac. Il n\'y a de place que pour une chose.</p><p>Tu pars avec des attaques et des armures toutes simples, et une seule carte qui pose ta Marque. Choisis <b>un</b> bagage : c\'est ton premier paquet, il donne une direction à ton deck. Ensuite, chaque combat gagné t\'offre un paquet de ' + DATA.bag.packSize + ' cartes, dont un toujours de ton style.</p><div class="picks"></div><p class="recap">Tes compagnons ont déjà fait leur sac : ' + G.party.map((q, i) => i === G.me ? null : names[i] + ' a pris « ' + (Bag.offers(G.party, i, G.rng).find(o => o.id === q.bag) || {}).name + ' »').filter(Boolean).join(' · ') + '.</p>');
     for (const o of offers) {
       const list = o.cards.length ? '<ul class="pack">' + [...new Set(o.cards)].map(id => { const d = DATA.cards[id], n = o.cards.filter(x => x === id).length; return '<li><b>' + (n > 1 ? n + ' × ' : '') + d.name + '</b> (' + d.cost + ') ' + G.c.describe({ def: d, up: false, bonus: 0, kept: 0 }) + '</li>'; }).join('') + '</ul>' : '';
       const b = el('button', 'pick opt bag', '<span class="rar">' + (o.kind === 'Style' ? 'un style' : 'une surprise') + '</span><b>' + o.name + '</b><small>' + o.text + '</small>' + list);
@@ -809,7 +815,7 @@ async function startFinal(c) {
 // Raccourci vers le combat final : quatre combats déjà gagnés, souvenirs et améliorations choisis par l'ordinateur.
 async function shortcut() {
   const r = G.run;
-  G.party.forEach((q, i) => { for (let k = 0; k < 4; k++) { const d = Bot.pickReward(offersFor(i, k === 3 ? 2 : k === 2 ? 1 : 0, 0), q.deck, false, G.rng); if (d) Bag.botTake(q, d); } for (let k = 0; k < 2; k++) { const ok = c => !c.up && c.def.kind !== 'Malediction', cd = q.deck.find(c => ok(c) && c.def.rarity !== 'Depart') || q.deck.find(ok); if (cd) cd.up = true; } q.hp = Math.floor(q.max * .85); });
+  G.party.forEach((q, i) => { for (let k = 0; k < 4; k++) Bag.takePack(q, Bot.pickPack(packsFor(i, k === 3 ? 2 : k === 2 ? 1 : 0, 0), q.deck, false, G.rng)); for (let k = 0; k < 2; k++) { const ok = c => !c.up && c.def.kind !== 'Malediction', cd = q.deck.find(c => ok(c) && c.def.rarity !== 'Depart') || q.deck.find(ok); if (cd) cd.up = true; } q.hp = Math.floor(q.max * .85); });
   { const chest = Run.openChest(G.party, G.rng), w = {}; G.party.forEach((q, i) => { w[i] = Bot.pickRelic(G.party, i, chest, false, G.rng); }); Run.resolveChest(G.party, chest, w, G.rng); G.party.forEach(q => { q.fioles.push(Run.fioleRoll(G.rng).id); }); }
   giveForbidden(); r.reign = 4; r.dime = 6; r.gauge = 6; G.stage = STAGES.findIndex(x => x.final); $('#stageLabel').textContent = STAGES[G.stage].label; renderDime();
   await fezVote();

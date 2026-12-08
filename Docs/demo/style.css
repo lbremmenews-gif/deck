@@ -202,3 +202,9 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .abduct{display:flex;gap:14px;align-items:center;border:2.5px solid var(--ink);background:#dfeee0;padding:8px 12px;margin:10px 0} .abduct canvas{width:120px;height:120px;flex:none} .abduct p{margin:0}
 .probe{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:60;max-width:min(640px,90vw);background:#dfeee0;border:3px solid var(--ink);box-shadow:5px 6px 0 rgba(21,18,15,.9);padding:10px 16px;text-align:center;pointer-events:none}
 .probe b{display:block;font-family:var(--display);font-size:19px;margin-bottom:4px} .probe span{font-size:15px}
+
+/* Les paquets : la récompense d'un combat */
+.packs{display:flex;gap:14px;flex-wrap:wrap;margin:14px 0}
+.pick.take.mine{border-color:var(--baton);box-shadow:4px 5px 0 var(--baton)} .pick.take.mine>.rar{color:var(--baton);font-weight:700}
+.pack li .rar{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin:0 0 2px}
+.pack li.PeuCommune .rar{color:#4d7548} .pack li.Rare .rar{color:#2f4fa8} .pack li.Legendaire .rar{color:#8a6400} .pack li.Mythique .rar{color:#c8321a} .pack li.louche .rar{color:var(--shadow)}

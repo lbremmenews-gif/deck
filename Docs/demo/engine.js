@@ -617,6 +617,8 @@ const Bot = {
     return [best, bt, s.hiddenLeft > 0 && (c.op === 'Attack' || c.op === 'AttackAll') && k.rng.next(100) < 50];
   },
   boss(k) { let g = 0, b; while (k.announcing && g++ < 20 && (b = Bot.bossBest(k))) if (!k.bossPlay(b[0], b[1], b[2])) break; k.bossCommit(); },
+  // Le paquet que prend un robot : celui dont les cartes lui plaisent le plus (son style d'abord) ; le possédé aime celui où traîne une carte louche.
+  pickPack(packs, deck, tr, rng) { let best = null, bs = -1e9; for (const p of packs) { let s = rng.next(100) / 40; for (const d of p.cards) { let v = 3.5 + (RANK[d.rarity] || 0) * 1.6; if (d.louche) v = tr ? 30 : -30; if (d.accord) v += 1; v += Math.min(3, deck.filter(c => c.def.arch === d.arch && c.def.rarity !== 'Depart').length) * 1.2; if (d.kind === 'Pouvoir' && deck.some(c => c.def.id === d.id)) v -= 5; s += v; } if (p.mine) s += 3; if (s > bs) { bs = s; best = p; } } return best; },
   pickReward(offers, deck, tr, rng) { let best = null, bs = 0; for (const d of offers) { let s = 3.5 + (RANK[d.rarity] || 0) * 1.6; if (d.louche) s = tr ? 12 : -10; if (d.accord) s += 1; s += Math.min(3, deck.filter(c => c.def.arch === d.arch && c.def.rarity !== 'Depart').length) * 1.2; if (d.kind === 'Pouvoir' && deck.some(c => c.def.id === d.id)) s -= 5; s += rng.next(100) / 40; if (s > bs) { bs = s; best = d; } } return best; }
 };
 const PITY = {};
@@ -630,13 +632,35 @@ function rollOffers(cls, rng, tier = 0, key = cls, extra = 0, style = null) {
   return out;
 }
 
+// Les paquets (ArcanaRun.PackOffers) : trois paquets de plusieurs cartes. Le premier est du style du joueur, le deuxième d'un autre style
+// de sa classe, le dernier est un pêle-mêle (où peut se glisser une carte louche).
+function rollPacks(cls, rng, tier = 0, key = cls, extra = 0, style = null) {
+  const K = DATA.bag, size = K.packSize, loot = DATA.classes[cls].loot.map(id => DATA.cards[id]), clean = loot.filter(d => !d.louche), louche = loot.filter(d => d.louche);
+  const odds = rarityOdds(key, tier), total = odds.reduce((a, b) => a + b, 0), want = B.rewardOffers + extra, used = [], packs = [];
+  const styles = Object.values(DATA.styles).filter(s => s.cls === cls && clean.filter(d => d.arch === s.id).length >= size).map(s => [rng.next(1000), s.id]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+  if (style && styles.includes(style)) { styles.splice(styles.indexOf(style), 1); styles.unshift(style); }
+  for (let k = 0; k < want; k++) {
+    const theme = k < want - 1 && k < styles.length ? styles[k] : null, pool = theme ? clean.filter(d => d.arch === theme) : clean;
+    const pack = { id: theme ? 'style_' + theme : 'pele_mele', style: theme, mine: !!theme && theme === style, name: theme ? DATA.styles[theme].name : 'Pêle-Mêle', text: theme ? DATA.styles[theme].text : 'Un peu de tout, sans plan.', cards: [] };
+    for (let n = 0; n < size; n++) {
+      let r = rng.next(total), i = 0; while (i < odds.length - 1 && r >= odds[i]) { r -= odds[i]; i++; }
+      const rank = RANK[TIERS[i]], rest = pool.filter(d => !used.includes(d)).map(d => [Math.abs(RANK[d.rarity] - rank), rng.next(1000), d]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+      if (!rest.length) break; used.push(rest[0][2]); pack.cards.push(rest[0][2]);
+    }
+    if (pack.cards.length) packs.push(pack);
+  }
+  PITY[key] = packs.some(p => p.cards.some(d => RANK[d.rarity] >= 3)) ? 0 : (PITY[key] || 0) + 1;
+  if (louche.length && packs.length && rng.next(100) < B.loucheOfferPercent) { const last = packs[packs.length - 1]; let low = 0; last.cards.forEach((d, i) => { if (RANK[d.rarity] < RANK[last.cards[low].rarity]) low = i; }); last.cards[low] = louche[rng.next(louche.length)]; }
+  return packs;
+}
+
 // ---------- la Dîme, la boutique secrète du possédé, ce que Melchisédech emporte au combat final (ArcanaRun.cs) ----------
 const Bag = {
   // Les trois bagages proposés à un joueur : deux styles de sa classe et une surprise.
   offers(party, i, rng) {
     const p = party[i]; if (p.bagOffers) return p.bagOffers; const cls = DATA.classes[p.cls], out = [], K = DATA.bag;
     const styles = Object.values(DATA.styles).filter(s => s.cls === p.cls && s.pack.length).map(s => [rng.next(1000), s]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-    for (const s of styles.slice(0, Math.max(1, K.choices - 1))) { const names = {}; s.pack.forEach(id => { names[id] = (names[id] || 0) + 1; }); out.push({ id: 'style_' + s.id, kind: 'Style', name: s.name, style: s.id, remove: s.pack.length, cards: s.pack.slice(), text: s.text + ' Tu reçois ' + Object.keys(names).map(id => (names[id] > 1 ? names[id] + ' ' : '') + DATA.cards[id].name).join(', ') + ', à la place de ' + s.pack.length + ' cartes de base.' }); }
+    for (const s of styles.slice(0, Math.max(1, K.choices - 1))) { const names = {}; s.pack.forEach(id => { names[id] = (names[id] || 0) + 1; }); out.push({ id: 'style_' + s.id, kind: 'Style', name: s.name, style: s.id, remove: K.packRemove, cards: s.pack.slice(), text: s.text + ' Tu reçois ' + Object.keys(names).map(id => (names[id] > 1 ? names[id] + ' ' : '') + DATA.cards[id].name).join(', ') + (K.packRemove === 1 ? ', à la place d\'une carte de base.' : ', à la place de ' + K.packRemove + ' cartes de base.') }); }
     const kinds = ['Rare', 'Leger', 'Relique', 'Rode'];
     while (out.length < K.choices && kinds.length) {
       const k = kinds.splice(rng.next(kinds.length), 1)[0];
@@ -649,7 +673,9 @@ const Bag = {
   },
   // La carte de base à remplacer : celle qu'on a le plus en double (une Attaque à égalité). -1 : plus de doublon.
   basicIndex(p, notUp) { const n = {}; p.deck.forEach(c => { if (c.def.rarity === 'Depart' && !(notUp && c.up)) n[c.def.id] = (n[c.def.id] || 0) + 1; }); let best = null; for (const id in n) { if (n[id] < 2) continue; if (!best || n[id] > n[best] || (n[id] === n[best] && DATA.cards[id].kind === 'Attaque' && DATA.cards[best].kind !== 'Attaque')) best = id; } if (!best) return -1; let at = p.deck.findIndex(c => c.def.id === best && !c.up); if (at < 0 && !notUp) at = p.deck.findIndex(c => c.def.id === best); return at; },
-  dropBasics(p, n) { for (let k = 0; k < n; k++) { let at = Bag.basicIndex(p); if (at < 0) at = p.deck.findIndex(c => c.def.rarity === 'Depart'); if (at < 0) return; p.deck.splice(at, 1); } },
+  dropBasics(p, n) { const gone = []; for (let k = 0; k < n; k++) { const at = Bag.basicIndex(p); if (at < 0) break; gone.push(p.deck[at].def); p.deck.splice(at, 1); } return gone; },
+  // Prendre un paquet : toutes ses cartes entrent, une carte de base en double sort. Rend les cartes de base retirées.
+  takePack(p, pack) { if (!pack) return []; const gone = pack.cards.length > 1 ? Bag.dropBasics(p, DATA.bag.packRemove) : []; for (const d of pack.cards) p.deck.push(mk(d.id)); if (!p.style && pack.style && DATA.styles[pack.style]) p.style = pack.style; return gone; },
   take(party, i, bag, rng) {
     const p = party[i]; if (p.bag || !bag) return false; p.bag = bag.id; p.style = bag.kind === 'Style' ? bag.style : (bag.style || null);
     Bag.dropBasics(p, bag.remove || 0); for (const id of bag.cards || []) p.deck.push(mk(id)); if (bag.relic) p.relics.push(bag.relic);
