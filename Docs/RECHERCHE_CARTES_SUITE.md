@@ -160,6 +160,91 @@ Classées par effet attendu sur ce que Loïc a reproché. Chacune dit le problè
 
 ---
 
+## 4 bis. Réponse au fil du combat : cartes pont chiffrées et Le Double
+
+Demande du fil du combat, après le commit bc7aa31 : des cartes pont chiffrées pour toutes les paires, et une idée pour Le Double. Les chiffres suivent la grille du jeu (1 énergie : 6 dégâts ou 5 Armure ; une Peu commune vaut un peu plus quand sa condition est remplie). Toutes les cartes neuves sont des Peu communes, sauf mention.
+
+### Le Double : Singerie copie la plus grosse carte de la table
+
+**Ce qui cloche.** Une copie vaut le coût de la carte copiée moins le coût de la carte qui copie. Or le deck du Rat est fait de cartes à 0 et à 1 : Faux Jumeau et Bis ! ne trouvent rien qui vaille la peine. Singerie, elle, copie « la dernière carte jouée par un allié » : le Rat joue après les autres, mais la dernière carte d'un allié est souvent une petite carte (une pioche, une Babiole), pas son gros coup.
+
+**Ce qui marche.** Singerie copie **la carte la plus chère jouée par un allié ce tour** (pour un humain : au choix parmi les cartes jouées par les alliés ce tour). Mesuré sur 4 000 parties, rien d'autre ne change :
+
+| Version | Le Double | Table entière |
+| --- | --- | --- |
+| Actuelle (bc7aa31) | 44 % | 56 % |
+| Singerie copie la plus grosse carte d'un allié | **56 %** | 59 % |
+| Les copies restent en main jusqu'à être jouées | 47 % | 57 % |
+| Les deux | 56 % | 59 % |
+
+Le Double rejoint la moyenne par une seule phrase changée, et il devient ce qu'il promettait : **le Rat qui imite la table**. « Joue ton Écrasement avant moi » est un combo à deux, lisible, qui se dit au micro. Garder les copies en main n'apporte presque rien : inutile de compliquer.
+
+Pour aller au bout de l'idée, deux autres cartes du style pourraient regarder la table plutôt que la main du Rat :
+- **Faux Jumeau** : « Copie la carte la plus chère de ta main **ou** la carte la plus chère jouée par un allié ce tour. Pioche 1. »
+- **Sosies** : « Copie chaque carte à 2 énergie ou plus jouée par tes alliés ce tour. Mue. » (À la place de copier toute sa propre main, qui ne contient que des petites cartes.)
+
+Possédé : le Rat possédé copie la mauvaise carte (une Armure quand il fallait un coup), ou attend que l'allié joue sa grosse carte… et copie autre chose. Plaidable, et visible avec le temps.
+
+Essai rangé dans `/mnt/project-files/recherche/essai-double.diff` (variable `DBL=a`).
+
+### Cartes pont : 32 paires, 14 déjà couvertes, 18 cartes neuves
+
+Règle commune : une carte pont porte **deux styles** et compte pour la Maîtrise des deux (dans le code, un second champ, par exemple `ArcanaCard.Archetype2`). Elle peut sortir en troisième carte d'un paquet de l'un ou l'autre de ses styles.
+
+**Le Crapaud** (Rocher, Scie, Oursin, Forge : 6 paires)
+
+| Paire | Carte | Coût | Effet | Améliorée |
+| --- | --- | --- | --- | --- |
+| Rocher + Oursin | Gonflement (existe) | 2 | 12 Armure, qui te frappe subit 4. | |
+| Rocher + Forge | Ventre-Fourneau (existe) | 1 | 7 Armure, Forge 4. | |
+| Scie + Forge | Fil du Rasoir (existe, Rare) | 1 | L'Épée pose des Entailles. | |
+| Rocher + Scie | **Carapace Tranchante** | 1 | 6 Armure. Pose 1 Entaille par tranche de 5 Armure que tu as. | 9 Armure. |
+| Scie + Oursin | **Verrues Tranchantes** (pouvoir) | 1 | Chaque fois qu'un ange te frappe, il reçoit 1 Entaille. | Coûte 0. |
+| Oursin + Forge | **Rancune Forgée** (pouvoir, Rare) | 1 | Chaque fois qu'un ange te blesse : Forge 2. | Forge 3. |
+
+**Le Rat** (Pluie, Bonneteau, Saisie, Double : 6 paires)
+
+| Paire | Carte | Coût | Effet | Améliorée |
+| --- | --- | --- | --- | --- |
+| Pluie + Bonneteau | Tempête de Babioles (existe) | 1 | Défausse ta main, une Babiole par carte. | |
+| Pluie + Double | Bric-à-Brac (existe, Rare) | 1 | Plus fort par carte créée ce tour, Babioles et copies comprises. | |
+| Pluie + Saisie | **Menue Monnaie** (pouvoir) | 1 | Tes Babioles posent aussi 2 Gages. | 3 Gages. |
+| Bonneteau + Saisie | **Ardoise** | 1 | 4 dégâts. Pose 3 Gages par Attaque déjà jouée ce tour. | 4 Gages par Attaque. |
+| Bonneteau + Double | **Tour de Main** | 1 | Pioche 2. Copie la carte la plus chère de ta main. | Coûte 0. |
+| Saisie + Double | **Faux Billet** (Rare) | 1 | Double le Gage de la cible. Mue. | Coûte 0. |
+
+**Le Hibou** (Clair-Obscur, Longue Nuit, Confessionnal, Cierges, Berger : 10 paires)
+
+| Paire | Carte | Coût | Effet | Améliorée |
+| --- | --- | --- | --- | --- |
+| Clair-Obscur + Berger | Office des Ténèbres (existe, Rare) | 2 | Armure pour tous, ou dégâts à tous en Ombre. | |
+| Longue Nuit + Confessionnal | Dies Irae (existe, Légendaire) | 3 | Veille, double sur les anges qui ont avoué. | |
+| Longue Nuit + Cierges | Veillée aux Chandelles (existe, Rare) | 1 | Les cierges agissent deux fois si tu gardes 2 cartes. | |
+| Longue Nuit + Berger | Bénédiction (existe) | 1 | Veille, un héros gagne 8 Armure. | |
+| Clair-Obscur + Longue Nuit | **Nuit Gardée** | 1 | Veille. Un héros gagne 5 Armure, +3 par tour passé dans ta main. (En Ombre, elle devient des dégâts, comme toute Armure du Hibou.) | 7 Armure. |
+| Clair-Obscur + Confessionnal | **Ombre de l'Aveu** | 1 | 2 Aveux. En Ombre : 3 dégâts par Aveu sur la cible. | 3 Aveux. |
+| Clair-Obscur + Cierges | **Mèche Noire** | 1 | Allume un cierge blanc. En Ombre : allume aussi un cierge rouge. | Coûte 0. |
+| Confessionnal + Cierges | **Cire de Confession** | 1 | Allume un cierge rouge. 1 Aveu sur TOUS les anges. | 2 Aveux. |
+| Confessionnal + Berger | **Pénitence Partagée** | 1 | 2 Aveux sur la cible. Un allié pioche 1. | 3 Aveux. |
+| Cierges + Berger | **Cierge Offert** (Rare) | 1 | Allume un cierge blanc. Un allié gagne 1 énergie. | Coûte 0. |
+
+**Le Serpent** (Four, Peau Morte, Sang, Bête, Grand Feu : 10 paires)
+
+| Paire | Carte | Coût | Effet | Améliorée |
+| --- | --- | --- | --- | --- |
+| Four + Peau Morte | Feu Follet (existe) | 0 | Éphémère, Brûlures. | |
+| Peau Morte + Bête | Les Restes (existe) | 1 | Chaque Mue nourrit le familier. | |
+| Peau Morte + Grand Feu | Alambic (existe) | 0 | 2 énergie, Mue. | |
+| Four + Grand Feu | Déluge de Feu (existe, Légendaire) | X | X fois dégâts et Brûlures à tous. | |
+| Sang + Bête | Donner de Soi (existe) | 0 | Perds 3 PV, le familier mord. | |
+| Four + Sang | **Sang Brûlant** | 0 | Perds 2 PV. 5 Brûlures. | 7 Brûlures. |
+| Four + Bête | **Venin de Nichée** | 1 | Ton familier mord la cible. Elle reçoit 3 Brûlures. (Sans familier : invoque une Couleuvre.) | 5 Brûlures. |
+| Peau Morte + Sang | **Mue Sanglante** | 0 | Perds 2 PV. Mue une carte de ta main. Pioche 2. | Perds 1 PV. |
+| Sang + Grand Feu | **Sang pour Feu** | 0 | Perds 4 PV. Gagne 2 énergie. Mue. | Perds 3 PV. |
+| Bête + Grand Feu | **Gaver** (Rare) | X | Coûte X. Ton familier mord X fois. | X + 1 morsures. |
+
+**Ce qui demande du code neuf** : trois pouvoirs (Verrues Tranchantes : « frappé → Entaille » ; Rancune Forgée : « blessé → Forge », sur le modèle de Rancune ; Menue Monnaie : « Babiole → Gage », sur le modèle de Babioles Aiguisées) et une échelle « par tranche de 5 Armure » (Carapace Tranchante : `Scale.Armor` avec `Div = 5`, qui existe peut-être déjà). Tout le reste se fait avec les effets existants (`Mark`, `DoubleMark`, `CopyPick`, `Draw`, `Light`, `Bite`, `LoseHp`, `Energy`, `IfShadow`, `X`).
+
 ## 5. Pour refaire les mesures
 
 La sonde est un fichier local (`Prototype/Sim/Probe.cs` plus trois lignes dans `ArcanaSim.cs`), pas poussé sur la branche du combat pour ne pas la gêner. Elle tient en 120 lignes : je peux la remettre au fil du combat s'il la veut. Variables utilisées pour les essais : `PACKSET` (changer les cartes d'un bagage) et `BAGUP` (bagage amélioré pour certains styles).
