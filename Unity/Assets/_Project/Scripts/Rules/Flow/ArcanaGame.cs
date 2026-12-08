@@ -414,6 +414,15 @@ namespace Deck.Rules.Flow
                     case AEvent.Downed: Narrate("heros_tombe", ClassOf(e.Target)); NoteDowned(SeatOf(e.Target)); break;
                     case AEvent.CardAdded: if (e.Visibility == Visibility.Private && e.Actor >= 0 && e.Actor != e.ForPlayer) NotePassed(SeatOf(e.Actor), e.Card); break;
                     case AEvent.GrandArcane: Narrate("grand_arcane"); break;
+                    default:
+                        // ce que toute la table voit de la Main et des familiers : autant d'occasions de parler pour le Lecteur
+                        if (e.Visibility != Visibility.Public || string.IsNullOrEmpty(e.Vfx)) break;
+                        if (e.Vfx == "doigt_replie") Narrate("main_doigt");
+                        else if (e.Vfx == "poing" && e.Kind == AEvent.Weakened) Narrate("main_poing");
+                        else if (e.Vfx == "montre_du_doigt") Narrate("main_montre", ClassOf(e.Target));
+                        else if (e.Vfx == "familier_tombe") Narrate("familier_tombe");
+                        else if (e.Vfx == "familier_couleuvre" || e.Vfx == "familier_hydre" || e.Vfx == "familier_basilic") Narrate("familier_nait");
+                        break;
                     case AEvent.RoundStarted: if (k.Round == 7) Narrate("combat_long"); break;
                 }
             }
@@ -654,6 +663,7 @@ namespace Deck.Rules.Flow
                 if (opened != null && opened.Count > 0)
                 {
                     BeginTreasure("Le coffre", "Le combat gagné laisse un coffre derrière lui. Une relique pour chacun : dites laquelle vous voulez.");
+                    Narrate("coffre");
                     _evStage = 2; _chest = opened.Select(r => r.Id).ToList(); _chestWish = Enumerable.Repeat(-2, N).ToArray();
                     Say("evenement", "Un coffre. Chacun dit quelle relique il veut.", 0, -1, "coffre");
                     if (Opt.AutoRelics) for (int i = 0; i < N; i++) EventIntent(FlowIntent.Of(i, IntentKind.PickRelic, -1));

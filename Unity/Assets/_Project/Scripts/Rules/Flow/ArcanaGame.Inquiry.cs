@@ -126,12 +126,14 @@ namespace Deck.Rules.Flow
             if (cands.Count == 0)
             {
                 Say("piste", "Combat n° " + f.Number + " : la Taupe a balayé, et n'a rien trouvé.", 0, -1, "piste_rien");
+                Narrate("piste_rien");
                 return;
             }
             int roll = _inqRng.Next(cands.Sum(c => c.w)), pick = 0;
             while (roll >= cands[pick].w) { roll -= cands[pick].w; pick++; }
             f.Holder = holder;
             Say("piste", "Combat n° " + f.Number + " : la Taupe a trouvé quelque chose. Elle le glisse à " + NameOf(holder) + ".", 0, -1, "piste");
+            Narrate("piste");
             GiveFiche(holder, new Fiche { Night = _night, Kind = KindPiste, A = cands[pick].stat, B = cands[pick].form, Answer = f.Number });
         }
 
@@ -169,6 +171,7 @@ namespace Deck.Rules.Flow
             if (!CluesOn || _pin.Length != N || target == p || target < -1 || target >= N || _pin[p] == target) return false;
             _pin[p] = target;
             Say("soupcon", target < 0 ? NameOf(p) + " retire son épingle." : NameOf(p) + " épingle un soupçon sur " + NameOf(target) + ".", 0, -1, "soupcon");
+            if (target >= 0) Narrate("soupcon");
             return true;
         }
 
