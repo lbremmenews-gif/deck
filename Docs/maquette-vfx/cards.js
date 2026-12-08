@@ -93,6 +93,77 @@
              hop: t > 0.92 ? Math.exp(-(t - 0.92) * 4.5) : hit, t: t, f: f || 0 };
   }
 
+  // ---------- L'Enlèvement : le héros enlevé par l'ovni revient avec un membre en fer-blanc, et l'ancien traîne à ses pieds, plein de parasites ----------
+  // ROBOT : -1 personne, sinon le membre remplacé (0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite).
+  let ROBOT = -1;
+  const TIN = '#b9c2c4', TIN2 = '#8b979b', ALIEN = '#a6d13c';   // ALIEN : le vert acide de tout ce qui vient de l'ovni
+  const LC = (i, col) => ROBOT === i ? TIN : col;          // la couleur d'un membre : fer-blanc s'il a été remplacé
+  // les rivets le long d'un membre en fer-blanc, et la rotule au coude ou au genou
+  function tinDeco(ctx, r, a, b, joint) {
+    const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 26));
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; blob(ctx, r, a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 4.2, 4.2, INK, 0); }
+    if (joint) { blob(ctx, r, joint[0], joint[1], 15, 15, TIN2, 5); blob(ctx, r, joint[0], joint[1], 4.5, 4.5, INK, 0); }
+  }
+  // la pince au bout d'un bras en fer-blanc
+  function tinClaw(ctx, r, x, y, ang) {
+    grp(ctx, x, y, ang, 0, 0, 1, 1, () => {
+      shape(ctx, r, [[x - 4, y - 14], [x + 26, y - 20], [x + 30, y - 9], [x + 8, y - 4]], TIN, 4.5);
+      shape(ctx, r, [[x - 4, y + 14], [x + 26, y + 20], [x + 30, y + 9], [x + 8, y + 4]], TIN, 4.5);
+      blob(ctx, r, x, y, 11, 11, TIN2, 4.5);
+    });
+  }
+  // la petite antenne à ampoule rouge : elle clignote doucement
+  function tinBulb(ctx, r, x, y, dx, dy, P) {
+    line(ctx, r, [[x, y], [x + dx, y + dy]], 4, INK, 0.5);
+    const on = 0.5 + 0.5 * Math.sin((P.t || 0) * Math.PI * 2);
+    blob(ctx, r, x + dx, y + dy, 8 + 1.5 * on, 8 + 1.5 * on, RED, 3.5);
+    blob(ctx, r, x + dx - 2, y + dy - 2, 2.2, 2.2, CREAM, 0);
+  }
+  // un parasite : une petite tique verte, pattes écartées
+  function tick(ctx, r, x, y, k, a) {
+    grp(ctx, x, y, a || 0, 0, 0, 1, 1, () => {
+      ctx.lineWidth = 2.6; ctx.strokeStyle = INK; ctx.lineCap = 'round';
+      for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(x - 13 * k, y + i * 5 * k - 4 * k); ctx.lineTo(x + 13 * k, y + i * 5 * k + 4 * k); ctx.stroke(); }
+      blob(ctx, r, x, y, 9.5 * k, 8 * k, ALIEN, 3.2); blob(ctx, r, x + 4.5 * k, y - 1.5 * k, 2 * k, 2 * k, INK, 0);
+    });
+  }
+  // le membre arraché, couché au premier plan. c1 : la manche ou la peau ; c2 : la main, la patte ou le bout ; toes : des doigts au bout
+  function torn(ctx, r, cx, cy, c1, c2, toes, P, dots) {
+    const t = P.t || 0;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(1.2, 1.2); ctx.translate(-cx, -cy);
+    grp(ctx, cx, cy, -0.05, 0, 0, 1, 1, () => {
+      // le bout : main, patte ou pointe
+      // toujours trois doigts écartés au bout : on doit lire une main (ou une patte) au premier coup d'œil, jamais un simple bout rond
+      const dl = toes ? 96 : 88;
+      for (let i = -1; i <= 1; i++) shape(ctx, r, [[cx + 62, cy + i * 9 - 5], [cx + dl, cy + i * 16 - 4], [cx + dl + 3, cy + i * 16 + 1], [cx + dl, cy + i * 16 + 5], [cx + 62, cy + i * 9 + 5]], c2, 4);
+      blob(ctx, r, cx + 56, cy, 17, 16, c2, 5);
+      // la manche, déchirée du côté gauche
+      shape(ctx, r, [[cx - 62, cy - 18], [cx - 50, cy - 8], [cx - 66, cy - 1], [cx - 52, cy + 8], [cx - 64, cy + 18], [cx + 44, cy + 17], [cx + 44, cy - 17]], c1, 5);
+      if (dots) for (let i = 0; i < 3; i++) blob(ctx, r, cx - 26 + i * 26, cy, 5, 5, YELLOW, 0);
+      // quelques fils qui pendent, et la coupure
+      line(ctx, r, [[cx - 58, cy - 10], [cx - 80, cy - 16]], 2.6, INK, 1); line(ctx, r, [[cx - 60, cy + 2], [cx - 84, cy + 4]], 2.6, INK, 1); line(ctx, r, [[cx - 58, cy + 12], [cx - 78, cy + 20]], 2.6, INK, 1);
+      blob(ctx, r, cx - 54, cy, 4.5, 9, RED, 0);
+    });
+    // les parasites : ils grouillent dessus, lentement, et deux s'en vont sur le sol
+    const w = i => Math.sin(t * Math.PI * 2 + i * 1.7);
+    tick(ctx, r, cx - 24 + 3 * w(0), cy - 5 + 2 * w(1), 1, 0.3 + 0.2 * w(2));
+    tick(ctx, r, cx + 10 + 3 * w(3), cy + 6 + 2 * w(4), 0.9, -0.5 + 0.2 * w(5));
+    tick(ctx, r, cx + 40 + 2 * w(6), cy - 6 + 2 * w(7), 0.8, 1.1 + 0.2 * w(8));
+    tick(ctx, r, cx - 96 + 4 * w(9), cy + 16 + 1.5 * w(10), 0.85, 2.6 + 0.15 * w(11));
+    tick(ctx, r, cx - 122 + 4 * w(12), cy - 8 + 1.5 * w(13), 0.7, 3.4 + 0.15 * w(14));
+    ctx.restore();
+  }
+
+  // le couteau du Rat : (x, y) = le poing qui le tient, lame vers le haut quand ang = 0
+  function ratKnife(ctx, r, x, y, ang) {
+    grp(ctx, x, y, ang, 0, 0, 1, 1, () => {
+      shape(ctx, r, [[x - 11, y - 20], [x - 11, y - 92], [x + 1, y - 128], [x + 12, y - 86], [x + 12, y - 20]], CREAM, 5);
+      line(ctx, r, [[x, y - 34], [x, y - 88]], 2.4, INK, 0.3);
+      shape(ctx, r, [[x - 7, y - 14], [x + 7, y - 14], [x + 7, y + 19], [x - 7, y + 19]], RED, 4.5);
+      shape(ctx, r, [[x - 20, y - 24], [x + 20, y - 24], [x + 20, y - 14], [x - 20, y - 14]], YELLOW, 4.5);
+      blob(ctx, r, x, y + 23, 7.5, 7.5, YELLOW, 4);
+    });
+  }
   function rat(ctx, P) {
     P = P || Z; const sd = 11 + 977 * (P.f % 3);
     const r = rnd(sd); frame(ctx, r, '0', 'LE RAT', '#f1e7cf'); ground(ctx, r, YELLOW);
@@ -104,8 +175,10 @@
       wobblyPath(ctx, tail, r, 3, false); ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.stroke();
       wobblyPath(ctx, tail, rnd(sd), 3, false); ctx.lineWidth = 4; ctx.strokeStyle = FLESH; ctx.stroke();
       // jambes
-      shape(ctx, r, [[214, 520], [204, 604], [176, 610], [176, 622], [236, 622], [246, 524]], RED, 5);
-      shape(ctx, r, [[268, 524], [276, 606], [252, 612], [252, 624], [312, 624], [304, 520]], BLUE, 5);
+      shape(ctx, r, [[214, 520], [204, 604], [176, 610], [176, 622], [236, 622], [246, 524]], LC(2, RED), 5);
+      shape(ctx, r, [[268, 524], [276, 606], [252, 612], [252, 624], [312, 624], [304, 520]], LC(3, BLUE), 5);
+      if (ROBOT === 2) { tinDeco(ctx, r, [228, 556], [216, 612], [229, 552]); tinBulb(ctx, r, 216, 552, -30, -8, P); }
+      if (ROBOT === 3) { tinDeco(ctx, r, [288, 556], [290, 612], [287, 552]); tinBulb(ctx, r, 300, 552, 30, -8, P); }
       // corps
       shape(ctx, r, [[196, 330], [320, 330], [344, 440], [330, 540], [190, 540], [176, 440]], BLUE, 6);
       shape(ctx, r, [[258, 330], [320, 330], [344, 440], [330, 540], [258, 540]], RED, 4);
@@ -113,11 +186,19 @@
       for (let i = 0; i < 4; i++) blob(ctx, r, 258, 362 + i * 46, 7, 7, YELLOW, 3);
       // bras et baluchon : il l'abat comme une massue
       grp(ctx, 322, 356, -0.40 * P.an + 0.5 * P.st, 0, 0, 1, 1, () => {
-        shape(ctx, r, [[322, 356], [398, 300], [410, 316], [336, 392]], YELLOW, 5);
+        shape(ctx, r, [[322, 356], [398, 300], [410, 316], [336, 392]], LC(1, YELLOW), 5);
+        if (ROBOT === 1) { tinDeco(ctx, r, [344, 356], [398, 314], [336, 366]); tinBulb(ctx, r, 344, 384, 36, 14, P); }
         wobblyPath(ctx, [[420, 330], [330, 150]], r, 2, false); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
         blob(ctx, r, 322, 150, 34, 30, FLESH, 5); hatch(ctx, r, 300, 140, 340, 140, 6, 22, 1.4);
       });
-      grp(ctx, 196, 356, 0.35 * P.an - 0.55 * P.st, 0, 0, 1, 1, () => shape(ctx, r, [[196, 356], [128, 420], [142, 436], [206, 392]], YELLOW, 5));
+      grp(ctx, 196, 356, 0.35 * P.an - 0.55 * P.st, 0, 0, 1, 1, () => {
+        // le couteau, lame dressée à l'écart du manteau (demande de Loïc) : dans la patte, ou serré par la pince en fer-blanc
+        if (ROBOT === 0) { ratKnife(ctx, r, 117, 444, -0.47); tinClaw(ctx, r, 132, 430, 2.4); }
+        else ratKnife(ctx, r, 131, 431, -0.47);
+        shape(ctx, r, [[196, 356], [128, 420], [142, 436], [206, 392]], LC(0, YELLOW), 5);
+        if (ROBOT === 0) { tinDeco(ctx, r, [186, 386], [140, 426], [194, 372]); tinBulb(ctx, r, 190, 356, -30, -30, P); }
+        else { blob(ctx, r, 131, 431, 14, 13, FLESH, 4.5); line(ctx, r, [[123, 427], [137, 437]], 2.2, INK, 0.3); }
+      });
       // tête
       grp(ctx, 258, 326, -0.10 * P.an + 0.12 * P.st, 0, 0, 1, 1, () => {
         shape(ctx, r, [[176, 250], [214, 206], [286, 204], [340, 244], [404, 284], [396, 300], [330, 318 + 10 * P.st], [230, 326], [184, 300]], FLESH, 6);
@@ -136,14 +217,19 @@
         }
       });
     });
+    if (ROBOT === 0 || ROBOT === 1) torn(ctx, r, 340, 657, YELLOW, FLESH, false, P);
+    if (ROBOT === 2) torn(ctx, r, 340, 657, RED, RED, false, P);
+    if (ROBOT === 3) torn(ctx, r, 340, 657, BLUE, BLUE, false, P);
   }
 
   function toad(ctx, P) {
     P = P || Z; const r = rnd(23 + 977 * (P.f % 3)); frame(ctx, r, 'VII', 'LE CRAPAUD', '#f1e7cf'); ground(ctx, r, YELLOW);
     // pattes arrière
-    blob(ctx, r, 140, 560, 78, 52, GREEN, 6); blob(ctx, r, 372, 560, 78, 52, GREEN, 6);
-    shape(ctx, r, [[70, 596], [44, 622], [84, 614], [100, 628], [124, 612], [160, 624], [170, 600]], GREEN, 5);
-    shape(ctx, r, [[342, 600], [352, 624], [388, 612], [412, 628], [428, 614], [468, 622], [442, 596]], GREEN, 5);
+    blob(ctx, r, 140, 560, 78, 52, LC(2, GREEN), 6); blob(ctx, r, 372, 560, 78, 52, LC(3, GREEN), 6);
+    shape(ctx, r, [[70, 596], [44, 622], [84, 614], [100, 628], [124, 612], [160, 624], [170, 600]], LC(2, GREEN), 5);
+    shape(ctx, r, [[342, 600], [352, 624], [388, 612], [412, 628], [428, 614], [468, 622], [442, 596]], LC(3, GREEN), 5);
+    if (ROBOT === 2) { tinDeco(ctx, r, [74, 566], [128, 600], [82, 548]); tinBulb(ctx, r, 70, 540, -18, -34, P); }
+    if (ROBOT === 3) { tinDeco(ctx, r, [438, 566], [384, 600], [430, 548]); tinBulb(ctx, r, 442, 540, 16, -34, P); }
     const puff = 0.24 * P.act * (1 + 0.10 * Math.sin(P.t * 9));
     grp(ctx, 256, 604, 0, 0, 0, 1 + 0.05 * P.an - 0.015 * P.act, 1 - 0.07 * P.an + 0.035 * P.act, () => {
       // corps, et la gorge qui se gonfle
@@ -154,8 +240,10 @@
       shape(ctx, r, [[150, 420], [362, 420], [344, 470], [168, 470]], RED, 5);
       for (let i = 0; i < 6; i++) blob(ctx, r, 178 + i * 31, 444, 7, 7, YELLOW, 3);
       // pattes avant
-      shape(ctx, r, [[150, 470], [116, 560], [96, 590], [130, 584], [146, 598], [166, 582], [188, 590], [180, 500]], GREEN, 6);
-      shape(ctx, r, [[344, 462], [398, 478], [404, 510 - 30 * P.act], [352, 520], [330, 496]], GREEN, 6);
+      shape(ctx, r, [[150, 470], [116, 560], [96, 590], [130, 584], [146, 598], [166, 582], [188, 590], [180, 500]], LC(0, GREEN), 6);
+      if (ROBOT === 0) { tinDeco(ctx, r, [160, 500], [142, 574], [162, 486]); tinBulb(ctx, r, 150, 476, -30, -22, P); }
+      shape(ctx, r, [[344, 462], [398, 478], [404, 510 - 30 * P.act], [352, 520], [330, 496]], LC(1, GREEN), 6);
+      if (ROBOT === 1) tinDeco(ctx, r, [350, 480], [392, 498], null);
       // tête
       blob(ctx, r, 256, 330, 156, 96, GREEN, 7);
       wobblyPath(ctx, [[120, 350], [190, 384 + 10 * P.act], [256, 390 + 14 * P.act], [322, 384 + 10 * P.act], [392, 350]], r, 2, false); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();
@@ -180,11 +268,13 @@
         shape(ctx, r, [[365, 474], [387, 474], [387, 548], [365, 548]], RED, 5);
         blob(ctx, r, 376, 560, 13, 13, YELLOW, 5);
         // patte qui serre la poignée
-        shape(ctx, r, [[346, 486], [360, 480], [394, 482], [408, 492], [408, 520], [394, 532], [358, 532], [344, 520]], GREEN, 6);
+        shape(ctx, r, [[346, 486], [360, 480], [394, 482], [408, 492], [408, 520], [394, 532], [358, 532], [344, 520]], LC(1, GREEN), 6);
+        if (ROBOT === 1) tinBulb(ctx, r, 406, 506, 30, -10, P);
         ctx.lineWidth = 3; ctx.strokeStyle = INK;
         for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(350, 496 + i * 11); ctx.lineTo(402, 494 + i * 11); ctx.stroke(); }
       });
     });
+    if (ROBOT >= 0) torn(ctx, r, 300, 657, GREEN, GREEN, true, P);
   }
 
   function owl(ctx, P) {
@@ -210,8 +300,22 @@
       const cr = [[152, 610], [152, 250], [150, 214], [176, 196], [198, 216], [186, 240], [170, 232]];
       wobblyPath(ctx, cr, r, 2, false); ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.stroke();
       wobblyPath(ctx, cr, rnd(sd), 2, false); ctx.lineWidth = 4; ctx.strokeStyle = YELLOW; ctx.stroke();
-      shape(ctx, r, [[124, 440], [176, 424], [184, 452], [132, 470]], FLESH, 5);
+      if (ROBOT === 0 || ROBOT === 1) {
+        // la main qui tient la crosse : une pince de fer-blanc sortie de la manche
+        shape(ctx, r, [[176, 420], [214, 410], [222, 444], [184, 456]], TIN, 5); tinDeco(ctx, r, [186, 436], [216, 428], null);
+        shape(ctx, r, [[120, 436], [178, 420], [188, 456], [128, 474]], TIN, 5);
+        blob(ctx, r, 152, 448, 12, 12, TIN2, 4.5); blob(ctx, r, 152, 448, 4, 4, INK, 0);
+        tinBulb(ctx, r, 206, 414, 14, -34, P);
+      } else shape(ctx, r, [[124, 440], [176, 424], [184, 452], [132, 470]], FLESH, 5);
     });
+    if (ROBOT === 2 || ROBOT === 3) {
+      // une patte de fer-blanc dépasse sous le manteau
+      const fx = ROBOT === 2 ? 206 : 306;
+      shape(ctx, r, [[fx - 12, 574], [fx + 12, 574], [fx + 12, 606], [fx - 12, 606]], TIN, 5); blob(ctx, r, fx, 588, 4, 4, INK, 0);
+      for (let i = -1; i <= 1; i++) shape(ctx, r, [[fx + i * 14 - 6, 604], [fx + i * 22 - 7, 626], [fx + i * 22 + 7, 626], [fx + i * 14 + 6, 604]], TIN, 4.5);
+      blob(ctx, r, fx, 604, 13, 10, TIN2, 4.5);
+      tinBulb(ctx, r, fx + (ROBOT === 2 ? -14 : 14), 580, ROBOT === 2 ? -26 : 26, -14, P);
+    }
     // tête : elle penche pendant l'élan, puis se redresse d'un coup, les yeux grands ouverts
     grp(ctx, 256, 330, 0.30 * P.an, 0, -8 * P.act, 1, 1, () => {
       shape(ctx, r, [[160, 250], [146, 150], [204, 196], [256, 186], [308, 196], [366, 150], [352, 250], [340, 320], [256, 350], [172, 320]], FLESH, 7);
@@ -232,6 +336,8 @@
         blob(ctx, r, 256, 76, 8 + 5 * P.act, 8 + 5 * P.act, YELLOW, 3);
       });
     });
+    if (ROBOT === 0 || ROBOT === 1) torn(ctx, r, 300, 657, RED, FLESH, false, P);
+    if (ROBOT === 2 || ROBOT === 3) torn(ctx, r, 300, 657, CREAM, YELLOW, true, P);
   }
 
   function snake(ctx, P) {
@@ -254,6 +360,15 @@
     // les écailles coulent le long du corps
     ctx.setLineDash([10, 22]); ctx.lineDashOffset = -P.act * P.t * 46; wobblyPath(ctx, body, rnd(sd), 2, false); ctx.lineWidth = 20; ctx.strokeStyle = YELLOW; ctx.stroke(); ctx.setLineDash([]); ctx.lineDashOffset = 0;
     hatch(ctx, r, 300, 372, 348, 440, 8, 18, 0.3); hatch(ctx, r, 186, 262, 190, 310, 6, 18, 0.2);
+    if (ROBOT >= 0) {
+      // le Serpent n'a ni bras ni jambes : c'est le bout de sa queue qui est en fer-blanc
+      const tail = [[250, 470], [326, 454], [352, 416]];
+      wobblyPath(ctx, tail, rnd(sd + 3), 2, false); ctx.lineWidth = 62; ctx.strokeStyle = INK; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.stroke();
+      wobblyPath(ctx, tail, rnd(sd + 3), 2, false); ctx.lineWidth = 48; ctx.strokeStyle = TIN; ctx.stroke();
+      tinDeco(ctx, r, [262, 468], [330, 452], null);
+      line(ctx, r, [[330, 398], [374, 420]], 9, INK, 1); line(ctx, r, [[330, 398], [374, 420]], 4, TIN2, 1);
+      tinBulb(ctx, r, 240, 452, -30, -30, P);
+    }
     // tête
     grp(ctx, 330, 250, 0.10 * P.st - 0.08 * P.an, hx, hy, 1, 1, () => {
       if (P.st > 0.3) shape(ctx, r, [[336, 288], [392, 284], [414, 262], [404, 300 + 14 * P.st], [344, 306 + 10 * P.st]], RED, 5);
@@ -278,6 +393,7 @@
       for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + P.act * P.t * 3, l0 = sr + 8, l1 = sr + 20 + 22 * P.act * (i % 2 ? 1 : 0.5); ctx.beginPath(); ctx.moveTo(92 + Math.cos(a) * l0, 152 + Math.sin(a) * l0); ctx.lineTo(92 + Math.cos(a) * l1, 152 + Math.sin(a) * l1); ctx.lineWidth = 2.5 + P.act; ctx.strokeStyle = INK; ctx.stroke(); }
       blob(ctx, r, 92, 152, sr, sr, P.act > 0.4 ? RED : YELLOW, 4);
     });
+    if (ROBOT >= 0) torn(ctx, r, 300, 657, BLUE, BLUE, false, P, true);
   }
 
   // ---------- Bestiaire du Paradis, le possédé et Melchisédech (même trait, mêmes aplats) ----------
@@ -1389,6 +1505,15 @@
   // les porteurs du Fez : même carte, le chapeau remplacé (planches flip_<nom>_fez)
   window.fezNames = ['rat', 'crapaud', 'hibou', 'serpent', 'melchisedech'].map(k => k + '_fez');
   ['rat', 'crapaud', 'hibou', 'serpent', 'melchisedech'].forEach(k => { const base = ALL[k]; ALL[k + '_fez'] = (ctx, P) => { FEZ = 1; try { base(ctx, P); } finally { FEZ = 0; } }; });
+  // les héros enlevés par l'ovni : même carte, un membre en fer-blanc et l'ancien à leurs pieds (planches flip_<nom>_robot<membre>, et flip_<nom>_fez_robot<membre>)
+  // Le Hibou n'a qu'un bras visible (0) et une patte à gauche ou à droite (2, 3) ; le Serpent n'a que sa queue (0).
+  const ROBOTS = { rat: [0, 1, 2, 3], crapaud: [0, 1, 2, 3], hibou: [0, 2, 3], serpent: [0] };
+  window.robotNames = [];
+  Object.keys(ROBOTS).forEach(k => ROBOTS[k].forEach(m => ['', '_fez'].forEach(fz => {
+    const base = ALL[k + fz], name = k + fz + '_robot' + m;
+    ALL[name] = (ctx, P) => { ROBOT = m; try { base(ctx, P); } finally { ROBOT = -1; } };
+    window.robotNames.push(name);
+  })));
   // ---------- Les cartes des événements votés : un lieu, un objet, un détail qui dérange. Repos seulement. ----------
   const SKY = '#f1e7cf', NIGHT = '#45424d';
   function ground(ctx, r, y, fill) { shape(ctx, r, [[30, y], [482, y - 4], [482, 700], [30, 700]], fill || YELLOW, 5); hatch(ctx, r, 70, y + 44, 440, y + 48, 14, 24, 0.5); }
