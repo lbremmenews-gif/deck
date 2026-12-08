@@ -7,7 +7,7 @@
   "voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
  },
  "fichier": "Unity/Assets/_Project/Resources/Audio/VoixOff/{id}.ogg",
- "total_repliques": 342,
+ "total_repliques": 392,
  "declencheurs": [
   {
    "id": "partie_debut",
@@ -2913,6 +2913,554 @@
      "id": "conseil_4",
      "texte": "Des chiffres, des cartes à donner, une épingle à poser. Parlez franchement. Je note tout.",
      "diction": "Des chiffres, des cartes à donner, une épingle à poser. Parlez franchement. Je note tout.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "grande_carte",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "grande_carte_1",
+     "texte": "Le Paradis, face cachée. Quelque part, une Porte, et celui qui la garde. Marchez. Je compte vos pas.",
+     "diction": "Le Paradis, face cachée. Quelque part, une Porte, et celui qui la garde. Marchez. Je compte vos pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "grande_carte_2",
+     "texte": "Plus de chemin tracé. Des cases, retournées une à une. Derrière l'une d'elles, la Terre.",
+     "diction": "Plus de chemin tracé. Des cases, retournées une à une. Derrière l'une d'elles, la Terre.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "grande_carte_3",
+     "texte": "Vous partez du milieu. C'est l'endroit le plus loin de tout. Choisissez une direction, et disputez-vous en route.",
+     "diction": "Vous partez du milieu. C'est l'endroit le plus loin de tout. Choisissez une direction, et disputez-vous en route.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "premier_combat",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "premier_combat_1",
+     "texte": "Premier combat. Les anges sont encore engourdis. Profitez-en : ça ne durera pas.",
+     "diction": "Premier combat. Les anges sont encore engourdis. Profitez-en : ça ne durera pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "premier_combat_2",
+     "texte": "Ils se réveillent à peine. C'est le moment d'apprendre vos cartes. Le prochain ne bâillera pas.",
+     "diction": "Ils se réveillent à peine. C'est le moment d'apprendre vos cartes. Le prochain ne bâillera pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "premier_combat_3",
+     "texte": "Le premier ange dort debout. Ne vous habituez pas : chaque pas que vous faites les réveille un peu plus.",
+     "diction": "Le premier ange dort debout. Ne vous habituez pas : chaque pas que vous faites les réveille un peu plus.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "bagage",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "bagage_1",
+     "texte": "Avant de partir, un bagage chacun. On ne choisit pas ce qu'on emporte au Paradis. Ici, si.",
+     "diction": "Avant de partir, un bagage chacun. On ne choisit pas ce qu'on emporte au Paradis. Ici, si.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "bagage_2",
+     "texte": "Trois bagages, un seul à prendre. Les deux autres resteront là. Ils ont l'habitude.",
+     "diction": "Trois bagages, un seul à prendre. Les deux autres resteront là. Ils ont l'habitude.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "bagage_3",
+     "texte": "Prenez ce qui vous ressemble. Vous aurez tout le chemin pour le regretter.",
+     "diction": "Prenez ce qui vous ressemble. Vous aurez tout le chemin pour le regretter.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "election",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "election_1",
+     "texte": "Il vous faut un Chef. Lui seul lira la Lanterne. Vous, vous lirez son visage.",
+     "diction": "Il vous faut un Chef. Lui seul lira la Lanterne. Vous, vous lirez son visage.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "election_2",
+     "texte": "On vote. Pas pour soi : ce serait trop simple, et l'un de vous n'attend que cela.",
+     "diction": "On vote. Pas pour soi : ce serait trop simple, et l'un de vous n'attend que cela.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "election_3",
+     "texte": "Un Chef, pour trois pas. Après, vous aurez le temps de vous demander pourquoi lui.",
+     "diction": "Un Chef, pour trois pas. Après, vous aurez le temps de vous demander pourquoi lui.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "lanterne",
+   "priorite": 2,
+   "chance": 70,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "lanterne_1",
+     "texte": "La Lanterne ne ment pas. Le Chef, je ne sais pas. Écoutez bien le chiffre.",
+     "diction": "La Lanterne ne ment pas. Le Chef, je ne sais pas. Écoutez bien le chiffre.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "lanterne_2",
+     "texte": "Un seul regarde. Les autres attendent un nombre. C'est peu, un nombre, pour faire confiance.",
+     "diction": "Un seul regarde. Les autres attendent un nombre. C'est peu, un nombre, pour faire confiance.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "lanterne_3",
+     "texte": "La Lanterne s'allume pour une seule paire d'yeux. Ce qu'elle dit ensuite passe par une bouche.",
+     "diction": "La Lanterne s'allume pour une seule paire d'yeux. Ce qu'elle dit ensuite passe par une bouche.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "annonce",
+   "priorite": 1,
+   "chance": 45,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "annonce_1",
+     "texte": "C'est noté sur la carte. Le chiffre est dit. Qu'il soit vrai est une autre affaire.",
+     "diction": "C'est noté sur la carte. Le chiffre est dit. Qu'il soit vrai est une autre affaire.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "annonce_2",
+     "texte": "Un chiffre de plus. Comparez-le aux autres. Les menteurs comptent mal, à la longue.",
+     "diction": "Un chiffre de plus. Comparez-le aux autres. Les menteurs comptent mal, à la longue.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "annonce_3",
+     "texte": "Retenez qui a dit quoi. Les chiffres ne se contredisent pas tout seuls.",
+     "diction": "Retenez qui a dit quoi. Les chiffres ne se contredisent pas tout seuls.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "nuee_vide",
+   "priorite": 1,
+   "chance": 50,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "nuee_vide_1",
+     "texte": "Une nuée vide. Personne. Profitez-en pour trier vos cartes : c'est rare, ici, le calme.",
+     "diction": "Une nuée vide. Personne. Profitez-en pour trier vos cartes : c'est rare, ici, le calme.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "nuee_vide_2",
+     "texte": "Rien à frapper. Vous avez l'air déçus. Rangez vos jeux, cela passera.",
+     "diction": "Rien à frapper. Vous avez l'air déçus. Rangez vos jeux, cela passera.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "lieu_sacre",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "lieu_sacre_1",
+     "texte": "Une couronne, et quatre têtes. Le compte n'y est pas. Il n'y est jamais.",
+     "diction": "Une couronne, et quatre têtes. Le compte n'y est pas. Il n'y est jamais.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "lieu_sacre_2",
+     "texte": "Couronnez l'un des vôtres. Choisissez bien : on confie rarement une couronne au bon.",
+     "diction": "Couronnez l'un des vôtres. Choisissez bien : on confie rarement une couronne au bon.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "lieu_longue_vue",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "lieu_longue_vue_1",
+     "texte": "Une longue-vue. Regarder au loin, ou fouiller à ses pieds. Savoir, ou avoir. Vieux débat.",
+     "diction": "Une longue-vue. Regarder au loin, ou fouiller à ses pieds. Savoir, ou avoir. Vieux débat.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "lieu_longue_vue_2",
+     "texte": "On peut y voir la Porte, un peu. Ou se servir dans la malle. Les deux ne tiennent pas dans le même vote.",
+     "diction": "On peut y voir la Porte, un peu. Ou se servir dans la malle. Les deux ne tiennent pas dans le même vote.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "lieu_bras",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "lieu_bras_1",
+     "texte": "Un billot, un linge propre. On vous propose un marché. Il manque juste un volontaire.",
+     "diction": "Un billot, un linge propre. On vous propose un marché. Il manque juste un volontaire.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "lieu_bras_2",
+     "texte": "Un bras contre des cadeaux. Votez. Remarquez bien qui lève la patte pour le bras d'un autre.",
+     "diction": "Un bras contre des cadeaux. Votez. Remarquez bien qui lève la patte pour le bras d'un autre.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "bras_droit",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "bras_droit_1",
+     "texte": "C'est fait. Il jouera d'une seule patte, un tour sur deux. Dites-lui merci. Maintenant.",
+     "diction": "C'est fait. Il jouera d'une seule patte, un tour sur deux. Dites-lui merci. Maintenant.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "bras_droit_2",
+     "texte": "Un bras de moins à la table. Les cadeaux sont là. Personne n'ose les ouvrir le premier.",
+     "diction": "Un bras de moins à la table. Les cadeaux sont là. Personne n'ose les ouvrir le premier.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "bras_refuse",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "bras_refuse_1",
+     "texte": "Vous refusez. Le billot reste propre. C'est bien. C'est peut-être dommage.",
+     "diction": "Vous refusez. Le billot reste propre. C'est bien. C'est peut-être dommage.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "repousse",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "repousse_1",
+     "texte": "Une source tiède. On y plonge l'épaule, et le bras revient. Ici, tout repousse. Presque tout.",
+     "diction": "Une source tiède. On y plonge l'épaule, et le bras revient. Ici, tout repousse. Presque tout.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "cloche",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "cloche_1",
+     "texte": "Une cloche. Quand elle sonne, la Porte change de place. Vos chiffres d'avant ne valent plus rien.",
+     "diction": "Une cloche. Quand elle sonne, la Porte change de place. Vos chiffres d'avant ne valent plus rien.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "cloche_2",
+     "texte": "Elle a sonné. Tout ce qu'on vous a annoncé est à jeter. Les mensonges aussi : c'est toujours cela.",
+     "diction": "Elle a sonné. Tout ce qu'on vous a annoncé est à jeter. Les mensonges aussi : c'est toujours cela.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "autel_pretre",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "autel_pretre_1",
+     "texte": "Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède. Quelqu'un, ici, le savait.",
+     "diction": "Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède. Quelqu'un, ici, le savait.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "autel_pretre_2",
+     "texte": "Un autel. Vous y laissez des forces, et lui en prend. Demandez-vous qui a montré cette direction.",
+     "diction": "Un autel. Vous y laissez des forces, et lui en prend. Demandez-vous qui a montré cette direction.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "christ_cosmique",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "christ_cosmique_1",
+     "texte": "Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde.",
+     "diction": "Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "christ_cosmique_2",
+     "texte": "Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses.",
+     "diction": "Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "gardien_parle",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "gardien_parle_1",
+     "texte": "Un Gardien tombé ne ment plus. Ce chiffre-là est sûr. Posez-le à côté des autres, et regardez qui pâlit.",
+     "diction": "Un Gardien tombé ne ment plus. Ce chiffre-là est sûr. Posez-le à côté des autres, et regardez qui pâlit.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "gardien_parle_2",
+     "texte": "Enfin un chiffre vrai. Comparez. Je vous laisse faire les soustractions.",
+     "diction": "Enfin un chiffre vrai. Comparez. Je vous laisse faire les soustractions.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "porte_deplacee",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "porte_deplacee_1",
+     "texte": "Un grondement. La Porte a bougé. Ce n'est pas la cloche. C'est l'un de vous.",
+     "diction": "Un grondement. La Porte a bougé. Ce n'est pas la cloche. C'est l'un de vous.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "porte_deplacee_2",
+     "texte": "La Porte change de place, et personne n'a rien sonné. Regardez-vous. Lentement.",
+     "diction": "La Porte change de place, et personne n'a rien sonné. Regardez-vous. Lentement.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "porte_trouvee",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "porte_trouvee_1",
+     "texte": "Elle est là. Derrière, la Terre. Devant, lui. Vous saviez bien que ce ne serait pas gratuit.",
+     "diction": "Elle est là. Derrière, la Terre. Devant, lui. Vous saviez bien que ce ne serait pas gratuit.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "porte_trouvee_2",
+     "texte": "La Porte. Vous l'avez trouvée. Il vous attendait : il a tout son temps, lui.",
+     "diction": "La Porte. Vous l'avez trouvée. Il vous attendait : il a tout son temps, lui.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "nuit_tombe",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "Ajout du 8 décembre (grande carte, Bagage, premier combat) : sous-titre seul, pas encore de voix enregistrée.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "nuit_tombe_1",
+     "texte": "Vous avez trop marché. La Nuit tombe. La Porte ne vous attend plus : c'est lui qui vient.",
+     "diction": "Vous avez trop marché. La Nuit tombe. La Porte ne vous attend plus : c'est lui qui vient.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "nuit_tombe_2",
+     "texte": "La Nuit. Il n'y en avait jamais eu, ici. Elle est pour vous. Lui aussi.",
+     "diction": "La Nuit. Il n'y en avait jamais eu, ici. Elle est pour vous. Lui aussi.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "enlevement",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "L'événement L'Enlèvement commence (une soucoupe vient choisir un héros). Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "enlevement_1",
+     "texte": "Une lumière. Ce n'est pas le Paradis : le Paradis éclaire moins fort. On vous regarde d'encore plus haut.",
+     "diction": "Une lumière. Ce n'est pas le Paradis : le Paradis éclaire moins fort. On vous regarde d'encore plus haut.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "enlevement_2",
+     "texte": "Une soucoupe. Je n'ai pas ce chapitre. Je lis quand même. Ne levez pas les yeux, ça les encourage.",
+     "diction": "Une soucoupe. Je n'ai pas ce chapitre. Je lis quand même. Ne levez pas les yeux, ça les encourage.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "enlevement_3",
+     "texte": "Ils viennent choisir l'un de vous. Rassurez-vous : ils rendent toujours ce qu'ils prennent. Presque entier.",
+     "diction": "Ils viennent choisir l'un de vous. Rassurez-vous : ils rendent toujours ce qu'ils prennent. Presque entier.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "enlevement_retour",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Le héros enlevé revient avec un membre robot et des cartes OVNI. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "enlevement_retour_1",
+     "texte": "Le revoilà. Il lui manquait un morceau, on lui en a vissé un autre. Il dit qu'il ne se souvient de rien. Le morceau, si.",
+     "diction": "Le revoilà. Il lui manquait un morceau, on lui en a vissé un autre. Il dit qu'il ne se souvient de rien. Le morceau, si.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "enlevement_retour_2",
+     "texte": "Il revient avec un membre neuf et des cartes que je n'ai jamais lues. Ne lui demandez pas d'où elles viennent. Il ne le sait pas.",
+     "diction": "Il revient avec un membre neuf et des cartes que je n'ai jamais lues. Ne lui demandez pas d'où elles viennent. Il ne le sait pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "enlevement_retour_3",
+     "texte": "Rendu à la table. Un peu plus lourd, un peu plus froid au toucher. Les cartes qu'il rapporte ne sont pas de ce livre.",
+     "diction": "Rendu à la table. Un peu plus lourd, un peu plus froid au toucher. Les cartes qu'il rapporte ne sont pas de ce livre.",
      "malaise": false,
      "table_de_quatre": false
     }

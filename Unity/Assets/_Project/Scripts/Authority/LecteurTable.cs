@@ -615,7 +615,6 @@ namespace Deck.Authority
                 new Line { id = "conseil_3", four = false, text = "Élisez un Chef. Il en faut un, pour savoir à qui en vouloir." },
                 new Line { id = "conseil_4", four = false, text = "Des chiffres, des cartes à donner, une épingle à poser. Parlez franchement. Je note tout." },
             } },
-            // ---- la grande carte (refonte du 8 décembre) : sous-titres seuls, pas de voix enregistrée ----
             new Trigger { id = "grande_carte", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "grande_carte_1", four = false, text = "Le Paradis, face cachée. Quelque part, une Porte, et celui qui la garde. Marchez. Je compte vos pas." },
@@ -719,6 +718,18 @@ namespace Deck.Authority
             {
                 new Line { id = "nuit_tombe_1", four = false, text = "Vous avez trop marché. La Nuit tombe. La Porte ne vous attend plus : c'est lui qui vient." },
                 new Line { id = "nuit_tombe_2", four = false, text = "La Nuit. Il n'y en avait jamais eu, ici. Elle est pour vous. Lui aussi." },
+            } },
+            new Trigger { id = "enlevement", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "enlevement_1", four = false, text = "Une lumière. Ce n'est pas le Paradis : le Paradis éclaire moins fort. On vous regarde d'encore plus haut." },
+                new Line { id = "enlevement_2", four = false, text = "Une soucoupe. Je n'ai pas ce chapitre. Je lis quand même. Ne levez pas les yeux, ça les encourage." },
+                new Line { id = "enlevement_3", four = false, text = "Ils viennent choisir l'un de vous. Rassurez-vous : ils rendent toujours ce qu'ils prennent. Presque entier." },
+            } },
+            new Trigger { id = "enlevement_retour", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "enlevement_retour_1", four = false, text = "Le revoilà. Il lui manquait un morceau, on lui en a vissé un autre. Il dit qu'il ne se souvient de rien. Le morceau, si." },
+                new Line { id = "enlevement_retour_2", four = false, text = "Il revient avec un membre neuf et des cartes que je n'ai jamais lues. Ne lui demandez pas d'où elles viennent. Il ne le sait pas." },
+                new Line { id = "enlevement_retour_3", four = false, text = "Rendu à la table. Un peu plus lourd, un peu plus froid au toucher. Les cartes qu'il rapporte ne sont pas de ce livre." },
             } },
             new Trigger { id = "main_s_abat", priority = 3, chance = 100, lines = new[]
             {
