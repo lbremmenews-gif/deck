@@ -26,6 +26,19 @@ namespace Deck.UI
                 deco.sizeDelta = new Vector2(uw.w, uw.h);
                 float top = -uw.h * 0.5f;
                 string cls = (h.classId ?? "").ToLowerInvariant();
+                // en ligne, chacun a son nom : une petite étiquette en haut de la carte dit quel joueur tient cette bête
+                if (!string.IsNullOrEmpty(h.name) && h.name != Deck.Authority.ArcanaAuthority.HeroLabel(cls))
+                {
+                    Image tagBg = Img(deco, "__aucun", "Nom du joueur"); tagBg.sprite = null; tagBg.color = UiKit.Cream;
+                    float tw = Mathf.Min(uw.w - 10f, 24f + h.name.Length * 10f);
+                    Local(tagBg.rectTransform, 0, top - 2f, tw, 26f);
+                    tagBg.rectTransform.localEulerAngles = new Vector3(0, 0, -1.5f);
+                    UiKit.InkOutline(tagBg.gameObject, 2f);
+                    TextMeshProUGUI tn = Txt(tagBg.rectTransform, h.name, 17, UiKit.Ink, true, TextAlignmentOptions.Center);
+                    UiKit.Stretch(tn.rectTransform);
+                    tn.enableAutoSizing = true; tn.fontSizeMin = 10; tn.fontSizeMax = 17;
+                    tn.raycastTarget = false; tagBg.raycastTarget = false;
+                }
 
                 // Le Hibou : en Ombre, portrait assombri et plumes noires ; en Lumière, plumes blanches.
                 if (cls == "hibou")

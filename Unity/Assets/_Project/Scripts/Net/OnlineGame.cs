@@ -51,6 +51,10 @@ namespace Deck.Net
         private float _autoNext, _autoDeadline, _autoQuitAt = -1f, _lastSendAt = -10f;
         private int _viewVersion;
         private bool _autoLeakSeen;
+        private string _clickGuestDir, _autoName;
+        private bool _autoFull, _winLobbyDone;
+        private string _winShot;
+        private Deck.UI.NetClickGuest _guest;
 
         private void Start()
         {
@@ -71,11 +75,39 @@ namespace Deck.Net
 
             if (_autoRole != null)
             {
-                _autoDeadline = Time.time + 600f;
+                _autoDeadline = Time.time + (_autoFull ? 3600f : 600f);
                 Debug.Log("[AUTOTEST] rôle " + _autoRole);
-                if (_autoRole == "host") _ = CreateGame();
+                if (_autoRole == "host" && _winShot != null) StartCoroutine(WinShots(_winShot));
+                else if (_autoRole == "host") _ = CreateGame();
                 else _ = WaitCodeThenJoin();
+                if (_clickGuestDir != null && _autoRole == "join") StartClickGuest();
             }
+        }
+
+        /// <summary>Essai en ligne : l'invité fait tout à la souris (NetClickGuest) ; le robot ne joue plus à sa place.</summary>
+        private void StartClickGuest()
+        {
+            _autoDeadline = Time.time + (_autoFull ? 3600f : 1500f);
+            _guest = gameObject.AddComponent<Deck.UI.NetClickGuest>();
+            _guest.Ui = _ui;
+            _guest.Title = _title;
+            _guest.Cam = uiCamera;
+            _guest.ShotDir = _clickGuestDir;
+            if (!string.IsNullOrEmpty(_autoName)) _guest.Name = _autoName;
+            _guest.View = () => _table != null ? _table.MyView : null;
+            _guest.ViewVersion = () => _viewVersion;
+            _guest.Connected = () => _table != null && NetworkManager.Singleton != null && NetworkManager.Singleton.IsConnectedClient;
+            _guest.InLobby = () => _table != null && !_table.GameStarted && _title != null && _title.TableMode && _title.Visible
+                                   && _table.Lobby.SeatOf(NetworkManager.Singleton.LocalClientId) != null;
+            _guest.Fallback = fi =>
+            {
+                PlayerView v = _table?.MyView;
+                if (v == null) return;
+                _autoSent++;
+                _lastIntentText = fi.Kind + " a=" + fi.a + " b=" + fi.b + " c=" + fi.c + " (robot)";
+                _table.Submit(fi.Kind == Deck.Rules.Flow.IntentKind.MapDraw && fi.pts != null ? PlayerIntent.MapDraw(v.playerId, fi.pts) : PlayerIntent.Flow(v.playerId, fi.Kind, fi.a, fi.b, fi.c));
+            };
+            _guest.Run();
         }
 
         /// <summary>Le premier ecran du jeu : demarrage, choix de la partie, choix du personnage (TitleMenu).</summary>
@@ -86,6 +118,7 @@ namespace Deck.Net
             _title.SoloChosen += (full, cls) => { GameLaunch.Solo(full, cls); SceneManager.LoadScene(localTestScene); };
             _title.TablePick += cls => _table?.RequestClass(cls);
             _title.TableReady += r => _table?.RequestReady(r);
+            _title.TableName += n => _table?.RequestName(n);
             _title.TableLeave += () => { _title.EndTable(); _ = Leave("", false); };
             if (_autoRole == null && (Deck.UI.SoloTest.DirFromArgs() != null || Deck.UI.ClickTest.DirFromArgs() != null)) { GameLaunch.Solo(false, Deck.UI.SoloTest.SoloClass); SceneManager.LoadScene(localTestScene); }
             _title.CreateTable += () => { _title.SetVisible(false); _ = CreateGame(); };
@@ -197,7 +230,9 @@ namespace Deck.Net
         {
             if (_leaving || _screen == Screen.Home) return;
             string reason = NetworkManager.Singleton != null ? NetworkManager.Singleton.DisconnectReason : "";
-            string text = wasHost ? "La partie est terminée." : "Connexion perdue" + (string.IsNullOrEmpty(reason) ? " : l'hôte a quitté la partie." : " : " + reason);
+            // une raison donnée par l'hôte (table complète, autre version) se lit telle quelle ; les messages techniques du transport, non
+            bool plain = !string.IsNullOrEmpty(reason) && !reason.StartsWith("[") && !reason.Contains("Transport") && !reason.Contains("shutdown");
+            string text = wasHost ? "La partie est terminée." : "Connexion perdue : " + (plain ? reason : "l'hôte a fermé la partie (ou Internet a coupé). Si la partie continue, relance et retape le code.");
             Debug.Log("[AUTOTEST] arrêt réseau : " + text);
             _ = Leave(text, !wasHost);
         }
@@ -209,7 +244,7 @@ namespace Deck.Net
             if (_table == null && NetTable.Instance != null)
             {
                 _table = NetTable.Instance;
-                if (_autoRole != null) _table.FullGame = false; // auto-test : partie courte
+                if (_autoRole != null) _table.FullGame = _autoFull; // auto-test : partie courte, sauf -deck-full
                 _table.Changed += () => { _viewVersion++; _dirty = true; };
                 _table.Notice += t => { _message = t; _messageIsError = true; _dirty = true; if (_screen == Screen.Game) _ui.SetStatus(t, true); Debug.Log("[AUTOTEST] message : " + t + (t.StartsWith("Action refusée") ? " (dernière intention : " + _lastIntentText + ")" : "")); };
                 _dirty = true;
@@ -244,6 +279,7 @@ namespace Deck.Net
             scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = 0.5f;
+            scaler.gameObject.AddComponent<Deck.UI.ScalerFit>();
             go.AddComponent<UnityEngine.UI.GraphicRaycaster>();
             _panel = UiKit.Rect("Écran", go.transform);
             UiKit.Stretch(_panel);
@@ -342,7 +378,7 @@ namespace Deck.Net
             var list = new List<TitleMenu.TableSeatInfo>();
             ulong me = NetworkManager.Singleton.LocalClientId;
             foreach (LobbySeat s in _table.Lobby.seats.OrderBy(x => x.seat))
-                list.Add(new TitleMenu.TableSeatInfo { label = "Joueur " + (s.seat + 1) + (s.clientId == (long)NetworkManager.ServerClientId ? " · hôte" : ""), cls = s.classId, ready = s.ready, me = s.clientId == (long)me });
+                list.Add(new TitleMenu.TableSeatInfo { label = (string.IsNullOrEmpty(s.name) ? "Joueur " + (s.seat + 1) : s.name) + (s.clientId == (long)NetworkManager.ServerClientId ? " · hôte" : ""), cls = s.classId, ready = s.ready, me = s.clientId == (long)me });
             return list;
         }
 
@@ -385,6 +421,10 @@ namespace Deck.Net
                 else if (a[i] == "-deck-players") int.TryParse(a[i + 1], out _autoPlayers);
                 else if (a[i] == "-deck-tableshot") _tableShot = a[i + 1];
                 else if (a[i] == "-deck-netshot") _netShot = a[i + 1];
+                else if (a[i] == "-deck-clickguest") _clickGuestDir = a[i + 1];
+                else if (a[i] == "-deck-name") _autoName = a[i + 1];
+                else if (a[i] == "-deck-full") _autoFull = a[i + 1] == "1";
+                else if (a[i] == "-deck-winshot") _winShot = a[i + 1];
             }
         }
 
@@ -402,6 +442,8 @@ namespace Deck.Net
 
             if (!_table.GameStarted)
             {
+                if (_guest != null) return; // l'invité au clic s'inscrit lui-même
+                if (_winShot != null && !_winLobbyDone) return; // capture du salon d'abord
                 LobbySeat mine = _table.Lobby.SeatOf(me);
                 if (mine == null) return;
                 if (string.IsNullOrEmpty(mine.classId))
@@ -432,9 +474,11 @@ namespace Deck.Net
                 Debug.Log("[AUTOTEST] FIN : " + v.winner + " · siège " + v.playerId + " (" + v.className + ")" + (_autoWasPossessed ? " · j'ai été possédé" : " · loyal toute la partie") + " · lignes privées reçues " + _autoPrivate + " · " + (v.hasFlow && v.flow != null ? v.flow.over.title : "") +
                           " · intentions envoyées " + _autoSent + " · lignes de journal reçues " + _table.MyLog.Count +
                           " · fuite de secret détectée : " + (_autoLeakSeen ? "OUI" : "non"));
-                _autoQuitAt = Time.time + (NetworkManager.Singleton.IsServer ? 6f : 2f);
+                if (_guest != null) Debug.Log("[AUTOTEST] invité au clic · " + _guest.Summary());
+                _autoQuitAt = Time.time + (NetworkManager.Singleton.IsServer ? 6f : _guest != null ? 9f : 2f);
                 return;
             }
+            if (_guest != null) return; // l'invité joue à la souris
             if (_viewVersion == _lastViewSeen && Time.time - _lastSendAt < 2f) return; // attendre la réponse de l'hôte
             if (v.isTraitor) _ui.MarkRevealSeen(v.playerId);
             Deck.Rules.Flow.FlowIntent fi = v.hasFlow ? Deck.Rules.Flow.FlowBot.Act(v.flow, new Deck.Rules.Rng((ulong)(_autoSent * 7919 + v.playerId + 1))) : null;
@@ -490,6 +534,84 @@ namespace Deck.Net
         private string _tableShot;
 
         /// <summary>Capture de la table (rendu de la caméra du jeu, rien d'autre).</summary>
+        /// <summary>
+        /// Essai des tailles de fenêtre (-deck-winshot dossier) : capture de la VRAIE fenêtre du jeu (pas une image 1920 × 1080 refaite),
+        /// à l'accueil, au salon, sur le chemin, au combat et au tableau d'enquête ; puis Échap ouvre le menu et « Quitter le jeu » ferme le jeu.
+        /// </summary>
+        private System.Collections.IEnumerator WinShots(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            string tag = UnityEngine.Screen.width + "x" + UnityEngine.Screen.height + "_";
+            _title.SetVisible(true);
+            yield return new WaitForSecondsRealtime(3f);
+            yield return WinShot(Path.Combine(dir, tag + "1_accueil.png"));
+            _title.SetVisible(false);
+            _ = CreateGame();
+            float until = Time.time + 60f;
+            while (!(_title.TableMode && _title.Visible) && Time.time < until) yield return null;
+            yield return new WaitForSecondsRealtime(2.5f);
+            yield return WinShot(Path.Combine(dir, tag + "2_salon.png"));
+            _winLobbyDone = true;
+            until = Time.time + 120f;
+            while (Time.time < until && !(_table?.MyView != null && _table.MyView.hasFlow && _table.MyView.flow != null && _table.MyView.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Map && !_ui.CinematicPlaying && !_ui.EntractePlaying)) { SkipShows(); yield return null; }
+            yield return new WaitForSecondsRealtime(1.5f);
+            for (float t = 0f; t < 1.5f; t += Time.unscaledDeltaTime) { SkipShows(); yield return null; }
+            yield return WinShot(Path.Combine(dir, tag + "3_chemin.png"));
+            until = Time.time + 180f;
+            while (Time.time < until && !(_table?.MyView != null && _table.MyView.phase == "Combat" && _table.MyView.hand.Count >= 5 && !_ui.EntractePlaying)) { SkipShows(); yield return null; }
+            yield return new WaitForSecondsRealtime(3f);
+            for (float t = 0f; t < 1.5f; t += Time.unscaledDeltaTime) { SkipShows(); yield return null; }
+            yield return WinShot(Path.Combine(dir, tag + "4_combat.png"));
+            _ui.Combat?.DebugOpenCarnet();
+            yield return new WaitForSecondsRealtime(1.2f);
+            yield return WinShot(Path.Combine(dir, tag + "5_tableau.png"));
+            _ui.Combat?.DebugClosePopup();
+            yield return new WaitForSecondsRealtime(0.5f);
+            // Échap : le menu, puis un vrai clic sur « Quitter le jeu »
+            _autoQuitAt = Time.time + 30f; // le robot s'arrête ; si le menu ne ferme pas le jeu, l'essai sort quand même (code 0, mais sans la ligne « quitte »)
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(UnityEngine.InputSystem.Key.Escape));
+            yield return null; yield return null; yield return null;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+            yield return new WaitForSecondsRealtime(1f);
+            yield return WinShot(Path.Combine(dir, tag + "6_menu.png"));
+            UnityEngine.UI.Button quit = FindObjectsByType<UnityEngine.UI.Button>(FindObjectsSortMode.None)
+                .FirstOrDefault(b => b.gameObject.activeInHierarchy && b.GetComponentsInChildren<TMPro.TMP_Text>().Any(t => t.text.Contains("QUITTER LE JEU")));
+            Debug.Log("[AUTOTEST] menu Échap : bouton « Quitter le jeu » " + (quit != null ? "présent" : "ABSENT"));
+            if (quit == null) yield break;
+            var rt = (RectTransform)quit.transform;
+            Canvas cv = rt.GetComponentInParent<Canvas>();
+            Camera cam = cv != null && cv.renderMode != RenderMode.ScreenSpaceOverlay ? cv.worldCamera : null;
+            Vector2 p = RectTransformUtility.WorldToScreenPoint(cam, rt.TransformPoint(rt.rect.center));
+            Application.quitting += () => Debug.Log("[AUTOTEST] le jeu quitte par le menu Échap");
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            for (int k = 0; k < 3; k++)
+            {
+                var st = new UnityEngine.InputSystem.LowLevel.MouseState { position = p };
+                if (k == 1) st = st.WithButton(UnityEngine.InputSystem.LowLevel.MouseButton.Left, true);
+                UnityEngine.InputSystem.InputSystem.QueueStateEvent(mouse, st);
+                yield return null; yield return null; yield return null;
+            }
+        }
+
+        /// <summary>Comme un joueur pressé : passer les cinématiques et les entractes, lire l'annonce du possédé.</summary>
+        private void SkipShows()
+        {
+            _ui.SkipCinematic();
+            if (_ui.Entracte != null) _ui.Entracte.Skip();
+            PlayerView v = _table?.MyView;
+            if (v != null && v.isTraitor) _ui.MarkRevealSeen(v.playerId);
+        }
+
+        private System.Collections.IEnumerator WinShot(string path)
+        {
+            yield return new WaitForEndOfFrame();
+            Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture();
+            File.WriteAllBytes(path, tex.EncodeToPNG());
+            Destroy(tex);
+            Debug.Log("[AUTOTEST] fenêtre : " + path);
+        }
+
         private System.Collections.IEnumerator TableShot(string path, float wait = 1.2f)
         {
             if (wait > 0f) yield return new WaitForSecondsRealtime(wait);

@@ -26,6 +26,11 @@ namespace Deck.UI
 
         private int _writeFight = -1, _writeStat = -1;   // dépositions : la piste écrite (combat, mesure)
         private int _boardPage = -1;                       // tableau : le procès-verbal ouvert (-1 : le dernier)
+        private int _carnetPage;                           // tableau : la première fiche du carnet montrée (3 par page)
+        private int _boardFocus = -1;                      // tableau : la colonne soulignée (la statistique dont parle la piste cliquée), -1 aucune
+        private int _boardFocusReport = -1;
+        public int DebugBoardFocus => _boardFocus;
+        public int DebugCarnetPage => _carnetPage;
         private float _pvShownAt = -1f;                    // Victoire : quand le procès-verbal s'est posé (le billet vole ensuite)
         private int _pvNumber = -1;
 
@@ -174,7 +179,7 @@ namespace Deck.UI
         /// cartes, énergie laissée. Renvoie le centre de chaque ligne (pour poser un billet sur un joueur). circle : les cases à cercler.
         /// </summary>
         public int DebugReportCols;
-        private Dictionary<int, Vector2> ReportTable(Transform parent, F.FlowView f, F.FightReportV r, int me, float x, float y, float w, float tilt, HashSet<(int player, int stat)> circle = null)
+        private Dictionary<int, Vector2> ReportTable(Transform parent, F.FlowView f, F.FightReportV r, int me, float x, float y, float w, float tilt, HashSet<(int player, int stat)> circle = null, int focus = -1)
         {
             var rowAt = new Dictionary<int, Vector2>();
             // « a fait attendre » (l'Assaut général) et « a couvert » (le héros montré du doigt) : seulement quand une valeur n'est pas nulle
@@ -199,6 +204,14 @@ namespace Deck.UI
                 RectTransform hr = hh.rectTransform;
                 Place(hr, x0 + nameW + colW * (c + 0.5f) + 18f, headY - 6f, 120f, 26f);
                 hr.localEulerAngles = new Vector3(0, 0, 30f);
+                if (focus >= 0 && statOf[c] == focus)
+                {
+                    // la colonne de la piste cliquée : soulignée à l'encre rouge, sous son en-tête et sous ses chiffres
+                    Image u = Img(parent, "__aucun", "Colonne soulignée"); u.sprite = null; u.color = UiKit.Red;
+                    Place(u.rectTransform, x0 + nameW + colW * (c + 0.5f), headY + 14f, colW * 0.8f, 4f);
+                    Image u2 = Img(parent, "__aucun", "Colonne soulignée (bas)"); u2.sprite = null; u2.color = UiKit.Red;
+                    Place(u2.rectTransform, x0 + nameW + colW * (c + 0.5f), y + 72f + r.rows.Count * 54f - 18f, colW * 0.8f, 4f);
+                }
             }
             InkStroke(parent, x0, headY + 22f, w - 36f, 2.5f, -tilt * 0.3f);
             for (int i = 0; i < r.rows.Count; i++)
@@ -436,17 +449,56 @@ namespace Deck.UI
             var fiches = f.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).ToList();
             if (fiches.Count == 0)
                 Ticket(_popup, "Rien encore", "Après chaque combat gagné, la Taupe glisse une piste vraie à l'un de vous. La nuit, tu peux en demander une de plus.", "", 470, 955, 600, 120, -0.6f, null);
-            for (int i = 0; i < fiches.Count && i < 3; i++)
-                FicheTicket(_popup, fiches[i], "", 300f + i * 320f, 960f, 300f, 140f, ((i * 37) % 5 - 2) * 0.5f, null);
+            if (_carnetPage >= fiches.Count) _carnetPage = Mathf.Max(0, (fiches.Count - 1) / 3 * 3);
+            for (int i = _carnetPage; i < fiches.Count && i < _carnetPage + 3; i++)
+            {
+                F.FicheV fi = fiches[i];
+                int slot = i - _carnetPage;
+                // une piste : un clic ouvre à droite le procès-verbal de son combat, la colonne dont elle parle soulignée
+                Action open = fi.kind == 3 ? () => FocusPiste(fi) : (Action)null;
+                FicheTicket(_popup, fi, fi.kind == 3 ? "clique : voir le procès-verbal" : "", 300f + slot * 320f, 960f, 300f, 140f, ((i * 37) % 5 - 2) * 0.5f, open);
+            }
             if (fiches.Count > 3)
             {
-                TextMeshProUGUI more = Txt(_popup, "+ " + Plural(fiches.Count - 3, "fiche") + " plus ancienne" + (fiches.Count - 3 > 1 ? "s" : ""), 18, CountGrey, false, TextAlignmentOptions.MidlineLeft);
-                more.fontStyle = FontStyles.Italic;
-                PlaceTL(more.rectTransform, 300, 864, 500, 26);
+                int last = Mathf.Min(fiches.Count, _carnetPage + 3);
+                TextMeshProUGUI pg = Txt(_popup, (_carnetPage + 1) + "–" + last + " / " + fiches.Count, 22, UiKit.Ink, true, TextAlignmentOptions.Center);
+                Place(pg.rectTransform, 880, 836, 120, 32);
+                void CarnetArrow(float ax, int dir, bool on)
+                {
+                    TextMeshProUGUI a = Txt(_popup, dir < 0 ? "◀" : "▶", 24, on ? UiKit.Ink : new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.25f), false, TextAlignmentOptions.Center);
+                    Place(a.rectTransform, ax, 836, 40, 40);
+                    if (!on) return;
+                    Image hit = Img(_popup, "__aucun", dir < 0 ? "Carnet : précédent" : "Carnet : suivant"); hit.sprite = null; hit.color = new Color(1, 1, 1, 0.004f); hit.canvasRenderer.cullTransparentMesh = false;
+                    Place(hit.rectTransform, ax, 836, 50, 50);
+                    MakeClickable(hit, () => { _carnetPage = Mathf.Max(0, _carnetPage + dir * 3); OpenBoard(); });
+                }
+                CarnetArrow(800, -1, _carnetPage > 0);
+                CarnetArrow(960, 1, _carnetPage + 3 < fiches.Count);
             }
 
             // à droite : les procès-verbaux, à feuilleter
             DrawBoardReport(f, me);
+        }
+
+        /// <summary>Une piste cliquée : le procès-verbal de son combat à droite, sa colonne soulignée. C'est au joueur de lire qui elle écarte.</summary>
+        private void FocusPiste(F.FicheV fi)
+        {
+            F.FlowView f = Flow;
+            if (f == null) return;
+            int k = f.reports.FindIndex(r => r.number == fi.answer);
+            if (k < 0) return;
+            _boardPage = k; _boardFocus = fi.a; _boardFocusReport = fi.answer;
+            Sfx.Play("onglet", 0.6f);
+            OpenBoard();
+        }
+
+        /// <summary>Pour le test : cliquer la première piste du carnet.</summary>
+        public bool DebugFocusFirstPiste()
+        {
+            F.FicheV fi = Flow?.fiches.FirstOrDefault(x => x.kind == 3);
+            if (fi == null) return false;
+            FocusPiste(fi);
+            return true;
         }
 
         private void DrawBoardReport(F.FlowView f, int me)
@@ -483,7 +535,7 @@ namespace Deck.UI
             }
             Arrow(x + w - 176f, -1, page > 0);
             Arrow(x + w - 48f, 1, page < f.reports.Count - 1);
-            ReportTable(layer, f, r, me, x + 12f, y + 128f, w - 24f, -0.5f, PisteCircles(f, r.number));
+            ReportTable(layer, f, r, me, x + 12f, y + 128f, w - 24f, -0.5f, PisteCircles(f, r.number), _boardFocusReport == r.number ? _boardFocus : -1);
             float after = y + 128f + 72f + r.rows.Count * 54f + 34f;
             TextMeshProUGUI hl = Txt(layer, HolderLine(f, r, me, true), 23, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             hl.fontStyle = FontStyles.Italic; hl.textWrappingMode = TextWrappingModes.Normal;
@@ -501,7 +553,7 @@ namespace Deck.UI
             if (cleared.Count == 0) return f.fiches.Count == 0 ? "Pas encore de fiche dans ton carnet." : "Lis tes fiches contre les procès-verbaux, puis note ici qui tu écartes.";
             var left = others.Where(b => !b.noted).Select(b => ClueName(f, b.player, me)).ToList();
             string c = "Tu as écarté " + Join(cleared.Select(b => ClueName(f, b.player, me)).ToList(), "et") + ".";
-            string l = left.Count == 0 ? " Tu as écarté tout le monde : une de tes fiches ment, ou tu t'es trompé." : left.Count == 1 ? " Pour toi, il reste " + left[0] + "." : " Pour toi, il reste " + Join(left, "ou") + ".";
+            string l = left.Count == 0 ? " Tu as écarté tout le monde : une de tes fiches ment, ou une de tes notes est fausse." : left.Count == 1 ? " Pour toi, il reste " + left[0] + "." : " Pour toi, il reste " + Join(left, "ou") + ".";
             return c + l;
         }
 

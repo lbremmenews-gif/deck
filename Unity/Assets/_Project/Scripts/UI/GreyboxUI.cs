@@ -90,6 +90,7 @@ namespace Deck.UI
             scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
             scaler.matchWidthOrHeight = 0.5f;
+            scaler.gameObject.AddComponent<ScalerFit>();
             canvasGo.AddComponent<UnityEngine.UI.GraphicRaycaster>();
             Transform root = canvasGo.transform;
             _root = (RectTransform)root;

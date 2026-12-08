@@ -176,6 +176,9 @@ namespace Deck.UI
                 Screen.DebugClear();
                 yield return new WaitForSecondsRealtime(0.5f);
                 yield return Shot("../illustrations-cartes/unity_main.png");
+                // la main au repos : 6 images à 0,5 s d'écart, pour voir que les cartes bougent peu et sans trembler
+                yield return Move(new Vector2(960f, 300f));
+                for (int k = 0; k < 6; k++) { yield return Shot("../cartes-calmes/main_" + k + ".png"); yield return new WaitForSecondsRealtime(0.5f); }
                 Vector2 hp = Screen.DebugHandPos(Mathf.Min(2, Screen.DebugHandCount - 1));
                 yield return Move(hp + new Vector2(0f, 40f));
                 yield return new WaitForSecondsRealtime(0.4f);
@@ -444,7 +447,23 @@ namespace Deck.UI
                     Screen.DebugOpenCarnet();
                     yield return new WaitForSecondsRealtime(0.4f);
                     Check(Screen.DebugBoardOpen, "le tableau d'enquête s'ouvre (icône du carnet)");
+                    // Lot Q : une note « écarté » posée à la main, une piste cliquée (sa colonne soulignée), aucune piste ne nomme un joueur
+                    int noteOn = seatsNow[others[others.Count > 1 ? 1 : 0]].player;
+                    Screen.DebugToggleNote(noteOn);
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    Check(Screen.DebugLastNote == noteOn && View(me).flow.board.First(b => b.player == noteOn).noted, "clic gauche au tableau : je note pour moi seul que j'écarte " + View(me).flow.seats.First(s => s.player == noteOn).name);
+                    var names = View(me).flow.seats.Select(s => s.name).Where(n => !string.IsNullOrEmpty(n)).ToList();
+                    var pistes = View(me).flow.fiches.Where(x => x.kind == 3).ToList();
+                    Check(pistes.All(p => !names.Any(n => p.text.Contains(n)) && p.cleared.Count == 0), "le texte d'une piste ne nomme aucun joueur (" + pistes.Count + " pistes" + (pistes.Count > 0 ? " ; « " + pistes[0].text + " »" : "") + ")");
+                    if (Screen.DebugFocusFirstPiste())
+                    {
+                        yield return new WaitForSecondsRealtime(0.4f);
+                        Check(Screen.DebugBoardOpen && Screen.DebugBoardFocus >= 0, "un clic sur une piste du carnet ouvre son procès-verbal, la colonne soulignée");
+                    }
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_tableau_enquete.png");
+                    Screen.DebugToggleNote(noteOn);
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    Check(!View(me).flow.board.First(b => b.player == noteOn).noted, "la note « écarté » se retire d'un second clic");
                     Screen.DebugClosePopup();
                     yield return new WaitForSecondsRealtime(0.3f);
                     _c.StepSeat(me);
@@ -611,6 +630,11 @@ namespace Deck.UI
                 }
                 Check(Screen.DebugCollectionTab == 3 && Screen.DebugCollectionCards > 20, "un clic sur l'onglet Hibou montre ses cartes (" + Screen.DebugCollectionCards + ")");
                 yield return Shot("../interface-v2/unity_collection_en_partie.png");
+                // l'onglet Rat : le Croche-Patte (première carte) redessiné à deux jambes
+                Screen.ShowCollectionTab(1);
+                yield return new WaitForSecondsRealtime(0.8f);
+                Check(Screen.DebugCollectionTab == 1 && Screen.DebugCollectionCards > 20, "onglet Rat (" + Screen.DebugCollectionCards + " cartes)");
+                yield return Shot("../collection/unity_croche_patte.png");
                 yield return Key(UnityEngine.InputSystem.Key.Escape);
                 yield return new WaitForSecondsRealtime(0.4f);
                 if (Screen.CollectionOpen) { Debug.Log("[CLIC] (Échap non reçu : fermeture par la croix)"); yield return Click(new Vector2(1810f, 76f)); yield return new WaitForSecondsRealtime(0.4f); }

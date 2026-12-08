@@ -108,6 +108,7 @@ namespace Deck.UI
                 face.localScale = new Vector3(scale, scale, 1f);
                 int idx = i;
                 MakeClickable(frame, () => PlayFlow(FK.TakeReward, idx));
+                DebugTarget("reward:" + idx, frame);
                 arrivals.Add((face, scale, o.rarity, o.id + "#" + i));
                 _hoverables.Add((face, scale, glow));
             }

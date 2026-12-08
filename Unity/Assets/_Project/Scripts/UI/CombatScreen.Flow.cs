@@ -519,6 +519,7 @@ namespace Deck.UI
                 face.localScale = new Vector3(scale, scale, 1f);
                 int idx = i;
                 MakeClickable(frame, () => PlayFlow(FK.TakeReward, idx));
+                DebugTarget("reward:" + idx, frame);
                 _hoverables.Add((face, scale, glow));
             }
             KitButton(_phase, "bouton_creme", "PASSER", 960, 900, 300, 92, 28, UiKit.Ink, () => PlayFlow(FK.SkipReward));
@@ -614,6 +615,7 @@ namespace Deck.UI
                 string label = showText ? Caps(o.label) + "  <size=15><font-weight=400>— " + o.text + "</font-weight></size>" : Caps(o.label);
                 Button btn = KitButton(panel, mine ? "bouton_jaune" : "bouton_creme", label, 0, 0, open ? 760 : 1000, 80, 20, UiKit.Ink, () => PlayFlow(FK.VoteEvent, opt.index));
                 btn.interactable = !voted && o.allowed;
+                DebugTarget("event:" + o.index, btn.targetGraphic);
                 Center(btn, open ? -170f : 0f, y + 40f);
                 TextMeshProUGUI lt = btn.GetComponentInChildren<TextMeshProUGUI>();
                 lt.textWrappingMode = TextWrappingModes.Normal;

@@ -341,6 +341,13 @@ namespace Deck.UI
         public bool DebugHovering => _hover != null;
         public bool DebugPencil => _pencil != null && _pencil.gameObject.activeSelf;
         public int DebugHandCount => _handOrder.Count;
+        /// <summary>Pour l'invité au clic : les boutons du souvenir (reward:i) et des votes d'événement (event:i), en scène.</summary>
+        public readonly Dictionary<string, RectTransform> DebugTargets = new Dictionary<string, RectTransform>();
+        private void DebugTarget(string key, Graphic g) { if (g != null) DebugTargets[key] = g.rectTransform; }
+        public Vector2 DebugTargetStage(string key) => DebugTargets.TryGetValue(key, out RectTransform rt) && rt != null && rt.gameObject.activeInHierarchy ? StageRectOf(rt).center : new Vector2(-999, -999);
+        public int DebugHandSlotOf(int flowIndex) => _handOrder.FindIndex(x => x.data != null && x.data.instanceId == flowIndex);
+        public Vector2 DebugUnitPos(int id) => _unitsById.TryGetValue(id, out UnitW u) && u.root != null ? u.shownCenter : new Vector2(-999, -999);
+        public void DebugCancelAim() => CancelAim();
         public Vector2 DebugHandPos(int i)
         {
             if (i < 0 || i >= _handOrder.Count) return new Vector2(-999, -999);

@@ -2,3 +2,5 @@
 ArtDirection/**/originaux/
 # Builds
 /Build/
+# Paquet à envoyer aux amis (zip du jeu)
+/Partage/

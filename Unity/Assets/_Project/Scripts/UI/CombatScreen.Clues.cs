@@ -516,7 +516,8 @@ namespace Deck.UI
             foreach (F.FicheV fi in f.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index))
             {
                 if (y > 760f) break;
-                FicheTicket(_phase, fi, "", 1640, y, 400, 140, (fi.index % 2 == 0 ? -0.7f : 0.9f), null);
+                F.FicheV fc = fi;
+                FicheTicket(_phase, fi, fi.kind == 3 ? "clique : voir le procès-verbal" : "", 1640, y, 400, 140, (fi.index % 2 == 0 ? -0.7f : 0.9f), fi.kind == 3 ? () => FocusPiste(fc) : (System.Action)null);
                 y += 158f;
             }
             if (g.asks.Count == 0 && f.fiches.Count == 0)
@@ -568,7 +569,7 @@ namespace Deck.UI
             foreach (F.SeatV s in f.seats)
                 if (s.ready || (s.player == me && tr.deposed))
                     Ticket(_phase, "?", "", "", RowCenterOf(f, s.player), RowY + RowH * 0.5f + 116f, 120f, 70f, (s.player % 2 == 0 ? -3f : 2.5f), null);
-            WaitLine(_phase, tr.votedCount + " / " + f.playerCount + " ont déposé", 104f, 1690f, 360f);
+            WaitLine(_phase, tr.votedCount + " / " + f.playerCount + " ont déposé", 104f, 1500f, 330f); // à gauche du bouton ONGLET SOMBRE (possédé)
             if (f.register != null && f.register.known) DrawRegister(f, me, 1440f, 250f, 440f);
             if (tr.deposed) { WaitLine(_phase, "Ton billet est posé. On attend les autres.", 900); return; }
 
@@ -621,9 +622,9 @@ namespace Deck.UI
             Image bg = Img(sheet, "__aucun", "Feuille"); bg.sprite = null; bg.color = UiKit.Hex(0xfaf6ea); Local(bg.rectTransform, 0, 0, w, h);
             TextMeshProUGUI t = Txt(sheet, "Le registre · nuit " + r.night, 24, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
             Local(t.rectTransform, 0, -h * 0.5f + 26f, w - 36f, 34);
-            string[] heads = { "", "dég.", "aide", "énergie", "louches", "PV" };
+            string[] heads = { "", "dég.", "aide", "énerg.", "louch.", "PV" };
             float[] cols = { -w * 0.5f + 70f, -w * 0.5f + 175f, -w * 0.5f + 235f, -w * 0.5f + 300f, -w * 0.5f + 370f, -w * 0.5f + 420f };
-            float ry = -h * 0.5f + 62f;
+            float ry = -h * 0.5f + (r.retouched ? 92f : 62f); // sous « encre fraîche » quand le registre a été retouché
             for (int c = 1; c < heads.Length; c++) { TextMeshProUGUI hh = Txt(sheet, heads[c], 15, CountGrey, true); Local(hh.rectTransform, cols[c], ry, 66, 22); }
             ry += 26f;
             foreach (F.RegisterRowV row in r.rows)
@@ -646,7 +647,7 @@ namespace Deck.UI
             if (r.retouched)
             {
                 Image blot = Img(sheet, "pastille_nombre", "Encre fraîche"); blot.color = new Color(0.11f, 0.1f, 0.14f, 0.85f); Local(blot.rectTransform, w * 0.32f, -h * 0.5f + 30f, 70, 52);
-                TextMeshProUGUI bt = Txt(sheet, "encre fraîche", 14, UiKit.Red, true); Local(bt.rectTransform, w * 0.32f, -h * 0.5f + 68f, 120, 20);
+                TextMeshProUGUI bt = Txt(sheet, "encre fraîche", 14, UiKit.Red, true); Local(bt.rectTransform, w * 0.32f, -h * 0.5f + 64f, 120, 20);
             }
         }
 
