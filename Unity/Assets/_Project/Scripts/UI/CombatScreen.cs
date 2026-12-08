@@ -956,6 +956,8 @@ namespace Deck.UI
                 _cards.Remove(c.data.instanceId);
                 if (c == _hover) _hover = null;
                 if (c == _drag) _drag = null;
+                if (c == _press) _press = null;
+                if (c == _pickCard) { _pickCard = null; ShowPickPrompt(false); }
                 if (c == _aimCard) CancelAim();
                 if (!animate) { _leaving.Remove(c); if (c.root != null) DestroyNow(c.root.gameObject); continue; }
                 if (c.state != 2)
