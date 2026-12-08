@@ -1,0 +1,324 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Deck.Rules.Flow
+{
+    /// La grande carte (refonte du 2026-12-08) : plus de chapitres. Une carte de N × N cases face cachée, la table part
+    /// du centre et cherche la Porte que garde Melchisédech. Tous les Mandate pas, on élit un Chef : il lit seul la
+    /// distance dans la Lanterne et l'annonce. Le possédé sait où est la Porte, et ment.
+    /// Ce fichier ne connaît ni les combats ni les événements : il tient la carte, les pas, le Chef, les annonces.
+    public enum CaseKind
+    {
+        Hidden = 0, Depart = 1, Combat = 2, Elite = 3, Event = 4, Nuee = 5, Coffre = 6, Hotel = 7, Gardien = 8,
+        Secret = 9, Sacre = 10, Cloche = 11, Piege = 12, Christ = 13, Porte = 14
+    }
+
+    public sealed class MapCase
+    {
+        public int X, Y;
+        /// 1 à 6 : L'Échelle, Le Firmament, Le Jardin, La Mer de Verre, La Cité, Salem.
+        public int Region;
+        public CaseKind Kind;
+        /// Un Autel du Prêtre (Piege) se déguise en nuée ou en événement tant qu'on n'y est pas entré.
+        public CaseKind Mask;
+        public bool Seen, Done;
+        public string Encounter;
+        public int Secret = -1;
+    }
+
+    public sealed class MapAnnounce
+    {
+        public int X, Y, Val, Step, Epoch;
+        /// Le siège du Chef ; -1 : un Gardien vaincu (chiffre sûr) ; -2 : le Christ cosmique (juste une fois sur deux).
+        public int By;
+        public bool Sure;
+        /// Vrai dès que la Porte a bougé depuis : l'annonce ne vaut plus rien.
+        public bool Old;
+        /// Ce que la Lanterne montrait vraiment (jamais dans la vue ; pour la fin de partie et les tests).
+        public int Truth;
+    }
+
+    public sealed class GrandMapRules
+    {
+        public int N = 9, Mandate = 3, TribunalAt = 8, Night = 16, DoorMin = 5, DoorMax = 7;
+        public int Gardiens = 3, Hotels = 3, Coffres = 6, Sacres = 3, Cloches = 2, Pieges = 5, Christs = 1;
+        public int CombatPercent = 50, EventPercent = 30, ElitePercent = 15;
+        /// Une Lanterne brouillée ment de FogShift pas ; la Porte déplacée glisse de DoorShift cases.
+        public int FogShift = 2, DoorShift = 2;
+        public int CostFog = 3, CostAmbush = 1, CostSlip = 1, CostMoveDoor = 3;
+        /// L'Éveil : PV et dégâts des anges en pour cent, selon le nombre de pas (courbe provisoire, le fil combat règle run.Steps).
+        public int HpBase = 88, HpStep = 3, DmgBase = 34, DmgStep = 1;
+        /// Melchisédech : PV en plus par pas, par Autel piégé, et si la Nuit tombe.
+        public int BossHpPerStep = 2, BossHpPerTrap = 5, BossHpNight = 25, TrapDamage = 6;
+    }
+
+    public sealed class GrandMap
+    {
+        public readonly GrandMapRules K;
+        public readonly MapCase[] Cases;
+        public readonly List<MapAnnounce> Announces = new List<MapAnnounce>();
+        public readonly List<MapCase> Trail = new List<MapCase>();
+        public MapCase Pos, Door;
+        public int Steps, Since, Chief = -1, Moved, BossBonusHp, Elections;
+        public bool Fog, TribunalDone;
+        /// Le dernier vote de direction, par siège (0 haut, 1 droite, 2 bas, 3 gauche ; -1 : pas voté).
+        public int[] LastVotes = new int[0];
+        private readonly Rng _rng;
+
+        public static readonly int[] Dx = { 0, 1, 0, -1 }, Dy = { -1, 0, 1, 0 };
+        public static int Dist(int ax, int ay, int bx, int by) => Math.Abs(ax - bx) + Math.Abs(ay - by);
+        public static int Dist(MapCase a, MapCase b) => Dist(a.X, a.Y, b.X, b.Y);
+
+        public GrandMap(Rng rng, GrandMapRules rules = null)
+        {
+            _rng = rng; K = rules ?? new GrandMapRules();
+            Cases = new MapCase[K.N * K.N];
+            Generate();
+        }
+
+        public MapCase At(int x, int y) => x >= 0 && y >= 0 && x < K.N && y < K.N ? Cases[y * K.N + x] : null;
+        public IEnumerable<MapCase> Neighbors(MapCase c) { for (int d = 0; d < 4; d++) { MapCase n = At(c.X + Dx[d], c.Y + Dy[d]); if (n != null) yield return n; } }
+        public MapCase Toward(int dir) => At(Pos.X + Dx[dir], Pos.Y + Dy[dir]);
+        public int DoorDistance => Dist(Pos, Door);
+        public bool NightFallen => Steps >= K.Night;
+        public bool NeedsElection => Chief < 0 || Since >= K.Mandate;
+        public bool TribunalDue => !TribunalDone && Steps >= K.TribunalAt;
+        public int AngelHpPercent => K.HpBase + K.HpStep * Steps;
+        public int AngelDamagePercent => K.DmgBase + K.DmgStep * Steps;
+        /// PV en plus de Melchisédech au combat final, en pour cent.
+        public int FinalBossHpPercent => BossBonusHp + K.BossHpPerStep * Steps + (NightFallen ? K.BossHpNight : 0);
+
+        private MapCase Pick(List<MapCase> l) => l.Count == 0 ? null : l[_rng.Next(l.Count)];
+
+        private void Generate()
+        {
+            int n = K.N, mid = (n - 1) / 2;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    int col = x < mid ? 0 : x > mid ? 1 : y % 2, row = y * 3 / n;
+                    Cases[y * n + x] = new MapCase { X = x, Y = y, Region = 1 + row * 2 + col };
+                }
+            MapCase c0 = At(mid, mid);
+            c0.Kind = CaseKind.Depart; c0.Done = true; c0.Seen = true; Pos = c0; Trail.Add(c0);
+            Func<Func<MapCase, bool>, List<MapCase>> free = ok => Cases.Where(c => c.Kind == CaseKind.Hidden && ok(c)).ToList();
+            int[][] corners = { new[] { 0, 0 }, new[] { n - 1, 0 }, new[] { 0, n - 1 }, new[] { n - 1, n - 1 } };
+            for (int i = 0; i < 4; i++) { MapCase s = At(corners[i][0], corners[i][1]); s.Kind = CaseKind.Secret; s.Secret = i; }
+            Door = Pick(free(c => Dist(c, c0) >= K.DoorMin && Dist(c, c0) <= K.DoorMax)); Door.Kind = CaseKind.Porte;
+            var gard = new List<MapCase>();
+            for (int k = 0; k < K.Gardiens; k++)
+            {
+                MapCase g = Pick(free(c => Dist(c, c0) >= 3 && Dist(c, c0) <= 5 && Dist(c, Door) >= 2 && gard.All(o => Dist(c, o) >= 4 && o.Region != c.Region)));
+                if (g == null) break;
+                g.Kind = CaseKind.Gardien; g.Seen = true; g.Encounter = g.Region == 6 ? "ch4_main" : "ch" + g.Region + "_boss"; gard.Add(g);
+            }
+            var hot = new List<MapCase>();
+            for (int k = 0; k < K.Hotels; k++)
+            {
+                MapCase h = Pick(free(c => Dist(c, c0) >= 2 && Dist(c, c0) <= 5 && hot.All(o => Dist(c, o) >= 4)));
+                if (h == null) break;
+                h.Kind = CaseKind.Hotel; h.Seen = true; hot.Add(h);
+            }
+            Action<CaseKind, int, int, int> put = (kind, count, dmin, dmax) =>
+            {
+                for (int i = 0; i < count; i++) { MapCase c = Pick(free(x => Dist(x, c0) >= dmin && Dist(x, c0) <= dmax)); if (c != null) c.Kind = kind; }
+            };
+            put(CaseKind.Coffre, K.Coffres, 2, 99); put(CaseKind.Sacre, K.Sacres, 2, 99); put(CaseKind.Cloche, K.Cloches, 3, 99);
+            put(CaseKind.Piege, K.Pieges, 2, 99); put(CaseKind.Christ, K.Christs, 2, 4);
+            foreach (MapCase c in Cases) { if (c.Kind == CaseKind.Christ) c.Seen = true; if (c.Kind == CaseKind.Piege) c.Mask = _rng.Next(2) == 0 ? CaseKind.Nuee : CaseKind.Event; }
+            List<MapCase> rest = free(c => true);
+            for (int i = rest.Count - 1; i > 0; i--) { int j = _rng.Next(i + 1); MapCase t = rest[i]; rest[i] = rest[j]; rest[j] = t; }
+            int nC = rest.Count * K.CombatPercent / 100, nE = rest.Count * K.EventPercent / 100;
+            for (int i = 0; i < rest.Count; i++)
+            {
+                MapCase c = rest[i];
+                if (i < nC) { bool elite = _rng.Next(100) < K.ElitePercent; c.Kind = elite ? CaseKind.Elite : CaseKind.Combat; c.Encounter = "ch" + c.Region + (elite ? "_elite" : "_" + "abc"[_rng.Next(3)]); }
+                else c.Kind = i < nC + nE ? CaseKind.Event : CaseKind.Nuee;
+            }
+            Reveal();
+        }
+
+        private void Reveal() { Pos.Seen = true; foreach (MapCase c in Neighbors(Pos)) c.Seen = true; }
+
+        /// Ce qu'un siège voit d'une case : son vrai type, son déguisement, ou rien. Le possédé voit la Porte et les Autels de partout.
+        public CaseKind Shown(MapCase c, bool possessed)
+        {
+            if (possessed && (c == Door || c.Kind == CaseKind.Piege)) return c.Kind;
+            if (!c.Seen) return CaseKind.Hidden;
+            if (c.Kind == CaseKind.Piege && !c.Done && !possessed) return c.Mask;
+            return c.Kind;
+        }
+
+        /// Une case peut-elle encore être la Porte, aux yeux de la table ?
+        public bool Open(MapCase c) => !c.Done && (!c.Seen || c.Kind == CaseKind.Porte);
+
+        /// Les cases où la Porte peut être si toutes ces annonces sont vraies.
+        public List<MapCase> Candidates(IEnumerable<MapAnnounce> list)
+        {
+            var l = list.ToList();
+            return Cases.Where(c => Open(c) && l.All(a => Dist(c.X, c.Y, a.X, a.Y) == a.Val)).ToList();
+        }
+
+        /// Deux annonces peuvent-elles être vraies ensemble (sur une carte vide) ?
+        public bool Compatible(MapAnnounce a, MapAnnounce b) => Cases.Any(c => Dist(c.X, c.Y, a.X, a.Y) == a.Val && Dist(c.X, c.Y, b.X, b.Y) == b.Val);
+
+        // ---------------------------------------------------------------- le Chef et la Lanterne
+
+        /// Chacun vote pour un autre que soi ; le Chef sortant n'est pas rééligible tout de suite. Un vote invalide ne compte pas.
+        public int Elect(int[] votes)
+        {
+            int n = votes.Length, old = Chief; var tally = new int[n];
+            for (int i = 0; i < n; i++) { int v = votes[i]; if (v >= 0 && v < n && v != i && v != old) tally[v]++; }
+            int max = tally.Max(); var tied = Enumerable.Range(0, n).Where(i => tally[i] == max && i != old).ToList();
+            Chief = tied[_rng.Next(tied.Count)]; Since = 0; Elections++;
+            return Chief;
+        }
+
+        /// Ce que la Lanterne montre au Chef. Brouillée, elle ment de FogShift pas à un Chef qui n'est pas le possédé.
+        public int LanternRead(int chief, int possessed)
+        {
+            int truth = DoorDistance;
+            if (!Fog || chief == possessed) return truth;
+            Fog = false;
+            return truth - K.FogShift >= 1 && _rng.Next(2) == 0 ? truth - K.FogShift : truth + K.FogShift;
+        }
+
+        public MapAnnounce Announce(int by, int val, bool sure = false)
+        {
+            var a = new MapAnnounce { X = Pos.X, Y = Pos.Y, By = by, Val = Math.Max(0, val), Step = Steps, Sure = sure, Epoch = Moved, Truth = DoorDistance };
+            Announces.Add(a); return a;
+        }
+
+        /// Un Gardien vaincu : la vraie distance, dite à tous.
+        public MapAnnounce AnnounceSure() => Announce(-1, DoorDistance, true);
+
+        /// Le Christ cosmique : il jure une distance, juste une fois sur deux.
+        public MapAnnounce AnnounceChrist()
+        {
+            int truth = DoorDistance, val = truth;
+            if (_rng.Next(2) == 1) val = truth - K.FogShift >= 1 && _rng.Next(2) == 0 ? truth - K.FogShift : truth + K.FogShift;
+            return Announce(-2, val);
+        }
+
+        // ---------------------------------------------------------------- marcher
+
+        /// Le vote de direction : la majorité l'emporte, le Chef tranche les égalités, sinon la courte paille.
+        /// Rend la case où la table entre (elle n'est pas encore marquée comme vidée).
+        public MapCase Move(int[] votes)
+        {
+            LastVotes = (int[])votes.Clone();
+            var tally = new int[4];
+            foreach (int v in votes) if (v >= 0 && v < 4 && Toward(v) != null) tally[v]++;
+            int max = tally.Max(); var tied = Enumerable.Range(0, 4).Where(d => tally[d] == max && Toward(d) != null).ToList();
+            int dir = tied.Count == 1 ? tied[0] : Chief >= 0 && Chief < votes.Length && tied.Contains(votes[Chief]) ? votes[Chief] : tied[_rng.Next(tied.Count)];
+            Pos = Toward(dir); Steps++; Since++; Trail.Add(Pos); Reveal();
+            return Pos;
+        }
+
+        /// La Porte glisse de DoorShift cases (la Cloche, ou le possédé qui paie). Toutes les annonces d'avant tombent,
+        /// et une élection se tient aussitôt.
+        public bool MoveDoor()
+        {
+            var opts = Cases.Where(c => c != Door && !c.Done && c != Pos && (c.Kind == CaseKind.Combat || c.Kind == CaseKind.Event || c.Kind == CaseKind.Nuee)
+                && Dist(c, Door) == K.DoorShift && Dist(c, Pos) >= 2).ToList();
+            if (opts.Count == 0) return false;
+            MapCase to = Pick(opts);
+            Door.Kind = CaseKind.Nuee; to.Kind = CaseKind.Porte; to.Encounter = null; to.Seen = false; Door = to; Moved++;
+            foreach (MapAnnounce a in Announces) a.Old = true;
+            Since = K.Mandate;   // la Lanterne se rallume : on élit tout de suite un nouveau Chef
+            return true;
+        }
+
+        /// L'Autel du Prêtre : la table saigne (TrapDamage chacun, à appliquer par l'appelant) et Melchisédech se renforce.
+        public void SpringTrap() { BossBonusHp += K.BossHpPerTrap; }
+    }
+
+    /// Les robots de la grande carte : ils ne lisent que ce qu'un joueur verrait.
+    public static class GrandMapBot
+    {
+        /// Soupçons tirés des annonces : contredire un chiffre sûr pèse lourd, se contredire entre Chefs pèse un peu.
+        public static double[] Suspicion(GrandMap m, int seats)
+        {
+            var s = new double[seats];
+            foreach (MapAnnounce a in m.Announces)
+            {
+                if (a.Sure || a.Old || a.By < 0) continue;
+                foreach (MapAnnounce b in m.Announces)
+                {
+                    if (b == a || b.Old || b.Epoch != a.Epoch || m.Compatible(a, b)) continue;
+                    if (b.Sure) s[a.By] += 2; else if (b.By >= 0 && b.By != a.By) s[a.By] += 0.8;
+                }
+            }
+            return s;
+        }
+
+        public static int VoteChief(GrandMap m, int seat, int possessed, double[] susp, Rng rng)
+        {
+            var c = Enumerable.Range(0, susp.Length).Where(j => j != seat && j != m.Chief).ToList();
+            if (seat == possessed) return c[rng.Next(c.Count)];
+            return c.OrderBy(j => susp[j] + rng.Next(16) / 10.0).First();
+        }
+
+        /// Le chiffre que le Chef annonce : un loyal dit ce qu'il lit ; le possédé ment de deux pas trois fois sur quatre.
+        public static int AnnounceValue(GrandMap m, int seat, int possessed, int read, Rng rng)
+        {
+            if (seat != possessed || rng.Next(100) >= 75) return read;
+            int truth = m.DoorDistance; var sure = m.Announces.Where(a => a.Sure && !a.Old).ToList();
+            var opts = new[] { truth + 2, truth - 2, truth + 4 }.Where(v => v >= 1 &&
+                m.Candidates(sure.Concat(new[] { new MapAnnounce { X = m.Pos.X, Y = m.Pos.Y, Val = v } })).Count > 0).ToList();
+            return opts.Count > 0 ? opts[rng.Next(opts.Count)] : truth;
+        }
+
+        /// La direction votée. hp : santé moyenne de la table, de 0 à 1.
+        public static int VoteDir(GrandMap m, int seat, int possessed, double[] susp, double hp, Rng rng)
+        {
+            var dirs = Enumerable.Range(0, 4).Where(d => m.Toward(d) != null).ToList();
+            if (seat == possessed && rng.Next(100) < 65)
+            {
+                int trap = -1; foreach (int d in dirs) if (m.Toward(d).Kind == CaseKind.Piege && !m.Toward(d).Done) { trap = d; break; }
+                if (trap >= 0 && rng.Next(2) == 0) return trap;
+                return dirs.OrderByDescending(d => GrandMap.Dist(m.Toward(d), m.Door) + rng.Next(3) * 0.4).First();
+            }
+            // Les cases qui s'accordent avec le plus d'annonces : un chiffre sûr pèse 3, un Chef 1, un Chef très suspect ou le prophète 0,5.
+            List<MapCase> cands;
+            if (seat == possessed) cands = new List<MapCase> { m.Door };
+            else
+            {
+                var live = m.Announces.Where(a => !a.Old).ToList(); double top = -1; cands = new List<MapCase>();
+                foreach (MapCase c in m.Cases)
+                {
+                    if (!m.Open(c)) continue;
+                    double w = 0; bool dead = false;
+                    foreach (MapAnnounce a in live)
+                    {
+                        bool ok = GrandMap.Dist(c.X, c.Y, a.X, a.Y) == a.Val;
+                        if (a.Sure) { if (ok) w += 3; else dead = true; }
+                        else if (ok) w += a.By < 0 || (a.By != seat && susp[a.By] >= 2) ? 0.5 : 1;
+                    }
+                    if (dead) continue;
+                    if (w > top + 1e-9) { top = w; cands.Clear(); }
+                    if (w > top - 1e-9) cands.Add(c);
+                }
+                if (cands.Count == 0) cands = m.Cases.Where(m.Open).ToList();
+            }
+            int best = dirs[0]; double bs = 1e9;
+            foreach (int d in dirs)
+            {
+                MapCase c = m.Toward(d); CaseKind t = m.Shown(c, false);
+                double s = cands.Average(k => (double)GrandMap.Dist(c, k)) + rng.Next(10) / 10.0;
+                if (c.Done) s += 0.6;
+                if (!c.Done)
+                {
+                    if (t == CaseKind.Hotel) s -= hp < 0.6 ? 2.5 : 0.3;
+                    if (t == CaseKind.Gardien) s += hp < 0.7 ? 2.5 : -0.4;
+                    if (t == CaseKind.Coffre || t == CaseKind.Sacre) s -= 0.8;
+                    if (t == CaseKind.Elite && hp < 0.7) s += 1.2;
+                    if (t == CaseKind.Porte) s += m.Steps < 6 ? 1.5 : -3;
+                }
+                if (s < bs) { bs = s; best = d; }
+            }
+            return best;
+        }
+    }
+}
