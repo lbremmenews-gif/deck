@@ -244,6 +244,7 @@ namespace Deck.UI
         private bool _retry;
         private int _waitedFlying;
         private int _lastSlot = -1;
+        private static string HandSig(PlayerView pv) => pv == null ? "" : pv.hand.Count + "|" + string.Join(",", pv.hand.Select(c => c.cardId));
 
         private IEnumerator Perform(PlayerView v, F.FlowIntent fi)
         {
@@ -252,6 +253,7 @@ namespace Deck.UI
             string what = kind.ToString();
             string label = ""; bool clicked = false;
             int before = ViewVersion();
+            string handBefore = HandSig(View());
             switch (kind)
             {
                 case FK.PlayCard:
@@ -346,10 +348,11 @@ namespace Deck.UI
             }
             if (clicked)
             {
-                // le clic a-t-il porté ? l'hôte renvoie une vue neuve
+                // le clic a-t-il porté ? l'hôte renvoie une vue neuve, même après un refus : pour une carte, elle doit avoir quitté la main
+                bool Took() { if (ViewVersion() == before) return false; if (fi.Kind != FK.PlayCard) return true; return HandSig(View()) != handBefore; }
                 float until = Time.time + 3f;
-                while (ViewVersion() == before && Time.time < until) yield return null;
-                if (ViewVersion() != before) { Count(_clicked, label); Log("clic : " + label); yield break; }
+                while (!Took() && Time.time < until) yield return null;
+                if (Took()) { Count(_clicked, label); Log("clic : " + label); yield break; }
                 Screen.DebugCancelAim();
                 if (!_retry)
                 {
@@ -357,9 +360,9 @@ namespace Deck.UI
                     _retry = true;
                     yield return new WaitForSecondsRealtime(1.2f);
                     PlayerView again = View();
-                    if (again != null && again.hasFlow && again.flow != null && ViewVersion() == before) { yield return Perform(again, fi); _retry = false; yield break; }
+                    if (again != null && again.hasFlow && again.flow != null && !Took()) { yield return Perform(again, fi); _retry = false; yield break; }
                     _retry = false;
-                    if (ViewVersion() != before) { Count(_clicked, label); yield break; }
+                    if (Took()) { Count(_clicked, label); yield break; }
                 }
                 Log("clic sans effet : " + label + " (" + what + " a=" + fi.a + " b=" + fi.b + ")" + (label == "carte jouée" ? " ; main de " + Screen.DebugHandCount + " cartes, rang " + _lastSlot + ", survol " + Screen.DebugHoverSlot : "") + " ; le robot le fait");
                 Screen.DebugCancelAim();

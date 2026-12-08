@@ -342,6 +342,7 @@ namespace Deck.UI
                     yield return Shot("../fioles/unity_fioles_comptoir_achat.png");
                 }
                 else Debug.Log("[CLIC] (pas de fiole abordable au comptoir)");
+                yield return new WaitForSecondsRealtime(0.8f); // l'achat de la carte finit son geste avant Échap
                 yield return Key(UnityEngine.InputSystem.Key.Escape);
                 yield return new WaitForSecondsRealtime(0.3f);
                 Check(Screen.DebugHotelView == 0, "Échap au comptoir : retour à l'hôtel");
@@ -693,7 +694,7 @@ namespace Deck.UI
                 {
                     yield return Move(Screen.DebugHandPos(i) + new Vector2(0f, -100f));
                     yield return new WaitForSecondsRealtime(0.35f);
-                    if (Screen.DebugHoverSlot == i) hovered++; else missed.Add(i + "→" + Screen.DebugHoverSlot);
+                    if (Screen.DebugHoverSlot == i) hovered++; else missed.Add(i + "→" + Screen.DebugHoverSlot + " @" + Screen.DebugHandPos(i).ToString("0") + " vise " + Screen.DebugAimingCard);
                 }
                 yield return Move(new Vector2(960f, 300f));
                 yield return new WaitForSecondsRealtime(0.5f);
