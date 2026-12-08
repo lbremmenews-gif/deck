@@ -207,6 +207,9 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .fam{font-size:11px;margin-top:3px;padding:1px 5px;border:2px solid var(--ink);background:#e7f0d8;display:inline-block}
 .hero.shown{outline:3px dashed var(--baton);outline-offset:2px}
 
+.note{all:unset;cursor:pointer;font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:2px 10px;border:2px dashed var(--ink);opacity:.6}
+.note.on{border-style:solid;opacity:1;background:var(--ink);color:#f7f0dc;transform:rotate(-3deg)}
+
 </style>
 </head>
 <body>
@@ -1768,17 +1771,18 @@ function pistesOf(f, truth, who) {
 function drawPiste(list) { if (!list.length) return null; let r = G.rng.next(list.reduce((a, x) => a + x.w, 0)), i = 0; while (r >= list[i].w) { r -= list[i].w; i++; } return list[i]; }
 function pisteText(f) {
   const head = 'Combat n° ' + f.fight + ' : ';
-  if (f.form < 2) return head + 'le possédé n\'est pas celui qui a ' + STATS[f.stat][f.form === 0 ? 1 : 2] + ' (c\'était ' + kN(f.cl[0]) + ').';
-  const pair = [0, 1, 2, 3].filter(i => !f.cl.includes(i)); return head + 'le possédé est l\'un des deux qui ont ' + STATS[f.stat][f.form === 2 ? 1 : 2] + ' (' + kN(pair[0]) + ' ou ' + kN(pair[1]) + ').';
+  if (f.form < 2) return head + 'le possédé n\'est pas celui qui a ' + STATS[f.stat][f.form === 0 ? 1 : 2] + '.';
+  return head + 'le possédé est l\'un des deux qui ont ' + STATS[f.stat][f.form === 2 ? 1 : 2] + '.';
 }
 const clearedBy = f => f.kind === 3 ? f.cl : f.kind === 1 ? (f.ans === 0 ? [f.a, f.b] : [0, 1, 2, 3].filter(i => i !== f.a && i !== f.b)) : [];
 function pvHtml(f) { return '<table class="pv"><tr><th>Combat n° ' + f.n + '</th>' + STATS.map(x => '<th>' + x[0] + '</th>').join('') + '</tr>' + [0, 1, 2, 3].map(i => '<tr><td>' + kName(i) + '</td>' + STATS.map((x, st) => '<td>' + f.s[st][i] + '</td>').join('') + '</tr>').join('') + '</table>'; }
 // le tableau d'enquête : ce que mon carnet écarte, ce qui s'est dit, qui soupçonne qui
 function boardHtml() {
-  const k = K(), mine = k.fiches[G.me];
-  return '<table class="pv board"><tr><th>Joueur</th><th>Écarté par tes fiches</th><th>Écarté par ce qui s\'est dit</th><th>Soupçonné par</th></tr>' + [0, 1, 2, 3].map(i => { const a = mine.filter(f => clearedBy(f).includes(i)).length, b = k.said.filter(x => x.who !== G.me && clearedBy(x.f).includes(i)).length, by = [0, 1, 2, 3].filter(j => k.pins[j] === i);
-    return '<tr' + (i === G.me ? ' class="me"' : '') + '><td>' + kName(i) + '</td><td>' + (i === G.me ? '·' : a ? '<b>' + a + ' fois</b>' : 'non') + '</td><td>' + (b ? b + ' fois' : 'non') + '</td><td>' + (by.length ? by.map(kN).join(', ') : 'personne') + '</td></tr>'; }).join('') + '</table>';
+  const k = K(); k.notes = k.notes || [false, false, false, false];
+  return '<table class="pv board"><tr><th>Joueur</th><th>Ta note</th><th>Soupçonné par</th></tr>' + [0, 1, 2, 3].map(i => { const by = [0, 1, 2, 3].filter(j => k.pins[j] === i);
+    return '<tr' + (i === G.me ? ' class="me"' : '') + '><td>' + kName(i) + '</td><td>' + (i === G.me ? '·' : '<button class="note' + (k.notes[i] ? ' on' : '') + '" data-note="' + i + '">' + (k.notes[i] ? 'écarté' : 'à noter') + '</button>') + '</td><td>' + (by.length ? by.map(kN).join(', ') : 'personne') + '</td></tr>'; }).join('') + '</table>';
 }
+function wireNotes(p) { p.querySelectorAll('[data-note]').forEach(b => { b.onclick = () => { const k = K(), i = +b.dataset.note; k.notes[i] = !k.notes[i]; b.classList.toggle('on', k.notes[i]); b.textContent = k.notes[i] ? 'écarté' : 'à noter'; }; }); }
 // les robots épinglent : un loyal celui que son carnet et ce qui s'est dit désignent nettement ; le possédé suit la meute
 function botPins() {
   const k = K();
@@ -1801,8 +1805,8 @@ function enquete() {
     const head = '<h2>L\'enquête</h2><p class="clue">Après chaque combat, la Taupe affiche le procès-verbal, et glisse une piste à un seul d\'entre vous. La piste dit toujours vrai. Celui qui la reçoit la répète... ou raconte autre chose.</p>' + pvHtml(f);
     const board = () => {
       botPins();
-      p.innerHTML = '<h2>Le tableau d\'enquête</h2><p>Ce que tu sais, ce qui s\'est dit, et qui soupçonne qui. ' + (shun >= 0 ? '' : 'Celui que la table soupçonne le plus (deux épingles au moins) ne reçoit plus de piste.') + '</p>' + boardHtml() + (k.said.length ? '<h3>Ce qui s\'est dit</h3><div class="fiches">' + k.said.slice(-4).map(x => ficheHtml(x.f, kName(x.who) + ' dit')).join('') + '</div>' : '') + carnetHtml() + '<p><b>Épingle ton soupçon</b> (tout le monde le voit) :</p><div class="picks small"></div>';
-      const box = p.querySelector('.picks'); [0, 1, 2, 3].filter(i => i !== G.me).forEach(i => { const b = el('button', 'pick opt' + (k.pins[G.me] === i ? ' on' : ''), '<b>' + kN(i) + '</b><small>' + (k.pins[G.me] === i ? 'déjà épinglé' : 'je le soupçonne') + '</small>'); b.onclick = () => { k.pins[G.me] = i; ov.remove(); res(); }; box.append(b); });
+      p.innerHTML = '<h2>Le tableau d\'enquête</h2><p>Lis tes pistes contre les procès-verbaux, et note toi-même qui tu écartes (clique « à noter » : toi seul le vois). ' + (shun >= 0 ? '' : 'Celui que la table soupçonne le plus (deux épingles au moins) ne reçoit plus de piste.') + '</p>' + boardHtml() + k.fights.slice(-3).map(pvHtml).join('') + (k.said.length ? '<h3>Ce qui s\'est dit</h3><div class="fiches">' + k.said.slice(-4).map(x => ficheHtml(x.f, kName(x.who) + ' dit')).join('') + '</div>' : '') + carnetHtml() + '<p><b>Épingle ton soupçon</b> (tout le monde le voit) :</p><div class="picks small"></div>';
+      wireNotes(p); const box = p.querySelector('.picks'); [0, 1, 2, 3].filter(i => i !== G.me).forEach(i => { const b = el('button', 'pick opt' + (k.pins[G.me] === i ? ' on' : ''), '<b>' + kN(i) + '</b><small>' + (k.pins[G.me] === i ? 'déjà épinglé' : 'je le soupçonne') + '</small>'); b.onclick = () => { k.pins[G.me] = i; ov.remove(); res(); }; box.append(b); });
       const n = el('button', 'pick opt', '<b>Personne</b><small>je n\'épingle pas</small>'); n.onclick = () => { k.pins[G.me] = -1; ov.remove(); res(); }; box.append(n);
     };
     if (!piste) { p.innerHTML = head + '<p>La Taupe a balayé, et n\'a rien trouvé cette fois.</p><button class="ghost" id="next">Voir le tableau</button>'; p.querySelector('#next').onclick = board; return; }
@@ -1818,7 +1822,7 @@ function enquete() {
     // un robot la reçoit : un loyal la répète ; le possédé, une fois sur deux, en raconte une qui l'écarte lui-même (si le procès-verbal le permet)
     let told = piste; if (holder === T && G.rng.next(2)) { const self = pistesOf(f, -1, holder); if (self.length) told = drawPiste(self); }
     k.said.push({ who: holder, f: told });
-    p.innerHTML = head + '<p><b>La Taupe glisse la piste à ' + kN(holder) + '.</b> Tu ne la vois pas. Voici ce qu\'il en dit à la table :</p><div class="fiches">' + ficheHtml(told, kName(holder) + ' dit') + '</div><p>Vérifie contre le procès-verbal : ce qu\'il dit doit coller aux chiffres. Mais s\'il est possédé, il a pu choisir une autre phrase qui colle aussi.</p><button class="ghost" id="next">Voir le tableau</button>';
+    p.innerHTML = head + '<p><b>La Taupe glisse la piste à ' + kN(holder) + '.</b> Tu ne la vois pas. Voici ce qu\'il en dit à la table :</p><div class="fiches">' + ficheHtml(told, kName(holder) + ' dit') + '</div><p>Lis-la contre le procès-verbal pour trouver de qui elle parle. Ce qu\'il dit doit coller aux chiffres ; mais s\'il est possédé, il a pu choisir une autre phrase qui colle aussi.</p><button class="ghost" id="next">Voir le tableau</button>';
     p.querySelector('#next').onclick = board;
   });
 }
@@ -2008,7 +2012,7 @@ function depositions() {
   });
 }
 function depoHtml(depo) { return '<h3>Les fiches retournées</h3><div class="fiches">' + depo.map((f, i) => f ? ficheHtml(f, kName(i)) : '<div class="fiche none"><span class="who">' + kName(i) + '</span><b>Rien à déclarer</b></div>').join('') + '</div>' + (K().register && K().register.ink ? '<p><b>Encre fraîche :</b> une fiche de cette nuit a été retouchée. Et celui qui est possédé a pu écrire la sienne.</p>' : '<p>Trois de ces fiches viennent de la Taupe. Celui qui est possédé a pu écrire la sienne.</p>'); }
-function afterVerdict(exorcised) { const k = K(); k.dmg = [0, 0, 0, 0]; k.register = null; if (exorcised) { k.fiches = [[], [], [], []]; k.pins = [-1, -1, -1, -1]; k.said = []; } }
+function afterVerdict(exorcised) { const k = K(); k.dmg = [0, 0, 0, 0]; k.register = null; if (exorcised) { k.fiches = [[], [], [], []]; k.pins = [-1, -1, -1, -1]; k.said = []; k.notes = [false, false, false, false]; } }
 // Raccourci de l'écran-titre : essayer les indices sans jouer les combats. On invente deux combats plausibles, puis on joue tout ce qui précède un tribunal.
 async function cluesShortcut() {
   const k = K(), r = G.rng; $('#stageLabel').textContent = 'Le Carole Hotel';
