@@ -13,6 +13,8 @@ namespace Deck.AuthorityCheck
             int games = args.Length > 0 ? int.Parse(args[0]) : 20;
             // « indices » en deuxième argument : les épreuves, la Veillée et les dépositions sont jouées aussi (ce que fera le jeu quand leurs écrans seront là).
             if (args.Length > 1 && args[1] == "indices") ArcanaAuthority.CluesEnabled = true;
+            // « conseil » : le Conseil d'après gardien est joué aussi (dans le jeu, il attend encore son écran).
+            if (args.Contains("conseil")) ArcanaAuthority.CouncilScreens = true;
             // « taille » en dernier argument : mesure ce que pèse une vue envoyée à un invité (JSON compressé, comme NetCodec côté Unity).
             bool sizes = args.Length > 0 && args[args.Length - 1] == "taille";
             // « chahut » : entre deux gestes des robots, un joueur envoie n'importe quoi (mauvais moment, mauvaise cible, valeurs absurdes),
@@ -26,7 +28,7 @@ namespace Deck.AuthorityCheck
             var lastTaken = new System.Collections.Generic.List<string>();
             long sizeSum = 0; int sizeN = 0, sizeMax = 0, rawMax = 0; string sizeWhere = "";
             var jsonOpt = new System.Text.Json.JsonSerializerOptions { IncludeFields = true };
-            int table = 0, finals = 0, spoken = 0, thrills = 0;
+            int table = 0, finals = 0, spoken = 0, thrills = 0, councils = 0;
             for (int g = 0; g < games; g++)
             {
                 bool full = g % 2 == 0;
@@ -35,11 +37,14 @@ namespace Deck.AuthorityCheck
                 if (rowdy) classes = Enumerable.Range(0, 4).Select(i => classes[(i + g / 2) % 4]).ToArray();
                 var auth = ArcanaAuthority.NewGame((ulong)(g + 1), classes, null, full);
                 auth.Start();
-                int steps = 0; bool sawFinal = false;
+                int steps = 0; bool sawFinal = false, wasCouncil = false;
                 while (true)
                 {
                     PlayerView v0 = auth.ViewFor(0);
                     if (v0.over) break;
+                    bool inCouncil = auth.Game.Phase == Deck.Rules.Flow.FlowPhase.Council;
+                    if (inCouncil && !wasCouncil) councils++;
+                    wasCouncil = inCouncil;
                     bool moved = false;
                     foreach (int p in auth.Players)
                     {
@@ -109,6 +114,7 @@ namespace Deck.AuthorityCheck
                 foreach (var kv in faults.OrderByDescending(k => k.Value).Take(30)) Console.WriteLine("  " + kv.Value + " × " + kv.Key);
                 if (faults.Count > 0) return Fail("des demandes absurdes font lever une erreur dans les règles (l'état de la partie peut en rester abîmé)");
             }
+            if (ArcanaAuthority.CouncilScreens) Console.WriteLine("Conseils tenus : " + councils + ".");
             Console.WriteLine("OK : " + games + " parties jouées par l'hôte Unity. La table gagne " + table + ", combat final atteint " + finals + ". Répliques du Lecteur : " + spoken + ", moments de ressenti : " + thrills + ".");
             return 0;
         }
@@ -121,7 +127,7 @@ namespace Deck.AuthorityCheck
         {
             var i = new PlayerIntent { playerId = r.Next(20) == 0 ? r.Next(-1, players + 2) : r.Next(players), kind = r.Next(4) == 0 ? r.Next(-1, 12) : 10 };
             bool tame = r.Next(3) > 0;   // deux fois sur trois, des petites valeurs : celles qui passent les premiers contrôles
-            i.a = i.kind == 10 ? r.Next(-1, 31) : tame ? r.Next(-1, 6) : Odd[r.Next(Odd.Length)];
+            i.a = i.kind == 10 ? r.Next(-1, 34) : tame ? r.Next(-1, 6) : Odd[r.Next(Odd.Length)];
             i.b = tame ? r.Next(-1, 8) : Odd[r.Next(Odd.Length)];
             i.c = tame ? r.Next(-1, 8) : Odd[r.Next(Odd.Length)];
             i.d = tame ? r.Next(-1, 8) : Odd[r.Next(Odd.Length)];
