@@ -387,6 +387,7 @@ namespace Deck.UI
             // Trop d'événements d'un coup (retour sur un siège après une longue absence) : on affiche l'état sans rejouer tout l'historique.
             // (Le seuil était de 8 : en partie avec trois robots, presque chaque lot le dépassait et plus rien n'était animé.)
             bool backlog = newLines != null && newLines.Count(l => l.kind == "CardPlayed") > BacklogCards;
+            if (LogBatches && newLines != null && newLines.Count > 0) Debug.Log("[LOT] " + newLines.Count + " lignes, " + newLines.Count(l => l.kind == "CardPlayed") + " cartes jouées, " + newLines.Count(l => l.kind == "Damaged") + " dégâts, animé " + animate + (backlog ? " (trop d'un coup : rien n'est rejoué)" : ""));
             if (backlog) animate = false;
             bool seatChanged = _v == null || view == null || _v.playerId != view.playerId;
             _v = view;
@@ -1672,6 +1673,10 @@ namespace Deck.UI
         public float AnimBusy => Mathf.Max(0f, Mathf.Max(_animEnd, Mathf.Max(_lastHitAt, _strikesUntil)) - Now);
         /// <summary>Tests : cartes d'un autre héros dont l'action a été lancée à l'écran ; suites de coups d'anges lancées.</summary>
         public int DebugAllyActs, DebugAngelActs;
+        /// <summary>Tests : heure (non ralentie) où ma dernière carte a fait son action à l'écran.</summary>
+        public float DebugMyActAt = -10f;
+        /// <summary>Tests : chaque lot reçu par l'écran de combat est écrit dans le journal (taille, cartes jouées, animé ou non).</summary>
+        public static bool LogBatches;
 
         private void Animate(IReadOnlyList<EventLine> lines)
         {
@@ -1698,7 +1703,7 @@ namespace Deck.UI
                         if (mine) _myCardNext = start + 0.3f;
                         int ak = ActKindAt(lines, li);
                         bool bless = ak != 0 && BlessesAlly(lines, li, src);
-                        At(start, () => { StartAttack(src, Now); Act(src, ak); if (bless) ShowClassVfx(src, true); if (!mine) DebugAllyActs++; }); // l'encre de classe ne part plus quand on frappe ; seules les bénédictions du Hibou gardent leurs rayons
+                        At(start, () => { StartAttack(src, Now); Act(src, ak); if (bless) ShowClassVfx(src, true); if (!mine) DebugAllyActs++; else DebugMyActAt = Time.unscaledTime; }); // l'encre de classe ne part plus quand on frappe ; seules les bénédictions du Hibou gardent leurs rayons
                         hit = start + hitDelay;
                         cursor = mine ? Mathf.Max(cursor, start + 0.3f) : start + (src == lastHero ? 0.45f : 0.7f);
                         ResetHeroHits(hit);

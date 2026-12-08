@@ -218,8 +218,8 @@ namespace Deck.UI
             TextMeshProUGUI t = Txt(strip, text, italic ? 24 : 21, UiKit.Ink, false, TextAlignmentOptions.Center);
             if (italic) t.fontStyle = FontStyles.Italic;
             t.textWrappingMode = TextWrappingModes.Normal;
-            // Marges de 40 px : le texte revient à la ligne et la bandelette grandit en hauteur.
-            float tw = sw - 80f, th = t.GetPreferredValues(text, tw, 0f).y;
+            // Marges de 70 px (les bords déchirés du papier mangent 30 px) : le texte revient à la ligne et la bandelette grandit en hauteur.
+            float tw = sw - 140f, th = t.GetPreferredValues(text, tw, 0f).y;
             float sh = Mathf.Max(italic ? 86f : 100f, th + 40f);
             strip.sizeDelta = new Vector2(sw, sh);
             if (!italic) strip.anchoredPosition = new Vector2(960, -(y + sh * 0.5f - 50f));

@@ -228,7 +228,7 @@ namespace Deck.UI
             CouncilMarks(f, c, me, true);
             CouncilLines(c);
             string mine = c.myVote < 0 ? "Qui commande ? Clique sur la carte d'un autre joueur." : "Tu votes pour " + ClueName(f, c.myVote, me) + ". Tu peux encore changer.";
-            WaitLine(_phase, mine + CouncilCount(f, c), 838f, 1030f, 1000f);
+            WaitLine(_phase, mine + CouncilCount(f, c), 838f, 1000f, 1400f);
         }
 
         // ------------------------------------------------------------------ 2 : les Atouts
@@ -282,7 +282,7 @@ namespace Deck.UI
             CouncilLines(c);
             string name = cur >= 0 && cur < c.atouts.Count ? c.atouts[cur].name : "cet Atout";
             string mine = c.myVote < 0 ? "À qui donner « " + name + " » ? Clique sur la carte d'un autre joueur." : "Tu le donnes à " + ClueName(f, c.myVote, me) + ". Tu peux encore changer.";
-            WaitLine(_phase, mine + CouncilCount(f, c), 838f, 1030f, 1000f);
+            WaitLine(_phase, mine + CouncilCount(f, c), 838f, 1000f, 1400f);
         }
 
         // ------------------------------------------------------------------ 3 : la Réquisition
@@ -476,7 +476,7 @@ namespace Deck.UI
             CouncilMarks(f, c, me, false);
             string mine = c.myVote == -2 ? "Qui surveiller ? Pose ton épingle sur une carte, ou sur personne."
                 : (c.myVote == -1 ? "Tu n'épingles personne." : "Tu épingles " + ClueName(f, c.myVote, me) + ".") + " Tu peux encore changer.";
-            WaitLine(_phase, mine + CouncilCount(f, c), 838f, 1030f, 1000f);
+            WaitLine(_phase, mine + CouncilCount(f, c), 838f, 1000f, 1400f);
         }
     }
 }

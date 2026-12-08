@@ -786,10 +786,10 @@ namespace Deck.UI
                     int a = n / 2 - 1;
                     Vector2 pa = Screen.DebugHandPos(a), pb = Screen.DebugHandPos(a + 1);
                     yield return Move(new Vector2(pa.x, 1040f)); yield return new WaitForSecondsRealtime(0.35f);
-                    bool sa = Screen.DebugHoverSlot == a;
+                    int ha = Screen.DebugHoverSlot; bool sa = ha == a;
                     yield return Move(new Vector2(pb.x, 1040f)); yield return new WaitForSecondsRealtime(0.35f);
-                    bool sb = Screen.DebugHoverSlot == a + 1;
-                    Check(sa && sb, "main de " + n + " cartes : le survol passe d'une carte du milieu à sa voisine");
+                    int hb = Screen.DebugHoverSlot; bool sb = hb == a + 1;
+                    Check(sa && sb, "main de " + n + " cartes : le survol passe d'une carte du milieu à sa voisine" + (sa && sb ? "" : " (survol " + ha + " puis " + hb + ", attendu " + a + " puis " + (a + 1) + ", x " + pa.x.ToString("0") + " → " + pb.x.ToString("0") + ", cartes " + Screen.DebugHandCount + ", visée " + Screen.DebugAimingCard + ")"));
                     yield return Move(new Vector2(960f, 300f));
                     yield return new WaitForSecondsRealtime(0.3f);
                 }
@@ -907,24 +907,25 @@ namespace Deck.UI
                     Check(hand, "la Main de Dieu au combat, seule, plus grande (pose « " + Screen.DebugHandPose + " »)");
                     yield return Shot(LotODir + "unity_main_de_dieu.png");
                 }
-                if (hand && !pouce && _c.AdvanceUntil(me, v => HandFoe(v) && !v.endedTurn && v.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId) && f.finger == 0 && f.counter > 1), 3000))
+                if (hand && !pouce && _c.AdvanceUntil(me, v => HandFoe(v) && !v.endedTurn, 3000))
                 {
-                    // le Pouce va jouer : je finis mon tour, les autres aussi, et le nom du doigt s'écrit sur la Main juste avant son coup
-                    Settle(); yield return new WaitForSecondsRealtime(1.2f);
-                    Screen.DebugFingerWord = "";
-                    yield return Click(new Vector2(1715f, 885f)); // le vrai bouton « Fin du tour »
-                    yield return new WaitForSecondsRealtime(0.3f);
-                    _c.StepOthers(me);
-                    float tw = Time.realtimeSinceStartup;
-                    while (Screen.DebugFingerWord != "LE POUCE" && Time.realtimeSinceStartup - tw < 25f) yield return null;
-                    Debug.Log("[CLIC] mot du doigt : « " + Screen.DebugFingerWord + " » après " + (Time.realtimeSinceStartup - tw).ToString("0.0") + " s ; mon tour fini " + View(me).endedTurn + ", phase " + View(me).phase);
-                    pouce = Screen.DebugFingerWord == "LE POUCE";
-                    if (pouce)
+                    // Le nom du doigt s'écrit sur la Main juste avant son coup. AdvanceUntil fait défiler les tours sans écran : on joue ici
+                    // quelques tours au vrai bouton « Fin du tour », jusqu'à voir passer le Pouce, et on capture à l'instant où son nom s'écrit.
+                    for (int round = 0; round < 7 && !pouce; round++)
                     {
-                        while (Screen.DebugNow < Screen.DebugFingerWordAt + 0.25f && Time.realtimeSinceStartup - tw < 30f) yield return null;
+                        if (!HandFoe(View(me))) break;
+                        Settle(); yield return new WaitForSecondsRealtime(0.8f);
+                        Screen.DebugFingerWord = "";
+                        if (View(me).endedTurn) _c.StepOthers(me);
+                        else { yield return Click(new Vector2(1715f, 885f)); yield return new WaitForSecondsRealtime(0.3f); if (!View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn)); _c.StepOthers(me); }
+                        float tw = Time.realtimeSinceStartup;
+                        while (Screen.DebugFingerWord == "" && Time.realtimeSinceStartup - tw < 8f) yield return null;
+                        if (Screen.DebugFingerWord != "LE POUCE") { Debug.Log("[CLIC] tour de la Main : « " + Screen.DebugFingerWord + " »"); yield return new WaitForSecondsRealtime(2f); continue; }
+                        while (Screen.DebugNow < Screen.DebugFingerWordAt + 0.3f && Time.realtimeSinceStartup - tw < 12f) yield return null;
+                        pouce = true;
                         yield return Shot(LotODir + "unity_main_pouce.png");
                     }
-                    Debug.Log("[CLIC] " + (pouce ? "vu" : "PAS VU (à tracer)") + " : le nom du doigt « LE POUCE » sur la carte de la Main");
+                    if (!pouce) Debug.Log("[CLIC] (pas de Pouce en 7 tours avec cette graine)");
                 }
                 if (hand && !index && _c.AdvanceUntil(me, v => HandFoe(v) && v.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId) && f.finger == 1 && f.counter > 1), 3000))
                 {
@@ -980,6 +981,7 @@ namespace Deck.UI
                 }
             }
             Debug.Log("[CLIC] lot O : cases " + cases + ", assaut " + assault + ", familier " + familiar + ", coffre " + chest + ", chemin " + map + ", Main " + hand + ", index " + index + ", enfermé " + jail + ", poing " + poing);
+            Check(pouce, "le nom du doigt « LE POUCE » s'écrit sur la carte de la Main quand elle frappe");
             // lot P : un vrai Assaut général et une mort d'ange en jouant, une carte « en Ombre », le procès-verbal à colonnes
             bool realAssault = false, death = false, shadowShot = false, pvCols = false;
             _deathP = false;
@@ -1087,7 +1089,7 @@ namespace Deck.UI
 
                 // 0. le Bilan
                 yield return new WaitForSecondsRealtime(1.0f);
-                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return Move(new Vector2(960f, 330f)); yield return new WaitForSecondsRealtime(1.0f); // l'étape finit d'apparaître
                 Check(Screen.DebugCouncilScreen == "conseil:0", "le Conseil s'ouvre sur le Bilan");
                 Check(View(me).flow.council.rows.Count == View(me).flow.playerCount && View(me).flow.council.titles.Count == 3, "le Bilan : une ligne par joueur, trois titres");
                 yield return Shot("../conseil/unity_bilan.png");
@@ -1109,7 +1111,7 @@ namespace Deck.UI
                 }
                 _c.SelectSeat(me);
                 yield return new WaitForSecondsRealtime(0.5f);
-                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return Move(new Vector2(960f, 330f)); yield return new WaitForSecondsRealtime(1.0f); // l'étape finit d'apparaître
                 yield return Shot("../conseil/unity_chef.png");
                 if (keys.Count > 0) { yield return Click(Screen.DebugVoteCards[keys[0]]); yield return new WaitForSecondsRealtime(0.5f); }
                 Check(!at(View(me), 1) && View(me).flow.chief >= 0, "mon vote posé : un Chef est élu");
@@ -1132,7 +1134,7 @@ namespace Deck.UI
                     }
                     _c.SelectSeat(me);
                     yield return new WaitForSecondsRealtime(0.5f);
-                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                    Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return Move(new Vector2(960f, 330f)); yield return new WaitForSecondsRealtime(1.0f); // l'étape finit d'apparaître
                     if (rounds == 1) yield return Shot("../conseil/unity_atout.png");
                     var k2 = Screen.DebugVoteCards.Keys.ToList();
                     if (k2.Count == 0) { Check(false, "Atouts : une carte à cliquer pour voter"); break; }
@@ -1145,7 +1147,7 @@ namespace Deck.UI
                 if (at(View(me), 3))
                 {
                     yield return new WaitForSecondsRealtime(0.6f);
-                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                    Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return Move(new Vector2(960f, 330f)); yield return new WaitForSecondsRealtime(1.0f); // l'étape finit d'apparaître
                     Check(Screen.DebugCouncilScreen == "conseil:3" && View(me).flow.council.decks.Count == View(me).flow.playerCount, "étape 4 : la Réquisition, tous les decks ouverts");
                     if (View(me).flow.council.iAct)
                     {
@@ -1158,6 +1160,7 @@ namespace Deck.UI
                             bool byMouse = Screen.DebugReqFrom >= 0;
                             if (!byMouse) { string[] q = spot.Split(':'); Screen.DebugReqPick(int.Parse(q[1]), int.Parse(q[2])); yield return new WaitForSecondsRealtime(0.3f); }
                             Check(byMouse, "clic sur une carte d'un deck : le Chef la tient");
+                            yield return Move(new Vector2(960f, 210f)); yield return new WaitForSecondsRealtime(0.8f);
                             yield return Shot("../conseil/unity_requisition.png");
                             var pour = Screen.DebugCouncilSpots.Where(kv => kv.Key.StartsWith("pour:")).Select(kv => kv.Value).ToList();
                             Check(pour.Count > 0, "le Chef voit à qui il peut la donner");
@@ -1167,6 +1170,7 @@ namespace Deck.UI
                     }
                     else
                     {
+                        yield return Move(new Vector2(960f, 210f)); yield return new WaitForSecondsRealtime(0.8f);
                         yield return Shot("../conseil/unity_requisition.png");
                         _c.AdvanceUntil(me, v => !at(v, 3));
                     }
@@ -1181,12 +1185,13 @@ namespace Deck.UI
                     foreach (int p in others) _c.Authority.Submit(vote(p, others.First(o => o != p)));
                     _c.SelectSeat(me);
                     yield return new WaitForSecondsRealtime(0.5f);
-                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                    Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return Move(new Vector2(960f, 330f)); yield return new WaitForSecondsRealtime(1.0f); // l'étape finit d'apparaître
                     yield return Shot("../conseil/unity_soupcon.png");
                     yield return Click(Screen.DebugBlankSlot);
                     yield return new WaitForSecondsRealtime(0.8f);
                     Check(!(View(me).hasFlow && View(me).flow.phase == 9), "ma fiche blanche glissée : le Conseil se lève");
                     if (others.Count >= 3) Check(View(me).flow.watched == others[0], "le plus épinglé passe sous surveillance");
+                    yield return new WaitForSecondsRealtime(1.0f);
                     yield return Shot("../conseil/unity_compte_rendu.png");
                     Screen.DebugDismissNotice();
                 }
@@ -1197,7 +1202,7 @@ namespace Deck.UI
                 if (View(me).flow.watched >= 0 && _c.AdvanceUntil(me, v => v.hasFlow && !v.over && v.phase == "Combat" && v.flow.combat.heroes.Any(h => h.open && h.openHand.Count > 0)))
                 {
                     yield return new WaitForSecondsRealtime(1.5f);
-                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                    Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return Move(new Vector2(960f, 330f)); yield return new WaitForSecondsRealtime(1.0f); // l'étape finit d'apparaître
                     Check(Screen.DebugOpenHands > 0, "en combat, la main du joueur sous surveillance est montrée à la table");
                     yield return Shot("../conseil/unity_main_a_decouvert.png");
                 }
