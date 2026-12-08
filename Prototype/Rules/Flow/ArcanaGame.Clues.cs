@@ -529,7 +529,7 @@ namespace Deck.Rules.Flow
             Notice("Le registre de la Taupe", _register.lines);
             // les miettes se comptent nuit par nuit ; les fiches, elles, s'accumulent jusqu'au tribunal et servent ensuite aux votes du chemin
             bool forced = _forceTribunal; _forceTribunal = false;
-            if (forced || TribunalDue()) StartTribunal();
+            if (forced || TribunalNow()) StartTribunal();
             else { ResetLedger(); AfterHotel(); }
         }
 

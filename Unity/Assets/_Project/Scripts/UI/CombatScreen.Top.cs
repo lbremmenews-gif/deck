@@ -41,6 +41,7 @@ namespace Deck.UI
             // La Dîme : un œil, une petite jauge et le nombre.
             Image dime = Img(_banner, "dime_fond", "Fond de la Dîme");
             Place(dime.rectTransform, 501, 32, 290, 52);
+            TipOnWord(dime.rectTransform, "dime");
             Image eye = Img(_banner, "picto_oeil", "Œil de la Dîme");
             Place(eye.rectTransform, 392, 32, 34, 34);
             _corrTrack = UiKit.Rect("Jauge de la Dîme", _banner);

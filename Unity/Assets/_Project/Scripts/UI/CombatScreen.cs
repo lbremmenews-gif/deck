@@ -564,6 +564,7 @@ namespace Deck.UI
             public float feet;
             public float liftUntil = -10f;
             public float actStart = -10f, recoilStart = -10f;
+            public float squashStart = -10f, liftStart = -10f, recoilAmp = 10f;
             public int actKind; // 0 attaque, 1 parade, 2 pouvoir
             public Vector2 actOff;
             public float actScale = 1f, halo;
@@ -754,6 +755,7 @@ namespace Deck.UI
             {
                 Image shield = Img(uw.root, "ecu_armure", "Armure");
                 uw.blockRt = shield.rectTransform;
+                TipOnWord(uw.blockRt, "armure");
                 Local(uw.blockRt, -barW * 0.5f - 4f, barY - 2f, 34f, 42f);
                 uw.blockT = Txt(uw.blockRt, "", 19, UiKit.Cream, true);
                 UiKit.Stretch(uw.blockT.rectTransform);
@@ -950,14 +952,14 @@ namespace Deck.UI
 
         private CardW NewCard(CardView cv)
         {
-            RectTransform root = BuildFace(_hand, "Carte " + cv.name, cv.cardClass, cv.cardType, cv.picto, cv.name, cv.text, cv.cost, out Image frame, out Image glow, out TextMeshProUGUI cost, cv.cardId);
+            RectTransform root = BuildFace(_hand, "Carte " + cv.name, cv.cardClass, cv.cardType, cv.picto, cv.name, cv.text, cv.cost, out Image frame, out Image glow, out TextMeshProUGUI cost, cv.cardId, FlowCard(cv.instanceId));
             var c = new CardW { data = cv, root = root, frame = frame, glow = glow, cost = cost, scale = HandCardW / FaceW };
             return c;
         }
 
         /// <summary>Une carte à jouer composée : cadre de sa classe, coût, titre, picto, type et texte (dans le repère 384 × 600 du cadre).</summary>
         private RectTransform BuildFace(Transform parent, string name, string cls, string type, string picto, string title, string text, int cost,
-                                        out Image frame, out Image glow, out TextMeshProUGUI costT, string artId = null)
+                                        out Image frame, out Image glow, out TextMeshProUGUI costT, string artId = null, Deck.Rules.Flow.CardV meta = null)
         {
             RectTransform root = UiKit.Rect(name, parent);
             root.anchorMin = root.anchorMax = new Vector2(0f, 1f);
@@ -1000,13 +1002,64 @@ namespace Deck.UI
             Image pic = Img(frame.transform, "picto_" + (string.IsNullOrEmpty(picto) ? "etoile" : picto), "Picto");
             Local(pic.rectTransform, 0, 190 - 300, 158, 158);
             }
-            TextMeshProUGUI typeT = Txt(frame.transform, Caps(type), 17, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+            // Rareté : la couleur du cartouche du type (départ et commune gris, peu commune vert, rare bleu, légendaire or, mythique vermillon).
+            Color? rar = RarityTint(meta != null ? meta.rarity : null, out bool rarDark);
+            if (rar.HasValue)
+            {
+                Image band = Img(frame.transform, "__aucun", "Rareté");
+                band.sprite = null; band.color = rar.Value;
+                Local(band.rectTransform, 0, 306 - 300, 152, 28);
+            }
+            TextMeshProUGUI typeT = Txt(frame.transform, Caps(type), 17, rar.HasValue && rarDark ? UiKit.Cream : UiKit.Ink, true, TextAlignmentOptions.Center, 3);
             Local(typeT.rectTransform, 0, 307 - 300, 150, 30);
-            TextMeshProUGUI body = Txt(frame.transform, text ?? "", 28, UiKit.Ink, false, TextAlignmentOptions.Center);
+            if (meta != null && meta.ephemeral) DashedBorder(frame.transform);
+            if (meta != null && meta.pick == 1)
+            {
+                TextMeshProUGUI pk = Txt(frame.transform, "+ une carte de ta main", 15, UiKit.Hex(0x6f6559), false, TextAlignmentOptions.Center);
+                Local(pk.rectTransform, 0, 556 - 300, 300, 22);
+            }
+            TextMeshProUGUI body = Txt(frame.transform, BoldKeywords(text ?? ""), 28, UiKit.Ink, false, TextAlignmentOptions.Center);
+            if (parent != _hand) TipOnCard(root, text); // la main a son propre survol (TickTips)
             Local(body.rectTransform, (26 + 358) * 0.5f - 192, (336 + 572) * 0.5f - 300, 318, 220);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.enableAutoSizing = true; body.fontSizeMin = 17; body.fontSizeMax = 30;
             return root;
+        }
+
+        private static Color? RarityTint(string rarity, out bool dark)
+        {
+            dark = false;
+            switch ((rarity ?? "").ToLowerInvariant())
+            {
+                case "depart": case "commune": return new Color(0.62f, 0.6f, 0.56f, 0.55f);
+                case "peucommune": dark = true; return UiKit.Hex(0x4f7d55);
+                case "rare": dark = true; return UiKit.Hex(0x2b4f8f);
+                case "legendaire": return UiKit.Hex(0xd49a16);
+                case "mythique": dark = true; return UiKit.Hex(0xe34234);
+                default: return null;
+            }
+        }
+
+        /// <summary>Carte éphémère (copie) : un bord en pointillés à l'encre.</summary>
+        private void DashedBorder(Transform frame)
+        {
+            const float inset = 8f, dash = 18f, gap = 12f, th = 4f;
+            float w = FaceW - inset * 2f, h = FaceH - inset * 2f;
+            void Dash(float x, float y, float dw, float dh)
+            {
+                Image d = Img(frame, "__aucun", "Pointillé"); d.sprite = null; d.color = UiKit.Ink;
+                Local(d.rectTransform, x, y, dw, dh);
+            }
+            for (float x = -w / 2f + dash / 2f; x < w / 2f; x += dash + gap) { Dash(x, -h / 2f, dash, th); Dash(x, h / 2f, dash, th); }
+            for (float y = -h / 2f + dash / 2f; y < h / 2f; y += dash + gap) { Dash(-w / 2f, y, th, dash); Dash(w / 2f, y, th, dash); }
+        }
+
+        /// <summary>La carte de la main dans la vue du déroulé (rareté, éphémère, choix d'une carte).</summary>
+        private Deck.Rules.Flow.CardV FlowCard(int index)
+        {
+            if (_v == null || !_v.hasFlow || _v.flow == null || _v.flow.combat == null) return null;
+            foreach (var c in _v.flow.combat.hand) if (c.index == index) return c;
+            return null;
         }
 
         private static readonly Dictionary<string, Texture2D> CardArtCache = new Dictionary<string, Texture2D>();
@@ -1158,6 +1211,20 @@ namespace Deck.UI
 
             if (_popupOpen) { if (cancel) ClosePopup(); return; }
 
+            if (_pickCard != null)
+            {
+                if (cancel || _pickCard.root == null) { _pickCard = null; ShowPickPrompt(false); return; }
+                CardW h = HitHand(m);
+                _hover = h != _pickCard ? h : null;
+                if (up && _hover != null)
+                {
+                    CardW pc = _pickCard; int t = _pickTarget, chosen = _hover.data.instanceId;
+                    _pickCard = null; ShowPickPrompt(false);
+                    PlayCard(pc, t, chosen);
+                }
+                return;
+            }
+
             if (_aimCard != null || _aimPower >= 0)
             {
                 if (cancel) { CancelAim(); return; }
@@ -1257,9 +1324,36 @@ namespace Deck.UI
             return PlayCenter;
         }
 
-        private void PlayCard(CardW c, int target)
+        private CardW _pickCard;
+        private int _pickTarget = -1;
+        private TextMeshProUGUI _pickPrompt;
+
+        /// <summary>Une carte qui demande de choisir une autre carte de la main : la consigne s'affiche, la main attend un clic.</summary>
+        private void ShowPickPrompt(bool on)
+        {
+            if (_pickPrompt == null)
+            {
+                _pickPrompt = Txt(_hud, "Choisis une autre carte de ta main   ·   clic droit : annuler", 26, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+                Place(_pickPrompt.rectTransform, 960f, 850f, 1100f, 44f);
+                _pickPrompt.outlineWidth = 0.2f; _pickPrompt.outlineColor = UiKit.Cream;
+            }
+            _pickPrompt.gameObject.SetActive(on);
+        }
+
+        private void PlayCard(CardW c, int target, int pick = -1)
         {
             if (_v == null) return;
+            if (pick < 0 && !IAmBoss)
+            {
+                Deck.Rules.Flow.CardV fc = FlowCard(c.data.instanceId);
+                if (fc != null && fc.pick == 1 && _handOrder.Any(x => x != c && x.root != null && x.state == 0))
+                {
+                    _pickCard = c; _pickTarget = target;
+                    ShowPickPrompt(true);
+                    Sfx.Play("viser", 0.7f);
+                    return;
+                }
+            }
             // La carte part tout de suite au centre ; si l'hôte la refuse, elle revient en main au prochain affichage.
             c.state = 2;
             c.t0 = Now;
@@ -1268,7 +1362,7 @@ namespace Deck.UI
             _pendingPlay.Add(c.data.instanceId);
             if (_hover == c) _hover = null;
             if (IAmBoss) { Emit(PlayerIntent.Flow(_v.playerId, Deck.Rules.Flow.IntentKind.BossPlay, c.data.instanceId, target, _bossHidden ? 1 : 0)); _bossHidden = false; return; }
-            Emit(PlayerIntent.Of(_v.playerId, IntentKind.PlayCard, c.data.instanceId, target));
+            Emit(PlayerIntent.Of(_v.playerId, IntentKind.PlayCard, c.data.instanceId, target, pick));
         }
 
         private void Send(IntentKind kind)
@@ -1397,6 +1491,7 @@ namespace Deck.UI
             float hit = now;
             int lastMonster = -1, lastHero = -1;
             int li = -1;
+            StrikeSeq seq = null;
             float hitDelay = Deck.Vfx.CardFlipbook.HitTime;
             foreach (EventLine l in lines)
             {
@@ -1410,7 +1505,8 @@ namespace Deck.UI
                         float start = Mathf.Max(now, cursor);
                         int src = l.sourceId;
                         int ak = ActKindAt(lines, li);
-                        At(start, () => { StartAttack(src, Now); Act(src, ak); ShowClassVfx(src); });
+                        bool bless = ak != 0 && BlessesAlly(lines, li, src);
+                        At(start, () => { StartAttack(src, Now); Act(src, ak); if (bless) ShowClassVfx(src, true); }); // l'encre de classe ne part plus quand on frappe ; seules les bénédictions du Hibou gardent leurs rayons
                         hit = start + hitDelay;
                         cursor = start + (src == lastHero ? 0.45f : 0.7f);
                         lastHero = src;
@@ -1419,7 +1515,25 @@ namespace Deck.UI
                     }
                     case "Damaged":
                     {
-                        bool fromMonster = l.sourceId >= 0 && _v.monsters.Any(x => x.id == l.sourceId);
+                        bool fromMonster = l.sourceId >= 0 && (_v.monsters.Any(x => x.id == l.sourceId) || FoeView(l.sourceId) != null);
+                        bool onHeroCard = _unitsById.TryGetValue(l.targetId, out UnitW struck) && !struck.monster;
+                        if (fromMonster && l.vfx == "coup_ange" && onHeroCard)
+                        {
+                            // Les coups du Paradis : élan, coup dessiné sur la carte du héros, impact.
+                            if (seq == null || seq.src != l.sourceId || l.sourceId != lastMonster)
+                            {
+                                seq = BeginStrikes(lines, li, Mathf.Max(now + 0.15f, cursor));
+                                StrikeElanAt(seq);
+                                lastMonster = l.sourceId;
+                                lastHero = -1;
+                            }
+                            hit = ScheduleStrike(seq, l);
+                            cursor = Mathf.Max(cursor, seq.lastHit + 0.45f);
+                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, hit, true, l.amount);
+                            if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(hit, () => ShowClassVfx(hid, false)); } // blessé : griffures, flaque, encre qui ronge
+                            feelAt = hit;
+                            break;
+                        }
                         if (fromMonster && l.sourceId != lastMonster)
                         {
                             float start = Mathf.Max(now + 0.15f, cursor);
@@ -1431,6 +1545,7 @@ namespace Deck.UI
                             lastHero = -1;
                         }
                         Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", UiKit.Red, null, hit, true, l.amount);
+                        if (l.amount > 0 && _unitsById.TryGetValue(l.targetId, out UnitW hurt) && hurt.hero) { int hid = l.targetId; At(hit, () => ShowClassVfx(hid, false)); } // blessé : griffures, flaque, encre qui ronge
                         feelAt = hit;
                         break;
                     }
@@ -1534,11 +1649,13 @@ namespace Deck.UI
         }
 
         /// <summary>L'effet d'encre de la classe du héros (shader PowerVfx) : la tache derrière la rangée, le trait par-dessus.</summary>
-        private void ShowClassVfx(int heroId)
+        private void ShowClassVfx(int heroId, bool blessing)
         {
             if (_art == null || _art.vfx == null || !_unitsById.TryGetValue(heroId, out UnitW uw) || !uw.hero) return;
             _art.HeroCard(uw.vfxClass, out int kind);
             if (kind < 0) return;
+            if (kind == 2 && !blessing) kind = 0; // le Hibou blessé reçoit les griffures ; ses rayons dorés restent pour ses bénédictions
+            if (blessing && kind != 2) return;
             const float extent = 1.5f;
             float side = uw.w / 0.4f * 0.5f * extent;
             float seed = UnityEngine.Random.value * 10f;
@@ -1589,7 +1706,7 @@ namespace Deck.UI
 
             float st = Step(now);
             foreach (UnitW uw in _unitsById.Values) TickUnit(uw, now, st, dt);
-            Color vc = _focusVeil.color; vc.a = 0f; _focusVeil.color = vc; // plus de gros plan ni de voile : la carte joue son action sur place
+            TickStrikes(dt); // plus de gros plan ; le voile ne sert qu'à l'élan des anges
             for (int i = 0; i < _dying.Count; i++)
             {
                 UnitW uw = _dying[i];
@@ -1626,6 +1743,7 @@ namespace Deck.UI
             TickHud(now, st);
             TickPhase(now, st);
             TickFlow(now, st);
+            TickTips(now);
         }
 
         /// <summary>Plafond de taille d'une carte de la scène pendant une action (plus de gros plan).</summary>
@@ -1650,6 +1768,18 @@ namespace Deck.UI
                 if (k == "Blocked") block = true;
             }
             return block ? 1 : 2;
+        }
+
+        /// <summary>La carte jouée à la ligne i vise-t-elle un autre héros (soin, armure donnée…) ? C'est une bénédiction.</summary>
+        private bool BlessesAlly(IReadOnlyList<EventLine> lines, int i, int src)
+        {
+            for (int j = i + 1; j < lines.Count; j++)
+            {
+                EventLine l = lines[j];
+                if (l.kind == "CardPlayed") break;
+                if ((l.kind == "Healed" || l.kind == "Blocked" || l.kind == "Buffed") && l.targetId != src && _unitsById.TryGetValue(l.targetId, out UnitW u) && u.hero) return true;
+            }
+            return false;
         }
 
         private static float Bump(float x) => x <= 0f || x >= 1f ? 0f : Mathf.Sin(x * Mathf.PI);
@@ -1687,7 +1817,10 @@ namespace Deck.UI
             }
             // Touchée : elle recule de 10 px (à l'opposé de l'attaquant) puis revient, sans grossir.
             float r = Step(now - uw.recoilStart);
-            if (r >= 0f && r < 0.3f) off.x -= dir * 10f * (r < 0.06f ? r / 0.06f : 1f - (r - 0.06f) / 0.24f);
+            if (r >= 0f && r < 0.3f) off.x -= dir * uw.recoilAmp * (r < 0.06f ? r / 0.06f : 1f - (r - 0.06f) / 0.24f);
+            // Coup d'ange : soulevée par la corde (40 px).
+            float lq = Step(now - uw.liftStart);
+            if (lq >= 0f && lq < 0.5f) off.y -= 40f * Bump(lq / 0.5f);
             scale = Mathf.Min(scale, ActMaxScale);
         }
 
@@ -1708,8 +1841,11 @@ namespace Deck.UI
             if (uw.root.parent != want) uw.root.SetParent(want, false);
             Place(uw.root, uw.center.x, uw.center.y, uw.w, uw.h);
             uw.root.localScale = Vector3.one;
-            uw.body.localScale = new Vector3(s, s, 1f);
-            DebugMaxUnitScale = Mathf.Max(DebugMaxUnitScale, s * uw.root.localScale.x);
+            float sq = Step(now - uw.squashStart); // écrasée par le coup : 1,07 × 0,92, une image et demie
+            float sx = 1f, sy = 1f;
+            if (sq >= 0f && sq < 0.16f) { float b = 1f - sq / 0.16f; sx = 1f + 0.07f * b; sy = 1f - 0.08f * b; }
+            uw.body.localScale = new Vector3(s * sx, s * sy, 1f);
+            DebugMaxUnitScale = Mathf.Max(DebugMaxUnitScale, s * sx * uw.root.localScale.x);
         }
 
         private void TickUnit(UnitW uw, float now, float st, float dt)

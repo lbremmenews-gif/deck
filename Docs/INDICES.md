@@ -148,4 +148,4 @@ Tout passe par `FlowView` et `FlowIntent`, comme le reste. `FlowOptions.Clues` (
 - **Tribunal** : `view.tribunal.stage` (0 dépositions, 1 vote), `deposed`, `depositions`. Geste : `IntentKind.Depose` (a = -1 rien ; a ≥ 0 la fiche n° a de mon carnet ; a = -2 une fiche écrite, `pts` = genre, joueur, joueur, réponse).
 - **Voix off et sons** (clés nouvelles) : epreuve_tronc, epreuve_corde, epreuve_question, veillee, depositions.
 - **Robots** : `FlowBot` sait jouer toutes ces phases.
-- **Pour les captures** : `game.ForceTrial("tronc", true)` lance une épreuve, suivie de la Veillée et du tribunal. Réglage : `FlowOptions.SingleTribunal` (vrai par défaut ; faux = l'ancien rythme, un tribunal à chaque halte entre deux chapitres).
+- **Pour les captures** : `game.ForceTrial("tronc", true)` lance une épreuve, suivie de la Veillée et du tribunal. Le moment du tribunal est décidé par `TribunalNow()` (fil prototype).

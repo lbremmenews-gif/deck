@@ -173,6 +173,39 @@ namespace Deck.Rules.Flow
             "Il commence le prochain combat avec 1 énergie de moins."
         };
 
+        /// Les coups du Paradis : ce qu'on voit quand un ange frappe (dessins : Docs/maquette-vfx/strikes.js, planches Resources/Strikes/coup_<nom>.png).
+        /// Quinze coups : main, machoire, rayon, glaive, trompette, plumes, roue, corde, calice, faux, fleche, tampon, gomme, etoile, vague.
+        private static readonly Dictionary<string, string> Strikes = new Dictionary<string, string>
+        {
+            { "rongeur", "machoire" }, { "hurleur", "trompette" }, { "larve", "trompette" }, { "epouvantail", "main" }, { "moissonneur", "faux" },
+            { "pendu", "roue" }, { "lune", "rayon" }, { "delta", "rayon" }, { "ombre", "etoile" }, { "eclusier", "vague" }, { "luminaire", "rayon" },
+            { "le_pendu", "corde" }, { "la_lune", "rayon" }, { "jardinier", "faux" }, { "raccrocheur", "corde" }, { "piquet", "main" },
+            { "amoureux", "fleche" }, { "vivant", "glaive" }, { "reflet", "main" }, { "harpe", "corde" }, { "braise", "etoile" }, { "guetteur", "rayon" },
+            { "seraphin", "plumes" }, { "gomme", "gomme" }, { "scribe", "gomme" }, { "guichetier", "tampon" }, { "tamponneur", "tampon" }, { "oeil", "rayon" },
+            { "papesse", "main" }, { "justice", "glaive" }, { "convive", "calice" }, { "blanc", "gomme" }, { "tablee", "machoire" }, { "diable", "calice" }
+        };
+
+        /// Quand l'ange frappe toute la table : le même coup sur chacun, sauf ceux qui ont un geste à part.
+        private static readonly Dictionary<string, string> StrikesAll = new Dictionary<string, string>
+        {
+            { "lune", "trompette" }, { "la_lune", "etoile" }, { "eclusier", "vague" }
+        };
+
+        /// Les noms de tous les coups dessinés (une planche chacun).
+        public static readonly string[] StrikeNames = { "main", "machoire", "rayon", "glaive", "trompette", "plumes", "roue", "corde", "calice", "faux", "fleche", "tampon", "gomme", "etoile", "vague" };
+
+        public static string StrikeOf(string foeId)
+        {
+            string s;
+            return foeId != null && Strikes.TryGetValue(foeId, out s) ? s : "main";
+        }
+
+        public static string StrikeAllOf(string foeId)
+        {
+            string s;
+            return foeId != null && StrikesAll.TryGetValue(foeId, out s) ? s : StrikeOf(foeId);
+        }
+
         public static int PriceOf(ArcanaCard d)
         {
             switch (d.Rarity)

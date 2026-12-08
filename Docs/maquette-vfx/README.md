@@ -246,3 +246,53 @@ Les cadres `carte_cadre_<classe>` sont redessinés (mêmes zones, donc rien à c
 
 `decors.js` dessine les trente décors de combat (`window.inkUI.fightDecor(ctx, 'ch1_a', phi, f)`), `fightdecor.js` les exporte :
 `node fightdecor.js ../../Unity/Assets/_Project/Resources/Decors /tmp/controle` (12 images de 960 x 540, 4 x 3, 6 images par seconde ; passer ensuite `pngquant` pour alléger). Détail dans `Docs/BESTIAIRE.md`, section 6.
+
+## Les coups du Paradis (7 décembre, nuit)
+
+Demande de Loïc : « de superbes et incroyables animations quand c'est le moment des ennemis de faire des dommages ». Quand un ange frappe, on ne voit plus seulement un nombre : un coup dessiné à l'encre s'abat sur la carte du héros visé.
+
+- Dessins : `strikes.js` (`window.drawStrike(ctx, nom, image)`), planches : `outils` `strikesheet.js <dossier>` écrit `Unity/Assets/_Project/Resources/Strikes/coup_<nom>.png`. Aperçu animé : `strikevideo.js`.
+- Six coups de plus depuis (même format) : `faux` (elle balaie la carte et la fend en biais), `fleche` (une mire se resserre, la flèche se plante et vibre), `tampon` (il s'abat et laisse sa marque rouge), `gomme` (trois passages, il ne reste que du blanc), `etoile` (une étoile tombe en biais et s'écrase), `vague` (un mur d'eau se lève et s'abat). Liste complète : `FlowContent.StrikeNames`.
+- Neuf coups : `main` (la grande main du ciel s'abat à plat), `machoire` (deux rangées de dents se referment), `rayon` (un œil s'ouvre au-dessus et foudroie), `glaive` (une épée tombe, se plante, vibre), `trompette` (elle entre par le coin et souffle la carte), `plumes` (une volée de plumes tranchantes), `roue` (une roue bordée d'yeux roule sur la carte), `corde` (un nœud coulant descend, serre, tire), `calice` (le vin noie la carte : Melchisédech).
+- Planche : 4 colonnes × 4 lignes, 16 images de 640 × 800, lues ligne par ligne, à 12 images par seconde. Fond transparent. **La carte visée occupe la boîte x 195 à 445, y 275 à 665 de l'image** (centre 320 × 470) : poser l'image pour que cette boîte recouvre la carte du héros (échelle = largeur de la carte ÷ 250). **L'impact est à l'image 5.**
+- Quel ange donne quel coup : la vue le dit, `foes[i].strike` (un héros visé) et `foes[i].strikeAll` (toute la table) ; table dans `FlowContent.StrikeOf`.
+- Mise en scène d'un coup (à l'événement `Damaged` dont l'acteur est un ange, vfx `coup_ange`) :
+  1. Élan, 0,35 s : la scène s'assombrit de 20 %, l'ange avance de 24 px vers la table et joue son action.
+  2. Le coup part (images 0 à 4), ancré sur la carte du héros.
+  3. Impact (image 5) : arrêt sur image de 0,09 s, secousse de l'écran selon les dégâts (6 px sous 10, 12 px jusqu'à 20, 18 px au-delà), un éclair clair d'une image, la carte du héros s'écrase (1,07 × 0,92) puis recule de 14 px, poussière, et le nombre de dégâts claque en grand (1,5 fois sa taille pendant une image). **C'est à ce moment, et seulement là, que joue l'effet d'encre de la classe du héros** (griffures du Rat, flaque noire du Crapaud…) : voir plus bas.
+  4. Si l'Armure a tout absorbé : pas de recul ni d'effet de classe, des fissures bleues sur le bouclier et le nombre en bleu.
+  5. Coup sur toute la table : le même coup sur chaque héros, en cascade (0,08 s d'écart). Plusieurs coups de suite : le coup rejoue, deux fois plus vite à partir du deuxième.
+  6. `corde` : la carte du héros est soulevée de 40 px à l'impact. Un clic ou Espace accélère tout (× 3).
+
+## Les effets d'encre des héros : quand ils sont touchés, plus quand ils frappent
+
+Demande de Loïc (7 décembre, 21 h 05) : « les animations de griffure par exemple sur le rat ou le halo noir en rond sur le crapaud c'est bien pour quand il REÇOIT des dommages, pas quand il en donne ».
+
+- `CombatScreen.ShowClassVfx` ne part plus quand un héros joue une carte. Il part quand ce héros **perd des PV** (pas quand son Armure absorbe tout).
+- Rat : griffures. Crapaud : flaque noire en rond. Serpent : encre bleue qui ronge. Hibou : ses rayons dorés ne sont pas une blessure, il reçoit donc les griffures quand il est touché ; les rayons restent pour ses bénédictions (une carte qui vise un allié).
+- Quand un héros frappe : son pas en avant et son animation de carte, et l'impact sur l'ange visé (éclat, secousse, nombre). Rien sur lui-même.
+
+## Bulles des mots-clés (7 décembre, nuit)
+
+Demande de Loïc : « quand on passe le curseur sur un terme comme "mue" par exemple il y ait une explication claire de ce que ça fait ».
+
+- Textes : `Deck.Rules.Flow.FlowGlossary` (28 mots). `FlowGlossary.For(texteDeLaCarte)` rend les bulles à montrer (quatre au plus, dans l'ordre du texte), `FlowGlossary.Get("armure")` celle d'une icône d'état. Chaque entrée : `name`, `text`, `classId` (couleur du liseré), `suit` (Présage). À appeler sur un texte de carte ou de règle, pas sur un nom.
+- Maquette : `ArtDirection/interface-v2/bulles_mots_cles.png` (script `bulles.js`, textes exportés dans `lexique.json`).
+- Carte survolée (main, souvenirs à choisir, comptoir, deck) : les bulles s'empilent à droite de la carte (à gauche si elle est trop près du bord), 318 px de large, 14 px entre deux, papier clair, bord à l'encre, liseré de 8 px à la couleur de la classe, titre en petites capitales (23 px), filet, texte en 19 px. Elles apparaissent 0,15 s après le survol et disparaissent avec lui.
+- Dans le texte de la carte, les mots expliqués sont en gras.
+- Icônes d'état sous un héros ou un ange (Armure, Force, Affaibli, Entaille, Brûlure, Aveu, Gage, Sonné), cierges du Hibou, jauge de Dîme : la même bulle au survol. Sous un ange, sa règle (`ruleName`, `rule`) s'ouvre de la même façon.
+
+## Reliques, coffre, insigne, Le Pari, un seul tribunal (8 décembre)
+
+Règles du fil combat (`/mnt/project-files/combat/RELIQUES_ET_EVENEMENTS.md`), branchées dans le déroulé (`Deck.Rules.Flow`). Demandes de Loïc : combats très durs, événements qui récompensent fort les bons votes et que le possédé peut réduire ; un seul tribunal par partie, à la moitié du jeu ; Le Guichet expliqué en clair.
+
+- **Un seul tribunal** : à l'hôtel d'entre deux chapitres le plus proche du milieu (après le troisième chapitre sur six, entre les deux chapitres d'une partie courte). Rien à changer à l'écran.
+- **Règle en clair** : `evt.rules` (non vide pour Le Guichet), à afficher sous le texte d'ambiance, dans un encadré.
+- **Reliques portées** : `seats[i].relics` (id, name, text, classId, insigne), publiques. À montrer en petites pastilles près de chaque joueur (barre du haut pour soi, ligne des autres joueurs), bulle au survol (nom + texte).
+- **Le coffre** : `evt.stage == 2`, `evt.relics` = une relique par joueur (`allowed` faux : pas pour ma classe ou déjà portée). Chacun clique celle qu'il veut : `PlayerIntent.Flow(joueur, 23, index)` (`-1` : peu importe). `evt.myRelic` = mon souhait, `evt.votedCount` = combien ont choisi. Deux joueurs sur la même : le sort décide, c'est écrit dans le compte rendu.
+- **L'insigne** : `evt.stage == 3`, `evt.relicFor` choisit parmi `evt.relics` (trois) : `PlayerIntent.Flow(joueur, 23, index)`. Les autres regardent.
+- **Gâcher** (possédé seul) : `evt.canSpoil` vrai, un petit bouton discret « si on me désigne, je gâche (1 Dîme) » : `PlayerIntent.Flow(joueur, 24, 1)`, `0` pour revenir dessus ; `evt.spoil` = son choix du moment. Personne d'autre ne doit le voir.
+- **Le Pari** : un vote ordinaire à patte levée (`evt.beforeCombat` vrai), le combat suit aussitôt. Pendant ce combat `combat.wager` est vrai : l'afficher (un jeton « Pari tenu » dans la barre du haut). Clés d'effet : `pari`, `pari_gagne`.
+- **Souvenirs offerts par un événement** (L'Offrande) : l'écran des souvenirs s'ouvre comme après un combat.
+- **Tant que les écrans du coffre et de l'insigne n'existent pas** : `ArcanaAuthority.RelicScreens = false` (réglage de départ) fait distribuer les reliques toutes seules, personne n'est bloqué. Passer à `true` quand les deux écrans sont faits.
+- Dessins des reliques : `Resources/Relics/<id>.png` (256 × 256, fond transparent, un objet par relique ; sources `relics.js`, `relicsheet.js`, planche `ArtDirection/reliques/planche_reliques.png`).

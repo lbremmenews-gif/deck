@@ -98,7 +98,7 @@ namespace Deck.UI
             for (int i = 0; i < n; i++)
             {
                 F.CardV o = r.offers[i];
-                RectTransform face = BuildFace(_phase, "Souvenir " + o.name, o.classId, FlowType(o.kind), o.glyph, o.name, o.text, o.cost, out Image frame, out Image glow, out _, o.id);
+                RectTransform face = BuildFace(_phase, "Souvenir " + o.name, o.classId, FlowType(o.kind), o.glyph, o.name, o.text, o.cost, out Image frame, out Image glow, out _, o.id, o);
                 Place(face, 960f + (i - (n - 1) * 0.5f) * 360f, 712f, FaceW, FaceH);
                 face.localScale = new Vector3(scale, scale, 1f);
                 int idx = i;

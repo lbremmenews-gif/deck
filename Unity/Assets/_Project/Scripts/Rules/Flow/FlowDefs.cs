@@ -42,6 +42,8 @@ namespace Deck.Rules.Flow
         VigilAsk = 19,    // veillée : a = 0 la Pesée (gratuite), 1 le Flair (coûte un bon) ; b et c = les deux joueurs
         VigilTrick = 20,  // veillée, possédé seulement : a = 0 semer, 1 s'essuyer, 2 retoucher ; b = joueur visé (semer, retoucher)
         VigilReady = 21,  // veillée : j'ai fini, je dors
+        PickRelic = 23,   // événement, étape 2 (coffre) : a = index de la relique voulue, -1 peu importe ; étape 3 (insigne) : a = index de l'insigne, pour le seul joueur désigné
+        Spoil = 24,       // événement de confiance, possédé seulement : a = 1 « si on me désigne, je gâche » (coûte 1 Dîme), 0 pour revenir dessus
         Depose = 22       // tribunal, étape 0 : a = -1 rien à déclarer ; a >= 0 : je montre ma fiche n° a ; a = -2 : j'en écris une, pts = { genre, joueur, joueur, réponse }
     }
 
@@ -85,6 +87,10 @@ namespace Deck.Rules.Flow
         /// Les chapitres joués, dans l'ordre (index dans FlowContent.Chapters). Le dernier finit par le combat final.
         public List<int> Chapters = new List<int> { 0, 1, 2, 3, 4, 5 };
         public bool Tribunal = true;
+        /// Vrai : le coffre et l'insigne se règlent tout seuls (chacun prend ce qui lui va), sans écran de choix. Pour un écran de jeu qui n'a pas encore ces deux écrans.
+        public bool AutoRelics;
+        /// Le Pari : une chance sur WagerOdds qu'il soit proposé avant un combat ordinaire ou une élite (0 : jamais).
+        public int WagerOdds = 5;
         /// Faux : un seul tribunal, au Carole Hotel entre deux chapitres. Vrai : à chaque halte au Carole.
         public bool TribunalAtEveryHotel;
         /// Vrai : rencontres propres à chaque chapitre, à difficulté croissante (partie complète).
@@ -100,7 +106,7 @@ namespace Deck.Rules.Flow
         public int TrialOdds = 3;
 
         public static FlowOptions Full() => new FlowOptions();
-        public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, TribunalAtEveryHotel = true, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2 };
+        public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
     }
 
     public sealed class ChapterDef
@@ -171,6 +177,19 @@ namespace Deck.Rules.Flow
         public bool ready;         // a fini ce que la phase lui demande (vote, souvenir, hôtel, bulletin)
         public bool fez;           // porte le Fez (visible de tous, jusqu'à la fin de la partie)
         public int bons;           // bons gagnés aux épreuves (publics) : une question de plus à la Taupe pendant la Veillée
+        public List<RelicV> relics = new List<RelicV>();   // reliques portées (publiques : tout le monde voit qui porte quoi)
+    }
+
+    /// Une relique : un objet gagné à un événement, qui change les règles pour celui qui le porte.
+    [Serializable]
+    public sealed class RelicV
+    {
+        public string id = "";
+        public string name = "";
+        public string text = "";
+        public string classId = "";   // vide : pour tout le monde
+        public bool insigne;          // relique insigne (donnée au Couronnement)
+        public bool allowed = true;   // dans un coffre : ce joueur peut la porter
     }
 
     [Serializable]
@@ -236,6 +255,9 @@ namespace Deck.Rules.Flow
         public int candleSlots;    // Hibou : nombre de bougeoirs
         public List<int> candles = new List<int>();        // cierges allumés : 0 rouge, 1 blanc, 2 noir
         public List<int> candleCharges = new List<int>();  // charge de chaque cierge (sert au noir)
+        public bool shadow;        // Hibou : vrai en forme d'Ombre, faux en forme de Lumière (public)
+        public int shadowPlays;    // Hibou : cartes jouées en Ombre depuis qu'il y est (public)
+        public int guardedBy = -1; // id d'unité du héros qui encaisse à sa place ce tour (Provocation), -1 sinon
         public int handCount;
         public int drawCount;
         public int discardCount;
@@ -258,6 +280,12 @@ namespace Deck.Rules.Flow
         public List<IntentV> intents = new List<IntentV>();
         public string intentText = "";
         public bool playedBySomeone;                  // Melchisédech tenu par un joueur
+        public string ruleName = "";                 // la règle propre à cet ange : son nom, sa phrase, son état du moment (à montrer sous l'ange)
+        public string rule = "";
+        public string ruleState = "";
+        public int bound = -1;                        // héros auquel l'ange est lié (-1 : aucun)
+        public string strike = "";                   // le coup qu'on voit quand il frappe un héros : Resources/Strikes/coup_<strike> (16 images, impact à l'image 5)
+        public string strikeAll = "";                // le coup qu'on voit quand il frappe toute la table (rejoué sur chaque héros, en cascade)
     }
 
     [Serializable]
@@ -288,6 +316,7 @@ namespace Deck.Rules.Flow
         public int round;
         public bool final;
         public int bossPlayer = -1;       // au combat final, tout le monde sait qui tient Melchisédech
+        public bool wager;                // Le Pari est tenu : anges plus forts, souvenirs meilleurs si la table gagne
         public bool announcing;           // Melchisédech pose ses cartes : les héros attendent
         public bool iAmBoss;
         public int bossEnergy;
@@ -330,7 +359,14 @@ namespace Deck.Rules.Flow
         public bool canExtra;             // possédé seulement
         public string extraLabel = "";
         public bool extraCast;
-        public int stage;                 // 0 on vote, 1 le porteur du Marteau frappe
+        public int stage;                 // 0 on vote, 1 le porteur du Marteau frappe, 2 le coffre est ouvert : chacun dit quelle relique il veut, 3 l'insigne : relicFor choisit
+        public string rules = "";          // la règle en clair, à afficher sous le texte d'ambiance (vide si le texte suffit)
+        public bool beforeCombat;         // Le Pari : le combat commence dès que le vote est fini
+        public bool canSpoil;             // possédé seulement : il peut décider, pendant le vote, de gâcher la récompense s'il est désigné (coûte 1 Dîme)
+        public bool spoil;                // possédé seulement : son choix du moment
+        public List<RelicV> relics = new List<RelicV>();   // stage 2 : le coffre ; stage 3 : les insignes proposées
+        public int myRelic = -2;          // stage 2 : mon souhait (-2 pas encore dit, -1 peu importe)
+        public int relicFor = -1;         // stage 3 : le joueur qui choisit
         public int judge = -1;            // stage 1 : le joueur qui tient le Marteau
         public List<OptionV> sanctions = new List<OptionV>();
         public bool vocal;

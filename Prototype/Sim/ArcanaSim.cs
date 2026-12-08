@@ -10,7 +10,8 @@ namespace Deck.Sim
     /// Simulation du combat à deck : campagnes entières jouées par des bots, pour équilibrer.
     public static class ArcanaSim
     {
-        private static string[] Path = { "marge", "choeur", "HOTEL", "rature", "soupcon", "pendu", "HOTEL", "lune", "HOTEL", "diable" };
+        // EVENT : un événement voté. Un seul tribunal par partie, à l'hôtel du milieu (demande de Loïc).
+        private static string[] Path = { "marge", "EVENT", "choeur", "HOTEL", "rature", "EVENT", "soupcon", "pendu", "HOTEL", "lune", "EVENT", "HOTEL", "diable" };
 
         /// La partie complète : six chapitres, deux rencontres normales, un hôtel, un élite, un hôtel, un boss.
         private static string[] ChapterPath()
@@ -18,7 +19,7 @@ namespace Deck.Sim
             var p = new List<string>();
             for (int ch = 1; ch <= 6; ch++)
             {
-                p.Add("ch" + ch + "_a"); p.Add("ch" + ch + "_b"); p.Add("ch" + ch + "_c"); p.Add("REPOS"); p.Add("ch" + ch + "_elite"); p.Add("HOTEL");
+                p.Add("ch" + ch + "_a"); p.Add("EVENT"); p.Add("ch" + ch + "_b"); p.Add("ch" + ch + "_c"); p.Add("REPOS"); p.Add("ch" + ch + "_elite"); p.Add("EVENT"); p.Add("HOTEL");
                 p.Add(ch == 6 ? "diable" : "ch" + ch + "_boss");
             }
             return p.ToArray();
@@ -39,7 +40,16 @@ namespace Deck.Sim
             if (mode == "json") { Console.WriteLine(Json(cat)); return; }
             if (mode == "exemple") { Example(cat, args.Length > 1 ? ulong.Parse(args[1]) : 7UL); return; }
             if (mode == "cartes") { Cards(cat); return; }
+            if (mode == "reliques") { Relics(cat); return; }
 
+            // « vite » : seulement les deux parties avec possédé (courte, puis six chapitres), une ligne chacune. Pour régler.
+            if (mode == "vite")
+            {
+                Console.Write("courte "); Campaigns(cat, n, 4, -1, true, true, true);
+                Path = ChapterPath();
+                Console.Write("longue "); Campaigns(cat, Math.Max(40, n / 3), 4, -1, true, true, true);
+                return;
+            }
             if (mode == "chapitres")
             {
                 Path = ChapterPath();
@@ -71,6 +81,7 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("HP")) != null) cat.Balance.FoeHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("DMG")) != null) cat.Balance.FoeDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("GA")) != null) cat.Balance.ArcaneDamagePerMark = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("FINHP")) != null) cat.Balance.FinalHp = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FHP")) != null) cat.Balance.FinalLongHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FDMG")) != null) cat.Balance.FinalLongDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("HOST")) != null) { string[] hv = v.Split(','); string[] hk = { "crapaud", "rat", "hibou", "serpent" }; for (int i = 0; i < hk.Length && i < hv.Length; i++) cat.Balance.FinalHostHpPercent[hk[i]] = int.Parse(hv[i]); }
@@ -79,13 +90,13 @@ namespace Deck.Sim
         }
 
         /// possessed : -2 aucun, -1 au hasard, sinon l'index du joueur.
-        private static void Campaigns(ArcanaCatalog cat, int n, int players, int possessed, bool tribunal, bool brief = false)
+        private static void Campaigns(ArcanaCatalog cat, int n, int players, int possessed, bool tribunal, bool brief = false, bool oneLine = false)
         {
             var stats = new Dictionary<string, Stat>();
             string buyMode = Environment.GetEnvironmentVariable("BUY") ?? "mix";
             int finals = 0, finalsWon = 0, finalRounds = 0, objTried = 0, objDone = 0, dimeTotal = 0, sealsTotal = 0, covenant = 0, covenantWon = 0;
             var byReign = new SortedDictionary<int, int[]>();
-            int campaignsWon = 0, exorcisms = 0, wrong = 0, tribunals = 0, deckSize = 0;
+            int campaignsWon = 0, exorcisms = 0, wrong = 0, tribunals = 0, deckSize = 0, events = 0, eventsSpoiled = 0, relics = 0;
             for (int g = 0; g < n; g++)
             {
                 var rng = new Rng((ulong)(g * 7919 + 13));
@@ -95,9 +106,17 @@ namespace Deck.Sim
                 else if (possessed >= 0) run.SetPossessed(possessed);
                 var suspicion = new int[players];
                 bool alive = true;
-                foreach (string step in Path)
+                List<int> hotels = Enumerable.Range(0, Path.Length).Where(q => Path[q] == "HOTEL").ToList();
+                int court = hotels.Count > 0 ? hotels[(hotels.Count - 1) / 2] : -1;
+                for (int stepIndex = 0; stepIndex < Path.Length; stepIndex++)
                 {
+                    string step = Path[stepIndex];
                     if (!alive) break;
+                    if (step == "EVENT")
+                    {
+                        if (Environment.GetEnvironmentVariable("EVENTS") != "0") { events++; if (PlayEvent(cat, run, rng, suspicion)) eventsSpoiled++; }
+                        continue;
+                    }
                     if (step == "HOTEL" || step == "REPOS")
                     {
                         for (int i = 0; i < players; i++)
@@ -107,7 +126,7 @@ namespace Deck.Sim
                             if (idx < 0) idx = run.Party[i].Deck.FindIndex(c => !c.Up && c.Def.Kind != CardKind.Malediction);
                             if (idx >= 0) run.Upgrade(i, idx);
                         }
-                        if (tribunal && run.Possessed >= 0 && step == "HOTEL")
+                        if (tribunal && run.Possessed >= 0 && step == "HOTEL" && (stepIndex == court || Environment.GetEnvironmentVariable("TRIBUNAUX") == "tous"))
                         {
                             tribunals++;
                             var t = new Tribunal(Enumerable.Range(0, players));
@@ -176,6 +195,22 @@ namespace Deck.Sim
                             ArcanaCard pick = ArcanaBot.PickReward(run.Offers(i), run.Party[i], i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
                             if (pick != null) run.Take(i, pick);
                         }
+                        // Reliques : les combats n'en donnent pas, elles viennent des événements votés (coffres, couronnement).
+                        // Pour essayer autre chose : RELIQUES=elite (coffre après chaque élite), RELIQUES=boss (insigne après chaque boss), RELIQUES=tout.
+                        string relMode = Environment.GetEnvironmentVariable("RELIQUES") ?? "";
+                        if (k.Encounter.Elite && (relMode == "elite" || relMode == "tout"))
+                        {
+                            List<Relic> chest = run.OpenChest();
+                            var wishes = new Dictionary<int, string>();
+                            for (int i = 0; i < players; i++) wishes[i] = ArcanaBot.PickRelic(run, i, chest, i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
+                            run.ResolveChest(wishes);
+                        }
+                        else if (k.Encounter.Boss && (relMode == "boss" || relMode == "tout"))
+                            for (int i = 0; i < players; i++)
+                            {
+                                string id = ArcanaBot.PickRelic(run, i, run.InsigneOffers(i), i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
+                                if (id != null) run.GiveRelic(i, id);
+                            }
                         // Le Fez : une fois par partie, après le deuxième combat. Les robots coiffent le possédé une fois sur deux (il plaide pour lui, la table n'en sait rien).
                         // FEZ=table|boss force le camp du porteur au combat final, FEZ=0 retire l'événement, FEZ=hasard coiffe n'importe qui.
                         string fezMode = Environment.GetEnvironmentVariable("FEZ");
@@ -191,8 +226,16 @@ namespace Deck.Sim
                     else alive = false;
                 }
                 if (alive) { campaignsWon++; deckSize += run.Party.Sum(p => p.Deck.Count) / players; }
+                relics += run.Party.Sum(p => p.Relics.Count);
+            }
+            if (oneLine)
+            {
+                Console.WriteLine("table " + Pct(campaignsWon, n) + " | finale atteinte " + Pct(finals, n) + ", gagnée " + Pct(finalsWon, finals) + " | événements gâchés " + Pct(eventsSpoiled, events)
+                    + " | reliques/joueur " + (relics / (double)(n * players)).ToString("0.0") + " | démasqué " + exorcisms + "/" + tribunals);
+                return;
             }
             Console.WriteLine("  campagnes gagnées : " + Pct(campaignsWon, n) + (campaignsWon > 0 ? "   deck final moyen : " + deckSize / campaignsWon + " cartes" : ""));
+            if (events > 0) Console.WriteLine("  événements votés : " + events + "   récompense gâchée ou réduite : " + Pct(eventsSpoiled, events) + "   reliques par joueur en fin de partie : " + (relics / (double)(n * players)).ToString("0.0"));
             if (tribunals > 0) Console.WriteLine("  tribunaux : " + tribunals + "   possédé démasqué : " + exorcisms + "   innocent condamné : " + wrong);
             if (finals > 0)
             {
@@ -209,6 +252,72 @@ namespace Deck.Sim
                     + "   tours " + (st.Rounds / (double)st.Fights).ToString("0.0") + "   grands arcanes " + (st.Arcanes / (double)st.Fights).ToString("0.00")
                     + "   PV restants " + (st.Wins > 0 ? st.HpPct / st.Wins : 0) + " %");
             }
+        }
+
+        /// Un événement voté joué par les robots. Les loyaux votent « bien » avec la chance SKILL (65 par défaut) ;
+        /// le possédé gâche quand il le peut avec la chance SABOT (60 par défaut). Renvoie vrai si la récompense a été gâchée ou réduite.
+        private static readonly string[] EventPool = { "reliquaire", "reliquaire", "arc", "arc", "offrande", "offrande", "couronnement", "garde", "onction", "balance", "champ", "trou", "gamelle" };
+
+        private static int EnvInt(string name, int def) => int.TryParse(Environment.GetEnvironmentVariable(name), out int v) ? v : def;
+
+        private static bool PlayEvent(ArcanaCatalog cat, ArcanaRun run, Rng rng, int[] suspicion)
+        {
+            int players = run.Party.Count, poss = run.Possessed;
+            int skill = EnvInt("SKILL", 65), sabot = EnvInt("SABOT", 60);
+            VoteEvent ev = cat.Events[EventPool[rng.Next(EventPool.Length)]];
+            VoteSession v = run.OpenVote(ev);
+            List<int> loyal = Enumerable.Range(0, players).Where(i => i != poss).ToList();
+            double hpPct = run.Party.Average(p => (p.Hp < 0 ? 100.0 : p.Hp * 100.0 / Math.Max(1, run.MaxHpOf(run.Party.IndexOf(p)))));
+            bool sabotage = poss >= 0 && rng.Next(100) < sabot;
+            if (ev.Mode == VoteMode.Designate)
+            {
+                bool harm = ev.Id == "trou";
+                for (int i = 0; i < players; i++)
+                {
+                    int pick;
+                    if (i == poss) pick = harm ? loyal.OrderBy(j => run.Party[j].Hp).First() : poss;
+                    else if (harm) pick = Enumerable.Range(0, players).OrderByDescending(j => run.Party[j].Hp + rng.Next(6)).First();
+                    else if (rng.Next(100) < skill) pick = ev.Id == "gamelle" ? loyal.OrderBy(j => run.Party[j].Hp).First() : loyal.OrderBy(j => suspicion[j] * 10 + rng.Next(10)).First();
+                    else pick = rng.Next(players);
+                    v.Cast(i, pick);
+                }
+                if (poss >= 0) v.SetSpoil(poss, sabotage);
+            }
+            else
+            {
+                for (int i = 0; i < players; i++)
+                {
+                    int pick;
+                    if (ev.Id == "arc" || ev.Id == "offrande") pick = i == poss && sabotage ? 1 : 0;
+                    else if (ev.Id == "balance") pick = (hpPct < 60) == (i != poss) ? 0 : 1;
+                    else pick = (hpPct < 60) == (i != poss) ? 1 : 0;
+                    v.Cast(i, pick);
+                }
+                if (ev.Extra != null && sabotage) v.CastExtra(poss, 0);
+            }
+            EventOutcome o = run.ResolveEvent(ev, v);
+            if (o.Chest != null)
+            {
+                var wishes = new Dictionary<int, string>();
+                List<Relic> chest = o.Chest.Select(id => cat.Relics[id]).ToList();
+                for (int i = 0; i < players; i++) wishes[i] = ArcanaBot.PickRelic(run, i, chest, i == poss ? BotStyle.Traitre : BotStyle.Coordonne, rng);
+                run.ResolveChest(wishes);
+            }
+            if (o.InsigneFor >= 0)
+            {
+                string id = ArcanaBot.PickRelic(run, o.InsigneFor, run.InsigneOffers(o.InsigneFor), BotStyle.Coordonne, rng);
+                if (id != null) run.GiveRelic(o.InsigneFor, id);
+            }
+            if (o.CardTier >= 0)
+                for (int i = 0; i < players; i++)
+                {
+                    ArcanaCard pick = ArcanaBot.PickReward(run.Offers(i, o.CardTier), run.Party[i], i == poss ? BotStyle.Traitre : BotStyle.Coordonne, rng);
+                    if (pick != null) run.Take(i, pick);
+                }
+            // Les robots se méfient de celui à qui on a fait confiance pour rien.
+            if (o.Spoiled && o.Designated >= 0) suspicion[o.Designated] += 2;
+            bool lost = o.Spoiled || (o.Designated >= 0 && o.Designated == poss && (ev.Id == "garde" || ev.Id == "onction" || ev.Id == "couronnement" || ev.Id == "gamelle"));
+            return lost;
         }
 
         private static string Pct(int a, int b) => b == 0 ? "-" : (a * 100 / b) + " %";
@@ -228,6 +337,15 @@ namespace Deck.Sim
                 foreach (ArcanaEvent e in k.Drain())
                     if (e.Text != null && e.Visibility == Visibility.Public) Console.WriteLine(e.Text);
             }
+        }
+
+        /// Tableau des reliques (Markdown), pour les documents et les autres fils.
+        private static void Relics(ArcanaCatalog cat)
+        {
+            Console.WriteLine("| Identifiant | Nom | Pour qui | Genre | Effet | Dessin |");
+            Console.WriteLine("|---|---|---|---|---|---|");
+            foreach (Relic r in cat.Relics.Values.OrderBy(r => r.Louche ? 2 : r.ClassId == "" ? 0 : 1).ThenBy(r => r.ClassId).ThenBy(r => r.Insigne))
+                Console.WriteLine("| " + r.Id + " | " + r.Name + " | " + (r.ClassId == "" ? "tous" : cat.Classes[r.ClassId].Name) + " | " + (r.Louche ? "louche 🕳" : r.Insigne ? "insigne" : "ordinaire") + " | " + r.Text + " | " + r.Scene + " |");
         }
 
         private static void Cards(ArcanaCatalog cat)
@@ -284,13 +402,17 @@ namespace Deck.Sim
             sb.Append("\"bossDeck\":[" + string.Join(",", cat.BossDeck.Select(Q)) + "],");
             sb.Append("\"buys\":[" + string.Join(",", cat.Buys.Values.Select(x => "{\"id\":" + Q(x.Id) + ",\"name\":" + Q(x.Name) + ",\"text\":" + Q(x.Text) + ",\"cost\":" + x.Cost + ",\"kind\":" + Q(x.Kind.ToString()) + ",\"seal\":" + J(x.Seal) + "}")) + "],");
             sb.Append("\"objectives\":[" + string.Join(",", cat.Objectives.Values.Select(x => "{\"id\":" + Q(x.Id) + ",\"name\":" + Q(x.Name) + ",\"text\":" + Q(x.Text) + ",\"kind\":" + Q(x.Kind.ToString()) + "}")) + "],");
+            sb.Append("\"relics\":{" + string.Join(",", cat.Relics.Values.Select(r =>
+                Q(r.Id) + ":{\"id\":" + Q(r.Id) + ",\"name\":" + Q(r.Name) + ",\"cls\":" + Q(r.ClassId) + ",\"insigne\":" + J(r.Insigne) + ",\"louche\":" + J(r.Louche) + ",\"note\":" + r.Note
+                + ",\"text\":" + Q(r.Text) + ",\"scene\":" + Q(r.Scene) + ",\"fx\":[" + string.Join(",", r.Effects.Select(e => "{\"kind\":" + Q(e.Kind.ToString()) + ",\"n\":" + e.Amount + ",\"every\":" + e.Every
+                    + ",\"passive\":" + Q(e.Passive.ToString()) + ",\"card\":" + Q(e.CardId) + "}")) + "]}")) + "},");
             sb.Append("\"cards\":{" + string.Join(",", cat.Cards.Values.Select(d =>
                 Q(d.Id) + ":{\"id\":" + Q(d.Id) + ",\"cls\":" + Q(d.ClassId) + ",\"name\":" + Q(d.Name) + ",\"text\":" + Q(d.Text) + ",\"cost\":" + d.Cost + ",\"costX\":" + J(d.CostX)
                 + ",\"costRule\":" + Q(d.CostRule.ToString()) + ",\"kind\":" + Q(d.Kind.ToString()) + ",\"rarity\":" + Q(d.Rarity.ToString()) + ",\"aim\":" + Q(d.Aim.ToString())
                 + ",\"exhaust\":" + J(d.Exhaust) + ",\"retain\":" + J(d.Retain) + ",\"sly\":" + J(d.Sly) + ",\"unplayable\":" + J(d.Unplayable) + ",\"louche\":" + J(d.Louche) + ",\"accord\":" + J(d.Accord)
                 + ",\"upCost\":" + J(d.UpCost) + ",\"endTurnHpLoss\":" + d.EndTurnHpLoss + ",\"ethereal\":" + J(d.Ethereal) + ",\"needsEmptyDraw\":" + J(d.NeedsEmptyDraw) + ",\"killGrow\":" + d.KillGrow + ",\"scene\":" + Q(d.Scene ?? "") + ",\"arch\":" + Q(d.Archetype) + ",\"passive\":" + Q(d.Passive.ToString()) + ",\"passiveValue\":" + d.PassiveValue
                 + ",\"fx\":[" + string.Join(",", d.Effects.Select(f => "{\"op\":" + Q(f.Op.ToString()) + ",\"n\":" + f.Amount + ",\"hits\":" + f.Hits + ",\"x\":" + J(f.X) + ",\"sel\":" + Q(f.Sel.ToString())
-                    + ",\"suit\":" + (int)f.Suit + ",\"scale\":" + Q(f.Scale.ToString()) + ",\"per\":" + f.Per + ",\"div\":" + f.Div + ",\"card\":" + Q(f.CardId) + ",\"noUp\":" + J(f.NoUp) + ",\"ifEx\":" + J(f.IfExhausted) + ",\"ifFirst\":" + J(f.IfFirst) + ",\"candle\":" + f.Candle + "}")) + "]}")) + "},");
+                    + ",\"suit\":" + (int)f.Suit + ",\"scale\":" + Q(f.Scale.ToString()) + ",\"per\":" + f.Per + ",\"div\":" + f.Div + ",\"card\":" + Q(f.CardId) + ",\"noUp\":" + J(f.NoUp) + ",\"ifEx\":" + J(f.IfExhausted) + ",\"ifFirst\":" + J(f.IfFirst) + ",\"ifShadow\":" + J(f.IfShadow) + ",\"candle\":" + f.Candle + "}")) + "]}")) + "},");
             sb.Append("\"classes\":{" + string.Join(",", cat.Classes.Values.Select(h =>
                 Q(h.Id) + ":{\"id\":" + Q(h.Id) + ",\"name\":" + Q(h.Name) + ",\"arcana\":" + Q(h.Arcana) + ",\"hp\":" + h.MaxHp + ",\"suit\":" + (int)h.Suit + ",\"mechanic\":" + Q(h.Mechanic) + ",\"mechanicText\":" + Q(h.MechanicText)
                 + ",\"innate\":" + Q(h.Innate.ToString()) + ",\"innateValue\":" + h.InnateValue + ",\"innateName\":" + Q(h.InnateName) + ",\"innateText\":" + Q(h.InnateText)

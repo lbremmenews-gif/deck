@@ -73,6 +73,7 @@ namespace Deck.Rules.Arcana
         public readonly List<CardInst> Discard = new List<CardInst>();
         public readonly List<CardInst> Exhausted = new List<CardInst>();
         public readonly Dictionary<PassiveKind, int> Powers = new Dictionary<PassiveKind, int>();
+        public readonly List<Relic> Relics = new List<Relic>();
         public readonly HashSet<int> AveuUsed = new HashSet<int>();
         public int Energy;
         public int EnergyNext;
@@ -83,6 +84,14 @@ namespace Deck.Rules.Arcana
         public int TempThorns;
         public int BurnOnHit;
         public bool Taunt;
+        /// Le Hibou : false = prêtre de Lumière (ses cartes telles qu'écrites), true = prêtre d'Ombre
+        /// (l'Armure et les soins de ses cartes deviennent des dégâts). Il y reste jusqu'à ce qu'une carte le fasse basculer.
+        public bool Shadow;
+        /// Cartes jouées en Ombre depuis qu'il y est entré : payées en Armure pour toute la table au retour en Lumière.
+        public int ShadowPlays;
+        public bool FormSwitched;
+        /// Le héros qui, ce tour, encaisse à sa place les attaques des anges (Provocation). -1 : personne.
+        public int GuardedBy = -1;
         /// La Porte : ce tour, les alliés ne peuvent rien jouer sur lui.
         public bool Sealed;
         /// L'Éclusier l'a mis de l'autre côté : au prochain tour, il sera séparé de ses alliés.
@@ -165,6 +174,8 @@ namespace Deck.Rules.Arcana
         /// Voix en plus (achat du possédé) ou en moins (Bâillon) au prochain combat.
         public int VoiceDelta;
         public List<CardInst> Deck = new List<CardInst>();
+        /// Les reliques du joueur (identifiants). Visibles de toute la table.
+        public List<string> Relics = new List<string>();
 
         public static HeroLoadout Starter(ArcanaCatalog c, string classId, string name = null, bool possessed = false)
         {
