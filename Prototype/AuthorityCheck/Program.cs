@@ -125,6 +125,7 @@ namespace Deck.AuthorityCheck
             if (args.Length > 1 && args[1] == "indices") ArcanaAuthority.CluesEnabled = true;
             // « conseil » : le Conseil d'après gardien est joué aussi (dans le jeu, il attend encore son écran).
             if (args.Contains("conseil")) ArcanaAuthority.CouncilScreens = true;
+            if (args.Contains("carte")) ArcanaAuthority.GrandMapMode = true; // la grande carte (FlowOptions.GrandMap())
             // « taille » en dernier argument : mesure ce que pèse une vue envoyée à un invité (JSON compressé, comme NetCodec côté Unity).
             bool sizes = args.Length > 0 && args[args.Length - 1] == "taille";
             // « chahut » : entre deux gestes des robots, un joueur envoie n'importe quoi (mauvais moment, mauvaise cible, valeurs absurdes),

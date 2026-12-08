@@ -320,6 +320,22 @@ namespace Deck.UI
                         label = "souvenir choisi"; clicked = true;
                         break;
                     }
+                case FK.MapMove:
+                case FK.Elect:
+                case FK.Announce:
+                case FK.Coup:
+                case FK.PlaceVote:
+                case FK.MapAck:
+                    {
+                        // la grande carte : chaque geste du robot a son bouton (UI/CombatScreen.Grid.cs)
+                        string gk = fi.Kind == FK.MapMove ? "grid:dir" + fi.a : fi.Kind == FK.Elect ? "grid:elect" + fi.a : fi.Kind == FK.Announce ? "grid:say" + fi.a
+                            : fi.Kind == FK.Coup ? "grid:coup" + fi.a : fi.Kind == FK.PlaceVote ? "grid:opt" + fi.a : "grid:ack";
+                        Vector2 p = Screen.DebugTargetStage(gk);
+                        if (p.x < -900f) break;
+                        yield return ClickStage(p);
+                        label = "grande carte (" + gk + ")"; clicked = true;
+                        break;
+                    }
                 case FK.Bag:
                     {
                         Vector2 p = Screen.DebugTargetStage("bag:" + fi.a);

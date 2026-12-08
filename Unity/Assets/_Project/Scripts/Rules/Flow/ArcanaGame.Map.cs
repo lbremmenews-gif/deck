@@ -17,16 +17,19 @@ namespace Deck.Rules.Flow
     //   ViewFor -> FillGrid ; FlowBot.Act -> GridBot.Act.
     // ===================================================================================================
 
+    [Serializable]
     public sealed class GridCaseV
     {
         public int x, y;
         public int region;        // 1 à 6 : L'Échelle, Le Firmament, Le Jardin, La Mer de Verre, La Cité, Salem
         public int kind;          // CaseKind tel que CE siège le voit (0 : face cachée). Le possédé voit tout.
+        public bool seen;         // la table voit cette case (le possédé, lui, les voit toutes : il sait ainsi ce que les autres ignorent)
         public bool done;         // la table y est passée
         public bool trap;         // possédé seulement : un Autel du Prêtre encore déguisé
         public int mask;          // possédé seulement : ce que la table croit voir d'un Autel (CaseKind), sinon 0
     }
 
+    [Serializable]
     public sealed class GridAnnounceV
     {
         public int x, y;          // la case d'où l'annonce a été faite
@@ -37,6 +40,7 @@ namespace Deck.Rules.Flow
         public int step;
     }
 
+    [Serializable]
     public sealed class GridCoupV
     {
         public int id;            // à renvoyer dans IntentKind.Coup
@@ -46,6 +50,7 @@ namespace Deck.Rules.Flow
         public bool can;
     }
 
+    [Serializable]
     public sealed class GridV
     {
         public bool on;
@@ -596,7 +601,7 @@ namespace Deck.Rules.Flow
             {
                 CaseKind k = m.Shown(c, poss);
                 bool trap = poss && c.Kind == CaseKind.Piege && !c.Done;
-                g.cases.Add(new GridCaseV { x = c.X, y = c.Y, region = c.Region, kind = (int)k, done = c.Done, trap = trap, mask = trap ? (int)c.Mask : 0 });
+                g.cases.Add(new GridCaseV { x = c.X, y = c.Y, region = c.Region, kind = (int)k, seen = c.Seen, done = c.Done, trap = trap, mask = trap ? (int)c.Mask : 0 });
             }
             foreach (MapCase c in m.Trail) g.trail.Add(c.X + c.Y * m.K.N);
             foreach (MapAnnounce a in m.Announces)

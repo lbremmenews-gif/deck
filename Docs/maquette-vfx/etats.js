@@ -62,6 +62,20 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     const glyph = (x, name, cx, cy, k, seed) => U.at(x, cx, cy, k, () => G[name](x, K.rnd(seed || 7)));
     Object.keys(G).forEach(g => mk('etat_' + g, 128, 128, x => glyph(x, g, 64, 64, 1.05, 7)));
     mk('picto_casque', 128, 128, x => U.at(x, 64, 62, 1.05, () => casque(x, K.rnd(7))));
+    // ---------- les cases de la grande carte (refonte du 8 décembre) : nuée, coffre, zone secrète, cloche, Autel du Prêtre ----------
+    const CASES = {
+      nuee: (c, r) => { K.blob(c, r, -22, 10, 24, 19, CREAM, 6); K.blob(c, r, 6, -8, 28, 26, CREAM, 6); K.blob(c, r, 30, 12, 20, 17, CREAM, 6); K.blob(c, r, -22, 10, 19, 14, CREAM, 0); K.blob(c, r, 6, -6, 23, 21, CREAM, 0); K.blob(c, r, 28, 12, 15, 12, CREAM, 0); K.blob(c, r, 4, 12, 30, 12, CREAM, 0); K.line(c, r, [[-34, 27], [40, 27]], 6, INK, 1); },
+      coffre: (c, r) => { K.shape(c, r, [[-40, -6], [40, -6], [40, 38], [-40, 38]], YELLOW, 6); K.shape(c, r, [[-40, -6], [-32, -36], [32, -36], [40, -6]], RED, 6); K.shape(c, r, [[-9, -14], [9, -14], [9, 8], [-9, 8]], CREAM, 4); K.blob(c, r, 0, -3, 3.5, 3.5, INK, 0); },
+      secret: (c, r) => { K.shape(c, r, [[0, -46], [46, 38], [-46, 38]], BLUE, 6); K.blob(c, r, 0, 6, 11, 11, CREAM, 4); K.shape(c, r, [[-6, 12], [6, 12], [10, 30], [-10, 30]], CREAM, 4); },
+      cloche: (c, r) => { K.shape(c, r, [[-10, -38], [10, -38], [24, -10], [28, 20], [42, 32], [-42, 32], [-28, 20], [-24, -10]], YELLOW, 6); K.blob(c, r, 0, 40, 8, 8, INK, 0); K.blob(c, r, 0, -43, 6, 6, INK, 0); K.line(c, r, [[-24, 12], [24, 12]], 4, INK, 1); },
+      autel: (c, r) => { K.shape(c, r, [[-32, 6], [32, 6], [32, 42], [-32, 42]], GREY, 6); K.shape(c, r, [[-46, -8], [46, -8], [46, 8], [-46, 8]], CREAM, 6); K.shape(c, r, [[-12, -8], [12, -8], [12, 30], [0, 20], [-12, 30]], RED, 5); for (const x of [-30, 30]) { K.shape(c, r, [[x - 5, -30], [x + 5, -30], [x + 5, -8], [x - 5, -8]], YELLOW, 4); K.blob(c, r, x, -40, 5, 8, RED, 3); } },
+    };
+    Object.keys(CASES).forEach(g => mk('case_' + g, 128, 128, x => U.at(x, 64, 64, 1.05, () => CASES[g](x, K.rnd(11)))));
+    // ---------- la déchirure (un héros a donné son bras : un bout de sa carte est arraché à l'épaule, il revient à la Repousse) ----------
+    // Posée sur le bord droit de la carte : le trou sombre, une frange de papier déchiré, le trait d'encre.
+    const tearPts = [[62, -46], [30, -52], [14, -36], [-2, -42], [-14, -22], [-32, -18], [-22, 0], [-36, 14], [-16, 22], [-8, 42], [10, 34], [24, 50], [62, 46]];
+    const tear = (c, r) => { K.shape(c, r, tearPts, CREAM, 5); K.shape(c, r, tearPts.map(([x, y]) => [62 + (x - 62) * 0.8, y * 0.8]), '#2a2630', 3); };
+    mk('carte_dechirure', 256, 256, x => U.at(x, 124, 128, 2.0, () => tear(x, K.rnd(5))));
     // ---------- les fonds de pastille (184 x 92 : posés à 92 x 46 à l'écran) ----------
     const pill = (x, fill, edge, seed) => {
       const r = K.rnd(seed);

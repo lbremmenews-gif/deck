@@ -615,6 +615,105 @@ namespace Deck.Authority
                 new Line { id = "conseil_3", four = false, text = "Élisez un Chef. Il en faut un, pour savoir à qui en vouloir." },
                 new Line { id = "conseil_4", four = false, text = "Des chiffres, des cartes à donner, une épingle à poser. Parlez franchement. Je note tout." },
             } },
+            // ---- la grande carte (refonte du 8 décembre) : sous-titres seuls, pas de voix enregistrée ----
+            new Trigger { id = "grande_carte", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "grande_carte_1", four = false, text = "Le Paradis, face cachée. Quelque part, une Porte, et celui qui la garde. Marchez. Je compte vos pas." },
+                new Line { id = "grande_carte_2", four = false, text = "Plus de chemin tracé. Des cases, retournées une à une. Derrière l'une d'elles, la Terre." },
+                new Line { id = "grande_carte_3", four = false, text = "Vous partez du milieu. C'est l'endroit le plus loin de tout. Choisissez une direction, et disputez-vous en route." },
+            } },
+            new Trigger { id = "bagage", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "bagage_1", four = false, text = "Avant de partir, un bagage chacun. On ne choisit pas ce qu'on emporte au Paradis. Ici, si." },
+                new Line { id = "bagage_2", four = false, text = "Trois bagages, un seul à prendre. Les deux autres resteront là. Ils ont l'habitude." },
+                new Line { id = "bagage_3", four = false, text = "Prenez ce qui vous ressemble. Vous aurez tout le chemin pour le regretter." },
+            } },
+            new Trigger { id = "election", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "election_1", four = false, text = "Il vous faut un Chef. Lui seul lira la Lanterne. Vous, vous lirez son visage." },
+                new Line { id = "election_2", four = false, text = "On vote. Pas pour soi : ce serait trop simple, et l'un de vous n'attend que cela." },
+                new Line { id = "election_3", four = false, text = "Un Chef, pour trois pas. Après, vous aurez le temps de vous demander pourquoi lui." },
+            } },
+            new Trigger { id = "lanterne", priority = 2, chance = 70, lines = new[]
+            {
+                new Line { id = "lanterne_1", four = false, text = "La Lanterne ne ment pas. Le Chef, je ne sais pas. Écoutez bien le chiffre." },
+                new Line { id = "lanterne_2", four = false, text = "Un seul regarde. Les autres attendent un nombre. C'est peu, un nombre, pour faire confiance." },
+                new Line { id = "lanterne_3", four = false, text = "La Lanterne s'allume pour une seule paire d'yeux. Ce qu'elle dit ensuite passe par une bouche." },
+            } },
+            new Trigger { id = "annonce", priority = 1, chance = 45, lines = new[]
+            {
+                new Line { id = "annonce_1", four = false, text = "C'est noté sur la carte. Le chiffre est dit. Qu'il soit vrai est une autre affaire." },
+                new Line { id = "annonce_2", four = false, text = "Un chiffre de plus. Comparez-le aux autres. Les menteurs comptent mal, à la longue." },
+                new Line { id = "annonce_3", four = false, text = "Retenez qui a dit quoi. Les chiffres ne se contredisent pas tout seuls." },
+            } },
+            new Trigger { id = "nuee_vide", priority = 1, chance = 50, lines = new[]
+            {
+                new Line { id = "nuee_vide_1", four = false, text = "Une nuée vide. Personne. Profitez-en pour trier vos cartes : c'est rare, ici, le calme." },
+                new Line { id = "nuee_vide_2", four = false, text = "Rien à frapper. Vous avez l'air déçus. Rangez vos jeux, cela passera." },
+            } },
+            new Trigger { id = "lieu_sacre", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "lieu_sacre_1", four = false, text = "Une couronne, et quatre têtes. Le compte n'y est pas. Il n'y est jamais." },
+                new Line { id = "lieu_sacre_2", four = false, text = "Couronnez l'un des vôtres. Choisissez bien : on confie rarement une couronne au bon." },
+            } },
+            new Trigger { id = "lieu_longue_vue", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "lieu_longue_vue_1", four = false, text = "Une longue-vue. Regarder au loin, ou fouiller à ses pieds. Savoir, ou avoir. Vieux débat." },
+                new Line { id = "lieu_longue_vue_2", four = false, text = "On peut y voir la Porte, un peu. Ou se servir dans la malle. Les deux ne tiennent pas dans le même vote." },
+            } },
+            new Trigger { id = "lieu_bras", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "lieu_bras_1", four = false, text = "Un billot, un linge propre. On vous propose un marché. Il manque juste un volontaire." },
+                new Line { id = "lieu_bras_2", four = false, text = "Un bras contre des cadeaux. Votez. Remarquez bien qui lève la patte pour le bras d'un autre." },
+            } },
+            new Trigger { id = "bras_droit", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "bras_droit_1", four = false, text = "C'est fait. Il jouera d'une seule patte, un tour sur deux. Dites-lui merci. Maintenant." },
+                new Line { id = "bras_droit_2", four = false, text = "Un bras de moins à la table. Les cadeaux sont là. Personne n'ose les ouvrir le premier." },
+            } },
+            new Trigger { id = "bras_refuse", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "bras_refuse_1", four = false, text = "Vous refusez. Le billot reste propre. C'est bien. C'est peut-être dommage." },
+            } },
+            new Trigger { id = "repousse", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "repousse_1", four = false, text = "Une source tiède. On y plonge l'épaule, et le bras revient. Ici, tout repousse. Presque tout." },
+            } },
+            new Trigger { id = "cloche", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "cloche_1", four = false, text = "Une cloche. Quand elle sonne, la Porte change de place. Vos chiffres d'avant ne valent plus rien." },
+                new Line { id = "cloche_2", four = false, text = "Elle a sonné. Tout ce qu'on vous a annoncé est à jeter. Les mensonges aussi : c'est toujours cela." },
+            } },
+            new Trigger { id = "autel_pretre", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "autel_pretre_1", four = false, text = "Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède. Quelqu'un, ici, le savait." },
+                new Line { id = "autel_pretre_2", four = false, text = "Un autel. Vous y laissez des forces, et lui en prend. Demandez-vous qui a montré cette direction." },
+            } },
+            new Trigger { id = "christ_cosmique", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "christ_cosmique_1", four = false, text = "Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde." },
+                new Line { id = "christ_cosmique_2", four = false, text = "Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses." },
+            } },
+            new Trigger { id = "gardien_parle", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "gardien_parle_1", four = false, text = "Un Gardien tombé ne ment plus. Ce chiffre-là est sûr. Posez-le à côté des autres, et regardez qui pâlit." },
+                new Line { id = "gardien_parle_2", four = false, text = "Enfin un chiffre vrai. Comparez. Je vous laisse faire les soustractions." },
+            } },
+            new Trigger { id = "porte_deplacee", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "porte_deplacee_1", four = false, text = "Un grondement. La Porte a bougé. Ce n'est pas la cloche. C'est l'un de vous." },
+                new Line { id = "porte_deplacee_2", four = false, text = "La Porte change de place, et personne n'a rien sonné. Regardez-vous. Lentement." },
+            } },
+            new Trigger { id = "porte_trouvee", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "porte_trouvee_1", four = false, text = "Elle est là. Derrière, la Terre. Devant, lui. Vous saviez bien que ce ne serait pas gratuit." },
+                new Line { id = "porte_trouvee_2", four = false, text = "La Porte. Vous l'avez trouvée. Il vous attendait : il a tout son temps, lui." },
+            } },
+            new Trigger { id = "nuit_tombe", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "nuit_tombe_1", four = false, text = "Vous avez trop marché. La Nuit tombe. La Porte ne vous attend plus : c'est lui qui vient." },
+                new Line { id = "nuit_tombe_2", four = false, text = "La Nuit. Il n'y en avait jamais eu, ici. Elle est pour vous. Lui aussi." },
+            } },
             new Trigger { id = "main_s_abat", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "main_s_abat_1", four = false, text = "La main qui poussait vos pions s'arrête. Elle ne montre plus la route. Elle la ferme." },

@@ -197,6 +197,14 @@ namespace Deck.UI
             lt.textWrappingMode = TextWrappingModes.Normal;
             lt.overflowMode = TextOverflowModes.Truncate;
 
+            if (f.grid != null && f.grid.on)
+            {
+                // Sur la grande carte, la boutique de l'ombre n'existe plus : le possédé a trois coups, écrits au bas de l'écran de la carte.
+                TextMeshProUGUI gt = Txt(panel, "<b>TES COUPS</b>\n\nSur la grande carte, tu n'achètes plus rien ici. Tes trois coups (brouiller la Lanterne, tendre une embuscade, déplacer la Porte) sont au bas de l'écran de la carte, et se paient en Dîme.\n\nTu gagnes 1 de Dîme à chaque élection d'un Chef.", 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+                Local(gt.rectTransform, 330, 20, 620, 640);
+                gt.textWrappingMode = TextWrappingModes.Normal;
+                return;
+            }
             TextMeshProUGUI st = Txt(panel, s.canBuy ? "LA BOUTIQUE DE L'OMBRE" : "LA BOUTIQUE EST FERMÉE POUR L'INSTANT", 20, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
             Local(st.rectTransform, 330, -300, 620, 40);
             float y = -240f;
@@ -389,6 +397,8 @@ namespace Deck.UI
             int seat = v.playerId;
             int seen = _noticeSeen.TryGetValue(seat, out int s0) ? s0 : 0;
             bool want = f.notice != null && f.notice.id > seen && f.notice.lines != null;
+            // Sur la grande carte, un lieu à lire écrit déjà ce texte en grand à droite du plateau (avec son bouton CONTINUER) : pas de second panneau par-dessus.
+            if (want && (F.FlowPhase)f.phase == F.FlowPhase.MapInfo && f.grid != null && f.grid.on && f.notice.title == f.grid.title) { _noticeSeen[seat] = f.notice.id; want = false; }
             if (!want) { if (_noticeShownId >= 0) ClearNotice(); return; }
             if (_noticeShownId == f.notice.id && _noticeShownSeat == seat) return;
             ClearNotice();
@@ -438,6 +448,13 @@ namespace Deck.UI
                 case F.FlowPhase.Trial:
                     sb.Append(f.trial.id).Append('|').Append(f.trial.stage).Append('|').Append(f.trial.myPick).Append('|').Append(f.trial.votedCount).Append('|').Append(string.Join(",", f.trial.roped)).Append('|').Append(string.Join(",", f.trial.tiles));
                     break;
+                case F.FlowPhase.GrandMap:
+                case F.FlowPhase.Election:
+                case F.FlowPhase.Lantern:
+                case F.FlowPhase.Place:
+                case F.FlowPhase.MapInfo:
+                    sb.Append(GridSignature(f));
+                    break;
                 case F.FlowPhase.Bag:
                     sb.Append(f.bag.mine).Append('|').Append(string.Join(",", f.bag.offers.Select(o => o.id + ":" + o.cards.Count))).Append('|');
                     foreach (F.SeatV bs in f.seats) sb.Append(bs.ready ? '1' : '0');
@@ -485,6 +502,11 @@ namespace Deck.UI
                 case F.FlowPhase.Vigil: DrawVigilV2(v, f); return;
                 case F.FlowPhase.Council: DrawCouncilV2(v, f); return;
                 case F.FlowPhase.Bag: DrawBagV2(v, f); return;
+                case F.FlowPhase.GrandMap:
+                case F.FlowPhase.Election:
+                case F.FlowPhase.Lantern:
+                case F.FlowPhase.Place:
+                case F.FlowPhase.MapInfo: DrawGridV2(v, f); return;
             }
         }
 
