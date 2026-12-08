@@ -96,14 +96,15 @@
     at(ctx, x, y, o.lean || 0, k, () => {
       [[-12, 0], [12, 0]].forEach(f => tri(ctx, r, [f[0] - 8, 0], [f[0], -10], [f[0] + 8, 0], YELLOW, 3));
       if (o.staff) { K.line(ctx, r, [[46, 0], [46, -150]], 5, INK, 0.3); K.line(ctx, r, [[46, 0], [46, -150]], 2, YELLOW, 0.3); K.line(ctx, r, [[34, -134], [58, -134]], 5, INK, 0.2); K.line(ctx, r, [[34, -134], [58, -134]], 2, YELLOW, 0.2); }
-      K.shape(ctx, r, [[-30, -6], [-36, -60], [-22, -92], [22, -92], [36, -60], [30, -6]], CREAM, 4);
-      for (let j = 0; j < 3; j++) K.line(ctx, r, [[-16, -52 + j * 16], [-8, -44 + j * 16], [0, -52 + j * 16], [8, -44 + j * 16], [16, -52 + j * 16]], 2, INK, 0.3);
-      [-1, 1].forEach(sd => at(ctx, sd * 28, -74, -sd * ((sd < 0 ? o.wingL : o.wingR) || 0), 1, () => K.shape(ctx, r, [[0, -4], [sd * 20, 4], [sd * 24, 70], [sd * 4, 62], [-sd * 6, 20]], RED, 4)));
+      const SH = '#23202a', dk = !!o.dark, WING = dk || o.darkWings ? SH : RED;   // o.dark : la forme d'Ombre
+      K.shape(ctx, r, [[-30, -6], [-36, -60], [-22, -92], [22, -92], [36, -60], [30, -6]], dk ? NIGHT : CREAM, 4);
+      for (let j = 0; j < 3; j++) K.line(ctx, r, [[-16, -52 + j * 16], [-8, -44 + j * 16], [0, -52 + j * 16], [8, -44 + j * 16], [16, -52 + j * 16]], 2, dk ? CREAM : INK, 0.3);
+      [-1, 1].forEach(sd => at(ctx, sd * 28, -74, -sd * ((sd < 0 ? o.wingL : o.wingR) || 0), 1, () => K.shape(ctx, r, [[0, -4], [sd * 20, 4], [sd * 24, 70], [sd * 4, 62], [-sd * 6, 20]], WING, 4)));
       at(ctx, 0, -96, o.peck || 0, 1, () => {
-        K.shape(ctx, r, [[-34, 12], [-40, -28], [-22, -14], [22, -14], [40, -28], [34, 12], [0, 26]], FLESH, 4);
+        K.shape(ctx, r, [[-34, 12], [-40, -28], [-22, -14], [22, -14], [40, -28], [34, 12], [0, 26]], dk ? '#8d8790' : FLESH, 4);
         [[-15, 0], [15, 0]].forEach(e => { K.blob(ctx, r, e[0], e[1], 15, 15, CREAM, 3); if (o.shut) K.line(ctx, r, [[e[0] - 9, e[1]], [e[0] + 9, e[1]]], 3, INK, 0.3); else { K.blob(ctx, r, e[0], e[1], 9, 9, o.mad ? RED : YELLOW, 2.5); dot(ctx, r, e[0] + 1, e[1], 3.6); } });
         tri(ctx, r, [-6, 12], [6, 12], [0, 28], YELLOW, 3);
-        K.shape(ctx, r, [[-18, -16], [-12, -38], [12, -38], [18, -16]], RED, 4); tri(ctx, r, [-10, -38], [0, -58], [10, -38], YELLOW, 4);
+        K.shape(ctx, r, [[-18, -16], [-12, -38], [12, -38], [18, -16]], dk ? SH : RED, 4); tri(ctx, r, [-10, -38], [0, -58], [10, -38], dk ? RED : YELLOW, 4);
       });
     });
   }
@@ -375,6 +376,80 @@
   S.fond_du_sac = (ctx, r) => { paper(ctx, r); snake(ctx, r, 96, G, 0.95, { noHat: true, path: [[-50, -6], [0, -8], [26, -28], [4, -52], [10, -76], [44, -84], [70, -70]] }); at(ctx, 178, 152, 0, 1.25, () => sack(ctx, r, 0, 0, 1)); bang(ctx, r, 240, 92, 1.1, RED); bang(ctx, r, 240, 92, 0.6, YELLOW); speed(ctx, r, 208, 84, 14, 2); };
   S.ouroboros = (ctx, r) => { paper(ctx, r, { noGround: true }); const p = []; for (let i = 0; i <= 10; i++) { const a = -0.3 + i / 10 * Math.PI * 1.82; p.push([Math.cos(a) * 56, Math.sin(a) * 52]); } snake(ctx, r, 162, 120, 1.0, { path: p, mouth: true, noHat: true }); [[162, 54, 1.0], [234, 98, 0.9], [90, 98, 0.9], [208, 184, 0.8], [116, 184, 0.8]].forEach(q => flame(ctx, r, q[0], q[1], q[2])); };
   S.pierre_philosophale = (ctx, r) => { paper(ctx, r); K.shape(ctx, r, [[162, 84], [196, 110], [186, 152], [140, 156], [126, 114]], RED, 4); K.line(ctx, r, [[162, 84], [158, 120], [140, 156]], 2, INK, 0.3); K.line(ctx, r, [[158, 120], [196, 110]], 2, INK, 0.3); snake(ctx, r, 162, G, 1.0, { path: [[-70, -6], [60, -8], [72, -28], [56, -44], [-50, -40], [-64, -60], [-50, -84], [-16, -98], [20, -100]] }); [[228, 70], [100, 62], [242, 120]].forEach(q => spark(ctx, r, q[0], q[1], 0.8, YELLOW)); };
+
+  // ----- 8 décembre : Cuir Épais, les deux formes du Hibou, la Braise, les quatre souvenirs interdits (des objets, jamais personne) -----
+  const KR = '#c9a66b', SHADE = '#23202a';
+  const shaft = (ctx, r, x, y, rot) => at(ctx, x, y, rot, 1, () => { K.line(ctx, r, [[0, 0], [30, 0]], 3, INK, 0.2); tri(ctx, r, [30, -5], [40, 0], [30, 5], CREAM, 2.5); });
+  const sun = (ctx, r, x, y, rad) => { for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.2; K.line(ctx, r, [[x + Math.cos(a) * (rad + 6), y + Math.sin(a) * (rad + 6)], [x + Math.cos(a) * (rad + 16), y + Math.sin(a) * (rad + 16)]], 3, YELLOW, 0.2); } K.blob(ctx, r, x, y, rad, rad, YELLOW, 3.5); };
+  S.cuir_epais = (ctx, r) => { paper(ctx, r); toad(ctx, r, 156, G, 1.05, { back: true, squash: 0.6 });
+    [[92, 50, 1.2], [150, 42, 1.5], [214, 50, 1.9]].forEach(a => shaft(ctx, r, a[0], a[1], a[2]));
+    [[232, 112, 1.5], [250, 90, 1.2], [264, 72, 0.9]].forEach(q => zig(ctx, r, q[0], q[1], q[2]));
+    at(ctx, 72, 138, 0, 1, () => { shieldPic(ctx, r, 0, 0, 1.4, CREAM); ctx.save(); ctx.beginPath(); ctx.rect(-24, -26, 24, 56); ctx.clip(); shieldPic(ctx, K.rnd(9), 0, 0, 1.4, BLUE); ctx.restore(); K.line(ctx, r, [[0, -20], [0, 22]], 2.5, INK, 0.1); }); };
+  S.eclipse = (ctx, r) => { paper(ctx, r); sun(ctx, r, 74, 66, 20); K.blob(ctx, r, 84, 62, 19, 19, INK, 0);
+    angel(ctx, r, 256, 106, 0.88, { tilt: 0.2, halo: 0.4 });
+    owl(ctx, r, 132, G, 0.84, { lean: 0.42, peck: 0.5, wingL: 0.9, wingR: -0.2, mad: true, darkWings: true });
+    bang(ctx, r, 212, 100, 0.65, RED); feather(ctx, r, 70, 152, 0.5, 0.6, SHADE); feather(ctx, r, 96, 122, -0.3, 0.5, SHADE); };
+  S.aube = (ctx, r) => { paper(ctx, r);
+    for (let i = 0; i < 7; i++) { const a = Math.PI + Math.PI * (i + 0.5) / 7; K.line(ctx, r, [[252 + Math.cos(a) * 46, G + Math.sin(a) * 46], [252 + Math.cos(a) * 62, G + Math.sin(a) * 62]], 3, YELLOW, 0.2); }
+    K.shape(ctx, r, halfArc(252, G, 38, 38), YELLOW, 3.5);
+    owl(ctx, r, 136, G, 0.9, { dark: true, wingL: 1.5, wingR: 1.5, shut: true });
+    feather(ctx, r, 62, 96, -0.5, 0.6, CREAM); feather(ctx, r, 214, 60, 0.4, 0.6, CREAM); feather(ctx, r, 226, 112, 0.2, 0.5, CREAM); shieldPic(ctx, r, 64, 150, 0.8, BLUE); };
+  S.clair_obscur = (ctx, r) => { paper(ctx, r);
+    K.shape(ctx, r, [[20, 10], [162, 10], [162, 214], [20, 214]], NIGHT, 0); K.line(ctx, r, [[26, G], [162, G - 2]], 3, CREAM, 0.6);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 162, 224); ctx.clip(); owl(ctx, K.rnd(5), 162, G, 1.02, { wingL: 1.5, shut: true }); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(162, 0, 162, 224); ctx.clip(); owl(ctx, K.rnd(5), 162, G, 1.02, { dark: true, mad: true, wingR: 1.2 }); ctx.restore();
+    K.line(ctx, r, [[162, 22], [162, 206]], 2.5, INK, 0);
+    K.line(ctx, r, K.ellipsePts(92, 56, 24, 7, 14).concat([[116, 56]]), 4, YELLOW, 0.2); [[70, 78], [92, 84], [114, 78]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0], q[1] + 12]], 2.5, YELLOW, 0.2));
+    slash(ctx, r, 244, 84, 44, -0.8); slash(ctx, r, 256, 104, 44, -0.8); slash(ctx, r, 268, 124, 40, -0.8); };
+  S.ombre_portee = (ctx, r) => { paper(ctx, r); angel(ctx, r, 260, 106, 0.85, { tilt: 0.2, halo: 0.4, shut: true });
+    ctx.save(); ctx.globalAlpha = 0.5; owl(ctx, r, 98, G, 1.14, { lean: 0.3, peck: 0.3, dark: true, wingL: 0.9 }); ctx.restore();
+    owl(ctx, r, 146, G, 0.78, { lean: 0.42, peck: 0.5, wingL: 0.9, wingR: -0.2, mad: true });
+    bang(ctx, r, 218, 104, 0.6, RED); bang(ctx, r, 226, 72, 0.5, NIGHT); };
+  S.penombre = (ctx, r) => { paper(ctx, r);
+    K.shape(ctx, r, [[166, 34], [300, 34], [300, G], [166, G]], NIGHT, 3.5); sun(ctx, r, 82, 68, 17);
+    owl(ctx, r, 166, G, 0.9, { shut: true });
+    ctx.save(); ctx.beginPath(); ctx.rect(166, 34, 134, G - 34); ctx.clip(); ctx.globalAlpha = 0.45; owl(ctx, K.rnd(3), 166, G, 0.9, { dark: true, shut: true }); ctx.restore();
+    orb(ctx, r, 244, 76, 1.2); card(ctx, r, 250, 130, 0.2, 1.1, BLUE); [[64, 132, 1.2], [84, 112, 0.9]].forEach(q => zig(ctx, r, q[0], q[1], q[2])); };
+  S.office_des_tenebres = (ctx, r) => { paper(ctx, r);
+    owl(ctx, r, 162, G - 22, 0.9, { wingL: 1.3, wingR: 1.3 });
+    at(ctx, 80, G, 0, 0.36, () => rat(ctx, r, 0, 0, 1, {})); at(ctx, 232, G, 0, 0.34, () => toad(ctx, r, 0, 0, 1, {})); at(ctx, 268, G, 0, 0.3, () => snake(ctx, r, 0, 0, 1, {}));
+    K.shape(ctx, r, [[118, 150], [162, 158], [206, 150], [206, 182], [162, 190], [118, 182]], CREAM, 3.5); K.line(ctx, r, [[162, 158], [162, 190]], 2.5, INK, 0.1);
+    [162, 170].forEach(yy => { K.line(ctx, r, [[128, yy - 4], [154, yy]], 1.8, INK, 0.2); K.line(ctx, r, [[170, yy], [190, yy - 3]], 1.8, INK, 0.2); });
+    [[204, 136], [222, 112], [246, 92], [226, 66], [262, 70], [270, 118]].forEach(q => { dot(ctx, r, q[0], q[1], 3); K.line(ctx, r, [[q[0] - 6, q[1] - 5], [q[0], q[1]], [q[0] + 6, q[1] - 5]], 1.6, INK, 0.1); }); };
+  S.nuit_blanche = (ctx, r) => { paper(ctx, r);
+    const p = []; for (let i = 0; i <= 32; i++) { const a = i / 32 * Math.PI * 2; p.push([162 + Math.cos(a) * 112, 112 + Math.sin(a) * 60 + Math.sin(a * 5) * 6]); } K.line(ctx, r, p, 5, 'rgba(69,66,77,0.4)', 0.8);
+    [[66, 46, RED], [100, 30, CREAM], [224, 30, CREAM], [258, 46, INK]].forEach(q => { cierge(ctx, r, q[0], G, q[1], q[2], 0); K.line(ctx, r, [[q[0], G - q[1]], [q[0], G - q[1] - 6]], 2.5, INK, 0.1); K.line(ctx, r, [[q[0], G - q[1] - 10], [q[0] - 6, G - q[1] - 22], [q[0] + 5, G - q[1] - 34]], 2.5, NIGHT, 0.6); });
+    owl(ctx, r, 162, G, 0.96, { dark: true, mad: true }); };
+  S.braise_ardente = (ctx, r) => { paper(ctx, r);
+    [-0.5, -0.17, 0.17, 0.5].forEach((a, i) => card(ctx, r, 162 + Math.sin(a) * 96, 168 - Math.cos(a) * 22, a, 1.7, [RED, BLUE, GREEN, YELLOW][i]));
+    puff(ctx, r, 148, 52, 0.7, CREAM); puff(ctx, r, 178, 34, 0.5, CREAM);
+    flame(ctx, r, 150, 96, 0.9); flame(ctx, r, 182, 98, 0.7);
+    K.shape(ctx, r, [[132, 118], [146, 94], [176, 88], [196, 106], [190, 130], [158, 138]], RED, 4); K.shape(ctx, r, [[148, 114], [158, 100], [176, 102], [180, 116], [164, 126]], YELLOW, 0); dot(ctx, r, 166, 112, 4, CREAM);
+    drop(ctx, r, 246, 72, 1.7, BLUE); orb(ctx, r, 270, 106, 0.8); [[62, 60], [84, 78], [60, 100], [84, 118]].forEach(q => heart(ctx, r, q[0], q[1], 0.75, RED)); };
+  S.la_porte = (ctx, r) => { paper(ctx, r);
+    K.shape(ctx, r, [[110, G], [110, 40], [214, 40], [214, G]], NIGHT, 4); K.shape(ctx, r, [[121, G], [121, 51], [203, 51], [203, G]], RED, 3.5);
+    [[131, 62, 193, 104], [131, 116, 193, 168]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[2], q[1]], [q[2], q[3]], [q[0], q[3]], [q[0], q[1]]], 2.2, INK, 0.2));
+    K.shape(ctx, r, [[150, 107], [200, 107], [200, 114], [150, 114]], YELLOW, 2.5); dot(ctx, r, 156, 110, 2.5); dot(ctx, r, 190, 146, 5.5, YELLOW);
+    [[152, 0], [140, 1], [130, 0], [122, 1]].forEach(q => K.line(ctx, r, [[94 - q[1] * 3, q[0]], [108, q[0]]], 2, INK, 0.1)); K.line(ctx, r, [[82, 118], [92, 122], [82, 126]], 1.8, INK, 0.1);
+    [[258, 78, 3.25], [268, 118, 3.1], [256, 152, 2.95]].forEach(a => shaft(ctx, r, a[0], a[1], a[2])); [[218, 82], [226, 116], [216, 148]].forEach(q => bang(ctx, r, q[0], q[1], 0.3)); };
+  S.la_moufle = (ctx, r) => { paper(ctx, r, { noGround: true });
+    const mit = (x, y, rot, k, fx) => at(ctx, x, y, rot, k, () => { if (fx) ctx.scale(-1, 1); K.shape(ctx, r, [[-16, 30], [-18, -10], [-10, -30], [8, -32], [18, -14], [18, 2], [28, -8], [36, -2], [22, 18], [16, 30]], RED, 4); K.shape(ctx, r, [[-18, 30], [18, 30], [18, 42], [-18, 42]], CREAM, 3); [-9, 0, 9].forEach(xx => K.line(ctx, r, [[xx, 31], [xx, 41]], 1.8, INK, 0.1)); K.line(ctx, r, [[-8, -12], [2, -4], [-8, 4]], 2, CREAM, 0.2); });
+    K.line(ctx, r, [[110, 170], [78, 128], [104, 62], [162, 44], [220, 62], [246, 128], [214, 170]], 2.5, INK, 1.2);
+    mit(130, 124, 0.55, 1.15, false); mit(194, 124, -0.55, 1.15, true);
+    [[62, 70], [262, 80], [162, 84], [84, 176], [240, 176]].forEach(q => spark(ctx, r, q[0], q[1], 0.55, BLUE)); };
+  S.la_cloche = (ctx, r) => { paper(ctx, r);
+    K.line(ctx, r, [[56, 56], [92, 56]], 4, INK, 0.2); K.line(ctx, r, [[70, 56], [70, 70], [64, 76]], 3, INK, 0.2); K.line(ctx, r, [[60, 78], [58, 96]], 2.5, INK, 0.3); K.line(ctx, r, [[78, 78], [82, 96]], 2.5, INK, 0.3);
+    K.shape(ctx, r, [[50, 96], [90, 96], [92, 136], [48, 136]], KR, 3.5); K.shape(ctx, r, [[50, 96], [90, 96], [86, 114], [54, 114]], RED, 3); dot(ctx, r, 70, 114, 3, YELLOW);
+    at(ctx, 166, 112, -0.35, 1.3, () => { K.line(ctx, r, [[0, -32], [0, -58]], 10, INK, 0.1); K.line(ctx, r, [[0, -32], [0, -58]], 5, KR, 0.1); K.shape(ctx, r, [[-10, -34], [10, -34], [22, -6], [30, 22], [-30, 22], [-22, -6]], YELLOW, 4); K.line(ctx, r, [[-30, 22], [30, 22]], 5, INK, 0.2); K.blob(ctx, r, 8, 31, 7, 7, NIGHT, 3); });
+    arc(ctx, r, 166, 116, 60, 54, -0.7, 0.5, 3, INK); arc(ctx, r, 166, 116, 60, 54, Math.PI - 0.5, Math.PI + 0.7, 3, INK);
+    card(ctx, r, 246, 62, 0.3, 1.0, RED); card(ctx, r, 266, 106, 0.6, 0.9, BLUE); card(ctx, r, 246, 152, -0.2, 0.9, GREEN); };
+  S.neuf_heures = (ctx, r) => { paper(ctx, r, { night: true, noGround: true });
+    K.blob(ctx, r, 118, 112, 54, 54, CREAM, 4.5); for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; K.line(ctx, r, [[118 + Math.cos(a) * 42, 112 + Math.sin(a) * 42], [118 + Math.cos(a) * 48, 112 + Math.sin(a) * 48]], i % 3 ? 2 : 3.5, INK, 0); }
+    K.line(ctx, r, [[118, 112], [86, 112]], 5.5, INK, 0.1); K.line(ctx, r, [[118, 112], [118, 70]], 3.5, INK, 0.1); dot(ctx, r, 118, 112, 4.5, RED);
+    at(ctx, 228, 92, -0.2, 1.7, () => { K.shape(ctx, r, [[-13, -16], [-2, -16], [-4, -5], [-1, 5], [-3, 16], [-13, 16]], CREAM, 2.5); tri(ctx, r, [-10, -3], [-6, 3], [-10, 9], RED, 0); });
+    at(ctx, 240, 96, 0.12, 1.7, () => { K.shape(ctx, r, [[1, -16], [12, -16], [12, 16], [0, 16], [2, 5], [-1, -5]], CREAM, 2.5); tri(ctx, r, [8, -3], [4, 3], [8, 9], RED, 0); });
+    at(ctx, 234, 176, -1.5, 1.3, () => { K.shape(ctx, r, [[-2, -3], [40, -15], [50, -3], [4, 4]], CREAM, 3); K.shape(ctx, r, [[-2, 3], [40, 15], [50, 3], [4, -4]], CREAM, 3); K.blob(ctx, r, -11, -9, 8, 8, RED, 3); K.blob(ctx, r, -11, 9, 8, 8, RED, 3); dot(ctx, r, -11, -9, 3.5, NIGHT); dot(ctx, r, -11, 9, 3.5, NIGHT); dot(ctx, r, 2, 0, 2.5); });
+    spark(ctx, r, 268, 50, 0.9, YELLOW); spark(ctx, r, 60, 54, 0.6, YELLOW); };
 
   window.cardArtNames = Object.keys(S);
   window.drawCardArt = function (ctx, id, seed) { const f = S[id]; if (!f) return false; ctx.save(); f(ctx, K.rnd(seed || 41)); ctx.restore(); K.shape(ctx, K.rnd(77), FRAME, null, 4.5); return true; };
