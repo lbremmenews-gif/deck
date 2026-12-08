@@ -64,7 +64,7 @@ namespace Deck.UI
             s.all = s.targets.Count >= 2;
             Deck.Rules.Flow.FoeV foe = FoeView(s.src);
             s.name = foe == null ? "" : s.all && !string.IsNullOrEmpty(foe.strikeAll) ? foe.strikeAll : foe.strike;
-            if (StrikeSheet(s.name) == null) s.name = "";
+            if (StrikeSheet(s.name) == null) s.name = StrikeSheet("main") != null ? "main" : ""; // coup pas encore dessiné : la grande main
             return s;
         }
 

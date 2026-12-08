@@ -277,6 +277,25 @@ namespace Deck.UI
                     t.outlineWidth = 0.25f; t.outlineColor = UiKit.Cream;
                     sx += 44f;
                 }
+                // Sa règle propre : le nom en petit titre, l'état à côté ; la phrase s'ouvre en bulle au survol. Lié à un héros : son nom dessous.
+                Transform oldRule = uw.root.Find("Règle de l'ange");
+                if (oldRule != null) DestroyNow(oldRule.gameObject);
+                if (foe.alive && (!string.IsNullOrEmpty(foe.ruleName) || foe.bound >= 0))
+                {
+                    string line = string.IsNullOrEmpty(foe.ruleName) ? "" : "<b>" + Caps(foe.ruleName) + "</b>";
+                    if (!string.IsNullOrEmpty(foe.ruleState)) line += "  <color=#c2412b>" + foe.ruleState + "</color>";
+                    if (foe.bound >= 0)
+                    {
+                        F.HeroV tied = f.combat.heroes.FirstOrDefault(h => h.id == foe.bound);
+                        if (tied != null) line += (line.Length > 0 ? "\n" : "") + "<size=85%>lié à " + Caps(tied.name) + "</size>";
+                    }
+                    TextMeshProUGUI rl = Txt(uw.root, line, 15, UiKit.Ink, false, TextAlignmentOptions.Top, 1);
+                    rl.gameObject.name = "Règle de l'ange";
+                    rl.textWrappingMode = TextWrappingModes.Normal;
+                    rl.outlineWidth = 0.2f; rl.outlineColor = UiKit.Cream;
+                    Local(rl.rectTransform, 0, uw.h * 0.5f + 26f + 66f, uw.w + 60f, 44f);
+                    if (!string.IsNullOrEmpty(foe.rule)) TipOnText(rl.rectTransform, foe.ruleName, foe.rule);
+                }
                 if (foe.playedBySomeone && f.combat.bossPlayer >= 0)
                     uw.nameT.text = Caps(foe.name) + "\n<size=12>TENU PAR " + Caps(SeatName(f.combat.bossPlayer)) + "</size>";
             }
