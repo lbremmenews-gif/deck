@@ -228,9 +228,23 @@ namespace Deck.UI
         /// <summary>Notes d'entrée du combat final (Fez, sceaux) : une à la fois, et seulement quand aucun compte rendu n'est ouvert.</summary>
         private void ShowFezNote(string text) { if (!string.IsNullOrEmpty(text)) _entryNotes.Enqueue(text); }
 
+        /// <summary>Pour le test : notes d'entrée jetées parce qu'on n'était pas (ou plus) au combat final.</summary>
+        public int DebugEntryNotesDropped;
+
         private void TickEntryNotes()
         {
+            // Ces notes n'appartiennent qu'au combat final. Vu sur les captures du 8 décembre : après un combat final, celles qui restaient
+            // en file ressortaient sur la grande carte et dans les combats de la partie suivante, par-dessus la ligne des joueurs.
+            bool final = _v != null && _v.phase == "Combat" && !_v.over && _v.hasFlow && _v.flow != null && _v.flow.combat != null && _v.flow.combat.final;
+            if (!final)
+            {
+                DebugEntryNotesDropped += _entryNotes.Count;
+                _entryNotes.Clear();
+                if (_fezNoteRt != null) { Destroy(_fezNoteRt.gameObject); _fezNoteRt = null; DebugEntryNotesDropped++; }
+                return;
+            }
             if (_entryNotes.Count == 0 || _fezNoteRt != null || NoticeOpen) return;
+            if (Narrator.Showing && !Narrator.Bottom) return; // le Lecteur parle en haut de l'écran : la note attend, les deux bandes ne se touchent pas
             PaperStrip(_entryNotes.Dequeue(), 200f, false, 7f, null, ref _fezNoteRt);
         }
 
