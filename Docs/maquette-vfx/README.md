@@ -343,3 +343,22 @@ Un écran pour feuilleter tout ce que le jeu contient, comme la bibliothèque de
   - Lexique : les mots sur deux colonnes, avec leur pictogramme.
 - **Maquette** : `ArtDirection/interface-v2/maquette_collection_rat.png` et `maquette_collection_hibou.png` (script `collection.js <sortie.png> <catalogue.json> [classe]`, catalogue = `dotnet run --project Sim -- arcanes json`). À droite des cartes de départ, une note dit la façon de jouer de la classe (`mechanic`, `mechanicText`), avec un trait à sa couleur.
 - **Test des règles** : « La_collection_montre_tout_le_jeu_sans_rien_dire_de_la_partie ».
+
+## Les indices à l'écran (8 décembre)
+
+Demande de Loïc du 7 décembre : des mini-jeux qui donnent à chacun des indices sur le possédé, à débattre au moment du vote. Les règles sont faites (Docs/INDICES.md, `ArcanaGame.Clues.cs`) et se jouent déjà dans la démo du navigateur (`Docs/demo/indices.js`, à lire pour le déroulé exact). Il manque les écrans du jeu ; quand ils marchent, passer `ArcanaAuthority.CluesEnabled` à `true`.
+
+Maquettes dans la DA du jeu : `ArtDirection/indices/maquette_veillee.png` et `maquette_deux_envoyes.png` (script `indices.js <sortie.png> <veillee|envoyes>`). Captures de la démo du navigateur, pour le contenu seulement (pas pour le style) : `ArtDirection/indices/demo_*.png`.
+
+Règle d'or pour ces écrans : papier clair, les quatre cartes des héros en rang au milieu, des **billets de papier un peu de travers** à la place des boutons, des jetons ronds, jamais de panneau plein ni de liste de boutons. Le Lecteur garde sa bande en bas.
+
+- **Épreuve** (`phase` 7, `view.trial`, geste `TrialAct` = 18, micros ouverts) : titre et texte en haut (`trial.title`, `trial.text`), `trial.options` pour les choix, `trial.iAct` dit si c'est à moi, `trial.votedCount` combien ont joué.
+  - `tronc` : un tronc de bois dessiné au milieu ; je glisse de 0 à `trial.maxPick` pains (petits jetons à cliquer, a = le nombre). Une ligne dit de qui je verrai la patte (`trial.witnessOf`).
+  - `corde` : étape 0, chacun montre deux joueurs (clic sur deux cartes, a = joueur) ; étape 1, les deux encordés (`trial.roped`, reliés par une corde dessinée) choisissent deux billets : tenir (a = 0) ou lâcher (a = 1). Les autres voient « ils choisissent ».
+  - `question` : la question de la Taupe, la réponse est un joueur (clic sur sa carte, a = joueur).
+  - Les deux envoyés (`garde_manger`, `consigne`, `etabli`) : étape 0 comme la corde ; étape 1, chaque envoyé voit ses deux jetons (`trial.tiles` : 1 Pain, 0 Cendre) en grand et en pose un (a = 0 ou 1 : la place du jeton). Le jeton de l'autre apparaît face cachée dès qu'il est posé, puis les deux se retournent ensemble. Voir la maquette.
+- **Veillée** (`phase` 8, `view.vigil`, micros coupés) : lavis bleu très léger, lune, les quatre cartes. Je clique deux joueurs (cercles d'encre numérotés 1 et 2), puis un billet : la Pesée (`VigilAsk` = 19, a = 0, gratuite, `vigil.peseesLeft`) ou le Flair (a = 1, coûte un bon, `vigil.flairsLeft`), b et c = les deux joueurs. La réponse arrive comme une fiche qui se glisse dans le carnet à droite (`view.fiches`, les plus récentes en haut). « Je dors » (`VigilReady` = 21) : un mot souligné à côté d'une bougie qu'on souffle. Pour le possédé seulement : un troisième rang de billets sombres, ses tours (`vigil.tricks`, `vigil.tricksLeft`, geste `VigilTrick` = 20, a = le tour, b = le joueur visé).
+- **Au matin** : le registre de la Taupe (`view.register`, quand `known`) : une grande feuille de registre posée sur la table, une ligne par joueur (dégâts, aide, énergie laissée, cartes louches, PV perdus) et ses phrases (`register.lines`) ; si `register.retouched`, une tache « encre fraîche ».
+- **Carnet** : une petite icône de carnet dans la barre du haut dès que `view.clues` est vrai, avec le nombre de fiches ; au clic, mes fiches en billets. À garder accessible pendant tous les votes (chemin, événements, tribunal) : c'est là qu'elles servent.
+- **Tribunal, dépositions** (`tribunal.stage` 0, geste `Depose` = 22) : chacun pose un billet face cachée devant sa carte : une de ses fiches (a = son `index`), une fiche qu'il écrit lui-même (a = -2, `pts` = genre, joueur, joueur, réponse : mêmes billets que la Veillée) ou « rien à déclarer » (a = -1). À l'étape 1, toutes se retournent en même temps (`tribunal.depositions`), puis le vote habituel.
+- **Sons et voix** : clés du Lecteur `epreuve_<id>`, `veillee`, `depositions` (muettes tant qu'aucune réplique n'est enregistrée : ne pas bloquer dessus).
