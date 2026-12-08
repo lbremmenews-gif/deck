@@ -110,6 +110,9 @@ namespace Deck.Rules.Arcana
             Heal(h, q.Hp);
         }
 
+        /// Un héros blesse un ange d'un montant donné, comme une Attaque : pour les essais.
+        public void DebugHit(HeroUnit h, FoeUnit f, int amount) => HitFoe(h, f, amount, true, "essai");
+
         /// Un ange frappe un héros (Armure, familier, puis PV) : pour les essais et les aperçus.
         public void FoeStrikes(FoeUnit f, HeroUnit t, int amount) => HitHero(f, t, amount);
 

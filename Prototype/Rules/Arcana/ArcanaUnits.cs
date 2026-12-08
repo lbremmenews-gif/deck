@@ -142,6 +142,8 @@ namespace Deck.Rules.Arcana
         public int Weak;
         public bool Stunned;
         public Move Intent;
+        /// Le coup du schéma dont l'intention est tirée (la Main de Dieu le refait à chaque doigt replié).
+        public Move Shape;
         public int IntentTarget = -1;
         public int PatternIndex;
         public bool Enraged;

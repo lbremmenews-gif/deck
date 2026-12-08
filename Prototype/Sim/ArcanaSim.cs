@@ -11,7 +11,7 @@ namespace Deck.Sim
     public static class ArcanaSim
     {
         // EVENT : un événement voté. Un seul tribunal par partie, à l'hôtel du milieu (demande de Loïc).
-        private static string[] Path = { "marge", "EVENT", "choeur", "HOTEL", "rature", "EVENT", "soupcon", "pendu", "HOTEL", "lune", "EVENT", "HOTEL", "diable" };
+        private static string[] Path = { "marge", "EVENT", "choeur", "HOTEL", "rature", "EVENT", "soupcon", "main_de_dieu", "HOTEL", "lune", "EVENT", "HOTEL", "diable" };
 
         /// La partie complète : six chapitres, deux rencontres normales, un hôtel, un élite, un hôtel, un boss.
         private static string[] ChapterPath()
@@ -19,6 +19,8 @@ namespace Deck.Sim
             var p = new List<string>();
             for (int ch = 1; ch <= 6; ch++)
             {
+                // Le sous-boss, la Main de Dieu, barre l'entrée du quatrième ciel (juste après le tribunal du milieu).
+                if (ch == 4) p.Add("ch4_main");
                 p.Add("ch" + ch + "_a"); p.Add("EVENT"); p.Add("ch" + ch + "_b"); p.Add("ch" + ch + "_c"); p.Add("REPOS"); p.Add("ch" + ch + "_elite"); p.Add("EVENT"); p.Add("HOTEL");
                 p.Add(ch == 6 ? "diable" : "ch" + ch + "_boss");
             }
@@ -201,7 +203,7 @@ namespace Deck.Sim
                         // Reliques : les combats n'en donnent pas, elles viennent des événements votés (coffres, couronnement).
                         // Pour essayer autre chose : RELIQUES=elite (coffre après chaque élite), RELIQUES=boss (insigne après chaque boss), RELIQUES=tout.
                         string relMode = Environment.GetEnvironmentVariable("RELIQUES") ?? "";
-                        if (k.Encounter.Elite && (relMode == "elite" || relMode == "tout"))
+                        if (k.Encounter.Chest || (k.Encounter.Elite && (relMode == "elite" || relMode == "tout")))
                         {
                             List<Relic> chest = run.OpenChest();
                             var wishes = new Dictionary<int, string>();

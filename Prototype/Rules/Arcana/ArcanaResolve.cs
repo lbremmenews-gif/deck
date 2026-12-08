@@ -24,7 +24,9 @@ namespace Deck.Rules.Arcana
                 }
                 if (Boss != null && Boss.Unit == f) { BossResolve(); continue; }
                 if (!TraitBeforeMove(f) || !f.Alive || Over) continue;
-                DoMove(f, f.Intent, f.IntentTarget);
+                Move done = f.Intent;
+                DoMove(f, done, f.IntentTarget);
+                TraitAfterMove(f, done);
             }
             SpotHero = -1;
         }

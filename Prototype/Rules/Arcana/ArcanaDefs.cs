@@ -133,7 +133,9 @@ namespace Deck.Rules.Arcana
 
     public enum MoveOp { Attack, AttackAll, Armor, Purge, HealAllies, Jam, JamAll, Shadow, Strengthen, Stigma, Numb, Dissonance, NumbAll,
         /// Coups propres à certains anges (ArcanaTraits.cs).
-        Wait, Isolate, Spotlight, Stamp, Erase, Ember, Summon }
+        Wait, Isolate, Spotlight, Stamp, Erase, Ember, Summon,
+        /// La Main de Dieu montre un héros du doigt : son prochain coup ne tombe que sur lui, deux fois plus fort.
+        Point }
 
     public enum ShadowOp { Murmure, Grippe, Dissonance, FauxPas, Malefice }
 
@@ -248,6 +250,8 @@ namespace Deck.Rules.Arcana
         public int DamagePercent = 100;
         /// Le décor propre à ce combat : ce qu'on voit derrière (une phrase), dessiné dans Docs/maquette-vfx/decors.js.
         public string Backdrop;
+        /// Ce combat gagné ouvre un coffre : une relique par joueur (le sous-boss, la Main de Dieu).
+        public bool Chest;
         public List<string> Foes = new List<string>();
     }
 

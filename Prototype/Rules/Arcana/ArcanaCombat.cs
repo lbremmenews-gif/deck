@@ -187,10 +187,12 @@ namespace Deck.Rules.Arcana
                 List<Move> pat = f.Enraged ? d.EnragePattern : d.Pattern;
                 if (Is(f, Trait.Sommeil) && !f.Awake) f.Intent = Asleep;
                 else { f.Intent = pat[f.PatternIndex % pat.Count]; f.PatternIndex++; }
+                f.Shape = f.Intent;
                 List<HeroUnit> alive = AliveHeroes.ToList();
                 f.IntentTarget = Targeted(f.Intent.Op) ? (alive.Count > 0 ? alive[Rng.Next(alive.Count)].Id : -1) : -1;
                 if (f.Intent.Op == MoveOp.Attack && (Is(f, Trait.Preference) || Is(f, Trait.Reflet)) && TraitTarget(f) >= 0) f.IntentTarget = TraitTarget(f);
                 if (f.Intent.Op == MoveOp.Attack && Is(f, Trait.Regard)) f.IntentTarget = -1;
+                RefreshFingers(f);
                 string txt = f.Name + " : " + IntentText(f);
                 if (!IsHidden(f)) Emit(AEvent.IntentSet, actor: f.Id, target: f.IntentTarget, amount: IntentDamage(f), text: txt);
                 else
@@ -204,7 +206,7 @@ namespace Deck.Rules.Arcana
         }
 
         private static bool Targeted(MoveOp op) =>
-            op == MoveOp.Attack || op == MoveOp.Jam || op == MoveOp.Stigma || op == MoveOp.Numb || op == MoveOp.Isolate || op == MoveOp.Spotlight || op == MoveOp.Stamp || op == MoveOp.Erase;
+            op == MoveOp.Attack || op == MoveOp.Jam || op == MoveOp.Stigma || op == MoveOp.Numb || op == MoveOp.Isolate || op == MoveOp.Spotlight || op == MoveOp.Stamp || op == MoveOp.Erase || op == MoveOp.Point;
 
         public int IntentDamage(FoeUnit f)
         {
@@ -927,7 +929,7 @@ namespace Deck.Rules.Arcana
             if (!f.Alive || n <= 0) return;
             f.Hp = Math.Max(0, f.Hp - n);
             Emit(AEvent.Damaged, target: f.Id, amount: n, vfx: vfx, text: text);
-            if (!f.Alive) OnFoeDeath(f);
+            if (!f.Alive) OnFoeDeath(f); else RefreshFingers(f);
         }
 
         private void LoseHp(HeroUnit h, int n, string why)
