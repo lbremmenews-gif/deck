@@ -164,9 +164,12 @@ namespace Deck.Rules.Arcana
                 t.HiddenIntent = true; t.SummonEveryPercent = 34; t.SummonId = "convive";
             }
             // ===== Le sous-boss : la main qu'on voit sur l'écran du chemin (demande de Loïc) =====
-            Guardian(c, "main_dieu", "La Main de Dieu", 600, "Sous-boss. La main qui poussait vos pions sur le chemin. Elle a fini de montrer la route.",
-                Trait.CinqDoigts, 62, "Cinq Doigts", "Elle frappe une fois par doigt levé. Chaque cinquième de ses PV perdu lui replie un doigt, tout de suite. Au dernier, elle ferme le poing : un seul coup, énorme.",
-                M(MoveOp.Attack, 9), M(MoveOp.Point), M(MoveOp.Attack, 9), M(MoveOp.Armor, 40), M(MoveOp.Attack, 9), M(MoveOp.Strengthen, 1));
+            Foe main = Guardian(c, "main_dieu", "La Main de Dieu", 760, "Sous-boss. La main qui poussait vos pions sur le chemin. Elle a fini de montrer la route.",
+                Trait.CinqDoigts, 70, "Cinq Doigts", "Un doigt par tour, dans l'ordre, et chaque doigt a son coup : le Pouce écrase le héros le plus solide, l'Index enferme un héros, le Majeur balaie toute la table, l'Annulaire la protège et la renforce, l'Auriculaire donne trois pichenettes au plus fragile. Chaque cinquième de ses PV perdu lui replie un doigt, en partant du petit : son coup ne revient plus, et s'il allait tomber ce tour, il est annulé. Au dernier doigt, elle ferme le poing et frappe toute la table à chaque tour. Enfermé : le héros ne joue plus et ne reçoit plus de coups, jusqu'à ce que la table ait assez blessé la Main (deux tours au plus).",
+                // Dans l'ordre des doigts : Pouce, Index, Majeur, Annulaire, Auriculaire. Le poing frappe pour TraitValue.
+                M(MoveOp.Attack, 90), M(MoveOp.Point), M(MoveOp.AttackAll, 44), M(MoveOp.Armor, 40), M(MoveOp.Attack, 16, 3));
+            // Exception voulue à « un ange frappe toute la table » : le Pouce et l'Auriculaire ne visent qu'un héros (demande de Loïc : un coup différent par doigt).
+            main.Pattern[0].Op = MoveOp.Attack; main.Pattern[4].Op = MoveOp.Attack;
             c.Add(new Foe { Unstoppable = true, Id = "diable", Name = "Melchisédech", Hp = 1200, Text = "Boss final. Roi de Salem, prêtre sans père ni mère, sans commencement ni fin.",
                 Pattern = { M(MoveOp.Attack, 38), M(MoveOp.JamAll, 1), M(MoveOp.AttackAll, 19), M(MoveOp.Shadow), M(MoveOp.Attack, 21, 2), M(MoveOp.Strengthen, 4) },
                 EnrageBelowPercent = 35, EnragePattern = { M(MoveOp.AttackAll, 25), M(MoveOp.Attack, 50), M(MoveOp.Shadow), M(MoveOp.Attack, 25, 2) } });

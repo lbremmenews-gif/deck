@@ -124,6 +124,10 @@ namespace Deck.Rules.Arcana
         /// Armure et soins donnés à un allié que la Main de Dieu montrait du doigt (une Garde compte pour 20).
         public int AssaultHeldUp;
         public int ShownCover;
+        /// Enfermé par l'Index de la Main de Dieu : tours restants (0 = libre). Il ne joue aucune carte et ne reçoit aucun coup.
+        public int Jailed;
+        /// Pour l'enquête (public, par combat) : dégâts infligés à la Main pendant qu'un allié était enfermé, tant que la prise tenait.
+        public int JailBreak;
 
         public int Power(PassiveKind k)
         {
@@ -160,6 +164,9 @@ namespace Deck.Rules.Arcana
         public int Mode;
         /// Le héros lié à cet ange (son reflet, son préféré). -1 : personne.
         public int Bound = -1;
+        /// La Main de Dieu : dégâts qu'il reste à lui infliger pour qu'elle lâche le héros enfermé ; son coup du tour est annulé (doigt replié à temps).
+        public int Cage;
+        public bool Flinch;
         public bool Awake;
         public bool HitThisRound;
         public int HpAtRoundStart;

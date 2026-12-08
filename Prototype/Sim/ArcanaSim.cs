@@ -31,6 +31,8 @@ namespace Deck.Sim
         private sealed class Stat
         {
             public int Fights, Wins, Rounds, Arcanes, HpPct, Cards, HeroTurns, Damage;
+            /// La Main de Dieu : héros enfermés, libérés par la table, relâchés au bout du délai, coups annulés par un doigt replié.
+            public int Jails, Freed, Dropped, Cancels;
         }
 
         public static void Go(string[] args)
@@ -180,6 +182,7 @@ namespace Deck.Sim
                     st.Fights++; st.Rounds += k.Round; st.Arcanes += k.GrandArcanes;
                     st.Cards += k.Log.Count(e => e.Kind == AEvent.CardPlayed); st.HeroTurns += k.Log.Count(e => e.Kind == AEvent.TurnEnded);
                     st.Damage += k.Log.Where(e => e.Kind == AEvent.Damaged && k.Foes.Any(f => f.Id == e.Target)).Sum(e => e.Amount);
+                    st.Jails += k.Log.Count(e => e.Vfx == "enferme"); st.Freed += k.Log.Count(e => e.Vfx == "libere"); st.Dropped += k.Log.Count(e => e.Vfx == "relache"); st.Cancels += k.Log.Count(e => e.Vfx == "doigt_secoue");
                     if (k.Won)
                     {
                         st.Wins++;
@@ -259,7 +262,8 @@ namespace Deck.Sim
                 if (!stats.TryGetValue(step, out Stat st)) continue;
                 Console.WriteLine("  " + step.PadRight(8) + " joué " + st.Fights.ToString().PadLeft(5) + "   gagné " + Pct(st.Wins, st.Fights).PadLeft(5)
                     + "   tours " + (st.Rounds / (double)st.Fights).ToString("0.0") + "   assauts " + (st.Arcanes / (double)st.Fights).ToString("0.00") + "   cartes/tour " + (st.Cards / (double)Math.Max(1, st.HeroTurns)).ToString("0.0") + "   dégâts/tour/héros " + (st.Damage / (double)Math.Max(1, st.HeroTurns)).ToString("0")
-                    + "   PV restants " + (st.Wins > 0 ? st.HpPct / st.Wins : 0) + " %");
+                    + "   PV restants " + (st.Wins > 0 ? st.HpPct / st.Wins : 0) + " %"
+                    + (st.Jails > 0 ? "\n           la Main : enfermés " + (st.Jails / (double)st.Fights).ToString("0.0") + " par combat, libérés par la table " + Pct(st.Freed, st.Jails) + ", relâchés au délai " + Pct(st.Dropped, st.Jails) + ", coups annulés " + (st.Cancels / (double)st.Fights).ToString("0.0") + " par combat" : ""));
             }
         }
 

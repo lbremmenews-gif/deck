@@ -216,6 +216,7 @@ namespace Deck.Rules.Arcana
 
         private int RawIncoming(HeroUnit h, bool sees)
         {
+            if (h.Jailed > 0) return 0;
             int total = 0;
             foreach (FoeUnit f in AliveFoes)
             {
