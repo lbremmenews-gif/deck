@@ -572,7 +572,9 @@ namespace Deck.Rules.Flow
 
         private FicheV FicheOf(Fiche f, int index) => new FicheV
         {
-            index = index, night = f.Night, kind = f.Kind, a = f.A, b = f.B, answer = f.Answer, title = FicheTitle(f.Kind), text = FicheText(f.Kind, f.A, f.B, f.Answer), cleared = ClearedBy(f), nightly = f.Nightly
+            index = index, night = f.Night, kind = f.Kind, a = f.A, b = f.B, answer = f.Answer, title = FicheTitle(f.Kind), text = FicheText(f.Kind, f.A, f.B, f.Answer),
+            // une piste ne dit pas qui elle écarte : le joueur le retrouve dans le procès-verbal (le Flair, lui, nomme déjà les joueurs)
+            cleared = f.Kind == KindFlair ? ClearedBy(f) : new List<int>(), nightly = f.Nightly
         };
 
         // ================= Les dépositions =================

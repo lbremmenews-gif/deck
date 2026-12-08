@@ -506,8 +506,9 @@ namespace Deck.FlowTests
                         Sleep(g);
                         FlowView vx = g.ViewFor(x), vy = g.ViewFor(y);
                         FicheV fx = vx.fiches.Skip(before).FirstOrDefault(f => f.kind == ArcanaGame.KindPiste);
-                        if (fx != null) Assert.Equal(vx.register.retouched, fx.cleared.Contains(poss)); // retouchée, elle écarte le possédé, et l'encre est fraîche
-                        foreach (FicheV f in vy.fiches.Where(f => f.kind == ArcanaGame.KindPiste)) Assert.DoesNotContain(poss, f.cleared);
+                        // la piste ne nomme personne : on la lit contre le procès-verbal, comme un joueur (FlowBot.Reads)
+                        if (fx != null) Assert.Equal(vx.register.retouched, FlowBot.Reads(vx, fx).Contains(poss)); // retouchée, elle écarte le possédé, et l'encre est fraîche
+                        foreach (FicheV f in vy.fiches.Where(f => f.kind == ArcanaGame.KindPiste)) Assert.DoesNotContain(poss, FlowBot.Reads(vy, f));
                         g.Drain();
                         continue;
                     }
@@ -524,15 +525,23 @@ namespace Deck.FlowTests
                         Assert.NotEmpty(last.Value.cleared);
                         Assert.DoesNotContain(g.Run.Possessed, last.Value.cleared);            // une piste dit toujours vrai
                         FlowView hv = g.ViewFor(last.Value.holder);
-                        Assert.Equal(last.Value.cleared, hv.fiches.Last(f => f.kind == ArcanaGame.KindPiste).cleared);
+                        FicheV mine = hv.fiches.Last(f => f.kind == ArcanaGame.KindPiste);
+                        Assert.Empty(mine.cleared);                                            // la piste ne donne pas la réponse…
+                        for (int sn = 0; sn < 4; sn++) Assert.DoesNotContain(hv.seats[sn].name, mine.text);
+                        Assert.Equal(last.Value.cleared, FlowBot.Reads(hv, mine));             // … mais le procès-verbal permet toujours de la retrouver
                         Assert.Equal(hv.reports.Last().holder, last.Value.holder);             // la table sait à qui elle a été glissée
                         for (int p = 0; p < 4; p++)
                             if (p != last.Value.holder) Assert.DoesNotContain(g.ViewFor(p).fiches, f => f.kind == ArcanaGame.KindPiste && f.answer == hv.reports.Last().number);
                         // le plus soupçonné (seul en tête, deux épingles au moins) ne reçoit rien
                         int most = hv.board.Max(b => b.pinnedBy);
                         if (most >= ArcanaGame.PinsToBeShunned && hv.board.Count(b => b.pinnedBy == most) == 1) Assert.NotEqual(hv.board.First(b => b.pinnedBy == most).player, last.Value.holder);
-                        // le tableau recoupe : le porteur voit ses écartés comptés
-                        foreach (int c in last.Value.cleared) Assert.True(hv.board[c].cleared >= 1);
+                        // le tableau ne coche plus rien pour une piste : c'est le porteur qui note, pour lui seul
+                        int holderSeat = last.Value.holder, notedSeat = last.Value.cleared.First(x => x != last.Value.holder); // une piste apprend toujours quelque chose sur un autre
+                        Assert.Equal(0, hv.board[notedSeat].cleared);
+                        bool[] before = Enumerable.Range(0, 4).Select(sx => g.ViewFor(sx).board[notedSeat].noted).ToArray();
+                        Assert.True(Act(g, holderSeat, IntentKind.Note, notedSeat));
+                        for (int sy = 0; sy < 4; sy++) Assert.Equal(sy == holderSeat ? !before[sy] : before[sy], g.ViewFor(sy).board[notedSeat].noted); // privé
+                        Assert.False(Act(g, holderSeat, IntentKind.Note, holderSeat));         // on ne s'écarte pas soi-même
                     }
                 }
             }

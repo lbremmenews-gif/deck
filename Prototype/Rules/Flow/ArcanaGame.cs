@@ -1047,6 +1047,7 @@ namespace Deck.Rules.Flow
             if (!Started || it == null || it.player < 0 || it.player >= N || Phase == FlowPhase.Over) return false;
             if (it.Kind == IntentKind.SecretBuy) return SecretBuy(it.player, it.a);
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
+            if (it.Kind == IntentKind.Note) return Note(it.player, it.a);
             if (it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
             if (it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             if (it.Kind == IntentKind.PassFiole) return PassFiole(it.player, it.a, it.b);
