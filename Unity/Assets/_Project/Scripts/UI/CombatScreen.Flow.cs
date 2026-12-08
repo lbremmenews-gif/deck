@@ -89,7 +89,7 @@ namespace Deck.UI
             SyncSecretTab(f);
             if (_finalRt != null) { DestroyNow(_finalRt.gameObject); _finalRt = null; }
             if (f == null) { UpdateFezTop(v); ClearNotice(); return; }
-            if (!(v.phase == "Combat" && !v.over)) ForgetStates();
+            if (!(v.phase == "Combat" && !v.over)) { ForgetStates(); ForgeRelease(); }
             if (v.phase == "Combat" && !v.over)
             {
                 _stateAnimate = animate;

@@ -133,6 +133,7 @@ namespace Deck.UI
                 if (lots.Contains("U")) yield return LotBagage(me);
                 if (lots.Contains("V")) yield return LotGrandeCarte(me);
                 if (lots.Contains("H")) yield return LotHeros(me);
+                if (lots.Contains("F")) yield return LotForge(me);
                 if (lots.Contains("D")) yield return LotPorte(me);
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -778,6 +779,48 @@ namespace Deck.UI
                 yield return Shot("../mains/unity_main_" + run.Party[s].ClassId + ".png");
             }
             Check(View(serp).hand.Any(c => ovni.Contains(c.cardId)), "une carte de l'ovni est dans la main du Serpent");
+            _c.SelectSeat(me);
+        }
+
+        /// <summary>
+        /// Lot F, la Forge se voit : l'épée du Crapaud grandit sur sa carte (cinq tailles), et le repère « vie en entrant » est posé sur
+        /// la barre de vie d'un héros entré blessé. Captures ArtDirection/lisibilite/unity_forge_0..4.png.
+        /// </summary>
+        private IEnumerator LotForge(int me)
+        {
+            _c.NewGame(43);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            var run = _c.Authority.Game.Run;
+            int crap = Enumerable.Range(0, run.Party.Count).FirstOrDefault(i => run.Party[i].ClassId == "crapaud");
+            int other = _c.Authority.Players.First(p => p != crap);
+            // le Crapaud entre blessé : le repère doit se poser vers les deux tiers de sa barre
+            int max = run.Party[crap].MaxHp > 0 ? run.Party[crap].MaxHp : run.Catalog.Classes["crapaud"].MaxHp;
+            run.Party[crap].Hp = Mathf.Max(1, max * 2 / 3);
+            bool ok = _c.AdvanceUntil(crap, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn, 4000);
+            if (!ok) { Check(false, "lot F : un combat arrive"); yield break; }
+            _c.SelectSeat(other); _c.SelectSeat(crap);
+            Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.0f);
+            Check(Screen.DebugStartMarks >= 1, "le repère « vie en entrant » est posé sur la barre du héros entré blessé (" + Screen.DebugStartMarks + " repère, à " + Screen.DebugStartMarkAt.ToString("0.00") + " de la barre)");
+            Check(Screen.DebugForgeTier == 0, "sans Forge, le Crapaud a sa petite épée (taille " + Screen.DebugForgeTier + ", planche « " + Screen.DebugForgeSheet + " »)");
+            yield return Shot("../lisibilite/unity_forge_0.png");
+            int[] steps = Deck.UI.CombatScreen.ForgeSteps;
+            int grown = Screen.DebugForgeGrowths;
+            for (int t = 1; t <= steps.Length; t++)
+            {
+                Screen.DebugForgeForce = steps[t - 1];
+                _c.SelectSeat(other); _c.SelectSeat(crap);
+                Settle(); yield return new WaitForSecondsRealtime(0.6f);
+                Check(Screen.DebugForgeTier == t && Screen.DebugForgeSheet == "flip_crapaud_forge" + t, "Forge " + steps[t - 1] + " : l'épée passe à la taille " + t + " (affichée : " + Screen.DebugForgeTier + ", planche « " + Screen.DebugForgeSheet + " »)");
+                if (t == 1) yield return Shot("../lisibilite/unity_forge_grandit.png"); // le mot « L'ÉPÉE GRANDIT » est encore à l'écran
+                yield return new WaitForSecondsRealtime(1.8f);
+                Settle();
+                yield return Shot("../lisibilite/unity_forge_" + t + ".png");
+            }
+            Check(Screen.DebugForgeGrowths - grown == steps.Length, "l'épée a grandi " + (Screen.DebugForgeGrowths - grown) + " fois à l'écran (attendu : " + steps.Length + ")");
+            Screen.DebugForgeForce = -1;
+            _c.SelectSeat(other); _c.SelectSeat(crap);
+            Settle(); yield return new WaitForSecondsRealtime(0.4f);
+            Check(Screen.DebugForgeTier == 0, "sans forçage, l'épée revient à la vraie Forge du combat (taille " + Screen.DebugForgeTier + ")");
             _c.SelectSeat(me);
         }
 

@@ -59,7 +59,8 @@
     ctx.font = 'bold 40px Georgia, "DejaVu Serif", serif'; ctx.fillText(name.split('').join(' '), W / 2, H - 76);
   }
 
-  function ground(ctx, r, color) {
+  // « heroGround » : le sol jaune des cartes de héros. (Il s'appelait « ground », comme le sol des cartes d'événement plus bas, qui le remplaçait : les planches exportées le 8 décembre n'avaient plus de sol.)
+  function heroGround(ctx, r, color) {
     shape(ctx, r, [[42, 600], [150, 572], [300, 590], [470, 566], [470, H - 114], [42, H - 114]], color, 4);
     hatch(ctx, r, 70, 640, 440, 650, 22, 22, 0.5);
     for (let i = 0; i < 5; i++) { const x = 80 + i * 84 + r() * 20; shape(ctx, r, [[x, 606], [x + 6, 584], [x + 12, 606]], GREEN, 3); }
@@ -166,7 +167,7 @@
   }
   function rat(ctx, P) {
     P = P || Z; const sd = 11 + 977 * (P.f % 3);
-    const r = rnd(sd); frame(ctx, r, '0', 'LE RAT', '#f1e7cf'); ground(ctx, r, YELLOW);
+    const r = rnd(sd); frame(ctx, r, '0', 'LE RAT', '#f1e7cf'); heroGround(ctx, r, YELLOW);
     grp(ctx, 396, 168, P.act * P.t * 1.6, 0, 0, 1, 1, () => sun(ctx, r, 396, 168, 26 + 5 * P.act, YELLOW));
     grp(ctx, 250, 622, -0.07 * P.an + 0.10 * P.st, -12 * P.an + 16 * P.st, 0, 1, 1, () => {
       // queue qui fouette
@@ -223,7 +224,7 @@
   }
 
   function toad(ctx, P) {
-    P = P || Z; const r = rnd(23 + 977 * (P.f % 3)); frame(ctx, r, 'VII', 'LE CRAPAUD', '#f1e7cf'); ground(ctx, r, YELLOW);
+    P = P || Z; const r = rnd(23 + 977 * (P.f % 3)); frame(ctx, r, 'VII', 'LE CRAPAUD', '#f1e7cf'); heroGround(ctx, r, YELLOW);
     // pattes arrière
     blob(ctx, r, 140, 560, 78, 52, LC(2, GREEN), 6); blob(ctx, r, 372, 560, 78, 52, LC(3, GREEN), 6);
     shape(ctx, r, [[70, 596], [44, 622], [84, 614], [100, 628], [124, 612], [160, 624], [170, 600]], LC(2, GREEN), 5);
@@ -242,7 +243,7 @@
       // pattes avant
       shape(ctx, r, [[150, 470], [116, 560], [96, 590], [130, 584], [146, 598], [166, 582], [188, 590], [180, 500]], LC(0, GREEN), 6);
       if (ROBOT === 0) { tinDeco(ctx, r, [160, 500], [142, 574], [162, 486]); tinBulb(ctx, r, 150, 476, -30, -22, P); }
-      shape(ctx, r, [[344, 462], [398, 478], [404, 510 - 30 * P.act], [352, 520], [330, 496]], LC(1, GREEN), 6);
+      { const fx = [0, 4, 8, 12, 18][FORGE]; shape(ctx, r, [[344, 462], [398 + fx, 478], [404 + fx, 510 - (30 - 6 * FORGE) * P.act], [352 + fx * 0.6, 520], [330, 496]], LC(1, GREEN), 6); }   // le bras suit l'épée quand la Forge la décale
       if (ROBOT === 1) tinDeco(ctx, r, [350, 480], [392, 498], null);
       // tête
       blob(ctx, r, 256, 330, 156, 96, GREEN, 7);
@@ -258,15 +259,26 @@
         shape(ctx, r, [[196, 232], [186, 160], [222, 196], [256, 140], [290, 196], [326, 160], [316, 232]], YELLOW, 6);
         blob(ctx, r, 256, 208, 9, 9, RED, 3); blob(ctx, r, 214, 214, 6, 6, BLUE, 3); blob(ctx, r, 298, 214, 6, 6, BLUE, 3);
       });
-      // épée, devant le crapaud : il prend son élan puis la dresse
-      grp(ctx, 376, 506, 0.22 * P.an - 0.07 * P.act, 0, 16 * P.an - 30 * P.act, 1, 1, () => {
-        shape(ctx, r, [[366, 196], [386, 196], [392, 452], [360, 452]], CREAM, 6);
-        wobblyPath(ctx, [[376, 214], [376, 442]], r, 1.5, false); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke();
-        shape(ctx, r, [[366, 196], [376, 150], [386, 196]], CREAM, 6);
-        hatch(ctx, r, 380, 230, 384, 430, 14, 7, 0.2);
-        shape(ctx, r, [[322, 452], [430, 452], [430, 474], [322, 474]], YELLOW, 6);
+      // épée, devant le crapaud : il prend son élan puis la dresse.
+      // La Forge (demande de Loïc, 8 décembre : « l'épée pourrait être de plus en plus grande ou épaisse ») : cinq tailles, FORGE 0 à 4.
+      // Plus elle est lourde, moins il prend d'élan et moins il la soulève ; elle glisse vers la droite pour ne pas cacher son œil.
+      const F = FORGE, hwB = [16, 22, 29, 35, 42][F], hwT = [10, 14, 19, 24, 29][F], tipY = [150, 142, 132, 122, 112][F], shY = tipY + 46 + 4 * F;
+      const gw = [54, 57, 57, 54, 50][F], gTop = 452 - 3 * F, SDX = [0, 4, 8, 12, 18][F];   // garde et décalage réglés pour que rien ne touche le cadre pendant l'élan
+      grp(ctx, 376, 506, 0.22 * P.an * (1 - 0.19 * F) - 0.07 * P.act, SDX, 16 * P.an * (1 - 0.15 * F) - (30 - 6 * F) * P.act, 1, 1, () => {
+        shape(ctx, r, [[376 - hwT, shY], [376 + hwT, shY], [376 + hwB, gTop], [376 - hwB, gTop]], CREAM, 6);
+        if (F < 2) { wobblyPath(ctx, [[376, shY + 18], [376, gTop - 10]], r, 1.5, false); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke(); }
+        else [-1, 1].forEach(m => { wobblyPath(ctx, [[376 + m * hwT * 0.36, shY + 18], [376 + m * hwB * 0.36, gTop - 12]], r, 1.5, false); ctx.lineWidth = 2.5; ctx.strokeStyle = INK; ctx.stroke(); });
+        shape(ctx, r, [[376 - hwT, shY], [376, tipY], [376 + hwT, shY]], CREAM, 6);
+        hatch(ctx, r, 376 + hwT * 0.55, shY + 34, 376 + hwB * 0.6, gTop - 22, 14, 7 + 2 * F, 0.2);
+        // à partir de la troisième taille, le fil de la lame rougeoie ; à la dernière, les deux fils, et le cœur de la lame est doré
+        if (F >= 4) shape(ctx, r, [[376 - hwT * 0.3, shY + 12], [376 + hwT * 0.3, shY + 12], [376 + hwB * 0.3, gTop - 8], [376 - hwB * 0.3, gTop - 8]], YELLOW, 2.5);
+        if (F >= 3) line(ctx, r, [[376 + hwT - 7, shY + 6], [376 + hwB - 8, gTop - 8]], 4, RED, 0.6);
+        if (F >= 4) line(ctx, r, [[376 - hwT + 7, shY + 6], [376 - hwB + 8, gTop - 8]], 4, RED, 0.6);
+        shape(ctx, r, [[376 - gw, gTop], [376 + gw, gTop], [376 + gw, 474], [376 - gw, 474]], YELLOW, 6);
+        if (F >= 2) { blob(ctx, r, 376, (gTop + 474) / 2, 6 + F, 6 + F, RED, 3); }
+        if (F >= 3) [-1, 1].forEach(m => blob(ctx, r, 376 + m * (gw - 16), (gTop + 474) / 2, 6, 6, BLUE, 3));
         shape(ctx, r, [[365, 474], [387, 474], [387, 548], [365, 548]], RED, 5);
-        blob(ctx, r, 376, 560, 13, 13, YELLOW, 5);
+        blob(ctx, r, 376, 560, 13 + F, 13 + F, YELLOW, 5);
         // patte qui serre la poignée
         shape(ctx, r, [[346, 486], [360, 480], [394, 482], [408, 492], [408, 520], [394, 532], [358, 532], [344, 520]], LC(1, GREEN), 6);
         if (ROBOT === 1) tinBulb(ctx, r, 406, 506, 30, -10, P);
@@ -279,7 +291,7 @@
 
   function owl(ctx, P) {
     P = P || Z; const sd = 37 + 977 * (P.f % 3);
-    const r = rnd(sd); frame(ctx, r, 'V', 'LE HIBOU', '#f1e7cf'); ground(ctx, r, YELLOW);
+    const r = rnd(sd); frame(ctx, r, 'V', 'LE HIBOU', '#f1e7cf'); heroGround(ctx, r, YELLOW);
     // colonnes
     shape(ctx, r, [[62, 140], [108, 140], [108, 600], [62, 600]], BLUE, 5); shape(ctx, r, [[404, 140], [450, 140], [450, 600], [404, 600]], BLUE, 5);
     hatch(ctx, r, 70, 160, 70, 590, 30, 30, 0); hatch(ctx, r, 412, 160, 412, 590, 30, 30, 0);
@@ -342,7 +354,7 @@
 
   function snake(ctx, P) {
     P = P || Z; const sd = 53 + 977 * (P.f % 3);
-    const r = rnd(sd); frame(ctx, r, 'I', 'LE SERPENT', '#f1e7cf'); ground(ctx, r, YELLOW);
+    const r = rnd(sd); frame(ctx, r, 'I', 'LE SERPENT', '#f1e7cf'); heroGround(ctx, r, YELLOW);
     const hop = P.hop * (P.act > 0 ? 1 : 0);
     // table
     shape(ctx, r, [[70, 470], [442, 470], [442, 500], [70, 500]], FLESH, 6);
@@ -430,6 +442,7 @@
   }
   let CUR = Z;
   let FEZ = 0;   // 1 : le héros dessiné porte le Fez à la place de son chapeau
+  let FORGE = 0;   // 0 à 4 : la taille de l'épée du Crapaud (planches flip_crapaud_forge1 à 4)
   const tass = (P, k) => (k || 1) * (7 * Math.sin((P.t || 0) * Math.PI * 2) + 16 * P.st - 10 * P.an);
   function fan(ctx, r, x, y, a0, a1, n, len0, len1, wid, fills, lw, iris) {
     for (let i = 0; i < n; i++) {
@@ -764,7 +777,7 @@
   function possessed(ctx, P) {
     P = CUR = P || Z; const live = P.t ? 1 : 0, sway = 0.035 * Math.sin(P.t * 2.2) * live + 0.05 * P.st;
     card(ctx, 151, 'XV', 'LE POSSEDE', '#f1e7cf', r => {
-      ground(ctx, r, YELLOW);
+      heroGround(ctx, r, YELLOW);
       // l'ombre n'est pas la sienne
       { const g = 12 * P.act; shape(ctx, r, [[262, 612], [340, 596 - g], [404, 604 - g], [404, 590 - g * 2], [414, 600 - g * 1.5], [422, 584 - g * 2.4], [430, 600 - g * 1.5], [440, 588 - g * 2], [440, 608 - g], [462, 622], [440, 644], [330, 646]], INK, 0); }
       // la main qui descend du haut de la carte
@@ -1505,6 +1518,8 @@
   // les porteurs du Fez : même carte, le chapeau remplacé (planches flip_<nom>_fez)
   window.fezNames = ['rat', 'crapaud', 'hibou', 'serpent', 'melchisedech'].map(k => k + '_fez');
   ['rat', 'crapaud', 'hibou', 'serpent', 'melchisedech'].forEach(k => { const base = ALL[k]; ALL[k + '_fez'] = (ctx, P) => { FEZ = 1; try { base(ctx, P); } finally { FEZ = 0; } }; });
+  // la Forge du Crapaud : même carte, l'épée de plus en plus grande (planches flip_crapaud_forge1 à 4 ; 0 = la carte normale)
+  window.forgeNames = [1, 2, 3, 4].map(t => { const base = ALL.crapaud, name = 'crapaud_forge' + t; ALL[name] = (ctx, P) => { FORGE = t; try { base(ctx, P); } finally { FORGE = 0; } }; return name; });
   // les héros enlevés par l'ovni : même carte, un membre en fer-blanc et l'ancien à leurs pieds (planches flip_<nom>_robot<membre>, et flip_<nom>_fez_robot<membre>)
   // Le Hibou n'a qu'un bras visible (0) et une patte à gauche ou à droite (2, 3) ; le Serpent n'a que sa queue (0).
   const ROBOTS = { rat: [0, 1, 2, 3], crapaud: [0, 1, 2, 3], hibou: [0, 2, 3], serpent: [0] };

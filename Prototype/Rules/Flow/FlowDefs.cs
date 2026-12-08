@@ -321,6 +321,7 @@ namespace Deck.Rules.Flow
         public int energy;         // énergie qu'il lui reste ce tour (visible de tous, comme le nombre de cartes en main)
         public int played;         // cartes qu'il a déjà jouées ce tour (visible de tous)
         public int forge;          // Crapaud : bonus de L'Épée (public)
+        public int startHp;        // sa vie en entrant dans ce combat (public) : une carte de soin ne le remonte pas plus haut
         public int flame;          // Hibou : la Flamme (public)
         public int candleSlots;    // Hibou : nombre de bougeoirs
         public List<int> candles = new List<int>();        // cierges allumés : 0 rouge, 1 blanc, 2 noir

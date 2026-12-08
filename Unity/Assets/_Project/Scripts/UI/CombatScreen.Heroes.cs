@@ -17,9 +17,110 @@ namespace Deck.UI
         /// <summary>Pour le test : combien de cartes de héros portent la déchirure du bras donné.</summary>
         public int DebugTornCards;
 
+        // ------------------------------------------------------------------ La Forge se voit : l'épée du Crapaud grandit
+        // Demande de Loïc du 8 décembre : « la forge du crapaud doit apparaître visuellement sur la carte, par exemple l'épée pourrait
+        // être de plus en plus grande ou épaisse ». Cinq tailles : la planche de base, puis Resources/CardFlips/flip_crapaud_forge1..4
+        // (chargées seulement quand le palier est atteint, rendues à la fin du combat). Seulement pour le Crapaud sans fez ni membre robot.
+
+        /// <summary>Forge à partir de laquelle l'épée passe à la taille 1, 2, 3, 4.</summary>
+        public static readonly int[] ForgeSteps = { 1, 6, 12, 20 };
+        private static readonly System.Collections.Generic.Dictionary<int, Texture2D> ForgeSheets = new System.Collections.Generic.Dictionary<int, Texture2D>();
+        private readonly System.Collections.Generic.Dictionary<int, int> _forgeShown = new System.Collections.Generic.Dictionary<int, int>();
+        /// <summary>Pour le test : taille d'épée affichée sur la carte du Crapaud (0 à 4, -1 s'il n'y a pas de Crapaud simple à l'écran).</summary>
+        public int DebugForgeTier = -1;
+        /// <summary>Pour le test : nombre de fois où l'épée a grandi à l'écran depuis le début de la partie.</summary>
+        public int DebugForgeGrowths;
+        /// <summary>Pour le test : nom de la planche posée sur la carte du Crapaud.</summary>
+        public string DebugForgeSheet = "";
+        /// <summary>Pour le test : force une Forge sur le Crapaud à l'écran (-1 : la vraie).</summary>
+        public int DebugForgeForce = -1;
+
+        public static int ForgeTier(int forge)
+        {
+            int t = 0;
+            for (int i = 0; i < ForgeSteps.Length; i++) if (forge >= ForgeSteps[i]) t = i + 1;
+            return t;
+        }
+
+        private Texture2D ForgeSheet(int tier)
+        {
+            if (tier <= 0) return FlipNamed("crapaud");
+            if (!ForgeSheets.TryGetValue(tier, out Texture2D t) || t == null) { t = Resources.Load<Texture2D>("CardFlips/flip_crapaud_forge" + tier); ForgeSheets[tier] = t; }
+            return t;
+        }
+
+        /// <summary>Hors combat : on rend la mémoire des grandes planches de la Forge.</summary>
+        private void ForgeRelease()
+        {
+            _forgeShown.Clear();
+            DebugForgeTier = -1; DebugForgeSheet = "";
+            if (ForgeSheets.Count == 0) return;
+            // une carte encore à l'écran porte une de ces planches (écran de défaite, par exemple) : on attend qu'elle soit partie
+            foreach (UnitW u in _unitsById.Values)
+                if (u.card != null && u.card.texture != null && u.card.texture.name.StartsWith("flip_crapaud_forge")) return;
+            foreach (Texture2D t in ForgeSheets.Values) if (t != null) Resources.UnloadAsset(t);
+            ForgeSheets.Clear();
+        }
+
+        /// <summary>Pose sur la carte du Crapaud la planche de la taille d'épée voulue. L'épée ne rapetisse jamais pendant un combat.</summary>
+        private void ForgeOnCard(UnitW uw, F.HeroV h)
+        {
+            if (uw.card == null || uw.mat == null || !uw.flip) return;
+            Texture cur = uw.card.texture;
+            string name = cur != null ? cur.name : "";
+            if (name != "flip_crapaud" && !name.StartsWith("flip_crapaud_forge")) return; // fez, membre robot : la carte garde sa planche
+            int forge = DebugForgeForce >= 0 ? DebugForgeForce : h.forge;
+            int want = ForgeTier(forge);
+            int had = name == "flip_crapaud" ? 0 : (int)char.GetNumericValue(name[name.Length - 1]);
+            Texture2D sheet = null;
+            int got = want;
+            for (; got > 0; got--) { sheet = ForgeSheet(got); if (sheet != null) break; } // planche absente : la taille d'en dessous
+            if (got == 0) sheet = ForgeSheet(0);
+            DebugForgeTier = sheet != null ? got : had;
+            if (sheet == null || sheet == cur) { DebugForgeSheet = name; _forgeShown[uw.id] = DebugForgeTier; return; }
+            uw.mat.mainTexture = sheet;
+            uw.card.texture = sheet;
+            DebugForgeSheet = sheet.name;
+            bool known = _forgeShown.TryGetValue(uw.id, out int before);
+            _forgeShown[uw.id] = got;
+            if (known && got > before && h.alive)
+            {
+                // l'épée vient de grandir : la carte se tasse puis se redresse, un coup de marteau, et le mot s'écrit en bas de la carte
+                DebugForgeGrowths++;
+                uw.squashStart = Now; uw.squashX = -0.08f; uw.squashY = 0.1f; uw.squashLife = 0.3f;
+                Sfx.Play("marteau", 0.7f, 0.85f + got * 0.07f);
+                StateWord(uw, got >= ForgeSteps.Length ? "L'ÉPÉE FLAMBOIE" : "L'ÉPÉE GRANDIT", false, "picto_epee", 2);
+            }
+        }
+
+        // ------------------------------------------------------------------ La vie en entrant dans le combat
+        // Depuis « la vie est rare » (8 décembre), une carte de soin ne remonte pas plus haut que la vie qu'on avait en entrant.
+        // Un petit repère à l'encre, posé sur le bord haut de la barre de vie, dit où est ce plafond. Rien si on est entré en pleine forme.
+
+        /// <summary>Pour le test : nombre de repères « vie en entrant » dessinés, et la place du dernier (x dans la barre, de 0 à 1).</summary>
+        public int DebugStartMarks;
+        public float DebugStartMarkAt = -1f;
+
+        private void StartHpMark(RectTransform deco, UnitW uw, F.HeroV h)
+        {
+            if (!h.alive || h.maxHp <= 0 || h.startHp <= 0 || h.startHp >= h.maxHp) return;
+            float barW = uw.w * 0.82f, barTop = uw.h * 0.5f + 16f; // la barre : 20 px de haut, centrée 26 px sous la carte
+            float k = Mathf.Clamp01(h.startHp / (float)h.maxHp);
+            float x = Mathf.Clamp((k - 0.5f) * barW, -barW * 0.5f + 20f, barW * 0.5f - 5f); // à gauche, l'écu d'armure garde sa place
+            // une zone de survol plus large que le trait, pour la bulle
+            Image zone = Img(deco, "__aucun", "Vie en entrant"); zone.sprite = null; zone.color = new Color(0f, 0f, 0f, 0f);
+            Local(zone.rectTransform, x, barTop - 5f, 22f, 16f);
+            Image head = Img(zone.transform, "__aucun", "Tête"); head.sprite = null; head.color = UiKit.Ink; head.raycastTarget = false;
+            Local(head.rectTransform, 0f, -2f, 10f, 5f);
+            Image stem = Img(zone.transform, "__aucun", "Trait"); stem.sprite = null; stem.color = UiKit.Ink; stem.raycastTarget = false;
+            Local(stem.rectTransform, 0f, 3f, 4f, 10f);
+            TipOnText(zone.rectTransform, "Vie en entrant : " + h.startHp, "Ta vie en entrant dans ce combat. Une carte de soin ne remonte pas plus haut.");
+            DebugStartMarks++; DebugStartMarkAt = k;
+        }
+
         private void FlowHeroes(F.FlowView f)
         {
-            DebugTornCards = 0;
+            DebugTornCards = 0; DebugStartMarks = 0; DebugStartMarkAt = -1f;
             if (f == null || f.combat == null) return;
             foreach (F.HeroV h in f.combat.heroes)
             {
@@ -118,7 +219,10 @@ namespace Deck.UI
                     }
                 }
 
-                // Le Crapaud : le bonus de L'Épée, un petit chiffre près de lui.
+                StartHpMark(deco, uw, h);
+
+                // Le Crapaud : son épée grandit avec la Forge, et le bonus de L'Épée s'écrit en petit chiffre près de lui.
+                if (cls == "crapaud") ForgeOnCard(uw, h);
                 if (cls == "crapaud" && h.forge > 0)
                 {
                     Image sw = Img(deco, "picto_epee", "Forge");
