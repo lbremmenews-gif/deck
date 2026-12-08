@@ -248,6 +248,9 @@ namespace Deck.Net
             {
                 _table = NetTable.Instance;
                 if (_autoRole != null) _table.FullGame = _autoFull; // auto-test : partie courte, sauf -deck-full
+                // Les robots de l'hôte jouent un geste à la fois et laissent son écran finir de montrer les coups ; en auto-test, vite et sans attendre l'écran.
+                if (_autoRole != null) NetTable.BotPace = 0.12f;
+                else _table.ScreenBusy = () => _screen == Screen.Game && _ui != null ? _ui.CombatBusy : 0f;
                 _table.Changed += () => { _viewVersion++; _dirty = true; };
                 _table.Notice += t => { _message = t; _messageIsError = true; _dirty = true; if (_screen == Screen.Game) _ui.SetStatus(t, true); Debug.Log("[AUTOTEST] message : " + t + (t.StartsWith("Action refusée") ? " (dernière intention : " + _lastIntentText + ")" : "")); };
                 _dirty = true;

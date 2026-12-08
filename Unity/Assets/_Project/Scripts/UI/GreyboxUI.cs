@@ -29,6 +29,8 @@ namespace Deck.UI
         private CombatScreen _combat;
         /// <summary>L'écran de jeu dans la DA (null si les pièces d'interface manquent : on garde la greybox).</summary>
         public CombatScreen Combat => _combat;
+        /// <summary>Secondes d'animation de combat encore à montrer à l'écran (0 hors combat).</summary>
+        public float CombatBusy => _combat != null ? _combat.AnimBusy : 0f;
         private TextMeshProUGUI _title, _status, _stateText, _logText;
         private GreyboxArt _art;
         private readonly Dictionary<string, RectTransform> _heroTiles = new Dictionary<string, RectTransform>();
