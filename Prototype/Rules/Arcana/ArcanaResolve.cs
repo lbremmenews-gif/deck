@@ -255,16 +255,17 @@ namespace Deck.Rules.Arcana
                     Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, ShownCover = h.ShownCover, Shown = IsShown(h),
                     Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
                 };
-                if (h.Id == player)
+                hv.Open = h.Open;
+                if (h.Id == player || h.Open)
                 {
                     hv.Hand = h.Hand.Select(c => new CardView
                     {
                         Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), Text = ArcanaText.Describe(this, h, c), ShadowText = ArcanaText.ShadowNote(this, h, c),
-                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap), Aim = c.Def.Aim,
+                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap) && !AtoutBlocked(h, c), Aim = c.Def.Aim,
                         ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up,
                         MainOp = c.Def.Effects.Count > 0 ? c.Def.Effects[0].Op.ToString() : c.Def.Kind.ToString()
                     }).ToList();
-                    hv.Possessed = h.Possessed; hv.Voices = h.Voices;
+                    if (h.Id == player) { hv.Possessed = h.Possessed; hv.Voices = h.Voices; }
                 }
                 v.Heroes.Add(hv);
             }
@@ -355,6 +356,8 @@ namespace Deck.Rules.Arcana
         /// Pour l'enquête (publics, depuis le début du combat) : tours finis où ce héros était le seul à ne pas avoir marqué un ange pour l'Assaut général ;
         /// Armure, soins et Gardes donnés à un allié montré du doigt par la Main de Dieu. Shown : la Main le montre du doigt en ce moment.
         public int AssaultHeldUp; public int ShownCover; public bool Shown;
+        /// Vrai : sa main se joue à découvert (sous surveillance, ou L'Œil de la Taupe) ; Hand est alors remplie pour toute la table.
+        public bool Open;
         public int Forge; public int Flame; public int CandleSlots; public List<int> Candles = new List<int>(); public List<int> CandleCharges = new List<int>();
         public List<CardView> Hand;
     }

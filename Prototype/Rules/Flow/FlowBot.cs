@@ -178,8 +178,74 @@ namespace Deck.Rules.Flow
                         if (g.peseesLeft > 0 && v.reports.Count > 0) return FlowIntent.Of(p, IntentKind.VigilAsk, 0, v.reports[rng.Next(v.reports.Count)].number);
                         return FlowIntent.Of(p, IntentKind.VigilReady);
                     }
+                case FlowPhase.Council: return Council(v, rng);
             }
             return null;
+        }
+
+        // ---------- Le Conseil : ce qu'un robot y fait ----------
+
+        private static int CardRank(CardV c)
+        {
+            switch (c.rarity)
+            {
+                case "atout": case "mythique": return 5;
+                case "legendaire": return 4;
+                case "rare": return 3;
+                case "peucommune": return 2;
+                case "commune": return 1;
+                default: return 0;
+            }
+        }
+
+        /// Un loyal élit et récompense celui que son carnet innocente le plus, épingle et dépouille celui qu'il accuse nettement.
+        /// Le possédé vote au hasard, piège un Atout une fois sur deux, et, Chef, prend la meilleure carte d'un loyal pour la donner à un autre.
+        private static FlowIntent Council(FlowView v, Rng rng)
+        {
+            CouncilV c = v.council;
+            int p = v.player;
+            List<int> others = Enumerable.Range(0, v.playerCount).Where(i => i != p).ToList();
+            switch (c.stage)
+            {
+                case 0: return c.myVote == -2 ? FlowIntent.Of(p, IntentKind.Council, 0) : null;
+                case 1:
+                case 2:
+                    {
+                        if (c.stage == 2 && v.possessed && c.canTrap && c.trapped < 0 && c.myVote == -2 && c.atoutIndex >= 0 && rng.Next(2) == 0)
+                            return FlowIntent.Of(p, IntentKind.CouncilTrap, c.atoutIndex);
+                        if (c.myVote != -2) return null;
+                        List<int> ok = c.candidates.Where(o => o.allowed && o.index >= 0).Select(o => o.index).ToList();
+                        if (ok.Count == 0) return null;
+                        if (v.possessed) return FlowIntent.Of(p, IntentKind.Council, ok[rng.Next(ok.Count)]);
+                        // le moins suspect d'abord ; à soupçon égal, celui qui a le plus frappé
+                        int pick = ok.OrderBy(i => Score(v, i, false)).ThenByDescending(i => c.rows.Where(r => r.player == i).Select(r => r.damage + r.help).FirstOrDefault()).ThenBy(i => (i + p + c.number) % v.playerCount).First();
+                        return FlowIntent.Of(p, IntentKind.Council, pick);
+                    }
+                case 3:
+                    {
+                        if (!c.iAct) return null;
+                        if (others.Count < 2) return FlowIntent.Of(p, IntentKind.Council, -1);
+                        int from, to;
+                        if (v.possessed)
+                        {
+                            if (rng.Next(3) == 0) return FlowIntent.Of(p, IntentKind.Council, -1);
+                            from = others[rng.Next(others.Count)];
+                            to = others.Where(i => i != from).ElementAt(rng.Next(others.Count - 1));
+                        }
+                        else
+                        {
+                            var ranked = others.Select(i => new { i, s = Score(v, i, false) }).OrderByDescending(x => x.s).ThenBy(x => x.i).ToList();
+                            if (ranked[0].s < 3 || ranked[0].s - ranked[1].s < 1.5) return FlowIntent.Of(p, IntentKind.Council, -1);
+                            from = ranked[0].i; to = ranked[ranked.Count - 1].i;
+                        }
+                        DeckV deck = c.decks.FirstOrDefault(d => d.player == from);
+                        CardV best = deck == null ? null : deck.cards.Where(x => x.takeable).OrderByDescending(CardRank).ThenByDescending(x => x.up ? 1 : 0).FirstOrDefault();
+                        if (best == null || CardRank(best) == 0) return FlowIntent.Of(p, IntentKind.Council, -1);
+                        return FlowIntent.Of(p, IntentKind.Council, from, best.index, to);
+                    }
+                default:
+                    return c.myVote != -2 ? null : FlowIntent.Of(p, IntentKind.Council, PinWanted(v));
+            }
         }
 
         // ---------- Les indices : ce qu'un robot en fait ----------

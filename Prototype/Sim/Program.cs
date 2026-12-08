@@ -13,6 +13,7 @@ namespace Deck.Sim
         {
             if (args.Length > 0 && args[0] == "arcanes") { ArcanaSim.Go(args.Skip(1).ToArray()); return 0; }
             if (args.Length > 0 && args[0] == "indices") { CluesSim.Go(args.Skip(1).ToArray()); return 0; }
+            if (args.Length > 0 && args[0] == "conseil") { ConseilSim.Go(args.Skip(1).ToArray()); return 0; }
             string mode = args.Length > 0 ? args[0] : "partie";
             int players = args.Length > 1 ? int.Parse(args[1]) : 4;
             int games = args.Length > 2 ? int.Parse(args[2]) : 500;
