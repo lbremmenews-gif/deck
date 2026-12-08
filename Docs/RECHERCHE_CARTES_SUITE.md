@@ -243,7 +243,7 @@ Règle commune : une carte pont porte **deux styles** et compte pour la Maîtris
 | Sang + Grand Feu | **Sang pour Feu** | 0 | Perds 4 PV. Gagne 2 énergie. Mue. | Perds 3 PV. |
 | Bête + Grand Feu | **Gaver** (Rare) | X | Coûte X. Ton familier mord X fois. | X + 1 morsures. |
 
-**Ce qui demande du code neuf** : trois pouvoirs (Verrues Tranchantes : « frappé → Entaille » ; Rancune Forgée : « blessé → Forge », sur le modèle de Rancune ; Menue Monnaie : « Babiole → Gage », sur le modèle de Babioles Aiguisées) et une échelle « par tranche de 5 Armure » (Carapace Tranchante : `Scale.Armor` avec `Div = 5`, qui existe peut-être déjà). Tout le reste se fait avec les effets existants (`Mark`, `DoubleMark`, `CopyPick`, `Draw`, `Light`, `Bite`, `LoseHp`, `Energy`, `IfShadow`, `X`).
+**Ce qui demande du code neuf** : trois pouvoirs (Verrues Tranchantes : « frappé → Entaille » ; Rancune Forgée : « blessé → Forge », sur le modèle de Rancune ; Menue Monnaie : « Babiole → Gage », sur le modèle de Babioles Aiguisées) et une échelle « par tranche de 5 Armure » (Carapace Tranchante : `Scale.Armor` avec `Div = 5` ; le champ `Fx.Div` existe déjà, reste à vérifier qu'il s'applique à cette échelle). Tout le reste se fait avec les effets existants (`Mark`, `DoubleMark`, `CopyPick`, `Draw`, `Light`, `Bite`, `LoseHp`, `Energy`, `IfShadow`, `X`).
 
 ## 5. Pour refaire les mesures
 
