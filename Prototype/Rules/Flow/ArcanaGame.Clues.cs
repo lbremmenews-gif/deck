@@ -95,13 +95,13 @@ namespace Deck.Rules.Flow
         }
 
         /// Fin d'un combat gagné : celui qui a le moins apporté (dégâts, armure et soins donnés) laisse une miette. Un loyal en retrait en ramasse donc aussi.
-        private void EndFightClues()
+        private void EndFightClues(ArcanaCombat k)
         {
             if (!CluesOn || Final || _led.Length == 0) return;
             int min = _led.Min(l => l.FightScore);
             List<int> last = Enumerable.Range(0, N).Where(i => _led[i].FightScore == min).ToList();
             if (last.Count == 1) Crumb(last[0], CrumbLast);
-            EndFightInquiry();
+            EndFightInquiry(k);
         }
 
         /// Finir son tour : l'énergie laissée sur la table se note (et, à partir de 2, laisse une miette).

@@ -13,7 +13,7 @@ namespace Deck.Rules.Flow
     public sealed partial class ArcanaGame
     {
         public const int KindPiste = 3;
-        public const int StatDamage = 0, StatHelp = 1, StatHurt = 2, StatCards = 3, StatIdle = 4, StatCount = 5;
+        public const int StatDamage = 0, StatHelp = 1, StatHurt = 2, StatCards = 3, StatIdle = 4, StatHeldUp = 5, StatCover = 6, StatCount = 7;
         public const int FormNotFirst = 0, FormNotLast = 1, FormTopTwo = 2, FormBottomTwo = 3;
         public const int PinsToBeShunned = 2;
         public const int ReportsKept = 12;
@@ -71,8 +71,8 @@ namespace Deck.Rules.Flow
             return new List<int>();
         }
 
-        private static readonly string[] StatMost = { "porté le plus de dégâts", "donné le plus d'armure et de soins", "perdu le plus de PV", "joué le plus de cartes", "laissé le plus d'énergie sur la table" };
-        private static readonly string[] StatLeast = { "porté le moins de dégâts", "donné le moins d'armure et de soins", "perdu le moins de PV", "joué le moins de cartes", "laissé le moins d'énergie sur la table" };
+        private static readonly string[] StatMost = { "porté le plus de dégâts", "donné le plus d'armure et de soins", "perdu le plus de PV", "joué le plus de cartes", "laissé le plus d'énergie sur la table", "fait attendre l'Assaut général le plus souvent", "le plus couvert le héros que la Main montrait du doigt" };
+        private static readonly string[] StatLeast = { "porté le moins de dégâts", "donné le moins d'armure et de soins", "perdu le moins de PV", "joué le moins de cartes", "laissé le moins d'énergie sur la table", "fait attendre l'Assaut général le moins souvent", "le moins couvert le héros que la Main montrait du doigt" };
 
         private string PisteText(int stat, int form, int fight)
         {
@@ -86,7 +86,7 @@ namespace Deck.Rules.Flow
         }
 
         /// Fin d'un combat gagné : le procès-verbal est affiché, et la Taupe glisse une piste à un joueur.
-        private void EndFightInquiry()
+        private void EndFightInquiry(ArcanaCombat k)
         {
             var f = new FightLog { Number = _fightLogs.Count + 1 };
             f.Stats[StatDamage] = _led.Select(l => l.FDamage).ToArray();
@@ -94,6 +94,15 @@ namespace Deck.Rules.Flow
             f.Stats[StatHurt] = _led.Select(l => l.FHurt).ToArray();
             f.Stats[StatCards] = _led.Select(l => l.FCards).ToArray();
             f.Stats[StatIdle] = _led.Select(l => l.FIdle).ToArray();
+            // les deux compteurs du fil combat : qui a fait attendre l'Assaut général, qui a couvert le héros montré du doigt par la Main de Dieu
+            f.Stats[StatHeldUp] = new int[N]; f.Stats[StatCover] = new int[N];
+            if (k != null)
+                for (int h = 0; h < k.Heroes.Count; h++)
+                {
+                    int seat = SeatOf(h);
+                    if (seat < 0 || seat >= N) continue;
+                    f.Stats[StatHeldUp][seat] = k.Heroes[h].AssaultHeldUp; f.Stats[StatCover][seat] = k.Heroes[h].ShownCover;
+                }
             _fightLogs.Add(f);
 
             // à qui le tour : on tourne, en sautant celui que la table soupçonne le plus (s'il est seul en tête, avec au moins deux épingles)
@@ -179,7 +188,7 @@ namespace Deck.Rules.Flow
                 {
                     var r = new FightReportV { number = f.Number, holder = f.Holder };
                     for (int i = 0; i < N; i++)
-                        r.rows.Add(new FightRowV { player = i, damage = f.Stats[StatDamage][i], help = f.Stats[StatHelp][i], hpLost = f.Stats[StatHurt][i], cards = f.Stats[StatCards][i], energyLeft = f.Stats[StatIdle][i] });
+                        r.rows.Add(new FightRowV { player = i, damage = f.Stats[StatDamage][i], help = f.Stats[StatHelp][i], hpLost = f.Stats[StatHurt][i], cards = f.Stats[StatCards][i], energyLeft = f.Stats[StatIdle][i], heldUp = f.Stats[StatHeldUp][i], cover = f.Stats[StatCover][i] });
                     f.View = r;
                 }
                 v.reports.Add(f.View);

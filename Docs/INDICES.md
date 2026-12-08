@@ -4,7 +4,7 @@ Version du 8 décembre. Retours de Loïc : « il manque le côté enquête pour 
 
 ## 1. En une minute
 
-- **Après chaque combat gagné, un procès-verbal est affiché pour tous** : pour chaque joueur, ses dégâts, l'armure et les soins donnés, les PV perdus, les cartes jouées, l'énergie laissée.
+- **Après chaque combat gagné, un procès-verbal est affiché pour tous** : pour chaque joueur, ses dégâts, l'armure et les soins donnés, les PV perdus, les cartes jouées, l'énergie laissée, les tours où il a fait attendre l'Assaut général (seul à ne pas avoir marqué un ange) et ce qu'il a donné au héros que la Main de Dieu montrait du doigt.
 - **La Taupe glisse une piste à un seul joueur.** Tout le monde sait à qui. La piste dit toujours vrai, et elle se lit contre le procès-verbal : « Combat n° 3 : le possédé n'est pas celui qui a porté le plus de dégâts (c'était Le Hibou). » Elle écarte donc un ou deux joueurs.
 - **Le porteur la répète à voix haute, ou raconte autre chose.** S'il est possédé, il peut choisir une autre phrase qui colle aussi aux chiffres. C'est là qu'on recoupe : deux pistes qui se contredisent, et l'un des deux porteurs ment.
 - **Chacun peut épingler un soupçon sur un joueur, à tout moment, à la vue de tous.** Celui que la table soupçonne le plus (seul en tête, deux épingles au moins) ne reçoit plus de piste.
@@ -130,7 +130,7 @@ Tout passe par `FlowView` et `FlowIntent`, comme le reste. `FlowOptions.Clues` (
 
 ### Ajouts du 8 décembre (enquête)
 
-- **Vue** : `view.reports` (procès-verbaux publics des 12 derniers combats : `number`, `holder`, `rows` avec `damage, help, hpLost, cards, energyLeft`), `view.board` (une ligne par joueur : `cleared` = combien de MES fiches l'écartent, `pin`, `pinnedBy`), `seat.pin` et `seat.pinnedBy` (publics), `fiche.cleared` (joueurs écartés), `fiche.nightly` (fiche de nuit, peut-être retouchée). Une piste est une fiche de genre 3 (`a` = mesure, `b` = forme, `answer` = n° du combat).
+- **Vue** : `view.reports` (procès-verbaux publics des 12 derniers combats : `number`, `holder`, `rows` avec `damage, help, hpLost, cards, energyLeft, heldUp, cover`), `view.board` (une ligne par joueur : `cleared` = combien de MES fiches l'écartent, `pin`, `pinnedBy`), `seat.pin` et `seat.pinnedBy` (publics), `fiche.cleared` (joueurs écartés), `fiche.nightly` (fiche de nuit, peut-être retouchée). Une piste est une fiche de genre 3 (`a` = mesure, `b` = forme, `answer` = n° du combat).
 - **Gestes** : `IntentKind.Pin` (a = joueur, -1 pour retirer ; à tout moment). `VigilAsk` a = 0 : une piste de plus, b = n° du combat. `VigilTrick` : seul a = 2 (retoucher) existe. `Depose` a = -2 avec `pts = { 3, mesure, forme, n° du combat }` : une piste écrite, acceptée si elle colle au procès-verbal.
 - **Journal** : lignes publiques `piste` (clé `piste` ou `piste_rien`) et `soupcon` ; ligne privée `fiche` (clé `fiche_piste`).
 - **Écrans à prévoir** : après chaque combat, le procès-verbal et « la Taupe glisse une piste à X » ; un tableau d'enquête ouvrable à tout moment (procès-verbaux, carnet, épingles) ; une épingle à poser sur le portrait d'un joueur.
