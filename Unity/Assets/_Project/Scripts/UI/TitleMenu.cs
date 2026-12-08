@@ -23,7 +23,7 @@ namespace Deck.UI
         public event Action<bool, string> SoloChosen;
         public event Action CreateTable, JoinTable;
 
-        private enum Page { Title, Mode, Table, Hero, Settings }
+        private enum Page { Title, Mode, Table, Hero, Settings, Discord }
 
         private GreyboxArt _art;
         private Camera _cam;
@@ -96,7 +96,7 @@ namespace Deck.UI
             _page = UiKit.Rect("Page", _stage); Stretch(_page);
             _nextBlink = Time.time + 3f;
             MusicPlayer.Set("menu");
-            Show(Page.Title);
+            Show(DiscordAtLaunch() ? Page.Discord : Page.Title);
             Fit();
         }
 
@@ -135,7 +135,7 @@ namespace Deck.UI
             for (int i = _flips.Count - 1; i >= 0; i--) if (_flips[i].img.transform.IsChildOf(_page)) _flips.RemoveAt(i);
             _hoverPanel = -1;
             _scene.gameObject.SetActive(p != Page.Hero);
-            _veil.gameObject.SetActive(p == Page.Mode || p == Page.Table || p == Page.Settings);
+            _veil.gameObject.SetActive(p == Page.Mode || p == Page.Table || p == Page.Settings || p == Page.Discord);
             _lavisA.enabled = p == Page.Hero;
             _lavisB.enabled = false;
             switch (p)
@@ -146,10 +146,75 @@ namespace Deck.UI
                     new[] { 2, 6 }, new[] { true, true }); break;
                 case Page.Table: DrawPanels(new[] { "CRÉER UNE TABLE", "REJOINDRE UNE TABLE" },
                     new[] { "Tu ouvres une table\net tu donnes le code\naux autres.", "Tu tapes le code\nqu'on t'a donné." },
-                    new[] { 0, 0 }, new[] { true, true }); break;
+                    new[] { 0, 0 }, new[] { true, true }); DiscordReminder(); break;
                 case Page.Hero: DrawHero(); break;
                 case Page.Settings: DrawSettings(); break;
+                case Page.Discord: DrawDiscord(); break;
             }
+        }
+
+        // ------------------------------------------------------------------ le message du lancement
+        // Demande de Loïc du 8 décembre : « ajoute un message au début du jeu qui dit qu'il faut être en vocal sur Discord pour jouer ».
+        // Une feuille au lancement, une fois par ouverture du jeu ; un rappel sous les deux panneaux de « Jouer à plusieurs ».
+
+        private static bool _discordSeen;
+        /// <summary>Pour le test : la feuille « vocal sur Discord » est à l'écran.</summary>
+        public bool DebugDiscordShown => _current == Page.Discord;
+        public const string DiscordTitle = "POUR JOUER, IL FAUT ÊTRE\nEN VOCAL SUR DISCORD";
+        public const string DiscordText = "Avant de lancer une partie, retrouve les autres joueurs dans un salon vocal Discord.\nIci tout se décide à voix haute : on vote, on se soupçonne, on ment.";
+
+        /// <summary>Au lancement seulement, et jamais pendant un test ou une série de captures (lancés avec un argument « -deck-… »).</summary>
+        private static bool DiscordAtLaunch()
+        {
+            if (_discordSeen) return false;
+            foreach (string a in Environment.GetCommandLineArgs()) if (a != null && a.StartsWith("-deck-", StringComparison.Ordinal)) return false;
+            return true;
+        }
+
+        private void DrawDiscord()
+        {
+            _discordSeen = true;
+            RectTransform panel = UiKit.Rect("Vocal sur Discord", _page);
+            Place(panel, 960, 540, 900, 600);
+            Image bg = Img(panel, null, "Fond"); Stretch(bg.rectTransform); bg.color = UiKit.Cream;
+            UiKit.InkOutline(bg.gameObject, 5f);
+            Image ic = Img(panel, "picto_casque", "Casque");
+            Local(ic.rectTransform, 0, -208, 124, 124);
+            if (ic.sprite == null) ic.enabled = false;
+            TextMeshProUGUI title = Txt(panel, DiscordTitle, 36, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+            title.lineSpacing = 6f;
+            Local(title.rectTransform, 0, -84, 820, 110);
+            TextMeshProUGUI tx = Txt(panel, DiscordText, 24, UiKit.Ink, false);
+            tx.textWrappingMode = TextWrappingModes.Normal;
+            tx.lineSpacing = 6f;
+            tx.enableAutoSizing = true; tx.fontSizeMin = 18; tx.fontSizeMax = 24;
+            Local(tx.rectTransform, 0, 52, 760, 150);
+            Image ok = Img(panel, "bouton_jaune", "C'est compris");
+            Local(ok.rectTransform, 0, 214, 320, 84);
+            if (ok.sprite == null) { ok.color = UiKit.Ochre; UiKit.InkOutline(ok.gameObject, 4f); }
+            TextMeshProUGUI ot = Txt(ok.rectTransform, "C'EST COMPRIS", 24, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+            Stretch(ot.rectTransform);
+            Clickable(ok, CloseDiscord);
+        }
+
+        private void CloseDiscord()
+        {
+            if (_current != Page.Discord) return;
+            Sfx.Play("clic");
+            Show(Page.Title);
+        }
+
+        /// <summary>Le rappel, sur une étiquette de papier sous les deux panneaux de « Jouer à plusieurs ».</summary>
+        private void DiscordReminder()
+        {
+            Image tag = Img(_page, null, "Rappel vocal"); tag.color = UiKit.Cream;
+            Place(tag.rectTransform, 960, 916, 760, 48);
+            UiKit.InkOutline(tag.gameObject, 3f);
+            Image ic = Img(tag.rectTransform, "picto_casque", "Casque");
+            Local(ic.rectTransform, -346, 0, 38, 38);
+            if (ic.sprite == null) ic.enabled = false;
+            TextMeshProUGUI t = Txt(tag.rectTransform, "Avant de lancer la partie, retrouvez-vous en vocal sur Discord.", 21, UiKit.Ink, false);
+            Local(t.rectTransform, 22, 0, 680, 40);
         }
 
         /// <summary>Le tampon de version (Resources/build.txt, écrit juste avant chaque build) : tout le monde doit avoir le même pour jouer ensemble.</summary>
@@ -541,6 +606,7 @@ namespace Deck.UI
                     break;
                 }
             }
+            if (_current == Page.Discord && kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame)) CloseDiscord();
             // Lavis : fondu de 0,25 s quand on change de héros.
             if (_lavisB.enabled)
             {
@@ -626,6 +692,10 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.3f);
                 Debug.Log("[TITRE] collection refermée : " + (_collection == null));
             }
+            Show(Page.Discord);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Debug.Log("[TITRE] message du lancement à l'écran : " + DebugDiscordShown);
+            yield return Shot(Path.Combine(dir, "unity_vocal_discord.png"));
             Show(Page.Mode);
             _simPointer = new Vector2(730, 520);
             yield return new WaitForSecondsRealtime(0.5f);
