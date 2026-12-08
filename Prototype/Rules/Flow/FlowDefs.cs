@@ -528,7 +528,8 @@ namespace Deck.Rules.Flow
         public int player;
         public int damage, help, hpLost, cards, energyLeft;
         public int heldUp;                // tours où il était le seul à ne pas avoir marqué un ange pour l'Assaut général
-        public int cover;                 // armure, soins et Gardes donnés au héros que la Main de Dieu montrait du doigt
+        public int cover;                 // armure, soins et Gardes donnés au héros que la Main de Dieu visait seul
+        public int jailBreak;             // dégâts portés à la Main pendant qu'un allié était enfermé
     }
 
     /// Le procès-verbal d'un combat gagné : public. C'est contre lui qu'on vérifie une piste répétée à voix haute.
@@ -674,6 +675,7 @@ namespace Deck.Rules.Flow
         public List<FicheV> fiches = new List<FicheV>();   // mon carnet : les fiches que la Taupe m'a glissées (à moi seul)
         public RegisterV register = new RegisterV();
         public List<BoardRowV> board = new List<BoardRowV>();          // le tableau d'enquête, une ligne par joueur
+        public List<FicheV> publicPistes = new List<FicheV>();         // les pistes lues à voix haute pour toute la table (événements) : vraies, personne n'a pu les déformer
         public List<FightReportV> reports = new List<FightReportV>();  // les procès-verbaux des derniers combats (publics)
         public TrialV trial = new TrialV();
         public VigilV vigil = new VigilV();

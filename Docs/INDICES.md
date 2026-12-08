@@ -135,3 +135,12 @@ Tout passe par `FlowView` et `FlowIntent`, comme le reste. `FlowOptions.Clues` (
 - **Journal** : lignes publiques `piste` (clé `piste` ou `piste_rien`) et `soupcon` ; ligne privée `fiche` (clé `fiche_piste`).
 - **Écrans à prévoir** : après chaque combat, le procès-verbal et « la Taupe glisse une piste à X » ; un tableau d'enquête ouvrable à tout moment (procès-verbaux, carnet, épingles) ; une épingle à poser sur le portrait d'un joueur.
 - Les miettes restent calculées dans le code mais ne sont plus montrées ni utilisées par aucune question.
+
+### Pistes gagnées dans un événement (8 décembre, « l'enquête ou la puissance du deck »)
+
+Demande de Loïc : des événements où l'on choisit entre l'enquête et la puissance de son deck (archives, casiers, serrure : règles du fil combat, `EventOutcome.PublicClues` et `EventOutcome.ClueFor`). Deux fonctions d'`ArcanaGame` les servent :
+
+- `GivePisteTo(seat, announce)` : une piste vraie pour ce joueur seul, sur un combat déjà joué. Sûre comme une piste d'après combat (`nightly` faux). `announce` faux pour les casiers : la table ne doit pas savoir qui a pris l'enveloppe. Le possédé qui en reçoit une n'apprend rien, mais il peut en dire ce qu'il veut.
+- `ShowPublicPiste()` : une piste vraie lue à toute la table (ligne de journal publique, clé `piste_publique`), gardée dans `view.publicPistes`. Personne ne peut la déformer : c'est l'indice le plus fort du jeu.
+
+Les deux rendent faux s'il n'y a rien de neuf à dire (aucun combat joué). Le procès-verbal a aussi une colonne `jailBreak` (dégâts portés à la Main de Dieu pendant qu'un allié était enfermé), et `cover` compte l'aide au héros que la Main visait seul.
