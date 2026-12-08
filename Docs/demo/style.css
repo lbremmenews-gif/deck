@@ -232,3 +232,34 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .hero .oh b{display:block;font-family:var(--display);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
 .hero .who b.chef::after{content:" · CHEF";font-size:11px;letter-spacing:.08em;color:var(--epee)}
 .rr.rAtout{color:#15120f}
+/* ---------- la grande carte ---------- */
+.mappanel{max-width:1240px;padding:14px 16px}
+.mapwrap{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.mapgrid{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:4px;flex:0 0 auto;width:min(640px,92vw);background:var(--ink);padding:6px;border:3px solid var(--ink)}
+.mc{position:relative;aspect-ratio:1;border:0;padding:0;background:var(--tint);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:default;overflow:visible;min-width:0}
+.mc.fog{background:repeating-linear-gradient(45deg,#2b2620 0 5px,#3a332b 5px 10px);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--tint) 45%,transparent)}
+.mc i{font-style:normal;font-family:var(--display);font-size:22px;line-height:1}
+.mc small{font-family:var(--display);font-size:9px;line-height:1;text-align:center;padding:0 1px;overflow:hidden;max-width:100%}
+.mc.done{opacity:.55} .mc.here{opacity:1;outline:3px solid var(--paper);outline-offset:-3px;z-index:2}
+.mc.trail::after{content:'';position:absolute;inset:40%;border-radius:50%;background:rgba(21,18,15,.35)}
+.mc.adj{cursor:pointer;outline:3px dashed var(--baton);outline-offset:-3px;z-index:3;opacity:1} .mc.adj:hover{transform:scale(1.08)}
+.mc.voted{outline:4px solid var(--baton);outline-offset:-4px;z-index:3}
+.mc.cand{box-shadow:inset 0 0 0 4px var(--denier),0 0 10px 2px var(--denier);z-index:1}
+.mc.t-gardien i,.mc.t-elite i{color:var(--baton)} .mc.t-hotel{background:#f0d9a0} .mc.t-hotel i{color:var(--baton);font-weight:700}
+.mc.t-porte{background:var(--shadow);color:var(--paper)} .mc.t-piege{background:#cdb6dd} .mc.t-christ{background:#f1e2a6}
+.mc.t-secret{background:#1d1a16;color:var(--paper)} .mc.t-sacre i{color:var(--denier)}
+.pawns{position:absolute;left:2px;bottom:2px;display:flex;gap:1px} .pawns u{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--ink);display:block}
+.flag{position:absolute;top:calc(-4px + var(--j)*12px);right:-4px;background:var(--c);color:#fff;font-family:var(--display);font-size:13px;min-width:19px;height:19px;line-height:19px;border-radius:50%;text-align:center;border:1.5px solid var(--paper);z-index:4}
+.flag.sure{border-radius:2px} .flag.old{opacity:.35;text-decoration:line-through}
+.mapside{flex:1 1 320px;min-width:280px} .mapside h2{font-size:28px} .mapside .small{font-size:13px;color:var(--ink-soft);margin:2px 0}
+.mapstat{display:flex;gap:6px 16px;flex-wrap:wrap;margin:4px 0;font-size:14px}
+.mapnote{border-left:4px solid var(--baton);padding:4px 10px;background:rgba(255,255,255,.35);margin:8px 0}
+.slip{border:1.5px dashed var(--ink);padding:4px 10px;font-style:italic;margin:6px 0;transform:rotate(-.4deg);background:#f4ecd8}
+.anns{display:flex;flex-direction:column;gap:2px;max-height:170px;overflow:auto;margin:4px 0 8px} .ann{cursor:pointer;font-size:14px} .ann.old{opacity:.45}
+.ann .dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px}
+.coups{margin:8px 0;font-size:14px} .coups div{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px} .coups button:disabled{opacity:.4;cursor:not-allowed}
+.votes{margin:8px 0} .ghost.big{font-size:20px;padding:6px 18px;border-width:2.5px}
+.lantern{font-family:var(--display);font-size:26px;text-align:center;margin:10px 0} .lantern b{font-size:64px;line-height:1}
+.stepper{font-family:var(--display);font-size:24px;text-align:center} .stepper b{display:inline-block;min-width:54px}
+.discord{font-family:var(--display);font-size:26px;margin:6px 0}
+.essais{margin-top:10px;font-size:14px;color:var(--ink-soft)} .essais summary{cursor:pointer}
