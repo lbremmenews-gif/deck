@@ -305,7 +305,15 @@ namespace Deck.UI
             UiKit.Stretch(label.rectTransform);
             label.outlineWidth = 0.28f;
             label.outlineColor = UiKit.Ink;
-            if (fine) { label.color = UiKit.Ink; label.outlineColor = UiKit.Cream; label.outlineWidth = 0.22f; } // encre sur contour creme : lisible sur le rouge
+            if (fine)
+            {
+                // Sous les cartes : chiffres clairs sur le rouge, et le vide de la barre en sombre pour qu'ils se lisent aussi dessus
+                // (avant : encre sur rouge, illisible). Le texte a sa propre boîte, plus haute que la barre : rien n'est rogné.
+                bg.color = new Color(0.27f, 0.25f, 0.3f, 1f);
+                label.color = UiKit.Cream; label.outlineColor = UiKit.Ink; label.outlineWidth = 0.2f;
+                label.fontSize = h * 0.8f;
+                label.rectTransform.offsetMin = new Vector2(0f, -6f); label.rectTransform.offsetMax = new Vector2(0f, 6f);
+            }
             return bar;
         }
 
@@ -518,11 +526,12 @@ namespace Deck.UI
             {
                 if (_powersRt == null)
                 {
-                    _powersBtn = KitButton(_hud, "bouton_sombre", "", 1715, 798, 230, 56, 14, UiKit.Cream, ShowPowersPopup);
+                    // à gauche de « Fin du tour » : au-dessus, il recouvrait les cases et la règle de l'ange de droite
+                    _powersBtn = KitButton(_hud, "bouton_sombre", "", 1464, 892, 216, 56, 14, UiKit.Cream, ShowPowersPopup);
                     _powersRt = ((Image)_powersBtn.targetGraphic).rectTransform;
                     _powersRt.name = "Pouvoirs maudits";
                     Image eye = Img(_powersRt, "picto_oeil", "Œil");
-                    Local(eye.rectTransform, -86, -4, 40, 40);
+                    Local(eye.rectTransform, -80, -4, 40, 40);
                     _powersT = _powersBtn.GetComponentInChildren<TextMeshProUGUI>();
                     _powersT.margin = new Vector4(50, 0, 14, 8);
                 }
@@ -615,18 +624,23 @@ namespace Deck.UI
             _fezSeat = v.hasFlow && v.flow != null ? v.flow.fez : -1;
             _fezOnBoss = _fezSeat >= 0 && v.flow.combat != null && v.flow.combat.final && v.flow.combat.bossPlayer == _fezSeat;
             var seen = new HashSet<int>();
-            // Héros groupés à gauche, posés sur la ligne de sol : les autres en largeur 180, le mien devant (le plus à droite) en largeur 232.
+            // Héros groupés à gauche, posés sur la ligne de sol, et qui ne se chevauchent jamais (retour de Loïc du 8 décembre) :
+            // les autres en largeur 172, le mien devant (le plus à droite) en largeur 232. Il reste 16 de jour entre deux cartes,
+            // cadre doré de la mienne compris (il dépasse de 12 de chaque côté). Moins de trois alliés : ils restent serrés contre la mienne.
             const float feetY = 690f;
             var heroes = v.heroes.Where(h => h.playerId != v.playerId).OrderBy(h => h.playerId).ToList();
+            int others = heroes.Count;
             heroes.AddRange(v.heroes.Where(h => h.playerId == v.playerId));
-            float[] otherX = { 96f, 262f, 428f };
+            const float otherW = 172f, otherStep = 188f, mineX = 630f;
+            // sans carte à moi (je tiens Melchisédech au combat final) : le rang se cale un cran plus à droite
+            float lastOtherX = heroes.Count > others ? 428f : 616f;
             int oi = 0;
             for (int i = 0; i < heroes.Count; i++)
             {
                 UnitView u = heroes[i];
                 bool mine = u.playerId == v.playerId;
-                float w = mine ? 232f : 180f, h = w * 1.5625f;
-                float left = mine ? 596f : otherX[Mathf.Min(oi++, otherX.Length - 1)];
+                float w = mine ? 232f : otherW, h = w * 1.5625f;
+                float left = mine ? mineX : lastOtherX - (others - 1 - oi++) * otherStep;
                 UnitW uw = EnsureUnit(u, "h", w, h, left + w * 0.5f, feetY - h * 0.5f);
                 uw.mine = mine;
                 uw.feet = feetY;
@@ -1177,11 +1191,12 @@ namespace Deck.UI
             int n = _handOrder.Count;
             int i = c.order;
             // La main posée sur la scène et coupée par le bas de l'écran : au repos on ne voit que le haut des cartes.
-            float spacing = n <= 7 ? 168f : Mathf.Min(168f, 1160f / Mathf.Max(1, n - 1));
+            // Les cartes ne se recouvrent plus (retour de Loïc du 8 décembre) : 208 de large, 6 de jour, jusqu'à 8 cartes ; au-delà elles se serrent.
+            float spacing = Mathf.Min(HandCardW + 6f, 1500f / Mathf.Max(1, n - 1));
             float r = i - (n - 1) * 0.5f;
             float hh = FaceH * HandCardW / FaceW;
-            pos = new Vector2(960f + r * spacing, 908f + 7f * r * r + hh * 0.5f); // le haut des cartes du milieu à y 908
-            rot = -2.6f * r;
+            pos = new Vector2(960f + r * spacing, 908f + 5f * r * r + hh * 0.5f); // le haut des cartes du milieu à y 908
+            rot = -1.6f * r;
             scale = HandCardW / FaceW;
             CardW focus = _aimCard ?? _hover;
             if (focus != null && focus != c && focus.state == 0 && _drag == null)

@@ -122,7 +122,9 @@ namespace Deck.UI
             // au pied du héros, côté anges : les pieds (256 × 452 sur 512) au bas de sa carte
             Vector2 c = uw != null && uw.root != null ? new Vector2(uw.root.anchoredPosition.x, -uw.root.anchoredPosition.y) : new Vector2(-fw.root.anchoredPosition.x, 0f);
             float hh = uw != null ? uw.h : fw.size * 2.15f, ww = uw != null ? uw.w : fw.size;
-            float x = c.x + ww * 0.5f - fw.size * 0.22f, y = c.y + hh * 0.5f - fw.size * (452f / 512f - 0.5f);
+            // le familier d'un allié reste devant sa propre carte (il ne mord plus sur la carte voisine) ; le mien, en bout de rang, déborde côté anges
+            float side = uw != null && !uw.mine ? 0.46f : 0.22f;
+            float x = c.x + ww * 0.5f - fw.size * side, y = c.y + hh * 0.5f - fw.size * (452f / 512f - 0.5f);
             float sx = 1f, sy = 1f, rot = 0f, alpha = 1f, dx = 0f, dy = 0f;
             float th = now - fw.hopAt;
             if (th >= 0f && th < 0.45f)
