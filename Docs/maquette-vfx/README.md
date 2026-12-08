@@ -315,6 +315,7 @@ Le pendant des coups du Paradis : quand une carte d'un héros touche un ange, le
 - **Quel coup** : chaque ligne du journal `Damaged` ou `MarkApplied` d'un héros sur un ange porte `hit` (FlowEvent.hit), déjà choisi par les règles : `FlowContent.HitOf(carte, classe, enOmbre)` (la carte d'abord, sinon la classe ; le Hibou en Ombre griffe). Vide : rien à dessiner.
 - **Mise en scène** (comme dans la vidéo) : le héros avance d'un pas (déjà fait), la planche démarre 0,2 s avant l'instant du coup pour que son image 3 tombe pile dessus ; à l'impact : éclair clair de 1 image sur l'écran, la carte de l'ange recule de 22 px vers la droite et s'écrase un peu (0,92 × 1,06) puis revient en 4 images, secousse de l'écran (16 px, 24 px à partir de 15 dégâts), le nombre grossit d'un coup (× 1,5) puis retombe. Plusieurs touches de la même carte : une planche par touche, décalées de 0,18 s. Coup sur tous les anges : la même planche sur chacun, décalée de 0,08 s.
 - **Ne pas confondre** avec les effets d'encre de classe (griffures, flaque, halo) : eux ne partent que quand un héros perd des PV.
+- **Blessures qui ne viennent pas de la carte posée** (cierge rouge qui brûle en fin de tour, souffle, combustion, pouvoirs permanents) : les règles lisent la clé d'effet de la ligne avant la dernière carte (`FlowContent.HitOfKey` : cierges et combustion = `feu`, souffle noir = `ombre`, ouroboros = `venin`, mat et doigts = `lancer`, marée = `choc`). Rien à faire côté écran : `hit` est déjà le bon. Le Grand Arcane et la saisie du Gage n'ont pas de `hit` (ils ont leur propre effet), ne pas leur en inventer un.
 
 ## Piles consultables et texte « en Ombre » (8 décembre)
 
@@ -328,3 +329,36 @@ Quand un ange tombe, sa carte ne s'efface plus : elle finit d'une de trois faço
 - **Planches** : `Resources/Deaths/mort_<nom>.png`, 4 × 4, 16 images de 640 × 800, 12 images par seconde, même repère de carte que les coups. Sources : `deaths.js` (`window.drawDeath(ctx, nom, image)`), `deathsheet.js`, `deathvideo.js` (aperçu à la fin de /mnt/project-files/vfx/coups-des-heros.mp4).
 - **Laquelle** : `foes[i].death` dans la vue du combat (`FlowContent.DeathOf(id de l'ange)`).
 - **Mise en scène** : à la ligne `FoeDied`, la planche démarre 2 images après l'impact du dernier coup ; la carte de l'ange disparaît à l'image 1 de la planche (l'image 0 la recouvre d'un éclat) ; sa barre de vie, sa bulle d'intention et ses icônes s'effacent en même temps. Le mot « COUP DE GRÂCE » et le son existants restent. Les autres anges ne se resserrent qu'une fois la planche finie.
+
+## La collection (8 décembre)
+
+Un écran pour feuilleter tout ce que le jeu contient, comme la bibliothèque de cartes des jeux de deck. Il sert à apprendre les cartes des autres classes, à rêver d'une carte rare, et à relire la règle d'un ange.
+
+- **Données** : `ArcanaGame.CodexOf()` (sans partie, pour le menu d'accueil) ou `game.Codex()` : `classes[]` (nom, animal, PV, mécanique, don de départ, `cards[]` rangées de la plus courante à la plus rare), `neutral[]` (cartes communes à tous et malédictions), `boss[]` (cartes de Melchisédech), `relics[]`, `fioles[]`, `foes[]` (nom, PV, `ruleName`, `rule`, `chapter`, `elite`, `boss`, `strike`, `death`), `keywords[]` (le lexique des bulles). Tout est du texte prêt à afficher.
+- **Où** : un bouton « Collection » au menu d'accueil et dans le menu Échap. Pendant une partie, l'écran est le même pour tous : il ne dit rien de la partie en cours.
+- **Écran** : la grille du deck déjà faite, avec une rangée d'onglets à l'encre en haut : Rat, Crapaud, Hibou, Serpent, Pour tous, Melchisédech, Reliques, Fioles, Anges, Lexique. Pas de panneau plein ni de liste de boutons : papier clair, onglets soulignés d'un trait, l'onglet ouvert à la couleur de la classe.
+  - Cartes : les vraies faces (cadre de classe, illustration `CardArt/<id>`, pierre de rareté), mêmes bulles de mots-clés au survol ; un petit titre de rareté sépare les rangées (Départ, Commune, Peu commune, Rare, Légendaire, Mythique, Souvenir interdit, Jetons). Clic droit : la carte améliorée (`upName`, `upText`, `upCost`).
+  - Reliques et fioles : l'icône (`Relics/<id>`, `Fioles/<id>`), le nom et le texte dessous, en grille de quatre colonnes.
+  - Anges : leur carte animée, PV, nom de la règle en gras et sa phrase ; rangés par chapitre. Au clic, l'ange joue son coup (`strike`) puis sa fin (`death`) sur place, pour le plaisir.
+  - Lexique : les mots sur deux colonnes, avec leur pictogramme.
+- **Maquette** : `ArtDirection/interface-v2/maquette_collection_rat.png` et `maquette_collection_hibou.png` (script `collection.js <sortie.png> <catalogue.json> [classe]`, catalogue = `dotnet run --project Sim -- arcanes json`). À droite des cartes de départ, une note dit la façon de jouer de la classe (`mechanic`, `mechanicText`), avec un trait à sa couleur.
+- **Test des règles** : « La_collection_montre_tout_le_jeu_sans_rien_dire_de_la_partie ».
+
+## Les indices à l'écran (8 décembre)
+
+Demande de Loïc du 7 décembre : des mini-jeux qui donnent à chacun des indices sur le possédé, à débattre au moment du vote. Les règles sont faites (Docs/INDICES.md, `ArcanaGame.Clues.cs`) et se jouent déjà dans la démo du navigateur (`Docs/demo/indices.js`, à lire pour le déroulé exact). Il manque les écrans du jeu ; quand ils marchent, passer `ArcanaAuthority.CluesEnabled` à `true`.
+
+Maquettes dans la DA du jeu : `ArtDirection/indices/maquette_veillee.png` et `maquette_deux_envoyes.png` (script `indices.js <sortie.png> <veillee|envoyes>`). Captures de la démo du navigateur, pour le contenu seulement (pas pour le style) : `ArtDirection/indices/demo_*.png`.
+
+Règle d'or pour ces écrans : papier clair, les quatre cartes des héros en rang au milieu, des **billets de papier un peu de travers** à la place des boutons, des jetons ronds, jamais de panneau plein ni de liste de boutons. Le Lecteur garde sa bande en bas.
+
+- **Épreuve** (`phase` 7, `view.trial`, geste `TrialAct` = 18, micros ouverts) : titre et texte en haut (`trial.title`, `trial.text`), `trial.options` pour les choix, `trial.iAct` dit si c'est à moi, `trial.votedCount` combien ont joué.
+  - `tronc` : un tronc de bois dessiné au milieu ; je glisse de 0 à `trial.maxPick` pains (petits jetons à cliquer, a = le nombre). Une ligne dit de qui je verrai la patte (`trial.witnessOf`).
+  - `corde` : étape 0, chacun montre deux joueurs (clic sur deux cartes, a = joueur) ; étape 1, les deux encordés (`trial.roped`, reliés par une corde dessinée) choisissent deux billets : tenir (a = 0) ou lâcher (a = 1). Les autres voient « ils choisissent ».
+  - `question` : la question de la Taupe, la réponse est un joueur (clic sur sa carte, a = joueur).
+  - Les deux envoyés (`garde_manger`, `consigne`, `etabli`) : étape 0 comme la corde ; étape 1, chaque envoyé voit ses deux jetons (`trial.tiles` : 1 Pain, 0 Cendre) en grand et en pose un (a = 0 ou 1 : la place du jeton). Le jeton de l'autre apparaît face cachée dès qu'il est posé, puis les deux se retournent ensemble. Voir la maquette.
+- **Veillée** (`phase` 8, `view.vigil`, micros coupés) : lavis bleu très léger, lune, les quatre cartes. Je clique deux joueurs (cercles d'encre numérotés 1 et 2), puis un billet : la Pesée (`VigilAsk` = 19, a = 0, gratuite, `vigil.peseesLeft`) ou le Flair (a = 1, coûte un bon, `vigil.flairsLeft`), b et c = les deux joueurs. La réponse arrive comme une fiche qui se glisse dans le carnet à droite (`view.fiches`, les plus récentes en haut). « Je dors » (`VigilReady` = 21) : un mot souligné à côté d'une bougie qu'on souffle. Pour le possédé seulement : un troisième rang de billets sombres, ses tours (`vigil.tricks`, `vigil.tricksLeft`, geste `VigilTrick` = 20, a = le tour, b = le joueur visé).
+- **Au matin** : le registre de la Taupe (`view.register`, quand `known`) : une grande feuille de registre posée sur la table, une ligne par joueur (dégâts, aide, énergie laissée, cartes louches, PV perdus) et ses phrases (`register.lines`) ; si `register.retouched`, une tache « encre fraîche ».
+- **Carnet** : une petite icône de carnet dans la barre du haut dès que `view.clues` est vrai, avec le nombre de fiches ; au clic, mes fiches en billets. À garder accessible pendant tous les votes (chemin, événements, tribunal) : c'est là qu'elles servent.
+- **Tribunal, dépositions** (`tribunal.stage` 0, geste `Depose` = 22) : chacun pose un billet face cachée devant sa carte : une de ses fiches (a = son `index`), une fiche qu'il écrit lui-même (a = -2, `pts` = genre, joueur, joueur, réponse : mêmes billets que la Veillée) ou « rien à déclarer » (a = -1). À l'étape 1, toutes se retournent en même temps (`tribunal.depositions`), puis le vote habituel.
+- **Sons et voix** : clés du Lecteur `epreuve_<id>`, `veillee`, `depositions` (muettes tant qu'aucune réplique n'est enregistrée : ne pas bloquer dessus).
