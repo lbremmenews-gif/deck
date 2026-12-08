@@ -766,13 +766,16 @@ namespace Deck.UI
             _c.botsForOtherSeats = true;
             int round0 = View(me).round;
             // Je joue une carte : les robots commencent leur tour, un geste à la fois.
-            var mine = View(me).hand.FirstOrDefault(c => c.playable && c.targetKind == 1 && c.validTargets.Count > 0);
-            if (mine != null) _c.Submit(PlayerIntent.Of(me, IntentKind.PlayCard, mine.instanceId, mine.validTargets[0]));
+            // (main du déroulé : la main « classique » de la vue est vide en partie Arcana)
+            var cbv = View(me).flow?.combat;
+            var mine = cbv?.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.pick == 0);
+            var foeV = cbv?.foes.FirstOrDefault(f => f.alive);
+            if (mine != null && foeV != null) _c.Submit(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.PlayCard, mine.index, foeV.id, -1));
             else _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
             for (int k = 1; k <= 3; k++) { yield return new WaitForSecondsRealtime(0.9f); yield return Shot("../animations/unity_allies_" + k + ".png"); }
             float t0 = Time.realtimeSinceStartup;
             while (Screen.DebugAllyActs < 3 && Time.realtimeSinceStartup - t0 < 25f) yield return null;
-            Check(LocalGameController.DebugPacedSteps >= 3, "les robots jouent un geste à la fois (" + LocalGameController.DebugPacedSteps + " gestes)");
+            Check(LocalGameController.DebugPacedSteps >= 3, "les robots jouent un geste à la fois (" + LocalGameController.DebugPacedSteps + " gestes ; phase du déroulé " + _c.Authority.Game.Phase + ", rythme " + LocalGameController.BotPace + ", robots " + _c.botsForOtherSeats + ", ma carte : " + LocalGameController.DebugLastIntent + ", ma vue " + View(me).phase + " fin " + View(me).endedTurn + ")");
             Check(Screen.DebugAllyActs >= 3, "les cartes des alliés font leur action à l'écran (" + Screen.DebugAllyActs + " actions vues)");
             // Je passe mon tour : quand les robots ont fini, les anges frappent, et on le voit.
             if (View(me).phase == "Combat" && !View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));

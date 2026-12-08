@@ -386,6 +386,7 @@ namespace Deck.UI
         {
             // Trop d'événements d'un coup (retour sur un siège après une longue absence) : on affiche l'état sans rejouer tout l'historique.
             // (Le seuil était de 8 : en partie avec trois robots, presque chaque lot le dépassait et plus rien n'était animé.)
+            DebugRenders++;
             bool backlog = newLines != null && newLines.Count(l => l.kind == "CardPlayed") > BacklogCards;
             if (LogBatches && newLines != null && newLines.Count > 0) Debug.Log("[LOT] " + newLines.Count + " lignes, " + newLines.Count(l => l.kind == "CardPlayed") + " cartes jouées, " + newLines.Count(l => l.kind == "Damaged") + " dégâts, animé " + animate + (backlog ? " (trop d'un coup : rien n'est rejoué)" : ""));
             if (backlog) animate = false;
@@ -1677,6 +1678,8 @@ namespace Deck.UI
         public float DebugMyActAt = -10f;
         /// <summary>Tests : chaque lot reçu par l'écran de combat est écrit dans le journal (taille, cartes jouées, animé ou non).</summary>
         public static bool LogBatches;
+        /// <summary>Tests : nombre d'affichages (Render) depuis le début.</summary>
+        public static int DebugRenders;
 
         private void Animate(IReadOnlyList<EventLine> lines)
         {
