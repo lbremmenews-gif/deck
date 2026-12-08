@@ -173,7 +173,7 @@ namespace Deck.UI
         private RectTransform Face(F.CardV c, float cx, float cy, float w, bool upgraded, out Image frame, out Image glow)
         {
             RectTransform face = BuildFace(_phase, "Carte " + c.name, c.classId, FlowType(c.kind), c.glyph,
-                upgraded ? c.upName : c.name, upgraded ? c.upText : c.text, upgraded ? c.upCost : c.cost, out frame, out glow, out _, c.id);
+                upgraded ? c.upName : c.name, upgraded ? c.upText : c.text, upgraded ? c.upCost : c.cost, out frame, out glow, out _, c.id, c);
             Place(face, cx, cy, FaceW, FaceH);
             float s = w / FaceW;
             face.localScale = new Vector3(s, s, 1f);
