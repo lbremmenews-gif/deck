@@ -47,6 +47,9 @@ namespace Deck.Rules.Flow
         private bool[] _rewardDone = new bool[0];
         private int _lastGold;
         private bool _thenHotel;
+        // le trésor d'après combat (Encounter.Chest, Encounter.Insigne) : il s'ouvre une fois les souvenirs choisis
+        private bool _treasureChest, _treasureInsigne, _inTreasure;
+        private int _insigneNext;
         // événement
         private VoteEvent _ev;
         private VoteSession _evVote;
@@ -195,6 +198,12 @@ namespace Deck.Rules.Flow
                 }
             }
             foreach (int[] l in Links) Nodes[ids[l[0]][l[1]]].Next.Add(ids[l[2]][l[3]]);
+            // La Main : le sous-boss. Elle barre toute une colonne du chemin, on ne la contourne pas.
+            // Partie complète : la première étape du ciel qui a une rencontre « main » (le quatrième, juste après le tribunal).
+            // Partie courte : à la place de l'élite de l'avant-dernier chapitre.
+            int handColumn = FlowContent.HandColumn(Cat, Opt.Chapters[ChapterOrder], ChapterOrder, Opt.Chapters.Count, Opt.ChapterEncounters);
+            if (handColumn > 0)
+                foreach (int id in ids[handColumn]) { Nodes[id].Kind = NodeKind.Elite; Nodes[id].Hand = true; }
             // la zone secrète : une étape cachée, juste avant le gardien
             _secretNode = Nodes.Count;
             var secret = new MapNode { Id = _secretNode, Column = 4, Row = 856f, Kind = NodeKind.Secret, Hidden = true };
@@ -240,7 +249,7 @@ namespace Deck.Rules.Flow
                 case NodeKind.Elite:
                     {
                         // Le Pari se propose juste avant un combat : la table mise sur des anges plus forts pour de meilleurs souvenirs
-                        string wager = Opt.WagerOdds > 0 && _fights >= 1 ? Cat.Events.Keys.FirstOrDefault(e => Cat.Events[e].BeforeCombat && Run.CanOffer(Cat.Events[e])) : null;
+                        string wager = Opt.WagerOdds > 0 && _fights >= 1 && !n.Hand ? Cat.Events.Keys.FirstOrDefault(e => Cat.Events[e].BeforeCombat && Run.CanOffer(Cat.Events[e])) : null;
                         if (wager != null && Rng.Next(Opt.WagerOdds) == 0) { _fightAfterEvent = true; _fightAfterKind = n.Kind; StartEvent(false, wager); }
                         else StartCombat(n.Kind);
                         break;
@@ -287,12 +296,18 @@ namespace Deck.Rules.Flow
             }
             else
             {
+                bool hand = Current >= 0 && Current < Nodes.Count && Nodes[Current].Hand;
                 string slot = kind == NodeKind.Boss ? "boss" : kind == NodeKind.Elite ? "elite" : (_fights == 0 ? "a" : "x");
-                Combat = Run.StartCombat(FlowContent.Encounter(Cat, ci, slot, Rng, Opt.ChapterEncounters));
+                if (hand)
+                {
+                    Say("main", "La main qui poussait vos pions ne les pousse plus. Elle s'abat sur le chemin.", 0, -1, "main_s_abat");
+                    Combat = Run.StartCombat(FlowContent.HandEncounter(Cat, ci, Opt.ChapterEncounters));
+                }
+                else Combat = Run.StartCombat(FlowContent.Encounter(Cat, ci, slot, Rng, Opt.ChapterEncounters));
                 Final = false;
                 if (Run.Objective != null && Run.Possessed >= 0)
                     Say("objectif", "Ton objectif secret : " + Run.Objective.Name + ". " + Run.Objective.Text, 1, Run.Possessed);
-                Narrate(kind == NodeKind.Boss ? "gardien_" + Chapter.Id : kind == NodeKind.Elite ? "combat_elite" : "combat_debut");
+                Narrate(hand ? "main_s_abat" : kind == NodeKind.Boss ? "gardien_" + Chapter.Id : kind == NodeKind.Elite ? "combat_elite" : "combat_debut");
             }
             _fights++;
             Pump();
@@ -589,6 +604,9 @@ namespace Deck.Rules.Flow
             if (rep.DimeGained > 0) { Say("dime", "La Dîme monte de " + rep.DimeGained + "."); Narrate("dime_monte"); }
             if (rep.ObjectiveDone && Run.Possessed >= 0) Say("objectif", "Objectif réussi. La Dîme te revient.", 1, Run.Possessed);
             _lastGold = rep.Gold;
+            _treasureChest = k.Won && k.Encounter != null && k.Encounter.Chest;
+            _treasureInsigne = k.Won && k.Encounter != null && k.Encounter.Insigne;
+            _insigneNext = 0;
             StartReward(wasBoss && !LastChapter);
         }
 
@@ -618,9 +636,51 @@ namespace Deck.Rules.Flow
             if (_rewardDone.All(d => d))
             {
                 _lastGold = 0;
-                if (_thenHotel) StartHotel(true); else BackToMap();
+                if (!StartTreasure()) { if (_thenHotel) StartHotel(true); else BackToMap(); }
             }
             return true;
+        }
+
+        /// <summary>Le trésor d'après combat : un coffre (une relique par joueur, comme le Reliquaire sans le vote), puis un insigne au choix
+        /// pour chacun, l'un après l'autre. Il passe par les mêmes écrans que les événements (étapes 2 et 3). Renvoie faux s'il n'y a plus rien à ouvrir.</summary>
+        private bool StartTreasure()
+        {
+            if (_treasureChest)
+            {
+                _treasureChest = false;
+                List<Relic> opened = Run.OpenChest();
+                if (opened != null && opened.Count > 0)
+                {
+                    BeginTreasure("Le coffre", "Le combat gagné laisse un coffre derrière lui. Une relique pour chacun : dites laquelle vous voulez.");
+                    _evStage = 2; _chest = opened.Select(r => r.Id).ToList(); _chestWish = Enumerable.Repeat(-2, N).ToArray();
+                    Say("evenement", "Un coffre. Chacun dit quelle relique il veut.", 0, -1, "coffre");
+                    if (Opt.AutoRelics) for (int i = 0; i < N; i++) EventIntent(FlowIntent.Of(i, IntentKind.PickRelic, -1));
+                    return true;
+                }
+            }
+            while (_treasureInsigne && _insigneNext < N)
+            {
+                int p = _insigneNext++;
+                List<Relic> offers = Run.InsigneOffers(p);
+                if (offers == null || offers.Count == 0) continue;
+                BeginTreasure("Les insignes", "Le gardien tombé laisse ses insignes. Chacun en choisit un, l'un après l'autre.");
+                _evStage = 3; _insignes = offers; _insigneFor = p;
+                Say("evenement", Run.Party[p].Name + " choisit son insigne.", 0, -1, "insigne");
+                if (Opt.AutoRelics) EventIntent(FlowIntent.Of(p, IntentKind.PickRelic, 0));
+                return true;
+            }
+            _treasureInsigne = false;
+            return false;
+        }
+
+        private void BeginTreasure(string title, string text)
+        {
+            if (!_inTreasure) _evLines.Clear();
+            _inTreasure = true;
+            Phase = FlowPhase.Event;
+            _evSecret = false; _extraCast = false; _eventCardTier = -1; _evVote = null;
+            _evBallot = Enumerable.Repeat(-2, N).ToArray();
+            _ev = new VoteEvent { Id = "tresor", Name = title, Text = text, Mode = VoteMode.Public };
         }
 
         // ================= Événements votés =================
@@ -800,6 +860,16 @@ namespace Deck.Rules.Flow
 
         private void FinishEvent(int winner)
         {
+            if (_inTreasure)
+            {
+                // le trésor d'après combat : on enchaîne (coffre, puis un insigne par joueur) et on ne rend compte qu'à la fin
+                _ev = null; _evVote = null; _chest = null; _insignes = null; _insigneFor = -1;
+                if (StartTreasure()) return;
+                _inTreasure = false;
+                Notice("Le trésor", _evLines);
+                if (_thenHotel) StartHotel(true); else BackToMap();
+                return;
+            }
             Notice(_ev.Name, _evLines);
             bool dig = _evSecret && winner == 0;
             int tier = _eventCardTier; _eventCardTier = -1;
@@ -1182,6 +1252,7 @@ namespace Deck.Rules.Flow
 
         private string NodeLabel(MapNode n)
         {
+            if (n.Hand) return "LA MAIN";
             switch (n.Kind)
             {
                 case NodeKind.Start: return "DÉPART";
@@ -1269,7 +1340,7 @@ namespace Deck.Rules.Flow
                 var nv = new NodeV
                 {
                     id = n.Id, column = n.Column, row = n.Row, kind = (int)n.Kind, label = NodeLabel(n),
-                    x = nx, y = ny,
+                    x = nx, y = ny, hand = n.Hand && !n.Visited,
                     state = n.Id == Current ? 2 : pick ? 3 : n.Visited ? 1 : 0
                 };
                 nv.next.AddRange(n.Next.Where(id => !Nodes[id].Hidden));
@@ -1377,7 +1448,14 @@ namespace Deck.Rules.Flow
                     discardCount = h.DiscardCount, exhaustCount = h.ExhaustCount, played = u != null ? u.CardsPlayed : 0,
                     forge = h.Forge, flame = h.Flame, candleSlots = h.CandleSlots, candles = new List<int>(h.Candles), candleCharges = new List<int>(h.CandleCharges),
                     shadow = h.Shadow, shadowPlays = h.ShadowPlays, guardedBy = u != null ? u.GuardedBy : -1,
-                    fioles = FiolesOf(h.Fioles, h.Id == hero && u != null && u.Alive && !u.Ended && !k.Announcing && !k.Over)
+                    fioles = FiolesOf(h.Fioles, h.Id == hero && u != null && u.Alive && !u.Ended && !k.Announcing && !k.Over),
+                    shown = h.Shown, assaultHeldUp = h.AssaultHeldUp, shownCover = h.ShownCover,
+                    hasFamiliar = h.Familiar != null,
+                    familiar = h.Familiar == null ? new FamiliarV() : new FamiliarV
+                    {
+                        id = h.Familiar.Id, name = h.Familiar.Name, hp = h.Familiar.Hp, maxHp = h.Familiar.MaxHp,
+                        bite = h.Familiar.Bite, burn = h.Familiar.Burn, all = h.Familiar.All, text = h.Familiar.Text ?? ""
+                    }
                 });
                 if (h.Id != hero || h.Hand == null) continue;
                 c.energy = h.Energy;
@@ -1419,6 +1497,10 @@ namespace Deck.Rules.Flow
                     strike = FlowContent.StrikeOf(f.FoeId), strikeAll = FlowContent.StrikeAllOf(f.FoeId), death = FlowContent.DeathOf(f.FoeId)
                 };
                 if (f.Marks != null) fv.marks.AddRange(f.Marks);
+                if (f.Tagged != null) fv.tagged.AddRange(f.Tagged);
+                if (f.AssaultMissing != null) fv.assaultMissing.AddRange(f.AssaultMissing);
+                FoeUnit fu = k.Foes.FirstOrDefault(x => x.Id == f.Id);
+                if (fu != null) fv.counter = fu.Counter;
                 foreach (IntentView iv in f.Intents)
                     fv.intents.Add(new IntentV { kind = iv.Hidden && iv.Text == "?" ? "inconnu" : IntentKindName(iv.Kind), value = iv.Amount, hits = iv.Hits, target = iv.Target, hidden = iv.Hidden, text = iv.Text ?? "" });
                 c.foes.Add(fv);

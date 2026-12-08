@@ -7,7 +7,7 @@
   "voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
  },
  "fichier": "Unity/Assets/_Project/Resources/Audio/VoixOff/{id}.ogg",
- "total_repliques": 295,
+ "total_repliques": 298,
  "declencheurs": [
   {
    "id": "partie_debut",
@@ -1198,13 +1198,13 @@
   {
    "id": "grand_arcane",
    "priorite": 2,
-   "chance": 80,
-   "quand": "Un Grand Arcane éclate.",
+   "chance": 40,
+   "quand": "Un Assaut général part : tous les héros debout ont marqué le même ange (l'ancien Grand Arcane).",
    "repliques": [
     {
-     "id": "grand_arcane_1",
-     "texte": "Le Grand Arcane. Tous les Présages, un seul ennemi, au bon moment. Je relis. Oui. C'est bien vous. C'est écrit.",
-     "diction": "Le Grand Arcane. Tous les Présages, un seul ennemi, au bon moment. Je relis. Oui. C'est bien vous. C'est écrit.",
+     "id": "assaut_1",
+     "texte": "L'Assaut général. Tout le monde a marqué le même ange, au bon moment. Je relis. Oui. C'est bien vous. C'est écrit.",
+     "diction": "L'Assaut général. Tout le monde a marqué le même ange, au bon moment. Je relis. Oui. C'est bien vous. C'est écrit.",
      "malaise": false,
      "table_de_quatre": false
     },
@@ -1223,16 +1223,16 @@
      "table_de_quatre": false
     },
     {
-     "id": "grand_arcane_4",
-     "texte": "Un Grand Arcane. Si l'un de vous sabote cette table, il s'y prend très mal.",
-     "diction": "Un Grand Arcane. Si l'un de vous sabote cette table, il s'y prend très mal.",
+     "id": "grand_arcane_5",
+     "texte": "C'était presque beau. Je retire presque. Non. Je le laisse.",
+     "diction": "C'était presque beau. Je retire presque. Non. Je le laisse.",
      "malaise": false,
      "table_de_quatre": false
     },
     {
-     "id": "grand_arcane_5",
-     "texte": "C'était presque beau. Je retire presque. Non. Je le laisse.",
-     "diction": "C'était presque beau. Je retire presque. Non. Je le laisse.",
+     "id": "assaut_2",
+     "texte": "Un Assaut général. Si l'un de vous sabote cette table, il s'y prend très mal.",
+     "diction": "Un Assaut général. Si l'un de vous sabote cette table, il s'y prend très mal.",
      "malaise": false,
      "table_de_quatre": false
     }
@@ -1242,7 +1242,7 @@
    "id": "grand_arcane_rate",
    "priorite": 2,
    "chance": 60,
-   "quand": "Il ne manquait qu'un seul Présage sur un ennemi, et un Présage s'efface avant que le dernier arrive.",
+   "quand": "Plus utilisé depuis l'Assaut général (8 décembre) : ce déclencheur ne part plus.",
    "repliques": [
     {
      "id": "grand_arcane_rate_1",
@@ -2877,6 +2877,35 @@
      "id": "depositions_3",
      "texte": "Une fiche, ou rien à déclarer. Se taire est un droit. C'est aussi un indice.",
      "diction": "Une fiche, ou rien à déclarer. Se taire est un droit. C'est aussi un indice.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "main_s_abat",
+   "priorite": 3,
+   "chance": 100,
+   "quand": "La Main (le sous-boss) s'abat sur le chemin : son combat commence.",
+   "repliques": [
+    {
+     "id": "main_s_abat_1",
+     "texte": "La main qui poussait vos pions s'arrête. Elle ne montre plus la route. Elle la ferme.",
+     "diction": "La main qui poussait vos pions s'arrête. Elle ne montre plus la route. Elle la ferme.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_s_abat_2",
+     "texte": "Cinq doigts. Comptez-les souvent. Il y en aura moins. C'est bon signe, et mauvais signe.",
+     "diction": "Cinq doigts. Comptez-les souvent. Il y en aura moins. C'est bon signe, et mauvais signe.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "main_s_abat_3",
+     "texte": "Vous vous demandiez à qui était cette main. Ne demandez pas. Frappez.",
+     "diction": "Vous vous demandiez à qui était cette main. Ne demandez pas. Frappez.",
      "malaise": false,
      "table_de_quatre": false
     }

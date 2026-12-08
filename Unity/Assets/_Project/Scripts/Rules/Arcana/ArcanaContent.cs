@@ -15,6 +15,7 @@ namespace Deck.Rules.Arcana
             var c = new ArcanaCatalog();
             Tokens(c);
             CrapaudCards(c); RatCards(c); HibouCards(c); SerpentCards(c); NeutralCards(c);
+            ArcanaFamiliars.Build(c);
             Classes(c); Mentions(c); Bestiary(c); Scenes(c);
             ArcanaRelics.Build(c);
             ArcanaFioles.Build(c);
@@ -36,6 +37,10 @@ namespace Deck.Rules.Arcana
         /// Les formes du Hibou : 0 = Lumière, 1 = Ombre, 2 = l'autre forme.
         private static Fx Form(int mode) => new Fx { Op = Op.Form, Amount = mode, Sel = Sel.Self, NoUp = true };
         private static Fx InShadow(Fx f) { f.IfShadow = true; return f; }
+        /// Les familiers du Serpent.
+        private static Fx Summon(string id) => new Fx { Op = Op.Summon, CardId = id, Sel = Sel.Self, NoUp = true };
+        private static Fx Bite(int times, string orSummon = null) => new Fx { Op = Op.Bite, Amount = times, CardId = orSummon, NoUp = true };
+        private static Fx Feed(int hp, int bite, string orSummon = null) => new Fx { Op = Op.Feed, Amount = hp, Per = bite, CardId = orSummon, Sel = Sel.Self };
         private static Fx Give(string card, int n, Sel sel = Sel.Self) => new Fx { Op = Op.AddCard, CardId = card, Amount = n, Sel = sel };
 
         private static ArcanaCard Card(ArcanaCatalog c, string cls, Rarity r, string arch, string id, string name, int cost, CardKind kind, Aim aim, string text, params Fx[] fx)
@@ -113,7 +118,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, PC, "carapace", "forteresse", "Forteresse", 2, P, Aim.None, "{0} Armure. Mue.", Arm(24)).Exhaust = true;
             Power(c, K, PC, "entaille", "colere_froide", "Colère Froide", 1, "+{p} Force.", PassiveKind.None, 2).Effects.Add(new Fx { Op = Op.Force, Amount = 2, Sel = Sel.Self });
             Card(c, K, R, "carapace", "double_peau", "Double Peau", 2, P, Aim.None, "Double ton Armure.", F(Op.DoubleArmor));
-            ArcanaCard t = Card(c, K, PC, "louche", "gloutonnerie", "Gloutonnerie", 1, A, Aim.Enemy, "{0} dégâts. Dévore tous les Présages de la cible.", Dmg(16), F(Op.ConsumeMarks));
+            ArcanaCard t = Card(c, K, PC, "louche", "gloutonnerie", "Gloutonnerie", 1, A, Aim.Enemy, "{0} dégâts. Dévore toutes les Marques de la cible.", Dmg(16), F(Op.ConsumeMarks));
             t.Louche = true;
             t = Card(c, K, PC, "louche", "eclaboussure", "Éclaboussure", 1, A, Aim.None, "{0} dégâts à TOUS les ennemis. Chaque allié perd 4 Armure.", Dmg(11, 1, Sel.AllEnemies), F(Op.LoseArmor, 4, Sel.OtherHeroes));
             t.Louche = true;
@@ -193,7 +198,7 @@ namespace Deck.Rules.Arcana
             ArcanaCard pp = Card(c, K, C1, "enchainement", "passe_passe", "Passe-Passe", 0, P, Aim.Other, "Glisse une carte de ta main à un allié. Pioche 2.", F(Op.GiveCard), Draw(2));
             pp.Accord = true; pp.UpCost = false;
             Card(c, K, PC, "enchainement", "relais", "Relais", 1, A, Aim.Enemy, "{0} dégâts. La prochaine Attaque d'un AUTRE joueur sur cette cible est jouée deux fois.", Dmg(7), F(Op.Relay)).Accord = true;
-            Card(c, K, R, "gage", "brelan", "Brelan", 1, A, Aim.Enemy, "{0} dégâts, +7 par Présage différent sur la cible.", DmgS(6, Scale.SuitsOnTarget, 7)).Accord = true;
+            Card(c, K, R, "gage", "brelan", "Brelan", 1, A, Aim.Enemy, "{0} dégâts, +7 par Marque différente sur la cible.", DmgS(6, Scale.SuitsOnTarget, 7)).Accord = true;
             Card(c, K, L, "gage", "pompon", "Le Pompon", 2, A, Aim.Enemy, "Dégâts égaux au Gage de la cible. Le Gage reste.", DmgS(0, Scale.GageOnTarget, 1));
             Power(c, K, L, "babioles", "eventail", "Éventail", 2, "Tes Babioles frappent TOUS les ennemis.", PassiveKind.BabioleAoe, 1, true);
             Power(c, K, MY, "enchainement", "le_mat", "0 · Le Mat", 3, "Chaque carte que tu joues inflige {p} à un ennemi au hasard.", PassiveKind.DamagePerCardPlayed, 3);
@@ -242,7 +247,7 @@ namespace Deck.Rules.Arcana
             Power(c, K, PC, "veille", "aureole", "Auréole", 1, "À la fin de ton tour : {p} Armure par carte encore dans ta main.", PassiveKind.EndTurnArmorPerHandCard, 2);
             ArcanaCard t = Card(c, K, PC, "louche", "charite_aveugle", "Charité Aveugle", 1, P, Aim.None, "Soigne de {0} PV le plus blessé de tous. Les ennemis comptent aussi.", new Fx { Op = Op.HealWoundedAny, Amount = 14 });
             t.Louche = true;
-            t = Card(c, K, PC, "louche", "grand_pardon", "Grand Pardon", 1, P, Aim.None, "Tous les héros gagnent {0} Armure. Efface tous les Présages de tous les ennemis.", Arm(8, Sel.AllHeroes), F(Op.ClearMarksAll));
+            t = Card(c, K, PC, "louche", "grand_pardon", "Grand Pardon", 1, P, Aim.None, "Tous les héros gagnent {0} Armure. Efface toutes les Marques de tous les ennemis.", Arm(8, Sel.AllHeroes), F(Op.ClearMarksAll));
             t.Louche = true;
 
             // --- Les Cierges : allumés, ils agissent seuls à la fin de chaque tour ; soufflés, ils donnent tout d'un coup ---
@@ -331,6 +336,20 @@ namespace Deck.Rules.Arcana
             bu.CostRule = CostRule.PerExhaustAnyone; bu.Accord = true;
             Card(c, K, L, "alambic", "deluge", "Déluge de Feu", -1, A, Aim.None, "Coûte X. X fois : {0} dégâts et 2 Brûlures à TOUS les ennemis.", new Fx { Op = Op.Damage, Amount = 5, Sel = Sel.AllEnemies, X = true }, new Fx { Op = Op.Mark, Suit = Suit.Baton, Amount = 2, Sel = Sel.AllEnemies, X = true, NoUp = true });
             Card(c, K, L, "brulure", "epidemie", "Épidémie", 2, P, Aim.None, "La Brûlure de TOUS les ennemis se déclenche tout de suite, sans baisser.", F(Op.TriggerBurn));
+
+            // --- Les familiers : le Serpent invoque une créature qui mord à la fin de son tour et prend les coups à sa place ---
+            Card(c, K, D, "familier", "oeuf", "L'Œuf", 1, P, Aim.None, "Invoque une Couleuvre : 8 PV, elle mord à la fin de ton tour (3 dégâts, 1 Brûlure) et prend les coups à ta place. Mue.", Summon("couleuvre")).Exhaust = true;
+            Card(c, K, C1, "familier", "au_pied", "Au Pied !", 1, A, Aim.Enemy, "Ton familier mord la cible 2 fois. Si tu n'en as pas : invoque une Couleuvre.", Bite(2, "couleuvre"));
+            Card(c, K, C1, "familier", "becquee", "La Becquée", 1, P, Aim.None, "Ton familier gagne {0} PV et +2 Morsure pour tout le combat. Si tu n'en as pas : invoque une Couleuvre.", Feed(6, 2, "couleuvre"));
+            Card(c, K, C1, "familier", "nid", "Le Nid", 1, P, Aim.None, "Invoque une Couleuvre. Pioche 1.", Summon("couleuvre"), Draw(1));
+            Card(c, K, PC, "familier", "hydre", "L'Hydre", 2, P, Aim.None, "Invoque une Hydre : 12 PV, elle mord TOUS les anges (3 dégâts, 1 Brûlure chacun). Mue.", Summon("hydre")).Exhaust = true;
+            Power(c, K, PC, "familier", "restes", "Les Restes", 1, "Chaque carte que tu Mues donne +{p} Morsure à ton familier.", PassiveKind.ExhaustFeeds, 1, true);
+            Card(c, K, PC, "familier", "donner_de_soi", "Donner de Soi", 0, P, Aim.None, "Perds 3 PV. Ton familier gagne {1} PV et mord tout de suite.", F(Op.LoseHp, 3, Sel.Self), Feed(6, 0), Bite(1));
+            Card(c, K, R, "familier", "basilic", "Le Basilic", 2, P, Aim.None, "Invoque un Basilic : 18 PV, il mord pour 7, pose 2 Brûlures et Affaiblit sa proie. Mue.", Summon("basilic")).Exhaust = true;
+            ArcanaCard rav = Card(c, K, R, "familier", "ravaler", "Ravaler", 0, P, Aim.None, "Avale ton familier : tu récupères les PV qui lui restaient. Pioche 2. Mue.", F(Op.Devour, 0, Sel.Self), Draw(2));
+            rav.Exhaust = true; rav.UpCost = false;
+            Power(c, K, R, "familier", "nichee", "La Nichée", 2, "Au début de ton tour, si tu n'as pas de familier : invoque une Couleuvre.", PassiveKind.TurnSummon, 1, true);
+            Power(c, K, L, "familier", "charmeur", "Le Charmeur", 2, "Ton familier mord deux fois à la fin de ton tour.", PassiveKind.FamiliarTwice, 1, true);
         }
 
         // ---------- Les souvenirs interdits ----------
@@ -420,6 +439,17 @@ namespace Deck.Rules.Arcana
                 { "fond_du_sac", "Le serpent, la tête entière dans un sac vide, en ressort une boule de feu." },
                 { "ouroboros", "Le serpent en cercle se dévore la queue ; l'anneau brûle." },
                 { "pierre_philosophale", "Le serpent, lové autour d'une pierre rouge, la couve comme un œuf." },
+                { "oeuf", "Le serpent, lové autour d'un œuf fêlé ; une petite tête de couleuvre en sort, déjà la gueule ouverte." },
+                { "au_pied", "Le serpent siffle, la queue pointée vers un ange ; sa couleuvre file dans cette direction comme une flèche." },
+                { "becquee", "Le serpent recrache délicatement un morceau d'ange dans la gueule de son familier, comme un oiseau nourrit son petit." },
+                { "nid", "Un nid d'herbes sèches plein de coquilles vides ; une couleuvre toute neuve en sort en bâillant." },
+                { "hydre", "Le serpent recule, impressionné : devant lui, un corps à trois têtes qui se disputent déjà la première bouchée." },
+                { "restes", "Le serpent mange à table, serviette au cou ; sous la table, son familier attrape tout ce qui tombe." },
+                { "donner_de_soi", "Le serpent tend le bout de sa propre queue à son familier, en regardant ailleurs." },
+                { "basilic", "Un énorme serpent à crête de coq sort de terre derrière le Serpent, qui n'ose pas se retourner." },
+                { "ravaler", "Le serpent, la gueule grande ouverte, avale son familier la tête la première ; on voit encore la queue qui dépasse." },
+                { "nichee", "Le serpent couché sur une montagne d'œufs, comme une poule, l'air de ne pas savoir comment il en est arrivé là." },
+                { "charmeur", "Le serpent joue de la flûte dressé dans un panier ; c'est son familier qui danse." },
             };
             foreach (KeyValuePair<string, string> kv in scenes) c.Cards[kv.Key].Scene = kv.Value;
         }
@@ -447,9 +477,9 @@ namespace Deck.Rules.Arcana
                 PassiveKind.RevealIntents, 1, "Œil de Nuit", "Voit seul les intentions cachées des monstres. À lui de le dire. Ou pas.",
                 Deck("coup_de_bec*3", "aile_repliee*3", "confession", "benediction", "eclipse", "aube"));
             Make(Serpent, "Le Serpent", "serpent", "I · Le Bateleur", 66, Suit.Baton, "Mue",
-                "Brûle ses propres cartes et paie de son sang pour aller plus vite. Ses Brûlures rongent à chaque tour.",
+                "Invoque un familier qui mord à la fin de son tour et prend les coups à sa place. Brûle ses propres cartes et paie de son sang pour aller plus vite. Ses Brûlures rongent à chaque tour.",
                 PassiveKind.DrawOnFirstExhaust, 1, "Sang Froid", "La première carte Muée à chaque tour lui fait piocher 1.",
-                Deck("crachat*4", "ecailles*4", "morsure", "mue"));
+                Deck("crachat*3", "ecailles*4", "morsure", "mue", "oeuf"));
         }
 
         private static void Mentions(ArcanaCatalog c)
@@ -457,8 +487,8 @@ namespace Deck.Rules.Arcana
             c.Add(new Mention { Id = "vive", Kind = MentionKind.Vive, Name = "Vive", Text = "Coûte 1 de moins." });
             c.Add(new Mention { Id = "lourde", Kind = MentionKind.Lourde, Name = "Lourde", Text = "+3 dégâts ou Armure." });
             c.Add(new Mention { Id = "veilleuse", Kind = MentionKind.Veilleuse, Name = "Veilleuse", Text = "Reste en main d'un tour à l'autre." });
-            c.Add(new Mention { Id = "marquee", Kind = MentionKind.Marquee, Name = "Marquée", Text = "Pose 1 de ton Présage sur la cible." });
-            c.Add(new Mention { Id = "vorace", Kind = MentionKind.Vorace, Name = "Vorace", Text = "+6 dégâts. Dévore les Présages de la cible.", Louche = true });
+            c.Add(new Mention { Id = "marquee", Kind = MentionKind.Marquee, Name = "Marquée", Text = "Pose 1 de ta Marque sur la cible." });
+            c.Add(new Mention { Id = "vorace", Kind = MentionKind.Vorace, Name = "Vorace", Text = "+6 dégâts. Dévore les Marques de la cible.", Louche = true });
             c.Add(new Mention { Id = "brouillonne", Kind = MentionKind.Brouillonne, Name = "Brouillonne", Text = "Coûte 1 de moins. La cible est tirée au hasard.", Louche = true });
         }
 
@@ -483,6 +513,8 @@ namespace Deck.Rules.Arcana
             var e = new Encounter
             {
                 Id = "ch" + chapter + "_" + slot, Name = name, Chapter = chapter, Elite = slot == "elite", Boss = slot == "boss",
+                // Montée en puissance : un trésor par chapitre. Chapitres impairs : le boss donne un insigne. Chapitres pairs : un coffre (élite du 2 et du 6, Main de Dieu au 4).
+                Chest = slot == "elite" && (chapter == 2 || chapter == 6), Insigne = slot == "boss" && chapter % 2 == 1,
                 HpPercent = c.Balance.ChapterHp[chapter], DamagePercent = c.Balance.ChapterDamage[chapter]
             };
             e.Foes.AddRange(foes);
@@ -502,13 +534,13 @@ namespace Deck.Rules.Arcana
             Boss(c, "habits", "Grands Habits", 1, false, "{0} Armure.", M(MoveOp.Armor, 18), 2);
             Boss(c, "dent_de_lait", "Dent de Lait", 1, true, "{0} Stigmates sur la pioche d'un héros.", M(MoveOp.Stigma, 2), 1);
             Boss(c, "prenom", "Prénom", 1, true, "Un héros a {0} énergie de moins à son prochain tour.", M(MoveOp.Numb, 1), 1);
-            Boss(c, "trou_de_memoire", "Trou de Mémoire", 1, false, "Efface la moitié de ton Présage le plus avancé.", M(MoveOp.Dissonance), 1);
+            Boss(c, "trou_de_memoire", "Trou de Mémoire", 1, false, "Efface ta Marque la plus avancée.", M(MoveOp.Dissonance), 1);
             Boss(c, "berceuse", "Le Vin", 2, false, "+{0} Force pour tout le combat. Mue.", M(MoveOp.Strengthen, 2), 1, true);
             Boss(c, "il_a_faim", "Le Pain", 2, false, "Récupère {0} PV. Mue.", M(MoveOp.HealAllies, 60), 1, true);
             Boss(c, "poignee", "La Poignée de Main", 1, false, "Chaque héros a {0} énergie de moins à son prochain tour. Mue.", M(MoveOp.NumbAll, 1), 0, true);
             c.BossCards["poignee"].Flavor = "Il y avait une réponse à cette poignée de main. Ils la savaient tous. Vous, non.";
             Boss(c, "roues", "Les Roues du Trône", 2, false, "{0} dégâts à tous les héros, deux fois.", M(MoveOp.AttackAll, 8, 2), 0);
-            Boss(c, "sans_pere", "Sans Père ni Mère", 2, false, "Efface tous les Présages. Mue.", M(MoveOp.Purge), 0, true);
+            Boss(c, "sans_pere", "Sans Père ni Mère", 2, false, "Efface toutes les Marques. Mue.", M(MoveOp.Purge), 0, true);
 
             // ----- La boutique secrète du possédé -----
             c.Add(new PossessedBuy { Id = "benir", Name = "Bénir les anges", Cost = 2, Kind = BuyKind.Benir, Text = "Au prochain combat, les anges ont 15 % de PV en plus." });
@@ -520,12 +552,12 @@ namespace Deck.Rules.Arcana
             c.Add(new PossessedBuy { Id = "sceau_colere", Name = "Sceau de Colère", Cost = 3, Kind = BuyKind.SceauColere, Seal = true, Text = "Au combat final, Melchisédech commence avec +1 Force." });
             c.Add(new PossessedBuy { Id = "sceau_hate", Name = "Sceau de Hâte", Cost = 3, Kind = BuyKind.SceauHate, Seal = true, Text = "Au combat final, tu pioches 1 carte de plus par tour et tu as 1 énergie de plus au premier tour." });
             c.Add(new PossessedBuy { Id = "sceau_trone", Name = "Sceau du Trône", Cost = 4, Kind = BuyKind.SceauTrone, Seal = true, Text = "Au combat final, Le Greffier se tient à côté de Melchisédech." });
-            c.Add(new PossessedBuy { Id = "sceau_silence", Name = "Sceau du Silence", Cost = 3, Kind = BuyKind.SceauSilence, Seal = true, Text = "Au combat final, le premier Grand Arcane sur Melchisédech est étouffé." });
+            c.Add(new PossessedBuy { Id = "sceau_silence", Name = "Sceau du Silence", Cost = 3, Kind = BuyKind.SceauSilence, Seal = true, Text = "Au combat final, le premier Assaut général sur Melchisédech est étouffé." });
 
             // ----- Les objectifs secrets du possédé (un par combat, +1 Dîme) -----
             c.Add(new Objective { Id = "chute", Name = "La Chute", Kind = ObjectiveKind.Chute, Text = "Qu'un autre que toi tombe à terre pendant ce combat." });
             c.Add(new Objective { Id = "lenteur", Name = "La Lenteur", Kind = ObjectiveKind.Lenteur, Text = "Que ce combat dure au moins 7 tours (9 contre un élite ou un boss)." });
-            c.Add(new Objective { Id = "silence", Name = "La Sourdine", Kind = ObjectiveKind.Silence, Text = "Qu'aucun Grand Arcane n'éclate pendant ce combat." });
+            c.Add(new Objective { Id = "silence", Name = "La Sourdine", Kind = ObjectiveKind.Silence, Text = "Qu'aucun Assaut général n'éclate pendant ce combat." });
             c.Add(new Objective { Id = "saignee", Name = "La Saignée", Kind = ObjectiveKind.Saignee, Text = "Que la table perde au moins 30 % de ses PV pendant ce combat." });
             c.Add(new Objective { Id = "indemne", Name = "L'Indemne", Kind = ObjectiveKind.Indemne, Text = "Finis ce combat en meilleur état que tous les autres." });
 

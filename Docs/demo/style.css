@@ -190,3 +190,9 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .pv th{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
 .pv tr.me td{background:rgba(21,18,15,.07)}
 .pv.board td{text-align:left}
+/* Assaut général : quatre cases, une par héros ; familier du Serpent ; héros montré du doigt */
+.asl{font-size:11px;line-height:1.2;min-height:13px;margin-top:2px;color:var(--ink-soft);text-align:center}
+.asl.near{color:var(--baton);font-weight:700}
+.q.some{background:#e9dfc8}
+.fam{font-size:11px;margin-top:3px;padding:1px 5px;border:2px solid var(--ink);background:#e7f0d8;display:inline-block}
+.hero.shown{outline:3px dashed var(--baton);outline-offset:2px}

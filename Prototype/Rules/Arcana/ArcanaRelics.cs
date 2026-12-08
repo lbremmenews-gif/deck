@@ -13,7 +13,7 @@ namespace Deck.Rules.Arcana
         StartDraw, StartEnergy,
         /// À chaque tour (ou tous les Every tours).
         TurnArmor, TurnEnergy, TurnDraw, TurnLowHpArmor,
-        /// Quand la table déclenche un Grand Arcane.
+        /// Quand la table déclenche un Assaut général.
         ArcaneArmorAll, ArcaneEnergyAll,
         /// Hors combat.
         MaxHp, HealAfter, Gold, GoldAllies, ExtraOffer,
@@ -94,7 +94,7 @@ namespace Deck.Rules.Arcana
                 "Une fiole bouchée à la cire ; dedans, une seule larme, énorme.", E(RelicKind.HealAfter, 6));
             Add(c, "rotule", "La Rotule du Portier", All, false, 5, "+8 PV max.",
                 "Une rotule polie comme une boule d'escalier, avec une étiquette de consigne.", E(RelicKind.MaxHp, 8));
-            Add(c, "ongle_incarne", "L'Ongle Incarné", All, false, 7, "Au début de chaque combat : pose 1 de ton Présage sur chaque ennemi.",
+            Add(c, "ongle_incarne", "L'Ongle Incarné", All, false, 7, "Au début de chaque combat : pose 1 de ta Marque sur chaque ennemi.",
                 "Un ongle doré planté dans un coussin de velours, comme une épingle.", E(RelicKind.StartMarkAll, 1));
             Add(c, "tronc", "Le Tronc des Pauvres", All, false, 3, "Après chaque combat gagné : 12 pièces de plus.",
                 "Un tronc d'église arraché du mur, encore avec ses vis ; il tinte quand on marche.", E(RelicKind.Gold, 12));
@@ -104,7 +104,7 @@ namespace Deck.Rules.Arcana
                 "Un chapelet dont on ne trouve pas le bout ; il fait trois fois le tour du cou.", E(RelicKind.TurnEnergy, 1, 3));
             Add(c, "vertebre", "La Vertèbre de Secours", All, false, 6, "Au début de ton tour, si tu es à la moitié de tes PV ou moins : 6 Armure.",
                 "Une vertèbre accrochée derrière une vitre, avec un petit marteau.", E(RelicKind.TurnLowHpArmor, 6));
-            Add(c, "calice", "Le Calice Ébréché", All, false, 6, "Quand la table déclenche un Grand Arcane : chaque héros gagne 8 Armure.",
+            Add(c, "calice", "Le Calice Ébréché", All, false, 6, "Quand la table déclenche un Assaut général : chaque héros gagne 8 Armure.",
                 "Un calice ébréché d'un côté ; quatre pailles dedans.", E(RelicKind.ArcaneArmorAll, 8));
             Add(c, "clochette", "La Clochette du Bedeau", All, false, 5, "Au début de chaque combat : le héros le plus blessé gagne 10 Armure.",
                 "Une clochette sans battant ; elle sonne quand même quand quelqu'un a mal.", E(RelicKind.StartArmorWounded, 10));
@@ -118,7 +118,7 @@ namespace Deck.Rules.Arcana
                 "Une auréole tordue, redressée à la main, qui ne tient plus qu'avec du fil de fer.", E(RelicKind.StartEcho, 1));
             Add(c, "coeur_en_bocal", "Le Cœur en Bocal", All, true, 8, "+15 PV max. Après chaque combat gagné : récupère 4 PV de plus.",
                 "Un bocal à cornichons ; dedans un cœur bat lentement, étiquette « ne pas secouer ».", E(RelicKind.MaxHp, 15), E(RelicKind.HealAfter, 4));
-            Add(c, "langue_de_feu", "La Langue de Feu", All, true, 9, "Quand la table déclenche un Grand Arcane : chaque héros gagne 1 énergie.",
+            Add(c, "langue_de_feu", "La Langue de Feu", All, true, 9, "Quand la table déclenche un Assaut général : chaque héros gagne 1 énergie.",
                 "Une petite flamme qui flotte au-dessus d'un bougeoir vide et tire la langue.", E(RelicKind.ArcaneEnergyAll, 1));
 
             // --- Le Crapaud ---
@@ -229,7 +229,7 @@ namespace Deck.Rules.Arcana
                 }
         }
 
-        /// Quand la table déclenche un Grand Arcane.
+        /// Quand la table déclenche un Assaut général.
         private void RelicsOnArcane()
         {
             foreach (HeroUnit h in AliveHeroes.ToList())
@@ -273,6 +273,19 @@ namespace Deck.Rules.Arcana
                 // Au plus une relique par classe dans un coffre, pour que personne ne reste sans rien d'utilisable.
                 if (r.ClassId != "" && picked.Any(q => q.ClassId == r.ClassId)) continue;
                 picked.Add(r);
+            }
+            if (picked.Count < Party.Count)
+            {
+                // Tard dans une longue partie, tout est déjà porté par quelqu'un : on complète avec ce qu'un joueur au moins n'a pas encore.
+                List<Relic> more = Catalog.Relics.Values.Where(r => !r.Insigne && !r.Louche && !picked.Contains(r)
+                    && Enumerable.Range(0, Party.Count).Any(i => CanUse(i, r))).ToList();
+                while (picked.Count < Party.Count && more.Count > 0)
+                {
+                    Relic r = more[Rng.Next(more.Count)];
+                    more.Remove(r);
+                    if (r.ClassId != "" && picked.Any(q => q.ClassId == r.ClassId)) continue;
+                    picked.Add(r);
+                }
             }
             List<Relic> louche = Catalog.Relics.Values.Where(r => r.Louche && !Owned(r.Id)).ToList();
             if (louche.Count > 0 && picked.Count > 0 && Rng.Next(100) < b.LoucheRelicPercent)

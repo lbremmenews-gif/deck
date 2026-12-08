@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Deck.Rules.Arcana;
 
@@ -134,6 +135,20 @@ namespace Deck.Rules.Flow
             }
         }
 
+        /// La Main (le sous-boss) : la colonne du chemin qu'elle barre dans ce chapitre, 0 si elle n'y est pas.
+        /// Partie complète : la première étape du ciel qui a une rencontre « chN_main ». Partie courte : l'étape de l'élite de l'avant-dernier chapitre.
+        public static int HandColumn(ArcanaCatalog cat, int chapterIndex, int order, int count, bool chapterEncounters)
+        {
+            if (chapterEncounters) return cat.Encounters.ContainsKey("ch" + (chapterIndex + 1) + "_main") ? 1 : 0;
+            return cat.Encounters.ContainsKey("main_de_dieu") && order == Math.Max(0, count - 2) ? 3 : 0;
+        }
+
+        public static string HandEncounter(ArcanaCatalog cat, int chapterIndex, bool chapterEncounters)
+        {
+            string id = "ch" + (chapterIndex + 1) + "_main";
+            return chapterEncounters && cat.Encounters.ContainsKey(id) ? id : "main_de_dieu";
+        }
+
         /// La zone secrète d'un chapitre : un seul choix voté à bulletin secret, gros gain et gros prix.
         public static VoteEvent SecretEvent(ChapterDef ch)
         {
@@ -158,7 +173,7 @@ namespace Deck.Rules.Flow
         {
             "Un ange gagne de l'Armure.",
             "Un héros a 1 énergie de moins à son prochain tour.",
-            "Un ange perd la moitié de son Présage le plus avancé.",
+            "Une Marque d'un ange s'efface : il faudra le marquer à nouveau.",
             "Un ange gagne de la Force.",
             "Un Stigmate sur la pioche d'un héros."
         };
@@ -182,7 +197,8 @@ namespace Deck.Rules.Flow
             { "le_pendu", "corde" }, { "la_lune", "rayon" }, { "jardinier", "faux" }, { "raccrocheur", "corde" }, { "piquet", "main" },
             { "amoureux", "fleche" }, { "vivant", "glaive" }, { "reflet", "main" }, { "harpe", "corde" }, { "braise", "etoile" }, { "guetteur", "rayon" },
             { "seraphin", "plumes" }, { "gomme", "gomme" }, { "scribe", "gomme" }, { "guichetier", "tampon" }, { "tamponneur", "tampon" }, { "oeil", "rayon" },
-            { "papesse", "main" }, { "justice", "glaive" }, { "convive", "calice" }, { "blanc", "gomme" }, { "tablee", "machoire" }, { "diable", "calice" }
+            { "papesse", "main" }, { "justice", "glaive" }, { "convive", "calice" }, { "blanc", "gomme" }, { "tablee", "machoire" }, { "diable", "calice" },
+            { "main_dieu", "main" }
         };
 
         /// Quand l'ange frappe toute la table : le même coup sur chacun, sauf ceux qui ont un geste à part.
@@ -215,6 +231,7 @@ namespace Deck.Rules.Flow
             // les anges de papier et de bureau se déchirent
             { "gomme", "dechirure" }, { "guichetier", "dechirure" }, { "tamponneur", "dechirure" }, { "scribe", "dechirure" }, { "blanc", "dechirure" },
             { "papesse", "dechirure" }, { "reflet", "dechirure" }, { "epouvantail", "dechirure" }, { "piquet", "dechirure" },
+            { "main_dieu", "dechirure" },   // elle est dessinée sur la page du chemin : la page se déchire
             // les anges de nuit, de faim et de fond fondent en encre
             { "ombre", "encre" }, { "lune", "encre" }, { "la_lune", "encre" }, { "larve", "encre" }, { "hurleur", "encre" }, { "rongeur", "encre" },
             { "pendu", "encre" }, { "le_pendu", "encre" }, { "diable", "encre" }, { "oeil", "encre" }, { "tablee", "encre" }, { "convive", "encre" }, { "eclusier", "encre" }
@@ -261,6 +278,7 @@ namespace Deck.Rules.Flow
                 case "cierge_rouge": case "souffle_rouge": case "combustion": return "feu";
                 case "souffle_noir": case "ombre": return "ombre";
                 case "ouroboros": return "venin";
+                case "morsure_familier": return "crocs";
                 case "mat": case "doigts": return "lancer";
                 case "maree": return "choc";
                 default: return null;

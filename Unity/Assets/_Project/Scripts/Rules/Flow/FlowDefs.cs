@@ -139,6 +139,7 @@ namespace Deck.Rules.Flow
         public List<int> Next = new List<int>();
         public bool Visited;
         public bool Hidden;
+        public bool Hand;          // la Main attend sur cette étape : y entrer, c'est la combattre
     }
 
     // ---------- Ce qu'un joueur voit (champs publics et listes : sérialisable tel quel) ----------
@@ -227,6 +228,7 @@ namespace Deck.Rules.Flow
         public int kind;
         public int state;          // 0 à venir, 1 parcouru, 2 position actuelle, 3 choisissable
         public string label = "";
+        public bool hand;          // la Main s'abat sur cette étape : la dessiner au-dessus, et la faire tomber quand le combat commence
         public List<int> next = new List<int>();
     }
 
@@ -283,10 +285,29 @@ namespace Deck.Rules.Flow
         public int shadowPlays;    // Hibou : cartes jouées en Ombre depuis qu'il y est (public)
         public int guardedBy = -1; // id d'unité du héros qui encaisse à sa place ce tour (Provocation), -1 sinon
         public List<FioleV> fioles = new List<FioleV>();   // ses fioles pendant ce combat (publiques)
+        public bool shown;         // la Main le montre du doigt : son prochain coup ne tombe que sur lui, deux fois plus fort (public)
+        public int assaultHeldUp;  // tours finis où il était le seul héros debout à ne pas avoir marqué un ange (public, pour l'enquête)
+        public int shownCover;     // Armure, soins et Gardes donnés à un allié montré du doigt (public, pour l'enquête)
+        public bool hasFamiliar;   // Serpent : un familier se tient à ses pieds (public)
+        public FamiliarV familiar = new FamiliarV();       // à lire seulement si hasFamiliar
         public int handCount;
         public int drawCount;
         public int discardCount;
         public int exhaustCount;
+    }
+
+    /// Le familier du Serpent : il mord à la fin de son tour et prend les coups à sa place. Image : Resources/Familiers/familier_<id>.
+    [Serializable]
+    public sealed class FamiliarV
+    {
+        public string id = "";     // couleuvre, hydre, basilic
+        public string name = "";
+        public int hp;
+        public int maxHp;
+        public int bite;           // dégâts de sa Morsure
+        public int burn;           // Brûlures qu'elle pose
+        public bool all;           // vrai : il mord tous les anges (l'Hydre)
+        public string text = "";   // sa phrase, pour la bulle
     }
 
     [Serializable]
@@ -301,7 +322,10 @@ namespace Deck.Rules.Flow
         public bool alive;
         public int force;
         public int weak;
-        public List<int> marks = new List<int>();     // Épée, Bâton, Coupe, Denier
+        public List<int> marks = new List<int>();     // les Marques posées, en quantité : Épée (Entaille), Bâton (Brûlure), Coupe (Aveu), Denier (Gage)
+        public List<bool> tagged = new List<bool>();  // Assaut général : quatre cases, même ordre ; vrai = ce héros a marqué l'ange depuis le dernier Assaut
+        public List<int> assaultMissing = new List<int>(); // ids d'unité des héros debout qui n'ont pas encore marqué cet ange ; vide = l'Assaut part
+        public int counter;                           // le compteur propre à l'ange (la Main : doigts encore levés, de 5 à 1 ; 1 = poing fermé)
         public List<IntentV> intents = new List<IntentV>();
         public string intentText = "";
         public bool playedBySomeone;                  // Melchisédech tenu par un joueur

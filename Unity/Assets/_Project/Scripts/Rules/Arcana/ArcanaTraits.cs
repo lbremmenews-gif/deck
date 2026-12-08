@@ -64,7 +64,9 @@ namespace Deck.Rules.Arcana
         /// Tant qu'il vit, toutes les intentions des anges sont cachées (sauf au Hibou).
         Blanc,
         /// Grossit à chaque Voix sans auteur.
-        Tablee
+        Tablee,
+        /// La Main de Dieu : elle frappe une fois par doigt levé ; chaque cinquième de ses PV perdu replie un doigt ; au dernier, le poing.
+        CinqDoigts
     }
 
     /// Points d'accroche pour les comportements propres à chaque ange (fil des monstres).
@@ -112,6 +114,7 @@ namespace Deck.Rules.Arcana
                 case Trait.Empaille: f.Armor += d.TraitValue; break;
                 case Trait.MilleYeux: f.Counter = EyeCount; break;
                 case Trait.Fauchage: f.Counter = 3; break;
+                case Trait.CinqDoigts: f.Counter = 5; break;
                 case Trait.Reflet:
                     {
                         HeroUnit free = AliveHeroes.OrderBy(h => Foes.Count(o => o != f && o.Alive && Is(o, Trait.Reflet) && o.Bound == h.Id)).ThenBy(h => h.Id).FirstOrDefault();
@@ -123,6 +126,46 @@ namespace Deck.Rules.Arcana
         }
 
         private int EyeCount => 1 + HeroCount;
+
+        // ---------- La Main de Dieu ----------
+
+        /// Doigts encore levés : cinq au départ, un de moins à chaque cinquième de ses PV perdu. À 1, c'est le poing.
+        public int Fingers(FoeUnit f) => Math.Max(1, 5 - (f.MaxHp - f.Hp) * 5 / Math.Max(1, f.MaxHp));
+
+        /// Refait l'intention de la Main d'après ses doigts : on la voit changer dès qu'un doigt se replie.
+        private void RefreshFingers(FoeUnit f)
+        {
+            if (!Is(f, Trait.CinqDoigts) || !f.Alive) return;
+            int n = Fingers(f);
+            if (n < f.Counter)
+            {
+                f.Counter = n;
+                Emit(AEvent.Weakened, target: f.Id, amount: n, vfx: n > 1 ? "doigt_replie" : "poing",
+                    text: n > 1 ? f.Name + " replie un doigt : il lui en reste " + n + "." : f.Name + " ferme le poing.");
+            }
+            if (f.Shape == null || !f.Shape.IsAttack) return;
+            HeroUnit shown = Hero(f.Bound);
+            bool one = shown != null && shown.Alive && AliveHeroes.Count() > 1;
+            if (!one) f.Bound = -1;
+            int per = (n > 1 ? f.Shape.Amount : f.Def.TraitValue) * (one ? 2 : 1);
+            f.Intent = new Move { Op = one ? MoveOp.Attack : MoveOp.AttackAll, Amount = per, Hits = n > 1 ? n : 1 };
+            f.IntentTarget = one ? shown.Id : -1;
+        }
+
+        /// Ce héros est-il montré du doigt par la Main de Dieu (son prochain coup est pour lui seul) ?
+        public bool IsShown(HeroUnit t) => t != null && Foes.Any(f => f.Alive && Is(f, Trait.CinqDoigts) && f.Bound == t.Id);
+
+        /// Pour l'enquête : ce qu'un héros donne (Armure, soin, Garde) à l'allié montré du doigt.
+        private void Cover(HeroUnit by, HeroUnit t, int n)
+        {
+            if (by != null && t != null && by != t && n > 0 && IsShown(t)) by.ShownCover += n;
+        }
+
+        /// Après le coup d'un ange.
+        private void TraitAfterMove(FoeUnit f, Move m)
+        {
+            if (Is(f, Trait.CinqDoigts) && m != null && m.IsAttack) f.Bound = -1;
+        }
 
         // ---------- Début de tour ----------
 
@@ -207,6 +250,12 @@ namespace Deck.Rules.Arcana
                 case Trait.Sommeil: return f.Awake ? "Réveillé" : "Dort";
                 case Trait.Formulaire: { int need = Math.Min(f.Def.TraitValue, HeroCount); return f.HitBy.Count >= need ? "Dossier complet" : "Signatures : " + f.HitBy.Count + " / " + need; }
                 case Trait.Registre: return "Cartes épuisées par la table : " + ExhaustedByAnyone;
+                case Trait.CinqDoigts:
+                    {
+                        int n = Fingers(f);
+                        HeroUnit shown = Hero(f.Bound);
+                        return (n > 1 ? "Doigts levés : " + n : "Poing fermé") + (shown != null && shown.Alive ? ". Elle montre " + shown.Name + " du doigt" : "");
+                    }
                 default: return null;
             }
         }
@@ -307,6 +356,7 @@ namespace Deck.Rules.Arcana
             if (dealt > 0) f.DamageBy[h.Id] = (f.DamageBy.TryGetValue(h.Id, out int v) ? v : 0) + dealt;
             if (!f.Alive || Over) return;
             if (Is(f, Trait.Sommeil) && dealt > 0) Wake(f);
+            RefreshFingers(f);
             CheckSummons(f);
         }
 
@@ -450,6 +500,9 @@ namespace Deck.Rules.Arcana
             {
                 case Trait.Sommeil:
                     return f.Awake;
+                case Trait.CinqDoigts:
+                    RefreshFingers(f);
+                    return true;
                 case Trait.Echo:
                     {
                         HeroUnit t = Hero(f.BigHitBy);
@@ -580,6 +633,11 @@ namespace Deck.Rules.Arcana
                 case MoveOp.Summon:
                     Summon(f, m.FoeId, Math.Max(1, m.Amount));
                     return true;
+                case MoveOp.Point:
+                    if (t == null) return true;
+                    f.Bound = t.Id;
+                    Emit(AEvent.Cursed, actor: f.Id, target: t.Id, vfx: "montre_du_doigt", text: f.Name + " montre " + t.Name + " du doigt. Son prochain coup ne tombera que sur lui, deux fois plus fort : couvrez-le.");
+                    return true;
                 default: return false;
             }
         }
@@ -604,6 +662,15 @@ namespace Deck.Rules.Arcana
                 case MoveOp.Erase: return "va rayer une carte de " + who;
                 case MoveOp.Ember: return "va tendre " + (m.Amount > 1 ? m.Amount + " braises" : "une braise");
                 case MoveOp.Summon: return "appelle du renfort";
+                case MoveOp.Point: return "va montrer " + who + " du doigt (son prochain coup ne tombera que sur lui, deux fois plus fort)";
+                case MoveOp.Attack:
+                case MoveOp.AttackAll:
+                    if (!Is(f, Trait.CinqDoigts)) return null;
+                    {
+                        int n = Fingers(f), v = FoeHit(f, m.Amount);
+                        string on = m.Op == MoveOp.Attack ? who + " seul" : "toute la table";
+                        return n > 1 ? "abat ses " + n + " doigts sur " + on + " : " + v + " x" + n : "abat le poing sur " + on + " : " + v;
+                    }
                 default: return null;
             }
         }
@@ -646,6 +713,7 @@ namespace Deck.Rules.Arcana
                 case Trait.Raccroche: s += 5; break;
                 case Trait.Corde: s += 3; break;
                 case Trait.Rappel: case Trait.Rature: case Trait.Blanc: s += 2; break;
+                case Trait.CinqDoigts: if (attack && tf.Counter > 1) s += 2; break;
                 case Trait.NoteTenue: if (attack && !tf.HitThisRound) s += 3; break;
                 case Trait.Braise: if (attack && AliveHeroes.Any(o => o.Hp <= FoeHit(tf, tf.Def.TraitValue))) s -= 6; break;
             }

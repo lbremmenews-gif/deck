@@ -117,9 +117,8 @@ namespace Deck.Rules.Arcana
                         case MoveOp.HealAllies: sc = s.Unit.MaxHp - s.Unit.Hp >= m.Amount ? 38 : 0; break;
                         case MoveOp.Dissonance:
                             {
-                                double near = 0;
-                                for (int q = 0; q < 4; q++) near = Math.Max(near, s.Unit.Marks[q] / (double)k.B.ArcaneThreshold[q]);
-                                sc = near >= 0.75 ? 22 : near > 0 ? 6 : 0;
+                                int lit = s.Unit.Tagged.Count(x => x);
+                                sc = lit >= 2 ? 22 : lit > 0 || s.Unit.Marks.Sum() > 0 ? 6 : 0;
                                 break;
                             }
                         case MoveOp.Purge: sc = s.Unit.Marks.Sum() * 2.2; break;
@@ -171,11 +170,11 @@ namespace Deck.Rules.Arcana
                 case Suit.Coupe: v = n * 1.4 * k.AliveHeroes.Count() / 2.0; break;
                 default: v = n * (f.Marks[(int)Suit.Denier] + n >= f.Hp ? 2.5 : 0.75); break;
             }
-            int th = k.B.ArcaneThreshold[(int)s];
-            bool completes = f.Marks[(int)s] < th && f.Marks[(int)s] + n >= th && k.ArcaneReady(f, s) && k.TeamSuits.Count() > 1;
+            bool lit = f.Tagged[(int)s];
+            bool completes = !lit && k.ArcaneReady(f, s) && k.StandingSuits.Count() > 1;
             if (completes) v += st == BotStyle.Traitre ? -30 : 30;
-            else if (st == BotStyle.Coordonne && f.Marks[(int)s] < th)
-                v = v * 1.25 + 3 * k.TeamSuits.Count(o => o != s && f.Marks[(int)o] > 0);
+            else if (st == BotStyle.Coordonne && !lit)
+                v = v * 1.25 + 3 * k.StandingSuits.Count(o => o != s && f.Tagged[(int)o]);
             return v;
         }
 
@@ -297,6 +296,17 @@ namespace Deck.Rules.Arcana
                     case Op.Revive: s += th != null && !th.Alive ? 40 : (th != null ? Math.Min(th.MaxHp * fx.Amount / 200, th.MaxHp - th.Hp) * 1.2 : 0); break;
                     // La refonte : Forge, Double, Cierges, Sang, cartes d'équipe.
                     case Op.Forge: s += n * (k.Round <= 3 ? 2.4 : 1.4) + (h.Forge == 0 ? 4 : 0); break;
+                    // Les familiers du Serpent.
+                    case Op.Summon: s += SummonValue(k, h, fx.CardId); break;
+                    case Op.Bite:
+                        if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : -6;
+                        else s += Math.Max(1, fx.Amount) * (h.Familiar.Bite + h.Familiar.Def.Burn * 1.5) * (h.Familiar.Def.All ? k.AliveFoes.Count() : 1);
+                        break;
+                    case Op.Feed:
+                        if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : -6;
+                        else s += n * 0.55 + fx.Per * (k.Round <= 3 ? 4.5 : 2.5) * (h.Familiar.Def.All ? 2 : 1);
+                        break;
+                    case Op.Devour: s += h.Familiar == null ? -8 : Math.Min(h.Familiar.Hp, h.MaxHp - h.Hp) * 1.1 - 7 - h.Familiar.Bite; break;
                     case Op.Recall: s += h.Hand.Any(q => q.Def.Id == "epee") ? -6 : h.Forge > 0 ? 5 + h.Forge * 0.4 : 1; break;
                     case Op.EchoNext:
                         {
@@ -366,12 +376,21 @@ namespace Deck.Rules.Arcana
             return s;
         }
 
+        /// Ce que vaut une invocation : un bouclier qui dure et des morsures à chaque tour ; moins si un familier est déjà là.
+        private static double SummonValue(ArcanaCombat k, HeroUnit h, string id)
+        {
+            if (!k.Catalog.Familiars.TryGetValue(id ?? "couleuvre", out Familiar d)) return 0;
+            double bites = (d.Bite + d.Burn * 1.5 + d.Weak * 4) * (d.All ? k.AliveFoes.Count() : 1) * (k.Round <= 3 ? 2.5 : 1.5);
+            if (h.Familiar == null) return d.Hp * 0.8 + bites;
+            return Math.Max(1.5, (d.Hp - h.Familiar.Hp) * 0.8 + bites - (h.Familiar.Bite + h.Familiar.Def.Burn * 1.5) * (h.Familiar.Def.All ? k.AliveFoes.Count() : 1) * 2 + 3);
+        }
+
         /// Le possédé parle : au plus une Voix par tour, là où ça gêne le plus sans le désigner.
         private static void Voices(ArcanaCombat k, HeroUnit h, Rng rng)
         {
             if (h.Voices <= 0 || rng.Next(100) >= 55) return;
-            FoeUnit near = k.AliveFoes.OrderByDescending(f => k.TeamSuits.Count(s => f.Marks[(int)s] >= k.B.ArcaneThreshold[(int)s])).FirstOrDefault();
-            if (near != null && k.TeamSuits.Count(s => near.Marks[(int)s] >= k.B.ArcaneThreshold[(int)s]) >= Math.Max(1, k.TeamSuits.Count() - 2) && near.Marks.Sum() > 0)
+            FoeUnit near = k.AliveFoes.OrderByDescending(f => k.StandingSuits.Count(s => f.Tagged[(int)s])).FirstOrDefault();
+            if (near != null && k.StandingSuits.Count(s => near.Tagged[(int)s]) >= Math.Max(1, k.StandingSuits.Count() - 2))
             {
                 if (k.UseVoice(h.Id, ShadowOp.Dissonance, near.Id)) return;
             }

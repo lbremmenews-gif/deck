@@ -7,6 +7,7 @@ namespace Deck.Authority
     {
         public bool Ok;
         public string Error;
+        public bool Duplicate;
         public int FromPlayer = -1;
         public readonly Dictionary<int, List<EventLine>> EventsFor = new Dictionary<int, List<EventLine>>();
     }

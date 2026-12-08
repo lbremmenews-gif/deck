@@ -24,7 +24,9 @@ namespace Deck.Rules.Arcana
                 }
                 if (Boss != null && Boss.Unit == f) { BossResolve(); continue; }
                 if (!TraitBeforeMove(f) || !f.Alive || Over) continue;
-                DoMove(f, f.Intent, f.IntentTarget);
+                Move done = f.Intent;
+                DoMove(f, done, f.IntentTarget);
+                TraitAfterMove(f, done);
             }
             SpotHero = -1;
         }
@@ -60,8 +62,8 @@ namespace Deck.Rules.Arcana
                     {
                         // Un boss efface tout. Un ange ordinaire n'en efface qu'une part : la table garde de quoi reconstruire.
                         bool all = f.Def.Unstoppable || B.PurgePercent >= 100;
-                        foreach (FoeUnit o in AliveFoes) for (int i = 0; i < 4; i++) o.Marks[i] = all ? 0 : o.Marks[i] - (o.Marks[i] * B.PurgePercent + 99) / 100;
-                        Emit(AEvent.Purged, actor: f.Id, vfx: "purge", text: f.Name + (all ? " efface tous les Présages." : " gomme. Dessous, on lit encore la moitié des Présages."));
+                        foreach (FoeUnit o in AliveFoes) for (int i = 0; i < 4; i++) { o.Marks[i] = all ? 0 : o.Marks[i] - (o.Marks[i] * B.PurgePercent + 99) / 100; o.Tagged[i] = false; }
+                        Emit(AEvent.Purged, actor: f.Id, vfx: "purge", text: f.Name + (all ? " efface toutes les Marques." : " gomme. Dessous, on lit encore la moitié des Marques, mais il faut marquer à nouveau."));
                     }
                     break;
                 case MoveOp.HealAllies:
@@ -109,22 +111,28 @@ namespace Deck.Rules.Arcana
                     break;
                 case MoveOp.Dissonance:
                     {
+                        bool any = f.Marks.Sum() > 0 || f.Tagged.Any(x => x);
                         int cut = HalveBestMark(f, out Suit suit);
-                        if (cut > 0) Emit(AEvent.MarksConsumed, actor: f.Id, target: f.Id, amount: cut, vfx: "voix_parjure", text: f.Name + " efface " + cut + " " + SuitName(suit) + ".");
+                        if (any) Emit(AEvent.MarksConsumed, actor: f.Id, target: f.Id, amount: cut, vfx: "voix_parjure", text: f.Name + " efface sa Marque « " + SuitName(suit) + " »" + (cut > 0 ? " (" + cut + " en moins)." : "."));
                         break;
                     }
             }
         }
 
+        /// Efface la Marque la plus avancée d'un ange : la moitié de ce qui est empilé, et il n'est plus « marqué » par ce héros.
         private int HalveBestMark(FoeUnit f, out Suit suit)
         {
             suit = Suit.Epee;
-            if (f.Marks.Sum() == 0) return 0;
-            int best = 0;
-            for (int i = 1; i < 4; i++)
-                if (f.Marks[i] * B.ArcaneThreshold[best] > f.Marks[best] * B.ArcaneThreshold[i]) best = i;
+            int best = -1;
+            for (int i = 0; i < 4; i++)
+            {
+                if (f.Marks[i] == 0 && !f.Tagged[i]) continue;
+                if (best < 0 || (f.Tagged[i] && !f.Tagged[best]) || (f.Tagged[i] == f.Tagged[best] && f.Marks[i] > f.Marks[best])) best = i;
+            }
+            if (best < 0) return 0;
             int cut = (f.Marks[best] + 1) / 2;
             f.Marks[best] -= cut;
+            f.Tagged[best] = false;
             suit = (Suit)best;
             return cut;
         }
@@ -138,7 +146,7 @@ namespace Deck.Rules.Arcana
         private void HitHero(FoeUnit f, HeroUnit t, int amount)
         {
             HeroUnit holder = Holder(t);
-            if (holder != null && amount - Math.Min(t.Armor, amount) >= t.Hp)
+            if (holder != null && amount - Math.Min(t.Armor, amount) - (t.Familiar?.Hp ?? 0) >= t.Hp)
             {
                 Emit(AEvent.Buffed, actor: holder.Id, target: t.Id, vfx: "moufle", text: holder.Name + " tient la main de " + t.Name + " : le coup est pour lui.");
                 HitHero(f, holder, amount);
@@ -146,7 +154,7 @@ namespace Deck.Rules.Arcana
             }
             int blocked = Math.Min(t.Armor, amount);
             t.Armor -= blocked;
-            int dealt = amount - blocked;
+            int dealt = FamiliarAbsorb(f, t, amount - blocked);
             HeroHpLost += Math.Min(dealt, t.Hp);
             t.Hp = Math.Max(0, t.Hp - dealt);
             Emit(AEvent.Damaged, actor: f.Id, target: t.Id, amount: dealt, vfx: "coup_ange",
@@ -211,9 +219,9 @@ namespace Deck.Rules.Arcana
                     return true;
                 case ShadowOp.Dissonance:
                     {
-                        if (f == null || !f.Alive || f.Marks.Sum() == 0) return false;
+                        if (f == null || !f.Alive || (f.Marks.Sum() == 0 && !f.Tagged.Any(x => x))) return false;
                         int cut = HalveBestMark(f, out Suit best);
-                        Emit(AEvent.Voice, target: f.Id, amount: cut, vfx: "voix_parjure", text: "Une voix se parjure : " + f.Name + " perd " + cut + " " + SuitName(best) + ".");
+                        Emit(AEvent.Voice, target: f.Id, amount: cut, vfx: "voix_parjure", text: "Une voix se parjure : la Marque « " + SuitName(best) + " » de " + f.Name + " s'efface" + (cut > 0 ? " (" + cut + " en moins)." : "."));
                         return true;
                     }
                 case ShadowOp.Grippe:
@@ -244,7 +252,7 @@ namespace Deck.Rules.Arcana
                     Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
                     DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count,
                     Shadow = h.Shadow, ShadowPlays = h.ShadowPlays, Relics = h.Relics.Select(r => r.Id).ToList(), Fioles = h.Fioles.Select(f => f.Id).ToList(), GuardedBy = h.GuardedBy,
-                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h),
+                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, ShownCover = h.ShownCover, Shown = IsShown(h),
                     Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
                 };
                 if (h.Id == player)
@@ -266,7 +274,7 @@ namespace Deck.Rules.Arcana
             {
                 var fv = new FoeView
                 {
-                    Id = f.Id, Name = f.Name, FoeId = f.Def.Id, Hp = f.Hp, MaxHp = f.MaxHp, Armor = f.Armor, Marks = (int[])f.Marks.Clone(), Weak = f.Weak, Force = f.Force,
+                    Id = f.Id, Name = f.Name, FoeId = f.Def.Id, Hp = f.Hp, MaxHp = f.MaxHp, Armor = f.Armor, Marks = (int[])f.Marks.Clone(), Tagged = (bool[])f.Tagged.Clone(), AssaultMissing = f.Alive ? AssaultMissing(f) : new List<int>(), Weak = f.Weak, Force = f.Force,
                     Stunned = f.Stunned, PlayedBySomeone = Boss != null && Boss.Unit == f,
                     RuleName = f.Def.RuleName, Rule = f.Def.Rule, RuleState = TraitState(f), Bound = f.Bound,
                     Intent = f.Alive && (!IsHidden(f) || sees) ? IntentText(f) : (f.Alive ? "?" : ""),
@@ -342,6 +350,11 @@ namespace Deck.Rules.Arcana
         public List<string> Fioles = new List<string>();
         /// Le héros qui encaisse à sa place ce tour (Provocation), ou -1.
         public int GuardedBy = -1;
+        /// Le familier du Serpent (public : toute la table le voit), null s'il n'en a pas.
+        public FamiliarView Familiar;
+        /// Pour l'enquête (publics, depuis le début du combat) : tours finis où ce héros était le seul à ne pas avoir marqué un ange pour l'Assaut général ;
+        /// Armure, soins et Gardes donnés à un allié montré du doigt par la Main de Dieu. Shown : la Main le montre du doigt en ce moment.
+        public int AssaultHeldUp; public int ShownCover; public bool Shown;
         public int Forge; public int Flame; public int CandleSlots; public List<int> Candles = new List<int>(); public List<int> CandleCharges = new List<int>();
         public List<CardView> Hand;
     }
@@ -358,6 +371,9 @@ namespace Deck.Rules.Arcana
     {
         public int Id; public string Name; public string FoeId; public int Hp; public int MaxHp; public int Armor; public int[] Marks; public int Weak; public int Force;
         public bool Stunned; public bool PlayedBySomeone;
+        /// L'Assaut général : quelles Marques ont été posées depuis le dernier Assaut (une case par Marque : Épée, Bâton, Coupe, Denier),
+        /// et quels héros debout n'ont pas encore marqué cet ange. Quand cette liste est vide, l'Assaut éclate.
+        public bool[] Tagged; public List<int> AssaultMissing = new List<int>();
         public string Intent; public int IntentTarget;
         public List<IntentView> Intents = new List<IntentView>();
         /// La règle propre à cet ange : son nom, sa phrase, et son état ce tour (« Yeux ouverts : 3 »). Vide s'il n'en a pas.

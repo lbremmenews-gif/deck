@@ -52,12 +52,13 @@ namespace Deck.Rules.Tests
                 Assert.False(string.IsNullOrEmpty(f.RuleName), f.Id);
                 Assert.False(string.IsNullOrEmpty(f.Rule), f.Id);
             }
+            // Trente combats de chapitre, plus le sous-boss (la Main de Dieu) à l'entrée du quatrième ciel.
             List<Encounter> chapters = cat.Encounters.Values.Where(e => e.Chapter > 0).ToList();
-            Assert.Equal(30, chapters.Count);
+            Assert.Equal(31, chapters.Count);
             Assert.All(chapters, e => Assert.False(string.IsNullOrEmpty(e.Backdrop), e.Id));
-            Assert.Equal(30, chapters.Select(e => e.Backdrop).Distinct().Count());
+            Assert.Equal(31, chapters.Select(e => e.Backdrop).Distinct().Count());
             // Aucun combat ne ressemble à un autre : jamais deux fois la même troupe.
-            Assert.Equal(30, chapters.Select(e => string.Join("+", e.Foes.OrderBy(x => x))).Distinct().Count());
+            Assert.Equal(31, chapters.Select(e => string.Join("+", e.Foes.OrderBy(x => x))).Distinct().Count());
             // Chaque chapitre amène au moins trois règles qu'on n'a jamais vues avant.
             var seen = new HashSet<string>();
             for (int ch = 1; ch <= 5; ch++)
@@ -614,6 +615,114 @@ namespace Deck.Rules.Tests
             Assert.Equal("Mille Yeux", v.RuleName);
             Assert.Contains("œil", v.Rule);
             Assert.Equal("Yeux ouverts : 3", v.RuleState);
+        }
+
+        // ----- Le sous-boss : la Main de Dieu -----
+
+        private static readonly ArcanaCatalog Cat = ArcanaContent.Build();
+
+        private static ArcanaCombat Hand()
+        {
+            var k = new ArcanaCombat(Cat, new Rng(5));
+            foreach (string c in Four) k.AddHero(HeroLoadout.Starter(Cat, c));
+            k.Start("main_de_dieu");
+            return k;
+        }
+
+        [Fact]
+        public void La_Main_de_Dieu_est_un_sous_boss_seul_qui_ouvre_un_coffre()
+        {
+            foreach (string id in new[] { "main_de_dieu", "ch4_main" })
+            {
+                Encounter e = Cat.Encounters[id];
+                Assert.True(e.Elite);
+                Assert.True(e.Chest);
+                Assert.False(e.Boss);
+                Assert.Equal(new[] { "main_dieu" }, e.Foes);
+                Assert.False(string.IsNullOrEmpty(e.Backdrop));
+            }
+            Assert.Equal("Cinq Doigts", Cat.Foes["main_dieu"].RuleName);
+        }
+
+        [Fact]
+        public void La_Main_frappe_une_fois_par_doigt_et_en_replie_un_a_chaque_cinquieme_de_ses_PV()
+        {
+            ArcanaCombat k = Hand();
+            FoeUnit m = k.Foes[0];
+            Assert.Equal(5, k.Fingers(m));
+            Assert.Equal(MoveOp.AttackAll, m.Intent.Op);
+            Assert.Equal(5, m.Intent.Hits);
+            Assert.Contains("5 doigts", k.IntentText(m));
+            Assert.Equal("Doigts levés : 5", k.ViewFor(0).Foes[0].RuleState);
+            // Un cinquième de ses PV : un doigt se replie tout de suite, son coup annoncé baisse avant qu'elle frappe.
+            k.DebugHit(k.Hero(0), m, m.MaxHp / 5 + 1);
+            Assert.Equal(4, k.Fingers(m));
+            Assert.Equal(4, m.Intent.Hits);
+            Assert.Contains(k.Log, e => e.Vfx == "doigt_replie");
+            int per = k.IntentDamage(m);
+            int[] hp = k.Heroes.Select(h => h.Hp).ToArray();
+            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
+            for (int i = 0; i < 4; i++) Assert.Equal(hp[i] - per * 4, k.Hero(i).Hp);
+        }
+
+        [Fact]
+        public void La_Main_montre_un_heros_du_doigt_puis_ne_frappe_que_lui_deux_fois_plus_fort()
+        {
+            ArcanaCombat k = Hand();
+            FoeUnit m = k.Foes[0];
+            foreach (HeroUnit h in k.Heroes) { h.Hp = h.MaxHp = 300; }
+            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
+            // Deuxième tour : elle montre quelqu'un du doigt.
+            Assert.Equal(MoveOp.Point, m.Intent.Op);
+            int shown = m.IntentTarget;
+            Assert.InRange(shown, 0, 3);
+            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
+            // Troisième tour : le coup est pour lui seul.
+            Assert.Equal(shown, m.Bound);
+            Assert.Equal(MoveOp.Attack, m.Intent.Op);
+            Assert.Equal(shown, m.IntentTarget);
+            Assert.Contains("seul", k.IntentText(m));
+            Assert.Contains("du doigt", k.ViewFor(0).Foes[0].RuleState);
+            int per = k.IntentDamage(m);
+            int[] hp = k.Heroes.Select(h => h.Hp).ToArray();
+            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
+            for (int i = 0; i < 4; i++) Assert.Equal(i == shown ? hp[i] - per * 5 : hp[i], k.Hero(i).Hp);
+            Assert.Equal(-1, m.Bound);
+        }
+
+        [Fact]
+        public void Au_dernier_cinquieme_la_Main_ferme_le_poing()
+        {
+            ArcanaCombat k = Hand();
+            FoeUnit m = k.Foes[0];
+            m.Hp = m.MaxHp / 5 + 2;
+            k.DebugHit(k.Hero(0), m, 4);
+            Assert.Equal(1, k.Fingers(m));
+            Assert.Equal(1, m.Intent.Hits);
+            Assert.Contains("poing", k.IntentText(m));
+            Assert.Equal("Poing fermé", k.ViewFor(0).Foes[0].RuleState);
+            Assert.Contains(k.Log, e => e.Vfx == "poing");
+            Assert.True(k.IntentDamage(m) > 15);
+        }
+
+        [Fact]
+        public void L_enquete_sait_qui_a_fait_attendre_l_Assaut_et_qui_a_couvert_le_heros_montre_du_doigt()
+        {
+            ArcanaCombat k = Hand();
+            FoeUnit m = k.Foes[0];
+            foreach (HeroUnit h in k.Heroes) { h.Hp = h.MaxHp = 300; }
+            // Trois héros marquent la Main, le Hibou non : à la fin du tour, c'est lui qui a fait attendre l'Assaut.
+            k.AddMark(k.Hero(0), m, Suit.Epee, 1); k.AddMark(k.Hero(1), m, Suit.Denier, 1); k.AddMark(k.Hero(3), m, Suit.Baton, 1);
+            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
+            Assert.Equal(new[] { 0, 0, 1, 0 }, k.ViewFor(0).Heroes.Select(h => h.AssaultHeldUp).ToArray());
+            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
+            int shown = m.Bound;
+            Assert.True(k.ViewFor(0).Heroes[shown].Shown);
+            int helper = (shown + 1) % 4;
+            k.CoverForTest(k.Hero(helper), k.Hero(shown), 7);
+            k.CoverForTest(k.Hero(shown), k.Hero(shown), 9);
+            Assert.Equal(7, k.ViewFor(0).Heroes[helper].ShownCover);
+            Assert.Equal(0, k.ViewFor(0).Heroes[shown].ShownCover);
         }
     }
 }
