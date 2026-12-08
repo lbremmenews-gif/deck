@@ -108,6 +108,7 @@ namespace Deck.Rules.Flow
         {
             if (Grid != null) { GridResume(); return; }
             Grid = new GrandMap(Rng, Opt.Map);
+            Run.Steps = 0;
             GridRegion(Grid.Pos);
             RefillShares();
             ResetChapterTally();
@@ -250,7 +251,7 @@ namespace Deck.Rules.Flow
                     if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
                     { _gAbductDone = true; StartEvent(false, AbductionId); }
                     else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue de cuivre, vissée au bord du nuage. On peut y regarder une fois : chercher la Porte, ou fouiller la malle à ses pieds.",
-                        new[] { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : un souvenir pour chacun" });
+                        new[] { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : un paquet de cartes pour chacun" });
                     else StartEvent(false);
                     break;
                 case CaseKind.Secret: StartEvent(true); break;
@@ -263,7 +264,7 @@ namespace Deck.Rules.Flow
                     {
                         var opts = new List<string>();
                         for (int i = 0; i < N; i++) opts.Add(NameOf(i));
-                        StartPlace("sacre", "Le Sacre", "Une couronne, une seule. Celui que la table couronne gagne " + SacreMaxHp + " PV max, se soigne en entier et améliore " + SacreUpgrades + " cartes. Les autres regardent.", opts);
+                        StartPlace("sacre", "Le Sacre", "Une couronne, une seule. Celui que la table couronne gagne " + SacreMaxHp + " PV max, se soigne en entier, améliore " + SacreUpgrades + " cartes et prend un paquet de cartes. Les autres regardent.", opts);
                         break;
                     }
                 case CaseKind.Bras:
@@ -310,8 +311,21 @@ namespace Deck.Rules.Flow
                     Info("La Porte", new[] { "Elle est là. Derrière, la Terre.", "Devant, Melchisédech." }, "porte_trouvee");
                     break;
                 case CaseKind.Nuee:
-                    Say("carte", "Une nuée vide. Un pas de perdu.", 0, -1, "nuee_vide");
-                    GridResume();
+                    {
+                        // La nuée : rien à combattre, le temps de trier son jeu. Chacun améliore une carte gagnée ; s'il n'en a pas, une carte de départ s'en va.
+                        int ups = 0, outs = 0;
+                        for (int i = 0; i < N; i++)
+                        {
+                            HeroLoadout l = Run.Party[i];
+                            int up = l.Deck.FindIndex(k => !k.Up && k.Def.Rarity != Rarity.Depart && k.Def.Kind != CardKind.Malediction);
+                            if (up >= 0 && Run.Upgrade(i, up)) { ups++; continue; }
+                            int at = Run.BasicIndex(i);
+                            if (at >= 0) { l.Deck.RemoveAt(at); outs++; }
+                        }
+                        Notice("La nuée", new[] { "Une nuée vide. Personne à combattre : chacun trie son jeu.", ups + " carte" + (ups > 1 ? "s" : "") + " améliorée" + (ups > 1 ? "s" : "") + ", " + outs + " carte" + (outs > 1 ? "s" : "") + " de départ laissée" + (outs > 1 ? "s" : "") + " dans la nuée." });
+                        Say("carte", "Une nuée vide. Chacun trie son jeu.", 0, -1, "nuee_vide");
+                        GridResume();
+                    }
                     break;
                 default:
                     GridResume();
@@ -338,8 +352,8 @@ namespace Deck.Rules.Flow
 
         // ---------------------------------------------------------------- combats
 
-        /// Un combat sur une case. L'Éveil : la force des anges suit le nombre de pas, pas la région.
-        /// (Quand le fil combat aura livré run.Steps, il suffira d'écrire Run.Steps = Grid.Steps ici et de retirer la copie.)
+        /// Un combat sur une case. L'Éveil : la force des anges suit le nombre de pas (Run.Steps, courbe Balance.Awake du fil combat), pas la région.
+        /// La rencontre est copiée seulement pour qu'un Gardien laisse toujours un coffre.
         private void GridFight(MapCase c, NodeKind kind, string slot)
         {
             int ci = Opt.Chapters[ChapterOrder];
@@ -349,10 +363,11 @@ namespace Deck.Rules.Flow
             {
                 Id = "_carte", Name = src.Name, Elite = src.Elite, Boss = src.Boss, Chapter = src.Chapter, Backdrop = src.Backdrop,
                 Chest = src.Chest || c.Kind == CaseKind.Gardien, Insigne = src.Insigne,
-                HpPercent = Grid.AngelHpPercent, DamagePercent = Grid.AngelDamagePercent
+                HpPercent = src.HpPercent, DamagePercent = src.DamagePercent
             };
             enc.Foes.AddRange(src.Foes);
             Cat.Encounters["_carte"] = enc;
+            Run.Steps = Grid.Steps;
             _fightKind = kind;
             Phase = FlowPhase.Combat;
             Combat = Run.StartCombat("_carte");
@@ -379,7 +394,9 @@ namespace Deck.Rules.Flow
             _gInFinal = true;
             ChapterOrder = Opt.Chapters.Count - 1;
             Run.Chapter = Opt.ChapterEncounters ? Opt.Chapters[ChapterOrder] + 1 : 0;
-            int bonus = Grid.FinalBossHpPercent;
+            // les pas sont déjà comptés par Run.Steps (courbe du fil combat) : ici, seulement les Autels et la Nuit
+            int bonus = Grid.BossBonusHp + (Grid.NightFallen ? Grid.K.BossHpNight : 0);
+            Run.Steps = Grid.Steps;
             StartCombat(NodeKind.Boss);
             ArcanaCombat k = Combat;
             if (k != null && bonus > 0)
@@ -387,7 +404,7 @@ namespace Deck.Rules.Flow
                 // les pas, les Autels et la Nuit ont nourri Melchisédech
                 FoeUnit u = k.Boss != null ? k.Boss.Unit : k.Foes.FirstOrDefault();
                 if (u != null) { u.MaxHp = u.MaxHp * (100 + bonus) / 100; u.Hp = u.MaxHp; }
-                Say("final", "Vos " + Grid.Steps + " pas" + (Grid.BossBonusHp > 0 ? ", les Autels" : "") + (Grid.NightFallen ? ", la Nuit" : "") + " : Melchisédech a " + bonus + " % de PV en plus.", 0, -1, "final_bonus");
+                Say("final", (Grid.BossBonusHp > 0 ? "Les Autels" : "") + (Grid.BossBonusHp > 0 && Grid.NightFallen ? " et la Nuit" : Grid.NightFallen ? "La Nuit" : "") + " : Melchisédech a " + bonus + " % de PV en plus.", 0, -1, "final_bonus");
             }
         }
 
@@ -425,7 +442,9 @@ namespace Deck.Rules.Flow
                         HeroLoadout l = Run.Party[win];
                         l.MaxHp = Run.MaxHpOf(win) + SacreMaxHp; l.Hp = l.MaxHp;
                         int up = UpgradeSome(win, SacreUpgrades);
-                        Info("Le Sacre", new[] { "La table couronne " + NameOf(win) + ".", "+" + SacreMaxHp + " PV max, soigné en entier, " + up + " carte" + (up > 1 ? "s" : "") + " améliorée" + (up > 1 ? "s" : "") + ". Les autres n'ont rien." }, "sacre");
+                        Say("lieu", "Le Sacre", 0, -1, "sacre"); Narrate("sacre");
+                        Notice("Le Sacre", new[] { "La table couronne " + NameOf(win) + ".", "+" + SacreMaxHp + " PV max, soigné en entier, " + up + " carte" + (up > 1 ? "s" : "") + " améliorée" + (up > 1 ? "s" : "") + ", et un paquet de cartes. Les autres n'ont rien." });
+                        StartReward(false, 1, new List<int> { win }, false, true);
                         break;
                     }
                 case "longue_vue":
@@ -437,8 +456,8 @@ namespace Deck.Rules.Flow
                     }
                     else
                     {
-                        Notice("La Longue-Vue", new[] { "La table fouille la malle : un souvenir pour chacun." });
-                        StartReward(false, 1);
+                        Notice("La Longue-Vue", new[] { "La table fouille la malle : un paquet de cartes pour chacun." });
+                        StartReward(false, 1, null, false, true);
                     }
                     break;
                 case "bras":
@@ -572,7 +591,7 @@ namespace Deck.Rules.Flow
             GridV g = v.grid;
             g.on = true; g.n = m.K.N; g.x = m.Pos.X; g.y = m.Pos.Y; g.steps = m.Steps; g.night = m.K.Night;
             g.tribunalAt = m.K.TribunalAt; g.tribunalDone = m.TribunalDone; g.mandate = m.K.Mandate; g.since = m.Since; g.chief = m.Chief;
-            g.doorMoves = m.Moved; g.angelHp = m.AngelHpPercent; g.angelDamage = m.AngelDamagePercent; g.lostArm = _gLostArm;
+            g.doorMoves = m.Moved; g.angelHp = Cat.Balance.AwakeHp + m.Steps * Cat.Balance.AwakeHpStep; g.angelDamage = Cat.Balance.AwakeDamage + m.Steps * Cat.Balance.AwakeDamageStep; g.lostArm = _gLostArm;
             foreach (MapCase c in m.Cases)
             {
                 CaseKind k = m.Shown(c, poss);
