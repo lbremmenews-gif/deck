@@ -218,6 +218,7 @@ namespace Deck.UI
                 foreach (F.RelicV rl in r.seat.relics) sb.Append(rl.id).Append(',');
                 foreach (F.FioleV fv in r.seat.fioles) sb.Append(fv.id).Append(';');
                 sb.Append(r.seat.fioleSlots);
+                sb.Append('p').Append(r.seat.pinnedBy).Append(f != null ? string.Join(",", f.seats.Where(q => q.pin == r.seat.player).Select(q => q.player)) : "");
                 sb.Append('|');
             }
             sb.Append("fez").Append(f != null ? f.fez : -1);
@@ -233,6 +234,9 @@ namespace Deck.UI
                 Place(sign.rectTransform, 36, y, 40, 40);
                 if (!r.alive) sign.color = new Color(0.6f, 0.58f, 0.56f, 1f);
                 if (SeatHasFez(r.cls)) FezBadge(_others, 36, y, 40, false);
+                // épingles de soupçon sur le portrait ; clic droit : j'épingle (ou retire) le mien
+                PinsOn(_others, f, r.seat.player, 52f, y - 14f, 18f);
+                if (f != null && f.clues) { int pl = r.seat.player; RightClick(sign, () => TogglePin(pl)); }
                 RectTransform bar = UiKit.Rect("Vie de " + r.name, _others);
                 PlaceTL(bar, 64, y - 9, 110, 18);
                 Image bg = Img(bar, "barre_fine_fond"); UiKit.Stretch(bg.rectTransform);
