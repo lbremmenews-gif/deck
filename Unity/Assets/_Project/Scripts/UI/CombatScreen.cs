@@ -1829,7 +1829,7 @@ namespace Deck.UI
         /// <summary>Tests : une carte de la scène est au moment du coup de son attaque.</summary>
         public bool DebugAtHit { get { float h = Deck.Vfx.CardFlipbook.HitTime; foreach (UnitW u in _unitsById.Values) { float a = Now - u.actStart; if (u.actKind == 0 && a > h - 0.04f && a < h + 0.06f) return true; } return false; } }
         /// <summary>Tests : un héros vient d'être touché (il recule).</summary>
-        public bool DebugHeroRecoil { get { foreach (UnitW u in _unitsById.Values) { float r = Now - u.recoilStart; if (!u.monster && r > 0.04f && r < 0.14f) return true; } return false; } }
+        public bool DebugHeroRecoil { get { foreach (UnitW u in _unitsById.Values) { float r = Now - u.recoilStart; if (!u.monster && r >= 0f && r < 0.1f) return true; } return false; } }
 
         private void TickFocus(UnitW uw, float now)
         {
