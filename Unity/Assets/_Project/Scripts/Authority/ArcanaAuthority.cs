@@ -99,6 +99,9 @@ namespace Deck.Authority
             return Split(true, null, -1);
         }
 
+        /// <summary>La dernière intention acceptée de chaque joueur : la même, renvoyée et refusée, n'est qu'un doublon.</summary>
+        private readonly Dictionary<int, string> _lastOk = new Dictionary<int, string>();
+
         public AuthorityUpdate Submit(PlayerIntent intent)
         {
             if (intent == null || !_players.Contains(intent.playerId)) return Split(false, "Joueur inconnu.", intent?.playerId ?? -1);
@@ -109,7 +112,11 @@ namespace Deck.Authority
                 ok = fi != null && _game.Apply(fi);
             }
             catch (Exception e) { return Split(false, "Action refusée : " + e.Message, intent.playerId); }
-            return Split(ok, ok ? null : "Action refusée.", intent.playerId);
+            string sig = intent.kind + "|" + intent.a + "|" + intent.b + "|" + intent.c + "|" + intent.d + "|" + intent.s1 + "|" + intent.s2;
+            if (ok) { _lastOk[intent.playerId] = sig; return Split(true, null, intent.playerId); }
+            AuthorityUpdate refused = Split(false, "Action refusée.", intent.playerId);
+            refused.Duplicate = _lastOk.TryGetValue(intent.playerId, out string last) && last == sig;
+            return refused;
         }
 
         /// <summary>

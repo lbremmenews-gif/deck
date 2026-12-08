@@ -10,6 +10,8 @@ namespace Deck.Authority
     {
         public bool Ok;
         public string Error;
+        /// <summary>Refus sans conséquence : la même intention que la dernière acceptée de ce joueur (double clic, vote déjà compté, carte déjà jouée). On le note au journal, on ne le montre pas.</summary>
+        public bool Duplicate;
         public int FromPlayer = -1;
         /// <summary>Événements visibles, par joueur. Les événements réservés à l'hôte n'y figurent jamais.</summary>
         public readonly Dictionary<int, List<EventLine>> EventsFor = new Dictionary<int, List<EventLine>>();

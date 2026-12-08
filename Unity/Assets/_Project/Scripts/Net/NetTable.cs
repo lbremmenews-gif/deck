@@ -248,7 +248,13 @@ namespace Deck.Net
             if (!_clientToPlayer.TryGetValue(client, out int player)) { NoticeTo(client, "Tu n'as pas de siège dans cette partie."); return; }
             intent.playerId = player; // le siège vient de la connexion, jamais de ce que le client déclare
             AuthorityUpdate u = _auth.Submit(intent);
-            if (!u.Ok) { NoticeTo(client, u.Error); return; }
+            if (!u.Ok)
+            {
+                // un doublon (double clic, vote déjà compté, carte déjà jouée) ne gêne personne : au journal seulement
+                if (u.Duplicate) { Debug.Log("[TABLE] doublon ignoré (siège " + player + ") : " + u.Error); return; }
+                NoticeTo(client, u.Error);
+                return;
+            }
             IntentsHandled++;
             Distribute(u);
             RunBots();

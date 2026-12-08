@@ -284,6 +284,10 @@ namespace Deck.UI
                 Check(Screen.DebugEclats > e0, "un souvenir rare joue son éclat (" + Screen.DebugLastEclat + ")");
                 Screen.DebugEclatRarity = "";
                 yield return new WaitForSecondsRealtime(1.6f);
+                // Victoire : la ligne « … trouve une fiole » a sa rangée sous le bilan, avec son flacon
+                Screen.DebugFioleFound();
+                yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot("../interface-v2/unity_victoire_fiole.png");
             }
             else Debug.Log("[CLIC] (pas d'écran de souvenirs)");
 
