@@ -21,7 +21,20 @@ namespace Deck.UI
     public sealed partial class CombatScreen
     {
         private static readonly string[] CouncilStepNames = { "Le Bilan", "Le Chef", "Les Atouts", "La Réquisition", "Le Soupçon" };
-        private static readonly string[] CouncilHeads = { "dégâts", "aide", "PV perdus", "énergie laissée", "cartes" };
+        private static readonly string[] CouncilHeads = { "DÉGÂTS", "AIDE", "PV PERDUS", "ÉNERGIE", "CARTES" };
+        private static readonly string[] CouncilIcons = { "picto_epee", "picto_bouclier", "picto_coeur", "picto_eclair", "picto_main" };
+        private static readonly string[] CouncilTitles = { "Dégâts", "Aide", "PV perdus", "Énergie non dépensée", "Cartes" };
+        private static readonly string[] CouncilTips =
+        {
+            "Tous les dégâts que ses cartes ont faits aux anges depuis le dernier Conseil.",
+            "L'Armure et les soins que ses cartes ont donnés à un autre héros.",
+            "Les points de vie qu'il a perdus.",
+            "L'énergie qu'il lui restait à la fin de ses tours, sans l'avoir dépensée.",
+            "Le nombre de cartes qu'il a jouées.",
+        };
+        private static readonly Color[] CouncilBars = { UiKit.Red, UiKit.Green, UiKit.Hex(0x8a2c22), UiKit.Ochre, UiKit.Blue };
+        /// <summary>Pour le test : le nombre de colonnes dessinées dans le tableau du Bilan.</summary>
+        public int DebugCouncilCols;
 
         private string _czKey = "";
         private int _reqFrom = -1, _reqIndex = -1;   // Réquisition : la carte que le Chef tient (joueur, place dans son deck)
@@ -151,12 +164,12 @@ namespace Deck.UI
         private void DrawCouncilBilan(F.FlowView f, F.CouncilV c, int me)
         {
             int n = c.rows.Count;
-            SheetBack(_phase, "Bilan du chapitre", 230, 312, 800, 112f + n * 54f, -0.4f);
+            SheetBack(_phase, "Bilan du chapitre", 230, 312, 800, 124f + n * 54f, -0.4f);
             // la grande carte n'a plus de chapitres : le Bilan compte depuis le dernier Conseil
             bool onMap = f.grid != null && f.grid.on;
             TextMeshProUGUI head = Txt(_phase, onMap ? "Depuis le dernier Conseil, en chiffres" : "Le chapitre en chiffres", 24, UiKit.Ink, true, TextAlignmentOptions.TopLeft);
-            PlaceTL(head.rectTransform, 252, 322, 420, 32);
-            CouncilTable(f, c, me, 230, 360, 800);
+            PlaceTL(head.rectTransform, 252, 322, 560, 32);
+            CouncilTable(f, c, me, 230, 372, 800);
 
             // les trois titres remis d'office, à droite (jaune : quelqu'un l'a reçu)
             for (int i = 0; i < c.titles.Count && i < 3; i++)
@@ -186,21 +199,35 @@ namespace Deck.UI
             Place(cnt.rectTransform, 1820, 868, 180, 24);
         }
 
-        /// <summary>Le tableau du Bilan : une ligne par joueur ; en rouge, les chiffres qui valent un titre.</summary>
+        /// <summary>
+        /// Le tableau du Bilan : une ligne par joueur ; en rouge, les chiffres qui valent un titre. Même dessin que la feuille de
+        /// l'écran de Victoire : un picto et un petit mot par colonne, le chiffre, et dessous une barre de la couleur de la colonne.
+        /// </summary>
         private void CouncilTable(F.FlowView f, F.CouncilV c, int me, float x, float y, float w)
         {
             int nc = CouncilHeads.Length;
+            DebugCouncilCols = nc;
             float nameW = w * 0.3f, colW = (w - nameW - 30f) / nc;
             float headY = y + 22f, row0 = y + 72f, rowH = 54f, x0 = x + 18f;
             int heavy = TitlePlayer(c, "main_lourde"), kind = TitlePlayer(c, "bonne_ame"), slack = TitlePlayer(c, "tire_au_flanc");
+            int[] maxs = new int[nc];
+            foreach (F.CouncilRowV q in c.rows)
+            {
+                int[] qv = { q.damage, q.help, q.hpLost, q.energyLeft, q.cards };
+                for (int k = 0; k < nc; k++) maxs[k] = Mathf.Max(maxs[k], qv[k]);
+            }
             for (int k = 0; k < nc; k++)
             {
-                TextMeshProUGUI hh = Txt(_phase, CouncilHeads[k], 19, CountGrey, false, TextAlignmentOptions.BottomLeft);
-                hh.fontStyle = FontStyles.Italic;
-                Place(hh.rectTransform, x0 + nameW + colW * (k + 0.5f) + 18f, headY - 6f, 150f, 26f);
-                hh.rectTransform.localEulerAngles = new Vector3(0, 0, 30f);
+                float cx = x0 + nameW + colW * (k + 0.5f);
+                Image ic = PvImg(_phase, CouncilIcons[k], "Picto " + CouncilHeads[k], UiKit.Ink);
+                Place(ic.rectTransform, cx, headY - 14f, 26f, 26f);
+                TipOnText(ic.rectTransform, CouncilTitles[k], CouncilTips[k]);
+                TextMeshProUGUI hh = Txt(_phase, CouncilHeads[k], 12, CountGrey, true, TextAlignmentOptions.Center, 1);
+                hh.enableAutoSizing = true; hh.fontSizeMin = 8; hh.fontSizeMax = 12;
+                Place(hh.rectTransform, cx, headY + 9f, colW - 4f, 16f);
+                hh.raycastTarget = false;
             }
-            InkStroke(_phase, x0, headY + 22f, w - 36f, 2.5f, 0f);
+            InkStroke(_phase, x0, headY + 24f, w - 36f, 2.5f, 0f);
             for (int i = 0; i < c.rows.Count; i++)
             {
                 F.CouncilRowV row = c.rows[i];
@@ -211,9 +238,20 @@ namespace Deck.UI
                 int[] vals = { row.damage, row.help, row.hpLost, row.energyLeft, row.cards };
                 for (int k = 0; k < nc; k++)
                 {
+                    float vx = x0 + nameW + colW * (k + 0.5f);
                     bool top = (k == 0 && row.player == heavy) || (k == 1 && row.player == kind) || (k == 3 && row.player == slack);
                     TextMeshProUGUI vt = Txt(_phase, vals[k].ToString(), top ? 28 : 24, top ? UiKit.Red : UiKit.Ink, top, TextAlignmentOptions.Center);
-                    Place(vt.rectTransform, x0 + nameW + colW * (k + 0.5f), ry, colW, 34f);
+                    Place(vt.rectTransform, vx, ry - 4f, colW, 34f);
+                    // la barre : un rail gris pâle, et la part du joueur à la couleur de la colonne
+                    float railW = Mathf.Max(24f, colW - 22f);
+                    Image rail = Img(_phase, "__aucun", "Rail"); rail.sprite = null; rail.color = new Color(0.43f, 0.4f, 0.35f, 0.18f); rail.raycastTarget = false;
+                    Place(rail.rectTransform, vx, ry + 16f, railW, 3f);
+                    if (vals[k] > 0 && maxs[k] > 0)
+                    {
+                        float bw = Mathf.Max(4f, railW * vals[k] / maxs[k]);
+                        Image bar = Img(_phase, "__aucun", "Barre"); bar.sprite = null; bar.color = CouncilBars[k]; bar.raycastTarget = false;
+                        Place(bar.rectTransform, vx - railW * 0.5f + bw * 0.5f, ry + 16f, bw, 5f);
+                    }
                 }
                 Image l = Img(_phase, "__aucun", "Ligne"); l.sprite = null; l.color = new Color(0.43f, 0.4f, 0.35f, 0.45f);
                 PlaceTL(l.rectTransform, x0, ry + rowH * 0.5f - 2f, w - 36f, 1.5f);

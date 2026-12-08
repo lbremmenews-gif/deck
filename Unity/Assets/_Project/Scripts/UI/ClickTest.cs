@@ -1714,6 +1714,7 @@ namespace Deck.UI
                 Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return Move(new Vector2(960f, 330f)); yield return new WaitForSecondsRealtime(1.0f); // l'étape finit d'apparaître
                 Check(Screen.DebugCouncilScreen == "conseil:0", "le Conseil s'ouvre sur le Bilan");
                 Check(View(me).flow.council.rows.Count == View(me).flow.playerCount && View(me).flow.council.titles.Count == 3, "le Bilan : une ligne par joueur, trois titres");
+                Check(Screen.DebugCouncilCols == 5, "le Bilan : cinq colonnes avec picto et barre (" + Screen.DebugCouncilCols + ")");
                 yield return Shot("../conseil/unity_bilan.png");
                 bool hasVu = Screen.DebugCouncilSpots.TryGetValue("vu", out Vector2 vu);
                 if (hasVu) { yield return Click(vu); yield return new WaitForSecondsRealtime(0.4f); }
