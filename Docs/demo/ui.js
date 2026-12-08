@@ -182,7 +182,7 @@ function build() {
   for (const f of c.foes) foeDom(f);
   for (const h of c.heroes) {
     const d = el('div', 'hero' + (h.id === G.seat ? ' me' : '')); d.dataset.id = h.id;
-    d.innerHTML = '<div class="port"><canvas width="92" height="92" data-hero="' + h.cls.id + '"></canvas><div class="who"><b>' + h.name + (h.id === G.seat ? ' (toi)' : '') + '</b><small>' + ROLE[h.cls.id] + (h.robot >= 0 ? ' · <b>' + LIMB[h.robot] + ' robot</b>' : '') + '</small><small class="piles"></small></div></div><div class="bar"><i></i><b></b></div><div class="fam" style="display:none"></div><div class="st"></div><div class="rel"></div>';
+    d.innerHTML = '<div class="port"><canvas width="92" height="92" data-hero="' + h.cls.id + '"></canvas><div class="who"><b>' + h.name + (h.id === G.seat ? ' (toi)' : '') + '</b><small>' + ROLE[h.cls.id] + (h.robot >= 0 ? ' · <b>' + LIMB[h.robot] + ' robot</b>' : '') + '</small><small class="piles"></small></div></div><div class="bar"><i></i><em class="notch"></em><b></b></div><div class="fam" style="display:none"></div><div class="st"></div><div class="rel"></div>';
     d.onclick = () => clickUnit(h.id); heroes.append(d);
   }
   $('#stageLabel').textContent = STAGES[G.stage].label;
@@ -212,7 +212,7 @@ function render() {
   });
   v.h.forEach((s, i) => {
     const h = c.heroes[i], d = document.querySelector('[data-id="' + s.id + '"]'); if (!d) return;
-    d.classList.toggle('down', s.hp <= 0); d.classList.toggle('ended', s.ended && s.hp > 0); d.querySelector('.bar i').style.width = 100 * s.hp / h.maxHp + '%'; d.querySelector('.bar b').textContent = s.hp + ' / ' + h.maxHp;
+    d.classList.toggle('down', s.hp <= 0); d.classList.toggle('ended', s.ended && s.hp > 0); d.querySelector('.bar i').style.width = 100 * s.hp / h.maxHp + '%'; d.querySelector('.bar b').textContent = s.hp + ' / ' + h.maxHp; { const nt = d.querySelector('.bar .notch'), bar = d.querySelector('.bar'); const show = B.healOnlyFightWounds && h.startHp < h.maxHp; if (nt) { nt.style.display = show ? '' : 'none'; nt.style.left = 100 * h.startHp / h.maxHp + '%'; } bar.title = show ? 'Le trait : ta vie en entrant dans ce combat (' + h.startHp + '). Une carte de soin ne remonte pas plus haut. La vie perdue avant ne revient qu\'au Carole Hotel, par une fiole ou un événement.' : 'La vie perdue ne revient pas après le combat : seulement au Carole Hotel, par une fiole ou un événement.'; }
     d.querySelector('.piles').textContent = '⚡' + s.energy + ' · main ' + s.hand.length + ' · pioche ' + s.draw + ' · mue ' + s.ex;
     d.classList.toggle('shadow', !!s.shadow); d.classList.toggle('shown', !!s.shown); d.classList.toggle('jailed', s.jailed > 0); const fm = d.querySelector('.fam'); if (fm) { fm.style.display = s.familiar ? '' : 'none'; if (s.familiar) { fm.title = s.familiar.name + ' : ' + s.familiar.text + ' ' + DATA.familiarRule; fm.innerHTML = '<b>' + short(s.familiar.name) + '</b> ' + s.familiar.hp + '/' + s.familiar.maxHp + ' · morsure ' + s.familiar.bite; } }
     d.querySelector('.rel').innerHTML = s.relics.map(id => { const r = DATA.relics[id]; return '<span class="relic' + (r.louche ? ' louche' : '') + (r.insigne ? ' ins' : '') + '" title="' + esc(r.name + ' : ' + r.text) + '">' + short(r.name) + '</span>'; }).join('') + (s.fioles.length ? '<span class="flk" title="' + esc(s.fioles.map(id => DATA.fioles[id].name + ' : ' + DATA.fioles[id].text).join('\n')) + '">fioles ×' + s.fioles.length + '</span>' : '');
@@ -404,6 +404,8 @@ function cardPick(d, up) { const b = el('button', 'pick cardpick ' + d.rarity + 
 function rarLine(d) { const sn = Bag.styleName(d), mine = G.party && G.party[G.me] && sn && d.cls === G.party[G.me].cls && inStyle(d, Bag.styleOf(G.party[G.me])); return (d.arch === 'ovni' ? 'OVNI' : RAR[d.rarity]) + (d.accord ? ' · carte d\'Accord' : '') + (sn ? ' · ' + sn : '') + (mine ? ' <i class="mine">ton style</i>' : ''); }
 function offersFor(i, tier, extra) { const q = G.party[i]; return rollOffers(q.cls, G.rng, tier, 'p' + i, extra == null ? Run.relicSum(G.party, i, 'ExtraOffer') : extra, Bag.styleOf(q)); }
 // La Maîtrise, dite en une phrase : où j'en suis, et ce que donnent les deux paliers.
+// La vie est rare (demande de Loïc) : on montre où en est la table, et on dit d'où la vie peut encore venir.
+function lifeLine() { if (B.healAfterFightPercent > 0) return ''; return '<p class="life"><b>Vie de la table</b> : ' + G.party.map(q => DATA.classes[q.cls].name + ' ' + q.hp + ' / ' + q.max).join(' · ') + '. <b>La vie perdue ne revient pas</b> après un combat : seulement au Carole Hotel, par une fiole ou un événement. Plus la table traîne, plus elle arrive usée devant Melchisédech.</p>'; }
 function masteryLine(p) { const m = Bag.progress(p), K = DATA.bag; return ' <b>La Maîtrise</b> : avec ' + K.masteryFirst + ' cartes d\'un même style, une carte de ce style vient en plus dans ta main au début de chaque combat ; avec ' + K.masterySecond + ', la première que tu joues à chaque tour coûte 1 de moins.' + (m.style ? ' Tu en es à <b>' + m.count + ' carte' + (m.count > 1 ? 's' : '') + ' de « ' + m.name + ' »</b>' + (m.level === 2 ? ' : Maîtrise complète.' : m.level === 1 ? ' : premier palier atteint.' : '.') : ''); }
 // « Va avec : … » : les cartes du deck qui donnent ce que la carte cherche, ou cherchent ce qu'elle donne (mêmes règles que ArcanaLinks.cs).
 function goesWith(d, deck, max = 3) {
@@ -474,7 +476,7 @@ function souvenir(c, drops = [], tier = c.tier || 0) {
   return new Promise(res => {
     const names = G.party.map(q => DATA.classes[q.cls].name), me = G.party[G.me], packs = packsFor(G.me, tier); SFX.win();
     const fl = drops.length ? '<p class="recap"><b>Fioles trouvées :</b> ' + drops.map(d => (d.player === G.me ? 'toi' : names[d.player]) + ' : <span title="' + esc(DATA.fioles[d.id].text) + '"><b>' + short(DATA.fioles[d.id].name) + '</b></span>' + (d.passedBy >= 0 ? ' (' + (d.passedBy === G.me ? 'tes poches étaient' : 'les poches de ' + names[d.passedBy] + ' étaient') + ' pleines)' : '')).join(' · ') + '.</p>' : '';
-    const [ov, p] = overlay('<h2>Victoire</h2><p>Combat gagné en ' + c.round + ' tours' + (c.ga ? ', ' + c.ga + (c.ga > 1 ? ' Assauts généraux' : ' Assaut général') : '') + '. Choisis <b>un paquet</b> : ses ' + DATA.bag.packSize + ' cartes rejoignent ton deck pour le reste de la partie, et <b>une carte de base en sort</b>. Ton deck compte ' + me.deck.length + ' cartes.' + masteryLine(me) + (c.wagerHp > 0 ? ' <b>Pari gagné</b> : les cartes sont un niveau au-dessus.' : '') + '</p>' + recapHtml(c) + fl + '<div class="packs"></div><button class="ghost" id="skip">Ne rien prendre</button>');
+    const [ov, p] = overlay('<h2>Victoire</h2><p>Combat gagné en ' + c.round + ' tours' + (c.ga ? ', ' + c.ga + (c.ga > 1 ? ' Assauts généraux' : ' Assaut général') : '') + '. Choisis <b>un paquet</b> : ses ' + DATA.bag.packSize + ' cartes rejoignent ton deck pour le reste de la partie, et <b>une carte de base en sort</b>. Ton deck compte ' + me.deck.length + ' cartes.' + masteryLine(me) + (c.wagerHp > 0 ? ' <b>Pari gagné</b> : les cartes sont un niveau au-dessus.' : '') + '</p>' + lifeLine() + recapHtml(c) + fl + '<div class="packs"></div><button class="ghost" id="skip">Ne rien prendre</button>');
     for (const k of packs) {
       const list = '<ul class="pack">' + k.cards.map(d => '<li class="' + d.rarity + (d.louche ? ' louche' : '') + '"><b>' + d.name + '</b><span class="rar">' + (d.arch === 'ovni' ? 'OVNI' : RAR[d.rarity]) + (d.accord ? ' · carte d\'Accord' : '') + (d.louche ? ' · louche' : '') + (d.arch2 && DATA.styles[d.arch2] ? ' · pont : ' + Bag.styleName(d) : '') + '</span>(' + d.cost + ') ' + G.c.describe({ def: d, up: false, bonus: 0, kept: 0 }) + goesWithLine(d, me.deck) + '</li>').join('') + '</ul>';
       const have = k.style ? me.deck.filter(c => inStyle(c.def, k.style) && c.def.rarity !== 'Depart').length : 0, K = DATA.bag, after = have + k.cards.filter(d => inStyle(d, k.style)).length;
@@ -496,7 +498,7 @@ function pickUpgrade(h2, txt) {
   });
 }
 async function hotel(st) {
-  const last = !!st.last; healAll(B.hotelHealPercent, true); upgradeBots();
+  const last = !!st.last; healAll(B.hotelHealPercent, true); G.party.forEach((p, i) => { p.hp = Math.min(p.max, p.hp + Run.relicSum(G.party, i, 'HotelHeal')); }); upgradeBots();
   await pickUpgrade(last ? 'Le Carole Hotel, dernière nuit' : 'Le Carole Hotel', (last ? 'La même taupe, le même comptoir. Elle vous rend vos clefs sans demander vos noms. Derrière l\'hôtel, il n\'y a plus que la Salle du Trône. ' : 'Un hôtel délabré, tenu par une taupe qui ne pose pas de questions. ') + 'Tout le monde se repose (+30 % PV). Choisis une de tes cartes à améliorer.');
   await epreuve(last ? 'corde' : 'tronc');
   await veillee(!!st.tribunal);

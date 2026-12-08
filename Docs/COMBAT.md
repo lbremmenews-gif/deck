@@ -1,7 +1,11 @@
 # Melchisedec : le combat à deck
 
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
-Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (289 tests) et équilibré par simulation.
+Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (291 tests) et équilibré par simulation.
+
+Ce qui a changé le 8 décembre dans la nuit, à la demande de Loïc (« très peu de manières de regagner de la vie », pour que les gentils « perdent s'ils mettent trop de temps à trouver la sortie ») :
+
+- **La vie est rare.** Plus aucun soin après un combat. En combat, une carte de soin ne referme que les blessures de ce combat. La vie perdue ne revient qu'au Carole Hotel, par deux fioles et par quelques événements (section 13). Les anges frappent moins fort en échange, et traîner sur la grande carte coûte cher (section 16).
 
 Ce qui a changé le 8 décembre au soir, à la demande de Loïc (« on n'a pas le sentiment de construire un deck », « c'est nul », « il faut que le jeu soit plus lisible ») :
 
@@ -199,7 +203,7 @@ Chaque classe a 10 gestes (cartes de départ, toutes propres à la classe : plus
 
 ### Le Crapaud (VII · Le Chariot) : la Carapace
 
-80 PV. **Sang Épais** : il récupère 6 PV à la fin de chaque combat. (Il ne garde plus d'Armure d'un tour à l'autre : c'est devenu une carte, Cuir Épais.)
+80 PV. **Sang Épais** : il récupère 4 PV à la fin de chaque combat. Il est le seul héros à qui la vie revient toute seule (section 13). (Il ne garde plus d'Armure d'un tour à l'autre : c'est devenu une carte, Cuir Épais.)
 
 - **Carapace** : empiler de l'Armure, puis frapper avec. Écrasement et Séisme font des dégâts égaux à son Armure. Double Peau la double. Carapace Éternelle la garde entière. Marée fait mal à chaque fois qu'il se protège.
 - **Entaille** : ses Entailles ajoutent des dégâts à chaque coup, de n'importe qui. Rouleau et Démembrement les encaissent lui-même.
@@ -541,7 +545,11 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
 
   Chaque écran sans Rare ou mieux ajoute 4 points au Rare pour l'écran suivant (pris sur le Commun), jusqu'à ce qu'il en sorte un. Une fois sur cinq, une carte louche remplace la carte la moins rare de l'écran. Il n'y a plus de cartes d'Accord communes à toutes les classes. On peut ne rien prendre. Réglages : `Balance.RarityNormal`, `RarityElite`, `RarityBoss`, `RarityPity`.
 - **Trésors** (nouveau) : un par chapitre, pour qu'on se sente grandir. Après la Main de Dieu et les élites des chapitres 2 et 6 : un **coffre**, une relique par joueur. Après les boss des chapitres 1, 3 et 5 (et Gabriel en partie courte) : chacun choisit un **insigne** parmi trois. Les anges ont été durcis en échange. Dans le code : `Encounter.Chest` et `Encounter.Insigne`.
-- **PV** : ils ne remontent presque pas entre deux combats (15 %). Un héros tombé revient à 1 PV.
+- **PV : la vie est rare.** Demande de Loïc du 8 décembre : très peu de moyens de regagner de la vie, pour que la table perde si elle traîne.
+  - **Après un combat, rien ne revient.** On repart avec les PV qu'on avait à la fin (`Balance.HealAfterFightPercent` = 0). Un héros tombé revient à 1 PV. Seul le Crapaud récupère 4 PV (Sang Épais).
+  - **En combat, une carte de soin ne referme que les blessures de ce combat.** Elle ne remonte jamais plus haut que les PV qu'on avait en entrant (`Balance.HealOnlyFightWounds`, `HeroView.StartHp`). À l'écran : un trait sur la barre de vie montre ce plafond. Une carte qui relève un héros tombé suit la même règle. Le soin reste utile pour tenir pendant un combat, mais il ne répare plus la partie.
+  - **Ce qui rend vraiment de la vie** (sans plafond) : le Carole Hotel (30 % des PV, et 12 de plus avec la Fiole de Larmes), deux fioles (L'Eau Bénite Tiède, L'Eau-de-Vie), quelques événements bien votés (section 8), et les gains de PV max.
+  - Conséquence voulue : chaque combat de plus use la table pour de bon. Aller droit à la Porte, c'est arriver frais devant Melchisédech ; se laisser promener par le possédé, c'est arriver à moitié mort.
 - **Argent** : chaque combat gagné donne 20 pièces à chacun (35 pour un élite, 50 pour un boss). Une mention chez le Colporteur coûte 45.
 - **Carole Hotel** : repos (30 % des PV), une carte améliorée (+40 % ou 1 énergie de moins), une mention au Colporteur, et le tribunal.
 - **Mentions** (au Colporteur, une par carte) :
@@ -568,7 +576,7 @@ Un objet qu'un joueur garde toute la partie et qui agit tout seul. Tout le monde
 | dent_de_lait | La Dent de Lait | tous | ordinaire | Au début de chaque combat : 8 Armure. | Une minuscule dent d'ange dans un écrin beaucoup trop grand. |
 | auriculaire | L'Auriculaire Béni | tous | ordinaire | Au premier tour de chaque combat : pioche 2 cartes de plus. | Un petit doigt dressé sous une cloche de verre ; il pointe toujours vers la sortie. |
 | plume_tombee | La Plume Tombée | tous | ordinaire | Au premier tour de chaque combat : +1 énergie. | Une plume blanche, longue comme un bras, pliée en quatre dans une poche. |
-| fiole_larmes | La Fiole de Larmes | tous | ordinaire | Après chaque combat gagné : récupère 6 PV de plus. | Une fiole bouchée à la cire ; dedans, une seule larme, énorme. |
+| fiole_larmes | La Fiole de Larmes | tous | ordinaire | Au Carole Hotel : récupère 12 PV de plus. | Une fiole bouchée à la cire ; dedans, une seule larme, énorme. |
 | rotule | La Rotule du Portier | tous | ordinaire | +8 PV max. | Une rotule polie comme une boule d'escalier, avec une étiquette de consigne. |
 | ongle_incarne | L'Ongle Incarné | tous | ordinaire | Au début de chaque combat : pose 1 de ta Marque sur chaque ennemi. | Un ongle doré planté dans un coussin de velours, comme une épingle. |
 | tronc | Le Tronc des Pauvres | tous | ordinaire | Après chaque combat gagné : 12 pièces de plus. | Un tronc d'église arraché du mur, encore avec ses vis ; il tinte quand on marche. |
@@ -580,7 +588,7 @@ Un objet qu'un joueur garde toute la partie et qui agit tout seul. Tout le monde
 | suaire | Le Suaire à Carreaux | tous | insigne | +1 énergie à chaque tour. Tu pioches 1 carte de moins à chaque tour. | Un grand drap à carreaux de nappe, avec la marque d'un visage qui sourit. |
 | tibia | Le Tibia de Saint Personne | tous | insigne | Au début de chaque combat : +2 Force. | Un tibia dans une châsse dorée ; la plaque du nom a été grattée. |
 | aureole_cabossee | L'Auréole Cabossée | tous | insigne | À chaque combat, la première carte que tu joues est jouée deux fois. | Une auréole tordue, redressée à la main, qui ne tient plus qu'avec du fil de fer. |
-| coeur_en_bocal | Le Cœur en Bocal | tous | insigne | +15 PV max. Après chaque combat gagné : récupère 4 PV de plus. | Un bocal à cornichons ; dedans un cœur bat lentement, étiquette « ne pas secouer ». |
+| coeur_en_bocal | Le Cœur en Bocal | tous | insigne | +20 PV max. | Un bocal à cornichons ; dedans un cœur bat lentement, étiquette « ne pas secouer ». |
 | langue_de_feu | La Langue de Feu | tous | insigne | Quand un ange tombe : chaque héros gagne 1 énergie. | Une petite flamme qui flotte au-dessus d'un bougeoir vide et tire la langue. |
 | pierre_a_aiguiser | La Pierre à Aiguiser | Le Crapaud | ordinaire | Au début de chaque combat : Forge 3 (L'Épée arrive dans ta main). | Une pierre à aiguiser usée en creux, posée sur un nénuphar. |
 | coquille | La Coquille d'Œuf | Le Crapaud | ordinaire | Au début de chaque tour : 3 Armure. | Une demi-coquille d'œuf portée en casque, fendue et recollée. |
@@ -760,7 +768,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Office des Ténèbres 🤝 | 2 | Parade | Rare | TOUS les héros gagnent 9 Armure. En Ombre : autant de dégâts, à +50 %, à TOUS les ennemis. | TOUS les héros gagnent 13 Armure. En Ombre : autant de dégâts, à +50 %, à TOUS les ennemis. |
 | Veillée 🤝 | 1 | Parade | Rare | Au prochain tour, TOUS les joueurs piochent 2 cartes de plus. | Coûte 1 de moins. |
 | Ferveur 🤝 | 2 | Parade | Rare | Un allié gagne 3 Force pour tout le combat. Mue. | Coûte 1 de moins. |
-| Extrême-Onction | 2 | Parade | Rare | Relève un héros à terre avec 30 % de ses PV (sinon le soigne de 15 %). Mue. | Coûte 1 de moins. |
+| Extrême-Onction | 2 | Parade | Rare | Relève un héros à terre avec 30 % de ses PV, sans dépasser ceux qu'il avait en entrant (sinon le soigne de 15 %). Mue. | Coûte 1 de moins. |
 | Longue Veille | 3 | Attaque | Rare | Veille. 26 dégâts. Coûte 1 de moins par tour passé dans ta main. | Veille. 36 dégâts. Coûte 1 de moins par tour passé dans ta main. |
 | Chandelier | 1 | Pouvoir | Rare | Un emplacement de cierge en plus. Allume un cierge rouge. | Coûte 1 de moins. |
 | Procession | 2 | Parade | Rare | Allume un cierge rouge, un blanc et un noir. | Coûte 1 de moins. |
@@ -888,22 +896,24 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 
 ## 16. Équilibrage
 
-**Chiffres du 8 décembre au soir** (sans Assaut général, jeux de départ simples, paquets, Maîtrise). Parties de robots à quatre avec un possédé :
+**Chiffres du 8 décembre dans la nuit** (la vie est rare, sans Assaut général, jeux de départ simples, paquets, Maîtrise). Parties de robots à quatre avec un possédé, 1 000 parties par ligne :
 
 | Format | La table gagne | Deck à la fin |
 |---|---|---|
-| Grande carte, 7 pas | 54 % | 15 cartes, dont 3 de départ |
-| Grande carte, 9 pas | 67 % | 17 cartes, dont 3 de départ |
-| Grande carte, 11 pas | 60 % | 20 cartes, dont 3 de départ |
-| Grande carte, 13 pas | 52 % | 22 cartes, dont 3 de départ |
-| Grande carte, 16 pas (avant le bonus de la Nuit) | 44 % | 26 cartes, dont 3 de départ |
-| Démo du navigateur (6 combats, puis Melchisédech) | 51 % | |
-| Partie courte du simulateur | 69 % | 25 cartes |
-| Six chapitres | 57 % | 42 cartes |
+| Grande carte, 7 pas | 51 % | 15 cartes, dont 3 de départ |
+| Grande carte, 9 pas | 57 % | 17 cartes, dont 3 de départ |
+| Grande carte, 11 pas | 46 % | 20 cartes, dont 2 de départ |
+| Grande carte, 13 pas | 35 % | 22 cartes, dont 2 de départ |
+| Grande carte, 16 pas (avant le bonus de la Nuit) | 26 % | 26 cartes, dont 2 de départ |
+| Démo du navigateur (6 combats, puis Melchisédech) | 54 % | |
+| Partie courte du simulateur | 70 % | 25 cartes |
+| Six chapitres | 58 % | 42 cartes |
 
-Réglages : partie courte, anges à 108 % de PV et 34 % de dégâts, Melchisédech à 155 % / 120 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {30, 35, 41, 48, 55, 62}, Melchisédech à 200 % / 130 %. Le format qui compte désormais est la grande carte ; les deux autres ne sont plus réglés au point près.
+**Traîner coûte cher.** Avant la vie rare, une marche de 16 pas gagnait encore 44 % : presque autant qu'une marche directe. Maintenant la pente est nette : 57 % en 9 pas, 26 % en 16. Avec les mêmes anges qu'avant et la vie rare, la table ne gagnait plus que 14 à 38 % : les anges frappent donc environ un quart moins fort, puisque chaque point de vie perdu compte jusqu'au bout.
 
-**La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 106 % de PV + 4 par pas, 33 % de dégâts + 1 par pas. Melchisédech : 62 % de PV + 5 par pas, 50 % de dégâts + 4 par pas (`Balance.Awake...`). Les chiffres du tableau sont pris avec les proportions de cases du fil « grande carte » (près d'un pas sur deux est un combat). Pour que le deck change vite, **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
+Réglages : partie courte, anges à 100 % de PV et 27 % de dégâts, Melchisédech à 150 % / 112 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {24, 28, 33, 38, 44, 50}, Melchisédech à 190 % / 120 %. Le format qui compte désormais est la grande carte ; les deux autres ne sont plus réglés au point près.
+
+**La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 94 % de PV + 5 par pas, 24 % de dégâts + 1 par pas. Melchisédech : 48 % de PV + 7 par pas, 38 % de dégâts + 5 par pas (`Balance.Awake...`). Pour comparer avec l'ancien réglage dans le simulateur : `SOIN=15,30,0` (soin après combat, soin de l'hôtel, plafond des soins). Les chiffres du tableau sont pris avec les proportions de cases du fil « grande carte » (près d'un pas sur deux est un combat). Pour que le deck change vite, **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
 
 Ce qui suit date du 8 décembre à midi et n'est gardé que pour l'historique des réglages.
 
@@ -963,6 +973,7 @@ Pour relancer : `dotnet run -c Release --project Prototype/Sim -- arcanes vite 6
   - Armure : `AEvent.ArmorLost` et `ArmorKept`, `HeroView.KeptArmor` / `KeptArmorBy`.
   - Événements : `archives`, `casiers` (choix personnel secret), `serrure`, `enlevement` (`run.AbductionDue`, une partie sur cinq ; `HeroLoadout.RobotLimb`) ; `EventOutcome.PublicClues`, `ClueFor`, `CardsFor`, `Abducted`, `RobotLimb`, `Ovni`. Cartes OVNI : `rayon_laser`, `rayon_tracteur`, `sonde`, `signal_ovni`, `implant`.
   - Grande carte : `run.Steps` (voir section 16).
+  - La vie rare : `HeroView.StartHp` (PV en entrant dans le combat : le trait à dessiner sur la barre de vie), `k.HealRoom(h)` (ce qu'un soin de carte peut encore rendre), `Balance.HealOnlyFightWounds`, `Balance.HealAfterFightPercent` (0), `RelicKind.HotelHeal` (ajouté par `run.Rest`).
 - **Ajouts du 8 décembre au matin** (détail dans `/mnt/project-files/combat/CLARTE_FAMILIERS_MAIN.md`) :
   - Assaut général (RETIRÉ le 8 au soir, voir ci-dessus) : `FoeView.Tagged` (quatre cases : Épée, Bâton, Coupe, Denier), `FoeView.AssaultMissing` (les héros debout qui n'ont pas encore marqué cet ange), `ArcanaCombat.AssaultRule` (la phrase à afficher). L'événement s'appelle toujours `AEvent.GrandArcane`, clé d'effet `grand_arcane`.
   - Familiers : `Catalog.Familiars`, `HeroView.Familiar` (public), `ArcanaFamiliars.Rule` ; clés d'effet `familier_couleuvre`, `familier_hydre`, `familier_basilic`, `familier_mord`, `morsure_familier`, `familier_nourri`, `familier_encaisse`, `familier_tombe`, `familier_avale`.
