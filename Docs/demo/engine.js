@@ -85,7 +85,7 @@ class Combat {
     for (const h of this.heroes) {
       h.ended = h.hp <= 0; if (h.hp <= 0) continue;
       if (this.power(h, 'KeepArmor')) { } else if (this.power(h, 'KeepArmorHalf')) h.armor = Math.floor(h.armor / 2); else h.armor = 0;
-      const keptE = this.power(h, 'KeepEnergy') && this.round > 1 ? h.energy : 0; h.energy = Math.max(0, B.energy + h.energyNext + keptE); if (this.power(h, 'LowHpEnergy') && h.hp * 2 <= h.maxHp) h.energy += this.power(h, 'LowHpEnergy'); h.energyNext = 0; h.echo = 0; h.created = 0; h.tempForce = 0; h.tempThorns = 0; h.burnOnHit = 0; h.taunt = false; h.guardedBy = -1; h.formSwitched = false; h.sealed = false; h.heldBy = -1; h.retainAll = false; h.firstDone = false; h.exTurn = false; h.attacked = false; h.played = 0; h.attacks = 0; h.aveuUsed.clear();
+      const keptE = this.power(h, 'KeepEnergy') && this.round > 1 ? h.energy : 0; h.energy = Math.max(0, B.energy + h.energyNext + keptE); if (h.lostArm && this.round % 2 === 0) { h.energy = 0; this.emit('Cursed', { target: h.id, text: h.name + ' n\'a plus son bras droit : aucune énergie ce tour.' }); } if (this.power(h, 'LowHpEnergy') && h.hp * 2 <= h.maxHp) h.energy += this.power(h, 'LowHpEnergy'); h.energyNext = 0; h.echo = 0; h.created = 0; h.tempForce = 0; h.tempThorns = 0; h.burnOnHit = 0; h.taunt = false; h.guardedBy = -1; h.formSwitched = false; h.sealed = false; h.heldBy = -1; h.retainAll = false; h.firstDone = false; h.exTurn = false; h.attacked = false; h.played = 0; h.attacks = 0; h.aveuUsed.clear();
       for (const c of h.hand) c.kept++;
       this.turnDraw = true; this.drawCards(h, Math.max(0, B.handSize + h.drawNext)); this.turnDraw = false; h.drawNext = 0;
       const tfo = this.power(h, 'TurnForge'); if (tfo) this.doForge(h, tfo);

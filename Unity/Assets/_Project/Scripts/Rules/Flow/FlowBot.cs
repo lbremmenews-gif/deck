@@ -11,6 +11,7 @@ namespace Deck.Rules.Flow
         public static FlowIntent Act(FlowView v, Rng rng)
         {
             int p = v.player;
+            if (v.grid.on && v.phase >= (int)FlowPhase.GrandMap) return GridBot.Act(v, rng);   // la grande carte
             switch ((FlowPhase)v.phase)
             {
                 case FlowPhase.Map:

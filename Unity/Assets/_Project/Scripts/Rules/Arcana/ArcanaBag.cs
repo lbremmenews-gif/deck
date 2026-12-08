@@ -59,6 +59,8 @@ namespace Deck.Rules.Arcana
         public string Style;
         /// Vrai si c'est le style du joueur : à signaler à l'écran (« ton style »).
         public bool Mine;
+        /// Combien de cartes de base sortent du deck si on prend ce paquet (à écrire à l'écran).
+        public int Remove;
         public List<ArcanaCard> Cards = new List<ArcanaCard>();
     }
 
@@ -142,9 +144,9 @@ namespace Deck.Rules.Arcana
             foreach (StyleInfo s in styles.Take(Math.Max(1, b.BagChoices - 1)))
                 offers.Add(new StartBonus
                 {
-                    Id = "style_" + s.Id, Kind = BagKind.Style, Name = s.Name, Style = s.Id, Remove = b.PackRemove, Cards = s.Pack.ToList(),
+                    Id = "style_" + s.Id, Kind = BagKind.Style, Name = s.Name, Style = s.Id, Remove = PackRemoveNow, Cards = s.Pack.ToList(),
                     Text = s.Text + " Tu reçois " + string.Join(", ", s.Pack.GroupBy(x => x).Select(g => (g.Count() > 1 ? g.Count() + " " : "") + Catalog.Cards[g.Key].Name))
-                        + (b.PackRemove == 1 ? ", à la place d'une carte de base." : ", à la place de " + b.PackRemove + " cartes de base.")
+                        + (PackRemoveNow == 1 ? ", à la place d'une carte de base." : ", à la place de " + PackRemoveNow + " cartes de base.")
                 });
             var kinds = new List<BagKind> { BagKind.Rare, BagKind.Leger, BagKind.Relique, BagKind.Rode };
             while (offers.Count < b.BagChoices && kinds.Count > 0)
@@ -278,6 +280,7 @@ namespace Deck.Rules.Arcana
                 string theme = k < want - 1 && k < styles.Count ? styles[k] : null;
                 var pack = new CardPack
                 {
+                    Remove = PackRemoveNow,
                     Id = theme != null ? "style_" + theme : "pele_mele", Style = theme, Mine = theme != null && theme == mine,
                     Name = theme != null ? Catalog.Styles[theme].Name : "Pêle-Mêle", Text = theme != null ? Catalog.Styles[theme].Text : "Un peu de tout, sans plan, mais des cartes plus rares."
                 };
@@ -307,6 +310,10 @@ namespace Deck.Rules.Arcana
             return packs;
         }
 
+        /// Combien de cartes de base un paquet fait sortir du deck : PackRemove, ou PackRemoveMap sur la grande carte (Steps >= 0),
+        /// où les combats sont plus rares : chaque paquet doit changer le deck davantage.
+        public int PackRemoveNow => Steps >= 0 ? Catalog.Balance.PackRemoveMap : Catalog.Balance.PackRemove;
+
         /// Le joueur prend un paquet entier : toutes ses cartes entrent dans son deck, et Balance.PackRemove carte(s) de base en sortent
         /// (celles qu'il a le plus en double). Rend les cartes de base retirées, pour le dire à l'écran. Un paquet d'une seule carte
         /// (partie complète, combat ordinaire) ne retire rien : le joueur peut la troquer (Swap).
@@ -316,7 +323,7 @@ namespace Deck.Rules.Arcana
             if (pack == null) return gone;
             HeroLoadout l = Party[player];
             if (pack.Cards.Count > 1)
-                for (int n = 0; n < Catalog.Balance.PackRemove; n++)
+                for (int n = 0; n < PackRemoveNow; n++)
                 {
                     int at = BasicIndex(player);
                     if (at < 0) break;

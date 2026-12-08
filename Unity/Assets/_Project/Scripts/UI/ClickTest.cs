@@ -291,7 +291,14 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot("../illustrations-cartes/unity_recompense.png");
                 // Éclats : les cartes reviennent une par une, la plus rare en dernier, et jouent leur éclat.
-                var offers = View(me).flow.reward.offers;
+                var rwd = View(me).flow.reward;
+                var offers = rwd.packSize > 1 ? rwd.packs.SelectMany(pk => pk.cards).ToList() : rwd.offers;
+                if (rwd.packSize > 1)
+                {
+                    Check(Screen.DebugPacks == rwd.packs.Count && Screen.DebugPackCards == rwd.packs.Sum(pk => pk.cards.Count), "les paquets de cartes : " + Screen.DebugPacks + " paquets, " + Screen.DebugPackCards + " cartes (« " + Screen.DebugPackLine + " »)");
+                    Debug.Log("[CLIC] Maîtrise : « " + Screen.DebugMasteryLine + " »");
+                    yield return Shot("../paquets/unity_paquets.png");
+                }
                 Debug.Log("[CLIC] raretés des souvenirs : " + string.Join(", ", offers.Select(o => o.name + " " + o.rarity)));
                 if (!offers.Any(o => o.rarity == "peucommune" || o.rarity == "rare" || o.rarity == "legendaire" || o.rarity == "mythique")) Screen.DebugEclatRarity = "legendaire";
                 int e0 = Screen.DebugEclats;

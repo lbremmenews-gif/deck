@@ -411,7 +411,8 @@ namespace Deck.UI
                     foreach (F.BallotV b in f.map.ballots) sb.Append(b.player).Append('>').Append(b.option).Append(',');
                     break;
                 case F.FlowPhase.Reward:
-                    sb.Append(f.reward.done).Append('|').Append(string.Join(",", f.reward.offers.Select(o => o.id)));
+                    sb.Append(f.reward.done).Append('|').Append(string.Join(",", f.reward.offers.Select(o => o.id)))
+                        .Append('|').Append(string.Join(",", f.reward.packs.Select(p => p.id + ":" + p.cards.Count))).Append('|').Append(f.reward.took).Append('|').Append(f.reward.swapIndex);
                     break;
                 case F.FlowPhase.Event:
                     F.EventV e = f.evt;

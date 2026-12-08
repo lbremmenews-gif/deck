@@ -8,6 +8,9 @@ namespace Deck.Rules.Flow
     /// Tout ce qui sort d'ici vers un joueur passe par FlowView et FlowEvent, filtrés pour lui.
     public enum FlowPhase
     {
+        // La grande carte (refonte du 8 décembre, FlowOptions.Grid) : 20 la table vote sa direction ; 21 élection du Chef ;
+        // 22 le Chef lit la Lanterne et annonce ; 23 un lieu qui demande un vote (Sacre, Longue-Vue, Bras droit) ; 24 un lieu à lire (chacun dit « vu »).
+        GrandMap = 20, Election = 21, Lantern = 22, Place = 23, MapInfo = 24,
         Map = 0, Combat = 1, Reward = 2, Event = 3, Hotel = 4, Tribunal = 5, Over = 6,
         /// Une épreuve (Le Tronc, La Corde, La Question de la Taupe) : on y gagne des bons pour interroger la Taupe.
         Trial = 7,
@@ -25,6 +28,9 @@ namespace Deck.Rules.Flow
 
     public enum IntentKind
     {
+        // La grande carte : 40 a = direction (0 nord, 1 est, 2 sud, 3 ouest) ; 41 a = siège élu (-1 : blanc) ; 42 a = distance annoncée (Chef seul) ;
+        // 43 coup du possédé, a = 0 brouiller la Lanterne, 1 embuscade, 3 déplacer la Porte ; 44 a = option du lieu ; 45 « vu ».
+        MapMove = 40, Elect = 41, Announce = 42, Coup = 43, PlaceVote = 44, MapAck = 45,
         VotePath = 0,     // a = index de l'option
         PlayCard = 1,     // a = index dans la main, b = cible (id d'unité, -1 sinon), c = carte choisie (-1 sinon)
         EndTurn = 2,
@@ -131,7 +137,11 @@ namespace Deck.Rules.Flow
         /// « L'Enlèvement » : à peu près une partie sur cinq (ArcanaRun.AbductionDue), il prend la place d'un mystère du chemin. Faux : jamais.
         public bool Abduction = true;
 
+        /// La grande carte : plus de chapitres, une carte de cases face cachée, un Chef et sa Lanterne (ArcanaGame.Map.cs).
+        public bool Grid;
+        public GrandMapRules Map = new GrandMapRules();
         public static FlowOptions Full() => new FlowOptions();
+        public static FlowOptions GrandMap() => new FlowOptions { Grid = true };
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
     }
 
@@ -220,6 +230,7 @@ namespace Deck.Rules.Flow
         public List<FioleV> fioles = new List<FioleV>();   // fioles en poche (publiques), trois au plus ; hors combat c'est cette liste qui fait foi
         public int fioleSlots;                             // nombre de poches à fioles
         public string bag = "";    // le bagage qu'il a pris au départ (public une fois pris), vide sinon
+        public bool lostArm;       // Le Bras droit : bras donné, aucune énergie un tour sur deux ; sa carte est déchirée à l'épaule (public)
         public int robotLimb = -1; // enlevé par l'ovni : le membre remplacé par un membre robot (0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite), -1 sinon. Public, jusqu'à la fin de la partie.
     }
 
@@ -328,6 +339,7 @@ namespace Deck.Rules.Flow
         public int shownCover;     // Armure, soins et Gardes donnés à un allié montré du doigt (public, pour l'enquête)
         public bool open;          // sa main se joue à découvert (sous surveillance, ou L'Œil de la Taupe) : openHand est remplie pour toute la table
         public List<CardV> openHand = new List<CardV>();
+        public bool lostArm;       // Le Bras droit : aucune énergie aux tours pairs (public)
         public int robotLimb = -1; // enlevé par l'ovni : 0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite ; -1 sinon (public)
         public bool hasFamiliar;   // Serpent : un familier se tient à ses pieds (public)
         public FamiliarV familiar = new FamiliarV();       // à lire seulement si hasFamiliar
@@ -461,6 +473,7 @@ namespace Deck.Rules.Flow
         public string text = "";          // ce que fait le style, en une phrase
         public string style = "";         // l'archétype, vide pour le pêle-mêle
         public bool mine;                 // c'est mon style : à signaler (« ton style »)
+        public int remove;                // cartes de base qui sortent du deck si on le prend (0 pour un souvenir seul)
         public List<CardV> cards = new List<CardV>();
     }
 
@@ -835,6 +848,7 @@ namespace Deck.Rules.Flow
         public List<SeatV> seats = new List<SeatV>();
         public List<CardV> deck = new List<CardV>();
         public MapV map = new MapV();
+        public GridV grid = new GridV();   // la grande carte (grid.on) : voir ArcanaGame.Map.cs
         public CombatV combat = new CombatV();
         public RewardV reward = new RewardV();
         public BagV bag = new BagV();

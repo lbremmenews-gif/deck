@@ -84,37 +84,46 @@ namespace Deck.UI
             DrawFiolesFound(f);
             float dy = FiolesFoundRow; // la rangée des fioles trouvées pousse le reste vers le bas
 
+            DebugPacks = 0; DebugSwapShown = false;
             if (r.done)
             {
                 TextMeshProUGUI w = Txt(_phase, "Choix fait. En attente des autres…", 26, UiKit.Ink, true);
                 Place(w.rectTransform, 960, 640 + dy, 1200, 60);
+                DrawRewardTaken(r, dy);
                 return;
             }
-            Image rib = Img(_phase, "ruban_titre", "Ruban souvenir");
-            Place(rib.rectTransform, 960, 426 + dy, 600, 64);
-            if (rib.sprite == null) rib.color = UiKit.Cream;
-            TextMeshProUGUI rt = Txt(rib.rectTransform, "UN SOUVENIR REVIENT", 25, UiKit.Ink, true, TextAlignmentOptions.Center, 7);
-            Local(rt.rectTransform, 0, -10, 460, 32);
-            TextMeshProUGUI rs = Txt(rib.rectTransform, "Choisis une carte à ajouter à ton deck", 17, UiKit.Ink, false);
-            Local(rs.rectTransform, 0, 15, 460, 24);
-            int n = r.offers.Count;
-            var arrivals = new List<(RectTransform, float, string, string)>();
-            float scale = 264f / FaceW;
-            for (int i = 0; i < n; i++)
+            bool packs = r.packSize > 1 && r.packs.Count > 0;
+            if (packs) DrawPacks(r, dy);
+            else
             {
-                F.CardV o = r.offers[i];
-                RectTransform face = BuildFace(_phase, "Souvenir " + o.name, o.classId, FlowType(o.kind), o.glyph, o.name, o.text, o.cost, out Image frame, out Image glow, out _, o.id, o);
-                Place(face, 960f + (i - (n - 1) * 0.5f) * 360f, 712f + dy * 0.75f, FaceW, FaceH);
-                face.localScale = new Vector3(scale, scale, 1f);
-                int idx = i;
-                MakeClickable(frame, () => PlayFlow(FK.TakeReward, idx));
-                DebugTarget("reward:" + idx, frame);
-                arrivals.Add((face, scale, o.rarity, o.id + "#" + i));
-                _hoverables.Add((face, scale, glow));
+                // un souvenir seul par offre (partie complète, événements) : comme avant, avec le Troc dessous s'il reste une carte de base
+                RewardRibbon(r, dy, false);
+                int n = r.offers.Count;
+                bool swap = r.swapIndex >= 0 && !string.IsNullOrEmpty(r.swapName);
+                var arrivals = new List<(RectTransform, float, string, string)>();
+                float cardW = swap ? 240f : 264f, cy = (swap ? 700f : 712f) + dy * 0.75f;
+                float scale = cardW / FaceW;
+                for (int i = 0; i < n; i++)
+                {
+                    F.CardV o = r.offers[i];
+                    RectTransform face = BuildFace(_phase, "Souvenir " + o.name, o.classId, FlowType(o.kind), o.glyph, o.name, o.text, o.cost, out Image frame, out Image glow, out _, o.id, o);
+                    float x = 960f + (i - (n - 1) * 0.5f) * 360f;
+                    Place(face, x, cy, FaceW, FaceH);
+                    face.localScale = new Vector3(scale, scale, 1f);
+                    int idx = i;
+                    MakeClickable(frame, () => PlayFlow(FK.TakeReward, idx));
+                    DebugTarget("reward:" + idx, frame);
+                    arrivals.Add((face, scale, o.rarity, o.id + "#" + i));
+                    _hoverables.Add((face, scale, glow));
+                    if (swap) SwapButton(r, idx, x, cy + FaceH * scale * 0.5f + 28f);
+                }
+                ArriveCards("souvenirs|" + string.Join(",", r.offers.Select(c => c.id)), arrivals);
             }
-            ArriveCards("souvenirs|" + string.Join(",", r.offers.Select(c => c.id)), arrivals);
             KitButton(_phase, "bouton_creme", "PASSER", 1620, 995, 240, 70, 26, UiKit.Ink, () => PlayFlow(FK.SkipReward));
-            TextMeshProUGUI note = Txt(_phase, "Les autres choisissent en même temps. Personne ne voit ta carte.", 20, UiKit.Ink, false);
+            string hint = r.hidden ? "Personne ne voit ton choix."
+                : packs ? "Les autres choisissent en même temps. La table voit quel paquet tu prends, pas ses cartes."
+                : "Les autres choisissent en même temps. Personne ne voit ta carte.";
+            TextMeshProUGUI note = Txt(_phase, hint, 20, UiKit.Ink, false);
             Place(note.rectTransform, 960, 998, 1000, 32);
             _bottomNotes.Add(note);
         }

@@ -323,6 +323,7 @@ namespace Deck.Rules.Flow
         {
             Notice("Le Conseil", _cLines);
             ResetChapterTally();
+            if (GridOn) { BackToMap(); return; }   // la grande carte : pas d'hôtel d'entre deux chapitres
             StartHotel(true);
         }
 

@@ -243,6 +243,7 @@ namespace Deck.Rules.Flow
 
         private void EnterChapter(int order)
         {
+            if (GridOn) { GridStart(); return; }   // la grande carte : plus de chapitres
             ChapterOrder = order;
             RefillShares();
             Run.Chapter = Opt.ChapterEncounters ? Opt.Chapters[order] + 1 : 0;
@@ -297,6 +298,7 @@ namespace Deck.Rules.Flow
 
         private void BackToMap()
         {
+            if (GridOn) { GridResume(); return; }   // la grande carte : on revient sur sa case
             Phase = FlowPhase.Map;
             Combat = null; Final = false;
             _pathOptions = Nodes[Current].Next.Where(id => !Nodes[id].Hidden).ToList();
@@ -441,6 +443,7 @@ namespace Deck.Rules.Flow
         public bool BotStep(int seat, Rng rng)
         {
             if (!Started || seat < 0 || seat >= N) return false;
+            if (GridPhase) return false;   // les phases de la grande carte se jouent par la vue (GridBot)
             BotStyle st = seat == Run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne;
             if (Phase == FlowPhase.Combat && Combat != null && !Combat.Over)
             {
@@ -713,6 +716,7 @@ namespace Deck.Rules.Flow
             Recap(k);
             if (k.Won) EndFightClues(k);
             CombatReport rep = Run.AfterCombat(k);
+            GridAfterCombat(rep);
             if (k.Won && wasBoss && LastChapter && Run.Outcome == RunOutcome.None) Run.Outcome = RunOutcome.Table;
             if (Run.Outcome != RunOutcome.None) { GameOver(); return; }
             // Le souvenir interdit : il revient à chacun, en privé, tard dans la partie (après le gardien du quatrième ciel ;
@@ -1204,6 +1208,7 @@ namespace Deck.Rules.Flow
         private bool TribunalNow()
         {
             if (!Opt.Tribunal || Run.Possessed < 0 || N < 3) return false;
+            if (GridOn) return false;   // sur la grande carte, le tribunal se tient au pas TribunalAt (GridResume)
             if (Opt.TribunalAtEveryHotel) return true;
             if (_tribunalHeld || !_hotelBetween) return false;
             return ChapterOrder == (Opt.Chapters.Count - 2) / 2;
@@ -1285,7 +1290,9 @@ namespace Deck.Rules.Flow
         public bool Apply(FlowIntent it)
         {
             if (!Started || it == null || it.player < 0 || it.player >= N || Phase == FlowPhase.Over) return false;
-            if (it.Kind == IntentKind.SecretBuy) return SecretBuy(it.player, it.a);
+            if (it.Kind == IntentKind.SecretBuy) return !GridOn && SecretBuy(it.player, it.a);
+            if (it.Kind == IntentKind.Coup) return GridCoup(it.player, it.a);
+            if (GridPhase) return GridIntent(it);
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
             if (it.Kind == IntentKind.Note) return Note(it.player, it.a);
             if (it.Kind == IntentKind.Plant) return Plant(it.player, it.a, it.pts);
@@ -1533,6 +1540,7 @@ namespace Deck.Rules.Flow
         {
             switch (Phase)
             {
+                case FlowPhase.GrandMap: case FlowPhase.Election: case FlowPhase.Lantern: case FlowPhase.Place: case FlowPhase.MapInfo: return GridSeatReady(i);
                 case FlowPhase.Map: return _pathBallot.Length > i && _pathBallot[i] >= 0;
                 case FlowPhase.Reward: return !_rewardHidden && _rewardDone.Length > i && _rewardDone[i];
                 case FlowPhase.Bag: return _bagDone.Length > i && _bagDone[i];
@@ -1574,10 +1582,11 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < N; i++)
             {
                 HeroLoadout l = Run.Party[i];
-                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, fez = Run.Fez == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), shares = SharesOf(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
+                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, lostArm = l.LostArm, fez = Run.Fez == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), shares = SharesOf(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
                     fioles = FiolesOf(SeatFioles(i)), fioleSlots = Cat.Balance.FioleSlots });
             }
             v.fez = Run.Fez; v.chief = Chief; v.watched = Watched;
+            FillGrid(v, seat);
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
             v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };
 
@@ -1627,7 +1636,7 @@ namespace Deck.Rules.Flow
                     for (int i = 0; i < _packs[seat].Count; i++)
                     {
                         CardPack pk = _packs[seat][i];
-                        var pv = new PackV { index = i, id = pk.Id ?? "", name = pk.Name ?? "", text = pk.Text ?? "", style = pk.Style ?? "", mine = pk.Mine };
+                        var pv = new PackV { index = i, id = pk.Id ?? "", name = pk.Name ?? "", text = pk.Text ?? "", style = pk.Style ?? "", mine = pk.Mine, remove = pk.Cards.Count > 1 ? pk.Remove : 0 };
                         for (int c = 0; c < pk.Cards.Count; c++)
                         {
                             CardV cv = CardOf(pk.Cards[c], c);
@@ -1739,7 +1748,7 @@ namespace Deck.Rules.Flow
                     alive = u != null && u.Alive, ended = h.Ended, taunt = u != null && u.Taunt, energy = h.Energy, handCount = h.HandCount, drawCount = h.DrawCount,
                     discardCount = h.DiscardCount, exhaustCount = h.ExhaustCount, played = u != null ? u.CardsPlayed : 0,
                     forge = h.Forge, flame = h.Flame, candleSlots = h.CandleSlots, candles = new List<int>(h.Candles), candleCharges = new List<int>(h.CandleCharges),
-                    shadow = h.Shadow, shadowPlays = h.ShadowPlays, guardedBy = u != null ? u.GuardedBy : -1, robotLimb = h.RobotLimb,
+                    shadow = h.Shadow, shadowPlays = h.ShadowPlays, guardedBy = u != null ? u.GuardedBy : -1, robotLimb = h.RobotLimb, lostArm = u != null && u.LostArm,
                     fioles = FiolesOf(h.Fioles, h.Id == hero && u != null && u.Alive && !u.Ended && !k.Announcing && !k.Over),
                     shown = h.Shown, assaultHeldUp = h.AssaultHeldUp, shownCover = h.ShownCover, jailed = h.Jailed, jailBreak = h.JailBreak,
                     statuses = StatusesOf(h.Statuses), mastery = h.Mastery, masteryName = h.MasteryName ?? "", styleCards = h.StyleCards,
