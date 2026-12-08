@@ -620,6 +620,15 @@ namespace Deck.FlowTests
                 Assert.Contains(f.death, FlowContent.DeathNames);
             }
             Assert.True(c.keywords.Count >= 20);
+            // « Comment jouer » : neuf petites pages, sans les mots que le jeu ne dit jamais
+            Assert.Equal(9, c.howTo.Count);
+            foreach (HowToV page in c.howTo)
+            {
+                Assert.False(string.IsNullOrWhiteSpace(page.title));
+                Assert.InRange(page.text.Length, 80, 330);
+                foreach (string banned in new[] { "humain", "homme", "femme", "gens", "traître", "Dieu" }) Assert.DoesNotContain(banned, page.text, StringComparison.OrdinalIgnoreCase);
+            }
+            Assert.Contains(g.Cat.Balance.HandSize + " cartes", c.howTo[1].text);
             // elle s'ouvre aussi depuis le menu, sans partie
             CodexV menu = ArcanaGame.CodexOf();
             Assert.Equal(c.classes.Sum(k => k.cards.Count), menu.classes.Sum(k => k.cards.Count));

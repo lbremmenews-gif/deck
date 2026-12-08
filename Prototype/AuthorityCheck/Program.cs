@@ -11,6 +11,8 @@ namespace Deck.AuthorityCheck
         public static int Main(string[] args)
         {
             int games = args.Length > 0 ? int.Parse(args[0]) : 20;
+            // « indices » en deuxième argument : les épreuves, la Veillée et les dépositions sont jouées aussi (ce que fera le jeu quand leurs écrans seront là).
+            if (args.Length > 1 && args[1] == "indices") ArcanaAuthority.CluesEnabled = true;
             int table = 0, finals = 0, spoken = 0, thrills = 0;
             for (int g = 0; g < games; g++)
             {

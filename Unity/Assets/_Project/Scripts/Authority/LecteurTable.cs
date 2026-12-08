@@ -560,6 +560,54 @@ namespace Deck.Authority
                 new Line { id = "depart_1", four = false, text = "Vous partez. Bien. Je marque la page. Elle n'en avait pas besoin, vous n'êtes pas allés loin." },
                 new Line { id = "depart_2", four = false, text = "À bientôt. Vous reviendrez. Ils reviennent tous. C'est la seule chose qui me fasse peur." },
             } },
+            new Trigger { id = "epreuve_tronc", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "epreuve_tronc_1", four = false, text = "Le Tronc. Glissez-y ce que vous voulez. Quelqu'un regarde votre patte. Pas votre cœur. C'est dommage." },
+                new Line { id = "epreuve_tronc_2", four = false, text = "Une offrande secrète. Les plus belles générosités sont celles qu'on peut nier ensuite." },
+                new Line { id = "epreuve_tronc_3", four = false, text = "Donnez du pain. Ou faites semblant. Le bois ne compte pas. Votre voisin, si." },
+            } },
+            new Trigger { id = "epreuve_corde", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "epreuve_corde_1", four = false, text = "La Corde. Deux d'entre vous au fond du puits. Tenir, c'est partager. Lâcher, c'est s'enrichir. Je ne juge pas. Je note." },
+                new Line { id = "epreuve_corde_2", four = false, text = "Si la corde lâche, personne ne saura qui a ouvert la patte. C'est fait exprès. Je trouve ça élégant." },
+                new Line { id = "epreuve_corde_3", four = false, text = "Tenez bon. Ou pas. Dans les deux cas, vous remonterez avec quelque chose à raconter." },
+            } },
+            new Trigger { id = "epreuve_question", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "epreuve_question_1", four = false, text = "La Taupe pose une question. Elle connaît la réponse. Elle veut seulement voir qui a regardé les autres jouer." },
+                new Line { id = "epreuve_question_2", four = false, text = "Qui a fait quoi ? Vous étiez tous là. C'est fou comme on regarde peu ses amis." },
+                new Line { id = "epreuve_question_3", four = false, text = "Répondez juste, et vous gagnez un bon. Répondez faux, et vous gagnez ma sympathie. Elle ne vaut rien." },
+            } },
+            new Trigger { id = "epreuve_garde_manger", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "epreuve_garde_manger_1", four = false, text = "Le garde-manger. Deux descendent, deux attendent. Ce qui remonte, tout le monde le voit. Ce qui reste en bas, personne." },
+                new Line { id = "epreuve_garde_manger_2", four = false, text = "Du pain ou de la cendre. Si vous remontez de la cendre, dites que vous n'aviez pas le choix. Ça marche une fois." },
+                new Line { id = "epreuve_garde_manger_3", four = false, text = "Envoyez ceux en qui vous avez confiance. Ou ceux que vous voulez voir mentir. Ce sont souvent les mêmes." },
+            } },
+            new Trigger { id = "epreuve_consigne", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "epreuve_consigne_1", four = false, text = "La consigne. Des valises que personne n'est venu reprendre. Ne demandez pas pourquoi. Servez-vous." },
+                new Line { id = "epreuve_consigne_2", four = false, text = "Deux d'entre vous fouillent. Les autres font confiance. Quel joli mot. On ne le lit plus beaucoup." },
+                new Line { id = "epreuve_consigne_3", four = false, text = "Chaque valise sent un autre animal. Prenez ce qui sert. Refermez bien. Certaines attendent encore." },
+            } },
+            new Trigger { id = "epreuve_etabli", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "epreuve_etabli_1", four = false, text = "Un établi, des outils. Deux d'entre vous vont réparer quelque chose. Ou le casser proprement." },
+                new Line { id = "epreuve_etabli_2", four = false, text = "Les outils ne sont à personne. Comme les fautes, tout à l'heure, quand il faudra dire qui a mal travaillé." },
+                new Line { id = "epreuve_etabli_3", four = false, text = "Du pain, et vos cartes en sortent meilleures. De la cendre, et vous saurez enfin de quoi parler ce soir." },
+            } },
+            new Trigger { id = "veillee", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "veillee_1", four = false, text = "La nuit. Micros coupés. La Taupe répond à une question par tête. Choisissez-la bien : elle ne répète pas." },
+                new Line { id = "veillee_2", four = false, text = "Tout le monde dort. Enfin, tout le monde est couché. Ce n'est pas la même chose, et la Taupe le sait." },
+                new Line { id = "veillee_3", four = false, text = "Une question gratuite. Les suivantes se paient. La vérité a toujours eu un tarif, ici." },
+            } },
+            new Trigger { id = "depositions", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "depositions_1", four = false, text = "Avant le vote, chacun pose une fiche. Vraie, ou écrite de sa patte. Le papier accepte tout." },
+                new Line { id = "depositions_2", four = false, text = "Retournez vos fiches ensemble. Regardez qui regarde qui. C'est là que ça se passe." },
+                new Line { id = "depositions_3", four = false, text = "Une fiche, ou rien à déclarer. Se taire est un droit. C'est aussi un indice." },
+            } },
         };
     }
 }

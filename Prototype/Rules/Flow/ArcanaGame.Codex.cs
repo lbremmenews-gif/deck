@@ -37,6 +37,14 @@ namespace Deck.Rules.Flow
         public string death = "";
     }
 
+    /// Une page de « Comment jouer » : un titre et trois ou quatre phrases, sans jargon.
+    [Serializable]
+    public sealed class HowToV
+    {
+        public string title = "";
+        public string text = "";
+    }
+
     /// La collection : tout ce que le jeu contient, à feuilleter depuis le menu. La même pour tous, elle ne dit rien de la partie en cours.
     [Serializable]
     public sealed class CodexV
@@ -48,6 +56,7 @@ namespace Deck.Rules.Flow
         public List<FioleV> fioles = new List<FioleV>();
         public List<CodexFoeV> foes = new List<CodexFoeV>();
         public List<KeywordV> keywords = new List<KeywordV>();
+        public List<HowToV> howTo = new List<HowToV>();     // « Comment jouer », en neuf petites pages
     }
 
     public sealed partial class ArcanaGame
@@ -65,6 +74,24 @@ namespace Deck.Rules.Flow
                 case Rarity.Interdit: return 6;
                 default: return 7;   // jetons : créés par d'autres cartes
             }
+        }
+
+        /// <summary>« Comment jouer » : le jeu expliqué à quelqu'un qui s'assoit à la table pour la première fois. Les chiffres viennent des règles.</summary>
+        public static List<HowToV> HowTo(Balance b)
+        {
+            HowToV P(string title, string text) => new HowToV { title = title, text = text };
+            return new List<HowToV>
+            {
+                P("Le but", "Vous montez au Paradis pour le défaire, un ciel après l'autre. Mais l'un de vous est possédé par Melchisédech : il joue comme les autres, et il travaille en secret à faire tomber la table."),
+                P("Ton tour", "Tu pioches " + b.HandSize + " cartes et tu reçois " + b.Energy + " énergies. Chaque carte coûte de l'énergie. Tout le monde joue en même temps, dans l'ordre qu'il veut : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse."),
+                P("Les anges", "Ils annoncent leur coup au-dessus de leur tête, puis ils frappent toute la table. Chacun pare pour soi. L'Armure ne tient qu'un tour : elle retombe à zéro au début du tour suivant."),
+                P("Les Présages et le Grand Arcane", "Chaque classe pose sa marque sur les anges : Entaille, Brûlure, Aveu, Gage. Quand un ange porte la marque de chaque classe présente, chacune à son seuil, le Grand Arcane éclate : gros dégâts, et toute la table se soigne."),
+                P("Entre deux combats", "Après chaque combat, tu choisis un souvenir : une nouvelle carte parmi trois. Le chemin se vote. Au Carole Hotel, on se soigne, on améliore une carte et on achète au Colporteur. Tu portes jusqu'à " + b.FioleSlots + " fioles : à boire, à lancer sur un ange, ou à tendre à un allié."),
+                P("Les événements", "Les combats sont durs. Ce qui fait gagner la table, ce sont les événements votés : coffres de reliques, soins, souvenirs rares. Votez bien, ils paient fort. Le possédé peut les gâcher sans se montrer."),
+                P("Le possédé", "Il a des Voix : des coups en douce pendant les combats, dont personne ne voit d'où ils viennent. Tant qu'il reste caché, il amasse de la Dîme et s'en sert pour renforcer le Paradis. Si c'est toi : aide juste assez pour qu'on te croie."),
+                P("Les indices", "Au Carole Hotel, une épreuve à jouer ensemble, puis la Veillée : la nuit, la Taupe répond à une question sur deux joueurs. Ses fiches vont dans ton carnet. Montre-les avant un vote, ou garde-les pour toi. Le possédé peut en retoucher."),
+                P("Le tribunal et la fin", "Il n'y a qu'un tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisédech contre tous les autres. La table gagne si elle le bat. Le possédé gagne si tous les héros tombent."),
+            };
         }
 
         private List<CardV> CodexCards(IEnumerable<ArcanaCard> cards)
@@ -124,6 +151,7 @@ namespace Deck.Rules.Flow
             }
             v.foes = v.foes.OrderBy(f => f.chapter == 0 ? 99 : f.chapter).ThenBy(f => f.boss).ThenBy(f => f.elite).ThenBy(f => f.name, StringComparer.Ordinal).ToList();
             v.keywords = FlowGlossary.All;
+            v.howTo = HowTo(Cat.Balance);
             return v;
         }
     }
