@@ -341,6 +341,8 @@ namespace Deck.UI
         public bool DebugHovering => _hover != null;
         public bool DebugPencil => _pencil != null && _pencil.gameObject.activeSelf;
         public int DebugHandCount => _handOrder.Count;
+        /// <summary>Où la carte i est affichée en ce moment (elle peut encore voler vers sa place).</summary>
+        public Vector2 DebugHandPosNow(int i) => i >= 0 && i < _handOrder.Count ? _handOrder[i].pos : new Vector2(-999, -999);
         /// <summary>Pour l'invité au clic : les boutons du souvenir (reward:i) et des votes d'événement (event:i), en scène.</summary>
         public readonly Dictionary<string, RectTransform> DebugTargets = new Dictionary<string, RectTransform>();
         private void DebugTarget(string key, Graphic g) { if (g != null) DebugTargets[key] = g.rectTransform; }
