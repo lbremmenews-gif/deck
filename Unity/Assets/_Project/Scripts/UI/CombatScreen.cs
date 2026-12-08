@@ -636,6 +636,7 @@ namespace Deck.UI
             _fezOnBoss = _fezSeat >= 0 && v.flow.combat != null && v.flow.combat.final && v.flow.combat.bossPlayer == _fezSeat;
             _robotLimbs.Clear();
             if (v.hasFlow && v.flow != null) foreach (Deck.Rules.Flow.SeatV rs in v.flow.seats) if (rs.robotLimb >= 0) _robotLimbs[rs.player] = rs.robotLimb;
+            if (_robotLimbs.Count == 0) ReleaseRobotSheets();
             var seen = new HashSet<int>();
             // Héros groupés à gauche, posés sur la ligne de sol, et qui ne se chevauchent jamais (retour de Loïc du 8 décembre) :
             // les autres en largeur 172, le mien devant (le plus à droite) en largeur 232. Il reste 16 de jour entre deux cartes,

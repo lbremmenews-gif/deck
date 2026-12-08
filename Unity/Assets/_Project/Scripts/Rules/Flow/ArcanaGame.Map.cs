@@ -106,6 +106,8 @@ namespace Deck.Rules.Flow
         private int _gLostArm = -1;
 
         public const int CoupSpoil = 0, CoupElite = 1, CoupRig = 2;
+        /// <summary>Pour les tests : faux, le robot du possédé ne sabote pas (le test fait les sabotages lui-même).</summary>
+        public static bool BotsSabotage = true;
         public const int SacreMaxHp = 12, SacreUpgrades = 2, BrasUpgrades = 2, LongueVueOdds = 4, BrokenBreadOdds = 9;
 
         private static readonly string[] DirNames = { "nord", "est", "sud", "ouest" };
@@ -696,7 +698,7 @@ namespace Deck.Rules.Flow
                 case FlowPhase.GrandMap:
                     {
                         if (p < g.votes.Count && g.votes[p] != -2) return null;
-                        if (v.possessed)
+                        if (v.possessed && ArcanaGame.BotsSabotage)
                         {
                             GridCoupV coup = g.coups.Where(c => c.can).OrderBy(c => rng.Next(100)).FirstOrDefault();
                             if (coup != null && rng.Next(2) == 0) return FlowIntent.Of(p, IntentKind.Coup, coup.id, coup.dirs[rng.Next(coup.dirs.Count)]);

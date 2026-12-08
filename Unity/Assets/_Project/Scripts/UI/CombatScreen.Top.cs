@@ -189,6 +189,20 @@ namespace Deck.UI
             else if (kb.dKey.wasPressedThisFrame) ShowDeckPopup();
         }
 
+        /// <summary>Pour le test : le cadre réel de l'équipe en haut à gauche (union des dessins), ou un cadre vide.</summary>
+        public Rect DebugOthersRect()
+        {
+            Rect u = Rect.zero; bool any = false;
+            if (_others == null) return u;
+            foreach (UnityEngine.UI.Graphic gr in _others.GetComponentsInChildren<UnityEngine.UI.Graphic>())
+            {
+                if (!gr.enabled || gr.color.a < 0.05f) continue;
+                Rect r = StageRectOf(gr.rectTransform);
+                if (!any) { u = r; any = true; } else u = Rect.MinMaxRect(Mathf.Min(u.xMin, r.xMin), Mathf.Min(u.yMin, r.yMin), Mathf.Max(u.xMax, r.xMax), Mathf.Max(u.yMax, r.yMax));
+            }
+            return u;
+        }
+
         /// <summary>
         /// Sous la barre, à gauche : une ligne par autre joueur (écusson, vie, cartes en main, coche quand il a fini).
         /// Rien de secret : ce que tout le monde voit à la table.

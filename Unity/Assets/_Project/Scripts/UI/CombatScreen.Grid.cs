@@ -38,7 +38,7 @@ namespace Deck.UI
         private static readonly int[] GridDx = { 0, 1, 0, -1 }, GridDy = { -1, 0, 1, 0 };
         private int _gridCoupPick = -1;   // le sabotage choisi par le possédé, en attente de sa case (-1 : aucun)
         /// <summary>Pour le test : boutons de direction proposés pour le sabotage choisi.</summary>
-        public int DebugGridSabDirs;
+        public int DebugGridSabDirs, DebugGridRigged, DebugGridCoupsDone;
         public int DebugGridCoupPick => _gridCoupPick;
         private static readonly Color GridViolet = UiKit.Hex(0x8a5fd0);
         private static readonly Color GridDark = UiKit.Hex(0x2a2630), GridBack = UiKit.Hex(0x3a3640), GridSeenPaper = UiKit.Hex(0xf1e7cf), GridDonePaper = UiKit.Hex(0xd6ccb4);
@@ -204,7 +204,7 @@ namespace Deck.UI
             string key = f.phase + "|" + g.steps + "|" + g.chief + "|" + g.since;
             if (key != _gridKey) { _gridKey = key; _gridElectPick = -2; }
             DebugGridPhase = phase.ToString();
-            DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0;
+            DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0;
             PaperBack(_phase);
 
             // À gauche : le nom du lieu, où en est la marche, puis le plateau.
@@ -568,7 +568,7 @@ namespace Deck.UI
                 else DebugTarget("grid:coup" + id, b.targetGraphic);
                 string why = c.used ? " Déjà fait dans cette partie." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " Gratuit, une seule fois dans la partie.";
                 TipOnText((RectTransform)b.transform, c.name, c.text + why);
-                DebugGridCoups++;
+                DebugGridCoups++; if (c.used) DebugGridCoupsDone++;
             }
         }
 
@@ -640,6 +640,7 @@ namespace Deck.UI
                     if (ic.sprite == null) ic.enabled = false;
                     else if (c.done) ic.color = new Color(1f, 1f, 1f, 0.45f);
                     else if (secret) ic.color = new Color(1f, 1f, 1f, 0.8f);
+                    if (c.rigged) DebugGridRigged++;
                     TextMeshProUGUI lab = Txt(top, c.rigged ? "FAUSSÉE" : GridKindShort(c.kind), 12, c.trap || c.rigged || door ? (secret ? UiKit.Hex(0xff9a80) : UiKit.Red) : secret ? UiKit.Cream : c.done ? CountGrey : UiKit.Ink, true);
                     lab.enableAutoSizing = true; lab.fontSizeMin = 8; lab.fontSizeMax = 12;
                     Local(lab.rectTransform, 0f, s * 0.5f - 19f, s - 6f, 16f);

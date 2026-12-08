@@ -54,27 +54,37 @@ namespace Deck.UI
         /// <summary>Pour le test : cartes de héros dessinées avec leur membre robot depuis le début de la partie.</summary>
         public int DebugRobotCards;
 
-        private Texture2D RobotVariant(Texture2D flip, int limb)
+        // Les planches robot (Resources/RobotFlips, 12 planches, ~140 Mo) ne sont plus dans la bibliothèque toujours chargée :
+        // lues à la demande quand un héros a vraiment un membre robot, relâchées quand plus personne n'en a (fin de partie).
+        private readonly Dictionary<string, Texture2D> _robotCache = new Dictionary<string, Texture2D>();
+
+        private Texture2D RobotSheet(string name)
         {
-            if (flip == null || _art == null || _art.flips == null) return null;
-            Texture2D zero = null;
-            foreach (Texture2D t in _art.flips)
-            {
-                if (t == null) continue;
-                if (t.name == flip.name + "_robot" + limb) return t;
-                if (t.name == flip.name + "_robot0") zero = t;
-            }
-            return zero;
+            if (_robotCache.TryGetValue(name, out Texture2D t)) return t;
+            t = Resources.Load<Texture2D>("RobotFlips/" + name);
+            _robotCache[name] = t;
+            return t;
         }
 
+        private Texture2D RobotVariant(Texture2D flip, int limb)
+        {
+            if (flip == null) return null;
+            return RobotSheet(flip.name + "_robot" + limb) ?? RobotSheet(flip.name + "_robot0");
+        }
+
+        private void ReleaseRobotSheets()
+        {
+            if (_robotCache.Count == 0) return;
+            foreach (Texture2D t in _robotCache.Values) if (t != null) Resources.UnloadAsset(t);
+            _robotCache.Clear();
+        }
 
         /// <summary>Pour le test : les planches « _robot » chargées et la mémoire qu'elles prennent (octets).</summary>
         public long DebugRobotFlipBytes(out int count)
         {
             count = 0; long bytes = 0;
-            if (_art == null || _art.flips == null) return 0;
-            foreach (Texture2D t in _art.flips)
-                if (t != null && t.name.Contains("_robot")) { count++; long b = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t); if (b <= 0) b = (long)UnityEngine.Experimental.Rendering.GraphicsFormatUtility.ComputeMipmapSize(t.width, t.height, t.graphicsFormat) * (t.mipmapCount > 1 ? 4 : 3) / 3; bytes += b; if (count == 1) Debug.Log("[CLIC] planche robot " + t.name + " : " + t.width + "×" + t.height + " " + t.format + ", " + t.mipmapCount + " mips"); }
+            foreach (Texture2D t in _robotCache.Values)
+                if (t != null) { count++; long b = UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(t); if (b <= 0) b = (long)UnityEngine.Experimental.Rendering.GraphicsFormatUtility.ComputeMipmapSize(t.width, t.height, t.graphicsFormat); bytes += b; }
             return bytes;
         }
         private bool SeatHasFez(string classId)

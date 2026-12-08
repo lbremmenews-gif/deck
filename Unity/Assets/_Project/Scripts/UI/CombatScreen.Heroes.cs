@@ -90,7 +90,7 @@ namespace Deck.UI
                 DebugForgeGrowths++;
                 uw.squashStart = Now; uw.squashX = -0.08f; uw.squashY = 0.1f; uw.squashLife = 0.3f;
                 Sfx.Play("marteau", 0.7f, 0.85f + got * 0.07f);
-                StateWord(uw, got >= ForgeSteps.Length ? "L'ÉPÉE FLAMBOIE" : "L'ÉPÉE GRANDIT", false, "picto_epee", 2);
+                StateWord(uw, got >= ForgeSteps.Length ? "L'ÉPÉE FLAMBOIE" : "L'ÉPÉE GRANDIT", false, "picto_epee", 1);
             }
         }
 

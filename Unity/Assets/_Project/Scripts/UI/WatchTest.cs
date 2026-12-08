@@ -106,8 +106,9 @@ namespace Deck.UI
             if (f?.reward == null || f.reward.packs.Count == 0) { Log("ÉCHEC : pas de paquets après le combat (phase " + View(me).phase + ")"); yield break; }
             yield return new WaitForSecondsRealtime(1.5f);
             Screen.DebugSkipEndIntro();
-            yield return new WaitForSecondsRealtime(1f);
+            yield return new WaitForSecondsRealtime(3f);
             yield return Move(new Vector2(960f, 200f));
+            Log("ligne « va avec ton deck » : " + Screen.DebugPackLinks + " ; " + Screen.DebugPackLinkLine);
             yield return Shot("../lisibilite/unity_vrai_paquets.png");
             var pack = f.reward.packs[0];
             var deck0 = f.deck.Select(c => c.name).ToList();
