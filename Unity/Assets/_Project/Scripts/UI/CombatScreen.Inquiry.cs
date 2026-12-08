@@ -271,86 +271,10 @@ namespace Deck.UI
         {
             if (r.holder < 0) return "La Taupe a balayé ce combat, et n'a rien trouvé.";
             if (r.holder == me) return past ? "La Taupe t'a glissé la piste de ce combat." : "La Taupe te glisse une piste.";
-            return (past ? "La Taupe a glissé la piste de ce combat à " : "La Taupe glisse une piste à ") + ClueName(f, r.holder, me) + ".";
+            return (past ? "La Taupe a glissé la piste de ce combat " : "La Taupe glisse une piste ") + ToWhom(ClueName(f, r.holder, me)) + ".";
         }
 
-        // ------------------------------------------------------------------ Victoire : le procès-verbal et la piste glissée
-
-        /// <summary>
-        /// Premier écran de Victoire, en mode enquête : le procès-verbal du combat (feuille de registre), puis « La Taupe glisse une piste
-        /// à &lt;nom&gt; » : un petit billet plié vole vers sa ligne ; si c'est moi, il s'ouvre et je lis ma piste.
-        /// </summary>
-        private bool DrawVictoryReport(F.FlowView f, F.RewardV r, Action next)
-        {
-            if (f == null || !f.clues || f.reports.Count == 0 || _v == null) return false;
-            F.FightReportV rep = f.reports[f.reports.Count - 1];
-            int me = _v.playerId;
-            if (_pvNumber != rep.number) { _pvNumber = rep.number; _pvShownAt = Now; }
-            float t0 = _pvShownAt;
-            DebugPvShown = true;
-            PaperVeil(_phase);
-            TitleRibbon("VICTOIRE", 120, 640, 76, UiKit.Ochre, UiKit.Ink, 46);
-            string gold = r.goldGained > 0 ? "Les anges retombent en papier.   +" + r.goldGained + " pièces." : "Les anges retombent en papier.";
-            TextMeshProUGUI g = Txt(_phase, gold, 24, UiKit.Ink, false, TextAlignmentOptions.Center);
-            g.fontStyle = FontStyles.Italic;
-            Place(g.rectTransform, 960, 196, 1200, 34);
-
-            // la feuille du procès-verbal, à gauche
-            const float sx = 230f, sy = 262f, sw = 900f;
-            float sh = 214f + rep.rows.Count * 54f;
-            SheetBack(_phase, "Procès-verbal", sx, sy, sw, sh, 0.7f);
-            TextMeshProUGUI head = Txt(_phase, "Procès-verbal", 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(head.rectTransform, sx + 30f, sy + 18f, 400f, 44f);
-            TextMeshProUGUI num = Txt(_phase, "combat n° " + rep.number, 22, CountGrey, false, TextAlignmentOptions.MidlineLeft);
-            num.fontStyle = FontStyles.Italic;
-            PlaceTL(num.rectTransform, sx + 32f, sy + 60f, 300f, 30f);
-            Dictionary<int, Vector2> rows = ReportTable(_phase, f, rep, me, sx + 10f, sy + 90f, sw - 20f, 0.7f, PisteCircles(f, rep.number));
-            TextMeshProUGUI check = Txt(_phase, "Chacun peut vérifier une piste dite à voix haute contre ces chiffres.", 19, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-            check.fontStyle = FontStyles.Italic;
-            PlaceTL(check.rectTransform, sx + 30f, sy + sh - 48f, sw - 60f, 30f);
-
-            // à droite : la ligne publique, et le billet
-            TextMeshProUGUI who = Txt(_phase, HolderLine(f, rep, me, false), 28, UiKit.Ink, true, TextAlignmentOptions.TopLeft);
-            who.textWrappingMode = TextWrappingModes.Normal;
-            PlaceTL(who.rectTransform, 1220f, 300f, 560f, 90f);
-            if (rep.holder >= 0 && rows.TryGetValue(rep.holder, out Vector2 dest))
-            {
-                Vector2 from = new Vector2(1500f, 460f), to = dest + new Vector2(-34f, 0f);
-                RectTransform note = FoldedNote(_phase, from.x, from.y);
-                bool mine = rep.holder == me;
-                F.FicheV piste = mine ? f.fiches.LastOrDefault(x => x.kind == 3 && !x.nightly && x.answer == rep.number) : null;
-                RectTransform open = null;
-                if (piste != null)
-                {
-                    open = Ticket(_phase, "Ta piste · combat n° " + rep.number, FicheBody(piste), "Dis-la à voix haute, ou raconte autre chose.", 1500f, 600f, 540f, 172f, -1.2f, null, false, false, true);
-                    var cg = open.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0f;
-                }
-                _mapAnim.Add((now, st) =>
-                {
-                    if (note == null) return;
-                    float u = Mathf.Clamp01((now - t0 - 0.7f) / 0.9f);
-                    float e = u * u * (3f - 2f * u);
-                    Vector2 p = Vector2.Lerp(from, to, e) + new Vector2(0f, -Mathf.Sin(e * Mathf.PI) * 120f);
-                    note.anchoredPosition = new Vector2(p.x, -p.y);
-                    note.localEulerAngles = new Vector3(0, 0, Mathf.Sin(now * 9f) * (1f - e) * 14f + 8f);
-                    if (open != null)
-                    {
-                        float o = Mathf.Clamp01((now - t0 - 1.7f) / 0.35f);
-                        open.GetComponent<CanvasGroup>().alpha = o;
-                        open.localScale = Vector3.one * (0.85f + 0.15f * o);
-                    }
-                });
-                At(t0 + 0.7f, () => Sfx.Play("onglet", 0.7f, 1.2f));
-                if (piste == null && !mine)
-                {
-                    TextMeshProUGUI hint = Txt(_phase, "À lui de la répéter, ou de mentir. Ce qu'il dira se vérifie sur la feuille.", 21, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-                    hint.fontStyle = FontStyles.Italic; hint.textWrappingMode = TextWrappingModes.Normal;
-                    PlaceTL(hint.rectTransform, 1220f, 560f, 560f, 90f);
-                }
-            }
-            SuiteTab(_phase, "suite", next);
-            return true;
-        }
+        // L'écran de Victoire (procès-verbal et piste glissée) : CombatScreen.Victory.cs.
 
         /// <summary>Un billet plié (un petit rectangle crème cerné d'encre, la pliure en travers).</summary>
         private RectTransform FoldedNote(Transform parent, float cx, float cy)
