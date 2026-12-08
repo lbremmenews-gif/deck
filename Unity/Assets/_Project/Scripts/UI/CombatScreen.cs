@@ -2346,6 +2346,22 @@ namespace Deck.UI
             {
                 TextMeshProUGUI t = Txt(panel, "Partie en ligne.", 21, UiKit.Ink, false);
                 Local(t.rectTransform, 0, 170, 560, 60);
+                // Chez l'hôte : un ami ne répond plus ? Le robot joue pour lui, et il reprend la main dès qu'il rejoue.
+                int nh = Mathf.Min(_seats.HostNames.Count, 3);
+                if (nh > 0)
+                {
+                    t.text = "Partie en ligne. Un joueur ne répond plus ?\nConfie son siège au robot, il le reprendra en rejouant :";
+                    t.fontSize = 19;
+                    Local(t.rectTransform, 0, 178, 700, 56);
+                    for (int k = 0; k < nh; k++)
+                    {
+                        int kk = k;
+                        bool on = k < _seats.HostAuto.Count && _seats.HostAuto[k];
+                        string who = _seats.HostNames[k].ToUpperInvariant();
+                        Button hb = KitButton(panel, on ? "onglet_jaune" : "onglet_creme", on ? who + " (ROBOT)" : who, 0, 0, 224, 54, 15, UiKit.Ink, () => { ClosePopup(); _seats.HostAutoToggled?.Invoke(kk); });
+                        Center(hb, (k - (nh - 1) * 0.5f) * 236f, 246f);
+                    }
+                }
             }
             Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
             Center(col, 0, 80);
