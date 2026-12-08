@@ -133,6 +133,7 @@ namespace Deck.UI
                 if (lots.Contains("U")) yield return LotBagage(me);
                 if (lots.Contains("V")) yield return LotGrandeCarte(me);
                 if (lots.Contains("H")) yield return LotHeros(me);
+                if (lots.Contains("D")) yield return LotPorte(me);
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
                 Application.Quit(_fails == 0 ? 0 : 1);
@@ -491,6 +492,22 @@ namespace Deck.UI
                     Screen.DebugToggleNote(noteOn);
                     yield return new WaitForSecondsRealtime(0.5f);
                     Check(!View(me).flow.board.First(b => b.player == noteOn).noted, "la note « écarté » se retire d'un second clic");
+                    // Sous la porte : montrer une fiche à un joueur (MONTRER UNE FICHE, la fiche, puis le joueur)
+                    if (View(me).flow.seats.First(s => s.player == me).shares > 0 && View(me).flow.fiches.Count > 0)
+                    {
+                        Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.2f);
+                        Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.4f);
+                        yield return Click(Screen.DebugTargetStage("board:share")); yield return new WaitForSecondsRealtime(0.4f);
+                        Check(Screen.DebugShareStep == 1, "MONTRER UNE FICHE : on choisit la fiche (étape " + Screen.DebugShareStep + ")");
+                        Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_montrer_fiche.png");
+                        yield return Click(Screen.DebugTargetStage("board:fiche0")); yield return new WaitForSecondsRealtime(0.4f);
+                        Check(Screen.DebugShareStep == 2, "un clic sur une fiche : on choisit à qui la montrer (étape " + Screen.DebugShareStep + ")");
+                        Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_montrer_a_qui.png");
+                        yield return Click(Screen.DebugTargetStage("board:to" + pinOn)); yield return new WaitForSecondsRealtime(0.6f);
+                        var got = View(pinOn).flow.fiches.Where(x => x.from == me).ToList();
+                        Check(got.Count > 0, "le joueur reçoit la fiche montrée (" + got.Count + " copie" + (got.Count > 0 ? " ; « " + got[0].text + " »" : "") + ")");
+                    }
+                    else Debug.Log("[CLIC] (pas de fiche à montrer : parts " + View(me).flow.seats.First(s => s.player == me).shares + ", fiches " + View(me).flow.fiches.Count + ")");
                     Screen.DebugClosePopup();
                     yield return new WaitForSecondsRealtime(0.3f);
                     _c.StepSeat(me);
@@ -675,6 +692,7 @@ namespace Deck.UI
             yield return LotBagage(me);
             yield return LotGrandeCarte(me);
             yield return LotHeros(me);
+            yield return LotPorte(me);
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);
@@ -762,6 +780,41 @@ namespace Deck.UI
             Check(View(serp).hand.Any(c => ovni.Contains(c.cardId)), "une carte de l'ovni est dans la main du Serpent");
             _c.SelectSeat(me);
         }
+
+        /// <summary>
+        /// Lot D, sous la porte : vu du possédé, après deux combats, il glisse une piste sous la porte d'un joueur ; le joueur la trouve
+        /// après le combat suivant (« Combat n° k · sous ta porte »).
+        /// </summary>
+        private IEnumerator LotPorte(int me)
+        {
+            _c.NewGame(17);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            int ps = _c.Authority.Players.FirstOrDefault(p => View(p).hasFlow && View(p).flow.possessed);
+            bool ok = _c.AdvanceUntil(ps, v => v.hasFlow && v.flow.plantsLeft > 0 && v.flow.plantOptions.Count > 0 && v.phase != "Combat" && !v.over, 8000);
+            if (!ok) { Check(false, "lot D : le possédé a une piste à glisser (pistes " + (View(ps).hasFlow ? View(ps).flow.plantsLeft : -1) + ", fin " + _c.Over + ")"); yield break; }
+            _c.SelectSeat(ps);
+            Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+            int left0 = View(ps).flow.plantsLeft;
+            Screen.DebugOpenPlant(); yield return new WaitForSecondsRealtime(0.4f);
+            Check(Screen.DebugPlantRows > 0, "le possédé ouvre « glisser une piste » (" + Screen.DebugPlantRows + " phrases, dont " + Screen.DebugPlantLies + " qui mentent)");
+            yield return Click(Screen.DebugTargetStage("plant:opt0")); yield return new WaitForSecondsRealtime(0.4f);
+            yield return Shot("../indices/unity_glisser_piste.png");
+            int to = _c.Authority.Players.First(p => p != ps);
+            yield return Click(Screen.DebugTargetStage("plant:to" + to)); yield return new WaitForSecondsRealtime(0.6f);
+            Check(View(ps).flow.plantsLeft == left0 - 1, "la piste part sous la porte (il en restait " + left0 + ", il en reste " + View(ps).flow.plantsLeft + ")");
+            int slipped0 = View(to).flow.fiches.Count(x => x.slipped);
+            ok = _c.AdvanceUntil(to, v => v.hasFlow && v.flow.fiches.Count(x => x.slipped) > slipped0 && v.phase != "Combat", 8000);
+            Check(ok, "le joueur la trouve après le combat suivant (" + View(to).flow.fiches.Count(x => x.slipped) + " fiche(s) sous sa porte)");
+            if (ok)
+            {
+                _c.SelectSeat(to);
+                Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.6f);
+                yield return Shot("../indices/unity_sous_la_porte.png");
+                Screen.DebugClosePopup();
+            }
+            _c.SelectSeat(me);
+        }
         private IEnumerator LotGrandeCarte(int me)
         {
             const int Elec = (int)Deck.Rules.Flow.FlowPhase.Election, Move = (int)Deck.Rules.Flow.FlowPhase.GrandMap, Lant = (int)Deck.Rules.Flow.FlowPhase.Lantern,
@@ -834,6 +887,12 @@ namespace Deck.UI
                 Settle(); yield return new WaitForSecondsRealtime(0.8f);
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 yield return Shot("../grande-carte/unity_lieu_a_lire.png");
+                if (Screen.DebugGridTitle.ToUpperInvariant().Contains("CHRIST"))
+                {
+                    Check(Screen.DebugGridCard == "carte_christ", "le Christ cosmique pose sa carte à gauche du texte (« " + Screen.DebugGridCard + " »)");
+                    yield return Shot("../grande-carte/unity_christ_cosmique.png");
+                }
+                else Debug.Log("[CLIC] (le lieu lu n'est pas le Christ cosmique : « " + Screen.DebugGridTitle + " »)");
                 yield return Click(Screen.DebugTargetStage("grid:ack"));
                 yield return new WaitForSecondsRealtime(0.4f);
                 Check(View(me).flow.phase != Info || View(me).flow.grid.acked, "CONTINUER referme le lieu (« " + Screen.DebugGridTitle + " »)");
