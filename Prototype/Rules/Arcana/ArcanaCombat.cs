@@ -361,6 +361,7 @@ namespace Deck.Rules.Arcana
             if (c.Def.Unplayable || h.Jailed > 0) return false;
             if (c.Def.NeedsEmptyDraw && h.Draw.Count > 0) return false;
             if (CostOf(h, c) > h.Energy) return false;
+            if (AtoutBlocked(h, c)) return false;
             if (!TraitAllowsPlay(h, c, c.Def.Aim == Aim.Enemy ? Foe(targetId) : null)) return false;
             switch (c.Def.Aim)
             {
@@ -413,6 +414,8 @@ namespace Deck.Rules.Arcana
             Emit(AEvent.CardPlayed, actor: h.Id, target: tf?.Id ?? th?.Id ?? -1, amount: h.Energy, card: d.Id, vfx: d.Vfx ?? d.Id,
                 text: h.Name + " joue " + c.Label + who + ".");
             TraitOnCardPlayed(h, c, tf);
+            // Un Atout piégé au Conseil : il ne fait pas son effet cette fois, et toute la table le paie (ArcanaAtouts.cs).
+            if (c.Trapped) { SpringTrap(h, c); CheckEnd(); return; }
 
             if (tf != null && tf.Marks[(int)Suit.Coupe] > 0 && h.AveuUsed.Add(tf.Id))
                 GainArmor(h, tf.Marks[(int)Suit.Coupe], false, "aveu_armure");
@@ -436,12 +439,14 @@ namespace Deck.Rules.Arcana
             }
 
             bool pass = false;
+            HeroUnit passTo = null;
             for (int t = 0; t < times && !Over; t++)
             {
                 int counted = 0;
                 foreach (Fx fx in d.Effects)
                 {
                     if (fx.Op == Op.Pass) { pass = true; continue; }
+                    if (fx.Op == Op.PassTo) { passTo = th; continue; }
                     Apply(h, c, fx, tf, th, picked, x, ref counted);
                     if (Over) break;
                 }
@@ -472,11 +477,11 @@ namespace Deck.Rules.Arcana
             if (d.Kind == CardKind.Pouvoir) { }
             else if (c.Ephemeral) Emit(AEvent.Exhausted, actor: h.Id, card: d.Id, vfx: "copie_fin", text: null);
             else if (d.Exhaust) ExhaustCard(h, c);
-            else if (pass)
+            else if (pass || passTo != null)
             {
                 List<HeroUnit> others = AliveHeroes.Where(o => o != h).ToList();
-                HeroUnit to = others.Count > 0 ? others[Rng.Next(others.Count)] : h;
-                c.Bonus += 6;
+                HeroUnit to = passTo != null && passTo.Alive && passTo != h ? passTo : others.Count > 0 ? others[Rng.Next(others.Count)] : h;
+                if (pass) c.Bonus += 6;
                 if (to.Hand.Count < B.MaxHand) to.Hand.Add(c); else to.Discard.Add(c);
                 Emit(AEvent.CardAdded, actor: h.Id, target: to.Id, card: d.Id, vfx: "passe", text: d.Name + " passe dans la main de " + to.Name + ".");
             }
@@ -526,6 +531,7 @@ namespace Deck.Rules.Arcana
                 case Scale.AlliesEnded: return Heroes.Count(o => o != h && o.Alive && o.Ended) * fx.Per;
                 case Scale.SuitsOnTarget: return tf != null ? tf.Marks.Count(m => m > 0) * fx.Per : 0;
                 case Scale.Dime: return Math.Min(B.DimeScaleCap, Dime) * fx.Per;
+                case Scale.TablePlayed: return PlayedThisRound.Count * fx.Per;
                 default: return 0;
             }
         }
@@ -801,6 +807,7 @@ namespace Deck.Rules.Arcana
                 case Sel.AllHeroes: return AliveHeroes.ToList();
                 case Sel.OtherHeroes: return AliveHeroes.Where(o => o != h).ToList();
                 case Sel.MostWounded: return new[] { MostWounded() };
+                case Sel.RandomHero: { List<HeroUnit> all = AliveHeroes.ToList(); return all.Count > 0 ? new[] { all[Rng.Next(all.Count)] } : new HeroUnit[0]; }
                 default: return th != null ? new[] { th } : new[] { h };
             }
         }

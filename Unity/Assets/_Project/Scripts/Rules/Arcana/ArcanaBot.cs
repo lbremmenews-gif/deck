@@ -348,7 +348,7 @@ namespace Deck.Rules.Arcana
                     case Op.ExhaustCurses: counted = h.Hand.Count(q => q.Def.Kind == CardKind.Malediction); s += counted > 0 ? counted * 3 : -4; break;
                     case Op.TakeCurses: counted = th != null ? th.Hand.Count(q => q.Def.Kind == CardKind.Malediction) : 0; s += st == BotStyle.Traitre ? 0 : counted * 4 - (counted == 0 && Incoming(k, h) <= h.Armor ? 3 : 0); break;
                     case Op.VoiceShield: s += st == BotStyle.Traitre ? -6 : k.Round <= 2 ? 1 : 3; break;
-                    case Op.LoseHp: if (fx.Sel == Sel.Self) s -= fx.Amount * (h.Hp <= fx.Amount + 6 ? 30 : h.Hp * 3 <= h.MaxHp ? 2.2 : 0.9) - h.Power(PassiveKind.BleedForce) * 5; break;
+                    case Op.LoseHp: if (fx.Sel == Sel.Self) s -= fx.Amount * (h.Hp <= fx.Amount + 6 ? 30 : h.Hp * 3 <= h.MaxHp ? 2.2 : 0.9) - h.Power(PassiveKind.BleedForce) * 5; else s += AtoutBot.Score(k, h, c, fx, tf, th, n, st); break;
                     // Les souvenirs interdits.
                     case Op.HoldHand: s += th != null && th.Alive && Incoming(k, th) - th.Armor >= th.Hp ? (st == BotStyle.Traitre ? -5 : 34) : 0; break;
                     case Op.Bell: s -= (st == BotStyle.Traitre ? -1 : 1) * k.AliveHeroes.Sum(o => Math.Max(0, k.AliveFoes.Where(f => !f.Stunned && f.Intent != null && f.Intent.Op == MoveOp.Attack).Sum(f => k.HitValue(f, f.Intent.Amount) * f.Intent.Hits) - o.Armor)) * 0.5; break;
@@ -369,6 +369,7 @@ namespace Deck.Rules.Arcana
                             else if (w is FoeUnit) s += st == BotStyle.Traitre ? 10 : -Math.Min(n, w.MaxHp - w.Hp);
                             break;
                         }
+                    default: s += AtoutBot.Score(k, h, c, fx, tf, th, n, st); break;
                 }
             }
             if (d.Kind == CardKind.Pouvoir && d.Passive != PassiveKind.None) s += (k.Round <= 2 ? 11 : k.Round <= 5 ? 7 : 3) + d.Cost * 1.5;

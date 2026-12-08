@@ -644,6 +644,7 @@ namespace Deck.UI
             }
             else Check(false, "Échap ouvre le menu");
             yield return LotO(me);
+            yield return LotConseil(me);
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);
@@ -998,6 +999,157 @@ namespace Deck.UI
             if (death) Check(true, "un ange tombe : sa planche de mort à l'encre, en cours d'animation");
             Debug.Log("[CLIC] lot P : assaut vrai " + realAssault + ", mort " + death + ", ombre " + shadowShot + ", procès-verbal à colonnes " + pvCols);
             _c.fullGame = full;
+        }
+
+        /// <summary>
+        /// Lot R : le Conseil d'après gardien (Docs/CONSEIL.md). Les robots sont coupés pendant le Conseil : les autres sièges votent
+        /// par le test (ils m'élisent Chef, pour essayer la Réquisition), moi à la souris. Un écran et une capture par étape.
+        /// </summary>
+        private IEnumerator LotConseil(int me)
+        {
+            var cat = Deck.Rules.Arcana.ArcanaContent.Build();
+            var artMissing = cat.Atouts.Where(id => Resources.Load<Texture2D>("CardArt/" + id) == null).ToList();
+            Check(cat.Atouts.Count > 0 && artMissing.Count == 0, "les " + cat.Atouts.Count + " Atouts ont leur image" + (artMissing.Count > 0 ? " (manquent : " + string.Join(", ", artMissing) + ")" : ""));
+            bool full = _c.fullGame, bots = _c.botsForOtherSeats, was = ArcanaAuthority.CouncilScreens;
+            _c.fullGame = false;
+            ArcanaAuthority.CouncilScreens = true;
+            System.Func<PlayerView, int, bool> at = (v, st) => v.hasFlow && !v.over && v.flow.phase == 9 && v.flow.council.stage == st;
+            System.Func<int, int, PlayerIntent> vote = (p, a) => PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.Council, a);
+            bool met = false;
+            var seeds = new Queue<int>(new[] { 3, 5, 11, 13, 21, 29, 34, 42 });
+            while (seeds.Count > 0 && !met)
+            {
+                int seed = seeds.Dequeue();
+                _c.botsForOtherSeats = bots;
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                if (!_c.AdvanceUntil(me, v => at(v, 0))) { Debug.Log("[CLIC] lot R : pas de Conseil avec la graine " + seed); continue; }
+                met = true;
+                Debug.Log("[CLIC] lot R : le Conseil, partie courte, graine " + seed);
+                _c.botsForOtherSeats = false;
+                var others = _c.Authority.Players.Where(p => p != me).ToList();
+
+                // 0. le Bilan
+                yield return new WaitForSecondsRealtime(1.0f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                Check(Screen.DebugCouncilScreen == "conseil:0", "le Conseil s'ouvre sur le Bilan");
+                Check(View(me).flow.council.rows.Count == View(me).flow.playerCount && View(me).flow.council.titles.Count == 3, "le Bilan : une ligne par joueur, trois titres");
+                yield return Shot("../conseil/unity_bilan.png");
+                if (Screen.DebugCouncilSpots.TryGetValue("vu", out Vector2 vu)) { yield return Click(vu); yield return new WaitForSecondsRealtime(0.4f); }
+                Check(View(me).flow.council.myVote != -2 || !at(View(me), 0), "« vu » : j'ai lu le Bilan");
+                foreach (int p in others) _c.Authority.Submit(vote(p, 0));
+                _c.SelectSeat(me);
+
+                // 1. le Chef : les autres m'élisent (sauf si je suis le Tire-au-flanc, qu'on ne peut pas élire)
+                yield return new WaitForSecondsRealtime(0.6f);
+                Check(at(View(me), 1) && Screen.DebugCouncilScreen == "conseil:1", "étape 2 : l'élection du Chef");
+                var keys = Screen.DebugVoteCards.Keys.ToList();
+                Check(keys.Count > 0 && !Screen.DebugVoteCards.ContainsKey(me), "le Chef : je vote pour un autre, jamais pour moi");
+                foreach (int p in others)
+                {
+                    var mine = View(p).flow.council.candidates.FirstOrDefault(o => o.index == me && o.allowed);
+                    var any = View(p).flow.council.candidates.FirstOrDefault(o => o.index >= 0 && o.allowed);
+                    if (mine != null || any != null) _c.Authority.Submit(vote(p, mine != null ? me : any.index));
+                }
+                _c.SelectSeat(me);
+                yield return new WaitForSecondsRealtime(0.5f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                yield return Shot("../conseil/unity_chef.png");
+                if (keys.Count > 0) { yield return Click(Screen.DebugVoteCards[keys[0]]); yield return new WaitForSecondsRealtime(0.5f); }
+                Check(!at(View(me), 1) && View(me).flow.chief >= 0, "mon vote posé : un Chef est élu");
+
+                // 2. les Atouts : un vote par carte
+                int rounds = 0;
+                while (at(View(me), 2) && rounds++ < 4)
+                {
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    int cur = View(me).flow.council.atoutIndex;
+                    if (rounds == 1)
+                    {
+                        Check(Screen.DebugCouncilScreen == "conseil:2", "étape 3 : un Atout sur la table");
+                        Check(View(me).flow.council.atouts.Count > 0 && View(me).flow.council.atouts.All(a => a.atout && a.classId == "atout"), "les Atouts portent leur cadre à quatre couleurs");
+                    }
+                    foreach (int p in others)
+                    {
+                        var any = View(p).flow.council.candidates.FirstOrDefault(o => o.index >= 0 && o.allowed);
+                        if (any != null) _c.Authority.Submit(vote(p, any.index));
+                    }
+                    _c.SelectSeat(me);
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                    if (rounds == 1) yield return Shot("../conseil/unity_atout.png");
+                    var k2 = Screen.DebugVoteCards.Keys.ToList();
+                    if (k2.Count == 0) { Check(false, "Atouts : une carte à cliquer pour voter"); break; }
+                    yield return Click(Screen.DebugVoteCards[k2[0]]);
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    Check(!(at(View(me), 2) && View(me).flow.council.atoutIndex == cur), "mon vote posé : l'Atout est donné");
+                }
+
+                // 3. la Réquisition : les decks ouverts ; si je suis le Chef, je prends une carte et je la donne
+                if (at(View(me), 3))
+                {
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                    Check(Screen.DebugCouncilScreen == "conseil:3" && View(me).flow.council.decks.Count == View(me).flow.playerCount, "étape 4 : la Réquisition, tous les decks ouverts");
+                    if (View(me).flow.council.iAct)
+                    {
+                        string spot = Screen.DebugCouncilSpots.Keys.FirstOrDefault(k => k.StartsWith("carte:"));
+                        Check(spot != null, "le Chef a des cartes à prendre");
+                        if (spot != null)
+                        {
+                            yield return Click(Screen.DebugCouncilSpots[spot]);
+                            yield return new WaitForSecondsRealtime(0.5f);
+                            bool byMouse = Screen.DebugReqFrom >= 0;
+                            if (!byMouse) { string[] q = spot.Split(':'); Screen.DebugReqPick(int.Parse(q[1]), int.Parse(q[2])); yield return new WaitForSecondsRealtime(0.3f); }
+                            Check(byMouse, "clic sur une carte d'un deck : le Chef la tient");
+                            yield return Shot("../conseil/unity_requisition.png");
+                            var pour = Screen.DebugCouncilSpots.Where(kv => kv.Key.StartsWith("pour:")).Select(kv => kv.Value).ToList();
+                            Check(pour.Count > 0, "le Chef voit à qui il peut la donner");
+                            if (pour.Count > 0) { yield return Click(pour[0]); yield return new WaitForSecondsRealtime(0.5f); }
+                            Check(!at(View(me), 3), "la Réquisition est faite");
+                        }
+                    }
+                    else
+                    {
+                        yield return Shot("../conseil/unity_requisition.png");
+                        _c.AdvanceUntil(me, v => !at(v, 3));
+                    }
+                }
+                else Check(false, "la Réquisition suit les Atouts");
+
+                // 4. le Soupçon : les autres s'épinglent entre eux, je glisse ma fiche blanche
+                if (at(View(me), 4))
+                {
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    Check(Screen.DebugCouncilScreen == "conseil:4", "étape 5 : le Soupçon");
+                    foreach (int p in others) _c.Authority.Submit(vote(p, others.First(o => o != p)));
+                    _c.SelectSeat(me);
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                    yield return Shot("../conseil/unity_soupcon.png");
+                    yield return Click(Screen.DebugBlankSlot);
+                    yield return new WaitForSecondsRealtime(0.8f);
+                    Check(!(View(me).hasFlow && View(me).flow.phase == 9), "ma fiche blanche glissée : le Conseil se lève");
+                    if (others.Count >= 3) Check(View(me).flow.watched == others[0], "le plus épinglé passe sous surveillance");
+                    yield return Shot("../conseil/unity_compte_rendu.png");
+                    Screen.DebugDismissNotice();
+                }
+                else Check(false, "le Soupçon suit la Réquisition");
+
+                // au combat suivant, la main du joueur surveillé se voit
+                _c.botsForOtherSeats = bots;
+                if (View(me).flow.watched >= 0 && _c.AdvanceUntil(me, v => v.hasFlow && !v.over && v.phase == "Combat" && v.flow.combat.heroes.Any(h => h.open && h.openHand.Count > 0)))
+                {
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                    Check(Screen.DebugOpenHands > 0, "en combat, la main du joueur sous surveillance est montrée à la table");
+                    yield return Shot("../conseil/unity_main_a_decouvert.png");
+                }
+            }
+            Check(met, "une partie courte arrive jusqu'au Conseil");
+            _c.fullGame = full;
+            _c.botsForOtherSeats = bots;
+            ArcanaAuthority.CouncilScreens = was;
         }
 
         private readonly List<string> _hitsShot = new List<string>();

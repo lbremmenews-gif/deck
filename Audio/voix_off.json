@@ -7,7 +7,7 @@
   "voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
  },
  "fichier": "Unity/Assets/_Project/Resources/Audio/VoixOff/{id}.ogg",
- "total_repliques": 338,
+ "total_repliques": 342,
  "declencheurs": [
   {
    "id": "partie_debut",
@@ -2877,6 +2877,42 @@
      "id": "depositions_3",
      "texte": "Une fiche, ou rien à déclarer. Se taire est un droit. C'est aussi un indice.",
      "diction": "Une fiche, ou rien à déclarer. Se taire est un droit. C'est aussi un indice.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "conseil",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Le Conseil s'ouvre, après un gardien vaincu (bilan du chapitre, élection du Chef, Atouts, Réquisition, Soupçon).",
+   "repliques": [
+    {
+     "id": "conseil_1",
+     "texte": "Le gardien est tombé. Asseyez-vous dessus : il ne dira plus rien. Vous, si. C'est le Conseil.",
+     "diction": "Le gardien est tombé. Asseyez-vous dessus : il ne dira plus rien. Vous, si. C'est le Conseil.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "conseil_2",
+     "texte": "Un Conseil. On y compte les coups, puis on se compte entre soi. La seconde partie est la plus longue.",
+     "diction": "Un Conseil. On y compte les coups, puis on se compte entre soi. La seconde partie est la plus longue.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "conseil_3",
+     "texte": "Élisez un Chef. Il en faut un, pour savoir à qui en vouloir.",
+     "diction": "Élisez un Chef. Il en faut un, pour savoir à qui en vouloir.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "conseil_4",
+     "texte": "Des chiffres, des cartes à donner, une épingle à poser. Parlez franchement. Je note tout.",
+     "diction": "Des chiffres, des cartes à donner, une épingle à poser. Parlez franchement. Je note tout.",
      "malaise": false,
      "table_de_quatre": false
     }
