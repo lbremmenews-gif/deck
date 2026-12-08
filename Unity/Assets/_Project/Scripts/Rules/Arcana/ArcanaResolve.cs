@@ -251,7 +251,7 @@ namespace Deck.Rules.Arcana
                 {
                     hv.Hand = h.Hand.Select(c => new CardView
                     {
-                        Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), Text = ArcanaText.Describe(this, h, c),
+                        Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), Text = ArcanaText.Describe(this, h, c), ShadowText = ArcanaText.ShadowNote(this, h, c),
                         Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap), Aim = c.Def.Aim,
                         ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up,
                         MainOp = c.Def.Effects.Count > 0 ? c.Def.Effects[0].Op.ToString() : c.Def.Kind.ToString()
@@ -350,6 +350,8 @@ namespace Deck.Rules.Arcana
     {
         public string Id; public string Name; public int Cost; public string Text; public bool Playable; public Aim Aim;
         public string ClassId; public CardKind Kind; public Rarity Rarity; public string MainOp; public string Vfx; public bool Up;
+        /// Hibou en Ombre : ce que la carte fait à la place de son Armure ou de ses soins. Null sinon.
+        public string ShadowText;
     }
 
     public sealed class FoeView
@@ -380,6 +382,23 @@ namespace Deck.Rules.Arcana
                 s = s.Replace("{p}", (c.Def.PassiveValue + (c.Up && !c.Def.UpCost ? Math.Max(1, c.Def.PassiveValue / 2) : 0)).ToString());
             if (c.Mention != null) s += " [" + c.Mention.Name + " : " + c.Mention.Text + "]";
             return s;
+        }
+
+        /// Ce que la carte fait à la place de son Armure ou de ses soins parce que le Hibou est en Ombre au moment de l'effet
+        /// (« En Ombre : 7 dégâts à un ange »). Suit les changements de forme de la carte elle-même. Null si rien ne change.
+        public static string ShadowNote(ArcanaCombat k, HeroUnit h, CardInst c)
+        {
+            if (k == null || h == null) return null;
+            bool shadow = h.Shadow;
+            var parts = new List<string>();
+            foreach (Fx fx in c.Def.Effects)
+            {
+                if (fx.Op == Op.Form) { shadow = fx.Amount == 2 ? !shadow : fx.Amount == 1; continue; }
+                if (!shadow || (fx.Op != Op.Armor && fx.Op != Op.Heal)) continue;
+                bool all = fx.Sel == Sel.AllHeroes || fx.Sel == Sel.OtherHeroes || h.Has(PassiveKind.ShadowAoe);
+                parts.Add(k.ShadowAmount(k.Value(c, fx)) + " dégâts " + (all ? "à tous les anges" : "à un ange"));
+            }
+            return parts.Count == 0 ? null : "En Ombre : " + string.Join(", puis ", parts) + ".";
         }
 
         public static string Describe(ArcanaCatalog cat, ArcanaCard d, bool up = false)

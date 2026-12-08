@@ -523,6 +523,31 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void Mes_piles_se_consultent_pendant_le_combat_sans_donner_l_ordre_de_la_pioche()
+        {
+            bool seenDiscard = false, seenDraw = false;
+            ArcanaGame g = NewGame(3, FlowOptions.Short());
+            PlayOut(g, 3, x =>
+            {
+                if (x.Phase != FlowPhase.Combat || x.Combat == null || x.Combat.Over) return;
+                for (int s = 0; s < x.Run.Party.Count; s++)
+                {
+                    FlowView v = x.ViewFor(s);
+                    HeroV me = v.combat.heroes.FirstOrDefault(h => h.id == v.combat.myHero);
+                    if (me == null) continue;
+                    Assert.Equal(me.drawCount, v.combat.drawPile.Count);
+                    Assert.Equal(me.discardCount, v.combat.discardPile.Count);
+                    Assert.Equal(me.exhaustCount, v.combat.exhaustPile.Count);
+                    List<string> names = v.combat.drawPile.Select(c => c.name).ToList();
+                    Assert.Equal(names.OrderBy(n => n, StringComparer.Ordinal), names);
+                    if (v.combat.discardPile.Count > 0) seenDiscard = true;
+                    if (v.combat.drawPile.Count > 0) seenDraw = true;
+                }
+            });
+            Assert.True(seenDiscard && seenDraw);
+        }
+
+        [Fact]
         public void Une_fiole_se_tend_a_un_allie_ou_se_jette_hors_combat()
         {
             ArcanaGame g = NewGame(5, FlowOptions.Short());

@@ -1371,10 +1371,18 @@ namespace Deck.Rules.Flow
                     {
                         index = i, id = cv.Id, name = cv.Name, text = cv.Text, cost = cv.Cost, playable = cv.Playable, aim = (int)cv.Aim,
                         kind = KindName(cv.Kind), classId = Frame(d), rarity = cv.Rarity.ToString().ToLowerInvariant(), glyph = Glyph(cv.MainOp, cv.Kind),
-                        up = cv.Up, louche = d.Louche,
+                        up = cv.Up, louche = d.Louche, shadowText = cv.ShadowText ?? "",
                         ephemeral = u != null && i < u.Hand.Count && u.Hand[i].Ephemeral,
                         pick = d.Effects.Any(f => f.Op == Op.DiscardPick || f.Op == Op.ExhaustPick || f.Op == Op.CopyPick || f.Op == Op.GiveCard) ? 1 : 0
                     });
+                }
+                if (u != null)
+                {
+                    // Mes piles, à consulter à tout moment : la pioche est rangée par nom (son ordre reste caché), la défausse et l'oubli dans l'ordre d'arrivée.
+                    int n = 0;
+                    foreach (CardInst ci in u.Draw.OrderBy(x => x.Label, StringComparer.Ordinal).ThenBy(x => x.Up)) c.drawPile.Add(CardOf(ci, n++));
+                    n = 0; foreach (CardInst ci in u.Discard) c.discardPile.Add(CardOf(ci, n++));
+                    n = 0; foreach (CardInst ci in u.Exhausted) c.exhaustPile.Add(CardOf(ci, n++));
                 }
                 if (h.Possessed)
                 {

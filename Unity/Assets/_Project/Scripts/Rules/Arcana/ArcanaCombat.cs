@@ -1050,8 +1050,11 @@ namespace Deck.Rules.Arcana
         public void Emit(AEvent kind, int actor = -1, int target = -1, int amount = 0, string card = null, string vfx = null,
             string text = null, Visibility vis = Visibility.Public, int forPlayer = -1)
         {
-            Log.Add(new ArcanaEvent { Kind = kind, Actor = actor, Target = target, Amount = amount, Card = card, Vfx = vfx, Text = text, Visibility = vis, ForPlayer = forPlayer });
+            Log.Add(new ArcanaEvent { Kind = kind, Actor = actor, Target = target, Amount = amount, Card = card, Vfx = vfx, Text = Tidy(text), Visibility = vis, ForPlayer = forPlayer });
         }
+
+        /// Les noms portent leur article (« Le Rat », « Les Trônes ») : on contracte « de Le » en « du », « à Le » en « au », etc.
+        public static string Tidy(string t) => t == null ? null : t.Replace(" de Le ", " du ").Replace(" de Les ", " des ").Replace(" à Le ", " au ").Replace(" à Les ", " aux ");
 
         public static bool VisibleTo(ArcanaEvent e, int player) =>
             e.Visibility == Visibility.Public || (e.Visibility == Visibility.Private && e.ForPlayer == player);
