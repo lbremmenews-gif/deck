@@ -260,16 +260,18 @@ namespace Deck.UI
                 }
                 // Présages (Épée, Bâton, Coupe, Denier), force et faiblesse, à la place du compteur d'yeux.
                 UiKit.Clear(uw.status);
-                var states = new List<(string picto, int n, Color tint)>();
-                for (int k = 0; k < 4 && k < foe.marks.Count; k++) if (foe.marks[k] > 0) states.Add((MarkPictos[k], foe.marks[k], Color.white));
-                if (foe.force > 0) states.Add(("picto_eclair", foe.force, Color.white));
-                if (foe.weak > 0) states.Add(("picto_main", foe.weak, new Color(0.75f, 0.75f, 0.8f)));
+                var states = new List<(string picto, int n, Color tint, string word)>();
+                string[] markWords = { "entaille", "brulure", "aveu", "gage" };
+                for (int k = 0; k < 4 && k < foe.marks.Count; k++) if (foe.marks[k] > 0) states.Add((MarkPictos[k], foe.marks[k], Color.white, markWords[k]));
+                if (foe.force > 0) states.Add(("picto_eclair", foe.force, Color.white, "force"));
+                if (foe.weak > 0) states.Add(("picto_main", foe.weak, new Color(0.75f, 0.75f, 0.8f), "affaibli"));
                 float sx = -(states.Count - 1) * 22f;
                 foreach (var s in states)
                 {
                     Image im = Img(uw.status, s.picto, "État " + s.picto);
                     im.color = s.tint;
                     Local(im.rectTransform, sx, 0, 34, 34);
+                    TipOnWord(im.rectTransform, s.word);
                     TextMeshProUGUI t = Txt(im.transform, s.n.ToString(), 16, UiKit.Ink, true);
                     Local(t.rectTransform, 14, 10, 24, 20);
                     t.outlineWidth = 0.25f; t.outlineColor = UiKit.Cream;
