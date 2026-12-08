@@ -399,7 +399,11 @@ namespace Deck.Sim
             sb.Append(",\"rewardOffers\":" + b.RewardOffers + ",\"loucheOfferPercent\":" + b.LoucheOfferPercent + ",\"accordOfferPercent\":" + b.AccordOfferPercent + ",\"healAfterFightPercent\":" + b.HealAfterFightPercent + ",\"hotelHealPercent\":" + b.HotelHealPercent
                 + ",\"foeHp\":" + b.FoeHpPercent + ",\"foeDamage\":" + b.FoeDamagePercent + ",\"swordDamage\":" + b.SwordDamage + ",\"candleSlots\":" + b.CandleSlots + ",\"redCandle\":" + b.RedCandle
                 + ",\"whiteCandle\":" + b.WhiteCandle + ",\"whiteCandleHeal\":" + b.WhiteCandleHeal + ",\"blackStart\":" + b.BlackCandleStart + ",\"blackGrow\":" + b.BlackCandleGrow + ",\"blowFactor\":" + b.BlowFactor
-                + ",\"dimeScaleCap\":" + b.DimeScaleCap + ",\"rarityPity\":" + b.RarityPity + ",\"rarityNormal\":[" + string.Join(",", b.RarityNormal) + "],\"rarityElite\":[" + string.Join(",", b.RarityElite) + "],\"rarityBoss\":[" + string.Join(",", b.RarityBoss) + "]},");
+                + ",\"dimeScaleCap\":" + b.DimeScaleCap + ",\"rarityPity\":" + b.RarityPity + ",\"rarityNormal\":[" + string.Join(",", b.RarityNormal) + "],\"rarityElite\":[" + string.Join(",", b.RarityElite) + "],\"rarityBoss\":[" + string.Join(",", b.RarityBoss) + "]"
+                + ",\"shadowPercent\":" + b.ShadowPercent + ",\"dawnArmorPerCard\":" + b.DawnArmorPerCard + ",\"fioleSlots\":" + b.FioleSlots + ",\"fioleDropPercent\":" + b.FioleDropPercent
+                + ",\"fioleDropStep\":" + b.FioleDropStep + ",\"fioleDropMin\":" + b.FioleDropMin + ",\"fioleDropMax\":" + b.FioleDropMax + ",\"loucheFioleWeight\":" + b.LoucheFioleWeight
+                + ",\"wagerHp\":" + b.WagerHpPercent + ",\"wagerDamage\":" + b.WagerDamagePercent + ",\"spoilCost\":" + b.SpoilCost + ",\"loucheRelicPercent\":" + b.LoucheRelicPercent
+                + ",\"insigneOffers\":" + b.InsigneOffers + ",\"finalRelicHp\":" + b.FinalRelicHpPercent + "},");
             sb.Append("\"final\":{\"hp\":" + b.FinalHp + ",\"hpByHeroes\":[" + string.Join(",", b.FinalHpByHeroes) + "],\"energy\":" + b.BossEnergy + ",\"hand\":" + b.BossHand + ",\"hidden\":" + b.BossHiddenPerTurn
                 + ",\"reignHp\":" + b.ReignHpPercent + ",\"reignMax\":" + b.ReignMax + ",\"unspentHp\":" + b.UnspentDimeHpPercent + ",\"covenantForce\":" + b.CovenantForce + ",\"covenantCard\":" + Q(b.CovenantCard)
                 + ",\"throneBelow\":" + b.ThroneBelowPercent + ",\"throneCard\":" + Q(b.ThroneCard) + ",\"throneCards\":" + b.ThroneCards + ",\"sealFlesh\":" + b.SealFleshPercent + ",\"sealWrath\":" + b.SealWrathForce
@@ -435,13 +439,19 @@ namespace Deck.Sim
             sb.Append("\"neutral\":[" + string.Join(",", cat.Neutral.Select(Q)) + "],");
             sb.Append("\"foes\":{" + string.Join(",", cat.Foes.Values.Select(f =>
                 Q(f.Id) + ":{\"id\":" + Q(f.Id) + ",\"name\":" + Q(f.Name) + ",\"text\":" + Q(f.Text) + ",\"hp\":" + f.Hp + ",\"hidden\":" + J(f.HiddenIntent) + ",\"unstoppable\":" + J(f.Unstoppable)
-                + ",\"enrage\":" + f.EnrageBelowPercent + ",\"pattern\":" + Moves(f.Pattern) + ",\"enragePattern\":" + Moves(f.EnragePattern) + "}")) + "},");
+                + ",\"enrage\":" + f.EnrageBelowPercent + ",\"pattern\":" + Moves(f.Pattern) + ",\"enragePattern\":" + Moves(f.EnragePattern)
+                + ",\"trait\":" + Q(f.Trait.ToString()) + ",\"traitValue\":" + f.TraitValue + ",\"ruleName\":" + Q(f.RuleName ?? "") + ",\"rule\":" + Q(f.Rule ?? "")
+                + ",\"summonPct\":" + f.SummonEveryPercent + ",\"summonId\":" + Q(f.SummonId ?? "") + ",\"summonCount\":" + f.SummonCount + ",\"summonOnce\":" + J(f.SummonOnce) + "}")) + "},");
+            sb.Append("\"events\":{" + string.Join(",", cat.Events.Values.Select(e =>
+                Q(e.Id) + ":{\"id\":" + Q(e.Id) + ",\"name\":" + Q(e.Name) + ",\"text\":" + Q(e.Text) + ",\"rules\":" + Q(e.Rules ?? "") + ",\"mode\":" + Q(e.Mode.ToString())
+                + ",\"mishap\":" + e.MishapPercent + ",\"spoiled\":" + (e.Spoiled == null ? "null" : Opt(e.Spoiled)) + ",\"options\":[" + string.Join(",", e.Options.Select(Opt)) + "],\"tiers\":[" + string.Join(",", e.Tiers.Select(Opt)) + "]}")) + "},");
             sb.Append("\"encounters\":{" + string.Join(",", cat.Encounters.Values.Select(e =>
                 Q(e.Id) + ":{\"id\":" + Q(e.Id) + ",\"name\":" + Q(e.Name) + ",\"elite\":" + J(e.Elite) + ",\"boss\":" + J(e.Boss) + ",\"chapter\":" + e.Chapter + ",\"hpPct\":" + e.HpPercent + ",\"dmgPct\":" + e.DamagePercent + ",\"foes\":[" + string.Join(",", e.Foes.Select(Q)) + "]}")) + "}}");
             return sb.ToString();
         }
 
         private static string J(bool b) => b ? "true" : "false";
+        private static string Opt(VoteOption o) => "{\"label\":" + Q(o.Label) + ",\"text\":" + Q(o.Text) + ",\"result\":" + Q(o.Result ?? "") + "}";
         private static string Moves(List<Move> l) => "[" + string.Join(",", l.Select(m => "{\"op\":" + Q(m.Op.ToString()) + ",\"n\":" + m.Amount + ",\"hits\":" + m.Hits + "}")) + "]";
     }
 }

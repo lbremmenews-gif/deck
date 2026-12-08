@@ -334,14 +334,17 @@ namespace Deck.Rules.Tests
         public void Le_Guichet_nomme_deux_fois_on_est_maudit_et_la_Dime_bouge()
         {
             ArcanaRun run = Run(1);
-            run.DimeGauge = 3;
+            run.DimeGauge = 3; run.Dime = 3;
             VoteEvent ev = Cat.Events["guichet"];
             EventOutcome o = run.ResolveNaming(ev, new Dictionary<int, int> { { 0, 1 }, { 1, 2 }, { 2, 1 }, { 3, -1 } });
             Assert.Equal(new[] { 1 }, o.Named);
-            Assert.Equal(2, run.DimeGauge);
+            // La jauge publique ne bouge pas (elle dévoilerait le possédé) : seule sa bourse secrète bouge.
+            Assert.Equal(3, run.DimeGauge);
+            Assert.Equal(2, run.Dime);
             Assert.Contains(run.Party[1].Deck, c => c.Def.Id == "stigmate");
             EventOutcome o2 = run.ResolveNaming(ev, new Dictionary<int, int> { { 0, 3 }, { 1, 3 }, { 2, -1 }, { 3, -1 } });
             Assert.Equal(3, run.DimeGauge);
+            Assert.Equal(3, run.Dime);
             Assert.Equal(new[] { 3 }, o2.Named);
         }
 

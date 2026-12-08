@@ -560,9 +560,9 @@ namespace Deck.Rules.Arcana
             c.Add(new VoteEvent { Id = "guichet", Name = "Le Guichet", Mode = VoteMode.Secret, Naming = true, NamingThreshold = 2, Vocal = true, DiscussSeconds = 30,
                 Text = "Un guichet au milieu du chemin. Derrière la vitre, personne. Sur la tablette, un formulaire de dénonciation et un crayon au bout d'une ficelle.",
                 Rules = "Chacun écrit en secret le nom du joueur qu'il croit possédé, ou coche « personne ». Un joueur dénoncé 2 fois ou plus reçoit une Malédiction dans son deck. "
-                    + "S'il était vraiment possédé, la Dîme baisse de 1 (bon pour la table). S'il était innocent, la Dîme monte de 1 (bon pour Melchisédech). "
-                    + "On ne voit jamais qui a écrit quoi, seulement combien de fois chacun a été dénoncé.",
-                Why = "Une répétition du tribunal, avec un vrai prix : dénoncé deux fois, on est maudit, et la Dîme bouge selon qu'on a visé juste." });
+                    + "S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisédech). "
+                    + "Le guichet ne dit jamais si vous avez visé juste, ni qui a écrit quoi : vous voyez seulement combien de fois chacun a été dénoncé.",
+                Why = "Dénoncer a un vrai prix : dénoncé deux fois, on est maudit, et la bourse du possédé bouge selon qu'on a visé juste. Rien de public ne confirme le soupçon : le guichet ne démasque personne." });
             c.Add(new VoteEvent { Id = "marteau", Name = "Le Marteau", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45,
                 Text = "Un marteau de juge posé sur une souche, trop lourd pour une seule patte. Celui qui le soulève devra frapper quelqu'un.",
                 Why = "La table confie un pouvoir à un joueur, qui punit celui qu'il soupçonne. Si elle le confie au possédé, il frappe un innocent.",
