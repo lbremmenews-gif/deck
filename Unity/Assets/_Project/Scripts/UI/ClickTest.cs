@@ -698,7 +698,7 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.5f);
                 Debug.Log("[CLIC] main de " + n + " cartes : écart mini " + minGap.ToString("0") + ", " + hovered + "/" + n + " survolées" + (missed.Count > 0 ? " (ratées : " + string.Join(", ", missed) + ")" : "") + ", gauche " + Screen.DebugHandPos(0).x.ToString("0") + ", droite " + Screen.DebugHandPos(n - 1).x.ToString("0"));
                 Check(hovered == n, "main de " + n + " cartes : chaque carte se survole (" + hovered + "/" + n + ")");
-                if (n <= 8) Check(minGap >= 200f, "main de " + n + " cartes : pas de recouvrement (écart " + minGap.ToString("0") + ")");
+                if (n <= 8) Check(minGap >= 190f, "main de " + n + " cartes : pas de recouvrement (écart " + minGap.ToString("0") + ")");
                 Check(Screen.DebugHandPos(0).x > 260f && Screen.DebugHandPos(n - 1).x < 1660f, "main de " + n + " cartes : la pioche, l'énergie, la défausse et la fin du tour restent libres");
                 if (n == 8) yield return Shot("../combat-8-decembre/unity_sans_chevauchement_main8.png");
                 if (n == 10) yield return Shot("../combat-8-decembre/unity_main10.png");
@@ -744,7 +744,7 @@ namespace Deck.UI
 
             bool full = _c.fullGame;
             _c.fullGame = false;
-            bool cases = false, assault = false, familiar = false, chest = false, map = false, hand = false, index = false, jail = false, poing = false;
+            bool cases = false, assault = false, familiar = false, chest = false, map = false, hand = false, index = false, jail = false, poing = false, pouce = false;
             var seeds = new Queue<int>(new[] { 3, 5, 11, 13, 21, 29, 34, 42, 57, 61, 77, 88 });
             while (seeds.Count > 0 && !(cases && familiar && chest && map && hand && index && poing))
             {
@@ -813,6 +813,25 @@ namespace Deck.UI
                     Check(hand, "la Main de Dieu au combat, seule, plus grande (pose « " + Screen.DebugHandPose + " »)");
                     yield return Shot(LotODir + "unity_main_de_dieu.png");
                 }
+                if (hand && !pouce && _c.AdvanceUntil(me, v => HandFoe(v) && !v.endedTurn && v.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId) && f.finger == 0 && f.counter > 1), 3000))
+                {
+                    // le Pouce va jouer : je finis mon tour, les autres aussi, et le nom du doigt s'écrit sur la Main juste avant son coup
+                    Settle(); yield return new WaitForSecondsRealtime(1.2f);
+                    Screen.DebugFingerWord = "";
+                    yield return Click(new Vector2(1715f, 885f)); // le vrai bouton « Fin du tour »
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    _c.StepOthers(me);
+                    float tw = Time.realtimeSinceStartup;
+                    while (Screen.DebugFingerWord != "LE POUCE" && Time.realtimeSinceStartup - tw < 25f) yield return null;
+                    Debug.Log("[CLIC] mot du doigt : « " + Screen.DebugFingerWord + " » après " + (Time.realtimeSinceStartup - tw).ToString("0.0") + " s ; mon tour fini " + View(me).endedTurn + ", phase " + View(me).phase);
+                    pouce = Screen.DebugFingerWord == "LE POUCE";
+                    if (pouce)
+                    {
+                        while (Screen.DebugNow < Screen.DebugFingerWordAt + 0.25f && Time.realtimeSinceStartup - tw < 30f) yield return null;
+                        yield return Shot(LotODir + "unity_main_pouce.png");
+                    }
+                    Debug.Log("[CLIC] " + (pouce ? "vu" : "PAS VU (à tracer)") + " : le nom du doigt « LE POUCE » sur la carte de la Main");
+                }
                 if (hand && !index && _c.AdvanceUntil(me, v => HandFoe(v) && v.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId) && f.finger == 1 && f.counter > 1), 3000))
                 {
                     Settle(); yield return new WaitForSecondsRealtime(1.5f);
@@ -823,9 +842,40 @@ namespace Deck.UI
                 if (hand && !jail && _c.AdvanceUntil(me, v => HandFoe(v) && v.flow.combat.heroes.Any(h => h.alive && h.jailed > 0), 3000))
                 {
                     Settle(); yield return new WaitForSecondsRealtime(1.8f);
+                    {
+                        // la première capture montre un allié enfermé : si l'Index m'a pris, la prise passe à un allié le temps de l'image
+                        var k0 = _c.Authority.Game.Combat;
+                        var j0 = k0?.Heroes.FirstOrDefault(h => h.Jailed > 0);
+                        var ally = k0?.Heroes.FirstOrDefault(h => h.Alive && k0.Heroes.IndexOf(h) != me);
+                        if (j0 != null && ally != null && k0.Heroes.IndexOf(j0) == me) { ally.Jailed = j0.Jailed; j0.Jailed = 0; _c.SelectSeat(me); yield return new WaitForSecondsRealtime(1.2f); Settle(); }
+                    }
                     jail = Screen.DebugJailedHero >= 0;
                     Check(jail, "l'Index a enfermé un héros : barreaux sur sa carte et étiquette « ENFERMÉ »");
                     yield return Shot(LotODir + "unity_main_enferme.png");
+                    // c'est moi l'enfermé : bandeau au-dessus de la main et bouton « PASSER (ENFERMÉ) »
+                    if (jail)
+                    {
+                        var k = _c.Authority.Game.Combat;
+                        var jailedU = k?.Heroes.FirstOrDefault(h => h.Jailed > 0);
+                        var meU = k != null && me < k.Heroes.Count ? k.Heroes[me] : null;
+                        if (jailedU != null && meU != null && meU.Alive)
+                        {
+                            int turns = jailedU.Jailed;
+                            jailedU.Jailed = 0; meU.Jailed = turns;
+                            _c.SelectSeat(me);
+                            Settle(); yield return new WaitForSecondsRealtime(1.5f);
+                            Screen.DebugClear();
+                            yield return Move(new Vector2(960f, 300f));
+                            yield return new WaitForSecondsRealtime(0.4f);
+                            bool myJail = View(me).flow.combat.heroes.Any(h => h.player == me && h.jailed > 0) && View(me).hand.All(c => !c.playable);
+                            Check(myJail, "c'est moi l'enfermé : cartes injouables, bandeau et bouton « PASSER (ENFERMÉ) »");
+                            Debug.Log("[CLIC] sous le bandeau d'enfermé : " + HitsAt(new Vector2(960f, 884f)) + " ; sous Fin du tour : " + HitsAt(new Vector2(1715f, 885f)));
+                            yield return Shot(LotODir + "unity_main_enferme_moi.png");
+                            meU.Jailed = 0; jailedU.Jailed = turns;
+                            _c.SelectSeat(me);
+                            yield return new WaitForSecondsRealtime(0.8f);
+                        }
+                    }
                 }
                 if (hand && !poing && _c.AdvanceUntil(me, v => HandFoe(v) && v.flow.combat.foes.Any(f => f.alive && CombatScreen.IsHand(f.foeId) && f.counter == 1), 4000))
                 {

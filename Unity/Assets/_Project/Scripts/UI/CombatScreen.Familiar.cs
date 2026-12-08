@@ -123,7 +123,7 @@ namespace Deck.UI
             Vector2 c = uw != null && uw.root != null ? new Vector2(uw.root.anchoredPosition.x, -uw.root.anchoredPosition.y) : new Vector2(-fw.root.anchoredPosition.x, 0f);
             float hh = uw != null ? uw.h : fw.size * 2.15f, ww = uw != null ? uw.w : fw.size;
             // le familier d'un allié reste devant sa propre carte (il ne mord plus sur la carte voisine) ; le mien, en bout de rang, déborde côté anges
-            float side = uw != null && !uw.mine ? 0.46f : 0.22f;
+            float side = uw != null && !uw.mine ? 0.30f : 0.22f; // au coin de sa carte, sur le jour entre deux cartes : il cache moins le nom
             float x = c.x + ww * 0.5f - fw.size * side, y = c.y + hh * 0.5f + (uw != null && !uw.mine ? 16f : 0f) - fw.size * (452f / 512f - 0.5f);
             float sx = 1f, sy = 1f, rot = 0f, alpha = 1f, dx = 0f, dy = 0f;
             float th = now - fw.hopAt;

@@ -25,6 +25,7 @@ namespace Deck.UI
         public int DebugShownHero = -1;
         public int DebugJailedHero = -1;
         public string DebugFingerWord = "";
+        public float DebugFingerWordAt;
 
         public static bool IsHand(string foeId) => (foeId ?? "").ToLowerInvariant() == "main_dieu";
 
@@ -105,7 +106,7 @@ namespace Deck.UI
         /// <summary>Écrit un mot sur la carte de la Main (le doigt qui joue, « COUP ANNULÉ »).</summary>
         private void HandWord(string word, Color color, float at)
         {
-            DebugFingerWord = word;
+            DebugFingerWord = word; DebugFingerWordAt = at;
             foreach (int id in _handPose.Keys.ToList())
                 if (_unitsById.TryGetValue(id, out UnitW u) && u.monster) Pop(id, word, color, null, at, false);
         }
