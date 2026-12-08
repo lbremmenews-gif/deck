@@ -84,9 +84,11 @@ namespace Deck.Rules.Tests
                     var k = new ArcanaCombat(cat, rng);
                     foreach (string c in Four) k.AddHero(HeroLoadout.Starter(cat, c));
                     k.Start(e.Id);
+                    // Des jeux de départ nus contre un combat de fin de partie : c'est long (les anges frappent moins fort
+                    // depuis que la vie ne revient plus), mais ça doit finir.
                     int guard = 0;
-                    while (!k.Over && guard++ < 80) ArcanaBot.PlayRound(k, _ => BotStyle.Coordonne, rng);
-                    Assert.True(k.Over, e.Id + " ne finit pas");
+                    while (!k.Over && guard++ < 400) ArcanaBot.PlayRound(k, _ => BotStyle.Coordonne, rng);
+                    Assert.True(k.Over, e.Id + " ne finit pas (graine " + seed + ", tour " + k.Round + ")");
                 }
         }
 

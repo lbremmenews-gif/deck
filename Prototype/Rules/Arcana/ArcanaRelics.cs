@@ -16,7 +16,7 @@ namespace Deck.Rules.Arcana
         /// Quand un ange tombe (avant le 8 décembre au soir : quand la table déclenchait un Assaut général).
         ArcaneArmorAll, ArcaneEnergyAll,
         /// Hors combat.
-        MaxHp, HealAfter, Gold, GoldAllies, ExtraOffer,
+        MaxHp, HealAfter, HotelHeal, Gold, GoldAllies, ExtraOffer,
         /// Pour le possédé seulement : Voix en plus par combat.
         Voices,
         /// Un pouvoir permanent du jeu (PassiveKind), actif dès le début de chaque combat.
@@ -90,8 +90,8 @@ namespace Deck.Rules.Arcana
                 "Un petit doigt dressé sous une cloche de verre ; il pointe toujours vers la sortie.", E(RelicKind.StartDraw, 2));
             Add(c, "plume_tombee", "La Plume Tombée", All, false, 8, "Au premier tour de chaque combat : +1 énergie.",
                 "Une plume blanche, longue comme un bras, pliée en quatre dans une poche.", E(RelicKind.StartEnergy, 1));
-            Add(c, "fiole_larmes", "La Fiole de Larmes", All, false, 6, "Après chaque combat gagné : récupère 6 PV de plus.",
-                "Une fiole bouchée à la cire ; dedans, une seule larme, énorme.", E(RelicKind.HealAfter, 6));
+            Add(c, "fiole_larmes", "La Fiole de Larmes", All, false, 6, "Au Carole Hotel : récupère 12 PV de plus.",
+                "Une fiole bouchée à la cire ; dedans, une seule larme, énorme.", E(RelicKind.HotelHeal, 12));
             Add(c, "rotule", "La Rotule du Portier", All, false, 5, "+8 PV max.",
                 "Une rotule polie comme une boule d'escalier, avec une étiquette de consigne.", E(RelicKind.MaxHp, 8));
             Add(c, "ongle_incarne", "L'Ongle Incarné", All, false, 7, "Au début de chaque combat : pose 1 de ta Marque sur chaque ennemi.",
@@ -116,8 +116,8 @@ namespace Deck.Rules.Arcana
                 "Un tibia dans une châsse dorée ; la plaque du nom a été grattée.", E(RelicKind.StartForce, 2));
             Add(c, "aureole_cabossee", "L'Auréole Cabossée", All, true, 9, "À chaque combat, la première carte que tu joues est jouée deux fois.",
                 "Une auréole tordue, redressée à la main, qui ne tient plus qu'avec du fil de fer.", E(RelicKind.StartEcho, 1));
-            Add(c, "coeur_en_bocal", "Le Cœur en Bocal", All, true, 8, "+15 PV max. Après chaque combat gagné : récupère 4 PV de plus.",
-                "Un bocal à cornichons ; dedans un cœur bat lentement, étiquette « ne pas secouer ».", E(RelicKind.MaxHp, 15), E(RelicKind.HealAfter, 4));
+            Add(c, "coeur_en_bocal", "Le Cœur en Bocal", All, true, 8, "+20 PV max.",
+                "Un bocal à cornichons ; dedans un cœur bat lentement, étiquette « ne pas secouer ».", E(RelicKind.MaxHp, 20));
             Add(c, "langue_de_feu", "La Langue de Feu", All, true, 9, "Quand un ange tombe : chaque héros gagne 1 énergie.",
                 "Une petite flamme qui flotte au-dessus d'un bougeoir vide et tire la langue.", E(RelicKind.ArcaneEnergyAll, 1));
 

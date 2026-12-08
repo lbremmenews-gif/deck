@@ -499,6 +499,53 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Un_soin_de_carte_ne_referme_que_les_blessures_de_ce_combat()
+        {
+            ArcanaRun run = Run(4);
+            int hibou = run.Party.FindIndex(l => l.ClassId == ArcanaContent.Hibou);
+            int ally = (hibou + 1) % 4;
+            run.Party[ally].Hp = 30;
+            ArcanaCombat k = run.StartCombat("marge");
+            HeroUnit h = k.Heroes[hibou], t = k.Heroes[ally];
+            Assert.Equal(30, t.StartHp);
+            Assert.Equal(30, k.ViewFor(0).Heroes[ally].StartHp);
+            h.Energy = 9;
+            // Entré à 30 PV : l'Onction (6 PV) ne lui rend rien.
+            h.Hand.Add(new CardInst { Def = run.Catalog.Cards["onction"] });
+            k.Play(h.Id, h.Hand.Count - 1, t.Id);
+            Assert.Equal(30, t.Hp);
+            // Blessé de 10 pendant le combat : l'Onction lui rend 6, une seconde seulement les 4 qui manquent.
+            t.Hp = 20;
+            h.Hand.Add(new CardInst { Def = run.Catalog.Cards["onction"] });
+            k.Play(h.Id, h.Hand.Count - 1, t.Id);
+            Assert.Equal(26, t.Hp);
+            h.Hand.Add(new CardInst { Def = run.Catalog.Cards["onction"] });
+            k.Play(h.Id, h.Hand.Count - 1, t.Id);
+            Assert.Equal(30, t.Hp);
+        }
+
+        [Fact]
+        public void Une_fiole_et_le_Carole_Hotel_soignent_pour_de_bon()
+        {
+            ArcanaRun run = Run(4);
+            run.Party[1].Hp = 30;
+            run.AddFiole(1, "eau_benite");
+            ArcanaCombat k = run.StartCombat("marge");
+            Assert.True(k.UseFiole(1, 0, 1));
+            Assert.Equal(44, k.Heroes[1].Hp);
+            // Hors combat : le Carole Hotel rend 30 % des PV max, et la Fiole de Larmes 12 de plus.
+            run.Party[2].Hp = 10;
+            int max = run.MaxHpOf(2);
+            run.Rest(2);
+            Assert.Equal(10 + max * 30 / 100, run.Party[2].Hp);
+            run.Party[3].Hp = 10;
+            run.GiveRelic(3, "fiole_larmes");
+            int max3 = run.MaxHpOf(3);
+            run.Rest(3);
+            Assert.Equal(10 + max3 * 30 / 100 + 12, run.Party[3].Hp);
+        }
+
+        [Fact]
         public void Passe_Passe_ne_se_joue_pas_sans_carte_a_glisser()
         {
             ArcanaRun run = Run(4);

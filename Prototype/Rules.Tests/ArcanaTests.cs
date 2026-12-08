@@ -134,7 +134,9 @@ namespace Deck.Rules.Tests
             Assert.True(k.Won);
             run.AfterCombat(k);
             int heal = Cat.Balance.HealAfterFightPercent;
-            Assert.Equal(20 + k.Heroes[0].MaxHp * heal / 100 + 6, run.Party[0].Hp);
+            // La vie est rare : plus de soin après un combat, sauf le « Sang Épais » du Crapaud (4 PV).
+            Assert.Equal(0, heal);
+            Assert.Equal(20 + 4, run.Party[0].Hp);
             Assert.Equal(20 + k.Heroes[1].MaxHp * heal / 100, run.Party[1].Hp);
         }
 
