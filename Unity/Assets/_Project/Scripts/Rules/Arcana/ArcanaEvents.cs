@@ -22,7 +22,14 @@ namespace Deck.Rules.Arcana
         /// un écran de souvenirs pour chacun au niveau Amount (EventOutcome.CardTier : 1 élite, 2 boss).
         Chest, InsigneOne, CardsAll,
         /// « Le Pari » : le prochain combat est plus dur, et paie mieux s'il est gagné (ArcanaRun.Wager).
-        Wager
+        Wager,
+        /// L'enquête contre la puissance. Clue : la table reçoit Amount piste(s) vraie(s), lue(s) par tous (EventOutcome.PublicClues).
+        /// ClueOne : le désigné (ou, dans un choix personnel, celui qui a pris cette option) reçoit une piste pour lui seul (EventOutcome.ClueFor).
+        /// CardsOne : il choisit un souvenir de niveau Amount (EventOutcome.CardsFor, CardTier). TrimOthers : chacun des autres retire
+        /// une carte de base de son deck et améliore Amount carte(s).
+        Clue, ClueOne, CardsOne, TrimOthers,
+        /// « L'Enlèvement » : le désigné revient avec un membre robot (HeroLoadout.RobotLimb), des cartes OVNI et un Membre fantôme.
+        Abduct
     }
 
     public sealed class EvFx
@@ -88,6 +95,9 @@ namespace Deck.Rules.Arcana
         public List<VoteOption> Tiers = new List<VoteOption>();
         /// Ce que gagne, pour lui seul, celui qui garde.
         public int KeepGold;
+        /// Choix personnel : chacun choisit pour lui seul, en secret, et reçoit les effets de SON option.
+        /// La table lit seulement combien ont pris chaque option, jamais qui.
+        public bool Personal;
         /// À proposer juste avant un combat (Le Pari).
         public bool BeforeCombat;
         /// Pourquoi ce mode de vote (note de conception, pas affichée).
@@ -123,6 +133,18 @@ namespace Deck.Rules.Arcana
         public int SpoiledBy = -1;
         /// « L'Offrande » : combien ont gardé (public), sans dire qui.
         public int Kept;
+        /// L'enquête : nombre de pistes vraies que toute la table lit. Le déroulé (fil des indices) les écrit.
+        public int PublicClues;
+        /// L'enquête : les joueurs qui reçoivent chacun une piste vraie, pour eux seuls. PRIVÉ quand l'événement est un choix personnel.
+        public List<int> ClueFor = new List<int>();
+        /// Les joueurs qui choisissent un souvenir de niveau CardTier (ArcanaRun.Offers(joueur, CardTier)). PRIVÉ quand l'événement est un choix personnel.
+        public List<int> CardsFor = new List<int>();
+        /// Choix personnel : combien ont pris chaque option (public).
+        public int[] Counts;
+        /// « L'Enlèvement » : le joueur enlevé (-1 : personne), le membre remplacé et les cartes OVNI qu'il rapporte.
+        public int Abducted = -1;
+        public int RobotLimb = -1;
+        public List<string> Ovni = new List<string>();
     }
 
     public sealed partial class ArcanaRun
@@ -166,6 +188,22 @@ namespace Deck.Rules.Arcana
                     if (betray) { Dime -= Catalog.Balance.SpoilCost; o.SpoiledBy = Possessed; }
                     if (betray || Rng.Next(100) < ev.MishapPercent) { opt = ev.Spoiled; o.Spoiled = true; }
                 }
+            }
+            else if (ev.Personal)
+            {
+                // Chacun pour soi, en secret : la table ne lit que le compte.
+                o.Counts = new int[ev.Options.Count];
+                o.Winner = -1;
+                for (int i = 0; i < Party.Count; i++)
+                {
+                    int b = Math.Max(0, Math.Min(ev.Options.Count - 1, vote.BallotOf(i)));
+                    o.Counts[b]++;
+                    o.Designated = i;
+                    foreach (EvFx fx in ev.Options[b].Effects) ApplyEvent(fx, o);
+                }
+                o.Designated = -1;
+                o.Lines.Add(string.Join(" ", Enumerable.Range(0, ev.Options.Count).Select(k => "« " + ev.Options[k].Label + " » : " + o.Counts[k] + ".")));
+                return o;
             }
             else if (ev.Tiers.Count > 0)
             {
@@ -246,6 +284,20 @@ namespace Deck.Rules.Arcana
                 case EvOp.InsigneOne: o.InsigneFor = o.Designated; break;
                 case EvOp.CardsAll: o.CardTier = Math.Max(0, Math.Min(2, fx.Amount)); OfferTier = o.CardTier; break;
                 case EvOp.Wager: Wager = true; o.Wagered = true; break;
+                case EvOp.Clue: o.PublicClues += Math.Max(1, fx.Amount); break;
+                case EvOp.ClueOne: if (o.Designated >= 0) o.ClueFor.Add(o.Designated); break;
+                case EvOp.CardsOne:
+                    if (o.Designated >= 0) { o.CardsFor.Add(o.Designated); o.CardTier = Math.Max(0, Math.Min(2, fx.Amount)); OfferTier = o.CardTier; }
+                    break;
+                case EvOp.TrimOthers:
+                    for (int i = 0; i < Party.Count; i++)
+                    {
+                        if (i == o.Designated) continue;
+                        DropBasics(i, 1);
+                        UpgradeRandom(i, fx.Amount);
+                    }
+                    break;
+                case EvOp.Abduct: if (o.Designated >= 0) Abduct(o.Designated, o); break;
                 case EvOp.Trust:
                     if (o.Designated >= 0 && o.Designated == Possessed) { Pending.Add("benir"); Pending.Add("aiguiser"); }
                     break;
@@ -264,6 +316,32 @@ namespace Deck.Rules.Arcana
                     if (o.Designated >= 0) o.Searched = Party[o.Designated].Deck.Select(c => c.Label + (c.Def.Louche ? " (louche)" : "")).ToList();
                     break;
             }
+        }
+
+        private bool? _abduction;
+        /// « L'Enlèvement » n'arrive qu'à peu près une partie sur cinq (Balance.AbductionPercent). Tiré une fois par partie, à la première lecture :
+        /// le déroulé le lit au départ et, si c'est vrai, glisse l'événement « enlevement » à la place d'un événement du chemin.
+        public bool AbductionDue
+        {
+            get { if (_abduction == null) _abduction = Rng.Next(100) < Catalog.Balance.AbductionPercent; return _abduction.Value; }
+            set { _abduction = value; }
+        }
+
+        /// Le joueur enlevé revient : un membre en moins (un Membre fantôme entre dans son deck), un membre robot à la place (visible de tous),
+        /// et des cartes OVNI : toujours le Rayon Laser, les autres tirées au hasard. Rien, dans ce que lit la table, ne dépend de son camp.
+        private void Abduct(int player, EventOutcome o)
+        {
+            HeroLoadout l = Party[player];
+            l.RobotLimb = Rng.Next(4);
+            List<string> pool = Catalog.Cards.Values.Where(c => c.Archetype == "ovni" && c.Id != "rayon_laser").Select(c => c.Id).OrderBy(_ => Rng.Next(1000)).ToList();
+            var got = new List<string> { "rayon_laser" };
+            got.AddRange(pool.Take(Math.Max(0, Catalog.Balance.OvniCards - 1)));
+            foreach (string id in got) l.Deck.Add(new CardInst { Def = Catalog.Cards[id] });
+            l.Deck.Add(new CardInst { Def = Catalog.Cards["parasite"] });
+            o.Abducted = player; o.RobotLimb = l.RobotLimb; o.Ovni = got;
+            string limb = new[] { "son bras gauche", "son bras droit", "sa jambe gauche", "sa jambe droite" }[l.RobotLimb];
+            o.Lines.Add(l.Name + " revient au matin, posé au milieu du chemin comme un colis. Il lui manque " + limb + " ; à la place, quelque chose en fer-blanc qui bourdonne.");
+            o.Lines.Add("Dans son deck : " + string.Join(", ", got.Select(id => "« " + Catalog.Cards[id].Name + " »")) + ", et un « Membre fantôme ».");
         }
 
         private void UpgradeRandom(int player, int n)

@@ -385,7 +385,8 @@ namespace Deck.UI
         public void Render(PlayerView view, IReadOnlyList<EventLine> log, GreyboxUI.SeatBarInfo seats, IReadOnlyList<EventLine> newLines, bool animate)
         {
             // Trop d'événements d'un coup (retour sur un siège après une longue absence) : on affiche l'état sans rejouer tout l'historique.
-            bool backlog = newLines != null && newLines.Count(l => l.kind == "CardPlayed") > 8;
+            // (Le seuil était de 8 : en partie avec trois robots, presque chaque lot le dépassait et plus rien n'était animé.)
+            bool backlog = newLines != null && newLines.Count(l => l.kind == "CardPlayed") > BacklogCards;
             if (backlog) animate = false;
             bool seatChanged = _v == null || view == null || _v.playerId != view.playerId;
             _v = view;
@@ -1663,6 +1664,15 @@ namespace Deck.UI
         /// Rejoue les événements reçus : carte jouée → action de la carte du héros + effet d'encre de sa classe, calé sur le coup ;
         /// coups des anges → action de leur carte, l'un après l'autre ; dégâts, bouclier et soins éclatent à l'encre sur la cible.
         /// </summary>
+        /// <summary>Au-delà de ce nombre de cartes jouées reçues d'un coup, l'écran montre l'état sans rejouer (retour après une longue absence).</summary>
+        public const int BacklogCards = 24;
+        private float _animEnd;     // heure d'écran où tout ce qui est déjà programmé aura été montré
+        private float _myCardNext;  // ma prochaine carte ne part pas avant cette heure (0,3 s entre deux de mes cartes)
+        /// <summary>Secondes d'animation de combat encore à montrer (cartes des autres, coups des anges). Les robots attendent que ce soit presque fini.</summary>
+        public float AnimBusy => Mathf.Max(0f, Mathf.Max(_animEnd, Mathf.Max(_lastHitAt, _strikesUntil)) - Now);
+        /// <summary>Tests : cartes d'un autre héros dont l'action a été lancée à l'écran ; suites de coups d'anges lancées.</summary>
+        public int DebugAllyActs, DebugAngelActs;
+
         private void Animate(IReadOnlyList<EventLine> lines)
         {
             float now = Now;
@@ -1681,13 +1691,16 @@ namespace Deck.UI
                     case "CardPlayed":
                     {
                         // Rythme : 0,45 s entre deux cartes d'un même héros (les actions se chevauchent), un peu plus quand la main change.
-                        float start = Mathf.Max(now, cursor);
                         int src = l.sourceId;
+                        // Ma carte part tout de suite, même si les cartes des autres ou les coups des anges sont encore en train d'être montrés.
+                        bool mine = _v != null && src >= 0 && src == _v.myUnitId;
+                        float start = mine ? Mathf.Max(now, _myCardNext) : Mathf.Max(now, cursor);
+                        if (mine) _myCardNext = start + 0.3f;
                         int ak = ActKindAt(lines, li);
                         bool bless = ak != 0 && BlessesAlly(lines, li, src);
-                        At(start, () => { StartAttack(src, Now); Act(src, ak); if (bless) ShowClassVfx(src, true); }); // l'encre de classe ne part plus quand on frappe ; seules les bénédictions du Hibou gardent leurs rayons
+                        At(start, () => { StartAttack(src, Now); Act(src, ak); if (bless) ShowClassVfx(src, true); if (!mine) DebugAllyActs++; }); // l'encre de classe ne part plus quand on frappe ; seules les bénédictions du Hibou gardent leurs rayons
                         hit = start + hitDelay;
-                        cursor = start + (src == lastHero ? 0.45f : 0.7f);
+                        cursor = mine ? Mathf.Max(cursor, start + 0.3f) : start + (src == lastHero ? 0.45f : 0.7f);
                         ResetHeroHits(hit);
                         lastHero = src;
                         lastMonster = -1;
@@ -1704,6 +1717,7 @@ namespace Deck.UI
                             {
                                 seq = BeginStrikes(lines, li, Mathf.Max(now + 0.15f, cursor));
                                 StrikeElanAt(seq);
+                                DebugAngelActs++;
                                 lastMonster = l.sourceId;
                                 lastHero = -1;
                             }
@@ -1727,6 +1741,7 @@ namespace Deck.UI
                             float start = Mathf.Max(now + 0.15f, cursor);
                             int src = l.sourceId;
                             At(start, () => { StartAttack(src, Now); Act(src, 0); });
+                            DebugAngelActs++;
                             hit = start + hitDelay;
                             cursor = start + 0.8f;
                             lastMonster = l.sourceId;
@@ -1779,6 +1794,7 @@ namespace Deck.UI
                 if (Application.isPlaying) Feel.OnLine(l, TryUnitRect, Mathf.Max(0f, feelAt - now));
             }
             _lastHitAt = Mathf.Max(_lastHitAt, hit);
+            _animEnd = Mathf.Max(_animEnd, Mathf.Max(cursor, hit));
         }
 
         /// <summary>Chiffre qui éclate à l'encre sur la cible ; les dégâts font trembler la carte et la barre de vie.</summary>

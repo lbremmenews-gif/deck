@@ -25,6 +25,58 @@ namespace Deck.UI
         private GreyboxUI _ui;
         private int _seat;
 
+        /// <summary>
+        /// Secondes entre deux gestes de robots pendant un combat. Avant, les robots jouaient tout leur tour d'un seul coup :
+        /// l'écran recevait trop de cartes à la fois et ne montrait ni leurs cartes ni les coups des anges.
+        /// 0 : tout d'un coup, comme avant (captures et essais automatiques).
+        /// </summary>
+        public static float BotPace = 0.45f;
+        /// <summary>Tests : gestes de robots joués un par un depuis le début.</summary>
+        public static int DebugPacedSteps;
+        private float _botAt = -1f;   // heure du prochain geste d'un robot ; négatif : rien en attente
+        private float _botWaitFrom;   // heure du dernier geste : les robots n'attendent jamais l'écran plus de 6 s
+        private int _botNext;         // à qui le tour : les robots jouent chacun leur tour, pas l'un après l'autre en entier
+
+        private bool Paced => Application.isPlaying && BotPace > 0f && _authority != null && _authority.Game.Phase == FlowPhase.Combat;
+
+        private void ScheduleBots()
+        {
+            if (_botAt >= 0f) return;
+            _botAt = Time.unscaledTime + BotPace;
+            _botWaitFrom = Time.unscaledTime;
+        }
+
+        private void Update()
+        {
+            if (_botAt < 0f || _authority == null || _ui == null) return;
+            if (!botsForOtherSeats || Over) { _botAt = -1f; return; }
+            float now = Time.unscaledTime;
+            if (now < _botAt) return;
+            if (!Paced) { _botAt = -1f; RunBots(); Refresh(); return; }
+            // Les robots laissent l'écran montrer ce qui vient de se passer (coups des anges, carte d'un autre) : 6 s au plus.
+            if (_ui.CombatBusy > 0.5f && now - _botWaitFrom < 6f) { _botAt = now + 0.1f; return; }
+            List<int> bots = _authority.Players.Where(p => p != _seat).ToList();
+            bool acted = false;
+            for (int k = 0; k < bots.Count && !acted; k++)
+            {
+                int idx = (_botNext + k) % bots.Count;
+                AuthorityUpdate u = _authority.BotStep(bots[idx]);
+                if (u == null || !u.Ok) continue;
+                Absorb(u);
+                acted = true;
+                _botNext = (idx + 1) % bots.Count;
+                DebugPacedSteps++;
+            }
+            if (!acted) { _botAt = -1f; return; }
+            _botWaitFrom = now;
+            // J'ai fini mon tour, ou je suis à terre : la table n'attend plus que les robots, ils se dépêchent.
+            PlayerView me = _authority.ViewFor(_seat);
+            bool myMove = me != null && me.phase == "Combat" && !me.endedTurn && !me.downed;
+            _botAt = now + (myMove ? BotPace : BotPace * 0.5f);
+            if (!Paced) { _botAt = -1f; RunBots(); } // le combat vient de finir : la suite (souvenirs, votes) d'un coup, comme avant
+            Refresh();
+        }
+
         public ArcanaAuthority Authority => _authority;
         public int Seat => _seat;
         public GreyboxUI Ui => _ui;
@@ -38,6 +90,8 @@ namespace Deck.UI
             if (shots == null && !CombatScreen.DebugBar) botsForOtherSeats = true;
             if (shots == null && GameLaunch.Requested) { fullGame = GameLaunch.FullGame; botsForOtherSeats = true; } // venu de l'ecran de demarrage
             if (shots != null) { seed = 7; fullGame = PlayShots.FullFromArgs(); }
+            // Captures et essais automatiques : robots d'un seul coup, comme ils ont été écrits (le lot « alliés » du test au clic remet le rythme).
+            if (shots != null || SoloTest.DirFromArgs() != null || ClickTest.DirFromArgs() != null) BotPace = 0f;
             if (_ui == null) Init();
             if (shots != null) gameObject.AddComponent<PlayShots>().Run(this, shots);
             else if (SoloTest.DirFromArgs() != null) gameObject.AddComponent<SoloTest>().Run(this, SoloTest.DirFromArgs());
@@ -172,6 +226,8 @@ namespace Deck.UI
                 bool acted = false;
                 foreach (int p in _authority.Players.Where(p => p != _seat))
                 {
+                    // En combat, un geste à la fois (voir Update) : on voit les cartes des autres et les coups des anges.
+                    if (Paced) { ScheduleBots(); return; }
                     AuthorityUpdate u = _authority.BotStep(p);
                     if (u == null || !u.Ok) continue;
                     Absorb(u);

@@ -7,7 +7,9 @@ namespace Deck.Rules.Arcana
     {
         CombatStarted, RoundStarted, IntentSet, CardPlayed, Damaged, ArmorGained, Healed, MarkApplied, MarksConsumed,
         GrandArcane, Stunned, Weakened, Taunting, Drawn, CardAdded, Exhausted, Discarded, Buffed, Cursed, Seized,
-        Downed, Revived, FoeDied, Voice, MonsterTurn, Purged, TurnEnded, Victory, Defeat, Error
+        Downed, Revived, FoeDied, Voice, MonsterTurn, Purged, TurnEnded, Victory, Defeat, Error,
+        /// « La Sonde » : la main d'un héros est montrée à toute la table (le texte de l'événement donne les noms des cartes).
+        Probed
     }
 
     public sealed class ArcanaEvent
@@ -130,6 +132,7 @@ namespace Deck.Rules.Arcana
         public bool Open;
         /// Enfermé par l'Index de la Main de Dieu : tours restants (0 = libre). Il ne joue aucune carte et ne reçoit aucun coup.
         public int Jailed;
+        public int RobotLimb = -1;
         /// Pour l'enquête (public, par combat) : dégâts infligés à la Main pendant qu'un allié était enfermé, tant que la prise tenait.
         public int JailBreak;
 
@@ -184,6 +187,12 @@ namespace Deck.Rules.Arcana
     {
         public string ClassId;
         public string Name;
+        /// Le bagage pris au départ (StartBonus.Id), et le style qu'il a lancé (clé de Catalog.Styles). Null : pas encore choisi, ou aucun style.
+        public string Bag;
+        public string Style;
+        /// « L'Enlèvement » : le membre arraché et remplacé par un membre robot. -1 : aucun ; 0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite.
+        /// Public : toute la table le voit sur la carte du héros.
+        public int RobotLimb = -1;
         public bool Possessed;
         public int Hp = -1;
         /// PV max du joueur (0 = ceux de sa classe). Certains événements les font bouger.

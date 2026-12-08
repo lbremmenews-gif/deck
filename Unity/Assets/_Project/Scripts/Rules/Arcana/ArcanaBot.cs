@@ -354,6 +354,18 @@ namespace Deck.Rules.Arcana
                     case Op.Bell: s -= (st == BotStyle.Traitre ? -1 : 1) * k.AliveHeroes.Sum(o => Math.Max(0, k.AliveFoes.Where(f => !f.Stunned && f.Intent != null && f.Intent.Op == MoveOp.Attack).Sum(f => k.HitValue(f, f.Intent.Amount) * f.Intent.Hits) - o.Armor)) * 0.5; break;
                     case Op.HalveHp: if (tf != null) s += tf.Hp * (tf.Def.Unstoppable ? fx.Amount / 2 : fx.Amount) / 100 * (tf.Hp > 60 ? 1.0 : 0.3); break;
                     case Op.CutCard: s -= 5; break;
+                    case Op.Pierce: s += k.AliveFoes.Sum(f => Math.Min(f.Hp, n)) * 1.0 + k.AliveFoes.Count(f => f.Hp <= n) * 6; break;
+                    case Op.Lift:
+                        if (tf != null && !tf.Stunned && tf.Intent != null && tf.Intent.IsAttack)
+                            s += k.IntentDamage(tf) * tf.Intent.Hits * (tf.Def.Unstoppable ? 0.4 : 1.2) * (st == BotStyle.Traitre ? 0.2 : 1);
+                        else s -= 4;
+                        break;
+                    case Op.Probe: s += 1; break;
+                    case Op.Signal:
+                        if (tf != null && k.StandingSuits.Count() >= 2 && k.AssaultMissing(tf).Count >= 2)
+                            s += (tf.MaxHp * (tf.Def.Unstoppable ? 10 : 20) / 100 + 14) * (st == BotStyle.Traitre ? 0.2 : 1);
+                        else s -= 6;
+                        break;
                     // Les cartes louches : mauvaises pour l'équipe, tentantes pour le possédé.
                     case Op.ConsumeMarks: s += (tf != null ? tf.Marks.Sum() : 0) * (st == BotStyle.Traitre ? 1.5 : -2.5) + (st == BotStyle.Traitre ? 6 : 0); break;
                     case Op.ClearMarksAll: s += k.AliveFoes.Sum(f => f.Marks.Sum()) * (st == BotStyle.Traitre ? 1.5 : -2.5) + (st == BotStyle.Traitre ? 6 : 0); break;
@@ -420,6 +432,15 @@ namespace Deck.Rules.Arcana
                 if (s > bestScore) { bestScore = s; best = r; }
             }
             return best?.Id;
+        }
+
+        /// Le bagage que prend un robot : un style le plus souvent, pour que les parties ne se ressemblent pas.
+        public static StartBonus PickBag(List<StartBonus> offers, BotStyle st, Rng rng)
+        {
+            if (offers.Count == 0) return null;
+            if (st == BotStyle.Traitre) return offers[rng.Next(offers.Count)];
+            double Score(StartBonus o) => (o.Kind == BagKind.Style ? 5 : o.Kind == BagKind.Rare ? 4.5 : o.Kind == BagKind.Relique ? 4 : o.Kind == BagKind.Rode ? 3.5 : 3) + rng.Next(100) / 40.0;
+            return offers.Select(o => new { o, s = Score(o) }).OrderByDescending(x => x.s).First().o;
         }
 
         public static ArcanaCard PickReward(List<ArcanaCard> offers, HeroLoadout l, BotStyle st, Rng rng)
