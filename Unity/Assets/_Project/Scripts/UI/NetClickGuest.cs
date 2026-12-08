@@ -243,6 +243,7 @@ namespace Deck.UI
 
         private bool _retry;
         private int _waitedFlying;
+        private int _lastSlot = -1;
 
         private IEnumerator Perform(PlayerView v, F.FlowIntent fi)
         {
@@ -255,13 +256,13 @@ namespace Deck.UI
             {
                 case FK.PlayCard:
                     {
-                        int slot = Screen.DebugHandSlotOf(fi.a);
+                        int slot = Screen.DebugHandSlotOf(fi.a); _lastSlot = slot;
                         if (slot < 0 || fi.c >= 0) break;
                         // une carte qui vole encore (pioche, main qui se resserre) n'est pas encore à sa place : un joueur attend qu'elle se pose
                         float settle = Time.time + 2f;
                         while (Time.time < settle && (Screen.DebugHandPosNow(slot) - Screen.DebugHandPos(slot)).magnitude > 6f) yield return null;
                         if (Time.time > settle - 1.8f) _waitedFlying++;
-                        yield return ClickStage(Screen.DebugHandPos(slot));
+                        { Vector2 hp = Screen.DebugHandPos(slot); yield return ClickStage(new Vector2(hp.x, Mathf.Min(hp.y, 1040f))); } // la partie visible de la carte, comme un joueur
                         yield return new WaitForSecondsRealtime(0.25f);
                         if (fi.b >= 0)
                         {
@@ -360,7 +361,7 @@ namespace Deck.UI
                     _retry = false;
                     if (ViewVersion() != before) { Count(_clicked, label); yield break; }
                 }
-                Log("clic sans effet : " + label + " (" + what + " a=" + fi.a + " b=" + fi.b + ") ; le robot le fait");
+                Log("clic sans effet : " + label + " (" + what + " a=" + fi.a + " b=" + fi.b + ")" + (label == "carte jouée" ? " ; main de " + Screen.DebugHandCount + " cartes, rang " + _lastSlot + ", survol " + Screen.DebugHoverSlot : "") + " ; le robot le fait");
                 Screen.DebugCancelAim();
                 what += " (clic sans effet)";
             }

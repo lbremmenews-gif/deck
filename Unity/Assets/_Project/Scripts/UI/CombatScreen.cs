@@ -1191,7 +1191,8 @@ namespace Deck.UI
 
         private static float HandW(int n) => n <= 7 ? HandCardW : Mathf.Min(HandCardW, (1560f - 6f * 7f) / 8f);
 
-        private void HandTarget(CardW c, out Vector2 pos, out float rot, out float scale)
+        /// <summary>La place d'une carte dans la main au repos, sans tenir compte de la carte survolée.</summary>
+        private void HandRest(CardW c, out Vector2 pos, out float rot, out float scale)
         {
             int n = _handOrder.Count;
             int i = c.order;
@@ -1205,6 +1206,12 @@ namespace Deck.UI
             pos = new Vector2(960f + r * spacing, 908f + 5f * r * r + hh * 0.5f); // le haut des cartes du milieu à y 908
             rot = -1.6f * r;
             scale = w / FaceW;
+        }
+
+        private void HandTarget(CardW c, out Vector2 pos, out float rot, out float scale)
+        {
+            int i = c.order;
+            HandRest(c, out pos, out rot, out scale);
             CardW focus = _aimCard ?? _hover;
             if (focus != null && focus != c && focus.state == 0 && _drag == null)
             {
@@ -1265,6 +1272,10 @@ namespace Deck.UI
             {
                 HandTarget(_hover, out Vector2 hp, out float hr, out float hs);
                 if (InRotRect(m, hp, FaceW * hs * 1.05f, FaceH * hs * 1.3f, hr)) return _hover;
+                // Sa place au repos compte aussi. Une carte du bord se lit recentrée (à 8 cartes et plus) : la souris posée sur le bout
+                // qui dépasse n'est plus sur la carte agrandie, et sans ceci la carte montait et retombait à chaque image.
+                HandRest(_hover, out Vector2 rp, out float rr, out float rs);
+                if (InRotRect(m, rp, FaceW * rs, FaceH * rs, rr)) return _hover;
             }
             for (int i = _handOrder.Count - 1; i >= 0; i--)
             {

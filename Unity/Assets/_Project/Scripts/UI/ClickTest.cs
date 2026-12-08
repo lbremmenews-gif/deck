@@ -678,6 +678,7 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.6f);
             Settle(); Screen.DebugClear();
             yield return Shot("../combat-8-decembre/unity_sans_chevauchement_4.png");
+            int energy0 = hero.Energy; hero.Energy = 9; // assez pour jouer les cartes des bords
             foreach (int want in new[] { 5, 8, 10 })
             {
                 if (hero.Hand.Count < want) game.Combat.DrawCards(hero, want - hero.Hand.Count);
@@ -700,9 +701,44 @@ namespace Deck.UI
                 Check(hovered == n, "main de " + n + " cartes : chaque carte se survole (" + hovered + "/" + n + ")");
                 if (n <= 8) Check(minGap >= 190f, "main de " + n + " cartes : pas de recouvrement (écart " + minGap.ToString("0") + ")");
                 Check(Screen.DebugHandPos(0).x > 260f && Screen.DebugHandPos(n - 1).x < 1660f, "main de " + n + " cartes : la pioche, l'énergie, la défausse et la fin du tour restent libres");
+                if (n >= 8)
+                {
+                    // le bord extérieur de la première et de la dernière carte, sur la partie visible : la carte reste levée, immobile, et un clic la prend
+                    float half = Screen.DebugHandW * 0.5f - 8f;
+                    foreach (int e in new[] { 0, n - 1 })
+                    {
+                        Vector2 rest = Screen.DebugHandPos(e);
+                        Vector2 edge = new Vector2(rest.x + (e == 0 ? -half : half), 1040f);
+                        yield return Move(edge);
+                        yield return new WaitForSecondsRealtime(0.4f);
+                        int flips = 0, last = Screen.DebugHoverSlot, held = 0;
+                        for (int f = 0; f < 60; f++) { yield return null; int h = Screen.DebugHoverSlot; if (h != last) flips++; if (h == e) held++; last = h; }
+                        Check(held == 60 && flips == 0, "main de " + n + " cartes : survol du bord " + (e == 0 ? "gauche" : "droit") + " (x " + edge.x.ToString("0") + ") stable (" + held + "/60 images, " + flips + " sauts)");
+                        int before = View(me).hand.Count;
+                        yield return Click(edge);
+                        yield return new WaitForSecondsRealtime(0.4f);
+                        bool took = Screen.DebugAimingCard || View(me).hand.Count < before;
+                        Check(took, "main de " + n + " cartes : un clic sur le bord " + (e == 0 ? "gauche" : "droit") + " prend la carte" + (Screen.DebugAimingCard ? " (visée)" : " (jouée)"));
+                        if (Screen.DebugAimingCard) { Screen.DebugCancelAim(); yield return new WaitForSecondsRealtime(0.3f); }
+                        if (View(me).hand.Count < before) { var hero2 = _c.Authority.Game.Combat.Heroes[me]; game.Combat.DrawCards(hero2, before - hero2.Hand.Count); _c.SelectSeat(me); yield return new WaitForSecondsRealtime(1.4f); Settle(); }
+                        yield return Move(new Vector2(960f, 300f));
+                        yield return new WaitForSecondsRealtime(0.3f);
+                    }
+                    // entre deux voisines au milieu : le survol passe de l'une à l'autre
+                    int a = n / 2 - 1;
+                    Vector2 pa = Screen.DebugHandPos(a), pb = Screen.DebugHandPos(a + 1);
+                    yield return Move(new Vector2(pa.x, 1040f)); yield return new WaitForSecondsRealtime(0.35f);
+                    bool sa = Screen.DebugHoverSlot == a;
+                    yield return Move(new Vector2(pb.x, 1040f)); yield return new WaitForSecondsRealtime(0.35f);
+                    bool sb = Screen.DebugHoverSlot == a + 1;
+                    Check(sa && sb, "main de " + n + " cartes : le survol passe d'une carte du milieu à sa voisine");
+                    yield return Move(new Vector2(960f, 300f));
+                    yield return new WaitForSecondsRealtime(0.3f);
+                }
                 if (n == 8) yield return Shot("../combat-8-decembre/unity_sans_chevauchement_main8.png");
                 if (n == 10) yield return Shot("../combat-8-decembre/unity_main10.png");
             }
+            hero.Energy = energy0;
             // la même table vue par le possédé, pour le bouton « Pouvoirs »
             int was = game.Run.Possessed;
             game.Run.SetPossessed(me);
