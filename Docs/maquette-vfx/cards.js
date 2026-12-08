@@ -1331,10 +1331,38 @@
 
   // La Main de Dieu (sous-boss, demande de Loïc du 8 décembre) : la main de l'écran du chemin, descendue sur la page.
   // pose : 5, 4, 3, 2 doigts levés, 1 = poing fermé, 'index' = elle montre un héros du doigt.
-  function godHand(ctx, P, pose) {
+  function godHand(ctx, P, pose, bare) {
     P = CUR = P || Z;
     const fist = pose === 1, point = pose === 'index', n = point ? 0 : pose;
     const dy = 5 * lp(P, 0.5) - 40 * P.an + (fist ? 190 : 120) * P.st, sh = P.st > 0.25 ? 5 * lp(P, 6) : 0;
+    const drawHand = r => grp(ctx, 256, 96, 0.02 * lp(P, 0.5, 1), sh, dy, 1.2, 1.2, () => {
+      if (fist) {
+        shape(ctx, r, [[206, -240], [306, -240], [330, 190], [182, 190]], FLESH, 7);
+        shape(ctx, r, [[160, 170], [352, 170], [362, 340], [336, 384], [176, 384], [150, 340]], FLESH, 7);
+        for (let i = 0; i < 4; i++) { const x = 187 + i * 46; blob(ctx, r, x, 378, 25, 22, FLESH, 6); line(ctx, r, [[x - 12, 366], [x + 12, 366]], 3, INK, 1); if (i) line(ctx, r, [[x - 23, 300], [x - 23, 372]], 3, INK, 1); }
+        shape(ctx, r, [[140, 282], [300, 294], [312, 318], [300, 340], [146, 330], [132, 306]], FLESH, 6); shape(ctx, r, [[272, 300], [300, 303], [298, 328], [272, 326]], CREAM, 3);
+        almond(ctx, r, 256, 226, 50, 27, RED, 0, 1, blink(P, 3));
+        return;
+      }
+      // le poignet coupé par le bord de la carte, la paume
+      shape(ctx, r, [[202, -240], [310, -240], [332, 180], [352, 300], [334, 330], [178, 330], [160, 300], [180, 180]], FLESH, 7);
+      // le pouce
+      if (n >= 2) { shape(ctx, r, [[170, 212], [146, 240], [104, 306], [94, 346], [110, 362], [134, 350], [164, 300], [184, 262]], FLESH, 6); shape(ctx, r, [[100, 330], [118, 338], [112, 356], [98, 348]], CREAM, 3); }
+      else shape(ctx, r, [[164, 262], [246, 276], [252, 304], [170, 300]], FLESH, 6);
+      // les quatre doigts : levés (longs, ils pianotent) ou repliés (une bosse)
+      const len = [point ? 222 : 168, 196, 182, 140];
+      for (let i = 0; i < 4; i++) {
+        const x = 187 + i * 46, up = point ? i === 0 : i < n - 1;
+        if (!up) { shape(ctx, r, [[x - 21, 318], [x + 21, 318], [x + 22, 352], [x + 12, 364], [x - 12, 364], [x - 22, 352]], FLESH, 6); line(ctx, r, [[x - 13, 346], [x + 13, 346]], 3, INK, 1); continue; }
+        const L = len[i] - (point ? 0 : 14 * Math.max(0, lp(P, 1, -i * 0.9))) * (1 - P.an), y = 318;
+        shape(ctx, r, [[x - 21, y], [x + 21, y], [x + 22, y + L * 0.55], [x + 16, y + L], [x - 16, y + L], [x - 22, y + L * 0.55]], FLESH, 6);
+        line(ctx, r, [[x - 12, y + L * 0.5], [x + 12, y + L * 0.5]], 3, INK, 1);
+        shape(ctx, r, [[x - 11, y + L - 28], [x + 11, y + L - 28], [x + 10, y + L - 7], [x - 10, y + L - 7]], CREAM, 3);
+      }
+      // l'œil dans la paume : jaune au repos, rouge quand elle frappe ou qu'elle montre quelqu'un
+      almond(ctx, r, 256, 236, 46, 25, point || P.st > 0.3 || P.an > 0.3 ? RED : YELLOW, 0, 1, blink(P, 3));
+    });
+    if (bare) { drawHand(rnd(733 + 977 * (P.f % 3))); return; }
     card(ctx, 733, 'V', 'LA MAIN DE DIEU', '#efe6d2', r => {
       // la page du chemin, vue de tout près : le trait de crayon, trois étapes, une flèche
       ctx.save(); ctx.globalAlpha = 0.55;
@@ -1349,33 +1377,7 @@
       // l'ombre de la main sur la page : elle grandit quand la main descend
       ctx.save(); ctx.globalAlpha = 0.16 + 0.2 * P.an; blob(ctx, r, 256, 668, 150 + 50 * P.an, 16 + 8 * P.an, INK, 0); ctx.restore();
       if (point) { ctx.save(); ctx.setLineDash([10, 9]); line(ctx, r, [[176, 612 + dy], [190, 632]], 4, RED, 1); ctx.setLineDash([]); ctx.lineWidth = 5; ctx.strokeStyle = RED; wobblyPath(ctx, ellipsePts(200, 650, 40, 26, 16), r, 2, true); ctx.stroke(); ctx.restore(); }
-      grp(ctx, 256, 96, 0.02 * lp(P, 0.5, 1), sh, dy, 1.2, 1.2, () => {
-        if (fist) {
-          shape(ctx, r, [[206, -240], [306, -240], [330, 190], [182, 190]], FLESH, 7);
-          shape(ctx, r, [[160, 170], [352, 170], [362, 340], [336, 384], [176, 384], [150, 340]], FLESH, 7);
-          for (let i = 0; i < 4; i++) { const x = 187 + i * 46; blob(ctx, r, x, 378, 25, 22, FLESH, 6); line(ctx, r, [[x - 12, 366], [x + 12, 366]], 3, INK, 1); if (i) line(ctx, r, [[x - 23, 300], [x - 23, 372]], 3, INK, 1); }
-          shape(ctx, r, [[140, 282], [300, 294], [312, 318], [300, 340], [146, 330], [132, 306]], FLESH, 6); shape(ctx, r, [[272, 300], [300, 303], [298, 328], [272, 326]], CREAM, 3);
-          almond(ctx, r, 256, 226, 50, 27, RED, 0, 1, blink(P, 3));
-          return;
-        }
-        // le poignet coupé par le bord de la carte, la paume
-        shape(ctx, r, [[202, -240], [310, -240], [332, 180], [352, 300], [334, 330], [178, 330], [160, 300], [180, 180]], FLESH, 7);
-        // le pouce
-        if (n >= 2) { shape(ctx, r, [[170, 212], [146, 240], [104, 306], [94, 346], [110, 362], [134, 350], [164, 300], [184, 262]], FLESH, 6); shape(ctx, r, [[100, 330], [118, 338], [112, 356], [98, 348]], CREAM, 3); }
-        else shape(ctx, r, [[164, 262], [246, 276], [252, 304], [170, 300]], FLESH, 6);
-        // les quatre doigts : levés (longs, ils pianotent) ou repliés (une bosse)
-        const len = [point ? 222 : 168, 196, 182, 140];
-        for (let i = 0; i < 4; i++) {
-          const x = 187 + i * 46, up = point ? i === 0 : i < n - 1;
-          if (!up) { shape(ctx, r, [[x - 21, 318], [x + 21, 318], [x + 22, 352], [x + 12, 364], [x - 12, 364], [x - 22, 352]], FLESH, 6); line(ctx, r, [[x - 13, 346], [x + 13, 346]], 3, INK, 1); continue; }
-          const L = len[i] - (point ? 0 : 14 * Math.max(0, lp(P, 1, -i * 0.9))) * (1 - P.an), y = 318;
-          shape(ctx, r, [[x - 21, y], [x + 21, y], [x + 22, y + L * 0.55], [x + 16, y + L], [x - 16, y + L], [x - 22, y + L * 0.55]], FLESH, 6);
-          line(ctx, r, [[x - 12, y + L * 0.5], [x + 12, y + L * 0.5]], 3, INK, 1);
-          shape(ctx, r, [[x - 11, y + L - 28], [x + 11, y + L - 28], [x + 10, y + L - 7], [x - 10, y + L - 7]], CREAM, 3);
-        }
-        // l'œil dans la paume : jaune au repos, rouge quand elle frappe ou qu'elle montre quelqu'un
-        almond(ctx, r, 256, 236, 46, 25, point || P.st > 0.3 || P.an > 0.3 ? RED : YELLOW, 0, 1, blink(P, 3));
-      });
+      drawHand(r);
       // le choc sur la page
       if (P.st > 0.2) { ctx.save(); ctx.globalAlpha = Math.min(1, P.st * 1.4); for (let i = 0; i < 9; i++) { const a = Math.PI + Math.PI * (i + 0.5) / 9, d0 = 150, d1 = 196 + (i % 2) * 26; line(ctx, r, [[256 + Math.cos(a) * d0, 676 + Math.sin(a) * d0 * 0.42], [256 + Math.cos(a) * d1, 676 + Math.sin(a) * d1 * 0.42]], 5, INK, 1); } ctx.restore(); }
     });
@@ -1697,6 +1699,8 @@
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); ALL[name](ctx, P); ctx.restore(); CUR = Z;
   };
   window.cardPoseAt = poseAt;
+  // La main seule, sans sa carte (pour l'écran du chemin) : même repère 512 × 800, poignet en haut. pose : 5, 4, 3, 2, 1 (poing) ou 'index'.
+  window.drawGodHand = function (ctx, pose, time, tl, f) { const P = tl ? poseAt(tl, f) : { an: 0, st: 0, act: 0, hop: 0, t: (time || 0) + 0.001, f: f || 0 }; if (tl) P.t = (time || 0) + 0.001; godHand(ctx, P, pose, true); CUR = Z; };
   // Boîte à outils du trait, pour dessiner l'interface dans le même style (ui.js).
   window.inkKit = { W: W, H: H, rnd: rnd, wobblyPath: wobblyPath, shape: shape, blob: blob, line: line, limb: limb, almond: almond, hatch: hatch, rays: rays, ring: ring, ellipsePts: ellipsePts, grp: grp, fez: fez,
     setAmp: v => { AMP = v; }, INK: INK, CREAM: CREAM, RED: RED, GREEN: GREEN, BLUE: BLUE, YELLOW: YELLOW, FLESH: FLESH };
