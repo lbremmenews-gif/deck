@@ -105,7 +105,13 @@ namespace Deck.Rules.Flow
                         }
                         ShopItemV buy = v.hotel.shop.FirstOrDefault(x => !x.sold && x.kind == "carte" && x.price <= v.gold && x.card.louche == v.possessed)
                             ?? v.hotel.shop.FirstOrDefault(x => !x.sold && x.kind == "carte" && x.price <= v.gold && !x.card.louche);
+                        // Une fiole d'abord quand les poches sont vides (elle sauve un combat), sinon après les cartes s'il reste de l'or et de la place.
+                        SeatV seat = v.seats.FirstOrDefault(x => x.player == p);
+                        bool room = seat != null && seat.fioles.Count < seat.fioleSlots;
+                        ShopItemV flask = room ? v.hotel.shop.Where(x => !x.sold && x.kind == "fiole" && x.price <= v.gold && (!x.louche || v.possessed)).OrderByDescending(x => x.price).FirstOrDefault() : null;
+                        if (flask != null && seat.fioles.Count == 0) return FlowIntent.Of(p, IntentKind.Buy, flask.index);
                         if (buy != null) return FlowIntent.Of(p, IntentKind.Buy, buy.index);
+                        if (flask != null) return FlowIntent.Of(p, IntentKind.Buy, flask.index);
                         return FlowIntent.Of(p, IntentKind.HotelReady);
                     }
                 case FlowPhase.Tribunal:
@@ -241,6 +247,33 @@ namespace Deck.Rules.Flow
 
         private static int Rank(CardV c) => c.rarity == "legendaire" ? 3 : c.rarity == "rare" ? 2 : 1;
 
+        /// Les fioles : on les garde pour quand ça chauffe (un héros sous la moitié de ses PV, le combat final),
+        /// et on n'en laisse pas dormir quand les poches sont pleines. Le possédé, lui, « aide » un allié avec une fiole louche.
+        private static FlowIntent Fiole(FlowView v, CombatV c, HeroV me, List<HeroV> alive, List<FoeV> foes)
+        {
+            if (me.fioles.Count == 0 || alive.Count == 0) return null;
+            int p = v.player;
+            HeroV weak = alive.OrderBy(h => h.hp * 100 / System.Math.Max(1, h.maxHp)).First();
+            bool hot = weak.hp * 2 < weak.maxHp || c.final;
+            bool full = c.round == 1 && me.fioles.Count >= 3;
+            foreach (FioleV f in me.fioles)
+            {
+                if (!f.usable) continue;
+                if (v.possessed)
+                {
+                    HeroV other = alive.FirstOrDefault(h => h.id != me.id);
+                    if (f.louche && f.aim == 2 && other != null) return FlowIntent.Of(p, IntentKind.UseFiole, f.slot, other.id);
+                    if (!hot) continue;
+                }
+                if (!hot && !(full && !f.rare)) continue;
+                if (f.louche && !v.possessed && f.aim == 2 && weak.hp * 3 < weak.maxHp) continue; // pas de fiole à double tranchant sur un mourant
+                if (f.aim == 1) return FlowIntent.Of(p, IntentKind.UseFiole, f.slot, foes.OrderBy(x => x.hp).First().id);
+                if (f.aim == 2) return FlowIntent.Of(p, IntentKind.UseFiole, f.slot, f.louche ? me.id : weak.id);
+                return FlowIntent.Of(p, IntentKind.UseFiole, f.slot, -1);
+            }
+            return null;
+        }
+
         private static FlowIntent Fight(FlowView v, Rng rng)
         {
             CombatV c = v.combat;
@@ -269,6 +302,9 @@ namespace Deck.Rules.Flow
 
             if (v.possessed && c.voices > 0 && rng.Next(5) == 0)
                 return FlowIntent.Of(p, IntentKind.UseVoice, 0, foes[rng.Next(foes.Count)].id);
+
+            FlowIntent fiole = Fiole(v, c, me, alive, foes);
+            if (fiole != null) return fiole;
 
             bool taunt = alive.Any(h => h.taunt);
             int incoming = 0;

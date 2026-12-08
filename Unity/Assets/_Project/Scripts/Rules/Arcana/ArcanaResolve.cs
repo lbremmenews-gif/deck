@@ -243,7 +243,7 @@ namespace Deck.Rules.Arcana
                     Id = h.Id, Name = h.Name, ClassId = h.Class.Id, Hp = h.Hp, MaxHp = h.MaxHp, Armor = h.Armor, Energy = h.Energy,
                     Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
                     DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count,
-                    Shadow = h.Shadow, ShadowPlays = h.ShadowPlays, Relics = h.Relics.Select(r => r.Id).ToList(), GuardedBy = h.GuardedBy,
+                    Shadow = h.Shadow, ShadowPlays = h.ShadowPlays, Relics = h.Relics.Select(r => r.Id).ToList(), Fioles = h.Fioles.Select(f => f.Id).ToList(), GuardedBy = h.GuardedBy,
                     Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h),
                     Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
                 };
@@ -338,6 +338,8 @@ namespace Deck.Rules.Arcana
         public bool Shadow; public int ShadowPlays;
         /// Les reliques du héros (identifiants de Catalog.Relics). Publiques : tout le monde voit qui porte quoi.
         public List<string> Relics = new List<string>();
+        /// Les fioles du héros (identifiants de Catalog.Fioles). Publiques.
+        public List<string> Fioles = new List<string>();
         /// Le héros qui encaisse à sa place ce tour (Provocation), ou -1.
         public int GuardedBy = -1;
         public int Forge; public int Flame; public int CandleSlots; public List<int> Candles = new List<int>(); public List<int> CandleCharges = new List<int>();

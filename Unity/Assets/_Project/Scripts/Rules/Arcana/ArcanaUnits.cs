@@ -74,6 +74,8 @@ namespace Deck.Rules.Arcana
         public readonly List<CardInst> Exhausted = new List<CardInst>();
         public readonly Dictionary<PassiveKind, int> Powers = new Dictionary<PassiveKind, int>();
         public readonly List<Relic> Relics = new List<Relic>();
+        /// Les fioles en poche (trois au plus). Publiques.
+        public readonly List<Fiole> Fioles = new List<Fiole>();
         public readonly HashSet<int> AveuUsed = new HashSet<int>();
         public int Energy;
         public int EnergyNext;
@@ -176,6 +178,8 @@ namespace Deck.Rules.Arcana
         public List<CardInst> Deck = new List<CardInst>();
         /// Les reliques du joueur (identifiants). Visibles de toute la table.
         public List<string> Relics = new List<string>();
+        /// Les fioles du joueur (identifiants de Catalog.Fioles), trois au plus. Visibles de toute la table.
+        public List<string> Fioles = new List<string>();
 
         public static HeroLoadout Starter(ArcanaCatalog c, string classId, string name = null, bool possessed = false)
         {

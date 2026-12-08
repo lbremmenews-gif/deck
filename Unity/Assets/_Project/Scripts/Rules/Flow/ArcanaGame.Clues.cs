@@ -28,12 +28,14 @@ namespace Deck.Rules.Flow
         public const int MaxBons = 2, FreePesees = 1;
         public const int TroncPainPrice = 5, TroncMaxPains = 3, TroncHeal = 12;
         public const int RopeGoldAll = 12, RopeGoldThief = 25, RopeHurt = 6;
+        /// Les deux envoyés (Le Garde-Manger, La Consigne, L'Établi) : chacun tire deux jetons, Pain ou Cendre, et en pose un.
+        public const int SacAshPercent = 40, SacGold = 15, CrumbAshChosen = 2, CrumbPassedCurse = 1;
         public const int KindPesee = 0, KindFlair = 1, KindTemoin = 2;
         public const int TrickSow = 0, TrickWipe = 1, TrickRetouch = 2;
 
-        private bool CluesOn => Opt.Clues && Opt.Tribunal && Run.Possessed >= 0 && N >= 3;
+        private bool CluesOn => Opt.Clues && Run.Possessed >= 0 && N >= 3;
 
-        private sealed class Ledger { public int Damage, Help, EnergyLeft, Louche, HpLost, Crumbs, IdleThisFight, VoicesThisFight, LoucheThisFight, FightScore; }
+        private sealed class Ledger { public int Damage, Help, EnergyLeft, Louche, HpLost, Crumbs, IdleThisFight, VoicesThisFight, LoucheThisFight, PassedThisFight, FightScore; }
         private sealed class Fiche { public int Night, Kind, A = -1, B = -1, Answer; }
         private sealed class Ask { public int Kind, A, B; }
 
@@ -75,6 +77,12 @@ namespace Deck.Rules.Flow
         private void NoteHurt(int seat, int n) { if (Tracking(seat)) _led[seat].HpLost += n; }
         private void NoteHelp(int seat, int n) { if (Tracking(seat)) { _led[seat].Help += n; _led[seat].FightScore += n; } }
         private void NoteDowned(int seat) => Crumb(seat, CrumbDowned);
+        /// Passe-Passe : glisser une malédiction à un allié laisse une miette (une fois par combat). La table voit qu'une carte a été glissée, pas laquelle.
+        private void NotePassed(int seat, string cardId)
+        {
+            if (!Tracking(seat) || cardId == null || !Cat.Cards.TryGetValue(cardId, out ArcanaCard d) || d.Kind != CardKind.Malediction) return;
+            if (_led[seat].PassedThisFight++ == 0) Crumb(seat, CrumbPassedCurse);
+        }
         private void NoteVoice(int seat, int n)
         {
             if (!Tracking(seat)) return;
@@ -107,7 +115,7 @@ namespace Deck.Rules.Flow
             return true;
         }
 
-        private void NewFight() { foreach (Ledger l in _led) { l.IdleThisFight = 0; l.VoicesThisFight = 0; l.LoucheThisFight = 0; l.FightScore = 0; } }
+        private void NewFight() { foreach (Ledger l in _led) { l.IdleThisFight = 0; l.VoicesThisFight = 0; l.LoucheThisFight = 0; l.PassedThisFight = 0; l.FightScore = 0; } }
 
         private RegisterV BuildRegister(bool retouched)
         {
@@ -143,7 +151,7 @@ namespace Deck.Rules.Flow
 
         private static readonly string[] QuestionTexts =
         {
-            "Qui a frappé les anges le plus fort depuis le dernier tribunal ?",
+            "Qui a frappé les anges le plus fort depuis la dernière nuit au Carole ?",
             "Qui a le plus donné aux autres (armure, soins) ?",
             "Qui a laissé le plus d'énergie sur la table ?",
             "Qui a laissé le plus de PV aux anges ?"
@@ -156,18 +164,22 @@ namespace Deck.Rules.Flow
         }
 
         /// Pour les tests et les captures : lance tout de suite cette épreuve (tronc, corde, question), suivie ou non de la Veillée et du tribunal.
+        private bool _forceTribunal;
+
         public void ForceTrial(string id, bool thenVigil)
         {
             if (!Started || !CluesOn || Phase == FlowPhase.Over) return;
             _trialBag.Insert(0, id);
+            _forceTribunal = thenVigil;
             StartTrial(thenVigil);
         }
 
         private void StartTrial(bool thenVigil)
         {
             _trialThenVigil = thenVigil;
-            if (_trialBag.Count == 0) { _trialBag.AddRange(new[] { "tronc", "corde", "question" }); Rng.Shuffle(_trialBag); }
+            if (_trialBag.Count == 0) { _trialBag.AddRange(new[] { "tronc", "corde", "question", "sac", "sac" }); Rng.Shuffle(_trialBag); }
             _trial = _trialBag[0]; _trialBag.RemoveAt(0);
+            if (_trial == "sac") { _trial = SacIds[_sacNext % SacIds.Length]; _sacNext++; }
             if (_trial == "question")
             {
                 // une question dont la réponse existe : un seul joueur en tête
@@ -191,7 +203,32 @@ namespace Deck.Rules.Flow
             Narrate("epreuve_" + _trial);
         }
 
-        private string TrialTitle() => _trial == "tronc" ? "Le Tronc" : _trial == "corde" ? "La Corde" : "La Question de la Taupe";
+        private static readonly string[] SacIds = { "garde_manger", "consigne", "etabli" };
+        private int _sacNext;
+        private readonly Dictionary<int, int[]> _sacTiles = new Dictionary<int, int[]>();
+        private bool IsSac => Array.IndexOf(SacIds, _trial) >= 0;
+        private bool TwoStage => _trial == "corde" || IsSac;
+
+        private string TrialTitle()
+        {
+            switch (_trial)
+            {
+                case "tronc": return "Le Tronc";
+                case "corde": return "La Corde";
+                case "garde_manger": return "Le Garde-Manger";
+                case "consigne": return "La Consigne";
+                case "etabli": return "L'Établi";
+                default: return "La Question de la Taupe";
+            }
+        }
+
+        private string SacPlace() => _trial == "garde_manger" ? "Une porte de cave, deux serrures. Derrière, le garde-manger du Carole."
+            : _trial == "consigne" ? "La consigne de l'hôtel. Des valises que personne n'est venu reprendre, chacune à l'odeur d'un autre animal."
+            : "Un établi sous une bâche, des outils qui ne sont à personne.";
+        private string SacGood() => _trial == "garde_manger" ? SacGold + " pièces pour chacun"
+            : _trial == "consigne" ? "une carte d'une autre classe pour chacun" : "une carte améliorée pour chacun";
+        private string SacBad() => _trial == "garde_manger" ? "un Membre fantôme (une carte qui ne sert à rien) dans le deck de chacun"
+            : "un Stigmate (2 PV perdus quand il reste en main) dans le deck de chacun";
 
         private string TrialText()
         {
@@ -206,6 +243,10 @@ namespace Deck.Rules.Flow
                         ? "Un puits, une corde, un sac au fond. Il faut deux volontaires encordés l'un à l'autre. Désignez-les : les deux plus nommés descendent."
                         : "Au fond du puits. Tenir : si les deux tiennent, le sac remonte (" + RopeGoldAll + " pièces pour chacun à la table, un bon pour chacun des deux). Lâcher : tu gardes le sac pour toi ("
                           + RopeGoldThief + " pièces), la corde brûle les deux (" + RopeHurt + " PV), et la table ne saura pas lequel a lâché.";
+                case "garde_manger": case "consigne": case "etabli":
+                    return _trialStage == 0
+                        ? SacPlace() + " Il faut deux envoyés. Désignez-les : les deux plus nommés y vont. Chacun tirera deux jetons d'un sac, sans les montrer, et en posera un. Chaque Pain posé : " + SacGood() + ". Chaque Cendre posée : " + SacBad() + ". La table verra les deux jetons posés, pas qui a posé lequel."
+                        : "Tu as tiré deux jetons. Pose-en un. Chaque Pain posé : " + SacGood() + ". Chaque Cendre posée : " + SacBad() + ". Si tu n'as tiré que des Cendres, tu n'as pas le choix, et personne ne te croira.";
                 default:
                     return "La Taupe ne voit rien mais elle compte tout. « " + QuestionTexts[_questionStat] + " » Chacun écrit un nom en secret. Ceux qui ont le bon gagnent un bon.";
             }
@@ -214,7 +255,7 @@ namespace Deck.Rules.Flow
         private int TroncGoal => Math.Max(2, N * 2 - 2);
         private int TroncMax(int seat) => Math.Min(TroncMaxPains, Run.Party[seat].Gold / TroncPainPrice);
 
-        private bool TrialActs(int seat) => _trial != "corde" || _trialStage == 0 || _roped.Contains(seat);
+        private bool TrialActs(int seat) => !TwoStage || _trialStage == 0 || _roped.Contains(seat);
         private bool TrialSeatReady(int seat) => seat >= _trialPick.Length || !TrialActs(seat) || _trialPick[seat] != -2;
 
         private void GiveBon(int seat) { if (seat >= 0 && seat < N) _bons[seat] = Math.Min(MaxBons, _bons[seat] + 1); }
@@ -226,7 +267,7 @@ namespace Deck.Rules.Flow
             switch (_trial)
             {
                 case "tronc": if (it.a < 0 || it.a > TroncMax(p)) return false; break;
-                case "corde": if (_trialStage == 0 ? (it.a < 0 || it.a >= N) : (it.a != 0 && it.a != 1)) return false; break;
+                case "corde": case "garde_manger": case "consigne": case "etabli": if (_trialStage == 0 ? (it.a < 0 || it.a >= N) : (it.a != 0 && it.a != 1)) return false; break;
                 default: if (it.a < 0 || it.a >= N) return false; break;
             }
             _trialPick[p] = it.a;
@@ -238,6 +279,10 @@ namespace Deck.Rules.Flow
                 case "corde":
                     if (_trialStage == 0) { RopeTwo(); return true; }
                     ResolveRope(lines);
+                    break;
+                case "garde_manger": case "consigne": case "etabli":
+                    if (_trialStage == 0) { RopeTwo(); return true; }
+                    ResolveSac(lines);
                     break;
                 default: ResolveQuestion(lines); break;
             }
@@ -290,7 +335,14 @@ namespace Deck.Rules.Flow
             _roped.Clear(); _roped.Add(order[0]); _roped.Add(order[1]);
             var named = new List<string>();
             for (int i = 0; i < N; i++) named.Add(NameOf(i) + " : " + NameOf(_trialPick[i]));
-            Say("epreuve", "À patte levée. " + string.Join(", ", named) + ". " + NameOf(_roped[0]) + " et " + NameOf(_roped[1]) + " descendent.", 0, -1, "corde_descente");
+            Say("epreuve", "À patte levée. " + string.Join(", ", named) + ". " + NameOf(_roped[0]) + " et " + NameOf(_roped[1]) + (IsSac ? " y vont." : " descendent."), 0, -1, IsSac ? "envoyes" : "corde_descente");
+            _sacTiles.Clear();
+            if (IsSac)
+                foreach (int s in _roped)
+                {
+                    _sacTiles[s] = new[] { Rng.Next(100) < SacAshPercent ? 0 : 1, Rng.Next(100) < SacAshPercent ? 0 : 1 };
+                    Say("epreuve", "Dans le sac, tu tires : " + TileName(_sacTiles[s][0]) + " et " + TileName(_sacTiles[s][1]) + ".", 1, s, "sac_tirage");
+                }
             _trialStage = 1;
             _trialPick = Enumerable.Repeat(-2, N).ToArray();
         }
@@ -325,6 +377,51 @@ namespace Deck.Rules.Flow
             }
             Say("epreuve", da ? "Tu as lâché." + (db ? "" : " Le sac est à toi : " + RopeGoldThief + " pièces.") : db ? "Tu as tenu. L'autre a lâché." : "Tu as tenu. L'autre aussi.", 1, a, "corde_secret");
             Say("epreuve", db ? "Tu as lâché." + (da ? "" : " Le sac est à toi : " + RopeGoldThief + " pièces.") : da ? "Tu as tenu. L'autre a lâché." : "Tu as tenu. L'autre aussi.", 1, b, "corde_secret");
+        }
+
+        private static string TileName(int t) => t == 1 ? "un Pain" : "une Cendre";
+
+        /// Les deux envoyés ont posé chacun un jeton. Chaque Pain aide toute la table, chaque Cendre la charge. La table voit les jetons, pas les mains.
+        private void ResolveSac(List<string> lines)
+        {
+            int pains = 0, ashes = 0;
+            foreach (int s in _roped)
+            {
+                int[] hand = _sacTiles[s];
+                int played = hand[_trialPick[s]];
+                if (played == 1) pains++;
+                else { ashes++; if (hand[0] == 1 || hand[1] == 1) Crumb(s, CrumbAshChosen); }   // une Cendre forcée ne laisse pas de miette
+            }
+            lines.Add(NameOf(_roped[0]) + " et " + NameOf(_roped[1]) + " y sont allés.");
+            lines.Add("Sur la table : " + (pains == 2 ? "deux Pains." : ashes == 2 ? "deux Cendres." : "un Pain et une Cendre."));
+            for (int k = 0; k < pains; k++)
+                for (int i = 0; i < N; i++)
+                {
+                    if (_trial == "garde_manger") Run.Party[i].Gold += SacGold;
+                    else if (_trial == "consigne") { ArcanaCard c = OtherClassCard(i); if (c != null) Run.Take(i, c); }
+                    else UpgradeOne(i);
+                }
+            string curse = _trial == "garde_manger" ? "parasite" : "stigmate";
+            for (int k = 0; k < ashes; k++)
+                foreach (HeroLoadout l in Run.Party) l.Deck.Add(new CardInst { Def = Cat.Cards[curse] });
+            if (pains > 0) lines.Add((pains == 2 ? "Deux fois : " : "") + SacGood() + ".");
+            if (ashes > 0) lines.Add((ashes == 2 ? "Deux fois : " : "") + SacBad() + ".");
+            lines.Add(ashes == 0 ? "Personne n'a rien à expliquer." : ashes == 2 ? "Deux Cendres. Ou deux mauvais tirages. Chacun des deux sait ce qu'il avait en main."
+                : "L'un des deux a posé la Cendre. Il n'avait peut-être que ça. Chacun des deux sait ce qu'il avait en main.");
+        }
+
+        private ArcanaCard OtherClassCard(int seat)
+        {
+            string mine = Run.Party[seat].ClassId;
+            List<ArcanaCard> pool = Cat.Classes.Values.Where(c => c.Id != mine).SelectMany(c => c.Loot).Select(id => Cat.Cards[id])
+                .Where(d => !d.Louche && (d.Rarity == Rarity.Commune || d.Rarity == Rarity.PeuCommune || d.Rarity == Rarity.Rare)).ToList();
+            return pool.Count == 0 ? null : pool[Rng.Next(pool.Count)];
+        }
+
+        private void UpgradeOne(int seat)
+        {
+            List<CardInst> pool = Run.Party[seat].Deck.Where(c => !c.Up && c.Def.Kind != CardKind.Malediction).ToList();
+            if (pool.Count > 0) pool[Rng.Next(pool.Count)].Up = true;
         }
 
         private void ResolveQuestion(List<string> lines)
@@ -430,7 +527,10 @@ namespace Deck.Rules.Flow
             // les fiches de Témoin gagnées au Tronc pendant le chapitre portaient déjà le numéro de cette nuit
             _register = BuildRegister(ink);
             Notice("Le registre de la Taupe", _register.lines);
-            StartTribunal();
+            // les miettes se comptent nuit par nuit ; les fiches, elles, s'accumulent jusqu'au tribunal et servent ensuite aux votes du chemin
+            bool forced = _forceTribunal; _forceTribunal = false;
+            if (forced || TribunalNow()) StartTribunal();
+            else { ResetLedger(); AfterHotel(); }
         }
 
         private static string Plural(int n, string word) => n + " " + word + (n > 1 ? "s" : "");
@@ -521,7 +621,7 @@ namespace Deck.Rules.Flow
         private void AfterVerdict(TribunalResult r, List<string> lines)
         {
             if (!CluesOn && _led.Length == 0) return;
-            foreach (Ledger l in _led) { l.Damage = l.Help = l.EnergyLeft = l.Louche = l.HpLost = l.Crumbs = l.IdleThisFight = l.VoicesThisFight = l.LoucheThisFight = l.FightScore = 0; }
+            ResetLedger();
             if (r.Convicted && r.WasPossessed)
             {
                 bool any = _carnet.Any(c => c.Count > 0);
@@ -529,6 +629,11 @@ namespace Deck.Rules.Flow
                 if (any) lines.Add("Les fiches de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.");
             }
             _tribStage = 1;
+        }
+
+        private void ResetLedger()
+        {
+            foreach (Ledger l in _led) { l.Damage = l.Help = l.EnergyLeft = l.Louche = l.HpLost = l.Crumbs = l.IdleThisFight = l.VoicesThisFight = l.LoucheThisFight = l.PassedThisFight = l.FightScore = 0; }
         }
 
         // ================= Ce que chacun en voit =================
@@ -581,6 +686,15 @@ namespace Deck.Rules.Flow
                 t.maxPick = TroncMax(seat); t.witnessOf = (seat + 1) % N;
                 for (int i = 0; i <= TroncMaxPains; i++)
                     t.options.Add(new OptionV { index = i, label = i == 0 ? "Rien" : Plural(i, "pain"), text = i == 0 ? "" : i * TroncPainPrice + " pièces", allowed = i <= t.maxPick });
+            }
+            else if (IsSac && _trialStage == 1)
+            {
+                if (_sacTiles.TryGetValue(seat, out int[] hand))
+                {
+                    t.tiles.AddRange(hand);
+                    for (int i = 0; i < 2; i++)
+                        t.options.Add(new OptionV { index = i, label = hand[i] == 1 ? "Pain" : "Cendre", text = hand[i] == 1 ? SacGood() + "." : SacBad() + "." });
+                }
             }
             else if (_trial == "corde" && _trialStage == 1)
             {

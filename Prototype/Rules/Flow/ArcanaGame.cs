@@ -57,7 +57,7 @@ namespace Deck.Rules.Flow
         private readonly List<string> _evLines = new List<string>();
         private readonly List<string> _usedEvents = new List<string>();
         // hôtel
-        private sealed class ShopItem { public string Kind; public ArcanaCard Card; public Mention Mention; public int Price; public bool Sold; }
+        private sealed class ShopItem { public string Kind; public ArcanaCard Card; public Mention Mention; public Fiole Fiole; public int Price; public bool Sold; }
         private int[] _hotelAction = new int[0];
         private bool[] _hotelReady = new bool[0];
         private List<ShopItem>[] _shop = new List<ShopItem>[0];
@@ -307,6 +307,7 @@ namespace Deck.Rules.Flow
                 case IntentKind.PlayCard: ok = hero != BossId && k.Play(hero, it.a, it.b, it.c); break;
                 case IntentKind.EndTurn: ok = hero != BossId && EndTurnOf(k, it.player, hero); break;
                 case IntentKind.UseVoice: ok = hero != BossId && it.a >= 0 && it.a <= (int)ShadowOp.Malefice && k.UseVoice(hero, (ShadowOp)it.a, it.b); if (ok) NoteVoice(it.player, 1); break;
+                case IntentKind.UseFiole: ok = hero != BossId && k.UseFiole(hero, it.a, it.b); break;
                 case IntentKind.BossPlay: ok = hero == BossId && k.BossPlayCard(it.a, it.b, it.c == 1); break;
                 case IntentKind.BossCommit: ok = hero == BossId && k.BossCommit(); break;
             }
@@ -560,6 +561,14 @@ namespace Deck.Rules.Flow
             Narrate(wasBoss ? "gardien_vaincu" : k.HeroHpLost == 0 ? "victoire_propre" : "victoire");
             if (rep.WagerWon) Say("pari", "Pari gagné : les souvenirs sont plus rares, et chacun touche un supplément.", 0, -1, "pari_gagne");
             if (rep.Gold > 0) Say("or", "Chacun ramasse " + rep.Gold + " pièces.");
+            foreach (FioleDrop d in rep.Fioles)
+            {
+                if (!Cat.Fioles.TryGetValue(d.FioleId, out Fiole fd)) continue;
+                string who = Run.Party[d.Player].Name;
+                _events.Add(new FlowEvent { kind = "fiole", vis = 0, forPlayer = -1, actor = d.Player, key = fd.Id, vfx = "fiole_trouvee",
+                    text = d.PassedBy < 0 ? who + " trouve une fiole : « " + fd.Name + " ». " + fd.Text
+                        : Run.Party[d.PassedBy].Name + " trouve « " + fd.Name + " », ses poches sont pleines : elle va à " + who + ". " + fd.Text });
+            }
             if (rep.DimeGained > 0) { Say("dime", "La Dîme monte de " + rep.DimeGained + "."); Narrate("dime_monte"); }
             if (rep.ObjectiveDone && Run.Possessed >= 0) Say("objectif", "Objectif réussi. La Dîme te revient.", 1, Run.Possessed);
             _lastGold = rep.Gold;
@@ -806,6 +815,7 @@ namespace Deck.Rules.Flow
                     if (items.Any(x => x.Mention == mm)) continue;
                     items.Add(new ShopItem { Kind = "mention", Mention = mm, Price = Cat.Balance.MentionPrice });
                 }
+                foreach (Fiole f in Run.FioleStock(2)) items.Add(new ShopItem { Kind = "fiole", Fiole = f, Price = Run.FiolePrice(f) });
                 items.Add(new ShopItem { Kind = "retrait", Price = FlowContent.RemovePrice });
                 _shop[i] = items;
             }
@@ -832,6 +842,7 @@ namespace Deck.Rules.Flow
                         ShopItem item = _shop[p][it.a];
                         if (item.Sold || l.Gold < item.Price) return false;
                         if (item.Kind == "carte") { l.Gold -= item.Price; Run.Take(p, item.Card); if (item.Card.Louche) Crumb(p, CrumbLoucheTaken); }
+                        else if (item.Kind == "fiole") { if (!Run.BuyFiole(p, item.Fiole.Id)) return false; }
                         else if (item.Kind == "mention")
                         {
                             if (it.b < 0 || it.b >= l.Deck.Count || !Run.BuyMention(p, it.b, item.Mention.Id)) return false;
@@ -948,6 +959,8 @@ namespace Deck.Rules.Flow
             if (it.Kind == IntentKind.SecretBuy) return SecretBuy(it.player, it.a);
             if (it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
             if (it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
+            if (it.Kind == IntentKind.PassFiole) return PassFiole(it.player, it.a, it.b);
+            if (it.Kind == IntentKind.DropFiole) return Phase != FlowPhase.Combat && Run.DropFiole(it.player, it.a);
             switch (Phase)
             {
                 case FlowPhase.Map: return it.Kind == IntentKind.VotePath && VotePath(it.player, it.a);
@@ -1001,6 +1014,42 @@ namespace Deck.Rules.Flow
             int k = Rows[n.Column].Length, j = Math.Max(0, Array.IndexOf(Rows[n.Column], n.Row));
             x = 850f + (j - (k - 1) * 0.5f) * 280f + (n.Column % 2 == 1 ? 26f : -18f);
             y = 990f - 158f * n.Column - (n.Column == Rows.Length - 1 ? 14f : 0f);
+        }
+
+        /// Hors combat : tendre une fiole à un allié. Tout le monde le voit.
+        private bool PassFiole(int from, int slot, int to)
+        {
+            if (Phase == FlowPhase.Combat || slot < 0 || slot >= Run.Party[from].Fioles.Count) return false;
+            string id = Run.Party[from].Fioles[slot];
+            if (!Run.PassFiole(from, slot, to)) return false;
+            string name = Cat.Fioles.TryGetValue(id, out Fiole f) ? f.Name : id;
+            _events.Add(new FlowEvent { kind = "fiole", vis = 0, forPlayer = -1, actor = from, key = id, vfx = "fiole_donnee",
+                text = Run.Party[from].Name + " tend « " + name + " » à " + Run.Party[to].Name + "." });
+            return true;
+        }
+
+        /// Les fioles d'un joueur à cet instant : pendant un combat, celles de son héros (la poche de la partie n'est remise à jour qu'à la fin).
+        private IList<string> SeatFioles(int player)
+        {
+            ArcanaCombat k = Combat;
+            if (Phase == FlowPhase.Combat && k != null)
+            {
+                int hero = HeroOf(player);
+                HeroUnit u = hero == BossId ? null : k.Hero(hero);
+                if (u != null) return u.Fioles.Select(f => f.Id).ToList();
+            }
+            return Run.Party[player].Fioles;
+        }
+
+        private FioleV FioleOf(Fiole f, int slot, bool usable = false) =>
+            new FioleV { slot = slot, id = f.Id, name = f.Name, text = f.Text, aim = f.Aim == Aim.Enemy ? 1 : f.Aim == Aim.Ally ? 2 : 0, rare = f.Rare, louche = f.Louche, usable = usable };
+
+        private List<FioleV> FiolesOf(IList<string> ids, bool usable = false)
+        {
+            var l = new List<FioleV>();
+            for (int i = 0; i < ids.Count; i++)
+                if (Cat.Fioles.TryGetValue(ids[i], out Fiole f)) l.Add(FioleOf(f, i, usable));
+            return l;
         }
 
         private bool SecretBuy(int p, int index)
@@ -1186,7 +1235,8 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < N; i++)
             {
                 HeroLoadout l = Run.Party[i];
-                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), fez = Run.Fez == i, bons = BonsOf(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList() });
+                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), fez = Run.Fez == i, bons = BonsOf(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
+                    fioles = FiolesOf(SeatFioles(i)), fioleSlots = Cat.Balance.FioleSlots });
             }
             v.fez = Run.Fez;
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
@@ -1240,6 +1290,7 @@ namespace Deck.Rules.Flow
                     ShopItem s = _shop[seat][i];
                     var sv = new ShopItemV { index = i, kind = s.Kind, price = s.Price, sold = s.Sold };
                     if (s.Kind == "carte") { sv.id = s.Card.Id; sv.name = s.Card.Name; sv.card = CardOf(s.Card, i, s.Price); sv.text = sv.card.text; }
+                    else if (s.Kind == "fiole") { sv.id = s.Fiole.Id; sv.name = s.Fiole.Name; sv.text = s.Fiole.Text; sv.rare = s.Fiole.Rare; sv.louche = s.Fiole.Louche; }
                     else if (s.Kind == "mention") { sv.id = s.Mention.Id; sv.name = "Mention « " + s.Mention.Name + " »"; sv.text = s.Mention.Text; sv.needsCard = true; }
                     else { sv.id = "retrait"; sv.name = "Oublier une carte"; sv.text = "Retire une carte de ton deck, pour de bon."; sv.needsCard = true; }
                     v.hotel.shop.Add(sv);
@@ -1307,7 +1358,8 @@ namespace Deck.Rules.Flow
                     alive = u != null && u.Alive, ended = h.Ended, taunt = u != null && u.Taunt, energy = h.Energy, handCount = h.HandCount, drawCount = h.DrawCount,
                     discardCount = h.DiscardCount, exhaustCount = h.ExhaustCount, played = u != null ? u.CardsPlayed : 0,
                     forge = h.Forge, flame = h.Flame, candleSlots = h.CandleSlots, candles = new List<int>(h.Candles), candleCharges = new List<int>(h.CandleCharges),
-                    shadow = h.Shadow, shadowPlays = h.ShadowPlays, guardedBy = u != null ? u.GuardedBy : -1
+                    shadow = h.Shadow, shadowPlays = h.ShadowPlays, guardedBy = u != null ? u.GuardedBy : -1,
+                    fioles = FiolesOf(h.Fioles, h.Id == hero && u != null && u.Alive && !u.Ended && !k.Announcing && !k.Over)
                 });
                 if (h.Id != hero || h.Hand == null) continue;
                 c.energy = h.Energy;

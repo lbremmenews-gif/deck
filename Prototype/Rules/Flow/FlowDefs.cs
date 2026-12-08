@@ -44,6 +44,9 @@ namespace Deck.Rules.Flow
         VigilReady = 21,  // veillée : j'ai fini, je dors
         PickRelic = 23,   // événement, étape 2 (coffre) : a = index de la relique voulue, -1 peu importe ; étape 3 (insigne) : a = index de l'insigne, pour le seul joueur désigné
         Spoil = 24,       // événement de confiance, possédé seulement : a = 1 « si on me désigne, je gâche » (coûte 1 Dîme), 0 pour revenir dessus
+        UseFiole = 25,    // combat, à son tour : a = emplacement de la fiole, b = cible (id d'unité : un ange pour une fiole à lancer, un héros pour une fiole à boire, -1 sinon). Gratuit, public.
+        PassFiole = 26,   // hors combat : je tends ma fiole a au joueur b (public ; refusé s'il n'a plus de place)
+        DropFiole = 27,   // hors combat : je jette ma fiole a pour faire de la place
         Depose = 22       // tribunal, étape 0 : a = -1 rien à déclarer ; a >= 0 : je montre ma fiche n° a ; a = -2 : j'en écris une, pts = { genre, joueur, joueur, réponse }
     }
 
@@ -178,6 +181,8 @@ namespace Deck.Rules.Flow
         public bool fez;           // porte le Fez (visible de tous, jusqu'à la fin de la partie)
         public int bons;           // bons gagnés aux épreuves (publics) : une question de plus à la Taupe pendant la Veillée
         public List<RelicV> relics = new List<RelicV>();   // reliques portées (publiques : tout le monde voit qui porte quoi)
+        public List<FioleV> fioles = new List<FioleV>();   // fioles en poche (publiques), trois au plus ; hors combat c'est cette liste qui fait foi
+        public int fioleSlots;                             // nombre de poches à fioles
     }
 
     /// Une relique : un objet gagné à un événement, qui change les règles pour celui qui le porte.
@@ -190,6 +195,20 @@ namespace Deck.Rules.Flow
         public string classId = "";   // vide : pour tout le monde
         public bool insigne;          // relique insigne (donnée au Couronnement)
         public bool allowed = true;   // dans un coffre : ce joueur peut la porter
+    }
+
+    /// Une fiole : un objet à usage unique, gardé d'un combat à l'autre. Gratuite à utiliser, elle ne compte pas comme une carte.
+    [Serializable]
+    public sealed class FioleV
+    {
+        public int slot;              // emplacement dans la poche de celui qui la porte (à renvoyer dans UseFiole, PassFiole, DropFiole)
+        public string id = "";
+        public string name = "";
+        public string text = "";
+        public int aim;               // 0 : pas de cible ; 1 : on la lance sur un ange ; 2 : un héros la boit (soi ou un allié)
+        public bool rare;
+        public bool louche;           // à double tranchant : elle aide et elle abîme
+        public bool usable;           // en combat, pour mon héros seulement : je peux m'en servir maintenant
     }
 
     [Serializable]
@@ -258,6 +277,7 @@ namespace Deck.Rules.Flow
         public bool shadow;        // Hibou : vrai en forme d'Ombre, faux en forme de Lumière (public)
         public int shadowPlays;    // Hibou : cartes jouées en Ombre depuis qu'il y est (public)
         public int guardedBy = -1; // id d'unité du héros qui encaisse à sa place ce tour (Provocation), -1 sinon
+        public List<FioleV> fioles = new List<FioleV>();   // ses fioles pendant ce combat (publiques)
         public int handCount;
         public int drawCount;
         public int discardCount;
@@ -401,7 +421,7 @@ namespace Deck.Rules.Flow
     public sealed class ShopItemV
     {
         public int index;
-        public string kind = "";          // carte, mention, retrait, secret
+        public string kind = "";          // carte, mention, retrait, fiole, secret
         public string id = "";
         public string name = "";
         public string text = "";
@@ -409,6 +429,8 @@ namespace Deck.Rules.Flow
         public bool sold;
         public bool needsCard;
         public bool secret;               // article que seul le possédé voit
+        public bool rare;                 // fiole rare (deux fois plus chère)
+        public bool louche;               // fiole à double tranchant
         public CardV card = new CardV();
     }
 
