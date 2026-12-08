@@ -30,6 +30,7 @@ namespace Deck.UI
         {
             if (string.IsNullOrEmpty(l.hit) || !_unitsById.TryGetValue(l.targetId, out UnitW uw) || !uw.monster) return at;
             float impact = at + HitImpact / HitFps;
+            DebugAssaultImpactAt = impact;
             SpawnHit(l.hit, l.targetId, at);
             int target = l.targetId;
             _assaultHold[target] = impact + 0.4f;
@@ -55,6 +56,7 @@ namespace Deck.UI
             return impact;
         }
         public int DebugAssaultFx;
+        public float DebugAssaultImpactAt = -10f;
 
         /// <summary>Pour le test : rejoue une ligne GrandArcane (hit « assaut ») sur le premier ange vivant.</summary>
         public bool DebugAssault()
