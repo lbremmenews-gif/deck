@@ -89,13 +89,13 @@ namespace Deck.UI
             };
             _fxList.Add(fx);
             DebugHeroHits++;
-            DebugLastHeroHit = name;
         }
 
         /// <summary>L'impact : éclair d'une image, recul de 22 px et écrasement en 4 images, secousse selon les dégâts.</summary>
         private void HeroHitImpactAt(int targetId, int amount, string name, bool presage)
         {
             DebugLastHeroHitAt = Now;
+            DebugLastHeroHit = name;
             if (presage || !_unitsById.TryGetValue(targetId, out UnitW uw)) return;
             if (Application.isPlaying)
             {

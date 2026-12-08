@@ -11,7 +11,7 @@ namespace Deck.Vfx.Editor
         private void OnPreprocessTexture()
         {
             string path = assetPath.Replace((char)92, '/');
-            bool strike = path.Contains("/_Project/Resources/Strikes/") || path.Contains("/_Project/Resources/Hits/");
+            bool strike = path.Contains("/_Project/Resources/Strikes/") || path.Contains("/_Project/Resources/Hits/") || path.Contains("/_Project/Resources/Deaths/");
             bool relic = path.Contains("/_Project/Resources/Relics/") || path.Contains("/_Project/Resources/Fioles/");
             if (!path.Contains("/_Project/Resources/CardArt/") && !strike && !relic) return;
             var ti = (TextureImporter)assetImporter;

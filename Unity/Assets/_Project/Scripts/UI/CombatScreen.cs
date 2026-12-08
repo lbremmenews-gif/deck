@@ -337,6 +337,7 @@ namespace Deck.UI
             Local(dn.rectTransform, 27, 33, 34, 34);
             _drawT = Txt(dn.transform, "", 17, UiKit.Ink, true);
             UiKit.Stretch(_drawT.rectTransform);
+            MakeClickable(draw, () => ShowPile(0));
             _pioLabel = Txt(_hud, "", 1, UiKit.Ink);
             _pioLabel.gameObject.SetActive(false);
 
@@ -346,6 +347,7 @@ namespace Deck.UI
             Local(dd.rectTransform, -27, 33, 34, 34);
             _discardT = Txt(dd.transform, "", 17, UiKit.Ink, true);
             UiKit.Stretch(_discardT.rectTransform);
+            MakeClickable(disc, () => ShowPile(1));
             _defLabel = Txt(_hud, "", 1, UiKit.Ink);
             _defLabel.gameObject.SetActive(false);
 
@@ -401,6 +403,7 @@ namespace Deck.UI
                 SyncHand(view, animate && !seatChanged);
                 UpdateHud(view);
                 if (animate && !seatChanged && newLines != null && newLines.Count > 0) { Animate(newLines); fed = true; }
+                FinalizeDying();
             }
             else
             {
@@ -592,6 +595,8 @@ namespace Deck.UI
             public float deferredTarget = -1f;
             public string vfxClass;
             public bool mine, dead;
+            public string death = "";
+            public bool dyingPending;
         }
 
         private readonly Dictionary<int, UnitW> _unitsById = new Dictionary<int, UnitW>();
@@ -634,7 +639,9 @@ namespace Deck.UI
                 seen.Add(u.id);
             }
             // Anges à droite, tous sur la même ligne de sol, le groupe centré sur x 1510 (1 à 3) ; à quatre, plus étroits.
-            int n = v.monsters.Count;
+            // Un ange qui tombe garde sa place jusqu'à la fin de sa planche de mort : les autres ne se resserrent qu'après.
+            var foes = FoeLayoutOrder(v);
+            int n = foes.Count;
             if (n > 0)
             {
                 float w = n <= 3 ? 212f : 186f, gap = n <= 3 ? 22f : 20f;
@@ -643,11 +650,13 @@ namespace Deck.UI
                 float x0 = (n <= 3 ? 1510f : 1490f) - total * 0.5f;
                 for (int i = 0; i < n; i++)
                 {
-                    UnitView u = v.monsters[i];
+                    if (foes[i] is UnitW ghost) { ghost.center = new Vector2(x0 + i * (w + gap) + w * 0.5f, feetY - ghost.h * 0.5f); continue; }
+                    UnitView u = (UnitView)foes[i];
                     float feet = feetY;
                     UnitW uw = EnsureUnit(u, "m", w, h, x0 + i * (w + gap) + w * 0.5f, feet - h * 0.5f);
                     uw.feet = feet;
                     UpdateUnit(uw, u, animate);
+                    CacheDeath(uw);
                     seen.Add(u.id);
                 }
             }
@@ -660,7 +669,8 @@ namespace Deck.UI
                 _unitsById.Remove(uw.id);
                 if (animate && uw.monster)
                 {
-                    uw.dyingStart = Mathf.Max(Now, _lastHitAt) + 0.25f;
+                    uw.dyingStart = Mathf.Max(Now, _lastHitAt) + DeathDelay;
+                    uw.dyingPending = true;
                     _dying.Add(uw);
                 }
                 else DestroyNow(uw.root.gameObject);
@@ -879,6 +889,7 @@ namespace Deck.UI
         private sealed class CardW
         {
             public CardView data;
+            public string shadow = "";
             public RectTransform root;
             public Image frame, glow;
             public TextMeshProUGUI cost;
@@ -935,7 +946,7 @@ namespace Deck.UI
                 if (_cards.TryGetValue(cv.instanceId, out CardW c))
                 {
                     if (c.state == 2) { _pendingPlay.Remove(cv.instanceId); c.state = 0; _leaving.Remove(c); } // refusée par l'hôte : elle revient
-                    if (CardChanged(c.data, cv)) { Vector2 p = c.pos; float r = c.rot, s = c.scale; DestroyNow(c.root.gameObject); c = NewCard(cv); c.pos = p; c.rot = r; c.scale = s; _cards[cv.instanceId] = c; }
+                    if (CardChanged(c.data, cv) || c.shadow != ShadowOf(cv)) { Vector2 p = c.pos; float r = c.rot, s = c.scale; DestroyNow(c.root.gameObject); c = NewCard(cv); c.pos = p; c.rot = r; c.scale = s; _cards[cv.instanceId] = c; }
                     c.data = cv;
                 }
                 else
@@ -972,6 +983,7 @@ namespace Deck.UI
         {
             RectTransform root = BuildFace(_hand, "Carte " + cv.name, cv.cardClass, cv.cardType, cv.picto, cv.name, cv.text, cv.cost, out Image frame, out Image glow, out TextMeshProUGUI cost, cv.cardId, FlowCard(cv.instanceId));
             var c = new CardW { data = cv, root = root, frame = frame, glow = glow, cost = cost, scale = HandCardW / FaceW };
+            c.shadow = ShadowOf(cv);
             return c;
         }
 
@@ -1041,6 +1053,7 @@ namespace Deck.UI
             Local(body.rectTransform, (26 + 358) * 0.5f - 192, (336 + 572) * 0.5f - 300, 318, 220);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.enableAutoSizing = true; body.fontSizeMin = 17; body.fontSizeMax = 30;
+            if (meta != null && !string.IsNullOrEmpty(meta.shadowText)) ShadowLine(frame.transform, body, meta.shadowText);
             return root;
         }
 
@@ -1601,7 +1614,11 @@ namespace Deck.UI
                             At(Mathf.Max(hit, now), () => ShowFezNote(note));
                         }
                         break;
-                    case "FoeDied": case "Downed": case "GrandArcane": case "ressenti": case "MarksConsumed":
+                    case "FoeDied":
+                        NoteDeathHit(l, hit);
+                        feelAt = hit;
+                        break;
+                    case "Downed": case "GrandArcane": case "ressenti": case "MarksConsumed":
                         feelAt = hit;
                         break;
                 }
@@ -1744,6 +1761,9 @@ namespace Deck.UI
             for (int i = 0; i < _dying.Count; i++)
             {
                 UnitW uw = _dying[i];
+                int dr = TickDeath(uw, now, st, dt);
+                if (dr > 0) { DestroyNow(uw.root.gameObject); _dying.RemoveAt(i--); continue; }
+                if (dr == 0) continue;
                 float k = (now - uw.dyingStart) / 0.9f;
                 if (k >= 1f) { DestroyNow(uw.root.gameObject); _dying.RemoveAt(i--); continue; }
                 if (k < 0f) { TickUnit(uw, now, st, dt); continue; }
@@ -2080,8 +2100,15 @@ namespace Deck.UI
         private void ShowDeckPopup()
         {
             if (_v == null) return;
-            RectTransform panel = OpenPopup("Ton deck · " + _v.deck.Count + " cartes", 1200, 780);
-            var names = _v.deck.Select(d => "<b>" + d.name + "</b>  <size=15>" + d.text + "</size>").ToList();
+            ShowCardList("Ton deck", _v.deck.Select(d => (d.name, d.text)).ToList());
+        }
+
+        private void ShowCardList(string title, List<(string name, string text)> cards)
+        {
+            RectTransform panel = OpenPopup(title + " · " + cards.Count + (cards.Count > 1 ? " cartes" : " carte"), 1200, 780);
+            DebugPopupTitle = title + " · " + cards.Count;
+            if (cards.Count == 0) { TextMeshProUGUI e = Txt(panel, "Aucune carte.", 24, UiKit.Ink, false); Local(e.rectTransform, 0, 0, 600, 60); return; }
+            var names = cards.Select(d => "<b>" + d.name + "</b>  <size=15>" + d.text + "</size>").ToList();
             int half = (names.Count + 1) / 2;
             for (int col = 0; col < 2; col++)
             {

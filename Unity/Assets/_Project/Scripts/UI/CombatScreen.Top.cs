@@ -111,6 +111,7 @@ namespace Deck.UI
             if (box.sprite == null) box.color = UiKit.Ink;
             Place(box.rectTransform, 1859, 842, 42, 50);
             _exhaustRt = box.rectTransform;
+            MakeClickable(box, () => ShowPile(2));
             _exhaustT = Txt(box.transform, "", 22, UiKit.Cream, true);
             UiKit.Stretch(_exhaustT.rectTransform);
             _exhaustRt.gameObject.SetActive(false);

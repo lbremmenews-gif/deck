@@ -1,0 +1,165 @@
+using System.Collections.Generic;
+using Deck.Authority;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// La fin des anges : quand un ange tombe, sa carte finit d'une de trois façons dessinées à l'encre (Resources/Deaths/mort_&lt;nom&gt;,
+    /// 4 × 4 images de 640 × 800, 12 images/s) : plumes, déchirure ou encre (foes[i].death). La planche démarre 2 images après l'impact
+    /// du dernier coup ; la carte disparaît à l'image 1 avec sa barre de vie, sa bulle et ses icônes ; les autres anges ne se resserrent
+    /// qu'une fois la planche finie. Repères : Docs/maquette-vfx/README.md, « La fin des anges ».
+    /// </summary>
+    public sealed partial class CombatScreen
+    {
+        private const float DeathFps = 12f, DeathDelay = 2f / 12f;
+        private const int DeathFrames = 16, DeathCols = 4, DeathRows = 4;
+        private static readonly Dictionary<string, Texture2D> DeathSheets = new Dictionary<string, Texture2D>();
+        private readonly Dictionary<int, float> _deathHit = new Dictionary<int, float>();
+        private readonly List<int> _foeOrder = new List<int>();
+        private float _relayoutAt = -10f;
+
+        /// <summary>Pour le test : la dernière planche de mort posée.</summary>
+        public string DebugLastDeath = "";
+        public float DebugLastDeathAt = -10f;
+        public float DebugNow => Now;
+
+        /// <summary>Tests (captures) : joue un coup de héros sur un ange, comme s'il venait des règles ; rend l'heure d'impact.</summary>
+        public float DebugPlayHit(string name, int amount)
+        {
+            foreach (UnitW uw in _unitsById.Values)
+            {
+                if (!uw.monster) continue;
+                ResetHeroHits(Now + 0.25f);
+                var l = new EventLine { kind = "Damaged", targetId = uw.id, amount = amount, hit = name };
+                float t = ScheduleHeroHit(l, Now + 0.25f, false);
+                Pop(uw.id, "-" + amount, UiKit.Red, null, t, true, amount, true);
+                return t;
+            }
+            return -1f;
+        }
+
+        /// <summary>Tests (captures) : joue une planche de mort sur le dernier ange, sa carte cachée le temps de la planche.</summary>
+        public float DebugPlayDeath(string name)
+        {
+            Texture2D sheet = DeathSheet(name);
+            UnitW last = null;
+            foreach (UnitW uw in _unitsById.Values) if (uw.monster && (last == null || uw.center.x > last.center.x)) last = uw;
+            if (sheet == null || last == null) return -1f;
+            string keep = last.death; float keepStart = last.dyingStart;
+            last.death = name; last.dyingStart = Now + 0.05f;
+            SpawnDeath(last, sheet);
+            last.death = keep; last.dyingStart = keepStart;
+            UnitW u = last;
+            var gs = u.root.GetComponentsInChildren<Graphic>();
+            At(Now + 0.05f + 1f / DeathFps, () => { foreach (Graphic g in gs) if (g != null) g.canvasRenderer.SetAlpha(0f); });
+            At(Now + 0.05f + DeathFrames / DeathFps, () => { foreach (Graphic g in gs) if (g != null) g.canvasRenderer.SetAlpha(1f); });
+            return Now + 0.05f;
+        }
+
+        public static Texture2D DeathSheet(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return null;
+            if (!DeathSheets.TryGetValue(name, out Texture2D t)) { t = Resources.Load<Texture2D>("Deaths/mort_" + name); DeathSheets[name] = t; }
+            return t;
+        }
+
+        /// <summary>Retient comment l'ange finira, tant qu'il est encore dans la vue.</summary>
+        private void CacheDeath(UnitW uw)
+        {
+            Deck.Rules.Flow.FoeV f = FoeView(uw.id);
+            if (f != null && !string.IsNullOrEmpty(f.death)) uw.death = f.death;
+        }
+
+        /// <summary>Ordre des anges à l'écran : ceux d'avant gardent leur place (les mourants compris), les nouveaux s'ajoutent à droite.</summary>
+        private List<object> FoeLayoutOrder(PlayerView v)
+        {
+            var alive = new Dictionary<int, UnitView>();
+            foreach (UnitView u in v.monsters) alive[u.id] = u;
+            var dying = new Dictionary<int, UnitW>();
+            foreach (UnitW d in _dying) if (d.monster && d.root != null && DeathSheet(d.death) != null && (d.dyingPending || Now - d.dyingStart < DeathFrames / DeathFps)) dying[d.id] = d;
+            foreach (UnitW d in _unitsById.Values) if (d.monster && !alive.ContainsKey(d.id) && DeathSheet(d.death) != null) dying[d.id] = d;
+            var list = new List<object>();
+            var order = new List<int>();
+            foreach (int id in _foeOrder)
+            {
+                if (alive.TryGetValue(id, out UnitView u)) { list.Add(u); order.Add(id); alive.Remove(id); }
+                else if (dying.TryGetValue(id, out UnitW d)) { list.Add(d); order.Add(id); }
+            }
+            foreach (UnitView u in v.monsters) if (alive.ContainsKey(u.id)) { list.Add(u); order.Add(u.id); }
+            _foeOrder.Clear();
+            _foeOrder.AddRange(order);
+            return list;
+        }
+
+        /// <summary>La ligne FoeDied : l'heure du dernier coup qui a abattu cet ange.</summary>
+        private void NoteDeathHit(EventLine l, float hit)
+        {
+            if (l.targetId >= 0) _deathHit[l.targetId] = hit;
+            if (l.sourceId >= 0) _deathHit[l.sourceId] = hit;
+        }
+
+        /// <summary>Après le rejeu des événements : chaque ange tombé démarre sa planche 2 images après son dernier coup.</summary>
+        private void FinalizeDying()
+        {
+            foreach (UnitW uw in _dying)
+            {
+                if (!uw.dyingPending) continue;
+                uw.dyingPending = false;
+                float hit = _deathHit.TryGetValue(uw.id, out float h) ? h : _lastHitAt;
+                uw.dyingStart = Mathf.Max(Now, hit) + DeathDelay;
+                Texture2D sheet = DeathSheet(uw.death);
+                if (sheet == null) continue;
+                SpawnDeath(uw, sheet);
+                float end = uw.dyingStart + DeathFrames / DeathFps;
+                _relayoutAt = Mathf.Max(_relayoutAt, end + 0.02f);
+                At(end + 0.02f, Relayout);
+            }
+            _deathHit.Clear();
+        }
+
+        /// <summary>Planche finie : les anges restants se resserrent.</summary>
+        private void Relayout()
+        {
+            if (Now < _relayoutAt - 0.001f || _v == null) return;
+            if (_v.phase == "Combat" && !_v.over) SyncUnits(_v, true);
+        }
+
+        private void SpawnDeath(UnitW uw, Texture2D sheet)
+        {
+            RectTransform rt = UiKit.Rect("Mort " + uw.death, _fx);
+            var ri = rt.gameObject.AddComponent<RawImage>();
+            ri.texture = sheet; ri.raycastTarget = false; ri.enabled = false;
+            ri.uvRect = new Rect(0, 0, 0, 0);
+            float k = uw.w / 250f;
+            UnitW u = uw;
+            var fx = new Fx { rt = rt, t0 = uw.dyingStart, life = DeathFrames / DeathFps + 0.02f };
+            fx.tick = (f, t) =>
+            {
+                if (t < 0f) { ri.enabled = false; return; }
+                ri.enabled = true;
+                int fr = Mathf.Clamp(Mathf.FloorToInt(t * DeathFps), 0, DeathFrames - 1);
+                ri.uvRect = new Rect(fr % DeathCols / (float)DeathCols, 1f - (fr / DeathCols + 1) / (float)DeathRows, 1f / DeathCols, 1f / DeathRows);
+                Place(rt, u.center.x, u.center.y - 70f * k, 640f * k, 800f * k);
+            };
+            Place(rt, uw.center.x, uw.center.y - 70f * k, 640f * k, 800f * k);
+            _fxList.Add(fx);
+            DebugLastDeath = uw.death;
+            DebugLastDeathAt = uw.dyingStart;
+        }
+
+        /// <summary>Un ange qui tombe : -1 sans planche (ancien fondu), 0 en cours, 1 fini.</summary>
+        private int TickDeath(UnitW uw, float now, float st, float dt)
+        {
+            if (DeathSheet(uw.death) == null) return -1;
+            if (uw.dyingPending) { TickUnit(uw, now, st, dt); return 0; }
+            float t = now - uw.dyingStart;
+            if (t >= DeathFrames / DeathFps) return 1;
+            if (t < 1f / DeathFps) { TickUnit(uw, now, st, dt); return 0; }
+            // Image 1 : la carte, sa barre, sa bulle et ses icônes disparaissent ; la planche continue seule.
+            foreach (Graphic g in uw.root.GetComponentsInChildren<Graphic>()) g.canvasRenderer.SetAlpha(0f);
+            return 0;
+        }
+    }
+}

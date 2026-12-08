@@ -38,6 +38,7 @@ namespace Deck.UI
             if (want.HasValue && want.Value != c.seed) c.NewGame(want.Value); // la scène peut garder une graine fixe : -deck-seed passe avant
             Directory.CreateDirectory(_dir);
             StartCoroutine(Loop());
+            StartCoroutine(WatchHits());
         }
 
         private void Check(bool ok, string what)
@@ -116,6 +117,10 @@ namespace Deck.UI
             var fioleIds = Deck.Rules.Arcana.ArcanaContent.Build().Fioles.Keys.ToList();
             var fioleMissing = fioleIds.Where(id => Resources.Load<Texture2D>("Fioles/" + id) == null).ToList();
             Check(fioleMissing.Count == 0, "les " + fioleIds.Count + " fioles ont leur image" + (fioleMissing.Count > 0 ? " (manquent : " + string.Join(", ", fioleMissing) + ")" : ""));
+            var hitMissing = Deck.Rules.Flow.FlowContent.HitNames.Where(n => { var t = CombatScreen.HitSheet(n); return t == null || t.width < 2000; }).ToList();
+            Check(hitMissing.Count == 0, "les " + Deck.Rules.Flow.FlowContent.HitNames.Length + " planches de coups des héros se chargent" + (hitMissing.Count > 0 ? " (manquent : " + string.Join(", ", hitMissing) + ")" : ""));
+            var deathMissing = Deck.Rules.Flow.FlowContent.DeathNames.Where(n => { var t = CombatScreen.DeathSheet(n); return t == null || t.width < 2000; }).ToList();
+            Check(deathMissing.Count == 0, "les " + Deck.Rules.Flow.FlowContent.DeathNames.Length + " planches de mort se chargent" + (deathMissing.Count > 0 ? " (manquent : " + string.Join(", ", deathMissing) + ")" : ""));
 
             // 1. La carte : tracer, voir le trait chez les autres, effacer, voter.
             _c.AdvanceUntil(me, v => v.phase == "PathChoice" && v.pathPending);
@@ -198,6 +203,31 @@ namespace Deck.UI
                 Check(hitSeen, "un héros touché recule et tremble");
                 { float tp = Time.realtimeSinceStartup; while (!Screen.DebugPunchSeen && Time.realtimeSinceStartup - tp < 2.5f) yield return null; }
                 Check(Screen.DebugPunchSeen, "le nombre d'un coup d'ange jaillit à × 1,5");
+                // 2 quater bis. Les piles : un clic sur la pioche ouvre sa grille, un clic à côté la referme ; puis la défausse.
+                if (View(me).phase == "Combat" && !View(me).over)
+                {
+                    yield return new WaitForSecondsRealtime(1.2f);
+                    yield return Click(new Vector2(62f, 1008f));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Check(Screen.DebugPopupOpen && Screen.DebugPopupTitle.StartsWith("Ta pioche"), "un clic sur la pioche ouvre la grille (" + Screen.DebugPopupTitle + ")");
+                    yield return Shot("../interface-v2/unity_pioche.png");
+                    yield return Click(new Vector2(30f, 300f));
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    Check(!Screen.DebugPopupOpen, "un clic à côté referme la grille");
+                    yield return Click(new Vector2(1852f, 1008f));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Check(Screen.DebugPopupOpen && Screen.DebugPopupTitle.StartsWith("Ta défausse"), "un clic sur la défausse ouvre la grille (" + Screen.DebugPopupTitle + ")");
+                    yield return Click(new Vector2(30f, 300f));
+                    yield return new WaitForSecondsRealtime(0.3f);
+                }
+                // Captures des coups que la graine ne donne pas forcément (feu, épée) et d'une fin en plumes.
+                if (View(me).phase == "Combat" && !View(me).over)
+                {
+                    _forcing = true;
+                    foreach (string n in new[] { "feu", "epee" }) if (!_hitsShot.Contains(n)) { Screen.DebugPlayHit(n, n == "feu" ? 9 : 16); yield return new WaitForSecondsRealtime(1.3f); }
+                    if (!_deathsShot.Contains("plumes")) { Screen.DebugPlayDeath("plumes"); yield return new WaitForSecondsRealtime(1.6f); }
+                    _forcing = false;
+                }
                 // 2 quinquies. Un clic pendant les coups des anges les accélère.
                 bool fastSeen = false;
                 for (int round = 0; round < 60 && !fastSeen; round++)
@@ -406,9 +436,43 @@ namespace Deck.UI
             }
             Debug.Log("[CLIC] reliques : coffre " + seenChest + ", insigne " + seenIns + ", règle " + seenRules + ", pari " + seenWager);
 
+            Check(Screen.DebugHeroHits > 0, "les coups des héros se dessinent sur les anges (" + Screen.DebugHeroHits + " planches ; vus : " + string.Join(", ", _hitsShot) + ")");
+            if (_deathSeen) Check(true, "un ange tombé finit en planche de mort (" + Screen.DebugLastDeath + ")"); else Debug.Log("[CLIC] (aucun ange tombé pendant un rejeu animé)");
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);
+        }
+
+        private readonly List<string> _hitsShot = new List<string>();
+        private bool _deathSeen;
+        private bool _forcing;
+        private readonly List<string> _deathsShot = new List<string>();
+
+        /// <summary>En fond : capture chaque coup de héros voulu à l'image d'impact, et une mort en plumes auréole en l'air.</summary>
+        private IEnumerator WatchHits()
+        {
+            float lastHit = -10f, lastDeath = -10f;
+            var want = new[] { "lame", "feu", "epee" };
+            while (true)
+            {
+                yield return null;
+                if (_c == null || _c.Ui == null || Screen == null) continue;
+                if (Screen.DebugLastHeroHitAt != lastHit)
+                {
+                    lastHit = Screen.DebugLastHeroHitAt;
+                    string n = Screen.DebugLastHeroHit;
+                    if (!_hitsShot.Contains(n)) { _hitsShot.Add(n); if (System.Array.IndexOf(want, n) >= 0) yield return Shot("../coups/unity_touche_" + n + ".png"); }
+                }
+                if (Screen.DebugLastDeathAt != lastDeath)
+                {
+                    lastDeath = Screen.DebugLastDeathAt;
+                    if (!_forcing) _deathSeen = true;
+                    string d = Screen.DebugLastDeath;
+                    float at = lastDeath;
+                    while (Screen.DebugNow < at + 0.55f) yield return null;
+                    if (!_deathsShot.Contains(d) && View(Seat).phase == "Combat" && !View(Seat).over) { _deathsShot.Add(d); yield return Shot("../coups/unity_mort_" + d + ".png"); }
+                }
+            }
         }
 
         private IEnumerator Shot(string name)
