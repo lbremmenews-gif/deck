@@ -108,6 +108,7 @@ namespace Deck.Rules.Flow
                 if (i != Run.Possessed) Say("possession", "L'un de vous a mangé. Ce n'est pas toi.", 1, i, "possession_loyal");
             Jingle("jingle_possession");
             InitClues();
+            InitCouncil();
             Narrate("partie_debut");
             EnterChapter(0);
         }
@@ -146,6 +147,12 @@ namespace Deck.Rules.Flow
             _noticeTitle = title;
             _noticeLines = lines.Where(s => !string.IsNullOrEmpty(s)).ToList();
             foreach (string s in _noticeLines) Say("compte_rendu", s);
+            // le Conseil relit les comptes rendus du chapitre (événements, épreuves) pour en débattre
+            if (Phase != FlowPhase.Council && Phase != FlowPhase.Vigil && Phase != FlowPhase.Tribunal && title != "Le trésor")
+            {
+                _minutes.Add(new NoticeV { id = _noticeId, title = title, lines = new List<string>(_noticeLines) });
+                if (_minutes.Count > MinutesKept) _minutes.RemoveAt(0);
+            }
         }
 
         // ================= Carte du chapitre =================
@@ -167,6 +174,7 @@ namespace Deck.Rules.Flow
             ChapterOrder = order;
             Run.Chapter = Opt.ChapterEncounters ? Opt.Chapters[order] + 1 : 0;
             BuildMap();
+            ResetChapterTally();
             _fights = 0;
             Say("chapitre", Chapter.Name.ToUpperInvariant() + ". " + Chapter.Subtitle, 0, -1, "chapitre_" + Chapter.Id);
             Narrate("chapitre_" + Chapter.Id);
@@ -219,7 +227,7 @@ namespace Deck.Rules.Flow
             Phase = FlowPhase.Map;
             Combat = null; Final = false;
             _pathOptions = Nodes[Current].Next.Where(id => !Nodes[id].Hidden).ToList();
-            _pathVote = new VoteSession(VoteMode.Public, _pathOptions.Count, Enumerable.Range(0, N), Run.Possessed);
+            _pathVote = new VoteSession(VoteMode.Public, _pathOptions.Count, Enumerable.Range(0, N), Run.Possessed) { TieBreaker = Chief };
             _pathBallot = Enumerable.Repeat(-1, N).ToArray();
         }
 
@@ -230,7 +238,7 @@ namespace Deck.Rules.Flow
             if (!_pathVote.Complete) return true;
             VoteResult r = _pathVote.Resolve(Rng);
             int distinct = _pathBallot.Distinct().Count();
-            if (r.Tie) { Say("vote", "Égalité. Le sort décide."); Narrate("vote_egalite"); }
+            if (r.Tie) { Say("vote", r.BrokenByChief ? "Égalité. Le Chef tranche : " + NameOf(Chief) + " choisit le chemin." : "Égalité. Le sort décide."); Narrate("vote_egalite"); }
             else if (distinct > 1) Narrate("vote_desaccord");
             int node = _pathOptions[r.Winner];
             if (Nodes[node].Kind == NodeKind.Secret) Say("vote", "La table fait le détour.");
@@ -310,6 +318,7 @@ namespace Deck.Rules.Flow
                 Narrate(hand ? "main_s_abat" : kind == NodeKind.Boss ? "gardien_" + Chapter.Id : kind == NodeKind.Elite ? "combat_elite" : "combat_debut");
             }
             _fights++;
+            ApplyWatch();
             Pump();
         }
 
@@ -479,7 +488,7 @@ namespace Deck.Rules.Flow
                     if (!heroActor) break;
                     int n = Get(_heroChain, e.Actor) + 1;
                     _heroChain[e.Actor] = n; _killsThisCard = 0; _lastCardActor = e.Actor;
-                    NoteCard(SeatOf(e.Actor), e.Card);
+                    NoteCard(SeatOf(e.Actor), e.Card); Tally(_cCards, SeatOf(e.Actor), 1);
                     if (n > _bestChain) { _bestChain = n; _bestChainBy = e.Actor; }
                     if (n > _gBestChain) { _gBestChain = n; _gBestChainBy = SeatOf(e.Actor); }
                     if (n >= 2) Thrill("enchainement", ChainWord(n), n, e.Actor);
@@ -497,7 +506,7 @@ namespace Deck.Rules.Flow
                             Thrill("degats_tour", "", total, e.Actor);
                             if (before < 100 && total >= 100) Thrill("carnage", "CARNAGE", total, e.Actor);
                             if (e.Amount > _bestHit) { _bestHit = e.Amount; _bestHitBy = e.Actor; }
-                            int seat = SeatOf(e.Actor); _gDamage[seat] = Get(_gDamage, seat) + e.Amount; NoteDamage(seat, e.Amount);
+                            int seat = SeatOf(e.Actor); _gDamage[seat] = Get(_gDamage, seat) + e.Amount; NoteDamage(seat, e.Amount); Tally(_cDamage, seat, e.Amount);
                             if (e.Amount > _gBestHit) { _gBestHit = e.Amount; _gBestHitBy = seat; }
                         }
                         if (e.Kind == AEvent.Damaged && (e.Amount >= 25 || e.Amount >= Math.Max(15, f.MaxHp / 3)))
@@ -509,14 +518,14 @@ namespace Deck.Rules.Flow
                     else if (heroTarget && e.Kind == AEvent.Damaged && e.Actor >= 0 && !heroActor)
                     {
                         _angelHits++; _angelDamage += e.Amount;
-                        int hurt = SeatOf(e.Target); _gTaken[hurt] = Get(_gTaken, hurt) + e.Amount; NoteHurt(hurt, e.Amount);
+                        int hurt = SeatOf(e.Target); _gTaken[hurt] = Get(_gTaken, hurt) + e.Amount; NoteHurt(hurt, e.Amount); Tally(_cHurt, hurt, e.Amount);
                         HeroUnit hu = k.Heroes.First(h => h.Id == e.Target);
                         if (!_lowHpSaid && hu.Alive && e.Amount > 0 && hu.Hp * 4 <= hu.MaxHp) { _lowHpSaid = true; Narrate("pv_bas", ClassOf(hu.Id)); }
                     }
                     break;
                 case AEvent.ArmorGained:
                 case AEvent.Healed:
-                    if (heroTarget && _lastCardActor >= 0 && _lastCardActor != e.Target) NoteHelp(SeatOf(_lastCardActor), e.Amount);
+                    if (heroTarget && _lastCardActor >= 0 && _lastCardActor != e.Target) { NoteHelp(SeatOf(_lastCardActor), e.Amount); Tally(_cHelp, SeatOf(_lastCardActor), e.Amount); }
                     break;
                 case AEvent.FoeDied:
                     _killsThisCard++;
@@ -647,7 +656,7 @@ namespace Deck.Rules.Flow
             if (_rewardDone.All(d => d))
             {
                 _lastGold = 0;
-                if (!StartTreasure()) { if (_thenHotel) StartHotel(true); else BackToMap(); }
+                if (!StartTreasure()) { if (_thenHotel) AfterGuardian(); else BackToMap(); }
             }
             return true;
         }
@@ -729,6 +738,7 @@ namespace Deck.Rules.Flow
                 if (only == null) RevealSecretClue();
             }
             _evVote = _ev.Naming ? null : Run.OpenVote(_ev);
+            if (_evVote != null) _evVote.TieBreaker = Chief;   // le Chef élu au Conseil tranche les égalités des votes à patte levée
             Say("evenement", _ev.Name + ". " + _ev.Text);
             if (!string.IsNullOrEmpty(_ev.Rules)) Say("regle", _ev.Rules);
             if (_ev.Vocal) Narrate("vote_ouvert");
@@ -879,7 +889,7 @@ namespace Deck.Rules.Flow
                 if (StartTreasure()) return;
                 _inTreasure = false;
                 Notice("Le trésor", _evLines);
-                if (_thenHotel) StartHotel(true); else BackToMap();
+                if (_thenHotel) AfterGuardian(); else BackToMap();
                 return;
             }
             Notice(_ev.Name, _evLines);
@@ -1072,6 +1082,7 @@ namespace Deck.Rules.Flow
                 case FlowPhase.Tribunal: return TribunalIntent(it);
                 case FlowPhase.Trial: return TrialIntent(it);
                 case FlowPhase.Vigil: return VigilIntent(it);
+                case FlowPhase.Council: return CouncilIntent(it);
             }
             return false;
         }
@@ -1171,7 +1182,7 @@ namespace Deck.Rules.Flow
             if (d.Kind == CardKind.Malediction) return "malediction";
             switch (d.ClassId)
             {
-                case ArcanaContent.Crapaud: case ArcanaContent.Rat: case ArcanaContent.Hibou: case ArcanaContent.Serpent: return d.ClassId;
+                case ArcanaContent.Crapaud: case ArcanaContent.Rat: case ArcanaContent.Hibou: case ArcanaContent.Serpent: case ArcanaContent.AtoutClass: return d.ClassId;
                 default: return "neutre";
             }
         }
@@ -1232,7 +1243,7 @@ namespace Deck.Rules.Flow
                 index = index, id = d.Id, name = c.Label, text = ArcanaText.Describe(_describer, null, c), cost = BaseCost(c),
                 aim = (int)d.Aim, kind = KindName(d.Kind), classId = Frame(d), rarity = d.Rarity.ToString().ToLowerInvariant(),
                 glyph = Glyph(d.Effects.Count > 0 ? d.Effects[0].Op.ToString() : "", d.Kind), up = c.Up, louche = d.Louche,
-                mention = c.Mention != null ? c.Mention.Name : "", upgradable = !c.Up && d.Kind != CardKind.Malediction
+                mention = c.Mention != null ? c.Mention.Name : "", upgradable = !c.Up && d.Kind != CardKind.Malediction, atout = d.Rarity == Rarity.Atout
             };
         }
 
@@ -1287,7 +1298,7 @@ namespace Deck.Rules.Flow
                     return _fightKind == NodeKind.Boss ? "boss_" + Chapter.Id : _fightKind == NodeKind.Elite ? "elite" : "combat_" + Chapter.Id;
                 case FlowPhase.Event: return _evSecret ? "zone_secrete" : "evenement";
                 case FlowPhase.Hotel: case FlowPhase.Vigil: return "hotel";
-                case FlowPhase.Trial: return "evenement";
+                case FlowPhase.Trial: case FlowPhase.Council: return "evenement";
                 case FlowPhase.Tribunal: return "tribunal";
                 case FlowPhase.Over: return Run.Outcome == RunOutcome.Table ? "fin_restes" : "fin_melchisedech";
                 default: return "carte_" + Chapter.Id;
@@ -1309,6 +1320,7 @@ namespace Deck.Rules.Flow
                 case FlowPhase.Tribunal: return _tribStage == 0 ? _depo.Length > i && _depo[i] != null : _tribBallot.Length > i && _tribBallot[i] != -2;
                 case FlowPhase.Trial: return TrialSeatReady(i);
                 case FlowPhase.Vigil: return _vigilReady.Length > i && _vigilReady[i];
+                case FlowPhase.Council: return CouncilSeatReady(i);
                 case FlowPhase.Combat:
                     {
                         if (Combat == null) return false;
@@ -1333,14 +1345,14 @@ namespace Deck.Rules.Flow
             HeroLoadout me = Run.Party[seat];
             bool poss = seat == Run.Possessed;
             v.possessed = poss; v.gold = me.Gold; v.hp = me.Hp; v.maxHp = Run.MaxHpOf(seat); v.classId = me.ClassId;
-            v.voiceChat = Phase == FlowPhase.Tribunal || Phase == FlowPhase.Trial || (Phase == FlowPhase.Event && _ev != null && _ev.Vocal);
+            v.voiceChat = Phase == FlowPhase.Tribunal || Phase == FlowPhase.Trial || Phase == FlowPhase.Council || (Phase == FlowPhase.Event && _ev != null && _ev.Vocal);
             for (int i = 0; i < N; i++)
             {
                 HeroLoadout l = Run.Party[i];
-                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), fez = Run.Fez == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
+                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), fez = Run.Fez == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
                     fioles = FiolesOf(SeatFioles(i)), fioleSlots = Cat.Balance.FioleSlots });
             }
-            v.fez = Run.Fez;
+            v.fez = Run.Fez; v.chief = Chief; v.watched = Watched;
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
             v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };
 
@@ -1382,6 +1394,7 @@ namespace Deck.Rules.Flow
                     for (int i = 0; i < _offers[seat].Count; i++) v.reward.offers.Add(CardOf(_offers[seat][i], i));
             }
             if (Phase == FlowPhase.Event && _ev != null) FillEvent(v, seat);
+            if (Phase == FlowPhase.Council) FillCouncil(v, seat);
             if (Phase == FlowPhase.Hotel)
             {
                 v.hotel.action = _hotelAction[seat];
@@ -1463,6 +1476,7 @@ namespace Deck.Rules.Flow
                     shadow = h.Shadow, shadowPlays = h.ShadowPlays, guardedBy = u != null ? u.GuardedBy : -1,
                     fioles = FiolesOf(h.Fioles, h.Id == hero && u != null && u.Alive && !u.Ended && !k.Announcing && !k.Over),
                     shown = h.Shown, assaultHeldUp = h.AssaultHeldUp, shownCover = h.ShownCover,
+                    open = u != null && u.Open, openHand = OpenHand(u),
                     hasFamiliar = h.Familiar != null,
                     familiar = h.Familiar == null ? new FamiliarV() : new FamiliarV
                     {
@@ -1480,7 +1494,7 @@ namespace Deck.Rules.Flow
                     {
                         index = i, id = cv.Id, name = cv.Name, text = cv.Text, cost = cv.Cost, playable = cv.Playable, aim = (int)cv.Aim,
                         kind = KindName(cv.Kind), classId = Frame(d), rarity = cv.Rarity.ToString().ToLowerInvariant(), glyph = Glyph(cv.MainOp, cv.Kind),
-                        up = cv.Up, louche = d.Louche, shadowText = cv.ShadowText ?? "",
+                        up = cv.Up, louche = d.Louche, shadowText = cv.ShadowText ?? "", atout = d.Rarity == Rarity.Atout,
                         ephemeral = u != null && i < u.Hand.Count && u.Hand[i].Ephemeral,
                         pick = d.Effects.Any(f => f.Op == Op.DiscardPick || f.Op == Op.ExhaustPick || f.Op == Op.CopyPick || f.Op == Op.GiveCard) ? 1 : 0
                     });
@@ -1536,6 +1550,15 @@ namespace Deck.Rules.Flow
                 }
                 c.bossNotes.AddRange(Run.FinalLoadout().Notes);
             }
+        }
+
+        /// La main d'un héros qui joue à découvert (sous surveillance, ou L'Œil de la Taupe) : toute la table la voit.
+        private List<CardV> OpenHand(HeroUnit u)
+        {
+            var l = new List<CardV>();
+            if (u == null || !u.Open) return l;
+            for (int i = 0; i < u.Hand.Count; i++) l.Add(CardOf(u.Hand[i], i));
+            return l;
         }
 
         private static string BossGlyph(string op)

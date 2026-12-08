@@ -12,7 +12,10 @@ namespace Deck.Rules.Flow
         /// Une épreuve (Le Tronc, La Corde, La Question de la Taupe) : on y gagne des bons pour interroger la Taupe.
         Trial = 7,
         /// La Veillée : la nuit au Carole Hotel, juste avant le tribunal. Chacun interroge la Taupe ; le possédé fait un tour.
-        Vigil = 8
+        Vigil = 8,
+        /// Le Conseil : après chaque gardien vaincu, avant le Carole Hotel. Le Bilan du chapitre, l'élection du Chef,
+        /// les Atouts donnés par vote, la Réquisition du Chef, le Soupçon (voir ArcanaGame.Council.cs).
+        Council = 9
     }
 
     public enum NodeKind { Start = 0, Combat = 1, Elite = 2, Mystery = 3, Hotel = 4, Boss = 5, Secret = 6 }
@@ -49,6 +52,9 @@ namespace Deck.Rules.Flow
         DropFiole = 27,   // hors combat : je jette ma fiole a pour faire de la place
         Note = 29,        // à tout moment : je note pour moi seul que j'écarte le joueur a (bascule ; privé, voir board[i].noted). Le jeu ne coche plus rien à ma place.
         Pin = 28,         // à tout moment : j'épingle un soupçon sur le joueur a, à la vue de tous (-1 : je retire mon épingle). Le plus soupçonné ne reçoit pas de piste.
+        // ----- le Conseil (voir ArcanaGame.Council.cs) -----
+        Council = 30,     // selon council.stage. 0 (le Bilan) : a = 0, j'ai lu. 1 (le Chef) : a = le joueur que j'élis (pas moi). 2 (les Atouts) : a = le joueur à qui je donne l'Atout en jeu (pas moi). 3 (la Réquisition), le Chef seul : a = le joueur à qui il prend (-1 : il ne prend rien), b = index de la carte dans le deck de ce joueur (council.decks), c = le joueur qui la reçoit. 4 (le Soupçon) : a = le joueur que j'épingle, -1 personne. Aux étapes 1, 2 et 4 on peut changer d'avis tant que tout le monde n'a pas voté.
+        CouncilTrap = 31, // Conseil, étape 2, possédé seulement : a = index de l'Atout à piéger (coûte council.trapCost Dîme, une seule fois par Conseil), -1 pour retirer le piège tant que l'Atout n'est pas donné
         Depose = 22       // tribunal, étape 0 : a = -1 rien à déclarer ; a >= 0 : je montre ma fiche n° a ; a = -2 : j'en écris une, pts = { genre, joueur, joueur, réponse } (une piste : { 3, mesure, forme, n° du combat })
     }
 
@@ -110,6 +116,8 @@ namespace Deck.Rules.Flow
         public bool Clues = true;
         /// Un « mystère » du chemin est une épreuve une fois sur TrialOdds (0 : jamais ; il en reste une avant chaque tribunal).
         public int TrialOdds = 3;
+        /// Le Conseil de fin de chapitre (Bilan, Chef, Atouts, Réquisition, Soupçon). Faux : on passe du gardien au Carole Hotel comme avant.
+        public bool Council = true;
 
         public static FlowOptions Full() => new FlowOptions();
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
@@ -171,6 +179,9 @@ namespace Deck.Rules.Flow
         public string upText = "";
         public int upCost;
         public int price;
+        public bool atout;          // un Atout : carte sans classe, donnée par vote au Conseil (cadre « atout »)
+        public bool trapped;        // Conseil, pour le possédé seulement : il a piégé cet Atout
+        public bool takeable;       // Conseil, étape de la Réquisition : le Chef peut prendre cette carte
     }
 
     [Serializable]
@@ -184,6 +195,8 @@ namespace Deck.Rules.Flow
         public int deckCount;
         public bool ready;         // a fini ce que la phase lui demande (vote, souvenir, hôtel, bulletin)
         public bool fez;           // porte le Fez (visible de tous, jusqu'à la fin de la partie)
+        public bool chief;         // le Chef élu au dernier Conseil : il tranche les égalités des votes à patte levée (public)
+        public bool watched;       // sous surveillance jusqu'au prochain Conseil : en combat, toute la table voit sa main (public)
         public int pin = -1;       // le joueur qu'il soupçonne à voix haute (-1 : personne) ; public
         public int pinnedBy;       // combien de joueurs le soupçonnent ; public
         public int bons;           // bons gagnés aux épreuves (publics) : une question de plus à la Taupe pendant la Veillée
@@ -289,6 +302,8 @@ namespace Deck.Rules.Flow
         public bool shown;         // la Main le montre du doigt : son prochain coup ne tombe que sur lui, deux fois plus fort (public)
         public int assaultHeldUp;  // tours finis où il était le seul héros debout à ne pas avoir marqué un ange (public, pour l'enquête)
         public int shownCover;     // Armure, soins et Gardes donnés à un allié montré du doigt (public, pour l'enquête)
+        public bool open;          // sa main se joue à découvert (sous surveillance, ou L'Œil de la Taupe) : openHand est remplie pour toute la table
+        public List<CardV> openHand = new List<CardV>();
         public bool hasFamiliar;   // Serpent : un familier se tient à ses pieds (public)
         public FamiliarV familiar = new FamiliarV();       // à lire seulement si hasFamiliar
         public int handCount;
@@ -607,6 +622,55 @@ namespace Deck.Rules.Flow
         public List<AskV> myTricks = new List<AskV>();   // kind = le tour, a = le joueur visé
     }
 
+    // ---------- Le Conseil ----------
+
+    /// Une ligne du Bilan : ce qu'un joueur a fait pendant le chapitre (la somme des procès-verbaux de ses combats).
+    [Serializable]
+    public sealed class CouncilRowV
+    {
+        public int player;
+        public int damage;                // dégâts portés aux anges
+        public int help;                  // Armure et soins donnés aux autres
+        public int hpLost;                // PV perdus
+        public int energyLeft;            // énergie laissée sur la table en fin de tour
+        public int cards;                 // cartes jouées
+    }
+
+    /// Le deck d'un joueur, ouvert sur la table pendant la Réquisition.
+    [Serializable]
+    public sealed class DeckV
+    {
+        public int player;
+        public List<CardV> cards = new List<CardV>();   // index = sa place dans le deck (à renvoyer dans b) ; takeable = le Chef peut la prendre
+    }
+
+    [Serializable]
+    public sealed class CouncilV
+    {
+        public int number;                // 1 = le premier Conseil de la partie
+        public int stage;                 // 0 le Bilan, 1 le Chef, 2 les Atouts, 3 la Réquisition, 4 le Soupçon
+        public string title = "";         // le nom de l'étape
+        public string text = "";          // une phrase d'ambiance
+        public string rules = "";         // la règle de l'étape, en clair
+        public List<CouncilRowV> rows = new List<CouncilRowV>();
+        public List<AwardV> titles = new List<AwardV>();     // main_lourde, bonne_ame, tire_au_flanc (player = -1 : personne ne l'a mérité)
+        public List<NoticeV> minutes = new List<NoticeV>();  // les comptes rendus du chapitre (événements, épreuves), pour en débattre
+        public List<OptionV> candidates = new List<OptionV>();   // étapes 1, 2 et 4 : les joueurs ; allowed = je peux le choisir
+        public int myVote = -2;           // -2 : pas encore voté ; étape 4 : -1 = personne
+        public int votedCount;
+        public List<BallotV> ballots = new List<BallotV>();  // votes à patte levée : visibles dès qu'ils sont posés
+        public List<CardV> atouts = new List<CardV>();       // les Atouts de ce Conseil
+        public List<int> atoutTo = new List<int>();          // à qui chaque Atout est allé (-1 : pas encore donné)
+        public int atoutIndex = -1;       // étape 2 : l'Atout en jeu
+        public bool canTrap;              // possédé seulement : il peut encore piéger un Atout
+        public int trapCost;
+        public int trapped = -1;          // possédé seulement : l'Atout qu'il a piégé (-1 : aucun)
+        public int chief = -1;            // le Chef (élu à l'étape 1 ; avant, celui du Conseil précédent)
+        public List<DeckV> decks = new List<DeckV>();        // étape 3 : tous les decks, ouverts pour toute la table
+        public bool iAct;                 // étape 3 : c'est à moi (le Chef) de jouer
+        public List<string> lines = new List<string>();      // ce que ce Conseil a déjà décidé
+    }
+
     /// <summary>Une distinction de fin de partie : « La main lourde : J2, 412 dégâts ».</summary>
     [Serializable]
     public sealed class AwardV
@@ -650,6 +714,9 @@ namespace Deck.Rules.Flow
         public int hp;
         public int maxHp;
         public string classId = "";
+        public int chief = -1;            // le Chef élu au dernier Conseil (-1 : personne). Public. Il tranche les égalités des votes à patte levée.
+        public int watched = -1;          // le joueur sous surveillance (-1 : personne). Public. En combat, toute la table voit sa main.
+        public CouncilV council = new CouncilV();
         public int fez = -1;              // le siège qui porte le Fez (-1 : personne). Public. Au combat final, s'il vaut combat.bossPlayer, le fez est sur Melchisédech.
         public bool voiceChat;            // le vocal de groupe est ouvert pendant cette phase
         public string music = "";         // quelle musique jouer : carte_<chapitre>, combat_<chapitre>, elite, boss_<chapitre>, final, evenement, hotel, tribunal, fin_restes, fin_melchisedech

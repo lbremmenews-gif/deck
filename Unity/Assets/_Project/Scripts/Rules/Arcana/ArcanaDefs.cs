@@ -8,13 +8,17 @@ namespace Deck.Rules.Arcana
 
     public enum Aim { None, Enemy, Ally, Other }
 
-    public enum Sel { Target, Self, AllEnemies, RandomEnemy, AllHeroes, OtherHeroes, MostWounded }
+    public enum Sel { Target, Self, AllEnemies, RandomEnemy, AllHeroes, OtherHeroes, MostWounded,
+        /// Un héros debout tiré au sort, celui qui joue compris (La Courte Paille).
+        RandomHero }
 
     public enum CardKind { Attaque, Parade, Pouvoir, Malediction }
 
     /// Cinq niveaux de souvenirs : Commune, PeuCommune, Rare, Legendaire, Mythique. Plus c'est rare, plus c'est dur à obtenir.
     /// (Les nouvelles valeurs sont à la fin pour ne pas déplacer les anciennes.)
-    public enum Rarity { Depart, Commune, Rare, Legendaire, Jeton, Interdit, PeuCommune, Mythique }
+    public enum Rarity { Depart, Commune, Rare, Legendaire, Jeton, Interdit, PeuCommune, Mythique,
+        /// Un Atout : une carte sans classe, que la table attribue par vote au Conseil (ArcanaAtouts.cs). Jamais proposée en souvenir.
+        Atout }
 
     public enum Op
     {
@@ -32,7 +36,11 @@ namespace Deck.Rules.Arcana
         Form,
         /// Les familiers du Serpent. Summon : CardId = le familier. Bite : il mord Amount fois (sans familier : invoque CardId).
         /// Feed : +Amount PV et +Per Morsure (sans familier : invoque CardId). Devour : le Serpent le ravale et récupère ses PV.
-        Summon, Bite, Feed, Devour
+        Summon, Bite, Feed, Devour,
+        /// Les Atouts (ArcanaAtouts.cs) : la carte part dans la main de l'allié visé ; la main d'un héros se joue à découvert ;
+        /// l'ange est marqué au nom de tous ; l'allié visé encaisse pour tout le monde ; tous à l'Armure du mieux protégé ;
+        /// échange de PV ; chacun refait sa main ; les anges perdent leur tour ; toute son énergie à un allié.
+        PassTo, Reveal, TagAll, TauntAlly, ShareArmor, SwapHp, Mulligan, StunAll, GiveEnergy
     }
 
     /// Ce qui s'ajoute au montant d'un effet : Amount + Per × (ce que compte Scale).
@@ -40,7 +48,9 @@ namespace Deck.Rules.Arcana
     {
         None, Armor, MarkOnTarget, AttacksPlayed, ExhaustPile, OthersHitTarget, GageOnTarget, Kept, Counted,
         DoubleIfMarked,
-        Forge, CreatedThisTurn, MissingHp, AlliesEnded, SuitsOnTarget, Dime
+        Forge, CreatedThisTurn, MissingHp, AlliesEnded, SuitsOnTarget, Dime,
+        /// Cartes jouées par toute la table depuis le début du tour (L'Unisson).
+        TablePlayed
     }
 
     public enum CostRule { None, PerAllyAttacker, PerExhaustAnyone, PerKept }
@@ -392,6 +402,14 @@ namespace Deck.Rules.Arcana
         /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
         /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
         public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 74 }, { "hibou", 100 }, { "serpent", 105 } };
+        /// Le Conseil : un Atout piégé par le possédé fait perdre ceci à chaque héros la première fois qu'on le joue ; ce que le piège lui coûte en Dîme ;
+        /// nombre d'Atouts mis sur la table à chaque Conseil ; pièces données par un titre du Bilan.
+        public int TrapHpLoss = 6;
+        public int TrapCost = 1;
+        public int AtoutsPerCouncil = 2;
+        public int TitleGold = 15;
+        /// Ce que le possédé touche, en secret, quand un Conseil se termine sans le mettre sous surveillance.
+        public int CouncilDime = 1;
         public int GoldPerFight = 20;
         public int GoldElite = 35;
         public int GoldBoss = 50;
@@ -406,6 +424,8 @@ namespace Deck.Rules.Arcana
         public readonly Dictionary<string, HeroClass> Classes = new Dictionary<string, HeroClass>();
         public readonly Dictionary<string, Encounter> Encounters = new Dictionary<string, Encounter>();
         public readonly List<string> Neutral = new List<string>();
+        /// Les Atouts : cartes sans classe, données par vote au Conseil de fin de chapitre.
+        public readonly List<string> Atouts = new List<string>();
         public readonly Dictionary<string, BossCard> BossCards = new Dictionary<string, BossCard>();
         /// Le deck de base de Melchisédech (identifiants répétés).
         public readonly List<string> BossDeck = new List<string>();

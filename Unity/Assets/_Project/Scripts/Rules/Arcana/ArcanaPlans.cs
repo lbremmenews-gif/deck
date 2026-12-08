@@ -148,6 +148,7 @@ namespace Deck.Rules.Arcana
                 case Rarity.Legendaire: return 4;
                 case Rarity.Mythique: return 5;
                 case Rarity.Interdit: return 5;
+                case Rarity.Atout: return 4;
                 default: return 0;
             }
         }
@@ -275,6 +276,9 @@ namespace Deck.Rules.Arcana
                 case Op.VoiceShield:
                     VoiceShieldRound = Round;
                     Emit(AEvent.Buffed, actor: h.Id, vfx: "silence_rangs", text: "Silence dans les rangs : jusqu'au prochain tour, aucune Voix ne porte.");
+                    break;
+                default:
+                    ApplyAtout(h, c, fx, tf, th, n, ref counted);
                     break;
             }
         }

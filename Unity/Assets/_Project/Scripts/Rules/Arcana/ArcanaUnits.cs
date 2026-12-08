@@ -40,6 +40,8 @@ namespace Deck.Rules.Arcana
         public bool Ephemeral;
         /// Bonus de dégâts gagné pour toute la partie (Trophée).
         public int Perm;
+        /// Atout piégé par le possédé au Conseil : la première fois qu'on le joue, il ne fait pas son effet et chaque héros perd des PV. Ensuite il est sain.
+        public bool Trapped;
 
         public string Label => Def.Name + (Up ? "+" : "");
         public bool Retains => Def.Retain || (Mention != null && Mention.Kind == MentionKind.Veilleuse);
@@ -124,6 +126,8 @@ namespace Deck.Rules.Arcana
         /// Armure et soins donnés à un allié que la Main de Dieu montrait du doigt (une Garde compte pour 20).
         public int AssaultHeldUp;
         public int ShownCover;
+        /// Sa main se joue à découvert : toute la table la voit jusqu'à la fin du combat (sous surveillance, ou L'Œil de la Taupe).
+        public bool Open;
 
         public int Power(PassiveKind k)
         {

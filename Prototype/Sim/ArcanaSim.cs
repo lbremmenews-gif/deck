@@ -410,7 +410,8 @@ namespace Deck.Sim
                 + ",\"shadowPercent\":" + b.ShadowPercent + ",\"dawnArmorPerCard\":" + b.DawnArmorPerCard + ",\"fioleSlots\":" + b.FioleSlots + ",\"fioleDropPercent\":" + b.FioleDropPercent
                 + ",\"fioleDropStep\":" + b.FioleDropStep + ",\"fioleDropMin\":" + b.FioleDropMin + ",\"fioleDropMax\":" + b.FioleDropMax + ",\"loucheFioleWeight\":" + b.LoucheFioleWeight
                 + ",\"wagerHp\":" + b.WagerHpPercent + ",\"wagerDamage\":" + b.WagerDamagePercent + ",\"spoilCost\":" + b.SpoilCost + ",\"loucheRelicPercent\":" + b.LoucheRelicPercent
-                + ",\"insigneOffers\":" + b.InsigneOffers + ",\"finalRelicHp\":" + b.FinalRelicHpPercent + "},");
+                + ",\"insigneOffers\":" + b.InsigneOffers + ",\"finalRelicHp\":" + b.FinalRelicHpPercent
+                + ",\"trapHpLoss\":" + b.TrapHpLoss + ",\"trapCost\":" + b.TrapCost + ",\"atoutsPerCouncil\":" + b.AtoutsPerCouncil + ",\"titleGold\":" + b.TitleGold + ",\"councilDime\":" + b.CouncilDime + "},");
             sb.Append("\"final\":{\"hp\":" + b.FinalHp + ",\"hpByHeroes\":[" + string.Join(",", b.FinalHpByHeroes) + "],\"energy\":" + b.BossEnergy + ",\"hand\":" + b.BossHand + ",\"hidden\":" + b.BossHiddenPerTurn
                 + ",\"reignHp\":" + b.ReignHpPercent + ",\"reignMax\":" + b.ReignMax + ",\"unspentHp\":" + b.UnspentDimeHpPercent + ",\"covenantForce\":" + b.CovenantForce + ",\"covenantCard\":" + Q(b.CovenantCard)
                 + ",\"throneBelow\":" + b.ThroneBelowPercent + ",\"throneCard\":" + Q(b.ThroneCard) + ",\"throneCards\":" + b.ThroneCards + ",\"sealFlesh\":" + b.SealFleshPercent + ",\"sealWrath\":" + b.SealWrathForce
@@ -448,6 +449,7 @@ namespace Deck.Sim
                 + ",\"innate\":" + Q(h.Innate.ToString()) + ",\"innateValue\":" + h.InnateValue + ",\"innateName\":" + Q(h.InnateName) + ",\"innateText\":" + Q(h.InnateText)
                 + ",\"starter\":[" + string.Join(",", h.Starter.Select(Q)) + "],\"loot\":[" + string.Join(",", h.Loot.Select(Q)) + "],\"forbidden\":" + Q(h.Forbidden) + "}")) + "},");
             sb.Append("\"neutral\":[" + string.Join(",", cat.Neutral.Select(Q)) + "],");
+            sb.Append("\"atouts\":[" + string.Join(",", cat.Atouts.Select(Q)) + "],");
             sb.Append("\"foes\":{" + string.Join(",", cat.Foes.Values.Select(f =>
                 Q(f.Id) + ":{\"id\":" + Q(f.Id) + ",\"name\":" + Q(f.Name) + ",\"text\":" + Q(f.Text) + ",\"hp\":" + f.Hp + ",\"hidden\":" + J(f.HiddenIntent) + ",\"unstoppable\":" + J(f.Unstoppable)
                 + ",\"enrage\":" + f.EnrageBelowPercent + ",\"pattern\":" + Moves(f.Pattern) + ",\"enragePattern\":" + Moves(f.EnragePattern)
