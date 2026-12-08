@@ -250,6 +250,8 @@ namespace Deck.UI
 
         private bool _retry;
         private int _waitedFlying;
+        private int _lastSlot = -1;
+        private static string HandSig(PlayerView pv) => pv == null ? "" : pv.hand.Count + "|" + string.Join(",", pv.hand.Select(c => c.cardId));
 
         private IEnumerator Perform(PlayerView v, F.FlowIntent fi)
         {
@@ -258,17 +260,18 @@ namespace Deck.UI
             string what = kind.ToString();
             string label = ""; bool clicked = false;
             int before = ViewVersion();
+            string handBefore = HandSig(View());
             switch (kind)
             {
                 case FK.PlayCard:
                     {
-                        int slot = Screen.DebugHandSlotOf(fi.a);
+                        int slot = Screen.DebugHandSlotOf(fi.a); _lastSlot = slot;
                         if (slot < 0 || fi.c >= 0) break;
                         // une carte qui vole encore (pioche, main qui se resserre) n'est pas encore à sa place : un joueur attend qu'elle se pose
                         float settle = Time.time + 2f;
                         while (Time.time < settle && (Screen.DebugHandPosNow(slot) - Screen.DebugHandPos(slot)).magnitude > 6f) yield return null;
                         if (Time.time > settle - 1.8f) _waitedFlying++;
-                        yield return ClickStage(Screen.DebugHandPos(slot));
+                        { Vector2 hp = Screen.DebugHandPos(slot); yield return ClickStage(new Vector2(hp.x, Mathf.Min(hp.y, 1040f))); } // la partie visible de la carte, comme un joueur
                         yield return new WaitForSecondsRealtime(0.25f);
                         if (fi.b >= 0)
                         {
@@ -372,10 +375,11 @@ namespace Deck.UI
             }
             if (clicked)
             {
-                // le clic a-t-il porté ? l'hôte renvoie une vue neuve
+                // le clic a-t-il porté ? l'hôte renvoie une vue neuve, même après un refus : pour une carte, elle doit avoir quitté la main
+                bool Took() { if (ViewVersion() == before) return false; if (fi.Kind != FK.PlayCard) return true; return HandSig(View()) != handBefore; }
                 float until = Time.time + 3f;
-                while (ViewVersion() == before && Time.time < until) yield return null;
-                if (ViewVersion() != before) { Count(_clicked, label); Log("clic : " + label); yield break; }
+                while (!Took() && Time.time < until) yield return null;
+                if (Took()) { Count(_clicked, label); Log("clic : " + label); yield break; }
                 Screen.DebugCancelAim();
                 if (!_retry)
                 {
@@ -383,11 +387,11 @@ namespace Deck.UI
                     _retry = true;
                     yield return new WaitForSecondsRealtime(1.2f);
                     PlayerView again = View();
-                    if (again != null && again.hasFlow && again.flow != null && ViewVersion() == before) { yield return Perform(again, fi); _retry = false; yield break; }
+                    if (again != null && again.hasFlow && again.flow != null && !Took()) { yield return Perform(again, fi); _retry = false; yield break; }
                     _retry = false;
-                    if (ViewVersion() != before) { Count(_clicked, label); yield break; }
+                    if (Took()) { Count(_clicked, label); yield break; }
                 }
-                Log("clic sans effet : " + label + " (" + what + " a=" + fi.a + " b=" + fi.b + ") ; le robot le fait");
+                Log("clic sans effet : " + label + " (" + what + " a=" + fi.a + " b=" + fi.b + ")" + (label == "carte jouée" ? " ; main de " + Screen.DebugHandCount + " cartes, rang " + _lastSlot + ", survol " + Screen.DebugHoverSlot : "") + " ; le robot le fait");
                 Screen.DebugCancelAim();
                 what += " (clic sans effet)";
             }

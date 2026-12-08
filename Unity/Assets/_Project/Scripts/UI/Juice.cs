@@ -313,8 +313,7 @@ namespace Deck.UI
                 cg.blocksRaycasts = false; cg.interactable = false;
                 TextMeshProUGUI t = Label(rt, "", 40f, UiKit.Ink, true);
                 t.lineSpacing = -18f; // « ×N » au-dessus, les dégâts dessous : un compteur par héros, sans chevaucher le voisin
-                t.outlineWidth = 0.2f;
-                t.outlineColor = UiKit.Cream;
+                if (t.fontSharedMaterial != null) { t.outlineWidth = 0.2f; t.outlineColor = UiKit.Cream; } // en ligne, la police peut ne pas avoir encore son matériau
                 c = new ChainW { rt = rt, text = t, cg = cg };
                 Chains[heroId] = c;
             }
@@ -327,7 +326,7 @@ namespace Deck.UI
             string s = c.n >= 2 ? "×" + c.n : "";
             if (c.damage > 0) s += (s.Length > 0 ? "\n" : "") + "<size=62%>" + c.damage + " dégâts</size>";
             c.text.text = s; c.text.color = col; c.text.fontSize = size;
-            c.text.outlineColor = c.n >= 5 ? UiKit.Ink : UiKit.Cream;
+            if (c.text.fontSharedMaterial != null) c.text.outlineColor = c.n >= 5 ? UiKit.Ink : UiKit.Cream;
         }
 
         /// <summary>Efface les compteurs (début de tour, tour des anges, fin de combat).</summary>
