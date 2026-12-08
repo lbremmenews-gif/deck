@@ -33,6 +33,8 @@ namespace Deck.UI
         public static float BotPace = 0.45f;
         /// <summary>Tests : gestes de robots joués un par un depuis le début.</summary>
         public static int DebugPacedSteps;
+        /// <summary>Tests : heure du dernier geste de robot joué un par un.</summary>
+        public static float DebugLastPacedAt;
         private float _botAt = -1f;   // heure du prochain geste d'un robot ; négatif : rien en attente
         private float _botWaitFrom;   // heure du dernier geste : les robots n'attendent jamais l'écran plus de 6 s
         private int _botNext;         // à qui le tour : les robots jouent chacun leur tour, pas l'un après l'autre en entier
@@ -66,6 +68,7 @@ namespace Deck.UI
                 acted = true;
                 _botNext = (idx + 1) % bots.Count;
                 DebugPacedSteps++;
+                DebugLastPacedAt = now;
             }
             if (!acted) { _botAt = -1f; return; }
             _botWaitFrom = now;
@@ -96,6 +99,7 @@ namespace Deck.UI
             if (shots != null) gameObject.AddComponent<PlayShots>().Run(this, shots);
             else if (SoloTest.DirFromArgs() != null) gameObject.AddComponent<SoloTest>().Run(this, SoloTest.DirFromArgs());
             else if (ClickTest.DirFromArgs() != null) gameObject.AddComponent<ClickTest>().Run(this, ClickTest.DirFromArgs());
+            else if (WatchTest.DirFromArgs() != null) gameObject.AddComponent<WatchTest>().Run(this, WatchTest.DirFromArgs()); // regarder un vrai combat, rythme normal
         }
 
         /// <summary>Construit l'interface et lance une partie (appelable hors Play pour les captures).</summary>

@@ -786,10 +786,10 @@ namespace Deck.UI
                     int a = n / 2 - 1;
                     Vector2 pa = Screen.DebugHandPos(a), pb = Screen.DebugHandPos(a + 1);
                     yield return Move(new Vector2(pa.x, 1040f)); yield return new WaitForSecondsRealtime(0.35f);
-                    bool sa = Screen.DebugHoverSlot == a;
+                    int ha = Screen.DebugHoverSlot; bool sa = ha == a;
                     yield return Move(new Vector2(pb.x, 1040f)); yield return new WaitForSecondsRealtime(0.35f);
-                    bool sb = Screen.DebugHoverSlot == a + 1;
-                    Check(sa && sb, "main de " + n + " cartes : le survol passe d'une carte du milieu à sa voisine");
+                    int hb = Screen.DebugHoverSlot; bool sb = hb == a + 1;
+                    Check(sa && sb, "main de " + n + " cartes : le survol passe d'une carte du milieu à sa voisine" + (sa && sb ? "" : " (survol " + ha + " puis " + hb + ", attendu " + a + " puis " + (a + 1) + ", x " + pa.x.ToString("0") + " → " + pb.x.ToString("0") + ", cartes " + Screen.DebugHandCount + ", visée " + Screen.DebugAimingCard + ")"));
                     yield return Move(new Vector2(960f, 300f));
                     yield return new WaitForSecondsRealtime(0.3f);
                 }
