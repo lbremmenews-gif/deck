@@ -124,7 +124,8 @@ namespace Deck.UI
                 string hex = ColorUtility.ToHtmlStringRGB(ClassInk(m.classId));
                 line = _v != null && m.player == _v.playerId ? "<color=#" + hex + "><b>il ne manque que toi</b></color>" : "il ne manque que <color=#" + hex + "><b>" + ShortName(m.name) + "</b></color>";
             }
-            else line = "manque : " + string.Join(", ", missing.Select(h => ShortName(h.name)));
+            // personne n'a encore marqué cet ange : les cases vides suffisent, pas de liste des quatre noms sous chaque ange
+            else line = idx.Any(k => foe.tagged[k]) ? "manque : " + string.Join(", ", missing.Select(h => ShortName(h.name))) : "";
             if (line.Length > 0)
             {
                 TextMeshProUGUI t = Txt(row, line, 13, UiKit.Ink, false, TextAlignmentOptions.Center);

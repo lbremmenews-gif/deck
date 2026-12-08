@@ -294,8 +294,11 @@ namespace Deck.UI
                 if (foe.alive && (!string.IsNullOrEmpty(foe.ruleName) || foe.bound >= 0))
                 {
                     string line = string.IsNullOrEmpty(foe.ruleName) ? "" : "<b>" + Caps(foe.ruleName) + "</b>";
-                    if (!string.IsNullOrEmpty(foe.ruleState)) line += "  <color=#c2412b>" + foe.ruleState + "</color>";
-                    if (foe.bound >= 0)
+                    // un état long (la Main qui montre un héros) passe sur sa propre ligne, au lieu de se couper à côté du nom
+                    bool longState = !string.IsNullOrEmpty(foe.ruleState) && foe.ruleState.Length > 20;
+                    if (!string.IsNullOrEmpty(foe.ruleState)) line += (line.Length == 0 ? "" : longState ? "\n" : "  ") + "<color=#c2412b>" + foe.ruleState + "</color>";
+                    // la Main dit déjà qui elle montre : pas de « lié à » en plus
+                    if (foe.bound >= 0 && foe.foeId != "main_dieu")
                     {
                         F.HeroV tied = f.combat.heroes.FirstOrDefault(h => h.id == foe.bound);
                         if (tied != null) line += (line.Length > 0 ? "\n" : "") + "<size=85%>lié à " + Caps(tied.name) + "</size>";
@@ -304,7 +307,8 @@ namespace Deck.UI
                     rl.gameObject.name = "Règle de l'ange";
                     rl.textWrappingMode = TextWrappingModes.Normal;
                     rl.outlineWidth = 0.2f; rl.outlineColor = UiKit.Cream;
-                    Local(rl.rectTransform, 0, uw.h * 0.5f + 26f + 122f, uw.w + 60f, 44f);
+                    bool alone = f.combat.foes.Count(x => x.alive) == 1;
+                    Local(rl.rectTransform, 0, uw.h * 0.5f + 26f + 122f, uw.w + (alone && longState ? 180f : 60f), 44f);
                     if (!string.IsNullOrEmpty(foe.rule)) TipOnText(rl.rectTransform, foe.ruleName, foe.rule);
                 }
                 if (foe.playedBySomeone && f.combat.bossPlayer >= 0)
