@@ -521,6 +521,8 @@ namespace Deck.Rules.Flow
     {
         public int player;
         public int damage, help, hpLost, cards, energyLeft;
+        public int heldUp;                // tours où il était le seul à ne pas avoir marqué un ange pour l'Assaut général
+        public int cover;                 // armure, soins et Gardes donnés au héros que la Main de Dieu montrait du doigt
     }
 
     /// Le procès-verbal d'un combat gagné : public. C'est contre lui qu'on vérifie une piste répétée à voix haute.
