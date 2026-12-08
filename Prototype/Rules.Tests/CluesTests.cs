@@ -147,21 +147,20 @@ namespace Deck.FlowTests
         }
 
         [Fact]
-        public void La_veillee_donne_une_pesee_a_chacun_et_un_flair_par_bon()
+        public void La_veillee_donne_un_flair_par_bon_et_pas_de_piste_sans_combat()
         {
             ArcanaGame g = AtVigil(); // tout le monde a mis 2 : tout le monde a un bon
             FlowView v = g.ViewFor(0);
-            Assert.Equal(1, v.vigil.peseesLeft);
+            Assert.Equal(0, v.vigil.peseesLeft); // aucun combat joué : aucune piste à demander
             Assert.Equal(1, v.vigil.flairsLeft);
             Assert.Empty(v.vigil.tricks);
             Assert.Equal(0, v.vigil.tricksLeft);
             Assert.False(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindFlair, 0, 1)); // pas soi-même à quatre
             Assert.True(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindFlair, 1, P));
             Assert.False(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindFlair, 1, 3)); // plus de bon
-            Assert.True(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindPesee, 1, 3));
-            Assert.False(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindPesee, 1, 2));
+            Assert.False(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindPesee, 1)); // pas de combat n° 1
             Assert.True(Act(g, 1, IntentKind.VigilAsk, ArcanaGame.KindFlair, 0, 3));
-            Assert.False(Act(g, 0, IntentKind.VigilTrick, ArcanaGame.TrickSow, 1)); // un loyal n'a pas de tour
+            Assert.False(Act(g, 0, IntentKind.VigilTrick, ArcanaGame.TrickRetouch, 1)); // un loyal n'a pas de tour
             Sleep(g);
             Assert.Equal(FlowPhase.Tribunal, g.Phase);
             FlowView a = g.ViewFor(0), b = g.ViewFor(1);
@@ -177,23 +176,22 @@ namespace Deck.FlowTests
         }
 
         [Fact]
-        public void Le_possede_seme_s_essuie_ou_retouche()
+        public void Le_possede_n_a_qu_un_tour_retoucher()
         {
             ArcanaGame g = AtVigil();
             FlowView v = g.ViewFor(P);
-            Assert.Equal(3, v.vigil.tricks.Count);
+            Assert.Single(v.vigil.tricks);
             Assert.Equal(2, v.vigil.tricksLeft); // un tour, plus un par bon
             Assert.True(Act(g, P, IntentKind.VigilTrick, ArcanaGame.TrickRetouch, 0));
-            Assert.True(Act(g, P, IntentKind.VigilTrick, ArcanaGame.TrickSow, 3));
+            Assert.False(Act(g, P, IntentKind.VigilTrick, ArcanaGame.TrickSow, 3));   // semer et s'essuyer ont disparu avec les miettes
             Assert.False(Act(g, P, IntentKind.VigilTrick, ArcanaGame.TrickWipe));
+            Assert.True(Act(g, P, IntentKind.VigilTrick, ArcanaGame.TrickRetouch, 3));
+            Assert.False(Act(g, P, IntentKind.VigilTrick, ArcanaGame.TrickRetouch, 1)); // deux tours, pas trois
             Assert.True(Act(g, 0, IntentKind.VigilAsk, ArcanaGame.KindFlair, 1, P));   // retouché : dira non
             Assert.True(Act(g, 1, IntentKind.VigilAsk, ArcanaGame.KindFlair, 0, P));   // intact : dira oui
-            Assert.True(Act(g, 1, IntentKind.VigilAsk, ArcanaGame.KindPesee, 3, 0));   // les miettes semées chez J4
             Sleep(g);
             Assert.Equal(0, g.ViewFor(0).fiches.Single(f => f.kind == ArcanaGame.KindFlair).answer);
             Assert.Equal(1, g.ViewFor(1).fiches.Single(f => f.kind == ArcanaGame.KindFlair).answer);
-            Assert.Equal(0, g.ViewFor(1).fiches.Single(f => f.kind == ArcanaGame.KindPesee).answer);
-            Assert.Equal(ArcanaGame.CrumbSown, g.CrumbsOf(3));
             RegisterV r = g.ViewFor(3).register;
             Assert.True(r.retouched);
             Assert.Contains(r.lines, s => s.Contains("encre fraîche"));
@@ -464,6 +462,82 @@ namespace Deck.FlowTests
                 }
             }
             Assert.True(games > 0, "aucune partie n'a atteint la moitié du chemin");
+        }
+        [Fact]
+        public void Une_epingle_se_pose_a_la_vue_de_tous()
+        {
+            ArcanaGame g = NewGame();
+            Assert.False(Act(g, 0, IntentKind.Pin, 0));   // pas soi-même
+            Assert.True(Act(g, 0, IntentKind.Pin, 1));
+            Assert.False(Act(g, 0, IntentKind.Pin, 1));   // déjà posée
+            Assert.True(Act(g, 3, IntentKind.Pin, 1));
+            FlowView v = g.ViewFor(2);
+            Assert.Equal(1, v.seats[0].pin);
+            Assert.Equal(2, v.seats[1].pinnedBy);
+            Assert.Equal(2, v.board[1].pinnedBy);
+            Assert.Contains(g.Drain(), e => e.kind == "soupcon" && e.vis == 0);
+            Assert.True(Act(g, 0, IntentKind.Pin, -1));
+            Assert.Equal(1, g.ViewFor(2).seats[1].pinnedBy);
+        }
+
+        [Fact]
+        public void Apres_chaque_combat_une_piste_vraie_va_a_un_seul_joueur_et_la_nuit_en_donne_une_de_plus()
+        {
+            int pistes = 0, nights = 0;
+            for (int seed = 1; seed <= 6; seed++)
+            {
+                var g = new ArcanaGame(ArcanaContent.Build(), (ulong)seed, FlowOptions.Full());
+                foreach (string c in Classes) g.AddPlayer(c, c);
+                g.Start();
+                var rng = new Rng((ulong)(seed * 13));
+                bool nightDone = false;
+                for (int step = 0; step < 80000 && g.Phase != FlowPhase.Over; step++)
+                {
+                    if (g.Phase == FlowPhase.Vigil && !nightDone && g.ViewFor(0).reports.Count > 0)
+                    {
+                        // une nuit jouée à la main : le possédé retouche un loyal, qui demande une piste ; un autre loyal aussi
+                        nightDone = true; nights++;
+                        int poss = g.Run.Possessed, x = (poss + 1) % 4, y = (poss + 2) % 4;
+                        int fight = g.ViewFor(x).reports.Last().number, before = g.ViewFor(x).fiches.Count;
+                        Assert.True(Act(g, poss, IntentKind.VigilTrick, ArcanaGame.TrickRetouch, x));
+                        Assert.True(Act(g, x, IntentKind.VigilAsk, ArcanaGame.KindPesee, fight));
+                        Assert.False(Act(g, x, IntentKind.VigilAsk, ArcanaGame.KindPesee, fight)); // une seule piste gratuite par nuit
+                        Assert.True(Act(g, y, IntentKind.VigilAsk, ArcanaGame.KindPesee, fight));
+                        Sleep(g);
+                        FlowView vx = g.ViewFor(x), vy = g.ViewFor(y);
+                        FicheV fx = vx.fiches.Skip(before).FirstOrDefault(f => f.kind == ArcanaGame.KindPiste);
+                        if (fx != null) Assert.Equal(vx.register.retouched, fx.cleared.Contains(poss)); // retouchée, elle écarte le possédé, et l'encre est fraîche
+                        foreach (FicheV f in vy.fiches.Where(f => f.kind == ArcanaGame.KindPiste)) Assert.DoesNotContain(poss, f.cleared);
+                        g.Drain();
+                        continue;
+                    }
+                    bool any = false;
+                    for (int p = 0; p < 4; p++) { var it = FlowBot.Act(g.ViewFor(p), rng); if (it != null && g.Apply(it)) any = true; if (g.Phase == FlowPhase.Vigil && !nightDone) break; }
+                    if (!any) g.AutoBoss();
+                    foreach (var e in g.Drain())
+                    {
+                        if (e.kind != "piste" || e.key != "piste") continue;
+                        pistes++;
+                        Assert.Equal(0, e.vis);
+                        var last = g.LastPiste();
+                        Assert.NotNull(last);
+                        Assert.NotEmpty(last.Value.cleared);
+                        Assert.DoesNotContain(g.Run.Possessed, last.Value.cleared);            // une piste dit toujours vrai
+                        FlowView hv = g.ViewFor(last.Value.holder);
+                        Assert.Equal(last.Value.cleared, hv.fiches.Last(f => f.kind == ArcanaGame.KindPiste).cleared);
+                        Assert.Equal(hv.reports.Last().holder, last.Value.holder);             // la table sait à qui elle a été glissée
+                        for (int p = 0; p < 4; p++)
+                            if (p != last.Value.holder) Assert.DoesNotContain(g.ViewFor(p).fiches, f => f.kind == ArcanaGame.KindPiste && f.answer == hv.reports.Last().number);
+                        // le plus soupçonné (seul en tête, deux épingles au moins) ne reçoit rien
+                        int most = hv.board.Max(b => b.pinnedBy);
+                        if (most >= ArcanaGame.PinsToBeShunned && hv.board.Count(b => b.pinnedBy == most) == 1) Assert.NotEqual(hv.board.First(b => b.pinnedBy == most).player, last.Value.holder);
+                        // le tableau recoupe : le porteur voit ses écartés comptés
+                        foreach (int c in last.Value.cleared) Assert.True(hv.board[c].cleared >= 1);
+                    }
+                }
+            }
+            Assert.True(pistes >= 12, "trop peu de pistes : " + pistes);
+            Assert.True(nights >= 1);
         }
     }
 }

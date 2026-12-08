@@ -1,44 +1,34 @@
-# Melchisedec : les indices
+# Melchisedec : l'enquête
 
-Demande de Loïc (7 décembre 2026) : « il n'y a pas assez de moyens de trouver qui est le traître. Il faudrait des mini-jeux qui donnent des indices, un peu comme dans le Loup-Garou de Thiercelieux : chaque joueur peut avoir des indices sur qui est le méchant et en débattre au moment du vote. » Et : « des choses qui font qu'on peut essayer de deviner si quelqu'un a œuvré pour le bien commun ou au contraire essayé de faire couler le groupe. »
-
-Ce document décrit ce qui a été ajouté. Le code est dans `Prototype/Rules/Flow/ArcanaGame.Clues.cs`, les tests dans `Prototype/Rules.Tests/CluesTests.cs`, la démo dans `Docs/demo/indices.js`.
+Version du 8 décembre. Retours de Loïc : « il manque le côté enquête pour découvrir qui est le traître » et « je ne comprends pas le truc des miettes ». Les miettes ont disparu. L'enquête tient maintenant en trois choses simples, présentes pendant toute la partie.
 
 ## 1. En une minute
 
-- Tout ce que chacun fait de sale laisse des **miettes** devant sa porte, sans que personne le voie.
-- Sur le chemin et à chaque nuit au Carole Hotel, la table joue une **épreuve** (un mini-jeu). On y voit qui donne et qui garde, et on y gagne des **bons**.
-- Chaque nuit au Carole Hotel entre deux chapitres, c'est **la Veillée** : chacun pose une question à la Taupe (et une de plus par bon). Elle répond par une **fiche**, glissée sous la porte, que lui seul lit. Le possédé, lui, fait un mauvais tour.
-- Au matin, **le registre de la Taupe** est affiché pour tous : ce que chacun a fait, combien de miettes dans l'hôtel, le palier le plus propre.
-- **Il n'y a qu'un tribunal par partie, à la moitié du chemin** (après le troisième chapitre sur six ; demande de Loïc du 7 décembre). Avant le vote, chacun pose une fiche sur la table : **les dépositions**. La sienne, ou une qu'il a écrite. On les retourne ensemble, puis on débat et on vote.
+- **Après chaque combat gagné, un procès-verbal est affiché pour tous** : pour chaque joueur, ses dégâts, l'armure et les soins donnés, les PV perdus, les cartes jouées, l'énergie laissée.
+- **La Taupe glisse une piste à un seul joueur.** Tout le monde sait à qui. La piste dit toujours vrai, et elle se lit contre le procès-verbal : « Combat n° 3 : le possédé n'est pas celui qui a porté le plus de dégâts (c'était Le Hibou). » Elle écarte donc un ou deux joueurs.
+- **Le porteur la répète à voix haute, ou raconte autre chose.** S'il est possédé, il peut choisir une autre phrase qui colle aussi aux chiffres. C'est là qu'on recoupe : deux pistes qui se contredisent, et l'un des deux porteurs ment.
+- **Chacun peut épingler un soupçon sur un joueur, à tout moment, à la vue de tous.** Celui que la table soupçonne le plus (seul en tête, deux épingles au moins) ne reçoit plus de piste.
+- **Le tableau d'enquête recoupe tout seul** : pour chaque joueur, combien de mes fiches l'écartent, et qui le soupçonne.
+- La nuit au Carole Hotel, chacun demande **une piste de plus** sur le combat de son choix. Le possédé, lui, **retouche** les fiches d'un joueur : sa piste de la nuit ment (elle écarte le possédé). La table lit « encre fraîche » au matin : une fiche de nuit est fausse, on ne sait pas laquelle. Les pistes d'après combat, elles, restent sûres.
+- **Un seul tribunal, à la moitié du chemin.** Avant le vote, chacun pose une fiche (vraie, ou écrite par lui) : les dépositions. Après le tribunal, pistes et épingles continuent, et servent aux votes du chemin (Tour de Garde, Marteau, Fez, envoyés).
 
-- Après le tribunal, les indices continuent : les Veillées se tiennent toujours, les fiches s'ajoutent au carnet, et elles servent aux **votes du chemin** (à qui confier le Tour de Garde, le Marteau, le Fez, qui envoyer au Garde-Manger).
+## 2. Les pistes
 
-Rien ne désigne le possédé d'un coup. Une fiche ne parle jamais d'un seul joueur, elle peut avoir été retouchée, et celui qui la montre peut l'avoir écrite.
+Une piste prend une mesure du procès-verbal et dit de quel côté le possédé n'est pas. Quatre formes :
 
-## 2. Les miettes
-
-« Il a mangé » : le possédé laisse des miettes. Les autres aussi, quand ils jouent mal ou pour eux.
-
-| Geste | Miettes | Qui |
+| Forme | Exemple | Écarte |
 |---|---|---|
-| Lancer une Voix | 1 (2 au plus par combat) | le possédé |
-| Acheter à la Dîme | 1 | le possédé |
-| Glisser un bulletin en trop | 1 | le possédé |
-| Jouer une carte louche | 1 (une fois par combat) | tout le monde |
-| Prendre une carte louche (souvenir ou comptoir) | 1 | tout le monde |
-| Finir son tour avec de l'énergie non dépensée | 1 (2 au plus par combat) | tout le monde |
-| Tomber au combat | 1 | tout le monde |
-| Être celui qui a le moins apporté au combat (dégâts, armure et soins donnés) | 1 | tout le monde |
-| Ne rien mettre au Tronc | 1 | tout le monde |
-| Lâcher la Corde | 2 | tout le monde |
-| Poser une Cendre alors qu'on avait un Pain (les deux envoyés) | 2 | tout le monde |
-| Glisser une malédiction à un allié (Passe-Passe) | 1 (une fois par combat) | tout le monde |
-| Recevoir les miettes semées par le possédé | 3 | sa victime |
+| pas le premier | « n'est pas celui qui a joué le plus de cartes » | 1 joueur |
+| pas le dernier | « n'est pas celui qui a perdu le moins de PV » | 1 joueur |
+| parmi les deux premiers | « est l'un des deux qui ont porté le plus de dégâts » | 2 joueurs |
+| parmi les deux derniers | « est l'un des deux qui ont laissé le moins d'énergie » | 2 joueurs |
 
-Les miettes ne sont jamais affichées. Elles repartent de zéro après chaque nuit au Carole (les fiches, elles, restent dans le carnet). Plus le possédé sabote, plus il en laisse : c'est le prix de ses coups. S'il ne fait rien, il est propre, mais il n'a rien fait.
-
-Mesuré avec des robots : à la Veillée, le possédé a en moyenne 4 miettes et un loyal 1,5 (partie courte). Le possédé est le plus sale de la table six nuits sur dix. Les quatre autres nuits, c'est un innocent.
+- Elle n'est tirée que si le procès-verbal la rend nette (pas d'égalité à la frontière) et si elle apprend quelque chose à celui qui la reçoit. Sinon : « la Taupe n'a rien trouvé ».
+- Les formes qui écartent un seul joueur sortent deux fois plus souvent.
+- Les pistes tournent autour de la table, un joueur après l'autre.
+- Le possédé reçoit aussi sa piste quand vient son tour. Elle ne lui apprend rien, mais la table attend qu'il parle.
+- Ce que le possédé peut faire : mentir sur sa piste, retoucher la nuit, épingler un innocent pour le priver de pistes, et jouer ses combats pour ne jamais être seul en tête ou en queue (alors les pistes écartent moins vite les autres).
+- Si le possédé est délivré au tribunal, les carnets sont brûlés et les épingles retirées : tout parlait de l'ancien.
 
 ## 3. Les épreuves
 
@@ -76,8 +66,7 @@ La table désigne à patte levée deux envoyés. Chacun tire **deux jetons** d'u
 | **La Consigne** | une carte d'une autre classe pour chacun | un Stigmate (2 PV perdus s'il reste en main) dans chaque deck |
 | **L'Établi** | une carte améliorée pour chacun | un Stigmate dans chaque deck |
 
-Ce que ça fait : un loyal pose un Pain dès qu'il en a un. Mais une fois sur six environ, il ne tire que des Cendres et n'a pas le choix. Une Cendre sur la table ne prouve donc rien : « je n'avais que ça » est toujours possible, et le possédé le dira aussi. Poser une Cendre alors qu'on avait un Pain laisse 2 miettes ; une Cendre forcée n'en laisse pas, ce qui permet à une Pesée, la nuit suivante, de donner raison ou tort à celui qui se défend.
-
+Ce que ça fait : un loyal pose un Pain dès qu'il en a un. Mais une fois sur six environ, il ne tire que des Cendres et n'a pas le choix. Une Cendre sur la table ne prouve donc rien : « je n'avais que ça » est toujours possible, et le possédé le dira aussi.
 Ces événements sortent deux fois plus souvent que les autres épreuves.
 
 ### La Question de la Taupe
@@ -90,25 +79,15 @@ Ce que ça fait : il faut regarder jouer les autres. Et la réponse met sur la t
 
 La nuit au Carole Hotel, entre deux chapitres, qu'il y ait tribunal au matin ou non. Chacun, en secret :
 
-- **La Pesée** (une par nuit, gratuite) : choisis deux joueurs. La Taupe te dit lequel des deux a laissé le plus de miettes, ou « autant ».
-- **Le Flair** (un par bon) : choisis deux autres joueurs. La Taupe te dit si l'un des deux sent le pain, sans dire lequel. C'est le Renard de Thiercelieux. (À trois joueurs, on peut se compter dans la paire.)
+- **Une piste de plus (gratuite)** : on choisit un combat dans les procès-verbaux, la Taupe glisse une nouvelle piste sur celui-là.
+- **Le Flair (un bon)** : on choisit deux autres joueurs, la Taupe dit si le possédé est l'un des deux.
+- **Le possédé retouche** les fiches d'un joueur (une fois, et une de plus par bon) : cette nuit, la piste de ce joueur écarte le possédé, et son Flair dit le contraire.
 
-**Le tour du possédé.** Il a le même écran que les autres, plus un tour par nuit (et un de plus par bon, s'il renonce au Flair) :
-
-- **Semer** : 3 miettes devant la porte d'un autre.
-- **S'essuyer** : la moitié de ses miettes disparaît.
-- **Retoucher** : cette nuit, les fiches d'un joueur diront le contraire de la vérité. Ce joueur ne le sait pas. Mais au matin, toute la table lit « il y a de l'encre fraîche sur une fiche ».
-
-Un bon vaut donc pour tout le monde : une question de plus pour un loyal, un tour de plus pour le possédé. Les bons sont publics. Les questions posées ne le sont pas.
+Les fiches demandées la nuit portent la mention « de nuit » : elles seules ont pu être retouchées.
 
 ## 5. Le registre de la Taupe
 
-Au matin, affiché pour tous :
-
-- une ligne par joueur : dégâts, armure et soins donnés aux autres, énergie laissée, cartes louches jouées ;
-- le nombre total de miettes balayées dans l'hôtel (jamais par joueur) ;
-- le palier le plus propre, s'il y en a un seul (un possédé très discret peut l'être) ;
-- s'il y a de l'encre fraîche.
+Au matin, pour tous : ce que chacun a fait depuis la dernière nuit (dégâts, aide, énergie laissée, cartes louches), et « encre fraîche » si une fiche a été retouchée. Plus de miettes, plus de « palier le plus propre ».
 
 ## 6. Les dépositions et le tribunal
 
@@ -123,17 +102,16 @@ Si le possédé est délivré, les fiches parlaient de lui : elles sont brûlée
 
 ## 7. Ce que les robots en disent
 
-`dotnet run -c Release --project Prototype/Sim -- indices 400` (mesure du 8 décembre, un seul tribunal, cartes refondues et deux envoyés compris)
+`dotnet run -c Release --project Prototype/Sim -- indices 200` (mesure du 8 décembre)
 
-| | Sans indices | Avec |
+| | Sans enquête | Avec |
 |---|---|---|
-| Le tribunal démasque le possédé (partie courte) | 2 % | 18 % |
-| Le tribunal démasque le possédé (six chapitres) | 0 % | 29 % |
-| Le tribunal condamne un innocent | 3 à 7 % | 9 à 19 % |
-| La table gagne (partie courte) | 58 % | 58 % |
-| La table gagne (six chapitres) | 66 % | 71 % |
+| Le tribunal démasque le possédé (six chapitres) | 2 % | 34 % |
+| Le tribunal condamne un innocent (six chapitres) | 2 % | 0 % |
+| La table gagne (six chapitres) | 54 % | 62 % |
+| La table gagne (partie courte) | 41 % | 39 % |
 
-Les robots ne se parlent pas : ils ne s'accordent que par les dépositions, et le robot possédé dépose une fausse fiche trois fois sur quatre. En partie longue, trois nuits de fiches avant l'unique tribunal : il trouve le possédé près d'une fois sur trois, et se trompe trois fois moins. Avec un seul tribunal, le possédé touche moins de Dîme sur les innocents condamnés : la partie longue penche maintenant vers la table (71 %), à rééquilibrer côté combat final (fil combat prévenu).
+Les robots ne se parlent pas : ils ne recoupent que leur carnet et les dépositions. Des joueurs qui discutent trouveront plus souvent. En partie courte (trois combats avant le tribunal), il y a trop peu de pistes pour conclure : le tribunal ne trouve presque jamais, et se trompe 15 % du temps.
 
 ## 8. Pour brancher le jeu (fil Unity)
 
@@ -149,3 +127,11 @@ Tout passe par `FlowView` et `FlowIntent`, comme le reste. `FlowOptions.Clues` (
 - **Voix off et sons** (clés nouvelles) : epreuve_tronc, epreuve_corde, epreuve_question, veillee, depositions.
 - **Robots** : `FlowBot` sait jouer toutes ces phases.
 - **Pour les captures** : `game.ForceTrial("tronc", true)` lance une épreuve, suivie de la Veillée et du tribunal. Le moment du tribunal est décidé par `TribunalNow()` (fil prototype).
+
+### Ajouts du 8 décembre (enquête)
+
+- **Vue** : `view.reports` (procès-verbaux publics des 12 derniers combats : `number`, `holder`, `rows` avec `damage, help, hpLost, cards, energyLeft`), `view.board` (une ligne par joueur : `cleared` = combien de MES fiches l'écartent, `pin`, `pinnedBy`), `seat.pin` et `seat.pinnedBy` (publics), `fiche.cleared` (joueurs écartés), `fiche.nightly` (fiche de nuit, peut-être retouchée). Une piste est une fiche de genre 3 (`a` = mesure, `b` = forme, `answer` = n° du combat).
+- **Gestes** : `IntentKind.Pin` (a = joueur, -1 pour retirer ; à tout moment). `VigilAsk` a = 0 : une piste de plus, b = n° du combat. `VigilTrick` : seul a = 2 (retoucher) existe. `Depose` a = -2 avec `pts = { 3, mesure, forme, n° du combat }` : une piste écrite, acceptée si elle colle au procès-verbal.
+- **Journal** : lignes publiques `piste` (clé `piste` ou `piste_rien`) et `soupcon` ; ligne privée `fiche` (clé `fiche_piste`).
+- **Écrans à prévoir** : après chaque combat, le procès-verbal et « la Taupe glisse une piste à X » ; un tableau d'enquête ouvrable à tout moment (procès-verbaux, carnet, épingles) ; une épingle à poser sur le portrait d'un joueur.
+- Les miettes restent calculées dans le code mais ne sont plus montrées ni utilisées par aucune question.

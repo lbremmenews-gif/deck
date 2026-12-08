@@ -235,7 +235,7 @@ async function flush() {
     const actor = e.actor >= 0 ? c.find(e.actor) : null, tgt = e.target >= 0 ? c.find(e.target) : null, [x, y] = e.target >= 0 ? center(e.target) : [innerWidth / 2, innerHeight * .4]; let wait = 0;
     switch (e.k) {
       case 'RoundStarted': logLine('Tour ' + e.amount, 'r'); G.combo = { who: -1, n: 0, dmg: 0 }; comboShow(); wait = 250; break;
-      case 'CardPlayed': { const d = DATA.cards[e.card]; logLine(e.text, d.louche ? 'sh' : d.accord ? 'ac' : ''); flashCls(e.actor, 'active'); if (!G.combo || G.combo.who !== e.actor) G.combo = { who: e.actor, n: 0, dmg: 0 }; const k = G.combo; k.n++; SFX.card(); if (k.n >= 2) SFX.combo(k.n); if (G.stats && k.n > G.stats.chain) { G.stats.chain = k.n; G.stats.chainWho = e.actor; } if (k.n === 5 || k.n === 8) { banner(-1, (k.n === 5 ? 'Enchaînement ×5' : 'Déchaînement ×8'), 're'); pulse = Math.max(pulse, k.n === 5 ? .5 : .9); } comboShow(true); if (e.actor !== G.seat || d.accord || d.rarity === 'Legendaire') banner(e.actor, d.name.replace(/^.* · /, ''), d.accord ? 're' : ''); if (d.rarity === 'Legendaire') { pulse = .8; spawn(7, x, y, .55); } if (d.accord && tgt && tgt.hero && tgt !== actor) link(e.actor, e.target); wait = e.actor === G.seat ? 120 : 330; break; }
+      case 'CardPlayed': { const d = DATA.cards[e.card]; logLine(e.text, d.louche ? 'sh' : d.accord ? 'ac' : ''); flashCls(e.actor, 'active'); if (G.stats && G.stats.cards && e.actor >= 0 && e.actor < 4) G.stats.cards[e.actor]++; if (!G.combo || G.combo.who !== e.actor) G.combo = { who: e.actor, n: 0, dmg: 0 }; const k = G.combo; k.n++; SFX.card(); if (k.n >= 2) SFX.combo(k.n); if (G.stats && k.n > G.stats.chain) { G.stats.chain = k.n; G.stats.chainWho = e.actor; } if (k.n === 5 || k.n === 8) { banner(-1, (k.n === 5 ? 'Enchaînement ×5' : 'Déchaînement ×8'), 're'); pulse = Math.max(pulse, k.n === 5 ? .5 : .9); } comboShow(true); if (e.actor !== G.seat || d.accord || d.rarity === 'Legendaire') banner(e.actor, d.name.replace(/^.* · /, ''), d.accord ? 're' : ''); if (d.rarity === 'Legendaire') { pulse = .8; spawn(7, x, y, .55); } if (d.accord && tgt && tgt.hero && tgt !== actor) link(e.actor, e.target); wait = e.actor === G.seat ? 120 : 330; break; }
       case 'Damaged': { const hero = tgt.hero; if (e.amount > 0) floatTxt(e.target, '-' + e.amount, e.amount >= 30 ? 'big' : ''); if (hero) { if (e.amount > 0) SFX.hurt(); else SFX.armor(); } else SFX.hit(e.amount);
         if (!hero && actor && actor.hero && G.stats) { const st = G.stats, k = G.combo; st.dmg[e.actor] += e.amount; if (e.amount > st.best) { st.best = e.amount; st.bestWho = e.actor; } if (k && k.who === e.actor) { const was = k.dmg; k.dmg += e.amount; if (was < 100 && k.dmg >= 100) { banner(-1, 'Carnage : 100 dégâts en un tour', 're'); pulse = Math.max(pulse, .9); } comboShow(true); } } else if (!hero && G.stats && (e.vfx === 'grand_arcane' || e.vfx === 'grand_arcane_echo')) G.stats.ga += e.amount;
         if (!hero && e.amount >= 25) pulse = Math.max(pulse, .45); if (e.credit) floatTxt(e.target, e.credit, 'credit'); flashCls(e.target, 'hit');
@@ -351,7 +351,7 @@ async function finish() {
   if (c.boss) return ending(c.won);
   for (const id of c.louche) { G.susp[id] += 2; G.louche[id]++; }
   for (const id of c.loucheFiole) { G.susp[id] += 1.5; G.loucheFiole[id]++; }
-  if (c.won) noteFight(c);
+  if (c.won) { noteFight(c); await enquete(); }
   c.heroes.forEach((h, i) => { G.party[i].hp = Math.min(h.maxHp, Math.max(1, h.hp) + Math.floor(h.maxHp * B.healAfterFightPercent / 100) + c.power(h, 'HealAfterFight') + Run.relicSum(G.party, i, 'HealAfter')); if (i !== G.me && i === G.traitor && h.voices < B.voiceCharges) G.susp[i] += .5; });
   if (!c.won) return ending(false);
   const rep = Run.after(G.run, c, G.traitor); renderDime();
@@ -618,7 +618,7 @@ function ending(won) {
   p.querySelector('#again').onclick = () => { ov.remove(); title(); };
 }
 function startCombat() {
-  const st = STAGES[G.stage], c = new Combat((Math.random() * 1e9) | 0); G.c = c; c.dime = G.run ? G.run.gauge : 0; G.cursor = 0; G.sel = -1; G.pickFor = -1; G.voice = null; G.hide = false; G.stats = { dmg: [0, 0, 0, 0], best: 0, bestWho: -1, ga: 0, chain: 0, chainWho: -1 }; G.combo = { who: -1, n: 0, dmg: 0 };
+  const st = STAGES[G.stage], c = new Combat((Math.random() * 1e9) | 0); G.c = c; c.dime = G.run ? G.run.gauge : 0; G.cursor = 0; G.sel = -1; G.pickFor = -1; G.voice = null; G.hide = false; G.stats = { dmg: [0, 0, 0, 0], cards: [0, 0, 0, 0], best: 0, bestWho: -1, ga: 0, chain: 0, chainWho: -1 }; G.combo = { who: -1, n: 0, dmg: 0 };
   $('#stageLabel').textContent = st.label; logLine(st.label, 'ga');
   if (st.final) return startFinal(c);
   G.seat = G.me; G.tseat = G.traitor; G.boss = false;
