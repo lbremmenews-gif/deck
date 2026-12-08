@@ -76,14 +76,24 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     const FLESH = '#e8b89a';
     const star4 = (c, r, x, y, k, col) => K.shape(c, r, [[x, y - 10 * k], [x + 3 * k, y - 3 * k], [x + 10 * k, y], [x + 3 * k, y + 3 * k], [x, y + 10 * k], [x - 3 * k, y + 3 * k], [x - 10 * k, y], [x - 3 * k, y - 3 * k]], col || YELLOW, 2.5);
     const haloRing = (c, r, x, y, rx, ry, lw) => { const e = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI * 2; e.push([x + Math.cos(a) * rx, y + Math.sin(a) * ry]); } K.line(c, r, e, lw + 4, INK, 1); K.line(c, r, e, lw, YELLOW, 1); };
-    const christHead = (c, r, x, y, k) => U.at(c, x, y, k, () => {
-      [-1, 1].forEach(m => K.shape(c, r, [[m * 15, -12], [m * 25, -2], [m * 31, 26], [m * 27, 50], [m * 13, 46], [m * 17, 22], [m * 15, 4]], GREY, 4));
-      K.blob(c, r, 0, 0, 19, 22, FLESH, 5);
-      K.line(c, r, [[-6, -17], [2, -19]], 2.5, CREAM, 1);
-      [-1, 1].forEach(m => K.line(c, r, [[m * 11, -1], [m * 7, 2], [m * 3, -1]], 2.5, INK, 1));
-      K.line(c, r, [[-7, 10], [0, 13], [7, 10]], 2.5, INK, 1);
+    // La tête : un grand crâne nu et luisant, et de très longs cheveux gris clair, raides, qui ne partent que des tempes
+    // et tombent en deux longues mèches jusqu'à la ceinture (retour de Loïc : « plus ressemblant, genre les cheveux »). L : longueur des mèches.
+    const HAIR = '#c9ccd1';
+    const christHead = (c, r, x, y, k, L) => U.at(c, x, y, k, () => {
+      L = L || 1;
+      [-1, 1].forEach(m => {
+        K.shape(c, r, [[m * 10, -22], [m * 21, -14], [m * 26, 6], [m * 28, 18 + 22 * L], [m * 27, 18 + 46 * L], [m * 21, 18 + 58 * L], [m * 14, 18 + 44 * L], [m * 13, 18 + 20 * L], [m * 14, 8]], HAIR, 3.2);
+        K.line(c, r, [[m * 21, 2], [m * 23, 18 + 20 * L], [m * 22, 18 + 42 * L]], 1.5, INK, 0.6);
+        K.line(c, r, [[m * 17, 14], [m * 18, 18 + 26 * L], [m * 19, 18 + 46 * L]], 1.5, INK, 0.6);
+      });
+      K.blob(c, r, 0, 0, 18, 23, FLESH, 5);
+      // les tempes : les cheveux commencent loin derrière, le haut du crâne reste nu
+      [-1, 1].forEach(m => K.shape(c, r, [[m * 9, -22], [m * 17, -15], [m * 20, -2], [m * 15, -6], [m * 12, -14]], HAIR, 3));
+      K.line(c, r, [[-5, -18], [3, -20]], 2.5, CREAM, 1);
+      [-1, 1].forEach(m => K.line(c, r, [[m * 11, 1], [m * 7, 4], [m * 3, 1]], 2.5, INK, 1));
+      K.line(c, r, [[-7, 12], [0, 15], [7, 12]], 2.5, INK, 1);
     });
-    CASES.christ = (c, r) => { haloRing(c, r, 0, -36, 22, 7, 5); K.line(c, r, [[14, -18], [20, -32]], 3, INK, 1); christHead(c, r, 0, 2, 1.25); star4(c, r, -38, -26, 0.9); star4(c, r, 40, 30, 0.7); };
+    CASES.christ = (c, r) => { haloRing(c, r, 0, -36, 22, 7, 5); K.line(c, r, [[14, -18], [20, -32]], 3, INK, 1); christHead(c, r, 0, -4, 1.2, 0.5); star4(c, r, -42, -28, 0.8); star4(c, r, 48, 46, 0.6); };
     mk('case_christ', 128, 128, x => U.at(x, 64, 66, 0.98, () => CASES.christ(x, K.rnd(11))));
     const christCard = (c, r) => {
       K.shape(c, r, [[-92, -152], [92, -152], [92, 152], [-92, 152]], CREAM, 6);
@@ -96,7 +106,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       K.line(c, r, [[-27, 10], [27, 10]], 5, YELLOW, 1); K.line(c, r, [[4, 12], [8, 38]], 4, YELLOW, 1);
       // deux bras levés, pas un de plus
       [-1, 1].forEach(m => { K.shape(c, r, [[m * 20, -30], [m * 54, -74], [m * 68, -62], [m * 28, -4]], CREAM, 5); K.blob(c, r, m * 64, -72, 8, 8, FLESH, 4); });
-      christHead(c, r, 0, -56, 1);
+      christHead(c, r, 0, -56, 1, 0.8);
       haloRing(c, r, 0, -92, 20, 6, 4); K.line(c, r, [[12, -74], [17, -88]], 2.5, INK, 1);
       // le bas de la carte : trois étoiles, comme une note qu'il se serait donnée
       [-26, 0, 26].forEach(x => star4(c, r, x, 130, 0.9));
