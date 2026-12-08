@@ -654,6 +654,7 @@ namespace Deck.UI
             yield return LotConseil(me);
             yield return LotAllies(me);
             yield return LotLisible(me);
+            yield return LotBagage(me);
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);
@@ -668,6 +669,36 @@ namespace Deck.UI
         /// Ici, avec le rythme du vrai jeu (LocalGameController.BotPace), on compte les actions d'alliés et les coups d'anges montrés.
         /// Captures dans ArtDirection/animations/.
         /// </summary>
+        // ------------------------------------------------------------------ lot U : le Bagage (le premier paquet, avant le premier chemin)
+        private IEnumerator LotBagage(int me)
+        {
+            bool full = _c.fullGame;
+            _c.fullGame = false;
+            _c.NewGame(23);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            _c.SelectSeat(me);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Settle();
+            yield return new WaitForSecondsRealtime(1.2f);
+            PlayerView v = View(me);
+            bool inBag = v.hasFlow && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Bag;
+            Check(inBag, "lot U : la partie s'ouvre sur le Bagage");
+            if (inBag)
+            {
+                var bag = v.flow.bag;
+                Check(Screen.DebugBags == bag.offers.Count && Screen.DebugBagCards == bag.offers.Sum(o => o.cards.Count), "le Bagage : " + Screen.DebugBags + " bagages, " + Screen.DebugBagCards + " cartes (" + string.Join(", ", bag.offers.Select(o => o.name)) + ")");
+                yield return Shot("../paquets/unity_bagage.png");
+                int deck0 = v.deck.Count;
+                Vector2 p0 = Screen.DebugTargetStage("bag:" + bag.offers[0].index);
+                yield return Click(p0);
+                yield return new WaitForSecondsRealtime(0.6f);
+                v = View(me);
+                Check(v.flow.bag.mine == bag.offers[0].index || v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag, "un clic sur PRENDRE prend le bagage (« " + Screen.DebugBagTaken + " », deck " + deck0 + " puis " + v.deck.Count + " cartes)");
+                yield return Shot("../paquets/unity_bagage_pris.png");
+            }
+            _c.fullGame = full;
+        }
+
         // ------------------------------------------------------------------ lot T : combats lisibles
         // Les états en pastilles sous les anges et les héros (malus rouge, bonus vert, nom écrit), sans les ronds de l'Assaut général ;
         // la mise en place avec 3, 6 et 10 états par carte ; le tampon ENCHAÎNEMENT au-dessus des cartes ; le mot d'un état qui arrive.

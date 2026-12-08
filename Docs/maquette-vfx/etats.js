@@ -53,10 +53,15 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       ombre: (c, r) => { K.blob(c, r, 0, 0, 42, 42, INK, 4); K.blob(c, r, 16, -8, 30, 30, CREAM, 0); },
       // Maîtrise : une médaille à ruban
       maitrise: (c, r) => { K.shape(c, r, [[-22, -46], [-4, -46], [6, -12], [-10, -6]], BLUE, 5); K.shape(c, r, [[22, -46], [4, -46], [-6, -12], [10, -6]], RED, 5); K.blob(c, r, 0, 14, 30, 30, YELLOW, 6); K.blob(c, r, 0, 14, 14, 14, CREAM, 4); },
+      // Un bras en moins : la carte du héros, un coin arraché à l'épaule (pas d'énergie un tour sur deux)
+      bras_droit: (c, r) => { K.shape(c, r, [[-36, -40], [-2, -40], [6, -26], [-4, -16], [10, -6], [28, 0], [28, 46], [-36, 46]], CREAM, 6); K.line(c, r, [[-2, -40], [6, -26], [-4, -16], [10, -6], [28, 0]], 4, RED, 1); K.shape(c, r, [[16, -48], [44, -48], [46, -20], [34, -24], [24, -34]], GREY, 5); K.line(c, r, [[-22, 14], [10, 14]], 4, INK, 1); K.line(c, r, [[-22, 28], [10, 28]], 4, INK, 1); },
     };
+    // Le casque (message du lancement : « il faut être en vocal sur Discord pour jouer »)
+    const casque = (c, r) => { const arc = []; for (let i = 0; i <= 10; i++) { const a = Math.PI + i / 10 * Math.PI; arc.push([Math.cos(a) * 36, 4 + Math.sin(a) * 42]); } K.line(c, r, arc, 8, INK, 1); K.shape(c, r, [[-48, 0], [-28, 0], [-28, 36], [-48, 36]], RED, 6); K.shape(c, r, [[28, 0], [48, 0], [48, 36], [28, 36]], RED, 6); K.line(c, r, [[-38, 36], [-34, 47], [-10, 47]], 5, INK, 1); K.blob(c, r, -4, 47, 7, 7, YELLOW, 4); };
     const mk = (name, w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); fn(x); res[name] = c.toDataURL('image/png'); };
     const glyph = (x, name, cx, cy, k, seed) => U.at(x, cx, cy, k, () => G[name](x, K.rnd(seed || 7)));
     Object.keys(G).forEach(g => mk('etat_' + g, 128, 128, x => glyph(x, g, 64, 64, 1.05, 7)));
+    mk('picto_casque', 128, 128, x => U.at(x, 64, 62, 1.05, () => casque(x, K.rnd(7))));
     // ---------- les fonds de pastille (184 x 92 : posés à 92 x 46 à l'écran) ----------
     const pill = (x, fill, edge, seed) => {
       const r = K.rnd(seed);
