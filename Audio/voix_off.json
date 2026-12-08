@@ -7,7 +7,7 @@
   "voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
  },
  "fichier": "Unity/Assets/_Project/Resources/Audio/VoixOff/{id}.ogg",
- "total_repliques": 271,
+ "total_repliques": 295,
  "declencheurs": [
   {
    "id": "partie_debut",
@@ -2645,6 +2645,238 @@
      "id": "depart_2",
      "texte": "À bientôt. Vous reviendrez. Ils reviennent tous. C'est la seule chose qui me fasse peur.",
      "diction": "À bientôt. Vous reviendrez. Ils reviennent tous. C'est la seule chose qui me fasse peur.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "epreuve_tronc",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "L'épreuve du Tronc commence (offrande secrète de pains).",
+   "repliques": [
+    {
+     "id": "epreuve_tronc_1",
+     "texte": "Le Tronc. Glissez-y ce que vous voulez. Quelqu'un regarde votre patte. Pas votre cœur. C'est dommage.",
+     "diction": "Le Tronc. Glissez-y ce que vous voulez. Quelqu'un regarde votre patte. Pas votre cœur. C'est dommage.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "epreuve_tronc_2",
+     "texte": "Une offrande secrète. Les plus belles générosités sont celles qu'on peut nier ensuite.",
+     "diction": "Une offrande secrète. Les plus belles générosités sont celles qu'on peut nier ensuite.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "epreuve_tronc_3",
+     "texte": "Donnez du pain. Ou faites semblant. Le bois ne compte pas. Votre voisin, si.",
+     "diction": "Donnez du pain. Ou faites semblant. Le bois ne compte pas. Votre voisin, si.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "epreuve_corde",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "L'épreuve de la Corde commence (deux encordés, tenir ou lâcher).",
+   "repliques": [
+    {
+     "id": "epreuve_corde_1",
+     "texte": "La Corde. Deux d'entre vous au fond du puits. Tenir, c'est partager. Lâcher, c'est s'enrichir. Je ne juge pas. Je note.",
+     "diction": "La Corde. Deux d'entre vous au fond du puits. Tenir, c'est partager. Lâcher, c'est s'enrichir. Je ne juge pas. Je note.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "epreuve_corde_2",
+     "texte": "Si la corde lâche, personne ne saura qui a ouvert la patte. C'est fait exprès. Je trouve ça élégant.",
+     "diction": "Si la corde lâche, personne ne saura qui a ouvert la patte. C'est fait exprès. Je trouve ça élégant.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "epreuve_corde_3",
+     "texte": "Tenez bon. Ou pas. Dans les deux cas, vous remonterez avec quelque chose à raconter.",
+     "diction": "Tenez bon. Ou pas. Dans les deux cas, vous remonterez avec quelque chose à raconter.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "epreuve_question",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "La Question de la Taupe commence (qui a fait quoi).",
+   "repliques": [
+    {
+     "id": "epreuve_question_1",
+     "texte": "La Taupe pose une question. Elle connaît la réponse. Elle veut seulement voir qui a regardé les autres jouer.",
+     "diction": "La Taupe pose une question. Elle connaît la réponse. Elle veut seulement voir qui a regardé les autres jouer.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "epreuve_question_2",
+     "texte": "Qui a fait quoi ? Vous étiez tous là. C'est fou comme on regarde peu ses amis.",
+     "diction": "Qui a fait quoi ? Vous étiez tous là. C'est fou comme on regarde peu ses amis.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "epreuve_question_3",
+     "texte": "Répondez juste, et vous gagnez un bon. Répondez faux, et vous gagnez ma sympathie. Elle ne vaut rien.",
+     "diction": "Répondez juste, et vous gagnez un bon. Répondez faux, et vous gagnez ma sympathie. Elle ne vaut rien.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "epreuve_garde_manger",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "L'épreuve du Garde-Manger commence (deux envoyés, Pain ou Cendre).",
+   "repliques": [
+    {
+     "id": "epreuve_garde_manger_1",
+     "texte": "Le garde-manger. Deux descendent, deux attendent. Ce qui remonte, tout le monde le voit. Ce qui reste en bas, personne.",
+     "diction": "Le garde-manger. Deux descendent, deux attendent. Ce qui remonte, tout le monde le voit. Ce qui reste en bas, personne.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "epreuve_garde_manger_2",
+     "texte": "Du pain ou de la cendre. Si vous remontez de la cendre, dites que vous n'aviez pas le choix. Ça marche une fois.",
+     "diction": "Du pain ou de la cendre. Si vous remontez de la cendre, dites que vous n'aviez pas le choix. Ça marche une fois.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "epreuve_garde_manger_3",
+     "texte": "Envoyez ceux en qui vous avez confiance. Ou ceux que vous voulez voir mentir. Ce sont souvent les mêmes.",
+     "diction": "Envoyez ceux en qui vous avez confiance. Ou ceux que vous voulez voir mentir. Ce sont souvent les mêmes.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "epreuve_consigne",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "L'épreuve de la Consigne commence (deux envoyés, Pain ou Cendre).",
+   "repliques": [
+    {
+     "id": "epreuve_consigne_1",
+     "texte": "La consigne. Des valises que personne n'est venu reprendre. Ne demandez pas pourquoi. Servez-vous.",
+     "diction": "La consigne. Des valises que personne n'est venu reprendre. Ne demandez pas pourquoi. Servez-vous.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "epreuve_consigne_2",
+     "texte": "Deux d'entre vous fouillent. Les autres font confiance. Quel joli mot. On ne le lit plus beaucoup.",
+     "diction": "Deux d'entre vous fouillent. Les autres font confiance. Quel joli mot. On ne le lit plus beaucoup.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "epreuve_consigne_3",
+     "texte": "Chaque valise sent un autre animal. Prenez ce qui sert. Refermez bien. Certaines attendent encore.",
+     "diction": "Chaque valise sent un autre animal. Prenez ce qui sert. Refermez bien. Certaines attendent encore.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "epreuve_etabli",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "L'épreuve de l'Établi commence (deux envoyés, Pain ou Cendre).",
+   "repliques": [
+    {
+     "id": "epreuve_etabli_1",
+     "texte": "Un établi, des outils. Deux d'entre vous vont réparer quelque chose. Ou le casser proprement.",
+     "diction": "Un établi, des outils. Deux d'entre vous vont réparer quelque chose. Ou le casser proprement.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "epreuve_etabli_2",
+     "texte": "Les outils ne sont à personne. Comme les fautes, tout à l'heure, quand il faudra dire qui a mal travaillé.",
+     "diction": "Les outils ne sont à personne. Comme les fautes, tout à l'heure, quand il faudra dire qui a mal travaillé.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "epreuve_etabli_3",
+     "texte": "Du pain, et vos cartes en sortent meilleures. De la cendre, et vous saurez enfin de quoi parler ce soir.",
+     "diction": "Du pain, et vos cartes en sortent meilleures. De la cendre, et vous saurez enfin de quoi parler ce soir.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "veillee",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "La Veillée commence (la nuit au Carole Hotel, micros coupés).",
+   "repliques": [
+    {
+     "id": "veillee_1",
+     "texte": "La nuit. Micros coupés. La Taupe répond à une question par tête. Choisissez-la bien : elle ne répète pas.",
+     "diction": "La nuit. Micros coupés. La Taupe répond à une question par tête. Choisissez-la bien : elle ne répète pas.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "veillee_2",
+     "texte": "Tout le monde dort. Enfin, tout le monde est couché. Ce n'est pas la même chose, et la Taupe le sait.",
+     "diction": "Tout le monde dort. Enfin, tout le monde est couché. Ce n'est pas la même chose, et la Taupe le sait.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "veillee_3",
+     "texte": "Une question gratuite. Les suivantes se paient. La vérité a toujours eu un tarif, ici.",
+     "diction": "Une question gratuite. Les suivantes se paient. La vérité a toujours eu un tarif, ici.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "depositions",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Le tribunal s'ouvre par les dépositions (chacun pose une fiche).",
+   "repliques": [
+    {
+     "id": "depositions_1",
+     "texte": "Avant le vote, chacun pose une fiche. Vraie, ou écrite de sa patte. Le papier accepte tout.",
+     "diction": "Avant le vote, chacun pose une fiche. Vraie, ou écrite de sa patte. Le papier accepte tout.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "depositions_2",
+     "texte": "Retournez vos fiches ensemble. Regardez qui regarde qui. C'est là que ça se passe.",
+     "diction": "Retournez vos fiches ensemble. Regardez qui regarde qui. C'est là que ça se passe.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "depositions_3",
+     "texte": "Une fiche, ou rien à déclarer. Se taire est un droit. C'est aussi un indice.",
+     "diction": "Une fiche, ou rien à déclarer. Se taire est un droit. C'est aussi un indice.",
      "malaise": false,
      "table_de_quatre": false
     }
