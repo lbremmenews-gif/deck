@@ -513,6 +513,8 @@ namespace Deck.Rules.Arcana
             var e = new Encounter
             {
                 Id = "ch" + chapter + "_" + slot, Name = name, Chapter = chapter, Elite = slot == "elite", Boss = slot == "boss",
+                // Montée en puissance : un trésor par chapitre. Chapitres impairs : le boss donne un insigne. Chapitres pairs : un coffre (élite du 2 et du 6, Main de Dieu au 4).
+                Chest = slot == "elite" && (chapter == 2 || chapter == 6), Insigne = slot == "boss" && chapter % 2 == 1,
                 HpPercent = c.Balance.ChapterHp[chapter], DamagePercent = c.Balance.ChapterDamage[chapter]
             };
             e.Foes.AddRange(foes);

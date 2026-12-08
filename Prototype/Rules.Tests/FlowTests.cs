@@ -190,7 +190,8 @@ namespace Deck.FlowTests
                 if (wearer >= 0) Assert.NotEmpty(whispers);
                 else Assert.Empty(whispers);
             }
-            Assert.True(seen * 2 >= games, "Le Fez ne sort que dans " + seen + " parties courtes sur " + games);
+            // Les combats ont été durcis le 8 décembre (coffres et insignes en échange) : les robots tombent plus souvent avant le deuxième combat.
+            Assert.True(seen * 4 >= games, "Le Fez ne sort que dans " + seen + " parties courtes sur " + games);
         }
 
         [Fact]

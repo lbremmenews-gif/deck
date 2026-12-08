@@ -250,8 +250,10 @@ namespace Deck.Rules.Arcana
         public int DamagePercent = 100;
         /// Le décor propre à ce combat : ce qu'on voit derrière (une phrase), dessiné dans Docs/maquette-vfx/decors.js.
         public string Backdrop;
-        /// Ce combat gagné ouvre un coffre : une relique par joueur (le sous-boss, la Main de Dieu).
+        /// Ce combat gagné ouvre un coffre : une relique par joueur (toutes les élites, et le sous-boss la Main de Dieu).
         public bool Chest;
+        /// Ce combat gagné donne à chaque joueur une relique insigne au choix (ArcanaRun.InsigneOffers puis GiveRelic).
+        public bool Insigne;
         public List<string> Foes = new List<string>();
     }
 
@@ -289,6 +291,8 @@ namespace Deck.Rules.Arcana
         public int AssaultPercent = 20;
         public int AssaultBossPercent = 10;
         public int AssaultDraw = 1;
+        /// Énergie gagnée par chaque héros debout à l'Assaut général (tout de suite ; au tour suivant s'il a déjà fini le sien).
+        public int AssaultEnergy = 1;
         public int ArcaneWeakTurns = 2;
         /// Anciens réglages, gardés pour les écrans qui les lisent encore : une seule Marque de chaque héros suffit désormais.
         public int[] ArcaneThreshold = { 1, 1, 1, 1 };
@@ -355,7 +359,7 @@ namespace Deck.Rules.Arcana
         public int ObjectiveSlowRoundsBoss = 9;
         public int ObjectiveBleedPercent = 30;
         /// Melchisédech joué par le possédé : PV de base (pour 3 héros en face), énergie, main.
-        public int FinalHp = 600;
+        public int FinalHp = 900;
         public int[] FinalHpByHeroes = { 0, 42, 70, 100, 128 };
         public int BossEnergy = 3;
         public int BossHand = 5;
@@ -380,10 +384,10 @@ namespace Deck.Rules.Arcana
         public int CrownHpPercent = 20;
         public int CrownArmor = 25;
         /// Difficulté par chapitre (index 1 à 6) : les héros grossissent, les anges aussi.
-        public int[] ChapterHp = { 100, 88, 108, 128, 148, 164, 180 };
-        public int[] ChapterDamage = { 100, 33, 34, 35, 36, 37, 38 };   // les anges frappent tous les héros à la fois : la moitié de l'ancien réglage
+        public int[] ChapterHp = { 100, 92, 124, 158, 194, 228, 262 };
+        public int[] ChapterDamage = { 100, 34, 38, 43, 48, 53, 58 };   // les anges frappent tous les héros à la fois : la moitié de l'ancien réglage
         /// Melchisédech tenu par le possédé, au bout des six chapitres : sa difficulté propre.
-        public int FinalLongHpPercent = 112;
+        public int FinalLongHpPercent = 120;
         public int FinalLongDamagePercent = 100;
         /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
         /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).

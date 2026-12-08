@@ -274,6 +274,19 @@ namespace Deck.Rules.Arcana
                 if (r.ClassId != "" && picked.Any(q => q.ClassId == r.ClassId)) continue;
                 picked.Add(r);
             }
+            if (picked.Count < Party.Count)
+            {
+                // Tard dans une longue partie, tout est déjà porté par quelqu'un : on complète avec ce qu'un joueur au moins n'a pas encore.
+                List<Relic> more = Catalog.Relics.Values.Where(r => !r.Insigne && !r.Louche && !picked.Contains(r)
+                    && Enumerable.Range(0, Party.Count).Any(i => CanUse(i, r))).ToList();
+                while (picked.Count < Party.Count && more.Count > 0)
+                {
+                    Relic r = more[Rng.Next(more.Count)];
+                    more.Remove(r);
+                    if (r.ClassId != "" && picked.Any(q => q.ClassId == r.ClassId)) continue;
+                    picked.Add(r);
+                }
+            }
             List<Relic> louche = Catalog.Relics.Values.Where(r => r.Louche && !Owned(r.Id)).ToList();
             if (louche.Count > 0 && picked.Count > 0 && Rng.Next(100) < b.LoucheRelicPercent)
             {

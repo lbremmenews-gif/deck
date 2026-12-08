@@ -179,8 +179,8 @@ namespace Deck.Rules.Arcana
             Meet(c, "choeur", "Le Chœur", "Trois pupitres dans les épis, une partition qui s'envole.", "hurleur", "larve", "larve");
             Meet(c, "rature", "Le Greffe", "Un bureau dehors, des registres empilés plus haut que les blés.", "gomme", "rongeur", "hurleur");
             Meet(c, "soupcon", "L'Écho", "Un puits au milieu du champ. On y a crié, ça répond encore.", "ombre", "rongeur", "rongeur");
-            Meet(c, "pendu", "L'Ophanim", "Un cercle parfait dans les blés, vu du dessus.", "pendu", "larve").Elite = true;
-            Meet(c, "lune", "Gabriel", "Le haut de l'échelle : la tour foudroyée, deux robes vides qui tombent.", "lune", "ombre").Boss = true;
+            { Encounter o = Meet(c, "pendu", "L'Ophanim", "Un cercle parfait dans les blés, vu du dessus.", "pendu", "larve"); o.Elite = true; o.Chest = true; }
+            Meet(c, "lune", "Gabriel", "Le haut de l'échelle : la tour foudroyée, deux robes vides qui tombent.", "lune", "ombre"); c.Encounters["lune"].Boss = true; c.Encounters["lune"].Insigne = true;
             Meet(c, "diable", "Melchisédech", "La salle du Trône, vu de dos. Une table mise.", "diable", "scribe").Boss = true;
             {
                 Encounter m = Meet(c, "main_de_dieu", "La Main de Dieu", "La carte du chemin, vue de tout près : vos pions renversés, les traits de crayon, et la main qui descend du haut de la page.", "main_dieu");
@@ -226,7 +226,7 @@ namespace Deck.Rules.Arcana
             Ch(c, 6, "boss", "Melchisédech", "diable", "scribe").Backdrop = "La salle du Trône. On ne le voit que de dos. À sa droite, un siège vide.";
         }
 
-        private const int ShortHp = 96, ShortDamage = 39;
+        private const int ShortHp = 108, ShortDamage = 42;
 
         private static Encounter Meet(ArcanaCatalog c, string id, string name, string backdrop, params string[] foes)
         {

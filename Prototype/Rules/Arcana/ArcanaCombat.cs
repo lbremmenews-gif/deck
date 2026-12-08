@@ -1033,7 +1033,7 @@ namespace Deck.Rules.Arcana
         /// La règle, en une phrase, telle qu'il faut l'écrire à l'écran.
         public string AssaultRule =>
             "Assaut général : dès qu'un ange a été marqué par tous les héros debout, il perd " + B.AssaultPercent + " % de ses PV (" + B.AssaultBossPercent
-            + " % pour un boss), il est sonné un tour, et chaque héros pioche " + B.AssaultDraw + " carte. Ensuite, il faut le marquer à nouveau.";
+            + " % pour un boss), il est sonné un tour, et chaque héros pioche " + B.AssaultDraw + " carte et gagne " + B.AssaultEnergy + " énergie. Ensuite, il faut le marquer à nouveau.";
 
         private void CheckArcane(FoeUnit f)
         {
@@ -1049,10 +1049,15 @@ namespace Deck.Rules.Arcana
             }
             GrandArcanes++;
             int dmg = Math.Max(1, f.MaxHp * (f.Def.Unstoppable ? B.AssaultBossPercent : B.AssaultPercent) / 100);
-            Emit(AEvent.GrandArcane, target: f.Id, amount: dmg, vfx: "grand_arcane", text: "ASSAUT GÉNÉRAL sur " + f.Name + " : " + dmg + " dégâts. Toute la table pioche.");
+            Emit(AEvent.GrandArcane, target: f.Id, amount: dmg, vfx: "grand_arcane", text: "ASSAUT GÉNÉRAL sur " + f.Name + " : " + dmg + " dégâts. Chaque héros pioche " + B.AssaultDraw + " carte et gagne " + B.AssaultEnergy + " énergie.");
             if (f.Def.Unstoppable) f.Weak += B.ArcaneWeakTurns; else f.Stunned = true;
             LoseHp(f, dmg, "grand_arcane", null);
-            foreach (HeroUnit h in AliveHeroes.ToList()) { if (B.ArcaneHeal > 0) Heal(h, B.ArcaneHeal); DrawCards(h, B.AssaultDraw); }
+            foreach (HeroUnit h in AliveHeroes.ToList())
+            {
+                if (B.ArcaneHeal > 0) Heal(h, B.ArcaneHeal);
+                DrawCards(h, B.AssaultDraw);
+                if (h.Ended) h.EnergyNext += B.AssaultEnergy; else h.Energy += B.AssaultEnergy;
+            }
             RelicsOnArcane();
         }
 
