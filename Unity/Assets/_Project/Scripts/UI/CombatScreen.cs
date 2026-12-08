@@ -377,6 +377,7 @@ namespace Deck.UI
         {
             _status = (DebugBar || error) ? (text ?? "") : ""; // messages de travail : dans l'éditeur ou avec F1 ; les erreurs restent visibles
             _statusError = error;
+            if (error) ReturnPending(); // demande refusée : la carte partie trop tôt revient dans la main
             UpdateJournal();
         }
 
@@ -421,7 +422,7 @@ namespace Deck.UI
             else
             {
                 CancelAim();
-                foreach (CardW c in _cards.Values.ToList()) DestroyNow(c.root.gameObject);
+                foreach (CardW c in _cards.Values.ToList()) { _leaving.Remove(c); if (c.root != null) DestroyNow(c.root.gameObject); }
                 if (_powersRt != null) { DestroyNow(_powersRt.gameObject); _powersRt = null; _powersBtn = null; _powersT = null; }
                 _cards.Clear();
             }
@@ -923,6 +924,7 @@ namespace Deck.UI
             public Vector2 pos;
             public float rot, scale;
             public int state; // 0 en main, 1 pioché (vole vers la main), 2 joué (au centre puis défausse), 3 défaussé
+            public bool parked; // jouée, vol fini, l'hôte n'a pas encore répondu (en ligne) : cachée, elle peut encore revenir
             public float t0;
             public Vector2 from;
             public float fromRot, fromScale;
@@ -955,7 +957,7 @@ namespace Deck.UI
                 if (c == _hover) _hover = null;
                 if (c == _drag) _drag = null;
                 if (c == _aimCard) CancelAim();
-                if (!animate) { DestroyNow(c.root.gameObject); continue; }
+                if (!animate) { _leaving.Remove(c); if (c.root != null) DestroyNow(c.root.gameObject); continue; }
                 if (c.state != 2)
                 {
                     c.state = 3;
@@ -963,7 +965,9 @@ namespace Deck.UI
                     c.from = c.pos; c.fromRot = c.rot; c.fromScale = c.scale;
                 }
                 _pendingPlay.Remove(c.data.instanceId);
-                _leaving.Add(c);
+                // Jouée ici : son vol est parti au clic. S'il est déjà fini (réponse de l'hôte arrivée après), il ne reste qu'à l'enlever.
+                if (c.parked) { if (c.root != null) DestroyNow(c.root.gameObject); continue; }
+                if (!_leaving.Contains(c)) _leaving.Add(c);
             }
             // Cartes nouvelles : piochées, elles volent de la pioche vers la main.
             int drawn = 0;
@@ -972,7 +976,10 @@ namespace Deck.UI
             {
                 if (_cards.TryGetValue(cv.instanceId, out CardW c))
                 {
-                    if (c.state == 2) { _pendingPlay.Remove(cv.instanceId); c.state = 0; _leaving.Remove(c); } // refusée par l'hôte : elle revient
+                    // Jouée ici et encore dans la main que l'hôte m'envoie. En ligne, cette vue a pu partir avant qu'il lise ma demande
+                    // (un autre joueur vient de jouer) : la carte finit son vol. Un refus arrive par SetStatus, qui la rend aussitôt ;
+                    // sans réponse du tout, elle revient d'elle-même après PendingGrace (TickHand).
+                    if (c.state == 2 && Now - c.t0 > PendingGrace) Unplay(c);
                     if (CardChanged(c.data, cv) || c.shadow != ShadowOf(cv))
                     {
                         // Son texte ou son coût a changé (un allié vient de jouer) : on la refait à la même place. La souris qui la survolait,
@@ -981,6 +988,10 @@ namespace Deck.UI
                         Vector2 p = c.pos; float r = c.rot, s = c.scale;
                         DestroyNow(c.root.gameObject);
                         c = NewCard(cv); c.pos = p; c.rot = r; c.scale = s; c.state = old.state; c.t0 = old.t0; c.from = old.from; c.fromRot = old.fromRot; c.fromScale = old.fromScale;
+                        c.flyTo = old.flyTo; c.parked = old.parked;
+                        if (c.parked) c.root.gameObject.SetActive(false);
+                        int li = _leaving.IndexOf(old);
+                        if (li >= 0) _leaving[li] = c; // jouée, en plein vol : la nouvelle continue le vol
                         _cards[cv.instanceId] = c;
                         if (_hover == old) _hover = c;
                         if (_press == old) _press = c;
@@ -1009,6 +1020,27 @@ namespace Deck.UI
             for (int i = 0; i < order.Count; i++) order[i].order = i;
             foreach (CardW c in order) ApplyPlayable(c);
             if (!animate) foreach (CardW c in order) { HandTarget(c, out c.pos, out c.rot, out c.scale); }
+        }
+
+        /// <summary>Temps laissé à l'hôte pour répondre à une carte jouée (en ligne) avant qu'elle revienne d'elle-même dans la main.</summary>
+        private const float PendingGrace = 0.9f;
+
+        /// <summary>Une carte jouée que l'hôte n'a pas prise : elle redevient une carte de la main et y retourne en glissant.</summary>
+        private void Unplay(CardW c)
+        {
+            _pendingPlay.Remove(c.data.instanceId);
+            _leaving.Remove(c);
+            c.state = 0;
+            c.parked = false;
+            if (c.root == null) return;
+            if (c.root.parent != _hand) c.root.SetParent(_hand, false);
+            if (!c.root.gameObject.activeSelf) c.root.gameObject.SetActive(true);
+        }
+
+        /// <summary>Rend à la main toutes les cartes jouées restées sans réponse (refus de l'hôte).</summary>
+        private void ReturnPending()
+        {
+            foreach (CardW c in _cards.Values) if (c.state == 2) Unplay(c);
         }
 
         private static bool CardChanged(CardView a, CardView b) => a.cost != b.cost || a.name != b.name || a.text != b.text || a.cardClass != b.cardClass;
@@ -1206,8 +1238,9 @@ namespace Deck.UI
         /// <summary>La place d'une carte dans la main au repos, sans tenir compte de la carte survolée.</summary>
         private void HandRest(CardW c, out Vector2 pos, out float rot, out float scale)
         {
-            int n = _handOrder.Count;
-            int i = c.order;
+            // Une carte jouée qui attend la réponse de l'hôte ne tient plus de place : la main se referme au clic.
+            int n = 0, i = 0;
+            foreach (CardW x in _handOrder) { if (x.state == 2 && x != c) continue; if (x == c) i = n; n++; }
             // La main posée sur la scène et coupée par le bas de l'écran : au repos on ne voit que le haut des cartes.
             // Les cartes ne se recouvrent plus (retour de Loïc du 8 décembre) : 208 de large, 6 de jour, jusqu'à 8 cartes ; au-delà elles se serrent.
             float spacing = Mathf.Min(HandCardW + 6f, 1500f / Mathf.Max(1, n - 1));
@@ -1497,7 +1530,9 @@ namespace Deck.UI
             c.t0 = Now;
             c.from = c.pos; c.fromRot = c.rot; c.fromScale = c.scale;
             c.flyTo = FlyTarget(target);
+            c.parked = false;
             _pendingPlay.Add(c.data.instanceId);
+            if (!_leaving.Contains(c)) _leaving.Add(c); // elle s'envole au clic, sans attendre la réponse de l'hôte (en ligne : un aller-retour)
             if (_hover == c) _hover = null;
             if (IAmBoss) { Emit(PlayerIntent.Flow(_v.playerId, Deck.Rules.Flow.IntentKind.BossPlay, c.data.instanceId, target, _bossHidden ? 1 : 0)); _bossHidden = false; return; }
             Emit(PlayerIntent.Of(_v.playerId, IntentKind.PlayCard, c.data.instanceId, target, pick));
@@ -1891,7 +1926,12 @@ namespace Deck.UI
             for (int i = 0; i < _leaving.Count; i++)
             {
                 CardW c = _leaving[i];
-                if (TickLeaving(c, now)) { DestroyNow(c.root.gameObject); _leaving.RemoveAt(i--); }
+                if (!TickLeaving(c, now)) continue;
+                // Vol fini. Si l'hôte n'a pas encore répondu (la carte est toujours la mienne), on la cache sans la détruire : elle peut revenir.
+                bool waiting = c.state == 2 && c.root != null && _cards.TryGetValue(c.data.instanceId, out CardW mine) && mine == c;
+                if (waiting) { c.parked = true; c.root.gameObject.SetActive(false); }
+                else if (c.root != null) DestroyNow(c.root.gameObject);
+                _leaving.RemoveAt(i--);
             }
             for (int i = 0; i < _fxList.Count; i++)
             {
@@ -2076,6 +2116,8 @@ namespace Deck.UI
             if (_handOrder.Count == 0) return;
             float k = Application.isPlaying ? 1f - Mathf.Exp(-22f * dt) : 1f;
             CardW focus = _aimCard ?? _hover;
+            // Carte jouée restée sans réponse de l'hôte (demande perdue, refus sans message) : elle revient dans la main.
+            foreach (CardW c in _handOrder) if (c.state == 2 && now - c.t0 > PendingGrace) Unplay(c);
             foreach (CardW c in _handOrder)
             {
                 if (c.root == null) continue;
