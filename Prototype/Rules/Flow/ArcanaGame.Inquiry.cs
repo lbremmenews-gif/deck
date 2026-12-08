@@ -210,6 +210,72 @@ namespace Deck.Rules.Flow
             return false;
         }
 
+        // ----- Sous la porte : les pistes sans annonce (demande de Loïc du 8 décembre : « que le traître puisse glisser de fausses pistes ») -----
+        // Après un combat, il arrive qu'un joueur trouve une piste sous sa porte, sans que la table le sache. Une fois sur deux elle vient de la Taupe (vraie).
+        // Le possédé peut en glisser une de son choix (une tous les deux combats) : elle arrive au même moment, et rien ne la distingue.
+
+        public const int DoorOdds = 2;              // un combat sur deux, la Taupe glisse une vraie piste sous une porte
+        public const int FightsPerPlant = 2;        // le possédé gagne une fausse piste tous les deux combats
+        public const int SharesPerChapter = 1;
+
+        private readonly List<(int target, Fiche f)> _plantQueue = new List<(int, Fiche)>();
+        private int _plantsUsed;
+        private int[] _shares = new int[0];
+
+        private int PlantsLeft => Math.Max(0, (_fightLogs.Count + 1) / FightsPerPlant - _plantsUsed);
+        private int SharesOf(int seat) => seat >= 0 && seat < _shares.Length ? _shares[seat] : 0;
+        private void RefillShares() { _shares = Enumerable.Repeat(SharesPerChapter, Math.Max(N, 0)).ToArray(); }
+
+        /// Le possédé glisse une piste de son choix sous la porte d'un joueur. Elle doit coller à un procès-verbal ; vraie ou fausse, c'est lui qui choisit.
+        private bool Plant(int p, int target, int[] q)
+        {
+            if (!CluesOn || p != Run.Possessed || target < 0 || target >= N || target == p || q == null || q.Length < 3 || PlantsLeft <= 0) return false;
+            if (PisteCleared(_fightLogs.FirstOrDefault(x => x.Number == q[2]), q[0], q[1]) == null) return false;
+            _plantsUsed++;
+            _plantQueue.Add((target, new Fiche { Night = _night, Kind = KindPiste, A = q[0], B = q[1], Answer = q[2], Slipped = true }));
+            return true;
+        }
+
+        /// Après le combat : ce qui attendait sous les portes. Rien de public.
+        private void DeliverDoor()
+        {
+            if (_fightLogs.Count == 0) return;
+            if (_inqRng.Next(DoorOdds) == 0)
+            {
+                int holder = _fightLogs[_fightLogs.Count - 1].Holder, seat = _inqRng.Next(N);
+                if (seat == holder) seat = (seat + 1) % N;
+                Fiche real = NightPiste(seat, _fightLogs[_fightLogs.Count - 1].Number, false, out _);
+                if (real != null) { real.Nightly = false; real.Slipped = true; GiveFiche(seat, real); }
+            }
+            foreach ((int target, Fiche f) in _plantQueue) GiveFiche(target, f);
+            _plantQueue.Clear();
+        }
+
+        /// Montrer une de ses fiches à un autre joueur : il en reçoit la copie exacte (une preuve, pas une parole). Une fois par chapitre ; la table voit le geste, pas la fiche.
+        private bool Share(int p, int index, int target)
+        {
+            if (!CluesOn || target < 0 || target >= N || target == p || SharesOf(p) <= 0 || index < 0 || index >= _carnet[p].Count) return false;
+            Fiche f = _carnet[p][index];
+            _shares[p]--;
+            Say("partage", NameOf(p) + " montre une fiche à " + NameOf(target) + ".", 0, -1, "partage");
+            GiveFiche(target, new Fiche { Night = f.Night, Kind = f.Kind, A = f.A, B = f.B, Answer = f.Answer, Nightly = f.Nightly, Slipped = f.Slipped, From = f.From >= 0 ? f.From : p });
+            return true;
+        }
+
+        private void FillDoor(FlowView v, int seat)
+        {
+            if (seat != Run.Possessed) return;
+            v.plantsLeft = PlantsLeft;
+            if (v.plantsLeft <= 0) return;
+            foreach (FightLog f in _fightLogs.Skip(Math.Max(0, _fightLogs.Count - 3)))
+                for (int s = 0; s < StatCount; s++)
+                    for (int form = 0; form < 4; form++)
+                    {
+                        List<int> c = PisteCleared(f, s, form);
+                        if (c != null) v.plantOptions.Add(new PlantOptionV { fight = f.Number, stat = s, form = form, text = PisteText(s, form, f.Number), lie = c.Contains(seat) });
+                    }
+        }
+
         /// Épingler un soupçon, à la vue de tous (a = joueur, -1 pour retirer son épingle).
         private bool Pin(int p, int target)
         {
@@ -233,6 +299,7 @@ namespace Deck.Rules.Flow
 
         private void FillInquiry(FlowView v, int seat)
         {
+            FillDoor(v, seat);
             for (int i = 0; i < N; i++)
             {
                 var row = new BoardRowV { player = i, pin = PinOf(i), pinnedBy = PinnedBy(i) };

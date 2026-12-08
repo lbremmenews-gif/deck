@@ -19,6 +19,24 @@ namespace Deck.Rules.Flow
                         {
                             int want = PinWanted(v), have = v.seats.Where(x => x.player == p).Select(x => x.pin).DefaultIfEmpty(-1).First();
                             if (want != have) return FlowIntent.Of(p, IntentKind.Pin, want);
+                            // le possédé glisse une fausse piste sous la porte d'un loyal dès qu'il le peut
+                            if (v.possessed && v.plantsLeft > 0 && v.plantOptions.Count > 0)
+                            {
+                                List<PlantOptionV> lies = v.plantOptions.Where(o => o.lie).ToList();
+                                int pickAt = v.reports.Count * 7 + p;   // sans tirage : le hasard du robot ne doit pas dépendre de l'enquête
+                                PlantOptionV o2 = lies.Count > 0 ? lies[pickAt % lies.Count] : v.plantOptions[pickAt % v.plantOptions.Count];
+                                List<int> oth = Enumerable.Range(0, v.playerCount).Where(i => i != p).ToList();
+                                return new FlowIntent { player = p, kind = (int)IntentKind.Plant, a = oth[pickAt % oth.Count], pts = new[] { o2.stat, o2.form, o2.fight } };
+                            }
+                            // un loyal montre sa piste la plus sûre à un voisin, une fois par chapitre
+                            SeatV me = v.seats.FirstOrDefault(x => x.player == p);
+                            FicheV sure = v.possessed ? null : v.fiches.LastOrDefault(f => f.kind == 3 && !f.nightly && !f.slipped && f.from < 0);
+                            if (me != null && me.shares > 0 && sure != null)
+                            {
+                                int to = (p + 1 + v.chapterOrder % (v.playerCount - 1)) % v.playerCount;
+                                if (to == p) to = (to + 1) % v.playerCount;
+                                return FlowIntent.Of(p, IntentKind.Share, sure.index, to);
+                            }
                         }
                         if (v.map.myVote >= 0 || v.map.options.Count == 0) return null;
                         // Le robot a un plan (toujours le même pour une étape donnée), il le trace à sa couleur, puis il vote pour.
@@ -229,7 +247,7 @@ namespace Deck.Rules.Flow
         {
             double s = 0;
             // une piste d'après combat est sûre ; une fiche de la nuit a pu être retouchée
-            foreach (FicheV f in v.fiches) s += (f.nightly ? 1 : 2.5) * Weigh(v, f, c);
+            foreach (FicheV f in v.fiches) s += (f.slipped ? 0.7 : f.nightly ? 1 : 2.5) * Weigh(v, f, c);   // sous la porte : peut venir du possédé
             if (withDepositions)
                 foreach (DepositionV d in v.tribunal.depositions)
                 {
