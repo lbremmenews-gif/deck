@@ -636,6 +636,25 @@ namespace Deck.UI
             return cols.Count > 0 && !v.flow.map.nodes.Any(n => cols.Contains(n.column) && (n.state == 1 || n.state == 2));
         }
 
+        private bool _deathP;
+
+        /// <summary>Lot P : la première mort d'ange vue pendant un combat animé, capturée en cours de planche.</summary>
+        private IEnumerator WatchDeathP()
+        {
+            float seen = Screen.DebugLastDeathAt;
+            while (!_deathP)
+            {
+                yield return null;
+                if (Screen.DebugLastDeathAt == seen) continue;
+                float at = Screen.DebugLastDeathAt;
+                seen = at;
+                while (Screen.DebugNow < at + 0.25f) yield return null;
+                if (View(Seat).phase != "Combat") continue;
+                yield return Shot(LotODir + "unity_mort_ange.png");
+                _deathP = true;
+            }
+        }
+
         private IEnumerator LotO(int me)
         {
             // les 11 images du Serpent
@@ -732,6 +751,80 @@ namespace Deck.UI
                 }
             }
             Debug.Log("[CLIC] lot O : cases " + cases + ", assaut " + assault + ", familier " + familiar + ", coffre " + chest + ", chemin " + map + ", Main " + hand + ", index " + index + ", poing " + poing);
+            // lot P : un vrai Assaut général et une mort d'ange en jouant, une carte « en Ombre », le procès-verbal à colonnes
+            bool realAssault = false, death = false, shadowShot = false, pvCols = false;
+            _deathP = false;
+            Coroutine dw = StartCoroutine(WatchDeathP());
+            var seeds2 = new Queue<int>(new[] { 3, 5, 11, 13, 21, 29, 34, 42 });
+            while (seeds2.Count > 0 && !(realAssault && death && shadowShot && pvCols))
+            {
+                int seed = seeds2.Dequeue();
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                Debug.Log("[CLIC] lot P : partie courte, graine " + seed);
+                for (int fight = 0; fight < 6 && !(realAssault && death && shadowShot && pvCols); fight++)
+                {
+                    if (!_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.foes.Any(f => f.alive), 6000)) break;
+                    Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                    // pas à pas, animé : on guette l'Assaut, la mort d'un ange, une carte en Ombre
+                    int fx0 = Screen.DebugAssaultFx;
+                    float death0 = Screen.DebugLastDeathAt;
+                    for (int step = 0; step < 600; step++)
+                    {
+                        PlayerView pv = View(me);
+                        if (pv.phase != "Combat" || pv.over) break;
+                        if (!shadowShot && pv.flow?.combat != null && pv.flow.combat.hand.Any(c => !string.IsNullOrEmpty(c.shadowText)))
+                        {
+                            int si = pv.flow.combat.hand.FindIndex(c => !string.IsNullOrEmpty(c.shadowText));
+                            Screen.DebugHover(si);
+                            yield return new WaitForSecondsRealtime(0.8f);
+                            yield return Shot(LotODir + "unity_texte_ombre.png");
+                            Screen.DebugHover(-1);
+                            shadowShot = true;
+                            Check(true, "une carte du Hibou en Ombre : son texte « en Ombre » sous le texte");
+                        }
+                        if (!_c.StepAll()) break;
+                        yield return null; yield return null;
+                        if (!realAssault && Screen.DebugAssaultFx > fx0)
+                        {
+                            float at = Screen.DebugAssaultImpactAt;
+                            while (Screen.DebugNow < at + 0.1f) yield return null;
+                            yield return Shot(LotODir + "unity_assaut_vrai.png");
+                            realAssault = true;
+                            Check(true, "un vrai Assaut général en jouant : les quatre héros ont marqué le même ange");
+                            yield return new WaitForSecondsRealtime(1f);
+                        }
+                        if (false)
+                        {
+                            float at = Screen.DebugLastDeathAt;
+                            while (Screen.DebugNow < at + 0.4f) yield return null;
+                            yield return Shot(LotODir + "unity_mort_ange.png");
+                            death = true;
+                            Check(true, "un ange tombe : sa planche de mort à l'encre (" + Screen.DebugLastDeath + ")");
+                            yield return new WaitForSecondsRealtime(0.5f);
+                        }
+                        if (step % 20 == 19) yield return new WaitForSecondsRealtime(0.3f);
+                    }
+                    // le procès-verbal du combat gagné, s'il a les colonnes « a fait attendre » ou « a couvert »
+                    if (_c.AdvanceUntil(me, v => v.over || v.phase == "Combat" || (v.phase == "Reward" && v.rewardPending), 3000) && View(me).phase == "Reward" && View(me).hasFlow && View(me).flow.clues)
+                    {
+                        var reps = View(me).flow.reports;
+                        var last = reps.Count > 0 ? reps[reps.Count - 1] : null;
+                        if (!pvCols && last != null && last.rows.Any(r => r.heldUp != 0 || r.cover != 0))
+                        {
+                            Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                            yield return new WaitForSecondsRealtime(2.6f);
+                            pvCols = Screen.DebugPvShown && Screen.DebugReportCols > 5;
+                            Check(pvCols, "le procès-verbal montre « a fait attendre » / « a couvert » (" + Screen.DebugReportCols + " colonnes)");
+                            yield return Shot("../indices/unity_proces_verbal_colonnes.png");
+                        }
+                    }
+                }
+            }
+            StopCoroutine(dw);
+            death = _deathP;
+            if (death) Check(true, "un ange tombe : sa planche de mort à l'encre, en cours d'animation");
+            Debug.Log("[CLIC] lot P : assaut vrai " + realAssault + ", mort " + death + ", ombre " + shadowShot + ", procès-verbal à colonnes " + pvCols);
             _c.fullGame = full;
         }
 

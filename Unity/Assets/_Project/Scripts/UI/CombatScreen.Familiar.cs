@@ -94,7 +94,7 @@ namespace Deck.UI
             RectTransform lab = UiKit.Rect("Étiquettes", fw.root);
             Local(lab, 0, 0, fw.size, fw.size + 60f);
             // sous la ligne des barres de PV des héros (elles passent juste sous les pieds du familier), pas dessus
-            float barW = Mathf.Max(70f, fw.size * 0.62f), y = fw.size * 0.5f + 26f;
+            float barW = Mathf.Max(70f, fw.size * 0.62f), y = fw.size * 0.5f + 34f;
             Image bg = Img(lab, "__aucun", "Fond"); bg.sprite = null; bg.color = UiKit.Ink; Local(bg.rectTransform, 0, y, barW + 4f, 12f);
             Image back = Img(lab, "__aucun", "Vide"); back.sprite = null; back.color = UiKit.Cream; Local(back.rectTransform, 0, y, barW, 8f);
             float r = Mathf.Clamp01(q.hp / (float)Mathf.Max(1, q.maxHp));
