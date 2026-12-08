@@ -586,6 +586,51 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void La_collection_montre_tout_le_jeu_sans_rien_dire_de_la_partie()
+        {
+            ArcanaGame g = NewGame(3, FlowOptions.Short());
+            CodexV c = g.Codex();
+            Assert.Equal(4, c.classes.Count);
+            var seen = new HashSet<string>();
+            foreach (CodexClassV k in c.classes)
+            {
+                Assert.True(k.cards.Count >= 26, k.id + " : " + k.cards.Count + " cartes");
+                Assert.False(string.IsNullOrEmpty(k.name));
+                foreach (CardV card in k.cards)
+                {
+                    Assert.True(seen.Add(card.id), "Carte en double dans la collection : " + card.id);
+                    Assert.Equal(k.id, card.classId);
+                    Assert.False(string.IsNullOrWhiteSpace(card.text), card.id);
+                    Assert.DoesNotContain("{", card.text);
+                }
+                // rangées de la plus courante à la plus rare : les cartes de départ d'abord
+                Assert.Equal("depart", k.cards[0].rarity);
+            }
+            foreach (CardV card in c.neutral) Assert.True(seen.Add(card.id), card.id);
+            // toutes les cartes du jeu y sont, une seule fois (les malédictions sont rangées avec les cartes communes à tous)
+            Assert.Equal(g.Cat.Cards.Count, seen.Count);
+            Assert.Equal(g.Cat.BossCards.Count, c.boss.Count);
+            foreach (CardV card in c.boss) Assert.DoesNotContain("{", card.text);
+            Assert.Equal(g.Cat.Relics.Count, c.relics.Count);
+            Assert.Equal(g.Cat.Fioles.Count, c.fioles.Count);
+            Assert.Equal(g.Cat.Foes.Count, c.foes.Count);
+            foreach (CodexFoeV f in c.foes)
+            {
+                Assert.False(string.IsNullOrEmpty(f.name), f.id);
+                Assert.Contains(f.death, FlowContent.DeathNames);
+            }
+            Assert.True(c.keywords.Count >= 20);
+            // elle s'ouvre aussi depuis le menu, sans partie
+            CodexV menu = ArcanaGame.CodexOf();
+            Assert.Equal(c.classes.Sum(k => k.cards.Count), menu.classes.Sum(k => k.cards.Count));
+            Assert.Equal(c.foes.Count, menu.foes.Count);
+            // la collection est la même pour tous : rien n'y bouge quand la partie avance
+            string before = string.Join("|", c.classes.SelectMany(k => k.cards).Select(x => x.id + x.text));
+            PlayOut(g, 3, x => x.Drain());
+            Assert.Equal(before, string.Join("|", g.Codex().classes.SelectMany(k => k.cards).Select(x => x.id + x.text)));
+        }
+
+        [Fact]
         public void Une_fiole_se_tend_a_un_allie_ou_se_jette_hors_combat()
         {
             ArcanaGame g = NewGame(5, FlowOptions.Short());

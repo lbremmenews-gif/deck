@@ -329,3 +329,16 @@ Quand un ange tombe, sa carte ne s'efface plus : elle finit d'une de trois faço
 - **Planches** : `Resources/Deaths/mort_<nom>.png`, 4 × 4, 16 images de 640 × 800, 12 images par seconde, même repère de carte que les coups. Sources : `deaths.js` (`window.drawDeath(ctx, nom, image)`), `deathsheet.js`, `deathvideo.js` (aperçu à la fin de /mnt/project-files/vfx/coups-des-heros.mp4).
 - **Laquelle** : `foes[i].death` dans la vue du combat (`FlowContent.DeathOf(id de l'ange)`).
 - **Mise en scène** : à la ligne `FoeDied`, la planche démarre 2 images après l'impact du dernier coup ; la carte de l'ange disparaît à l'image 1 de la planche (l'image 0 la recouvre d'un éclat) ; sa barre de vie, sa bulle d'intention et ses icônes s'effacent en même temps. Le mot « COUP DE GRÂCE » et le son existants restent. Les autres anges ne se resserrent qu'une fois la planche finie.
+
+## La collection (8 décembre)
+
+Un écran pour feuilleter tout ce que le jeu contient, comme la bibliothèque de cartes des jeux de deck. Il sert à apprendre les cartes des autres classes, à rêver d'une carte rare, et à relire la règle d'un ange.
+
+- **Données** : `ArcanaGame.CodexOf()` (sans partie, pour le menu d'accueil) ou `game.Codex()` : `classes[]` (nom, animal, PV, mécanique, don de départ, `cards[]` rangées de la plus courante à la plus rare), `neutral[]` (cartes communes à tous et malédictions), `boss[]` (cartes de Melchisédech), `relics[]`, `fioles[]`, `foes[]` (nom, PV, `ruleName`, `rule`, `chapter`, `elite`, `boss`, `strike`, `death`), `keywords[]` (le lexique des bulles). Tout est du texte prêt à afficher.
+- **Où** : un bouton « Collection » au menu d'accueil et dans le menu Échap. Pendant une partie, l'écran est le même pour tous : il ne dit rien de la partie en cours.
+- **Écran** : la grille du deck déjà faite, avec une rangée d'onglets à l'encre en haut : Rat, Crapaud, Hibou, Serpent, Pour tous, Melchisédech, Reliques, Fioles, Anges, Lexique. Pas de panneau plein ni de liste de boutons : papier clair, onglets soulignés d'un trait, l'onglet ouvert à la couleur de la classe.
+  - Cartes : les vraies faces (cadre de classe, illustration `CardArt/<id>`, pierre de rareté), mêmes bulles de mots-clés au survol ; un petit titre de rareté sépare les rangées (Départ, Commune, Peu commune, Rare, Légendaire, Mythique, Souvenir interdit, Jetons). Clic droit : la carte améliorée (`upName`, `upText`, `upCost`).
+  - Reliques et fioles : l'icône (`Relics/<id>`, `Fioles/<id>`), le nom et le texte dessous, en grille de quatre colonnes.
+  - Anges : leur carte animée, PV, nom de la règle en gras et sa phrase ; rangés par chapitre. Au clic, l'ange joue son coup (`strike`) puis sa fin (`death`) sur place, pour le plaisir.
+  - Lexique : les mots sur deux colonnes, avec leur pictogramme.
+- **Test des règles** : « La_collection_montre_tout_le_jeu_sans_rien_dire_de_la_partie ».
