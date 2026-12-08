@@ -171,6 +171,7 @@ namespace Deck.Rules.Arcana
                 case Suit.Coupe: v = n * 1.4 * k.AliveHeroes.Count() / 2.0; break;
                 default: v = n * (f.Marks[(int)Suit.Denier] + n >= f.Hp ? 2.5 : 0.75); break;
             }
+            if (!k.Catalog.Balance.Assault) return v;
             bool lit = f.Tagged[(int)s];
             bool completes = !lit && k.ArcaneReady(f, s) && k.StandingSuits.Count() > 1;
             if (completes) v += st == BotStyle.Traitre ? -30 : 30;
@@ -362,7 +363,8 @@ namespace Deck.Rules.Arcana
                         break;
                     case Op.Probe: s += 1; break;
                     case Op.Signal:
-                        if (tf != null && k.StandingSuits.Count() >= 2 && k.AssaultMissing(tf).Count >= 2)
+                        if (!k.Catalog.Balance.Assault) s += tf != null ? 12 * (st == BotStyle.Traitre ? 0.2 : 1) : -6;
+                        else if (tf != null && k.StandingSuits.Count() >= 2 && k.AssaultMissing(tf).Count >= 2)
                             s += (tf.MaxHp * (tf.Def.Unstoppable ? 10 : 20) / 100 + 14) * (st == BotStyle.Traitre ? 0.2 : 1);
                         else s -= 6;
                         break;
@@ -404,7 +406,8 @@ namespace Deck.Rules.Arcana
         {
             if (h.Voices <= 0 || rng.Next(100) >= 55) return;
             FoeUnit near = k.AliveFoes.OrderByDescending(f => k.StandingSuits.Count(s => f.Tagged[(int)s])).FirstOrDefault();
-            if (near != null && k.StandingSuits.Count(s => near.Tagged[(int)s]) >= Math.Max(1, k.StandingSuits.Count() - 2))
+            if (!k.Catalog.Balance.Assault) near = k.AliveFoes.OrderByDescending(f => f.Marks.Sum()).FirstOrDefault(f => f.Marks.Sum() >= 4);
+            if (near != null && (!k.Catalog.Balance.Assault || k.StandingSuits.Count(s => near.Tagged[(int)s]) >= Math.Max(1, k.StandingSuits.Count() - 2)))
             {
                 if (k.UseVoice(h.Id, ShadowOp.Dissonance, near.Id)) return;
             }
@@ -441,6 +444,28 @@ namespace Deck.Rules.Arcana
             if (st == BotStyle.Traitre) return offers[rng.Next(offers.Count)];
             double Score(StartBonus o) => (o.Kind == BagKind.Style ? 5 : o.Kind == BagKind.Rare ? 4.5 : o.Kind == BagKind.Relique ? 4 : o.Kind == BagKind.Rode ? 3.5 : 3) + rng.Next(100) / 40.0;
             return offers.Select(o => new { o, s = Score(o) }).OrderByDescending(x => x.s).First().o;
+        }
+
+        /// Le paquet que prend un robot : celui dont les cartes lui plaisent le plus (son style d'abord). Le possédé aime le paquet où traîne une carte louche.
+        public static CardPack PickPack(List<CardPack> packs, HeroLoadout l, BotStyle st, Rng rng)
+        {
+            CardPack best = null; double bs = double.MinValue;
+            foreach (CardPack p in packs)
+            {
+                double s = rng.Next(100) / 40.0;
+                foreach (ArcanaCard d in p.Cards)
+                {
+                    double v = 3.5 + ArcanaCombat.RarityRank(d.Rarity) * 1.6;
+                    if (d.Louche) v = st == BotStyle.Traitre ? 30 : -30;
+                    if (d.Accord) v += st == BotStyle.Solo ? -3 : 1;
+                    v += Math.Min(3, l.Deck.Count(c => c.Def.Archetype == d.Archetype && c.Def.Rarity != Rarity.Depart)) * 1.2;
+                    if (d.Kind == CardKind.Pouvoir && l.Deck.Any(c => c.Def.Id == d.Id)) v -= 5;
+                    s += v;
+                }
+                if (p.Mine) s += 3;
+                if (s > bs) { bs = s; best = p; }
+            }
+            return best;
         }
 
         public static ArcanaCard PickReward(List<ArcanaCard> offers, HeroLoadout l, BotStyle st, Rng rng)

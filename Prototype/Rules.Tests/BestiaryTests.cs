@@ -32,7 +32,10 @@ namespace Deck.Rules.Tests
             h.Hand.Add(new CardInst { Def = k.Catalog.Cards["langue"] });
             int armor = h.Armor;
             h.Force = damage - 5; h.Energy = 9;
+            bool tagged = f.Tagged[(int)Suit.Epee]; int gash = f.Marks[(int)Suit.Epee];
             Assert.True(k.Play(hero, h.Hand.Count - 1, f.Id));
+            // Un coup nu : l'Entaille que pose le Coup de Langue ne compte pas ici.
+            f.Marks[(int)Suit.Epee] = gash; f.Tagged[(int)Suit.Epee] = tagged;
             h.Force = 0;
             if (h.Alive) h.Armor = armor;
         }
@@ -823,7 +826,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void L_enquete_sait_qui_a_fait_attendre_l_Assaut_et_qui_a_couvert_le_heros_vise()
+        public void L_enquete_sait_qui_a_couvert_le_heros_vise()
         {
             ArcanaCombat k = SturdyHand(out FoeUnit m);
             // Le Pouce vise un héros seul : ce qu'un allié lui donne se sait.
@@ -834,10 +837,10 @@ namespace Deck.Rules.Tests
             k.CoverForTest(k.Hero(shown), k.Hero(shown), 9);
             Assert.Equal(7, k.ViewFor(0).Heroes[helper].ShownCover);
             Assert.Equal(0, k.ViewFor(0).Heroes[shown].ShownCover);
-            // Trois héros marquent la Main, le Hibou non : à la fin du tour, c'est lui qui a fait attendre l'Assaut.
+            // L'Assaut général est retiré : plus personne ne « fait attendre » quoi que ce soit, le compteur reste à zéro.
             k.AddMark(k.Hero(0), m, Suit.Epee, 1); k.AddMark(k.Hero(1), m, Suit.Denier, 1); k.AddMark(k.Hero(3), m, Suit.Baton, 1);
             EndAll(k);
-            Assert.Equal(new[] { 0, 0, 1, 0 }, k.ViewFor(0).Heroes.Select(h => h.AssaultHeldUp).ToArray());
+            Assert.Equal(new[] { 0, 0, 0, 0 }, k.ViewFor(0).Heroes.Select(h => h.AssaultHeldUp).ToArray());
         }
     }
 }

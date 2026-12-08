@@ -67,15 +67,17 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Le_Signal_declenche_l_Assaut_general_tout_de_suite()
+        public void Le_Signal_pose_les_quatre_Marques_d_un_coup()
         {
+            // L'Assaut général est retiré (8 décembre) : Le Signal pose les quatre Marques sur un ange, rien d'autre ne se déclenche.
             ArcanaCombat k = Fight();
             FoeUnit f = k.AliveFoes.First();
-            int hp = f.Hp, before = k.GrandArcanes, hand = k.Hero(1).Hand.Count;
+            int[] marks = (int[])f.Marks.Clone();
+            int before = k.GrandArcanes;
             Assert.True(k.Play(0, Give(k, 0, "signal"), f.Id));
-            Assert.Equal(before + 1, k.GrandArcanes);
-            Assert.True(f.Hp < hp);
-            Assert.Equal(hand + Cat.Balance.AssaultDraw, k.Hero(1).Hand.Count);
+            Assert.Equal(before, k.GrandArcanes);
+            if (f.Alive) for (int s = 0; s < 4; s++) Assert.True(f.Marks[s] > marks[s], "Marque " + s + " pas posée");
+            Assert.Equal(4, k.StatusesOf(f).Count(x => x.Id == "entaille" || x.Id == "brulure" || x.Id == "aveu" || x.Id == "gage"));
         }
 
         [Fact]

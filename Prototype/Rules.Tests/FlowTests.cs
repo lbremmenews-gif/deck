@@ -566,15 +566,15 @@ namespace Deck.FlowTests
                     {
                         if (e.hit.Length == 0) continue;
                         Assert.Contains(e.hit, FlowContent.HitNames);
-                        Assert.True(e.kind == "Damaged" || e.kind == "MarkApplied" || e.kind == "GrandArcane", e.kind);
-                        // l'Assaut général a son dessin à lui, et lui seul
-                        Assert.Equal(e.kind == "GrandArcane", e.hit == "assaut");
+                        // l'Assaut général est retiré (8 décembre) : plus de ligne GrandArcane, plus de dessin « assaut »
+                        Assert.True(e.kind == "Damaged" || e.kind == "MarkApplied", e.kind);
+                        Assert.NotEqual("assaut", e.hit);
                         seen.Add(e.hit);
                     }
                 });
             }
             // les quatre classes ont chacune leur coup, et les présages leur œil
-            foreach (string h in new[] { "lame", "langue", "bec", "crocs", "presage", "assaut" }) Assert.Contains(h, seen);
+            foreach (string h in new[] { "lame", "langue", "bec", "crocs", "presage" }) Assert.Contains(h, seen);
             Assert.True(seen.Count >= 8, "Trop peu de coups différents vus : " + string.Join(", ", seen));
             Assert.Equal("ombre", FlowContent.HitOf("coup_de_bec", ArcanaContent.Hibou, true));
             Assert.Equal("coup", FlowContent.HitOf(null, ""));
@@ -802,12 +802,13 @@ namespace Deck.FlowTests
                     for (int i = 0; i < a.combat.foes.Count; i++)
                     {
                         FoeV f = a.combat.foes[i];
-                        Assert.Equal(4, f.tagged.Count);
-                        Assert.Equal(f.tagged, b.combat.foes[i].tagged);
-                        Assert.Equal(f.assaultMissing, b.combat.foes[i].assaultMissing);
-                        if (f.tagged.Any(t => t)) tagged = true;
-                        if (f.alive && f.assaultMissing.Count > 0 && f.assaultMissing.Count < a.combat.heroes.Count(h => h.alive)) missing = true;
-                        foreach (int id in f.assaultMissing) Assert.Contains(a.combat.heroes, h => h.id == id && h.alive);
+                        // L'Assaut général est retiré : ses cases restent vides. À la place, chaque ange donne la liste de ses états, la même pour tous.
+                        Assert.DoesNotContain(f.tagged, t => t);
+                        Assert.Empty(f.assaultMissing);
+                        Assert.Equal(f.statuses.Select(s => s.id + s.amount), b.combat.foes[i].statuses.Select(s => s.id + s.amount));
+                        Assert.All(f.statuses, s => { Assert.NotEqual("", s.id); Assert.NotEqual("", s.name); Assert.NotEqual("", s.text); });
+                        if (f.statuses.Any(s => s.bad)) tagged = true;
+                        if (f.statuses.Any(s => s.amount > 0)) missing = true;
                     }
                     for (int i = 0; i < a.combat.heroes.Count; i++)
                     {
@@ -822,12 +823,12 @@ namespace Deck.FlowTests
                     }
                 });
             }
-            Assert.True(tagged, "Aucune case de l'Assaut général ne s'est allumée");
-            Assert.True(missing, "On n'a jamais vu qui manque à l'Assaut général");
+            Assert.True(tagged, "Aucun ange n'a jamais porté de malus dans sa liste d'états");
+            Assert.True(missing, "Aucun état d'ange n'a jamais eu de chiffre");
             Assert.True(familiar, "Le Serpent n'a jamais eu de familier");
             // Les mots : « Marque » et « Assaut général » partout, plus de « Présage » ni de « Grand Arcane ».
             CodexV codex = ArcanaGame.CodexOf();
-            Assert.Contains(codex.keywords, k => k.name == "Assaut général");
+            Assert.DoesNotContain(codex.keywords, k => k.name == "Assaut général");
             Assert.Contains(codex.keywords, k => k.name == "Marque");
             Assert.Contains(codex.keywords, k => k.name == "Familier");
             var texts = codex.keywords.Select(k => k.name + " " + k.text)

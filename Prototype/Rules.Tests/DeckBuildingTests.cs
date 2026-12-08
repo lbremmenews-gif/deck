@@ -78,8 +78,9 @@ namespace Deck.Rules.Tests
             int size = l.Deck.Count, basics = Basics(l);
             StartBonus bag = run.BagOffers(0).First(o => o.Kind == BagKind.Style);
             Assert.True(run.TakeBag(0, bag.Id));
-            Assert.Equal(size, l.Deck.Count);
-            Assert.Equal(basics - bag.Cards.Count, Basics(l));
+            Assert.Equal(size + bag.Cards.Count - bag.Remove, l.Deck.Count);
+            Assert.Equal(1, bag.Remove);
+            Assert.Equal(basics - bag.Remove, Basics(l));
             foreach (string id in bag.Cards.Distinct()) Assert.Contains(l.Deck, c => c.Def.Id == id);
             Assert.Equal(bag.Style, run.StyleOf(0));
             Assert.Equal(bag.Id, l.Bag);
@@ -318,18 +319,16 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Le_Signal_declenche_l_Assaut_general_tout_de_suite()
+        public void Le_Signal_pose_les_quatre_Marques_d_un_coup()
         {
             ArcanaCombat k = Fight("rongeur", "larve");
             FoeUnit f = k.Foes[0];
             f.Hp = f.MaxHp = 200;
-            int hand1 = k.Hero(1).Hand.Count;
             Assert.True(PlayCard(k, "signal_ovni", f.Id));
-            Assert.Equal(1, k.GrandArcanes);
-            Assert.Equal(200 - 200 * k.Catalog.Balance.AssaultPercent / 100, f.Hp);
-            Assert.True(f.Stunned);
-            Assert.Equal(hand1 + k.Catalog.Balance.AssaultDraw, k.Hero(1).Hand.Count);
-            Assert.All(f.Tagged, t => Assert.False(t));
+            Assert.All(f.Marks, n => Assert.True(n >= 3));
+            Assert.False(f.Stunned);
+            Assert.Equal(0, k.GrandArcanes);
+            Assert.DoesNotContain("Assaut", k.Catalog.Cards["signal_ovni"].Text);
         }
 
         [Fact]
@@ -346,6 +345,36 @@ namespace Deck.Rules.Tests
             Assert.Equal(mine + 2, k.Hero(0).Hand.Count);
         }
 
+        // ---------- L'Armure tombe à chaque tour, et ce qui reste est expliqué ----------
+
+        [Fact]
+        public void L_Armure_tombe_a_zero_au_debut_du_tour_et_une_Armure_gardee_dit_pourquoi()
+        {
+            ArcanaCombat k = Fight("rongeur");
+            foreach (HeroUnit h in k.Heroes) { h.Hp = h.MaxHp = 400; }
+            k.Foes[0].Hp = k.Foes[0].MaxHp = 5000;
+            HeroUnit toad = k.Hero(0);
+            toad.Powers[PassiveKind.KeepArmorHalf] = 1;
+            foreach (HeroUnit h in k.Heroes) k.GainArmor(h, 100, false);
+            int round = k.Round;
+            for (int i = 0; i < 4; i++) k.EndTurn(i);
+            Assert.Equal(round + 1, k.Round);
+            // Sans carte qui la garde : plus rien. Avec Cuir Épais : la moitié de ce qu'il restait, et la table lit pourquoi.
+            for (int i = 1; i < 4; i++) { Assert.Equal(0, k.Hero(i).Armor); Assert.Equal(0, k.ViewFor(0).Heroes[i].KeptArmor); }
+            Assert.True(toad.Armor > 0);
+            HeroView v = k.ViewFor(1).Heroes[0];
+            Assert.Equal(toad.Armor, v.KeptArmor);
+            Assert.Equal("Cuir Épais", v.KeptArmorBy);
+            ArcanaEvent kept = k.Log.Last(e => e.Kind == AEvent.ArmorKept);
+            Assert.Equal(0, kept.Target);
+            Assert.Contains("Cuir Épais", kept.Text);
+            Assert.Equal(4, k.Log.Count(e => e.Kind == AEvent.ArmorLost && e.Amount > 0));
+            // Au tour suivant, sans rien regagner : encore la moitié, jamais plus.
+            int before = toad.Armor;
+            for (int i = 0; i < 4; i++) k.EndTurn(i);
+            Assert.True(toad.Armor <= before / 2);
+        }
+
         [Fact]
         public void Le_Membre_Neuf_donne_de_l_energie_et_un_Membre_fantome()
         {
@@ -356,6 +385,247 @@ namespace Deck.Rules.Tests
             Assert.Equal(7, h.Energy);
             Assert.True(h.Armor > armor);
             Assert.Contains(h.Hand, c => c.Def.Id == "parasite");
+        }
+        // ---------- Jeux de départ nus et paquets (demande de Loïc du 8 décembre, 16 h 12) ----------
+
+        [Fact]
+        public void Chaque_classe_part_avec_cinq_attaques_simples_et_cinq_armures_simples()
+        {
+            foreach (string cls in Four)
+            {
+                List<ArcanaCard> deck = Cat.Classes[cls].Starter.Select(id => Cat.Cards[id]).ToList();
+                Assert.Equal(10, deck.Count);
+                Assert.All(deck, c => Assert.Equal(Rarity.Depart, c.Rarity));
+                List<IGrouping<string, ArcanaCard>> kinds = deck.GroupBy(c => c.Id).OrderBy(g => g.First().Kind).ToList();
+                Assert.Equal(new[] { 5, 5 }, kinds.Select(g => g.Count()).ToArray());
+                Assert.Equal(CardKind.Attaque, kinds[0].First().Kind);
+                Assert.Equal(CardKind.Parade, kinds[1].First().Kind);
+                Assert.Contains(kinds[0].First().Effects, e => e.Op == Op.Damage);
+                Assert.Contains(kinds[1].First().Effects, e => e.Op == Op.Armor);
+                // Aucune carte de départ ne pose de Marque, et aucune ne se gagne ensuite.
+                Assert.All(deck, c => Assert.DoesNotContain(c.Effects, e => e.Op == Op.Mark));
+                Assert.DoesNotContain(Cat.Classes[cls].Loot, id => Cat.Cards[id].Rarity == Rarity.Depart);
+            }
+        }
+
+        [Fact]
+        public void Apres_un_combat_on_propose_trois_paquets_de_trois_cartes()
+        {
+            for (ulong seed = 1; seed <= 40; seed++)
+            {
+                ArcanaRun run = Run(seed);
+                for (int p = 0; p < 4; p++)
+                {
+                    run.TakeBag(p, run.BagOffers(p).First(o => o.Kind == BagKind.Style).Id);
+                    List<CardPack> packs = run.PackOffers(p, 0);
+                    Assert.Equal(3, packs.Count);
+                    Assert.All(packs, k => Assert.Equal(3, k.Cards.Count));
+                    // Le premier est du style du joueur, le deuxième d'un autre style de sa classe, le dernier est le pêle-mêle.
+                    Assert.True(packs[0].Mine);
+                    Assert.Equal(run.StyleOf(p), packs[0].Style);
+                    Assert.All(packs[0].Cards, c => Assert.Equal(packs[0].Style, c.Archetype));
+                    Assert.NotNull(packs[1].Style);
+                    Assert.NotEqual(packs[0].Style, packs[1].Style);
+                    Assert.All(packs[1].Cards, c => Assert.Equal(packs[1].Style, c.Archetype));
+                    Assert.Equal("pele_mele", packs[2].Id);
+                    // Jamais deux fois la même carte sur l'écran, jamais de carte de départ, de jeton ou de carte OVNI.
+                    List<ArcanaCard> all = packs.SelectMany(k => k.Cards).ToList();
+                    Assert.Equal(all.Count, all.Distinct().Count());
+                    Assert.All(all, c => Assert.Equal(Four[p], c.ClassId));
+                    Assert.All(all, c => Assert.True(c.Rarity != Rarity.Depart && c.Rarity != Rarity.Jeton && c.Rarity != Rarity.Interdit));
+                    // La carte louche ne se glisse que dans le pêle-mêle.
+                    Assert.DoesNotContain(packs.Take(2).SelectMany(k => k.Cards), c => c.Louche);
+                }
+            }
+        }
+
+        [Fact]
+        public void Prendre_un_paquet_ajoute_ses_trois_cartes_et_retire_une_carte_de_base()
+        {
+            ArcanaRun run = Run(9);
+            HeroLoadout l = run.Party[1];
+            int size = l.Deck.Count, basics = Basics(l);
+            CardPack pack = run.PackOffers(1, 0)[0];
+            List<ArcanaCard> gone = run.TakePack(1, pack);
+            Assert.Single(gone);
+            Assert.Equal(Rarity.Depart, gone[0].Rarity);
+            Assert.Equal(size + 2, l.Deck.Count);
+            Assert.Equal(basics - 1, Basics(l));
+            foreach (ArcanaCard c in pack.Cards) Assert.Contains(l.Deck, q => q.Def == c);
+            // Sans bagage de style, le premier paquet de style lance le fil rouge.
+            Assert.Equal(pack.Style, run.StyleOf(1));
+            // Il reste toujours une attaque et une armure de base : on ne retire que les doublons.
+            for (int n = 0; n < 12; n++) run.TakePack(1, run.PackOffers(1, 0)[2]);
+            Assert.Equal(2, Basics(l));
+            Assert.Equal(2, l.Deck.Where(c => c.Def.Rarity == Rarity.Depart).Select(c => c.Def.Id).Distinct().Count());
+        }
+
+        [Fact]
+        public void En_partie_complete_seul_un_gardien_donne_un_paquet()
+        {
+            ArcanaRun run = Run(4);
+            run.Chapter = 2;
+            Assert.All(run.PackOffers(0, 0), k => Assert.Single(k.Cards));
+            Assert.All(run.PackOffers(0, 1), k => Assert.Single(k.Cards));
+            Assert.All(run.PackOffers(0, 2), k => Assert.Equal(3, k.Cards.Count));
+            // Un paquet d'une seule carte ne retire rien : c'est le Troc qui s'en charge.
+            int size = run.Party[0].Deck.Count;
+            Assert.Empty(run.TakePack(0, run.PackOffers(0, 0)[0]));
+            Assert.Equal(size + 1, run.Party[0].Deck.Count);
+        }
+
+        [Fact]
+        public void Le_robot_prend_le_paquet_de_son_style_et_le_possede_celui_ou_traine_une_carte_louche()
+        {
+            int mine = 0, louche = 0, seen = 0;
+            for (ulong seed = 1; seed <= 60; seed++)
+            {
+                ArcanaRun run = Run(seed);
+                run.TakeBag(0, run.BagOffers(0).First(o => o.Kind == BagKind.Style).Id);
+                List<CardPack> packs = run.PackOffers(0, 0);
+                if (ArcanaBot.PickPack(packs, run.Party[0], BotStyle.Coordonne, new Rng(seed)).Mine) mine++;
+                if (packs.Any(k => k.Cards.Any(c => c.Louche)))
+                {
+                    seen++;
+                    if (ArcanaBot.PickPack(packs, run.Party[0], BotStyle.Traitre, new Rng(seed)).Cards.Any(c => c.Louche)) louche++;
+                    Assert.DoesNotContain(ArcanaBot.PickPack(packs, run.Party[0], BotStyle.Coordonne, new Rng(seed)).Cards, c => c.Louche);
+                }
+            }
+            Assert.True(mine >= 30, "paquets de son style pris : " + mine);
+            Assert.True(seen > 0 && louche == seen, louche + " / " + seen);
+        }
+        // ---------- La Maîtrise : un but visible pour chaque style ----------
+
+        private static HeroLoadout Styled(string cls, string style, int n)
+        {
+            HeroLoadout l = HeroLoadout.Starter(Cat, cls);
+            List<ArcanaCard> pool = Cat.Classes[cls].Loot.Select(id => Cat.Cards[id]).Where(c => c.Archetype == style && c.Cost >= 1 && !c.CostX && c.Kind != CardKind.Pouvoir).ToList();
+            for (int i = 0; i < n; i++) l.Deck.Add(new CardInst { Def = pool[i % pool.Count] });
+            return l;
+        }
+
+        private static ArcanaCombat FightWith(HeroLoadout first)
+        {
+            ArcanaCatalog cat = ArcanaContent.Build();
+            var e = new Encounter { Id = "essai" };
+            e.Foes.Add("rongeur");
+            cat.Add(e);
+            var k = new ArcanaCombat(cat, new Rng(11));
+            k.AddHero(first);
+            for (int i = 1; i < 4; i++) k.AddHero(HeroLoadout.Starter(cat, Four[i]));
+            k.Start("essai");
+            return k;
+        }
+
+        [Fact]
+        public void La_Maitrise_compte_les_cartes_gagnees_du_style()
+        {
+            Balance b = Cat.Balance;
+            StyleProgress p0 = ArcanaBag.Progress(Cat, HeroLoadout.Starter(Cat, ArcanaContent.Crapaud));
+            Assert.Null(p0.Style); Assert.Equal(0, p0.Level); Assert.Equal(b.MasteryFirst, p0.Next);
+            StyleProgress p1 = ArcanaBag.Progress(Cat, Styled(ArcanaContent.Crapaud, "entaille", b.MasteryFirst));
+            Assert.Equal("entaille", p1.Style); Assert.Equal("La Scie", p1.Name);
+            Assert.Equal(b.MasteryFirst, p1.Count); Assert.Equal(1, p1.Level); Assert.Equal(b.MasterySecond, p1.Next);
+            StyleProgress p2 = ArcanaBag.Progress(Cat, Styled(ArcanaContent.Crapaud, "entaille", b.MasterySecond));
+            Assert.Equal(2, p2.Level); Assert.Equal(0, p2.Next);
+            // Trois cartes seulement : pas encore de palier.
+            Assert.Equal(0, ArcanaBag.Progress(Cat, Styled(ArcanaContent.Crapaud, "entaille", b.MasteryFirst - 1)).Level);
+        }
+
+        [Fact]
+        public void Premier_palier_une_carte_du_style_vient_en_plus_dans_la_main()
+        {
+            ArcanaCombat plain = FightWith(HeroLoadout.Starter(Cat, ArcanaContent.Crapaud));
+            ArcanaCombat k = FightWith(Styled(ArcanaContent.Crapaud, "entaille", Cat.Balance.MasteryFirst));
+            HeroUnit h = k.Hero(0);
+            Assert.Equal(plain.Hero(0).Hand.Count + 1, h.Hand.Count);
+            Assert.Contains(h.Hand, c => c.Def.Archetype == "entaille");
+            ArcanaEvent e = k.Log.Single(x => x.Kind == AEvent.Mastery);
+            Assert.Equal(0, e.Target); Assert.Equal(1, e.Amount);
+            Assert.Contains("La Scie", e.Text);
+            HeroView v = k.ViewFor(1).Heroes[0];
+            Assert.Equal(1, v.Mastery); Assert.Equal("La Scie", v.MasteryName); Assert.Equal(Cat.Balance.MasteryFirst, v.StyleCards);
+            Assert.False(v.MasteryReady);
+            // Au premier palier, rien ne coûte moins cher.
+            CardInst c = h.Hand.First(x => x.Def.Archetype == "entaille");
+            Assert.Equal(c.Def.Cost, k.CostOf(h, c));
+        }
+
+        [Fact]
+        public void Second_palier_la_premiere_carte_du_style_coute_un_de_moins_a_chaque_tour()
+        {
+            ArcanaCombat k = FightWith(Styled(ArcanaContent.Crapaud, "entaille", Cat.Balance.MasterySecond));
+            HeroUnit h = k.Hero(0);
+            FoeUnit f = k.Foes[0]; f.Hp = f.MaxHp = 900;
+            Assert.True(k.ViewFor(0).Heroes[0].MasteryReady);
+            h.Hand.Clear();
+            ArcanaCard def = Cat.Classes[ArcanaContent.Crapaud].Loot.Select(id => Cat.Cards[id]).First(c => c.Archetype == "entaille" && c.Cost == 1 && c.Kind == CardKind.Attaque);
+            for (int i = 0; i < 3; i++) h.Hand.Add(new CardInst { Def = def });
+            h.Hand.Add(new CardInst { Def = Cat.Cards["langue"] });
+            h.Energy = 3;
+            // Une carte de base ne profite pas de la remise ; la première carte du style, oui ; la suivante, non.
+            Assert.Equal(1, k.CostOf(h, h.Hand[3]));
+            Assert.Equal(0, k.CostOf(h, h.Hand[0]));
+            Assert.True(k.Play(0, 0, f.Id));
+            Assert.Equal(3, h.Energy);
+            Assert.False(k.ViewFor(0).Heroes[0].MasteryReady);
+            Assert.Equal(1, k.CostOf(h, h.Hand[0]));
+            Assert.True(k.Play(0, 0, f.Id));
+            Assert.Equal(2, h.Energy);
+            // Au tour suivant, la remise revient.
+            for (int i = 0; i < 4; i++) k.EndTurn(i);
+            Assert.True(k.ViewFor(0).Heroes[0].MasteryReady);
+        }
+
+        // ---------- L'Éveil : sur la grande carte, la force des anges suit le nombre de pas ----------
+
+        [Fact]
+        public void Sur_la_grande_carte_les_anges_grandissent_avec_les_pas()
+        {
+            Balance b = Cat.Balance;
+            ArcanaRun run = Run(2);
+            run.Steps = 0;
+            ArcanaCombat k0 = run.StartCombat("marge");
+            run.Steps = 10;
+            ArcanaCombat k10 = run.StartCombat("marge");
+            Assert.Equal(b.AwakeHp, k0.AwakeHpPercent);
+            Assert.Equal(b.AwakeHp + 10 * b.AwakeHpStep, k10.AwakeHpPercent);
+            Assert.Equal(b.AwakeDamage + 10 * b.AwakeDamageStep, k10.AwakeDamagePercent);
+            Assert.True(k10.Foes[0].MaxHp > k0.Foes[0].MaxHp);
+            // Melchisédech aussi, et les paquets restent de trois cartes même si un chapitre est noté.
+            run.Steps = 0; int tier0 = run.FinalLoadout().TierHpPercent;
+            run.Steps = 10; Assert.Equal(tier0 + 10 * b.AwakeFinalHpStep, run.FinalLoadout().TierHpPercent);
+            run.Chapter = 3;
+            Assert.Equal(b.PackSize, run.PackSize(0));
+            // Sans grande carte (Steps = -1), rien ne change.
+            Assert.Equal(0, Run(2).StartCombat("marge").AwakeHpPercent);
+        }
+        // ---------- États lisibles : un nom, un chiffre, une phrase (demande de Loïc du 8 décembre) ----------
+
+        [Fact]
+        public void Chaque_etat_d_un_ange_ou_d_un_heros_a_son_nom_son_chiffre_et_sa_phrase()
+        {
+            ArcanaCombat k = Fight("rongeur", "larve");
+            FoeUnit f = k.Foes[0]; f.Hp = f.MaxHp = 300;
+            Assert.Empty(k.ViewFor(0).Foes[0].Statuses);
+            k.AddMark(k.Hero(0), f, Suit.Epee, 2); k.AddMark(k.Hero(3), f, Suit.Baton, 5); k.AddMark(k.Hero(2), f, Suit.Coupe, 1); k.AddMark(k.Hero(1), f, Suit.Denier, 9);
+            f.Weak = 2; f.Stunned = true; f.Force = 3;
+            List<StatusView> st = k.ViewFor(0).Foes[0].Statuses;
+            Assert.Equal(new[] { "sonne", "affaibli", "entaille", "brulure", "aveu", "gage", "force" }, st.Select(x => x.Id).ToArray());
+            Assert.Equal(new[] { 0, 2, 2, 5, 1, 9, 3 }, st.Select(x => x.Amount).ToArray());
+            // Les malus de l'ange d'abord ; sa Force est un bonus pour lui.
+            Assert.All(st.Take(6), x => Assert.True(x.Bad));
+            Assert.False(st[6].Bad);
+            Assert.All(st, x => Assert.False(string.IsNullOrWhiteSpace(x.Name) || string.IsNullOrWhiteSpace(x.Text)));
+            Assert.Contains("perd 5 PV", st[3].Text);
+            Assert.Contains("9 PV ou moins", st[5].Text);
+            // Un héros : sa Force, ses Piquants, et ce qui l'attend au prochain tour.
+            HeroUnit h = k.Hero(0);
+            h.Force = 2; h.Thorns = 3; h.EnergyNext = -1;
+            List<StatusView> hs = k.ViewFor(1).Heroes[0].Statuses;
+            Assert.Equal(new[] { "energie", "force", "epines" }, hs.Select(x => x.Id).ToArray());
+            Assert.True(hs[0].Bad); Assert.Equal("Engourdi", hs[0].Name);
+            Assert.False(hs[1].Bad); Assert.Equal(2, hs[1].Amount);
         }
     }
 }

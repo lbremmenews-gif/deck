@@ -44,7 +44,7 @@ namespace Deck.Rules.Arcana
         PassTo, Reveal, TagAll, TauntAlly, ShareArmor, SwapHp, Mulligan, StunAll, GiveEnergy,
         /// Les cartes OVNI (événement « L'Enlèvement »). Pierce : les anges visés perdent Amount PV, l'Armure n'arrête rien.
         /// Lift : la cible perd son prochain coup (un gardien : Affaibli Amount tours). Probe : montre à toute la table la main du héros visé.
-        /// Signal : pose sur la cible la Marque de chaque héros debout, ce qui déclenche l'Assaut général.
+        /// Signal : pose sur la cible Amount de chacune des quatre Marques.
         Pierce, Lift, Probe, Signal
     }
 
@@ -301,6 +301,19 @@ namespace Deck.Rules.Arcana
         /// « Voyager Léger » retire BagRemove cartes de base, « Bien Rodé » en améliore BagUpgrades.
         /// Le fil rouge : StyleOffers des souvenirs proposés sont toujours du style du joueur.
         /// Le Troc (RewardSwap) : un souvenir pris peut remplacer une carte de départ.
+        /// Les paquets (récompense d'un combat) : PackSize cartes par paquet en partie courte ; en partie complète, PackSizeLong selon le combat
+        /// (ordinaire, élite, boss). Prendre un paquet de plusieurs cartes retire PackRemove carte(s) de base.
+        public int PackSize = 3;
+        public int[] PackSizeLong = { 1, 1, 3 };
+        public int PackRemove = 1;
+        /// La Maîtrise : quand un joueur a MasteryFirst cartes gagnées d'un même style, une carte de ce style vient en plus dans sa main
+        /// au début de chaque combat ; à MasterySecond, la première carte de ce style qu'il joue à chaque tour coûte 1 de moins.
+        public int MasteryFirst = 4;
+        public int MasterySecond = 8;
+        /// L'Éveil (grande carte ouverte, ArcanaRun.Steps >= 0) : la force des anges suit le nombre de pas, plus la région ni le chapitre.
+        /// PV et dégâts en % : base + pas x palier. Melchisédech suit la même règle avec ses propres chiffres.
+        public int AwakeHp = 100, AwakeHpStep = 6, AwakeDamage = 30, AwakeDamageStep = 2;
+        public int AwakeFinalHp = 120, AwakeFinalHpStep = 5, AwakeFinalDamage = 100, AwakeFinalDamageStep = 3;
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
         public int AbductionPercent = 20;
@@ -315,6 +328,11 @@ namespace Deck.Rules.Arcana
         /// L'Assaut général (l'ancien « Grand Arcane ») : dès qu'un ange a été marqué par tous les héros debout,
         /// il perd AssaultPercent % de ses PV max (AssaultBossPercent pour un boss), il est sonné un tour (un boss est Affaibli
         /// ArcaneWeakTurns tours), et chaque héros debout pioche AssaultDraw carte. Les Marques restent ; il faut le marquer à nouveau.
+        /// RETIRÉ du jeu le 8 décembre à 18 h 21 (Loïc : « enlève le truc que si tous les joueurs tapent un monstre ça fait un effet : c'est nul »).
+        /// Assault = false : rien n'éclate, rien ne s'affiche. Le code reste, éteint.
+        public bool Assault = false;
+        /// Sceau du Silence : nombre de poses de Marque que Melchisédech avale au combat final.
+        public int SilenceMarks = 4;
         public int AssaultPercent = 20;
         public int AssaultBossPercent = 10;
         public int AssaultDraw = 1;
@@ -415,14 +433,14 @@ namespace Deck.Rules.Arcana
         public int CrownHpPercent = 20;
         public int CrownArmor = 25;
         /// Difficulté par chapitre (index 1 à 6) : les héros grossissent, les anges aussi.
-        public int[] ChapterHp = { 100, 92, 124, 158, 194, 228, 262 };
-        public int[] ChapterDamage = { 100, 35, 40, 45, 50, 56, 61 };   // les anges frappent tous les héros à la fois : la moitié de l'ancien réglage
+        public int[] ChapterHp = { 100, 82, 110, 140, 172, 202, 232 };
+        public int[] ChapterDamage = { 100, 28, 33, 39, 45, 52, 58 };   // les anges frappent tous les héros à la fois : la moitié de l'ancien réglage
         /// Melchisédech tenu par le possédé, au bout des six chapitres : sa difficulté propre.
         public int FinalLongHpPercent = 155;
-        public int FinalLongDamagePercent = 118;
+        public int FinalLongDamagePercent = 100;
         /// La même chose en partie courte (deux chapitres).
         public int FinalShortHpPercent = 150;
-        public int FinalShortDamagePercent = 135;
+        public int FinalShortDamagePercent = 118;
         /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
         /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
         public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 74 }, { "hibou", 100 }, { "serpent", 105 } };

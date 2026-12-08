@@ -96,7 +96,8 @@ namespace Deck.FlowTests
             Assert.False(Act(g, 0, IntentKind.Bag, pick.index), "On ne prend qu'un bagage.");
             FlowView mine = g.ViewFor(0);
             Assert.Equal(pick.index, mine.bag.mine);
-            Assert.Equal(before, mine.deck.Count);   // un paquet de style prend la place d'autant de cartes de base
+            Assert.Equal(before + pick.cards.Count - pick.remove, mine.deck.Count);   // un bagage de style : ses cartes entrent, une carte de base sort
+            Assert.True(pick.cards.Count >= 2 && pick.remove >= 1);
             foreach (CardV c in pick.cards) Assert.Contains(mine.deck, d => d.id == c.id);
             Assert.All(mine.deck.Where(d => pick.cards.Any(c => c.id == d.id)), d => Assert.Equal(pick.style, d.style));
             // public une fois pris
@@ -146,10 +147,13 @@ namespace Deck.FlowTests
             ArcanaGame g = null;
             for (ulong seed = 1; seed <= 20 && g == null; seed++)
             {
-                ArcanaGame x = NewGame(seed);
+                // partie complète : après un combat ordinaire, trois souvenirs seuls (des paquets d'une carte), qu'on peut troquer
+                ArcanaGame x = NewGame(seed, opt: FlowOptions.Full());
                 if (PlayUntil(x, seed, y => y.Phase == FlowPhase.Reward) && Enumerable.Range(0, 4).All(i => x.ViewFor(i).reward.offers.Count > 0)) g = x;
             }
             Assert.NotNull(g);
+            Assert.Equal(1, g.ViewFor(0).reward.packSize);
+            Assert.Equal(g.ViewFor(0).reward.offers.Count, g.ViewFor(0).reward.packs.Count);
 
             // siège 0 : le Troc. Le jeu ne grossit pas, une carte de départ s'en va.
             FlowView v0 = g.ViewFor(0);

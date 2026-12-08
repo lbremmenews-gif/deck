@@ -320,7 +320,11 @@ namespace Deck.Rules.Flow
         public bool shown;         // la Main va le frapper seul ce tour (le Pouce ou l'Auriculaire) : ses alliés peuvent le couvrir (public)
         public int jailed;         // enfermé par l'Index de la Main : tours restants (0 = libre). Il ne joue aucune carte et ne reçoit aucun coup (public)
         public int jailBreak;      // dégâts qu'il a infligés à la Main pendant qu'un allié était enfermé (public, pour l'enquête)
-        public int assaultHeldUp;  // tours finis où il était le seul héros debout à ne pas avoir marqué un ange (public, pour l'enquête)
+        public int assaultHeldUp;  // toujours 0 depuis que l'Assaut général est retiré (8 décembre) ; gardé pour ne rien casser
+        public List<StatusV> statuses = new List<StatusV>();   // tout ce qu'il porte en ce moment, malus d'abord (public)
+        public int mastery;        // palier de Maîtrise de son style (0, 1, 2), public
+        public string masteryName = "";
+        public int styleCards;     // cartes gagnées de son style
         public int shownCover;     // Armure, soins et Gardes donnés à un allié montré du doigt (public, pour l'enquête)
         public bool open;          // sa main se joue à découvert (sous surveillance, ou L'Œil de la Taupe) : openHand est remplie pour toute la table
         public List<CardV> openHand = new List<CardV>();
@@ -360,7 +364,8 @@ namespace Deck.Rules.Flow
         public int force;
         public int weak;
         public List<int> marks = new List<int>();     // les Marques posées, en quantité : Épée (Entaille), Bâton (Brûlure), Coupe (Aveu), Denier (Gage)
-        public List<bool> tagged = new List<bool>();  // Assaut général : quatre cases, même ordre ; vrai = ce héros a marqué l'ange depuis le dernier Assaut
+        public List<StatusV> statuses = new List<StatusV>();   // tout ce qu'il porte en ce moment, malus d'abord : à afficher tel quel sous l'ange
+        public List<bool> tagged = new List<bool>();  // Assaut général (retiré le 8 décembre : toujours faux) ; gardé pour ne rien casser
         public List<int> assaultMissing = new List<int>(); // ids d'unité des héros debout qui n'ont pas encore marqué cet ange ; vide = l'Assaut part
         public int counter;                           // le compteur propre à l'ange (la Main : doigts encore levés, de 5 à 1 ; 1 = poing fermé)
         public int finger = -1;                       // la Main : le doigt qui joue ce tour (0 Pouce, 1 Index, 2 Majeur, 3 Annulaire, 4 Auriculaire, 5 le poing ; -1 : coup annulé, ou ce n'est pas la Main)
@@ -431,13 +436,54 @@ namespace Deck.Rules.Flow
     [Serializable]
     public sealed class RewardV
     {
-        public List<CardV> offers = new List<CardV>();
+        public List<CardV> offers = new List<CardV>();   // paquets d'une seule carte (partie complète, événements) : la carte de chaque paquet, comme avant ; vide quand les paquets ont plusieurs cartes
+        public List<PackV> packs = new List<PackV>();    // ce qu'on me propose : toujours rempli (un paquet d'une carte = un souvenir seul)
+        public int packSize;              // cartes par paquet ; 1 : souvenirs seuls (Troc possible), plus : paquets entiers
+        public int packRemove;            // prendre un paquet de plusieurs cartes retire ce nombre de cartes de base en double
+        public string took = "";          // après mon choix : le nom du paquet pris (vide si j'ai passé)
+        public List<string> gone = new List<string>();   // après mon choix : les cartes de base qui ont quitté mon jeu
+        public MasteryV mastery = new MasteryV();        // où j'en suis dans mon style (« La Scie : 3 / 4 »)
         public bool done;
         public int goldGained;
         public List<AwardV> recap = new List<AwardV>();   // le combat qui vient de finir : clés recap (une par héros), recap_gros_coup, recap_enchainement
         public int swapIndex = -1;        // le Troc : la carte de base de mon deck (index dans view.deck) que le souvenir peut remplacer ; -1 : rien à remplacer
         public string swapName = "";      // son nom, pour le bouton « Remplacer une carte de base (Coup) »
         public bool hidden;               // souvenirs gagnés dans un choix personnel (Les Deux Casiers) : personne ne voit qui choisit, seats[i].ready reste faux
+    }
+
+    /// Un paquet de cartes proposé après un combat. Les cartes d'un paquet se prennent ensemble.
+    [Serializable]
+    public sealed class PackV
+    {
+        public int index;                 // à renvoyer dans TakeReward (a)
+        public string id = "";            // « style_<archétype> », « pele_mele », ou l'identifiant de la carte pour un paquet d'une carte
+        public string name = "";          // « La Forge », « Pêle-Mêle »
+        public string text = "";          // ce que fait le style, en une phrase
+        public string style = "";         // l'archétype, vide pour le pêle-mêle
+        public bool mine;                 // c'est mon style : à signaler (« ton style »)
+        public List<CardV> cards = new List<CardV>();
+    }
+
+    /// La Maîtrise : 4 cartes gagnées d'un même style = palier 1, 8 = palier 2.
+    [Serializable]
+    public sealed class MasteryV
+    {
+        public string style = "";         // vide : aucun style encore
+        public string name = "";
+        public int count;                 // cartes gagnées de ce style
+        public int level;                 // 0, 1 ou 2
+        public int next;                  // nombre de cartes du prochain palier ; 0 : plus de palier
+    }
+
+    /// Un état porté par un ange ou un héros, à écrire tel quel : picto par id, chiffre en gros, nom, phrase en bulle. bad : malus (rouge), sinon bonus.
+    [Serializable]
+    public sealed class StatusV
+    {
+        public string id = "";
+        public string name = "";
+        public int amount;                // 0 : pas de chiffre
+        public bool bad;
+        public string text = "";
     }
 
     /// Un bonus de départ proposé à un joueur (le Bagage). cards : ce qu'il met dans le deck ; relic : la relique donnée, s'il y en a une.

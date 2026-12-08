@@ -83,6 +83,18 @@ namespace Deck.Rules.Flow
                 case FlowPhase.Reward:
                     {
                         if (v.reward.done) return null;
+                        if (v.reward.packSize > 1 && v.reward.packs.Count > 0)
+                        {
+                            // Des paquets entiers : le sien d'abord (son style), sinon le plus rare ; le possédé aime le paquet où traîne une carte louche.
+                            int pick = -1; double top = double.MinValue;
+                            foreach (PackV pk in v.reward.packs)
+                            {
+                                bool louche = pk.cards.Any(c => c.louche);
+                                double s = pk.cards.Sum(c => (double)Rank(c)) + (pk.mine ? 3 : 0) + (louche ? (v.possessed ? 30 : -30) : 0) + rng.Next(100) / 100.0;
+                                if (s > top) { top = s; pick = pk.index; }
+                            }
+                            return pick < 0 ? FlowIntent.Of(p, IntentKind.SkipReward) : FlowIntent.Of(p, IntentKind.TakeReward, pick);
+                        }
                         if (v.reward.offers.Count == 0) return FlowIntent.Of(p, IntentKind.SkipReward);
                         int best = -1;
                         for (int i = 0; i < v.reward.offers.Count; i++)

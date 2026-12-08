@@ -34,8 +34,8 @@ namespace Deck.Rules.Arcana
             d.Scene = "La Taupe, lunettes noires, soulève du bout de la canne les cartes qu'un héros tenait contre lui.";
 
             d = Card(c, K, T, "atout", "signal", "Le Signal", 2, A, Aim.Enemy,
-                "Marque l'ange au nom de tous les héros debout : l'Assaut général part tout de suite. Mue.",
-                F(Op.TagAll));
+                "Pose sur un ange {0} de chacune des quatre Marques : Entaille, Brûlure, Aveu et Gage. Mue.",
+                F(Op.Signal, 4));
             d.Exhaust = true; d.Accord = true;
             d.Scene = "Les quatre bêtes lèvent la patte en même temps vers le même ange.";
 

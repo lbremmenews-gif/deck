@@ -30,9 +30,11 @@ namespace Deck.Rules.Tests
         private static int Bites(ArcanaCombat k) => k.Log.Count(e => e.Vfx == "familier_mord");
 
         [Fact]
-        public void Le_Serpent_commence_avec_un_Oeuf_et_chaque_carte_de_familier_a_sa_scene()
+        public void L_Oeuf_se_gagne_dans_les_paquets_et_chaque_carte_de_familier_a_sa_scene()
         {
-            Assert.Contains("oeuf", Cat.Classes[ArcanaContent.Serpent].Starter);
+            Assert.DoesNotContain("oeuf", Cat.Classes[ArcanaContent.Serpent].Starter);
+            Assert.Contains("oeuf", Cat.Classes[ArcanaContent.Serpent].Loot);
+            Assert.Contains("oeuf", Cat.Styles["familier"].Pack);
             Assert.Equal(10, Cat.Classes[ArcanaContent.Serpent].Starter.Count);
             string[] ids = { "oeuf", "au_pied", "becquee", "nid", "hydre", "restes", "donner_de_soi", "basilic", "ravaler", "nichee", "charmeur" };
             foreach (string id in ids)
@@ -149,16 +151,16 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void La_morsure_du_familier_marque_pour_l_Assaut_general()
+        public void La_morsure_du_familier_pose_la_Brulure_du_Serpent()
         {
             ArcanaCombat k = Fight(ArcanaContent.Serpent, ArcanaContent.Crapaud);
             FoeUnit f = k.Foes[0];
             f.Hp = 100;
             k.Summon(k.Hero(0), "couleuvre");
-            k.Play(1, Give(k, 1, "langue_collante"), f.Id);
-            Assert.Equal(0, k.GrandArcanes);
+            int burn = f.Marks[(int)Suit.Baton];
             k.FamiliarBite(k.Hero(0), null, 1);
-            Assert.Equal(1, k.GrandArcanes);
+            Assert.True(f.Marks[(int)Suit.Baton] > burn);
+            Assert.Equal(0, k.GrandArcanes);
         }
     }
 }

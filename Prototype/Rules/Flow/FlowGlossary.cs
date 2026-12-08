@@ -55,13 +55,13 @@ namespace Deck.Rules.Flow
             Add(l, "force", "Force", "Chaque point ajoute 1 dégât à chaque coup porté.", "Force");
             Add(l, "affaibli", "Affaibli", "Ses coups font " + b.WeakPercent + " % de dégâts en moins. Le chiffre est le nombre de tours que cela dure.", "Affaibli|Affaiblie|Affaiblis");
             Add(l, "sonne", "Sonné", "Il perd son prochain tour.", "Sonné|sonné|Sonnée");
-            // ----- Les Marques et l'Assaut général (les identifiants « presage » et « grand_arcane » n'ont pas bougé) -----
-            Add(l, "presage", "Marque", "Ce que chaque héros pose sur un ange avec ses cartes : Entaille (Crapaud), Brûlure (Serpent), Aveu (Hibou), Gage (Rat). Chacune a son effet. Quand tous les héros debout ont marqué le même ange, l'Assaut général part.", "Marque|Marques|marqué|marquer");
+            // ----- Les Marques (l'identifiant « presage » n'a pas bougé) -----
+            Add(l, "presage", "Marque", "Ce que chaque héros pose sur un ange avec ses cartes : Entaille (Crapaud), Brûlure (Serpent), Aveu (Hibou), Gage (Rat). Chacune a son effet, écrit sous l'ange.", "Marque|Marques|marqué|marquer");
             Add(l, "entaille", "Entaille", "Marque du Crapaud. Chaque coup reçu par l'ange lui fait 1 dégât de plus par Entaille. Baisse de 1 à chaque tour.", "Entaille|Entailles", 0, "crapaud");
             Add(l, "brulure", "Brûlure", "Marque du Serpent. À la fin du tour, l'ange perd autant de PV qu'il a de Brûlures, puis elles baissent de 1.", "Brûlure|Brûlures", 1, "serpent");
             Add(l, "aveu", "Aveu", "Marque du Hibou. À chaque tour, la première carte que tu joues sur cet ange te donne autant d'Armure qu'il a d'Aveux. Cela vaut pour chaque héros. Ne baisse pas.", "Aveu|Aveux", 2, "hibou");
             Add(l, "gage", "Gage", "Marque du Rat. Ne baisse pas. À la fin du tour, si le Gage dépasse les PV de l'ange, il est saisi : il tombe aussitôt.", "Gage|Gages", 3, "rat");
-            Add(l, "grand_arcane", "Assaut général", "Dès qu'un ange a été marqué par tous les héros debout, il perd " + b.AssaultPercent + " % de ses PV (" + b.AssaultBossPercent + " % pour un boss), il est sonné un tour, et chaque héros pioche " + b.AssaultDraw + " carte et gagne " + b.AssaultEnergy + " énergie. Ensuite, il faut le marquer à nouveau.", "Assaut général");
+            // (L'Assaut général, identifiant « grand_arcane », est retiré depuis le 8 décembre.)
             // ----- Le Serpent et ses familiers -----
             Add(l, "familier", "Familier", "Une créature aux pieds du Serpent. À la fin de son tour, elle mord l'ange le plus blessé. Tant qu'elle vit, elle prend les coups à sa place. Un seul à la fois : le nouveau remplace l'ancien et garde sa Morsure.", "familier|Familier|familiers", -1, "serpent");
             Add(l, "morsure_familier", "Morsure", "Les dégâts que fait le familier quand il mord. « +2 Morsure » : il mord 2 plus fort jusqu'à la fin du combat.", "Morsure", -1, "serpent");
