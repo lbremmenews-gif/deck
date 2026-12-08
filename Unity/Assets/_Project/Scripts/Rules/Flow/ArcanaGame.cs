@@ -78,9 +78,11 @@ namespace Deck.Rules.Flow
         private string _noticeTitle = "";
         private List<string> _noticeLines = new List<string>();
 
+        private readonly ulong _seed;
+
         public ArcanaGame(ArcanaCatalog cat, ulong seed, FlowOptions opt = null)
         {
-            Cat = cat; Rng = new Rng(seed); Opt = opt ?? FlowOptions.Full();
+            Cat = cat; _seed = seed; Rng = new Rng(seed); Opt = opt ?? FlowOptions.Full();
             Run = new ArcanaRun(cat, Rng);
             _describer = new ArcanaCombat(cat, new Rng(1));
             Phase = FlowPhase.Map;
@@ -972,6 +974,7 @@ namespace Deck.Rules.Flow
         {
             if (!Started || it == null || it.player < 0 || it.player >= N || Phase == FlowPhase.Over) return false;
             if (it.Kind == IntentKind.SecretBuy) return SecretBuy(it.player, it.a);
+            if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
             if (it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
             if (it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             if (it.Kind == IntentKind.PassFiole) return PassFiole(it.player, it.a, it.b);
@@ -1250,7 +1253,7 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < N; i++)
             {
                 HeroLoadout l = Run.Party[i];
-                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), fez = Run.Fez == i, bons = BonsOf(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
+                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), fez = Run.Fez == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
                     fioles = FiolesOf(SeatFioles(i)), fioleSlots = Cat.Balance.FioleSlots });
             }
             v.fez = Run.Fez;

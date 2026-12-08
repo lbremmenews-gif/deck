@@ -35,8 +35,8 @@ namespace Deck.Rules.Flow
 
         private bool CluesOn => Opt.Clues && Run.Possessed >= 0 && N >= 3;
 
-        private sealed class Ledger { public int Damage, Help, EnergyLeft, Louche, HpLost, Crumbs, IdleThisFight, VoicesThisFight, LoucheThisFight, PassedThisFight, FightScore; }
-        private sealed class Fiche { public int Night, Kind, A = -1, B = -1, Answer; }
+        private sealed class Ledger { public int Damage, Help, EnergyLeft, Louche, HpLost, Crumbs, IdleThisFight, VoicesThisFight, LoucheThisFight, PassedThisFight, FightScore, FDamage, FHelp, FHurt, FCards, FIdle; }
+        private sealed class Fiche { public int Night, Kind, A = -1, B = -1, Answer; public bool Nightly; public List<int> Cleared; }
         private sealed class Ask { public int Kind, A, B; }
 
         private Ledger[] _led = new Ledger[0];
@@ -52,6 +52,7 @@ namespace Deck.Rules.Flow
             _carnet = Enumerable.Range(0, N).Select(_ => new List<Fiche>()).ToArray();
             _vigilReady = new bool[N];
             _depo = new Fiche[N];
+            InitInquiry(_seed);
         }
 
         private int BonsOf(int seat) => seat >= 0 && seat < _bons.Length ? _bons[seat] : 0;
@@ -67,15 +68,17 @@ namespace Deck.Rules.Flow
 
         private void NoteCard(int seat, string cardId)
         {
-            if (!Tracking(seat) || cardId == null || !Cat.Cards.TryGetValue(cardId, out ArcanaCard d) || !d.Louche) return;
+            if (!Tracking(seat)) return;
             Ledger l = _led[seat];
+            l.FCards++;
+            if (cardId == null || !Cat.Cards.TryGetValue(cardId, out ArcanaCard d) || !d.Louche) return;
             l.Louche++;
             if (l.LoucheThisFight < CrumbLoucheMaxPerFight) { l.LoucheThisFight++; Crumb(seat, CrumbLouche); }
         }
 
-        private void NoteDamage(int seat, int n) { if (Tracking(seat)) { _led[seat].Damage += n; _led[seat].FightScore += n; } }
-        private void NoteHurt(int seat, int n) { if (Tracking(seat)) _led[seat].HpLost += n; }
-        private void NoteHelp(int seat, int n) { if (Tracking(seat)) { _led[seat].Help += n; _led[seat].FightScore += n; } }
+        private void NoteDamage(int seat, int n) { if (Tracking(seat)) { _led[seat].Damage += n; _led[seat].FightScore += n; _led[seat].FDamage += n; } }
+        private void NoteHurt(int seat, int n) { if (Tracking(seat)) { _led[seat].HpLost += n; _led[seat].FHurt += n; } }
+        private void NoteHelp(int seat, int n) { if (Tracking(seat)) { _led[seat].Help += n; _led[seat].FightScore += n; _led[seat].FHelp += n; } }
         private void NoteDowned(int seat) => Crumb(seat, CrumbDowned);
         /// Passe-Passe : glisser une malédiction à un allié laisse une miette (une fois par combat). La table voit qu'une carte a été glissée, pas laquelle.
         private void NotePassed(int seat, string cardId)
@@ -98,6 +101,7 @@ namespace Deck.Rules.Flow
             int min = _led.Min(l => l.FightScore);
             List<int> last = Enumerable.Range(0, N).Where(i => _led[i].FightScore == min).ToList();
             if (last.Count == 1) Crumb(last[0], CrumbLast);
+            EndFightInquiry();
         }
 
         /// Finir son tour : l'énergie laissée sur la table se note (et, à partir de 2, laisse une miette).
@@ -109,13 +113,13 @@ namespace Deck.Rules.Flow
             if (Tracking(seat) && left > 0)
             {
                 Ledger l = _led[seat];
-                l.EnergyLeft += left;
+                l.EnergyLeft += left; l.FIdle += left;
                 if (left >= 1 && l.IdleThisFight < CrumbIdleMaxPerFight) { l.IdleThisFight++; Crumb(seat, CrumbIdle); }
             }
             return true;
         }
 
-        private void NewFight() { foreach (Ledger l in _led) { l.IdleThisFight = 0; l.VoicesThisFight = 0; l.LoucheThisFight = 0; l.PassedThisFight = 0; l.FightScore = 0; } }
+        private void NewFight() { foreach (Ledger l in _led) { l.IdleThisFight = 0; l.VoicesThisFight = 0; l.LoucheThisFight = 0; l.PassedThisFight = 0; l.FightScore = 0; l.FDamage = l.FHelp = l.FHurt = l.FCards = l.FIdle = 0; } }
 
         private RegisterV BuildRegister(bool retouched)
         {
@@ -126,16 +130,12 @@ namespace Deck.Rules.Flow
                 r.rows.Add(new RegisterRowV { player = i, damage = l.Damage, help = l.Help, energyLeft = l.EnergyLeft, louche = l.Louche, hpLost = l.HpLost });
                 r.crumbs += l.Crumbs;
             }
-            int min = _led.Min(l => l.Crumbs);
-            List<int> cleanest = Enumerable.Range(0, N).Where(i => _led[i].Crumbs == min).ToList();
-            r.cleanest = cleanest.Count == 1 ? cleanest[0] : -1;
+            // les miettes ne sont plus montrées aux joueurs (retour de Loïc du 8 décembre : « pas clair ») : le registre ne dit que des faits
+            r.crumbs = 0; r.cleanest = -1;
             foreach (RegisterRowV row in r.rows)
                 r.lines.Add(NameOf(row.player) + " : " + row.damage + " dégâts, " + row.help + " donnés aux autres, " + row.energyLeft + " énergie laissée"
                     + (row.louche > 0 ? ", " + row.louche + " carte" + (row.louche > 1 ? "s" : "") + " louche" + (row.louche > 1 ? "s" : "") : "") + ".");
-            r.lines.Add(r.crumbs == 0 ? "La Taupe a passé le balai : pas une miette. Il s'est tenu tranquille."
-                : "La Taupe a passé le balai : " + r.crumbs + " miette" + (r.crumbs > 1 ? "s" : "") + " dans l'hôtel.");
-            r.lines.Add(r.cleanest >= 0 ? "Le palier le plus propre : celui de " + NameOf(r.cleanest) + "." : "Aucun palier n'est plus propre que les autres.");
-            if (retouched) r.lines.Add("Il y a de l'encre fraîche sur une fiche : cette nuit, quelqu'un en a retouché.");
+            if (retouched) r.lines.Add("Il y a de l'encre fraîche sur une fiche : cette nuit, le possédé en a retouché. Une des pistes de cette nuit est fausse.");
             return r;
         }
 
@@ -446,7 +446,7 @@ namespace Deck.Rules.Flow
             _vigilReady = new bool[N];
             _asks = Enumerable.Range(0, N).Select(_ => new List<Ask>()).ToArray();
             _tricks.Clear();
-            Say("veillee", "La Veillée. Les couloirs du Carole craquent. La Taupe est à son comptoir : elle répond à une question par tête, et à une de plus par bon.", 0, -1, "veillee");
+            Say("veillee", "La Veillée. Les couloirs du Carole craquent. La Taupe est à son comptoir : chacun lui demande une piste de plus sur un combat de son choix, et un Flair par bon.", 0, -1, "veillee");
             Narrate("veillee");
         }
 
@@ -462,9 +462,15 @@ namespace Deck.Rules.Flow
             {
                 case IntentKind.VigilAsk:
                     {
+                        if (it.a == KindPesee)
+                        {
+                            // la question gratuite : une piste de plus sur le combat n° b (les miettes et la Pesée ont disparu le 8 décembre)
+                            if (_asks[p].Count(a => a.Kind == KindPesee) >= FreePesees || !_fightLogs.Any(f => f.Number == it.b)) return false;
+                            _asks[p].Add(new Ask { Kind = KindPesee, A = it.b, B = -1 });
+                            return true;
+                        }
                         if (it.b < 0 || it.b >= N || it.c < 0 || it.c >= N || it.b == it.c) return false;
-                        if (it.a == KindPesee) { if (_asks[p].Count(a => a.Kind == KindPesee) >= FreePesees) return false; }
-                        else if (it.a == KindFlair)
+                        if (it.a == KindFlair)
                         {
                             if (FlairsLeft(p) <= 0) return false;
                             if (N > 3 && (it.b == p || it.c == p)) return false;
@@ -476,9 +482,9 @@ namespace Deck.Rules.Flow
                 case IntentKind.VigilTrick:
                     {
                         if (p != Run.Possessed || _tricks.Count >= TricksAllowed(p)) return false;
-                        if (it.a < TrickSow || it.a > TrickRetouch) return false;
-                        if (it.a != TrickWipe && (it.b < 0 || it.b >= N || it.b == p)) return false;
-                        _tricks.Add(new Ask { Kind = it.a, A = it.a == TrickWipe ? p : it.b });
+                        // un seul tour depuis le 8 décembre : retoucher les fiches d'un joueur (semer et s'essuyer ont disparu avec les miettes)
+                        if (it.a != TrickRetouch || it.b < 0 || it.b >= N || it.b == p) return false;
+                        _tricks.Add(new Ask { Kind = it.a, A = it.b });
                         return true;
                     }
                 case IntentKind.VigilReady:
@@ -496,9 +502,7 @@ namespace Deck.Rules.Flow
             var retouched = new HashSet<int>();
             foreach (Ask t in _tricks)
             {
-                if (t.Kind == TrickSow) Crumb(t.A, CrumbSown);
-                else if (t.Kind == TrickWipe) _led[poss].Crumbs /= 2;
-                else retouched.Add(t.A);
+                retouched.Add(t.A);
             }
             if (poss >= 0) _bons[poss] = Math.Max(0, _bons[poss] - Math.Max(0, _tricks.Count - 1));
             bool ink = false;
@@ -506,8 +510,16 @@ namespace Deck.Rules.Flow
             {
                 foreach (Ask a in _asks[p])
                 {
-                    var f = new Fiche { Night = _night, Kind = a.Kind, A = a.A, B = a.B };
+                    var f = new Fiche { Night = _night, Kind = a.Kind, A = a.A, B = a.B, Nightly = true };
                     bool lie = retouched.Contains(p);
+                    if (a.Kind == KindPesee)
+                    {
+                        Fiche extra = NightPiste(p, a.A, lie, out bool lied);
+                        ink |= lied;
+                        if (extra != null) GiveFiche(p, extra);
+                        else Say("fiche", "La Taupe n'a rien de plus à dire sur ce combat.", 1, p, "fiche_rien");
+                        continue;
+                    }
                     if (a.Kind == KindFlair)
                     {
                         _bons[p] = Math.Max(0, _bons[p] - 1);
@@ -535,12 +547,13 @@ namespace Deck.Rules.Flow
 
         private static string Plural(int n, string word) => n + " " + word + (n > 1 ? "s" : "");
 
-        private string FicheTitle(int kind) => kind == KindPesee ? "La Pesée" : kind == KindFlair ? "Le Flair" : "Le Témoin";
+        private string FicheTitle(int kind) => kind == KindPesee ? "La Pesée" : kind == KindFlair ? "Le Flair" : kind == KindPiste ? "La Piste" : "Le Témoin";
 
         private string FicheText(int kind, int a, int b, int answer)
         {
             switch (kind)
             {
+                case KindPiste: return PisteText(a, b, answer);
                 case KindPesee:
                     return answer == 2 ? "Entre " + NameOf(a) + " et " + NameOf(b) + " : autant de miettes chez l'un que chez l'autre."
                         : "Entre " + NameOf(a) + " et " + NameOf(b) + " : c'est " + NameOf(answer == 0 ? a : b) + " qui a laissé le plus de miettes.";
@@ -554,12 +567,12 @@ namespace Deck.Rules.Flow
         private void GiveFiche(int seat, Fiche f)
         {
             _carnet[seat].Add(f);
-            Say("fiche", FicheTitle(f.Kind) + ". " + FicheText(f.Kind, f.A, f.B, f.Answer), 1, seat, "fiche_" + (f.Kind == KindPesee ? "pesee" : f.Kind == KindFlair ? "flair" : "temoin"));
+            Say("fiche", FicheTitle(f.Kind) + ". " + FicheText(f.Kind, f.A, f.B, f.Answer), 1, seat, "fiche_" + (f.Kind == KindPesee ? "pesee" : f.Kind == KindFlair ? "flair" : f.Kind == KindPiste ? "piste" : "temoin"));
         }
 
         private FicheV FicheOf(Fiche f, int index) => new FicheV
         {
-            index = index, night = f.Night, kind = f.Kind, a = f.A, b = f.B, answer = f.Answer, title = FicheTitle(f.Kind), text = FicheText(f.Kind, f.A, f.B, f.Answer)
+            index = index, night = f.Night, kind = f.Kind, a = f.A, b = f.B, answer = f.Answer, title = FicheTitle(f.Kind), text = FicheText(f.Kind, f.A, f.B, f.Answer), cleared = ClearedBy(f), nightly = f.Nightly
         };
 
         // ================= Les dépositions =================
@@ -589,8 +602,13 @@ namespace Deck.Rules.Flow
                 int[] q = it.pts;
                 if (q == null || q.Length < 4) return false;
                 int kind = q[0], a = q[1], b = q[2], ans = q[3];
-                if (a < 0 || a >= N) return false;
-                if (kind == KindTemoin)
+                if (kind == KindPiste)
+                {
+                    // une piste écrite doit coller au procès-verbal affiché (pts = { 3, mesure, forme, n° du combat }) ; vraie ou non, personne ne peut le vérifier
+                    if (PisteCleared(_fightLogs.FirstOrDefault(x => x.Number == ans), a, b) == null) return false;
+                }
+                else if (a < 0 || a >= N) return false;
+                else if (kind == KindTemoin)
                 {
                     // on ne témoigne que de son voisin de gauche, et seulement s'il y a eu un Tronc
                     if (!_carnet[p].Any(x => x.Kind == KindTemoin && x.A == a) || ans < 0 || ans > TroncMaxPains) return false;
@@ -626,6 +644,7 @@ namespace Deck.Rules.Flow
             {
                 bool any = _carnet.Any(c => c.Count > 0);
                 foreach (List<Fiche> c in _carnet) c.Clear();
+                ClearPins();
                 if (any) lines.Add("Les fiches de la Taupe parlaient de lui. Elles ne valent plus rien : on les brûle.");
             }
             _tribStage = 1;
@@ -645,21 +664,20 @@ namespace Deck.Rules.Flow
             if (_carnet.Length <= seat) return;
             for (int i = 0; i < _carnet[seat].Count; i++) v.fiches.Add(FicheOf(_carnet[seat][i], i));
             v.register = _register;
+            if (CluesOn) FillInquiry(v, seat);
             if (Phase == FlowPhase.Trial) FillTrial(v, seat);
             if (Phase == FlowPhase.Vigil)
             {
                 VigilV g = v.vigil;
                 g.ready = _vigilReady[seat];
-                g.peseesLeft = FreePesees - _asks[seat].Count(a => a.Kind == KindPesee);
+                g.peseesLeft = _fightLogs.Count == 0 ? 0 : FreePesees - _asks[seat].Count(a => a.Kind == KindPesee);
                 g.flairsLeft = FlairsLeft(seat);
                 g.flairSelf = N <= 3;
                 foreach (Ask a in _asks[seat]) g.asks.Add(new AskV { kind = a.Kind, a = a.A, b = a.B });
                 if (seat == Run.Possessed)
                 {
                     g.tricksLeft = Math.Max(0, TricksAllowed(seat) - _tricks.Count);
-                    g.tricks.Add(new OptionV { index = TrickSow, label = "Semer", text = "Choisis un joueur : " + CrumbSown + " miettes de plus devant sa porte." });
-                    g.tricks.Add(new OptionV { index = TrickWipe, label = "S'essuyer", text = "La moitié de tes miettes disparaît." });
-                    g.tricks.Add(new OptionV { index = TrickRetouch, label = "Retoucher", text = "Choisis un joueur : cette nuit, ses fiches diront le contraire. La table saura qu'une fiche a été retouchée, pas laquelle." });
+                    g.tricks.Add(new OptionV { index = TrickRetouch, label = "Retoucher", text = "Choisis un joueur : cette nuit, ses fiches mentiront (une piste t'écartera, toi). La table saura qu'une fiche a été retouchée, pas laquelle." });
                     foreach (Ask t in _tricks) g.myTricks.Add(new AskV { kind = t.Kind, a = t.A });
                 }
             }
