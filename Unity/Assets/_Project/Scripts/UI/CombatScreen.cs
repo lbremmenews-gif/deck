@@ -1074,12 +1074,11 @@ namespace Deck.UI
 
         // ---------------- l'écriture des cartes ----------------
         // Retour de Loïc du 8 décembre : « changer la font des cartes, mets un truc très Moyen Âge, genre qu'on voyait dans les reliures
-        // avec la majuscule très stylisée ». Titre en gothique avec une lettrine enluminée (carré rouge, lettre crème, points d'or),
-        // texte dans une écriture médiévale lisible aux chiffres clairs, première lettre du texte en rouge quand il commence par une lettre.
+        // avec la majuscule très stylisée ». Titre en gothique, texte dans une écriture médiévale lisible aux chiffres clairs,
+        // première lettre du texte en grand et en rouge quand il commence par une majuscule.
         // Polices fabriquées par Deck > Fabriquer les polices des cartes ; si elles manquent, la carte garde l'ancienne écriture.
         private static TMP_FontAsset _cardTitleFont, _cardTextFont, _cardTextBoldFont, _cardInitialFont;
         private static bool _cardFontsLoaded;
-        private static readonly Dictionary<char, Texture2D> _lettrines = new Dictionary<char, Texture2D>();
         public static bool DebugCardFonts => _cardTitleFont != null && _cardTextFont != null && _cardTextBoldFont != null && _cardInitialFont != null;
 
         private static void LoadCardFonts()
@@ -1092,44 +1091,17 @@ namespace Deck.UI
             _cardInitialFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Lettrine SDF");
         }
 
-        /// <summary>La tuile de la lettrine d'une majuscule (Resources/Lettrines/lettrine_XXXX.png, XXXX = code Unicode de la lettre), ou null.</summary>
-        private static Texture2D LettrineTile(char c)
-        {
-            if (_lettrines.TryGetValue(c, out Texture2D t)) return t;
-            t = Resources.Load<Texture2D>("Lettrines/lettrine_" + ((int)c).ToString("X4"));
-            _lettrines[c] = t;
-            return t;
-        }
-
-        /// <summary>Le nom de la carte : sa première lettre en lettrine, le reste en gothique, le tout centré dans la zone du titre (262 de large, centrée en 222 × 46).</summary>
+        /// <summary>
+        /// Le nom de la carte, en entier dans l'écriture des titres (gothique), centré dans la zone du titre (262 de large, centrée en 222 × 46).
+        /// Pas de lettrine dans le titre : Loïc n'en veut pas (« j'aime pas dans le titre », 8 décembre). La majuscule stylisée reste en tête du texte.
+        /// </summary>
         private void CardTitle(Transform frame, string title)
         {
-            const float zone = 262f, tile = 53f, gap = 4f;
-            Texture2D tex = _cardTitleFont != null && title.Length > 1 && char.IsLetter(title[0]) ? LettrineTile(char.ToUpperInvariant(title[0])) : null;
-            if (tex == null)
-            {
-                // pas de lettrine pour ce nom (ou polices absentes) : le nom entier, dans l'écriture des titres si elle est là
-                bool old = _cardTitleFont == null;
-                TextMeshProUGUI plain = Txt(frame, old ? Caps(title) : title, old ? 30 : 36, UiKit.Ink, old, TextAlignmentOptions.Center, old ? 2 : 0);
-                if (!old) plain.font = _cardTitleFont;
-                Local(plain.rectTransform, 222 - 192, 46 - 300, zone, 56);
-                plain.enableAutoSizing = true; plain.fontSizeMin = 16; plain.fontSizeMax = old ? 30 : 36;
-                return;
-            }
-            float restMax = zone - tile - gap;
-            TextMeshProUGUI rest = Txt(frame, title.Substring(1), 36, UiKit.Ink, false, TextAlignmentOptions.Left, 0);
-            rest.font = _cardTitleFont;
-            Local(rest.rectTransform, 222 - 192, 48 - 300, restMax, 56);
-            rest.enableAutoSizing = true; rest.fontSizeMin = 16; rest.fontSizeMax = 36;
-            rest.ForceMeshUpdate();
-            float tw = rest.textBounds.size.x;
-            if (float.IsNaN(tw) || tw < 0f || tw > restMax) tw = restMax;
-            float x0 = 222f - (tile + gap + tw) * 0.5f; // bord gauche de l'ensemble lettrine + reste du nom
-            RectTransform lr = UiKit.Rect("Lettrine", frame);
-            Local(lr, x0 + tile * 0.5f - 192, 46 - 300, tile, tile);
-            RawImage li = lr.gameObject.AddComponent<RawImage>();
-            li.texture = tex; li.raycastTarget = false;
-            Local(rest.rectTransform, x0 + tile + gap + restMax * 0.5f - 192, 48 - 300, restMax, 56);
+            bool old = _cardTitleFont == null; // polices absentes : l'ancien titre en capitales
+            TextMeshProUGUI t = Txt(frame, old ? Caps(title) : title, old ? 30 : 38, UiKit.Ink, old, TextAlignmentOptions.Center, old ? 2 : 0);
+            if (!old) t.font = _cardTitleFont;
+            Local(t.rectTransform, 222 - 192, (old ? 46 : 48) - 300, 262, 56);
+            t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = old ? 30 : 38;
         }
 
         /// <summary>La première lettre du texte en lettrine rouge. Seulement si le texte commence par une majuscule : « 3 dégâts » reste tel quel.</summary>

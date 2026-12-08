@@ -42,7 +42,11 @@ const CARDS = [
       let s = size + 1, wI, wR;
       do { s -= 1; x.font = (s * kI) + 'px "' + S.init + '"'; wI = x.measureText(first).width; x.font = s + 'px "' + S.title + '"'; wR = x.measureText(rest).width; } while ((S.box ? (S.box === true ? 46 : S.box) + 7 : wI + 2) + wR > max && s > 10);
       x.save(); x.textAlign = 'left'; x.textBaseline = 'alphabetic'; const base = cy + s * 0.34;
-      if (S.box) {
+      if (S.plainTitle) {
+        // le nom en entier dans l'écriture des titres, sans lettrine (retour de Loïc : « j'aime pas dans le titre »)
+        let ps = size + 1, pw; do { ps -= 1; x.font = ps + 'px "' + S.title + '"'; pw = x.measureText(str).width; } while (pw > max && ps > 10);
+        x.fillStyle = INK; x.fillText(str, cx - pw / 2, cy + ps * 0.34);
+      } else if (S.box) {
         // la lettrine dans son carré enluminé : fond rouge, lettre crème, quatre points d'or
         const bs = S.box === true ? 46 : S.box, gap = 7, tot = bs + gap + wR, x0 = cx - tot / 2, r = K.rnd(str.length * 7 + 3);
         K.shape(x, r, [[x0, cy - bs / 2], [x0 + bs, cy - bs / 2], [x0 + bs, cy + bs / 2], [x0, cy + bs / 2]], RED, 3.5);

@@ -5,6 +5,6 @@ Toutes sont sous licence SIL Open Font License 1.1 (textes complets dans ce doss
 - MelchisedecTexte-Medium.ttf et MelchisedecTexte-Bold.ttf : dérivées de Grenze (Medium et Bold), © 2019 The Grenze Project Authors (https://github.com/Omnibus-Type/Grenze). Voir OFL-Grenze.txt.
 - MelchisedecTitre-SemiBold.ttf : dérivée de Grenze Gotisch SemiBold, © 2020 The Grenze Gotisch Project Authors (https://github.com/Omnibus-Type/Grenze-Gotisch). Voir OFL-GrenzeGotisch.txt.
   Ce qui a été changé dans ces trois fichiers : les chiffres par défaut sont les chiffres alignés de la police (glyphes « .lf ») au lieu des chiffres elzéviriens, plus lisibles sur une carte, et le nom de famille (« Melchisedec Texte », « Melchisedec Titre »). Rien d'autre. Fabrication : Tools/polices/make_fonts.py.
-- UnifrakturCook-Bold.ttf : non modifiée, © 2010 j. 'mach' wust, © 2009 Peter Wiegel. Voir OFL-UnifrakturCook.txt. Elle sert aux lettrines (Resources/Lettrines, dessinées par Docs/maquette-vfx/lettrines.js) et à la première lettre des textes.
+- UnifrakturCook-Bold.ttf : non modifiée, © 2010 j. 'mach' wust, © 2009 Peter Wiegel. Voir OFL-UnifrakturCook.txt. Elle sert à la première lettre des textes (la lettrine rouge).
 
 Ces polices dérivées restent sous la même licence (OFL 1.1).
