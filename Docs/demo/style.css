@@ -171,3 +171,15 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 #log .ru{color:var(--shadow);font-style:italic;border-left:3px solid var(--shadow);padding-left:5px}
 .pick.relicpick{flex:1 1 200px} .pick.relicpick b{font-size:18px} .pick.relicpick.louche{border-color:var(--shadow);box-shadow:4px 5px 0 var(--shadow)} .pick:disabled{opacity:.4;cursor:not-allowed}
 .card .om{display:block;color:var(--shadow);margin-top:3px} .card.omb{border-color:var(--shadow);box-shadow:3px 4px 0 var(--shadow)}
+
+/* les indices : fiches de la Taupe */
+.fiches{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}
+.fiche{flex:1 1 200px;max-width:280px;text-align:left;background:#f7f0dc;border:2px solid var(--ink);padding:10px 12px 12px;box-shadow:3px 4px 0 rgba(21,18,15,.85);transform:rotate(-.6deg);position:relative;background-image:repeating-linear-gradient(transparent 0 21px,rgba(21,18,15,.12) 21px 22px)}
+.fiche:nth-child(even){transform:rotate(.7deg)}
+.fiche b{display:block;font-family:var(--display);font-size:19px;margin-bottom:4px}
+.fiche span{display:block;font-size:15px;line-height:22px}
+.fiche .who{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);border-bottom:2px solid var(--ink);margin-bottom:6px;padding-bottom:2px}
+.fiche.k1{border-color:var(--epee)} .fiche.k2{border-style:dashed} .fiche.none{opacity:.6;background-image:none}
+.fichebtn{all:unset;cursor:pointer;flex:1 1 200px;max-width:280px;display:flex} .fichebtn .fiche{flex:1;max-width:none;transition:transform .14s} .fichebtn:hover .fiche,.fichebtn:focus-visible .fiche{transform:translateY(-6px) rotate(-1deg)}
+.pick.on{outline:4px solid var(--baton);transform:translateY(-6px)}
+.bons{font-family:var(--display);font-size:15px} .panel h3{font-family:var(--display);font-size:22px;margin:14px 0 2px}
