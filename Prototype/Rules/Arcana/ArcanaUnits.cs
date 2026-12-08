@@ -73,6 +73,7 @@ namespace Deck.Rules.Arcana
         public readonly List<CardInst> Discard = new List<CardInst>();
         public readonly List<CardInst> Exhausted = new List<CardInst>();
         public readonly Dictionary<PassiveKind, int> Powers = new Dictionary<PassiveKind, int>();
+        public readonly List<Relic> Relics = new List<Relic>();
         public readonly HashSet<int> AveuUsed = new HashSet<int>();
         public int Energy;
         public int EnergyNext;
@@ -173,6 +174,8 @@ namespace Deck.Rules.Arcana
         /// Voix en plus (achat du possédé) ou en moins (Bâillon) au prochain combat.
         public int VoiceDelta;
         public List<CardInst> Deck = new List<CardInst>();
+        /// Les reliques du joueur (identifiants). Visibles de toute la table.
+        public List<string> Relics = new List<string>();
 
         public static HeroLoadout Starter(ArcanaCatalog c, string classId, string name = null, bool possessed = false)
         {

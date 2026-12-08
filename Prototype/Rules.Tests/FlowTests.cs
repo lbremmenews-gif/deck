@@ -160,17 +160,21 @@ namespace Deck.FlowTests
         [Fact]
         public void Le_fez_sort_une_seule_fois_et_son_porteur_est_public()
         {
-            int seen = 0, games = 24;
+            // Les combats sont durs : toutes les parties de robots n'arrivent pas jusqu'à deux mystères. On ne compte que celles qui y arrivent.
+            int seen = 0, games = 24, eligible = 0;
             for (ulong seed = 1; seed <= (ulong)games; seed++)
             {
                 ArcanaGame g = NewGame(seed, FlowOptions.Short());
-                int offered = 0; bool wasFez = false; int wearer = -1;
+                int offered = 0; bool wasFez = false; int wearer = -1; int mysteries = 0; string lastEvt = null;
                 var whispers = new List<FlowEvent>();
                 PlayOut(g, seed, x =>
                 {
                     FlowView a = x.ViewFor(0);
                     foreach (FlowEvent e in x.Drain())
                         if (e.kind == "souffle") { Assert.Equal(1, e.vis); Assert.Equal(x.Run.Fez, e.forPlayer); whispers.Add(e); }
+                    string evt = x.Phase == FlowPhase.Event && !a.evt.beforeCombat && !a.evt.secretZone ? a.evt.id : null;
+                    if (evt != null && evt != lastEvt) mysteries++;
+                    lastEvt = evt;
                     bool isFez = x.Phase == FlowPhase.Event && a.evt.id == "fez";
                     if (isFez && !wasFez) offered++;
                     wasFez = isFez;
@@ -185,12 +189,13 @@ namespace Deck.FlowTests
                     }
                 });
                 Assert.True(offered <= 1, "Le Fez est sorti " + offered + " fois dans la même partie (graine " + seed + ")");
-                if (offered == 1) seen++;
+                if (mysteries >= 2) { eligible++; if (offered == 1) seen++; }
                 // le porteur, et lui seul, reçoit une phrase quand on le coiffe (et une autre si la possession lui retombe dessus)
                 if (wearer >= 0) Assert.NotEmpty(whispers);
                 else Assert.Empty(whispers);
             }
-            Assert.True(seen * 2 >= games, "Le Fez ne sort que dans " + seen + " parties courtes sur " + games);
+            Assert.True(eligible >= 6, "Trop peu de parties courtes atteignent deux mystères : " + eligible + " sur " + games);
+            Assert.True(seen * 2 >= eligible, "Le Fez ne sort que dans " + seen + " parties courtes sur " + eligible + " qui ont vu au moins deux mystères");
         }
 
         [Fact]
@@ -407,6 +412,86 @@ namespace Deck.FlowTests
                     if (t.Contains(mot + ".")) Assert.Contains(FlowGlossary.In(t), id => FlowGlossary.Get(id).name == mot);
                 Assert.True(FlowGlossary.For(t).Count <= 4);
             }
+        }
+
+        [Fact]
+        public void Un_seul_tribunal_par_partie_a_la_moitie_du_jeu()
+        {
+            // Consigne de Loïc du 7 décembre : un seul tribunal par partie, à la moitié du jeu.
+            int most = 0, held = 0;
+            for (ulong seed = 1; seed <= 12; seed++)
+            {
+                foreach (FlowOptions opt in new[] { FlowOptions.Short(), FlowOptions.Full() })
+                {
+                    opt.Clues = false;
+                    ArcanaGame g = NewGame(seed, opt);
+                    int tribunals = 0; bool was = false; int chapterAt = -1;
+                    PlayOut(g, seed, x =>
+                    {
+                        bool now = x.Phase == FlowPhase.Tribunal;
+                        if (now && !was) { tribunals++; chapterAt = x.ChapterOrder; }
+                        was = now;
+                    });
+                    Assert.True(tribunals <= 1, "Deux tribunaux dans la même partie (graine " + seed + ")");
+                    if (tribunals == 1) { held++; Assert.Equal((opt.Chapters.Count - 2) / 2, chapterAt); }
+                    most = Math.Max(most, tribunals);
+                }
+            }
+            Assert.True(held > 0, "Aucune partie de robots n'est arrivée jusqu'au tribunal");
+        }
+
+        [Fact]
+        public void Les_reliques_viennent_des_evenements_et_se_voient_sur_chaque_joueur()
+        {
+            // Le coffre, l'insigne, Le Pari : les nouveaux événements vont au bout, et ce que chacun porte est public.
+            bool chest = false, insigne = false, wager = false, worn = false, rules = false;
+            for (ulong seed = 1; seed <= 40 && !(chest && insigne && wager && worn && rules); seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Full());
+                PlayOut(g, seed, x =>
+                {
+                    FlowView a = x.ViewFor(0);
+                    if (x.Phase == FlowPhase.Event)
+                    {
+                        if (a.evt.stage == 2) { chest = true; Assert.Equal(x.Run.Party.Count, a.evt.relics.Count); }
+                        if (a.evt.stage == 3) { insigne = true; Assert.True(a.evt.relicFor >= 0); Assert.NotEmpty(a.evt.relics); }
+                        if (a.evt.beforeCombat) wager = true;
+                        if (a.evt.rules.Length > 0) rules = true;
+                        // le possédé seul voit qu'il peut gâcher
+                        for (int s = 0; s < x.Run.Party.Count; s++) if (s != x.Run.Possessed) Assert.False(x.ViewFor(s).evt.canSpoil);
+                    }
+                    if (a.seats.Any(s => s.relics.Count > 0))
+                    {
+                        worn = true;
+                        for (int s = 1; s < x.Run.Party.Count; s++)
+                            Assert.Equal(a.seats.Select(q => q.relics.Count), x.ViewFor(s).seats.Select(q => q.relics.Count));
+                    }
+                });
+            }
+            Assert.True(chest, "Aucun coffre ouvert en 40 parties");
+            Assert.True(insigne, "Aucune insigne proposée en 40 parties");
+            Assert.True(wager, "Le Pari n'a jamais été proposé");
+            Assert.True(worn, "Personne ne porte de relique");
+            Assert.True(rules, "Aucun événement n'affiche sa règle en clair");
+        }
+
+        [Fact]
+        public void Sans_ecran_de_coffre_les_reliques_se_donnent_toutes_seules()
+        {
+            // Tant que l'écran du coffre n'existe pas dans le jeu, personne ne doit rester bloqué devant un coffre ouvert.
+            bool worn = false;
+            for (ulong seed = 1; seed <= 30 && !worn; seed++)
+            {
+                FlowOptions opt = FlowOptions.Full(); opt.AutoRelics = true;
+                ArcanaGame g = NewGame(seed, opt);
+                PlayOut(g, seed, x =>
+                {
+                    FlowView a = x.ViewFor(0);
+                    if (x.Phase == FlowPhase.Event) Assert.True(a.evt.stage < 2, "Un coffre attend un choix alors que les reliques doivent se donner seules");
+                    if (a.seats.Any(s => s.relics.Count > 0)) worn = true;
+                });
+            }
+            Assert.True(worn, "Aucune relique donnée");
         }
     }
 }

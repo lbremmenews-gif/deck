@@ -74,6 +74,14 @@ namespace Deck.Rules.Flow
                             List<int> others = Enumerable.Range(0, v.playerCount).Where(i => i != p).ToList();
                             return FlowIntent.Of(p, IntentKind.Hammer, others[rng.Next(others.Count)], rng.Next(3));
                         }
+                        if (e.stage == 2)
+                        {
+                            if (e.myRelic != -2) return null;
+                            List<int> can = Enumerable.Range(0, e.relics.Count).Where(i => e.relics[i].allowed).ToList();
+                            return FlowIntent.Of(p, IntentKind.PickRelic, can.Count > 0 ? can[rng.Next(can.Count)] : -1);
+                        }
+                        if (e.stage == 3) return e.relicFor == p && e.relics.Count > 0 ? FlowIntent.Of(p, IntentKind.PickRelic, rng.Next(e.relics.Count)) : null;
+                        if (e.canSpoil && !e.spoil && e.myVote == -2 && rng.Next(2) == 0) return FlowIntent.Of(p, IntentKind.Spoil, 1);
                         if (e.canExtra && rng.Next(2) == 0) return FlowIntent.Of(p, IntentKind.ExtraBallot);
                         if (e.myVote != -2) return null;
                         List<OptionV> ok = e.options.Where(o => o.allowed).ToList();

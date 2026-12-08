@@ -243,7 +243,7 @@ namespace Deck.Rules.Arcana
                     Id = h.Id, Name = h.Name, ClassId = h.Class.Id, Hp = h.Hp, MaxHp = h.MaxHp, Armor = h.Armor, Energy = h.Energy,
                     Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
                     DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count,
-                    Shadow = h.Shadow, ShadowPlays = h.ShadowPlays,
+                    Shadow = h.Shadow, ShadowPlays = h.ShadowPlays, Relics = h.Relics.Select(r => r.Id).ToList(), GuardedBy = h.GuardedBy,
                     Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h),
                     Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
                 };
@@ -336,6 +336,10 @@ namespace Deck.Rules.Arcana
         /// La Forge (bonus de L'Épée), la Flamme et les cierges allumés (0 rouge, 1 blanc, 2 noir ; charge du noir). Publics.
         /// Le Hibou : en Ombre ou en Lumière, et le nombre de cartes jouées en Ombre (payées au retour). Publics.
         public bool Shadow; public int ShadowPlays;
+        /// Les reliques du héros (identifiants de Catalog.Relics). Publiques : tout le monde voit qui porte quoi.
+        public List<string> Relics = new List<string>();
+        /// Le héros qui encaisse à sa place ce tour (Provocation), ou -1.
+        public int GuardedBy = -1;
         public int Forge; public int Flame; public int CandleSlots; public List<int> Candles = new List<int>(); public List<int> CandleCharges = new List<int>();
         public List<CardView> Hand;
     }

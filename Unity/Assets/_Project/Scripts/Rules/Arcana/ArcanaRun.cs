@@ -22,6 +22,8 @@ namespace Deck.Rules.Arcana
         public int DimeGained;
         /// Privé, pour le possédé seulement.
         public bool ObjectiveDone;
+        /// Le Pari était tenu et le combat est gagné : souvenirs un niveau au-dessus, or en plus (déjà compté dans Gold).
+        public bool WagerWon;
     }
 
     /// Ce qui se passe entre deux combats : souvenirs (cartes gagnées), Carole Hotel, tribunal,
@@ -105,6 +107,8 @@ namespace Deck.Rules.Arcana
                 }
                 Pending.Remove(id);
             }
+            _wagered = Wager;
+            if (Wager) { k.WagerHpPercent = b.WagerHpPercent; k.WagerDamagePercent = b.WagerDamagePercent; Wager = false; }
             Objective = null;
             if (Possessed >= 0 && Catalog.Objectives.Count > 0)
             {
@@ -146,11 +150,13 @@ namespace Deck.Rules.Arcana
             if (k.Boss != null) { Outcome = RunOutcome.Table; return rep; }
             rep.Gold = k.Encounter.Boss ? b.GoldBoss : k.Encounter.Elite ? b.GoldElite : b.GoldPerFight;
             OfferTier = k.Encounter.Boss ? 2 : k.Encounter.Elite ? 1 : 0;
+            if (_wagered) { OfferTier = Math.Min(2, OfferTier + 1); rep.Gold += b.WagerGold; rep.WagerWon = true; _wagered = false; }
             for (int i = 0; i < Party.Count; i++)
             {
                 int max = k.Heroes[i].MaxHp;
                 Party[i].Hp = Math.Min(max, Math.Max(1, k.Heroes[i].Hp) + max * b.HealAfterFightPercent / 100 + k.Heroes[i].Power(PassiveKind.HealAfterFight));
                 Party[i].Gold += rep.Gold;
+                RelicsAfterCombat(i);
                 foreach (CardInst lost in k.Heroes[i].Cut) Party[i].Deck.Remove(lost);
             }
             if (Possessed >= 0)
@@ -236,6 +242,12 @@ namespace Deck.Rules.Arcana
                 bl.FezPlayer = Fez; bl.TableEnergy = b.FezTableEnergy; bl.TableDraw = b.FezTableDraw; bl.TableHeal = b.FezTableHeal;
                 bl.TableNotes.Add("Le Fez : Vous êtes venus coiffés. C'est poli. Il vous fait asseoir plus près. " + Party[Fez].Name + " le porte, et il est resté loyal : chaque héros a " + b.FezTableEnergy + " énergie et " + b.FezTableDraw + " carte de plus au premier tour, et le porteur, qui connaît les signes, lit les cartes face cachée.");
             }
+            if (Possessed >= 0 && Party[Possessed].Relics.Count > 0)
+            {
+                int n = Party[Possessed].Relics.Count;
+                bl.HpPercent += n * b.FinalRelicHpPercent;
+                bl.Notes.Add("Les reliques de l'hôte rentrent au Paradis (" + n + ") : +" + n * b.FinalRelicHpPercent + " % de PV.");
+            }
             if (Possessed >= 0 && b.FinalHostHpPercent.TryGetValue(Party[Possessed].ClassId, out int host)) bl.HpPercent = bl.HpPercent * host / 100;
             return bl;
         }
@@ -292,7 +304,8 @@ namespace Deck.Rules.Arcana
             int[] odds = RarityOdds(player, tier);
             int total = odds.Sum();
             int guard = 0;
-            while (offers.Count < b.RewardOffers && guard++ < 200)
+            int want = b.RewardOffers + RelicsOf(player).Sum(r => r.Sum(RelicKind.ExtraOffer));
+            while (offers.Count < want && guard++ < 200)
             {
                 int roll = Rng.Next(total), i = 0;
                 while (i < odds.Length - 1 && roll >= odds[i]) { roll -= odds[i]; i++; }

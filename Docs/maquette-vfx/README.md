@@ -281,3 +281,18 @@ Demande de Loïc : « quand on passe le curseur sur un terme comme "mue" par exe
 - Carte survolée (main, souvenirs à choisir, comptoir, deck) : les bulles s'empilent à droite de la carte (à gauche si elle est trop près du bord), 318 px de large, 14 px entre deux, papier clair, bord à l'encre, liseré de 8 px à la couleur de la classe, titre en petites capitales (23 px), filet, texte en 19 px. Elles apparaissent 0,15 s après le survol et disparaissent avec lui.
 - Dans le texte de la carte, les mots expliqués sont en gras.
 - Icônes d'état sous un héros ou un ange (Armure, Force, Affaibli, Entaille, Brûlure, Aveu, Gage, Sonné), cierges du Hibou, jauge de Dîme : la même bulle au survol. Sous un ange, sa règle (`ruleName`, `rule`) s'ouvre de la même façon.
+
+## Reliques, coffre, insigne, Le Pari, un seul tribunal (8 décembre)
+
+Règles du fil combat (`/mnt/project-files/combat/RELIQUES_ET_EVENEMENTS.md`), branchées dans le déroulé (`Deck.Rules.Flow`). Demandes de Loïc : combats très durs, événements qui récompensent fort les bons votes et que le possédé peut réduire ; un seul tribunal par partie, à la moitié du jeu ; Le Guichet expliqué en clair.
+
+- **Un seul tribunal** : à l'hôtel d'entre deux chapitres le plus proche du milieu (après le troisième chapitre sur six, entre les deux chapitres d'une partie courte). Rien à changer à l'écran.
+- **Règle en clair** : `evt.rules` (non vide pour Le Guichet), à afficher sous le texte d'ambiance, dans un encadré.
+- **Reliques portées** : `seats[i].relics` (id, name, text, classId, insigne), publiques. À montrer en petites pastilles près de chaque joueur (barre du haut pour soi, ligne des autres joueurs), bulle au survol (nom + texte).
+- **Le coffre** : `evt.stage == 2`, `evt.relics` = une relique par joueur (`allowed` faux : pas pour ma classe ou déjà portée). Chacun clique celle qu'il veut : `PlayerIntent.Flow(joueur, 23, index)` (`-1` : peu importe). `evt.myRelic` = mon souhait, `evt.votedCount` = combien ont choisi. Deux joueurs sur la même : le sort décide, c'est écrit dans le compte rendu.
+- **L'insigne** : `evt.stage == 3`, `evt.relicFor` choisit parmi `evt.relics` (trois) : `PlayerIntent.Flow(joueur, 23, index)`. Les autres regardent.
+- **Gâcher** (possédé seul) : `evt.canSpoil` vrai, un petit bouton discret « si on me désigne, je gâche (1 Dîme) » : `PlayerIntent.Flow(joueur, 24, 1)`, `0` pour revenir dessus ; `evt.spoil` = son choix du moment. Personne d'autre ne doit le voir.
+- **Le Pari** : un vote ordinaire à patte levée (`evt.beforeCombat` vrai), le combat suit aussitôt. Pendant ce combat `combat.wager` est vrai : l'afficher (un jeton « Pari tenu » dans la barre du haut). Clés d'effet : `pari`, `pari_gagne`.
+- **Souvenirs offerts par un événement** (L'Offrande) : l'écran des souvenirs s'ouvre comme après un combat.
+- **Tant que les écrans du coffre et de l'insigne n'existent pas** : `ArcanaAuthority.RelicScreens = false` (réglage de départ) fait distribuer les reliques toutes seules, personne n'est bloqué. Passer à `true` quand les deux écrans sont faits.
+- Dessins des reliques : à venir dans `Resources/Relics/<id>.png` (un objet par relique).

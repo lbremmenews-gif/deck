@@ -21,6 +21,8 @@ namespace Deck.Authority
 
         /// <summary>Les indices (épreuves, Veillée, dépositions). Faux tant que leurs écrans ne sont pas faits : sinon un joueur reste bloqué devant une phase sans écran.</summary>
         public static bool CluesEnabled = false;
+        /// Les écrans du coffre de reliques et de l'insigne existent : tant que c'est faux, les reliques se distribuent toutes seules pour ne bloquer personne.
+        public static bool RelicScreens = false;
 
         private readonly ArcanaGame _game;
         private readonly List<int> _players = new List<int>();
@@ -75,7 +77,7 @@ namespace Deck.Authority
         public ArcanaAuthority(ulong seed, IList<string> classIds, IList<string> names = null, bool full = true, int forcedPossessed = -1)
         {
             FlowOptions opt = full ? FlowOptions.Full() : FlowOptions.Short();
-            opt.Clues = CluesEnabled;
+            opt.Clues = CluesEnabled; opt.AutoRelics = !RelicScreens;
             _game = new ArcanaGame(Deck.Rules.Arcana.ArcanaContent.Build(), seed, opt) { ForcedPossessed = forcedPossessed };
             Lecteur = new Lecteur(unchecked((int)seed), classIds.Count);
             for (int i = 0; i < classIds.Count; i++)

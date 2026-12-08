@@ -16,7 +16,13 @@ namespace Deck.Rules.Arcana
         /// rien ne dit que cela vient de ce vote.
         Trust,
         /// « Le Fez » : le désigné porte le fez jusqu'au combat final. Rien ne se passe sur le moment, quel que soit son camp.
-        Fez
+        Fez,
+        /// Les grosses récompenses : un coffre de reliques pour la table (EventOutcome.Chest, puis ArcanaRun.ResolveChest),
+        /// une relique insigne au choix pour le désigné (EventOutcome.InsigneFor, puis InsigneOffers et GiveRelic),
+        /// un écran de souvenirs pour chacun au niveau Amount (EventOutcome.CardTier : 1 élite, 2 boss).
+        Chest, InsigneOne, CardsAll,
+        /// « Le Pari » : le prochain combat est plus dur, et paie mieux s'il est gagné (ArcanaRun.Wager).
+        Wager
     }
 
     public sealed class EvFx
@@ -52,6 +58,8 @@ namespace Deck.Rules.Arcana
         public string Id;
         public string Name;
         public string Text;
+        /// La règle de l'événement en clair, à afficher sous le texte d'ambiance : ce qu'on fait, ce que ça coûte, ce que ça rapporte.
+        public string Rules;
         public VoteMode Mode;
         public bool Vocal;
         public int DiscussSeconds;
@@ -70,6 +78,18 @@ namespace Deck.Rules.Arcana
         /// « Le Guichet » : chacun écrit un nom en secret ; nommé au moins NamingThreshold fois, on paie.
         public bool Naming;
         public int NamingThreshold = 2;
+        /// Événement de confiance (vote Designate) : ce qui arrive à la place d'Options[0] quand le désigné trahit.
+        /// Seul le possédé peut trahir (VoteSession.SetSpoil), et cela lui coûte Balance.SpoilCost de Dîme, en secret.
+        public VoteOption Spoiled;
+        /// Chance qu'un désigné honnête échoue quand même, avec le même texte : un échec n'est donc pas une preuve.
+        public int MishapPercent;
+        /// « L'Offrande » (vote secret à deux choix, 0 = donner, 1 = garder) : le résultat dépend du nombre de « garder ».
+        /// Tiers[0] si tout le monde donne, Tiers[1] pour un « garder », etc. (le dernier vaut pour tout ce qui dépasse).
+        public List<VoteOption> Tiers = new List<VoteOption>();
+        /// Ce que gagne, pour lui seul, celui qui garde.
+        public int KeepGold;
+        /// À proposer juste avant un combat (Le Pari).
+        public bool BeforeCombat;
         /// Pourquoi ce mode de vote (note de conception, pas affichée).
         public string Why;
     }
@@ -89,16 +109,34 @@ namespace Deck.Rules.Arcana
         /// « La Fouille » : le deck du désigné, montré à tous.
         public List<string> Searched;
         public List<int> Named = new List<int>();
+        /// Un coffre de reliques s'ouvre pour la table : l'écran recueille les souhaits puis appelle ArcanaRun.ResolveChest.
+        public List<string> Chest;
+        /// Ce joueur choisit une relique insigne (ArcanaRun.InsigneOffers puis GiveRelic). -1 : personne.
+        public int InsigneFor = -1;
+        /// Chaque joueur reçoit un écran de souvenirs de ce niveau (ArcanaRun.Offers(joueur, CardTier)). -1 : non.
+        public int CardTier = -1;
+        public bool Wagered;
+        /// La récompense a été gâchée ou réduite. Public : la table le lit dans le texte. Ce qui suit ne l'est pas.
+        public bool Spoiled;
+        /// PRIVÉ, jamais montré à la table : le joueur qui a gâché ou réduit la récompense (-1 si personne, ou si c'était un accident).
+        /// Sert aux indices (miettes) et aux robots.
+        public int SpoiledBy = -1;
+        /// « L'Offrande » : combien ont gardé (public), sans dire qui.
+        public int Kept;
     }
 
     public sealed partial class ArcanaRun
     {
         public int PendingHammer = -1;
+        /// « Le Pari » est tenu : le prochain combat est plus dur (Balance.WagerHpPercent, WagerDamagePercent) et, s'il est gagné,
+        /// les souvenirs sont tirés un niveau au-dessus et chacun touche Balance.WagerGold.
+        public bool Wager;
+        private bool _wagered;
 
         /// Ouvre le vote d'un événement. L'écran y dépose les bulletins (Cast, CastExtra), puis appelle ResolveEvent.
         public VoteSession OpenVote(VoteEvent ev)
         {
-            int options = ev.Mode == VoteMode.Designate ? Party.Count : ev.Options.Count;
+            int options = ev.Mode == VoteMode.Designate ? Party.Count : Math.Max(2, ev.Options.Count);
             return new VoteSession(ev.Mode, options, Enumerable.Range(0, Party.Count), Possessed)
             {
                 ExtraBallot = ev.Extra != null, PossessedBreaksTies = ev.PossessedBreaksTies
@@ -121,8 +159,31 @@ namespace Deck.Rules.Arcana
                 o.Designated = o.Winner;
                 opt = ev.Options[0];
                 o.Lines.Add(Party[o.Designated].Name + " est désigné.");
+                if (ev.Spoiled != null)
+                {
+                    // La confiance : le possédé désigné peut gâcher (ça lui coûte de la Dîme) ; un honnête échoue parfois aussi.
+                    bool betray = o.Designated == Possessed && vote.Spoil && Dime >= Catalog.Balance.SpoilCost;
+                    if (betray) { Dime -= Catalog.Balance.SpoilCost; o.SpoiledBy = Possessed; }
+                    if (betray || Rng.Next(100) < ev.MishapPercent) { opt = ev.Spoiled; o.Spoiled = true; }
+                }
             }
-            else opt = ev.Options[Math.Max(0, Math.Min(ev.Options.Count - 1, o.Winner))];
+            else if (ev.Tiers.Count > 0)
+            {
+                // L'Offrande : on compte les « garder », sans dire qui.
+                o.Kept = o.Vote.Tally.Length > 1 ? o.Vote.Tally[1] : 0;
+                opt = ev.Tiers[Math.Min(o.Kept, ev.Tiers.Count - 1)];
+                o.Spoiled = o.Kept > 0;
+                for (int i = 0; i < Party.Count; i++)
+                    if (vote.BallotOf(i) == 1) { Party[i].Gold += ev.KeepGold; if (i == Possessed) o.SpoiledBy = i; }
+                o.Lines.Add(o.Kept == 0 ? "Tout le monde a donné." : o.Kept == 1 ? "Quelqu'un a gardé son enveloppe." : o.Kept + " enveloppes sont restées dans les poches.");
+            }
+            else
+            {
+                opt = ev.Options[Math.Max(0, Math.Min(ev.Options.Count - 1, o.Winner))];
+                // L'unanimité brisée par le seul possédé : rien ne le dit à la table, mais les indices le savent.
+                if (ev.Mode == VoteMode.Unanimity && o.Winner != 0 && Possessed >= 0 && vote.BallotOf(Possessed) != 0
+                    && Enumerable.Range(0, Party.Count).All(i => i == Possessed || vote.BallotOf(i) == 0)) { o.Spoiled = true; o.SpoiledBy = Possessed; }
+            }
             if (!string.IsNullOrEmpty(opt.Result)) o.Lines.Add(opt.Result);
             foreach (EvFx fx in opt.Effects) ApplyEvent(fx, o);
             if (ev.Extra != null && vote.ExtraUsed)
@@ -141,7 +202,7 @@ namespace Deck.Rules.Arcana
             var tally = new int[Party.Count];
             foreach (KeyValuePair<int, int> n in names)
                 if (n.Value >= 0 && n.Value < Party.Count && n.Value != n.Key) tally[n.Value]++;
-            o.Lines.Add("Décompte des noms : " + string.Join(" / ", tally) + ".");
+            o.Lines.Add("Dénonciations reçues : " + string.Join(", ", Enumerable.Range(0, Party.Count).Select(i => Party[i].Name + " " + tally[i])) + ".");
             for (int i = 0; i < Party.Count; i++)
             {
                 if (tally[i] < ev.NamingThreshold) continue;
@@ -150,9 +211,10 @@ namespace Deck.Rules.Arcana
                 bool was = i == Possessed;
                 DimeGauge = Math.Max(0, DimeGauge + (was ? -1 : 1));
                 if (was) Dime = Math.Max(0, Dime - 1); else if (Possessed >= 0) Dime++;
-                o.Lines.Add(Party[i].Name + " est noté : une malédiction. La Dîme " + (was ? "baisse" : "monte") + " d'un cran.");
+                o.Lines.Add(Party[i].Name + " a été dénoncé " + tally[i] + " fois : une Malédiction (Stigmate) entre dans son deck.");
+                o.Lines.Add(was ? "C'était bien le possédé : la Dîme baisse de 1." : "C'était un innocent : la Dîme monte de 1.");
             }
-            if (o.Named.Count == 0) o.Lines.Add("Dossier incomplet. Revenez avec les pièces.");
+            if (o.Named.Count == 0) o.Lines.Add("Personne n'a été dénoncé deux fois. Il ne se passe rien, le guichet ferme.");
             return o;
         }
 
@@ -175,6 +237,10 @@ namespace Deck.Rules.Arcana
                 case EvOp.Fez:
                     Fez = o.Designated;
                     break;
+                case EvOp.Chest: o.Chest = OpenChest().Select(r => r.Id).ToList(); break;
+                case EvOp.InsigneOne: o.InsigneFor = o.Designated; break;
+                case EvOp.CardsAll: o.CardTier = Math.Max(0, Math.Min(2, fx.Amount)); OfferTier = o.CardTier; break;
+                case EvOp.Wager: Wager = true; o.Wagered = true; break;
                 case EvOp.Trust:
                     if (o.Designated >= 0 && o.Designated == Possessed) { Pending.Add("benir"); Pending.Add("aiguiser"); }
                     break;
