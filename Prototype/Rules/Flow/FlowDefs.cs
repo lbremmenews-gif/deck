@@ -83,6 +83,7 @@ namespace Deck.Rules.Flow
         public string card = "";
         public string vfx = "";
         public string key = "";
+        public string hit = "";    // Damaged ou MarkApplied d'un héros sur un ange : le coup à dessiner sur la carte de l'ange (voir FlowContent.HitNames), vide sinon
     }
 
     public sealed class FlowOptions

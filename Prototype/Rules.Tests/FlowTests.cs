@@ -548,6 +548,34 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void Chaque_blessure_d_un_ange_dit_quel_coup_dessiner()
+        {
+            var seen = new HashSet<string>();
+            for (ulong seed = 1; seed <= 6; seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                PlayOut(g, seed, x =>
+                {
+                    foreach (FlowEvent e in x.Drain())
+                    {
+                        if (e.hit.Length == 0) continue;
+                        Assert.Contains(e.hit, FlowContent.HitNames);
+                        Assert.True(e.kind == "Damaged" || e.kind == "MarkApplied", e.kind);
+                        seen.Add(e.hit);
+                    }
+                });
+            }
+            // les quatre classes ont chacune leur coup, et les présages leur œil
+            foreach (string h in new[] { "lame", "langue", "bec", "crocs", "presage" }) Assert.Contains(h, seen);
+            Assert.True(seen.Count >= 8, "Trop peu de coups différents vus : " + string.Join(", ", seen));
+            Assert.Equal("ombre", FlowContent.HitOf("coup_de_bec", ArcanaContent.Hibou, true));
+            Assert.Equal("coup", FlowContent.HitOf(null, ""));
+            // chaque carte nommée dans la table existe vraiment
+            ArcanaCatalog cat = ArcanaContent.Build();
+            foreach (string id in new[] { "babiole", "flechette", "epee", "seisme", "confession", "eclipse", "crachat", "brasier" }) Assert.True(cat.Cards.ContainsKey(id), id);
+        }
+
+        [Fact]
         public void Une_fiole_se_tend_a_un_allie_ou_se_jette_hors_combat()
         {
             ArcanaGame g = NewGame(5, FlowOptions.Short());
