@@ -218,7 +218,7 @@ namespace Deck.Authority
                     lines.Add(new EventLine
                     {
                         kind = LegacyKind(e.kind), text = e.text, sourceId = e.actor, targetId = e.target, amount = e.amount,
-                        key = e.key, vfx = e.vfx, card = e.card
+                        key = e.key, vfx = e.vfx, card = e.card, hit = e.hit
                     });
                 }
                 update.EventsFor[id] = lines;

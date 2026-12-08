@@ -166,6 +166,8 @@ namespace Deck.Authority
         public string key = "";
         public string vfx = "";
         public string card = "";
+        // Coup d'un héros sur un ange (FlowContent.HitNames) : planche Resources/Hits/touche_<hit>, vide sinon.
+        public string hit = "";
     }
 
     [Serializable]

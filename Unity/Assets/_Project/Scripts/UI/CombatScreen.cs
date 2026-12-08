@@ -582,6 +582,7 @@ namespace Deck.UI
             public float liftUntil = -10f;
             public float actStart = -10f, recoilStart = -10f;
             public float squashStart = -10f, liftStart = -10f, recoilAmp = 10f;
+            public float squashX = 0.07f, squashY = -0.08f, squashLife = 0.16f, recoilLife = 0.3f;
             public int actKind; // 0 attaque, 1 parade, 2 pouvoir
             public Vector2 actOff;
             public float actScale = 1f, halo;
@@ -1529,6 +1530,7 @@ namespace Deck.UI
                         At(start, () => { StartAttack(src, Now); Act(src, ak); if (bless) ShowClassVfx(src, true); }); // l'encre de classe ne part plus quand on frappe ; seules les bénédictions du Hibou gardent leurs rayons
                         hit = start + hitDelay;
                         cursor = start + (src == lastHero ? 0.45f : 0.7f);
+                        ResetHeroHits(hit);
                         lastHero = src;
                         lastMonster = -1;
                         break;
@@ -1552,6 +1554,14 @@ namespace Deck.UI
                             Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, hit, true, l.amount, true);
                             if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(hit, () => ShowClassVfx(hid, false)); } // blessé : griffures, flaque, encre qui ronge
                             feelAt = hit;
+                            break;
+                        }
+                        if (!fromMonster && !string.IsNullOrEmpty(l.hit) && _unitsById.TryGetValue(l.targetId, out UnitW angel) && angel.monster)
+                        {
+                            // Les coups des héros : planche sur la carte de l'ange, impact, nombre × 1,5.
+                            float th = ScheduleHeroHit(l, hit, false);
+                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", UiKit.Red, null, th, true, l.amount, true);
+                            feelAt = th;
                             break;
                         }
                         if (fromMonster && l.sourceId != lastMonster)
@@ -1578,6 +1588,7 @@ namespace Deck.UI
                         feelAt = hit;
                         break;
                     case "Marked":
+                        if (!string.IsNullOrEmpty(l.hit) && _unitsById.TryGetValue(l.targetId, out UnitW marked) && marked.monster) { float tm = ScheduleHeroHit(l, hit, true); Pop(l.targetId, "", UiKit.Ink, "picto_oeil", tm, false); feelAt = tm; break; }
                         Pop(l.targetId, "", UiKit.Ink, "picto_oeil", Mathf.Max(hit, now), false);
                         feelAt = hit;
                         break;
@@ -1841,7 +1852,7 @@ namespace Deck.UI
             }
             // Touchée : elle recule de 10 px (à l'opposé de l'attaquant) puis revient, sans grossir.
             float r = Step(now - uw.recoilStart);
-            if (r >= 0f && r < 0.3f) off.x -= dir * uw.recoilAmp * (r < 0.06f ? r / 0.06f : 1f - (r - 0.06f) / 0.24f);
+            if (r >= 0f && r < uw.recoilLife) off.x -= dir * uw.recoilAmp * (r < 0.06f ? r / 0.06f : 1f - (r - 0.06f) / (uw.recoilLife - 0.06f));
             // Coup d'ange : soulevée par la corde (40 px).
             float lq = Step(now - uw.liftStart);
             if (lq >= 0f && lq < 0.5f) off.y -= 40f * Bump(lq / 0.5f);
@@ -1871,7 +1882,7 @@ namespace Deck.UI
             uw.root.localScale = Vector3.one;
             float sq = Step(now - uw.squashStart); // écrasée par le coup : 1,07 × 0,92, une image et demie
             float sx = 1f, sy = 1f;
-            if (sq >= 0f && sq < 0.16f) { float b = 1f - sq / 0.16f; sx = 1f + 0.07f * b; sy = 1f - 0.08f * b; }
+            if (sq >= 0f && sq < uw.squashLife) { float b = 1f - sq / uw.squashLife; sx = 1f + uw.squashX * b; sy = 1f + uw.squashY * b; }
             uw.body.localScale = new Vector3(s * sx, s * sy, 1f);
             DebugMaxUnitScale = Mathf.Max(DebugMaxUnitScale, s * sx * uw.root.localScale.x);
         }
