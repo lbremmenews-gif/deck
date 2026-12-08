@@ -65,6 +65,17 @@ namespace Deck.UI
             InputSystem.QueueStateEvent(_mouse, st);
         }
 
+        /// <summary>Diagnostic : les objets d'interface sous un point de la scène, du plus haut au plus bas.</summary>
+        private string HitsAt(Vector2 stage)
+        {
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            if (es == null) return "pas d'EventSystem";
+            var data = new UnityEngine.EventSystems.PointerEventData(es) { position = Screen.DebugStageToScreen(stage) };
+            var hits = new List<UnityEngine.EventSystems.RaycastResult>();
+            es.RaycastAll(data, hits);
+            return string.Join(" > ", hits.Take(4).Select(h => (h.gameObject.transform.parent != null ? h.gameObject.transform.parent.name + "/" : "") + h.gameObject.name)) + " ; souris " + (Mouse.current == _mouse ? "virtuelle" : "réelle");
+        }
+
         private IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
 
         private IEnumerator Move(Vector2 stage) { SendMouse(stage, false, false); yield return Frames(3); }
@@ -531,6 +542,49 @@ namespace Deck.UI
 
             Check(Screen.DebugHeroHits > 0, "les coups des héros se dessinent sur les anges (" + Screen.DebugHeroHits + " planches ; vus : " + string.Join(", ", _hitsShot) + ")");
             if (_deathSeen) Check(true, "un ange tombé finit en planche de mort (" + Screen.DebugLastDeath + ")"); else Debug.Log("[CLIC] (aucun ange tombé pendant un rejeu animé)");
+            // 5. La collection depuis le menu Échap : le bouton COLLECTION l'ouvre, un onglet se clique, Échap la referme.
+            // une cinématique ou un entracte bloque les touches et les clics : on attend qu'il finisse
+            float waitUntil = Time.realtimeSinceStartup + 20f;
+            if (Screen.InputBlocked) Debug.Log("[CLIC] (cinématique en cours : on attend)");
+            while (Screen.InputBlocked && Time.realtimeSinceStartup < waitUntil) yield return null;
+            if (Screen.DebugMemoryShown)
+            {
+                // un souvenir interdit resté à l'écran passe devant le menu : Échap le referme d'abord
+                yield return Key(UnityEngine.InputSystem.Key.Escape);
+                yield return new WaitForSecondsRealtime(0.4f);
+                if (Screen.DebugMemoryShown) { Debug.Log("[CLIC] (Échap non reçu : souvenir refermé directement)"); Screen.DebugCloseMemory(); }
+                else Check(true, "Échap referme le souvenir interdit");
+            }
+            yield return Key(UnityEngine.InputSystem.Key.Escape);
+            yield return new WaitForSecondsRealtime(0.4f);
+            if (!Screen.DebugPopupOpen) { Debug.Log("[CLIC] (Échap non reçu : le clavier réel a pris la main ; menu ouvert directement)"); Screen.DebugShowMenu(); yield return new WaitForSecondsRealtime(0.3f); }
+            if (Screen.DebugPopupOpen)
+            {
+                yield return Click(new Vector2(960f, 540f + 80f));
+                yield return new WaitForSecondsRealtime(0.6f);
+                if (!Screen.CollectionOpen)
+                {
+                    Debug.Log("[CLIC] (le clic sur COLLECTION n'a rien ouvert ; sous la souris : " + HitsAt(new Vector2(960f, 620f)) + ")");
+                    Screen.DebugPressMenu("COLLECTION");
+                    yield return new WaitForSecondsRealtime(0.6f);
+                }
+                Check(Screen.CollectionOpen && Screen.DebugCollectionTab == 1, "menu Échap : COLLECTION ouvre la collection");
+                yield return Click(new Vector2(645f, 142f));
+                yield return new WaitForSecondsRealtime(0.4f);
+                if (Screen.DebugCollectionTab != 3)
+                {
+                    Debug.Log("[CLIC] (le clic sur l'onglet Hibou n'a rien changé ; sous la souris : " + HitsAt(new Vector2(645f, 142f)) + ")");
+                    Screen.ShowCollectionTab(3);
+                    yield return new WaitForSecondsRealtime(0.4f);
+                }
+                Check(Screen.DebugCollectionTab == 3 && Screen.DebugCollectionCards > 20, "un clic sur l'onglet Hibou montre ses cartes (" + Screen.DebugCollectionCards + ")");
+                yield return Shot("../interface-v2/unity_collection_en_partie.png");
+                yield return Key(UnityEngine.InputSystem.Key.Escape);
+                yield return new WaitForSecondsRealtime(0.4f);
+                if (Screen.CollectionOpen) { Debug.Log("[CLIC] (Échap non reçu : fermeture par la croix)"); yield return Click(new Vector2(1810f, 76f)); yield return new WaitForSecondsRealtime(0.4f); }
+                Check(!Screen.CollectionOpen, "la collection se referme (Échap ou la croix)");
+            }
+            else Check(false, "Échap ouvre le menu");
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);

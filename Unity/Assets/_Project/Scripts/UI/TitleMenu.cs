@@ -50,8 +50,8 @@ namespace Deck.UI
         private Image _okTab;
 
         private static readonly string[] Classes = { "rat", "crapaud", "hibou", "serpent" };
-        private static readonly string[] TitleWords = { "JOUER SEUL", "JOUER À PLUSIEURS", "RÉGLAGES", "QUITTER" };
-        private static readonly float[] TitleY = { 620f, 682f, 744f, 806f };
+        private static readonly string[] TitleWords = { "JOUER SEUL", "JOUER À PLUSIEURS", "COLLECTION", "RÉGLAGES", "QUITTER" };
+        private static readonly float[] TitleY = { 620f, 682f, 744f, 806f, 868f };
         private static readonly Color Veil = new Color(0.114f, 0.102f, 0.137f, 0.7f);
         private static readonly Color HpRed = UiKit.Hex(0xe8573f);
 
@@ -365,12 +365,29 @@ namespace Deck.UI
             {
                 case 0: _table = false; Show(Page.Mode); break;
                 case 1: Show(Page.Table); break;
-                case 2: Show(Page.Settings); break;
-                case 3: Application.Quit(); break;
+                case 2: OpenCollection(); break;
+                case 3: Show(Page.Settings); break;
+                case 4: Application.Quit(); break;
             }
         }
 
         private bool _table;
+
+        private CombatScreen _collection;
+        public bool CollectionShown => _collection != null;
+
+        /// <summary>La collection, par-dessus l'écran de démarrage, ouverte sur « Comment jouer » ; Échap ou la croix la referment.</summary>
+        public void OpenCollection()
+        {
+            if (_collection != null || _root == null) return;
+            RectTransform box = UiKit.Rect("Collection (menu)", _root);
+            UiKit.Stretch(box);
+            _collection = box.gameObject.AddComponent<CombatScreen>();
+            _collection.BuildCollectionOnly(box, _cam, _art);
+            _collection.CollectionClosed += () => { if (_collection != null) Destroy(_collection.gameObject); _collection = null; };
+        }
+
+        public CombatScreen CollectionScreen => _collection;
 
         private void ChoosePanel(int i)
         {
@@ -419,6 +436,7 @@ namespace Deck.UI
         {
             if (_root == null || !_root.gameObject.activeInHierarchy) return;
             Fit();
+            if (_collection != null) return;
             Vector2 m = Pointer();
             var mouse = UnityEngine.InputSystem.Mouse.current;
             var kb = UnityEngine.InputSystem.Keyboard.current;
@@ -562,6 +580,42 @@ namespace Deck.UI
             _simPointer = new Vector2(660, 620);
             yield return new WaitForSecondsRealtime(0.4f);
             yield return Shot(Path.Combine(dir, "unity_demarrage.png"));
+            // La collection depuis le menu d'accueil : « Comment jouer » d'abord, puis une classe, les anges, les reliques, le lexique.
+            _simPointer = new Vector2(-999, -999);
+            OpenCollection();
+            yield return new WaitForSecondsRealtime(1.0f);
+            Debug.Log("[TITRE] collection ouverte : " + (_collection != null) + ", onglet " + (_collection != null ? _collection.DebugCollectionTab : -1) + ", " + (_collection != null ? _collection.DebugCollectionLast : ""));
+            yield return Shot(Path.Combine(dir, "unity_comment_jouer.png"));
+            if (_collection != null)
+            {
+                _collection.ShowCollectionTab(3);
+                yield return new WaitForSecondsRealtime(0.8f);
+                Debug.Log("[TITRE] Hibou : " + _collection.DebugCollectionCards + " cartes");
+                yield return Shot(Path.Combine(dir, "unity_collection_cartes.png"));
+                _collection.DebugCollectionWheel(600f);
+                yield return new WaitForSecondsRealtime(0.3f);
+                Debug.Log("[TITRE] molette : " + _collection.DebugCollectionScroll);
+                yield return Shot(Path.Combine(dir, "unity_collection_cartes_bas.png"));
+                _collection.ShowCollectionTab(9);
+                yield return new WaitForSecondsRealtime(0.8f);
+                Debug.Log("[TITRE] anges : " + _collection.DebugCollectionCards + ", clic : " + _collection.DebugPlayFirstFoe() + " " + _collection.DebugCollectionLast);
+                yield return new WaitForSecondsRealtime(0.55f);
+                yield return Shot(Path.Combine(dir, "unity_collection_anges.png"));
+                yield return new WaitForSecondsRealtime(1.0f);
+                yield return Shot(Path.Combine(dir, "unity_collection_anges_fin.png"));
+                foreach (int tab in new[] { 1, 2, 4, 5, 6, 7, 8, 10 })
+                {
+                    _collection.ShowCollectionTab(tab);
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Debug.Log("[TITRE] onglet " + tab + " : " + _collection.DebugCollectionCards + " éléments");
+                    if (tab == 7) yield return Shot(Path.Combine(dir, "unity_collection_reliques.png"));
+                    if (tab == 10) yield return Shot(Path.Combine(dir, "unity_collection_lexique.png"));
+                    if (tab == 6) yield return Shot(Path.Combine(dir, "unity_collection_melchisedech.png"));
+                }
+                _collection.CloseCollection();
+                yield return new WaitForSecondsRealtime(0.3f);
+                Debug.Log("[TITRE] collection refermée : " + (_collection == null));
+            }
             Show(Page.Mode);
             _simPointer = new Vector2(730, 520);
             yield return new WaitForSecondsRealtime(0.5f);
