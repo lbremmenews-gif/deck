@@ -15,6 +15,11 @@ namespace Deck.Rules.Flow
             {
                 case FlowPhase.Map:
                     {
+                        if (v.clues && v.playerCount >= 3)
+                        {
+                            int want = PinWanted(v), have = v.seats.Where(x => x.player == p).Select(x => x.pin).DefaultIfEmpty(-1).First();
+                            if (want != have) return FlowIntent.Of(p, IntentKind.Pin, want);
+                        }
                         if (v.map.myVote >= 0 || v.map.options.Count == 0) return null;
                         // Le robot a un plan (toujours le même pour une étape donnée), il le trace à sa couleur, puis il vote pour.
                         NodeV here = v.map.nodes.FirstOrDefault(n => n.state == 2);
@@ -156,8 +161,7 @@ namespace Deck.Rules.Flow
                         List<int> others = Enumerable.Range(0, v.playerCount).Where(i => i != p).ToList();
                         if (v.possessed && g.tricksLeft > 0)
                         {
-                            int trick = rng.Next(3);
-                            return FlowIntent.Of(p, IntentKind.VigilTrick, trick, trick == 1 ? -1 : others[rng.Next(others.Count)]);
+                            return FlowIntent.Of(p, IntentKind.VigilTrick, 2, others[rng.Next(others.Count)]);
                         }
                         if (others.Count >= 2)
                         {
@@ -170,8 +174,8 @@ namespace Deck.Rules.Flow
                                 return asked ? FlowIntent.Of(p, IntentKind.VigilAsk, 1, a, b) : FlowIntent.Of(p, IntentKind.VigilAsk, 1, open[0], open[1]);
                             }
                             if (g.flairsLeft > 0 && g.flairSelf && !v.possessed) return FlowIntent.Of(p, IntentKind.VigilAsk, 1, p, a);
-                            if (g.peseesLeft > 0) return FlowIntent.Of(p, IntentKind.VigilAsk, 0, a, b);
                         }
+                        if (g.peseesLeft > 0 && v.reports.Count > 0) return FlowIntent.Of(p, IntentKind.VigilAsk, 0, v.reports[rng.Next(v.reports.Count)].number);
                         return FlowIntent.Of(p, IntentKind.VigilReady);
                     }
             }
@@ -186,6 +190,7 @@ namespace Deck.Rules.Flow
             bool inPair = f.a == c || f.b == c;
             switch (f.kind)
             {
+                case 3: return f.cleared.Contains(c) ? -3 : 1;
                 case 1: return f.answer == 1 ? (inPair ? 2 : -3) : (inPair ? -3 : 1.5);
                 case 0: return f.answer == 2 || !inPair ? 0 : ((f.answer == 0 ? f.a : f.b) == c ? 1 : -1);
                 default: return f.a == c && f.answer == 0 ? 1 : 0;
@@ -197,7 +202,8 @@ namespace Deck.Rules.Flow
         private static double Score(FlowView v, int c, bool withDepositions)
         {
             double s = 0;
-            foreach (FicheV f in v.fiches) s += 2 * Weigh(f, c);
+            // une piste d'après combat est sûre ; une fiche de la nuit a pu être retouchée
+            foreach (FicheV f in v.fiches) s += (f.nightly ? 1 : 2.5) * Weigh(f, c);
             if (withDepositions)
                 foreach (DepositionV d in v.tribunal.depositions)
                 {
@@ -206,6 +212,20 @@ namespace Deck.Rules.Flow
                 }
             if (v.register.known && v.register.cleanest == c) s -= 0.5;
             return s;
+        }
+
+        /// L'épingle d'un robot : un loyal épingle celui que son carnet désigne nettement ; le possédé suit la meute, ou épingle son voisin.
+        private static int PinWanted(FlowView v)
+        {
+            int p = v.player;
+            List<int> others = Enumerable.Range(0, v.playerCount).Where(i => i != p).ToList();
+            if (v.possessed)
+            {
+                SeatV hot = v.seats.Where(x => x.player != p && x.pinnedBy > 0).OrderByDescending(x => x.pinnedBy).ThenBy(x => x.player).FirstOrDefault();
+                return hot != null ? hot.player : v.fiches.Count == 0 && v.reports.Count < 2 ? -1 : others[(p + v.night) % others.Count];
+            }
+            var ranked = others.Select(c => new { c, s = Score(v, c, false) }).OrderByDescending(x => x.s).ThenBy(x => x.c).ToList();
+            return ranked[0].s >= 3 && ranked[0].s - ranked[1].s >= 1.5 ? ranked[0].c : -1;
         }
 
         /// Le nom à écrire au tribunal, -1 pour s'abstenir, -2 si le robot n'a rien pour décider.
@@ -232,6 +252,16 @@ namespace Deck.Rules.Flow
             List<int> others = Enumerable.Range(0, v.playerCount).Where(i => i != p).ToList();
             if (v.possessed)
             {
+                // une fausse piste qui l'écarte lui-même, quand un procès-verbal le permet : il a été seul en tête ou seul en queue d'une mesure
+                if (rng.Next(2) == 0)
+                    foreach (FightReportV r in Enumerable.Reverse(v.reports))
+                        for (int stat = 0; stat < 5; stat++)
+                        {
+                            List<int> vals = r.rows.OrderBy(x => x.player).Select(x => stat == 0 ? x.damage : stat == 1 ? x.help : stat == 2 ? x.hpLost : stat == 3 ? x.cards : x.energyLeft).ToList();
+                            if (vals.Count <= p) continue;
+                            if (vals.Where((x, i) => i != p).All(x => x < vals[p])) return new FlowIntent { player = p, kind = (int)IntentKind.Depose, a = -2, pts = new[] { 3, stat, 0, r.number } };
+                            if (vals.Where((x, i) => i != p).All(x => x > vals[p])) return new FlowIntent { player = p, kind = (int)IntentKind.Depose, a = -2, pts = new[] { 3, stat, 1, r.number } };
+                        }
                 // une fausse fiche : un Flair qui met deux loyaux dans le même sac (à trois : une Pesée)
                 if (others.Count >= 2 && rng.Next(4) != 0)
                 {
@@ -241,7 +271,7 @@ namespace Deck.Rules.Flow
                 return FlowIntent.Of(p, IntentKind.Depose, -1);
             }
             // un loyal montre sa fiche la plus parlante : un Flair d'abord, puis le plus récent
-            FicheV best = v.fiches.OrderByDescending(f => (f.kind == 1 ? 100 : f.kind == 2 && f.answer == 0 ? 50 : 0) + f.night).FirstOrDefault();
+            FicheV best = v.fiches.OrderByDescending(f => (f.kind == 1 ? 100 : f.kind == 3 ? 80 + f.answer : f.kind == 2 && f.answer == 0 ? 50 : 0) + f.night).FirstOrDefault();
             return FlowIntent.Of(p, IntentKind.Depose, best == null ? -1 : best.index);
         }
 

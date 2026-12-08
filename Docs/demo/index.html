@@ -194,6 +194,13 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .pick.on{outline:4px solid var(--baton);transform:translateY(-6px)}
 .bons{font-family:var(--display);font-size:15px} .panel h3{font-family:var(--display);font-size:22px;margin:14px 0 2px}
 
+.pv{border-collapse:collapse;margin:10px 0 14px;font-size:15px;background:#f7f0dc;border:2px solid var(--ink);box-shadow:3px 4px 0 rgba(21,18,15,.85)}
+.pv th,.pv td{padding:5px 12px;border-bottom:1px solid rgba(21,18,15,.25);text-align:right}
+.pv th:first-child,.pv td:first-child{text-align:left}
+.pv th{font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.pv tr.me td{background:rgba(21,18,15,.07)}
+.pv.board td{text-align:left}
+
 </style>
 </head>
 <body>
@@ -1223,7 +1230,7 @@ async function flush() {
     const actor = e.actor >= 0 ? c.find(e.actor) : null, tgt = e.target >= 0 ? c.find(e.target) : null, [x, y] = e.target >= 0 ? center(e.target) : [innerWidth / 2, innerHeight * .4]; let wait = 0;
     switch (e.k) {
       case 'RoundStarted': logLine('Tour ' + e.amount, 'r'); G.combo = { who: -1, n: 0, dmg: 0 }; comboShow(); wait = 250; break;
-      case 'CardPlayed': { const d = DATA.cards[e.card]; logLine(e.text, d.louche ? 'sh' : d.accord ? 'ac' : ''); flashCls(e.actor, 'active'); if (!G.combo || G.combo.who !== e.actor) G.combo = { who: e.actor, n: 0, dmg: 0 }; const k = G.combo; k.n++; SFX.card(); if (k.n >= 2) SFX.combo(k.n); if (G.stats && k.n > G.stats.chain) { G.stats.chain = k.n; G.stats.chainWho = e.actor; } if (k.n === 5 || k.n === 8) { banner(-1, (k.n === 5 ? 'Enchaînement ×5' : 'Déchaînement ×8'), 're'); pulse = Math.max(pulse, k.n === 5 ? .5 : .9); } comboShow(true); if (e.actor !== G.seat || d.accord || d.rarity === 'Legendaire') banner(e.actor, d.name.replace(/^.* · /, ''), d.accord ? 're' : ''); if (d.rarity === 'Legendaire') { pulse = .8; spawn(7, x, y, .55); } if (d.accord && tgt && tgt.hero && tgt !== actor) link(e.actor, e.target); wait = e.actor === G.seat ? 120 : 330; break; }
+      case 'CardPlayed': { const d = DATA.cards[e.card]; logLine(e.text, d.louche ? 'sh' : d.accord ? 'ac' : ''); flashCls(e.actor, 'active'); if (G.stats && G.stats.cards && e.actor >= 0 && e.actor < 4) G.stats.cards[e.actor]++; if (!G.combo || G.combo.who !== e.actor) G.combo = { who: e.actor, n: 0, dmg: 0 }; const k = G.combo; k.n++; SFX.card(); if (k.n >= 2) SFX.combo(k.n); if (G.stats && k.n > G.stats.chain) { G.stats.chain = k.n; G.stats.chainWho = e.actor; } if (k.n === 5 || k.n === 8) { banner(-1, (k.n === 5 ? 'Enchaînement ×5' : 'Déchaînement ×8'), 're'); pulse = Math.max(pulse, k.n === 5 ? .5 : .9); } comboShow(true); if (e.actor !== G.seat || d.accord || d.rarity === 'Legendaire') banner(e.actor, d.name.replace(/^.* · /, ''), d.accord ? 're' : ''); if (d.rarity === 'Legendaire') { pulse = .8; spawn(7, x, y, .55); } if (d.accord && tgt && tgt.hero && tgt !== actor) link(e.actor, e.target); wait = e.actor === G.seat ? 120 : 330; break; }
       case 'Damaged': { const hero = tgt.hero; if (e.amount > 0) floatTxt(e.target, '-' + e.amount, e.amount >= 30 ? 'big' : ''); if (hero) { if (e.amount > 0) SFX.hurt(); else SFX.armor(); } else SFX.hit(e.amount);
         if (!hero && actor && actor.hero && G.stats) { const st = G.stats, k = G.combo; st.dmg[e.actor] += e.amount; if (e.amount > st.best) { st.best = e.amount; st.bestWho = e.actor; } if (k && k.who === e.actor) { const was = k.dmg; k.dmg += e.amount; if (was < 100 && k.dmg >= 100) { banner(-1, 'Carnage : 100 dégâts en un tour', 're'); pulse = Math.max(pulse, .9); } comboShow(true); } } else if (!hero && G.stats && (e.vfx === 'grand_arcane' || e.vfx === 'grand_arcane_echo')) G.stats.ga += e.amount;
         if (!hero && e.amount >= 25) pulse = Math.max(pulse, .45); if (e.credit) floatTxt(e.target, e.credit, 'credit'); flashCls(e.target, 'hit');
@@ -1339,7 +1346,7 @@ async function finish() {
   if (c.boss) return ending(c.won);
   for (const id of c.louche) { G.susp[id] += 2; G.louche[id]++; }
   for (const id of c.loucheFiole) { G.susp[id] += 1.5; G.loucheFiole[id]++; }
-  if (c.won) noteFight(c);
+  if (c.won) { noteFight(c); await enquete(); }
   c.heroes.forEach((h, i) => { G.party[i].hp = Math.min(h.maxHp, Math.max(1, h.hp) + Math.floor(h.maxHp * B.healAfterFightPercent / 100) + c.power(h, 'HealAfterFight') + Run.relicSum(G.party, i, 'HealAfter')); if (i !== G.me && i === G.traitor && h.voices < B.voiceCharges) G.susp[i] += .5; });
   if (!c.won) return ending(false);
   const rep = Run.after(G.run, c, G.traitor); renderDime();
@@ -1606,7 +1613,7 @@ function ending(won) {
   p.querySelector('#again').onclick = () => { ov.remove(); title(); };
 }
 function startCombat() {
-  const st = STAGES[G.stage], c = new Combat((Math.random() * 1e9) | 0); G.c = c; c.dime = G.run ? G.run.gauge : 0; G.cursor = 0; G.sel = -1; G.pickFor = -1; G.voice = null; G.hide = false; G.stats = { dmg: [0, 0, 0, 0], best: 0, bestWho: -1, ga: 0, chain: 0, chainWho: -1 }; G.combo = { who: -1, n: 0, dmg: 0 };
+  const st = STAGES[G.stage], c = new Combat((Math.random() * 1e9) | 0); G.c = c; c.dime = G.run ? G.run.gauge : 0; G.cursor = 0; G.sel = -1; G.pickFor = -1; G.voice = null; G.hide = false; G.stats = { dmg: [0, 0, 0, 0], cards: [0, 0, 0, 0], best: 0, bestWho: -1, ga: 0, chain: 0, chainWho: -1 }; G.combo = { who: -1, n: 0, dmg: 0 };
   $('#stageLabel').textContent = st.label; logLine(st.label, 'ga');
   if (st.final) return startFinal(c);
   G.seat = G.me; G.tseat = G.traitor; G.boss = false;
@@ -1658,26 +1665,89 @@ addEventListener('DOMContentLoaded', () => {
   title();
 });
 
-// ---------- Les indices : épreuves, miettes, Veillée, registre, dépositions (porté de Prototype/Rules/Flow/ArcanaGame.Clues.cs) ----------
+// ---------- L'enquête : procès-verbaux, pistes, épingles, épreuves, Veillée, registre, dépositions (porté de Prototype/Rules/Flow/ArcanaGame.Clues.cs) ----------
 // Tout ce qui est ici se joue avant le tribunal. Rien ne désigne le possédé d'un coup : des fiches privées, parfois retouchées, et ce que chacun veut bien en dire.
 const IK = { painPrice: 5, maxPains: 3, troncHeal: 12, ropeAll: 12, ropeThief: 25, ropeHurt: 6, sown: 3, maxBons: 2 };
-function K() { if (!G.k || G.k.run !== G.run) G.k = { run: G.run, crumbs: [0, 0, 0, 0], dmg: [0, 0, 0, 0], gold: [30, 30, 30, 30], bons: [0, 0, 0, 0], fiches: [[], [], [], []], night: 0, seals: 0, register: null }; return G.k; }
+function K() { if (!G.k || G.k.run !== G.run) G.k = { run: G.run, dmg: [0, 0, 0, 0], fights: [], pins: [-1, -1, -1, -1], said: [], turn: G.rng.next(4), gold: [30, 30, 30, 30], bons: [0, 0, 0, 0], fiches: [[], [], [], []], night: 0, seals: 0, register: null }; return G.k; }
 const kName = i => DATA.classes[G.party[i].cls].name + (i === G.me ? ' (toi)' : ''), kN = i => DATA.classes[G.party[i].cls].name;
-function crumb(i, n) { const k = K(); if (i >= 0) k.crumbs[i] = Math.max(0, k.crumbs[i] + n); }
-// après chaque combat gagné : ce que chacun a laissé derrière lui
+function crumb() { /* les miettes ont disparu le 8 décembre : Loïc ne les trouvait pas claires */ }
+// ----- Les pistes -----
+// Après chaque combat gagné : un procès-verbal public, et une piste vraie glissée à un seul joueur. Elle dit où le possédé n'est pas dans ce procès-verbal.
+const STATS = [['dégâts', 'porté le plus de dégâts', 'porté le moins de dégâts'], ['cartes jouées', 'joué le plus de cartes', 'joué le moins de cartes'], ['PV perdus', 'perdu le plus de PV', 'perdu le moins de PV']];
+function pisteCleared(f, stat, form) {
+  if (!f) return null; const v = f.s[stat], o = [0, 1, 2, 3].sort((a, b) => v[b] - v[a]);
+  if (form === 0) return v[o[0]] > v[o[1]] ? [o[0]] : null; if (form === 1) return v[o[3]] < v[o[2]] ? [o[3]] : null;
+  if (form === 2) return v[o[1]] > v[o[2]] ? [o[2], o[3]].sort() : null; return v[o[2]] < v[o[1]] ? [o[0], o[1]].sort() : null;
+}
+// toutes les pistes qu'on peut écrire sur un combat ; truth : 1 seulement les vraies, -1 seulement celles qui écartent le possédé, 0 toutes
+function pistesOf(f, truth, who) {
+  const out = []; for (let st = 0; st < STATS.length; st++) for (let fo = 0; fo < 4; fo++) { const cl = pisteCleared(f, st, fo); if (!cl) continue; const hit = cl.includes(G.traitor); if ((truth === 1 && hit) || (truth === -1 && !hit)) continue; if (truth === 1 && who !== G.traitor && cl.every(i => i === who)) continue; out.push({ kind: 3, stat: st, form: fo, fight: f.n, cl, w: fo < 2 ? 2 : 1 }); }
+  return out;
+}
+function drawPiste(list) { if (!list.length) return null; let r = G.rng.next(list.reduce((a, x) => a + x.w, 0)), i = 0; while (r >= list[i].w) { r -= list[i].w; i++; } return list[i]; }
+function pisteText(f) {
+  const head = 'Combat n° ' + f.fight + ' : ';
+  if (f.form < 2) return head + 'le possédé n\'est pas celui qui a ' + STATS[f.stat][f.form === 0 ? 1 : 2] + ' (c\'était ' + kN(f.cl[0]) + ').';
+  const pair = [0, 1, 2, 3].filter(i => !f.cl.includes(i)); return head + 'le possédé est l\'un des deux qui ont ' + STATS[f.stat][f.form === 2 ? 1 : 2] + ' (' + kN(pair[0]) + ' ou ' + kN(pair[1]) + ').';
+}
+const clearedBy = f => f.kind === 3 ? f.cl : f.kind === 1 ? (f.ans === 0 ? [f.a, f.b] : [0, 1, 2, 3].filter(i => i !== f.a && i !== f.b)) : [];
+function pvHtml(f) { return '<table class="pv"><tr><th>Combat n° ' + f.n + '</th>' + STATS.map(x => '<th>' + x[0] + '</th>').join('') + '</tr>' + [0, 1, 2, 3].map(i => '<tr><td>' + kName(i) + '</td>' + STATS.map((x, st) => '<td>' + f.s[st][i] + '</td>').join('') + '</tr>').join('') + '</table>'; }
+// le tableau d'enquête : ce que mon carnet écarte, ce qui s'est dit, qui soupçonne qui
+function boardHtml() {
+  const k = K(), mine = k.fiches[G.me];
+  return '<table class="pv board"><tr><th>Joueur</th><th>Écarté par tes fiches</th><th>Écarté par ce qui s\'est dit</th><th>Soupçonné par</th></tr>' + [0, 1, 2, 3].map(i => { const a = mine.filter(f => clearedBy(f).includes(i)).length, b = k.said.filter(x => x.who !== G.me && clearedBy(x.f).includes(i)).length, by = [0, 1, 2, 3].filter(j => k.pins[j] === i);
+    return '<tr' + (i === G.me ? ' class="me"' : '') + '><td>' + kName(i) + '</td><td>' + (i === G.me ? '·' : a ? '<b>' + a + ' fois</b>' : 'non') + '</td><td>' + (b ? b + ' fois' : 'non') + '</td><td>' + (by.length ? by.map(kN).join(', ') : 'personne') + '</td></tr>'; }).join('') + '</table>';
+}
+// les robots épinglent : un loyal celui que son carnet et ce qui s'est dit désignent nettement ; le possédé suit la meute
+function botPins() {
+  const k = K();
+  for (let i = 0; i < 4; i++) { if (i === G.me) continue; const o = [0, 1, 2, 3].filter(j => j !== i);
+    if (i === G.traitor) { const hot = o.map(j => [k.pins.filter((x, w) => x === j && w !== i).length, j]).sort((a, b) => b[0] - a[0])[0]; k.pins[i] = hot[0] > 0 ? hot[1] : k.fights.length < 2 ? -1 : o[(i + k.night) % 3]; continue; }
+    const r = o.map(j => [clueScore(i, j, []), j]).sort((a, b) => b[0] - a[0]); k.pins[i] = r[0][0] >= 3 && r[0][0] - r[1][0] >= 1.5 ? r[0][1] : -1; }
+}
 function noteFight(c) {
-  if (c.boss) return; const k = K(), seen = new Set();
-  for (const id of c.louche) if (!seen.has(id)) { seen.add(id); crumb(id, 1); }
-  c.heroes.forEach((h, i) => { k.dmg[i] += G.stats.dmg[i] || 0; k.gold[i] += 10; if (i === G.traitor) crumb(i, Math.min(2, Math.max(0, B.voiceCharges - h.voices))); if (h.hp <= 0) crumb(i, 1); });
-  const min = Math.min(...G.stats.dmg), last = [0, 1, 2, 3].filter(i => G.stats.dmg[i] === min); if (last.length === 1) crumb(last[0], 1);
-  const bought = G.run.seals.length + G.run.pending.length; if (bought > k.seals) crumb(G.traitor, bought - k.seals); k.seals = bought;
+  if (c.boss) return; const k = K(), st = G.stats || {};
+  c.heroes.forEach((h, i) => { k.dmg[i] += (st.dmg || [])[i] || 0; k.gold[i] += 10; });
+  k.fights.push({ n: k.fights.length + 1, s: [(st.dmg || [0, 0, 0, 0]).slice(), (st.cards || [0, 0, 0, 0]).slice(), c.heroes.map((h, i) => Math.max(0, G.party[i].hp - Math.max(0, h.hp)))], holder: -1 });
+}
+// l'écran d'après combat : procès-verbal, piste, ce que le porteur en dit, tableau, épingle
+function enquete() {
+  return new Promise(res => {
+    const k = K(), f = k.fights[k.fights.length - 1], T = G.traitor, [ov, p] = overlay('');
+    const most = Math.max(...[0, 1, 2, 3].map(i => k.pins.filter(x => x === i).length)), tops = [0, 1, 2, 3].filter(i => k.pins.filter(x => x === i).length === most), shun = most >= 2 && tops.length === 1 ? tops[0] : -1;
+    let holder = k.turn % 4; if (holder === shun) holder = (holder + 1) % 4; k.turn = holder + 1;
+    const piste = drawPiste(pistesOf(f, 1, holder)); if (piste) { f.holder = holder; piste.night = k.night; k.fiches[holder].push(piste); }
+    const head = '<h2>L\'enquête</h2><p class="clue">Après chaque combat, la Taupe affiche le procès-verbal, et glisse une piste à un seul d\'entre vous. La piste dit toujours vrai. Celui qui la reçoit la répète... ou raconte autre chose.</p>' + pvHtml(f);
+    const board = () => {
+      botPins();
+      p.innerHTML = '<h2>Le tableau d\'enquête</h2><p>Ce que tu sais, ce qui s\'est dit, et qui soupçonne qui. ' + (shun >= 0 ? '' : 'Celui que la table soupçonne le plus (deux épingles au moins) ne reçoit plus de piste.') + '</p>' + boardHtml() + (k.said.length ? '<h3>Ce qui s\'est dit</h3><div class="fiches">' + k.said.slice(-4).map(x => ficheHtml(x.f, kName(x.who) + ' dit')).join('') + '</div>' : '') + carnetHtml() + '<p><b>Épingle ton soupçon</b> (tout le monde le voit) :</p><div class="picks small"></div>';
+      const box = p.querySelector('.picks'); [0, 1, 2, 3].filter(i => i !== G.me).forEach(i => { const b = el('button', 'pick opt' + (k.pins[G.me] === i ? ' on' : ''), '<b>' + kN(i) + '</b><small>' + (k.pins[G.me] === i ? 'déjà épinglé' : 'je le soupçonne') + '</small>'); b.onclick = () => { k.pins[G.me] = i; ov.remove(); res(); }; box.append(b); });
+      const n = el('button', 'pick opt', '<b>Personne</b><small>je n\'épingle pas</small>'); n.onclick = () => { k.pins[G.me] = -1; ov.remove(); res(); }; box.append(n);
+    };
+    if (!piste) { p.innerHTML = head + '<p>La Taupe a balayé, et n\'a rien trouvé cette fois.</p><button class="ghost" id="next">Voir le tableau</button>'; p.querySelector('#next').onclick = board; return; }
+    if (holder === G.me) {
+      const lies = G.iAmPossessed ? pistesOf(f, 0, G.me).filter(x => x.cl.includes(G.me) || true).filter(x => !(x.stat === piste.stat && x.form === piste.form)) : [];
+      p.innerHTML = head + '<p><b>La Taupe te glisse la piste, à toi.</b> Toute la table sait que tu l\'as. Elle seule est sûre : garde-la dans ton carnet.</p><div class="fiches">' + ficheHtml(piste) + '</div><p>Que dis-tu à la table ?</p><div class="picks small"></div>';
+      const box = p.querySelector('.picks'), say = x => { if (x) k.said.push({ who: G.me, f: x }); board(); };
+      const t = el('button', 'pick opt', '<b>La vérité</b><small>Je lis ma piste à voix haute.</small>'); t.onclick = () => say(piste);
+      const z = el('button', 'pick opt', '<b>Me taire</b><small>Je la garde pour moi.</small>'); z.onclick = () => say(null); box.append(t, z);
+      lies.slice(0, 3).forEach(x => { const b = el('button', 'pick opt', '<b>Mentir</b><small>' + pisteText(x) + '</small>'); b.onclick = () => say(x); box.append(b); });
+      return;
+    }
+    // un robot la reçoit : un loyal la répète ; le possédé, une fois sur deux, en raconte une qui l'écarte lui-même (si le procès-verbal le permet)
+    let told = piste; if (holder === T && G.rng.next(2)) { const self = pistesOf(f, -1, holder); if (self.length) told = drawPiste(self); }
+    k.said.push({ who: holder, f: told });
+    p.innerHTML = head + '<p><b>La Taupe glisse la piste à ' + kN(holder) + '.</b> Tu ne la vois pas. Voici ce qu\'il en dit à la table :</p><div class="fiches">' + ficheHtml(told, kName(holder) + ' dit') + '</div><p>Vérifie contre le procès-verbal : ce qu\'il dit doit coller aux chiffres. Mais s\'il est possédé, il a pu choisir une autre phrase qui colle aussi.</p><button class="ghost" id="next">Voir le tableau</button>';
+    p.querySelector('#next').onclick = board;
+  });
 }
 function ficheText(f) {
+  if (f.kind === 3) return pisteText(f);
   if (f.kind === 0) return f.ans === 2 ? 'Entre ' + kN(f.a) + ' et ' + kN(f.b) + ' : autant de miettes chez l\'un que chez l\'autre.' : 'Entre ' + kN(f.a) + ' et ' + kN(f.b) + ' : c\'est ' + kN(f.ans === 0 ? f.a : f.b) + ' qui a laissé le plus de miettes.';
   if (f.kind === 1) return f.ans === 1 ? kN(f.a) + ' ou ' + kN(f.b) + ' : l\'un des deux sent le pain.' : 'Ni ' + kN(f.a) + ' ni ' + kN(f.b) + ' ne sent le pain.';
   return 'Au Tronc, ' + kN(f.a) + ' a glissé ' + (f.ans === 0 ? 'sa patte vide' : f.ans + ' pain' + (f.ans > 1 ? 's' : '')) + '.';
 }
-const ficheTitle = f => ['La Pesée', 'Le Flair', 'Le Témoin'][f.kind];
+const ficheTitle = f => ['La Pesée', 'Le Flair', 'Le Témoin', 'La Piste'][f.kind] + (f.nightly ? ' (de nuit)' : '');
 const ficheHtml = (f, who) => '<div class="fiche k' + f.kind + '">' + (who != null ? '<span class="who">' + who + '</span>' : '') + '<b>' + ficheTitle(f) + '</b><span>' + ficheText(f) + '</span></div>';
 function heroPick(i, sub) { return el('button', 'pick', '<canvas width="168" height="168" data-hero="' + G.party[i].cls + '"></canvas><b>' + kName(i) + '</b><small>' + (sub || ROLE[G.party[i].cls]) + '</small>'); }
 function bonLine() { const k = K(); return '<p class="bons">Bons pour la Taupe : ' + [0, 1, 2, 3].map(i => kN(i) + ' ' + k.bons[i]).join(' · ') + '.</p>'; }
@@ -1694,7 +1764,7 @@ function epreuve(id) { return id === 'tronc' ? tronc() : id === 'corde' ? corde(
 function tronc() {
   return new Promise(res => {
     const k = K(), goal = 6, max = Math.min(IK.maxPains, Math.floor(k.gold[G.me] / IK.painPrice)), left = (G.me + 1) % 4;
-    const [ov, p] = overlay('<h2>Le Tronc</h2><p class="clue">Un tronc d\'église vissé au mur du couloir, fente vers le haut. Sur l\'étiquette, de la main de la Taupe : « Pour ceux qui restent. »</p><p><b>Épreuve, micros ouverts.</b> Chacun y glisse en secret de 0 à 3 pains (' + IK.painPrice + ' pièces le pain ; tu as ' + k.gold[G.me] + ' pièces). S\'il y en a <b>' + goal + ' ou plus</b>, toute la table récupère ' + IK.troncHeal + ' PV et le plus généreux gagne un <b>bon pour la Taupe</b> (une question de plus cette nuit). Sinon, tout est perdu et la Dîme monte. Tu verras la patte de ton voisin de gauche, ' + kN(left) + ', et de lui seul.</p>' + (G.iAmPossessed ? '<p class="poss">Tu es le possédé. Une patte vide laisse une miette, et ton voisin de droite la verra. Mais un tronc qui échoue fait monter ta Dîme. Et un bon, pour toi, c\'est un tour de plus cette nuit.</p>' : '') + '<div class="picks"></div>');
+    const [ov, p] = overlay('<h2>Le Tronc</h2><p class="clue">Un tronc d\'église vissé au mur du couloir, fente vers le haut. Sur l\'étiquette, de la main de la Taupe : « Pour ceux qui restent. »</p><p><b>Épreuve, micros ouverts.</b> Chacun y glisse en secret de 0 à 3 pains (' + IK.painPrice + ' pièces le pain ; tu as ' + k.gold[G.me] + ' pièces). S\'il y en a <b>' + goal + ' ou plus</b>, toute la table récupère ' + IK.troncHeal + ' PV et le plus généreux gagne un <b>bon pour la Taupe</b> (une question de plus cette nuit). Sinon, tout est perdu et la Dîme monte. Tu verras la patte de ton voisin de gauche, ' + kN(left) + ', et de lui seul.</p>' + (G.iAmPossessed ? '<p class="poss">Tu es le possédé. Une patte vide, ton voisin de droite la verra. Mais un tronc qui échoue fait monter ta Dîme. Et un bon, pour toi, c\'est un tour de plus cette nuit.</p>' : '') + '<div class="picks"></div>');
     const cast = mine => {
       const give = G.party.map((q, i) => i === G.me ? mine : i === G.traitor ? (G.rng.next(2) ? 0 : 3) : (G.rng.next(6) ? 2 : 1));
       const total = give.reduce((a, b) => a + b, 0), top = Math.max(...give), ok = total >= goal; let out = '<h2>Le Tronc</h2><p>La Taupe secoue le tronc et compte au bruit : <b>' + total + ' pain' + (total > 1 ? 's' : '') + '</b> (il en fallait ' + goal + '). Elle ne dit pas qui a mis quoi.</p>';
@@ -1728,7 +1798,7 @@ function corde() {
         p.innerHTML = out + bonLine() + '<button class="ghost" id="next">Continuer</button>'; p.querySelector('#next').onclick = () => { ov.remove(); renderDime(); res(); };
       };
       if (!mineIn) return finish(false);
-      p.innerHTML = '<h2>Au fond du puits</h2><p>Voix reçues : ' + [0, 1, 2, 3].map(i => kN(i) + ' ' + tally[i]).join(' · ') + '. Tu descends avec ' + kN(two.find(i => i !== G.me)) + '. Le sac est là. La corde aussi.</p>' + (G.iAmPossessed ? '<p class="poss">Lâcher laisse deux miettes devant ta porte, mais l\'autre ne pourra jamais prouver que c\'était toi.</p>' : '') + '<div class="picks"></div>';
+      p.innerHTML = '<h2>Au fond du puits</h2><p>Voix reçues : ' + [0, 1, 2, 3].map(i => kN(i) + ' ' + tally[i]).join(' · ') + '. Tu descends avec ' + kN(two.find(i => i !== G.me)) + '. Le sac est là. La corde aussi.</p>' + (G.iAmPossessed ? '<p class="poss">Si tu lâches, l\'autre ne pourra jamais prouver que c\'était toi.</p>' : '') + '<div class="picks"></div>';
       [['Tenir', 'Si l\'autre tient aussi, le sac remonte pour toute la table.', false], ['Lâcher', 'Le sac est pour toi seul. La corde brûle les deux.', true]].forEach(o => { const b = el('button', 'pick opt', '<b>' + o[0] + '</b><small>' + o[1] + '</small>'); b.onclick = () => finish(o[2]); p.querySelector('.picks').append(b); });
     };
     G.party.forEach((q, i) => { const b = heroPick(i); b.onclick = () => down(i); p.querySelector('.picks').append(b); });
@@ -1771,7 +1841,7 @@ function sac(id) {
         p.innerHTML = out + '<button class="ghost" id="next">Continuer</button>'; p.querySelector('#next').onclick = async () => { ov.remove(); for (let n = 0; n < up; n++) await pickUpgrade(S.title, 'Choisis une de tes cartes à améliorer.'); res(); };
       };
       if (me < 0) return finish(0);
-      p.innerHTML = '<h2>' + S.title + '</h2><p>Voix reçues : ' + [0, 1, 2, 3].map(i => kN(i) + ' ' + tally[i]).join(' · ') + '. Tu y vas avec ' + kN(two[1 - me]) + '. Tu plonges la patte dans le sac et tu tires deux jetons. Pose-en un.</p>' + (hands[me].includes(1) ? '' : '<p class="clue">Deux Cendres. Tu n\'as pas le choix, et personne ne te croira.</p>') + (G.iAmPossessed ? '<p class="poss">Poser une Cendre alors que tu avais un Pain laisse deux miettes devant ta porte. Une Cendre forcée n\'en laisse pas.</p>' : '') + '<div class="picks"></div>';
+      p.innerHTML = '<h2>' + S.title + '</h2><p>Voix reçues : ' + [0, 1, 2, 3].map(i => kN(i) + ' ' + tally[i]).join(' · ') + '. Tu y vas avec ' + kN(two[1 - me]) + '. Tu plonges la patte dans le sac et tu tires deux jetons. Pose-en un.</p>' + (hands[me].includes(1) ? '' : '<p class="clue">Deux Cendres. Tu n\'as pas le choix, et personne ne te croira.</p>') + (G.iAmPossessed ? '<p class="poss">La table verra la Cendre, pas ta main : tu pourras dire que tu n\'avais que ça.</p>' : '') + '<div class="picks"></div>';
       hands[me].forEach((t, n) => { const b = el('button', 'pick opt', tile(t)); b.onclick = () => finish(n); p.querySelector('.picks').append(b); });
     };
     G.party.forEach((q, i) => { const b = heroPick(i); b.onclick = () => go(i); p.querySelector('.picks').append(b); });
@@ -1780,10 +1850,12 @@ function sac(id) {
 
 // ----- La Veillée -----
 function answer(asker, kind, a, b, lie) {
-  const k = K(); let ans;
-  if (kind === 1) ans = ((a === G.traitor || b === G.traitor) !== lie) ? 1 : 0;
-  else { ans = k.crumbs[a] > k.crumbs[b] ? 0 : k.crumbs[b] > k.crumbs[a] ? 1 : 2; if (lie) ans = ans === 0 ? 1 : ans === 1 ? 0 : G.rng.next(2); }
-  const f = { kind, a, b, ans, night: k.night }; k.fiches[asker].push(f); return f;
+  const k = K();
+  if (kind === 1) { const f = { kind, a, b, ans: ((a === G.traitor || b === G.traitor) !== lie) ? 1 : 0, night: k.night, nightly: true }; k.fiches[asker].push(f); return f; }
+  // une piste de plus sur le combat n° a ; retouchée, elle écarte le possédé
+  const order = k.fights.slice().sort((x, y) => (x.n === a ? -1 : y.n === a ? 1 : y.n - x.n)), has = x => k.fiches[asker].some(f => f.kind === 3 && f.fight === x.fight && f.stat === x.stat && f.form === x.form);
+  for (const lying of lie ? [true, false] : [false]) for (const fi of order) { const x = drawPiste(pistesOf(fi, lying ? -1 : 1, asker).filter(y => !has(y))); if (x) { x.night = k.night; x.nightly = true; x.lied = lying; k.fiches[asker].push(x); return x; } }
+  return null;
 }
 function carnetHtml() { const f = K().fiches[G.me]; return f.length ? '<h3>Ton carnet</h3><div class="fiches">' + f.map(x => ficheHtml(x)).join('') + '</div>' : ''; }
 function veillee(toTribunal = true) {
@@ -1791,29 +1863,29 @@ function veillee(toTribunal = true) {
     const k = K(), asks = [], tricks = [], [ov, p] = overlay(''); let flairs = k.bons[G.me], nTricks = G.iAmPossessed ? 1 + k.bons[G.me] : 0;
     const morning = () => {
       k.night++; const retouched = new Set(), T = G.traitor;
-      if (!G.iAmPossessed) { const others = [0, 1, 2, 3].filter(i => i !== T); for (let n = 0; n < 1 + k.bons[T]; n++) tricks.push([G.rng.next(3), others[G.rng.next(3)]]); }
-      for (const [t, who] of tricks) { if (t === 0) crumb(who, IK.sown); else if (t === 1) k.crumbs[T] = Math.floor(k.crumbs[T] / 2); else retouched.add(who); }
+      if (!G.iAmPossessed) { const others = [0, 1, 2, 3].filter(i => i !== T); for (let n = 0; n < 1 + k.bons[T]; n++) tricks.push([2, others[G.rng.next(3)]]); }
+      for (const [t, who] of tricks) retouched.add(who);
       k.bons[T] = 0; let ink = false; const mine = [];
       for (let i = 0; i < 4; i++) {
-        const lie = retouched.has(i), others = [0, 1, 2, 3].filter(j => j !== i), list = i === G.me ? asks : i === T ? [] : [[0, others[G.rng.next(3)], others[(G.rng.next(2) + 1 + others.indexOf(others[0])) % 3]]].concat(k.bons[i] > 0 ? [[1, others[0], others[1 + G.rng.next(2)]]] : []);
-        for (const [kind, a, b] of list) { if (a === b) continue; const f = answer(i, kind, a, b, lie); ink = ink || lie; if (i === G.me) mine.push(f); }
+        const lie = retouched.has(i), others = [0, 1, 2, 3].filter(j => j !== i), list = i === G.me ? asks : i === T ? [] : (k.fights.length ? [[0, k.fights[G.rng.next(k.fights.length)].n, -1]] : []).concat(k.bons[i] > 0 ? [[1, others[0], others[1 + G.rng.next(2)]]] : []);
+        for (const [kind, a, b] of list) { const f = answer(i, kind, a, b, lie); if (!f) continue; ink = ink || (kind === 1 ? lie : !!f.lied); if (i === G.me) mine.push(f); }
         if (i !== T) k.bons[i] = Math.max(0, k.bons[i] - list.filter(x => x[0] === 1).length);
       }
-      const total = k.crumbs.reduce((a, b) => a + b, 0), min = Math.min(...k.crumbs), clean = [0, 1, 2, 3].filter(i => k.crumbs[i] === min);
-      k.register = { ink, total, clean: clean.length === 1 ? clean[0] : -1 };
-      p.innerHTML = '<h2>Au matin</h2><p class="clue">Sous ta porte, glissé pendant la nuit. Personne d\'autre ne le lit.</p><div class="fiches">' + (mine.length ? mine.map(f => ficheHtml(f)).join('') : '<p>Tu n\'as rien demandé. La Taupe ne t\'a rien glissé.</p>') + '</div><h3>Le registre de la Taupe</h3><p>Affiché dans le hall, pour tout le monde :</p><ul class="reveal">' + [0, 1, 2, 3].map(i => '<li>' + kName(i) + ' : ' + k.dmg[i] + ' dégâts aux anges' + (G.louche[i] ? ', ' + G.louche[i] + ' carte' + (G.louche[i] > 1 ? 's' : '') + ' louche' + (G.louche[i] > 1 ? 's' : '') : '') + '.</li>').join('') + '<li>' + (total ? 'La Taupe a passé le balai : <b>' + total + ' miette' + (total > 1 ? 's' : '') + '</b> dans l\'hôtel.' : 'La Taupe a passé le balai : pas une miette. Il s\'est tenu tranquille.') + '</li><li>' + (k.register.clean >= 0 ? 'Le palier le plus propre : celui de <b>' + kName(k.register.clean) + '</b>.' : 'Aucun palier n\'est plus propre que les autres.') + '</li>' + (ink ? '<li><b>Il y a de l\'encre fraîche sur une fiche</b> : cette nuit, quelqu\'un en a retouché. Une fiche, quelque part, dit le contraire de la vérité.</li>' : '') + '</ul><button class="ghost" id="next">' + (toTribunal ? 'Descendre au tribunal' : 'Reprendre la route') + '</button>';
+      k.register = { ink };
+      p.innerHTML = '<h2>Au matin</h2><p class="clue">Sous ta porte, glissé pendant la nuit. Personne d\'autre ne le lit.</p><div class="fiches">' + (mine.length ? mine.map(f => ficheHtml(f)).join('') : '<p>Tu n\'as rien demandé. La Taupe ne t\'a rien glissé.</p>') + '</div><h3>Le registre de la Taupe</h3><p>Affiché dans le hall, pour tout le monde :</p><ul class="reveal">' + [0, 1, 2, 3].map(i => '<li>' + kName(i) + ' : ' + k.dmg[i] + ' dégâts aux anges' + (G.louche[i] ? ', ' + G.louche[i] + ' carte' + (G.louche[i] > 1 ? 's' : '') + ' louche' + (G.louche[i] > 1 ? 's' : '') : '') + '.</li>').join('') + (ink ? '<li><b>Il y a de l\'encre fraîche sur une fiche</b> : cette nuit, le possédé a retouché les fiches de quelqu\'un. Une fiche « de nuit », quelque part, ment. Les pistes d\'après combat, elles, restent sûres.</li>' : '') + '</ul><button class="ghost" id="next">' + (toTribunal ? 'Descendre au tribunal' : 'Reprendre la route') + '</button>';
       p.querySelector('#next').onclick = () => { if (!toTribunal) afterVerdict(false); ov.remove(); res(); };
     };
     const step = () => {
-      const head = '<h2>La Veillée</h2><p class="clue">La nuit, au Carole, les couloirs craquent. La Taupe est à son comptoir. Elle répond à une question par tête, et à une de plus par bon.</p>';
+      const head = '<h2>La Veillée</h2><p class="clue">La nuit, au Carole, les couloirs craquent. La Taupe est à son comptoir. Chacun lui demande une piste de plus sur un combat de son choix, et un Flair par bon.</p>';
       if (nTricks > tricks.length) {
-        p.innerHTML = head + '<p class="poss"><b>Tu es le possédé : ton tour de la nuit' + (nTricks > 1 ? ' (' + (tricks.length + 1) + ' sur ' + nTricks + ')' : '') + '.</b> Tu as ' + k.crumbs[G.me] + ' miette' + (k.crumbs[G.me] > 1 ? 's' : '') + ' devant ta porte.</p><div class="picks"></div>';
-        [['Semer', IK.sown + ' miettes de plus devant la porte d\'un autre.', 0], ['S\'essuyer', 'La moitié de tes miettes disparaît.', 1], ['Retoucher', 'Cette nuit, les fiches d\'un joueur diront le contraire. La table saura qu\'une fiche a été retouchée, pas laquelle.', 2]].forEach(o => { const b = el('button', 'pick opt', '<b>' + o[0] + '</b><small>' + o[1] + '</small>'); b.onclick = () => { if (o[2] === 1) { tricks.push([1, G.me]); return step(); } p.innerHTML = head + '<p class="poss"><b>' + o[0] + '.</b> Chez qui ?</p><div class="picks"></div>'; pickOne(p, who => { tricks.push([o[2], who]); step(); }); }; p.querySelector('.picks').append(b); });
+        p.innerHTML = head + '<p class="poss"><b>Tu es le possédé : ton tour de la nuit' + (nTricks > 1 ? ' (' + (tricks.length + 1) + ' sur ' + nTricks + ')' : '') + '.</b> Retouche les fiches d\'un joueur : cette nuit, sa piste t\'écartera, toi. La table saura qu\'une fiche a été retouchée, pas laquelle. Chez qui ?</p><div class="picks"></div>';
+        pickOne(p, who => { tricks.push([2, who]); step(); });
         return;
       }
-      if (!asks.some(a => a[0] === 0)) {
-        p.innerHTML = head + '<p><b>La Pesée (gratuite).</b> Choisis deux joueurs : la Taupe te dira lequel des deux a laissé le plus de miettes. Une Voix, un achat à la Dîme, une corde lâchée, une carte louche, une patte vide au Tronc : tout ça laisse des miettes. Être le moins utile d\'un combat aussi.</p><div class="picks"></div>';
-        return pickTwo(p, true, (a, b) => { asks.push([0, a, b]); step(); });
+      if (!asks.some(a => a[0] === 0) && k.fights.length) {
+        p.innerHTML = head + '<p><b>Une piste de plus (gratuite).</b> Choisis un combat : la Taupe te glisse une nouvelle piste sur celui-là. Attention : une piste de nuit peut avoir été retouchée par le possédé.</p>' + k.fights.slice(-4).map(pvHtml).join('') + '<div class="picks small"></div>';
+        k.fights.slice(-4).forEach(f => { const b = el('button', 'pick opt', '<b>Combat n° ' + f.n + '</b><small>une piste sur ce combat</small>'); b.onclick = () => { asks.push([0, f.n, -1]); step(); }; p.querySelector('.picks').append(b); });
+        return;
       }
       if (!G.iAmPossessed && flairs > 0) {
         p.innerHTML = head + '<p><b>Le Flair (' + flairs + ' bon' + (flairs > 1 ? 's' : '') + ').</b> Choisis deux autres joueurs : la Taupe te dira si l\'un des deux sent le pain. Elle ne dira pas lequel.</p><div class="picks"></div>';
@@ -1826,16 +1898,16 @@ function veillee(toTribunal = true) {
 }
 
 // ----- Les dépositions -----
-function weigh(f, c) { const inP = f.a === c || f.b === c; if (f.kind === 1) return f.ans === 1 ? (inP ? 2 : -3) : (inP ? -3 : 1.5); if (f.kind === 0) return f.ans === 2 || !inP ? 0 : ((f.ans === 0 ? f.a : f.b) === c ? 1 : -1); return f.a === c && f.ans === 0 ? 1 : 0; }
+function weigh(f, c) { if (f.kind === 3) return f.cl.includes(c) ? -3 : 1; const inP = f.a === c || f.b === c; if (f.kind === 1) return f.ans === 1 ? (inP ? 2 : -3) : (inP ? -3 : 1.5); if (f.kind === 0) return f.ans === 2 || !inP ? 0 : ((f.ans === 0 ? f.a : f.b) === c ? 1 : -1); return f.a === c && f.ans === 0 ? 1 : 0; }
 // ce que le robot « i » pense de « c », avec ses fiches (elles comptent double) et les dépositions des autres
-function clueScore(i, c, depo) { const k = K(); let s = 0; for (const f of k.fiches[i]) s += 2 * weigh(f, c); depo.forEach((f, d) => { if (f && d !== i && d !== c) s += weigh(f, c); }); if (k.register && k.register.clean === c) s -= .5; return s; }
+function clueScore(i, c, depo) { const k = K(); let s = 0; for (const f of k.fiches[i]) s += (f.nightly ? 1 : 2.5) * weigh(f, c); depo.forEach((f, d) => { if (f && d !== i && d !== c) s += weigh(f, c); }); for (const x of k.said) if (x.who !== i && x.who !== c) s += .8 * weigh(x.f, c); return s; }
 function depositions() {
   return new Promise(res => {
     const k = K(), mine = k.fiches[G.me];
     const reveal = my => {
       const depo = G.party.map((q, i) => { if (i === G.me) return my; const o = [0, 1, 2, 3].filter(j => j !== i);
-        if (i === G.traitor) { if (!G.rng.next(4)) return null; const a = o[G.rng.next(3)], b = o.filter(j => j !== a)[G.rng.next(2)]; return { kind: 1, a, b, ans: 1 }; }
-        const best = k.fiches[i].slice().sort((x, y) => (y.kind === 1 ? 100 : y.kind === 2 && y.ans === 0 ? 50 : 0) + y.night - (x.kind === 1 ? 100 : x.kind === 2 && x.ans === 0 ? 50 : 0) - x.night)[0]; return best || null; });
+        if (i === G.traitor) { if (!G.rng.next(4)) return null; const self = [].concat(...k.fights.map(fi => pistesOf(fi, -1, i))); if (self.length && G.rng.next(2)) return drawPiste(self); const a = o[G.rng.next(3)], b = o.filter(j => j !== a)[G.rng.next(2)]; return { kind: 1, a, b, ans: 1 }; }
+        const best = k.fiches[i].slice().sort((x, y) => (y.kind === 1 ? 100 : y.kind === 3 ? 80 : y.kind === 2 && y.ans === 0 ? 50 : 0) + y.night - (x.kind === 1 ? 100 : x.kind === 3 ? 80 : x.kind === 2 && x.ans === 0 ? 50 : 0) - x.night)[0]; return best || null; });
       ov.remove(); res(depo);
     };
     const [ov, p] = overlay('');
@@ -1846,21 +1918,24 @@ function depositions() {
     };
     const forge = () => {
       p.innerHTML = '<h2>Écrire une fiche</h2><p>Quel genre ?</p><div class="picks"></div><button class="ghost" id="back">Retour</button>'; p.querySelector('#back').onclick = home;
-      [['Le Flair', 'Deux autres joueurs, et « l\'un des deux sent le pain » ou « ni l\'un ni l\'autre ».', 1], ['La Pesée', 'Deux joueurs, et lequel a laissé le plus de miettes.', 0]].forEach(o => { const b = el('button', 'pick opt', '<b>' + o[0] + '</b><small>' + o[1] + '</small>'); b.onclick = () => {
-        p.innerHTML = '<h2>' + o[0] + '</h2><p>Sur quels deux joueurs ?</p><div class="picks"></div>';
-        pickTwo(p, o[2] === 0, (a, b2) => { p.innerHTML = '<h2>' + o[0] + '</h2><p>Et que dit-elle ?</p><div class="fiches"></div>'; (o[2] === 1 ? [1, 0] : [0, 1, 2]).forEach(ans => { const f = { kind: o[2], a, b: b2, ans, night: k.night }, bt = el('button', 'fichebtn', ficheHtml(f)); bt.onclick = () => reveal(f); p.querySelector('.fiches').append(bt); }); });
-      }; p.querySelector('.picks').append(b); });
+      const fl = el('button', 'pick opt', '<b>Le Flair</b><small>Deux autres joueurs, et « l\'un des deux sent le pain » ou « ni l\'un ni l\'autre ».</small>');
+      fl.onclick = () => { p.innerHTML = '<h2>Le Flair</h2><p>Sur quels deux joueurs ?</p><div class="picks"></div>'; pickTwo(p, false, (a, b2) => { p.innerHTML = '<h2>Le Flair</h2><p>Et que dit-elle ?</p><div class="fiches"></div>'; [1, 0].forEach(ans => { const f = { kind: 1, a, b: b2, ans, night: k.night }, bt = el('button', 'fichebtn', ficheHtml(f)); bt.onclick = () => reveal(f); p.querySelector('.fiches').append(bt); }); }); };
+      p.querySelector('.picks').append(fl);
+      k.fights.slice(-3).forEach(fi => { const b = el('button', 'pick opt', '<b>Une piste, combat n° ' + fi.n + '</b><small>N\'importe quelle phrase qui colle au procès-verbal.</small>'); b.onclick = () => { p.innerHTML = '<h2>Une piste, combat n° ' + fi.n + '</h2>' + pvHtml(fi) + '<p>Laquelle ?</p><div class="fiches"></div>'; pistesOf(fi, 0, G.me).forEach(x => { x.night = k.night; const bt = el('button', 'fichebtn', ficheHtml(x)); bt.onclick = () => reveal(x); p.querySelector('.fiches').append(bt); }); }; p.querySelector('.picks').append(b); });
     };
     home();
   });
 }
 function depoHtml(depo) { return '<h3>Les fiches retournées</h3><div class="fiches">' + depo.map((f, i) => f ? ficheHtml(f, kName(i)) : '<div class="fiche none"><span class="who">' + kName(i) + '</span><b>Rien à déclarer</b></div>').join('') + '</div>' + (K().register && K().register.ink ? '<p><b>Encre fraîche :</b> une fiche de cette nuit a été retouchée. Et celui qui est possédé a pu écrire la sienne.</p>' : '<p>Trois de ces fiches viennent de la Taupe. Celui qui est possédé a pu écrire la sienne.</p>'); }
-function afterVerdict(exorcised) { const k = K(); k.crumbs = [0, 0, 0, 0]; k.dmg = [0, 0, 0, 0]; k.register = null; if (exorcised) k.fiches = [[], [], [], []]; }
+function afterVerdict(exorcised) { const k = K(); k.dmg = [0, 0, 0, 0]; k.register = null; if (exorcised) { k.fiches = [[], [], [], []]; k.pins = [-1, -1, -1, -1]; k.said = []; } }
 // Raccourci de l'écran-titre : essayer les indices sans jouer les combats. On invente deux combats plausibles, puis on joue tout ce qui précède un tribunal.
 async function cluesShortcut() {
   const k = K(), r = G.rng; $('#stageLabel').textContent = 'Le Carole Hotel';
-  k.dmg = [0, 1, 2, 3].map(() => 40 + r.next(70)); G.stats = { dmg: k.dmg.slice() }; k.gold = k.gold.map(g => g + 20);
-  k.crumbs = [0, 1, 2, 3].map(i => i === G.traitor ? 2 + r.next(3) : r.next(3)); G.party.forEach(q => { q.hp = Math.floor(q.max * .7); });
+  G.party.forEach(q => { q.hp = Math.floor(q.max * .7); }); k.gold = k.gold.map(g => g + 20);
+  // deux combats inventés : le premier a déjà donné sa piste à un robot, le second se joue sous tes yeux
+  for (let n = 0; n < 2; n++) { const d = [0, 1, 2, 3].map(() => 30 + r.next(60)); k.dmg = k.dmg.map((x, i) => x + d[i]); G.stats = { dmg: k.dmg.slice() }; k.fights.push({ n: n + 1, s: [d, [0, 1, 2, 3].map(() => 6 + r.next(9)), [0, 1, 2, 3].map(() => r.next(22))], holder: -1 });
+    if (n === 0) { const h = [0, 1, 2, 3].filter(i => i !== G.me)[r.next(3)], x = drawPiste(pistesOf(k.fights[0], 1, h)); if (x) { x.night = 0; k.fights[0].holder = h; k.fiches[h].push(x); k.said.push({ who: h, f: x }); k.turn = G.me; } } }
+  await enquete();
   await epreuve('garde_manger'); await epreuve('question'); await epreuve('corde'); await epreuve('tronc'); await veillee(); await tribunal(false);
   G.party.forEach(q => { q.hp = q.max; });
 }

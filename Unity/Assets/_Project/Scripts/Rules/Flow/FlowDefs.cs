@@ -39,15 +39,16 @@ namespace Deck.Rules.Flow
         MapErase = 17,    // effacer ses propres tracés (a = 1 : seulement le dernier)
         // ----- les indices (voir ArcanaGame.Clues.cs) -----
         TrialAct = 18,    // épreuve. Deux envoyés (garde_manger, consigne, etabli) : comme la Corde, puis a = le jeton posé (0 ou 1, voir trial.tiles). Tronc : a = pains glissés (0 à trial.maxPick). Corde, étape 0 : a = joueur envoyé ; étape 1 (les deux encordés) : a = 0 tenir, 1 lâcher. Question : a = joueur.
-        VigilAsk = 19,    // veillée : a = 0 la Pesée (gratuite), 1 le Flair (coûte un bon) ; b et c = les deux joueurs
-        VigilTrick = 20,  // veillée, possédé seulement : a = 0 semer, 1 s'essuyer, 2 retoucher ; b = joueur visé (semer, retoucher)
+        VigilAsk = 19,    // veillée : a = 0 une piste de plus (gratuite, b = n° du combat choisi dans reports), 1 le Flair (coûte un bon, b et c = les deux joueurs)
+        VigilTrick = 20,  // veillée, possédé seulement : a = 2 retoucher, b = joueur visé (ses fiches de la nuit mentiront ; 0 et 1 n'existent plus)
         VigilReady = 21,  // veillée : j'ai fini, je dors
         PickRelic = 23,   // événement, étape 2 (coffre) : a = index de la relique voulue, -1 peu importe ; étape 3 (insigne) : a = index de l'insigne, pour le seul joueur désigné
         Spoil = 24,       // événement de confiance, possédé seulement : a = 1 « si on me désigne, je gâche » (coûte 1 Dîme), 0 pour revenir dessus
         UseFiole = 25,    // combat, à son tour : a = emplacement de la fiole, b = cible (id d'unité : un ange pour une fiole à lancer, un héros pour une fiole à boire, -1 sinon). Gratuit, public.
         PassFiole = 26,   // hors combat : je tends ma fiole a au joueur b (public ; refusé s'il n'a plus de place)
         DropFiole = 27,   // hors combat : je jette ma fiole a pour faire de la place
-        Depose = 22       // tribunal, étape 0 : a = -1 rien à déclarer ; a >= 0 : je montre ma fiche n° a ; a = -2 : j'en écris une, pts = { genre, joueur, joueur, réponse }
+        Pin = 28,         // à tout moment : j'épingle un soupçon sur le joueur a, à la vue de tous (-1 : je retire mon épingle). Le plus soupçonné ne reçoit pas de piste.
+        Depose = 22       // tribunal, étape 0 : a = -1 rien à déclarer ; a >= 0 : je montre ma fiche n° a ; a = -2 : j'en écris une, pts = { genre, joueur, joueur, réponse } (une piste : { 3, mesure, forme, n° du combat })
     }
 
     [Serializable]
@@ -181,6 +182,8 @@ namespace Deck.Rules.Flow
         public int deckCount;
         public bool ready;         // a fini ce que la phase lui demande (vote, souvenir, hôtel, bulletin)
         public bool fez;           // porte le Fez (visible de tous, jusqu'à la fin de la partie)
+        public int pin = -1;       // le joueur qu'il soupçonne à voix haute (-1 : personne) ; public
+        public int pinnedBy;       // combien de joueurs le soupçonnent ; public
         public int bons;           // bons gagnés aux épreuves (publics) : une question de plus à la Taupe pendant la Veillée
         public List<RelicV> relics = new List<RelicV>();   // reliques portées (publiques : tout le monde voit qui porte quoi)
         public List<FioleV> fioles = new List<FioleV>();   // fioles en poche (publiques), trois au plus ; hors combat c'est cette liste qui fait foi
@@ -475,6 +478,34 @@ namespace Deck.Rules.Flow
         public int answer;
         public string title = "";
         public string text = "";
+        public List<int> cleared = new List<int>();   // les joueurs que cette fiche écarte, si on la croit (piste, Flair)
+        public bool nightly;              // demandée la nuit : le possédé a pu la retoucher. Une piste d'après combat (nightly faux) dit toujours vrai.
+    }
+
+    /// Une ligne du tableau d'enquête : ce que la table dit d'un joueur (épingles) et ce que mon carnet en dit.
+    [Serializable]
+    public sealed class BoardRowV
+    {
+        public int player;
+        public int cleared;               // combien de MES fiches l'écartent (privé)
+        public int pin = -1;              // qui il soupçonne (public)
+        public int pinnedBy;              // combien le soupçonnent (public)
+    }
+
+    [Serializable]
+    public sealed class FightRowV
+    {
+        public int player;
+        public int damage, help, hpLost, cards, energyLeft;
+    }
+
+    /// Le procès-verbal d'un combat gagné : public. C'est contre lui qu'on vérifie une piste répétée à voix haute.
+    [Serializable]
+    public sealed class FightReportV
+    {
+        public int number;
+        public int holder = -1;           // à qui la Taupe a glissé la piste de ce combat (-1 : elle n'a rien trouvé)
+        public List<FightRowV> rows = new List<FightRowV>();
     }
 
     [Serializable]
@@ -538,7 +569,7 @@ namespace Deck.Rules.Flow
     public sealed class VigilV
     {
         public bool ready;
-        public int peseesLeft;            // questions gratuites qu'il me reste cette nuit
+        public int peseesLeft;            // pistes gratuites qu'il me reste à demander cette nuit (0 s'il n'y a encore eu aucun combat)
         public int flairsLeft;            // bons qu'il me reste
         public bool flairSelf;            // à trois joueurs, le Flair peut me compter dans la paire
         public List<AskV> asks = new List<AskV>();
@@ -610,6 +641,8 @@ namespace Deck.Rules.Flow
         public int night;                 // numéro de la dernière Veillée
         public List<FicheV> fiches = new List<FicheV>();   // mon carnet : les fiches que la Taupe m'a glissées (à moi seul)
         public RegisterV register = new RegisterV();
+        public List<BoardRowV> board = new List<BoardRowV>();          // le tableau d'enquête, une ligne par joueur
+        public List<FightReportV> reports = new List<FightReportV>();  // les procès-verbaux des derniers combats (publics)
         public TrialV trial = new TrialV();
         public VigilV vigil = new VigilV();
     }
