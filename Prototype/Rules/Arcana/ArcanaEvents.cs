@@ -208,11 +208,16 @@ namespace Deck.Rules.Arcana
                 if (tally[i] < ev.NamingThreshold) continue;
                 o.Named.Add(i);
                 Party[i].Deck.Add(new CardInst { Def = Catalog.Cards["stigmate"] });
+                // Rien de public ne dit si le dénoncé était possédé : seule la bourse secrète bouge, et lui seul le sait.
                 bool was = i == Possessed;
-                DimeGauge = Math.Max(0, DimeGauge + (was ? -1 : 1));
                 if (was) Dime = Math.Max(0, Dime - 1); else if (Possessed >= 0) Dime++;
                 o.Lines.Add(Party[i].Name + " a été dénoncé " + tally[i] + " fois : une Malédiction (Stigmate) entre dans son deck.");
-                o.Lines.Add(was ? "C'était bien le possédé : la Dîme baisse de 1." : "C'était un innocent : la Dîme monte de 1.");
+                o.Lines.Add("Le guichet a transmis. Si c'était le possédé, sa bourse perd 1 Dîme ; si c'était un innocent, elle en gagne 1. Le guichet ne dit pas lequel.");
+                if (Possessed >= 0)
+                {
+                    o.WhisperTo = Possessed;
+                    o.Whisper = (o.Whisper == null ? "" : o.Whisper + " ") + (was ? "C'est toi qu'ils ont dénoncé : ta bourse perd 1 Dîme." : "Ils ont dénoncé un innocent : ta bourse gagne 1 Dîme.");
+                }
             }
             if (o.Named.Count == 0) o.Lines.Add("Personne n'a été dénoncé deux fois. Il ne se passe rien, le guichet ferme.");
             return o;

@@ -202,7 +202,10 @@ namespace Deck.Rules.Tests
             ArcanaRun run = Run(2, 1);
             EventOutcome o = run.ResolveNaming(ev, new Dictionary<int, int> { { 0, 1 }, { 2, 1 }, { 3, -1 }, { 1, 0 } });
             Assert.Contains(o.Lines, l => l.Contains("dénoncé 2 fois"));
-            Assert.Contains(o.Lines, l => l.Contains("C'était bien le possédé : la Dîme baisse de 1."));
+            // Rien de public ne dit si on a visé juste : seule la bourse secrète bouge, et le possédé seul le lit.
+            Assert.DoesNotContain(o.Lines, l => l.Contains("C'était"));
+            Assert.Equal(1, o.WhisperTo);
+            Assert.Contains("perd 1 Dîme", o.Whisper);
         }
     }
 }
