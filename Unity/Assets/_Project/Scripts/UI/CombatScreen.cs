@@ -973,7 +973,21 @@ namespace Deck.UI
                 if (_cards.TryGetValue(cv.instanceId, out CardW c))
                 {
                     if (c.state == 2) { _pendingPlay.Remove(cv.instanceId); c.state = 0; _leaving.Remove(c); } // refusée par l'hôte : elle revient
-                    if (CardChanged(c.data, cv) || c.shadow != ShadowOf(cv)) { Vector2 p = c.pos; float r = c.rot, s = c.scale; DestroyNow(c.root.gameObject); c = NewCard(cv); c.pos = p; c.rot = r; c.scale = s; _cards[cv.instanceId] = c; }
+                    if (CardChanged(c.data, cv) || c.shadow != ShadowOf(cv))
+                    {
+                        // Son texte ou son coût a changé (un allié vient de jouer) : on la refait à la même place. La souris qui la survolait,
+                        // la tenait ou visait avec elle suit la nouvelle (avant, la carte survolée retombait et ne se relevait plus).
+                        CardW old = c;
+                        Vector2 p = c.pos; float r = c.rot, s = c.scale;
+                        DestroyNow(c.root.gameObject);
+                        c = NewCard(cv); c.pos = p; c.rot = r; c.scale = s; c.state = old.state; c.t0 = old.t0; c.from = old.from; c.fromRot = old.fromRot; c.fromScale = old.fromScale;
+                        _cards[cv.instanceId] = c;
+                        if (_hover == old) _hover = c;
+                        if (_press == old) _press = c;
+                        if (_drag == old) _drag = c;
+                        if (_aimCard == old) _aimCard = c;
+                        if (_pickCard == old) _pickCard = c;
+                    }
                     c.data = cv;
                 }
                 else
