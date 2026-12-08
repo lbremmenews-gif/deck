@@ -433,6 +433,10 @@ namespace Deck.UI
                 case F.FlowPhase.Trial:
                     sb.Append(f.trial.id).Append('|').Append(f.trial.stage).Append('|').Append(f.trial.myPick).Append('|').Append(f.trial.votedCount).Append('|').Append(string.Join(",", f.trial.roped)).Append('|').Append(string.Join(",", f.trial.tiles));
                     break;
+                case F.FlowPhase.Bag:
+                    sb.Append(f.bag.mine).Append('|').Append(string.Join(",", f.bag.offers.Select(o => o.id + ":" + o.cards.Count))).Append('|');
+                    foreach (F.SeatV bs in f.seats) sb.Append(bs.ready ? '1' : '0');
+                    break;
                 case F.FlowPhase.Council:
                     F.CouncilV cz = f.council;
                     sb.Append(cz.number).Append('|').Append(cz.stage).Append('|').Append(cz.myVote).Append('|').Append(cz.votedCount).Append('|').Append(cz.atoutIndex).Append('|')
@@ -475,6 +479,7 @@ namespace Deck.UI
                 case F.FlowPhase.Trial: DrawTrialV2(v, f); return;
                 case F.FlowPhase.Vigil: DrawVigilV2(v, f); return;
                 case F.FlowPhase.Council: DrawCouncilV2(v, f); return;
+                case F.FlowPhase.Bag: DrawBagV2(v, f); return;
             }
         }
 

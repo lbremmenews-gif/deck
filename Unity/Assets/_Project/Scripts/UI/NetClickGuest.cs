@@ -320,6 +320,14 @@ namespace Deck.UI
                         label = "souvenir choisi"; clicked = true;
                         break;
                     }
+                case FK.Bag:
+                    {
+                        Vector2 p = Screen.DebugTargetStage("bag:" + fi.a);
+                        if (p.x < -900f) break;
+                        yield return ClickStage(p);
+                        label = "bagage choisi"; clicked = true;
+                        break;
+                    }
                 case FK.VoteEvent:
                     {
                         Vector2 p = Screen.DebugTargetStage("event:" + fi.a);

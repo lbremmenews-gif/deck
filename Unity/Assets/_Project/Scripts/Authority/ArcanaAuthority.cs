@@ -26,7 +26,7 @@ namespace Deck.Authority
         /// Le Conseil d'après gardien (phase 9, FlowView.council) : à passer à true quand son écran existe dans le jeu. Tant que c'est false, les parties sautent le Conseil.
         public static bool CouncilScreens = true;
         /// Le Bagage (phase 10, FlowView.bag) : le choix d'un bonus de départ avant le premier chemin. Tant que c'est false, chaque siège reçoit d'office le bagage que prendrait un robot.
-        public static bool BagScreens = false; // l'écran du Bagage n'existe pas encore dans le jeu : les bagages sont pris d'office (AutoBags)
+        public static bool BagScreens = true; // l'écran du Bagage : UI/CombatScreen.Bag.cs (mettre false pour que les bagages soient pris d'office, AutoBags)
 
         private readonly ArcanaGame _game;
         private readonly List<int> _players = new List<int>();

@@ -276,6 +276,7 @@ namespace Deck.UI
                         return !f.combat.announcing && !v.endedTurn && !v.downed;
                     case FlowPhase.Map: return f.map.myVote < 0;
                     case FlowPhase.Reward: return !f.reward.done;
+                    case FlowPhase.Bag: return f.bag.mine < 0;
                     case FlowPhase.Event: return f.evt.stage == 1 ? f.evt.judge == v.playerId : f.evt.myVote == -2;
                     case FlowPhase.Hotel: return !f.hotel.ready;
                     case FlowPhase.Tribunal: return f.tribunal.myVote == -2;
