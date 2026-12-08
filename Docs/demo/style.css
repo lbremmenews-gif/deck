@@ -193,3 +193,12 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .hero.jailed{outline:4px solid #1c1a17;outline-offset:2px;filter:grayscale(.7) brightness(.8)}
 .hero.jailed::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 14px,rgba(28,26,23,.75) 14px 18px)}
 .hero.jailed .st{position:relative;z-index:2;background:#1c1a17;color:#f4ecd8;padding:2px 4px;font-weight:700}
+
+/* Le Bagage, le Troc, les cartes OVNI */
+.pick.bag{flex:1 1 240px;text-align:left} .pick.bag b{text-align:center} .pick.bag .rar,.pick.opt .rar{display:block;text-align:center;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin-bottom:4px}
+.pack{list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:2px dashed var(--ink);font-size:13.5px;line-height:1.35} .pack li{margin:0 0 6px} .pack b{display:inline;font-family:inherit;font-size:14px}
+.rar .mine{font-style:normal;background:var(--baton);color:#fff;padding:1px 6px;border-radius:9px;font-size:11px;margin-left:4px;white-space:nowrap}
+.picks.small div.cardpick{flex:0 1 150px;text-align:center} div.cardpick:hover{transform:none}
+.abduct{display:flex;gap:14px;align-items:center;border:2.5px solid var(--ink);background:#dfeee0;padding:8px 12px;margin:10px 0} .abduct canvas{width:120px;height:120px;flex:none} .abduct p{margin:0}
+.probe{position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:60;max-width:min(640px,90vw);background:#dfeee0;border:3px solid var(--ink);box-shadow:5px 6px 0 rgba(21,18,15,.9);padding:10px 16px;text-align:center;pointer-events:none}
+.probe b{display:block;font-family:var(--display);font-size:19px;margin-bottom:4px} .probe span{font-size:15px}

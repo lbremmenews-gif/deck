@@ -262,7 +262,7 @@ namespace Deck.Rules.Arcana
                     Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
                     DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count,
                     Shadow = h.Shadow, ShadowPlays = h.ShadowPlays, Relics = h.Relics.Select(r => r.Id).ToList(), Fioles = h.Fioles.Select(f => f.Id).ToList(), GuardedBy = h.GuardedBy,
-                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, ShownCover = h.ShownCover, Shown = IsShown(h), Jailed = h.Jailed, JailBreak = h.JailBreak, RobotLimb = h.RobotLimb,
+                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, ShownCover = h.ShownCover, Shown = IsShown(h), Jailed = h.Jailed, JailBreak = h.JailBreak, RobotLimb = h.RobotLimb, KeptArmor = h.KeptArmor, KeptArmorBy = h.KeptArmorBy,
                     Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
                 };
                 if (h.Id == player)
@@ -369,6 +369,9 @@ namespace Deck.Rules.Arcana
         public int Jailed; public int JailBreak;
         /// « L'Enlèvement » : le membre robot du héros (-1 aucun ; 0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite). Public.
         public int RobotLimb = -1;
+        /// L'Armure tombe à zéro au début de chaque tour. Si une carte en fait garder (Cuir Épais, Carapace Éternelle) : combien a été gardé ce tour, et grâce à quoi.
+        /// À écrire à côté de l'Armure, pour que la table ne croie pas à une erreur.
+        public int KeptArmor; public string KeptArmorBy;
         public int Forge; public int Flame; public int CandleSlots; public List<int> Candles = new List<int>(); public List<int> CandleCharges = new List<int>();
         public List<CardView> Hand;
     }

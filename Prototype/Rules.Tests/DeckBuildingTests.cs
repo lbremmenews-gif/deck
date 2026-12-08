@@ -346,6 +346,36 @@ namespace Deck.Rules.Tests
             Assert.Equal(mine + 2, k.Hero(0).Hand.Count);
         }
 
+        // ---------- L'Armure tombe à chaque tour, et ce qui reste est expliqué ----------
+
+        [Fact]
+        public void L_Armure_tombe_a_zero_au_debut_du_tour_et_une_Armure_gardee_dit_pourquoi()
+        {
+            ArcanaCombat k = Fight("rongeur");
+            foreach (HeroUnit h in k.Heroes) { h.Hp = h.MaxHp = 400; }
+            k.Foes[0].Hp = k.Foes[0].MaxHp = 5000;
+            HeroUnit toad = k.Hero(0);
+            toad.Powers[PassiveKind.KeepArmorHalf] = 1;
+            foreach (HeroUnit h in k.Heroes) k.GainArmor(h, 100, false);
+            int round = k.Round;
+            for (int i = 0; i < 4; i++) k.EndTurn(i);
+            Assert.Equal(round + 1, k.Round);
+            // Sans carte qui la garde : plus rien. Avec Cuir Épais : la moitié de ce qu'il restait, et la table lit pourquoi.
+            for (int i = 1; i < 4; i++) { Assert.Equal(0, k.Hero(i).Armor); Assert.Equal(0, k.ViewFor(0).Heroes[i].KeptArmor); }
+            Assert.True(toad.Armor > 0);
+            HeroView v = k.ViewFor(1).Heroes[0];
+            Assert.Equal(toad.Armor, v.KeptArmor);
+            Assert.Equal("Cuir Épais", v.KeptArmorBy);
+            ArcanaEvent kept = k.Log.Last(e => e.Kind == AEvent.ArmorKept);
+            Assert.Equal(0, kept.Target);
+            Assert.Contains("Cuir Épais", kept.Text);
+            Assert.Equal(4, k.Log.Count(e => e.Kind == AEvent.ArmorLost && e.Amount > 0));
+            // Au tour suivant, sans rien regagner : encore la moitié, jamais plus.
+            int before = toad.Armor;
+            for (int i = 0; i < 4; i++) k.EndTurn(i);
+            Assert.True(toad.Armor <= before / 2);
+        }
+
         [Fact]
         public void Le_Membre_Neuf_donne_de_l_energie_et_un_Membre_fantome()
         {

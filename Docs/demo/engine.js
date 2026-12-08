@@ -3,7 +3,7 @@ const B = DATA.balance, SUIT_NAME = ['Entaille', 'Brûlure', 'Aveu', 'Gage'], FO
 const VOICES = { Murmure: { name: 'Murmure', text: 'Un ennemi gagne ' + B.murmureArmor + ' Armure.', foe: true }, FauxPas: { name: 'Faux Pas', text: 'Un ennemi gagne ' + B.fauxPasForce + ' Force.', foe: true }, Dissonance: { name: 'Parjure', text: 'Une Marque d\'un ennemi s\'efface : il faudra le marquer à nouveau.', foe: true }, Grippe: { name: 'Engourdissement', text: 'Un héros a 1 énergie de moins au prochain tour.', foe: false }, Malefice: { name: 'Stigmate', text: 'Un Stigmate sur la pioche d\'un héros.', foe: false } };
 class Rng { constructor(s) { this.s = (s >>> 0) || 1; } next(n) { if (n <= 1) return 0; let t = this.s += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return Math.floor(((t ^ t >>> 14) >>> 0) / 4294967296 * n); } }
 const mk = (id, up) => ({ def: DATA.cards[id], up: !!up, kept: 0, bonus: 0, token: false, free: false, eph: false, perm: 0 });
-const UPG = { Damage: 1, Armor: 1, Mark: 1, Heal: 1, TempForce: 1, Sap: 1, Force: 1, Thorns: 1, Drain: 1, Forge: 1, Flame: 1, Feed: 1 };
+const UPG = { Damage: 1, Armor: 1, Mark: 1, Heal: 1, TempForce: 1, Sap: 1, Force: 1, Thorns: 1, Drain: 1, Forge: 1, Flame: 1, Feed: 1, Pierce: 1 };
 const RANK = { Commune: 1, PeuCommune: 2, Rare: 3, Legendaire: 4, Mythique: 5, Interdit: 5 }, TIERS = ['Commune', 'PeuCommune', 'Rare', 'Legendaire', 'Mythique'];
 const canCopy = c => !!c && c.def.kind !== 'Malediction' && !c.eph && !c.def.fx.some(e => e.op === 'CopyPick' || e.op === 'CopyHand' || e.op === 'CopyAllyLast');
 const RARITY_NAME = { Depart: 'Geste', Commune: 'Commune', PeuCommune: 'Peu commune', Rare: 'Rare', Legendaire: 'Légendaire', Mythique: 'Mythique', Interdit: 'Interdit', Jeton: 'Jeton' };
@@ -11,7 +11,7 @@ const CANDLE = ['rouge', 'blanc', 'noir'];
 
 class Combat {
   constructor(seed) { this.rng = new Rng(seed); this.heroes = []; this.foes = []; this.log = []; this.round = 0; this.over = false; this.won = false; this.exAny = 0; this.ga = 0; this.louche = []; this.boss = null; this.hpBonus = 0; this.forceBonus = 0; this.guardArmor = 0; this.extraFoes = []; this.hpLost = 0; this.downed = new Set(); this.elite = false; this.ease = 0; this.bell = -1; this.dime = 0; this.voiceShield = -1; this.playedRound = []; this.turnDraw = false; this.zeroPlay = false; this.encHp = 100; this.encDmg = 100; this.wagerHp = 0; this.wagerDmg = 0; this.cardsRound = 0; this.fedFoe = -1; this.fedRound = -1; this.fiole = false; this.fiolesUsed = []; this.loucheFiole = []; }
-  addHero(l) { const cls = DATA.classes[l.cls]; const h = { id: this.heroes.length, hero: true, name: cls.name, cls, maxHp: l.max || cls.hp, hp: l.hp > 0 ? Math.min(l.hp, l.max || cls.hp) : (l.max || cls.hp), armor: 0, possessed: !!l.possessed, voices: l.possessed ? B.voiceCharges + (l.voiceDelta || 0) : 0, deck: l.deck, draw: [], hand: [], discard: [], exhausted: [], powers: {}, aveuUsed: new Set(), forge: 0, echo: 0, created: 0, candles: [], flame: 0, energy: 0, energyNext: 0, drawNext: 0, force: 0, tempForce: 0, thorns: 0, tempThorns: 0, burnOnHit: 0, taunt: false, sealed: false, heldBy: -1, cut: [], retainAll: false, ended: false, firstDone: false, exTurn: false, attacked: false, played: 0, attacks: 0, guardedBy: -1, shadow: false, shadowPlays: 0, formSwitched: false, familiar: null, heldUp: 0, jailed: 0, jailBreak: 0, relics: (l.relics || []).map(id => DATA.relics[id]).filter(Boolean), fioles: (l.fioles || []).map(id => DATA.fioles[id]).filter(Boolean) }; this.heroes.push(h); return h; }
+  addHero(l) { const cls = DATA.classes[l.cls]; const h = { id: this.heroes.length, hero: true, name: cls.name, cls, maxHp: l.max || cls.hp, hp: l.hp > 0 ? Math.min(l.hp, l.max || cls.hp) : (l.max || cls.hp), armor: 0, possessed: !!l.possessed, robot: l.robot == null ? -1 : l.robot, voices: l.possessed ? B.voiceCharges + (l.voiceDelta || 0) : 0, deck: l.deck, draw: [], hand: [], discard: [], exhausted: [], powers: {}, aveuUsed: new Set(), forge: 0, echo: 0, created: 0, candles: [], flame: 0, energy: 0, energyNext: 0, drawNext: 0, force: 0, tempForce: 0, thorns: 0, tempThorns: 0, burnOnHit: 0, taunt: false, sealed: false, heldBy: -1, cut: [], retainAll: false, ended: false, firstDone: false, exTurn: false, attacked: false, played: 0, attacks: 0, guardedBy: -1, shadow: false, shadowPlays: 0, formSwitched: false, familiar: null, heldUp: 0, jailed: 0, jailBreak: 0, relics: (l.relics || []).map(id => DATA.relics[id]).filter(Boolean), fioles: (l.fioles || []).map(id => DATA.fioles[id]).filter(Boolean) }; this.heroes.push(h); return h; }
   start(encId) {
     const enc = DATA.encounters[encId]; this.elite = !!(enc.elite || enc.boss); this.tier = enc.boss ? 2 : enc.elite ? 1 : 0; this.encHp = enc.hpPct || 100; this.encDmg = enc.dmgPct || 100;
     for (const id of enc.foes.concat(this.extraFoes)) this.addFoe(id);
@@ -32,7 +32,7 @@ class Combat {
   prepareHeroes() { for (const h of this.heroes) { for (const c of h.deck) { c.kept = 0; c.bonus = 0; } h.draw = h.deck.slice(); this.shuffle(h.draw); this.relicsPrepare(h); } }
   // ----- le combat final : Melchisédech est tenu par le possédé (ArcanaFinal.cs) -----
   startFinal(bl) {
-    const F = DATA.final, n = Math.max(1, Math.min(4, this.heroes.length)); this.elite = true; this.encHp = 100; this.encDmg = 100;
+    const F = DATA.final, n = Math.max(1, Math.min(4, this.heroes.length)); this.elite = true; this.encHp = 100; this.encDmg = (DATA.bag && DATA.bag.finalShortDmg) || 100;
     const hp = Math.max(1, Math.floor(Math.floor(Math.floor(F.hp * F.hpByHeroes[n] / 100) * bl.hpPct / 100) * B.foeHp / 100));
     const unit = this.addFoe('diable', hp); unit.force += bl.force; for (const id of bl.escort) this.addFoe(id);
     this.boss = { unit, draw: DATA.bossDeck.concat(bl.extraCards).map(id => DATA.bossCards[id]), hand: [], discard: [], exhausted: [], committed: [], energy: 0, energyMax: F.energy, handSize: F.hand + bl.extraDraw, hiddenLeft: 0, firstTurnEnergy: bl.firstTurnEnergy, shields: bl.shields, announcing: false, throne: false };
@@ -84,7 +84,8 @@ class Combat {
     this.setIntents();
     for (const h of this.heroes) {
       h.ended = h.hp <= 0; if (h.hp <= 0) continue;
-      if (this.power(h, 'KeepArmor')) { } else if (this.power(h, 'KeepArmorHalf')) h.armor = Math.floor(h.armor / 2); else h.armor = 0;
+      { const keeper = this.power(h, 'KeepArmor') ? 'KeepArmor' : this.power(h, 'KeepArmorHalf') ? 'KeepArmorHalf' : null; if (keeper === 'KeepArmorHalf') h.armor = Math.floor(h.armor / 2); else if (!keeper) h.armor = 0;
+        h.keptArmor = h.armor; h.keptBy = null; if (h.armor > 0) { const cd = h.deck.find(c => c.def.passive === keeper), rl = (h.relics || []).find(r => r.fx.some(e => e.passive === keeper)); h.keptBy = cd ? cd.def.name : rl ? rl.name : h.cls.innateName; this.emit('ArmorKept', { target: h.id, amount: h.armor, vfx: 'armure_gardee', text: h.name + ' garde ' + h.armor + ' Armure (' + h.keptBy + (keeper === 'KeepArmorHalf' ? ' : la moitié reste' : ' : tout reste') + ').' }); } }
       const keptE = this.power(h, 'KeepEnergy') && this.round > 1 ? h.energy : 0; h.energy = Math.max(0, B.energy + h.energyNext + keptE); if (this.power(h, 'LowHpEnergy') && h.hp * 2 <= h.maxHp) h.energy += this.power(h, 'LowHpEnergy'); h.energyNext = 0; h.echo = 0; h.created = 0; h.tempForce = 0; h.tempThorns = 0; h.burnOnHit = 0; h.taunt = false; h.guardedBy = -1; h.formSwitched = false; h.sealed = false; h.heldBy = -1; h.retainAll = false; h.firstDone = false; h.exTurn = false; h.attacked = false; h.played = 0; h.attacks = 0; h.aveuUsed.clear();
       for (const c of h.hand) c.kept++;
       this.turnDraw = true; this.drawCards(h, Math.max(0, B.handSize + h.drawNext)); this.turnDraw = false; h.drawNext = 0;
@@ -241,6 +242,10 @@ class Combat {
       case 'HoldHand': if (th && th !== h) { th.heldBy = h.id; say('Buffed', h.name + ' tient la main de ' + th.name + ' : ce tour, il ne peut pas tomber.', { target: th.id, vfx: 'moufle' }); } break;
       case 'Bell': this.bell = this.round; say('Cursed', 'La cloche sonne : jusqu\'au prochain tour, chaque attaque ennemie frappe tous les héros.', { vfx: 'cloche' }); break;
       case 'HalveHp': if (tf && tf.hp > 0) { const cut = Math.max(1, Math.floor(tf.hp * (tf.def.unstoppable ? Math.floor(fx.n / 2) : fx.n) / 100)); this.loseHpFoe(tf, cut, 'neuf_heures', tf.name + ' est coupé : ' + cut + ' PV.'); } break;
+      case 'Pierce': for (const f of this.foesFor(fx.sel, tf).slice()) this.loseHpFoe(f, n, 'rayon_laser', f.name + ' perd ' + n + ' PV : le rayon passe à travers son Armure.'); break;
+      case 'Lift': if (tf && tf.hp > 0) { if (tf.def.unstoppable) { tf.weak += fx.n; say('Ovni', tf.name + ' est trop lourd pour le rayon : il est Affaibli (' + tf.weak + ').', { target: tf.id, vfx: 'rayon_tracteur', amount: 0 }); } else { tf.stunned = true; say('Ovni', tf.name + ' est soulevé du sol : il perd son prochain coup.', { target: tf.id, vfx: 'rayon_tracteur', amount: 1 }); } } break;
+      case 'Probe': if (th) { const seen = th.hand.map(q => q.def.name + (q.up ? '+' : '')); say('Ovni', 'La Sonde montre la main de ' + th.name + ' : ' + (seen.length ? seen.join(', ') : 'rien') + '.', { target: th.id, vfx: 'sonde', seen }); } break;
+      case 'Signal': if (tf && tf.hp > 0) { for (const s of this.standingSuits()) tf.tagged[s] = true; say('Ovni', 'Le Signal : ' + tf.name + ' porte la Marque de toute la table.', { target: tf.id, vfx: 'signal' }); this.checkArcane(tf); } break;
       case 'CutCard': { const pool = h.deck.filter(q => q !== c && !h.cut.includes(q)); if (!pool.length) break; const lost = pool[this.rng.next(pool.length)]; h.cut.push(lost); for (const pile of ['draw', 'hand', 'discard', 'exhausted']) { const i = h[pile].indexOf(lost); if (i >= 0) h[pile].splice(i, 1); } say('Cursed', lost.def.name + ' est coupée du deck de ' + h.name + ' : elle ne reviendra pas de la partie.', { target: h.id, vfx: 'coupe' }); break; }
       case 'Revive': if (th && th.hp <= 0) { th.hp = Math.max(1, Math.floor(th.maxHp * fx.n / 100)); th.ended = true; say('Revived', th.name + ' se relève.', { target: th.id, vfx: 'resurrection' }); } else if (th) this.heal(th, Math.max(1, Math.floor(th.maxHp * fx.n / 200))); break;
     }
@@ -518,6 +523,10 @@ const Bot = {
         case 'Bell': s -= (tr ? -1 : 1) * k.aliveH().reduce((a, o) => a + Math.max(0, k.aliveF().filter(f => !f.stunned && f.intent && f.intent.op === 'Attack').reduce((p, f) => p + k.intentDamage(f) * f.intent.hits, 0) - o.armor), 0) * .5; break;
         case 'HalveHp': if (tf) s += Math.floor(tf.hp * (tf.def.unstoppable ? Math.floor(fx.n / 2) : fx.n) / 100) * (tf.hp > 60 ? 1 : .3); break;
         case 'CutCard': s -= 5; break;
+        case 'Pierce': s += k.aliveF().reduce((a, f) => a + Math.min(f.hp, n) + (f.hp <= n ? 6 : 0), 0); break;
+        case 'Lift': if (tf && !tf.stunned && k.intentDamage(tf)) s += k.intentDamage(tf) * tf.intent.hits * (tf.def.unstoppable ? .4 : 1.2) * (tr ? .2 : 1); else s -= 4; break;
+        case 'Probe': s += 1; break;
+        case 'Signal': if (tf && k.standingSuits().length >= 2 && k.assaultMissing(tf).length >= 2) s += (Math.floor(tf.maxHp * (tf.def.unstoppable ? B.assaultBossPercent : B.assaultPercent) / 100) + 14) * (tr ? .2 : 1); else s -= 6; break;
         case 'Forge': s += n * (k.round <= 3 ? 2.4 : 1.4) + (h.forge === 0 ? 4 : 0); break;
         case 'Summon': s += Bot.summonValue(k, h, fx.card); break;
         case 'Bite': if (!h.familiar) s += fx.card ? Bot.summonValue(k, h, fx.card) : -6; else s += Math.max(1, fx.n) * (k.biteOf(h.familiar) + h.familiar.def.burn * 1.5) * (h.familiar.def.all ? k.aliveF().length : 1); break;
@@ -613,15 +622,51 @@ const Bot = {
 const PITY = {};
 function rarityOdds(key, tier) { const odds = (tier >= 2 ? B.rarityBoss : tier === 1 ? B.rarityElite : B.rarityNormal).slice(), shift = Math.min(odds[0], (PITY[key] || 0) * B.rarityPity); odds[0] -= shift; odds[2] += shift; return odds; }
 // Trois souvenirs de la classe. Plus c'est rare, plus c'est dur à obtenir ; tier : 0 combat ordinaire, 1 élite, 2 boss.
-function rollOffers(cls, rng, tier = 0, key = cls, extra = 0) {
+function rollOffers(cls, rng, tier = 0, key = cls, extra = 0, style = null) {
   const loot = DATA.classes[cls].loot.map(id => DATA.cards[id]), clean = loot.filter(d => !d.louche), louche = loot.filter(d => d.louche), out = [], odds = rarityOdds(key, tier), total = odds.reduce((a, b) => a + b, 0); let g = 0;
-  while (out.length < B.rewardOffers + extra && g++ < 200) { let r = rng.next(total), i = 0; while (i < odds.length - 1 && r >= odds[i]) { r -= odds[i]; i++; } const pool = clean.filter(d => d.rarity === TIERS[i] && !out.includes(d)); if (pool.length) out.push(pool[rng.next(pool.length)]); }
+  while (out.length < B.rewardOffers + extra && g++ < 200) { let r = rng.next(total), i = 0; while (i < odds.length - 1 && r >= odds[i]) { r -= odds[i]; i++; } let pool = clean.filter(d => d.rarity === TIERS[i] && !out.includes(d)); if (style && out.length < DATA.bag.styleOffers) { let mine = pool.filter(d => d.arch === style); if (!mine.length && g > 20) mine = clean.filter(d => d.arch === style && !out.includes(d) && Math.abs(RANK[d.rarity] - RANK[TIERS[i]]) <= 1); if (!mine.length && g <= 60) continue; if (mine.length) pool = mine; } if (pool.length) out.push(pool[rng.next(pool.length)]); }
   PITY[key] = out.some(d => RANK[d.rarity] >= 3) ? 0 : (PITY[key] || 0) + 1;
-  if (louche.length && out.length && rng.next(100) < B.loucheOfferPercent) { let low = 0; out.forEach((d, i) => { if (RANK[d.rarity] < RANK[out[low].rarity]) low = i; }); out[low] = louche[rng.next(louche.length)]; }
+  if (louche.length && out.length && rng.next(100) < B.loucheOfferPercent) { const keep = style ? Math.min(DATA.bag.styleOffers, out.length - 1) : 0; let low = keep; out.forEach((d, i) => { if (i >= keep && RANK[d.rarity] < RANK[out[low].rarity]) low = i; }); out[low] = louche[rng.next(louche.length)]; }
   return out;
 }
 
 // ---------- la Dîme, la boutique secrète du possédé, ce que Melchisédech emporte au combat final (ArcanaRun.cs) ----------
+const Bag = {
+  // Les trois bagages proposés à un joueur : deux styles de sa classe et une surprise.
+  offers(party, i, rng) {
+    const p = party[i]; if (p.bagOffers) return p.bagOffers; const cls = DATA.classes[p.cls], out = [], K = DATA.bag;
+    const styles = Object.values(DATA.styles).filter(s => s.cls === p.cls && s.pack.length).map(s => [rng.next(1000), s]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    for (const s of styles.slice(0, Math.max(1, K.choices - 1))) { const names = {}; s.pack.forEach(id => { names[id] = (names[id] || 0) + 1; }); out.push({ id: 'style_' + s.id, kind: 'Style', name: s.name, style: s.id, remove: s.pack.length, cards: s.pack.slice(), text: s.text + ' Tu reçois ' + Object.keys(names).map(id => (names[id] > 1 ? names[id] + ' ' : '') + DATA.cards[id].name).join(', ') + ', à la place de ' + s.pack.length + ' cartes de base.' }); }
+    const kinds = ['Rare', 'Leger', 'Relique', 'Rode'];
+    while (out.length < K.choices && kinds.length) {
+      const k = kinds.splice(rng.next(kinds.length), 1)[0];
+      if (k === 'Rare') { const pool = cls.loot.map(id => DATA.cards[id]).filter(d => d.rarity === 'Rare' && !d.louche && DATA.styles[d.arch]); if (!pool.length) continue; const d = pool[rng.next(pool.length)]; out.push({ id: 'chance', kind: k, name: 'Le Coup de Chance', style: d.arch, remove: 1, cards: [d.id], text: 'Un souvenir rare, tout de suite : ' + d.name + ' (' + DATA.styles[d.arch].name + '), à la place d\'une carte de base.' }); }
+      else if (k === 'Leger') out.push({ id: 'leger', kind: k, name: 'Voyager Léger', remove: K.remove, cards: [], text: 'Retire ' + K.remove + ' cartes de base de ton jeu : tu repioches plus vite tes meilleures cartes.' });
+      else if (k === 'Relique') { const pool = Object.values(DATA.relics).filter(r => !r.insigne && !r.louche && Run.relicOk(r) && (r.cls === '' || r.cls === p.cls) && !party.some(q => q.relics.includes(r.id) || (q.bagOffers || []).some(o => o.relic === r.id))); if (!pool.length) continue; const r = pool[rng.next(pool.length)]; out.push({ id: 'trouvaille', kind: k, name: 'La Trouvaille', relic: r.id, remove: 0, cards: [], text: 'Une relique, pour toute la partie : ' + r.name + '. ' + r.text }); }
+      else out.push({ id: 'rode', kind: k, name: 'Bien Rodé', upgrades: K.upgrades, remove: 0, cards: [], text: K.upgrades + ' cartes de ton jeu de départ sont améliorées.' });
+    }
+    p.bagOffers = out; return out;
+  },
+  // La carte de base à remplacer : celle qu'on a le plus en double (une Attaque à égalité). -1 : plus de doublon.
+  basicIndex(p, notUp) { const n = {}; p.deck.forEach(c => { if (c.def.rarity === 'Depart' && !(notUp && c.up)) n[c.def.id] = (n[c.def.id] || 0) + 1; }); let best = null; for (const id in n) { if (n[id] < 2) continue; if (!best || n[id] > n[best] || (n[id] === n[best] && DATA.cards[id].kind === 'Attaque' && DATA.cards[best].kind !== 'Attaque')) best = id; } if (!best) return -1; let at = p.deck.findIndex(c => c.def.id === best && !c.up); if (at < 0 && !notUp) at = p.deck.findIndex(c => c.def.id === best); return at; },
+  dropBasics(p, n) { for (let k = 0; k < n; k++) { let at = Bag.basicIndex(p); if (at < 0) at = p.deck.findIndex(c => c.def.rarity === 'Depart'); if (at < 0) return; p.deck.splice(at, 1); } },
+  take(party, i, bag, rng) {
+    const p = party[i]; if (p.bag || !bag) return false; p.bag = bag.id; p.style = bag.kind === 'Style' ? bag.style : (bag.style || null);
+    Bag.dropBasics(p, bag.remove || 0); for (const id of bag.cards || []) p.deck.push(mk(id)); if (bag.relic) p.relics.push(bag.relic);
+    for (let k = 0; k < (bag.upgrades || 0); k++) { const pool = p.deck.filter(c => !c.up && c.def.kind !== 'Malediction'); if (!pool.length) break; pool[rng.next(pool.length)].up = true; }
+    return true;
+  },
+  // Le style d'un joueur : celui de son bagage, sinon celui dont il a le plus de cartes gagnées.
+  styleOf(p) { if (p.style) return p.style; const n = {}; p.deck.forEach(c => { const s = DATA.styles[c.def.arch]; if (c.def.rarity !== 'Depart' && s && s.cls === p.cls) n[c.def.arch] = (n[c.def.arch] || 0) + 1; }); let best = null; for (const k in n) if (!best || n[k] > n[best]) best = k; return best; },
+  styleName(d) { const s = d && DATA.styles[d.arch]; return s && s.cls === d.cls ? s.name : null; },
+  // Le Troc : le souvenir prend la place d'une carte de départ.
+  swap(p, d, at) { if (at < 0 || at >= p.deck.length || p.deck[at].def.rarity !== 'Depart') return false; p.deck[at] = mk(d.id); return true; },
+  botTake(p, d) { const at = Bag.basicIndex(p); if (at < 0 || !Bag.swap(p, d, at)) p.deck.push(mk(d.id)); },
+  botPick(offers, tr, rng) { if (!offers.length) return null; if (tr) return offers[rng.next(offers.length)]; const W = { Style: 5, Rare: 4.5, Relique: 4, Rode: 3.5, Leger: 3 }; let best = offers[0], bs = -1; for (const o of offers) { const s = W[o.kind] + rng.next(200) / 100; if (s > bs) { bs = s; best = o; } } return best; },
+  // L'Enlèvement : un membre robot, des cartes OVNI (toujours le Rayon Laser) et un Membre fantôme.
+  abduct(p, rng) { p.robot = rng.next(4); const pool = Object.values(DATA.cards).filter(c => c.arch === 'ovni' && c.id !== 'rayon_laser').map(c => [rng.next(1000), c.id]).sort((a, b) => a[0] - b[0]).map(x => x[1]); const got = ['rayon_laser'].concat(pool.slice(0, Math.max(0, DATA.bag.ovniCards - 1))); for (const id of got) p.deck.push(mk(id)); p.deck.push(mk('parasite')); return got; }
+};
+const LIMBS = ['son bras gauche', 'son bras droit', 'sa jambe gauche', 'sa jambe droite'], LIMB = ['bras gauche', 'bras droit', 'jambe gauche', 'jambe droite'];
 const Run = {
   fresh() { return { dime: 0, gauge: 0, reign: 0, exo: 0, first: -1, seals: [], pending: [], objective: null, voiceDelta: 0, fez: -1, fioleChance: {}, wager: false }; },
   // --- reliques (la démo n'a pas d'argent : les reliques qui ne donnent que des pièces n'y sortent pas) ---

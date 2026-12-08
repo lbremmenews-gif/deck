@@ -138,9 +138,17 @@ namespace Deck.Rules.Arcana
             {
                 h.Ended = !h.Alive;
                 if (!h.Alive) continue;
-                if (h.Has(PassiveKind.KeepArmor)) { }
-                else if (h.Has(PassiveKind.KeepArmorHalf)) h.Armor /= 2;
-                else h.Armor = 0;
+                // L'Armure tombe au début du tour, sauf si une carte dit le contraire. Pour que ce ne soit jamais un mystère :
+                // la table lit ce qui est gardé et grâce à quoi (ArmorKept), et l'écran reçoit ce qui tombe (ArmorLost).
+                int armorBefore = h.Armor;
+                PassiveKind keeper = h.Has(PassiveKind.KeepArmor) ? PassiveKind.KeepArmor : h.Has(PassiveKind.KeepArmorHalf) ? PassiveKind.KeepArmorHalf : PassiveKind.None;
+                if (keeper == PassiveKind.KeepArmorHalf) h.Armor /= 2;
+                else if (keeper == PassiveKind.None) h.Armor = 0;
+                h.KeptArmor = h.Armor; h.KeptArmorBy = h.Armor > 0 ? PassiveSource(h, keeper) : null;
+                if (armorBefore > h.Armor) Emit(AEvent.ArmorLost, target: h.Id, amount: armorBefore - h.Armor, vfx: "armure_tombe");
+                if (h.Armor > 0)
+                    Emit(AEvent.ArmorKept, target: h.Id, amount: h.Armor, vfx: "armure_gardee",
+                        text: h.Name + " garde " + h.Armor + " Armure (" + h.KeptArmorBy + (keeper == PassiveKind.KeepArmorHalf ? " : la moitié reste" : " : tout reste") + ").");
                 int kept = h.Has(PassiveKind.KeepEnergy) && Round > 1 ? h.Energy : 0;
                 h.Energy = Math.Max(0, B.Energy + h.EnergyNext + kept);
                 if (h.Has(PassiveKind.LowHpEnergy) && h.Hp * 2 <= h.MaxHp) h.Energy += h.Power(PassiveKind.LowHpEnergy);
@@ -1011,6 +1019,16 @@ namespace Deck.Rules.Arcana
             EverDowned.Add(h.Id);
             Emit(AEvent.Downed, target: h.Id, vfx: "chute", text: h.Name + " tombe à terre.");
             if (AliveHeroes.Any() && !FreeHeroes.Any()) ReleaseAll("Plus personne ne lui tient tête : la Main lâche {0}.");
+        }
+
+        /// Le nom de ce qui donne ce pouvoir au héros : sa carte de Pouvoir, sinon sa relique, sinon le don de sa classe.
+        private string PassiveSource(HeroUnit h, PassiveKind kind)
+        {
+            ArcanaCard card = Catalog.Cards.Values.FirstOrDefault(c => c.Passive == kind && h.Deck.Any(d => d.Def == c))
+                ?? Catalog.Cards.Values.FirstOrDefault(c => c.Passive == kind);
+            Relic rel = h.Relics.FirstOrDefault(r => r.Effects.Any(e => e.Passive == kind));
+            if (rel != null && (card == null || !h.Deck.Any(d => d.Def == card))) return rel.Name;
+            return card != null ? card.Name : h.Class.InnateName;
         }
 
         public void GainArmor(HeroUnit h, int n, bool fromOwnCard, string vfx = "armure")
