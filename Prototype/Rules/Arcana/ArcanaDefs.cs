@@ -29,7 +29,10 @@ namespace Deck.Rules.Arcana
         Forge, Recall, EchoNext, CopyPick, CopyAllyLast, CopyHand, GiveCard, Light, Blow, CandlesAct, Flame,
         Drain, ExhaustCurses, TakeCurses, VoiceShield,
         /// Les deux formes du Hibou. Amount : 0 = passe en Lumière, 1 = passe en Ombre, 2 = change de forme.
-        Form
+        Form,
+        /// Les familiers du Serpent. Summon : CardId = le familier. Bite : il mord Amount fois (sans familier : invoque CardId).
+        /// Feed : +Amount PV et +Per Morsure (sans familier : invoque CardId). Devour : le Serpent le ravale et récupère ses PV.
+        Summon, Bite, Feed, Devour
     }
 
     /// Ce qui s'ajoute au montant d'un effet : Amount + Per × (ce que compte Scale).
@@ -55,7 +58,9 @@ namespace Deck.Rules.Arcana
         /// Récupère des PV à la fin de chaque combat gagné (le don de départ du Crapaud).
         HealAfterFight,
         /// Formes du Hibou : énergie et pioche au premier changement de forme du tour ; en Ombre, les cartes transformées frappent tous les anges.
-        FormEnergy, ShadowAoe
+        FormEnergy, ShadowAoe,
+        /// Familiers du Serpent : chaque carte Muée lui donne de la Morsure ; un familier revient seul au début du tour ; il mord deux fois.
+        ExhaustFeeds, TurnSummon, FamiliarTwice
     }
 
     public sealed class Fx
@@ -274,10 +279,17 @@ namespace Deck.Rules.Arcana
         public int LoucheOfferPercent = 22;
         public int AccordOfferPercent = 18;
         public int VoiceCharges = 3;
-        public int[] ArcaneThreshold = { 2, 4, 2, 8 };
-        public int ArcaneDamagePerMark = 2;
-        public int ArcaneHeal = 4;
+        /// L'Assaut général (l'ancien « Grand Arcane ») : dès qu'un ange a été marqué par tous les héros debout,
+        /// il perd AssaultPercent % de ses PV max (AssaultBossPercent pour un boss), il est sonné un tour (un boss est Affaibli
+        /// ArcaneWeakTurns tours), et chaque héros debout pioche AssaultDraw carte. Les Marques restent ; il faut le marquer à nouveau.
+        public int AssaultPercent = 20;
+        public int AssaultBossPercent = 10;
+        public int AssaultDraw = 1;
         public int ArcaneWeakTurns = 2;
+        /// Anciens réglages, gardés pour les écrans qui les lisent encore : une seule Marque de chaque héros suffit désormais.
+        public int[] ArcaneThreshold = { 1, 1, 1, 1 };
+        public int ArcaneDamagePerMark = 2;
+        public int ArcaneHeal = 0;
         /// Le Fez (événement unique). Porté par un loyal au combat final : chaque héros a FezTableEnergy énergie et
         /// FezTableDraw carte de plus au premier tour, récupère FezTableHeal PV en entrant, et le porteur lit les cartes face cachée.
         /// Porté par celui qui tient Melchisédech : FezBossCards copies de FezBossCard dans son deck, FezBossEnergy énergie de plus au premier tour et FezBossHpPercent % de PV en plus (le mauvais côté pèse plus lourd, exprès).
@@ -394,6 +406,7 @@ namespace Deck.Rules.Arcana
         public readonly Dictionary<string, VoteEvent> Events = new Dictionary<string, VoteEvent>();
         public readonly Dictionary<string, Relic> Relics = new Dictionary<string, Relic>();
         public readonly Dictionary<string, Fiole> Fioles = new Dictionary<string, Fiole>();
+        public readonly Dictionary<string, Familiar> Familiars = new Dictionary<string, Familiar>();
         public Balance Balance = new Balance();
 
         public void Add(ArcanaCard c) => Cards[c.Id] = c;

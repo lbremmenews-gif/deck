@@ -207,6 +207,16 @@ namespace Deck.Rules.Arcana
             switch (fx.Op)
             {
                 case Op.Form: SetForm(h, fx.Amount); break;
+                case Op.Summon: Summon(h, fx.CardId); break;
+                case Op.Bite:
+                    if (h.Familiar == null) { if (fx.CardId != null) Summon(h, fx.CardId); }
+                    else FamiliarBite(h, tf, Math.Max(1, fx.Amount));
+                    break;
+                case Op.Feed:
+                    if (h.Familiar == null) { if (fx.CardId != null) Summon(h, fx.CardId); }
+                    else Feed(h, n, fx.Per);
+                    break;
+                case Op.Devour: Devour(h); break;
                 case Op.Forge: DoForge(h, n); break;
                 case Op.Recall: RecallSword(h); break;
                 case Op.EchoNext:

@@ -159,6 +159,7 @@ namespace Deck.Rules.Arcana
                 if (bab > 0) AddCard(h, "babiole", bab, h.Hand);
                 int burn = h.Power(PassiveKind.TurnBurnAll);
                 if (burn > 0) foreach (FoeUnit f in AliveFoes.ToList()) AddMark(h, f, Suit.Baton, burn);
+                if (h.Has(PassiveKind.TurnSummon) && h.Familiar == null) Summon(h, "couleuvre");
                 RelicsOnTurn(h);
             }
             foreach (HeroUnit h in AliveHeroes)
@@ -236,7 +237,7 @@ namespace Deck.Rules.Arcana
                 case MoveOp.Attack: return "attaque " + who + " pour " + FoeHit(f, m.Amount) + hits;
                 case MoveOp.AttackAll: return "attaque tout le monde pour " + FoeHit(f, m.Amount) + hits;
                 case MoveOp.Armor: return "se protège (" + m.Amount + ")";
-                case MoveOp.Purge: return "va effacer les Présages";
+                case MoveOp.Purge: return "va effacer les Marques";
                 case MoveOp.HealAllies: return "va soigner les anges (" + m.Amount + ")";
                 case MoveOp.Jam: return "va encombrer la pioche de " + who;
                 case MoveOp.JamAll: return "va encombrer toutes les pioches";
@@ -244,7 +245,7 @@ namespace Deck.Rules.Arcana
                 case MoveOp.Stigma: return "va marquer " + who + " (" + m.Amount + " Stigmate" + (m.Amount > 1 ? "s" : "") + ")";
                 case MoveOp.Numb: return "va engourdir " + who + " (" + m.Amount + " énergie de moins)";
                 case MoveOp.NumbAll: return "va engourdir toute la table (" + m.Amount + " énergie de moins chacun)";
-                case MoveOp.Dissonance: return "va effacer la moitié de son Présage le plus avancé";
+                case MoveOp.Dissonance: return "va effacer la Marque la plus avancée";
                 default: return "prépare quelque chose";
             }
         }
@@ -286,6 +287,7 @@ namespace Deck.Rules.Arcana
                 }
                 if (h.Alive && h.Candles.Count > 0)
                     CandlesAct(h, h.Has(PassiveKind.CandleOnKept) && h.Hand.Count(c => c.Def.Kind != CardKind.Malediction) >= 2 ? 2 : 1);
+                if (!Over && h.Alive && h.Familiar != null) FamiliarBite(h, null, h.Has(PassiveKind.FamiliarTwice) ? 2 : 1);
                 if (Over) return;
             }
             if (CheckEnd()) return;
@@ -488,7 +490,7 @@ namespace Deck.Rules.Arcana
 
         private static bool Upgradable(Op op) =>
             op == Op.Damage || op == Op.Armor || op == Op.Mark || op == Op.Heal || op == Op.TempForce || op == Op.Sap || op == Op.Force || op == Op.Thorns
-            || op == Op.Drain || op == Op.Forge || op == Op.Flame;
+            || op == Op.Drain || op == Op.Forge || op == Op.Flame || op == Op.Feed;
 
         private int ScaleOf(HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int counted)
         {
@@ -828,6 +830,7 @@ namespace Deck.Rules.Arcana
             Emit(AEvent.Exhausted, actor: h.Id, card: c.Def.Id, vfx: "mue", text: null);
             int arm = h.Power(PassiveKind.ArmorOnExhaust);
             if (arm > 0) GainArmor(h, arm, false);
+            if (h.Familiar != null && h.Has(PassiveKind.ExhaustFeeds)) Feed(h, 0, h.Power(PassiveKind.ExhaustFeeds));
             int dr = h.Power(PassiveKind.DrawOnExhaust);
             if (dr > 0) DrawCards(h, dr);
             int ou = h.Power(PassiveKind.ExhaustDamageAll);
@@ -942,22 +945,23 @@ namespace Deck.Rules.Arcana
         {
             int carried = f.Marks.Sum();
             int[] left = (int[])f.Marks.Clone();
-            for (int i = 0; i < 4; i++) f.Marks[i] = 0;
+            bool[] tags = (bool[])f.Tagged.Clone();
+            for (int i = 0; i < 4; i++) { f.Marks[i] = 0; f.Tagged[i] = false; }
             Emit(AEvent.FoeDied, target: f.Id, vfx: "mort", text: f.Name + " tombe.");
             TraitOnFoeDeath(f);
             // Les Présages ne meurent pas avec l'ange : ils sautent sur le voisin le plus marqué.
             // Rien de ce que la table a posé n'est perdu, et le Grand Arcane reste à portée dans les combats à plusieurs anges.
-            if (!B.MarksJumpOnDeath || carried == 0 || Over) return;
+            if (!B.MarksJumpOnDeath || (carried == 0 && !tags.Any(x => x)) || Over) return;
             FoeUnit next = AliveFoes.Where(o => o != f).OrderByDescending(o => o.Marks.Sum()).ThenByDescending(o => o.Hp).FirstOrDefault();
             if (next == null) return;
-            for (int i = 0; i < 4; i++) next.Marks[i] += left[i];
-            Emit(AEvent.MarkApplied, target: next.Id, amount: carried, vfx: "saut", text: "Ce qui était écrit sur " + f.Name + " change de ligne : ses Présages sautent sur " + next.Name + ".");
+            for (int i = 0; i < 4; i++) { next.Marks[i] += left[i]; next.Tagged[i] |= tags[i]; }
+            Emit(AEvent.MarkApplied, target: next.Id, amount: carried, vfx: "saut", text: "Ce qui était écrit sur " + f.Name + " change de ligne : ses Marques sautent sur " + next.Name + ".");
             CheckArcane(next);
         }
 
         private void Down(HeroUnit h)
         {
-            h.Armor = 0; h.Ended = true;
+            h.Armor = 0; h.Ended = true; h.Familiar = null;
             EverDowned.Add(h.Id);
             Emit(AEvent.Downed, target: h.Id, vfx: "chute", text: h.Name + " tombe à terre.");
         }
@@ -986,6 +990,7 @@ namespace Deck.Rules.Arcana
         {
             if (!f.Alive || n <= 0) return;
             f.Marks[(int)s] += n;
+            f.Tagged[(int)s] = true;
             Emit(AEvent.MarkApplied, actor: h?.Id ?? -1, target: f.Id, amount: n, vfx: "marque_" + s.ToString().ToLowerInvariant(),
                 text: f.Name + " : +" + n + " " + SuitName(s) + " (" + f.Marks[(int)s] + ").");
             CheckArcane(f);
@@ -994,9 +999,9 @@ namespace Deck.Rules.Arcana
         private void ConsumeMarks(HeroUnit h, FoeUnit f)
         {
             int total = f.Marks.Sum();
-            if (total == 0) return;
-            for (int i = 0; i < 4; i++) f.Marks[i] = 0;
-            Emit(AEvent.MarksConsumed, actor: h.Id, target: f.Id, amount: total, vfx: "devore", text: "Les Présages de " + f.Name + " sont effacés.");
+            if (total == 0 && !f.Tagged.Any(x => x)) return;
+            for (int i = 0; i < 4; i++) { f.Marks[i] = 0; f.Tagged[i] = false; }
+            Emit(AEvent.MarksConsumed, actor: h.Id, target: f.Id, amount: total, vfx: "devore", text: "Les Marques de " + f.Name + " sont effacées.");
         }
 
         public static string SuitName(Suit s)
@@ -1012,30 +1017,40 @@ namespace Deck.Rules.Arcana
 
         public IEnumerable<Suit> TeamSuits => Heroes.Select(h => h.Class.Suit).Distinct();
 
+        /// Les Marques des héros encore debout : ce sont elles qu'il faut réunir sur un ange.
+        public IEnumerable<Suit> StandingSuits => AliveHeroes.Select(h => h.Class.Suit).Distinct();
+
+        /// Vrai si tous les héros debout, sauf éventuellement celui de la Marque « except », ont déjà marqué cet ange.
         public bool ArcaneReady(FoeUnit f, Suit except) =>
-            TeamSuits.All(s => s == except || f.Marks[(int)s] >= B.ArcaneThreshold[(int)s]);
+            StandingSuits.All(s => s == except || f.Tagged[(int)s]);
+
+        /// Les héros debout qui n'ont pas encore marqué cet ange depuis le dernier Assaut général.
+        public List<int> AssaultMissing(FoeUnit f) =>
+            AliveHeroes.Where(h => !f.Tagged[(int)h.Class.Suit]).Select(h => h.Id).ToList();
+
+        /// La règle, en une phrase, telle qu'il faut l'écrire à l'écran.
+        public string AssaultRule =>
+            "Assaut général : dès qu'un ange a été marqué par tous les héros debout, il perd " + B.AssaultPercent + " % de ses PV (" + B.AssaultBossPercent
+            + " % pour un boss), il est sonné un tour, et chaque héros pioche " + B.AssaultDraw + " carte. Ensuite, il faut le marquer à nouveau.";
 
         private void CheckArcane(FoeUnit f)
         {
-            List<Suit> suits = TeamSuits.ToList();
+            List<Suit> suits = StandingSuits.ToList();
             if (suits.Count < 2 || !f.Alive) return;
-            if (!suits.All(s => f.Marks[(int)s] >= B.ArcaneThreshold[(int)s])) return;
-            int total = suits.Sum(s => f.Marks[(int)s]);
-            foreach (Suit s in suits) f.Marks[(int)s] = 0;
+            if (!suits.All(s => f.Tagged[(int)s])) return;
+            for (int i = 0; i < 4; i++) f.Tagged[i] = false;
             if (Boss != null && Boss.Unit == f && Boss.ArcaneShields > 0)
             {
                 Boss.ArcaneShields--;
-                Emit(AEvent.Purged, actor: f.Id, target: f.Id, vfx: "sceau_silence", text: "Le Sceau du Silence étouffe le Grand Arcane. Il ne servira qu'une fois.");
+                Emit(AEvent.Purged, actor: f.Id, target: f.Id, vfx: "sceau_silence", text: "Le Sceau du Silence étouffe l'Assaut général. Il ne servira qu'une fois.");
                 return;
             }
             GrandArcanes++;
-            // Le Grand Arcane grandit avec la difficulté du chapitre, pour rester le grand moment de la table.
-            int dmg = total * B.ArcaneDamagePerMark * suits.Count / 2 * (Encounter?.HpPercent ?? 100) / 100;
-            Emit(AEvent.GrandArcane, target: f.Id, amount: dmg, vfx: "grand_arcane", text: "GRAND ARCANE sur " + f.Name + " : " + dmg + " dégâts.");
+            int dmg = Math.Max(1, f.MaxHp * (f.Def.Unstoppable ? B.AssaultBossPercent : B.AssaultPercent) / 100);
+            Emit(AEvent.GrandArcane, target: f.Id, amount: dmg, vfx: "grand_arcane", text: "ASSAUT GÉNÉRAL sur " + f.Name + " : " + dmg + " dégâts. Toute la table pioche.");
             if (f.Def.Unstoppable) f.Weak += B.ArcaneWeakTurns; else f.Stunned = true;
-            foreach (FoeUnit o in AliveFoes.Where(o => o != f).ToList()) LoseHp(o, dmg / 2, "grand_arcane_echo", o.Name + " est pris dans l'éclat : " + dmg / 2 + ".");
             LoseHp(f, dmg, "grand_arcane", null);
-            foreach (HeroUnit h in AliveHeroes.ToList()) { Heal(h, B.ArcaneHeal); DrawCards(h, 1); }
+            foreach (HeroUnit h in AliveHeroes.ToList()) { if (B.ArcaneHeal > 0) Heal(h, B.ArcaneHeal); DrawCards(h, B.AssaultDraw); }
             RelicsOnArcane();
         }
 

@@ -80,7 +80,7 @@ namespace Deck.Rules.Arcana
             // --- Rares ---
             Add(c, "eau_de_vie", "L'Eau-de-Vie", Bu, 9, true, false, "Relève un héros tombé à 30 % de ses PV. S'il est debout : il récupère 15 % de ses PV.",
                 "Une fiole de pharmacie avec une poire dedans, beaucoup trop grosse pour être passée par le goulot.", new Fx { Op = Op.Revive, Amount = 30, Sel = Sel.Target, NoUp = true });
-            Add(c, "fond_de_calice", "Le Fond de Calice", Lance, 8, true, false, "Pose 2 de chacun des quatre Présages sur un ennemi.",
+            Add(c, "fond_de_calice", "Le Fond de Calice", Lance, 8, true, false, "Pose 2 de chacune des quatre Marques sur un ennemi : c'est l'Assaut général, tout de suite.",
                 "Un calice presque vide ; au fond, quatre couleurs qui ne se mélangent pas.",
                 Mark(Suit.Epee, 2), Mark(Suit.Denier, 2), Mark(Suit.Coupe, 2), Mark(Suit.Baton, 2));
             Add(c, "bis_repetita", "Le Bis Repetita", Bu, 8, true, false, "La prochaine carte d'un héros est jouée deux fois.",

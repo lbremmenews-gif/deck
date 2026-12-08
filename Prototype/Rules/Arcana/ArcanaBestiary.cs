@@ -87,7 +87,7 @@ namespace Deck.Rules.Arcana
                 M(MoveOp.Stigma, 1), M(MoveOp.Attack, 25), M(MoveOp.AttackAll, 11), M(MoveOp.Attack, 13, 2), M(MoveOp.Armor, 40));
             {
                 Foe l = Guardian(c, "la_lune", "La Lune", 900, "Boss. Elle ne montre jamais la même face. Seul le Hibou voit ce qu'elle prépare.",
-                    Trait.Phases, 0, "Lune noire", "Un tour sur trois, les Attaques ne lui font rien : seuls les Présages la rongent. Ses intentions sont cachées.",
+                    Trait.Phases, 0, "Lune noire", "Un tour sur trois, les Attaques ne lui font rien : seules les Marques la rongent. Ses intentions sont cachées.",
                     M(MoveOp.AttackAll, 13), M(MoveOp.Attack, 32), M(MoveOp.Numb, 1), M(MoveOp.Attack, 15, 2), M(MoveOp.Armor, 45), M(MoveOp.AttackAll, 17))
                     .Enrage(40, M(MoveOp.AttackAll, 20), M(MoveOp.Attack, 42), M(MoveOp.Dissonance), M(MoveOp.Attack, 20, 2));
                 l.HiddenIntent = true;
