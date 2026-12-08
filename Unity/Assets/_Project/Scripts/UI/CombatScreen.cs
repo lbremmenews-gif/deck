@@ -952,14 +952,14 @@ namespace Deck.UI
 
         private CardW NewCard(CardView cv)
         {
-            RectTransform root = BuildFace(_hand, "Carte " + cv.name, cv.cardClass, cv.cardType, cv.picto, cv.name, cv.text, cv.cost, out Image frame, out Image glow, out TextMeshProUGUI cost, cv.cardId);
+            RectTransform root = BuildFace(_hand, "Carte " + cv.name, cv.cardClass, cv.cardType, cv.picto, cv.name, cv.text, cv.cost, out Image frame, out Image glow, out TextMeshProUGUI cost, cv.cardId, FlowCard(cv.instanceId));
             var c = new CardW { data = cv, root = root, frame = frame, glow = glow, cost = cost, scale = HandCardW / FaceW };
             return c;
         }
 
         /// <summary>Une carte à jouer composée : cadre de sa classe, coût, titre, picto, type et texte (dans le repère 384 × 600 du cadre).</summary>
         private RectTransform BuildFace(Transform parent, string name, string cls, string type, string picto, string title, string text, int cost,
-                                        out Image frame, out Image glow, out TextMeshProUGUI costT, string artId = null)
+                                        out Image frame, out Image glow, out TextMeshProUGUI costT, string artId = null, Deck.Rules.Flow.CardV meta = null)
         {
             RectTransform root = UiKit.Rect(name, parent);
             root.anchorMin = root.anchorMax = new Vector2(0f, 1f);
@@ -1002,14 +1002,64 @@ namespace Deck.UI
             Image pic = Img(frame.transform, "picto_" + (string.IsNullOrEmpty(picto) ? "etoile" : picto), "Picto");
             Local(pic.rectTransform, 0, 190 - 300, 158, 158);
             }
-            TextMeshProUGUI typeT = Txt(frame.transform, Caps(type), 17, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+            // Rareté : la couleur du cartouche du type (départ et commune gris, peu commune vert, rare bleu, légendaire or, mythique vermillon).
+            Color? rar = RarityTint(meta != null ? meta.rarity : null, out bool rarDark);
+            if (rar.HasValue)
+            {
+                Image band = Img(frame.transform, "__aucun", "Rareté");
+                band.sprite = null; band.color = rar.Value;
+                Local(band.rectTransform, 0, 306 - 300, 152, 28);
+            }
+            TextMeshProUGUI typeT = Txt(frame.transform, Caps(type), 17, rar.HasValue && rarDark ? UiKit.Cream : UiKit.Ink, true, TextAlignmentOptions.Center, 3);
             Local(typeT.rectTransform, 0, 307 - 300, 150, 30);
+            if (meta != null && meta.ephemeral) DashedBorder(frame.transform);
+            if (meta != null && meta.pick == 1)
+            {
+                TextMeshProUGUI pk = Txt(frame.transform, "+ une carte de ta main", 15, UiKit.Hex(0x6f6559), false, TextAlignmentOptions.Center);
+                Local(pk.rectTransform, 0, 556 - 300, 300, 22);
+            }
             TextMeshProUGUI body = Txt(frame.transform, BoldKeywords(text ?? ""), 28, UiKit.Ink, false, TextAlignmentOptions.Center);
             if (parent != _hand) TipOnCard(root, text); // la main a son propre survol (TickTips)
             Local(body.rectTransform, (26 + 358) * 0.5f - 192, (336 + 572) * 0.5f - 300, 318, 220);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.enableAutoSizing = true; body.fontSizeMin = 17; body.fontSizeMax = 30;
             return root;
+        }
+
+        private static Color? RarityTint(string rarity, out bool dark)
+        {
+            dark = false;
+            switch ((rarity ?? "").ToLowerInvariant())
+            {
+                case "depart": case "commune": return new Color(0.62f, 0.6f, 0.56f, 0.55f);
+                case "peucommune": dark = true; return UiKit.Hex(0x4f7d55);
+                case "rare": dark = true; return UiKit.Hex(0x2b4f8f);
+                case "legendaire": return UiKit.Hex(0xd49a16);
+                case "mythique": dark = true; return UiKit.Hex(0xe34234);
+                default: return null;
+            }
+        }
+
+        /// <summary>Carte éphémère (copie) : un bord en pointillés à l'encre.</summary>
+        private void DashedBorder(Transform frame)
+        {
+            const float inset = 8f, dash = 18f, gap = 12f, th = 4f;
+            float w = FaceW - inset * 2f, h = FaceH - inset * 2f;
+            void Dash(float x, float y, float dw, float dh)
+            {
+                Image d = Img(frame, "__aucun", "Pointillé"); d.sprite = null; d.color = UiKit.Ink;
+                Local(d.rectTransform, x, y, dw, dh);
+            }
+            for (float x = -w / 2f + dash / 2f; x < w / 2f; x += dash + gap) { Dash(x, -h / 2f, dash, th); Dash(x, h / 2f, dash, th); }
+            for (float y = -h / 2f + dash / 2f; y < h / 2f; y += dash + gap) { Dash(-w / 2f, y, th, dash); Dash(w / 2f, y, th, dash); }
+        }
+
+        /// <summary>La carte de la main dans la vue du déroulé (rareté, éphémère, choix d'une carte).</summary>
+        private Deck.Rules.Flow.CardV FlowCard(int index)
+        {
+            if (_v == null || !_v.hasFlow || _v.flow == null || _v.flow.combat == null) return null;
+            foreach (var c in _v.flow.combat.hand) if (c.index == index) return c;
+            return null;
         }
 
         private static readonly Dictionary<string, Texture2D> CardArtCache = new Dictionary<string, Texture2D>();
@@ -1161,6 +1211,20 @@ namespace Deck.UI
 
             if (_popupOpen) { if (cancel) ClosePopup(); return; }
 
+            if (_pickCard != null)
+            {
+                if (cancel || _pickCard.root == null) { _pickCard = null; ShowPickPrompt(false); return; }
+                CardW h = HitHand(m);
+                _hover = h != _pickCard ? h : null;
+                if (up && _hover != null)
+                {
+                    CardW pc = _pickCard; int t = _pickTarget, chosen = _hover.data.instanceId;
+                    _pickCard = null; ShowPickPrompt(false);
+                    PlayCard(pc, t, chosen);
+                }
+                return;
+            }
+
             if (_aimCard != null || _aimPower >= 0)
             {
                 if (cancel) { CancelAim(); return; }
@@ -1260,9 +1324,36 @@ namespace Deck.UI
             return PlayCenter;
         }
 
-        private void PlayCard(CardW c, int target)
+        private CardW _pickCard;
+        private int _pickTarget = -1;
+        private TextMeshProUGUI _pickPrompt;
+
+        /// <summary>Une carte qui demande de choisir une autre carte de la main : la consigne s'affiche, la main attend un clic.</summary>
+        private void ShowPickPrompt(bool on)
+        {
+            if (_pickPrompt == null)
+            {
+                _pickPrompt = Txt(_hud, "Choisis une autre carte de ta main   ·   clic droit : annuler", 26, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+                Place(_pickPrompt.rectTransform, 960f, 850f, 1100f, 44f);
+                _pickPrompt.outlineWidth = 0.2f; _pickPrompt.outlineColor = UiKit.Cream;
+            }
+            _pickPrompt.gameObject.SetActive(on);
+        }
+
+        private void PlayCard(CardW c, int target, int pick = -1)
         {
             if (_v == null) return;
+            if (pick < 0 && !IAmBoss)
+            {
+                Deck.Rules.Flow.CardV fc = FlowCard(c.data.instanceId);
+                if (fc != null && fc.pick == 1 && _handOrder.Any(x => x != c && x.root != null && x.state == 0))
+                {
+                    _pickCard = c; _pickTarget = target;
+                    ShowPickPrompt(true);
+                    Sfx.Play("viser", 0.7f);
+                    return;
+                }
+            }
             // La carte part tout de suite au centre ; si l'hôte la refuse, elle revient en main au prochain affichage.
             c.state = 2;
             c.t0 = Now;
@@ -1271,7 +1362,7 @@ namespace Deck.UI
             _pendingPlay.Add(c.data.instanceId);
             if (_hover == c) _hover = null;
             if (IAmBoss) { Emit(PlayerIntent.Flow(_v.playerId, Deck.Rules.Flow.IntentKind.BossPlay, c.data.instanceId, target, _bossHidden ? 1 : 0)); _bossHidden = false; return; }
-            Emit(PlayerIntent.Of(_v.playerId, IntentKind.PlayCard, c.data.instanceId, target));
+            Emit(PlayerIntent.Of(_v.playerId, IntentKind.PlayCard, c.data.instanceId, target, pick));
         }
 
         private void Send(IntentKind kind)
