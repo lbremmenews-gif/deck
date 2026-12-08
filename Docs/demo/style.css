@@ -183,3 +183,10 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .fichebtn{all:unset;cursor:pointer;flex:1 1 200px;max-width:280px;display:flex} .fichebtn .fiche{flex:1;max-width:none;transition:transform .14s} .fichebtn:hover .fiche,.fichebtn:focus-visible .fiche{transform:translateY(-6px) rotate(-1deg)}
 .pick.on{outline:4px solid var(--baton);transform:translateY(-6px)}
 .bons{font-family:var(--display);font-size:15px} .panel h3{font-family:var(--display);font-size:22px;margin:14px 0 2px}
+
+/* Assaut général : quatre cases, une par héros ; familier du Serpent ; héros montré du doigt */
+.asl{font-size:11px;line-height:1.2;min-height:13px;margin-top:2px;color:var(--ink-soft);text-align:center}
+.asl.near{color:var(--baton);font-weight:700}
+.q.some{background:#e9dfc8}
+.fam{font-size:11px;margin-top:3px;padding:1px 5px;border:2px solid var(--ink);background:#e7f0d8;display:inline-block}
+.hero.shown{outline:3px dashed var(--baton);outline-offset:2px}
