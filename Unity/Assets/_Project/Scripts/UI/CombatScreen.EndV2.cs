@@ -63,6 +63,8 @@ namespace Deck.UI
             if (!_rewardSeen) { _rewardSeen = true; Sfx.Play("butin"); _rewardShownAt = -1f; _arrived.Clear(); }
             if (!_rewardIntroDone && !r.done)
             {
+                // en mode enquête : le procès-verbal du combat et la piste glissée, à la place du simple ruban
+                if (DrawVictoryReport(f, r, () => { _rewardIntroDone = true; Redraw(); })) return;
                 string line = r.goldGained > 0 ? "Les anges retombent en papier.   +" + r.goldGained + " pièces." : "Les anges retombent en papier.";
                 EndIntro("VICTOIRE", UiKit.Ochre, line, () => { _rewardIntroDone = true; Redraw(); }, true);
                 return;

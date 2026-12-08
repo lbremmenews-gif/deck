@@ -267,7 +267,20 @@ namespace Deck.UI
             // 2 quater. Le choix d'une carte en souvenir (illustrations).
             if (_c.AdvanceUntil(me, v => v.phase == "Reward" && v.rewardPending))
             {
-                yield return new WaitForSecondsRealtime(1.0f);
+                yield return new WaitForSecondsRealtime(0.4f);
+                // L'enquête : le procès-verbal du combat, puis le billet de la Taupe qui vole vers son porteur (et s'ouvre si c'est moi).
+                if (View(me).hasFlow && View(me).flow.clues)
+                {
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                    var reps = View(me).flow.reports;
+                    Check(reps.Count > 0 && Screen.DebugPvShown, "Victoire : le procès-verbal du combat (" + reps.Count + ")");
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    yield return Shot("../indices/unity_proces_verbal.png");
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    if (reps.Count > 0) Debug.Log("[CLIC] (piste du combat n° " + reps[reps.Count - 1].number + " glissée au siège " + reps[reps.Count - 1].holder + ", moi " + me + ")");
+                    yield return Shot("../indices/unity_piste.png");
+                }
+                else yield return new WaitForSecondsRealtime(0.6f);
                 Screen.DebugSkipEndIntro();
                 yield return new WaitForSecondsRealtime(2.0f);
                 Settle();
@@ -401,7 +414,7 @@ namespace Deck.UI
                     yield return new WaitForSecondsRealtime(0.6f);
                     if (View(me).hasFlow && View(me).flow.phase == 7 && View(me).flow.trial.iAct && View(me).flow.trial.myPick == -2) { Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_epreuve_2.png"); _c.StepSeat(me); }
                 }
-                else Debug.Log("[CLIC] (pas d'épreuve rencontrée)");
+                else Debug.Log("[CLIC] (pas d'épreuve rencontrée : phase " + View(me).phase + " / " + (View(me).hasFlow ? View(me).flow.phase.ToString() : "?") + ", fin " + _c.Over + (View(me).hasFlow && View(me).flow.over != null ? " : " + View(me).flow.over.winner + " · " + View(me).flow.over.title + " · " + View(me).flow.over.text : "") + ")");
                 if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 8 && !v.flow.vigil.ready))
                 {
                     yield return new WaitForSecondsRealtime(1.0f);
@@ -411,13 +424,28 @@ namespace Deck.UI
                     foreach (int i in others) { yield return Click(new Vector2(330f + i * 250f + (4 - View(me).flow.seats.Count) * 125f, 470f)); yield return new WaitForSecondsRealtime(0.25f); }
                     Check(Screen.DebugCluePicks == 2, "deux cartes cliquées à la Veillée");
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_veillee.png");
-                    yield return Click(new Vector2(550f, 880f));
+                    // Une piste de plus : un clic sur la dernière petite feuille de procès-verbal
+                    int nRep = Mathf.Min(7, View(me).flow.reports.Count);
+                    if (nRep > 0 && View(me).flow.vigil.peseesLeft > 0)
+                    {
+                        yield return Shot("../indices/unity_veillee_piste.png");
+                        yield return Click(new Vector2(330f + (nRep - 1) * 78f, 966f));
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        var asked = View(me).flow.vigil.asks;
+                        Check(asked.Count == asks + 1 && asked.Last().kind == 0, "la Veillée demande une piste de plus (combat n° " + (asked.Count > 0 ? asked.Last().a : -1) + ")");
+                    }
+                    else Check(false, "la Veillée propose une piste de plus (procès-verbaux " + nRep + ", reste " + View(me).flow.vigil.peseesLeft + ")");
+                    // Épingle : clic droit sur la carte d'un autre joueur
+                    int pinOn = seatsNow[others[0]].player;
+                    yield return Click(new Vector2(330f + others[0] * 250f + (4 - View(me).flow.seats.Count) * 125f, 470f), true);
                     yield return new WaitForSecondsRealtime(0.5f);
-                    Check(View(me).flow.vigil.asks.Count == asks + 1, "la Pesée est posée à la Taupe");
+                    Check(View(me).flow.seats.First(s => s.player == me).pin == pinOn && View(me).flow.seats.First(s => s.player == pinOn).pinnedBy >= 1, "clic droit : une épingle de soupçon sur " + View(me).flow.seats.First(s => s.player == pinOn).name);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_epingle.png");
                     Screen.DebugOpenCarnet();
                     yield return new WaitForSecondsRealtime(0.4f);
-                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_carnet.png");
-                    yield return Click(new Vector2(30f, 300f));
+                    Check(Screen.DebugBoardOpen, "le tableau d'enquête s'ouvre (icône du carnet)");
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_tableau_enquete.png");
+                    Screen.DebugClosePopup();
                     yield return new WaitForSecondsRealtime(0.3f);
                     _c.StepSeat(me);
                 }

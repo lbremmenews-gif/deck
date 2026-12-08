@@ -2267,6 +2267,7 @@ namespace Deck.UI
 
         private void DrawPhase(PlayerView v)
         {
+            RefreshBoardPins(v);
             string sig = v != null && v.hasFlow && v.flow != null ? FlowSignature(v) : PhaseSignature(v);
             if (sig == _phaseSignature) return;
             _phaseSignature = sig;

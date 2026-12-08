@@ -85,6 +85,7 @@ namespace Deck.UI
                     HoverLift.Add(hit, card, new Vector2(0f, -10f));
                     DebugVoteCards[pl] = new Vector2(cx, VoteCardY);
                 }
+                PinnableCard(_phase, f, me, s.player, cx, VoteCardY, VoteCardW, VoteCardH, can ? _phase.GetComponentsInChildren<Image>().LastOrDefault(im => im.name == "Clic vote " + s.name) : null);
                 if (voters != null)
                 {
                     List<string> vs = voters(s.player);

@@ -28,7 +28,7 @@ namespace Deck.UI
 
         /// <summary>Pour le test : le dernier écran d'indices dessiné.</summary>
         public string DebugClueScreen = "";
-        public void DebugOpenCarnet() => OpenCarnet();
+        public void DebugOpenCarnet() => OpenBoard();
         public int DebugCluePicks => _cluePick.Count;
 
         private static readonly float[] RowX = { 330f, 580f, 830f, 1080f };
@@ -263,6 +263,7 @@ namespace Deck.UI
                     PressClick(hit, () => pick(pl));
                     HoverLift.Add(hit, card, new Vector2(0f, -10f));
                 }
+                PinnableCard(parent, f, me, s.player, cx, RowY, RowW, RowH, parent.GetComponentsInChildren<Image>().LastOrDefault(im => im.name == "Clic carte " + s.name));
             }
         }
 
@@ -431,38 +432,47 @@ namespace Deck.UI
             });
             HeroRow(_phase, f, me, pick, _cluePick, true);
 
+            // Une piste de plus (gratuite) : je choisis un combat parmi les procès-verbaux, petites feuilles « n° 2 », « n° 3 »…
+            if (!asleep)
+            {
+                bool noFight = f.reports.Count == 0;
+                bool spent = g.peseesLeft <= 0;
+                string sub = noFight ? "pas encore de combat gagné" : spent ? "déjà demandée cette nuit" : "gratuite · choisis le combat ci-dessous";
+                Ticket(_phase, "Une piste de plus", "La Taupe te glisse une chose vraie sur un combat : où le possédé n'était pas.", sub, 560, 830, 560, 150, 0.8f, null, noFight || spent);
+                var shown = f.reports.Skip(Mathf.Max(0, f.reports.Count - 7)).ToList();
+                for (int i = 0; i < shown.Count; i++)
+                {
+                    int num = shown[i].number;
+                    ReportSheet(_phase, num, 330f + i * 78f, 966f, 64f, 78f, ((i * 37) % 5 - 2) * 1.4f, () => { _cluePick.Clear(); PlayFlow(FK.VigilAsk, 0, num); }, spent);
+                }
+            }
+            // Le Flair (coûte un bon) : deux cartes cliquées.
             if (!asleep && _cluePick.Count == 2)
             {
                 float x0 = RowCenterOf(f, _cluePick[0]), x1 = RowCenterOf(f, _cluePick[1]);
                 float by = RowY + RowH * 0.5f + 92f;
                 InkPath(_phase, new[] { new Vector2(Mathf.Min(x0, x1), by - 26f), new Vector2(Mathf.Min(x0, x1) + 8f, by), new Vector2(Mathf.Max(x0, x1) - 8f, by), new Vector2(Mathf.Max(x0, x1), by - 26f) });
                 string a = ClueName(f, _cluePick[0], me), b = ClueName(f, _cluePick[1], me);
-                TextMeshProUGUI q = Txt(_phase, a + " et " + b + " : que veux-tu savoir ?", 26, UiKit.Ink, false, TextAlignmentOptions.Center);
+                TextMeshProUGUI q = Txt(_phase, a + " et " + b + " : le possédé est-il l'un de ces deux-là ?", 26, UiKit.Ink, false, TextAlignmentOptions.Center);
                 q.fontStyle = FontStyles.Italic;
                 Place(q.rectTransform, (x0 + x1) * 0.5f, by + 40f, 900, 40);
                 int pa = _cluePick[0], pb = _cluePick[1];
                 bool flairBlocked = f.playerCount > 3 && (pa == me || pb == me);
-                Ticket(_phase, "La Pesée", "Lequel des deux a laissé le plus de miettes ?", "gratuite, il t'en reste " + g.peseesLeft, 550, 880, 470, 160, 0.8f,
-                    () => { PlayFlow(FK.VigilAsk, 0, pa, pb); _cluePick.Clear(); }, g.peseesLeft <= 0);
-                Ticket(_phase, "Le Flair", "Le possédé est-il l'un de ces deux-là ?", flairBlocked ? "pas toi dans la paire" : "coûte 1 bon, il t'en reste " + g.flairsLeft, 1110, 880, 470, 150, -1.1f,
+                Ticket(_phase, "Le Flair", "Le possédé est-il l'un de ces deux-là ?", flairBlocked ? "pas toi dans la paire" : "coûte 1 bon, il t'en reste " + g.flairsLeft, 1150, 830, 470, 150, -1.1f,
                     () => { PlayFlow(FK.VigilAsk, 1, pa, pb); _cluePick.Clear(); }, g.flairsLeft <= 0 || flairBlocked);
             }
             else if (!asleep)
-                WaitLine(_phase, "Clique deux cartes : la Taupe te dira quelque chose sur ces deux-là.", RowY + RowH * 0.5f + 120f);
+                WaitLine(_phase, g.flairsLeft > 0 ? "Clique deux cartes pour le Flair (il te reste " + Plural(g.flairsLeft, "bon") + ")." : "Clique une carte : le possédé peut retoucher ses fiches.", RowY + RowH * 0.5f + 120f);
 
-            // Le possédé : un troisième rang de billets sombres, ses tours de la nuit.
+            // Le possédé : un seul billet sombre, « Retoucher » (sur la dernière carte cliquée).
             if (f.possessed && !asleep && g.tricksLeft > 0 && g.tricks.Count > 0)
             {
                 int target = _cluePick.Count > 0 ? _cluePick[_cluePick.Count - 1] : -1;
-                for (int i = 0; i < g.tricks.Count; i++)
-                {
-                    F.OptionV o = g.tricks[i];
-                    int a = o.index;
-                    bool needsTarget = a != 1;
-                    bool ok = o.allowed && (!needsTarget || (target >= 0 && target != me));
-                    Ticket(_phase, o.label, o.text, needsTarget ? (target >= 0 && target != me ? "sur " + ClueName(f, target, me) : "clique d'abord une carte") : "", 420f + i * 330f, 1000f - 8f, 300f, 92f, (i - 1) * 1.2f,
-                        () => { PlayFlow(FK.VigilTrick, a, needsTarget ? target : -1); _cluePick.Clear(); }, !ok, true);
-                }
+                F.OptionV o = g.tricks.FirstOrDefault(t => t.index == 2) ?? g.tricks[0];
+                int a = o.index;
+                bool ok = o.allowed && target >= 0 && target != me;
+                Ticket(_phase, o.label, o.text, ok ? "sur " + ClueName(f, target, me) : "clique d'abord une carte", 1150f, 1000f, 420f, 100f, 1.2f,
+                    () => { PlayFlow(FK.VigilTrick, a, target); _cluePick.Clear(); }, !ok, true);
             }
 
             ClueCarnetColumn(f, g, me);
@@ -499,14 +509,14 @@ namespace Deck.UI
             foreach (F.AskV a in g.asks)
             {
                 if (y > 760f) break;
-                string what = (a.kind == 0 ? "La Pesée" : "Le Flair") + " · " + ClueName(f, a.a, me) + " et " + ClueName(f, a.b, me);
+                string what = a.kind == 0 ? "Une piste de plus · combat n° " + a.a : "Le Flair · " + ClueName(f, a.a, me) + " et " + ClueName(f, a.b, me);
                 Ticket(_phase, "Nuit " + (f.night + 1), what, "la réponse se glissera ici au matin", 1640, y, 400, 132, 0.6f, null);
                 y += 150f;
             }
             foreach (F.FicheV fi in f.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index))
             {
                 if (y > 760f) break;
-                Ticket(_phase, "Nuit " + fi.night + " · " + fi.title, fi.text, "", 1640, y, 400, 140, (fi.index % 2 == 0 ? -0.7f : 0.9f), null);
+                FicheTicket(_phase, fi, "", 1640, y, 400, 140, (fi.index % 2 == 0 ? -0.7f : 0.9f), null);
                 y += 158f;
             }
             if (g.asks.Count == 0 && f.fiches.Count == 0)
@@ -514,37 +524,6 @@ namespace Deck.UI
         }
 
         // ------------------------------------------------------------------ carnet (barre du haut, pendant tous les votes)
-
-        private void OpenCarnet()
-        {
-            if (_v == null || !_v.hasFlow || _v.flow == null) return;
-            F.FlowView f = _v.flow;
-            ClosePopup();
-            _popupOpen = true;
-            DebugClueScreen = "carnet";
-            Image veil = Img(_popup, "__aucun", "Voile"); veil.sprite = null;
-            veil.color = new Color(0.114f, 0.102f, 0.137f, 0.55f);
-            PlaceTL(veil.rectTransform, -200, -200, StageW + 400, StageH + 400);
-            veil.raycastTarget = true;
-            var vb = veil.gameObject.AddComponent<Button>(); vb.transition = Selectable.Transition.None; vb.onClick.AddListener(ClosePopup);
-            TextMeshProUGUI t = Txt(_popup, "Mon carnet · " + Plural(f.fiches.Count, "fiche"), 40, UiKit.Cream, true, TextAlignmentOptions.Center);
-            Place(t.rectTransform, 960, 190, 1000, 60);
-            if (f.fiches.Count == 0)
-            {
-                Ticket(_popup, "Rien encore", "La Taupe glisse ses fiches pendant la Veillée et au Tronc.", "", 960, 520, 520, 150, -0.8f, null);
-                return;
-            }
-            var list = f.fiches.OrderByDescending(x => x.night).ThenByDescending(x => x.index).Take(9).ToList();
-            for (int i = 0; i < list.Count; i++)
-            {
-                F.FicheV fi = list[i];
-                int col = i % 3, row = i / 3;
-                Ticket(_popup, "Nuit " + fi.night + " · " + fi.title, fi.text, "", 480f + col * 480f, 360f + row * 220f, 430f, 180f, ((i * 37) % 5 - 2) * 0.6f, null);
-            }
-            TextMeshProUGUI x = Txt(_popup, "un clic à côté pour refermer", 18, UiKit.Hex(0xd8d0bd), false, TextAlignmentOptions.Center);
-            x.fontStyle = FontStyles.Italic;
-            Place(x.rectTransform, 960, 1010, 600, 30);
-        }
 
         /// <summary>L'icône du carnet dans la barre du haut, avec le nombre de fiches.</summary>
         private float CarnetIcon(Transform parent, F.FlowView f, float x)
@@ -561,13 +540,13 @@ namespace Deck.UI
                 Image spine = Img(holder, "__aucun", "Dos"); spine.sprite = null; spine.color = UiKit.Red; Local(spine.rectTransform, -17, 0, 6, 48);
                 for (int i = 0; i < 3; i++) { Image l = Img(holder, "__aucun", "Ligne"); l.sprite = null; l.color = UiKit.Ink; Local(l.rectTransform, 3, -10 + i * 10, 24, 2); }
             }
-            MakeClickable(page, OpenCarnet);
+            MakeClickable(page, OpenBoard);
             Image dc = Img(holder, "pastille_compte", "Nombre de fiches");
             dc.color = TopGold;
             Local(dc.rectTransform, 16, 18, 26, 26);
             TextMeshProUGUI n = Txt(dc.transform, f.fiches.Count.ToString(), 14, UiKit.Ink, true); n.margin = Vector4.zero;
             UiKit.Stretch(n.rectTransform);
-            TipOnText(holder, "Mon carnet", "Les fiches de la Taupe : à toi seul. Elles servent au moment des votes.");
+            TipOnText(holder, "Le tableau d'enquête", "Tes fiches, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.");
             return x;
         }
 
@@ -582,7 +561,7 @@ namespace Deck.UI
             DebugClueScreen = "depositions";
             PaperBack(_phase);
             ClueTitle(_phase, "Les dépositions", "Chacun pose un billet face cachée devant sa carte : une fiche de son carnet, une qu'il écrit lui-même, ou rien. Ils se retournent tous ensemble.", "", "");
-            bool writingPick = _writing && _writeKind >= 0 && _cluePick.Count < 2;
+            bool writingPick = _writing && _writeKind == 1 && _cluePick.Count < 2;
             HeroRow(_phase, f, me, writingPick ? (p => { if (!_cluePick.Contains(p)) _cluePick.Add(p); RedrawFlow(); }) : (Action<int>)null,
                 _writing ? _cluePick : null, _writing, writingPick && _writeKind == 1 && f.playerCount > 3 ? (Func<int, bool>)(p => p != me) : null);
             // Les billets déjà posés, face cachée, devant les cartes.
@@ -600,42 +579,34 @@ namespace Deck.UI
                 foreach (F.FicheV fi in mine)
                 {
                     int idx = fi.index;
-                    Ticket(_phase, "Nuit " + fi.night + " · " + fi.title, fi.text, "montrer cette fiche", x0, 890f, 330f, 150f, (idx % 2 == 0 ? -1f : 1.2f), () => PlayFlow(FK.Depose, idx));
+                    FicheTicket(_phase, fi, "montrer cette fiche", x0, 890f, 330f, 150f, (idx % 2 == 0 ? -1f : 1.2f), () => PlayFlow(FK.Depose, idx));
                     x0 += 350f;
                 }
-                Ticket(_phase, "J'en écris une", "Une fiche de ma main, vraie ou fausse.", "", x0, 890f, 280f, 130f, 1.4f, () => { _writing = true; _writeKind = -1; _cluePick.Clear(); RedrawFlow(); });
+                Ticket(_phase, "J'en écris une", "Une fiche de ma main, vraie ou fausse : une piste ou un Flair.", "", x0, 890f, 280f, 130f, 1.4f, () => { _writing = true; _writeKind = -1; _cluePick.Clear(); RedrawFlow(); });
                 Ticket(_phase, "Rien à déclarer", "", "", x0 + 300f, 890f, 250f, 90f, -1.6f, () => PlayFlow(FK.Depose, -1));
                 return;
             }
             // Fiche écrite : le genre, deux cartes, puis la réponse.
             if (_writeKind < 0)
             {
-                Ticket(_phase, "La Pesée", "Qui des deux a laissé le plus de miettes.", "", 560, 890, 380, 130, 0.8f, () => { _writeKind = 0; RedrawFlow(); });
+                Ticket(_phase, "Une piste", "Sur un combat : où le possédé n'était pas. Elle doit coller au procès-verbal.", f.reports.Count == 0 ? "pas encore de combat" : "", 560, 890, 380, 140, 0.8f, () => { _writeKind = 3; _writeFight = -1; _writeStat = -1; RedrawFlow(); }, f.reports.Count == 0);
                 Ticket(_phase, "Le Flair", "Le possédé est-il l'un de ces deux-là.", "", 980, 890, 380, 130, -1f, () => { _writeKind = 1; RedrawFlow(); });
                 Ticket(_phase, "Je reviens", "", "", 1330, 890, 200, 80, 1.6f, () => { _writing = false; _cluePick.Clear(); RedrawFlow(); });
                 return;
             }
+            if (_writeKind == 3) { DrawWritePiste(f); return; }
             if (_cluePick.Count < 2) { WaitLine(_phase, "Clique les deux cartes dont parle ta fiche.", 880); return; }
             int pa = _cluePick[0], pb = _cluePick[1];
             string a = ClueName(f, pa, me), b = ClueName(f, pb, me);
-            if (_writeKind == 0)
-            {
-                Ticket(_phase, a + " en a laissé plus", "", "", 520, 890, 330, 90, -1f, () => Written(0, pa, pb, 0));
-                Ticket(_phase, b + " en a laissé plus", "", "", 880, 890, 330, 90, 1f, () => Written(0, pa, pb, 1));
-                Ticket(_phase, "Autant l'un que l'autre", "", "", 1240, 890, 330, 90, -0.6f, () => Written(0, pa, pb, 2));
-            }
-            else
-            {
-                Ticket(_phase, "Oui, l'un des deux", "", "", 700, 890, 340, 90, -1f, () => Written(1, pa, pb, 1));
-                Ticket(_phase, "Non, aucun des deux", "", "", 1080, 890, 340, 90, 1f, () => Written(1, pa, pb, 0));
-            }
+            Ticket(_phase, "Oui, l'un des deux", "", "", 700, 890, 340, 90, -1f, () => Written(1, pa, pb, 1));
+            Ticket(_phase, "Non, aucun des deux", "", "", 1080, 890, 340, 90, 1f, () => Written(1, pa, pb, 0));
         }
 
         private void Written(int kind, int a, int b, int answer)
         {
             if (_v == null) return;
             Emit(PlayerIntent.DeposeWritten(_v.playerId, kind, a, b, answer));
-            _writing = false; _writeKind = -1; _cluePick.Clear();
+            _writing = false; _writeKind = -1; _cluePick.Clear(); _writeFight = -1; _writeStat = -1;
         }
 
         /// <summary>Le registre de la Taupe : une feuille posée, une ligne par joueur et ses phrases ; une tache si une fiche a été retouchée.</summary>
