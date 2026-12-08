@@ -152,7 +152,9 @@ namespace Deck.UI
         {
             int n = c.rows.Count;
             SheetBack(_phase, "Bilan du chapitre", 230, 312, 800, 112f + n * 54f, -0.4f);
-            TextMeshProUGUI head = Txt(_phase, "Le chapitre en chiffres", 24, UiKit.Ink, true, TextAlignmentOptions.TopLeft);
+            // la grande carte n'a plus de chapitres : le Bilan compte depuis le dernier Conseil
+            bool onMap = f.grid != null && f.grid.on;
+            TextMeshProUGUI head = Txt(_phase, onMap ? "Depuis le dernier Conseil, en chiffres" : "Le chapitre en chiffres", 24, UiKit.Ink, true, TextAlignmentOptions.TopLeft);
             PlaceTL(head.rectTransform, 252, 322, 420, 32);
             CouncilTable(f, c, me, 230, 360, 800);
 
@@ -166,7 +168,7 @@ namespace Deck.UI
             // les faits du chapitre (événements, épreuves), pour en débattre : les quatre derniers
             if (c.minutes.Count > 0)
             {
-                TextMeshProUGUI mh = Txt(_phase, "CE QUI S'EST PASSÉ DANS LE CHAPITRE", 17, CountGrey, true, TextAlignmentOptions.Left, 3);
+                TextMeshProUGUI mh = Txt(_phase, onMap ? "CE QUI S'EST PASSÉ DEPUIS LE DERNIER CONSEIL" : "CE QUI S'EST PASSÉ DANS LE CHAPITRE", 17, CountGrey, true, TextAlignmentOptions.Left, 3);
                 PlaceTL(mh.rectTransform, 232, 674, 900, 24);
                 List<F.NoticeV> last = c.minutes.Skip(Mathf.Max(0, c.minutes.Count - 4)).ToList();
                 for (int i = 0; i < last.Count; i++)

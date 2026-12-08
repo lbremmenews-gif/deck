@@ -104,7 +104,7 @@ namespace Deck.Rules.Flow
                 _cAtoutTo.Add(-1);
             }
             Titles();
-            Say("conseil", "Le Conseil. Le gardien est tombé : on s'assoit dessus, et on règle les comptes du chapitre.", 0, -1, "conseil");
+            Say("conseil", GridOn ? "Le Conseil. Le gardien est tombé : on s'assoit dessus, et on règle les comptes de la route." : "Le Conseil. Le gardien est tombé : on s'assoit dessus, et on règle les comptes du chapitre.", 0, -1, "conseil");
             Narrate("conseil");
         }
 
@@ -124,7 +124,7 @@ namespace Deck.Rules.Flow
             int heavy = Top(_cDamage, 1), kind = Top(_cHelp, 1);
             _slacker = Top(_cIdle, SlackerEnergy);
             _cTitles.Add(new AwardV { key = "main_lourde", title = "LA MAIN LOURDE", player = heavy, amount = heavy >= 0 ? _cDamage[heavy] : 0,
-                text = heavy >= 0 ? NameOf(heavy) + " : " + _cDamage[heavy] + " dégâts dans le chapitre. Il touche " + gold + " pièces." : "Personne ne se détache." });
+                text = heavy >= 0 ? NameOf(heavy) + " : " + _cDamage[heavy] + " dégâts " + (GridOn ? "depuis le dernier Conseil" : "dans le chapitre") + ". Il touche " + gold + " pièces." : "Personne ne se détache." });
             _cTitles.Add(new AwardV { key = "bonne_ame", title = "LA BONNE ÂME", player = kind, amount = kind >= 0 ? _cHelp[kind] : 0,
                 text = kind >= 0 ? NameOf(kind) + " : " + _cHelp[kind] + " d'Armure et de soins donnés aux autres. Il touche " + gold + " pièces." : "Personne ne se détache." });
             _cTitles.Add(new AwardV { key = "tire_au_flanc", title = "LE TIRE-AU-FLANC", player = _slacker, amount = _slacker >= 0 ? _cIdle[_slacker] : 0,
@@ -249,7 +249,7 @@ namespace Deck.Rules.Flow
                             Say("conseil", NameOf(Chief) + " ne réquisitionne rien.", 0, -1, "conseil_requisition_rien");
                         }
                         NextStage(StageSoupcon);
-                        Say("conseil", "Avant de se lever : chacun pose son épingle. Le plus épinglé passera le prochain chapitre sous surveillance.", 0, -1, "conseil_soupcon");
+                        Say("conseil", GridOn ? "Avant de se lever : chacun pose son épingle. Le plus épinglé restera sous surveillance jusqu'au prochain Conseil." : "Avant de se lever : chacun pose son épingle. Le plus épinglé passera le prochain chapitre sous surveillance.", 0, -1, "conseil_soupcon");
                         return true;
                     }
 
@@ -358,7 +358,7 @@ namespace Deck.Rules.Flow
             switch (_cStage)
             {
                 case StageBilan:
-                    return "Ce tableau additionne tous les combats du chapitre. La Main lourde (le plus de dégâts) et la Bonne Âme (le plus d'Armure et de soins donnés) touchent " + b.TitleGold
+                    return "Ce tableau additionne tous les combats " + (GridOn ? "depuis le dernier Conseil" : "du chapitre") + ". La Main lourde (le plus de dégâts) et la Bonne Âme (le plus d'Armure et de soins donnés) touchent " + b.TitleGold
                         + " pièces. Le Tire-au-flanc (le plus d'énergie laissée sur la table) ne peut pas être élu Chef. Discutez, puis cliquez sur « Vu ».";
                 case StageChef:
                     return "Vote à patte levée : chacun choisit un AUTRE joueur. Le plus de voix devient Chef jusqu'au prochain Conseil. Le Chef tranche les égalités de tous les votes à patte levée, "
