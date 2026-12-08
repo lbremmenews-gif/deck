@@ -25,6 +25,7 @@ namespace Deck.Rules.Flow
         public int kind;          // CaseKind tel que CE siège le voit (0 : face cachée). Le possédé voit tout.
         public bool seen;         // la table voit cette case (le possédé, lui, les voit toutes : il sait ainsi ce que les autres ignorent)
         public bool done;         // la table y est passée
+        public bool rigged;       // possédé seulement : case faussée (y entrer fait sauter la Porte)
         public bool trap;         // possédé seulement : un Autel du Prêtre encore déguisé
         public int mask;          // possédé seulement : ce que la table croit voir d'un Autel (CaseKind), sinon 0
     }
@@ -46,8 +47,10 @@ namespace Deck.Rules.Flow
         public int id;            // à renvoyer dans IntentKind.Coup
         public string name = "";
         public string text = "";
-        public int cost;
-        public bool can;
+        public int cost;          // toujours 0 : un sabotage ne se paie pas, il ne sert qu'une fois
+        public bool used;         // déjà utilisé dans cette partie (« Le Pain rompu » peut le rendre)
+        public bool can;          // utilisable maintenant (phase GrandMap, une case voisine s'y prête)
+        public List<int> dirs = new List<int>();   // les directions des cases voisines qu'il peut viser (b de l'intention)
     }
 
     [Serializable]
@@ -102,8 +105,8 @@ namespace Deck.Rules.Flow
         private bool _gToFinal, _gNightSaid, _gAbductDone, _gInFinal;
         private int _gLostArm = -1;
 
-        public const int CoupFog = 0, CoupAmbush = 1, CoupMoveDoor = 3;
-        public const int SacreMaxHp = 12, SacreUpgrades = 2, ChristHeal = 6, BrasUpgrades = 2, LongueVueOdds = 4;
+        public const int CoupSpoil = 0, CoupElite = 1, CoupRig = 2;
+        public const int SacreMaxHp = 12, SacreUpgrades = 2, BrasUpgrades = 2, LongueVueOdds = 4, BrokenBreadOdds = 9;
 
         private static readonly string[] DirNames = { "nord", "est", "sud", "ouest" };
 
@@ -247,6 +250,17 @@ namespace Deck.Rules.Flow
             GridRegion(c);
             _gStage = 1; _thenHotel = false;
             if (c.Done) { GridResume(); return; }
+            if (c.Rigged)
+            {
+                // la case était faussée : la Porte saute ailleurs, puis la case se joue comme d'habitude
+                c.Rigged = false;
+                if (Grid.JumpDoor())
+                {
+                    Say("carte", "Le sol sonne creux : cette case était faussée. La Porte a sauté ailleurs sur la carte. Les annonces d'avant ne valent plus rien, on élira un nouveau Chef.", 0, -1, "porte_deplacee");
+                    Narrate("porte_deplacee");
+                    Notice("Case faussée", new[] { "Quelqu'un avait faussé cette case. La Porte a sauté ailleurs sur la carte.", "Toutes les annonces d'avant ne valent plus rien." });
+                }
+            }
             switch (c.Kind)
             {
                 case CaseKind.Combat: GridFight(c, NodeKind.Combat, _fights == 0 ? "a" : "x"); break;
@@ -255,6 +269,7 @@ namespace Deck.Rules.Flow
                 case CaseKind.Event:
                     if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
                     { _gAbductDone = true; StartEvent(false, AbductionId); }
+                    else if (Rng.Next(BrokenBreadOdds) == 0) BrokenBread();
                     else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue de cuivre, vissée au bord du nuage. On peut y regarder une fois : chercher la Porte, ou fouiller la malle à ses pieds.",
                         new[] { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : un paquet de cartes pour chacun" });
                     else StartEvent(false);
@@ -297,9 +312,8 @@ namespace Deck.Rules.Flow
                     }
                 case CaseKind.Christ:
                     {
-                        for (int i = 0; i < N; i++) HealSeat(i, ChristHeal);
                         MapAnnounce a = Grid.AnnounceChrist();
-                        Info("Le Christ cosmique", new[] { "Il vous bénit de loin, très sûr de lui. Chacun regagne " + ChristHeal + " PV.", "Il jure que la Porte est à " + Pas(a.Val) + " d'ici. Il a raison une fois sur deux." }, "christ_cosmique");
+                        Info("Le Christ cosmique", new[] { "Il vous bénit de loin, très sûr de lui. Ça ne soigne rien.", "Il jure que la Porte est à " + Pas(a.Val) + " d'ici. Il a raison une fois sur deux." }, "christ_cosmique");
                         break;
                     }
                 case CaseKind.Repousse:
@@ -540,50 +554,53 @@ namespace Deck.Rules.Flow
             }
         }
 
-        // ---------------------------------------------------------------- les coups du possédé
+        // ---------------------------------------------------------------- les sabotages du possédé
+        // Demande de Loïc du 8 décembre au soir : hors combat, le possédé sabote les cases autour de la table. Trois sabotages,
+        // chacun une seule fois par partie ; un événement très rare (« Le Pain rompu ») lui en rend un. Plus de Dîme à payer.
 
-        private string RenfortId()
+        private readonly bool[] _gSabUsed = new bool[3];
+        private static readonly string[] SabNames = { "Gâter", "Lâcher un ange majeur", "Fausser la Porte" };
+        private static readonly string[] SabTexts =
         {
-            foreach (PossessedBuy b in Cat.Buys.Values) if (b.Kind == BuyKind.Renfort) return b.Id;
-            return null;
+            "Un événement voisin devient un Autel du Prêtre : chacun y perd des PV et Melchisédech se renforce. La table voit toujours un événement.",
+            "Une case voisine devient un combat de mini-boss. La table voit toujours l'ancienne case.",
+            "Si la table entre sur cette case voisine, la Porte saute au hasard ailleurs sur la carte."
+        };
+
+        private bool SabFits(int sab, MapCase c)
+            => sab == CoupSpoil ? Grid.CanSpoil(c) : sab == CoupElite ? Grid.CanAmbush(c) : sab == CoupRig && Grid.CanRig(c);
+
+        private List<int> SabDirs(int sab)
+        {
+            var l = new List<int>();
+            if (Grid == null || _gInFinal || sab < 0 || sab > 2 || _gSabUsed[sab] || Phase != FlowPhase.GrandMap) return l;
+            for (int d = 0; d < 4; d++) if (SabFits(sab, Grid.Toward(d))) l.Add(d);
+            return l;
         }
 
-        private int CoupCost(int coup) => coup == CoupFog ? Grid.K.CostFog : coup == CoupAmbush ? Grid.K.CostAmbush : coup == CoupMoveDoor ? Grid.K.CostMoveDoor : 999;
-
-        private bool CoupCan(int coup)
+        /// a = le sabotage (0 gâter, 1 ange majeur, 2 fausser la Porte), b = la direction de la case voisine visée.
+        private bool GridCoup(int p, int sab, int dir)
         {
-            if (Grid == null || _gInFinal || Run.Dime < CoupCost(coup)) return false;
-            switch (coup)
-            {
-                case CoupFog: return !Grid.Fog;
-                case CoupAmbush: { string r = RenfortId(); return r != null && !Run.Pending.Contains(r) && Phase != FlowPhase.Combat; }
-                case CoupMoveDoor: return Phase == FlowPhase.GrandMap;
-            }
-            return false;
+            if (!GridOn || p != Run.Possessed || dir < 0 || dir > 3 || !SabDirs(sab).Contains(dir)) return false;
+            MapCase c = Grid.Toward(dir);
+            bool ok = sab == CoupSpoil ? Grid.Spoil(c) : sab == CoupElite ? Grid.Ambush(c) : Grid.Rig(c);
+            if (!ok) return false;
+            _gSabUsed[sab] = true;
+            Say("sabotage", SabNames[sab] + " : la case au " + DirNames[dir] + " est sabotée. Personne ne le sait.", 1, p, "sabotage");
+            return true;
         }
 
-        private bool GridCoup(int p, int coup)
+        /// « Le Pain rompu » : très rare. Le possédé retrouve un sabotage déjà utilisé. Toute la table sait que c'est arrivé.
+        private void BrokenBread()
         {
-            if (!GridOn || p != Run.Possessed || !CoupCan(coup)) return false;
-            Run.Dime -= CoupCost(coup);
-            switch (coup)
+            List<int> used = Enumerable.Range(0, 3).Where(i => _gSabUsed[i]).ToList();
+            if (used.Count > 0 && Run.Possessed >= 0)
             {
-                case CoupFog:
-                    Grid.Fog = true;
-                    Say("dime", "La Lanterne est brouillée : le prochain Chef lira faux de " + Grid.K.FogShift + " pas, sans le savoir.", 1, p);
-                    return true;
-                case CoupAmbush:
-                    Run.Pending.Add(RenfortId());
-                    Say("dime", "Embuscade : un ange de plus attendra la table au prochain combat.", 1, p);
-                    return true;
-                case CoupMoveDoor:
-                    if (!Grid.MoveDoor()) { Run.Dime += CoupCost(coup); return false; }
-                    Say("carte", "Un grondement. La Porte a bougé de " + Grid.K.DoorShift + " cases : quelqu'un, ici, l'a voulu. Les annonces d'avant ne valent plus rien.", 0, -1, "porte_deplacee");
-                    Narrate("porte_deplacee");
-                    GridResume();
-                    return true;
+                int back = used[Rng.Next(used.Count)];
+                _gSabUsed[back] = false;
+                Say("sabotage", "Tu retrouves un sabotage : " + SabNames[back] + ".", 1, Run.Possessed, "sabotage_rendu");
             }
-            return false;
+            Info("Le Pain rompu", new[] { "Une table mise, un pain rompu, encore tiède. L'un de vous a déjà mangé ici.", "Si le possédé avait usé un de ses sabotages, il vient d'en retrouver un." }, "pain_rompu");
         }
 
         // ---------------------------------------------------------------- la vue
@@ -600,8 +617,8 @@ namespace Deck.Rules.Flow
             foreach (MapCase c in m.Cases)
             {
                 CaseKind k = m.Shown(c, poss);
-                bool trap = poss && c.Kind == CaseKind.Piege && !c.Done;
-                g.cases.Add(new GridCaseV { x = c.X, y = c.Y, region = c.Region, kind = (int)k, seen = c.Seen, done = c.Done, trap = trap, mask = trap ? (int)c.Mask : 0 });
+                bool trap = poss && c.Mask != CaseKind.Hidden && !c.Done;
+                g.cases.Add(new GridCaseV { x = c.X, y = c.Y, region = c.Region, kind = (int)k, seen = c.Seen, done = c.Done, trap = trap, mask = trap ? (int)c.Mask : 0, rigged = poss && c.Rigged });
             }
             foreach (MapCase c in m.Trail) g.trail.Add(c.X + c.Y * m.K.N);
             foreach (MapAnnounce a in m.Announces)
@@ -617,10 +634,12 @@ namespace Deck.Rules.Flow
             if (Phase == FlowPhase.MapInfo) { g.title = _gTitle; g.lines.AddRange(_gLines); g.acked = seat < _gAck.Length && _gAck[seat]; }
             if (poss)
             {
-                g.doorX = m.Door.X; g.doorY = m.Door.Y; g.dime = Run.Dime; g.fog = m.Fog;
-                g.coups.Add(new GridCoupV { id = CoupFog, name = "Brouiller la Lanterne", text = "Le prochain Chef lira faux de " + m.K.FogShift + " pas, sans le savoir.", cost = m.K.CostFog, can = CoupCan(CoupFog) });
-                g.coups.Add(new GridCoupV { id = CoupAmbush, name = "Embuscade", text = "Un ange de plus au prochain combat.", cost = m.K.CostAmbush, can = CoupCan(CoupAmbush) });
-                g.coups.Add(new GridCoupV { id = CoupMoveDoor, name = "Déplacer la Porte", text = "La Porte bouge de " + m.K.DoorShift + " cases. Toute la table l'apprend, et on élit un nouveau Chef.", cost = m.K.CostMoveDoor, can = CoupCan(CoupMoveDoor) });
+                g.doorX = m.Door.X; g.doorY = m.Door.Y; g.dime = Run.Dime;
+                for (int k = 0; k < 3; k++)
+                {
+                    List<int> dirs = SabDirs(k);
+                    g.coups.Add(new GridCoupV { id = k, name = SabNames[k], text = SabTexts[k], cost = 0, used = _gSabUsed[k], can = dirs.Count > 0, dirs = dirs });
+                }
             }
             // le vocal reste ouvert sur toute la carte : on se dispute en marchant
             if (GridPhase) v.voiceChat = true;
@@ -679,8 +698,8 @@ namespace Deck.Rules.Flow
                         if (p < g.votes.Count && g.votes[p] != -2) return null;
                         if (v.possessed)
                         {
-                            GridCoupV coup = g.coups.Where(c => c.can).OrderByDescending(c => c.cost).FirstOrDefault();
-                            if (coup != null && rng.Next(3) == 0) return FlowIntent.Of(p, IntentKind.Coup, coup.id);
+                            GridCoupV coup = g.coups.Where(c => c.can).OrderBy(c => rng.Next(100)).FirstOrDefault();
+                            if (coup != null && rng.Next(2) == 0) return FlowIntent.Of(p, IntentKind.Coup, coup.id, coup.dirs[rng.Next(coup.dirs.Count)]);
                         }
                         return FlowIntent.Of(p, IntentKind.MapMove, Dir(v, g, rng));
                     }

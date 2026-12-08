@@ -25,6 +25,8 @@ namespace Deck.Rules.Flow
         /// Un Autel du Prêtre (Piege) se déguise en nuée ou en événement tant qu'on n'y est pas entré.
         public CaseKind Mask;
         public bool Seen, Done;
+        /// Faussée par le possédé : y entrer fait sauter la Porte ailleurs.
+        public bool Rigged;
         public string Encounter;
         public int Secret = -1;
     }
@@ -152,8 +154,37 @@ namespace Deck.Rules.Flow
         {
             if (possessed) return c.Kind;
             if (!c.Seen) return CaseKind.Hidden;
-            if (c.Kind == CaseKind.Piege && !c.Done) return c.Mask;
+            // un Autel, ou une case sabotée par le possédé : la table voit toujours l'ancienne case
+            if (c.Mask != CaseKind.Hidden && !c.Done) return c.Mask;
             return c.Kind;
+        }
+
+        // ---------------------------------------------------------------- les sabotages du possédé (une case voisine de la table)
+
+        private static bool Plain(MapCase c) => c.Kind == CaseKind.Combat || c.Kind == CaseKind.Event || c.Kind == CaseKind.Nuee;
+
+        /// Gâter : un événement voisin devient un Autel du Prêtre. La table voit toujours un événement.
+        public bool CanSpoil(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && c.Kind == CaseKind.Event && c.Mask == CaseKind.Hidden;
+        public bool Spoil(MapCase c) { if (!CanSpoil(c)) return false; c.Mask = CaseKind.Event; c.Kind = CaseKind.Piege; return true; }
+
+        /// Lâcher un ange majeur : une case ordinaire voisine devient un combat de mini-boss. La table voit toujours l'ancienne case.
+        public bool CanAmbush(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden;
+        public bool Ambush(MapCase c) { if (!CanAmbush(c)) return false; c.Mask = c.Kind; c.Kind = CaseKind.Elite; return true; }
+
+        /// Fausser : si la table entre sur cette case, la Porte saute au hasard sur une autre case.
+        public bool CanRig(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && c != Door;
+        public bool Rig(MapCase c) { if (!CanRig(c)) return false; c.Rigged = true; return true; }
+
+        /// La Porte saute au hasard, n'importe où sur la carte (case faussée). Comme MoveDoor : annonces périmées, élection.
+        public bool JumpDoor()
+        {
+            var opts = Cases.Where(c => c != Door && !c.Done && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden && Dist(c, Door) >= 2 && Dist(c, Pos) >= 2).ToList();
+            if (opts.Count == 0) return false;
+            MapCase to = Pick(opts);
+            Door.Kind = CaseKind.Nuee; to.Kind = CaseKind.Porte; to.Encounter = null; to.Seen = false; Door = to; Moved++;
+            foreach (MapAnnounce a in Announces) a.Old = true;
+            Since = K.Mandate;
+            return true;
         }
 
         /// Un bras vient d'être donné : la Repousse se pose, face cachée, à quelques pas. Rend la case (null : pas de place).
