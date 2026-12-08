@@ -231,6 +231,8 @@ namespace Deck.UI
             F.EventV e = f.evt;
             int me = v.playerId;
             PaperBack(_phase);
+            if (e.stage == 2) { DrawChestV2(v, f, e); return; }
+            if (e.stage == 3) { DrawInsigniaV2(v, f, e); return; }
             Texture2D sheet = _art != null ? _art.EventSheet(e.id) : null;
             BigCard(_phase, sheet, 6, 6, 36, 5.73f, 590, 560, 500, 781, 1f);
             if (e.vocal) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds);
@@ -248,9 +250,12 @@ namespace Deck.UI
                     if (cut > 0) { rule = text.Substring(cut + 1); text = text.Substring(0, cut); break; }
                 }
             float y = EventHeader(_phase, e.title, text, rule);
-            float countY = y + 56f;
+            y = RuleBox(_phase, e.rules, y);
+            SpoilButton(_phase, e);
+            bool ruled = !string.IsNullOrEmpty(e.rules);
+            float countY = y + (ruled ? 40f : 56f);
             BallotCount(_phase, !open, e.votedCount, f.playerCount, countY);
-            float under = countY + 76f;
+            float under = countY + (ruled ? 66f : 76f);
             bool voted = e.myVote != -2;
             var bars = new List<(BarSpec spec, bool sep)>();
             foreach (F.OptionV o in e.options)
@@ -296,6 +301,12 @@ namespace Deck.UI
             int seps = bars.Count(b => b.sep);
             float top = BarsTop(designate ? 436f : 500f, under, bars.Count, step, h + seps * 12f / Mathf.Max(1, bars.Count));
             if (bars.Count > 1 && top + (bars.Count - 1) * step + h + seps * 12f > 995f) step = Mathf.Max(h + 6f, (995f - h - seps * 12f - top) / (bars.Count - 1));
+            if (bars.Count > 0 && top + (bars.Count - 1) * step + h + seps * 12f > 995f)
+            {
+                // Une règle en clair prend de la place : les barres s'affinent pour tenir au-dessus du bas de l'écran.
+                step = Mathf.Max(62f, (995f - top - seps * 12f) / bars.Count);
+                h = Mathf.Max(56f, step - 8f);
+            }
             float yy = top;
             foreach (var b in bars)
             {

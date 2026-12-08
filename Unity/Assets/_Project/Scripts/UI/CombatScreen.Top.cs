@@ -163,6 +163,8 @@ namespace Deck.UI
             _stepT.text = here != null ? here.column.ToString() : "";
             _chapterT.text = Roman(f.chapterOrder + 1) + "  ·  " + Caps(f.chapterName);
             _deckCountT.text = f.deck.Count.ToString();
+            float relicsLeft = DrawMyRelics(v);
+            _chapterT.rectTransform.sizeDelta = new Vector2(Mathf.Clamp(relicsLeft - 790f - 16f, 120f, 820f), 44f);
             DrawOthers(v);
         }
 
@@ -193,7 +195,7 @@ namespace Deck.UI
         {
             if (_others == null) return;
             F.FlowView f = Flow;
-            var rows = new List<(string cls, int hp, int max, int hand, bool done, string name, bool alive, int en)>();
+            var rows = new List<(string cls, int hp, int max, int hand, bool done, string name, bool alive, int en, F.SeatV seat)>();
             if (f != null && !(f.combat != null && f.combat.final))
             {
                 bool combat = v.phase == "Combat" && f.combat != null && f.combat.heroes.Count > 0;
@@ -204,11 +206,16 @@ namespace Deck.UI
                     if (combat)
                         foreach (F.HeroV h in f.combat.heroes)
                             if (h.player == s.player) { hand = h.handCount; en = h.energy; done = h.ended; hp = h.hp; max = h.maxHp; alive = h.alive; }
-                    rows.Add((s.classId, hp, max, hand, done, s.name, alive, en));
+                    rows.Add((s.classId, hp, max, hand, done, s.name, alive, en, s));
                 }
             }
             var sb = new StringBuilder();
-            foreach (var r in rows) sb.Append(r.cls).Append(r.hp).Append('/').Append(r.max).Append(r.hand).Append('e').Append(r.en).Append(r.done).Append(r.alive).Append('|');
+            foreach (var r in rows)
+            {
+                sb.Append(r.cls).Append(r.hp).Append('/').Append(r.max).Append(r.hand).Append('e').Append(r.en).Append(r.done).Append(r.alive);
+                foreach (F.RelicV rl in r.seat.relics) sb.Append(rl.id).Append(',');
+                sb.Append('|');
+            }
             sb.Append("fez").Append(f != null ? f.fez : -1);
             string sig = sb.ToString();
             if (sig == _othersSig) return;
@@ -252,6 +259,7 @@ namespace Deck.UI
                     Image ok = Img(_others, "pastille_pret", "A fini");
                     Place(ok.rectTransform, r.en >= 0 ? 366 : (r.hand >= 0 ? 316 : 262), y, 22, 22);
                 }
+                OtherRelics(r.seat, r.en >= 0 ? 400f : (r.hand >= 0 ? 350f : 296f), y);
             }
         }
     }

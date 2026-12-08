@@ -1529,7 +1529,7 @@ namespace Deck.UI
                             }
                             hit = ScheduleStrike(seq, l);
                             cursor = Mathf.Max(cursor, seq.lastHit + 0.45f);
-                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, hit, true, l.amount);
+                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, hit, true, l.amount, true);
                             if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(hit, () => ShowClassVfx(hid, false)); } // blessé : griffures, flaque, encre qui ronge
                             feelAt = hit;
                             break;
@@ -1580,7 +1580,7 @@ namespace Deck.UI
         }
 
         /// <summary>Chiffre qui éclate à l'encre sur la cible ; les dégâts font trembler la carte et la barre de vie.</summary>
-        private void Pop(int targetId, string text, Color color, string picto, float at, bool damage, int amount = 0)
+        private void Pop(int targetId, string text, Color color, string picto, float at, bool damage, int amount = 0, bool punch = false)
         {
             if (!_unitsById.TryGetValue(targetId, out UnitW uw)) return;
             if (damage) uw.pendingHits++;
@@ -1625,7 +1625,9 @@ namespace Deck.UI
                 }
                 float seed = UnityEngine.Random.value * 10f;
                 var fx = new Fx { rt = rt, t0 = Now, life = 1.0f };
-                float[] pop = { 0.4f, 1.45f, 1.2f, 1.05f, 1f };
+                // Coup d'ange : le nombre jaillit tout de suite à × 1,5 à l'image d'impact, puis revient.
+                float[] pop = punch ? new[] { 1.5f, 1.5f, 1.28f, 1.1f, 1.02f, 1f } : new[] { 0.4f, 1.45f, 1.2f, 1.05f, 1f };
+                if (punch) DebugPunchSeen = true;
                 fx.tick = (f, k) =>
                 {
                     float st = Step(Now - f.t0);
@@ -1829,6 +1831,10 @@ namespace Deck.UI
         /// <summary>Tests : une carte de la scène est au moment du coup de son attaque.</summary>
         public bool DebugAtHit { get { float h = Deck.Vfx.CardFlipbook.HitTime; foreach (UnitW u in _unitsById.Values) { float a = Now - u.actStart; if (u.actKind == 0 && a > h - 0.04f && a < h + 0.06f) return true; } return false; } }
         /// <summary>Tests : un héros vient d'être touché (il recule).</summary>
+        /// <summary>Pour le test : un nombre de coup d'ange a jailli à × 1,5 ; un clic a accéléré les coups.</summary>
+        public bool DebugPunchSeen, DebugStrikeFastSeen;
+        public bool DebugStrikesPlaying => Now <= _strikesUntil;
+        public float DebugTimeShift => _timeShift;
         public bool DebugHeroRecoil { get { foreach (UnitW u in _unitsById.Values) { float r = Now - u.recoilStart; if (!u.monster && r >= 0f && r < 0.1f) return true; } return false; } }
 
         private void TickFocus(UnitW uw, float now)
