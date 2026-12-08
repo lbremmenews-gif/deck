@@ -440,6 +440,39 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Un_bras_en_moins_prive_d_energie_un_tour_sur_deux_et_se_lit_dans_les_etats()
+        {
+            ArcanaRun run = Run(4);
+            run.Party[0].LostArm = true;
+            ArcanaCombat k = run.StartCombat("marge");
+            Assert.True(k.Heroes[0].Energy > 0);
+            Assert.Contains(k.ViewFor(0).Heroes[0].Statuses, x => x.Id == "bras_droit" && x.Bad);
+            for (int i = 0; i < k.Heroes.Count; i++) k.EndTurn(i);
+            if (!k.Over)
+            {
+                Assert.Equal(2, k.Round);
+                Assert.Equal(0, k.Heroes[0].Energy);
+                Assert.True(k.Heroes[1].Energy > 0);
+            }
+        }
+
+        [Fact]
+        public void Sur_la_grande_carte_un_paquet_fait_sortir_deux_cartes_de_base()
+        {
+            ArcanaRun run = Run(9);
+            run.Steps = 3;
+            HeroLoadout l = run.Party[1];
+            int size = l.Deck.Count, basics = Basics(l);
+            CardPack pack = run.PackOffers(1, 0)[0];
+            Assert.Equal(2, pack.Remove);
+            List<ArcanaCard> gone = run.TakePack(1, pack);
+            Assert.Equal(2, gone.Count);
+            Assert.All(gone, g => Assert.Equal(Rarity.Depart, g.Rarity));
+            Assert.Equal(size + 1, l.Deck.Count);
+            Assert.Equal(basics - 2, Basics(l));
+        }
+
+        [Fact]
         public void Prendre_un_paquet_ajoute_ses_trois_cartes_et_retire_une_carte_de_base()
         {
             ArcanaRun run = Run(9);

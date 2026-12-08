@@ -1,14 +1,23 @@
 # Melchisedec : le combat à deck
 
-Version du 8 décembre 2026. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
-Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (253 tests) et équilibré par simulation.
+Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
+Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (285 tests) et équilibré par simulation.
+
+Ce qui a changé le 8 décembre au soir, à la demande de Loïc (« on n'a pas le sentiment de construire un deck », « c'est nul », « il faut que le jeu soit plus lisible ») :
+
+- **L'Assaut général est retiré.** Marquer un ange à quatre ne déclenche plus rien. Les Marques restent, chacune avec son effet (section 4).
+- **On part avec un jeu tout simple** : 5 attaques, 5 armures. Tout le reste se gagne (section 4 bis).
+- **Les récompenses sont des paquets de 3 cartes**, et **la Maîtrise** récompense celui qui suit un style (section 4 bis).
+- **Les malus se lisent en clair** : chaque état a un nom, un chiffre et une phrase (section 4).
+- **Des événements « enquête ou puissance »**, et **L'Enlèvement** avec ses cartes OVNI (section 8).
+- **La grande carte ouverte** : la force des anges suit le nombre de pas (section 16).
 
 Ce qui a changé le 8 décembre au matin, à la demande de Loïc (« plein de choses pas claires », « pas assez satisfaisant ») :
 
-- **« Grand Arcane » n'existe plus.** C'est l'**Assaut général**, avec une règle plus simple, sans seuils. Les « Présages » s'appellent des **Marques** (section 4).
+- Les « Présages » s'appellent des **Marques** (section 4).
 - **Le Serpent invoque un familier** qui mord et qui prend les coups à sa place (section 5).
 - **Un sous-boss, la Main de Dieu** : la main de l'écran du chemin (section 15).
-- **On monte en puissance pendant la partie** : l'Assaut général donne une carte et une énergie à chacun, et il y a un trésor par chapitre (section 13).
+- **On monte en puissance pendant la partie** : il y a un trésor par chapitre (section 13).
 
 Ce qui a changé le 7 décembre au soir et dans la nuit du 8, à la demande de Loïc :
 
@@ -25,8 +34,8 @@ Légende des tableaux : 🤝 carte d'équipe (elle sert un allié ou toute la ta
 
 - Chaque joueur a son deck. À chaque tour : il pioche 5 cartes, il a 3 énergies, il joue ce qu'il peut, le reste part en défausse. Quand la pioche est vide, la défausse est remélangée.
 - Les quatre joueurs jouent pendant la même phase, dans l'ordre qu'ils veulent. L'ordre compte : c'est là que naissent les combos entre joueurs. Ensuite les anges agissent, et ils annoncent toujours leur coup à l'avance. Ils frappent **toute la table** : chacun pare pour soi, et l'Armure ne tient qu'un tour.
-- Chaque classe a sa mécanique, ses cartes à elle, et une Marque qu'elle pose sur les ennemis. Quand un ange a été marqué par toute la table, c'est l'**Assaut général** : il perd un cinquième de ses PV, il est sonné, et chacun pioche une carte et gagne une énergie.
-- Après chaque combat, chacun choisit un « souvenir » (une nouvelle carte) parmi trois. Au Carole Hotel, on se soigne, on améliore une carte, on achète une mention au Colporteur. Il n'y a qu'**un seul tribunal** dans la partie, à l'hôtel du milieu.
+- Chaque classe a sa mécanique, ses cartes à elle, et une Marque qu'elle pose sur les ennemis. Les Marques sont des malus : chacune affaiblit l'ange à sa façon, pour toute la table.
+- On part avec 5 attaques et 5 armures toutes simples. Après chaque combat, chacun choisit **un paquet de 3 cartes** parmi trois : c'est ainsi qu'on construit son deck. Au Carole Hotel, on se soigne, on améliore une carte, on achète une mention au Colporteur. Il n'y a qu'**un seul tribunal** dans la partie, à l'hôtel du milieu.
 - Les combats sont durs. Ce qui fait gagner la table, ce sont les **événements votés** : un coffre de **reliques** (gardées toute la partie), des souvenirs de boss, des soins. Le possédé peut les gâcher sans se dévoiler. Chacun porte aussi jusqu'à trois **fioles**, à boire ou à tendre à un allié.
 - Un joueur est possédé par Melchisédech. Il joue les mêmes cartes que les autres, mais il a trois **Voix** anonymes par combat, des cartes louches à glisser dans son deck, et parfois un bulletin en trop dans l'urne.
 - Plus le possédé reste caché, plus il amasse de **Dîme**, qu'il dépense en secret pour renforcer les anges. Et au **combat final, c'est lui qui joue Melchisédech**, à un contre trois, avec son propre deck. Le démasquer à temps affaiblit ce dernier combat.
@@ -83,9 +92,9 @@ Mots-clés (il n'y en a que quatre) :
 
 **Fioles.** Pendant son tour, un joueur peut utiliser une de ses fioles : gratuite, une seule fois, ce n'est pas une carte (section 13).
 
-## 4. Les Marques et l'Assaut général
+## 4. Les Marques et les états
 
-Chaque classe pose sa Marque sur les ennemis. Chacune a une règle simple, utile à toute la table :
+Chaque classe pose sa Marque sur les ennemis. Une Marque est un malus de l'ange, utile à toute la table :
 
 | Marque | Classe | Ce qu'elle fait |
 |---|---|---|
@@ -94,23 +103,74 @@ Chaque classe pose sa Marque sur les ennemis. Chacune a une règle simple, utile
 | Aveu (Coupe) | Hibou | La première carte que chaque héros joue sur cet ennemi à chaque tour lui donne autant d'Armure que d'Aveux. |
 | Gage (Denier) | Rat | Ne baisse pas. À la fin du tour, si le Gage dépasse les PV de l'ennemi, il est **saisi** : il tombe. |
 
-**L'Assaut général.** Dès qu'un ange a été marqué par **tous les héros debout**, il perd 20 % de ses PV (10 % pour un boss), il est sonné un tour (un boss est Affaibli deux tours à la place), et chaque héros pioche 1 carte et gagne 1 énergie. Ensuite, il faut le marquer à nouveau.
+**Il n'y a plus d'Assaut général.** Jusqu'au 8 décembre, un ange marqué par les quatre héros perdait un cinquième de ses PV. Loïc l'a retiré (« c'est nul ») : l'écran était chargé de cases à cocher et l'effet partait presque tout seul. Les Marques gardent chacune leur effet, rien de plus. Dans le code, `Balance.Assault` vaut `false` ; les anciens champs des vues existent encore mais restent vides.
 
-C'est toute la règle. Il n'y a plus de seuils à atteindre ni de roue à remplir : une seule Marque de chaque héros suffit. Sous chaque ange, quatre cases, une par héros : une case s'allume dès que ce héros a marqué. Quand il n'en manque qu'une, tout le monde voit laquelle, et donc **qui** fait attendre la table.
+**Les Marques sautent.** Quand un ange meurt, ses Marques ne meurent pas avec lui : elles passent à l'ange vivant le plus marqué.
 
-Ce que cette règle change par rapport à l'ancien « Grand Arcane » :
+**Effacer.** Un ange ordinaire qui « efface les Marques » (le Greffier) retire la moitié de ce qui est empilé. Les boss effacent tout. La Voix « Parjure » du possédé coupe en deux la Marque la plus haute.
 
-- **On la comprend en une phrase**, et elle se lit sur l'écran sans compter.
-- **Les Marques posées ne sont plus effacées par l'Assaut** : les Brûlures continuent de ronger, les Entailles de faire mal. On ne perd rien à le déclencher.
-- **Elle paie tout de suite** : une carte et une énergie de plus pour chacun, pendant que l'ange est sonné. C'est le tour où la table enchaîne.
-- **Elle sert l'enquête** : celui qui n'a pas marqué est connu de tous. Ce n'est pas une preuve (il n'avait peut-être pas la carte en main), mais c'est une chose dont on peut parler. Les règles comptent, pour chaque héros, les tours où il était le seul à manquer (`HeroView.AssaultHeldUp`).
-- Un héros à terre ne bloque pas l'Assaut : seuls les héros debout comptent.
+### Des états écrits en clair
 
-**Les Marques sautent.** Quand un ange meurt, ses Marques ne meurent pas avec lui : elles passent, avec les cases allumées, à l'ange vivant le plus marqué. Si le saut complète les quatre cases du voisin, l'Assaut part aussitôt.
+Loïc : « on ne voit pas bien les débuffs ». Chaque état porté par un ange ou par un héros a maintenant un nom, un chiffre et une phrase, et l'écran n'a rien à deviner : il affiche la liste que donnent les règles (`FoeView.Statuses`, `HeroView.Statuses`), les malus d'abord. Exemple : « 5 Brûlure », et au survol « À la fin du tour, il perd 5 PV, puis la Brûlure baisse de 1 ».
 
-**Effacer.** Un ange ordinaire qui « efface les Marques » (le Greffier) retire la moitié de ce qui est empilé et éteint les cases : il faut marquer à nouveau. Les boss effacent tout. La Voix « Parjure » du possédé éteint une case.
+| Sur un ange | Ce que dit la phrase |
+|---|---|
+| Sonné | Il perd son prochain coup. |
+| Affaibli N | Ses coups font 25 % de dégâts en moins, encore N tours. |
+| Entaille, Brûlure, Aveu, Gage | Voir le tableau des Marques. |
+| Tenu | Ce tour, il subit le double des dégâts des autres joueurs. |
+| Relais | La prochaine Attaque d'un autre joueur sur lui est jouée deux fois. |
+| Sapé N | Chacun de ses coups fait N dégâts de moins. |
+| Force N | Chacun de ses coups fait +N dégâts (c'est un bonus pour lui). |
 
-Mesuré chez les robots : un à deux Assauts par combat ordinaire, deux contre un boss. Réglages : `Balance.AssaultPercent` 20, `AssaultBossPercent` 10, `AssaultDraw` 1, `AssaultEnergy` 1, `ArcaneWeakTurns` 2.
+| Sur un héros | Ce que dit la phrase |
+|---|---|
+| Enfermé, Derrière la Porte, Isolé | Ce que la Main de Dieu, la Porte ou l'Éclusier lui ont fait. |
+| Engourdi N, Main courte N | Au prochain tour : N énergie ou N cartes de moins. |
+| Force N, Piquants N | Ses attaques font +N ; qui le frappe subit N. |
+| Provocation, Protégé, Main tenue | Qui encaisse à la place de qui, ce tour. |
+| Coups brûlants, Bis, En Ombre | L'effet de la carte qu'il vient de jouer. |
+| Armure gardée N | Ce qu'une carte ou une relique lui a fait garder du tour d'avant. |
+| Maîtrise 1 ou 2 | Son palier dans son style (section 4 bis). |
+| Un bras en moins | « Le Bras droit » (grande carte) : aucune énergie aux tours pairs, jusqu'à la Repousse (`HeroLoadout.LostArm`). |
+
+Les héros n'ont ni Brûlure, ni Faible, ni Fragile : les anges les gênent par l'énergie, la pioche, l'enfermement et les Malédictions (des cartes mortes dans le deck).
+
+## 4 bis. Construire son deck
+
+Demandes de Loïc du 8 décembre : « on n'a pas le temps de faire un deck sympa », puis « on a au début que des cartes défense d'armure ou attaque simple et on construit petit à petit son deck », « les récompenses pourraient être un pack de plusieurs cartes », et enfin « la partie deckbuilding est trop absente ».
+
+**Le jeu de départ.** Dix cartes : 5 attaques simples et 5 armures simples. Aucune ne pose de Marque.
+
+| Classe | Attaque (x5) | Armure (x5) |
+|---|---|---|
+| Crapaud | Coup de Langue : 5 dégâts, 2 Armure | Dos Rond : 6 Armure |
+| Rat | Pickpocket : 3 dégâts, 2 fois | Esquive : 4 Armure, pioche 1 |
+| Hibou | Coup d'Aile : 6 dégâts | Aile Repliée : un héros gagne 5 Armure |
+| Serpent | Coup de Croc : 7 dégâts | Écailles : 5 Armure, 3 de plus s'il a Mué une carte ce tour |
+
+**Le Bagage.** Avant le premier combat, chacun choisit 1 bagage parmi 3 : deux paquets de style de sa classe (3 cartes, à la place d'une carte de base) et une surprise (un souvenir rare, une relique, trois cartes de base en moins, ou trois cartes améliorées). C'est le premier paquet.
+
+**Les paquets.** Après chaque combat gagné, chacun choisit **un paquet de 3 cartes parmi trois** :
+
+1. un paquet de **son style** (celui de son bagage, sinon celui dont il a le plus de cartes) ;
+2. un paquet d'**un autre style** de sa classe ;
+3. un **Pêle-Mêle** : pas de plan, mais des cartes un niveau plus rares. C'est le seul où peut se glisser une carte louche.
+
+Les 3 cartes entrent dans le deck et **une carte de base en sort** (celle qu'on a le plus en double) ; **deux** sur la grande carte, où les combats sont plus rares. Le deck passe ainsi de 10 cartes à une vingtaine, dont presque plus aucune carte de base.
+
+**La Maîtrise.** Chaque paquet fait avancer un but visible :
+
+- avec **4 cartes gagnées d'un même style**, une carte de ce style vient **en plus dans la main** au début de chaque combat ;
+- avec **8**, la première carte de ce style jouée à chaque tour **coûte 1 de moins**.
+
+L'écran des paquets dit où on en est (« Tu as 3 cartes de ce style. Avec ce paquet : 6, premier palier de Maîtrise »). Le choix est réel : suivre son style pour la Maîtrise, ou prendre le Pêle-Mêle pour ses cartes plus rares.
+
+**Le Troc.** Une carte gagnée seule (dans un événement) peut prendre la place d'une carte de base.
+
+**Ce que les robots mesurent.** Un jeu de départ qui ne prend aucun paquet ne gagne jamais. Avec les paquets, une table gagne une partie sur deux, et un deck finit à 23 cartes dont 17 de son style. Leçon gardée : quand l'attaque de base posait une Marque, l'Assaut général partait tout seul et ajouter des cartes affaiblissait le deck.
+
+Dans le code : `ArcanaRun.BagOffers` / `TakeBag`, `PackOffers` / `TakePack` (classe `CardPack`), `MasteryOf` (classe `StyleProgress`), `ArcanaBot.PickPack`, `Balance.PackSize` 3, `PackRemove` 1, `MasteryFirst` 4, `MasterySecond` 8. En partie à six chapitres, seul un gardien donne un paquet de 3 (`PackSizeLong`).
 
 ## 5. Les quatre classes
 
@@ -171,7 +231,7 @@ Combos dans son deck :
 - **Brûlure** : un poison qui ronge à chaque tour. Catalyseur la double, Épidémie la déclenche tout de suite, Vapeurs en pose à chaque tour.
 - **Alambic** : de l'énergie en plus et des sorts à coût variable. Déluge de Feu dépense tout.
 - **Sang** (nouveau) : il paie en PV. Saignée (perd 3 PV, pioche 2), Morsure Profonde, Transfusion (donne ses PV à un allié). Sang Chaud donne +1 Force à chaque paiement, Dernier Souffle frappe selon les PV qui lui manquent, Fièvre donne 1 énergie de plus sous la moitié des PV, Ventouse le soigne des dégâts faits.
-- **Familier** (nouveau, demande de Loïc) : le Serpent invoque une créature qui se tient à côté de lui. À la fin de son tour, elle mord l'ange le plus blessé, et sa morsure pose une Brûlure (donc elle marque pour l'Assaut général). Tant qu'elle vit, elle prend à sa place les coups que son Armure n'arrête pas. Un seul familier à la fois : le nouveau prend la place de l'ancien et garde la Morsure qu'il avait apprise, plus 1.
+- **Familier** (nouveau, demande de Loïc) : le Serpent invoque une créature qui se tient à côté de lui. À la fin de son tour, elle mord l'ange le plus blessé, et sa morsure pose une Brûlure. Tant qu'elle vit, elle prend à sa place les coups que son Armure n'arrête pas. Un seul familier à la fois : le nouveau prend la place de l'ancien et garde la Morsure qu'il avait apprise, plus 1.
 
   | Familier | PV | Sa morsure |
   |---|---|---|
@@ -209,7 +269,6 @@ C'est le cœur du jeu. Chaque combo demande de se parler et de jouer dans le bon
 | **Le Brelan** | Rat + tous | Brelan frappe plus fort par Marque différente posée sur la cible : chacun pose le sien, le Rat encaisse. |
 | **Le Bouclier contre les Voix** | Hibou + tous | Silence dans les Rangs : ce tour, une Voix du possédé est dépensée pour rien. À poser avant le tour où la table joue son gros coup. |
 | **La Saisie** | Rat + tous | Le Rat monte le Gage, les autres descendent les PV. L'ennemi tombe quand les deux se croisent. Les Brûlures comptent : elles rongent juste avant la saisie. |
-| **L'Assaut général** | Toute la table | Chaque héros debout a marqué le même ange : 20 % de ses PV, sonné, une carte et une énergie pour chacun. |
 
 Le Grelot mérite sa ligne : 8 dégâts, puis il gagne +6 et saute dans la main d'un allié au hasard. Bien joué, il fait le tour de la table et finit à 30 ou 40 dégâts pour 1 énergie. Tout le monde voit dans quelle main il s'arrête.
 
@@ -362,7 +421,6 @@ Demande de Loïc : le traître a des bonus selon le temps passé caché et les o
 |---|---|
 | La Chute | Qu'un autre que lui tombe à terre pendant le combat. |
 | La Lenteur | Que le combat dure au moins 7 tours (9 contre un élite ou un boss). |
-| La Sourdine | Qu'aucun Assaut général n'éclate. |
 | La Saignée | Que la table perde au moins 30 % de ses PV pendant le combat. |
 | L'Indemne | Finir le combat en meilleur état que tous les autres. |
 
@@ -380,7 +438,7 @@ Les robots les réussissent trois fois sur dix. Ils le poussent à des gestes qu
 | Sceau de Chair | 3 | Combat final : Melchisédech a 10 % de PV en plus. |
 | Sceau de Colère | 3 | Combat final : +1 Force dès le début. |
 | Sceau de Hâte | 3 | Combat final : 1 carte de plus par tour, 1 énergie de plus au premier tour. |
-| Sceau du Silence | 3 | Combat final : le premier Assaut général sur Melchisédech est étouffé. |
+| Sceau du Silence | 3 | Combat final : les 4 premières Marques posées sur Melchisédech ne prennent pas. |
 | Sceau du Trône | 4 | Combat final : Le Greffier se tient à côté de lui. |
 
 Quand un achat fait effet, toute la table lit « Quelqu'un a payé la Dîme : … ». Elle sait donc que le possédé est riche et ce qu'il a choisi, pas qui il est. Chaque Sceau ne s'achète qu'une fois.
@@ -450,7 +508,7 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
 
 ## 13. Entre les combats
 
-- **Souvenirs** : après chaque combat gagné, chacun choisit 1 carte parmi 3 de sa classe. Il y a cinq raretés, et plus un souvenir est rare, plus il est dur à obtenir. Les chances de chaque carte proposée dépendent du combat gagné :
+- **Souvenirs** : après chaque combat gagné, chacun choisit 1 paquet de 3 cartes parmi trois (section 4 bis). Il y a cinq raretés, et plus un souvenir est rare, plus il est dur à obtenir. Les chances de chaque carte proposée dépendent du combat gagné :
 
 | Rareté | Cartes par classe | Combat ordinaire | Élite | Boss |
 |---|---|---|---|---|
@@ -496,13 +554,13 @@ Un objet qu'un joueur garde toute la partie et qui agit tout seul. Tout le monde
 | oeil_de_verre | L'Œil de Verre | tous | ordinaire | Tes écrans de souvenirs proposent une carte de plus. | Un œil de verre qui regarde ailleurs que là où on le pose. |
 | chapelet | Le Chapelet Sans Fin | tous | ordinaire | Tous les 3 tours : +1 énergie. | Un chapelet dont on ne trouve pas le bout ; il fait trois fois le tour du cou. |
 | vertebre | La Vertèbre de Secours | tous | ordinaire | Au début de ton tour, si tu es à la moitié de tes PV ou moins : 6 Armure. | Une vertèbre accrochée derrière une vitre, avec un petit marteau. |
-| calice | Le Calice Ébréché | tous | ordinaire | Quand la table déclenche un Assaut général : chaque héros gagne 8 Armure. | Un calice ébréché d'un côté ; quatre pailles dedans. |
+| calice | Le Calice Ébréché | tous | ordinaire | Quand un ange tombe : chaque héros gagne 6 Armure. | Un calice ébréché d'un côté ; quatre pailles dedans. |
 | clochette | La Clochette du Bedeau | tous | ordinaire | Au début de chaque combat : le héros le plus blessé gagne 10 Armure. | Une clochette sans battant ; elle sonne quand même quand quelqu'un a mal. |
 | suaire | Le Suaire à Carreaux | tous | insigne | +1 énergie à chaque tour. Tu pioches 1 carte de moins à chaque tour. | Un grand drap à carreaux de nappe, avec la marque d'un visage qui sourit. |
 | tibia | Le Tibia de Saint Personne | tous | insigne | Au début de chaque combat : +2 Force. | Un tibia dans une châsse dorée ; la plaque du nom a été grattée. |
 | aureole_cabossee | L'Auréole Cabossée | tous | insigne | À chaque combat, la première carte que tu joues est jouée deux fois. | Une auréole tordue, redressée à la main, qui ne tient plus qu'avec du fil de fer. |
 | coeur_en_bocal | Le Cœur en Bocal | tous | insigne | +15 PV max. Après chaque combat gagné : récupère 4 PV de plus. | Un bocal à cornichons ; dedans un cœur bat lentement, étiquette « ne pas secouer ». |
-| langue_de_feu | La Langue de Feu | tous | insigne | Quand la table déclenche un Assaut général : chaque héros gagne 1 énergie. | Une petite flamme qui flotte au-dessus d'un bougeoir vide et tire la langue. |
+| langue_de_feu | La Langue de Feu | tous | insigne | Quand un ange tombe : chaque héros gagne 1 énergie. | Une petite flamme qui flotte au-dessus d'un bougeoir vide et tire la langue. |
 | pierre_a_aiguiser | La Pierre à Aiguiser | Le Crapaud | ordinaire | Au début de chaque combat : Forge 3 (L'Épée arrive dans ta main). | Une pierre à aiguiser usée en creux, posée sur un nénuphar. |
 | coquille | La Coquille d'Œuf | Le Crapaud | ordinaire | Au début de chaque tour : 3 Armure. | Une demi-coquille d'œuf portée en casque, fendue et recollée. |
 | mouche_du_coche | La Mouche du Coche | Le Crapaud | insigne | Chaque fois qu'une de tes cartes te donne de l'Armure : 3 dégâts à un ennemi au hasard. | Une grosse mouche attachée par un fil à une roue de chariot ; c'est elle qui tire. |
@@ -550,15 +608,15 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 
 ## 14. Toutes les cartes
 
-187 cartes : 19 gestes, 158 souvenirs (34 à 45 par classe), 4 souvenirs interdits, et 6 jetons et malédictions. 🤝 = carte d'équipe, 🕳 = carte louche. Tableaux produits par `dotnet run --project Prototype/Sim -- arcanes cartes`.
+194 cartes, dont 8 cartes de départ (deux par classe), les souvenirs de chaque classe, 5 cartes OVNI, 4 souvenirs interdits, et les jetons et malédictions. 🤝 = carte d'équipe, 🕳 = carte louche. « Geste » = carte de départ. Tableaux produits par `dotnet run --project Prototype/Sim -- arcanes cartes`.
 
 ### Le Crapaud : Carapace
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
 |---|---|---|---|---|---|
 | Coup de Langue | 1 | Attaque | Geste | 5 dégâts. 2 Armure. | 7 dégâts. 3 Armure. |
 | Dos Rond | 1 | Parade | Geste | 6 Armure. | 8 Armure. |
-| Coup de Tête | 2 | Attaque | Geste | 8 dégâts. 2 Entailles. | 11 dégâts. 3 Entailles. |
-| Écrasement | 1 | Attaque | Geste | Dégâts égaux à ton Armure. | Coûte 1 de moins. |
+| Coup de Tête | 2 | Attaque | Commune | 8 dégâts. 2 Entailles. | 11 dégâts. 3 Entailles. |
+| Écrasement | 1 | Attaque | Commune | Dégâts égaux à ton Armure. | Coûte 1 de moins. |
 | Vague de Vase | 1 | Attaque | Commune | 5 Armure. 5 dégâts. | 7 Armure. 7 dégâts. |
 | Gifle Palmée | 1 | Attaque | Commune | 9 dégâts. Pioche 1. | 13 dégâts. Pioche 1. |
 | Ventre Dur | 1 | Parade | Commune | 8 Armure. Pioche 1. | 11 Armure. Pioche 1. |
@@ -604,8 +662,8 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 |---|---|---|---|---|---|
 | Pickpocket | 1 | Attaque | Geste | 3 dégâts, 2 fois. | 4 dégâts, 2 fois. |
 | Esquive | 1 | Parade | Geste | 4 Armure. Pioche 1. | 6 Armure. Pioche 1. |
-| Croche-Patte | 0 | Attaque | Geste | 3 dégâts. Affaibli 1. | 4 dégâts. Affaibli 1. |
-| Mise en Gage | 1 | Parade | Geste | 8 Gages. | 11 Gages. |
+| Croche-Patte | 0 | Attaque | Commune | 3 dégâts. Affaibli 1. | 4 dégâts. Affaibli 1. |
+| Mise en Gage | 1 | Parade | Commune | 8 Gages. | 11 Gages. |
 | Poignée de Babioles | 1 | Parade | Commune | Ajoute 3 Babioles à ta main. Mue. | Coûte 1 de moins. |
 | Cape et Babiole | 1 | Parade | Commune | 6 Armure. Ajoute 1 Babiole à ta main. | 8 Armure. Ajoute 1 Babiole à ta main. |
 | Coup Fourré | 1 | Attaque | Commune | 8 dégâts. Affaibli 1. | 11 dégâts. Affaibli 1. |
@@ -646,12 +704,13 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 ### Le Hibou : Veille
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
 |---|---|---|---|---|---|
-| Coup de Bec | 1 | Attaque | Geste | Veille. 5 dégâts, +3 par tour passé dans ta main. | Veille. 7 dégâts, +3 par tour passé dans ta main. |
+| Coup d'Aile | 1 | Attaque | Geste | 6 dégâts. | 8 dégâts. |
 | Aile Repliée | 1 | Parade | Geste | Un héros (toi ou un autre) gagne 5 Armure. | Un héros (toi ou un autre) gagne 7 Armure. |
-| Confession | 1 | Attaque | Geste | 4 dégâts. 2 Aveux. | 6 dégâts. 3 Aveux. |
-| Bénédiction | 1 | Parade | Geste | Veille. Un héros gagne 8 Armure. | Veille. Un héros gagne 11 Armure. |
-| Éclipse | 1 | Attaque | Geste | 6 dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %. | 8 dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %. |
-| Aube | 1 | Parade | Geste | Passe en Lumière : chaque héros gagne 2 Armure par carte que tu as jouée en Ombre. Puis un héros gagne 6 Armure. | Passe en Lumière : chaque héros gagne 2 Armure par carte que tu as jouée en Ombre. Puis un héros gagne 8 Armure. |
+| Coup de Bec | 1 | Attaque | Commune | Veille. 5 dégâts, +3 par tour passé dans ta main. | Veille. 7 dégâts, +3 par tour passé dans ta main. |
+| Confession | 1 | Attaque | Commune | 4 dégâts. 2 Aveux. | 6 dégâts. 3 Aveux. |
+| Bénédiction | 1 | Parade | Commune | Veille. Un héros gagne 8 Armure. | Veille. Un héros gagne 11 Armure. |
+| Éclipse | 1 | Attaque | Commune | 6 dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %. | 8 dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %. |
+| Aube | 1 | Parade | Commune | Passe en Lumière : chaque héros gagne 2 Armure par carte que tu as jouée en Ombre. Puis un héros gagne 6 Armure. | Passe en Lumière : chaque héros gagne 2 Armure par carte que tu as jouée en Ombre. Puis un héros gagne 8 Armure. |
 | Hululement 🤝 | 1 | Parade | Commune | Un allié gagne 4 Force pour ce tour. | Un allié gagne 6 Force pour ce tour. |
 | Plume 🤝 | 1 | Parade | Commune | Un allié pioche 2 cartes. Pioche 1. | Coûte 1 de moins. |
 | Sermon | 1 | Attaque | Commune | 7 dégâts. 2 Aveux. | 10 dégâts. 3 Aveux. |
@@ -699,11 +758,11 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 ### Le Serpent : Mue
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
 |---|---|---|---|---|---|
-| Crachat | 1 | Attaque | Geste | 4 dégâts. 2 Brûlures. | 6 dégâts. 3 Brûlures. |
+| Coup de Croc | 1 | Attaque | Geste | 7 dégâts. | 10 dégâts. |
 | Écailles | 1 | Parade | Geste | 5 Armure. Encore 3 si tu as Mué une carte ce tour. | 7 Armure. Encore 4 si tu as Mué une carte ce tour. |
-| Morsure | 1 | Attaque | Geste | 3 dégâts. 4 Brûlures. | 4 dégâts. 6 Brûlures. |
-| Mue | 1 | Parade | Geste | Mue une carte de ta main. Pioche 2. | Coûte 1 de moins. |
-| L'Œuf | 1 | Parade | Geste | Invoque une Couleuvre : 8 PV, elle mord à la fin de ton tour (3 dégâts, 1 Brûlure) et prend les coups à ta place. Mue. | Coûte 1 de moins. |
+| Crachat | 1 | Attaque | Commune | 4 dégâts. 2 Brûlures. | 6 dégâts. 3 Brûlures. |
+| Morsure | 1 | Attaque | Commune | 3 dégâts. 4 Brûlures. | 4 dégâts. 6 Brûlures. |
+| Mue | 1 | Parade | Commune | Mue une carte de ta main. Pioche 2. | Coûte 1 de moins. |
 | Venin | 1 | Parade | Commune | 6 Brûlures. | 8 Brûlures. |
 | Fiole | 2 | Parade | Commune | 3 Brûlures sur un ennemi au hasard, 3 fois. | 4 Brûlures sur un ennemi au hasard, 3 fois. |
 | Vieille Peau | 1 | Parade | Commune | 7 Armure. Mue une carte de ta main. | 10 Armure. Mue une carte de ta main. |
@@ -714,6 +773,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Braise | 1 | Attaque | Commune | 5 dégâts et 2 Brûlures à TOUS les ennemis. | 7 dégâts et 3 Brûlures à TOUS les ennemis. |
 | Saignée | 0 | Parade | Commune | Perds 3 PV. Pioche 2. | — |
 | Feu Follet | 0 | Attaque | Commune | Éphémère. 6 dégâts. 3 Brûlures. | Éphémère. 8 dégâts. 4 Brûlures. |
+| L'Œuf | 1 | Parade | Commune | Invoque une Couleuvre : 8 PV, elle mord à la fin de ton tour (3 dégâts, 1 Brûlure) et prend les coups à ta place. Mue. | Coûte 1 de moins. |
 | Au Pied ! | 1 | Attaque | Commune | Ton familier mord la cible 2 fois. Si tu n'en as pas : invoque une Couleuvre. | Coûte 1 de moins. |
 | La Becquée | 1 | Parade | Commune | Ton familier gagne 6 PV et +2 Morsure pour tout le combat. Si tu n'en as pas : invoque une Couleuvre. | Coûte 1 de moins. |
 | Le Nid | 1 | Parade | Commune | Invoque une Couleuvre. Pioche 1. | Coûte 1 de moins. |
@@ -794,7 +854,7 @@ Demande de Loïc : la main qu'on voit sur l'écran où l'on choisit son chemin d
 | **L'Auriculaire** | Trois pichenettes sur le héros qui a le moins de PV. | Couvrir le plus fragile. |
 
 - **Les doigts se replient.** Chaque cinquième de ses PV perdu replie un doigt, en partant du petit : l'Auriculaire, puis l'Annulaire, le Majeur, l'Index. Un doigt replié ne joue plus. Et si c'est lui qui allait jouer ce tour-ci, **son coup est annulé** : la Main secoue ses doigts et ne fait rien. Replier l'Index libère aussi le héros enfermé. Au dernier cinquième, elle ferme le poing et frappe toute la table à chaque tour.
-- **Ce que ça donne à jouer.** À chaque tour une question différente : qui couvrir, faut-il tout miser sur les dégâts pour libérer l'ami enfermé, peut-on replier le doigt avant qu'il tombe ? Un héros enfermé ne compte plus pour l'Assaut général : les trois autres peuvent le déclencher seuls, et l'Assaut suffit souvent à faire lâcher prise.
+- **Ce que ça donne à jouer.** À chaque tour une question différente : qui couvrir, faut-il tout miser sur les dégâts pour libérer l'ami enfermé, peut-on replier le doigt avant qu'il tombe ?
 - **Ce que l'enquête y gagne.** Qui a blessé la Main pendant qu'un allié était enfermé se sait (`HeroView.JailBreak`), comme ce que chacun a donné au héros visé par le Pouce ou l'Auriculaire (`HeroView.ShownCover`). Un possédé qui traîne des pieds se voit.
 - Le Pouce et l'Auriculaire ne visent qu'un héros : c'est une exception voulue à la règle « un ange frappe toute la table ». L'Index n'enferme jamais le dernier héros libre (il le pique à la place).
 - **Sa place.** Partie courte : rencontre `main_de_dieu`, à la place de l'Ophanim, juste avant le dernier Carole Hotel. Partie complète : rencontre `ch4_main`, premier combat du quatrième ciel, tout de suite après le tribunal du milieu. Elle est seule en scène.
@@ -804,6 +864,23 @@ Demande de Loïc : la main qu'on voit sur l'écran où l'on choisit son chemin d
 Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâts de base : `Balance.ChapterHp` {92, 124, 158, 194, 228, 262} et `ChapterDamage` {34, 38, 43, 48, 53, 58} pour les chapitres I à VI. Les dégâts de base sont bas parce que chaque attaque touche les quatre héros. Par-dessus, `FoeHpPercent` 117 et `FoeDamagePercent` 115 durcissent tous les anges.
 
 ## 16. Équilibrage
+
+**Chiffres du 8 décembre au soir** (sans Assaut général, jeux de départ simples, paquets, Maîtrise). Parties de robots à quatre avec un possédé :
+
+| Format | La table gagne | Deck à la fin |
+|---|---|---|
+| Partie courte (6 combats, puis Melchisédech) | 53 % | 23 cartes, dont 3 de départ et 17 de son style |
+| Six chapitres | 49 % | 35 cartes |
+| Grande carte, 7 pas | 51 % | 14 cartes, dont 4 de départ |
+| Grande carte, 9 pas | 60 % | 16 cartes, dont 3 de départ |
+| Grande carte, 11 ou 13 pas | 53 à 55 % | 19 à 21 cartes, dont 3 de départ |
+| Grande carte, 16 pas (avant le bonus de la Nuit) | 46 % | 24 cartes, dont 3 de départ |
+
+Réglages : partie courte, anges à 100 % de PV et 31 % de dégâts, Melchisédech à 150 % / 118 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {28, 33, 39, 45, 52, 58}, Melchisédech à 155 % / 100 %.
+
+**La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 98 % de PV + 4 par pas, 30 % de dégâts + 1 par pas. Melchisédech : 55 % de PV + 5 par pas, 46 % de dégâts + 4 par pas (`Balance.Awake...`). Les chiffres du tableau sont pris avec les proportions de cases du fil « grande carte » (près d'un pas sur deux est un combat). Pour que le deck change vite, **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
+
+Ce qui suit date du 8 décembre à midi et n'est gardé que pour l'historique des réglages.
 
 Chiffres mesurés le 8 décembre à midi, après l'Assaut général, les familiers, les trésors et la Main de Dieu aux cinq coups. Le but demandé par Loïc : des combats très durs, que de bons votes aux événements rattrapent.
 
@@ -854,8 +931,15 @@ Pour relancer : `dotnet run -c Release --project Prototype/Sim -- arcanes vite 6
   - Fioles : `Catalog.Fioles`, `HeroLoadout.Fioles`, `HeroView.Fioles` (publiques) ; `k.CanUseFiole` et `k.UseFiole(héros, emplacement, cible)` ; `CombatReport.Fioles` (trouvées après le combat) ; `run.AddFiole`, `PassFiole`, `DropFiole`, `FioleStock`, `BuyFiole` ; clés d'effet `fiole` et `fiole_louche` ; `k.LoucheFioleBy` (qui a servi une fiole louche).
   - Événements : `VoteEvent.Rules` (règle en clair), `BeforeCombat` (Le Pari), `Spoiled` et `vote.SetSpoil` (le possédé désigné gâche), `Tiers` (L'Offrande) ; `EventOutcome.Chest`, `InsigneFor`, `CardTier`, `Wagered`, `Kept`, `Spoiled` (publics), `Whisper` et `WhisperTo` (pour un seul joueur), `SpoiledBy` (privé, pour le fil des indices : ne jamais l'afficher).
   - Journal : `ArcanaCombat.Tidy` contracte « de Le » en « du » et « à Le » en « au » dans toutes les phrases émises.
+- **Ajouts du 8 décembre au soir** (détail dans `/mnt/project-files/combat/DECK_RAPIDE.md`) :
+  - Assaut général retiré : `Balance.Assault = false`. `FoeView.Tagged` (toujours faux), `FoeView.AssaultMissing` (vide), `HeroView.AssaultHeldUp` (0) et `AEvent.GrandArcane` (jamais émis) existent encore pour ne rien casser ; ne plus rien afficher.
+  - États : `FoeView.Statuses`, `HeroView.Statuses` = liste de `StatusView { Id, Name, Amount, Bad, Text }` ; l'écran affiche la liste telle quelle (`ArcanaStatus.cs`).
+  - Deck : `run.BagOffers(joueur)` / `TakeBag`, `run.PackOffers(joueur[, niveau])` / `TakePack(joueur, paquet)` (rend les cartes de base retirées), `run.MasteryOf(joueur)`, `ArcanaBot.PickBag` / `PickPack`, `run.Swap` (Troc). `HeroView.Mastery`, `MasteryName`, `StyleCards`, `MasteryReady` ; `AEvent.Mastery`.
+  - Armure : `AEvent.ArmorLost` et `ArmorKept`, `HeroView.KeptArmor` / `KeptArmorBy`.
+  - Événements : `archives`, `casiers` (choix personnel secret), `serrure`, `enlevement` (`run.AbductionDue`, une partie sur cinq ; `HeroLoadout.RobotLimb`) ; `EventOutcome.PublicClues`, `ClueFor`, `CardsFor`, `Abducted`, `RobotLimb`, `Ovni`. Cartes OVNI : `rayon_laser`, `rayon_tracteur`, `sonde`, `signal_ovni`, `implant`.
+  - Grande carte : `run.Steps` (voir section 16).
 - **Ajouts du 8 décembre au matin** (détail dans `/mnt/project-files/combat/CLARTE_FAMILIERS_MAIN.md`) :
-  - Assaut général : `FoeView.Tagged` (quatre cases : Épée, Bâton, Coupe, Denier), `FoeView.AssaultMissing` (les héros debout qui n'ont pas encore marqué cet ange), `ArcanaCombat.AssaultRule` (la phrase à afficher). L'événement s'appelle toujours `AEvent.GrandArcane`, clé d'effet `grand_arcane`.
+  - Assaut général (RETIRÉ le 8 au soir, voir ci-dessus) : `FoeView.Tagged` (quatre cases : Épée, Bâton, Coupe, Denier), `FoeView.AssaultMissing` (les héros debout qui n'ont pas encore marqué cet ange), `ArcanaCombat.AssaultRule` (la phrase à afficher). L'événement s'appelle toujours `AEvent.GrandArcane`, clé d'effet `grand_arcane`.
   - Familiers : `Catalog.Familiars`, `HeroView.Familiar` (public), `ArcanaFamiliars.Rule` ; clés d'effet `familier_couleuvre`, `familier_hydre`, `familier_basilic`, `familier_mord`, `morsure_familier`, `familier_nourri`, `familier_encaisse`, `familier_tombe`, `familier_avale`.
   - Main de Dieu : ange `main_dieu`, rencontres `main_de_dieu` et `ch4_main`, coup `MoveOp.Point` (l'Index enferme) ; `FoeView.Finger` (le doigt qui joue ce tour : 0 pouce, 1 index, 2 majeur, 3 annulaire, 4 auriculaire, 5 le poing, -1 coup annulé), `FoeView.Cage` (dégâts qu'il reste à lui infliger pour libérer le héros enfermé), `HeroView.Jailed` (tours restants), `ArcanaCombat.Fingers(f)` (doigts encore levés) ; `FoeView.RuleState` (« Doigts levés : 4. Ce tour : le Majeur », « Poing fermé ») ; clés d'effet `doigt_pouce`, `doigt_index`, `doigt_majeur`, `doigt_annulaire`, `doigt_auriculaire` (le doigt qui joue), `enferme`, `libere` (la table l'a libéré), `relache` (délai écoulé), `doigt_replie`, `doigt_secoue` (coup annulé), `poing`.
   - Trésors : `Encounter.Chest` (ouvrir un coffre après ce combat), `Encounter.Insigne` (un insigne au choix par joueur).

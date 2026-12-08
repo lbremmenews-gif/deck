@@ -1623,7 +1623,7 @@ namespace Deck.Rules.Flow
                 {
                     string mine = Run.StyleOf(seat);
                     v.reward.packSize = _packs[seat].Count == 0 ? 1 : _packs[seat].Max(p => p.Cards.Count);
-                    v.reward.packRemove = v.reward.packSize > 1 ? Cat.Balance.PackRemove : 0;
+                    v.reward.packRemove = v.reward.packSize > 1 ? Run.PackRemoveNow : 0;   // 1 en partie à chapitres, 2 sur la grande carte
                     for (int i = 0; i < _packs[seat].Count; i++)
                     {
                         CardPack pk = _packs[seat][i];

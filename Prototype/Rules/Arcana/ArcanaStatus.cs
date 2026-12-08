@@ -50,6 +50,7 @@ namespace Deck.Rules.Arcana
         {
             var l = new List<StatusView>();
             if (h.Jailed > 0) Put(l, "enferme", "Enfermé", h.Jailed, true, "Il ne joue aucune carte et ne reçoit aucun coup, encore " + h.Jailed + " tour" + (h.Jailed > 1 ? "s" : "") + " si personne ne le libère.");
+            if (h.LostArm) Put(l, "bras_droit", "Un bras en moins", 0, true, "Il n'a aucune énergie un tour sur deux (les tours pairs), jusqu'à la Repousse.");
             if (h.Sealed) Put(l, "scelle", "Derrière la Porte", 0, true, "Ce tour, ses alliés ne peuvent rien jouer sur lui.");
             if (h.Isolated) Put(l, "isole", "Isolé", 0, true, "Au prochain tour, il sera séparé de ses alliés.");
             if (h.EnergyNext < 0) Put(l, "energie", "Engourdi", -h.EnergyNext, true, "Au prochain tour : " + -h.EnergyNext + " énergie de moins.");

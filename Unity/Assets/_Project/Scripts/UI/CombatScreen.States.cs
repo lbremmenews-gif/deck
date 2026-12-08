@@ -75,6 +75,7 @@ namespace Deck.UI
                 case "provocation": return "PROVOQUE";
                 case "pioche": return s.bad ? "MAIN −" : "MAIN +";
                 case "ombre": return "OMBRE";
+                case "bras_droit": return "SANS BRAS";
                 default: return Caps(s.name ?? "");
             }
         }
