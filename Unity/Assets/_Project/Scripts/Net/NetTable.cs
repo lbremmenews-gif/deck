@@ -29,6 +29,8 @@ namespace Deck.Net
         private readonly Dictionary<ulong, int> _clientToPlayer = new Dictionary<ulong, int>();
         private readonly Dictionary<int, ulong> _playerToClient = new Dictionary<int, ulong>();
         private readonly HashSet<int> _botPlayers = new HashSet<int>();
+        /// <summary>Joueurs présents dont l'hôte a confié le siège au robot parce qu'ils ne répondent plus. Ils reçoivent toujours leur vue.</summary>
+        private readonly HashSet<int> _autoPlayers = new HashSet<int>();
 
         /// <summary>Hôte : partie complète (6 chapitres) ou courte (2 chapitres).</summary>
         public bool FullGame = true;
@@ -250,6 +252,47 @@ namespace Deck.Net
             BroadcastLobby();
         }
 
+        /// <summary>Hôte : les autres joueurs présents (siège, nom, « le robot joue pour lui »), pour le menu.</summary>
+        public List<(int player, string name, bool auto)> HostOthers()
+        {
+            var list = new List<(int player, string name, bool auto)>();
+            if (!IsServer || _auth == null || !Lobby.started) return list;
+            foreach (KeyValuePair<ulong, int> kv in _clientToPlayer)
+            {
+                if (kv.Key == NetworkManager.LocalClientId) continue;
+                LobbySeat s = Lobby.SeatOf(kv.Key);
+                if (s == null || !s.connected) continue;
+                list.Add((kv.Value, GameName(s), _autoPlayers.Contains(kv.Value)));
+            }
+            list.Sort((a, b) => a.player.CompareTo(b.player));
+            return list;
+        }
+
+        /// <summary>
+        /// Hôte : confie au robot le siège d'un joueur présent qui ne répond plus (la table n'attend plus), ou le lui rend.
+        /// Le joueur le reprend de lui-même dès qu'il rejoue (voir HandleIntent).
+        /// </summary>
+        public void HostSetAuto(int player, bool on)
+        {
+            if (!IsServer || _auth == null) return;
+            if (!_playerToClient.TryGetValue(player, out ulong client)) return;
+            if (client == NetworkManager.LocalClientId || _botPlayers.Contains(player)) return;
+            LobbySeat s = Lobby.SeatOf(client);
+            string who = s != null ? GameName(s) : "Un joueur";
+            if (on)
+            {
+                if (!_autoPlayers.Add(player)) return;
+                NoticeTo(client, "L'hôte a confié ton siège au robot. Joue une carte ou fais un choix pour le reprendre.");
+                foreach (ulong other in _clientToPlayer.Keys.ToList()) if (other != client) NoticeTo(other, who + " ne répond plus : le robot joue pour lui.");
+                RunBots();
+            }
+            else if (_autoPlayers.Remove(player))
+            {
+                foreach (ulong other in _clientToPlayer.Keys.ToList()) NoticeTo(other, who + " reprend la main.");
+            }
+            Changed?.Invoke();
+        }
+
         private void OnClientDisconnected(ulong id)
         {
             LobbySeat s = Lobby.SeatOf(id);
@@ -265,6 +308,7 @@ namespace Deck.Net
             if (_clientToPlayer.TryGetValue(id, out int player))
             {
                 _botPlayers.Add(player);
+                _autoPlayers.Remove(player);
                 _clientToPlayer.Remove(id);
                 foreach (ulong other in _clientToPlayer.Keys) NoticeTo(other, s.label + " s'est déconnecté : un robot joue à sa place.");
             }
@@ -354,6 +398,12 @@ namespace Deck.Net
                 return;
             }
             IntentsHandled++;
+            // Il rejoue : le robot que l'hôte lui avait mis lui rend son siège.
+            if (_autoPlayers.Remove(player))
+            {
+                LobbySeat back = Lobby.SeatOf(client);
+                foreach (ulong other in _clientToPlayer.Keys.ToList()) if (other != client) NoticeTo(other, (back != null ? GameName(back) : "Un joueur") + " reprend la main.");
+            }
             Distribute(u);
             RunBots();
         }
@@ -375,11 +425,11 @@ namespace Deck.Net
 
         private void RunBots()
         {
-            if (_auth == null || _botPlayers.Count == 0) return;
+            if (_auth == null || (_botPlayers.Count == 0 && _autoPlayers.Count == 0)) return;
             for (int guard = 0; guard < 500 && _auth.Game.Phase != Deck.Rules.Flow.FlowPhase.Over; guard++)
             {
                 bool acted = false;
-                foreach (int p in _botPlayers.ToList())
+                foreach (int p in _botPlayers.Union(_autoPlayers).ToList())
                 {
                     AuthorityUpdate u = _auth.BotStep(p);
                     if (u == null || !u.Ok) continue;

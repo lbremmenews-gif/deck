@@ -54,6 +54,11 @@ namespace Deck.UI
             /// <summary>Mode local : « Partie complète » ou « Partie courte » (vide : pas de bouton).</summary>
             public string GameLength = "";
             public string Subtitle = "";
+            /// <summary>En ligne, chez l'hôte seulement : les autres joueurs présents, pour le bouton « le robot joue pour lui » du menu.</summary>
+            public List<string> HostNames = new List<string>();
+            public List<bool> HostAuto = new List<bool>();
+            /// <summary>Bascule le robot pour le joueur de ce rang dans HostNames.</summary>
+            public Action<int> HostAutoToggled;
         }
 
         public void Build(Camera cam, GreyboxArt art = null)

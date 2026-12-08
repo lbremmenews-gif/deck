@@ -90,7 +90,7 @@ namespace Deck.Rules.Flow
                 P("Les événements", "Les combats sont durs. Ce qui fait gagner la table, ce sont les événements votés : coffres de reliques, soins, souvenirs rares. Votez bien, ils paient fort. Le possédé peut les gâcher sans se montrer."),
                 P("Le possédé", "Il a des Voix : des coups en douce pendant les combats, dont personne ne voit d'où ils viennent. Tant qu'il reste caché, il amasse de la Dîme et s'en sert pour renforcer le Paradis. Si c'est toi : aide juste assez pour qu'on te croie."),
                 P("L'enquête", "Après chaque combat, un procès-verbal dit à tous ce que chacun a fait, et la Taupe glisse une piste vraie à un seul joueur. Elle dit un fait, jamais un nom : à toi de trouver qui dans le procès-verbal. Note qui tu écartes, épingle ton soupçon. La nuit, une piste de plus : celle-là peut mentir, le possédé peut la falsifier."),
-                P("Le tribunal et la fin", "Il n'y a qu'un tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisédech contre tous les autres. La table gagne si elle le bat. Le possédé gagne si tous les héros tombent."),
+                P("Le Conseil, le tribunal et la fin", "Après chaque gardien, le Conseil : on élit un Chef, on vote à qui vont les Atouts, on épingle un suspect. Un seul tribunal, à la moitié de la partie : la table vote pour délivrer celui qu'elle croit possédé. Au dernier combat, le possédé joue Melchisédech : la table gagne si elle le bat, lui si tous les héros tombent."),
             };
         }
 

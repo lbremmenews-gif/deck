@@ -4,3 +4,5 @@ ArtDirection/**/originaux/
 /Build/
 # Paquet à envoyer aux amis (zip du jeu)
 /Partage/
+Tools/verif-scripts/bin/
+Tools/verif-scripts/obj/

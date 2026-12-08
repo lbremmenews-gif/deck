@@ -38,6 +38,7 @@ namespace Deck.UI
         private readonly Dictionary<string, int> _clicked = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _robot = new Dictionary<string, int>();
         private bool _combatShot, _tribunalShot, _pinned, _noted;
+        private bool _councilShot;
         public bool Done;
 
         private CombatScreen Screen => Ui != null ? Ui.Combat : null;
@@ -210,6 +211,12 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(1.5f);
                 yield return Shot("invite_tribunal.png");
             }
+            if (!_councilShot && f.phase == (int)F.FlowPhase.Council)
+            {
+                _councilShot = true;
+                yield return new WaitForSecondsRealtime(1.5f);
+                yield return Shot("invite_conseil.png");
+            }
             if (f.clues && f.phase == (int)F.FlowPhase.Vigil && (!_pinned || !_noted))
             {
                 F.SeatV other = f.seats.FirstOrDefault(s => s.player != v.playerId);
@@ -334,6 +341,26 @@ namespace Deck.UI
                             yield return ClickStage(u);
                         }
                         label = "fiole"; clicked = true;
+                        break;
+                    }
+                case FK.Council:
+                    {
+                        // le Conseil : « vu » au Bilan, une carte de héros (ou la fente) aux votes ; la Réquisition du Chef est laissée au robot
+                        int st = f.council.stage;
+                        if (st == 0)
+                        {
+                            if (!Screen.DebugCouncilSpots.TryGetValue("vu", out Vector2 vu)) break;
+                            yield return ClickStage(vu);
+                            label = "conseil : vu"; clicked = true;
+                        }
+                        else if (st == 1 || st == 2 || st == 4)
+                        {
+                            Vector2 spot;
+                            if (fi.a == -1) spot = Screen.DebugBlankSlot;
+                            else if (!Screen.DebugVoteCards.TryGetValue(fi.a, out spot)) break;
+                            yield return ClickStage(spot);
+                            label = "conseil : vote"; clicked = true;
+                        }
                         break;
                     }
                 case FK.VigilAsk:

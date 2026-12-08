@@ -400,6 +400,10 @@ namespace Deck.Net
                 LocalSeats = false,
                 Subtitle = "En ligne · code " + _code + " · " + (mine != null ? mine.label : "") + " · " + _table.Lobby.seats.Count + " joueurs",
             };
+            // L'hôte peut confier au robot le siège d'un ami qui ne répond plus (menu Échap).
+            var others = _table.HostOthers();
+            foreach ((int player, string name, bool auto) o in others) { seats.HostNames.Add(o.name); seats.HostAuto.Add(o.auto); }
+            if (others.Count > 0) seats.HostAutoToggled = k => { if (k >= 0 && k < others.Count) _table.HostSetAuto(others[k].player, !others[k].auto); };
             _ui.Render(_table.MyView, _table.MyLog, seats);
             if (_ui.CinematicPlaying) return; // plein écran : rien par-dessus pendant la cinématique
             // Petit bouton pour quitter, dans le coin.

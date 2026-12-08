@@ -17,6 +17,8 @@ namespace Deck.Rules.Arcana
         public int[] Tally;
         public bool Tie;
         public bool BrokenByPossessed;
+        /// Égalité tranchée par le Chef élu au Conseil (votes à patte levée seulement) : son vote l'emporte.
+        public bool BrokenByChief;
         public int BallotCount;
         public Dictionary<int, int> PublicBallots;
         public List<ArcanaEvent> Events = new List<ArcanaEvent>();
@@ -33,6 +35,8 @@ namespace Deck.Rules.Arcana
         public bool ExtraBallot;
         /// « La Balance » : en cas d'égalité, le côté du possédé l'emporte.
         public bool PossessedBreaksTies;
+        /// Le Chef élu au Conseil (-1 : personne). À un vote à patte levée, en cas d'égalité, c'est son vote qui l'emporte.
+        public int TieBreaker = -1;
 
         private readonly Dictionary<int, int> _ballots = new Dictionary<int, int>();
         private int _extra = -1;
@@ -88,6 +92,10 @@ namespace Deck.Rules.Arcana
                 {
                     r.Winner = side; r.BrokenByPossessed = true;
                 }
+                else if (!IsSecret && TieBreaker >= 0 && _ballots.TryGetValue(TieBreaker, out int chief) && best.Contains(chief))
+                {
+                    r.Winner = chief; r.BrokenByChief = true;
+                }
                 else r.Winner = best[rng.Next(best.Count)];
             }
 
@@ -99,7 +107,7 @@ namespace Deck.Rules.Arcana
             if (IsSecret && r.BallotCount > Voters.Count)
                 r.Events.Add(new ArcanaEvent { Kind = AEvent.Voice, Text = "Il y a " + r.BallotCount + " bulletins pour " + Voters.Count + " votants." });
             if (r.Tie)
-                r.Events.Add(new ArcanaEvent { Kind = AEvent.Voice, Text = r.BrokenByPossessed ? "Égalité. La Balance penche du côté du possédé." : "Égalité. Le sort décide." });
+                r.Events.Add(new ArcanaEvent { Kind = AEvent.Voice, Text = r.BrokenByPossessed ? "Égalité. La Balance penche du côté du possédé." : r.BrokenByChief ? "Égalité. Le Chef tranche." : "Égalité. Le sort décide." });
             return r;
         }
     }

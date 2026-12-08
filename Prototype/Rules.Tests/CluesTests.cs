@@ -537,7 +537,8 @@ namespace Deck.FlowTests
                         if (most >= ArcanaGame.PinsToBeShunned && hv.board.Count(b => b.pinnedBy == most) == 1) Assert.NotEqual(hv.board.First(b => b.pinnedBy == most).player, last.Value.holder);
                         // le tableau ne coche plus rien pour une piste : c'est le porteur qui note, pour lui seul
                         int holderSeat = last.Value.holder, notedSeat = last.Value.cleared.First(x => x != last.Value.holder); // une piste apprend toujours quelque chose sur un autre
-                        Assert.Equal(hv.fiches.Count(f => f.kind == ArcanaGame.KindFlair && f.cleared.Contains(notedSeat)), hv.board[notedSeat].cleared); // seul le Flair coche tout seul
+                        // (seul un Flair coche le tableau : on compte ceux que le porteur a déjà, le déroulé de la partie peut lui en avoir donné un)
+                        Assert.Equal(hv.fiches.Count(f => f.kind == ArcanaGame.KindFlair && f.cleared.Contains(notedSeat)), hv.board[notedSeat].cleared);
                         bool[] before = Enumerable.Range(0, 4).Select(sx => g.ViewFor(sx).board[notedSeat].noted).ToArray();
                         Assert.True(Act(g, holderSeat, IntentKind.Note, notedSeat));
                         for (int sy = 0; sy < 4; sy++) Assert.Equal(sy == holderSeat ? !before[sy] : before[sy], g.ViewFor(sy).board[notedSeat].noted); // privé

@@ -111,6 +111,7 @@ namespace Deck.Rules.Flow
             HeroUnit h = k.Hero(hero);
             int left = h != null && h.Alive && !h.Ended ? h.Energy : 0;
             if (!k.EndTurn(hero)) return false;
+            Tally(_cIdle, seat, left);   // le Bilan du Conseil
             if (Tracking(seat) && left > 0)
             {
                 Ledger l = _led[seat];

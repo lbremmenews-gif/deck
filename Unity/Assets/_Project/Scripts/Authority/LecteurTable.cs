@@ -608,6 +608,13 @@ namespace Deck.Authority
                 new Line { id = "depositions_2", four = false, text = "Retournez vos fiches ensemble. Regardez qui regarde qui. C'est là que ça se passe." },
                 new Line { id = "depositions_3", four = false, text = "Une fiche, ou rien à déclarer. Se taire est un droit. C'est aussi un indice." },
             } },
+            new Trigger { id = "conseil", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "conseil_1", four = false, text = "Le gardien est tombé. Asseyez-vous dessus : il ne dira plus rien. Vous, si. C'est le Conseil." },
+                new Line { id = "conseil_2", four = false, text = "Un Conseil. On y compte les coups, puis on se compte entre soi. La seconde partie est la plus longue." },
+                new Line { id = "conseil_3", four = false, text = "Élisez un Chef. Il en faut un, pour savoir à qui en vouloir." },
+                new Line { id = "conseil_4", four = false, text = "Des chiffres, des cartes à donner, une épingle à poser. Parlez franchement. Je note tout." },
+            } },
             new Trigger { id = "main_s_abat", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "main_s_abat_1", four = false, text = "La main qui poussait vos pions s'arrête. Elle ne montre plus la route. Elle la ferme." },

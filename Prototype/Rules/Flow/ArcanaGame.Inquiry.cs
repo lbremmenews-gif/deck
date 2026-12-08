@@ -178,7 +178,7 @@ namespace Deck.Rules.Flow
             Fiche f = NightPiste(seat, _fightLogs[_fightLogs.Count - 1].Number, false, out _);
             if (f == null) return false;
             f.Nightly = false;
-            if (announce) Say("piste", "La Taupe glisse une piste à " + NameOf(seat) + ".", 0, -1, "piste");
+            if (announce) Say("piste", "La Taupe glisse une piste à " + NameOf(seat) + ".", 0, -1, "piste_designe");
             GiveFiche(seat, f);
             return true;
         }

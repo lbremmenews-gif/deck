@@ -23,6 +23,8 @@ namespace Deck.Authority
         public static bool CluesEnabled = true;
         /// Les écrans du coffre de reliques et de l'insigne existent : tant que c'est faux, les reliques se distribuent toutes seules pour ne bloquer personne.
         public static bool RelicScreens = true;
+        /// Le Conseil d'après gardien (phase 9, FlowView.council) : à passer à true quand son écran existe dans le jeu. Tant que c'est false, les parties sautent le Conseil.
+        public static bool CouncilScreens = true;
 
         private readonly ArcanaGame _game;
         private readonly List<int> _players = new List<int>();
@@ -78,6 +80,7 @@ namespace Deck.Authority
         {
             FlowOptions opt = full ? FlowOptions.Full() : FlowOptions.Short();
             opt.Clues = CluesEnabled; opt.AutoRelics = !RelicScreens;
+            opt.Council = CouncilScreens;
             _game = new ArcanaGame(Deck.Rules.Arcana.ArcanaContent.Build(), seed, opt) { ForcedPossessed = forcedPossessed };
             Lecteur = new Lecteur(unchecked((int)seed), classIds.Count);
             for (int i = 0; i < classIds.Count; i++)
