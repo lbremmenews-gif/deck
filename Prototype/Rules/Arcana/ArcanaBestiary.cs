@@ -87,7 +87,7 @@ namespace Deck.Rules.Arcana
                 M(MoveOp.Stigma, 1), M(MoveOp.Attack, 25), M(MoveOp.AttackAll, 11), M(MoveOp.Attack, 13, 2), M(MoveOp.Armor, 40));
             {
                 Foe l = Guardian(c, "la_lune", "La Lune", 900, "Boss. Elle ne montre jamais la même face. Seul le Hibou voit ce qu'elle prépare.",
-                    Trait.Phases, 0, "Lune noire", "Un tour sur trois, les Attaques ne lui font rien : seuls les Présages la rongent. Ses intentions sont cachées.",
+                    Trait.Phases, 0, "Lune noire", "Un tour sur trois, les Attaques ne lui font rien : seules les Marques la rongent. Ses intentions sont cachées.",
                     M(MoveOp.AttackAll, 13), M(MoveOp.Attack, 32), M(MoveOp.Numb, 1), M(MoveOp.Attack, 15, 2), M(MoveOp.Armor, 45), M(MoveOp.AttackAll, 17))
                     .Enrage(40, M(MoveOp.AttackAll, 20), M(MoveOp.Attack, 42), M(MoveOp.Dissonance), M(MoveOp.Attack, 20, 2));
                 l.HiddenIntent = true;
@@ -163,6 +163,10 @@ namespace Deck.Rules.Arcana
                     M(MoveOp.Shadow), M(MoveOp.AttackAll, 15), M(MoveOp.Attack, 34), M(MoveOp.Shadow), M(MoveOp.Strengthen, 3), M(MoveOp.Attack, 17, 2));
                 t.HiddenIntent = true; t.SummonEveryPercent = 34; t.SummonId = "convive";
             }
+            // ===== Le sous-boss : la main qu'on voit sur l'écran du chemin (demande de Loïc) =====
+            Guardian(c, "main_dieu", "La Main de Dieu", 600, "Sous-boss. La main qui poussait vos pions sur le chemin. Elle a fini de montrer la route.",
+                Trait.CinqDoigts, 62, "Cinq Doigts", "Elle frappe une fois par doigt levé. Chaque cinquième de ses PV perdu lui replie un doigt, tout de suite. Au dernier, elle ferme le poing : un seul coup, énorme.",
+                M(MoveOp.Attack, 9), M(MoveOp.Point), M(MoveOp.Attack, 9), M(MoveOp.Armor, 40), M(MoveOp.Attack, 9), M(MoveOp.Strengthen, 1));
             c.Add(new Foe { Unstoppable = true, Id = "diable", Name = "Melchisédech", Hp = 1200, Text = "Boss final. Roi de Salem, prêtre sans père ni mère, sans commencement ni fin.",
                 Pattern = { M(MoveOp.Attack, 38), M(MoveOp.JamAll, 1), M(MoveOp.AttackAll, 19), M(MoveOp.Shadow), M(MoveOp.Attack, 21, 2), M(MoveOp.Strengthen, 4) },
                 EnrageBelowPercent = 35, EnragePattern = { M(MoveOp.AttackAll, 25), M(MoveOp.Attack, 50), M(MoveOp.Shadow), M(MoveOp.Attack, 25, 2) } });
@@ -175,9 +179,13 @@ namespace Deck.Rules.Arcana
             Meet(c, "choeur", "Le Chœur", "Trois pupitres dans les épis, une partition qui s'envole.", "hurleur", "larve", "larve");
             Meet(c, "rature", "Le Greffe", "Un bureau dehors, des registres empilés plus haut que les blés.", "gomme", "rongeur", "hurleur");
             Meet(c, "soupcon", "L'Écho", "Un puits au milieu du champ. On y a crié, ça répond encore.", "ombre", "rongeur", "rongeur");
-            Meet(c, "pendu", "L'Ophanim", "Un cercle parfait dans les blés, vu du dessus.", "pendu", "larve").Elite = true;
-            Meet(c, "lune", "Gabriel", "Le haut de l'échelle : la tour foudroyée, deux robes vides qui tombent.", "lune", "ombre").Boss = true;
+            { Encounter o = Meet(c, "pendu", "L'Ophanim", "Un cercle parfait dans les blés, vu du dessus.", "pendu", "larve"); o.Elite = true; o.Chest = true; }
+            Meet(c, "lune", "Gabriel", "Le haut de l'échelle : la tour foudroyée, deux robes vides qui tombent.", "lune", "ombre"); c.Encounters["lune"].Boss = true; c.Encounters["lune"].Insigne = true;
             Meet(c, "diable", "Melchisédech", "La salle du Trône, vu de dos. Une table mise.", "diable", "scribe").Boss = true;
+            {
+                Encounter m = Meet(c, "main_de_dieu", "La Main de Dieu", "La carte du chemin, vue de tout près : vos pions renversés, les traits de crayon, et la main qui descend du haut de la page.", "main_dieu");
+                m.Elite = true; m.Chest = true;
+            }
 
             // ----- Les six chapitres : trois rencontres normales (a, b, c), un élite, un boss. Trente combats, trente décors. -----
             Ch(c, 1, "a", "Les Glaneurs", "rongeur", "rongeur", "larve").Backdrop = "Les premiers barreaux : des blés mûrs, des vêtements à plat, des chaussures par paires, pointes vers l'échelle.";
@@ -195,6 +203,12 @@ namespace Deck.Rules.Arcana
             Ch(c, 3, "c", "L'Allée des Noms", "piquet", "jardinier", "larve").Backdrop = "Une allée bordée de petits écriteaux : rat, crapaud, hibou, serpent. Sous chaque nom, un autre, gratté.";
             Ch(c, 3, "elite", "L'Amoureux", "amoureux", "larve").Backdrop = "Une clairière, trois feuilles de figuier par terre, une flèche plantée dans un tronc.";
             Ch(c, 3, "boss", "Le Vivant", "vivant", "jardinier").Backdrop = "La porte de l'orient : la souche sous sa cloche de verre, et l'épée de feu qui tourne toute seule.";
+            {
+                // Le sous-boss de la partie complète : il barre l'entrée du quatrième ciel, juste après le tribunal.
+                Encounter m = Ch(c, 4, "main", "La Main de Dieu", "main_dieu");
+                m.Elite = true; m.Chest = true;
+                m.Backdrop = "La carte du chemin, vue de tout près : vos pions renversés, les traits de crayon, et la main qui descend du haut de la page.";
+            }
             Ch(c, 4, "a", "Les Reflets", "reflet", "reflet", "reflet").Backdrop = "Le verre à perte de vue. Dessous, vos reflets, plus grands, debout, en retard d'un geste.";
             Ch(c, 4, "b", "Les Harpes", "harpe", "hurleur", "braise").Backdrop = "Une forêt de harpes sans cordes plantées dans la glace. Les cordes sont rangées, en pelotes.";
             Ch(c, 4, "c", "Les Braises", "braise", "braise", "delta").Backdrop = "Des braises prises sous le verre, rouges, et des fissures qui partent en étoile.";
@@ -212,7 +226,7 @@ namespace Deck.Rules.Arcana
             Ch(c, 6, "boss", "Melchisédech", "diable", "scribe").Backdrop = "La salle du Trône. On ne le voit que de dos. À sa droite, un siège vide.";
         }
 
-        private const int ShortHp = 96, ShortDamage = 39;
+        private const int ShortHp = 108, ShortDamage = 42;
 
         private static Encounter Meet(ArcanaCatalog c, string id, string name, string backdrop, params string[] foes)
         {

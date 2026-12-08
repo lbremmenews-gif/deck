@@ -118,6 +118,8 @@ namespace Deck.Rules.Arcana
         /// Les cierges allumés, du plus ancien au plus récent, et la Flamme qui les renforce.
         public readonly List<Candle> Candles = new List<Candle>();
         public int Flame;
+        /// Le familier du Serpent, s'il en a un.
+        public FamiliarUnit Familiar;
 
         public int Power(PassiveKind k)
         {
@@ -132,12 +134,16 @@ namespace Deck.Rules.Arcana
     {
         public Foe Def;
         public readonly int[] Marks = new int[4];
+        /// Qui a marqué cet ange depuis le dernier Assaut général (une case par Marque, donc par classe).
+        public readonly bool[] Tagged = new bool[4];
         public readonly HashSet<int> HitBy = new HashSet<int>();
         public int Force;
         public int Sap;
         public int Weak;
         public bool Stunned;
         public Move Intent;
+        /// Le coup du schéma dont l'intention est tirée (la Main de Dieu le refait à chaque doigt replié).
+        public Move Shape;
         public int IntentTarget = -1;
         public int PatternIndex;
         public bool Enraged;

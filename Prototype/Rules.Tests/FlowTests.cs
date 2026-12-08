@@ -339,15 +339,19 @@ namespace Deck.FlowTests
             foreach (bool full in new[] { false, true })
             {
                 int table = 0, final = 0, n = full ? 40 : 60, chapters = 0;
+                var falls = new Dictionary<string, int>();   // où la table tombe : le dernier combat commencé d'une partie perdue
                 for (ulong seed = 100; seed < 100 + (ulong)n; seed++)
                 {
                     ArcanaGame g = NewGame(seed, full ? FlowOptions.Full() : FlowOptions.Short());
                     bool sawFinal = false;
-                    PlayOut(g, seed, game => { if (game.Final) sawFinal = true; });
+                    string lastFight = "";
+                    PlayOut(g, seed, game => { if (game.Final) sawFinal = true; if (game.Combat != null && game.Combat.Encounter != null) lastFight = game.Combat.Encounter.Id; });
                     if (g.Run.Outcome == RunOutcome.Table) table++;
+                    else { int c; falls.TryGetValue(lastFight, out c); falls[lastFight] = c + 1; }
                     if (sawFinal) final++;
                     chapters += g.ChapterOrder;
                 }
+                Console.WriteLine("  tombées : " + string.Join(", ", falls.OrderByDescending(f => f.Value).Take(8).Select(f => f.Key + " " + f.Value)));
                 Console.WriteLine((full ? "Complète" : "Courte") + " : la table gagne " + table + "/" + n + ", combat final atteint " + final + "/" + n + ", chapitre moyen atteint " + (chapters / (double)n).ToString("0.0"));
             }
         }
@@ -678,6 +682,141 @@ namespace Deck.FlowTests
                 });
             }
             Assert.True(worn, "Aucune relique donnée");
+        }
+
+        [Fact]
+        public void Le_tresor_d_un_combat_gagne_passe_par_le_coffre_puis_un_insigne_par_joueur()
+        {
+            // Demande du fil combat (8 décembre) : un trésor par chapitre. Sans lui, les anges durcis sont trop forts.
+            bool chest = false, insignes = false;
+            foreach (bool full in new[] { false, true })
+                for (ulong seed = 1; seed <= 12; seed++)
+                {
+                    ArcanaGame g = NewGame(seed, full ? FlowOptions.Full() : FlowOptions.Short());
+                    Encounter last = null;
+                    var chosen = new HashSet<int>();
+                    int relicsBefore = 0;
+                    PlayOut(g, seed, x =>
+                    {
+                        if (x.Phase == FlowPhase.Combat && x.Combat != null && x.Combat.Encounter != last)
+                        {
+                            last = x.Combat.Encounter; chosen.Clear();
+                            relicsBefore = x.Run.Party.Sum(pl => pl.Relics.Count);
+                        }
+                        if (x.Phase != FlowPhase.Event) return;
+                        FlowView a = x.ViewFor(0);
+                        if (a.evt.id != "tresor") return;
+                        Assert.NotNull(last);
+                        Assert.True(last.Chest || last.Insigne, "Un trésor après « " + last.Id + " », qui n'en garde pas");
+                        if (a.evt.stage == 2) { chest = true; Assert.True(last.Chest); Assert.Equal(x.Run.Party.Count, a.evt.relics.Count); }
+                        if (a.evt.stage == 3)
+                        {
+                            Assert.True(last.Insigne);
+                            Assert.NotEmpty(a.evt.relics);
+                            chosen.Add(a.evt.relicFor);
+                            if (chosen.Count == x.Run.Party.Count) insignes = true;
+                        }
+                    });
+                }
+            Assert.True(chest, "Aucun coffre après un combat gagné");
+            Assert.True(insignes, "Jamais un insigne pour chaque joueur après un gardien");
+        }
+
+        [Fact]
+        public void La_Main_barre_le_chemin_et_on_ne_la_contourne_pas()
+        {
+            // Demande de Loïc (8 décembre) : la main de l'écran du chemin devient un sous-boss.
+            foreach (bool full in new[] { false, true })
+            {
+                int met = 0, reached = 0;
+                for (ulong seed = 1; seed <= 10; seed++)
+                {
+                    ArcanaGame g = NewGame(seed, full ? FlowOptions.Full() : FlowOptions.Short());
+                    int handChapter = full ? 3 : 0, handColumn = full ? 1 : 3;
+                    bool seen = false, past = false;
+                    PlayOut(g, seed, x =>
+                    {
+                        FlowView a = x.ViewFor(1);
+                        if (x.Phase == FlowPhase.Map)
+                        {
+                            foreach (NodeV n in a.map.nodes)
+                            {
+                                bool here = a.chapterOrder == handChapter && n.column == handColumn;
+                                if (here) Assert.True(n.label == "LA MAIN" && n.kind == (int)NodeKind.Elite, "La Main manque sur l'étape " + n.id);
+                                else Assert.False(n.hand || n.label == "LA MAIN", "La Main est posée au mauvais endroit");
+                                if (here && n.state == 0 && !seen) Assert.True(n.hand);
+                            }
+                            if (a.chapterOrder == handChapter && a.map.nodes.Any(n => n.column > handColumn && n.state == 2)) past = true;
+                        }
+                        if (x.Phase == FlowPhase.Combat && x.Combat != null && x.Combat.Encounter != null && x.Combat.Foes.Any(f => f.Def.Id == "main_dieu"))
+                        {
+                            seen = true;
+                            Assert.Equal(full ? "ch4_main" : "main_de_dieu", x.Combat.Encounter.Id);
+                            Assert.Equal(handChapter, x.ChapterOrder);
+                            FoeV hand = a.combat.foes.First(f => f.foeId == "main_dieu");
+                            Assert.InRange(hand.counter, 1, 5);
+                            Assert.Equal("main", hand.strike);
+                        }
+                    });
+                    if (seen) met++;
+                    if (past) { reached++; Assert.True(seen, "La table a dépassé la Main sans la combattre"); }
+                }
+                Assert.True(met > 0, "La Main n'a jamais été rencontrée (" + (full ? "partie complète" : "partie courte") + ")");
+            }
+        }
+
+        [Fact]
+        public void L_Assaut_general_et_le_familier_se_voient_de_toute_la_table()
+        {
+            bool tagged = false, missing = false, familiar = false;
+            for (ulong seed = 1; seed <= 8; seed++)
+            {
+                ArcanaGame g = NewGame(seed, FlowOptions.Short());
+                PlayOut(g, seed, x =>
+                {
+                    if (x.Phase != FlowPhase.Combat || x.Combat == null) return;
+                    FlowView a = x.ViewFor(0), b = x.ViewFor(2);
+                    for (int i = 0; i < a.combat.foes.Count; i++)
+                    {
+                        FoeV f = a.combat.foes[i];
+                        Assert.Equal(4, f.tagged.Count);
+                        Assert.Equal(f.tagged, b.combat.foes[i].tagged);
+                        Assert.Equal(f.assaultMissing, b.combat.foes[i].assaultMissing);
+                        if (f.tagged.Any(t => t)) tagged = true;
+                        if (f.alive && f.assaultMissing.Count > 0 && f.assaultMissing.Count < a.combat.heroes.Count(h => h.alive)) missing = true;
+                        foreach (int id in f.assaultMissing) Assert.Contains(a.combat.heroes, h => h.id == id && h.alive);
+                    }
+                    for (int i = 0; i < a.combat.heroes.Count; i++)
+                    {
+                        HeroV h = a.combat.heroes[i];
+                        Assert.Equal(h.hasFamiliar, b.combat.heroes[i].hasFamiliar);
+                        if (!h.hasFamiliar) { Assert.Equal("", h.familiar.id); continue; }
+                        familiar = true;
+                        Assert.Equal(ArcanaContent.Serpent, h.classId);
+                        Assert.Contains(h.familiar.id, new[] { "couleuvre", "hydre", "basilic" });
+                        Assert.True(h.familiar.hp > 0 && h.familiar.maxHp >= h.familiar.hp && h.familiar.bite > 0);
+                        Assert.NotEqual("", h.familiar.name);
+                    }
+                });
+            }
+            Assert.True(tagged, "Aucune case de l'Assaut général ne s'est allumée");
+            Assert.True(missing, "On n'a jamais vu qui manque à l'Assaut général");
+            Assert.True(familiar, "Le Serpent n'a jamais eu de familier");
+            // Les mots : « Marque » et « Assaut général » partout, plus de « Présage » ni de « Grand Arcane ».
+            CodexV codex = ArcanaGame.CodexOf();
+            Assert.Contains(codex.keywords, k => k.name == "Assaut général");
+            Assert.Contains(codex.keywords, k => k.name == "Marque");
+            Assert.Contains(codex.keywords, k => k.name == "Familier");
+            var texts = codex.keywords.Select(k => k.name + " " + k.text)
+                .Concat(codex.howTo.Select(p => p.title + " " + p.text))
+                .Concat(codex.classes.SelectMany(c => c.cards).Select(c => c.text))
+                .Concat(FlowContent.VoiceTexts);
+            foreach (string t in texts)
+            {
+                Assert.DoesNotContain("Présage", t);
+                Assert.DoesNotContain("Grand Arcane", t);
+            }
+            Assert.Equal("crocs", FlowContent.HitOfKey("morsure_familier"));
         }
     }
 }

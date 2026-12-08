@@ -208,13 +208,16 @@ namespace Deck.Rules.Tests
             k.BossCommit();
             FoeUnit m = k.Boss.Unit;
             int hp = m.Hp;
-            foreach (Suit s in k.TeamSuits) k.AddMark(k.Hero(0), m, s, Cat.Balance.ArcaneThreshold[(int)s]);
+            foreach (Suit s in k.TeamSuits) k.AddMark(k.Hero(0), m, s, 1);
             Assert.Equal(0, k.GrandArcanes);
             Assert.Equal(hp, m.Hp);
-            Assert.Equal(0, m.Marks.Sum());
-            foreach (Suit s in k.TeamSuits) k.AddMark(k.Hero(0), m, s, Cat.Balance.ArcaneThreshold[(int)s]);
+            Assert.DoesNotContain(true, m.Tagged);
+            foreach (Suit s in k.TeamSuits) k.AddMark(k.Hero(0), m, s, 1);
             Assert.Equal(1, k.GrandArcanes);
-            Assert.True(m.Hp < hp);
+            // Un boss perd 10 % de ses PV à l'Assaut général, et il est Affaibli au lieu d'être sonné.
+            Assert.Equal(hp - m.MaxHp * Cat.Balance.AssaultBossPercent / 100, m.Hp);
+            Assert.True(m.Weak > 0);
+            Assert.False(m.Stunned);
         }
 
         [Fact]

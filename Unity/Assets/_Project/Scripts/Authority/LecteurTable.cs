@@ -263,13 +263,13 @@ namespace Deck.Authority
                 new Line { id = "acharnement_2", four = false, text = "C'était beaucoup. Il était déjà en train de partir." },
                 new Line { id = "acharnement_3", four = false, text = "La prochaine fois, gardez-en pour le suivant. Il y a toujours un suivant." },
             } },
-            new Trigger { id = "grand_arcane", priority = 2, chance = 80, lines = new[]
+            new Trigger { id = "grand_arcane", priority = 2, chance = 40, lines = new[]
             {
-                new Line { id = "grand_arcane_1", four = false, text = "Le Grand Arcane. Tous les Présages, un seul ennemi, au bon moment. Je relis. Oui. C'est bien vous. C'est écrit." },
+                new Line { id = "assaut_1", four = false, text = "L'Assaut général. Tout le monde a marqué le même ange, au bon moment. Je relis. Oui. C'est bien vous. C'est écrit." },
                 new Line { id = "grand_arcane_2", four = false, text = "Vous vous êtes coordonnés. Je ne sais pas quoi dire. Ça ne m'arrive jamais." },
                 new Line { id = "grand_arcane_3", four = false, text = "Bien. Voilà. Ne me regardez pas comme ça. J'ai dit bien. Une fois." },
-                new Line { id = "grand_arcane_4", four = false, text = "Un Grand Arcane. Si l'un de vous sabote cette table, il s'y prend très mal." },
                 new Line { id = "grand_arcane_5", four = false, text = "C'était presque beau. Je retire presque. Non. Je le laisse." },
+                new Line { id = "assaut_2", four = false, text = "Un Assaut général. Si l'un de vous sabote cette table, il s'y prend très mal." },
             } },
             new Trigger { id = "grand_arcane_rate", priority = 2, chance = 60, lines = new[]
             {
@@ -607,6 +607,12 @@ namespace Deck.Authority
                 new Line { id = "depositions_1", four = false, text = "Avant le vote, chacun pose une fiche. Vraie, ou écrite de sa patte. Le papier accepte tout." },
                 new Line { id = "depositions_2", four = false, text = "Retournez vos fiches ensemble. Regardez qui regarde qui. C'est là que ça se passe." },
                 new Line { id = "depositions_3", four = false, text = "Une fiche, ou rien à déclarer. Se taire est un droit. C'est aussi un indice." },
+            } },
+            new Trigger { id = "main_s_abat", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "main_s_abat_1", four = false, text = "La main qui poussait vos pions s'arrête. Elle ne montre plus la route. Elle la ferme." },
+                new Line { id = "main_s_abat_2", four = false, text = "Cinq doigts. Comptez-les souvent. Il y en aura moins. C'est bon signe, et mauvais signe." },
+                new Line { id = "main_s_abat_3", four = false, text = "Vous vous demandiez à qui était cette main. Ne demandez pas. Frappez." },
             } },
         };
     }

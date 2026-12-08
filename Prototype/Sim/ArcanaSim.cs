@@ -11,7 +11,7 @@ namespace Deck.Sim
     public static class ArcanaSim
     {
         // EVENT : un événement voté. Un seul tribunal par partie, à l'hôtel du milieu (demande de Loïc).
-        private static string[] Path = { "marge", "EVENT", "choeur", "HOTEL", "rature", "EVENT", "soupcon", "pendu", "HOTEL", "lune", "EVENT", "HOTEL", "diable" };
+        private static string[] Path = { "marge", "EVENT", "choeur", "HOTEL", "rature", "EVENT", "soupcon", "main_de_dieu", "HOTEL", "lune", "EVENT", "HOTEL", "diable" };
 
         /// La partie complète : six chapitres, deux rencontres normales, un hôtel, un élite, un hôtel, un boss.
         private static string[] ChapterPath()
@@ -19,6 +19,8 @@ namespace Deck.Sim
             var p = new List<string>();
             for (int ch = 1; ch <= 6; ch++)
             {
+                // Le sous-boss, la Main de Dieu, barre l'entrée du quatrième ciel (juste après le tribunal du milieu).
+                if (ch == 4) p.Add("ch4_main");
                 p.Add("ch" + ch + "_a"); p.Add("EVENT"); p.Add("ch" + ch + "_b"); p.Add("ch" + ch + "_c"); p.Add("REPOS"); p.Add("ch" + ch + "_elite"); p.Add("EVENT"); p.Add("HOTEL");
                 p.Add(ch == 6 ? "diable" : "ch" + ch + "_boss");
             }
@@ -28,7 +30,7 @@ namespace Deck.Sim
 
         private sealed class Stat
         {
-            public int Fights, Wins, Rounds, Arcanes, HpPct;
+            public int Fights, Wins, Rounds, Arcanes, HpPct, Cards, HeroTurns, Damage;
         }
 
         public static void Go(string[] args)
@@ -88,6 +90,8 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("FHP")) != null) cat.Balance.FinalLongHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FDMG")) != null) cat.Balance.FinalLongDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("HOST")) != null) { string[] hv = v.Split(','); string[] hk = { "crapaud", "rat", "hibou", "serpent" }; for (int i = 0; i < hk.Length && i < hv.Length; i++) cat.Balance.FinalHostHpPercent[hk[i]] = int.Parse(hv[i]); }
+            if ((v = Environment.GetEnvironmentVariable("SHP")) != null) foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter == 0)) e.HpPercent = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("SDMG")) != null) foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter == 0)) e.DamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("CHHP")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter > 0)) e.HpPercent = t[e.Chapter - 1]; }
             if ((v = Environment.GetEnvironmentVariable("CHDMG")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter > 0)) e.DamagePercent = t[e.Chapter - 1]; }
         }
@@ -174,6 +178,8 @@ namespace Deck.Sim
                     else if (run.Possessed >= 0 && k.Won) { objTried++; if (run.ObjectiveMet(k)) objDone++; }
                     if (!stats.TryGetValue(step, out Stat st)) stats[step] = st = new Stat();
                     st.Fights++; st.Rounds += k.Round; st.Arcanes += k.GrandArcanes;
+                    st.Cards += k.Log.Count(e => e.Kind == AEvent.CardPlayed); st.HeroTurns += k.Log.Count(e => e.Kind == AEvent.TurnEnded);
+                    st.Damage += k.Log.Where(e => e.Kind == AEvent.Damaged && k.Foes.Any(f => f.Id == e.Target)).Sum(e => e.Amount);
                     if (k.Won)
                     {
                         st.Wins++;
@@ -201,14 +207,14 @@ namespace Deck.Sim
                         // Reliques : les combats n'en donnent pas, elles viennent des événements votés (coffres, couronnement).
                         // Pour essayer autre chose : RELIQUES=elite (coffre après chaque élite), RELIQUES=boss (insigne après chaque boss), RELIQUES=tout.
                         string relMode = Environment.GetEnvironmentVariable("RELIQUES") ?? "";
-                        if (k.Encounter.Elite && (relMode == "elite" || relMode == "tout"))
+                        if (k.Encounter.Chest || (k.Encounter.Elite && (relMode == "elite" || relMode == "tout")))
                         {
                             List<Relic> chest = run.OpenChest();
                             var wishes = new Dictionary<int, string>();
                             for (int i = 0; i < players; i++) wishes[i] = ArcanaBot.PickRelic(run, i, chest, i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
                             run.ResolveChest(wishes);
                         }
-                        else if (k.Encounter.Boss && (relMode == "boss" || relMode == "tout"))
+                        if (k.Encounter.Insigne || (k.Encounter.Boss && (relMode == "boss" || relMode == "tout")))
                             for (int i = 0; i < players; i++)
                             {
                                 string id = ArcanaBot.PickRelic(run, i, run.InsigneOffers(i), i == run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne, rng);
@@ -252,7 +258,7 @@ namespace Deck.Sim
             {
                 if (!stats.TryGetValue(step, out Stat st)) continue;
                 Console.WriteLine("  " + step.PadRight(8) + " joué " + st.Fights.ToString().PadLeft(5) + "   gagné " + Pct(st.Wins, st.Fights).PadLeft(5)
-                    + "   tours " + (st.Rounds / (double)st.Fights).ToString("0.0") + "   grands arcanes " + (st.Arcanes / (double)st.Fights).ToString("0.00")
+                    + "   tours " + (st.Rounds / (double)st.Fights).ToString("0.0") + "   assauts " + (st.Arcanes / (double)st.Fights).ToString("0.00") + "   cartes/tour " + (st.Cards / (double)Math.Max(1, st.HeroTurns)).ToString("0.0") + "   dégâts/tour/héros " + (st.Damage / (double)Math.Max(1, st.HeroTurns)).ToString("0")
                     + "   PV restants " + (st.Wins > 0 ? st.HpPct / st.Wins : 0) + " %");
             }
         }

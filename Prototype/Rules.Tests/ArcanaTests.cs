@@ -228,7 +228,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Grand_Arcane_quand_les_quatre_Presages_sont_au_seuil()
+        public void Assaut_general_quand_tous_les_heros_debout_ont_marque_le_meme_ange()
         {
             ArcanaCombat k = Fight(ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent);
             FoeUnit f = k.Foes[0];
@@ -237,10 +237,36 @@ namespace Deck.Rules.Tests
             k.Play(2, Give(k, 2, "confession"), f.Id);
             k.Play(3, Give(k, 3, "morsure"), f.Id);
             Assert.Equal(0, k.GrandArcanes);
+            // Ce qui manque est public : on sait qui n'a pas encore marqué.
+            Assert.Equal(new[] { 0 }, k.AssaultMissing(f));
+            int marks = f.Marks.Sum(), hp = f.Hp;
+            int[] hands = k.Heroes.Select(h => h.Hand.Count).ToArray();
             k.Play(0, Give(k, 0, "coup_de_tete"), f.Id);
             Assert.Equal(1, k.GrandArcanes);
-            Assert.Equal(0, f.Marks.Sum());
+            // 20 % des PV de l'ange d'un coup, il est sonné, les Marques posées restent, chacun pioche 1.
+            Assert.True(hp - f.Hp >= 100);
             Assert.True(f.Stunned);
+            Assert.True(f.Marks.Sum() > marks);
+            Assert.DoesNotContain(true, f.Tagged);
+            for (int i = 1; i < 4; i++) Assert.Equal(hands[i] + 1, k.Hero(i).Hand.Count);
+            // Il faut le marquer à nouveau, tous, pour recommencer.
+            k.Play(0, Give(k, 0, "coup_de_tete"), f.Id);
+            Assert.Equal(1, k.GrandArcanes);
+            Assert.True(k.AssaultMissing(f).Count >= 3);
+        }
+
+        [Fact]
+        public void Un_heros_a_terre_ne_bloque_pas_l_Assaut_general()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent);
+            FoeUnit f = k.Foes[0];
+            f.Hp = f.MaxHp = 500;
+            k.Hero(2).Hp = 0;
+            k.Play(1, Give(k, 1, "mise_en_gage"), f.Id);
+            k.Play(3, Give(k, 3, "morsure"), f.Id);
+            Assert.Equal(0, k.GrandArcanes);
+            k.Play(0, Give(k, 0, "coup_de_tete"), f.Id);
+            Assert.Equal(1, k.GrandArcanes);
         }
 
         [Fact]
@@ -250,7 +276,7 @@ namespace Deck.Rules.Tests
             FoeUnit f = First(k);
             f.Hp = f.MaxHp = 300;
             k.Play(0, Give(k, 0, "langue_collante"), f.Id);
-            f.Marks[(int)Suit.Epee] = 0;
+            f.Marks[(int)Suit.Epee] = 0; f.Tagged[(int)Suit.Epee] = false;
             int hp = f.Hp;
             k.Play(0, Give(k, 0, "langue"), f.Id);
             Assert.Equal(hp - 5, f.Hp);
