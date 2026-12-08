@@ -196,3 +196,36 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .q.some{background:#e9dfc8}
 .fam{font-size:11px;margin-top:3px;padding:1px 5px;border:2px solid var(--ink);background:#e7f0d8;display:inline-block}
 .hero.shown{outline:3px dashed var(--baton);outline-offset:2px}
+
+/* ----- Le Conseil ----- */
+.regle{border:2px solid var(--ink);background:#f7f0dc;padding:8px 12px;margin:8px 0;max-width:72ch;font-size:15px}
+.regle>b:first-child{font-family:var(--display);letter-spacing:.04em}
+.czsteps{list-style:none;display:flex;flex-wrap:wrap;gap:4px 6px;margin:0 0 8px;padding:0;font-family:var(--display);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+.czsteps li{padding:1px 8px;border:1.5px solid rgba(21,18,15,.35);color:var(--ink-soft)}
+.czsteps li.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.czsteps li.done{text-decoration:line-through}
+.cztitles{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}
+.cztitle{flex:1 1 200px;border:3px double var(--ink);padding:8px 12px;text-align:center;transform:rotate(-.8deg);background:#f7f0dc}
+.cztitle:nth-child(2){transform:rotate(.6deg)} .cztitle:nth-child(3){transform:rotate(-.3deg);border-color:var(--epee)}
+.cztitle span{display:block;font-family:var(--display);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.cztitle b{display:block;font-family:var(--display);font-size:24px}
+.cztitle small{display:block;color:var(--ink-soft);font-size:13px}
+.cztitle.none{opacity:.55}
+.czvotes{list-style:none;padding:0;margin:8px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;font-size:15px}
+.czvotes li{border-bottom:1px solid rgba(21,18,15,.2);padding:2px 0}
+.czatout{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap;margin:14px 0 4px 12px}
+.czatout>div:last-child{flex:1 1 320px}
+.czatout .card,.cardpick .card.atout{flex:0 0 auto}
+.card.atout{border-style:double;border-width:5px;background:linear-gradient(#f6efdc,#e9dfc6);box-shadow:4px 5px 0 var(--ink)}
+.card .kept.trap{background:var(--shadow)}
+.czdeck{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:8px 0;padding-top:6px;border-top:1px solid rgba(21,18,15,.25)}
+.czdeck>b{font-family:var(--display);font-size:19px;flex:0 0 100%} .czdeck>b+small{display:none}
+.czchip{all:unset;cursor:pointer;border:1.5px solid var(--ink);background:#f7f0dc;padding:1px 7px;font-size:13px;line-height:20px}
+.czchip:hover:not(:disabled),.czchip:focus-visible{background:var(--ink);color:var(--paper)}
+.czchip.on{background:var(--baton);color:#15120f;font-weight:700}
+.czchip:disabled{opacity:.4;cursor:not-allowed}
+.czchip.rRare{border-color:#2f4fa8;border-width:2px} .czchip.rLegendaire,.czchip.rAtout{border-color:#8a6400;border-width:2.5px} .czchip.rMythique{border-color:#c8321a;border-width:2.5px}
+.hero .oh{font-size:11px;line-height:1.25;border:1.5px dashed var(--ink);padding:2px 4px;margin-top:2px;background:#f7f0dc}
+.hero .oh b{display:block;font-family:var(--display);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.hero .who b.chef::after{content:" · CHEF";font-size:11px;letter-spacing:.08em;color:var(--epee)}
+.rr.rAtout{color:#15120f}
