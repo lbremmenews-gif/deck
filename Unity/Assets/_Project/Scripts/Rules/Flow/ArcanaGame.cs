@@ -1292,7 +1292,7 @@ namespace Deck.Rules.Flow
         {
             if (!Started || it == null || it.player < 0 || it.player >= N || Phase == FlowPhase.Over) return false;
             if (it.Kind == IntentKind.SecretBuy) return !GridOn && SecretBuy(it.player, it.a);
-            if (it.Kind == IntentKind.Coup) return GridCoup(it.player, it.a);
+            if (it.Kind == IntentKind.Coup) return GridCoup(it.player, it.a, it.b);
             if (GridPhase) return GridIntent(it);
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
             if (it.Kind == IntentKind.Note) return Note(it.player, it.a);

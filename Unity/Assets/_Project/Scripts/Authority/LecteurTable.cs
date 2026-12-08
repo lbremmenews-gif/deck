@@ -699,6 +699,11 @@ namespace Deck.Authority
                 new Line { id = "christ_cosmique_1", four = false, text = "Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde." },
                 new Line { id = "christ_cosmique_2", four = false, text = "Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses." },
             } },
+            new Trigger { id = "pain_rompu", priority = 2, chance = 100, lines = new[]
+            {
+                new Line { id = "pain_rompu_1", four = false, text = "Du pain rompu, encore tiède. Quelqu'un a mangé ici avant vous. Quelqu'un d'entre vous." },
+                new Line { id = "pain_rompu_2", four = false, text = "Une table mise pour cinq. Vous êtes quatre. Ne recomptez pas, je l'ai déjà fait." },
+            } },
             new Trigger { id = "gardien_parle", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "gardien_parle_1", four = false, text = "Un Gardien tombé ne ment plus. Ce chiffre-là est sûr. Posez-le à côté des autres, et regardez qui pâlit." },

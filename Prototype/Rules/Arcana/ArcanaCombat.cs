@@ -57,6 +57,7 @@ namespace Deck.Rules.Arcana
                 Possessed = l.Possessed, RobotLimb = l.RobotLimb, LostArm = l.LostArm
             };
             h.Hp = l.Hp > 0 ? Math.Min(l.Hp, h.MaxHp) : h.MaxHp;
+            h.StartHp = h.Hp;
             h.Voices = l.Possessed ? Math.Max(0, B.VoiceCharges + l.VoiceDelta) : 0;
             h.EnergyNext = l.FirstTurnEnergy + l.Anointed;
             h.Deck.AddRange(l.Deck);
@@ -856,6 +857,7 @@ namespace Deck.Rules.Arcana
                     if (th != null && !th.Alive)
                     {
                         th.Hp = Math.Max(1, th.MaxHp * fx.Amount / 100);
+                        if (B.HealOnlyFightWounds && !_fiole) th.Hp = Math.Max(1, Math.Min(th.Hp, th.StartHp));
                         th.Ended = true;
                         Emit(AEvent.Revived, actor: h.Id, target: th.Id, amount: th.Hp, vfx: "resurrection", text: th.Name + " se relève.");
                     }
@@ -1083,12 +1085,18 @@ namespace Deck.Rules.Arcana
                 foreach (HeroUnit o in AliveHeroes.Where(o => o != h).ToList()) GainArmor(o, n / 2, false);
         }
 
+        /// Combien de PV un soin de carte peut encore rendre à ce héros : ses blessures de ce combat (Balance.HealOnlyFightWounds).
+        public int HealRoom(HeroUnit h) => h == null ? 0 : Math.Max(0, (B.HealOnlyFightWounds ? Math.Max(h.Hp, Math.Min(h.MaxHp, h.StartHp)) : h.MaxHp) - h.Hp);
+
         private void Heal(HeroUnit h, int n)
         {
             if (h == null || !h.Alive || n <= 0) return;
-            int v = Math.Min(n, h.MaxHp - h.Hp);
+            // La vie est rare : un soin de carte ne rend que les blessures de ce combat. Une fiole, elle, soigne pour de bon.
+            int top = B.HealOnlyFightWounds && !_fiole ? Math.Max(h.Hp, Math.Min(h.MaxHp, h.StartHp)) : h.MaxHp;
+            int v = Math.Max(0, Math.Min(n, top - h.Hp));
             h.Hp += v;
-            Emit(AEvent.Healed, target: h.Id, amount: v, vfx: "soin", text: h.Name + " récupère " + v + " PV.");
+            Emit(AEvent.Healed, target: h.Id, amount: v, vfx: "soin", text: v > 0 || top >= h.MaxHp ? h.Name + " récupère " + v + " PV."
+                : h.Name + " n'a pas de blessure de ce combat à refermer.");
         }
 
         public void AddMark(HeroUnit h, FoeUnit f, Suit s, int n)

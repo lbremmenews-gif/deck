@@ -36,6 +36,11 @@ namespace Deck.UI
         private static readonly int[] GridRegionHex = { 0x8a8478, 0xb9a07a, 0x7f9fc4, 0x7fae7a, 0x6fb3b0, 0xc79a5a, 0xb8736a };
         private static readonly string[] GridDirNames = { "NORD", "EST", "SUD", "OUEST" };
         private static readonly int[] GridDx = { 0, 1, 0, -1 }, GridDy = { -1, 0, 1, 0 };
+        private int _gridCoupPick = -1;   // le sabotage choisi par le possédé, en attente de sa case (-1 : aucun)
+        /// <summary>Pour le test : boutons de direction proposés pour le sabotage choisi.</summary>
+        public int DebugGridSabDirs;
+        public int DebugGridCoupPick => _gridCoupPick;
+        private static readonly Color GridViolet = UiKit.Hex(0x8a5fd0);
         private static readonly Color GridDark = UiKit.Hex(0x2a2630), GridBack = UiKit.Hex(0x3a3640), GridSeenPaper = UiKit.Hex(0xf1e7cf), GridDonePaper = UiKit.Hex(0xd6ccb4);
         private static readonly Color GridGold = UiKit.Hex(0xd49a16);
 
@@ -130,7 +135,7 @@ namespace Deck.UI
                 case 10: return "Une couronne, une seule : la table choisit qui la porte.";
                 case 11: return "Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.";
                 case 12: return "Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.";
-                case 13: return "Il soigne la table et jure une distance jusqu'à la Porte. Il a raison une fois sur deux.";
+                case 13: return "Il jure une distance jusqu'à la Porte. Il a raison une fois sur deux.";
                 case 14: return "Melchisédech la garde. Y entrer lance le combat final.";
                 case 15: return "La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.";
                 case 16: return "Une source tiède : le bras donné y repousse.";
@@ -184,7 +189,8 @@ namespace Deck.UI
             sb.Append('|').Append(g.facts.Count).Append('|').Append(g.lines.Count).Append('|').Append(g.options.Count).Append('|');
             foreach (F.SeatV s in f.seats) sb.Append(s.ready ? '1' : '0');
             sb.Append('|').Append(g.cases.Count(c => c.kind != 0)).Append('/').Append(g.cases.Count(c => c.done)).Append('|');
-            foreach (F.GridCoupV c in g.coups) sb.Append(c.can ? '1' : '0');
+            foreach (F.GridCoupV c in g.coups) { sb.Append(c.can ? '1' : '0').Append(c.used ? 'u' : '-'); foreach (int d in c.dirs) sb.Append(d); sb.Append(','); }
+            sb.Append('|').Append(g.cases.Count(c => c.rigged)).Append('/').Append(g.cases.Count(c => c.trap));
             return sb.ToString();
         }
 
@@ -198,7 +204,7 @@ namespace Deck.UI
             string key = f.phase + "|" + g.steps + "|" + g.chief + "|" + g.since;
             if (key != _gridKey) { _gridKey = key; _gridElectPick = -2; }
             DebugGridPhase = phase.ToString();
-            DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0;
+            DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0;
             PaperBack(_phase);
 
             // À gauche : le nom du lieu, où en est la marche, puis le plateau.
@@ -522,24 +528,57 @@ namespace Deck.UI
                 PlaceTL(hint.rectTransform, GridRx, 904f, w, 60f);
                 return;
             }
-            Image strip = GridBox(_phase, GridDark, "Coups du possédé");
+            // Les sabotages (demande de Loïc, 8 décembre au soir) : gratuits, une fois chacun, sur une case voisine. Le possédé en choisit un,
+            // puis clique une case voisine cerclée de violet sur le plateau, ou sa direction ici.
+            Image strip = GridBox(_phase, GridDark, "Sabotages du possédé");
             PlaceTL(strip.rectTransform, GridRx, 890f, w, 116f); // au-dessus de la ligne du lecteur (y 1022)
-            TextMeshProUGUI lab = Txt(_phase, "TES COUPS  ·  DÎME : " + g.dime + (g.fog ? "  ·  la Lanterne est brouillée pour le prochain Chef" : ""), 16, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 2);
-            lab.enableAutoSizing = true; lab.fontSizeMin = 12; lab.fontSizeMax = 16;
+            F.GridCoupV pick = GridCoupPicked(g);
+            string labText = pick == null
+                ? "TES SABOTAGES  ·  une fois chacun  ·  choisis-en un, puis une case voisine"
+                : Caps(pick.name) + "  ·  clique une case cerclée de violet, ou sa direction";
+            TextMeshProUGUI lab = Txt(_phase, labText, 16, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 2);
+            lab.enableAutoSizing = true; lab.fontSizeMin = 11; lab.fontSizeMax = 16;
             PlaceTL(lab.rectTransform, GridRx + 14f, 894f, w - 28f, 26f);
+            if (pick != null)
+            {
+                // les directions permises, puis ANNULER
+                int id = pick.id, nd = pick.dirs.Count;
+                float bw = Mathf.Min(170f, (w - 28f) / (nd + 1) - 10f), step = bw + 10f, bx = GridRx + 14f + bw * 0.5f;
+                for (int i = 0; i < nd; i++)
+                {
+                    int d = pick.dirs[i];
+                    Button db = KitButton(_phase, "bouton_sombre", d >= 0 && d < GridDirNames.Length ? Caps(GridDirNames[d]) : "?", bx + i * step, 960f, bw, 64f, 17f, UiKit.Cream, () => { _gridCoupPick = -1; PlayFlow(FK.Coup, id, d); });
+                    DebugTarget("grid:sab" + d, db.targetGraphic);
+                    DebugGridSabDirs++;
+                }
+                Button cancel = KitButton(_phase, "bouton_creme", "ANNULER", bx + nd * step, 960f, bw, 64f, 16f, UiKit.Ink, () => { _gridCoupPick = -1; Redraw(); });
+                DebugTarget("grid:sabcancel", cancel.targetGraphic);
+                return;
+            }
             int n = Mathf.Min(3, g.coups.Count);
             for (int i = 0; i < n; i++)
             {
                 F.GridCoupV c = g.coups[i];
                 int id = c.id;
-                Button b = KitButton(_phase, "bouton_sombre", c.name + "  ·  " + c.cost, GridRx + 152f + i * 302f, 960f, 290f, 64f, 17f, UiKit.Cream, c.can ? () => PlayFlow(FK.Coup, id) : (Action)null);
+                bool ok = c.can && !c.used && c.dirs.Count > 0;
+                Button b = KitButton(_phase, "bouton_sombre", c.used ? c.name + "  ·  fait" : c.name, GridRx + 152f + i * 302f, 960f, 290f, 64f, 17f, UiKit.Cream, ok ? () => { _gridCoupPick = id; Redraw(); } : (Action)null);
                 TextMeshProUGUI bl = b.GetComponentInChildren<TextMeshProUGUI>();
                 if (bl != null) { bl.enableAutoSizing = true; bl.fontSizeMin = 11; bl.fontSizeMax = 17; }
-                if (!c.can) { b.interactable = false; var cg = b.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0.5f; }
+                if (!ok) { b.interactable = false; var cg = b.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0.5f; }
                 else DebugTarget("grid:coup" + id, b.targetGraphic);
-                TipOnText((RectTransform)b.transform, c.name, c.text + " Coût : " + c.cost + " de Dîme.");
+                string why = c.used ? " Déjà fait dans cette partie." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " Gratuit, une seule fois dans la partie.";
+                TipOnText((RectTransform)b.transform, c.name, c.text + why);
                 DebugGridCoups++;
             }
+        }
+
+        /// <summary>Le sabotage que le possédé a choisi et dont il doit encore montrer la case (null : aucun, ou il n'est plus possible).</summary>
+        private F.GridCoupV GridCoupPicked(F.GridV g)
+        {
+            if (_gridCoupPick < 0) return null;
+            F.GridCoupV c = g.coups.FirstOrDefault(x => x.id == _gridCoupPick);
+            if (c == null || !c.can || c.used || c.dirs.Count == 0) { _gridCoupPick = -1; return null; }   // « can » dit déjà : phase du vote, et une case voisine s'y prête
+            return c;
         }
 
         // ------------------------------------------------------------------ le plateau
@@ -601,7 +640,7 @@ namespace Deck.UI
                     if (ic.sprite == null) ic.enabled = false;
                     else if (c.done) ic.color = new Color(1f, 1f, 1f, 0.45f);
                     else if (secret) ic.color = new Color(1f, 1f, 1f, 0.8f);
-                    TextMeshProUGUI lab = Txt(top, c.trap ? "AUTEL" : GridKindShort(c.kind), 12, c.trap || door ? (secret ? UiKit.Hex(0xff9a80) : UiKit.Red) : secret ? UiKit.Cream : c.done ? CountGrey : UiKit.Ink, true);
+                    TextMeshProUGUI lab = Txt(top, c.rigged ? "FAUSSÉE" : GridKindShort(c.kind), 12, c.trap || c.rigged || door ? (secret ? UiKit.Hex(0xff9a80) : UiKit.Red) : secret ? UiKit.Cream : c.done ? CountGrey : UiKit.Ink, true);
                     lab.enableAutoSizing = true; lab.fontSizeMin = 8; lab.fontSizeMax = 12;
                     Local(lab.rectTransform, 0f, s * 0.5f - 19f, s - 6f, 16f);
                 }
@@ -609,6 +648,7 @@ namespace Deck.UI
                 string tipText = GridKindText(c.kind);
                 if (c.kind != 0 && !c.seen) tipText += " La table ne voit pas encore cette case : toi seul sais ce qu'il y a dessous.";
                 if (c.trap && c.seen) tipText += " La table, elle, croit voir : " + GridKindName(c.mask).ToLowerInvariant() + ".";
+                if (c.rigged) tipText += " Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.";
                 if (door) tipText = "La Porte est ici. Toi seul le sais. " + tipText;
                 TipOnText(bg.rectTransform, tipTitle + "  ·  " + GridRegionNames[Mathf.Clamp(c.region, 0, 6)], tipText);
 
@@ -644,7 +684,25 @@ namespace Deck.UI
                 }
             }
             // 4. les directions : une flèche sur le bord de la case, et la case voisine se clique
-            if (vote)
+            F.GridCoupV sab = vote ? GridCoupPicked(g) : null;
+            if (sab != null)
+            {
+                // un sabotage est choisi : ses cases voisines sont cerclées de violet et se cliquent ; on ne vote pas une direction en même temps
+                int sid = sab.id;
+                foreach (int d in sab.dirs)
+                {
+                    int dd = d;
+                    if (d < 0 || d > 3) continue;
+                    int tx = g.x + GridDx[d], ty = g.y + GridDy[d];
+                    if (tx < 0 || ty < 0 || tx >= n || ty >= n || !backs.TryGetValue(tx + ty * n, out Image target)) continue;
+                    MakeClickable(target, () => { _gridCoupPick = -1; PlayFlow(FK.Coup, sid, dd); });
+                    DebugTarget("grid:sabcase" + d, target);
+                    RectTransform ring = UiKit.Rect("Cible du sabotage", parent);
+                    Place(ring, x0 + (tx + 0.5f) * cell, y0 + (ty + 0.5f) * cell, s, s);
+                    GridFrame(ring, s + 4f, GridViolet, 6f);
+                }
+            }
+            else if (vote)
             {
                 foreach (int d in g.dirs)
                 {

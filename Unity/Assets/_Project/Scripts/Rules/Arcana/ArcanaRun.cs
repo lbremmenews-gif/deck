@@ -150,7 +150,7 @@ namespace Deck.Rules.Arcana
             }
         }
 
-        /// Après un combat. Gagné : les PV restent, un héros tombé revient à 1 PV, petit soin, un peu d'argent,
+        /// Après un combat. Gagné : les PV restent (plus de soin : Balance.HealAfterFightPercent = 0), un héros tombé revient à 1 PV, un peu d'argent,
         /// et la Dîme du possédé monte (le temps qui passe, plus son objectif s'il l'a réussi).
         /// Perdu : tous les héros sont tombés, le possédé gagne la partie.
         public CombatReport AfterCombat(ArcanaCombat k)
@@ -371,7 +371,7 @@ namespace Deck.Rules.Arcana
         public void Rest(int player)
         {
             int max = MaxHpOf(player);
-            Party[player].Hp = Math.Min(max, Party[player].Hp + max * Catalog.Balance.HotelHealPercent / 100);
+            Party[player].Hp = Math.Min(max, Party[player].Hp + max * Catalog.Balance.HotelHealPercent / 100 + RelicsOf(player).Sum(r => r.Sum(RelicKind.HotelHeal)));
         }
 
         /// Chez le Colporteur : une mention se paie.

@@ -242,7 +242,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, R, "veille", "veillee", "Veillée", 1, P, Aim.None, "Au prochain tour, TOUS les joueurs piochent 2 cartes de plus.", F(Op.DrawNext, 2, Sel.AllHeroes)).Accord = true;
             Card(c, K, R, "benediction", "ferveur", "Ferveur", 2, P, Aim.Other, "Un allié gagne 3 Force pour tout le combat. Mue.", F(Op.Force, 3)).Accord = true;
             c.Cards["ferveur"].Exhaust = true;
-            Card(c, K, R, "benediction", "extreme_onction", "Extrême-Onction", 2, P, Aim.Ally, "Relève un héros à terre avec 30 % de ses PV (sinon le soigne de 15 %). Mue.", F(Op.Revive, 30)).Exhaust = true;
+            Card(c, K, R, "benediction", "extreme_onction", "Extrême-Onction", 2, P, Aim.Ally, "Relève un héros à terre avec 30 % de ses PV, sans dépasser ceux qu'il avait en entrant (sinon le soigne de 15 %). Mue.", F(Op.Revive, 30)).Exhaust = true;
             ArcanaCard lv = Card(c, K, R, "veille", "longue_veille", "Longue Veille", 3, A, Aim.Enemy, "Veille. {0} dégâts. Coûte 1 de moins par tour passé dans ta main.", Dmg(26));
             lv.Retain = true; lv.CostRule = CostRule.PerKept;
             Power(c, K, PC, "veille", "aureole", "Auréole", 1, "À la fin de ton tour : {p} Armure par carte encore dans ta main.", PassiveKind.EndTurnArmorPerHandCard, 3);
@@ -506,7 +506,7 @@ namespace Deck.Rules.Arcana
             }
             Make(Crapaud, "Le Crapaud", "crapaud", "VII · Le Chariot", 80, Suit.Epee, "Carapace",
                 "Empile de l'Armure, puis frappe avec. Se met devant ses alliés. Forge une épée qui grossit tout le combat. Ses Entailles font mal à chaque coup de toute l'équipe.",
-                PassiveKind.HealAfterFight, 6, "Sang Épais", "Récupère 6 PV à la fin de chaque combat.",
+                PassiveKind.HealAfterFight, 4, "Sang Épais", "Récupère 4 PV à la fin de chaque combat. Il est le seul.",
                 Deck("langue*5", "dos_rond*5"));
             Make(Rat, "Le Rat", "rat", "0 · Le Mat", 70, Suit.Denier, "Babioles",
                 "Joue beaucoup de petites cartes à 0, copie les siennes et celles des autres. Ses Gages saisissent l'ennemi quand ils dépassent ses PV.",

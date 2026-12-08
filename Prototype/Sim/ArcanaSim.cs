@@ -148,6 +148,8 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("PLONG")) != null) cat.Balance.PackSizeLong = v.Split(',').Select(int.Parse).ToArray();
             if ((v = Environment.GetEnvironmentVariable("PREM")) != null) cat.Balance.PackRemove = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FIRST")) != null) { int[] a = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.FirstFightHp = a[0]; cat.Balance.FirstFightDamage = a[1]; }
+            // La vie rare : SOIN=apres,hotel,plafond (par défaut 0,30,1). SOIN=15,30,0 = l'ancien réglage.
+            if ((v = Environment.GetEnvironmentVariable("SOIN")) != null) { int[] a = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.HealAfterFightPercent = a[0]; cat.Balance.HotelHealPercent = a[1]; cat.Balance.HealOnlyFightWounds = a[2] != 0; }
             if ((v = Environment.GetEnvironmentVariable("AVEU")) != null) cat.Balance.AveuDecay = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("PREMMAP")) != null) cat.Balance.PackRemoveMap = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FSHP")) != null) cat.Balance.FinalShortHpPercent = int.Parse(v);
@@ -566,7 +568,7 @@ namespace Deck.Sim
                 + ",\"assaultPercent\":" + b.AssaultPercent + ",\"assaultBossPercent\":" + b.AssaultBossPercent + ",\"assaultDraw\":" + b.AssaultDraw + ",\"assaultEnergy\":" + b.AssaultEnergy + ",\"cagePercent\":" + b.CagePercent + ",\"cageTurns\":" + b.CageTurns);
             sb.Append(",\"upgradePercent\":" + b.UpgradePercent + ",\"weakPercent\":" + b.WeakPercent + ",\"murmureArmor\":" + b.MurmureArmor + ",\"fauxPasForce\":" + b.FauxPasForce);
             sb.Append(",\"hpByPlayers\":[" + string.Join(",", b.HpByPlayers) + "],\"damageByPlayers\":[" + string.Join(",", b.DamageByPlayers) + "]");
-            sb.Append(",\"rewardOffers\":" + b.RewardOffers + ",\"loucheOfferPercent\":" + b.LoucheOfferPercent + ",\"accordOfferPercent\":" + b.AccordOfferPercent + ",\"healAfterFightPercent\":" + b.HealAfterFightPercent + ",\"hotelHealPercent\":" + b.HotelHealPercent
+            sb.Append(",\"rewardOffers\":" + b.RewardOffers + ",\"loucheOfferPercent\":" + b.LoucheOfferPercent + ",\"accordOfferPercent\":" + b.AccordOfferPercent + ",\"healAfterFightPercent\":" + b.HealAfterFightPercent + ",\"healOnlyFightWounds\":" + (b.HealOnlyFightWounds ? "true" : "false") + ",\"hotelHealPercent\":" + b.HotelHealPercent
                 + ",\"foeHp\":" + b.FoeHpPercent + ",\"foeDamage\":" + b.FoeDamagePercent + ",\"swordDamage\":" + b.SwordDamage + ",\"candleSlots\":" + b.CandleSlots + ",\"redCandle\":" + b.RedCandle
                 + ",\"whiteCandle\":" + b.WhiteCandle + ",\"whiteCandleHeal\":" + b.WhiteCandleHeal + ",\"blackStart\":" + b.BlackCandleStart + ",\"blackGrow\":" + b.BlackCandleGrow + ",\"blowFactor\":" + b.BlowFactor
                 + ",\"dimeScaleCap\":" + b.DimeScaleCap + ",\"rarityPity\":" + b.RarityPity + ",\"rarityNormal\":[" + string.Join(",", b.RarityNormal) + "],\"rarityElite\":[" + string.Join(",", b.RarityElite) + "],\"rarityBoss\":[" + string.Join(",", b.RarityBoss) + "]"

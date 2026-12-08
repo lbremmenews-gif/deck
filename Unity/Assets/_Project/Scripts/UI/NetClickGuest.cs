@@ -320,16 +320,31 @@ namespace Deck.UI
                         label = "souvenir choisi"; clicked = true;
                         break;
                     }
+                case FK.Coup:
+                    {
+                        // un sabotage se fait en deux clics : le choisir, puis montrer la direction de la case voisine
+                        if (Screen.DebugGridCoupPick != fi.a)
+                        {
+                            Vector2 p0 = Screen.DebugTargetStage("grid:coup" + fi.a);
+                            if (p0.x < -900f) break;
+                            yield return ClickStage(p0);
+                            yield return null; yield return null; yield return null;
+                        }
+                        Vector2 p1 = Screen.DebugTargetStage("grid:sab" + fi.b);
+                        if (p1.x < -900f) break;
+                        yield return ClickStage(p1);
+                        label = "sabotage " + fi.a + " vers la direction " + fi.b; clicked = true;
+                        break;
+                    }
                 case FK.MapMove:
                 case FK.Elect:
                 case FK.Announce:
-                case FK.Coup:
                 case FK.PlaceVote:
                 case FK.MapAck:
                     {
                         // la grande carte : chaque geste du robot a son bouton (UI/CombatScreen.Grid.cs)
                         string gk = fi.Kind == FK.MapMove ? "grid:dir" + fi.a : fi.Kind == FK.Elect ? "grid:elect" + fi.a : fi.Kind == FK.Announce ? "grid:say" + fi.a
-                            : fi.Kind == FK.Coup ? "grid:coup" + fi.a : fi.Kind == FK.PlaceVote ? "grid:opt" + fi.a : "grid:ack";
+                            : fi.Kind == FK.PlaceVote ? "grid:opt" + fi.a : "grid:ack";
                         Vector2 p = Screen.DebugTargetStage(gk);
                         if (p.x < -900f) break;
                         yield return ClickStage(p);

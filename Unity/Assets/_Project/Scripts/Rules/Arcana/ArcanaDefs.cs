@@ -325,8 +325,8 @@ namespace Deck.Rules.Arcana
         /// L'Aveu (Marque du Hibou) baisse de AveuDecay à la fin de chaque tour, comme l'Entaille et la Brûlure.
         public int AveuDecay = 1;
         public int FirstFightHp = 75, FirstFightDamage = 80;
-        public int AwakeHp = 106, AwakeHpStep = 4, AwakeDamage = 33, AwakeDamageStep = 1;
-        public int AwakeFinalHp = 62, AwakeFinalHpStep = 5, AwakeFinalDamage = 50, AwakeFinalDamageStep = 4;
+        public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 24, AwakeDamageStep = 1;
+        public int AwakeFinalHp = 48, AwakeFinalHpStep = 7, AwakeFinalDamage = 38, AwakeFinalDamageStep = 5;
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
         public int AbductionPercent = 20;
@@ -408,8 +408,14 @@ namespace Deck.Rules.Arcana
         public int FoeDamagePercent = 115;
         public int MurmureArmor = 10;
         public int FauxPasForce = 2;
-        public int HealAfterFightPercent = 15;
+        /// La vie est rare (demande de Loïc du 8 décembre, 21 h 58) : plus de soin après un combat. Les blessures restent d'un combat
+        /// à l'autre, donc une table qui traîne arrive saignée devant Melchisédech.
+        public int HealAfterFightPercent = 0;
+        /// Le Carole Hotel est le seul endroit sûr où l'on récupère des PV (avec quelques événements et deux fioles).
         public int HotelHealPercent = 30;
+        /// En combat, un soin de carte ne rend que les PV perdus pendant CE combat : il ne remonte jamais au-dessus des PV
+        /// que le héros avait en entrant (HeroUnit.StartHp). Les fioles ne sont pas concernées.
+        public bool HealOnlyFightWounds = true;
 
         // ----- Le possédé, sa Dîme et le combat final -----
         public int DimePerCombat = 1;
@@ -447,13 +453,13 @@ namespace Deck.Rules.Arcana
         public int CrownArmor = 25;
         /// Difficulté par chapitre (index 1 à 6) : les héros grossissent, les anges aussi.
         public int[] ChapterHp = { 100, 82, 110, 140, 172, 202, 232 };
-        public int[] ChapterDamage = { 100, 30, 35, 41, 48, 55, 62 };   // les anges frappent tous les héros à la fois : la moitié de l'ancien réglage
+        public int[] ChapterDamage = { 100, 24, 28, 33, 38, 44, 50 };   // les anges frappent tous les héros à la fois : la moitié de l'ancien réglage
         /// Melchisédech tenu par le possédé, au bout des six chapitres : sa difficulté propre.
-        public int FinalLongHpPercent = 200;
-        public int FinalLongDamagePercent = 130;
+        public int FinalLongHpPercent = 190;
+        public int FinalLongDamagePercent = 120;
         /// La même chose en partie courte (deux chapitres).
-        public int FinalShortHpPercent = 155;
-        public int FinalShortDamagePercent = 120;
+        public int FinalShortHpPercent = 150;
+        public int FinalShortDamagePercent = 112;
         /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
         /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
         public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 74 }, { "hibou", 100 }, { "serpent", 105 } };

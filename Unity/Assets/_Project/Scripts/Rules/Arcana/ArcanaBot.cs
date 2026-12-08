@@ -230,7 +230,7 @@ namespace Deck.Rules.Arcana
                                 s += total;
                                 if (per * hits >= f.Hp + f.Armor) s += 6 + (f.Intent != null && f.Intent.IsAttack ? k.IntentDamage(f) * f.Intent.Hits * 0.6 : 2);
                                 if (h.BurnOnHit > 0) s += hits * h.BurnOnHit;
-                                if (fx.Op == Op.Drain) s += Math.Min(total, h.MaxHp - h.Hp) * 1.2;
+                                if (fx.Op == Op.Drain) s += Math.Min(total, k.HealRoom(h)) * 1.2;
                                 if (d.Id == "epee" && h.Has(PassiveKind.SwordGash)) s += MarkValue(k, h, f, Suit.Epee, h.Power(PassiveKind.SwordGash), st);
                             }
                             if (fx.Scale == Scale.Kept && d.Retain && fx.Per >= 5 && c.Kept < 2) s -= 6;
@@ -257,7 +257,7 @@ namespace Deck.Rules.Arcana
                             if (fx.Scale == Scale.Kept && c.Kept < 1 && Incoming(k, h) <= h.Armor) s -= 3;
                             break;
                         }
-                    case Op.Heal: { if (h.Shadow) { s += ShadowScore(k, h, c, fx, tf, n); break; } HeroUnit t = th ?? h; s += t.Alive ? Math.Min(n, t.MaxHp - t.Hp) * 1.4 : -5; break; }
+                    case Op.Heal: { if (h.Shadow) { s += ShadowScore(k, h, c, fx, tf, n); break; } HeroUnit t = th ?? h; s += t.Alive ? Math.Min(n, k.HealRoom(t)) * 1.4 : -5; break; }
                     case Op.Draw: s += (fx.Scale == Scale.Counted ? counted : n) * 2.4 * (fx.Sel == Sel.AllHeroes ? k.AliveHeroes.Count() : 1) - ((fx.Sel == Sel.Target && th != null && (th.Ended || !th.Alive)) ? 6 : 0); break;
                     case Op.Energy:
                         if (fx.Sel == Sel.Self) s += n * 3.2 + (h.Hand.Count <= 1 ? -6 : 0);
@@ -299,7 +299,7 @@ namespace Deck.Rules.Arcana
                     case Op.RetainHand: s += 1; break;
                     case Op.DrawNext: s += fx.Amount * 2.2 * k.AliveHeroes.Count(); break;
                     case Op.EnergyNext: s += fx.Amount * 3; break;
-                    case Op.Revive: s += th != null && !th.Alive ? 40 : (th != null ? Math.Min(th.MaxHp * fx.Amount / 200, th.MaxHp - th.Hp) * 1.2 : 0); break;
+                    case Op.Revive: s += th != null && !th.Alive ? 40 : (th != null ? Math.Min(th.MaxHp * fx.Amount / 200, k.HealRoom(th)) * 1.2 : 0); break;
                     // La refonte : Forge, Double, Cierges, Sang, cartes d'équipe.
                     case Op.Forge: s += n * (k.Round <= 3 ? 2.4 : 1.4) + (h.Forge == 0 ? 4 : 0); break;
                     // Les familiers du Serpent.
@@ -312,7 +312,7 @@ namespace Deck.Rules.Arcana
                         if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : -6;
                         else s += n * 0.55 + fx.Per * (k.Round <= 3 ? 4.5 : 2.5) * (h.Familiar.Def.All ? 2 : 1);
                         break;
-                    case Op.Devour: s += h.Familiar == null ? -8 : Math.Min(h.Familiar.Hp, h.MaxHp - h.Hp) * 1.1 - 7 - h.Familiar.Bite; break;
+                    case Op.Devour: s += h.Familiar == null ? -8 : Math.Min(h.Familiar.Hp, k.HealRoom(h)) * 1.1 - 7 - h.Familiar.Bite; break;
                     case Op.Recall: s += h.Hand.Any(q => q.Def.Id == "epee") ? -6 : h.Forge > 0 ? 5 + h.Forge * 0.4 : 1; break;
                     case Op.EchoNext:
                         {
@@ -383,7 +383,7 @@ namespace Deck.Rules.Arcana
                     case Op.HealWoundedAny:
                         {
                             Fighter w = k.AliveHeroes.Cast<Fighter>().Concat(k.AliveFoes).Where(f => f.Hp < f.MaxHp).OrderBy(f => f.Hp * 100 / f.MaxHp).FirstOrDefault();
-                            if (w is HeroUnit) s += Math.Min(n, w.MaxHp - w.Hp) * 1.4;
+                            if (w is HeroUnit wh) s += Math.Min(n, k.HealRoom(wh)) * 1.4;
                             else if (w is FoeUnit) s += st == BotStyle.Traitre ? 10 : -Math.Min(n, w.MaxHp - w.Hp);
                             break;
                         }

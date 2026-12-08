@@ -7,7 +7,7 @@
   "voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
  },
  "fichier": "Unity/Assets/_Project/Resources/Audio/VoixOff/{id}.ogg",
- "total_repliques": 392,
+ "total_repliques": 394,
  "declencheurs": [
   {
    "id": "partie_debut",
@@ -3309,6 +3309,29 @@
      "id": "christ_cosmique_2",
      "texte": "Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses.",
      "diction": "Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "pain_rompu",
+   "priorite": 2,
+   "chance": 100,
+   "quand": "Grande carte : l'événement Le Pain rompu (le possédé retrouve un sabotage déjà utilisé, toute la table sait que c'est arrivé). Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "pain_rompu_1",
+     "texte": "Du pain rompu, encore tiède. Quelqu'un a mangé ici avant vous. Quelqu'un d'entre vous.",
+     "diction": "Du pain rompu, encore tiède. Quelqu'un a mangé ici avant vous. Quelqu'un d'entre vous.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "pain_rompu_2",
+     "texte": "Une table mise pour cinq. Vous êtes quatre. Ne recomptez pas, je l'ai déjà fait.",
+     "diction": "Une table mise pour cinq. Vous êtes quatre. Ne recomptez pas, je l'ai déjà fait.",
      "malaise": false,
      "table_de_quatre": false
     }

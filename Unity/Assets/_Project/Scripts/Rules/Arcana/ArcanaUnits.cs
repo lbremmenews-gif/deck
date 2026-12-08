@@ -140,6 +140,8 @@ namespace Deck.Rules.Arcana
         /// « Le Bras droit » : son bras a été donné. Aucune énergie aux tours pairs, jusqu'à la Repousse.
         public bool LostArm;
         /// L'Armure gardée du tour précédent (0 : aucune), et le nom de la carte ou de la relique qui l'a fait garder.
+        /// Ses PV en entrant dans ce combat : un soin de carte ne le remonte pas plus haut (Balance.HealOnlyFightWounds).
+        public int StartHp;
         public int KeptArmor;
         public string KeptArmorBy;
         /// La Maîtrise : le style du héros, son palier (0 à 2), ses cartes de ce style, et si la remise du tour est déjà prise.
