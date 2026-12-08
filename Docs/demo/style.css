@@ -208,3 +208,15 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .pick.take.mine{border-color:var(--baton);box-shadow:4px 5px 0 var(--baton)} .pick.take.mine>.rar{color:var(--baton);font-weight:700}
 .pack li .rar{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-soft);margin:0 0 2px}
 .pack li.PeuCommune .rar{color:#4d7548} .pack li.Rare .rar{color:#2f4fa8} .pack li.Legendaire .rar{color:#8a6400} .pack li.Mythique .rar{color:#c8321a} .pack li.louche .rar{color:var(--shadow)}
+
+/* Les états, écrits en clair (plus de roue des Marques, plus d'Assaut général) */
+.sts{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:4px;min-height:24px}
+.stt{display:inline-flex;align-items:baseline;gap:3px;border:2px solid var(--ink);background:#f3ecdc;padding:1px 6px;font-size:12.5px;font-weight:700;line-height:1.35;white-space:nowrap;cursor:help}
+.stt b{font-size:16px;font-variant-numeric:tabular-nums}
+.stt.bad{background:#f7d9d0;border-color:#a3301c;color:#7c2413}
+.stt.good{background:#dcebd4;border-color:#3f6b38;color:#2c4d27}
+.stt.arm{background:#d7e3f4;border-color:#2f4fa8;color:#22397a}
+.stt.kbrulure{background:#fbe0c4;border-color:#b3541a;color:#8a3d0f} .stt.kentaille{background:#e6ddd0;border-color:#5a4a3a;color:#3d3126} .stt.kaveu{background:#e4daf0;border-color:#5e3f91;color:#452c6e} .stt.kgage{background:#f4e8b8;border-color:#8a6400;color:#6a4d00}
+.foe .stt.good{background:#f7d9d0;border-color:#a3301c;color:#7c2413}
+.hero .st{display:flex;flex-wrap:wrap;gap:3px;align-items:center;font-weight:400} .hero .st small{font-size:11px;color:var(--ink-soft);width:100%}
+.pick .goal{margin-top:6px;color:var(--ink)} .pick.take.mine .goal b{color:var(--baton)}
