@@ -210,7 +210,8 @@ namespace Deck.Rules.Flow
         /// Les noms de tous les coups dessinés (une planche chacun).
         public static readonly string[] StrikeNames = { "main", "machoire", "rayon", "glaive", "trompette", "plumes", "roue", "corde", "calice", "faux", "fleche", "tampon", "gomme", "etoile", "vague", "poing", "doigt" };
         /// « poing » : le coup de la Main de Dieu quand elle a replié tous ses doigts (foes[i].strike le dit tout seul).
-        /// « doigt » : pas un coup ; à jouer sur le héros visé quand arrive l'effet « montre_du_doigt » (elle le désigne).
+        /// « doigt » : un seul doigt qui s'abat. C'est le coup du Pouce et de l'Auriculaire (foes[i].strike le dit quand finger vaut 0 ou 4),
+        /// et il se joue aussi sur le héros que l'Index enferme (effet « enferme »).
 
         public static string StrikeOf(string foeId)
         {

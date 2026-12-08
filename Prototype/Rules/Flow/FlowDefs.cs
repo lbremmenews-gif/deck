@@ -286,7 +286,9 @@ namespace Deck.Rules.Flow
         public int shadowPlays;    // Hibou : cartes jouées en Ombre depuis qu'il y est (public)
         public int guardedBy = -1; // id d'unité du héros qui encaisse à sa place ce tour (Provocation), -1 sinon
         public List<FioleV> fioles = new List<FioleV>();   // ses fioles pendant ce combat (publiques)
-        public bool shown;         // la Main le montre du doigt : son prochain coup ne tombe que sur lui, deux fois plus fort (public)
+        public bool shown;         // la Main va le frapper seul ce tour (le Pouce ou l'Auriculaire) : ses alliés peuvent le couvrir (public)
+        public int jailed;         // enfermé par l'Index de la Main : tours restants (0 = libre). Il ne joue aucune carte et ne reçoit aucun coup (public)
+        public int jailBreak;      // dégâts qu'il a infligés à la Main pendant qu'un allié était enfermé (public, pour l'enquête)
         public int assaultHeldUp;  // tours finis où il était le seul héros debout à ne pas avoir marqué un ange (public, pour l'enquête)
         public int shownCover;     // Armure, soins et Gardes donnés à un allié montré du doigt (public, pour l'enquête)
         public bool hasFamiliar;   // Serpent : un familier se tient à ses pieds (public)
@@ -327,6 +329,8 @@ namespace Deck.Rules.Flow
         public List<bool> tagged = new List<bool>();  // Assaut général : quatre cases, même ordre ; vrai = ce héros a marqué l'ange depuis le dernier Assaut
         public List<int> assaultMissing = new List<int>(); // ids d'unité des héros debout qui n'ont pas encore marqué cet ange ; vide = l'Assaut part
         public int counter;                           // le compteur propre à l'ange (la Main : doigts encore levés, de 5 à 1 ; 1 = poing fermé)
+        public int finger = -1;                       // la Main : le doigt qui joue ce tour (0 Pouce, 1 Index, 2 Majeur, 3 Annulaire, 4 Auriculaire, 5 le poing ; -1 : coup annulé, ou ce n'est pas la Main)
+        public int cage;                              // la Main : dégâts qu'il reste à lui infliger pour libérer le héros enfermé (0 : personne)
         public List<IntentV> intents = new List<IntentV>();
         public string intentText = "";
         public bool playedBySomeone;                  // Melchisédech tenu par un joueur

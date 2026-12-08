@@ -108,7 +108,7 @@ namespace Deck.Rules.Arcana
         public bool CanUseFiole(int heroId, int slot, int targetId = -1)
         {
             HeroUnit h = Hero(heroId);
-            if (Over || Announcing || h == null || !h.Alive || h.Ended) return false;
+            if (Over || Announcing || h == null || !h.Alive || h.Ended || h.Jailed > 0) return false;
             if (slot < 0 || slot >= h.Fioles.Count) return false;
             Fiole f = h.Fioles[slot];
             switch (f.Aim)

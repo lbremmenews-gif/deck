@@ -134,7 +134,7 @@ namespace Deck.Rules.Arcana
     public enum MoveOp { Attack, AttackAll, Armor, Purge, HealAllies, Jam, JamAll, Shadow, Strengthen, Stigma, Numb, Dissonance, NumbAll,
         /// Coups propres à certains anges (ArcanaTraits.cs).
         Wait, Isolate, Spotlight, Stamp, Erase, Ember, Summon,
-        /// La Main de Dieu montre un héros du doigt : son prochain coup ne tombe que sur lui, deux fois plus fort.
+        /// La Main de Dieu, l'Index : elle désigne un héros et l'enferme (il ne joue plus, ne prend plus de coups) jusqu'à ce que la table la blesse assez.
         Point }
 
     public enum ShadowOp { Murmure, Grippe, Dissonance, FauxPas, Malefice }
@@ -293,6 +293,10 @@ namespace Deck.Rules.Arcana
         public int AssaultDraw = 1;
         /// Énergie gagnée par chaque héros debout à l'Assaut général (tout de suite ; au tour suivant s'il a déjà fini le sien).
         public int AssaultEnergy = 1;
+        /// La Main de Dieu, l'Index : le héros enfermé est libéré dès que la Main a perdu CagePercent % de ses PV max depuis qu'elle l'a pris,
+        /// ou au bout de CageTurns tours.
+        public int CagePercent = 10;
+        public int CageTurns = 2;
         public int ArcaneWeakTurns = 2;
         /// Anciens réglages, gardés pour les écrans qui les lisent encore : une seule Marque de chaque héros suffit désormais.
         public int[] ArcaneThreshold = { 1, 1, 1, 1 };

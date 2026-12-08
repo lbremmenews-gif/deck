@@ -37,7 +37,8 @@ namespace Deck.Rules.Tests
             if (h.Alive) h.Armor = armor;
         }
 
-        private static void EndAll(ArcanaCombat k) { foreach (HeroUnit h in k.Heroes.ToList()) k.EndTurn(h.Id); }
+        /// Tout le monde finit son tour (un héros enfermé finit tout seul avec les autres).
+        private static void EndAll(ArcanaCombat k) { int r = k.Round; foreach (HeroUnit h in k.Heroes.ToList()) if (k.Round == r && !k.Over) k.EndTurn(h.Id); }
 
         private static void Aim(FoeUnit f, MoveOp op, int amount, int target) { f.Intent = new Move { Op = op, Amount = amount }; f.IntentTarget = target; }
 
@@ -207,8 +208,10 @@ namespace Deck.Rules.Tests
         public void Tous_les_anges_frappent_toute_la_table()
         {
             var cat = ArcanaContent.Build();
-            foreach (Foe f in cat.Foes.Values.Where(f => f.RuleName != null))
+            // Une exception voulue : la Main de Dieu, dont le Pouce et l'Auriculaire ne visent qu'un héros (un coup différent par doigt, demande de Loïc).
+            foreach (Foe f in cat.Foes.Values.Where(f => f.RuleName != null && f.Id != "main_dieu"))
                 Assert.DoesNotContain(f.Pattern.Concat(f.EnragePattern), m => m.Op == MoveOp.Attack);
+            Assert.Equal(new[] { MoveOp.Attack, MoveOp.Point, MoveOp.AttackAll, MoveOp.Armor, MoveOp.Attack }, cat.Foes["main_dieu"].Pattern.Select(m => m.Op).ToArray());
         }
 
         [Fact]
@@ -644,50 +647,149 @@ namespace Deck.Rules.Tests
             Assert.Equal("Cinq Doigts", Cat.Foes["main_dieu"].RuleName);
         }
 
-        [Fact]
-        public void La_Main_frappe_une_fois_par_doigt_et_en_replie_un_a_chaque_cinquieme_de_ses_PV()
+        private static ArcanaCombat SturdyHand(out FoeUnit m)
         {
             ArcanaCombat k = Hand();
-            FoeUnit m = k.Foes[0];
-            Assert.Equal(5, k.Fingers(m));
-            Assert.Equal(MoveOp.AttackAll, m.Intent.Op);
-            Assert.Equal(5, m.Intent.Hits);
-            Assert.Contains("5 doigts", k.IntentText(m));
-            Assert.Equal("Doigts levés : 5", k.ViewFor(0).Foes[0].RuleState);
-            // Un cinquième de ses PV : un doigt se replie tout de suite, son coup annoncé baisse avant qu'elle frappe.
-            k.DebugHit(k.Hero(0), m, m.MaxHp / 5 + 1);
-            Assert.Equal(4, k.Fingers(m));
-            Assert.Equal(4, m.Intent.Hits);
-            Assert.Contains(k.Log, e => e.Vfx == "doigt_replie");
-            int per = k.IntentDamage(m);
-            int[] hp = k.Heroes.Select(h => h.Hp).ToArray();
-            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
-            for (int i = 0; i < 4; i++) Assert.Equal(hp[i] - per * 4, k.Hero(i).Hp);
+            m = k.Foes[0];
+            foreach (HeroUnit h in k.Heroes) { h.Hp = h.MaxHp = 400; }
+            return k;
         }
 
         [Fact]
-        public void La_Main_montre_un_heros_du_doigt_puis_ne_frappe_que_lui_deux_fois_plus_fort()
+        public void Chaque_doigt_de_la_Main_a_son_coup_et_elle_les_joue_dans_l_ordre()
         {
-            ArcanaCombat k = Hand();
-            FoeUnit m = k.Foes[0];
-            foreach (HeroUnit h in k.Heroes) { h.Hp = h.MaxHp = 300; }
-            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
-            // Deuxième tour : elle montre quelqu'un du doigt.
-            Assert.Equal(MoveOp.Point, m.Intent.Op);
-            int shown = m.IntentTarget;
-            Assert.InRange(shown, 0, 3);
-            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
-            // Troisième tour : le coup est pour lui seul.
-            Assert.Equal(shown, m.Bound);
+            ArcanaCombat k = SturdyHand(out FoeUnit m);
+            k.Hero(2).Hp = 390; k.Hero(1).Hp = 380;
+            // Le Pouce : un seul coup, sur le héros le plus solide.
+            Assert.Equal(0, k.ViewFor(0).Foes[0].Finger);
             Assert.Equal(MoveOp.Attack, m.Intent.Op);
-            Assert.Equal(shown, m.IntentTarget);
-            Assert.Contains("seul", k.IntentText(m));
-            Assert.Contains("du doigt", k.ViewFor(0).Foes[0].RuleState);
-            int per = k.IntentDamage(m);
+            Assert.Equal(1, m.Intent.Hits);
+            Assert.Equal(0, m.IntentTarget);
+            Assert.Contains("le Pouce écrase", k.IntentText(m));
+            Assert.Contains("Ce tour : le Pouce", k.ViewFor(0).Foes[0].RuleState);
+            int crush = k.IntentDamage(m);
             int[] hp = k.Heroes.Select(h => h.Hp).ToArray();
-            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
-            for (int i = 0; i < 4; i++) Assert.Equal(i == shown ? hp[i] - per * 5 : hp[i], k.Hero(i).Hp);
-            Assert.Equal(-1, m.Bound);
+            EndAll(k);
+            Assert.Equal(new[] { hp[0] - crush, hp[1], hp[2], hp[3] }, k.Heroes.Select(h => h.Hp).ToArray());
+            Assert.Contains(k.Log, e => e.Vfx == "doigt_pouce");
+            // L'Index : il enferme quelqu'un.
+            Assert.Equal(1, k.ViewFor(0).Foes[0].Finger);
+            Assert.Equal(MoveOp.Point, m.Intent.Op);
+            Assert.Contains("l'Index va enfermer", k.IntentText(m));
+            int jailed = m.IntentTarget;
+            hp = k.Heroes.Select(h => h.Hp).ToArray();
+            EndAll(k);
+            Assert.Equal(hp, k.Heroes.Select(h => h.Hp).ToArray());
+            Assert.Equal(Cat.Balance.CageTurns, k.Hero(jailed).Jailed);
+            // Le Majeur : toute la table, sauf celui qui est enfermé.
+            Assert.Equal(2, k.ViewFor(0).Foes[0].Finger);
+            Assert.Equal(MoveOp.AttackAll, m.Intent.Op);
+            Assert.Contains("le Majeur balaie", k.IntentText(m));
+            int sweep = k.IntentDamage(m);
+            hp = k.Heroes.Select(h => h.Hp).ToArray();
+            EndAll(k);
+            for (int i = 0; i < 4; i++) Assert.Equal(i == jailed ? hp[i] : hp[i] - sweep, k.Hero(i).Hp);
+            // L'Annulaire : elle se protège et se renforce.
+            Assert.Equal(3, k.ViewFor(0).Foes[0].Finger);
+            Assert.Contains("l'Annulaire", k.IntentText(m));
+            hp = k.Heroes.Select(h => h.Hp).ToArray();
+            EndAll(k);
+            Assert.Equal(hp, k.Heroes.Select(h => h.Hp).ToArray());
+            Assert.Equal(40, m.Armor);
+            Assert.Equal(1, m.Force);
+            // L'Auriculaire : trois pichenettes au plus fragile.
+            Assert.Equal(4, k.ViewFor(0).Foes[0].Finger);
+            Assert.Equal(3, m.Intent.Hits);
+            Assert.Contains("pichenettes", k.IntentText(m));
+            int weakest = k.Heroes.OrderBy(h => h.Hp).ThenBy(h => h.Id).First().Id;
+            Assert.Equal(weakest, m.IntentTarget);
+            int flick = k.IntentDamage(m);
+            hp = k.Heroes.Select(h => h.Hp).ToArray();
+            EndAll(k);
+            for (int i = 0; i < 4; i++) Assert.Equal(i == weakest ? hp[i] - flick * 3 : hp[i], k.Hero(i).Hp);
+            // Et on recommence au Pouce.
+            Assert.Equal(0, k.ViewFor(0).Foes[0].Finger);
+        }
+
+        [Fact]
+        public void L_Index_enferme_un_heros_et_la_table_le_libere_en_blessant_la_Main()
+        {
+            ArcanaCombat k = SturdyHand(out FoeUnit m);
+            EndAll(k);
+            int j = m.IntentTarget;
+            EndAll(k);
+            HeroView jv = k.ViewFor(j).Heroes[j];
+            Assert.Equal(Cat.Balance.CageTurns, jv.Jailed);
+            Assert.Equal(k.CageSize(m), k.ViewFor(0).Foes[0].Cage);
+            Assert.Contains("est enfermé", k.ViewFor(0).Foes[0].RuleState);
+            Assert.Contains(k.Log, e => e.Vfx == "enferme" && e.Target == j);
+            // Enfermé : aucune carte, aucune fiole.
+            Assert.All(jv.Hand, c => Assert.False(c.Playable));
+            for (int i = 0; i < k.Hero(j).Hand.Count; i++) Assert.False(k.CanPlay(j, i, m.Id));
+            // Il ne compte plus pour l'Assaut général tant qu'il est enfermé.
+            Assert.DoesNotContain(j, k.ViewFor(0).Foes[0].AssaultMissing);
+            // Un allié blesse la Main : la prise se desserre, puis cède. On sait qui l'a fait.
+            int ally = (j + 1) % 4;
+            int cage = k.CageSize(m);
+            k.DebugHit(k.Hero(ally), m, cage - 1);
+            Assert.Equal(1, m.Cage);
+            Assert.True(k.Hero(j).Jailed > 0);
+            k.DebugHit(k.Hero(ally), m, 5);
+            Assert.Equal(0, k.Hero(j).Jailed);
+            Assert.Equal(0, m.Cage);
+            Assert.Equal(cage, k.ViewFor(0).Heroes[ally].JailBreak);
+            Assert.Contains(k.Log, e => e.Vfx == "libere" && e.Target == j);
+            // Libre dans le même tour : il peut jouer tout de suite.
+            Assert.False(k.Hero(j).Ended);
+            Assert.Contains(Enumerable.Range(0, k.Hero(j).Hand.Count), i => k.CanPlay(j, i, m.Id));
+        }
+
+        [Fact]
+        public void Sans_secours_la_Main_relache_son_prisonnier_au_bout_de_deux_tours()
+        {
+            ArcanaCombat k = SturdyHand(out FoeUnit m);
+            EndAll(k);
+            int j = m.IntentTarget;
+            EndAll(k);
+            Assert.Equal(2, k.Hero(j).Jailed);
+            // Les trois autres finissent : le tour de l'enfermé finit avec le leur.
+            int r = k.Round;
+            foreach (HeroUnit h in k.Heroes.Where(x => x.Id != j)) k.EndTurn(h.Id);
+            Assert.Equal(r + 1, k.Round);
+            Assert.Equal(1, k.Hero(j).Jailed);
+            EndAll(k);
+            Assert.Equal(0, k.Hero(j).Jailed);
+            Assert.Contains(k.Log, e => e.Vfx == "relache" && e.Target == j);
+            Assert.Equal(0, m.Cage);
+        }
+
+        [Fact]
+        public void Replier_le_doigt_qui_allait_jouer_annule_son_coup()
+        {
+            ArcanaCombat k = SturdyHand(out FoeUnit m);
+            Assert.Equal(5, k.Fingers(m));
+            // Le Pouce va jouer. On replie l'Auriculaire : le Pouce frappe quand même.
+            k.DebugHit(k.Hero(0), m, m.MaxHp / 5 + 1);
+            Assert.Equal(4, k.Fingers(m));
+            Assert.Contains(k.Log, e => e.Vfx == "doigt_replie" && e.Text.Contains("l'Auriculaire"));
+            Assert.Equal(MoveOp.Attack, m.Intent.Op);
+            Assert.Equal("Doigts levés : 4. Ce tour : le Pouce", k.ViewFor(0).Foes[0].RuleState);
+            EndAll(k);
+            // L'Index va enfermer quelqu'un. La table replie tout jusqu'à l'Index : son coup est annulé, personne n'est enfermé.
+            Assert.Equal(MoveOp.Point, m.Intent.Op);
+            k.DebugHit(k.Hero(0), m, m.Hp - m.MaxHp / 5 + 2);
+            Assert.Equal(1, k.Fingers(m));
+            Assert.Equal(MoveOp.Wait, m.Intent.Op);
+            Assert.Contains("annulé", k.IntentText(m));
+            Assert.Equal(-1, k.ViewFor(0).Foes[0].Finger);
+            int[] hp = k.Heroes.Select(h => h.Hp).ToArray();
+            EndAll(k);
+            Assert.Equal(hp, k.Heroes.Select(h => h.Hp).ToArray());
+            Assert.All(k.Heroes, h => Assert.Equal(0, h.Jailed));
+            Assert.Contains(k.Log, e => e.Vfx == "doigt_secoue");
+            // Ensuite, c'est le poing, à chaque tour.
+            Assert.Equal(5, k.ViewFor(0).Foes[0].Finger);
+            Assert.Equal(MoveOp.AttackAll, m.Intent.Op);
         }
 
         [Fact]
@@ -698,7 +800,7 @@ namespace Deck.Rules.Tests
             m.Hp = m.MaxHp / 5 + 2;
             k.DebugHit(k.Hero(0), m, 4);
             Assert.Equal(1, k.Fingers(m));
-            Assert.Equal(1, m.Intent.Hits);
+            Assert.Equal(MoveOp.AttackAll, m.Intent.Op);
             Assert.Contains("poing", k.IntentText(m));
             Assert.Equal("Poing fermé", k.ViewFor(0).Foes[0].RuleState);
             Assert.Contains(k.Log, e => e.Vfx == "poing");
@@ -706,23 +808,36 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void L_enquete_sait_qui_a_fait_attendre_l_Assaut_et_qui_a_couvert_le_heros_montre_du_doigt()
+        public void L_Index_n_enferme_pas_le_dernier_heros_libre()
         {
-            ArcanaCombat k = Hand();
-            FoeUnit m = k.Foes[0];
-            foreach (HeroUnit h in k.Heroes) { h.Hp = h.MaxHp = 300; }
-            // Trois héros marquent la Main, le Hibou non : à la fin du tour, c'est lui qui a fait attendre l'Assaut.
-            k.AddMark(k.Hero(0), m, Suit.Epee, 1); k.AddMark(k.Hero(1), m, Suit.Denier, 1); k.AddMark(k.Hero(3), m, Suit.Baton, 1);
-            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
-            Assert.Equal(new[] { 0, 0, 1, 0 }, k.ViewFor(0).Heroes.Select(h => h.AssaultHeldUp).ToArray());
-            foreach (HeroUnit h in k.Heroes) k.EndTurn(h.Id);
-            int shown = m.Bound;
+            ArcanaCombat k = SturdyHand(out FoeUnit m);
+            EndAll(k);
+            Assert.Equal(MoveOp.Point, m.Intent.Op);
+            // Il ne reste qu'un héros debout : l'Index le pique au lieu de l'enfermer.
+            k.Hero(1).Hp = 0; k.Hero(2).Hp = 0; k.Hero(3).Hp = 0;
+            k.DebugHit(k.Hero(0), m, 1);
+            Assert.Equal(MoveOp.Attack, m.Intent.Op);
+            Assert.Contains("l'Index pique", k.IntentText(m));
+            EndAll(k);
+            Assert.Equal(0, k.Hero(0).Jailed);
+        }
+
+        [Fact]
+        public void L_enquete_sait_qui_a_fait_attendre_l_Assaut_et_qui_a_couvert_le_heros_vise()
+        {
+            ArcanaCombat k = SturdyHand(out FoeUnit m);
+            // Le Pouce vise un héros seul : ce qu'un allié lui donne se sait.
+            int shown = m.IntentTarget;
             Assert.True(k.ViewFor(0).Heroes[shown].Shown);
             int helper = (shown + 1) % 4;
             k.CoverForTest(k.Hero(helper), k.Hero(shown), 7);
             k.CoverForTest(k.Hero(shown), k.Hero(shown), 9);
             Assert.Equal(7, k.ViewFor(0).Heroes[helper].ShownCover);
             Assert.Equal(0, k.ViewFor(0).Heroes[shown].ShownCover);
+            // Trois héros marquent la Main, le Hibou non : à la fin du tour, c'est lui qui a fait attendre l'Assaut.
+            k.AddMark(k.Hero(0), m, Suit.Epee, 1); k.AddMark(k.Hero(1), m, Suit.Denier, 1); k.AddMark(k.Hero(3), m, Suit.Baton, 1);
+            EndAll(k);
+            Assert.Equal(new[] { 0, 0, 1, 0 }, k.ViewFor(0).Heroes.Select(h => h.AssaultHeldUp).ToArray());
         }
     }
 }
