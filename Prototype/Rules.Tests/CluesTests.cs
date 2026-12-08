@@ -548,5 +548,50 @@ namespace Deck.FlowTests
             Assert.True(pistes >= 12, "trop peu de pistes : " + pistes);
             Assert.True(nights >= 1);
         }
+        [Fact]
+        public void Un_evenement_peut_donner_une_piste_a_un_joueur_ou_en_lire_une_a_toute_la_table()
+        {
+            ArcanaGame g0 = NewGame();
+            Assert.False(g0.GivePisteTo(0));        // aucun combat joué : rien à dire
+            Assert.False(g0.ShowPublicPiste());
+            int given = 0, shown = 0;
+            for (int seed = 1; seed <= 3; seed++)
+            {
+                var g = new ArcanaGame(ArcanaContent.Build(), (ulong)seed, FlowOptions.Full());
+                foreach (string c in Classes) g.AddPlayer(c, c);
+                g.Start();
+                var rng = new Rng((ulong)(seed * 29));
+                for (int step = 0; step < 80000 && g.Phase != FlowPhase.Over && g.ViewFor(0).reports.Count < 2; step++)
+                {
+                    bool any = false;
+                    for (int p = 0; p < 4; p++) { var it = FlowBot.Act(g.ViewFor(p), rng); if (it != null && g.Apply(it)) any = true; }
+                    if (!any) g.AutoBoss();
+                    g.Drain();
+                }
+                if (g.Phase == FlowPhase.Over || g.ViewFor(0).reports.Count < 2) continue;
+                int poss = g.Run.Possessed, x = (poss + 1) % 4, before = g.ViewFor(x).fiches.Count;
+                if (g.GivePisteTo(x, false))
+                {
+                    given++;
+                    FicheV f = g.ViewFor(x).fiches.Last();
+                    Assert.Equal(before + 1, g.ViewFor(x).fiches.Count);
+                    Assert.Equal(ArcanaGame.KindPiste, f.kind);
+                    Assert.False(f.nightly);                                               // sûre : jamais retouchée
+                    Assert.DoesNotContain(g.Drain(), e => e.vis == 0 && e.kind == "piste"); // casiers : la table ne sait pas qui l'a reçue
+                }
+                if (g.ShowPublicPiste())
+                {
+                    shown++;
+                    Assert.Contains(g.Drain(), e => e.vis == 0 && e.key == "piste_publique");
+                    for (int p = 0; p < 4; p++)
+                    {
+                        FlowView v = g.ViewFor(p);
+                        Assert.Single(v.publicPistes);
+                        Assert.Contains(v.reports, r => r.number == v.publicPistes[0].answer);     // elle se vérifie contre un procès-verbal affiché
+                    }
+                }
+            }
+            Assert.True(given > 0 && shown > 0);
+        }
     }
 }

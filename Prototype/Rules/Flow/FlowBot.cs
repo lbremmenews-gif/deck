@@ -197,7 +197,7 @@ namespace Deck.Rules.Flow
             foreach (FightRowV row in r.rows)
             {
                 if (row.player < 0 || row.player >= n) return none;
-                val[row.player] = f.a == 0 ? row.damage : f.a == 1 ? row.help : f.a == 2 ? row.hpLost : f.a == 3 ? row.cards : f.a == 4 ? row.energyLeft : f.a == 5 ? row.heldUp : row.cover;
+                val[row.player] = f.a == 0 ? row.damage : f.a == 1 ? row.help : f.a == 2 ? row.hpLost : f.a == 3 ? row.cards : f.a == 4 ? row.energyLeft : f.a == 5 ? row.heldUp : f.a == 6 ? row.cover : row.jailBreak;
             }
             List<int> o = Enumerable.Range(0, n).OrderByDescending(i => val[i]).ToList();
             switch (f.b)
