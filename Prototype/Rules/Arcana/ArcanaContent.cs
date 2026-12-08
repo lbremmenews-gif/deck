@@ -186,7 +186,7 @@ namespace Deck.Rules.Arcana
             // --- Le Double : copier, rejouer, faire deux fois ---
             Card(c, K, C1, "double", "faux_jumeau", "Faux Jumeau", 1, P, Aim.None, "Copie une carte de ta main (ni une copie, ni une carte qui copie). La copie coûte 0 et disparaît à la fin du tour. Pioche 1.", F(Op.CopyPick), Draw(1));
             Card(c, K, PC, "double", "bis", "Bis !", 1, P, Aim.None, "La prochaine carte que tu joues ce tour est jouée deux fois. Pioche 1.", F(Op.EchoNext, 1, Sel.Self), Draw(1));
-            Card(c, K, PC, "double", "singerie", "Singerie", 1, P, Aim.None, "Reçois une copie de la dernière carte jouée par un allié ce tour : elle coûte 0. Si personne n'a joué : pioche 1.", F(Op.CopyAllyLast)).Accord = true;
+            Card(c, K, PC, "double", "singerie", "Singerie", 1, P, Aim.None, "Reçois une copie de la carte la plus chère jouée par un allié ce tour : elle coûte 0. Si personne n'a joué : pioche 1.", F(Op.CopyAllyLast)).Accord = true;
             Power(c, K, PC, "enchainement", "doigts_agiles", "Doigts Agiles", 1, "Chaque carte que tu pioches pendant ton tour inflige {p} à un ennemi au hasard.", PassiveKind.DrawDamage, 3);
             Power(c, K, R, "double", "contrefacon", "Contrefaçon", 1, "Chaque carte créée dans ta main (Babiole, copie) te donne {p} Armure.", PassiveKind.CreateArmor, 3);
             Card(c, K, R, "double", "bric_a_brac", "Bric-à-Brac", 1, A, Aim.Enemy, "{0} dégâts, +5 par carte créée dans ta main ce tour.", DmgS(5, Scale.CreatedThisTurn, 5));
@@ -376,6 +376,15 @@ namespace Deck.Rules.Arcana
             Card(c, Serpent, Rarity.Interdit, "interdit", "neuf_heures", "Neuf Heures", 2, CardKind.Attaque, Aim.Enemy,
                 "La cible perd la moitié de ses PV restants (un quart pour un boss). Une carte de ton deck, tirée au hasard, est coupée : elle ne revient pas de la partie. Mue.",
                 F(Op.HalveHp, 50), F(Op.CutCard)).Exhaust = true;
+            // Les cartes pont : un second style. Elles comptent pour la Maîtrise des deux styles et sortent dans les paquets des deux.
+            foreach (KeyValuePair<string, string> pont in new Dictionary<string, string>
+            {
+                { "gonflement", "carapace" }, { "fourneau", "carapace" }, { "fil_du_rasoir", "entaille" },
+                { "tempete", "enchainement" }, { "bric_a_brac", "babioles" },
+                { "office_des_tenebres", "benediction" }, { "dies_irae", "veille" }, { "veillee_aux_chandelles", "veille" }, { "benediction", "veille" },
+                { "feu_follet", "brulure" }, { "restes", "mue" }, { "alambic", "mue" }, { "deluge", "brulure" }, { "donner_de_soi", "sang" }
+            })
+                c.Cards[pont.Key].Archetype2 = pont.Value;
             foreach (string fid in new[] { "la_porte", "la_moufle", "la_cloche", "neuf_heures" }) c.Cards[fid].UpCost = false;
             // --- Les cartes OVNI : sans classe, jamais proposées en souvenir. Seul l'événement « L'Enlèvement » les donne. ---
             Card(c, "", Rarity.Rare, "ovni", "rayon_laser", "Rayon Laser", 1, CardKind.Attaque, Aim.None,

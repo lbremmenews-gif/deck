@@ -1,7 +1,7 @@
 # Melchisedec : le combat à deck
 
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
-Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (287 tests) et équilibré par simulation.
+Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (289 tests) et équilibré par simulation.
 
 Ce qui a changé le 8 décembre au soir, à la demande de Loïc (« on n'a pas le sentiment de construire un deck », « c'est nul », « il faut que le jeu soit plus lisible ») :
 
@@ -167,6 +167,10 @@ Les 3 cartes entrent dans le deck et **une carte de base en sort** (celle qu'on 
 
 L'écran des paquets dit où on en est (« Tu as 3 cartes de ce style. Avec ce paquet : 6, premier palier de Maîtrise »). Le choix est réel : suivre son style pour la Maîtrise, ou prendre le Pêle-Mêle pour ses cartes plus rares.
 
+**« Va avec : … »** Sous chaque carte d'un paquet, une ligne cite jusqu'à trois cartes du deck du joueur qui vont avec elle (« Final. Va avec : Fléchette, Pickpocket. »). Rien n'est écrit à la main : chaque carte donne des choses (Armure, une Marque, une Mue, des Babioles, un cierge, un familier, de l'énergie…) et en cherche (« dégâts égaux à ton Armure » cherche de l'Armure) ; deux cartes vont ensemble quand l'une donne ce que l'autre cherche. Une carte gagnée passe avant une carte de départ. Code : `ArcanaLinks.cs` (`Tags`, `Bond`, `GoesWith`, `Line`), `run.GoesWith(joueur, carte)`, `run.GoesWithLine`, et `CardPack.Links` (une ligne par carte du paquet, ou null).
+
+**Les cartes pont.** Quatorze cartes portent **deux styles** : elles comptent pour la Maîtrise des deux et sortent dans les paquets des deux. On peut donc jouer deux styles sans renoncer à la Maîtrise. Crapaud : Gonflement (Oursin + Rocher), Ventre-Fourneau (Forge + Rocher), Fil du Rasoir (Forge + Scie). Rat : Tempête de Babioles (Pluie + Bonneteau), Bric-à-Brac (Double + Pluie). Hibou : Office des Ténèbres (Clair-Obscur + Berger), Dies Irae (Confessionnal + Longue Nuit), Veillée aux Chandelles (Cierges + Longue Nuit), Bénédiction (Berger + Longue Nuit). Serpent : Feu Follet (Peau Morte + Four), Les Restes (Bête + Peau Morte), Alambic (Grand Feu + Peau Morte), Déluge de Feu (Grand Feu + Four), Donner de Soi (Bête + Sang). Code : `ArcanaCard.Archetype2`, `ArcanaCard.InStyle(style)`. Dix-huit cartes pont neuves sont chiffrées dans `/mnt/project-files/recherche/RECHERCHE_CARTES_SUITE.md` (section 4 bis), pas encore codées.
+
 **Le Troc.** Une carte gagnée seule (dans un événement) peut prendre la place d'une carte de base.
 
 **Ce que les robots mesurent.** Un jeu de départ qui ne prend aucun paquet ne gagne jamais. Avec les paquets, une table gagne une partie sur deux, et un deck finit à 23 cartes dont 17 de son style. Leçon gardée : quand l'attaque de base posait une Marque, l'Assaut général partait tout seul et ajouter des cartes affaiblissait le deck.
@@ -187,7 +191,7 @@ Le fil de recherche sur les cartes a mesuré 5 000 parties de robots (`/mnt/proj
 
 L'écart entre le style le plus faible et le plus fort passe de 33 points à 24. Restent à surveiller avec de vrais joueurs : Le Double (44 %) et Clair-Obscur (48 %), que les robots jouent mal.
 
-Pas encore fait, gardé pour la suite : les cartes « pont » entre deux styles, un service (dupliquer, fusionner, transformer) à la place d'un paquet en fin de partie, la ligne « va avec : … » sous une carte proposée, les combos signés entre joueurs.
+Fait aussi : la ligne « Va avec : … » sous une carte proposée et quatorze cartes pont (section 4 bis). **Singerie** copie maintenant la carte la plus chère jouée par un allié ce tour, et non la dernière : Le Double passe de 44 % à 58 %, et « joue ton gros coup avant moi » devient un combo qui se dit au micro. Pas encore fait, gardé pour la suite : dix-huit cartes pont neuves, un service (dupliquer, fusionner, transformer) à la place d'un paquet en fin de partie, les combos signés entre joueurs.
 
 ## 5. Les quatre classes
 
@@ -698,7 +702,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Main Basse 🕳 | 0 | Parade | Peu commune | Empoche tout le Gage de la cible : gagne autant d'Armure. | — |
 | Tapage 🕳 | 0 | Parade | Peu commune | Gagne 2 énergie. Les ennemis gagnent 1 Force. | — |
 | Bis ! | 1 | Parade | Peu commune | La prochaine carte que tu joues ce tour est jouée deux fois. Pioche 1. | Coûte 1 de moins. |
-| Singerie 🤝 | 1 | Parade | Peu commune | Reçois une copie de la dernière carte jouée par un allié ce tour : elle coûte 0. Si personne n'a joué : pioche 1. | Coûte 1 de moins. |
+| Singerie 🤝 | 1 | Parade | Peu commune | Reçois une copie de la carte la plus chère jouée par un allié ce tour : elle coûte 0. Si personne n'a joué : pioche 1. | Coûte 1 de moins. |
 | Doigts Agiles | 1 | Pouvoir | Peu commune | Chaque carte que tu pioches pendant ton tour inflige 3 à un ennemi au hasard. | Chaque carte que tu pioches pendant ton tour inflige 4 à un ennemi au hasard. |
 | Relais 🤝 | 1 | Attaque | Peu commune | 7 dégâts. La prochaine Attaque d'un AUTRE joueur sur cette cible est jouée deux fois. | 10 dégâts. La prochaine Attaque d'un AUTRE joueur sur cette cible est jouée deux fois. |
 | Mille Tours | 1 | Pouvoir | Rare | Chaque carte que tu joues te donne 1 Armure. | Chaque carte que tu joues te donne 2 Armure. |

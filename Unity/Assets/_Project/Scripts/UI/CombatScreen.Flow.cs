@@ -192,10 +192,12 @@ namespace Deck.UI
             if (s.seals.Count > 0) { left.Add(""); left.Add("<b>Tes Sceaux</b>"); left.AddRange(s.seals.Select(x => "• " + x)); }
             if (s.pending.Count > 0) { left.Add(""); left.Add("<b>Achats en attente</b>"); left.AddRange(s.pending.Select(x => "• " + x)); }
             if (s.finalNotes.Count > 0) { left.Add(""); left.Add("<b>Tes bonus pour le combat final</b>"); left.AddRange(s.finalNotes.Select(x => "• " + x)); }
+            SecretPlantLines(f, left);
             TextMeshProUGUI lt = Txt(panel, string.Join("\n", left), 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-            Local(lt.rectTransform, -340, 20, 620, 640);
+            Local(lt.rectTransform, -340, 0, 620, 640);
             lt.textWrappingMode = TextWrappingModes.Normal;
             lt.overflowMode = TextOverflowModes.Truncate;
+            SecretPlantButton(f, panel);
 
             if (f.grid != null && f.grid.on)
             {

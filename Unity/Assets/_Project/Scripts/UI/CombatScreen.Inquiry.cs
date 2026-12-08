@@ -152,8 +152,10 @@ namespace Deck.UI
         {
             string s = sub;
             if (fi.nightly && string.IsNullOrEmpty(s)) s = "encre fraîche possible";
-            RectTransform t = Ticket(parent, FicheHead(fi), FicheBody(fi), s, cx, cy, w, h, tilt, click);
+            RectTransform t = Ticket(parent, FicheHeadFull(fi), FicheBody(fi), s, cx, cy, w, h, tilt, click);
             if (fi.nightly) { Image bg = t.Find("Papier")?.GetComponent<Image>(); if (bg != null) bg.color = NightPaper; }
+            // trouvée sous la porte : le billet le dit, et sa bulle rappelle qu'elle peut venir du possédé
+            if (fi.slipped && fi.from < 0) { RectTransform paper = t.Find("Papier") as RectTransform; if (paper != null) TipOnText(paper, "Sous ta porte", DoorTip); }
             return t;
         }
 
@@ -450,15 +452,23 @@ namespace Deck.UI
             if (fiches.Count == 0)
                 Ticket(_popup, "Rien encore", "Après chaque combat gagné, la Taupe glisse une piste vraie à l'un de vous. La nuit, tu peux en demander une de plus.", "", 470, 955, 600, 120, -0.6f, null);
             if (_carnetPage >= fiches.Count) _carnetPage = Mathf.Max(0, (fiches.Count - 1) / 3 * 3);
-            for (int i = _carnetPage; i < fiches.Count && i < _carnetPage + 3; i++)
+            // montrer une fiche à un autre joueur (une fois par chapitre) : le bouton, puis la fiche, puis le joueur
+            BoardShareHeader(f, me, fiches.Count);
+            F.FicheV shown = _shareStep == 2 ? fiches.FirstOrDefault(x => x.index == _shareIndex) : null;
+            if (_shareStep == 2 && shown == null) _shareStep = 1;
+            if (shown != null) BoardShareTargets(f, me, shown);
+            for (int i = _carnetPage; shown == null && i < fiches.Count && i < _carnetPage + 3; i++)
             {
                 F.FicheV fi = fiches[i];
                 int slot = i - _carnetPage;
                 // une piste : un clic ouvre à droite le procès-verbal de son combat, la colonne dont elle parle soulignée
                 Action open = fi.kind == 3 ? () => FocusPiste(fi) : (Action)null;
-                FicheTicket(_popup, fi, fi.kind == 3 ? "clique : voir le procès-verbal" : "", 300f + slot * 320f, 960f, 300f, 140f, ((i * 37) % 5 - 2) * 0.5f, open);
+                string sub = fi.kind == 3 ? "clique : voir le procès-verbal" : "";
+                if (_shareStep == 1) { int pick = fi.index; open = () => { _shareIndex = pick; _shareStep = 2; OpenBoard(); }; sub = "clique : la montrer"; }
+                RectTransform tk = FicheTicket(_popup, fi, sub, 300f + slot * 320f, 960f, 300f, 140f, ((i * 37) % 5 - 2) * 0.5f, open);
+                DebugTarget("board:fiche" + slot, tk.Find("Papier")?.GetComponent<Image>());
             }
-            if (fiches.Count > 3)
+            if (fiches.Count > 3 && shown == null)
             {
                 int last = Mathf.Min(fiches.Count, _carnetPage + 3);
                 TextMeshProUGUI pg = Txt(_popup, (_carnetPage + 1) + "–" + last + " / " + fiches.Count, 22, UiKit.Ink, true, TextAlignmentOptions.Center);

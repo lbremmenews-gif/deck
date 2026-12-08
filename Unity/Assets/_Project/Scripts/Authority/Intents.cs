@@ -45,6 +45,10 @@ namespace Deck.Authority
         public static PlayerIntent MapDraw(int playerId, System.Collections.Generic.IList<int> pts)
             => new PlayerIntent { playerId = playerId, kind = (int)IntentKind.Flow, a = 16, s1 = string.Join(",", pts) };
 
+        /// <summary>Le possédé glisse une piste sous la porte d'un joueur (IntentKind.Plant = 33) : mesure, forme, n° du combat dans s1.</summary>
+        public static PlayerIntent Plant(int playerId, int target, int stat, int form, int fight)
+            => new PlayerIntent { playerId = playerId, kind = (int)IntentKind.Flow, a = 33, b = target, s1 = stat + "," + form + "," + fight };
+
         /// <summary>Tribunal : une fiche écrite de ma main (genre, joueur, joueur, réponse), voyage dans s1 comme un tracé.</summary>
         public static PlayerIntent DeposeWritten(int playerId, int kind, int a, int b, int answer)
             => new PlayerIntent { playerId = playerId, kind = (int)IntentKind.Flow, a = 22, b = -2, s1 = kind + "," + a + "," + b + "," + answer };

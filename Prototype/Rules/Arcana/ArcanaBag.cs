@@ -62,6 +62,9 @@ namespace Deck.Rules.Arcana
         /// Combien de cartes de base sortent du deck si on prend ce paquet (à écrire à l'écran).
         public int Remove;
         public List<ArcanaCard> Cards = new List<ArcanaCard>();
+        /// Pour chaque carte du paquet (même ordre que Cards) : la ligne « Va avec : … » qui cite les cartes du deck du joueur
+        /// qui vont avec elle, ou null si rien ne va avec. À écrire sous la carte.
+        public List<string> Links = new List<string>();
     }
 
     /// Où en est un joueur dans son style : combien de cartes gagnées, quel palier de Maîtrise, combien il en faut pour le suivant.
@@ -83,9 +86,11 @@ namespace Deck.Rules.Arcana
         {
             Balance b = cat.Balance;
             var n = new Dictionary<string, int>();
+            // Une carte pont (Archetype2) compte pour ses deux styles.
             foreach (CardInst c in l.Deck)
-                if (c.Def.Rarity != Rarity.Depart && c.Def.Archetype != null && cat.Styles.TryGetValue(c.Def.Archetype, out StyleInfo s) && s.ClassId == l.ClassId)
-                    n[c.Def.Archetype] = (n.TryGetValue(c.Def.Archetype, out int q) ? q : 0) + 1;
+                foreach (string a in new[] { c.Def.Archetype, c.Def.Archetype2 })
+                    if (c.Def.Rarity != Rarity.Depart && a != null && cat.Styles.TryGetValue(a, out StyleInfo s) && s.ClassId == l.ClassId)
+                        n[a] = (n.TryGetValue(a, out int q) ? q : 0) + 1;
             string best = l.Style != null && cat.Styles.ContainsKey(l.Style) ? l.Style : null;
             foreach (KeyValuePair<string, int> kv in n.OrderBy(kv => kv.Key, StringComparer.Ordinal))
                 if (best == null || kv.Value > (n.TryGetValue(best, out int cur) ? cur : 0)) best = kv.Key;
@@ -125,7 +130,8 @@ namespace Deck.Rules.Arcana
 
         /// Le nom du style d'une carte, à écrire dessus (« La Forge »). Null : carte de base, louche, jeton.
         public static string StyleName(ArcanaCatalog c, ArcanaCard d) =>
-            d != null && d.Archetype != null && c.Styles.TryGetValue(d.Archetype, out StyleInfo s) && s.ClassId == d.ClassId ? s.Name : null;
+            d != null && d.Archetype != null && c.Styles.TryGetValue(d.Archetype, out StyleInfo s) && s.ClassId == d.ClassId
+                ? s.Name + (d.Archetype2 != null && c.Styles.TryGetValue(d.Archetype2, out StyleInfo s2) ? " · " + s2.Name : "") : null;
     }
 
     public sealed partial class ArcanaRun
@@ -236,8 +242,7 @@ namespace Deck.Rules.Arcana
         {
             HeroLoadout l = Party[player];
             if (l.Style != null) return l.Style;
-            return l.Deck.Where(q => q.Def.Rarity != Rarity.Depart && q.Def.Archetype != null && Catalog.Styles.TryGetValue(q.Def.Archetype, out StyleInfo s) && s.ClassId == l.ClassId)
-                .GroupBy(q => q.Def.Archetype).OrderByDescending(g => g.Count()).Select(g => g.Key).FirstOrDefault();
+            return ArcanaBag.Progress(Catalog, l).Style;
         }
 
         // ---------- Les paquets : la récompense d'un combat (demande de Loïc du 8 décembre, 16 h 12) ----------
@@ -264,13 +269,13 @@ namespace Deck.Rules.Arcana
             int size = PackSize(tier);
             string mine = StyleOf(player);
             if (size <= 1)
-                return Offers(player, tier).Select(c => new CardPack { Id = c.Id, Name = c.Name, Text = ArcanaBag.StyleName(Catalog, c), Style = c.Archetype, Mine = mine != null && c.Archetype == mine, Cards = { c } }).ToList();
+                return Offers(player, tier).Select(c => new CardPack { Id = c.Id, Name = c.Name, Text = ArcanaBag.StyleName(Catalog, c), Style = c.Archetype, Mine = mine != null && c.Archetype == mine, Cards = { c }, Links = { GoesWithLine(player, c) } }).ToList();
             HeroClass cls = Catalog.Classes[Party[player].ClassId];
             List<ArcanaCard> clean = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => !d.Louche).ToList();
             List<ArcanaCard> louche = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => d.Louche).ToList();
             int[] odds = RarityOdds(player, tier), oddsMix = RarityOdds(player, Math.Min(2, tier + 1));
             int want = b.RewardOffers + RelicsOf(player).Sum(r => r.Sum(RelicKind.ExtraOffer));
-            List<string> styles = Catalog.Styles.Values.Where(s => s.ClassId == cls.Id && clean.Count(d => d.Archetype == s.Id) >= size).Select(s => s.Id).OrderBy(_ => Rng.Next(1000)).ToList();
+            List<string> styles = Catalog.Styles.Values.Where(s => s.ClassId == cls.Id && clean.Count(d => d.InStyle(s.Id)) >= size).Select(s => s.Id).OrderBy(_ => Rng.Next(1000)).ToList();
             if (mine != null && styles.Remove(mine)) styles.Insert(0, mine);
             var used = new HashSet<ArcanaCard>();
             var packs = new List<CardPack>();
@@ -284,7 +289,7 @@ namespace Deck.Rules.Arcana
                     Id = theme != null ? "style_" + theme : "pele_mele", Style = theme, Mine = theme != null && theme == mine,
                     Name = theme != null ? Catalog.Styles[theme].Name : "Pêle-Mêle", Text = theme != null ? Catalog.Styles[theme].Text : "Un peu de tout, sans plan, mais des cartes plus rares."
                 };
-                List<ArcanaCard> pool = theme != null ? clean.Where(d => d.Archetype == theme).ToList() : clean;
+                List<ArcanaCard> pool = theme != null ? clean.Where(d => d.InStyle(theme)).ToList() : clean;
                 for (int n = 0; n < size; n++)
                 {
                     int[] o = theme != null ? odds : oddsMix;
@@ -307,8 +312,14 @@ namespace Deck.Rules.Arcana
                 int low = Enumerable.Range(0, last.Cards.Count).OrderBy(q => ArcanaCombat.RarityRank(last.Cards[q].Rarity)).First();
                 last.Cards[low] = louche[Rng.Next(louche.Count)];
             }
+            foreach (CardPack p in packs) p.Links = p.Cards.Select(c => GoesWithLine(player, c)).ToList();
             return packs;
         }
+
+        /// « Va avec : … » : les cartes du deck de ce joueur qui vont avec la carte proposée (ArcanaLinks). Liste vide : aucune.
+        public List<ArcanaCard> GoesWith(int player, ArcanaCard card, int max = 3) => ArcanaLinks.GoesWith(card, Party[player].Deck, max);
+        /// La même chose en une ligne prête à écrire sous la carte, ou null.
+        public string GoesWithLine(int player, ArcanaCard card) => ArcanaLinks.Line(card, Party[player].Deck);
 
         /// Combien de cartes de base un paquet fait sortir du deck : PackRemove, ou PackRemoveMap sur la grande carte (Steps >= 0),
         /// où les combats sont plus rares : chaque paquet doit changer le deck davantage.

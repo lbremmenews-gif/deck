@@ -172,7 +172,7 @@ namespace Deck.Rules.Arcana
                 if (Round == 1 && h.Mastery >= 1)
                 {
                     // La Maîtrise, premier palier : une carte de son style, prise dans la pioche, vient en plus dans la main.
-                    List<CardInst> mine = h.Draw.Where(c => c.Def.Archetype == h.MasteryStyle && c.Def.Rarity != Rarity.Depart).ToList();
+                    List<CardInst> mine = h.Draw.Where(c => c.Def.InStyle(h.MasteryStyle) && c.Def.Rarity != Rarity.Depart).ToList();
                     if (mine.Count > 0) { CardInst got = mine[Rng.Next(mine.Count)]; h.Draw.Remove(got); h.Hand.Add(got); }
                     Emit(AEvent.Mastery, target: h.Id, amount: h.Mastery, vfx: "maitrise",
                         text: h.Name + " maîtrise « " + Catalog.Styles[h.MasteryStyle].Name + " » (" + h.StyleCards + " cartes) : une carte de ce style vient en plus dans sa main"
@@ -366,7 +366,7 @@ namespace Deck.Rules.Arcana
 
         /// La remise de la Maîtrise (second palier) : la première carte de son style que le héros joue à chaque tour coûte 1 de moins.
         public bool MasteryApplies(HeroUnit h, CardInst c) =>
-            h.Mastery >= 2 && !h.MasteryUsed && !c.Def.CostX && c.Def.Archetype == h.MasteryStyle && c.Def.Rarity != Rarity.Depart && BaseCost(h, c) > 0;
+            h.Mastery >= 2 && !h.MasteryUsed && !c.Def.CostX && c.Def.InStyle(h.MasteryStyle) && c.Def.Rarity != Rarity.Depart && BaseCost(h, c) > 0;
 
         public int CostOf(HeroUnit h, CardInst c)
         {

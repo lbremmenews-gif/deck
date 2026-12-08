@@ -65,9 +65,36 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>Tests : combien de paquets portent une ligne « Va avec ton deck », et la première.</summary>
+        public int DebugPackLinks;
+        public string DebugPackLinkLine = "";
+
+        /// <summary>« Va avec ton deck : A, B, C. » : les cartes de mon deck citées par les cartes du paquet (cinq noms au plus).</summary>
+        private static string PackGoesWith(F.PackV p)
+        {
+            var names = new List<string>();
+            foreach (F.CardV c in p.cards)
+            {
+                string g = c.goesWith ?? "";
+                int k = g.IndexOf(':');
+                if (k < 0) continue;
+                foreach (string part in g.Substring(k + 1).TrimEnd('.', ' ').Split(','))
+                {
+                    string n = part.Trim();
+                    if (n.Length > 0 && !names.Contains(n)) names.Add(n);
+                }
+            }
+            if (names.Count == 0) return "";
+            return "Va avec ton deck : " + string.Join(", ", names.Take(5)) + (names.Count > 5 ? "…" : ".");
+        }
+
         /// <summary>Trois paquets côte à côte. dy : la rangée des fioles trouvées pousse le tout vers le bas.</summary>
         private void DrawPacks(F.RewardV r, float dy)
         {
+            // Avec la rangée des fioles trouvées, le bloc des paquets ne descend que de 32 (il reste de la place sous les fioles) :
+            // cela laisse une ligne sous les cartes pour « Va avec ton deck : … » sans toucher le bouton PASSER.
+            dy = Mathf.Max(0f, dy - 20f);
+            DebugPackLinks = 0; DebugPackLinkLine = "";
             RewardRibbon(r, dy, true);
             int n = r.packs.Count;
             DebugPacks = n; DebugPackCards = 0;
@@ -113,8 +140,19 @@ namespace Deck.UI
                     _hoverables.Add((face, cardScale, glow));
                     DebugPackCards++;
                 }
+                // « Va avec ton deck : … » : les cartes que j'ai déjà et qui vont avec celles de ce paquet (calculé par les règles)
+                string gw = PackGoesWith(p);
+                if (gw.Length > 0)
+                {
+                    DebugPackLinks++; if (DebugPackLinkLine.Length == 0) DebugPackLinkLine = gw;
+                    TextMeshProUGUI gl = Txt(_phase, gw, 15, UiKit.Green, true, TextAlignmentOptions.Center);
+                    gl.fontStyle = FontStyles.Italic | FontStyles.Bold;
+                    gl.enableAutoSizing = true; gl.fontSizeMin = 10; gl.fontSizeMax = 15;
+                    gl.raycastTarget = false;
+                    Place(gl.rectTransform, cx, 574f + cardH + 15f + dy, 548, 20);
+                }
                 int idx = i;
-                Button take = KitButton(_phase, p.mine ? "bouton_jaune" : "bouton_creme", "PRENDRE", cx, 574f + cardH + 38f + dy, 250, 56, 22, UiKit.Ink, () => PlayFlow(FK.TakeReward, idx));
+                Button take = KitButton(_phase, p.mine ? "bouton_jaune" : "bouton_creme", "PRENDRE", cx, 574f + cardH + 54f + dy, 250, 50, 21, UiKit.Ink, () => PlayFlow(FK.TakeReward, idx));
                 DebugTarget("reward:" + idx, take.targetGraphic);
             }
             ArriveCards("paquets|" + string.Join(",", r.packs.Select(p => p.id + ":" + string.Join("+", p.cards.Select(c => c.id)))), arrivals);

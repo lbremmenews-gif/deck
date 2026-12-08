@@ -168,6 +168,16 @@ namespace Deck.Authority
             return pts.Count >= 4 && pts.Count % 2 == 0 ? pts.ToArray() : null;
         }
 
+        private static int[] ParseTriple(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return null;
+            string[] parts = s.Split(',');
+            if (parts.Length != 3) return null;
+            var r = new int[3];
+            for (int k = 0; k < 3; k++) if (!int.TryParse(parts[k], out r[k])) return null;
+            return r;
+        }
+
         private FlowIntent ToFlow(PlayerIntent i)
         {
             int p = i.playerId;
@@ -178,6 +188,8 @@ namespace Deck.Authority
                         FlowIntent fi = FlowIntent.Of(p, (FK)i.a, i.b, i.c, i.d);
                         // un tracé sur la carte : ses points voyagent dans s1, « x,y,x,y… »
                         if (fi.Kind == FK.MapDraw || fi.Kind == FK.Depose) fi.pts = ParsePoints(i.s1);
+                        // une piste glissée sous une porte : mesure, forme, n° du combat (trois nombres)
+                        if (fi.Kind == FK.Plant) fi.pts = ParseTriple(i.s1);
                         return fi;
                     }
                 case IntentKind.PlayCard: return FlowIntent.Of(p, FK.PlayCard, i.a, i.b, i.c);

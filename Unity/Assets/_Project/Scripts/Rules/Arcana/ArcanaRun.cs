@@ -328,9 +328,9 @@ namespace Deck.Rules.Arcana
                 List<ArcanaCard> pool = clean.Where(d => d.Rarity == Tiers[i] && !offers.Contains(d)).ToList();
                 if (style != null && offers.Count < b.StyleOffers)
                 {
-                    List<ArcanaCard> mine = pool.Where(d => d.Archetype == style).ToList();
+                    List<ArcanaCard> mine = pool.Where(d => d.InStyle(style)).ToList();
                     // Pas de carte de ce style à cette rareté : la plus proche.
-                    if (mine.Count == 0 && guard > 20) mine = clean.Where(d => d.Archetype == style && !offers.Contains(d) && Math.Abs(ArcanaCombat.RarityRank(d.Rarity) - ArcanaCombat.RarityRank(Tiers[i])) <= 1).ToList();
+                    if (mine.Count == 0 && guard > 20) mine = clean.Where(d => d.InStyle(style) && !offers.Contains(d) && Math.Abs(ArcanaCombat.RarityRank(d.Rarity) - ArcanaCombat.RarityRank(Tiers[i])) <= 1).ToList();
                     if (mine.Count == 0 && guard <= 60) continue;
                     if (mine.Count > 0) pool = mine;
                 }

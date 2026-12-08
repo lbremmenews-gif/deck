@@ -773,7 +773,7 @@ namespace Deck.Rules.Flow
                 {
                     string mine = Run.StyleOf(i);
                     _packs[i] = (tier >= 0 ? Run.Offers(i, tier) : Run.Offers(i))
-                        .Select(c => new CardPack { Id = c.Id, Name = c.Name, Text = ArcanaBag.StyleName(Cat, c) ?? "", Style = c.Archetype, Mine = mine != null && c.Archetype == mine, Cards = { c } }).ToList();
+                        .Select(c => new CardPack { Id = c.Id, Name = c.Name, Text = ArcanaBag.StyleName(Cat, c) ?? "", Style = c.Archetype, Mine = c.InStyle(mine), Cards = { c } }).ToList();
                 }
                 // la première carte de chaque paquet : ce que lisent encore l'ancien écran et les robots quand les paquets n'ont qu'une carte
                 _offers[i] = _packs[i].Select(p => p.Cards[0]).ToList();
@@ -1641,7 +1641,8 @@ namespace Deck.Rules.Flow
                         for (int c = 0; c < pk.Cards.Count; c++)
                         {
                             CardV cv = CardOf(pk.Cards[c], c);
-                            cv.myStyle = mine != null && cv.style.Length > 0 && pk.Cards[c].Archetype == mine;
+                            cv.myStyle = cv.style.Length > 0 && pk.Cards[c].InStyle(mine);
+                            cv.goesWith = Run.GoesWithLine(seat, pk.Cards[c]) ?? "";
                             pv.cards.Add(cv);
                         }
                         v.reward.packs.Add(pv);
@@ -1652,7 +1653,8 @@ namespace Deck.Rules.Flow
                         for (int i = 0; i < _offers[seat].Count; i++)
                         {
                             CardV cv = CardOf(_offers[seat][i], i);
-                            cv.myStyle = mine != null && cv.style.Length > 0 && _offers[seat][i].Archetype == mine;
+                            cv.myStyle = cv.style.Length > 0 && _offers[seat][i].InStyle(mine);
+                            cv.goesWith = Run.GoesWithLine(seat, _offers[seat][i]) ?? "";
                             v.reward.offers.Add(cv);
                         }
                         int sw = Cat.Balance.RewardSwap ? Run.BasicIndex(seat) : -1;
