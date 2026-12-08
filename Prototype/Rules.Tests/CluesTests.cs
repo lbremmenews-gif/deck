@@ -319,6 +319,92 @@ namespace Deck.FlowTests
             Assert.Equal(0, g.ViewFor(0).fiches.Single(f => f.kind == ArcanaGame.KindFlair).answer);
         }
 
+        /// Envoie J1 et J2, puis rend leurs jetons et de quoi les poser.
+        private static (FlowView a, FlowView b) Envoys(ArcanaGame g, string id)
+        {
+            g.ForceTrial(id, false);
+            for (int i = 0; i < 4; i++) Assert.True(Act(g, i, IntentKind.TrialAct, i < 2 ? 0 : 1));
+            FlowView a = g.ViewFor(0), b = g.ViewFor(1);
+            Assert.Equal(1, a.trial.stage);
+            Assert.Equal(2, a.trial.tiles.Count);
+            Assert.Equal(2, b.trial.tiles.Count);
+            Assert.Empty(g.ViewFor(3).trial.tiles);     // les autres ne voient pas les jetons
+            Assert.False(g.ViewFor(3).trial.iAct);
+            return (a, b);
+        }
+
+        [Fact]
+        public void Les_deux_envoyes_posent_un_jeton_et_la_table_ne_voit_que_les_jetons()
+        {
+            bool sawPain = false, sawAsh = false, sawForced = false;
+            for (ulong seed = 1; seed <= 40; seed++)
+            {
+                ArcanaGame g = NewGame(seed);
+                int gold = g.Run.Party[3].Gold, deck = g.Run.Party[3].Deck.Count;
+                (FlowView a, FlowView b) = Envoys(g, "garde_manger");
+                // J1 pose un Pain s'il en a un ; J2 pose une Cendre s'il en a une
+                int ia = Math.Max(0, a.trial.tiles.IndexOf(1)), ib = Math.Max(0, b.trial.tiles.IndexOf(0));
+                int pa = a.trial.tiles[ia], pb = b.trial.tiles[ib];
+                Assert.True(Act(g, 0, IntentKind.TrialAct, ia));
+                Assert.True(Act(g, 1, IntentKind.TrialAct, ib));
+                int pains = pa + pb, ashes = 2 - pains;
+                Assert.Equal(gold + pains * ArcanaGame.SacGold, g.Run.Party[3].Gold);
+                Assert.Equal(deck + ashes, g.Run.Party[3].Deck.Count);
+                Assert.Equal(ashes, g.Run.Party[3].Deck.Count(c => c.Def.Id == "parasite"));
+                // une Cendre choisie laisse des miettes, une Cendre forcée n'en laisse pas
+                bool forcedA = pa == 0, choseB = pb == 0 && b.trial.tiles.Contains(1);
+                Assert.Equal(0, g.CrumbsOf(0));
+                Assert.Equal(choseB ? ArcanaGame.CrumbAshChosen : 0, g.CrumbsOf(1));
+                sawPain |= pains > 0; sawAsh |= ashes > 0; sawForced |= forcedA;
+                FlowView third = g.ViewFor(3);
+                Assert.Contains(third.notice.lines, s => s.StartsWith("Sur la table"));
+            }
+            Assert.True(sawPain && sawAsh && sawForced);
+        }
+
+        [Fact]
+        public void Un_tiers_ne_sait_pas_lequel_des_envoyes_a_pose_la_cendre()
+        {
+            // même tirage, les rôles échangés : ce qu'un tiers lit est identique
+            string Seen(bool firstBad)
+            {
+                for (ulong seed = 1; seed <= 200; seed++)
+                {
+                    ArcanaGame g = NewGame(seed);
+                    (FlowView a, FlowView b) = Envoys(g, "etabli");
+                    if (!(a.trial.tiles.Contains(0) && a.trial.tiles.Contains(1) && b.trial.tiles.Contains(0) && b.trial.tiles.Contains(1))) continue;
+                    Assert.True(Act(g, 0, IntentKind.TrialAct, a.trial.tiles.IndexOf(firstBad ? 0 : 1)));
+                    Assert.True(Act(g, 1, IntentKind.TrialAct, b.trial.tiles.IndexOf(firstBad ? 1 : 0)));
+                    FlowView v = g.ViewFor(3);
+                    return string.Join("|", v.notice.lines) + "|" + v.deck.Count(c => c.id == "stigmate");
+                }
+                return null;
+            }
+            string x = Seen(true);
+            Assert.NotNull(x);
+            Assert.Equal(x, Seen(false));
+            Assert.Contains("un Pain et une Cendre", x);
+        }
+
+        [Fact]
+        public void La_consigne_donne_une_carte_d_une_autre_classe()
+        {
+            for (ulong seed = 1; seed <= 60; seed++)
+            {
+                ArcanaGame g = NewGame(seed);
+                (FlowView a, FlowView b) = Envoys(g, "consigne");
+                if (!a.trial.tiles.Contains(1) || !b.trial.tiles.Contains(1)) continue;
+                int deck = g.Run.Party[2].Deck.Count;
+                Act(g, 0, IntentKind.TrialAct, a.trial.tiles.IndexOf(1));
+                Act(g, 1, IntentKind.TrialAct, b.trial.tiles.IndexOf(1));
+                HeroLoadout l = g.Run.Party[2];
+                Assert.Equal(deck + 2, l.Deck.Count);
+                Assert.All(l.Deck.Skip(deck), c => { Assert.NotEqual(l.ClassId, c.Def.ClassId); Assert.False(c.Def.Louche); });
+                return;
+            }
+            Assert.Fail("aucun tirage à deux Pains");
+        }
+
         [Fact]
         public void La_question_de_la_taupe_recompense_ceux_qui_ont_regarde()
         {
@@ -343,6 +429,41 @@ namespace Deck.FlowTests
             int winners = v.seats.Count(s => s.bons == 1);
             Assert.True(winners == 0 || winners == 2);
             Assert.Contains(v.notice.lines, s => s.Contains("La Taupe répond"));
+        }
+        [Fact]
+        public void Un_seul_tribunal_par_partie_au_milieu_du_chemin_et_une_veillee_a_chaque_halte()
+        {
+            int games = 0;
+            for (int seed = 1; seed <= 8; seed++)
+            {
+                var g = new ArcanaGame(ArcanaContent.Build(), (ulong)seed, FlowOptions.Full());
+                foreach (string c in Classes) g.AddPlayer(c, c);
+                g.Start();
+                var rng = new Rng((ulong)(seed * 17));
+                int tribunals = 0, vigils = 0, tribunalChapter = -1;
+                FlowPhase last = g.Phase;
+                for (int step = 0; step < 80000 && g.Phase != FlowPhase.Over; step++)
+                {
+                    bool any = false;
+                    for (int p = 0; p < 4; p++) { var it = FlowBot.Act(g.ViewFor(p), rng); if (it != null && g.Apply(it)) any = true; }
+                    if (!any) g.AutoBoss();
+                    g.Drain();
+                    if (g.Phase != last)
+                    {
+                        if (g.Phase == FlowPhase.Tribunal) { tribunals++; tribunalChapter = g.ChapterOrder; }
+                        if (g.Phase == FlowPhase.Vigil) vigils++;
+                        last = g.Phase;
+                    }
+                }
+                Assert.True(tribunals <= 1, "plus d'un tribunal dans la partie " + seed);
+                if (tribunals == 1)
+                {
+                    games++;
+                    Assert.Equal(2, tribunalChapter);   // après le troisième chapitre sur six
+                    Assert.True(vigils >= 3, "les Veillées continuent aux haltes sans tribunal");
+                }
+            }
+            Assert.True(games > 0, "aucune partie n'a atteint la moitié du chemin");
         }
     }
 }

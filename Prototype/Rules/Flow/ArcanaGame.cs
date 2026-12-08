@@ -378,6 +378,7 @@ namespace Deck.Rules.Flow
                 switch (e.Kind)
                 {
                     case AEvent.Downed: Narrate("heros_tombe", ClassOf(e.Target)); NoteDowned(SeatOf(e.Target)); break;
+                    case AEvent.CardAdded: if (e.Visibility == Visibility.Private && e.Actor >= 0 && e.Actor != e.ForPlayer) NotePassed(SeatOf(e.Actor), e.Card); break;
                     case AEvent.GrandArcane: Narrate("grand_arcane"); break;
                     case AEvent.RoundStarted: if (k.Round == 7) Narrate("combat_long"); break;
                 }
@@ -607,7 +608,8 @@ namespace Deck.Rules.Flow
                 List<string> waiting = Cat.Events.Keys.Where(id => Cat.Events[id].Unique && !Cat.Events[id].BeforeCombat && !_usedEvents.Contains(id) && Run.CanOffer(Cat.Events[id])).ToList();
                 if (waiting.Count > 0 && Rng.Next(Opt.UniqueOdds) == 0) forced = waiting[Rng.Next(waiting.Count)];
             }
-            if (forced == null && !secret && CluesOn && Opt.TrialOdds > 0 && Rng.Next(Opt.TrialOdds) == 0) { RevealSecretClue(); StartTrial(false); return; }
+            // une épreuve ne prend jamais la place d'un événement unique pas encore sorti (Le Fez)
+            if (forced == null && !secret && CluesOn && Opt.TrialOdds > 0 && !Cat.Events.Values.Any(e => e.Unique && Run.CanOffer(e)) && Rng.Next(Opt.TrialOdds) == 0) { RevealSecretClue(); StartTrial(false); return; }
             Phase = FlowPhase.Event;
             _evSecret = secret; if (secret) Narrate("zone_secrete");
             _evStage = 0; _chest = null; _insignes = null; _insigneFor = -1; _eventCardTier = -1;
@@ -847,7 +849,9 @@ namespace Deck.Rules.Flow
                     _hotelReady[p] = true;
                     if (_hotelReady.All(r => r))
                     {
-                        if (TribunalNow()) { _tribunalHeld = true; if (CluesOn) StartTrial(true); else StartTribunal(); }
+                        // avec les indices : une épreuve et une Veillée à chaque Carole entre deux chapitres, tribunal ou pas
+                        if (CluesOn && (TribunalNow() || _hotelBetween)) StartTrial(true);
+                        else if (TribunalNow()) StartTribunal();
                         else AfterHotel();
                     }
                     return true;
@@ -875,6 +879,7 @@ namespace Deck.Rules.Flow
         private void StartTribunal()
         {
             Phase = FlowPhase.Tribunal;
+            _tribunalHeld = true;
             _trib = new Tribunal(Enumerable.Range(0, N));
             _tribBallot = Enumerable.Repeat(-2, N).ToArray();
             OpenDepositions();
