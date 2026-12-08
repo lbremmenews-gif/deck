@@ -65,7 +65,7 @@ function mSusp() {
 async function election(first) {
   const m = G.map, z = CZ(), old = z.chief, names = [0, 1, 2, 3].map(kN);
   const mine = await new Promise(res => {
-    const [ov, p] = overlay('<h2>L\'élection du Chef</h2><p class="clue">' + (first ? 'Vous vous réveillez au milieu d\'une carte. Par terre, une lanterne. Elle ne s\'allume que pour une seule patte à la fois.' : 'Trois pas de plus. La lanterne s\'est éteinte dans la patte de ' + (old >= 0 ? names[old] : 'personne') + '. Il faut la confier à quelqu\'un.') + '</p><p>Le Chef regarde <b>seul</b> dans la Lanterne : elle lui montre à combien de pas se trouve Melchisédech. Puis il le dit à voix haute. Rien ne l\'oblige à dire vrai. Vote pour un autre que toi' + (old >= 0 ? ' : ' + (old === G.me ? 'tu ne peux pas être réélu tout de suite' : names[old] + ' ne peut pas être réélu tout de suite') : '') + '.</p>' + (G.iAmPossessed ? '<p class="poss">Tu es le possédé. Si tu tiens la Lanterne, tu annonces le chiffre que tu veux.</p>' : '') + '<div class="picks"></div>');
+    const [ov, p] = overlay('<h2>L\'élection du Chef</h2><p class="clue">' + (first ? 'Vous vous réveillez au milieu d\'une carte. Par terre, une lanterne. Elle ne s\'allume que pour une seule patte à la fois.' : 'Trois pas de plus. La lanterne s\'est éteinte chez ' + (old >= 0 ? names[old] : 'personne') + '. Il faut la confier à quelqu\'un.') + '</p><p>Le Chef regarde <b>seul</b> dans la Lanterne : elle lui montre à combien de pas se trouve Melchisédech. Puis il le dit à voix haute. Rien ne l\'oblige à dire vrai. Vote pour un autre que toi' + (old >= 0 ? ' : ' + (old === G.me ? 'tu ne peux pas être réélu tout de suite' : names[old] + ' ne peut pas être réélu tout de suite') : '') + '.</p>' + (G.iAmPossessed ? '<p class="poss">Tu es le possédé. Si tu tiens la Lanterne, tu annonces le chiffre que tu veux.</p>' : '') + '<div class="picks"></div>');
     G.party.forEach((q, i) => { if (i === G.me || i === old) return; const b = el('button', 'pick', '<canvas width="168" height="168" data-hero="' + q.cls + '"></canvas><b>' + names[i] + '</b><small>' + (m.ann.filter(a => a.by === i && !a.sure).length ? 'déjà Chef ' + m.ann.filter(a => a.by === i && !a.sure).length + ' fois' : 'jamais Chef') + '</small>'); b.onclick = () => { ov.remove(); res(i); }; p.querySelector('.picks').append(b); });
   });
   const votes = [0, 1, 2, 3].map(i => { if (i === G.me) return mine; const c = [0, 1, 2, 3].filter(j => j !== i && j !== old); if (i === G.traitor) return mPick(c); let b = c[0], bs = 1e9; for (const j of c) { const s = G.susp[j] + G.rng.next(16) / 10 - (j === G.me && mine >= 0 ? .2 : 0); if (s < bs) { bs = s; b = j; } } return b; });
@@ -216,8 +216,34 @@ async function christ(R) {
   const m = G.map, truth = mDoorDist(), ok = G.rng.next(2) === 0, val = ok ? truth : (truth - 2 >= 1 && G.rng.next(2) ? truth - 2 : truth + 2);
   m.ann.push({ x: m.pos.x, y: m.pos.y, by: -2, val, step: m.steps, sure: false, epoch: m.moved }); healAll(6);
   if (!ok) G.secrets.push('Le Christ cosmique s\'est trompé au pas ' + m.steps + ' : il a juré ' + val + ', c\'était ' + truth + '.');
-  await mInfo('Le Christ cosmique', '<p class="clue">' + R + '. Un bouc en poncho, pieds nus, une flûte de Pan autour du cou. Il vous attendait. Il attend tout le monde. Il dit qu\'il est le Grand Monarque, que c\'est écrit, qu\'il a un garage à soucoupes sous une montagne et que l\'énergie, là, vous la sentez ?</p><p>Il pose une patte sur chacun de vous : <b>tout le monde récupère 6 PV</b>. Puis il ferme les yeux, joue trois notes fausses, et jure sur le cosmos :</p><p class="lantern"><b>' + val + '</b> pas</p><p>« La Porte. Je l\'ai vue en vision. » Son chiffre est noté sur la carte, en doré. <b>Il a raison une fois sur deux</b>, et il y croit toujours.</p>' + (G.iAmPossessed ? '<p class="poss">Tu connais la vraie distance : ' + truth + ' pas. ' + (ok ? 'Il a raison. Fais-le passer pour un fou.' : 'Il se trompe. Défends-le.') + '</p>' : ''), 'Le remercier quand même');
+  setTimeout(drawChrist, 30);
+  await mInfo('Le Christ cosmique', '<canvas id="christcv" class="christcv" width="220" height="280"></canvas><p class="clue">' + R + '. Une silhouette en poncho, pieds nus, une flûte de Pan autour du cou. Le crâne nu qui brille, et de longs cheveux qui tombent tout autour jusqu\'aux épaules. On ne voit pas bien quelle bête c\'est. Il vous attendait. Il attend tout le monde. Il dit qu\'il est le Grand Monarque, que c\'est écrit, qu\'il a un garage à soucoupes sous une montagne et que l\'énergie, là, vous la sentez ?</p><p>Il pose une patte sur chacun de vous : <b>tout le monde récupère 6 PV</b>. Puis il ferme les yeux, joue trois notes fausses, et jure sur le cosmos :</p><p class="lantern"><b>' + val + '</b> pas</p><p>« La Porte. Je l\'ai vue en vision. » Son chiffre est noté sur la carte, en doré. <b>Il a raison une fois sur deux</b>, et il y croit toujours.</p>' + (G.iAmPossessed ? '<p class="poss">Tu connais la vraie distance : ' + truth + ' pas. ' + (ok ? 'Il a raison. Fais-le passer pour un fou.' : 'Il se trompe. Défends-le.') + '</p>' : ''), 'Le remercier quand même');
   m.note = 'Le Christ cosmique jure que Melchisédech est à <b>' + val + ' pas</b>. Il a raison une fois sur deux.';
+}
+function drawChrist() {
+  const cv = document.getElementById('christcv'); if (!cv) return; const x = cv.getContext('2d'), W = 220, H = 280, ink = '#15120f';
+  x.fillStyle = '#f1e2a6'; x.fillRect(0, 0, W, H); x.strokeStyle = ink; x.lineWidth = 5; x.strokeRect(4, 4, W - 8, H - 8); x.lineWidth = 1.5; x.strokeRect(12, 12, W - 24, H - 24);
+  // l'auréole : un cercle d'étoiles et une soucoupe
+  x.strokeStyle = '#d19a12'; x.lineWidth = 3; x.beginPath(); x.arc(110, 104, 74, Math.PI * 1.08, Math.PI * 1.92); x.stroke();
+  x.fillStyle = '#c43a1c'; for (let i = 0; i < 9; i++) { const a = Math.PI * (1.1 + i * .1), px = 110 + Math.cos(a) * 86, py = 104 + Math.sin(a) * 86; x.beginPath(); for (let k = 0; k < 8; k++) { const r = k % 2 ? 2 : 6, b = k * Math.PI / 4; x.lineTo(px + Math.cos(b) * r, py + Math.sin(b) * r); } x.fill(); }
+  x.fillStyle = ink; x.beginPath(); x.ellipse(176, 40, 16, 5, -.2, 0, 7); x.fill(); x.beginPath(); x.arc(175, 37, 6, Math.PI, 0); x.fill();
+  // le poncho
+  x.fillStyle = ink; x.beginPath(); x.moveTo(20, 268); x.lineTo(52, 196); x.quadraticCurveTo(110, 168, 168, 196); x.lineTo(200, 268); x.closePath(); x.fill();
+  x.strokeStyle = '#f1e2a6'; x.lineWidth = 3; x.beginPath(); for (let i = 0; i <= 12; i++) x.lineTo(34 + i * 12.6, 236 + (i % 2 ? -9 : 9)); x.stroke();
+  x.strokeStyle = '#c43a1c'; x.beginPath(); for (let i = 0; i <= 12; i++) x.lineTo(34 + i * 12.6, 252 + (i % 2 ? -7 : 7)); x.stroke();
+  // les longs cheveux, derrière
+  x.fillStyle = ink; x.beginPath(); x.moveTo(62, 100); x.bezierCurveTo(40, 120, 44, 170, 34, 214); x.bezierCurveTo(60, 222, 76, 206, 84, 186); x.lineTo(136, 186); x.bezierCurveTo(144, 206, 160, 222, 186, 214); x.bezierCurveTo(176, 170, 180, 120, 158, 100); x.closePath(); x.fill();
+  // la tête et le crâne dégarni
+  x.fillStyle = '#8a7358'; x.beginPath(); x.ellipse(110, 112, 43, 56, 0, 0, 7); x.fill(); x.fillRect(96, 160, 28, 30);
+  // les cheveux qui repartent des tempes, le dessus reste nu
+  x.fillStyle = ink; x.beginPath(); x.moveTo(69, 92); x.bezierCurveTo(58, 104, 60, 150, 70, 178); x.bezierCurveTo(78, 150, 76, 118, 80, 96); x.closePath(); x.fill();
+  x.beginPath(); x.moveTo(151, 92); x.bezierCurveTo(162, 104, 160, 150, 150, 178); x.bezierCurveTo(142, 150, 144, 118, 140, 96); x.closePath(); x.fill();
+  x.strokeStyle = '#f4ecd8'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); x.arc(110, 112, 46, Math.PI * 1.3, Math.PI * 1.48); x.stroke(); x.beginPath(); x.arc(110, 112, 46, Math.PI * 1.54, Math.PI * 1.58); x.stroke();
+  // les yeux fermés, le sourire de celui qui sait
+  x.strokeStyle = ink; x.lineWidth = 2.5; x.beginPath(); x.arc(94, 112, 7, .15 * Math.PI, .85 * Math.PI); x.stroke(); x.beginPath(); x.arc(126, 112, 7, .15 * Math.PI, .85 * Math.PI); x.stroke(); x.beginPath(); x.arc(110, 136, 12, .2 * Math.PI, .8 * Math.PI); x.stroke();
+  // la flûte de Pan
+  for (let i = 0; i < 6; i++) { x.fillStyle = '#f4ecd8'; x.strokeStyle = ink; x.lineWidth = 1.5; x.fillRect(86 + i * 8, 196, 7, 34 - i * 4); x.strokeRect(86 + i * 8, 196, 7, 34 - i * 4); }
+  x.fillStyle = '#c43a1c'; x.fillRect(84, 202, 52, 4);
 }
 // Le Sacre : la table renforce UN héros. Si c'est le possédé, tout est perdu pour elle au combat final.
 function sacre(R) {

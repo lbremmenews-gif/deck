@@ -263,3 +263,4 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .stepper{font-family:var(--display);font-size:24px;text-align:center} .stepper b{display:inline-block;min-width:54px}
 .discord{font-family:var(--display);font-size:26px;margin:6px 0}
 .essais{margin-top:10px;font-size:14px;color:var(--ink-soft)} .essais summary{cursor:pointer}
+.christcv{float:right;width:176px;height:224px;margin:0 0 8px 16px;box-shadow:5px 6px 0 var(--ink);transform:rotate(1.5deg)}
