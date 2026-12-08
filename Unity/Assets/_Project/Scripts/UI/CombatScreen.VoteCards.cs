@@ -92,7 +92,8 @@ namespace Deck.UI
                     for (int k = 0; k < vs.Count; k++)
                     {
                         Image sg = Img(_phase, "signe_" + vs[k], "Voix");
-                        Place(sg.rectTransform, cx + (k - (vs.Count - 1) * 0.5f) * 40f, VoteCardY - VoteCardH * 0.5f - 24f, 36, 36);
+                        // (30 au-dessus : la carte se soulève de 10 au survol, elle ne doit pas toucher les signes)
+                        Place(sg.rectTransform, cx + (k - (vs.Count - 1) * 0.5f) * 40f, VoteCardY - VoteCardH * 0.5f - 30f, 36, 36);
                     }
                 }
                 if (depositions) DepositionUnder(f, s.player, cx, i);

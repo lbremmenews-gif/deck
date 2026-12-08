@@ -242,7 +242,8 @@ namespace Deck.UI
             {
                 F.CardV a = c.atouts[i];
                 bool on = i == cur;
-                float w = on ? 250f : 150f, h = w * 1.5625f;
+                // (tailles choisies pour que, même grossie d'un dixième au survol, une carte ne touche ni sa voisine ni sa légende)
+                float w = on ? 236f : 140f, h = w * 1.5625f;
                 float cx = on ? 150f : 365f, cy = on ? 600f : 678f - side * 262f;
                 if (!on) side++;
                 RectTransform face = Face(a, cx, cy, w, false, out _, out Image glow);
@@ -253,7 +254,7 @@ namespace Deck.UI
                 TextMeshProUGUI ct = Txt(_phase, cap, on ? 17 : 16, on ? UiKit.Red : CountGrey, on, TextAlignmentOptions.Center, on ? 3 : 0);
                 if (!on) ct.fontStyle = FontStyles.Italic;
                 ct.enableAutoSizing = true; ct.fontSizeMin = 11; ct.fontSizeMax = on ? 17 : 16;
-                Place(ct.rectTransform, cx, on ? cy - h * 0.5f - 20f : cy + h * 0.5f + 18f, w + 30f, 24);
+                Place(ct.rectTransform, cx, on ? cy - h * 0.55f - 14f : cy + h * 0.55f + 14f, w + 30f, 24);
                 // le possédé seul : son piège, posé sur la carte
                 if (c.trapped == i) Ticket(_phase, "piégé", "", "", cx, cy - h * 0.22f, on ? 150f : 110f, on ? 46f : 38f, -4f, null, false, true);
             }
