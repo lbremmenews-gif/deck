@@ -56,7 +56,7 @@ namespace Deck.UI
         public string Summary()
         {
             string Fmt(Dictionary<string, int> d) => d.Count == 0 ? "aucune" : string.Join(", ", d.OrderByDescending(x => x.Value).Select(x => x.Key + " " + x.Value));
-            return "à la souris : " + Fmt(_clicked) + " | par le robot : " + Fmt(_robot);
+            return "à la souris : " + Fmt(_clicked) + " | par le robot : " + Fmt(_robot) + " | attentes d'une carte en vol : " + _waitedFlying;
         }
 
         // ------------------------------------------------------------------ souris et clavier
@@ -242,6 +242,7 @@ namespace Deck.UI
         }
 
         private bool _retry;
+        private int _waitedFlying;
 
         private IEnumerator Perform(PlayerView v, F.FlowIntent fi)
         {
@@ -256,6 +257,10 @@ namespace Deck.UI
                     {
                         int slot = Screen.DebugHandSlotOf(fi.a);
                         if (slot < 0 || fi.c >= 0) break;
+                        // une carte qui vole encore (pioche, main qui se resserre) n'est pas encore à sa place : un joueur attend qu'elle se pose
+                        float settle = Time.time + 2f;
+                        while (Time.time < settle && (Screen.DebugHandPosNow(slot) - Screen.DebugHandPos(slot)).magnitude > 6f) yield return null;
+                        if (Time.time > settle - 1.8f) _waitedFlying++;
                         yield return ClickStage(Screen.DebugHandPos(slot));
                         yield return new WaitForSecondsRealtime(0.25f);
                         if (fi.b >= 0)

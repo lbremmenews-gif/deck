@@ -231,7 +231,8 @@ namespace Deck.Net
             if (_leaving || _screen == Screen.Home) return;
             string reason = NetworkManager.Singleton != null ? NetworkManager.Singleton.DisconnectReason : "";
             // une raison donnée par l'hôte (table complète, autre version) se lit telle quelle ; les messages techniques du transport, non
-            bool plain = !string.IsNullOrEmpty(reason) && !reason.StartsWith("[") && !reason.Contains("Transport") && !reason.Contains("shutdown");
+            // en pleine partie, une ancienne raison (un premier essai refusé avant de reprendre sa place) ne vaut plus : c'est l'hôte qui est parti
+            bool plain = _screen != Screen.Game && !string.IsNullOrEmpty(reason) && !reason.StartsWith("[") && !reason.Contains("Transport") && !reason.Contains("shutdown");
             string text = wasHost ? "La partie est terminée." : "Connexion perdue : " + (plain ? reason : "l'hôte a fermé la partie (ou Internet a coupé). Si la partie continue, relance et retape le code.");
             Debug.Log("[AUTOTEST] arrêt réseau : " + text);
             _ = Leave(text, !wasHost);
