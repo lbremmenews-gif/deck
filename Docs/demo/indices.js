@@ -30,7 +30,7 @@ function pickTwo(p, allowMe, done) {
 function pickOne(p, done, sub) { const box = p.querySelector('.picks'); box.innerHTML = ''; G.party.forEach((q, i) => { if (i === G.me) return; const b = heroPick(i, sub); b.onclick = () => done(i); box.append(b); }); }
 
 // ----- Les épreuves -----
-function epreuve(id) { return id === 'tronc' ? tronc() : id === 'corde' ? corde() : question(); }
+function epreuve(id) { return id === 'tronc' ? tronc() : id === 'corde' ? corde() : SAC[id] ? sac(id) : question(); }
 function tronc() {
   return new Promise(res => {
     const k = K(), goal = 6, max = Math.min(IK.maxPains, Math.floor(k.gold[G.me] / IK.painPrice)), left = (G.me + 1) % 4;
@@ -77,12 +77,44 @@ function corde() {
 function question() {
   const k = K(), max = Math.max(...k.dmg), tops = [0, 1, 2, 3].filter(i => k.dmg[i] === max); if (max <= 0 || tops.length !== 1) return tronc();
   return new Promise(res => {
-    const ans = tops[0], [ov, p] = overlay('<h2>La Question de la Taupe</h2><p class="clue">Elle ne voit rien, mais elle compte tout. Elle pose son balai et demande, sans se retourner :</p><p><b>« Qui a frappé les anges le plus fort depuis le dernier tribunal ? »</b></p><p>Chacun écrit un nom en secret. Ceux qui ont le bon gagnent un bon pour la Taupe. Il fallait regarder jouer les autres.</p><div class="picks"></div>');
+    const ans = tops[0], [ov, p] = overlay('<h2>La Question de la Taupe</h2><p class="clue">Elle ne voit rien, mais elle compte tout. Elle pose son balai et demande, sans se retourner :</p><p><b>« Qui a frappé les anges le plus fort depuis la dernière nuit au Carole ? »</b></p><p>Chacun écrit un nom en secret. Ceux qui ont le bon gagnent un bon pour la Taupe. Il fallait regarder jouer les autres.</p><div class="picks"></div>');
     G.party.forEach((q, i) => { const b = heroPick(i); b.onclick = () => {
       const right = [0, 1, 2, 3].filter(j => (j === G.me ? i : G.rng.next(10) < 5 ? ans : G.rng.next(4)) === ans); right.forEach(giveBon);
       p.innerHTML = '<h2>La Question de la Taupe</h2><p>La Taupe répond : <b>' + kName(ans) + '</b>. ' + [0, 1, 2, 3].sort((a, b) => k.dmg[b] - k.dmg[a]).map(j => kN(j) + ' ' + k.dmg[j]).join(' · ') + '.</p><p>' + (right.length ? 'Ils avaient regardé : ' + right.map(kName).join(', ') + '. Un bon pour la Taupe.' : 'Personne n\'avait regardé. Pas de bon.') + '</p>' + bonLine() + '<button class="ghost" id="next">Continuer</button>';
       p.querySelector('#next').onclick = () => { ov.remove(); res(); };
     }; p.querySelector('.picks').append(b); });
+  });
+}
+
+// Les deux envoyés : chacun tire deux jetons (Pain ou Cendre) et en pose un. La table voit les jetons, pas les mains.
+const SAC = {
+  garde_manger: { title: 'Le Garde-Manger', place: 'Une porte de cave, deux serrures. Derrière, le garde-manger du Carole. La Taupe donne une clef à chacun des deux et retourne à son balai.', good: '15 pièces pour chacun', bad: 'un Membre fantôme (une carte qui ne sert à rien) dans le deck de chacun', curse: 'parasite' },
+  consigne: { title: 'La Consigne', place: 'La consigne de l\'hôtel. Des valises que personne n\'est venu reprendre, chacune à l\'odeur d\'un autre animal.', good: 'une carte d\'une autre classe pour chacun', bad: 'un Stigmate (2 PV perdus quand il reste en main) dans le deck de chacun', curse: 'stigmate' },
+  etabli: { title: 'L\'Établi', place: 'Un établi sous une bâche, des outils qui ne sont à personne.', good: 'une carte améliorée pour chacun', bad: 'un Stigmate (2 PV perdus quand il reste en main) dans le deck de chacun', curse: 'stigmate' }
+};
+function sac(id) {
+  return new Promise(res => {
+    const k = K(), S = SAC[id], tile = t => '<b>' + (t ? 'Pain' : 'Cendre') + '</b><small>' + (t ? S.good : S.bad) + '.</small>';
+    const [ov, p] = overlay('<h2>' + S.title + '</h2><p class="clue">' + S.place + '</p><p><b>Épreuve à deux envoyés, micros ouverts.</b> Désigne un joueur : les deux plus nommés y vont. Chacun tire deux jetons d\'un sac, sans les montrer, et en pose un. <b>Chaque Pain posé</b> : ' + S.good + '. <b>Chaque Cendre posée</b> : ' + S.bad + '. La table verra les deux jetons posés, pas qui a posé lequel. Et celui qui ne tire que des Cendres n\'a pas le choix.</p><div class="picks"></div>');
+    const go = mine => {
+      const votes = G.party.map((q, i) => i === G.me ? mine : G.rng.next(4)), tally = [0, 0, 0, 0]; votes.forEach(v => tally[v]++);
+      const two = [0, 1, 2, 3].sort((a, b) => tally[b] * 10 + G.rng.next(10) - tally[a] * 10 - G.rng.next(10)).slice(0, 2), hands = two.map(() => [G.rng.next(100) < 40 ? 0 : 1, G.rng.next(100) < 40 ? 0 : 1]), me = two.indexOf(G.me);
+      const finish = async myTile => {
+        const played = two.map((i, n) => { const h = hands[n]; if (i === G.me) return h[myTile]; const hasP = h.includes(1), hasA = h.includes(0); const t = i === G.traitor ? (hasA && (G.rng.next(3) || !hasP) ? 0 : 1) : (hasP ? 1 : 0); if (t === 0 && hasP) crumb(i, 2); return t; });
+        if (me >= 0 && played[me] === 0 && hands[me].includes(1)) crumb(G.me, 2);
+        const pains = played[0] + played[1], ashes = 2 - pains; let up = 0;
+        for (let n = 0; n < pains; n++) { if (id === 'garde_manger') k.gold = k.gold.map(g => g + 15); else if (id === 'consigne') G.party.forEach((q, i) => { const o = CLASSES.filter(c => c !== q.cls), d = rollOffers(o[G.rng.next(3)], G.rng).find(x => !x.louche); if (d) q.deck.push(mk(d.id)); }); else { upgradeBots(); up++; } }
+        for (let n = 0; n < ashes; n++) G.party.forEach(q => q.deck.push(mk(S.curse)));
+        let out = '<h2>' + S.title + '</h2><p>' + kName(two[0]) + ' et ' + kName(two[1]) + ' y sont allés. Sur la table : <b>' + (pains === 2 ? 'deux Pains' : ashes === 2 ? 'deux Cendres' : 'un Pain et une Cendre') + '</b>.</p>' + (pains ? '<p>' + (pains === 2 ? 'Deux fois : ' : '') + S.good + '.</p>' : '') + (ashes ? '<p>' + (ashes === 2 ? 'Deux fois : ' : '') + S.bad + '.</p>' : '');
+        out += '<p>' + (ashes === 0 ? 'Personne n\'a rien à expliquer.' : ashes === 2 ? 'Deux Cendres. Ou deux mauvais tirages. Chacun des deux sait ce qu\'il avait en main.' : 'L\'un des deux a posé la Cendre. Il n\'avait peut-être que ça. Chacun des deux sait ce qu\'il avait en main, et dira ce qu\'il voudra.') + '</p>';
+        if (ashes) dark = .8; else pulse = 1;
+        p.innerHTML = out + '<button class="ghost" id="next">Continuer</button>'; p.querySelector('#next').onclick = async () => { ov.remove(); for (let n = 0; n < up; n++) await pickUpgrade(S.title, 'Choisis une de tes cartes à améliorer.'); res(); };
+      };
+      if (me < 0) return finish(0);
+      p.innerHTML = '<h2>' + S.title + '</h2><p>Voix reçues : ' + [0, 1, 2, 3].map(i => kN(i) + ' ' + tally[i]).join(' · ') + '. Tu y vas avec ' + kN(two[1 - me]) + '. Tu plonges la patte dans le sac et tu tires deux jetons. Pose-en un.</p>' + (hands[me].includes(1) ? '' : '<p class="clue">Deux Cendres. Tu n\'as pas le choix, et personne ne te croira.</p>') + (G.iAmPossessed ? '<p class="poss">Poser une Cendre alors que tu avais un Pain laisse deux miettes devant ta porte. Une Cendre forcée n\'en laisse pas.</p>' : '') + '<div class="picks"></div>';
+      hands[me].forEach((t, n) => { const b = el('button', 'pick opt', tile(t)); b.onclick = () => finish(n); p.querySelector('.picks').append(b); });
+    };
+    G.party.forEach((q, i) => { const b = heroPick(i); b.onclick = () => go(i); p.querySelector('.picks').append(b); });
   });
 }
 
@@ -93,7 +125,8 @@ function answer(asker, kind, a, b, lie) {
   else { ans = k.crumbs[a] > k.crumbs[b] ? 0 : k.crumbs[b] > k.crumbs[a] ? 1 : 2; if (lie) ans = ans === 0 ? 1 : ans === 1 ? 0 : G.rng.next(2); }
   const f = { kind, a, b, ans, night: k.night }; k.fiches[asker].push(f); return f;
 }
-function veillee() {
+function carnetHtml() { const f = K().fiches[G.me]; return f.length ? '<h3>Ton carnet</h3><div class="fiches">' + f.map(x => ficheHtml(x)).join('') + '</div>' : ''; }
+function veillee(toTribunal = true) {
   return new Promise(res => {
     const k = K(), asks = [], tricks = [], [ov, p] = overlay(''); let flairs = k.bons[G.me], nTricks = G.iAmPossessed ? 1 + k.bons[G.me] : 0;
     const morning = () => {
@@ -108,8 +141,8 @@ function veillee() {
       }
       const total = k.crumbs.reduce((a, b) => a + b, 0), min = Math.min(...k.crumbs), clean = [0, 1, 2, 3].filter(i => k.crumbs[i] === min);
       k.register = { ink, total, clean: clean.length === 1 ? clean[0] : -1 };
-      p.innerHTML = '<h2>Au matin</h2><p class="clue">Sous ta porte, glissé pendant la nuit. Personne d\'autre ne le lit.</p><div class="fiches">' + (mine.length ? mine.map(f => ficheHtml(f)).join('') : '<p>Tu n\'as rien demandé. La Taupe ne t\'a rien glissé.</p>') + '</div><h3>Le registre de la Taupe</h3><p>Affiché dans le hall, pour tout le monde :</p><ul class="reveal">' + [0, 1, 2, 3].map(i => '<li>' + kName(i) + ' : ' + k.dmg[i] + ' dégâts aux anges' + (G.louche[i] ? ', ' + G.louche[i] + ' carte' + (G.louche[i] > 1 ? 's' : '') + ' louche' + (G.louche[i] > 1 ? 's' : '') : '') + '.</li>').join('') + '<li>' + (total ? 'La Taupe a passé le balai : <b>' + total + ' miette' + (total > 1 ? 's' : '') + '</b> dans l\'hôtel.' : 'La Taupe a passé le balai : pas une miette. Il s\'est tenu tranquille.') + '</li><li>' + (k.register.clean >= 0 ? 'Le palier le plus propre : celui de <b>' + kName(k.register.clean) + '</b>.' : 'Aucun palier n\'est plus propre que les autres.') + '</li>' + (ink ? '<li><b>Il y a de l\'encre fraîche sur une fiche</b> : cette nuit, quelqu\'un en a retouché. Une fiche, quelque part, dit le contraire de la vérité.</li>' : '') + '</ul><button class="ghost" id="next">Descendre au tribunal</button>';
-      p.querySelector('#next').onclick = () => { ov.remove(); res(); };
+      p.innerHTML = '<h2>Au matin</h2><p class="clue">Sous ta porte, glissé pendant la nuit. Personne d\'autre ne le lit.</p><div class="fiches">' + (mine.length ? mine.map(f => ficheHtml(f)).join('') : '<p>Tu n\'as rien demandé. La Taupe ne t\'a rien glissé.</p>') + '</div><h3>Le registre de la Taupe</h3><p>Affiché dans le hall, pour tout le monde :</p><ul class="reveal">' + [0, 1, 2, 3].map(i => '<li>' + kName(i) + ' : ' + k.dmg[i] + ' dégâts aux anges' + (G.louche[i] ? ', ' + G.louche[i] + ' carte' + (G.louche[i] > 1 ? 's' : '') + ' louche' + (G.louche[i] > 1 ? 's' : '') : '') + '.</li>').join('') + '<li>' + (total ? 'La Taupe a passé le balai : <b>' + total + ' miette' + (total > 1 ? 's' : '') + '</b> dans l\'hôtel.' : 'La Taupe a passé le balai : pas une miette. Il s\'est tenu tranquille.') + '</li><li>' + (k.register.clean >= 0 ? 'Le palier le plus propre : celui de <b>' + kName(k.register.clean) + '</b>.' : 'Aucun palier n\'est plus propre que les autres.') + '</li>' + (ink ? '<li><b>Il y a de l\'encre fraîche sur une fiche</b> : cette nuit, quelqu\'un en a retouché. Une fiche, quelque part, dit le contraire de la vérité.</li>' : '') + '</ul><button class="ghost" id="next">' + (toTribunal ? 'Descendre au tribunal' : 'Reprendre la route') + '</button>';
+      p.querySelector('#next').onclick = () => { if (!toTribunal) afterVerdict(false); ov.remove(); res(); };
     };
     const step = () => {
       const head = '<h2>La Veillée</h2><p class="clue">La nuit, au Carole, les couloirs craquent. La Taupe est à son comptoir. Elle répond à une question par tête, et à une de plus par bon.</p>';
@@ -168,6 +201,6 @@ async function cluesShortcut() {
   const k = K(), r = G.rng; $('#stageLabel').textContent = 'Le Carole Hotel';
   k.dmg = [0, 1, 2, 3].map(() => 40 + r.next(70)); G.stats = { dmg: k.dmg.slice() }; k.gold = k.gold.map(g => g + 20);
   k.crumbs = [0, 1, 2, 3].map(i => i === G.traitor ? 2 + r.next(3) : r.next(3)); G.party.forEach(q => { q.hp = Math.floor(q.max * .7); });
-  await epreuve('question'); await epreuve('corde'); await epreuve('tronc'); await veillee(); await tribunal(false);
+  await epreuve('garde_manger'); await epreuve('question'); await epreuve('corde'); await epreuve('tronc'); await veillee(); await tribunal(false);
   G.party.forEach(q => { q.hp = q.max; });
 }

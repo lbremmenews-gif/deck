@@ -38,7 +38,7 @@ namespace Deck.Rules.Flow
         MapDraw = 16,     // tracer sur la carte du chapitre, à sa couleur, pour proposer un chemin : pts = x0, y0, x1, y1… (repère de la maquette 1920 × 1080). À tout moment de la partie.
         MapErase = 17,    // effacer ses propres tracés (a = 1 : seulement le dernier)
         // ----- les indices (voir ArcanaGame.Clues.cs) -----
-        TrialAct = 18,    // épreuve. Tronc : a = pains glissés (0 à trial.maxPick). Corde, étape 0 : a = joueur envoyé ; étape 1 (les deux encordés) : a = 0 tenir, 1 lâcher. Question : a = joueur.
+        TrialAct = 18,    // épreuve. Deux envoyés (garde_manger, consigne, etabli) : comme la Corde, puis a = le jeton posé (0 ou 1, voir trial.tiles). Tronc : a = pains glissés (0 à trial.maxPick). Corde, étape 0 : a = joueur envoyé ; étape 1 (les deux encordés) : a = 0 tenir, 1 lâcher. Question : a = joueur.
         VigilAsk = 19,    // veillée : a = 0 la Pesée (gratuite), 1 le Flair (coûte un bon) ; b et c = les deux joueurs
         VigilTrick = 20,  // veillée, possédé seulement : a = 0 semer, 1 s'essuyer, 2 retoucher ; b = joueur visé (semer, retoucher)
         VigilReady = 21,  // veillée : j'ai fini, je dors
@@ -87,6 +87,8 @@ namespace Deck.Rules.Flow
         public bool Tribunal = true;
         /// Faux : un seul tribunal, au Carole Hotel entre deux chapitres. Vrai : à chaque halte au Carole.
         public bool TribunalAtEveryHotel;
+        /// Vrai (par défaut) : un seul tribunal par partie, au Carole Hotel du milieu du chemin (après le 3e chapitre sur six). Faux : l'ancien rythme.
+        public bool SingleTribunal = true;
         /// Vrai : rencontres propres à chaque chapitre, à difficulté croissante (partie complète).
         public bool ChapterEncounters = true;
         public int StartGold = 30;
@@ -448,7 +450,7 @@ namespace Deck.Rules.Flow
     [Serializable]
     public sealed class TrialV
     {
-        public string id = "";            // tronc, corde, question
+        public string id = "";            // tronc, corde, question, et les deux envoyés : garde_manger, consigne, etabli
         public string title = "";
         public string text = "";
         public int stage;                 // corde : 0 on désigne les deux, 1 ils choisissent
@@ -458,7 +460,8 @@ namespace Deck.Rules.Flow
         public int votedCount;
         public int maxPick;               // tronc : le plus de pains que ma bourse permet
         public int witnessOf = -1;        // tronc : le voisin dont je verrai la patte
-        public List<int> roped = new List<int>();   // corde, étape 1 : les deux encordés
+        public List<int> roped = new List<int>();   // corde et deux envoyés, étape 1 : les deux désignés
+        public List<int> tiles = new List<int>();   // deux envoyés, étape 1, pour un envoyé seulement : ses deux jetons (1 Pain, 0 Cendre) ; il pose le jeton n° a
     }
 
     [Serializable]

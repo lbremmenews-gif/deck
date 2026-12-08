@@ -124,6 +124,13 @@ namespace Deck.Rules.Flow
                             if (!v.possessed && rng.Next(6) == 0) give = System.Math.Max(0, give - 1);
                             return FlowIntent.Of(p, IntentKind.TrialAct, give);
                         }
+                        if (t.tiles.Count == 2)
+                        {
+                            // un loyal pose un Pain s'il en a un ; le possédé pose une Cendre deux fois sur trois quand il a le choix
+                            int pain = t.tiles.IndexOf(1), ash = t.tiles.IndexOf(0);
+                            bool bad = v.possessed && rng.Next(3) != 0;
+                            return FlowIntent.Of(p, IntentKind.TrialAct, bad ? (ash >= 0 ? ash : 0) : (pain >= 0 ? pain : 0));
+                        }
                         if (t.id == "corde" && t.stage == 1)
                             return FlowIntent.Of(p, IntentKind.TrialAct, v.possessed ? rng.Next(2) : (rng.Next(8) == 0 ? 1 : 0));
                         return FlowIntent.Of(p, IntentKind.TrialAct, rng.Next(v.playerCount));
