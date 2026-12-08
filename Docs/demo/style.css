@@ -155,3 +155,19 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 #combo.c2 b{font-size:40px;color:var(--baton)}#combo.c3 b{font-size:52px;color:var(--baton);text-shadow:3px 3px 0 var(--denier)}#combo.c2 span,#combo.c3 span{background:var(--baton)}
 #combo.bump{animation:bump .22s}@keyframes bump{0%{transform:translate(-50%,-50%) scale(1.45) rotate(-4deg)}100%{transform:translate(-50%,-50%) scale(1)}}
 .recap{border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);padding:5px 0;font-size:14px}
+
+/* règle propre de chaque ange, reliques et fioles des héros, forme du Hibou */
+.foe .rule{font-size:11.5px;line-height:1.25;color:var(--shadow);cursor:help;margin-top:1px} .foe .rule b{font-family:var(--display);font-size:12.5px;border-bottom:1.5px dotted var(--shadow)}
+.hero .rel{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;margin-top:2px}
+.relic{display:inline-block;font-size:10.5px;line-height:1.3;border:1.5px solid var(--ink);background:#f4ecd8;padding:0 4px;cursor:help;white-space:nowrap}
+.relic.louche{border-color:var(--shadow);background:#e6dcef;color:var(--shadow)} .relic.ins{border-color:var(--denier);box-shadow:1.5px 1.5px 0 var(--denier)}
+.flk{font-size:10.5px;line-height:1.3;border:1.5px dashed var(--coupe);color:var(--coupe);border-radius:9px;padding:0 5px;cursor:help;white-space:nowrap}
+.reveal .relic{font-size:13px;font-family:var(--display);cursor:default}
+#fioles{border:2.5px solid var(--coupe);background:#dfeee6;padding:5px 7px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:12.5px}
+#fioles b{flex-basis:100%;font-family:var(--display);color:var(--coupe)}
+.fbtn{border:1.5px solid var(--coupe);border-radius:11px;background:var(--paper);padding:1px 9px;font-size:12px} .fbtn.on,.fbtn:hover:not(:disabled){background:var(--coupe);color:var(--paper)} .fbtn:disabled{opacity:.4}
+.fbtn.louche{border-color:var(--shadow);color:var(--shadow)} .fbtn.louche.on,.fbtn.louche:hover:not(:disabled){background:var(--shadow);color:var(--paper)}
+.hero.shadow .port{background:#d9cfe6;border-color:var(--shadow);box-shadow:2px 3px 0 var(--shadow)} .hero.shadow .st{color:var(--shadow)}
+#log .ru{color:var(--shadow);font-style:italic;border-left:3px solid var(--shadow);padding-left:5px}
+.pick.relicpick{flex:1 1 200px} .pick.relicpick b{font-size:18px} .pick.relicpick.louche{border-color:var(--shadow);box-shadow:4px 5px 0 var(--shadow)} .pick:disabled{opacity:.4;cursor:not-allowed}
+.card .om{display:block;color:var(--shadow);margin-top:3px} .card.omb{border-color:var(--shadow);box-shadow:3px 4px 0 var(--shadow)}
