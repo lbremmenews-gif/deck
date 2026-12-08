@@ -33,10 +33,14 @@ namespace Deck.Rules.Arcana
 
         /// Un seul pas pour un seul héros (table remplie par des robots, un siège à la fois) : joue sa meilleure carte.
         /// Faux s'il n'a plus rien d'utile à jouer : à l'appelant de terminer son tour.
+        public const int MaxBotPlays = 40;
+
         public static bool PlayOne(ArcanaCombat k, int heroId, BotStyle st, Rng rng)
         {
             HeroUnit h = k.Heroes.FirstOrDefault(x => x.Id == heroId);
             if (h == null || k.Over || !h.Alive || h.Ended) return false;
+            // Garde-fou : un robot ne joue pas plus de MaxBotPlays cartes par tour (des cartes à 0 qui piochent peuvent tourner en rond).
+            if (h.CardsPlayed >= MaxBotPlays) return false;
             if (FioleBot.UseOne(k, h, st, rng)) return true;
             return PlayBest(k, h, st, rng, null);
         }

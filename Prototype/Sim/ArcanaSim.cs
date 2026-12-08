@@ -89,6 +89,7 @@ namespace Deck.Sim
             // puis la Porte. La force des anges suit le nombre de pas (run.Steps). Une ligne par longueur avec « carte pas N ».
             if (mode == "carte")
             {
+                AppDomain.CurrentDomain.ProcessExit += (o, e2) => Probe.Dump(cat);
                 MapMode = true;
                 if (args.Length > 2 && args[2] == "pas")
                     foreach (int len in new[] { 7, 9, 11, 13, 16 }) { MapLength = len; Console.Write(len + " pas : "); Campaigns(cat, n, 4, -1, true, true, true); }
@@ -123,6 +124,9 @@ namespace Deck.Sim
         private static void Env(ArcanaCatalog cat)
         {
             string v;
+            // PACKSET=style=carte,carte,carte;style=... : essayer d'autres cartes dans un paquet de style (sonde du fil de recherche).
+            if ((v = Environment.GetEnvironmentVariable("PACKSET")) != null)
+                foreach (string part in v.Split(';')) { string[] kv = part.Split('='); var st = cat.Styles[kv[0]]; st.Pack.Clear(); st.Pack.AddRange(kv[1].Split(',')); }
             if ((v = Environment.GetEnvironmentVariable("HP")) != null) cat.Balance.FoeHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("DMG")) != null) cat.Balance.FoeDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("GA")) != null) cat.Balance.ArcaneDamagePerMark = int.Parse(v);
@@ -136,6 +140,8 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("PSIZE")) != null) cat.Balance.PackSize = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("PLONG")) != null) cat.Balance.PackSizeLong = v.Split(',').Select(int.Parse).ToArray();
             if ((v = Environment.GetEnvironmentVariable("PREM")) != null) cat.Balance.PackRemove = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("FIRST")) != null) { int[] a = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.FirstFightHp = a[0]; cat.Balance.FirstFightDamage = a[1]; }
+            if ((v = Environment.GetEnvironmentVariable("AVEU")) != null) cat.Balance.AveuDecay = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("PREMMAP")) != null) cat.Balance.PackRemoveMap = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FSHP")) != null) cat.Balance.FinalShortHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FSDMG")) != null) cat.Balance.FinalShortDamagePercent = int.Parse(v);
@@ -297,7 +303,7 @@ namespace Deck.Sim
                     else if (run.Possessed >= 0 && k.Won) { objTried++; if (run.ObjectiveMet(k)) objDone++; }
                     if (!stats.TryGetValue(step, out Stat st)) stats[step] = st = new Stat();
                     st.Fights++; st.Rounds += k.Round; st.Arcanes += k.GrandArcanes;
-                    st.Cards += k.Log.Count(e => e.Kind == AEvent.CardPlayed); st.HeroTurns += k.Log.Count(e => e.Kind == AEvent.TurnEnded);
+                    Probe.OnCombat(k); st.Cards += k.Log.Count(e => e.Kind == AEvent.CardPlayed); st.HeroTurns += k.Log.Count(e => e.Kind == AEvent.TurnEnded);
                     st.Damage += k.Log.Where(e => e.Kind == AEvent.Damaged && k.Foes.Any(f => f.Id == e.Target)).Sum(e => e.Amount);
                     st.Jails += k.Log.Count(e => e.Vfx == "enferme"); st.Freed += k.Log.Count(e => e.Vfx == "libere"); st.Dropped += k.Log.Count(e => e.Vfx == "relache"); st.Cancels += k.Log.Count(e => e.Vfx == "doigt_secoue");
                     if (k.Won)
@@ -365,7 +371,7 @@ namespace Deck.Sim
                     }
                     else alive = false;
                 }
-                if (alive) { campaignsWon++; deckSize += run.Party.Sum(p => p.Deck.Count) / players; }
+                Probe.OnRun(run, alive, run.Possessed); if (alive) { campaignsWon++; deckSize += run.Party.Sum(p => p.Deck.Count) / players; }
                 deckAll += run.Party.Sum(p => p.Deck.Count); basicAll += run.Party.Sum(p => p.Deck.Count(c => c.Def.Rarity == Rarity.Depart));
                 for (int i = 0; i < players; i++) { string st = run.StyleOf(i); if (st != null) styleAll += run.Party[i].Deck.Count(c => c.Def.Archetype == st); }
                 relics += run.Party.Sum(p => p.Relics.Count);
@@ -569,7 +575,7 @@ namespace Deck.Sim
                 + ",\"fez\":{\"tableEnergy\":" + b.FezTableEnergy + ",\"tableDraw\":" + b.FezTableDraw + ",\"tableHeal\":" + b.FezTableHeal + ",\"bossCard\":" + Q(b.FezBossCard) + ",\"bossCards\":" + b.FezBossCards + ",\"bossEnergy\":" + b.FezBossEnergy + ",\"bossHp\":" + b.FezBossHpPercent + "}"
                 + ",\"slow\":" + b.ObjectiveSlowRounds + ",\"slowBoss\":" + b.ObjectiveSlowRoundsBoss + ",\"bleed\":" + b.ObjectiveBleedPercent + "},");
             sb.Append("\"bag\":{\"choices\":" + b.BagChoices + ",\"remove\":" + b.BagRemove + ",\"upgrades\":" + b.BagUpgrades + ",\"styleOffers\":" + b.StyleOffers + ",\"swap\":" + J(b.RewardSwap)
-                + ",\"abductionPercent\":" + b.AbductionPercent + ",\"ovniCards\":" + b.OvniCards + ",\"finalShortHp\":" + b.FinalShortHpPercent + ",\"finalShortDmg\":" + b.FinalShortDamagePercent + ",\"packSize\":" + b.PackSize + ",\"packRemove\":" + b.PackRemove + ",\"rewardOffers\":" + b.RewardOffers + ",\"louchePercent\":" + b.LoucheOfferPercent + ",\"masteryFirst\":" + b.MasteryFirst + ",\"masterySecond\":" + b.MasterySecond + ",\"silenceMarks\":" + b.SilenceMarks + "},");
+                + ",\"firstFightHp\":" + b.FirstFightHp + ",\"firstFightDamage\":" + b.FirstFightDamage + ",\"aveuDecay\":" + b.AveuDecay + ",\"abductionPercent\":" + b.AbductionPercent + ",\"ovniCards\":" + b.OvniCards + ",\"finalShortHp\":" + b.FinalShortHpPercent + ",\"finalShortDmg\":" + b.FinalShortDamagePercent + ",\"packSize\":" + b.PackSize + ",\"packRemove\":" + b.PackRemove + ",\"rewardOffers\":" + b.RewardOffers + ",\"louchePercent\":" + b.LoucheOfferPercent + ",\"masteryFirst\":" + b.MasteryFirst + ",\"masterySecond\":" + b.MasterySecond + ",\"silenceMarks\":" + b.SilenceMarks + "},");
             sb.Append("\"styles\":{" + string.Join(",", cat.Styles.Values.Select(x =>
                 Q(x.Id) + ":{\"id\":" + Q(x.Id) + ",\"cls\":" + Q(x.ClassId) + ",\"name\":" + Q(x.Name) + ",\"text\":" + Q(x.Text) + ",\"pack\":[" + string.Join(",", x.Pack.Select(Q)) + "]}")) + "},");
             sb.Append("\"bossCards\":{" + string.Join(",", cat.BossCards.Values.Select(c =>

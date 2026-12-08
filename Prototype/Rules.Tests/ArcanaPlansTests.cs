@@ -331,7 +331,7 @@ namespace Deck.Rules.Tests
             FoeUnit f = First(k);
             int hp = f.Hp;
             k.Play(0, Find(k, 0, "babiole"), f.Id);
-            Assert.Equal(hp - 8, f.Hp);
+            Assert.Equal(hp - 10, f.Hp);
         }
 
         [Fact]
@@ -422,12 +422,12 @@ namespace Deck.Rules.Tests
             k.Play(0, Give(k, 0, "sang_chaud"));
             int hp = h.Hp;
             k.Play(0, Give(k, 0, "saignee"));
-            Assert.Equal(hp - 3, h.Hp);
+            Assert.Equal(hp - 2, h.Hp);
             Assert.Equal(1, h.Force);
             FoeUnit f = First(k);
             int fhp = f.Hp;
             k.Play(0, Give(k, 0, "ventouse"), f.Id);
-            Assert.Equal(fhp - 7, f.Hp);
+            Assert.Equal(fhp - 9, f.Hp);
             Assert.Equal(hp, h.Hp);
             h.Hp = h.MaxHp - 20;
             fhp = f.Hp;

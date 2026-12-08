@@ -795,7 +795,7 @@ function startCombat() {
   if (st.final) return startFinal(c);
   G.seat = G.me; G.tseat = G.traitor; G.boss = false;
   G.party.forEach((p, i) => c.addHero({ cls: p.cls, hp: p.hp, max: p.max, deck: p.deck, robot: p.robot, possessed: i === G.traitor, voiceDelta: i === G.traitor ? G.run.voiceDelta : 0, relics: p.relics, fioles: p.fioles }));
-  Run.prepare(G.run, c, DATA.encounters[st.enc], G.rng); c.ease = st.ease || 0; if (G.run.wager) { c.wagerHp = B.wagerHp; c.wagerDmg = B.wagerDamage; G.run.wager = false; }
+  Run.prepare(G.run, c, DATA.encounters[st.enc], G.rng); c.ease = st.ease || 0; if (!G.run.fights && !DATA.encounters[st.enc].boss) { c.ease = Math.max(c.ease, 100 - DATA.bag.firstFightHp); c.easeDmg = DATA.bag.firstFightDamage; logLine('Premier combat : les anges sont encore engourdis.', 'ga'); } G.run.fights = (G.run.fights || 0) + 1; if (G.run.wager) { c.wagerHp = B.wagerHp; c.wagerDmg = B.wagerDamage; G.run.wager = false; }
   if (G.iAmPossessed) logLine('Ton objectif secret : ' + G.run.objective.name + '. ' + G.run.objective.text, 'sh');
   c.start(st.enc); build(); roundStart();
 }

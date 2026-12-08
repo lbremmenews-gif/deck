@@ -109,7 +109,7 @@ class Combat {
       this.planFinger(f);
     }
   }
-  foeHit(f, amount) { const n = Math.max(1, Math.min(4, this.heroes.length)); let v = Math.floor(Math.floor(Math.floor(amount * B.damageByPlayers[n] / 100) * B.foeDamage / 100) * this.encDmg / 100) + f.force - f.sap + this.traitHitBonus(f); if (this.wagerDmg > 0) v = Math.floor(v * (100 + this.wagerDmg) / 100); if (f.weak > 0) v = Math.floor(v * (100 - B.weakPercent) / 100); return Math.max(0, v); }
+  foeHit(f, amount) { const n = Math.max(1, Math.min(4, this.heroes.length)); let v = Math.floor(Math.floor(Math.floor(Math.floor(amount * B.damageByPlayers[n] / 100) * B.foeDamage / 100) * this.encDmg / 100) * (this.easeDmg || 100) / 100) + f.force - f.sap + this.traitHitBonus(f); if (this.wagerDmg > 0) v = Math.floor(v * (100 + this.wagerDmg) / 100); if (f.weak > 0) v = Math.floor(v * (100 - B.weakPercent) / 100); return Math.max(0, v); }
   intentDamage(f) { return f.intent && (f.intent.op === 'Attack' || f.intent.op === 'AttackAll') ? this.foeHit(f, f.intent.n) : 0; }
   intentText(f) {
     const m = f.intent, hits = m.hits > 1 ? ' ×' + m.hits : '', t = f.intentTarget >= 0 ? this.heroes[f.intentTarget].name : '?';
@@ -140,7 +140,7 @@ class Combat {
     for (const f of this.aliveF()) { const g = f.marks[3]; if (g > 0 && g >= f.hp) { f.hp = 0; this.emit('Seized', { target: f.id, amount: g, vfx: 'saisie', text: f.name + ' est saisi : son Gage dépasse ses PV.' }); this.onFoeDeath(f); } }
     if (this.checkEnd()) return;
     this.foesActing = true; this.monsterTurn(); this.foesActing = false; if (this.checkEnd()) return;
-    for (const f of this.aliveF()) { if (f.marks[0] > 0) f.marks[0]--; if (f.weak > 0) f.weak--; }
+    for (const f of this.aliveF()) { if (f.marks[0] > 0) f.marks[0]--; if (f.marks[2] > 0) f.marks[2] = Math.max(0, f.marks[2] - (DATA.bag.aveuDecay || 0)); if (f.weak > 0) f.weak--; }
     this.beginRound();
   }
   // ----- cartes -----
@@ -149,7 +149,7 @@ class Combat {
   baseCost(h, c) { const d = c.def; if (d.costX) return h.energy; if (c.free || (d.id === 'epee' && this.power(h, 'SwordFree'))) return 0; let cost = d.cost; if (c.up && d.upCost) cost--; if (d.costRule === 'PerAllyAttacker') cost -= this.heroes.filter(x => x !== h && x.attacked).length; else if (d.costRule === 'PerExhaustAnyone') cost -= this.exAny; else if (d.costRule === 'PerKept') cost -= c.kept; return Math.max(0, cost); }
   value(c, fx) { let a = fx.n; if (c.up && !c.def.upCost && !fx.noUp && a > 0 && UPG[fx.op]) a += Math.max(1, Math.floor((a * B.upgradePercent + 50) / 100)); if (fx.op === 'Damage' || fx.op === 'Drain') a += c.bonus + (c.perm || 0); return a; }
   describe(c) { let s = c.def.text || ''; c.def.fx.forEach((fx, i) => { s = s.replace('{' + i + '}', this.value(c, fx)); }); if (c.def.kind === 'Pouvoir') s = s.replace('{p}', c.def.passiveValue + (c.up && !c.def.upCost ? Math.max(1, Math.floor(c.def.passiveValue / 2)) : 0)); return s; }
-  canPlay(id, i, tid = -1) { const h = this.heroes[id]; if (this.over || this.announcing || !h || h.hp <= 0 || h.ended || i < 0 || i >= h.hand.length) return false; const c = h.hand[i]; if (c.def.unplayable || h.jailed > 0 || this.costOf(h, c) > h.energy || (c.def.needsEmptyDraw && h.draw.length > 0)) return false; const cap = this.cardCap(); if (cap && this.cardsRound >= cap) return false; const rev = c.def.fx.some(e => e.op === 'Revive'); const t = this.find(tid); switch (c.def.aim) { case 'Enemy': return !!t && !t.hero && t.hp > 0; case 'Ally': return !!t && t.hero && (t.hp > 0 || rev) && !(t.sealed && t !== h); case 'Other': return !!t && t.hero && t !== h && (t.hp > 0 || rev) && !t.sealed; default: return true; } }
+  canPlay(id, i, tid = -1) { const h = this.heroes[id]; if (this.over || this.announcing || !h || h.hp <= 0 || h.ended || i < 0 || i >= h.hand.length) return false; const c = h.hand[i]; if (c.def.unplayable || h.jailed > 0 || this.costOf(h, c) > h.energy || (c.def.needsEmptyDraw && h.draw.length > 0)) return false; if (c.def.fx.some(e => e.op === 'GiveCard') && !h.hand.some(o => o !== c && o.def.kind !== 'Malediction' && !o.ephemeral && o.def.id !== 'epee') && !(h.possessed && h.hand.some(o => o !== c && o.def.kind === 'Malediction'))) return false; const cap = this.cardCap(); if (cap && this.cardsRound >= cap) return false; const rev = c.def.fx.some(e => e.op === 'Revive'); const t = this.find(tid); switch (c.def.aim) { case 'Enemy': return !!t && !t.hero && t.hp > 0; case 'Ally': return !!t && t.hero && (t.hp > 0 || rev) && !(t.sealed && t !== h); case 'Other': return !!t && t.hero && t !== h && (t.hp > 0 || rev) && !t.sealed; default: return true; } }
   play(id, i, tid = -1, pick = -1) { if (!this.canPlay(id, i, tid)) return false; const h = this.heroes[id], c = h.hand[i], picked = pick >= 0 && pick < h.hand.length && pick !== i ? h.hand[pick] : null; const x = c.def.costX ? h.energy + (c.up ? 1 : 0) : 0; const cost = this.costOf(h, c); if (this.masteryApplies(h, c)) h.masteryUsed = true; h.energy -= cost; h.hand.splice(i, 1); if (c.def.louche) this.louche.push(h.id); this.zeroPlay = cost === 0 && !c.def.costX; this.resolve(h, c, tid, picked, x); this.zeroPlay = false; if (!this.over && h.hp <= 0 && this.heroes.every(o => o.ended || o.hp <= 0)) this.endHeroPhase(); return true; }
   resolve(h, c, tid, picked, x) {
     const d = c.def; let tf = d.aim === 'Enemy' ? this.find(tid) : null; const th = d.aim === 'Ally' || d.aim === 'Other' ? this.find(tid) : null;
@@ -414,7 +414,7 @@ class Combat {
     if (f.weak > 0) put('affaibli', 'Affaibli', f.weak, true, 'Ses coups font ' + B.weakPercent + ' % de dégâts en moins, encore ' + f.weak + ' tour' + pl(f.weak) + '.');
     if (cut > 0) put('entaille', 'Entaille', cut, true, 'Chaque coup qu\'il reçoit fait +' + cut + ' dégât' + pl(cut) + '. Baisse de 1 par tour.');
     if (burn > 0) put('brulure', 'Brûlure', burn, true, 'À la fin du tour, il perd ' + burn + ' PV, puis la Brûlure baisse de 1.');
-    if (vow > 0) put('aveu', 'Aveu', vow, true, 'La première carte que chaque héros joue sur lui à chaque tour donne ' + vow + ' Armure à ce héros.');
+    if (vow > 0) put('aveu', 'Aveu', vow, true, 'La première carte que chaque héros joue sur lui à chaque tour donne ' + vow + ' Armure à ce héros. Baisse de ' + (DATA.bag.aveuDecay || 0) + ' par tour.');
     if (pawn > 0) put('gage', 'Gage', pawn, true, 'À la fin du tour, s\'il lui reste ' + pawn + ' PV ou moins, il tombe.');
     if (f.exposedBy >= 0 && this.heroes[f.exposedBy]) put('expose', 'Tenu', 0, true, 'Ce tour, il subit le double des dégâts des autres joueurs que ' + this.heroes[f.exposedBy].name + '.');
     if (f.relayBy >= 0 && this.heroes[f.relayBy]) put('relais', 'Relais', 0, true, 'La prochaine Attaque d\'un autre joueur que ' + this.heroes[f.relayBy].name + ' sur lui est jouée deux fois.');
