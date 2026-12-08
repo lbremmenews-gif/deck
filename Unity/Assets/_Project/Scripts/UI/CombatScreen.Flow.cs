@@ -39,8 +39,13 @@ namespace Deck.UI
             Emit(PlayerIntent.Flow(_v.playerId, kind, a, b, c));
         }
 
+        /// <summary>Tests : appels du bouton de fin du tour, son état et son texte.</summary>
+        public int DebugEndTurnCalls;
+        public bool DebugEndInteractable => _endBtn != null && _endBtn.interactable;
+        public string DebugEndText => _endT != null ? _endT.text : "";
         private void OnEndTurn()
         {
+            DebugEndTurnCalls++;
             if (IAmBoss) { CancelAim(); PlayFlow(FK.BossCommit); return; }
             Send(IntentKind.EndTurn);
         }

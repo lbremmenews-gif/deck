@@ -86,6 +86,44 @@ namespace Deck.UI
         }
 
         private string _pickName = "";
+        private bool _wordShot;
+
+        private static string DeckSig(System.Collections.Generic.List<Deck.Rules.Flow.CardV> deck) =>
+            string.Join(", ", deck.GroupBy(c => c.name).OrderBy(g => g.Key).Select(g => g.Key + (g.Count() > 1 ? " ×" + g.Count() : "")));
+
+        /// <summary>Après la victoire : les paquets s'affichent, on clique PRENDRE sur le premier, le deck doit avoir ses cartes et des cartes de base en moins.</summary>
+        private IEnumerator Rewards(int me)
+        {
+            var v = View(me);
+            Log("après le combat : phase " + v.phase + ", fini " + v.over);
+            float t0 = Time.unscaledTime;
+            while (Time.unscaledTime - t0 < 20f && (View(me).flow?.reward == null || View(me).flow.reward.packs.Count == 0 || Screen.DebugTargetStage("reward:0").x < -900f))
+            {
+                Settle(); Screen.DebugCloseMemory();
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            var f = View(me).flow;
+            if (f?.reward == null || f.reward.packs.Count == 0) { Log("ÉCHEC : pas de paquets après le combat (phase " + View(me).phase + ")"); yield break; }
+            yield return new WaitForSecondsRealtime(1.5f);
+            Screen.DebugSkipEndIntro();
+            yield return new WaitForSecondsRealtime(1f);
+            yield return Move(new Vector2(960f, 200f));
+            yield return Shot("../lisibilite/unity_vrai_paquets.png");
+            var pack = f.reward.packs[0];
+            var deck0 = f.deck.Select(c => c.name).ToList();
+            Log("paquets à l'écran : " + Screen.DebugPacks + " (" + string.Join(" | ", f.reward.packs.Select(p => p.name + " : " + string.Join(", ", p.cards.Select(c => c.name)) + (p.remove > 0 ? " ; sort " + p.remove + " de base" : ""))) + ") ; ligne « " + Screen.DebugPackLine + " », maîtrise « " + Screen.DebugMasteryLine + " »");
+            Log("deck avant (" + deck0.Count + ") : " + DeckSig(f.deck));
+            Vector2 take = Screen.DebugTargetStage("reward:0");
+            yield return Click(take);
+            yield return new WaitForSecondsRealtime(1.2f);
+            var f2 = View(me).flow;
+            var deck1 = f2.deck.Select(c => c.name).ToList();
+            var added = deck1.ToList(); foreach (var n in deck0) added.Remove(n);
+            var gone = deck0.ToList(); foreach (var n in deck1) gone.Remove(n);
+            bool hasAll = pack.cards.All(c => added.Contains(c.name));
+            Log("PRENDRE « " + pack.name + " » au clic : pris « " + f2.reward.took + " » ; deck après (" + deck1.Count + ") : entrées " + string.Join(", ", added) + " ; sorties " + string.Join(", ", gone) + " ; toutes les cartes du paquet sont dans le deck " + hasAll + " ; cartes de base sorties " + gone.Count + " (attendu " + pack.remove + ")");
+            yield return Shot("../lisibilite/unity_vrai_paquet_pris.png");
+        }
 
         /// <summary>Clique une carte de ma main comme un joueur : on attend qu'elle soit posée, on clique sa partie visible.</summary>
         private IEnumerator ClickCard(int slot)
@@ -146,7 +184,7 @@ namespace Deck.UI
             StartCoroutine(WatchRounds(me));
             yield return new WaitForSecondsRealtime(1f);
             Settle();
-            for (int r = 1; r <= 3 && InCombat(me); r++)
+            for (int r = 1; r <= 16 && InCombat(me); r++)
             {
                 int round0 = View(me).round;
                 Screen.DebugAllyActs = 0; Screen.DebugAngelActs = 0;
@@ -158,7 +196,13 @@ namespace Deck.UI
                     yield return new WaitForSecondsRealtime(0.25f);
                     if (Screen.DebugAimingCard) yield return Click(Screen.DebugUnitPos(t1));
                 }
-                for (int k = 1; k <= 3; k++) { yield return new WaitForSecondsRealtime(0.6f); yield return Shot("unity_regard_m" + r + "_allies_" + k + ".png"); }
+                if (!_wordShot && Screen.DebugStateWordAt > Screen.DebugNow - 1.2f)
+                {
+                    _wordShot = true;
+                    Log("manche " + r + " : mot d'état écrit sur la cible : « " + Screen.DebugLastStateWord + " »");
+                    yield return Shot("../lisibilite/unity_vrai_mot.png");
+                }
+                for (int k = 1; k <= 3; k++) { yield return new WaitForSecondsRealtime(0.6f); if (r <= 3) yield return Shot("unity_regard_m" + r + "_allies_" + k + ".png"); }
                 // 2. Une carte cliquée pendant que les robots jouent : part-elle tout de suite ?
                 if (InCombat(me) && !View(me).endedTurn && PickCard(me, out int s2, out int t2))
                 {
@@ -189,7 +233,7 @@ namespace Deck.UI
                     {
                         frames++;
                         if (!Screen.DebugAimingCard) lost++;
-                        if (!shot && Time.unscaledTime - h0 > 1.5f) { shot = true; yield return Shot("unity_regard_m" + r + "_visee.png"); }
+                        if (!shot && Time.unscaledTime - h0 > 1.5f) { shot = true; if (r <= 3) yield return Shot("unity_regard_m" + r + "_visee.png"); }
                         yield return null;
                     }
                     bool still = Screen.DebugAimingCard;
@@ -204,10 +248,18 @@ namespace Deck.UI
                 if (InCombat(me) && View(me).round != round0) Log("manche " + r + " : mon tour s'est fini tout seul (plus d'énergie), la manche est déjà passée");
                 else if (InCombat(me) && !View(me).endedTurn)
                 {
-                    Log("manche " + r + " : sous le bouton de fin du tour : " + HitsAt(new Vector2(1715f, 885f)));
-                    yield return Click(new Vector2(1715f, 885f));
+                    Vector2 eb = new Vector2(1715f, 885f);
+                    int calls0 = Screen.DebugEndTurnCalls;
+                    SendMouse(eb, false); yield return Frames(3);
+                    string before = "sous la souris : " + HitsAt(eb) + " ; actif " + Screen.DebugEndInteractable + " « " + Screen.DebugEndText + " », visée " + Screen.DebugAimingCard + ", survol " + Screen.DebugHoverSlot;
+                    int renders0 = CombatScreen.DebugRenders;
+                    SendMouse(eb, true); yield return Frames(3);
+                    string during = HitsAt(eb) + " ; actif " + Screen.DebugEndInteractable;
+                    int rendersDuring = CombatScreen.DebugRenders - renders0;
+                    SendMouse(eb, false); yield return Frames(4);
                     yield return new WaitForSecondsRealtime(0.3f);
-                    if (!View(me).endedTurn) { Log("manche " + r + " : le bouton de fin du tour n'a pas répondu, fin par intention"); _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn)); }
+                    Log("manche " + r + " : fin du tour au clic — avant : " + before + " ; pendant l'appui : " + during + ", " + rendersDuring + " affichages entre l'appui et le relâchement ; OnEndTurn appelé " + (Screen.DebugEndTurnCalls - calls0) + " fois ; réponse : " + LocalGameController.DebugLastIntent + " ; tour fini " + View(me).endedTurn);
+                    if (!View(me).endedTurn && View(me).round == round0) { Log("manche " + r + " : le bouton de fin du tour n'a pas répondu, fin par intention"); _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn)); }
                 }
                 float e0 = Time.unscaledTime;
                 int stepsAtEnd = LocalGameController.DebugPacedSteps;
@@ -216,7 +268,7 @@ namespace Deck.UI
                 float nextShot = e0 + 0.7f;
                 while (InCombat(me) && View(me).round == round0 && Time.unscaledTime - e0 < 40f)
                 {
-                    if (Time.unscaledTime >= nextShot && k2 < 6) { k2++; nextShot += 0.9f; yield return Shot("unity_regard_m" + r + "_fin_" + k2 + ".png"); }
+                    if (Time.unscaledTime >= nextShot && k2 < 6) { k2++; nextShot += 0.9f; if (r <= 3) yield return Shot("unity_regard_m" + r + "_fin_" + k2 + ".png"); }
                     yield return null;
                 }
                 float robotsTurn = LocalGameController.DebugLastPacedAt - e0;
@@ -227,15 +279,18 @@ namespace Deck.UI
                 bool angelShot = false;
                 while (Time.unscaledTime - w0 < 5f)
                 {
-                    if (!angelShot && Screen.DebugAngelActs > angels0) { angelShot = true; yield return new WaitForSecondsRealtime(0.6f); yield return Shot("unity_regard_m" + r + "_anges.png"); }
+                    if (!angelShot && Screen.DebugAngelActs > angels0) { angelShot = true; yield return new WaitForSecondsRealtime(0.6f); if (r <= 3) yield return Shot("unity_regard_m" + r + "_anges.png"); }
                     yield return null;
                 }
-                if (!angelShot) yield return Shot("unity_regard_m" + r + "_anges.png");
+                if (!angelShot) if (r <= 3) yield return Shot("unity_regard_m" + r + "_anges.png");
                 Log("manche " + r + " : " + Screen.DebugAllyActs + " actions d'alliés montrées, " + Screen.DebugAngelActs + " suites de coups d'anges montrées, " + LocalGameController.DebugPacedSteps + " gestes de robots ("
                     + (LocalGameController.DebugPacedSteps - stepsAtEnd) + " après ma fin du tour) ; tour des robots après le mien " + robotsTurn.ToString("0.0") + " s, manche finie " + roundEnd.ToString("0.0") + " s après ma fin du tour");
+                Log("manche " + r + " : pastilles d'état à l'écran " + Screen.DebugStatePills + " (" + Screen.DebugStateLine + "), mots d'état écrits " + Screen.DebugStateWords + (Screen.DebugLastStateWord.Length > 0 ? ", dernier « " + Screen.DebugLastStateWord + " »" : ""));
+                if (r <= 4 && InCombat(me)) yield return Shot("../lisibilite/unity_vrai_m" + r + ".png");
                 Settle();
                 yield return new WaitForSecondsRealtime(0.5f);
             }
+            yield return Rewards(me);
             Log("FIN");
             yield return new WaitForSecondsRealtime(1f);
             Application.Quit();

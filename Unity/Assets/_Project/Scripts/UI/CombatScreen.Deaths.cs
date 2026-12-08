@@ -78,7 +78,7 @@ namespace Deck.UI
             var alive = new Dictionary<int, UnitView>();
             foreach (UnitView u in v.monsters) alive[u.id] = u;
             var dying = new Dictionary<int, UnitW>();
-            foreach (UnitW d in _dying) if (d.monster && d.root != null && DeathSheet(d.death) != null && (d.dyingPending || Now - d.dyingStart < DeathFrames / DeathFps)) dying[d.id] = d;
+            foreach (UnitW d in _dying) if (d.monster && d.root != null && DeathSheet(d.death) != null && (d.dyingPending ? Now - d.dyingStart < 4f : Now - d.dyingStart < DeathFrames / DeathFps)) dying[d.id] = d; // une chute jamais lancée (lot non rejoué) ne garde pas sa place plus de 4 s
             foreach (UnitW d in _unitsById.Values) if (d.monster && !alive.ContainsKey(d.id) && DeathSheet(d.death) != null) dying[d.id] = d;
             var list = new List<object>();
             var order = new List<int>();
@@ -153,7 +153,7 @@ namespace Deck.UI
         private int TickDeath(UnitW uw, float now, float st, float dt)
         {
             if (DeathSheet(uw.death) == null) return -1;
-            if (uw.dyingPending) { TickUnit(uw, now, st, dt); return 0; }
+            if (uw.dyingPending) { if (now - uw.dyingStart > 4f) return 1; TickUnit(uw, now, st, dt); return 0; } // jamais lancée (lot non rejoué) : on la retire
             float t = now - uw.dyingStart;
             if (t >= DeathFrames / DeathFps) return 1;
             if (t < 1f / DeathFps) { TickUnit(uw, now, st, dt); return 0; }

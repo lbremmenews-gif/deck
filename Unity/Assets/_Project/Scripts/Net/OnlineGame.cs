@@ -123,7 +123,7 @@ namespace Deck.Net
             _title.TableName += n => _table?.RequestName(n);
             _title.TableLeave += () => { _title.EndTable(); _ = Leave("", false); };
             if (_autoRole == null && (Deck.UI.SoloTest.DirFromArgs() != null || Deck.UI.ClickTest.DirFromArgs() != null)) { GameLaunch.Solo(false, Deck.UI.SoloTest.SoloClass); SceneManager.LoadScene(localTestScene); }
-            if (_autoRole == null && Deck.UI.WatchTest.DirFromArgs() != null) { GameLaunch.Solo(true, "rat"); SceneManager.LoadScene(localTestScene); } // comme le bouton « Seul » de l'accueil
+            if (_autoRole == null && Deck.UI.WatchTest.DirFromArgs() != null) { GameLaunch.Solo(Deck.UI.PlayShots.FullFromArgs(), "rat"); SceneManager.LoadScene(localTestScene); } // comme le bouton « Seul » de l'accueil (-deck-short : partie courte)
             _title.CreateTable += () => { _title.SetVisible(false); _ = CreateGame(); };
             _title.JoinTable += () => { _title.SetVisible(false); SetScreen(Screen.Home, "", false); };
             string shots = TitleMenu.ShotsDirFromArgs();

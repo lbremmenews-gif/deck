@@ -199,7 +199,7 @@ namespace Deck.UI
                     if (grown == null) grown = new HashSet<string>();
                     grown.Add(s.id);
                     int diff = had ? s.amount - old : s.amount;
-                    StateWord(uw, (diff > 0 ? "+" + diff + " " : "") + StateLabel(s), s.bad, StatePicto(s.id), rank++);
+                    if (rank < 3) StateWord(uw, (diff > 0 ? "+" + diff + " " : "") + StateLabel(s), s.bad, StatePicto(s.id), rank++); // trois mots au plus par carte : les autres états sautent seulement dans leur pastille
                 }
             }
             _stateSeen[uw.id] = now;
@@ -216,7 +216,7 @@ namespace Deck.UI
             {
                 if (!_unitsById.TryGetValue(uid, out UnitW uw) || uw.root == null) return;
                 RectTransform rt = UiKit.Rect("Mot d'état " + word, _fx);
-                float wPx = Mathf.Clamp(70f + word.Length * 17f, 150f, 330f);
+                float wPx = Mathf.Min(Mathf.Clamp(70f + word.Length * 17f, 150f, 330f), uw.w + 12f); // jamais plus large que la carte : il ne passe pas sur la voisine
                 Vector2 c = uw.center + new Vector2(0f, uw.h * 0.5f - 46f - rank * 48f);
                 Place(rt, c.x, c.y, wPx, 42f);
                 Image paper = Img(rt, "__aucun", "Papier"); paper.sprite = null; paper.color = UiKit.Cream; paper.raycastTarget = false;
@@ -280,20 +280,29 @@ namespace Deck.UI
         private void HeroStates(F.FlowView f)
         {
             if (f == null || f.combat == null) return;
+            // Les étiquettes d'un familier (« Morsure 3 · Brûlure 1 ») débordent sous la carte voisine : toutes les rangées d'états
+            // des héros partent donc de la même hauteur, sous la plus basse de ces étiquettes (les héros ont un sol commun).
+            float rowY = 0f;
             foreach (F.HeroV h in f.combat.heroes)
             {
-                if (!_unitsById.TryGetValue(h.id, out UnitW uw) || uw.root == null || uw.status == null) continue;
-                float barY = uw.h * 0.5f + 26f;
-                float top = barY + 16f;
+                if (!_unitsById.TryGetValue(h.id, out UnitW uw) || uw.root == null) continue;
+                float t = uw.center.y + uw.h * 0.5f + 42f;
                 if (h.hasFamiliar && h.familiar != null && !string.IsNullOrEmpty(h.familiar.id))
                 {
                     // les étiquettes du familier (sa barre de vie et sa morsure) descendent jusque-là : voir FamiliarLabels et TickFamiliar
                     float famSize = uw.h * 0.4f / 0.86f * (uw.mine ? 1f : 0.8f);
-                    top = uw.h * 0.5f + famSize * 0.117f + 64f;
+                    t = uw.center.y + uw.h * 0.5f + famSize * 0.117f + 64f;
                 }
+                rowY = Mathf.Max(rowY, t);
+            }
+            foreach (F.HeroV h in f.combat.heroes)
+            {
+                if (!_unitsById.TryGetValue(h.id, out UnitW uw) || uw.root == null || uw.status == null) continue;
+                float barY = uw.h * 0.5f + 26f;
+                float top = rowY - uw.center.y;
                 float slot = StateSlot(uw);
-                // sous le héros le plus à gauche : l'orbe d'énergie (son haut à y 864) ; ailleurs, la main (vers y 925)
-                float floor = uw.center.x - slot * 0.5f < 230f ? 860f : 915f;
+                // sous le héros le plus à gauche : l'orbe d'énergie (ses pointes commencent vers y 835) ; ailleurs, la main (vers y 925)
+                float floor = uw.center.x - slot * 0.5f < 230f ? 828f : 915f;
                 if (!h.alive)
                 {
                     // à terre : le crâne posé par UpdateUnit reste seul, à sa place d'origine sous la barre
