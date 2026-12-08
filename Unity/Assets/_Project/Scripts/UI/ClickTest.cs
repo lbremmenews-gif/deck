@@ -155,6 +155,7 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.4f);
                 Check(Screen.DebugHovering, "survol d'une carte de la main");
                 yield return Shot("../interface-v2/unity_clic_survol.png");
+                yield return Shot("../coups/unity_bulles.png");
                 yield return Move(new Vector2(1100f, 400f));
 
                 // 2 bis. Une attaque : la carte du héros joue son action sur place, sans gros plan.
@@ -182,7 +183,7 @@ namespace Deck.UI
                     float t1 = Time.realtimeSinceStartup;
                     while (!Screen.DebugHeroRecoil && Time.realtimeSinceStartup - t1 < 0.9f) yield return null;
                     if (round % 5 == 0) Debug.Log("[CLIC] (tour " + round + " : " + View(me).phase + ", fin de tour " + View(me).endedTurn + ", PV " + string.Join("/", View(me).heroes.Select(u => u.hp)) + ")");
-                    if (Screen.DebugHeroRecoil) { hitSeen = true; yield return Shot("../interface-v2/unity_combat_touche.png"); }
+                    if (Screen.DebugHeroRecoil) { hitSeen = true; yield return Shot("../coups/unity_coup_impact.png"); yield return new WaitForSecondsRealtime(0.22f); yield return Shot("../coups/unity_heros_touche.png"); yield return Shot("../interface-v2/unity_combat_touche.png"); }
                 }
                 Check(hitSeen, "un héros touché recule et tremble");
                 Check(Screen.DebugMaxUnitScale <= 1.081f, "aucune carte de la scène ne dépasse 1,08 (max " + Screen.DebugMaxUnitScale.ToString("0.000") + ")");
