@@ -17,6 +17,7 @@ namespace Deck.Rules.Arcana
             CrapaudCards(c); RatCards(c); HibouCards(c); SerpentCards(c); NeutralCards(c);
             Classes(c); Mentions(c); Bestiary(c); Scenes(c);
             ArcanaRelics.Build(c);
+            ArcanaFioles.Build(c);
             return c;
         }
 

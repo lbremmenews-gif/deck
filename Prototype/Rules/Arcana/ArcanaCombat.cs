@@ -57,6 +57,7 @@ namespace Deck.Rules.Arcana
             h.EnergyNext = l.FirstTurnEnergy + l.Anointed;
             h.Deck.AddRange(l.Deck);
             foreach (string r in l.Relics) if (Catalog.Relics.TryGetValue(r, out Relic rel)) h.Relics.Add(rel);
+            foreach (string f in l.Fioles) if (Catalog.Fioles.TryGetValue(f, out Fiole fio)) h.Fioles.Add(fio);
             Heroes.Add(h);
             return h;
         }
@@ -534,7 +535,7 @@ namespace Deck.Rules.Arcana
                         {
                             int v = n;
                             if (fx.Scale == Scale.DoubleIfMarked && f.Marks[(int)fx.Suit] > 0) v *= 2;
-                            int dealt = HitFoe(h, f, v, true, c.Def.Vfx ?? c.Def.Id);
+                            int dealt = HitFoe(h, f, v, !_fiole, c.Def.Vfx ?? c.Def.Id);
                             if (fx.Op == Op.Drain && dealt > 0) Heal(h, dealt);
                             if (sword && f.Alive && h.Has(PassiveKind.SwordGash)) AddMark(h, f, Suit.Epee, h.Power(PassiveKind.SwordGash));
                             if (!f.Alive && c.Def.KillGrow > 0 && !c.Token)
@@ -549,11 +550,11 @@ namespace Deck.Rules.Arcana
                         foreach (FoeUnit f in FoesFor(fx.Sel, tf)) AddMark(h, f, fx.Suit, n);
                     break;
                 case Op.Armor:
-                    if (h.Shadow) { ShadowStrike(h, fx, tf, n); break; }
-                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) GainArmor(t, n, t == h);
+                    if (h.Shadow && !_fiole) { ShadowStrike(h, fx, tf, n); break; }
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) GainArmor(t, n, t == h && !_fiole);
                     break;
                 case Op.Heal:
-                    if (h.Shadow) { ShadowStrike(h, fx, tf, n); break; }
+                    if (h.Shadow && !_fiole) { ShadowStrike(h, fx, tf, n); break; }
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) Heal(t, n);
                     break;
                 case Op.Draw:

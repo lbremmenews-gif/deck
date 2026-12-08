@@ -23,6 +23,7 @@ namespace Deck.Rules.Arcana
                 int guard = 0;
                 while (!k.Over && k.Round == round && h.Alive && !h.Ended && guard++ < 60)
                 {
+                    if (FioleBot.UseOne(k, h, st, rng)) continue;
                     if (!PlayBest(k, h, st, rng, loucheSeen)) break;
                 }
                 if (!k.Over && k.Round == round) k.EndTurn(h.Id);
@@ -35,6 +36,7 @@ namespace Deck.Rules.Arcana
         {
             HeroUnit h = k.Heroes.FirstOrDefault(x => x.Id == heroId);
             if (h == null || k.Over || !h.Alive || h.Ended) return false;
+            if (FioleBot.UseOne(k, h, st, rng)) return true;
             return PlayBest(k, h, st, rng, null);
         }
 
