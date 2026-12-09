@@ -134,6 +134,16 @@ namespace Deck.Sim
             // PACKSET=style=carte,carte,carte;style=... : essayer d'autres cartes dans un paquet de style (sonde du fil de recherche).
             if ((v = Environment.GetEnvironmentVariable("PACKSET")) != null)
                 foreach (string part in v.Split(';')) { string[] kv = part.Split('='); var st = cat.Styles[kv[0]]; st.Pack.Clear(); st.Pack.AddRange(kv[1].Split(',')); }
+            // TWEAK=id.cost=1;id.pv=4;id.0.n=8;id.1.per=3 : retoucher des cartes pour un essai (coût, valeur de pouvoir, montant ou pas d'un effet).
+            if ((v = Environment.GetEnvironmentVariable("SKIN")) != null) cat.Balance.SkinRegrows = v != "0";
+            if ((v = Environment.GetEnvironmentVariable("RODAGE")) != null) foreach (var cd in cat.Cards.Values) if (cd.BreakIn > 0) cd.BreakIn = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("TWEAK")) != null)
+                foreach (string part in v.Split(';'))
+                {
+                    string[] kv = part.Split('='); string[] k = kv[0].Split('.'); int val = int.Parse(kv[1]); var cd = cat.Cards[k[0]];
+                    if (k[1] == "cost") cd.Cost = val; else if (k[1] == "pv") cd.PassiveValue = val; else if (k[1] == "thorns") cd.HandThorns = val;
+                    else { var fx = cd.Effects[int.Parse(k[1])]; if (k[2] == "n") fx.Amount = val; else if (k[2] == "per") fx.Per = val; else if (k[2] == "hits") fx.Hits = val; }
+                }
             if ((v = Environment.GetEnvironmentVariable("HP")) != null) cat.Balance.FoeHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("DMG")) != null) cat.Balance.FoeDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("GA")) != null) cat.Balance.ArcaneDamagePerMark = int.Parse(v);
@@ -198,10 +208,11 @@ namespace Deck.Sim
             int abductions = 0; int campaignsWon = 0, exorcisms = 0, wrong = 0, tribunals = 0, deckSize = 0, events = 0, eventsSpoiled = 0, relics = 0, deckAll = 0, basicAll = 0, styleAll = 0;
             for (int g = 0; g < n; g++)
             {
-                var rng = new Rng((ulong)(g * 7919 + 13));
+                int gs = g + int.Parse(Environment.GetEnvironmentVariable("SEEDOFF") ?? "0");
+                var rng = new Rng((ulong)(gs * 7919 + 13));
                 var run = new ArcanaRun(cat, rng);
                 int mapSteps = 0;
-                if (MapMode) { Path = MapPath(cat, new Rng((ulong)(g * 31 + 7))); run.Steps = 0; }
+                if (MapMode) { Path = MapPath(cat, new Rng((ulong)(gs * 31 + 7))); run.Steps = 0; }
                 for (int i = 0; i < players; i++) run.AddPlayer(Party[i]);
                 if (possessed == -1) run.PickPossessed();
                 else if (possessed >= 0) run.SetPossessed(possessed);
@@ -573,7 +584,7 @@ namespace Deck.Sim
                 + ",\"assaultPercent\":" + b.AssaultPercent + ",\"assaultBossPercent\":" + b.AssaultBossPercent + ",\"assaultDraw\":" + b.AssaultDraw + ",\"assaultEnergy\":" + b.AssaultEnergy + ",\"cagePercent\":" + b.CagePercent + ",\"cageTurns\":" + b.CageTurns);
             sb.Append(",\"upgradePercent\":" + b.UpgradePercent + ",\"weakPercent\":" + b.WeakPercent + ",\"murmureArmor\":" + b.MurmureArmor + ",\"fauxPasForce\":" + b.FauxPasForce);
             sb.Append(",\"hpByPlayers\":[" + string.Join(",", b.HpByPlayers) + "],\"damageByPlayers\":[" + string.Join(",", b.DamageByPlayers) + "]");
-            sb.Append(",\"rewardOffers\":" + b.RewardOffers + ",\"loucheOfferPercent\":" + b.LoucheOfferPercent + ",\"accordOfferPercent\":" + b.AccordOfferPercent + ",\"healAfterFightPercent\":" + b.HealAfterFightPercent + ",\"gobblePercent\":" + b.GobblePercent + ",\"bellyMax\":" + b.BellyMax + ",\"gobbleBite\":" + J(b.GobbleBite) + ",\"healOnlyFightWounds\":" + (b.HealOnlyFightWounds ? "true" : "false") + ",\"selfBleedReturnPercent\":" + b.SelfBleedReturnPercent + ",\"hotelHealPercent\":" + b.HotelHealPercent
+            sb.Append(",\"rewardOffers\":" + b.RewardOffers + ",\"loucheOfferPercent\":" + b.LoucheOfferPercent + ",\"accordOfferPercent\":" + b.AccordOfferPercent + ",\"healAfterFightPercent\":" + b.HealAfterFightPercent + ",\"skinRegrows\":" + J(b.SkinRegrows) + ",\"gobblePercent\":" + b.GobblePercent + ",\"bellyMax\":" + b.BellyMax + ",\"gobbleBite\":" + J(b.GobbleBite) + ",\"healOnlyFightWounds\":" + (b.HealOnlyFightWounds ? "true" : "false") + ",\"selfBleedReturnPercent\":" + b.SelfBleedReturnPercent + ",\"hotelHealPercent\":" + b.HotelHealPercent
                 + ",\"foeHp\":" + b.FoeHpPercent + ",\"foeDamage\":" + b.FoeDamagePercent + ",\"swordDamage\":" + b.SwordDamage + ",\"candleSlots\":" + b.CandleSlots + ",\"redCandle\":" + b.RedCandle
                 + ",\"whiteCandle\":" + b.WhiteCandle + ",\"whiteCandleHeal\":" + b.WhiteCandleHeal + ",\"blackStart\":" + b.BlackCandleStart + ",\"blackGrow\":" + b.BlackCandleGrow + ",\"blowFactor\":" + b.BlowFactor
                 + ",\"dimeScaleCap\":" + b.DimeScaleCap + ",\"rarityPity\":" + b.RarityPity + ",\"rarityNormal\":[" + string.Join(",", b.RarityNormal) + "],\"rarityElite\":[" + string.Join(",", b.RarityElite) + "],\"rarityBoss\":[" + string.Join(",", b.RarityBoss) + "]"

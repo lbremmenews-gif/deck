@@ -125,7 +125,7 @@ namespace Deck.Rules.Arcana
             S(ArcanaContent.Hibou, "cierges", "Les Cierges", "Allume des cierges qui agissent seuls à la fin de chaque tour.", "cierge_rouge", "cierge_blanc", "souffle");
             S(ArcanaContent.Hibou, "benediction", "Le Berger", "Joue sur tes alliés : force, pioche, énergie.", "hululement", "plume", "charite");
             S(ArcanaContent.Serpent, "brulure", "Le Four", "Un poison qui ronge à chaque tour, et qu'on double.", "venin", "braise", "catalyseur");
-            S(ArcanaContent.Serpent, "mue", "La Peau Morte", "Brûle tes propres cartes : chaque Mue te protège et allège ton jeu.", "mue", "vieille_peau", "anneaux");
+            S(ArcanaContent.Serpent, "mue", "La Peau Morte", "Brûle tes propres cartes : chaque Mue te protège, et ta peau repousse quand tu n'as plus rien à piocher.", "mue", "fouet_de_peau", "cendres");
             S(ArcanaContent.Serpent, "sang", "Le Sang", "Paie en PV pour piocher et frapper plus fort.", "saignee", "morsure_profonde", "ventouse");
             S(ArcanaContent.Serpent, "familier", "La Bête", "Une créature qui mord pour toi et prend les coups à ta place.", "oeuf", "au_pied", "becquee");
             S(ArcanaContent.Serpent, "gober", "La Gueule", "Avale tout rond les anges affaiblis : chaque Bouchée te rend de l'énergie et fait grossir ton Ventre pour toute la partie.", "salive", "crochet", "gueule_beante");
