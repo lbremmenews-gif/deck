@@ -3,6 +3,10 @@
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
 Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (316 tests) et équilibré par simulation.
 
+Ce qui a changé le 9 décembre vers 17 h 45 (le style le plus fort, mesuré par le fil de recherche) :
+
+- **L'Oursin du Crapaud** gagnait 70 % des parties : avec la vie rare, l'Armure donnée à toute la table vaut plus que tout. Tous Derrière Moi donne 7 Armure (au lieu de 9), Renfort 8 (au lieu de 10), Verrues 2, Gonflement 3 Épines, Peau de Crapaud 3. L'Oursin reste le plus solide, à 64 %, au niveau du Berger.
+
 Ce qui a changé le 9 décembre vers 17 h (les deux styles les plus faibles, d'après les mesures du fil de recherche) :
 
 - **La Saisie tout de suite** (Rat) : un ange tombe dès que son Gage atteint ses PV, après un coup ou un Gage posé, sans attendre la fin du tour. Un trait doré sur sa barre de vie montre le Gage. Les cartes de Gage posent un peu plus (Mise en Gage 11, Chapardage 7, Surenchère 10). La Saisie passe de 44 à 53 %.
@@ -12,7 +16,7 @@ Ce qui a changé le 9 décembre en fin d'après-midi (mesures du fil de recherch
 
 - **La peau repousse** (Serpent) : quand il n'a plus rien à piocher, ses cartes Muées reviennent. Le style de la Mue passe de 36 à 48 % (section 5).
 - **Fouet de Peau**, une attaque de la Mue, et un bagage de la Mue qui frappe (Mue, Fouet de Peau, Cendres). Cendres : +3 par carte Muée.
-- **Le Rodage** s'obtient en 4 utilisations au lieu de 8. **La Peau de Crapaud** fait perdre 4 PV au lieu de 3.
+- **Le Rodage** s'obtient en 4 utilisations au lieu de 8. **La Peau de Crapaud** a d'abord été portée à 4 PV, puis remise à 3 avec le réglage de l'Oursin.
 
 Ce qui a changé le 9 décembre après-midi (idées tirées par le fil de recherche d'un autre jeu de cartes, réécrites pour Melchisedec) :
 
@@ -215,7 +219,7 @@ Mesure du fil de recherche sur 10 000 parties : la table gagne 4 à 5 points de 
 
 **Deux cartes à part.**
 - *Couteau Planté* (Rat, Rare, 1) : le Rat plante son couteau dans un ange. Ensuite, chaque autre carte qu'il joue fait perdre 2 PV à cet ange. Quand l'ange tombe, le couteau revient dans sa main. Toutes ses petites cartes à 0 et à 1 deviennent des coups.
-- *Peau de Crapaud* (Crapaud, Peu commune) : elle ne se joue pas et reste en main (Veille). Tant qu'elle y est, l'ange qui frappe le Crapaud perd 4 PV, et le premier coup reçu à chaque tour lui donne 1 Force. Elle prend une place dans la main : c'est son prix.
+- *Peau de Crapaud* (Crapaud, Peu commune) : elle ne se joue pas et reste en main (Veille). Tant qu'elle y est, l'ange qui frappe le Crapaud perd 3 PV, et le premier coup reçu à chaque tour lui donne 1 Force. Elle prend une place dans la main : c'est son prix.
 
 **Le Troc.** Une carte gagnée seule (dans un événement) peut prendre la place d'une carte de base.
 
@@ -698,17 +702,17 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Gifle Palmée | 1 | Attaque | Commune | 9 dégâts. Pioche 1. | 13 dégâts. Pioche 1. |
 | Ventre Dur | 1 | Parade | Commune | 8 Armure. Pioche 1. | 11 Armure. Pioche 1. |
 | Morsure Baveuse | 1 | Attaque | Commune | 7 dégâts. 1 Entaille. | 10 dégâts. 2 Entaille. |
-| Gonflement | 2 | Parade | Commune | 12 Armure. Ce tour, qui te frappe subit 4. | 17 Armure. Ce tour, qui te frappe subit 4. |
+| Gonflement | 2 | Parade | Commune | 12 Armure. Ce tour, qui te frappe subit 3. | 17 Armure. Ce tour, qui te frappe subit 3. |
 | Provocation 🤝 | 1 | Parade | Commune | 8 Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi. | 11 Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi. |
 | Bond | 1 | Attaque | Commune | 4 dégâts, 2 fois. | 6 dégâts, 2 fois. |
 | Peau Offerte 🤝 | 1 | Parade | Commune | Un allié gagne autant d'Armure que tu en as. Mue. | Coûte 1 de moins. |
 | Coup d'Enclume | 1 | Attaque | Commune | 6 dégâts. Forge 5. | 8 dégâts. Forge 7. |
 | Premier Sang 🤝 | 1 | Attaque | Commune | 8 dégâts. Si personne d'autre n'a encore joué ce tour : 2 Entailles et pioche 1. | 11 dégâts. Si personne d'autre n'a encore joué ce tour : 3 Entailles et pioche 1. |
-| Renfort 🤝 | 1 | Parade | Commune | Un allié gagne 10 Armure. | Un allié gagne 14 Armure. |
+| Renfort 🤝 | 1 | Parade | Commune | Un allié gagne 8 Armure. | Un allié gagne 11 Armure. |
 | Vieux Réflexe | 1 | Parade | Commune | 8 Armure. Rodage : s'améliore toute seule après 4 utilisations. | 11 Armure. Rodage : s'améliore toute seule après 4 utilisations. |
 | Démembrement | 1 | Attaque | Peu commune | 8 dégâts. Le double si la cible porte une Entaille. | 11 dégâts. Le double si la cible porte une Entaille. |
 | Rouleau | 0 | Attaque | Peu commune | 3 dégâts, +2 par Entaille sur la cible. | 4 dégâts, +2 par Entaille sur la cible. |
-| Verrues | 1 | Pouvoir | Peu commune | Qui te frappe subit 3. | Qui te frappe subit 4. |
+| Verrues | 1 | Pouvoir | Peu commune | Qui te frappe subit 2. | Qui te frappe subit 3. |
 | Forteresse | 2 | Parade | Peu commune | 24 Armure. Mue. | 34 Armure. Mue. |
 | Colère Froide | 1 | Pouvoir | Peu commune | +2 Force. | +3 Force. |
 | Gloutonnerie 🕳 | 1 | Attaque | Peu commune | 16 dégâts. Dévore toutes les Marques de la cible. | 22 dégâts. Dévore toutes les Marques de la cible. |
@@ -717,10 +721,10 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Ventre-Fourneau | 1 | Parade | Peu commune | 7 Armure. Forge 6. | 10 Armure. Forge 8. |
 | Main sur la Garde | 0 | Parade | Peu commune | L'Épée revient dans ta main. Forge 4. | L'Épée revient dans ta main. Forge 6. |
 | Pas Pesant | 1 | Pouvoir | Peu commune | Chaque carte à 2 énergie ou plus que tu joues te donne 5 Armure. | Chaque carte à 2 énergie ou plus que tu joues te donne 7 Armure. |
-| Tous Derrière Moi 🤝 | 2 | Parade | Peu commune | TOUS les héros gagnent 9 Armure. | TOUS les héros gagnent 13 Armure. |
+| Tous Derrière Moi 🤝 | 2 | Parade | Peu commune | TOUS les héros gagnent 7 Armure. | TOUS les héros gagnent 10 Armure. |
 | Carapace Tranchante | 1 | Parade | Peu commune | 6 Armure. Puis 1 Entaille sur la cible par tranche de 5 Armure que tu as. | 8 Armure. Puis 1 Entaille sur la cible par tranche de 5 Armure que tu as. |
 | Verrues Tranchantes | 1 | Pouvoir | Peu commune | Chaque fois qu'un ange te frappe (même paré), il reçoit 2 Entailles. | Coûte 1 de moins. |
-| Peau de Crapaud | 0 | Parade | Peu commune | Injouable. Veille. Tant qu'elle est dans ta main : chaque ange qui te frappe perd 4 PV, et le premier coup de chaque tour te donne 1 Force. | — |
+| Peau de Crapaud | 0 | Parade | Peu commune | Injouable. Veille. Tant qu'elle est dans ta main : chaque ange qui te frappe perd 3 PV, et le premier coup de chaque tour te donne 1 Force. | — |
 | Marée | 2 | Pouvoir | Rare | Chaque fois qu'une de tes cartes te donne de l'Armure : 5 dégâts à un ennemi au hasard. | Chaque fois qu'une de tes cartes te donne de l'Armure : 7 dégâts à un ennemi au hasard. |
 | Langue Collante 🤝 | 2 | Parade | Rare | Ce tour, la cible subit le double des dégâts des AUTRES joueurs. 2 Entailles. Mue. | Coûte 1 de moins. |
 | Double Peau | 2 | Parade | Rare | Double ton Armure. | Coûte 1 de moins. |
@@ -982,14 +986,14 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 
 | Format | La table gagne | Deck à la fin |
 |---|---|---|
-| **Partie en 4 étages, 16 combats (le vrai jeu)** | **50 %** | 28 cartes |
+| **Partie en 4 étages, 16 combats (le vrai jeu)** | **52 %** | 28 cartes |
 | Carte unique, 7 pas | 63 % | 14 cartes, dont 2 de départ |
 | Carte unique, 9 pas | 65 % | 15 cartes, dont 1 de départ |
 | Carte unique, 11 pas | 57 % | 16 cartes |
 | Carte unique, 13 pas | 46 % | 17 cartes |
 | Carte unique, 16 pas (avant le bonus de la Nuit) | 36 % | 18 cartes |
-| Démo du navigateur (6 combats, puis Melchisédech) | 56 % | 18 cartes |
-| Partie courte du simulateur | 56 % | 25 cartes |
+| Démo du navigateur (6 combats, puis Melchisédech) | 54 % | 18 cartes |
+| Partie courte du simulateur | 54 % | 25 cartes |
 | Six chapitres | 64 % | 42 cartes |
 
 **La partie en 4 étages et 16 combats.** Le jeu se joue en 4 étages (fil « grande carte ») : environ 25 pas et 16 combats par partie depuis la demande de Loïc du 9 décembre (« une vingtaine de combats »), avec un Péage qui permet d'éviter certains combats et la Révélation du possédé en plein combat. Le déroulé écrit `run.Steps` = pas × 2 / 5. Mesuré sur 1 000 parties entières de robots (`cartejeu 1000` sur la branche du fil grande carte, avec le Tri) : **la table gagne 48 %**, atteint Melchisédech 72 fois sur 100 et le bat 67 fois sur 100 ; 27 % des tables meurent en chemin. Le deck final fait 28 cartes (48 sans le Tri). À 120 parties, ces chiffres bougent de 9 points d'un tirage à l'autre : mesurer sur 600 au moins.

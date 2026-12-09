@@ -244,9 +244,9 @@ namespace Deck.Rules.Tests
             int foes = k.AliveFoes.Count();
             Hit(k, 1);
             EndAll(k);
-            // Chaque ange qui l'a frappé a perdu 4 PV ; une seule Force par tour ; la carte est restée en main (Veille).
-            Assert.All(k.AliveFoes, f => Assert.Contains(f.Hp, new[] { 496, 500 }));   // un ange endormi ne frappe pas
-            Assert.True(foes >= 1 && k.AliveFoes.Count(f => f.Hp == 496) >= 2);
+            // Chaque ange qui l'a frappé a perdu 3 PV ; une seule Force par tour ; la carte est restée en main (Veille).
+            Assert.All(k.AliveFoes, f => Assert.Contains(f.Hp, new[] { 497, 500 }));   // un ange endormi ne frappe pas
+            Assert.True(foes >= 1 && k.AliveFoes.Count(f => f.Hp == 497) >= 2);
             Assert.Equal(1, h.Force);
             Assert.Contains(h.Hand, c => c.Def.Id == "peau_de_crapaud");
         }
