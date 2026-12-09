@@ -1230,7 +1230,7 @@ namespace Deck.UI
             Check(ok && gn >= 5 && Screen.DebugGridCases == gn * gn, "lot V : la partie arrive à l'élection du Chef au premier étage (carte de " + gn + " x " + gn + ", " + Screen.DebugGridCases + " cases dessinées, " + Screen.DebugGridSeen + " vues, écran « " + Screen.DebugGridTitle + " »)");
             if (!ok) { Deck.Authority.ArcanaAuthority.GrandMapMode = false; Deck.Rules.Flow.ArcanaGame.BotsSabotage = true; _c.fullGame = full; yield break; }
             // les étages (demande de Loïc du 9 décembre) : la pancarte de l'étage passe devant, l'échelle des étages est sous le plateau
-            Check(floorsN == 4 && Screen.DebugGridFloorScenes >= 1 && Screen.DebugGridFloorLine.Length > 0, "la pancarte du premier étage s'est montrée (« " + Screen.DebugGridFloorLine + " », " + floorsN + " étages)");
+            Check(floorsN == 3 && Screen.DebugGridFloorScenes >= 1 && Screen.DebugGridFloorLine.Length > 0, "la pancarte du premier étage s'est montrée (« " + Screen.DebugGridFloorLine + " », " + floorsN + " étages)");
             if (Screen.DebugGridStepOpen) yield return Shot("../grande-carte/unity_etage_pancarte.png", false);
             Check(Screen.DebugGridFloorBoxes == floorsN && Screen.DebugGridFloorNow == 1, "l'échelle des étages est sous le plateau (" + Screen.DebugGridFloorBoxes + " cases, étage cerclé : " + Screen.DebugGridFloorNow + ")");
             Check(Mathf.Abs(Screen.DebugGridCell * gn - 792f) < 1f, "les cases grandissent pour remplir le plateau (case de " + Screen.DebugGridCell.ToString("0") + " px pour une carte de " + gn + ")");
@@ -1285,12 +1285,14 @@ namespace Deck.UI
                 Check(Screen.DebugBallShown && !Screen.DebugBallWaits && Screen.DebugBallNumber < 0 && Screen.DebugTargetStage("grid:say1").x < -900f,
                     "la table voit le Chef penché sur la boule, sans chiffre ni bouton d'annonce (titre « " + Screen.DebugGridTitle + " »)");
                 yield return Shot("../grande-carte/unity_boule_table.png");
+                Check(!Screen.DebugBallHint, "chez les autres, pas de « CLIQUE LA BOULE » (seul le Chef la voit)");
                 _c.SelectSeat(chief);
                 Settle(); yield return new WaitForSecondsRealtime(0.9f);
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 Check(Screen.DebugBallShown && Screen.DebugBallWaits && View(chief).flow.grid.lantern < 0 && Screen.DebugBallSays == 0,
                     "chez le Chef, la boule attend son clic : pas encore de chiffre (attend " + Screen.DebugBallWaits + ", chiffre " + Screen.DebugBallNumber + ")");
                 Check(View(chief).flow.grid.seesAround && Screen.DebugGridDarkNote, "le Chef voit les cases autour de la table (cases sombres : lui seul les voit)");
+                Check(Screen.DebugBallHint, "chez le Chef, « À TOI, CHEF : CLIQUE LA BOULE » et la flèche à côté de la boule");
                 yield return Shot("../grande-carte/unity_boule_attend.png");
                 int reveals = Screen.DebugBallReveals;
                 yield return Click(Screen.DebugTargetStage("grid:ball"));
