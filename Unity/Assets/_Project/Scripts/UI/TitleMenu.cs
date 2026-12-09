@@ -745,6 +745,40 @@ namespace Deck.UI
             Pick("hibou");
             yield return new WaitForSecondsRealtime(0.6f);
             yield return Shot(Path.Combine(dir, "unity_personnage_hibou.png"));
+            // Les héros à débloquer (demandes de Loïc du 9 décembre) : d'abord cachés (carte retournée, rien d'eux), puis ouverts.
+            Profile.DebugSet();
+            Pick("poisson"); // refusé : on ne voit qu'une carte retournée
+            yield return new WaitForSecondsRealtime(0.6f);
+            Debug.Log("[TITRE] héros caché : montré " + _shownCls + ", caché " + DebugShownLocked + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls);
+            yield return Shot(Path.Combine(dir, "unity_heros_cache.png"));
+            Profile.DebugSet("poisson", "chien");
+            Pick("poisson");
+            yield return new WaitForSecondsRealtime(0.6f);
+            Debug.Log("[TITRE] Poisson ouvert : montré " + _shownCls + ", caché " + DebugShownLocked + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls);
+            yield return Shot(Path.Combine(dir, "unity_heros_poisson.png"));
+            Pick("chien");
+            yield return new WaitForSecondsRealtime(0.6f);
+            Debug.Log("[TITRE] Chien ouvert : montré " + _shownCls + ", choisi " + _cls);
+            yield return Shot(Path.Combine(dir, "unity_heros_chien.png"));
+            OpenCollection();
+            yield return new WaitForSecondsRealtime(0.8f);
+            if (_collection != null)
+            {
+                _collection.ShowCollectionTab(11);
+                yield return new WaitForSecondsRealtime(0.6f);
+                Debug.Log("[TITRE] collection, Poisson : onglet " + _collection.DebugCollectionTab + ", " + _collection.DebugCollectionCards + " cartes");
+                yield return Shot(Path.Combine(dir, "unity_collection_poisson.png"));
+                _collection.ShowCollectionTab(12);
+                yield return new WaitForSecondsRealtime(0.6f);
+                Debug.Log("[TITRE] collection, Chien : onglet " + _collection.DebugCollectionTab + ", " + _collection.DebugCollectionCards + " cartes");
+                yield return Shot(Path.Combine(dir, "unity_collection_chien.png"));
+                Profile.DebugSet();
+                _collection.ShowCollectionTab(11);
+                yield return new WaitForSecondsRealtime(0.4f);
+                Debug.Log("[TITRE] collection, héros cachés : onglet " + _collection.DebugCollectionTab + " (attendu 0 : pas d'onglet pour un héros caché)");
+                _collection.CloseCollection();
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
             Application.Quit(0);
         }
 

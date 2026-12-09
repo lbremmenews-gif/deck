@@ -15,7 +15,7 @@ namespace Deck.UI
     /// </summary>
     public sealed partial class CombatScreen
     {
-        private bool _unlockChecked;
+        private bool _unlockChecked, _unlockSung;
         private string _unlockShow = "";
 
         /// <summary>Pour le test : écrans « Nouveau héros » montrés, le dernier héros montré, l'écran est-il à l'écran.</summary>
@@ -23,9 +23,14 @@ namespace Deck.UI
         public string DebugUnlockShown = "";
         public bool DebugUnlockOpen => _unlockShow.Length > 0;
         public void DebugCloseUnlock() { if (_unlockShow.Length > 0) { _unlockShow = ""; Redraw(); } }
+        /// <summary>
+        /// Pour le test, à l'écran de fin de partie seulement (après DebugSkipEndIntro) : montre l'écran « Nouveau héros » de ce héros
+        /// (« poisson » ou « chien »), sans toucher au fichier du joueur. « unlock:continuer » le referme.
+        /// </summary>
+        public void DebugShowUnlock(string id) { _unlockChecked = true; _unlockSung = false; _unlockShow = id ?? ""; Redraw(); }
 
         /// <summary>Hors de l'écran de fin : on oublie (une nouvelle partie pourra ouvrir un autre héros).</summary>
-        private void UnlockForget() { _unlockChecked = false; _unlockShow = ""; }
+        private void UnlockForget() { _unlockChecked = false; _unlockSung = false; _unlockShow = ""; }
 
         /// <summary>À l'arrivée de la fin de partie : le héros ouvert est écrit dans le fichier du joueur ; s'il est nouveau, son écran est à montrer.</summary>
         private void UnlockCheck(F.OverV o)
@@ -48,8 +53,8 @@ namespace Deck.UI
         {
             if (_unlockShow.Length == 0) return false;
             string id = _unlockShow;
-            DebugUnlockScreens++; DebugUnlockShown = id;
-            Sfx.Play("butin");
+            DebugUnlockShown = id;
+            if (!_unlockSung) { _unlockSung = true; DebugUnlockScreens++; Sfx.Play("butin"); } // une fois, même si l'écran est redessiné
 
             Image night = Img(_phase, null, "Nuit");
             night.color = UiKit.Hex(0x15131a);
@@ -81,7 +86,7 @@ namespace Deck.UI
             // la colonne de droite, centrée sur x 1330
             TextMeshProUGUI k = Txt(_phase, "NOUVEAU HÉROS", 44, UiKit.Ochre, true, TextAlignmentOptions.Center, 10);
             Place(k.rectTransform, 1330, 235, 800, 60);
-            string name = !string.IsNullOrEmpty(o.unlockName) ? o.unlockName : id;
+            string name = o != null && o.unlock == id && !string.IsNullOrEmpty(o.unlockName) ? o.unlockName : HeroName(id);
             TextMeshProUGUI n = Txt(_phase, Caps(name), 110, UiKit.Cream, true, TextAlignmentOptions.Center, 6);
             n.enableAutoSizing = true; n.fontSizeMin = 60; n.fontSizeMax = 110;
             Place(n.rectTransform, 1330, 333, 820, 130);
