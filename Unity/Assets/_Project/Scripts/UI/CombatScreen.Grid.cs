@@ -36,6 +36,11 @@ namespace Deck.UI
         private static readonly int[] GridRegionHex = { 0x8a8478, 0xb9a07a, 0x7f9fc4, 0x7fae7a, 0x6fb3b0, 0xc79a5a, 0xb8736a };
         private static readonly string[] GridDirNames = { "NORD", "EST", "SUD", "OUEST" };
         private static readonly int[] GridDx = { 0, 1, 0, -1 }, GridDy = { -1, 0, 1, 0 };
+        private int _gridCrownFor = -99;      // le Chef dessiné la dernière fois (-99 : rien encore)
+        private float _gridCrownAt = -100f;   // l'heure où la couronne a changé de tête
+        private const float CrownPop = 0.7f;
+        /// <summary>Pour le test : nombre de fois où la couronne est tombée sur un nouveau Chef.</summary>
+        public int DebugGridCrowns;
         private int _gridCoupPick = -1;   // le sabotage choisi par le possédé, en attente de sa case (-1 : aucun)
         /// <summary>Pour le test : boutons de direction proposés pour le sabotage choisi.</summary>
         public int DebugGridSabDirs, DebugGridRigged, DebugGridCoupsDone;
@@ -276,6 +281,13 @@ namespace Deck.UI
         /// <summary>La rangée des joueurs : signe, nom, couronne du Chef, pastille « a répondu ».</summary>
         private void GridSeats(F.FlowView f, F.GridV g, int me)
         {
+            // un nouveau Chef (pas au premier affichage, ni quand le siège se vide) : on note l'heure, la couronne tombera
+            if (g.chief != _gridCrownFor)
+            {
+                bool pop = _gridCrownFor != -99 && g.chief >= 0;
+                _gridCrownFor = g.chief;
+                if (pop) { _gridCrownAt = Now; DebugGridCrowns++; Sfx.Play("vote_resultat", 0.6f, 1.0f); }
+            }
             for (int i = 0; i < f.seats.Count; i++)
             {
                 F.SeatV s = f.seats[i];
@@ -298,6 +310,25 @@ namespace Deck.UI
                 {
                     Image crown = Img(chip.transform, "picto_couronne", "Chef");
                     Local(crown.rectTransform, 64f, 0f, 28f, 28f);
+                    // un Chef vient d'être élu : la couronne tombe sur son nom, son billet s'éclaire un instant (même si l'écran se redessine entre-temps)
+                    float since = Now - _gridCrownAt;
+                    if (since >= 0f && since < CrownPop)
+                    {
+                        RectTransform crt = crown.rectTransform;
+                        Image paper = chip;
+                        float t0 = _gridCrownAt;
+                        _fezAnim.Add(now =>
+                        {
+                            if (crt == null || paper == null) return false;
+                            float u = Mathf.Clamp01((now - t0) / CrownPop);
+                            float drop = 1f - Mathf.Pow(1f - Mathf.Clamp01(u / 0.55f), 3f);
+                            float k = Mathf.Lerp(2.6f, 1f, drop) + (u > 0.55f ? Mathf.Sin((u - 0.55f) / 0.45f * Mathf.PI) * 0.18f : 0f);
+                            crt.localScale = new Vector3(k, k, 1f);
+                            paper.color = Color.Lerp(UiKit.Ochre, GridSeenPaper, Mathf.Clamp01(u * 1.2f));
+                            if (u >= 1f) { crt.localScale = Vector3.one; paper.color = GridSeenPaper; return false; }
+                            return true;
+                        });
+                    }
                 }
                 Image p = Img(chip.transform, s.ready ? "pastille_pret" : "pastille_attente", "Prêt");
                 Local(p.rectTransform, 94f, 0f, 24f, 24f);

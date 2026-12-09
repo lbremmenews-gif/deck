@@ -1070,6 +1070,7 @@ namespace Deck.UI
             // 2. la Lanterne, si je suis Chef, sinon l'attente
             ok = _c.AdvanceUntil(me, v => v.flow.phase == Lant || v.flow.phase == Move, 400);
             Settle(); yield return new WaitForSecondsRealtime(0.8f);
+            Check(Screen.DebugGridCrowns >= 1, "la couronne tombe sur le nouveau Chef (" + Screen.DebugGridCrowns + ")");
             if (View(me).flow.phase == Lant)
             {
                 int read = View(me).flow.grid.lantern;
