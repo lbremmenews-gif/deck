@@ -46,7 +46,24 @@ namespace Deck.Rules.Flow
     public sealed class GrandMapRules
     {
         public int N = 9, Mandate = 3, TribunalAt = 8, Night = 16, DoorMin = 5, DoorMax = 7;
-        public int Gardiens = 3, Hotels = 3, Coffres = 6, Sacres = 3, Cloches = 2, Pieges = 5, Christs = 1;
+        public int Gardiens = 3, Hotels = 3, Coffres = 6, Sacres = 3, Cloches = 2, Pieges = 5, Christs = 1, Secrets = 4;
+        /// Les étages (demande de Loïc du 9 décembre) : Floors étages ; la Porte de chacun est un sous-boss, celle du dernier est Melchisédech.
+        /// Les premiers étages font SmallN de côté, le dernier FinalN. Le tribunal se tient en arrivant à l'étage TribunalFloor (compté de 0).
+        public int Floors = 4, SmallN = 5, FinalN = 7, TribunalFloor = 2;
+        /// L'Éveil suit les pas de toute la partie : Run.Steps = pas * AwakeNum / AwakeDen.
+        public int AwakeNum = 1, AwakeDen = 2;
+
+        /// Les règles d'un étage (0 = le premier). Un petit étage : une carte de SmallN, peu de lieux ; le dernier : FinalN, davantage.
+        public GrandMapRules ForFloor(int floor)
+        {
+            var k = (GrandMapRules)MemberwiseClone();
+            bool last = floor >= Floors - 1;
+            k.SeeHotels = true; k.SeeGardiens = false; k.SeeChrist = false;
+            k.CombatPercent = 35; k.EventPercent = 30;
+            if (last) { k.N = FinalN; k.DoorMin = 3; k.DoorMax = 5; k.Gardiens = 2; k.Hotels = 2; k.Coffres = 3; k.Sacres = 1; k.Cloches = 1; k.Pieges = 3; k.Christs = 0; k.Secrets = 2; k.Night = 12; }
+            else { k.N = SmallN; k.Mandate = 2; k.DoorMin = 2; k.DoorMax = 3; k.Gardiens = 1; k.Hotels = 1; k.Coffres = 1; k.Sacres = floor == 0 ? 0 : 1; k.Cloches = floor == 1 ? 1 : 0; k.Pieges = 2; k.Christs = floor == 1 ? 1 : 0; k.Secrets = 1; k.Night = 8; k.RepousseMin = 2; k.RepousseMax = 4; }
+            return k;
+        }
         public int CombatPercent = 58, EventPercent = 27, ElitePercent = 15;
         /// Ce que la table voit de loin dès le départ. Décision de Loïc du 9 décembre, 8 h 46 : « Seules les cartes Carole Hotel pour se
         /// soigner sont visibles par l'ensemble des joueurs » (ils ont ainsi envie d'explorer vers les Hôtels, la vie étant rare).
@@ -80,9 +97,13 @@ namespace Deck.Rules.Flow
         public static int Dist(int ax, int ay, int bx, int by) => Math.Abs(ax - bx) + Math.Abs(ay - by);
         public static int Dist(MapCase a, MapCase b) => Dist(a.X, a.Y, b.X, b.Y);
 
-        public GrandMap(Rng rng, GrandMapRules rules = null)
+        /// L'étage (0 = le premier), son thème (0 : l'ancienne carte à six régions ; 1 à 6 : toutes les cases sont de cette région), et les pas faits aux étages d'avant.
+        public int Floor, Theme, StepsBefore;
+        public int TotalSteps => StepsBefore + Steps;
+
+        public GrandMap(Rng rng, GrandMapRules rules = null, int theme = 0)
         {
-            _rng = rng; K = rules ?? new GrandMapRules();
+            _rng = rng; K = rules ?? new GrandMapRules(); Theme = theme;
             Cases = new MapCase[K.N * K.N];
             Generate();
         }
@@ -108,18 +129,19 @@ namespace Deck.Rules.Flow
                 for (int x = 0; x < n; x++)
                 {
                     int col = x < mid ? 0 : x > mid ? 1 : y % 2, row = y * 3 / n;
-                    Cases[y * n + x] = new MapCase { X = x, Y = y, Region = 1 + row * 2 + col };
+                    Cases[y * n + x] = new MapCase { X = x, Y = y, Region = Theme > 0 ? Theme : 1 + row * 2 + col };
                 }
             MapCase c0 = At(mid, mid);
             c0.Kind = CaseKind.Depart; c0.Done = true; c0.Seen = true; Pos = c0; Trail.Add(c0);
             Func<Func<MapCase, bool>, List<MapCase>> free = ok => Cases.Where(c => c.Kind == CaseKind.Hidden && ok(c)).ToList();
             int[][] corners = { new[] { 0, 0 }, new[] { n - 1, 0 }, new[] { 0, n - 1 }, new[] { n - 1, n - 1 } };
-            for (int i = 0; i < 4; i++) { MapCase s = At(corners[i][0], corners[i][1]); s.Kind = CaseKind.Secret; s.Secret = i; }
+            for (int i = corners.Length - 1; i > 0; i--) { int j = _rng.Next(i + 1); int[] t = corners[i]; corners[i] = corners[j]; corners[j] = t; }
+            for (int i = 0; i < Math.Min(4, K.Secrets); i++) { MapCase s = At(corners[i][0], corners[i][1]); s.Kind = CaseKind.Secret; s.Secret = i; }
             Door = Pick(free(c => Dist(c, c0) >= K.DoorMin && Dist(c, c0) <= K.DoorMax)); Door.Kind = CaseKind.Porte;
             var gard = new List<MapCase>();
             for (int k = 0; k < K.Gardiens; k++)
             {
-                MapCase g = Pick(free(c => Dist(c, c0) >= 3 && Dist(c, c0) <= 5 && Dist(c, Door) >= 2 && gard.All(o => Dist(c, o) >= 4 && o.Region != c.Region)));
+                MapCase g = Pick(free(c => Dist(c, c0) >= (n >= 9 ? 3 : 2) && Dist(c, c0) <= 5 && Dist(c, Door) >= 2 && gard.All(o => Dist(c, o) >= 4 && (Theme > 0 || o.Region != c.Region))));
                 if (g == null) break;
                 g.Kind = CaseKind.Gardien; g.Seen = K.SeeGardiens; g.Encounter = g.Region == 6 ? "ch4_main" : "ch" + g.Region + "_boss"; gard.Add(g);
             }
@@ -150,7 +172,8 @@ namespace Deck.Rules.Flow
             Reveal();
         }
 
-        private void Reveal() { Pos.Seen = true; foreach (MapCase c in Neighbors(Pos)) c.Seen = true; }
+        /// Ce que TOUTE la table voit. Aux étages (Theme > 0) : seulement la case où elle est ; les voisines ne se montrent qu'au Chef (ArcanaGame.Map.cs).
+        private void Reveal() { Pos.Seen = true; if (Theme == 0) foreach (MapCase c in Neighbors(Pos)) c.Seen = true; }
 
         /// Ce qu'un siège voit d'une case : son vrai type, son déguisement, ou rien.
         /// Le possédé connaît TOUTES les cases de la carte (règle de Loïc du 8 décembre).

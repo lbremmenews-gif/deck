@@ -48,6 +48,7 @@ namespace Deck.Rules.Flow
         public string name = "";
         public string text = "";
         public int cost;          // toujours 0 : un sabotage ne se paie pas, il ne sert qu'une fois
+        public int left;          // combien de fois il peut encore servir (la boule : 2)
         public bool used;         // déjà utilisé dans cette partie (« Le Pain rompu » peut le rendre)
         public bool can;          // utilisable maintenant (phase GrandMap, une case voisine s'y prête)
         public List<int> dirs = new List<int>();   // les directions des cases voisines qu'il peut viser (b de l'intention)
@@ -75,6 +76,13 @@ namespace Deck.Rules.Flow
         public List<int> votes = new List<int>();          // les votes à patte levée de la phase en cours (-2 : pas encore)
         public List<int> lastVotes = new List<int>();      // le dernier vote de direction
         public int outgoing = -1; // phase Election : le Chef sortant, qu'on ne peut pas réélire tout de suite
+        public int floor, floors = 1;   // l'étage (0 = le premier) et le nombre d'étages
+        public int theme;         // 1 à 6 : le ciel de cet étage (décor, anges) ; 5 = La Douane du Paradis, 6 = Salem
+        public string floorName = "";
+        public int totalSteps;    // pas de toute la partie (steps = pas à cet étage ; night se compte par étage)
+        public int tribunalFloor; // le tribunal se tient en arrivant à cet étage
+        public bool seesAround;   // ce siège voit les quatre cases voisines (le Chef, et le possédé qui voit tout) ; les autres : cases traversées et Carole Hotel
+        public bool ballReady;    // phase Lantern, Chef seulement : la boule de voyance attend son clic (MapAck) ; ensuite lantern donne la distance
         public int lantern = -1;  // phase Lantern, Chef seulement : la distance que montre la Lanterne
         public string placeId = "";                        // phase Place : sacre, longue_vue, bras
         public string title = "", text = "";               // phases Place et MapInfo
@@ -120,16 +128,88 @@ namespace Deck.Rules.Flow
         private void GridStart()
         {
             if (Grid != null) { GridResume(); return; }
-            Grid = new GrandMap(Rng, Opt.Map);
-            Run.Steps = 0;
-            GridRegion(Grid.Pos);
+            GrandMapRules k = Opt.Map;
+            // Les étages : trois thèmes tirés parmi les cinq premiers ciels, puis Salem ; un sous-boss tiré au hasard devant chaque Porte.
+            var themes = new List<int> { 1, 2, 3, 4, 5 };
+            Rng.Shuffle(themes);
+            _gThemes = new List<int>();
+            for (int f = 0; f < k.Floors - 1; f++) _gThemes.Add(themes[f % themes.Count]);
+            _gThemes.Add(6);
+            List<string> bosses = Cat.Encounters.Values.Where(e => e.Boss && e.Foes.Count > 0 && e.Id != "final" && e.Id != "diable" && e.Id != "_carte").Select(e => e.Id).ToList();
+            string hand = FlowContent.HandEncounter(Cat, 3, true);
+            if (!string.IsNullOrEmpty(hand) && Cat.Encounters.ContainsKey(hand) && !bosses.Contains(hand)) bosses.Add(hand);
+            Rng.Shuffle(bosses);
+            _gBosses = bosses;
+            _gBrasFloor = k.BrasOneIn <= 0 ? -1 : k.BrasOneIn == 1 ? 0 : Rng.Next(k.BrasOneIn) == 0 ? Rng.Next(Math.Max(1, k.Floors - 1)) : -1;
             RefillShares();
             ResetChapterTally();
             _fights = 0;
-            Say("carte", "Le Paradis s'étend autour de vous, face cachée. Quelque part, Melchisédech garde la Porte.", 0, -1, "grande_carte");
-            Say("carte", "Tu sais où est la Porte. Tu connais chaque case. Emmène-les ailleurs.", 1, Run.Possessed, "grande_carte_traitre");
+            Say("carte", "Le Paradis a " + k.Floors + " étages. À chaque étage, une Porte, et quelqu'un devant. Tout en haut, Melchisédech.", 0, -1, "grande_carte");
+            Say("carte", "Tu sais où sont les Portes. Tu connais chaque case. Emmène-les ailleurs.", 1, Run.Possessed, "grande_carte_traitre");
             Narrate("grande_carte");
+            OpenFloor(0, 0, 0, -1, 0);
             GridResume();
+        }
+
+        private List<int> _gThemes = new List<int>();
+        private List<string> _gBosses = new List<string>();
+        private int _gBrasFloor = -1, _gFogLeft = 2;
+        private bool _gDoorWon, _gToDoor, _gTribDue, _gBallSeen;
+        private int _gBallKey = -1;
+        private int BallKey => Grid.Floor * 100000 + Grid.Moved * 1000 + Grid.Steps;
+        public static readonly string[] FloorNames = { "L'Échelle", "Le Firmament", "Le Jardin", "La Mer de Verre", "La Douane du Paradis", "Salem" };
+        public int Floor => Grid != null ? Grid.Floor : 0;
+        private bool LastFloor => Grid != null && Grid.Floor >= Grid.K.Floors - 1;
+        private string FloorName => FloorNames[Math.Max(0, Math.Min(5, (Grid != null ? Grid.Theme : 1) - 1))];
+
+        private void OpenFloor(int floor, int stepsBefore, int bossBonus, int chief, int elections)
+        {
+            GrandMapRules k = Opt.Map.ForFloor(floor);
+            k.BrasOneIn = floor == _gBrasFloor ? 1 : 0;
+            Grid = new GrandMap(Rng, k, _gThemes[Math.Min(floor, _gThemes.Count - 1)]) { Floor = floor, StepsBefore = stepsBefore, BossBonusHp = bossBonus, Elections = elections, TribunalDone = true };
+            if (chief >= 0) { Grid.Appoint(chief); Grid.Since = k.Mandate; }   // nouvel étage : on réélit tout de suite
+            _gNightSaid = false; _gStage = 0;
+            _strokes.Clear();
+            if (_gLostArm >= 0) Grid.PlaceRepousse();
+            GridSteps();
+            GridRegion(Grid.Pos);
+            Say("etage", "Étage " + (floor + 1) + " sur " + k.Floors + " : " + FloorName + ".", 0, -1, "etage_" + Grid.Theme);
+            Narrate("chapitre_" + Chapter.Id);
+        }
+
+        private void GridSteps() { Run.Steps = Grid.TotalSteps * Grid.K.AwakeNum / Math.Max(1, Grid.K.AwakeDen); }
+
+        /// La Porte d'un étage est tombée : on monte.
+        private void NextFloor()
+        {
+            GrandMap old = Grid;
+            ResetChapterTally();
+            OpenFloor(old.Floor + 1, old.TotalSteps, old.BossBonusHp, old.Chief, old.Elections);
+            if (Grid.Floor == Grid.K.TribunalFloor) _gTribDue = true;
+            GridResume();
+        }
+
+        /// Le sous-boss qui garde la Porte de cet étage. La Nuit : il vient à la table, plus fort.
+        private void GridDoorFight(bool night)
+        {
+            string id = _gBosses.Count > 0 ? _gBosses[Grid.Floor % _gBosses.Count] : FlowContent.Encounter(Cat, Opt.Chapters[ChapterOrder], "boss", Rng, Opt.ChapterEncounters);
+            Encounter src = Cat.Encounters[id];
+            var enc = new Encounter { Id = "_carte", Name = src.Name, Elite = src.Elite, Boss = true, Chapter = src.Chapter, Backdrop = src.Backdrop, Chest = true, Insigne = src.Insigne, HpPercent = src.HpPercent, DamagePercent = src.DamagePercent };
+            enc.Foes.AddRange(src.Foes);
+            Cat.Encounters["_carte"] = enc;
+            GridSteps();
+            _fightKind = NodeKind.Boss;
+            Phase = FlowPhase.Combat;
+            Combat = Run.StartCombat("_carte");
+            Final = false;
+            if (night)
+                foreach (FoeUnit u in Combat.Foes) { u.MaxHp = u.MaxHp * (100 + Grid.K.BossHpNight) / 100; u.Hp = u.MaxHp; }
+            Say("porte", "Devant la Porte de l'étage : " + src.Name + "." + (night ? " La Nuit l'a nourri : +" + Grid.K.BossHpNight + " % de PV." : ""), 0, -1, "porte_gardee");
+            Narrate("gardien_" + Chapter.Id);
+            _gDoorWon = true;   // lu au retour sur la carte (si la table perd, la partie est finie)
+            _fights++;
+            ApplyWatch();
+            Pump();
         }
 
         private void GridRegion(MapCase c)
@@ -143,38 +223,44 @@ namespace Deck.Rules.Flow
         {
             if (Run.Outcome != RunOutcome.None) { GameOver(); return; }
             Combat = null; Final = false; _thenHotel = false;
+            if (_gDoorWon) { _gDoorWon = false; NextFloor(); return; }
             if (_gToFinal) { _gToFinal = false; GridFinal(); return; }
+            if (_gToDoor) { _gToDoor = false; GridDoorFight(Grid.NightFallen); return; }
             MapCase c = Grid.Pos;
             if (!c.Done)
             {
                 if (c.Kind == CaseKind.Gardien && _gStage == 1)
                 {
-                    _gStage = 2;
-                    if (CouncilOn) { StartCouncil(); return; }
-                }
-                if (c.Kind == CaseKind.Gardien && _gStage == 2)
-                {
                     _gStage = 3;
-                    // le Conseil a élu son Chef : c'est lui qui porte la Lanterne
-                    if (CouncilOn && Chief >= 0 && Chief != Grid.Chief) Grid.Appoint(Chief);
                     MapAnnounce a = Grid.AnnounceSure();
-                    Info("Le Gardien parle", new[] { "Le Gardien tombé dit la vérité : la Porte est à " + Pas(a.Val) + " d'ici.", "Cette distance est sûre. Elle est inscrite sur la carte." }, "gardien_parle");
+                    Info("Le Gardien parle", new[] { "Le Gardien tombé dit la vérité : la Porte de l'étage est à " + Pas(a.Val) + " d'ici.", "Cette distance est sûre. Elle est inscrite sur la carte." }, "gardien_parle");
                     return;
                 }
                 c.Done = true;
             }
             if (Grid.NightFallen && !_gNightSaid)
             {
-                _gNightSaid = true; _gToFinal = true;
-                Info("La Nuit tombe", new[] { "Vous avez trop marché. La Porte ne vous attend plus : Melchisédech vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
+                _gNightSaid = true;
+                if (LastFloor)
+                {
+                    _gToFinal = true;
+                    Info("La Nuit tombe", new[] { "Vous avez trop marché. La Porte ne vous attend plus : Melchisédech vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
+                }
+                else
+                {
+                    _gToDoor = true;
+                    Info("La Nuit tombe", new[] { "Vous avez trop marché à cet étage. Celui qui gardait la Porte vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
+                }
                 return;
             }
-            if (Grid.TribunalDue)
+            if (_gTribDue)
             {
-                Grid.TribunalDone = true;
+                _gTribDue = false;
                 if (Opt.Tribunal && Run.Possessed >= 0 && N >= 3) { _hotelBetween = false; StartTribunal(); return; }
             }
             if (Grid.NeedsElection) { StartElection(); return; }
+            // à chaque nouvelle case, le Chef consulte la boule de voyance avant que la table reparte
+            if (_gBallKey != BallKey && Grid.Chief >= 0) { StartLantern(); return; }
             StartMoveVote();
         }
 
@@ -215,13 +301,22 @@ namespace Deck.Rules.Flow
         {
             Phase = FlowPhase.Lantern;
             _gRead = Grid.LanternRead(Grid.Chief, Run.Possessed);
-            Say("lanterne", "La Lanterne s'allume pour toi seul : la Porte est à " + Pas(_gRead) + ". Dis à la table ce que tu veux.", 1, Grid.Chief, "lanterne");
-            Say("lanterne", NameOf(Grid.Chief) + " regarde dans la Lanterne.");
+            _gBallSeen = false; _gBallKey = BallKey;
+            Say("lanterne", NameOf(Grid.Chief) + " se penche sur la boule de voyance.", 0, -1, "lanterne");
         }
 
+        /// Le Chef touche la boule (MapAck) : elle lui montre la distance, à lui seul. Puis il annonce ce qu'il veut (Announce).
         private bool LanternIntent(FlowIntent it)
         {
-            if (it.Kind != IntentKind.Announce || it.player != Grid.Chief || it.a < 0 || it.a > 2 * Grid.K.N) return false;
+            if (it.player != Grid.Chief) return false;
+            if (it.Kind == IntentKind.MapAck)
+            {
+                if (_gBallSeen) return false;
+                _gBallSeen = true;
+                Say("lanterne", "La boule s'éclaire pour toi seul : la Porte est à " + Pas(_gRead) + ". Dis à la table ce que tu veux.", 1, Grid.Chief, "boule_lue");
+                return true;
+            }
+            if (it.Kind != IntentKind.Announce || !_gBallSeen || it.a < 0 || it.a > 2 * Grid.K.N) return false;
             Grid.Announce(Grid.Chief, it.a);
             Say("annonce", NameOf(Grid.Chief) + " annonce : la Porte est à " + Pas(it.a) + ".", 0, -1, "annonce");
             _gRead = -1;
@@ -270,7 +365,7 @@ namespace Deck.Rules.Flow
             {
                 case CaseKind.Combat: GridFight(c, NodeKind.Combat, _fights == 0 ? "a" : "x"); break;
                 case CaseKind.Elite: GridFight(c, NodeKind.Elite, "elite"); break;
-                case CaseKind.Gardien: GridFight(c, NodeKind.Elite, "boss"); break;
+                case CaseKind.Gardien: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Event:
                     if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
                     { _gAbductDone = true; StartEvent(false, AbductionId); }
@@ -331,8 +426,8 @@ namespace Deck.Rules.Flow
                         break;
                     }
                 case CaseKind.Porte:
-                    _gToFinal = true;
-                    Info("La Porte", new[] { "Elle est là. Derrière, la Terre.", "Devant, Melchisédech." }, "porte_trouvee");
+                    if (LastFloor) { _gToFinal = true; Info("La Porte", new[] { "Elle est là. Derrière, la Terre.", "Devant, Melchisédech." }, "porte_trouvee"); }
+                    else { _gToDoor = true; Info("La Porte de l'étage", new[] { "Elle est là. Derrière, l'étage suivant.", "Devant, quelqu'un vous attend." }, "porte_etage"); }
                     break;
                 case CaseKind.Nuee:
                     {
@@ -391,7 +486,7 @@ namespace Deck.Rules.Flow
             };
             enc.Foes.AddRange(src.Foes);
             Cat.Encounters["_carte"] = enc;
-            Run.Steps = Grid.Steps;
+            GridSteps();
             _fightKind = kind;
             Phase = FlowPhase.Combat;
             Combat = Run.StartCombat("_carte");
@@ -420,7 +515,7 @@ namespace Deck.Rules.Flow
             Run.Chapter = Opt.ChapterEncounters ? Opt.Chapters[ChapterOrder] + 1 : 0;
             // les pas sont déjà comptés par Run.Steps (courbe du fil combat) : ici, seulement les Autels et la Nuit
             int bonus = Grid.BossBonusHp + (Grid.NightFallen ? Grid.K.BossHpNight : 0);
-            Run.Steps = Grid.Steps;
+            GridSteps();
             StartCombat(NodeKind.Boss);
             ArcanaCombat k = Combat;
             if (k != null && bonus > 0)
@@ -564,12 +659,14 @@ namespace Deck.Rules.Flow
         // chacun une seule fois par partie ; un événement très rare (« Le Pain rompu ») lui en rend un. Plus de Dîme à payer.
 
         private readonly bool[] _gSabUsed = new bool[3];
-        private static readonly string[] SabNames = { "Gâter", "Lâcher un ange majeur", "Fausser la Porte" };
+        private static readonly string[] SabNames = { "Gâter", "Lâcher un ange majeur", "Fausser la Porte", "Troubler la boule" };
+        public const int CoupBall = 3, BallSabotages = 2;
         private static readonly string[] SabTexts =
         {
             "Un événement voisin devient un Autel du Prêtre : chacun y perd des PV et Melchisédech se renforce. La table voit toujours un événement.",
             "Une case voisine devient un combat de mini-boss. La table voit toujours l'ancienne case.",
-            "Si la table entre sur cette case voisine, la Porte saute au hasard ailleurs sur la carte."
+            "Si la table entre sur cette case voisine, la Porte saute au hasard ailleurs sur la carte.",
+            "La prochaine fois qu'un autre que toi lit la boule de voyance, elle ment de 2 pas, sans qu'il le sache. Deux fois par partie."
         };
 
         private bool SabFits(int sab, MapCase c)
@@ -583,9 +680,18 @@ namespace Deck.Rules.Flow
             return l;
         }
 
+        private bool BallCan() => Grid != null && !_gInFinal && GridPhase && _gFogLeft > 0 && !Grid.Fog && !(Phase == FlowPhase.Lantern);
+
         /// a = le sabotage (0 gâter, 1 ange majeur, 2 fausser la Porte), b = la direction de la case voisine visée.
         private bool GridCoup(int p, int sab, int dir)
         {
+            if (GridOn && p == Run.Possessed && sab == CoupBall)
+            {
+                if (!BallCan()) return false;
+                Grid.Fog = true; _gFogLeft--;
+                Say("sabotage", "La boule de voyance est troublée : le prochain Chef lira faux de " + Grid.K.FogShift + " pas, sans le savoir.", 1, p, "sabotage");
+                return true;
+            }
             if (!GridOn || p != Run.Possessed || dir < 0 || dir > 3 || !SabDirs(sab).Contains(dir)) return false;
             MapCase c = Grid.Toward(dir);
             bool ok = sab == CoupSpoil ? Grid.Spoil(c) : sab == CoupElite ? Grid.Ambush(c) : Grid.Rig(c);
@@ -617,11 +723,14 @@ namespace Deck.Rules.Flow
             bool poss = seat == Run.Possessed;
             GridV g = v.grid;
             g.on = true; g.n = m.K.N; g.x = m.Pos.X; g.y = m.Pos.Y; g.steps = m.Steps; g.night = m.K.Night;
+            g.seesAround = poss || seat == m.Chief; g.floor = m.Floor; g.floors = m.K.Floors; g.theme = m.Theme; g.floorName = FloorName; g.totalSteps = m.TotalSteps; g.tribunalFloor = m.K.TribunalFloor;
             g.tribunalAt = m.K.TribunalAt; g.tribunalDone = m.TribunalDone; g.mandate = m.K.Mandate; g.since = m.Since; g.chief = m.Chief;
-            g.doorMoves = m.Moved; g.angelHp = Cat.Balance.AwakeHp + m.Steps * Cat.Balance.AwakeHpStep; g.angelDamage = Cat.Balance.AwakeDamage + m.Steps * Cat.Balance.AwakeDamageStep; g.lostArm = _gLostArm;
+            g.doorMoves = m.Moved; g.angelHp = Cat.Balance.AwakeHp + Math.Max(0, Run.Steps) * Cat.Balance.AwakeHpStep; g.angelDamage = Cat.Balance.AwakeDamage + Math.Max(0, Run.Steps) * Cat.Balance.AwakeDamageStep; g.lostArm = _gLostArm;
             foreach (MapCase c in m.Cases)
             {
-                CaseKind k = m.Shown(c, poss);
+                // Toute la table : la case où elle est, celles où elle est passée, les Carole Hotel. Le Chef seul : les quatre voisines. Le possédé : tout.
+                bool chiefSight = seat == m.Chief && GrandMap.Dist(c, m.Pos) == 1;
+                CaseKind k = poss ? c.Kind : c.Seen || chiefSight ? (c.Mask != CaseKind.Hidden && !c.Done ? c.Mask : c.Kind) : CaseKind.Hidden;
                 bool trap = poss && c.Mask != CaseKind.Hidden && !c.Done;
                 g.cases.Add(new GridCaseV { x = c.X, y = c.Y, region = c.Region, kind = (int)k, seen = c.Seen, done = c.Done, trap = trap, mask = trap ? (int)c.Mask : 0, rigged = poss && c.Rigged });
             }
@@ -636,7 +745,7 @@ namespace Deck.Rules.Flow
                 for (int d = 0; d < 4; d++) if (m.Toward(d) != null) g.dirs.Add(d);
             if (Phase == FlowPhase.GrandMap || Phase == FlowPhase.Place) g.votes.AddRange(_gVotes);
             if (Phase == FlowPhase.Election) g.outgoing = m.Chief;
-            if (Phase == FlowPhase.Lantern && seat == m.Chief) g.lantern = _gRead;
+            if (Phase == FlowPhase.Lantern && seat == m.Chief) { g.ballReady = !_gBallSeen; if (_gBallSeen) g.lantern = _gRead; }
             if (Phase == FlowPhase.Place) { g.placeId = _gPlace; g.title = _gTitle; g.text = _gText; g.options.AddRange(_gOptions); }
             if (Phase == FlowPhase.MapInfo) { g.title = _gTitle; g.lines.AddRange(_gLines); g.acked = seat < _gAck.Length && _gAck[seat]; }
             if (poss)
@@ -645,8 +754,10 @@ namespace Deck.Rules.Flow
                 for (int k = 0; k < 3; k++)
                 {
                     List<int> dirs = SabDirs(k);
-                    g.coups.Add(new GridCoupV { id = k, name = SabNames[k], text = SabTexts[k], cost = 0, used = _gSabUsed[k], can = dirs.Count > 0, dirs = dirs });
+                    g.coups.Add(new GridCoupV { id = k, name = SabNames[k], text = SabTexts[k], cost = 0, used = _gSabUsed[k], can = dirs.Count > 0, dirs = dirs, left = _gSabUsed[k] ? 0 : 1 });
                 }
+                g.coups.Add(new GridCoupV { id = CoupBall, name = SabNames[CoupBall], text = SabTexts[CoupBall], cost = 0, used = _gFogLeft <= 0, can = BallCan(), left = _gFogLeft });
+                g.fog = m.Fog;
             }
             // le vocal reste ouvert sur toute la carte : on se dispute en marchant
             if (GridPhase) v.voiceChat = true;
@@ -678,6 +789,7 @@ namespace Deck.Rules.Flow
                     }
                 case FlowPhase.Lantern:
                     {
+                        if (g.ballReady) return FlowIntent.Of(p, IntentKind.MapAck);
                         if (g.lantern < 0) return null;
                         int say = g.lantern;
                         if (v.possessed) say = g.lantern >= 3 && rng.Next(2) == 0 ? g.lantern - 2 : g.lantern + 2;
@@ -706,7 +818,7 @@ namespace Deck.Rules.Flow
                         if (v.possessed && ArcanaGame.BotsSabotage)
                         {
                             GridCoupV coup = g.coups.Where(c => c.can).OrderBy(c => rng.Next(100)).FirstOrDefault();
-                            if (coup != null && rng.Next(2) == 0) return FlowIntent.Of(p, IntentKind.Coup, coup.id, coup.dirs[rng.Next(coup.dirs.Count)]);
+                            if (coup != null && rng.Next(2) == 0) return FlowIntent.Of(p, IntentKind.Coup, coup.id, coup.dirs.Count > 0 ? coup.dirs[rng.Next(coup.dirs.Count)] : -1);
                         }
                         return FlowIntent.Of(p, IntentKind.MapMove, Dir(v, g, rng));
                     }
