@@ -1176,7 +1176,7 @@
   };
   // Carte du chapitre : une feuille au milieu, on monte du bas vers le haut ; les étapes sont de petites icônes sans étiquette, la légende est à droite.
   // Les tracés des joueurs sur la carte : un trait de craie grasse, à la couleur de la classe (le jaune du Hibou est foncé pour se lire sur le papier).
-  const TRACE = { rat: RED, crapaud: GREEN, hibou: '#d49a16', serpent: BLUE };
+  const TRACE = { rat: RED, crapaud: GREEN, hibou: '#d49a16', serpent: BLUE, poisson: TEAL, chien: SIENNA };
   function crayon(ctx, seed, pts, color, w) {
     const rr = K.rnd(seed), P = [], cr = (a, b, c, d, t) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
     for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)], n = Math.max(2, Math.round(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 4));

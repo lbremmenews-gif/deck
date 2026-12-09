@@ -21,6 +21,9 @@ namespace Deck.UI
             TraitorText = traitorText;
         }
 
+        /// <summary>Le même plan, la carte désignée à une autre place de la planche (planche propre à la table : GreyboxUI.CinemaAtlas).</summary>
+        public PossessionPlan WithChosen(int slot) => new PossessionPlan(Reveal, slot, TraitorText);
+
         public static PossessionPlan For(PlayerView view)
         {
             if (view == null || !view.isTraitor) return new PossessionPlan(0f, 0, false);

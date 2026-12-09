@@ -196,11 +196,13 @@ namespace Deck.UI
             F.OverV o = f.over;
             bool restes = o.winner == "restes";
             string head = restes ? "LES RESTES L'EMPORTENT" : "MELCHISÉDECH L'EMPORTE";
+            UnlockCheck(o); // le héros que cette fin ouvre est écrit dans le fichier du joueur, dès maintenant
             if (!_overIntroDone)
             {
                 EndIntro(head, restes ? UiKit.Cream : UiKit.Hex(0xe8573f), o.text, () => { _overIntroDone = true; Redraw(); });
                 return;
             }
+            if (DrawUnlock(o)) return; // « Nouveau héros » : entre le bandeau de fin et la feuille (CombatScreen.Unlock.cs)
             PaperBack(_phase);
             TextMeshProUGUI w = Txt(_phase, head, 26, restes ? UiKit.Green : UiKit.Red, true, TextAlignmentOptions.Center, 7);
             Place(w.rectTransform, 960, 120, 1200, 36);

@@ -503,7 +503,7 @@ namespace Deck.UI
             if (phase != F.FlowPhase.Hotel) { _pendingBuy = -1; _hotelView = 0; _upPick = -1; _hotelArrived = false; }
             if (phase == F.FlowPhase.Map || phase == F.FlowPhase.Event || phase == F.FlowPhase.Hotel) _fiolesFound.Clear();
             if (phase != F.FlowPhase.Reward) { _rewardSeen = false; _rewardIntroDone = false; }
-            if (!(v.over || phase == F.FlowPhase.Over)) _overIntroDone = false;
+            if (!(v.over || phase == F.FlowPhase.Over)) { _overIntroDone = false; UnlockForget(); }
             if (phase != F.FlowPhase.Event || f.evt.stage != 1) _hammerTarget = -1;
             if (v.over || phase == F.FlowPhase.Over) { DrawOverV2(v, f); return; }
             switch (phase)

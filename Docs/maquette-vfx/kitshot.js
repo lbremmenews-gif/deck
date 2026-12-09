@@ -27,7 +27,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('option_barre_survol', 800, 110, x => K.shape(x, K.rnd(871), [[24, 10], [776, 10], [792, 55], [776, 100], [24, 100], [8, 55]], '#45424d', 5));
     mk('fleche_suite', 300, 110, x => K.shape(x, K.rnd(881), [[10, 20], [210, 20], [210, 6], [290, 55], [210, 104], [210, 90], [10, 90], [34, 55]], K.RED, 6));
     mk('fleche_retour', 300, 110, x => K.shape(x, K.rnd(882), [[290, 20], [90, 20], [90, 6], [10, 55], [90, 104], [90, 90], [290, 90], [266, 55]], K.RED, 6));
-    ['rat', 'crapaud', 'hibou', 'serpent'].forEach(cls => mk('signe_' + cls, 96, 96, x => { const r = K.rnd(71); K.blob(x, r, 48, 48, 38, 38, U.CLASS[cls], 6); U.classSign(x, r, cls, 48, 48, 2.1); }));
+    ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien'].forEach(cls => mk('signe_' + cls, 96, 96, x => { const r = K.rnd(71); K.blob(x, r, 48, 48, 38, 38, U.CLASS[cls], 6); U.classSign(x, r, cls, 48, 48, 2.1); }));
     mk('carte_surbrillance', 424, 640, x => box(x, K.rnd(141), 8, 8, 416, 632, K.YELLOW, 6));
     mk('carte_ombre', 384, 600, x => { x.globalAlpha = 0.28; x.fillStyle = K.INK; x.fillRect(6, 6, 372, 588); });
     U.glyphs.forEach(g => mk('picto_' + g, 128, 128, x => U.glyph(x, g, 64, 64, 1.05, 7)));

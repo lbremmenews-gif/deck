@@ -33,6 +33,8 @@ namespace Deck.Net
                 case "crapaud": return "Le Crapaud";
                 case "hibou": return "Le Hibou";
                 case "serpent": return "Le Serpent";
+                case "poisson": return "Le Poisson";
+                case "chien": return "Le Chien";
                 default: return "pas encore choisi";
             }
         }

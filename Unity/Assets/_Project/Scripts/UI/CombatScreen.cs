@@ -1947,6 +1947,7 @@ namespace Deck.UI
             if (_art == null || _art.vfx == null || !_unitsById.TryGetValue(heroId, out UnitW uw) || !uw.hero) return;
             _art.HeroCard(uw.vfxClass, out int kind);
             if (kind < 0) return;
+            if (kind > 3) kind = 0; // le Poisson et le Chien n'ont pas encore leur encre : blessés, ils reçoivent les griffures
             if (kind == 2 && !blessing) kind = 0; // le Hibou blessé reçoit les griffures ; ses rayons dorés restent pour ses bénédictions
             if (blessing && kind != 2) return;
             const float extent = 1.5f;

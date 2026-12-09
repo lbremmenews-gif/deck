@@ -18,6 +18,18 @@ namespace Deck.Authority
     {
         /// <summary>Les classes, dans l'ordre des sièges par défaut.</summary>
         public static readonly string[] ClassIds = { "rat", "crapaud", "hibou", "serpent" };
+        /// <summary>Tous les héros jouables, ceux à débloquer compris (demande de Loïc du 9 décembre : le Poisson, le Chien).</summary>
+        public static readonly string[] AllClassIds = { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" };
+        /// <summary>Les robots qui complètent une table prennent les héros d'entrée, le Hibou d'abord : sans lui une table tient mal.</summary>
+        public static readonly string[] RobotOrder = { "hibou", "rat", "crapaud", "serpent" };
+
+        /// <summary>La table d'une partie seul : mon héros et trois héros d'entrée. Un héros à débloquer prend la place du Serpent
+        /// (mesure des robots : c'est la table qui tient le mieux).</summary>
+        public static string[] SoloTable(string mine)
+        {
+            if (Array.IndexOf(ClassIds, mine) >= 0 || Array.IndexOf(AllClassIds, mine) < 0) return ClassIds;
+            return new[] { "rat", "crapaud", "hibou", mine };
+        }
 
         /// <summary>Les indices (épreuves, Veillée, dépositions). Faux tant que leurs écrans ne sont pas faits : sinon un joueur reste bloqué devant une phase sans écran.</summary>
         public static bool CluesEnabled = true;
@@ -58,6 +70,8 @@ namespace Deck.Authority
                 case "guerrier": case "crapaud": return "crapaud";
                 case "pretre": case "hibou": return "hibou";
                 case "mage": case "serpent": return "serpent";
+                case "poisson": return "poisson";
+                case "chien": return "chien";
                 default: return "rat";
             }
         }
@@ -70,6 +84,8 @@ namespace Deck.Authority
                 case "rat": return "bouffon";
                 case "crapaud": return "guerrier";
                 case "hibou": return "pretre";
+                case "poisson": return "poisson";
+                case "chien": return "chien";
                 default: return "mage";
             }
         }

@@ -49,7 +49,12 @@ namespace Deck.UI
         private RectTransform _bigCard;
         private Image _okTab;
 
-        private static readonly string[] Classes = { "rat", "crapaud", "hibou", "serpent" };
+        /// <summary>Les quatre héros d'entrée, puis les deux à débloquer (Profile.Open dit s'ils sont jouables sur cette machine).</summary>
+        private static readonly string[] Classes = { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" };
+        /// <summary>Pour le test : vignettes posées, dont verrouillées ; la fiche montrée est-elle celle d'un héros verrouillé.</summary>
+        public int DebugThumbs, DebugLockedThumbs;
+        public bool DebugShownLocked;
+        public string DebugShownClass => _shownCls;
         private static readonly string[] TitleWords = { "JOUER SEUL", "JOUER À PLUSIEURS", "COLLECTION", "RÉGLAGES", "QUITTER" };
         private static readonly float[] TitleY = { 620f, 682f, 744f, 806f, 868f };
         private static readonly Color Veil = new Color(0.114f, 0.102f, 0.137f, 0.7f);
@@ -329,6 +334,11 @@ namespace Deck.UI
             if (fiche.sprite == null) fiche.color = new Color(0.114f, 0.102f, 0.137f, 0.9f);
             TextMeshProUGUI name = Txt(_page, Caps(hc != null ? hc.Name : cls), 78, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft, 2);
             PlaceTL(name.rectTransform, 200, 366 - 50, 700, 100);
+            bool locked = !Profile.Open(cls);
+            DebugShownLocked = locked;
+            if (locked) DrawLockedHero(hc);
+            else
+            {
             Image heart = Img(_page, "picto_coeur", "Coeur"); Place(heart.rectTransform, 218, 446, 34, 34);
             TextMeshProUGUI hp = Txt(_page, hc != null ? hc.MaxHp + "/" + hc.MaxHp : "", 27, HpRed, true, TextAlignmentOptions.MidlineLeft);
             PlaceTL(hp.rectTransform, 246, 426, 140, 40);
@@ -349,17 +359,24 @@ namespace Deck.UI
 
             // La carte animée du héros, en très grand.
             _bigCard = HeroCard(_page, cls, 1176f + 274f, 74f + 428f, 548f, -1.7f);
+            }
 
-            float[] tx = { 700f, 836f, 972f, 1108f };
-            for (int i = 0; i < 4; i++)
+            // Six vignettes : les quatre héros d'entrée, puis le Poisson et le Chien (sombres, « ? », tant qu'ils ne sont pas débloqués).
+            // La rangée finit au même endroit qu'avant (elle ne passe pas sous la grande carte) et s'allonge vers la gauche.
+            float[] tx = { 430f, 566f, 702f, 838f, 974f, 1110f };
+            DebugThumbs = 0; DebugLockedThumbs = 0;
+            for (int i = 0; i < Classes.Length; i++)
             {
                 string c = Classes[i];
+                bool open = Profile.Open(c);
                 bool mine = _picked && c == _cls;
                 TableSeatInfo taker = TakenBy(c);
                 RectTransform t = UiKit.Rect("Vignette " + c, _page);
                 Place(t, tx[i], 926f - (mine ? 14f : 0f), 112, 140);
                 if (mine) { Image hl = Img(t, "vignette_surbrillance", "Surbrillance"); Local(hl.rectTransform, 0, 0, 152, 180); }
-                Image v = Img(t, "vignette_" + c, "Image"); Local(v.rectTransform, 0, 0, 132, 160);
+                Image v = Img(t, open ? "vignette_" + c : "vignette_verrou", "Image"); Local(v.rectTransform, 0, 0, 132, 160);
+                if (v.sprite == null) v.color = open ? UiKit.Cream : UiKit.Ink;
+                DebugThumbs++; if (!open) DebugLockedThumbs++;
                 if (taker != null)
                 {
                     v.color = new Color(0.45f, 0.43f, 0.42f, 1f); // pris par un autre joueur : grisé
@@ -497,6 +514,8 @@ namespace Deck.UI
 
         private void Pick(string cls)
         {
+            // pas encore débloqué sur cette machine : on montre sa fiche (ce qui l'ouvre), on ne le prend pas
+            if (!Profile.Open(cls)) { Sfx.Play("carte_refusee", 0.6f); if (_shownCls != cls) { _shownCls = cls; _cardIn = Time.time; Show(Page.Hero); } return; }
             if (_tableSeats != null) { if (TakenBy(cls) != null) { Sfx.Play("carte_refusee", 0.6f); return; } _cls = cls; _shownCls = cls; _picked = true; _cardIn = Time.time; Sfx.Play("carte_prise", 0.8f); TablePick?.Invoke(cls); Show(Page.Hero); return; }
             _cls = cls; _shownCls = cls; _picked = true;
             _cardIn = Time.time;
@@ -506,7 +525,7 @@ namespace Deck.UI
 
         private void Validate()
         {
-            if (!_picked) return;
+            if (!_picked || !Profile.Open(_cls)) return;
             if (_tableSeats != null) { Sfx.Play("clic"); TableReady?.Invoke(!MeReady); return; }
             Sfx.Play("clic");
             PlayerPrefs.SetString("derniere_classe", _cls);
@@ -603,8 +622,9 @@ namespace Deck.UI
                     if (want != _shownCls) { _shownCls = want; _cardIn = Time.time; Show(Page.Hero); break; }
                     if (kb != null && (kb.leftArrowKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame))
                     {
-                        int k = Array.IndexOf(Classes, _cls);
-                        k = (k + (kb.rightArrowKey.wasPressedThisFrame ? 1 : 3)) % 4;
+                        // les flèches passent d'un héros jouable au suivant (les verrouillés sont sautés)
+                        int k = Mathf.Max(0, Array.IndexOf(Classes, _cls)), step = kb.rightArrowKey.wasPressedThisFrame ? 1 : Classes.Length - 1;
+                        for (int tries = 0; tries < Classes.Length; tries++) { k = (k + step) % Classes.Length; if (Profile.Open(Classes[k])) break; }
                         Pick(Classes[k]);
                         break;
                     }
@@ -751,9 +771,33 @@ namespace Deck.UI
 
         private Texture2D DecorTex(string name)
         {
-            if (_art == null || _art.decors == null) return null;
-            foreach (Texture2D t in _art.decors) if (t != null && t.name == name) return t;
-            return null;
+            if (_art != null && _art.decors != null)
+                foreach (Texture2D t in _art.decors) if (t != null && t.name == name) return t;
+            return GreyboxArt.Extra("Decors/" + name); // lavis du Poisson et du Chien : Resources/Decors
+        }
+
+        /// <summary>La fiche d'un héros pas encore débloqué : ce qui l'ouvre, et une carte sombre à la place de la sienne.</summary>
+        private void DrawLockedHero(HeroClass hc)
+        {
+            TextMeshProUGUI k = Txt(_page, "HÉROS À DÉBLOQUER", 27, HpRed, true, TextAlignmentOptions.MidlineLeft, 3);
+            PlaceTL(k.rectTransform, 200, 426, 680, 40);
+            TextMeshProUGUI t = Txt(_page, hc != null && !string.IsNullOrEmpty(hc.UnlockText) ? hc.UnlockText : "Pas encore débloqué.", 27, UiKit.Cream, false, TextAlignmentOptions.TopLeft);
+            t.textWrappingMode = TextWrappingModes.Normal;
+            t.lineSpacing = 2f;
+            PlaceTL(t.rectTransform, 200, 490, 680, 100);
+            // la carte : même place et même pente que celle d'un héros, sombre, un point d'interrogation
+            const float w = 548f, h = w * 1.5625f;
+            RectTransform box = UiKit.Rect("Carte verrouillée", _page);
+            Place(box, 1176f + 274f, 74f + 428f, w, h);
+            box.localEulerAngles = new Vector3(0, 0, -1.7f);
+            Image paper = Img(box, null, "Papier"); paper.color = UiKit.Cream; Local(paper.rectTransform, 0, 0, w, h);
+            UiKit.InkOutline(paper.gameObject, 6f);
+            Image dark = Img(box, null, "Nuit"); dark.color = UiKit.Ink; Local(dark.rectTransform, 0, -4f, w - 76f, h - 190f);
+            TextMeshProUGUI q = Txt(box, "?", 300, UiKit.Cream, true, TextAlignmentOptions.Center);
+            Local(q.rectTransform, 0, -10f, 300, 360);
+            TextMeshProUGUI nm = Txt(box, Caps(hc != null ? hc.Name : "?"), 40, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
+            Local(nm.rectTransform, 0, h * 0.5f - 62f, w - 80f, 56);
+            _bigCard = box;
         }
 
         private RectTransform HeroCard(Transform parent, string cls, float cx, float cy, float w, float tilt)
