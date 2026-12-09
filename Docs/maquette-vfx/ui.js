@@ -3,7 +3,8 @@
 (function () {
   const K = window.inkKit, { INK, CREAM, RED, GREEN, BLUE, YELLOW, FLESH } = K;
   const SERIF = 'Georgia, "DejaVu Serif", serif';
-  const CLASS = { rat: RED, crapaud: GREEN, hibou: YELLOW, serpent: BLUE, neutre: '#d8cdb0', malediction: '#45424d', atout: '#45424d' };
+  const TEAL = '#3f8f9a', SIENNA = '#a5683a';
+  const CLASS = { rat: RED, crapaud: GREEN, hibou: YELLOW, serpent: BLUE, poisson: TEAL, chien: SIENNA, neutre: '#d8cdb0', malediction: '#45424d', atout: '#45424d' };
 
   function at(ctx, x, y, k, fn) { ctx.save(); ctx.translate(x, y); ctx.scale(k, k); fn(); ctx.restore(); }
   function text(ctx, str, x, y, size, opt) {
@@ -48,7 +49,7 @@
   //   serpent  bleu    · losange       · bord en écailles                 · écailles
   // Les zones utiles ne bougent pas : coût (48, 46), titre (222, 46), image (192, 190), type (112..272, 288..324), texte (26..358, 336..572).
   function cardFrame(ctx, cls, seed) {
-    const r = K.rnd(seed || 3), col = CLASS[cls] || CLASS.neutre, own = cls === 'rat' || cls === 'crapaud' || cls === 'hibou' || cls === 'serpent';
+    const r = K.rnd(seed || 3), col = CLASS[cls] || CLASS.neutre, own = cls === 'rat' || cls === 'crapaud' || cls === 'hibou' || cls === 'serpent' || cls === 'poisson' || cls === 'chien';
     K.shape(ctx, r, [[6, 6], [378, 6], [378, 594], [6, 594]], own ? col : CREAM, 9);
     if (own) K.shape(ctx, r, [[19, 19], [365, 19], [365, 581], [19, 581]], CREAM, 3);
     // un Atout n'est à personne : ses quatre bords portent les couleurs des quatre bêtes
@@ -88,6 +89,17 @@
       pts.push([354, 300]); for (let i = 8; i >= 0; i--) { if (i >= 2 && i <= 6) { if (i === 6) pts.push([282, 300], [102, 300]); continue; } pts = pts.concat(arc(48 + i * 36, 300, 18, 16, 0, Math.PI, 5)); }
       K.shape(ctx, r, pts, col, 5);
       for (let j = 0; j < 2; j++) for (let i = 0; i < (j ? 8 : 9); i++) { const x = (j ? 66 : 48) + i * 36; if (x > 96 && x < 288 && j === 1) continue; K.line(ctx, r, arc(x, 112 + j * 20, 15, 12, Math.PI, Math.PI * 2, 5), 2, INK, 0.2); }
+    } else if (cls === 'poisson') {
+      // le haut du panneau en vagues, des bulles qui montent sur les côtés
+      let pts = [[30, 304], [30, 96]]; for (let i = 0; i < 9; i++) pts = pts.concat(arc(48 + i * 36, 96, 18, i % 2 ? 6 : 14, Math.PI, Math.PI * 2, 5));
+      pts.push([354, 304]); K.shape(ctx, r, pts, col, 5);
+      [[48, 270, 8], [58, 236, 5], [44, 204, 7], [336, 268, 7], [326, 232, 9], [340, 196, 5]].forEach(w => { K.blob(ctx, r, w[0], w[1], w[2], w[2], CREAM, 2.2); });
+      K.line(ctx, r, [[100, 296], [130, 292], [160, 296]], 2.2, INK, 0.3); K.line(ctx, r, [[224, 296], [254, 292], [284, 296]], 2.2, INK, 0.3);
+    } else if (cls === 'chien') {
+      // un collier : le bas du panneau porte des pointes, un os de chaque côté
+      K.shape(ctx, r, [[30, 80], [354, 80], [354, 304], [30, 304]], col, 5);
+      [[44, 0], [78, 0], [282, 0], [316, 0]].forEach(f => K.shape(ctx, r, [[f[0], 304], [f[0] + 24, 304], [f[0] + 12, 328]], YELLOW, 3));
+      [[52, 110, 0.6], [332, 110, -0.6], [52, 270, -0.6], [332, 270, 0.6]].forEach(t => { ctx.save(); ctx.translate(t[0], t[1]); ctx.rotate(t[2]); K.shape(ctx, r, [[-10, -3], [10, -3], [10, 3], [-10, 3]], CREAM, 2.2); [[-11, -4], [-11, 4], [11, -4], [11, 4]].forEach(q => K.blob(ctx, r, q[0], q[1], 4, 4, CREAM, 2.2)); ctx.restore(); });
     } else if (cls === 'atout') {
       // un panneau sombre, et de chaque côté de l'étiquette deux fanions : rouge et vert, jaune et bleu
       K.shape(ctx, r, [[30, 78], [354, 78], [354, 306], [30, 306]], col, 5);
@@ -103,6 +115,8 @@
     if (cls === 'crapaud') K.shape(ctx, r, [[14, 12], [82, 12], [82, 52], [48, 88], [14, 52]], YELLOW, 7);
     else if (cls === 'serpent') K.shape(ctx, r, [[48, 2], [92, 46], [48, 90], [4, 46]], YELLOW, 7);
     else if (cls === 'hibou') { K.rays(ctx, r, 48, 46, 34, 44, 50, 14, YELLOW, YELLOW, 2.5); K.blob(ctx, r, 48, 46, 34, 34, YELLOW, 7); }
+    else if (cls === 'poisson') { K.blob(ctx, r, 48, 46, 36, 36, YELLOW, 7); K.line(ctx, r, [[26, 40], [32, 28], [42, 20]], 3.5, CREAM, 0.3); }
+    else if (cls === 'chien') { K.shape(ctx, r, [[48, 6], [84, 26], [84, 66], [48, 88], [12, 66], [12, 26]], YELLOW, 7); }
     else { K.blob(ctx, r, 48, 46, 36, 36, YELLOW, 7); if (cls === 'rat') K.line(ctx, r, K.ellipsePts(48, 46, 28, 28, 24).concat([[76, 46]]), 2.2, INK, 0.2); }
     // le sceau de la classe, à cheval sur le bas du cadre
     if (own) { K.blob(ctx, r, 192, 573, 19, 19, col, 4); classSign(ctx, r, cls, 192, 573, 1); }
@@ -117,6 +131,8 @@
       else if (cls === 'crapaud') K.shape(ctx, r, [[-11, 8], [-11, -6], [-5, 2], [0, -9], [5, 2], [11, -6], [11, 8]], CREAM, 2);
       else if (cls === 'hibou') { K.blob(ctx, r, -6, 0, 6.5, 6.5, CREAM, 2); K.blob(ctx, r, 6, 0, 6.5, 6.5, CREAM, 2); K.blob(ctx, r, -6, 0, 2, 2, INK, 0); K.blob(ctx, r, 6, 0, 2, 2, INK, 0); K.shape(ctx, r, [[-3, 6], [3, 6], [0, 11]], CREAM, 1.5); }
       else if (cls === 'serpent') K.line(ctx, r, [[8, -8], [-2, -9], [-8, -4], [-2, 1], [6, 3], [8, 8], [-2, 10], [-9, 8]], 4.5, CREAM, 0.2);
+      else if (cls === 'poisson') { K.shape(ctx, r, [[-4, 0], [-12, -7], [-11, 7]], CREAM, 1.5); K.shape(ctx, r, [[-6, 0], [2, -7], [12, 0], [2, 7]], CREAM, 1.8); K.blob(ctx, r, 5, -1, 1.6, 1.6, INK, 0); }
+      else if (cls === 'chien') { K.blob(ctx, r, 0, 4, 6.5, 5.5, CREAM, 1.8); [[-8, -3], [-3, -9], [3, -9], [8, -3]].forEach(q => K.blob(ctx, r, q[0], q[1], 2.8, 2.8, CREAM, 1.2)); }
     });
   }
   function cardFace(ctx, d, seed) {

@@ -1423,7 +1423,7 @@ namespace Deck.Rules.Flow
             if (d.Kind == CardKind.Malediction) return "malediction";
             switch (d.ClassId)
             {
-                case ArcanaContent.Crapaud: case ArcanaContent.Rat: case ArcanaContent.Hibou: case ArcanaContent.Serpent: case ArcanaContent.AtoutClass: return d.ClassId;
+                case ArcanaContent.Crapaud: case ArcanaContent.Rat: case ArcanaContent.Hibou: case ArcanaContent.Serpent: case ArcanaContent.Poisson: case ArcanaContent.Chien: case ArcanaContent.AtoutClass: return d.ClassId;
                 default: return d.Archetype == "ovni" ? "ovni" : "neutre";
             }
         }
