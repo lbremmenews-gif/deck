@@ -101,7 +101,9 @@ namespace Deck.UI
                 parts.Add((i == me ? "toi" : ClueName(f, i, me)) + " " + r.selfBled[i] + ", rendu " + back);
             }
             if (parts.Count == 0) return "";
-            return "Sang versé par ses propres cartes : " + string.Join("  ·  ", parts) + ". Les coups des anges, eux, ne sont jamais rendus.";
+            // à trois ou quatre noms, la phrase sur les coups des anges faisait tomber la ligne à la plus petite taille : elle ne sort
+            // qu'à un ou deux noms (elle reste dans la bulle de la vie de la table)
+            return "Sang versé par ses propres cartes : " + string.Join("  ·  ", parts) + (parts.Count <= 2 ? ". Les coups des anges, eux, ne sont jamais rendus." : ".");
         }
 
         /// <summary>

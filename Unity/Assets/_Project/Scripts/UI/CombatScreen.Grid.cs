@@ -766,12 +766,13 @@ namespace Deck.UI
             {
                 // « Coche une annonce » ne se dit que s'il y a une annonce à cocher (capture du 9 décembre : la phrase sortait dès le départ)
                 bool anySaid = g.announces.Any(x => !x.old);
-                string felt = "Feutre : maintiens le clic sur la carte et dessine, tout le monde voit tes traits. Clic droit : ton dernier trait s'efface.";
-                TextMeshProUGUI hint = Txt(_phase, anySaid ? "Coche une annonce : les cases à cette distance s'allument sur la carte. Coches-en deux : seules restent celles qui vont avec les deux.\n" + felt : felt, 17, CountGrey, false, TextAlignmentOptions.TopLeft);
+                // deux phrases courtes, une ligne chacune (les quatre lignes d'avant chargeaient le bas de l'écran)
+                string felt = "Feutre : clic maintenu pour dessiner sur la carte, vu de tous. Clic droit : efface ton trait.";
+                TextMeshProUGUI hint = Txt(_phase, anySaid ? "Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n" + felt : felt, 17, CountGrey, false, TextAlignmentOptions.TopLeft);
                 hint.fontStyle = FontStyles.Italic;
                 hint.textWrappingMode = TextWrappingModes.Normal;
                 hint.enableAutoSizing = true; hint.fontSizeMin = 13; hint.fontSizeMax = 17;
-                PlaceTL(hint.rectTransform, GridRx, anySaid ? 898f : 950f, w, anySaid ? 112f : 60f); // quatre lignes au plus, au-dessus de la ligne du lecteur (y 1022)
+                PlaceTL(hint.rectTransform, GridRx, anySaid ? 944f : 972f, w, anySaid ? 66f : 38f); // deux lignes au plus, au-dessus de la ligne du lecteur (y 1022)
                 return;
             }
             // Les sabotages (demande de Loïc, 8 décembre au soir) : gratuits, une fois chacun, sur une case voisine. Le possédé en choisit un,
