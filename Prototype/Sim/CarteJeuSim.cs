@@ -21,12 +21,17 @@ namespace Deck.Sim
             var deadAt = new List<int>(); var perFloor = new int[8]; var perFloorN = new int[8]; var deadOn = new Dictionary<string, int>();
             for (int n = 0; n < games; n++)
             {
-                ulong seed = (ulong)(1000 + n); if (Environment.GetEnvironmentVariable("GRAINE") != null) seed = ulong.Parse(Environment.GetEnvironmentVariable("GRAINE"));
+                ulong seed = (ulong)(1000 + n + (int.TryParse(Environment.GetEnvironmentVariable("SEEDOFF"), out int so) ? so : 0)); if (Environment.GetEnvironmentVariable("GRAINE") != null) seed = ulong.Parse(Environment.GetEnvironmentVariable("GRAINE"));
                 FlowOptions opt = FlowOptions.GrandMap();
                 // CARTE_LOIN=1 : la table voit de loin Gardiens, Hôtels et Christ (l'ancien réglage) ; CARTE_LOIN=hotel : les Hôtels seulement
                 string loin = Environment.GetEnvironmentVariable("CARTE_LOIN");
                 if (loin == "1") { opt.Map.SeeGardiens = true; opt.Map.SeeHotels = true; opt.Map.SeeChrist = true; }
                 else if (loin == "hotel") opt.Map.SeeHotels = true;
+                // ETAGES=3 : la partie en 3 étages au lieu du réglage du jeu (pour comparer)
+                if (int.TryParse(Environment.GetEnvironmentVariable("ETAGES"), out int etages) && etages > 0) opt.Map.Floors = etages;
+                // EVEIL=1/2 : Run.Steps = pas × 1 / 2 (au lieu du réglage du jeu)
+                string eveil = Environment.GetEnvironmentVariable("EVEIL");
+                if (eveil != null && eveil.Contains('/')) { opt.Map.AwakeNum = int.Parse(eveil.Split('/')[0]); opt.Map.AwakeDen = int.Parse(eveil.Split('/')[1]); }
                 var g = new ArcanaGame(ArcanaContent.Build(), seed, opt);
                 for (int i = 0; i < 4; i++) g.AddPlayer(Classes[i]);
                 g.Start(); g.AutoBags();

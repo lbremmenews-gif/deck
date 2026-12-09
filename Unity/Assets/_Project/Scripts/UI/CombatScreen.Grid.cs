@@ -1022,7 +1022,7 @@ namespace Deck.UI
         /// <summary>Pour le test : nombre de cases de l'échelle des étages dessinées, et l'étage cerclé (1 = le premier ; 0 : pas d'échelle).</summary>
         public int DebugGridFloorBoxes, DebugGridFloorNow;
 
-        /// <summary>Sous le plateau : l'échelle des étages (demande de Loïc, 9 décembre : quatre étages, le dernier est celui de Melchisédech).
+        /// <summary>Sous le plateau : l'échelle des étages (demande de Loïc, 9 décembre : des étages, le dernier est celui de Melchisédech ; trois depuis le soir du 9).
         /// Ceux d'avant, celui où est la table (cerclé de rouge, avec son nom et sa couleur), ceux d'après.</summary>
         private void GridFloors(Transform parent, F.GridV g, float x0, float y, float w)
         {

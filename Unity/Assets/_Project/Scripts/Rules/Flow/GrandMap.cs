@@ -49,9 +49,13 @@ namespace Deck.Rules.Flow
         public int Gardiens = 3, Hotels = 3, Coffres = 6, Sacres = 3, Cloches = 2, Pieges = 5, Christs = 1, Secrets = 4;
         /// Les étages (demande de Loïc du 9 décembre) : Floors étages ; la Porte de chacun est un sous-boss, celle du dernier est Melchisédech.
         /// Les premiers étages font SmallN de côté, le dernier FinalN. Le tribunal se tient en arrivant à l'étage TribunalFloor (compté de 0).
-        public int Floors = 4, SmallN = 7, FinalN = 9, TribunalFloor = 2;
+        /// 3 étages depuis le retour de Loïc du 9 décembre au soir (« je pense qu'il y a un chapitre en trop ») : deux petits étages, puis celui de
+        /// Melchisédech. Le tribunal se tient en arrivant au dernier, vers le milieu de la partie en pas.
+        public int Floors = 3, SmallN = 7, FinalN = 9, TribunalFloor = 2;
         /// L'Éveil suit les pas de toute la partie : Run.Steps = pas * AwakeNum / AwakeDen.
-        public int AwakeNum = 2, AwakeDen = 5;
+        /// 1/2 depuis le passage à 3 étages (2/5 avec 4) : la partie fait 22 pas au lieu de 28, les anges montent plus vite pour que
+        /// Melchisédech garde la même force. Robots, 2 × 600 parties : la table gagne 54-55 % (52-56 % avec 4 étages ; 67-68 % à 3 étages sans ce réglage).
+        public int AwakeNum = 1, AwakeDen = 2;
 
         /// Les règles d'un étage (0 = le premier). Un petit étage : une carte de SmallN, peu de lieux ; le dernier : FinalN, davantage.
         public GrandMapRules ForFloor(int floor)

@@ -24,7 +24,7 @@ POUR JOUER ENSEMBLE
 
 À SAVOIR
 
-- Une partie dure environ une heure. Prévoyez le temps.
+- Une partie dure environ 45 minutes. Prévoyez le temps.
 - Les règles sont dans COMMENT_JOUER.txt, à côté du jeu, et dans le jeu : COLLECTION, puis « Comment jouer ».
 - Échap ouvre le menu.
 - Sur la carte d'un étage, on peut dessiner au feutre : clic maintenu. Tout le monde voit les traits. Clic droit : on efface son dernier trait.

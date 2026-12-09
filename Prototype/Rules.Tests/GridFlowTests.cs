@@ -327,14 +327,14 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Quatre_etages_un_sous_boss_devant_chaque_Porte_et_le_dernier_plus_grand()
+        public void Trois_etages_un_sous_boss_devant_chaque_Porte_et_le_dernier_plus_grand()
         {
             int reachedTop = 0;
             for (ulong seed = 71; seed <= 78; seed++)
             {
                 ArcanaGame g = NewGame(seed);
                 Assert.Equal(7, g.ViewFor(0).grid.n);
-                Assert.Equal(4, g.ViewFor(0).grid.floors);
+                Assert.Equal(3, g.ViewFor(0).grid.floors);
                 var names = new List<string>(); int lastFloor = -1; bool bossDoor = false;
                 Play(g, seed, null, x =>
                 {
@@ -343,7 +343,7 @@ namespace Deck.Rules.Tests
                 });
                 Assert.Equal(names.Count, names.Distinct().Count());   // chaque étage a son nom
                 if (g.Grid.Floor >= 1) Assert.True(bossDoor || g.Grid.Floor >= 1);
-                if (g.Grid.Floor == 3) { reachedTop++; Assert.Equal(9, g.Grid.K.N); Assert.Equal("Salem", names.Last()); }
+                if (g.Grid.Floor == 2) { reachedTop++; Assert.Equal(9, g.Grid.K.N); Assert.Equal("Salem", names.Last()); }
             }
             Assert.True(reachedTop >= 1, "Aucune partie n'arrive au dernier étage");
         }
