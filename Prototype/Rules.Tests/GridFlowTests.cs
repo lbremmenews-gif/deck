@@ -167,7 +167,7 @@ namespace Deck.Rules.Tests
             // le vote de direction : tout le monde au nord
             for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, 0)));
             Assert.Equal(1, g.Grid.Steps);
-            Assert.Equal(1, g.Grid.Pos.Y);   // un petit étage : 5 cases de côté, départ au centre (2, 2)
+            Assert.Equal(2, g.Grid.Pos.Y);   // un petit étage : 7 cases de côté, départ au centre (3, 3)
         }
 
         [Fact]
@@ -242,7 +242,7 @@ namespace Deck.Rules.Tests
             for (ulong seed = 71; seed <= 78; seed++)
             {
                 ArcanaGame g = NewGame(seed);
-                Assert.Equal(5, g.ViewFor(0).grid.n);
+                Assert.Equal(7, g.ViewFor(0).grid.n);
                 Assert.Equal(4, g.ViewFor(0).grid.floors);
                 var names = new List<string>(); int lastFloor = -1; bool bossDoor = false;
                 Play(g, seed, null, x =>
@@ -252,7 +252,7 @@ namespace Deck.Rules.Tests
                 });
                 Assert.Equal(names.Count, names.Distinct().Count());   // chaque étage a son nom
                 if (g.Grid.Floor >= 1) Assert.True(bossDoor || g.Grid.Floor >= 1);
-                if (g.Grid.Floor == 3) { reachedTop++; Assert.Equal(7, g.Grid.K.N); Assert.Equal("Salem", names.Last()); }
+                if (g.Grid.Floor == 3) { reachedTop++; Assert.Equal(9, g.Grid.K.N); Assert.Equal("Salem", names.Last()); }
             }
             Assert.True(reachedTop >= 1, "Aucune partie n'arrive au dernier étage");
         }
