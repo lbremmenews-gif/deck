@@ -43,6 +43,7 @@ namespace Deck.UI
         public bool DebugGridNight;
         /// <summary>Pour le test : force le pas où la Nuit tombe (-1 : celui des règles), pour photographier la carte de nuit.</summary>
         public int DebugGridNightAt = -1;
+        public void DebugSetGridNight(int at) { DebugGridNightAt = at; RedrawFlow(); }
         /// <summary>Pour le test : nombre de fois où la couronne est tombée sur un nouveau Chef.</summary>
         public int DebugGridCrowns;
         private int _gridCoupPick = -1;   // le sabotage choisi par le possédé, en attente de sa case (-1 : aucun)

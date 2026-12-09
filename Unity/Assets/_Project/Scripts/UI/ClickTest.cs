@@ -1090,15 +1090,12 @@ namespace Deck.UI
             yield return Shot("../grande-carte/unity_direction.png");
             // la Nuit : on force son heure le temps d'une capture (papier assombri, compte en rouge), puis on la remet
             {
-                int otherSeat = _c.Authority.Players.First(p => p != me);
-                Screen.DebugGridNightAt = 0;
-                _c.SelectSeat(otherSeat); _c.SelectSeat(me);
-                Settle(); yield return new WaitForSecondsRealtime(0.5f);
+                Screen.DebugSetGridNight(0);
+                yield return new WaitForSecondsRealtime(0.5f);
                 Check(Screen.DebugGridNight, "la Nuit tombée assombrit la carte");
                 yield return Shot("../grande-carte/unity_nuit.png");
-                Screen.DebugGridNightAt = -1;
-                _c.SelectSeat(otherSeat); _c.SelectSeat(me);
-                Settle(); yield return new WaitForSecondsRealtime(0.4f);
+                Screen.DebugSetGridNight(-1);
+                yield return new WaitForSecondsRealtime(0.4f);
                 Check(!Screen.DebugGridNight, "hors de la Nuit, la carte retrouve son papier clair");
             }
             Vector2 ann = Screen.DebugTargetStage("grid:ann0");
