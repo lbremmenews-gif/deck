@@ -245,6 +245,71 @@ Règle commune : une carte pont porte **deux styles** et compte pour la Maîtris
 
 **Ce qui demande du code neuf** : trois pouvoirs (Verrues Tranchantes : « frappé → Entaille » ; Rancune Forgée : « blessé → Forge », sur le modèle de Rancune ; Menue Monnaie : « Babiole → Gage », sur le modèle de Babioles Aiguisées) et une échelle « par tranche de 5 Armure » (Carapace Tranchante : `Scale.Armor` avec `Div = 5` ; le champ `Fx.Div` existe déjà, reste à vérifier qu'il s'applique à cette échelle). Tout le reste se fait avec les effets existants (`Mark`, `DoubleMark`, `CopyPick`, `Draw`, `Light`, `Bite`, `LoseHp`, `Energy`, `IfShadow`, `X`).
 
+## 4 ter. 9 décembre : les cartes pont codées et mesurées, et le Sang sous « la vie est rare »
+
+Après le « reprend » de Loïc, j'ai codé les cartes pont de la section 4 bis sur la tête du fil du combat (8105fb3), puis mesuré 10 000 parties par version (grande carte, robots). Le commit est prêt à reprendre : `/mnt/project-files/recherche/cartes-pont.patch` (`git am`), 304 tests verts dont 13 neufs.
+
+### Ce qui a changé en codant
+
+- **Verrues Tranchantes pose 2 Entailles, pas 1.** L'Entaille baisse de 1 juste après le tour des anges : avec 1 Entaille par coup reçu, la carte ne faisait littéralement rien. Avec 2, chaque ange qui frappe garde +1 Entaille par tour, qui s'empile. Améliorée : coûte 0.
+- **Faux Billet n'est plus une carte pont.** Avec le second style « Double », Le Double perdait 3,6 points : le billet sortait dans ses paquets à la place de vraies cartes de copie. Il reste une Rare de Saisie (« double le Gage, Mue »). La paire Saisie + Double attend une meilleure idée.
+- **Sang pour Feu** : « Perds 3 PV, gagne 2 énergie, pioche 1, Mue » au lieu de « perds 4 PV, gagne 2 énergie, Mue », qui faisait moins bien que l'Alambic pour plus cher.
+- **Gaver** : « Coûte X. Ton familier gagne 4 PV, puis mord X fois » (améliorée : 6 PV). Le moteur ne savait pas faire mordre X fois : c'est ajouté.
+- **Pénitence Partagée** : une carte ne peut viser qu'un ange ou un allié ; c'est donc « le héros le plus blessé pioche 1 ».
+
+### Mesures (10 000 parties par colonne, victoire des joueurs loyaux)
+
+| Style | Avant (8105fb3) | Avec les ponts | Écart |
+| --- | --- | --- | --- |
+| Moyenne | 43,5 % | 48,0 % | +4,5 |
+| Confessionnal (aveu) | 47 | 58 | +11 |
+| Bonneteau (enchainement) | 43 | 54 | +10 |
+| Clair-Obscur (formes) | 38 | 49 | +10 |
+| Pluie (babioles) | 35 | 44 | +9 |
+| Scie (entaille) | 38 | 47 | +9 |
+| Rocher (carapace) | 46 | 52 | +6 |
+| Bête (familier) | 48 | 54 | +6 |
+| Longue Nuit (veille) | 39 | 44 | +5 |
+| Oursin (riposte) | 57 | 62 | +5 |
+| Grand Feu (alambic) | 43 | 47 | +5 |
+| Peau Morte (mue) | 36 | 39 | +4 |
+| Le Double | 44 | 43 | -1 |
+| Saisie (gage) | 38 | 39 | +1 |
+| Four (brulure) | 55 | 55 | 0 |
+| Berger (benediction) | 55 | 56 | +1 |
+| Cierges | 47 | 45 | -2 |
+| Forge | 40 | 40 | 0 |
+| **Sang** | **34** | **36** | +1 |
+
+Les ponts aident surtout des styles faibles (Pluie, Scie, Clair-Obscur, Longue Nuit). La table gagne 4,5 points : le fil du combat devra durcir un peu les anges pour revenir à sa cible. Le Confessionnal monte vite (58 %) : à surveiller, sans y toucher tant que l'Oursin est à 62 %.
+
+### « La vie est rare » écrase le Sang, et lui seul
+
+Même code, mêmes parties, avec l'ancien réglage de soins (`SOIN=15,30,0`) puis le nouveau. On regarde chaque style **par rapport à la moyenne** de sa colonne, pour ne garder que l'effet propre à chaque style :
+
+- **Sang : -10 points** par rapport à la moyenne. C'est le seul style vraiment touché. Normal : il paie en PV, et ces PV ne reviennent plus.
+- Cierges -5 (le cierge blanc soigne, et ce soin est plafonné), Scie -3, Forge -2.
+- Ceux qui y gagnent : Grand Feu +7, Oursin +6, Bête +3. Ils évitent les coups au lieu de les soigner.
+
+C'est ce que font les autres jeux du genre : quand le soin devient rare, **éviter le coup vaut plus que le réparer**, et les cartes qui se paient en PV doivent rendre quelque chose (dans Slay the Spire, le Sang de l'Ironclad s'appuie sur ses soins de fin de combat). Dans Melchisedec il ne reste presque plus de soin : le style du Sang n'a plus de quoi rembourser.
+
+### Une règle qui sauve le Sang sans trahir Loïc : le sang versé revient si on gagne vite
+
+Loïc veut que les gentils perdent s'ils traînent. Plutôt qu'un soin, une règle qui **récompense la vitesse** :
+
+> « Si le combat est gagné en 5 tours ou moins, chaque héros récupère les PV que **ses propres cartes** lui ont fait perdre pendant ce combat. »
+
+Les coups des anges ne sont jamais rendus. Une table lente ne récupère rien. Le Sang devient le style qui **joue vite** : il brûle sa vie pour finir le combat avant le 6e tour.
+
+| Réglage (avec les ponts) | Sang | Moyenne |
+| --- | --- | --- |
+| Rien (aujourd'hui) | 34 % | 47 % |
+| La moitié revient, toujours | 49 % | 51 % |
+| **Tout revient si gagné en 5 tours ou moins** | **49 %** | 51 % |
+| Tout revient si gagné en 4 tours ou moins | 46 % | 50 % |
+
+Le Sang remonte de 15 points, au niveau de la moyenne. La table gagne aussi un peu (+3,5), parce que les autres styles ont aussi des cartes qui coûtent des PV (Saignée, Donner de Soi). C'est codé mais **éteint** (`Balance.SelfBleedReturnPercent = 100` et `SelfBleedFastRounds = 5` pour l'allumer ; variables `SANGRETOUR` et `SANGVITE` dans le Sim). C'est un choix de règle autour de la décision de Loïc, à lui de le valider. À l'écran, il faudrait compter les tours restants (« Sang versé : 6, rendu si l'ange tombe avant le tour 6 »).
+
 ## 5. Pour refaire les mesures
 
 La sonde est un fichier local (`Prototype/Sim/Probe.cs` plus trois lignes dans `ArcanaSim.cs`), pas poussé sur la branche du combat pour ne pas la gêner. Elle tient en 120 lignes : je peux la remettre au fil du combat s'il la veut. Variables utilisées pour les essais : `PACKSET` (changer les cartes d'un bagage) et `BAGUP` (bagage amélioré pour certains styles).
@@ -255,4 +320,6 @@ La sonde est un fichier local (`Prototype/Sim/Probe.cs` plus trois lignes dans `
 - Casey Yano sur la taille du réservoir de cartes et les parties longues : https://www.pcgamer.com/games/roguelike/slay-the-spire-2-dev-says-an-early-idea-was-to-actually-reduce-the-card-pool-but-players-hated-it-we-need-new-stuff/
 - Roguebook, des decks plus gros récompensés : https://www.gamedeveloper.com/design/tackling-deckbuilding-design-in-abrakam-s-roguebook
 - Coop de Slay the Spire 2 (personnages lents déconseillés) : https://sts2guides.com/en/guides/coop-multiplayer.html
+- Le soin rare dans Slay the Spire 2 (prévenir plutôt que soigner) : https://allthings.how/slay-the-spire-2-healing-explained
+- Pression du temps et usure dans les jeux coopératifs de crise : https://www.skeletoncodemachine.com/p/crisis-management
 - Les autres jeux (Monster Train, Inscryption, Balatro, Teamfight Tactics) : voir `Docs/RECHERCHE_CARTES.md`.
