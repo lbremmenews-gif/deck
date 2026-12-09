@@ -8,7 +8,11 @@ const { chromium } = require('playwright'); const fs = require('fs');
     const INK = '#15131a', CREAM = '#efe5cc', RED = '#c4402b', YEL = '#e0aa32';
     const c = document.createElement('canvas'); c.width = 1920; c.height = 1080; const x = c.getContext('2d');
     const card = (id, cx, cy, k, locked) => { const one = document.createElement('canvas'); one.width = 512; one.height = 800; window.drawCard(id, one.getContext('2d'), 'idle', 0, 0, 0);
-      if (locked) { const g = one.getContext('2d'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = INK; g.fillRect(34, 92, 444, 600); g.globalCompositeOperation = 'source-over'; g.fillStyle = CREAM; g.font = 'bold 220px Georgia'; g.textAlign = 'center'; g.fillText('?', 256, 470); }
+      if (locked) { // carte retournée : ni dessin, ni nom, ni numéro
+        const g = one.getContext('2d'); g.fillStyle = CREAM; g.fillRect(0, 0, 512, 800); g.fillStyle = INK; g.fillRect(16, 16, 480, 768); g.strokeStyle = YEL; g.lineWidth = 5; g.strokeRect(40, 40, 432, 720);
+        g.strokeStyle = '#2c2735'; g.lineWidth = 3; g.save(); g.beginPath(); g.rect(44, 44, 424, 712); g.clip(); for (let a = -800; a < 1300; a += 48) { g.beginPath(); g.moveTo(a, 40); g.lineTo(a - 760, 800); g.stroke(); g.beginPath(); g.moveTo(a, 40); g.lineTo(a + 760, 800); g.stroke(); } g.restore();
+        g.fillStyle = INK; g.beginPath(); g.arc(256, 400, 120, 0, Math.PI * 2); g.fill(); g.strokeStyle = YEL; g.lineWidth = 5; g.stroke();
+        g.fillStyle = YEL; g.font = 'bold 190px Georgia'; g.textAlign = 'center'; g.fillText('?', 256, 464); }
       x.save(); x.translate(cx, cy); x.scale(k, k); x.drawImage(one, -256, -400); x.restore(); };
     const txt = (s, cx, cy, size, col, bold, ls) => { x.font = (bold ? 'bold ' : '') + size + 'px Georgia'; x.fillStyle = col; x.textAlign = 'center'; if (ls) x.letterSpacing = ls + 'px'; x.fillText(s, cx, cy); x.letterSpacing = '0px'; };
     if (mode === 'poisson' || mode === 'chien') {
@@ -31,7 +35,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
       const ids = ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien'];
       ids.forEach((id, i) => card(id, 185 + i * 310, 520, 0.58, id === 'chien'));
       txt('Débloqué !', 185 + 4 * 310, 800, 30, RED, true);
-      txt('Se débloque quand le possédé', 185 + 5 * 310, 796, 22, INK, false); txt('gagne avec Melchisédech.', 185 + 5 * 310, 824, 22, INK, false);
+      txt('???', 185 + 5 * 310, 800, 30, INK, true);
     }
     return c.toDataURL('image/png');
   }, mode);

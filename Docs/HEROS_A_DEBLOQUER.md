@@ -27,7 +27,7 @@ Les règles ne lisent ni n'écrivent de fichier. L'écran garde pour chaque joue
 
 - lire : `Unlocks.Parse(texte)` ; écrire : `Unlocks.Format(liste)` (donne `poisson,chien`) ;
 - en fin de partie : `if (Unlocks.Add(liste, over.unlock)) { sauver ; montrer l'écran de déblocage }` ;
-- au choix du héros : `Unlocks.Open(cat, classId, liste)` dit si le héros est jouable ; sinon carte grisée et `HeroClass.UnlockText`.
+- au choix du héros : `Unlocks.Open(cat, classId, liste)` dit si le héros est jouable ; sinon carte RETOURNÉE (dos de carte et « ? »), sans dessin, sans nom, sans numéro et sans phrase de déblocage (demande de Loïc du 9 décembre, 15 h 12 : « on ne voit pas du tout la carte, pour plus de mystère »). Même règle dans la Collection.
 
 ## Ce qu'il reste à l'écran Unity
 
