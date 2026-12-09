@@ -1,5 +1,5 @@
 MELCHISEDEC
-Version d'essai du 9 décembre 2026
+Version bêta du 9 décembre 2026 (soir)
 
 Un jeu de cartes à 4 : vous montez les étages du Paradis ensemble, mais l'un de vous est possédé et travaille en secret à vous perdre.
 
@@ -17,12 +17,14 @@ POUR JOUER ENSEMBLE
 - Un seul joueur ouvre la table : JOUER À PLUSIEURS, puis CRÉER UNE TABLE. Le code de la table s'affiche en haut à gauche (six lettres et chiffres). Il le donne aux autres.
 - Les autres : JOUER À PLUSIEURS, puis REJOINDRE UNE TABLE, et ils tapent le code.
 - Chacun écrit son nom en haut à gauche (« Ton nom »), puis clique sa classe en bas : le Rat, le Crapaud, le Hibou ou le Serpent (une classe par joueur).
+- Deux héros sont encore cachés derrière un « ? ». À vous de découvrir comment les faire venir.
 - Quand tu es prêt, clique le bouton vert « prêt » en bas à droite. La partie part toute seule quand tout le monde est prêt.
 - On joue de 2 à 4. Les places vides sont tenues par des robots.
 - Tout le monde doit avoir exactement la même version du jeu. Elle est écrite en bas à droite de l'écran d'accueil. Si elle n'est pas la même, le jeu refuse la table.
 
 À SAVOIR
 
+- Une partie dure environ une heure. Prévoyez le temps.
 - Les règles sont dans COMMENT_JOUER.txt, à côté du jeu, et dans le jeu : COLLECTION, puis « Comment jouer ».
 - Échap ouvre le menu.
 - Sur la carte d'un étage, on peut dessiner au feutre : clic maintenu. Tout le monde voit les traits. Clic droit : on efface son dernier trait.
