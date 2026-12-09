@@ -107,7 +107,7 @@ namespace Deck.Net
                 if (v == null) return;
                 _autoSent++;
                 _lastIntentText = fi.Kind + " a=" + fi.a + " b=" + fi.b + " c=" + fi.c + " (robot)";
-                _table.Submit(fi.Kind == Deck.Rules.Flow.IntentKind.MapDraw && fi.pts != null ? PlayerIntent.MapDraw(v.playerId, fi.pts) : PlayerIntent.Flow(v.playerId, fi.Kind, fi.a, fi.b, fi.c));
+                _table.Submit(ToWire(v.playerId, fi));
             };
             _guest.Run();
         }
@@ -510,7 +510,7 @@ namespace Deck.Net
                 fi = Deck.Rules.Flow.FlowIntent.Of(v.playerId, Deck.Rules.Flow.IntentKind.EndTurn);
                 _refCount = 0;
             }
-            PlayerIntent intent = fi == null ? null : fi.Kind == Deck.Rules.Flow.IntentKind.MapDraw && fi.pts != null ? PlayerIntent.MapDraw(v.playerId, fi.pts) : PlayerIntent.Flow(v.playerId, fi.Kind, fi.a, fi.b, fi.c);
+            PlayerIntent intent = fi == null ? null : ToWire(v.playerId, fi);
             if (intent == null) return;
             _lastViewSeen = _viewVersion;
             _lastSendAt = Time.time;
@@ -525,6 +525,15 @@ namespace Deck.Net
         private float _hbNext;
         private string _hbState = "", _refText = "";
         private int _refCount;
+        /// <summary>Une intention du robot vers le réseau. Ses points (tracé, fiche écrite au tribunal, piste glissée, cartes du Tri) voyagent dans s1,
+        /// comme ceux d'un joueur : sans eux l'hôte refusait toute fausse fiche du possédé robot (« Depose a=-2 », 9 décembre).</summary>
+        private static PlayerIntent ToWire(int playerId, Deck.Rules.Flow.FlowIntent fi)
+        {
+            PlayerIntent i = PlayerIntent.Flow(playerId, fi.Kind, fi.a, fi.b, fi.c);
+            if (fi.pts != null) i.s1 = string.Join(",", fi.pts);
+            return i;
+        }
+
         private void Heartbeat(PlayerView v)
         {
             if (v == null || !v.hasFlow || v.flow == null) return;

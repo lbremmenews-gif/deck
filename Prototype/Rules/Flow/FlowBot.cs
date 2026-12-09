@@ -390,7 +390,8 @@ namespace Deck.Rules.Flow
                         for (int stat = 0; stat < 5; stat++)
                         {
                             List<int> vals = r.rows.OrderBy(x => x.player).Select(x => stat == 0 ? x.damage : stat == 1 ? x.help : stat == 2 ? x.hpLost : stat == 3 ? x.cards : x.energyLeft).ToList();
-                            if (vals.Count <= p) continue;
+                            // la règle (PisteCleared) lit une ligne par joueur, sièges 0 à N-1, et seulement à trois ou plus : sinon la piste était refusée sans fin
+                            if (v.playerCount < 3 || vals.Count != v.playerCount || r.rows.Select(x => x.player).Distinct().Count() != v.playerCount || r.rows.Any(x => x.player < 0 || x.player >= v.playerCount)) continue;
                             if (vals.Where((x, i) => i != p).All(x => x < vals[p])) return new FlowIntent { player = p, kind = (int)IntentKind.Depose, a = -2, pts = new[] { 3, stat, 0, r.number } };
                             if (vals.Where((x, i) => i != p).All(x => x > vals[p])) return new FlowIntent { player = p, kind = (int)IntentKind.Depose, a = -2, pts = new[] { 3, stat, 1, r.number } };
                         }

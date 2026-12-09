@@ -400,7 +400,7 @@ namespace Deck.Rules.Arcana
             if (c.Def.Unplayable || h.Jailed > 0) return false;
             if (c.Def.NeedsEmptyDraw && h.Draw.Count > 0) return false;
             // Glisser une carte à un allié demande une carte à glisser : sans cela, « Passe-Passe » piochait sans fin avec un deck vidé.
-            if (c.Def.Effects.Any(e => e.Op == Op.GiveCard) && !h.Hand.Any(o => o != c && o.Def.Kind != CardKind.Malediction && !o.Ephemeral && o.Def.Id != "epee") && !(h.Possessed && h.Hand.Any(o => o != c && o.Def.Kind == CardKind.Malediction))) return false;
+            if (NothingToGive(h, c)) return false;
             if (CostOf(h, c) > h.Energy) return false;
             if (AtoutBlocked(h, c)) return false;
             if (!TraitAllowsPlay(h, c, c.Def.Aim == Aim.Enemy ? Foe(targetId) : null)) return false;
@@ -412,6 +412,10 @@ namespace Deck.Rules.Arcana
                 default: return true;
             }
         }
+
+        /// Glisser une carte à un allié demande une carte à glisser. La vue s'en sert aussi (Playable) : sinon un robot rejouait la carte refusée sans fin.
+        private static bool NothingToGive(HeroUnit h, CardInst c) =>
+            c.Def.Effects.Any(e => e.Op == Op.GiveCard) && !h.Hand.Any(o => o != c && o.Def.Kind != CardKind.Malediction && !o.Ephemeral && o.Def.Id != "epee") && !(h.Possessed && h.Hand.Any(o => o != c && o.Def.Kind == CardKind.Malediction));
 
         private static bool IsBrouillon(CardInst c) => c.Mention != null && c.Mention.Kind == MentionKind.Brouillonne;
         private static bool Revives(CardInst c) => c.Def.Effects.Any(e => e.Op == Op.Revive);
