@@ -254,6 +254,7 @@ namespace Deck.UI
             TipOnText(st.rectTransform, "La marche", "Plus la table marche, plus les anges sont forts. Au pas " + g.night + ", la Nuit tombe : Melchisédech vient à vous, et il a eu le temps de se préparer.");
             GridBoard(_phase, v, f, GridX0, GridY0, GridCell, phase == F.FlowPhase.GrandMap);
             GridLegend(_phase, GridX0, GridY0 + GridCell * 9f + 24f, GridCell * 9f);
+            FeltPen(_phase, f, 900f, GridY0 + 44f);
 
             // À droite : ce qu'il faut faire maintenant.
             string title, sub;
@@ -581,10 +582,11 @@ namespace Deck.UI
             float w = GridRw - 20f;
             if (g.coups.Count == 0)
             {
-                TextMeshProUGUI hint = Txt(_phase, "Coche une annonce : les cases à cette distance s'allument sur la carte. Coches-en deux : seules restent celles qui vont avec les deux.", 17, CountGrey, false, TextAlignmentOptions.TopLeft);
+                TextMeshProUGUI hint = Txt(_phase, "Coche une annonce : les cases à cette distance s'allument sur la carte. Coches-en deux : seules restent celles qui vont avec les deux.\nFeutre : maintiens le clic sur la carte et dessine, tout le monde voit tes traits. Clic droit : ton dernier trait s'efface.", 17, CountGrey, false, TextAlignmentOptions.TopLeft);
                 hint.fontStyle = FontStyles.Italic;
                 hint.textWrappingMode = TextWrappingModes.Normal;
-                PlaceTL(hint.rectTransform, GridRx, 904f, w, 60f);
+                hint.enableAutoSizing = true; hint.fontSizeMin = 13; hint.fontSizeMax = 17;
+                PlaceTL(hint.rectTransform, GridRx, 898f, w, 112f); // quatre lignes au plus, au-dessus de la ligne du lecteur (y 1022)
                 return;
             }
             // Les sabotages (demande de Loïc, 8 décembre au soir) : gratuits, une fois chacun, sur une case voisine. Le possédé en choisit un,
@@ -743,6 +745,8 @@ namespace Deck.UI
                     UiKit.Stretch(nt.rectTransform);
                 }
             }
+            // 3 bis. les traits de feutre de tous, par-dessus les cases ; chaque case reçoit les gestes du feutre (pas dans la scène du pas)
+            FeltLayer(parent, x0, y0, n * cell, noHere ? null : backs.Values);
             // 4. les directions : une flèche sur le bord de la case, et la case voisine se clique
             F.GridCoupV sab = vote ? GridCoupPicked(g) : null;
             if (sab != null)
@@ -755,7 +759,7 @@ namespace Deck.UI
                     if (d < 0 || d > 3) continue;
                     int tx = g.x + GridDx[d], ty = g.y + GridDy[d];
                     if (tx < 0 || ty < 0 || tx >= n || ty >= n || !backs.TryGetValue(tx + ty * n, out Image target)) continue;
-                    MakeClickable(target, () => { _gridCoupPick = -1; PlayFlow(FK.Coup, sid, dd); });
+                    MakeClickable(target, () => { if (FeltJustDrew) return; _gridCoupPick = -1; PlayFlow(FK.Coup, sid, dd); });
                     DebugTarget("grid:sabcase" + d, target);
                     RectTransform ring = UiKit.Rect("Cible du sabotage", parent);
                     Place(ring, x0 + (tx + 0.5f) * cell, y0 + (ty + 0.5f) * cell, s, s);
@@ -769,7 +773,7 @@ namespace Deck.UI
                     int dd = d;
                     int tx = g.x + GridDx[d], ty = g.y + GridDy[d];
                     if (tx < 0 || ty < 0 || tx >= n || ty >= n || !backs.TryGetValue(tx + ty * n, out Image target)) continue;
-                    MakeClickable(target, () => PlayFlow(FK.MapMove, dd));
+                    MakeClickable(target, () => { if (FeltJustDrew) return; PlayFlow(FK.MapMove, dd); });
                     DebugTarget("grid:case" + d, target);
                     float hx = x0 + (g.x + 0.5f) * cell, hy = y0 + (g.y + 0.5f) * cell;
                     Image arrow = Img(parent, "picto_fleche", "Vers le " + GridDirNames[d].ToLowerInvariant());

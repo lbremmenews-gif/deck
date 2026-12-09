@@ -1293,6 +1293,9 @@ namespace Deck.Rules.Flow
             if (!Started || it == null || it.player < 0 || it.player >= N || Phase == FlowPhase.Over) return false;
             if (it.Kind == IntentKind.SecretBuy) return !GridOn && SecretBuy(it.player, it.a);
             if (it.Kind == IntentKind.Coup) return GridCoup(it.player, it.a, it.b);
+            // le feutre sur la grande carte : à tout moment, même pendant un vote de la carte (demande de Loïc du 9 décembre)
+            if (GridOn && it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
+            if (GridOn && it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             if (GridPhase) return GridIntent(it);
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
             if (it.Kind == IntentKind.Note) return Note(it.player, it.a);
@@ -1323,6 +1326,8 @@ namespace Deck.Rules.Flow
         // aucun effet sur les règles, visible de tous, effacé au chapitre suivant.
 
         public const int MaxStrokesPerPlayer = 8, MaxStrokePoints = 40;
+        /// Sur la grande carte, les traits restent toute la partie : chacun en garde davantage (le plus vieux s'efface).
+        public const int MaxGridStrokesPerPlayer = 14;
         private sealed class Stroke { public int Player; public int[] Pts; }
         private readonly List<Stroke> _strokes = new List<Stroke>();
 
@@ -1338,7 +1343,8 @@ namespace Deck.Rules.Flow
                 o[i * 2 + 1] = Math.Max(0, Math.Min(1080, pts[k * 2 + 1]));
             }
             _strokes.Add(new Stroke { Player = p, Pts = o });
-            while (_strokes.Count(s => s.Player == p) > MaxStrokesPerPlayer) _strokes.Remove(_strokes.First(s => s.Player == p));
+            int max = GridOn ? MaxGridStrokesPerPlayer : MaxStrokesPerPlayer;
+            while (_strokes.Count(s => s.Player == p) > max) _strokes.Remove(_strokes.First(s => s.Player == p));
             return true;
         }
 

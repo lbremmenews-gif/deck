@@ -1135,6 +1135,51 @@ namespace Deck.UI
             yield return Shot("../grande-carte/unity_carte_par_dessus.png");
             Screen.DebugMap(false);
             yield return new WaitForSecondsRealtime(0.2f);
+            // 3 ter. le feutre : je dessine sur la carte, le trait arrive chez tout le monde, les autres dessinent, le clic droit efface
+            if (View(me).flow.phase == Move)
+            {
+                int o1 = _c.Authority.Players.First(p => p != me);
+                int vote0 = me < View(me).flow.grid.votes.Count ? View(me).flow.grid.votes[me] : -2;
+                Check(Screen.DebugFeltPen && Screen.DebugFeltLayers >= 1, "le crayon « FEUTRE » est posé à côté du plateau (" + Screen.DebugFeltLayers + " plateau prêt à recevoir les traits)");
+                var felt = new List<Vector2>();
+                for (int i = 0; i <= 26; i++) { float t = i / 26f; felt.Add(Screen.DebugGridPoint(1.5f + 3.4f * t, 1.4f + 1.5f * t + 0.45f * Mathf.Sin(t * 6f))); }
+                yield return Drag(felt);
+                yield return new WaitForSecondsRealtime(0.5f);
+                var mineFelt = View(o1).flow.grid.strokes.Where(x => x.player == me).ToList();
+                Check(mineFelt.Count == 1 && mineFelt[0].pts.Count >= 8, "mon trait de feutre est arrivé chez l'hôte et dans la vue d'un autre joueur (" + mineFelt.Count + " trait, " + (mineFelt.Count > 0 ? mineFelt[0].pts.Count / 2 : 0) + " points, envoyés : " + Screen.DebugFeltSent + ")");
+                int vote1 = me < View(me).flow.grid.votes.Count ? View(me).flow.grid.votes[me] : -2;
+                Check(View(me).flow.phase != Move || vote1 == vote0, "dessiner ne vote pas une direction (vote avant " + vote0 + ", après " + vote1 + ")");
+                // les autres joueurs dessinent aussi (chacun sa couleur) : une croix, une flèche, un rond
+                int k = 0;
+                foreach (int p in _c.Authority.Players.Where(x => x != me))
+                {
+                    var pts = new List<int>();
+                    if (k == 0) pts.AddRange(new[] { 620, 520, 700, 600, 780, 680 });
+                    else if (k == 1) for (int i = 0; i <= 16; i++) { float a = i / 16f * Mathf.PI * 2f; pts.Add(Mathf.RoundToInt(250f + 70f * Mathf.Cos(a))); pts.Add(Mathf.RoundToInt(650f + 70f * Mathf.Sin(a))); }
+                    else pts.AddRange(new[] { 520, 760, 600, 740, 700, 760, 790, 800 });
+                    _c.Authority.Submit(PlayerIntent.MapDraw(p, pts));
+                    if (k == 0) _c.Authority.Submit(PlayerIntent.MapDraw(p, new List<int> { 780, 520, 700, 600, 620, 680 }));
+                    k++;
+                }
+                yield return new WaitForSecondsRealtime(0.6f);
+                int others = View(me).flow.grid.strokes.Count(x => x.player != me);
+                Check(others >= 3 && Screen.DebugFeltStrokes == others + 1 && Screen.DebugFeltInk, "les traits des autres joueurs se voient chez moi (" + others + " traits des autres, " + Screen.DebugFeltStrokes + " à l'écran)");
+                Screen.SimulatedPointer = new Vector2(1500f, 760f);
+                yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot("../grande-carte/unity_feutre.png");
+                Screen.DebugMap(true);
+                yield return new WaitForSecondsRealtime(0.4f);
+                Check(Screen.DebugFeltLayers >= 2, "la carte ouverte avec C montre aussi les traits de feutre (" + Screen.DebugFeltLayers + " plateaux)");
+                yield return Shot("../grande-carte/unity_feutre_carte_ouverte.png");
+                Screen.DebugMap(false);
+                Screen.SimulatedPointer = null;
+                yield return new WaitForSecondsRealtime(0.2f);
+                // clic droit sur le plateau : mon dernier trait s'efface, ceux des autres restent
+                yield return Click(Screen.DebugGridPoint(7.5f, 7.5f), true);
+                yield return new WaitForSecondsRealtime(0.4f);
+                int mineLeft = View(o1).flow.grid.strokes.Count(x => x.player == me), othersLeft = View(o1).flow.grid.strokes.Count(x => x.player != me);
+                Check(mineLeft == 0 && othersLeft == others, "un clic droit sur la carte efface mon dernier trait, pas ceux des autres (à moi : " + mineLeft + ", aux autres : " + othersLeft + ")");
+            }
             if (View(me).flow.phase == Move && View(me).flow.grid.dirs.Count > 0)
             {
                 int d = View(me).flow.grid.dirs[0];

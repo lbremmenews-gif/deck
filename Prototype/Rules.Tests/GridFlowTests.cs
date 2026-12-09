@@ -279,5 +279,36 @@ namespace Deck.Rules.Tests
             Assert.False(g.ViewFor(0).grid.on);
             Assert.False(g.Apply(FlowIntent.Of(g.Run.Possessed, IntentKind.Coup, 0)));
         }
+
+        /// Le feutre : chacun dessine sur la grande carte, même pendant un vote de la carte, et tout le monde voit les traits
+        /// (demande de Loïc du 9 décembre). Le clic droit efface son dernier trait ; au-delà de 14 traits, le plus vieux s'en va.
+        [Fact]
+        public void Felt_strokes_on_the_grand_map_are_seen_by_everyone()
+        {
+            ArcanaGame g = NewGame(11);
+            Assert.True(g.Phase == FlowPhase.Election || g.Phase == FlowPhase.GrandMap || g.Phase == FlowPhase.Lantern, "phase de la carte attendue : " + g.Phase);
+            Assert.True(g.Apply(FlowIntent.Draw(1, new[] { 450, 450, 480, 470, 520, 500 })));
+            for (int seat = 0; seat < 4; seat++)
+            {
+                GridV v = g.ViewFor(seat).grid;
+                Assert.Single(v.strokes);
+                Assert.Equal(1, v.strokes[0].player);
+                Assert.Equal(new List<int> { 450, 450, 480, 470, 520, 500 }, v.strokes[0].pts);
+                Assert.Equal(g.Run.Party[1].ClassId, v.strokes[0].classId);
+            }
+            Assert.False(g.Apply(FlowIntent.Draw(2, new[] { 10, 10 })));          // un seul point : pas un trait
+            Assert.True(g.Apply(FlowIntent.Draw(2, new[] { 0, 0, 900, 900 })));
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.MapErase, 1)));         // son dernier trait
+            Assert.False(g.Apply(FlowIntent.Of(2, IntentKind.MapErase, 1)));        // plus rien à effacer
+            Assert.Single(g.ViewFor(0).grid.strokes);
+            for (int i = 0; i < ArcanaGame.MaxGridStrokesPerPlayer + 3; i++) Assert.True(g.Apply(FlowIntent.Draw(0, new[] { i, 0, i + 50, 60 })));
+            List<StrokeV> all = g.ViewFor(3).grid.strokes;
+            Assert.Equal(ArcanaGame.MaxGridStrokesPerPlayer, all.Count(x => x.player == 0));
+            Assert.Equal(3, all.First(x => x.player == 0).pts[0]);                  // les trois plus vieux sont partis
+            Assert.Single(all, x => x.player == 1);
+            // les traits restent pendant la partie : ils sont encore là après des pas et des combats
+            Play(g, 11, x => x.Grid.Steps >= 2);
+            if (g.Phase != FlowPhase.Over) Assert.Equal(ArcanaGame.MaxGridStrokesPerPlayer + 1, g.ViewFor(1).grid.strokes.Count);
+        }
     }
 }

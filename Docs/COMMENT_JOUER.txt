@@ -13,7 +13,7 @@ Ils annoncent leur coup au-dessus de leur tête, puis ils frappent toute la tabl
 Chaque héros pose sa Marque sur les anges. Entaille : chaque coup lui fait plus mal. Brûlure : il perd des PV à la fin du tour. Aveu : ta première carte sur lui te donne de l'Armure. Gage : il tombe s'il lui reste peu de PV. Les états sont écrits sous chaque carte : rouge pour un malus, vert pour un bonus.
 
 5. LA GRANDE CARTE
-Vous partez du milieu. Les cases sont face cachée : on ne voit que les voisines. À chaque pas, chacun montre une direction ; la majorité l'emporte, le Chef tranche. Combat, événement, coffre, Carole Hotel, gardien : la case dit ce qui attend. Au pas 16, la Nuit tombe : Melchisédech vient à vous, plus fort.
+Vous partez du milieu. Les cases sont face cachée : on ne voit que les voisines, et les Carole Hotels de loin. À chaque pas, chacun montre une direction ; la majorité l'emporte, le Chef tranche. Dessine au feutre sur la carte (clic maintenu) pour montrer ton idée. Au pas 16, la Nuit tombe : Melchisédech vient, plus fort.
 
 6. LE CHEF ET LA LANTERNE
 On élit un Chef au départ, puis tous les 3 pas. Lui seul lit la Lanterne : elle dit à combien de pas est la Porte. Il annonce un chiffre à la table, le vrai ou un autre. Les annonces restent écrites : coche-en une pour voir les cases qu'elle désigne. Un gardien vaincu dit la vraie distance.
@@ -26,3 +26,4 @@ Il voit toute la carte. Chef, il peut mentir sur la Lanterne. Il a trois sabotag
 
 9. L'ENQUÊTE, LE TRIBUNAL ET LA FIN
 Après chaque combat, un procès-verbal dit ce que chacun a fait, et la Taupe glisse une piste vraie à un joueur ; le possédé en glisse de fausses. Au pas 8, le tribunal : la table vote pour délivrer celui qu'elle croit possédé. À la Porte, il joue Melchisédech : battez-le, ou tombez tous.
+

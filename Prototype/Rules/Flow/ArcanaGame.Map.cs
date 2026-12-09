@@ -82,6 +82,9 @@ namespace Deck.Rules.Flow
         public List<string> lines = new List<string>();    // phase MapInfo : ce qui vient de se passer
         public bool acked;        // phase MapInfo : ce siège a dit « vu »
         public int lostArm = -1;  // le siège qui a donné son bras (-1 : personne)
+        /// Les traits de feutre des joueurs sur la carte, visibles de tous, dans l'ordre où ils ont été faits.
+        /// Points en centièmes de case : x et y de 0 à 100 × n (le coin haut gauche de la case (2, 3) est en 200, 300).
+        public List<StrokeV> strokes = new List<StrokeV>();
         // possédé seulement
         public int doorX = -1, doorY = -1;
         public int dime;          // la Dîme qu'il peut dépenser
@@ -623,6 +626,8 @@ namespace Deck.Rules.Flow
                 g.cases.Add(new GridCaseV { x = c.X, y = c.Y, region = c.Region, kind = (int)k, seen = c.Seen, done = c.Done, trap = trap, mask = trap ? (int)c.Mask : 0, rigged = poss && c.Rigged });
             }
             foreach (MapCase c in m.Trail) g.trail.Add(c.X + c.Y * m.K.N);
+            foreach (Stroke st in _strokes)
+                g.strokes.Add(new StrokeV { player = st.Player, classId = Run.Party[st.Player].ClassId, pts = new List<int>(st.Pts) });
             foreach (MapAnnounce a in m.Announces)
                 g.announces.Add(new GridAnnounceV { x = a.X, y = a.Y, val = a.Val, by = a.By, sure = a.Sure, old = a.Old, step = a.Step });
             g.facts.AddRange(_gFacts);

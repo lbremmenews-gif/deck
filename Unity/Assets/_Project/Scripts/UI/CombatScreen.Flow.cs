@@ -104,6 +104,7 @@ namespace Deck.UI
             DrawAbduction(f, newLines, v.playerId);
             DrawGridStep(v, f);
             RefreshStrokes();
+            RefreshFelt();
             if (!IAmBoss) _bossHidden = false;
             DrawNotice(v, f);
         }
