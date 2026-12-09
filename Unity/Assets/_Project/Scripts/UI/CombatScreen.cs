@@ -398,6 +398,7 @@ namespace Deck.UI
             if (backlog) animate = false;
             bool seatChanged = _v == null || view == null || _v.playerId != view.playerId;
             _v = view;
+            if (seatChanged) { _finaleUntil = -10f; _lastWasCombat = false; }
             // Les tampons du combat (et de son dernier coup, qui arrive avec l'écran des paquets) : jamais sur la carte, un vote ou le Bagage.
             int stampPhase = view != null && view.hasFlow && view.flow != null ? view.flow.phase : (int)Deck.Rules.Flow.FlowPhase.Combat;
             // Sur l'écran de Victoire : seul le tampon du dernier coup passe (0,8 s après la fin du combat) ; ceux qui attendaient en file sont
@@ -439,12 +440,16 @@ namespace Deck.UI
             }
             else
             {
+                // Le dernier coup du combat arrive avec l'écran suivant : il se joue sur la scène restée en place, la feuille attend (CombatScreen.Finale.cs).
+                if (FinaleStarts(combat, scene, animate && !seatChanged, newLines)) { PlayFinale(view, newLines); fed = true; }
                 CancelAim();
                 if (!scene) Juice.ClearStamps(); // les tampons du combat ne débordent pas sur la carte
                 foreach (CardW c in _cards.Values.ToList()) { _leaving.Remove(c); if (c.root != null) DestroyNow(c.root.gameObject); }
                 if (_powersRt != null) { DestroyNow(_powersRt.gameObject); _powersRt = null; _powersBtn = null; _powersT = null; }
                 _cards.Clear();
             }
+            _lastWasCombat = combat;
+            if (combat) _finaleCalmUntil = -10f;
             CollectFiolesFound(newLines);
             DrawPhase(view);
             RenderFlow(view, newLines, animate && !seatChanged);
@@ -1772,7 +1777,7 @@ namespace Deck.UI
                     }
                     case "Damaged":
                     {
-                        bool fromMonster = l.sourceId >= 0 && (_v.monsters.Any(x => x.id == l.sourceId) || FoeView(l.sourceId) != null);
+                        bool fromMonster = l.sourceId >= 0 && (_v.monsters.Any(x => x.id == l.sourceId) || FoeView(l.sourceId) != null || (_unitsById.TryGetValue(l.sourceId, out UnitW striker) && striker.monster));
                         bool onHeroCard = _unitsById.TryGetValue(l.targetId, out UnitW struck) && !struck.monster;
                         if (fromMonster && l.vfx == "coup_ange" && onHeroCard)
                         {
@@ -1988,7 +1993,7 @@ namespace Deck.UI
             // ni secousse ni éclair (ils blanchissaient tout l'écran une fraction de seconde).
             {
                 bool shown = _v != null && (_v.phase == "Combat" || _v.over || (_v.hasFlow && _v.flow != null && _v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Reward));
-                Juice.OffScreen = !shown || _stepLayer != null;
+                Juice.OffScreen = !shown || _stepLayer != null || Now < _finaleCalmUntil; // feuille posée après le dernier coup : plus de secousse ni d'éclair dessus
             }
             if (!Application.isPlaying) Juice.Tick();
             float now = Now;
@@ -2540,6 +2545,7 @@ namespace Deck.UI
             _spinners.Clear();
             if (v == null) { Veil(0.72f); PanelMessage("En attente de l'hôte…", null); return; }
             if (v.phase == "Combat" && !v.over) return;
+            if (FinaleHolds(v)) return; // le dernier coup se joue : la feuille de Victoire ou de fin arrive après (FinaleDone redessine)
             if (v.hasFlow && v.flow != null) { DrawFlowPhase(v); return; }
             Veil(0.72f);
             if (v.over) { PanelMessage(Caps(v.winner), "Le journal révèle qui était le traître."); return; }

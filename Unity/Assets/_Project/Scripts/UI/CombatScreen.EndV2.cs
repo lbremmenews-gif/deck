@@ -289,7 +289,7 @@ namespace Deck.UI
         }
 
         /// <summary>Captures : passe le ruban de fin (combat gagné ou partie finie).</summary>
-        public void DebugSkipEndIntro() { _rewardIntroDone = true; _overIntroDone = true; Redraw(); }
+        public void DebugSkipEndIntro() { _rewardIntroDone = true; _overIntroDone = true; _finaleUntil = -10f; Redraw(); } // saute aussi l'attente du dernier coup (CombatScreen.Finale.cs)
 
         private void QuitToTitle()
         {
