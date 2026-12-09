@@ -260,16 +260,43 @@ namespace Deck.UI
         public int DebugGobbleMarks;
         public float DebugGobbleAt = -1f;
 
+        /// <summary>Pour le test : traits dorés « Gage » posés, et la place du dernier (de 0 à 1).</summary>
+        public int DebugGageMarks;
+        public float DebugGageAt = -1f;
+
+        /// <summary>
+        /// La Saisie tout de suite (fil combat, 9 décembre) : l'ange tombe dès que son Gage atteint ses PV. Un trait doré sur le bord haut
+        /// de sa barre de vie, à la hauteur de son Gage (marks[3]), comme le croc de la Gueule. Rend la place du trait (NaN : pas de trait).
+        /// </summary>
+        private float GageMark(UnitW uw, F.FoeV foe)
+        {
+            int gage = foe.marks != null && foe.marks.Count > 3 ? foe.marks[3] : 0;
+            if (gage <= 0 || foe.maxHp <= 0 || uw.creature) return float.NaN;
+            float barW = uw.w * 0.82f, barTop = uw.h * 0.5f + 16f;
+            float k = Mathf.Clamp01(gage / (float)foe.maxHp);
+            float x = Mathf.Clamp((k - 0.5f) * barW, -barW * 0.5f + 20f, barW * 0.5f - 5f);
+            Image zone = Img(uw.root, "__aucun", "Saisie"); zone.sprite = null; zone.color = new Color(0f, 0f, 0f, 0f);
+            Local(zone.rectTransform, x, barTop - 5f, 22f, 16f);
+            Image head = Img(zone.transform, "__aucun", "Pièce"); head.sprite = null; head.color = UiKit.Ochre; head.raycastTarget = false;
+            Local(head.rectTransform, 0f, -2f, 10f, 5f);
+            Image stem = Img(zone.transform, "__aucun", "Trait"); stem.sprite = null; stem.color = UiKit.Ochre; stem.raycastTarget = false;
+            Local(stem.rectTransform, 0f, 3f, 4f, 10f);
+            TipOnText(zone.rectTransform, "Gage : " + gage, "Dès que ses PV tombent à " + gage + " ou moins, l'ange est saisi : il tombe tout de suite.");
+            DebugGageMarks++; DebugGageAt = k;
+            return x;
+        }
+
         /// <summary>
         /// La Gueule du Serpent (9 décembre) : sur la barre de vie d'un ange que MON héros peut gober (FoeV.gobbleAt), un petit croc vert
         /// posé sur le bord haut de la barre, au seuil. Même dessin et même place que le repère « vie en entrant » des héros.
         /// </summary>
-        private void GobbleMark(UnitW uw, F.FoeV foe)
+        private void GobbleMark(UnitW uw, F.FoeV foe, float gageX)
         {
             if (foe.gobbleAt <= 0 || foe.maxHp <= 0 || uw.creature) return;
             float barW = uw.w * 0.82f, barTop = uw.h * 0.5f + 16f; // la barre : 20 px de haut, centrée 26 px sous la carte
             float k = Mathf.Clamp01(foe.gobbleAt / (float)foe.maxHp);
             float x = Mathf.Clamp((k - 0.5f) * barW, -barW * 0.5f + 20f, barW * 0.5f - 5f);
+            if (!float.IsNaN(gageX) && Mathf.Abs(gageX - x) < 16f) return; // le trait doré du Gage est au même endroit : un seul repère
             Image zone = Img(uw.root, "__aucun", "Gueule"); zone.sprite = null; zone.color = new Color(0f, 0f, 0f, 0f);
             Local(zone.rectTransform, x, barTop - 5f, 22f, 16f);
             Image head = Img(zone.transform, "__aucun", "Croc"); head.sprite = null; head.color = UiKit.Green; head.raycastTarget = false;
@@ -282,7 +309,7 @@ namespace Deck.UI
 
         private void FlowFoes(F.FlowView f)
         {
-            DebugGobbleMarks = 0; DebugGobbleAt = -1f;
+            DebugGobbleMarks = 0; DebugGobbleAt = -1f; DebugGageMarks = 0; DebugGageAt = -1f;
             foreach (F.FoeV foe in f.combat.foes)
             {
                 if (!_unitsById.TryGetValue(foe.id, out UnitW uw) || uw.bubble == null) continue;
@@ -328,7 +355,9 @@ namespace Deck.UI
                 DestroyChildren(uw.root, "Assaut général");
                 DestroyChildren(uw.root, "Règle de l'ange");
                 DestroyChildren(uw.root, "Gueule");
-                if (foe.alive) GobbleMark(uw, foe);
+                DestroyChildren(uw.root, "Saisie");
+                float gageX = foe.alive ? GageMark(uw, foe) : float.NaN;
+                if (foe.alive) GobbleMark(uw, foe, gageX);
                 if (foe.alive && (!string.IsNullOrEmpty(foe.ruleName) || foe.bound >= 0))
                 {
                     string line = string.IsNullOrEmpty(foe.ruleName) ? "" : "<b>" + Caps(foe.ruleName) + "</b>";

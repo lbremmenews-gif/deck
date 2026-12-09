@@ -3,6 +3,11 @@
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
 Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (316 tests) et équilibré par simulation.
 
+Ce qui a changé le 9 décembre vers 17 h (les deux styles les plus faibles, d'après les mesures du fil de recherche) :
+
+- **La Saisie tout de suite** (Rat) : un ange tombe dès que son Gage atteint ses PV, après un coup ou un Gage posé, sans attendre la fin du tour. Un trait doré sur sa barre de vie montre le Gage. Les cartes de Gage posent un peu plus (Mise en Gage 11, Chapardage 7, Surenchère 10). La Saisie passe de 44 à 53 %.
+- **La Forge** (Crapaud) forge 2 de plus : Coup d'Enclume 5, Ventre-Fourneau 6, Main sur la Garde 4. De 48 à 55 %.
+
 Ce qui a changé le 9 décembre en fin d'après-midi (mesures du fil de recherche, 10 000 parties par essai) :
 
 - **La peau repousse** (Serpent) : quand il n'a plus rien à piocher, ses cartes Muées reviennent. Le style de la Mue passe de 36 à 48 % (section 5).
@@ -697,7 +702,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Provocation 🤝 | 1 | Parade | Commune | 8 Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi. | 11 Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi. |
 | Bond | 1 | Attaque | Commune | 4 dégâts, 2 fois. | 6 dégâts, 2 fois. |
 | Peau Offerte 🤝 | 1 | Parade | Commune | Un allié gagne autant d'Armure que tu en as. Mue. | Coûte 1 de moins. |
-| Coup d'Enclume | 1 | Attaque | Commune | 6 dégâts. Forge 3. | 8 dégâts. Forge 4. |
+| Coup d'Enclume | 1 | Attaque | Commune | 6 dégâts. Forge 5. | 8 dégâts. Forge 7. |
 | Premier Sang 🤝 | 1 | Attaque | Commune | 8 dégâts. Si personne d'autre n'a encore joué ce tour : 2 Entailles et pioche 1. | 11 dégâts. Si personne d'autre n'a encore joué ce tour : 3 Entailles et pioche 1. |
 | Renfort 🤝 | 1 | Parade | Commune | Un allié gagne 10 Armure. | Un allié gagne 14 Armure. |
 | Vieux Réflexe | 1 | Parade | Commune | 8 Armure. Rodage : s'améliore toute seule après 4 utilisations. | 11 Armure. Rodage : s'améliore toute seule après 4 utilisations. |
@@ -709,8 +714,8 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Gloutonnerie 🕳 | 1 | Attaque | Peu commune | 16 dégâts. Dévore toutes les Marques de la cible. | 22 dégâts. Dévore toutes les Marques de la cible. |
 | Éclaboussure 🕳 | 1 | Attaque | Peu commune | 11 dégâts à TOUS les ennemis. Chaque allié perd 4 Armure. | 15 dégâts à TOUS les ennemis. Chaque allié perd 4 Armure. |
 | Cuir Épais | 1 | Pouvoir | Peu commune | Tu gardes la moitié de ton Armure d'un tour à l'autre. | Coûte 1 de moins. |
-| Ventre-Fourneau | 1 | Parade | Peu commune | 7 Armure. Forge 4. | 10 Armure. Forge 6. |
-| Main sur la Garde | 0 | Parade | Peu commune | L'Épée revient dans ta main. Forge 2. | L'Épée revient dans ta main. Forge 3. |
+| Ventre-Fourneau | 1 | Parade | Peu commune | 7 Armure. Forge 6. | 10 Armure. Forge 8. |
+| Main sur la Garde | 0 | Parade | Peu commune | L'Épée revient dans ta main. Forge 4. | L'Épée revient dans ta main. Forge 6. |
 | Pas Pesant | 1 | Pouvoir | Peu commune | Chaque carte à 2 énergie ou plus que tu joues te donne 5 Armure. | Chaque carte à 2 énergie ou plus que tu joues te donne 7 Armure. |
 | Tous Derrière Moi 🤝 | 2 | Parade | Peu commune | TOUS les héros gagnent 9 Armure. | TOUS les héros gagnent 13 Armure. |
 | Carapace Tranchante | 1 | Parade | Peu commune | 6 Armure. Puis 1 Entaille sur la cible par tranche de 5 Armure que tu as. | 8 Armure. Puis 1 Entaille sur la cible par tranche de 5 Armure que tu as. |
@@ -740,12 +745,12 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Pickpocket | 1 | Attaque | Geste | 3 dégâts, 2 fois. | 4 dégâts, 2 fois. |
 | Esquive | 1 | Parade | Geste | 4 Armure. Pioche 1. | 6 Armure. Pioche 1. |
 | Croche-Patte | 0 | Attaque | Commune | 3 dégâts. Affaibli 1. | 4 dégâts. Affaibli 1. |
-| Mise en Gage | 1 | Parade | Commune | 8 Gages. | 11 Gages. |
+| Mise en Gage | 1 | Parade | Commune | 11 Gages. | 15 Gages. |
 | Poignée de Babioles | 1 | Parade | Commune | Ajoute 3 Babioles à ta main. | Coûte 1 de moins. |
 | Cape et Babiole | 1 | Parade | Commune | 6 Armure. Ajoute 1 Babiole à ta main. | 8 Armure. Ajoute 1 Babiole à ta main. |
 | Coup Fourré | 1 | Attaque | Commune | 8 dégâts. Affaibli 1. | 11 dégâts. Affaibli 1. |
 | Entourloupe | 1 | Parade | Commune | Pioche 3. Défausse 1. | Coûte 1 de moins. |
-| Chapardage | 1 | Attaque | Commune | 7 dégâts. 5 Gages. | 10 dégâts. 7 Gages. |
+| Chapardage | 1 | Attaque | Commune | 7 dégâts. 7 Gages. | 10 dégâts. 10 Gages. |
 | Roulade | 1 | Parade | Commune | 5 Armure. Pioche 2. | 7 Armure. Pioche 2. |
 | Fléchette | 0 | Attaque | Commune | 4 dégâts. Pioche 1. | 6 dégâts. Pioche 1. |
 | Pétard | 1 | Attaque | Commune | Ruse. 7 dégâts à TOUS les ennemis. | Ruse. 10 dégâts à TOUS les ennemis. |
@@ -754,7 +759,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Pas de Côté | 1 | Parade | Commune | 5 Armure. Pioche 1. Rodage : coûte 0 après 4 utilisations. | Coûte 1 de moins. |
 | Final | 1 | Attaque | Peu commune | 4 dégâts, +5 par Attaque déjà jouée ce tour. | 6 dégâts, +5 par Attaque déjà jouée ce tour. |
 | Babioles Aiguisées | 1 | Pouvoir | Peu commune | Tes Babioles font 3 dégâts de plus. | Tes Babioles font 4 dégâts de plus. |
-| Surenchère | 1 | Parade | Peu commune | 8 Gages, +1 pour 2 Gages déjà posés sur la cible. | 11 Gages, +1 pour 2 Gages déjà posés sur la cible. |
+| Surenchère | 1 | Parade | Peu commune | 10 Gages, +1 pour 2 Gages déjà posés sur la cible. | 14 Gages, +1 pour 2 Gages déjà posés sur la cible. |
 | Tempête de Babioles | 1 | Parade | Peu commune | Défausse ta main. Ajoute 1 Babiole par carte défaussée, plus 1. | Coûte 1 de moins. |
 | Main Basse 🕳 | 0 | Parade | Peu commune | Empoche tout le Gage de la cible : gagne autant d'Armure. | — |
 | Tapage 🕳 | 0 | Parade | Peu commune | Gagne 2 énergie. Les ennemis gagnent 1 Force. | — |
@@ -973,16 +978,16 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 
 ## 16. Équilibrage
 
-**Chiffres du 9 décembre en fin d'après-midi** (la vie est rare, sans Assaut général, jeux de départ simples, paquets, Maîtrise). Parties de robots à quatre avec un possédé, 1 000 parties par ligne :
+**Chiffres du 9 décembre vers 17 h** (la vie est rare, sans Assaut général, jeux de départ simples, paquets, Maîtrise). Parties de robots à quatre avec un possédé, 1 000 parties par ligne :
 
 | Format | La table gagne | Deck à la fin |
 |---|---|---|
-| **Partie en 4 étages, 16 combats (le vrai jeu)** | **49 %** | 28 cartes |
-| Carte unique, 7 pas | 58 % | 14 cartes, dont 2 de départ |
-| Carte unique, 9 pas | 66 % | 15 cartes, dont 1 de départ |
-| Carte unique, 11 pas | 54 % | 16 cartes |
-| Carte unique, 13 pas | 44 % | 17 cartes |
-| Carte unique, 16 pas (avant le bonus de la Nuit) | 34 % | 18 cartes |
+| **Partie en 4 étages, 16 combats (le vrai jeu)** | **50 %** | 28 cartes |
+| Carte unique, 7 pas | 63 % | 14 cartes, dont 2 de départ |
+| Carte unique, 9 pas | 65 % | 15 cartes, dont 1 de départ |
+| Carte unique, 11 pas | 57 % | 16 cartes |
+| Carte unique, 13 pas | 46 % | 17 cartes |
+| Carte unique, 16 pas (avant le bonus de la Nuit) | 36 % | 18 cartes |
 | Démo du navigateur (6 combats, puis Melchisédech) | 56 % | 18 cartes |
 | Partie courte du simulateur | 56 % | 25 cartes |
 | Six chapitres | 64 % | 42 cartes |
@@ -995,7 +1000,7 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 
 **Traîner coûte cher.** Avant la vie rare, une marche de 16 pas gagnait encore 44 % : presque autant qu'une marche directe. Maintenant la pente est nette : 57 % en 9 pas, 26 % en 16. Avec les mêmes anges qu'avant et la vie rare, la table ne gagnait plus que 14 à 38 % : les anges frappent donc environ un quart moins fort, puisque chaque point de vie perdu compte jusqu'au bout.
 
-Réglages (9 décembre au soir) : partie courte, anges à 110 % de PV et 33 % de dégâts, Melchisédech à 162 % / 122 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {24, 28, 33, 38, 44, 50}, Melchisédech à 190 % / 120 %. Le format qui compte désormais est la grande carte ; les deux autres ne sont plus réglés au point près.
+Réglages (9 décembre au soir) : partie courte, anges à 110 % de PV et 35 % de dégâts, Melchisédech à 168 % / 124 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {24, 28, 33, 38, 44, 50}, Melchisédech à 190 % / 120 %. Le format qui compte désormais est la grande carte ; les deux autres ne sont plus réglés au point près.
 
 **La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 94 % de PV + 5 par pas, 23 % de dégâts + 1 par pas. Melchisédech : 48 % de PV + 8 par pas, 38 % de dégâts + 5 par pas (`Balance.Awake...`, réglage du 9 décembre pour la partie à 16 combats : un peu moins de morts en chemin, un combat final un peu plus dur). Pour comparer avec l'ancien réglage dans le simulateur : `SOIN=15,30,0` (soin après combat, soin de l'hôtel, plafond des soins). Les chiffres du tableau sont pris avec les proportions de cases du fil « grande carte » (près d'un pas sur deux est un combat). Pour que le deck change vite, **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
 
@@ -1034,7 +1039,7 @@ Pour relancer : `dotnet run -c Release --project Prototype/Sim -- arcanes vite 6
 - Partie complète : mettre `run.Chapter` à jour (1 à 6), il règle le niveau du combat final. Rencontres `ch1_a` … `ch6_boss`.
 - Le Fez : événement `fez`, à ne proposer que si `run.CanOffer(ev)` (une fois par partie). Rien à faire ensuite : `run.StartFinal()` applique le bonus du bon camp, et le combat émet un événement `Buffed` de clé `fez` (table aidée) ou `sceau` (Melchisédech aidé). Pour dessiner le fez sur le porteur : `run.Fez`.
 - Événements votés : `Catalog.Events`, `run.OpenVote(ev)`, `run.ResolveEvent(ev, vote)`, `run.ResolveNaming` (Guichet), `run.UseHammer` (Marteau). Le champ `Vocal` dit si le micro s'ouvre, `DiscussSeconds` pour combien de temps.
-- La Gueule, le Rodage, le Couteau, la Peau (9 décembre) : `FoeView.GobbleAt` (PV sous lesquels un Serpent qui Gobe avale l'ange ; 0 pour un gardien), `HeroView.Belly` et l'état `ventre` (public), `HeroLoadout.Belly` (gardé d'un combat à l'autre), `CardView.BreakIn` et `Uses` (« 3 sur 8 »), états d'ange `couteau`. Événements : `gobe` (ange avalé), `bouchee` (une Bouchée arrive en main), `ventre`, `digestion`, `rodage`, `couteau_plante`, `couteau`, `couteau_revient`, `peau_de_crapaud`. Textes des bulles : `ArcanaContent.GobbleRule` et `BellyRule`. Réglages : `Balance.GobblePercent` 33, `BellyMax` 12, `GobbleBite`, `SkinRegrows` (la peau repousse ; événement `peau_repousse`, bulle `ArcanaContent.SkinRule`). Nouvelle carte `fouet_de_peau`.
+- La Gueule, le Rodage, le Couteau, la Peau (9 décembre) : `FoeView.GobbleAt` (PV sous lesquels un Serpent qui Gobe avale l'ange ; 0 pour un gardien), `HeroView.Belly` et l'état `ventre` (public), `HeroLoadout.Belly` (gardé d'un combat à l'autre), `CardView.BreakIn` et `Uses` (« 3 sur 8 »), états d'ange `couteau`. Événements : `gobe` (ange avalé), `bouchee` (une Bouchée arrive en main), `ventre`, `digestion`, `rodage`, `couteau_plante`, `couteau`, `couteau_revient`, `peau_de_crapaud`. Textes des bulles : `ArcanaContent.GobbleRule` et `BellyRule`. Réglages : `Balance.GobblePercent` 33, `BellyMax` 12, `GobbleBite`, `SkinRegrows` (la peau repousse ; événement `peau_repousse`, bulle `ArcanaContent.SkinRule`). Nouvelle carte `fouet_de_peau`. Saisie tout de suite : `Balance.SeizeNow` (l'événement `Seized` peut maintenant arriver au milieu du tour des héros).
 - `FoeView.Intents` : les intentions sous forme lisible par l'écran (genre, valeur, nombre de coups, cible, cachée ou non).
 - `VoteSession` et `Tribunal` : votes d'événements et tribunal.
 - Raretés : `Rarity.PeuCommune` et `Rarity.Mythique` (ajoutées en fin d'énumération). `run.Offers(joueur)` tire selon le dernier combat gagné (`run.OfferTier` : 0 ordinaire, 1 élite, 2 boss) ; `run.Offers(joueur, genre)` pour choisir soi-même (boutique).
