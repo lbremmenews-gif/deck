@@ -340,6 +340,8 @@ namespace Deck.UI
             return RectTransformUtility.WorldToScreenPoint(cam, world);
         }
         public int DebugHotelView => _hotelView;
+        public int DebugEscapeSeen; public string DebugEscapeBranch = "";
+        public string DebugEscapeState => "Échap vus " + DebugEscapeSeen + " (" + DebugEscapeBranch + ") ; fiole " + _fioleAim + "/" + _fioleMenu + " ; clavier " + (UnityEngine.InputSystem.Keyboard.current != null ? UnityEngine.InputSystem.Keyboard.current.name : "aucun") + " ; bloqué " + InputBlocked + " ; collection " + _colOpen + " ; fenêtre " + _popupOpen + " ; souvenir " + (_memoryLayer != null ? _memoryLayer.childCount : -1) + " ; vue hôtel " + _hotelView + " ; phase " + (Flow != null ? ((F.FlowPhase)Flow.phase).ToString() : "?");
         public bool DebugHovering => _hover != null;
         public int DebugHoverSlot => _hover != null ? _handOrder.IndexOf(_hover) : -1;
         public float DebugHandW => HandW(_handOrder.Count);

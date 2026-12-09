@@ -114,7 +114,11 @@ namespace Deck.UI
         {
             yield return new WaitForSecondsRealtime(2f);
             _mouse = Mouse.current ?? InputSystem.AddDevice<Mouse>();
-            _kb = Keyboard.current ?? InputSystem.AddDevice<Keyboard>();
+            // Le test tourne souvent sans le focus (autre fenêtre devant, deux jeux ouverts). Le vrai clavier est alors coupé en arrière-plan,
+            // et les touches que le test lui envoie n'arrivent jamais au jeu (« Échap au comptoir » échouait une fois sur deux, puis 4 échecs
+            // derrière). Un vrai joueur, lui, a le focus. Le test a donc son propre clavier, que rien ne coupe.
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            _kb = InputSystem.AddDevice<Keyboard>("Clavier du test au clic");
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             Settle();
             int me = Seat;
@@ -389,8 +393,10 @@ namespace Deck.UI
                 }
                 else Debug.Log("[CLIC] (pas de fiole abordable au comptoir)");
                 yield return new WaitForSecondsRealtime(0.8f); // l'achat de la carte finit son geste avant Échap
+                Debug.Log("[CLIC] avant Échap au comptoir : " + Screen.DebugEscapeState);
                 yield return Key(UnityEngine.InputSystem.Key.Escape);
                 yield return new WaitForSecondsRealtime(0.3f);
+                if (Screen.DebugHotelView != 0) Debug.Log("[CLIC] après Échap au comptoir : " + Screen.DebugEscapeState);
                 Check(Screen.DebugHotelView == 0, "Échap au comptoir : retour à l'hôtel");
                 if (View(me).flow.hotel.action < 0)
                 {
