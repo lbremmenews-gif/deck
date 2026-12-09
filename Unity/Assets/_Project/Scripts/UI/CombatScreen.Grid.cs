@@ -247,7 +247,7 @@ namespace Deck.UI
             var phase = (F.FlowPhase)f.phase;
             string key = f.phase + "|" + g.floor + "|" + g.steps + "|" + g.chief + "|" + g.since;
             if (key != _gridKey) { _gridKey = key; _gridElectPick = -2; }
-            DebugBallShown = false; DebugBallWaits = false; DebugBallTroubled = false; DebugBallNumber = -1;
+            DebugBallShown = false; DebugBallWaits = false; DebugBallTroubled = false; DebugBallNumber = -1; DebugBallHint = false;
             // la boule troublée : le trouble part à l'instant où un autre Chef la lit ; le possédé garde en tête qu'elle l'était, pour la voir violette
             if (phase != F.FlowPhase.Lantern) _gridFogWas = g.fog;
             DebugGridPhase = phase.ToString();
@@ -522,13 +522,11 @@ namespace Deck.UI
                     Local(hit.rectTransform, 0f, -BallGlassY * size, 0.72f * size, 0.72f * size);
                     MakeClickable(hit, () => PlayFlow(FK.MapAck));
                     DebugTarget("grid:ball", hit);
-                    TextMeshProUGUI cap = Txt(_phase, "clique la boule", 18, CountGrey, false);
-                    cap.fontStyle = FontStyles.Italic;
-                    Place(cap.rectTransform, 1415f, 628f, 400f, 26f);
+                    BallHint(() => PlayFlow(FK.MapAck));
                     return;
                 }
                 GridBall(_phase, 1415f, 446f, 260f, false, -1, troubled);
-                WaitLine(_phase, troubled ? "Tu as troublé la boule : elle ment de 2 pas à ce Chef, sans qu'il le sache." : "La table attend l'annonce du Chef.", 612f, 1415f, 900f);
+                WaitLine(_phase, troubled ? "Tu as troublé la boule : elle ment de 2 pas à ce Chef, sans qu'il le sache." : "Le Chef doit cliquer la boule, puis annoncer un chiffre à la table.", 612f, 1415f, 900f);
                 return;
             }
             // le Chef a touché la boule : le chiffre s'allume (une seule fois par lecture, même si l'écran se redessine entre-temps)
@@ -551,6 +549,43 @@ namespace Deck.UI
                 DebugTarget("grid:say" + k, b.targetGraphic);
                 DebugBallSays++;
             }
+        }
+
+        /// <summary>Pour le test : l'indication « clique la boule » est à l'écran, à gauche de la boule.</summary>
+        public bool DebugBallHint;
+
+        /// <summary>Retour des bêta-testeurs (Loïc, 9 décembre au soir) : « ajoute une indication à côté de la boule de la voyante pour dire au
+        /// chef de groupe de cliquer dessus ». À gauche de la boule, entre le plateau (fini à x 848) et la boule (dès x 1270) : deux lignes
+        /// en gras, puis une flèche rouge qui va et vient vers la boule (elle se clique aussi).</summary>
+        private void BallHint(System.Action click)
+        {
+            DebugBallHint = true;
+            TextMeshProUGUI who = Txt(_phase, "À TOI, CHEF :", 22, UiKit.Red, true, TextAlignmentOptions.Center, 2);
+            who.textWrappingMode = TextWrappingModes.NoWrap;
+            Place(who.rectTransform, 1100f, 372f, 290f, 30f);
+            TextMeshProUGUI what = Txt(_phase, "CLIQUE LA BOULE", 28, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
+            what.textWrappingMode = TextWrappingModes.NoWrap;
+            what.enableAutoSizing = true; what.fontSizeMin = 18; what.fontSizeMax = 28;
+            Place(what.rectTransform, 1100f, 404f, 290f, 36f);
+            Image arrow = Img(_phase, "fleche_suite", "Flèche vers la boule");
+            arrow.color = Color.white;
+            Place(arrow.rectTransform, 1110f, 452f, 140f, 51f);
+            MakeClickable(arrow, click);
+            RectTransform ar = arrow.rectTransform;
+            Vector2 home = ar.anchoredPosition;
+            float t0 = Now;
+            _fezAnim.Add(now =>
+            {
+                if (ar == null) return false;
+                // elle pousse vers la boule puis revient, au rythme de la boule qui respire
+                float p = 0.5f + 0.5f * Mathf.Sin((now - t0) * 3.2f);
+                ar.anchoredPosition = home + new Vector2(14f * p, 0f);
+                return true;
+            });
+            TextMeshProUGUI why = Txt(_phase, "elle te dira, à toi seul, à combien de pas est la Porte", 17, CountGrey, false, TextAlignmentOptions.Center);
+            why.fontStyle = FontStyles.Italic;
+            why.textWrappingMode = TextWrappingModes.Normal;
+            Place(why.rectTransform, 1100f, 516f, 290f, 52f);
         }
 
         /// <summary>Où est le centre du verre dans l'image de la boule (au-dessus du centre, en part du côté) et son rayon.</summary>
