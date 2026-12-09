@@ -1219,6 +1219,7 @@ namespace Deck.UI
             bool full = _c.fullGame;
             Deck.Authority.ArcanaAuthority.GrandMapMode = true;
             Deck.Rules.Flow.ArcanaGame.BotsSabotage = false;   // les sabotages se font au clic plus bas
+            bool ballTimer0 = Deck.Authority.ArcanaAuthority.BallTimer; Deck.Authority.ArcanaAuthority.BallTimer = false; // le décompte de la boule ne joue que là où on l'essaie
             _c.NewGame(31);
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             _c.SelectSeat(me);
@@ -1228,7 +1229,7 @@ namespace Deck.UI
             Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
             int gn = ok ? View(me).flow.grid.n : 0, floorsN = ok ? View(me).flow.grid.floors : 0;
             Check(ok && gn >= 5 && Screen.DebugGridCases == gn * gn, "lot V : la partie arrive à l'élection du Chef au premier étage (carte de " + gn + " x " + gn + ", " + Screen.DebugGridCases + " cases dessinées, " + Screen.DebugGridSeen + " vues, écran « " + Screen.DebugGridTitle + " »)");
-            if (!ok) { Deck.Authority.ArcanaAuthority.GrandMapMode = false; Deck.Rules.Flow.ArcanaGame.BotsSabotage = true; _c.fullGame = full; yield break; }
+            if (!ok) { Deck.Authority.ArcanaAuthority.GrandMapMode = false; Deck.Rules.Flow.ArcanaGame.BotsSabotage = true; Deck.Authority.ArcanaAuthority.BallTimer = ballTimer0; _c.fullGame = full; yield break; }
             // les étages (demande de Loïc du 9 décembre) : la pancarte de l'étage passe devant, l'échelle des étages est sous le plateau
             Check(floorsN == 3 && Screen.DebugGridFloorScenes >= 1 && Screen.DebugGridFloorLine.Length > 0, "la pancarte du premier étage s'est montrée (« " + Screen.DebugGridFloorLine + " », " + floorsN + " étages)");
             if (Screen.DebugGridStepOpen) yield return Shot("../grande-carte/unity_etage_pancarte.png", false);
@@ -1640,8 +1641,43 @@ namespace Deck.UI
                 Check(second, "lot V : une partie de robots arrive au deuxième étage");
                 Check(final, "lot V : une partie de robots arrive au dernier étage");
             }
+            // le décompte de la boule (demande de Loïc du 9 décembre) : 15 s sans toucher la boule, le sort choisit un autre Chef.
+            // Partie neuve, à part : un Chef changé au milieu du lot dérangeait les contrôles suivants.
+            {
+                _c.NewGame(31);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                _c.SelectSeat(me);
+                bool lantOk = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Lant, 800);
+                bool botsWas = _c.botsForOtherSeats; _c.botsForOtherSeats = false;
+                if (!lantOk) Check(false, "décompte de la boule : la partie n'arrive pas à la boule (phase " + (Deck.Rules.Flow.FlowPhase)View(me).flow.phase + ")");
+                else
+                {
+                    int chief = View(me).flow.grid.chief;
+                    int watcher = _c.Authority.Players.First(p => p != chief);
+                    _c.SelectSeat(chief); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                    Deck.Authority.ArcanaAuthority.BallTimer = true; // l'hôte et l'écran partent ensemble, comme en jeu
+                    yield return new WaitForSecondsRealtime(3f); Settle(); yield return null;
+                    int leftSeen = Screen.DebugBallLeft;
+                    yield return Shot("../grande-carte/unity_boule_decompte_chef.png");
+                    _c.SelectSeat(watcher); Settle(); yield return new WaitForSecondsRealtime(0.5f);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                    yield return Shot("../grande-carte/unity_boule_decompte_table.png");
+                    _c.SelectSeat(chief); Settle();
+                    int chief2 = chief;
+                    for (float w = 0f; w < 16f && chief2 == chief; w += 0.1f) { yield return new WaitForSecondsRealtime(0.1f); chief2 = View(me).flow.grid.chief; }
+                    Check(leftSeen >= 10 && leftSeen <= 13 && chief2 != chief && View(me).flow.phase == Lant && View(me).flow.grid.ballWaiting,
+                        "le Chef ne touche pas la boule : décompte vu (" + leftSeen + " s), puis le sort désigne un autre Chef (siège " + chief + " → " + chief2 + "), la boule l'attend");
+                    _c.SelectSeat(chief2); Settle(); yield return new WaitForSecondsRealtime(0.6f);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                    Check(Screen.DebugBallLeft >= 14 && Screen.DebugBallHint, "chez le nouveau Chef, le décompte est reparti (" + Screen.DebugBallLeft + " s) avec « CLIQUE LA BOULE »");
+                    yield return Shot("../grande-carte/unity_boule_nouveau_chef.png");
+                    Deck.Authority.ArcanaAuthority.BallTimer = false;
+                }
+                _c.botsForOtherSeats = botsWas;
+                _c.SelectSeat(me);
+            }
             Deck.Authority.ArcanaAuthority.GrandMapMode = false;
-            Deck.Rules.Flow.ArcanaGame.BotsSabotage = true;
+            Deck.Rules.Flow.ArcanaGame.BotsSabotage = true; Deck.Authority.ArcanaAuthority.BallTimer = ballTimer0;
             _c.fullGame = full;
         }
 
