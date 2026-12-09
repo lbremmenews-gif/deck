@@ -197,7 +197,7 @@ namespace Deck.Rules.Arcana
                         case RelicKind.StartForce:
                             if (first) { h.Force += e.Amount; Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: e.Amount, vfx: "force", text: h.Name + " gagne " + e.Amount + " Force (" + r.Name + ")."); }
                             break;
-                        case RelicKind.StartMarkAll: if (first) foreach (FoeUnit f in AliveFoes.ToList()) AddMark(h, f, h.Class.Suit, e.Amount); break;
+                        case RelicKind.StartMarkAll: if (first && !h.Class.NoSuit) foreach (FoeUnit f in AliveFoes.ToList()) AddMark(h, f, h.Class.Suit, e.Amount); break;
                         case RelicKind.StartBurnAll: if (first) foreach (FoeUnit f in AliveFoes.ToList()) AddMark(h, f, Suit.Baton, e.Amount); break;
                         case RelicKind.StartForge: if (first) DoForge(h, e.Amount); break;
                         case RelicKind.StartCandle: if (first) Light(h, e.Amount); break;

@@ -29,11 +29,11 @@ namespace Deck.Rules.Arcana
         private static void PoissonCards(ArcanaCatalog c)
         {
             const string K = Poisson;
-            Card(c, K, D, "base", "nageoire", "Coup de Nageoire", 1, A, Aim.Enemy, "{0} dégâts. Souffle une bulle de {1} sur la cible.", Dmg(5), Bub(2));
+            Card(c, K, D, "base", "nageoire", "Coup de Nageoire", 1, A, Aim.Enemy, "{0} dégâts. Souffle une bulle de {1} sur la cible.", Dmg(5), Bub(3));
             Card(c, K, D, "base", "plongeon", "Plongeon", 1, P, Aim.None, "{0} Armure.", Arm(5));
 
             // --- Les Bulles : ce qu'il joue maintenant éclate au début de son prochain tour, en plus gros ---
-            Card(c, K, C1, "bulles", "bulle", "Bulle", 1, P, Aim.Enemy, "Souffle une bulle de {0} sur un ange : elle éclate au début de ton prochain tour.", Bub(12));
+            Card(c, K, C1, "bulles", "bulle", "Bulle", 1, P, Aim.Enemy, "Souffle une bulle de {0} sur un ange : elle éclate au début de ton prochain tour.", Bub(13));
             Card(c, K, C1, "bulles", "bulle_d_air", "Bulle d'Air", 1, P, Aim.Ally, "Un héros gagne {0} Armure tout de suite, et encore {1} au début de ton prochain tour.", Arm(4, Sel.Target), Bub(7, 1)).Accord = true;
             Card(c, K, C1, "bulles", "ricochet", "Ricochet", 1, A, Aim.Enemy, "{0} dégâts. Souffle une bulle de {1} sur la cible.", Dmg(5), Bub(6));
             ArcanaCard ec = Card(c, K, PC, "bulles", "eclater", "Tout Éclate", 0, P, Aim.None, "Toutes tes bulles éclatent tout de suite. Pioche 1.", F(Op.Pop, 0, Sel.Self), Draw(1));
@@ -242,9 +242,9 @@ namespace Deck.Rules.Arcana
                 c.Add(h);
                 return h;
             }
-            Make(Poisson, "Le Poisson", "poisson", "XVII · L'Étoile", 64, "Bulles",
+            Make(Poisson, "Le Poisson", "poisson", "XVII · L'Étoile", 66, "Bulles",
                 "Joue un tour en avance : ses bulles flottent, puis éclatent au début de son prochain tour, plus fort qu'un coup ordinaire. Glisse entre les coups des anges. Repêche ses meilleures cartes dans sa défausse.",
-                PassiveKind.EnergyBubble, 4, "Respiration", "À la fin de son tour, chaque énergie non dépensée devient une bulle de 4 sur un ange au hasard.",
+                PassiveKind.EnergyBubble, 5, "Respiration", "À la fin de son tour, chaque énergie non dépensée devient une bulle de 5 sur un ange au hasard.",
                 Deck("nageoire*5", "plongeon*5"), Unlocks.ByTable, "Se débloque quand les héros battent Melchisédech.");
             Make(Chien, "Le Chien", "chien", "XI · La Force", 76, "Croc",
                 "Mord pendant le tour des autres : chaque Attaque d'un allié peut lui faire planter les crocs. Son Croc grossit tout le combat. Traque une Proie, et se met devant ses alliés.",

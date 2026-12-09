@@ -285,7 +285,7 @@ namespace Deck.Rules.Arcana
                     Emit(AEvent.Buffed, actor: h.Id, vfx: "silence_rangs", text: "Silence dans les rangs : jusqu'au prochain tour, aucune Voix ne porte.");
                     break;
                 default:
-                    ApplyAtout(h, c, fx, tf, th, n, ref counted);
+                    if (!ApplyUnlock(h, c, fx, tf, th, n, ref counted)) ApplyAtout(h, c, fx, tf, th, n, ref counted);
                     break;
             }
         }
