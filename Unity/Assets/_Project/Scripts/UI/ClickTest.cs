@@ -140,6 +140,7 @@ namespace Deck.UI
                 if (lots.Contains("X")) yield return LotChrist(me);
                 if (lots.Contains("W")) yield return LotVictoire(me);
                 if (lots.Contains("M")) { _parkPointer = true; yield return LotMenace(me); _parkPointer = false; }
+                if (lots.Contains("N")) { _parkPointer = true; yield return LotNouveaux(me); _parkPointer = false; }
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
                 Application.Quit(_fails == 0 ? 0 : 1);
@@ -1549,6 +1550,84 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ lot M : la menace, le Péage, le Tri, la Révélation (demandes de Loïc du 9 décembre)
         private readonly List<float> _finaleHolds = new List<float>();
+        // ------------------------------------------------------------------ lot N : les nouveaux héros (Poisson, Chien)
+        // L'écran « Nouveau héros » (CONTINUER le referme), puis la forme démoniaque du Rat, du Poisson et du Chien à la Révélation,
+        // vue d'un loyal : la carte doit rester lisible (le journal dit ce qui est dessiné par-dessus).
+        private IEnumerator LotNouveaux(int me)
+        {
+            bool full = _c.fullGame;
+            string launchCls = GameLaunch.ClassId;
+            // l'écran « Nouveau héros » se pose sur la feuille de fin : une partie courte jusqu'au bout d'abord
+            _c.fullGame = false;
+            _c.NewGame(5);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            bool ended = _c.AdvanceUntil(me, v => v.over, 30000);
+            Check(ended, "lot N : une partie courte arrive à la feuille de fin");
+            foreach (string id in new[] { "poisson", "chien" })
+            {
+                _c.SelectSeat(me); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                yield return new WaitForSecondsRealtime(1.5f);
+                Screen.DebugSkipEndIntro();
+                Screen.DebugShowUnlock(id);
+                yield return new WaitForSecondsRealtime(1.6f);
+                Check(Screen.DebugUnlockOpen && Screen.DebugUnlockShown == id, "écran « Nouveau héros » : " + id + " (montré « " + Screen.DebugUnlockShown + " »)");
+                yield return Shot("../heros/unity_nouveau_heros_" + id + ".png");
+                Vector2 cont = Screen.DebugTargetStage("unlock:continuer");
+                Check(cont.x > -900f, "bouton CONTINUER à l'écran (" + cont + ")");
+                yield return Click(cont);
+                yield return new WaitForSecondsRealtime(0.6f);
+                Check(!Screen.DebugUnlockOpen, "CONTINUER referme l'écran « Nouveau héros » (" + id + ")");
+            }
+            Deck.Authority.ArcanaAuthority.GrandMapMode = true;
+            Deck.Rules.Flow.ArcanaGame.BotsReveal = false;
+            var want = new List<string> { "bouffon", "poisson", "chien" };
+            var seeds = new Dictionary<string, int>();
+            var seedCls = new Dictionary<string, string>();
+            // le Poisson ou le Chien ne vient à table que choisi (il prend la place du Serpent) : on le choisit, le temps de trouver la graine
+            foreach (string pick in new[] { "hibou", "poisson", "chien" })
+            {
+                GameLaunch.ClassId = pick;
+                for (int s = 1; s < 120; s++)
+                {
+                    _c.NewGame(s);
+                    int pp = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
+                    string cn = View(pp).className;
+                    if (want.Contains(cn) && !seeds.ContainsKey(cn) && (pick == "hibou" ? cn == "bouffon" : cn == pick)) { seeds[cn] = s; seedCls[cn] = pick; break; }
+                }
+            }
+            Debug.Log("[CLIC] lot N : graines des possédés : " + string.Join(", ", seeds.Select(kv => kv.Key + " " + kv.Value)));
+            Check(seeds.ContainsKey("poisson") && seeds.ContainsKey("chien"), "le Poisson et le Chien peuvent être possédés (graines trouvées : " + seeds.Count + ")");
+            foreach (var kv in seeds)
+            {
+                GameLaunch.ClassId = seedCls[kv.Key];
+                _c.NewGame(kv.Value);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
+                int loyal = _c.Authority.Players.First(p => p != poss);
+                bool can = _c.AdvanceUntil(poss, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow.grid != null && v.flow.grid.canReveal), 8000) && !View(poss).over;
+                if (!can) { Debug.Log("[CLIC] lot N : " + kv.Key + ", pas de Révélation possible"); Check(false, "Révélation possible pour " + kv.Key); continue; }
+                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.4f);
+                Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.6f);
+                _c.SelectSeat(loyal); Settle();
+                // on attend que tout se taise (bandeau, coups, rayons) avant de juger la carte
+                float t0 = Time.realtimeSinceStartup;
+                var covers = new HashSet<string>();
+                while (Time.realtimeSinceStartup - t0 < 8f && (Screen.DebugOmenOpen || Time.realtimeSinceStartup - t0 < 4f)) { Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); string cv = Screen.DebugDemonCover(); if (covers.Add(cv)) Debug.Log("[CLIC] lot N : à " + (Time.realtimeSinceStartup - t0).ToString("0.0") + " s, par-dessus la carte : " + cv); yield return new WaitForSecondsRealtime(0.2f); }
+                SendMouse(new Vector2(1880f, 600f), false, false);
+                yield return new WaitForSecondsRealtime(0.8f);
+                Debug.Log("[CLIC] lot N : par-dessus la carte démoniaque (" + kv.Key + ") : " + Screen.DebugDemonCover());
+                Check(Screen.DebugDemonSheet.Contains("_demon"), "le loyal voit la forme démoniaque (" + kv.Key + " : « " + Screen.DebugDemonSheet + " »)");
+                string tag = kv.Key == "bouffon" ? "rat" : kv.Key;
+                yield return Shot("../coups/unity_revelation_" + tag + ".png");
+            }
+            _c.SelectSeat(me);
+            Deck.Authority.ArcanaAuthority.GrandMapMode = false;
+            Deck.Rules.Flow.ArcanaGame.BotsReveal = true;
+            GameLaunch.ClassId = launchCls;            _c.NewGame(11);
+            _c.fullGame = full;
+        }
+
         private IEnumerator LotMenace(int me)
         {
             const int Move = (int)Deck.Rules.Flow.FlowPhase.GrandMap, Place = (int)Deck.Rules.Flow.FlowPhase.Place;

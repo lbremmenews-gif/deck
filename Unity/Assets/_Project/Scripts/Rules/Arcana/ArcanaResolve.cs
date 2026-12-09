@@ -298,7 +298,7 @@ namespace Deck.Rules.Arcana
             {
                 var fv = new FoeView
                 {
-                    Id = f.Id, Name = f.Name, FoeId = f.Def.Id, Hp = f.Hp, MaxHp = f.MaxHp, GobbleAt = GobbleLimit(player >= 0 && player < Heroes.Count ? Heroes[player] : null, f), Armor = f.Armor, Marks = (int[])f.Marks.Clone(), Tagged = B.Assault ? (bool[])f.Tagged.Clone() : new bool[4], Statuses = StatusesOf(f), AssaultMissing = f.Alive ? AssaultMissing(f) : new List<int>(), Weak = f.Weak, Force = f.Force,
+                    Id = f.Id, Name = f.Name, FoeId = f.Def.Id, Hp = f.Hp, MaxHp = f.MaxHp, GobbleAt = player >= 0 && player < Heroes.Count && CanGobble(Heroes[player]) ? GobbleLimit(Heroes[player], f) : 0, Armor = f.Armor, Marks = (int[])f.Marks.Clone(), Tagged = B.Assault ? (bool[])f.Tagged.Clone() : new bool[4], Statuses = StatusesOf(f), AssaultMissing = f.Alive ? AssaultMissing(f) : new List<int>(), Weak = f.Weak, Force = f.Force,
                     Stunned = f.Stunned, PlayedBySomeone = Boss != null && Boss.Unit == f,
                     RuleName = f.Def.RuleName, Rule = f.Def.Rule, RuleState = TraitState(f), Bound = f.Bound, Finger = Finger(f), Cage = f.Cage,
                     Intent = f.Alive && (!IsHidden(f) || sees) ? IntentText(f) : (f.Alive ? "?" : ""),

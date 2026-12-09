@@ -146,6 +146,11 @@ namespace Deck.UI
                 }
                 yield return new WaitForSecondsRealtime(1f);
             }
+            // les héros à débloquer : chacun voit ceux de son propre profil (lancer l'invité avec -deck-rien-debloque, l'hôte avec -deck-tout-debloque)
+            Log("salon : " + Title.DebugThumbs + " vignettes dont " + Title.DebugLockedThumbs + " cachées ; poisson ouvert ici : " + Profile.Open("poisson") + ", chien : " + Profile.Open("chien"));
+            RectTransform pv = Find("Vignette poisson");
+            if (pv != null) { yield return ClickScreen(ScreenOf(pv)); yield return new WaitForSecondsRealtime(0.8f); }
+            yield return Shot("invite_salon_heros.png");
             foreach (string cls in new[] { "serpent", "crapaud", "hibou", "rat" })
             {
                 RectTransform v = Find("Vignette " + cls);

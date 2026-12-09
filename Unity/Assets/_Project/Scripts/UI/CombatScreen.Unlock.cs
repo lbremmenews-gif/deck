@@ -55,6 +55,8 @@ namespace Deck.UI
             string id = _unlockShow;
             DebugUnlockShown = id;
             if (!_unlockSung) { _unlockSung = true; DebugUnlockScreens++; Sfx.Play("butin"); } // une fois, même si l'écran est redessiné
+            // la barre du haut et la colonne des héros passent devant « Hors combat » : on les cache, rien ne doit toucher la carte
+            _banner.gameObject.SetActive(false);
 
             Image night = Img(_phase, null, "Nuit");
             night.color = UiKit.Hex(0x15131a);
@@ -89,7 +91,7 @@ namespace Deck.UI
             string name = o != null && o.unlock == id && !string.IsNullOrEmpty(o.unlockName) ? o.unlockName : HeroName(id);
             TextMeshProUGUI n = Txt(_phase, Caps(name), 110, UiKit.Cream, true, TextAlignmentOptions.Center, 6);
             n.enableAutoSizing = true; n.fontSizeMin = 60; n.fontSizeMax = 110;
-            Place(n.rectTransform, 1330, 333, 820, 130);
+            Place(n.rectTransform, 1340, 333, 740, 130); // de x 970 à 1710 : le nom ne passe plus sous la carte (bord droit à 927)
             Image line = Img(_phase, null, "Trait"); line.color = UiKit.Red; line.raycastTarget = false;
             Place(line.rectTransform, 1330, 413, 400, 6);
             // les deux phrases dans une seule boîte : l'histoire en gris, ce qu'il sait faire en crème ; elles ne peuvent pas se toucher

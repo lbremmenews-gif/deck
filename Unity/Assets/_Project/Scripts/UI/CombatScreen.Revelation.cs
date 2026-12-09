@@ -105,6 +105,38 @@ namespace Deck.UI
             if (s != null) _demonClass = (s.classId ?? "").ToLowerInvariant();
         }
 
+        /// <summary>Pour le test : ce qui est dessiné par-dessus la carte du révélé (Graphic actif et visible qui couvre son centre et passe après elle).</summary>
+        public string DebugDemonCover()
+        {
+            UnitW d = _unitsById.Values.FirstOrDefault(u => u.key.Contains(":demon:"));
+            if (d == null || d.card == null) return "pas de carte démoniaque";
+            Vector3 c = d.card.rectTransform.TransformPoint(d.card.rectTransform.rect.center);
+            Graphic[] all = _root.GetComponentsInChildren<Graphic>(false);
+            int me = System.Array.IndexOf(all, d.card);
+            var over = new List<string>();
+            for (int i = me + 1; i < all.Length; i++)
+            {
+                Graphic g = all[i];
+                if (!g.enabled || g.color.a < 0.05f || g.canvasRenderer.GetInheritedAlpha() < 0.05f) continue;
+                Vector3 lp = g.rectTransform.InverseTransformPoint(c);
+                if (!g.rectTransform.rect.Contains(new Vector2(lp.x, lp.y))) continue;
+                over.Add((g.transform.parent != null ? g.transform.parent.name + "/" : "") + g.name + " a" + (g.color.a * g.canvasRenderer.GetInheritedAlpha()).ToString("0.00"));
+            }
+            // les autres toiles (effets, juice) : tout ce qui couvre le même point de l'écran
+            Canvas cv = d.card.canvas;
+            Camera cam = cv != null && cv.renderMode != RenderMode.ScreenSpaceOverlay ? cv.worldCamera : null;
+            Vector2 sp = RectTransformUtility.WorldToScreenPoint(cam, c);
+            foreach (Graphic g in Object.FindObjectsByType<Graphic>(FindObjectsSortMode.None))
+            {
+                if (g.transform.IsChildOf(_root) || !g.enabled || !g.gameObject.activeInHierarchy || g.color.a < 0.05f || g.canvasRenderer.GetInheritedAlpha() < 0.05f) continue;
+                Canvas gc = g.canvas;
+                Camera gcam = gc != null && gc.renderMode != RenderMode.ScreenSpaceOverlay ? gc.worldCamera : null;
+                if (!RectTransformUtility.RectangleContainsScreenPoint(g.rectTransform, sp, gcam)) continue;
+                over.Add("[" + (gc != null ? gc.name : "?") + "] " + (g.transform.parent != null ? g.transform.parent.name + "/" : "") + g.name);
+            }
+            return over.Count == 0 ? "rien" : string.Join(" · ", over.Take(14));
+        }
+
         /// <summary>La carte « &lt;nom&gt;, révélé » prend la forme démoniaque de sa classe ; les autres cartes : rien.</summary>
         private string DemonFor(UnitView u, string kind)
         {

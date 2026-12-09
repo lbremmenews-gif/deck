@@ -14,6 +14,22 @@ namespace Deck.UI
     public sealed class SoloTest : MonoBehaviour
     {
         public const string SoloClass = "hibou";
+        /// <summary>« -deck-class poisson » (ou chien…) : le héros de l'essai ; sinon le Hibou.</summary>
+        public static string ClassFromArgs()
+        {
+            string[] a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-deck-class") return a[i + 1];
+            return SoloClass;
+        }
+        private readonly HashSet<string> _badges = new HashSet<string>();
+        private int _combatNo = -1, _roundShot, _gobble, _fallShot;
+        private bool _wasCombat, _styleTaken, _rodageShot, _wordsSeen;
+        public static string StyleFromArgs()
+        {
+            string[] a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-deck-style") return a[i + 1];
+            return null;
+        }
         private LocalGameController _c;
         private string _dir;
         private int _errors, _shots;
@@ -119,6 +135,32 @@ namespace Deck.UI
                         yield return Shot("unity_fez_final.png");
                     }
                 }
+                // « -deck-style gober » : au Bagage, mon siège prend ce style s'il est proposé (pour voir la Gueule du Serpent, etc.)
+                string wantStyle = StyleFromArgs();
+                if (wantStyle != null && !_styleTaken && v.hasFlow && v.flow != null && v.flow.bag != null && v.flow.bag.offers != null && (Deck.Rules.Flow.FlowPhase)v.flow.phase == Deck.Rules.Flow.FlowPhase.Bag)
+                {
+                    var offer = v.flow.bag.offers.Find(o => o.id == "style_" + wantStyle);
+                    _styleTaken = true;
+                    Debug.Log("[SOLO] style « " + wantStyle + " » " + (offer != null ? "pris" : "pas proposé (" + string.Join(", ", v.flow.bag.offers.ConvertAll(o => o.id)) + ")"));
+                    if (offer != null) { _c.Submit(PlayerIntent.Flow(v.playerId, Deck.Rules.Flow.IntentKind.Bag, offer.index)); yield return new WaitForSecondsRealtime(0.5f); }
+                }
+                // Les nouveaux héros (Poisson, Chien) : un tour 2 par combat, la 1re apparition de chaque pastille, le 1er héros tombé, un ange qu'on peut gober
+                bool inFight = v.phase == "Combat" && !v.over && v.hasFlow && v.flow != null && v.flow.combat != null;
+                if (inFight && !_wasCombat) { _combatNo++; _roundShot = 0; }
+                _wasCombat = inFight;
+                if (inFight)
+                {
+                    var cb = v.flow.combat;
+                    foreach (var f in cb.foes) foreach (var s in f.statuses)
+                        if (_badges.Add("ange:" + s.id)) { Debug.Log("[SOLO] pastille d'ange : " + s.id + " « " + s.name + " » " + s.amount); if (_badges.Count < 14) yield return BadgeShot("ange_" + s.id); }
+                    foreach (var h in cb.heroes) foreach (var s in h.statuses)
+                        if (_badges.Add("heros:" + s.id)) { Debug.Log("[SOLO] pastille de héros : " + s.id + " « " + s.name + " » " + s.amount + " sur " + h.classId); if (_badges.Count < 14) yield return BadgeShot("heros_" + s.id); }
+                    if (_gobble == 0 && cb.foes.Exists(f => f.alive && f.gobbleAt > 0 && f.hp <= f.gobbleAt)) { _gobble = 1; Debug.Log("[SOLO] un ange peut être gobé"); yield return BadgeShot("gober"); }
+                    if (_fallShot == 0 && cb.heroes.Exists(h => !h.alive)) { _fallShot = 1; Debug.Log("[SOLO] un héros tombé"); yield return new WaitForSecondsRealtime(1.5f); yield return BadgeShot("heros_tombe"); }
+                    var rod = cb.hand.Find(h => h.breakIn > 0);
+                    if (!_rodageShot && rod != null) { _rodageShot = true; Debug.Log("[SOLO] Rodage en main : " + rod.name + " " + rod.uses + " sur " + rod.breakIn); yield return BadgeShot("rodage"); }
+                    if (_combatNo < 4 && _roundShot == 0 && cb.round >= 2) { _roundShot = 1; yield return BadgeShot("combat" + (_combatNo + 1) + "_tour2"); }
+                }
                 if (_c.Over) break;
                 bool acted = _c.StepAll();
                 stuck = acted ? 0 : stuck + 1;
@@ -133,6 +175,13 @@ namespace Deck.UI
             Debug.Log("[SOLO] arrivé à la fin : " + _c.Over + (end.hasFlow && end.flow != null ? " — " + end.flow.over.title : "") + " ; erreurs : " + _errors +
                       " ; durée " + Mathf.RoundToInt(Time.realtimeSinceStartup - t0) + " s ; écrans : " + string.Join(" > ", _trail));
             Application.Quit(_c.Over && _errors == 0 ? 0 : 1);
+        }
+
+        private IEnumerator BadgeShot(string what)
+        {
+            yield return new WaitForSecondsRealtime(0.8f);
+            _c.Ui.Combat?.DebugDismissNotice();
+            yield return Shot("solo_" + ClassFromArgs() + "_" + what + ".png");
         }
 
         private IEnumerator Shot(string name)

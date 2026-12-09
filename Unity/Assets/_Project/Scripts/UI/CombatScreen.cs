@@ -424,6 +424,7 @@ namespace Deck.UI
             // Après un combat (souvenirs, fin de partie), la scène reste dessous, figée sous un voile.
             bool scene = combat || (view != null && view.hasFlow && view.flow != null && (view.over || view.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Reward));
             _hud.gameObject.SetActive(scene);
+            _banner.gameObject.SetActive(true); // « Nouveau héros » le cache le temps de son écran (DrawUnlock)
             _units.gameObject.SetActive(scene);
             _back.gameObject.SetActive(scene);
             _focusLayer.gameObject.SetActive(combat);
@@ -667,7 +668,10 @@ namespace Deck.UI
             _robotLimbs.Clear();
             if (v.hasFlow && v.flow != null) foreach (Deck.Rules.Flow.SeatV rs in v.flow.seats) if (rs.robotLimb >= 0) _robotLimbs[rs.player] = rs.robotLimb;
             if (_robotLimbs.Count == 0) ReleaseRobotSheets();
+            string demonBefore = _demonClass;
             SyncDemon(v); // la Révélation : la carte du révélé prend sa forme démoniaque
+            // les anges qui laissent la place au révélé ne meurent pas : pas de cendre (elle couvrait la carte démoniaque, capture du 9 décembre)
+            bool revealSwap = demonBefore.Length == 0 && _demonClass.Length > 0;
             var seen = new HashSet<int>();
             // Héros groupés à gauche, posés sur la ligne de sol, et qui ne se chevauchent jamais (retour de Loïc du 8 décembre) :
             // les autres en largeur 172, le mien devant (le plus à droite) en largeur 232. Il reste 16 de jour entre deux cartes,
@@ -736,7 +740,7 @@ namespace Deck.UI
             {
                 if (seen.Contains(uw.id)) continue;
                 _unitsById.Remove(uw.id);
-                if (animate && uw.monster)
+                if (animate && uw.monster && !revealSwap)
                 {
                     uw.dyingStart = Mathf.Max(Now, _lastHitAt) + DeathDelay;
                     uw.dyingPending = true;

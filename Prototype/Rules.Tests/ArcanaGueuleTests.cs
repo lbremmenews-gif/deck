@@ -37,9 +37,13 @@ namespace Deck.Rules.Tests
             FoeUnit f = First(k);
             HeroUnit h = k.Hero(0);
             h.Energy = 5;
+            // le croc vert ne se montre qu'avec une carte de la Gueule en jeu (main, pioche, défausse), et jamais au Rat
+            Assert.Equal(0, k.ViewFor(0).Foes.First(v => v.Id == f.Id).GobbleAt);
+            int salive = Give(k, 0, "salive");
             Assert.Equal(500 * Cat.Balance.GobblePercent / 100, k.ViewFor(0).Foes.First(v => v.Id == f.Id).GobbleAt);
+            Assert.Equal(0, k.ViewFor(1).Foes.First(v => v.Id == f.Id).GobbleAt);
             // Trop de vie : Salive ne fait que ses dégâts.
-            k.Play(0, Give(k, 0, "salive"), f.Id);
+            k.Play(0, salive, f.Id);
             Assert.True(f.Alive);
             Assert.Equal(495, f.Hp);
             Assert.DoesNotContain(h.Hand, c => c.Def.Id == "bouchee");

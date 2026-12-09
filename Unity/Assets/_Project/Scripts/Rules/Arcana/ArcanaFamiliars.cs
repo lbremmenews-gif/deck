@@ -114,6 +114,11 @@ namespace Deck.Rules.Arcana
 
         /// Le héros vient d'avaler une Bouchée : ses pouvoirs de la Gueule se déclenchent.
         /// « Gober » : le héros avale tout rond un ange qui a GobbleLimit PV ou moins.
+        /// Le croc vert « Gober » ne se montre qu'à un héros qui a encore une carte de la Gueule à jouer ce combat (main, pioche ou défausse).
+        public static bool CanGobble(HeroUnit h) =>
+            h != null && (h.Hand.Any(IsGobbler) || h.Draw.Any(IsGobbler) || h.Discard.Any(IsGobbler));
+        private static bool IsGobbler(CardInst c) => c != null && c.Def != null && c.Def.Effects.Any(e => e.Op == Op.Gobble);
+
         public int GobbleLimit(HeroUnit h, FoeUnit f) => f == null || f.Def.Unstoppable ? 0 : f.MaxHp * B.GobblePercent / 100 + (h != null ? h.Belly * B.GobbleBellyPer : 0);
 
         /// Avale l'ange s'il est assez bas : il tombe sur-le-champ (son Armure ne compte pas) et une Bouchée arrive dans la main. Faux : trop gros.
