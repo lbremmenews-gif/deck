@@ -589,7 +589,7 @@
       ctx.globalAlpha = 0.85; [[968, 232, 0], [1034, 258, 0.3], [1000, 304, 0.55], [938, 324, 0.8], [1064, 324, 0.15]].forEach(e => K.almond(ctx, r, e[0], e[1] + 3 * s1, 15, 9, RED, 0, 1, openAt(e[2], 0.55)));
       ctx.globalAlpha = 0.75; [[1046, 694], [1074, 697]].forEach(sh => K.shape(ctx, r, [[sh[0] - 13, sh[1] - 15], [sh[0] - 2, sh[1] - 15], [sh[0], sh[1] - 4], [sh[0] + 15, sh[1]], [sh[0] + 17, sh[1] + 8], [sh[0] - 13, sh[1] + 8]], INK, 3));
       K.blob(ctx, r, 934, 692, 14, 13, RED, 4); K.blob(ctx, r, 943, 685, 6, 6, CREAM, 2);
-      ctx.globalAlpha = 0.8; plaque('NE TOUCHEZ À RIEN', 300, 190, 16);
+      ctx.globalAlpha = 0.8; plaque('NE TOUCHEZ À RIEN', 1001, 452, 13);   // pendue sous l'arbre, entre les héros et les anges : en haut à gauche, elle passait sous la liste des joueurs et sous les rubans
       ctx.globalAlpha = 0.7; { const a = 0.35 * (0.5 + 0.5 * s2); ctx.save(); ctx.translate(660, 230 + 5 * s1); [a, -a].forEach(an => { ctx.save(); ctx.rotate(an); K.shape(ctx, r, [[-4, 0], [-48, -9], [-56, 0], [-48, 6]], CREAM, 3); K.line(ctx, r, [[0, 0], [30, an > 0 ? 12 : -12]], 4, INK, 0.5); K.ring(ctx, r, 40, an > 0 ? 16 : -16, 12, 9, 7, 5, RED, 2); ctx.restore(); }); ctx.restore(); }
       ctx.globalAlpha = 0.5; for (let i = 0; i < 5; i++) { const x = 610 + i * 22, y = 262 + ((phi * 70 + i * 23) % 70); K.shape(ctx, r, [[x, y], [x + 7, y + 4], [x, y + 9], [x - 6, y + 4]], GREEN, 1.5); }
       note('c\'est creux.', 120, 318, -0.05);
@@ -599,7 +599,7 @@
       [176, 262, 348, 520, 640].forEach((y, k) => { ctx.globalAlpha = 0.16; K.line(ctx, r, [[0, y], [960, y + 3], [1920, y]], 2.5, BLUE, 1.5);
         ctx.globalAlpha = 0.5; for (let j = 0; j < 7; j++) { const x = ((j * 300 + phi * 300 * (k % 2 ? 1 : -1) + k * 90) % 2100 + 2100) % 2100 - 90; K.line(ctx, r, [[x, y - 5], [x + 54, y - 5]], 2.5, CREAM, 0.5); } });
       ctx.globalAlpha = 0.8; { const y = 400 + 8 * s1; K.ring(ctx, r, 1000, y + 22, 66, 17, 44, 8, RED, 4); K.blob(ctx, r, 1000, y - 6, 36, 32, CREAM, 5); K.almond(ctx, r, 1000, y - 6, 25, 15, BLUE, 0, 1, openAt(0.08, 0.86)); K.line(ctx, r, [[1000, y - 38], [1000, y - 68]], 3, INK, 0.5); K.shape(ctx, r, [[1000, y - 68], [1026, y - 62], [1000, y - 53]], RED, 2.5); }
-      ctx.globalAlpha = 0.8; plaque('SILENCE', 300, 190, 16);
+      ctx.globalAlpha = 0.8; plaque('SILENCE', 1000, 530, 13);   // pendue sous l'œil, entre les héros et les anges (même raison)
       ctx.globalAlpha = 0.55; { const hx = 650, hy = 250; K.blob(ctx, r, hx, hy, 34, 30, FLESH, 4); for (let i = 0; i < 4; i++) { const tap = 5 * Math.max(0, Math.sin(TAU * phi * 2 - i * 0.8)); K.blob(ctx, r, hx - 30 + i * 20, hy - 44 + tap, 9, 20 - tap * 0.6, FLESH, 3.5); } K.blob(ctx, r, hx + 44, hy - 4, 18, 9, FLESH, 3.5); }
       ctx.globalAlpha = 0.7; { const A = [944, 690], B = [1056, 690], C = [1000, 596], crack = (p, q) => { const pts = []; for (let k = 0; k <= 6; k++) { const u = k / 6; pts.push([p[0] + (q[0] - p[0]) * u + (k % 2 ? 5 : -5) * (k > 0 && k < 6), p[1] + (q[1] - p[1]) * u + (k % 2 ? -4 : 4) * (k > 0 && k < 6)]); } K.line(ctx, r, pts, 2.5, INK, 1); };
         crack(A, B); crack(B, C); crack(C, A); K.blob(ctx, r, 1000, 660, 6, 6, RED, 2.5); }

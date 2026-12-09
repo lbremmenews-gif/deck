@@ -448,6 +448,7 @@ namespace Deck.UI
                 if (_powersRt != null) { DestroyNow(_powersRt.gameObject); _powersRt = null; _powersBtn = null; _powersT = null; }
                 _cards.Clear();
             }
+            if (_lastWasCombat && !combat && Now >= _finaleUntil) Juice.ClearStamps(); // combat fini sans dernier coup à montrer : ses mots ne restent pas
             _lastWasCombat = combat;
             if (combat) _finaleCalmUntil = -10f;
             CollectFiolesFound(newLines);
@@ -1992,7 +1993,9 @@ namespace Deck.UI
             // Un coup du combat programmé pour plus tard (Juice.After) qui tombe quand l'écran montre la carte, un vote, ou la scène du pas :
             // ni secousse ni éclair (ils blanchissaient tout l'écran une fraction de seconde).
             {
-                bool shown = _v != null && (_v.phase == "Combat" || _v.over || (_v.hasFlow && _v.flow != null && _v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Reward));
+                // Seule la scène du combat reçoit les coups : ni la feuille de Victoire, ni le Tri, ni la fin de partie (un « GROS COUP » en
+                // retard tombait sur l'écran du Tri, capture du 9 décembre). Le dernier coup, qui se joue après la fin du combat, en reçoit.
+                bool shown = _v != null && ((_v.phase == "Combat" && !_v.over) || Now < _finaleUntil);
                 Juice.OffScreen = !shown || _stepLayer != null || Now < _finaleCalmUntil; // feuille posée après le dernier coup : plus de secousse ni d'éclair dessus
             }
             if (!Application.isPlaying) Juice.Tick();

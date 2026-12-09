@@ -86,6 +86,7 @@ namespace Deck.UI
         {
             _finaleUntil = -10f;
             _finaleCalmUntil = Now + 6f; // un effet du combat encore en route ne secoue pas la feuille
+            Juice.ClearStamps(); // ni mot ni tampon du combat sur la feuille de Victoire
             if (_v != null) Redraw();
         }
 
