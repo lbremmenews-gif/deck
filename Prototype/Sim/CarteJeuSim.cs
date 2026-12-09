@@ -17,7 +17,7 @@ namespace Deck.Sim
         public static void Go(string[] args)
         {
             int games = args.Length > 0 ? int.Parse(args[0]) : 200;
-            int table = 0, door = 0, night = 0, dead = 0, steps = 0, fights = 0, deck = 0, gained = 0, trib = 0, right = 0, wrong = 0, councils = 0, finalReached = 0, finalWon = 0, floorsSum = 0, reveals = 0, revealWon = 0;
+            int table = 0, door = 0, night = 0, dead = 0, steps = 0, fights = 0, deck = 0, gained = 0, trib = 0, right = 0, wrong = 0, councils = 0, finalReached = 0, finalWon = 0, floorsSum = 0, reveals = 0, revealWon = 0, tMaps = 0, tTaken = 0, tSpoiled = 0;
             var deadAt = new List<int>(); var perFloor = new int[8]; var perFloorN = new int[8]; var deadOn = new Dictionary<string, int>();
             for (int n = 0; n < games; n++)
             {
@@ -29,6 +29,8 @@ namespace Deck.Sim
                 else if (loin == "hotel") opt.Map.SeeHotels = true;
                 // ETAGES=3 : la partie en 3 étages au lieu du réglage du jeu (pour comparer)
                 if (int.TryParse(Environment.GetEnvironmentVariable("ETAGES"), out int etages) && etages > 0) opt.Map.Floors = etages;
+                if (int.TryParse(Environment.GetEnvironmentVariable("TRESOR"), out int tres)) opt.Map.TresorOdds = tres;
+                if (int.TryParse(Environment.GetEnvironmentVariable("TRESOR_PV"), out int tpv)) ArcanaGame.BotsTresorHp = tpv;
                 // EVEIL=1/2 : Run.Steps = pas × 1 / 2 (au lieu du réglage du jeu)
                 string eveil = Environment.GetEnvironmentVariable("EVEIL");
                 if (eveil != null && eveil.Contains('/')) { opt.Map.AwakeNum = int.Parse(eveil.Split('/')[0]); opt.Map.AwakeDen = int.Parse(eveil.Split('/')[1]); }
@@ -63,6 +65,7 @@ namespace Deck.Sim
                 }
                 if (g.Phase != FlowPhase.Over) { Console.WriteLine("BLOQUE graine " + seed + " phase " + g.Phase + " pas " + g.Grid.Steps + " case " + g.Grid.Pos.Kind + (g.Combat != null ? " manche " + g.Combat.Round + " ennemis " + string.Join(",", g.Combat.Foes.Select(x => x.Hp)) + " heros " + string.Join(",", g.Combat.Heroes.Select(h => h.Hp + "/m" + h.Hand.Count + "/e" + h.Energy + (h.Ended ? "f" : ""))) : "")); if (g.Combat != null) { foreach (var h in g.Combat.Heroes.Where(h => h.Alive && !h.Ended)) Console.WriteLine("   main de " + h.Name + " : " + string.Join(", ", h.Hand.Select(c => c.Def.Id + "(" + c.Def.Cost + ")")) + " jailed " + h.Jailed + " lostArm " + h.LostArm); var ev = g.Drain(); Console.WriteLine("   " + string.Join(" | ", ev.Skip(Math.Max(0, ev.Count - 6)).Select(e => e.kind + ":" + e.text))); } continue; }
                 for (int fl = 0; fl <= g.Grid.Floor; fl++) { perFloor[fl] += stepsOn[fl]; perFloorN[fl]++; }
+                tMaps += g.TreasureMaps; tTaken += g.TreasuresTaken; tSpoiled += g.TreasuresSpoiled;
                 if (g.RevelationUsed) { reveals++; if (!g.InRevelation) revealWon++; }
                 bool won = g.Run.Outcome == RunOutcome.Table;
                 if (won) table++;
@@ -82,6 +85,7 @@ namespace Deck.Sim
             Console.WriteLine("  étages atteints           : " + (floorsSum * 10 / games) / 10.0);
             Console.WriteLine("  pas par étage             : " + string.Join(", ", Enumerable.Range(0, 4).Select(i => perFloorN[i] == 0 ? "-" : (perFloor[i] * 10 / perFloorN[i] / 10.0).ToString())));
             Console.WriteLine("  Révélation                : " + pc(reveals) + " des parties, la table y survit " + (100 * revealWon / Math.Max(1, reveals)) + " % des fois");
+            Console.WriteLine("  Carte au trésor           : " + (tMaps * 100 / games) / 100.0 + " par partie, trésor pris " + (100 * tTaken / Math.Max(1, tMaps)) + " % des fois, gâté " + (100 * tSpoiled / Math.Max(1, tMaps)) + " %");
             Console.WriteLine("  combats par partie        : " + (fights * 10 / games) / 10.0);
             Console.WriteLine("  Conseils par partie       : " + (councils * 10 / games) / 10.0);
             Console.WriteLine("  cartes par deck à la fin  : " + (deck * 10 / games / 4) / 10.0 + " (dont gagnées " + (gained * 10 / games / 4) / 10.0 + ")");
