@@ -233,3 +233,4 @@ button:disabled{opacity:.4;cursor:default}
 
 .bar em.notch.gob{border-left:2px dashed #2f6b3a;opacity:.9}
 .gobable .bar{box-shadow:0 0 0 2px #2f6b3a}
+.bar em.notch.gage{border-left:3px solid #b8892b;opacity:.95}

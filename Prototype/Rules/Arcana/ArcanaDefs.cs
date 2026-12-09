@@ -325,6 +325,8 @@ namespace Deck.Rules.Arcana
         public int GobblePercent = 33;
         /// « La peau repousse » (Serpent) : quand il n'a plus rien à piocher, ses cartes Muées reviennent.
         public bool SkinRegrows = true;
+        /// La Saisie tout de suite : un ange tombe dès que son Gage atteint ses PV (sinon, à la fin du tour des héros).
+        public bool SeizeNow = true;
         public int GobbleBellyPer = 0;
         /// Gober un gardien ou Melchisédech : une Bouchée par tour au plus.
         public bool GobbleBite = true;
@@ -482,8 +484,8 @@ namespace Deck.Rules.Arcana
         public int FinalLongHpPercent = 190;
         public int FinalLongDamagePercent = 120;
         /// La même chose en partie courte (deux chapitres).
-        public int FinalShortHpPercent = 162;
-        public int FinalShortDamagePercent = 122;
+        public int FinalShortHpPercent = 168;
+        public int FinalShortDamagePercent = 124;
         /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
         /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
         public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 74 }, { "hibou", 100 }, { "serpent", 105 } };

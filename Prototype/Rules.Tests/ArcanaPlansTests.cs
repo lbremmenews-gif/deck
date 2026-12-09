@@ -88,15 +88,15 @@ namespace Deck.Rules.Tests
             FoeUnit f = First(k);
             k.Play(0, Give(k, 0, "coup_d_enclume"), f.Id);
             k.Play(0, Give(k, 0, "fourneau"));
-            Assert.Equal(7, h.Forge);
+            Assert.Equal(11, h.Forge);
             Assert.Equal(1, h.Hand.Count(c => c.Def.Id == "epee"));
             int hp = f.Hp;
             k.Play(0, Find(k, 0, "epee"), f.Id);
-            Assert.Equal(hp - (8 + 7), f.Hp);
+            Assert.Equal(hp - (8 + 11), f.Hp);
             Assert.Contains(h.Discard, c => c.Def.Id == "epee");
             k.Play(0, Give(k, 0, "main_sur_la_garde"));
             Assert.Equal(1, h.Hand.Count(c => c.Def.Id == "epee"));
-            Assert.Equal(9, h.Forge);
+            Assert.Equal(15, h.Forge);
         }
 
         [Fact]

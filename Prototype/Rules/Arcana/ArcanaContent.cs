@@ -131,9 +131,9 @@ namespace Deck.Rules.Arcana
             ArcanaCard ch = Card(c, K, MY, "entaille", "chariot", "VII · Le Chariot", 3, A, Aim.Enemy, "{0} dégâts. Coûte 1 de moins par allié qui a déjà attaqué ce tour.", Dmg(28));
             ch.CostRule = CostRule.PerAllyAttacker; ch.Accord = true;
             // --- La Forge : une seule épée, qui grossit pendant tout le combat ---
-            Card(c, K, C1, "forge", "coup_d_enclume", "Coup d'Enclume", 1, A, Aim.Enemy, "{0} dégâts. Forge {1}.", Dmg(6), Forge(3));
-            Card(c, K, PC, "forge", "fourneau", "Ventre-Fourneau", 1, P, Aim.None, "{0} Armure. Forge {1}.", Arm(7), Forge(4));
-            Card(c, K, PC, "forge", "main_sur_la_garde", "Main sur la Garde", 0, P, Aim.None, "L'Épée revient dans ta main. Forge {1}.", F(Op.Recall), Forge(2)).UpCost = false;
+            Card(c, K, C1, "forge", "coup_d_enclume", "Coup d'Enclume", 1, A, Aim.Enemy, "{0} dégâts. Forge {1}.", Dmg(6), Forge(5));
+            Card(c, K, PC, "forge", "fourneau", "Ventre-Fourneau", 1, P, Aim.None, "{0} Armure. Forge {1}.", Arm(7), Forge(6));
+            Card(c, K, PC, "forge", "main_sur_la_garde", "Main sur la Garde", 0, P, Aim.None, "L'Épée revient dans ta main. Forge {1}.", F(Op.Recall), Forge(4)).UpCost = false;
             Power(c, K, R, "forge", "trempe", "Trempe", 1, "Au début de ton tour : Forge {p}.", PassiveKind.TurnForge, 3);
             Power(c, K, R, "forge", "fil_du_rasoir", "Fil du Rasoir", 1, "Forge 2. L'Épée pose {p} Entailles à chaque coup.", PassiveKind.SwordGash, 2).Effects.Add(Forge(2, true));
             Power(c, K, R, "forge", "grand_moulinet", "Grand Moulinet", 2, "Forge 3. L'Épée frappe TOUS les ennemis.", PassiveKind.SwordAoe, 1, true).Effects.Add(Forge(3, true));
@@ -159,13 +159,13 @@ namespace Deck.Rules.Arcana
             Card(c, K, D, "base", "pickpocket", "Pickpocket", 1, A, Aim.Enemy, "{0} dégâts, 2 fois.", Dmg(3, 2));
             Card(c, K, D, "base", "esquive", "Esquive", 1, P, Aim.None, "{0} Armure. Pioche 1.", Arm(4), Draw(1));
             Card(c, K, C1, "enchainement", "croche_patte", "Croche-Patte", 0, A, Aim.Enemy, "{0} dégâts. Affaibli 1.", Dmg(3), F(Op.Weak, 1));
-            Card(c, K, C1, "gage", "mise_en_gage", "Mise en Gage", 1, P, Aim.Enemy, "{0} Gages.", Put(Suit.Denier, 8));
+            Card(c, K, C1, "gage", "mise_en_gage", "Mise en Gage", 1, P, Aim.Enemy, "{0} Gages.", Put(Suit.Denier, 11));
 
             ArcanaCard pb = Card(c, K, C1, "babioles", "poignee", "Poignée de Babioles", 1, P, Aim.None, "Ajoute 3 Babioles à ta main.", Give("babiole", 3));
             Card(c, K, C1, "babioles", "cape", "Cape et Babiole", 1, P, Aim.None, "{0} Armure. Ajoute 1 Babiole à ta main.", Arm(6), Give("babiole", 1));
             Card(c, K, C1, "enchainement", "coup_fourre", "Coup Fourré", 1, A, Aim.Enemy, "{0} dégâts. Affaibli 1.", Dmg(8), F(Op.Weak, 1));
             Card(c, K, C1, "enchainement", "entourloupe", "Entourloupe", 1, P, Aim.None, "Pioche 3. Défausse 1.", Draw(3), F(Op.DiscardPick, 1));
-            Card(c, K, C1, "gage", "chapardage", "Chapardage", 1, A, Aim.Enemy, "{0} dégâts. {1} Gages.", Dmg(7), Put(Suit.Denier, 5));
+            Card(c, K, C1, "gage", "chapardage", "Chapardage", 1, A, Aim.Enemy, "{0} dégâts. {1} Gages.", Dmg(7), Put(Suit.Denier, 7));
             Card(c, K, C1, "enchainement", "roulade", "Roulade", 1, P, Aim.None, "{0} Armure. Pioche 2.", Arm(5), Draw(2));
             Card(c, K, C1, "enchainement", "flechette", "Fléchette", 0, A, Aim.Enemy, "{0} dégâts. Pioche 1.", Dmg(4), Draw(1));
             Card(c, K, C1, "enchainement", "petard", "Pétard", 1, A, Aim.None, "Ruse. {0} dégâts à TOUS les ennemis.", Dmg(7, 1, Sel.AllEnemies)).Sly = true;
@@ -175,7 +175,7 @@ namespace Deck.Rules.Arcana
             Power(c, K, R, "enchainement", "mille_tours", "Mille Tours", 1, "Chaque carte que tu joues te donne {p} Armure.", PassiveKind.ArmorPerCardPlayed, 1);
             Card(c, K, R, "babioles", "meute", "Meute", 1, A, Aim.Enemy, "{0} dégâts, +6 par autre joueur qui a déjà frappé la cible ce tour.", DmgS(5, Scale.OthersHitTarget, 6)).Accord = true;
             Card(c, K, R, "babioles", "fanfare", "Fanfare", 2, P, Aim.None, "Chaque joueur reçoit 2 Babioles dans sa main.", Give("babiole", 2, Sel.AllHeroes)).Accord = true;
-            Card(c, K, PC, "gage", "surenchere", "Surenchère", 1, P, Aim.Enemy, "{0} Gages, +1 pour 2 Gages déjà posés sur la cible.", new Fx { Op = Op.Mark, Suit = Suit.Denier, Amount = 8, Scale = Scale.MarkOnTarget, Per = 1, Div = 2 });
+            Card(c, K, PC, "gage", "surenchere", "Surenchère", 1, P, Aim.Enemy, "{0} Gages, +1 pour 2 Gages déjà posés sur la cible.", new Fx { Op = Op.Mark, Suit = Suit.Denier, Amount = 10, Scale = Scale.MarkOnTarget, Per = 1, Div = 2 });
             ArcanaCard tc = Card(c, K, R, "enchainement", "tour_de_cartes", "Tour de Cartes", 0, P, Aim.None, "Défausse ta main, puis pioche autant de cartes. Mue.", F(Op.DiscardHand), new Fx { Op = Op.Draw, Scale = Scale.Counted, Per = 1, Sel = Sel.Self });
             tc.Exhaust = true; tc.UpCost = false;
             Card(c, K, PC, "babioles", "tempete", "Tempête de Babioles", 1, P, Aim.None, "Défausse ta main. Ajoute 1 Babiole par carte défaussée, plus 1.", F(Op.DiscardHand), new Fx { Op = Op.AddCard, CardId = "babiole", Amount = 1, Sel = Sel.Self, Scale = Scale.Counted, Per = 1, NoUp = true });

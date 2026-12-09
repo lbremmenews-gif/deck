@@ -1031,6 +1031,7 @@ namespace Deck.Rules.Arcana
             if (attack && f.Alive && h.BurnOnHit > 0) AddMark(h, f, Suit.Baton, h.BurnOnHit);
             if (attack && f.Alive && vfx == "babiole" && h.Has(PassiveKind.BabioleGage)) AddMark(h, f, Suit.Denier, h.Power(PassiveKind.BabioleGage));
             if (!f.Alive) OnFoeDeath(f);
+            else TrySeizeNow(f);
             TraitAfterFoeHit(h, f, dealt, attack);
             return dealt;
         }
@@ -1141,6 +1142,18 @@ namespace Deck.Rules.Arcana
             Emit(AEvent.MarkApplied, actor: h?.Id ?? -1, target: f.Id, amount: n, vfx: "marque_" + s.ToString().ToLowerInvariant(),
                 text: f.Name + " : +" + n + " " + SuitName(s) + " (" + f.Marks[(int)s] + ").");
             CheckArcane(f);
+            if (s == Suit.Denier) TrySeizeNow(f);
+        }
+
+        /// La Saisie a lieu tout de suite (idée et mesure du fil de recherche) : dès que le Gage d'un ange atteint ses PV, après un coup ou un Gage posé, il tombe.
+        private void TrySeizeNow(FoeUnit f)
+        {
+            if (!B.SeizeNow || !f.Alive || Over) return;
+            int gage = f.Marks[(int)Suit.Denier];
+            if (gage <= 0 || gage < f.Hp) return;
+            Emit(AEvent.Seized, target: f.Id, amount: gage, vfx: "saisie", text: f.Name + " est saisi : son Gage dépasse ses PV.");
+            f.Hp = 0;
+            OnFoeDeath(f);
         }
 
         private void ConsumeMarks(HeroUnit h, FoeUnit f)
