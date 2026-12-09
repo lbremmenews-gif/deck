@@ -18,8 +18,12 @@ namespace Deck.UI
     /// </summary>
     public sealed partial class CombatScreen
     {
-        private static readonly string[] ColTabs = { "Comment jouer", "Rat", "Crapaud", "Hibou", "Serpent", "Pour tous", "Melchisédech", "Reliques", "Fioles", "Anges", "Lexique" };
-        private static readonly string[] ColClass = { "", "rat", "crapaud", "hibou", "serpent", "", "", "", "", "", "" };
+        private static readonly string[] ColTabs = { "Comment jouer", "Rat", "Crapaud", "Hibou", "Serpent", "Pour tous", "Melchisédech", "Reliques", "Fioles", "Anges", "Lexique", "Poisson", "Chien" };
+        private static readonly string[] ColClass = { "", "rat", "crapaud", "hibou", "serpent", "", "", "", "", "", "", "poisson", "chien" };
+        // L'ordre à l'écran. Les numéros d'onglet ne bougent pas (les essais les connaissent) : le Poisson (11) et le Chien (12)
+        // se rangent après le Serpent, et seulement une fois débloqués par ce joueur.
+        private static readonly int[] ColOrderAll = { 0, 1, 2, 3, 4, 11, 12, 5, 6, 7, 8, 9, 10 };
+        private static List<int> ColOrder() => ColOrderAll.Where(t => ColClass[t].Length == 0 || Profile.Open(ColClass[t])).ToList();
         private RectTransform _colLayer, _colContent;
         private F.CodexV _codex;
         private bool _colOpen, _colOnly;
@@ -81,6 +85,7 @@ namespace Deck.UI
         public void ShowCollectionTab(int tab)
         {
             _colTab = Mathf.Clamp(tab, 0, ColTabs.Length - 1);
+            if (!ColOrder().Contains(_colTab)) _colTab = 0; // un héros pas encore débloqué n'a pas d'onglet
             _colScroll = 0f;
             _colUp.Clear();
             DrawCollection();
@@ -146,7 +151,7 @@ namespace Deck.UI
             switch (_colTab)
             {
                 case 0: h = DrawHowTo(_colContent); break;
-                case 1: case 2: case 3: case 4: h = DrawClassCards(_colContent, _codex.classes.FirstOrDefault(c => c.id == ColClass[_colTab])); break;
+                case 1: case 2: case 3: case 4: case 11: case 12: h = DrawClassCards(_colContent, _codex.classes.FirstOrDefault(c => c.id == ColClass[_colTab])); break;
                 case 5: h = DrawCardGroups(_colContent, _codex.neutral, 20f, "Cartes que tout le monde peut trouver, et les malédictions."); break;
                 case 6: h = DrawCardGroups(_colContent, _codex.boss, 20f, "Les cartes que Melchisédech joue au dernier combat, quand le possédé le prend en main."); break;
                 case 7: h = DrawItems(_colContent, _codex.relics.Select(r => (r.id, r.name, r.text, true)).ToList()); break;
@@ -170,19 +175,21 @@ namespace Deck.UI
             float x = 76f, y = 142f;
             float size = 31f;
             var widths = new List<float>();
-            foreach (string w in ColTabs)
+            List<int> order = ColOrder();
+            foreach (int id in order)
             {
-                TextMeshProUGUI probe = Txt(_colLayer, w, size, UiKit.Ink, false);
-                widths.Add(probe.GetPreferredValues(w).x);
+                TextMeshProUGUI probe = Txt(_colLayer, ColTabs[id], size, UiKit.Ink, false);
+                widths.Add(probe.GetPreferredValues(ColTabs[id]).x);
                 DestroyNow(probe.gameObject);
             }
-            float gap = Mathf.Max(18f, (1768f - widths.Sum()) / (ColTabs.Length - 1));
-            if (gap <= 18.01f) size *= Mathf.Clamp01((1768f - 18f * (ColTabs.Length - 1)) / widths.Sum());
+            float gap = Mathf.Max(18f, (1768f - widths.Sum()) / (order.Count - 1));
+            if (gap <= 18.01f) size *= Mathf.Clamp01((1768f - 18f * (order.Count - 1)) / widths.Sum());
             float k = size / 31f;
-            for (int i = 0; i < ColTabs.Length; i++)
+            for (int n = 0; n < order.Count; n++)
             {
+                int i = order[n];
                 bool on = i == _colTab;
-                float w = widths[i] * k;
+                float w = widths[n] * k;
                 TextMeshProUGUI t = Txt(_colLayer, ColTabs[i], size, on ? UiKit.Ink : UiKit.Hex(0x6f6559), on, TextAlignmentOptions.Center);
                 PlaceTL(t.rectTransform, x - 6f, y - 24f, w + 12f, 48f);
                 t.raycastTarget = true;

@@ -12,16 +12,18 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     const box = (x, r, x0, y0, x1, y1, fill, lw) => K.shape(x, r, [[x0, y0], [x1, y0], [x1, y1], [x0, y1]], fill, lw);
     mk('D:fond_titre', 1920, 1080, x => U.titleScene(x, 0, { bare: true }));
     mk('titre_pupille', 88, 88, x => K.blob(x, K.rnd(905), 44, 44, 36, 36, K.INK, 0));
-    ['rat', 'crapaud', 'hibou', 'serpent'].forEach(cls => {
+    ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien'].forEach(cls => {
       mk('D:lavis_' + cls, 1920, 1080, x => U.heroWash(x, cls));
       mk('vignette_' + cls, 132, 160, x => U.heroTile(x, K.rnd(960), cls, 66, 80, 112, 140, 'libre'));
     });
+    // un héros pas encore débloqué : la vignette sombre, un point d'interrogation
+    mk('vignette_verrou', 132, 160, x => { const r = K.rnd(960); box(x, r, 10, 10, 122, 150, '#1d1a23', 5); x.fillStyle = K.CREAM; x.font = 'bold 84px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('?', 66, 84); });
     mk('vignette_surbrillance', 152, 180, x => box(x, K.rnd(960), 10, 10, 142, 170, K.YELLOW, 5));
     // le Fez : la pièce qu'on pose sur l'écusson du porteur (et qui vole du portemanteau à sa tête)
     mk('fez', 200, 200, x => K.fez(x, K.rnd(731), 86, 168, 124, 0));
     // tracer sur la carte : la pastille de craie (blanche, à teinter à la couleur du joueur, à poser tous les 4 px le long du trait) et le crayon de chaque classe (la pointe en bas, au point 20 × 96)
     mk('trait_pastille', 24, 24, x => { const rr = K.rnd(1260), pts = []; for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2, d = 8.6 + rr() * 1.8; pts.push([12 + Math.cos(a) * d, 12 + Math.sin(a) * d]); } x.fillStyle = '#ffffff'; x.beginPath(); pts.forEach((q, i) => i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1])); x.closePath(); x.fill(); });
-    ['rat', 'crapaud', 'hibou', 'serpent'].forEach(cls => mk('crayon_' + cls, 40, 100, x => { const r = K.rnd(1261); x.translate(20, 70); K.shape(x, r, [[-8, -62], [8, -62], [8, 6], [0, 26], [-8, 6]], U.traceColor(cls), 3.5); K.shape(x, r, [[-8, -62], [8, -62], [8, -48], [-8, -48]], K.CREAM, 3); K.shape(x, r, [[-4, 15], [4, 15], [0, 26]], K.INK, 0); }));
+    ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien'].forEach(cls => mk('crayon_' + cls, 40, 100, x => { const r = K.rnd(1261); x.translate(20, 70); K.shape(x, r, [[-8, -62], [8, -62], [8, 6], [0, 26], [-8, 6]], U.traceColor(cls), 3.5); K.shape(x, r, [[-8, -62], [8, -62], [8, -48], [-8, -48]], K.CREAM, 3); K.shape(x, r, [[-4, 15], [4, 15], [0, 26]], K.INK, 0); }));
     mk('languette_retour', 190, 120, x => { x.translate(0, 60); U.edgeTab(x, K.rnd(951), -1, 0, K.RED, 'retour'); });
     mk('languette_valider', 190, 120, x => { x.translate(-1730, 60); U.edgeTab(x, K.rnd(951), 1, 0, K.GREEN, 'coche'); });
     mk('languette_suite', 190, 120, x => { x.translate(-1730, 60); U.edgeTab(x, K.rnd(951), 1, 0, K.RED, 'suite'); });

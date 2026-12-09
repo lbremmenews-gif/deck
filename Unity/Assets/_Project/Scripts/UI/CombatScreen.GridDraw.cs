@@ -58,6 +58,8 @@ namespace Deck.UI
                 case "crapaud": return UiKit.Hex(0x58a063);
                 case "hibou": return UiKit.Hex(0xe6a81a);
                 case "serpent": return UiKit.Hex(0x3f74c9);
+                case "poisson": return UiKit.Hex(0x45a8b4);
+                case "chien": return UiKit.Hex(0xc27a44);
                 default: return UiKit.Ink;
             }
         }

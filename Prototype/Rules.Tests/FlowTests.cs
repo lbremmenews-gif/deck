@@ -599,7 +599,7 @@ namespace Deck.FlowTests
         {
             ArcanaGame g = NewGame(3, FlowOptions.Short());
             CodexV c = g.Codex();
-            Assert.Equal(4, c.classes.Count);
+            Assert.Equal(6, c.classes.Count);   // les 4 héros d'entrée, puis le Poisson et le Chien à débloquer
             var seen = new HashSet<string>();
             foreach (CodexClassV k in c.classes)
             {

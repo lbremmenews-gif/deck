@@ -55,6 +55,14 @@ namespace Deck.Rules.Arcana
                     case Op.Taunt: gives.Add("cible"); break;
                     case Op.Draw: if (f.Amount >= 2 && f.Sel == Sel.Self) gives.Add("pioche"); break;
                     case Op.EchoNext: case Op.CopyPick: case Op.CopyHand: wants.Add("gros"); break;
+                    case Op.Bubble: gives.Add("bulle"); break;
+                    case Op.Pop: wants.Add("bulle"); break;
+                    case Op.Slip: gives.Add("glissant"); break;
+                    case Op.Fish: wants.Add("gros"); gives.Add("peche"); break;
+                    case Op.DiscardPick: case Op.DiscardHand: gives.Add("defausse"); break;
+                    case Op.Fang: gives.Add("croc"); break;
+                    case Op.DogBite: wants.Add("croc"); gives.Add("morsure"); if (f.Candle == 1) wants.Add("proie"); break;
+                    case Op.Prey: gives.Add("proie"); break;
                 }
                 switch (f.Scale)
                 {
@@ -63,10 +71,15 @@ namespace Deck.Rules.Arcana
                     case Scale.GageOnTarget: wants.Add("gage"); break;
                     case Scale.SuitsOnTarget: foreach (string m in MarkTag) wants.Add(m); break;
                     case Scale.AttacksPlayed: wants.Add("attaques"); break;
+                    case Scale.Belly: wants.Add("bouchee"); break;
                     case Scale.ExhaustPile: wants.Add("mue"); break;
                     case Scale.Kept: wants.Add("garde"); break;
                     case Scale.Forge: wants.Add("forge"); break;
                     case Scale.MissingHp: wants.Add("pv"); break;
+                    case Scale.Bubbles: wants.Add("bulle"); break;
+                    case Scale.DiscardPile: wants.Add("defausse"); break;
+                    case Scale.Slip: wants.Add("glissant"); break;
+                    case Scale.DoubleIfPrey: wants.Add("proie"); break;
                 }
                 if (f.IfExhausted) wants.Add("mue");
             }
@@ -94,8 +107,18 @@ namespace Deck.Rules.Arcana
                 case PassiveKind.KeepEnergy: gives.Add("energie"); break;
                 case PassiveKind.FormEnergy: case PassiveKind.ShadowAoe: wants.Add("forme"); break;
                 case PassiveKind.HitGash: gives.Add("entaille"); break;
+                case PassiveKind.SwallowAoe: case PassiveKind.SwallowDraw: wants.Add("bouchee"); break;
                 case PassiveKind.HurtForge: wants.Add("pv"); gives.Add("forge"); break;
                 case PassiveKind.BabioleGage: wants.Add("babiole"); gives.Add("gage"); break;
+                case PassiveKind.BubbleGrow: case PassiveKind.BubbleTwice: wants.Add("bulle"); break;
+                case PassiveKind.TurnBubble: gives.Add("bulle"); break;
+                case PassiveKind.SlipBubble: wants.Add("glissant"); gives.Add("bulle"); break;
+                case PassiveKind.TurnSlip: gives.Add("glissant"); break;
+                case PassiveKind.FishDamage: wants.Add("peche"); break;
+                case PassiveKind.BiteEvery: case PassiveKind.BiteTwice: case PassiveKind.BiteAll: case PassiveKind.BiteArmor: wants.Add("morsure"); wants.Add("croc"); break;
+                case PassiveKind.TurnFang: case PassiveKind.HurtFang: gives.Add("croc"); break;
+                case PassiveKind.GuardBite: gives.Add("morsure"); wants.Add("croc"); break;
+                case PassiveKind.PreyShare: case PassiveKind.PreyMore: wants.Add("proie"); break;
             }
         }
 

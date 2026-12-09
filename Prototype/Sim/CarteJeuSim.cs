@@ -10,7 +10,9 @@ namespace Deck.Sim
     /// Des parties entières sur la grande carte, avec les vrais combats : `dotnet run -c Release --project Prototype/Sim -- cartejeu 200`.
     public static class CarteJeuSim
     {
-        private static readonly string[] Classes = { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
+        /// HEROS=poisson,chien,rat,hibou : la table à mesurer (par défaut les quatre héros d'entrée).
+        private static readonly string[] Classes = (Environment.GetEnvironmentVariable("HEROS") ?? "").Split(',').Where(x => x.Length > 0).ToArray() is { Length: 4 } hs
+            ? hs : new[] { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
 
         public static void Go(string[] args)
         {

@@ -16,7 +16,8 @@ namespace Deck.Rules.Arcana
             Tokens(c);
             CrapaudCards(c); RatCards(c); HibouCards(c); SerpentCards(c); NeutralCards(c); Atouts(c); BridgeCards(c);
             ArcanaFamiliars.Build(c);
-            Classes(c); Mentions(c); Bestiary(c); Scenes(c);
+            GueuleCards(c);
+            Classes(c); NewHeroes(c); Mentions(c); Bestiary(c); Scenes(c);
             ArcanaRelics.Build(c);
             ArcanaFioles.Build(c);
             ArcanaBag.Build(c);
@@ -49,7 +50,7 @@ namespace Deck.Rules.Arcana
             var d = new ArcanaCard { Id = id, ClassId = cls, Rarity = r, Archetype = arch, Name = name, Cost = cost, Kind = kind, Aim = aim, Text = text };
             d.Effects.AddRange(fx);
             if (cost < 0) { d.CostX = true; d.Cost = 0; }
-            if (!fx.Any(f => !f.NoUp && f.Amount > 0 && (f.Op == Op.Damage || f.Op == Op.Armor || f.Op == Op.Mark || f.Op == Op.Heal || f.Op == Op.TempForce || f.Op == Op.Sap || f.Op == Op.Drain || f.Op == Op.Forge || f.Op == Op.Flame)) && kind != W && !d.CostX)
+            if (!fx.Any(f => !f.NoUp && f.Amount > 0 && (f.Op == Op.Damage || f.Op == Op.Armor || f.Op == Op.Mark || f.Op == Op.Heal || f.Op == Op.TempForce || f.Op == Op.Sap || f.Op == Op.Drain || f.Op == Op.Forge || f.Op == Op.Flame || f.Op == Op.Bubble || f.Op == Op.Fang || f.Op == Op.DogBite)) && kind != W && !d.CostX)
                 d.UpCost = cost > 0;
             c.Add(d);
             return d;

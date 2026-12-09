@@ -1427,7 +1427,7 @@ namespace Deck.Rules.Flow
             if (d.Kind == CardKind.Malediction) return "malediction";
             switch (d.ClassId)
             {
-                case ArcanaContent.Crapaud: case ArcanaContent.Rat: case ArcanaContent.Hibou: case ArcanaContent.Serpent: case ArcanaContent.AtoutClass: return d.ClassId;
+                case ArcanaContent.Crapaud: case ArcanaContent.Rat: case ArcanaContent.Hibou: case ArcanaContent.Serpent: case ArcanaContent.Poisson: case ArcanaContent.Chien: case ArcanaContent.AtoutClass: return d.ClassId;
                 default: return d.Archetype == "ovni" ? "ovni" : "neutre";
             }
         }
@@ -1489,6 +1489,7 @@ namespace Deck.Rules.Flow
                 aim = (int)d.Aim, kind = KindName(d.Kind), classId = Frame(d), rarity = d.Rarity.ToString().ToLowerInvariant(),
                 glyph = Glyph(d.Effects.Count > 0 ? d.Effects[0].Op.ToString() : "", d.Kind), up = c.Up, louche = d.Louche,
                 mention = c.Mention != null ? c.Mention.Name : "", upgradable = !c.Up && d.Kind != CardKind.Malediction, atout = d.Rarity == Rarity.Atout,
+                breakIn = d.BreakIn, uses = c.Uses,
                 style = ArcanaBag.StyleName(Cat, d) ?? "", ovni = d.Archetype == "ovni"
             };
         }
@@ -1725,6 +1726,8 @@ namespace Deck.Rules.Flow
                     possessedPlayer = Run.Possessed, chaptersCleared = ChapterOrder, exorcisms = Run.Exorcisms, wrongVerdicts = Run.WrongVerdicts,
                     awards = Awards()
                 };
+                string un = Unlocks.Earned(Run.Outcome, Final || _gInFinal);
+                if (un != null && Cat.Classes.TryGetValue(un, out HeroClass uc)) { v.over.unlock = un; v.over.unlockName = uc.Name; v.over.unlockText = uc.UnlockText ?? ""; }
             }
 
             FillClues(v, seat);
@@ -1789,6 +1792,7 @@ namespace Deck.Rules.Flow
                         index = i, id = cv.Id, name = cv.Name, text = cv.Text, cost = cv.Cost, playable = cv.Playable, aim = (int)cv.Aim,
                         kind = KindName(cv.Kind), classId = Frame(d), rarity = cv.Rarity.ToString().ToLowerInvariant(), glyph = Glyph(cv.MainOp, cv.Kind),
                         up = cv.Up, louche = d.Louche, shadowText = cv.ShadowText ?? "", atout = d.Rarity == Rarity.Atout,
+                        breakIn = cv.BreakIn, uses = cv.Uses,
                         ephemeral = u != null && i < u.Hand.Count && u.Hand[i].Ephemeral,
                         pick = d.Effects.Any(f => f.Op == Op.DiscardPick || f.Op == Op.ExhaustPick || f.Op == Op.CopyPick || f.Op == Op.GiveCard) ? 1 : 0
                     });
@@ -1812,7 +1816,7 @@ namespace Deck.Rules.Flow
             {
                 var fv = new FoeV
                 {
-                    id = f.Id, foeId = f.FoeId, name = f.Name, hp = f.Hp, maxHp = f.MaxHp, armor = f.Armor, alive = f.Hp > 0, force = f.Force, weak = f.Weak,
+                    id = f.Id, foeId = f.FoeId, name = f.Name, hp = f.Hp, maxHp = f.MaxHp, gobbleAt = f.GobbleAt, armor = f.Armor, alive = f.Hp > 0, force = f.Force, weak = f.Weak,
                     intentText = f.Intent ?? "", playedBySomeone = f.PlayedBySomeone,
                     ruleName = f.RuleName ?? "", rule = f.Rule ?? "", ruleState = f.RuleState ?? "", bound = f.Bound, finger = f.Finger, cage = f.Cage,
                     strike = FlowContent.StrikeOf(f.FoeId), strikeAll = FlowContent.StrikeAllOf(f.FoeId), death = FlowContent.DeathOf(f.FoeId)

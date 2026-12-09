@@ -33,10 +33,15 @@ namespace Deck.UI
         /// <summary>Une pièce d'interface par son nom (Art/UI/nom.png), ou null.</summary>
         public Sprite Ui(string name)
         {
-            if (uiSprites == null) return null;
-            foreach (Sprite s in uiSprites) if (s != null && s.name == name) return s;
-            return null;
+            if (uiSprites != null)
+                foreach (Sprite s in uiSprites) if (s != null && s.name == name) return s;
+            // Pièces ajoutées sans refaire la scène (cadres et écussons du Poisson et du Chien) : Resources/Ui/nom.png, importées en sprite.
+            if (string.IsNullOrEmpty(name)) return null;
+            if (!UiExtras.TryGetValue(name, out Sprite extra)) { extra = Resources.Load<Sprite>("Ui/" + name); UiExtras[name] = extra; }
+            return extra;
         }
+
+        private static readonly System.Collections.Generic.Dictionary<string, Sprite> UiExtras = new System.Collections.Generic.Dictionary<string, Sprite>();
 
         /// <summary>La carte fixe d'un nom (carte_nom), ou null.</summary>
         public Texture2D Card(string name)
@@ -125,8 +130,21 @@ namespace Deck.UI
             if (card == null || flips == null) return null;
             string key = "flip_" + card.name.Replace("carte_", "");
             foreach (Texture2D f in flips) if (f != null && f.name == key) return f;
-            return null;
+            // les héros à débloquer : leurs planches sont dans Resources/CardFlips (aucune scène à refaire)
+            return Extra("CardFlips/" + key);
         }
+
+        private static readonly System.Collections.Generic.Dictionary<string, Texture2D> Extras = new System.Collections.Generic.Dictionary<string, Texture2D>();
+
+        /// <summary>Une image chargée par son nom dans Resources (gardée en mémoire), ou null.</summary>
+        public static Texture2D Extra(string path)
+        {
+            if (!Extras.TryGetValue(path, out Texture2D t)) { t = Resources.Load<Texture2D>(path); Extras[path] = t; }
+            return t;
+        }
+
+        /// <summary>Les héros, dans l'ordre de leur numéro d'effet (HeroCard) : les quatre d'entrée, puis les deux à débloquer.</summary>
+        public static readonly string[] HeroIds = { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" };
 
         /// <summary>Carte d'un héros d'après le nom de sa classe (affiché ou identifiant).</summary>
         public Texture2D HeroCard(string className, out int vfxKind)
@@ -138,6 +156,9 @@ namespace Deck.UI
             if (c.StartsWith("guerrier")) { vfxKind = 1; return crapaud; }
             if (c.StartsWith("pr")) { vfxKind = 2; return hibou; }
             if (c.StartsWith("mage")) { vfxKind = 3; return serpent; }
+            // les héros à débloquer (demande de Loïc du 9 décembre) : le Poisson et le Chien
+            if (c.StartsWith("poisson")) { vfxKind = 4; return Extra("Heroes/carte_poisson"); }
+            if (c.StartsWith("chien")) { vfxKind = 5; return Extra("Heroes/carte_chien"); }
             vfxKind = -1;
             return null;
         }

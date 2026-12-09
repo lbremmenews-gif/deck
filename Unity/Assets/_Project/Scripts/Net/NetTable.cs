@@ -322,7 +322,8 @@ namespace Deck.Net
         {
             LobbySeat s = Lobby.SeatOf(client);
             if (s == null || Lobby.started) return;
-            if (!ArcanaAuthority.ClassIds.Contains(classId)) { NoticeTo(client, "Classe inconnue."); return; }
+            // Le Poisson et le Chien : c'est l'écran de chaque joueur qui sait s'il les a débloqués (son fichier, sur sa machine).
+            if (!ArcanaAuthority.AllClassIds.Contains(classId)) { NoticeTo(client, "Classe inconnue."); return; }
             if (Lobby.ClassTaken(classId, client)) { NoticeTo(client, LobbyState.ClassLabel(classId) + " est déjà pris."); return; }
             s.classId = classId;
             s.ready = false;
@@ -360,7 +361,7 @@ namespace Deck.Net
             var ordered = Lobby.seats.OrderBy(s => s.seat).ToList();
             var classes = ordered.Select(s => s.classId).ToList();
             var names = ordered.Select(GameName).ToList();
-            foreach (string cls in ArcanaAuthority.ClassIds)
+            foreach (string cls in ArcanaAuthority.RobotOrder)
                 if (!classes.Contains(cls) && classes.Count < LobbyState.MaxSeats) { classes.Add(cls); names.Add(null); }
             ulong seed = (ulong)(uint)Guid.NewGuid().GetHashCode() | ((ulong)(uint)Environment.TickCount << 32);
             ArcanaAuthority.GrandMapMode = GrandMap;

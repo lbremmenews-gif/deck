@@ -332,6 +332,7 @@ namespace Deck.UI
             if (_art == null || _art.vfx == null || !_heroTiles.TryGetValue(heroName, out RectTransform tile) || tile == null) return;
             _art.HeroCard(heroName, out int kind);
             if (kind < 0) return;
+            if (kind > 3) kind = 0; // le Poisson et le Chien : l'encre du Rat en attendant la leur
             Canvas.ForceUpdateCanvases();
             const float extent = 1.5f;
             float seed = UnityEngine.Random.value * 10f;
@@ -490,6 +491,13 @@ namespace Deck.UI
             var img = screen.gameObject.AddComponent<UnityEngine.UI.RawImage>();
             img.raycastTarget = false;
             _cinemaMat = new Material(_art.possession);
+            // Un héros à débloquer joue à cette table : la planche montre les héros de CETTE table, pas les quatre d'entrée.
+            Texture tableAtlas = CinemaAtlas(_view, out int mySlot);
+            if (tableAtlas != null)
+            {
+                _cinemaMat.mainTexture = tableAtlas;
+                if (plan.Reveal > 0.5f && mySlot >= 0) { plan = plan.WithChosen(mySlot); CinematicPlan = plan; }
+            }
             img.material = _cinemaMat;
             UpdateCinemaAspect();
 
@@ -512,6 +520,53 @@ namespace Deck.UI
             UiKit.Anchor(_cinemaHint.rectTransform, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-420, 18), new Vector2(-24, 52));
             _cinemaHint.gameObject.SetActive(!play && frozenAt >= CinematicSkipDelay);
             Redraw();
+        }
+
+        private RenderTexture _cinemaAtlas;
+        /// <summary>Pour le test : les héros de la dernière planche composée pour la table (vide : la planche d'origine).</summary>
+        public string DebugCinemaAtlas = "";
+
+        /// <summary>
+        /// La planche des quatre héros de la cinématique, composée pour cette table quand le Poisson ou le Chien y joue
+        /// (la planche d'origine ne connaît que les quatre héros d'entrée). mySlot : la place de mon héros dessus.
+        /// Rend null s'il n'y a rien à changer, ou si la composition échoue (la planche d'origine sert alors).
+        /// </summary>
+        private Texture CinemaAtlas(PlayerView view, out int mySlot)
+        {
+            mySlot = -1;
+            DebugCinemaAtlas = "";
+            if (view == null || _art == null) return null;
+            var order = new List<string>();
+            foreach (SeatView s in view.seats) { string id = ArcanaAuthority.ToArcana(s.className); if (!order.Contains(id)) order.Add(id); }
+            if (!order.Contains("poisson") && !order.Contains("chien")) return null;
+            foreach (string id in ArcanaAuthority.ClassIds) if (order.Count < 4 && !order.Contains(id)) order.Add(id);
+            if (order.Count > 4) order.RemoveRange(4, order.Count - 4);
+            try
+            {
+                if (_cinemaAtlas == null)
+                    _cinemaAtlas = new RenderTexture(2048, 800, 0, RenderTextureFormat.ARGB32) { name = "Planche des héros de la table", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+                RenderTexture prev = RenderTexture.active;
+                RenderTexture.active = _cinemaAtlas;
+                GL.Clear(false, true, UiKit.Cream);
+                GL.PushMatrix();
+                GL.LoadPixelMatrix(0, 2048, 800, 0);
+                for (int i = 0; i < order.Count; i++)
+                {
+                    Texture2D card = _art.HeroCard(order[i], out _);
+                    if (card != null) Graphics.DrawTexture(new Rect(i * 512, 0, 512, 800), card);
+                }
+                GL.PopMatrix();
+                RenderTexture.active = prev;
+                mySlot = order.IndexOf(ArcanaAuthority.ToArcana(view.className));
+                DebugCinemaAtlas = string.Join(",", order);
+                return _cinemaAtlas;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[CINEMATIQUE] planche de la table non composée : " + e.Message);
+                mySlot = -1;
+                return null;
+            }
         }
 
         private void UpdateCinemaAspect()

@@ -65,6 +65,11 @@ namespace Deck.Rules.Flow
             // ----- Le Serpent et ses familiers -----
             Add(l, "familier", "Familier", "Une créature aux pieds du Serpent. À la fin de son tour, elle mord l'ange le plus blessé. Tant qu'elle vit, elle prend les coups à sa place. Un seul à la fois : le nouveau remplace l'ancien et garde sa Morsure.", "familier|Familier|familiers", -1, "serpent");
             Add(l, "morsure_familier", "Morsure", "Les dégâts que fait le familier quand il mord. « +2 Morsure » : il mord 2 plus fort jusqu'à la fin du combat.", "Morsure", -1, "serpent");
+            // La Gueule du Serpent et le Rodage (cartes du 9 décembre)
+            Add(l, "gober", "Gober", "S'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond : l'ange tombe, Armure comprise, et le Serpent reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.", "Gobe|Gober|Gobé|gobe|gober", -1, "serpent");
+            Add(l, "bouchee", "Bouchée", "Un jeton du Serpent, qui coûte 0. Avale-la : 1 énergie, ton Ventre grossit de 1 et ton familier gagne 2 Morsure. Elle ne soigne pas.", "Bouchée|Bouchées", -1, "serpent");
+            Add(l, "ventre", "Ventre", "1 point par Bouchée avalée, gardé toute la partie (" + b.BellyMax + " au plus). Crochet et Le Boa frappent plus fort avec lui.", "Ventre", -1, "serpent");
+            Add(l, "rodage", "Rodage", "La carte compte chaque fois que tu la joues, d'un combat à l'autre. Au bout du compte, elle s'améliore toute seule pour le reste de la partie. Le compteur est écrit dans le coin de son image.", "Rodage");
             // ----- Le Rat -----
             Add(l, "babiole", "Babiole", "Une petite carte à 0 énergie : 4 dégâts, puis elle quitte le combat.", "Babiole|Babioles", -1, "rat");
             // ----- Le Crapaud -----

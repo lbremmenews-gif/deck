@@ -213,6 +213,7 @@ namespace Deck.Rules.Arcana
                                     case Scale.Armor: amt += h.Armor; break;
                                     case Scale.MarkOnTarget: amt += f.Marks[(int)fx.Suit] * fx.Per / Math.Max(1, fx.Div); break;
                                     case Scale.AttacksPlayed: amt += h.AttacksPlayed * fx.Per; break;
+                                    case Scale.Belly: amt += h.Belly * fx.Per / Math.Max(1, fx.Div); break;
                                     case Scale.ExhaustPile: amt += h.Exhausted.Count * fx.Per; break;
                                     case Scale.OthersHitTarget: amt += f.HitBy.Count(i => i != h.Id) * fx.Per; break;
                                     case Scale.GageOnTarget: amt += f.Marks[(int)Suit.Denier]; break;
@@ -224,6 +225,9 @@ namespace Deck.Rules.Arcana
                                     case Scale.MissingHp: amt += (h.MaxHp - h.Hp) * Math.Max(1, fx.Per) / Math.Max(1, fx.Div); break;
                                     case Scale.AlliesEnded: amt += k.Heroes.Count(o => o != h && o.Alive && o.Ended) * fx.Per; break;
                                     case Scale.SuitsOnTarget: amt += f.Marks.Count(q => q > 0) * fx.Per; break;
+                                    case Scale.Bubbles: amt += h.Bubbles.Count * fx.Per; break;
+                                    case Scale.DiscardPile: amt += h.Discard.Count * fx.Per; break;
+                                    case Scale.DoubleIfPrey: if (f.PreyOf == h.Id) amt *= 2; break;
                                 }
                                 int per = k.PreviewHit(h, f, c, amt);
                                 int total = Math.Min(per * hits, f.Hp + f.Armor);
@@ -252,7 +256,7 @@ namespace Deck.Rules.Arcana
                     case Op.Armor:
                         {
                             if (h.Shadow) { s += ShadowScore(k, h, c, fx, tf, n); break; }
-                            int amt = n + (fx.Scale == Scale.Kept ? c.Kept * fx.Per : fx.Scale == Scale.Counted ? counted * fx.Per : fx.Scale == Scale.Dime ? Math.Min(k.B.DimeScaleCap, k.Dime) * fx.Per : 0);
+                            int amt = n + (fx.Scale == Scale.Slip ? h.Slip * fx.Per : fx.Scale == Scale.Kept ? c.Kept * fx.Per : fx.Scale == Scale.Counted ? counted * fx.Per : fx.Scale == Scale.Dime ? Math.Min(k.B.DimeScaleCap, k.Dime) * fx.Per : 0);
                             if (fx.Sel == Sel.Self) s += ArmorValue(k, h, amt);
                             else if (fx.Sel == Sel.AllHeroes) s += k.AliveHeroes.Sum(t => ArmorValue(k, t, amt));
                             else s += st == BotStyle.Traitre ? (th != null && Incoming(k, th) == 0 ? 6 : 1) : ArmorValue(k, th ?? h, amt);
@@ -267,6 +271,64 @@ namespace Deck.Rules.Arcana
                         else s += th != null && th.Alive && !th.Ended && th.Hand.Count > 1 ? n * 3.6 : (st == BotStyle.Traitre ? 5 : -5);
                         break;
                     case Op.Force: { HeroUnit t = fx.Sel == Sel.Self ? h : th; s += t != null && t.Alive ? n * (k.Round <= 3 ? 5.5 : 3) * (t.Class.Id == ArcanaContent.Rat ? 1.5 : 1) : -5; break; }
+                    case Op.TempForce when fx.Sel == Sel.OtherHeroes:
+                        s += k.AliveHeroes.Where(o => o != h && !o.Ended).Sum(o => n * (0.6 + o.Hand.Count(q => q.Def.Kind == CardKind.Attaque && k.CostOf(o, q) <= o.Energy) * 0.9)) * (st == BotStyle.Traitre ? 0.3 : 1);
+                        break;
+                    // Les héros à débloquer : le Poisson (bulles, Glissant, pêche) et le Chien (Croc, morsures, Proie).
+                    case Op.Bubble:
+                        {
+                            int size = n + h.Power(PassiveKind.BubbleGrow);
+                            double twice = h.Has(PassiveKind.BubbleTwice) ? 2 : 1;
+                            if (fx.Candle == 1) s += size * 0.75 * twice * (st == BotStyle.Traitre ? 0.5 : 1);
+                            else if (fx.Candle == 2) s += k.AliveFoes.Sum(f => Math.Min(size, f.Hp + 6)) * 0.85 * twice;
+                            else s += Math.Max(1, fx.Hits) * size * 0.85 * twice;
+                            break;
+                        }
+                    case Op.Pop:
+                        {
+                            int dmg = h.Bubbles.Where(b => b.Kind != 1).Sum(b => b.Amount);
+                            bool kills = k.AliveFoes.Any(f => f.Hp + f.Armor <= dmg);
+                            s += h.Bubbles.Count == 0 ? -4 : kills ? dmg * 0.6 + 8 : -1;
+                            counted = h.Bubbles.Count;
+                            break;
+                        }
+                    case Op.Slip:
+                        foreach (HeroUnit t in fx.Sel == Sel.AllHeroes ? k.AliveHeroes.ToArray() : fx.Sel == Sel.Self ? new[] { h } : (th != null ? new[] { th } : new HeroUnit[0]))
+                        {
+                            if (!t.Alive || t.Slip >= k.B.SlipMax) { s -= 2; continue; }
+                            int inc = Incoming(k, t);
+                            int biggest = k.AliveFoes.Where(f => !f.Stunned && f.Intent != null && f.Intent.IsAttack).Select(f => k.IntentDamage(f)).DefaultIfEmpty(0).Max();
+                            s += (inc > t.Armor ? Math.Min(biggest, inc - t.Armor) * 1.15 : 0) + 3.5 * fx.Amount - (t.Slip > 0 ? 3 : 0);
+                        }
+                        if (st == BotStyle.Traitre && fx.Sel != Sel.Self) s *= 0.3;
+                        break;
+                    case Op.Fish:
+                        {
+                            List<CardInst> pool = h.Discard.Where(q => q.Def.Kind != CardKind.Malediction && !q.Def.Unplayable && (fx.Candle != 1 || q.Def.Kind == CardKind.Attaque) && !q.Def.Effects.Any(e => e.Op == Op.Fish))
+                                .OrderByDescending(q => q.Def.Cost).Take(Math.Min(fx.Amount, k.B.MaxHand - h.Hand.Count + 1)).ToList();
+                            counted = pool.Count;
+                            if (pool.Count == 0) { s -= 3; break; }
+                            foreach (CardInst q in pool) s += fx.Per == 1 ? 4 + q.Def.Cost * 5.5 : 2.6 + (q.Def.Rarity == Rarity.Depart ? 0 : 1.6);
+                            s += pool.Count * h.Power(PassiveKind.FishDamage);
+                            break;
+                        }
+                    case Op.Fang: s += n * (k.Round <= 3 ? 4.2 : 2.2); break;
+                    case Op.DogBite:
+                        {
+                            FoeUnit f = fx.Candle == 1 ? k.AliveFoes.FirstOrDefault(o => o.PreyOf == h.Id) ?? k.AliveFoes.FirstOrDefault() : fx.Candle == 2 ? k.AliveFoes.FirstOrDefault() : tf;
+                            if (f == null) break;
+                            int times = n + (fx.Scale == Scale.OthersHitTarget ? f.HitBy.Count(i => i != h.Id) * fx.Per : fx.Scale == Scale.SuitsOnTarget ? f.Marks.Count(q => q > 0) * fx.Per : fx.Scale == Scale.TablePlayed ? k.PlayedThisRound.Count * fx.Per : 0);
+                            if (h.Has(PassiveKind.BiteTwice)) times *= 2;
+                            int per = k.PreviewHit(h, f, null, k.FangOf(h));
+                            double tot = h.Has(PassiveKind.BiteAll) ? k.AliveFoes.Sum(o => Math.Min(o.Hp + o.Armor, k.PreviewHit(h, o, null, k.FangOf(h)) * times)) : Math.Min(per * times, f.Hp + f.Armor);
+                            s += tot + (per * times >= f.Hp + f.Armor ? 6 : 0) + times * h.Power(PassiveKind.BiteArmor) * 0.6;
+                            if (times == 0) s -= 4;
+                            break;
+                        }
+                    case Op.Prey:
+                        if (tf == null || tf.PreyOf == h.Id) s -= 3;
+                        else s += (k.AliveFoes.Any(o => o.PreyOf == h.Id) ? 0.5 : 4 + Math.Min(tf.Hp, 40) * 0.12) + h.Power(PassiveKind.PreyShare) * 2;
+                        break;
                     case Op.TempForce: s += th != null && th.Alive && !th.Ended ? n * (1.2 + th.Hand.Count(q => q.Def.Kind == CardKind.Attaque) * 0.9) : (st == BotStyle.Traitre ? 4 : -5); break;
                     case Op.Sap:
                         foreach (FoeUnit f in fx.Sel == Sel.AllEnemies ? k.AliveFoes : (tf != null ? new[] { tf } : new FoeUnit[0]))
@@ -306,12 +368,31 @@ namespace Deck.Rules.Arcana
                     case Op.Forge: s += n * (k.Round <= 3 ? 2.4 : 1.4) + (h.Forge == 0 ? 4 : 0); break;
                     // Les familiers du Serpent.
                     case Op.Summon: s += SummonValue(k, h, fx.CardId); break;
+                    case Op.Gobble:
+                        // Gober : un ange assez bas tombe d'un coup (les dégâts de la carte passent avant) et rend une Bouchée.
+                        bool bit = false;
+                        foreach (FoeUnit gf in fx.Sel == Sel.AllEnemies ? k.AliveFoes : tf != null ? new[] { tf } : new FoeUnit[0])
+                        {
+                            int pre = 0;
+                            foreach (Fx e in d.Effects) { if (e == fx) break; if (e.Op == Op.Damage) pre += (k.Value(c, e) + h.Force + h.TempForce) * Math.Max(1, e.Hits); }
+                            int lim = k.GobbleLimit(h, gf), after = gf.Hp - Math.Max(0, pre - gf.Armor);
+                            if (gf.Def.Unstoppable) { if (k.B.GobbleBite && h.BitRound != k.Round && !bit) { s += 8; bit = true; } }
+                            else if (after > 0 && after <= lim) s += 9 + after * 0.6;
+                        }
+                        break;
+                    case Op.Swallow:
+                        s += 2 + h.Power(PassiveKind.SwallowAoe) * k.AliveFoes.Count() * 0.9 + h.Power(PassiveKind.SwallowDraw) * 2.4;
+                        break;
+                    case Op.Knife:
+                        // Le couteau rapporte à chaque carte jouée ensuite : mieux vaut le planter tôt, dans un ange qui dure.
+                        if (tf != null) s += tf.KnifeBy == h.Id ? -6 : fx.Amount * (2 + Math.Min(4, h.Hand.Count)) * (tf.Hp >= 30 ? 1.0 : 0.5) + (k.Round <= 2 ? 3 : 0);
+                        break;
                     case Op.Bite:
                         if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : -6;
                         else s += (fx.X ? x : Math.Max(1, fx.Amount)) * (h.Familiar.Bite + h.Familiar.Def.Burn * 1.5) * (h.Familiar.Def.All ? k.AliveFoes.Count() : 1);
                         break;
                     case Op.Feed:
-                        if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : -6;
+                        if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : d.Id == "bouchee" ? 0 : -6;
                         else s += n * 0.55 + fx.Per * (k.Round <= 3 ? 4.5 : 2.5) * (h.Familiar.Def.All ? 2 : 1);
                         break;
                     case Op.Devour: s += h.Familiar == null ? -8 : Math.Min(h.Familiar.Hp, k.HealRoom(h)) * 1.1 - 7 - h.Familiar.Bite; break;

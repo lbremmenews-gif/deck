@@ -49,7 +49,12 @@ namespace Deck.UI
         private RectTransform _bigCard;
         private Image _okTab;
 
-        private static readonly string[] Classes = { "rat", "crapaud", "hibou", "serpent" };
+        /// <summary>Les quatre héros d'entrée, puis les deux à débloquer (Profile.Open dit s'ils sont jouables sur cette machine).</summary>
+        private static readonly string[] Classes = { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" };
+        /// <summary>Pour le test : vignettes posées, dont verrouillées ; la fiche montrée est-elle celle d'un héros verrouillé.</summary>
+        public int DebugThumbs, DebugLockedThumbs;
+        public bool DebugShownLocked;
+        public string DebugShownClass => _shownCls;
         private static readonly string[] TitleWords = { "JOUER SEUL", "JOUER À PLUSIEURS", "COLLECTION", "RÉGLAGES", "QUITTER" };
         private static readonly float[] TitleY = { 620f, 682f, 744f, 806f, 868f };
         private static readonly Color Veil = new Color(0.114f, 0.102f, 0.137f, 0.7f);
@@ -319,7 +324,10 @@ namespace Deck.UI
         private void DrawHero()
         {
             string cls = _shownCls;
-            SetLavis(cls);
+            bool locked = !Profile.Open(cls);
+            // Un héros pas encore débloqué ne se montre pas du tout (Loïc, 9 décembre : « pour plus de mystère ») :
+            // ni son nom, ni sa couleur de fond, ni son dessin, ni ce qui l'ouvre.
+            if (!locked) SetLavis(cls); else if (_lavisA.texture == null) SetLavis("rat");
             HeroClass hc = _cat != null && _cat.Classes.TryGetValue(cls, out HeroClass h) ? h : null;
             int gold = new FlowOptions().StartGold;
 
@@ -327,8 +335,12 @@ namespace Deck.UI
             PlaceTL(fiche.rectTransform, 146, 280, 790, 430);
             fiche.color = new Color(1, 1, 1, 0.9f);
             if (fiche.sprite == null) fiche.color = new Color(0.114f, 0.102f, 0.137f, 0.9f);
-            TextMeshProUGUI name = Txt(_page, Caps(hc != null ? hc.Name : cls), 78, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft, 2);
+            TextMeshProUGUI name = Txt(_page, locked ? "???" : Caps(hc != null ? hc.Name : cls), 78, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft, 2);
             PlaceTL(name.rectTransform, 200, 366 - 50, 700, 100);
+            DebugShownLocked = locked;
+            if (locked) DrawLockedHero();
+            else
+            {
             Image heart = Img(_page, "picto_coeur", "Coeur"); Place(heart.rectTransform, 218, 446, 34, 34);
             TextMeshProUGUI hp = Txt(_page, hc != null ? hc.MaxHp + "/" + hc.MaxHp : "", 27, HpRed, true, TextAlignmentOptions.MidlineLeft);
             PlaceTL(hp.rectTransform, 246, 426, 140, 40);
@@ -349,17 +361,24 @@ namespace Deck.UI
 
             // La carte animée du héros, en très grand.
             _bigCard = HeroCard(_page, cls, 1176f + 274f, 74f + 428f, 548f, -1.7f);
+            }
 
-            float[] tx = { 700f, 836f, 972f, 1108f };
-            for (int i = 0; i < 4; i++)
+            // Six vignettes : les quatre héros d'entrée, puis le Poisson et le Chien (sombres, « ? », tant qu'ils ne sont pas débloqués).
+            // La rangée finit au même endroit qu'avant (elle ne passe pas sous la grande carte) et s'allonge vers la gauche.
+            float[] tx = { 430f, 566f, 702f, 838f, 974f, 1110f };
+            DebugThumbs = 0; DebugLockedThumbs = 0;
+            for (int i = 0; i < Classes.Length; i++)
             {
                 string c = Classes[i];
+                bool open = Profile.Open(c);
                 bool mine = _picked && c == _cls;
                 TableSeatInfo taker = TakenBy(c);
                 RectTransform t = UiKit.Rect("Vignette " + c, _page);
                 Place(t, tx[i], 926f - (mine ? 14f : 0f), 112, 140);
                 if (mine) { Image hl = Img(t, "vignette_surbrillance", "Surbrillance"); Local(hl.rectTransform, 0, 0, 152, 180); }
-                Image v = Img(t, "vignette_" + c, "Image"); Local(v.rectTransform, 0, 0, 132, 160);
+                Image v = Img(t, open ? "vignette_" + c : "vignette_verrou", "Image"); Local(v.rectTransform, 0, 0, 132, 160);
+                if (v.sprite == null) v.color = open ? UiKit.Cream : UiKit.Ink;
+                DebugThumbs++; if (!open) DebugLockedThumbs++;
                 if (taker != null)
                 {
                     v.color = new Color(0.45f, 0.43f, 0.42f, 1f); // pris par un autre joueur : grisé
@@ -497,6 +516,8 @@ namespace Deck.UI
 
         private void Pick(string cls)
         {
+            // pas encore débloqué sur cette machine : on montre une carte retournée (rien de lui), on ne le prend pas
+            if (!Profile.Open(cls)) { Sfx.Play("carte_refusee", 0.6f); if (_shownCls != cls) { _shownCls = cls; _cardIn = Time.time; Show(Page.Hero); } return; }
             if (_tableSeats != null) { if (TakenBy(cls) != null) { Sfx.Play("carte_refusee", 0.6f); return; } _cls = cls; _shownCls = cls; _picked = true; _cardIn = Time.time; Sfx.Play("carte_prise", 0.8f); TablePick?.Invoke(cls); Show(Page.Hero); return; }
             _cls = cls; _shownCls = cls; _picked = true;
             _cardIn = Time.time;
@@ -506,7 +527,7 @@ namespace Deck.UI
 
         private void Validate()
         {
-            if (!_picked) return;
+            if (!_picked || !Profile.Open(_cls)) return;
             if (_tableSeats != null) { Sfx.Play("clic"); TableReady?.Invoke(!MeReady); return; }
             Sfx.Play("clic");
             PlayerPrefs.SetString("derniere_classe", _cls);
@@ -603,8 +624,9 @@ namespace Deck.UI
                     if (want != _shownCls) { _shownCls = want; _cardIn = Time.time; Show(Page.Hero); break; }
                     if (kb != null && (kb.leftArrowKey.wasPressedThisFrame || kb.rightArrowKey.wasPressedThisFrame))
                     {
-                        int k = Array.IndexOf(Classes, _cls);
-                        k = (k + (kb.rightArrowKey.wasPressedThisFrame ? 1 : 3)) % 4;
+                        // les flèches passent d'un héros jouable au suivant (les verrouillés sont sautés)
+                        int k = Mathf.Max(0, Array.IndexOf(Classes, _cls)), step = kb.rightArrowKey.wasPressedThisFrame ? 1 : Classes.Length - 1;
+                        for (int tries = 0; tries < Classes.Length; tries++) { k = (k + step) % Classes.Length; if (Profile.Open(Classes[k])) break; }
                         Pick(Classes[k]);
                         break;
                     }
@@ -723,6 +745,40 @@ namespace Deck.UI
             Pick("hibou");
             yield return new WaitForSecondsRealtime(0.6f);
             yield return Shot(Path.Combine(dir, "unity_personnage_hibou.png"));
+            // Les héros à débloquer (demandes de Loïc du 9 décembre) : d'abord cachés (carte retournée, rien d'eux), puis ouverts.
+            Profile.DebugSet();
+            Pick("poisson"); // refusé : on ne voit qu'une carte retournée
+            yield return new WaitForSecondsRealtime(0.6f);
+            Debug.Log("[TITRE] héros caché : montré " + _shownCls + ", caché " + DebugShownLocked + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls);
+            yield return Shot(Path.Combine(dir, "unity_heros_cache.png"));
+            Profile.DebugSet("poisson", "chien");
+            Pick("poisson");
+            yield return new WaitForSecondsRealtime(0.6f);
+            Debug.Log("[TITRE] Poisson ouvert : montré " + _shownCls + ", caché " + DebugShownLocked + ", vignettes " + DebugThumbs + " dont " + DebugLockedThumbs + " cachées, choisi " + _cls);
+            yield return Shot(Path.Combine(dir, "unity_heros_poisson.png"));
+            Pick("chien");
+            yield return new WaitForSecondsRealtime(0.6f);
+            Debug.Log("[TITRE] Chien ouvert : montré " + _shownCls + ", choisi " + _cls);
+            yield return Shot(Path.Combine(dir, "unity_heros_chien.png"));
+            OpenCollection();
+            yield return new WaitForSecondsRealtime(0.8f);
+            if (_collection != null)
+            {
+                _collection.ShowCollectionTab(11);
+                yield return new WaitForSecondsRealtime(0.6f);
+                Debug.Log("[TITRE] collection, Poisson : onglet " + _collection.DebugCollectionTab + ", " + _collection.DebugCollectionCards + " cartes");
+                yield return Shot(Path.Combine(dir, "unity_collection_poisson.png"));
+                _collection.ShowCollectionTab(12);
+                yield return new WaitForSecondsRealtime(0.6f);
+                Debug.Log("[TITRE] collection, Chien : onglet " + _collection.DebugCollectionTab + ", " + _collection.DebugCollectionCards + " cartes");
+                yield return Shot(Path.Combine(dir, "unity_collection_chien.png"));
+                Profile.DebugSet();
+                _collection.ShowCollectionTab(11);
+                yield return new WaitForSecondsRealtime(0.4f);
+                Debug.Log("[TITRE] collection, héros cachés : onglet " + _collection.DebugCollectionTab + " (attendu 0 : pas d'onglet pour un héros caché)");
+                _collection.CloseCollection();
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
             Application.Quit(0);
         }
 
@@ -751,9 +807,45 @@ namespace Deck.UI
 
         private Texture2D DecorTex(string name)
         {
-            if (_art == null || _art.decors == null) return null;
-            foreach (Texture2D t in _art.decors) if (t != null && t.name == name) return t;
-            return null;
+            if (_art != null && _art.decors != null)
+                foreach (Texture2D t in _art.decors) if (t != null && t.name == name) return t;
+            return GreyboxArt.Extra("Decors/" + name); // lavis du Poisson et du Chien : Resources/Decors
+        }
+
+        /// <summary>
+        /// La fiche d'un héros pas encore débloqué : rien de lui ne se voit (Loïc, 9 décembre : « je préfère si on ne voit pas du tout
+        /// la carte pour plus de mystère »). Une carte retournée (dos sombre, filet jaune, « ? » dans un rond), « ??? » pour nom (le titre de la fiche),
+        /// pas de numéro d'arcane, pas de phrase de déblocage. La même pour le Poisson et pour le Chien.
+        /// Maquette : /mnt/project-files/heros/choix-du-heros-6.png.
+        /// </summary>
+        private void DrawLockedHero()
+        {
+            TextMeshProUGUI k = Txt(_page, "HÉROS CACHÉ", 27, HpRed, true, TextAlignmentOptions.MidlineLeft, 3);
+            PlaceTL(k.rectTransform, 200, 426, 680, 40);
+            TextMeshProUGUI t = Txt(_page, "Personne ne sait encore qui c'est.\nIl viendra quand la table l'aura mérité.", 27, UiKit.Cream, false, TextAlignmentOptions.TopLeft);
+            t.textWrappingMode = TextWrappingModes.Normal;
+            t.lineSpacing = 2f;
+            PlaceTL(t.rectTransform, 200, 490, 680, 100);
+            // la carte retournée : même place et même pente que celle d'un héros
+            const float w = 548f, h = w * 1.5625f;
+            RectTransform box = UiKit.Rect("Carte retournée", _page);
+            Place(box, 1176f + 274f, 74f + 428f, w, h);
+            box.localEulerAngles = new Vector3(0, 0, -1.7f);
+            Image paper = Img(box, null, "Bord"); paper.color = UiKit.Cream; Local(paper.rectTransform, 0, 0, w, h);
+            Image dark = Img(box, null, "Dos"); dark.color = UiKit.Hex(0x15131a); Local(dark.rectTransform, 0, 0, w - 16f, h - 16f);
+            // le filet jaune : quatre traits fins, en retrait du bord
+            float fw = w - 64f, fh = h - 64f;
+            foreach ((float x, float y, float lw, float lh) in new[] { (0f, -fh * 0.5f, fw, 4f), (0f, fh * 0.5f, fw, 4f), (-fw * 0.5f, 0f, 4f, fh), (fw * 0.5f, 0f, 4f, fh) })
+            {
+                Image line = Img(box, null, "Filet"); line.color = UiKit.Ochre; Local(line.rectTransform, x, y, lw, lh);
+            }
+            // le rond et son point d'interrogation
+            Image ring = Img(box, "pastille_compte", "Rond"); ring.color = UiKit.Ochre; Local(ring.rectTransform, 0, 0, 272, 272);
+            Image hole = Img(box, "pastille_compte", "Rond sombre"); hole.color = UiKit.Hex(0x15131a); Local(hole.rectTransform, 0, 0, 260, 260);
+            if (ring.sprite == null) { ring.enabled = false; hole.enabled = false; }
+            TextMeshProUGUI q = Txt(box, "?", 190, UiKit.Ochre, true, TextAlignmentOptions.Center);
+            Local(q.rectTransform, 0, -4f, 240, 240);
+            _bigCard = box;
         }
 
         private RectTransform HeroCard(Transform parent, string cls, float cx, float cy, float w, float tilt)

@@ -155,6 +155,7 @@ namespace Deck.Rules.Arcana
         private void HitHero(FoeUnit f, HeroUnit t, int amount)
         {
             if (t.Jailed > 0) return;
+            if (SlipAway(f, t, amount)) return;
             HeroUnit holder = Holder(t);
             if (holder != null && amount - Math.Min(t.Armor, amount) - (t.Familiar?.Hp ?? 0) >= t.Hp)
             {
@@ -173,7 +174,15 @@ namespace Deck.Rules.Arcana
             if (thorns > 0) LoseHp(f, thorns, "verrues", f.Name + " se pique : " + thorns + ".");
             int gash = t.Power(PassiveKind.HitGash);
             if (gash > 0 && f.Alive) AddMark(t, f, Suit.Epee, gash);
+            // Peau de Crapaud : elle agit depuis la main, sans être jouée.
+            int skin = t.Alive ? t.Hand.Where(q => q.Def.HandThorns > 0).Sum(q => q.Def.HandThorns + (q.Up ? 2 : 0)) : 0;
+            if (skin > 0)
+            {
+                if (f.Alive) LoseHp(f, skin, "peau_de_crapaud", f.Name + " se brûle les doigts sur la Peau de Crapaud : " + skin + ".");
+                if (t.SkinRound != Round) { t.SkinRound = Round; t.Force += 1; Emit(AEvent.Buffed, actor: t.Id, target: t.Id, amount: 1, vfx: "force", text: t.Name + " gagne 1 Force (Peau de Crapaud)."); }
+            }
             TraitOnHeroHurt(f, t, dealt);
+            DogsOnHurt(f, t, dealt);
             int grudge = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForge) : 0;
             if (grudge > 0) DoForge(t, grudge);
             int ranc = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForce) : 0;
@@ -266,7 +275,7 @@ namespace Deck.Rules.Arcana
                     Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
                     DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count,
                     Shadow = h.Shadow, ShadowPlays = h.ShadowPlays, Relics = h.Relics.Select(r => r.Id).ToList(), Fioles = h.Fioles.Select(f => f.Id).ToList(), GuardedBy = h.GuardedBy,
-                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, SelfBled = h.SelfBled, StartHp = h.StartHp, Statuses = StatusesOf(h), MasteryStyle = h.MasteryStyle, MasteryName = h.MasteryStyle != null ? Catalog.Styles[h.MasteryStyle].Name : null, StyleCards = h.StyleCards, Mastery = h.Mastery, MasteryReady = h.Mastery >= 2 && !h.MasteryUsed, ShownCover = h.ShownCover, Shown = IsShown(h), Jailed = h.Jailed, JailBreak = h.JailBreak, RobotLimb = h.RobotLimb, KeptArmor = h.KeptArmor, KeptArmorBy = h.KeptArmorBy,
+                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, SelfBled = h.SelfBled, Belly = h.Belly, StartHp = h.StartHp, Statuses = StatusesOf(h), MasteryStyle = h.MasteryStyle, MasteryName = h.MasteryStyle != null ? Catalog.Styles[h.MasteryStyle].Name : null, StyleCards = h.StyleCards, Mastery = h.Mastery, MasteryReady = h.Mastery >= 2 && !h.MasteryUsed, ShownCover = h.ShownCover, Shown = IsShown(h), Jailed = h.Jailed, JailBreak = h.JailBreak, RobotLimb = h.RobotLimb, KeptArmor = h.KeptArmor, KeptArmorBy = h.KeptArmorBy,
                     Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
                 };
                 hv.Open = h.Open;
@@ -276,7 +285,7 @@ namespace Deck.Rules.Arcana
                     {
                         Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), Text = ArcanaText.Describe(this, h, c), ShadowText = ArcanaText.ShadowNote(this, h, c),
                         Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && h.Jailed == 0 && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap) && !AtoutBlocked(h, c), Aim = c.Def.Aim,
-                        ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up, Style = ArcanaBag.StyleName(Catalog, c.Def),
+                        ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up, BreakIn = c.Def.BreakIn, Uses = c.Uses, Style = ArcanaBag.StyleName(Catalog, c.Def),
                         MainOp = c.Def.Effects.Count > 0 ? c.Def.Effects[0].Op.ToString() : c.Def.Kind.ToString()
                     }).ToList();
                     if (h.Id == player) { hv.Possessed = h.Possessed; hv.Voices = h.Voices; }
@@ -289,7 +298,7 @@ namespace Deck.Rules.Arcana
             {
                 var fv = new FoeView
                 {
-                    Id = f.Id, Name = f.Name, FoeId = f.Def.Id, Hp = f.Hp, MaxHp = f.MaxHp, Armor = f.Armor, Marks = (int[])f.Marks.Clone(), Tagged = B.Assault ? (bool[])f.Tagged.Clone() : new bool[4], Statuses = StatusesOf(f), AssaultMissing = f.Alive ? AssaultMissing(f) : new List<int>(), Weak = f.Weak, Force = f.Force,
+                    Id = f.Id, Name = f.Name, FoeId = f.Def.Id, Hp = f.Hp, MaxHp = f.MaxHp, GobbleAt = GobbleLimit(player >= 0 && player < Heroes.Count ? Heroes[player] : null, f), Armor = f.Armor, Marks = (int[])f.Marks.Clone(), Tagged = B.Assault ? (bool[])f.Tagged.Clone() : new bool[4], Statuses = StatusesOf(f), AssaultMissing = f.Alive ? AssaultMissing(f) : new List<int>(), Weak = f.Weak, Force = f.Force,
                     Stunned = f.Stunned, PlayedBySomeone = Boss != null && Boss.Unit == f,
                     RuleName = f.Def.RuleName, Rule = f.Def.Rule, RuleState = TraitState(f), Bound = f.Bound, Finger = Finger(f), Cage = f.Cage,
                     Intent = f.Alive && (!IsHidden(f) || sees) ? IntentText(f) : (f.Alive ? "?" : ""),
@@ -383,6 +392,8 @@ namespace Deck.Rules.Arcana
         public int StartHp;
         /// PV que ses propres cartes lui ont coûtés pendant ce combat : la moitié lui revient si le combat est gagné.
         public int SelfBled;
+        /// « Le Ventre » : Bouchées avalées depuis le début de la partie (0 pour qui ne joue pas la Gueule).
+        public int Belly;
         /// La Maîtrise (publique) : le style du héros (archétype et nom), ses cartes de ce style, son palier (0 à 2),
         /// et si la remise du tour (palier 2) est encore à prendre.
         public string MasteryStyle; public string MasteryName; public int StyleCards; public int Mastery; public bool MasteryReady;
@@ -396,6 +407,8 @@ namespace Deck.Rules.Arcana
     {
         public string Id; public string Name; public int Cost; public string Text; public bool Playable; public Aim Aim;
         public string ClassId; public CardKind Kind; public Rarity Rarity; public string MainOp; public string Vfx; public bool Up;
+        /// « Rodage » : la carte s'améliore toute seule après BreakIn utilisations dans la partie ; Uses = déjà faites. BreakIn 0 : pas de Rodage.
+        public int BreakIn; public int Uses;
         /// Le nom du style de la carte, à écrire dessus (« La Forge », « Clair-Obscur »…). Null : carte de base, louche, jeton, OVNI.
         public string Style;
         /// Hibou en Ombre : ce que la carte fait à la place de son Armure ou de ses soins. Null sinon.
@@ -406,6 +419,8 @@ namespace Deck.Rules.Arcana
     {
         public int Id; public string Name; public string FoeId; public int Hp; public int MaxHp; public int Armor; public int[] Marks; public int Weak; public int Force;
         public bool Stunned; public bool PlayedBySomeone;
+        /// « Gober » : à ce nombre de PV ou moins, un Serpent qui Gobe cet ange l'avale tout rond. 0 : trop gros (gardien, Melchisédech).
+        public int GobbleAt;
         /// L'Assaut général : quelles Marques ont été posées depuis le dernier Assaut (une case par Marque : Épée, Bâton, Coupe, Denier),
         /// et quels héros debout n'ont pas encore marqué cet ange. Quand cette liste est vide, l'Assaut éclate.
         public bool[] Tagged; public List<int> AssaultMissing = new List<int>();
