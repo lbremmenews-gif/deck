@@ -15,7 +15,7 @@ namespace Deck.UI
     /// La grande carte (refonte décidée par Loïc le 8 décembre : « plus de chapitres, une grande carte, on part du centre, on élit un chef
     /// qui dit à combien de cases se trouve Melchisédech »). Un seul écran pour les cinq phases de carte :
     /// à gauche le plateau de 9 x 9 cases (face cachée, vues, traversées, où est la table, les annonces posées dessus) ;
-    /// à droite ce qu'il faut faire maintenant (montrer une direction, élire le Chef, lire la Lanterne, voter un lieu, lire ce qui s'est passé),
+    /// à droite ce qu'il faut faire maintenant (montrer une direction, élire le Chef, lire la boule de voyance, voter un lieu, lire ce qui s'est passé),
     /// puis tout ce qui a été dit sur la Porte (cocher une annonce allume les cases à cette distance), puis les coups du possédé.
     /// Vue : FlowView.grid (GridV). Intentions : MapMove, Elect, Announce, Coup, PlaceVote, MapAck.
     /// Contrat : /mnt/project-files/grande-carte/CONTRAT_VUE.md (fil « Refondre le jeu en grande carte ouverte »).
@@ -28,6 +28,11 @@ namespace Deck.UI
 
         private const float GridX0 = 56f, GridY0 = 176f, GridCell = 88f; // 88 : la légende des régions tient au-dessus de la ligne du lecteur
         private const float GridRx = 950f, GridRw = 930f;
+        /// <summary>Le côté du plateau à l'écran : la carte fait 5, 7 ou 9 cases de côté selon l'étage, les cases grandissent pour le remplir.</summary>
+        private const float GridSide = 792f;
+        private float _gridCellNow = GridCell;
+        /// <summary>Pour le test : le côté d'une case du plateau de l'écran de la carte, en ce moment.</summary>
+        public float DebugGridCell => _gridCellNow;
         /// <summary>Pour le test : le mot « cases sombres : toi seul les vois » est posé (vue du possédé seulement).</summary>
         public bool DebugGridDarkNote;
         private readonly HashSet<string> _gridChecked = new HashSet<string>();
@@ -131,8 +136,17 @@ namespace Deck.UI
             }
         }
 
-        private static string GridKindText(int k)
+        private static string GridKindText(int k, F.GridV g = null)
         {
+            bool floors = g != null && g.floors > 1;
+            if (floors)
+                switch (k)
+                {
+                    case 7: return "On s'y soigne : c'est presque le seul endroit où regagner de la vie. On peut aussi y améliorer ou y retirer des cartes. Toute la table le voit de loin.";
+                    case 8: return "Un combat dur. Vaincu, le Gardien dit la vraie distance jusqu'à la Porte de l'étage.";
+                    case 14: return g.floor < g.floors - 1 ? "La Porte de l'étage. Un sous-boss la garde : le battre ouvre l'étage suivant." : "La dernière Porte. Melchisédech la garde : y entrer lance le combat final.";
+                    case 0: return (g.seesAround ? "Face cachée. Le Chef voit les quatre cases autour de la table ; celle-ci est plus loin. " : "Face cachée. Seul le Chef voit les cases autour de la table : demande-lui ce qu'il voit. ") + GridFarSight();
+                }
             switch (k)
             {
                 case 1: return "La table est partie d'ici.";
@@ -174,6 +188,19 @@ namespace Deck.UI
 
         private static string GridAnnKey(F.GridAnnounceV a) => a.x + "," + a.y + "," + a.val + "," + a.by + "," + a.step;
 
+        /// <summary>Le nom du lieu d'une case : aux étages, tout l'étage porte le même nom.</summary>
+        private static string GridRegionName(F.GridV g, int region)
+            => g != null && g.floors > 1 && !string.IsNullOrEmpty(g.floorName) ? g.floorName : GridRegionNames[Mathf.Clamp(region, 0, 6)];
+
+        /// <summary>Un cadre de couleur autour d'un rectangle (quatre traits).</summary>
+        private void GridFrameRect(Transform top, float w, float h, Color col, float px)
+        {
+            Image a = GridBox(top, col, "Cadre haut"); Local(a.rectTransform, 0, -h * 0.5f + px * 0.5f, w, px);
+            Image b = GridBox(top, col, "Cadre bas"); Local(b.rectTransform, 0, h * 0.5f - px * 0.5f, w, px);
+            Image c = GridBox(top, col, "Cadre gauche"); Local(c.rectTransform, -w * 0.5f + px * 0.5f, 0, px, h);
+            Image d = GridBox(top, col, "Cadre droit"); Local(d.rectTransform, w * 0.5f - px * 0.5f, 0, px, h);
+        }
+
         private Color GridAuthorColor(F.FlowView f, int by)
         {
             if (by == -1) return UiKit.Ink;
@@ -190,6 +217,7 @@ namespace Deck.UI
         {
             F.GridV g = f.grid;
             var sb = new StringBuilder();
+            sb.Append(g.floor).Append('/').Append(g.n).Append('/').Append(g.theme).Append(g.seesAround ? 'v' : '-').Append(g.ballReady ? 'b' : '-').Append('|');
             sb.Append(g.x).Append(',').Append(g.y).Append('|').Append(g.steps).Append('|').Append(g.chief).Append('|').Append(g.since).Append('|').Append(g.doorMoves)
               .Append('|').Append(g.lantern).Append('|').Append(g.placeId).Append('|').Append(g.title).Append('|').Append(g.acked).Append('|').Append(g.dime).Append(g.fog)
               .Append('|').Append(g.outgoing).Append('|').Append(g.lostArm).Append('|').Append(g.doorX).Append(',').Append(g.doorY).Append('|');
@@ -201,7 +229,7 @@ namespace Deck.UI
             sb.Append('|').Append(g.facts.Count).Append('|').Append(g.lines.Count).Append('|').Append(g.options.Count).Append('|');
             foreach (F.SeatV s in f.seats) sb.Append(s.ready ? '1' : '0');
             sb.Append('|').Append(g.cases.Count(c => c.kind != 0)).Append('/').Append(g.cases.Count(c => c.done)).Append('|');
-            foreach (F.GridCoupV c in g.coups) { sb.Append(c.can ? '1' : '0').Append(c.used ? 'u' : '-'); foreach (int d in c.dirs) sb.Append(d); sb.Append(','); }
+            foreach (F.GridCoupV c in g.coups) { sb.Append(c.can ? '1' : '0').Append(c.used ? 'u' : '-').Append(c.left); foreach (int d in c.dirs) sb.Append(d); sb.Append(','); }
             sb.Append('|').Append(g.cases.Count(c => c.rigged)).Append('/').Append(g.cases.Count(c => c.trap));
             return sb.ToString();
         }
@@ -213,8 +241,11 @@ namespace Deck.UI
             F.GridV g = f.grid;
             int me = v.playerId;
             var phase = (F.FlowPhase)f.phase;
-            string key = f.phase + "|" + g.steps + "|" + g.chief + "|" + g.since;
+            string key = f.phase + "|" + g.floor + "|" + g.steps + "|" + g.chief + "|" + g.since;
             if (key != _gridKey) { _gridKey = key; _gridElectPick = -2; }
+            DebugBallShown = false; DebugBallWaits = false; DebugBallTroubled = false; DebugBallNumber = -1;
+            // la boule troublée : le trouble part à l'instant où un autre Chef la lit ; le possédé garde en tête qu'elle l'était, pour la voir violette
+            if (phase != F.FlowPhase.Lantern) _gridFogWas = g.fog;
             DebugGridPhase = phase.ToString();
             DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0;
             PaperBack(_phase);
@@ -229,31 +260,44 @@ namespace Deck.UI
                 nv.raycastTarget = false;
             }
 
-            // À gauche : le nom du lieu, où en est la marche, puis le plateau.
-            TextMeshProUGUI head = Txt(_phase, "LE PARADIS", 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
-            PlaceTL(head.rectTransform, GridX0, 84f, 400f, 44f);
+            // À gauche : le nom de l'étage, où en est la marche, puis le plateau.
+            bool floors = g.floors > 1;
+            int gn = Mathf.Max(1, g.n);
+            float cell = GridSide / gn;
+            _gridCellNow = cell;
+            string place = floors && !string.IsNullOrEmpty(g.floorName) ? Caps(g.floorName) : "LE PARADIS";
+            TextMeshProUGUI head = Txt(_phase, place, 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
+            head.enableAutoSizing = true; head.fontSizeMin = 22; head.fontSizeMax = 34;
+            head.textWrappingMode = TextWrappingModes.NoWrap;
+            PlaceTL(head.rectTransform, GridX0, 84f, 560f, 44f);
             string region = g.cases.Where(c => c.x == g.x && c.y == g.y).Select(c => GridRegionNames[Mathf.Clamp(c.region, 0, 6)]).FirstOrDefault() ?? "";
-            TextMeshProUGUI where = Txt(_phase, Caps(region), 19, CountGrey, true, TextAlignmentOptions.MidlineRight, 4);
-            PlaceTL(where.rectTransform, GridX0 + 420f, 90f, GridCell * 9f - 420f, 32f);
-            if (f.possessed)
+            TextMeshProUGUI where = Txt(_phase, floors ? "ÉTAGE " + (g.floor + 1) + " SUR " + g.floors : Caps(region), 19, CountGrey, true, TextAlignmentOptions.MidlineRight, 4);
+            PlaceTL(where.rectTransform, GridX0 + 570f, 90f, GridSide - 570f, 32f);
+            bool darkNote = f.possessed || (floors && g.seesAround);
+            if (darkNote)
             {
-                // le possédé voit toute la carte : un mot dit ce que veulent dire les cases sombres (Loïc s'y est trompé sur une capture)
-                TextMeshProUGUI dark = Txt(_phase, "cases sombres : toi seul les vois", 14, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+                // le possédé voit toute la carte, le Chef les cases autour : un mot dit ce que veulent dire les cases sombres (Loïc s'y est trompé sur une capture)
+                TextMeshProUGUI dark = Txt(_phase, "cases sombres : toi seul les vois", 14, CountGrey, false, TextAlignmentOptions.MidlineRight);
                 dark.fontStyle = FontStyles.Italic;
                 dark.enableAutoSizing = true; dark.fontSizeMin = 11; dark.fontSizeMax = 14;
                 dark.textWrappingMode = TextWrappingModes.NoWrap;
-                PlaceTL(dark.rectTransform, GridX0 + 266f, 96f, 250f, 26f);
+                PlaceTL(dark.rectTransform, GridX0 + 556f, 134f, GridSide - 556f, 26f);
                 DebugGridDarkNote = true;
             }
             else DebugGridDarkNote = false;
-            string status = "Pas " + g.steps + "  ·  " + (nightOn ? "la Nuit est tombée" : nightLeft <= 3 ? "la Nuit tombe dans " + nightLeft + " pas" : "la Nuit tombe au pas " + g.night)
-                + (g.tribunalDone ? "" : "  ·  tribunal au pas " + g.tribunalAt);
+            string trib = floors ? (g.floor < g.tribunalFloor ? "  ·  tribunal à l'étage " + (g.tribunalFloor + 1) : "") : (g.tribunalDone ? "" : "  ·  tribunal au pas " + g.tribunalAt);
+            string status = "Pas " + g.steps + "  ·  " + (nightOn ? "la Nuit est tombée" : nightLeft <= 3 ? "la Nuit tombe dans " + nightLeft + " pas" : "la Nuit tombe au pas " + g.night) + trib;
             TextMeshProUGUI st = Txt(_phase, status, 20, nightLeft <= 3 ? UiKit.Red : UiKit.Ink, nightLeft <= 3, TextAlignmentOptions.MidlineLeft);
-            st.enableAutoSizing = true; st.fontSizeMin = 14; st.fontSizeMax = 20;
-            PlaceTL(st.rectTransform, GridX0, 132f, GridCell * 9f, 30f);
-            TipOnText(st.rectTransform, "La marche", "Plus la table marche, plus les anges sont forts. Au pas " + g.night + ", la Nuit tombe : Melchisédech vient à vous, et il a eu le temps de se préparer.");
-            GridBoard(_phase, v, f, GridX0, GridY0, GridCell, phase == F.FlowPhase.GrandMap);
-            GridLegend(_phase, GridX0, GridY0 + GridCell * 9f + 24f, GridCell * 9f);
+            st.enableAutoSizing = true; st.fontSizeMin = 13; st.fontSizeMax = 20;
+            st.textWrappingMode = TextWrappingModes.NoWrap;
+            PlaceTL(st.rectTransform, GridX0, 132f, darkNote ? 544f : GridSide, 30f);
+            TipOnText(st.rectTransform, "La marche", floors
+                ? "Plus la table marche, plus les anges sont forts. Au pas " + g.night + " de l'étage, la Nuit tombe : celui qui garde la Porte vient à vous, et il a eu le temps de se préparer. Au dernier étage, c'est Melchisédech."
+                : "Plus la table marche, plus les anges sont forts. Au pas " + g.night + ", la Nuit tombe : Melchisédech vient à vous, et il a eu le temps de se préparer.");
+            GridBoard(_phase, v, f, GridX0, GridY0, cell, phase == F.FlowPhase.GrandMap);
+            if (floors) GridFloors(_phase, g, GridX0, GridY0 + GridSide + 12f, GridSide);
+            else GridLegend(_phase, GridX0, GridY0 + GridSide + 24f, GridSide);
+            FeltPen(_phase, f, 900f, GridY0 + 44f);
 
             // À droite : ce qu'il faut faire maintenant.
             string title, sub;
@@ -261,16 +305,21 @@ namespace Deck.UI
             {
                 case F.FlowPhase.GrandMap:
                     title = "OÙ ALLER ?";
-                    sub = "Chacun montre une direction, à patte levée. La majorité l'emporte ; à égalité, le Chef tranche.";
+                    // aux étages, seul le Chef voit les cases autour (décision de Loïc du 9 décembre) : chacun lit ce que ça change pour lui
+                    sub = !floors ? "Chacun montre une direction, à patte levée. La majorité l'emporte ; à égalité, le Chef tranche."
+                        : g.chief == me ? "Toi seul vois les cases autour. Dis à la table ce que tu vois, puis chacun montre une direction. À égalité, tu tranches."
+                        : g.seesAround ? "Tu vois toute la carte, mais seul le Chef est censé voir les cases autour : ne te trahis pas. Chacun montre une direction."
+                        : "Seul le Chef voit les cases autour : demande-lui ce qu'il voit. Chacun montre une direction ; la majorité l'emporte.";
                     break;
                 case F.FlowPhase.Election:
                     title = "QUI SERA CHEF ?";
-                    sub = "Le Chef lit seul la Lanterne : elle dit à combien de pas se trouve la Porte. On ne vote pas pour soi" + (g.outgoing >= 0 ? ", ni pour le Chef sortant" : "") + ". Le vote est secret.";
+                    sub = "Le Chef lit seul la boule de voyance : elle dit à combien de pas se trouve la Porte" + (floors ? " de l'étage. Lui seul voit les cases autour" : "") + ". On ne vote pas pour soi" + (g.outgoing >= 0 ? ", ni pour le Chef sortant" : "") + ". Le vote est secret.";
                     break;
                 case F.FlowPhase.Lantern:
-                    title = "LA LANTERNE";
+                    title = "LA BOULE DE VOYANCE";
                     sub = g.lantern >= 0 ? "Toi seul vois ce chiffre. Annonce à la table ce que tu veux : la vérité, ou autre chose."
-                        : GridAuthorName(f, g.chief, me) + " lit la Lanterne. Le chiffre n'est vu que du Chef : écoutez ce qu'il annonce.";
+                        : g.ballReady ? "Touche la boule : elle te dira, à toi seul, à combien de pas est la Porte."
+                        : GridAuthorName(f, g.chief, me) + " se penche sur la boule de voyance. Le chiffre n'est vu que du Chef : écoutez ce qu'il annonce.";
                     break;
                 case F.FlowPhase.Place:
                     title = Caps(g.title);
@@ -386,7 +435,7 @@ namespace Deck.UI
                 int dd = d;
                 bool can = g.dirs.Contains(d);
                 F.GridCaseV to = g.cases.FirstOrDefault(c => c.x == g.x + GridDx[dd] && c.y == g.y + GridDy[dd]);
-                string cap = !can || to == null ? "le bord de la carte" : to.done ? "déjà traversée" : to.kind == 0 ? "face cachée" : GridKindName(to.kind);
+                string cap = !can || to == null ? "le bord de la carte" : to.done ? "déjà traversée" : to.kind == 0 ? (g.floors > 1 && !g.seesAround ? "seul le Chef la voit" : "face cachée") : GridKindName(to.kind);
                 Button b = KitButton(_phase, mine == d ? "bouton_jaune" : "bouton_creme", GridDirNames[d], pos[d].x, pos[d].y, 220f, 76f, 24f, UiKit.Ink,
                     can ? () => PlayFlow(FK.MapMove, dd) : (Action)null);
                 if (!can) b.interactable = false;
@@ -439,31 +488,161 @@ namespace Deck.UI
             WaitLine(_phase, (voted ? "Tu as voté. " : "Clique « Voter » sous un autre joueur. ") + n + " vote" + (n > 1 ? "s" : "") + " sur " + f.seats.Count + ".", 606f, 1415f, 900f);
         }
 
-        // ------------------------------------------------------------------ 22 : la Lanterne
+        // ------------------------------------------------------------------ 22 : la boule de voyance
 
+        /// <summary>Pour le test : la boule est à l'écran, elle attend le clic du Chef, la brume est violette (troublée, vue du possédé),
+        /// le chiffre qu'elle montre (-1 : rien), le nombre de fois où elle s'est éclairée, le nombre de chiffres que le Chef peut annoncer.</summary>
+        public bool DebugBallShown, DebugBallWaits, DebugBallTroubled;
+        public int DebugBallNumber = -1, DebugBallReveals, DebugBallSays;
+        private string _ballRevealKey = "";
+        private float _ballRevealAt = -100f;
+        private bool _gridFogWas;
+        private const float BallPop = 0.9f;
+
+        /// <summary>Demande de Loïc (9 décembre) : « une espèce d'animation de boule de voyance que le joueur doit cliquer dessus pour que ça lui
+        /// dise le nombre de cases qui le sépare de la porte ». Le Chef touche la boule (MapAck), elle s'éclaire pour lui seul, puis il annonce
+        /// ce qu'il veut à la table. Les autres voient le Chef penché dessus, sans le chiffre.</summary>
         private void GridLanternZone(F.FlowView f, F.GridV g, int me)
         {
-            Image flame = Img(_phase, "picto_flamme", "Lanterne");
+            bool chief = g.chief == me;
+            bool troubled = f.possessed && !chief && (_gridFogWas || g.fog);
+            DebugBallShown = true; DebugBallWaits = g.ballReady; DebugBallNumber = g.lantern; DebugBallTroubled = troubled; DebugBallSays = 0;
             if (g.lantern < 0)
             {
-                Place(flame.rectTransform, 1415f, 400f, 110f, 110f);
-                WaitLine(_phase, "La table attend l'annonce du Chef.", 520f, 1415f, 900f);
+                if (g.ballReady)
+                {
+                    // le Chef : la boule attend son clic (les rayons battent, elle respire)
+                    const float size = 290f;
+                    RectTransform ball = GridBall(_phase, 1415f, 458f, size, true, -1, false);
+                    Image hit = GridBox(ball, new Color(1f, 1f, 1f, 0f), "Toucher la boule");
+                    Local(hit.rectTransform, 0f, -BallGlassY * size, 0.72f * size, 0.72f * size);
+                    MakeClickable(hit, () => PlayFlow(FK.MapAck));
+                    DebugTarget("grid:ball", hit);
+                    TextMeshProUGUI cap = Txt(_phase, "clique la boule", 18, CountGrey, false);
+                    cap.fontStyle = FontStyles.Italic;
+                    Place(cap.rectTransform, 1415f, 628f, 400f, 26f);
+                    return;
+                }
+                GridBall(_phase, 1415f, 446f, 260f, false, -1, troubled);
+                WaitLine(_phase, troubled ? "Tu as troublé la boule : elle ment de 2 pas à ce Chef, sans qu'il le sache." : "La table attend l'annonce du Chef.", 612f, 1415f, 900f);
                 return;
             }
-            Place(flame.rectTransform, 1150f, 380f, 84f, 84f);
-            TextMeshProUGUI l1 = Txt(_phase, "La Lanterne montre : la Porte est à", 22, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(l1.rectTransform, 1210f, 326f, 620f, 30f);
-            TextMeshProUGUI num = Txt(_phase, g.lantern + " PAS", 68, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 3);
-            PlaceTL(num.rectTransform, 1210f, 358f, 620f, 80f);
+            // le Chef a touché la boule : le chiffre s'allume (une seule fois par lecture, même si l'écran se redessine entre-temps)
+            string key = g.floor + ":" + g.totalSteps + ":" + g.x + "," + g.y + ":" + g.doorMoves + ":" + g.chief;
+            if (key != _ballRevealKey) { _ballRevealKey = key; _ballRevealAt = Now; DebugBallReveals++; Sfx.Play("vote_resultat", 0.7f, 1.25f); }
+            GridBall(_phase, 1108f, 470f, 270f, false, g.lantern, false);
+            TextMeshProUGUI l1 = Txt(_phase, "La boule te le montre, à toi seul : la Porte est à " + g.lantern + " pas.", 21, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+            l1.enableAutoSizing = true; l1.fontSizeMin = 15; l1.fontSizeMax = 21;
+            l1.textWrappingMode = TextWrappingModes.NoWrap;
+            PlaceTL(l1.rectTransform, 1270f, 318f, 600f, 30f);
             TextMeshProUGUI l2 = Txt(_phase, "Ce que tu annonces à la table :", 20, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(l2.rectTransform, GridRx, 456f, 700f, 28f);
-            for (int k = 1; k <= 16; k++)
+            PlaceTL(l2.rectTransform, 1270f, 354f, 600f, 28f);
+            // on ne peut pas être plus loin que d'un coin à l'autre : 8 pas sur une carte de 5, 12 sur une de 7
+            int max = Mathf.Clamp(2 * (Mathf.Max(2, g.n) - 1), 4, 16);
+            for (int k = 1; k <= max; k++)
             {
                 int say = k;
-                int col = (k - 1) % 8, row = (k - 1) / 8;
-                Button b = KitButton(_phase, "bouton_creme", k.ToString(), GridRx + 56f + col * 114f, 522f + row * 68f, 104f, 58f, 24f, UiKit.Ink, () => PlayFlow(FK.Announce, say));
+                int col = (k - 1) % 4, row = (k - 1) / 4;
+                Button b = KitButton(_phase, "bouton_creme", k.ToString(), 1339f + col * 150f, 420f + row * 58f, 140f, 50f, 24f, UiKit.Ink, () => PlayFlow(FK.Announce, say));
                 DebugTarget("grid:say" + k, b.targetGraphic);
+                DebugBallSays++;
             }
+        }
+
+        /// <summary>Où est le centre du verre dans l'image de la boule (au-dessus du centre, en part du côté) et son rayon.</summary>
+        private const float BallGlassY = 0.05625f, BallGlassR = 0.34f;
+
+        /// <summary>La boule de voyance : des rayons, un socle, un globe de verre, de la brume qui tourne dedans, un reflet.
+        /// « waits » : elle attend le clic du Chef (les rayons battent, la boule respire). « number » ≥ 0 : le chiffre se lit dans le verre.
+        /// « troubled » : le verre est violet (le possédé l'a troublée ; lui seul la voit ainsi).</summary>
+        private RectTransform GridBall(Transform parent, float cx, float cy, float size, bool waits, int number, bool troubled)
+        {
+            RectTransform root = UiKit.Rect("Boule de voyance", parent);
+            Place(root, cx, cy, size, size);
+            float gy = BallGlassY * size;
+            // une pièce dont l'image manque ne se dessine pas (au lieu d'un carré crème par-dessus le reste)
+            Image Piece(string sprite, string name, float y, float w)
+            {
+                Image im = Img(root, sprite, name);
+                Local(im.rectTransform, 0f, y, w, w);
+                if (im.sprite == null) im.enabled = false;
+                return im;
+            }
+            Image rays = Piece("boule_rayons", "Rayons", -gy, size);
+            rays.color = new Color(1f, 1f, 1f, waits || number >= 0 ? 1f : 0f);
+            Piece("boule_socle", "Socle", 0f, size);
+            Piece("boule_verre", "Verre", 0f, size);
+            Image glow = Piece("boule_lueur", "Lueur", 0f, size);
+            Color tint = troubled ? GridViolet : UiKit.Cream;
+            float glowRest = troubled ? 0.5f : number >= 0 ? 0.55f : 0f;
+            glow.color = new Color(tint.r, tint.g, tint.b, glowRest);
+            float m = size * 0.68f;   // la brume tient dans le verre : elle peut tourner sans masque
+            Image mistA = Piece("boule_brume", "Brume", -gy, m);
+            Image mistB = Piece("boule_brume", "Brume lente", -gy, m * 0.72f);
+            mistB.rectTransform.localEulerAngles = new Vector3(0f, 0f, 60f);
+            TextMeshProUGUI num = null, unit = null;
+            if (number >= 0)
+            {
+                num = Txt(root, number.ToString(), size * 0.30f, UiKit.Red, true);
+                Local(num.rectTransform, 0f, -gy - size * 0.03f, size * 0.56f, size * 0.36f);
+                unit = Txt(root, "PAS", size * 0.07f, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+                Local(unit.rectTransform, 0f, -gy + size * 0.165f, size * 0.4f, size * 0.1f);
+            }
+            Piece("boule_reflet", "Reflet", 0f, size);
+            // trois éclats qui clignent autour, quand le Chef la consulte sous les yeux de la table
+            var sparks = new List<RectTransform>();
+            if (!waits && number < 0)
+            {
+                float[] sx = { -0.37f, 0.39f, 0.26f }, sy = { -0.36f, -0.25f, -0.47f }, sw = { 0.11f, 0.09f, 0.07f };
+                for (int i = 0; i < 3; i++)
+                {
+                    Image sp = Img(root, "boule_eclat", "Éclat");
+                    Local(sp.rectTransform, sx[i] * size, sy[i] * size, sw[i] * size, sw[i] * size);
+                    if (sp.sprite == null) sp.enabled = false;
+                    sparks.Add(sp.rectTransform);
+                }
+            }
+            float t0 = Now, revealAt = _ballRevealAt;
+            RectTransform ra = mistA.rectTransform, rb = mistB.rectTransform, rr = rays.rectTransform;
+            float speed = number >= 0 ? 12f : waits ? 24f : 58f;   // degrés par seconde : lente quand elle attend, vive quand le Chef la consulte
+            _fezAnim.Add(now =>
+            {
+                if (root == null) return false;
+                float t = now - t0;
+                ra.localEulerAngles = new Vector3(0f, 0f, -t * speed);
+                rb.localEulerAngles = new Vector3(0f, 0f, 60f + t * speed * 0.6f);
+                if (waits)
+                {
+                    float p = 0.5f + 0.5f * Mathf.Sin(t * 3.2f);
+                    float k = 1f + 0.03f * p;
+                    root.localScale = new Vector3(k, k, 1f);
+                    float rk = 0.96f + 0.1f * p;
+                    rr.localScale = new Vector3(rk, rk, 1f);
+                    rays.color = new Color(1f, 1f, 1f, 0.55f + 0.45f * p);
+                }
+                for (int i = 0; i < sparks.Count; i++)
+                {
+                    float sk = Mathf.Abs(Mathf.Sin(t * 2.1f + i * 1.3f));
+                    sparks[i].localScale = new Vector3(sk, sk, 1f);
+                }
+                if (num != null)
+                {
+                    // la boule s'éclaire : un éclair crème remplit le verre, la brume s'écarte, le chiffre en sort
+                    float u = Mathf.Clamp01((now - revealAt) / BallPop);
+                    float flash = u < 0.25f ? u / 0.25f : 1f - (u - 0.25f) / 0.75f;
+                    glow.color = new Color(tint.r, tint.g, tint.b, Mathf.Lerp(glowRest, 1f, flash));
+                    float pop = u < 0.6f ? Mathf.Lerp(0.2f, 1.15f, 1f - Mathf.Pow(1f - u / 0.6f, 3f)) : Mathf.Lerp(1.15f, 1f, (u - 0.6f) / 0.4f);
+                    num.rectTransform.localScale = new Vector3(pop, pop, 1f);
+                    num.alpha = Mathf.Clamp01(u / 0.3f);
+                    unit.alpha = Mathf.Clamp01((u - 0.4f) / 0.3f);
+                    Color mist = new Color(1f, 1f, 1f, Mathf.Lerp(0.9f, 0.26f, u));
+                    mistA.color = mist; mistB.color = mist;
+                    float rk = 1f + 0.12f * flash;
+                    rr.localScale = new Vector3(rk, rk, 1f);
+                }
+                return true;
+            });
+            return root;
         }
 
         // ------------------------------------------------------------------ 23 : un lieu à vote
@@ -568,7 +747,7 @@ namespace Deck.UI
             }
             if (shown == 0 && factRows == 0)
             {
-                TextMeshProUGUI none = Txt(_phase, "Rien encore. Le Chef lira la Lanterne et dira un chiffre.", 19, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI none = Txt(_phase, "Rien encore. Le Chef lira la boule de voyance et dira un chiffre.", 19, CountGrey, false, TextAlignmentOptions.MidlineLeft);
                 none.fontStyle = FontStyles.Italic;
                 PlaceTL(none.rectTransform, GridRx + 4f, 698f, w - 8f, 28f);
             }
@@ -581,10 +760,11 @@ namespace Deck.UI
             float w = GridRw - 20f;
             if (g.coups.Count == 0)
             {
-                TextMeshProUGUI hint = Txt(_phase, "Coche une annonce : les cases à cette distance s'allument sur la carte. Coches-en deux : seules restent celles qui vont avec les deux.", 17, CountGrey, false, TextAlignmentOptions.TopLeft);
+                TextMeshProUGUI hint = Txt(_phase, "Coche une annonce : les cases à cette distance s'allument sur la carte. Coches-en deux : seules restent celles qui vont avec les deux.\nFeutre : maintiens le clic sur la carte et dessine, tout le monde voit tes traits. Clic droit : ton dernier trait s'efface.", 17, CountGrey, false, TextAlignmentOptions.TopLeft);
                 hint.fontStyle = FontStyles.Italic;
                 hint.textWrappingMode = TextWrappingModes.Normal;
-                PlaceTL(hint.rectTransform, GridRx, 904f, w, 60f);
+                hint.enableAutoSizing = true; hint.fontSizeMin = 13; hint.fontSizeMax = 17;
+                PlaceTL(hint.rectTransform, GridRx, 898f, w, 112f); // quatre lignes au plus, au-dessus de la ligne du lecteur (y 1022)
                 return;
             }
             // Les sabotages (demande de Loïc, 8 décembre au soir) : gratuits, une fois chacun, sur une case voisine. Le possédé en choisit un,
@@ -592,8 +772,9 @@ namespace Deck.UI
             Image strip = GridBox(_phase, GridDark, "Sabotages du possédé");
             PlaceTL(strip.rectTransform, GridRx, 890f, w, 116f); // au-dessus de la ligne du lecteur (y 1022)
             F.GridCoupV pick = GridCoupPicked(g);
+            bool four = g.coups.Count > 3;
             string labText = pick == null
-                ? "TES SABOTAGES  ·  une fois chacun  ·  choisis-en un, puis une case voisine"
+                ? (four ? "TES SABOTAGES  ·  choisis-en un, puis une case voisine  ·  la boule se trouble d'un clic" : "TES SABOTAGES  ·  une fois chacun  ·  choisis-en un, puis une case voisine")
                 : Caps(pick.name) + "  ·  clique une case cerclée de violet, ou sa direction";
             TextMeshProUGUI lab = Txt(_phase, labText, 16, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 2);
             lab.enableAutoSizing = true; lab.fontSizeMin = 11; lab.fontSizeMax = 16;
@@ -614,18 +795,24 @@ namespace Deck.UI
                 DebugTarget("grid:sabcancel", cancel.targetGraphic);
                 return;
             }
-            int n = Mathf.Min(3, g.coups.Count);
+            int n = Mathf.Min(4, g.coups.Count);
+            float cw = four ? 216f : 290f, cstep = four ? 224f : 302f, cx0 = GridRx + (four ? 122f : 152f);
             for (int i = 0; i < n; i++)
             {
                 F.GridCoupV c = g.coups[i];
                 int id = c.id;
-                bool ok = c.can && !c.used && c.dirs.Count > 0;
-                Button b = KitButton(_phase, "bouton_sombre", c.used ? c.name + "  ·  fait" : c.name, GridRx + 152f + i * 302f, 960f, 290f, 64f, 17f, UiKit.Cream, ok ? () => { _gridCoupPick = id; Redraw(); } : (Action)null);
+                bool ball = id == 3;   // « Troubler la boule » : pas de case à montrer, il part d'un clic, deux fois par partie
+                bool ok = c.can && !c.used && (ball || c.dirs.Count > 0);
+                string label = c.used ? c.name + "  ·  fait" : ball && g.fog ? "Boule troublée" : ball ? c.name + "  ·  " + c.left + " fois" : c.name;
+                Action act = !ok ? (Action)null : ball ? () => { _gridCoupPick = -1; PlayFlow(FK.Coup, id); } : () => { _gridCoupPick = id; Redraw(); };
+                Button b = KitButton(_phase, "bouton_sombre", label, cx0 + i * cstep, 960f, cw, 64f, 17f, UiKit.Cream, act);
                 TextMeshProUGUI bl = b.GetComponentInChildren<TextMeshProUGUI>();
                 if (bl != null) { bl.enableAutoSizing = true; bl.fontSizeMin = 11; bl.fontSizeMax = 17; }
-                if (!ok) { b.interactable = false; var cg = b.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0.5f; }
+                if (!ok) { b.interactable = false; var cg = b.gameObject.AddComponent<CanvasGroup>(); cg.alpha = ball && g.fog ? 0.8f : 0.5f; }
                 else DebugTarget("grid:coup" + id, b.targetGraphic);
-                string why = c.used ? " Déjà fait dans cette partie." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " Gratuit, une seule fois dans la partie.";
+                string why = ball
+                    ? (c.used ? " Tu l'as déjà fait deux fois." : g.fog ? " La boule est déjà troublée : elle mentira au prochain Chef qui n'est pas toi." : !ok ? " Pas pendant que le Chef lit la boule." : " Gratuit. Encore " + c.left + " fois dans cette partie.")
+                    : (c.used ? " Déjà fait dans cette partie." : !ok ? " Aucune case voisine ne s'y prête pour l'instant." : " Gratuit, une seule fois dans la partie.");
                 TipOnText((RectTransform)b.transform, c.name, c.text + why);
                 DebugGridCoups++; if (c.used) DebugGridCoupsDone++;
             }
@@ -648,6 +835,9 @@ namespace Deck.UI
             int me = v.playerId;
             int n = Mathf.Max(1, g.n);
             float s = cell - 6f;
+            // la carte fait 5, 7 ou 9 cases de côté : étiquettes, pastilles et flèches grandissent avec la case (dessinées pour une case de 88)
+            float k = Mathf.Clamp(cell / 88f, 0.9f, 1.8f), kk = Mathf.Min(k, 1.5f);
+            _feltN = n;
             DebugGridCases = 0; DebugGridSeen = 0; DebugGridLit = 0;
             List<F.GridAnnounceV> lit = g.announces.Where(a => !a.old && _gridChecked.Contains(GridAnnKey(a))).ToList();
             int myDir = vote && me >= 0 && me < g.votes.Count ? g.votes[me] : -2;
@@ -673,7 +863,8 @@ namespace Deck.UI
                 float ax = x0 + (a % n + 0.5f) * cell, ay = y0 + (a / n + 0.5f) * cell, bx = x0 + (b % n + 0.5f) * cell, by = y0 + (b / n + 0.5f) * cell;
                 Image seg = GridBox(parent, new Color(0.114f, 0.102f, 0.137f, 0.38f), "Chemin");
                 bool flat = Mathf.Abs(ay - by) < 1f;
-                Place(seg.rectTransform, (ax + bx) * 0.5f, (ay + by) * 0.5f, flat ? Mathf.Abs(ax - bx) + 5f : 5f, flat ? 5f : Mathf.Abs(ay - by) + 5f);
+                float tw = 5f * kk;
+                Place(seg.rectTransform, (ax + bx) * 0.5f, (ay + by) * 0.5f, flat ? Mathf.Abs(ax - bx) + tw : tw, flat ? tw : Mathf.Abs(ay - by) + tw);
             }
             // 3. ce qu'on voit sur chaque case
             foreach (F.GridCaseV c in g.cases)
@@ -688,29 +879,31 @@ namespace Deck.UI
                 if (c.kind != 0)
                 {
                     DebugGridSeen++;
-                    bool secret = !c.seen; // le possédé seul la voit
+                    bool secret = !c.seen; // la table ne la voit pas : seul le possédé (toute la carte) ou le Chef (les quatre voisines) la voit
                     if (!secret)
                     {
                         Image strip = GridBox(top, region, "Région");
-                        Local(strip.rectTransform, 0f, s * 0.5f - 4f, s, 8f);
+                        Local(strip.rectTransform, 0f, s * 0.5f - 4f * k, s, 8f * k);
                     }
                     Image ic = Img(top, GridKindPicto(c.kind), "Picto");
-                    Local(ic.rectTransform, 0f, -9f, s * 0.5f, s * 0.5f);
+                    Local(ic.rectTransform, 0f, -9f * k, s * 0.5f, s * 0.5f);
                     if (ic.sprite == null) ic.enabled = false;
                     else if (c.done) ic.color = new Color(1f, 1f, 1f, 0.45f);
                     else if (secret) ic.color = new Color(1f, 1f, 1f, 0.8f);
                     if (c.rigged) DebugGridRigged++;
                     TextMeshProUGUI lab = Txt(top, c.rigged ? "FAUSSÉE" : GridKindShort(c.kind), 12, c.trap || c.rigged || door ? (secret ? UiKit.Hex(0xff9a80) : UiKit.Red) : secret ? UiKit.Cream : c.done ? CountGrey : UiKit.Ink, true);
-                    lab.enableAutoSizing = true; lab.fontSizeMin = 8; lab.fontSizeMax = 12;
-                    Local(lab.rectTransform, 0f, s * 0.5f - 19f, s - 6f, 16f);
+                    lab.enableAutoSizing = true; lab.fontSizeMin = 8; lab.fontSizeMax = 12f * k;
+                    Local(lab.rectTransform, 0f, s * 0.5f - 19f * k, s - 6f, 16f * k);
                 }
                 string tipTitle = GridKindName(c.kind) + (c.done ? " (traversée)" : "");
-                string tipText = GridKindText(c.kind);
-                if (c.kind != 0 && !c.seen) tipText += " La table ne voit pas encore cette case : toi seul sais ce qu'il y a dessous.";
+                string tipText = GridKindText(c.kind, g);
+                if (c.kind != 0 && !c.seen) tipText += f.possessed
+                    ? " La table ne voit pas encore cette case : toi seul sais ce qu'il y a dessous."
+                    : " Tu la vois parce que tu es le Chef : le reste de la table, non. Dis-leur ce que tu veux.";
                 if (c.trap && c.seen) tipText += " La table, elle, croit voir : " + GridKindName(c.mask).ToLowerInvariant() + ".";
                 if (c.rigged) tipText += " Tu as faussé cette case : si la table y entre, la Porte saute ailleurs sur la carte.";
                 if (door) tipText = "La Porte est ici. Toi seul le sais. " + tipText;
-                TipOnText(bg.rectTransform, tipTitle + "  ·  " + GridRegionNames[Mathf.Clamp(c.region, 0, 6)], tipText);
+                TipOnText(bg.rectTransform, tipTitle + "  ·  " + GridRegionName(g, c.region), tipText);
 
                 bool isLit = lit.Count > 0 && lit.All(a => Mathf.Abs(c.x - a.x) + Mathf.Abs(c.y - a.y) == a.val);
                 if (isLit)
@@ -726,23 +919,25 @@ namespace Deck.UI
                 {
                     GridFrame(top, s + 6f, UiKit.Red, 6f);
                     Image tag = GridBox(top, UiKit.Red, "Ici");
-                    Local(tag.rectTransform, -s * 0.5f + 19f, -s * 0.5f + 12f, 32f, 17f);
-                    TextMeshProUGUI it = Txt(tag.transform, "ICI", 11, UiKit.Cream, true);
+                    Local(tag.rectTransform, -s * 0.5f + 19f * kk, -s * 0.5f + 12f * kk, 32f * kk, 17f * kk);
+                    TextMeshProUGUI it = Txt(tag.transform, "ICI", 11f * kk, UiKit.Cream, true);
                     UiKit.Stretch(it.rectTransform);
                 }
                 // les annonces faites depuis cette case : un rond par annonce, à la couleur de celui qui l'a dite
                 List<F.GridAnnounceV> said = g.announces.Where(a => a.x == c.x && a.y == c.y).OrderByDescending(a => a.step).Take(3).ToList();
-                for (int k = 0; k < said.Count; k++)
+                for (int q = 0; q < said.Count; q++)
                 {
-                    F.GridAnnounceV a = said[k];
+                    F.GridAnnounceV a = said[q];
                     Image dot = Img(top, "pastille_nombre", "Annonce " + a.val);
                     Color col = GridAuthorColor(f, a.by);
                     dot.color = a.old ? new Color(col.r, col.g, col.b, 0.4f) : col;
-                    Local(dot.rectTransform, s * 0.5f - 14f - k * 23f, -s * 0.5f + 14f, 24f, 24f);
-                    TextMeshProUGUI nt = Txt(dot.transform, a.val.ToString(), 13, UiKit.Cream, true);
+                    Local(dot.rectTransform, s * 0.5f - (14f + q * 23f) * kk, -s * 0.5f + 14f * kk, 24f * kk, 24f * kk);
+                    TextMeshProUGUI nt = Txt(dot.transform, a.val.ToString(), 13f * kk, UiKit.Cream, true);
                     UiKit.Stretch(nt.rectTransform);
                 }
             }
+            // 3 bis. les traits de feutre de tous, par-dessus les cases ; chaque case reçoit les gestes du feutre (pas dans la scène du pas)
+            FeltLayer(parent, x0, y0, n * cell, noHere ? null : backs.Values);
             // 4. les directions : une flèche sur le bord de la case, et la case voisine se clique
             F.GridCoupV sab = vote ? GridCoupPicked(g) : null;
             if (sab != null)
@@ -755,7 +950,7 @@ namespace Deck.UI
                     if (d < 0 || d > 3) continue;
                     int tx = g.x + GridDx[d], ty = g.y + GridDy[d];
                     if (tx < 0 || ty < 0 || tx >= n || ty >= n || !backs.TryGetValue(tx + ty * n, out Image target)) continue;
-                    MakeClickable(target, () => { _gridCoupPick = -1; PlayFlow(FK.Coup, sid, dd); });
+                    MakeClickable(target, () => { if (FeltJustDrew) return; _gridCoupPick = -1; PlayFlow(FK.Coup, sid, dd); });
                     DebugTarget("grid:sabcase" + d, target);
                     RectTransform ring = UiKit.Rect("Cible du sabotage", parent);
                     Place(ring, x0 + (tx + 0.5f) * cell, y0 + (ty + 0.5f) * cell, s, s);
@@ -769,11 +964,11 @@ namespace Deck.UI
                     int dd = d;
                     int tx = g.x + GridDx[d], ty = g.y + GridDy[d];
                     if (tx < 0 || ty < 0 || tx >= n || ty >= n || !backs.TryGetValue(tx + ty * n, out Image target)) continue;
-                    MakeClickable(target, () => PlayFlow(FK.MapMove, dd));
+                    MakeClickable(target, () => { if (FeltJustDrew) return; PlayFlow(FK.MapMove, dd); });
                     DebugTarget("grid:case" + d, target);
                     float hx = x0 + (g.x + 0.5f) * cell, hy = y0 + (g.y + 0.5f) * cell;
                     Image arrow = Img(parent, "picto_fleche", "Vers le " + GridDirNames[d].ToLowerInvariant());
-                    float size = myDir == d ? 44f : 32f;
+                    float size = (myDir == d ? 44f : 32f) * kk;
                     Place(arrow.rectTransform, hx + GridDx[d] * cell * 0.5f, hy + GridDy[d] * cell * 0.5f, size, size);
                     arrow.rectTransform.localEulerAngles = new Vector3(0f, 0f, -90f * d);
                     if (myDir >= 0 && myDir != d) arrow.color = new Color(1f, 1f, 1f, 0.55f);
@@ -791,6 +986,48 @@ namespace Deck.UI
             if (k.SeeChrist) far.Add("le Christ cosmique");
             if (far.Count == 0) return "Tout le reste se découvre en marchant.";
             return "Se voient de loin : " + string.Join(", ", far) + ".";
+        }
+
+        /// <summary>Pour le test : nombre de cases de l'échelle des étages dessinées, et l'étage cerclé (1 = le premier ; 0 : pas d'échelle).</summary>
+        public int DebugGridFloorBoxes, DebugGridFloorNow;
+
+        /// <summary>Sous le plateau : l'échelle des étages (demande de Loïc, 9 décembre : quatre étages, le dernier est celui de Melchisédech).
+        /// Ceux d'avant, celui où est la table (cerclé de rouge, avec son nom et sa couleur), ceux d'après.</summary>
+        private void GridFloors(Transform parent, F.GridV g, float x0, float y, float w)
+        {
+            int n = Mathf.Max(1, g.floors);
+            const float gap = 8f, h = 34f;
+            bool nowLast = g.floor >= n - 1;
+            float wide = nowLast ? 330f : 280f, lastW = nowLast ? 0f : 196f;
+            int others = n - 1 - (nowLast ? 0 : 1);
+            float small = others > 0 ? (w - wide - lastW - gap * (n - 1)) / others : 0f;
+            float x = x0;
+            DebugGridFloorBoxes = 0; DebugGridFloorNow = g.floor + 1;
+            for (int i = 0; i < n; i++)
+            {
+                bool cur = i == g.floor, past = i < g.floor, last = i == n - 1;
+                float bw = cur ? wide : last ? lastW : small;
+                Image box = GridBox(parent, cur ? GridSeenPaper : past ? GridDonePaper : GridBack, "Étage " + (i + 1));
+                PlaceTL(box.rectTransform, x, y, bw, h);
+                if (cur) GridFrameRect(box.transform, bw, h, UiKit.Red, 4f);
+                float pad = 10f;
+                if (cur)
+                {
+                    Image chip = GridBox(box.transform, UiKit.Hex(GridRegionHex[Mathf.Clamp(g.theme, 0, 6)]), "Couleur de l'étage");
+                    Local(chip.rectTransform, -bw * 0.5f + 17f, 0f, 14f, 14f);
+                    UiKit.InkOutline(chip.gameObject, 2f);
+                    pad = 30f;
+                }
+                string label = "ÉTAGE " + (i + 1) + "  ·  " + (cur ? Caps(g.floorName) : past ? "PASSÉ" : last ? "MELCHISÉDECH" : "?");
+                TextMeshProUGUI t = Txt(box.transform, label, cur ? 15 : 13, cur ? UiKit.Ink : past ? CountGrey : UiKit.Cream, cur || last, TextAlignmentOptions.Center, 1);
+                t.enableAutoSizing = true; t.fontSizeMin = 9; t.fontSizeMax = cur ? 15 : 13;
+                t.textWrappingMode = TextWrappingModes.NoWrap;
+                Local(t.rectTransform, (pad - 10f) * 0.5f, 0f, bw - pad - 10f, h - 8f);
+                TipOnText(box.rectTransform, "Les étages", "Le Paradis a " + n + " étages. À chaque étage, il faut trouver la Porte : un sous-boss la garde, et le battre ouvre l'étage suivant. Le dernier étage est plus grand, et c'est Melchisédech qui garde sa Porte."
+                    + (cur ? " Vous êtes ici." : past ? " Celui-ci est derrière vous." : ""));
+                DebugGridFloorBoxes++;
+                x += bw + gap;
+            }
         }
 
         /// <summary>Sous le plateau : les six régions et leur couleur.</summary>
@@ -838,16 +1075,23 @@ namespace Deck.UI
             var vb = veil.gameObject.AddComponent<Button>();
             vb.transition = Selectable.Transition.None;
             vb.onClick.AddListener(ClosePopup);
-            float cell = 86f, x0 = (StageW - cell * 9f) * 0.5f, y0 = 150f; // 86 : légende et feuille finissent au-dessus de la ligne du lecteur
+            const float side = 774f, y0 = 150f; // 774 : légende et feuille finissent au-dessus de la ligne du lecteur
+            F.GridV g = f.grid;
+            bool floors = g.floors > 1;
+            float cell = side / Mathf.Max(1, g.n), x0 = (StageW - side) * 0.5f;
             Image paper = GridBox(root, UiKit.Hex(0xe6dfcc), "Feuille");
-            PlaceTL(paper.rectTransform, x0 - 30f, 84f, cell * 9f + 60f, 66f + cell * 9f + 50f);
+            PlaceTL(paper.rectTransform, x0 - 30f, 84f, side + 60f, 66f + side + 50f);
             UiKit.InkOutline(paper.gameObject, 4f);
-            TextMeshProUGUI title = Txt(root, "LE PARADIS  ·  PAS " + f.grid.steps, 26, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
-            Place(title.rectTransform, StageW * 0.5f, 114f, cell * 9f, 40f);
+            string head = floors ? Caps(g.floorName) + "  ·  ÉTAGE " + (g.floor + 1) + " SUR " + g.floors : "LE PARADIS  ·  PAS " + g.steps;
+            TextMeshProUGUI title = Txt(root, head, 26, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
+            title.enableAutoSizing = true; title.fontSizeMin = 14; title.fontSizeMax = 26;
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            PlaceTL(title.rectTransform, x0, 94f, side - 236f, 40f); // s'arrête avant « C ou Échap pour refermer »
             GridBoard(root, _v, f, x0, y0, cell, false);
-            GridLegend(root, x0, y0 + cell * 9f + 22f, cell * 9f);
+            if (floors) GridFloors(root, g, x0, y0 + side + 10f, side);
+            else GridLegend(root, x0, y0 + side + 22f, side);
             TextMeshProUGUI hint = Txt(root, "C ou Échap pour refermer", 15, CountGrey, false, TextAlignmentOptions.MidlineRight);
-            Place(hint.rectTransform, x0 + cell * 9f - 110f, 114f, 220f, 26f); // dans la feuille, en haut à droite : ni sur le plateau de gauche ni sur sa légende
+            Place(hint.rectTransform, x0 + side - 110f, 114f, 220f, 26f); // dans la feuille, en haut à droite : ni sur le plateau de gauche ni sur sa légende
         }
     }
 }

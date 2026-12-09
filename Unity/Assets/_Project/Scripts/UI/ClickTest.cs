@@ -753,7 +753,7 @@ namespace Deck.UI
         }
 
         // ------------------------------------------------------------------ lot V : la grande carte (refonte du 8 décembre)
-        // Le plateau de 9 x 9 cases, l'élection du Chef, la Lanterne, le vote de direction, les annonces à cocher, un lieu, la vue du possédé.
+        // Le plateau de l'étage (5 x 5 cases, 7 x 7 au dernier), l'élection du Chef, la boule de voyance, le vote de direction, les annonces à cocher, un lieu, la vue du possédé.
 
         /// <summary>
         /// Lot H : un héros au membre robot (enlevé par l'ovni) et un héros au bras donné (Le Bras droit), forcés sur deux sièges, au premier
@@ -1102,21 +1102,27 @@ namespace Deck.UI
             bool ok = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Elec, 400);
             Settle(); yield return new WaitForSecondsRealtime(1.0f);
             Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
-            Check(ok && Screen.DebugGridCases == 81, "lot V : la partie arrive à l'élection du Chef sur la grande carte (" + Screen.DebugGridCases + " cases dessinées, " + Screen.DebugGridSeen + " vues, écran « " + Screen.DebugGridTitle + " »)");
+            int gn = ok ? View(me).flow.grid.n : 0, floorsN = ok ? View(me).flow.grid.floors : 0;
+            Check(ok && gn >= 5 && Screen.DebugGridCases == gn * gn, "lot V : la partie arrive à l'élection du Chef au premier étage (carte de " + gn + " x " + gn + ", " + Screen.DebugGridCases + " cases dessinées, " + Screen.DebugGridSeen + " vues, écran « " + Screen.DebugGridTitle + " »)");
             if (!ok) { Deck.Authority.ArcanaAuthority.GrandMapMode = false; Deck.Rules.Flow.ArcanaGame.BotsSabotage = true; _c.fullGame = full; yield break; }
+            // les étages (demande de Loïc du 9 décembre) : la pancarte de l'étage passe devant, l'échelle des étages est sous le plateau
+            Check(floorsN == 4 && Screen.DebugGridFloorScenes >= 1 && Screen.DebugGridFloorLine.Length > 0, "la pancarte du premier étage s'est montrée (« " + Screen.DebugGridFloorLine + " », " + floorsN + " étages)");
+            if (Screen.DebugGridStepOpen) yield return Shot("../grande-carte/unity_etage_pancarte.png", false);
+            Check(Screen.DebugGridFloorBoxes == floorsN && Screen.DebugGridFloorNow == 1, "l'échelle des étages est sous le plateau (" + Screen.DebugGridFloorBoxes + " cases, étage cerclé : " + Screen.DebugGridFloorNow + ")");
+            Check(Mathf.Abs(Screen.DebugGridCell * gn - 792f) < 1f, "les cases grandissent pour remplir le plateau (case de " + Screen.DebugGridCell.ToString("0") + " px pour une carte de " + gn + ")");
             {
-                // la table ne voit que les cases voisines : ni Gardien, ni Hôtel, ni Christ de loin (question de Loïc du 9 décembre)
+                // la table ne voit que les cases traversées et les Carole Hotels ; seul le Chef voit les cases autour (décision de Loïc du 9 décembre)
                 var far = new Deck.Rules.Flow.GrandMapRules();
                 int gentil = _c.Authority.Players.FirstOrDefault(p => !View(p).flow.possessed);
                 var gg = View(gentil).flow.grid;
-                int seenFar = gg.cases.Count(c => ((c.kind == 7 && !far.SeeHotels) || (c.kind == 8 && !far.SeeGardiens) || (c.kind == 13 && !far.SeeChrist)) && Mathf.Abs(c.x - gg.x) + Mathf.Abs(c.y - gg.y) > 1);
+                int seenOther = gg.cases.Count(c => c.kind != 0 && c.kind != 7 && !c.done && !(c.x == gg.x && c.y == gg.y));
                 int hotelsFar = gg.cases.Count(c => c.kind == 7 && Mathf.Abs(c.x - gg.x) + Mathf.Abs(c.y - gg.y) > 1);
-                Check(seenFar == 0, "un joueur qui n'est pas le possédé ne voit de loin ni Gardien ni Christ (" + seenFar + " vus de loin au départ)");
+                Check(seenOther == 0 && !gg.seesAround, "avant l'élection, un joueur qui n'est pas le possédé ne voit que sa case et les Carole Hotels (" + seenOther + " autres cases vues)");
                 if (far.SeeHotels) Check(hotelsFar >= 1, "les Carole Hotels se voient de loin par toute la table (" + hotelsFar + " au départ)");
-                if (!View(me).flow.possessed) Check(!Screen.DebugGridDarkNote, "pas de mot « cases sombres » pour un joueur qui n'est pas le possédé");
+                if (!View(me).flow.possessed) Check(!Screen.DebugGridDarkNote, "pas de mot « cases sombres » pour un joueur qui n'est ni le possédé ni le Chef");
                 if (gentil != me)
                 {
-                    // la même carte, vue d'un joueur qui n'est pas le possédé : le centre, ses quatre voisines et les Hôtels, rien d'autre
+                    // la même carte, vue d'un joueur qui n'est pas le possédé : sa case et les Carole Hotels, rien d'autre
                     _c.SelectSeat(gentil); Settle(); yield return new WaitForSecondsRealtime(0.8f);
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                     Check(!Screen.DebugGridDarkNote, "pas de mot « cases sombres » pour un joueur qui n'est pas le possédé");
@@ -1131,22 +1137,51 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.5f);
             PlayerView v1 = View(me);
             Check(v1.flow.phase != Elec || v1.flow.seats.Any(s => s.player == me && s.ready), "un clic sur VOTER donne ma voix");
-            // 2. la Lanterne, si je suis Chef, sinon l'attente
+            // 2. la boule de voyance (demande de Loïc du 9 décembre) : la table voit le Chef penché dessus, sans chiffre ; le Chef la clique,
+            //    elle s'éclaire pour lui seul, puis il annonce. Les robots sont coupés le temps de regarder les deux vues.
             ok = _c.AdvanceUntil(me, v => v.flow.phase == Lant || v.flow.phase == Move, 400);
             Settle(); yield return new WaitForSecondsRealtime(0.8f);
             Check(Screen.DebugGridCrowns >= 1, "la couronne tombe sur le nouveau Chef (" + Screen.DebugGridCrowns + ")");
             if (View(me).flow.phase == Lant)
             {
-                int read = View(me).flow.grid.lantern;
-                yield return Shot(read >= 0 ? "../grande-carte/unity_lanterne_chef.png" : "../grande-carte/unity_lanterne_attente.png");
-                if (read >= 0)
+                bool botsWere = _c.botsForOtherSeats;
+                _c.botsForOtherSeats = false;
+                int chief = View(me).flow.grid.chief;
+                int watcher = _c.Authority.Players.First(p => p != chief && !View(p).flow.possessed);
+                _c.SelectSeat(watcher);
+                Settle(); yield return new WaitForSecondsRealtime(0.9f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                Check(Screen.DebugBallShown && !Screen.DebugBallWaits && Screen.DebugBallNumber < 0 && Screen.DebugTargetStage("grid:say1").x < -900f,
+                    "la table voit le Chef penché sur la boule, sans chiffre ni bouton d'annonce (titre « " + Screen.DebugGridTitle + " »)");
+                yield return Shot("../grande-carte/unity_boule_table.png");
+                _c.SelectSeat(chief);
+                Settle(); yield return new WaitForSecondsRealtime(0.9f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                Check(Screen.DebugBallShown && Screen.DebugBallWaits && View(chief).flow.grid.lantern < 0 && Screen.DebugBallSays == 0,
+                    "chez le Chef, la boule attend son clic : pas encore de chiffre (attend " + Screen.DebugBallWaits + ", chiffre " + Screen.DebugBallNumber + ")");
+                Check(View(chief).flow.grid.seesAround && Screen.DebugGridDarkNote, "le Chef voit les cases autour de la table (cases sombres : lui seul les voit)");
+                yield return Shot("../grande-carte/unity_boule_attend.png");
+                int reveals = Screen.DebugBallReveals;
+                yield return Click(Screen.DebugTargetStage("grid:ball"));
+                yield return new WaitForSecondsRealtime(0.22f);
+                yield return Shot("../grande-carte/unity_boule_eclair.png", false);   // la boule s'éclaire
+                yield return new WaitForSecondsRealtime(1.0f);
+                int read = View(chief).flow.grid.lantern, cn = View(chief).flow.grid.n;
+                Check(read >= 1 && Screen.DebugBallNumber == read && Screen.DebugBallReveals == reveals + 1, "un clic sur la boule montre la distance au Chef seul (" + read + " pas, éclairs : " + Screen.DebugBallReveals + ")");
+                Check(Screen.DebugBallSays == 2 * (cn - 1), "le Chef peut annoncer de 1 à " + (2 * (cn - 1)) + " pas (" + Screen.DebugBallSays + " boutons)");
+                Check(View(watcher).flow.grid.lantern < 0 && !View(watcher).flow.grid.ballReady, "le chiffre de la boule n'est pas envoyé aux autres joueurs");
+                yield return Shot("../grande-carte/unity_boule_chiffre.png");
+                if (read >= 1)
                 {
-                    int before = View(me).flow.grid.announces.Count;
-                    yield return Click(Screen.DebugTargetStage("grid:say" + Mathf.Clamp(read, 1, 16)));
+                    int before = View(chief).flow.grid.announces.Count;
+                    yield return Click(Screen.DebugTargetStage("grid:say" + Mathf.Clamp(read, 1, 2 * (cn - 1))));
                     yield return new WaitForSecondsRealtime(0.5f);
-                    Check(View(me).flow.grid.announces.Count == before + 1, "le Chef annonce en cliquant un chiffre (la Lanterne montrait " + read + ")");
+                    Check(View(chief).flow.grid.announces.Count == before + 1, "le Chef annonce en cliquant un chiffre (la boule montrait " + read + ")");
                 }
+                _c.botsForOtherSeats = botsWere;
+                _c.SelectSeat(me);
             }
+            else Check(false, "lot V : pas de boule de voyance après l'élection (phase " + (Deck.Rules.Flow.FlowPhase)View(me).flow.phase + ")");
             // 3. le vote de direction, une annonce cochée, un clic sur une case voisine
             ok = _c.AdvanceUntil(me, v => v.flow.phase == Move, 600);
             Settle(); yield return new WaitForSecondsRealtime(0.8f);
@@ -1171,12 +1206,60 @@ namespace Deck.UI
                 Check(Screen.DebugGridLit > 0, "cocher une annonce allume les cases à cette distance (" + Screen.DebugGridLit + " cases)");
                 yield return Shot("../grande-carte/unity_annonce_cochee.png");
             }
-            else Check(false, "pas d'annonce à cocher après la première Lanterne");
+            else Check(false, "pas d'annonce à cocher après la première lecture de la boule");
             Screen.DebugMap(true);
             yield return new WaitForSecondsRealtime(0.4f);
             yield return Shot("../grande-carte/unity_carte_par_dessus.png");
             Screen.DebugMap(false);
             yield return new WaitForSecondsRealtime(0.2f);
+            // 3 ter. le feutre : je dessine sur la carte, le trait arrive chez tout le monde, les autres dessinent, le clic droit efface
+            if (View(me).flow.phase == Move)
+            {
+                int o1 = _c.Authority.Players.First(p => p != me);
+                int vote0 = me < View(me).flow.grid.votes.Count ? View(me).flow.grid.votes[me] : -2;
+                Check(Screen.DebugFeltPen && Screen.DebugFeltLayers >= 1, "le crayon « FEUTRE » est posé à côté du plateau (" + Screen.DebugFeltLayers + " plateau prêt à recevoir les traits)");
+                var felt = new List<Vector2>();
+                int fn = View(me).flow.grid.n;
+                float fk = fn / 9f;   // les traits du test étaient pensés pour une carte de 9 : ils suivent la taille de l'étage
+                for (int i = 0; i <= 26; i++) { float t = i / 26f; felt.Add(Screen.DebugGridPoint((1.5f + 3.4f * t) * fk, (1.4f + 1.5f * t + 0.45f * Mathf.Sin(t * 6f)) * fk)); }
+                yield return Drag(felt);
+                yield return new WaitForSecondsRealtime(0.5f);
+                var mineFelt = View(o1).flow.grid.strokes.Where(x => x.player == me).ToList();
+                Check(mineFelt.Count == 1 && mineFelt[0].pts.Count >= 8, "mon trait de feutre est arrivé chez l'hôte et dans la vue d'un autre joueur (" + mineFelt.Count + " trait, " + (mineFelt.Count > 0 ? mineFelt[0].pts.Count / 2 : 0) + " points, envoyés : " + Screen.DebugFeltSent + ")");
+                int vote1 = me < View(me).flow.grid.votes.Count ? View(me).flow.grid.votes[me] : -2;
+                Check(View(me).flow.phase != Move || vote1 == vote0, "dessiner ne vote pas une direction (vote avant " + vote0 + ", après " + vote1 + ")");
+                // les autres joueurs dessinent aussi (chacun sa couleur) : une croix, une flèche, un rond
+                int k = 0;
+                foreach (int p in _c.Authority.Players.Where(x => x != me))
+                {
+                    var pts = new List<int>();
+                    if (k == 0) pts.AddRange(new[] { 620, 520, 700, 600, 780, 680 });
+                    else if (k == 1) for (int i = 0; i <= 16; i++) { float a = i / 16f * Mathf.PI * 2f; pts.Add(Mathf.RoundToInt(250f + 70f * Mathf.Cos(a))); pts.Add(Mathf.RoundToInt(650f + 70f * Mathf.Sin(a))); }
+                    else pts.AddRange(new[] { 520, 760, 600, 740, 700, 760, 790, 800 });
+                    for (int i = 0; i < pts.Count; i++) pts[i] = Mathf.RoundToInt(pts[i] * fk);
+                    _c.Authority.Submit(PlayerIntent.MapDraw(p, pts));
+                    if (k == 0) _c.Authority.Submit(PlayerIntent.MapDraw(p, new List<int> { 780, 520, 700, 600, 620, 680 }.Select(x => Mathf.RoundToInt(x * fk)).ToList()));
+                    k++;
+                }
+                yield return new WaitForSecondsRealtime(0.6f);
+                int others = View(me).flow.grid.strokes.Count(x => x.player != me);
+                Check(others >= 3 && Screen.DebugFeltStrokes == others + 1 && Screen.DebugFeltInk, "les traits des autres joueurs se voient chez moi (" + others + " traits des autres, " + Screen.DebugFeltStrokes + " à l'écran)");
+                Screen.SimulatedPointer = new Vector2(1500f, 760f);
+                yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot("../grande-carte/unity_feutre.png");
+                Screen.DebugMap(true);
+                yield return new WaitForSecondsRealtime(0.4f);
+                Check(Screen.DebugFeltLayers >= 2, "la carte ouverte avec C montre aussi les traits de feutre (" + Screen.DebugFeltLayers + " plateaux)");
+                yield return Shot("../grande-carte/unity_feutre_carte_ouverte.png");
+                Screen.DebugMap(false);
+                Screen.SimulatedPointer = null;
+                yield return new WaitForSecondsRealtime(0.2f);
+                // clic droit sur le plateau : mon dernier trait s'efface, ceux des autres restent
+                yield return Click(Screen.DebugGridPoint(fn - 0.5f, fn - 0.5f), true);
+                yield return new WaitForSecondsRealtime(0.4f);
+                int mineLeft = View(o1).flow.grid.strokes.Count(x => x.player == me), othersLeft = View(o1).flow.grid.strokes.Count(x => x.player != me);
+                Check(mineLeft == 0 && othersLeft == others, "un clic droit sur la carte efface mon dernier trait, pas ceux des autres (à moi : " + mineLeft + ", aux autres : " + othersLeft + ")");
+            }
             if (View(me).flow.phase == Move && View(me).flow.grid.dirs.Count > 0)
             {
                 int d = View(me).flow.grid.dirs[0];
@@ -1245,7 +1328,8 @@ namespace Deck.UI
                 _c.SelectSeat(poss);
                 Settle(); yield return new WaitForSecondsRealtime(2.5f); Settle(); yield return new WaitForSecondsRealtime(0.5f);
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
-                Check(Screen.DebugGridCoups == 3 && Screen.DebugGridSeen == 81, "le possédé voit toute la carte et ses trois sabotages (" + Screen.DebugGridSeen + " cases vues, " + Screen.DebugGridCoups + " sabotages)");
+                int pn = View(poss).flow.grid.n;
+                Check(Screen.DebugGridCoups == 4 && Screen.DebugGridSeen == pn * pn, "le possédé voit toute la carte de l'étage et ses quatre sabotages (" + Screen.DebugGridSeen + " cases vues sur " + (pn * pn) + ", " + Screen.DebugGridCoups + " sabotages)");
                 Check(Screen.DebugGridDarkNote, "le possédé lit « cases sombres : toi seul les vois » au-dessus du plateau");
                 yield return Shot("../grande-carte/unity_possede.png");
                 // l'onglet sombre du possédé, sur la grande carte : ses sabotages, et la Dîme gardée pour le dernier combat
@@ -1291,7 +1375,7 @@ namespace Deck.UI
                     if (after != null && after.used && c.id == 2) rigDone = true;
                     paths++;
                 }
-                Check(paths == 2, "deux sabotages faits par les deux chemins (" + paths + " sur " + order.Count + " possibles)");
+                Check(paths >= 1 && paths >= Mathf.Min(2, order.Count), "les sabotages de case se font par les deux chemins (" + paths + " faits sur " + order.Count + " possibles à cet endroit)");
                 yield return new WaitForSecondsRealtime(0.4f);
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 if (View(poss).hasFlow && View(poss).flow.phase == Move)
@@ -1306,9 +1390,78 @@ namespace Deck.UI
                 _c.SelectSeat(loyal);
                 Settle(); yield return new WaitForSecondsRealtime(0.8f);
                 if (rigDone) Check(Screen.DebugGridRigged == 0, "aucune case « FAUSSÉE » chez un joueur loyal (siège " + loyal + " : " + Screen.DebugGridRigged + ")");
+                // 6 bis. « Troubler la boule » : un clic, sans case à montrer ; le prochain Chef qui n'est pas le possédé lit faux, et le possédé voit la boule violette
+                _c.SelectSeat(poss);
+                Settle(); yield return new WaitForSecondsRealtime(0.6f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                Deck.Rules.Flow.GridCoupV fogCoup = View(poss).hasFlow ? View(poss).flow.grid.coups.FirstOrDefault(x => x.id == 3) : null;
+                if (fogCoup != null && fogCoup.can && !fogCoup.used && Screen.DebugTargetStage("grid:coup3").x > -900f)
+                {
+                    int left0 = fogCoup.left;
+                    yield return Click(Screen.DebugTargetStage("grid:coup3"));
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    Deck.Rules.Flow.GridCoupV fogAfter = View(poss).flow.grid.coups.FirstOrDefault(x => x.id == 3);
+                    Check(View(poss).flow.grid.fog && fogAfter != null && fogAfter.left == left0 - 1, "« Troubler la boule » part d'un clic (boule troublée : " + View(poss).flow.grid.fog + ", reste " + (fogAfter != null ? fogAfter.left : -1) + " fois)");
+                    SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                    yield return Shot("../grande-carte/unity_boule_troublee_bouton.png");
+                    bool botsWere = _c.botsForOtherSeats;
+                    _c.botsForOtherSeats = false;
+                    if (_c.AdvanceUntil(poss, v => v.hasFlow && v.flow.phase == Lant && v.flow.grid.chief != poss, 3000))
+                    {
+                        Settle(); yield return new WaitForSecondsRealtime(0.9f);
+                        Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                        Check(Screen.DebugBallShown && Screen.DebugBallTroubled, "le possédé voit la boule troublée (violette) quand un autre Chef la lit");
+                        yield return Shot("../grande-carte/unity_boule_troublee.png");
+                    }
+                    else Debug.Log("[CLIC] lot V : pas de lecture de la boule par un autre Chef après le trouble (fin " + _c.Over + ")");
+                    _c.botsForOtherSeats = botsWere;
+                }
+                else Check(false, "lot V : « Troubler la boule » n'est pas proposé au possédé pendant la marche");
                 _c.SelectSeat(me);
             }
             else Debug.Log("[CLIC] lot V : pas de phase de marche pour le possédé (fin " + _c.Over + ", phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase) + ")");
+            // 7. l'étage suivant, puis le dernier étage (plus grand) : des parties de robots jusqu'à y arriver
+            {
+                bool second = false, final = false;
+                for (int seed = 31; seed < 43 && !(second && final); seed++)
+                {
+                    _c.NewGame(seed);
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                    if (!second && _c.AdvanceUntil(me, v => v.hasFlow && v.flow.grid.on && v.flow.grid.floor == 1 && (v.flow.phase == Elec || v.flow.phase == Lant || v.flow.phase == Move), 60000))
+                    {
+                        second = true;
+                        int scenes = Screen.DebugGridFloorScenes;
+                        _c.SelectSeat(me);
+                        Settle(); yield return new WaitForSecondsRealtime(0.9f);
+                        Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                        Check(Screen.DebugGridFloorScenes == scenes + 1, "en arrivant au deuxième étage, sa pancarte passe devant (« " + Screen.DebugGridFloorLine + " »)");
+                        if (Screen.DebugGridStepOpen) yield return Shot("../grande-carte/unity_etage_2_pancarte.png", false);
+                        Check(Screen.DebugGridFloorNow == 2 && View(me).flow.grid.strokes.Count == 0, "l'échelle cercle le deuxième étage, et les traits de feutre de l'étage d'avant sont effacés (étage cerclé : " + Screen.DebugGridFloorNow + ")");
+                        SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                        yield return Shot("../grande-carte/unity_etage_2.png");
+                    }
+                    if (!final && !_c.Over && _c.AdvanceUntil(me, v => v.hasFlow && v.flow.grid.on && v.flow.grid.floor == v.flow.grid.floors - 1 && v.flow.phase == Move, 200000))
+                    {
+                        final = true;
+                        _c.SelectSeat(me);
+                        Settle(); yield return new WaitForSecondsRealtime(0.9f);
+                        Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                        float w0 = Time.realtimeSinceStartup;
+                        while (Screen.DebugGridStepOpen && Time.realtimeSinceStartup - w0 < 4f) yield return null;
+                        int ln = View(me).flow.grid.n;
+                        Check(ln == 7 && Screen.DebugGridCases == 49 && Screen.DebugGridFloorNow == View(me).flow.grid.floors, "le dernier étage est plus grand : carte de " + ln + " x " + ln + ", " + Screen.DebugGridCases + " cases dessinées, étage cerclé : " + Screen.DebugGridFloorNow);
+                        SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                        yield return Shot("../grande-carte/unity_etage_final.png");
+                        Screen.DebugMap(true);
+                        yield return new WaitForSecondsRealtime(0.4f);
+                        yield return Shot("../grande-carte/unity_etage_final_carte_ouverte.png");
+                        Screen.DebugMap(false);
+                        yield return new WaitForSecondsRealtime(0.2f);
+                    }
+                }
+                Check(second, "lot V : une partie de robots arrive au deuxième étage");
+                Check(final, "lot V : une partie de robots arrive au dernier étage");
+            }
             Deck.Authority.ArcanaAuthority.GrandMapMode = false;
             Deck.Rules.Flow.ArcanaGame.BotsSabotage = true;
             _c.fullGame = full;

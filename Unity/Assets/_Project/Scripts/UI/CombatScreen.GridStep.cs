@@ -20,7 +20,7 @@ namespace Deck.UI
         public static bool GridStepScene = true;
 
         private RectTransform _stepLayer;
-        private int _stepLastPos = -1, _stepLastSteps = -1;
+        private int _stepLastPos = -1, _stepLastSteps = -1, _stepLastFloor = -1;
         private readonly HashSet<int> _stepSeen = new HashSet<int>();
 
         /// <summary>Pour le test : nombre de pas montrés, la ligne écrite, le nombre de cases retournées, et si la scène est à l'écran.</summary>
@@ -35,20 +35,119 @@ namespace Deck.UI
         private void DrawGridStep(PlayerView v, F.FlowView f)
         {
             F.GridV g = f != null ? f.grid : null;
-            if (v == null || g == null || !g.on || g.cases.Count == 0) { _stepLastSteps = -1; _stepLastPos = -1; _stepSeen.Clear(); return; }
+            if (v == null || g == null || !g.on || g.cases.Count == 0) { _stepLastSteps = -1; _stepLastPos = -1; _stepLastFloor = -1; _stepSeen.Clear(); return; }
             int n = Mathf.Max(1, g.n);
             int pos = g.x + g.y * n;
+            // un nouvel étage : sa pancarte passe devant (dès que l'écran de la carte est là), et on ne joue pas de « pas » entre deux cartes
+            if (g.floors > 1 && g.floor != _stepLastFloor)
+            {
+                if (!GridPhaseOf((F.FlowPhase)f.phase)) return;   // un combat, un coffre, le Conseil : la pancarte attendra la carte
+                _stepLastFloor = g.floor;
+                _stepLastSteps = g.steps; _stepLastPos = pos;
+                _stepSeen.Clear();
+                foreach (F.GridCaseV c in g.cases) if (c.kind != 0) _stepSeen.Add(c.x + c.y * n);
+                if (GridStepScene && !v.over) GridFloorShow(g);
+                return;
+            }
             bool stepped = _stepLastSteps >= 0 && g.steps == _stepLastSteps + 1 && pos != _stepLastPos && _stepLastPos >= 0;
             if (stepped && GridStepScene && !v.over)
             {
+                // ce que CE joueur découvre : la case d'arrivée d'abord (elle se retourne quand le pion s'y pose), puis, pour le Chef, ses voisines
                 var fresh = new List<int>();
+                if (!_stepSeen.Contains(pos)) fresh.Add(pos);
                 foreach (F.GridCaseV c in g.cases)
-                    if (c.seen && !_stepSeen.Contains(c.x + c.y * n) && !(c.x == g.x && c.y == g.y)) fresh.Add(c.x + c.y * n);
+                    if (c.kind != 0 && !_stepSeen.Contains(c.x + c.y * n) && !(c.x == g.x && c.y == g.y)) fresh.Add(c.x + c.y * n);
                 GridStepShow(v, f, _stepLastPos, fresh);
             }
             _stepLastSteps = g.steps; _stepLastPos = pos;
             _stepSeen.Clear();
-            foreach (F.GridCaseV c in g.cases) if (c.seen) _stepSeen.Add(c.x + c.y * n);
+            foreach (F.GridCaseV c in g.cases) if (c.kind != 0) _stepSeen.Add(c.x + c.y * n);
+        }
+
+        /// <summary>Pour le test : nombre de pancartes d'étage montrées, et ce que disait la dernière.</summary>
+        public int DebugGridFloorScenes;
+        public string DebugGridFloorLine = "";
+        private const float FloorLife = 2.4f;
+
+        /// <summary>Ce qu'on trouve à chaque étage, en une ligne (les décors du bestiaire).</summary>
+        private static string GridFloorTag(int theme)
+        {
+            switch (theme)
+            {
+                case 1: return "Les premiers barreaux. Des blés mûrs, des chaussures rangées par paires.";
+                case 2: return "L'intérieur de la coupole. Des étoiles clouées, des triangles qui regardent.";
+                case 3: return "Une haie taillée au cordeau. Tout est à la même hauteur.";
+                case 4: return "Le verre à perte de vue. Dessous, vos reflets ont un geste de retard.";
+                case 5: return "Des guichets, des tampons, une file d'attente. Prenez un numéro.";
+                case 6: return "Une table immense, déjà mise. Melchisédech garde la dernière Porte.";
+                default: return "";
+            }
+        }
+
+        /// <summary>La pancarte d'un nouvel étage : son numéro, son nom, une ligne sur ce qu'on y trouve, et l'échelle des étages.
+        /// Elle passe devant deux secondes et demie et ne prend aucun clic.</summary>
+        private void GridFloorShow(F.GridV g)
+        {
+            if (_topStage == null) return;
+            if (_stepLayer != null) Destroy(_stepLayer.gameObject);
+            RectTransform layer = UiKit.Rect("Nouvel étage", _topStage);
+            layer.anchorMin = layer.anchorMax = new Vector2(0f, 1f);
+            layer.pivot = new Vector2(0f, 1f);
+            layer.sizeDelta = new Vector2(StageW, StageH);
+            layer.anchoredPosition = Vector2.zero;
+            _stepLayer = layer;
+            var cg = layer.gameObject.AddComponent<CanvasGroup>();
+            cg.alpha = 0f; cg.blocksRaycasts = false; cg.interactable = false;
+
+            Image veil = GridBox(layer, new Color(0.114f, 0.102f, 0.137f, 0.62f), "Voile");
+            PlaceTL(veil.rectTransform, -400f, 66f, StageW + 800f, StageH + 400f);
+            RectTransform sign = UiKit.Rect("Pancarte", layer);
+            Place(sign, StageW * 0.5f, 500f, 1000f, 330f);
+            Image paper = GridBox(sign, UiKit.Hex(0xe6dfcc), "Feuille");
+            Local(paper.rectTransform, 0f, 0f, 1000f, 330f);
+            UiKit.InkOutline(paper.gameObject, 4f);
+            Image band = GridBox(sign, UiKit.Hex(GridRegionHex[Mathf.Clamp(g.theme, 0, 6)]), "Couleur de l'étage");
+            Local(band.rectTransform, 0f, -153f, 992f, 16f);
+            bool last = g.floor >= g.floors - 1;
+            TextMeshProUGUI up = Txt(sign, (last ? "DERNIER ÉTAGE" : "ÉTAGE " + (g.floor + 1) + " SUR " + g.floors), 24, CountGrey, true, TextAlignmentOptions.Center, 6);
+            Local(up.rectTransform, 0f, -108f, 900f, 34f);
+            TextMeshProUGUI name = Txt(sign, Caps(g.floorName), 64, UiKit.Ink, true, TextAlignmentOptions.Center, 6);
+            name.enableAutoSizing = true; name.fontSizeMin = 34; name.fontSizeMax = 64;
+            name.textWrappingMode = TextWrappingModes.NoWrap;
+            Local(name.rectTransform, 0f, -44f, 920f, 84f);
+            string tag = GridFloorTag(g.theme);
+            TextMeshProUGUI line = Txt(sign, tag, 24, UiKit.Ink, false);
+            line.fontStyle = FontStyles.Italic;
+            line.enableAutoSizing = true; line.fontSizeMin = 16; line.fontSizeMax = 24;
+            line.textWrappingMode = TextWrappingModes.NoWrap;
+            Local(line.rectTransform, 0f, 24f, 920f, 36f);
+            TextMeshProUGUI rule = Txt(sign, last ? "La carte est plus grande. Trouvez la Porte avant la Nuit." : "Trouvez la Porte de l'étage. Un sous-boss la garde.", 20, UiKit.Red, true);
+            Local(rule.rectTransform, 0f, 68f, 920f, 30f);
+            int df = DebugGridFloorBoxes, dn = DebugGridFloorNow;
+            GridFloors(layer, g, StageW * 0.5f - 396f, 500f + 106f, 792f);
+            DebugGridFloorBoxes = df; DebugGridFloorNow = dn;
+            DebugGridFloorScenes++; DebugGridFloorLine = "ÉTAGE " + (g.floor + 1) + " · " + g.floorName + " · " + tag;
+
+            float start = Now;
+            Sfx.Play("vote_resultat", 0.55f, 0.85f);
+            _fezAnim.Add(now =>
+            {
+                if (layer == null) return false;
+                float t = now - start;
+                if (t >= FloorLife + StepFade)
+                {
+                    if (_stepLayer == layer) _stepLayer = null;
+                    Destroy(layer.gameObject);
+                    return false;
+                }
+                cg.alpha = t < FloorLife ? Mathf.Clamp01(t / 0.16f) : Mathf.Clamp01(1f - (t - FloorLife) / StepFade);
+                // la pancarte tombe à sa place, avec un petit rebond
+                float e = Mathf.Clamp01(t / 0.4f);
+                float drop = 1f - Mathf.Pow(1f - e, 3f);
+                float k = Mathf.Lerp(1.12f, 1f, drop);
+                sign.localScale = new Vector3(k, k, 1f);
+                return true;
+            });
         }
 
         /// <summary>Pour le test : rejoue le dernier pas (de l'avant-dernière case du chemin à la dernière ; les voisines vues se retournent).</summary>
@@ -60,7 +159,7 @@ namespace Deck.UI
             int n = Mathf.Max(1, g.n), from = g.trail[g.trail.Count - 2];
             var fresh = new List<int>();
             foreach (F.GridCaseV c in g.cases)
-                if (c.seen && Mathf.Abs(c.x - g.x) + Mathf.Abs(c.y - g.y) == 1 && c.x + c.y * n != from) fresh.Add(c.x + c.y * n);
+                if (c.kind != 0 && Mathf.Abs(c.x - g.x) + Mathf.Abs(c.y - g.y) == 1 && c.x + c.y * n != from) fresh.Add(c.x + c.y * n);
             GridStepShow(_v, f, from, fresh);
             return true;
         }
@@ -71,8 +170,9 @@ namespace Deck.UI
             if (_stepLayer != null) Destroy(_stepLayer.gameObject);
             F.GridV g = f.grid;
             int n = Mathf.Max(1, g.n);
-            const float cell = 86f, y0 = 150f;
-            float x0 = (StageW - cell * 9f) * 0.5f, s = cell - 6f;
+            const float side = 774f, y0 = 150f;
+            float cell = side / n, x0 = (StageW - side) * 0.5f, s = cell - 6f;
+            float kk = Mathf.Clamp(cell / 88f, 0.9f, 1.5f);
 
             RectTransform layer = UiKit.Rect("Le pas", _topStage);
             layer.anchorMin = layer.anchorMax = new Vector2(0f, 1f);
@@ -86,10 +186,13 @@ namespace Deck.UI
             Image veil = GridBox(layer, new Color(0.114f, 0.102f, 0.137f, 0.62f), "Voile");
             PlaceTL(veil.rectTransform, -400f, 66f, StageW + 800f, StageH + 400f);   // sous la barre du haut, comme la carte ouverte avec C
             Image paper = GridBox(layer, UiKit.Hex(0xe6dfcc), "Feuille");
-            PlaceTL(paper.rectTransform, x0 - 30f, 84f, cell * 9f + 60f, 66f + cell * 9f + 50f);
+            PlaceTL(paper.rectTransform, x0 - 30f, 84f, side + 60f, 66f + side + 50f);
             UiKit.InkOutline(paper.gameObject, 4f);
-            TextMeshProUGUI title = Txt(layer, "LE PARADIS  ·  PAS " + g.steps, 26, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
-            Place(title.rectTransform, StageW * 0.5f, 114f, cell * 9f, 40f);
+            string place = g.floors > 1 && !string.IsNullOrEmpty(g.floorName) ? Caps(g.floorName) : "LE PARADIS";
+            TextMeshProUGUI title = Txt(layer, place + "  ·  PAS " + g.steps, 26, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
+            title.enableAutoSizing = true; title.fontSizeMin = 16; title.fontSizeMax = 26;
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            Place(title.rectTransform, StageW * 0.5f, 114f, side, 40f);
 
             // le plateau tel qu'il est après le pas, sans son cadre « ICI » : c'est le pion ci-dessous qui le porte
             int dc = DebugGridCases, ds = DebugGridSeen, dl = DebugGridLit, dr = DebugGridRigged;
@@ -115,8 +218,8 @@ namespace Deck.UI
             Place(pawn, ax, ay, s, s);
             GridFrame(pawn, s + 6f, UiKit.Red, 6f);
             Image tag = GridBox(pawn, UiKit.Red, "Ici");
-            Local(tag.rectTransform, -s * 0.5f + 19f, -s * 0.5f + 12f, 32f, 17f);
-            TextMeshProUGUI it = Txt(tag.transform, "ICI", 11, UiKit.Cream, true);
+            Local(tag.rectTransform, -s * 0.5f + 19f * kk, -s * 0.5f + 12f * kk, 32f * kk, 17f * kk);
+            TextMeshProUGUI it = Txt(tag.transform, "ICI", 11f * kk, UiKit.Cream, true);
             UiKit.Stretch(it.rectTransform);
 
             // la ligne du bas : la direction, et ce qu'il y a sur la case (ce que ce joueur en voit)
@@ -127,7 +230,7 @@ namespace Deck.UI
             string line = dir.Length > 0 && what.Length > 0 ? dir + "  ·  " + what : dir + what;
             DebugGridSteps++; DebugGridStepLine = line; DebugGridStepFlips = covers.Count;
             TextMeshProUGUI cap = Txt(layer, line, 24, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-            Place(cap.rectTransform, StageW * 0.5f, y0 + cell * 9f + 24f, cell * 9f, 34f);
+            Place(cap.rectTransform, StageW * 0.5f, y0 + side + 24f, side, 34f);
 
             float start = Now;
             bool landed = false;

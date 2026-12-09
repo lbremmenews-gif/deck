@@ -255,8 +255,10 @@ namespace Deck.UI
                 case "Ton tour": Sprite("picto_main", 96, 96); break;
                 case "Les anges": Card(FlipNamed("gabriel") ?? FlipNamed("clairon"), 0, 0, 96f, -3f); break;
                 case "Les Marques et les états": Sprite("picto_oeil", 104, 68); break;
-                case "La grande carte": Sprite("picto_fleche", 92, 92); break;
+                case "La grande carte":
+                case "Les étages": Sprite("picto_fleche", 92, 92); break;
                 case "Le Chef et la Lanterne": Sprite("picto_couronne", 96, 96); break;
+                case "Le Chef et la boule": Sprite("picto_boule", 104, 104); break;
                 case "Ton deck et ta vie": Sprite("picto_coeur", 96, 96); break;
                 case "Entre deux combats": Sprite("hotel_sonnette", 104, 104); break;
                 case "Les événements":

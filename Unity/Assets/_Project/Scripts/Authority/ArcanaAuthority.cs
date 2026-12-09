@@ -284,7 +284,7 @@ namespace Deck.Authority
                 case FlowPhase.Bag: return "Le Bagage";
                 case FlowPhase.GrandMap: return "La carte";
                 case FlowPhase.Election: return "L'élection du Chef";
-                case FlowPhase.Lantern: return "La Lanterne";
+                case FlowPhase.Lantern: return "La boule de voyance";
                 case FlowPhase.Place: return string.IsNullOrEmpty(f.grid.title) ? "Un lieu" : f.grid.title;
                 case FlowPhase.MapInfo: return string.IsNullOrEmpty(f.grid.title) ? "La carte" : f.grid.title;
                 default: return "Fin";

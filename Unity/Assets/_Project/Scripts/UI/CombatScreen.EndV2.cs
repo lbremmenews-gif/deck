@@ -66,6 +66,8 @@ namespace Deck.UI
                 // en mode enquête : le procès-verbal du combat et la piste glissée, à la place du simple ruban
                 if (DrawVictoryReport(f, r, () => { _rewardIntroDone = true; Redraw(); })) return;
                 string line = r.goldGained > 0 ? "Les anges retombent en papier.   +" + r.goldGained + " pièces." : "Les anges retombent en papier.";
+                string bledLine = BledLine(f, r, v.playerId);
+                if (bledLine.Length > 0) line += "\n" + bledLine;
                 EndIntro("VICTOIRE", UiKit.Ochre, line, () => { _rewardIntroDone = true; Redraw(); }, true);
                 return;
             }

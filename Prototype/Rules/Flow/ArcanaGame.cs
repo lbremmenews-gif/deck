@@ -50,6 +50,7 @@ namespace Deck.Rules.Flow
         private List<string>[] _packGone = new List<string>[0];
         private bool[] _rewardDone = new bool[0];
         private int _lastGold;
+        private List<int> _lastBled = new List<int>(), _lastBack = new List<int>();   // le sang versé par ses propres cartes au dernier combat, et ce qui en est rendu
         private bool _thenHotel;
         // le trésor d'après combat (Encounter.Chest, Encounter.Insigne) : il s'ouvre une fois les souvenirs choisis
         private bool _treasureChest, _treasureInsigne, _inTreasure;
@@ -744,6 +745,7 @@ namespace Deck.Rules.Flow
             if (rep.DimeGained > 0) { Say("dime", "La Dîme monte de " + rep.DimeGained + "."); Narrate("dime_monte"); }
             if (rep.ObjectiveDone && Run.Possessed >= 0) Say("objectif", "Objectif réussi. La Dîme te revient.", 1, Run.Possessed);
             _lastGold = rep.Gold;
+            _lastBled = new List<int>(rep.SelfBled); _lastBack = new List<int>(rep.BledBack);
             _treasureChest = k.Won && k.Encounter != null && k.Encounter.Chest;
             _treasureInsigne = k.Won && k.Encounter != null && k.Encounter.Insigne;
             _insigneNext = 0;
@@ -817,7 +819,7 @@ namespace Deck.Rules.Flow
             _rewardDone[p] = true;
             if (_rewardDone.All(d => d))
             {
-                _lastGold = 0; _rewardHidden = false;
+                _lastGold = 0; _rewardHidden = false; _lastBled.Clear(); _lastBack.Clear();
                 if (!StartTreasure()) { if (_thenHotel) AfterGuardian(); else BackToMap(); }
             }
             return true;
@@ -1293,6 +1295,9 @@ namespace Deck.Rules.Flow
             if (!Started || it == null || it.player < 0 || it.player >= N || Phase == FlowPhase.Over) return false;
             if (it.Kind == IntentKind.SecretBuy) return !GridOn && SecretBuy(it.player, it.a);
             if (it.Kind == IntentKind.Coup) return GridCoup(it.player, it.a, it.b);
+            // le feutre sur la grande carte : à tout moment, même pendant un vote de la carte (demande de Loïc du 9 décembre)
+            if (GridOn && it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
+            if (GridOn && it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             if (GridPhase) return GridIntent(it);
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
             if (it.Kind == IntentKind.Note) return Note(it.player, it.a);
@@ -1323,6 +1328,8 @@ namespace Deck.Rules.Flow
         // aucun effet sur les règles, visible de tous, effacé au chapitre suivant.
 
         public const int MaxStrokesPerPlayer = 8, MaxStrokePoints = 40;
+        /// Sur la grande carte, les traits restent toute la partie : chacun en garde davantage (le plus vieux s'efface).
+        public const int MaxGridStrokesPerPlayer = 14;
         private sealed class Stroke { public int Player; public int[] Pts; }
         private readonly List<Stroke> _strokes = new List<Stroke>();
 
@@ -1338,7 +1345,8 @@ namespace Deck.Rules.Flow
                 o[i * 2 + 1] = Math.Max(0, Math.Min(1080, pts[k * 2 + 1]));
             }
             _strokes.Add(new Stroke { Player = p, Pts = o });
-            while (_strokes.Count(s => s.Player == p) > MaxStrokesPerPlayer) _strokes.Remove(_strokes.First(s => s.Player == p));
+            int max = GridOn ? MaxGridStrokesPerPlayer : MaxStrokesPerPlayer;
+            while (_strokes.Count(s => s.Player == p) > max) _strokes.Remove(_strokes.First(s => s.Player == p));
             return true;
         }
 
@@ -1624,6 +1632,7 @@ namespace Deck.Rules.Flow
             {
                 v.reward.done = _rewardDone[seat];
                 v.reward.goldGained = _lastGold;
+                v.reward.selfBled.AddRange(_lastBled); v.reward.bledBack.AddRange(_lastBack);
                 v.reward.recap.AddRange(_lastRecap);
                 v.reward.hidden = _rewardHidden;
                 StyleProgress sp = Run.MasteryOf(seat);

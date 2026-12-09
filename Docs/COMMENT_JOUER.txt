@@ -1,7 +1,7 @@
 MELCHISEDEC : COMMENT JOUER
 
 1. LE BUT
-Vous êtes perdus au Paradis. Trouvez la Porte que garde Melchisédech pour rentrer sur Terre. Mais l'un de vous est possédé par lui : il joue comme les autres, il sait où est la Porte, et il travaille en secret à vous perdre en route.
+Vous êtes perdus au Paradis. Montez ses 4 étages : à chacun, trouvez la Porte et battez le sous-boss qui la garde. Tout en haut, Melchisédech garde la dernière. Mais l'un de vous est possédé par lui : il joue comme les autres, il sait où sont les Portes, et il travaille en secret à vous perdre en route.
 
 2. TON TOUR
 Tu pioches 5 cartes et tu reçois 3 énergies. Chaque carte coûte de l'énergie. Tout le monde joue en même temps, dans l'ordre qu'il veut : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.
@@ -12,17 +12,18 @@ Ils annoncent leur coup au-dessus de leur tête, puis ils frappent toute la tabl
 4. LES MARQUES ET LES ÉTATS
 Chaque héros pose sa Marque sur les anges. Entaille : chaque coup lui fait plus mal. Brûlure : il perd des PV à la fin du tour. Aveu : ta première carte sur lui te donne de l'Armure. Gage : il tombe s'il lui reste peu de PV. Les états sont écrits sous chaque carte : rouge pour un malus, vert pour un bonus.
 
-5. LA GRANDE CARTE
-Vous partez du milieu. Les cases sont face cachée : on ne voit que les voisines. À chaque pas, chacun montre une direction ; la majorité l'emporte, le Chef tranche. Combat, événement, coffre, Carole Hotel, gardien : la case dit ce qui attend. Au pas 16, la Nuit tombe : Melchisédech vient à vous, plus fort.
+5. LES ÉTAGES
+Chaque étage est une carte de cases face cachée ; vous partez du milieu. La table ne voit que les cases traversées et les Carole Hotels. À chaque pas, chacun montre une direction ; la majorité l'emporte. Dessine au feutre sur la carte (clic maintenu). Au pas 8 d'un étage, la Nuit tombe : le gardien de la Porte vient, plus fort.
 
-6. LE CHEF ET LA LANTERNE
-On élit un Chef au départ, puis tous les 3 pas. Lui seul lit la Lanterne : elle dit à combien de pas est la Porte. Il annonce un chiffre à la table, le vrai ou un autre. Les annonces restent écrites : coche-en une pour voir les cases qu'elle désigne. Un gardien vaincu dit la vraie distance.
+6. LE CHEF ET LA BOULE
+On élit un Chef à chaque étage, puis tous les 2 pas. Lui seul voit les cases autour de la table. À chaque case, il clique la boule de voyance : elle lui dit à combien de pas est la Porte. Il annonce un chiffre, le vrai ou un autre. Les annonces restent écrites : coche-en une pour voir les cases qu'elle désigne.
 
 7. TON DECK ET TA VIE
-Tu pars avec des attaques et des armures simples. Après chaque combat, tu choisis parmi trois paquets de cartes : suis un même style pour gagner sa Maîtrise. La vie est rare : rien ne soigne après un combat. Seuls le Carole Hotel, les fioles et quelques événements en rendent. Ne traînez pas.
+Tu pars avec des attaques et des armures simples. Après chaque combat, tu choisis parmi trois paquets de cartes : suis un même style pour gagner sa Maîtrise. La vie est rare : presque rien ne soigne après un combat. Le Carole Hotel soigne, et toute la table le voit de loin : à vous de voir s'il vaut le détour.
 
 8. LE POSSÉDÉ
-Il voit toute la carte. Chef, il peut mentir sur la Lanterne. Il a trois sabotages, une fois chacun, sur une case voisine : gâter un événement, lâcher un ange majeur, fausser la Porte. En combat, ses Voix frappent en douce. Si c'est toi : aide juste assez pour qu'on te croie.
+Il voit toute la carte. Chef, il peut mentir sur la boule. Il a trois sabotages, une fois chacun, sur une case voisine : gâter un événement, lâcher un ange majeur, fausser la Porte. Deux fois par partie, il trouble la boule : le Chef suivant lit faux de 2 pas. Si c'est toi : aide juste assez pour qu'on te croie.
 
 9. L'ENQUÊTE, LE TRIBUNAL ET LA FIN
-Après chaque combat, un procès-verbal dit ce que chacun a fait, et la Taupe glisse une piste vraie à un joueur ; le possédé en glisse de fausses. Au pas 8, le tribunal : la table vote pour délivrer celui qu'elle croit possédé. À la Porte, il joue Melchisédech : battez-le, ou tombez tous.
+Après chaque combat, un procès-verbal dit ce que chacun a fait, et la Taupe glisse une piste vraie à un joueur ; le possédé en glisse de fausses. En arrivant à l'étage 3, le tribunal : la table vote pour délivrer celui qu'elle croit possédé. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.
+

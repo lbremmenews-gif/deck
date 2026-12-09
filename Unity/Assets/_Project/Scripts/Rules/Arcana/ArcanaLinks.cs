@@ -93,6 +93,9 @@ namespace Deck.Rules.Arcana
                 case PassiveKind.LowHpEnergy: wants.Add("pv"); gives.Add("energie"); break;
                 case PassiveKind.KeepEnergy: gives.Add("energie"); break;
                 case PassiveKind.FormEnergy: case PassiveKind.ShadowAoe: wants.Add("forme"); break;
+                case PassiveKind.HitGash: gives.Add("entaille"); break;
+                case PassiveKind.HurtForge: wants.Add("pv"); gives.Add("forge"); break;
+                case PassiveKind.BabioleGage: wants.Add("babiole"); gives.Add("gage"); break;
             }
         }
 

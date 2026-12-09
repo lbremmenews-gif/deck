@@ -85,6 +85,25 @@ namespace Deck.UI
             return im;
         }
 
+        /// <summary>Pour le test : la ligne « Sang versé » de la feuille de Victoire (vide : personne ne s'est blessé avec ses propres cartes).</summary>
+        public string DebugVictoryBled = "";
+
+        /// <summary>Choix de Loïc du 9 décembre : après un combat gagné, la moitié des PV que ses propres cartes ont coûtés à un héros lui revient.
+        /// La ligne le dit pour chaque héros concerné : « Sang versé par tes cartes : 6, rendu : 3 ».</summary>
+        private string BledLine(F.FlowView f, F.RewardV r, int me)
+        {
+            if (r == null || r.selfBled == null || r.selfBled.Count == 0) return "";
+            var parts = new List<string>();
+            for (int i = 0; i < r.selfBled.Count; i++)
+            {
+                if (r.selfBled[i] <= 0) continue;
+                int back = i < r.bledBack.Count ? r.bledBack[i] : 0;
+                parts.Add((i == me ? "toi" : ClueName(f, i, me)) + " " + r.selfBled[i] + ", rendu " + back);
+            }
+            if (parts.Count == 0) return "";
+            return "Sang versé par ses propres cartes : " + string.Join("  ·  ", parts) + ". Les coups des anges, eux, ne sont jamais rendus.";
+        }
+
         /// <summary>
         /// Premier écran de Victoire, en mode enquête : le procès-verbal du combat, puis le billet de la Taupe qui vole de sa carte vers la
         /// colonne « piste » de celui qui le reçoit. Si c'est moi, la Taupe me lit ma piste.
@@ -107,7 +126,7 @@ namespace Deck.UI
             Image heart = Img(_phase, "picto_coeur", "Vie de la table");
             Place(heart.rectTransform, 408, 122, 36, 36);
             heart.raycastTarget = true;
-            const string lifeTip = "Les points de vie de tous les héros réunis. La vie perdue ne revient pas après un combat : seulement au Carole Hotel, par une fiole ou un événement.";
+            const string lifeTip = "Les points de vie de tous les héros réunis. La vie perdue ne revient pas après un combat : seulement au Carole Hotel, par une fiole ou un événement. Une exception : la moitié des PV que tes propres cartes t'ont coûtés te revient si le combat est gagné.";
             TipOnText(heart.rectTransform, "La vie de la table", lifeTip);
             TextMeshProUGUI life = Txt(_phase, hp + " / " + hpMax, 26, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
             PlaceTL(life.rectTransform, 434, 94, 190, 34);
@@ -125,7 +144,10 @@ namespace Deck.UI
                 PlaceTL(g.rectTransform, 1376, 105, 260, 34);
                 PvBox("pieces", 1334, 105, 302, 34);
             }
-            TextMeshProUGUI flavour = Txt(_phase, "Les anges retombent en papier. La vie perdue ne revient pas : seulement au Carole Hotel, par une fiole ou un événement.", 21, UiKit.Ink, false, TextAlignmentOptions.Center);
+            string bled = BledLine(f, r, me);
+            DebugVictoryBled = bled;
+            TextMeshProUGUI flavour = Txt(_phase, bled.Length > 0 ? bled : "Les anges retombent en papier. La vie perdue ne revient pas : seulement au Carole Hotel, par une fiole ou un événement.", 21, UiKit.Ink, false, TextAlignmentOptions.Center);
+            flavour.textWrappingMode = TextWrappingModes.NoWrap;
             flavour.fontStyle = FontStyles.Italic;
             flavour.enableAutoSizing = true; flavour.fontSizeMin = 15; flavour.fontSizeMax = 21;
             Place(flavour.rectTransform, 960, 188, 1400, 30);

@@ -26,6 +26,10 @@ namespace Deck.Rules.Arcana
         public bool WagerWon;
         /// Les fioles trouvées après ce combat (public).
         public readonly List<FioleDrop> Fioles = new List<FioleDrop>();
+        /// Par joueur : les PV que ses propres cartes lui ont coûtés pendant ce combat, et ce qui lui en est rendu (Balance.SelfBleedReturnPercent).
+        /// À l'écran de victoire : « Sang versé : 6, rendu : 3 ».
+        public readonly List<int> SelfBled = new List<int>();
+        public readonly List<int> BledBack = new List<int>();
     }
 
     /// Ce qui se passe entre deux combats : souvenirs (cartes gagnées), Carole Hotel, tribunal,
@@ -165,7 +169,10 @@ namespace Deck.Rules.Arcana
             for (int i = 0; i < Party.Count; i++)
             {
                 int max = k.Heroes[i].MaxHp;
-                Party[i].Hp = Math.Min(max, Math.Max(1, k.Heroes[i].Hp) + max * b.HealAfterFightPercent / 100 + k.Heroes[i].Power(PassiveKind.HealAfterFight));
+                int back = b.SelfBleedFastRounds <= 0 || k.Round <= b.SelfBleedFastRounds ? k.Heroes[i].SelfBled * b.SelfBleedReturnPercent / 100 : 0;
+                int before = Math.Max(1, k.Heroes[i].Hp) + max * b.HealAfterFightPercent / 100 + k.Heroes[i].Power(PassiveKind.HealAfterFight);
+                Party[i].Hp = Math.Min(max, before + back);
+                rep.SelfBled.Add(k.Heroes[i].SelfBled); rep.BledBack.Add(Math.Max(0, Party[i].Hp - Math.Min(max, before)));
                 Party[i].Gold += rep.Gold;
                 RelicsAfterCombat(i);
                 foreach (CardInst lost in k.Heroes[i].Cut) Party[i].Deck.Remove(lost);
