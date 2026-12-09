@@ -41,6 +41,8 @@ namespace Deck.UI
         private const float CrownPop = 0.7f;
         /// <summary>Pour le test : la Nuit est tombée sur l'écran de la carte (papier assombri).</summary>
         public bool DebugGridNight;
+        /// <summary>Pour le test : force le pas où la Nuit tombe (-1 : celui des règles), pour photographier la carte de nuit.</summary>
+        public int DebugGridNightAt = -1;
         /// <summary>Pour le test : nombre de fois où la couronne est tombée sur un nouveau Chef.</summary>
         public int DebugGridCrowns;
         private int _gridCoupPick = -1;   // le sabotage choisi par le possédé, en attente de sa case (-1 : aucun)
@@ -214,7 +216,7 @@ namespace Deck.UI
             DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0;
             PaperBack(_phase);
             // La Nuit : quand elle est tombée, tout le papier s'assombrit ; les trois derniers pas avant elle, le compte passe au rouge.
-            int nightLeft = g.night - g.steps;
+            int nightLeft = (DebugGridNightAt >= 0 ? DebugGridNightAt : g.night) - g.steps;
             bool nightOn = nightLeft <= 0;
             DebugGridNight = nightOn;
             if (nightOn)
