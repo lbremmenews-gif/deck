@@ -371,7 +371,9 @@ namespace Deck.UI
                     TextMeshProUGUI t = Txt(_finalRt, notes, 16, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
                     t.textWrappingMode = TextWrappingModes.Normal;
                     float th = t.GetPreferredValues(notes, 460f, 0f).y;
-                    RectTransform box = PaperPanel(_finalRt, 300, 170f + (th + 60f) * 0.5f, 540, th + 60f);
+                    // sous le ruban des annonces (y 150 à 245) quand la boîte est courte : le ruban « Pour toujours… » la coupait
+                    float top = th + 60f <= 160f ? 252f : 170f;
+                    RectTransform box = PaperPanel(_finalRt, 300, top + (th + 60f) * 0.5f, 540, th + 60f);
                     box.name = "Bonus de Melchisédech";
                     t.transform.SetParent(box, false);
                     Local(t.rectTransform, 0, 0, 460, th + 4f);

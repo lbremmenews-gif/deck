@@ -256,7 +256,7 @@ namespace Deck.Net
                 if (_autoRole != null) NetTable.BotPace = 0.12f;
                 else _table.ScreenBusy = () => _screen == Screen.Game && _ui != null ? _ui.CombatBusy : 0f;
                 _table.Changed += () => { _viewVersion++; _dirty = true; };
-                _table.Notice += t => { _message = t; _messageIsError = true; _dirty = true; if (_screen == Screen.Game) _ui.SetStatus(t, true); Debug.Log("[AUTOTEST] message : " + t + (t.StartsWith("Action refusée") ? " (dernière intention : " + _lastIntentText + ")" : "")); };
+                _table.Notice += t => { _message = t; _messageIsError = true; _dirty = true; if (_screen == Screen.Game) _ui.SetStatus(t, true); Debug.Log("[AUTOTEST] message : " + t + (t.StartsWith("Action refusée") ? " (dernière intention : " + _lastIntentText + " ; état : " + _hbState + ")" : "")); };
                 _dirty = true;
             }
             if (_table != null && _table.GameStarted && _table.MyView != null && _screen != Screen.Game) SetScreen(Screen.Game, "", false);
@@ -485,6 +485,7 @@ namespace Deck.Net
             CheckSecrets(v);
             NetShotStep(v);
             GridWatch(v);
+            Heartbeat(v);
             if (v.over)
             {
                 Debug.Log("[AUTOTEST] FIN : " + v.winner + " · siège " + v.playerId + " (" + v.className + ")" + (_autoWasPossessed ? " · j'ai été possédé" : " · loyal toute la partie") + " · lignes privées reçues " + _autoPrivate + " · " + (v.hasFlow && v.flow != null ? v.flow.over.title : "") +
@@ -508,6 +509,23 @@ namespace Deck.Net
         }
 
 
+
+        // ------------------------------------------------------------------ essais en ligne : toutes les 30 s, où en est la partie et qui elle attend
+        private float _hbNext;
+        private string _hbState = "";
+        private void Heartbeat(PlayerView v)
+        {
+            if (v == null || !v.hasFlow || v.flow == null) return;
+            bool due = Time.time >= _hbNext;
+            if (!due && Time.frameCount % 10 != 0) return;
+            if (due) _hbNext = Time.time + 30f;
+            var f = v.flow;
+            string grid = f.grid != null && f.grid.on ? " · étage " + (f.grid.floor + 1) + " pas " + f.grid.steps + (f.grid.placeId.Length > 0 ? " lieu " + f.grid.placeId : "") : "";
+            string wait = string.Join(", ", f.seats.Where(s => !s.ready).Select(s => "siège " + s.player));
+            string fight = f.combat != null && v.phase == "Combat" ? " · tour pas fini : " + string.Join(", ", f.combat.heroes.Where(h => !h.ended).Select(h => "siège " + h.player)) : "";
+            _hbState = v.phase + " / " + (Deck.Rules.Flow.FlowPhase)f.phase + grid + " · pas prêts : " + (wait.Length == 0 ? "personne" : wait) + fight;
+            if (due) Debug.Log("[AUTOTEST] pouls (" + (NetworkManager.Singleton.IsServer ? "hôte" : "invité") + ", siège " + v.playerId + ") : " + v.phase + " / " + (Deck.Rules.Flow.FlowPhase)f.phase + grid + " · pas prêts : " + (wait.Length == 0 ? "personne" : wait) + fight + " · intentions envoyées " + _autoSent + " · dernière : " + _lastIntentText);
+        }
         // ------------------------------------------------------------------ la grande carte en ligne : ce que voit chaque fenêtre
         private int _gwFloor = -1, _gwStepBall = -1, _gwDrawnFloor = -1;
         private string _gwStrokes = "";
