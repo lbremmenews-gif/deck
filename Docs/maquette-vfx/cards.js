@@ -76,6 +76,16 @@
     }
     blob(ctx, r, cx, cy, rad, rad, color, 4);
   }
+  // L'éclipse (demande de Loïc, 9 décembre : « au lieu du soleil j'aimerais qu'il y ait une éclipse ») : le soleil du Rat révélé.
+  // Un disque noir devant le soleil : il n'en reste qu'un mince anneau de feu et ses rayons.
+  function eclipse(ctx, r, cx, cy, rad) {
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2, l = i % 2 ? rad * 1.9 : rad * 1.5;
+      shape(ctx, r, [[cx + Math.cos(a - 0.12) * rad, cy + Math.sin(a - 0.12) * rad], [cx + Math.cos(a) * l, cy + Math.sin(a) * l], [cx + Math.cos(a + 0.12) * rad, cy + Math.sin(a + 0.12) * rad]], YELLOW, 2.5);
+    }
+    blob(ctx, r, cx, cy, rad * 1.14, rad * 1.14, YELLOW, 3.5);
+    blob(ctx, r, cx, cy, rad * 0.88, rad * 0.88, '#17131c', 0);
+  }
 
   function eye(ctx, r, cx, cy, rad, iris, pup) {
     // forme démoniaque : l'œil luit, jaune, fendu d'une pupille verticale
@@ -179,13 +189,23 @@
   function rat(ctx, P) {
     P = P || Z; const sd = 11 + 977 * (P.f % 3);
     const r = rnd(sd); frame(ctx, r, '0', 'LE RAT', '#f1e7cf'); heroGround(ctx, r, YELLOW);
-    grp(ctx, 396, 168, P.act * P.t * 1.6, 0, 0, 1, 1, () => sun(ctx, r, 396, 168, 26 + 5 * P.act, YELLOW));
+    grp(ctx, 396, 168, P.act * P.t * 1.6, 0, 0, 1, 1, () => DEMON ? eclipse(ctx, r, 396, 168, 26 + 5 * P.act) : sun(ctx, r, 396, 168, 26 + 5 * P.act, YELLOW));
     grp(ctx, 250, 622, -0.07 * P.an + 0.10 * P.st, -12 * P.an + 16 * P.st, 0, 1, 1, () => {
       // queue qui fouette
       const tw = 30 * P.st - 12 * P.an;
       const tail = [[226, 520], [196, 552], [120, 590], [84 - tw, 540 - tw * 0.6], [106 - tw * 1.4, 486 + tw * 0.4], [146 - tw, 514 - tw * 0.3]];   // elle part de sous le manteau (Loïc : « la queue n'est pas collée »)
+      if (DEMON) {
+        // la queue de diable (demande de Loïc, 9 décembre : « pas mal si la queue du rat devient une queue de diable ») :
+        // plus épaisse, elle se dresse et finit en pointe de flèche. Une seule queue : celle-ci remplace l'autre.
+        const dt = [[226, 520], [196, 552], [124, 588], [80 - tw, 548 - tw * 0.6], [92 - tw * 1.3, 492 + tw * 0.4]];
+        wobblyPath(ctx, dt, rnd(sd + 3), 3, false); ctx.lineWidth = 15; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK; ctx.stroke();
+        wobblyPath(ctx, dt, rnd(sd + 3), 3, false); ctx.lineWidth = 8; ctx.strokeStyle = DEVIL_TAIL; ctx.stroke();
+        const a = dt[3], b = dt[4], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / d, uy = (b[1] - a[1]) / d;
+        shape(ctx, rnd(sd + 5), [[b[0] + ux * 40, b[1] + uy * 40], [b[0] - uy * 22 - ux * 6, b[1] + ux * 22 - uy * 6], [b[0] + ux * 5, b[1] + uy * 5], [b[0] + uy * 22 - ux * 6, b[1] - ux * 22 - uy * 6]], DEVIL_TAIL, 4.5);
+      } else {
       wobblyPath(ctx, tail, r, 3, false); ctx.lineWidth = 9; ctx.strokeStyle = INK; ctx.stroke();
       wobblyPath(ctx, tail, rnd(sd), 3, false); ctx.lineWidth = 4; ctx.strokeStyle = FLESH; ctx.stroke();
+      }
       // jambes
       shape(ctx, r, [[214, 520], [204, 604], [176, 610], [176, 622], [236, 622], [246, 524]], LC(2, RED), 5);
       shape(ctx, r, [[268, 524], [276, 606], [252, 612], [252, 624], [312, 624], [304, 520]], LC(3, BLUE), 5);
@@ -468,6 +488,7 @@
   }
   let CUR = Z;
   let FEZ = 0;   // 1 : le héros dessiné porte le Fez à la place de son chapeau
+  const DEVIL_TAIL = '#6f6878';   // la queue de diable du Rat révélé : le gris de son corps (un rouge se perdait dans le ciel rouge)
   let DEMON = 0;   // 1 : le héros est dessiné sous sa forme démoniaque (la Révélation du possédé) : ciel rouge, corps sombre, cornes, yeux fendus
   let FORGE = 0;   // 0 à 4 : la taille de l'épée du Crapaud (planches flip_crapaud_forge1 à 4)
   const tass = (P, k) => (k || 1) * (7 * Math.sin((P.t || 0) * Math.PI * 2) + 16 * P.st - 10 * P.an);
