@@ -332,14 +332,14 @@ class Combat {
   gobbleLimit(h, f) { return !f || f.def.unstoppable ? 0 : Math.floor(f.maxHp * B.gobblePercent / 100); }
   gobble(h, f) {
     if (!f || f.hp <= 0 || this.over) return false;
-    if (f.def.unstoppable) { if (!B.gobbleBite || h.bitRound === this.round || h.hp <= 0) return false; h.bitRound = this.round; this.addCard(h, 'proie', 1, 'hand'); this.emit('Buffed', { actor: h.id, target: f.id, card: 'proie', vfx: 'bouchee', text: f.name + ' est trop gros pour être avalé : ' + h.name + ' lui arrache une bouchée (une Proie).' }); return true; }
+    if (f.def.unstoppable) { if (!B.gobbleBite || h.bitRound === this.round || h.hp <= 0) return false; h.bitRound = this.round; this.addCard(h, 'bouchee', 1, 'hand'); this.emit('Buffed', { actor: h.id, target: f.id, card: 'bouchee', vfx: 'bouchee', text: f.name + ' est trop gros pour être avalé : ' + h.name + ' lui arrache une Bouchée.' }); return true; }
     if (f.hp > this.gobbleLimit(h, f)) return false;
     this.emit('Damaged', { actor: h.id, target: f.id, amount: f.hp, vfx: 'gobe', text: h.name + ' avale ' + f.name + ' tout rond.' });
     f.armor = 0; f.hp = 0; this.onFoeDeath(f);
-    if (h.hp > 0) { this.addCard(h, 'proie', 1, 'hand'); this.emit('Buffed', { actor: h.id, target: h.id, card: 'proie', vfx: 'proie', text: 'Une Proie arrive dans la main de ' + h.name + '.' }); }
+    if (h.hp > 0) { this.addCard(h, 'bouchee', 1, 'hand'); this.emit('Buffed', { actor: h.id, target: h.id, card: 'bouchee', vfx: 'bouchee', text: 'Une Bouchée arrive dans la main de ' + h.name + '.' }); }
     return true;
   }
-  swallow(h) { h.swallowed++; h.belly = Math.min(B.bellyMax, h.belly + 1); if (h.load) h.load.belly = h.belly; this.emit('Buffed', { actor: h.id, target: h.id, amount: h.belly, vfx: 'ventre', text: h.name + ' avale une Proie : Ventre ' + h.belly + '.' }); const aoe = this.power(h, 'SwallowAoe'); if (aoe) for (const sf of this.aliveF()) this.hitFoe(h, sf, aoe, false, 'digestion'); const dr = this.power(h, 'SwallowDraw'); if (dr && !this.over) this.drawCards(h, dr); }
+  swallow(h) { h.swallowed++; h.belly = Math.min(B.bellyMax, h.belly + 1); if (h.load) h.load.belly = h.belly; this.emit('Buffed', { actor: h.id, target: h.id, amount: h.belly, vfx: 'ventre', text: h.name + ' avale une Bouchée : Ventre ' + h.belly + '.' }); const aoe = this.power(h, 'SwallowAoe'); if (aoe) for (const sf of this.aliveF()) this.hitFoe(h, sf, aoe, false, 'digestion'); const dr = this.power(h, 'SwallowDraw'); if (dr && !this.over) this.drawCards(h, dr); }
   familiarAbsorb(f, t, dealt) { const q = t.familiar; if (!q || dealt <= 0) return dealt; const took = Math.min(q.hp, dealt); q.hp -= took; this.emit('Familiar', { actor: f.id, target: t.id, amount: took, card: q.def.id, vfx: 'familier_encaisse', text: q.def.name + ' prend le coup à la place de ' + t.name + ' : ' + took + (q.hp > 0 ? ' (' + q.hp + ' PV restants).' : '.') }); if (q.hp <= 0) { t.familiar = null; this.emit('Familiar', { actor: f.id, target: t.id, card: q.def.id, vfx: 'familier_tombe', text: q.def.name + ' tombe.' }); } return dealt - took; }
   // ----- reliques (ArcanaRelics.cs) -----
   relicsPrepare(h) { for (const r of h.relics) for (const e of r.fx) { if (e.kind === 'Passive') h.powers[e.passive] = (h.powers[e.passive] || 0) + e.n; else if (e.kind === 'StartDraw' || e.kind === 'TurnDraw') h.drawNext += e.n; else if (e.kind === 'StartEnergy') h.energyNext += e.n; else if (e.kind === 'Voices' && h.possessed) h.voices += e.n; } }
@@ -445,7 +445,7 @@ class Combat {
   }
   statusesOfHero(h) {
     const l = [], put = (id, name, n, bad, text) => l.push({ id, name, n, bad, text }), pl = n => n > 1 ? 's' : '', who = id => this.heroes[id] ? this.heroes[id].name : '';
-    if (h.belly > 0) put('ventre', 'Ventre', h.belly, false, 'Proies avalées depuis le début de la partie (' + B.bellyMax + ' au plus). Crochet et Le Boa frappent plus fort avec lui.');
+    if (h.belly > 0) put('ventre', 'Ventre', h.belly, false, 'Bouchées avalées depuis le début de la partie (' + B.bellyMax + ' au plus). Crochet et Le Boa frappent plus fort avec lui.');
     if (h.jailed > 0) put('enferme', 'Enfermé', h.jailed, true, 'Il ne joue aucune carte et ne reçoit aucun coup, encore ' + h.jailed + ' tour' + pl(h.jailed) + ' si personne ne le libère.');
     if (h.sealed) put('scelle', 'Derrière la Porte', 0, true, 'Ce tour, ses alliés ne peuvent rien jouer sur lui.');
     if (h.isolated) put('isole', 'Isolé', 0, true, 'Au prochain tour, il sera séparé de ses alliés.');
@@ -596,7 +596,7 @@ const Bot = {
         case 'Gobble': { let bit = false; for (const gf of (fx.sel === 'AllEnemies' ? k.aliveF() : tf ? [tf] : [])) { let pre = 0; for (const e of d.fx) { if (e === fx) break; if (e.op === 'Damage') pre += (k.value(c, e) + h.force + h.tempForce) * Math.max(1, e.hits); } const lim = k.gobbleLimit(h, gf), after = gf.hp - Math.max(0, pre - gf.armor); if (gf.def.unstoppable) { if (B.gobbleBite && h.bitRound !== k.round && !bit) { s += 8; bit = true; } } else if (after > 0 && after <= lim) s += 9 + after * .6; } break; }
         case 'Swallow': s += 2 + k.power(h, 'SwallowAoe') * k.aliveF().length * .9 + k.power(h, 'SwallowDraw') * 2.4; break;
         case 'Knife': if (tf) s += tf.knifeBy === h.id ? -6 : fx.n * (2 + Math.min(4, h.hand.length)) * (tf.hp >= 30 ? 1 : .5) + (k.round <= 2 ? 3 : 0); break;
-        case 'Feed': if (!h.familiar) s += fx.card ? Bot.summonValue(k, h, fx.card) : d.id === 'proie' ? 0 : -6; else s += n * .55 + fx.per * (k.round <= 3 ? 4.5 : 2.5) * (h.familiar.def.all ? 2 : 1); break;
+        case 'Feed': if (!h.familiar) s += fx.card ? Bot.summonValue(k, h, fx.card) : d.id === 'bouchee' ? 0 : -6; else s += n * .55 + fx.per * (k.round <= 3 ? 4.5 : 2.5) * (h.familiar.def.all ? 2 : 1); break;
         case 'Devour': s += !h.familiar ? -8 : Math.min(h.familiar.hp, k.healRoom(h)) * 1.1 - 7 - k.biteOf(h.familiar); break;
         case 'Recall': s += h.hand.some(q => q.def.id === 'epee') ? -6 : h.forge > 0 ? 5 + h.forge * .4 : 1; break;
         case 'EchoNext': { const left = h.energy - k.costOf(h, c), nx = h.hand.filter(q => q !== c && !q.def.unplayable && q.def.kind !== 'Pouvoir' && k.costOf(h, q) <= left).sort((a, b) => b.def.cost - a.def.cost)[0]; s += !nx || h.echo > 0 ? -8 : 5 + nx.def.cost * 5; break; }

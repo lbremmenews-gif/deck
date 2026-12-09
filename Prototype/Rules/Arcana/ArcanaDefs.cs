@@ -37,7 +37,7 @@ namespace Deck.Rules.Arcana
         /// Lift : la cible perd son prochain coup (un gardien : Affaibli Amount tours). Probe : montre à toute la table la main du héros visé.
         /// Signal : pose sur la cible Amount de chacune des quatre Marques.
         Pierce, Lift, Probe, Signal,
-        /// La Gueule du Serpent : Gober un ange (s'il meurt avant le prochain tour, une Proie arrive dans la main du Serpent) ; avaler une Proie.
+        /// La Gueule du Serpent : Gober un ange (s'il meurt avant le prochain tour, une Bouchée arrive dans la main du Serpent) ; avaler une Bouchée.
         /// Le Couteau Planté du Rat : Amount dégâts à cet ange pour chaque autre carte que le Rat joue.
         Gobble, Swallow, Knife
     }
@@ -48,7 +48,7 @@ namespace Deck.Rules.Arcana
         None, Armor, MarkOnTarget, AttacksPlayed, ExhaustPile, OthersHitTarget, GageOnTarget, Kept, Counted,
         DoubleIfMarked,
         Forge, CreatedThisTurn, MissingHp, AlliesEnded, SuitsOnTarget, Dime,
-        /// Le Ventre du héros (Proies avalées depuis le début de la partie) × Per / Div.
+        /// Le Ventre du héros (Bouchées avalées depuis le début de la partie) × Per / Div.
         Belly
     }
 
@@ -72,7 +72,7 @@ namespace Deck.Rules.Arcana
         ExhaustFeeds, TurnSummon, FamiliarTwice,
         /// Cartes pont (ArcanaBridges.cs) : l'ange qui te frappe reçoit des Entailles ; un ange qui te blesse te fait forger ; tes Babioles posent des Gages.
         HitGash, HurtForge, BabioleGage,
-        /// La Gueule du Serpent (ArcanaGueule.cs) : chaque Proie avalée frappe tous les anges ; chaque Proie avalée fait piocher.
+        /// La Gueule du Serpent (ArcanaGueule.cs) : chaque Bouchée avalée frappe tous les anges ; chaque Bouchée avalée fait piocher.
         SwallowAoe, SwallowDraw
     }
 
@@ -324,7 +324,7 @@ namespace Deck.Rules.Arcana
         /// Les gardiens et Melchisédech sont trop gros : ils ne s'avalent pas.
         public int GobblePercent = 33;
         public int GobbleBellyPer = 0;
-        /// Gober un gardien ou Melchisédech : une bouchée (une Proie) par tour au plus.
+        /// Gober un gardien ou Melchisédech : une Bouchée par tour au plus.
         public bool GobbleBite = true;
         /// Le Ventre ne grossit pas au-delà.
         public int BellyMax = 12;
