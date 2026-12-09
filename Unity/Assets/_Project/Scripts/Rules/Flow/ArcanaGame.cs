@@ -1298,15 +1298,17 @@ namespace Deck.Rules.Flow
             // le feutre sur la grande carte : à tout moment, même pendant un vote de la carte (demande de Loïc du 9 décembre)
             if (GridOn && it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
             if (GridOn && it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
-            if (GridPhase) return GridIntent(it);
+            // Ce qui se fait à tout moment passe AVANT les phases de la carte : sur la grande carte, l'hôte refusait l'épingle, la note,
+            // la piste glissée sous une porte, la fiche montrée et la fiole tendue, alors que l'écran les proposait (9 décembre).
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
             if (it.Kind == IntentKind.Note) return Note(it.player, it.a);
             if (it.Kind == IntentKind.Plant) return Plant(it.player, it.a, it.pts);
             if (it.Kind == IntentKind.Share) return Share(it.player, it.a, it.b);
-            if (it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
-            if (it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             if (it.Kind == IntentKind.PassFiole) return PassFiole(it.player, it.a, it.b);
             if (it.Kind == IntentKind.DropFiole) return Phase != FlowPhase.Combat && Run.DropFiole(it.player, it.a);
+            if (GridPhase) return GridIntent(it);
+            if (it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
+            if (it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             switch (Phase)
             {
                 case FlowPhase.Map: return it.Kind == IntentKind.VotePath && VotePath(it.player, it.a);

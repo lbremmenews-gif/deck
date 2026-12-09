@@ -120,6 +120,40 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Sur_la_carte_on_peut_epingler_noter_et_montrer_une_fiche()
+        {
+            // 9 décembre : pendant les phases de la carte, l'hôte refusait l'épingle, la note, la fiche montrée et la piste glissée
+            // (elles passaient après le tri des phases de la carte). L'écran les proposait, le clic ne faisait rien.
+            ArcanaGame g = NewGame(53);
+            Assert.Equal(FlowPhase.Election, g.Phase);
+            Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.Pin, 1)), "épingler un soupçon pendant l'élection");
+            Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.Note, 2)), "cocher une note pendant l'élection");
+            Assert.Equal(FlowPhase.Election, g.Phase);
+
+            bool shown = false;
+            for (ulong seed = 53; seed < 60 && !shown; seed++)
+            {
+                g = NewGame(seed);
+                Func<ArcanaGame, bool> onMapWithFiche = x =>
+                {
+                    if (x.Phase != FlowPhase.GrandMap && x.Phase != FlowPhase.Election && x.Phase != FlowPhase.Lantern) return false;
+                    for (int p = 0; p < 4; p++) { FlowView v = x.ViewFor(p); if (v.fiches.Count > 0 && v.seats.First(s => s.player == p).shares > 0) return true; }
+                    return false;
+                };
+                Play(g, seed, onMapWithFiche);
+                if (g.Phase == FlowPhase.Over) continue;
+                int who = Enumerable.Range(0, 4).First(p => g.ViewFor(p).fiches.Count > 0 && g.ViewFor(p).seats.First(s => s.player == p).shares > 0);
+                int to = (who + 1) % 4, before = g.ViewFor(to).fiches.Count;
+                FlowPhase phase = g.Phase;
+                Assert.True(g.Apply(FlowIntent.Of(who, IntentKind.Share, g.ViewFor(who).fiches[0].index, to)), "montrer une fiche pendant " + phase);
+                Assert.Equal(before + 1, g.ViewFor(to).fiches.Count);
+                Assert.Equal(phase, g.Phase);
+                shown = true;
+            }
+            Assert.True(shown, "aucune partie n'a mis une fiche dans un carnet pendant une phase de la carte");
+        }
+
+        [Fact]
         public void La_Dime_vient_des_elections_pas_des_combats()
         {
             ArcanaGame g = NewGame(31);
