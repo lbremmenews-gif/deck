@@ -33,6 +33,10 @@ namespace Deck.UI
         private static float Ease(float x) { x = Mathf.Clamp01(x); return 1f - Mathf.Pow(1f - x, 3f); }
 
         private float _timeShift;
+        private bool _stampRewardSeen;
+        private float _stampRewardAt;
+        /// <summary>Pour le test : nombre de fois où la file des tampons a été jetée à la fin d'un combat.</summary>
+        public int DebugStampQueueDrops;
         private float Now => Juice.Now + _timeShift; // figée pendant les arrêts sur image
 
         private GreyboxArt _art;
@@ -394,7 +398,13 @@ namespace Deck.UI
             _v = view;
             // Les tampons du combat (et de son dernier coup, qui arrive avec l'écran des paquets) : jamais sur la carte, un vote ou le Bagage.
             int stampPhase = view != null && view.hasFlow && view.flow != null ? view.flow.phase : (int)Deck.Rules.Flow.FlowPhase.Combat;
-            Juice.StampsOn = stampPhase == (int)Deck.Rules.Flow.FlowPhase.Combat || stampPhase == (int)Deck.Rules.Flow.FlowPhase.Reward || stampPhase == (int)Deck.Rules.Flow.FlowPhase.Over;
+            // Sur l'écran de Victoire : seul le tampon du dernier coup passe (0,8 s après la fin du combat) ; ceux qui attendaient en file sont
+            // jetés, sinon ils sortaient un par seconde sur l'en-tête de la feuille.
+            bool stampReward = stampPhase == (int)Deck.Rules.Flow.FlowPhase.Reward;
+            if (stampReward && !_stampRewardSeen) { _stampRewardSeen = true; _stampRewardAt = Time.realtimeSinceStartup; Juice.DropQueuedStamps(); DebugStampQueueDrops++; }
+            if (!stampReward) _stampRewardSeen = false;
+            Juice.StampsOn = stampPhase == (int)Deck.Rules.Flow.FlowPhase.Combat || stampPhase == (int)Deck.Rules.Flow.FlowPhase.Over
+                || (stampReward && Time.realtimeSinceStartup - _stampRewardAt < 0.8f);
             _log = log ?? Array.Empty<EventLine>();
             _seats = seats ?? new GreyboxUI.SeatBarInfo();
             if (seatChanged) { CancelAim(); ClosePopup(); }

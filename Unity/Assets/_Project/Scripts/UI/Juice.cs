@@ -237,8 +237,18 @@ namespace Deck.UI
             for (int i = _layer.childCount - 1; i >= 0; i--)
             {
                 Transform c = _layer.GetChild(i);
-                if (c.name.StartsWith("Tampon ")) Kill(c.gameObject);
+                if (c.name.StartsWith("Tampon ") || c.name.StartsWith("Mot ")) Kill(c.gameObject);   // les mots posés sur un ange (GROS COUP, COUP DE GRÂCE) aussi
             }
+        }
+
+        /// <summary>
+        /// Le combat vient de finir : les tampons encore en file d'attente ne claqueront plus (un tour à gros enchaînements en laissait
+        /// plusieurs, qui sortaient un par seconde par-dessus la feuille de Victoire). Celui qui est déjà à l'écran finit de s'effacer.
+        /// </summary>
+        public static void DropQueuedStamps()
+        {
+            _stampGen++;
+            _stampFreeAt = 0f;
         }
         private static readonly float[] StampSlam = { 1.6f, 0.94f, 1.05f, 1f };
         /// <summary>Pour le test : le dernier tampon posé, son centre (y de scène) et la taille de ses lettres.</summary>

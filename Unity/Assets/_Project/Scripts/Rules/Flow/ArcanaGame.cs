@@ -1256,7 +1256,7 @@ namespace Deck.Rules.Flow
             }
             else if (r.WasPossessed)
             {
-                lines.Add(Run.Party[r.Accused].Name + " portait Melchisédech. Il est délivré. La table souffle et se soigne.");
+                lines.Add(Run.Party[r.Accused].Name + " portait Melchisédech. Il en sort. La table souffle et se soigne.");
                 lines.Add("Mais Melchisédech ne part pas. Il est entré dans une autre âme.");
                 Narrate("tribunal_juste");
                 Say("delivrance", "Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.", 1, before, "delivrance");
@@ -1705,7 +1705,7 @@ namespace Deck.Rules.Flow
                     winner = table ? "restes" : "melchisedech",
                     title = table ? "IL RESTE TOUJOURS UN RESTE" : "PRÊTRE POUR TOUJOURS",
                     text = table
-                        ? "Melchisédech tombe. " + who + " est délivré. Le Paradis se referme comme un livre."
+                        ? (Run.Possessed >= 0 ? "Melchisédech tombe et lâche " + who + ". " : "Melchisédech tombe. ") + "Le Paradis se referme comme un livre."   // pas d'accord sur le nom : ce peut être un pseudo
                         : "Les Restes sont tombés. " + who + " portait Melchisédech. Il s'assoit. Le pain est servi.",
                     possessedPlayer = Run.Possessed, chaptersCleared = ChapterOrder, exorcisms = Run.Exorcisms, wrongVerdicts = Run.WrongVerdicts,
                     awards = Awards()
