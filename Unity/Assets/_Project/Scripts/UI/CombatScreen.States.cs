@@ -59,6 +59,7 @@ namespace Deck.UI
                 case "pioche": return "picto_main";
                 case "protege": case "armure_gardee": return "picto_bouclier";
                 case "brulure_coups": return "etat_brulure";
+                case "forge": return "picto_epee";
                 default: return "picto_inconnu";
             }
         }
@@ -189,6 +190,7 @@ namespace Deck.UI
             var now = new Dictionary<string, int>();
             if (list != null) foreach (F.StatusV s in list) now[s.id] = s.amount;
             HashSet<string> grown = null;
+            _stateWordRank = 0;
             if (_stateAnimate && list != null && _stateSeen.TryGetValue(uw.id, out Dictionary<string, int> before))
             {
                 int rank = 0;
@@ -201,10 +203,25 @@ namespace Deck.UI
                     int diff = had ? s.amount - old : s.amount;
                     if (rank < 3) StateWord(uw, (diff > 0 ? "+" + diff + " " : "") + StateLabel(s), s.bad, StatePicto(s.id), rank++); // trois mots au plus par carte : les autres états sautent seulement dans leur pastille
                 }
+                _stateWordRank = rank;
             }
             _stateSeen[uw.id] = now;
+            // l'épée du Crapaud vient de grandir (ForgeOnCard, juste avant) : son mot se range au-dessus des mots d'état de ce tour
+            if (_swordWords.TryGetValue(uw.id, out string sword))
+            {
+                _swordWords.Remove(uw.id);
+                DebugSwordWords++; DebugLastSwordWord = sword; DebugSwordWordRank = Mathf.Min(_stateWordRank, 3);
+                StateWord(uw, sword, false, "picto_epee", Mathf.Min(_stateWordRank, 3));
+            }
             return grown;
         }
+        /// <summary>Le mot « L'ÉPÉE GRANDIT » en attente, par héros : il sort après les mots d'état, une ligne plus haut qu'eux.</summary>
+        private readonly Dictionary<int, string> _swordWords = new Dictionary<int, string>();
+        /// <summary>Pour le test : mots d'épée écrits, le dernier, et sa ligne (0 : en bas de la carte).</summary>
+        public int DebugSwordWords;
+        public string DebugLastSwordWord = "";
+        public int DebugSwordWordRank;
+        private int _stateWordRank;
 
         /// <summary>Le mot de l'état, sur un papier au bas de la carte, juste au-dessus de sa pastille : il claque, tient une seconde, s'efface.</summary>
         private void StateWord(UnitW target, string word, bool bad, string picto, int rank)
@@ -306,12 +323,18 @@ namespace Deck.UI
                 if (!h.alive)
                 {
                     // à terre : le crâne posé par UpdateUnit reste seul, à sa place d'origine sous la barre
-                    _stateSeen.Remove(h.id);
+                    _stateSeen.Remove(h.id); _swordWords.Remove(h.id);
                     Local(uw.status, 0, barY + 34f, uw.w, 30f);
                     Juice.ChainSlot(h.id, uw.center.x, uw.center.y + top, floor);
                     continue;
                 }
                 List<F.StatusV> list = Stress(h.statuses, StressHero);
+                if (DebugForgeForce >= 0 && DebugStateStress <= 0 && (h.classId ?? "").ToLowerInvariant() == "crapaud")
+                {
+                    // pour le test : la Forge forcée s'écrit aussi dans la pastille, comme la vraie
+                    list = list != null ? list.Where(x => x.id != "forge").ToList() : new List<F.StatusV>();
+                    if (DebugForgeForce > 0) list.Add(new F.StatusV { id = "forge", name = "Forge", amount = DebugForgeForce, bad = false, text = "L'Épée fait " + DebugForgeForce + " dégâts de plus, jusqu'à la fin du combat." });
+                }
                 int n = list != null ? list.Count : 0;
                 // une rangée avec les noms ; si le compteur du tour n'a plus 50 px dessous, les noms sautent (ils restent dans la bulle)
                 float maxH = PillH + PillNameH;

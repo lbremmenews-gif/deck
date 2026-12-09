@@ -48,6 +48,9 @@ namespace Deck.Rules.Flow
         public int N = 9, Mandate = 3, TribunalAt = 8, Night = 16, DoorMin = 5, DoorMax = 7;
         public int Gardiens = 3, Hotels = 3, Coffres = 6, Sacres = 3, Cloches = 2, Pieges = 5, Christs = 1;
         public int CombatPercent = 58, EventPercent = 27, ElitePercent = 15;
+        /// Ce que la table voit de loin dès le départ. Tout à faux depuis le 9 décembre (question de Loïc : « pourquoi le gardien et le
+        /// christ sont visibles par les gentils ? ») : la table ne voit que les cases voisines, seul le possédé voit tout.
+        public bool SeeGardiens = false, SeeHotels = false, SeeChrist = false;
         /// « Le Bras droit » n'est sur la carte qu'une partie sur BrasOneIn (0 : jamais ; 1 : toujours). La Repousse se pose entre RepousseMin et RepousseMax pas.
         public int BrasOneIn = 5, RepousseMin = 3, RepousseMax = 6;
         /// Une Lanterne brouillée ment de FogShift pas ; la Porte déplacée glisse de DoorShift cases.
@@ -117,14 +120,14 @@ namespace Deck.Rules.Flow
             {
                 MapCase g = Pick(free(c => Dist(c, c0) >= 3 && Dist(c, c0) <= 5 && Dist(c, Door) >= 2 && gard.All(o => Dist(c, o) >= 4 && o.Region != c.Region)));
                 if (g == null) break;
-                g.Kind = CaseKind.Gardien; g.Seen = true; g.Encounter = g.Region == 6 ? "ch4_main" : "ch" + g.Region + "_boss"; gard.Add(g);
+                g.Kind = CaseKind.Gardien; g.Seen = K.SeeGardiens; g.Encounter = g.Region == 6 ? "ch4_main" : "ch" + g.Region + "_boss"; gard.Add(g);
             }
             var hot = new List<MapCase>();
             for (int k = 0; k < K.Hotels; k++)
             {
                 MapCase h = Pick(free(c => Dist(c, c0) >= 2 && Dist(c, c0) <= 5 && hot.All(o => Dist(c, o) >= 4)));
                 if (h == null) break;
-                h.Kind = CaseKind.Hotel; h.Seen = true; hot.Add(h);
+                h.Kind = CaseKind.Hotel; h.Seen = K.SeeHotels; hot.Add(h);
             }
             Action<CaseKind, int, int, int> put = (kind, count, dmin, dmax) =>
             {
@@ -133,7 +136,7 @@ namespace Deck.Rules.Flow
             put(CaseKind.Coffre, K.Coffres, 2, 99); put(CaseKind.Sacre, K.Sacres, 2, 99); put(CaseKind.Cloche, K.Cloches, 3, 99);
             put(CaseKind.Piege, K.Pieges, 2, 99); put(CaseKind.Christ, K.Christs, 2, 4);
             if (K.BrasOneIn > 0 && _rng.Next(K.BrasOneIn) == 0) put(CaseKind.Bras, 1, 2, 4);
-            foreach (MapCase c in Cases) { if (c.Kind == CaseKind.Christ) c.Seen = true; if (c.Kind == CaseKind.Piege) c.Mask = _rng.Next(2) == 0 ? CaseKind.Nuee : CaseKind.Event; }
+            foreach (MapCase c in Cases) { if (c.Kind == CaseKind.Christ) c.Seen = K.SeeChrist; if (c.Kind == CaseKind.Piege) c.Mask = _rng.Next(2) == 0 ? CaseKind.Nuee : CaseKind.Event; }
             List<MapCase> rest = free(c => true);
             for (int i = rest.Count - 1; i > 0; i--) { int j = _rng.Next(i + 1); MapCase t = rest[i]; rest[i] = rest[j]; rest[j] = t; }
             int nC = rest.Count * K.CombatPercent / 100, nE = rest.Count * K.EventPercent / 100;

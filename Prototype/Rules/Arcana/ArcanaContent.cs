@@ -80,7 +80,7 @@ namespace Deck.Rules.Arcana
         {
             ArcanaCard b = Card(c, Rat, Rarity.Jeton, "babioles", "babiole", "Babiole", 0, A, Aim.Enemy, "{0} dégâts. Mue.", Dmg(5));
             b.Exhaust = true;
-            ArcanaCard ep = Card(c, Crapaud, Rarity.Jeton, "forge", "epee", "L'Épée", 2, A, Aim.Enemy, "Veille. {0} dégâts, plus tout ce que tu as forgé pendant ce combat.", DmgS(8, Scale.Forge, 1));
+            ArcanaCard ep = Card(c, Crapaud, Rarity.Jeton, "forge", "epee", "L'Épée", 2, A, Aim.Enemy, "Veille. {0} dégâts, ta Forge de ce combat comprise.", DmgS(8, Scale.Forge, 1));
             ep.Retain = true;
             c.Add(new ArcanaCard { Id = "stigmate", ClassId = "", Rarity = Rarity.Jeton, Name = "Stigmate", Kind = CardKind.Malediction, Unplayable = true, EndTurnHpLoss = 2,
                 Text = "Injouable. Si elle est dans ta main à la fin du tour : perds 2 PV." });

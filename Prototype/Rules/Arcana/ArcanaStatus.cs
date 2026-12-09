@@ -57,6 +57,8 @@ namespace Deck.Rules.Arcana
             if (h.DrawNext < 0) Put(l, "pioche", "Main courte", -h.DrawNext, true, "Au prochain tour : " + -h.DrawNext + " carte" + (h.DrawNext < -1 ? "s" : "") + " de moins.");
             int force = h.Force + h.TempForce;
             if (force > 0) Put(l, "force", "Force", force, false, "Chacune de ses attaques fait +" + force + " dégât" + (force > 1 ? "s" : "") + (h.TempForce > 0 ? " (dont " + h.TempForce + " pour ce tour seulement)." : "."));
+            // La Forge du Crapaud, en chiffre sous sa carte (question de Loïc du 9 décembre : « que le joueur sache »)
+            if (h.Forge > 0) Put(l, "forge", "Forge", h.Forge, false, "L'Épée fait " + h.Forge + " dégât" + (h.Forge > 1 ? "s" : "") + " de plus, jusqu'à la fin du combat. Le chiffre écrit sur la carte « L'Épée » le compte déjà.");
             int thorns = h.Thorns + h.TempThorns;
             if (thorns > 0) Put(l, "epines", "Piquants", thorns, false, "Qui le frappe subit " + thorns + " dégât" + (thorns > 1 ? "s" : "") + (h.TempThorns > 0 && h.Thorns == 0 ? ", ce tour." : "."));
             if (h.Taunt) Put(l, "provocation", "Provocation", 0, false, "Ce tour, il encaisse les coups des anges à la place de l'allié qu'il protège.");

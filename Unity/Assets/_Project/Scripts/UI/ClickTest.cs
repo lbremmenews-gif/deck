@@ -866,6 +866,7 @@ namespace Deck.UI
             yield return Shot("../lisibilite/unity_forge_0.png");
             int[] steps = Deck.UI.CombatScreen.ForgeSteps;
             int grown = Screen.DebugForgeGrowths;
+            int swordWords0 = Screen.DebugSwordWords;
             for (int t = 1; t <= steps.Length; t++)
             {
                 Screen.DebugForgeForce = steps[t - 1];
@@ -875,6 +876,8 @@ namespace Deck.UI
                 bool swordInHand = View(crap).hand.Any(c => c.cardId != null && c.cardId.StartsWith("epee") && !c.cardId.Contains("nenuphar"));
                 if (swordInHand) Check(Screen.DebugSwordArt == "epee_forge" + t, "la carte « L'Épée » de la main prend l'image de la taille " + t + " (image : « " + Screen.DebugSwordArt + " »)");
                 else Debug.Log("[CLIC] lot F : pas de « L'Épée » dans la main, l'image de la carte n'est pas vérifiée");
+                Check(Screen.DebugStateLine.Contains("FORGE " + steps[t - 1]), "le chiffre de la Forge est écrit en pastille sous le Crapaud (« FORGE " + steps[t - 1] + " » ; états à l'écran : « " + Screen.DebugStateLine + " »)");
+                Check(Screen.DebugSwordWords == swordWords0 + t, "le mot de l'épée s'écrit sur la carte quand elle grandit (« " + Screen.DebugLastSwordWord + " », ligne " + Screen.DebugSwordWordRank + ", " + (Screen.DebugSwordWords - swordWords0) + " mot(s))");
                 if (t == 1) yield return Shot("../lisibilite/unity_forge_grandit.png"); // le mot « L'ÉPÉE GRANDIT » est encore à l'écran
                 yield return new WaitForSecondsRealtime(1.8f);
                 Settle();
@@ -1069,6 +1072,17 @@ namespace Deck.UI
             Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
             Check(ok && Screen.DebugGridCases == 81, "lot V : la partie arrive à l'élection du Chef sur la grande carte (" + Screen.DebugGridCases + " cases dessinées, " + Screen.DebugGridSeen + " vues, écran « " + Screen.DebugGridTitle + " »)");
             if (!ok) { Deck.Authority.ArcanaAuthority.GrandMapMode = false; Deck.Rules.Flow.ArcanaGame.BotsSabotage = true; _c.fullGame = full; yield break; }
+            {
+                // la table ne voit que les cases voisines : ni Gardien, ni Hôtel, ni Christ de loin (question de Loïc du 9 décembre)
+                var far = new Deck.Rules.Flow.GrandMapRules();
+                int gentil = _c.Authority.Players.FirstOrDefault(p => !View(p).flow.possessed);
+                var gg = View(gentil).flow.grid;
+                int seenFar = gg.cases.Count(c => (c.kind == 7 || c.kind == 8 || c.kind == 13) && Mathf.Abs(c.x - gg.x) + Mathf.Abs(c.y - gg.y) > 1);
+                if (!far.SeeGardiens && !far.SeeHotels && !far.SeeChrist)
+                    Check(seenFar == 0, "un joueur qui n'est pas le possédé ne voit de loin ni Gardien, ni Hôtel, ni Christ (" + seenFar + " vus de loin au départ)");
+                else Debug.Log("[CLIC] lot V : le réglage laisse voir de loin " + seenFar + " Gardien(s), Hôtel(s) ou Christ");
+                if (!View(me).flow.possessed) Check(!Screen.DebugGridDarkNote, "pas de mot « cases sombres » pour un joueur qui n'est pas le possédé");
+            }
             yield return Shot("../grande-carte/unity_election.png");
             int cand = _c.Authority.Players.First(p => p != me && p != View(me).flow.grid.outgoing);
             yield return Click(Screen.DebugTargetStage("grid:elect" + cand));
@@ -1190,6 +1204,7 @@ namespace Deck.UI
                 Settle(); yield return new WaitForSecondsRealtime(2.5f); Settle(); yield return new WaitForSecondsRealtime(0.5f);
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 Check(Screen.DebugGridCoups == 3 && Screen.DebugGridSeen == 81, "le possédé voit toute la carte et ses trois sabotages (" + Screen.DebugGridSeen + " cases vues, " + Screen.DebugGridCoups + " sabotages)");
+                Check(Screen.DebugGridDarkNote, "le possédé lit « cases sombres : toi seul les vois » au-dessus du plateau");
                 yield return Shot("../grande-carte/unity_possede.png");
                 // l'onglet sombre du possédé, sur la grande carte : ses sabotages, et la Dîme gardée pour le dernier combat
                 yield return Click(new Vector2(1806f, 104f));

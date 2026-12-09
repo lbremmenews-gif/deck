@@ -28,6 +28,8 @@ namespace Deck.UI
 
         private const float GridX0 = 56f, GridY0 = 176f, GridCell = 88f; // 88 : la légende des régions tient au-dessus de la ligne du lecteur
         private const float GridRx = 950f, GridRw = 930f;
+        /// <summary>Pour le test : le mot « cases sombres : toi seul les vois » est posé (vue du possédé seulement).</summary>
+        public bool DebugGridDarkNote;
         private readonly HashSet<string> _gridChecked = new HashSet<string>();
         private string _gridKey = "";
         private int _gridElectPick = -2;
@@ -149,7 +151,7 @@ namespace Deck.UI
                 case 14: return "Melchisédech la garde. Y entrer lance le combat final.";
                 case 15: return "La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.";
                 case 16: return "Une source tiède : le bras donné y repousse.";
-                default: return "On ne voit que les cases voisines de la table. Les Gardiens et les Carole Hotels se voient de loin.";
+                default: return "On ne voit que les cases voisines de la table. " + GridFarSight();
             }
         }
 
@@ -233,6 +235,17 @@ namespace Deck.UI
             string region = g.cases.Where(c => c.x == g.x && c.y == g.y).Select(c => GridRegionNames[Mathf.Clamp(c.region, 0, 6)]).FirstOrDefault() ?? "";
             TextMeshProUGUI where = Txt(_phase, Caps(region), 19, CountGrey, true, TextAlignmentOptions.MidlineRight, 4);
             PlaceTL(where.rectTransform, GridX0 + 420f, 90f, GridCell * 9f - 420f, 32f);
+            if (f.possessed)
+            {
+                // le possédé voit toute la carte : un mot dit ce que veulent dire les cases sombres (Loïc s'y est trompé sur une capture)
+                TextMeshProUGUI dark = Txt(_phase, "cases sombres : toi seul les vois", 14, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+                dark.fontStyle = FontStyles.Italic;
+                dark.enableAutoSizing = true; dark.fontSizeMin = 11; dark.fontSizeMax = 14;
+                dark.textWrappingMode = TextWrappingModes.NoWrap;
+                PlaceTL(dark.rectTransform, GridX0 + 266f, 96f, 250f, 26f);
+                DebugGridDarkNote = true;
+            }
+            else DebugGridDarkNote = false;
             string status = "Pas " + g.steps + "  ·  " + (nightOn ? "la Nuit est tombée" : nightLeft <= 3 ? "la Nuit tombe dans " + nightLeft + " pas" : "la Nuit tombe au pas " + g.night)
                 + (g.tribunalDone ? "" : "  ·  tribunal au pas " + g.tribunalAt);
             TextMeshProUGUI st = Txt(_phase, status, 20, nightLeft <= 3 ? UiKit.Red : UiKit.Ink, nightLeft <= 3, TextAlignmentOptions.MidlineLeft);
@@ -766,6 +779,18 @@ namespace Deck.UI
                     if (myDir >= 0 && myDir != d) arrow.color = new Color(1f, 1f, 1f, 0.55f);
                 }
             }
+        }
+
+        /// <summary>Ce que la table voit de loin, d'après le réglage des règles (GrandMapRules.SeeGardiens, SeeHotels, SeeChrist).</summary>
+        private static string GridFarSight()
+        {
+            var k = new F.GrandMapRules();
+            var far = new List<string>();
+            if (k.SeeGardiens) far.Add("les Gardiens");
+            if (k.SeeHotels) far.Add("les Carole Hotels");
+            if (k.SeeChrist) far.Add("le Christ cosmique");
+            if (far.Count == 0) return "Tout le reste se découvre en marchant.";
+            return "Se voient de loin : " + string.Join(", ", far) + ".";
         }
 
         /// <summary>Sous le plateau : les six régions et leur couleur.</summary>

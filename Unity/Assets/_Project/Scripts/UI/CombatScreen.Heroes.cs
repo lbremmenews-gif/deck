@@ -90,7 +90,8 @@ namespace Deck.UI
                 DebugForgeGrowths++;
                 uw.squashStart = Now; uw.squashX = -0.08f; uw.squashY = 0.1f; uw.squashLife = 0.3f;
                 Sfx.Play("marteau", 0.7f, 0.85f + got * 0.07f);
-                StateWord(uw, got >= ForgeSteps.Length ? "L'ÉPÉE FLAMBOIE" : "L'ÉPÉE GRANDIT", false, "picto_epee", 1);
+                // le mot sort avec les mots d'état (StateChanges), juste au-dessus de « +3 FORGE » : les deux ne se recouvrent jamais
+                _swordWords[uw.id] = got >= ForgeSteps.Length ? "L'ÉPÉE FLAMBOIE" : "L'ÉPÉE GRANDIT";
             }
         }
 
@@ -265,21 +266,14 @@ namespace Deck.UI
                     ForgeOnCard(uw, h);
                     if (h.id == f.combat.myHero) ForgeInHand(ForgeTier(DebugForgeForce >= 0 ? DebugForgeForce : h.forge));
                 }
-                if (cls == "crapaud" && h.forge > 0)
-                {
-                    Image sw = Img(deco, "picto_epee", "Forge");
-                    Local(sw.rectTransform, -uw.w * 0.5f + 18f, top + 20f, 30f, 30f);
-                    TextMeshProUGUI n = Txt(sw.transform, "+" + h.forge, 16, UiKit.Ink, true);
-                    Local(n.rectTransform, 20f, 10f, 34f, 20f);
-                    n.outlineWidth = 0.25f; n.outlineColor = UiKit.Cream;
-                    TipOnWord(sw.rectTransform, "forge");
-                }
+                // Le chiffre de la Forge n'est plus un petit « +12 » dans le coin de la carte : c'est une pastille « FORGE 12 » sous le
+                // Crapaud, avec les autres états (Rules/Arcana/ArcanaStatus.cs), et le mot « +3 FORGE » s'écrit à chaque coup de forge.
 
                 // Couvert par un allié (Provocation) : un petit bouclier, avec le nom de celui qui encaisse.
                 if (h.guardedBy >= 0)
                 {
                     Image sh = Img(deco, "picto_bouclier", "Couvert");
-                    Local(sh.rectTransform, -uw.w * 0.5f + 16f, top + (cls == "crapaud" && h.forge > 0 ? 54f : 20f), 28f, 28f);
+                    Local(sh.rectTransform, -uw.w * 0.5f + 16f, top + 20f, 28f, 28f);
                     F.HeroV by = f.combat.heroes.FirstOrDefault(x => x.id == h.guardedBy);
                     TipOnText(sh.rectTransform, "Couvert", (by != null ? by.name : "Un allié") + " encaisse les coups à sa place ce tour.");
                 }
