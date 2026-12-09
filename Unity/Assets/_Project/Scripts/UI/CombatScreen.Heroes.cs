@@ -164,8 +164,10 @@ namespace Deck.UI
             foreach (F.HeroV h in f.combat.heroes)
             {
                 if (!_unitsById.TryGetValue(h.id, out UnitW uw) || uw.root == null) continue;
+                // les atours sont posés sur le corps de la carte : ils la suivent quand elle avance, et tombent avec elle (HeroFall)
                 DestroyChildren(uw.root, "Atours");
-                RectTransform deco = UiKit.Rect("Atours", uw.root);
+                DestroyChildren(uw.body, "Atours");
+                RectTransform deco = UiKit.Rect("Atours", uw.body);
                 deco.anchorMin = deco.anchorMax = new Vector2(0.5f, 0.5f);
                 deco.sizeDelta = new Vector2(uw.w, uw.h);
                 float top = -uw.h * 0.5f;

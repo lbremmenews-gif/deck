@@ -268,8 +268,21 @@ namespace Deck.UI
                 {
                     _forcing = true;
                     foreach (string n in new[] { "feu", "epee" }) if (!_hitsShot.Contains(n)) { Screen.DebugPlayHit(n, n == "feu" ? 9 : 16); yield return new WaitForSecondsRealtime(1.3f); }
-                    if (!_deathsShot.Contains("plumes")) { Screen.DebugPlayDeath("plumes"); yield return new WaitForSecondsRealtime(1.6f); }
+                    if (!_deathsShot.Contains("cendre")) { Screen.DebugPlayDeath("cendre"); yield return new WaitForSecondsRealtime(2.3f); }
                     _forcing = false;
+                    // La chute d'un héros (demande de Loïc du 9 décembre) : ma carte et celle d'un allié se couchent, des croix sur les yeux, puis se relèvent.
+                    float fallAt = Screen.DebugPlayFall(true, 2.6f);
+                    Screen.DebugPlayFall(false, 2.6f);
+                    if (fallAt >= 0f)
+                    {
+                        yield return new WaitForSecondsRealtime(0.3f);
+                        yield return Shot("../coups/unity_heros_tombe_1.png"); // en train de basculer
+                        while (Screen.DebugNow < fallAt + 1.1f) yield return null;
+                        Check(Screen.DebugFallenNow >= 1 && Screen.DebugFallCrosses >= 1, "un héros à terre : sa carte est couchée, des croix sur les yeux (" + Screen.DebugFallenNow + " couchés, " + Screen.DebugFallCrosses + " croix)");
+                        yield return Shot("../coups/unity_heros_tombe.png");
+                        while (Screen.DebugNow < fallAt + 3.4f) yield return null;
+                        Check(Screen.DebugFallenNow == 0 && Screen.DebugFallCrosses == 0, "relevé, le héros se redresse et les croix s'en vont");
+                    }
                 }
                 // 2 quinquies. Un clic pendant les coups des anges les accélère.
                 bool fastSeen = false;
@@ -2192,7 +2205,13 @@ namespace Deck.UI
                     string d = Screen.DebugLastDeath;
                     float at = lastDeath;
                     while (Screen.DebugNow < at + 0.55f) yield return null;
-                    if (!_deathsShot.Contains(d) && View(Seat).phase == "Combat" && !View(Seat).over) { _deathsShot.Add(d); yield return Shot("../coups/unity_mort_" + d + ".png"); }
+                    if (!_deathsShot.Contains(d) && View(Seat).phase == "Combat" && !View(Seat).over)
+                    {
+                        _deathsShot.Add(d);
+                        yield return Shot("../coups/unity_mort_" + d + ".png");
+                        // le tas de cendre, une fois la carte brûlée (il reste posé 0,7 s)
+                        if (d == "cendre") { while (Screen.DebugNow < at + 1.5f) yield return null; if (View(Seat).phase == "Combat" && !View(Seat).over) yield return Shot("../coups/unity_mort_cendre_tas.png"); }
+                    }
                 }
             }
         }

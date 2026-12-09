@@ -6,8 +6,9 @@ using UnityEngine.UI;
 namespace Deck.UI
 {
     /// <summary>
-    /// La fin des anges : quand un ange tombe, sa carte finit d'une de trois façons dessinées à l'encre (Resources/Deaths/mort_&lt;nom&gt;,
-    /// 4 × 4 images de 640 × 800, 12 images/s) : plumes, déchirure ou encre (foes[i].death). La planche démarre 2 images après l'impact
+    /// La fin des anges : quand un ange tombe, sa carte finit d'une façon dessinée à l'encre (Resources/Deaths/mort_&lt;nom&gt;,
+    /// 4 × 4 images de 640 × 800, 12 images/s) : en tas de cendre (demande de Loïc du 9 décembre, la fin de tous les anges),
+    /// ou plumes, déchirure, encre (foes[i].death). Le tas de cendre reste posé un instant avant de s'effacer. La planche démarre 2 images après l'impact
     /// du dernier coup ; la carte disparaît à l'image 1 avec sa barre de vie, sa bulle et ses icônes ; les autres anges ne se resserrent
     /// qu'une fois la planche finie. Repères : Docs/maquette-vfx/README.md, « La fin des anges ».
     /// </summary>
@@ -15,6 +16,10 @@ namespace Deck.UI
     {
         private const float DeathFps = 12f, DeathDelay = 2f / 12f;
         private const int DeathFrames = 16, DeathCols = 4, DeathRows = 4;
+        /// <summary>Le tas de cendre reste posé ce temps-là après la dernière image, puis s'efface (les autres fins s'arrêtent net).</summary>
+        private const float AshLinger = 0.7f, AshFade = 0.3f;
+        /// <summary>Durée d'une fin, attente du tas comprise.</summary>
+        public static float DeathLife(string death) => DeathFrames / DeathFps + (death == "cendre" ? AshLinger : 0f);
         private static readonly Dictionary<string, Texture2D> DeathSheets = new Dictionary<string, Texture2D>();
         private readonly Dictionary<int, float> _deathHit = new Dictionary<int, float>();
         private readonly List<int> _foeOrder = new List<int>();
@@ -54,7 +59,7 @@ namespace Deck.UI
             UnitW u = last;
             var gs = u.root.GetComponentsInChildren<Graphic>();
             At(Now + 0.05f + 1f / DeathFps, () => { foreach (Graphic g in gs) if (g != null) g.canvasRenderer.SetAlpha(0f); });
-            At(Now + 0.05f + DeathFrames / DeathFps, () => { foreach (Graphic g in gs) if (g != null) g.canvasRenderer.SetAlpha(1f); });
+            At(Now + 0.05f + DeathLife(name), () => { foreach (Graphic g in gs) if (g != null) g.canvasRenderer.SetAlpha(1f); });
             return Now + 0.05f;
         }
 
@@ -78,7 +83,7 @@ namespace Deck.UI
             var alive = new Dictionary<int, UnitView>();
             foreach (UnitView u in v.monsters) alive[u.id] = u;
             var dying = new Dictionary<int, UnitW>();
-            foreach (UnitW d in _dying) if (d.monster && d.root != null && DeathSheet(d.death) != null && (d.dyingPending ? Now - d.dyingStart < 4f : Now - d.dyingStart < DeathFrames / DeathFps)) dying[d.id] = d; // une chute jamais lancée (lot non rejoué) ne garde pas sa place plus de 4 s
+            foreach (UnitW d in _dying) if (d.monster && d.root != null && DeathSheet(d.death) != null && (d.dyingPending ? Now - d.dyingStart < 4f : Now - d.dyingStart < DeathLife(d.death))) dying[d.id] = d; // une chute jamais lancée (lot non rejoué) ne garde pas sa place plus de 4 s
             foreach (UnitW d in _unitsById.Values) if (d.monster && !alive.ContainsKey(d.id) && DeathSheet(d.death) != null) dying[d.id] = d;
             var list = new List<object>();
             var order = new List<int>();
@@ -112,7 +117,7 @@ namespace Deck.UI
                 Texture2D sheet = DeathSheet(uw.death);
                 if (sheet == null) continue;
                 SpawnDeath(uw, sheet);
-                float end = uw.dyingStart + DeathFrames / DeathFps;
+                float end = uw.dyingStart + DeathLife(uw.death);
                 _relayoutAt = Mathf.Max(_relayoutAt, end + 0.02f);
                 At(end + 0.02f, Relayout);
             }
@@ -134,13 +139,16 @@ namespace Deck.UI
             ri.uvRect = new Rect(0, 0, 0, 0);
             float k = uw.w / 250f;
             UnitW u = uw;
-            var fx = new Fx { rt = rt, t0 = uw.dyingStart, life = DeathFrames / DeathFps + 0.02f };
+            float life = DeathLife(uw.death);
+            bool lingers = life > DeathFrames / DeathFps + 0.01f;
+            var fx = new Fx { rt = rt, t0 = uw.dyingStart, life = life + 0.02f };
             fx.tick = (f, t) =>
             {
                 if (t < 0f) { ri.enabled = false; return; }
                 ri.enabled = true;
                 int fr = Mathf.Clamp(Mathf.FloorToInt(t * DeathFps), 0, DeathFrames - 1);
                 ri.uvRect = new Rect(fr % DeathCols / (float)DeathCols, 1f - (fr / DeathCols + 1) / (float)DeathRows, 1f / DeathCols, 1f / DeathRows);
+                if (lingers) ri.color = new Color(1f, 1f, 1f, Mathf.Clamp01((life - t) / AshFade)); // le tas s'efface sur la fin de son attente
                 Place(rt, u.center.x, u.center.y - 70f * k, 640f * k, 800f * k);
             };
             Place(rt, uw.center.x, uw.center.y - 70f * k, 640f * k, 800f * k);
@@ -155,7 +163,7 @@ namespace Deck.UI
             if (DeathSheet(uw.death) == null) return -1;
             if (uw.dyingPending) { if (now - uw.dyingStart > 4f) return 1; TickUnit(uw, now, st, dt); return 0; } // jamais lancée (lot non rejoué) : on la retire
             float t = now - uw.dyingStart;
-            if (t >= DeathFrames / DeathFps) return 1;
+            if (t >= DeathLife(uw.death)) return 1;
             if (t < 1f / DeathFps) { TickUnit(uw, now, st, dt); return 0; }
             // Image 1 : la carte, sa barre, sa bulle et ses icônes disparaissent ; la planche continue seule.
             foreach (Graphic g in uw.root.GetComponentsInChildren<Graphic>()) g.canvasRenderer.SetAlpha(0f);

@@ -640,6 +640,10 @@ namespace Deck.UI
             public float deferredTarget = -1f;
             public string vfxClass;
             public bool mine, dead;
+            // la chute du héros (CombatScreen.HeroFall.cs) : couché ou non, heure de la chute et du redressement, croix sur les yeux
+            public bool fallen, fallForced;
+            public float fallStart = -100f, riseStart = -100f;
+            public RectTransform crosses;
             public string death = "";
             public bool dyingPending;
         }
@@ -858,6 +862,7 @@ namespace Deck.UI
         private void UpdateUnit(UnitW uw, UnitView u, bool animate)
         {
             Place(uw.root, uw.center.x, uw.center.y, uw.w, uw.h);
+            bool first = uw.lastHp < 0; // carte tout juste posée : rien à animer
             if (uw.hero) uw.nameT.text = Caps(u.name) + (uw.mine ? "  (TOI)" : "");
             else uw.nameT.text = Caps(u.name);
             uw.maxHp = Mathf.Max(1, u.maxHp);
@@ -869,7 +874,9 @@ namespace Deck.UI
             uw.lastHp = u.hp;
             uw.hpT.text = u.hp + " / " + u.maxHp;
             uw.dead = !u.alive;
-            if (uw.card != null) uw.card.color = u.alive ? Color.white : new Color(0.55f, 0.52f, 0.5f, 0.75f);
+            // un héros à terre : sa carte se couche, des croix sur les yeux (HeroFall) ; plus de carte grisée restée debout
+            if (uw.hero) SyncHeroFall(uw, u, animate && !first);
+            else if (uw.card != null) uw.card.color = u.alive ? Color.white : new Color(0.55f, 0.52f, 0.5f, 0.75f);
             if (uw.blockRt != null)
             {
                 uw.blockRt.gameObject.SetActive(u.block > 0);
@@ -1838,7 +1845,11 @@ namespace Deck.UI
                     case "GrandArcane":
                         feelAt = AssaultFx(l, Mathf.Max(hit, now));
                         break;
-                    case "Downed": case "ressenti": case "MarksConsumed":
+                    case "Downed":
+                        HeroFallAt(l.targetId, hit); // la carte du héros bascule à l'heure du coup
+                        feelAt = hit;
+                        break;
+                    case "ressenti": case "MarksConsumed":
                         feelAt = hit;
                         break;
                 }
@@ -2156,6 +2167,7 @@ namespace Deck.UI
             if (sk >= 0f && sk < 0.2f) shake = Mathf.Sin(Step(sk) * 12f * 2.6f * 2.1f) * 5f * (1f - sk / 0.2f); // 0,2 s, sans grossir
             uw.body.localEulerAngles = new Vector3(0, 0, boil + shake * 0.25f);
             uw.body.anchoredPosition = new Vector2(uw.actOff.x + shake, -uw.actOff.y); // seul le corps de la carte bouge : barre et nombres restent en place
+            TickHeroFall(uw, now);
             // Barre de vie : elle rattrape la valeur par à-coups.
             // Elle tombe vite ; la traînée ocre reste un quart de seconde puis fond.
             if (uw.target < uw.shown - 0.001f && uw.trailShown <= uw.shown + 0.001f) uw.trailWait = now + 0.25f;
