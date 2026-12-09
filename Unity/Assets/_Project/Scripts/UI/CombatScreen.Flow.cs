@@ -102,6 +102,7 @@ namespace Deck.UI
             }
             DrawFez(v, f, newLines, animate);
             DrawAbduction(f, newLines, v.playerId);
+            DrawGridStep(v, f);
             RefreshStrokes();
             if (!IAmBoss) _bossHidden = false;
             DrawNotice(v, f);

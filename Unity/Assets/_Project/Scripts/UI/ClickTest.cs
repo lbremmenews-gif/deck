@@ -1107,6 +1107,24 @@ namespace Deck.UI
                 Settle(); yield return new WaitForSecondsRealtime(0.6f); Settle(); yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot("../grande-carte/unity_direction_votee.png");
             }
+            // 3 bis. le pas : la carte passe devant, le cadre « ICI » glisse, les cases découvertes se retournent
+            if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.grid.trail.Count >= 2, 3000))
+            {
+                Settle(); yield return new WaitForSecondsRealtime(0.4f);
+                float s0 = Time.realtimeSinceStartup;
+                while (Screen.DebugGridStepOpen && Time.realtimeSinceStartup - s0 < 3f) yield return null;
+                int stepsShown = Screen.DebugGridSteps;
+                bool replay = Screen.DebugGridStepReplay();
+                yield return new WaitForSecondsRealtime(0.38f);
+                yield return Shot("../grande-carte/unity_pas_1.png", false);   // le cadre à mi-chemin
+                yield return new WaitForSecondsRealtime(0.55f);
+                yield return Shot("../grande-carte/unity_pas_2.png", false);   // arrivé, les cases retournées, la ligne du bas
+                Check(replay && Screen.DebugGridSteps == stepsShown + 1 && Screen.DebugGridStepLine.Length > 0, "le pas se montre : « " + Screen.DebugGridStepLine + " », " + Screen.DebugGridStepFlips + " cases retournées");
+                s0 = Time.realtimeSinceStartup;
+                while (Screen.DebugGridStepOpen && Time.realtimeSinceStartup - s0 < 3f) yield return null;
+                Check(!Screen.DebugGridStepOpen, "la scène du pas se referme toute seule");
+            }
+            else Check(false, "lot V : la table fait un premier pas");
             // 4. un lieu à lire, un lieu à vote (si la partie en croise un dans les pas qui suivent)
             if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Info, 6000))
             {
@@ -1870,8 +1888,11 @@ namespace Deck.UI
             }
         }
 
-        private IEnumerator Shot(string name)
+        private IEnumerator Shot(string name, bool waitStep = true)
         {
+            // la scène du pas (la carte qui passe devant une seconde et demie) : on attend qu'elle soit partie, sauf pour la photographier
+            float w0 = Time.realtimeSinceStartup;
+            while (waitStep && Screen.DebugGridStepOpen && Time.realtimeSinceStartup - w0 < 3f) yield return null;
             yield return new WaitForEndOfFrame();
             Camera cam = _c.uiCamera;
             var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };

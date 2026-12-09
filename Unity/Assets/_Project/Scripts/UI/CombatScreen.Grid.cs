@@ -583,7 +583,7 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ le plateau
 
-        private void GridBoard(Transform parent, PlayerView v, F.FlowView f, float x0, float y0, float cell, bool vote)
+        private void GridBoard(Transform parent, PlayerView v, F.FlowView f, float x0, float y0, float cell, bool vote, bool noHere = false)
         {
             F.GridV g = f.grid;
             int me = v.playerId;
@@ -663,7 +663,7 @@ namespace Deck.UI
                     DebugGridLit++;
                 }
                 if (door) GridFrame(top, s, UiKit.Red, 4f);
-                if (here)
+                if (here && !noHere)   // noHere : la scène du pas dessine elle-même ce cadre, qui glisse d'une case à l'autre
                 {
                     GridFrame(top, s + 6f, UiKit.Red, 6f);
                     Image tag = GridBox(top, UiKit.Red, "Ici");
