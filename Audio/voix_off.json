@@ -7,7 +7,7 @@
   "voice_id": "1ad38ba4-9cc4-4f2f-9fde-b0fefdf67ae5"
  },
  "fichier": "Unity/Assets/_Project/Resources/Audio/VoixOff/{id}.ogg",
- "total_repliques": 394,
+ "total_repliques": 410,
  "declencheurs": [
   {
    "id": "partie_debut",
@@ -3926,6 +3926,135 @@
      "id": "soupcon_4",
      "texte": "Épinglé. Notez qu'on n'épingle que ce qui ne bouge plus. Ou ce qu'on veut empêcher de bouger.",
      "diction": "Épinglé. Notez qu'on n'épingle que ce qui ne bouge plus. Ou ce qu'on veut empêcher de bouger.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "lieu_peage",
+   "priorite": 2,
+   "chance": 80,
+   "quand": "Grande carte : des anges barrent une case et proposent de laisser passer contre de l'or ou un fardeau (Le Péage, combat évitable). Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "lieu_peage_1",
+     "texte": "Un péage. Au Paradis, même le passage se monnaie. Sortez la bourse, ou les poings.",
+     "diction": "Un péage. Au Paradis, même le passage se monnaie. Sortez la bourse, ou les poings.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "lieu_peage_2",
+     "texte": "Ils ne sont pas pressés. Ils veulent des pièces, ou quelqu'un pour porter leurs ordures.",
+     "diction": "Ils ne sont pas pressés. Ils veulent des pièces, ou quelqu'un pour porter leurs ordures.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "lieu_peage_3",
+     "texte": "Trois façons de passer : payer, porter, cogner. La troisième est la seule gratuite.",
+     "diction": "Trois façons de passer : payer, porter, cogner. La troisième est la seule gratuite.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "peage_paye",
+   "priorite": 2,
+   "chance": 70,
+   "quand": "Le Péage : toute la table a payé, le combat est évité. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "peage_paye_1",
+     "texte": "Payé. Ils recomptent quand même. On ne sait jamais, avec vous.",
+     "diction": "Payé. Ils recomptent quand même. On ne sait jamais, avec vous.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "peage_paye_2",
+     "texte": "Vingt-cinq pièces par tête. La paix n'a jamais été aussi bon marché.",
+     "diction": "Vingt-cinq pièces par tête. La paix n'a jamais été aussi bon marché.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "peage_fardeau",
+   "priorite": 2,
+   "chance": 70,
+   "quand": "Le Péage : un joueur a accepté de porter deux cartes mortes, le combat est évité. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "peage_fardeau_1",
+     "texte": "Quelqu'un s'est dévoué. Notez bien qui. Ça ressemble à de la bonté. Ça peut être autre chose.",
+     "diction": "Quelqu'un s'est dévoué. Notez bien qui. Ça ressemble à de la bonté. Ça peut être autre chose.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "peage_fardeau_2",
+     "texte": "Deux cartes mortes dans un jeu. Vu d'ici, on dirait presque un cadeau.",
+     "diction": "Deux cartes mortes dans un jeu. Vu d'ici, on dirait presque un cadeau.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "revelation",
+   "priorite": 4,
+   "chance": 100,
+   "quand": "La Révélation : en plein combat, le possédé se révèle et passe du côté des anges sous sa forme démoniaque. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "revelation_1",
+     "texte": "Ah. Enfin. Je commençais à trouver le temps long.",
+     "diction": "Ah. Enfin. Je commençais à trouver le temps long.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "revelation_2",
+     "texte": "Regardez bien cette bête. Vous l'avez nourrie, soignée, suivie. Elle mangeait à l'autre table.",
+     "diction": "Regardez bien cette bête. Vous l'avez nourrie, soignée, suivie. Elle mangeait à l'autre table.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "revelation_3",
+     "texte": "Le masque tombe. Dessous, il y a des cornes. Il y en a toujours.",
+     "diction": "Le masque tombe. Dessous, il y a des cornes. Il y en a toujours.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
+   "id": "revelation_vaincue",
+   "priorite": 4,
+   "chance": 100,
+   "quand": "La Révélation : la table a vaincu le possédé révélé. Il est délivré, mais Melchisédech entre en secret dans l'un des joueurs. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "revelation_vaincue_1",
+     "texte": "Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisédech n'est pas parti. Il a changé de chaise.",
+     "diction": "Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisédech n'est pas parti. Il a changé de chaise.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "revelation_vaincue_2",
+     "texte": "Une bête de sauvée, une autre de prise. Je ne dirai pas laquelle. Ce serait moins drôle.",
+     "diction": "Une bête de sauvée, une autre de prise. Je ne dirai pas laquelle. Ce serait moins drôle.",
      "malaise": false,
      "table_de_quatre": false
     }

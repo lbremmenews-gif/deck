@@ -87,6 +87,7 @@ namespace Deck.UI
             F.FlowView f = v != null && v.hasFlow ? v.flow : null;
             DrawMemory(v, newLines);
             SyncSecretTab(f);
+            SyncReveal(v, f, newLines);
             if (_finalRt != null) { DestroyNow(_finalRt.gameObject); _finalRt = null; }
             if (f == null) { UpdateFezTop(v); ClearNotice(); return; }
             if (!(v.phase == "Combat" && !v.over)) { ForgetStates(); ForgeRelease(); }
@@ -381,7 +382,9 @@ namespace Deck.UI
                         1700, 822, 270, 54, 15, _bossHidden ? UiKit.Ink : UiKit.Cream, () => { _bossHidden = !_bossHidden; RenderFlow(_v, null, false); });
                     hb.name = "Face cachée";
                 }
-                TextMeshProUGUI cap = Txt(_finalRt, c.announcing ? "Tu tiens Melchisédech. Pose tes cartes sur les Restes, puis « J'ai parlé »." : "Les Restes jouent. Ils voient ce que tu as annoncé.",
+                // la Révélation : c'est sa propre forme démoniaque qu'il tient, pas Melchisédech
+                string holds = InRevelation(f) ? "Tu t'es révélé." : "Tu tiens Melchisédech.";
+                TextMeshProUGUI cap = Txt(_finalRt, c.announcing ? holds + " Pose tes cartes sur les Restes, puis « J'ai parlé »." : "Les Restes jouent. Ils voient ce que tu as annoncé.",
                     20, UiKit.Ink, false);
                 Place(cap.rectTransform, 1300, 112, 1000, 30);
                 cap.fontStyle = FontStyles.Italic;
@@ -389,7 +392,9 @@ namespace Deck.UI
             else if (c.announcing)
             {
                 RectTransform box = PaperPanel(_finalRt, 960, 190, 620, 70);
-                TextMeshProUGUI t = Txt(box, "MELCHISÉDECH CHOISIT…", 28, UiKit.Red, true, TextAlignmentOptions.Center, 8);
+                string who = InRevelation(f) && f.grid.revealer >= 0 ? Caps(SeatName(f.grid.revealer)) : "MELCHISÉDECH";
+                TextMeshProUGUI t = Txt(box, who + " CHOISIT…", 28, UiKit.Red, true, TextAlignmentOptions.Center, 8);
+                t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 28; // un nom de joueur long tient dans le panneau
                 UiKit.Stretch(t.rectTransform);
             }
         }

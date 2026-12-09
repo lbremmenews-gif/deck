@@ -2,7 +2,8 @@
 // Les vraies illustrations viendront plus tard ; ici on veut juste une base encre + aplats façon tarot.
 (function () {
   const W = 512, H = 800;
-  const INK = '#15131a', CREAM = '#efe4c8', RED = '#c2412b', GREEN = '#4f7d55';
+  const INK = '#15131a', CREAM = '#efe4c8', HOT = '#c2412b';
+  let RED = '#c2412b', GREEN = '#4f7d55';   // « let » : la forme démoniaque d'un héros (DEMON) les assombrit le temps du dessin
   let BLUE = '#2b4f8f', YELLOW = '#e0ac35', FLESH = '#eac39a';
 
   function rnd(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
@@ -48,6 +49,7 @@
   }
 
   function frame(ctx, r, numeral, name, sky) {
+    if (DEMON) { sky = HOT; numeral = 'XV'; }
     ctx.fillStyle = CREAM; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = sky; ctx.fillRect(40, 96, W - 80, H - 208);
     shape(ctx, r, [[18, 18], [W - 18, 18], [W - 18, H - 18], [18, H - 18]], null, 9);
@@ -61,6 +63,7 @@
 
   // « heroGround » : le sol jaune des cartes de héros. (Il s'appelait « ground », comme le sol des cartes d'événement plus bas, qui le remplaçait : les planches exportées le 8 décembre n'avaient plus de sol.)
   function heroGround(ctx, r, color) {
+    if (DEMON) color = '#2b2433';
     shape(ctx, r, [[42, 600], [150, 572], [300, 590], [470, 566], [470, H - 114], [42, H - 114]], color, 4);
     hatch(ctx, r, 70, 640, 440, 650, 22, 22, 0.5);
     for (let i = 0; i < 5; i++) { const x = 80 + i * 84 + r() * 20; shape(ctx, r, [[x, 606], [x + 6, 584], [x + 12, 606]], GREEN, 3); }
@@ -75,9 +78,17 @@
   }
 
   function eye(ctx, r, cx, cy, rad, iris, pup) {
+    // forme démoniaque : l'œil luit, jaune, fendu d'une pupille verticale
+    if (DEMON) { blob(ctx, r, cx, cy, rad, rad, YELLOW, 5); blob(ctx, r, cx, cy, rad * 0.56, rad * 0.56, HOT, 3); blob(ctx, r, cx, cy, rad * 0.13, rad * 0.5, INK, 0); return; }
     blob(ctx, r, cx, cy, rad, rad, CREAM, 5);
     blob(ctx, r, cx, cy, rad * 0.62, rad * 0.62, iris, 3);
     blob(ctx, r, cx + rad * 0.08, cy, rad * (pup || 0.3), rad * (pup || 0.3), INK, 0);
+  }
+
+  // Les cornes de la forme démoniaque, posées là où le héros porte son chapeau : x, y = milieu du front, w = largeur de la tête.
+  function horns(ctx, r, x, y, w) {
+    [-1, 1].forEach(m => shape(ctx, r, [[x + m * w * 0.14, y + 2], [x + m * w * 0.44, y - w * 0.02], [x + m * w * 0.66, y - w * 0.34], [x + m * w * 0.6, y - w * 0.74], [x + m * w * 0.44, y - w * 0.4], [x + m * w * 0.26, y - w * 0.24]], CREAM, 6));
+    [-1, 1].forEach(m => line(ctx, r, [[x + m * w * 0.36, y - w * 0.16], [x + m * w * 0.5, y - w * 0.1]], 3, INK, 0.3));
   }
 
   // Une partie du dessin qui bouge : pivot, rotation, décalage, étirement.
@@ -211,7 +222,8 @@
         wobblyPath(ctx, [[330, 308 + 8 * P.st], [362, 306], [384, 298]], r, 1.5, false); ctx.lineWidth = 3; ctx.stroke();
         shape(ctx, r, [[344, 306], [348, 322 + 8 * P.st], [356, 306]], CREAM, 2.5);
         // bonnet de fou : les pointes retombent avec un temps de retard
-        if (FEZ) grp(ctx, 244, 212, -0.34 - 0.10 * P.st + 0.06 * P.an, 0, 0, 1, 1, () => fez(ctx, r, 244, 212, 112, tass(P)));
+        if (DEMON) grp(ctx, 244, 212, -0.34 - 0.10 * P.st + 0.06 * P.an, 0, 0, 1, 1, () => horns(ctx, r, 246, 216, 92));
+        else if (FEZ) grp(ctx, 244, 212, -0.34 - 0.10 * P.st + 0.06 * P.an, 0, 0, 1, 1, () => fez(ctx, r, 244, 212, 112, tass(P)));
         else {
         grp(ctx, 190, 226, -0.30 * P.st + 0.15 * P.an, 0, 0, 1, 1, () => { shape(ctx, r, [[190, 226], [150, 150], [112, 130], [176, 132], [236, 196]], RED, 6); blob(ctx, r, 108, 128, 11, 11, YELLOW, 4); });
         grp(ctx, 262, 200, -0.35 * P.st + 0.18 * P.an, 0, 0, 1, 1, () => { shape(ctx, r, [[236, 196], [262, 118], [306, 96], [296, 150], [300, 206]], BLUE, 6); blob(ctx, r, 310, 92, 11, 11, YELLOW, 4); });
@@ -266,6 +278,7 @@
       for (let i = 0; i < 14; i++) blob(ctx, r, 130 + rw() * 250, 300 + rw() * 60, 5 + rw() * 5, 5 + rw() * 4, null, 2.5);
       // couronne qui saute
       grp(ctx, 256, 232, -0.12 * P.hop * P.st, 0, 10 * P.an - 26 * P.hop * (P.st > 0 ? 1 : 0), 1, 1, () => {
+        if (DEMON) { horns(ctx, r, 256, 238, 150); return; }
         if (FEZ) { fez(ctx, r, 256, 234, 124, tass(P)); return; }
         shape(ctx, r, [[196, 232], [186, 160], [222, 196], [256, 140], [290, 196], [326, 160], [316, 232]], YELLOW, 6);
         blob(ctx, r, 256, 208, 9, 9, RED, 3); blob(ctx, r, 214, 214, 6, 6, BLUE, 3); blob(ctx, r, 298, 214, 6, 6, BLUE, 3);
@@ -352,6 +365,7 @@
       shape(ctx, r, [[240, 288], [256, 330 + 6 * P.act], [272, 288]], YELLOW, 5);
       // tiare
       grp(ctx, 256, 192, 0, 0, -20 * P.hop * (P.act > 0 ? 1 : 0), 1, 1, () => {
+        if (DEMON) { horns(ctx, r, 256, 200, 120); return; }
         if (FEZ) { fez(ctx, r, 256, 194, 104, tass(P)); return; }
         shape(ctx, r, [[206, 192], [216, 150], [296, 150], [306, 192]], RED, 6);
         shape(ctx, r, [[220, 150], [228, 116], [284, 116], [292, 150]], YELLOW, 6);
@@ -404,6 +418,7 @@
       wobblyPath(ctx, [[418 + 34 * tl, 268], [418 + 50 * tl, 284]], r, 1.5, false); ctx.stroke();
       // chapeau du bateleur, en retard sur la tête
       grp(ctx, 330, 190, -0.16 * hop, -10 * P.st * hop, -20 * hop, 1, 1, () => {
+        if (DEMON) { ctx.save(); ctx.translate(384, 226); ctx.rotate(0.1); horns(ctx, r, 0, 0, 96); ctx.restore(); return; }
         if (FEZ) { ctx.save(); ctx.translate(390, 220); ctx.rotate(0.1); fez(ctx, r, 0, 0, 100, tass(P)); ctx.restore(); return; }
         shape(ctx, r, [[262, 208], [222, 176], [262, 150], [330, 150], [392, 164], [440, 196], [398, 216], [330, 210]], YELLOW, 6);
         shape(ctx, r, [[300, 156], [310, 118], [362, 122], [372, 162]], RED, 6);
@@ -453,6 +468,7 @@
   }
   let CUR = Z;
   let FEZ = 0;   // 1 : le héros dessiné porte le Fez à la place de son chapeau
+  let DEMON = 0;   // 1 : le héros est dessiné sous sa forme démoniaque (la Révélation du possédé) : ciel rouge, corps sombre, cornes, yeux fendus
   let FORGE = 0;   // 0 à 4 : la taille de l'épée du Crapaud (planches flip_crapaud_forge1 à 4)
   const tass = (P, k) => (k || 1) * (7 * Math.sin((P.t || 0) * Math.PI * 2) + 16 * P.st - 10 * P.an);
   function fan(ctx, r, x, y, a0, a1, n, len0, len1, wid, fills, lw, iris) {
@@ -1529,6 +1545,11 @@
   // les porteurs du Fez : même carte, le chapeau remplacé (planches flip_<nom>_fez)
   window.fezNames = ['rat', 'crapaud', 'hibou', 'serpent', 'melchisedech'].map(k => k + '_fez');
   ['rat', 'crapaud', 'hibou', 'serpent', 'melchisedech'].forEach(k => { const base = ALL[k]; ALL[k + '_fez'] = (ctx, P) => { FEZ = 1; try { base(ctx, P); } finally { FEZ = 0; } }; });
+  // La forme démoniaque (la Révélation, demande de Loïc du 9 décembre : le possédé révélé combat la table « sous sa forme démoniaque ») :
+  // la même carte, arcane XV, ciel rouge, corps sombre, cornes à la place du chapeau, yeux jaunes fendus. Planches flip_<classe>_demon.
+  window.demonNames = ['rat', 'crapaud', 'hibou', 'serpent'].map(k => { const base = ALL[k], name = k + '_demon';
+    ALL[name] = (ctx, P) => { const keep = [BLUE, GREEN, FLESH, RED]; DEMON = 1; BLUE = '#2f2838'; GREEN = '#3d3448'; FLESH = '#6f6878'; RED = '#5a2733';
+      try { base(ctx, P); } finally { DEMON = 0; BLUE = keep[0]; GREEN = keep[1]; FLESH = keep[2]; RED = keep[3]; } }; return name; });
   // la Forge du Crapaud : même carte, l'épée de plus en plus grande (planches flip_crapaud_forge1 à 4 ; 0 = la carte normale)
   window.forgeNames = [1, 2, 3, 4].map(t => { const base = ALL.crapaud, name = 'crapaud_forge' + t; ALL[name] = (ctx, P) => { FORGE = t; try { base(ctx, P); } finally { FORGE = 0; } }; return name; });
   // les héros enlevés par l'ovni : même carte, un membre en fer-blanc et l'ancien à leurs pieds (planches flip_<nom>_robot<membre>, et flip_<nom>_fez_robot<membre>)

@@ -651,15 +651,22 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ 23 : un lieu à vote
 
+        /// <summary>Pour le test : nombre de réponses posées sur le lieu à vote.</summary>
+        public int DebugGridOptions;
+
         private void GridPlaceZone(F.FlowView f, F.GridV g, int me)
         {
             int mine = me >= 0 && me < g.votes.Count ? g.votes[me] : -2;
-            int n = Mathf.Min(g.options.Count, 5);
+            // Le Péage a jusqu'à six réponses (combattre, payer, le fardeau pour chacun des quatre joueurs) : à six, les boutons se serrent
+            // pour finir au-dessus de la ligne d'attente (y 638).
+            int n = Mathf.Min(g.options.Count, 6);
+            float step = n > 5 ? 51f : 62f, bh = n > 5 ? 46f : 54f;
+            DebugGridOptions = n;
             for (int i = 0; i < n; i++)
             {
                 int opt = i;
-                float y = 336f + i * 62f;
-                Button b = KitButton(_phase, mine == i ? "bouton_jaune" : "bouton_creme", g.options[i], GridRx + 360f, y, 700f, 54f, 20f, UiKit.Ink, () => PlayFlow(FK.PlaceVote, opt));
+                float y = 336f + i * step;
+                Button b = KitButton(_phase, mine == i ? "bouton_jaune" : "bouton_creme", g.options[i], GridRx + 360f, y, 700f, bh, 20f, UiKit.Ink, () => PlayFlow(FK.PlaceVote, opt));
                 TextMeshProUGUI lab = b.GetComponentInChildren<TextMeshProUGUI>();
                 if (lab != null) { lab.enableAutoSizing = true; lab.fontSizeMin = 12; lab.fontSizeMax = 20; }
                 DebugTarget("grid:opt" + i, b.targetGraphic);
