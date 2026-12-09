@@ -81,6 +81,10 @@ namespace Deck.Rules.Flow
         public string floorName = "";
         public int totalSteps;    // pas de toute la partie (steps = pas à cet étage ; night se compte par étage)
         public int tribunalFloor; // le tribunal se tient en arrivant à cet étage
+        public bool canReveal;    // possédé seulement : il peut se révéler maintenant (IntentKind.Reveal, en combat, une fois par partie)
+        public bool revealUsed;   // la Révélation a déjà eu lieu dans cette partie (public)
+        public bool revelation;   // le combat en cours est celui de la Révélation : le possédé révélé tient la place des anges (public)
+        public int revealer = -1; // qui s'est révélé (pendant ce combat)
         public bool seesAround;   // ce siège voit les quatre cases voisines (le Chef, et le possédé qui voit tout) ; les autres : cases traversées et Carole Hotel
         public bool ballReady;    // phase Lantern, Chef seulement : la boule de voyance attend son clic (MapAck) ; ensuite lantern donne la distance
         public int lantern = -1;  // phase Lantern, Chef seulement : la distance que montre la Lanterne
@@ -366,7 +370,11 @@ namespace Deck.Rules.Flow
             }
             switch (c.Kind)
             {
-                case CaseKind.Combat: GridFight(c, NodeKind.Combat, _fights == 0 ? "a" : "x"); break;
+                case CaseKind.Combat:
+                    // Le Péage : une fois sur TollOdds, les anges proposent de laisser passer, contre de l'or ou un fardeau
+                    if (_fights >= 1 && N >= 2 && Rng.Next(TollOdds) == 0) StartToll();
+                    else GridFight(c, NodeKind.Combat, _fights == 0 ? "a" : "x");
+                    break;
                 case CaseKind.Elite: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Gardien: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Event:
@@ -556,6 +564,7 @@ namespace Deck.Rules.Flow
             int win = tied.Count == 1 ? tied[0] : byChief ? _gVotes[chief] : tied[Rng.Next(tied.Count)];
             if (tied.Count > 1) { Say("vote", byChief ? "Égalité. Le Chef tranche : " + NameOf(chief) + "." : "Égalité. Le sort décide."); Narrate("vote_egalite"); }
             string place = _gPlace;
+            _lastPlaceVotes = (int[])_gVotes.Clone();
             _gPlace = "";
             switch (place)
             {
@@ -598,10 +607,124 @@ namespace Deck.Rules.Flow
                         if (!StartTreasure()) GridResume();
                     }
                     break;
+                case "peage":
+                    {
+                        bool pay = win == 1 && Run.Party.All(l => l.Gold >= TollGold);
+                        int bearer = win >= 2 && _lastPlaceVotes[win - 2] == win ? win - 2 : -1;   // personne ne porte le fardeau sans l'avoir voté lui-même
+                        if (pay)
+                        {
+                            foreach (HeroLoadout l in Run.Party) l.Gold -= TollGold;
+                            Info("Le Péage", new[] { "Chacun paie " + TollGold + " pièces. Les anges s'écartent.", "Pas de combat, pas de cartes non plus." }, "peage_paye");
+                        }
+                        else if (bearer >= 0 && Cat.Cards.TryGetValue(TollCurse, out ArcanaCard curse))
+                        {
+                            for (int i = 0; i < TollCurses; i++) Run.Party[bearer].Deck.Add(new CardInst { Def = curse });
+                            Info("Le Péage", new[] { NameOf(bearer) + " prend le fardeau : " + TollCurses + " « " + curse.Name + " » dans son jeu, jusqu'à la fin.", "Les anges s'écartent. Pas de combat, pas de cartes non plus." }, "peage_fardeau");
+                        }
+                        else
+                        {
+                            if (win != 0) Say("lieu", win == 1 ? "Quelqu'un n'a pas de quoi payer. Les anges referment le passage." : "Personne ne porte le fardeau contre son gré. Les anges referment le passage.", 0, -1, "peage_refuse");
+                            GridFight(Grid.Pos, NodeKind.Combat, "x");
+                        }
+                        break;
+                    }
                 default:
                     GridResume();
                     break;
             }
+            return true;
+        }
+
+        // ---------------------------------------------------------------- le Péage (combat évitable)
+        // Demande de Loïc du 9 décembre : « certaines fois le combat peut être évité si les joueurs acceptent de payer tous de l'or
+        // ou qu'un joueur accepte qu'on lui ajoute des cartes inutiles ou pénalisantes ».
+
+        public const int TollOdds = 3, TollGold = 25, TollCurses = 2;
+        public const string TollCurse = "stigmate";
+        private int[] _lastPlaceVotes = new int[0];
+
+        private void StartToll()
+        {
+            var opts = new List<string> { "Combattre", "Payer " + TollGold + " pièces chacun" };
+            for (int i = 0; i < N; i++) opts.Add("Le fardeau pour " + NameOf(i));
+            StartPlace("peage", "Le Péage", "Des anges barrent la case, sans hâte. Ils laissent passer contre " + TollGold + " pièces par tête, ou si l'un de vous accepte de porter " + TollCurses + " cartes mortes dans son jeu jusqu'à la fin. Sinon, on se bat. Nul ne porte le fardeau sans l'avoir voté lui-même.", opts);
+        }
+
+        // ---------------------------------------------------------------- la Révélation
+        // Demande de Loïc du 9 décembre : une fois par partie, en plein combat, le possédé se révèle. Il passe du côté des anges et combat la
+        // table sous sa forme démoniaque (il la joue comme Melchisédech au combat final, en plus faible). Vaincu, il revient parmi les siens
+        // avec un jeu de départ, et l'un des joueurs (lui compris) devient possédé en secret. S'il gagne, la partie est finie.
+
+        public const int RevealHpPercent = 60;
+        public static bool BotsReveal = true;
+        private bool _gRevealUsed, _gRevealFight;
+        /// Le combat en cours (ou celui qui a fini la partie) est celui de la Révélation.
+        public bool InRevelation => _gRevealFight;
+        public bool RevelationUsed => _gRevealUsed;
+        private int _gRevealer = -1;
+
+        private bool RevealCan(int p) => GridOn && Grid != null && p == Run.Possessed && !_gRevealUsed && N >= 3 && Phase == FlowPhase.Combat && Combat != null && !Combat.Over && !Final && !_gInFinal && Combat.Boss == null;
+
+        private bool GridReveal(int p)
+        {
+            if (!RevealCan(p)) return false;
+            ArcanaCombat old = Combat;
+            _gRevealUsed = true; _gRevealFight = true; _gRevealer = p;
+            // les blessures du combat interrompu restent
+            for (int i = 0; i < N && i < old.Heroes.Count; i++) Run.Party[i].Hp = Math.Max(1, old.Heroes[i].Hp);
+            GridSteps();
+            Combat = Run.StartFinal();
+            Final = Run.FinalSeats != null && Combat.Boss != null;
+            if (Combat.Boss != null)
+            {
+                FoeUnit u = Combat.Boss.Unit;
+                u.MaxHp = Math.Max(1, u.MaxHp * RevealHpPercent / 100); u.Hp = u.MaxHp;
+                u.Name = NameOf(p) + ", révélé";
+            }
+            if (Combat.Encounter != null) Combat.Encounter.Name = "La Révélation";
+            _events.Add(new FlowEvent { kind = "revelation", text = NameOf(p) + " se révèle. C'était lui. Les anges s'écartent : il prend leur place.", actor = p, key = "revelation" });
+            Narrate("revelation");
+            Pump();
+            return true;
+        }
+
+        /// Le robot du possédé se révèle quand la table est mal en point, à partir du deuxième tour.
+        private bool GridBotReveal(int seat)
+        {
+            if (!BotsReveal || !RevealCan(seat) || Combat.Round < 2 || Grid.Floor < 1) return false;
+            int hp = 0, max = 0;
+            foreach (HeroUnit h in Combat.Heroes) if (h.Id != seat) { hp += Math.Max(0, h.Hp); max += h.MaxHp; }
+            return max > 0 && hp * 100 / max < 45 && GridReveal(seat);
+        }
+
+        private bool GridEndRevelation()
+        {
+            if (!_gRevealFight) return false;
+            ArcanaCombat k = Combat;
+            int was = _gRevealer;
+            if (!k.Won) { Run.Outcome = RunOutcome.Possessed; GameOver(); return true; }   // la partie finit sur la Révélation (InRevelation reste vrai)
+            _gRevealFight = false;
+            if (Run.FinalSeats != null)
+                for (int i = 0; i < N; i++)
+                {
+                    HeroUnit h = Run.FinalSeats[i] >= 0 ? k.Hero(Run.FinalSeats[i]) : null;
+                    if (h != null) Run.Party[i].Hp = Math.Max(1, h.Hp);
+                }
+            Run.FinalSeats = null; Final = false;
+            // délivré : il revient avec un jeu de départ, rien d'autre
+            HeroLoadout l = Run.Party[was];
+            l.Deck = Cat.Classes[l.ClassId].Starter.Select(id => new CardInst { Def = Cat.Cards[id] }).ToList();
+            Run.Exorcisms++; Run.FormerPossessed.Add(was); Run.Reign = 0; Run.Dime /= 2;
+            // Melchisédech entre dans l'un des joueurs, au hasard, lui compris. Personne d'autre ne le sait.
+            int next = Rng.Next(N);
+            Run.SetPossessed(next);
+            for (int i = 0; i < 3; i++) _gSabUsed[i] = true;   // le nouveau possédé n'hérite pas des sabotages : il lui reste la boule, s'il en restait
+            for (int i = 0; i < N; i++)
+                Say("possession", i == next ? (i == was ? "Melchisédech revient en toi. Tu as mangé, encore." : "Melchisédech est entré en toi. Tu as mangé.") : "Melchisédech est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
+            Jingle("jingle_verdict");
+            Notice("La Révélation", new[] { NameOf(was) + " est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.", "Mais Melchisédech ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui." });
+            Narrate("revelation_vaincue");
+            StartReward(false, -1, null, false, true);
             return true;
         }
 
@@ -772,9 +895,11 @@ namespace Deck.Rules.Flow
                 }
                 g.coups.Add(new GridCoupV { id = CoupBall, name = SabNames[CoupBall], text = SabTexts[CoupBall], cost = 0, used = _gFogLeft <= 0, can = BallCan(), left = _gFogLeft });
                 g.fog = m.Fog;
+                g.canReveal = RevealCan(seat);
             }
             // le vocal reste ouvert sur toute la carte : on se dispute en marchant
             if (GridPhase) v.voiceChat = true;
+            g.revealUsed = _gRevealUsed; g.revelation = _gRevealFight; g.revealer = _gRevealFight ? _gRevealer : -1;
         }
     }
 
@@ -822,6 +947,13 @@ namespace Deck.Rules.Flow
                         {
                             if (v.possessed) return FlowIntent.Of(p, IntentKind.PlaceVote, (p + 1) % v.playerCount);
                             return FlowIntent.Of(p, IntentKind.PlaceVote, rng.Next(4) == 0 ? rng.Next(v.playerCount) : g.options.Count - 1);
+                        }
+                        if (g.placeId == "peage")
+                        {
+                            // un loyal paie s'il est mal en point et que la bourse suit ; le possédé veut le combat
+                            if (v.possessed) return FlowIntent.Of(p, IntentKind.PlaceVote, 0);
+                            bool weak = v.seats.Average(s => s.hp * 100.0 / Math.Max(1, s.maxHp)) < 55;
+                            return FlowIntent.Of(p, IntentKind.PlaceVote, weak && v.gold >= ArcanaGame.TollGold ? 1 : 0);
                         }
                         if (g.placeId == "longue_vue") return FlowIntent.Of(p, IntentKind.PlaceVote, v.possessed ? 1 : rng.Next(3) == 0 ? 1 : 0);
                         return FlowIntent.Of(p, IntentKind.PlaceVote, rng.Next(Math.Max(1, g.options.Count)));

@@ -15,7 +15,7 @@ namespace Deck.Sim
         public static void Go(string[] args)
         {
             int games = args.Length > 0 ? int.Parse(args[0]) : 200;
-            int table = 0, door = 0, night = 0, dead = 0, steps = 0, fights = 0, deck = 0, gained = 0, trib = 0, right = 0, wrong = 0, councils = 0, finalReached = 0, finalWon = 0, floorsSum = 0;
+            int table = 0, door = 0, night = 0, dead = 0, steps = 0, fights = 0, deck = 0, gained = 0, trib = 0, right = 0, wrong = 0, councils = 0, finalReached = 0, finalWon = 0, floorsSum = 0, reveals = 0, revealWon = 0;
             var deadAt = new List<int>(); var perFloor = new int[8]; var perFloorN = new int[8]; var deadOn = new Dictionary<string, int>();
             for (int n = 0; n < games; n++)
             {
@@ -50,12 +50,13 @@ namespace Deck.Sim
                         bool now = g.Phase == FlowPhase.Combat;
                         if (now && !inFight) f++;
                         inFight = now;
-                        if (g.Final) final = true;
+                        if (g.Final && !g.InRevelation) final = true;
                         if (g.Grid != null) { int fl = g.Grid.Floor; if (g.Grid.Steps > stepsOn[fl]) stepsOn[fl] = g.Grid.Steps; }
                     }
                 }
                 if (g.Phase != FlowPhase.Over) { Console.WriteLine("BLOQUE graine " + seed + " phase " + g.Phase + " pas " + g.Grid.Steps + " case " + g.Grid.Pos.Kind + (g.Combat != null ? " manche " + g.Combat.Round + " ennemis " + string.Join(",", g.Combat.Foes.Select(x => x.Hp)) + " heros " + string.Join(",", g.Combat.Heroes.Select(h => h.Hp + "/m" + h.Hand.Count + "/e" + h.Energy + (h.Ended ? "f" : ""))) : "")); if (g.Combat != null) { foreach (var h in g.Combat.Heroes.Where(h => h.Alive && !h.Ended)) Console.WriteLine("   main de " + h.Name + " : " + string.Join(", ", h.Hand.Select(c => c.Def.Id + "(" + c.Def.Cost + ")")) + " jailed " + h.Jailed + " lostArm " + h.LostArm); var ev = g.Drain(); Console.WriteLine("   " + string.Join(" | ", ev.Skip(Math.Max(0, ev.Count - 6)).Select(e => e.kind + ":" + e.text))); } continue; }
                 for (int fl = 0; fl <= g.Grid.Floor; fl++) { perFloor[fl] += stepsOn[fl]; perFloorN[fl]++; }
+                if (g.RevelationUsed) { reveals++; if (!g.InRevelation) revealWon++; }
                 bool won = g.Run.Outcome == RunOutcome.Table;
                 if (won) table++;
                 if (final) { finalReached++; if (won) finalWon++; if (g.Grid.Pos.Kind == CaseKind.Porte) door++; else night++; }
@@ -73,6 +74,7 @@ namespace Deck.Sim
             Console.WriteLine("  pas par partie            : " + (steps * 10 / games) / 10.0);
             Console.WriteLine("  étages atteints           : " + (floorsSum * 10 / games) / 10.0);
             Console.WriteLine("  pas par étage             : " + string.Join(", ", Enumerable.Range(0, 4).Select(i => perFloorN[i] == 0 ? "-" : (perFloor[i] * 10 / perFloorN[i] / 10.0).ToString())));
+            Console.WriteLine("  Révélation                : " + pc(reveals) + " des parties, la table y survit " + (100 * revealWon / Math.Max(1, reveals)) + " % des fois");
             Console.WriteLine("  combats par partie        : " + (fights * 10 / games) / 10.0);
             Console.WriteLine("  Conseils par partie       : " + (councils * 10 / games) / 10.0);
             Console.WriteLine("  cartes par deck à la fin  : " + (deck * 10 / games / 4) / 10.0 + " (dont gagnées " + (gained * 10 / games / 4) / 10.0 + ")");

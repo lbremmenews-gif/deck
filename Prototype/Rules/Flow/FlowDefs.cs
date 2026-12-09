@@ -31,6 +31,8 @@ namespace Deck.Rules.Flow
         // La grande carte : 40 a = direction (0 nord, 1 est, 2 sud, 3 ouest) ; 41 a = siège élu (-1 : blanc) ; 42 a = distance annoncée (Chef seul) ;
         // 43 sabotage du possédé (une fois chacun), a = 0 gâter un événement, 1 ange majeur, 2 fausser la Porte, b = direction de la case voisine ; 44 a = option du lieu ; 45 « vu ».
         MapMove = 40, Elect = 41, Announce = 42, Coup = 43, PlaceVote = 44, MapAck = 45,
+        // 46 la Révélation : le possédé, une fois par partie, en plein combat, passe du côté des anges sous sa forme démoniaque.
+        Reveal = 46,
         VotePath = 0,     // a = index de l'option
         PlayCard = 1,     // a = index dans la main, b = cible (id d'unité, -1 sinon), c = carte choisie (-1 sinon)
         EndTurn = 2,
