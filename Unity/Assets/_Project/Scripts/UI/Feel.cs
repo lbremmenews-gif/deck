@@ -75,7 +75,16 @@ namespace Deck.UI
                         }
                         break;
                     }
-                case "Weakened": case "Cursed": case "Seized": Sfx.Play("malus", 0.6f, 1f, delay); break;
+                case "Weakened": case "Cursed": Sfx.Play("malus", 0.6f, 1f, delay); break;
+                case "Seized":
+                    Sfx.Play("malus", 0.6f, 1f, delay);
+                    // la Saisie : le Gage a rattrapé les PV, l'ange tombe tout de suite (il peut arriver au milieu du tour des héros)
+                    if (l.vfx == "saisie" && hasTarget)
+                    {
+                        Vector2 at = new Vector2(c.x, c.y - size.y * 0.5f - 40f);
+                        Juice.After(delay, () => { Juice.Word("SAISI", at, UiKit.Ochre, 56f); Juice.HitStop(0.08f); });
+                    }
+                    break;
                 case "Stunned": Sfx.Play("etourdi", 0.7f, 1f, delay); break;
                 case "Voice": Sfx.Play("murmure", 0.8f); break;
                 case "Revived": Sfx.Play("heros_releve", 0.8f); break;

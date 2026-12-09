@@ -162,7 +162,8 @@ namespace Deck.FlowTests
         public void Le_fez_sort_une_seule_fois_et_son_porteur_est_public()
         {
             // Les combats sont durs : toutes les parties de robots n'arrivent pas jusqu'à deux mystères. On ne compte que celles qui y arrivent.
-            int seen = 0, games = 24, eligible = 0;
+            // 60 parties et pas 24 : avec 24, le tirage des graines faisait passer la moitié juste au-dessus ou juste en dessous (9 sur 22 après la Saisie tout de suite).
+            int seen = 0, games = 60, eligible = 0;
             for (ulong seed = 1; seed <= (ulong)games; seed++)
             {
                 ArcanaGame g = NewGame(seed, FlowOptions.Short());

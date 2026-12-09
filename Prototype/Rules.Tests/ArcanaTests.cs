@@ -190,10 +190,13 @@ namespace Deck.Rules.Tests
         {
             ArcanaCombat k = Fight(ArcanaContent.Rat);
             FoeUnit f = First(k);
-            f.Hp = 8;
+            f.Hp = 20; f.Armor = 0;
+            k.Hero(0).Energy = 5;
             k.Play(0, Give(k, 0, "mise_en_gage"), f.Id);
             Assert.True(f.Alive);
-            k.EndTurn(0);
+            Assert.Equal(11, f.Marks[(int)Suit.Denier]);
+            // Saisie tout de suite : Chapardage fait 7 dégâts (13 PV) puis 7 Gages (18) : l'ange tombe sans attendre la fin du tour.
+            k.Play(0, Give(k, 0, "chapardage"), f.Id);
             Assert.False(f.Alive);
             Assert.Contains(k.Log, e => e.Kind == AEvent.Seized);
         }
