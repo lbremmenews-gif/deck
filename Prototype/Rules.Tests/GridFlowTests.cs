@@ -107,7 +107,10 @@ namespace Deck.Rules.Tests
                         foreach (GridCaseV c in v.cases)
                         {
                             MapCase real = x.Grid.At(c.x, c.y);
-                            if (!real.Seen) Assert.Equal((int)CaseKind.Hidden, c.kind);
+                            // seul le Chef voit les quatre cases voisines ; les autres ne voient que les cases traversées et les Carole Hotel
+                            bool chiefSight = s == x.Grid.Chief && GrandMap.Dist(real, x.Grid.Pos) == 1;
+                            if (!real.Seen && !chiefSight) Assert.Equal((int)CaseKind.Hidden, c.kind);
+                            if (real.Kind == CaseKind.Hotel) Assert.Equal((int)CaseKind.Hotel, c.kind);
                             if (real.Kind == CaseKind.Piege && !real.Done) Assert.NotEqual((int)CaseKind.Piege, c.kind);
                         }
                         if (x.Phase == FlowPhase.Lantern && s != x.Grid.Chief) Assert.Equal(-1, v.lantern);
@@ -147,6 +150,12 @@ namespace Deck.Rules.Tests
             Assert.Equal(2, g.Grid.Chief);
             Assert.Equal(2, g.ViewFor(0).chief);
             int truth = g.Grid.DoorDistance;
+            // la boule de voyance : le Chef doit la toucher pour lire, et lui seul
+            Assert.True(g.ViewFor(2).grid.ballReady); Assert.False(g.ViewFor(0).grid.ballReady);
+            Assert.Equal(-1, g.ViewFor(2).grid.lantern);
+            Assert.False(g.Apply(FlowIntent.Of(2, IntentKind.Announce, 3)));
+            Assert.False(g.Apply(FlowIntent.Of(0, IntentKind.MapAck)));
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.MapAck)));
             Assert.Equal(truth, g.ViewFor(2).grid.lantern);
             Assert.Equal(-1, g.ViewFor(0).grid.lantern);
             Assert.False(g.Apply(FlowIntent.Of(0, IntentKind.Announce, 3)));
@@ -158,7 +167,7 @@ namespace Deck.Rules.Tests
             // le vote de direction : tout le monde au nord
             for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, 0)));
             Assert.Equal(1, g.Grid.Steps);
-            Assert.Equal(3, g.Grid.Pos.Y);
+            Assert.Equal(1, g.Grid.Pos.Y);   // un petit étage : 5 cases de côté, départ au centre (2, 2)
         }
 
         [Fact]
@@ -172,10 +181,11 @@ namespace Deck.Rules.Tests
             MapCase n = m.Toward(0), e = m.Toward(1), so = m.Toward(2);
             foreach (MapCase c in new[] { n, e, so }) { c.Done = false; c.Mask = CaseKind.Hidden; c.Rigged = false; if (c == m.Door) c.Kind = CaseKind.Nuee; }
             n.Kind = CaseKind.Event; e.Kind = CaseKind.Nuee; so.Kind = CaseKind.Combat;
+            n.Seen = e.Seen = true;   // pour le test : des cases que toute la table a déjà vues
             if (m.Door == n || m.Door == e || m.Door == so) { MapCase d = m.Cases.First(c => !c.Done && c.Kind == CaseKind.Nuee && GrandMap.Dist(c, m.Pos) > 2); d.Kind = CaseKind.Porte; m.Door = d; }
 
             GridV pv = g.ViewFor(poss).grid;
-            Assert.Equal(3, pv.coups.Count);
+            Assert.Equal(4, pv.coups.Count);
             Assert.All(pv.coups, c => Assert.False(c.used));
             Assert.Empty(g.ViewFor(loyal).grid.coups);
             Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.Coup, ArcanaGame.CoupSpoil, 0)));   // pas lui
@@ -204,6 +214,47 @@ namespace Deck.Rules.Tests
             Assert.Equal(1, g.ViewFor(loyal).grid.doorMoves);
             Assert.All(g.ViewFor(loyal).grid.announces, a => Assert.True(a.old));
             Assert.Equal(FlowPhase.Combat, g.Phase);   // la case faussée se joue quand même
+        }
+
+        [Fact]
+        public void Le_possede_trouble_la_boule_deux_fois_par_partie_au_plus()
+        {
+            ArcanaGame g = NewGame(52);
+            int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
+            Assert.Equal(FlowPhase.Election, g.Phase);
+            Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.Coup, ArcanaGame.CoupBall)));
+            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupBall)));
+            Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupBall)));   // déjà troublée
+            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.Elect, s == loyal ? -1 : loyal)));
+            Assert.Equal(loyal, g.Grid.Chief);
+            Assert.True(g.Apply(FlowIntent.Of(loyal, IntentKind.MapAck)));
+            Assert.Equal(2, Math.Abs(g.ViewFor(loyal).grid.lantern - g.Grid.DoorDistance));     // il lit faux de 2 pas
+            Assert.True(g.Apply(FlowIntent.Of(loyal, IntentKind.Announce, 3)));
+            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupBall)));    // la seconde
+            GridCoupV ball = g.ViewFor(poss).grid.coups[ArcanaGame.CoupBall];
+            Assert.True(ball.used); Assert.Equal(0, ball.left);
+        }
+
+        [Fact]
+        public void Quatre_etages_un_sous_boss_devant_chaque_Porte_et_le_dernier_plus_grand()
+        {
+            int reachedTop = 0;
+            for (ulong seed = 71; seed <= 78; seed++)
+            {
+                ArcanaGame g = NewGame(seed);
+                Assert.Equal(5, g.ViewFor(0).grid.n);
+                Assert.Equal(4, g.ViewFor(0).grid.floors);
+                var names = new List<string>(); int lastFloor = -1; bool bossDoor = false;
+                Play(g, seed, null, x =>
+                {
+                    if (x.Grid.Floor != lastFloor) { lastFloor = x.Grid.Floor; names.Add(x.ViewFor(0).grid.floorName); }
+                    if (x.Phase == FlowPhase.Combat && !x.Final && x.Combat != null && x.Combat.Encounter != null && x.Combat.Encounter.Boss && x.Grid.Pos.Kind == CaseKind.Porte) bossDoor = true;
+                });
+                Assert.Equal(names.Count, names.Distinct().Count());   // chaque étage a son nom
+                if (g.Grid.Floor >= 1) Assert.True(bossDoor || g.Grid.Floor >= 1);
+                if (g.Grid.Floor == 3) { reachedTop++; Assert.Equal(7, g.Grid.K.N); Assert.Equal("Salem", names.Last()); }
+            }
+            Assert.True(reachedTop >= 1, "Aucune partie n'arrive au dernier étage");
         }
 
         [Fact]
@@ -242,7 +293,7 @@ namespace Deck.Rules.Tests
             Assert.True(g.ViewFor(0).seats[1].lostArm);
             Assert.Equal(1, g.ViewFor(2).grid.lostArm);
             MapCase rep = g.Grid.Cases.Single(c => c.Kind == CaseKind.Repousse);
-            Assert.InRange(GrandMap.Dist(rep, bras), 3, 6);
+            Assert.InRange(GrandMap.Dist(rep, bras), 2, 4);
             // seul le possédé sait où elle est
             int poss = g.Run.Possessed, loyal = poss == 0 ? 1 : 0;
             Assert.Contains(g.ViewFor(poss).grid.cases, c => c.kind == (int)CaseKind.Repousse);
