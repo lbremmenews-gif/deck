@@ -256,8 +256,33 @@ namespace Deck.UI
 
         private static readonly string[] MarkPictos = { "picto_epee", "picto_fleche", "picto_goutte", "picto_etoile" };
 
+        /// <summary>Pour le test : traits « Gober » posés sur les barres de vie des anges, et la place du dernier (de 0 à 1).</summary>
+        public int DebugGobbleMarks;
+        public float DebugGobbleAt = -1f;
+
+        /// <summary>
+        /// La Gueule du Serpent (9 décembre) : sur la barre de vie d'un ange que MON héros peut gober (FoeV.gobbleAt), un petit croc vert
+        /// posé sur le bord haut de la barre, au seuil. Même dessin et même place que le repère « vie en entrant » des héros.
+        /// </summary>
+        private void GobbleMark(UnitW uw, F.FoeV foe)
+        {
+            if (foe.gobbleAt <= 0 || foe.maxHp <= 0 || uw.creature) return;
+            float barW = uw.w * 0.82f, barTop = uw.h * 0.5f + 16f; // la barre : 20 px de haut, centrée 26 px sous la carte
+            float k = Mathf.Clamp01(foe.gobbleAt / (float)foe.maxHp);
+            float x = Mathf.Clamp((k - 0.5f) * barW, -barW * 0.5f + 20f, barW * 0.5f - 5f);
+            Image zone = Img(uw.root, "__aucun", "Gueule"); zone.sprite = null; zone.color = new Color(0f, 0f, 0f, 0f);
+            Local(zone.rectTransform, x, barTop - 5f, 22f, 16f);
+            Image head = Img(zone.transform, "__aucun", "Croc"); head.sprite = null; head.color = UiKit.Green; head.raycastTarget = false;
+            Local(head.rectTransform, 0f, -2f, 10f, 5f);
+            Image stem = Img(zone.transform, "__aucun", "Trait"); stem.sprite = null; stem.color = UiKit.Green; stem.raycastTarget = false;
+            Local(stem.rectTransform, 0f, 3f, 4f, 10f);
+            TipOnText(zone.rectTransform, "Gober : " + foe.gobbleAt + " PV", "À " + foe.gobbleAt + " PV ou moins, ta Gueule peut avaler cet ange tout rond.");
+            DebugGobbleMarks++; DebugGobbleAt = k;
+        }
+
         private void FlowFoes(F.FlowView f)
         {
+            DebugGobbleMarks = 0; DebugGobbleAt = -1f;
             foreach (F.FoeV foe in f.combat.foes)
             {
                 if (!_unitsById.TryGetValue(foe.id, out UnitW uw) || uw.bubble == null) continue;
@@ -302,6 +327,8 @@ namespace Deck.UI
                 float foeBarY = uw.h * 0.5f + 26f, ruleH = 0f;
                 DestroyChildren(uw.root, "Assaut général");
                 DestroyChildren(uw.root, "Règle de l'ange");
+                DestroyChildren(uw.root, "Gueule");
+                if (foe.alive) GobbleMark(uw, foe);
                 if (foe.alive && (!string.IsNullOrEmpty(foe.ruleName) || foe.bound >= 0))
                 {
                     string line = string.IsNullOrEmpty(foe.ruleName) ? "" : "<b>" + Caps(foe.ruleName) + "</b>";

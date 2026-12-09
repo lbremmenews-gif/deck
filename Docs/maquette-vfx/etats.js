@@ -62,6 +62,10 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       // Croc (Chien) : une dent pointue sous la gencive, ce que vaut chacune de ses morsures
       croc: (c, r) => { K.shape(c, r, [[-24, -30], [24, -30], [19, 2], [5, 46], [-3, 46], [-17, 2]], CREAM, 6); K.shape(c, r, [[-40, -46], [40, -46], [40, -26], [-40, -26]], RED, 6); },
       // Proie (Chien) : une empreinte de patte rouge sur l'ange qu'il traque
+      // Ventre (Serpent) : un ventre de serpent rond et plein, bleu étoilé, les Bouchées avalées depuis le début de la partie
+      ventre: (c, r) => { K.blob(c, r, 0, 4, 44, 38, BLUE, 6); for (const [x, y] of [[-18, -10], [14, -16], [2, 8], [24, 6], [-22, 10]]) K.blob(c, r, x, y, 5, 5, YELLOW, 0); },
+      // Couteau planté (Rat) : un couteau planté droit, une goutte rouge au pied de la lame
+      couteau: (c, r) => { K.grp(c, 0, 0, 0.35, 0, 0, 1, 1, () => { K.shape(c, r, [[-9, -48], [9, -48], [9, -14], [-9, -14]], RED, 5); K.shape(c, r, [[-20, -14], [20, -14], [20, -6], [-20, -6]], INK, 3); K.shape(c, r, [[-9, -6], [9, -6], [9, 26], [0, 42], [-9, 26]], CREAM, 5); }); K.blob(c, r, 22, 40, 7, 9, RED, 3); },
       proie: (c, r) => { K.shape(c, r, [[0, -4], [20, 4], [32, 24], [22, 42], [0, 36], [-22, 42], [-32, 24], [-20, 4]], RED, 6); for (const [x, y, k] of [[-34, -12, 1], [-13, -34, 1.1], [13, -34, 1.1], [34, -12, 1]]) K.blob(c, r, x, y, 9.5 * k, 12 * k, RED, 5); },
     };
     // Le casque (message du lancement : « il faut être en vocal sur Discord pour jouer »)

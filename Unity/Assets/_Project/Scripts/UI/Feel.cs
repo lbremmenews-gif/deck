@@ -46,13 +46,34 @@ namespace Deck.UI
                             if (amount >= 8) Juice.HitStop(amount >= 16 ? 0.06f : 0.035f);
                             if (onHero && amount >= 10) Juice.Flash(UiKit.Red, 0.14f, 0.18f);
                         });
+                        // La Gueule du Serpent : l'ange est avalé tout rond (il tombe juste après)
+                        if (l.vfx == "gobe" && hasTarget)
+                        {
+                            Vector2 at = new Vector2(c.x, c.y - size.y * 0.5f - 40f);
+                            Juice.After(delay, () => { Juice.Word("GOBÉ", at, UiKit.Green, 60f); Sfx.Play("morsure", 0.9f); Juice.HitStop(0.1f); });
+                        }
                         break;
                     }
                 case "Blocked": Sfx.Varied("armure", 0.7f, 0.06f, delay); break;
                 case "Healed": Sfx.Play("soin", 0.8f, 1f, delay); break;
                 case "Marked": Sfx.Presage(_marksThisCard++, delay); break;
                 case "MarksConsumed": Sfx.Play("presages_effaces", 0.8f, 1f, delay); break;
-                case "Buffed": Sfx.Play("bonus", 0.7f, 1f, delay); break;
+                case "Buffed":
+                    {
+                        Sfx.Play("bonus", 0.7f, 1f, delay);
+                        // Les états (Ventre, Couteau planté) ont déjà leur mot sur la pastille : ici seulement ce qui n'a pas d'état.
+                        // « bouchee » vers un autre que soi-même : un gardien trop gros, à qui le Serpent arrache une Bouchée.
+                        string w = null; Color wc = UiKit.Green;
+                        if (l.vfx == "bouchee" && l.targetId != l.sourceId) { w = "UNE BOUCHÉE"; wc = UiKit.Red; }
+                        else if (l.vfx == "rodage") { w = "RODÉE"; wc = UiKit.Ochre; }
+                        else if (l.vfx == "couteau_revient") { w = "LE COUTEAU REVIENT"; wc = UiKit.Ink; }
+                        if (w != null && hasTarget)
+                        {
+                            Vector2 at = new Vector2(c.x, c.y - size.y * 0.5f - 30f);
+                            Juice.After(delay, () => Juice.Word(w, at, wc, 40f));
+                        }
+                        break;
+                    }
                 case "Weakened": case "Cursed": case "Seized": Sfx.Play("malus", 0.6f, 1f, delay); break;
                 case "Stunned": Sfx.Play("etourdi", 0.7f, 1f, delay); break;
                 case "Voice": Sfx.Play("murmure", 0.8f); break;
