@@ -139,6 +139,9 @@ namespace Deck.Rules.Flow
             string hand = FlowContent.HandEncounter(Cat, 3, true);
             if (!string.IsNullOrEmpty(hand) && Cat.Encounters.ContainsKey(hand) && !bosses.Contains(hand)) bosses.Add(hand);
             Rng.Shuffle(bosses);
+            // la première Porte est gardée par un gardien des trois premiers ciels : les plus durs (ciels 4 et 5, la Main) attendent plus haut
+            int soft = bosses.FindIndex(id => id != hand && Cat.Encounters[id].Chapter >= 1 && Cat.Encounters[id].Chapter <= 3);
+            if (soft > 0) { string t = bosses[0]; bosses[0] = bosses[soft]; bosses[soft] = t; }
             _gBosses = bosses;
             _gBrasFloor = k.BrasOneIn <= 0 ? -1 : k.BrasOneIn == 1 ? 0 : Rng.Next(k.BrasOneIn) == 0 ? Rng.Next(Math.Max(1, k.Floors - 1)) : -1;
             RefillShares();
