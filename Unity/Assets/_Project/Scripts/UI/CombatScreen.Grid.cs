@@ -26,6 +26,8 @@ namespace Deck.UI
         public int DebugGridCases, DebugGridSeen, DebugGridLit, DebugGridAnnounces, DebugGridDirs, DebugGridCoups;
         /// <summary>Pour le test : nombre d'agrafes du chemin dessinées sur le plateau.</summary>
         public int DebugGridTrail;
+        /// <summary>Pour le test : nombre de cases face cachée qui portent le motif de l'étage.</summary>
+        public int DebugGridMotifs;
         public string DebugGridPhase = "", DebugGridTitle = "";
 
         private const float GridX0 = 56f, GridY0 = 176f, GridCell = 88f; // 88 : la légende des régions tient au-dessus de la ligne du lecteur
@@ -846,7 +848,9 @@ namespace Deck.UI
             // la carte fait 5, 7 ou 9 cases de côté : étiquettes, pastilles et flèches grandissent avec la case (dessinées pour une case de 88)
             float k = Mathf.Clamp(cell / 88f, 0.9f, 1.8f), kk = Mathf.Min(k, 1.5f);
             _feltN = n;
-            DebugGridCases = 0; DebugGridSeen = 0; DebugGridLit = 0; DebugGridTrail = 0;
+            DebugGridCases = 0; DebugGridSeen = 0; DebugGridLit = 0; DebugGridTrail = 0; DebugGridMotifs = 0;
+            // le motif de l'étage, très pâle, sur chaque case face cachée : l'échelle, l'étoile, la feuille, les vagues, le tampon, la coupe
+            string motif = g.floors > 1 && g.theme >= 1 && g.theme <= 6 ? "motif_etage_" + g.theme : null;
             List<F.GridAnnounceV> lit = g.announces.Where(a => !a.old && _gridChecked.Contains(GridAnnKey(a))).ToList();
             int myDir = vote && me >= 0 && me < g.votes.Count ? g.votes[me] : -2;
             Image sheet = GridBox(parent, GridDark, "Plateau");
@@ -907,6 +911,12 @@ namespace Deck.UI
                     TextMeshProUGUI lab = Txt(top, c.rigged ? "FAUSSÉE" : GridKindShort(c.kind), 12, c.trap || c.rigged || door ? (secret ? UiKit.Hex(0xff9a80) : UiKit.Red) : secret ? UiKit.Cream : c.done ? CountGrey : UiKit.Ink, true);
                     lab.enableAutoSizing = true; lab.fontSizeMin = 8; lab.fontSizeMax = Mathf.Min(12f * k, 17f); // sur la carte de 5, les mots restent sobres et ne touchent pas les bords
                     Local(lab.rectTransform, 0f, s * 0.5f - 19f * k, s - 12f * k, 16f * k);
+                }
+                else if (motif != null)
+                {
+                    Image wm = Img(top, motif, "Motif de l'étage");
+                    if (wm.sprite == null) wm.enabled = false;
+                    else { wm.color = new Color(1f, 1f, 1f, 0.2f); Local(wm.rectTransform, 0f, 0f, s * 0.5f, s * 0.5f); DebugGridMotifs++; }
                 }
                 string tipTitle = GridKindName(c.kind) + (c.done ? " (traversée)" : "");
                 string tipText = GridKindText(c.kind, g);
