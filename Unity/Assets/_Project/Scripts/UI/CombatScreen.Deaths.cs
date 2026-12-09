@@ -121,6 +121,8 @@ namespace Deck.UI
         }
         /// <summary>Pour le test : anges tombés en plein combat (pas au dernier coup).</summary>
         public int DebugFellMidFight;
+        /// <summary>Pour le test : un ange tombé avant le dernier coup de son lot (il n'attend pas les autres), et la dernière chute.</summary>
+        public int DebugAshBeforeLast; public string DebugAshLog = "";
 
         /// <summary>La ligne FoeDied : l'heure du dernier coup qui a abattu cet ange.</summary>
         private void NoteDeathHit(EventLine l, float hit)
@@ -137,6 +139,8 @@ namespace Deck.UI
                 if (!uw.dyingPending) continue;
                 uw.dyingPending = false;
                 float hit = _deathHit.TryGetValue(uw.id, out float h) ? h : _lastHitAt;
+                DebugAshLog = (_deathHit.ContainsKey(uw.id) ? "coup mortel" : "sans coup mortel") + " : cendre à +" + (Mathf.Max(Now, hit) - Now).ToString("0.0") + " s, dernier coup du lot à +" + (Mathf.Max(Now, _lastHitAt) - Now).ToString("0.0") + " s";
+                if (_lastHitAt - hit > 0.3f) DebugAshBeforeLast++;
                 uw.dyingStart = Mathf.Max(Now, hit) + DeathDelay;
                 Texture2D sheet = DeathSheet(uw.death);
                 if (sheet == null) continue;

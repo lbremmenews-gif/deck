@@ -246,7 +246,12 @@ namespace Deck.UI
                 _fell = cs.DebugFellMidFight;
                 if (_fell <= 2)
                 {
-                    Debug.Log("[SOLO] ange tombé en plein combat (" + _fell + ")");
+                    yield return null; // FinalizeDying passe juste après FellDeadFoes
+                    Debug.Log("[SOLO] ange tombé en plein combat (" + _fell + ") : " + cs.DebugAshLog + " ; tombés avant le dernier coup : " + cs.DebugAshBeforeLast);
+                    float wait = 0.25f;
+                    var m = System.Text.RegularExpressions.Regex.Match(cs.DebugAshLog, @"cendre à \+([0-9]+[.,][0-9])");
+                    if (m.Success && float.TryParse(m.Groups[1].Value.Replace(',', '.'), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float f)) wait = f + 0.25f;
+                    yield return new WaitForSecondsRealtime(wait); // la planche de cendre est en cours
                     yield return Shot("solo_" + ClassFromArgs() + "_cendre_" + _fell + ".png");
                     yield return new WaitForSecondsRealtime(1.4f);
                     yield return Shot("solo_" + ClassFromArgs() + "_cendre_" + _fell + "_b.png");
