@@ -5,7 +5,7 @@ using Xunit;
 
 namespace Deck.Rules.Tests
 {
-    /// La Gueule du Serpent (Gober, la Proie), le Rodage, le Couteau Planté et la Peau de Crapaud.
+    /// La Gueule du Serpent (Gober, la Bouchée), le Rodage, le Couteau Planté et la Peau de Crapaud.
     public class ArcanaGueuleTests
     {
         private static readonly ArcanaCatalog Cat = ArcanaContent.Build();
@@ -31,7 +31,7 @@ namespace Deck.Rules.Tests
         private static void EndAll(ArcanaCombat k) { foreach (HeroUnit h in k.Heroes.ToList()) if (h.Alive && !h.Ended) k.EndTurn(h.Id); }
 
         [Fact]
-        public void Gober_avale_tout_rond_un_ange_a_un_tiers_de_sa_vie_et_donne_une_Proie()
+        public void Gober_avale_tout_rond_un_ange_a_un_tiers_de_sa_vie_et_donne_une_Bouchée()
         {
             ArcanaCombat k = Fight(ArcanaContent.Serpent, ArcanaContent.Rat);
             FoeUnit f = First(k);
@@ -42,24 +42,24 @@ namespace Deck.Rules.Tests
             k.Play(0, Give(k, 0, "salive"), f.Id);
             Assert.True(f.Alive);
             Assert.Equal(495, f.Hp);
-            Assert.DoesNotContain(h.Hand, c => c.Def.Id == "proie");
+            Assert.DoesNotContain(h.Hand, c => c.Def.Id == "bouchee");
             // Un tiers de sa vie ou moins une fois les dégâts passés : avalé d'un coup, même avec de l'Armure.
             f.Hp = k.GobbleLimit(h, f) + 5; f.Armor = 0;
             k.Play(0, Give(k, 0, "salive"), f.Id);
             Assert.False(f.Alive);
-            Assert.Equal("proie", h.Hand.Last().Def.Id);
-            // Gueule Béante : tous les anges assez bas d'un coup, une Proie chacun.
+            Assert.Equal("bouchee", h.Hand.Last().Def.Id);
+            // Gueule Béante : tous les anges assez bas d'un coup, une Bouchée chacun.
             foreach (FoeUnit o in k.AliveFoes) { o.Hp = 100; o.Armor = 30; }
             int alive = k.AliveFoes.Count();
             Assert.True(alive > 0);
-            int proies = h.Hand.Count(c => c.Def.Id == "proie");
+            int bouchees = h.Hand.Count(c => c.Def.Id == "bouchee");
             k.Play(0, Give(k, 0, "gueule_beante"));
             Assert.False(k.AliveFoes.Any());
-            Assert.Equal(proies + alive, h.Hand.Count(c => c.Def.Id == "proie"));
+            Assert.Equal(bouchees + alive, h.Hand.Count(c => c.Def.Id == "bouchee"));
         }
 
         [Fact]
-        public void La_Proie_rend_de_l_energie_fait_grossir_le_Ventre_pour_la_partie_et_ne_soigne_pas()
+        public void La_Bouchée_rend_de_l_energie_fait_grossir_le_Ventre_pour_la_partie_et_ne_soigne_pas()
         {
             ArcanaCombat k = Fight(ArcanaContent.Serpent, ArcanaContent.Rat);
             HeroUnit h = k.Hero(0);
@@ -69,7 +69,7 @@ namespace Deck.Rules.Tests
             k.Play(0, Give(k, 0, "digestion"));
             int energy = h.Energy;
             int[] hp = k.AliveFoes.Select(f => f.Hp).ToArray();
-            k.Play(0, Give(k, 0, "proie"));
+            k.Play(0, Give(k, 0, "bouchee"));
             Assert.Equal(energy + 1, h.Energy);
             Assert.Equal(bite + 2, h.Familiar.Bite);
             Assert.Equal(20, h.Hp);
@@ -83,7 +83,7 @@ namespace Deck.Rules.Tests
             int before = t.Hp;
             k.Play(0, Give(k, 0, "crochet"), t.Id);
             Assert.Equal(before - 7, t.Hp);
-            // Ravaler son familier compte comme une Proie avalée : Digestion frappe encore, le Ventre grossit.
+            // Ravaler son familier compte comme une Bouchée avalée : Digestion frappe encore, le Ventre grossit.
             hp = k.AliveFoes.Select(f => f.Hp).ToArray();
             k.Play(0, Give(k, 0, "ravaler"));
             Assert.Null(h.Familiar);
@@ -125,21 +125,21 @@ namespace Deck.Rules.Tests
             g.Hp = 3 + 5; g.Armor = 0;
             Assert.Equal(0, k.ViewFor(0).Foes.First(v => v.Id == g.Id).GobbleAt);
             k.Play(0, Give(k, 0, "salive"), g.Id);
-            // Pas avalé, même presque mort : une bouchée, donc une Proie.
+            // Pas avalé, même presque mort : une bouchée, donc une Bouchée.
             Assert.True(g.Alive);
-            Assert.Equal(1, h.Hand.Count(c => c.Def.Id == "proie"));
+            Assert.Equal(1, h.Hand.Count(c => c.Def.Id == "bouchee"));
             // Une seule bouchée par tour.
             g.Hp = 400;
             k.Play(0, Give(k, 0, "salive"), g.Id);
-            Assert.Equal(1, h.Hand.Count(c => c.Def.Id == "proie"));
+            Assert.Equal(1, h.Hand.Count(c => c.Def.Id == "bouchee"));
             Hit(k, 1);
             EndAll(k);
             if (!k.Over && h.Alive)
             {
                 h.Energy = 3;
-                int n = h.Hand.Count(c => c.Def.Id == "proie");
+                int n = h.Hand.Count(c => c.Def.Id == "bouchee");
                 k.Play(0, Give(k, 0, "salive"), g.Id);
-                Assert.Equal(n + 1, h.Hand.Count(c => c.Def.Id == "proie"));
+                Assert.Equal(n + 1, h.Hand.Count(c => c.Def.Id == "bouchee"));
             }
         }
 
@@ -215,11 +215,11 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Les_cartes_neuves_ont_une_scene_et_la_Gueule_a_son_bagage()
         {
-            string[] ids = { "proie", "salive", "crochet", "gueule_beante", "digestion", "grosse_bouchee", "garde_manger", "appetit", "boa",
+            string[] ids = { "bouchee", "salive", "crochet", "gueule_beante", "digestion", "grosse_bouchee", "garde_manger", "appetit", "boa",
                 "vieux_reflexe", "pas_de_cote", "psaume_par_coeur", "langue_fourchue", "couteau_plante", "peau_de_crapaud" };
             foreach (string id in ids) Assert.False(string.IsNullOrEmpty(Cat.Cards[id].Scene), id);
             Assert.Equal("La Gueule", Cat.Styles["gober"].Name);
-            Assert.DoesNotContain("proie", Cat.Classes[ArcanaContent.Serpent].Loot);
+            Assert.DoesNotContain("bouchee", Cat.Classes[ArcanaContent.Serpent].Loot);
             // Aucune de ces cartes ne soigne : la vie reste rare.
             foreach (string id in ids) Assert.DoesNotContain(Cat.Cards[id].Effects, e => e.Op == Op.Heal || e.Op == Op.Drain || e.Op == Op.Revive);
         }

@@ -5,7 +5,7 @@ Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé
 
 Ce qui a changé le 9 décembre après-midi (idées tirées par le fil de recherche d'un autre jeu de cartes, réécrites pour Melchisedec) :
 
-- **La Gueule**, sixième style du Serpent : il **Gobe** un ange affaibli (un tiers de sa vie ou moins) et l'avale tout rond. Chaque **Proie** rend 1 énergie et fait grossir son **Ventre** pour toute la partie (section 5).
+- **La Gueule**, sixième style du Serpent : il **Gobe** un ange affaibli (un tiers de sa vie ou moins) et l'avale tout rond. Chaque **Bouchée** rend 1 énergie et fait grossir son **Ventre** pour toute la partie (section 5).
 - **Le Rodage** : une carte par classe qui s'améliore toute seule après 8 utilisations (section 4 bis).
 - **Le Couteau Planté** (Rat) et la **Peau de Crapaud** (Crapaud), deux cartes à part (section 4 bis).
 
@@ -296,16 +296,16 @@ Combos dans son deck :
   | Le Basilic | 18 | 7 dégâts, 2 Brûlures, et sa proie est Affaiblie. |
 
   Le Serpent commence avec **L'Œuf** dans son jeu (une Couleuvre). Ensuite : Le Nid, Au Pied ! (le familier mord la cible deux fois), La Becquée (+6 PV et +2 Morsure pour tout le combat), L'Hydre, Les Restes (chaque carte Muée lui donne +1 Morsure), Donner de Soi, Le Basilic, Ravaler (le Serpent l'avale et récupère ses PV), La Nichée (un familier revient tout seul), Le Charmeur (il mord deux fois).
-- **La Gueule** (9 décembre) : le Serpent **Gobe**. S'il reste à l'ange un tiers de sa vie ou moins, il l'avale tout rond : l'ange tombe sur-le-champ, Armure comprise, et une **Proie** arrive dans la main du Serpent. La Proie coûte 0 : elle rend 1 énergie, donne 2 Morsure au familier, et fait grossir le **Ventre** de 1. Le Ventre est gardé toute la partie (12 au plus) et toute la table le voit. Crochet (0) fait 5 dégâts plus 2 par point de Ventre, Le Boa 12 plus 2 par point à tous les anges. Un gardien ou Melchisédech est trop gros pour être avalé : le Serpent lui arrache une bouchée (une Proie), une seule par tour. Cartes : Salive, Crochet, Gueule Béante (Gobe tous les anges), Grosse Bouchée, Digestion (chaque Proie avalée : 5 dégâts à tous), L'Appétit Vient (chaque Proie : pioche 1), Garde-Manger (une Proie contre 3 PV), Le Boa. Ravaler son familier compte comme une Proie. La Proie ne soigne pas : la vie reste rare.
+- **La Gueule** (9 décembre) : le Serpent **Gobe**. S'il reste à l'ange un tiers de sa vie ou moins, il l'avale tout rond : l'ange tombe sur-le-champ, Armure comprise, et une **Bouchée** arrive dans la main du Serpent. La Bouchée coûte 0 : elle rend 1 énergie, donne 2 Morsure au familier, et fait grossir le **Ventre** de 1. Le Ventre est gardé toute la partie (12 au plus) et toute la table le voit. Crochet (0) fait 5 dégâts plus 2 par point de Ventre, Le Boa 12 plus 2 par point à tous les anges. Un gardien ou Melchisédech est trop gros pour être avalé : le Serpent lui arrache une Bouchée, une seule par tour. Cartes : Salive, Crochet, Gueule Béante (Gobe tous les anges), Grosse Bouchée, Digestion (chaque Bouchée avalée : 5 dégâts à tous), L'Appétit Vient (chaque Bouchée : pioche 1), Garde-Manger (une Bouchée contre 3 PV), Le Boa. Ravaler son familier compte comme une Bouchée. La Bouchée ne soigne pas : la vie reste rare.
 
-  À quatre, c'est un jeu d'équipe : les alliés amènent l'ange sous le tiers et le laissent au Serpent (« il est à toi ! »). Le possédé, lui, achève l'ange juste avant, et la Proie est perdue : c'est plaidable une fois, pas dix. À l'écran, un trait vert sur la barre de vie de chaque ange montre le seuil.
+  À quatre, c'est un jeu d'équipe : les alliés amènent l'ange sous le tiers et le laissent au Serpent (« il est à toi ! »). Le possédé, lui, achève l'ange juste avant, et la Bouchée est perdue : c'est plaidable une fois, pas dix. À l'écran, un trait vert sur la barre de vie de chaque ange montre le seuil.
 - Autour : le mot-clé **Éphémère** (Feu Follet, Mirage : la carte non jouée est Muée à la fin du tour, ce qui nourrit le plan Mue), Fond du Sac (jouable seulement pioche vide), Crever l'Abcès (brûle les Malédictions de sa main), Ouroboros (chaque Mue blesse tous les ennemis), La Pierre Philosophale (Mythique : les Brûlures ne baissent plus).
 
 Combos dans son deck :
 - *Le Four* : Venin (6), Catalyseur (12), Épidémie (12 tout de suite), puis encore 12 à la fin du tour.
 - *La Peau Morte* : Instinct + Peau Neuve, puis Mue, Vieille Peau, Étincelle : chaque carte brûlée pioche et protège. Le deck fond jusqu'à ne garder que le meilleur.
 - *Le Grand Feu* : Alambic (+2 énergie) puis Déluge de Feu à 5 : 25 dégâts et 10 Brûlures sur tous les ennemis.
-- *La Gueule* : un allié amène l'ange sous le tiers, Salive l'avale, la Proie rend l'énergie de la Salive, et Crochet (gratuit) frappe l'ange suivant avec tout le Ventre de la partie.
+- *La Gueule* : un allié amène l'ange sous le tiers, Salive l'avale, la Bouchée rend l'énergie de la Salive, et Crochet (gratuit) frappe l'ange suivant avec tout le Ventre de la partie.
 - *La Bête* : Les Restes, puis tout ce qui Mue (Mue, Vieille Peau, Brasier) : chaque carte brûlée donne +1 Morsure. Avec Le Charmeur, une Hydre nourrie mord tous les anges deux fois par tour, sans coûter d'énergie.
 
 ## 6. Les combos entre joueurs
@@ -862,8 +862,8 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Au Pied ! | 1 | Attaque | Commune | Ton familier mord la cible 2 fois. Si tu n'en as pas : invoque une Couleuvre. | Coûte 1 de moins. |
 | La Becquée | 1 | Parade | Commune | Ton familier gagne 6 PV et +2 Morsure pour tout le combat. Si tu n'en as pas : invoque une Couleuvre. | Coûte 1 de moins. |
 | Le Nid | 1 | Parade | Commune | Invoque une Couleuvre. Pioche 1. | Coûte 1 de moins. |
-| Salive | 1 | Attaque | Commune | 5 dégâts et 2 Brûlures. Puis Gobe la cible : s'il lui reste un tiers de sa vie ou moins, tu l'avales tout rond et tu reçois une Proie. | 7 dégâts et 3 Brûlures. Puis Gobe la cible : s'il lui reste un tiers de sa vie ou moins, tu l'avales tout rond et tu reçois une Proie. |
-| Crochet | 0 | Attaque | Commune | 5 dégâts, plus 2 par point de Ventre (1 point par Proie avalée depuis le début de la partie). | 7 dégâts, plus 2 par point de Ventre (1 point par Proie avalée depuis le début de la partie). |
+| Salive | 1 | Attaque | Commune | 5 dégâts et 2 Brûlures. Puis Gobe la cible : s'il lui reste un tiers de sa vie ou moins, tu l'avales tout rond et tu reçois une Bouchée. | 7 dégâts et 3 Brûlures. Puis Gobe la cible : s'il lui reste un tiers de sa vie ou moins, tu l'avales tout rond et tu reçois une Bouchée. |
+| Crochet | 0 | Attaque | Commune | 5 dégâts, plus 2 par point de Ventre (1 point par Bouchée avalée depuis le début de la partie). | 7 dégâts, plus 2 par point de Ventre (1 point par Bouchée avalée depuis le début de la partie). |
 | Langue Fourchue | 1 | Attaque | Commune | 5 dégâts. 2 Brûlures. Rodage : s'améliore toute seule après 8 utilisations. | 7 dégâts. 3 Brûlures. Rodage : s'améliore toute seule après 8 utilisations. |
 | Cendres | 1 | Attaque | Peu commune | 6 dégâts, +2 par carte que tu as Muée ce combat. | 8 dégâts, +2 par carte que tu as Muée ce combat. |
 | Catalyseur | 1 | Parade | Peu commune | Double la Brûlure de la cible. Mue. | Coûte 1 de moins. |
@@ -883,9 +883,9 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Venin de Nichée | 1 | Attaque | Peu commune | Ton familier mord la cible, puis elle reçoit 3 Brûlures. Si tu n'en as pas : invoque une Couleuvre. | Ton familier mord la cible, puis elle reçoit 4 Brûlures. Si tu n'en as pas : invoque une Couleuvre. |
 | Mue Sanglante | 0 | Parade | Peu commune | Perds 2 PV. Mue une carte de ta main. Pioche 2. | — |
 | Sang pour Feu | 0 | Parade | Peu commune | Perds 3 PV. Gagne 2 énergie. Pioche 1. Mue. | — |
-| Gueule Béante | 1 | Parade | Peu commune | Gobe TOUS les anges : ceux à qui il reste un tiers de leur vie ou moins sont avalés tout rond (une Proie chacun). Pioche 2. Mue. | Coûte 1 de moins. |
-| Digestion | 1 | Pouvoir | Peu commune | Chaque fois que tu avales une Proie : 5 dégâts à TOUS les anges. | Chaque fois que tu avales une Proie : 7 dégâts à TOUS les anges. |
-| Grosse Bouchée | 2 | Attaque | Peu commune | 16 dégâts. Puis Gobe la cible : à un tiers de sa vie ou moins, tu l'avales tout rond (une Proie). | 22 dégâts. Puis Gobe la cible : à un tiers de sa vie ou moins, tu l'avales tout rond (une Proie). |
+| Gueule Béante | 1 | Parade | Peu commune | Gobe TOUS les anges : ceux à qui il reste un tiers de leur vie ou moins sont avalés tout rond (une Bouchée chacun). Pioche 2. Mue. | Coûte 1 de moins. |
+| Digestion | 1 | Pouvoir | Peu commune | Chaque fois que tu avales une Bouchée : 5 dégâts à TOUS les anges. | Chaque fois que tu avales une Bouchée : 7 dégâts à TOUS les anges. |
+| Grosse Bouchée | 2 | Attaque | Peu commune | 16 dégâts. Puis Gobe la cible : à un tiers de sa vie ou moins, tu l'avales tout rond (une Bouchée). | 22 dégâts. Puis Gobe la cible : à un tiers de sa vie ou moins, tu l'avales tout rond (une Bouchée). |
 | Instinct | 2 | Pouvoir | Rare | Chaque carte que tu Mues te fait piocher 1. | Coûte 1 de moins. |
 | Décoction 🤝 | 0 | Parade | Rare | Ce tour, chaque coup d'Attaque d'un allié pose 2 Brûlures. | — |
 | Vapeurs | 1 | Pouvoir | Rare | Au début de ton tour : 2 Brûlures à TOUS les ennemis. | Au début de ton tour : 3 Brûlures à TOUS les ennemis. |
@@ -895,11 +895,11 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Fièvre | 1 | Pouvoir | Rare | Au début de ton tour, si tu es à la moitié de tes PV ou moins : +1 énergie. | Coûte 1 de moins. |
 | Fond du Sac | 0 | Attaque | Rare | Jouable seulement si ta pioche est vide. 18 dégâts à TOUS les ennemis. | Jouable seulement si ta pioche est vide. 25 dégâts à TOUS les ennemis. |
 | Le Basilic | 2 | Parade | Rare | Invoque un Basilic : 18 PV, il mord pour 7, pose 2 Brûlures et Affaiblit sa proie. Mue. | Coûte 1 de moins. |
-| Ravaler | 0 | Parade | Rare | Avale ton familier : tu récupères les PV qui lui restaient, et c'est une Proie avalée. Pioche 2. Mue. | — |
+| Ravaler | 0 | Parade | Rare | Avale ton familier : tu récupères les PV qui lui restaient, et c'est une Bouchée avalée. Pioche 2. Mue. | — |
 | La Nichée | 2 | Pouvoir | Rare | Au début de ton tour, si tu n'as pas de familier : invoque une Couleuvre. | Coûte 1 de moins. |
 | Gaver | X | Attaque | Rare | Coûte X. Ton familier gagne 4 PV, puis mord X fois. Si tu n'en as pas : invoque une Couleuvre, qui mord X fois. | Coûte X. Ton familier gagne 6 PV, puis mord X fois. Si tu n'en as pas : invoque une Couleuvre, qui mord X fois. |
-| Garde-Manger | 1 | Parade | Rare | Perds 3 PV. Ajoute 1 Proie à ta main. Pioche 1. Mue. | Coûte 1 de moins. |
-| L'Appétit Vient | 1 | Pouvoir | Rare | Chaque fois que tu avales une Proie : pioche 1. | Chaque fois que tu avales une Proie : pioche 2. |
+| Garde-Manger | 1 | Parade | Rare | Perds 3 PV. Ajoute 1 Bouchée à ta main. Pioche 1. Mue. | Coûte 1 de moins. |
+| L'Appétit Vient | 1 | Pouvoir | Rare | Chaque fois que tu avales une Bouchée : pioche 1. | Chaque fois que tu avales une Bouchée : pioche 2. |
 | Ouroboros | 2 | Pouvoir | Légendaire | Chaque carte que tu Mues inflige 4 dégâts à TOUS les ennemis. | Chaque carte que tu Mues inflige 6 dégâts à TOUS les ennemis. |
 | Bûcher des Vanités 🤝 | 9 | Attaque | Légendaire | 40 dégâts à TOUS les ennemis. Coûte 1 de moins par carte Muée par N'IMPORTE QUEL joueur pendant ce combat. | 56 dégâts à TOUS les ennemis. Coûte 1 de moins par carte Muée par N'IMPORTE QUEL joueur pendant ce combat. |
 | Déluge de Feu | X | Attaque | Légendaire | Coûte X. X fois : 5 dégâts et 2 Brûlures à TOUS les ennemis. | Coûte X. X fois : 7 dégâts et 2 Brûlures à TOUS les ennemis. |
@@ -909,7 +909,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | La Pierre Philosophale | 3 | Pouvoir | Mythique | Les Brûlures ne baissent plus. | Coûte 1 de moins. |
 | I · Le Bateleur | 3 | Pouvoir | Mythique | La première carte que tu joues chaque tour est jouée deux fois. | Coûte 1 de moins. |
 | Neuf Heures | 2 | Attaque | Interdit | La cible perd la moitié de ses PV restants (un quart pour un boss). Une carte de ton deck, tirée au hasard, est coupée : elle ne revient pas de la partie. Mue. | — |
-| Proie | 0 | Parade | Jeton | Avale-la : gagne 1 énergie, ton Ventre grossit de 1 pour toute la partie, et ton familier gagne 2 Morsure. Mue. | — |
+| Bouchée | 0 | Parade | Jeton | Avale-la : gagne 1 énergie, ton Ventre grossit de 1 pour toute la partie, et ton familier gagne 2 Morsure. Mue. | — |
 
 ### Les quatre souvenirs interdits
 
@@ -981,7 +981,7 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 
 **La partie en 4 étages et 16 combats.** Le jeu se joue en 4 étages (fil « grande carte ») : environ 25 pas et 16 combats par partie depuis la demande de Loïc du 9 décembre (« une vingtaine de combats »), avec un Péage qui permet d'éviter certains combats et la Révélation du possédé en plein combat. Le déroulé écrit `run.Steps` = pas × 2 / 5. Mesuré sur 1 000 parties entières de robots (`cartejeu 1000` sur la branche du fil grande carte, avec le Tri) : **la table gagne 48 %**, atteint Melchisédech 72 fois sur 100 et le bat 67 fois sur 100 ; 27 % des tables meurent en chemin. Le deck final fait 28 cartes (48 sans le Tri). À 120 parties, ces chiffres bougent de 9 points d'un tirage à l'autre : mesurer sur 600 au moins.
 
-**La Gueule, mesurée.** La première version (l'ange « Gobé » donnait une Proie s'il tombait dans le tour) ne gagnait que 29 % des parties chez les robots, contre 47 % en moyenne : les anges tombent trop rarement au bon moment, et face à un gardien seul le style ne rapportait rien. Trois changements l'ont ramenée dans la moyenne (46 %) : le seuil « un tiers de sa vie », la bouchée arrachée aux gardiens (une Proie par tour), et le Ventre gardé toute la partie. Avec les nouvelles cartes, la partie en 4 étages était descendue à 41 % : la courbe a été adoucie d'un cran (anges à 22 % de dégâts au lieu de 23, Melchisédech à 48 % de PV et 38 % de dégâts au lieu de 50 et 40) pour revenir à 49 %.
+**La Gueule, mesurée.** La première version (l'ange « Gobé » donnait une Bouchée s'il tombait dans le tour) ne gagnait que 29 % des parties chez les robots, contre 47 % en moyenne : les anges tombent trop rarement au bon moment, et face à un gardien seul le style ne rapportait rien. Trois changements l'ont ramenée dans la moyenne (46 %) : le seuil « un tiers de sa vie », la Bouchée arrachée aux gardiens (une par tour), et le Ventre gardé toute la partie. Avec les nouvelles cartes, la partie en 4 étages était descendue à 41 % : la courbe a été adoucie d'un cran (anges à 22 % de dégâts au lieu de 23, Melchisédech à 48 % de PV et 38 % de dégâts au lieu de 50 et 40) pour revenir à 49 %.
 
 **Le sang versé revient à moitié.** Avec la vie rare, le style du Sang (payer ses cartes en PV) tombait à 34 % d'après la sonde du fil de recherche, 10 points sous la moyenne. Loïc a choisi de rendre la moitié de ce sang après chaque combat gagné (section 13) : le Sang remonte à 49 %.
 
@@ -1026,7 +1026,7 @@ Pour relancer : `dotnet run -c Release --project Prototype/Sim -- arcanes vite 6
 - Partie complète : mettre `run.Chapter` à jour (1 à 6), il règle le niveau du combat final. Rencontres `ch1_a` … `ch6_boss`.
 - Le Fez : événement `fez`, à ne proposer que si `run.CanOffer(ev)` (une fois par partie). Rien à faire ensuite : `run.StartFinal()` applique le bonus du bon camp, et le combat émet un événement `Buffed` de clé `fez` (table aidée) ou `sceau` (Melchisédech aidé). Pour dessiner le fez sur le porteur : `run.Fez`.
 - Événements votés : `Catalog.Events`, `run.OpenVote(ev)`, `run.ResolveEvent(ev, vote)`, `run.ResolveNaming` (Guichet), `run.UseHammer` (Marteau). Le champ `Vocal` dit si le micro s'ouvre, `DiscussSeconds` pour combien de temps.
-- La Gueule, le Rodage, le Couteau, la Peau (9 décembre) : `FoeView.GobbleAt` (PV sous lesquels un Serpent qui Gobe avale l'ange ; 0 pour un gardien), `HeroView.Belly` et l'état `ventre` (public), `HeroLoadout.Belly` (gardé d'un combat à l'autre), `CardView.BreakIn` et `Uses` (« 3 sur 8 »), états d'ange `couteau`. Événements : `gobe` (ange avalé), `proie`, `bouchee`, `ventre`, `digestion`, `rodage`, `couteau_plante`, `couteau`, `couteau_revient`, `peau_de_crapaud`. Textes des bulles : `ArcanaContent.GobbleRule` et `BellyRule`. Réglages : `Balance.GobblePercent` 33, `BellyMax` 12, `GobbleBite`.
+- La Gueule, le Rodage, le Couteau, la Peau (9 décembre) : `FoeView.GobbleAt` (PV sous lesquels un Serpent qui Gobe avale l'ange ; 0 pour un gardien), `HeroView.Belly` et l'état `ventre` (public), `HeroLoadout.Belly` (gardé d'un combat à l'autre), `CardView.BreakIn` et `Uses` (« 3 sur 8 »), états d'ange `couteau`. Événements : `gobe` (ange avalé), `bouchee` (une Bouchée arrive en main), `ventre`, `digestion`, `rodage`, `couteau_plante`, `couteau`, `couteau_revient`, `peau_de_crapaud`. Textes des bulles : `ArcanaContent.GobbleRule` et `BellyRule`. Réglages : `Balance.GobblePercent` 33, `BellyMax` 12, `GobbleBite`.
 - `FoeView.Intents` : les intentions sous forme lisible par l'écran (genre, valeur, nombre de coups, cible, cachée ou non).
 - `VoteSession` et `Tribunal` : votes d'événements et tribunal.
 - Raretés : `Rarity.PeuCommune` et `Rarity.Mythique` (ajoutées en fin d'énumération). `run.Offers(joueur)` tire selon le dernier combat gagné (`run.OfferTier` : 0 ordinaire, 1 élite, 2 boss) ; `run.Offers(joueur, genre)` pour choisir soi-même (boutique).

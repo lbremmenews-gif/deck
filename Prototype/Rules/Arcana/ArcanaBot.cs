@@ -369,7 +369,7 @@ namespace Deck.Rules.Arcana
                     // Les familiers du Serpent.
                     case Op.Summon: s += SummonValue(k, h, fx.CardId); break;
                     case Op.Gobble:
-                        // Gober : un ange assez bas tombe d'un coup (les dégâts de la carte passent avant) et rend une Proie.
+                        // Gober : un ange assez bas tombe d'un coup (les dégâts de la carte passent avant) et rend une Bouchée.
                         bool bit = false;
                         foreach (FoeUnit gf in fx.Sel == Sel.AllEnemies ? k.AliveFoes : tf != null ? new[] { tf } : new FoeUnit[0])
                         {
@@ -392,7 +392,7 @@ namespace Deck.Rules.Arcana
                         else s += (fx.X ? x : Math.Max(1, fx.Amount)) * (h.Familiar.Bite + h.Familiar.Def.Burn * 1.5) * (h.Familiar.Def.All ? k.AliveFoes.Count() : 1);
                         break;
                     case Op.Feed:
-                        if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : d.Id == "proie" ? 0 : -6;
+                        if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : d.Id == "bouchee" ? 0 : -6;
                         else s += n * 0.55 + fx.Per * (k.Round <= 3 ? 4.5 : 2.5) * (h.Familiar.Def.All ? 2 : 1);
                         break;
                     case Op.Devour: s += h.Familiar == null ? -8 : Math.Min(h.Familiar.Hp, k.HealRoom(h)) * 1.1 - 7 - h.Familiar.Bite; break;

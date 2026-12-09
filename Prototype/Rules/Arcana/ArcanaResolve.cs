@@ -392,7 +392,7 @@ namespace Deck.Rules.Arcana
         public int StartHp;
         /// PV que ses propres cartes lui ont coûtés pendant ce combat : la moitié lui revient si le combat est gagné.
         public int SelfBled;
-        /// « Le Ventre » : Proies avalées depuis le début de la partie (0 pour qui ne joue pas la Gueule).
+        /// « Le Ventre » : Bouchées avalées depuis le début de la partie (0 pour qui ne joue pas la Gueule).
         public int Belly;
         /// La Maîtrise (publique) : le style du héros (archétype et nom), ses cartes de ce style, son palier (0 à 2),
         /// et si la remise du tour (palier 2) est encore à prendre.

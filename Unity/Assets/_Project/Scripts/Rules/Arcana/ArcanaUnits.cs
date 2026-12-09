@@ -90,7 +90,7 @@ namespace Deck.Rules.Arcana
         public int Voices;
         /// PV perdus ce combat par les cartes du héros lui-même (Saignée, Sang Brûlant...).
         public int SelfBled;
-        /// « Le Ventre » : Proies avalées depuis le début de la PARTIE (HeroLoadout.Belly). Certaines cartes de la Gueule frappent plus fort avec lui.
+        /// « Le Ventre » : Bouchées avalées depuis le début de la PARTIE (HeroLoadout.Belly). Certaines cartes de la Gueule frappent plus fort avec lui.
         public int Belly;
         /// Le tour de sa dernière bouchée arrachée à un gardien (une seule par tour).
         public int BitRound = -1;
@@ -110,7 +110,7 @@ namespace Deck.Rules.Arcana
         public int Force;
         public int TempForce;
         public int Thorns;
-        /// Proies avalées ce tour (La Gueule). Tour où la Peau de Crapaud a déjà donné sa Force.
+        /// Bouchées avalées ce tour (La Gueule). Tour où la Peau de Crapaud a déjà donné sa Force.
         public int Swallowed, SkinRound = -1;
         public int TempThorns;
         public int BurnOnHit;
@@ -204,7 +204,7 @@ namespace Deck.Rules.Arcana
         public int PatternIndex;
         public bool Enraged;
         public int ExposedBy = -1;
-        /// Gobé par ce héros (-1 : non) jusqu'au début du prochain tour : s'il meurt d'ici là, ce héros reçoit une Proie.
+        /// Gobé par ce héros (-1 : non) jusqu'au début du prochain tour : s'il meurt d'ici là, ce héros reçoit une Bouchée.
         /// Le Couteau Planté : qui l'a planté (-1 : personne), combien il fait par carte, et la carte elle-même (elle revient si l'ange meurt).
         public int KnifeBy = -1, Knife;
         public CardInst KnifeCard;
@@ -244,7 +244,7 @@ namespace Deck.Rules.Arcana
         /// jusqu'à ce que la table trouve la Repousse. Public : sa carte est déchirée à l'épaule.
         public bool LostArm;
         public bool Possessed;
-        /// « Le Ventre » du Serpent : Proies avalées depuis le début de la partie. Public : toute la table voit la bosse.
+        /// « Le Ventre » du Serpent : Bouchées avalées depuis le début de la partie. Public : toute la table voit la bosse.
         public int Belly;
         public int Hp = -1;
         /// PV max du joueur (0 = ceux de sa classe). Certains événements les font bouger.

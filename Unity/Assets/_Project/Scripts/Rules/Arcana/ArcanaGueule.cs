@@ -1,7 +1,7 @@
 namespace Deck.Rules.Arcana
 {
     /// Idées tirées de la recherche du 9 décembre (/mnt/project-files/recherche/RECHERCHE_SHROOM_AND_GLOOM.md), refaites pour Melchisedec :
-    /// - « La Gueule », un style du Serpent : on Gobe un ange ; s'il tombe avant le prochain tour, une Proie arrive dans la main du Serpent
+    /// - « La Gueule », un style du Serpent : on Gobe un ange ; s'il tombe avant le prochain tour, une Bouchée arrive dans la main du Serpent
     ///   (1 énergie, +2 Morsure pour le familier). Jamais de soin : la vie reste rare.
     /// - Le « Rodage » : une carte qui s'améliore toute seule après 8 utilisations dans la partie (une par classe).
     /// - Le Couteau Planté du Rat et la Peau de Crapaud, deux cartes isolées.
@@ -9,54 +9,54 @@ namespace Deck.Rules.Arcana
     {
         public const int BreakInUses = 8;
         /// Le mot « Gober », pour les bulles d'explication.
-        public const string GobbleRule = "Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Proie. Un gardien ou Melchisédech est trop gros : le Serpent lui arrache une bouchée (une Proie), une seule par tour.";
-        public const string BellyRule = "Ventre : 1 point par Proie avalée, gardé toute la partie (12 au plus). Crochet et Le Boa frappent plus fort avec lui.";
+        public const string GobbleRule = "Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.";
+        public const string BellyRule = "Ventre : 1 point par Bouchée avalée, gardé toute la partie (12 au plus). Crochet et Le Boa frappent plus fort avec lui.";
 
         private static void GueuleCards(ArcanaCatalog c)
         {
             // ---------- Serpent : La Gueule ----------
-            ArcanaCard proie = Card(c, Serpent, Rarity.Jeton, "gober", "proie", "Proie", 0, P, Aim.None,
+            ArcanaCard bouchee = Card(c, Serpent, Rarity.Jeton, "gober", "bouchee", "Bouchée", 0, P, Aim.None,
                 "Avale-la : gagne 1 énergie, ton Ventre grossit de 1 pour toute la partie, et ton familier gagne 2 Morsure. Mue.",
                 F(Op.Energy, 1, Sel.Self), Feed(0, 2), F(Op.Swallow));
-            proie.Exhaust = true;
-            proie.Scene = "Le serpent, la gueule décrochée, avale d'un trait un petit ange qui gigote encore.";
+            bouchee.Exhaust = true;
+            bouchee.Scene = "Le serpent, la gueule décrochée, avale d'un trait un petit ange qui gigote encore.";
             Bridge(Card(c, Serpent, C1, "gober", "salive", "Salive", 1, A, Aim.Enemy,
-                "{0} dégâts et {1} Brûlures. Puis Gobe la cible : s'il lui reste un tiers de sa vie ou moins, tu l'avales tout rond et tu reçois une Proie.",
+                "{0} dégâts et {1} Brûlures. Puis Gobe la cible : s'il lui reste un tiers de sa vie ou moins, tu l'avales tout rond et tu reçois une Bouchée.",
                 Dmg(5), Put(Suit.Baton, 2), F(Op.Gobble)),
                 "brulure", "Le serpent bave sur un ange, qui regarde le filet de salive descendre le long de son aile.");
             Bridge(Card(c, Serpent, C1, "gober", "crochet", "Crochet", 0, A, Aim.Enemy,
-                "{0} dégâts, plus 2 par point de Ventre (1 point par Proie avalée depuis le début de la partie).",
+                "{0} dégâts, plus 2 par point de Ventre (1 point par Bouchée avalée depuis le début de la partie).",
                 DmgS(5, Scale.Belly, 2)),
                 null, "Le serpent, le ventre encore rond, plante un seul crochet dans l'ange suivant.");
             Bridge(Card(c, Serpent, PC, "gober", "gueule_beante", "Gueule Béante", 1, P, Aim.None,
-                "Gobe TOUS les anges : ceux à qui il reste un tiers de leur vie ou moins sont avalés tout rond (une Proie chacun). Pioche 2. Mue.",
+                "Gobe TOUS les anges : ceux à qui il reste un tiers de leur vie ou moins sont avalés tout rond (une Bouchée chacun). Pioche 2. Mue.",
                 F(Op.Gobble, 0, Sel.AllEnemies), Draw(2)),
                 "mue", "Le serpent ouvre une gueule plus large que le cadre ; trois anges se penchent pour voir le fond.");
             c.Cards["gueule_beante"].Exhaust = true;
             Bridge(Power(c, Serpent, PC, "gober", "digestion", "Digestion", 1,
-                "Chaque fois que tu avales une Proie : {p} dégâts à TOUS les anges.", PassiveKind.SwallowAoe, 5),
+                "Chaque fois que tu avales une Bouchée : {p} dégâts à TOUS les anges.", PassiveKind.SwallowAoe, 5),
                 null, "Le serpent dort, une bosse au milieu du corps ; autour de lui, les anges se tiennent le ventre.");
             Bridge(Card(c, Serpent, PC, "gober", "grosse_bouchee", "Grosse Bouchée", 2, A, Aim.Enemy,
-                "{0} dégâts. Puis Gobe la cible : à un tiers de sa vie ou moins, tu l'avales tout rond (une Proie).",
+                "{0} dégâts. Puis Gobe la cible : à un tiers de sa vie ou moins, tu l'avales tout rond (une Bouchée).",
                 Dmg(16), F(Op.Gobble)),
                 "alambic", "Le serpent referme la gueule sur l'ange jusqu'aux épaules ; on ne voit plus que deux pieds et une auréole de travers.");
             ArcanaCard festin = Bridge(Card(c, Serpent, R, "gober", "garde_manger", "Garde-Manger", 1, P, Aim.None,
-                "Perds 3 PV. Ajoute 1 Proie à ta main. Pioche 1. Mue.",
-                F(Op.LoseHp, 3, Sel.Self), Give("proie", 1), Draw(1)),
+                "Perds 3 PV. Ajoute 1 Bouchée à ta main. Pioche 1. Mue.",
+                F(Op.LoseHp, 3, Sel.Self), Give("bouchee", 1), Draw(1)),
                 "sang", "Le serpent sort de sous une pierre une proie qu'il gardait pour plus tard, et la tend à son familier.");
             festin.Exhaust = true;
             Bridge(Power(c, Serpent, R, "gober", "appetit", "L'Appétit Vient", 1,
-                "Chaque fois que tu avales une Proie : pioche {p}.", PassiveKind.SwallowDraw, 1),
+                "Chaque fois que tu avales une Bouchée : pioche {p}.", PassiveKind.SwallowDraw, 1),
                 null, "Le serpent, une serviette nouée autour du cou, regarde le prochain ange en se léchant les babines.");
             Bridge(Card(c, Serpent, L, "gober", "boa", "Le Boa", 3, A, Aim.None,
                 "{0} dégâts, plus 2 par point de Ventre, à TOUS les anges. Puis Gobe TOUS les anges (avalés à un tiers de leur vie ou moins).",
                 DmgS(12, Scale.Belly, 2, Suit.Epee, Sel.AllEnemies), F(Op.Gobble, 0, Sel.AllEnemies)),
                 null, "Le serpent, devenu énorme, s'enroule autour de tous les anges à la fois et serre.");
 
-            // Ravaler son familier (carte de la Bête) compte comme une Proie avalée : elle relie la Bête et la Gueule.
+            // Ravaler son familier (carte de la Bête) compte comme une Bouchée avalée : elle relie la Bête et la Gueule.
             ArcanaCard rav = c.Cards["ravaler"];
             rav.Archetype2 = "gober";
-            rav.Text = "Avale ton familier : tu récupères les PV qui lui restaient, et c'est une Proie avalée. Pioche 2. Mue.";
+            rav.Text = "Avale ton familier : tu récupères les PV qui lui restaient, et c'est une Bouchée avalée. Pioche 2. Mue.";
 
             // ---------- Le Rodage : une carte par classe ----------
             ArcanaCard r1 = Bridge(Card(c, Crapaud, C1, "carapace", "vieux_reflexe", "Vieux Réflexe", 1, P, Aim.None,

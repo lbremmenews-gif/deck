@@ -53,7 +53,7 @@ namespace Deck.Rules.Arcana
         Bubble, Pop, Slip, Fish,
         /// Le Chien. Fang : +Amount Croc pour le combat. DogBite : il mord Amount fois. Prey : l'ange visé devient sa Proie.
         Fang, DogBite, Prey,
-        /// La Gueule du Serpent : Gober un ange (s'il meurt avant le prochain tour, une Proie arrive dans la main du Serpent) ; avaler une Proie.
+        /// La Gueule du Serpent : Gober un ange (s'il meurt avant le prochain tour, une Bouchée arrive dans la main du Serpent) ; avaler une Bouchée.
         /// Le Couteau Planté du Rat : Amount dégâts à cet ange pour chaque autre carte que le Rat joue.
         Gobble, Swallow, Knife
     }
@@ -70,7 +70,7 @@ namespace Deck.Rules.Arcana
         Bubbles, DiscardPile, Fang,
         /// Glissant du Poisson ; le double sur la Proie du Chien.
         Slip, DoubleIfPrey,
-        /// Le Ventre du héros (Proies avalées depuis le début de la partie) × Per / Div.
+        /// Le Ventre du héros (Bouchées avalées depuis le début de la partie) × Per / Div.
         Belly
     }
 
@@ -103,7 +103,7 @@ namespace Deck.Rules.Arcana
         AllyBite, BiteEvery, GuardBite, HurtFang, BiteTwice, BiteAll, PreyShare, TurnFang,
         /// Une bulle au début de chaque tour (Poisson) ; plus de dégâts sur la Proie, qui se remplace seule ; chaque morsure protège le plus blessé (Chien).
         TurnBubble, PreyMore, BiteArmor,
-        /// La Gueule du Serpent (ArcanaGueule.cs) : chaque Proie avalée frappe tous les anges ; chaque Proie avalée fait piocher.
+        /// La Gueule du Serpent (ArcanaGueule.cs) : chaque Bouchée avalée frappe tous les anges ; chaque Bouchée avalée fait piocher.
         SwallowAoe, SwallowDraw
     }
 
@@ -367,7 +367,7 @@ namespace Deck.Rules.Arcana
         /// Les gardiens et Melchisédech sont trop gros : ils ne s'avalent pas.
         public int GobblePercent = 33;
         public int GobbleBellyPer = 0;
-        /// Gober un gardien ou Melchisédech : une bouchée (une Proie) par tour au plus.
+        /// Gober un gardien ou Melchisédech : une Bouchée par tour au plus.
         public bool GobbleBite = true;
         /// Le Ventre ne grossit pas au-delà.
         public int BellyMax = 12;
