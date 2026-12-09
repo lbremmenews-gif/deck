@@ -813,7 +813,7 @@ namespace Deck.UI
                 // Deux lignes par bouton, à la même taille pour les quatre : le nom, puis où il en est (capture du 9 décembre : « · fait »
                 // au bout du nom rapetissait un bouton sur deux, et un sabotage impossible ici ressemblait à un sabotage déjà fait).
                 string state = c.used ? "fait" : ball && g.fog ? "déjà troublée" : ball ? (c.left > 1 ? "encore " + c.left + " fois" : "encore 1 fois") : !ok ? "aucune case voisine" : "une fois";
-                string label = c.name + "\n<size=78%><i>" + state + "</i></size>";
+                string label = c.name + "\n<size=88%><i>" + state + "</i></size>";
                 Action act = !ok ? (Action)null : ball ? () => { _gridCoupPick = -1; PlayFlow(FK.Coup, id); } : () => { _gridCoupPick = id; Redraw(); };
                 Button b = KitButton(_phase, "bouton_sombre", label, cx0 + i * cstep, 960f, cw, 64f, four ? 14f : 16f, UiKit.Cream, act);
                 TextMeshProUGUI bl = b.GetComponentInChildren<TextMeshProUGUI>();
@@ -916,7 +916,7 @@ namespace Deck.UI
                 {
                     Image wm = Img(top, motif, "Motif de l'étage");
                     if (wm.sprite == null) wm.enabled = false;
-                    else { wm.color = new Color(1f, 1f, 1f, 0.2f); Local(wm.rectTransform, 0f, 0f, s * 0.5f, s * 0.5f); DebugGridMotifs++; }
+                    else { wm.color = new Color(1f, 1f, 1f, 0.16f); Local(wm.rectTransform, 0f, 0f, s * 0.5f, s * 0.5f); DebugGridMotifs++; }
                 }
                 string tipTitle = GridKindName(c.kind) + (c.done ? " (traversée)" : "");
                 string tipText = GridKindText(c.kind, g);
