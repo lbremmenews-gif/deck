@@ -22,8 +22,9 @@ namespace Deck.UI
             return SoloClass;
         }
         private readonly HashSet<string> _badges = new HashSet<string>();
-        private int _combatNo = -1, _roundShot, _gobble, _fallShot;
-        private bool _wasCombat, _styleTaken, _rodageShot, _wordsSeen;
+        private int _combatNo = -1, _roundShot, _gobble, _fallShot, _gageShot, _bothShot, _seizeShot;
+        private readonly Dictionary<int, int> _lastGage = new Dictionary<int, int>();
+        private bool _wasCombat, _styleTaken, _rodageShot, _wordsSeen, _roleSeen;
         public static string StyleFromArgs()
         {
             string[] a = System.Environment.GetCommandLineArgs();
@@ -145,6 +146,8 @@ namespace Deck.UI
                     if (offer != null) { _c.Submit(PlayerIntent.Flow(v.playerId, Deck.Rules.Flow.IntentKind.Bag, offer.index)); yield return new WaitForSecondsRealtime(0.5f); }
                 }
                 // Les nouveaux héros (Poisson, Chien) : un tour 2 par combat, la 1re apparition de chaque pastille, le 1er héros tombé, un ange qu'on peut gober
+                // si le sort tombe sur moi, « j'accepte » : sinon la carte du Possédé reste devant toutes les captures
+                if (v.isTraitor && !_roleSeen) { _roleSeen = true; Debug.Log("[SOLO] je suis le possédé : j'accepte"); _c.Ui.MarkRevealSeen(v.playerId); yield return new WaitForSecondsRealtime(0.3f); }
                 bool inFight = v.phase == "Combat" && !v.over && v.hasFlow && v.flow != null && v.flow.combat != null;
                 if (inFight && !_wasCombat) { _combatNo++; _roundShot = 0; }
                 _wasCombat = inFight;
@@ -157,6 +160,16 @@ namespace Deck.UI
                         if (_badges.Add("heros:" + s.id)) { Debug.Log("[SOLO] pastille de héros : " + s.id + " « " + s.name + " » " + s.amount + " sur " + h.classId); if (_badges.Count < 14) yield return BadgeShot("heros_" + s.id); }
                     if (_gobble == 0 && cb.foes.Exists(f => f.alive && f.gobbleAt > 0 && f.hp <= f.gobbleAt)) { _gobble = 1; Debug.Log("[SOLO] un ange peut être gobé"); yield return BadgeShot("gober"); }
                     if (_fallShot == 0 && cb.heroes.Exists(h => !h.alive)) { _fallShot = 1; Debug.Log("[SOLO] un héros tombé"); yield return new WaitForSecondsRealtime(1.5f); yield return BadgeShot("heros_tombe"); }
+                    // le Gage du Rat (9 décembre) : trait doré sur la barre de vie, puis SAISI quand le Gage rattrape les PV
+                    var scr = _c.Ui.Combat;
+                    if (scr != null && _gageShot == 0 && scr.DebugGageMarks > 0) { _gageShot = 1; Debug.Log("[SOLO] trait doré du Gage à " + scr.DebugGageAt.ToString("0.00")); yield return BadgeShot("gage_trait"); }
+                    if (scr != null && _bothShot == 0 && scr.DebugGageMarks > 0 && scr.DebugGobbleMarks > 0) { _bothShot = 1; Debug.Log("[SOLO] trait doré " + scr.DebugGageAt.ToString("0.00") + " et croc vert " + scr.DebugGobbleAt.ToString("0.00") + " sur les barres"); yield return BadgeShot("gage_et_croc"); }
+                    foreach (var f in cb.foes)
+                    {
+                        int g = f.marks != null && f.marks.Count > 3 ? f.marks[3] : 0;
+                        if (!f.alive && _seizeShot == 0 && _lastGage.TryGetValue(f.id, out int lg) && lg > 0) { _seizeShot = 1; Debug.Log("[SOLO] un ange au Gage " + lg + " est tombé (Saisie ?)"); yield return new WaitForSecondsRealtime(0.1f); yield return Shot("solo_" + ClassFromArgs() + "_saisi.png"); }
+                        if (f.alive) _lastGage[f.id] = g; else _lastGage.Remove(f.id);
+                    }
                     var rod = cb.hand.Find(h => h.breakIn > 0);
                     if (!_rodageShot && rod != null) { _rodageShot = true; Debug.Log("[SOLO] Rodage en main : " + rod.name + " " + rod.uses + " sur " + rod.breakIn); yield return BadgeShot("rodage"); }
                     if (_combatNo < 4 && _roundShot == 0 && cb.round >= 2) { _roundShot = 1; yield return BadgeShot("combat" + (_combatNo + 1) + "_tour2"); }

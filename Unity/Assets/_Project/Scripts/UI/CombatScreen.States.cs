@@ -160,7 +160,7 @@ namespace Deck.UI
                 if (names)
                 {
                     TextMeshProUGUI nm = Txt(cell, StateLabel(s), 12f * scale, s.bad ? PillBadInk : PillGoodInk, true, TextAlignmentOptions.Center, 1);
-                    Local(nm.rectTransform, 0f, ph * 0.5f + PillNameH * scale * 0.5f, pw + gap, PillNameH * scale);
+                    Local(nm.rectTransform, 0f, ph * 0.5f + PillNameH * scale * 0.5f, pw - 2f, PillNameH * scale); // un peu plus étroit que la pastille : deux noms voisins (ENTAILLE, BRÛLURE) ne se touchent plus
                     nm.enableAutoSizing = true; nm.fontSizeMin = 6f; nm.fontSizeMax = 12f * scale;
                     nm.textWrappingMode = TextWrappingModes.NoWrap;
                     nm.outlineWidth = 0.2f; nm.outlineColor = UiKit.Cream;
