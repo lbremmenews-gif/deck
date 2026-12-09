@@ -15,16 +15,16 @@ namespace Deck.UI
     public sealed partial class CombatScreen
     {
         private const float FallLife = 0.5f, RiseLife = 0.4f, FallScale = 0.65f;
-        private static readonly Color FallTint = new Color(0.8f, 0.77f, 0.75f, 1f);
+        private static readonly Color FallTint = new Color(0.86f, 0.83f, 0.81f, 1f);
 
-        /// <summary>Les yeux de chaque héros sur l'image 0 de sa planche (repère 384 × 600) : x, y du centre, largeur de la croix.
+        /// <summary>Les yeux de chaque héros sur l'image 0 de sa planche (repère 384 × 600) : x, y du centre, largeur de la croix (plus large que l'œil : couchée, la carte est petite, la croix doit se lire de loin).
         /// Ordre de GreyboxArt.HeroCard : 0 Rat, 1 Crapaud, 2 Hibou, 3 Serpent. Le Rat et le Serpent sont de profil : un seul œil.</summary>
         private static readonly float[][] HeroEyes =
         {
-            new[] { 225f, 188f, 52f },
-            new[] { 131f, 197f, 70f, 256f, 197f, 70f },
-            new[] { 157f, 192f, 66f, 228f, 192f, 66f },
-            new[] { 267f, 183f, 50f },
+            new[] { 225f, 188f, 64f },
+            new[] { 131f, 197f, 84f, 256f, 197f, 84f },
+            new[] { 157f, 192f, 70f, 228f, 192f, 70f },
+            new[] { 267f, 183f, 62f },
         };
 
         /// <summary>Pour le test : chutes lancées, héros couchés à l'écran, croix posées, dernière chute.</summary>

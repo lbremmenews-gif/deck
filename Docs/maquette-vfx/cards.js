@@ -243,8 +243,19 @@
       // pattes avant
       shape(ctx, r, [[150, 470], [116, 560], [96, 590], [130, 584], [146, 598], [166, 582], [188, 590], [180, 500]], LC(0, GREEN), 6);
       if (ROBOT === 0) { tinDeco(ctx, r, [160, 500], [142, 574], [162, 486]); tinBulb(ctx, r, 150, 476, -30, -22, P); }
+      // À Forge 20 (demande de Loïc, 9 décembre : « le crapaud reçoit une armure en plus de sa grosse épée ») : une cuirasse bleue à liseré
+      // doré par-dessus le ventre, sous sa bande rouge qui devient le col. Une seule idée lisible : le Crapaud est en armure. Les yeux ne bougent pas.
+      if (FORGE >= 4) {
+        const pf = 1 + puff * 0.95, pg = q => [256 + (q[0] - 256) * pf, 462 + (q[1] - 462) * (1 + puff * 0.3) - (q[1] > 500 ? 6 * P.act : 0)];   // la cuirasse suit la gorge qui se gonfle
+        shape(ctx, r, [[160, 462], [352, 462], [356, 520], [330, 576], [256, 600], [182, 576], [156, 520]].map(pg), BLUE, 6);
+        line(ctx, r, [[256, 470], [256, 592]].map(pg), 3, INK, 0.4);
+        line(ctx, r, [[176, 536], [214, 560], [256, 568], [298, 560], [336, 536]].map(pg), 5, YELLOW, 0.5);
+        [[196, 500], [316, 500]].forEach(q => { const c = pg(q); blob(ctx, r, c[0], c[1], 6, 6, YELLOW, 3); });
+      }
       { const fx = [0, 4, 8, 12, 18][FORGE]; shape(ctx, r, [[344, 462], [398 + fx, 478], [404 + fx, 510 - (30 - 6 * FORGE) * P.act], [352 + fx * 0.6, 520], [330, 496]], LC(1, GREEN), 6); }   // le bras suit l'épée quand la Forge la décale
       if (ROBOT === 1) tinDeco(ctx, r, [350, 480], [392, 498], null);
+      // épaulières de l'armure (Forge 20), posées sur le haut des pattes avant
+      if (FORGE >= 4) [[146, 452, -1], [366, 452, 1]].forEach(q => { shape(ctx, r, [[q[0] - 44, q[1] + 30], [q[0] - 40, q[1] - 6], [q[0] - 14, q[1] - 30], [q[0] + 18, q[1] - 30], [q[0] + 42, q[1] - 4], [q[0] + 44, q[1] + 30]], BLUE, 6); line(ctx, r, [[q[0] - 40, q[1] + 22], [q[0] + 40, q[1] + 22]], 5, YELLOW, 0.5); blob(ctx, r, q[0], q[1] - 6, 6, 6, YELLOW, 3); });
       // tête
       blob(ctx, r, 256, 330, 156, 96, GREEN, 7);
       wobblyPath(ctx, [[120, 350], [190, 384 + 10 * P.act], [256, 390 + 14 * P.act], [322, 384 + 10 * P.act], [392, 350]], r, 2, false); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke();

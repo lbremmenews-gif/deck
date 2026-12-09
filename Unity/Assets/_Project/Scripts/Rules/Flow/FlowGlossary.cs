@@ -68,7 +68,7 @@ namespace Deck.Rules.Flow
             // ----- Le Rat -----
             Add(l, "babiole", "Babiole", "Une petite carte à 0 énergie : 4 dégâts, puis elle quitte le combat.", "Babiole|Babioles", -1, "rat");
             // ----- Le Crapaud -----
-            Add(l, "forge", "Forge", "« Forge 3 » : L'Épée gagne 3 dégâts pour tout le combat. Si tu n'as pas encore L'Épée, elle arrive dans ta main. Le total forgé s'écrit sous le Crapaud (« FORGE 12 »), et son épée grossit sur sa carte.", "Forge|forgé", -1, "crapaud");
+            Add(l, "forge", "Forge", "« Forge 3 » : L'Épée gagne 3 dégâts pour tout le combat. Si tu n'as pas encore L'Épée, elle arrive dans ta main. Le total forgé s'écrit sous le Crapaud (« FORGE 12 »), et son épée grossit sur sa carte. À Forge 20, il met sa cuirasse.", "Forge|forgé", -1, "crapaud");
             Add(l, "epee", "L'Épée", "L'unique épée du Crapaud : 2 énergie, " + b.SwordDamage + " dégâts, et elle reste en main d'un tour à l'autre. Chaque Forge la fait grandir.", "L'Épée", -1, "crapaud");
             // ----- Le Hibou -----
             Add(l, "cierge", "Cierge", "Le Hibou a " + b.CandleSlots + " bougeoirs. Un cierge allumé agit seul à la fin de chacun de ses tours. Rouge : " + b.RedCandle + " dégâts à l'ange le plus faible. Blanc : " + b.WhiteCandle + " Armure au héros le plus blessé. Noir : il se charge de " + b.BlackCandleGrow + " (il part de " + b.BlackCandleStart + "). Un cierge de trop souffle le plus ancien.", "cierge|cierges|Cierge|Cierges|Allume", -1, "hibou");
