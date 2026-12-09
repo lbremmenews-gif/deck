@@ -91,7 +91,9 @@ namespace Deck.UI
                 uw.squashStart = Now; uw.squashX = -0.08f; uw.squashY = 0.1f; uw.squashLife = 0.3f;
                 Sfx.Play("marteau", 0.7f, 0.85f + got * 0.07f);
                 // le mot sort avec les mots d'état (StateChanges), juste au-dessus de « +3 FORGE » : les deux ne se recouvrent jamais
-                _swordWords[uw.id] = got >= ForgeSteps.Length ? "L'ÉPÉE FLAMBOIE" : "L'ÉPÉE GRANDIT";
+                // à la dernière taille (Forge 20), le Crapaud met aussi sa cuirasse (demande de Loïc du 9 décembre) : elle est dessinée sur la planche flip_crapaud_forge4.
+                // « cuirasse » et non « armure » : à l'écran, « Armure » est le mot des points qui parent les coups.
+                _swordWords[uw.id] = got >= ForgeSteps.Length ? "EN CUIRASSE" : "L'ÉPÉE GRANDIT";
             }
         }
 
@@ -164,8 +166,10 @@ namespace Deck.UI
             foreach (F.HeroV h in f.combat.heroes)
             {
                 if (!_unitsById.TryGetValue(h.id, out UnitW uw) || uw.root == null) continue;
+                // les atours sont posés sur le corps de la carte : ils la suivent quand elle avance, et tombent avec elle (HeroFall)
                 DestroyChildren(uw.root, "Atours");
-                RectTransform deco = UiKit.Rect("Atours", uw.root);
+                DestroyChildren(uw.body, "Atours");
+                RectTransform deco = UiKit.Rect("Atours", uw.body);
                 deco.anchorMin = deco.anchorMax = new Vector2(0.5f, 0.5f);
                 deco.sizeDelta = new Vector2(uw.w, uw.h);
                 float top = -uw.h * 0.5f;

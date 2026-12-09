@@ -63,6 +63,39 @@
   };
   INFO.encre = { nom: 'L\'Encre', quoi: 'la carte fond en une tache noire où deux yeux s\'attardent, puis coule en flaque' };
 
+  // ---------- 4. La cendre : la carte brûle de haut en bas, il n'en reste qu'un tas de cendre coiffé de l'auréole ----------
+  // (demande de Loïc du 9 décembre : « les monstres finissent en tas de cendre »). Une seule idée lisible : le tas, l'auréole plantée dessus.
+  const ASH = '#8f8a93', ASH_D = '#5d5866', ASH_L = '#b9b3b0';
+  const heap = (ctx, r, g) => { const w = 54 + 98 * g, h = 12 + 62 * g;
+    K.shape(ctx, r, [[CX - w, CB + 6], [CX - w * 0.84, CB - h * 0.24], [CX - w * 0.56, CB - h * 0.62], [CX - w * 0.22, CB - h * 0.94], [CX + w * 0.1, CB - h], [CX + w * 0.42, CB - h * 0.7], [CX + w * 0.72, CB - h * 0.36], [CX + w, CB + 6]], ASH, 5);
+    if (g > 0.3) { K.shape(ctx, r, [[CX + w * 0.1, CB - h], [CX + w * 0.42, CB - h * 0.7], [CX + w * 0.72, CB - h * 0.36], [CX + w * 0.94, CB + 2], [CX + w * 0.36, CB + 2], [CX + w * 0.2, CB - h * 0.5]], ASH_D, 0);
+      K.line(ctx, r, [[CX - w * 0.5, CB - h * 0.36], [CX - w * 0.3, CB - h * 0.5], [CX - w * 0.12, CB - h * 0.4]], 3, INK, 0.3);
+      K.blob(ctx, r, CX - w * 0.42, CB - h * 0.14, 9, 5, ASH_L, 0); K.blob(ctx, r, CX - w * 0.06, CB - h * 0.66, 8, 4, ASH_L, 0); } };
+  D.cendre = (ctx, f, r) => {
+    const top = key(f, [[0, CT], [1, CT + 34], [8, CB - 24], [9, CB + 4]]), grow = key(f, [[0, 0], [1, 0.05], [9, 0.9], [11, 1]]);
+    // ce qui reste de la carte : du papier, mangé par le haut d'un bord noirci
+    if (f <= 8) { const jag = [[CL, top + 26], [CL + 30, top + 4], [CL + 62, top + (f % 2 ? 30 : 16)], [CL + 98, top + 2], [CX + 6, top + (f % 2 ? 12 : 28)], [CR - 86, top + 6], [CR - 50, top + (f % 2 ? 26 : 12)], [CR - 22, top], [CR, top + 22]];
+      K.shape(ctx, K.rnd(7), [[CL, CB]].concat(jag).concat([[CR, CB]]), PAPER, 5);
+      if (CB - top > 120) { K.line(ctx, r, [[CL + 22, top + 60], [CL + 22, CB - 20]], 2.5, INK, 0.3); K.line(ctx, r, [[CR - 22, top + 60], [CR - 22, CB - 20]], 2.5, INK, 0.3); }
+      K.line(ctx, r, jag, 16, INK, 0.3); K.line(ctx, r, jag.map(q => [q[0], q[1] + 12]), 5, RED, 0.5);
+      [1, 3, 5, 7].forEach(i => K.blob(ctx, r, jag[i][0], jag[i][1] + 2, 6, 6, YELLOW, 0)); }
+    if (f === 0) star(ctx, r, CX, CT + 40, 1.5, RED);
+    if (f === 1) star(ctx, r, CX, CT + 70, 1.0, YELLOW);
+    // la cendre qui tombe du bord vers le tas
+    if (f >= 1 && f <= 10) [[-0.82, 0], [-0.5, 2], [-0.2, 4], [0.12, 1], [0.44, 3], [0.78, 5], [-0.66, 3], [0.3, 0]].forEach((q, i) => { const b = (f + q[1]) % 6, y = Math.min(top + 10, CB - 30) + b * (CB - top) / 6 + b * 6;
+      if (y < CB - 8 && f <= 9) at(ctx, CX + q[0] * 118 + Math.sin(f * 1.3 + i) * 8, y, f * 0.6 + i, 1, () => K.shape(ctx, r, [[-7, -4], [5, -6], [8, 3], [-3, 6]], i % 3 ? ASH_D : ASH, 2.5)); });
+    // le tas
+    if (f >= 1) heap(ctx, r, grow);
+    // l'auréole : elle tombe quand la tête brûle, rebondit sur le tas et s'y pose de travers
+    const hy = key(f, [[0, 300], [2, 318], [6, 470], [9, 574], [10, 548], [11, 578], [12, 570], [13, 576]]), hr = key(f, [[0, 15], [8, 15], [9, 8], [10, 18], [11, 11], [13, 13]]);
+    at(ctx, CX + key(f, [[0, 0], [9, 4], [13, 10]]), hy, key(f, [[0, 0], [8, 0], [9, -0.1], [11, 0.22], [13, 0.16]]), 1, () => ringLine(ctx, r, 0, 0, 60, hr, 8, YELLOW));
+    if (f === 9 || f === 11) [[-1, 0], [1, 0]].forEach(q => K.line(ctx, r, [[CX + q[0] * 84, hy + 6], [CX + q[0] * 108, hy - 8]], 4, INK, 0.3));
+    // deux braises qui s'éteignent, un filet de fumée
+    if (f >= 9 && f <= 13) [[-58, -14], [44, -22]].forEach((q, i) => K.blob(ctx, r, CX + q[0], CB + q[1], 6 - (f - 9) * 0.8, 5 - (f - 9) * 0.7, (f + i) % 2 ? RED : YELLOW, 2.5));
+    if (f >= 10) { const s = f - 10, sx = CX - 22; fade(ctx, key(f, [[10, 0.9], [14, 0.7], [15, 0.5]]), () => K.line(ctx, r, [[sx, CB - 100], [sx - 16, CB - 132 - s * 6], [sx + 12, CB - 168 - s * 10], [sx - 12, CB - 204 - s * 14], [sx + 8, CB - 236 - s * 18]], 5, ASH_D, 0.8)); }
+  };
+  INFO.cendre = { nom: 'La Cendre', quoi: 'la carte brûle de haut en bas ; il reste un tas de cendre, l\'auréole posée dessus' };
+
   window.deathNames = Object.keys(D);
   window.deathInfo = INFO;
   window.deathSize = [640, 800]; window.deathFrames = 16; window.deathFps = 12;

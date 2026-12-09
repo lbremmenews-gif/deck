@@ -484,6 +484,7 @@ namespace Deck.Net
             _ui.Combat?.DebugDismissNotice(); // comme un joueur qui lit le compte rendu et clique « suite »
             CheckSecrets(v);
             NetShotStep(v);
+            GridWatch(v);
             if (v.over)
             {
                 Debug.Log("[AUTOTEST] FIN : " + v.winner + " · siège " + v.playerId + " (" + v.className + ")" + (_autoWasPossessed ? " · j'ai été possédé" : " · loyal toute la partie") + " · lignes privées reçues " + _autoPrivate + " · " + (v.hasFlow && v.flow != null ? v.flow.over.title : "") +
@@ -506,6 +507,49 @@ namespace Deck.Net
             _table.Submit(intent);
         }
 
+
+        // ------------------------------------------------------------------ la grande carte en ligne : ce que voit chaque fenêtre
+        private int _gwFloor = -1, _gwStepBall = -1, _gwDrawnFloor = -1;
+        private string _gwStrokes = "";
+        private int _gwCoups = -1;
+
+        /// <summary>Journal des étages, de la boule et du feutre, côté hôte comme côté invité ; l'hôte robot trace un trait par étage.</summary>
+        private void GridWatch(PlayerView v)
+        {
+            if (v == null || !v.hasFlow || v.flow == null || v.flow.grid == null || !v.flow.grid.on) return;
+            var g = v.flow.grid;
+            string who = NetworkManager.Singleton.IsServer ? "hôte" : "invité";
+            if (g.floor != _gwFloor)
+            {
+                _gwFloor = g.floor; _gwStrokes = "";
+                Debug.Log("[AUTOTEST] carte (" + who + ") : étage " + (g.floor + 1) + " sur " + g.floors + " « " + g.floorName + " », carte de " + g.n + ", traits au départ : " + g.strokes.Count);
+            }
+            string sig = string.Join(",", g.strokes.GroupBy(s => s.player).OrderBy(x => x.Key).Select(x => "siège " + x.Key + " : " + x.Count()));
+            if (sig != _gwStrokes)
+            {
+                _gwStrokes = sig;
+                Debug.Log("[AUTOTEST] feutre (" + who + ", siège " + v.playerId + ", étage " + (g.floor + 1) + ") : " + (sig.Length == 0 ? "aucun trait" : sig));
+            }
+            int key = g.floor * 1000 + g.steps;
+            if (v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Lantern && _gwStepBall != key && (g.lantern >= 0 || g.chief != v.playerId))
+            {
+                _gwStepBall = key;
+                Debug.Log("[AUTOTEST] boule (" + who + ", siège " + v.playerId + (g.chief == v.playerId ? ", Chef" : ", pas Chef") + ") : " + (g.lantern >= 0 ? "le chiffre " + g.lantern + " pas" : "pas de chiffre") + (g.ballReady ? ", la boule attend son clic" : ""));
+            }
+            if (v.flow.possessed)
+            {
+                int used = g.coups.Count(c => c.used);
+                if (used != _gwCoups) { _gwCoups = used; Debug.Log("[AUTOTEST] possédé (" + who + ") : sabotages faits " + used + " sur " + g.coups.Count + (g.fog ? ", boule troublée" : "")); }
+            }
+            // l'hôte robot trace un trait par étage, pour que l'invité le voie
+            if (NetworkManager.Singleton.IsServer && _guest == null && _gwDrawnFloor != g.floor && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.GrandMap && !g.strokes.Any(s => s.player == v.playerId))
+            {
+                _gwDrawnFloor = g.floor;
+                int u = g.n * 100;
+                _table.Submit(PlayerIntent.MapDraw(v.playerId, new List<int> { u - 60, 60, u / 2 + 40, u / 2 - 40, u - 60, u - 60 }));
+                Debug.Log("[AUTOTEST] feutre (hôte) : trait envoyé à l'étage " + (g.floor + 1));
+            }
+        }
         /// <summary>Contrôle côté joueur : un loyal ne doit jamais voir de pouvoirs, d'objectifs ni l'annonce du traître.</summary>
         private void CheckSecrets(PlayerView v)
         {

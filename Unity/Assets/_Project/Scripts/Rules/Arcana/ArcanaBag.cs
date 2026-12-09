@@ -59,8 +59,11 @@ namespace Deck.Rules.Arcana
         public string Style;
         /// Vrai si c'est le style du joueur : à signaler à l'écran (« ton style »).
         public bool Mine;
-        /// Combien de cartes de base sortent du deck si on prend ce paquet (à écrire à l'écran).
+        /// Combien de cartes sortent du deck si on prend ce paquet (à écrire à l'écran) : d'abord les cartes de base en double.
         public int Remove;
+        /// « Le Tri » : parmi ces cartes qui sortent, combien le joueur doit choisir lui-même (il n'a plus assez de cartes de base en double).
+        /// 0 : rien à choisir. Sinon l'écran lui fait désigner Sort cartes dans son deck ou dans le paquet (voir ArcanaRun.TakePack).
+        public int Sort;
         public List<ArcanaCard> Cards = new List<ArcanaCard>();
         /// Pour chaque carte du paquet (même ordre que Cards) : la ligne « Va avec : … » qui cite les cartes du deck du joueur
         /// qui vont avec elle, ou null si rien ne va avec. À écrire sous la carte.
@@ -312,7 +315,7 @@ namespace Deck.Rules.Arcana
                 int low = Enumerable.Range(0, last.Cards.Count).OrderBy(q => ArcanaCombat.RarityRank(last.Cards[q].Rarity)).First();
                 last.Cards[low] = louche[Rng.Next(louche.Count)];
             }
-            foreach (CardPack p in packs) p.Links = p.Cards.Select(c => GoesWithLine(player, c)).ToList();
+            foreach (CardPack p in packs) { p.Links = p.Cards.Select(c => GoesWithLine(player, c)).ToList(); p.Sort = p.Cards.Count > 1 ? SortCount(player) : 0; }
             return packs;
         }
 
@@ -328,20 +331,56 @@ namespace Deck.Rules.Arcana
         /// Le joueur prend un paquet entier : toutes ses cartes entrent dans son deck, et Balance.PackRemove carte(s) de base en sortent
         /// (celles qu'il a le plus en double). Rend les cartes de base retirées, pour le dire à l'écran. Un paquet d'une seule carte
         /// (partie complète, combat ordinaire) ne retire rien : le joueur peut la troquer (Swap).
-        public List<ArcanaCard> TakePack(int player, CardPack pack)
+        public List<ArcanaCard> TakePack(int player, CardPack pack) => TakePack(player, pack, null);
+
+        /// « Le Tri » : vrai sur la grande carte (Steps >= 0) quand Balance.PackSort est allumé.
+        public bool PackSortNow => Catalog.Balance.PackSort && Steps >= 0;
+
+        /// Combien de cartes ce joueur devra choisir lui-même de sortir s'il prend un paquet maintenant (0 tant qu'il lui reste assez de cartes de base en double).
+        public int SortCount(int player)
+        {
+            if (!PackSortNow) return 0;
+            List<CardInst> deck = Party[player].Deck;
+            int doubles = deck.Where(c => c.Def.Rarity == Rarity.Depart).GroupBy(c => c.Def.Id).Sum(g => g.Count() - 1);
+            return Math.Max(0, PackRemoveNow - doubles);
+        }
+
+        /// Une carte peut-elle sortir au Tri ? Tout sauf une Malédiction (on ne se débarrasse pas d'un Stigmate en prenant un paquet).
+        public static bool CanSort(CardInst c) => c != null && c.Def.Kind != CardKind.Malediction;
+
+        /// Le joueur prend un paquet entier. « sort » : les cartes qu'il choisit de sortir quand le Tri le demande (pack.Sort), désignées par leur
+        /// place : 0..n-1 = son deck tel qu'il est AVANT de prendre le paquet, n + k = la k-ième carte du paquet. S'il n'en désigne pas assez
+        /// (ou null), le jeu choisit pour lui les cartes les moins utiles (ArcanaBot.PickSort). Rend toutes les cartes sorties, pour le dire à l'écran.
+        public List<ArcanaCard> TakePack(int player, CardPack pack, IList<int> sort)
         {
             var gone = new List<ArcanaCard>();
             if (pack == null) return gone;
             HeroLoadout l = Party[player];
+            int toSort = pack.Cards.Count > 1 ? SortCount(player) : 0;
+            List<CardInst> before = l.Deck.ToList();
+            var added = new List<CardInst>();
             if (pack.Cards.Count > 1)
-                for (int n = 0; n < PackRemoveNow; n++)
+                for (int n = 0; n < PackRemoveNow - toSort; n++)
                 {
                     int at = BasicIndex(player);
                     if (at < 0) break;
                     gone.Add(l.Deck[at].Def);
                     l.Deck.RemoveAt(at);
                 }
-            foreach (ArcanaCard c in pack.Cards) l.Deck.Add(new CardInst { Def = c });
+            foreach (ArcanaCard c in pack.Cards) { var ci = new CardInst { Def = c }; added.Add(ci); l.Deck.Add(ci); }
+            if (toSort > 0)
+            {
+                var cut = new List<CardInst>();
+                if (sort != null)
+                    foreach (int i in sort)
+                    {
+                        CardInst c = i >= 0 && i < before.Count ? before[i] : i >= before.Count && i < before.Count + added.Count ? added[i - before.Count] : null;
+                        if (cut.Count < toSort && CanSort(c) && l.Deck.Contains(c) && !cut.Contains(c)) cut.Add(c);
+                    }
+                if (cut.Count < toSort)
+                    cut.AddRange(ArcanaBot.PickSort(Catalog, l, l.Deck.Where(c => !cut.Contains(c)).ToList(), toSort - cut.Count, l.Possessed ? BotStyle.Traitre : BotStyle.Coordonne));
+                foreach (CardInst c in cut) { gone.Add(c.Def); l.Deck.Remove(c); }
+            }
             // Sans bagage de style, le premier paquet de style lance le fil rouge.
             if (l.Style == null && pack.Style != null && Catalog.Styles.ContainsKey(pack.Style)) l.Style = pack.Style;
             return gone;

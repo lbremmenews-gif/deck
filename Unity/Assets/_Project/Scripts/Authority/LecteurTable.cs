@@ -825,6 +825,33 @@ namespace Deck.Authority
                 new Line { id = "soupcon_3", four = false, text = "Un soupçon de plus au mur. Continuez, il reste de la place." },
                 new Line { id = "soupcon_4", four = false, text = "Épinglé. Notez qu'on n'épingle que ce qui ne bouge plus. Ou ce qu'on veut empêcher de bouger." },
             } },
+            new Trigger { id = "lieu_peage", priority = 2, chance = 80, lines = new[]
+            {
+                new Line { id = "lieu_peage_1", four = false, text = "Un péage. Au Paradis, même le passage se monnaie. Sortez la bourse, ou les poings." },
+                new Line { id = "lieu_peage_2", four = false, text = "Ils ne sont pas pressés. Ils veulent des pièces, ou quelqu'un pour porter leurs ordures." },
+                new Line { id = "lieu_peage_3", four = false, text = "Trois façons de passer : payer, porter, cogner. La troisième est la seule gratuite." },
+            } },
+            new Trigger { id = "peage_paye", priority = 2, chance = 70, lines = new[]
+            {
+                new Line { id = "peage_paye_1", four = false, text = "Payé. Ils recomptent quand même. On ne sait jamais, avec vous." },
+                new Line { id = "peage_paye_2", four = false, text = "Vingt-cinq pièces par tête. La paix n'a jamais été aussi bon marché." },
+            } },
+            new Trigger { id = "peage_fardeau", priority = 2, chance = 70, lines = new[]
+            {
+                new Line { id = "peage_fardeau_1", four = false, text = "Quelqu'un s'est dévoué. Notez bien qui. Ça ressemble à de la bonté. Ça peut être autre chose." },
+                new Line { id = "peage_fardeau_2", four = false, text = "Deux cartes mortes dans un jeu. Vu d'ici, on dirait presque un cadeau." },
+            } },
+            new Trigger { id = "revelation", priority = 4, chance = 100, lines = new[]
+            {
+                new Line { id = "revelation_1", four = false, text = "Ah. Enfin. Je commençais à trouver le temps long." },
+                new Line { id = "revelation_2", four = false, text = "Regardez bien cette bête. Vous l'avez nourrie, soignée, suivie. Elle mangeait à l'autre table." },
+                new Line { id = "revelation_3", four = false, text = "Le masque tombe. Dessous, il y a des cornes. Il y en a toujours." },
+            } },
+            new Trigger { id = "revelation_vaincue", priority = 4, chance = 100, lines = new[]
+            {
+                new Line { id = "revelation_vaincue_1", four = false, text = "Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisédech n'est pas parti. Il a changé de chaise." },
+                new Line { id = "revelation_vaincue_2", four = false, text = "Une bête de sauvée, une autre de prise. Je ne dirai pas laquelle. Ce serait moins drôle." },
+            } },
         };
     }
 }

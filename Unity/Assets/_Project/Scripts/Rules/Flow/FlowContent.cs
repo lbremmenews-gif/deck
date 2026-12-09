@@ -226,25 +226,20 @@ namespace Deck.Rules.Flow
         }
 
         // ----- La fin des anges : comment la carte d'un ange finit quand il tombe -----
-        /// Les trois fins dessinées (Resources/Deaths/mort_<nom>.png, 16 images, la carte de l'ange disparaît à l'image 1).
-        public static readonly string[] DeathNames = { "plumes", "dechirure", "encre" };
+        /// Les fins dessinées (Resources/Deaths/mort_<nom>.png, 16 images, la carte de l'ange disparaît à l'image 1).
+        /// Demande de Loïc du 9 décembre : « les monstres finissent en tas de cendre ». Tous les anges finissent donc en cendre ;
+        /// plumes, déchirure et encre restent dessinées (elles servaient avant) et peuvent être rendues à un ange ici.
+        public static readonly string[] DeathNames = { "cendre", "plumes", "dechirure", "encre" };
 
         private static readonly Dictionary<string, string> Deaths = new Dictionary<string, string>
         {
-            // les anges de papier et de bureau se déchirent
-            { "gomme", "dechirure" }, { "guichetier", "dechirure" }, { "tamponneur", "dechirure" }, { "scribe", "dechirure" }, { "blanc", "dechirure" },
-            { "papesse", "dechirure" }, { "reflet", "dechirure" }, { "epouvantail", "dechirure" }, { "piquet", "dechirure" },
-            { "main_dieu", "dechirure" },   // elle est dessinée sur la page du chemin : la page se déchire
-            // les anges de nuit, de faim et de fond fondent en encre
-            { "ombre", "encre" }, { "lune", "encre" }, { "la_lune", "encre" }, { "larve", "encre" }, { "hurleur", "encre" }, { "rongeur", "encre" },
-            { "pendu", "encre" }, { "le_pendu", "encre" }, { "diable", "encre" }, { "oeil", "encre" }, { "tablee", "encre" }, { "convive", "encre" }, { "eclusier", "encre" }
+            { "main_dieu", "dechirure" }   // elle est dessinée sur la page du chemin : la page se déchire
         };
 
-        /// Les autres éclatent en plumes, et leur auréole roule par terre.
         public static string DeathOf(string foeId)
         {
             string s;
-            return foeId != null && Deaths.TryGetValue(foeId, out s) ? s : "plumes";
+            return foeId != null && Deaths.TryGetValue(foeId, out s) ? s : "cendre";
         }
 
         // ----- Les coups des héros : quelle animation se dessine sur la carte de l'ange quand une carte le touche -----

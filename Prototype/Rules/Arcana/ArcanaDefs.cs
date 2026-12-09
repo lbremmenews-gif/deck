@@ -346,6 +346,11 @@ namespace Deck.Rules.Arcana
         public int PackRemove = 1;
         /// Sur la grande carte (run.Steps >= 0), un paquet fait sortir PackRemoveMap cartes de base : on y combat moins souvent.
         public int PackRemoveMap = 2;
+        /// « Le Tri » (grande carte, 9 décembre : une partie compte 16 combats et le deck finissait à 48 cartes). Un paquet, c'est toujours
+        /// 3 cartes qui entrent et PackRemoveMap qui sortent. Tant qu'il reste des cartes de base en double, ce sont elles qui sortent.
+        /// Ensuite le joueur choisit lui-même les cartes qui sortent (parmi tout son deck, cartes du paquet comprises, sauf les Malédictions).
+        /// Le deck se construit puis s'affine : il gagne une carte par paquet au lieu de trois.
+        public bool PackSort = true;
         /// La Maîtrise : quand un joueur a MasteryFirst cartes gagnées d'un même style, une carte de ce style vient en plus dans sa main
         /// au début de chaque combat ; à MasterySecond, la première carte de ce style qu'il joue à chaque tour coûte 1 de moins.
         public int MasteryFirst = 4;
@@ -359,8 +364,8 @@ namespace Deck.Rules.Arcana
         /// L'Aveu (Marque du Hibou) baisse de AveuDecay à la fin de chaque tour, comme l'Entaille et la Brûlure.
         public int AveuDecay = 1;
         public int FirstFightHp = 75, FirstFightDamage = 80;
-        public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 24, AwakeDamageStep = 1;
-        public int AwakeFinalHp = 48, AwakeFinalHpStep = 7, AwakeFinalDamage = 38, AwakeFinalDamageStep = 5;
+        public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 23, AwakeDamageStep = 1;
+        public int AwakeFinalHp = 50, AwakeFinalHpStep = 8, AwakeFinalDamage = 40, AwakeFinalDamageStep = 5;
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
         public int AbductionPercent = 20;
@@ -498,8 +503,8 @@ namespace Deck.Rules.Arcana
         public int FinalLongHpPercent = 190;
         public int FinalLongDamagePercent = 120;
         /// La même chose en partie courte (deux chapitres).
-        public int FinalShortHpPercent = 155;
-        public int FinalShortDamagePercent = 116;
+        public int FinalShortHpPercent = 162;
+        public int FinalShortDamagePercent = 122;
         /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
         /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
         public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 74 }, { "hibou", 100 }, { "serpent", 105 }, { "poisson", 100 }, { "chien", 95 } };

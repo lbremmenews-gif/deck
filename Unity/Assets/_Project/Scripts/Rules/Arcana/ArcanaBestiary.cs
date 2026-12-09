@@ -229,7 +229,7 @@ namespace Deck.Rules.Arcana
             Ch(c, 6, "boss", "Melchisédech", "diable", "scribe").Backdrop = "La salle du Trône. On ne le voit que de dos. À sa droite, un siège vide.";
         }
 
-        private const int ShortHp = 104, ShortDamage = 29;
+        private const int ShortHp = 106, ShortDamage = 30;
 
         private static Encounter Meet(ArcanaCatalog c, string id, string name, string backdrop, params string[] foes)
         {
