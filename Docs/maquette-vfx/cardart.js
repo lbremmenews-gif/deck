@@ -120,8 +120,8 @@
       at(ctx, b[0], b[1], Math.atan2(b[1] - a[1], b[0] - a[0]), 1, () => {
         if (o.ghost) { ctx.save(); ctx.setLineDash([6, 6]); K.shape(ctx, r, [[-10, -13], [14, -12], [34, 0], [14, 12], [-10, 13]], PAPER, 3); ctx.restore(); return; }
         if (o.mouth) { K.shape(ctx, r, [[-10, -14], [14, -16], [36, -14], [10, -2], [-10, 0]], BLUE, 4); K.shape(ctx, r, [[-10, 2], [10, 4], [32, 18], [10, 16], [-10, 14]], BLUE, 4); tri(ctx, r, [22, -10], [26, -1], [29, -11], CREAM, 2); tri(ctx, r, [18, 8], [22, 0], [25, 10], CREAM, 2); }
-        else { K.shape(ctx, r, [[-10, -13], [14, -12], [34, 0], [14, 12], [-10, 13]], BLUE, 4); K.line(ctx, r, [[34, 0], [46, 0], [52, -5]], 2.5, RED, 0.2); K.line(ctx, r, [[46, 0], [52, 5]], 2.5, RED, 0.2); }
-        K.blob(ctx, r, 8, -5, 5, 5, o.mad ? RED : YELLOW, 2); dot(ctx, r, 9, -5, 2);
+        else { K.shape(ctx, r, [[-10, -13], [14, -12], [34, 0], [14, 12], [-10, 13]], BLUE, 4); if (!o.noTongue) { K.line(ctx, r, [[34, 0], [46, 0], [52, -5]], 2.5, RED, 0.2); K.line(ctx, r, [[46, 0], [52, 5]], 2.5, RED, 0.2); } }
+        if (o.shut) K.line(ctx, r, [[3, -5], [13, -4]], 2.6, INK, 0.1); else { K.blob(ctx, r, 8, -5, 5, 5, o.mad ? RED : YELLOW, 2); dot(ctx, r, 9, -5, 2); }
         if (!o.noHat) { K.shape(ctx, r, [[-24, -12], [-2, -22], [26, -16], [8, -9]], YELLOW, 3.5); K.shape(ctx, r, [[-8, -18], [-5, -34], [11, -33], [13, -17]], RED, 3.5); }
       });
     });
@@ -987,6 +987,84 @@
     else if (id === 'hydre') hydre(ctx, r, 116, 226, 1.3, bite ? { mouth: true } : { mouth: 1 });
     else basilic(ctx, r, bite ? 97 : 118, 226, 1.4, bite ? { path: [[-50, -6], [2, -8], [30, -26], [6, -48], [-10, -66], [14, -86], [52, -84]], mouth: true } : {});
   };
+
+
+  // ---------- La Gueule du Serpent, le Rodage, le Couteau Planté, la Peau de Crapaud (fil combat, 9 décembre) ----------
+  // Une idée lisible par vignette ; jamais un membre de plus à un héros ; les anges n'ont ni bras ni mains (leurs ailes en tiennent lieu).
+  const snakeHead = (x, y, k, p) => { const a = p[p.length - 2], b = p[p.length - 1]; return [x + b[0] * k, y + b[1] * k, Math.atan2(b[1] - a[1], b[0] - a[0])]; };
+  const wiggle = (ctx, r, x, y, k) => [[-1, -1], [1, -1], [1, 1]].forEach((d, i) => K.line(ctx, r, [[x + d[0] * 14 * k, y + d[1] * 10 * k], [x + d[0] * 22 * k, y + d[1] * 16 * k]], 2.5, INK, 0.3));
+  const bump = (ctx, r, x, y, w, h) => { K.blob(ctx, r, x, y, w, h, BLUE, 4); dot(ctx, r, x - w * 0.4, y - 2, 3.2, YELLOW); dot(ctx, r, x + w * 0.35, y + 1, 3.2, YELLOW); };
+  const tally = (ctx, r, x, y, n) => { for (let i = 0; i < n; i++) { const g = Math.floor(i / 5), j = i % 5; if (j < 4) K.line(ctx, r, [[x + g * 34 + j * 6, y], [x + g * 34 + j * 6 + 1, y + 20]], 2, INK, 0.2); else K.line(ctx, r, [[x + g * 34 - 3, y + 16], [x + g * 34 + 24, y + 4]], 2, INK, 0.2); } };
+  const fist = (ctx, r, x, y, k) => at(ctx, x, y, 0, k || 1, () => { K.blob(ctx, r, 0, 0, 22, 18, FLESH, 3.5); [-10, -2, 6].forEach(yy => K.line(ctx, r, [[-18, yy], [-6, yy + 1]], 2, INK, 0.2)); K.shape(ctx, r, [[14, -12], [60, -14], [60, 14], [14, 12]], CREAM, 3.5); });
+  const lectern = (ctx, r, x, k) => at(ctx, x, G, 0, k || 1, () => { K.line(ctx, r, [[0, 0], [0, -58]], 5, INK, 0.3); K.line(ctx, r, [[-16, 0], [16, 0]], 5, INK, 0.3); K.shape(ctx, r, [[-26, -58], [26, -70], [28, -62], [-24, -50]], NIGHT, 3); K.shape(ctx, r, [[-18, -64], [18, -74], [20, -66], [-16, -56]], RED, 3); });
+  const napkin = (ctx, r, x, y, rot) => at(ctx, x, y, rot, 1, () => { K.shape(ctx, r, [[-16, -4], [16, -4], [0, 30]], CREAM, 3); K.blob(ctx, r, -16, -6, 5, 5, CREAM, 2.5); K.blob(ctx, r, 16, -6, 5, 5, CREAM, 2.5); });
+  const stone = (ctx, r, x, y, k, rot) => at(ctx, x, y, rot || 0, k || 1, () => K.shape(ctx, r, [[-44, 0], [-36, -26], [-6, -36], [30, -30], [46, -8], [40, 0]], '#9aa3ad', 4));
+
+  // Bouchée (jeton) : la gueule décrochée, un petit ange qui gigote encore dedans
+  S.bouchee = (ctx, r) => { paper(ctx, r); const p = [[-40, -6], [10, -8], [30, -28], [6, -50], [-12, -70], [4, -92], [34, -100]];
+    const h = snakeHead(82, G, 1.0, p); snake(ctx, r, 82, G, 1.0, { path: p, mouth: true, mad: true });
+    at(ctx, h[0] + 78, h[1] + 4, -1.25, 1, () => angel(ctx, r, 0, 0, 0.55, { shut: true, halo: 0.8 })); wiggle(ctx, r, h[0] + 82, h[1] - 6, 1.3);
+    [[h[0] + 44, h[1] - 6], [h[0] + 44, h[1] + 4], [h[0] + 44, h[1] + 14]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 12, q[1]]], 2.2, INK, 0.2)); };
+  // Salive : un filet de bave qui descend le long de l'aile d'un ange, qui le regarde
+  S.salive = (ctx, r) => { paper(ctx, r); angel(ctx, r, 236, 112, 0.9, { tilt: -0.25, halo: 0.2 }); const p = [[-44, -6], [8, -8], [34, -28], [8, -50], [-14, -70], [0, -96], [34, -110], [70, -108]];
+    snake(ctx, r, 82, G, 0.95, { path: p, mad: true }); const h = snakeHead(82, G, 0.95, p);
+    limb(ctx, r, [[h[0] + 26, h[1] + 8], [h[0] + 34, h[1] + 30], [h[0] + 42, h[1] + 52], [h[0] + 46, h[1] + 68]], 3, '#bfe0b4'); drop(ctx, r, h[0] + 47, h[1] + 82, 0.75, '#bfe0b4'); flame(ctx, r, 270, 162, 0.55); };
+  // Crochet : le ventre encore rond, un seul crochet planté dans l'ange suivant
+  S.crochet = (ctx, r) => { paper(ctx, r); angel(ctx, r, 250, 100, 0.9, { tilt: 0.2, shut: true, halo: 0.4 }); const p = [[-50, -6], [20, -8], [40, -26], [16, -48], [-4, -66], [20, -82], [70, -76]];
+    snake(ctx, r, 98, G, 0.95, { path: p, mouth: true, mad: true }); bump(ctx, r, 110, G - 8, 26, 16); slash(ctx, r, 222, 102, 22, 1.1, RED); };
+  // Gueule Béante : une gueule plus large que le cadre, trois anges penchés au bord pour voir le fond
+  S.gueule_beante = (ctx, r) => { paper(ctx, r, { noGround: true }); K.shape(ctx, r, [[24, 15], [300, 15], [300, 209], [24, 209]], INK, 0);
+    K.shape(ctx, r, [[24, 15], [300, 15], [300, 46], [230, 66], [162, 72], [94, 66], [24, 46]], BLUE, 5); [[70, 58], [116, 68], [162, 71], [208, 68], [254, 58]].forEach(t => tri(ctx, r, [t[0] - 9, t[1] - 2], [t[0], t[1] + 20], [t[0] + 9, t[1] - 2], CREAM, 2.5));
+    [[60, 32], [110, 26], [214, 26], [264, 32]].forEach(q => dot(ctx, r, q[0], q[1], 4, YELLOW)); K.shape(ctx, r, [[90, 120], [162, 108], [234, 120], [222, 150], [102, 150]], RED, 3);
+    K.shape(ctx, r, [[24, 209], [24, 160], [94, 146], [162, 142], [230, 146], [300, 160], [300, 209]], BLUE, 5); [[70, 150], [254, 150]].forEach(t => tri(ctx, r, [t[0] - 9, t[1] + 2], [t[0], t[1] - 18], [t[0] + 9, t[1] + 2], CREAM, 2.5));
+    [[112, 142, 0.5], [162, 138, 0.0], [212, 142, -0.5]].forEach((a, i) => at(ctx, a[0], a[1], a[2], 1, () => angel(ctx, r, 0, -26, 0.4, { halo: 0.3 * (i - 1) }))); };
+  // Digestion : il dort, une bosse au milieu du corps ; autour, les anges se tiennent le ventre
+  S.digestion = (ctx, r) => { paper(ctx, r); const p = [[-80, -6], [-20, -8], [40, -8], [72, -12], [96, -16]];
+    snake(ctx, r, 120, G, 1.0, { path: p, shut: true }); bump(ctx, r, 120, G - 18, 34, 22);
+    [[226, 136], [242, 112]].forEach((q, i) => K.line(ctx, r, [[q[0], q[1]], [q[0] + 10, q[1]], [q[0], q[1] + 10], [q[0] + 10, q[1] + 10]], 2.5, INK, 0.1));
+    angel(ctx, r, 74, 92, 0.6, { tilt: 0.45, shut: true, halo: 0.6 }); angel(ctx, r, 258, 70, 0.6, { tilt: -0.5, shut: true, halo: -0.4 }); sweat(ctx, r, 96, 66); sweat(ctx, r, 228, 46); };
+  // Grosse Bouchée : refermée sur l'ange jusqu'aux épaules ; deux pieds qui dépassent, l'auréole de travers
+  S.grosse_bouchee = (ctx, r) => { paper(ctx, r); const p = [[-50, -6], [0, -8], [24, -20], [10, -38], [24, -52], [54, -56]];
+    const k = 1.55, h = snakeHead(66, G, k, p), c = Math.cos(h[2]), sn = Math.sin(h[2]);
+    at(ctx, h[0] + 16 * k * c, h[1] + 16 * k * sn, h[2] - Math.PI / 2, 1, () => angel(ctx, r, 0, 0, 0.92, { noHalo: true, shut: true }));   // la tête de l'ange est dans la gueule : on ne voit que ses ailes et sa robe
+    snake(ctx, r, 66, G, k, { path: p, mad: true, noTongue: true }); wiggle(ctx, r, h[0] + 104, h[1] + 4, 1.0);
+    at(ctx, h[0] + 74, h[1] - 44, -0.55, 1.1, () => K.line(ctx, r, K.ellipsePts(0, 0, 18, 6, 14).concat([[18, 0]]), 4, YELLOW, 0.2)); };
+  // Garde-Manger : sous une pierre, une Bouchée gardée pour plus tard, tendue au familier
+  S.garde_manger = (ctx, r) => { paper(ctx, r); stone(ctx, r, 70, G, 1.1, -0.25); const p = [[-30, -2], [4, -6], [30, -18], [56, -30], [84, -34]];
+    snake(ctx, r, 78, G, 1.0, { path: p, mouth: true, noHat: true }); const h = snakeHead(78, G, 1.0, p);
+    at(ctx, h[0] + 34, h[1] + 4, 1.4, 1, () => angel(ctx, r, 0, 0, 0.32, { shut: true, noHalo: true })); couleuvre(ctx, r, 252, G, 1.25, { mouth: true, path: [[22, -4], [-4, -5], [-14, -18], [-4, -32], [6, -46], [-6, -60], [-26, -58]] }); };
+  // L'Appétit Vient : une serviette nouée au cou, il regarde le prochain ange en se léchant les babines
+  S.appetit = (ctx, r) => { paper(ctx, r); angel(ctx, r, 252, 104, 0.85, { tilt: -0.1, halo: 0.2 }); sweat(ctx, r, 280, 74); const p = [[-44, -6], [8, -8], [34, -28], [8, -50], [-16, -66], [-8, -92], [24, -104], [56, -100]];
+    snake(ctx, r, 96, G, 0.95, { path: p, mad: true }); const h = snakeHead(96, G, 0.95, p);
+    at(ctx, h[0] - 14, h[1] + 12, 0.1, 1, () => { K.shape(ctx, r, [[-22, -2], [22, -2], [4, 44]], CREAM, 3.5); K.line(ctx, r, [[-10, 8], [12, 8]], 2, RED, 0.2); K.line(ctx, r, [[-4, 20], [8, 20]], 2, RED, 0.2); K.blob(ctx, r, -22, -4, 6, 6, CREAM, 3); K.blob(ctx, r, 22, -4, 6, 6, CREAM, 3); });
+    K.line(ctx, r, [[h[0] + 26, h[1] + 6], [h[0] + 40, h[1] + 14], [h[0] + 36, h[1] + 24]], 4, RED, 0.2); drop(ctx, r, h[0] + 30, h[1] + 38, 0.6, '#bfe0b4'); };
+  // Le Boa : devenu énorme, il s'enroule autour de tous les anges à la fois et serre
+  S.boa = (ctx, r) => { paper(ctx, r); const coil = (cy, rx, ry, front) => { const pts = []; for (let i = 0; i <= 16; i++) { const a = (front ? 0 : Math.PI) + Math.PI * i / 16; pts.push([166 + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } limb(ctx, r, pts, 16, BLUE); for (let i = 1; i < pts.length; i += 2) dot(ctx, r, pts[i][0], pts[i][1], 3.3, YELLOW); };
+    coil(150, 118, 20, false); coil(110, 108, 18, false);
+    [[122, 104, -0.25], [168, 92, 0.05], [212, 104, 0.3]].forEach(a => angel(ctx, r, a[0], a[1], 0.6, { tilt: a[2], shut: true, halo: a[2] }));
+    coil(150, 118, 20, true); coil(110, 108, 18, true); limb(ctx, r, [[48, 150], [40, G], [20, G + 4]], 16, BLUE);
+    snake(ctx, r, 262, 112, 0.7, { path: [[12, -2], [22, -24], [10, -44], [-18, -54]], mad: true, noHat: false }); [[60, 120], [282, 150]].forEach(q => bang(ctx, r, q[0], q[1], 0.32, CREAM)); };
+  // Vieux Réflexe (Crapaud) : la tête rentrée dans les épaules, il ne regarde même pas ; il l'a fait mille fois
+  S.vieux_reflexe = (ctx, r) => { paper(ctx, r); tally(ctx, r, 44, 30, 23); toad(ctx, r, 132, G, 0.95, { squash: 1, crown: 0.15 });
+    [[-20, -70], [22, -70]].forEach(e => { const x = 132 + (e[0] + 2) * 0.95, y = G + e[1] * 0.95; K.blob(ctx, r, x, y, 9.5, 9.5, GREEN, 2.5); K.line(ctx, r, [[x - 8, y + 1], [x + 8, y + 1]], 3, INK, 0.2); });
+    at(ctx, 236, 92, 2.8, 1, () => { K.line(ctx, r, [[0, 0], [34, 0]], 3, INK, 0.2); tri(ctx, r, [34, -6], [46, 0], [34, 6], CREAM, 2.5); }); bang(ctx, r, 200, 104, 0.6, CREAM); };
+  // Pas de Côté (Rat) : un pas de côté, les mains dans les poches ; le poing de l'ange passe à un cheveu
+  S.pas_de_cote = (ctx, r) => { paper(ctx, r); rat(ctx, r, 96, G, 0.92, { lean: -0.22, step: 0.7, armR: 1.75, head: -0.1 }); fist(ctx, r, 214, 92, 1.1); speed(ctx, r, 300, 78, 26, 4); [[176, 70], [178, 112]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 10, q[1] - 2]], 2, INK, 0.2)); note(ctx, r, 52, 52, 0.8); };
+  // Psaume par Cœur (Hibou) : il récite les yeux fermés, une aile sur le cœur ; le livre reste fermé sur le pupitre
+  S.psaume_par_coeur = (ctx, r) => { paper(ctx, r); owl(ctx, r, 120, G, 0.92, { shut: true, wingR: -0.9 }); heart(ctx, r, 132, G - 56, 0.8, RED); lectern(ctx, r, 236, 1.0); note(ctx, r, 178, 54, 0.8); note(ctx, r, 206, 34, 0.7); };
+  // Langue Fourchue (Serpent) : une langue à deux pointes, une petite marque rouge de chaque côté
+  S.langue_fourchue = (ctx, r) => { paper(ctx, r); angel(ctx, r, 252, 100, 0.9, { tilt: 0.1, halo: 0.3, shut: true }); const p = [[-44, -6], [8, -8], [34, -28], [8, -50], [-14, -70], [4, -92], [40, -98]];
+    snake(ctx, r, 86, G, 0.95, { path: p, mad: true }); const h = snakeHead(86, G, 0.95, p); const tx = h[0] + 44, ty = h[1];
+    K.line(ctx, r, [[tx, ty], [212, ty + 6]], 3, RED, 0.2); K.line(ctx, r, [[212, ty + 6], [234, ty - 8]], 3, RED, 0.2); K.line(ctx, r, [[212, ty + 6], [236, ty + 18]], 3, RED, 0.2);
+    slash(ctx, r, 242, ty - 10, 14, 0.4, RED); slash(ctx, r, 244, ty + 20, 14, -0.4, RED); };
+  // Couteau Planté (Rat) : le couteau planté dans le dos d'un ange, le rat s'en va en sifflotant ; le manche tremble encore
+  S.couteau_plante = (ctx, r) => { paper(ctx, r); angel(ctx, r, 226, 104, 0.92, { tilt: 0.1, shut: true, halo: 0.3 });
+    at(ctx, 196, 100, 2.9, 1, () => { K.shape(ctx, r, [[4, -5], [26, -6], [36, 0], [26, 5], [4, 5]], CREAM, 2.5); K.line(ctx, r, [[4, -9], [4, 9]], 4, INK, 0.2); K.shape(ctx, r, [[-22, -4], [2, -4], [2, 4], [-22, 4]], RED, 2.5); });
+    [[172, 84], [170, 104], [176, 120]].forEach((q, i) => K.line(ctx, r, [[q[0], q[1]], [q[0] - 8, q[1] + (i - 1) * 4]], 2, INK, 0.2));
+    flip(ctx, 82, G, 0.88, () => rat(ctx, r, 0, 0, 1, { step: 0.6, armR: 1.6, head: 0.15 })); note(ctx, r, 108, 56, 0.8); note(ctx, r, 130, 40, 0.65); };
+  // Peau de Crapaud : il ne bouge pas ; l'ange qui vient de le frapper regarde son aile couverte de cloques
+  S.peau_de_crapaud = (ctx, r) => { paper(ctx, r); toad(ctx, r, 106, G, 0.95, {}); angel(ctx, r, 238, 106, 0.95, { tilt: -0.35, halo: -0.3 });
+    [[202, 88], [196, 98], [208, 100], [190, 90]].forEach(q => K.blob(ctx, r, q[0], q[1], 3.6, 3.6, RED, 1.5)); sweat(ctx, r, 262, 66); [[178, 136], [184, 152]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 12, q[1] + 2]], 2.5, INK, 0.3)); };
 
   window.cardArtNames = Object.keys(S);
   window.drawCardArt = function (ctx, id, seed) { const f = S[id]; if (!f) return false; ctx.save(); f(ctx, K.rnd(seed || 41)); ctx.restore(); K.shape(ctx, K.rnd(77), FRAME, null, 4.5); return true; };
