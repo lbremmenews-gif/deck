@@ -130,13 +130,33 @@ namespace Deck.UI
             return null;
         }
 
+        private static string[] ArgList(string flag)
+        {
+            string[] a = System.Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == flag) return a[i + 1].Split(new[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries);
+            return null;
+        }
+
         public void NewGame(int newSeed)
         {
             _ui?.ResetForNewGame();
             seed = newSeed;
             bool chosen = GameLaunch.Requested && PlayShots.DirFromArgs() == null;
             string[] table = chosen ? ArcanaAuthority.SoloTable(GameLaunch.ClassId) : ArcanaAuthority.ClassIds; // le Poisson ou le Chien prend la place du Serpent
+            // Essais seulement : -deck-cartes id,id (ajoutées au jeu de départ de mon héros), -deck-cartes-seules id,id (à sa place)
+            string[] testCards = ArgList("-deck-cartes-seules") ?? ArgList("-deck-cartes");
+            if (testCards != null)
+            {
+                ArcanaAuthority.TestCards = testCards; ArcanaAuthority.TestCardsOnly = ArgList("-deck-cartes-seules") != null;
+                ArcanaAuthority.TestCardsSeat = chosen ? Mathf.Max(0, System.Array.IndexOf(table, GameLaunch.ClassId)) : 0;
+                Debug.Log("[ESSAI] cartes de départ du siège " + ArcanaAuthority.TestCardsSeat + (ArcanaAuthority.TestCardsOnly ? " (seules)" : " (en plus)") + " : " + string.Join(", ", testCards));
+            }
+            // Essais seulement : -deck-fez, mon héros porte le Fez dès le départ
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-fez") >= 0)
+                ArcanaAuthority.TestFezSeat = chosen ? Mathf.Max(0, System.Array.IndexOf(table, GameLaunch.ClassId)) : 0;
             _authority = ArcanaAuthority.NewGame((ulong)(uint)newSeed, table, null, fullGame);
+            if (ArcanaAuthority.TestCardsUnknown.Count > 0) { Debug.LogWarning("[ESSAI] cartes inconnues : " + string.Join(", ", ArcanaAuthority.TestCardsUnknown)); ArcanaAuthority.TestCardsUnknown.Clear(); }
+            ArcanaAuthority.TestCards = null; ArcanaAuthority.TestCardsSeat = -1; ArcanaAuthority.TestCardsOnly = false; ArcanaAuthority.TestFezSeat = -1;
             if (Application.isPlaying && PlayShots.DirFromArgs() == null) _authority.Lecteur.Frequency = SoundSettings.ReaderFrequency;
             _logs.Clear();
             foreach (int p in _authority.Players) _logs[p] = new List<EventLine>();

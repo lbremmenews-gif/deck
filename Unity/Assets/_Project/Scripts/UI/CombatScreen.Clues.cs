@@ -30,6 +30,7 @@ namespace Deck.UI
         public string DebugClueScreen = "";
         public void DebugOpenCarnet() => OpenBoard();
         public int DebugCluePicks => _cluePick.Count;
+        public bool DebugCluePicked(int player) => _cluePick.Contains(player);
 
         private static readonly float[] RowX = { 330f, 580f, 830f, 1080f };
         private const float RowY = 470f, RowW = 176f, RowH = 275f;

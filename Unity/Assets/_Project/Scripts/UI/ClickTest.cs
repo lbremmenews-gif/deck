@@ -453,6 +453,16 @@ namespace Deck.UI
             else Debug.Log("[CLIC] (pas de combat avec une fiole utilisable)");
 
             // 3 ter. Les indices : une épreuve, le carnet, la Veillée (deux cartes, la Pesée), les dépositions.
+            // Depuis les règles du combat du 9 décembre (Saisie, Gage), la partie de la graine 11 s'arrête avant la Veillée : on prend
+            // la première graine de cette liste dont la partie de robots arrive à la Veillée, et on la rejoue depuis le début pour ce lot.
+            int vigilSeed = -1;
+            foreach (int s in new[] { 11, 5, 3, 13, 21, 29, 34, 42, 7, 9, 17, 19, 23, 27, 31 })
+            {
+                _c.NewGame(s);
+                if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 8 && !v.flow.vigil.ready) && View(me).flow.reports.Count > 0) { vigilSeed = s; break; }
+            }
+            Debug.Log("[CLIC] lot indices : graine " + vigilSeed + " (la première qui arrive à la Veillée)");
+            if (vigilSeed >= 0) { _c.NewGame(vigilSeed); foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f); }
             if (View(me).hasFlow && View(me).flow.clues)
             {
                 if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 7 && v.flow.trial.iAct && v.flow.trial.myPick == -2))
@@ -473,6 +483,8 @@ namespace Deck.UI
                     int asks = View(me).flow.vigil.asks.Count;
                     var seatsNow = View(me).flow.seats; var others = Enumerable.Range(0, seatsNow.Count).Where(i => seatsNow[i].player != me).Take(2).ToList();
                     foreach (int i in others) { yield return Click(new Vector2(330f + i * 250f + (4 - View(me).flow.seats.Count) * 125f, 470f)); yield return new WaitForSecondsRealtime(0.25f); }
+                    // un premier clic peut tomber pendant que la Veillée se pose encore : on reclique la carte qui n'a pas pris
+                    foreach (int i in others) if (!Screen.DebugCluePicked(seatsNow[i].player)) { Debug.Log("[CLIC] Veillée : la carte du siège " + seatsNow[i].player + " n'a pas pris au premier clic, je reclique"); yield return Click(new Vector2(330f + i * 250f + (4 - View(me).flow.seats.Count) * 125f, 470f)); yield return new WaitForSecondsRealtime(0.25f); }
                     Check(Screen.DebugCluePicks == 2, "deux cartes cliquées à la Veillée");
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_veillee.png");
                     // Une piste de plus : un clic sur la dernière petite feuille de procès-verbal
@@ -646,6 +658,8 @@ namespace Deck.UI
                 else if (k == 5)
                 {
                     seenSpoil = true;
+                    // la soucoupe peut passer juste avant (un héros enlevé) : on attend qu'elle reparte avant de cliquer « je gâche »
+                    for (float w = 0f; Screen.DebugAbductionOpen && w < 8f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
                     yield return Shot("../reliques/unity_gacher.png");
                     yield return Click(new Vector2(590f, 978f));
                     yield return new WaitForSecondsRealtime(0.5f);

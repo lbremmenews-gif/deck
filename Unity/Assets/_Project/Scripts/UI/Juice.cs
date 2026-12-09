@@ -313,11 +313,14 @@ namespace Deck.UI
                 i.cg.alpha = 1f - Mathf.Clamp01((Step(s) - 1.05f) / 0.3f);
             });
         }
+        /// <summary>Essais : le dernier mot écrit à l'écran, et combien depuis le début.</summary>
+        public static string DebugLastWord = ""; public static int DebugWordCount;
 
         /// <summary>Un mot plus petit, posé sur une unité (GROS COUP, COUP DE GRÂCE), qui monte un peu et s'efface.</summary>
         public static void Word(string word, Vector2 at, Color color, float size = 46f)
         {
             if (!Ready || Quiet || string.IsNullOrEmpty(word)) return;
+            DebugLastWord = word; DebugWordCount++;
             RectTransform rt = Rect("Mot " + word, _layer, at.x, at.y, 700f, size * 1.5f);
             TextMeshProUGUI t = Label(rt, word, size, color, true);
             t.characterSpacing = 4f;

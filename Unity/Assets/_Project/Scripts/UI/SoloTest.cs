@@ -24,6 +24,10 @@ namespace Deck.UI
         private readonly HashSet<string> _badges = new HashSet<string>();
         private int _combatNo = -1, _roundShot, _gobble, _fallShot, _gageShot, _bothShot, _seizeShot;
         private readonly Dictionary<int, int> _lastGage = new Dictionary<int, int>();
+        private readonly HashSet<int> _rodUses = new HashSet<int>();
+        private readonly HashSet<string> _tips = new HashSet<string>(), _words = new HashSet<string>();
+        private int _belly, _wordCount;
+        private readonly HashSet<string> _fezSeen = new HashSet<string>();
         private bool _wasCombat, _styleTaken, _rodageShot, _wordsSeen, _roleSeen;
         public static string StyleFromArgs()
         {
@@ -53,6 +57,7 @@ namespace Deck.UI
             Directory.CreateDirectory(_dir);
             Application.logMessageReceived += OnLog;
             StartCoroutine(Loop());
+            StartCoroutine(WatchWords());
         }
 
         private void OnDestroy() => Application.logMessageReceived -= OnLog;
@@ -172,8 +177,22 @@ namespace Deck.UI
                     }
                     var rod = cb.hand.Find(h => h.breakIn > 0);
                     if (!_rodageShot && rod != null) { _rodageShot = true; Debug.Log("[SOLO] Rodage en main : " + rod.name + " " + rod.uses + " sur " + rod.breakIn); yield return BadgeShot("rodage"); }
+                    // le compteur « n sur 4 » d'un combat à l'autre (une capture par nouvelle valeur), et sa bulle au survol
+                    if (rod != null && _rodUses.Add(rod.uses)) { Debug.Log("[SOLO] Rodage : " + rod.name + " " + rod.uses + " sur " + rod.breakIn + " (combat " + (_combatNo + 1) + ")"); yield return BadgeShot("rodage_" + rod.uses + "_sur_" + rod.breakIn); }
+                    if (rod != null && _tips.Add("rodage")) yield return HoverShot(cb.hand.IndexOf(rod), "bulle_rodage");
+                    // la Gueule : une carte qui gobe, une Bouchée en main, le Ventre qui monte
+                    var gob = cb.hand.Find(h => h.id == "crochet" || h.id == "gueule_beante" || h.id == "grosse_bouchee" || h.id == "salive");
+                    if (gob != null && _tips.Add("gober")) yield return HoverShot(cb.hand.IndexOf(gob), "bulle_gober");
+                    var bite = cb.hand.Find(h => h.id == "bouchee");
+                    if (bite != null && _tips.Add("bouchee")) { Debug.Log("[SOLO] une Bouchée en main"); yield return HoverShot(cb.hand.IndexOf(bite), "bulle_bouchee"); }
+                    var app = cb.hand.Find(h => h.id == "appetit");
+                    if (app != null && _tips.Add("ventre")) yield return HoverShot(cb.hand.IndexOf(app), "bulle_ventre");
+                    foreach (var h in cb.heroes) foreach (var s in h.statuses)
+                        if (s.id == "ventre" && h.player == v.playerId && s.amount > _belly) { _belly = s.amount; Debug.Log("[SOLO] Ventre " + s.amount); if (s.amount == 2 || s.amount == 4) yield return BadgeShot("ventre_" + s.amount); }
                     if (_combatNo < 4 && _roundShot == 0 && cb.round >= 2) { _roundShot = 1; yield return BadgeShot("combat" + (_combatNo + 1) + "_tour2"); }
                 }
+
+                if (v.hasFlow && v.flow != null && v.flow.fez == v.playerId && _fezSeen.Add(v.phase)) { Debug.Log("[SOLO] je porte le Fez (" + v.phase + ")"); yield return new WaitForSecondsRealtime(0.8f); _c.Ui.Combat?.DebugDismissNotice(); yield return Shot("solo_" + ClassFromArgs() + "_fez_" + v.phase.ToLowerInvariant() + ".png"); }
                 if (_c.Over) break;
                 bool acted = _c.StepAll();
                 stuck = acted ? 0 : stuck + 1;
@@ -188,6 +207,40 @@ namespace Deck.UI
             Debug.Log("[SOLO] arrivé à la fin : " + _c.Over + (end.hasFlow && end.flow != null ? " — " + end.flow.over.title : "") + " ; erreurs : " + _errors +
                       " ; durée " + Mathf.RoundToInt(Time.realtimeSinceStartup - t0) + " s ; écrans : " + string.Join(" > ", _trail));
             Application.Quit(_c.Over && _errors == 0 ? 0 : 1);
+        }
+
+        /// <summary>Survole la carte de rang i de la main, attend la bulle, capture, puis relâche.</summary>
+        private IEnumerator HoverShot(int index, string what)
+        {
+            var scr = _c.Ui.Combat;
+            if (scr == null || index < 0) yield break;
+            scr.DebugDismissNotice();
+            scr.DebugHover(index);
+            yield return new WaitForSecondsRealtime(0.9f);
+            Debug.Log("[SOLO] survol " + what + " : carte " + index + ", survolée " + scr.DebugHovering);
+            yield return Shot("solo_" + ClassFromArgs() + "_" + what + ".png");
+            scr.DebugHover(-1); scr.SimulatedPointer = null;
+        }
+
+        /// <summary>Les mots qui s'écrivent à l'écran (GOBÉ, LA PEAU REPOUSSE, RODÉE) : une capture la première fois que chacun sort.</summary>
+        /// <summary>Guette les mots à chaque image, à côté de la boucle (qui attend parfois près d'une seconde, plus que la vie d'un mot).</summary>
+        private IEnumerator WatchWords()
+        {
+            while (true) { yield return WordShots(); yield return null; }
+        }
+
+        private IEnumerator WordShots()
+        {
+            if (Juice.DebugWordCount == _wordCount) yield break;
+            _wordCount = Juice.DebugWordCount;
+            string w = Juice.DebugLastWord ?? "";
+            string key = w.StartsWith("GOBÉ") ? "gobe" : w.StartsWith("LA PEAU REPOUSSE") ? "peau_repousse" : w.StartsWith("RODÉE") ? "rodee" : w.StartsWith("SAISI") ? "saisi_mot" : null;
+            if (key == null || !_words.Add(key)) yield break;
+            Debug.Log("[SOLO] mot à l'écran : « " + w + " »");
+            yield return null; // tout de suite : le mot ne vit qu'une seconde, et l'essai peut accélérer le temps
+            yield return Shot("solo_" + ClassFromArgs() + "_mot_" + key + ".png");
+            yield return new WaitForSecondsRealtime(0.45f);
+            yield return Shot("solo_" + ClassFromArgs() + "_mot_" + key + "_b.png");
         }
 
         private IEnumerator BadgeShot(string what)

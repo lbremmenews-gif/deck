@@ -117,7 +117,25 @@ namespace Deck.Authority
                 _players.Add(i);
             }
             _botRng = new Deck.Rules.Rng(seed * 2654435761UL + 17);
+            // Essais seulement (-deck-cartes, -deck-cartes-seules, posées par LocalGameController) : jamais par une partie en ligne.
+            if (TestCards != null && TestCardsSeat >= 0 && TestCardsSeat < _game.Run.Party.Count)
+            {
+                var deck = _game.Run.Party[TestCardsSeat].Deck;
+                if (TestCardsOnly) deck.Clear();
+                foreach (string id in TestCards)
+                    if (_game.Cat.Cards.TryGetValue(id, out var def)) deck.Add(new Deck.Rules.Arcana.CardInst { Def = def });
+                    else TestCardsUnknown.Add(id);
+            }
+            if (TestFezSeat >= 0 && TestFezSeat < _game.Run.Party.Count) _game.Run.Fez = TestFezSeat;
         }
+
+        /// <summary>Essais seulement : cartes ajoutées au jeu de départ d'un siège (TestCardsOnly : à la place du jeu de départ).</summary>
+        public static string[] TestCards;
+        public static int TestCardsSeat = -1;
+        public static bool TestCardsOnly;
+        public static readonly System.Collections.Generic.List<string> TestCardsUnknown = new System.Collections.Generic.List<string>();
+        /// <summary>Essais seulement (-deck-fez) : ce siège porte le Fez dès le départ.</summary>
+        public static int TestFezSeat = -1;
 
         public static ArcanaAuthority NewGame(ulong seed, IList<string> classIds, IList<string> names = null, bool full = true, int forcedPossessed = -1)
             => new ArcanaAuthority(seed, classIds, names, full, forcedPossessed);
