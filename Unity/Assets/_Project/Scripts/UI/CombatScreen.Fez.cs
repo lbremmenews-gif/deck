@@ -48,7 +48,8 @@ namespace Deck.UI
         // ------------------------------------------------------------------ L'Enlèvement : le membre robot
         // Demande de Loïc du 8 décembre : un héros enlevé par l'ovni revient avec un membre robot, visible sur sa carte jusqu'à la fin.
         // Planches Art/Cards/flip_<classe>_robot<0..3> (0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite ; le Serpent n'a que
-        // le bout de la queue : robot0 ; le Hibou n'a pas de planche 1). Sans planche pour ce membre : celle du membre 0.
+        // le bout de la queue : robot0 ; le Hibou n'a pas de planche 1 ; le Poisson, sa queue : robot0 ; le Chien, ses quatre pattes : 0 à 3,
+        // planches de Resources/RobotFlips faites le 9 décembre à la demande de Loïc). Sans planche pour ce membre : celle du membre 0.
 
         private readonly Dictionary<int, int> _robotLimbs = new Dictionary<int, int>();
         /// <summary>Pour le test : cartes de héros dessinées avec leur membre robot depuis le début de la partie.</summary>

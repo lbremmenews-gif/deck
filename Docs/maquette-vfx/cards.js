@@ -1586,7 +1586,8 @@
     // le poisson : il recule, puis donne un grand coup de queue
     grp(ctx, 250, 420, 0.10 * P.an - 0.16 * P.st, -14 * P.an + 20 * P.st, -4 * P.act, 1, 1, () => {
       const tw = 26 * P.st - 14 * P.an;
-      shape(ctx, r, [[178, 420], [128, 366 - tw], [146, 420], [126, 478 + tw]], YELLOW, 6);                 // la queue
+      shape(ctx, r, [[178, 420], [128, 366 - tw], [146, 420], [126, 478 + tw]], LC(0, YELLOW), 6);          // la queue (en fer-blanc après l'Enlèvement)
+      if (ROBOT === 0) { tinDeco(ctx, r, [134, 380 - tw * 0.8], [162, 414], null); tinDeco(ctx, r, [134, 462 + tw * 0.8], [162, 426], null); blob(ctx, r, 172, 420, 12, 12, TIN2, 5); blob(ctx, r, 172, 420, 4, 4, INK, 0); tinBulb(ctx, r, 132, 372 - tw, -16, -22, P); }
       shape(ctx, r, [[214, 372], [236, 318], [298, 328], [300, 366]], YELLOW, 6);                             // la nageoire du dos
       shape(ctx, r, [[168, 420], [206, 372], [270, 356], [330, 376], [362, 420], [330, 464], [270, 484], [206, 468]], RED, 7);   // le corps
       shape(ctx, r, [[236, 470], [252, 506], [288, 494], [286, 474]], YELLOW, 5);                             // la nageoire du ventre
@@ -1611,6 +1612,17 @@
     wobblyPath(ctx, ellipsePts(256, 404, 152, 148, 28), r, 2, true); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
     shape(ctx, r, ellipsePts(256, 262, 86, 13, 18), '#f6efdc', 6);
     line(ctx, r, [[146, 360], [136, 410], [146, 458]], 4, CREAM, 1); line(ctx, r, [[366, 470], [350, 500]], 4, CREAM, 1);
+    if (ROBOT >= 0) {   // l'ancienne queue, couchée à ses pieds, coupée net, et ses parasites
+      const t = P.t || 0, w = i => Math.sin(t * Math.PI * 2 + i * 1.7);
+      grp(ctx, 300, 644, -0.08, 0, 0, 1, 1, () => {
+        shape(ctx, r, [[350, 644], [270, 616], [292, 644], [268, 672]], YELLOW, 6);
+        blob(ctx, r, 352, 644, 5, 10, RED, 0);
+        line(ctx, r, [[354, 637], [372, 632]], 2.6, INK, 1); line(ctx, r, [[354, 651], [374, 656]], 2.6, INK, 1);
+      });
+      tick(ctx, r, 300 + 3 * w(0), 636 + 2 * w(1), 0.85, 0.3 + 0.2 * w(2));
+      tick(ctx, r, 322 + 3 * w(3), 654 + 2 * w(4), 0.75, -0.5 + 0.2 * w(5));
+      tick(ctx, r, 226 + 4 * w(6), 660 + 1.5 * w(7), 0.7, 2.6 + 0.15 * w(8));
+    }
   }
 
   function dog(ctx, P) {
@@ -1621,6 +1633,8 @@
     limb(ctx, r, [[350, 560], [408, 530], [424 + wag, 470], [410 + wag * 1.4, 430]], 16, FLESH);
     // cuisses
     blob(ctx, r, 156, 566, 62, 46, LC(2, FLESH), 6); blob(ctx, r, 356, 566, 62, 46, LC(3, FLESH), 6);
+    if (ROBOT === 2) { tinDeco(ctx, r, [108, 566], [150, 566], [128, 566]); tinBulb(ctx, r, 112, 540, -22, -26, P); }
+    if (ROBOT === 3) { tinDeco(ctx, r, [362, 566], [404, 566], [384, 566]); tinBulb(ctx, r, 400, 540, 22, -26, P); }
     grp(ctx, 256, 604, 0, 0, 0, 1 + 0.03 * P.an, 1 - 0.05 * P.an + 0.03 * P.st, () => {
       // corps
       shape(ctx, r, [[178, 372], [334, 372], [368, 566], [144, 566]], FLESH, 7);
@@ -1629,6 +1643,8 @@
       shape(ctx, r, [[190, 440], [234, 440], [240, 596], [184, 596]], LC(0, FLESH), 6); shape(ctx, r, [[278, 440], [322, 440], [328, 596], [272, 596]], LC(1, FLESH), 6);
       blob(ctx, r, 210, 602, 34, 16, LC(0, FLESH), 5); blob(ctx, r, 302, 602, 34, 16, LC(1, FLESH), 5);
       [196, 210, 224, 288, 302, 316].forEach(x => line(ctx, r, [[x, 596], [x, 612]], 2.5, INK, 0.3));
+      if (ROBOT === 0) { tinDeco(ctx, r, [212, 452], [212, 588], [212, 520]); tinBulb(ctx, r, 196, 452, -28, -22, P); }
+      if (ROBOT === 1) { tinDeco(ctx, r, [300, 452], [300, 588], [300, 520]); tinBulb(ctx, r, 316, 452, 28, -22, P); }
       // le collier à pointes, et la laisse cassée qui pend
       for (let i = 0; i < 4; i++) { const cy = 404 + i * 22; blob(ctx, r, 256 + (i % 2 ? 4 : -4), cy, 8, 12, null, 4); }
       line(ctx, r, [[258, 488], [250, 508], [262, 520]], 4, INK, 1);
@@ -1669,6 +1685,7 @@
     });
     // l'os, posé devant lui
     grp(ctx, 410, 628, -0.2, 0, 0, 1, 1, () => { shape(ctx, r, [[384, 622], [436, 622], [436, 634], [384, 634]], CREAM, 4); [[382, 620], [382, 636], [438, 620], [438, 636]].forEach(q => blob(ctx, r, q[0], q[1], 8, 8, CREAM, 4)); });
+    if (ROBOT >= 0) torn(ctx, r, 230, 657, FLESH, FLESH, true, P);   // l'ancienne patte, à ses pieds
   }
   const ALL = { rat: rat, crapaud: toad, hibou: owl, serpent: snake, gabriel: gabriel, roue: wheel, seraphin: seraph, cherubin: cherub, melchisedech: melchisedech, possede: possessed, affame: hungry, clairon: bugle, choriste: chorister, greffier: clerk, voix: voice, delta: delta, pendu: hanged, amoureux: lovers, papesse: popess, tablee: supper, lune: moon, justice: justice, taupe: mole, colporteur: peddler,
     epouvantail: scarecrow, moissonneur: reaper, eclusier: lockkeeper, luminaire: lamp, jardinier: gardener, raccrocheur: rehanger, piquet: stake, reflet: mirror, harpe: harp, braise: emberA, guetteur: watcher, guichetier: teller, tamponneur: stamper, oeil_ferme: sleeper, convive: guest, blanc: blank };
@@ -1687,7 +1704,8 @@
   window.forgeNames = [1, 2, 3, 4].map(t => { const base = ALL.crapaud, name = 'crapaud_forge' + t; ALL[name] = (ctx, P) => { FORGE = t; try { base(ctx, P); } finally { FORGE = 0; } }; return name; });
   // les héros enlevés par l'ovni : même carte, un membre en fer-blanc et l'ancien à leurs pieds (planches flip_<nom>_robot<membre>, et flip_<nom>_fez_robot<membre>)
   // Le Hibou n'a qu'un bras visible (0) et une patte à gauche ou à droite (2, 3) ; le Serpent n'a que sa queue (0).
-  const ROBOTS = { rat: [0, 1, 2, 3], crapaud: [0, 1, 2, 3], hibou: [0, 2, 3], serpent: [0] };
+  // Le Poisson n'a que sa nageoire (0) ; le Chien, ses quatre pattes (0 et 1 devant, 2 et 3 derrière).
+  const ROBOTS = { rat: [0, 1, 2, 3], crapaud: [0, 1, 2, 3], hibou: [0, 2, 3], serpent: [0], poisson: [0], chien: [0, 1, 2, 3] };
   window.robotNames = [];
   Object.keys(ROBOTS).forEach(k => ROBOTS[k].forEach(m => ['', '_fez'].forEach(fz => {
     const base = ALL[k + fz], name = k + fz + '_robot' + m;
