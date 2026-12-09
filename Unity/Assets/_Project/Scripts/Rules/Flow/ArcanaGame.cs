@@ -446,6 +446,7 @@ namespace Deck.Rules.Flow
         {
             if (!Started || seat < 0 || seat >= N) return false;
             if (GridPhase) return false;   // les phases de la grande carte se jouent par la vue (GridBot)
+            if (GridBotReveal(seat)) return true;
             BotStyle st = seat == Run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne;
             if (Phase == FlowPhase.Combat && Combat != null && !Combat.Over)
             {
@@ -713,6 +714,7 @@ namespace Deck.Rules.Flow
 
         private void EndCombat()
         {
+            if (GridEndRevelation()) return;   // la Révélation a sa propre fin de combat
             ArcanaCombat k = Combat;
             bool wasBoss = _fightKind == NodeKind.Boss;
             Recap(k);
@@ -797,7 +799,8 @@ namespace Deck.Rules.Flow
                 {
                     // Un paquet entier : ses cartes entrent, une carte de base en double sort (pas de Troc en plus).
                     if (it.b != -1) return false;
-                    _packGone[p] = Run.TakePack(p, pack).Select(c => c.Name).ToList();
+                    // « Le Tri » : pts porte les cartes que le joueur choisit de sortir (voir IntentKind.TakeReward) ; sans pts, le jeu choisit
+                    _packGone[p] = Run.TakePack(p, pack, it.pts).Select(c => c.Name).ToList();
                     _packTook[p] = pack.Name;
                     // Toute la table sait quel paquet chacun prend (pas les cartes) ; rien si le choix est personnel (Les Deux Casiers).
                     if (!_rewardHidden) Say("paquet", Run.Party[p].Name + " prend « " + pack.Name + " ».", 0, -1, "paquet_pris");
@@ -1295,18 +1298,21 @@ namespace Deck.Rules.Flow
             if (!Started || it == null || it.player < 0 || it.player >= N || Phase == FlowPhase.Over) return false;
             if (it.Kind == IntentKind.SecretBuy) return !GridOn && SecretBuy(it.player, it.a);
             if (it.Kind == IntentKind.Coup) return GridCoup(it.player, it.a, it.b);
+            if (it.Kind == IntentKind.Reveal) return GridReveal(it.player);
             // le feutre sur la grande carte : à tout moment, même pendant un vote de la carte (demande de Loïc du 9 décembre)
             if (GridOn && it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
             if (GridOn && it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
-            if (GridPhase) return GridIntent(it);
+            // Ce qui se fait à tout moment passe AVANT les phases de la carte : sur la grande carte, l'hôte refusait l'épingle, la note,
+            // la piste glissée sous une porte, la fiche montrée et la fiole tendue, alors que l'écran les proposait (9 décembre).
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
             if (it.Kind == IntentKind.Note) return Note(it.player, it.a);
             if (it.Kind == IntentKind.Plant) return Plant(it.player, it.a, it.pts);
             if (it.Kind == IntentKind.Share) return Share(it.player, it.a, it.b);
-            if (it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
-            if (it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             if (it.Kind == IntentKind.PassFiole) return PassFiole(it.player, it.a, it.b);
             if (it.Kind == IntentKind.DropFiole) return Phase != FlowPhase.Combat && Run.DropFiole(it.player, it.a);
+            if (GridPhase) return GridIntent(it);
+            if (it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
+            if (it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             switch (Phase)
             {
                 case FlowPhase.Map: return it.Kind == IntentKind.VotePath && VotePath(it.player, it.a);
@@ -1646,7 +1652,7 @@ namespace Deck.Rules.Flow
                     for (int i = 0; i < _packs[seat].Count; i++)
                     {
                         CardPack pk = _packs[seat][i];
-                        var pv = new PackV { index = i, id = pk.Id ?? "", name = pk.Name ?? "", text = pk.Text ?? "", style = pk.Style ?? "", mine = pk.Mine, remove = pk.Cards.Count > 1 ? pk.Remove : 0 };
+                        var pv = new PackV { index = i, id = pk.Id ?? "", name = pk.Name ?? "", text = pk.Text ?? "", style = pk.Style ?? "", mine = pk.Mine, remove = pk.Cards.Count > 1 ? pk.Remove : 0, sort = pk.Cards.Count > 1 ? Run.SortCount(seat) : 0 };   // compté sur le deck d'aujourd'hui, comme le fera TakePack
                         for (int c = 0; c < pk.Cards.Count; c++)
                         {
                             CardV cv = CardOf(pk.Cards[c], c);

@@ -31,11 +31,14 @@ namespace Deck.Rules.Flow
         // La grande carte : 40 a = direction (0 nord, 1 est, 2 sud, 3 ouest) ; 41 a = siège élu (-1 : blanc) ; 42 a = distance annoncée (Chef seul) ;
         // 43 sabotage du possédé (une fois chacun), a = 0 gâter un événement, 1 ange majeur, 2 fausser la Porte, b = direction de la case voisine ; 44 a = option du lieu ; 45 « vu ».
         MapMove = 40, Elect = 41, Announce = 42, Coup = 43, PlaceVote = 44, MapAck = 45,
+        // 46 la Révélation : le possédé, une fois par partie, en plein combat, passe du côté des anges sous sa forme démoniaque.
+        Reveal = 46,
         VotePath = 0,     // a = index de l'option
         PlayCard = 1,     // a = index dans la main, b = cible (id d'unité, -1 sinon), c = carte choisie (-1 sinon)
         EndTurn = 2,
         UseVoice = 3,     // a = ShadowOp, b = cible (id d'unité)
         TakeReward = 4,   // a = index de l'offre ; b = -1 la carte s'ajoute au jeu ; b = -2 le Troc : elle prend la place de la carte de base proposée (reward.swapIndex) ; b >= 0 : elle prend la place de cette carte de départ du deck
+                          // « Le Tri » (paquet dont sort > 0) : pts = les places des cartes que je sors ; 0..n-1 = une carte de mon deck (view.deck), n + k = la k-ième carte du paquet. Sans pts : le jeu choisit.
         SkipReward = 5,
         VoteEvent = 6,    // a = option, ou joueur désigné, ou -1 pour « rien à déclarer »
         ExtraBallot = 7,  // possédé seulement, votes secrets qui le permettent
@@ -479,6 +482,7 @@ namespace Deck.Rules.Flow
         public string style = "";         // l'archétype, vide pour le pêle-mêle
         public bool mine;                 // c'est mon style : à signaler (« ton style »)
         public int remove;                // cartes de base qui sortent du deck si on le prend (0 pour un souvenir seul)
+        public int sort;                  // « Le Tri » : parmi les cartes qui sortent, combien je dois choisir moi-même (0 : rien à choisir). Voir TakeReward, pts.
         public List<CardV> cards = new List<CardV>();
     }
 

@@ -490,7 +490,7 @@ namespace Deck.UI
                 _colAnims.Add(now =>
                 {
                     if (card == null) return false;
-                    bool hide = now >= d0 + 1f / DeathFps && now < d0 + DeathFrames / DeathFps + 0.3f;
+                    bool hide = now >= d0 + 1f / DeathFps && now < d0 + DeathFrames / DeathFps + 0.3f; // la planche tient sa dernière image (le tas de cendre) ce temps-là
                     if (hide != hidden) { hidden = hide; foreach (Graphic g in gs) if (g != null) g.canvasRenderer.SetAlpha(hide ? 0f : 1f); }
                     return now < d0 + DeathFrames / DeathFps + 0.35f;
                 });

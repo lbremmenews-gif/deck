@@ -120,6 +120,79 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Sur_la_carte_on_peut_epingler_noter_et_montrer_une_fiche()
+        {
+            // 9 décembre : pendant les phases de la carte, l'hôte refusait l'épingle, la note, la fiche montrée et la piste glissée
+            // (elles passaient après le tri des phases de la carte). L'écran les proposait, le clic ne faisait rien.
+            ArcanaGame g = NewGame(53);
+            Assert.Equal(FlowPhase.Election, g.Phase);
+            Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.Pin, 1)), "épingler un soupçon pendant l'élection");
+            Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.Note, 2)), "cocher une note pendant l'élection");
+            Assert.Equal(FlowPhase.Election, g.Phase);
+
+            bool shown = false;
+            for (ulong seed = 53; seed < 60 && !shown; seed++)
+            {
+                g = NewGame(seed);
+                Func<ArcanaGame, bool> onMapWithFiche = x =>
+                {
+                    if (x.Phase != FlowPhase.GrandMap && x.Phase != FlowPhase.Election && x.Phase != FlowPhase.Lantern) return false;
+                    for (int p = 0; p < 4; p++) { FlowView v = x.ViewFor(p); if (v.fiches.Count > 0 && v.seats.First(s => s.player == p).shares > 0) return true; }
+                    return false;
+                };
+                Play(g, seed, onMapWithFiche);
+                if (g.Phase == FlowPhase.Over) continue;
+                int who = Enumerable.Range(0, 4).First(p => g.ViewFor(p).fiches.Count > 0 && g.ViewFor(p).seats.First(s => s.player == p).shares > 0);
+                int to = (who + 1) % 4, before = g.ViewFor(to).fiches.Count;
+                FlowPhase phase = g.Phase;
+                Assert.True(g.Apply(FlowIntent.Of(who, IntentKind.Share, g.ViewFor(who).fiches[0].index, to)), "montrer une fiche pendant " + phase);
+                Assert.Equal(before + 1, g.ViewFor(to).fiches.Count);
+                Assert.Equal(phase, g.Phase);
+                shown = true;
+            }
+            Assert.True(shown, "aucune partie n'a mis une fiche dans un carnet pendant une phase de la carte");
+        }
+
+        [Fact]
+        public void Le_Tri_le_joueur_designe_lui_meme_les_cartes_qui_sortent_avec_le_paquet()
+        {
+            // « Le Tri » (fil combat, 9 décembre) : quand il ne reste plus de cartes de base en double, prendre un paquet demande au joueur
+            // de choisir les cartes qui sortent. Le déroulé porte ses choix dans TakeReward (pts) ; la vue dit combien il doit en choisir.
+            bool tried = false;
+            for (ulong seed = 61; seed < 75 && !tried; seed++)
+            {
+                ArcanaGame g = NewGame(seed);
+                if (!Play(g, seed, x => x.Phase == FlowPhase.Reward && x.ViewFor(0).reward.packSize > 1 && !x.ViewFor(0).reward.done)) continue;
+                if (g.Phase != FlowPhase.Reward) continue;
+                // un deck sans double : une seule carte de chaque
+                HeroLoadout l = g.Run.Party[0];
+                l.Deck = l.Deck.GroupBy(c => c.Def.Id).Select(gr => gr.First()).ToList();
+                FlowView v = g.ViewFor(0);
+                PackV pack = v.reward.packs[0];
+                Assert.True(pack.sort > 0, "sans carte de base en double, le paquet doit demander un Tri");
+                Assert.Equal(g.Run.SortCount(0), pack.sort);
+                int n = v.deck.Count;
+                Assert.Equal(l.Deck.Count, n);
+                // je sors la première carte de mon deck et la dernière carte du paquet
+                CardInst first = l.Deck[0];
+                string lastOfPack = pack.cards[pack.cards.Count - 1].id;
+                var places = new List<int> { 0, n + pack.cards.Count - 1 };
+                while (places.Count < pack.sort) places.Add(places.Count - 1);
+                var it = FlowIntent.Of(0, IntentKind.TakeReward, 0);
+                it.pts = places.Take(pack.sort).ToArray();
+                int before = l.Deck.Count, sameBefore = l.Deck.Count(c => c.Def.Id == lastOfPack);
+                Assert.True(g.Apply(it));
+                Assert.DoesNotContain(first, l.Deck);
+                // la carte du paquet que j'ai désignée n'est pas restée (sauf si la première carte de mon deck était la même)
+                if (pack.sort >= 2 && first.Def.Id != lastOfPack) Assert.Equal(sameBefore, l.Deck.Count(c => c.Def.Id == lastOfPack));
+                Assert.Equal(before + pack.cards.Count - g.Run.PackRemoveNow, l.Deck.Count);
+                Assert.True(g.ViewFor(0).reward.done);
+                tried = true;
+            }
+            Assert.True(tried, "aucune partie n'a proposé de paquets au joueur 1");
+        }
+
+        [Fact]
         public void La_Dime_vient_des_elections_pas_des_combats()
         {
             ArcanaGame g = NewGame(31);
@@ -167,7 +240,7 @@ namespace Deck.Rules.Tests
             // le vote de direction : tout le monde au nord
             for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, 0)));
             Assert.Equal(1, g.Grid.Steps);
-            Assert.Equal(1, g.Grid.Pos.Y);   // un petit étage : 5 cases de côté, départ au centre (2, 2)
+            Assert.Equal(2, g.Grid.Pos.Y);   // un petit étage : 7 cases de côté, départ au centre (3, 3)
         }
 
         [Fact]
@@ -236,13 +309,31 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Un_sabotage_annonce_a_toute_la_table_que_quelque_chose_d_horrible_va_se_passer()
+        {
+            // Demande de Loïc du 9 décembre : la table lit la phrase, sans savoir qui ni quoi.
+            ArcanaGame g = NewGame(52);
+            int poss = g.Run.Possessed;
+            g.Drain();
+            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupBall)));
+            List<FlowEvent> ev = g.Drain();
+            FlowEvent omen = Assert.Single(ev.Where(e => e.kind == "menace"));
+            Assert.Equal(0, omen.vis);                    // public
+            Assert.Equal(-1, omen.forPlayer);
+            Assert.Equal(-1, omen.actor);                 // ni qui
+            Assert.Equal(ArcanaGame.OmenText, omen.text); // ni quoi
+            Assert.DoesNotContain("boule", omen.text);
+            Assert.Contains(ev, e => e.kind == "sabotage" && e.vis == 1 && e.forPlayer == poss);   // le détail reste chez le possédé
+        }
+
+        [Fact]
         public void Quatre_etages_un_sous_boss_devant_chaque_Porte_et_le_dernier_plus_grand()
         {
             int reachedTop = 0;
             for (ulong seed = 71; seed <= 78; seed++)
             {
                 ArcanaGame g = NewGame(seed);
-                Assert.Equal(5, g.ViewFor(0).grid.n);
+                Assert.Equal(7, g.ViewFor(0).grid.n);
                 Assert.Equal(4, g.ViewFor(0).grid.floors);
                 var names = new List<string>(); int lastFloor = -1; bool bossDoor = false;
                 Play(g, seed, null, x =>
@@ -252,9 +343,88 @@ namespace Deck.Rules.Tests
                 });
                 Assert.Equal(names.Count, names.Distinct().Count());   // chaque étage a son nom
                 if (g.Grid.Floor >= 1) Assert.True(bossDoor || g.Grid.Floor >= 1);
-                if (g.Grid.Floor == 3) { reachedTop++; Assert.Equal(7, g.Grid.K.N); Assert.Equal("Salem", names.Last()); }
+                if (g.Grid.Floor == 3) { reachedTop++; Assert.Equal(9, g.Grid.K.N); Assert.Equal("Salem", names.Last()); }
             }
             Assert.True(reachedTop >= 1, "Aucune partie n'arrive au dernier étage");
+        }
+
+        [Fact]
+        public void Au_Peage_on_paie_tous_ou_l_un_porte_le_fardeau_sinon_on_se_bat()
+        {
+            // payer
+            ArcanaGame g = AtToll(81);
+            foreach (HeroLoadout l in g.Run.Party) l.Gold = 40;
+            Assert.Equal("peage", g.ViewFor(0).grid.placeId);
+            for (int s2 = 0; s2 < 4; s2++) Assert.True(g.Apply(FlowIntent.Of(s2, IntentKind.PlaceVote, 1)));
+            Assert.Equal(FlowPhase.MapInfo, g.Phase);
+            Assert.All(g.Run.Party, l => Assert.Equal(40 - ArcanaGame.TollGold, l.Gold));
+            // quelqu'un n'a pas de quoi : on se bat
+            g = AtToll(82);
+            foreach (HeroLoadout l in g.Run.Party) l.Gold = 40;
+            g.Run.Party[2].Gold = 3;
+            for (int s2 = 0; s2 < 4; s2++) Assert.True(g.Apply(FlowIntent.Of(s2, IntentKind.PlaceVote, 1)));
+            Assert.Equal(FlowPhase.Combat, g.Phase);
+            // le fardeau : seulement si celui qui le porte l'a voté lui-même
+            g = AtToll(83);
+            int before = g.Run.Party[1].Deck.Count;
+            for (int s2 = 0; s2 < 4; s2++) Assert.True(g.Apply(FlowIntent.Of(s2, IntentKind.PlaceVote, 2 + 1)));
+            Assert.Equal(FlowPhase.MapInfo, g.Phase);
+            Assert.Equal(before + ArcanaGame.TollCurses, g.Run.Party[1].Deck.Count);
+            g = AtToll(84);
+            for (int s2 = 0; s2 < 4; s2++) Assert.True(g.Apply(FlowIntent.Of(s2, IntentKind.PlaceVote, s2 == 1 ? 0 : 2 + 1)));
+            Assert.Equal(FlowPhase.Combat, g.Phase);   // les trois autres ne peuvent pas le lui imposer
+        }
+
+        /// Une partie arrêtée devant un Péage (on rejoue des graines jusqu'à en croiser un).
+        private static ArcanaGame AtToll(ulong seed)
+        {
+            ArcanaGame.BotsSabotage = false;
+            try
+            {
+                for (ulong k = 0; k < 40; k++)
+                {
+                    ArcanaGame g = NewGame(seed * 100 + k);
+                    if (Play(g, seed, x => x.Phase == FlowPhase.Place && x.ViewFor(0).grid.placeId == "peage")) return g;
+                }
+            }
+            finally { ArcanaGame.BotsSabotage = true; }
+            throw new Exception("Aucun Péage croisé");
+        }
+
+        [Fact]
+        public void La_Revelation_une_fois_par_partie_puis_un_nouveau_possede_en_secret()
+        {
+            ArcanaGame.BotsReveal = false;
+            try
+            {
+                ArcanaGame g = NewGame(91);
+                int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
+                Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Reveal)));   // pas hors combat
+                Assert.True(Play(g, 91, x => x.Phase == FlowPhase.Combat && !x.Final));
+                Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.Reveal)));
+                Assert.True(g.ViewFor(poss).grid.canReveal);
+                Assert.False(g.ViewFor(loyal).grid.canReveal);
+                foreach (HeroLoadout l in g.Run.Party) { l.MaxHp = 400; }
+                Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Reveal)));
+                Assert.True(g.InRevelation);
+                FlowView lv = g.ViewFor(loyal), pv = g.ViewFor(poss);
+                Assert.True(lv.grid.revelation); Assert.Equal(poss, lv.grid.revealer);
+                Assert.True(pv.combat.iAmBoss);                      // il joue la place des anges
+                Assert.Equal(3, lv.combat.heroes.Count);             // les trois autres contre lui
+                Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Reveal)));   // une seule fois
+                // on donne la victoire à la table : le révélé tombe
+                g.Combat.Boss.Unit.Hp = 1;
+                Play(g, 91, x => !x.InRevelation);
+                if (g.Phase == FlowPhase.Over) return;   // la table a tout de même perdu : la partie finit là
+                Assert.False(g.Final);
+                HeroLoadout back = g.Run.Party[poss];
+                Assert.Equal(ArcanaContent.Build().Classes[back.ClassId].Starter.Count, back.Deck.Count);   // un jeu de départ, rien d'autre
+                Assert.InRange(g.Run.Possessed, 0, 3);                // quelqu'un est possédé, peut-être lui encore
+                Assert.Equal(1, Enumerable.Range(0, 4).Count(s2 => g.ViewFor(s2).possessed));
+                Assert.True(g.ViewFor(loyal).grid.revealUsed);
+                Assert.False(g.ViewFor(g.Run.Possessed).grid.canReveal);
+            }
+            finally { ArcanaGame.BotsReveal = true; }
         }
 
         [Fact]

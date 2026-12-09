@@ -48,7 +48,11 @@ namespace Deck.UI
             if (packs)
             {
                 sub = "Ses " + r.packSize + " cartes entrent dans ton deck";
-                if (r.packRemove > 0) sub += ", " + (r.packRemove > 1 ? r.packRemove + " cartes de base en sortent" : "une carte de base en sort");
+                // « Le Tri » : quand il ne reste plus assez de cartes de base en double, le joueur choisit lui-même ce qui sort
+                int sort = r.packs.Count > 0 ? r.packs.Max(x => x.sort) : 0;
+                if (r.packRemove > 0 && sort >= r.packRemove) sub += ", " + (r.packRemove > 1 ? r.packRemove + " cartes en sortent : tu choisis lesquelles" : "une carte en sort : tu choisis laquelle");
+                else if (r.packRemove > 0 && sort > 0) sub += ", " + r.packRemove + " cartes en sortent, dont " + sort + " à ton choix";
+                else if (r.packRemove > 0) sub += ", " + (r.packRemove > 1 ? r.packRemove + " cartes de base en sortent" : "une carte de base en sort");
             }
             DebugPackLine = sub;
             TextMeshProUGUI rs = Txt(rib.rectTransform, sub, 17, UiKit.Ink, false);
@@ -152,7 +156,8 @@ namespace Deck.UI
                     Place(gl.rectTransform, cx, 574f + cardH + 15f + dy, 548, 20);
                 }
                 int idx = i;
-                Button take = KitButton(_phase, p.mine ? "bouton_jaune" : "bouton_creme", "PRENDRE", cx, 574f + cardH + 54f + dy, 250, 50, 21, UiKit.Ink, () => PlayFlow(FK.TakeReward, idx));
+                // « Le Tri » : si ce paquet demande de choisir les cartes qui sortent, « PRENDRE » ouvre l'écran du Tri (CombatScreen.Tri.cs)
+                Button take = KitButton(_phase, p.mine ? "bouton_jaune" : "bouton_creme", "PRENDRE", cx, 574f + cardH + 54f + dy, 250, 50, 21, UiKit.Ink, () => TakePackClicked(p));
                 DebugTarget("reward:" + idx, take.targetGraphic);
             }
             ArriveCards("paquets|" + string.Join(",", r.packs.Select(p => p.id + ":" + string.Join("+", p.cards.Select(c => c.id)))), arrivals);

@@ -611,6 +611,44 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Le_Tri_quand_les_cartes_de_base_sont_parties_le_joueur_choisit_ce_qui_sort()
+        {
+            ArcanaRun run = Run(4);
+            run.Steps = 3;   // la grande carte : un paquet fait sortir 2 cartes
+            HeroLoadout l = run.Party[1];
+            // Tant qu'il reste des cartes de base en double, rien à choisir.
+            Assert.Equal(0, run.SortCount(1));
+            Assert.All(run.PackOffers(1, 0), p => Assert.Equal(0, p.Sort));
+            for (int n = 0; n < 4; n++) run.TakePack(1, run.PackOffers(1, 0)[0]);
+            Assert.Equal(2, Basics(l));
+            Assert.Equal(2, run.SortCount(1));
+            // Maintenant un paquet demande de choisir 2 cartes : 3 entrent, 2 sortent, le deck ne gagne qu'une carte.
+            CardPack pack = run.PackOffers(1, 0)[0];
+            Assert.Equal(2, pack.Sort);
+            int size = l.Deck.Count;
+            CardInst keep = l.Deck[0], cutA = l.Deck[1];
+            // Le joueur sort la carte n° 1 de son deck et la première carte du paquet.
+            List<ArcanaCard> gone = run.TakePack(1, pack, new[] { 1, size });
+            Assert.Equal(size + 1, l.Deck.Count);
+            Assert.Equal(new[] { cutA.Def, pack.Cards[0] }, gone);
+            Assert.DoesNotContain(cutA, l.Deck);
+            Assert.Contains(keep, l.Deck);
+            Assert.Contains(l.Deck, c => c.Def == pack.Cards[1]);
+            // Sans choix, le jeu sort les cartes les moins utiles : ce qui reste de cartes de base d'abord.
+            size = l.Deck.Count;
+            gone = run.TakePack(1, run.PackOffers(1, 0)[0]);
+            Assert.Equal(size + 1, l.Deck.Count);
+            Assert.Equal(2, gone.Count);
+            Assert.Equal(0, Basics(l));
+            // Une Malédiction ne sort jamais au Tri.
+            l.Deck.Insert(0, new CardInst { Def = Cat.Cards["stigmate"] });
+            size = l.Deck.Count;
+            run.TakePack(1, run.PackOffers(1, 0)[0], new[] { 0, 0 });
+            Assert.Equal("stigmate", l.Deck[0].Def.Id);
+            Assert.Equal(size + 1, l.Deck.Count);
+        }
+
+        [Fact]
         public void En_partie_complete_seul_un_gardien_donne_un_paquet()
         {
             ArcanaRun run = Run(4);

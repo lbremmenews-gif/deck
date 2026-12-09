@@ -587,7 +587,8 @@ namespace Deck.FlowTests
             // chaque ange a sa fin
             ArcanaCatalog all = ArcanaContent.Build();
             foreach (string foe in all.Foes.Keys) Assert.Contains(FlowContent.DeathOf(foe), FlowContent.DeathNames);
-            Assert.Equal("dechirure", FlowContent.DeathOf("guichetier"));
+            Assert.Equal("cendre", FlowContent.DeathOf("guichetier"));
+            Assert.Equal("dechirure", FlowContent.DeathOf("main_dieu"));
             // chaque carte nommée dans la table existe vraiment
             ArcanaCatalog cat = ArcanaContent.Build();
             foreach (string id in new[] { "babiole", "flechette", "epee", "seisme", "confession", "eclipse", "crachat", "brasier" }) Assert.True(cat.Cards.ContainsKey(id), id);
