@@ -247,7 +247,7 @@ namespace Deck.UI
             var phase = (F.FlowPhase)f.phase;
             string key = f.phase + "|" + g.floor + "|" + g.steps + "|" + g.chief + "|" + g.since;
             if (key != _gridKey) { _gridKey = key; _gridElectPick = -2; }
-            DebugBallShown = false; DebugBallWaits = false; DebugBallTroubled = false; DebugBallNumber = -1; DebugBallHint = false;
+            DebugBallShown = false; DebugBallWaits = false; DebugBallTroubled = false; DebugBallNumber = -1; DebugBallHint = false; DebugBallLeft = -1;
             // la boule troublée : le trouble part à l'instant où un autre Chef la lit ; le possédé garde en tête qu'elle l'était, pour la voir violette
             if (phase != F.FlowPhase.Lantern) _gridFogWas = g.fog;
             DebugGridPhase = phase.ToString();
@@ -523,10 +523,19 @@ namespace Deck.UI
                     MakeClickable(hit, () => PlayFlow(FK.MapAck));
                     DebugTarget("grid:ball", hit);
                     BallHint(() => PlayFlow(FK.MapAck));
+                    // le décompte, sous la boule (ses rayons s'arrêtent vers y 607 quand elle respire ; « Annonces » commence à y 663)
+                    TextMeshProUGUI left = Txt(_phase, "", 20, UiKit.Red, true, TextAlignmentOptions.Center);
+                    left.textWrappingMode = TextWrappingModes.NoWrap;
+                    left.enableAutoSizing = true; left.fontSizeMin = 14; left.fontSizeMax = 20;
+                    Place(left.rectTransform, 1415f, 632f, 520f, 28f);
+                    BallCountdown(g, left, "Encore {0} s, sinon le sort choisit un autre Chef.");
                     return;
                 }
                 GridBall(_phase, 1415f, 446f, 260f, false, -1, troubled);
-                WaitLine(_phase, troubled ? "Tu as troublé la boule : elle ment de 2 pas à ce Chef, sans qu'il le sache." : "Le Chef doit cliquer la boule, puis annoncer un chiffre à la table.", 612f, 1415f, 900f);
+                string wait = troubled ? "Tu as troublé la boule : elle ment de 2 pas à ce Chef, sans qu'il le sache."
+                    : g.ballWaiting ? "Le Chef doit cliquer la boule, puis annoncer un chiffre à la table." : "Le Chef a lu la boule. La table attend son annonce.";
+                TextMeshProUGUI wl = WaitLine(_phase, wait, 612f, 1415f, 900f);
+                if (g.ballWaiting) BallCountdown(g, wl, wait + " Encore {0} s, sinon le sort choisit un autre Chef.");
                 return;
             }
             // le Chef a touché la boule : le chiffre s'allume (une seule fois par lecture, même si l'écran se redessine entre-temps)
@@ -551,8 +560,35 @@ namespace Deck.UI
             }
         }
 
-        /// <summary>Pour le test : l'indication « clique la boule » est à l'écran, à gauche de la boule.</summary>
+        /// <summary>Pour le test : l'indication « clique la boule » est à l'écran, à gauche de la boule ; secondes du décompte affichées.</summary>
         public bool DebugBallHint;
+        public int DebugBallLeft = -1;
+
+        private string _ballClockKey;
+        private float _ballClockAt;
+
+        /// <summary>Le décompte de la boule (demande de Loïc, 9 décembre au soir : « si le chef ne clique pas sur la boule au bout de 15 s,
+        /// ça donne le rôle de chef à un autre joueur aléatoire »). L'hôte tient le vrai chrono (ArcanaAuthority.BallClock) ; l'écran compte
+        /// depuis qu'il voit cette attente (même case, même Chef) et réécrit « format » chaque seconde ({0} = secondes restantes).</summary>
+        private void BallCountdown(F.GridV g, TextMeshProUGUI t, string format)
+        {
+            string key = g.floor + ":" + g.totalSteps + ":" + g.x + "," + g.y + ":" + g.doorMoves + ":" + g.chief;
+            if (key != _ballClockKey) { _ballClockKey = key; _ballClockAt = Now; }
+            float at = _ballClockAt;
+            int shown = -1;
+            _fezAnim.Add(now =>
+            {
+                if (t == null) return false;
+                int left = Mathf.Max(0, Mathf.CeilToInt(F.ArcanaGame.BallSeconds - (now - at)));
+                if (left != shown)
+                {
+                    shown = left; DebugBallLeft = left;
+                    t.text = string.Format(format, left);
+                    if (left <= 5) t.color = UiKit.Red;
+                }
+                return true;
+            });
+        }
 
         /// <summary>Retour des bêta-testeurs (Loïc, 9 décembre au soir) : « ajoute une indication à côté de la boule de la voyante pour dire au
         /// chef de groupe de cliquer dessus ». À gauche de la boule, entre le plateau (fini à x 848) et la boule (dès x 1270) : deux lignes

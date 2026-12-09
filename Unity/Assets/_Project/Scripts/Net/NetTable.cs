@@ -445,8 +445,16 @@ namespace Deck.Net
 
         private bool Paced => BotPace > 0f && _auth != null && _auth.Game.Phase == Deck.Rules.Flow.FlowPhase.Combat;
 
+        private readonly ArcanaAuthority.BallClock _ballClock = new ArcanaAuthority.BallClock();
+
         private void Update()
         {
+            // la boule de voyance : 15 s sans clic du Chef, un autre joueur tiré au sort devient Chef
+            if (IsServer && _auth != null && _ballClock.Due(_auth.BallWaitKey, Time.unscaledTime))
+            {
+                AuthorityUpdate bu = _auth.BallTimeout();
+                if (bu != null) { Debug.Log("[TABLE] boule pas touchée à temps : nouveau Chef tiré au sort."); Distribute(bu); RunBots(); }
+            }
             if (_botAt < 0f) return;
             if (!IsServer || _auth == null || (_botPlayers.Count == 0 && _autoPlayers.Count == 0) || _auth.Game.Phase == Deck.Rules.Flow.FlowPhase.Over) { _botAt = -1f; return; }
             float now = Time.unscaledTime;
