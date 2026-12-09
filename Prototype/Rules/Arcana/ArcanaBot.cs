@@ -184,6 +184,20 @@ namespace Deck.Rules.Arcana
             return v;
         }
 
+        /// Ce que rapportent n cartes Muées de plus : les pouvoirs de la Peau Morte, et la carte en main qui attend « si tu as Mué une carte ce tour ».
+        private static double MueBonus(ArcanaCombat k, HeroUnit h, CardInst c, int n)
+        {
+            if (n <= 0) return 0;
+            double v = n * (h.Power(PassiveKind.ArmorOnExhaust) * 0.9 + h.Power(PassiveKind.DrawOnExhaust) * 2.4 + h.Power(PassiveKind.ExhaustDamageAll) * k.AliveFoes.Count() * 0.9
+                + (h.Familiar != null ? h.Power(PassiveKind.ExhaustFeeds) * 1.5 : 0));
+            if (!h.ExhaustedThisTurn)
+            {
+                v += h.Power(PassiveKind.DrawOnFirstExhaust) * 2.4;
+                if (h.Hand.Any(q => q != c && q.Def.Effects.Any(e => e.IfExhausted) && k.CostOf(h, q) <= h.Energy - k.CostOf(h, c))) v += 5;
+            }
+            return v;
+        }
+
         private static double Score(ArcanaCombat k, HeroUnit h, CardInst c, int target, BotStyle st)
         {
             ArcanaCard d = c.Def;
@@ -289,9 +303,9 @@ namespace Deck.Rules.Arcana
                     case Op.AddCard: s += (n + (fx.Scale == Scale.Counted ? counted : 0)) * 3.6 * (fx.Sel == Sel.AllHeroes ? k.AliveHeroes.Count(t => !t.Ended) * 0.8 : 1); break;
                     case Op.DiscardPick: s += h.Hand.Any(q => q.Def.Kind == CardKind.Malediction) ? 1 : -1; counted += 1; break;
                     case Op.DiscardHand: counted += h.Hand.Count - 1; s -= (h.Hand.Count - 1) * (h.Energy > 0 ? 1.5 : 0.2); break;
-                    case Op.ExhaustPick: s += h.Hand.Count > 1 ? (h.Hand.Any(q => q.Def.Kind == CardKind.Malediction) ? 4 : 0.5) : -3; counted += 1; break;
-                    case Op.ExhaustRandom: s += h.Hand.Count > 1 ? -1 : 0; break;
-                    case Op.ExhaustHand: counted += h.Hand.Count - 1; s -= (h.Hand.Count - 1) * 1.0; break;
+                    case Op.ExhaustPick: s += h.Hand.Count > 1 ? (h.Hand.Any(q => q.Def.Kind == CardKind.Malediction) ? 4 : 0.5) + MueBonus(k, h, c, 1) : -3; counted += 1; break;
+                    case Op.ExhaustRandom: s += h.Hand.Count > 1 ? -1 + MueBonus(k, h, c, 1) : 0; break;
+                    case Op.ExhaustHand: counted += h.Hand.Count - 1; s -= (h.Hand.Count - 1) * 1.0; s += MueBonus(k, h, c, h.Hand.Count - 1); break;
                     case Op.DoubleArmor: s += ArmorValue(k, h, h.Armor) + (h.Hand.Any(q => q.Def.Effects.Any(e => e.Scale == Scale.Armor)) ? h.Armor * 0.8 : 0); break;
                     case Op.GiveArmorEqual: s += st == BotStyle.Traitre ? 2 : ArmorValue(k, th, h.Armor); break;
                     case Op.Expose: s += tf != null ? Math.Min(tf.Hp, 10 * k.AliveHeroes.Count(o => o != h && !o.Ended)) * 0.9 : 0; break;

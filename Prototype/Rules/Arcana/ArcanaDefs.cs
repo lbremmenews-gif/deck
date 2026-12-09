@@ -323,6 +323,8 @@ namespace Deck.Rules.Arcana
         /// « Gober » : le Serpent avale tout rond un ange à qui il reste GobblePercent % de sa vie ou moins (plus GobbleBellyPer PV par point de Ventre).
         /// Les gardiens et Melchisédech sont trop gros : ils ne s'avalent pas.
         public int GobblePercent = 33;
+        /// « La peau repousse » (Serpent) : quand il n'a plus rien à piocher, ses cartes Muées reviennent.
+        public bool SkinRegrows = true;
         public int GobbleBellyPer = 0;
         /// Gober un gardien ou Melchisédech : une Bouchée par tour au plus.
         public bool GobbleBite = true;
@@ -341,7 +343,7 @@ namespace Deck.Rules.Arcana
         /// L'Aveu (Marque du Hibou) baisse de AveuDecay à la fin de chaque tour, comme l'Entaille et la Brûlure.
         public int AveuDecay = 1;
         public int FirstFightHp = 75, FirstFightDamage = 80;
-        public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 22, AwakeDamageStep = 1;
+        public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 23, AwakeDamageStep = 1;
         public int AwakeFinalHp = 48, AwakeFinalHpStep = 8, AwakeFinalDamage = 38, AwakeFinalDamageStep = 5;
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.

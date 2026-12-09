@@ -3,13 +3,14 @@ namespace Deck.Rules.Arcana
     /// Idées tirées de la recherche du 9 décembre (/mnt/project-files/recherche/RECHERCHE_SHROOM_AND_GLOOM.md), refaites pour Melchisedec :
     /// - « La Gueule », un style du Serpent : on Gobe un ange ; s'il tombe avant le prochain tour, une Bouchée arrive dans la main du Serpent
     ///   (1 énergie, +2 Morsure pour le familier). Jamais de soin : la vie reste rare.
-    /// - Le « Rodage » : une carte qui s'améliore toute seule après 8 utilisations dans la partie (une par classe).
+    /// - Le « Rodage » : une carte qui s'améliore toute seule après 4 utilisations dans la partie (une par classe).
     /// - Le Couteau Planté du Rat et la Peau de Crapaud, deux cartes isolées.
     public static partial class ArcanaContent
     {
-        public const int BreakInUses = 8;
+        public const int BreakInUses = 4;
         /// Le mot « Gober », pour les bulles d'explication.
         public const string GobbleRule = "Gober : s'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond et reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.";
+        public const string SkinRule = "La peau repousse : quand le Serpent n'a plus rien à piocher (pioche et défausse vides), ses cartes Muées reviennent dans sa défausse. Les jetons et les pouvoirs ne reviennent pas.";
         public const string BellyRule = "Ventre : 1 point par Bouchée avalée, gardé toute la partie (12 au plus). Crochet et Le Boa frappent plus fort avec lui.";
 
         private static void GueuleCards(ArcanaCatalog c)
@@ -58,22 +59,29 @@ namespace Deck.Rules.Arcana
             rav.Archetype2 = "gober";
             rav.Text = "Avale ton familier : tu récupères les PV qui lui restaient, et c'est une Bouchée avalée. Pioche 2. Mue.";
 
+            // ---------- La Peau Morte (Mue) : une attaque qui suit la Mue ----------
+            // Les robots mesuraient la Peau Morte à 36 % : son bagage ne faisait aucun dégât, et le Tri allège déjà le deck entre les combats.
+            Bridge(Card(c, Serpent, C1, "mue", "fouet_de_peau", "Fouet de Peau", 1, A, Aim.Enemy,
+                "{0} dégâts. Encore {1} si tu as Mué une carte ce tour.",
+                Dmg(7), new Fx { Op = Op.Damage, Amount = 7, Sel = Sel.Target, IfExhausted = true }),
+                null, "Le serpent fait claquer sa vieille peau comme une lanière ; l'ange reçoit le coup avec la forme exacte du serpent.");
+
             // ---------- Le Rodage : une carte par classe ----------
             ArcanaCard r1 = Bridge(Card(c, Crapaud, C1, "carapace", "vieux_reflexe", "Vieux Réflexe", 1, P, Aim.None,
-                "{0} Armure. Rodage : s'améliore toute seule après 8 utilisations.",
+                "{0} Armure. Rodage : s'améliore toute seule après 4 utilisations.",
                 Arm(8)),
                 null, "Le crapaud rentre la tête dans les épaules sans même regarder le coup venir : il l'a fait mille fois.");
             ArcanaCard r2 = Bridge(Card(c, Rat, C1, "enchainement", "pas_de_cote", "Pas de Côté", 1, P, Aim.None,
-                "{0} Armure. Pioche 1. Rodage : coûte 0 après 8 utilisations.",
+                "{0} Armure. Pioche 1. Rodage : coûte 0 après 4 utilisations.",
                 Arm(5), Draw(1)),
                 null, "Le rat fait un pas de côté, les mains dans les poches ; le poing de l'ange passe à un cheveu.");
             r2.UpCost = true;
             ArcanaCard r3 = Bridge(Card(c, Hibou, C1, "benediction", "psaume_par_coeur", "Psaume par Cœur", 1, P, Aim.Ally,
-                "Un héros gagne {0} Armure et pioche 1. Rodage : s'améliore toute seule après 8 utilisations.",
+                "Un héros gagne {0} Armure et pioche 1. Rodage : s'améliore toute seule après 4 utilisations.",
                 Arm(5, Sel.Target), Draw(1, Sel.Target)),
                 null, "Le hibou récite les yeux fermés, une aile sur le cœur ; le livre est resté fermé sur le pupitre.");
             ArcanaCard r4 = Bridge(Card(c, Serpent, C1, "brulure", "langue_fourchue", "Langue Fourchue", 1, A, Aim.Enemy,
-                "{0} dégâts. {1} Brûlures. Rodage : s'améliore toute seule après 8 utilisations.",
+                "{0} dégâts. {1} Brûlures. Rodage : s'améliore toute seule après 4 utilisations.",
                 Dmg(5), Put(Suit.Baton, 2)),
                 null, "Le serpent darde une langue à deux pointes ; chacune laisse une petite marque rouge sur l'ange.");
             r1.BreakIn = r2.BreakIn = r3.BreakIn = r4.BreakIn = BreakInUses;
@@ -85,10 +93,10 @@ namespace Deck.Rules.Arcana
                 null, "Le rat laisse son couteau planté dans le dos d'un ange et s'en va en sifflotant ; le manche tremble encore.");
             knife.Exhaust = true;
             ArcanaCard skin = Bridge(Card(c, Crapaud, PC, "riposte", "peau_de_crapaud", "Peau de Crapaud", 0, P, Aim.None,
-                "Injouable. Veille. Tant qu'elle est dans ta main : chaque ange qui te frappe perd 3 PV, et le premier coup de chaque tour te donne 1 Force.",
+                "Injouable. Veille. Tant qu'elle est dans ta main : chaque ange qui te frappe perd 4 PV, et le premier coup de chaque tour te donne 1 Force.",
                 new Fx[0]),
                 null, "Le crapaud ne bouge pas ; l'ange qui vient de le frapper regarde sa main couverte de cloques.");
-            skin.Unplayable = true; skin.Retain = true; skin.HandThorns = 3;
+            skin.Unplayable = true; skin.Retain = true; skin.HandThorns = 4;
         }
     }
 }

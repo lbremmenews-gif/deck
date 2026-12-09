@@ -942,6 +942,19 @@ namespace Deck.Rules.Arcana
             }
         }
 
+        /// « La peau repousse » : le Serpent n'a plus rien à piocher (pioche et défausse vides) ; ses cartes Muées reviennent dans sa défausse.
+        /// Les jetons et les copies d'un tour ne reviennent pas. Vrai si quelque chose est revenu.
+        private bool SkinRegrows(HeroUnit h)
+        {
+            if (!B.SkinRegrows || h.Class.Id != ArcanaContent.Serpent) return false;
+            List<CardInst> back = h.Exhausted.Where(q => !q.Token && !q.Ephemeral && q.Def.Kind != CardKind.Pouvoir && q.Def.Kind != CardKind.Malediction && q.Def.Rarity != Rarity.Jeton).ToList();
+            if (back.Count == 0) return false;
+            foreach (CardInst q in back) h.Exhausted.Remove(q);
+            h.Discard.AddRange(back);
+            Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: back.Count, vfx: "peau_repousse", text: "La peau repousse : " + back.Count + " carte" + (back.Count > 1 ? "s" : "") + " Muée" + (back.Count > 1 ? "s" : "") + " revien" + (back.Count > 1 ? "nent" : "t") + " dans le jeu de " + h.Name + ".");
+            return true;
+        }
+
         public void DrawCards(HeroUnit h, int n)
         {
             if (!h.Alive) return;
@@ -951,7 +964,7 @@ namespace Deck.Rules.Arcana
                 if (h.Hand.Count >= B.MaxHand) break;
                 if (h.Draw.Count == 0)
                 {
-                    if (h.Discard.Count == 0) break;
+                    if (h.Discard.Count == 0 && !SkinRegrows(h)) break;
                     h.Draw.AddRange(h.Discard); h.Discard.Clear(); Shuffle(h.Draw);
                 }
                 CardInst c = h.Draw[h.Draw.Count - 1];

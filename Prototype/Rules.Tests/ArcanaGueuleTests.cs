@@ -144,31 +144,66 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Une_carte_rodee_s_ameliore_toute_seule_apres_huit_utilisations_dans_la_partie()
+        public void Une_carte_rodee_s_ameliore_toute_seule_apres_quatre_utilisations_dans_la_partie()
         {
             var run = new ArcanaRun(Cat, new Rng(3));
             run.AddPlayer(ArcanaContent.Rat); run.AddPlayer(ArcanaContent.Crapaud);
             var card = new CardInst { Def = Cat.Cards["pas_de_cote"] };
             run.Party[0].Deck.Add(card);
-            Assert.Equal(8, card.Def.BreakIn);
+            Assert.Equal(4, card.Def.BreakIn);
             int plays = 0;
             for (int fight = 0; fight < 2; fight++)
             {
                 ArcanaCombat k = run.StartCombat("marge");
                 HeroUnit h = k.Hero(0);
-                for (int n = 0; n < 4; n++)
+                for (int n = 0; n < 2; n++)
                 {
                     h.Energy = 3;
                     if (!h.Hand.Contains(card)) { h.Draw.Remove(card); h.Discard.Remove(card); h.Hand.Add(card); }
-                    Assert.Equal(plays >= 8 ? 0 : 1, k.CostOf(h, card));
+                    Assert.Equal(plays >= 4 ? 0 : 1, k.CostOf(h, card));
                     Assert.True(k.Play(0, h.Hand.IndexOf(card)));
                     plays++;
                 }
                 Assert.Equal(plays, card.Uses);
             }
-            // Huit utilisations en deux combats : la carte est améliorée, et le reste (elle est dans le deck de la partie).
+            // Quatre utilisations en deux combats : la carte est améliorée, et le reste (elle est dans le deck de la partie).
             Assert.True(card.Up);
             Assert.Contains(card, run.Party[0].Deck);
+        }
+
+        [Fact]
+        public void La_peau_du_Serpent_repousse_quand_il_n_a_plus_rien_a_piocher()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Serpent, ArcanaContent.Crapaud);
+            HeroUnit h = k.Hero(0), toad = k.Hero(1);
+            // Tout le jeu du Serpent est Mué, sauf ce qu'il a en main ; une Bouchée (jeton) Muée aussi.
+            foreach (CardInst q in h.Draw.Concat(h.Discard).ToList()) { h.Draw.Remove(q); h.Discard.Remove(q); h.Exhausted.Add(q); }
+            var token = new CardInst { Def = Cat.Cards["bouchee"], Token = true };
+            h.Exhausted.Add(token);
+            int muees = h.Exhausted.Count - 1, hand = h.Hand.Count;
+            k.DrawCards(h, 2);
+            Assert.Equal(hand + 2, h.Hand.Count);
+            Assert.Equal(new[] { token }, h.Exhausted);
+            Assert.Equal(muees - 2, h.Draw.Count);
+            // Le Crapaud n'a pas cette règle.
+            foreach (CardInst q in toad.Draw.Concat(toad.Discard).ToList()) { toad.Draw.Remove(q); toad.Discard.Remove(q); toad.Exhausted.Add(q); }
+            int th = toad.Hand.Count;
+            k.DrawCards(toad, 2);
+            Assert.Equal(th, toad.Hand.Count);
+        }
+
+        [Fact]
+        public void Le_Fouet_de_Peau_frappe_deux_fois_apres_une_Mue()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Serpent, ArcanaContent.Crapaud);
+            HeroUnit h = k.Hero(0); FoeUnit f = First(k);
+            h.Energy = 5;
+            k.Play(0, Give(k, 0, "fouet_de_peau"), f.Id);
+            Assert.Equal(493, f.Hp);
+            k.Play(0, Give(k, 0, "mue"));
+            k.Play(0, Give(k, 0, "fouet_de_peau"), f.Id);
+            Assert.Equal(479, f.Hp);
+            Assert.Contains("fouet_de_peau", Cat.Styles["mue"].Pack);
         }
 
         [Fact]
@@ -205,9 +240,9 @@ namespace Deck.Rules.Tests
             int foes = k.AliveFoes.Count();
             Hit(k, 1);
             EndAll(k);
-            // Chaque ange qui l'a frappé a perdu 3 PV ; une seule Force par tour ; la carte est restée en main (Veille).
-            Assert.All(k.AliveFoes, f => Assert.Contains(f.Hp, new[] { 497, 500 }));   // un ange endormi ne frappe pas
-            Assert.True(foes >= 1 && k.AliveFoes.Count(f => f.Hp == 497) >= 2);
+            // Chaque ange qui l'a frappé a perdu 4 PV ; une seule Force par tour ; la carte est restée en main (Veille).
+            Assert.All(k.AliveFoes, f => Assert.Contains(f.Hp, new[] { 496, 500 }));   // un ange endormi ne frappe pas
+            Assert.True(foes >= 1 && k.AliveFoes.Count(f => f.Hp == 496) >= 2);
             Assert.Equal(1, h.Force);
             Assert.Contains(h.Hand, c => c.Def.Id == "peau_de_crapaud");
         }

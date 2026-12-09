@@ -1,7 +1,13 @@
 # Melchisedec : le combat à deck
 
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
-Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (314 tests) et équilibré par simulation.
+Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (316 tests) et équilibré par simulation.
+
+Ce qui a changé le 9 décembre en fin d'après-midi (mesures du fil de recherche, 10 000 parties par essai) :
+
+- **La peau repousse** (Serpent) : quand il n'a plus rien à piocher, ses cartes Muées reviennent. Le style de la Mue passe de 36 à 48 % (section 5).
+- **Fouet de Peau**, une attaque de la Mue, et un bagage de la Mue qui frappe (Mue, Fouet de Peau, Cendres). Cendres : +3 par carte Muée.
+- **Le Rodage** s'obtient en 4 utilisations au lieu de 8. **La Peau de Crapaud** fait perdre 4 PV au lieu de 3.
 
 Ce qui a changé le 9 décembre après-midi (idées tirées par le fil de recherche d'un autre jeu de cartes, réécrites pour Melchisedec) :
 
@@ -200,11 +206,11 @@ Dix-sept cartes pont neuves ont été écrites et mesurées par le fil de recher
 
 Mesure du fil de recherche sur 10 000 parties : la table gagne 4 à 5 points de plus, surtout l'Aveu, le Bonneteau, le Clair-Obscur, la Pluie et la Scie (+9 à +11). La partie courte a été redurcie en échange (section 16).
 
-**Le Rodage.** Quatre Communes, une par classe, portent la mention « Rodage : s'améliore toute seule après 8 utilisations ». Le compte suit la carte d'un combat à l'autre, et le joueur le lit sur la carte (« 3 sur 8 »). Une fois rodée, elle reste améliorée jusqu'à la fin de la partie. C'est une amélioration qui se mérite en jouant la carte, pas en passant par l'hôtel. Vieux Réflexe (Crapaud, 8 Armure), Pas de Côté (Rat, 5 Armure et pioche 1), Psaume par Cœur (Hibou, 5 Armure à un allié qui pioche 1), Langue Fourchue (Serpent, 5 dégâts et 2 Brûlures).
+**Le Rodage.** Quatre Communes, une par classe, portent la mention « Rodage : s'améliore toute seule après 4 utilisations ». Le compte suit la carte d'un combat à l'autre, et le joueur le lit sur la carte (« 3 sur 4 »). D'abord réglé à 8 : le fil de recherche a mesuré que les robots jouaient ces cartes 3 à 10 fois dans toute une partie, donc presque jamais rodées. Une fois rodée, elle reste améliorée jusqu'à la fin de la partie. C'est une amélioration qui se mérite en jouant la carte, pas en passant par l'hôtel. Vieux Réflexe (Crapaud, 8 Armure), Pas de Côté (Rat, 5 Armure et pioche 1), Psaume par Cœur (Hibou, 5 Armure à un allié qui pioche 1), Langue Fourchue (Serpent, 5 dégâts et 2 Brûlures).
 
 **Deux cartes à part.**
 - *Couteau Planté* (Rat, Rare, 1) : le Rat plante son couteau dans un ange. Ensuite, chaque autre carte qu'il joue fait perdre 2 PV à cet ange. Quand l'ange tombe, le couteau revient dans sa main. Toutes ses petites cartes à 0 et à 1 deviennent des coups.
-- *Peau de Crapaud* (Crapaud, Peu commune) : elle ne se joue pas et reste en main (Veille). Tant qu'elle y est, l'ange qui frappe le Crapaud perd 3 PV, et le premier coup reçu à chaque tour lui donne 1 Force. Elle prend une place dans la main : c'est son prix.
+- *Peau de Crapaud* (Crapaud, Peu commune) : elle ne se joue pas et reste en main (Veille). Tant qu'elle y est, l'ange qui frappe le Crapaud perd 4 PV, et le premier coup reçu à chaque tour lui donne 1 Force. Elle prend une place dans la main : c'est son prix.
 
 **Le Troc.** Une carte gagnée seule (dans un événement) peut prendre la place d'une carte de base.
 
@@ -296,6 +302,7 @@ Combos dans son deck :
   | Le Basilic | 18 | 7 dégâts, 2 Brûlures, et sa proie est Affaiblie. |
 
   Le Serpent commence avec **L'Œuf** dans son jeu (une Couleuvre). Ensuite : Le Nid, Au Pied ! (le familier mord la cible deux fois), La Becquée (+6 PV et +2 Morsure pour tout le combat), L'Hydre, Les Restes (chaque carte Muée lui donne +1 Morsure), Donner de Soi, Le Basilic, Ravaler (le Serpent l'avale et récupère ses PV), La Nichée (un familier revient tout seul), Le Charmeur (il mord deux fois).
+- **La peau repousse** (9 décembre) : quand le Serpent doit piocher et que sa pioche et sa défausse sont vides, ses cartes Muées reviennent dans sa défausse (pas les jetons ni les pouvoirs). Pourquoi : avec le Tri, le deck est déjà fin ; dans un long combat (gardien, Melchisédech), un Serpent qui Muait deux cartes par tour finissait la main vide. La Mue gagnait 36 % des parties chez les robots, 48 % avec cette règle, la nouvelle attaque **Fouet de Peau** (7 dégâts, encore 7 si tu as Mué une carte ce tour) et un bagage qui frappe (Mue, Fouet de Peau, Cendres). Le Sang y gagne aussi (Mue Sanglante).
 - **La Gueule** (9 décembre) : le Serpent **Gobe**. S'il reste à l'ange un tiers de sa vie ou moins, il l'avale tout rond : l'ange tombe sur-le-champ, Armure comprise, et une **Bouchée** arrive dans la main du Serpent. La Bouchée coûte 0 : elle rend 1 énergie, donne 2 Morsure au familier, et fait grossir le **Ventre** de 1. Le Ventre est gardé toute la partie (12 au plus) et toute la table le voit. Crochet (0) fait 5 dégâts plus 2 par point de Ventre, Le Boa 12 plus 2 par point à tous les anges. Un gardien ou Melchisédech est trop gros pour être avalé : le Serpent lui arrache une Bouchée, une seule par tour. Cartes : Salive, Crochet, Gueule Béante (Gobe tous les anges), Grosse Bouchée, Digestion (chaque Bouchée avalée : 5 dégâts à tous), L'Appétit Vient (chaque Bouchée : pioche 1), Garde-Manger (une Bouchée contre 3 PV), Le Boa. Ravaler son familier compte comme une Bouchée. La Bouchée ne soigne pas : la vie reste rare.
 
   À quatre, c'est un jeu d'équipe : les alliés amènent l'ange sous le tiers et le laissent au Serpent (« il est à toi ! »). Le possédé, lui, achève l'ange juste avant, et la Bouchée est perdue : c'est plaidable une fois, pas dix. À l'écran, un trait vert sur la barre de vie de chaque ange montre le seuil.
@@ -673,7 +680,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 
 ## 14. Toutes les cartes
 
-229 cartes, dont 8 cartes de départ (deux par classe), les souvenirs de chaque classe, 5 cartes OVNI, 4 souvenirs interdits, et les jetons et malédictions. 🤝 = carte d'équipe, 🕳 = carte louche. « Geste » = carte de départ. Tableaux produits par `dotnet run --project Prototype/Sim -- arcanes cartes`.
+230 cartes, dont 8 cartes de départ (deux par classe), les souvenirs de chaque classe, 5 cartes OVNI, 4 souvenirs interdits, et les jetons et malédictions. 🤝 = carte d'équipe, 🕳 = carte louche. « Geste » = carte de départ. Tableaux produits par `dotnet run --project Prototype/Sim -- arcanes cartes`.
 
 ### Le Crapaud : Carapace
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
@@ -693,7 +700,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Coup d'Enclume | 1 | Attaque | Commune | 6 dégâts. Forge 3. | 8 dégâts. Forge 4. |
 | Premier Sang 🤝 | 1 | Attaque | Commune | 8 dégâts. Si personne d'autre n'a encore joué ce tour : 2 Entailles et pioche 1. | 11 dégâts. Si personne d'autre n'a encore joué ce tour : 3 Entailles et pioche 1. |
 | Renfort 🤝 | 1 | Parade | Commune | Un allié gagne 10 Armure. | Un allié gagne 14 Armure. |
-| Vieux Réflexe | 1 | Parade | Commune | 8 Armure. Rodage : s'améliore toute seule après 8 utilisations. | 11 Armure. Rodage : s'améliore toute seule après 8 utilisations. |
+| Vieux Réflexe | 1 | Parade | Commune | 8 Armure. Rodage : s'améliore toute seule après 4 utilisations. | 11 Armure. Rodage : s'améliore toute seule après 4 utilisations. |
 | Démembrement | 1 | Attaque | Peu commune | 8 dégâts. Le double si la cible porte une Entaille. | 11 dégâts. Le double si la cible porte une Entaille. |
 | Rouleau | 0 | Attaque | Peu commune | 3 dégâts, +2 par Entaille sur la cible. | 4 dégâts, +2 par Entaille sur la cible. |
 | Verrues | 1 | Pouvoir | Peu commune | Qui te frappe subit 3. | Qui te frappe subit 4. |
@@ -708,7 +715,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Tous Derrière Moi 🤝 | 2 | Parade | Peu commune | TOUS les héros gagnent 9 Armure. | TOUS les héros gagnent 13 Armure. |
 | Carapace Tranchante | 1 | Parade | Peu commune | 6 Armure. Puis 1 Entaille sur la cible par tranche de 5 Armure que tu as. | 8 Armure. Puis 1 Entaille sur la cible par tranche de 5 Armure que tu as. |
 | Verrues Tranchantes | 1 | Pouvoir | Peu commune | Chaque fois qu'un ange te frappe (même paré), il reçoit 2 Entailles. | Coûte 1 de moins. |
-| Peau de Crapaud | 0 | Parade | Peu commune | Injouable. Veille. Tant qu'elle est dans ta main : chaque ange qui te frappe perd 3 PV, et le premier coup de chaque tour te donne 1 Force. | — |
+| Peau de Crapaud | 0 | Parade | Peu commune | Injouable. Veille. Tant qu'elle est dans ta main : chaque ange qui te frappe perd 4 PV, et le premier coup de chaque tour te donne 1 Force. | — |
 | Marée | 2 | Pouvoir | Rare | Chaque fois qu'une de tes cartes te donne de l'Armure : 5 dégâts à un ennemi au hasard. | Chaque fois qu'une de tes cartes te donne de l'Armure : 7 dégâts à un ennemi au hasard. |
 | Langue Collante 🤝 | 2 | Parade | Rare | Ce tour, la cible subit le double des dégâts des AUTRES joueurs. 2 Entailles. Mue. | Coûte 1 de moins. |
 | Double Peau | 2 | Parade | Rare | Double ton Armure. | Coûte 1 de moins. |
@@ -744,7 +751,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Pétard | 1 | Attaque | Commune | Ruse. 7 dégâts à TOUS les ennemis. | Ruse. 10 dégâts à TOUS les ennemis. |
 | Faux Jumeau | 1 | Parade | Commune | Copie une carte de ta main (ni une copie, ni une carte qui copie). La copie coûte 0 et disparaît à la fin du tour. Pioche 1. | Coûte 1 de moins. |
 | Passe-Passe 🤝 | 0 | Parade | Commune | Glisse une carte de ta main à un allié. Pioche 2. | — |
-| Pas de Côté | 1 | Parade | Commune | 5 Armure. Pioche 1. Rodage : coûte 0 après 8 utilisations. | Coûte 1 de moins. |
+| Pas de Côté | 1 | Parade | Commune | 5 Armure. Pioche 1. Rodage : coûte 0 après 4 utilisations. | Coûte 1 de moins. |
 | Final | 1 | Attaque | Peu commune | 4 dégâts, +5 par Attaque déjà jouée ce tour. | 6 dégâts, +5 par Attaque déjà jouée ce tour. |
 | Babioles Aiguisées | 1 | Pouvoir | Peu commune | Tes Babioles font 3 dégâts de plus. | Tes Babioles font 4 dégâts de plus. |
 | Surenchère | 1 | Parade | Peu commune | 8 Gages, +1 pour 2 Gages déjà posés sur la cible. | 11 Gages, +1 pour 2 Gages déjà posés sur la cible. |
@@ -798,7 +805,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Cierge Rouge | 1 | Parade | Commune | Allume un cierge rouge (4 dégâts à la fin de chaque tour). 4 Armure. | Allume un cierge rouge (4 dégâts à la fin de chaque tour). 6 Armure. |
 | Cierge Blanc | 1 | Parade | Commune | Allume un cierge blanc (3 Armure au plus blessé à la fin de chaque tour). Pioche 1. | Coûte 1 de moins. |
 | Confiance 🤝 | 0 | Parade | Commune | Un allié gagne 1 énergie et pioche 1 carte. Mue. | — |
-| Psaume par Cœur | 1 | Parade | Commune | Un héros gagne 5 Armure et pioche 1. Rodage : s'améliore toute seule après 8 utilisations. | Un héros gagne 7 Armure et pioche 1. Rodage : s'améliore toute seule après 8 utilisations. |
+| Psaume par Cœur | 1 | Parade | Commune | Un héros gagne 5 Armure et pioche 1. Rodage : s'améliore toute seule après 4 utilisations. | Un héros gagne 7 Armure et pioche 1. Rodage : s'améliore toute seule après 4 utilisations. |
 | Clair-Obscur | 1 | Parade | Peu commune | Change de forme. Pioche 2. 4 Armure. | Coûte 1 de moins. |
 | Ombre Portée | 1 | Attaque | Peu commune | 8 dégâts. En Ombre : frappe une seconde fois. | 11 dégâts. En Ombre : frappe une seconde fois. |
 | Pénitence | 1 | Attaque | Peu commune | 4 dégâts, +3 par Aveu sur la cible. | 6 dégâts, +3 par Aveu sur la cible. |
@@ -864,8 +871,9 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Le Nid | 1 | Parade | Commune | Invoque une Couleuvre. Pioche 1. | Coûte 1 de moins. |
 | Salive | 1 | Attaque | Commune | 5 dégâts et 2 Brûlures. Puis Gobe la cible : s'il lui reste un tiers de sa vie ou moins, tu l'avales tout rond et tu reçois une Bouchée. | 7 dégâts et 3 Brûlures. Puis Gobe la cible : s'il lui reste un tiers de sa vie ou moins, tu l'avales tout rond et tu reçois une Bouchée. |
 | Crochet | 0 | Attaque | Commune | 5 dégâts, plus 2 par point de Ventre (1 point par Bouchée avalée depuis le début de la partie). | 7 dégâts, plus 2 par point de Ventre (1 point par Bouchée avalée depuis le début de la partie). |
-| Langue Fourchue | 1 | Attaque | Commune | 5 dégâts. 2 Brûlures. Rodage : s'améliore toute seule après 8 utilisations. | 7 dégâts. 3 Brûlures. Rodage : s'améliore toute seule après 8 utilisations. |
-| Cendres | 1 | Attaque | Peu commune | 6 dégâts, +2 par carte que tu as Muée ce combat. | 8 dégâts, +2 par carte que tu as Muée ce combat. |
+| Fouet de Peau | 1 | Attaque | Commune | 7 dégâts. Encore 7 si tu as Mué une carte ce tour. | 10 dégâts. Encore 10 si tu as Mué une carte ce tour. |
+| Langue Fourchue | 1 | Attaque | Commune | 5 dégâts. 2 Brûlures. Rodage : s'améliore toute seule après 4 utilisations. | 7 dégâts. 3 Brûlures. Rodage : s'améliore toute seule après 4 utilisations. |
+| Cendres | 1 | Attaque | Peu commune | 6 dégâts, +3 par carte que tu as Muée ce combat. | 8 dégâts, +3 par carte que tu as Muée ce combat. |
 | Catalyseur | 1 | Parade | Peu commune | Double la Brûlure de la cible. Mue. | Coûte 1 de moins. |
 | Peau Neuve | 1 | Pouvoir | Peu commune | Chaque carte que tu Mues te donne 3 Armure. | Chaque carte que tu Mues te donne 4 Armure. |
 | Alambic | 0 | Parade | Peu commune | Gagne 2 énergie. Mue. | — |
@@ -965,31 +973,31 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 
 ## 16. Équilibrage
 
-**Chiffres du 9 décembre après-midi** (la vie est rare, sans Assaut général, jeux de départ simples, paquets, Maîtrise). Parties de robots à quatre avec un possédé, 1 000 parties par ligne :
+**Chiffres du 9 décembre en fin d'après-midi** (la vie est rare, sans Assaut général, jeux de départ simples, paquets, Maîtrise). Parties de robots à quatre avec un possédé, 1 000 parties par ligne :
 
 | Format | La table gagne | Deck à la fin |
 |---|---|---|
 | **Partie en 4 étages, 16 combats (le vrai jeu)** | **49 %** | 28 cartes |
 | Carte unique, 7 pas | 58 % | 14 cartes, dont 2 de départ |
-| Carte unique, 9 pas | 63 % | 15 cartes, dont 1 de départ |
+| Carte unique, 9 pas | 66 % | 15 cartes, dont 1 de départ |
 | Carte unique, 11 pas | 54 % | 16 cartes |
-| Carte unique, 13 pas | 45 % | 17 cartes |
-| Carte unique, 16 pas (avant le bonus de la Nuit) | 33 % | 18 cartes |
-| Démo du navigateur (6 combats, puis Melchisédech) | 54 % | 18 cartes |
-| Partie courte du simulateur | 61 % | 25 cartes |
+| Carte unique, 13 pas | 44 % | 17 cartes |
+| Carte unique, 16 pas (avant le bonus de la Nuit) | 34 % | 18 cartes |
+| Démo du navigateur (6 combats, puis Melchisédech) | 56 % | 18 cartes |
+| Partie courte du simulateur | 56 % | 25 cartes |
 | Six chapitres | 64 % | 42 cartes |
 
 **La partie en 4 étages et 16 combats.** Le jeu se joue en 4 étages (fil « grande carte ») : environ 25 pas et 16 combats par partie depuis la demande de Loïc du 9 décembre (« une vingtaine de combats »), avec un Péage qui permet d'éviter certains combats et la Révélation du possédé en plein combat. Le déroulé écrit `run.Steps` = pas × 2 / 5. Mesuré sur 1 000 parties entières de robots (`cartejeu 1000` sur la branche du fil grande carte, avec le Tri) : **la table gagne 48 %**, atteint Melchisédech 72 fois sur 100 et le bat 67 fois sur 100 ; 27 % des tables meurent en chemin. Le deck final fait 28 cartes (48 sans le Tri). À 120 parties, ces chiffres bougent de 9 points d'un tirage à l'autre : mesurer sur 600 au moins.
 
-**La Gueule, mesurée.** La première version (l'ange « Gobé » donnait une Bouchée s'il tombait dans le tour) ne gagnait que 29 % des parties chez les robots, contre 47 % en moyenne : les anges tombent trop rarement au bon moment, et face à un gardien seul le style ne rapportait rien. Trois changements l'ont ramenée dans la moyenne (46 %) : le seuil « un tiers de sa vie », la Bouchée arrachée aux gardiens (une par tour), et le Ventre gardé toute la partie. Avec les nouvelles cartes, la partie en 4 étages était descendue à 41 % : la courbe a été adoucie d'un cran (anges à 22 % de dégâts au lieu de 23, Melchisédech à 48 % de PV et 38 % de dégâts au lieu de 50 et 40) pour revenir à 49 %.
+**La Gueule, mesurée.** La première version (l'ange « Gobé » donnait une Bouchée s'il tombait dans le tour) ne gagnait que 29 % des parties chez les robots, contre 47 % en moyenne : les anges tombent trop rarement au bon moment, et face à un gardien seul le style ne rapportait rien. Trois changements l'ont ramenée dans la moyenne (46 %) : le seuil « un tiers de sa vie », la Bouchée arrachée aux gardiens (une par tour), et le Ventre gardé toute la partie. Avec les nouvelles cartes, la partie en 4 étages était descendue à 41 % : Melchisédech a été adouci d'un cran (48 % de PV et 38 % de dégâts au lieu de 50 et 40). Avec la peau qui repousse, la table gagne 49 % (1 000 parties entières).
 
 **Le sang versé revient à moitié.** Avec la vie rare, le style du Sang (payer ses cartes en PV) tombait à 34 % d'après la sonde du fil de recherche, 10 points sous la moyenne. Loïc a choisi de rendre la moitié de ce sang après chaque combat gagné (section 13) : le Sang remonte à 49 %.
 
 **Traîner coûte cher.** Avant la vie rare, une marche de 16 pas gagnait encore 44 % : presque autant qu'une marche directe. Maintenant la pente est nette : 57 % en 9 pas, 26 % en 16. Avec les mêmes anges qu'avant et la vie rare, la table ne gagnait plus que 14 à 38 % : les anges frappent donc environ un quart moins fort, puisque chaque point de vie perdu compte jusqu'au bout.
 
-Réglages (avec les cartes pont du 9 décembre) : partie courte, anges à 106 % de PV et 30 % de dégâts, Melchisédech à 162 % / 122 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {24, 28, 33, 38, 44, 50}, Melchisédech à 190 % / 120 %. Le format qui compte désormais est la grande carte ; les deux autres ne sont plus réglés au point près.
+Réglages (9 décembre au soir) : partie courte, anges à 110 % de PV et 33 % de dégâts, Melchisédech à 162 % / 122 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {24, 28, 33, 38, 44, 50}, Melchisédech à 190 % / 120 %. Le format qui compte désormais est la grande carte ; les deux autres ne sont plus réglés au point près.
 
-**La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 94 % de PV + 5 par pas, 22 % de dégâts + 1 par pas. Melchisédech : 48 % de PV + 8 par pas, 38 % de dégâts + 5 par pas (`Balance.Awake...`, réglage du 9 décembre pour la partie à 16 combats : un peu moins de morts en chemin, un combat final un peu plus dur). Pour comparer avec l'ancien réglage dans le simulateur : `SOIN=15,30,0` (soin après combat, soin de l'hôtel, plafond des soins). Les chiffres du tableau sont pris avec les proportions de cases du fil « grande carte » (près d'un pas sur deux est un combat). Pour que le deck change vite, **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
+**La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 94 % de PV + 5 par pas, 23 % de dégâts + 1 par pas. Melchisédech : 48 % de PV + 8 par pas, 38 % de dégâts + 5 par pas (`Balance.Awake...`, réglage du 9 décembre pour la partie à 16 combats : un peu moins de morts en chemin, un combat final un peu plus dur). Pour comparer avec l'ancien réglage dans le simulateur : `SOIN=15,30,0` (soin après combat, soin de l'hôtel, plafond des soins). Les chiffres du tableau sont pris avec les proportions de cases du fil « grande carte » (près d'un pas sur deux est un combat). Pour que le deck change vite, **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
 
 Ce qui suit date du 8 décembre à midi et n'est gardé que pour l'historique des réglages.
 
@@ -1026,7 +1034,7 @@ Pour relancer : `dotnet run -c Release --project Prototype/Sim -- arcanes vite 6
 - Partie complète : mettre `run.Chapter` à jour (1 à 6), il règle le niveau du combat final. Rencontres `ch1_a` … `ch6_boss`.
 - Le Fez : événement `fez`, à ne proposer que si `run.CanOffer(ev)` (une fois par partie). Rien à faire ensuite : `run.StartFinal()` applique le bonus du bon camp, et le combat émet un événement `Buffed` de clé `fez` (table aidée) ou `sceau` (Melchisédech aidé). Pour dessiner le fez sur le porteur : `run.Fez`.
 - Événements votés : `Catalog.Events`, `run.OpenVote(ev)`, `run.ResolveEvent(ev, vote)`, `run.ResolveNaming` (Guichet), `run.UseHammer` (Marteau). Le champ `Vocal` dit si le micro s'ouvre, `DiscussSeconds` pour combien de temps.
-- La Gueule, le Rodage, le Couteau, la Peau (9 décembre) : `FoeView.GobbleAt` (PV sous lesquels un Serpent qui Gobe avale l'ange ; 0 pour un gardien), `HeroView.Belly` et l'état `ventre` (public), `HeroLoadout.Belly` (gardé d'un combat à l'autre), `CardView.BreakIn` et `Uses` (« 3 sur 8 »), états d'ange `couteau`. Événements : `gobe` (ange avalé), `bouchee` (une Bouchée arrive en main), `ventre`, `digestion`, `rodage`, `couteau_plante`, `couteau`, `couteau_revient`, `peau_de_crapaud`. Textes des bulles : `ArcanaContent.GobbleRule` et `BellyRule`. Réglages : `Balance.GobblePercent` 33, `BellyMax` 12, `GobbleBite`.
+- La Gueule, le Rodage, le Couteau, la Peau (9 décembre) : `FoeView.GobbleAt` (PV sous lesquels un Serpent qui Gobe avale l'ange ; 0 pour un gardien), `HeroView.Belly` et l'état `ventre` (public), `HeroLoadout.Belly` (gardé d'un combat à l'autre), `CardView.BreakIn` et `Uses` (« 3 sur 8 »), états d'ange `couteau`. Événements : `gobe` (ange avalé), `bouchee` (une Bouchée arrive en main), `ventre`, `digestion`, `rodage`, `couteau_plante`, `couteau`, `couteau_revient`, `peau_de_crapaud`. Textes des bulles : `ArcanaContent.GobbleRule` et `BellyRule`. Réglages : `Balance.GobblePercent` 33, `BellyMax` 12, `GobbleBite`, `SkinRegrows` (la peau repousse ; événement `peau_repousse`, bulle `ArcanaContent.SkinRule`). Nouvelle carte `fouet_de_peau`.
 - `FoeView.Intents` : les intentions sous forme lisible par l'écran (genre, valeur, nombre de coups, cible, cachée ou non).
 - `VoteSession` et `Tribunal` : votes d'événements et tribunal.
 - Raretés : `Rarity.PeuCommune` et `Rarity.Mythique` (ajoutées en fin d'énumération). `run.Offers(joueur)` tire selon le dernier combat gagné (`run.OfferTier` : 0 ordinaire, 1 élite, 2 boss) ; `run.Offers(joueur, genre)` pour choisir soi-même (boutique).
