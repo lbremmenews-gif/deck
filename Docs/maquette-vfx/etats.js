@@ -88,42 +88,108 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     const FLESH = '#e8b89a';
     const star4 = (c, r, x, y, k, col) => K.shape(c, r, [[x, y - 10 * k], [x + 3 * k, y - 3 * k], [x + 10 * k, y], [x + 3 * k, y + 3 * k], [x, y + 10 * k], [x - 3 * k, y + 3 * k], [x - 10 * k, y], [x - 3 * k, y - 3 * k]], col || YELLOW, 2.5);
     const haloRing = (c, r, x, y, rx, ry, lw) => { const e = []; for (let i = 0; i <= 16; i++) { const a = i / 16 * Math.PI * 2; e.push([x + Math.cos(a) * rx, y + Math.sin(a) * ry]); } K.line(c, r, e, lw + 4, INK, 1); K.line(c, r, e, lw, YELLOW, 1); };
-    // La tête : un grand crâne nu et luisant, et de très longs cheveux gris clair, raides, qui ne partent que des tempes
-    // et tombent en deux longues mèches jusqu'à la ceinture (retour de Loïc : « plus ressemblant, genre les cheveux »). L : longueur des mèches.
-    const HAIR = '#c9ccd1';
-    const christHead = (c, r, x, y, k, L) => U.at(c, x, y, k, () => {
-      L = L || 1;
+    // La tête (retours de Loïc du 8 et du 9 décembre : « la tête ne correspond pas à la silhouette, les cheveux ne sont pas conformes ») :
+    // un très haut crâne en œuf, nu et luisant jusqu'aux oreilles ; les cheveux gris ne partent que de l'arrière, sous la ligne des
+    // oreilles, et tombent longs et raides ; une barbe grise taillée court. Le dessin se lit à la silhouette avant les traits.
+    // spread : 0 = cheveux qui tombent (debout), 1 = cheveux étalés en éventail sur l'oreiller (couché). L : longueur des mèches.
+    const HAIR = '#c9ccd1', HAIR2 = '#aeb3ba';
+    const christHead = (c, r, x, y, k, L, spread) => U.at(c, x, y, k, () => {
+      L = L || 1; spread = spread || 0;
+      // la masse des cheveux, derrière la tête, depuis le bas de l'arrière du crâne
       [-1, 1].forEach(m => {
-        K.shape(c, r, [[m * 10, -22], [m * 21, -14], [m * 26, 6], [m * 28, 18 + 22 * L], [m * 27, 18 + 46 * L], [m * 21, 18 + 58 * L], [m * 14, 18 + 44 * L], [m * 13, 18 + 20 * L], [m * 14, 8]], HAIR, 3.2);
-        K.line(c, r, [[m * 21, 2], [m * 23, 18 + 20 * L], [m * 22, 18 + 42 * L]], 1.5, INK, 0.6);
-        K.line(c, r, [[m * 17, 14], [m * 18, 18 + 26 * L], [m * 19, 18 + 46 * L]], 1.5, INK, 0.6);
+        if (spread) {
+          // couché : étalés sur l'oreiller, de chaque côté, à hauteur des oreilles, en mèches qui ondulent
+          K.shape(c, r, [[m * 15, -6], [m * 30, -14], [m * 46, -16], [m * 58, -8], [m * 52, 0], [m * 60, 10], [m * 48, 20], [m * 32, 18], [m * 18, 14]], HAIR, 3.2);
+          for (let i = 0; i < 3; i++) K.line(c, r, [[m * 20, -4 + i * 7], [m * 34, -8 + i * 9], [m * (48 + (i % 2) * 4), -8 + i * 11]], 1.6, INK, 0.55);
+        } else {
+          // debout : deux longues mèches raides, étroites, qui tombent derrière les épaules
+          const low = 30 + 40 * L;
+          K.shape(c, r, [[m * 13, 4], [m * 22, 2], [m * 27, 20], [m * 29, low * 0.72], [m * 26, low], [m * 19, low * 0.94], [m * 16, low * 0.62], [m * 14, 22]], HAIR, 3.2);
+          K.line(c, r, [[m * 21, 10], [m * 23, low * 0.5], [m * 22, low * 0.85]], 1.5, INK, 0.55);
+        }
       });
-      K.blob(c, r, 0, 0, 18, 23, FLESH, 5);
-      // les tempes : les cheveux commencent loin derrière, le haut du crâne reste nu
-      [-1, 1].forEach(m => K.shape(c, r, [[m * 9, -22], [m * 17, -15], [m * 20, -2], [m * 15, -6], [m * 12, -14]], HAIR, 3));
-      K.line(c, r, [[-5, -18], [3, -20]], 2.5, CREAM, 1);
-      [-1, 1].forEach(m => K.line(c, r, [[m * 11, 1], [m * 7, 4], [m * 3, 1]], 2.5, INK, 1));
-      K.line(c, r, [[-7, 12], [0, 15], [7, 12]], 2.5, INK, 1);
+      // le crâne : haut, en œuf, nu jusqu'aux oreilles
+      K.blob(c, r, 0, -6, 19, 27, FLESH, 5);
+      // deux oreilles, et juste dessous les premières mèches (rien au-dessus)
+      [-1, 1].forEach(m => { K.blob(c, r, m * 19, 2, 4, 6, FLESH, 3); K.shape(c, r, [[m * 15, 6], [m * 21, 7], [m * 24, 16], [m * 19, 22], [m * 15, 14]], HAIR, 2.6); });
+      // le reflet du crâne
+      K.line(c, r, [[-9, -26], [-2, -30], [6, -29]], 3, CREAM, 1);
+      K.line(c, r, [[-12, -18], [-10, -23]], 2.2, CREAM, 1);
+      // sourcils hauts, yeux fermés de bienheureux
+      [-1, 1].forEach(m => { K.line(c, r, [[m * 12, -8], [m * 7, -11], [m * 3, -9]], 2.2, INK, 0.9); K.line(c, r, [[m * 11, -2], [m * 7, 1], [m * 3, -2]], 2.5, INK, 1); });
+      // la barbe grise, courte, qui prend les joues et le menton ; la moustache ; la bouche qui sourit dedans
+      K.shape(c, r, [[-17, 6], [-12, 14], [-6, 16], [0, 15], [6, 16], [12, 14], [17, 6], [16, 18], [10, 28], [0, 33], [-10, 28], [-16, 18]], HAIR, 3.2);
+      K.shape(c, r, [[-9, 12], [-3, 9], [0, 11], [3, 9], [9, 12], [4, 14], [0, 13], [-4, 14]], HAIR2, 2.2);
+      K.line(c, r, [[-4, 18], [0, 20], [4, 18]], 2.2, INK, 1);
+      K.line(c, r, [[0, -3], [-2, 6], [1, 7]], 2, INK, 0.8);
     });
-    CASES.christ = (c, r) => { haloRing(c, r, 0, -36, 22, 7, 5); K.line(c, r, [[14, -18], [20, -32]], 3, INK, 1); christHead(c, r, 0, -4, 1.2, 0.5); star4(c, r, -42, -28, 0.8); star4(c, r, 48, 46, 0.6); };
+    CASES.christ = (c, r) => { haloRing(c, r, 0, -44, 22, 7, 5); K.line(c, r, [[14, -26], [20, -40]], 3, INK, 1); christHead(c, r, 0, -6, 1.15, 0.55, 0); star4(c, r, -44, -26, 0.8); star4(c, r, 46, 44, 0.6); };
     mk('case_christ', 128, 128, x => U.at(x, 64, 66, 0.98, () => CASES.christ(x, K.rnd(11))));
+    // La carte (retour de Loïc du 9 décembre : « le mettre sur un lit avec des petits singes qui tournent et dansent autour de lui ») :
+    // le lit vu d'en haut, la tête sur l'oreiller, cheveux étalés en éventail, mains jointes sur un édredon étoilé. Les singes sont des
+    // images à part (singe_danse_a, singe_danse_b) que le jeu fait tourner et danser autour du lit.
+    const BED = '#c58f3e';
     const christCard = (c, r) => {
       K.shape(c, r, [[-92, -152], [92, -152], [92, 152], [-92, 152]], CREAM, 6);
       K.shape(c, r, [[-78, -138], [78, -138], [78, 108], [-78, 108]], BLUE, 4);
-      [[-58, -112, 1.0], [56, -124, 0.8], [-62, -8, 0.7], [64, 0, 0.8], [-60, 46, 0.8], [60, 52, 0.7], [-64, 90, 0.6], [64, 92, 0.6]].forEach(q => star4(c, r, q[0], q[1], q[2]));
-      // une petite planète à anneau
-      K.blob(c, r, 30, -112, 9, 9, RED, 3); K.line(c, r, [[14, -108], [46, -116]], 3, CREAM, 1);
-      // la robe et sa ceinture
-      K.shape(c, r, [[-22, -30], [22, -30], [42, 104], [-42, 104]], CREAM, 5);
-      K.line(c, r, [[-27, 10], [27, 10]], 5, YELLOW, 1); K.line(c, r, [[4, 12], [8, 38]], 4, YELLOW, 1);
-      // deux bras levés, pas un de plus
-      [-1, 1].forEach(m => { K.shape(c, r, [[m * 20, -30], [m * 54, -74], [m * 68, -62], [m * 28, -4]], CREAM, 5); K.blob(c, r, m * 64, -72, 8, 8, FLESH, 4); });
-      christHead(c, r, 0, -56, 1, 0.8);
-      haloRing(c, r, 0, -92, 20, 6, 4); K.line(c, r, [[12, -74], [17, -88]], 2.5, INK, 1);
+      [[-66, -104, 0.7], [66, -96, 0.7], [-68, 10, 0.6], [68, 24, 0.6], [-68, 80, 0.55], [68, 84, 0.55]].forEach(q => star4(c, r, q[0], q[1], q[2]));
+      // une petite planète à anneau, en haut à droite
+      K.blob(c, r, 52, -122, 7, 7, RED, 3); K.line(c, r, [[40, -118], [64, -125]], 2.5, CREAM, 1);
+      // le lit : tête de lit en bois, drap, pied de lit
+      K.shape(c, r, [[-58, -124], [58, -124], [58, -106], [-58, -106]], BED, 5);
+      [-1, 1].forEach(m => { K.shape(c, r, [[m * 56, -132], [m * 64, -132], [m * 64, -100], [m * 56, -100]], BED, 4); K.blob(c, r, m * 60, -136, 6, 6, YELLOW, 3); });
+      K.shape(c, r, [[-52, -108], [52, -108], [52, 92], [-52, 92]], CREAM, 5);
+      K.shape(c, r, [[-58, 88], [58, 88], [58, 102], [-58, 102]], BED, 5);
+      [-1, 1].forEach(m => K.blob(c, r, m * 60, 96, 6, 6, YELLOW, 3));
+      // l'oreiller
+      K.blob(c, r, 0, -86, 38, 15, CREAM, 4);
+      // les épaules dans la robe blanche
+      K.shape(c, r, [[-30, -54], [30, -54], [36, -36], [-36, -36]], CREAM, 4.5);
+      // l'édredon cosmique, avec la bosse du corps et celle des pieds
+      K.shape(c, r, [[-46, -42], [46, -42], [48, 60], [30, 70], [14, 64], [0, 72], [-14, 64], [-30, 70], [-48, 60]], RED, 5);
+      K.line(c, r, [[-42, -42], [42, -42]], 5, CREAM, 1);
+      [[-26, -14, 0.55], [22, 4, 0.5], [-14, 34, 0.5], [28, 44, 0.45], [4, -26, 0.4]].forEach(q => star4(c, r, q[0], q[1], q[2], YELLOW));
+      K.line(c, r, [[0, -40], [0, 58]], 2, INK, 0.35);
+      // deux mains jointes sur la poitrine, pas une de plus
+      K.blob(c, r, -6, -33, 8, 7, FLESH, 3.5); K.blob(c, r, 6, -33, 8, 7, FLESH, 3.5);
+      // la tête sur l'oreiller, l'auréole tenue par un fil de fer à la tête de lit
+      christHead(c, r, 0, -80, 1.05, 0.8, 1);
+      haloRing(c, r, 0, -118, 22, 6, 4); K.line(c, r, [[22, -118], [40, -110]], 2.5, INK, 1);
       // le bas de la carte : trois étoiles, comme une note qu'il se serait donnée
       [-26, 0, 26].forEach(x => star4(c, r, x, 130, 0.9));
     };
     mk('carte_christ', 400, 640, x => U.at(x, 200, 320, 2.0, () => christCard(x, K.rnd(23))));
+    // Un petit singe qui danse (deux images : bras en l'air, puis une jambe levée). Brun, masque crème, longue queue en crosse.
+    const MONK = '#8a5a36', MFACE = '#e8c9a0';
+    const monkey = (c, r, pose) => {
+      // la queue
+      K.line(c, r, pose ? [[10, 22], [30, 18], [38, 2], [32, -8], [26, -2]] : [[-10, 22], [-30, 20], [-38, 4], [-32, -6], [-26, 0]], 5, MONK, 1);
+      // les jambes
+      if (pose) { K.line(c, r, [[-6, 24], [-10, 44]], 8, MONK, 1); K.line(c, r, [[6, 24], [20, 30], [24, 20]], 8, MONK, 1); }
+      else { K.line(c, r, [[-6, 24], [-14, 44]], 8, MONK, 1); K.line(c, r, [[6, 24], [14, 44]], 8, MONK, 1); }
+      // le corps
+      K.blob(c, r, 0, 12, 14, 17, MONK, 4);
+      K.blob(c, r, 0, 15, 8, 10, MFACE, 0);
+      // les bras
+      if (pose) { K.line(c, r, [[-10, 2], [-26, -12], [-30, -30]], 7, MONK, 1); K.line(c, r, [[10, 2], [26, 10], [36, 4]], 7, MONK, 1); }
+      else { K.line(c, r, [[-10, 2], [-24, -14], [-22, -34]], 7, MONK, 1); K.line(c, r, [[10, 2], [24, -14], [22, -34]], 7, MONK, 1); }
+      // la tête : oreilles rondes, masque crème, deux yeux, un sourire
+      [-1, 1].forEach(m => { K.blob(c, r, m * 17, -22, 7, 7, MONK, 3); K.blob(c, r, m * 17, -22, 3.5, 3.5, MFACE, 0); });
+      K.blob(c, r, 0, -22, 16, 15, MONK, 4);
+      K.blob(c, r, 0, -18, 11, 10, MFACE, 0);
+      [-1, 1].forEach(m => K.blob(c, r, m * 5, -22, 2.4, 2.8, INK, 0));
+      K.line(c, r, [[-5, -14], [0, -11], [5, -14]], 2.2, INK, 1);
+    };
+    mk('singe_danse_a', 128, 128, x => U.at(x, 64, 62, 1.15, () => monkey(x, K.rnd(5), 0)));
+    mk('singe_danse_b', 128, 128, x => U.at(x, 64, 62, 1.15, () => monkey(x, K.rnd(6), 1)));
+    // Le Trésor (« La Carte au trésor », fil grande carte, 9 décembre au soir) : un parchemin roulé et une croix rouge dessus
+    CASES.tresor = (c, r) => {
+      K.shape(c, r, [[-40, -30], [40, -36], [44, 30], [-36, 36]], CREAM, 6);
+      K.blob(c, r, -40, -30, 7, 9, CREAM, 4); K.blob(c, r, 44, 30, 7, 9, CREAM, 4);
+      K.line(c, r, [[-26, 18], [-12, 6], [2, 12], [14, -2]], 3, INK, 0.5);
+      K.line(c, r, [[8, -20], [32, 6]], 9, RED, 1); K.line(c, r, [[32, -20], [8, 6]], 9, RED, 1);
+    };
+    mk('case_tresor', 128, 128, x => U.at(x, 64, 64, 1.05, () => CASES.tresor(x, K.rnd(13))));
     // ---------- la soucoupe de « L'Enlèvement » (Resources/Ovni/soucoupe.png) : fer-blanc, hublots jaunes, la trappe vert acide dessous ----------
     const TIN = '#b9c2c4', TIN2 = '#8b979b', ALIEN = '#a6d13c', GLASS = '#d7e7e4';
     const saucer = (c, r) => {

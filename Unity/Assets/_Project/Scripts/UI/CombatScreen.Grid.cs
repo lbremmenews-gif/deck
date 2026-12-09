@@ -88,6 +88,7 @@ namespace Deck.UI
                 case 14: return "La Porte";
                 case 15: return "Le Bras droit";
                 case 16: return "La Repousse";
+                case 17: return "Le Trésor";
                 default: return "Face cachée";
             }
         }
@@ -112,6 +113,7 @@ namespace Deck.UI
                 case 14: return "PORTE";
                 case 15: return "BRAS";
                 case 16: return "REPOUSSE";
+                case 17: return "TRÉSOR";
                 default: return "";
             }
         }
@@ -136,6 +138,7 @@ namespace Deck.UI
                 case 14: return "etat_scelle";
                 case 15: return "etat_bras_droit";
                 case 16: return "picto_goutte";
+                case 17: return "case_tresor";
                 default: return "";
             }
         }
@@ -165,10 +168,11 @@ namespace Deck.UI
                 case 10: return "Une couronne, une seule : la table choisit qui la porte.";
                 case 11: return "Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.";
                 case 12: return "Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.";
-                case 13: return "Il jure une distance jusqu'à la Porte. Il a raison une fois sur deux.";
+                case 13: return "Il soigne chacun de " + F.ArcanaGame.ChristHeal + " PV, et jure une distance jusqu'à la Porte. Il a raison une fois sur deux.";
                 case 14: return "Melchisédech la garde. Y entrer lance le combat final.";
                 case 15: return "La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.";
                 case 16: return "Une source tiède : le bras donné y repousse.";
+                case 17: return "La croix de la Carte au trésor, vue de toute la table. Là-bas, chacun se soigne de " + F.ArcanaGame.TresorHeal + " PV et améliore une carte, et la table ouvre un coffre à relique. Y aller coûte des pas : la Nuit approche.";
                 default: return "On ne voit que les cases voisines de la table. " + GridFarSight();
             }
         }
@@ -748,6 +752,49 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ 24 : ce qui vient de se passer
 
+        /// <summary>Tests : nombre de petits singes qui dansent autour de la carte du Christ cosmique.</summary>
+        public int DebugChristMonkeys;
+
+        /// <summary>Retour de Loïc (9 décembre au soir) : le Christ cosmique « sur un lit avec des petits singes qui tournent et dansent autour
+        /// de lui ». Cinq singes font le tour du lit sur une ellipse (cx, cy : centre de la carte), chacun alterne ses deux pas de danse et
+        /// sautille. Ceux du fond, en haut, sont un peu plus petits. L'ellipse reste dans la colonne de la carte (le texte commence 28 px à droite).</summary>
+        private void ChristMonkeys(float cx, float cy)
+        {
+            Sprite a = _art != null ? _art.Ui("singe_danse_a") : null, b = _art != null ? _art.Ui("singe_danse_b") : null;
+            DebugChristMonkeys = 0;
+            if (a == null || b == null) return;
+            const int count = 5;
+            const float rx = 78f, ry = 128f, size = 44f;
+            var monkeys = new List<Image>();
+            for (int i = 0; i < count; i++)
+            {
+                Image m = Img(_phase, "singe_danse_a", "Petit singe " + (i + 1));
+                Place(m.rectTransform, cx, cy, size, size);
+                monkeys.Add(m);
+                DebugChristMonkeys++;
+            }
+            float t0 = Now;
+            Vector2 home = monkeys[0].rectTransform.anchoredPosition;
+            _fezAnim.Add(now =>
+            {
+                if (monkeys[0] == null) return false;
+                float t = now - t0;
+                for (int i = 0; i < monkeys.Count; i++)
+                {
+                    Image m = monkeys[i];
+                    if (m == null) continue;
+                    float ang = t * 0.55f + i * Mathf.PI * 2f / count;
+                    float back = Mathf.Sin(ang);                       // -1 : au fond (en haut de la carte), 1 : devant
+                    float hop = Mathf.Abs(Mathf.Sin(t * 7f + i * 1.7f)) * 6f;
+                    m.rectTransform.anchoredPosition = home + new Vector2(Mathf.Cos(ang) * rx, -(back * ry) + hop);
+                    float k = 0.86f + 0.14f * (back + 1f) * 0.5f;
+                    m.rectTransform.localScale = new Vector3(Mathf.Cos(ang) < 0f ? -k : k, k, 1f);   // il regarde dans le sens où il tourne
+                    m.sprite = ((int)((t + i * 0.13f) / 0.28f)) % 2 == 0 ? a : b;
+                }
+                return true;
+            });
+        }
+
         /// <summary>Tests : la carte illustrée posée à côté du lieu qu'on lit (« carte_christ » ou rien).</summary>
         public string DebugGridCard = "";
 
@@ -767,6 +814,7 @@ namespace Deck.UI
                     card.raycastTarget = false;
                     tx += 216f; tw -= 216f;
                     DebugGridCard = "carte_christ";
+                    ChristMonkeys(GridRx + 94f, 478f);
                 }
                 else card.enabled = false;
             }

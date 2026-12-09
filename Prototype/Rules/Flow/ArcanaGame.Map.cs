@@ -133,6 +133,8 @@ namespace Deck.Rules.Flow
         /// Pour la mesure : cartes au trésor trouvées, trésors pris, trésors gâtés par le possédé.
         public int TreasureMaps, TreasuresTaken, TreasuresSpoiled;
         public const int TresorHeal = 8, TresorUpgrades = 1;
+        /// Le Christ cosmique soigne chacun de ChristHeal PV (il ne soignait plus depuis la « vie rare » du 8 décembre ; Loïc l'a redemandé le 9 au soir).
+        public const int ChristHeal = 8;
 
         private static readonly string[] DirNames = { "nord", "est", "sud", "ouest" };
 
@@ -459,7 +461,9 @@ namespace Deck.Rules.Flow
                 case CaseKind.Christ:
                     {
                         MapAnnounce a = Grid.AnnounceChrist();
-                        Info("Le Christ cosmique", new[] { "Il vous bénit de loin, très sûr de lui. Ça ne soigne rien.", "Il jure que la Porte est à " + Pas(a.Val) + " d'ici. Il a raison une fois sur deux." }, "christ_cosmique");
+                        // Retour de Loïc (9 décembre au soir, après la bêta) : « il n'a pas soigné les joueurs ». Il soigne de nouveau, une seule fois par partie (un seul Christ, au 2e étage).
+                        for (int i = 0; i < N; i++) HealSeat(i, ChristHeal);
+                        Info("Le Christ cosmique", new[] { "Il reçoit allongé sur son lit ; des petits singes dansent autour. Il vous impose les mains, très sûr de lui : chacun regagne " + ChristHeal + " PV.", "Il jure que la Porte est à " + Pas(a.Val) + " d'ici. Il a raison une fois sur deux." }, "christ_cosmique");
                         break;
                     }
                 case CaseKind.Tresor:

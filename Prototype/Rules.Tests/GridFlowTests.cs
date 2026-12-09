@@ -212,6 +212,26 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Le_Christ_cosmique_soigne_chacun_et_jure_une_distance()
+        {
+            ArcanaGame g = NewGame(41);
+            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.Elect, s == 2 ? 1 : 2)));
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.MapAck)));
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.Announce, 3)));
+            Assert.Equal(FlowPhase.GrandMap, g.Phase);
+            int dir = Enumerable.Range(0, 4).First(d => g.Grid.Toward(d) != null && g.Grid.Toward(d) != g.Grid.Door);
+            MapCase c = g.Grid.Toward(dir);
+            c.Kind = CaseKind.Christ; c.Mask = CaseKind.Hidden; c.Rigged = false; c.Done = false; c.Encounter = null;
+            var before = new int[4];
+            for (int i = 0; i < 4; i++) { g.Run.Party[i].Hp = Math.Max(1, g.Run.MaxHpOf(i) - 20); before[i] = g.Run.Party[i].Hp; }
+            int ann = g.Grid.Announces.Count;
+            for (int s = 0; s < 4; s++) g.Apply(FlowIntent.Of(s, IntentKind.MapMove, dir));
+            for (int i = 0; i < 4; i++) Assert.Equal(before[i] + ArcanaGame.ChristHeal, g.Run.Party[i].Hp);
+            Assert.Equal(ann + 1, g.Grid.Announces.Count);   // sa distance, juste une fois sur deux
+            Assert.Contains(g.ViewFor(0).grid.lines, l => l.Contains("regagne " + ArcanaGame.ChristHeal + " PV"));
+        }
+
+        [Fact]
         public void Le_Chef_qui_ne_touche_pas_la_boule_a_temps_passe_la_main_a_un_autre_tire_au_sort()
         {
             ArcanaGame g = NewGame(41);

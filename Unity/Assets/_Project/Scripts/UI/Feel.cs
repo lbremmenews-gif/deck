@@ -121,6 +121,7 @@ namespace Deck.UI
                 case "vote": Sfx.Play("vote_resultat"); break;
                 case "chapitre": Sfx.Play("etape"); break;
                 case "delivrance": Sfx.Play("heros_releve"); break;
+                case "tresor": Sfx.Play("or"); break;   // La Carte au trésor : le coffre est trouvé
             }
         }
 
