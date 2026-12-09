@@ -58,6 +58,7 @@ namespace Deck.UI
 
         private void SendMouse(Vector2 stage, bool left, bool right)
         {
+            if (!_mouse.enabled) InputSystem.EnableDevice(_mouse); // coupée en arrière-plan : on la rallume (essai seulement)
             _pos = Screen.DebugStageToScreen(stage);
             var st = new MouseState { position = _pos };
             if (left) st = st.WithButton(MouseButton.Left, true);
@@ -118,6 +119,7 @@ namespace Deck.UI
             // et les touches que le test lui envoie n'arrivent jamais au jeu (« Échap au comptoir » échouait une fois sur deux, puis 4 échecs
             // derrière). Un vrai joueur, lui, a le focus. Le test a donc son propre clavier, que rien ne coupe.
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            if (!_mouse.enabled) InputSystem.EnableDevice(_mouse); // la vraie souris, coupée si la fenêtre a perdu le focus avant ce réglage
             _kb = InputSystem.AddDevice<Keyboard>("Clavier du test au clic");
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             Settle();
@@ -392,6 +394,33 @@ namespace Deck.UI
                     yield return Shot("../fioles/unity_fioles_comptoir_achat.png");
                 }
                 else Debug.Log("[CLIC] (pas de fiole abordable au comptoir)");
+                // « Une nuit de plus » (la clé de la chambre, à gauche du comptoir) : un clic soigne et coûte son prix
+                {
+                    var night = View(me).flow.hotel.shop.FirstOrDefault(s => s.kind == "soin");
+                    yield return Shot("../interface-v2/unity_hotel_nuit.png");
+                    if (night != null && !night.sold && (night.full || night.price > View(me).flow.gold))
+                    {
+                        // pour essayer le clic : le héros perd des PV et reçoit de quoi payer (essai seulement)
+                        var party = _c.Authority.Game.Run.Party[me];
+                        party.Hp = System.Math.Max(1, party.Hp - 25); party.Gold = System.Math.Max(party.Gold, night.price + 10);
+                        _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(0.6f);
+                        night = View(me).flow.hotel.shop.FirstOrDefault(s => s.kind == "soin");
+                        yield return Shot("../interface-v2/unity_hotel_nuit_blesse.png");
+                    }
+                    if (night == null) Debug.Log("[CLIC] (pas de nuit au comptoir)");
+                    else if (night.full || night.sold || night.price > View(me).flow.gold)
+                        Debug.Log("[CLIC] nuit au comptoir : pas achetable (tous les PV " + night.full + ", vendue " + night.sold + ", prix " + night.price + ", pièces " + View(me).flow.gold + ")");
+                    else
+                    {
+                        int g0 = View(me).flow.gold, hp0 = View(me).flow.seats.First(s => s.player == me).hp;
+                        yield return Click(new Vector2(190f, 380f));
+                        yield return new WaitForSecondsRealtime(0.5f);
+                        var after = View(me).flow.hotel.shop.FirstOrDefault(s => s.kind == "soin");
+                        int g1 = View(me).flow.gold, hp1 = View(me).flow.seats.First(s => s.player == me).hp;
+                        Check(g1 == g0 - night.price && hp1 > hp0 && after != null && after.sold, "une nuit de plus : PV " + hp0 + " → " + hp1 + ", pièces " + g0 + " → " + g1 + ", vendue " + (after != null && after.sold));
+                        yield return Shot("../interface-v2/unity_hotel_nuit_vendue.png");
+                    }
+                }
                 yield return new WaitForSecondsRealtime(0.8f); // l'achat de la carte finit son geste avant Échap
                 Debug.Log("[CLIC] avant Échap au comptoir : " + Screen.DebugEscapeState);
                 yield return Key(UnityEngine.InputSystem.Key.Escape);
@@ -749,6 +778,7 @@ namespace Deck.UI
             yield return LotChrist(me);
             yield return LotRat(me);
             yield return LotVictoire(me);
+            Debug.Log("[CLIC] compteurs : main rapprochée " + Screen.DebugHandRematches + " ; carte retenue " + Screen.DebugPlaysHeld + " ; cartes d'ennemi " + Screen.DebugFoeCards + " ; scène gardée sous le tableau " + Screen.DebugBoardKeptScene + " ; anges tombés en plein combat " + Screen.DebugFellMidFight);
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);
@@ -865,6 +895,34 @@ namespace Deck.UI
             yield return Shot("../grande-carte/unity_enlevement_3.png");
             Check(Screen.DebugAbductionLine.StartsWith("Tu reviens"), "vu par l'enlevé, la phrase lui parle (« " + Screen.DebugAbductionLine + " »)");
             yield return new WaitForSecondsRealtime(2.2f);
+            // le Poisson et le Chien enlevés reviennent eux aussi avec un membre en fer-blanc (planches du 9 décembre ; -deck-tout-debloque)
+            foreach (string want in new[] { "poisson", "chien" })
+            {
+                int seedW = -1, seatW = -1;
+                bool req0 = GameLaunch.Requested; string cls0 = GameLaunch.ClassId;
+                GameLaunch.Requested = true; GameLaunch.ClassId = want; // la table du héros choisi : le Poisson ou le Chien prend la place du Serpent
+                for (int s = 1; s < 20 && seedW < 0; s++)
+                {
+                    _c.NewGame(s);
+                    int pw = _c.Authority.Players.FirstOrDefault(p => View(p).className == want);
+                    if (View(pw).className == want) { seedW = s; seatW = pw; }
+                }
+                GameLaunch.Requested = req0; GameLaunch.ClassId = cls0;
+                if (seedW < 0) { Debug.Log("[CLIC] lot E : pas de " + want + " à la table (héros pas débloqués ?)"); continue; }
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(1.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                for (int limb = 0; limb < (want == "chien" ? 4 : 1); limb++)
+                {
+                    Screen.DebugAbduction(seatW, limb);
+                    yield return new WaitForSecondsRealtime(1.7f);
+                    Check(Screen.DebugAbductionSheet.Contains("_robot") && Screen.DebugAbductionSheet.Contains(want), "le " + want + " enlevé revient en fer-blanc (membre " + limb + ", « " + Screen.DebugAbductionSheet + " »)");
+                    yield return new WaitForSecondsRealtime(2.2f);
+                    string named = want == "chien" ? "Chien" : "Poisson";
+                    Check(seatW == me ? Screen.DebugAbductionLine.StartsWith("Tu ") : Screen.DebugAbductionLine.Contains(named), "la phrase nomme le bon héros (« " + Screen.DebugAbductionLine + " »)");
+                    yield return Shot("../grande-carte/unity_enlevement_" + want + "_" + limb + ".png");
+                    for (float w = 0f; Screen.DebugAbductionOpen && w < 8f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                }
+            }
             // le vrai événement : l'ovni passe, la table vote, la scène doit partir d'elle-même
             int n1 = Screen.DebugAbductions;
             Debug.Log("[CLIC] lot E : avant l'événement, phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase));
@@ -1780,9 +1838,32 @@ namespace Deck.UI
                 if (View(pp).className == "bouffon") ratSeed = s;
             }
             Debug.Log("[CLIC] lot M : graine où le Rat est possédé : " + ratSeed);
-            foreach (int seed in (ratSeed > 0 ? new[] { 31, 7, ratSeed } : new[] { 31, 7 }))
+            // le Poisson et le Chien révélés (formes démoniaques, demande de Loïc du 9 décembre) : il faut les héros débloqués (-deck-tout-debloque)
+            var seeds = new List<int> { 31, 7 };
+            if (ratSeed > 0) seeds.Add(ratSeed);
+            foreach (string want in new[] { "poisson", "chien" })
             {
+                int found = -1;
+                bool req0 = GameLaunch.Requested; string cls0 = GameLaunch.ClassId;
+                GameLaunch.Requested = true; GameLaunch.ClassId = want; // la table du héros choisi
+                for (int s = 1; s < 160 && found < 0; s++)
+                {
+                    _c.NewGame(s);
+                    int pp = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
+                    if (View(pp).className == want) found = s;
+                }
+                GameLaunch.Requested = req0; GameLaunch.ClassId = cls0;
+                Debug.Log("[CLIC] lot M : graine où le " + want + " est possédé : " + found);
+                if (found > 0) seeds.Add(want == "poisson" ? -found : -1000 - found); // négatif : à rejouer avec la table de ce héros
+            }
+            foreach (int seedCode in seeds)
+            {
+                // graine négative : la table du Poisson (-s) ou du Chien (-1000-s)
+                int seed = seedCode >= 0 ? seedCode : (seedCode <= -1000 ? -seedCode - 1000 : -seedCode);
+                bool req0 = GameLaunch.Requested; string cls0 = GameLaunch.ClassId;
+                if (seedCode < 0) { GameLaunch.Requested = true; GameLaunch.ClassId = seedCode <= -1000 ? "chien" : "poisson"; }
                 _c.NewGame(seed);
+                GameLaunch.Requested = req0; GameLaunch.ClassId = cls0;
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
                 int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
                 int loyal = _c.Authority.Players.First(p => p != poss);
@@ -1805,6 +1886,13 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(3.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                 Check(Screen.DebugDemonSheet.Length > 0, "le loyal voit la carte démoniaque du révélé (« " + Screen.DebugDemonSheet + " », " + Screen.DebugRevelations + " révélation)");
                 yield return Shot("../coups/unity_revelation_loyal" + tag + ".png");
+                {
+                    var g = _c.Authority.Game;
+                    var boss = g.Combat != null ? g.Combat.Boss : null;
+                    int floorIx = g.Grid != null ? g.Grid.Floor : -1;
+                    Debug.Log("[CLIC] lot M : révélé (" + cls + ") à l'étage " + (floorIx + 1) + " : PV " + (boss != null ? boss.Unit.Hp + "/" + boss.Unit.MaxHp : "?") + ", coups à " + (g.Combat != null ? g.Combat.EaseDamagePercent : -1) + " %");
+                    Check(floorIx >= 1, "pas de Révélation au premier étage (révélé à l'étage " + (floorIx + 1) + ")");
+                }
                 _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                 yield return Shot("../coups/unity_revelation_revele" + tag + ".png");
                 if (cls == "bouffon") { _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(3.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../coups/unity_revelation_rat.png"); _c.SelectSeat(poss); Settle(); }

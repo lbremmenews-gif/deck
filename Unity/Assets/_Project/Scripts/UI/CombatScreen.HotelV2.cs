@@ -273,9 +273,9 @@ namespace Deck.UI
             {
                 string desc = string.Join("   ·   ", nights.Concat(stamps).Concat(bin).Concat(flasks).Where(s => !s.sold).Select(s => s.name + " : " + s.text));
                 TextMeshProUGUI d = Txt(_phase, desc, 17, UiKit.Muted, false);
-                Place(d.rectTransform, 960, 795, 1500, 28);
+                Place(d.rectTransform, 960, 810, 1500, 58); // deux lignes au plus : la ligne seule sortait de l'écran des deux côtés
                 d.color = UiKit.Hex(0x6f6559);
-                d.enableAutoSizing = true; d.fontSizeMin = 11; d.fontSizeMax = 17;
+                d.enableAutoSizing = true; d.fontSizeMin = 11; d.fontSizeMax = 17; d.textWrappingMode = TextWrappingModes.Normal;
             }
         }
 

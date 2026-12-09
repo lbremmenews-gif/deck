@@ -199,7 +199,16 @@ namespace Deck.Net
                 if (Time.time > _autoDeadline) { Debug.Log("[AUTOTEST] ÉCHEC : pas de code"); Application.Quit(2); return; }
                 await Task.Delay(500);
             }
-            await JoinGame(File.ReadAllText(_codeFile));
+            string code = File.ReadAllText(_codeFile).Trim();
+            // -deck-coller : l'invité passe par le presse-papiers, comme un ami qui colle le code reçu dans un message
+            if (Environment.GetCommandLineArgs().Contains("-deck-coller"))
+            {
+                GUIUtility.systemCopyBuffer = "Salut ! le code c'est : " + code.ToLowerInvariant() + " \n";
+                string pasted = CleanCode(GUIUtility.systemCopyBuffer);
+                Debug.Log("[AUTOTEST] code collé : « " + pasted + " » (" + (pasted == code.ToUpperInvariant() ? "le bon" : "ÉCHEC, attendu " + code) + ")");
+                code = pasted;
+            }
+            await JoinGame(code);
         }
 
         private async Task Leave(string why, bool error)
@@ -350,15 +359,36 @@ namespace Deck.Net
             if (_title != null) UiKit.Button(box, "Retour", () => _title.SetVisible(true), true, false, 48, 20);
         }
 
-        /// <summary>Met dans le champ le code copié ailleurs : lettres et chiffres seulement, en majuscules (un message ajoute souvent espaces et retour à la ligne).</summary>
+        /// <summary>
+        /// Le code dans un texte collé : les mots de lettres et chiffres, en majuscules. Un message dit souvent « Code : 6DLD9J » ou « le code
+        /// c'est 6dld9j ! » : on prend le dernier mot de 6 signes (la longueur des codes), sinon le dernier mot qui contient un chiffre,
+        /// sinon le plus long. Avant, tout était collé bout à bout (« CODE6DLD9J »).
+        /// </summary>
+        public static string CleanCode(string raw)
+        {
+            var words = new List<string>();
+            var sb = new System.Text.StringBuilder();
+            foreach (char ch in (raw ?? "") + " ")
+            {
+                if (char.IsLetterOrDigit(ch) && ch < 128) { sb.Append(char.ToUpperInvariant(ch)); continue; }
+                if (sb.Length > 0) { words.Add(sb.ToString()); sb.Clear(); }
+            }
+            if (words.Count == 0) return "";
+            string six = words.LastOrDefault(w => w.Length == 6 && w.Any(char.IsDigit)) ?? words.LastOrDefault(w => w.Length == 6);
+            if (six != null) return six;
+            string digit = words.LastOrDefault(w => w.Any(char.IsDigit));
+            if (digit != null) return digit.Length > 12 ? digit.Substring(0, 12) : digit;
+            string longest = words.OrderByDescending(w => w.Length).First();
+            return longest.Length > 12 ? longest.Substring(0, 12) : longest;
+        }
+
+        /// <summary>Met dans le champ le code copié ailleurs (voir CleanCode).</summary>
         private void PasteCode()
         {
             if (_codeField == null) return;
-            string raw = GUIUtility.systemCopyBuffer ?? "";
-            var sb = new System.Text.StringBuilder();
-            foreach (char ch in raw) if (char.IsLetterOrDigit(ch) && ch < 128 && sb.Length < 12) sb.Append(char.ToUpperInvariant(ch));
-            if (sb.Length == 0) { _message = "Rien à coller : copie d'abord le code reçu."; _messageIsError = true; if (_status != null) { _status.text = _message; _status.color = UiKit.Red; } return; }
-            _codeField.text = sb.ToString();
+            string clean = CleanCode(GUIUtility.systemCopyBuffer);
+            if (clean.Length == 0) { _message = "Rien à coller : copie d'abord le code reçu."; _messageIsError = true; if (_status != null) { _status.text = _message; _status.color = UiKit.Red; } return; }
+            _codeField.text = clean;
             Sfx.Play("clic");
         }
 

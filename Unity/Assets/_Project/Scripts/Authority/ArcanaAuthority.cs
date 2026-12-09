@@ -97,6 +97,8 @@ namespace Deck.Authority
                 case "rat": return "Le Rat";
                 case "crapaud": return "Le Crapaud";
                 case "hibou": return "Le Hibou";
+                case "poisson": return "Le Poisson";
+                case "chien": return "Le Chien";
                 default: return "Le Serpent";
             }
         }
