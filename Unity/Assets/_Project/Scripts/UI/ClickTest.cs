@@ -139,6 +139,7 @@ namespace Deck.UI
                 if (lots.Contains("K")) yield return LotRat(me);
                 if (lots.Contains("X")) yield return LotChrist(me);
                 if (lots.Contains("W")) yield return LotVictoire(me);
+                if (lots.Contains("M")) { _parkPointer = true; yield return LotMenace(me); _parkPointer = false; }
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
                 Application.Quit(_fails == 0 ? 0 : 1);
@@ -1412,13 +1413,13 @@ namespace Deck.UI
                 int done0 = View(poss).flow.grid.coups.Count(c => c.used), rigView = Screen.DebugGridRigged;
                 // « Fausser la Porte » passe en premier si elle est possible : la case FAUSSÉE se vérifie ensuite
                 List<int> order = View(poss).flow.grid.coups.Where(c => c.can && !c.used && c.dirs.Count > 0).OrderBy(c => c.id == 2 ? 0 : 1).Select(c => c.id).ToList();
-                int paths = 0;
+                int paths = 0, gone = 0;
                 bool rigDone = false;
                 for (int k = 0; k < order.Count && paths < 2; k++)
                 {
                     if (!View(poss).hasFlow || View(poss).flow.phase != Move) break;
                     Deck.Rules.Flow.GridCoupV c = View(poss).flow.grid.coups.FirstOrDefault(x => x.id == order[k]);
-                    if (c == null || !c.can || c.used || c.dirs.Count == 0) continue;
+                    if (c == null || !c.can || c.used || c.dirs.Count == 0) { gone++; continue; }   // le premier sabotage peut avoir pris la seule case voisine possible
                     int d = c.dirs[0];
                     yield return Click(Screen.DebugTargetStage("grid:coup" + c.id));
                     yield return new WaitForSecondsRealtime(0.5f);
@@ -1443,7 +1444,7 @@ namespace Deck.UI
                     if (after != null && after.used && c.id == 2) rigDone = true;
                     paths++;
                 }
-                Check(paths >= 1 && paths >= Mathf.Min(2, order.Count), "les sabotages de case se font par les deux chemins (" + paths + " faits sur " + order.Count + " possibles à cet endroit)");
+                Check(paths >= 1 && paths >= Mathf.Min(2, order.Count - gone), "les sabotages de case se font par les deux chemins (" + paths + " faits sur " + order.Count + " possibles à cet endroit, " + gone + " devenus impossibles après le premier)");
                 yield return new WaitForSecondsRealtime(0.4f);
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 if (View(poss).hasFlow && View(poss).flow.phase == Move)
@@ -1545,6 +1546,168 @@ namespace Deck.UI
             _c.fullGame = full;
         }
 
+
+        // ------------------------------------------------------------------ lot M : la menace, le Péage, le Tri, la Révélation (demandes de Loïc du 9 décembre)
+        private readonly List<float> _finaleHolds = new List<float>();
+        private IEnumerator LotMenace(int me)
+        {
+            const int Move = (int)Deck.Rules.Flow.FlowPhase.GrandMap, Place = (int)Deck.Rules.Flow.FlowPhase.Place;
+            bool full = _c.fullGame;
+            Deck.Authority.ArcanaAuthority.GrandMapMode = true;
+            Deck.Rules.Flow.ArcanaGame.BotsReveal = false;
+            _c.NewGame(31);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            _c.SelectSeat(me);
+            // a. la menace : le bandeau « Quelque chose d'horrible va se passer » sur la carte
+            if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Move, 600))
+            {
+                Settle(); yield return new WaitForSecondsRealtime(1.0f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                int o0 = Screen.DebugOmens;
+                Screen.DebugOmen();
+                yield return new WaitForSecondsRealtime(1.3f);
+                Check(Screen.DebugOmens == o0 + 1 && Screen.DebugOmenOpen, "la menace passe sur la carte (« " + Screen.DebugOmenText + " »)");
+                yield return Shot("../coups/unity_menace.png");
+                yield return new WaitForSecondsRealtime(2.5f);
+                Check(!Screen.DebugOmenOpen, "le bandeau de la menace s'en va tout seul");
+            }
+            // e. le Péage, g. le Tri : on avance la partie et on prend ce qui vient
+            bool peage = false, triSmall = false, triBig = false;
+            int omensSeen = Screen.DebugOmens;
+            for (int guard = 0; guard < 40 && !_c.Over && !(peage && triSmall && triBig); guard++)
+            {
+                bool got = _c.AdvanceUntil(me, v => v.over
+                    || (!peage && v.hasFlow && v.flow.phase == Place && v.flow.grid != null && v.flow.grid.placeId == "peage")
+                    || (v.phase == "Reward" && v.rewardPending && v.hasFlow && v.flow.reward != null && v.flow.reward.packs.Any(p => p.sort > 0) && (!triSmall || (!triBig && v.flow.deck.Count >= 22))), 6000);
+                if (!got || _c.Over) break;
+                var vv = View(me);
+                if (vv.hasFlow && vv.flow.phase == Place && vv.flow.grid.placeId == "peage")
+                {
+                    peage = true;
+                    Settle(); yield return new WaitForSecondsRealtime(1.0f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                    SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                    Check(Screen.DebugGridOptions >= 3, "le Péage propose ses réponses (" + Screen.DebugGridOptions + " : " + string.Join(" · ", vv.flow.grid.options) + ")");
+                { float o0 = Time.realtimeSinceStartup; while (Screen.DebugOmenOpen && Time.realtimeSinceStartup - o0 < 5f) yield return null; }
+                    yield return Shot("../coups/unity_peage.png");
+                    _c.Authority.Submit(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.PlaceVote, 0, -1, -1)); // Combattre
+                    continue;
+                }
+                if (vv.phase != "Reward") continue;
+                // la feuille de Victoire d'abord, puis les paquets
+                float t0 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t0 < 12f && Screen.DebugTargetStage("reward:0").x < -900f)
+                {
+                    Settle(); Screen.DebugCloseMemory(); Screen.DebugSkipEndIntro();
+                    if (Screen.DebugPvShown) yield return Click(new Vector2(1835f, 950f));
+                    yield return new WaitForSecondsRealtime(0.5f);
+                }
+                yield return new WaitForSecondsRealtime(2.0f);
+                var packs = View(me).flow.reward.packs;
+                int pi = packs.FindIndex(p => p.sort > 0);
+                if (pi < 0 || Screen.DebugTargetStage("reward:" + pi).x < -900f) { Debug.Log("[CLIC] lot M : pas de paquet à Tri à l'écran"); _c.Authority.Submit(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.TakeReward, packs.Count > 0 ? packs[0].index : -1, -1, -1)); continue; }
+                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                { float o0 = Time.realtimeSinceStartup; while (Screen.DebugOmenOpen && Time.realtimeSinceStartup - o0 < 5f) yield return null; }
+                SendMouse(new Vector2(1880f, 600f), false, false); yield return new WaitForSecondsRealtime(0.4f);
+                if (!triSmall) yield return Shot("../coups/unity_paquets_tri.png");
+                yield return Click(Screen.DebugTargetStage("reward:" + pi));
+                yield return new WaitForSecondsRealtime(1.2f);
+                Check(Screen.DebugTriOpen, "PRENDRE un paquet qui demande un Tri ouvre « LE TRI » (" + Screen.DebugTriCards + " cartes, " + Screen.DebugTriNeed + " à choisir ; « " + Screen.DebugTriLine + " »)");
+                if (!Screen.DebugTriOpen) continue;
+                bool big = triSmall;
+                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot(big ? "../coups/unity_tri.png" : "../coups/unity_tri_petit.png");
+                if (big) triBig = true; else triSmall = true;
+                for (int k = 0; k < Screen.DebugTriCards && Screen.DebugTriPicked < Screen.DebugTriNeed; k++)
+                {
+                    Vector2 cp = Screen.DebugTargetStage("tri:carte" + k);
+                    if (cp.x < -900f) continue;
+                    yield return Click(cp); yield return new WaitForSecondsRealtime(0.3f);
+                }
+                Check(Screen.DebugTriPicked == Screen.DebugTriNeed, "au clic, les cartes cochées « SORT » (" + Screen.DebugTriPicked + " / " + Screen.DebugTriNeed + ")");
+                if (!big) { SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../coups/unity_tri_coche.png"); }
+                int deckBefore = View(me).flow.deck.Count, sent0 = Screen.DebugTriSent;
+                yield return Click(Screen.DebugTargetStage("tri:sortir"));
+                yield return new WaitForSecondsRealtime(1.2f);
+                Check(Screen.DebugTriSent > sent0 && !Screen.DebugTriOpen, "« SORTIR CES CARTES » envoie le Tri (deck " + deckBefore + " → " + View(me).flow.deck.Count + ")");
+            }
+            Check(peage, "lot M : la partie croise un Péage");
+            Check(triSmall, "lot M : un Tri au clic");
+            if (!triBig) Debug.Log("[CLIC] lot M : pas de second Tri avec un gros jeu (fin " + _c.Over + ")");
+            Debug.Log("[CLIC] lot M : menaces pendant la partie des robots : " + (Screen.DebugOmens - omensSeen));
+            // le dernier coup (CombatScreen.Finale.cs) : la scène du combat reste le temps que le dernier ange brûle, puis la feuille
+            for (int round = 0, shots = 0; round < 3; round++)
+            {
+                if (round == 0) { _c.NewGame(23); foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); _c.SelectSeat(me); }
+                bool near = _c.AdvanceUntil(me, v => v.over || (v.phase == "Combat" && v.monsters.Count > 0 && v.monsters.Sum(m => m.hp) <= 14), 8000) && !View(me).over;
+                if (!near) { Debug.Log("[CLIC] lot M : pas de fin de combat à regarder (manche " + round + ")"); break; }
+                int foes = View(me).monsters.Count;
+                Settle(); yield return new WaitForSecondsRealtime(1.5f); { float o0 = Time.realtimeSinceStartup; while (Screen.DebugOmenOpen && Time.realtimeSinceStartup - o0 < 5f) yield return null; } Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                int f0 = Screen.DebugFinales, d0 = Screen.DebugFinaleDeaths;
+                bool end = _c.AdvanceUntil(me, v => v.over || v.phase != "Combat", 3000);
+                float t0 = Time.realtimeSinceStartup; bool holding = false;
+                while (Time.realtimeSinceStartup - t0 < 1.0f && !(holding = Screen.DebugFinaleHolding)) yield return null;
+                if (holding && shots == 0) { yield return new WaitForSecondsRealtime(0.45f); yield return Shot("../coups/unity_dernier_coup.png", false); }
+                while (Screen.DebugFinaleHolding && Time.realtimeSinceStartup - t0 < 6f) yield return null;
+                _finaleHolds.Add(Screen.DebugFinaleHold);
+                Check(end && Screen.DebugFinales > f0 && Screen.DebugFinaleDeaths > d0, "fin de combat regardée (" + foes + " ange(s) debout au dernier tour) : le dernier coup se joue avant la feuille (" + (Screen.DebugFinaleDeaths - d0) + " mort(s), " + Screen.DebugFinaleLines + " lignes rejouées, attente " + Screen.DebugFinaleHold.ToString("0.00") + " s)");
+                if (holding && shots == 0) { shots++; yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../coups/unity_dernier_coup_feuille.png", false); }
+                if (_c.Over) break;
+            }
+            Debug.Log("[CLIC] lot M : attente du dernier coup mesurée : " + string.Join(" · ", _finaleHolds.Select(x => x.ToString("0.00") + " s")));
+            // f. la Révélation : le possédé se révèle en plein combat, vue du possédé puis d'un loyal
+            // le Rat révélé (planche refaite : queue de diable, éclipse) : une graine où le Rat est possédé
+            int ratSeed = -1;
+            for (int s = 1; s < 80 && ratSeed < 0; s++)
+            {
+                _c.NewGame(s);
+                int pp = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
+                if (View(pp).className == "bouffon") ratSeed = s;
+            }
+            Debug.Log("[CLIC] lot M : graine où le Rat est possédé : " + ratSeed);
+            foreach (int seed in (ratSeed > 0 ? new[] { 31, 7, ratSeed } : new[] { 31, 7 }))
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
+                int loyal = _c.Authority.Players.First(p => p != poss);
+                bool can = _c.AdvanceUntil(poss, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow.grid != null && v.flow.grid.canReveal), 8000) && !View(poss).over;
+                if (!can) { Debug.Log("[CLIC] lot M : graine " + seed + ", pas de Révélation possible"); continue; }
+                string cls = View(poss).className;
+                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                SendMouse(new Vector2(1400f, 160f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                Check(Screen.DebugRevealButton, "le possédé (" + cls + ") a le bouton « " + Screen.DebugRevealLabel + " » en combat");
+                string tag = seed == 31 ? "" : "_" + cls;
+                yield return Shot("../coups/unity_reveler_bouton" + tag + ".png");
+                Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.4f);
+                Check(Screen.DebugRevealLabel.Contains("SÛR"), "premier clic : « " + Screen.DebugRevealLabel + " »");
+                yield return Shot("../coups/unity_reveler_sur" + tag + ".png");
+                int sent = Screen.DebugRevealSent;
+                Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.6f);
+                Check(Screen.DebugRevealSent > sent, "second clic : la Révélation part");
+                _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(0.7f);
+                yield return Shot("../coups/unity_revelation_bandeau" + tag + ".png");
+                yield return new WaitForSecondsRealtime(3.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                Check(Screen.DebugDemonSheet.Length > 0, "le loyal voit la carte démoniaque du révélé (« " + Screen.DebugDemonSheet + " », " + Screen.DebugRevelations + " révélation)");
+                yield return Shot("../coups/unity_revelation_loyal" + tag + ".png");
+                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                yield return Shot("../coups/unity_revelation_revele" + tag + ".png");
+                if (cls == "bouffon") { _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(3.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../coups/unity_revelation_rat.png"); _c.SelectSeat(poss); Settle(); }
+                // la fin du combat du révélé : le compte rendu, puis un nouveau possédé en secret
+                bool done = _c.AdvanceUntil(loyal, v => v.over || v.phase != "Combat", 6000);
+                _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(1.5f);
+                yield return Shot("../coups/unity_revelation_fin" + tag + ".png");
+                int newPoss = _c.Authority.Players.FirstOrDefault(p => View(p).hasFlow && View(p).flow.possessed);
+                Debug.Log("[CLIC] lot M : après la Révélation (" + cls + ") : fin du combat " + done + ", partie finie " + _c.Over + ", possédé maintenant siège " + newPoss + " (avant " + poss + ")");
+                if (!_c.Over)
+                {
+                    _c.SelectSeat(newPoss); Settle(); yield return new WaitForSecondsRealtime(1.0f);
+                    yield return Shot("../coups/unity_revelation_nouveau" + tag + ".png");
+                }
+            }
+            _c.SelectSeat(me);
+            Deck.Authority.ArcanaAuthority.GrandMapMode = false;
+            Deck.Rules.Flow.ArcanaGame.BotsReveal = true;
+            _c.fullGame = full;
+        }
         // ------------------------------------------------------------------ lot T : combats lisibles
         // Les états en pastilles sous les anges et les héros (malus rouge, bonus vert, nom écrit), sans les ronds de l'Assaut général ;
         // la mise en place avec 3, 6 et 10 états par carte ; le tampon ENCHAÎNEMENT au-dessus des cartes ; le mot d'un état qui arrive.
@@ -2004,10 +2167,10 @@ namespace Deck.UI
                         var last = reps.Count > 0 ? reps[reps.Count - 1] : null;
                         if (!pvCols && last != null && last.rows.Any(r => r.heldUp != 0 || r.cover != 0))
                         {
-                            Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                            Settle(); { float p0 = Time.realtimeSinceStartup; while (Time.realtimeSinceStartup - p0 < 6f) { Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); Screen.DebugSkipFinale(); if (Time.realtimeSinceStartup - p0 > 1.2f && !Screen.DebugFinaleHolding) break; yield return new WaitForSecondsRealtime(0.3f); } } // le dernier coup ne retient pas la feuille
                             yield return new WaitForSecondsRealtime(2.6f);
                             pvCols = Screen.DebugPvShown && Screen.DebugReportCols > 5;
-                            Check(pvCols, "le procès-verbal montre « a fait attendre » / « a couvert » (" + Screen.DebugReportCols + " colonnes)");
+                            Check(pvCols, "le procès-verbal montre « a fait attendre » / « a couvert » (" + Screen.DebugReportCols + " colonnes ; feuille " + Screen.DebugPvShown + ", dernier coup en cours " + Screen.DebugFinaleHolding + ", phase " + View(me).phase + ", lignes " + last.rows.Count + ")");
                             Screen.DebugMap(false); Screen.DebugClosePopup(); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(2.4f); // la carte du chapitre (« la Main s'abat », 2,2 s, relancée par la ligne qui arrive au redessin) se referme en fondu
                             yield return Shot("../indices/unity_proces_verbal_colonnes.png");
                         }

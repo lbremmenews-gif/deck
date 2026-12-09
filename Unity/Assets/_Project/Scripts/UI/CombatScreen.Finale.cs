@@ -25,6 +25,8 @@ namespace Deck.UI
         /// <summary>Pour le test : derniers coups montrés, anges finis et héros tombés pendant ces derniers coups, durée de la dernière attente.</summary>
         public int DebugFinales, DebugFinaleDeaths, DebugFinaleFalls;
         public float DebugFinaleHold;
+        public int DebugFinaleLines;
+        private const int FinaleCards = 1;
         public bool DebugFinaleHolding => Now < _finaleUntil;
 
         private static bool IsCombatLine(EventLine l) => l.kind == "CardPlayed" || l.kind == "Damaged" || l.kind == "FoeDied" || l.kind == "Downed";
@@ -43,7 +45,16 @@ namespace Deck.UI
                 if (l.kind == "Downed" && _unitsById.TryGetValue(l.targetId, out UnitW h) && h.hero && !h.fallen)
                 { h.fallen = true; h.fallStart = now; DebugHeroFalls++; DebugLastFallAt = now; falls++; }
             // Les coups d'abord, tant que les anges sont encore là pour les recevoir (planche du coup, chiffre, recul).
-            Animate(lines);
+            // Seulement le bout du lot : la dernière carte jouée et ce qui suit. Un lot long (robots rapides, retour sur un siège)
+            // retenait sinon la feuille jusqu'au plafond (mesuré : 4 s à chaque fois) ; la file d'avant repart de maintenant.
+            if (Mathf.Max(_animEnd, Mathf.Max(_lastHitAt, _strikesUntil)) - now > 1f) { _animEnd = now; _lastHitAt = now; _strikesUntil = now; }
+            int from = 0, cards = 0;
+            for (int i = lines.Count - 1; i >= 0; i--)
+                if (lines[i].kind == "CardPlayed" && ++cards == FinaleCards) { from = i; break; }
+            var tail = new List<EventLine>();
+            for (int i = from; i < lines.Count; i++) tail.Add(lines[i]);
+            DebugFinaleLines = tail.Count;
+            Animate(tail);
             // Puis les anges abattus par ces lignes ; en Victoire, tous ceux qui restent.
             bool won = v != null && !v.over;
             var dead = new HashSet<int>();
@@ -75,6 +86,7 @@ namespace Deck.UI
         {
             _finaleUntil = -10f;
             _finaleCalmUntil = Now + 6f; // un effet du combat encore en route ne secoue pas la feuille
+            Juice.ClearStamps(); // ni mot ni tampon du combat sur la feuille de Victoire
             if (_v != null) Redraw();
         }
 

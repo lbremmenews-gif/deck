@@ -117,6 +117,13 @@ namespace Deck.UI
             Vector2 take = Screen.DebugTargetStage("reward:0");
             yield return Click(take);
             yield return new WaitForSecondsRealtime(1.2f);
+            if (Screen.DebugTriOpen)
+            {
+                // le paquet demande un Tri : on laisse le jeu choisir les cartes qui sortent (bouton « tri:jeu »)
+                Log("le Tri s'ouvre : " + Screen.DebugTriCards + " cartes, " + Screen.DebugTriNeed + " à sortir");
+                Vector2 tj = Screen.DebugTargetStage("tri:jeu");
+                if (tj.x > -900f) { yield return Click(tj); yield return new WaitForSecondsRealtime(1.2f); }
+            }
             var f2 = View(me).flow;
             var deck1 = f2.deck.Select(c => c.name).ToList();
             var added = deck1.ToList(); foreach (var n in deck0) added.Remove(n);
