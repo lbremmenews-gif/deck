@@ -1504,7 +1504,7 @@ namespace Deck.UI
                         float w0 = Time.realtimeSinceStartup;
                         while (Screen.DebugGridStepOpen && Time.realtimeSinceStartup - w0 < 4f) yield return null;
                         int ln = View(me).flow.grid.n;
-                        Check(ln == 7 && Screen.DebugGridCases == 49 && Screen.DebugGridFloorNow == View(me).flow.grid.floors, "le dernier étage est plus grand : carte de " + ln + " x " + ln + ", " + Screen.DebugGridCases + " cases dessinées, étage cerclé : " + Screen.DebugGridFloorNow);
+                        Check(ln == 9 && Screen.DebugGridCases == 81 && Screen.DebugGridFloorNow == View(me).flow.grid.floors, "le dernier étage est plus grand : carte de " + ln + " x " + ln + ", " + Screen.DebugGridCases + " cases dessinées, étage cerclé : " + Screen.DebugGridFloorNow);
                         SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                         yield return Shot("../grande-carte/unity_etage_final.png");
                         Screen.DebugMap(true);

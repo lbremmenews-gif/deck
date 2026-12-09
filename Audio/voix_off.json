@@ -3315,6 +3315,43 @@
    ]
   },
   {
+   "id": "menace",
+   "priorite": 3,
+   "chance": 70,
+   "quand": "Grande carte : le possédé vient d'activer un sabotage hors combat. Toute la table lit « Quelque chose d'horrible va se passer », sans savoir qui ni quoi. Sous-titre seul.",
+   "sous_titre_seul": true,
+   "repliques": [
+    {
+     "id": "menace_1",
+     "texte": "Quelqu'un vient de toucher à quelque chose. Je ne dirai pas qui. Je ne dirai pas quoi.",
+     "diction": "Quelqu'un vient de toucher à quelque chose. Je ne dirai pas qui. Je ne dirai pas quoi.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "menace_2",
+     "texte": "Tiens. Ça sent le brûlé. Ce n'est pas moi, je n'ai pas de mains.",
+     "diction": "Tiens. Ça sent le brûlé. Ce n'est pas moi, je n'ai pas de mains.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "menace_3",
+     "texte": "Il vient de se passer quelque chose dans votre dos. Ne vous retournez pas tous en même temps.",
+     "diction": "Il vient de se passer quelque chose dans votre dos. Ne vous retournez pas tous en même temps.",
+     "malaise": false,
+     "table_de_quatre": false
+    },
+    {
+     "id": "menace_4",
+     "texte": "Un piège est posé. Je l'ai vu faire. J'ai trouvé ça soigné.",
+     "diction": "Un piège est posé. Je l'ai vu faire. J'ai trouvé ça soigné.",
+     "malaise": false,
+     "table_de_quatre": false
+    }
+   ]
+  },
+  {
    "id": "pain_rompu",
    "priorite": 2,
    "chance": 100,

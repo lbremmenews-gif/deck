@@ -699,6 +699,13 @@ namespace Deck.Authority
                 new Line { id = "christ_cosmique_1", four = false, text = "Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde." },
                 new Line { id = "christ_cosmique_2", four = false, text = "Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses." },
             } },
+            new Trigger { id = "menace", priority = 3, chance = 70, lines = new[]
+            {
+                new Line { id = "menace_1", four = false, text = "Quelqu'un vient de toucher à quelque chose. Je ne dirai pas qui. Je ne dirai pas quoi." },
+                new Line { id = "menace_2", four = false, text = "Tiens. Ça sent le brûlé. Ce n'est pas moi, je n'ai pas de mains." },
+                new Line { id = "menace_3", four = false, text = "Il vient de se passer quelque chose dans votre dos. Ne vous retournez pas tous en même temps." },
+                new Line { id = "menace_4", four = false, text = "Un piège est posé. Je l'ai vu faire. J'ai trouvé ça soigné." },
+            } },
             new Trigger { id = "pain_rompu", priority = 2, chance = 100, lines = new[]
             {
                 new Line { id = "pain_rompu_1", four = false, text = "Du pain rompu, encore tiède. Quelqu'un a mangé ici avant vous. Quelqu'un d'entre vous." },

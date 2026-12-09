@@ -693,6 +693,7 @@ namespace Deck.Rules.Flow
                 if (!BallCan()) return false;
                 Grid.Fog = true; _gFogLeft--;
                 Say("sabotage", "La boule de voyance est troublée : le prochain Chef lira faux de " + Grid.K.FogShift + " pas, sans le savoir.", 1, p, "sabotage");
+                Omen();
                 return true;
             }
             if (!GridOn || p != Run.Possessed || dir < 0 || dir > 3 || !SabDirs(sab).Contains(dir)) return false;
@@ -700,8 +701,18 @@ namespace Deck.Rules.Flow
             bool ok = sab == CoupSpoil ? Grid.Spoil(c) : sab == CoupElite ? Grid.Ambush(c) : Grid.Rig(c);
             if (!ok) return false;
             _gSabUsed[sab] = true;
-            Say("sabotage", SabNames[sab] + " : la case au " + DirNames[dir] + " est sabotée. Personne ne le sait.", 1, p, "sabotage");
+            Say("sabotage", SabNames[sab] + " : la case au " + DirNames[dir] + " est sabotée. Personne ne sait laquelle, ni par qui.", 1, p, "sabotage");
+            Omen();
             return true;
+        }
+
+        /// Demande de Loïc du 9 décembre : quand le possédé active un sabotage hors combat, toute la table lit
+        /// « Quelque chose d'horrible va se passer ». Ni qui, ni quoi, ni où : seulement que c'est fait.
+        public const string OmenText = "Quelque chose d'horrible va se passer.";
+        private void Omen()
+        {
+            Say("menace", OmenText, 0, -1, "menace");
+            Narrate("menace");
         }
 
         /// « Le Pain rompu » : très rare. Le possédé retrouve un sabotage déjà utilisé. Toute la table sait que c'est arrivé.

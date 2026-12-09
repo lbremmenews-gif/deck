@@ -270,6 +270,24 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Un_sabotage_annonce_a_toute_la_table_que_quelque_chose_d_horrible_va_se_passer()
+        {
+            // Demande de Loïc du 9 décembre : la table lit la phrase, sans savoir qui ni quoi.
+            ArcanaGame g = NewGame(52);
+            int poss = g.Run.Possessed;
+            g.Drain();
+            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupBall)));
+            List<FlowEvent> ev = g.Drain();
+            FlowEvent omen = Assert.Single(ev.Where(e => e.kind == "menace"));
+            Assert.Equal(0, omen.vis);                    // public
+            Assert.Equal(-1, omen.forPlayer);
+            Assert.Equal(-1, omen.actor);                 // ni qui
+            Assert.Equal(ArcanaGame.OmenText, omen.text); // ni quoi
+            Assert.DoesNotContain("boule", omen.text);
+            Assert.Contains(ev, e => e.kind == "sabotage" && e.vis == 1 && e.forPlayer == poss);   // le détail reste chez le possédé
+        }
+
+        [Fact]
         public void Quatre_etages_un_sous_boss_devant_chaque_Porte_et_le_dernier_plus_grand()
         {
             int reachedTop = 0;
