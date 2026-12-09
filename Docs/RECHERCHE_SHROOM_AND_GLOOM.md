@@ -51,7 +51,7 @@ La critique la plus fréquente : ce trop-plein de cartes créées et modifiées 
 
 **Pour Melchisedec : un style du Serpent, « Gober ».** Le serpent avale sa proie entière : l'animal s'y prête parfaitement.
 - **Carte qui prépare** : *Salive* (1) : « 6 dégâts. L'ange est Gobé : s'il meurt ce tour, une Proie arrive dans ta main. »
-- **Le jeton** : *Proie* (0) : « Avale-la : ton familier gagne 2 Morsure, et tu gagnes 1 énergie. Mue. » Elle ne soigne pas.
+- **Le jeton** : *Proie* (0, devenue *Bouchée* dans le jeu, car « Proie » désigne déjà un état d'ange) : « Avale-la : ton familier gagne 2 Morsure, et tu gagnes 1 énergie. Mue. » Elle ne soigne pas.
 - **Les cartes qui en profitent** :
   - *Digestion* (pouvoir) : « Chaque fois que tu avales une Proie : 5 dégâts à TOUS les anges. »
   - *Crochet* (0) : « Si tu as avalé une Proie ce tour : 9 dégâts. »
@@ -122,6 +122,20 @@ La critique la plus fréquente : ce trop-plein de cartes créées et modifiées 
 4. Le reste au fil de l'eau : le couteau planté et la Peau de Crapaud sont des cartes isolées et faciles à ajouter. Les cartes « OU » dépendent de la grande carte.
 
 Je n'ai rien mesuré pour ce document : ce sont des propositions. Si le fil du combat en code une, je peux la mesurer à la sonde comme les cartes pont.
+
+## 4 bis. Ce que le fil du combat a codé, et ce que la sonde en dit (9 décembre après-midi)
+
+Le fil du combat a codé le style « La Gueule » du Serpent, le Rodage (une Commune par classe), Couteau Planté et Peau de Crapaud. Pour juger chaque idée, je l'ai retirée des paquets et j'ai comparé, sur deux séries de 10 000 parties chacune. Une partie de robots ne sort pas deux fois pareil : d'une série à l'autre, la moyenne de la table bouge d'environ 1 point, et un style seul jusqu'à 3 points.
+
+**La Gueule.** Ma version (l'ange Gobé laisse une Proie s'il meurt dans le tour) ne gagnait que 29 % : les anges ne tombaient presque jamais au bon moment, et le style ne rapportait rien contre un gardien seul. Le fil du combat l'a refaite : Gober avale un ange à un tiers de sa vie ou moins, un gardien donne une Bouchée par tour, et chaque Bouchée fait grossir le Ventre pour toute la partie. Le style est maintenant à **49 %** pour une moyenne de 51 à 52 %, ce qui est correct. Avaler à 40 % de vie au lieu de 33 % le monte à 50,4 %. Un Ventre plafonné à 20 ou 2 PV de plus par point de Ventre ne change presque rien (+0,5 et +1,1).
+
+**Le Rodage coûte un peu à la table.** Sans les quatre cartes rodées, la table gagne 1 à 1,5 point de plus. La raison : sur toute une partie, la carte rodée du Crapaud n'est jouée que 3 ou 4 fois par deck qui la contient, celle du Rat 5 fois, celle du Serpent 7 fois. Elle reste donc une Commune banale qui prend la place d'une meilleure carte. Le Hibou, lui, joue la sienne 10 fois. Avec un Rodage à **4 utilisations**, la table regagne un tiers de la perte. Je conseille 4 utilisations, ou des cartes de base un peu plus fortes.
+
+**Couteau Planté** : neutre (+0,8 puis -0,1 point quand on le retire).
+
+**Peau de Crapaud** : légèrement nuisible (+1,4 puis +1,2 quand on la retire). Injouable et gardée en main, elle prend une place dans la main du Crapaud pendant tout le combat. Lui faire piocher une carte de plus tant qu'elle est en main ne suffit pas (+0,4 puis -0,1). Le style de l'Oursin est déjà le plus fort du jeu (65 à 68 %) : ce n'est pas urgent.
+
+**Le vrai trou est ailleurs : la Peau Morte (mue) est à 36-37 %**, loin derrière tous les autres styles. En bas, on trouve aussi la Saisie (gage, 44 %) et la Forge (45-48 %). En haut, l'Oursin (riposte, 65-68 %), le Berger (61-63 %) et le Confessionnal (61-62 %). Il y a 30 points d'écart entre le meilleur et le pire style.
 
 ## 5. Sources
 
