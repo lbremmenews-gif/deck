@@ -1445,14 +1445,15 @@ namespace Deck.UI
             if (kb == null) return;
             if (kb.f1Key.wasPressedThisFrame) { _debugBarOn = !_debugBarOn; _seatSignature = "?"; DrawSeatBar(); }
             if (!kb.escapeKey.wasPressedThisFrame || InputBlocked) return;
+            DebugEscapeSeen++;
             if (_colOpen) { CloseCollection(); return; }
             if (_popupOpen) { ClosePopup(); return; }
             // un souvenir interdit à l'écran : Échap vaut COMPRIS
             if (_memoryLayer != null && _memoryLayer.childCount > 0) { if (_v != null) _memoryPending.Remove(_v.playerId); UiKit.Clear(_memoryLayer); return; }
-            if (CancelFiole()) return;
-            if (EscapeScreen()) return;
+            if (CancelFiole()) { DebugEscapeBranch = "fiole"; return; }
+            if (EscapeScreen()) { DebugEscapeBranch = "écran"; return; }
             if (_aimCard != null || _aimPower >= 0) { CancelAim(); return; }
-            ShowMenuPopup();
+            DebugEscapeBranch = "menu"; ShowMenuPopup();
         }
 
         private void HandleInput()
@@ -2466,7 +2467,7 @@ namespace Deck.UI
                 {
                     SoundSettings.ReaderFrequency = f;
                     ReaderFrequencyChanged?.Invoke(f);
-                    ShowMenuPopup();
+                    DebugEscapeBranch = "menu"; ShowMenuPopup();
                 });
                 Center(b, 230f - (2 - f) * 140f - 0f, -12f);
             }
