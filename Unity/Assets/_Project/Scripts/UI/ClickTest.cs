@@ -1098,10 +1098,11 @@ namespace Deck.UI
             yield return Shot("../grande-carte/unity_direction.png");
             // la Nuit : on force son heure le temps d'une capture (papier assombri, compte en rouge), puis on la remet
             {
+                Screen.SimulatedPointer = new Vector2(1500f, 760f); // la souris hors du plateau : pas de bulle de case sur la capture (la vraie souris peut être sur la fenêtre)
                 Screen.DebugSetGridNight(0);
                 yield return new WaitForSecondsRealtime(0.5f);
                 Check(Screen.DebugGridNight, "la Nuit tombée assombrit la carte");
-                yield return Shot("../grande-carte/unity_nuit.png");
+                yield return Shot("../grande-carte/unity_nuit.png"); Screen.SimulatedPointer = null;
                 Screen.DebugSetGridNight(-1);
                 yield return new WaitForSecondsRealtime(0.4f);
                 Check(!Screen.DebugGridNight, "hors de la Nuit, la carte retrouve son papier clair");
@@ -1719,7 +1720,7 @@ namespace Deck.UI
                             yield return new WaitForSecondsRealtime(2.6f);
                             pvCols = Screen.DebugPvShown && Screen.DebugReportCols > 5;
                             Check(pvCols, "le procès-verbal montre « a fait attendre » / « a couvert » (" + Screen.DebugReportCols + " colonnes)");
-                            Screen.DebugMap(false); Screen.DebugClosePopup(); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.6f); // la carte du chapitre restait ouverte par-dessus (elle se referme en fondu)
+                            Screen.DebugMap(false); Screen.DebugClosePopup(); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(2.4f); // la carte du chapitre (« la Main s'abat », 2,2 s, relancée par la ligne qui arrive au redessin) se referme en fondu
                             yield return Shot("../indices/unity_proces_verbal_colonnes.png");
                         }
                     }

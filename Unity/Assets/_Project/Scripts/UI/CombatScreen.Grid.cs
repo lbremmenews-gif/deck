@@ -222,7 +222,7 @@ namespace Deck.UI
             DebugGridNight = nightOn;
             if (nightOn)
             {
-                Image nv = GridBox(_phase, new Color(0.10f, 0.11f, 0.22f, 0.18f), "Nuit");
+                Image nv = GridBox(_phase, new Color(0.10f, 0.11f, 0.22f, 0.34f), "Nuit"); // à 0,18 (espace linéaire) le papier ne passait que de 215 à ~200 : on ne voyait pas la Nuit
                 PlaceTL(nv.rectTransform, -200f, 66f, StageW + 400f, StageH + 400f);
                 nv.raycastTarget = false;
             }

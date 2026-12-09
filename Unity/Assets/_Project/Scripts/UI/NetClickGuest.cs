@@ -430,7 +430,7 @@ namespace Deck.UI
                     _retry = false;
                     if (Took()) { Count(_clicked, label); yield break; }
                 }
-                Log("clic sans effet : " + label + " (" + what + " a=" + fi.a + " b=" + fi.b + ")" + (label == "carte jouée" ? " ; main de " + Screen.DebugHandCount + " cartes, rang " + _lastSlot + ", survol " + Screen.DebugHoverSlot : "") + " ; le robot le fait");
+                Log("clic sans effet : " + label + " (" + what + " a=" + fi.a + " b=" + fi.b + ")" + (label == "carte jouée" ? " ; main de " + Screen.DebugHandCount + " cartes, rang " + _lastSlot + ", survol " + Screen.DebugHoverSlot + " ; " + Screen.DebugCardState(fi.a) : "") + " ; le robot le fait");
                 Screen.DebugCancelAim();
                 what += " (clic sans effet)";
             }

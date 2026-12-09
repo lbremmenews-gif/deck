@@ -344,6 +344,14 @@ namespace Deck.UI
         public bool DebugAimingCard => _aimCard != null;
         public bool DebugPencil => _pencil != null && _pencil.gameObject.activeSelf;
         public int DebugHandCount => _handOrder.Count;
+        /// <summary>Pour l'invité au clic : pourquoi une carte n'a pas été jouée (jouable, coût, énergie, choix d'une 2e carte, visée, état).</summary>
+        public string DebugCardState(int flowIndex)
+        {
+            CardW c = _handOrder.FirstOrDefault(x => x.data != null && x.data.instanceId == flowIndex);
+            if (c == null) return "absente de la main";
+            var fc = FlowCard(flowIndex);
+            return "jouable " + c.data.playable + ", coût " + c.data.cost + ", énergie " + (_v != null ? _v.energy : -1) + ", choix 2e carte " + (fc != null && fc.pick == 1) + ", invite de choix " + (_pickCard != null) + ", visée " + (_aimCard != null) + ", état " + c.state + ", en attente " + _pendingPlay.Contains(flowIndex) + ", saisie bloquée " + InputBlocked;
+        }
         /// <summary>Où la carte i est affichée en ce moment (elle peut encore voler vers sa place).</summary>
         public Vector2 DebugHandPosNow(int i) => i >= 0 && i < _handOrder.Count ? _handOrder[i].pos : new Vector2(-999, -999);
         /// <summary>Pour l'invité au clic : les boutons du souvenir (reward:i) et des votes d'événement (event:i), en scène.</summary>

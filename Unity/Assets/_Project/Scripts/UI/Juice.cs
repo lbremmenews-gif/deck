@@ -89,10 +89,21 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>
+        /// Vrai pendant que l'écran donne à Feel des lignes qu'il ne montre pas (la carte, la Victoire, un vote…) : pas de secousse, d'éclair,
+        /// d'arrêt sur image ni de mot. Sinon, un combat dont les lignes arrivent avec l'écran suivant (robots rapides, réseau en retard)
+        /// secouait la carte et la blanchissait d'un éclair crème : c'étaient les captures « délavées ».
+        /// </summary>
+        public static bool Calm;
+
+        /// <summary>Vrai quand l'écran ne montre pas le combat (la carte, un vote, la scène du pas) : un coup programmé pour plus tard n'y secoue rien.</summary>
+        public static bool OffScreen;
+        private static bool Quiet => Calm || OffScreen;
+
         /// <summary>Fige l'écran un court instant (0,03 à 0,18 s) : c'est ce qui donne du poids à un coup.</summary>
         public static void HitStop(float seconds)
         {
-            if (!Application.isPlaying || seconds <= 0f) return;
+            if (!Application.isPlaying || seconds <= 0f || Quiet) return;
             float r = Real;
             float unused = Now; // solde un arrêt déjà terminé
             if (_freezeTo > 0f) _freezeTo = Mathf.Min(Mathf.Max(_freezeTo, r + seconds), _freezeFrom + 0.3f);
@@ -106,6 +117,7 @@ namespace Deck.UI
         /// <summary>Secoue l'écran. strength en pixels de scène (4 = léger, 12 = gros coup, 24 = Assaut général).</summary>
         public static void Shake(float strength, float seconds = 0.3f)
         {
+            if (Quiet) return;
             float left = _shakeAmp * Mathf.Clamp01(1f - (Real - _shakeAt) / _shakeLife);
             if (strength < left) return;
             _shakeAmp = strength; _shakeLife = Mathf.Max(0.05f, seconds); _shakeAt = Real;
@@ -117,7 +129,7 @@ namespace Deck.UI
             get
             {
                 float t = Real - _shakeAt;
-                if (t < 0f || t >= _shakeLife || _shakeAmp <= 0f) return Vector2.zero;
+                if (OffScreen || t < 0f || t >= _shakeLife || _shakeAmp <= 0f) return Vector2.zero;
                 float k = 1f - t / _shakeLife;
                 float a = _shakeAmp * k * k;
                 int step = Mathf.FloorToInt(t * 24f);
@@ -191,7 +203,7 @@ namespace Deck.UI
         /// <summary>Un éclair de couleur sur tout l'écran (crème pour un gros coup, rouge pour un héros qui tombe).</summary>
         public static void Flash(Color color, float alpha = 0.35f, float seconds = 0.22f)
         {
-            if (!Ready) return;
+            if (!Ready || Quiet) return;
             if (_flash == null)
             {
                 RectTransform rt = Rect("Éclair", _layer, StageW * 0.5f, StageH * 0.5f, StageW + 800f, StageH + 800f);
@@ -305,7 +317,7 @@ namespace Deck.UI
         /// <summary>Un mot plus petit, posé sur une unité (GROS COUP, COUP DE GRÂCE), qui monte un peu et s'efface.</summary>
         public static void Word(string word, Vector2 at, Color color, float size = 46f)
         {
-            if (!Ready || string.IsNullOrEmpty(word)) return;
+            if (!Ready || Quiet || string.IsNullOrEmpty(word)) return;
             RectTransform rt = Rect("Mot " + word, _layer, at.x, at.y, 700f, size * 1.5f);
             TextMeshProUGUI t = Label(rt, word, size, color, true);
             t.characterSpacing = 4f;
@@ -458,7 +470,7 @@ namespace Deck.UI
             {
                 float t = r - _flashAt;
                 Color c = _flash.color;
-                c.a = t >= 0f && t < _flashLife ? _flashAlpha * (1f - Step(t) / _flashLife) : 0f;
+                c.a = !OffScreen && t >= 0f && t < _flashLife ? _flashAlpha * (1f - Step(t) / _flashLife) : 0f;
                 _flash.color = c;
             }
         }

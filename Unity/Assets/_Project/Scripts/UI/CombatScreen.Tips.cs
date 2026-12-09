@@ -98,6 +98,8 @@ namespace Deck.UI
                 {
                     TipZone z = _tipZones[i];
                     if (!z.rt.gameObject.activeInHierarchy) continue;
+                    // une fenêtre ouverte (onglet sombre, carnet, carte…) cache les bulles de ce qui est dessous : celle d'une case restait par-dessus
+                    if (_popupOpen && _popup != null && !z.rt.IsChildOf(_popup)) continue;
                     Rect r = StageRectOf(z.rt);
                     if (!r.Contains(m)) continue;
                     key = z; area = r; get = z.get; card = z.card;

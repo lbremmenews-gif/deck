@@ -465,8 +465,16 @@ namespace Deck.UI
                 if (say != null) Feel.OnLine(say, TryUnitRect, 0f);
                 return;
             }
-            foreach (EventLine l in lines) Feel.OnLine(l, TryUnitRect, 0f);
+            // Hors du combat, l'écran ne montre pas les coups : les sons passent, pas les secousses ni les éclairs (voir Juice.Calm).
+            bool calm = _v == null || _v.phase != "Combat" || _v.over;
+            Juice.Calm = calm;
+            try { foreach (EventLine l in lines) Feel.OnLine(l, TryUnitRect, 0f); }
+            finally { Juice.Calm = false; }
+            if (calm) DebugFeelCalmLines += lines.Count;
         }
+
+        /// <summary>Pour le test : lignes données à Feel hors combat, sans secousse ni éclair.</summary>
+        public int DebugFeelCalmLines;
 
         private void UpdateBanner()
         {
@@ -1958,6 +1966,12 @@ namespace Deck.UI
             FitStage();
             if (_colOnly) { if (Application.isPlaying) EscapeKey(); TickCollection(Now); TickTips(Now); return; }
             TickCollection(Now);
+            // Un coup du combat programmé pour plus tard (Juice.After) qui tombe quand l'écran montre la carte, un vote, ou la scène du pas :
+            // ni secousse ni éclair (ils blanchissaient tout l'écran une fraction de seconde).
+            {
+                bool shown = _v != null && (_v.phase == "Combat" || _v.over || (_v.hasFlow && _v.flow != null && _v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Reward));
+                Juice.OffScreen = !shown || _stepLayer != null;
+            }
             if (!Application.isPlaying) Juice.Tick();
             float now = Now;
             float dt = Application.isPlaying ? Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 1f;

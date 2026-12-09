@@ -318,6 +318,7 @@ namespace Deck.Rules.Flow
         public bool alive;
         public bool ended;
         public bool taunt;
+        public bool sealedOff;     // porte fermée ou écluse : ce tour, ses alliés ne peuvent rien jouer sur lui (public)
         public int energy;         // énergie qu'il lui reste ce tour (visible de tous, comme le nombre de cartes en main)
         public int played;         // cartes qu'il a déjà jouées ce tour (visible de tous)
         public int forge;          // Crapaud : bonus de L'Épée (public)
