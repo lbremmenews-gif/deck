@@ -212,6 +212,32 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Le_Chef_qui_ne_touche_pas_la_boule_a_temps_passe_la_main_a_un_autre_tire_au_sort()
+        {
+            ArcanaGame g = NewGame(41);
+            Assert.Null(g.BallWaitKey);                     // l'élection : pas de boule
+            Assert.False(g.BallTimeout());
+            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.Elect, s == 2 ? 1 : 2)));
+            Assert.Equal(2, g.Grid.Chief);
+            string k1 = g.BallWaitKey;
+            Assert.NotNull(k1);
+            g.Drain();
+            Assert.True(g.BallTimeout());                   // 15 s sans clic : l'hôte appelle BallTimeout
+            int next = g.Grid.Chief;
+            Assert.NotEqual(2, next);
+            Assert.Equal(FlowPhase.Lantern, g.Phase);
+            Assert.Equal(next, g.ViewFor(0).chief);
+            Assert.True(g.ViewFor(next).grid.ballReady); Assert.False(g.ViewFor(2).grid.ballReady);
+            Assert.True(g.ViewFor(2).grid.ballWaiting);    // tout le monde voit que la boule attend (le décompte)
+            Assert.NotNull(g.BallWaitKey); Assert.NotEqual(k1, g.BallWaitKey);   // le décompte repart pour le nouveau Chef
+            Assert.Contains(g.Drain(), e => e.vis == 0 && e.text.Contains("n'a pas touché la boule à temps"));
+            Assert.False(g.Apply(FlowIntent.Of(2, IntentKind.MapAck)));
+            Assert.True(g.Apply(FlowIntent.Of(next, IntentKind.MapAck)));
+            Assert.Null(g.BallWaitKey);                     // boule lue : plus de décompte
+            Assert.False(g.BallTimeout());
+        }
+
+        [Fact]
         public void L_election_se_joue_a_la_main_et_le_Chef_annonce_ce_qu_il_veut()
         {
             ArcanaGame g = NewGame(41);

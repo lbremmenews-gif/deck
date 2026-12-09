@@ -88,6 +88,7 @@ namespace Deck.Rules.Flow
         public bool seesAround;   // ce siège voit les quatre cases voisines (le Chef, et le possédé qui voit tout) ; les autres : cases traversées et Carole Hotel
         public bool ballReady;    // phase Lantern, Chef seulement : la boule de voyance attend son clic (MapAck) ; ensuite lantern donne la distance
         public int lantern = -1;  // phase Lantern, Chef seulement : la distance que montre la Lanterne
+        public bool ballWaiting;  // phase Lantern, pour tous : le Chef n'a pas encore touché la boule (l'écran montre le décompte de BallSeconds)
         public string placeId = "";                        // phase Place : sacre, longue_vue, bras
         public string title = "", text = "";               // phases Place et MapInfo
         public List<string> options = new List<string>();  // phase Place : les choix
@@ -310,6 +311,30 @@ namespace Deck.Rules.Flow
             _gRead = Grid.LanternRead(Grid.Chief, Run.Possessed);
             _gBallSeen = false; _gBallKey = BallKey;
             Say("lanterne", NameOf(Grid.Chief) + " se penche sur la boule de voyance.", 0, -1, "lanterne");
+        }
+
+        /// Demande de Loïc (9 décembre au soir, après la bêta) : « mets un décompte : si le chef ne clique pas sur la boule de la voyante au
+        /// bout de 15 s, ça donne le rôle de chef à un autre joueur aléatoire ». Les règles ne comptent pas le temps : c'est l'hôte (la table
+        /// en ligne, la partie solo) qui appelle BallTimeout quand BallWaitKey n'a pas changé depuis BallSeconds secondes.
+        public const int BallSeconds = 15;
+
+        /// Non nul tant que la boule attend le clic du Chef ; change à chaque nouvelle attente (autre case, autre Chef).
+        public string BallWaitKey => GridOn && Grid != null && Phase == FlowPhase.Lantern && !_gBallSeen && Grid.Chief >= 0
+            ? Grid.Floor + ":" + Grid.TotalSteps + ":" + Grid.Moved + ":" + Grid.Chief + ":" + _gBallPasses : null;
+        private int _gBallPasses;
+
+        /// Le Chef n'a pas touché la boule à temps : un autre joueur, tiré au sort, devient Chef et la boule l'attend à son tour.
+        public bool BallTimeout()
+        {
+            if (BallWaitKey == null || N < 2) return false;
+            int old = Grid.Chief;
+            var others = Enumerable.Range(0, N).Where(i => i != old).ToList();
+            int next = others[Rng.Next(others.Count)];
+            Grid.Appoint(next); Chief = next;
+            _gBallPasses++;
+            Say("election", NameOf(old) + " n'a pas touché la boule à temps. Le sort désigne " + NameOf(next) + " : nouveau Chef.", 0, -1, "chef_elu");
+            StartLantern();
+            return true;
         }
 
         /// Le Chef touche la boule (MapAck) : elle lui montre la distance, à lui seul. Puis il annonce ce qu'il veut (Announce).
@@ -891,6 +916,7 @@ namespace Deck.Rules.Flow
             if (Phase == FlowPhase.GrandMap || Phase == FlowPhase.Place) g.votes.AddRange(_gVotes);
             if (Phase == FlowPhase.Election) g.outgoing = m.Chief;
             if (Phase == FlowPhase.Lantern && seat == m.Chief) { g.ballReady = !_gBallSeen; if (_gBallSeen) g.lantern = _gRead; }
+            g.ballWaiting = Phase == FlowPhase.Lantern && !_gBallSeen;
             if (Phase == FlowPhase.Place) { g.placeId = _gPlace; g.title = _gTitle; g.text = _gText; g.options.AddRange(_gOptions); }
             if (Phase == FlowPhase.MapInfo) { g.title = _gTitle; g.lines.AddRange(_gLines); g.acked = seat < _gAck.Length && _gAck[seat]; }
             if (poss)

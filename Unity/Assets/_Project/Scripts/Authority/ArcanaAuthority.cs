@@ -187,11 +187,31 @@ namespace Deck.Authority
             return Split(ok, ok ? null : "Robot : action refusée.", seat);
         }
 
+        /// <summary>Le décompte de la boule de voyance (demande de Loïc, 9 décembre au soir) : faux pour un test au clic qui prend son temps.</summary>
+        public static bool BallTimer = true;
+        /// <summary>Non nul tant que la boule attend le clic du Chef (voir ArcanaGame.BallWaitKey).</summary>
+        public string BallWaitKey => _game.BallWaitKey;
+        /// <summary>Le Chef n'a pas touché la boule à temps : un autre joueur tiré au sort devient Chef. Null s'il n'y avait rien à faire.</summary>
+        public AuthorityUpdate BallTimeout() => _game.BallTimeout() ? Split(true, null, -1) : null;
+
         /// <summary>Melchisédech joue seul son annonce (son joueur est absent ou trop lent).</summary>
         public AuthorityUpdate AutoBoss()
         {
             _game.AutoBoss();
             return Split(true, null, -1);
+        }
+
+        /// <summary>Tenue par l'hôte (table en ligne, partie solo) : vrai quand la même attente de la boule dure depuis BallSeconds secondes.</summary>
+        public sealed class BallClock
+        {
+            private string _key;
+            private float _since;
+            public bool Due(string key, float now)
+            {
+                if (key == null || !BallTimer) { _key = null; return false; }
+                if (key != _key) { _key = key; _since = now; return false; }
+                return now - _since >= ArcanaGame.BallSeconds;
+            }
         }
 
         private static int[] ParsePoints(string s)

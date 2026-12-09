@@ -52,8 +52,16 @@ namespace Deck.UI
             _botWaitFrom = Time.unscaledTime;
         }
 
+        private readonly ArcanaAuthority.BallClock _ballClock = new ArcanaAuthority.BallClock();
+
         private void Update()
         {
+            // la boule de voyance : 15 s sans clic du Chef, un autre joueur tiré au sort devient Chef (demande de Loïc, 9 décembre au soir)
+            if (_authority != null && _ui != null && !Over && _ballClock.Due(_authority.BallWaitKey, Time.unscaledTime))
+            {
+                AuthorityUpdate bu = _authority.BallTimeout();
+                if (bu != null) { Absorb(bu); RunBots(); Refresh(); }
+            }
             if (_botAt < 0f || _authority == null || _ui == null) return;
             if (!botsForOtherSeats || Over) { _botAt = -1f; return; }
             float now = Time.unscaledTime;

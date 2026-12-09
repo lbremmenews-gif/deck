@@ -274,13 +274,14 @@ namespace Deck.UI
             return i < 0 ? 960f : RowXOf(i, f.seats.Count);
         }
 
-        private void WaitLine(Transform parent, string text, float y, float x = 960f, float w = 1100f)
+        private TextMeshProUGUI WaitLine(Transform parent, string text, float y, float x = 960f, float w = 1100f)
         {
             TextMeshProUGUI t = Txt(parent, text, 24, CountGrey, false, TextAlignmentOptions.Center);
             t.fontStyle = FontStyles.Italic;
             t.textWrappingMode = TextWrappingModes.Normal;
             t.enableAutoSizing = true; t.fontSizeMin = 17; t.fontSizeMax = 24; // une ligne longue se resserre au lieu de passer à la ligne
             Place(t.rectTransform, x, y, w, 60);
+            return t;
         }
 
         private static string Plural(int n, string word) => n + " " + word + (n > 1 ? "s" : "");
