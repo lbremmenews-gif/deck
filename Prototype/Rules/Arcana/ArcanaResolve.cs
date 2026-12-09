@@ -171,7 +171,11 @@ namespace Deck.Rules.Arcana
                 text: f.Name + " frappe " + t.Name + " : " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
             int thorns = t.Thorns + t.TempThorns;
             if (thorns > 0) LoseHp(f, thorns, "verrues", f.Name + " se pique : " + thorns + ".");
+            int gash = t.Power(PassiveKind.HitGash);
+            if (gash > 0 && f.Alive) AddMark(t, f, Suit.Epee, gash);
             TraitOnHeroHurt(f, t, dealt);
+            int grudge = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForge) : 0;
+            if (grudge > 0) DoForge(t, grudge);
             int ranc = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForce) : 0;
             if (ranc > 0) { t.Force += ranc; Emit(AEvent.Buffed, actor: t.Id, target: t.Id, amount: ranc, vfx: "force", text: t.Name + " gagne " + ranc + " Force (Rancune)."); }
             if (!t.Alive) Down(t);
@@ -262,7 +266,7 @@ namespace Deck.Rules.Arcana
                     Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
                     DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count,
                     Shadow = h.Shadow, ShadowPlays = h.ShadowPlays, Relics = h.Relics.Select(r => r.Id).ToList(), Fioles = h.Fioles.Select(f => f.Id).ToList(), GuardedBy = h.GuardedBy,
-                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, StartHp = h.StartHp, Statuses = StatusesOf(h), MasteryStyle = h.MasteryStyle, MasteryName = h.MasteryStyle != null ? Catalog.Styles[h.MasteryStyle].Name : null, StyleCards = h.StyleCards, Mastery = h.Mastery, MasteryReady = h.Mastery >= 2 && !h.MasteryUsed, ShownCover = h.ShownCover, Shown = IsShown(h), Jailed = h.Jailed, JailBreak = h.JailBreak, RobotLimb = h.RobotLimb, KeptArmor = h.KeptArmor, KeptArmorBy = h.KeptArmorBy,
+                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, SelfBled = h.SelfBled, StartHp = h.StartHp, Statuses = StatusesOf(h), MasteryStyle = h.MasteryStyle, MasteryName = h.MasteryStyle != null ? Catalog.Styles[h.MasteryStyle].Name : null, StyleCards = h.StyleCards, Mastery = h.Mastery, MasteryReady = h.Mastery >= 2 && !h.MasteryUsed, ShownCover = h.ShownCover, Shown = IsShown(h), Jailed = h.Jailed, JailBreak = h.JailBreak, RobotLimb = h.RobotLimb, KeptArmor = h.KeptArmor, KeptArmorBy = h.KeptArmorBy,
                     Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
                 };
                 hv.Open = h.Open;
@@ -377,6 +381,8 @@ namespace Deck.Rules.Arcana
         public int KeptArmor; public string KeptArmorBy;
         /// Ses PV en entrant dans ce combat : un soin de carte ne le remonte pas plus haut. À marquer d'un cran sur la barre de vie.
         public int StartHp;
+        /// PV que ses propres cartes lui ont coûtés pendant ce combat : la moitié lui revient si le combat est gagné.
+        public int SelfBled;
         /// La Maîtrise (publique) : le style du héros (archétype et nom), ses cartes de ce style, son palier (0 à 2),
         /// et si la remise du tour (palier 2) est encore à prendre.
         public string MasteryStyle; public string MasteryName; public int StyleCards; public int Mastery; public bool MasteryReady;

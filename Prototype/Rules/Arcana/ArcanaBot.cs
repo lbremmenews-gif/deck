@@ -242,7 +242,9 @@ namespace Deck.Rules.Arcana
                             IEnumerable<FoeUnit> foes = fx.Sel == Sel.AllEnemies ? k.AliveFoes : fx.Sel == Sel.RandomEnemy ? k.AliveFoes.Take(1) : (tf != null ? new[] { tf } : new FoeUnit[0]);
                             foreach (FoeUnit f in foes)
                             {
-                                int amt = n + (fx.Scale == Scale.MarkOnTarget ? f.Marks[(int)fx.Suit] * fx.Per / Math.Max(1, fx.Div) : 0);
+                                int amt = n + (fx.Scale == Scale.MarkOnTarget ? f.Marks[(int)fx.Suit] * fx.Per / Math.Max(1, fx.Div)
+                                    : fx.Scale == Scale.AttacksPlayed ? h.AttacksPlayed * fx.Per
+                                    : fx.Scale == Scale.Armor ? (h.Armor + d.Effects.Where(e => e.Op == Op.Armor && e.Sel == Sel.Self).Sum(e => k.Value(c, e))) * Math.Max(1, fx.Per) / Math.Max(1, fx.Div) : 0);
                                 s += MarkValue(k, h, f, fx.Suit, amt * hits, st);
                             }
                             break;
@@ -306,7 +308,7 @@ namespace Deck.Rules.Arcana
                     case Op.Summon: s += SummonValue(k, h, fx.CardId); break;
                     case Op.Bite:
                         if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : -6;
-                        else s += Math.Max(1, fx.Amount) * (h.Familiar.Bite + h.Familiar.Def.Burn * 1.5) * (h.Familiar.Def.All ? k.AliveFoes.Count() : 1);
+                        else s += (fx.X ? x : Math.Max(1, fx.Amount)) * (h.Familiar.Bite + h.Familiar.Def.Burn * 1.5) * (h.Familiar.Def.All ? k.AliveFoes.Count() : 1);
                         break;
                     case Op.Feed:
                         if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : -6;

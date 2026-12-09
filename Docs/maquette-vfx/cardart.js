@@ -735,6 +735,97 @@
     orb(ctx, r, 132, 90, 0.8); orb(ctx, r, 164, 64, 0.9); dashed(ctx, r, [[118, 104], [146, 78], [176, 66]], INK, 2);
     K.line(ctx, r, [[252, 52], [250, 74]], 5, RED, 0.1); dot(ctx, r, 249, 86, 3.4, RED); };
 
+  // ---------- Les cartes pont du 9 décembre (fil combat, ArcanaBridges.cs) : deux styles d'une même classe sur une carte ----------
+  const coin = (ctx, r, x, y, k) => { K.blob(ctx, r, x, y, 7.5 * k, 7.5 * k, YELLOW, 2.5); K.line(ctx, r, [[x - 2 * k, y - 3.5 * k], [x - 2 * k, y + 3.5 * k]], 1.8, INK, 0.1); };
+  const whiteFlame = (ctx, r, x, y, k) => K.shape(ctx, r, [[x - 9 * k, y], [x - 11 * k, y - 12 * k], [x - 4 * k, y - 8 * k], [x, y - 26 * k], [x + 6 * k, y - 10 * k], [x + 11 * k, y - 14 * k], [x + 9 * k, y]], CREAM, 3);
+  // Carapace Tranchante : le crapaud roulé en boule fonce ; les arêtes de sa carapace laissent deux entailles sur l'ange.
+  S.carapace_tranchante = (ctx, r) => { paper(ctx, r); angel(ctx, r, 250, 102, 0.85, { tilt: 0.22, halo: 0.45 });
+    at(ctx, 130, G, 0.22, 0.95, () => { [[-50, -46, -2.5], [-34, -72, -2.0], [34, -72, -1.1], [50, -46, -0.6]].forEach(q => at(ctx, q[0], q[1], q[2], 1, () => tri(ctx, r, [0, -9], [24, 0], [0, 9], CREAM, 3))); });
+    toad(ctx, r, 130, G, 0.95, { back: true, squash: 0.45, lean: 0.22 }); speed(ctx, r, 56, 112, 26, 4);
+    slash(ctx, r, 226, 92, 34, -0.7); slash(ctx, r, 234, 112, 34, -0.7); };
+  // Verrues Tranchantes : le crapaud tend le dos, ses verrues sont de petites lames ; la main de l'ange en revient griffée.
+  S.verrues_tranchantes = (ctx, r) => { paper(ctx, r); toad(ctx, r, 118, G, 1.0, { back: true });
+    [[86, 112, -2.1], [112, 100, -1.6], [142, 104, -1.1], [96, 136, -2.4], [128, 128, -1.5], [156, 132, -0.8]].forEach(q => at(ctx, q[0], q[1], q[2], 1, () => tri(ctx, r, [0, -5], [15, 0], [0, 5], CREAM, 2.5)));
+    handPic(ctx, r, 250, 100, Math.PI + 0.12, 1); [[214, 84], [222, 100], [214, 116]].forEach(q => slash(ctx, r, q[0], q[1], 22, 0.2)); };
+  // Rancune Forgée : une bosse sur le crâne, le crapaud tape sur l'enclume.
+  S.rancune_forgee = (ctx, r) => { paper(ctx, r); toad(ctx, r, 104, G, 0.9, { mad: true, armR: -0.25, hold: hammer, crown: 0.35 });
+    K.blob(ctx, r, 78, 64, 11, 10, RED, 3); spark(ctx, r, 58, 50, 0.6, YELLOW); spark(ctx, r, 96, 42, 0.5, YELLOW);
+    anvil(ctx, r, 196, G, 1.15); bang(ctx, r, 192, 134, 0.5, YELLOW); [[226, 112, 0.7], [246, 128, 0.6], [236, 90, 0.6]].forEach(q => spark(ctx, r, q[0], q[1], q[2], RED)); };
+  // Menue Monnaie : le rat jette des piécettes une à une ; elles restent collées au front de l'ange.
+  S.menue_monnaie = (ctx, r) => { paper(ctx, r); angel(ctx, r, 246, 110, 0.95, { tilt: 0.08, shut: true });
+    rat(ctx, r, 100, G, 0.92, { lean: 0.12, armR: -0.7, armL: 1.0, head: -0.1 });
+    dashed(ctx, r, [[146, 96], [176, 74], [206, 78]], INK, 2); coin(ctx, r, 160, 84, 1); coin(ctx, r, 196, 74, 1);
+    coin(ctx, r, 232, 84, 1.1); coin(ctx, r, 256, 80, 1.1); coin(ctx, r, 244, 68, 1.1); };
+  // Ardoise : le rat tient une ardoise couverte de bâtons à la craie et en ajoute un.
+  S.ardoise = (ctx, r) => { paper(ctx, r); angel(ctx, r, 256, 122, 0.6, { tilt: 0.2, shut: true, halo: 0.4 });
+    rat(ctx, r, 96, G, 0.92, { lean: 0.06, armR: -0.2, hold: stick, armL: 0.9, head: 0.05 });
+    at(ctx, 186, 112, -0.06, 1, () => { K.shape(ctx, r, [[-40, -34], [40, -34], [40, 34], [-40, 34]], YELLOW, 3.5); K.shape(ctx, r, [[-33, -27], [33, -27], [33, 27], [-33, 27]], NIGHT, 2.5);
+      [-24, -16, -8, 0].forEach(x => K.line(ctx, r, [[x, -18], [x, -2]], 2.6, CREAM, 0.1)); K.line(ctx, r, [[-28, -4], [4, -16]], 2.6, CREAM, 0.1);
+      [-24, -16, -8].forEach(x => K.line(ctx, r, [[x, 6], [x, 22]], 2.6, CREAM, 0.1)); }); };
+  // Tour de Main : une carte passe d'une patte à l'autre et arrive en deux exemplaires.
+  S.tour_de_main = (ctx, r) => { paper(ctx, r);
+    rat(ctx, r, 160, G, 0.95, { armL: 3.75, armR: -0.6, head: -0.05, holdL: (c2, r2) => card(c2, r2, 14, 0, Math.PI / 2 + 0.2, 1, RED), hold: (c2, r2) => { card(c2, r2, 12, -8, Math.PI / 2 - 0.35, 1, RED); card(c2, r2, 18, 8, Math.PI / 2 + 0.25, 1, RED); } });
+    dashed(ctx, r, [[116, 58], [160, 46], [206, 58]], INK, 2.2); arrowTo(ctx, r, 211, 62, 0.7, YELLOW, 0.55); };
+  // Faux Billet : le rat glisse un billet sous la plume d'un ange ; le billet porte le portrait du rat.
+  S.faux_billet = (ctx, r) => { paper(ctx, r); angel(ctx, r, 246, 98, 0.9, { shut: true, tilt: 0.06 });
+    rat(ctx, r, 86, G, 0.86, { lean: 0.2, armR: 0.1, armL: 2.6, head: -0.05 });
+    at(ctx, 168, 138, -0.1, 1, () => { K.shape(ctx, r, [[-36, -22], [36, -22], [36, 22], [-36, 22]], GREEN, 3.5); K.blob(ctx, r, 0, 0, 17, 16, CREAM, 2.5);
+      K.shape(ctx, r, [[-9, -2], [-4, -9], [3, -8], [13, 1], [3, 6], [-7, 4]], FLESH, 2); K.blob(ctx, r, -6, -8, 4, 4, FLESH, 1.8); dot(ctx, r, 2, -3, 1.6); dot(ctx, r, 13, 1, 1.6);
+      [[-28, -14], [28, -14], [-28, 14], [28, 14]].forEach(q => dot(ctx, r, q[0], q[1], 2.6, YELLOW)); }); };
+  // Nuit Gardée : le hibou, moitié blanc moitié noir, monte la garde devant un allié endormi.
+  S.nuit_gardee = (ctx, r) => { paper(ctx, r); K.blob(ctx, r, 74, 64, 15, 15, YELLOW, 3); K.blob(ctx, r, 81, 59, 12, 12, PAPER, 0);
+    toad(ctx, r, 240, G, 0.5, { back: true, squash: 0.6 }); zig(ctx, r, 252, 112, 1); zig(ctx, r, 266, 94, 0.7);
+    owl(ctx, K.rnd(5), 142, G, 0.98, { staff: true }); ctx.save(); ctx.beginPath(); ctx.rect(142, 0, 182, 224); ctx.clip(); owl(ctx, K.rnd(5), 142, G, 0.98, { dark: true, staff: true }); ctx.restore(); };
+  // Ombre de l'Aveu : l'ombre du hibou se penche sur l'ange et lui parle à l'oreille ; l'ange baisse les yeux.
+  S.ombre_de_l_aveu = (ctx, r) => { paper(ctx, r); angel(ctx, r, 240, 112, 0.9, { shut: true, tilt: 0.1 });
+    ctx.save(); ctx.globalAlpha = 0.62; owl(ctx, r, 112, G, 1.04, { lean: 0.3, peck: 0.3, dark: true, wingR: 0.5 }); ctx.restore();
+    aveu(ctx, r, 196, 62, 1.1); };
+  // Mèche Noire : le hibou noir allume un cierge à une mèche noire ; la flamme est blanche.
+  S.meche_noire = (ctx, r) => { paper(ctx, r); owl(ctx, r, 108, G, 0.9, { dark: true, wingR: 1.25 });
+    cierge(ctx, r, 214, G, 60, CREAM, 0); whiteFlame(ctx, r, 214, G - 62, 1.25);
+    K.line(ctx, r, [[150, 104], [176, 96], [206, 112]], 4.5, INK, 0.4); dot(ctx, r, 208, 113, 3.4, RED);
+    [[244, 84], [252, 104]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 14, q[1] - 3]], 2.5, INK, 0.4)); };
+  // Cire de Confession : la cire d'un cierge rouge coule sur un registre ; chaque goutte tombe sur un nom.
+  S.cire_de_confession = (ctx, r) => { paper(ctx, r); owl(ctx, r, 104, G, 0.9, { wingR: 1.3, peck: 0.2 });
+    at(ctx, 166, 100, 1.05, 1, () => cierge(ctx, r, 0, 0, 44, RED, 0.6));
+    at(ctx, 222, 164, -0.06, 1, () => { K.shape(ctx, r, [[-44, -20], [44, -20], [44, 20], [-44, 20]], CREAM, 3.5); K.line(ctx, r, [[0, -20], [0, 20]], 2, INK, 0.1);
+      [-10, 0, 10].forEach(y => { K.line(ctx, r, [[-36, y], [-8, y]], 1.8, INK, 0.2); K.line(ctx, r, [[8, y], [36, y]], 1.8, INK, 0.2); }); dot(ctx, r, -22, -10, 4.5, RED); dot(ctx, r, 20, 0, 4.5, RED); });
+    drop(ctx, r, 208, 112, 0.6, RED); drop(ctx, r, 216, 132, 0.5, RED); };
+  // Pénitence Partagée : le hibou écoute un ange à genoux, une aile posée sur l'épaule d'un allié blessé.
+  S.penitence_partagee = (ctx, r) => { paper(ctx, r); angel(ctx, r, 244, 128, 0.72, { shut: true, tilt: 0.22, halo: 0.3 });
+    owl(ctx, r, 160, G, 0.95, { wingL: 1.0, shut: true }); aveu(ctx, r, 218, 70, 0.9);
+    rat(ctx, r, 84, G, 0.55, { armR: 1.2 }); at(ctx, 80, 122, -0.35, 1, () => K.shape(ctx, r, [[-13, -3.5], [13, -3.5], [13, 3.5], [-13, 3.5]], CREAM, 2)); };
+  // Cierge Offert : le hibou tend un cierge allumé à un allié, flamme en avant, comme on passe un relais.
+  S.cierge_offert = (ctx, r) => { paper(ctx, r); flip(ctx, 244, G, 0.62, () => toad(ctx, r, 0, 0, 1, { armR: -0.35 }));
+    owl(ctx, r, 100, G, 0.92, { wingR: 1.35, lean: 0.08 });
+    at(ctx, 148, 106, 1.25, 1, () => cierge(ctx, r, 0, 0, 40, CREAM, 0.7)); speed(ctx, r, 142, 132, 12, 2); };
+  // Sang Brûlant : le serpent crache une goutte de son sang ; elle prend feu avant de toucher l'ange.
+  S.sang_brulant = (ctx, r) => { paper(ctx, r); angel(ctx, r, 254, 108, 0.85, { tilt: 0.15, halo: 0.3 });
+    snake(ctx, r, 92, G, 0.95, { mouth: true, mad: true }); drop(ctx, r, 150, 84, 0.75, RED); K.line(ctx, r, [[134, 80], [142, 82]], 2.5, INK, 0.2);
+    flame(ctx, r, 202, 104, 1.0); drop(ctx, r, 202, 96, 0.6, RED); dashed(ctx, r, [[160, 86], [186, 90]], INK, 2); };
+  // Venin de Nichée : une petite couleuvre mord la cheville de l'ange ; la morsure fume.
+  S.venin_de_nichee = (ctx, r) => { paper(ctx, r); angel(ctx, r, 236, 94, 0.95, { tilt: 0.05 });
+    at(ctx, 70, G, 0, 0.62, () => snake(ctx, r, 0, 0, 1, { path: SHORT }));
+    couleuvre(ctx, r, 172, G, 1.35, { path: [[-34, -4], [-10, -6], [4, -14], [16, -22], [30, -25]], mouth: true, mad: true });
+    bang(ctx, r, 224, 150, 0.3, RED); puff(ctx, r, 192, 112, 0.42, CREAM); };
+  // Mue Sanglante : le serpent arrache sa vieille peau d'un coup ; elle est tachée de rouge.
+  S.mue_sanglante = (ctx, r) => { paper(ctx, r); snake(ctx, r, 98, G, 0.9, { ghost: true });
+    [[62, 172], [104, 168], [112, 146], [84, 126], [78, 104], [98, 84]].forEach((q, i) => K.blob(ctx, r, q[0], q[1], 5 + (i % 2) * 2, 4 + (i % 3), RED, 0));
+    snake(ctx, r, 214, G, 0.9, { mad: true, path: [[-60, -6], [-4, -8], [24, -26], [2, -48], [-22, -60], [-20, -86], [6, -104], [36, -100]] });
+    speed(ctx, r, 168, 84, 16, 3); drop(ctx, r, 150, 150, 0.55, RED); drop(ctx, r, 162, 166, 0.45, RED); };
+  // Sang pour Feu : quelques gouttes de sang dans le foyer de l'alambic ; les flammes doublent.
+  S.sang_pour_feu = (ctx, r) => { paper(ctx, r);
+    snake(ctx, r, 86, G, 0.9, { path: [[-44, -6], [0, -8], [22, -30], [0, -56], [-8, -84], [14, -102], [42, -100], [66, -88]] });
+    flame(ctx, r, 184, G + 4, 1.5); flame(ctx, r, 222, G + 4, 1.9); flame(ctx, r, 256, G + 4, 1.4);
+    cauldron(ctx, r, 222, G - 44, 0.95, GREEN); drop(ctx, r, 160, 122, 0.6, RED); drop(ctx, r, 166, 146, 0.5, RED); };
+  // Gaver : le serpent verse une louche fumante dans la gueule de son familier, qui gonfle.
+  S.gaver = (ctx, r) => { paper(ctx, r);
+    snake(ctx, r, 88, G, 0.92, { path: [[-44, -6], [0, -8], [22, -30], [0, -56], [-8, -84], [14, -102], [44, -100]] });
+    K.line(ctx, r, [[136, 86], [186, 96]], 4, INK, 0.2); K.shape(ctx, r, [[182, 90], [206, 92], [202, 108], [186, 106]], NIGHT, 3); puff(ctx, r, 198, 70, 0.4, CREAM);
+    drop(ctx, r, 204, 120, 0.55, GREEN);
+    K.blob(ctx, r, 226, 158, 30, 22, GREEN, 4); limb(ctx, r, [[262, 174], [276, 166]], 8, GREEN);
+    at(ctx, 210, 140, -0.95, 1.35, () => famHead(ctx, r, { mouth: true, mad: true })); };
+
   // Les familiers seuls, pour l'écran de combat (au pied du Serpent) : window.drawFamiliar(ctx, id, bite) dans un carré 256 × 256, pieds en (128, 226).
   window.familiarNames = ['couleuvre', 'hydre', 'basilic'];
   window.drawFamiliar = function (ctx, id, bite, seed) {

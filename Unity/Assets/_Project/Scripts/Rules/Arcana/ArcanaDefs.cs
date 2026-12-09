@@ -75,7 +75,9 @@ namespace Deck.Rules.Arcana
         /// Formes du Hibou : énergie et pioche au premier changement de forme du tour ; en Ombre, les cartes transformées frappent tous les anges.
         FormEnergy, ShadowAoe,
         /// Familiers du Serpent : chaque carte Muée lui donne de la Morsure ; un familier revient seul au début du tour ; il mord deux fois.
-        ExhaustFeeds, TurnSummon, FamiliarTwice
+        ExhaustFeeds, TurnSummon, FamiliarTwice,
+        /// Cartes pont (ArcanaBridges.cs) : l'ange qui te frappe reçoit des Entailles ; un ange qui te blesse te fait forger ; tes Babioles posent des Gages.
+        HitGash, HurtForge, BabioleGage
     }
 
     public sealed class Fx
@@ -411,6 +413,12 @@ namespace Deck.Rules.Arcana
         /// La vie est rare (demande de Loïc du 8 décembre, 21 h 58) : plus de soin après un combat. Les blessures restent d'un combat
         /// à l'autre, donc une table qui traîne arrive saignée devant Melchisédech.
         public int HealAfterFightPercent = 0;
+        /// « Le sang versé revient à moitié » : à la fin d'un combat gagné, chaque héros récupère ce pourcentage des PV que SES PROPRES cartes
+        /// lui ont fait perdre pendant ce combat (jamais les coups des anges). Choix de Loïc du 9 décembre, 9 h 06 : « Rendre la moitié, toujours ».
+        /// Sans cela, avec la vie rare, le style du Sang tombait à 34 % de victoires.
+        public int SelfBleedReturnPercent = 50;
+        /// Si plus de 0 : ce sang ne revient que si le combat est gagné en ce nombre de tours au plus (la table qui traîne ne récupère rien).
+        public int SelfBleedFastRounds = 0;
         /// Le Carole Hotel est le seul endroit sûr où l'on récupère des PV (avec quelques événements et deux fioles).
         public int HotelHealPercent = 30;
         /// En combat, un soin de carte ne rend que les PV perdus pendant CE combat : il ne remonte jamais au-dessus des PV
@@ -458,8 +466,8 @@ namespace Deck.Rules.Arcana
         public int FinalLongHpPercent = 190;
         public int FinalLongDamagePercent = 120;
         /// La même chose en partie courte (deux chapitres).
-        public int FinalShortHpPercent = 150;
-        public int FinalShortDamagePercent = 112;
+        public int FinalShortHpPercent = 155;
+        public int FinalShortDamagePercent = 116;
         /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
         /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
         public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 74 }, { "hibou", 100 }, { "serpent", 105 } };

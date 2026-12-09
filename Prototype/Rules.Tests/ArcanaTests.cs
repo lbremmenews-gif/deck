@@ -141,6 +141,28 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Le_sang_verse_par_ses_propres_cartes_revient_a_moitie_pas_les_coups_des_anges()
+        {
+            var run = new ArcanaRun(Cat, new Rng(5));
+            run.AddPlayer(ArcanaContent.Serpent); run.AddPlayer(ArcanaContent.Rat);
+            ArcanaCombat k = run.StartCombat("marge");
+            foreach (HeroUnit h in k.Heroes) h.Hp = 30;
+            // Le Serpent paie trois Saignées de sa poche : 6 PV. Le Rat perd 10 PV sous les coups (posés à la main).
+            for (int i = 0; i < 3; i++) k.Play(0, Give(k, 0, "saignee"));
+            Assert.Equal(24, k.Heroes[0].Hp);
+            Assert.Equal(6, k.ViewFor(0).Heroes[0].SelfBled);
+            k.Heroes[1].Hp = 20;
+            foreach (FoeUnit f in k.Foes.ToList()) { f.Hp = 1; f.Armor = 0; k.Play(1, Give(k, 1, "babiole"), f.Id); }
+            Assert.True(k.Won);
+            CombatReport rep = run.AfterCombat(k);
+            Assert.Equal(50, Cat.Balance.SelfBleedReturnPercent);
+            Assert.Equal(24 + 3, run.Party[0].Hp);
+            Assert.Equal(20, run.Party[1].Hp);
+            Assert.Equal(new[] { 6, 0 }, rep.SelfBled);
+            Assert.Equal(new[] { 3, 0 }, rep.BledBack);
+        }
+
+        [Fact]
         public void Entaille_ajoute_des_degats_a_chaque_coup_de_toute_l_equipe()
         {
             ArcanaCombat k = Fight(ArcanaContent.Crapaud, ArcanaContent.Rat);
