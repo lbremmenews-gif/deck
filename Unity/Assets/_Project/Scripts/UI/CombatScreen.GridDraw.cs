@@ -22,7 +22,9 @@ namespace Deck.UI
     public sealed partial class CombatScreen
     {
         private const int FeltPx = 792;        // côté de la texture des traits : le plateau de l'écran principal (9 cases de 88 px)
-        private const float FeltUnits = 900f;  // côté du plateau en unités de trait : une case = 100
+        private int _feltN = 9;                // côté de la carte, en cases : 5 ou 7 aux étages, 9 sur l'ancienne grande carte
+        private float FeltUnits => 100f * Mathf.Max(1, _feltN);  // côté du plateau en unités de trait : une case = 100
+        private float FeltScale => Mathf.Max(1, _feltN) / 9f;    // les seuils du geste sont pensés en pixels d'écran : ils suivent la taille de la carte
         private static readonly Color FeltHalo = new Color(0.96f, 0.93f, 0.84f, 1f); // le liseré clair : le trait se lit aussi sur une case sombre
         private Texture2D _feltTex;
         private Color32[] _feltPix;
@@ -100,8 +102,8 @@ namespace Deck.UI
             }
         }
 
-        /// <summary>Le point de la souris en unités de trait (0 à 900 sur chaque axe, y vers le bas).</summary>
-        private static Vector2 FeltPoint(RectTransform board, PointerEventData e)
+        /// <summary>Le point de la souris en unités de trait (0 à 100 fois le côté de la carte sur chaque axe, y vers le bas).</summary>
+        private Vector2 FeltPoint(RectTransform board, PointerEventData e)
         {
             RectTransformUtility.ScreenPointToLocalPointInRectangle(board, e.position, e.pressEventCamera ?? e.enterEventCamera, out Vector2 lp);
             Rect r = board.rect;
@@ -138,7 +140,7 @@ namespace Deck.UI
             Vector2 p = FeltPoint(_feltBoard, e);
             if (!_feltDrawing)
             {
-                if ((p - _feltDownAt).magnitude < 22f) return; // moins de 19 px (un quart de case) : c'est encore un clic, la case le reçoit
+                if ((p - _feltDownAt).magnitude < 22f * FeltScale) return; // moins de 19 px (un quart de case) : c'est encore un clic, la case le reçoit
                 _feltDrawing = true;
                 FeltClearLive();
                 _feltPts.Add(_feltDownAt);
@@ -146,14 +148,14 @@ namespace Deck.UI
                 FeltDot(_feltDownAt);
             }
             Vector2 last = _feltPts[_feltPts.Count - 1];
-            if ((p - last).magnitude >= 12f) _feltPts.Add(p);
+            if ((p - last).magnitude >= 12f * FeltScale) _feltPts.Add(p);
             // le trait se voit tout de suite chez moi : une pastille tous les 4 centièmes de case
-            float d = (p - _feltLastDot).magnitude;
-            if (d >= 4f)
+            float d = (p - _feltLastDot).magnitude, gap = 4f * FeltScale;
+            if (d >= gap)
             {
-                int n = Mathf.FloorToInt(d / 4f);
+                int n = Mathf.FloorToInt(d / gap);
                 Vector2 from = _feltLastDot;
-                for (int i = 1; i <= n; i++) { _feltLastDot = Vector2.Lerp(from, p, i * 4f / d); FeltDot(_feltLastDot); }
+                for (int i = 1; i <= n; i++) { _feltLastDot = Vector2.Lerp(from, p, i * gap / d); FeltDot(_feltLastDot); }
             }
         }
 
@@ -219,7 +221,9 @@ namespace Deck.UI
                 _feltDown = false;
                 if (_feltDrawing) { _feltDrawing = false; FeltSend(); }
             }
+            _feltN = Mathf.Max(1, f.grid.n);
             var sb = new System.Text.StringBuilder();
+            sb.Append(_feltN).Append('#');
             foreach (F.StrokeV s in f.grid.strokes)
             {
                 sb.Append(s.player).Append(':').Append(s.pts.Count);
@@ -351,6 +355,6 @@ namespace Deck.UI
         }
 
         /// <summary>Pour le test : un point du plateau de l'écran de la carte, en scène, d'après une position en cases (2.5 = le milieu de la 3e case).</summary>
-        public Vector2 DebugGridPoint(float caseX, float caseY) => new Vector2(GridX0 + caseX * GridCell, GridY0 + caseY * GridCell);
+        public Vector2 DebugGridPoint(float caseX, float caseY) => new Vector2(GridX0 + caseX * _gridCellNow, GridY0 + caseY * _gridCellNow);
     }
 }

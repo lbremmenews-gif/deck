@@ -3017,8 +3017,8 @@
    "repliques": [
     {
      "id": "election_1",
-     "texte": "Il vous faut un Chef. Lui seul lira la Lanterne. Vous, vous lirez son visage.",
-     "diction": "Il vous faut un Chef. Lui seul lira la Lanterne. Vous, vous lirez son visage.",
+     "texte": "Il vous faut un Chef. Lui seul lira la boule. Vous, vous lirez son visage.",
+     "diction": "Il vous faut un Chef. Lui seul lira la boule. Vous, vous lirez son visage.",
      "malaise": false,
      "table_de_quatre": false
     },
@@ -3047,8 +3047,8 @@
    "repliques": [
     {
      "id": "lanterne_1",
-     "texte": "La Lanterne ne ment pas. Le Chef, je ne sais pas. Écoutez bien le chiffre.",
-     "diction": "La Lanterne ne ment pas. Le Chef, je ne sais pas. Écoutez bien le chiffre.",
+     "texte": "La boule dit vrai, sauf quand on l'a troublée. Le Chef, lui, dit ce qu'il veut.",
+     "diction": "La boule dit vrai, sauf quand on l'a troublée. Le Chef, lui, dit ce qu'il veut.",
      "malaise": false,
      "table_de_quatre": false
     },
@@ -3061,8 +3061,8 @@
     },
     {
      "id": "lanterne_3",
-     "texte": "La Lanterne s'allume pour une seule paire d'yeux. Ce qu'elle dit ensuite passe par une bouche.",
-     "diction": "La Lanterne s'allume pour une seule paire d'yeux. Ce qu'elle dit ensuite passe par une bouche.",
+     "texte": "La boule s'allume pour une seule paire d'yeux. Ce qu'elle dit ensuite passe par une bouche.",
+     "diction": "La boule s'allume pour une seule paire d'yeux. Ce qu'elle dit ensuite passe par une bouche.",
      "malaise": false,
      "table_de_quatre": false
     }

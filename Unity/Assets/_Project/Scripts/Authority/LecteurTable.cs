@@ -635,15 +635,15 @@ namespace Deck.Authority
             } },
             new Trigger { id = "election", priority = 2, chance = 100, lines = new[]
             {
-                new Line { id = "election_1", four = false, text = "Il vous faut un Chef. Lui seul lira la Lanterne. Vous, vous lirez son visage." },
+                new Line { id = "election_1", four = false, text = "Il vous faut un Chef. Lui seul lira la boule. Vous, vous lirez son visage." },
                 new Line { id = "election_2", four = false, text = "On vote. Pas pour soi : ce serait trop simple, et l'un de vous n'attend que cela." },
                 new Line { id = "election_3", four = false, text = "Un Chef, pour trois pas. Après, vous aurez le temps de vous demander pourquoi lui." },
             } },
             new Trigger { id = "lanterne", priority = 2, chance = 70, lines = new[]
             {
-                new Line { id = "lanterne_1", four = false, text = "La Lanterne ne ment pas. Le Chef, je ne sais pas. Écoutez bien le chiffre." },
+                new Line { id = "lanterne_1", four = false, text = "La boule dit vrai, sauf quand on l'a troublée. Le Chef, lui, dit ce qu'il veut." },
                 new Line { id = "lanterne_2", four = false, text = "Un seul regarde. Les autres attendent un nombre. C'est peu, un nombre, pour faire confiance." },
-                new Line { id = "lanterne_3", four = false, text = "La Lanterne s'allume pour une seule paire d'yeux. Ce qu'elle dit ensuite passe par une bouche." },
+                new Line { id = "lanterne_3", four = false, text = "La boule s'allume pour une seule paire d'yeux. Ce qu'elle dit ensuite passe par une bouche." },
             } },
             new Trigger { id = "annonce", priority = 1, chance = 45, lines = new[]
             {

@@ -278,7 +278,7 @@ namespace Deck.Rules.Flow
             if (N < 2) { Grid.Appoint(0); Chief = 0; StartLantern(); return; }
             Phase = FlowPhase.Election;
             ResetVotes();
-            Say("election", Grid.Chief < 0 ? "On élit un Chef. Lui seul lira la Lanterne." : "Le mandat de " + NameOf(Grid.Chief) + " est fini. On élit un nouveau Chef.", 0, -1, "election");
+            Say("election", Grid.Chief < 0 ? "On élit un Chef. Lui seul lira la boule de voyance et verra les cases autour." : "Le mandat de " + NameOf(Grid.Chief) + " est fini. On élit un nouveau Chef.", 0, -1, "election");
             Narrate("election");
         }
 
