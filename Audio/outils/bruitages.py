@@ -160,6 +160,14 @@ S['miaou'] = meow()
 S['paupiere'] = mix((thud(120, 70, 0.06, 5), 0, 0.5), (paper(0.05, 600, 2600, 4), 0, 0.5), (paper(0.07, 500, 2200, 3), 0.2, 0.35))
 S['toc'] = mix((knock(170, 0.09), 0, 1.0), (thud(130, 70, 0.1), 0, 0.5), (knock(165, 0.09), 0.17, 0.9), (thud(128, 70, 0.1), 0.17, 0.45), (knock(160, 0.09), 0.34, 0.8), (thud(125, 70, 0.1), 0.34, 0.4))
 
+# la bougie de la table de la carte : un souffle, le noir, puis une allumette ; la boule de voyance qu'on touche pour rien : un verre qui tinte
+_b = t_(0.34); S['souffle'] = mix((lp(noise(0.34), 900.0 + 2600.0 * np.exp(-9 * _b)) * np.minimum(1, _b / 0.03) * np.exp(-7 * _b), 0, 1.0), (scratch(0.16, 70), 1.3, 0.5), (lp(noise(0.3), 1400.0) * env(0.3, 0.02, 4), 1.42, 0.45))
+S['verre'] = mix((bell(N(22), 1.5, 0.8, (1, 2.32, 4.25, 6.63), 3.0), 0, 0.8), (bell(N(22) * 1.004, 1.5, 0.6, (1, 2.32), 2.6), 0, 0.5), (knock(1500, 0.02), 0, 0.25))
+
+# le tribunal : la pendule (quatre battements), la tasse qu'on touche sur sa soucoupe
+S['tictac'] = mix(*[(mix((knock(1900 if i % 2 == 0 else 1500, 0.03), 0, 0.8), (knock(420, 0.04), 0, 0.4)), 0.3 * i, 1.0 - 0.12 * i) for i in range(4)])
+S['tasse'] = mix((bell(N(34), 0.35, 0.7, (1, 2.9, 5.1), 9), 0, 0.8), (bell(N(38), 0.3, 0.6, (1, 2.7), 10), 0.07, 0.6), (knock(2600, 0.02), 0, 0.5), (knock(2300, 0.02), 0.07, 0.4))
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     for key, x in sorted(S.items()):

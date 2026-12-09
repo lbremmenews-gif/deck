@@ -18,8 +18,11 @@ namespace Deck.UI
         /// Squash : s'écrase et rebondit (sonnette). Swing : se balance à son clou (clé, tableau). Shake : frémit (plante).
         /// Hop : saute sur place (chat). Flicker : la lumière saute (enseigne). Glow : un halo s'allume par à-coups (applique).
         /// Blink : une paupière se ferme et se rouvre. Peek : apparaît un instant, puis s'efface.
+        /// Flame : une flamme qui danse sans arrêt ; un clic la souffle, elle se rallume seule (avec une image : sa lueur, qui suit).
+        /// Dark : un voile qui tombe tant que la flamme est éteinte.
+        /// Pendulum : un balancier qui bat sans arrêt, plus fort après un clic. Strike : un marteau qui se lève et frappe.
         /// </summary>
-        private enum ToyMove { Squash, Swing, Shake, Hop, Flicker, Glow, Blink, Peek }
+        private enum ToyMove { Squash, Swing, Shake, Hop, Flicker, Glow, Blink, Peek, Flame, Dark, Pendulum, Strike }
 
         private readonly Dictionary<string, float> _toyAt = new Dictionary<string, float>();
 
@@ -27,7 +30,7 @@ namespace Deck.UI
         private float ToyAge(string id, float now) => _toyAt.TryGetValue(id, out float at) ? now - at : 999f;
 
         /// <summary>Rend une image cliquable comme un jouet : le clic note l'heure et joue le bruit (sans le « clic » des vrais boutons).</summary>
-        private void ToyHit(Image zone, string id, string sound, float volume = 0.7f, string alsoWakes = null)
+        private void ToyHit(Image zone, string id, string sound, float volume = 0.7f, string alsoWakes = null, float delay = 0f)
         {
             zone.raycastTarget = true;
             var b = zone.gameObject.AddComponent<Button>();
@@ -36,7 +39,7 @@ namespace Deck.UI
             {
                 _toyAt[id] = Now;
                 if (alsoWakes != null) _toyAt[alsoWakes] = Now + 0.5f;
-                Sfx.Varied(sound, volume, 0.05f);
+                Sfx.Varied(sound, volume, 0.05f, delay);
             });
         }
 
@@ -51,13 +54,13 @@ namespace Deck.UI
             return im;
         }
 
-        /// <summary>La même zone, posée sur un objet qui bouge (une carte) : elle le suit.</summary>
-        private void ToyZoneIn(RectTransform parent, string id, float w, float h, string sound, float volume = 0.7f)
+        /// <summary>La même zone, posée sur un objet qui bouge (une carte, la boule) : elle le suit. y : décalage vers le bas depuis le centre de l'objet.</summary>
+        private void ToyZoneIn(RectTransform parent, string id, float w, float h, string sound, float volume = 0.7f, float y = 0f)
         {
             RectTransform rt = UiKit.Rect("Jouet " + id, parent);
             var im = rt.gameObject.AddComponent<Image>();
             im.color = new Color(1f, 1f, 1f, 0f);
-            Local(rt, 0, 0, w, h);
+            Local(rt, 0, y, w, h);
             ToyHit(im, id, sound, volume);
         }
 
@@ -94,8 +97,18 @@ namespace Deck.UI
             return im;
         }
 
-        /// <summary>Fait vivre un jouet. amp : la force du mouvement (ou, pour Blink, le temps que l'œil reste fermé). speed : la vitesse du balancement.</summary>
-        private void ToyAnim(RectTransform rt, Graphic g, string id, ToyMove move, float amp = 1f, float speed = 1f)
+        /// <summary>La flamme soufflée : 1 allumée, 0 éteinte. Elle s'éteint en un dixième de seconde, reste noire une seconde, puis reprend.</summary>
+        private static float FlameLit(float t)
+        {
+            if (t < 0f || t >= 1.65f) return 1f;
+            if (t < 0.12f) return 1f - t / 0.12f;
+            if (t < 1.35f) return 0f;
+            return (t - 1.35f) / 0.3f;
+        }
+
+        /// <summary>Fait vivre un jouet. amp : la force du mouvement (ou, pour Blink, le temps que l'œil reste fermé). speed : la vitesse du balancement.
+        /// popup : le jouet est dans une fenêtre (menu Échap), qui vit plus longtemps que l'écran dessous : il s'anime jusqu'à ce qu'elle se ferme.</summary>
+        private void ToyAnim(RectTransform rt, Graphic g, string id, ToyMove move, float amp = 1f, float speed = 1f, bool popup = false)
         {
             if (rt == null) return;
             Vector2 home = rt.anchoredPosition;
@@ -154,6 +167,42 @@ namespace Deck.UI
                         rt.localScale = new Vector3(1f, k, 1f);
                         break;
                     }
+                    case ToyMove.Flame:
+                    {
+                        float k = FlameLit(t);
+                        if (g != null)
+                        {
+                            Color c = g.color; c.a = baseAlpha * k * (0.88f + 0.12f * Mathf.Sin(now * 9f)); g.color = c;
+                        }
+                        else
+                        {
+                            rt.localScale = new Vector3(k * (1f + 0.05f * Mathf.Sin(now * 13f)), k * (1f + 0.08f * Mathf.Sin(now * 9f) + 0.05f * Mathf.Sin(now * 23f)), 1f);
+                            rt.localEulerAngles = new Vector3(0f, 0f, 4f * Mathf.Sin(now * 5.3f));
+                        }
+                        break;
+                    }
+                    case ToyMove.Pendulum:
+                    {
+                        float push = on ? 14f * Mathf.Exp(-1.2f * t) : 0f;
+                        rt.localEulerAngles = new Vector3(0f, 0f, (8f + push) * amp * Mathf.Sin(now * 3.3f));
+                        break;
+                    }
+                    case ToyMove.Strike:
+                    {
+                        // le marteau se lève (0,09 s), frappe (0,06 s), puis rebondit un peu : le bruit part à 0,14 s (ToyHit, delay)
+                        float r = 0f;
+                        if (on && t < 0.09f) r = 20f * (t / 0.09f);
+                        else if (on && t < 0.15f) r = 20f * (1f - (t - 0.09f) / 0.06f);
+                        else if (on && t < 1f) r = 6f * Mathf.Exp(-9f * (t - 0.15f)) * Mathf.Abs(Mathf.Sin(38f * (t - 0.15f)));
+                        rt.localEulerAngles = new Vector3(0f, 0f, r * amp);
+                        break;
+                    }
+                    case ToyMove.Dark:
+                    {
+                        if (g == null) break;
+                        Color c = g.color; c.a = baseAlpha * (1f - FlameLit(t)); g.color = c;
+                        break;
+                    }
                     case ToyMove.Peek:
                     {
                         if (g == null) break;
@@ -164,7 +213,92 @@ namespace Deck.UI
                 }
             };
             pose(Now);
-            _mapAnim.Add((now, st) => pose(now));
+            if (popup) _fezAnim.Add(now => { if (rt == null) return false; pose(now); return true; });
+            else _mapAnim.Add((now, st) => pose(now));
+        }
+
+        /// <summary>
+        /// Le menu Échap est un carton « Ne pas déranger » pendu à une poignée (Resources/Ui/menu_carton, 760 x 960, Docs/maquette-vfx/lieux.js menuCarton).
+        /// Le titre descend sous le trou ; un clic sur le trou, et le carton se balance. Sans l'image, le panneau crème reste tel quel.
+        /// </summary>
+        private void MenuHanger(RectTransform panel, float w, float h)
+        {
+            Sprite card = _art != null ? _art.Ui("menu_carton") : null;
+            Image p = panel.GetComponent<Image>();
+            if (card == null || p == null) return;
+            p.sprite = card; p.color = Color.white;
+            foreach (Outline o in panel.GetComponents<Outline>()) o.enabled = false;
+            TMPro.TextMeshProUGUI title = panel.GetComponentInChildren<TMPro.TextMeshProUGUI>();
+            if (title != null)
+            {
+                title.text = "NE PAS DÉRANGER";
+                Local(title.rectTransform, 0, -h * 0.5f + 122f, w - 120f, 50f);
+            }
+            TMPro.TextMeshProUGUI sub = Txt(panel, "le monde attend dehors", 18, CountGrey, false);
+            sub.fontStyle = TMPro.FontStyles.Italic;
+            Local(sub.rectTransform, 0, -h * 0.5f + 164f, w - 120f, 28f);
+            // le carton tourne autour de son trou : le point d'attache monte au trou, sans que le carton bouge
+            const float holeY = 50f;
+            float pv = 1f - holeY / h;
+            panel.pivot = new Vector2(0.5f, pv);
+            panel.anchoredPosition += new Vector2(0f, (pv - 0.5f) * h);
+            ToyZoneIn(panel, "carton", 120f, 84f, "cadre", 0.5f, -h * 0.5f + holeY);
+            ToyAnim(panel, null, "carton", ToyMove.Swing, 0.1f, 0.45f, true);
+        }
+
+        /// <summary>
+        /// Les jouets de la table de la grande carte (décor Resources/Decors/table_carte, Docs/maquette-vfx/lieux.js, tableCarte) :
+        /// la bougie entre les deux feuilles (un clic la souffle, l'écran s'assombrit une seconde, elle se rallume) et les six punaises.
+        /// Posés en dernier, devant le reste : rien d'autre n'occupe ces places.
+        /// </summary>
+        private void GridTableToys()
+        {
+            float[,] pins = { { 38f, 90f }, { 864f, 90f }, { 38f, 1000f }, { 864f, 1000f }, { 946f, 999f }, { 1882f, 999f } };
+            for (int i = 0; i < 6; i++)
+            {
+                Image pin = ToyPiece(_phase, "jouet_punaise", pins[i, 0] - 13f, pins[i, 1] - 13f, 28, 28);
+                if (pin == null) break;
+                string id = "punaise" + i;
+                ToyHit(pin, id, "carte_prise", 0.6f);
+                ToyAnim(pin.rectTransform, null, id, ToyMove.Squash, 1.6f);
+            }
+            Image flame = ToyPiece(_phase, "jouet_flamme", 889, 664, 26, 44, 0.5f, 1f);
+            if (flame == null) return;
+            Image halo = ToyPiece(_phase, "jouet_halo", 902f - 260f, 690f - 260f, 520, 520);
+            if (halo != null)
+            {
+                halo.color = new Color(1f, 1f, 1f, 0.3f);
+                ToyAnim(halo.rectTransform, halo, "bougie", ToyMove.Flame);
+            }
+            flame.rectTransform.SetAsLastSibling();
+            ToyAnim(flame.rectTransform, null, "bougie", ToyMove.Flame);
+            ToyZone(_phase, "bougie", 902, 745, 64, 170, "souffle", 0.7f);
+            Image dark = ToyLid(_phase, 960, 573, StageW + 400f, StageH + 400f, new Color(0.07f, 0.06f, 0.1f, 0.36f));
+            ToyAnim(dark.rectTransform, dark, "bougie", ToyMove.Dark);
+        }
+
+        /// <summary>
+        /// Les jouets du tribunal (décor Resources/Decors/salle_tribunal, Docs/maquette-vfx/lieux.js, salleTribunal) : le balancier de la pendule,
+        /// le marteau qui frappe son billot, la tasse sur sa soucoupe, l'applique. Posés sur le décor, à des places que rien d'autre n'occupe.
+        /// </summary>
+        private void TribunalToys()
+        {
+            Image bob = ToyPiece(_phase, "jouet_balancier", 310, 206, 40, 96, 0.5f, 2f / 96f);
+            if (bob != null)
+            {
+                ToyAnim(bob.rectTransform, null, "pendule", ToyMove.Pendulum);
+                ToyZone(_phase, "pendule", 330, 198, 104, 244, "tictac", 0.6f);
+            }
+            Image gavel = ToyPiece(_phase, "jouet_marteau", 180, 850, 200, 130, 0.1f, 108f / 130f);
+            if (gavel != null) { ToyHit(gavel, "marteau", "marteau", 0.8f, null, 0.14f); ToyAnim(gavel.rectTransform, null, "marteau", ToyMove.Strike); }
+            Image cup = ToyPiece(_phase, "jouet_tasse", 1680, 836, 120, 100, 0.5f, 0.92f);
+            if (cup != null) { ToyHit(cup, "tasse", "tasse", 0.6f); ToyAnim(cup.rectTransform, null, "tasse", ToyMove.Squash, 0.5f); }
+            Image halo = ToyPiece(_phase, "jouet_halo", 1708f - 150f, 230f - 150f, 300, 300);
+            if (halo != null)
+            {
+                ToyAnim(halo.rectTransform, halo, "applique_salle", ToyMove.Glow);
+                ToyZone(_phase, "applique_salle", 1708, 242, 64, 84, "neon", 0.3f);
+            }
         }
 
         /// <summary>

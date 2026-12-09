@@ -212,6 +212,8 @@
     L.ticket(c, 1961, cx - 110, y0 + 762, 200, 50, 'COLLECTION', { size: 16 }); L.ticket(c, 1962, cx + 110, y0 + 762, 200, 50, 'COMMENT JOUER', { size: 16 });
     L.ticket(c, 1963, cx, y0 + 838, 420, 52, 'QUITTER LA PARTIE', { fill: NIGHT2, color: CREAM, size: 18, spacing: 4 });
   };
+  M.table_fond = function (c, paper) { L.tableCarte(c, paper); };
+  M.salle_fond = function (c, paper) { c.drawImage(paper, 0, 0, 1920, 1080); L.salleTribunal(c); };
   M.bazar_fond = function (c, paper) { c.drawImage(paper, 0, 0, 1920, 1080); L.bazar(c); };
   window.drawLieuMock = function (c, paper, what) { (M[what] || M.hall)(c, paper); };
   window.lieuxMocks = M;

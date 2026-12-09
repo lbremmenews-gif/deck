@@ -257,6 +257,9 @@ namespace Deck.UI
             DebugGridPhase = phase.ToString();
             DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0;
             PaperBack(_phase);
+            // La table (9 déc., identité des écrans hors combat) : la carte et la feuille du Chef sont deux feuilles posées sur une table sombre.
+            // Sans l'image (Resources/Decors/table_carte), le papier nu reste.
+            bool table = SceneBack(_phase, "table_carte");
             // La Nuit : quand elle est tombée, tout le papier s'assombrit ; les trois derniers pas avant elle, le compte passe au rouge.
             int nightLeft = (DebugGridNightAt >= 0 ? DebugGridNightAt : g.night) - g.steps;
             bool nightOn = nightLeft <= 0;
@@ -361,6 +364,7 @@ namespace Deck.UI
             }
             GridSaid(f, g, me);
             GridBottom(f, g, me);
+            if (table) GridTableToys();
         }
 
         /// <summary>La rangée des joueurs : signe, nom, couronne du Chef, pastille « a répondu ».</summary>
@@ -721,6 +725,12 @@ namespace Deck.UI
                 }
                 return true;
             });
+            // un jouet : quand la boule n'attend pas le clic du Chef, on peut la toucher pour rien, elle tinte et tremble
+            if (!waits)
+            {
+                ToyZoneIn(root, "boule", 0.72f * size, 0.72f * size, "verre", 0.5f, -gy);
+                ToyAnim(root, null, "boule", ToyMove.Shake, 0.7f);
+            }
             return root;
         }
 

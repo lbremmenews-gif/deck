@@ -39,6 +39,17 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('jouet_halo', 300, 300, x => L.glow(x, 150, 150, 150, 0.9));
     // une tête qui se penche par la porte restée ouverte : une ombre et deux yeux
     mk('jouet_yeux', 40, 34, x => { const r = K.rnd(1473); K.blob(x, r, 21, 18, 15, 13, '#0c0a10', 2.5); K.almond(x, r, 14, 16, 5.5, 3.8, K.RED, 0, 1); K.almond(x, r, 27, 16, 5.5, 3.8, K.RED, 0, 1); });
+    // --- la table de la grande carte
+    mk('D:table_carte', 1920, 1080, x => L.tableCarte(x, img, { toys: 1 }));
+    mk('jouet_flamme', 26, 44, x => L.flame(x, 1805, 0, 0));
+    mk('jouet_punaise', 28, 28, x => L.pin(x, 1810, 13, 13));
+    // --- le menu Échap
+    mk('menu_carton', 760, 960, x => L.menuCarton(x, img));
+    // --- le tribunal : la salle du petit-déjeuner
+    full('salle_tribunal', x => L.salleTribunal(x, { toys: 1 }));
+    mk('jouet_balancier', 40, 96, x => L.pendulum(x, 1903, 20, 16));
+    mk('jouet_marteau', 200, 130, x => L.gavel(x, 1909, 0, 0));
+    mk('jouet_tasse', 120, 100, x => L.cup(x, 1910, 0, 0));
     return res;
   }, paper);
   const meta = (file, model, sprite) => { if (fs.existsSync(file + '.meta') || !fs.existsSync(model)) return; let m = fs.readFileSync(model, 'utf8'); const guid = crypto.randomBytes(16).toString('hex'); m = m.replace(/guid: [0-9a-f]{32}/, 'guid: ' + guid); if (sprite) m = m.replace(/second: .*_0/, 'second: ' + path.basename(file, '.png') + '_0'); fs.writeFileSync(file + '.meta', m); };

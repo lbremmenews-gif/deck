@@ -2519,6 +2519,7 @@ namespace Deck.UI
         {
             Sfx.Play("onglet");
             RectTransform panel = OpenPopup("Menu", 760, 960);
+            MenuHanger(panel, 760f, 960f);
             // Le son : trois curseurs par pas de 10 %, et la fréquence du Lecteur.
             string[] names = { "MUSIQUE", "VOIX", "BRUITAGES" };
             for (int i = 0; i < 3; i++) VolumeRow(panel, i, names[i], -250f + i * 76f);

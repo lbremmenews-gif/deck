@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Deck.UI
 {
@@ -21,24 +22,38 @@ namespace Deck.UI
         /// start : l'heure du premier pas (repère Now). after : ce qui n'apparaît qu'une fois la carte posée (sa barre de vie).
         /// toy : le nom de jouet de la carte (CombatScreen.Toys.cs) ; une fois posée, un clic dessus la fait sauter sur place.
         /// </summary>
-        private void WalkIn(RectTransform card, float cx, float cy, float w, float h, float start, RectTransform after = null, string toy = null)
+        /// rest : l'inclinaison de la carte une fois posée (degrés). speed : sa vitesse de marche.
+        /// wake : une zone de clic posée sur la carte, qui ne répond qu'une fois la carte arrivée (sinon un survol en pleine marche la décalerait).
+        /// Sans jouet, la carte n'est plus touchée une fois posée : le survol peut la soulever comme avant.
+        private void WalkIn(RectTransform card, float cx, float cy, float w, float h, float start, RectTransform after = null, string toy = null,
+                            float rest = 0f, float speed = WalkSpeed, Graphic wake = null)
         {
             if (card == null) return;
             float from = -w * 0.5f - 40f;
-            float dist = cx - from, dur = Mathf.Max(0.05f, dist / WalkSpeed);
+            float dist = cx - from, dur = Mathf.Max(0.05f, dist / speed);
+            bool settled = false;
             CanvasGroup late = after != null ? after.gameObject.AddComponent<CanvasGroup>() : null;
             System.Action<float> pose = now =>
             {
                 if (card == null) return;
                 float k = Mathf.Clamp01((now - start) / dur);
                 if (late != null) late.alpha = k >= 1f ? 1f : 0f;
+                if (wake != null) wake.raycastTarget = k >= 1f;
                 if (k >= 1f)
                 {
-                    float t = toy != null ? ToyAge(toy, now) : 999f;
+                    if (toy == null)
+                    {
+                        if (settled) return;
+                        settled = true;
+                        card.anchoredPosition = new Vector2(cx, -cy);
+                        card.localEulerAngles = new Vector3(0f, 0f, rest);
+                        return;
+                    }
+                    float t = ToyAge(toy, now);
                     float up = t >= 0f && t < 0.34f ? 34f * Mathf.Sin(Mathf.PI * t / 0.34f) : 0f;
                     float wob = t >= 0f && t < 1f ? 6f * Mathf.Exp(-5f * t) * Mathf.Sin(30f * t) : 0f;
                     card.anchoredPosition = new Vector2(cx, -cy + up);
-                    card.localEulerAngles = new Vector3(0f, 0f, wob);
+                    card.localEulerAngles = new Vector3(0f, 0f, rest + wob);
                     return;
                 }
                 float x = from + dist * k;
@@ -55,6 +70,19 @@ namespace Deck.UI
             };
             pose(Now);
             _mapAnim.Add((now, st) => pose(now));
+        }
+
+        private string _arriveKey = "";
+        private float _arriveAt = -100f;
+
+        /// <summary>
+        /// L'heure d'arrivée dans un lieu autre que l'hôtel : la première fois que l'écran de cette clé (le nom de sa phase) se dessine,
+        /// l'heure est notée et les pas sonnent. La clé s'oublie quand la partie passe à une autre phase (DrawFlowPhase).
+        /// </summary>
+        private float ArrivedAt(string key)
+        {
+            if (key != _arriveKey) { _arriveKey = key; _arriveAt = Now; WalkInSteps(); }
+            return _arriveAt;
         }
 
         /// <summary>Le bruit des pas de la carte de tête : un petit choc de carton à chaque bascule, une fois à l'arrivée dans le lieu.</summary>

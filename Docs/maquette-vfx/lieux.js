@@ -69,9 +69,9 @@
     c.fillStyle = o.base || '#e2d6b6'; c.globalAlpha = o.baseA === undefined ? 0.75 : o.baseA; c.fillRect(x0, y0, x1 - x0, y1 - y0); c.globalAlpha = 1;
     const step = o.step || 96;
     for (let x = x0 + 20, i = 0; x < x1; x += step, i++) {
-      c.globalAlpha = 0.55; K.line(c, r, [[x, y0], [x + 3, y1]], 26, o.stripe || SAGE, 2); c.globalAlpha = 1;
+      c.globalAlpha = o.stripeA === undefined ? 0.55 : o.stripeA; K.line(c, r, [[x, y0], [x + 3, y1]], 26, o.stripe || SAGE, 2); c.globalAlpha = 1;
       K.line(c, r, [[x - 19, y0], [x - 17, y1]], 1.6, INK, 1.5); K.line(c, r, [[x + 19, y0], [x + 21, y1]], 1.6, INK, 1.5);
-      for (let y = y0 + 40 + (i % 2) * 56; y < y1; y += 112) {
+      if (!o.noMotif) for (let y = y0 + 40 + (i % 2) * 56; y < y1; y += 112) {
         const cx = x + step / 2;
         K.shape(c, r, [[cx, y - 15], [cx + 10, y], [cx, y + 15], [cx - 10, y]], o.motif || RED, 2);
       }
@@ -230,6 +230,113 @@
     K.blob(c, r, cx, y + w * 0.3, w * 0.17, w * 0.17, NIGHT, 4);
   }
 
+  // ---------- LA TABLE DE LA CARTE : le décor de l'écran de la grande carte (CombatScreen.Grid.cs). ----------
+  // Une table sombre ; dessus, la feuille de la carte (plateau, nom de l'étage, onglets des étages : x 22 à 880) et la feuille du Chef
+  // (ce qu'il faut faire, la boule, ce qui a été dit : x 928 à 1900). Entre les deux, le carton du feutre et une bougie.
+  // Tout ce qui s'écrit à l'encre dans le jeu reste sur du papier : rien n'est à recolorer.
+  const TABLE = { candle: [902, 800], pins: [[38, 90], [862, 90], [38, 1000], [862, 1000], [946, 999], [1882, 999]] };
+  function tableCarte(c, paper, o) {
+    o = o || {}; const r = K.rnd(1801);
+    c.fillStyle = '#231f29'; c.fillRect(0, 0, 1920, 1080);
+    c.save(); c.globalAlpha = 0.55;
+    for (let y = 150; y < 1080; y += 170) K.line(c, r, [[0, y], [960, y + 6], [1920, y - 4]], 2.5, '#0f0d13', 3);
+    for (let i = 0; i < 46; i++) { const x = r() * 1920, y = 70 + r() * 1000; K.line(c, r, [[x, y], [x + 60 + r() * 120, y + (r() - 0.5) * 6]], 1.4, '#0f0d13', 1); }
+    c.restore();
+    const leaf = (seed, pts, tint) => {
+      c.save(); c.globalAlpha = 0.55; K.shape(c, K.rnd(seed), pts.map(q => [q[0] + 10, q[1] + 12]), '#0c0a10', 0); c.restore();
+      c.save(); K.wobblyPath(c, pts, K.rnd(seed), 4, true); c.clip(); c.drawImage(paper, 0, 0, 1920, 1080); if (tint) { c.fillStyle = tint; c.fillRect(0, 0, 1920, 1080); } c.restore();
+      K.shape(c, K.rnd(seed), pts, null, 5);
+    };
+    leaf(1802, [[22, 76], [300, 72], [600, 77], [878, 73], [881, 380], [876, 700], [880, 1014], [600, 1018], [300, 1013], [20, 1016], [24, 700], [19, 380]], 'rgba(196,160,98,0.10)');
+    leaf(1803, [[928, 74], [1250, 78], [1580, 73], [1900, 76], [1897, 400], [1901, 720], [1898, 1015], [1580, 1012], [1250, 1017], [930, 1013], [926, 720], [931, 400]], null);
+    // le carton du feutre, posé à cheval sur les deux feuilles
+    sheet(c, 1804, 860, 172, 940, 302, { jit: 3, lw: 3.5 });
+    // la bougie : une soucoupe de laiton, la cire qui a coulé, la mèche (la flamme est une pièce à part : on peut la souffler)
+    const cx = TABLE.candle[0], by = TABLE.candle[1];
+    c.save(); c.globalAlpha = 0.4; K.blob(c, r, cx + 6, by + 8, 36, 9, '#0c0a10', 0); c.restore();
+    K.blob(c, r, cx, by, 31, 8, BRASS, 3.5);
+    K.shape(c, r, [[cx - 14, by - 2], [cx - 13, by - 80], [cx - 6, by - 86], [cx + 7, by - 84], [cx + 14, by - 78], [cx + 14, by - 2]], '#efe6cc', 3.5);
+    K.shape(c, r, [[cx - 14, by - 62], [cx - 20, by - 44], [cx - 17, by - 30], [cx - 13, by - 40]], '#efe6cc', 2.5); K.shape(c, r, [[cx + 14, by - 70], [cx + 19, by - 50], [cx + 15, by - 44]], '#efe6cc', 2.5);
+    K.line(c, r, [[cx, by - 85], [cx + 1, by - 96]], 2.6, INK, 0.4);
+    if (!o.toys) { flame(c, 1805, cx - 13, by - 136); TABLE.pins.forEach((q, i) => pin(c, 1810 + i, q[0], q[1])); }
+  }
+  // La flamme (26 x 44, sa base au milieu du bas) et la punaise (28 x 28 autour de son centre).
+  function flame(c, seed, x, y) {
+    const r = K.rnd(seed);
+    K.shape(c, r, [[x + 13, y + 3], [x + 21, y + 21], [x + 20, y + 33], [x + 13, y + 41], [x + 6, y + 33], [x + 5, y + 21]], YELLOW, 2.5);
+    K.shape(c, r, [[x + 13, y + 18], [x + 17, y + 29], [x + 13, y + 37], [x + 9, y + 29]], '#e8842c', 0);
+  }
+  function pin(c, seed, x, y) {
+    const r = K.rnd(seed);
+    c.save(); c.globalAlpha = 0.4; K.blob(c, r, x + 4, y + 5, 9, 6, '#0c0a10', 0); c.restore();
+    K.blob(c, r, x, y, 9, 9, RED, 3); c.save(); c.globalAlpha = 0.5; K.blob(c, r, x - 3, y - 3, 2.6, 2.2, CREAM, 0); c.restore();
+  }
+
+  // ---------- LA SALLE DU PETIT-DÉJEUNER : le décor du tribunal (CombatScreen.VoteCards.cs, DrawTribunalCards). ----------
+  // En haut le mur : la pendule, l'avis punaisé où s'écrivent le titre et le compte des bulletins (x 425 à 1495, y 80 à 312), la plaque de la salle.
+  // En bas la table et sa nappe : les cartes des joueurs, leurs noms, leurs fiches. Tout ce qui s'écrit à l'encre reste sur du clair.
+  const SALLE = { table: 372, gavel: [180, 850], cup: [1680, 836], pendulum: [330, 222] };
+  function salleTribunal(c, o) {
+    o = o || {}; const r = K.rnd(1901), T = SALLE.table;
+    wallpaper(c, 1902, 0, 60, 1920, T - 44, { baseA: 0.55, stripeA: 0.3, noMotif: 1 }); // un mur calme : les barres de vie des joueurs s'écrivent dessus, en haut à gauche
+    box(c, r, -10, T - 50, 1930, T - 36, BRASS, 3.5); box(c, r, -10, T - 36, 1930, T, WOOD, 4);
+    // la nappe : un vichy pâle, le bord de la table en haut
+    c.save(); c.fillStyle = 'rgba(244,238,222,0.92)'; c.fillRect(0, T, 1920, 1080 - T);
+    c.fillStyle = 'rgba(190,60,45,0.10)'; for (let x = 24; x < 1920; x += 104) c.fillRect(x, T, 30, 1080 - T); for (let y = T + 40; y < 1080; y += 104) c.fillRect(0, y, 1920, 30);
+    const g = c.createLinearGradient(0, T, 0, T + 70); g.addColorStop(0, 'rgba(29,26,35,0.28)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, T, 1920, 70); c.restore();
+    K.line(c, r, [[-10, T], [960, T + 2], [1930, T]], 6, INK, 1.5);
+    // la pendule : une caisse de bois, un cadran, une fenêtre où bat le balancier (pièce à part dans le jeu)
+    const px = SALLE.pendulum[0], py = SALLE.pendulum[1];
+    box(c, r, px - 46, 96, px + 46, 318, WOOD, 5); K.shape(c, r, [[px - 56, 98], [px, 76], [px + 56, 98]], WOOD, 5);
+    K.blob(c, r, px, 156, 36, 36, '#f2e9d2', 4); for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; K.line(c, r, [[px + Math.cos(a) * 27, 156 + Math.sin(a) * 27], [px + Math.cos(a) * 32, 156 + Math.sin(a) * 32]], 2, INK, 0.2); }
+    K.line(c, r, [[px, 156], [px + 2, 134]], 3.4, INK, 0.3); K.line(c, r, [[px, 156], [px + 20, 164]], 2.6, INK, 0.3); K.blob(c, r, px, 156, 3.4, 3.4, RED, 0);
+    box(c, r, px - 30, 206, px + 30, 306, NIGHT, 3);
+    if (!o.toys) pendulum(c, 1903, px, py);
+    // l'avis punaisé (le titre du tribunal s'écrit dessus), la plaque de la salle
+    sheet(c, 1904, 425, 80, 1495, 312, { jit: 5 }); pin(c, 1905, 447, 100); pin(c, 1906, 1473, 100);
+    plaque(c, 1907, 1708, 128, 340, 46, 'PETIT-DÉJEUNER  ·  7 H À 10 H', { size: 14, spacing: 2 });
+    sconce(c, 1908, 1708, 236, 1.0);
+    // sur la nappe : le billot du marteau, la soucoupe et sa cuillère (marteau et tasse : pièces à part)
+    const gx = SALLE.gavel[0], gy = SALLE.gavel[1];
+    c.save(); c.globalAlpha = 0.3; K.blob(c, r, gx + 158, gy + 96, 62, 16, INK, 0); c.restore();
+    K.blob(c, r, gx + 152, gy + 88, 58, 15, WOOD, 4); K.blob(c, r, gx + 152, gy + 82, 58, 15, '#57403a', 3.5);
+    const ux = SALLE.cup[0], uy = SALLE.cup[1];
+    c.save(); c.globalAlpha = 0.28; K.blob(c, r, ux + 68, uy + 104, 76, 18, INK, 0); c.restore();
+    K.blob(c, r, ux + 60, uy + 96, 74, 18, '#f7f1e1', 4); K.blob(c, r, ux + 60, uy + 94, 44, 9, null, 2);
+    K.line(c, r, [[ux + 126, uy + 106], [ux + 176, uy + 118]], 5, INK, 0.4); K.blob(c, r, ux + 122, uy + 104, 9, 6, '#c9bea2', 2.5);
+    if (!o.toys) { gavel(c, 1909, gx, gy); cup(c, 1910, ux, uy); }
+    vignette(c, 0.42, 960, 560, 620, 1300);
+  }
+  // Le balancier (40 x 96, attaché en haut au milieu), le marteau (200 x 130, tenu par le bout du manche en bas à gauche), la tasse (120 x 100).
+  function pendulum(c, seed, x, y) { const r = K.rnd(seed); K.line(c, r, [[x, y - 14], [x, y + 56]], 3, BRASS, 0.3); K.blob(c, r, x, y + 62, 13, 13, BRASS, 3); }
+  function gavel(c, seed, x, y) {
+    const r = K.rnd(seed);
+    K.line(c, r, [[x + 20, y + 108], [x + 142, y + 52]], 13, INK, 0.5); K.line(c, r, [[x + 20, y + 108], [x + 142, y + 52]], 7, '#8a5a3c', 0.3);
+    c.save(); c.translate(x + 150, y + 48); c.rotate(-0.43); box(c, r, -24, -40, 24, 40, '#8a5a3c', 4.5); box(c, r, -26, -40, 26, -28, BRASS, 3); box(c, r, -26, 28, 26, 40, BRASS, 3); c.restore();
+  }
+  function cup(c, seed, x, y) {
+    const r = K.rnd(seed);
+    K.ring(c, r, x + 100, y + 56, 16, 18, 8, 10, '#f7f1e1', 3.5);
+    K.shape(c, r, [[x + 22, y + 26], [x + 98, y + 26], [x + 92, y + 78], [x + 78, y + 92], [x + 42, y + 92], [x + 28, y + 78]], '#f7f1e1', 4);
+    K.blob(c, r, x + 60, y + 27, 38, 8, '#3a2b2c', 3); K.line(c, r, [[x + 30, y + 52], [x + 90, y + 52]], 4, RED, 0.5);
+  }
+
+  // ---------- LE CARTON DU MENU : « Ne pas déranger », pendu à une poignée (760 x 960, le panneau du menu Échap, CombatScreen.cs ShowMenuPopup). ----------
+  // Coins du haut coupés, un trou (380, 50) fendu jusqu'au bord : le carton tourne autour de lui quand on le touche.
+  function menuCarton(c, paper) {
+    const r = K.rnd(1851), pts = [[70, 8], [690, 8], [748, 66], [748, 944], [10, 944], [10, 66]];
+    K.shape(c, K.rnd(1852), pts.map(q => [q[0] + 8, q[1] + 9]), INK, 0);
+    c.save(); K.wobblyPath(c, pts, K.rnd(1853), 3, true); c.clip(); c.drawImage(paper, 0, 0, 760, 960, 0, 0, 760, 960); c.fillStyle = 'rgba(255,246,222,0.35)'; c.fillRect(0, 0, 760, 960); c.restore();
+    K.shape(c, K.rnd(1853), pts, null, 6);
+    // le filet rouge des cartons d'hôtel, interrompu par le trou
+    [[[340, 28], [84, 28], [30, 82], [30, 924], [728, 924], [728, 82], [676, 28], [420, 28]], [[330, 38], [90, 38], [40, 88], [40, 914], [718, 914], [718, 88], [670, 38], [430, 38]]].forEach((l, i) => K.line(c, r, l, i ? 1.6 : 3, RED, 0.6));
+    // le trou et sa fente
+    c.save(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(380, 50, 27, 0, Math.PI * 2); c.fill(); c.fillRect(374, 0, 12, 30); c.restore();
+    K.blob(c, r, 380, 50, 28, 28, null, 5);
+    c.save(); c.globalCompositeOperation = 'destination-out'; c.fillRect(375, 0, 10, 26); c.restore();
+    K.line(c, r, [[374, 4], [374, 24]], 4, INK, 0.3); K.line(c, r, [[386, 4], [386, 24]], 4, INK, 0.3);
+  }
+
   // ---------- LE HALL DU CAROLE : le décor entier (derrière les cartes) ----------
   const HALL = { junction: 640, ground: 812 };
   function hotelHall(c, o) {
@@ -354,5 +461,5 @@
     vignette(c, 0.5, 960, 540, 640, 1300);
   }
 
-  window.lieux = { salem, bazar, BAZAR, ticket, sheet, cartouche, flask, priceTag, crystal, NIGHT, NIGHT2, WOOD, BRASS, SAGE, DUST, GREY, TITLE, TEXTE, txt, wrap, box, putCard, putFace, vignette, glow, carpet, wallpaper, sconce, key, keyRack, door, corridor, portrait, plant, bell, luggage, hotelSign, plaque, hanger, hotelHall, hotelDesk, HALL };
+  window.lieux = { salleTribunal, SALLE, pendulum, gavel, cup, menuCarton, tableCarte, TABLE, flame, pin, salem, bazar, BAZAR, ticket, sheet, cartouche, flask, priceTag, crystal, NIGHT, NIGHT2, WOOD, BRASS, SAGE, DUST, GREY, TITLE, TEXTE, txt, wrap, box, putCard, putFace, vignette, glow, carpet, wallpaper, sconce, key, keyRack, door, corridor, portrait, plant, bell, luggage, hotelSign, plaque, hanger, hotelHall, hotelDesk, HALL };
 })();
