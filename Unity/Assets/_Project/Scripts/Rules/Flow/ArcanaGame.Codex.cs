@@ -76,16 +76,38 @@ namespace Deck.Rules.Flow
             }
         }
 
+        /// <summary>Vrai (par défaut) : « Comment jouer » explique la partie sur la grande carte ; faux : l'ancienne partie en chapitres.</summary>
+        public static bool HowToGrandMap = true;
+
         /// <summary>« Comment jouer » : le jeu expliqué à quelqu'un qui s'assoit à la table pour la première fois. Les chiffres viennent des règles.</summary>
-        public static List<HowToV> HowTo(Balance b)
+        public static List<HowToV> HowTo(Balance b, bool grid = true)
         {
             HowToV P(string title, string text) => new HowToV { title = title, text = text };
+            string turn = "Tu pioches " + b.HandSize + " cartes et tu reçois " + b.Energy + " énergies. Chaque carte coûte de l'énergie. Tout le monde joue en même temps, dans l'ordre qu'il veut : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.";
+            string marks = "Chaque héros pose sa Marque sur les anges. Entaille : chaque coup lui fait plus mal. Brûlure : il perd des PV à la fin du tour. Aveu : ta première carte sur lui te donne de l'Armure. Gage : il tombe s'il lui reste peu de PV. Les états sont écrits sous chaque carte : rouge pour un malus, vert pour un bonus.";
+            if (grid)
+            {
+                // La partie sur la grande carte (refonte du 8 décembre) : la Porte à trouver, le Chef et sa Lanterne, la vie rare, les sabotages.
+                var m = new GrandMapRules();
+                return new List<HowToV>
+                {
+                    P("Le but", "Vous êtes perdus au Paradis. Trouvez la Porte que garde Melchisédech pour rentrer sur Terre. Mais l'un de vous est possédé par lui : il joue comme les autres, il sait où est la Porte, et il travaille en secret à vous perdre en route."),
+                    P("Ton tour", turn),
+                    P("Les anges", "Ils annoncent leur coup au-dessus de leur tête, puis ils frappent toute la table. Chacun pare pour soi. L'Armure ne tient qu'un tour : elle retombe à zéro au début du tour suivant. Plus la table a marché, plus les anges sont forts."),
+                    P("Les Marques et les états", marks),
+                    P("La grande carte", "Vous partez du milieu. Les cases sont face cachée : on ne voit que les voisines. À chaque pas, chacun montre une direction ; la majorité l'emporte, le Chef tranche. Combat, événement, coffre, Carole Hotel, gardien : la case dit ce qui attend. Au pas " + m.Night + ", la Nuit tombe : Melchisédech vient à vous, plus fort."),
+                    P("Le Chef et la Lanterne", "On élit un Chef au départ, puis tous les " + m.Mandate + " pas. Lui seul lit la Lanterne : elle dit à combien de pas est la Porte. Il annonce un chiffre à la table, le vrai ou un autre. Les annonces restent écrites : coche-en une pour voir les cases qu'elle désigne. Un gardien vaincu dit la vraie distance."),
+                    P("Ton deck et ta vie", "Tu pars avec des attaques et des armures simples. Après chaque combat, tu choisis parmi trois paquets de cartes : suis un même style pour gagner sa Maîtrise. La vie est rare : rien ne soigne après un combat. Seuls le Carole Hotel, les fioles et quelques événements en rendent. Ne traînez pas."),
+                    P("Le possédé", "Il voit toute la carte. Chef, il peut mentir sur la Lanterne. Il a trois sabotages, une fois chacun, sur une case voisine : gâter un événement, lâcher un ange majeur, fausser la Porte. En combat, ses Voix frappent en douce. Si c'est toi : aide juste assez pour qu'on te croie."),
+                    P("L'enquête, le tribunal et la fin", "Après chaque combat, un procès-verbal dit ce que chacun a fait, et la Taupe glisse une piste vraie à un joueur ; le possédé en glisse de fausses. Au pas " + m.TribunalAt + ", le tribunal : la table vote pour délivrer celui qu'elle croit possédé. À la Porte, il joue Melchisédech : battez-le, ou tombez tous."),
+                };
+            }
             return new List<HowToV>
             {
                 P("Le but", "Vous montez au Paradis pour le défaire, un ciel après l'autre. Mais l'un de vous est possédé par Melchisédech : il joue comme les autres, et il travaille en secret à faire tomber la table."),
-                P("Ton tour", "Tu pioches " + b.HandSize + " cartes et tu reçois " + b.Energy + " énergies. Chaque carte coûte de l'énergie. Tout le monde joue en même temps, dans l'ordre qu'il veut : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse."),
+                P("Ton tour", turn),
                 P("Les anges", "Ils annoncent leur coup au-dessus de leur tête, puis ils frappent toute la table. Chacun pare pour soi. L'Armure ne tient qu'un tour : elle retombe à zéro au début du tour suivant."),
-                P("Les Marques et les états", "Chaque héros pose sa Marque sur les anges. Entaille : chaque coup lui fait plus mal. Brûlure : il perd des PV à la fin du tour. Aveu : ta première carte sur lui te donne de l'Armure. Gage : il tombe s'il lui reste peu de PV. Les états sont écrits sous chaque carte : rouge pour un malus, vert pour un bonus."),
+                P("Les Marques et les états", marks),
                 P("Entre deux combats", "Tu pars avec des attaques et des armures simples. Après chaque combat, tu choisis parmi trois paquets de cartes : le paquet entre dans ton deck, une carte de base en sort. Suis un même style pour gagner sa Maîtrise. Le chemin se vote. Au Carole Hotel, on se soigne et on achète. Tu portes jusqu'à " + b.FioleSlots + " fioles."),
                 P("Les événements", "Les combats sont durs. Ce qui fait gagner la table, ce sont les événements votés : coffres de reliques, soins, souvenirs rares. Votez bien, ils paient fort. Le possédé peut les gâcher sans se montrer."),
                 P("Le possédé", "Il a des Voix : des coups en douce pendant les combats, dont personne ne voit d'où ils viennent. Tant qu'il reste caché, il amasse de la Dîme et s'en sert pour renforcer le Paradis. Si c'est toi : aide juste assez pour qu'on te croie."),
@@ -151,7 +173,7 @@ namespace Deck.Rules.Flow
             }
             v.foes = v.foes.OrderBy(f => f.chapter == 0 ? 99 : f.chapter).ThenBy(f => f.boss).ThenBy(f => f.elite).ThenBy(f => f.name, StringComparer.Ordinal).ToList();
             v.keywords = FlowGlossary.All;
-            v.howTo = HowTo(Cat.Balance);
+            v.howTo = HowTo(Cat.Balance, Opt.Grid || HowToGrandMap);
             return v;
         }
     }

@@ -51,6 +51,9 @@ namespace Deck.UI
 
         public void OpenCollection(int tab)
         {
+            // « Comment jouer » suit la partie : la grande carte (par défaut), ou les chapitres si on y est revenu en secours
+            bool helpGrid = TitleMenu.GrandMapGame || (Flow != null && Flow.grid != null && Flow.grid.on);
+            if (helpGrid != F.ArcanaGame.HowToGrandMap) { F.ArcanaGame.HowToGrandMap = helpGrid; _codex = null; }
             _codex = _codex ?? F.ArcanaGame.CodexOf();
             if (_colLayer == null)
             {
@@ -217,14 +220,14 @@ namespace Deck.UI
                     r.sizeDelta -= new Vector2(124f, 0f);
                     tx.enableAutoSizing = true; tx.fontSizeMin = 13;
                 }
-                HowToPicture(t, i);
+                HowToPicture(t, pages[i].title);
             }
             DebugCollectionLast = "comment_jouer:" + pages.Count;
             return 3 * 284f + 10f;
         }
 
         /// <summary>Le petit dessin d'une page : des pièces déjà dans le jeu.</summary>
-        private void HowToPicture(RectTransform ticket, int i)
+        private void HowToPicture(RectTransform ticket, string pageTitle)
         {
             RectTransform pic = UiKit.Rect("Dessin", ticket);
             Local(pic, -274f + 68f, 10f, 116f, 160f);
@@ -245,22 +248,26 @@ namespace Deck.UI
                 Local(r, x, y, w * 1.2f, w * 1.5625f * 1.2f);
                 r.localEulerAngles = new Vector3(0, 0, tilt);
             }
-            switch (i)
+            // le dessin suit le titre de la page (les pages ne sont pas les mêmes sur la grande carte et en chapitres)
+            switch (pageTitle)
             {
-                case 0: { string[] cl = { "rat", "crapaud", "hibou", "serpent" }; for (int k = 0; k < 4; k++) Card(FlipNamed(cl[k]), -30f + k * 20f, -10f + k * 8f, 64f, 10f - k * 7f); break; }
-                case 1: Sprite("picto_main", 96, 96); break;
-                case 2: Card(FlipNamed("gabriel") ?? FlipNamed("clairon"), 0, 0, 96f, -3f); break;
-                case 3: Sprite("picto_oeil", 104, 68); break;
-                case 4: Sprite("hotel_sonnette", 104, 104); break;
-                case 5:
+                case "Le but": { string[] cl = { "rat", "crapaud", "hibou", "serpent" }; for (int k = 0; k < 4; k++) Card(FlipNamed(cl[k]), -30f + k * 20f, -10f + k * 8f, 64f, 10f - k * 7f); break; }
+                case "Ton tour": Sprite("picto_main", 96, 96); break;
+                case "Les anges": Card(FlipNamed("gabriel") ?? FlipNamed("clairon"), 0, 0, 96f, -3f); break;
+                case "Les Marques et les états": Sprite("picto_oeil", 104, 68); break;
+                case "La grande carte": Sprite("picto_fleche", 92, 92); break;
+                case "Le Chef et la Lanterne": Sprite("picto_couronne", 96, 96); break;
+                case "Ton deck et ta vie": Sprite("picto_coeur", 96, 96); break;
+                case "Entre deux combats": Sprite("hotel_sonnette", 104, 104); break;
+                case "Les événements":
                 {
                     Texture2D rt = _codex.relics.Count > 0 ? RelicTex(_codex.relics[0].id) : null;
                     if (rt != null) { RectTransform r = UiKit.Rect("Relique", pic); var ri = r.gameObject.AddComponent<RawImage>(); ri.texture = rt; ri.raycastTarget = false; Local(r, 0, 0, 104, 104); }
                     else Sprite("picto_couronne", 96, 96);
                     break;
                 }
-                case 6: Sprite("picto_oeil", 104, 68, UiKit.Hex(0xe8573f)); break;
-                case 7: Sprite("bulletin", 104, 72); break;
+                case "Le possédé": Sprite("picto_oeil", 104, 68, UiKit.Hex(0xe8573f)); break;
+                case "L'enquête": Sprite("bulletin", 104, 72); break;
                 default: Sprite("tampon_ordonne", 116, 60); break;
             }
         }
