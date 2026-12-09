@@ -2371,6 +2371,7 @@ namespace Deck.UI
                     if (!_deathsShot.Contains(d) && View(Seat).phase == "Combat" && !View(Seat).over)
                     {
                         _deathsShot.Add(d);
+                        Screen.DebugMap(false); Screen.DebugCloseMemory(); yield return null; // la scène du combat seule (pas la carte ni sa légende par-dessus)
                         yield return Shot("../coups/unity_mort_" + d + ".png");
                         // le tas de cendre, une fois la carte brûlée (il reste posé 0,7 s)
                         if (d == "cendre") { while (Screen.DebugNow < at + 1.5f) yield return null; if (View(Seat).phase == "Combat" && !View(Seat).over) yield return Shot("../coups/unity_mort_cendre_tas.png"); }

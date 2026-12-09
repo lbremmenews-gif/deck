@@ -256,7 +256,7 @@ namespace Deck.Net
                 if (_autoRole != null) NetTable.BotPace = 0.12f;
                 else _table.ScreenBusy = () => _screen == Screen.Game && _ui != null ? _ui.CombatBusy : 0f;
                 _table.Changed += () => { _viewVersion++; _dirty = true; };
-                _table.Notice += t => { _message = t; _messageIsError = true; _dirty = true; if (_screen == Screen.Game) _ui.SetStatus(t, true); Debug.Log("[AUTOTEST] message : " + t + (t.StartsWith("Action refusée") ? " (dernière intention : " + _lastIntentText + " ; état : " + _hbState + ")" : "")); };
+                _table.Notice += t => { _message = t; _messageIsError = true; _dirty = true; if (_screen == Screen.Game) _ui.SetStatus(t, true); if (t.StartsWith("Action refusée")) { if (_lastIntentText == _refText) _refCount++; else { _refText = _lastIntentText; _refCount = 1; } } Debug.Log("[AUTOTEST] message : " + t + (t.StartsWith("Action refusée") ? " (dernière intention : " + _lastIntentText + " ; état : " + _hbState + ")" : "")); };
                 _dirty = true;
             }
             if (_table != null && _table.GameStarted && _table.MyView != null && _screen != Screen.Game) SetScreen(Screen.Game, "", false);
@@ -499,6 +499,17 @@ namespace Deck.Net
             if (_viewVersion == _lastViewSeen && Time.time - _lastSendAt < 2f) return; // attendre la réponse de l'hôte
             if (v.isTraitor) _ui.MarkRevealSeen(v.playerId);
             Deck.Rules.Flow.FlowIntent fi = v.hasFlow ? Deck.Rules.Flow.FlowBot.Act(v.flow, new Deck.Rules.Rng((ulong)(_autoSent * 7919 + v.playerId + 1))) : null;
+            // la même carte refusée trois fois de suite (FlowBot ne sait pas qu'un ange refuse certains coups) : le robot finit son tour
+            // au lieu de boucler (essai en ligne à 2 du 9 décembre : 3 221 refus de la même carte au gardien de l'étage 1)
+            string wantTxt = fi == null ? "" : fi.Kind + " a=" + fi.a + " b=" + fi.b + " c=" + fi.c + " (phase " + v.flow.phase + ", " + v.phase + ")";
+            if (fi != null && fi.Kind == Deck.Rules.Flow.IntentKind.PlayCard && wantTxt == _refText && _refCount >= 3)
+            {
+                var card = v.flow.combat != null ? v.flow.combat.hand.FirstOrDefault(x => x.index == fi.a) : null;
+                var foe = v.flow.combat != null ? v.flow.combat.foes.FirstOrDefault(x => x.id == fi.b) : null;
+                Debug.Log("[AUTOTEST] carte refusée " + _refCount + " fois : « " + (card != null ? card.name : "?") + " » sur " + (foe != null ? "« " + foe.name + " » (" + foe.ruleName + " : " + foe.ruleState + ", lié à " + foe.bound + ")" : "la cible " + fi.b) + " ; le robot finit son tour");
+                fi = Deck.Rules.Flow.FlowIntent.Of(v.playerId, Deck.Rules.Flow.IntentKind.EndTurn);
+                _refCount = 0;
+            }
             PlayerIntent intent = fi == null ? null : fi.Kind == Deck.Rules.Flow.IntentKind.MapDraw && fi.pts != null ? PlayerIntent.MapDraw(v.playerId, fi.pts) : PlayerIntent.Flow(v.playerId, fi.Kind, fi.a, fi.b, fi.c);
             if (intent == null) return;
             _lastViewSeen = _viewVersion;
@@ -512,7 +523,8 @@ namespace Deck.Net
 
         // ------------------------------------------------------------------ essais en ligne : toutes les 30 s, où en est la partie et qui elle attend
         private float _hbNext;
-        private string _hbState = "";
+        private string _hbState = "", _refText = "";
+        private int _refCount;
         private void Heartbeat(PlayerView v)
         {
             if (v == null || !v.hasFlow || v.flow == null) return;
