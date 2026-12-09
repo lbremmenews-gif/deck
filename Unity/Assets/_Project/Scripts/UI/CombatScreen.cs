@@ -1207,12 +1207,12 @@ namespace Deck.UI
             int n = Mathf.Clamp(meta.uses, 0, meta.breakIn);
             Image tag = Img(frame, "__aucun", "Rodage");
             tag.sprite = null; tag.color = UiKit.Ink; tag.raycastTarget = false;
-            Local(tag.rectTransform, 72 - 192, 100 - 300, 80, 30);
+            Local(tag.rectTransform, 92 - 192, 107 - 300, 120, 44); // 120 × 44 : la carte en main est réduite, 80 × 30 s'y lisait mal
             string label = n + " sur " + meta.breakIn;
             TextMeshProUGUI t = Txt(tag.transform, label, 20, UiKit.Cream, true, TextAlignmentOptions.Center);
             if (_cardTextBoldFont != null) t.font = _cardTextBoldFont;
             UiKit.Stretch(t.rectTransform);
-            t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 20;
+            t.enableAutoSizing = true; t.fontSizeMin = 18; t.fontSizeMax = 30;
             DebugBreakInTags++; DebugBreakInText = label;
         }
 

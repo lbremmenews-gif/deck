@@ -462,7 +462,13 @@ namespace Deck.UI
                 if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 8 && !v.flow.vigil.ready) && View(me).flow.reports.Count > 0) { vigilSeed = s; break; }
             }
             Debug.Log("[CLIC] lot indices : graine " + vigilSeed + " (la première qui arrive à la Veillée)");
-            if (vigilSeed >= 0) { _c.NewGame(vigilSeed); foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f); }
+            if (vigilSeed >= 0)
+            {
+                _c.NewGame(vigilSeed); foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+                // la nouvelle partie rejoue la cinématique de la possession ; son voile prend les clics tant qu'elle dure (c'est voulu) :
+                // on la laisse finir, sinon le premier clic de la Veillée tombe dessus
+                for (float w = 0f; _c.Ui.CinematicPlaying && w < 15f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+            }
             if (View(me).hasFlow && View(me).flow.clues)
             {
                 if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 7 && v.flow.trial.iAct && v.flow.trial.myPick == -2))

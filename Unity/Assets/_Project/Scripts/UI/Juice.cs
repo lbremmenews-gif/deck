@@ -322,18 +322,29 @@ namespace Deck.UI
         private static readonly List<(Vector2 c, float hw, float hh, float at)> _recentWords = new List<(Vector2, float, float, float)>();
         public static int DebugWordShifts;
 
-        private static Vector2 FreeWordSpot(string word, Vector2 at, float size)
+        /// hw, hh : la demi-largeur et la demi-hauteur VRAIES du mot (mesurées sur le texte, coup de tampon compris).
+        /// Le mot reste dans l'écran ; s'il tombe sur un mot récent il monte d'une ligne, et s'il n'a plus de place en haut il descend.
+        private static Vector2 FreeWordSpot(Vector2 at, float hw, float hh)
         {
-            float now = Real, hw = word.Length * size * 0.34f + 10f, hh = size * 0.62f;
+            float now = Real, top = 110f + hh, bottom = StageH - 200f - hh;
             _recentWords.RemoveAll(w => now - w.at > 1.0f);
-            for (int tries = 0; tries < 3; tries++)
+            at.x = Mathf.Clamp(at.x, hw + 16f, StageW - hw - 16f);
+            Vector2 start = at;
+            bool down = false;
+            for (int tries = 0; tries < 6; tries++)
             {
                 bool hit = false;
                 foreach (var w in _recentWords)
-                    if (Mathf.Abs(w.c.x - at.x) < w.hw + hw && Mathf.Abs(w.c.y - at.y) < w.hh + hh) { hit = true; at.y = w.c.y - w.hh - hh - 4f; DebugWordShifts++; break; }
+                    if (Mathf.Abs(w.c.x - at.x) < w.hw + hw && Mathf.Abs(w.c.y - at.y) < w.hh + hh)
+                    {
+                        hit = true; DebugWordShifts++;
+                        at.y = down ? w.c.y + w.hh + hh + 34f : w.c.y - w.hh - hh - 34f; // 34 : un mot monte de 30 pendant sa vie
+                        if (!down && at.y < top) { down = true; at.y = start.y; }
+                        break;
+                    }
                 if (!hit) break;
             }
-            at.y = Mathf.Max(at.y, 110f + hh); // jamais sous la barre du haut
+            at.y = Mathf.Clamp(at.y, top, Mathf.Max(top, bottom)); // jamais sous la barre du haut, jamais sur la main
             _recentWords.Add((at, hw, hh, now));
             return at;
         }
@@ -342,9 +353,13 @@ namespace Deck.UI
         {
             if (!Ready || Quiet || string.IsNullOrEmpty(word)) return;
             DebugLastWord = word; DebugWordCount++;
-            at = FreeWordSpot(word, at, size);
-            RectTransform rt = Rect("Mot " + word, _layer, at.x, at.y, 700f, size * 1.5f);
+            RectTransform rt = Rect("Mot " + word, _layer, at.x, at.y, 1400f, size * 1.5f);
             TextMeshProUGUI t = Label(rt, word, size, color, true);
+            t.characterSpacing = 4f;
+            // la vraie largeur du mot (les longs, COUP DE GRÂCE, LA PEAU REPOUSSE, dépassaient la boîte et sortaient de l'écran)
+            float wPx = t.GetPreferredValues(word).x + 24f;
+            rt.sizeDelta = new Vector2(wPx, size * 1.5f);
+            at = FreeWordSpot(at, wPx * 0.5f * 1.15f, size * 0.62f * 1.15f + wPx * 0.5f * 0.09f); // + la pente du mot (jusqu'à 5 degrés)
             t.characterSpacing = 4f;
             t.outlineWidth = 0.22f;
             t.outlineColor = UiKit.Ink;
