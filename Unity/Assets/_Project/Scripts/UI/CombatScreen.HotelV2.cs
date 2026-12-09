@@ -118,11 +118,17 @@ namespace Deck.UI
             t.enableAutoSizing = true; t.fontSizeMin = 14; t.fontSizeMax = 23;
             if (offered)
             {
+                // L'étiquette porte déjà le mot « offert » dans son dessin : pas de texte par-dessus (il s'écrivait deux fois, décalé).
+                // Posée au-dessus du bout droit de la pancarte, sans la toucher (retour des bêta-testeurs du 9 déc. : elle chevauchait « … CARTE »).
                 Image tag = Img(_phase, "etiquette_offert", "Offert");
-                Place(tag.rectTransform, cx + 200, 270, 96, 41);
+                Place(tag.rectTransform, cx + (large ? 216f : 138f) - 52f, 302f - 45f - 26f, 96, 41);
                 tag.rectTransform.localEulerAngles = new Vector3(0, 0, -4f);
-                TextMeshProUGUI tt = Txt(tag.rectTransform, "offert", 18, UiKit.Ink, true);
-                Local(tt.rectTransform, 2, -2, 90, 30);
+                if (tag.sprite == null)
+                {
+                    tag.color = UiKit.Ochre;
+                    TextMeshProUGUI tt = Txt(tag.rectTransform, "offert", 18, UiKit.Ink, true);
+                    Local(tt.rectTransform, 2, -2, 90, 30);
+                }
             }
             TextMeshProUGUI l = Txt(_phase, line, 22, UiKit.Ink, false);
             Place(l.rectTransform, cx, 852, 420, 34);
