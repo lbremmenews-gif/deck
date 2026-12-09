@@ -686,6 +686,11 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.8f);
                 Check(Screen.DebugCollectionTab == 1 && Screen.DebugCollectionCards > 20, "onglet Rat (" + Screen.DebugCollectionCards + " cartes)");
                 yield return Shot("../collection/unity_croche_patte.png");
+                // l'onglet « Comment jouer » : neuf pages, réécrites pour la grande carte
+                Screen.ShowCollectionTab(0);
+                yield return new WaitForSecondsRealtime(0.8f);
+                Check(Screen.DebugCollectionTab == 0 && Screen.DebugCollectionLast == "comment_jouer:9", "onglet Comment jouer : neuf pages (" + Screen.DebugCollectionLast + ")");
+                yield return Shot("../collection/unity_comment_jouer.png");
                 yield return Key(UnityEngine.InputSystem.Key.Escape);
                 yield return new WaitForSecondsRealtime(0.4f);
                 if (Screen.CollectionOpen) { Debug.Log("[CLIC] (Échap non reçu : fermeture par la croix)"); yield return Click(new Vector2(1810f, 76f)); yield return new WaitForSecondsRealtime(0.4f); }
