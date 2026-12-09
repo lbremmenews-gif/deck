@@ -51,7 +51,7 @@ namespace Deck.Rules.Flow
         /// Les premiers étages font SmallN de côté, le dernier FinalN. Le tribunal se tient en arrivant à l'étage TribunalFloor (compté de 0).
         public int Floors = 4, SmallN = 7, FinalN = 9, TribunalFloor = 2;
         /// L'Éveil suit les pas de toute la partie : Run.Steps = pas * AwakeNum / AwakeDen.
-        public int AwakeNum = 1, AwakeDen = 2;
+        public int AwakeNum = 2, AwakeDen = 5;
 
         /// Les règles d'un étage (0 = le premier). Un petit étage : une carte de SmallN, peu de lieux ; le dernier : FinalN, davantage.
         public GrandMapRules ForFloor(int floor)
@@ -59,7 +59,7 @@ namespace Deck.Rules.Flow
             var k = (GrandMapRules)MemberwiseClone();
             bool last = floor >= Floors - 1;
             k.SeeHotels = true; k.SeeGardiens = false; k.SeeChrist = false;
-            k.CombatPercent = 60; k.EventPercent = 20;
+            k.CombatPercent = 75; k.EventPercent = 15;
             // Étages de 7 sur 7 puis 9 sur 9 (Loïc, 9 décembre : « les maps de 5x5 sont trop petites »). La Porte reste assez près du centre
             // pour que la partie ne s'allonge pas : la place en plus sert à explorer (Carole Hotel, coffres), pas à marcher plus.
             if (last) { k.N = FinalN; k.DoorMin = 3; k.DoorMax = 6; k.Gardiens = 2; k.Hotels = 3; k.Coffres = 4; k.Sacres = 1; k.Cloches = 1; k.Pieges = 4; k.Christs = 0; k.Secrets = 3; k.Night = 12; }

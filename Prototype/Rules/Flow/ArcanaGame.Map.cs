@@ -655,7 +655,7 @@ namespace Deck.Rules.Flow
         // table sous sa forme démoniaque (il la joue comme Melchisédech au combat final, en plus faible). Vaincu, il revient parmi les siens
         // avec un jeu de départ, et l'un des joueurs (lui compris) devient possédé en secret. S'il gagne, la partie est finie.
 
-        public const int RevealHpPercent = 45;
+        public const int RevealHpPercent = 60;
         public static bool BotsReveal = true;
         private bool _gRevealUsed, _gRevealFight;
         /// Le combat en cours (ou celui qui a fini la partie) est celui de la Révélation.
