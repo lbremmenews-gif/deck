@@ -154,6 +154,45 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Le_Tri_le_joueur_designe_lui_meme_les_cartes_qui_sortent_avec_le_paquet()
+        {
+            // « Le Tri » (fil combat, 9 décembre) : quand il ne reste plus de cartes de base en double, prendre un paquet demande au joueur
+            // de choisir les cartes qui sortent. Le déroulé porte ses choix dans TakeReward (pts) ; la vue dit combien il doit en choisir.
+            bool tried = false;
+            for (ulong seed = 61; seed < 75 && !tried; seed++)
+            {
+                ArcanaGame g = NewGame(seed);
+                if (!Play(g, seed, x => x.Phase == FlowPhase.Reward && x.ViewFor(0).reward.packSize > 1 && !x.ViewFor(0).reward.done)) continue;
+                if (g.Phase != FlowPhase.Reward) continue;
+                // un deck sans double : une seule carte de chaque
+                HeroLoadout l = g.Run.Party[0];
+                l.Deck = l.Deck.GroupBy(c => c.Def.Id).Select(gr => gr.First()).ToList();
+                FlowView v = g.ViewFor(0);
+                PackV pack = v.reward.packs[0];
+                Assert.True(pack.sort > 0, "sans carte de base en double, le paquet doit demander un Tri");
+                Assert.Equal(g.Run.SortCount(0), pack.sort);
+                int n = v.deck.Count;
+                Assert.Equal(l.Deck.Count, n);
+                // je sors la première carte de mon deck et la dernière carte du paquet
+                CardInst first = l.Deck[0];
+                string lastOfPack = pack.cards[pack.cards.Count - 1].id;
+                var places = new List<int> { 0, n + pack.cards.Count - 1 };
+                while (places.Count < pack.sort) places.Add(places.Count - 1);
+                var it = FlowIntent.Of(0, IntentKind.TakeReward, 0);
+                it.pts = places.Take(pack.sort).ToArray();
+                int before = l.Deck.Count, sameBefore = l.Deck.Count(c => c.Def.Id == lastOfPack);
+                Assert.True(g.Apply(it));
+                Assert.DoesNotContain(first, l.Deck);
+                // la carte du paquet que j'ai désignée n'est pas restée (sauf si la première carte de mon deck était la même)
+                if (pack.sort >= 2 && first.Def.Id != lastOfPack) Assert.Equal(sameBefore, l.Deck.Count(c => c.Def.Id == lastOfPack));
+                Assert.Equal(before + pack.cards.Count - g.Run.PackRemoveNow, l.Deck.Count);
+                Assert.True(g.ViewFor(0).reward.done);
+                tried = true;
+            }
+            Assert.True(tried, "aucune partie n'a proposé de paquets au joueur 1");
+        }
+
+        [Fact]
         public void La_Dime_vient_des_elections_pas_des_combats()
         {
             ArcanaGame g = NewGame(31);

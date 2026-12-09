@@ -168,6 +168,17 @@ namespace Deck.Authority
             return pts.Count >= 4 && pts.Count % 2 == 0 ? pts.ToArray() : null;
         }
 
+        /// <summary>« Le Tri » : une courte liste de places, « 3,17 ». Rien de lisible : null (le jeu choisira).</summary>
+        private static int[] ParsePlaces(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return null;
+            string[] parts = s.Split(',');
+            if (parts.Length > 8) return null;
+            var r = new int[parts.Length];
+            for (int k = 0; k < parts.Length; k++) if (!int.TryParse(parts[k], out r[k]) || r[k] < 0) return null;
+            return r;
+        }
+
         private static int[] ParseTriple(string s)
         {
             if (string.IsNullOrEmpty(s)) return null;
@@ -190,6 +201,8 @@ namespace Deck.Authority
                         if (fi.Kind == FK.MapDraw || fi.Kind == FK.Depose) fi.pts = ParsePoints(i.s1);
                         // une piste glissée sous une porte : mesure, forme, n° du combat (trois nombres)
                         if (fi.Kind == FK.Plant) fi.pts = ParseTriple(i.s1);
+                        // « Le Tri » : les cartes que le joueur sort en prenant un paquet (places dans son jeu ou dans le paquet)
+                        if (fi.Kind == FK.TakeReward && !string.IsNullOrEmpty(i.s1)) fi.pts = ParsePlaces(i.s1);
                         return fi;
                     }
                 case IntentKind.PlayCard: return FlowIntent.Of(p, FK.PlayCard, i.a, i.b, i.c);

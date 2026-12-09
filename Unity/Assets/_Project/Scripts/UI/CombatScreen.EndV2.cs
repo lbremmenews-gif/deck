@@ -60,7 +60,7 @@ namespace Deck.UI
         private void DrawRewardV2(PlayerView v, F.FlowView f)
         {
             F.RewardV r = f.reward;
-            if (!_rewardSeen) { _rewardSeen = true; Sfx.Play("butin"); _rewardShownAt = -1f; _arrived.Clear(); }
+            if (!_rewardSeen) { _rewardSeen = true; Sfx.Play("butin"); _rewardShownAt = -1f; _arrived.Clear(); TriReset(); }
             if (!_rewardIntroDone && !r.done)
             {
                 // en mode enquête : le procès-verbal du combat et la piste glissée, à la place du simple ruban
@@ -71,6 +71,9 @@ namespace Deck.UI
                 EndIntro("VICTOIRE", UiKit.Ochre, line, () => { _rewardIntroDone = true; Redraw(); }, true);
                 return;
             }
+            // « Le Tri » : le paquet choisi demande de désigner les cartes qui sortent ; son écran prend toute la place
+            if (r.done) TriReset();
+            else if (DrawTri(v, f, r)) return;
             PaperVeil(_phase);
             TitleRibbon("VICTOIRE", 134, 640, 76, UiKit.Ochre, UiKit.Ink, 46);
             if (r.goldGained > 0)

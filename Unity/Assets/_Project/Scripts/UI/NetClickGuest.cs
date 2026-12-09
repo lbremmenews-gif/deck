@@ -314,6 +314,15 @@ namespace Deck.UI
                     }
                 case FK.TakeReward:
                     {
+                        // « Le Tri » : le paquet pris demande de choisir les cartes qui sortent ; l'invité du test laisse le jeu choisir
+                        if (Screen.DebugTriOpen)
+                        {
+                            Vector2 q = Screen.DebugTargetStage("tri:jeu");
+                            if (q.x < -900f) break;
+                            yield return ClickStage(q);
+                            label = "Tri : le jeu choisit"; clicked = true;
+                            break;
+                        }
                         Vector2 p = Screen.DebugTargetStage("reward:" + fi.a);
                         if (p.x < -900f) break;
                         yield return ClickStage(p);

@@ -799,7 +799,8 @@ namespace Deck.Rules.Flow
                 {
                     // Un paquet entier : ses cartes entrent, une carte de base en double sort (pas de Troc en plus).
                     if (it.b != -1) return false;
-                    _packGone[p] = Run.TakePack(p, pack).Select(c => c.Name).ToList();
+                    // « Le Tri » : pts porte les cartes que le joueur choisit de sortir (voir IntentKind.TakeReward) ; sans pts, le jeu choisit
+                    _packGone[p] = Run.TakePack(p, pack, it.pts).Select(c => c.Name).ToList();
                     _packTook[p] = pack.Name;
                     // Toute la table sait quel paquet chacun prend (pas les cartes) ; rien si le choix est personnel (Les Deux Casiers).
                     if (!_rewardHidden) Say("paquet", Run.Party[p].Name + " prend « " + pack.Name + " ».", 0, -1, "paquet_pris");
@@ -1651,7 +1652,7 @@ namespace Deck.Rules.Flow
                     for (int i = 0; i < _packs[seat].Count; i++)
                     {
                         CardPack pk = _packs[seat][i];
-                        var pv = new PackV { index = i, id = pk.Id ?? "", name = pk.Name ?? "", text = pk.Text ?? "", style = pk.Style ?? "", mine = pk.Mine, remove = pk.Cards.Count > 1 ? pk.Remove : 0 };
+                        var pv = new PackV { index = i, id = pk.Id ?? "", name = pk.Name ?? "", text = pk.Text ?? "", style = pk.Style ?? "", mine = pk.Mine, remove = pk.Cards.Count > 1 ? pk.Remove : 0, sort = pk.Cards.Count > 1 ? Run.SortCount(seat) : 0 };   // compté sur le deck d'aujourd'hui, comme le fera TakePack
                         for (int c = 0; c < pk.Cards.Count; c++)
                         {
                             CardV cv = CardOf(pk.Cards[c], c);

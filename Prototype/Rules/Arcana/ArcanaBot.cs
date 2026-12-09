@@ -474,6 +474,25 @@ namespace Deck.Rules.Arcana
             return best;
         }
 
+        /// « Le Tri » : les n cartes les moins utiles de ce deck (celles qu'un robot sort quand un paquet l'exige, et celles que le jeu sort
+        /// pour un joueur qui n'a pas choisi). On garde son style, les cartes rares et les cartes améliorées ; les cartes de base partent d'abord.
+        public static List<CardInst> PickSort(ArcanaCatalog cat, HeroLoadout l, List<CardInst> pool, int n, BotStyle st)
+        {
+            string mine = ArcanaBag.Progress(cat, l).Style ?? l.Style;
+            double Worth(CardInst c)
+            {
+                ArcanaCard d = c.Def;
+                if (d.Rarity == Rarity.Depart) return c.Up ? 1 : 0;
+                if (d.Louche) return st == BotStyle.Traitre ? 40 : -5;
+                double v = 4 + ArcanaCombat.RarityRank(d.Rarity) * 1.8 + (c.Up ? 2.5 : 0) + c.Perm * 0.5;
+                if (mine != null && d.InStyle(mine)) v += 3.5;
+                if (d.Kind == CardKind.Pouvoir && pool.Count(o => o.Def.Id == d.Id) > 1) v -= 4;
+                if (d.Accord && st == BotStyle.Solo) v -= 2;
+                return v;
+            }
+            return pool.Where(ArcanaRun.CanSort).Select((c, i) => new { c, i }).OrderBy(x => Worth(x.c)).ThenBy(x => x.i).Take(Math.Max(0, n)).Select(x => x.c).ToList();
+        }
+
         public static ArcanaCard PickReward(List<ArcanaCard> offers, HeroLoadout l, BotStyle st, Rng rng)
         {
             ArcanaCard best = null; double bs = 0;

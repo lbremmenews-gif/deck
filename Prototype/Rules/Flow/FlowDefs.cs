@@ -38,6 +38,7 @@ namespace Deck.Rules.Flow
         EndTurn = 2,
         UseVoice = 3,     // a = ShadowOp, b = cible (id d'unité)
         TakeReward = 4,   // a = index de l'offre ; b = -1 la carte s'ajoute au jeu ; b = -2 le Troc : elle prend la place de la carte de base proposée (reward.swapIndex) ; b >= 0 : elle prend la place de cette carte de départ du deck
+                          // « Le Tri » (paquet dont sort > 0) : pts = les places des cartes que je sors ; 0..n-1 = une carte de mon deck (view.deck), n + k = la k-ième carte du paquet. Sans pts : le jeu choisit.
         SkipReward = 5,
         VoteEvent = 6,    // a = option, ou joueur désigné, ou -1 pour « rien à déclarer »
         ExtraBallot = 7,  // possédé seulement, votes secrets qui le permettent
@@ -481,6 +482,7 @@ namespace Deck.Rules.Flow
         public string style = "";         // l'archétype, vide pour le pêle-mêle
         public bool mine;                 // c'est mon style : à signaler (« ton style »)
         public int remove;                // cartes de base qui sortent du deck si on le prend (0 pour un souvenir seul)
+        public int sort;                  // « Le Tri » : parmi les cartes qui sortent, combien je dois choisir moi-même (0 : rien à choisir). Voir TakeReward, pts.
         public List<CardV> cards = new List<CardV>();
     }
 
