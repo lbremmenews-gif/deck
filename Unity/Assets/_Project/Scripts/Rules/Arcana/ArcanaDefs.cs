@@ -52,7 +52,10 @@ namespace Deck.Rules.Arcana
         /// Slip : Glissant (le prochain coup d'ange est esquivé). Fish : repêche dans sa défausse la carte la plus chère (Candle 1 : une Attaque).
         Bubble, Pop, Slip, Fish,
         /// Le Chien. Fang : +Amount Croc pour le combat. DogBite : il mord Amount fois. Prey : l'ange visé devient sa Proie.
-        Fang, DogBite, Prey
+        Fang, DogBite, Prey,
+        /// La Gueule du Serpent : Gober un ange (s'il meurt avant le prochain tour, une Proie arrive dans la main du Serpent) ; avaler une Proie.
+        /// Le Couteau Planté du Rat : Amount dégâts à cet ange pour chaque autre carte que le Rat joue.
+        Gobble, Swallow, Knife
     }
 
     /// Ce qui s'ajoute au montant d'un effet : Amount + Per × (ce que compte Scale).
@@ -66,7 +69,9 @@ namespace Deck.Rules.Arcana
         /// Bulles en l'air du Poisson ; cartes dans sa défausse ; Croc du Chien.
         Bubbles, DiscardPile, Fang,
         /// Glissant du Poisson ; le double sur la Proie du Chien.
-        Slip, DoubleIfPrey
+        Slip, DoubleIfPrey,
+        /// Le Ventre du héros (Proies avalées depuis le début de la partie) × Per / Div.
+        Belly
     }
 
     public enum CostRule { None, PerAllyAttacker, PerExhaustAnyone, PerKept }
@@ -97,7 +102,9 @@ namespace Deck.Rules.Arcana
         /// les alliés frappent sa Proie plus fort ; du Croc au début de chaque tour.
         AllyBite, BiteEvery, GuardBite, HurtFang, BiteTwice, BiteAll, PreyShare, TurnFang,
         /// Une bulle au début de chaque tour (Poisson) ; plus de dégâts sur la Proie, qui se remplace seule ; chaque morsure protège le plus blessé (Chien).
-        TurnBubble, PreyMore, BiteArmor
+        TurnBubble, PreyMore, BiteArmor,
+        /// La Gueule du Serpent (ArcanaGueule.cs) : chaque Proie avalée frappe tous les anges ; chaque Proie avalée fait piocher.
+        SwallowAoe, SwallowDraw
     }
 
     public sealed class Fx
@@ -148,6 +155,10 @@ namespace Deck.Rules.Arcana
         public bool NeedsEmptyDraw;
         /// Trophée : gagne ce bonus de dégâts pour toute la partie chaque fois qu'elle achève un ennemi.
         public int KillGrow;
+        /// « Rodage » : après ce nombre d'utilisations dans la partie, la carte s'améliore toute seule (0 : pas de Rodage).
+        public int BreakIn;
+        /// « Peau de Crapaud » : tant que la carte est dans la main, chaque ange qui frappe le héros perd ces PV (et le premier coup du tour donne 1 Force).
+        public int HandThorns;
         /// Ce que fait le héros sur l'illustration, en une ligne (pour le fil qui dessine).
         public string Scene;
         public string Archetype;
@@ -351,6 +362,15 @@ namespace Deck.Rules.Arcana
         /// Ensuite le joueur choisit lui-même les cartes qui sortent (parmi tout son deck, cartes du paquet comprises, sauf les Malédictions).
         /// Le deck se construit puis s'affine : il gagne une carte par paquet au lieu de trois.
         public bool PackSort = true;
+        /// La Gueule : vrai = un ange reste Gobé jusqu'à sa mort ; faux = seulement jusqu'au début du prochain tour.
+        /// « Gober » : le Serpent avale tout rond un ange à qui il reste GobblePercent % de sa vie ou moins (plus GobbleBellyPer PV par point de Ventre).
+        /// Les gardiens et Melchisédech sont trop gros : ils ne s'avalent pas.
+        public int GobblePercent = 33;
+        public int GobbleBellyPer = 0;
+        /// Gober un gardien ou Melchisédech : une bouchée (une Proie) par tour au plus.
+        public bool GobbleBite = true;
+        /// Le Ventre ne grossit pas au-delà.
+        public int BellyMax = 12;
         /// La Maîtrise : quand un joueur a MasteryFirst cartes gagnées d'un même style, une carte de ce style vient en plus dans sa main
         /// au début de chaque combat ; à MasterySecond, la première carte de ce style qu'il joue à chaque tour coûte 1 de moins.
         public int MasteryFirst = 4;
@@ -364,8 +384,8 @@ namespace Deck.Rules.Arcana
         /// L'Aveu (Marque du Hibou) baisse de AveuDecay à la fin de chaque tour, comme l'Entaille et la Brûlure.
         public int AveuDecay = 1;
         public int FirstFightHp = 75, FirstFightDamage = 80;
-        public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 23, AwakeDamageStep = 1;
-        public int AwakeFinalHp = 50, AwakeFinalHpStep = 8, AwakeFinalDamage = 40, AwakeFinalDamageStep = 5;
+        public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 22, AwakeDamageStep = 1;
+        public int AwakeFinalHp = 48, AwakeFinalHpStep = 8, AwakeFinalDamage = 38, AwakeFinalDamageStep = 5;
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
         public int AbductionPercent = 20;

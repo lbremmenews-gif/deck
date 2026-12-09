@@ -54,7 +54,7 @@ namespace Deck.Rules.Arcana
             var h = new HeroUnit
             {
                 Id = Heroes.Count, Name = l.Name ?? cls.Name, Class = cls, MaxHp = l.MaxHp > 0 ? l.MaxHp : cls.MaxHp,
-                Possessed = l.Possessed, RobotLimb = l.RobotLimb, LostArm = l.LostArm
+                Possessed = l.Possessed, RobotLimb = l.RobotLimb, LostArm = l.LostArm, Belly = l.Belly
             };
             h.Hp = l.Hp > 0 ? Math.Min(l.Hp, h.MaxHp) : h.MaxHp;
             h.StartHp = h.Hp;
@@ -164,7 +164,7 @@ namespace Deck.Rules.Arcana
                 h.EnergyNext = 0;
                 h.TempForce = 0; h.TempThorns = 0; h.BurnOnHit = 0; h.Taunt = false; h.GuardedBy = -1; h.Sealed = false; h.HeldBy = -1; h.RetainAll = false;
                 h.FirstCardDone = false; h.ExhaustedThisTurn = false; h.AttackedThisTurn = false;
-                h.CardsPlayed = 0; h.AttacksPlayed = 0; h.AveuUsed.Clear(); h.EchoNext = 0; h.CreatedThisTurn = 0; h.FormSwitched = false;
+                h.CardsPlayed = 0; h.AttacksPlayed = 0; h.Swallowed = 0; h.AveuUsed.Clear(); h.EchoNext = 0; h.CreatedThisTurn = 0; h.FormSwitched = false;
                 h.Followed.Clear(); h.Avenged.Clear();
                 foreach (CardInst c in h.Hand) c.Kept++;
                 _turnDraw = true;
@@ -520,6 +520,14 @@ namespace Deck.Rules.Arcana
                 if (th != null && th != h) { int ch = h.Power(PassiveKind.ArmorOnAllyCard); if (ch > 0) GainArmor(h, ch, false); }
                 int heavy = h.Power(PassiveKind.HeavyArmor);
                 if (heavy > 0 && (d.Cost >= 2 || x >= 2)) GainArmor(h, heavy, false);
+                // Le Couteau Planté : chaque autre carte du même héros fait saigner l'ange.
+                foreach (FoeUnit kf in AliveFoes.Where(o => o.KnifeBy == h.Id && o.KnifeCard != c).ToList()) HitFoe(h, kf, kf.Knife, false, "couteau");
+            }
+            // Rodage : à force de servir, la carte s'améliore toute seule, pour le reste de la partie.
+            if (d.BreakIn > 0 && !c.Up && !c.Ephemeral && !c.Token)
+            {
+                c.Uses++;
+                if (c.Uses >= d.BreakIn) { c.Up = true; Emit(AEvent.Buffed, actor: h.Id, target: h.Id, card: d.Id, vfx: "rodage", text: d.Name + " est rodée : elle est améliorée pour le reste de la partie."); }
             }
             if (d.Kind == CardKind.Attaque) { h.AttacksPlayed++; h.AttackedThisTurn = true; if (!Over) PackFollows(h, tf); }
             c.FreeTurn = false;
@@ -571,6 +579,7 @@ namespace Deck.Rules.Arcana
                 case Scale.Armor: return h.Armor * Math.Max(1, fx.Per);
                 case Scale.MarkOnTarget: return tf != null ? tf.Marks[(int)fx.Suit] * fx.Per : 0;
                 case Scale.AttacksPlayed: return h.AttacksPlayed * fx.Per;
+                case Scale.Belly: return h.Belly * fx.Per;
                 case Scale.ExhaustPile: return h.Exhausted.Count * fx.Per;
                 case Scale.OthersHitTarget: return tf != null ? tf.HitBy.Count(i => i != h.Id) * fx.Per : 0;
                 case Scale.GageOnTarget: return tf != null ? tf.Marks[(int)Suit.Denier] * Math.Max(1, fx.Per) : 0;
@@ -1061,6 +1070,16 @@ namespace Deck.Rules.Arcana
             for (int i = 0; i < 4; i++) { f.Marks[i] = 0; f.Tagged[i] = false; }
             Emit(AEvent.FoeDied, target: f.Id, vfx: "mort", text: f.Name + " tombe.");
             PreyDown(f);
+            // Le Couteau Planté revient dans la main de son lanceur.
+            if (f.KnifeBy >= 0 && f.KnifeCard != null)
+            {
+                HeroUnit owner = Hero(f.KnifeBy); CardInst knife = f.KnifeCard; f.KnifeBy = -1; f.KnifeCard = null;
+                if (owner != null && owner.Alive && owner.Exhausted.Remove(knife))
+                {
+                    owner.Hand.Add(knife);
+                    Emit(AEvent.Buffed, actor: owner.Id, target: owner.Id, card: knife.Def.Id, vfx: "couteau_revient", text: "Le couteau revient dans la main de " + owner.Name + ".");
+                }
+            }
             if (!B.Assault && AliveFoes.Any()) RelicsOnArcane();
             TraitOnFoeDeath(f);
             // Les Présages ne meurent pas avec l'ange : ils sautent sur le voisin le plus marqué.

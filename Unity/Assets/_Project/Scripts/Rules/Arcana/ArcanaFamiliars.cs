@@ -108,6 +108,48 @@ namespace Deck.Rules.Arcana
             h.Familiar = null;
             Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: q.Hp, card: q.Def.Id, vfx: "familier_avale", text: h.Name + " ravale " + q.Def.Name + ".");
             Heal(h, q.Hp);
+            // Ravaler son familier compte comme une Proie avalée (La Gueule).
+            Swallow(h);
+        }
+
+        /// Le héros vient d'avaler une Proie : ses pouvoirs de la Gueule se déclenchent.
+        /// « Gober » : le héros avale tout rond un ange qui a GobbleLimit PV ou moins.
+        public int GobbleLimit(HeroUnit h, FoeUnit f) => f == null || f.Def.Unstoppable ? 0 : f.MaxHp * B.GobblePercent / 100 + (h != null ? h.Belly * B.GobbleBellyPer : 0);
+
+        /// Avale l'ange s'il est assez bas : il tombe sur-le-champ (son Armure ne compte pas) et une Proie arrive dans la main. Faux : trop gros.
+        public bool Gobble(HeroUnit h, FoeUnit f)
+        {
+            if (f == null || !f.Alive || Over) return false;
+            if (f.Def.Unstoppable)
+            {
+                // Trop gros pour être avalé : le Serpent lui arrache une bouchée, une seule par tour.
+                if (!B.GobbleBite || h.BitRound == Round || !h.Alive || !Catalog.Cards.ContainsKey("proie")) return false;
+                h.BitRound = Round;
+                AddCard(h, "proie", 1, h.Hand);
+                Emit(AEvent.Buffed, actor: h.Id, target: f.Id, card: "proie", vfx: "bouchee", text: f.Name + " est trop gros pour être avalé : " + h.Name + " lui arrache une bouchée (une Proie).");
+                return true;
+            }
+            if (f.Hp > GobbleLimit(h, f)) return false;
+            Emit(AEvent.Damaged, actor: h.Id, target: f.Id, amount: f.Hp, vfx: "gobe", text: h.Name + " avale " + f.Name + " tout rond.");
+            f.Armor = 0; f.Hp = 0;
+            f.DamageBy[h.Id] = (f.DamageBy.TryGetValue(h.Id, out int dv) ? dv : 0) + 1;
+            OnFoeDeath(f);
+            if (h.Alive && Catalog.Cards.ContainsKey("proie"))
+            {
+                AddCard(h, "proie", 1, h.Hand);
+                Emit(AEvent.Buffed, actor: h.Id, target: h.Id, card: "proie", vfx: "proie", text: "Une Proie arrive dans la main de " + h.Name + ".");
+            }
+            return true;
+        }
+
+        public void Swallow(HeroUnit h)
+        {
+            h.Swallowed++; h.Belly = Math.Min(B.BellyMax, h.Belly + 1);
+            Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: h.Belly, vfx: "ventre", text: h.Name + " avale une Proie : Ventre " + h.Belly + ".");
+            int aoe = h.Power(PassiveKind.SwallowAoe);
+            if (aoe > 0) foreach (FoeUnit sf in AliveFoes.ToList()) HitFoe(h, sf, aoe, false, "digestion");
+            int dr = h.Power(PassiveKind.SwallowDraw);
+            if (dr > 0 && !Over) DrawCards(h, dr);
         }
 
         /// Un héros donne de l'Armure à un autre, comme une carte : pour les essais.

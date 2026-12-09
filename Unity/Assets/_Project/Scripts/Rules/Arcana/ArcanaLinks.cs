@@ -71,6 +71,7 @@ namespace Deck.Rules.Arcana
                     case Scale.GageOnTarget: wants.Add("gage"); break;
                     case Scale.SuitsOnTarget: foreach (string m in MarkTag) wants.Add(m); break;
                     case Scale.AttacksPlayed: wants.Add("attaques"); break;
+                    case Scale.Belly: wants.Add("proie"); break;
                     case Scale.ExhaustPile: wants.Add("mue"); break;
                     case Scale.Kept: wants.Add("garde"); break;
                     case Scale.Forge: wants.Add("forge"); break;
@@ -106,6 +107,7 @@ namespace Deck.Rules.Arcana
                 case PassiveKind.KeepEnergy: gives.Add("energie"); break;
                 case PassiveKind.FormEnergy: case PassiveKind.ShadowAoe: wants.Add("forme"); break;
                 case PassiveKind.HitGash: gives.Add("entaille"); break;
+                case PassiveKind.SwallowAoe: case PassiveKind.SwallowDraw: wants.Add("proie"); break;
                 case PassiveKind.HurtForge: wants.Add("pv"); gives.Add("forge"); break;
                 case PassiveKind.BabioleGage: wants.Add("babiole"); gives.Add("gage"); break;
                 case PassiveKind.BubbleGrow: case PassiveKind.BubbleTwice: wants.Add("bulle"); break;

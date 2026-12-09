@@ -173,6 +173,7 @@ namespace Deck.Rules.Arcana
                 int before = Math.Max(1, k.Heroes[i].Hp) + max * b.HealAfterFightPercent / 100 + k.Heroes[i].Power(PassiveKind.HealAfterFight);
                 Party[i].Hp = Math.Min(max, before + back);
                 rep.SelfBled.Add(k.Heroes[i].SelfBled); rep.BledBack.Add(Math.Max(0, Party[i].Hp - Math.Min(max, before)));
+                Party[i].Belly = k.Heroes[i].Belly;
                 Party[i].Gold += rep.Gold;
                 RelicsAfterCombat(i);
                 foreach (CardInst lost in k.Heroes[i].Cut) Party[i].Deck.Remove(lost);

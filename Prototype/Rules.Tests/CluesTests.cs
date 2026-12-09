@@ -581,6 +581,7 @@ namespace Deck.FlowTests
                     Assert.False(f.nightly);                                               // sûre : jamais retouchée
                     Assert.DoesNotContain(g.Drain(), e => e.vis == 0 && e.kind == "piste"); // casiers : la table ne sait pas qui l'a reçue
                 }
+                int pubBefore = g.ViewFor(0).publicPistes.Count;   // un événement de la partie a pu en lire une avant (selon le tirage)
                 if (g.ShowPublicPiste())
                 {
                     shown++;
@@ -588,8 +589,8 @@ namespace Deck.FlowTests
                     for (int p = 0; p < 4; p++)
                     {
                         FlowView v = g.ViewFor(p);
-                        Assert.Single(v.publicPistes);
-                        Assert.Contains(v.reports, r => r.number == v.publicPistes[0].answer);     // elle se vérifie contre un procès-verbal affiché
+                        Assert.Equal(pubBefore + 1, v.publicPistes.Count);
+                        Assert.Contains(v.reports, r => r.number == v.publicPistes.Last().answer); // elle se vérifie contre un procès-verbal affiché
                     }
                 }
             }

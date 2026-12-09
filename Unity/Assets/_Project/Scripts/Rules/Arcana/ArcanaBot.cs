@@ -213,6 +213,7 @@ namespace Deck.Rules.Arcana
                                     case Scale.Armor: amt += h.Armor; break;
                                     case Scale.MarkOnTarget: amt += f.Marks[(int)fx.Suit] * fx.Per / Math.Max(1, fx.Div); break;
                                     case Scale.AttacksPlayed: amt += h.AttacksPlayed * fx.Per; break;
+                                    case Scale.Belly: amt += h.Belly * fx.Per / Math.Max(1, fx.Div); break;
                                     case Scale.ExhaustPile: amt += h.Exhausted.Count * fx.Per; break;
                                     case Scale.OthersHitTarget: amt += f.HitBy.Count(i => i != h.Id) * fx.Per; break;
                                     case Scale.GageOnTarget: amt += f.Marks[(int)Suit.Denier]; break;
@@ -367,12 +368,31 @@ namespace Deck.Rules.Arcana
                     case Op.Forge: s += n * (k.Round <= 3 ? 2.4 : 1.4) + (h.Forge == 0 ? 4 : 0); break;
                     // Les familiers du Serpent.
                     case Op.Summon: s += SummonValue(k, h, fx.CardId); break;
+                    case Op.Gobble:
+                        // Gober : un ange assez bas tombe d'un coup (les dégâts de la carte passent avant) et rend une Proie.
+                        bool bit = false;
+                        foreach (FoeUnit gf in fx.Sel == Sel.AllEnemies ? k.AliveFoes : tf != null ? new[] { tf } : new FoeUnit[0])
+                        {
+                            int pre = 0;
+                            foreach (Fx e in d.Effects) { if (e == fx) break; if (e.Op == Op.Damage) pre += (k.Value(c, e) + h.Force + h.TempForce) * Math.Max(1, e.Hits); }
+                            int lim = k.GobbleLimit(h, gf), after = gf.Hp - Math.Max(0, pre - gf.Armor);
+                            if (gf.Def.Unstoppable) { if (k.B.GobbleBite && h.BitRound != k.Round && !bit) { s += 8; bit = true; } }
+                            else if (after > 0 && after <= lim) s += 9 + after * 0.6;
+                        }
+                        break;
+                    case Op.Swallow:
+                        s += 2 + h.Power(PassiveKind.SwallowAoe) * k.AliveFoes.Count() * 0.9 + h.Power(PassiveKind.SwallowDraw) * 2.4;
+                        break;
+                    case Op.Knife:
+                        // Le couteau rapporte à chaque carte jouée ensuite : mieux vaut le planter tôt, dans un ange qui dure.
+                        if (tf != null) s += tf.KnifeBy == h.Id ? -6 : fx.Amount * (2 + Math.Min(4, h.Hand.Count)) * (tf.Hp >= 30 ? 1.0 : 0.5) + (k.Round <= 2 ? 3 : 0);
+                        break;
                     case Op.Bite:
                         if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : -6;
                         else s += (fx.X ? x : Math.Max(1, fx.Amount)) * (h.Familiar.Bite + h.Familiar.Def.Burn * 1.5) * (h.Familiar.Def.All ? k.AliveFoes.Count() : 1);
                         break;
                     case Op.Feed:
-                        if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : -6;
+                        if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : d.Id == "proie" ? 0 : -6;
                         else s += n * 0.55 + fx.Per * (k.Round <= 3 ? 4.5 : 2.5) * (h.Familiar.Def.All ? 2 : 1);
                         break;
                     case Op.Devour: s += h.Familiar == null ? -8 : Math.Min(h.Familiar.Hp, k.HealRoom(h)) * 1.1 - 7 - h.Familiar.Bite; break;

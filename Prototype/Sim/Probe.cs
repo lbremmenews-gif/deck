@@ -53,7 +53,15 @@ namespace Deck.Sim
             }
             foreach (var kv in turnDmg) { HeroTurns++; TurnDamage += kv.Value; if (kv.Value >= 40) BigTurns++; if (kv.Value >= 80) HugeTurns++; ByIdx[ci, 0]++; ByIdx[ci, 1] += kv.Value; if (kv.Value >= 40) ByIdx[ci, 3]++; }
             CombatRounds += k.Round;
+            if (k.Boss != null)
+            {
+                sawFinal = true; finalRounds = k.Round;
+                for (int i = 0; i < 4; i++) finalDmg[i] = 0;
+                foreach (var e in k.Log) if (e.Kind == AEvent.Damaged && e.Actor >= 0 && e.Actor < 4 && heroIds.Contains(e.Actor) && foeIds.Contains(e.Target)) finalDmg[e.Actor] += e.Amount;
+            }
         }
+        static bool sawFinal; static int finalRounds; static readonly int[] finalDmg = new int[4];
+        public static readonly Dictionary<string, long[]> Diag = new Dictionary<string, long[]>();
 
         public static void OnRun(ArcanaRun run, bool won, int possessed)
         {
@@ -66,7 +74,11 @@ namespace Deck.Sim
                 string st = run.StyleOf(i) ?? "-";
                 if (!Styles.TryGetValue(st, out var a)) Styles[st] = a = new int[2];
                 a[0]++; if (won) a[1]++;
+                if (!Diag.TryGetValue(st, out var g)) Diag[st] = g = new long[8];
+                g[0]++; if (sawFinal) { g[1]++; g[2] += finalDmg[i]; g[3] += finalRounds; }
+                g[4] += run.Party[i].Belly; g[5] += run.Party[i].Deck.Count; g[6] += run.Party[i].Deck.Count(c => c.Def.InStyle(st)); if (won) g[7]++;
             }
+            sawFinal = false;
         }
 
         public static void Dump(ArcanaCatalog cat)
@@ -74,6 +86,7 @@ namespace Deck.Sim
             string path = Environment.GetEnvironmentVariable("PROBE");
             if (path == null) return;
             using var w = new System.IO.StreamWriter(path);
+            foreach (var kv in Diag) w.WriteLine("diag\t" + kv.Key + "\t" + string.Join("\t", kv.Value));
             w.WriteLine("combats\t" + Combats + "\ttours\t" + CombatRounds + "\theroTurns\t" + HeroTurns + "\tplays\t" + Plays + "\tbig40\t" + BigTurns + "\thuge80\t" + HugeTurns + "\tturnDmg\t" + TurnDamage + "\tcross\t" + CrossDamage);
             for (int i = 0; i < 12; i++) w.WriteLine("idx\t" + i + "\t" + ByIdx[i, 4] + "\t" + ByIdx[i, 0] + "\t" + ByIdx[i, 1] + "\t" + ByIdx[i, 2] + "\t" + ByIdx[i, 3]);
             foreach (var kv in Styles.OrderBy(x => x.Key)) w.WriteLine("style\t" + kv.Key + "\t" + kv.Value[0] + "\t" + kv.Value[1]);
