@@ -48,9 +48,10 @@ namespace Deck.Rules.Flow
         public int N = 9, Mandate = 3, TribunalAt = 8, Night = 16, DoorMin = 5, DoorMax = 7;
         public int Gardiens = 3, Hotels = 3, Coffres = 6, Sacres = 3, Cloches = 2, Pieges = 5, Christs = 1;
         public int CombatPercent = 58, EventPercent = 27, ElitePercent = 15;
-        /// Ce que la table voit de loin dès le départ. Tout à faux depuis le 9 décembre (question de Loïc : « pourquoi le gardien et le
-        /// christ sont visibles par les gentils ? ») : la table ne voit que les cases voisines, seul le possédé voit tout.
-        public bool SeeGardiens = false, SeeHotels = false, SeeChrist = false;
+        /// Ce que la table voit de loin dès le départ. Décision de Loïc du 9 décembre, 8 h 46 : « Seules les cartes Carole Hotel pour se
+        /// soigner sont visibles par l'ensemble des joueurs » (ils ont ainsi envie d'explorer vers les Hôtels, la vie étant rare).
+        /// Gardiens et Christ ne se voient plus de loin ; le possédé, lui, voit tout.
+        public bool SeeGardiens = false, SeeHotels = true, SeeChrist = false;
         /// « Le Bras droit » n'est sur la carte qu'une partie sur BrasOneIn (0 : jamais ; 1 : toujours). La Repousse se pose entre RepousseMin et RepousseMax pas.
         public int BrasOneIn = 5, RepousseMin = 3, RepousseMax = 6;
         /// Une Lanterne brouillée ment de FogShift pas ; la Porte déplacée glisse de DoorShift cases.
