@@ -1132,6 +1132,8 @@ namespace Deck.UI
                 }
             }
             yield return Shot("../grande-carte/unity_election.png");
+            // les robots attendent pendant mon vote : sinon le Chef robot lit la boule et annonce avant qu'on ait pu la regarder
+            bool botsBeforeVote = _c.botsForOtherSeats; _c.botsForOtherSeats = false;
             int cand = _c.Authority.Players.First(p => p != me && p != View(me).flow.grid.outgoing);
             yield return Click(Screen.DebugTargetStage("grid:elect" + cand));
             yield return new WaitForSecondsRealtime(0.5f);
@@ -1182,6 +1184,7 @@ namespace Deck.UI
                 _c.SelectSeat(me);
             }
             else Check(false, "lot V : pas de boule de voyance après l'élection (phase " + (Deck.Rules.Flow.FlowPhase)View(me).flow.phase + ")");
+            _c.botsForOtherSeats = botsBeforeVote;
             // 3. le vote de direction, une annonce cochée, un clic sur une case voisine
             ok = _c.AdvanceUntil(me, v => v.flow.phase == Move, 600);
             Settle(); yield return new WaitForSecondsRealtime(0.8f);
@@ -1241,6 +1244,7 @@ namespace Deck.UI
                     if (k == 0) _c.Authority.Submit(PlayerIntent.MapDraw(p, new List<int> { 780, 520, 700, 600, 620, 680 }.Select(x => Mathf.RoundToInt(x * fk)).ToList()));
                     k++;
                 }
+                _c.SelectSeat(me); // les traits arrivent par l'hôte : la vue de mon siège est redemandée, comme quand l'hôte renvoie les vues en ligne
                 yield return new WaitForSecondsRealtime(0.6f);
                 int others = View(me).flow.grid.strokes.Count(x => x.player != me);
                 Check(others >= 3 && Screen.DebugFeltStrokes == others + 1 && Screen.DebugFeltInk, "les traits des autres joueurs se voient chez moi (" + others + " traits des autres, " + Screen.DebugFeltStrokes + " à l'écran)");
@@ -1427,14 +1431,14 @@ namespace Deck.UI
                 {
                     _c.NewGame(seed);
                     foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                    int scenes = Screen.DebugGridFloorScenes; // avant d'avancer : la vue du nouvel étage arrive pendant AdvanceUntil
                     if (!second && _c.AdvanceUntil(me, v => v.hasFlow && v.flow.grid.on && v.flow.grid.floor == 1 && (v.flow.phase == Elec || v.flow.phase == Lant || v.flow.phase == Move), 60000))
                     {
                         second = true;
-                        int scenes = Screen.DebugGridFloorScenes;
                         _c.SelectSeat(me);
                         Settle(); yield return new WaitForSecondsRealtime(0.9f);
                         Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
-                        Check(Screen.DebugGridFloorScenes == scenes + 1, "en arrivant au deuxième étage, sa pancarte passe devant (« " + Screen.DebugGridFloorLine + " »)");
+                        Check(Screen.DebugGridFloorScenes >= scenes + 1, "en arrivant au deuxième étage, sa pancarte passe devant (« " + Screen.DebugGridFloorLine + " »)");
                         if (Screen.DebugGridStepOpen) yield return Shot("../grande-carte/unity_etage_2_pancarte.png", false);
                         Check(Screen.DebugGridFloorNow == 2 && View(me).flow.grid.strokes.Count == 0, "l'échelle cercle le deuxième étage, et les traits de feutre de l'étage d'avant sont effacés (étage cerclé : " + Screen.DebugGridFloorNow + ")");
                         SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);

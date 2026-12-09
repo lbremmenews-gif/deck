@@ -90,6 +90,7 @@ namespace Deck.UI
             PlaceTL(live, x0, y0, size, size);
             _feltLayers.RemoveAll(l => l.img == null);
             _feltLayers.Add((ri, live, size));
+            DebugFeltLayers = _feltLayers.Count;
             if (cases == null) return;
             foreach (Image bg in cases)
             {

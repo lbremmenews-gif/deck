@@ -892,8 +892,8 @@ namespace Deck.UI
                     else if (secret) ic.color = new Color(1f, 1f, 1f, 0.8f);
                     if (c.rigged) DebugGridRigged++;
                     TextMeshProUGUI lab = Txt(top, c.rigged ? "FAUSSÉE" : GridKindShort(c.kind), 12, c.trap || c.rigged || door ? (secret ? UiKit.Hex(0xff9a80) : UiKit.Red) : secret ? UiKit.Cream : c.done ? CountGrey : UiKit.Ink, true);
-                    lab.enableAutoSizing = true; lab.fontSizeMin = 8; lab.fontSizeMax = 12f * k;
-                    Local(lab.rectTransform, 0f, s * 0.5f - 19f * k, s - 6f, 16f * k);
+                    lab.enableAutoSizing = true; lab.fontSizeMin = 8; lab.fontSizeMax = Mathf.Min(12f * k, 17f); // sur la carte de 5, les mots restent sobres et ne touchent pas les bords
+                    Local(lab.rectTransform, 0f, s * 0.5f - 19f * k, s - 12f * k, 16f * k);
                 }
                 string tipTitle = GridKindName(c.kind) + (c.done ? " (traversée)" : "");
                 string tipText = GridKindText(c.kind, g);
