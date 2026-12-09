@@ -1476,10 +1476,22 @@ namespace Deck.UI
                     yield return Shot("../grande-carte/unity_boule_troublee_bouton.png");
                     bool botsWere = _c.botsForOtherSeats;
                     _c.botsForOtherSeats = false;
-                    if (_c.AdvanceUntil(poss, v => v.hasFlow && v.flow.phase == Lant && v.flow.grid.chief != poss, 3000))
+                    int fogFloor = View(poss).flow.grid.floor;
+                    // on s'arrête aussi si l'étage change : le brouillard part avec la carte de l'étage s'il n'a pas été lu
+                    // … et si la possession change de tête (le Fez la fait passer à un autre siège) : ce siège ne voit plus la boule violette
+                    bool reached = _c.AdvanceUntil(poss, v => v.hasFlow && (v.flow.grid.floor != fogFloor || !v.flow.possessed || v.flow.phase == Lant && v.flow.grid.chief != poss), 3000);
+                    if (reached && View(poss).flow.grid.floor != fogFloor)
+                    { Debug.Log("[CLIC] lot V : l'étage a changé avant qu'un autre Chef lise la boule ; le trouble est perdu (étage " + fogFloor + " → " + View(poss).flow.grid.floor + ")"); reached = false; }
+                    else if (reached && !View(poss).flow.possessed)
+                    { Debug.Log("[CLIC] lot V : la possession a quitté le siège " + poss + " avant la lecture de la boule (le Fez) ; vérification sautée"); reached = false; }
+                    if (reached)
                     {
                         Settle(); yield return new WaitForSecondsRealtime(0.9f);
+                        // la cinématique de l'œil puis « le sort est tombé sur toi » peuvent passer devant la boule : on les laisse finir, puis « j'accepte »
+                        for (float w = 0f; _c.Ui.CinematicPlaying && w < 12f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                        _c.Ui.MarkRevealSeen(poss); yield return new WaitForSecondsRealtime(0.5f);
                         Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                        Debug.Log("[CLIC] boule : montrée " + Screen.DebugBallShown + ", troublée " + Screen.DebugBallTroubled + ", phase " + View(poss).flow.phase + ", siège " + poss + " possédé " + View(poss).flow.possessed + ", fog " + View(poss).flow.grid.fog + ", Chef " + View(poss).flow.grid.chief + ", siège vu " + _c.Seat + ", traîtres " + string.Join(",", _c.Authority.Players.Where(p => View(p).isTraitor)));
                         Check(Screen.DebugBallShown && Screen.DebugBallTroubled, "le possédé voit la boule troublée (violette) quand un autre Chef la lit");
                         yield return Shot("../grande-carte/unity_boule_troublee.png");
                     }
