@@ -131,7 +131,7 @@ namespace Deck.UI
                 if (lots.Contains("S")) yield return LotAllies(me);
                 if (lots.Contains("T")) yield return LotLisible(me);
                 if (lots.Contains("U")) yield return LotBagage(me);
-                if (lots.Contains("V")) yield return LotGrandeCarte(me);
+                if (lots.Contains("V")) { _parkPointer = true; yield return LotGrandeCarte(me); _parkPointer = false; }
                 if (lots.Contains("H")) yield return LotHeros(me);
                 if (lots.Contains("F")) yield return LotForge(me);
                 if (lots.Contains("E")) yield return LotEnlevement(me);
@@ -702,7 +702,7 @@ namespace Deck.UI
             yield return LotAllies(me);
             yield return LotLisible(me);
             yield return LotBagage(me);
-            yield return LotGrandeCarte(me);
+            _parkPointer = true; yield return LotGrandeCarte(me); _parkPointer = false;
             yield return LotHeros(me);
             yield return LotPorte(me);
             yield return LotChrist(me);
@@ -2136,11 +2136,17 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>Lot de la grande carte : la vraie souris, posée sur la fenêtre, ouvrait la bulle d'une case sur presque toutes les captures.
+        /// Le temps d'une capture, la souris simulée est rangée hors de l'écran (sauf si le test l'a posée lui-même quelque part).</summary>
+        private bool _parkPointer;
+
         private IEnumerator Shot(string name, bool waitStep = true)
         {
             // la scène du pas (la carte qui passe devant une seconde et demie) : on attend qu'elle soit partie, sauf pour la photographier
             float w0 = Time.realtimeSinceStartup;
             while (waitStep && Screen.DebugGridStepOpen && Time.realtimeSinceStartup - w0 < 3f) yield return null;
+            bool parked = _parkPointer && !Screen.SimulatedPointer.HasValue;
+            if (parked) { Screen.SimulatedPointer = new Vector2(-999f, -999f); yield return null; yield return null; }
             yield return new WaitForEndOfFrame();
             Camera cam = _c.uiCamera;
             var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
@@ -2161,6 +2167,7 @@ namespace Deck.UI
             File.WriteAllBytes(path, tex.EncodeToPNG());
             Destroy(rt);
             Destroy(tex);
+            if (parked) Screen.SimulatedPointer = null;
         }
     }
 }

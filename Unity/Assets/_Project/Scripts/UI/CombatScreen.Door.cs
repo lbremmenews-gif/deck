@@ -110,8 +110,9 @@ namespace Deck.UI
         private void SecretPlantButton(F.FlowView f, RectTransform panel)
         {
             if (!f.clues || f.plantsLeft <= 0 || f.plantOptions.Count == 0) return;
-            Button b = KitButton(panel, "bouton_sombre", "GLISSER UNE PISTE SOUS UNE PORTE", 0, 0, 520, 60, 17, UiKit.Cream, () => { ClosePopup(); _plantPick = -1; ShowPlantPopup(); });
-            Center(b, -340, 388);
+            // 440 de large, centré sous la colonne de gauche : à 520, son bord droit passait sous « FERMER » (capture du 9 décembre)
+            Button b = KitButton(panel, "bouton_sombre", "GLISSER UNE PISTE SOUS UNE PORTE", 0, 0, 440, 60, 16, UiKit.Cream, () => { ClosePopup(); _plantPick = -1; ShowPlantPopup(); });
+            Center(b, -370, 388);
             DebugTarget("secret:plant", b.targetGraphic);
         }
 

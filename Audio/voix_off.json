@@ -220,8 +220,8 @@
     },
     {
      "id": "chapitre_echelle_2",
-     "texte": "Premier ciel. Des blés, des chaussures, une échelle. On commence doucement. Ça ne durera pas.",
-     "diction": "Premier ciel. Des blés, des chaussures, une échelle. On commence doucement. Ça ne durera pas.",
+     "texte": "Des blés, des chaussures, une échelle. On commence doucement. Ça ne durera pas.",
+     "diction": "Des blés, des chaussures, une échelle. On commence doucement. Ça ne durera pas.",
      "malaise": false,
      "table_de_quatre": false
     }
@@ -242,8 +242,8 @@
     },
     {
      "id": "chapitre_firmament_2",
-     "texte": "Deuxième ciel. C'est humide et ça résonne. Parlez moins fort. On vous entend réfléchir.",
-     "diction": "Deuxième ciel. C'est humide et ça résonne. Parlez moins fort. On vous entend réfléchir.",
+     "texte": "C'est humide et ça résonne. Parlez moins fort. On vous entend réfléchir.",
+     "diction": "C'est humide et ça résonne. Parlez moins fort. On vous entend réfléchir.",
      "malaise": false,
      "table_de_quatre": false
     }
@@ -264,8 +264,8 @@
     },
     {
      "id": "chapitre_jardin_2",
-     "texte": "Troisième ciel. Tout y est parfait depuis toujours. Et puis vous êtes arrivés.",
-     "diction": "Troisième ciel. Tout y est parfait depuis toujours. Et puis vous êtes arrivés.",
+     "texte": "Tout y est parfait depuis toujours. Et puis vous êtes arrivés.",
+     "diction": "Tout y est parfait depuis toujours. Et puis vous êtes arrivés.",
      "malaise": false,
      "table_de_quatre": false
     }
@@ -286,8 +286,8 @@
     },
     {
      "id": "chapitre_mer_2",
-     "texte": "Quatrième ciel. Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'était médiocre.",
-     "diction": "Quatrième ciel. Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'était médiocre.",
+     "texte": "Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'était médiocre.",
+     "diction": "Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'était médiocre.",
      "malaise": false,
      "table_de_quatre": false
     }
@@ -301,15 +301,15 @@
    "repliques": [
     {
      "id": "chapitre_cite_1",
-     "texte": "La Cité aux Douze Portes. Rien de souillé n'entrera. Essuyez vos pattes. Toutes.",
-     "diction": "La Cité aux Douze Portes. Rien de souillé n'entrera. Essuyez vos pattes. Toutes.",
+     "texte": "La Douane du Paradis. Rien de souillé n'entrera. Essuyez vos pattes. Toutes.",
+     "diction": "La Douane du Paradis. Rien de souillé n'entrera. Essuyez vos pattes. Toutes.",
      "malaise": false,
      "table_de_quatre": false
     },
     {
      "id": "chapitre_cite_2",
-     "texte": "Cinquième ciel. Des millions de chambres, toutes libres. Vous n'avez pas réservé. Ça va quand même poser un problème.",
-     "diction": "Cinquième ciel. Des millions de chambres, toutes libres. Vous n'avez pas réservé. Ça va quand même poser un problème.",
+     "texte": "Prenez un numéro. Des millions de guichets, un seul ouvert. Vous n'avez rien à déclarer. Ça va quand même poser un problème.",
+     "diction": "Prenez un numéro. Des millions de guichets, un seul ouvert. Vous n'avez rien à déclarer. Ça va quand même poser un problème.",
      "malaise": false,
      "table_de_quatre": false
     }
@@ -330,8 +330,8 @@
     },
     {
      "id": "chapitre_salem_2",
-     "texte": "Dernier ciel. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir.",
-     "diction": "Dernier ciel. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir.",
+     "texte": "Dernier étage. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir.",
+     "diction": "Dernier étage. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir.",
      "malaise": false,
      "table_de_quatre": false
     }
@@ -677,15 +677,15 @@
     },
     {
      "id": "gardien_vaincu_3",
-     "texte": "Le gardien est vaincu. Le ciel suivant est ouvert. Je ne vous félicite pas. Ça vous ralentirait.",
-     "diction": "Le gardien est vaincu. Le ciel suivant est ouvert. Je ne vous félicite pas. Ça vous ralentirait.",
+     "texte": "Le gardien est vaincu. L'étage suivant est ouvert. Je ne vous félicite pas. Ça vous ralentirait.",
+     "diction": "Le gardien est vaincu. L'étage suivant est ouvert. Je ne vous félicite pas. Ça vous ralentirait.",
      "malaise": false,
      "table_de_quatre": false
     },
     {
      "id": "gardien_vaincu_4",
-     "texte": "Bien. Un ciel de moins. Ne comptez pas ceux qui restent. Ça gâche.",
-     "diction": "Bien. Un ciel de moins. Ne comptez pas ceux qui restent. Ça gâche.",
+     "texte": "Bien. Un étage de moins. Ne comptez pas ceux qui restent. Ça gâche.",
+     "diction": "Bien. Un étage de moins. Ne comptez pas ceux qui restent. Ça gâche.",
      "malaise": false,
      "table_de_quatre": false
     }
@@ -924,8 +924,8 @@
     },
     {
      "id": "gros_coup_4",
-     "texte": "Un coup pareil, ça se voyait venir de trois ciels plus bas.",
-     "diction": "Un coup pareil, ça se voyait venir de trois ciels plus bas.",
+     "texte": "Un coup pareil, ça se voyait venir de trois étages plus bas.",
+     "diction": "Un coup pareil, ça se voyait venir de trois étages plus bas.",
      "malaise": false,
      "table_de_quatre": false
     },

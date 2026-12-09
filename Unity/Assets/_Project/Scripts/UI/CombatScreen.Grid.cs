@@ -24,6 +24,8 @@ namespace Deck.UI
     {
         /// <summary>Pour le test : cases dessinées, cases vues, cases allumées par les annonces cochées, lignes d'annonces, boutons de direction.</summary>
         public int DebugGridCases, DebugGridSeen, DebugGridLit, DebugGridAnnounces, DebugGridDirs, DebugGridCoups;
+        /// <summary>Pour le test : nombre d'agrafes du chemin dessinées sur le plateau.</summary>
+        public int DebugGridTrail;
         public string DebugGridPhase = "", DebugGridTitle = "";
 
         private const float GridX0 = 56f, GridY0 = 176f, GridCell = 88f; // 88 : la légende des régions tient au-dessus de la ligne du lecteur
@@ -760,11 +762,14 @@ namespace Deck.UI
             float w = GridRw - 20f;
             if (g.coups.Count == 0)
             {
-                TextMeshProUGUI hint = Txt(_phase, "Coche une annonce : les cases à cette distance s'allument sur la carte. Coches-en deux : seules restent celles qui vont avec les deux.\nFeutre : maintiens le clic sur la carte et dessine, tout le monde voit tes traits. Clic droit : ton dernier trait s'efface.", 17, CountGrey, false, TextAlignmentOptions.TopLeft);
+                // « Coche une annonce » ne se dit que s'il y a une annonce à cocher (capture du 9 décembre : la phrase sortait dès le départ)
+                bool anySaid = g.announces.Any(x => !x.old);
+                string felt = "Feutre : maintiens le clic sur la carte et dessine, tout le monde voit tes traits. Clic droit : ton dernier trait s'efface.";
+                TextMeshProUGUI hint = Txt(_phase, anySaid ? "Coche une annonce : les cases à cette distance s'allument sur la carte. Coches-en deux : seules restent celles qui vont avec les deux.\n" + felt : felt, 17, CountGrey, false, TextAlignmentOptions.TopLeft);
                 hint.fontStyle = FontStyles.Italic;
                 hint.textWrappingMode = TextWrappingModes.Normal;
                 hint.enableAutoSizing = true; hint.fontSizeMin = 13; hint.fontSizeMax = 17;
-                PlaceTL(hint.rectTransform, GridRx, 898f, w, 112f); // quatre lignes au plus, au-dessus de la ligne du lecteur (y 1022)
+                PlaceTL(hint.rectTransform, GridRx, anySaid ? 898f : 950f, w, anySaid ? 112f : 60f); // quatre lignes au plus, au-dessus de la ligne du lecteur (y 1022)
                 return;
             }
             // Les sabotages (demande de Loïc, 8 décembre au soir) : gratuits, une fois chacun, sur une case voisine. Le possédé en choisit un,
@@ -803,11 +808,14 @@ namespace Deck.UI
                 int id = c.id;
                 bool ball = id == 3;   // « Troubler la boule » : pas de case à montrer, il part d'un clic, deux fois par partie
                 bool ok = c.can && !c.used && (ball || c.dirs.Count > 0);
-                string label = c.used ? c.name + "  ·  fait" : ball && g.fog ? "Boule troublée" : ball ? c.name + "  ·  " + c.left + " fois" : c.name;
+                // Deux lignes par bouton, à la même taille pour les quatre : le nom, puis où il en est (capture du 9 décembre : « · fait »
+                // au bout du nom rapetissait un bouton sur deux, et un sabotage impossible ici ressemblait à un sabotage déjà fait).
+                string state = c.used ? "fait" : ball && g.fog ? "déjà troublée" : ball ? (c.left > 1 ? "encore " + c.left + " fois" : "encore 1 fois") : !ok ? "aucune case voisine" : "une fois";
+                string label = c.name + "\n<size=78%><i>" + state + "</i></size>";
                 Action act = !ok ? (Action)null : ball ? () => { _gridCoupPick = -1; PlayFlow(FK.Coup, id); } : () => { _gridCoupPick = id; Redraw(); };
-                Button b = KitButton(_phase, "bouton_sombre", label, cx0 + i * cstep, 960f, cw, 64f, 17f, UiKit.Cream, act);
+                Button b = KitButton(_phase, "bouton_sombre", label, cx0 + i * cstep, 960f, cw, 64f, four ? 14f : 16f, UiKit.Cream, act);
                 TextMeshProUGUI bl = b.GetComponentInChildren<TextMeshProUGUI>();
-                if (bl != null) { bl.enableAutoSizing = true; bl.fontSizeMin = 11; bl.fontSizeMax = 17; }
+                if (bl != null) { bl.richText = true; bl.textWrappingMode = TextWrappingModes.NoWrap; bl.margin = new Vector4(6f, 0f, 12f, 8f); }
                 if (!ok) { b.interactable = false; var cg = b.gameObject.AddComponent<CanvasGroup>(); cg.alpha = ball && g.fog ? 0.8f : 0.5f; }
                 else DebugTarget("grid:coup" + id, b.targetGraphic);
                 string why = ball
@@ -838,7 +846,7 @@ namespace Deck.UI
             // la carte fait 5, 7 ou 9 cases de côté : étiquettes, pastilles et flèches grandissent avec la case (dessinées pour une case de 88)
             float k = Mathf.Clamp(cell / 88f, 0.9f, 1.8f), kk = Mathf.Min(k, 1.5f);
             _feltN = n;
-            DebugGridCases = 0; DebugGridSeen = 0; DebugGridLit = 0;
+            DebugGridCases = 0; DebugGridSeen = 0; DebugGridLit = 0; DebugGridTrail = 0;
             List<F.GridAnnounceV> lit = g.announces.Where(a => !a.old && _gridChecked.Contains(GridAnnKey(a))).ToList();
             int myDir = vote && me >= 0 && me < g.votes.Count ? g.votes[me] : -2;
             Image sheet = GridBox(parent, GridDark, "Plateau");
@@ -856,15 +864,20 @@ namespace Deck.UI
                 backs[c.x + c.y * n] = bg;
                 DebugGridCases++;
             }
-            // 2. le chemin fait, d'un trait
+            // 2. le chemin fait : une agrafe à cheval sur le bord entre deux cases traversées. Elle ne va plus d'un centre à l'autre :
+            //    le trait passait sous le dessin et à travers le mot de la case (capture du 9 décembre).
+            int hereIdx = g.x + g.y * n;
             for (int i = 1; i < g.trail.Count; i++)
             {
                 int a = g.trail[i - 1], b = g.trail[i];
+                // pendant le vote, une flèche verte est posée sur chaque bord de la case où l'on est : pas d'agrafe dessous
+                if (vote && (a == hereIdx || b == hereIdx)) continue;
                 float ax = x0 + (a % n + 0.5f) * cell, ay = y0 + (a / n + 0.5f) * cell, bx = x0 + (b % n + 0.5f) * cell, by = y0 + (b / n + 0.5f) * cell;
-                Image seg = GridBox(parent, new Color(0.114f, 0.102f, 0.137f, 0.38f), "Chemin");
+                Image seg = GridBox(parent, new Color(0.114f, 0.102f, 0.137f, 0.5f), "Chemin");
                 bool flat = Mathf.Abs(ay - by) < 1f;
-                float tw = 5f * kk;
-                Place(seg.rectTransform, (ax + bx) * 0.5f, (ay + by) * 0.5f, flat ? Mathf.Abs(ax - bx) + tw : tw, flat ? tw : Mathf.Abs(ay - by) + tw);
+                float tw = 7f * kk, len = cell * 0.24f;
+                Place(seg.rectTransform, (ax + bx) * 0.5f, (ay + by) * 0.5f, flat ? len : tw, flat ? tw : len);
+                DebugGridTrail++;
             }
             // 3. ce qu'on voit sur chaque case
             foreach (F.GridCaseV c in g.cases)
@@ -998,7 +1011,7 @@ namespace Deck.UI
             int n = Mathf.Max(1, g.floors);
             const float gap = 8f, h = 34f;
             bool nowLast = g.floor >= n - 1;
-            float wide = nowLast ? 330f : 280f, lastW = nowLast ? 0f : 196f;
+            float wide = nowLast ? 360f : 300f, lastW = nowLast ? 0f : 196f;
             int others = n - 1 - (nowLast ? 0 : 1);
             float small = others > 0 ? (w - wide - lastW - gap * (n - 1)) / others : 0f;
             float x = x0;
@@ -1016,13 +1029,15 @@ namespace Deck.UI
                     Image chip = GridBox(box.transform, UiKit.Hex(GridRegionHex[Mathf.Clamp(g.theme, 0, 6)]), "Couleur de l'étage");
                     Local(chip.rectTransform, -bw * 0.5f + 17f, 0f, 14f, 14f);
                     UiKit.InkOutline(chip.gameObject, 2f);
-                    pad = 30f;
+                    pad = 38f; // la pastille de couleur (jusqu'à 24 px du bord) puis un vrai blanc avant le mot : il la touchait presque
                 }
-                string label = "ÉTAGE " + (i + 1) + "  ·  " + (cur ? Caps(g.floorName) : past ? "PASSÉ" : last ? "MELCHISÉDECH" : "?");
+                // au dernier étage, la case dit les deux noms : le lieu (comme le titre de la carte) et celui qui garde sa Porte
+                string label = "ÉTAGE " + (i + 1) + "  ·  " + (cur ? Caps(g.floorName) + (last ? "  ·  MELCHISÉDECH" : "") : past ? "PASSÉ" : last ? "MELCHISÉDECH" : "?");
                 TextMeshProUGUI t = Txt(box.transform, label, cur ? 15 : 13, cur ? UiKit.Ink : past ? CountGrey : UiKit.Cream, cur || last, TextAlignmentOptions.Center, 1);
                 t.enableAutoSizing = true; t.fontSizeMin = 9; t.fontSizeMax = cur ? 15 : 13;
                 t.textWrappingMode = TextWrappingModes.NoWrap;
-                Local(t.rectTransform, (pad - 10f) * 0.5f, 0f, bw - pad - 10f, h - 8f);
+                if (cur) Local(t.rectTransform, (pad - 12f) * 0.5f, 0f, bw - pad - 12f, h - 8f);
+                else Local(t.rectTransform, 0f, 0f, bw - 12f, h - 8f);
                 TipOnText(box.rectTransform, "Les étages", "Le Paradis a " + n + " étages. À chaque étage, il faut trouver la Porte : un sous-boss la garde, et le battre ouvre l'étage suivant. Le dernier étage est plus grand, et c'est Melchisédech qui garde sa Porte."
                     + (cur ? " Vous êtes ici." : past ? " Celui-ci est derrière vous." : ""));
                 DebugGridFloorBoxes++;
