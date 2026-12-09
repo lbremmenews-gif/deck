@@ -482,6 +482,10 @@ namespace Deck.Rules.Arcana
         public int SelfBleedFastRounds = 0;
         /// Le Carole Hotel est le seul endroit sûr où l'on récupère des PV (avec quelques événements et deux fioles).
         public int HotelHealPercent = 30;
+        /// « Une nuit de plus » au comptoir du Carole Hotel (demande de Loïc du 9 déc. : « pouvoir payer le Carole Hotel pour se soigner ») :
+        /// ce pourcentage des PV max, contre HotelNightPrice pièces, une fois par passage. Cher exprès : la vie reste rare.
+        public int HotelNightPercent = 20;
+        public int HotelNightPrice = 50;
         /// En combat, un soin de carte ne rend que les PV perdus pendant CE combat : il ne remonte jamais au-dessus des PV
         /// que le héros avait en entrant (HeroUnit.StartHp). Les fioles ne sont pas concernées.
         public bool HealOnlyFightWounds = true;

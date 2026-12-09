@@ -203,7 +203,8 @@ namespace Deck.UI
             HotelOverlay("LE COMPTOIR", 560);
             var cards = ho.shop.Where(s => s.kind == "carte").ToList();
             var bin = ho.shop.Where(s => s.kind == "retrait").ToList();
-            var stamps = ho.shop.Where(s => s.kind != "carte" && s.kind != "retrait" && s.kind != "fiole").ToList();
+            var stamps = ho.shop.Where(s => s.kind != "carte" && s.kind != "retrait" && s.kind != "fiole" && s.kind != "soin").ToList();
+            var nights = ho.shop.Where(s => s.kind == "soin").ToList();
             var flasks = ho.shop.Where(s => s.kind == "fiole").ToList();
             var arrivals = new List<(RectTransform, float, string, string)>();
             for (int i = 0; i < cards.Count && i < 4; i++)
@@ -249,6 +250,7 @@ namespace Deck.UI
                 PriceTag(cx + 6f, cy + 98f, it.price, ok, it.sold);
             }
             DrawShopFioles(f, flasks, stamps.Count);
+            if (nights.Count > 0) DrawNight(f, nights[0]);
             if (bin.Count > 0)
             {
                 F.ShopItemV it = bin[0];
@@ -269,12 +271,34 @@ namespace Deck.UI
             Place(h2.rectTransform, 960, 753, 1000, 32);
             if (stamps.Count > 0 || bin.Count > 0)
             {
-                string desc = string.Join("   ·   ", stamps.Concat(bin).Concat(flasks).Where(s => !s.sold).Select(s => s.name + " : " + s.text));
+                string desc = string.Join("   ·   ", nights.Concat(stamps).Concat(bin).Concat(flasks).Where(s => !s.sold).Select(s => s.name + " : " + s.text));
                 TextMeshProUGUI d = Txt(_phase, desc, 17, UiKit.Muted, false);
                 Place(d.rectTransform, 960, 795, 1500, 28);
                 d.color = UiKit.Hex(0x6f6559);
                 d.enableAutoSizing = true; d.fontSizeMin = 11; d.fontSizeMax = 17;
             }
+        }
+
+        /// <summary>
+        /// « Une nuit de plus » (demande de Loïc du 9 déc. : « pouvoir payer le Carole Hotel pour se soigner ») : la clé de la chambre,
+        /// à gauche des cartes du comptoir, avec les PV qu'elle rend et son prix. Grisée si l'on a déjà tous ses PV ou trop peu de pièces.
+        /// </summary>
+        private void DrawNight(F.FlowView f, F.ShopItemV it)
+        {
+            const float cx = 190f, cy = 380f;
+            bool ok = it.price <= f.gold && !it.full;
+            Image key = Img(_phase, "cle_chambre", "Une nuit de plus");
+            Place(key.rectTransform, cx, cy, 160, 160);
+            if (key.sprite == null) key.color = UiKit.Ochre;
+            if (it.sold || !ok) key.color = new Color(1f, 1f, 1f, it.sold ? 0.35f : 0.55f);
+            TextMeshProUGUI nm = Txt(_phase, "UNE NUIT DE PLUS", 19, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+            Place(nm.rectTransform, cx, cy + 100f, 250f, 26f);
+            nm.enableAutoSizing = true; nm.fontSizeMin = 12; nm.fontSizeMax = 19;
+            TextMeshProUGUI pv = Txt(_phase, it.full && !it.sold ? "tu as tous tes PV" : "+" + it.heal + " PV", it.full && !it.sold ? 18 : 28, it.full && !it.sold ? UiKit.Muted : UiKit.Green, !it.full || it.sold, TextAlignmentOptions.Center);
+            Place(pv.rectTransform, cx, cy + 134f, 250f, 34f);
+            if (!it.sold && ok) { F.ShopItemV item = it; MakeClickable(key, () => BuyItem(item)); HoverLift.Add(key, key.rectTransform, new Vector2(0f, -6f)); }
+            TipOnText(key.rectTransform, "Une nuit de plus", it.text);
+            PriceTag(cx + 6f, 622f, it.price, it.price <= f.gold, it.sold);
         }
 
         private void BuyItem(F.ShopItemV item)

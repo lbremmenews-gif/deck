@@ -154,6 +154,9 @@ namespace Deck.Rules.Flow
                         SeatV seat = v.seats.FirstOrDefault(x => x.player == p);
                         bool room = seat != null && seat.fioles.Count < seat.fioleSlots;
                         ShopItemV flask = room ? v.hotel.shop.Where(x => !x.sold && x.kind == "fiole" && x.price <= v.gold && (!x.louche || v.possessed)).OrderByDescending(x => x.price).FirstOrDefault() : null;
+                        // Une nuit de plus quand il reste moins de la moitié de ses PV : la vie est rare, elle passe avant le reste.
+                        ShopItemV night = v.hotel.shop.FirstOrDefault(x => !x.sold && x.kind == "soin" && !x.full && x.price <= v.gold);
+                        if (night != null && seat != null && seat.hp * 2 < seat.maxHp) return FlowIntent.Of(p, IntentKind.Buy, night.index);
                         if (flask != null && seat.fioles.Count == 0) return FlowIntent.Of(p, IntentKind.Buy, flask.index);
                         if (buy != null) return FlowIntent.Of(p, IntentKind.Buy, buy.index);
                         if (flask != null) return FlowIntent.Of(p, IntentKind.Buy, flask.index);

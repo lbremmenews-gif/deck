@@ -595,7 +595,7 @@ namespace Deck.Rules.Flow
     public sealed class ShopItemV
     {
         public int index;
-        public string kind = "";          // carte, mention, retrait, fiole, secret
+        public string kind = "";          // carte, mention, retrait, fiole, soin (« Une nuit de plus »), secret
         public string id = "";
         public string name = "";
         public string text = "";
@@ -605,6 +605,8 @@ namespace Deck.Rules.Flow
         public bool secret;               // article que seul le possédé voit
         public bool rare;                 // fiole rare (deux fois plus chère)
         public bool louche;               // fiole à double tranchant
+        public int heal;                  // « Une nuit de plus » (kind soin) : PV rendus
+        public bool full;                 // « Une nuit de plus » : déjà tous ses PV, rien à soigner
         public CardV card = new CardV();
     }
 

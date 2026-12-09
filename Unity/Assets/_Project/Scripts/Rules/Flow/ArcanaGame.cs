@@ -1156,11 +1156,15 @@ namespace Deck.Rules.Flow
                 }
                 foreach (Fiole f in Run.FioleStock(2)) items.Add(new ShopItem { Kind = "fiole", Fiole = f, Price = Run.FiolePrice(f) });
                 items.Add(new ShopItem { Kind = "retrait", Price = FlowContent.RemovePrice });
+                items.Add(new ShopItem { Kind = "soin", Price = Cat.Balance.HotelNightPrice });
                 _shop[i] = items;
             }
             Say("hotel", between ? "Le Carole Hotel. La Taupe a gardé vos chambres." : "Le Carole Hotel. Une chambre, une soupe, un comptoir.");
             Narrate("hotel");
         }
+
+        /// Les PV d'« Une nuit de plus » pour ce joueur.
+        private int NightHeal(int p) => Math.Max(1, Run.MaxHpOf(p) * Cat.Balance.HotelNightPercent / 100);
 
         private bool HotelIntent(FlowIntent it)
         {
@@ -1185,6 +1189,14 @@ namespace Deck.Rules.Flow
                         else if (item.Kind == "mention")
                         {
                             if (it.b < 0 || it.b >= l.Deck.Count || !Run.BuyMention(p, it.b, item.Mention.Id)) return false;
+                        }
+                        else if (item.Kind == "soin")
+                        {
+                            // une nuit de plus : rien à soigner, rien à payer
+                            int max = Run.MaxHpOf(p);
+                            if (l.Hp >= max) return false;
+                            l.Gold -= item.Price;
+                            l.Hp = Math.Min(max, l.Hp + NightHeal(p));
                         }
                         else
                         {
@@ -1701,6 +1713,12 @@ namespace Deck.Rules.Flow
                     if (s.Kind == "carte") { sv.id = s.Card.Id; sv.name = s.Card.Name; sv.card = CardOf(s.Card, i, s.Price); sv.text = sv.card.text; }
                     else if (s.Kind == "fiole") { sv.id = s.Fiole.Id; sv.name = s.Fiole.Name; sv.text = s.Fiole.Text; sv.rare = s.Fiole.Rare; sv.louche = s.Fiole.Louche; }
                     else if (s.Kind == "mention") { sv.id = s.Mention.Id; sv.name = "Mention « " + s.Mention.Name + " »"; sv.text = s.Mention.Text; sv.needsCard = true; }
+                    else if (s.Kind == "soin")
+                    {
+                        sv.id = "nuit"; sv.name = "Une nuit de plus"; sv.heal = NightHeal(seat);
+                        sv.text = "La Taupe te garde ta chambre : +" + sv.heal + " PV. Une fois par passage.";
+                        sv.full = Run.Party[seat].Hp >= Run.MaxHpOf(seat);
+                    }
                     else { sv.id = "retrait"; sv.name = "Oublier une carte"; sv.text = "Retire une carte de ton deck, pour de bon."; sv.needsCard = true; }
                     v.hotel.shop.Add(sv);
                 }

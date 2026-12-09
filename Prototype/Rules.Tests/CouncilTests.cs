@@ -444,6 +444,44 @@ namespace Deck.Rules.Tests
             Assert.True(g.Chief >= 0);
         }
 
+        /// Demande de Loïc du 9 déc. : « pouvoir payer le Carole Hotel pour se soigner ». Une nuit de plus : 20 % des PV max, 50 pièces, une fois par passage.
+        [Fact]
+        public void Au_Carole_Hotel_une_nuit_de_plus_se_paie_et_soigne_une_fois()
+        {
+            ArcanaGame g = NewGame(4, players: 3, possessed: 0);
+            g.ForceCouncil();
+            var rng = new Rng(4);
+            int guard = 0;
+            while (g.Phase == FlowPhase.Council && guard++ < 200)
+                for (int s = 0; s < 3; s++) { FlowIntent it = FlowBot.Act(g.ViewFor(s), rng); if (it != null) g.Apply(it); }
+            Assert.Equal(FlowPhase.Hotel, g.Phase);
+            HeroLoadout h = g.Run.Party[1];
+            int max = g.Run.MaxHpOf(1);
+            ShopItemV night = g.ViewFor(1).hotel.shop.Single(x => x.kind == "soin");
+            Assert.Equal(max * 20 / 100, night.heal);
+            Assert.Equal(50, night.price);
+            // tous ses PV : rien à soigner, rien à payer
+            h.Hp = max; h.Gold = 200;
+            night = g.ViewFor(1).hotel.shop.Single(x => x.kind == "soin");
+            Assert.True(night.full);
+            Assert.False(g.Apply(FlowIntent.Of(1, IntentKind.Buy, night.index)));
+            Assert.Equal(200, h.Gold);
+            // blessé : la nuit se paie et soigne
+            h.Hp = 10;
+            Assert.True(g.Apply(FlowIntent.Of(1, IntentKind.Buy, night.index)));
+            Assert.Equal(150, h.Gold);
+            Assert.Equal(10 + night.heal, h.Hp);
+            // une seule fois par passage
+            Assert.True(g.ViewFor(1).hotel.shop.Single(x => x.kind == "soin").sold);
+            Assert.False(g.Apply(FlowIntent.Of(1, IntentKind.Buy, night.index)));
+            Assert.Equal(150, h.Gold);
+            // trop pauvre : refusé
+            HeroLoadout poor = g.Run.Party[2];
+            poor.Hp = 5; poor.Gold = 49;
+            Assert.False(g.Apply(FlowIntent.Of(2, IntentKind.Buy, g.ViewFor(2).hotel.shop.Single(x => x.kind == "soin").index)));
+            Assert.Equal(5, poor.Hp);
+        }
+
         [Fact]
         public void Sans_l_option_le_gardien_mene_droit_a_l_hotel()
         {
