@@ -565,7 +565,7 @@ namespace Deck.Rules.Arcana
                 case Scale.Armor: return h.Armor * Math.Max(1, fx.Per);
                 case Scale.MarkOnTarget: return tf != null ? tf.Marks[(int)fx.Suit] * fx.Per : 0;
                 case Scale.AttacksPlayed: return h.AttacksPlayed * fx.Per;
-                case Scale.Belly: return h.Belly * fx.Per / Math.Max(1, fx.Div);
+                case Scale.Belly: return h.Belly * fx.Per;
                 case Scale.ExhaustPile: return h.Exhausted.Count * fx.Per;
                 case Scale.OthersHitTarget: return tf != null ? tf.HitBy.Count(i => i != h.Id) * fx.Per : 0;
                 case Scale.GageOnTarget: return tf != null ? tf.Marks[(int)Suit.Denier] * Math.Max(1, fx.Per) : 0;

@@ -230,3 +230,6 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 .pick.cardpick{position:relative}
 .sortn{font-size:14px}
 button:disabled{opacity:.4;cursor:default}
+
+.bar em.notch.gob{border-left:2px dashed #2f6b3a;opacity:.9}
+.gobable .bar{box-shadow:0 0 0 2px #2f6b3a}

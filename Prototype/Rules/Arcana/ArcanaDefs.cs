@@ -48,7 +48,7 @@ namespace Deck.Rules.Arcana
         None, Armor, MarkOnTarget, AttacksPlayed, ExhaustPile, OthersHitTarget, GageOnTarget, Kept, Counted,
         DoubleIfMarked,
         Forge, CreatedThisTurn, MissingHp, AlliesEnded, SuitsOnTarget, Dime,
-        /// Per si le héros a avalé au moins une Proie ce tour, 0 sinon.
+        /// Le Ventre du héros (Proies avalées depuis le début de la partie) × Per / Div.
         Belly
     }
 
@@ -341,8 +341,8 @@ namespace Deck.Rules.Arcana
         /// L'Aveu (Marque du Hibou) baisse de AveuDecay à la fin de chaque tour, comme l'Entaille et la Brûlure.
         public int AveuDecay = 1;
         public int FirstFightHp = 75, FirstFightDamage = 80;
-        public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 23, AwakeDamageStep = 1;
-        public int AwakeFinalHp = 50, AwakeFinalHpStep = 8, AwakeFinalDamage = 40, AwakeFinalDamageStep = 5;
+        public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 22, AwakeDamageStep = 1;
+        public int AwakeFinalHp = 48, AwakeFinalHpStep = 8, AwakeFinalDamage = 38, AwakeFinalDamageStep = 5;
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
         public int AbductionPercent = 20;
