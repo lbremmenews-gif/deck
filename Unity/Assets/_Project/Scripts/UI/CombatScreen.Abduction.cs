@@ -75,8 +75,8 @@ namespace Deck.UI
             // la nuit : un voile plein, qui prend aussi les clics (un clic passe la scène)
             Image veil = Img(layer, "__aucun", "Nuit");
             veil.sprite = null;
-            veil.color = new Color(0.114f, 0.102f, 0.137f, 0.95f);
-            PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
+            veil.color = new Color(0.114f, 0.102f, 0.137f, 1f); // plein : en espace linéaire, 0,95 laissait lire l'écran du dessous
+            UiKit.Stretch(veil.rectTransform); veil.rectTransform.offsetMin = new Vector2(-400f, -400f); veil.rectTransform.offsetMax = new Vector2(400f, 400f);
             veil.raycastTarget = true;
 
             // le rayon : trois bandes vert acide l'une dans l'autre, de la trappe de la soucoupe jusqu'au sol

@@ -302,7 +302,7 @@ namespace Deck.UI
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                     var reps = View(me).flow.reports;
                     Check(reps.Count > 0 && Screen.DebugPvShown, "Victoire : le procès-verbal du combat (" + reps.Count + ")");
-                    yield return new WaitForSecondsRealtime(0.6f);
+                    yield return new WaitForSecondsRealtime(2.5f); // les tampons du dernier coup et le fondu de la Victoire sont passés
                     yield return Shot("../indices/unity_proces_verbal.png");
                     yield return new WaitForSecondsRealtime(1.5f);
                     if (reps.Count > 0) Debug.Log("[CLIC] (piste du combat n° " + reps[reps.Count - 1].number + " glissée au siège " + reps[reps.Count - 1].holder + ", moi " + me + ")");
@@ -826,8 +826,13 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(2.2f);
             // le vrai événement : l'ovni passe, la table vote, la scène doit partir d'elle-même
             int n1 = Screen.DebugAbductions;
+            Debug.Log("[CLIC] lot E : avant l'événement, phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase));
+            // le Bagage refuse les événements : on avance d'abord jusqu'à une phase hors Bagage et hors combat
+            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
             _c.Authority.Game.ForceEvent("enlevement");
+            Debug.Log("[CLIC] lot E : après ForceEvent, phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase));
             bool taken = _c.AdvanceUntil(me, v => v.hasFlow && v.flow != null && v.flow.seats.Any(s => s.robotLimb >= 0), 600);
+            Debug.Log("[CLIC] lot E : après la marche, phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase) + ", fin " + _c.Over + ", membres " + string.Join(",", View(me).flow.seats.Select(s => s.robotLimb)) + ", événement « " + (View(me).flow.evt != null ? View(me).flow.evt.id : "?") + " »");
             Check(taken, "le vrai événement « L'Enlèvement » : un héros revient avec un membre en fer-blanc");
             yield return new WaitForSecondsRealtime(1.2f);
             Check(Screen.DebugAbductions > n1, "la scène part d'elle-même après le vote de l'Enlèvement (" + (Screen.DebugAbductions - n1) + " scène)");
@@ -933,6 +938,9 @@ namespace Deck.UI
                 Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                 Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.6f);
                 yield return Shot("../indices/unity_sous_la_porte.png");
+                // le tableau d'enquête avec une piste cliquée (sa colonne soulignée) : la grande partie de robots finit souvent avant la Veillée, depuis que la vie est rare
+                if (Screen.DebugFocusFirstPiste()) { yield return new WaitForSecondsRealtime(0.5f); Check(Screen.DebugBoardOpen && Screen.DebugBoardFocus >= 0, "lot D : un clic sur une piste ouvre son procès-verbal, la colonne soulignée"); yield return Shot("../indices/unity_tableau_enquete.png"); }
+                else Debug.Log("[CLIC] lot D : aucune piste à cliquer dans le carnet");
                 Screen.DebugClosePopup();
             }
             _c.SelectSeat(me);
@@ -1130,6 +1138,7 @@ namespace Deck.UI
                 float s0 = Time.realtimeSinceStartup;
                 while (Screen.DebugGridStepOpen && Time.realtimeSinceStartup - s0 < 3f) yield return null;
                 int stepsShown = Screen.DebugGridSteps;
+                SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f); // la souris hors du plateau : pas de bulle sous la scène
                 bool replay = Screen.DebugGridStepReplay();
                 yield return new WaitForSecondsRealtime(0.38f);
                 yield return Shot("../grande-carte/unity_pas_1.png", false);   // le cadre à mi-chemin
@@ -1181,6 +1190,13 @@ namespace Deck.UI
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 Check(Screen.DebugGridCoups == 3 && Screen.DebugGridSeen == 81, "le possédé voit toute la carte et ses trois sabotages (" + Screen.DebugGridSeen + " cases vues, " + Screen.DebugGridCoups + " sabotages)");
                 yield return Shot("../grande-carte/unity_possede.png");
+                // l'onglet sombre du possédé, sur la grande carte : ses sabotages, et la Dîme gardée pour le dernier combat
+                yield return Click(new Vector2(1806f, 104f));
+                yield return new WaitForSecondsRealtime(0.6f);
+                Check(Screen.DebugPopupOpen, "le possédé ouvre l'onglet sombre sur la grande carte");
+                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot("../grande-carte/unity_onglet_sombre.png");
+                Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.4f);
                 yield return Shot("../grande-carte/unity_sabotage_choix.png");
                 // 6. les sabotages, en deux clics : le sabotage, puis la case voisine (plateau) ou sa direction (bandeau) ; ANNULER revient
                 int done0 = View(poss).flow.grid.coups.Count(c => c.used), rigView = Screen.DebugGridRigged;
@@ -1703,6 +1719,7 @@ namespace Deck.UI
                             yield return new WaitForSecondsRealtime(2.6f);
                             pvCols = Screen.DebugPvShown && Screen.DebugReportCols > 5;
                             Check(pvCols, "le procès-verbal montre « a fait attendre » / « a couvert » (" + Screen.DebugReportCols + " colonnes)");
+                            Screen.DebugMap(false); Screen.DebugClosePopup(); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.6f); // la carte du chapitre restait ouverte par-dessus (elle se referme en fondu)
                             yield return Shot("../indices/unity_proces_verbal_colonnes.png");
                         }
                     }

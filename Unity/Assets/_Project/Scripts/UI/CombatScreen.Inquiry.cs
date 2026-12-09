@@ -203,9 +203,9 @@ namespace Deck.UI
                 Image ic = PvImg(parent, col.icon, "Picto " + col.label, UiKit.Ink);
                 Place(ic.rectTransform, cx, headY - 14f, 26f, 26f);
                 TipOnText(ic.rectTransform, col.title, col.tip);
-                TextMeshProUGUI hh = Txt(parent, col.label, 12, told ? UiKit.Red : CountGrey, true, TextAlignmentOptions.Center, 1);
-                hh.enableAutoSizing = true; hh.fontSizeMin = 8; hh.fontSizeMax = 12;
-                Place(hh.rectTransform, cx, headY + 9f, colW - 4f, 16f);
+                TextMeshProUGUI hh = Txt(parent, col.label, 12, told ? UiKit.Red : CountGrey, true, TextAlignmentOptions.Center, 0); // sans interlettre : à six colonnes, « ÉNERGIE » et « A COUVERT » se touchaient
+                hh.enableAutoSizing = true; hh.fontSizeMin = 7; hh.textWrappingMode = TextWrappingModes.NoWrap; hh.fontSizeMax = 12;
+                Place(hh.rectTransform, cx, headY + 9f, colW - 10f, 16f);
                 hh.raycastTarget = false;
                 if (focus >= 0 && col.stat == focus)
                 {
