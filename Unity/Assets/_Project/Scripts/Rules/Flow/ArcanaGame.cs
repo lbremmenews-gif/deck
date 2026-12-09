@@ -1427,7 +1427,7 @@ namespace Deck.Rules.Flow
             if (d.Kind == CardKind.Malediction) return "malediction";
             switch (d.ClassId)
             {
-                case ArcanaContent.Crapaud: case ArcanaContent.Rat: case ArcanaContent.Hibou: case ArcanaContent.Serpent: case ArcanaContent.AtoutClass: return d.ClassId;
+                case ArcanaContent.Crapaud: case ArcanaContent.Rat: case ArcanaContent.Hibou: case ArcanaContent.Serpent: case ArcanaContent.Poisson: case ArcanaContent.Chien: case ArcanaContent.AtoutClass: return d.ClassId;
                 default: return d.Archetype == "ovni" ? "ovni" : "neutre";
             }
         }
@@ -1725,6 +1725,8 @@ namespace Deck.Rules.Flow
                     possessedPlayer = Run.Possessed, chaptersCleared = ChapterOrder, exorcisms = Run.Exorcisms, wrongVerdicts = Run.WrongVerdicts,
                     awards = Awards()
                 };
+                string un = Unlocks.Earned(Run.Outcome, Final || _gInFinal);
+                if (un != null && Cat.Classes.TryGetValue(un, out HeroClass uc)) { v.over.unlock = un; v.over.unlockName = uc.Name; v.over.unlockText = uc.UnlockText ?? ""; }
             }
 
             FillClues(v, seat);

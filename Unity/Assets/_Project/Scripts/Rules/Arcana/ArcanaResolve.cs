@@ -155,6 +155,7 @@ namespace Deck.Rules.Arcana
         private void HitHero(FoeUnit f, HeroUnit t, int amount)
         {
             if (t.Jailed > 0) return;
+            if (SlipAway(f, t, amount)) return;
             HeroUnit holder = Holder(t);
             if (holder != null && amount - Math.Min(t.Armor, amount) - (t.Familiar?.Hp ?? 0) >= t.Hp)
             {
@@ -174,6 +175,7 @@ namespace Deck.Rules.Arcana
             int gash = t.Power(PassiveKind.HitGash);
             if (gash > 0 && f.Alive) AddMark(t, f, Suit.Epee, gash);
             TraitOnHeroHurt(f, t, dealt);
+            DogsOnHurt(f, t, dealt);
             int grudge = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForge) : 0;
             if (grudge > 0) DoForge(t, grudge);
             int ranc = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForce) : 0;

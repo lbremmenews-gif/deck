@@ -134,7 +134,7 @@ namespace Deck.Rules.Flow
         public CodexV Codex()
         {
             var v = new CodexV();
-            foreach (string id in new[] { ArcanaContent.Rat, ArcanaContent.Crapaud, ArcanaContent.Hibou, ArcanaContent.Serpent })
+            foreach (string id in ArcanaContent.AllClasses)
             {
                 if (!Cat.Classes.TryGetValue(id, out HeroClass h)) continue;
                 var c = new CodexClassV

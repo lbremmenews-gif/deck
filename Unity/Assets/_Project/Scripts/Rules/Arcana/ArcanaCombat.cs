@@ -165,6 +165,7 @@ namespace Deck.Rules.Arcana
                 h.TempForce = 0; h.TempThorns = 0; h.BurnOnHit = 0; h.Taunt = false; h.GuardedBy = -1; h.Sealed = false; h.HeldBy = -1; h.RetainAll = false;
                 h.FirstCardDone = false; h.ExhaustedThisTurn = false; h.AttackedThisTurn = false;
                 h.CardsPlayed = 0; h.AttacksPlayed = 0; h.AveuUsed.Clear(); h.EchoNext = 0; h.CreatedThisTurn = 0; h.FormSwitched = false;
+                h.Followed.Clear(); h.Avenged.Clear();
                 foreach (CardInst c in h.Hand) c.Kept++;
                 _turnDraw = true;
                 DrawCards(h, Math.Max(0, B.HandSize + h.DrawNext));
@@ -187,6 +188,10 @@ namespace Deck.Rules.Arcana
                 int burn = h.Power(PassiveKind.TurnBurnAll);
                 if (burn > 0) foreach (FoeUnit f in AliveFoes.ToList()) AddMark(h, f, Suit.Baton, burn);
                 if (h.Has(PassiveKind.TurnSummon) && h.Familiar == null) Summon(h, "couleuvre");
+                // Les héros à débloquer : les bulles du Poisson éclatent, le Croc du Chien pousse.
+                if (h.Bubbles.Count > 0 || h.Has(PassiveKind.TurnBubble) || h.Has(PassiveKind.TurnSlip)) FishTurn(h);
+                int tfang = h.Power(PassiveKind.TurnFang);
+                if (tfang > 0) GainFang(h, tfang);
                 RelicsOnTurn(h);
             }
             foreach (HeroUnit h in AliveHeroes)
@@ -310,6 +315,8 @@ namespace Deck.Rules.Arcana
                 foreach (CardInst c in h.Hand.Where(c => c.Def.EndTurnHpLoss > 0).ToList())
                     LoseHp(h, c.Def.EndTurnHpLoss, c.Def.Name);
                 bool keepAll = h.RetainAll || h.Has(PassiveKind.NoDiscard);
+                BreatheOut(h);
+                foreach (CardInst c in h.Hand) c.FreeTurn = false;
                 foreach (CardInst c in h.Hand.Where(c => c.Ephemeral || c.Def.Ethereal).ToList())
                 {
                     h.Hand.Remove(c);
@@ -378,7 +385,7 @@ namespace Deck.Rules.Arcana
         private int BaseCost(HeroUnit h, CardInst c)
         {
             if (c.Def.CostX) return h.Energy;
-            if (c.Free || (c.Def.Id == "epee" && h.Has(PassiveKind.SwordFree))) return 0;
+            if (c.Free || c.FreeTurn || (c.Def.Id == "epee" && h.Has(PassiveKind.SwordFree))) return 0;
             int cost = c.Def.Cost;
             if (c.Up && c.Def.UpCost) cost--;
             if (c.Mention != null && (c.Mention.Kind == MentionKind.Vive || c.Mention.Kind == MentionKind.Brouillonne)) cost--;
@@ -494,7 +501,7 @@ namespace Deck.Rules.Arcana
                 }
                 if (c.Mention != null && tf != null && tf.Alive)
                 {
-                    if (c.Mention.Kind == MentionKind.Marquee) AddMark(h, tf, h.Class.Suit, 1);
+                    if (c.Mention.Kind == MentionKind.Marquee && !h.Class.NoSuit) AddMark(h, tf, h.Class.Suit, 1);
                     if (c.Mention.Kind == MentionKind.Vorace) ConsumeMarks(h, tf);
                 }
             }
@@ -514,7 +521,8 @@ namespace Deck.Rules.Arcana
                 int heavy = h.Power(PassiveKind.HeavyArmor);
                 if (heavy > 0 && (d.Cost >= 2 || x >= 2)) GainArmor(h, heavy, false);
             }
-            if (d.Kind == CardKind.Attaque) { h.AttacksPlayed++; h.AttackedThisTurn = true; }
+            if (d.Kind == CardKind.Attaque) { h.AttacksPlayed++; h.AttackedThisTurn = true; if (!Over) PackFollows(h, tf); }
+            c.FreeTurn = false;
 
             if (d.Kind == CardKind.Pouvoir) { }
             else if (c.Ephemeral) Emit(AEvent.Exhausted, actor: h.Id, card: d.Id, vfx: "copie_fin", text: null);
@@ -548,7 +556,8 @@ namespace Deck.Rules.Arcana
 
         private static bool Upgradable(Op op) =>
             op == Op.Damage || op == Op.Armor || op == Op.Mark || op == Op.Heal || op == Op.TempForce || op == Op.Sap || op == Op.Force || op == Op.Thorns
-            || op == Op.Drain || op == Op.Forge || op == Op.Flame || op == Op.Feed || op == Op.Pierce;
+            || op == Op.Drain || op == Op.Forge || op == Op.Flame || op == Op.Feed || op == Op.Pierce
+            || op == Op.Bubble || op == Op.Fang || op == Op.DogBite;
 
         private int ScaleOf(HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int counted)
         {
@@ -574,6 +583,10 @@ namespace Deck.Rules.Arcana
                 case Scale.SuitsOnTarget: return tf != null ? tf.Marks.Count(m => m > 0) * fx.Per : 0;
                 case Scale.Dime: return Math.Min(B.DimeScaleCap, Dime) * fx.Per;
                 case Scale.TablePlayed: return PlayedThisRound.Count * fx.Per;
+                case Scale.Bubbles: return h.Bubbles.Count * fx.Per;
+                case Scale.DiscardPile: return h.Discard.Count * fx.Per;
+                case Scale.Fang: return FangOf(h) * Math.Max(1, fx.Per);
+                case Scale.Slip: return h.Slip * fx.Per;
                 default: return 0;
             }
         }
@@ -596,6 +609,7 @@ namespace Deck.Rules.Arcana
                         {
                             int v = n;
                             if (fx.Scale == Scale.DoubleIfMarked && f.Marks[(int)fx.Suit] > 0) v *= 2;
+                            if (fx.Scale == Scale.DoubleIfPrey && f.PreyOf == h.Id) v *= 2;
                             int dealt = HitFoe(h, f, v, !_fiole, c.Def.Vfx ?? c.Def.Id);
                             if (fx.Op == Op.Drain && dealt > 0) Heal(h, dealt);
                             if (sword && f.Alive && h.Has(PassiveKind.SwordGash)) AddMark(h, f, Suit.Epee, h.Power(PassiveKind.SwordGash));
@@ -989,7 +1003,7 @@ namespace Deck.Rules.Arcana
 
         public int PreviewHit(HeroUnit h, FoeUnit f, CardInst c, int amount)
         {
-            int v = amount + h.Force + h.TempForce + f.Marks[(int)Suit.Epee];
+            int v = amount + h.Force + h.TempForce + f.Marks[(int)Suit.Epee] + PreyBonusFor(h, f);
             if (c != null && c.Def.Id == "babiole") v += h.Power(PassiveKind.BabioleBonus);
             if (f.ExposedBy >= 0 && f.ExposedBy != h.Id) v *= 2;
             return Math.Max(0, v);
@@ -1001,7 +1015,7 @@ namespace Deck.Rules.Arcana
             int v = amount;
             if (attack)
             {
-                v += h.Force + h.TempForce + f.Marks[(int)Suit.Epee];
+                v += h.Force + h.TempForce + f.Marks[(int)Suit.Epee] + PreyBonusFor(h, f);
                 if (vfx == "babiole") v += h.Power(PassiveKind.BabioleBonus);
                 if (f.ExposedBy >= 0 && f.ExposedBy != h.Id) v *= 2;
                 f.HitBy.Add(h.Id);
@@ -1046,6 +1060,7 @@ namespace Deck.Rules.Arcana
             bool[] tags = (bool[])f.Tagged.Clone();
             for (int i = 0; i < 4; i++) { f.Marks[i] = 0; f.Tagged[i] = false; }
             Emit(AEvent.FoeDied, target: f.Id, vfx: "mort", text: f.Name + " tombe.");
+            PreyDown(f);
             if (!B.Assault && AliveFoes.Any()) RelicsOnArcane();
             TraitOnFoeDeath(f);
             // Les Présages ne meurent pas avec l'ange : ils sautent sur le voisin le plus marqué.
@@ -1060,7 +1075,7 @@ namespace Deck.Rules.Arcana
 
         private void Down(HeroUnit h)
         {
-            h.Armor = 0; h.Ended = true; h.Familiar = null; h.Jailed = 0;
+            h.Armor = 0; h.Ended = true; h.Familiar = null; h.Jailed = 0; h.Bubbles.Clear(); h.Slip = 0;
             EverDowned.Add(h.Id);
             Emit(AEvent.Downed, target: h.Id, vfx: "chute", text: h.Name + " tombe à terre.");
             if (AliveHeroes.Any() && !FreeHeroes.Any()) ReleaseAll("Plus personne ne lui tient tête : la Main lâche {0}.");
@@ -1137,10 +1152,10 @@ namespace Deck.Rules.Arcana
             }
         }
 
-        public IEnumerable<Suit> TeamSuits => Heroes.Select(h => h.Class.Suit).Distinct();
+        public IEnumerable<Suit> TeamSuits => Heroes.Where(h => !h.Class.NoSuit).Select(h => h.Class.Suit).Distinct();
 
         /// Les Marques des héros encore debout : ce sont elles qu'il faut réunir sur un ange.
-        public IEnumerable<Suit> StandingSuits => FreeHeroes.Select(h => h.Class.Suit).Distinct();
+        public IEnumerable<Suit> StandingSuits => FreeHeroes.Where(h => !h.Class.NoSuit).Select(h => h.Class.Suit).Distinct();
 
         /// Vrai si tous les héros debout, sauf éventuellement celui de la Marque « except », ont déjà marqué cet ange.
         public bool ArcaneReady(FoeUnit f, Suit except) =>

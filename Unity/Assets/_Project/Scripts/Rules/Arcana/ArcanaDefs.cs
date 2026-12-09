@@ -45,7 +45,14 @@ namespace Deck.Rules.Arcana
         /// Les cartes OVNI (événement « L'Enlèvement »). Pierce : les anges visés perdent Amount PV, l'Armure n'arrête rien.
         /// Lift : la cible perd son prochain coup (un gardien : Affaibli Amount tours). Probe : montre à toute la table la main du héros visé.
         /// Signal : pose sur la cible Amount de chacune des quatre Marques.
-        Pierce, Lift, Probe, Signal
+        Pierce, Lift, Probe, Signal,
+        /// Les héros à débloquer (ArcanaNewHeroes.cs).
+        /// Le Poisson. Bubble : souffle une bulle de Amount, qui éclate au début de son prochain tour (Candle : 0 dégâts sur la cible,
+        /// 1 Armure pour le héros visé, 2 dégâts à tous les anges). Pop : toutes ses bulles éclatent tout de suite.
+        /// Slip : Glissant (le prochain coup d'ange est esquivé). Fish : repêche dans sa défausse la carte la plus chère (Candle 1 : une Attaque).
+        Bubble, Pop, Slip, Fish,
+        /// Le Chien. Fang : +Amount Croc pour le combat. DogBite : il mord Amount fois. Prey : l'ange visé devient sa Proie.
+        Fang, DogBite, Prey
     }
 
     /// Ce qui s'ajoute au montant d'un effet : Amount + Per × (ce que compte Scale).
@@ -55,7 +62,11 @@ namespace Deck.Rules.Arcana
         DoubleIfMarked,
         Forge, CreatedThisTurn, MissingHp, AlliesEnded, SuitsOnTarget, Dime,
         /// Cartes jouées par toute la table depuis le début du tour (L'Unisson).
-        TablePlayed
+        TablePlayed,
+        /// Bulles en l'air du Poisson ; cartes dans sa défausse ; Croc du Chien.
+        Bubbles, DiscardPile, Fang,
+        /// Glissant du Poisson ; le double sur la Proie du Chien.
+        Slip, DoubleIfPrey
     }
 
     public enum CostRule { None, PerAllyAttacker, PerExhaustAnyone, PerKept }
@@ -77,7 +88,16 @@ namespace Deck.Rules.Arcana
         /// Familiers du Serpent : chaque carte Muée lui donne de la Morsure ; un familier revient seul au début du tour ; il mord deux fois.
         ExhaustFeeds, TurnSummon, FamiliarTwice,
         /// Cartes pont (ArcanaBridges.cs) : l'ange qui te frappe reçoit des Entailles ; un ange qui te blesse te fait forger ; tes Babioles posent des Gages.
-        HitGash, HurtForge, BabioleGage
+        HitGash, HurtForge, BabioleGage,
+        /// Le Poisson : l'énergie non dépensée devient des bulles ; ses bulles sont plus grosses ; elles éclatent deux fois ;
+        /// chaque coup esquivé souffle une bulle ; chaque carte repêchée blesse un ange ; un Glissant au début du tour s'il n'en a pas.
+        EnergyBubble, BubbleGrow, BubbleTwice, SlipBubble, FishDamage, TurnSlip,
+        /// Le Chien : il mord la cible de la première Attaque de chaque allié à chaque tour ; de toutes leurs Attaques ; il mord l'ange qui
+        /// blesse un allié ; un ange qui le blesse lui donne du Croc ; il mord deux fois ; ses morsures touchent tous les anges ;
+        /// les alliés frappent sa Proie plus fort ; du Croc au début de chaque tour.
+        AllyBite, BiteEvery, GuardBite, HurtFang, BiteTwice, BiteAll, PreyShare, TurnFang,
+        /// Une bulle au début de chaque tour (Poisson) ; plus de dégâts sur la Proie, qui se remplace seule ; chaque morsure protège le plus blessé (Chien).
+        TurnBubble, PreyMore, BiteArmor
     }
 
     public sealed class Fx
@@ -256,6 +276,11 @@ namespace Deck.Rules.Arcana
         public List<string> Loot = new List<string>();
         /// Le souvenir interdit de cette classe : une seule fois par partie, donné par ArcanaRun.GiveForbidden.
         public string Forbidden;
+        /// Héros à débloquer : il n'a pas de Marque à lui (ni Entaille, ni Brûlure, ni Aveu, ni Gage).
+        public bool NoSuit;
+        /// Héros à débloquer : ce qui l'ouvre (« table » : les héros ont battu Melchisédech ; « possede » : le possédé a gagné avec Melchisédech). Null : ouvert d'entrée.
+        public string UnlockBy;
+        public string UnlockText;
     }
 
     public sealed class Encounter
@@ -286,6 +311,13 @@ namespace Deck.Rules.Arcana
         public int DimeScaleCap = 8;
         /// La Forge : dégâts de L'Épée avant tout coup de marteau.
         public int SwordDamage = 8;
+        /// Le Poisson : une bulle d'Innate vaut tant par énergie non dépensée ; Glissant ne s'empile pas au-delà de SlipMax.
+        public int SlipMax = 3;
+        /// Le Chien : dégâts d'une morsure avant tout Croc ; ce que ses coups font en plus à sa Proie ; quand sa Proie tombe : pioche et énergie.
+        public int DogBite = 3;
+        public int PreyBonus = 3;
+        public int PreyKillDraw = 1;
+        public int PreyKillEnergy = 1;
         /// Les Cierges : emplacements, effets de fin de tour, facteur du souffle.
         public int CandleSlots = 3;
         public int RedCandle = 4;
@@ -475,7 +507,7 @@ namespace Deck.Rules.Arcana
         public int FinalShortDamagePercent = 122;
         /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
         /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
-        public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 74 }, { "hibou", 100 }, { "serpent", 105 } };
+        public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 74 }, { "hibou", 100 }, { "serpent", 105 }, { "poisson", 100 }, { "chien", 95 } };
         /// Le Conseil : un Atout piégé par le possédé fait perdre ceci à chaque héros la première fois qu'on le joue ; ce que le piège lui coûte en Dîme ;
         /// nombre d'Atouts mis sur la table à chaque Conseil ; pièces données par un titre du Bilan.
         public int TrapHpLoss = 6;

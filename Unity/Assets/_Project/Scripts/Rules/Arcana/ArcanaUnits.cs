@@ -48,6 +48,8 @@ namespace Deck.Rules.Arcana
         public int Perm;
         /// Atout piégé par le possédé au Conseil : la première fois qu'on le joue, il ne fait pas son effet et chaque héros perd des PV. Ensuite il est sain.
         public bool Trapped;
+        /// Repêchée par le Poisson : elle coûte 0 jusqu'à la fin de ce tour.
+        public bool FreeTurn;
 
         public string Label => Def.Name + (Up ? "+" : "");
         public bool Retains => Def.Retain || (Mention != null && Mention.Kind == MentionKind.Veilleuse);
@@ -58,6 +60,15 @@ namespace Deck.Rules.Arcana
     {
         public int Kind;
         public int Charge;
+    }
+
+    /// Une bulle du Poisson : elle flotte jusqu'au début de son prochain tour, puis éclate. Kind : 0 dégâts sur un ange (Target, sinon au hasard),
+    /// 1 Armure pour un héros (Target), 2 dégâts à tous les anges.
+    public sealed class Bubble
+    {
+        public int Kind;
+        public int Amount;
+        public int Target = -1;
     }
 
     public abstract class Fighter
@@ -150,6 +161,13 @@ namespace Deck.Rules.Arcana
         public string MasteryStyle; public int Mastery; public int StyleCards; public bool MasteryUsed;
         /// Pour l'enquête (public, par combat) : dégâts infligés à la Main pendant qu'un allié était enfermé, tant que la prise tenait.
         public int JailBreak;
+        /// Le Poisson : ses bulles en l'air ; Glissant (coups d'ange qu'il esquivera).
+        public readonly List<Bubble> Bubbles = new List<Bubble>();
+        public int Slip;
+        /// Le Chien : le Croc gagné pendant ce combat ; les alliés dont il a déjà suivi une Attaque ce tour ; les anges déjà mordus ce tour pour avoir blessé un allié.
+        public int Fang;
+        public readonly HashSet<int> Followed = new HashSet<int>();
+        public readonly HashSet<int> Avenged = new HashSet<int>();
 
         public int Power(PassiveKind k)
         {
@@ -196,6 +214,8 @@ namespace Deck.Rules.Arcana
         public int BigHitBy = -1;
         public int SummonsDone;
         public readonly Dictionary<int, int> DamageBy = new Dictionary<int, int>();
+        /// La Proie du Chien : le héros qui l'a flairé (-1 : personne).
+        public int PreyOf = -1;
     }
 
     public sealed class HeroLoadout
