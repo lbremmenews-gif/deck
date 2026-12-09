@@ -1199,20 +1199,20 @@ namespace Deck.UI
         public string DebugBreakInText = "";
 
         /// <summary>
-        /// Rodage (cartes du 9 décembre) : « 3 sur 8 » dans le coin bas gauche de l'image, à gauche de l'étiquette du type
-        /// (l'image : 30..354 × 80..304 ; l'étiquette : 112..272 × 288..324). Plus rien quand la carte est rodée (améliorée).
+        /// Rodage (cartes du 9 décembre) : « 3 sur 4 » dans le coin haut gauche de l'image (l'image : 30..354 × 80..304 ; le coût finit
+        /// à y 81, le titre à y 76), là où on le voit même quand la carte est en main et pas survolée. Plus rien quand la carte est rodée.
         /// </summary>
         private void BreakInTag(Transform frame, Deck.Rules.Flow.CardV meta)
         {
             int n = Mathf.Clamp(meta.uses, 0, meta.breakIn);
             Image tag = Img(frame, "__aucun", "Rodage");
             tag.sprite = null; tag.color = UiKit.Ink; tag.raycastTarget = false;
-            Local(tag.rectTransform, 71 - 192, 287 - 300, 74, 26);
+            Local(tag.rectTransform, 72 - 192, 100 - 300, 80, 30);
             string label = n + " sur " + meta.breakIn;
-            TextMeshProUGUI t = Txt(tag.transform, label, 17, UiKit.Cream, true, TextAlignmentOptions.Center);
+            TextMeshProUGUI t = Txt(tag.transform, label, 20, UiKit.Cream, true, TextAlignmentOptions.Center);
             if (_cardTextBoldFont != null) t.font = _cardTextBoldFont;
             UiKit.Stretch(t.rectTransform);
-            t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = 17;
+            t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 20;
             DebugBreakInTags++; DebugBreakInText = label;
         }
 

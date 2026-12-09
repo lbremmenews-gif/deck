@@ -317,10 +317,32 @@ namespace Deck.UI
         public static string DebugLastWord = ""; public static int DebugWordCount;
 
         /// <summary>Un mot plus petit, posé sur une unité (GROS COUP, COUP DE GRÂCE), qui monte un peu et s'efface.</summary>
+        // Les mots posés depuis moins d'une seconde (centre, demi-largeur, demi-hauteur, heure) : un nouveau mot qui tomberait dessus
+        // monte d'une ligne (retour du PC le 9 décembre : GOBÉ passait sur GROS COUP et COUP DE GRÂCE).
+        private static readonly List<(Vector2 c, float hw, float hh, float at)> _recentWords = new List<(Vector2, float, float, float)>();
+        public static int DebugWordShifts;
+
+        private static Vector2 FreeWordSpot(string word, Vector2 at, float size)
+        {
+            float now = Real, hw = word.Length * size * 0.34f + 10f, hh = size * 0.62f;
+            _recentWords.RemoveAll(w => now - w.at > 1.0f);
+            for (int tries = 0; tries < 3; tries++)
+            {
+                bool hit = false;
+                foreach (var w in _recentWords)
+                    if (Mathf.Abs(w.c.x - at.x) < w.hw + hw && Mathf.Abs(w.c.y - at.y) < w.hh + hh) { hit = true; at.y = w.c.y - w.hh - hh - 4f; DebugWordShifts++; break; }
+                if (!hit) break;
+            }
+            at.y = Mathf.Max(at.y, 110f + hh); // jamais sous la barre du haut
+            _recentWords.Add((at, hw, hh, now));
+            return at;
+        }
+
         public static void Word(string word, Vector2 at, Color color, float size = 46f)
         {
             if (!Ready || Quiet || string.IsNullOrEmpty(word)) return;
             DebugLastWord = word; DebugWordCount++;
+            at = FreeWordSpot(word, at, size);
             RectTransform rt = Rect("Mot " + word, _layer, at.x, at.y, 700f, size * 1.5f);
             TextMeshProUGUI t = Label(rt, word, size, color, true);
             t.characterSpacing = 4f;

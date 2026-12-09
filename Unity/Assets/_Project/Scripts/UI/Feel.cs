@@ -49,7 +49,7 @@ namespace Deck.UI
                         // La Gueule du Serpent : l'ange est avalé tout rond (il tombe juste après)
                         if (l.vfx == "gobe" && hasTarget)
                         {
-                            Vector2 at = new Vector2(c.x, c.y - size.y * 0.5f - 40f);
+                            Vector2 at = new Vector2(c.x, c.y + size.y * 0.18f); // sur la carte avalée : au-dessus, il y a sa bulle d'intention
                             Juice.After(delay, () => { Juice.Word("GOBÉ", at, UiKit.Green, 60f); Sfx.Play("morsure", 0.9f); Juice.HitStop(0.1f); });
                         }
                         break;
@@ -70,7 +70,7 @@ namespace Deck.UI
                         else if (l.vfx == "peau_repousse") { w = "LA PEAU REPOUSSE" + (l.amount > 0 ? " : " + l.amount : ""); wc = UiKit.Green; }
                         if (w != null && hasTarget)
                         {
-                            Vector2 at = new Vector2(c.x, c.y - size.y * 0.5f - 30f);
+                            Vector2 at = new Vector2(c.x, c.y - size.y * 0.12f); // sur la carte : au-dessus, il y a les bulles d'intention des anges voisins
                             Juice.After(delay, () => Juice.Word(w, at, wc, 40f));
                         }
                         break;
