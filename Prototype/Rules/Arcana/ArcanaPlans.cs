@@ -1,0 +1,314 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Deck.Rules.Arcana
+{
+    /// Les mécaniques de la refonte des cartes : la Forge (Crapaud), le Double (Rat), les Cierges (Hibou),
+    /// le Sang et l'Éphémère (Serpent), et les cartes d'équipe (passer une carte, ordre de jeu, Dîme).
+    public sealed partial class ArcanaCombat
+    {
+        /// Jauge publique de Dîme au début du combat (lue par certaines cartes).
+        public int Dime;
+        /// Tour pendant lequel les Voix du possédé sont étouffées (Silence dans les Rangs).
+        public int VoiceShieldRound = -1;
+        /// Les cartes jouées ce tour, dans l'ordre, avec leur joueur (Singerie rejoue la dernière d'un allié).
+        public readonly List<KeyValuePair<int, CardInst>> PlayedThisRound = new List<KeyValuePair<int, CardInst>>();
+        private bool _turnDraw;
+        private bool _zeroPlay;
+
+        /// Vrai si aucun AUTRE joueur n'a encore joué de carte ce tour.
+        public bool PlaysFirst(HeroUnit h) => !Heroes.Any(o => o != h && o.CardsPlayed > 0);
+
+        public int CandleSlots(HeroUnit h) => B.CandleSlots + h.Power(PassiveKind.CandleSlot);
+
+        /// La carte que copie « Singerie » : la plus chère jouée ce tour par un autre joueur (à coût égal, la plus rare, puis la dernière).
+        /// Null si personne n'a joué. Avant le 8 décembre au soir c'était la dernière carte jouée, souvent une petite : le Double ne valait rien.
+        public CardInst LastAllyCard(HeroUnit h)
+        {
+            CardInst best = null;
+            foreach (KeyValuePair<int, CardInst> p in PlayedThisRound)
+            {
+                if (p.Key == h.Id || !CanCopy(p.Value) || p.Value.Def.CostX) continue;
+                if (best == null || Worth(p.Value) >= Worth(best)) best = p.Value;
+            }
+            return best;
+        }
+        private static int Worth(CardInst c) => c.Def.Cost * 10 + RarityRank(c.Def.Rarity);
+
+        /// Qui encaisse le coup destiné à ce héros : celui qui s'est mis devant lui (Provocation),
+        /// celui qui s'est mis devant tout le monde (La Porte), sinon lui-même.
+        public HeroUnit Guardian(HeroUnit h)
+        {
+            if (h == null) return null;
+            HeroUnit g = h.GuardedBy >= 0 ? Hero(h.GuardedBy) : null;
+            if (g != null && g.Alive && g != h) return g;
+            g = AliveHeroes.FirstOrDefault(x => x.Taunt);
+            return g ?? h;
+        }
+
+        // ---------- Les deux formes du Hibou ----------
+
+        /// En Ombre, ce que la carte aurait donné en Armure ou en soin devient des dégâts (Balance.ShadowPercent).
+        /// Cible : l'ange visé par la carte, sinon l'ange le plus faible ; une carte qui sert toute la table frappe tous les anges.
+        public IEnumerable<FoeUnit> ShadowTargets(HeroUnit h, Fx fx, FoeUnit tf)
+        {
+            if (fx.Sel == Sel.AllHeroes || fx.Sel == Sel.OtherHeroes || h.Has(PassiveKind.ShadowAoe)) return AliveFoes.ToList();
+            FoeUnit f = tf != null && tf.Alive ? tf : WeakestFoe();
+            return f == null ? new FoeUnit[0] : new[] { f };
+        }
+
+        public int ShadowAmount(int n) => n * B.ShadowPercent / 100;
+
+        private void ShadowStrike(HeroUnit h, Fx fx, FoeUnit tf, int n)
+        {
+            foreach (FoeUnit f in ShadowTargets(h, fx, tf)) if (!Over) HitFoe(h, f, ShadowAmount(n), true, "ombre");
+        }
+
+        private void SetForm(HeroUnit h, int mode)
+        {
+            bool shadow = mode == 2 ? !h.Shadow : mode == 1;
+            if (shadow == h.Shadow) return;
+            h.Shadow = shadow;
+            if (shadow)
+            {
+                h.ShadowPlays = 0;
+                Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: 1, vfx: "forme_ombre",
+                    text: h.Name + " passe en Ombre : l'Armure et les soins de ses cartes deviennent des dégâts.");
+            }
+            else
+            {
+                int dawn = h.ShadowPlays * B.DawnArmorPerCard;
+                h.ShadowPlays = 0;
+                Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: dawn, vfx: "forme_lumiere",
+                    text: h.Name + " revient en Lumière" + (dawn > 0 ? " : " + dawn + " Armure pour chaque héros." : "."));
+                if (dawn > 0) foreach (HeroUnit t in AliveHeroes.ToList()) GainArmor(t, dawn, false);
+            }
+            int fe = h.Power(PassiveKind.FormEnergy);
+            if (fe > 0 && !h.FormSwitched)
+            {
+                h.Energy += fe;
+                Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: fe, vfx: "energie", text: h.Name + " gagne " + fe + " énergie (Pénombre).");
+                DrawCards(h, 1);
+            }
+            h.FormSwitched = true;
+        }
+
+        // ---------- La Forge ----------
+
+        private void DoForge(HeroUnit h, int n)
+        {
+            if (!h.Alive || n <= 0) return;
+            h.Forge += n;
+            bool has = h.Hand.Concat(h.Draw).Concat(h.Discard).Any(c => c.Def.Id == "epee");
+            Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: n, vfx: "forge", text: h.Name + " forge : L'Épée gagne " + n + " dégâts (" + (B.SwordDamage + h.Forge) + ").");
+            if (!has) AddCard(h, "epee", 1, h.Hand);
+        }
+
+        private void RecallSword(HeroUnit h)
+        {
+            CardInst s = h.Draw.Concat(h.Discard).FirstOrDefault(c => c.Def.Id == "epee");
+            if (s == null) { if (!h.Hand.Any(c => c.Def.Id == "epee")) AddCard(h, "epee", 1, h.Hand); return; }
+            if (h.Hand.Count >= B.MaxHand) return;
+            h.Draw.Remove(s); h.Discard.Remove(s); h.Hand.Add(s);
+            Emit(AEvent.CardAdded, target: h.Id, amount: 1, card: "epee", vfx: "rappel", text: "L'Épée revient dans la main de " + h.Name + ".");
+        }
+
+        // ---------- Le Double ----------
+
+        private void Created(HeroUnit h, int n)
+        {
+            h.CreatedThisTurn += n;
+            int arm = h.Power(PassiveKind.CreateArmor);
+            if (arm > 0) GainArmor(h, arm * n, false);
+        }
+
+        private void CopyToHand(HeroUnit h, CardInst src, HeroUnit from)
+        {
+            var copy = new CardInst { Def = src.Def, Up = src.Up, Mention = src.Mention, Token = true, Free = true, Ephemeral = true };
+            if (h.Hand.Count >= B.MaxHand) return;
+            h.Hand.Add(copy);
+            Emit(AEvent.CardAdded, actor: from?.Id ?? h.Id, target: h.Id, amount: 1, card: src.Def.Id, vfx: "copie",
+                text: h.Name + " reçoit une copie de " + src.Label + " : elle coûte 0 et disparaît à la fin du tour.");
+            Created(h, 1);
+        }
+
+        /// Ce qu'on a le droit de copier : ni une Malédiction, ni une copie, ni une carte qui copie
+        /// (sinon deux Faux Jumeaux se recopient sans fin, chaque copie gratuite en créant une autre).
+        public static bool CanCopy(CardInst c) =>
+            c != null && c.Def.Kind != CardKind.Malediction && !c.Ephemeral
+            && !c.Def.Effects.Any(f => f.Op == Op.CopyPick || f.Op == Op.CopyHand || f.Op == Op.CopyAllyLast);
+
+        /// La meilleure carte de la main à copier quand le joueur n'a rien choisi.
+        public CardInst AutoPickBest(HeroUnit h) =>
+            h.Hand.Where(c => CanCopy(c) && !c.Def.CostX)
+                .OrderByDescending(c => c.Def.Cost * 10 + (int)RarityRank(c.Def.Rarity)).FirstOrDefault();
+
+        public static int RarityRank(Rarity r)
+        {
+            switch (r)
+            {
+                case Rarity.Commune: return 1;
+                case Rarity.PeuCommune: return 2;
+                case Rarity.Rare: return 3;
+                case Rarity.Legendaire: return 4;
+                case Rarity.Mythique: return 5;
+                case Rarity.Interdit: return 5;
+                default: return 0;
+            }
+        }
+
+        // ---------- Les Cierges ----------
+
+        private void Light(HeroUnit h, int kind)
+        {
+            if (h.Candles.Count >= CandleSlots(h)) Blow(h, null, true);
+            h.Candles.Add(new Candle { Kind = kind, Charge = kind == 2 ? B.BlackCandleStart : 0 });
+            Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: kind, vfx: "cierge_" + CandleName(kind), text: h.Name + " allume un cierge " + CandleName(kind) + ".");
+        }
+
+        public static string CandleName(int kind) => kind == 0 ? "rouge" : kind == 1 ? "blanc" : "noir";
+
+        public FoeUnit WeakestFoe() => AliveFoes.OrderBy(f => f.Hp).FirstOrDefault();
+
+        /// Tous les cierges d'un héros agissent (à la fin de son tour, ou par une carte).
+        private void CandlesAct(HeroUnit h, int times)
+        {
+            for (int t = 0; t < times && !Over; t++)
+                foreach (Candle q in h.Candles.ToList())
+                {
+                    if (Over) break;
+                    switch (q.Kind)
+                    {
+                        case 0: { FoeUnit f = WeakestFoe(); if (f != null) HitFoe(h, f, B.RedCandle + h.Flame, false, "cierge_rouge"); break; }
+                        case 1: GainArmor(MostWounded(), B.WhiteCandle + h.Flame, false, "cierge_blanc"); break;
+                        default: q.Charge += B.BlackCandleGrow + h.Flame; break;
+                    }
+                }
+        }
+
+        /// Souffle le plus vieux cierge : un gros effet d'un coup, puis il s'éteint.
+        private void Blow(HeroUnit h, FoeUnit tf, bool forced = false)
+        {
+            if (h.Candles.Count == 0) return;
+            Candle q = h.Candles[0];
+            if (forced || !h.Has(PassiveKind.EternalCandles)) h.Candles.RemoveAt(0);
+            else { h.Candles.RemoveAt(0); h.Candles.Add(q); }
+            Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: q.Kind, vfx: "souffle_" + CandleName(q.Kind), text: h.Name + " souffle un cierge " + CandleName(q.Kind) + ".");
+            switch (q.Kind)
+            {
+                case 0: { FoeUnit f = tf != null && tf.Alive ? tf : WeakestFoe(); if (f != null) HitFoe(h, f, (B.RedCandle + h.Flame) * B.BlowFactor, false, "souffle_rouge"); break; }
+                case 1: Heal(MostWounded(), B.WhiteCandleHeal + h.Flame); break;
+                default:
+                    foreach (FoeUnit f in AliveFoes.ToList()) HitFoe(h, f, q.Charge, false, "souffle_noir");
+                    q.Charge = B.BlackCandleStart;
+                    break;
+            }
+        }
+
+        // ---------- Effets ----------
+
+        private void ApplyNew(HeroUnit h, CardInst c, Fx fx, FoeUnit tf, HeroUnit th, CardInst picked, int n, ref int counted)
+        {
+            switch (fx.Op)
+            {
+                case Op.Form: SetForm(h, fx.Amount); break;
+                case Op.Summon: Summon(h, fx.CardId); break;
+                case Op.Gobble:
+                    foreach (FoeUnit gf in fx.Sel == Sel.AllEnemies ? AliveFoes.ToList() : tf != null && tf.Alive ? new List<FoeUnit> { tf } : new List<FoeUnit>())
+                        Gobble(h, gf);
+                    break;
+                case Op.Swallow: Swallow(h); break;
+                case Op.Knife:
+                    if (tf != null && tf.Alive)
+                    {
+                        foreach (FoeUnit o in Foes) if (o.KnifeCard == c) { o.KnifeBy = -1; o.KnifeCard = null; }
+                        tf.KnifeBy = h.Id; tf.Knife = n; tf.KnifeCard = c;
+                        Emit(AEvent.Buffed, actor: h.Id, target: tf.Id, card: c.Def.Id, amount: n, vfx: "couteau_plante", text: h.Name + " plante son couteau dans " + tf.Name + " : " + n + " dégâts à chaque carte qu'il joue.");
+                    }
+                    break;
+                case Op.Bite:
+                    if (h.Familiar == null) { if (fx.CardId != null) Summon(h, fx.CardId); }
+                    else if (fx.X) { if (n > 0) FamiliarBite(h, tf, n); }
+                    else FamiliarBite(h, tf, Math.Max(1, fx.Amount));
+                    break;
+                case Op.Feed:
+                    if (h.Familiar == null) { if (fx.CardId != null) Summon(h, fx.CardId); }
+                    else Feed(h, n, fx.Per);
+                    break;
+                case Op.Devour: Devour(h); break;
+                case Op.Forge: DoForge(h, n); break;
+                case Op.Recall: RecallSword(h); break;
+                case Op.EchoNext:
+                    h.EchoNext += Math.Max(1, fx.Amount);
+                    Emit(AEvent.Buffed, actor: h.Id, target: h.Id, vfx: "bis", text: "La prochaine carte de " + h.Name + " sera jouée deux fois.");
+                    break;
+                case Op.CopyPick:
+                    {
+                        CardInst p = picked != null && h.Hand.Contains(picked) && CanCopy(picked) ? picked : AutoPickBest(h);
+                        if (p != null) CopyToHand(h, p, null);
+                        break;
+                    }
+                case Op.CopyHand:
+                    foreach (CardInst p in h.Hand.Where(CanCopy).ToList()) CopyToHand(h, p, null);
+                    break;
+                case Op.CopyAllyLast:
+                    {
+                        CardInst last = LastAllyCard(h);
+                        if (last != null && CanCopy(last)) CopyToHand(h, last, Hero(PlayedThisRound.Last(p => p.Value == last).Key));
+                        else DrawCards(h, 1);
+                        break;
+                    }
+                case Op.GiveCard:
+                    {
+                        if (th == null || th == h || !th.Alive) break;
+                        CardInst p = picked != null && h.Hand.Contains(picked) ? picked : AutoPickGive(h);
+                        if (p == null) break;
+                        h.Hand.Remove(p);
+                        if (th.Hand.Count < B.MaxHand) th.Hand.Add(p); else th.Discard.Add(p);
+                        Emit(AEvent.CardAdded, actor: h.Id, target: th.Id, amount: 1, vfx: "passe", text: h.Name + " glisse une carte à " + th.Name + ".");
+                        Emit(AEvent.CardAdded, actor: h.Id, target: th.Id, card: p.Def.Id, text: h.Name + " t'a glissé " + p.Label + ".", vis: Visibility.Private, forPlayer: th.Id);
+                        break;
+                    }
+                case Op.Light:
+                    for (int i = 0; i < Math.Max(1, fx.Amount); i++) Light(h, fx.Candle);
+                    break;
+                case Op.Blow:
+                    for (int i = 0; i < Math.Max(1, fx.Amount) && !Over; i++) Blow(h, tf);
+                    break;
+                case Op.CandlesAct: CandlesAct(h, Math.Max(1, fx.Amount)); break;
+                case Op.Flame:
+                    h.Flame += n;
+                    Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: n, vfx: "flamme", text: "Les cierges de " + h.Name + " brûlent plus fort (+" + n + " Flamme).");
+                    break;
+                case Op.ExhaustCurses:
+                    foreach (CardInst p in h.Hand.Where(q => q.Def.Kind == CardKind.Malediction).ToList()) { h.Hand.Remove(p); ExhaustCard(h, p); counted++; }
+                    break;
+                case Op.TakeCurses:
+                    if (th == null) break;
+                    foreach (CardInst p in th.Hand.Where(q => q.Def.Kind == CardKind.Malediction).ToList())
+                    {
+                        th.Hand.Remove(p); th.Exhausted.Add(p); counted++;
+                        Emit(AEvent.Exhausted, actor: h.Id, target: th.Id, card: p.Def.Id, vfx: "mue", text: h.Name + " prend sur lui : " + p.Def.Name + " quitte la main de " + th.Name + ".");
+                    }
+                    break;
+                case Op.VoiceShield:
+                    VoiceShieldRound = Round;
+                    Emit(AEvent.Buffed, actor: h.Id, vfx: "silence_rangs", text: "Silence dans les rangs : jusqu'au prochain tour, aucune Voix ne porte.");
+                    break;
+            }
+        }
+
+        /// La carte que l'on glisse à un allié quand le joueur n'a rien choisi : la plus chère qu'on ne peut pas payer, sinon la plus chère.
+        public CardInst AutoPickGive(HeroUnit h)
+        {
+            List<CardInst> pool = h.Hand.Where(c => c.Def.Kind != CardKind.Malediction && !c.Ephemeral && c.Def.Id != "epee").ToList();
+            if (h.Possessed)
+            {
+                CardInst curse = h.Hand.FirstOrDefault(c => c.Def.Kind == CardKind.Malediction);
+                if (curse != null) return curse;
+            }
+            return pool.OrderByDescending(c => CostOf(h, c) > h.Energy ? 1 : 0).ThenByDescending(c => c.Def.Cost).FirstOrDefault();
+        }
+    }
+}

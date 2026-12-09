@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Vérifie hors de Unity que l'hôte de la partie complète (ArcanaAuthority) compile et joue des parties entières. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>Deck.AuthorityCheck</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Rules/Deck.Rules.csproj" />
+    <Compile Include="../../Unity/Assets/_Project/Scripts/Authority/ArcanaAuthority.cs" Link="Authority/ArcanaAuthority.cs" />
+    <Compile Include="../../Unity/Assets/_Project/Scripts/Authority/Intents.cs" Link="Authority/Intents.cs" />
+    <Compile Include="../../Unity/Assets/_Project/Scripts/Authority/Views.cs" Link="Authority/Views.cs" />
+    <Compile Include="../../Unity/Assets/_Project/Scripts/Authority/Lecteur.cs" Link="Authority/Lecteur.cs" />
+    <Compile Include="../../Unity/Assets/_Project/Scripts/Authority/LecteurTable.cs" Link="Authority/LecteurTable.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,476 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Deck.Rules.Arcana
+{
+    /// Tour des monstres et Voix du possédé.
+    public sealed partial class ArcanaCombat
+    {
+        private void MonsterTurn()
+        {
+            Emit(AEvent.MonsterTurn, text: "Les anges agissent.");
+            _foesActing = true;
+            try { MonsterMoves(); } finally { _foesActing = false; }
+        }
+
+        /// Vrai pendant le tour des anges (un doigt replié à ce moment-là n'annule plus rien : le coup est parti).
+        private bool _foesActing;
+
+        private void MonsterMoves()
+        {
+            TraitBeforeMonsters();
+            foreach (FoeUnit f in AliveFoes.ToList())
+            {
+                if (Over) { SpotHero = -1; return; }
+                if (!f.Alive) continue;
+                if (!Is(f, Trait.Empaille) && !Is(f, Trait.Politesse)) f.Armor = 0;
+                if (f.Stunned)
+                {
+                    f.Stunned = false;
+                    Emit(AEvent.Stunned, target: f.Id, vfx: "etourdi", text: f.Name + " est sonné et perd son tour.");
+                    continue;
+                }
+                if (Boss != null && Boss.Unit == f) { BossResolve(); continue; }
+                if (!TraitBeforeMove(f) || !f.Alive || Over) continue;
+                Move done = f.Intent;
+                DoMove(f, done, f.IntentTarget);
+                TraitAfterMove(f, done);
+            }
+            SpotHero = -1;
+        }
+
+        private void DoMove(FoeUnit f, Move m, int targetId)
+        {
+            if (m == null) return;
+            if (TraitMove(f, m, targetId)) return;
+            switch (m.Op)
+            {
+                case MoveOp.Attack:
+                    {
+                        if (BellRinging)
+                        {
+                            for (int i = 0; i < m.Hits; i++)
+                                foreach (HeroUnit all in AliveHeroes.ToList()) if (f.Alive) HitHero(f, all, FoeHit(f, m.Amount));
+                            break;
+                        }
+                        HeroUnit t = Hero(targetId);
+                        if (t == null || !t.Alive || t.Jailed > 0) t = FreeHeroes.OrderBy(_ => Rng.Next(1000)).FirstOrDefault();
+                        for (int i = 0; i < m.Hits && t != null && t.Alive && f.Alive; i++) { HeroUnit g = Guardian(t); if (g.Alive) HitHero(f, g, FoeHit(f, m.Amount)); }
+                        break;
+                    }
+                case MoveOp.AttackAll:
+                    for (int i = 0; i < m.Hits; i++)
+                        foreach (HeroUnit t in FreeHeroes.ToList()) { HeroUnit g = Guardian(t); if (f.Alive && g.Alive) HitHero(f, g, FoeHit(f, m.Amount) * TraitAttackPercent(f, t) / 100); }
+                    break;
+                case MoveOp.Armor:
+                    f.Armor += m.Amount;
+                    Emit(AEvent.ArmorGained, target: f.Id, amount: m.Amount, vfx: "armure", text: f.Name + " se protège (" + m.Amount + ").");
+                    break;
+                case MoveOp.Purge:
+                    {
+                        // Un boss efface tout. Un ange ordinaire n'en efface qu'une part : la table garde de quoi reconstruire.
+                        bool all = f.Def.Unstoppable || B.PurgePercent >= 100;
+                        foreach (FoeUnit o in AliveFoes) for (int i = 0; i < 4; i++) { o.Marks[i] = all ? 0 : o.Marks[i] - (o.Marks[i] * B.PurgePercent + 99) / 100; o.Tagged[i] = false; }
+                        Emit(AEvent.Purged, actor: f.Id, vfx: "purge", text: f.Name + (all ? " efface toutes les Marques." : " gomme. Dessous, on lit encore la moitié des Marques, mais il faut marquer à nouveau."));
+                    }
+                    break;
+                case MoveOp.HealAllies:
+                    foreach (FoeUnit o in AliveFoes)
+                    {
+                        int v = Math.Min(m.Amount, o.MaxHp - o.Hp);
+                        if (v > 0) { o.Hp += v; Emit(AEvent.Healed, target: o.Id, amount: v, vfx: "soin", text: o.Name + " est soigné de " + v + "."); }
+                    }
+                    break;
+                case MoveOp.Jam:
+                    {
+                        HeroUnit t = Hero(targetId);
+                        if (t != null && t.Alive) Jam(t, Math.Max(1, m.Amount), f.Name);
+                        break;
+                    }
+                case MoveOp.JamAll:
+                    foreach (HeroUnit t in AliveHeroes.ToList()) Jam(t, Math.Max(1, m.Amount), f.Name);
+                    break;
+                case MoveOp.Strengthen:
+                    f.Force += m.Amount;
+                    Emit(AEvent.Buffed, target: f.Id, amount: m.Amount, vfx: "force", text: f.Name + " se renforce (+" + m.Amount + ").");
+                    break;
+                case MoveOp.Shadow:
+                    ShadowMove();
+                    break;
+                case MoveOp.Stigma:
+                    {
+                        HeroUnit t = Hero(targetId);
+                        if (t == null || !t.Alive) break;
+                        AddCard(t, "stigmate", Math.Max(1, m.Amount), t.Draw);
+                        Emit(AEvent.Cursed, actor: f.Id, target: t.Id, amount: m.Amount, vfx: "stigmate", text: f.Name + " marque " + t.Name + " : " + Math.Max(1, m.Amount) + " Stigmate(s) sur sa pioche.");
+                        break;
+                    }
+                case MoveOp.Numb:
+                    {
+                        HeroUnit t = Hero(targetId);
+                        if (t == null || !t.Alive) break;
+                        t.EnergyNext -= Math.Max(1, m.Amount);
+                        Emit(AEvent.Cursed, actor: f.Id, target: t.Id, amount: m.Amount, vfx: "voix_grippe", text: f.Name + " engourdit " + t.Name + " : " + Math.Max(1, m.Amount) + " énergie de moins au prochain tour.");
+                        break;
+                    }
+                case MoveOp.NumbAll:
+                    foreach (HeroUnit t in AliveHeroes.ToList()) t.EnergyNext -= Math.Max(1, m.Amount);
+                    Emit(AEvent.Cursed, actor: f.Id, amount: m.Amount, vfx: "voix_grippe", text: f.Name + " engourdit toute la table : " + Math.Max(1, m.Amount) + " énergie de moins au prochain tour.");
+                    break;
+                case MoveOp.Dissonance:
+                    {
+                        bool any = f.Marks.Sum() > 0 || f.Tagged.Any(x => x);
+                        int cut = HalveBestMark(f, out Suit suit);
+                        if (any) Emit(AEvent.MarksConsumed, actor: f.Id, target: f.Id, amount: cut, vfx: "voix_parjure", text: f.Name + " efface sa Marque « " + SuitName(suit) + " »" + (cut > 0 ? " (" + cut + " en moins)." : "."));
+                        break;
+                    }
+            }
+        }
+
+        /// Efface la Marque la plus avancée d'un ange : la moitié de ce qui est empilé, et il n'est plus « marqué » par ce héros.
+        private int HalveBestMark(FoeUnit f, out Suit suit)
+        {
+            suit = Suit.Epee;
+            int best = -1;
+            for (int i = 0; i < 4; i++)
+            {
+                if (f.Marks[i] == 0 && !f.Tagged[i]) continue;
+                if (best < 0 || (f.Tagged[i] && !f.Tagged[best]) || (f.Tagged[i] == f.Tagged[best] && f.Marks[i] > f.Marks[best])) best = i;
+            }
+            if (best < 0) return 0;
+            int cut = (f.Marks[best] + 1) / 2;
+            f.Marks[best] -= cut;
+            f.Tagged[best] = false;
+            suit = (Suit)best;
+            return cut;
+        }
+
+        private void Jam(HeroUnit t, int n, string by)
+        {
+            AddCard(t, "parasite", n, t.Discard);
+            Emit(AEvent.Cursed, target: t.Id, amount: n, vfx: "parasite", text: by + " glisse " + n + " Membre(s) fantôme(s) dans la défausse de " + t.Name + ".");
+        }
+
+        private void HitHero(FoeUnit f, HeroUnit t, int amount)
+        {
+            if (t.Jailed > 0) return;
+            HeroUnit holder = Holder(t);
+            if (holder != null && amount - Math.Min(t.Armor, amount) - (t.Familiar?.Hp ?? 0) >= t.Hp)
+            {
+                Emit(AEvent.Buffed, actor: holder.Id, target: t.Id, vfx: "moufle", text: holder.Name + " tient la main de " + t.Name + " : le coup est pour lui.");
+                HitHero(f, holder, amount);
+                return;
+            }
+            int blocked = Math.Min(t.Armor, amount);
+            t.Armor -= blocked;
+            int dealt = FamiliarAbsorb(f, t, amount - blocked);
+            HeroHpLost += Math.Min(dealt, t.Hp);
+            t.Hp = Math.Max(0, t.Hp - dealt);
+            Emit(AEvent.Damaged, actor: f.Id, target: t.Id, amount: dealt, vfx: "coup_ange",
+                text: f.Name + " frappe " + t.Name + " : " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
+            int thorns = t.Thorns + t.TempThorns;
+            if (thorns > 0) LoseHp(f, thorns, "verrues", f.Name + " se pique : " + thorns + ".");
+            int gash = t.Power(PassiveKind.HitGash);
+            if (gash > 0 && f.Alive) AddMark(t, f, Suit.Epee, gash);
+            // Peau de Crapaud : elle agit depuis la main, sans être jouée.
+            int skin = t.Alive ? t.Hand.Where(q => q.Def.HandThorns > 0).Sum(q => q.Def.HandThorns + (q.Up ? 2 : 0)) : 0;
+            if (skin > 0)
+            {
+                if (f.Alive) LoseHp(f, skin, "peau_de_crapaud", f.Name + " se brûle les doigts sur la Peau de Crapaud : " + skin + ".");
+                if (t.SkinRound != Round) { t.SkinRound = Round; t.Force += 1; Emit(AEvent.Buffed, actor: t.Id, target: t.Id, amount: 1, vfx: "force", text: t.Name + " gagne 1 Force (Peau de Crapaud)."); }
+            }
+            TraitOnHeroHurt(f, t, dealt);
+            int grudge = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForge) : 0;
+            if (grudge > 0) DoForge(t, grudge);
+            int ranc = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForce) : 0;
+            if (ranc > 0) { t.Force += ranc; Emit(AEvent.Buffed, actor: t.Id, target: t.Id, amount: ranc, vfx: "force", text: t.Name + " gagne " + ranc + " Force (Rancune)."); }
+            if (!t.Alive) Down(t);
+        }
+
+        // ---------- Voix du possédé ----------
+
+        public bool UseVoice(int heroId, ShadowOp op, int targetId)
+        {
+            HeroUnit h = Hero(heroId);
+            if (Over || Announcing || h == null || !h.Possessed || h.Voices <= 0 || !h.Alive) return false;
+            if (VoiceShieldRound == Round)
+            {
+                h.Voices--;
+                Emit(AEvent.Voice, vfx: "silence_rangs", text: "Une Voix s'est levée. Le silence l'a couverte.");
+                Emit(AEvent.Voice, actor: h.Id, amount: h.Voices, text: "Ta voix n'a pas porté. Il t'en reste " + h.Voices + ".", vis: Visibility.Private, forPlayer: h.Id);
+                return true;
+            }
+            if (!DoVoice(op, targetId)) return false;
+            TraitOnVoice(op, targetId);
+            h.Voices--;
+            Emit(AEvent.Voice, actor: h.Id, amount: h.Voices, text: "Ta voix a porté. Il t'en reste " + h.Voices + ".", vis: Visibility.Private, forPlayer: h.Id);
+            return true;
+        }
+
+        private void ShadowMove()
+        {
+            var ops = (ShadowOp[])Enum.GetValues(typeof(ShadowOp));
+            for (int tries = 0; tries < 6; tries++)
+            {
+                ShadowOp op = ops[Rng.Next(ops.Length)];
+                bool onFoe = op == ShadowOp.Murmure || op == ShadowOp.Dissonance || op == ShadowOp.FauxPas;
+                int target = onFoe ? (RandomFoe()?.Id ?? -1) : AliveHeroes.OrderBy(_ => Rng.Next(1000)).Select(x => x.Id).FirstOrDefault();
+                if (DoVoice(op, target)) { TraitOnVoice(op, target); return; }
+            }
+        }
+
+        /// Toutes les voix s'annoncent de la même façon, sans auteur : la table ne sait pas si c'est
+        /// le possédé ou un monstre.
+        private bool DoVoice(ShadowOp op, int targetId)
+        {
+            FoeUnit f = Foe(targetId);
+            HeroUnit t = targetId < FoeIdBase ? Hero(targetId) : null;
+            switch (op)
+            {
+                case ShadowOp.Murmure:
+                    if (f == null || !f.Alive) return false;
+                    f.Armor += B.MurmureArmor;
+                    Emit(AEvent.Voice, target: f.Id, amount: B.MurmureArmor, vfx: "voix_murmure", text: "Une voix murmure : " + f.Name + " gagne " + B.MurmureArmor + " Armure.");
+                    return true;
+                case ShadowOp.FauxPas:
+                    if (f == null || !f.Alive) return false;
+                    f.Force += B.FauxPasForce;
+                    Emit(AEvent.Voice, target: f.Id, amount: B.FauxPasForce, vfx: "voix_fauxpas", text: "Une voix encourage " + f.Name + " : +" + B.FauxPasForce + " Force.");
+                    return true;
+                case ShadowOp.Dissonance:
+                    {
+                        if (f == null || !f.Alive || (f.Marks.Sum() == 0 && !f.Tagged.Any(x => x))) return false;
+                        int cut = HalveBestMark(f, out Suit best);
+                        Emit(AEvent.Voice, target: f.Id, amount: cut, vfx: "voix_parjure", text: "Une voix se parjure : la Marque « " + SuitName(best) + " » de " + f.Name + " s'efface" + (cut > 0 ? " (" + cut + " en moins)." : "."));
+                        return true;
+                    }
+                case ShadowOp.Grippe:
+                    if (t == null || !t.Alive) return false;
+                    t.EnergyNext -= 1;
+                    Emit(AEvent.Voice, target: t.Id, amount: 1, vfx: "voix_grippe", text: "Une voix engourdit " + t.Name + " : 1 énergie de moins au prochain tour.");
+                    return true;
+                case ShadowOp.Malefice:
+                    if (t == null || !t.Alive) return false;
+                    AddCard(t, "stigmate", 1, t.Draw);
+                    Emit(AEvent.Voice, target: t.Id, amount: 1, vfx: "voix_stigmate", text: "Une voix marque " + t.Name + " : un Stigmate sur sa pioche.");
+                    return true;
+            }
+            return false;
+        }
+
+        // ---------- Vue par joueur ----------
+
+        /// Ce qu'un joueur a le droit de voir : sa main, et seulement le nombre de cartes des autres.
+        public PlayerView ViewFor(int player)
+        {
+            var v = new PlayerView { Player = player, Round = Round, Over = Over, Won = Won };
+            foreach (HeroUnit h in Heroes)
+            {
+                var hv = new HeroView
+                {
+                    Id = h.Id, Name = h.Name, ClassId = h.Class.Id, Hp = h.Hp, MaxHp = h.MaxHp, Armor = h.Armor, Energy = h.Energy,
+                    Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
+                    DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count,
+                    Shadow = h.Shadow, ShadowPlays = h.ShadowPlays, Relics = h.Relics.Select(r => r.Id).ToList(), Fioles = h.Fioles.Select(f => f.Id).ToList(), GuardedBy = h.GuardedBy,
+                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, SelfBled = h.SelfBled, Belly = h.Belly, StartHp = h.StartHp, Statuses = StatusesOf(h), MasteryStyle = h.MasteryStyle, MasteryName = h.MasteryStyle != null ? Catalog.Styles[h.MasteryStyle].Name : null, StyleCards = h.StyleCards, Mastery = h.Mastery, MasteryReady = h.Mastery >= 2 && !h.MasteryUsed, ShownCover = h.ShownCover, Shown = IsShown(h), Jailed = h.Jailed, JailBreak = h.JailBreak, RobotLimb = h.RobotLimb, KeptArmor = h.KeptArmor, KeptArmorBy = h.KeptArmorBy,
+                    Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
+                };
+                if (h.Id == player)
+                {
+                    hv.Hand = h.Hand.Select(c => new CardView
+                    {
+                        Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), Text = ArcanaText.Describe(this, h, c), ShadowText = ArcanaText.ShadowNote(this, h, c),
+                        Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && h.Jailed == 0 && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap), Aim = c.Def.Aim,
+                        ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up, BreakIn = c.Def.BreakIn, Uses = c.Uses, Style = ArcanaBag.StyleName(Catalog, c.Def),
+                        MainOp = c.Def.Effects.Count > 0 ? c.Def.Effects[0].Op.ToString() : c.Def.Kind.ToString()
+                    }).ToList();
+                    hv.Possessed = h.Possessed; hv.Voices = h.Voices;
+                }
+                v.Heroes.Add(hv);
+            }
+            bool sees = player == BossPlayerId || (Hero(player) != null && Hero(player).Alive && Hero(player).Has(PassiveKind.RevealIntents));
+            v.EnergyMax = B.Energy; v.Announcing = Announcing;
+            foreach (FoeUnit f in Foes)
+            {
+                var fv = new FoeView
+                {
+                    Id = f.Id, Name = f.Name, FoeId = f.Def.Id, Hp = f.Hp, MaxHp = f.MaxHp, GobbleAt = GobbleLimit(player >= 0 && player < Heroes.Count ? Heroes[player] : null, f), Armor = f.Armor, Marks = (int[])f.Marks.Clone(), Tagged = B.Assault ? (bool[])f.Tagged.Clone() : new bool[4], Statuses = StatusesOf(f), AssaultMissing = f.Alive ? AssaultMissing(f) : new List<int>(), Weak = f.Weak, Force = f.Force,
+                    Stunned = f.Stunned, PlayedBySomeone = Boss != null && Boss.Unit == f,
+                    RuleName = f.Def.RuleName, Rule = f.Def.Rule, RuleState = TraitState(f), Bound = f.Bound, Finger = Finger(f), Cage = f.Cage,
+                    Intent = f.Alive && (!IsHidden(f) || sees) ? IntentText(f) : (f.Alive ? "?" : ""),
+                    IntentTarget = !IsHidden(f) || sees ? f.IntentTarget : -1
+                };
+                if (f.Alive && Boss != null && Boss.Unit == f)
+                {
+                    foreach (BossPlay bp in Boss.Committed)
+                        fv.Intents.Add(bp.Hidden && !sees
+                            ? new IntentView { Hidden = true, Kind = "Inconnue", Target = -1, Text = "?" }
+                            : new IntentView { Kind = bp.Card.Move.Op.ToString(), Amount = bp.Card.Move.IsAttack ? FoeHit(f, bp.Card.Move.Amount) : bp.Card.Move.Amount, Hits = bp.Card.Move.Hits, Target = bp.Target, Text = bp.Card.Name + " : " + MoveText(f, bp.Card.Move, bp.Target), CardId = bp.Card.Id, Hidden = bp.Hidden });
+                    fv.Intent = string.Join(" ; ", fv.Intents.Select(i => i.Text));
+                }
+                else if (f.Alive && f.Intent != null)
+                {
+                    fv.Intents.Add(IsHidden(f) && !sees
+                        ? new IntentView { Hidden = true, Kind = "Inconnue", Target = -1, Text = "?" }
+                        : new IntentView { Kind = f.Intent.Op.ToString(), Amount = f.Intent.IsAttack ? IntentDamage(f) : f.Intent.Amount, Hits = f.Intent.Hits, Target = f.IntentTarget, Text = IntentText(f), Hidden = IsHidden(f) });
+                }
+                v.Foes.Add(fv);
+            }
+            if (Boss != null && player == BossPlayerId)
+                v.Boss = new BossView
+                {
+                    Energy = Boss.Energy, EnergyMax = Boss.EnergyMax, DrawCount = Boss.Draw.Count, DiscardCount = Boss.Discard.Count, HiddenLeft = Boss.HiddenLeft,
+                    Hand = Boss.Hand.Select(c => new BossCardView { Id = c.Id, Name = c.Name, Cost = c.Cost, Text = BossCardText(c), NeedsTarget = c.NeedsTarget, Playable = Announcing && c.Cost <= Boss.Energy, MainOp = c.Move.Op.ToString() }).ToList()
+                };
+            return v;
+        }
+    }
+
+    public sealed class PlayerView
+    {
+        public int Player; public int Round; public bool Over; public bool Won;
+        public int EnergyMax;
+        /// Vrai pendant que Melchisédech (joué par le possédé) pose ses cartes : les héros attendent.
+        public bool Announcing;
+        public List<HeroView> Heroes = new List<HeroView>();
+        public List<FoeView> Foes = new List<FoeView>();
+        /// Rempli seulement pour celui qui joue Melchisédech.
+        public BossView Boss;
+    }
+
+    public sealed class BossView
+    {
+        public int Energy; public int EnergyMax; public int DrawCount; public int DiscardCount; public int HiddenLeft;
+        public List<BossCardView> Hand;
+    }
+
+    public sealed class BossCardView
+    {
+        public string Id; public string Name; public int Cost; public string Text; public bool NeedsTarget; public bool Playable; public string MainOp;
+    }
+
+    /// Une intention lisible par l'écran : genre (Attack, AttackAll, Armor...), valeur, nombre de coups, cible.
+    /// Cachée : Kind = « Inconnue ».
+    public sealed class IntentView
+    {
+        public string Kind; public int Amount; public int Hits = 1; public int Target = -1; public bool Hidden; public string Text; public string CardId;
+    }
+
+    public sealed class HeroView
+    {
+        public int Id; public string Name; public string ClassId; public int Hp; public int MaxHp; public int Armor; public int Energy; public int Force;
+        public bool Ended; public int HandCount; public int DrawCount; public int DiscardCount; public int ExhaustCount;
+        public bool Possessed; public int Voices;
+        /// La Forge (bonus de L'Épée), la Flamme et les cierges allumés (0 rouge, 1 blanc, 2 noir ; charge du noir). Publics.
+        /// Le Hibou : en Ombre ou en Lumière, et le nombre de cartes jouées en Ombre (payées au retour). Publics.
+        public bool Shadow; public int ShadowPlays;
+        /// Les reliques du héros (identifiants de Catalog.Relics). Publiques : tout le monde voit qui porte quoi.
+        public List<string> Relics = new List<string>();
+        /// Les fioles du héros (identifiants de Catalog.Fioles). Publiques.
+        public List<string> Fioles = new List<string>();
+        /// Le héros qui encaisse à sa place ce tour (Provocation), ou -1.
+        public int GuardedBy = -1;
+        /// Le familier du Serpent (public : toute la table le voit), null s'il n'en a pas.
+        public FamiliarView Familiar;
+        /// Pour l'enquête (publics, depuis le début du combat) : tours finis où ce héros était le seul à ne pas avoir marqué un ange pour l'Assaut général ;
+        /// Armure, soins et Gardes donnés à un allié montré du doigt par la Main de Dieu. Shown : la Main le montre du doigt en ce moment.
+        public int AssaultHeldUp; public int ShownCover; public bool Shown;
+        /// Enfermé par l'Index de la Main de Dieu : tours restants (0 = libre). JailBreak, pour l'enquête : dégâts infligés à la Main pendant qu'un allié était enfermé.
+        public int Jailed; public int JailBreak;
+        /// « L'Enlèvement » : le membre robot du héros (-1 aucun ; 0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite). Public.
+        public int RobotLimb = -1;
+        /// L'Armure tombe à zéro au début de chaque tour. Si une carte en fait garder (Cuir Épais, Carapace Éternelle) : combien a été gardé ce tour, et grâce à quoi.
+        /// À écrire à côté de l'Armure, pour que la table ne croie pas à une erreur.
+        public int KeptArmor; public string KeptArmorBy;
+        /// Ses PV en entrant dans ce combat : un soin de carte ne le remonte pas plus haut. À marquer d'un cran sur la barre de vie.
+        public int StartHp;
+        /// PV que ses propres cartes lui ont coûtés pendant ce combat : la moitié lui revient si le combat est gagné.
+        public int SelfBled;
+        /// « Le Ventre » : Bouchées avalées depuis le début de la partie (0 pour qui ne joue pas la Gueule).
+        public int Belly;
+        /// La Maîtrise (publique) : le style du héros (archétype et nom), ses cartes de ce style, son palier (0 à 2),
+        /// et si la remise du tour (palier 2) est encore à prendre.
+        public string MasteryStyle; public string MasteryName; public int StyleCards; public int Mastery; public bool MasteryReady;
+        /// Tous ses états du moment (malus d'abord), prêts à écrire : nom, chiffre, phrase. Voir StatusView.
+        public List<StatusView> Statuses = new List<StatusView>();
+        public int Forge; public int Flame; public int CandleSlots; public List<int> Candles = new List<int>(); public List<int> CandleCharges = new List<int>();
+        public List<CardView> Hand;
+    }
+
+    public sealed class CardView
+    {
+        public string Id; public string Name; public int Cost; public string Text; public bool Playable; public Aim Aim;
+        public string ClassId; public CardKind Kind; public Rarity Rarity; public string MainOp; public string Vfx; public bool Up;
+        /// « Rodage » : la carte s'améliore toute seule après BreakIn utilisations dans la partie ; Uses = déjà faites. BreakIn 0 : pas de Rodage.
+        public int BreakIn; public int Uses;
+        /// Le nom du style de la carte, à écrire dessus (« La Forge », « Clair-Obscur »…). Null : carte de base, louche, jeton, OVNI.
+        public string Style;
+        /// Hibou en Ombre : ce que la carte fait à la place de son Armure ou de ses soins. Null sinon.
+        public string ShadowText;
+    }
+
+    public sealed class FoeView
+    {
+        public int Id; public string Name; public string FoeId; public int Hp; public int MaxHp; public int Armor; public int[] Marks; public int Weak; public int Force;
+        public bool Stunned; public bool PlayedBySomeone;
+        /// « Gober » : à ce nombre de PV ou moins, un Serpent qui Gobe cet ange l'avale tout rond. 0 : trop gros (gardien, Melchisédech).
+        public int GobbleAt;
+        /// L'Assaut général : quelles Marques ont été posées depuis le dernier Assaut (une case par Marque : Épée, Bâton, Coupe, Denier),
+        /// et quels héros debout n'ont pas encore marqué cet ange. Quand cette liste est vide, l'Assaut éclate.
+        public bool[] Tagged; public List<int> AssaultMissing = new List<int>();
+        /// Tous ses états du moment (malus d'abord), prêts à écrire : nom, chiffre, phrase. Voir StatusView.
+        public List<StatusView> Statuses = new List<StatusView>();
+        public string Intent; public int IntentTarget;
+        public List<IntentView> Intents = new List<IntentView>();
+        /// La règle propre à cet ange : son nom, sa phrase, et son état ce tour (« Yeux ouverts : 3 »). Vide s'il n'en a pas.
+        public string RuleName; public string Rule; public string RuleState;
+        /// Le héros lié à cet ange (son reflet, son préféré), -1 sinon.
+        public int Bound = -1;
+        /// La Main de Dieu : le doigt qui joue ce tour (0 pouce, 1 index, 2 majeur, 3 annulaire, 4 auriculaire, 5 le poing ; -1 : aucun, ou ce n'est pas elle),
+        /// et les dégâts qu'il reste à lui infliger pour libérer le héros enfermé (0 : personne n'est enfermé).
+        public int Finger = -1; public int Cage;
+    }
+
+    public static class ArcanaText
+    {
+        /// Le texte d'une carte, avec ses chiffres à jour : {0}, {1}... renvoient aux effets de la carte.
+        public static string Describe(ArcanaCombat k, HeroUnit h, CardInst c)
+        {
+            string s = c.Def.Text ?? "";
+            for (int i = 0; i < c.Def.Effects.Count; i++)
+            {
+                Fx fx = c.Def.Effects[i];
+                int v = k != null ? k.Value(c, fx) : fx.Amount;
+                s = s.Replace("{" + i + "}", v.ToString());
+            }
+            if (c.Def.Kind == CardKind.Pouvoir)
+                s = s.Replace("{p}", (c.Def.PassiveValue + (c.Up && !c.Def.UpCost ? Math.Max(1, c.Def.PassiveValue / 2) : 0)).ToString());
+            if (c.Mention != null) s += " [" + c.Mention.Name + " : " + c.Mention.Text + "]";
+            return s;
+        }
+
+        /// Ce que la carte fait à la place de son Armure ou de ses soins parce que le Hibou est en Ombre au moment de l'effet
+        /// (« En Ombre : 7 dégâts à un ange »). Suit les changements de forme de la carte elle-même. Null si rien ne change.
+        public static string ShadowNote(ArcanaCombat k, HeroUnit h, CardInst c)
+        {
+            if (k == null || h == null) return null;
+            bool shadow = h.Shadow;
+            var parts = new List<string>();
+            foreach (Fx fx in c.Def.Effects)
+            {
+                if (fx.Op == Op.Form) { shadow = fx.Amount == 2 ? !shadow : fx.Amount == 1; continue; }
+                if (!shadow || (fx.Op != Op.Armor && fx.Op != Op.Heal)) continue;
+                bool all = fx.Sel == Sel.AllHeroes || fx.Sel == Sel.OtherHeroes || h.Has(PassiveKind.ShadowAoe);
+                parts.Add(k.ShadowAmount(k.Value(c, fx)) + " dégâts " + (all ? "à tous les anges" : "à un ange"));
+            }
+            return parts.Count == 0 ? null : "En Ombre : " + string.Join(", puis ", parts) + ".";
+        }
+
+        public static string Describe(ArcanaCatalog cat, ArcanaCard d, bool up = false)
+        {
+            var k = new ArcanaCombat(cat, new Rng(1));
+            return Describe(k, null, new CardInst { Def = d, Up = up });
+        }
+    }
+}

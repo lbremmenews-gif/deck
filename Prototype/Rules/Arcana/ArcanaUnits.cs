@@ -1,0 +1,252 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Deck.Rules.Arcana
+{
+    public enum AEvent
+    {
+        CombatStarted, RoundStarted, IntentSet, CardPlayed, Damaged, ArmorGained, Healed, MarkApplied, MarksConsumed,
+        GrandArcane, Stunned, Weakened, Taunting, Drawn, CardAdded, Exhausted, Discarded, Buffed, Cursed, Seized,
+        Downed, Revived, FoeDied, Voice, MonsterTurn, Purged, TurnEnded, Victory, Defeat, Error,
+        /// « La Sonde » : la main d'un héros est montrée à toute la table (le texte de l'événement donne les noms des cartes).
+        Probed,
+        /// Début du tour : l'Armure qui tombe (ArmorLost, sans texte) et celle qu'une carte fait garder (ArmorKept, avec la raison).
+        ArmorLost, ArmorKept,
+        /// La Maîtrise d'un style joue (amount : le palier). Texte prêt.
+        Mastery
+    }
+
+    public sealed class ArcanaEvent
+    {
+        public AEvent Kind;
+        public Visibility Visibility = Visibility.Public;
+        public int ForPlayer = -1;
+        public int Actor = -1;
+        public int Target = -1;
+        public int Amount;
+        public string Card;
+        public string Vfx;
+        public string Text;
+
+        public override string ToString() => Text ?? Kind.ToString();
+    }
+
+    /// Une carte précise dans le deck d'un joueur (avec son amélioration et sa mention).
+    public sealed class CardInst
+    {
+        public ArcanaCard Def;
+        public bool Up;
+        public Mention Mention;
+        public int Kept;
+        public int Bonus;
+        public bool Token;
+        /// Copie : coûte 0.
+        public bool Free;
+        /// Copie : disparaît à la fin du tour ou une fois jouée.
+        public bool Ephemeral;
+        /// Bonus de dégâts gagné pour toute la partie (Trophée).
+        public int Perm;
+        /// « Rodage » : combien de fois la carte a été jouée dans la partie (Def.BreakIn utilisations l'améliorent).
+        public int Uses;
+
+        public string Label => Def.Name + (Up ? "+" : "");
+        public bool Retains => Def.Retain || (Mention != null && Mention.Kind == MentionKind.Veilleuse);
+    }
+
+    /// Un cierge du Hibou. Kind : 0 rouge (frappe), 1 blanc (protège), 2 noir (grossit, puis explose quand on le souffle).
+    public sealed class Candle
+    {
+        public int Kind;
+        public int Charge;
+    }
+
+    public abstract class Fighter
+    {
+        public int Id;
+        public string Name;
+        public int Hp;
+        public int MaxHp;
+        public int Armor;
+        public bool Alive => Hp > 0;
+    }
+
+    public sealed class HeroUnit : Fighter
+    {
+        public HeroClass Class;
+        public bool Possessed;
+        public int Voices;
+        /// PV perdus ce combat par les cartes du héros lui-même (Saignée, Sang Brûlant...).
+        public int SelfBled;
+        /// « Le Ventre » : Bouchées avalées depuis le début de la PARTIE (HeroLoadout.Belly). Certaines cartes de la Gueule frappent plus fort avec lui.
+        public int Belly;
+        /// Le tour de sa dernière bouchée arrachée à un gardien (une seule par tour).
+        public int BitRound = -1;
+        public readonly List<CardInst> Deck = new List<CardInst>();
+        public readonly List<CardInst> Draw = new List<CardInst>();
+        public readonly List<CardInst> Hand = new List<CardInst>();
+        public readonly List<CardInst> Discard = new List<CardInst>();
+        public readonly List<CardInst> Exhausted = new List<CardInst>();
+        public readonly Dictionary<PassiveKind, int> Powers = new Dictionary<PassiveKind, int>();
+        public readonly List<Relic> Relics = new List<Relic>();
+        /// Les fioles en poche (trois au plus). Publiques.
+        public readonly List<Fiole> Fioles = new List<Fiole>();
+        public readonly HashSet<int> AveuUsed = new HashSet<int>();
+        public int Energy;
+        public int EnergyNext;
+        public int DrawNext;
+        public int Force;
+        public int TempForce;
+        public int Thorns;
+        /// Bouchées avalées ce tour (La Gueule). Tour où la Peau de Crapaud a déjà donné sa Force.
+        public int Swallowed, SkinRound = -1;
+        public int TempThorns;
+        public int BurnOnHit;
+        public bool Taunt;
+        /// Le Hibou : false = prêtre de Lumière (ses cartes telles qu'écrites), true = prêtre d'Ombre
+        /// (l'Armure et les soins de ses cartes deviennent des dégâts). Il y reste jusqu'à ce qu'une carte le fasse basculer.
+        public bool Shadow;
+        /// Cartes jouées en Ombre depuis qu'il y est entré : payées en Armure pour toute la table au retour en Lumière.
+        public int ShadowPlays;
+        public bool FormSwitched;
+        /// Le héros qui, ce tour, encaisse à sa place les attaques des anges (Provocation). -1 : personne.
+        public int GuardedBy = -1;
+        /// La Porte : ce tour, les alliés ne peuvent rien jouer sur lui.
+        public bool Sealed;
+        /// L'Éclusier l'a mis de l'autre côté : au prochain tour, il sera séparé de ses alliés.
+        public bool Isolated;
+        /// La Moufle : ce tour, le coup qui le ferait tomber va à celui qui lui tient la main.
+        public int HeldBy = -1;
+        /// Neuf Heures : les cartes coupées, retirées du deck pour le reste de la partie.
+        public readonly List<CardInst> Cut = new List<CardInst>();
+        public bool RetainAll;
+        public bool Ended;
+        public bool FirstCardDone;
+        public bool ExhaustedThisTurn;
+        public bool AttackedThisTurn;
+        public int CardsPlayed;
+        public int AttacksPlayed;
+        /// La Forge : ce que L'Épée a gagné pendant ce combat.
+        public int Forge;
+        /// Bis : nombre de prochaines cartes jouées deux fois ce tour.
+        public int EchoNext;
+        /// Cartes créées dans sa main ce tour (Babioles, copies).
+        public int CreatedThisTurn;
+        /// Les cierges allumés, du plus ancien au plus récent, et la Flamme qui les renforce.
+        public readonly List<Candle> Candles = new List<Candle>();
+        public int Flame;
+        /// Le familier du Serpent, s'il en a un.
+        public FamiliarUnit Familiar;
+        /// Pour l'enquête (publics, par combat) : tours finis où ce héros était le SEUL à ne pas avoir marqué un ange pour l'Assaut général ;
+        /// Armure et soins donnés à un allié que la Main de Dieu montrait du doigt (une Garde compte pour 20).
+        public int AssaultHeldUp;
+        public int ShownCover;
+        /// Enfermé par l'Index de la Main de Dieu : tours restants (0 = libre). Il ne joue aucune carte et ne reçoit aucun coup.
+        public int Jailed;
+        public int RobotLimb = -1;
+        /// « Le Bras droit » : son bras a été donné. Aucune énergie aux tours pairs, jusqu'à la Repousse.
+        public bool LostArm;
+        /// L'Armure gardée du tour précédent (0 : aucune), et le nom de la carte ou de la relique qui l'a fait garder.
+        /// Ses PV en entrant dans ce combat : un soin de carte ne le remonte pas plus haut (Balance.HealOnlyFightWounds).
+        public int StartHp;
+        public int KeptArmor;
+        public string KeptArmorBy;
+        /// La Maîtrise : le style du héros, son palier (0 à 2), ses cartes de ce style, et si la remise du tour est déjà prise.
+        public string MasteryStyle; public int Mastery; public int StyleCards; public bool MasteryUsed;
+        /// Pour l'enquête (public, par combat) : dégâts infligés à la Main pendant qu'un allié était enfermé, tant que la prise tenait.
+        public int JailBreak;
+
+        public int Power(PassiveKind k)
+        {
+            int v = Powers.TryGetValue(k, out int x) ? x : 0;
+            if (Class.Innate == k) v += Class.InnateValue;
+            return v;
+        }
+        public bool Has(PassiveKind k) => Power(k) > 0;
+    }
+
+    public sealed class FoeUnit : Fighter
+    {
+        public Foe Def;
+        public readonly int[] Marks = new int[4];
+        /// Qui a marqué cet ange depuis le dernier Assaut général (une case par Marque, donc par classe).
+        public readonly bool[] Tagged = new bool[4];
+        public readonly HashSet<int> HitBy = new HashSet<int>();
+        public int Force;
+        public int Sap;
+        public int Weak;
+        public bool Stunned;
+        public Move Intent;
+        /// Le coup du schéma dont l'intention est tirée (la Main de Dieu le refait à chaque doigt replié).
+        public Move Shape;
+        public int IntentTarget = -1;
+        public int PatternIndex;
+        public bool Enraged;
+        public int ExposedBy = -1;
+        /// Gobé par ce héros (-1 : non) jusqu'au début du prochain tour : s'il meurt d'ici là, ce héros reçoit une Bouchée.
+        /// Le Couteau Planté : qui l'a planté (-1 : personne), combien il fait par carte, et la carte elle-même (elle revient si l'ange meurt).
+        public int KnifeBy = -1, Knife;
+        public CardInst KnifeCard;
+        public int RelayBy = -1;
+        // ----- État des règles propres aux anges (ArcanaTraits.cs) -----
+        /// Compteur lisible par la table : yeux ouverts, tours avant la fauche...
+        public int Counter;
+        /// Face ou posture du tour (Pendu à l'envers, face du Vivant, Lune noire).
+        public int Mode;
+        /// Le héros lié à cet ange (son reflet, son préféré). -1 : personne.
+        public int Bound = -1;
+        /// La Main de Dieu : dégâts qu'il reste à lui infliger pour qu'elle lâche le héros enfermé ; son coup du tour est annulé (doigt replié à temps).
+        public int Cage;
+        public bool Flinch;
+        public bool Awake;
+        public bool HitThisRound;
+        public int HpAtRoundStart;
+        public int BigHit;
+        public int BigHitBy = -1;
+        public int SummonsDone;
+        public readonly Dictionary<int, int> DamageBy = new Dictionary<int, int>();
+    }
+
+    public sealed class HeroLoadout
+    {
+        public string ClassId;
+        public string Name;
+        /// Le bagage pris au départ (StartBonus.Id), et le style qu'il a lancé (clé de Catalog.Styles). Null : pas encore choisi, ou aucun style.
+        public string Bag;
+        public string Style;
+        /// « L'Enlèvement » : le membre arraché et remplacé par un membre robot. -1 : aucun ; 0 bras gauche, 1 bras droit, 2 jambe gauche, 3 jambe droite.
+        /// Public : toute la table le voit sur la carte du héros.
+        public int RobotLimb = -1;
+        /// « Le Bras droit » (grande carte) : la table a donné son bras. Il n'a aucune énergie un tour sur deux (les tours pairs),
+        /// jusqu'à ce que la table trouve la Repousse. Public : sa carte est déchirée à l'épaule.
+        public bool LostArm;
+        public bool Possessed;
+        /// « Le Ventre » du Serpent : Bouchées avalées depuis le début de la partie. Public : toute la table voit la bosse.
+        public int Belly;
+        public int Hp = -1;
+        /// PV max du joueur (0 = ceux de sa classe). Certains événements les font bouger.
+        public int MaxHp;
+        /// L'argent du Colporteur.
+        public int Gold;
+        /// Énergie en plus (ou en moins) au premier tour du prochain combat : Onction, Bâillon.
+        public int FirstTurnEnergy;
+        /// Énergie en plus au premier tour de CHAQUE combat (l'Onction).
+        public int Anointed;
+        /// Voix en plus (achat du possédé) ou en moins (Bâillon) au prochain combat.
+        public int VoiceDelta;
+        public List<CardInst> Deck = new List<CardInst>();
+        /// Les reliques du joueur (identifiants). Visibles de toute la table.
+        public List<string> Relics = new List<string>();
+        /// Les fioles du joueur (identifiants de Catalog.Fioles), trois au plus. Visibles de toute la table.
+        public List<string> Fioles = new List<string>();
+
+        public static HeroLoadout Starter(ArcanaCatalog c, string classId, string name = null, bool possessed = false)
+        {
+            HeroClass cls = c.Classes[classId];
+            return new HeroLoadout
+            {
+                ClassId = classId, Name = name ?? cls.Name, Possessed = possessed,
+                Deck = cls.Starter.Select(id => new CardInst { Def = c.Cards[id] }).ToList()
+            };
+        }
+    }
+}
