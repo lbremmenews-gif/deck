@@ -322,7 +322,7 @@ namespace Deck.UI
                 case F.FlowPhase.Lantern:
                     title = "LA BOULE DE VOYANCE";
                     sub = g.lantern >= 0 ? "Toi seul vois ce chiffre. Annonce à la table ce que tu veux : la vérité, ou autre chose."
-                        : g.ballReady ? "Touche la boule : elle te dira, à toi seul, à combien de pas est la Porte."
+                        : g.ballReady ? "Tu es le Chef. Toi seul liras le chiffre ; ensuite, tu annonces à la table ce que tu veux : la vérité, ou autre chose."
                         : GridAuthorName(f, g.chief, me) + " se penche sur la boule de voyance. Le chiffre n'est vu que du Chef : écoutez ce qu'il annonce.";
                     break;
                 case F.FlowPhase.Place:
