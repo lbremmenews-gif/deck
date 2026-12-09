@@ -446,6 +446,7 @@ namespace Deck.Rules.Flow
         {
             if (!Started || seat < 0 || seat >= N) return false;
             if (GridPhase) return false;   // les phases de la grande carte se jouent par la vue (GridBot)
+            if (GridBotReveal(seat)) return true;
             BotStyle st = seat == Run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne;
             if (Phase == FlowPhase.Combat && Combat != null && !Combat.Over)
             {
@@ -713,6 +714,7 @@ namespace Deck.Rules.Flow
 
         private void EndCombat()
         {
+            if (GridEndRevelation()) return;   // la Révélation a sa propre fin de combat
             ArcanaCombat k = Combat;
             bool wasBoss = _fightKind == NodeKind.Boss;
             Recap(k);
@@ -1295,6 +1297,7 @@ namespace Deck.Rules.Flow
             if (!Started || it == null || it.player < 0 || it.player >= N || Phase == FlowPhase.Over) return false;
             if (it.Kind == IntentKind.SecretBuy) return !GridOn && SecretBuy(it.player, it.a);
             if (it.Kind == IntentKind.Coup) return GridCoup(it.player, it.a, it.b);
+            if (it.Kind == IntentKind.Reveal) return GridReveal(it.player);
             // le feutre sur la grande carte : à tout moment, même pendant un vote de la carte (demande de Loïc du 9 décembre)
             if (GridOn && it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
             if (GridOn && it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
