@@ -580,7 +580,7 @@
       for (let i = 0; i < 4; i++) { const fx = 940 + i * 44, tap = 10 * Math.max(0, Math.sin(TAU * phi * 2 - i * 0.7)), len = 96 + (i === 1 || i === 2 ? 16 : 0) - tap;
         K.shape(ctx, r, [[fx - 17, 50], [fx + 17, 50], [fx + 19, 70 + len * 0.55], [fx + 12, 70 + len], [fx - 12, 70 + len], [fx - 19, 70 + len * 0.55]], FLESH, 4);
         K.line(ctx, r, [[fx - 10, 70 + len * 0.5], [fx + 10, 70 + len * 0.5]], 2, INK, 1); K.shape(ctx, r, [[fx - 9, 70 + len - 20], [fx + 9, 70 + len - 20], [fx + 8, 70 + len - 4], [fx - 8, 70 + len - 4]], CREAM, 2); }
-      note('qui tient l\'échelle ?', 700, 118, 0.03);
+      note('qui tient l\'échelle ?', 640, 118, 0.03);
       { ctx.save(); ctx.translate(690 + 30 * s1, 250 + 5 * s2); ctx.scale(0.6, 0.6); ctx.globalAlpha = 0.18; K.shape(ctx, r, [[-22, 16], [22, 16], [60, 290], [-60, 290]], YELLOW, 0); ctx.globalAlpha = 0.7;
         K.ring(ctx, r, 0, 0, 78, 22, 50, 9, YELLOW, 4); K.blob(ctx, r, 0, -14, 30, 18, CREAM, 4); for (let k = 0; k < 5; k++) K.almond(ctx, r, -56 + k * 28, 2 + (k % 2) * 3, 8, 5, RED, 0, 0, openAt(k / 5, 0.8)); ctx.restore(); }
     }
