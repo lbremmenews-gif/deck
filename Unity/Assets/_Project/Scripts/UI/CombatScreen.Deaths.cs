@@ -81,7 +81,8 @@ namespace Deck.UI
         private List<object> FoeLayoutOrder(PlayerView v)
         {
             var alive = new Dictionary<int, UnitView>();
-            foreach (UnitView u in v.monsters) alive[u.id] = u;
+            // Un ange mort n'a plus de place, sauf s'il est encore à l'écran : ce lot rejoue d'abord son dernier coup (FellDeadFoes le fait tomber ensuite).
+            foreach (UnitView u in v.monsters) if (u.alive || _unitsById.ContainsKey(u.id)) alive[u.id] = u;
             var dying = new Dictionary<int, UnitW>();
             foreach (UnitW d in _dying) if (d.monster && d.root != null && DeathSheet(d.death) != null && (d.dyingPending ? Now - d.dyingStart < 4f : Now - d.dyingStart < DeathLife(d.death))) dying[d.id] = d; // une chute jamais lancée (lot non rejoué) ne garde pas sa place plus de 4 s
             foreach (UnitW d in _unitsById.Values) if (d.monster && !alive.ContainsKey(d.id) && DeathSheet(d.death) != null) dying[d.id] = d;
@@ -97,6 +98,29 @@ namespace Deck.UI
             _foeOrder.AddRange(order);
             return list;
         }
+
+        /// <summary>
+        /// Les anges morts dans ce lot, une fois leurs coups rejoués (le dernier nombre s'affiche encore sur leur carte) : ils quittent la scène
+        /// et tombent en cendre. Avant, un ange abattu en plein combat restait debout, grisé, à 0 PV (capture de Loïc du 9 décembre, « Le Reflet ») :
+        /// la vue garde les anges morts dans sa liste, et seul un ange disparu de la liste tombait.
+        /// </summary>
+        private void FellDeadFoes(PlayerView v, bool animate)
+        {
+            if (v == null) return;
+            foreach (UnitView u in v.monsters)
+            {
+                if (u.alive || !_unitsById.TryGetValue(u.id, out UnitW uw) || !uw.monster) continue;
+                _unitsById.Remove(u.id);
+                if (!animate) { DestroyNow(uw.root.gameObject); continue; }
+                if (uw.pendingHits > 0) uw.deferredTarget = 0f; else uw.target = 0f;
+                uw.dyingStart = Mathf.Max(Now, _lastHitAt) + DeathDelay;
+                uw.dyingPending = true;
+                _dying.Add(uw);
+                DebugFellMidFight++;
+            }
+        }
+        /// <summary>Pour le test : anges tombés en plein combat (pas au dernier coup).</summary>
+        public int DebugFellMidFight;
 
         /// <summary>La ligne FoeDied : l'heure du dernier coup qui a abattu cet ange.</summary>
         private void NoteDeathHit(EventLine l, float hit)

@@ -386,7 +386,9 @@ namespace Deck.UI
                     if (foe.bound >= 0 && foe.foeId != "main_dieu")
                     {
                         F.HeroV tied = f.combat.heroes.FirstOrDefault(h => h.id == foe.bound);
-                        if (tied != null) line += (line.Length > 0 ? "\n" : "") + "<size=85%>lié à " + Caps(tied.name) + "</size>";
+                        // le Reflet dit déjà le nom dans son état (« Seul X le blesse pleinement ») : pas de « lié à X » en plus
+                        if (tied != null && (state ?? "").IndexOf(tied.name, System.StringComparison.OrdinalIgnoreCase) < 0)
+                            line += (line.Length > 0 ? "\n" : "") + "<size=85%>lié à " + Caps(tied.name) + "</size>";
                     }
                     TextMeshProUGUI rl = Txt(uw.root, line, 15, UiKit.Ink, false, TextAlignmentOptions.Top, 1);
                     rl.gameObject.name = "Règle de l'ange";
@@ -394,10 +396,13 @@ namespace Deck.UI
                     rl.outlineWidth = 0.2f; rl.outlineColor = UiKit.Cream;
                     bool alone = f.combat.foes.Count(x => x.alive) == 1;
                     int ruleLines = 1 + line.Count(ch => ch == '\n');
-                    ruleH = ruleLines * 19f + 3f;
+                    // Le texte reste dans la colonne de son ange (largeur de la carte + 16) : plus large, il passait sur la phrase du
+                    // voisin (deux Reflets côte à côte, capture des bêta-testeurs du 9 décembre). Il passe à la ligne, et la hauteur suit.
+                    float boxW = uw.w + (alone && longState ? 180f : 16f);
+                    ruleH = Mathf.Max(ruleLines * 19f + 3f, rl.GetPreferredValues(line, boxW, 0f).y + 3f);
                     float ruleBox = Mathf.Max(44f, ruleH);
                     // le haut du texte à 14 px sous le milieu de la barre (la barre fait 20 de haut)
-                    Local(rl.rectTransform, 0, foeBarY + 14f + ruleBox * 0.5f, uw.w + (alone && longState ? 180f : 60f), ruleBox);
+                    Local(rl.rectTransform, 0, foeBarY + 14f + ruleBox * 0.5f, boxW, ruleBox);
                     if (!string.IsNullOrEmpty(foe.rule)) TipOnText(rl.rectTransform, foe.ruleName, foe.rule);
                 }
                 FoeStates(uw, foe, foeBarY + 14f + ruleH + (ruleH > 0f ? 3f : 2f));

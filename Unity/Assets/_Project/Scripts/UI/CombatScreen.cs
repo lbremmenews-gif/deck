@@ -437,6 +437,7 @@ namespace Deck.UI
                 SyncHand(view, animate && !seatChanged);
                 UpdateHud(view);
                 if (animate && !seatChanged && newLines != null && newLines.Count > 0) { Animate(newLines); fed = true; }
+                FellDeadFoes(view, animate && !seatChanged);
                 FinalizeDying();
             }
             else
