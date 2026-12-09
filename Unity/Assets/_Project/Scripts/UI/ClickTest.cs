@@ -1077,10 +1077,10 @@ namespace Deck.UI
                 var far = new Deck.Rules.Flow.GrandMapRules();
                 int gentil = _c.Authority.Players.FirstOrDefault(p => !View(p).flow.possessed);
                 var gg = View(gentil).flow.grid;
-                int seenFar = gg.cases.Count(c => (c.kind == 7 || c.kind == 8 || c.kind == 13) && Mathf.Abs(c.x - gg.x) + Mathf.Abs(c.y - gg.y) > 1);
-                if (!far.SeeGardiens && !far.SeeHotels && !far.SeeChrist)
-                    Check(seenFar == 0, "un joueur qui n'est pas le possédé ne voit de loin ni Gardien, ni Hôtel, ni Christ (" + seenFar + " vus de loin au départ)");
-                else Debug.Log("[CLIC] lot V : le réglage laisse voir de loin " + seenFar + " Gardien(s), Hôtel(s) ou Christ");
+                int seenFar = gg.cases.Count(c => ((c.kind == 7 && !far.SeeHotels) || (c.kind == 8 && !far.SeeGardiens) || (c.kind == 13 && !far.SeeChrist)) && Mathf.Abs(c.x - gg.x) + Mathf.Abs(c.y - gg.y) > 1);
+                int hotelsFar = gg.cases.Count(c => c.kind == 7 && Mathf.Abs(c.x - gg.x) + Mathf.Abs(c.y - gg.y) > 1);
+                Check(seenFar == 0, "un joueur qui n'est pas le possédé ne voit de loin ni Gardien ni Christ (" + seenFar + " vus de loin au départ)");
+                if (far.SeeHotels) Check(hotelsFar >= 1, "les Carole Hotels se voient de loin par toute la table (" + hotelsFar + " au départ)");
                 if (!View(me).flow.possessed) Check(!Screen.DebugGridDarkNote, "pas de mot « cases sombres » pour un joueur qui n'est pas le possédé");
             }
             yield return Shot("../grande-carte/unity_election.png");
