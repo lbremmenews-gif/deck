@@ -246,6 +246,53 @@ namespace Deck.UI
                     yield return new WaitForSecondsRealtime(0.3f);
                 }
             }
+            // la grande carte : un trait de feutre à la souris par étage (clic maintenu), et une fois dans la partie le clic droit qui l'efface
+            if (f.grid != null && f.grid.on && (f.phase == (int)F.FlowPhase.GrandMap || f.phase == (int)F.FlowPhase.Election) && _feltFloor != f.grid.floor)
+            {
+                int mine0 = f.grid.strokes.Count(s => s.player == v.playerId);
+                if (mine0 == 0)
+                {
+                    yield return DragStage(new Vector2(140f, 262f), new Vector2(300f, 420f), new Vector2(140f, 580f));
+                    float until = Time.time + 3f;
+                    while (Time.time < until && View().flow.grid.strokes.Count(s => s.player == v.playerId) == 0) yield return null;
+                    int mine1 = View().flow.grid.strokes.Count(s => s.player == v.playerId);
+                    Log("feutre (étage " + (f.grid.floor + 1) + ") : trait tracé à la souris " + (mine1 > 0 ? "reçu par l'hôte" : "SANS EFFET") + " (" + mine1 + " à moi, " + View().flow.grid.strokes.Count + " en tout)");
+                    if (mine1 > 0) Count(_clicked, "trait de feutre"); else Count(_robot, "trait de feutre (sans effet)");
+                    if (mine1 > 0 && !_feltErased)
+                    {
+                        _feltErased = true;
+                        yield return new WaitForSecondsRealtime(1.5f);
+                        yield return Shot("invite_feutre.png");
+                        yield return ClickStage(new Vector2(140f, 900f), true);
+                        until = Time.time + 3f;
+                        while (Time.time < until && View().flow.grid.strokes.Count(s => s.player == v.playerId) == mine1) yield return null;
+                        int mine2 = View().flow.grid.strokes.Count(s => s.player == v.playerId);
+                        Log("feutre : clic droit " + (mine2 < mine1 ? "efface mon dernier trait" : "SANS EFFET") + " (" + mine1 + " → " + mine2 + ")");
+                        if (mine2 < mine1) Count(_clicked, "clic droit efface"); else Count(_robot, "clic droit (sans effet)");
+                        yield return DragStage(new Vector2(140f, 262f), new Vector2(300f, 420f), new Vector2(140f, 580f));
+                        yield return new WaitForSecondsRealtime(1f);
+                    }
+                }
+                _feltFloor = f.grid.floor;
+            }
+        }
+
+        private int _feltFloor = -1;
+        private bool _feltErased;
+
+        /// <summary>Un trait à la souris, bouton gauche maintenu, en passant par ces points de la scène 1920 × 1080.</summary>
+        private IEnumerator DragStage(params Vector2[] pts)
+        {
+            SendAt(Screen.DebugStageToScreen(pts[0]), false, false); yield return null; yield return null;
+            SendAt(Screen.DebugStageToScreen(pts[0]), true, false); yield return null; yield return null;
+            for (int i = 1; i < pts.Length; i++)
+                for (int k = 1; k <= 12; k++)
+                {
+                    SendAt(Screen.DebugStageToScreen(Vector2.Lerp(pts[i - 1], pts[i], k / 12f)), true, false);
+                    yield return null; yield return null;
+                }
+            SendAt(Screen.DebugStageToScreen(pts[pts.Length - 1]), false, false); yield return null; yield return null; yield return null;
+            SendAt(new Vector2(-50f, -50f), false, false); yield return null;
         }
 
         private bool _retry;
@@ -315,6 +362,16 @@ namespace Deck.UI
                 case FK.TakeReward:
                     {
                         Vector2 p = Screen.DebugTargetStage("reward:" + fi.a);
+                        if (p.x < -900f && Screen.DebugPvShown)
+                        {
+                            // la feuille de Victoire est encore devant les paquets : un joueur clique la flèche « suite » en bas à droite
+                            yield return ClickStage(new Vector2(1835f, 950f));
+                            Count(_clicked, "Victoire : suite");
+                            float w = Time.time + 2.5f;
+                            while (Time.time < w && Screen.DebugTargetStage("reward:" + fi.a).x < -900f) yield return null;
+                            yield return new WaitForSecondsRealtime(0.6f);
+                            p = Screen.DebugTargetStage("reward:" + fi.a);
+                        }
                         if (p.x < -900f) break;
                         yield return ClickStage(p);
                         label = "souvenir choisi"; clicked = true;
@@ -330,6 +387,7 @@ namespace Deck.UI
                             yield return ClickStage(p0);
                             yield return null; yield return null; yield return null;
                         }
+                        if (fi.a == 3) { label = "Troubler la boule"; clicked = true; break; }   // la boule se trouble d'un seul clic, sans case à montrer
                         Vector2 p1 = Screen.DebugTargetStage("grid:sab" + fi.b);
                         if (p1.x < -900f) break;
                         yield return ClickStage(p1);
@@ -344,7 +402,7 @@ namespace Deck.UI
                     {
                         // la grande carte : chaque geste du robot a son bouton (UI/CombatScreen.Grid.cs)
                         string gk = fi.Kind == FK.MapMove ? "grid:dir" + fi.a : fi.Kind == FK.Elect ? "grid:elect" + fi.a : fi.Kind == FK.Announce ? "grid:say" + fi.a
-                            : fi.Kind == FK.PlaceVote ? "grid:opt" + fi.a : "grid:ack";
+                            : fi.Kind == FK.PlaceVote ? "grid:opt" + fi.a : v.flow.grid != null && v.flow.grid.ballReady ? "grid:ball" : "grid:ack";   // le Chef clique la boule de voyance
                         Vector2 p = Screen.DebugTargetStage(gk);
                         if (p.x < -900f) break;
                         yield return ClickStage(p);

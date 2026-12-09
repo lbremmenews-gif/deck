@@ -14,13 +14,12 @@ POUR LANCER LE JEU
 
 POUR JOUER ENSEMBLE
 
-- Un seul joueur ouvre la table : JOUER À PLUSIEURS, puis CRÉER UNE TABLE. Un code s'affiche. Il le donne aux autres.
+- Un seul joueur ouvre la table : JOUER À PLUSIEURS, puis CRÉER UNE TABLE. Le code de la table s'affiche en haut à gauche (six lettres et chiffres). Il le donne aux autres.
 - Les autres : JOUER À PLUSIEURS, puis REJOINDRE UNE TABLE, et ils tapent le code.
-- Chacun écrit son nom et choisit sa classe (une classe par joueur) : le Rat, le Crapaud, le Hibou ou le Serpent.
-- Celui qui a ouvert la table lance la partie quand tout le monde est là.
+- Chacun écrit son nom en haut à gauche (« Ton nom »), puis clique sa classe en bas : le Rat, le Crapaud, le Hibou ou le Serpent (une classe par joueur).
+- Quand tu es prêt, clique le bouton vert « prêt » en bas à droite. La partie part toute seule quand tout le monde est prêt.
 - On joue de 2 à 4. Les places vides sont tenues par des robots.
-- Tout le monde doit avoir exactement la même version du jeu. Elle est écrite sur l'écran d'accueil. Si elle n'est pas la même, le jeu refuse la table.
-
+- Tout le monde doit avoir exactement la même version du jeu. Elle est écrite en bas à droite de l'écran d'accueil. Si elle n'est pas la même, le jeu refuse la table.
 
 À SAVOIR
 
@@ -28,7 +27,7 @@ POUR JOUER ENSEMBLE
 - Échap ouvre le menu.
 - Sur la carte d'un étage, on peut dessiner au feutre : clic maintenu. Tout le monde voit les traits. Clic droit : on efface son dernier trait.
 - Si celui qui a ouvert la table ferme le jeu, la partie s'arrête pour tout le monde.
-- Si un autre joueur est coupé, un robot joue à sa place. Il peut revenir avec le même code.
+- Si un autre joueur est coupé, un robot joue à sa place. Il peut revenir : il attend 30 secondes, relance le jeu et retape le même code.
 
 
 C'EST UN ESSAI
