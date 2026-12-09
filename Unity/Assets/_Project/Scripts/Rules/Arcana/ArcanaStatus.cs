@@ -39,8 +39,15 @@ namespace Deck.Rules.Arcana
             if (vow > 0) Put(l, "aveu", "Aveu", vow, true, "La première carte que chaque héros joue sur lui à chaque tour donne " + vow + " Armure à ce héros. Baisse de " + Catalog.Balance.AveuDecay + " par tour.");
             if (pawn > 0) Put(l, "gage", "Gage", pawn, true, "À la fin du tour, s'il lui reste " + pawn + " PV ou moins, il tombe.");
             if (f.ExposedBy >= 0) Put(l, "expose", "Tenu", 0, true, "Ce tour, il subit le double des dégâts des autres joueurs que " + Hero(f.ExposedBy).Name + ".");
+            if (f.KnifeBy >= 0) Put(l, "couteau", "Couteau planté", f.Knife, true, "Chaque carte que joue " + Hero(f.KnifeBy).Name + " lui inflige " + f.Knife + " dégâts. S'il tombe, le couteau revient dans sa main.");
             if (f.RelayBy >= 0) Put(l, "relais", "Relais", 0, true, "La prochaine Attaque d'un autre joueur que " + Hero(f.RelayBy).Name + " sur lui est jouée deux fois.");
             if (f.Sap > 0) Put(l, "sape", "Sapé", f.Sap, true, "Chacun de ses coups fait " + f.Sap + " dégât" + (f.Sap > 1 ? "s" : "") + " de moins.");
+            if (f.PreyOf >= 0 && Hero(f.PreyOf) != null && Hero(f.PreyOf).Alive)
+            {
+                HeroUnit dog = Hero(f.PreyOf);
+                int own = B.PreyBonus + dog.Power(PassiveKind.PreyMore), shared = dog.Power(PassiveKind.PreyShare);
+                Put(l, "proie", "Proie", own, true, "La Proie de " + dog.Name + " : ses coups et ses morsures lui font +" + own + (shared > 0 ? ", ceux de ses alliés +" + shared : "") + ". Quand elle tombe, il pioche 1 carte et gagne 1 énergie.");
+            }
             if (f.Force > 0) Put(l, "force", "Force", f.Force, false, "Chacun de ses coups fait +" + f.Force + " dégât" + (f.Force > 1 ? "s" : "") + ".");
             return l;
         }
@@ -50,6 +57,7 @@ namespace Deck.Rules.Arcana
         {
             var l = new List<StatusView>();
             if (h.Jailed > 0) Put(l, "enferme", "Enfermé", h.Jailed, true, "Il ne joue aucune carte et ne reçoit aucun coup, encore " + h.Jailed + " tour" + (h.Jailed > 1 ? "s" : "") + " si personne ne le libère.");
+            if (h.Belly > 0) Put(l, "ventre", "Ventre", h.Belly, false, "Bouchées avalées depuis le début de la partie (" + B.BellyMax + " au plus). Crochet et Le Boa frappent plus fort avec lui.");
             if (h.LostArm) Put(l, "bras_droit", "Un bras en moins", 0, true, "Il n'a aucune énergie un tour sur deux (les tours pairs), jusqu'à la Repousse.");
             if (h.Sealed) Put(l, "scelle", "Derrière la Porte", 0, true, "Ce tour, ses alliés ne peuvent rien jouer sur lui.");
             if (h.Isolated) Put(l, "isole", "Isolé", 0, true, "Au prochain tour, il sera séparé de ses alliés.");
@@ -59,6 +67,16 @@ namespace Deck.Rules.Arcana
             if (force > 0) Put(l, "force", "Force", force, false, "Chacune de ses attaques fait +" + force + " dégât" + (force > 1 ? "s" : "") + (h.TempForce > 0 ? " (dont " + h.TempForce + " pour ce tour seulement)." : "."));
             // La Forge du Crapaud, en chiffre sous sa carte (question de Loïc du 9 décembre : « que le joueur sache »)
             if (h.Forge > 0) Put(l, "forge", "Forge", h.Forge, false, "L'Épée fait " + h.Forge + " dégât" + (h.Forge > 1 ? "s" : "") + " de plus, jusqu'à la fin du combat. Le chiffre écrit sur la carte « L'Épée » le compte déjà.");
+            if (h.Slip > 0) Put(l, "glissant", "Glissant", h.Slip, false, h.Slip > 1 ? "Les " + h.Slip + " prochains coups d'ange sur lui passent à côté. Ne tombe pas à la fin du tour." : "Le prochain coup d'ange sur lui passe à côté. Ne tombe pas à la fin du tour.");
+            if (h.Bubbles.Count > 0)
+            {
+                int dmg = h.Bubbles.Where(b => b.Kind != 1).Sum(b => b.Amount), arm = h.Bubbles.Where(b => b.Kind == 1).Sum(b => b.Amount);
+                Put(l, "bulles", "Bulles", h.Bubbles.Count, false, h.Bubbles.Count + " bulle" + (h.Bubbles.Count > 1 ? "s" : "") + " en l'air : au début de son prochain tour, "
+                    + (dmg > 0 ? dmg + " dégâts aux anges" : "") + (dmg > 0 && arm > 0 ? " et " : "") + (arm > 0 ? arm + " Armure" : "") + (h.Has(PassiveKind.BubbleTwice) ? ", deux fois." : "."));
+            }
+            if (h.Has(PassiveKind.AllyBite) || h.Fang > 0)
+                Put(l, "croc", "Croc", FangOf(h), false, "Chacune de ses morsures fait " + FangOf(h) + " dégâts" + (h.Has(PassiveKind.BiteTwice) ? ", et il mord deux fois" : "") + (h.Has(PassiveKind.BiteAll) ? ", sur tous les anges" : "") + ". Il mord la cible de "
+                    + (h.Has(PassiveKind.BiteEvery) ? "chaque Attaque de ses alliés." : "la première Attaque de chaque allié à chaque tour."));
             int thorns = h.Thorns + h.TempThorns;
             if (thorns > 0) Put(l, "epines", "Piquants", thorns, false, "Qui le frappe subit " + thorns + " dégât" + (thorns > 1 ? "s" : "") + (h.TempThorns > 0 && h.Thorns == 0 ? ", ce tour." : "."));
             if (h.Taunt) Put(l, "provocation", "Provocation", 0, false, "Ce tour, il encaisse les coups des anges à la place de l'allié qu'il protège.");

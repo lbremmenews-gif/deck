@@ -1171,6 +1171,7 @@ namespace Deck.UI
             if (_cardTextBoldFont != null) typeT.font = _cardTextBoldFont;
             Local(typeT.rectTransform, 0, 307 - 300, 150, 30);
             if (meta != null && meta.ephemeral) DashedBorder(frame.transform);
+            if (meta != null && meta.breakIn > 0 && !meta.up && art != null) BreakInTag(frame.transform, meta);
             if (meta != null && meta.pick == 1)
             {
                 TextMeshProUGUI pk = Txt(frame.transform, "+ une carte de ta main", 15, UiKit.Hex(0x6f6559), false, TextAlignmentOptions.Center);
@@ -1187,6 +1188,28 @@ namespace Deck.UI
             body.enableAutoSizing = true; body.fontSizeMin = _cardTextFont != null ? 19 : 17; body.fontSizeMax = _cardTextFont != null ? 33 : 30;
             if (meta != null && !string.IsNullOrEmpty(meta.shadowText)) ShadowLine(frame.transform, body, meta.shadowText);
             return root;
+        }
+
+        /// <summary>Pour le test : nombre de compteurs de Rodage posés, et le dernier texte.</summary>
+        public int DebugBreakInTags;
+        public string DebugBreakInText = "";
+
+        /// <summary>
+        /// Rodage (cartes du 9 décembre) : « 3 sur 8 » dans le coin bas gauche de l'image, à gauche de l'étiquette du type
+        /// (l'image : 30..354 × 80..304 ; l'étiquette : 112..272 × 288..324). Plus rien quand la carte est rodée (améliorée).
+        /// </summary>
+        private void BreakInTag(Transform frame, Deck.Rules.Flow.CardV meta)
+        {
+            int n = Mathf.Clamp(meta.uses, 0, meta.breakIn);
+            Image tag = Img(frame, "__aucun", "Rodage");
+            tag.sprite = null; tag.color = UiKit.Ink; tag.raycastTarget = false;
+            Local(tag.rectTransform, 71 - 192, 287 - 300, 74, 26);
+            string label = n + " sur " + meta.breakIn;
+            TextMeshProUGUI t = Txt(tag.transform, label, 17, UiKit.Cream, true, TextAlignmentOptions.Center);
+            if (_cardTextBoldFont != null) t.font = _cardTextBoldFont;
+            UiKit.Stretch(t.rectTransform);
+            t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = 17;
+            DebugBreakInTags++; DebugBreakInText = label;
         }
 
         // ---------------- l'écriture des cartes ----------------
@@ -1948,6 +1971,7 @@ namespace Deck.UI
             if (_art == null || _art.vfx == null || !_unitsById.TryGetValue(heroId, out UnitW uw) || !uw.hero) return;
             _art.HeroCard(uw.vfxClass, out int kind);
             if (kind < 0) return;
+            if (kind > 3) kind = 0; // le Poisson et le Chien n'ont pas encore leur encre : blessés, ils reçoivent les griffures
             if (kind == 2 && !blessing) kind = 0; // le Hibou blessé reçoit les griffures ; ses rayons dorés restent pour ses bénédictions
             if (blessing && kind != 2) return;
             const float extent = 1.5f;

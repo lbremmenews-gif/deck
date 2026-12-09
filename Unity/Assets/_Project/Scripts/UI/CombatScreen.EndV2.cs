@@ -103,6 +103,7 @@ namespace Deck.UI
             {
                 // un souvenir seul par offre (partie complète, événements) : comme avant, avec le Troc dessous s'il reste une carte de base
                 RewardRibbon(r, dy, false);
+                DebugSouvenirLinks = 0; DebugSouvenirLinkLine = "";
                 int n = r.offers.Count;
                 bool swap = r.swapIndex >= 0 && !string.IsNullOrEmpty(r.swapName);
                 var arrivals = new List<(RectTransform, float, string, string)>();
@@ -121,6 +122,7 @@ namespace Deck.UI
                     arrivals.Add((face, scale, o.rarity, o.id + "#" + i));
                     _hoverables.Add((face, scale, glow));
                     if (swap) SwapButton(r, idx, x, cy + FaceH * scale * 0.5f + 28f);
+                    else SouvenirGoesWith(o, x, cy + FaceH * scale * 0.5f + 12f);
                 }
                 ArriveCards("souvenirs|" + string.Join(",", r.offers.Select(c => c.id)), arrivals);
             }
@@ -131,6 +133,30 @@ namespace Deck.UI
             TextMeshProUGUI note = Txt(_phase, hint, 20, UiKit.Ink, false);
             Place(note.rectTransform, 960, 998, 1000, 32);
             _bottomNotes.Add(note);
+        }
+
+        /// <summary>Tests : combien de souvenirs seuls portent une ligne « Va avec », et la première.</summary>
+        public int DebugSouvenirLinks;
+        public string DebugSouvenirLinkLine = "";
+
+        /// <summary>
+        /// Souvenir seul (partie complète, événements) : sous la carte, « Va avec : A, B. » comme sous les paquets (trois noms au plus,
+        /// une ligne de 18 px entre le bas de la carte et la phrase du bas, même avec la rangée des fioles). Rien sous le Troc.
+        /// </summary>
+        private void SouvenirGoesWith(F.CardV o, float x, float y)
+        {
+            string g = o.goesWith ?? "";
+            int k = g.IndexOf(':');
+            if (k < 0) return;
+            var names = g.Substring(k + 1).TrimEnd('.', ' ').Split(',').Select(n => n.Trim()).Where(n => n.Length > 0).Distinct().ToList();
+            if (names.Count == 0) return;
+            string line = "Va avec : " + string.Join(", ", names.Take(3)) + (names.Count > 3 ? "…" : ".");
+            TextMeshProUGUI gl = Txt(_phase, line, 15, UiKit.Green, true, TextAlignmentOptions.Center);
+            gl.fontStyle = FontStyles.Italic | FontStyles.Bold;
+            gl.enableAutoSizing = true; gl.fontSizeMin = 10; gl.fontSizeMax = 15;
+            gl.raycastTarget = false;
+            Place(gl.rectTransform, x, y, 340, 18);
+            if (DebugSouvenirLinks++ == 0) DebugSouvenirLinkLine = line;
         }
 
         /// <summary>Le récapitulatif du combat (le même pour tous) : une entrée par héros, dégâts qui comptent jusqu'à leur valeur.</summary>
@@ -196,11 +222,13 @@ namespace Deck.UI
             F.OverV o = f.over;
             bool restes = o.winner == "restes";
             string head = restes ? "LES RESTES L'EMPORTENT" : "MELCHISÉDECH L'EMPORTE";
+            UnlockCheck(o); // le héros que cette fin ouvre est écrit dans le fichier du joueur, dès maintenant
             if (!_overIntroDone)
             {
                 EndIntro(head, restes ? UiKit.Cream : UiKit.Hex(0xe8573f), o.text, () => { _overIntroDone = true; Redraw(); });
                 return;
             }
+            if (DrawUnlock(o)) return; // « Nouveau héros » : entre le bandeau de fin et la feuille (CombatScreen.Unlock.cs)
             PaperBack(_phase);
             TextMeshProUGUI w = Txt(_phase, head, 26, restes ? UiKit.Green : UiKit.Red, true, TextAlignmentOptions.Center, 7);
             Place(w.rectTransform, 960, 120, 1200, 36);

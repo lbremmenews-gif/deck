@@ -55,6 +55,18 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       maitrise: (c, r) => { K.shape(c, r, [[-22, -46], [-4, -46], [6, -12], [-10, -6]], BLUE, 5); K.shape(c, r, [[22, -46], [4, -46], [-6, -12], [10, -6]], RED, 5); K.blob(c, r, 0, 14, 30, 30, YELLOW, 6); K.blob(c, r, 0, 14, 14, 14, CREAM, 4); },
       // Un bras en moins : la carte du héros, un coin arraché à l'épaule (pas d'énergie un tour sur deux)
       bras_droit: (c, r) => { K.shape(c, r, [[-36, -40], [-2, -40], [6, -26], [-4, -16], [10, -6], [28, 0], [28, 46], [-36, 46]], CREAM, 6); K.line(c, r, [[-2, -40], [6, -26], [-4, -16], [10, -6], [28, 0]], 4, RED, 1); K.shape(c, r, [[16, -48], [44, -48], [46, -20], [34, -24], [24, -34]], GREY, 5); K.line(c, r, [[-22, 14], [10, 14]], 4, INK, 1); K.line(c, r, [[-22, 28], [10, 28]], 4, INK, 1); },
+      // Bulles (Poisson) : trois bulles en l'air, elles éclateront au début de son prochain tour
+      bulles: (c, r) => { const TEAL = '#8fd0d6'; K.blob(c, r, -14, 14, 30, 30, TEAL, 6); K.blob(c, r, -24, 4, 8, 8, CREAM, 0); K.blob(c, r, 28, -18, 17, 17, TEAL, 5); K.blob(c, r, 23, -23, 5, 5, CREAM, 0); K.blob(c, r, 30, 30, 10, 10, TEAL, 4); },
+      // Glissant (Poisson) : une goutte, le prochain coup d'ange passe à côté
+      glissant: (c, r) => { const TEAL = '#3f8f9a'; K.shape(c, r, [[0, -46], [20, -12], [31, 14], [22, 37], [0, 46], [-22, 37], [-31, 14], [-20, -12]], TEAL, 6); K.line(c, r, [[-15, 12], [-10, 26], [0, 31]], 5, CREAM, 1); },
+      // Croc (Chien) : une dent pointue sous la gencive, ce que vaut chacune de ses morsures
+      croc: (c, r) => { K.shape(c, r, [[-24, -30], [24, -30], [19, 2], [5, 46], [-3, 46], [-17, 2]], CREAM, 6); K.shape(c, r, [[-40, -46], [40, -46], [40, -26], [-40, -26]], RED, 6); },
+      // Proie (Chien) : une empreinte de patte rouge sur l'ange qu'il traque
+      // Ventre (Serpent) : un ventre de serpent rond et plein, bleu étoilé, les Bouchées avalées depuis le début de la partie
+      ventre: (c, r) => { K.blob(c, r, 0, 4, 44, 38, BLUE, 6); for (const [x, y] of [[-18, -10], [14, -16], [2, 8], [24, 6], [-22, 10]]) K.blob(c, r, x, y, 5, 5, YELLOW, 0); },
+      // Couteau planté (Rat) : un couteau planté droit, une goutte rouge au pied de la lame
+      couteau: (c, r) => { K.grp(c, 0, 0, 0.35, 0, 0, 1, 1, () => { K.shape(c, r, [[-9, -48], [9, -48], [9, -14], [-9, -14]], RED, 5); K.shape(c, r, [[-20, -14], [20, -14], [20, -6], [-20, -6]], INK, 3); K.shape(c, r, [[-9, -6], [9, -6], [9, 26], [0, 42], [-9, 26]], CREAM, 5); }); K.blob(c, r, 22, 40, 7, 9, RED, 3); },
+      proie: (c, r) => { K.shape(c, r, [[0, -4], [20, 4], [32, 24], [22, 42], [0, 36], [-22, 42], [-32, 24], [-20, 4]], RED, 6); for (const [x, y, k] of [[-34, -12, 1], [-13, -34, 1.1], [13, -34, 1.1], [34, -12, 1]]) K.blob(c, r, x, y, 9.5 * k, 12 * k, RED, 5); },
     };
     // Le casque (message du lancement : « il faut être en vocal sur Discord pour jouer »)
     const casque = (c, r) => { const arc = []; for (let i = 0; i <= 10; i++) { const a = Math.PI + i / 10 * Math.PI; arc.push([Math.cos(a) * 36, 4 + Math.sin(a) * 42]); } K.line(c, r, arc, 8, INK, 1); K.shape(c, r, [[-48, 0], [-28, 0], [-28, 36], [-48, 36]], RED, 6); K.shape(c, r, [[28, 0], [48, 0], [48, 36], [28, 36]], RED, 6); K.line(c, r, [[-38, 36], [-34, 47], [-10, 47]], 5, INK, 1); K.blob(c, r, -4, 47, 7, 7, YELLOW, 4); };

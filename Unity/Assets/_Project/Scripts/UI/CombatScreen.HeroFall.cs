@@ -18,13 +18,15 @@ namespace Deck.UI
         private static readonly Color FallTint = new Color(0.86f, 0.83f, 0.81f, 1f);
 
         /// <summary>Les yeux de chaque héros sur l'image 0 de sa planche (repère 384 × 600) : x, y du centre, largeur de la croix (plus large que l'œil : couchée, la carte est petite, la croix doit se lire de loin).
-        /// Ordre de GreyboxArt.HeroCard : 0 Rat, 1 Crapaud, 2 Hibou, 3 Serpent. Le Rat et le Serpent sont de profil : un seul œil.</summary>
+        /// Ordre de GreyboxArt.HeroCard : 0 Rat, 1 Crapaud, 2 Hibou, 3 Serpent, 4 Poisson, 5 Chien. Le Rat, le Serpent et le Poisson sont de profil : un seul œil.</summary>
         private static readonly float[][] HeroEyes =
         {
             new[] { 225f, 188f, 64f },
             new[] { 131f, 197f, 84f, 256f, 197f, 84f },
             new[] { 157f, 192f, 70f, 228f, 192f, 70f },
             new[] { 267f, 183f, 62f },
+            new[] { 237f, 303f, 58f },                  // 4 le Poisson : de profil dans son bocal, un seul œil
+            new[] { 150f, 189f, 70f, 236f, 189f, 70f }, // 5 le Chien
         };
 
         /// <summary>Pour le test : chutes lancées, héros couchés à l'écran, croix posées, dernière chute.</summary>

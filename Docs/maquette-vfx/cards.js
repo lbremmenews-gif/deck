@@ -1559,16 +1559,128 @@
       if (P.st > 0.2) { ctx.save(); ctx.globalAlpha = Math.min(1, P.st * 1.4); for (let i = 0; i < 9; i++) { const a = Math.PI + Math.PI * (i + 0.5) / 9, d0 = 150, d1 = 196 + (i % 2) * 26; line(ctx, r, [[256 + Math.cos(a) * d0, 676 + Math.sin(a) * d0 * 0.42], [256 + Math.cos(a) * d1, 676 + Math.sin(a) * d1 * 0.42]], 5, INK, 1); } ctx.restore(); }
     });
   }
+
+  // ---------- Les deux héros à débloquer (9 décembre) : le Poisson (XVII, L'Étoile) et le Chien (XI, La Force) ----------
+  const WATER = '#c3d4e2';
+  function star8(ctx, r, cx, cy, r0, r1, rot) {
+    const pts = []; for (let i = 0; i < 16; i++) { const a = rot + i / 16 * Math.PI * 2, l = i % 2 ? r0 : r1; pts.push([cx + Math.cos(a) * l, cy + Math.sin(a) * l]); }
+    shape(ctx, r, pts, YELLOW, 4); blob(ctx, r, cx, cy, r0 * 0.5, r0 * 0.5, RED, 3);
+  }
+  function bubble(ctx, r, x, y, rad) { blob(ctx, r, x, y, rad, rad, '#f6efdc', 3.5); line(ctx, r, [[x - rad * 0.5, y - rad * 0.1], [x - rad * 0.2, y - rad * 0.5]], 2.2, INK, 0.3); }
+  function fish(ctx, P) {
+    P = P || Z; const sd = 71 + 977 * (P.f % 3);
+    const r = rnd(sd); frame(ctx, r, 'XVII', 'LE POISSON', '#f1e7cf'); heroGround(ctx, r, YELLOW);
+    grp(ctx, 112, 176, P.act * P.t * 1.2, 0, 0, 1, 1, () => star8(ctx, r, 112, 176, 20 + 3 * P.act, 46 + 8 * P.act, 0.2));
+    [[400, 150, 7], [432, 196, 5], [78, 262, 5]].forEach(q => star8(ctx, r, q[0], q[1], q[2], q[2] * 2.1, 0));
+    // le tabouret
+    shape(ctx, r, [[170, 546], [342, 546], [350, 570], [162, 570]], RED, 6);
+    shape(ctx, r, [[184, 570], [206, 570], [196, 610], [176, 610]], BLUE, 5); shape(ctx, r, [[306, 570], [328, 570], [336, 610], [316, 610]], BLUE, 5);
+    for (let i = 0; i < 5; i++) blob(ctx, r, 190 + i * 33, 558, 5, 5, YELLOW, 2.5);
+    // le bocal : le verre, puis l'eau jusqu'à la ligne
+    const slosh = 6 * P.st - 4 * P.an;
+    blob(ctx, r, 256, 404, 152, 148, '#f6efdc', 7);
+    const wl = 300, wpts = [[190, wl - 5 - slosh], [256, wl + 4], [322, wl - 5 + slosh]];
+    ellipsePts(256, 404, 145, 141, 26, -0.80, Math.PI + 0.80).forEach(q => wpts.push(q));
+    shape(ctx, r, wpts, WATER, 4);
+    hatch(ctx, r, 150, 470, 200, 520, 7, 26, 0.5);
+    // le poisson : il recule, puis donne un grand coup de queue
+    grp(ctx, 250, 420, 0.10 * P.an - 0.16 * P.st, -14 * P.an + 20 * P.st, -4 * P.act, 1, 1, () => {
+      const tw = 26 * P.st - 14 * P.an;
+      shape(ctx, r, [[178, 420], [128, 366 - tw], [146, 420], [126, 478 + tw]], YELLOW, 6);                 // la queue
+      shape(ctx, r, [[214, 372], [236, 318], [298, 328], [300, 366]], YELLOW, 6);                             // la nageoire du dos
+      shape(ctx, r, [[168, 420], [206, 372], [270, 356], [330, 376], [362, 420], [330, 464], [270, 484], [206, 468]], RED, 7);   // le corps
+      shape(ctx, r, [[236, 470], [252, 506], [288, 494], [286, 474]], YELLOW, 5);                             // la nageoire du ventre
+      for (let i = 0; i < 3; i++) wobblyPath(ctx, [[204 + i * 26, 396], [216 + i * 26, 420], [204 + i * 26, 446]], r, 1.5, false), ctx.lineWidth = 3, ctx.strokeStyle = INK, ctx.stroke();
+      grp(ctx, 286, 436, 0.5 * P.st - 0.3 * P.an, 0, 0, 1, 1, () => shape(ctx, r, [[286, 430], [252, 440], [244, 464], [280, 452]], BLUE, 5));   // la nageoire qui gifle
+      eye(ctx, r, 316, 404, 19 + 4 * P.st, P.st > 0.5 ? RED : YELLOW, 0.3 - 0.1 * P.st);
+      const mo = 5 + 7 * P.act;
+      blob(ctx, r, 360, 428, mo, mo, INK, 0);                                                                // la bouche en rond
+      // le chapeau pointu à étoile, qui dépasse de l'eau
+      grp(ctx, 286, 360, -0.2 * P.hop * P.st, 0, -10 * P.hop * (P.st > 0 ? 1 : 0), 1, 1, () => {
+        if (FEZ) { fez(ctx, r, 290, 352, 96, tass(P)); return; } if (DEMON) { horns(ctx, r, 290, 356, 70); return; }
+        shape(ctx, r, [[252, 366], [284, 300], [316, 372]], BLUE, 6);
+        shape(ctx, r, [[244, 362], [322, 368], [324, 384], [242, 378]], YELLOW, 5);
+        star8(ctx, r, 284, 292, 6, 14, 0.3);
+      });
+    });
+    // les bulles : elles montent et sortent du bocal ; la plus haute grossit quand il souffle
+    const up = (P.t * 30) % 30;
+    bubble(ctx, r, 384, 392 - up * 0.4, 9); bubble(ctx, r, 398, 340 - up * 0.5, 13);
+    bubble(ctx, r, 388, 222 - 10 * P.act, 20 + 12 * P.act); bubble(ctx, r, 430, 268, 8);
+    // le bord du verre par-dessus, et ses reflets
+    wobblyPath(ctx, ellipsePts(256, 404, 152, 148, 28), r, 2, true); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
+    shape(ctx, r, ellipsePts(256, 262, 86, 13, 18), '#f6efdc', 6);
+    line(ctx, r, [[146, 360], [136, 410], [146, 458]], 4, CREAM, 1); line(ctx, r, [[366, 470], [350, 500]], 4, CREAM, 1);
+  }
+
+  function dog(ctx, P) {
+    P = P || Z; const sd = 83 + 977 * (P.f % 3);
+    const r = rnd(sd); frame(ctx, r, 'XI', 'LE CHIEN', '#f1e7cf'); heroGround(ctx, r, YELLOW);
+    // la queue qui bat
+    const wag = 18 * Math.sin(P.t * 9) * P.act + 14 * P.st;
+    limb(ctx, r, [[350, 560], [408, 530], [424 + wag, 470], [410 + wag * 1.4, 430]], 16, FLESH);
+    // cuisses
+    blob(ctx, r, 156, 566, 62, 46, LC(2, FLESH), 6); blob(ctx, r, 356, 566, 62, 46, LC(3, FLESH), 6);
+    grp(ctx, 256, 604, 0, 0, 0, 1 + 0.03 * P.an, 1 - 0.05 * P.an + 0.03 * P.st, () => {
+      // corps
+      shape(ctx, r, [[178, 372], [334, 372], [368, 566], [144, 566]], FLESH, 7);
+      blob(ctx, r, 256, 486, 56, 70, CREAM, 4); hatch(ctx, r, 214, 470, 300, 470, 9, 26, 1.6);
+      // pattes avant
+      shape(ctx, r, [[190, 440], [234, 440], [240, 596], [184, 596]], LC(0, FLESH), 6); shape(ctx, r, [[278, 440], [322, 440], [328, 596], [272, 596]], LC(1, FLESH), 6);
+      blob(ctx, r, 210, 602, 34, 16, LC(0, FLESH), 5); blob(ctx, r, 302, 602, 34, 16, LC(1, FLESH), 5);
+      [196, 210, 224, 288, 302, 316].forEach(x => line(ctx, r, [[x, 596], [x, 612]], 2.5, INK, 0.3));
+      // le collier à pointes, et la laisse cassée qui pend
+      for (let i = 0; i < 4; i++) { const cy = 404 + i * 22; blob(ctx, r, 256 + (i % 2 ? 4 : -4), cy, 8, 12, null, 4); }
+      line(ctx, r, [[258, 488], [250, 508], [262, 520]], 4, INK, 1);
+      shape(ctx, r, [[172, 356], [340, 356], [346, 392], [166, 392]], RED, 6);
+      for (let i = 0; i < 6; i++) { const x = 186 + i * 28; shape(ctx, r, [[x - 8, 392], [x, 412], [x + 8, 392]], YELLOW, 3.5); }
+      // la tête : elle recule, puis part en avant, gueule ouverte
+      grp(ctx, 256, 356, -0.05 * P.an + 0.05 * P.st, 0, 10 * P.an + 8 * P.st, 1, 1, () => {
+        const o = 8 + 30 * P.st + 6 * P.act;
+        // oreilles tombantes
+        grp(ctx, 150, 206, 0.25 * P.st - 0.15 * P.an, 0, 0, 1, 1, () => shape(ctx, r, [[156, 204], [112, 216], [90, 304], [126, 332], [164, 270]], BLUE, 6));
+        grp(ctx, 362, 206, -0.25 * P.st + 0.15 * P.an, 0, 0, 1, 1, () => shape(ctx, r, [[356, 204], [400, 216], [422, 304], [386, 332], [348, 270]], RED, 6));
+        shape(ctx, r, [[152, 200], [360, 200], [378, 296], [340, 356], [172, 356], [134, 296]], FLESH, 7);
+        blob(ctx, r, 198, 252, 46, 42, BLUE, 4);
+        eye(ctx, r, 198, 252, 22 + 3 * P.st, P.st > 0.5 ? RED : YELLOW, 0.3 - 0.1 * P.st); eye(ctx, r, 314, 252, 22 + 3 * P.st, P.st > 0.5 ? RED : YELLOW, 0.3 - 0.1 * P.st);
+        // la gueule : mâchoire du bas, langue, crocs
+        shape(ctx, r, [[204, 322], [308, 322], [296, 336 + o], [216, 336 + o]], INK, 5);
+        blob(ctx, r, 256, 334 + o, 20, 12 + o * 0.25, RED, 4);
+        for (let i = 0; i < 6; i++) { const x = 212 + i * 16.5; shape(ctx, r, [[x - 7, 322], [x, 322 + 10 + o * 0.3], [x + 7, 322]], CREAM, 2.5); }
+        blob(ctx, r, 256, 304, 66, 34, CREAM, 6);
+        blob(ctx, r, 256, 286, 22, 15, INK, 0);
+        line(ctx, r, [[256, 300], [256, 322]], 3, INK, 0.3);
+        [[214, 306], [226, 316], [298, 306], [286, 316]].forEach(q => blob(ctx, r, q[0], q[1], 2.6, 2.6, INK, 0));
+        // la casquette à hélice des gamins : calotte à quartiers, petite visière, hélice qui tourne
+        grp(ctx, 256, 200, -0.10 * P.hop * P.st, 0, 8 * P.an - 8 * P.hop * (P.st > 0 ? 1 : 0), 1, 1, () => {
+          if (FEZ) { fez(ctx, r, 256, 204, 124, tass(P)); return; }
+          if (DEMON) { horns(ctx, r, 256, 204, 130); return; }
+          const dome = (a0, a1) => { const pts = []; for (let k = 0; k <= 8; k++) { const a = a0 + (a1 - a0) * k / 8; pts.push([256 - Math.cos(a) * 84, 204 - Math.sin(a) * 78]); } return pts; };
+          const q = Math.PI / 4;
+          [[0, q, RED], [q, 2 * q, YELLOW], [2 * q, 3 * q, BLUE], [3 * q, 4 * q, RED]].forEach(w => shape(ctx, r, dome(w[0], w[1]).concat([[256, 204]]), w[2], 5));
+          line(ctx, r, dome(0, Math.PI), 6, INK, 0.4);
+          shape(ctx, r, [[196, 198], [316, 198], [300, 222], [256, 230], [212, 222]], BLUE, 5);
+          line(ctx, r, [[256, 126], [256, 100]], 6, INK, 0.3);
+          const sp = Math.cos(P.t * 16 + P.f * 1.3), w = 20 + 44 * Math.abs(sp), tl = 0.12 * sp;
+          grp(ctx, 256, 98, tl, 0, 0, 1, 1, () => { blob(ctx, r, 256 - w * 0.55, 98, w * 0.55, 11, YELLOW, 5); blob(ctx, r, 256 + w * 0.55, 98, w * 0.55, 11, RED, 5); });
+          blob(ctx, r, 256, 98, 9, 9, CREAM, 4);
+        });
+      });
+    });
+    // l'os, posé devant lui
+    grp(ctx, 410, 628, -0.2, 0, 0, 1, 1, () => { shape(ctx, r, [[384, 622], [436, 622], [436, 634], [384, 634]], CREAM, 4); [[382, 620], [382, 636], [438, 620], [438, 636]].forEach(q => blob(ctx, r, q[0], q[1], 8, 8, CREAM, 4)); });
+  }
   const ALL = { rat: rat, crapaud: toad, hibou: owl, serpent: snake, gabriel: gabriel, roue: wheel, seraphin: seraph, cherubin: cherub, melchisedech: melchisedech, possede: possessed, affame: hungry, clairon: bugle, choriste: chorister, greffier: clerk, voix: voice, delta: delta, pendu: hanged, amoureux: lovers, papesse: popess, tablee: supper, lune: moon, justice: justice, taupe: mole, colporteur: peddler,
     epouvantail: scarecrow, moissonneur: reaper, eclusier: lockkeeper, luminaire: lamp, jardinier: gardener, raccrocheur: rehanger, piquet: stake, reflet: mirror, harpe: harp, braise: emberA, guetteur: watcher, guichetier: teller, tamponneur: stamper, oeil_ferme: sleeper, convive: guest, blanc: blank };
+  ALL.poisson = fish; ALL.chien = dog;
   ALL.main = (c, P) => godHand(c, P, 5); ALL.main_4 = (c, P) => godHand(c, P, 4); ALL.main_3 = (c, P) => godHand(c, P, 3); ALL.main_2 = (c, P) => godHand(c, P, 2); ALL.main_poing = (c, P) => godHand(c, P, 1); ALL.main_index = (c, P) => godHand(c, P, 'index');
   window.cardNames = Object.keys(ALL);
   // les porteurs du Fez : même carte, le chapeau remplacé (planches flip_<nom>_fez)
   window.fezNames = ['rat', 'crapaud', 'hibou', 'serpent', 'melchisedech'].map(k => k + '_fez');
-  ['rat', 'crapaud', 'hibou', 'serpent', 'melchisedech'].forEach(k => { const base = ALL[k]; ALL[k + '_fez'] = (ctx, P) => { FEZ = 1; try { base(ctx, P); } finally { FEZ = 0; } }; });
+  ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien', 'melchisedech'].forEach(k => { const base = ALL[k]; ALL[k + '_fez'] = (ctx, P) => { FEZ = 1; try { base(ctx, P); } finally { FEZ = 0; } }; });
   // La forme démoniaque (la Révélation, demande de Loïc du 9 décembre : le possédé révélé combat la table « sous sa forme démoniaque ») :
   // la même carte, arcane XV, ciel rouge, corps sombre, cornes à la place du chapeau, yeux jaunes fendus. Planches flip_<classe>_demon.
-  window.demonNames = ['rat', 'crapaud', 'hibou', 'serpent'].map(k => { const base = ALL[k], name = k + '_demon';
+  window.demonNames = ['rat', 'crapaud', 'hibou', 'serpent', 'poisson', 'chien'].map(k => { const base = ALL[k], name = k + '_demon';
     ALL[name] = (ctx, P) => { const keep = [BLUE, GREEN, FLESH, RED]; DEMON = 1; BLUE = '#2f2838'; GREEN = '#3d3448'; FLESH = '#6f6878'; RED = '#5a2733';
       try { base(ctx, P); } finally { DEMON = 0; BLUE = keep[0]; GREEN = keep[1]; FLESH = keep[2]; RED = keep[3]; } }; return name; });
   // la Forge du Crapaud : même carte, l'épée de plus en plus grande (planches flip_crapaud_forge1 à 4 ; 0 = la carte normale)

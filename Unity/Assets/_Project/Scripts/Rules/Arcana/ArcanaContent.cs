@@ -16,7 +16,8 @@ namespace Deck.Rules.Arcana
             Tokens(c);
             CrapaudCards(c); RatCards(c); HibouCards(c); SerpentCards(c); NeutralCards(c); Atouts(c); BridgeCards(c);
             ArcanaFamiliars.Build(c);
-            Classes(c); Mentions(c); Bestiary(c); Scenes(c);
+            GueuleCards(c);
+            Classes(c); NewHeroes(c); Mentions(c); Bestiary(c); Scenes(c);
             ArcanaRelics.Build(c);
             ArcanaFioles.Build(c);
             ArcanaBag.Build(c);
@@ -49,7 +50,7 @@ namespace Deck.Rules.Arcana
             var d = new ArcanaCard { Id = id, ClassId = cls, Rarity = r, Archetype = arch, Name = name, Cost = cost, Kind = kind, Aim = aim, Text = text };
             d.Effects.AddRange(fx);
             if (cost < 0) { d.CostX = true; d.Cost = 0; }
-            if (!fx.Any(f => !f.NoUp && f.Amount > 0 && (f.Op == Op.Damage || f.Op == Op.Armor || f.Op == Op.Mark || f.Op == Op.Heal || f.Op == Op.TempForce || f.Op == Op.Sap || f.Op == Op.Drain || f.Op == Op.Forge || f.Op == Op.Flame)) && kind != W && !d.CostX)
+            if (!fx.Any(f => !f.NoUp && f.Amount > 0 && (f.Op == Op.Damage || f.Op == Op.Armor || f.Op == Op.Mark || f.Op == Op.Heal || f.Op == Op.TempForce || f.Op == Op.Sap || f.Op == Op.Drain || f.Op == Op.Forge || f.Op == Op.Flame || f.Op == Op.Bubble || f.Op == Op.Fang || f.Op == Op.DogBite)) && kind != W && !d.CostX)
                 d.UpCost = cost > 0;
             c.Add(d);
             return d;
@@ -300,7 +301,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, C1, "mue", "anneaux", "Anneaux", 1, P, Aim.None, "{0} Armure. Encore {1} si tu as Mué une carte ce tour.", Arm(8), new Fx { Op = Op.Armor, Amount = 8, Sel = Sel.Self, IfExhausted = true });
             Card(c, K, C1, "brulure", "braise", "Braise", 1, A, Aim.None, "{0} dégâts et {1} Brûlures à TOUS les ennemis.", Dmg(5, 1, Sel.AllEnemies), Put(Suit.Baton, 2, Sel.AllEnemies));
 
-            Card(c, K, PC, "mue", "cendres", "Cendres", 1, A, Aim.Enemy, "{0} dégâts, +2 par carte que tu as Muée ce combat.", DmgS(6, Scale.ExhaustPile, 2));
+            Card(c, K, PC, "mue", "cendres", "Cendres", 1, A, Aim.Enemy, "{0} dégâts, +3 par carte que tu as Muée ce combat.", DmgS(6, Scale.ExhaustPile, 3));
             ArcanaCard cat = Card(c, K, PC, "brulure", "catalyseur", "Catalyseur", 1, P, Aim.Enemy, "Double la Brûlure de la cible. Mue.", new Fx { Op = Op.DoubleMark, Suit = Suit.Baton });
             cat.Exhaust = true;
             Power(c, K, PC, "mue", "peau_neuve", "Peau Neuve", 1, "Chaque carte que tu Mues te donne {p} Armure.", PassiveKind.ArmorOnExhaust, 3);

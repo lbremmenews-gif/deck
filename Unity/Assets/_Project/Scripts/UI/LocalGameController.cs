@@ -134,11 +134,13 @@ namespace Deck.UI
         {
             _ui?.ResetForNewGame();
             seed = newSeed;
-            _authority = ArcanaAuthority.NewGame((ulong)(uint)newSeed, ArcanaAuthority.ClassIds, null, fullGame);
+            bool chosen = GameLaunch.Requested && PlayShots.DirFromArgs() == null;
+            string[] table = chosen ? ArcanaAuthority.SoloTable(GameLaunch.ClassId) : ArcanaAuthority.ClassIds; // le Poisson ou le Chien prend la place du Serpent
+            _authority = ArcanaAuthority.NewGame((ulong)(uint)newSeed, table, null, fullGame);
             if (Application.isPlaying && PlayShots.DirFromArgs() == null) _authority.Lecteur.Frequency = SoundSettings.ReaderFrequency;
             _logs.Clear();
             foreach (int p in _authority.Players) _logs[p] = new List<EventLine>();
-            _seat = GameLaunch.Requested && PlayShots.DirFromArgs() == null ? Mathf.Max(0, System.Array.IndexOf(ArcanaAuthority.ClassIds, GameLaunch.ClassId)) : 0;
+            _seat = chosen ? Mathf.Max(0, System.Array.IndexOf(table, GameLaunch.ClassId)) : 0;
             Absorb(_authority.Start());
             RunBots();
             _ui.SetStatus((ArcanaAuthority.GrandMapMode ? "Grande carte" : fullGame ? "Partie complète" : "Partie courte") + " (graine " + newSeed + ").", false);

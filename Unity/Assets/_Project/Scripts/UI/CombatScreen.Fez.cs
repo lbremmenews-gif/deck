@@ -42,7 +42,7 @@ namespace Deck.UI
             if (flip == null || _art == null || _art.flips == null) return null;
             string key = flip.name + "_fez";
             foreach (Texture2D t in _art.flips) if (t != null && t.name == key) return t;
-            return null;
+            return GreyboxArt.Extra("CardFlips/" + key); // le Poisson et le Chien au fez : planches de Resources/CardFlips
         }
 
         // ------------------------------------------------------------------ L'Enlèvement : le membre robot

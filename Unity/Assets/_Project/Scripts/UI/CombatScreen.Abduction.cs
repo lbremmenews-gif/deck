@@ -45,6 +45,8 @@ namespace Deck.UI
         private static string AbductionLimb(string cls, int limb)
         {
             if (cls == "serpent") return "le bout de la queue en fer-blanc";
+            if (cls == "poisson") return "une nageoire en fer-blanc";
+            if (cls == "chien") return limb <= 1 ? "une patte avant en fer-blanc" : "une patte arrière en fer-blanc";
             if (limb <= 1) return cls == "hibou" ? "une aile en fer-blanc" : "un bras en fer-blanc";
             return cls == "hibou" ? "une patte en fer-blanc" : "une jambe en fer-blanc";
         }

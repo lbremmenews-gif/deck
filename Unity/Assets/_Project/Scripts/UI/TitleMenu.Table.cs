@@ -49,7 +49,7 @@ namespace Deck.UI
             _tableStatus = status ?? "";
             TableSeatInfo me = seats.FirstOrDefault(s => s.me);
             if (me != null && !string.IsNullOrEmpty(me.cls)) { _cls = me.cls; _picked = true; }
-            else if (first) { _picked = false; _cls = Classes.FirstOrDefault(c => TakenBy(c) == null) ?? _cls; }
+            else if (first) { _picked = false; _cls = Classes.FirstOrDefault(c => TakenBy(c) == null && Profile.Open(c)) ?? _cls; }
             if (first) _shownCls = _cls;
             if (!first && sig == _tableSig) return;
             _tableSig = sig;

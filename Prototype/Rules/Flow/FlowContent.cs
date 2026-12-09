@@ -276,7 +276,8 @@ namespace Deck.Rules.Flow
                 case "cierge_rouge": case "souffle_rouge": case "combustion": return "feu";
                 case "souffle_noir": case "ombre": return "ombre";
                 case "ouroboros": return "venin";
-                case "morsure_familier": return "crocs";
+                case "morsure_familier": case "morsure_chien": return "crocs";
+                case "bulle": case "peche": return "choc";
                 case "mat": case "doigts": return "lancer";
                 case "maree": return "choc";
                 default: return null;
@@ -293,6 +294,7 @@ namespace Deck.Rules.Flow
                 case ArcanaContent.Crapaud: return "langue";
                 case ArcanaContent.Hibou: return shadow ? "ombre" : "bec";
                 case ArcanaContent.Serpent: return "crocs";
+                case ArcanaContent.Chien: return "crocs";
                 default: return "coup";
             }
         }

@@ -45,7 +45,8 @@ namespace Deck.UI
         {
             if (_art == null || _art.flips == null) return null;
             foreach (Texture2D t in _art.flips) if (t != null && t.name == "flip_" + id) return t;
-            return null;
+            // les héros à débloquer (Poisson, Chien) : leurs planches sont dans Resources/CardFlips, hors de la scène
+            return string.IsNullOrEmpty(id) ? null : GreyboxArt.Extra("CardFlips/flip_" + id);
         }
 
         /// <summary>Le papier clair des écrans hors combat (sans la ligne de sol), qui arrête aussi les clics vers le combat.</summary>
