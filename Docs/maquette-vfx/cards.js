@@ -786,7 +786,7 @@
   // Le Colporteur : le chat qui tient boutique derrière la vitre de la réception de nuit, avec ses bocaux.
   function peddler(ctx, P) {
     P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 2.5 * Math.sin(P.t * 2.2) * live, tail = Math.sin(P.t * 3.1) * live + 1.5 * P.act;
-    card(ctx, 167, ' ', 'LE COLPORTEUR', '#45424d', r => {
+    card(ctx, 167, ' ', 'SALEM', '#45424d', r => {
       // les étagères et les bocaux : dans chacun, quelque chose
       [[150, 0], [276, 1]].forEach(sh => {
         shape(ctx, r, [[58, sh[0] + 70], [454, sh[0] + 70], [454, sh[0] + 82], [58, sh[0] + 82]], YELLOW, 4);

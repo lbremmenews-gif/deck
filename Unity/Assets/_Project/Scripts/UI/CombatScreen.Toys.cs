@@ -1,0 +1,227 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// Les jouets (demande de Loïc du 9 décembre : « je veux des éléments cliquables purement décoratifs : si on clique sur la sonnette
+    /// entre le chat et la taupe du Carole Hotel, elle fait cling et s'anime ; trouve plein d'autres endroits où faire ça »).
+    /// Un jouet ne change rien à la partie : un clic, un bruit, un mouvement, et il revient à sa place.
+    /// Les pièces sont découpées par Docs/maquette-vfx/lieuxkit.js (Resources/Ui/jouet_*), les bruits par Audio/outils/bruitages.py.
+    /// Sans son image, un jouet n'existe pas : l'écran reste complet sans lui.
+    /// L'heure du clic est gardée par nom : un écran redessiné en plein mouvement le reprend où il en était.
+    /// </summary>
+    public sealed partial class CombatScreen
+    {
+        /// <summary>
+        /// Squash : s'écrase et rebondit (sonnette). Swing : se balance à son clou (clé, tableau). Shake : frémit (plante).
+        /// Hop : saute sur place (chat). Flicker : la lumière saute (enseigne). Glow : un halo s'allume par à-coups (applique).
+        /// Blink : une paupière se ferme et se rouvre. Peek : apparaît un instant, puis s'efface.
+        /// </summary>
+        private enum ToyMove { Squash, Swing, Shake, Hop, Flicker, Glow, Blink, Peek }
+
+        private readonly Dictionary<string, float> _toyAt = new Dictionary<string, float>();
+
+        /// <summary>Le temps écoulé depuis le dernier clic sur ce jouet (très grand s'il n'a jamais été cliqué).</summary>
+        private float ToyAge(string id, float now) => _toyAt.TryGetValue(id, out float at) ? now - at : 999f;
+
+        /// <summary>Rend une image cliquable comme un jouet : le clic note l'heure et joue le bruit (sans le « clic » des vrais boutons).</summary>
+        private void ToyHit(Image zone, string id, string sound, float volume = 0.7f, string alsoWakes = null)
+        {
+            zone.raycastTarget = true;
+            var b = zone.gameObject.AddComponent<Button>();
+            b.transition = Selectable.Transition.None;
+            b.onClick.AddListener(() =>
+            {
+                _toyAt[id] = Now;
+                if (alsoWakes != null) _toyAt[alsoWakes] = Now + 0.5f;
+                Sfx.Varied(sound, volume, 0.05f);
+            });
+        }
+
+        /// <summary>Une zone invisible à cliquer, posée sur un morceau du décor (centre et taille, repère de la scène).</summary>
+        private Image ToyZone(Transform parent, string id, float cx, float cy, float w, float h, string sound, float volume = 0.7f, string alsoWakes = null)
+        {
+            RectTransform rt = UiKit.Rect("Jouet " + id, parent);
+            var im = rt.gameObject.AddComponent<Image>();
+            im.color = new Color(1f, 1f, 1f, 0f);
+            Place(rt, cx, cy, w, h);
+            ToyHit(im, id, sound, volume, alsoWakes);
+            return im;
+        }
+
+        /// <summary>La même zone, posée sur un objet qui bouge (une carte) : elle le suit.</summary>
+        private void ToyZoneIn(RectTransform parent, string id, float w, float h, string sound, float volume = 0.7f)
+        {
+            RectTransform rt = UiKit.Rect("Jouet " + id, parent);
+            var im = rt.gameObject.AddComponent<Image>();
+            im.color = new Color(1f, 1f, 1f, 0f);
+            Local(rt, 0, 0, w, h);
+            ToyHit(im, id, sound, volume);
+        }
+
+        /// <summary>
+        /// Pose une pièce découpée à sa place d'écran (coin haut gauche x, y ; taille w, h) et fixe son point d'attache
+        /// (px, py : de 0 à 1 depuis le coin haut gauche de la pièce) : c'est autour de lui qu'elle tourne et s'écrase.
+        /// Renvoie null si l'image manque.
+        /// </summary>
+        private Image ToyPiece(Transform parent, string sprite, float x, float y, float w, float h, float px = 0.5f, float py = 0.5f)
+        {
+            Image im = Img(parent, sprite, "Jouet " + sprite);
+            if (im.sprite == null)
+            {
+                im.gameObject.SetActive(false);
+                Destroy(im.gameObject);
+                return null;
+            }
+            im.color = Color.white;
+            RectTransform rt = im.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(px, 1f - py);
+            rt.sizeDelta = new Vector2(w, h);
+            rt.anchoredPosition = new Vector2(x + px * w, -(y + py * h));
+            return im;
+        }
+
+        /// <summary>Un rectangle de couleur unie (une paupière : la couleur du noir qui entoure l'œil).</summary>
+        private Image ToyLid(Transform parent, float cx, float cy, float w, float h, Color c)
+        {
+            RectTransform rt = UiKit.Rect("Paupière", parent);
+            var im = rt.gameObject.AddComponent<Image>();
+            im.color = c; im.raycastTarget = false;
+            Place(rt, cx, cy, w, h);
+            return im;
+        }
+
+        /// <summary>Fait vivre un jouet. amp : la force du mouvement (ou, pour Blink, le temps que l'œil reste fermé). speed : la vitesse du balancement.</summary>
+        private void ToyAnim(RectTransform rt, Graphic g, string id, ToyMove move, float amp = 1f, float speed = 1f)
+        {
+            if (rt == null) return;
+            Vector2 home = rt.anchoredPosition;
+            float baseAlpha = g != null ? g.color.a : 1f;
+            System.Action<float> pose = now =>
+            {
+                if (rt == null) return;
+                float t = ToyAge(id, now);
+                bool on = t >= 0f && t < 6f;
+                switch (move)
+                {
+                    case ToyMove.Squash:
+                    {
+                        float s = on && t < 1.4f ? Mathf.Exp(-6f * t) * Mathf.Cos(34f * t) : 0f;
+                        float r = on && t < 1.4f ? 3f * amp * Mathf.Exp(-5f * t) * Mathf.Sin(52f * t) : 0f;
+                        rt.localScale = new Vector3(1f + 0.10f * amp * s, 1f - 0.22f * amp * s, 1f);
+                        rt.localEulerAngles = new Vector3(0f, 0f, r);
+                        break;
+                    }
+                    case ToyMove.Swing:
+                    {
+                        float r = on ? 22f * amp * Mathf.Exp(-1.5f * t) * Mathf.Sin(11.9f * speed * t) : 0f;
+                        rt.localEulerAngles = new Vector3(0f, 0f, r);
+                        break;
+                    }
+                    case ToyMove.Shake:
+                    {
+                        float r = on && t < 1.5f ? 6f * amp * Mathf.Exp(-4f * t) * Mathf.Sin(46f * t) : 0f;
+                        rt.localEulerAngles = new Vector3(0f, 0f, r);
+                        break;
+                    }
+                    case ToyMove.Hop:
+                    {
+                        const float air = 0.34f;
+                        float up = on && t < air ? 30f * amp * Mathf.Sin(Mathf.PI * t / air) : 0f;
+                        float s = on && t >= air && t < 1.2f ? Mathf.Exp(-9f * (t - air)) * Mathf.Cos(30f * (t - air)) : 0f;
+                        rt.anchoredPosition = new Vector2(home.x, home.y + up);
+                        rt.localScale = new Vector3(1f + 0.06f * s, 1f - 0.12f * s, 1f);
+                        break;
+                    }
+                    case ToyMove.Flicker:
+                    case ToyMove.Glow:
+                    {
+                        if (g == null) break;
+                        bool lit = Mathf.Sin(t * 83f) + Mathf.Sin(t * 47f + 1f) > 0.2f;
+                        float a;
+                        if (move == ToyMove.Flicker) a = on && t < 0.8f ? (lit ? baseAlpha : baseAlpha * 0.28f) : baseAlpha;
+                        else a = on && t < 0.9f ? (lit ? 0.9f : 0.1f) * (1f - t / 0.9f) * amp : 0f;
+                        Color c = g.color; c.a = a; g.color = c;
+                        break;
+                    }
+                    case ToyMove.Blink:
+                    {
+                        const float shut = 0.07f, open = 0.16f;
+                        float k = !on ? 0f : t < shut ? t / shut : t < shut + amp ? 1f : Mathf.Max(0f, 1f - (t - shut - amp) / open);
+                        rt.localScale = new Vector3(1f, k, 1f);
+                        break;
+                    }
+                    case ToyMove.Peek:
+                    {
+                        if (g == null) break;
+                        float a = !on ? 0f : t < 0.2f ? t / 0.2f : t < 1.1f ? 1f : Mathf.Max(0f, 1f - (t - 1.1f) / 0.5f);
+                        Color c = g.color; c.a = a * amp; g.color = c;
+                        break;
+                    }
+                }
+            };
+            pose(Now);
+            _mapAnim.Add((now, st) => pose(now));
+        }
+
+        /// <summary>
+        /// Les jouets du hall du Carole Hotel, posés sur le décor (derrière les cartes) : le tableau qui se balance, la plante, les 21 clés
+        /// du tableau des clés, l'œil du casier 112 et celui du fond du couloir qui clignent, les trois appliques, les portes où l'on frappe
+        /// (et quelque chose regarde alors par la porte ouverte). La sonnette et l'enseigne sont posées par DrawHotelV2 (elles sont devant).
+        /// Les places sont celles de Docs/maquette-vfx/lieux.js (hotelHall).
+        /// </summary>
+        private void HallToys()
+        {
+            Color night = UiKit.Hex(0x1d1a23);
+            Image frame = ToyPiece(_phase, "jouet_portrait", 776, 192, 124, 180, 0.547f, 0.068f);
+            if (frame != null) { ToyHit(frame, "tableau", "cadre", 0.7f); ToyAnim(frame.rectTransform, null, "tableau", ToyMove.Swing, 0.3f, 0.6f); }
+            Image plant = ToyPiece(_phase, "jouet_plante", 826, 470, 160, 250, 0.5f, 0.96f);
+            if (plant != null) { ToyHit(plant, "plante", "feuilles", 0.6f); ToyAnim(plant.rectTransform, null, "plante", ToyMove.Shake); }
+
+            // le tableau des clés : 9 casiers sur 3 rangs à partir de (1290, 110), 56 x 74 chacun ; six chambres sont prises
+            int[] gone = { 103, 108, 112, 117, 121, 126 };
+            for (int n = 101; n <= 127; n++)
+            {
+                if (System.Array.IndexOf(gone, n) >= 0) continue;
+                int i = (n - 101) % 9, j = (n - 101) / 9;
+                float x = 1290f + i * 56f, y = 110f + j * 74f;
+                Image key = ToyPiece(_phase, i % 3 == 1 ? "jouet_cle_pale" : "jouet_cle", x + 14f, y + 21f, 28, 38, 0.5f, 4f / 38f);
+                if (key == null) break;
+                string id = "cle" + n;
+                ToyZone(_phase, id, x + 28f, y + 37f, 52, 70, "cles", 0.5f);
+                ToyAnim(key.rectTransform, null, id, ToyMove.Swing, 1f, 1f + (n % 5) * 0.06f);
+            }
+            // l'œil du casier 112, puis celui du fond du couloir : une paupière de la couleur du noir
+            Image lid = ToyLid(_phase, 1430, 228, 36, 26, night);
+            ToyZone(_phase, "oeil112", 1430, 221, 52, 70, "paupiere", 0.6f);
+            ToyAnim(lid.rectTransform, null, "oeil112", ToyMove.Blink, 0.3f);
+            Image far = ToyLid(_phase, 410, 390, 78, 52, night);
+            ToyZone(_phase, "oeil_couloir", 410, 392, 112, 142, "paupiere", 0.8f);
+            ToyAnim(far.rectTransform, null, "oeil_couloir", ToyMove.Blink, 1.3f);
+
+            // les deux premières portes : on frappe. Une demi-seconde après, deux yeux regardent par la porte restée ouverte, plus loin.
+            Image eyes = ToyPiece(_phase, "jouet_yeux", 484, 366, 40, 34);
+            if (eyes != null)
+            {
+                ToyAnim(eyes.rectTransform, eyes, "porte_noire", ToyMove.Peek);
+                ToyZone(_phase, "porte_gauche", 210, 425, 54, 370, "toc", 0.7f, "porte_noire");
+                ToyZone(_phase, "porte_droite", 610, 425, 54, 370, "toc", 0.7f, "porte_noire");
+                ToyZone(_phase, "porte_noire", 518, 417, 30, 206, "murmure", 0.35f);
+            }
+
+            // les trois appliques : la lumière monte d'un coup et grésille
+            float[,] lamps = { { 86f, 300f }, { 730f, 290f }, { 1856f, 300f } };
+            for (int k = 0; k < 3; k++)
+            {
+                Image halo = ToyPiece(_phase, "jouet_halo", lamps[k, 0] - 165f, lamps[k, 1] - 172f, 330, 330);
+                if (halo == null) break;
+                string id = "applique" + k;
+                ToyAnim(halo.rectTransform, halo, id, ToyMove.Glow);
+                ToyZone(_phase, id, lamps[k, 0], lamps[k, 1] + 6f, 64, 84, "neon", 0.3f);
+            }
+        }
+    }
+}

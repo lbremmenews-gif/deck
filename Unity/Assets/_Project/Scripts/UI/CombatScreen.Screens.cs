@@ -62,6 +62,24 @@ namespace Deck.UI
             ri.raycastTarget = true;
         }
 
+        /// <summary>
+        /// Un décor de lieu, posé exactement sur la scène (1920 x 1080, sans le débord du papier) : Art/Decors ou Resources/Decors/nom.png.
+        /// Rend faux, sans rien poser, si l'image manque : l'écran garde alors son papier.
+        /// </summary>
+        private bool SceneBack(Transform parent, string decor)
+        {
+            Texture2D t = DecorTex(decor);
+            if (t == null) t = GreyboxArt.Extra("Decors/" + decor);
+            if (t == null) return false;
+            RectTransform rt = UiKit.Rect("Décor " + decor, parent);
+            var ri = rt.gameObject.AddComponent<RawImage>();
+            ri.texture = t;
+            ri.color = Color.white;
+            ri.raycastTarget = true;
+            PlaceTL(rt, 0, 0, StageW, StageH);
+            return true;
+        }
+
         /// <summary>Une grande carte animée posée sur le papier : planche (colonnes x rangées), ombre légère, inclinaison.</summary>
         private RectTransform BigCard(Transform parent, Texture2D sheet, int cols, int rows, int frames, float fps, float cx, float cy, float w, float h, float tilt)
         {
