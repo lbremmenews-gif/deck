@@ -168,6 +168,9 @@ S['verre'] = mix((bell(N(22), 1.5, 0.8, (1, 2.32, 4.25, 6.63), 3.0), 0, 0.8), (b
 S['tictac'] = mix(*[(mix((knock(1900 if i % 2 == 0 else 1500, 0.03), 0, 0.8), (knock(420, 0.04), 0, 0.4)), 0.3 * i, 1.0 - 0.12 * i) for i in range(4)])
 S['tasse'] = mix((bell(N(34), 0.35, 0.7, (1, 2.9, 5.1), 9), 0, 0.8), (bell(N(38), 0.3, 0.6, (1, 2.7), 10), 0.07, 0.6), (knock(2600, 0.02), 0, 0.5), (knock(2300, 0.02), 0.07, 0.4))
 
+# la plume du Lecteur qu'on remue dans son encrier
+S['plume'] = mix((scratch(0.14, 48), 0, 0.8), (scratch(0.12, 60), 0.2, 0.6), (knock(900, 0.02), 0.36, 0.25))
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     for key, x in sorted(S.items()):

@@ -11,7 +11,7 @@ namespace Deck.UI
     /// presage, presages_effaces, etourdi, grand_arcane, mort_ange, heros_tombe, heros_releve, dime, murmure, enchainement, palier,
     /// coup_de_grace, carnage, record, rempart, chemin, etape, or, achat, butin, butin_choisi, amelioration, hotel_cloche, indice,
     /// vote, vote_ouvert, vote_resultat, marteau, tribunal, accuse, possession, victoire, defaite ;
-    /// jouets (CombatScreen.Toys.cs) : sonnette, cles, neon, cadre, feuilles, miaou, paupiere, toc, souffle, verre, tictac, tasse.
+    /// jouets (CombatScreen.Toys.cs) : sonnette, cles, neon, cadre, feuilles, miaou, paupiere, toc, souffle, verre, tictac, tasse, plume.
     /// </summary>
     public sealed class Sfx : MonoBehaviour
     {

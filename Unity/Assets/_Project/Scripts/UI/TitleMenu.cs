@@ -36,6 +36,10 @@ namespace Deck.UI
         private string _cls = "rat", _shownCls = "rat";
         private bool _picked;
         private float _nextBlink, _blinkUntil;
+        /// <summary>Les jouets de l'accueil (Loïc, 9 déc. : « des éléments cliquables purement décoratifs ») : les quatre cartes au pied de l'échelle
+        /// sautent quand on les clique, et l'œil cligne quand on le touche. Rien d'autre ne se passe.</summary>
+        private readonly List<(RectTransform rt, float x, float y)> _footCards = new List<(RectTransform, float, float)>();
+        private readonly float[] _footHopAt = { -10f, -10f, -10f, -10f };
         private float _cardIn = -10f;
         private RawImage _lavisA, _lavisB;
         private float _lavisAt = -10f;
@@ -125,7 +129,8 @@ namespace Deck.UI
             Place(_pupil.rectTransform, 1470, 214, 88, 88);
             float[] xs = { 1160f, 1266f, 1594f, 1700f };
             float[] tilt = { 1.5f, -1f, 2f, -1.5f };
-            for (int i = 0; i < 4; i++) HeroCard(_scene, Classes[i], xs[i], 902f - 72f, 92f, tilt[i]);
+            _footCards.Clear();
+            for (int i = 0; i < 4; i++) _footCards.Add((HeroCard(_scene, Classes[i], xs[i], 902f - 72f, 92f, tilt[i]), xs[i], 902f - 72f));
         }
 
         // ------------------------------------------------------------------ pages
@@ -558,6 +563,20 @@ namespace Deck.UI
                 Place(_pupil.rectTransform, c.x + off.x, c.y + off.y, 88, 88);
                 if (Time.time > _nextBlink) { _blinkUntil = Time.time + 0.12f; _nextBlink = Time.time + UnityEngine.Random.Range(6f, 9f); }
                 _pupil.rectTransform.localScale = new Vector3(1f, Time.time < _blinkUntil ? 0.12f : 1f, 1f);
+                // les jouets : un clic sur l'œil, il cligne ; un clic sur une carte au pied de l'échelle, elle saute
+                if (click && _current == Page.Title)
+                {
+                    if (Mathf.Abs(m.x - 1470f) < 180f && Mathf.Abs(m.y - 214f) < 105f) { _blinkUntil = Time.time + 0.3f; Sfx.Varied("paupiere", 0.7f, 0.05f); }
+                    else
+                        for (int i = 0; i < _footCards.Count && i < _footHopAt.Length; i++)
+                            if (Mathf.Abs(m.x - _footCards[i].x) < 50f && Mathf.Abs(m.y - _footCards[i].y) < 76f) { _footHopAt[i] = Time.time; Sfx.Varied("carte_pioche", 0.5f, 0.05f); }
+                }
+                for (int i = 0; i < _footCards.Count && i < _footHopAt.Length; i++)
+                {
+                    float ht = Time.time - _footHopAt[i];
+                    float up = ht >= 0f && ht < 0.34f ? 28f * Mathf.Sin(Mathf.PI * ht / 0.34f) : 0f;
+                    if (_footCards[i].rt != null) _footCards[i].rt.anchoredPosition = new Vector2(_footCards[i].x, -_footCards[i].y + up);
+                }
             }
             foreach (var f in _flips)
                 if (f.mat != null) f.mat.SetFloat("_Frame", Deck.Vfx.CardFlipbook.FrameAt(Time.time, -1f, f.idle));

@@ -50,6 +50,10 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('jouet_balancier', 40, 96, x => L.pendulum(x, 1903, 20, 16));
     mk('jouet_marteau', 200, 130, x => L.gavel(x, 1909, 0, 0));
     mk('jouet_tasse', 120, 100, x => L.cup(x, 1910, 0, 0));
+    // --- les événements : le livre du Lecteur
+    mk('D:livre_lecteur', 1920, 1080, x => { x.drawImage(img, 0, 0, 1920, 1080); L.livreLecteur(x, img, { toys: 1 }); });
+    mk('jouet_carte_dos', 128, 178, x => L.cardBack(x, 1956, 4, 4));
+    mk('jouet_plume', 150, 170, x => L.quill(x, 1957, 0, 0));
     return res;
   }, paper);
   const meta = (file, model, sprite) => { if (fs.existsSync(file + '.meta') || !fs.existsSync(model)) return; let m = fs.readFileSync(model, 'utf8'); const guid = crypto.randomBytes(16).toString('hex'); m = m.replace(/guid: [0-9a-f]{32}/, 'guid: ' + guid); if (sprite) m = m.replace(/second: .*_0/, 'second: ' + path.basename(file, '.png') + '_0'); fs.writeFileSync(file + '.meta', m); };

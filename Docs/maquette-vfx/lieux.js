@@ -321,6 +321,44 @@
     K.blob(c, r, x + 60, y + 27, 38, 8, '#3a2b2c', 3); K.line(c, r, [[x + 30, y + 52], [x + 90, y + 52]], 4, RED, 0.5);
   }
 
+  // ---------- LE LIVRE DU LECTEUR : le décor d'un événement (CombatScreen.Screens.cs, DrawEventV2). ----------
+  // Un grand livre ouvert sur le papier : la carte de l'événement est posée sur la page de gauche (x 340 à 840), le texte et les réponses
+  // s'écrivent sur la page de droite (x 915 à 1705). Dans la marge de gauche, sous les barres de vie : le paquet des événements, l'encrier et sa plume.
+  const LIVRE = { deck: [90, 470], quill: [96, 742] };
+  function livreLecteur(c, paper, o) {
+    o = o || {}; const r = K.rnd(1951), X0 = 284, X1 = 1786, Y0 = 150, Y1 = 1008, M = 884; // le haut à 150 : le ruban « vocal » (y 70 à 146) reste au-dessus du livre
+    c.save(); c.globalAlpha = 0.3; K.shape(c, r, [[X0 + 12, Y0 + 16], [X1 + 14, Y0 + 16], [X1 + 14, Y1 + 12], [X0 + 12, Y1 + 12]], INK, 0); c.restore();
+    box(c, r, X0, Y0, X1, Y1, '#5a2b27', 6);
+    [[X0, Y0, 1, 1], [X1, Y0, -1, 1], [X0, Y1, 1, -1], [X1, Y1, -1, -1]].forEach(q => K.shape(c, r, [[q[0], q[1]], [q[0] + q[2] * 46, q[1]], [q[0], q[1] + q[3] * 46]], BRASS, 3));
+    const page = (seed, pts) => { c.save(); K.wobblyPath(c, pts, K.rnd(seed), 3, true); c.clip(); c.drawImage(paper, 0, 0, 1920, 1080); c.fillStyle = 'rgba(255,250,236,0.5)'; c.fillRect(0, 0, 1920, 1080); c.restore(); K.shape(c, K.rnd(seed), pts, null, 4); };
+    page(1952, [[X0 + 14, Y0 + 12], [M, Y0 + 8], [M, Y1 - 8], [X0 + 14, Y1 - 12]]);
+    page(1953, [[M, Y0 + 8], [X1 - 14, Y0 + 12], [X1 - 14, Y1 - 12], [M, Y1 - 8]]);
+    // l'épaisseur des pages, le creux de la reliure
+    c.save(); c.globalAlpha = 0.35; [6, 12].forEach(d => { K.line(c, r, [[X0 + 14 + d, Y0 + 16], [X0 + 14 + d, Y1 - 16]], 1.4, INK, 0.6); K.line(c, r, [[X1 - 14 - d, Y0 + 16], [X1 - 14 - d, Y1 - 16]], 1.4, INK, 0.6); }); c.restore();
+    c.save(); const g = c.createLinearGradient(M - 46, 0, M + 46, 0); g.addColorStop(0, 'rgba(29,26,35,0)'); g.addColorStop(0.5, 'rgba(29,26,35,0.26)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(M - 46, Y0 + 10, 92, Y1 - Y0 - 20); c.restore();
+    // dans la marge : le paquet des événements (la carte du dessus est une pièce à part), l'encrier (la plume aussi)
+    const dx = LIVRE.deck[0], dy = LIVRE.deck[1];
+    [[10, 12], [5, 6]].forEach((q, i) => cardBack(c, 1954 + i, dx + q[0], dy + q[1]));
+    const qx = LIVRE.quill[0], qy = LIVRE.quill[1];
+    c.save(); c.globalAlpha = 0.3; K.blob(c, r, qx + 60, qy + 232, 46, 10, INK, 0); c.restore();
+    K.shape(c, r, [[qx + 22, qy + 228], [qx + 18, qy + 190], [qx + 36, qy + 172], [qx + 36, qy + 158], [qx + 72, qy + 158], [qx + 72, qy + 172], [qx + 90, qy + 190], [qx + 86, qy + 228]], NIGHT2, 4);
+    box(c, r, qx + 30, qy + 150, qx + 78, qy + 162, BRASS, 3); K.shape(c, r, [[qx + 34, qy + 196], [qx + 74, qy + 196], [qx + 74, qy + 216], [qx + 34, qy + 216]], CREAM, 2);
+    if (!o.toys) { cardBack(c, 1956, dx, dy); quill(c, 1957, qx, qy); }
+  }
+  // Un dos de carte du paquet des événements (120 x 170) et la plume (150 x 170, sa pointe en bas à gauche, à (54, 160)).
+  function cardBack(c, seed, x, y) {
+    const r = K.rnd(seed);
+    box(c, r, x, y, x + 120, y + 170, NIGHT, 4); box(c, r, x + 9, y + 9, x + 111, y + 161, null, 2);
+    c.save(); c.globalAlpha = 0.9; K.line(c, r, [[x + 12, y + 12], [x + 108, y + 12], [x + 108, y + 158], [x + 12, y + 158], [x + 12, y + 12]], 1.6, BRASS, 0.4); c.restore();
+    K.almond(c, r, x + 60, y + 85, 26, 15, RED, 0, 1);
+  }
+  function quill(c, seed, x, y) {
+    const r = K.rnd(seed);
+    K.shape(c, r, [[x + 54, y + 160], [x + 70, y + 96], [x + 104, y + 34], [x + 140, y + 6], [x + 132, y + 52], [x + 104, y + 104], [x + 66, y + 150]], CREAM, 3.5);
+    K.line(c, r, [[x + 54, y + 160], [x + 92, y + 82], [x + 138, y + 8]], 2.2, INK, 0.4);
+    [[84, 78, 100, 84], [96, 58, 114, 66], [108, 40, 124, 48]].forEach(q => K.line(c, r, [[x + q[0], y + q[1]], [x + q[2], y + q[3]]], 1.4, INK, 0.3));
+  }
+
   // ---------- LE CARTON DU MENU : « Ne pas déranger », pendu à une poignée (760 x 960, le panneau du menu Échap, CombatScreen.cs ShowMenuPopup). ----------
   // Coins du haut coupés, un trou (380, 50) fendu jusqu'au bord : le carton tourne autour de lui quand on le touche.
   function menuCarton(c, paper) {
@@ -461,5 +499,5 @@
     vignette(c, 0.5, 960, 540, 640, 1300);
   }
 
-  window.lieux = { salleTribunal, SALLE, pendulum, gavel, cup, menuCarton, tableCarte, TABLE, flame, pin, salem, bazar, BAZAR, ticket, sheet, cartouche, flask, priceTag, crystal, NIGHT, NIGHT2, WOOD, BRASS, SAGE, DUST, GREY, TITLE, TEXTE, txt, wrap, box, putCard, putFace, vignette, glow, carpet, wallpaper, sconce, key, keyRack, door, corridor, portrait, plant, bell, luggage, hotelSign, plaque, hanger, hotelHall, hotelDesk, HALL };
+  window.lieux = { livreLecteur, LIVRE, cardBack, quill, salleTribunal, SALLE, pendulum, gavel, cup, menuCarton, tableCarte, TABLE, flame, pin, salem, bazar, BAZAR, ticket, sheet, cartouche, flask, priceTag, crystal, NIGHT, NIGHT2, WOOD, BRASS, SAGE, DUST, GREY, TITLE, TEXTE, txt, wrap, box, putCard, putFace, vignette, glow, carpet, wallpaper, sconce, key, keyRack, door, corridor, portrait, plant, bell, luggage, hotelSign, plaque, hanger, hotelHall, hotelDesk, HALL };
 })();

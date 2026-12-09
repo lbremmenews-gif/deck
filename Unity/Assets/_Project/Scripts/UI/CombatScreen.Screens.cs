@@ -254,6 +254,9 @@ namespace Deck.UI
             if (e.stage == 3) { DrawInsigniaV2(v, f, e); return; }
             Texture2D sheet = _art != null ? _art.EventSheet(e.id) : null;
             bool cardsVote = e.stage == 0 && (e.mode == 2 || e.mode == 5);
+            // Le livre du Lecteur (9 déc., identité des écrans hors combat) : la carte est posée sur la page de gauche d'un grand livre ouvert,
+            // le texte et les réponses s'écrivent sur la page de droite. Sans l'image (Resources/Decors/livre_lecteur), le papier nu reste.
+            if (!cardsVote && SceneBack(_phase, "livre_lecteur")) BookToys();
             if (!cardsVote) BigCard(_phase, sheet, 6, 6, 36, 5.73f, 590, 560, 500, 781, 1f);
             if (e.vocal) { if (cardsVote) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 262f, 760f); else VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds); }
 

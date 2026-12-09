@@ -278,6 +278,18 @@ namespace Deck.UI
         }
 
         /// <summary>
+        /// Les jouets d'un événement, dans la marge à gauche du livre (décor Resources/Decors/livre_lecteur, lieux.js, livreLecteur) :
+        /// la carte du dessus du paquet saute, la plume remue dans l'encrier.
+        /// </summary>
+        private void BookToys()
+        {
+            Image top = ToyPiece(_phase, "jouet_carte_dos", 86, 466, 128, 178);
+            if (top != null) { ToyHit(top, "paquet", "carte_pioche", 0.6f); ToyAnim(top.rectTransform, null, "paquet", ToyMove.Hop, 0.8f); }
+            Image quill = ToyPiece(_phase, "jouet_plume", 96, 742, 150, 170, 54f / 150f, 160f / 170f);
+            if (quill != null) { ToyHit(quill, "plume", "plume", 0.6f); ToyAnim(quill.rectTransform, null, "plume", ToyMove.Swing, 0.5f, 1.6f); }
+        }
+
+        /// <summary>
         /// Les jouets du tribunal (décor Resources/Decors/salle_tribunal, Docs/maquette-vfx/lieux.js, salleTribunal) : le balancier de la pendule,
         /// le marteau qui frappe son billot, la tasse sur sa soucoupe, l'applique. Posés sur le décor, à des places que rien d'autre n'occupe.
         /// </summary>
