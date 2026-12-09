@@ -503,7 +503,7 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ hors combat
 
-        private static string FlowSignature(PlayerView v)
+        private static string FlowSignature(PlayerView v, bool pins = true)
         {
             F.FlowView f = v.flow;
             var phase = (F.FlowPhase)f.phase;
@@ -511,7 +511,7 @@ namespace Deck.UI
             var sb = new System.Text.StringBuilder();
             sb.Append(v.playerId).Append('|').Append(f.phase).Append('|').Append(v.over).Append('|').Append(f.gold).Append('|');
             foreach (F.SeatV s in f.seats) sb.Append(s.ready ? '1' : '0');
-            foreach (F.SeatV s in f.seats) sb.Append('p').Append(s.pin); // une épingle plantée se voit aussi sur les cartes de l'écran
+            if (pins) foreach (F.SeatV s in f.seats) sb.Append('p').Append(s.pin); // une épingle plantée se voit aussi sur les cartes de l'écran
             switch (phase)
             {
                 case F.FlowPhase.Map:

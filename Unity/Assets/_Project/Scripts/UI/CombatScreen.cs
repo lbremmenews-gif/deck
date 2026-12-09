@@ -61,7 +61,8 @@ namespace Deck.UI
         private string _status = "";
         private bool _statusError;
         private string _seatSignature = "";
-        private string _phaseSignature = "";
+        private string _phaseSignature = "", _phaseCore = "";
+        public int DebugBoardKeptScene;
         public bool FusainDecor;
 
         // ------------------------------------------------------------------ construction
@@ -1002,8 +1003,56 @@ namespace Deck.UI
         private static readonly Vector2 DiscardPos = new Vector2(1852f, 1008f);
         private static readonly Vector2 PlayCenter = new Vector2(960f, 470f);
 
+        /// <summary>
+        /// La main envoyée par l'hôte numérote ses cartes par leur place (0, 1, 2…) : quand une carte part, celles de droite changent de numéro.
+        /// Avant, la carte qui volait vers le centre prenait le numéro libéré et devenait sa voisine en plein vol (retour bêta du 9 décembre :
+        /// « Le Mat a pu être joué avec un seul d'énergie » ; c'était une autre carte, payée, que l'écran montrait sous la forme du Mat).
+        /// Ici, on rapproche les cartes de l'écran de la nouvelle main par leur identité, dans l'ordre : la carte jouée part, les autres
+        /// glissent, les piochées arrivent. La carte en vol n'est reprise que si elle est encore dans la main (refus de l'hôte).
+        /// </summary>
+        private void RematchHand(PlayerView v)
+        {
+            if (_cards.Count == 0) return;
+            var old = _cards.OrderBy(kv => kv.Key).Select(kv => kv.Value).ToList();
+            var map = new Dictionary<int, CardW>();
+            var used = new HashSet<CardW>();
+            int at = 0;
+            for (int j = 0; j < v.hand.Count; j++)
+            {
+                for (int q = at; q < old.Count; q++)
+                {
+                    CardW w = old[q];
+                    if (w.state == 2 || used.Contains(w) || w.data.cardId != v.hand[j].cardId) continue;
+                    map[v.hand[j].instanceId] = w; used.Add(w); at = q + 1; break;
+                }
+            }
+            // une carte en vol encore dans la main (l'hôte ne l'a pas encore lue, ou la refuse) garde sa place
+            for (int j = 0; j < v.hand.Count; j++)
+            {
+                int key = v.hand[j].instanceId;
+                if (map.ContainsKey(key)) continue;
+                CardW w = old.FirstOrDefault(x => x.state == 2 && !used.Contains(x) && x.data.cardId == v.hand[j].cardId);
+                if (w != null) { map[key] = w; used.Add(w); }
+            }
+            var pending = new HashSet<int>();
+            _cards.Clear();
+            foreach (var kv in map)
+            {
+                if (kv.Value.data.instanceId != kv.Key) { kv.Value.data.instanceId = kv.Key; DebugHandRematches++; }
+                _cards[kv.Key] = kv.Value;
+                if (kv.Value.state == 2) pending.Add(kv.Key);
+            }
+            int gone = -100000;
+            foreach (CardW w in old)
+                if (!used.Contains(w)) { w.data.instanceId = gone; _cards[gone--] = w; if (w.state == 2) pending.Add(w.data.instanceId); }
+            _pendingPlay.Clear();
+            foreach (int k in pending) _pendingPlay.Add(k);
+        }
+        public int DebugHandRematches, DebugPlaysHeld, DebugFoeCards;
+
         private void SyncHand(PlayerView v, bool animate)
         {
+            RematchHand(v);
             var ids = new HashSet<int>(v.hand.Select(c => c.instanceId));
             // Cartes parties : jouées (vers le centre puis la défausse) ou défaussées en fin de tour.
             int k = 0;
@@ -1606,6 +1655,9 @@ namespace Deck.UI
         private void PlayCard(CardW c, int target, int pick = -1)
         {
             if (_v == null) return;
+            // Une carte part encore vers l'hôte (en ligne, un aller-retour) : la suivante attend sa réponse. Elle est désignée par sa place
+            // dans la main, et cette place change quand la première part : jouée trop vite, l'hôte aurait lu une autre carte.
+            if (_pendingPlay.Count > 0 && !_pendingPlay.Contains(c.data.instanceId)) { DebugPlaysHeld++; return; }
             if (pick < 0 && !IAmBoss)
             {
                 Deck.Rules.Flow.CardV fc = FlowCard(c.data.instanceId);
@@ -1796,6 +1848,16 @@ namespace Deck.UI
                     {
                         // Rythme : 0,45 s entre deux cartes d'un même héros (les actions se chevauchent), un peu plus quand la main change.
                         int src = l.sourceId;
+                        // Une carte jouée par un ennemi (le révélé, Melchisédech au combat final) qui frappe : pas d'élan de héros ici. Ses coups
+                        // prennent l'élan des anges juste après (Damaged « coup_ange »), un par carte, chacun après l'impact du précédent.
+                        // Avant, la carte lançait un premier élan sans coup, puis un second avec, et les impacts de ses trois intentions
+                        // tombaient presque ensemble (retour bêta du 9 décembre).
+                        if (src >= 0 && _unitsById.TryGetValue(src, out UnitW foeCard) && foeCard.monster && ActKindAt(lines, li) == 0)
+                        {
+                            seq = null; lastMonster = -1; lastHero = -1;
+                            DebugFoeCards++;
+                            break;
+                        }
                         // Ma carte part tout de suite, même si les cartes des autres ou les coups des anges sont encore en train d'être montrés.
                         bool mine = _v != null && src >= 0 && src == _v.myUnitId;
                         float start = mine ? Mathf.Max(now, _myCardNext) : Mathf.Max(now, cursor);
@@ -1917,6 +1979,9 @@ namespace Deck.UI
                     uw.pendingHits = Mathf.Max(0, uw.pendingHits - 1);
                     uw.liftUntil = Now + 1.3f; // la cible sort du voile pour encaisser
                     if (uw.pendingHits == 0 && uw.deferredTarget >= 0f) { uw.target = uw.deferredTarget; uw.deferredTarget = -1f; }
+                    // plusieurs coups à suivre (le révélé, Melchisédech : 3 intentions dans le même tour) : la barre descend à chaque coup,
+                    // pas toute d'un coup au dernier (retour bêta du 9 décembre : « tous les dégâts tombent en même temps »)
+                    else if (uw.deferredTarget >= 0f && amount > 0) uw.target = Mathf.Max(uw.deferredTarget, uw.target - amount / (float)uw.maxHp);
                     uw.recoilStart = Now;
                     uw.shakeStart = Now;
                 }
@@ -2022,8 +2087,7 @@ namespace Deck.UI
         public void Tick()
         {
             if (_stage == null) return;
-            FitStage();
-            if (_colOnly) { if (Application.isPlaying) EscapeKey(); TickCollection(Now); TickTips(Now); return; }
+            if (_colOnly) { FitStage(); if (Application.isPlaying) EscapeKey(); TickCollection(Now); TickTips(Now); return; }
             TickCollection(Now);
             // Un coup du combat programmé pour plus tard (Juice.After) qui tombe quand l'écran montre la carte, un vote, ou la scène du pas :
             // ni secousse ni éclair (ils blanchissaient tout l'écran une fraction de seconde).
@@ -2031,8 +2095,9 @@ namespace Deck.UI
                 // Seule la scène du combat reçoit les coups : ni la feuille de Victoire, ni le Tri, ni la fin de partie (un « GROS COUP » en
                 // retard tombait sur l'écran du Tri, capture du 9 décembre). Le dernier coup, qui se joue après la fin du combat, en reçoit.
                 bool shown = _v != null && ((_v.phase == "Combat" && !_v.over) || Now < _finaleUntil);
-                Juice.OffScreen = !shown || _stepLayer != null || Now < _finaleCalmUntil; // feuille posée après le dernier coup : plus de secousse ni d'éclair dessus
+                Juice.OffScreen = !shown || _stepLayer != null || Now < _finaleCalmUntil || DebugBoardOpen; // le tableau d'enquête couvre l'écran : rien ne tremble dessous ; // feuille posée après le dernier coup : plus de secousse ni d'éclair dessus
             }
+            FitStage(); // après le réglage de Juice.OffScreen : la secousse d'un combat fini ne passe plus une image de trop
             if (!Application.isPlaying) Juice.Tick();
             float now = Now;
             float dt = Application.isPlaying ? Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 1f;
@@ -2368,7 +2433,7 @@ namespace Deck.UI
 
         private void ClosePopup()
         {
-            _popupOpen = false;
+            _popupOpen = false; _boardOpen = false;
             if (_popup != null) UiKit.Clear(_popup);
         }
 
@@ -2584,6 +2649,12 @@ namespace Deck.UI
             RefreshBoardPins(v);
             string sig = v != null && v.hasFlow && v.flow != null ? FlowSignature(v) : PhaseSignature(v);
             if (sig == _phaseSignature) return;
+            // Tableau d'enquête ouvert et seule une épingle a changé : l'écran derrière ne se redessine pas. Avant, chaque clic sur le tableau
+            // refaisait tout l'écran caché dessous, ses arrivées et ses coups compris (retour bêta du 9 décembre : « comme si un combat se
+            // lançait en arrière-plan, ça fait trembler l'écran »). Il se met à jour à la prochaine vue, une fois le tableau fermé.
+            string core = v != null && v.hasFlow && v.flow != null ? FlowSignature(v, false) : sig;
+            if (DebugBoardOpen && _phaseSignature != "" && core == _phaseCore) { DebugBoardKeptScene++; return; }
+            _phaseCore = core;
             _phaseSignature = sig;
             UiKit.Clear(_phase);
             _hoverables.Clear();

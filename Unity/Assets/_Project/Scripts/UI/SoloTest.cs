@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Deck.Authority;
 using UnityEngine;
 
@@ -226,7 +227,39 @@ namespace Deck.UI
         /// <summary>Guette les mots à chaque image, à côté de la boucle (qui attend parfois près d'une seconde, plus que la vie d'un mot).</summary>
         private IEnumerator WatchWords()
         {
-            while (true) { yield return WordShots(); yield return null; }
+            while (true) { yield return WordShots(); yield return FoeShots(); yield return null; }
+        }
+
+        private int _fell;
+        private readonly HashSet<string> _foeRows = new HashSet<string>();
+
+        /// <summary>
+        /// Retours bêta du 9 décembre : un ange tué avant les autres tombe en cendre (deux images : à l'instant, puis une fois tombé) ;
+        /// la première fois qu'une rangée de 3 ou 4 anges paraît (Guetteurs, Reflets…), une image pour voir que leurs phrases ne se touchent pas.
+        /// </summary>
+        private IEnumerator FoeShots()
+        {
+            CombatScreen cs = _c.Ui.Combat;
+            if (cs == null) yield break;
+            if (cs.DebugFellMidFight != _fell)
+            {
+                _fell = cs.DebugFellMidFight;
+                if (_fell <= 2)
+                {
+                    Debug.Log("[SOLO] ange tombé en plein combat (" + _fell + ")");
+                    yield return Shot("solo_" + ClassFromArgs() + "_cendre_" + _fell + ".png");
+                    yield return new WaitForSecondsRealtime(1.4f);
+                    yield return Shot("solo_" + ClassFromArgs() + "_cendre_" + _fell + "_b.png");
+                }
+            }
+            PlayerView v = _c.Authority.ViewFor(_c.Seat);
+            if (v == null || v.phase != "Combat" || v.over || v.monsters == null || v.monsters.Count < 3) yield break;
+            string row = string.Join("+", v.monsters.Select(m => m.name).OrderBy(n => n));
+            if (_foeRows.Count >= 6 || !_foeRows.Add(row)) yield break;
+            Debug.Log("[SOLO] rangée d'anges : " + row);
+            yield return new WaitForSecondsRealtime(1.5f);
+            cs.DebugDismissNotice();
+            yield return Shot("solo_" + ClassFromArgs() + "_anges_" + _foeRows.Count + ".png");
         }
 
         private IEnumerator WordShots()

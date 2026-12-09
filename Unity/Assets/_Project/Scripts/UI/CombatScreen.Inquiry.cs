@@ -35,7 +35,8 @@ namespace Deck.UI
         private int _pvNumber = -1;
 
         /// <summary>Pour le test : le tableau d'enquête est ouvert ; le dernier geste d'épingle envoyé.</summary>
-        public bool DebugBoardOpen => DebugClueScreen == "tableau" && _popupOpen;
+        public bool DebugBoardOpen => _boardOpen && _popupOpen && DebugClueScreen == "tableau";
+        private bool _boardOpen; // vrai seulement entre OpenBoard et la fermeture de la fenêtre (ClosePopup)
         public int DebugLastPin = -2;
         public bool DebugPvShown;
         public void DebugOpenBoard() => OpenBoard();
@@ -308,6 +309,7 @@ namespace Deck.UI
             ClosePopup();
             _popupOpen = true;
             DebugClueScreen = "tableau";
+            _boardOpen = true;
             DebugPopupTitle = "Le tableau d'enquête";
             RawImage veil = PaperVeil(_popup, 0.97f);
             TextMeshProUGUI t = Txt(_popup, "Le tableau d'enquête", 64, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
