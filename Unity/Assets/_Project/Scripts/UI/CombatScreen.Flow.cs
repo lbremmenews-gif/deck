@@ -189,7 +189,7 @@ namespace Deck.UI
                 "<b>Ta part de la Dîme : " + s.dime + "</b>",
                 "",
                 "<b>Ton objectif secret</b>",
-                "<b>" + s.objectiveName + "</b> — " + s.objectiveText,
+                string.IsNullOrEmpty(s.objectiveName) ? "<i>Tu en reçois un au début de chaque combat.</i>" : "<b>" + s.objectiveName + "</b> : " + s.objectiveText,
             };
             if (s.seals.Count > 0) { left.Add(""); left.Add("<b>Tes Sceaux</b>"); left.AddRange(s.seals.Select(x => "• " + x)); }
             if (s.pending.Count > 0) { left.Add(""); left.Add("<b>Achats en attente</b>"); left.AddRange(s.pending.Select(x => "• " + x)); }
@@ -203,8 +203,8 @@ namespace Deck.UI
 
             if (f.grid != null && f.grid.on)
             {
-                // Sur la grande carte, la boutique de l'ombre n'existe plus : le possédé a trois coups, écrits au bas de l'écran de la carte.
-                TextMeshProUGUI gt = Txt(panel, "<b>TES COUPS</b>\n\nSur la grande carte, tu n'achètes plus rien ici. Tes trois coups (brouiller la Lanterne, tendre une embuscade, déplacer la Porte) sont au bas de l'écran de la carte, et se paient en Dîme.\n\nTu gagnes 1 de Dîme à chaque élection d'un Chef.", 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+                // Sur la grande carte, la boutique de l'ombre n'existe plus : le possédé a trois sabotages, écrits au bas de l'écran de la carte.
+                TextMeshProUGUI gt = Txt(panel, "<b>TES SABOTAGES</b>\n\nSur la grande carte, tu n'achètes plus rien ici. Tes trois sabotages (gâter un événement, lâcher un ange majeur, fausser la Porte) sont au bas de l'écran de la carte. Chacun sert une seule fois, sur une case voisine, pendant le vote de direction.\n\nTa Dîme monte de 1 à chaque élection d'un Chef. Tu ne la dépenses pas : plus tu en gardes, plus Melchisédech sera fort au dernier combat.", 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
                 Local(gt.rectTransform, 330, 20, 620, 640);
                 gt.textWrappingMode = TextWrappingModes.Normal;
                 return;

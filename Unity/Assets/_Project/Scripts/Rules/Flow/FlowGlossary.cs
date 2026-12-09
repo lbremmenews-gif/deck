@@ -78,7 +78,7 @@ namespace Deck.Rules.Flow
             Add(l, "lumiere", "Lumière", "La forme de départ du Hibou : ses cartes protègent et soignent. Quand il y revient, chaque héros gagne " + b.DawnArmorPerCard + " Armure par carte qu'il a jouée en Ombre.", "Lumière", -1, "hibou");
             // ----- Le possédé -----
             Add(l, "voix", "Voix", "Un coup en douce du possédé pendant un combat. Personne ne voit d'où elle vient.", "Voix");
-            Add(l, "dime", "Dîme", "Ce que le possédé amasse tant qu'il n'est pas démasqué. Il la dépense pour renforcer le Paradis.", "Dîme");
+            Add(l, "dime", "Dîme", "Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisédech est fort au dernier combat.", "Dîme");
             return l;
         }
 
