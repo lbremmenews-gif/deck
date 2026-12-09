@@ -426,6 +426,8 @@ namespace Deck.Rules.Arcana
             {
                 Fx fx = c.Def.Effects[i];
                 int v = k != null ? k.Value(c, fx) : fx.Amount;
+                // L'Épée du Crapaud : le chiffre écrit compte déjà la Forge de ce combat (« 8 dégâts » devient « 12 » après Forge 4)
+                if (k != null && h != null && fx.Scale == Scale.Forge) v += h.Forge * Math.Max(1, fx.Per) / Math.Max(1, fx.Div);
                 s = s.Replace("{" + i + "}", v.ToString());
             }
             if (c.Def.Kind == CardKind.Pouvoir)

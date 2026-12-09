@@ -42,7 +42,7 @@ namespace Deck.UI
         private GreyboxArt _art;
         private Camera _cam;
         private RectTransform _root, _stage;
-        private RectTransform _back, _units, _hud, _hand, _fx, _aim, _phase, _banner, _seatBar, _popup;
+        private RectTransform _back, _units, _pets, _hud, _hand, _fx, _aim, _phase, _banner, _seatBar, _popup;
         private RectTransform _focusLayer;
         private Image _focusVeil;
         private Image _decor;
@@ -91,6 +91,8 @@ namespace Deck.UI
             _chapterLayer = Layer("Décor du chapitre");
             _back = Layer("Encre derrière les cartes");
             _units = Layer("Héros et anges");
+            // les familiers (et leurs étiquettes « Morsure 3 ») devant les héros, mais sous la main : une carte survolée les couvre
+            _pets = Layer("Familiers");
             _hud = Layer("Table");
             _hand = Layer("Main");
             RectTransform veilLayer = Layer("Voile du coup");

@@ -856,6 +856,7 @@ namespace Deck.UI
             run.Party[crap].Hp = Mathf.Max(1, max * 2 / 3);
             // douze « L'Épée » dans son deck, pour qu'il en ait une en main dès le premier tour : son image doit grossir aussi
             if (run.Catalog.Cards.ContainsKey("epee")) for (int k = 0; k < 12; k++) run.Party[crap].Deck.Add(new Deck.Rules.Arcana.CardInst { Def = run.Catalog.Cards["epee"] });
+            if (run.Catalog.Cards.ContainsKey("fourneau")) for (int k = 0; k < 6; k++) run.Party[crap].Deck.Add(new Deck.Rules.Arcana.CardInst { Def = run.Catalog.Cards["fourneau"] }); // de quoi forger pour de vrai
             bool ok = _c.AdvanceUntil(crap, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn, 4000);
             if (!ok) { Check(false, "lot F : un combat arrive"); yield break; }
             yield return Move(new Vector2(1400f, 160f)); // la souris loin de la main : aucune carte ne grossit sur les captures
@@ -888,6 +889,37 @@ namespace Deck.UI
             _c.SelectSeat(other); _c.SelectSeat(crap);
             Settle(); yield return new WaitForSecondsRealtime(0.4f);
             Check(Screen.DebugForgeTier == 0, "sans forçage, l'épée revient à la vraie Forge du combat (taille " + Screen.DebugForgeTier + ")");
+            // Une VRAIE Forge (sans forçage) : le Crapaud joue « Ventre-Fourneau » (Forge 4) ; le mot « +4 FORGE » sort sur sa carte,
+            // puis la pastille « FORGE 4 » reste sous lui, et la carte « L'Épée » de la main prend son image de taille 1.
+            {
+                var cbF = View(crap).flow?.combat;
+                var forgeCard = cbF?.hand.FirstOrDefault(c => c.playable && c.id != null && (c.id.StartsWith("fourneau") || c.id.StartsWith("coup_d_enclume")));
+                var foeF = cbF?.foes.FirstOrDefault(f => f.alive);
+                if (forgeCard != null && foeF != null)
+                {
+                    int forge0 = cbF.heroes.First(h => h.player == crap).forge;
+                    int words0 = Screen.DebugStateWords; Screen.DebugStateWordLog = "";
+                    _c.Submit(PlayerIntent.Flow(crap, Deck.Rules.Flow.IntentKind.PlayCard, forgeCard.index, forgeCard.aim == 1 ? foeF.id : -1, -1));
+                    yield return new WaitForSecondsRealtime(0.7f);
+                    int forge1 = View(crap).flow.combat.heroes.First(h => h.player == crap).forge;
+                    Check(forge1 > forge0, "vraie Forge : « " + forgeCard.name + " » fait monter la Forge du Crapaud (" + forge0 + " → " + forge1 + ")");
+                    Check(Screen.DebugStateWords > words0 && Screen.DebugStateWordLog.Contains("+" + (forge1 - forge0) + " FORGE"), "vraie Forge : le mot « +" + (forge1 - forge0) + " FORGE » sort sur la carte (mots : « " + Screen.DebugStateWordLog + " »)");
+                    yield return new WaitForSecondsRealtime(0.9f); // les mots sortent après le coup : « +4 FORGE », puis « L'ÉPÉE GRANDIT » une ligne plus haut
+                    yield return Shot("../lisibilite/unity_forge_vraie.png");
+                    yield return new WaitForSecondsRealtime(2.6f); Settle();
+                    Check(Screen.DebugStateLine.Contains("FORGE " + forge1), "vraie Forge : la pastille dit « FORGE " + forge1 + " » (états : « " + Screen.DebugStateLine + " »)");
+                    if (View(crap).flow.combat.hand.Any(c => c.id != null && c.id.StartsWith("epee") && !c.id.Contains("nenuphar")))
+                        Check(Screen.DebugSwordArt == "epee_forge" + Deck.UI.CombatScreen.ForgeTier(forge1), "vraie Forge : « L'Épée » en main a l'image de sa taille (« " + Screen.DebugSwordArt + " »)");
+                    var swordV = View(crap).flow.combat.hand.FirstOrDefault(c => c.id == "epee");
+                    if (swordV != null) { var mm = System.Text.RegularExpressions.Regex.Match(swordV.text ?? "", @"(\d+) dégâts"); Check(mm.Success && int.Parse(mm.Groups[1].Value) >= 8 + forge1, "vraie Forge : le texte de « L'Épée » compte la Forge (« " + swordV.text + " »)"); }
+                    yield return Shot("../lisibilite/unity_forge_vraie_apres.png");
+                    // la carte « L'Épée » survolée : son chiffre de dégâts compte la Forge de ce combat
+                    yield return Move(new Vector2(530f, 1000f)); yield return new WaitForSecondsRealtime(0.8f);
+                    yield return Shot("../lisibilite/unity_forge_vraie_epee.png");
+                    yield return Move(new Vector2(1400f, 160f)); yield return new WaitForSecondsRealtime(0.3f);
+                }
+                else Debug.Log("[CLIC] lot F : pas de carte de Forge jouable en main, la vraie Forge n'est pas capturée");
+            }
             // la fin du combat (écran de Victoire), puis le combat suivant : rien ne casse, l'épée suit la Forge du nouveau combat
             int fights0 = View(crap).hasFlow ? View(crap).flow.reports.Count : 0;
             bool won = _c.AdvanceUntil(crap, v => v.over || (v.phase == "Reward" && v.rewardPending), 4000) && View(crap).phase == "Reward";
@@ -1082,6 +1114,16 @@ namespace Deck.UI
                 Check(seenFar == 0, "un joueur qui n'est pas le possédé ne voit de loin ni Gardien ni Christ (" + seenFar + " vus de loin au départ)");
                 if (far.SeeHotels) Check(hotelsFar >= 1, "les Carole Hotels se voient de loin par toute la table (" + hotelsFar + " au départ)");
                 if (!View(me).flow.possessed) Check(!Screen.DebugGridDarkNote, "pas de mot « cases sombres » pour un joueur qui n'est pas le possédé");
+                if (gentil != me)
+                {
+                    // la même carte, vue d'un joueur qui n'est pas le possédé : le centre, ses quatre voisines et les Hôtels, rien d'autre
+                    _c.SelectSeat(gentil); Settle(); yield return new WaitForSecondsRealtime(0.8f);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                    Check(!Screen.DebugGridDarkNote, "pas de mot « cases sombres » pour un joueur qui n'est pas le possédé");
+                    yield return Shot("../grande-carte/unity_election_loyal.png");
+                    _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(0.8f);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                }
             }
             yield return Shot("../grande-carte/unity_election.png");
             int cand = _c.Authority.Players.First(p => p != me && p != View(me).flow.grid.outgoing);
