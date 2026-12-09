@@ -59,7 +59,7 @@ namespace Deck.Rules.Flow
             var k = (GrandMapRules)MemberwiseClone();
             bool last = floor >= Floors - 1;
             k.SeeHotels = true; k.SeeGardiens = false; k.SeeChrist = false;
-            k.CombatPercent = 28; k.EventPercent = 30;
+            k.CombatPercent = 60; k.EventPercent = 20;
             // Étages de 7 sur 7 puis 9 sur 9 (Loïc, 9 décembre : « les maps de 5x5 sont trop petites »). La Porte reste assez près du centre
             // pour que la partie ne s'allonge pas : la place en plus sert à explorer (Carole Hotel, coffres), pas à marcher plus.
             if (last) { k.N = FinalN; k.DoorMin = 3; k.DoorMax = 6; k.Gardiens = 2; k.Hotels = 3; k.Coffres = 4; k.Sacres = 1; k.Cloches = 1; k.Pieges = 4; k.Christs = 0; k.Secrets = 3; k.Night = 12; }
