@@ -336,6 +336,19 @@ La saisie immédiate rapporte peu en chiffres, mais elle change la façon de jou
 
 L'Épée à 1 énergie est beaucoup trop forte, à ne pas faire. Forge +2 met le style à la moyenne. Forge +1 ne fait que la moitié du chemin.
 
+### Pourquoi l'Oursin domine (tête c915900)
+
+L'Oursin (riposte) gagne 70 à 71 % de ses parties, pour une moyenne de 56 à 57 %. Ses meilleures cartes sont celles qui **protègent toute la table** : Tous Derrière Moi (9 Armure à chaque héros pour 2 énergie, soit 36 Armure ; 75 % de victoires), Renfort (10 Armure à un allié pour 1 énergie, le double de la grille ; 71 %). Viennent ensuite les épines (Verrues, Peau de Crapaud, Gonflement). Depuis « la vie est rare », chaque PV évité compte jusqu'à la fin de la partie : protéger la table est ce qui vaut le plus. Le Berger du Hibou, l'autre style qui protège la table, est d'ailleurs deuxième (64-66 %).
+
+| Essai (deux séries de 10 000 parties) | Oursin | Table |
+| --- | --- | --- |
+| Rien | 70,1 / 70,7 | 55,8 / 56,8 |
+| Moins d'Armure pour la table : Tous Derrière Moi 6, Renfort 8 | 65,5 / 64,9 | 54,7 / 55,7 |
+| Moins d'épines : Verrues 2, Gonflement 3, Peau de Crapaud 3 | 67,1 / 66,9 | 54,7 / 56,2 |
+| **Les deux, Tous Derrière Moi à 7** | **63,8 / 64,3** | 54,1 / 55,8 |
+
+Je conseille la dernière ligne. L'Oursin reste un style fort et garde son rôle (« je prends les coups pour les autres ») ; il n'est plus qu'à 3 points environ au-dessus du Berger. La table perd 1 à 1,5 point, parce qu'un Oursin protège ses trois alliés.
+
 ## 5. Pour refaire les mesures
 
 La sonde est un fichier local (`Prototype/Sim/Probe.cs` plus trois lignes dans `ArcanaSim.cs`), pas poussé sur la branche du combat pour ne pas la gêner. Elle tient en 120 lignes : je peux la remettre au fil du combat s'il la veut. Variables utilisées pour les essais : `PACKSET` (changer les cartes d'un bagage) et `BAGUP` (bagage amélioré pour certains styles).
