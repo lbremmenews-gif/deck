@@ -50,6 +50,7 @@ namespace Deck.Rules.Flow
         private List<string>[] _packGone = new List<string>[0];
         private bool[] _rewardDone = new bool[0];
         private int _lastGold;
+        private List<int> _lastBled = new List<int>(), _lastBack = new List<int>();   // le sang versé par ses propres cartes au dernier combat, et ce qui en est rendu
         private bool _thenHotel;
         // le trésor d'après combat (Encounter.Chest, Encounter.Insigne) : il s'ouvre une fois les souvenirs choisis
         private bool _treasureChest, _treasureInsigne, _inTreasure;
@@ -744,6 +745,7 @@ namespace Deck.Rules.Flow
             if (rep.DimeGained > 0) { Say("dime", "La Dîme monte de " + rep.DimeGained + "."); Narrate("dime_monte"); }
             if (rep.ObjectiveDone && Run.Possessed >= 0) Say("objectif", "Objectif réussi. La Dîme te revient.", 1, Run.Possessed);
             _lastGold = rep.Gold;
+            _lastBled = new List<int>(rep.SelfBled); _lastBack = new List<int>(rep.BledBack);
             _treasureChest = k.Won && k.Encounter != null && k.Encounter.Chest;
             _treasureInsigne = k.Won && k.Encounter != null && k.Encounter.Insigne;
             _insigneNext = 0;
@@ -817,7 +819,7 @@ namespace Deck.Rules.Flow
             _rewardDone[p] = true;
             if (_rewardDone.All(d => d))
             {
-                _lastGold = 0; _rewardHidden = false;
+                _lastGold = 0; _rewardHidden = false; _lastBled.Clear(); _lastBack.Clear();
                 if (!StartTreasure()) { if (_thenHotel) AfterGuardian(); else BackToMap(); }
             }
             return true;
@@ -1296,15 +1298,17 @@ namespace Deck.Rules.Flow
             // le feutre sur la grande carte : à tout moment, même pendant un vote de la carte (demande de Loïc du 9 décembre)
             if (GridOn && it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
             if (GridOn && it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
-            if (GridPhase) return GridIntent(it);
+            // Ce qui se fait à tout moment passe AVANT les phases de la carte : sur la grande carte, l'hôte refusait l'épingle, la note,
+            // la piste glissée sous une porte, la fiche montrée et la fiole tendue, alors que l'écran les proposait (9 décembre).
             if (it.Kind == IntentKind.Pin) return Pin(it.player, it.a);
             if (it.Kind == IntentKind.Note) return Note(it.player, it.a);
             if (it.Kind == IntentKind.Plant) return Plant(it.player, it.a, it.pts);
             if (it.Kind == IntentKind.Share) return Share(it.player, it.a, it.b);
-            if (it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
-            if (it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             if (it.Kind == IntentKind.PassFiole) return PassFiole(it.player, it.a, it.b);
             if (it.Kind == IntentKind.DropFiole) return Phase != FlowPhase.Combat && Run.DropFiole(it.player, it.a);
+            if (GridPhase) return GridIntent(it);
+            if (it.Kind == IntentKind.MapDraw) return MapDraw(it.player, it.pts);
+            if (it.Kind == IntentKind.MapErase) return MapErase(it.player, it.a == 1);
             switch (Phase)
             {
                 case FlowPhase.Map: return it.Kind == IntentKind.VotePath && VotePath(it.player, it.a);
@@ -1630,6 +1634,7 @@ namespace Deck.Rules.Flow
             {
                 v.reward.done = _rewardDone[seat];
                 v.reward.goldGained = _lastGold;
+                v.reward.selfBled.AddRange(_lastBled); v.reward.bledBack.AddRange(_lastBack);
                 v.reward.recap.AddRange(_lastRecap);
                 v.reward.hidden = _rewardHidden;
                 StyleProgress sp = Run.MasteryOf(seat);

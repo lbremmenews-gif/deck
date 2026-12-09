@@ -251,7 +251,7 @@ namespace Deck.UI
             // le dessin suit le titre de la page (les pages ne sont pas les mêmes sur la grande carte et en chapitres)
             switch (pageTitle)
             {
-                case "Le but": { string[] cl = { "rat", "crapaud", "hibou", "serpent" }; for (int k = 0; k < 4; k++) Card(FlipNamed(cl[k]), -30f + k * 20f, -10f + k * 8f, 64f, 10f - k * 7f); break; }
+                case "Le but": { string[] cl = { "rat", "crapaud", "hibou", "serpent" }; for (int k = 0; k < 4; k++) Card(FlipNamed(cl[k]), -22.5f + k * 15f, -8f + k * 6f, 48f, 9f - k * 6f); break; } // éventail plus petit : il sortait du billet à gauche et touchait le texte à droite
                 case "Ton tour": Sprite("picto_main", 96, 96); break;
                 case "Les anges": Card(FlipNamed("gabriel") ?? FlipNamed("clairon"), 0, 0, 96f, -3f); break;
                 case "Les Marques et les états": Sprite("picto_oeil", 104, 68); break;

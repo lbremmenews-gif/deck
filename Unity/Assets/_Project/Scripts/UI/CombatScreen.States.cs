@@ -24,6 +24,8 @@ namespace Deck.UI
         public string DebugStateLine = "";
         public float DebugStateBottom;
         public int DebugStateWords;
+        /// <summary>Pour le test : tous les mots d'état écrits, dans l'ordre (« +4 FORGE · L'ÉPÉE GRANDIT · »).</summary>
+        public string DebugStateWordLog = "";
         public string DebugLastStateWord = "";
         public float DebugStateWordAt = -10f;
         /// <summary>Pour le test : le centre (en scène) de la première pastille d'un ange, pour la survoler.</summary>
@@ -228,7 +230,7 @@ namespace Deck.UI
         {
             int uid = target.id;
             float at = Mathf.Clamp(_lastHitAt, Now + 0.05f, Now + 1.4f) + rank * 0.2f;
-            DebugStateWords++; DebugLastStateWord = word; DebugStateWordAt = at;
+            DebugStateWords++; DebugLastStateWord = word; DebugStateWordAt = at; DebugStateWordLog += word + " · ";
             At(at, () =>
             {
                 if (!_unitsById.TryGetValue(uid, out UnitW uw) || uw.root == null) return;

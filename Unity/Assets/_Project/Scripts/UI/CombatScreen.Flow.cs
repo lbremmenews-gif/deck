@@ -102,6 +102,7 @@ namespace Deck.UI
             }
             DrawFez(v, f, newLines, animate);
             DrawAbduction(f, newLines, v.playerId);
+            DrawOmen(newLines);
             DrawGridStep(v, f);
             RefreshStrokes();
             RefreshFelt();

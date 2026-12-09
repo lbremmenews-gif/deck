@@ -460,6 +460,8 @@ namespace Deck.Rules.Flow
         public MasteryV mastery = new MasteryV();        // où j'en suis dans mon style (« La Scie : 3 / 4 »)
         public bool done;
         public int goldGained;
+        /// Par siège : les PV que ses propres cartes lui ont coûtés pendant le combat, et ce qui lui en est rendu (« Sang versé : 6, rendu : 3 »).
+        public List<int> selfBled = new List<int>(), bledBack = new List<int>();
         public List<AwardV> recap = new List<AwardV>();   // le combat qui vient de finir : clés recap (une par héros), recap_gros_coup, recap_enchainement
         public int swapIndex = -1;        // le Troc : la carte de base de mon deck (index dans view.deck) que le souvenir peut remplacer ; -1 : rien à remplacer
         public string swapName = "";      // son nom, pour le bouton « Remplacer une carte de base (Coup) »

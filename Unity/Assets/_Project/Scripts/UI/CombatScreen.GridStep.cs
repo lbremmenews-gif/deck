@@ -109,6 +109,15 @@ namespace Deck.UI
             Image band = GridBox(sign, UiKit.Hex(GridRegionHex[Mathf.Clamp(g.theme, 0, 6)]), "Couleur de l'étage");
             Local(band.rectTransform, 0f, -153f, 992f, 16f);
             bool last = g.floor >= g.floors - 1;
+            // le motif de l'étage dans les deux coins du haut, à l'encre (le même, très pâle, est sur les cases face cachée de la carte)
+            if (g.theme >= 1 && g.theme <= 6)
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Image mo = Img(sign, "motif_etage_" + g.theme, "Motif de l'étage");
+                    if (mo.sprite == null) { mo.enabled = false; continue; }
+                    mo.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.85f);
+                    Local(mo.rectTransform, side * 440f, -104f, 56f, 56f);
+                }
             TextMeshProUGUI up = Txt(sign, (last ? "DERNIER ÉTAGE" : "ÉTAGE " + (g.floor + 1) + " SUR " + g.floors), 24, CountGrey, true, TextAlignmentOptions.Center, 6);
             Local(up.rectTransform, 0f, -108f, 900f, 34f);
             TextMeshProUGUI name = Txt(sign, Caps(g.floorName), 64, UiKit.Ink, true, TextAlignmentOptions.Center, 6);

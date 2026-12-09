@@ -54,32 +54,32 @@ namespace Deck.Authority
             new Trigger { id = "chapitre_echelle", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "chapitre_echelle_1", four = false, text = "L'Échelle. Montée seulement. Ça tombe bien, vous n'aviez nulle part où redescendre." },
-                new Line { id = "chapitre_echelle_2", four = false, text = "Premier ciel. Des blés, des chaussures, une échelle. On commence doucement. Ça ne durera pas." },
+                new Line { id = "chapitre_echelle_2", four = false, text = "Des blés, des chaussures, une échelle. On commence doucement. Ça ne durera pas." },
             } },
             new Trigger { id = "chapitre_firmament", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "chapitre_firmament_1", four = false, text = "Le Firmament. Ne touchez pas aux robinets. Je le dis parce que l'un de vous allait le faire." },
-                new Line { id = "chapitre_firmament_2", four = false, text = "Deuxième ciel. C'est humide et ça résonne. Parlez moins fort. On vous entend réfléchir." },
+                new Line { id = "chapitre_firmament_2", four = false, text = "C'est humide et ça résonne. Parlez moins fort. On vous entend réfléchir." },
             } },
             new Trigger { id = "chapitre_jardin", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "chapitre_jardin_1", four = false, text = "Le Jardin. Ne touchez à rien. On n'a touché à rien. Vous serez les premiers à tout abîmer." },
-                new Line { id = "chapitre_jardin_2", four = false, text = "Troisième ciel. Tout y est parfait depuis toujours. Et puis vous êtes arrivés." },
+                new Line { id = "chapitre_jardin_2", four = false, text = "Tout y est parfait depuis toujours. Et puis vous êtes arrivés." },
             } },
             new Trigger { id = "chapitre_mer", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "chapitre_mer_1", four = false, text = "La Mer de Verre. Silence. On vous voit. Moi aussi, d'ailleurs. Ce n'est pas un spectacle." },
-                new Line { id = "chapitre_mer_2", four = false, text = "Quatrième ciel. Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'était médiocre." },
+                new Line { id = "chapitre_mer_2", four = false, text = "Le sol est une vitre. Ne regardez pas en bas. Vous y êtes déjà passés, et c'était médiocre." },
             } },
             new Trigger { id = "chapitre_cite", priority = 3, chance = 100, lines = new[]
             {
-                new Line { id = "chapitre_cite_1", four = false, text = "La Cité aux Douze Portes. Rien de souillé n'entrera. Essuyez vos pattes. Toutes." },
-                new Line { id = "chapitre_cite_2", four = false, text = "Cinquième ciel. Des millions de chambres, toutes libres. Vous n'avez pas réservé. Ça va quand même poser un problème." },
+                new Line { id = "chapitre_cite_1", four = false, text = "La Douane du Paradis. Rien de souillé n'entrera. Essuyez vos pattes. Toutes." },
+                new Line { id = "chapitre_cite_2", four = false, text = "Prenez un numéro. Des millions de guichets, un seul ouvert. Vous n'avez rien à déclarer. Ça va quand même poser un problème." },
             } },
             new Trigger { id = "chapitre_salem", priority = 3, chance = 100, lines = new[]
             {
                 new Line { id = "chapitre_salem_1", four = false, text = "Salem. C'est prêt. On n'attendait plus que vous. C'est dire où nous en sommes." },
-                new Line { id = "chapitre_salem_2", four = false, text = "Dernier ciel. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir." },
+                new Line { id = "chapitre_salem_2", four = false, text = "Dernier étage. Il n'y a presque plus rien sur la page. Essayez de ne pas la salir." },
             } },
             new Trigger { id = "carte_lente", priority = 1, chance = 60, lines = new[]
             {
@@ -149,8 +149,8 @@ namespace Deck.Authority
             {
                 new Line { id = "gardien_vaincu_1", four = false, text = "Il est à terre. Tous ses yeux sont fermés. Je ne pensais pas lire ça aujourd'hui." },
                 new Line { id = "gardien_vaincu_2", four = false, text = "Vous avez battu quelqu'un d'important. Il y aura des papiers à remplir. Pas par vous. Vous ne savez pas remplir." },
-                new Line { id = "gardien_vaincu_3", four = false, text = "Le gardien est vaincu. Le ciel suivant est ouvert. Je ne vous félicite pas. Ça vous ralentirait." },
-                new Line { id = "gardien_vaincu_4", four = false, text = "Bien. Un ciel de moins. Ne comptez pas ceux qui restent. Ça gâche." },
+                new Line { id = "gardien_vaincu_3", four = false, text = "Le gardien est vaincu. L'étage suivant est ouvert. Je ne vous félicite pas. Ça vous ralentirait." },
+                new Line { id = "gardien_vaincu_4", four = false, text = "Bien. Un étage de moins. Ne comptez pas ceux qui restent. Ça gâche." },
             } },
             new Trigger { id = "combat_final", priority = 3, chance = 100, lines = new[]
             {
@@ -201,7 +201,7 @@ namespace Deck.Authority
                 new Line { id = "gros_coup_1", four = false, text = "Ça, c'était annoncé. C'était écrit au-dessus de sa tête. En gros." },
                 new Line { id = "gros_coup_2", four = false, text = "Aïe. Enfin, aïe pour vous. Moi, je trouve que la page gagne en rythme." },
                 new Line { id = "gros_coup_3", four = false, text = "L'ange avait prévenu. Quelqu'un pouvait bloquer. Personne ne l'a fait. C'est beau, une équipe." },
-                new Line { id = "gros_coup_4", four = false, text = "Un coup pareil, ça se voyait venir de trois ciels plus bas." },
+                new Line { id = "gros_coup_4", four = false, text = "Un coup pareil, ça se voyait venir de trois étages plus bas." },
                 new Line { id = "gros_coup_5", four = false, text = "Je note : encaisser avec le visage. Technique audacieuse. Peu reprise depuis." },
             } },
             new Trigger { id = "gros_coup_crapaud", priority = 1, chance = 40, lines = new[]
@@ -698,6 +698,13 @@ namespace Deck.Authority
             {
                 new Line { id = "christ_cosmique_1", four = false, text = "Il vous bénit de très loin, très sûr de lui. Il jure un chiffre. Il a raison une fois sur deux, comme tout le monde." },
                 new Line { id = "christ_cosmique_2", four = false, text = "Le voilà. Cheveux longs, regard cosmique. Il sait où est la Porte. Il sait aussi beaucoup d'autres choses fausses." },
+            } },
+            new Trigger { id = "menace", priority = 3, chance = 70, lines = new[]
+            {
+                new Line { id = "menace_1", four = false, text = "Quelqu'un vient de toucher à quelque chose. Je ne dirai pas qui. Je ne dirai pas quoi." },
+                new Line { id = "menace_2", four = false, text = "Tiens. Ça sent le brûlé. Ce n'est pas moi, je n'ai pas de mains." },
+                new Line { id = "menace_3", four = false, text = "Il vient de se passer quelque chose dans votre dos. Ne vous retournez pas tous en même temps." },
+                new Line { id = "menace_4", four = false, text = "Un piège est posé. Je l'ai vu faire. J'ai trouvé ça soigné." },
             } },
             new Trigger { id = "pain_rompu", priority = 2, chance = 100, lines = new[]
             {

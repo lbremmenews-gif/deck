@@ -73,7 +73,7 @@ namespace Deck.UI
             var fw = new FamW { heroId = h.id, id = h.familiar.id, still = FamTex("familier_" + h.familiar.id), bite = FamTex("familier_" + h.familiar.id + "_mord") };
             fw.size = uw.h * 0.4f / 0.86f * (uw.mine ? 1f : 0.8f); // plus petit chez un allié
             fw.lift = uw.mine ? 0f : uw.h * 0.16f; // le cartouche du nom fait environ 16 % de la hauteur de la carte
-            fw.root = UiKit.Rect("Familier " + h.familiar.name, _fx);
+            fw.root = UiKit.Rect("Familier " + h.familiar.name, _pets);
             fw.root.anchorMin = fw.root.anchorMax = new Vector2(0f, 1f);
             fw.root.pivot = new Vector2(0.5f, 0.5f);
             fw.root.sizeDelta = new Vector2(fw.size, fw.size + 60f);

@@ -845,13 +845,15 @@ namespace Deck.Rules.Arcana
                 case Op.LoseHp:
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th))
                     {
+                        int hpBefore = t.Hp;
                         LoseHp(t, fx.Amount, c.Def.Name);
+                        if (t == h) h.SelfBled += hpBefore - t.Hp;
                         int bf = t == h && h.Alive ? h.Power(PassiveKind.BleedForce) : 0;
                         if (bf > 0) { h.Force += bf; Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: bf, vfx: "force", text: h.Name + " gagne " + bf + " Force (Sang Chaud)."); }
                     }
                     break;
                 default:
-                    ApplyNew(h, c, fx, tf, th, picked, n, ref counted);
+                    ApplyNew(h, c, fx, tf, th, picked, fx.X && fx.Op == Op.Bite ? hits : n, ref counted);
                     break;
                 case Op.Revive:
                     if (th != null && !th.Alive)
@@ -883,7 +885,7 @@ namespace Deck.Rules.Arcana
                 case Sel.Self: return new[] { h };
                 case Sel.AllHeroes: return AliveHeroes.ToList();
                 case Sel.OtherHeroes: return AliveHeroes.Where(o => o != h).ToList();
-                case Sel.MostWounded: return new[] { MostWounded() };
+                case Sel.MostWounded: { HeroUnit w = MostWounded(); return w != null ? new[] { w } : new HeroUnit[0]; }
                 case Sel.RandomHero: { List<HeroUnit> all = AliveHeroes.ToList(); return all.Count > 0 ? new[] { all[Rng.Next(all.Count)] } : new HeroUnit[0]; }
                 default: return th != null ? new[] { th } : new[] { h };
             }
@@ -1012,6 +1014,7 @@ namespace Deck.Rules.Arcana
             Emit(AEvent.Damaged, actor: h.Id, target: f.Id, amount: dealt, vfx: vfx,
                 text: f.Name + " subit " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
             if (attack && f.Alive && h.BurnOnHit > 0) AddMark(h, f, Suit.Baton, h.BurnOnHit);
+            if (attack && f.Alive && vfx == "babiole" && h.Has(PassiveKind.BabioleGage)) AddMark(h, f, Suit.Denier, h.Power(PassiveKind.BabioleGage));
             if (!f.Alive) OnFoeDeath(f);
             TraitAfterFoeHit(h, f, dealt, attack);
             return dealt;

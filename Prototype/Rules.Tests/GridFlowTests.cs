@@ -120,6 +120,40 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Sur_la_carte_on_peut_epingler_noter_et_montrer_une_fiche()
+        {
+            // 9 décembre : pendant les phases de la carte, l'hôte refusait l'épingle, la note, la fiche montrée et la piste glissée
+            // (elles passaient après le tri des phases de la carte). L'écran les proposait, le clic ne faisait rien.
+            ArcanaGame g = NewGame(53);
+            Assert.Equal(FlowPhase.Election, g.Phase);
+            Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.Pin, 1)), "épingler un soupçon pendant l'élection");
+            Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.Note, 2)), "cocher une note pendant l'élection");
+            Assert.Equal(FlowPhase.Election, g.Phase);
+
+            bool shown = false;
+            for (ulong seed = 53; seed < 60 && !shown; seed++)
+            {
+                g = NewGame(seed);
+                Func<ArcanaGame, bool> onMapWithFiche = x =>
+                {
+                    if (x.Phase != FlowPhase.GrandMap && x.Phase != FlowPhase.Election && x.Phase != FlowPhase.Lantern) return false;
+                    for (int p = 0; p < 4; p++) { FlowView v = x.ViewFor(p); if (v.fiches.Count > 0 && v.seats.First(s => s.player == p).shares > 0) return true; }
+                    return false;
+                };
+                Play(g, seed, onMapWithFiche);
+                if (g.Phase == FlowPhase.Over) continue;
+                int who = Enumerable.Range(0, 4).First(p => g.ViewFor(p).fiches.Count > 0 && g.ViewFor(p).seats.First(s => s.player == p).shares > 0);
+                int to = (who + 1) % 4, before = g.ViewFor(to).fiches.Count;
+                FlowPhase phase = g.Phase;
+                Assert.True(g.Apply(FlowIntent.Of(who, IntentKind.Share, g.ViewFor(who).fiches[0].index, to)), "montrer une fiche pendant " + phase);
+                Assert.Equal(before + 1, g.ViewFor(to).fiches.Count);
+                Assert.Equal(phase, g.Phase);
+                shown = true;
+            }
+            Assert.True(shown, "aucune partie n'a mis une fiche dans un carnet pendant une phase de la carte");
+        }
+
+        [Fact]
         public void La_Dime_vient_des_elections_pas_des_combats()
         {
             ArcanaGame g = NewGame(31);
@@ -233,6 +267,24 @@ namespace Deck.Rules.Tests
             Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupBall)));    // la seconde
             GridCoupV ball = g.ViewFor(poss).grid.coups[ArcanaGame.CoupBall];
             Assert.True(ball.used); Assert.Equal(0, ball.left);
+        }
+
+        [Fact]
+        public void Un_sabotage_annonce_a_toute_la_table_que_quelque_chose_d_horrible_va_se_passer()
+        {
+            // Demande de Loïc du 9 décembre : la table lit la phrase, sans savoir qui ni quoi.
+            ArcanaGame g = NewGame(52);
+            int poss = g.Run.Possessed;
+            g.Drain();
+            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupBall)));
+            List<FlowEvent> ev = g.Drain();
+            FlowEvent omen = Assert.Single(ev.Where(e => e.kind == "menace"));
+            Assert.Equal(0, omen.vis);                    // public
+            Assert.Equal(-1, omen.forPlayer);
+            Assert.Equal(-1, omen.actor);                 // ni qui
+            Assert.Equal(ArcanaGame.OmenText, omen.text); // ni quoi
+            Assert.DoesNotContain("boule", omen.text);
+            Assert.Contains(ev, e => e.kind == "sabotage" && e.vis == 1 && e.forPlayer == poss);   // le détail reste chez le possédé
         }
 
         [Fact]

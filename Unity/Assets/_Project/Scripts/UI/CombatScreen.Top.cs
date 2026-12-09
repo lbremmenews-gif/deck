@@ -166,7 +166,8 @@ namespace Deck.UI
             _chapterT.text = f.grid != null && f.grid.on ? "PAS " + f.grid.steps + "  ·  " + Caps(f.chapterName) : Roman(f.chapterOrder + 1) + "  ·  " + Caps(f.chapterName);
             _deckCountT.text = f.deck.Count.ToString();
             float relicsLeft = DrawMyRelics(v);
-            _chapterT.rectTransform.sizeDelta = new Vector2(Mathf.Clamp(relicsLeft - 790f - 16f, 120f, 820f), 44f);
+            // la boîte du titre garde son bord gauche (790) et s'arrête avant les reliques : avec beaucoup de reliques, « PAS 0 · SALEM » passait dessous
+            PlaceTL(_chapterT.rectTransform, 790f, 10f, Mathf.Clamp(relicsLeft - 790f - 16f, 120f, 820f), 44f);
             DrawOthers(v);
         }
 
