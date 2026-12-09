@@ -1,7 +1,7 @@
 # Melchisedec : le combat à deck
 
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
-Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (291 tests) et équilibré par simulation.
+Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (304 tests) et équilibré par simulation.
 
 Ce qui a changé le 8 décembre dans la nuit, à la demande de Loïc (« très peu de manières de regagner de la vie », pour que les gentils « perdent s'ils mettent trop de temps à trouver la sortie ») :
 
@@ -173,7 +173,15 @@ L'écran des paquets dit où on en est (« Tu as 3 cartes de ce style. Avec ce p
 
 **« Va avec : … »** Sous chaque carte d'un paquet, une ligne cite jusqu'à trois cartes du deck du joueur qui vont avec elle (« Final. Va avec : Fléchette, Pickpocket. »). Rien n'est écrit à la main : chaque carte donne des choses (Armure, une Marque, une Mue, des Babioles, un cierge, un familier, de l'énergie…) et en cherche (« dégâts égaux à ton Armure » cherche de l'Armure) ; deux cartes vont ensemble quand l'une donne ce que l'autre cherche. Une carte gagnée passe avant une carte de départ. Code : `ArcanaLinks.cs` (`Tags`, `Bond`, `GoesWith`, `Line`), `run.GoesWith(joueur, carte)`, `run.GoesWithLine`, et `CardPack.Links` (une ligne par carte du paquet, ou null).
 
-**Les cartes pont.** Quatorze cartes portent **deux styles** : elles comptent pour la Maîtrise des deux et sortent dans les paquets des deux. On peut donc jouer deux styles sans renoncer à la Maîtrise. Crapaud : Gonflement (Oursin + Rocher), Ventre-Fourneau (Forge + Rocher), Fil du Rasoir (Forge + Scie). Rat : Tempête de Babioles (Pluie + Bonneteau), Bric-à-Brac (Double + Pluie). Hibou : Office des Ténèbres (Clair-Obscur + Berger), Dies Irae (Confessionnal + Longue Nuit), Veillée aux Chandelles (Cierges + Longue Nuit), Bénédiction (Berger + Longue Nuit). Serpent : Feu Follet (Peau Morte + Four), Les Restes (Bête + Peau Morte), Alambic (Grand Feu + Peau Morte), Déluge de Feu (Grand Feu + Four), Donner de Soi (Bête + Sang). Code : `ArcanaCard.Archetype2`, `ArcanaCard.InStyle(style)`. Dix-huit cartes pont neuves sont chiffrées dans `/mnt/project-files/recherche/RECHERCHE_CARTES_SUITE.md` (section 4 bis), pas encore codées.
+**Les cartes pont.** Trente et une cartes portent **deux styles** : elles comptent pour la Maîtrise des deux et sortent dans les paquets des deux. On peut donc jouer deux styles sans renoncer à la Maîtrise. Crapaud : Gonflement (Oursin + Rocher), Ventre-Fourneau (Forge + Rocher), Fil du Rasoir (Forge + Scie). Rat : Tempête de Babioles (Pluie + Bonneteau), Bric-à-Brac (Double + Pluie). Hibou : Office des Ténèbres (Clair-Obscur + Berger), Dies Irae (Confessionnal + Longue Nuit), Veillée aux Chandelles (Cierges + Longue Nuit), Bénédiction (Berger + Longue Nuit). Serpent : Feu Follet (Peau Morte + Four), Les Restes (Bête + Peau Morte), Alambic (Grand Feu + Peau Morte), Déluge de Feu (Grand Feu + Four), Donner de Soi (Bête + Sang). Code : `ArcanaCard.Archetype2`, `ArcanaCard.InStyle(style)`.
+
+Dix-sept cartes pont neuves ont été écrites et mesurées par le fil de recherche (9 décembre, `ArcanaBridges.cs`, détail dans `/mnt/project-files/recherche/RECHERCHE_CARTES_SUITE.md`, section 4 bis) : chaque paire de styles d'une même classe a maintenant au moins une carte qui la relie.
+- Crapaud : Carapace Tranchante (Rocher + Scie), Verrues Tranchantes (Oursin + Scie : l'ange qui te frappe reçoit 2 Entailles), Rancune Forgée (Oursin + Forge : chaque blessure fait forger).
+- Rat : Menue Monnaie (Pluie + Saisie : chaque Babiole pose 2 Gages), Ardoise (Saisie + Bonneteau), Tour de Main (Double + Bonneteau). Faux Billet (double le Gage) reste une carte de Saisie seule.
+- Hibou : Nuit Gardée (Longue Nuit + Clair-Obscur), Ombre de l'Aveu (Confessionnal + Clair-Obscur), Mèche Noire (Cierges + Clair-Obscur), Cire de Confession (Cierges + Confessionnal), Pénitence Partagée (Confessionnal + Berger), Cierge Offert (Cierges + Berger).
+- Serpent : Sang Brûlant (Sang + Four), Venin de Nichée (Bête + Four), Mue Sanglante (Peau Morte + Sang), Sang pour Feu (Sang + Grand Feu), Gaver (Bête + Grand Feu : coûte X, le familier mord X fois).
+
+Mesure du fil de recherche sur 10 000 parties : la table gagne 4 à 5 points de plus, surtout l'Aveu, le Bonneteau, le Clair-Obscur, la Pluie et la Scie (+9 à +11). La partie courte a été redurcie en échange (section 16).
 
 **Le Troc.** Une carte gagnée seule (dans un événement) peut prendre la place d'une carte de base.
 
@@ -637,7 +645,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 
 ## 14. Toutes les cartes
 
-196 cartes, dont 8 cartes de départ (deux par classe), les souvenirs de chaque classe, 5 cartes OVNI, 4 souvenirs interdits, et les jetons et malédictions. 🤝 = carte d'équipe, 🕳 = carte louche. « Geste » = carte de départ. Tableaux produits par `dotnet run --project Prototype/Sim -- arcanes cartes`.
+214 cartes, dont 8 cartes de départ (deux par classe), les souvenirs de chaque classe, 5 cartes OVNI, 4 souvenirs interdits, et les jetons et malédictions. 🤝 = carte d'équipe, 🕳 = carte louche. « Geste » = carte de départ. Tableaux produits par `dotnet run --project Prototype/Sim -- arcanes cartes`.
 
 ### Le Crapaud : Carapace
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
@@ -669,6 +677,8 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Main sur la Garde | 0 | Parade | Peu commune | L'Épée revient dans ta main. Forge 2. | L'Épée revient dans ta main. Forge 3. |
 | Pas Pesant | 1 | Pouvoir | Peu commune | Chaque carte à 2 énergie ou plus que tu joues te donne 5 Armure. | Chaque carte à 2 énergie ou plus que tu joues te donne 7 Armure. |
 | Tous Derrière Moi 🤝 | 2 | Parade | Peu commune | TOUS les héros gagnent 9 Armure. | TOUS les héros gagnent 13 Armure. |
+| Carapace Tranchante | 1 | Parade | Peu commune | 6 Armure. Puis 1 Entaille sur la cible par tranche de 5 Armure que tu as. | 8 Armure. Puis 1 Entaille sur la cible par tranche de 5 Armure que tu as. |
+| Verrues Tranchantes | 1 | Pouvoir | Peu commune | Chaque fois qu'un ange te frappe (même paré), il reçoit 2 Entailles. | Coûte 1 de moins. |
 | Marée | 2 | Pouvoir | Rare | Chaque fois qu'une de tes cartes te donne de l'Armure : 5 dégâts à un ennemi au hasard. | Chaque fois qu'une de tes cartes te donne de l'Armure : 7 dégâts à un ennemi au hasard. |
 | Langue Collante 🤝 | 2 | Parade | Rare | Ce tour, la cible subit le double des dégâts des AUTRES joueurs. 2 Entailles. Mue. | Coûte 1 de moins. |
 | Double Peau | 2 | Parade | Rare | Double ton Armure. | Coûte 1 de moins. |
@@ -677,6 +687,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Grand Moulinet | 2 | Pouvoir | Rare | Forge 3. L'Épée frappe TOUS les ennemis. | Coûte 1 de moins. |
 | Rancune | 1 | Pouvoir | Rare | Chaque fois qu'un ange te blesse : +1 Force. | Coûte 1 de moins. |
 | Trophée | 1 | Attaque | Rare | 9 dégâts. Si elle achève un ennemi : +4 dégâts pour TOUTE la partie. | 13 dégâts. Si elle achève un ennemi : +4 dégâts pour TOUTE la partie. |
+| Rancune Forgée | 1 | Pouvoir | Rare | Chaque fois qu'un ange te blesse : Forge 2. | Chaque fois qu'un ange te blesse : Forge 3. |
 | Carapace Éternelle | 3 | Pouvoir | Légendaire | Tu ne perds plus ton Armure d'un tour à l'autre. | Coûte 1 de moins. |
 | Séisme | 2 | Attaque | Légendaire | Dégâts égaux à ton Armure, à TOUS les ennemis. | Coûte 1 de moins. |
 | Lame Jumelle | 2 | Pouvoir | Légendaire | Forge 4. L'Épée est jouée deux fois. | Coûte 1 de moins. |
@@ -713,6 +724,9 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Singerie 🤝 | 1 | Parade | Peu commune | Reçois une copie de la carte la plus chère jouée par un allié ce tour : elle coûte 0. Si personne n'a joué : pioche 1. | Coûte 1 de moins. |
 | Doigts Agiles | 1 | Pouvoir | Peu commune | Chaque carte que tu pioches pendant ton tour inflige 3 à un ennemi au hasard. | Chaque carte que tu pioches pendant ton tour inflige 4 à un ennemi au hasard. |
 | Relais 🤝 | 1 | Attaque | Peu commune | 7 dégâts. La prochaine Attaque d'un AUTRE joueur sur cette cible est jouée deux fois. | 10 dégâts. La prochaine Attaque d'un AUTRE joueur sur cette cible est jouée deux fois. |
+| Menue Monnaie | 1 | Pouvoir | Peu commune | Chaque Babiole qui touche un ange lui pose aussi 2 Gages. | Chaque Babiole qui touche un ange lui pose aussi 3 Gages. |
+| Ardoise | 1 | Attaque | Peu commune | 4 dégâts. 3 Gages par Attaque déjà jouée ce tour. | 6 dégâts. 3 Gages par Attaque déjà jouée ce tour. |
+| Tour de Main | 1 | Parade | Peu commune | Pioche 2. Copie une carte de ta main (ni une copie, ni une carte qui copie) : la copie coûte 0 et disparaît à la fin du tour. | Coûte 1 de moins. |
 | Mille Tours | 1 | Pouvoir | Rare | Chaque carte que tu joues te donne 1 Armure. | Chaque carte que tu joues te donne 2 Armure. |
 | Meute 🤝 | 1 | Attaque | Rare | 5 dégâts, +6 par autre joueur qui a déjà frappé la cible ce tour. | 7 dégâts, +6 par autre joueur qui a déjà frappé la cible ce tour. |
 | Fanfare 🤝 | 2 | Parade | Rare | Chaque joueur reçoit 2 Babioles dans sa main. | Coûte 1 de moins. |
@@ -721,6 +735,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Bric-à-Brac | 1 | Attaque | Rare | 5 dégâts, +5 par carte créée dans ta main ce tour. | 7 dégâts, +5 par carte créée dans ta main ce tour. |
 | Bas de Laine | 1 | Pouvoir | Rare | L'énergie que tu ne dépenses pas est gardée pour le tour suivant. | Coûte 1 de moins. |
 | Brelan 🤝 | 1 | Attaque | Rare | 6 dégâts, +7 par Marque différente sur la cible. | 8 dégâts, +7 par Marque différente sur la cible. |
+| Faux Billet | 1 | Parade | Rare | Double le Gage de la cible. Mue. | Coûte 1 de moins. |
 | Sosies | 2 | Parade | Légendaire | Copie toutes les cartes de ta main, sauf celles qui copient. Les copies coûtent 0 et disparaissent à la fin du tour. Mue. | Coûte 1 de moins. |
 | Le Pompon | 2 | Attaque | Légendaire | Dégâts égaux au Gage de la cible. Le Gage reste. | Coûte 1 de moins. |
 | Éventail | 2 | Pouvoir | Légendaire | Tes Babioles frappent TOUS les ennemis. | Coûte 1 de moins. |
@@ -764,6 +779,11 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Mèche Longue | 1 | Pouvoir | Peu commune | +2 Flamme : tous tes cierges sont plus forts. | +3 Flamme : tous tes cierges sont plus forts. |
 | Dernier Mot 🤝 | 1 | Attaque | Peu commune | Veille. 6 dégâts, +6 par allié qui a déjà fini son tour. | Veille. 8 dégâts, +6 par allié qui a déjà fini son tour. |
 | Prendre sur Soi 🤝 | 1 | Parade | Peu commune | Retire toutes les Malédictions de la main d'un allié. Gagne 6 Armure, +5 par carte retirée. | Retire toutes les Malédictions de la main d'un allié. Gagne 8 Armure, +5 par carte retirée. |
+| Nuit Gardée | 1 | Parade | Peu commune | Veille. Un héros gagne 5 Armure, +3 par tour passé dans ta main. | Veille. Un héros gagne 7 Armure, +3 par tour passé dans ta main. |
+| Ombre de l'Aveu | 1 | Attaque | Peu commune | 2 Aveux. En Ombre : 3 dégâts par Aveu sur la cible. | 3 Aveux. En Ombre : 3 dégâts par Aveu sur la cible. |
+| Mèche Noire | 1 | Parade | Peu commune | Allume un cierge blanc. En Ombre : allume aussi un cierge rouge. | Coûte 1 de moins. |
+| Cire de Confession | 1 | Parade | Peu commune | Allume un cierge rouge. 1 Aveu sur TOUS les anges. | Allume un cierge rouge. 2 Aveu sur TOUS les anges. |
+| Pénitence Partagée | 1 | Parade | Peu commune | 2 Aveux sur la cible. Le héros le plus blessé pioche 1. | 3 Aveux sur la cible. Le héros le plus blessé pioche 1. |
 | Pénombre | 1 | Pouvoir | Rare | La première fois que tu changes de forme à chaque tour : +1 énergie et pioche 1. | Coûte 1 de moins. |
 | Office des Ténèbres 🤝 | 2 | Parade | Rare | TOUS les héros gagnent 9 Armure. En Ombre : autant de dégâts, à +50 %, à TOUS les ennemis. | TOUS les héros gagnent 13 Armure. En Ombre : autant de dégâts, à +50 %, à TOUS les ennemis. |
 | Veillée 🤝 | 1 | Parade | Rare | Au prochain tour, TOUS les joueurs piochent 2 cartes de plus. | Coûte 1 de moins. |
@@ -775,6 +795,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Veillée aux Chandelles | 1 | Pouvoir | Rare | À la fin de ton tour, si tu gardes au moins 2 cartes en main, tes cierges agissent deux fois. | Coûte 1 de moins. |
 | Silence dans les Rangs 🤝 | 1 | Parade | Rare | Jusqu'au prochain tour, aucune Voix du possédé ne porte. TOUS les héros gagnent 5 Armure. Mue. | Jusqu'au prochain tour, aucune Voix du possédé ne porte. TOUS les héros gagnent 7 Armure. Mue. |
 | Denier du Culte 🤝 | 1 | Parade | Rare | TOUS les héros gagnent 4 Armure, +2 par point de la jauge de Dîme (8 points au plus). | TOUS les héros gagnent 6 Armure, +2 par point de la jauge de Dîme (8 points au plus). |
+| Cierge Offert 🤝 | 1 | Parade | Rare | Allume un cierge blanc. Un allié gagne 1 énergie. | Coûte 1 de moins. |
 | Nuit Blanche | 2 | Pouvoir | Légendaire | En Ombre, tes cartes transformées frappent TOUS les ennemis. | Coûte 1 de moins. |
 | Le Grand Soir | 2 | Parade | Légendaire | Tous tes cierges agissent 3 fois, tout de suite. | Coûte 1 de moins. |
 | Miracle 🤝 | 1 | Parade | Légendaire | TOUS les joueurs gagnent 2 énergie. Mue. | Coûte 1 de moins. |
@@ -822,6 +843,10 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | L'Hydre | 2 | Parade | Peu commune | Invoque une Hydre : 12 PV, elle mord TOUS les anges (3 dégâts, 1 Brûlure chacun). Mue. | Coûte 1 de moins. |
 | Les Restes | 1 | Pouvoir | Peu commune | Chaque carte que tu Mues donne +1 Morsure à ton familier. | Coûte 1 de moins. |
 | Donner de Soi | 0 | Parade | Peu commune | Perds 3 PV. Ton familier gagne 6 PV et mord tout de suite. | Perds 3 PV. Ton familier gagne 8 PV et mord tout de suite. |
+| Sang Brûlant | 0 | Parade | Peu commune | Perds 2 PV. 5 Brûlures. | Perds 2 PV. 7 Brûlures. |
+| Venin de Nichée | 1 | Attaque | Peu commune | Ton familier mord la cible, puis elle reçoit 3 Brûlures. Si tu n'en as pas : invoque une Couleuvre. | Ton familier mord la cible, puis elle reçoit 4 Brûlures. Si tu n'en as pas : invoque une Couleuvre. |
+| Mue Sanglante | 0 | Parade | Peu commune | Perds 2 PV. Mue une carte de ta main. Pioche 2. | — |
+| Sang pour Feu | 0 | Parade | Peu commune | Perds 3 PV. Gagne 2 énergie. Pioche 1. Mue. | — |
 | Instinct | 2 | Pouvoir | Rare | Chaque carte que tu Mues te fait piocher 1. | Coûte 1 de moins. |
 | Décoction 🤝 | 0 | Parade | Rare | Ce tour, chaque coup d'Attaque d'un allié pose 2 Brûlures. | — |
 | Vapeurs | 1 | Pouvoir | Rare | Au début de ton tour : 2 Brûlures à TOUS les ennemis. | Au début de ton tour : 3 Brûlures à TOUS les ennemis. |
@@ -833,6 +858,7 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 | Le Basilic | 2 | Parade | Rare | Invoque un Basilic : 18 PV, il mord pour 7, pose 2 Brûlures et Affaiblit sa proie. Mue. | Coûte 1 de moins. |
 | Ravaler | 0 | Parade | Rare | Avale ton familier : tu récupères les PV qui lui restaient. Pioche 2. Mue. | — |
 | La Nichée | 2 | Pouvoir | Rare | Au début de ton tour, si tu n'as pas de familier : invoque une Couleuvre. | Coûte 1 de moins. |
+| Gaver | X | Attaque | Rare | Coûte X. Ton familier gagne 4 PV, puis mord X fois. Si tu n'en as pas : invoque une Couleuvre, qui mord X fois. | Coûte X. Ton familier gagne 6 PV, puis mord X fois. Si tu n'en as pas : invoque une Couleuvre, qui mord X fois. |
 | Ouroboros | 2 | Pouvoir | Légendaire | Chaque carte que tu Mues inflige 4 dégâts à TOUS les ennemis. | Chaque carte que tu Mues inflige 6 dégâts à TOUS les ennemis. |
 | Bûcher des Vanités 🤝 | 9 | Attaque | Légendaire | 40 dégâts à TOUS les ennemis. Coûte 1 de moins par carte Muée par N'IMPORTE QUEL joueur pendant ce combat. | 56 dégâts à TOUS les ennemis. Coûte 1 de moins par carte Muée par N'IMPORTE QUEL joueur pendant ce combat. |
 | Déluge de Feu | X | Attaque | Légendaire | Coûte X. X fois : 5 dégâts et 2 Brûlures à TOUS les ennemis. | Coûte X. X fois : 7 dégâts et 2 Brûlures à TOUS les ennemis. |
@@ -900,18 +926,20 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 
 | Format | La table gagne | Deck à la fin |
 |---|---|---|
-| Grande carte, 7 pas | 51 % | 15 cartes, dont 3 de départ |
-| Grande carte, 9 pas | 57 % | 17 cartes, dont 3 de départ |
-| Grande carte, 11 pas | 46 % | 20 cartes, dont 2 de départ |
-| Grande carte, 13 pas | 35 % | 22 cartes, dont 2 de départ |
+| Grande carte, 7 pas | 54 % | 15 cartes, dont 3 de départ |
+| Grande carte, 9 pas | 58 % | 17 cartes, dont 3 de départ |
+| Grande carte, 11 pas | 50 % | 20 cartes, dont 2 de départ |
+| Grande carte, 13 pas | 37 % | 22 cartes, dont 2 de départ |
 | Grande carte, 16 pas (avant le bonus de la Nuit) | 26 % | 26 cartes, dont 2 de départ |
-| Démo du navigateur (6 combats, puis Melchisédech) | 54 % | |
-| Partie courte du simulateur | 70 % | 25 cartes |
-| Six chapitres | 58 % | 42 cartes |
+| Démo du navigateur (6 combats, puis Melchisédech) | 51 % | |
+| Partie courte du simulateur | 67 % | 25 cartes |
+| Six chapitres | 60 % | 42 cartes |
+
+**Un essai éteint : « le sang versé revient ».** Avec la vie rare, le style du Sang (payer ses cartes en PV) tombe à 34 % d'après la sonde du fil de recherche, 10 points sous la moyenne. Sa proposition est codée mais éteinte (`Balance.SelfBleedReturnPercent` = 0, `SelfBleedFastRounds`) : un combat gagné en 5 tours ou moins rendrait les PV que les cartes du héros lui ont coûtés, jamais les coups des anges. C'est une exception à la règle de Loïc : elle attend son avis.
 
 **Traîner coûte cher.** Avant la vie rare, une marche de 16 pas gagnait encore 44 % : presque autant qu'une marche directe. Maintenant la pente est nette : 57 % en 9 pas, 26 % en 16. Avec les mêmes anges qu'avant et la vie rare, la table ne gagnait plus que 14 à 38 % : les anges frappent donc environ un quart moins fort, puisque chaque point de vie perdu compte jusqu'au bout.
 
-Réglages : partie courte, anges à 100 % de PV et 27 % de dégâts, Melchisédech à 150 % / 112 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {24, 28, 33, 38, 44, 50}, Melchisédech à 190 % / 120 %. Le format qui compte désormais est la grande carte ; les deux autres ne sont plus réglés au point près.
+Réglages (avec les cartes pont du 9 décembre) : partie courte, anges à 104 % de PV et 29 % de dégâts, Melchisédech à 155 % / 116 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {24, 28, 33, 38, 44, 50}, Melchisédech à 190 % / 120 %. Le format qui compte désormais est la grande carte ; les deux autres ne sont plus réglés au point près.
 
 **La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 94 % de PV + 5 par pas, 24 % de dégâts + 1 par pas. Melchisédech : 48 % de PV + 7 par pas, 38 % de dégâts + 5 par pas (`Balance.Awake...`). Pour comparer avec l'ancien réglage dans le simulateur : `SOIN=15,30,0` (soin après combat, soin de l'hôtel, plafond des soins). Les chiffres du tableau sont pris avec les proportions de cases du fil « grande carte » (près d'un pas sur deux est un combat). Pour que le deck change vite, **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
 

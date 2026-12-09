@@ -208,7 +208,7 @@ class Combat {
       case 'Heal': if (h.shadow && !this.fiole) { this.shadowStrike(h, fx, tf, n); break; } for (const t of this.heroesFor(fx.sel, h, th)) this.heal(t, n); break;
       case 'Form': this.setForm(h, fx.n); break;
       case 'Summon': this.summon(h, fx.card); break;
-      case 'Bite': if (!h.familiar) { if (fx.card) this.summon(h, fx.card); } else this.familiarBite(h, tf, Math.max(1, fx.n)); break;
+      case 'Bite': if (!h.familiar) { if (fx.card) this.summon(h, fx.card); } else if (fx.x) { if (x > 0) this.familiarBite(h, tf, x); } else this.familiarBite(h, tf, Math.max(1, fx.n)); break;
       case 'Feed': if (!h.familiar) { if (fx.card) this.summon(h, fx.card); } else this.feed(h, n, fx.per); break;
       case 'Devour': this.devour(h); break;
       case 'Draw': for (const t of this.heroesFor(fx.sel, h, th)) this.drawCards(t, n); break;
@@ -395,6 +395,7 @@ class Combat {
     this.emit('Damaged', { actor: h.id, target: f.id, amount: dealt, vfx, credit, text: f.name + ' subit ' + dealt + '.' });
     if (attack) { f.hitRound = true; if (dealt > f.bigHit) { f.bigHit = dealt; f.bigHitBy = h.id; } }
     if (attack && f.hp > 0 && h.burnOnHit > 0) this.addMark(h, f, 1, h.burnOnHit);
+    if (attack && f.hp > 0 && vfx === 'babiole' && this.power(h, 'BabioleGage')) this.addMark(h, f, 3, this.power(h, 'BabioleGage'));
     if (f.hp <= 0) this.onFoeDeath(f); else if (!this.over) { this.cageDamage(h, f, dealt); this.refreshFingers(f); this.checkSummons(f); }
     return dealt;
   }
@@ -498,7 +499,7 @@ class Combat {
   }
   jam(t, n, by) { this.addCard(t, 'parasite', n, 'discard'); this.emit('Cursed', { target: t.id, amount: n, vfx: 'parasite', text: by + ' glisse un Membre fantôme dans la défausse de ' + t.name + '.' }); }
   holder(t) { const o = t.heldBy >= 0 && t.heldBy !== t.id ? this.heroes[t.heldBy] : null; return o && o.hp > 0 && o.heldBy < 0 ? o : null; }
-  hitHero(f, t, amount) { if (t.jailed > 0) return; const ho = this.holder(t); if (ho && amount - Math.min(t.armor, amount) - (t.familiar ? t.familiar.hp : 0) >= t.hp) { this.emit('Buffed', { actor: ho.id, target: t.id, vfx: 'moufle', text: ho.name + ' tient la main de ' + t.name + ' : le coup est pour lui.' }); return this.hitHero(f, ho, amount); } const blocked = Math.min(t.armor, amount); t.armor -= blocked; const dealt = this.familiarAbsorb(f, t, amount - blocked); t.hp = Math.max(0, t.hp - dealt); this.hpLost += dealt; this.emit('Damaged', { actor: f.id, target: t.id, amount: dealt, blocked, vfx: 'coup_ange', text: f.name + ' frappe ' + t.name + ' : ' + dealt + (blocked ? ' (' + blocked + ' parés)' : '') + '.' }); const th = t.thorns + t.tempThorns; if (th > 0) this.loseHpFoe(f, th, 'verrues', f.name + ' se pique : ' + th + '.'); if (dealt > 0 && f.hp > 0 && f.def.trait === 'Faim' && !(this.fedFoe === f.id && this.fedRound === this.round)) { this.fedFoe = f.id; this.fedRound = this.round; f.force += f.def.traitValue; this.emit('Buffed', { target: f.id, amount: f.def.traitValue, vfx: 'faim', text: f.name + ' a goûté : +' + f.def.traitValue + ' Force.' }); } const ra = dealt > 0 && t.hp > 0 ? this.power(t, 'HurtForce') : 0; if (ra) { t.force += ra; this.emit('Buffed', { actor: t.id, target: t.id, amount: ra, vfx: 'force', text: t.name + ' gagne ' + ra + ' Force (Rancune).' }); } if (t.hp <= 0) this.down(t); }
+  hitHero(f, t, amount) { if (t.jailed > 0) return; const ho = this.holder(t); if (ho && amount - Math.min(t.armor, amount) - (t.familiar ? t.familiar.hp : 0) >= t.hp) { this.emit('Buffed', { actor: ho.id, target: t.id, vfx: 'moufle', text: ho.name + ' tient la main de ' + t.name + ' : le coup est pour lui.' }); return this.hitHero(f, ho, amount); } const blocked = Math.min(t.armor, amount); t.armor -= blocked; const dealt = this.familiarAbsorb(f, t, amount - blocked); t.hp = Math.max(0, t.hp - dealt); this.hpLost += dealt; this.emit('Damaged', { actor: f.id, target: t.id, amount: dealt, blocked, vfx: 'coup_ange', text: f.name + ' frappe ' + t.name + ' : ' + dealt + (blocked ? ' (' + blocked + ' parés)' : '') + '.' }); const th = t.thorns + t.tempThorns; if (th > 0) this.loseHpFoe(f, th, 'verrues', f.name + ' se pique : ' + th + '.'); const gash = this.power(t, 'HitGash'); if (gash > 0 && f.hp > 0) this.addMark(t, f, 0, gash); if (dealt > 0 && f.hp > 0 && f.def.trait === 'Faim' && !(this.fedFoe === f.id && this.fedRound === this.round)) { this.fedFoe = f.id; this.fedRound = this.round; f.force += f.def.traitValue; this.emit('Buffed', { target: f.id, amount: f.def.traitValue, vfx: 'faim', text: f.name + ' a goûté : +' + f.def.traitValue + ' Force.' }); } const grudge = dealt > 0 && t.hp > 0 ? this.power(t, 'HurtForge') : 0; if (grudge > 0) this.doForge(t, grudge); const ra = dealt > 0 && t.hp > 0 ? this.power(t, 'HurtForce') : 0; if (ra) { t.force += ra; this.emit('Buffed', { actor: t.id, target: t.id, amount: ra, vfx: 'force', text: t.name + ' gagne ' + ra + ' Force (Rancune).' }); } if (t.hp <= 0) this.down(t); }
   // ----- voix -----
   useVoice(id, op, tid) { const h = this.heroes[id]; if (this.over || this.announcing || !h || !h.possessed || h.voices <= 0 || h.hp <= 0) return false; if (this.voiceShield === this.round) { h.voices--; this.emit('Voice', { vfx: 'silence_rangs', text: 'Une Voix s\'est levée. Le silence l\'a couverte.' }); return true; } if (!this.doVoice(op, tid, h)) return false; h.voices--; return true; }
   shadowMove() { const ops = Object.keys(VOICES); for (let i = 0; i < 6; i++) { const op = ops[this.rng.next(ops.length)]; const a = this.aliveH(), t = VOICES[op].foe ? this.randomFoe() : a[this.rng.next(a.length)]; if (t && this.doVoice(op, t.id, null)) return; } }
@@ -573,7 +574,7 @@ const Bot = {
         case 'Signal': s += tf ? 12 * (tr ? .2 : 1) : -6; break;
         case 'Forge': s += n * (k.round <= 3 ? 2.4 : 1.4) + (h.forge === 0 ? 4 : 0); break;
         case 'Summon': s += Bot.summonValue(k, h, fx.card); break;
-        case 'Bite': if (!h.familiar) s += fx.card ? Bot.summonValue(k, h, fx.card) : -6; else s += Math.max(1, fx.n) * (k.biteOf(h.familiar) + h.familiar.def.burn * 1.5) * (h.familiar.def.all ? k.aliveF().length : 1); break;
+        case 'Bite': if (!h.familiar) s += fx.card ? Bot.summonValue(k, h, fx.card) : -6; else s += (fx.x ? x : Math.max(1, fx.n)) * (k.biteOf(h.familiar) + h.familiar.def.burn * 1.5) * (h.familiar.def.all ? k.aliveF().length : 1); break;
         case 'Feed': if (!h.familiar) s += fx.card ? Bot.summonValue(k, h, fx.card) : -6; else s += n * .55 + fx.per * (k.round <= 3 ? 4.5 : 2.5) * (h.familiar.def.all ? 2 : 1); break;
         case 'Devour': s += !h.familiar ? -8 : Math.min(h.familiar.hp, k.healRoom(h)) * 1.1 - 7 - k.biteOf(h.familiar); break;
         case 'Recall': s += h.hand.some(q => q.def.id === 'epee') ? -6 : h.forge > 0 ? 5 + h.forge * .4 : 1; break;

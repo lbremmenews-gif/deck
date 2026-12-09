@@ -453,8 +453,8 @@ namespace Deck.Rules.Arcana
         public int FinalLongHpPercent = 190;
         public int FinalLongDamagePercent = 120;
         /// La même chose en partie courte (deux chapitres).
-        public int FinalShortHpPercent = 150;
-        public int FinalShortDamagePercent = 112;
+        public int FinalShortHpPercent = 155;
+        public int FinalShortDamagePercent = 116;
         /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
         /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
         public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 74 }, { "hibou", 100 }, { "serpent", 105 } };
