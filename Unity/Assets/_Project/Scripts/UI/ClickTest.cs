@@ -1645,7 +1645,7 @@ namespace Deck.UI
                 bool end = _c.AdvanceUntil(me, v => v.over || v.phase != "Combat", 3000);
                 float t0 = Time.realtimeSinceStartup; bool holding = false;
                 while (Time.realtimeSinceStartup - t0 < 1.0f && !(holding = Screen.DebugFinaleHolding)) yield return null;
-                if (holding && shots == 0) { yield return new WaitForSecondsRealtime(0.45f); yield return Shot("../coups/unity_dernier_coup.png", false); }
+                if (holding && shots == 0) { yield return new WaitForSecondsRealtime(0.45f); yield return Shot("../coups/unity_dernier_coup.png", false); _deathsShot.Add("cendre"); yield return new WaitForSecondsRealtime(0.45f); yield return Shot("../coups/unity_mort_cendre.png", false); yield return new WaitForSecondsRealtime(0.5f); if (Screen.DebugFinaleHolding) yield return Shot("../coups/unity_mort_cendre_tas.png", false); }
                 while (Screen.DebugFinaleHolding && Time.realtimeSinceStartup - t0 < 6f) yield return null;
                 _finaleHolds.Add(Screen.DebugFinaleHold);
                 Check(end && Screen.DebugFinales > f0 && Screen.DebugFinaleDeaths > d0, "fin de combat regardée (" + foes + " ange(s) debout au dernier tour) : le dernier coup se joue avant la feuille (" + (Screen.DebugFinaleDeaths - d0) + " mort(s), " + Screen.DebugFinaleLines + " lignes rejouées, attente " + Screen.DebugFinaleHold.ToString("0.00") + " s)");
@@ -2368,7 +2368,7 @@ namespace Deck.UI
                     string d = Screen.DebugLastDeath;
                     float at = lastDeath;
                     while (Screen.DebugNow < at + 0.55f) yield return null;
-                    if (!_deathsShot.Contains(d) && View(Seat).phase == "Combat" && !View(Seat).over)
+                    if (!_deathsShot.Contains(d) && View(Seat).phase == "Combat" && !View(Seat).over && Screen.DebugShownPhase == "Combat" && !Screen.DebugOmenOpen)
                     {
                         _deathsShot.Add(d);
                         Screen.DebugMap(false); Screen.DebugCloseMemory(); yield return null; // la scène du combat seule (pas la carte ni sa légende par-dessus)

@@ -28,6 +28,8 @@ namespace Deck.UI
         public int DebugFinaleLines;
         private const int FinaleCards = 1;
         public bool DebugFinaleHolding => Now < _finaleUntil;
+        /// <summary>Pour le test : la phase de la vue affichée par cet écran (« Combat », « Reward »…, « Over »).</summary>
+        public string DebugShownPhase => _v == null ? "" : _v.over ? "Over" : _v.phase;
 
         private static bool IsCombatLine(EventLine l) => l.kind == "CardPlayed" || l.kind == "Damaged" || l.kind == "FoeDied" || l.kind == "Downed";
 
