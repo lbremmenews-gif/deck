@@ -1024,6 +1024,13 @@
     [[226, 136], [242, 112]].forEach((q, i) => K.line(ctx, r, [[q[0], q[1]], [q[0] + 10, q[1]], [q[0], q[1] + 10], [q[0] + 10, q[1] + 10]], 2.5, INK, 0.1));
     angel(ctx, r, 74, 92, 0.6, { tilt: 0.45, shut: true, halo: 0.6 }); angel(ctx, r, 258, 70, 0.6, { tilt: -0.5, shut: true, halo: -0.4 }); sweat(ctx, r, 96, 66); sweat(ctx, r, 228, 46); };
   // Grosse Bouchée : refermée sur l'ange jusqu'aux épaules ; deux pieds qui dépassent, l'auréole de travers
+  // Fouet de Peau : le serpent tient sa vieille peau (pâle, en pointillés) entre les dents et la fait claquer sur l'ange
+  S.fouet_de_peau = (ctx, r) => { paper(ctx, r);
+    angel(ctx, r, 262, 112, 0.8, { tilt: 0.3, shut: true });
+    const lash = [[124, 88], [148, 64], [182, 50], [218, 52], [240, 70], [234, 88]];
+    ctx.save(); ctx.setLineDash([7, 7]); K.line(ctx, r, lash, 14, INK, 0.3); ctx.restore(); K.line(ctx, r, lash, 9, PAPER, 0.3);
+    snake(ctx, r, 66, G, 0.9, { mad: true, noTongue: true });
+    [[0.2, 22], [-0.5, 20], [0.9, 18], [-1.2, 16]].forEach(([a, l]) => K.line(ctx, r, [[234 + Math.cos(a + 2.4) * 8, 90 + Math.sin(a + 2.4) * 8], [234 + Math.cos(a + 2.4) * (8 + l), 90 + Math.sin(a + 2.4) * (8 + l)]], 3, RED, 0.2)); };
   S.grosse_bouchee = (ctx, r) => { paper(ctx, r); const p = [[-50, -6], [0, -8], [24, -20], [10, -38], [24, -52], [54, -56]];
     const k = 1.55, h = snakeHead(66, G, k, p), c = Math.cos(h[2]), sn = Math.sin(h[2]);
     at(ctx, h[0] + 16 * k * c, h[1] + 16 * k * sn, h[2] - Math.PI / 2, 1, () => angel(ctx, r, 0, 0, 0.92, { noHalo: true, shut: true }));   // la tête de l'ange est dans la gueule : on ne voit que ses ailes et sa robe

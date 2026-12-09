@@ -67,6 +67,7 @@ namespace Deck.UI
                         if (l.vfx == "bouchee" && l.targetId != l.sourceId) { w = "UNE BOUCHÉE"; wc = UiKit.Red; }
                         else if (l.vfx == "rodage") { w = "RODÉE"; wc = UiKit.Ochre; }
                         else if (l.vfx == "couteau_revient") { w = "LE COUTEAU REVIENT"; wc = UiKit.Ink; }
+                        else if (l.vfx == "peau_repousse") { w = "LA PEAU REPOUSSE" + (l.amount > 0 ? " : " + l.amount : ""); wc = UiKit.Green; }
                         if (w != null && hasTarget)
                         {
                             Vector2 at = new Vector2(c.x, c.y - size.y * 0.5f - 30f);
