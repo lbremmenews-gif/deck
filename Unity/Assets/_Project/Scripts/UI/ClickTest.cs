@@ -363,9 +363,23 @@ namespace Deck.UI
             // 3. L'hôtel : comptoir, achat, Échap, amélioration, repartir.
             if (_c.AdvanceUntil(me, v => v.phase == "Camp" && v.hasFlow && !v.flow.hotel.ready))
             {
-                yield return new WaitForSecondsRealtime(3.5f);
+                yield return new WaitForSecondsRealtime(0.8f);
+                yield return Shot("../interface-v2/unity_hall_entree.png"); // les cartes des héros entrent en basculant
+                yield return new WaitForSecondsRealtime(2.7f);
                 Settle();
                 yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot("../interface-v2/unity_hall.png");
+                // les jouets du hall (Loïc, 9 déc. : « la sonnette fait cling et s'anime ») : sonnette, puis une clé du tableau
+                int toys0 = Screen.DebugToyClicks;
+                yield return Click(new Vector2(1345f, 650f)); // la sonnette posée sur le comptoir, vue en capture à (1345, 655)
+                yield return new WaitForSecondsRealtime(0.15f);
+                yield return Shot("../interface-v2/unity_hall_sonnette.png");
+                Check(Screen.DebugToyClicks > toys0 && Screen.DebugToyLast == "sonnette", "un clic sur la sonnette du comptoir la fait sonner (« " + Screen.DebugToyLast + " »)");
+                yield return Click(new Vector2(1318f, 147f));
+                yield return new WaitForSecondsRealtime(0.2f);
+                Check(Screen.DebugToyLast.StartsWith("cle"), "un clic sur une clé du tableau la fait tinter (« " + Screen.DebugToyLast + " »)");
+                yield return Shot("../interface-v2/unity_hall_cle.png");
+                yield return new WaitForSecondsRealtime(0.6f);
                 yield return Click(new Vector2(1545f, 586f));
                 yield return new WaitForSecondsRealtime(0.4f);
                 Check(Screen.DebugHotelView == 1, "clic sur le colporteur : le comptoir s'ouvre");
@@ -596,7 +610,7 @@ namespace Deck.UI
                     _c.StepSeat(me);
                     if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 1))
                     {
-                        yield return new WaitForSecondsRealtime(1.0f);
+                        yield return new WaitForSecondsRealtime(2.6f); // les cartes des joueurs entrent en marchant 2 s, et ne se cliquent qu'à l'arrivée
                         Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_depositions_montrees.png");
                         // Le vote sur les cartes : un clic pose le bulletin plié, un autre clic le déplace, la fente prend la fiche blanche.
                         Check(Screen.DebugClueScreen == "tribunal_vote", "le tribunal vote sur les cartes des héros");
@@ -1195,6 +1209,7 @@ namespace Deck.UI
             const int Info = (int)Deck.Rules.Flow.FlowPhase.MapInfo;
             bool full = _c.fullGame;
             Deck.Authority.ArcanaAuthority.GrandMapMode = true;
+            Deck.Rules.Flow.ArcanaGame.BotsSabotage = false; // pas de bandeau « Quelque chose d'horrible » ni de soucoupe devant les captures
             bool ok = false;
             for (int seed = 31; seed < 61 && !ok; seed++)
             {
@@ -1208,9 +1223,48 @@ namespace Deck.UI
                 Settle(); yield return new WaitForSecondsRealtime(1.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
                 Check(Screen.DebugGridCard == "carte_christ", "le Christ cosmique pose sa carte à gauche du texte (« " + Screen.DebugGridCard + " »)");
                 yield return Shot("../grande-carte/unity_christ_cosmique.png");
+                // retours de Loïc du 9 décembre au soir : couché sur son lit, des petits singes dansent autour, et il soigne
+                Check(Screen.DebugChristMonkeys == 5, "cinq petits singes dansent autour du Christ (" + Screen.DebugChristMonkeys + ")");
+                yield return new WaitForSecondsRealtime(1.0f);
+                yield return Shot("../grande-carte/unity_christ_cosmique_b.png");
+                string said = string.Join(" / ", View(me).flow.notice.lines);
+                Check(said.Contains("regagne"), "le Christ soigne la table (« " + said + " »)");
+                Debug.Log("[CLIC] Christ : derniers mots « " + said + " » ; PV " + string.Join(", ", _c.Authority.Game.Run.Party.Select(p => p.Hp)));
             }
             else Check(false, "lot X : la table arrive sur le Christ cosmique");
-            Deck.Authority.ArcanaAuthority.GrandMapMode = false; _c.fullGame = full;
+            // la Carte au trésor (règles du 9 décembre au soir) : une case marquée, vue de tous, puis le Trésor pris
+            {
+                bool seen = false, took = false, shotCase = false;
+                for (int seed = 31; seed < 91 && !took; seed++)
+                {
+                    _c.NewGame(seed);
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                    if (!_c.AdvanceUntil(me, v => v.hasFlow && v.flow.grid != null && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Combat && v.flow.grid.cases.Any(c => c.kind == 17), 6000)) continue;
+                    seen = true;
+                    int chiefT = View(me).flow.grid.chief;
+                    int other = _c.Authority.Players.First(p => p != chiefT);
+                    if (!shotCase)
+                    {
+                        _c.SelectSeat(other);
+                        Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
+                        Check(true, "une Carte au trésor marque une case TRÉSOR, vue d'un joueur qui n'est pas le Chef (siège " + other + ")");
+                        yield return Shot("../grande-carte/unity_tresor_case.png");
+                        shotCase = true;
+                    }
+                    int taken0 = _c.Authority.Game.TreasuresTaken;
+                    _c.AdvanceUntil(other, v => _c.Authority.Game.TreasuresTaken > taken0 || v.over || (v.hasFlow && v.flow.grid != null && !v.flow.grid.cases.Any(c => c.kind == 17)), 6000);
+                    took = _c.Authority.Game.TreasuresTaken > taken0;
+                    Debug.Log("[CLIC] Carte au trésor, partie " + seed + " : pris " + took + ", gâtés " + _c.Authority.Game.TreasuresSpoiled + ", fin " + _c.Over);
+                    if (took)
+                    {
+                        _c.SelectSeat(other); Settle(); yield return new WaitForSecondsRealtime(1.0f); Settle();
+                        yield return Shot("../grande-carte/unity_tresor_pris.png");
+                    }
+                }
+                if (!seen) Check(false, "lot X : une Carte au trésor marque une case (60 parties essayées)");
+                else Check(took, "la table entre sur la case et prend le Trésor");
+            }
+            Deck.Authority.ArcanaAuthority.GrandMapMode = false; _c.fullGame = full; Deck.Rules.Flow.ArcanaGame.BotsSabotage = true;
         }
         private IEnumerator LotGrandeCarte(int me)
         {

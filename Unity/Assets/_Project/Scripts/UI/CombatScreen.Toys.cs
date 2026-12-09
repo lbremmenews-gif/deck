@@ -30,6 +30,8 @@ namespace Deck.UI
         private float ToyAge(string id, float now) => _toyAt.TryGetValue(id, out float at) ? now - at : 999f;
 
         /// <summary>Rend une image cliquable comme un jouet : le clic note l'heure et joue le bruit (sans le « clic » des vrais boutons).</summary>
+        /// <summary>Pour le test : jouets cliqués, et le dernier.</summary>
+        public int DebugToyClicks; public string DebugToyLast = "";
         private void ToyHit(Image zone, string id, string sound, float volume = 0.7f, string alsoWakes = null, float delay = 0f)
         {
             zone.raycastTarget = true;
@@ -37,7 +39,7 @@ namespace Deck.UI
             b.transition = Selectable.Transition.None;
             b.onClick.AddListener(() =>
             {
-                _toyAt[id] = Now;
+                _toyAt[id] = Now; DebugToyClicks++; DebugToyLast = id;
                 if (alsoWakes != null) _toyAt[alsoWakes] = Now + 0.5f;
                 Sfx.Varied(sound, volume, 0.05f, delay);
             });
