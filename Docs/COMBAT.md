@@ -1,7 +1,13 @@
 # Melchisedec : le combat à deck
 
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
-Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (304 tests) et équilibré par simulation.
+Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (305 tests) et équilibré par simulation.
+
+Ce qui a changé le 9 décembre au matin :
+
+- **Le sang versé revient à moitié** (choix de Loïc) : après un combat gagné, chaque héros récupère la moitié des PV que ses propres cartes lui ont coûtés. Jamais les coups des anges (section 13).
+- **Dix-sept cartes pont neuves** entre les styles d'une même classe, écrites et mesurées par le fil de recherche (section 4 bis).
+- **La partie en 4 étages** du fil « grande carte » est mesurée avec ces règles : la table gagne 52 % (section 16).
 
 Ce qui a changé le 8 décembre dans la nuit, à la demande de Loïc (« très peu de manières de regagner de la vie », pour que les gentils « perdent s'ils mettent trop de temps à trouver la sortie ») :
 
@@ -556,6 +562,7 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
 - **PV : la vie est rare.** Demande de Loïc du 8 décembre : très peu de moyens de regagner de la vie, pour que la table perde si elle traîne.
   - **Après un combat, rien ne revient.** On repart avec les PV qu'on avait à la fin (`Balance.HealAfterFightPercent` = 0). Un héros tombé revient à 1 PV. Seul le Crapaud récupère 4 PV (Sang Épais).
   - **En combat, une carte de soin ne referme que les blessures de ce combat.** Elle ne remonte jamais plus haut que les PV qu'on avait en entrant (`Balance.HealOnlyFightWounds`, `HeroView.StartHp`). À l'écran : un trait sur la barre de vie montre ce plafond. Une carte qui relève un héros tombé suit la même règle. Le soin reste utile pour tenir pendant un combat, mais il ne répare plus la partie.
+  - **Le sang versé revient à moitié.** Choix de Loïc du 9 décembre (« Rendre la moitié, toujours »). Les PV qu'un héros paie avec ses propres cartes (Saignée, Transfusion, Sang Brûlant…) lui reviennent à moitié à la fin d'un combat gagné, arrondi en dessous. Les coups des anges ne sont jamais rendus. Sans cela, le style du Sang tombait à 34 % de victoires. À l'écran de victoire : « Sang versé : 6, rendu : 3 » (`Balance.SelfBleedReturnPercent` = 50, `HeroView.SelfBled`, `CombatReport.SelfBled` et `BledBack`).
   - **Ce qui rend vraiment de la vie** (sans plafond) : le Carole Hotel (30 % des PV, et 12 de plus avec la Fiole de Larmes), deux fioles (L'Eau Bénite Tiède, L'Eau-de-Vie), quelques événements bien votés (section 8), et les gains de PV max.
   - Conséquence voulue : chaque combat de plus use la table pour de bon. Aller droit à la Porte, c'est arriver frais devant Melchisédech ; se laisser promener par le possédé, c'est arriver à moitié mort.
 - **Argent** : chaque combat gagné donne 20 pièces à chacun (35 pour un élite, 50 pour un boss). Une mention chez le Colporteur coûte 45.
@@ -926,16 +933,19 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 
 | Format | La table gagne | Deck à la fin |
 |---|---|---|
-| Grande carte, 7 pas | 54 % | 15 cartes, dont 3 de départ |
-| Grande carte, 9 pas | 58 % | 17 cartes, dont 3 de départ |
-| Grande carte, 11 pas | 50 % | 20 cartes, dont 2 de départ |
-| Grande carte, 13 pas | 37 % | 22 cartes, dont 2 de départ |
-| Grande carte, 16 pas (avant le bonus de la Nuit) | 26 % | 26 cartes, dont 2 de départ |
-| Démo du navigateur (6 combats, puis Melchisédech) | 51 % | |
-| Partie courte du simulateur | 67 % | 25 cartes |
-| Six chapitres | 60 % | 42 cartes |
+| **Partie en 4 étages (le vrai jeu)** | **52 %** | 35 cartes |
+| Carte unique, 7 pas | 57 % | 15 cartes, dont 3 de départ |
+| Carte unique, 9 pas | 62 % | 17 cartes, dont 3 de départ |
+| Carte unique, 11 pas | 55 % | 20 cartes, dont 2 de départ |
+| Carte unique, 13 pas | 41 % | 22 cartes, dont 2 de départ |
+| Carte unique, 16 pas (avant le bonus de la Nuit) | 31 % | 26 cartes, dont 2 de départ |
+| Démo du navigateur (6 combats, puis Melchisédech) | 54 % | |
+| Partie courte du simulateur | 69 % | 25 cartes |
+| Six chapitres | 64 % | 42 cartes |
 
-**Un essai éteint : « le sang versé revient ».** Avec la vie rare, le style du Sang (payer ses cartes en PV) tombe à 34 % d'après la sonde du fil de recherche, 10 points sous la moyenne. Sa proposition est codée mais éteinte (`Balance.SelfBleedReturnPercent` = 0, `SelfBleedFastRounds`) : un combat gagné en 5 tours ou moins rendrait les PV que les cartes du héros lui ont coûtés, jamais les coups des anges. C'est une exception à la règle de Loïc : elle attend son avis.
+**La partie en 4 étages.** Le jeu se joue maintenant en 4 étages (trois cartes 5×5 gardées par un sous-boss, puis une carte 7×7 avec Melchisédech : fil « grande carte »). Une partie fait environ 24 pas et 9 à 10 combats, et le déroulé écrit `run.Steps` = la moitié des pas de toute la partie. Mesuré sur 600 parties entières de robots avec les cartes pont et le sang rendu à moitié (`cartejeu 600` sur la branche du fil grande carte) : **la table gagne 52 %**, atteint Melchisédech 81 fois sur 100 et le bat 64 fois sur 100. La courbe de l'Éveil n'a donc pas été retouchée. À 120 parties, ce chiffre bouge de 9 points d'un tirage à l'autre : mesurer sur 600 au moins. Le deck final fait 35 cartes ; c'est épais, mais on peut refuser un paquet, et réduire les paquets à 2 cartes fait tomber la table à 37 %.
+
+**Le sang versé revient à moitié.** Avec la vie rare, le style du Sang (payer ses cartes en PV) tombait à 34 % d'après la sonde du fil de recherche, 10 points sous la moyenne. Loïc a choisi de rendre la moitié de ce sang après chaque combat gagné (section 13) : le Sang remonte à 49 %.
 
 **Traîner coûte cher.** Avant la vie rare, une marche de 16 pas gagnait encore 44 % : presque autant qu'une marche directe. Maintenant la pente est nette : 57 % en 9 pas, 26 % en 16. Avec les mêmes anges qu'avant et la vie rare, la table ne gagnait plus que 14 à 38 % : les anges frappent donc environ un quart moins fort, puisque chaque point de vie perdu compte jusqu'au bout.
 

@@ -402,8 +402,10 @@ namespace Deck.Rules.Arcana
         /// La vie est rare (demande de Loïc du 8 décembre, 21 h 58) : plus de soin après un combat. Les blessures restent d'un combat
         /// à l'autre, donc une table qui traîne arrive saignée devant Melchisédech.
         public int HealAfterFightPercent = 0;
-        /// Essai (fil de recherche) : à la fin d'un combat gagné, chaque héros récupère ce pourcentage des PV que SES PROPRES cartes lui ont fait perdre pendant ce combat. 0 = éteint.
-        public int SelfBleedReturnPercent = 0;
+        /// « Le sang versé revient à moitié » : à la fin d'un combat gagné, chaque héros récupère ce pourcentage des PV que SES PROPRES cartes
+        /// lui ont fait perdre pendant ce combat (jamais les coups des anges). Choix de Loïc du 9 décembre, 9 h 06 : « Rendre la moitié, toujours ».
+        /// Sans cela, avec la vie rare, le style du Sang tombait à 34 % de victoires.
+        public int SelfBleedReturnPercent = 50;
         /// Si plus de 0 : ce sang ne revient que si le combat est gagné en ce nombre de tours au plus (la table qui traîne ne récupère rien).
         public int SelfBleedFastRounds = 0;
         /// Le Carole Hotel est le seul endroit sûr où l'on récupère des PV (avec quelques événements et deux fioles).

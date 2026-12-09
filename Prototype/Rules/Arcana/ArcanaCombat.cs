@@ -879,7 +879,7 @@ namespace Deck.Rules.Arcana
                 case Sel.Self: return new[] { h };
                 case Sel.AllHeroes: return AliveHeroes.ToList();
                 case Sel.OtherHeroes: return AliveHeroes.Where(o => o != h).ToList();
-                case Sel.MostWounded: return new[] { MostWounded() };
+                case Sel.MostWounded: { HeroUnit w = MostWounded(); return w != null ? new[] { w } : new HeroUnit[0]; }
                 default: return th != null ? new[] { th } : new[] { h };
             }
         }
