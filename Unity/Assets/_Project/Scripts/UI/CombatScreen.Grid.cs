@@ -39,6 +39,8 @@ namespace Deck.UI
         private int _gridCrownFor = -99;      // le Chef dessiné la dernière fois (-99 : rien encore)
         private float _gridCrownAt = -100f;   // l'heure où la couronne a changé de tête
         private const float CrownPop = 0.7f;
+        /// <summary>Pour le test : la Nuit est tombée sur l'écran de la carte (papier assombri).</summary>
+        public bool DebugGridNight;
         /// <summary>Pour le test : nombre de fois où la couronne est tombée sur un nouveau Chef.</summary>
         public int DebugGridCrowns;
         private int _gridCoupPick = -1;   // le sabotage choisi par le possédé, en attente de sa case (-1 : aucun)
@@ -211,6 +213,16 @@ namespace Deck.UI
             DebugGridPhase = phase.ToString();
             DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0;
             PaperBack(_phase);
+            // La Nuit : quand elle est tombée, tout le papier s'assombrit ; les trois derniers pas avant elle, le compte passe au rouge.
+            int nightLeft = g.night - g.steps;
+            bool nightOn = nightLeft <= 0;
+            DebugGridNight = nightOn;
+            if (nightOn)
+            {
+                Image nv = GridBox(_phase, new Color(0.10f, 0.11f, 0.22f, 0.18f), "Nuit");
+                PlaceTL(nv.rectTransform, -200f, 66f, StageW + 400f, StageH + 400f);
+                nv.raycastTarget = false;
+            }
 
             // À gauche : le nom du lieu, où en est la marche, puis le plateau.
             TextMeshProUGUI head = Txt(_phase, "LE PARADIS", 34, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
@@ -218,9 +230,9 @@ namespace Deck.UI
             string region = g.cases.Where(c => c.x == g.x && c.y == g.y).Select(c => GridRegionNames[Mathf.Clamp(c.region, 0, 6)]).FirstOrDefault() ?? "";
             TextMeshProUGUI where = Txt(_phase, Caps(region), 19, CountGrey, true, TextAlignmentOptions.MidlineRight, 4);
             PlaceTL(where.rectTransform, GridX0 + 420f, 90f, GridCell * 9f - 420f, 32f);
-            string status = "Pas " + g.steps + "  ·  " + (g.steps >= g.night ? "la Nuit est tombée" : "la Nuit tombe au pas " + g.night)
+            string status = "Pas " + g.steps + "  ·  " + (nightOn ? "la Nuit est tombée" : nightLeft <= 3 ? "la Nuit tombe dans " + nightLeft + " pas" : "la Nuit tombe au pas " + g.night)
                 + (g.tribunalDone ? "" : "  ·  tribunal au pas " + g.tribunalAt);
-            TextMeshProUGUI st = Txt(_phase, status, 20, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI st = Txt(_phase, status, 20, nightLeft <= 3 ? UiKit.Red : UiKit.Ink, nightLeft <= 3, TextAlignmentOptions.MidlineLeft);
             st.enableAutoSizing = true; st.fontSizeMin = 14; st.fontSizeMax = 20;
             PlaceTL(st.rectTransform, GridX0, 132f, GridCell * 9f, 30f);
             TipOnText(st.rectTransform, "La marche", "Plus la table marche, plus les anges sont forts. Au pas " + g.night + ", la Nuit tombe : Melchisédech vient à vous, et il a eu le temps de se préparer.");
