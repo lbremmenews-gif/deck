@@ -165,7 +165,7 @@ namespace Deck.Rules.Arcana
             for (int i = 0; i < Party.Count; i++)
             {
                 int max = k.Heroes[i].MaxHp;
-                Party[i].Hp = Math.Min(max, Math.Max(1, k.Heroes[i].Hp) + max * b.HealAfterFightPercent / 100 + k.Heroes[i].Power(PassiveKind.HealAfterFight));
+                Party[i].Hp = Math.Min(max, Math.Max(1, k.Heroes[i].Hp) + max * b.HealAfterFightPercent / 100 + k.Heroes[i].Power(PassiveKind.HealAfterFight) + (b.SelfBleedFastRounds <= 0 || k.Round <= b.SelfBleedFastRounds ? k.Heroes[i].SelfBled * b.SelfBleedReturnPercent / 100 : 0));
                 Party[i].Gold += rep.Gold;
                 RelicsAfterCombat(i);
                 foreach (CardInst lost in k.Heroes[i].Cut) Party[i].Deck.Remove(lost);

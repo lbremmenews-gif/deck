@@ -216,6 +216,7 @@ namespace Deck.Rules.Arcana
                 case Op.Summon: Summon(h, fx.CardId); break;
                 case Op.Bite:
                     if (h.Familiar == null) { if (fx.CardId != null) Summon(h, fx.CardId); }
+                    else if (fx.X) { if (n > 0) FamiliarBite(h, tf, n); }
                     else FamiliarBite(h, tf, Math.Max(1, fx.Amount));
                     break;
                 case Op.Feed:

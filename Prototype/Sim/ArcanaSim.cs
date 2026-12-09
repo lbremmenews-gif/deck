@@ -151,6 +151,9 @@ namespace Deck.Sim
             // La vie rare : SOIN=apres,hotel,plafond (par défaut 0,30,1). SOIN=15,30,0 = l'ancien réglage.
             if ((v = Environment.GetEnvironmentVariable("SOIN")) != null) { int[] a = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.HealAfterFightPercent = a[0]; cat.Balance.HotelHealPercent = a[1]; cat.Balance.HealOnlyFightWounds = a[2] != 0; }
             if ((v = Environment.GetEnvironmentVariable("AVEU")) != null) cat.Balance.AveuDecay = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("SANGRETOUR")) != null) cat.Balance.SelfBleedReturnPercent = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("SANGVITE")) != null) cat.Balance.SelfBleedFastRounds = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("PONTSANS")) != null) foreach (string id in v.Split(',')) cat.Cards[id].Archetype2 = null;
             if ((v = Environment.GetEnvironmentVariable("PREMMAP")) != null) cat.Balance.PackRemoveMap = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FSHP")) != null) cat.Balance.FinalShortHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FSDMG")) != null) cat.Balance.FinalShortDamagePercent = int.Parse(v);

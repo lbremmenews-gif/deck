@@ -14,7 +14,7 @@ namespace Deck.Rules.Arcana
         {
             var c = new ArcanaCatalog();
             Tokens(c);
-            CrapaudCards(c); RatCards(c); HibouCards(c); SerpentCards(c); NeutralCards(c);
+            CrapaudCards(c); RatCards(c); HibouCards(c); SerpentCards(c); NeutralCards(c); BridgeCards(c);
             ArcanaFamiliars.Build(c);
             Classes(c); Mentions(c); Bestiary(c); Scenes(c);
             ArcanaRelics.Build(c);

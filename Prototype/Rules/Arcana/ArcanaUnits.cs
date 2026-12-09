@@ -73,6 +73,8 @@ namespace Deck.Rules.Arcana
         public HeroClass Class;
         public bool Possessed;
         public int Voices;
+        /// PV perdus ce combat par les cartes du héros lui-même (Saignée, Sang Brûlant...).
+        public int SelfBled;
         public readonly List<CardInst> Deck = new List<CardInst>();
         public readonly List<CardInst> Draw = new List<CardInst>();
         public readonly List<CardInst> Hand = new List<CardInst>();

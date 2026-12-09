@@ -171,7 +171,11 @@ namespace Deck.Rules.Arcana
                 text: f.Name + " frappe " + t.Name + " : " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
             int thorns = t.Thorns + t.TempThorns;
             if (thorns > 0) LoseHp(f, thorns, "verrues", f.Name + " se pique : " + thorns + ".");
+            int gash = t.Power(PassiveKind.HitGash);
+            if (gash > 0 && f.Alive) AddMark(t, f, Suit.Epee, gash);
             TraitOnHeroHurt(f, t, dealt);
+            int grudge = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForge) : 0;
+            if (grudge > 0) DoForge(t, grudge);
             int ranc = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForce) : 0;
             if (ranc > 0) { t.Force += ranc; Emit(AEvent.Buffed, actor: t.Id, target: t.Id, amount: ranc, vfx: "force", text: t.Name + " gagne " + ranc + " Force (Rancune)."); }
             if (!t.Alive) Down(t);
