@@ -214,6 +214,19 @@ namespace Deck.Rules.Arcana
             {
                 case Op.Form: SetForm(h, fx.Amount); break;
                 case Op.Summon: Summon(h, fx.CardId); break;
+                case Op.Gobble:
+                    foreach (FoeUnit gf in fx.Sel == Sel.AllEnemies ? AliveFoes.ToList() : tf != null && tf.Alive ? new List<FoeUnit> { tf } : new List<FoeUnit>())
+                        Gobble(h, gf);
+                    break;
+                case Op.Swallow: Swallow(h); break;
+                case Op.Knife:
+                    if (tf != null && tf.Alive)
+                    {
+                        foreach (FoeUnit o in Foes) if (o.KnifeCard == c) { o.KnifeBy = -1; o.KnifeCard = null; }
+                        tf.KnifeBy = h.Id; tf.Knife = n; tf.KnifeCard = c;
+                        Emit(AEvent.Buffed, actor: h.Id, target: tf.Id, card: c.Def.Id, amount: n, vfx: "couteau_plante", text: h.Name + " plante son couteau dans " + tf.Name + " : " + n + " dégâts à chaque carte qu'il joue.");
+                    }
+                    break;
                 case Op.Bite:
                     if (h.Familiar == null) { if (fx.CardId != null) Summon(h, fx.CardId); }
                     else if (fx.X) { if (n > 0) FamiliarBite(h, tf, n); }

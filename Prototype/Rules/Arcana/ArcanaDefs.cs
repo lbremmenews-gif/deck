@@ -36,7 +36,10 @@ namespace Deck.Rules.Arcana
         /// Les cartes OVNI (événement « L'Enlèvement »). Pierce : les anges visés perdent Amount PV, l'Armure n'arrête rien.
         /// Lift : la cible perd son prochain coup (un gardien : Affaibli Amount tours). Probe : montre à toute la table la main du héros visé.
         /// Signal : pose sur la cible Amount de chacune des quatre Marques.
-        Pierce, Lift, Probe, Signal
+        Pierce, Lift, Probe, Signal,
+        /// La Gueule du Serpent : Gober un ange (s'il meurt avant le prochain tour, une Proie arrive dans la main du Serpent) ; avaler une Proie.
+        /// Le Couteau Planté du Rat : Amount dégâts à cet ange pour chaque autre carte que le Rat joue.
+        Gobble, Swallow, Knife
     }
 
     /// Ce qui s'ajoute au montant d'un effet : Amount + Per × (ce que compte Scale).
@@ -44,7 +47,9 @@ namespace Deck.Rules.Arcana
     {
         None, Armor, MarkOnTarget, AttacksPlayed, ExhaustPile, OthersHitTarget, GageOnTarget, Kept, Counted,
         DoubleIfMarked,
-        Forge, CreatedThisTurn, MissingHp, AlliesEnded, SuitsOnTarget, Dime
+        Forge, CreatedThisTurn, MissingHp, AlliesEnded, SuitsOnTarget, Dime,
+        /// Per si le héros a avalé au moins une Proie ce tour, 0 sinon.
+        Belly
     }
 
     public enum CostRule { None, PerAllyAttacker, PerExhaustAnyone, PerKept }
@@ -66,7 +71,9 @@ namespace Deck.Rules.Arcana
         /// Familiers du Serpent : chaque carte Muée lui donne de la Morsure ; un familier revient seul au début du tour ; il mord deux fois.
         ExhaustFeeds, TurnSummon, FamiliarTwice,
         /// Cartes pont (ArcanaBridges.cs) : l'ange qui te frappe reçoit des Entailles ; un ange qui te blesse te fait forger ; tes Babioles posent des Gages.
-        HitGash, HurtForge, BabioleGage
+        HitGash, HurtForge, BabioleGage,
+        /// La Gueule du Serpent (ArcanaGueule.cs) : chaque Proie avalée frappe tous les anges ; chaque Proie avalée fait piocher.
+        SwallowAoe, SwallowDraw
     }
 
     public sealed class Fx
@@ -117,6 +124,10 @@ namespace Deck.Rules.Arcana
         public bool NeedsEmptyDraw;
         /// Trophée : gagne ce bonus de dégâts pour toute la partie chaque fois qu'elle achève un ennemi.
         public int KillGrow;
+        /// « Rodage » : après ce nombre d'utilisations dans la partie, la carte s'améliore toute seule (0 : pas de Rodage).
+        public int BreakIn;
+        /// « Peau de Crapaud » : tant que la carte est dans la main, chaque ange qui frappe le héros perd ces PV (et le premier coup du tour donne 1 Force).
+        public int HandThorns;
         /// Ce que fait le héros sur l'illustration, en une ligne (pour le fil qui dessine).
         public string Scene;
         public string Archetype;
@@ -308,6 +319,15 @@ namespace Deck.Rules.Arcana
         /// Ensuite le joueur choisit lui-même les cartes qui sortent (parmi tout son deck, cartes du paquet comprises, sauf les Malédictions).
         /// Le deck se construit puis s'affine : il gagne une carte par paquet au lieu de trois.
         public bool PackSort = true;
+        /// La Gueule : vrai = un ange reste Gobé jusqu'à sa mort ; faux = seulement jusqu'au début du prochain tour.
+        /// « Gober » : le Serpent avale tout rond un ange à qui il reste GobblePercent % de sa vie ou moins (plus GobbleBellyPer PV par point de Ventre).
+        /// Les gardiens et Melchisédech sont trop gros : ils ne s'avalent pas.
+        public int GobblePercent = 33;
+        public int GobbleBellyPer = 0;
+        /// Gober un gardien ou Melchisédech : une bouchée (une Proie) par tour au plus.
+        public bool GobbleBite = true;
+        /// Le Ventre ne grossit pas au-delà.
+        public int BellyMax = 12;
         /// La Maîtrise : quand un joueur a MasteryFirst cartes gagnées d'un même style, une carte de ce style vient en plus dans sa main
         /// au début de chaque combat ; à MasterySecond, la première carte de ce style qu'il joue à chaque tour coûte 1 de moins.
         public int MasteryFirst = 4;

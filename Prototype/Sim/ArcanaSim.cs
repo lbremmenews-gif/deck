@@ -150,6 +150,8 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("FIRST")) != null) { int[] a = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.FirstFightHp = a[0]; cat.Balance.FirstFightDamage = a[1]; }
             // La vie rare : SOIN=apres,hotel,plafond (par défaut 0,30,1). SOIN=15,30,0 = l'ancien réglage.
             if ((v = Environment.GetEnvironmentVariable("SOIN")) != null) { int[] a = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.HealAfterFightPercent = a[0]; cat.Balance.HotelHealPercent = a[1]; cat.Balance.HealOnlyFightWounds = a[2] != 0; }
+            if ((v = Environment.GetEnvironmentVariable("GOBE")) != null) { var gp = v.Split(','); cat.Balance.GobblePercent = int.Parse(gp[0]); if (gp.Length > 1) cat.Balance.GobbleBellyPer = int.Parse(gp[1]); if (gp.Length > 2) cat.Balance.BellyMax = int.Parse(gp[2]); if (gp.Length > 3) cat.Balance.GobbleBite = gp[3] != "0"; }
+            if ((v = Environment.GetEnvironmentVariable("SANSCARTE")) != null) foreach (string id in v.Split(',')) foreach (HeroClass hc in cat.Classes.Values) hc.Loot.Remove(id);
             if ((v = Environment.GetEnvironmentVariable("AVEU")) != null) cat.Balance.AveuDecay = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("SANGRETOUR")) != null) cat.Balance.SelfBleedReturnPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("SANGVITE")) != null) cat.Balance.SelfBleedFastRounds = int.Parse(v);

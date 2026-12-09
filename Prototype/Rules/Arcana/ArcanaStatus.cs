@@ -39,6 +39,7 @@ namespace Deck.Rules.Arcana
             if (vow > 0) Put(l, "aveu", "Aveu", vow, true, "La première carte que chaque héros joue sur lui à chaque tour donne " + vow + " Armure à ce héros. Baisse de " + Catalog.Balance.AveuDecay + " par tour.");
             if (pawn > 0) Put(l, "gage", "Gage", pawn, true, "À la fin du tour, s'il lui reste " + pawn + " PV ou moins, il tombe.");
             if (f.ExposedBy >= 0) Put(l, "expose", "Tenu", 0, true, "Ce tour, il subit le double des dégâts des autres joueurs que " + Hero(f.ExposedBy).Name + ".");
+            if (f.KnifeBy >= 0) Put(l, "couteau", "Couteau planté", f.Knife, true, "Chaque carte que joue " + Hero(f.KnifeBy).Name + " lui inflige " + f.Knife + " dégâts. S'il tombe, le couteau revient dans sa main.");
             if (f.RelayBy >= 0) Put(l, "relais", "Relais", 0, true, "La prochaine Attaque d'un autre joueur que " + Hero(f.RelayBy).Name + " sur lui est jouée deux fois.");
             if (f.Sap > 0) Put(l, "sape", "Sapé", f.Sap, true, "Chacun de ses coups fait " + f.Sap + " dégât" + (f.Sap > 1 ? "s" : "") + " de moins.");
             if (f.Force > 0) Put(l, "force", "Force", f.Force, false, "Chacun de ses coups fait +" + f.Force + " dégât" + (f.Force > 1 ? "s" : "") + ".");
@@ -50,6 +51,7 @@ namespace Deck.Rules.Arcana
         {
             var l = new List<StatusView>();
             if (h.Jailed > 0) Put(l, "enferme", "Enfermé", h.Jailed, true, "Il ne joue aucune carte et ne reçoit aucun coup, encore " + h.Jailed + " tour" + (h.Jailed > 1 ? "s" : "") + " si personne ne le libère.");
+            if (h.Belly > 0) Put(l, "ventre", "Ventre", h.Belly, false, "Proies avalées depuis le début de la partie (" + B.BellyMax + " au plus). Crochet et Le Boa frappent plus fort avec lui.");
             if (h.LostArm) Put(l, "bras_droit", "Un bras en moins", 0, true, "Il n'a aucune énergie un tour sur deux (les tours pairs), jusqu'à la Repousse.");
             if (h.Sealed) Put(l, "scelle", "Derrière la Porte", 0, true, "Ce tour, ses alliés ne peuvent rien jouer sur lui.");
             if (h.Isolated) Put(l, "isole", "Isolé", 0, true, "Au prochain tour, il sera séparé de ses alliés.");
