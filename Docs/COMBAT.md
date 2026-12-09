@@ -1,13 +1,14 @@
 # Melchisedec : le combat à deck
 
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
-Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (305 tests) et équilibré par simulation.
+Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (306 tests) et équilibré par simulation.
 
 Ce qui a changé le 9 décembre au matin :
 
 - **Le sang versé revient à moitié** (choix de Loïc) : après un combat gagné, chaque héros récupère la moitié des PV que ses propres cartes lui ont coûtés. Jamais les coups des anges (section 13).
 - **Dix-sept cartes pont neuves** entre les styles d'une même classe, écrites et mesurées par le fil de recherche (section 4 bis).
-- **La partie en 4 étages** du fil « grande carte » est mesurée avec ces règles : la table gagne 52 % (section 16).
+- **Le Tri** : un paquet, c'est toujours 3 cartes qui entrent et 2 qui sortent. Quand il n'y a plus de cartes de base en double, le joueur choisit lesquelles. Le deck se construit puis s'affine au lieu de gonfler (section 4 bis).
+- **La partie en 4 étages et 16 combats** du fil « grande carte » est mesurée avec ces règles : la table gagne 48 %, avec un deck final de 28 cartes au lieu de 48 (section 16).
 
 Ce qui a changé le 8 décembre dans la nuit, à la demande de Loïc (« très peu de manières de regagner de la vie », pour que les gentils « perdent s'ils mettent trop de temps à trouver la sortie ») :
 
@@ -168,7 +169,11 @@ Demandes de Loïc du 8 décembre : « on n'a pas le temps de faire un deck sympa
 2. un paquet d'**un autre style** de sa classe ;
 3. un **Pêle-Mêle** : pas de plan, mais des cartes un niveau plus rares. C'est le seul où peut se glisser une carte louche.
 
-Les 3 cartes entrent dans le deck et **une carte de base en sort** (celle qu'on a le plus en double) ; **deux** sur la grande carte, où les combats sont plus rares. Le deck passe ainsi de 10 cartes à une vingtaine, dont presque plus aucune carte de base.
+Les 3 cartes entrent dans le deck et **deux cartes en sortent** (une seule dans l'ancienne partie courte du simulateur). Tant qu'il reste des cartes de base en double, ce sont elles qui sortent, toutes seules.
+
+**Le Tri.** Après quatre ou cinq paquets, il ne reste plus de cartes de base en double. À partir de là, **le joueur choisit lui-même les 2 cartes qui sortent**, dans tout son deck ou dans le paquet qu'il prend (jamais une Malédiction). Il peut donc ne garder qu'une des trois cartes neuves, ou se débarrasser de deux vieilles cartes qui ne servent plus son style. S'il ne choisit pas, le jeu sort les cartes les moins utiles. Pourquoi : Loïc veut une vingtaine de combats par partie (9 décembre) ; avec 16 combats et 3 cartes par paquet, le deck finissait à 48 cartes et on ne revoyait plus ses meilleures cartes. Avec le Tri il finit à 28 cartes, et chaque paquet devient un vrai choix de construction. La démo du navigateur suit cette règle : le Tri arrive vers le cinquième combat.
+
+Code : `Balance.PackSort`, `CardPack.Sort` (combien de cartes à choisir), `run.SortCount(joueur)`, `run.TakePack(joueur, paquet, places)` où une place vaut 0..n-1 pour le deck d'avant le paquet et n + k pour la k-ième carte du paquet, `ArcanaRun.CanSort(carte)`, `ArcanaBot.PickSort` (le choix des robots, et du jeu quand le joueur ne choisit pas).
 
 **La Maîtrise.** Chaque paquet fait avancer un but visible :
 
@@ -933,25 +938,25 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 
 | Format | La table gagne | Deck à la fin |
 |---|---|---|
-| **Partie en 4 étages (le vrai jeu)** | **52 %** | 35 cartes |
-| Carte unique, 7 pas | 57 % | 15 cartes, dont 3 de départ |
-| Carte unique, 9 pas | 62 % | 17 cartes, dont 3 de départ |
-| Carte unique, 11 pas | 55 % | 20 cartes, dont 2 de départ |
-| Carte unique, 13 pas | 41 % | 22 cartes, dont 2 de départ |
-| Carte unique, 16 pas (avant le bonus de la Nuit) | 31 % | 26 cartes, dont 2 de départ |
-| Démo du navigateur (6 combats, puis Melchisédech) | 54 % | |
-| Partie courte du simulateur | 69 % | 25 cartes |
+| **Partie en 4 étages, 16 combats (le vrai jeu)** | **48 %** | 28 cartes |
+| Carte unique, 7 pas | 50 % | 14 cartes, dont 2 de départ |
+| Carte unique, 9 pas | 61 % | 15 cartes, dont 1 de départ |
+| Carte unique, 11 pas | 54 % | 16 cartes |
+| Carte unique, 13 pas | 40 % | 17 cartes |
+| Carte unique, 16 pas (avant le bonus de la Nuit) | 30 % | 18 cartes |
+| Démo du navigateur (6 combats, puis Melchisédech) | 57 % | 18 cartes |
+| Partie courte du simulateur | 63 % | 25 cartes |
 | Six chapitres | 64 % | 42 cartes |
 
-**La partie en 4 étages.** Le jeu se joue maintenant en 4 étages (trois cartes 5×5 gardées par un sous-boss, puis une carte 7×7 avec Melchisédech : fil « grande carte »). Une partie fait environ 24 pas et 9 à 10 combats, et le déroulé écrit `run.Steps` = la moitié des pas de toute la partie. Mesuré sur 600 parties entières de robots avec les cartes pont et le sang rendu à moitié (`cartejeu 600` sur la branche du fil grande carte) : **la table gagne 52 %**, atteint Melchisédech 81 fois sur 100 et le bat 64 fois sur 100. La courbe de l'Éveil n'a donc pas été retouchée. À 120 parties, ce chiffre bouge de 9 points d'un tirage à l'autre : mesurer sur 600 au moins. Le deck final fait 35 cartes ; c'est épais, mais on peut refuser un paquet, et réduire les paquets à 2 cartes fait tomber la table à 37 %.
+**La partie en 4 étages et 16 combats.** Le jeu se joue en 4 étages (fil « grande carte ») : environ 25 pas et 16 combats par partie depuis la demande de Loïc du 9 décembre (« une vingtaine de combats »), avec un Péage qui permet d'éviter certains combats et la Révélation du possédé en plein combat. Le déroulé écrit `run.Steps` = pas × 2 / 5. Mesuré sur 1 000 parties entières de robots (`cartejeu 1000` sur la branche du fil grande carte, avec le Tri) : **la table gagne 48 %**, atteint Melchisédech 72 fois sur 100 et le bat 67 fois sur 100 ; 27 % des tables meurent en chemin. Le deck final fait 28 cartes (48 sans le Tri). À 120 parties, ces chiffres bougent de 9 points d'un tirage à l'autre : mesurer sur 600 au moins.
 
 **Le sang versé revient à moitié.** Avec la vie rare, le style du Sang (payer ses cartes en PV) tombait à 34 % d'après la sonde du fil de recherche, 10 points sous la moyenne. Loïc a choisi de rendre la moitié de ce sang après chaque combat gagné (section 13) : le Sang remonte à 49 %.
 
 **Traîner coûte cher.** Avant la vie rare, une marche de 16 pas gagnait encore 44 % : presque autant qu'une marche directe. Maintenant la pente est nette : 57 % en 9 pas, 26 % en 16. Avec les mêmes anges qu'avant et la vie rare, la table ne gagnait plus que 14 à 38 % : les anges frappent donc environ un quart moins fort, puisque chaque point de vie perdu compte jusqu'au bout.
 
-Réglages (avec les cartes pont du 9 décembre) : partie courte, anges à 104 % de PV et 29 % de dégâts, Melchisédech à 155 % / 116 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {24, 28, 33, 38, 44, 50}, Melchisédech à 190 % / 120 %. Le format qui compte désormais est la grande carte ; les deux autres ne sont plus réglés au point près.
+Réglages (avec les cartes pont du 9 décembre) : partie courte, anges à 106 % de PV et 30 % de dégâts, Melchisédech à 162 % / 122 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {24, 28, 33, 38, 44, 50}, Melchisédech à 190 % / 120 %. Le format qui compte désormais est la grande carte ; les deux autres ne sont plus réglés au point près.
 
-**La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 94 % de PV + 5 par pas, 24 % de dégâts + 1 par pas. Melchisédech : 48 % de PV + 7 par pas, 38 % de dégâts + 5 par pas (`Balance.Awake...`). Pour comparer avec l'ancien réglage dans le simulateur : `SOIN=15,30,0` (soin après combat, soin de l'hôtel, plafond des soins). Les chiffres du tableau sont pris avec les proportions de cases du fil « grande carte » (près d'un pas sur deux est un combat). Pour que le deck change vite, **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
+**La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 94 % de PV + 5 par pas, 23 % de dégâts + 1 par pas. Melchisédech : 50 % de PV + 8 par pas, 40 % de dégâts + 5 par pas (`Balance.Awake...`, réglage du 9 décembre pour la partie à 16 combats : un peu moins de morts en chemin, un combat final un peu plus dur). Pour comparer avec l'ancien réglage dans le simulateur : `SOIN=15,30,0` (soin après combat, soin de l'hôtel, plafond des soins). Les chiffres du tableau sont pris avec les proportions de cases du fil « grande carte » (près d'un pas sur deux est un combat). Pour que le deck change vite, **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
 
 Ce qui suit date du 8 décembre à midi et n'est gardé que pour l'historique des réglages.
 

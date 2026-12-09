@@ -439,7 +439,7 @@ async function finish() {
   const rep = Run.after(G.run, c, G.traitor); renderDime();
   c.heroes.forEach((h, i) => { for (const lost of h.cut) { const k = G.party[i].deck.indexOf(lost); if (k >= 0) G.party[i].deck.splice(k, 1); } });
   const drops = Run.fiolesAfter(G.run, G.party, c, G.rng), tier = Math.min(2, (c.tier || 0) + (c.wagerHp > 0 ? 1 : 0));
-  G.party.forEach((p, i) => { if (i === G.me) return; Bag.takePack(p, Bot.pickPack(packsFor(i, tier), p.deck, i === G.traitor, G.rng)); });
+  G.party.forEach((p, i) => { if (i === G.me) return; Bag.takePack(p, Bot.pickPack(packsFor(i, tier), p.deck, i === G.traitor, G.rng), null, i === G.traitor); });
   await souvenir(c, drops, tier);
   const encD = DATA.encounters[STAGES[G.stage].enc] || {};
   if (encD.chest) await new Promise(res => { const [ov, p] = overlay(''); chestScreen(ov, p, '<h2>Ce qu\'elle tenait dans son poing</h2><p>' + encD.name + ' est tombée. Dans sa paume ouverte, il y avait de quoi continuer.</p>', res); });
@@ -473,17 +473,32 @@ function dimeShop(rep, finalNext, intro) {
     draw();
   });
 }
+// « Le Tri » : ce que dit l'écran des paquets sur les cartes qui sortent.
+function sortLine(me) { const K = DATA.bag, need = Bag.sortCount(me), auto = K.packRemove - need; if (!need) return auto > 1 ? auto + ' cartes de base en sortent' : 'une carte de base en sort'; return (auto > 0 ? auto + ' carte' + (auto > 1 ? 's' : '') + ' de base en sort' + (auto > 1 ? 'ent' : '') + ', et ' : '') + 'tu choisis ' + (need > 1 ? need + ' cartes' : 'une carte') + ' à sortir (le Tri)'; }
+// L'écran du Tri : le deck et les cartes du paquet ; on en désigne « need ». Rend les places choisies, null (le jeu choisit) ou false (retour).
+function pickSort(me, pack, need) {
+  return new Promise(res => {
+    const [ov, p] = overlay('<h2>Le Tri</h2><p>Tu prends « ' + pack.name + ' » : ses ' + pack.cards.length + ' cartes entrent. Ton deck n\'a plus de cartes de base en double : <b>choisis ' + (need > 1 ? need + ' cartes' : 'une carte') + ' à sortir</b>, dans ton deck ou dans le paquet. Ton deck s\'affine au lieu de gonfler.</p><p class="sortn"></p><p><button class="ghost" id="ok">Sortir ces cartes</button> <button class="ghost" id="auto">Laisser le jeu choisir</button> <button class="ghost" id="back">Revenir aux paquets</button></p><div class="picks small"></div>');
+    const chosen = new Set(), n0 = me.deck.length, all = me.deck.map((c, i) => ({ d: c.def, up: c.up, i, nw: false })).concat(pack.cards.map((d, k) => ({ d, up: false, i: n0 + k, nw: true })));
+    const upd = () => { p.querySelector('.sortn').innerHTML = 'Choisies : <b>' + chosen.size + ' / ' + need + '</b>'; p.querySelector('#ok').disabled = chosen.size !== need; };
+    for (const x of all) { if (x.d.kind === 'Malediction') continue; const b = cardPick(x.d, x.up); if (x.nw) b.classList.add('newcard'); b.onclick = () => { if (chosen.has(x.i)) { chosen.delete(x.i); b.classList.remove('cut'); } else if (chosen.size < need) { chosen.add(x.i); b.classList.add('cut'); } upd(); }; p.querySelector('.picks').append(b); }
+    upd();
+    p.querySelector('#ok').onclick = () => { if (chosen.size !== need) return; ov.remove(); res([...chosen]); };
+    p.querySelector('#auto').onclick = () => { ov.remove(); res(null); };
+    p.querySelector('#back').onclick = () => { ov.remove(); res(false); };
+  });
+}
 function souvenir(c, drops = [], tier = c.tier || 0) {
   return new Promise(res => {
     const names = G.party.map(q => DATA.classes[q.cls].name), me = G.party[G.me], packs = packsFor(G.me, tier); SFX.win();
     const fl = drops.length ? '<p class="recap"><b>Fioles trouvées :</b> ' + drops.map(d => (d.player === G.me ? 'toi' : names[d.player]) + ' : <span title="' + esc(DATA.fioles[d.id].text) + '"><b>' + short(DATA.fioles[d.id].name) + '</b></span>' + (d.passedBy >= 0 ? ' (' + (d.passedBy === G.me ? 'tes poches étaient' : 'les poches de ' + names[d.passedBy] + ' étaient') + ' pleines)' : '')).join(' · ') + '.</p>' : '';
-    const [ov, p] = overlay('<h2>Victoire</h2><p>Combat gagné en ' + c.round + ' tours' + (c.ga ? ', ' + c.ga + (c.ga > 1 ? ' Assauts généraux' : ' Assaut général') : '') + '. Choisis <b>un paquet</b> : ses ' + DATA.bag.packSize + ' cartes rejoignent ton deck pour le reste de la partie, et <b>une carte de base en sort</b>. Ton deck compte ' + me.deck.length + ' cartes.' + masteryLine(me) + (c.wagerHp > 0 ? ' <b>Pari gagné</b> : les cartes sont un niveau au-dessus.' : '') + '</p>' + lifeLine(c) + recapHtml(c) + fl + '<div class="packs"></div><button class="ghost" id="skip">Ne rien prendre</button>');
+    const [ov, p] = overlay('<h2>Victoire</h2><p>Combat gagné en ' + c.round + ' tours' + (c.ga ? ', ' + c.ga + (c.ga > 1 ? ' Assauts généraux' : ' Assaut général') : '') + '. Choisis <b>un paquet</b> : ses ' + DATA.bag.packSize + ' cartes rejoignent ton deck pour le reste de la partie, et <b>' + sortLine(me) + '</b>. Ton deck compte ' + me.deck.length + ' cartes.' + masteryLine(me) + (c.wagerHp > 0 ? ' <b>Pari gagné</b> : les cartes sont un niveau au-dessus.' : '') + '</p>' + lifeLine(c) + recapHtml(c) + fl + '<div class="packs"></div><button class="ghost" id="skip">Ne rien prendre</button>');
     for (const k of packs) {
       const list = '<ul class="pack">' + k.cards.map(d => '<li class="' + d.rarity + (d.louche ? ' louche' : '') + '"><b>' + d.name + '</b><span class="rar">' + (d.arch === 'ovni' ? 'OVNI' : RAR[d.rarity]) + (d.accord ? ' · carte d\'Accord' : '') + (d.louche ? ' · louche' : '') + (d.arch2 && DATA.styles[d.arch2] ? ' · pont : ' + Bag.styleName(d) : '') + '</span>(' + d.cost + ') ' + G.c.describe({ def: d, up: false, bonus: 0, kept: 0 }) + goesWithLine(d, me.deck) + '</li>').join('') + '</ul>';
       const have = k.style ? me.deck.filter(c => inStyle(c.def, k.style) && c.def.rarity !== 'Depart').length : 0, K = DATA.bag, after = have + k.cards.filter(d => inStyle(d, k.style)).length;
       const goal = !k.style ? '' : '<small class="goal">Tu as ' + have + ' carte' + (have > 1 ? 's' : '') + ' de ce style. Avec ce paquet : <b>' + after + '</b>' + (after >= K.masterySecond ? (have >= K.masterySecond ? ' (Maîtrise complète).' : ' : <b>second palier de Maîtrise</b>.') : after >= K.masteryFirst ? (have >= K.masteryFirst ? ' sur ' + K.masterySecond + ' pour le second palier.' : ' : <b>premier palier de Maîtrise</b>.') : ' sur ' + K.masteryFirst + ' pour la Maîtrise.') + '</small>';
       const b = el('button', 'pick opt bag take' + (k.mine ? ' mine' : ''), '<span class="rar">' + (k.mine ? 'ton style' : k.style ? 'un autre style' : 'un peu de tout') + '</span><b>' + k.name + '</b><small>' + k.text + '</small>' + goal + list);
-      b.onclick = () => { const gone = Bag.takePack(me, k); logLine('Tu prends le paquet « ' + k.name + ' » : ' + k.cards.map(d => d.name).join(', ') + '.' + (gone.length ? ' ' + gone.map(d => d.name).join(', ') + ' quitte ton deck.' : ''), 'ac'); ov.remove(); res(); };
+      b.onclick = async () => { if (ov.dataset.busy) return; const need = Bag.sortCount(me); let sort = null; if (need > 0) { ov.dataset.busy = '1'; ov.style.display = 'none'; sort = await pickSort(me, k, need); ov.style.display = ''; delete ov.dataset.busy; if (sort === false) return; } const gone = Bag.takePack(me, k, sort, false); logLine('Tu prends le paquet « ' + k.name + ' » : ' + k.cards.map(d => d.name).join(', ') + '.' + (gone.length ? ' ' + gone.map(d => d.name).join(', ') + (gone.length > 1 ? ' quittent' : ' quitte') + ' ton deck.' : ''), 'ac'); ov.remove(); res(); };
       p.querySelector('.packs').append(b);
     }
     p.querySelector('#skip').onclick = () => { ov.remove(); res(); };

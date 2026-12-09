@@ -224,3 +224,9 @@ header .dime{border:2px solid var(--shadow);background:#e6dcef;color:var(--shado
 
 .bar em.notch{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed var(--ink);opacity:.75;pointer-events:none}
 .life{font-size:13px;border-left:3px solid var(--coupe);padding-left:8px}
+.pick.cardpick.cut{outline:3px solid var(--baton);opacity:.55}
+.pick.cardpick.cut::after{content:'sort';position:absolute;top:6px;right:8px;background:var(--baton);color:#fff;font-size:11px;padding:1px 6px;letter-spacing:.06em;text-transform:uppercase}
+.pick.cardpick.newcard::before{content:'du paquet';position:absolute;top:6px;left:8px;background:var(--ink);color:#f3ecdc;font-size:10px;padding:1px 6px;letter-spacing:.06em;text-transform:uppercase;z-index:2}
+.pick.cardpick{position:relative}
+.sortn{font-size:14px}
+button:disabled{opacity:.4;cursor:default}
