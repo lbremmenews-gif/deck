@@ -93,10 +93,10 @@ namespace Deck.Rules.Arcana
                 null, "Le rat laisse son couteau planté dans le dos d'un ange et s'en va en sifflotant ; le manche tremble encore.");
             knife.Exhaust = true;
             ArcanaCard skin = Bridge(Card(c, Crapaud, PC, "riposte", "peau_de_crapaud", "Peau de Crapaud", 0, P, Aim.None,
-                "Injouable. Veille. Tant qu'elle est dans ta main : chaque ange qui te frappe perd 4 PV, et le premier coup de chaque tour te donne 1 Force.",
+                "Injouable. Veille. Tant qu'elle est dans ta main : chaque ange qui te frappe perd 3 PV, et le premier coup de chaque tour te donne 1 Force.",
                 new Fx[0]),
                 null, "Le crapaud ne bouge pas ; l'ange qui vient de le frapper regarde sa main couverte de cloques.");
-            skin.Unplayable = true; skin.Retain = true; skin.HandThorns = 4;
+            skin.Unplayable = true; skin.Retain = true; skin.HandThorns = 3;
         }
     }
 }

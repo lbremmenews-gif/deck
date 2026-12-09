@@ -105,7 +105,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, C1, "base", "gifle", "Gifle Palmée", 1, A, Aim.Enemy, "{0} dégâts. Pioche 1.", Dmg(9), Draw(1));
             Card(c, K, C1, "carapace", "ventre_dur", "Ventre Dur", 1, P, Aim.None, "{0} Armure. Pioche 1.", Arm(8), Draw(1));
             Card(c, K, C1, "entaille", "morsure_baveuse", "Morsure Baveuse", 1, A, Aim.Enemy, "{0} dégâts. {1} Entaille.", Dmg(7), Put(Suit.Epee, 1));
-            Card(c, K, C1, "riposte", "gonflement", "Gonflement", 2, P, Aim.None, "{0} Armure. Ce tour, qui te frappe subit 4.", Arm(12), new Fx { Op = Op.TempThorns, Amount = 4, NoUp = true });
+            Card(c, K, C1, "riposte", "gonflement", "Gonflement", 2, P, Aim.None, "{0} Armure. Ce tour, qui te frappe subit 3.", Arm(12), new Fx { Op = Op.TempThorns, Amount = 3, NoUp = true });
             Card(c, K, C1, "riposte", "provocation", "Provocation", 1, P, Aim.Other, "{0} Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi.", Arm(8), F(Op.Taunt)).Accord = true;
             Card(c, K, C1, "entaille", "bond", "Bond", 1, A, Aim.Enemy, "{0} dégâts, 2 fois.", Dmg(4, 2));
             ArcanaCard po = Card(c, K, C1, "carapace", "peau_offerte", "Peau Offerte", 1, P, Aim.Other, "Un allié gagne autant d'Armure que tu en as. Mue.", F(Op.GiveArmorEqual));
@@ -113,7 +113,7 @@ namespace Deck.Rules.Arcana
 
             Card(c, K, PC, "entaille", "demembrement", "Démembrement", 1, A, Aim.Enemy, "{0} dégâts. Le double si la cible porte une Entaille.", new Fx { Op = Op.Damage, Amount = 8, Scale = Scale.DoubleIfMarked, Suit = Suit.Epee });
             Card(c, K, PC, "entaille", "rouleau", "Rouleau", 0, A, Aim.Enemy, "{0} dégâts, +2 par Entaille sur la cible.", DmgS(3, Scale.MarkOnTarget, 2, Suit.Epee));
-            Power(c, K, PC, "riposte", "verrues", "Verrues", 1, "Qui te frappe subit {p}.", PassiveKind.None, 3).Effects.Add(new Fx { Op = Op.Thorns, Amount = 3 });
+            Power(c, K, PC, "riposte", "verrues", "Verrues", 1, "Qui te frappe subit {p}.", PassiveKind.None, 2).Effects.Add(new Fx { Op = Op.Thorns, Amount = 2 });
             Power(c, K, R, "carapace", "maree", "Marée", 2, "Chaque fois qu'une de tes cartes te donne de l'Armure : {p} dégâts à un ennemi au hasard.", PassiveKind.OnArmorGainDamage, 5);
             ArcanaCard lc = Card(c, K, R, "entaille", "langue_collante", "Langue Collante", 2, P, Aim.Enemy, "Ce tour, la cible subit le double des dégâts des AUTRES joueurs. 2 Entailles. Mue.", F(Op.Expose), new Fx { Op = Op.Mark, Suit = Suit.Epee, Amount = 2, NoUp = true });
             lc.Exhaust = true; lc.Accord = true; lc.UpCost = true;
@@ -146,8 +146,8 @@ namespace Deck.Rules.Arcana
             // --- L'équipe ---
             ArcanaCard ps = Card(c, K, C1, "entaille", "premier_sang", "Premier Sang", 1, A, Aim.Enemy, "{0} dégâts. Si personne d'autre n'a encore joué ce tour : {1} Entailles et pioche 1.", Dmg(8), First(Put(Suit.Epee, 2)), First(Draw(1)));
             ps.Accord = true;
-            Card(c, K, C1, "riposte", "renfort", "Renfort", 1, P, Aim.Other, "Un allié gagne {0} Armure.", Arm(10, Sel.Target)).Accord = true;
-            Card(c, K, PC, "riposte", "ralliement", "Tous Derrière Moi", 2, P, Aim.None, "TOUS les héros gagnent {0} Armure.", Arm(9, Sel.AllHeroes)).Accord = true;
+            Card(c, K, C1, "riposte", "renfort", "Renfort", 1, P, Aim.Other, "Un allié gagne {0} Armure.", Arm(8, Sel.Target)).Accord = true;
+            Card(c, K, PC, "riposte", "ralliement", "Tous Derrière Moi", 2, P, Aim.None, "TOUS les héros gagnent {0} Armure.", Arm(7, Sel.AllHeroes)).Accord = true;
             Power(c, K, L, "riposte", "mur_vivant", "Mur Vivant", 2, "Quand une de tes cartes te donne de l'Armure, chaque allié en gagne la moitié.", PassiveKind.ShareArmorHalf, 1, true).Accord = true;
         }
 
