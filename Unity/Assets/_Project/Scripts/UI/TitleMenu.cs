@@ -324,7 +324,10 @@ namespace Deck.UI
         private void DrawHero()
         {
             string cls = _shownCls;
-            SetLavis(cls);
+            bool locked = !Profile.Open(cls);
+            // Un héros pas encore débloqué ne se montre pas du tout (Loïc, 9 décembre : « pour plus de mystère ») :
+            // ni son nom, ni sa couleur de fond, ni son dessin, ni ce qui l'ouvre.
+            if (!locked) SetLavis(cls); else if (_lavisA.texture == null) SetLavis("rat");
             HeroClass hc = _cat != null && _cat.Classes.TryGetValue(cls, out HeroClass h) ? h : null;
             int gold = new FlowOptions().StartGold;
 
@@ -332,11 +335,10 @@ namespace Deck.UI
             PlaceTL(fiche.rectTransform, 146, 280, 790, 430);
             fiche.color = new Color(1, 1, 1, 0.9f);
             if (fiche.sprite == null) fiche.color = new Color(0.114f, 0.102f, 0.137f, 0.9f);
-            TextMeshProUGUI name = Txt(_page, Caps(hc != null ? hc.Name : cls), 78, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft, 2);
+            TextMeshProUGUI name = Txt(_page, locked ? "???" : Caps(hc != null ? hc.Name : cls), 78, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft, 2);
             PlaceTL(name.rectTransform, 200, 366 - 50, 700, 100);
-            bool locked = !Profile.Open(cls);
             DebugShownLocked = locked;
-            if (locked) DrawLockedHero(hc);
+            if (locked) DrawLockedHero();
             else
             {
             Image heart = Img(_page, "picto_coeur", "Coeur"); Place(heart.rectTransform, 218, 446, 34, 34);
@@ -514,7 +516,7 @@ namespace Deck.UI
 
         private void Pick(string cls)
         {
-            // pas encore débloqué sur cette machine : on montre sa fiche (ce qui l'ouvre), on ne le prend pas
+            // pas encore débloqué sur cette machine : on montre une carte retournée (rien de lui), on ne le prend pas
             if (!Profile.Open(cls)) { Sfx.Play("carte_refusee", 0.6f); if (_shownCls != cls) { _shownCls = cls; _cardIn = Time.time; Show(Page.Hero); } return; }
             if (_tableSeats != null) { if (TakenBy(cls) != null) { Sfx.Play("carte_refusee", 0.6f); return; } _cls = cls; _shownCls = cls; _picked = true; _cardIn = Time.time; Sfx.Play("carte_prise", 0.8f); TablePick?.Invoke(cls); Show(Page.Hero); return; }
             _cls = cls; _shownCls = cls; _picked = true;
@@ -776,27 +778,39 @@ namespace Deck.UI
             return GreyboxArt.Extra("Decors/" + name); // lavis du Poisson et du Chien : Resources/Decors
         }
 
-        /// <summary>La fiche d'un héros pas encore débloqué : ce qui l'ouvre, et une carte sombre à la place de la sienne.</summary>
-        private void DrawLockedHero(HeroClass hc)
+        /// <summary>
+        /// La fiche d'un héros pas encore débloqué : rien de lui ne se voit (Loïc, 9 décembre : « je préfère si on ne voit pas du tout
+        /// la carte pour plus de mystère »). Une carte retournée (dos sombre, filet jaune, « ? » dans un rond), « ??? » pour nom (le titre de la fiche),
+        /// pas de numéro d'arcane, pas de phrase de déblocage. La même pour le Poisson et pour le Chien.
+        /// Maquette : /mnt/project-files/heros/choix-du-heros-6.png.
+        /// </summary>
+        private void DrawLockedHero()
         {
-            TextMeshProUGUI k = Txt(_page, "HÉROS À DÉBLOQUER", 27, HpRed, true, TextAlignmentOptions.MidlineLeft, 3);
+            TextMeshProUGUI k = Txt(_page, "HÉROS CACHÉ", 27, HpRed, true, TextAlignmentOptions.MidlineLeft, 3);
             PlaceTL(k.rectTransform, 200, 426, 680, 40);
-            TextMeshProUGUI t = Txt(_page, hc != null && !string.IsNullOrEmpty(hc.UnlockText) ? hc.UnlockText : "Pas encore débloqué.", 27, UiKit.Cream, false, TextAlignmentOptions.TopLeft);
+            TextMeshProUGUI t = Txt(_page, "Personne ne sait encore qui c'est.\nIl viendra quand la table l'aura mérité.", 27, UiKit.Cream, false, TextAlignmentOptions.TopLeft);
             t.textWrappingMode = TextWrappingModes.Normal;
             t.lineSpacing = 2f;
             PlaceTL(t.rectTransform, 200, 490, 680, 100);
-            // la carte : même place et même pente que celle d'un héros, sombre, un point d'interrogation
+            // la carte retournée : même place et même pente que celle d'un héros
             const float w = 548f, h = w * 1.5625f;
-            RectTransform box = UiKit.Rect("Carte verrouillée", _page);
+            RectTransform box = UiKit.Rect("Carte retournée", _page);
             Place(box, 1176f + 274f, 74f + 428f, w, h);
             box.localEulerAngles = new Vector3(0, 0, -1.7f);
-            Image paper = Img(box, null, "Papier"); paper.color = UiKit.Cream; Local(paper.rectTransform, 0, 0, w, h);
-            UiKit.InkOutline(paper.gameObject, 6f);
-            Image dark = Img(box, null, "Nuit"); dark.color = UiKit.Ink; Local(dark.rectTransform, 0, -4f, w - 76f, h - 190f);
-            TextMeshProUGUI q = Txt(box, "?", 300, UiKit.Cream, true, TextAlignmentOptions.Center);
-            Local(q.rectTransform, 0, -10f, 300, 360);
-            TextMeshProUGUI nm = Txt(box, Caps(hc != null ? hc.Name : "?"), 40, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
-            Local(nm.rectTransform, 0, h * 0.5f - 62f, w - 80f, 56);
+            Image paper = Img(box, null, "Bord"); paper.color = UiKit.Cream; Local(paper.rectTransform, 0, 0, w, h);
+            Image dark = Img(box, null, "Dos"); dark.color = UiKit.Hex(0x15131a); Local(dark.rectTransform, 0, 0, w - 16f, h - 16f);
+            // le filet jaune : quatre traits fins, en retrait du bord
+            float fw = w - 64f, fh = h - 64f;
+            foreach ((float x, float y, float lw, float lh) in new[] { (0f, -fh * 0.5f, fw, 4f), (0f, fh * 0.5f, fw, 4f), (-fw * 0.5f, 0f, 4f, fh), (fw * 0.5f, 0f, 4f, fh) })
+            {
+                Image line = Img(box, null, "Filet"); line.color = UiKit.Ochre; Local(line.rectTransform, x, y, lw, lh);
+            }
+            // le rond et son point d'interrogation
+            Image ring = Img(box, "pastille_compte", "Rond"); ring.color = UiKit.Ochre; Local(ring.rectTransform, 0, 0, 272, 272);
+            Image hole = Img(box, "pastille_compte", "Rond sombre"); hole.color = UiKit.Hex(0x15131a); Local(hole.rectTransform, 0, 0, 260, 260);
+            if (ring.sprite == null) { ring.enabled = false; hole.enabled = false; }
+            TextMeshProUGUI q = Txt(box, "?", 190, UiKit.Ochre, true, TextAlignmentOptions.Center);
+            Local(q.rectTransform, 0, -4f, 240, 240);
             _bigCard = box;
         }
 
