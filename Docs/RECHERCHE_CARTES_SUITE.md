@@ -310,6 +310,32 @@ Les coups des anges ne sont jamais rendus. Une table lente ne récupère rien. L
 
 Le Sang remonte de 15 points, au niveau de la moyenne. La table gagne aussi un peu (+3,5), parce que les autres styles ont aussi des cartes qui coûtent des PV (Saignée, Donner de Soi). C'est codé mais **éteint** (`Balance.SelfBleedReturnPercent = 100` et `SelfBleedFastRounds = 5` pour l'allumer ; variables `SANGRETOUR` et `SANGVITE` dans le Sim). C'est un choix de règle autour de la décision de Loïc, à lui de le valider. À l'écran, il faudrait compter les tours restants (« Sang versé : 6, rendu si l'ange tombe avant le tour 6 »).
 
+## 4 quater. 9 décembre au soir : la Saisie et la Forge, les deux styles les plus bas
+
+Mesures sur la tête aa2a09c du fil du combat, deux séries de 10 000 parties chacune (graines décalées avec `SEEDOFF`), moyenne de la table 53 à 54 %. Au départ, la Saisie (Gage du Rat) est à 44 % et la Forge (l'Épée du Crapaud) à 48-49 %.
+
+**Pourquoi la Saisie perd.** Le Gage ne sert que lorsqu'il atteint les PV de l'ange, et la saisie n'a lieu qu'à la fin du tour des héros. Tant que le seuil n'est pas atteint, le Gage ne fait rien, alors que les anges frappent. Toutes les cartes du style sont entre 44 et 49 % de victoires.
+
+| Essai | Saisie (série 1 / série 2) | Table |
+| --- | --- | --- |
+| Rien | 44,1 / 43,9 | 53,0 / 53,9 |
+| Saisie immédiate : l'ange est saisi dès que son Gage atteint ses PV, pendant le tour | 45,9 / 47,1 | 53,2 / 54,9 |
+| Plus de Gage : Mise en Gage 11, Chapardage 7 Gages, Surenchère 10 | 47,1 / 50,4 | 53,5 / 55,4 |
+| **Les deux** | **51,6 / 50,9** | 54,4 / 55,7 |
+
+La saisie immédiate rapporte peu en chiffres, mais elle change la façon de jouer. « J'ai mis 20 Gages, descends-le sous 20 ! » : l'allié qui tape voit l'ange tomber sous son coup. C'est exactement le combo à deux, lisible et satisfaisant, que Loïc demande. Je conseille les deux ensemble. À l'écran, il faudrait un trait sur la barre de vie de l'ange, à la hauteur de son Gage. Essai : `/mnt/project-files/recherche/essai-saisie-immediate.diff` (variable `SAISIE=1`).
+
+**Pourquoi la Forge perd.** L'Épée fait presque tous les dégâts du style, et elle repart de zéro à chaque combat : la mise en place est trop lente.
+
+| Essai | Forge (série 1 / série 2) | Table |
+| --- | --- | --- |
+| Rien | 47,8 / 48,7 | 53,0 / 53,9 |
+| L'Épée coûte 1 au lieu de 2 | 69,5 / 69,4 | 58,4 / 59,2 |
+| Forge +1 (Coup d'Enclume 4, Ventre-Fourneau 5, Main sur la Garde 3) | 50,5 / 51,8 | 54,0 / 54,8 |
+| **Forge +2 (Coup d'Enclume 5, Ventre-Fourneau 6, Main sur la Garde 4)** | **54,5 / 56,8** | 54,6 / 55,6 |
+
+L'Épée à 1 énergie est beaucoup trop forte, à ne pas faire. Forge +2 met le style à la moyenne. Forge +1 ne fait que la moitié du chemin.
+
 ## 5. Pour refaire les mesures
 
 La sonde est un fichier local (`Prototype/Sim/Probe.cs` plus trois lignes dans `ArcanaSim.cs`), pas poussé sur la branche du combat pour ne pas la gêner. Elle tient en 120 lignes : je peux la remettre au fil du combat s'il la veut. Variables utilisées pour les essais : `PACKSET` (changer les cartes d'un bagage) et `BAGUP` (bagage amélioré pour certains styles).
