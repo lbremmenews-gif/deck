@@ -283,7 +283,7 @@ namespace Deck.Rules.Arcana
                 {
                     hv.Hand = h.Hand.Select(c => new CardView
                     {
-                        Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), Text = ArcanaText.Describe(this, h, c), ShadowText = ArcanaText.ShadowNote(this, h, c),
+                        Id = c.Def.Id, Name = c.Label, Cost = CostOf(h, c), PrintedCost = c.Def.CostX ? CostOf(h, c) : PrintedCost(c), CostWhy = CostNote(h, c), Text = ArcanaText.Describe(this, h, c), ShadowText = ArcanaText.ShadowNote(this, h, c),
                         Playable = !Announcing && !c.Def.Unplayable && CostOf(h, c) <= h.Energy && !h.Ended && h.Jailed == 0 && !(c.Def.NeedsEmptyDraw && h.Draw.Count > 0) && (CardCap == 0 || CardsThisRound < CardCap) && !AtoutBlocked(h, c) && !NothingToGive(h, c), Aim = c.Def.Aim,
                         ClassId = c.Def.ClassId, Kind = c.Def.Kind, Rarity = c.Def.Rarity, Vfx = c.Def.Vfx, Up = c.Up, BreakIn = c.Def.BreakIn, Uses = c.Uses, Style = ArcanaBag.StyleName(Catalog, c.Def),
                         MainOp = c.Def.Effects.Count > 0 ? c.Def.Effects[0].Op.ToString() : c.Def.Kind.ToString()
@@ -406,6 +406,8 @@ namespace Deck.Rules.Arcana
     public sealed class CardView
     {
         public string Id; public string Name; public int Cost; public string Text; public bool Playable; public Aim Aim;
+        /// PrintedCost : le coût écrit sur la carte ; Cost peut s'en écarter en combat, CostWhy dit pourquoi (vide sinon).
+        public int PrintedCost; public string CostWhy;
         public string ClassId; public CardKind Kind; public Rarity Rarity; public string MainOp; public string Vfx; public bool Up;
         /// « Rodage » : la carte s'améliore toute seule après BreakIn utilisations dans la partie ; Uses = déjà faites. BreakIn 0 : pas de Rodage.
         public int BreakIn; public int Uses;

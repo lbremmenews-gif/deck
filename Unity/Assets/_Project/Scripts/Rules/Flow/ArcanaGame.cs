@@ -1789,7 +1789,7 @@ namespace Deck.Rules.Flow
                     ArcanaCard d = Cat.Cards[cv.Id];
                     c.hand.Add(new CardV
                     {
-                        index = i, id = cv.Id, name = cv.Name, text = cv.Text, cost = cv.Cost, playable = cv.Playable, aim = (int)cv.Aim,
+                        index = i, id = cv.Id, name = cv.Name, text = cv.Text, cost = cv.Cost, baseCost = cv.PrintedCost, costWhy = cv.CostWhy ?? "", playable = cv.Playable, aim = (int)cv.Aim,
                         kind = KindName(cv.Kind), classId = Frame(d), rarity = cv.Rarity.ToString().ToLowerInvariant(), glyph = Glyph(cv.MainOp, cv.Kind),
                         up = cv.Up, louche = d.Louche, shadowText = cv.ShadowText ?? "", atout = d.Rarity == Rarity.Atout,
                         breakIn = cv.BreakIn, uses = cv.Uses,

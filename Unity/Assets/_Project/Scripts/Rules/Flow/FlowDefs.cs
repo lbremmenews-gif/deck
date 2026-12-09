@@ -185,6 +185,8 @@ namespace Deck.Rules.Flow
         public string id = "";
         public string name = "";
         public string text = "";
+        public int baseCost = -1;   // en main : le coût écrit sur la carte ; -1 hors de la main
+        public string costWhy = ""; // en main : pourquoi « cost » s'écarte du coût écrit (Maîtrise, tampon REFUSÉ…), vide sinon
         public string flavor = "";  // une ligne d'ambiance sous l'effet (cartes de Melchisédech seulement, souvent vide)
         public string shadowText = "";  // main du Hibou en Ombre : ce que la carte fait vraiment (« En Ombre : 7 dégâts à un ange. »), à écrire en violet sous le texte ; vide sinon
         public int cost;

@@ -61,6 +61,8 @@ namespace Deck.UI
             public List<bool> HostAuto = new List<bool>();
             /// <summary>Bascule le robot pour le joueur de ce rang dans HostNames.</summary>
             public Action<int> HostAutoToggled;
+            /// <summary>En ligne : quitter la partie (bouton « QUITTER LA PARTIE » du menu Échap). Null : pas de bouton.</summary>
+            public Action Leave;
         }
 
         public void Build(Camera cam, GreyboxArt art = null)

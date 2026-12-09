@@ -329,24 +329,40 @@ namespace Deck.UI
                 if (intents.Count > 0)
                 {
                     RectTransform row = UiKit.Rect("Intentions", uw.bubble);
-                    Local(row, 0, -8, 420, 90);
-                    float step = intents.Count == 1 ? 0f : (intents.Count == 2 ? 118f : 104f);
+                    // Chaque intention prend la place de son picto et de son nombre mesuré, puis la bulle s'élargit pour tout contenir.
+                    // Retour des bêta-testeurs du 9 déc. : avec trois intentions (le possédé révélé), « 6×2 » sortait de la bulle.
+                    bool solo = intents.Count == 1;
+                    float ps = solo ? 66f : 52f, gapIn = solo ? 2f : 4f, gapOut = 20f;
+                    var pictos = new List<Image>(); var texts = new List<TextMeshProUGUI>(); var widths = new List<float>();
+                    float total = 0f;
                     for (int i = 0; i < intents.Count; i++)
                     {
                         F.IntentV it = intents[i];
-                        float x = (i - (intents.Count - 1) * 0.5f) * step;
                         Image p = Img(row, it.hidden ? "picto_inconnu" : IntentPicto(it.kind), "Intention " + it.kind);
                         string label = it.hidden || it.value <= 0 ? "" : it.value + (it.hits > 1 ? "×" + it.hits : "");
-                        bool solo = intents.Count == 1;
-                        float ps = solo ? 66f : 52f;
-                        Local(p.rectTransform, x - (label.Length > 0 ? (solo ? 34f : 24f) : 0f), 0, ps, ps);
+                        TextMeshProUGUI t = null; float tw = 0f;
                         if (label.Length > 0)
                         {
-                            TextMeshProUGUI t = Txt(row, label, solo ? 48 : 34, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
-                            Local(t.rectTransform, x + (solo ? 50f : 36f), 0, solo ? 120f : 80f, 60f);
+                            t = Txt(row, label, solo ? 48 : 34, UiKit.Red, true, TextAlignmentOptions.Center);
                             t.outlineWidth = 0.22f; t.outlineColor = UiKit.Cream;
+                            t.textWrappingMode = TextWrappingModes.NoWrap;
+                            tw = t.GetPreferredValues(label).x + 6f;
                         }
+                        pictos.Add(p); texts.Add(t); widths.Add(tw);
+                        total += ps + (t != null ? gapIn + tw : 0f) + (i > 0 ? gapOut : 0f);
                     }
+                    float x0 = -total * 0.5f;
+                    for (int i = 0; i < intents.Count; i++)
+                    {
+                        Local(pictos[i].rectTransform, x0 + ps * 0.5f, 0, ps, ps);
+                        x0 += ps;
+                        if (texts[i] != null) { x0 += gapIn; Local(texts[i].rectTransform, x0 + widths[i] * 0.5f, 0, widths[i], 60f); x0 += widths[i]; }
+                        x0 += gapOut;
+                    }
+                    float bw = Mathf.Max(148f, total + 36f);
+                    Local(row, 0, -8, bw, 90);
+                    ((Image)uw.bubble.GetComponent<Image>()).sprite = _art != null ? _art.Ui(bw > 150f ? "bulle_intention_large" : "bulle_intention") : null;
+                    uw.bubble.sizeDelta = new Vector2(bw, 112f);
                 }
                 // Sous la barre de vie : d'abord sa règle propre (le nom en petit titre, l'état à côté ; la phrase s'ouvre en bulle au
                 // survol ; lié à un héros : son nom dessous), puis ses états en pastilles (CombatScreen.States.cs).

@@ -656,6 +656,12 @@ namespace Deck.Rules.Flow
         // avec un jeu de départ, et l'un des joueurs (lui compris) devient possédé en secret. S'il gagne, la partie est finie.
 
         public const int RevealHpPercent = 60;
+        // Retour des premiers bêta-testeurs (Loïc, 9 décembre au soir : « quand le traître se révèle en début de partie, il est trop fort ») :
+        // pas de Révélation au premier étage, puis le révélé grandit avec les étages, comme les decks de la table.
+        // Index d'étage : 0 = premier. PV en % de ceux de Melchisédech (RevealHpPercent n'est plus que la valeur du dernier étage) ; coups en %.
+        public const int RevealFirstFloor = 1;
+        public static readonly int[] RevealHpByFloor = { 0, 40, 50, RevealHpPercent };
+        public static readonly int[] RevealDamageByFloor = { 0, 65, 80, 95 };
         public static bool BotsReveal = true;
         private bool _gRevealUsed, _gRevealFight;
         /// Le combat en cours (ou celui qui a fini la partie) est celui de la Révélation.
@@ -663,7 +669,7 @@ namespace Deck.Rules.Flow
         public bool RevelationUsed => _gRevealUsed;
         private int _gRevealer = -1;
 
-        private bool RevealCan(int p) => GridOn && Grid != null && p == Run.Possessed && !_gRevealUsed && N >= 3 && Phase == FlowPhase.Combat && Combat != null && !Combat.Over && !Final && !_gInFinal && Combat.Boss == null;
+        private bool RevealCan(int p) => GridOn && Grid != null && Grid.Floor >= RevealFirstFloor && p == Run.Possessed && !_gRevealUsed && N >= 3 && Phase == FlowPhase.Combat && Combat != null && !Combat.Over && !Final && !_gInFinal && Combat.Boss == null;
 
         private bool GridReveal(int p)
         {
@@ -678,7 +684,9 @@ namespace Deck.Rules.Flow
             if (Combat.Boss != null)
             {
                 FoeUnit u = Combat.Boss.Unit;
-                u.MaxHp = Math.Max(1, u.MaxHp * RevealHpPercent / 100); u.Hp = u.MaxHp;
+                int fl = Math.Min(Grid.Floor, RevealHpByFloor.Length - 1);
+                u.MaxHp = Math.Max(1, u.MaxHp * RevealHpByFloor[fl] / 100); u.Hp = u.MaxHp;
+                Combat.EaseDamagePercent = RevealDamageByFloor[fl];
                 u.Name = NameOf(p) + ", révélé";
             }
             if (Combat.Encounter != null) Combat.Encounter.Name = "La Révélation";

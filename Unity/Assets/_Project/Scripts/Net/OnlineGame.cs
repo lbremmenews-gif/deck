@@ -343,9 +343,23 @@ namespace Deck.Net
             field.GetComponent<UnityEngine.UI.Image>().color = UiKit.ButtonColor;
             UiKit.InkOutline(field);
             field.AddComponent<UnityEngine.UI.LayoutElement>().minHeight = 70;
+            // Coller le code reçu par message, sans le retaper (retour des bêta-testeurs du 9 déc.) ; Ctrl+V marche aussi dans le champ.
+            UiKit.Button(box, "Coller le code", PasteCode, true, false, 50, 20);
             UiKit.Button(box, "Rejoindre", () => _ = JoinGame(_codeField != null ? _codeField.text : ""), true, false, 62, 24);
             if (CombatScreen.DebugBar) UiKit.Button(box, "Test local (un seul PC, 4 sièges)", () => SceneManager.LoadScene(localTestScene), true, false, 54, 20);
             if (_title != null) UiKit.Button(box, "Retour", () => _title.SetVisible(true), true, false, 48, 20);
+        }
+
+        /// <summary>Met dans le champ le code copié ailleurs : lettres et chiffres seulement, en majuscules (un message ajoute souvent espaces et retour à la ligne).</summary>
+        private void PasteCode()
+        {
+            if (_codeField == null) return;
+            string raw = GUIUtility.systemCopyBuffer ?? "";
+            var sb = new System.Text.StringBuilder();
+            foreach (char ch in raw) if (char.IsLetterOrDigit(ch) && ch < 128 && sb.Length < 12) sb.Append(char.ToUpperInvariant(ch));
+            if (sb.Length == 0) { _message = "Rien à coller : copie d'abord le code reçu."; _messageIsError = true; if (_status != null) { _status.text = _message; _status.color = UiKit.Red; } return; }
+            _codeField.text = sb.ToString();
+            Sfx.Play("clic");
         }
 
         private void DrawLobby(RectTransform box)
@@ -354,6 +368,8 @@ namespace Deck.Net
             TextMeshProUGUI code = UiKit.Text(box, _code, 64, UiKit.Red, FontStyles.Bold);
             code.alignment = TextAlignmentOptions.Center;
             code.characterSpacing = 18;
+            string toCopy = _code;
+            UiKit.Button(box, "Copier le code", () => { GUIUtility.systemCopyBuffer = toCopy; Sfx.Play("clic"); }, true, false, 46, 18);
             Centered(box, "<color=#6f6559>Donne ce code à tes amis (2 à 4 joueurs).</color>", 20);
 
             if (_table == null) { Centered(box, "Ouverture de la table…", 22); return; }
@@ -413,13 +429,9 @@ namespace Deck.Net
             var others = _table.HostOthers();
             foreach ((int player, string name, bool auto) o in others) { seats.HostNames.Add(o.name); seats.HostAuto.Add(o.auto); }
             if (others.Count > 0) seats.HostAutoToggled = k => { if (k >= 0 && k < others.Count) _table.HostSetAuto(others[k].player, !others[k].auto); };
+            // Quitter la partie : dans le menu Échap (le petit bouton du coin passait sur la barre du haut et l'onglet sombre, retour de Loïc du 9 décembre).
+            seats.Leave = () => _ = Leave("Tu as quitté la partie.", false);
             _ui.Render(_table.MyView, _table.MyLog, seats);
-            if (_ui.CinematicPlaying) return; // plein écran : rien par-dessus pendant la cinématique
-            // Petit bouton pour quitter, dans le coin.
-            RectTransform corner = UiKit.Rect("Coin", _panel);
-            UiKit.Anchor(corner, new Vector2(1, 1), new Vector2(1, 1), new Vector2(-230, -86), new Vector2(-22, -22));
-            UiKit.Column(corner, 0, 0);
-            UiKit.Button(corner, "Quitter la partie", () => _ = Leave("Tu as quitté la partie.", false), true, false, 56, 19);
         }
 
         // ================================================================ auto-test (deux instances)

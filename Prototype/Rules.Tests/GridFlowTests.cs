@@ -399,8 +399,13 @@ namespace Deck.Rules.Tests
             {
                 ArcanaGame g = NewGame(91);
                 int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
+                foreach (HeroLoadout l in g.Run.Party) { l.MaxHp = 400; l.Hp = 400; }   // la table doit tenir jusqu'au deuxième étage
                 Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Reveal)));   // pas hors combat
                 Assert.True(Play(g, 91, x => x.Phase == FlowPhase.Combat && !x.Final));
+                Assert.Equal(0, g.Floor);
+                Assert.False(g.ViewFor(poss).grid.canReveal);                    // pas au premier étage (retour des bêta-testeurs)
+                Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Reveal)));
+                Assert.True(Play(g, 91, x => x.Phase == FlowPhase.Combat && !x.Final && x.Floor >= ArcanaGame.RevealFirstFloor));
                 Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.Reveal)));
                 Assert.True(g.ViewFor(poss).grid.canReveal);
                 Assert.False(g.ViewFor(loyal).grid.canReveal);
@@ -410,6 +415,7 @@ namespace Deck.Rules.Tests
                 FlowView lv = g.ViewFor(loyal), pv = g.ViewFor(poss);
                 Assert.True(lv.grid.revelation); Assert.Equal(poss, lv.grid.revealer);
                 Assert.True(pv.combat.iAmBoss);                      // il joue la place des anges
+                Assert.Equal(ArcanaGame.RevealDamageByFloor[Math.Min(g.Floor, 3)], g.Combat.EaseDamagePercent);   // il grandit avec les étages
                 Assert.Equal(3, lv.combat.heroes.Count);             // les trois autres contre lui
                 Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Reveal)));   // une seule fois
                 // on donne la victoire à la table : le révélé tombe

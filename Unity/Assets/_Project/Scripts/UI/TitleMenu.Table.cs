@@ -104,7 +104,19 @@ namespace Deck.UI
             TextMeshProUGUI k = Txt(_page, "TABLE", 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
             PlaceTL(k.rectTransform, 58, 40, 120, 30);
             TextMeshProUGUI code = Txt(_page, string.IsNullOrEmpty(_tableCode) ? "…" : _tableCode, 40, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 8);
-            PlaceTL(code.rectTransform, 150, 30, 290, 56);
+            PlaceTL(code.rectTransform, 150, 30, 196, 56);
+            code.enableAutoSizing = true; code.fontSizeMin = 22; code.fontSizeMax = 40;
+            // Le code se copie d'un clic, pour le coller dans un message aux amis (retour des bêta-testeurs du 9 déc.).
+            if (!string.IsNullOrEmpty(_tableCode))
+            {
+                Image copy = Img(_page, "bouton_creme", "Copier le code");
+                PlaceTL(copy.rectTransform, 350, 38, 90, 40);
+                if (copy.sprite == null) copy.color = UiKit.Cream;
+                TextMeshProUGUI ct = Txt(copy.transform, "COPIER", 15, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
+                Stretch(ct.rectTransform); ct.margin = new Vector4(4, 0, 4, 4);
+                string toCopy = _tableCode;
+                Clickable(copy, () => { GUIUtility.systemCopyBuffer = toCopy; Sfx.Play("clic"); if (ct != null) ct.text = "COPIÉ"; });
+            }
             for (int i = 0; i < _tableSeats.Count; i++)
             {
                 TableSeatInfo s = _tableSeats[i];

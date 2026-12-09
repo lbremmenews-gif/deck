@@ -1107,7 +1107,12 @@ namespace Deck.UI
         {
             bool ok = c.data.playable;
             c.frame.color = ok ? Color.white : new Color(0.66f, 0.64f, 0.62f, 1f);
-            c.cost.color = ok ? UiKit.Ink : UiKit.Red;
+            // Coût changé en combat (Maîtrise, tampon « REFUSÉ », Étiquette…) : vert s'il baisse, ocre s'il monte ; la bulle du survol dit pourquoi.
+            // Retour des bêta-testeurs du 9 déc. : « des prix en énergie parfois ne sont pas fixes, ce n'est pas expliqué ».
+            Deck.Rules.Flow.CardV meta = FlowCard(c.data.instanceId);
+            int printed = meta != null ? meta.baseCost : -1;
+            Color col = printed < 0 || c.data.cost == printed ? UiKit.Ink : (c.data.cost < printed ? UiKit.Green : UiKit.Ochre);
+            c.cost.color = ok ? col : UiKit.Red;
         }
 
         private CardW NewCard(CardView cv)
@@ -2498,9 +2503,16 @@ namespace Deck.UI
             }
             Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
             Center(col, 0, 80);
-            // Quitter le jeu ; Échap referme le menu.
-            Button q = KitButton(panel, "bouton_sombre", "QUITTER LE JEU", 0, 0, 380, 76, 22, UiKit.Cream, () => Application.Quit());
-            Center(q, 0, 360);
+            // Quitter le jeu ; Échap referme le menu. En ligne, à côté : quitter seulement la partie (retour à l'accueil).
+            bool leave = !_seats.LocalSeats && _seats.Leave != null;
+            Button q = KitButton(panel, "bouton_sombre", "QUITTER LE JEU", 0, 0, leave ? 310 : 380, 76, leave ? 20 : 22, UiKit.Cream, () => Application.Quit());
+            Center(q, leave ? 165f : 0f, 360);
+            if (leave)
+            {
+                Action go = _seats.Leave;
+                Button lp = KitButton(panel, "bouton_creme", "QUITTER LA PARTIE", 0, 0, 310, 76, 20, UiKit.Ink, () => { ClosePopup(); go(); });
+                Center(lp, -165f, 360);
+            }
         }
 
         private void VolumeRow(RectTransform panel, int which, string label, float y)

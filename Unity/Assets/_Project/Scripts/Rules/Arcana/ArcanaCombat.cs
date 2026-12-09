@@ -398,6 +398,41 @@ namespace Deck.Rules.Arcana
             return Math.Max(0, cost + TraitCostDelta(h, c));
         }
 
+        /// Le coût écrit sur la carte, hors combat : la carte améliorée ou « Vive » coûte déjà 1 de moins. Le coût en main peut s'en écarter (voir CostNote).
+        public static int PrintedCost(CardInst c)
+        {
+            int cost = c.Def.Cost;
+            if (c.Up && c.Def.UpCost) cost--;
+            if (c.Mention != null && (c.Mention.Kind == MentionKind.Vive || c.Mention.Kind == MentionKind.Brouillonne)) cost--;
+            return Math.Max(0, cost);
+        }
+
+        /// Pourquoi la carte en main ne coûte pas ce qui est écrit dessus, en clair (vide si rien ne change).
+        /// Retour des bêta-testeurs du 9 déc. : « des prix en énergie des cartes parfois ne sont pas fixes, ce n'est pas expliqué ».
+        public string CostNote(HeroUnit h, CardInst c)
+        {
+            if (c.Def.CostX) return "";
+            var why = new List<string>();
+            if (c.Free) why.Add("C'est une copie : elle ne coûte rien.");
+            else if (c.FreeTurn) why.Add("Repêchée : elle ne coûte rien ce tour.");
+            else if (c.Def.Id == "epee" && h.Has(PassiveKind.SwordFree)) why.Add("L'Épée dans le Nénuphar : l'Épée ne coûte plus rien.");
+            else
+            {
+                switch (c.Def.CostRule)
+                {
+                    case CostRule.PerAllyAttacker: { int n = Heroes.Count(x => x != h && x.AttackedThisTurn); if (n > 0) why.Add("-" + n + " : " + n + (n > 1 ? " alliés ont" : " allié a") + " déjà attaqué ce tour."); break; }
+                    case CostRule.PerExhaustAnyone: if (ExhaustedByAnyone > 0) why.Add("-" + ExhaustedByAnyone + " : cartes Muées par la table dans ce combat."); break;
+                    case CostRule.PerKept: if (c.Kept > 0) why.Add("-" + c.Kept + " : tours passés en main."); break;
+                }
+                if (_tax.TryGetValue(c, out int t) && t > 0) why.Add("+" + t + " : tamponnée « REFUSÉ » par un ange, jusqu'à la fin du combat.");
+                foreach (FoeUnit f in With(Trait.Etiquette))
+                    if ((f.Mode == 1 && c.Def.Kind == CardKind.Attaque) || (f.Mode == 0 && c.Def.Kind == CardKind.Parade))
+                    { why.Add("+1 : " + f.Name + " (" + (f.Mode == 1 ? "les Attaques" : "les Parades") + " coûtent 1 de plus ce tour)."); break; }
+                if (MasteryApplies(h, c)) why.Add("-1 : la Maîtrise. La première carte de ton style que tu joues ce tour coûte 1 de moins.");
+            }
+            return string.Join(" ", why);
+        }
+
         public bool CanPlay(int heroId, int handIndex, int targetId = -1)
         {
             HeroUnit h = Hero(heroId);

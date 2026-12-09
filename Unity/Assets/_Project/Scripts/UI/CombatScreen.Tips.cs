@@ -90,7 +90,16 @@ namespace Deck.UI
             {
                 CardW h = _hover;
                 key = h; area = StageRectOf(h.root); card = true;
-                get = () => Glossary.For(h.data.text ?? "");
+                get = () =>
+                {
+                    var l = new List<KW>(Glossary.For(h.data.text ?? ""));
+                    // Son coût a changé : la première bulle dit pourquoi (Maîtrise, tampon « REFUSÉ »…).
+                    Deck.Rules.Flow.CardV m = FlowCard(h.data.instanceId);
+                    if (m != null && m.baseCost >= 0 && !string.IsNullOrEmpty(m.costWhy))
+                        l.Insert(0, new KW { id = "cout", name = "Coûte " + h.data.cost + " au lieu de " + m.baseCost, text = m.costWhy });
+                    if (l.Count > 4) l.RemoveAt(l.Count - 1); // quatre bulles au plus, comme ailleurs
+                    return l;
+                };
             }
             else if (!InputBlocked)
             {
