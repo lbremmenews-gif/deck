@@ -971,7 +971,7 @@ namespace Deck.Rules.Flow
         private static string SabSpent(int sab) => "« " + SabNames[sab] + " » ne sert qu'une fois par partie : c'est fait.";
 
         /// « La Carte au trésor » (demande de Loïc du 9 décembre au soir) : un parchemin marque une case lointaine, visible de toute la table.
-        /// Y aller coûte des pas (la Nuit approche), mais c'est l'un des rares endroits où l'on se soigne. Le possédé peut le Gâter quand la table est à côté.
+        /// Y aller coûte des pas (les anges se renforcent), mais c'est l'un des rares endroits où l'on se soigne. Le possédé peut le Gâter quand la table est à côté.
         private bool TreasureMap()
         {
             MapCase t = Grid.PlaceTresor();
@@ -980,7 +980,7 @@ namespace Deck.Rules.Flow
             int far = GrandMap.Dist(t, Grid.Pos);
             Info("La Carte au trésor", new[] { "Un parchemin cloué au nuage, une croix à l'encre rouge. Elle est à " + Pas(far) + " d'ici, marquée sur la carte de tous.",
                 "Là-bas : chacun se soigne de " + TresorHeal + " PV, améliore une carte, et la table gagne une relique.",
-                "Rien n'oblige à y aller. Chaque pas rapproche la Nuit." }, "carte_tresor");
+                "Rien n'oblige à y aller. Chaque pas rend les anges plus forts." }, "carte_tresor");
             return true;
         }
 
@@ -1163,10 +1163,10 @@ namespace Deck.Rules.Flow
                 return g.dirs[rng.Next(g.dirs.Count)];
             }
             GridCaseV seenDoor = g.cases.FirstOrDefault(c => c.kind == (int)CaseKind.Porte && !c.done);
-            // le Trésor vaut le détour quand la table est entamée et que la Nuit laisse le temps d'y aller
+            // le Trésor vaut le détour quand la table est entamée et qu'il n'est pas trop loin (chaque pas renforce les anges)
             bool hurt = v.seats.Average(s => s.hp * 100.0 / Math.Max(1, s.maxHp)) < ArcanaGame.BotsTresorHp;
             if (seenDoor != null) { tx = seenDoor.x; ty = seenDoor.y; }
-            else if (g.questX >= 0 && !g.questDone && hurt && g.steps + Dist(g.x, g.y, g.questX, g.questY) < g.night) { tx = g.questX; ty = g.questY; }
+            else if (g.questX >= 0 && !g.questDone && hurt && (g.night > 0 ? g.steps + Dist(g.x, g.y, g.questX, g.questY) < g.night : Dist(g.x, g.y, g.questX, g.questY) <= 6)) { tx = g.questX; ty = g.questY; }
             else
             {
                 List<GridAnnounceV> live = g.announces.Where(a => !a.old).ToList();

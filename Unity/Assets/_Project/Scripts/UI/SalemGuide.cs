@@ -140,7 +140,7 @@ namespace Deck.UI
             Map("election", "On élit un Chef. Lui seul verra les cases autour de la table, et lui seul lira la boule de voyance. Clique le joueur que tu veux. Prends quelqu'un que tu crois honnête."),
             Map("boule_chef", "Te voilà Chef. Clique la boule de voyance : elle te dit à combien de pas est la Porte. Puis annonce un chiffre à la table. Le vrai, de préférence. Mais qui vérifiera ?"),
             Map("boule_autres", "Le Chef regarde dans la boule de voyance. Il va annoncer à combien de pas est la Porte de l'étage. Rien ne l'oblige à dire vrai. Écoute bien, et retiens."),
-            Map("carte", "Voici l'étage. Il faut trouver la Porte avant que la Nuit tombe. À chaque pas, la table vote une direction : clique une case à côté de l'épingle rouge. Parlez-vous d'abord."),
+            Map("carte", "Voici l'étage. Il faut trouver la Porte. À chaque pas, la table vote une direction : clique une case à côté de l'épingle rouge. Parlez-vous d'abord."),
             Map("carte_hotel", "Les cœurs sur la carte, ce sont les Carole Hotel. On y dort, on s'y soigne, et j'y vends. La vie est rare ici : ne passez pas devant sans entrer. Et tu peux dessiner sur la carte, clic maintenu."),
             Map("lieu", "Un lieu sur la route. Lisez ce qui est écrit, discutez à voix haute, puis clique ton choix."),
 

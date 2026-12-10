@@ -175,7 +175,7 @@ namespace Deck.UI
                 case 14: return "Melchisédech la garde. Y entrer lance le combat final.";
                 case 15: return "La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.";
                 case 16: return "Une source tiède : le bras donné y repousse.";
-                case 17: return "La croix de la Carte au trésor, vue de toute la table. Là-bas, chacun se soigne de " + F.ArcanaGame.TresorHeal + " PV et améliore une carte, et la table ouvre un coffre à relique. Y aller coûte des pas : la Nuit approche.";
+                case 17: return "La croix de la Carte au trésor, vue de toute la table. Là-bas, chacun se soigne de " + F.ArcanaGame.TresorHeal + " PV et améliore une carte, et la table ouvre un coffre à relique. Y aller coûte des pas, et chaque pas rend les anges plus forts.";
                 default: return "On ne voit que les cases voisines de la table. " + GridFarSight();
             }
         }
@@ -280,8 +280,10 @@ namespace Deck.UI
             bool book = SceneBack(_phase, "livre_carte");
             bool table = !book && SceneBack(_phase, "table_carte");
             // La Nuit : quand elle est tombée, tout le papier s'assombrit ; les trois derniers pas avant elle, le compte passe au rouge.
-            int nightLeft = (DebugGridNightAt >= 0 ? DebugGridNightAt : g.night) - g.steps;
-            bool nightOn = nightLeft <= 0;
+            // (retirée le 10 décembre à la demande de Loïc : g.night vaut 0 et rien ne s'affiche ; le test peut encore la forcer, DebugGridNightAt)
+            int nightAt = DebugGridNightAt >= 0 ? DebugGridNightAt : g.night;
+            int nightLeft = nightAt > 0 ? nightAt - g.steps : 999;
+            bool nightOn = nightAt > 0 && nightLeft <= 0;
             DebugGridNight = nightOn;
             if (nightOn)
             {
@@ -317,12 +319,14 @@ namespace Deck.UI
             }
             else DebugGridDarkNote = false;
             string trib = floors ? (g.floor < g.tribunalFloor ? "  ·  tribunal à l'étage " + (g.tribunalFloor + 1) : "") : (g.tribunalDone ? "" : "  ·  tribunal au pas " + g.tribunalAt);
-            string status = "Pas " + g.steps + "  ·  " + (nightOn ? "la Nuit est tombée" : nightLeft <= 3 ? "la Nuit tombe dans " + nightLeft + " pas" : "la Nuit tombe au pas " + g.night) + trib;
+            string status = "Pas " + g.steps + (nightAt <= 0 ? "" : "  ·  " + (nightOn ? "la Nuit est tombée" : nightLeft <= 3 ? "la Nuit tombe dans " + nightLeft + " pas" : "la Nuit tombe au pas " + nightAt)) + trib;
             TextMeshProUGUI st = Txt(_phase, status, 20, nightLeft <= 3 ? UiKit.Red : UiKit.Ink, nightLeft <= 3, TextAlignmentOptions.MidlineLeft);
             st.enableAutoSizing = true; st.fontSizeMin = 13; st.fontSizeMax = 20;
             st.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(st.rectTransform, GridX0, 132f, darkNote ? 544f : GridSide, 30f);
-            TipOnText(st.rectTransform, "La marche", floors
+            TipOnText(st.rectTransform, "La marche", nightAt <= 0
+                ? "Plus la table marche, plus les anges sont forts, et Melchisédech aussi. Personne ne vous presse : à vous de ne pas traîner."
+                : floors
                 ? "Plus la table marche, plus les anges sont forts. Au pas " + g.night + " de l'étage, la Nuit tombe : celui qui garde la Porte vient à vous, et il a eu le temps de se préparer. Au dernier étage, c'est Melchisédech."
                 : "Plus la table marche, plus les anges sont forts. Au pas " + g.night + ", la Nuit tombe : Melchisédech vient à vous, et il a eu le temps de se préparer.");
             GridBoard(_phase, v, f, GridX0, GridY0, cell, phase == F.FlowPhase.GrandMap);
