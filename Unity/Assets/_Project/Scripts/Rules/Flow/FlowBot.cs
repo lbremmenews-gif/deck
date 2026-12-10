@@ -133,6 +133,15 @@ namespace Deck.Rules.Flow
                         if (ok.Count == 0) return null;
                         // Le Fez : chacun se sait de son camp, donc chacun le veut pour lui (même geste dans les deux camps : rien ne se lit)
                         if (e.id == "fez" && ok.Any(o => o.index == p)) return FlowIntent.Of(p, IntentKind.VoteEvent, p);
+                        // Les règles nouvelles des événements plats : la Balance (la table s'entend sur deux et deux, le possédé fait pencher une fois sur deux),
+                        // la Gamelle (on attend son tour, sauf un gourmand de temps en temps ; le possédé se sert parfois), l'Onction (le possédé sait laquelle est bonne).
+                        if (e.id == "balance" && ok.Count == 2) return FlowIntent.Of(p, IntentKind.VoteEvent, v.possessed && rng.Next(2) == 0 ? 1 - p % 2 : p % 2);
+                        if (e.id == "gamelle" && ok.Count == 2) return FlowIntent.Of(p, IntentKind.VoteEvent, rng.Next(100) < (v.possessed ? 40 : 12) ? 1 : 0);
+                        if (e.id == "onction" && v.possessed)
+                        {
+                            OptionV good = ok.FirstOrDefault(o => o.text.StartsWith("Tu le sais"));
+                            if (good != null) return FlowIntent.Of(p, IntentKind.VoteEvent, rng.Next(100) < 60 ? ok.First(o => o != good).index : good.index);
+                        }
                         return FlowIntent.Of(p, IntentKind.VoteEvent, ok[rng.Next(ok.Count)].index);
                     }
                 case FlowPhase.Hotel:

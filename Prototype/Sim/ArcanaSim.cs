@@ -455,12 +455,14 @@ namespace Deck.Sim
                 {
                     int pick;
                     if (i == poss) pick = harm ? loyal.OrderBy(j => run.Party[j].Hp).First() : poss;
-                    else if (harm) pick = Enumerable.Range(0, players).OrderByDescending(j => run.Party[j].Hp + rng.Next(6)).First();
+                    // une ordalie : on envoie celui qu'on soupçonne, ou à défaut le plus solide
+                    else if (harm) pick = Enumerable.Range(0, players).Where(j => j != i).OrderByDescending(j => suspicion[j] * 10 + run.Party[j].Hp / 5 + rng.Next(6)).First();
                     else if (rng.Next(100) < skill) pick = ev.Id == "gamelle" ? loyal.OrderBy(j => run.Party[j].Hp).First() : loyal.OrderBy(j => suspicion[j] * 10 + rng.Next(10)).First();
                     else pick = rng.Next(players);
                     v.Cast(i, pick);
                 }
-                if (poss >= 0) v.SetSpoil(poss, sabotage);
+                // Le Trou (ordalie) : le possédé désigné se laisse mordre une fois sur deux pour ne pas se trahir.
+                if (poss >= 0) v.SetSpoil(poss, ev.Ordeal ? rng.Next(2) == 0 : sabotage);
             }
             else
             {
@@ -469,7 +471,12 @@ namespace Deck.Sim
                     int pick;
                     if (ev.Id == "archives" || ev.Id == "casiers") pick = i != poss && courtAhead && rng.Next(100) < clue ? 0 : 1;
                     else if (ev.Id == "arc" || ev.Id == "offrande") pick = i == poss && sabotage ? 1 : 0;
-                    else if (ev.Id == "balance") pick = (hpPct < 60) == (i != poss) ? 0 : 1;
+                    // la Balance juste : la table s'entend (sièges pairs à gauche, impairs à droite) ; le possédé qui sabote pose de l'autre côté
+                    else if (ev.Scales) pick = i == poss ? (sabotage ? 1 - i % 2 : i % 2) : (rng.Next(100) < skill ? i % 2 : rng.Next(2));
+                    // la Gamelle : un loyal attend son tour (un gourmand sur huit se sert) ; le possédé se sert une fois sur deux quand il sabote
+                    else if (ev.Chicken) pick = i == poss ? (sabotage && rng.Next(2) == 0 ? 1 : 0) : (rng.Next(100) < 12 ? 1 : 0);
+                    // l'Onction : le possédé sait ; les loyaux devinent
+                    else if (ev.Vials) pick = i == poss ? (sabotage ? 1 - run.VialGood : run.VialGood) : rng.Next(2);
                     else pick = (hpPct < 60) == (i != poss) ? 1 : 0;
                     v.Cast(i, pick);
                 }
@@ -507,7 +514,10 @@ namespace Deck.Sim
                 }
             // Les robots se méfient de celui à qui on a fait confiance pour rien.
             if (o.Spoiled && o.Designated >= 0) suspicion[o.Designated] += 2;
-            bool lost = o.Spoiled || (o.Designated >= 0 && o.Designated == poss && (ev.Id == "garde" || ev.Id == "onction" || ev.Id == "couronnement" || ev.Id == "gamelle" || ev.Id == "enlevement" || ev.Id == "serrure"));
+            // la Gamelle renversée nomme ceux qui se sont servis ; l'Onction ratée montre qui a levé la patte pour la mauvaise fiole
+            if (ev.Chicken && o.Named.Count > 1) foreach (int i in o.Named) suspicion[i] += 1;
+            if (ev.Vials && o.Spoiled) for (int i = 0; i < players; i++) if (v.BallotOf(i) == o.Winner) suspicion[i] += 1;
+            bool lost = o.Spoiled || (o.Designated >= 0 && o.Designated == poss && (ev.Id == "garde" || ev.Id == "couronnement" || ev.Id == "enlevement" || ev.Id == "serrure"));
             return lost;
         }
 

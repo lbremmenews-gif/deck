@@ -418,6 +418,15 @@ namespace Deck.Rules.Arcana
         public int BackroomsDejaVuFights = 3;
         /// Chance que les bouteilles d'un groupe soient vides sans que personne n'y soit pour rien : une porte vide n'est donc pas une preuve.
         public int BackroomsMishapPercent = 12;
+        /// Les règles nouvelles des événements les plus plats (demande du 10 décembre au soir : « des règles nouvelles et originales, comme les Backrooms »).
+        /// La Balance juste : balance droite = chacun ScalesEvenHeal PV et ScalesEvenUp carte(s) améliorée(s) ; penchée = seul le côté lourd paie.
+        public int ScalesEvenHeal = 10, ScalesEvenUp = 1, ScalesLeftHeal = 8, ScalesRightUp = 1;
+        /// La Gamelle (jeu de la poule mouillée) : personne ne se sert = chacun GamelleShare PV ; un seul = GamelleSolo PV pour lui ; deux ou plus = ça se renverse, GamelleSpill PV de moins à chacun d'eux.
+        public int GamelleShare = 8, GamelleSolo = 30, GamelleSpill = 5;
+        /// Le Trou (ordalie) : il mord le désigné de TrouBite PV, sauf une fois sur TrouSpareOneIn ; il ne mord jamais le possédé, sauf s'il le veut. Les autres améliorent TrouUp cartes.
+        public int TrouBite = 10, TrouSpareOneIn = 3, TrouUp = 2;
+        /// L'Onction (le possédé sait) : la bonne fiole = +1 énergie au premier tour des VialFights prochains combats pour chacun ; la mauvaise = VialBad PV de moins pour chacun.
+        public int VialFights = 3, VialBad = 6;
         public int OvniCards = 3;
         public int BagRemove = 3;
         public int BagUpgrades = 3;

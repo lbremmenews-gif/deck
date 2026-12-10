@@ -1,36 +1,40 @@
-// L'Onction : une fiole d'huile tiède, assez pour un seul front, sur une pierre d'autel. Une goutte se forme, tombe, la lumière respire.
+// L'Onction (règle du 10 déc. au soir : le possédé sait) : deux fioles d'huile tiède sur un plateau d'argent, posé sur l'autel d'une niche.
+// L'une sent le pain chaud, l'autre presque. Les deux réponses sont les deux fioles ; une lueur passe de l'une à l'autre, sans rien dire.
 window.SCENES = window.SCENES || {};
 window.SCENES.onction = S => {
   const { C, K } = S;
-  const OIL = '#d9a531';
-  S.layout('heros');
+  const OIL = '#d9a531', GLASS = '#e8f0e8', SILVER = '#c9ccd0';
+  S.layout('objets');
   S.decor((x, r) => {
     x.fillStyle = '#cbbd9c'; x.fillRect(0, 0, 1920, 1080);
-    for (let row = 0; row < 12; row++) for (let i = -1; i < 12; i++) { const y0 = row * 92, x0 = i * 180 + (row % 2) * 90; S.box(x, r, x0, y0, x0 + 180, y0 + 92, null, 1.4); }
+    for (let row = 0; row < 11; row++) for (let i = -1; i < 12; i++) { const y0 = row * 92, x0 = i * 180 + (row % 2) * 90; S.box(x, r, x0, y0, x0 + 180, y0 + 92, null, 1.4); }
     // la niche
-    K.shape(x, r, [[60, 980], [60, 420], [260, 300], [460, 420], [460, 980]], '#8d7f66', 7);
-    K.shape(x, r, [[90, 980], [90, 440], [260, 336], [430, 440], [430, 980]], '#5e5244', 4);
-    S.glow(x, 260, 640, 300, 0.4, '255,214,130');
-    // l'autel
-    S.box(x, r, 110, 760, 410, 980, '#d8ccb0', 6); S.box(x, r, 90, 740, 430, 772, '#e8dfc8', 5);
-    K.blob(x, r, 260, 860, 30, 30, null, 3); K.line(x, r, [[260, 836], [260, 884]], 3, C.INK, 0.2); K.line(x, r, [[240, 856], [280, 856]], 3, C.INK, 0.2);
-    // la petite flaque, sous la fiole
-    K.blob(x, r, 290, 742, 34, 6, OIL, 2);
-    K.shape(x, r, [[-10, 980], [1930, 976], [1930, 1090], [-10, 1090]], '#8d7f66', 6);
-    S.bande(x, r, 'dalle');
-    S.vignette(x, 0.35, 700, 560, 420, 1250);
-    S.enseigne(x, r, 'parchemin');
+    K.shape(x, r, [[110, 1000], [110, 480], [470, 320], [830, 480], [830, 1000]], '#8d7f66', 7);
+    K.shape(x, r, [[140, 1000], [140, 498], [470, 356], [800, 498], [800, 1000]], '#5e5244', 4);
+    S.glow(x, 470, 660, 360, 0.38, '255,214,130');
+    // l'autel et son plateau d'argent
+    S.box(x, r, 180, 780, 760, 1000, '#d8ccb0', 6); S.box(x, r, 160, 756, 780, 790, '#e8dfc8', 5);
+    K.blob(x, r, 470, 742, 250, 22, SILVER, 5); K.blob(x, r, 470, 738, 220, 14, '#e2e4e6', 2);
+    // le sol : uni sous la bande du Lecteur
+    K.shape(x, r, [[-10, 1000], [1930, 996], [1930, 1090], [-10, 1090]], '#8d7f66', 6);
+    S.vignette(x, 0.3, 470, 640, 420, 1250);
+    S.support(x, r, 'parchemin');
   });
-  // la fiole, penchée sur le bord de l'autel
-  const vial = S.piece('fiole', 150, 560, 220, 200, (x, r) => {
-    x.save(); x.translate(240, 690); x.rotate(0.5);
-    K.shape(x, r, [[-34, -10], [34, -10], [44, 40], [-44, 40]], '#e8f0e8', 5); K.shape(x, r, [[-36, 8], [36, 8], [44, 40], [-44, 40]], OIL, 3);
-    S.box(x, r, -12, -50, 12, -10, '#e8f0e8', 4); S.box(x, r, -14, -62, 14, -48, '#7a4a2a', 3);
+  // une fiole ronde, debout sur le plateau
+  const vial = (name, cx, tilt) => S.piece(name, cx - 80, 540, 160, 210, (x, r) => {
+    x.save(); x.translate(cx, 690); x.rotate(tilt);
+    K.blob(x, r, 0, 0, 52, 46, GLASS, 5);
+    x.save(); x.beginPath(); x.rect(-60, 2, 120, 60); x.clip(); K.blob(x, r, 0, 0, 48, 42, OIL, 0); x.restore();
+    K.line(x, r, [[-48, 2], [48, 2]], 2, C.INK, 0.3);
+    S.box(x, r, -14, -92, 14, -40, GLASS, 4); S.box(x, r, -17, -110, 17, -90, '#7a4a2a', 3);
+    K.line(x, r, [[-30, -18], [-20, -30]], 3, '#ffffff', 0.4);
     x.restore();
   });
-  const glow = S.piece('halo', 60, 480, 400, 360, (x, r) => S.glow(x, 250, 680, 190, 0.45, '255,226,150'));
-  S.calque({ frames: [glow], alphaMin: 0.3, alphaT: 3.4 });
-  S.calque({ frames: [vial], rot: 1.2, rotT: 5, px: 0.4, py: 0.8 });
-  const drop = k => S.piece('goutte_' + k, 250, 690, 80, 70, (x, r) => K.blob(x, r, 290, 704 + k * 18, 5 + k, 7 + k * 2, OIL, 2));
-  S.calque({ frames: [drop(0), drop(1), drop(2), ''], durees: [2.6, 0.25, 0.12, 2.4], sons: ['', '', 'goutte', ''], volume: 0.35 });
+  const left = vial('fiole_gauche', 340, -0.05), right = vial('fiole_droite', 600, 0.05);
+  // une lueur passe d'une fiole à l'autre : elle ne dit rien
+  const halo = cx => S.piece('lueur_' + (cx < 470 ? 'g' : 'd'), cx - 130, 560, 260, 240, (x, r) => S.glow(x, cx, 690, 120, 0.5, '255,226,150'));
+  S.calque({ frames: [halo(340), halo(600)], durees: [2.4, 2.4], alphaMin: 0.35, alphaT: 2.4 });
+  S.objet({ option: 0, piece: left, tag: [300, 912, 320, 118], bob: -3, bobT: 3.2, son: 'verre' });
+  S.objet({ option: 1, piece: right, tag: [640, 912, 320, 118], bob: -3, bobT: 3.2, phase: 1.6, son: 'verre' });
+  S.bruit('goutte', 6.5, 0.25, 1);
 };

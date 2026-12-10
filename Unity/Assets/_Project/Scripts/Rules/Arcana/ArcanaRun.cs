@@ -101,7 +101,7 @@ namespace Deck.Rules.Arcana
             Balance b = Catalog.Balance;
             Encounter enc = Catalog.Encounters[encounterId];
             var k = new ArcanaCombat(Catalog, Rng) { Dime = DimeGauge };
-            foreach (HeroLoadout l in Party) { k.AddHero(l); l.FirstTurnEnergy = 0; l.VoiceDelta = 0; }
+            foreach (HeroLoadout l in Party) { k.AddHero(l); l.FirstTurnEnergy = 0; l.VoiceDelta = 0; if (l.AnointFights > 0) l.AnointFights--; }
             foreach (string id in Pending.ToList())
             {
                 PossessedBuy buy = Catalog.Buys[id];
@@ -287,7 +287,7 @@ namespace Deck.Rules.Arcana
                 if (i == Possessed) { FinalSeats[i] = ArcanaCombat.BossPlayerId; continue; }
                 HeroLoadout l = Party[i];
                 FinalSeats[i] = k.AddHero(l).Id;
-                l.FirstTurnEnergy = 0; l.VoiceDelta = 0;
+                l.FirstTurnEnergy = 0; l.VoiceDelta = 0; if (l.AnointFights > 0) l.AnointFights--;
             }
             Objective = null;
             BossLoadout bl = FinalLoadout();

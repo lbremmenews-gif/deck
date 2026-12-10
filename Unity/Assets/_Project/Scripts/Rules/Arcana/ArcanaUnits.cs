@@ -260,8 +260,10 @@ namespace Deck.Rules.Arcana
         public int DejaVu;
         /// Énergie en plus (ou en moins) au premier tour du prochain combat : Onction, Bâillon.
         public int FirstTurnEnergy;
-        /// Énergie en plus au premier tour de CHAQUE combat (l'Onction).
+        /// Énergie en plus au premier tour de CHAQUE combat (l'ancienne Onction).
         public int Anointed;
+        /// L'Onction, la bonne fiole : +1 énergie au premier tour, pendant ce nombre de combats encore. Public.
+        public int AnointFights;
         /// Voix en plus (achat du possédé) ou en moins (Bâillon) au prochain combat.
         public int VoiceDelta;
         public List<CardInst> Deck = new List<CardInst>();

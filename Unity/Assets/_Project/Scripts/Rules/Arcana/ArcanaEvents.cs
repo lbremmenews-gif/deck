@@ -105,6 +105,10 @@ namespace Deck.Rules.Arcana
         public bool Silence;
         /// À proposer juste avant un combat (Le Pari).
         public bool BeforeCombat;
+        /// Les règles nouvelles des événements plats (10 décembre au soir), chacune résolue à part (ArcanaRun.ResolveScales, ResolveChicken,
+        /// ResolveOrdeal, ResolveVials). Scales : la balance juste (Options 0 gauche, 1 droite). Chicken : la gamelle (0 attendre, 1 se servir).
+        /// Ordeal : le Trou (désigner ; Spoiled.Label = le bouton du possédé, gratuit). Vials : deux fioles, le possédé seul sait laquelle est bonne.
+        public bool Scales, Chicken, Ordeal, Vials;
         /// Pourquoi ce mode de vote (note de conception, pas affichée).
         public string Why;
     }
@@ -170,6 +174,7 @@ namespace Deck.Rules.Arcana
         public VoteSession OpenVote(VoteEvent ev)
         {
             int options = ev.Mode == VoteMode.Designate ? Party.Count : Math.Max(2, ev.Options.Count);
+            if (ev.Vials) VialGood = Rng.Next(2);
             return new VoteSession(ev.Mode, options, Enumerable.Range(0, Party.Count), Possessed)
             {
                 ExtraBallot = ev.Extra != null, PossessedBreaksTies = ev.PossessedBreaksTies
@@ -187,6 +192,10 @@ namespace Deck.Rules.Arcana
             o.Winner = o.Vote.Winner;
             foreach (ArcanaEvent e in o.Vote.Events) o.Lines.Add(e.Text);
             VoteOption opt;
+            if (ev.Scales) { ResolveScales(ev, vote, o); return o; }
+            if (ev.Chicken) { ResolveChicken(ev, vote, o); return o; }
+            if (ev.Vials) { ResolveVials(ev, vote, o); return o; }
+            if (ev.Ordeal) { ResolveOrdeal(ev, vote, o); return o; }
             if (ev.Mode == VoteMode.Designate)
             {
                 o.Designated = o.Winner;
@@ -388,6 +397,118 @@ namespace Deck.Rules.Arcana
             }
             if (o.Lost.Count == 0 && o.DryDoor < 0 && behind.Any(g => g.Count == Party.Count) && Party.Count > 1) o.Lines.Add("Personne ne manque. Derrière vous, la porte n'est plus là.");
         }
+
+        // ---------------------------------------------------------------- les règles nouvelles des événements plats (10 décembre au soir)
+
+        /// « La Balance juste » : chacun pose un caillou en secret. Droite (autant de chaque côté ; à un près si la table est impaire) :
+        /// chacun ScalesEvenHeal PV et ScalesEvenUp carte améliorée. Penchée : seul le côté le plus lourd paie, moins. La table lit les deux
+        /// comptes, jamais qui. Il faut donc s'entendre à voix haute sur qui pose où ; celui qui fait pencher se cache dans le compte.
+        private void ResolveScales(VoteEvent ev, VoteSession vote, EventOutcome o)
+        {
+            Balance b = Catalog.Balance;
+            o.Lines.Clear(); o.Winner = -1;
+            o.Counts = new int[2];
+            for (int i = 0; i < Party.Count; i++) o.Counts[Math.Max(0, Math.Min(1, vote.BallotOf(i)))]++;
+            int l = o.Counts[0], r = o.Counts[1];
+            // le compte des cailloux, la table le lit déjà dans l'urne (ArcanaGame : « Dans l'urne : … »)
+            if (Math.Abs(l - r) <= Party.Count % 2)
+            {
+                for (int i = 0; i < Party.Count; i++) { HealPlayer(i, b.ScalesEvenHeal); UpgradeRandom(i, b.ScalesEvenUp); }
+                o.Lines.Add("La balance reste droite. Elle sonne comme une cloche : chacun récupère " + b.ScalesEvenHeal + " PV et améliore " + Cards(b.ScalesEvenUp) + ".");
+                return;
+            }
+            o.Spoiled = true;
+            o.Winner = l > r ? 0 : 1;
+            // PRIVÉ : le possédé du côté lourd a fait pencher (les indices le savent, la table ne lit que le compte)
+            if (Possessed >= 0 && vote.BallotOf(Possessed) == o.Winner) o.SpoiledBy = Possessed;
+            if (o.Winner == 0) { for (int i = 0; i < Party.Count; i++) HealPlayer(i, b.ScalesLeftHeal); o.Lines.Add("Elle penche à gauche. Le plateau touche terre : chacun récupère " + b.ScalesLeftHeal + " PV, pas plus."); }
+            else { for (int i = 0; i < Party.Count; i++) UpgradeRandom(i, b.ScalesRightUp); o.Lines.Add("Elle penche à droite. Le plateau touche terre : chacun améliore " + Cards(b.ScalesRightUp) + ", pas plus."); }
+        }
+
+        /// « La Gamelle » (la poule mouillée) : chacun choisit en secret d'attendre son tour ou de se servir. Personne ne se sert : on partage,
+        /// GamelleShare PV chacun. Un seul se sert : GamelleSolo PV pour lui, et toute la table sait qui. Deux ou plus : la gamelle se renverse,
+        /// chacun d'eux perd GamelleSpill PV, et toute la table sait qui.
+        private void ResolveChicken(VoteEvent ev, VoteSession vote, EventOutcome o)
+        {
+            Balance b = Catalog.Balance;
+            o.Lines.Clear(); o.Winner = -1;
+            List<int> took = Enumerable.Range(0, Party.Count).Where(i => vote.BallotOf(i) == 1).ToList();
+            o.Counts = new[] { Party.Count - took.Count, took.Count };
+            o.Named.AddRange(took);
+            if (took.Count == 0)
+            {
+                for (int i = 0; i < Party.Count; i++) HealPlayer(i, b.GamelleShare);
+                o.Lines.Add("Tout le monde a attendu son tour. Alors on partage, une cuillère chacun : " + b.GamelleShare + " PV pour tout le monde.");
+                return;
+            }
+            o.Spoiled = true;
+            if (Possessed >= 0 && took.Contains(Possessed)) o.SpoiledBy = Possessed;
+            if (took.Count == 1)
+            {
+                HealPlayer(took[0], b.GamelleSolo);
+                o.Designated = took[0];
+                o.Lines.Add(Party[took[0]].Name + " s'est servi pendant que les autres attendaient. Il vide la gamelle : " + b.GamelleSolo + " PV pour lui seul.");
+                return;
+            }
+            foreach (int i in took) Party[i].Hp = Math.Max(1, Party[i].Hp - b.GamelleSpill);
+            o.Lines.Add(Names(took.Select(i => Party[i].Name).ToList()) + " ont plongé la patte en même temps. La gamelle se renverse : personne ne mange, et chacun d'eux perd " + b.GamelleSpill + " PV.");
+        }
+
+        /// « Le Trou » (l'ordalie) : la table désigne qui descend. Le Trou mord un loyal de TrouBite PV (sauf une fois sur TrouSpareOneIn) ;
+        /// il ne mord jamais le possédé, sauf si celui-ci l'a voulu (bouton discret, gratuit) pour ne pas se trahir. Les autres améliorent
+        /// TrouUp cartes, quoi qu'il arrive. La table lit seulement s'il a été mordu ou non.
+        private void ResolveOrdeal(VoteEvent ev, VoteSession vote, EventOutcome o)
+        {
+            Balance b = Catalog.Balance;
+            o.Designated = o.Winner;
+            int d = o.Designated;
+            o.Lines.Add(Party[d].Name + " est désigné. Il descend.");
+            bool poss = d == Possessed;
+            bool bitten = poss ? vote.Spoil : Rng.Next(Math.Max(1, b.TrouSpareOneIn)) != 0;
+            if (bitten)
+            {
+                Party[d].Hp = Math.Max(1, Party[d].Hp - b.TrouBite);
+                o.Lines.Add("Le Trou l'a mordu : " + b.TrouBite + " PV. Il remonte en serrant les dents.");
+            }
+            else
+            {
+                o.Spoiled = true;   // public : « il n'a rien » ; ce qui suit ne l'est pas
+                o.Lines.Add("Il remonte sans une égratignure. Le Trou ne mord jamais ce qui lui appartient… mais il lui arrive aussi de ne pas avoir faim.");
+            }
+            for (int i = 0; i < Party.Count; i++) if (i != d) UpgradeRandom(i, b.TrouUp);
+            o.Lines.Add("Les autres améliorent " + Cards(b.TrouUp) + ".");
+        }
+
+        /// « L'Onction » (le possédé sait) : deux fioles, une seule est bonne ; seul le possédé le sait (VialGood, tiré à l'ouverture du vote).
+        /// Vote à patte levée. Bonne : +1 énergie au premier tour des VialFights prochains combats pour chacun. Mauvaise : VialBad PV de moins
+        /// pour chacun. La table apprend ensuite laquelle était la bonne : qui a poussé vers l'autre ?
+        private void ResolveVials(VoteEvent ev, VoteSession vote, EventOutcome o)
+        {
+            Balance b = Catalog.Balance;
+            o.Lines.Clear();
+            int w = Math.Max(0, Math.Min(1, o.Winner));
+            o.Winner = w;
+            o.Counts = new int[2];
+            for (int i = 0; i < Party.Count; i++) o.Counts[Math.Max(0, Math.Min(1, vote.BallotOf(i)))]++;
+            o.Lines.Add("La table boit « " + ev.Options[w].Label + " » (" + o.Counts[w] + " patte" + (o.Counts[w] > 1 ? "s" : "") + " levée" + (o.Counts[w] > 1 ? "s" : "") + ").");
+            if (w == VialGood)
+            {
+                foreach (HeroLoadout p in Party) p.AnointFights = Math.Max(p.AnointFights, b.VialFights);
+                o.Lines.Add("C'était la bonne. Ça sent le pain chaud : chacun a 1 énergie de plus au premier tour des " + b.VialFights + " prochains combats.");
+            }
+            else
+            {
+                o.Spoiled = true;
+                if (Possessed >= 0 && vote.BallotOf(Possessed) == w) o.SpoiledBy = Possessed;
+                foreach (HeroLoadout p in Party) p.Hp = Math.Max(1, p.Hp - b.VialBad);
+                o.Lines.Add("C'était la mauvaise. Ça brûle : chacun perd " + b.VialBad + " PV. La bonne était « " + ev.Options[1 - w].Label + " ».");
+            }
+        }
+
+        /// L'Onction : la fiole qui est bonne (0 ou 1), tirée à l'ouverture du vote ; seul le possédé la connaît.
+        public int VialGood;
+
+        private static string Cards(int n) => n <= 1 ? "une carte" : n + " cartes";
 
         private bool? _abduction;
         /// « L'Enlèvement » n'arrive qu'à peu près une partie sur cinq (Balance.AbductionPercent). Tiré une fois par partie, à la première lecture :

@@ -300,22 +300,6 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void L_Onction_donne_une_energie_de_plus_au_premier_tour_de_chaque_combat()
-        {
-            ArcanaRun run = Run(1);
-            VoteEvent ev = Cat.Events["onction"];
-            VoteSession v = run.OpenVote(ev);
-            v.Cast(0, 3); v.Cast(1, 3); v.Cast(2, 3); v.Cast(3, 0);
-            run.ResolveEvent(ev, v);
-            for (int n = 0; n < 2; n++)
-            {
-                ArcanaCombat k = run.StartCombat("marge");
-                Assert.Equal(Cat.Balance.Energy + 1, k.Hero(3).Energy);
-                Assert.Equal(Cat.Balance.Energy, k.Hero(0).Energy);
-            }
-        }
-
-        [Fact]
         public void La_Fouille_montre_le_deck_du_designe_cartes_louches_comprises()
         {
             ArcanaRun run = Run(1);

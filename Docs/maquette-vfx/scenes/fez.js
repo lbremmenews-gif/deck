@@ -9,12 +9,13 @@ window.SCENES.fez = S => {
     K.shape(x, r, [[880, 690], [1040, 690], [1600, 1090], [320, 1090]], '#ddd0ad', 3);
     S.bande(x, r, 'herbe');
     // le portemanteau
-    K.line(x, r, [[260, 400], [260, 960]], 16, C.INK, 0.2); K.line(x, r, [[260, 400], [260, 960]], 9, '#7a5a3a', 0.2);
+    // un pied large : les mots sont griffés dedans, rien ne les barre (retour du PC)
+    K.shape(x, r, [[238, 400], [282, 400], [284, 960], [236, 960]], '#7a5a3a', 5);
     [[-1, 0.5], [1, 0.5]].forEach(q => K.line(x, r, [[260, 440], [260 + q[0] * 70, 400 + q[1] * 20]], 8, '#7a5a3a', 0.2));
     [[-1], [1]].forEach(q => K.line(x, r, [[260, 950], [260 + q[0] * 110, 990]], 10, '#5b3f2a', 0.2)); K.line(x, r, [[260, 950], [260, 994]], 10, '#5b3f2a', 0.2);
     // ce qu'on a écrit dessus
-    S.text(x, 'ILS PORTENT TOUS', 200, 640, 14, C.INK, { rot: -Math.PI / 2, spacing: 1 }); S.text(x, 'LE MÊME CHAPEAU.', 224, 640, 14, C.INK, { rot: -Math.PI / 2, spacing: 1 });
-    S.text(x, 'IL M\'ALLAIT BIEN.', 290, 880, 12, '#7a2a24', { rot: -Math.PI / 2 });
+    S.text(x, 'ILS PORTENT TOUS', 252, 640, 13, '#f1e2c0', { rot: -Math.PI / 2, spacing: 1 }); S.text(x, 'LE MÊME CHAPEAU.', 269, 640, 13, '#f1e2c0', { rot: -Math.PI / 2, spacing: 1 });
+    S.text(x, 'IL M\'ALLAIT BIEN.', 260, 870, 11, '#f3c9b8', { rot: -Math.PI / 2 });
     S.vignette(x, 0.3, 900, 560, 500, 1250);
     S.enseigne(x, r, 'bois');
   });
