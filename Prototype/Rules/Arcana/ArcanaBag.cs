@@ -111,25 +111,20 @@ namespace Deck.Rules.Arcana
                 s.Pack.AddRange(pack);
                 c.Styles[id] = s;
             }
-            S(ArcanaContent.Crapaud, "carapace", "Le Rocher", "Empile de l'Armure, puis frappe avec.", "ecrasement", "forteresse", "vague_de_vase");
+            // Refonte du 10 décembre : trois styles par héros. Chacun a des cartes qui PRÉPARENT et des cartes qui en PROFITENT,
+            // et son bagage en montre une de chaque sorte.
+            S(ArcanaContent.Crapaud, "carapace", "Le Rocher", "Empile de l'Armure, puis frappe avec ou donne-la.", "ventre_dur", "vague_de_vase", "ecrasement");
             S(ArcanaContent.Crapaud, "entaille", "La Scie", "Pose des Entailles : chaque coup de toute la table fait plus mal.", "morsure_baveuse", "bond", "rouleau");
-            S(ArcanaContent.Crapaud, "riposte", "L'Oursin", "Prends les coups à la place des autres : qui te frappe se pique.", "provocation", "gonflement", "verrues");
-            S(ArcanaContent.Crapaud, "forge", "La Forge", "Une seule épée, qui grossit pendant tout le combat.", "coup_d_enclume", "fourneau", "main_sur_la_garde");
-            S(ArcanaContent.Rat, "babioles", "La Pluie", "Inonde ta main de Babioles à 0 énergie.", "poignee", "cape", "aiguisees");
-            S(ArcanaContent.Rat, "enchainement", "Le Bonneteau", "Pioche, défausse, enchaîne : plus tu joues de cartes, plus la dernière frappe.", "flechette", "entourloupe", "final");
-            S(ArcanaContent.Rat, "gage", "La Saisie", "Empile du Gage : l'ange tombe dès que ses PV passent dessous.", "chapardage", "chapardage", "surenchere");
-            S(ArcanaContent.Rat, "double", "Le Double", "Copie tes cartes, et celles des autres.", "faux_jumeau", "bis", "singerie");
-            S(ArcanaContent.Hibou, "formes", "Clair-Obscur", "Passe de Lumière en Ombre : ton Armure devient des dégâts.", "eclipse", "aube", "clair_obscur");
-            S(ArcanaContent.Hibou, "veille", "La Longue Nuit", "Garde tes cartes en main : elles grandissent à chaque tour.", "vigile", "serres", "aureole");
-            S(ArcanaContent.Hibou, "aveu", "Le Confessionnal", "Fais avouer les anges : toute la table se protège en frappant.", "sermon", "sermon", "penitence");
-            S(ArcanaContent.Hibou, "cierges", "Les Cierges", "Allume des cierges qui agissent seuls à la fin de chaque tour.", "cierge_rouge", "cierge_blanc", "souffle");
-            S(ArcanaContent.Hibou, "benediction", "Le Berger", "Joue sur tes alliés : force, pioche, énergie.", "hululement", "plume", "charite");
-            S(ArcanaContent.Serpent, "brulure", "Le Four", "Un poison qui ronge à chaque tour, et qu'on double.", "venin", "braise", "catalyseur");
-            S(ArcanaContent.Serpent, "mue", "La Peau Morte", "Brûle tes propres cartes : chaque Mue te protège, et ta peau repousse quand tu n'as plus rien à piocher.", "mue", "fouet_de_peau", "cendres");
-            S(ArcanaContent.Serpent, "sang", "Le Sang", "Paie en PV pour piocher et frapper plus fort.", "saignee", "morsure_profonde", "ventouse");
-            S(ArcanaContent.Serpent, "familier", "La Bête", "Une créature qui mord pour toi et prend les coups à ta place.", "oeuf", "au_pied", "becquee");
-            S(ArcanaContent.Serpent, "gober", "La Gueule", "Avale tout rond les anges affaiblis : chaque Bouchée te rend de l'énergie et fait grossir ton Ventre pour toute la partie.", "salive", "crochet", "gueule_beante");
-            S(ArcanaContent.Serpent, "alambic", "Le Grand Feu", "De l'énergie en plus, dépensée d'un seul coup.", "alambic", "geyser", "chaudron");
+            S(ArcanaContent.Crapaud, "forge", "La Forge", "Forge une seule épée, qui grossit pendant tout le combat.", "coup_d_enclume", "fourneau", "main_sur_la_garde");
+            S(ArcanaContent.Rat, "babioles", "La Pluie", "Des Babioles à 0 énergie et des Copies de tes cartes, puis les cartes qui les comptent.", "poignee", "cape", "aiguisees");
+            S(ArcanaContent.Rat, "enchainement", "Le Bonneteau", "Enchaîne les petites cartes : la dernière frappe pour toutes les autres.", "flechette", "croche_patte", "final");
+            S(ArcanaContent.Rat, "gage", "La Saisie", "Empile du Gage : l'ange tombe dès que sa vie passe dessous.", "chapardage", "mise_en_gage", "surenchere");
+            S(ArcanaContent.Hibou, "formes", "Clair-Obscur", "En Ombre, l'Armure de tes cartes devient des dégâts. En revenant en Lumière, toute la table se protège.", "eclipse", "aube", "benediction");
+            S(ArcanaContent.Hibou, "veille", "La Longue Nuit", "Garde tes cartes Veille : elles grandissent à chaque tour passé dans ta main.", "coup_de_bec", "patience", "vigile");
+            S(ArcanaContent.Hibou, "benediction", "Le Berger", "Soutiens tes alliés, et fais avouer les anges : qui les frappe se protège.", "confession", "hululement", "penitence");
+            S(ArcanaContent.Serpent, "brulure", "Le Four", "Pose des Brûlures qui rongent à chaque tour, puis double-les.", "venin", "braise", "catalyseur");
+            S(ArcanaContent.Serpent, "familier", "La Bête", "Un familier qui mord pour toi et prend les coups. Gobe les anges affaiblis.", "oeuf", "au_pied", "salive");
+            S(ArcanaContent.Serpent, "mue", "La Peau Morte", "Mue tes cartes et paie de ton sang : chaque Mue te sert, et ta peau repousse.", "mue", "fouet_de_peau", "cendres");
         }
 
         /// Le nom du style d'une carte, à écrire dessus (« La Forge »). Null : carte de base, louche, jeton.

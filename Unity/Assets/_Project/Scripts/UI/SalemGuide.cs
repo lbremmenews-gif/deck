@@ -140,7 +140,7 @@ namespace Deck.UI
             Map("election", "On élit un Chef. Lui seul verra les cases autour de la table, et lui seul lira la boule de voyance. Clique le joueur que tu veux. Prends quelqu'un que tu crois honnête."),
             Map("boule_chef", "Te voilà Chef. Clique la boule de voyance : elle te dit à combien de pas est la Porte. Puis annonce un chiffre à la table. Le vrai, de préférence. Mais qui vérifiera ?"),
             Map("boule_autres", "Le Chef regarde dans la boule de voyance. Il va annoncer à combien de pas est la Porte de l'étage. Rien ne l'oblige à dire vrai. Écoute bien, et retiens."),
-            Map("carte", "Voici l'étage. Il faut trouver la Porte avant que la Nuit tombe. À chaque pas, la table vote une direction : clique une case à côté de l'épingle rouge. Parlez-vous d'abord."),
+            Map("carte", "Voici l'étage. Il faut trouver la Porte. À chaque pas, la table vote une direction : clique une case à côté de l'épingle rouge. Parlez-vous d'abord."),
             Map("carte_hotel", "Les cœurs sur la carte, ce sont les Carole Hotel. On y dort, on s'y soigne, et j'y vends. La vie est rare ici : ne passez pas devant sans entrer. Et tu peux dessiner sur la carte, clic maintenu."),
             Map("lieu", "Un lieu sur la route. Lisez ce qui est écrit, discutez à voix haute, puis clique ton choix."),
 
@@ -247,6 +247,7 @@ namespace Deck.UI
             Image salem = Box(root, "Salem", cat != null ? Color.white : UiKit.Ink);
             salem.sprite = cat;
             TL(salem.rectTransform, 0f, h - 182f - 6f, cat != null ? 114f : 70f, cat != null ? 182f : 90f);
+            CatParts(salem, art);
             return root;
         }
 
@@ -309,11 +310,91 @@ namespace Deck.UI
             Image salem = Box(root, "Salem", cat != null ? Color.white : UiKit.Ink);
             salem.sprite = cat;
             TL(salem.rectTransform, 0f, h - 112f - 4f, cat != null ? 70f : 44f, cat != null ? 112f : 56f);
+            CatParts(salem, art);
             return root;
         }
 
         /// <summary>Le chat de la bulle, pour le faire respirer.</summary>
         public static RectTransform CatOf(RectTransform bubble) => bubble != null ? bubble.Find("Salem") as RectTransform : null;
+
+        // ---------- Salem animé (Loïc, 10 décembre, 21 h 02 : « anime le chat dans l'info bulle ») ----------
+        // Le même dessin que le jouet du bazar, en pièces posées sur la même toile de 140 x 224 (Docs/maquette-vfx/salemkit.js,
+        // Resources/Ui/salem_*.png) : la queue, le corps et sa cravate, puis la tête (oreilles, crâne, yeux ouverts / mi-clos / fermés,
+        // bouche ouverte). Chaque pièce tourne autour de son point d'attache. Sans ces images, le jouet d'une seule pièce reste.
+        private const float CatW = 140f, CatH = 224f;
+
+        /// <summary>Pour les tests : vrai si le chat de la bulle est fait de pièces animées.</summary>
+        public static bool CatAnimated(RectTransform bubble) { RectTransform c = CatOf(bubble); return c != null && c.Find("Queue") != null; }
+
+        private static void CatParts(Image salem, GreyboxArt art)
+        {
+            if (art == null || art.Ui("salem_corps") == null || art.Ui("salem_tete") == null || art.Ui("salem_yeux_0") == null) return;
+            salem.sprite = null; salem.color = new Color(0f, 0f, 0f, 0f);
+            CatPart(salem.transform, art, "salem_queue", "Queue", 84f, 112f);
+            CatPart(salem.transform, art, "salem_corps", "Corps", 50f, 64f);
+            RectTransform head = UiKit.Rect("Tête", salem.transform);
+            CatFill(head, 50f, 64f);
+            CatPart(head, art, "salem_oreille_g", "Oreille g", 30f, 38f);
+            CatPart(head, art, "salem_oreille_d", "Oreille d", 70f, 38f);
+            CatPart(head, art, "salem_tete", "Crâne", 50f, 64f);
+            for (int i = 0; i < 3; i++) CatPart(head, art, "salem_yeux_" + i, "Yeux " + i, 50f, 64f).enabled = i == 0;
+            CatPart(head, art, "salem_bouche", "Bouche", 50f, 64f).enabled = false;
+        }
+
+        private static Image CatPart(Transform parent, GreyboxArt art, string sprite, string name, float px, float py)
+        {
+            Image im = Box(parent, name, Color.white);
+            im.sprite = art.Ui(sprite);
+            if (im.sprite == null) im.enabled = false;
+            CatFill(im.rectTransform, px, py);
+            return im;
+        }
+
+        /// <summary>La pièce couvre toute la toile du chat ; son pivot est son point d'attache (en pixels de la toile, y vers le bas).</summary>
+        private static void CatFill(RectTransform rt, float px, float py)
+        {
+            rt.pivot = new Vector2(px / CatW, 1f - py / CatH);
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+            rt.anchoredPosition = Vector2.zero; rt.sizeDelta = Vector2.zero;
+        }
+
+        /// <summary>
+        /// Une image du chat : la queue ondule et, de temps en temps, fouette ; il penche la tête pour dire bonjour quand la bulle arrive,
+        /// parle (la bouche s'ouvre et se ferme) pendant qu'on commence à lire, cligne des yeux, et une oreille frémit. since : l'arrivée de la bulle.
+        /// </summary>
+        public static void AnimateCat(RectTransform cat, float now, float since)
+        {
+            if (cat == null) return;
+            Transform tail = cat.Find("Queue"), head = cat.Find("Tête");
+            if (tail == null || head == null) return;
+            float t = Mathf.Max(0f, now - since);
+            // la queue : un balancement lent, et un coup de fouet toutes les 6,3 s
+            float fp = Mathf.Repeat(now + 2.1f, 6.3f);
+            float flick = fp < 0.7f ? Mathf.Sin(fp / 0.7f * Mathf.PI * 2f) * 15f * (1f - fp / 0.7f) : 0f;
+            tail.localEulerAngles = new Vector3(0f, 0f, 7f * Mathf.Sin(now * 1.6f) + flick);
+            // la tête : penchée pour dire bonjour en arrivant, puis un léger balancement
+            float hello = t < 1f ? Mathf.Sin(t * Mathf.PI) * 9f : 0f;
+            head.localEulerAngles = new Vector3(0f, 0f, hello + 1.6f * Mathf.Sin(now * 0.8f + 0.6f));
+            // une oreille frémit toutes les 4,6 s
+            Transform ear = head.Find("Oreille d");
+            float ep = Mathf.Repeat(now + 1.3f, 4.6f);
+            if (ear != null) ear.localEulerAngles = new Vector3(0f, 0f, ep < 0.16f ? -18f * Mathf.Sin(ep / 0.16f * Mathf.PI) : 0f);
+            // il parle les deux premières secondes : la bouche s'ouvre et se ferme
+            bool talk = t > 0.15f && t < 2f && Mathf.Sin((t - 0.15f) * 21f) > -0.2f;
+            Transform mouth = head.Find("Bouche");
+            if (mouth != null) { Image m = mouth.GetComponent<Image>(); if (m != null && m.sprite != null) m.enabled = talk; }
+            // les yeux : un clignement toutes les 3,7 s (un double clignement une fois sur trois), jamais pendant qu'il parle
+            float bp = Mathf.Repeat(now, 3.7f);
+            bool twice = Mathf.FloorToInt(now / 3.7f) % 3 == 1;
+            int frame = t < 2f ? 0 : bp < 0.05f ? 1 : bp < 0.14f ? 2 : bp < 0.2f ? 1 : twice && bp > 0.32f && bp < 0.42f ? 2 : 0;
+            for (int i = 0; i < 3; i++)
+            {
+                Transform e = head.Find("Yeux " + i);
+                if (e == null) continue;
+                Image im = e.GetComponent<Image>();
+                if (im != null && im.sprite != null) im.enabled = i == frame;
+            }
+        }
 
         private static Image Box(Transform parent, string name, Color c)
         {

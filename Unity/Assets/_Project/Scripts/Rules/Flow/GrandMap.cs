@@ -29,6 +29,8 @@ namespace Deck.Rules.Flow
         public bool Seen, Done;
         /// Faussée par le possédé : y entrer fait sauter la Porte ailleurs.
         public bool Rigged;
+        /// Gâtée ou changée en ange majeur par le possédé (pas un Autel ni un ange majeur d'origine) : en y entrant, la table le lit.
+        public bool Sabotaged;
         public string Encounter;
         public int Secret = -1;
     }
@@ -36,18 +38,24 @@ namespace Deck.Rules.Flow
     public sealed class MapAnnounce
     {
         public int X, Y, Val, Step, Epoch;
-        /// Le siège du Chef ; -1 : un Gardien vaincu (chiffre sûr) ; -2 : le Christ cosmique (juste une fois sur deux).
+        /// Le siège du Chef ; -1 : un Gardien vaincu (chiffre sûr) ; -2 : le Christ cosmique (juste une fois sur deux) ; -3 : la lucarne (sûr, un seul siège).
         public int By;
         public bool Sure;
         /// Vrai dès que la Porte a bougé depuis : l'annonce ne vaut plus rien.
         public bool Old;
         /// Ce que la Lanterne montrait vraiment (jamais dans la vue ; pour la fin de partie et les tests).
         public int Truth;
+        /// Une annonce que voit un seul siège (-1 : toute la table). La lucarne du Christ cosmique : By = -3, la vraie distance.
+        public int PrivateTo = -1;
     }
 
     public sealed class GrandMapRules
     {
-        public int N = 9, Mandate = 3, TribunalAt = 8, Night = 16, DoorMin = 5, DoorMax = 7;
+        public int N = 9, Mandate = 3, TribunalAt = 8, DoorMin = 5, DoorMax = 7;
+        /// La Nuit : au pas Night, le gardien de la Porte venait de lui-même à la table, plus fort. RETIRÉE à la demande de Loïc
+        /// (10 décembre, 21 h 11 : « j'aime pas le truc où quand on passe trop de temps sur un étage, le sous-boss vient […] enlève ça »).
+        /// 0 : jamais. Traîner coûte toujours : les anges se renforcent à chaque pas (HpStep, DmgStep), et Melchisédech aussi (BossHpPerStep).
+        public int Night = 0;
         public int Gardiens = 3, Hotels = 3, Coffres = 6, Sacres = 3, Cloches = 2, Pieges = 5, Christs = 1, Secrets = 4;
         /// Les étages (demande de Loïc du 9 décembre) : Floors étages ; la Porte de chacun est un sous-boss, celle du dernier est Melchisédech.
         /// Les premiers étages font SmallN de côté, le dernier FinalN. Le tribunal se tient en arrivant à l'étage TribunalFloor (compté de 0).
@@ -73,8 +81,8 @@ namespace Deck.Rules.Flow
             k.CombatPercent = 75; k.EventPercent = 15;
             // Étages de 7 sur 7 puis 9 sur 9 (Loïc, 9 décembre : « les maps de 5x5 sont trop petites »). La Porte reste assez près du centre
             // pour que la partie ne s'allonge pas : la place en plus sert à explorer (Carole Hotel, coffres), pas à marcher plus.
-            if (last) { k.N = FinalN; k.DoorMin = 3; k.DoorMax = 6; k.Gardiens = 2; k.Hotels = 3; k.Coffres = 4; k.Sacres = 1; k.Cloches = 1; k.Pieges = 4; k.Christs = 0; k.Secrets = 3; k.Night = 12; }
-            else { k.N = SmallN; k.Mandate = 2; k.DoorMin = 2; k.DoorMax = 4; k.Gardiens = 1; k.Hotels = 2; k.Coffres = 2; k.Sacres = floor == 0 ? 0 : 1; k.Cloches = floor == 1 ? 1 : 0; k.Pieges = 3; k.Christs = floor == 1 ? 1 : 0; k.Secrets = 2; k.Night = 8; k.RepousseMin = 2; k.RepousseMax = 4; }
+            if (last) { k.N = FinalN; k.DoorMin = 3; k.DoorMax = 6; k.Gardiens = 2; k.Hotels = 3; k.Coffres = 4; k.Sacres = 1; k.Cloches = 1; k.Pieges = 4; k.Christs = 0; k.Secrets = 3; }
+            else { k.N = SmallN; k.Mandate = 2; k.DoorMin = 2; k.DoorMax = 4; k.Gardiens = 1; k.Hotels = 2; k.Coffres = 2; k.Sacres = floor == 0 ? 0 : 1; k.Cloches = floor == 1 ? 1 : 0; k.Pieges = 3; k.Christs = floor == 1 ? 1 : 0; k.Secrets = 2; k.RepousseMin = 2; k.RepousseMax = 4; }
             return k;
         }
         public int CombatPercent = 58, EventPercent = 27, ElitePercent = 15;
@@ -125,7 +133,7 @@ namespace Deck.Rules.Flow
         public IEnumerable<MapCase> Neighbors(MapCase c) { for (int d = 0; d < 4; d++) { MapCase n = At(c.X + Dx[d], c.Y + Dy[d]); if (n != null) yield return n; } }
         public MapCase Toward(int dir) => At(Pos.X + Dx[dir], Pos.Y + Dy[dir]);
         public int DoorDistance => Dist(Pos, Door);
-        public bool NightFallen => Steps >= K.Night;
+        public bool NightFallen => K.Night > 0 && Steps >= K.Night;
         public bool NeedsElection => Chief < 0 || Since >= K.Mandate;
         public bool TribunalDue => !TribunalDone && Steps >= K.TribunalAt;
         public int AngelHpPercent => K.HpBase + K.HpStep * Steps;
@@ -205,11 +213,11 @@ namespace Deck.Rules.Flow
 
         /// Gâter : un événement voisin devient un Autel du Prêtre. La table voit toujours un événement.
         public bool CanSpoil(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && (c.Kind == CaseKind.Event || c.Kind == CaseKind.Tresor) && c.Mask == CaseKind.Hidden;
-        public bool Spoil(MapCase c) { if (!CanSpoil(c)) return false; c.Mask = c.Kind; c.Kind = CaseKind.Piege; return true; }
+        public bool Spoil(MapCase c) { if (!CanSpoil(c)) return false; c.Mask = c.Kind; c.Kind = CaseKind.Piege; c.Sabotaged = true; return true; }
 
         /// Lâcher un ange majeur : une case ordinaire voisine devient un combat de mini-boss. La table voit toujours l'ancienne case.
         public bool CanAmbush(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden;
-        public bool Ambush(MapCase c) { if (!CanAmbush(c)) return false; c.Mask = c.Kind; c.Kind = CaseKind.Elite; return true; }
+        public bool Ambush(MapCase c) { if (!CanAmbush(c)) return false; c.Mask = c.Kind; c.Kind = CaseKind.Elite; c.Sabotaged = true; return true; }
 
         /// Fausser : si la table entre sur cette case, la Porte saute au hasard sur une autre case.
         public bool CanRig(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && c != Door;
@@ -297,6 +305,9 @@ namespace Deck.Rules.Flow
 
         /// Un Gardien vaincu : la vraie distance, dite à tous.
         public MapAnnounce AnnounceSure() => Announce(-1, DoorDistance, true);
+
+        /// La lucarne du Christ cosmique : la vraie distance, pour ce siège seul.
+        public MapAnnounce AnnouncePrivate(int seat) { MapAnnounce a = Announce(-3, DoorDistance, true); a.PrivateTo = seat; return a; }
 
         /// Le Christ cosmique : il jure une distance, juste une fois sur deux.
         public MapAnnounce AnnounceChrist()

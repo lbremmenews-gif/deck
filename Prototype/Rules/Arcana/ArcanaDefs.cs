@@ -55,7 +55,10 @@ namespace Deck.Rules.Arcana
         Fang, DogBite, Prey,
         /// La Gueule du Serpent : Gober un ange (s'il meurt avant le prochain tour, une Bouchée arrive dans la main du Serpent) ; avaler une Bouchée.
         /// Le Couteau Planté du Rat : Amount dégâts à cet ange pour chaque autre carte que le Rat joue.
-        Gobble, Swallow, Knife
+        Gobble, Swallow, Knife,
+        /// Refonte du 10 décembre (La Longue Nuit du Hibou) : FreeKept, ses cartes Veille en main ne coûtent rien ce tour ;
+        /// AgeKept, ses cartes Veille en main gagnent Amount tours (comme si elles étaient restées en main plus longtemps).
+        FreeKept, AgeKept
     }
 
     /// Ce qui s'ajoute au montant d'un effet : Amount + Per × (ce que compte Scale).
@@ -71,7 +74,9 @@ namespace Deck.Rules.Arcana
         /// Glissant du Poisson ; le double sur la Proie du Chien.
         Slip, DoubleIfPrey,
         /// Le Ventre du héros (Bouchées avalées depuis le début de la partie) × Per / Div.
-        Belly
+        Belly,
+        /// Cartes que le héros a jouées avant celle-ci, ce tour (Le Bonneteau du Rat : Final, Ardoise).
+        CardsPlayed
     }
 
     public enum CostRule { None, PerAllyAttacker, PerExhaustAnyone, PerKept }
@@ -104,7 +109,12 @@ namespace Deck.Rules.Arcana
         /// Une bulle au début de chaque tour (Poisson) ; plus de dégâts sur la Proie, qui se remplace seule ; chaque morsure protège le plus blessé (Chien).
         TurnBubble, PreyMore, BiteArmor,
         /// La Gueule du Serpent (ArcanaGueule.cs) : chaque Bouchée avalée frappe tous les anges ; chaque Bouchée avalée fait piocher.
-        SwallowAoe, SwallowDraw
+        SwallowAoe, SwallowDraw,
+        /// Refonte du 10 décembre. La Longue Nuit du Hibou : ses cartes Veille grandissent deux fois plus vite (KeptFast) ;
+        /// +énergie au début du tour s'il a gardé 2 cartes Veille ou plus (KeptEnergy) ; à la fin de son tour, dégâts à tous les anges
+        /// par carte Veille en main (EndTurnDamagePerKept) ; à la fin de son tour, ses cartes Veille agissent sans être jouées (KeptAct).
+        /// Le Rat : des Babioles au début de chaque combat (FightBabiole, son don « Mains Lestes »).
+        KeptFast, KeptEnergy, EndTurnDamagePerKept, KeptAct, FightBabiole
     }
 
     public sealed class Fx
@@ -157,6 +167,8 @@ namespace Deck.Rules.Arcana
         public int KillGrow;
         /// « Rodage » : après ce nombre d'utilisations dans la partie, la carte s'améliore toute seule (0 : pas de Rodage).
         public int BreakIn;
+        /// Améliorée, la carte n'est plus Muée (le mot « Mue » disparaît de son texte).
+        public bool UpKeep;
         /// « Peau de Crapaud » : tant que la carte est dans la main, chaque ange qui frappe le héros perd ces PV (et le premier coup du tour donne 1 Force).
         public int HandThorns;
         /// Ce que fait le héros sur l'illustration, en une ligne (pour le fil qui dessine).
@@ -330,7 +342,8 @@ namespace Deck.Rules.Arcana
         public int PreyKillDraw = 1;
         public int PreyKillEnergy = 1;
         /// Les Cierges : emplacements, effets de fin de tour, facteur du souffle.
-        public int CandleSlots = 3;
+        /// Refonte du 10 décembre : plus aucune carte n'allume de cierge (La Longue Nuit les a remplacés) ; 0 bougeoir, rien à l'écran.
+        public int CandleSlots = 0;
         public int RedCandle = 4;
         public int WhiteCandle = 3;
         public int WhiteCandleHeal = 4;
@@ -405,6 +418,15 @@ namespace Deck.Rules.Arcana
         public int BackroomsDejaVuFights = 3;
         /// Chance que les bouteilles d'un groupe soient vides sans que personne n'y soit pour rien : une porte vide n'est donc pas une preuve.
         public int BackroomsMishapPercent = 12;
+        /// Les règles nouvelles des événements les plus plats (demande du 10 décembre au soir : « des règles nouvelles et originales, comme les Backrooms »).
+        /// La Balance juste : balance droite = chacun ScalesEvenHeal PV et ScalesEvenUp carte(s) améliorée(s) ; penchée = seul le côté lourd paie.
+        public int ScalesEvenHeal = 10, ScalesEvenUp = 1, ScalesLeftHeal = 8, ScalesRightUp = 1;
+        /// La Gamelle (jeu de la poule mouillée) : personne ne se sert = chacun GamelleShare PV ; un seul = GamelleSolo PV pour lui ; deux ou plus = ça se renverse, GamelleSpill PV de moins à chacun d'eux.
+        public int GamelleShare = 8, GamelleSolo = 30, GamelleSpill = 5;
+        /// Le Trou (ordalie) : il mord le désigné de TrouBite PV, sauf une fois sur TrouSpareOneIn ; il ne mord jamais le possédé, sauf s'il le veut. Les autres améliorent TrouUp cartes.
+        public int TrouBite = 10, TrouSpareOneIn = 3, TrouUp = 2;
+        /// L'Onction (le possédé sait) : la bonne fiole = +1 énergie au premier tour des VialFights prochains combats pour chacun ; la mauvaise = VialBad PV de moins pour chacun.
+        public int VialFights = 3, VialBad = 6;
         public int OvniCards = 3;
         public int BagRemove = 3;
         public int BagUpgrades = 3;

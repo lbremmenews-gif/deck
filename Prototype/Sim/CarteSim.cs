@@ -17,6 +17,7 @@ namespace Deck.Sim
             if (args.Length > 1) K.N = int.Parse(args[1]);
             if (args.Length > 2) K.Mandate = int.Parse(args[2]);
             if (args.Length > 3) K.Night = int.Parse(args[3]);
+            if (K.Night <= 0) K.Night = 40;   // la Nuit est retirée du jeu (10 décembre) : ici, seulement un garde-fou pour finir chaque partie
             if (args.Length > 4) { K.DoorMin = int.Parse(args[4]); K.DoorMax = int.Parse(args[5]); }
             int fogPct = int.Parse(Environment.GetEnvironmentVariable("CARTE_FOG") ?? "40"), movePct = int.Parse(Environment.GetEnvironmentVariable("CARTE_MOVE") ?? "50"); bool honest = Environment.GetEnvironmentVariable("CARTE_HONEST") == "1";
             int found = 0, night = 0, steps = 0, fights = 0, gard = 0, traps = 0, lies = 0, fogs = 0, moved = 0, topIsPoss = 0, topWrong = 0, possChief = 0, elections = 0, boss = 0;

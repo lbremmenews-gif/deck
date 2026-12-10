@@ -137,7 +137,7 @@ namespace Deck.UI
         // ------------------------------------------------------------------ événement : la règle, gâcher
 
         /// <summary>« La règle » : un encadré sous le texte d'ambiance. Rend le y sous l'encadré.</summary>
-        private float RuleBox(Transform parent, string rules, float y)
+        private float RuleBox(Transform parent, string rules, float y, string heading = "LA RÈGLE")
         {
             if (string.IsNullOrEmpty(rules)) return y;
             const float w = 780f, pad = 18f;
@@ -152,7 +152,7 @@ namespace Deck.UI
             PlaceTL(paper.rectTransform, 922, top + 2f, w - 4f, h - 4f);
             Image stripe = Img(parent, "__aucun", "Liseré"); stripe.sprite = null; stripe.color = UiKit.Red;
             PlaceTL(stripe.rectTransform, 922, top + 2f, 6f, h - 4f);
-            TextMeshProUGUI title = Txt(parent, "LA RÈGLE", 19, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
+            TextMeshProUGUI title = Txt(parent, heading, 19, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 4);
             PlaceTL(title.rectTransform, 920 + pad + 4f, top + pad - 4f, w - pad * 2f, 28f);
             body.transform.SetAsLastSibling();
             PlaceTL(body.rectTransform, 920 + pad + 4f, top + pad + 30f, w - pad * 2f - 4f, th + 4f);

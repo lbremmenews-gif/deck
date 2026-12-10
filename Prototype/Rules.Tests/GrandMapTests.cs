@@ -111,7 +111,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Les_Robots_Finissent_Toujours_Par_La_Porte_Ou_La_Nuit()
+        public void Les_Robots_Finissent_Toujours_Par_Trouver_La_Porte()
         {
             for (int seed = 1; seed <= 100; seed++)
             {
@@ -122,8 +122,9 @@ namespace Deck.Rules.Tests
                     if (m.NeedsElection) { int ch = m.Elect(Enumerable.Range(0, 4).Select(i => GrandMapBot.VoteChief(m, i, poss, s, rng)).ToArray()); m.Announce(ch, GrandMapBot.AnnounceValue(m, ch, poss, m.LanternRead(ch, poss), rng)); }
                     m.Move(Enumerable.Range(0, 4).Select(i => GrandMapBot.VoteDir(m, i, poss, s, 0.8, rng)).ToArray()).Done = m.Pos != m.Door;
                 }
-                Assert.True(m.NightFallen || m.Pos == m.Door);
-                Assert.InRange(m.Steps, 5, 16);
+                Assert.False(m.NightFallen);                     // la Nuit est retirée (Loïc, 10 décembre) : le gardien ne vient plus de lui-même
+                Assert.Equal(m.Door, m.Pos);
+                Assert.InRange(m.Steps, 5, 40);
             }
         }
     }

@@ -62,6 +62,9 @@ namespace Deck.UI
         public int DebugSceneObjets { get; private set; }
         public string DebugSceneId { get; private set; } = "";
 
+        /// <summary>Ce que le clic d'une réponse envoie : le vote d'un événement, ou celui d'un lieu de la carte (le Christ cosmique, CombatScreen.Christ.cs).</summary>
+        private FK _sceneClick = FK.VoteEvent;
+
         /// <summary>La description du lieu d'un événement (Resources/Scenes/scene_&lt;id&gt;.json), ou null.</summary>
         public static SceneSpec SceneOf(string id)
         {
@@ -195,9 +198,10 @@ namespace Deck.UI
                 Color ink = extra ? UiKit.Cream : UiKit.Ink;
                 string label = extra ? ExtraTitle(e) : o.label;
                 string effect = extra ? ExtraEffect(e) : (o.text ?? "");
+                // le nom tient sur une ligne et rétrécit s'il le faut : sur deux lignes il débordait au-dessus du cadre (retour du PC, l'Arc)
                 TextMeshProUGUI tl = Txt(tag.rectTransform, Caps(label), 18, ink, true, TextAlignmentOptions.Center, 1);
-                tl.textWrappingMode = TextWrappingModes.Normal;
-                tl.enableAutoSizing = true; tl.fontSizeMin = 12; tl.fontSizeMax = 18;
+                tl.textWrappingMode = TextWrappingModes.NoWrap;
+                tl.enableAutoSizing = true; tl.fontSizeMin = 11; tl.fontSizeMax = 18;
                 Local(tl.rectTransform, 10f, -so.tagH * 0.5f + 26f, so.tagW - 64f, 36f);
                 if (effect.Length > 0 && !label.ToLowerInvariant().Contains(effect.ToLowerInvariant()))
                 {
@@ -209,7 +213,8 @@ namespace Deck.UI
                 if (mine)
                 {
                     Image stamp = Img(tag.rectTransform, "__aucun", "Ton choix"); stamp.sprite = null; stamp.color = UiKit.Red;
-                    Local(stamp.rectTransform, so.tagW * 0.5f - 70f, -so.tagH * 0.5f - 6f, 130f, 32f);
+                    // le tampon se pose au-dessus du coin droit, sans mordre le nom de la réponse (retour du PC, la Balance)
+                    Local(stamp.rectTransform, so.tagW * 0.5f - 70f, -so.tagH * 0.5f - 15f, 130f, 32f);
                     stamp.rectTransform.localEulerAngles = new Vector3(0f, 0f, -4f);
                     TextMeshProUGUI st = Txt(stamp.rectTransform, "TON CHOIX", 16, UiKit.Cream, true, TextAlignmentOptions.Center, 3);
                     UiKit.Stretch(st.rectTransform);
@@ -220,12 +225,14 @@ namespace Deck.UI
                     for (int k = 0; k < vs.Count; k++)
                     {
                         Image sg = Img(_phase, "signe_" + vs[k], "Voix");
-                        Place(sg.rectTransform, so.tagX + (k - (vs.Count - 1) * 0.5f) * 40f, so.tagY - so.tagH * 0.5f - 24f, 36, 36);
+                        // les signes partent du coin gauche : le tampon « TON CHOIX » garde le coin droit
+                        Place(sg.rectTransform, so.tagX - so.tagW * 0.5f + 24f + k * 40f, so.tagY - so.tagH * 0.5f - 24f, 36, 36);
                     }
                 }
                 if (can)
                 {
-                    Action click = extra ? (Action)(() => PlayFlow(FK.ExtraBallot)) : () => PlayFlow(FK.VoteEvent, idx);
+                    FK kind = _sceneClick;   // lu ici : le champ revient à VoteEvent une fois le lieu dessiné
+                    Action click = extra ? (Action)(() => PlayFlow(FK.ExtraBallot)) : () => PlayFlow(kind, idx);
                     MakeClickable(im, click);
                     MakeClickable(tag, click);
                     HoverLift.Add(im, holder, new Vector2(0f, -8f));

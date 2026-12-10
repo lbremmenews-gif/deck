@@ -190,17 +190,17 @@ namespace Deck.Rules.Tests
             ArcanaCombat k = Fight(3);
             FoeUnit f = k.AliveFoes.First();
             f.Hp = f.MaxHp = 200; f.Armor = 0;
-            int hp = f.Hp;
+            int hp = f.Hp, d = Cat.Cards["langue"].Effects[0].Amount;
             Assert.True(k.Play(0, Give(k, 0, "langue"), f.Id));
-            Assert.Equal(hp - 10, f.Hp);
+            Assert.Equal(hp - 2 * d, f.Hp);
             Assert.True(k.Play(0, Give(k, 0, "langue"), f.Id));
-            Assert.Equal(hp - 15, f.Hp);
+            Assert.Equal(hp - 3 * d, f.Hp);
             // son voisin n'a rien
             ArcanaCombat k2 = Fight(0);
             FoeUnit f2 = k2.AliveFoes.First();
             f2.Hp = f2.MaxHp = 200; f2.Armor = 0;
             Assert.True(k2.Play(0, Give(k2, 0, "langue"), f2.Id));
-            Assert.Equal(195, f2.Hp);
+            Assert.Equal(200 - d, f2.Hp);
         }
 
         [Fact]

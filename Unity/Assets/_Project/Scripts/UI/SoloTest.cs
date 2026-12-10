@@ -75,18 +75,72 @@ namespace Deck.UI
             if (_errors <= 15) Debug.Log("[SOLO] ERREUR " + msg + "\n" + stack);
         }
 
+        /// <summary>
+        /// Avec « -deck-films » : chaque film qui part est capturé (une image, le bouton pour passer, l'écran juste après), avec au journal
+        /// les bruitages et la ligne du Lecteur pendant le film, le décompte de la boule, et la musique qui reprend ensuite.
+        /// L'intro court 6 s avant d'être passée, les autres 3 s.
+        /// </summary>
+        private IEnumerator FilmWatch()
+        {
+            int seen = FilmPlayer.Started;
+            Debug.Log("[SOLO] films : " + (FilmPlayer.Enabled ? "oui" : "non") + " ; dossier " + FilmPlayer.Folder + " ; intro de la table de base : " + FilmPlayer.Has(FilmNames.Intro(new[] { "serpent", "crapaud", "rat", "hibou" })));
+            while (true)
+            {
+                CombatScreen scr = _c.Ui.Combat;
+                if (FilmPlayer.Started > seen && FilmPlayer.Playing)
+                {
+                    _filmBusy = true;
+                    seen = FilmPlayer.Started;
+                    string name = FilmPlayer.Current;
+                    int sfx0 = Sfx.Played, say0 = Narrator.Spoken;
+                    Debug.Log("[SOLO] film « " + name + " » : il part (n° " + seen + ")");
+                    yield return new WaitForSecondsRealtime(1.0f);
+                    if (FilmPlayer.Playing) yield return WindowShot("film_" + name + ".png");
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    if (FilmPlayer.Playing) yield return WindowShot("film_" + name + "_passer.png");
+                    yield return new WaitForSecondsRealtime(name.StartsWith("intro_") ? 3.5f : 0.5f);
+                    float hold = ArcanaAuthority.BallClock.HoldUntil - Time.unscaledTime;
+                    Debug.Log("[SOLO] film « " + name + " » : " + (Sfx.Played - sfx0) + " bruitage(s) pendant le film ; Lecteur " + (Narrator.Spoken == say0 ? "muet" : "a parlé " + (Narrator.Spoken - say0) + " fois")
+                              + " ; boule retenue encore " + hold.ToString("0.0") + " s ; le film joue encore : " + FilmPlayer.Playing);
+                    if (FilmPlayer.Playing) FilmPlayer.Skip();
+                    yield return new WaitForSecondsRealtime(3f);
+                    yield return WindowShot("film_" + name + "_apres.png");
+                    Debug.Log("[SOLO] après « " + name + " » : film fini " + !FilmPlayer.Playing + ", musique « " + MusicPlayer.CurrentKey + " », audible " + MusicPlayer.Audible);
+                    _filmBusy = false;
+                }
+                if (scr != null && scr.DebugFusedSheet.Length > 0 && !FilmPlayer.Playing && _fused.Add(scr.DebugFusedSheet))
+                {
+                    Debug.Log("[SOLO] combat final : Melchisédech fusionné, planche « " + scr.DebugFusedSheet + " »");
+                    for (int k = 0; k < 3; k++) { yield return new WaitForSecondsRealtime(0.9f); yield return Shot("melchisedech_" + scr.DebugFusedSheet + "_" + k + ".png"); }
+                }
+                yield return new WaitForSecondsRealtime(0.1f);
+            }
+        }
+        private readonly HashSet<string> _fused = new HashSet<string>();
+        private bool _filmBusy;
+
+        /// <summary>Capture de la fenêtre du jeu telle qu'elle s'affiche : le film est sur un canevas plein écran, hors de la caméra des captures.</summary>
+        private IEnumerator WindowShot(string name)
+        {
+            yield return new WaitForEndOfFrame();
+            Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture();
+            File.WriteAllBytes(Path.Combine(_dir, name), tex.EncodeToPNG());
+            Destroy(tex);
+        }
+
         private IEnumerator Loop()
         {
             yield return new WaitForSecondsRealtime(2f);
             Debug.Log("[SOLO] partie " + (_c.fullGame ? "complète" : "courte") + ", siège " + _c.Seat + " (" + GameLaunch.ClassId + ")");
             float t0 = Time.realtimeSinceStartup;
+            if (FilmPlayer.Enabled) StartCoroutine(FilmWatch());
             if (SalemGuide.Enabled) { _guideSaved = SalemGuide.DebugSaveState(); SalemGuide.Restart(); Debug.Log("[SOLO] guide de Salem : tout redire (le réglage du joueur sera rendu à la fin)"); }
             string last = "";
             int stuck = 0;
             var seen = new HashSet<string>();
             while (Time.realtimeSinceStartup - t0 < 1500f)
             {
-                _c.Ui.SkipCinematic();
+                if (!FilmPlayer.Playing) _c.Ui.SkipCinematic(); // un film joue : on le laisse (FilmWatch le passe)
                 if (_c.Ui.Entracte != null) _c.Ui.Entracte.Skip();
                 PlayerView v = _c.Authority.ViewFor(_c.Seat);
                 string chapter = v.hasFlow && v.flow != null ? v.flow.chapterId : "";
@@ -140,7 +194,7 @@ namespace Deck.UI
                     {
                         _fezFinal = true;
                         foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
-                        _c.Ui.SkipCinematic();
+                        if (!FilmPlayer.Playing) _c.Ui.SkipCinematic();
                         yield return new WaitForSecondsRealtime(0.6f);
                         _c.Ui.Combat?.DebugDismissNotice();
                         yield return new WaitForSecondsRealtime(1.5f);
@@ -206,6 +260,9 @@ namespace Deck.UI
                 if (stuck > 300) { Debug.Log("[SOLO] BLOQUÉ : plus personne ne joue à l'écran " + key); break; }
                 yield return new WaitForSecondsRealtime(0.03f);
             }
+            // le film de fin part au fondu de sortie : on le laisse se capturer avant l'écran de fin
+            for (float w = 0f; FilmPlayer.Enabled && w < 4f && !FilmPlayer.Playing; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+            for (float w = 0f; w < 20f && (FilmPlayer.Playing || _filmBusy); w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
             yield return new WaitForSecondsRealtime(1.5f);
             _c.Ui.Combat?.DebugSkipEndIntro();
             yield return new WaitForSecondsRealtime(0.8f);

@@ -8,17 +8,18 @@ window.SCENES.guichet = S => {
     S.sky(x, 0, 700, '#d7d9cf', '#ece3cb');
     // un chemin qui file droit jusqu'à l'horizon, des poteaux de file d'attente
     K.shape(x, r, [[-10, 690], [1930, 684], [1930, 1090], [-10, 1090]], '#cdbf9c', 6);
-    K.shape(x, r, [[900, 690], [1020, 690], [1500, 1090], [420, 1090]], '#e0d4b4', 3);
+    // le chemin file vers le guichet, à gauche : ses bords ne passent plus sous la ligne du bas (x 850 à 1470, y 962 : retour du PC)
+    K.shape(x, r, [[900, 690], [1020, 690], [720, 1090], [180, 1090]], '#e0d4b4', 3);
     [[1500, 640], [1700, 640], [1850, 640]].forEach(q => { K.line(x, r, [[q[0], q[1]], [q[0], q[1] + 60]], 6, C.INK, 0.2); K.blob(x, r, q[0], q[1] - 4, 8, 8, C.BRASS, 2.5); });
     K.line(x, r, [[1500, 650], [1600, 672], [1700, 650], [1775, 668], [1850, 650]], 3, C.RED, 0.6);
     S.bande(x, r, 'dalle');
     // le guichet : une cabine, une vitre, une tablette
-    S.box(x, r, 70, 300, 450, 960, '#8a9a8e', 7);
+    S.box(x, r, 70, 330, 450, 960, '#8a9a8e', 7);
     S.box(x, r, 100, 360, 420, 640, '#cfe0dc', 5);
     S.shadow(x, 0.25, () => { x.fillStyle = '#ffffff'; x.beginPath(); x.moveTo(120, 380); x.lineTo(200, 380); x.lineTo(140, 620); x.lineTo(110, 620); x.closePath(); x.fill(); });
     K.ring(x, r, 260, 520, 34, 34, 22, 22, '#9fb0ab', 3);
     S.box(x, r, 50, 640, 470, 680, '#6b5b4a', 5);
-    S.box(x, r, 40, 270, 480, 316, C.CREAM, 5); S.text(x, 'GUICHET', 260, 294, 24, C.INK, { spacing: 8 });
+    S.box(x, r, 40, 300, 480, 346, C.CREAM, 5); S.text(x, 'GUICHET', 260, 324, 24, C.INK, { spacing: 8 });
     // le formulaire
     K.shape(x, r, [[150, 610], [290, 604], [296, 650], [154, 656]], '#f6efdc', 3);
     S.text(x, 'DÉNONCIATION', 222, 622, 11, C.RED, { rot: -0.04, spacing: 1 }); [632, 642].forEach(yy => K.line(x, r, [[166, yy + 2], [280, yy - 2]], 1.2, C.INK, 0.2));

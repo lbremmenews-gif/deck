@@ -146,11 +146,13 @@ namespace Deck.UI
                 if (lots.Contains("L")) yield return LotLieux(me);
                 if (lots.Contains("D")) yield return LotPorte(me);
                 if (lots.Contains("K")) yield return LotRat(me);
+                if (lots.Contains("Q")) yield return LotFamiliers(me);
                 if (lots.Contains("X")) yield return LotChrist(me);
                 if (lots.Contains("W")) yield return LotVictoire(me);
                 if (lots.Contains("P")) yield return LotPaquets(me);
                 if (lots.Contains("M")) { _parkPointer = true; yield return LotMenace(me); _parkPointer = false; }
                 if (lots.Contains("N")) { _parkPointer = true; yield return LotNouveaux(me); _parkPointer = false; }
+                SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
                 Application.Quit(_fails == 0 ? 0 : 1);
@@ -190,6 +192,7 @@ namespace Deck.UI
             Check(View(me).flow.map.strokes.Any(s => s.player == me), "le trait reste après le relâchement");
             yield return Move(new Vector2(1100f, 140f));
             yield return Shot("../interface-v2/unity_carte_traces.png");
+            MusicHeard("la carte de l'étage");
             yield return Click(new Vector2(1300f, 900f), true);
             yield return new WaitForSecondsRealtime(0.3f);
             Check(!View(other).flow.map.strokes.Any(s => s.player == me), "clic droit : mes traits sont effacés");
@@ -212,6 +215,7 @@ namespace Deck.UI
                 Screen.DebugClear();
                 yield return new WaitForSecondsRealtime(0.5f);
                 yield return Shot("../illustrations-cartes/unity_main.png");
+                MusicHeard("un combat");
                 // la main au repos : 6 images à 0,5 s d'écart, pour voir que les cartes bougent peu et sans trembler
                 yield return Move(new Vector2(960f, 300f));
                 for (int k = 0; k < 6; k++) { yield return Shot("../cartes-calmes/main_" + k + ".png"); yield return new WaitForSecondsRealtime(0.5f); }
@@ -377,6 +381,7 @@ namespace Deck.UI
                 Settle();
                 yield return new WaitForSecondsRealtime(0.4f);
                 yield return Shot("../interface-v2/unity_hall.png");
+                MusicHeard("l'hôtel");
                 yield return GuideOverlay("hotel", "hotel");
                 yield return IdleToyShot("hall de l'hôtel", "../ambiance/unity_hall_jouet.png");
                 // les jouets du hall (Loïc, 9 déc. : « la sonnette fait cling et s'anime ») : sonnette, puis une clé du tableau
@@ -662,6 +667,7 @@ namespace Deck.UI
                             yield return new WaitForSecondsRealtime(0.4f);
                             Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                             yield return Shot("../indices/unity_tribunal_vote.png");
+                            MusicHeard("le tribunal");
                             yield return GuideOverlay("tribunal", "tribunal");
                             yield return Click(Screen.DebugBlankSlot);
                             yield return new WaitForSecondsRealtime(0.5f);
@@ -684,6 +690,7 @@ namespace Deck.UI
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                     Check(View(me).over, "la fin de partie a son écran");
                     yield return Shot("../indices/unity_fin_de_partie.png");
+                    MusicHeard("la fin de partie");
                 }
                 else Debug.Log("[CLIC] (pas de fin de partie atteinte)");
             }
@@ -851,9 +858,11 @@ namespace Deck.UI
             yield return LotPorte(me);
             yield return LotChrist(me);
             yield return LotRat(me);
+            yield return LotFamiliers(me);
             yield return LotVictoire(me);
             yield return LotPaquets(me);
             Debug.Log("[CLIC] compteurs : main rapprochée " + Screen.DebugHandRematches + " ; carte retenue " + Screen.DebugPlaysHeld + " ; cartes d'ennemi " + Screen.DebugFoeCards + " ; scène gardée sous le tableau " + Screen.DebugBoardKeptScene + " ; anges tombés en plein combat " + Screen.DebugFellMidFight);
+            SoundReport();
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);
@@ -1049,6 +1058,7 @@ namespace Deck.UI
             var orders = _c.Authority.Players.Select(p => string.Join("", View(p).flow.evt.options.Select(o => o.index))).ToList();
             Debug.Log("[CLIC] lot B : ordre des portes par siège : " + string.Join(" / ", orders));
             yield return Shot("../backrooms/unity_backrooms_portes.png");
+            Check(MusicPlayer.CurrentKey == "backrooms" && MusicPlayer.Audible, "son : les Backrooms ont leur fond sonore (« " + MusicPlayer.CurrentKey + " », audible " + MusicPlayer.Audible + ")");
             // chez le possédé : son bouton discret, sous la carte
             int poss = run.Possessed;
             if (poss >= 0)
@@ -1288,6 +1298,7 @@ namespace Deck.UI
                     Check(spec.objets.Where(o => o.option >= 0).All(o => Screen.DebugTargetStage("event:" + o.option).x > 0f), "« " + e.title + " » : chaque réponse est bien à l'écran");
                 }
                 else Check(!Screen.DebugBackroomsRoom, "« " + e.title + " » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne");
+                if (spec.layout != "objets") yield return new WaitForSecondsRealtime(2.4f); // les cartes des joueurs entrent en marchant : la capture attend qu'elles soient posées
                 yield return Shot("../scenes/unity_" + id + ".png");
             }
             // un vrai clic : le plateau de gauche de la Balance
@@ -1302,6 +1313,17 @@ namespace Deck.UI
             Check(eb != null && eb.id == "balance" && eb.myVote == 0, "un clic sur le plateau de gauche vote pour lui (vote " + (eb != null ? eb.myVote : -9) + ")");
             yield return Move(new Vector2(1400f, 160f));
             yield return Shot("../scenes/unity_balance_choisi.png");
+            // l'Onction (vote à patte levée, règle du 10 déc. au soir) : un clic sur la fiole de gauche ; les signes des votants partent du coin
+            // gauche de l'étiquette, le tampon « TON CHOIX » garde le coin droit (capture à relire : rien ne se touche)
+            game.ForceEvent("onction");
+            _c.SelectSeat(other); _c.SelectSeat(me);
+            Settle(); yield return new WaitForSecondsRealtime(1.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            yield return Click(Screen.DebugTargetStage("event:0"));
+            Settle(); yield return new WaitForSecondsRealtime(0.8f);
+            var eo = View(me).flow.evt;
+            Check(eo != null && eo.id == "onction" && eo.myVote == 0, "un clic sur la fiole de gauche vote pour elle (vote " + (eo != null ? eo.myVote : -9) + ")");
+            yield return Move(new Vector2(1400f, 160f));
+            yield return Shot("../scenes/unity_onction_choisi.png");
             _c.botsForOtherSeats = botsL;
             Settle();
         }
@@ -1466,6 +1488,83 @@ namespace Deck.UI
         }
 
         /// <summary>
+        /// Lot Q (demande de Loïc du 10 décembre : « les invocations du Serpent toutes différentes et animées ») : la Couleuvre, l'Hydre et le
+        /// Basilic tour à tour sur la carte du Serpent (au-dessus de son nom). Chacun : sa planche (planche_&lt;id&gt;), la boucle de repos qui tourne, puis la morsure (capture
+        /// au claquement des crocs), le coup reçu et la mort joués à la main. Enfin une vraie morsure de fin de tour, jouée par les robots.
+        /// Captures dans ArtDirection/familiers/.
+        /// </summary>
+        private IEnumerator LotFamiliers(int me)
+        {
+            bool full = _c.fullGame;
+            _c.fullGame = false;
+            int snake = -1;
+            bool ok = false;
+            foreach (int seed in new[] { 7, 23, 3, 11 })
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                var run = _c.Authority.Game.Run;
+                snake = Enumerable.Range(0, run.Party.Count).Where(i => run.Party[i].ClassId == "serpent").DefaultIfEmpty(-1).First();
+                if (snake < 0) continue;
+                ok = _c.AdvanceUntil(snake, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.hand.Count > 0 && !v.endedTurn, 4000);
+                if (ok) break;
+            }
+            Check(ok, "lot Q : un combat avec le Serpent");
+            if (!ok) { _c.fullGame = full; _c.SelectSeat(me); yield break; }
+            yield return Move(new Vector2(1400f, 160f));
+            foreach (string id in new[] { "couleuvre", "hydre", "basilic" })
+            {
+                var k = _c.Authority.Game.Combat;
+                var hero = k != null && snake < k.Heroes.Count ? k.Heroes[snake] : null;
+                if (hero == null || !hero.Alive) { Check(false, "lot Q : le Serpent est debout pour invoquer " + id); break; }
+                k.Summon(hero, id);
+                _c.SelectSeat(snake);
+                Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                yield return new WaitForSecondsRealtime(1.5f);
+                Settle();
+                // au repos : la boucle tourne (8 images par seconde), ce n'est plus une image fixe
+                var seen = new HashSet<int>();
+                for (int i = 0; i < 30; i++) { seen.Add(Screen.DebugFamiliarFrame); yield return new WaitForSecondsRealtime(0.05f); }
+                Check(Screen.DebugFamiliarId == id && Screen.DebugFamiliarSheet == "planche_" + id && seen.Count >= 4,
+                    "lot Q : " + id + " sur la carte du Serpent, animé au repos (" + seen.Count + " images différentes en 1,5 s, planche « " + Screen.DebugFamiliarSheet + " »)");
+                yield return Shot("../familiers/unity_" + id + "_repos.png");
+                // sa place (retour du PC du 10 décembre) : toute sa case sur la carte du Serpent, pieds au-dessus du cartouche du nom (14 % du bas)
+                Rect fbox = Screen.DebugFamiliarBox, fcard = Screen.DebugFamiliarCard;
+                float nameTop = fcard.yMax - fcard.height * 0.14f, feet = Screen.DebugFamiliarFeet;
+                Check(fbox.width > 0f && fbox.xMin >= fcard.xMin - 2f && fbox.xMax <= fcard.xMax + 2f && feet <= nameTop - 2f,
+                    "lot Q : " + id + " reste sur la carte du Serpent, au-dessus du nom (case x " + fbox.xMin.ToString("0") + "-" + fbox.xMax.ToString("0") + ", carte x " + fcard.xMin.ToString("0") + "-" + fcard.xMax.ToString("0") + ", pieds y " + feet.ToString("0") + ", nom dès y " + nameTop.ToString("0") + ")");
+                // la morsure : capture au claquement des crocs (image 5 du geste, case 33)
+                Screen.DebugPlayFamiliar("mord");
+                yield return new WaitForSecondsRealtime(0.43f);
+                int fb = Screen.DebugFamiliarFrame;
+                Check(fb >= 31 && fb <= 35, "lot Q : " + id + " mord (case " + fb + ", les crocs claquent à la case 33)");
+                yield return Shot("../familiers/unity_" + id + "_morsure.png");
+                yield return new WaitForSecondsRealtime(1f);
+                Screen.DebugPlayFamiliar("touche");
+                yield return new WaitForSecondsRealtime(0.2f);
+                int ft = Screen.DebugFamiliarFrame;
+                Check(ft >= 38 && ft <= 43, "lot Q : " + id + " recule sous un coup (case " + ft + ")");
+                yield return new WaitForSecondsRealtime(0.8f);
+                Screen.DebugPlayFamiliar("mort");
+                yield return new WaitForSecondsRealtime(0.5f);
+                int fm = Screen.DebugFamiliarFrame;
+                Check(fm >= 55 && fm <= 60, "lot Q : " + id + " meurt (case " + fm + ")");
+                yield return Shot("../familiers/unity_" + id + "_mort.png");
+                yield return new WaitForSecondsRealtime(1.2f);
+                Check(Screen.DebugFamiliarFrame >= 0 && Screen.DebugFamiliarFrame < 16, "lot Q : " + id + " revient au repos après le geste (case " + Screen.DebugFamiliarFrame + ")");
+            }
+            // une vraie morsure : les robots finissent le tour, le familier mord à la fin du tour du Serpent
+            int bites0 = Screen.DebugFamiliarBites;
+            int round0 = View(snake).flow?.combat?.round ?? 0;
+            _c.AdvanceUntil(snake, v => v.phase != "Combat" || v.over || v.flow?.combat == null || v.flow.combat.round > round0, 3000);
+            float w0 = Time.realtimeSinceStartup;
+            while (Screen.DebugFamiliarBites <= bites0 && Time.realtimeSinceStartup - w0 < 12f) { Settle(); yield return new WaitForSecondsRealtime(0.1f); }
+            Check(Screen.DebugFamiliarBites > bites0, "lot Q : à la fin du tour du Serpent, son familier mord pour de vrai (" + (Screen.DebugFamiliarBites - bites0) + " morsure(s), dernier effet « " + Screen.DebugFamiliarFx + " »)");
+            _c.fullGame = full;
+            _c.SelectSeat(me);
+        }
+
+        /// <summary>
         /// Lot P : quatre paquets au choix (relique « Œil de verre ») : les colonnes se resserrent (1800 / 4 = 450) et tiennent dans l'écran,
         /// avec la bande basse de Salem ; puis un souvenir seul (après un événement), avec sa bande basse au-dessus du Troc.
         /// </summary>
@@ -1499,22 +1598,33 @@ namespace Deck.UI
                 break;
             }
             Check(four, "lot P : un écran de quatre paquets");
+            // un souvenir seul : les Archives, toute la table vote « Vider les tiroirs » (un souvenir d'élite chacun), robots en attente
             bool single = false;
-            foreach (int seed in new[] { 5, 11, 21, 33 })
             {
-                _c.NewGame(seed);
+                _c.NewGame(5);
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
-                if (!_c.AdvanceUntil(me, v => v.over || (v.phase == "Reward" && v.rewardPending && v.hasFlow && v.flow.reward != null && v.flow.reward.packSize <= 1 && v.flow.reward.offers.Count > 0), 20000) || View(me).phase != "Reward") continue;
-                single = true;
-                _c.SelectSeat(me);
-                Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); Screen.DebugSkipEndIntro();
-                yield return Move(new Vector2(960f, 1060f));
-                yield return new WaitForSecondsRealtime(2.5f);
-                Settle(); Screen.DebugCloseMemory(); yield return null;
-                Debug.Log("[CLIC] lot P : souvenir seul (graine " + seed + "), Troc à l'écran : " + Screen.DebugSwapShown);
-                yield return Shot("../salem/unity_souvenir_seul.png");
-                yield return GuideOverlay("souvenir", "souvenir");
-                break;
+                _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+                bool botsP = _c.botsForOtherSeats; _c.botsForOtherSeats = false;
+                _c.Authority.Game.ForceEvent("archives");
+                Settle(); yield return new WaitForSecondsRealtime(0.5f);
+                var ev = View(me).hasFlow ? View(me).flow.evt : null;
+                var vider = ev != null ? ev.options.FirstOrDefault(o => o.label.Contains("Vider")) : null;
+                Debug.Log("[CLIC] lot P : Archives ouvertes " + (ev != null && ev.id == "archives") + ", option « Vider les tiroirs » " + (vider != null ? vider.index : -1));
+                if (vider != null)
+                    foreach (int p in _c.Authority.Players) _c.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.VoteEvent, vider.index, -1, -1));
+                _c.botsForOtherSeats = botsP;
+                single = vider != null && _c.AdvanceUntil(me, v => v.over || (v.phase == "Reward" && v.rewardPending && v.hasFlow && v.flow.reward != null && v.flow.reward.packSize <= 1 && v.flow.reward.offers.Count > 0), 3000) && View(me).phase == "Reward";
+                if (single)
+                {
+                    _c.SelectSeat(me);
+                    Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); Screen.DebugSkipEndIntro();
+                    yield return Move(new Vector2(960f, 1060f));
+                    yield return new WaitForSecondsRealtime(2.5f);
+                    Settle(); Screen.DebugCloseMemory(); yield return null;
+                    Debug.Log("[CLIC] lot P : souvenir seul (Archives), Troc à l'écran : " + Screen.DebugSwapShown);
+                    yield return Shot("../salem/unity_souvenir_seul.png");
+                    yield return GuideOverlay("souvenir", "souvenir");
+                }
             }
             Check(single, "lot P : un souvenir seul (après un événement)");
             _c.SelectSeat(me);
@@ -1612,10 +1722,11 @@ namespace Deck.UI
             Check(bad.Count == 0, "Victoire : aucun cadre ne mord sur un autre" + (bad.Count > 0 ? " (" + string.Join(", ", bad) + ")" : " (" + boxes.Count + " cadres)"));
         }
 
-        /// <summary>Lot X : la table arrive sur le Christ cosmique (case 13) de la grande carte ; sa carte se pose à gauche du texte.</summary>
+        /// <summary>Lot X : la table arrive sur le Christ cosmique (case 13) de la grande carte. Sa chambre en plein écran (10 déc. au soir) :
+        /// deux réponses à cliquer dans le lieu ; je regarde par la lucarne, je lis la vraie distance, seul ; la table lit combien ont cru.</summary>
         private IEnumerator LotChrist(int me)
         {
-            const int Info = (int)Deck.Rules.Flow.FlowPhase.MapInfo;
+            const int Info = (int)Deck.Rules.Flow.FlowPhase.MapInfo, PlacePh = (int)Deck.Rules.Flow.FlowPhase.Place;
             bool full = _c.fullGame;
             Deck.Authority.ArcanaAuthority.GrandMapMode = true;
             Deck.Rules.Flow.ArcanaGame.BotsSabotage = false; // pas de bandeau « Quelque chose d'horrible » ni de soucoupe devant les captures
@@ -1624,27 +1735,44 @@ namespace Deck.UI
             {
                 _c.NewGame(seed);
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
-                ok = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Info && v.flow.grid.cases.Any(c => c.x == v.flow.grid.x && c.y == v.flow.grid.y && c.kind == 13), 6000);
+                ok = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == PlacePh && v.flow.grid.placeId == "christ", 6000);
             }
             if (ok)
             {
                 _c.SelectSeat(me);
                 Settle(); yield return new WaitForSecondsRealtime(1.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
-                Check(Screen.DebugGridCard == "carte_christ", "le Christ cosmique pose sa carte à gauche du texte (« " + Screen.DebugGridCard + " »)");
                 for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
-                yield return Shot("../grande-carte/unity_christ_cosmique.png");
-                // retours de Loïc du 9 décembre au soir : couché sur son lit, des petits singes dansent autour, et il soigne
-                Check(Screen.DebugChristMonkeys == 5, "cinq petits singes dansent autour du Christ (" + Screen.DebugChristMonkeys + ")");
-                yield return new WaitForSecondsRealtime(2.0f);
-                yield return Shot("../grande-carte/unity_christ_cosmique_b.png");
-                // la bulle d'un onglet d'étage, en bas de la grande carte : elle s'affiche au-dessus de la ligne du Lecteur
-                yield return Move(new Vector2(200f, 997f)); yield return new WaitForSecondsRealtime(0.8f);
-                yield return Shot("../grande-carte/unity_bulle_onglet_etage.png");
-                yield return Move(new Vector2(1500f, 600f)); yield return new WaitForSecondsRealtime(0.3f);
-                string said = string.Join(" / ", View(me).flow.notice.lines);
-                Check(said.Contains("regagne"), "le Christ soigne la table (« " + said + " »)");
-                Debug.Log("[CLIC] Christ : derniers mots « " + said + " » ; PV " + string.Join(", ", _c.Authority.Game.Run.Party.Select(p => p.Hp)));
+                Check(Screen.DebugChristOn && Screen.DebugSceneId == "christ" && Screen.DebugSceneObjets == 2, "le Christ cosmique reçoit dans sa chambre, en plein écran, deux réponses à cliquer (" + Screen.DebugSceneObjets + ")");
+                SendMouse(new Vector2(1400f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot("../grande-carte/unity_christ_chambre.png");
+                yield return new WaitForSecondsRealtime(1.3f);
+                yield return Shot("../grande-carte/unity_christ_chambre_b.png");   // les singes ont tourné, les notes sont montées
+                // je regarde par la lucarne (réponse 1) : la longue-vue, à gauche
+                int hp0 = _c.Authority.Game.Run.Party[me].Hp;
+                yield return Click(Screen.DebugTargetStage("event:1"));
+                yield return new WaitForSecondsRealtime(0.6f);
+                Check(View(me).flow.phase == Info || (View(me).flow.grid.votes.Count > me && View(me).flow.grid.votes[me] == 1), "clic sur la longue-vue : mon choix est la lucarne");
+                int other = _c.Authority.Players.First(p => p != me);
+                Check(View(other).flow.phase != PlacePh || View(other).flow.grid.votes[me] == -3, "un autre voit que j'ai choisi, pas quoi");
+                yield return Shot("../grande-carte/unity_christ_mon_choix.png");
+                if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Info, 400))
+                {
+                    _c.SelectSeat(me);
+                    Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+                    Check(Screen.DebugChristInfo, "le compte rendu se lit dans la chambre");
+                    Check(Screen.DebugChristPrivate.Contains("lucarne"), "par la lucarne, je lis la vraie distance, moi seul (« " + Screen.DebugChristPrivate + " »)");
+                    Check(View(me).flow.grid.announces.Any(a => a.by == -3), "ma distance « sûre, toi seul » s'inscrit sur ma carte");
+                    bool otherLooked = View(other).flow.grid.privateLine.Length > 0;
+                    Check(otherLooked || !View(other).flow.grid.announces.Any(a => a.by == -3), "un autre ne voit pas ma distance (sauf s'il a regardé aussi)");
+                    Check(_c.Authority.Game.Run.Party[me].Hp == hp0, "qui regarde par la lucarne ne regagne pas de PV");
+                    yield return Shot("../grande-carte/unity_christ_compte_rendu.png");
+                    Debug.Log("[CLIC] Christ : « " + string.Join(" / ", View(me).flow.grid.lines) + " » ; PV " + string.Join(", ", _c.Authority.Game.Run.Party.Select(p => p.Hp)));
+                    yield return Click(Screen.DebugTargetStage("grid:ack"));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Check(View(me).flow.phase != Info || View(me).flow.grid.acked, "CONTINUER referme la chambre");
+                }
+                else Check(false, "lot X : le compte rendu du Christ cosmique");
             }
             else Check(false, "lot X : la table arrive sur le Christ cosmique");
             // un événement ordinaire dans le livre du Lecteur (menus, lot 3) : carte à gauche, texte et réponses à droite
@@ -1690,9 +1818,10 @@ namespace Deck.UI
                     for (float w = 0f; Screen.DebugAbductionOpen && w < 10f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
                     yield return new WaitForSecondsRealtime(2.4f); // les cartes entrent en marchant
                     yield return Shot("../grande-carte/unity_evenement_nommer.png");
-                    yield return GuideOverlay("evenement", "evenement_nommer");
+                    yield return GuideOverlay("evenement", "evenement_nommer", true); // avec « NE PLUS M'AIDER », qui ne doit pas toucher COMPRIS
                     { int toys0 = Screen.DebugToyClicks; yield return Click(new Vector2(86f, 898f)); yield return new WaitForSecondsRealtime(0.5f);
-                      Check(Screen.DebugToyClicks > toys0, "page où l'on nomme : le sablier répond au clic (« " + Screen.DebugToyLast + " »)");
+                      if (Screen.DebugSceneOn) Debug.Log("[CLIC] page où l'on nomme : dans son lieu, pas de sablier (« " + Screen.DebugSceneId + " »)");
+                      else Check(Screen.DebugToyClicks > toys0, "page où l'on nomme : le sablier répond au clic (« " + Screen.DebugToyLast + " »)");
                       yield return Shot("../grande-carte/unity_evenement_nommer_sablier.png"); yield return Move(new Vector2(1500f, 600f)); }
                     int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
                     _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.0f);
@@ -1961,9 +2090,9 @@ namespace Deck.UI
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 yield return Shot("../grande-carte/unity_lieu_a_lire.png");
                 if (!trailChecked) { trailChecked = true; Check(Screen.DebugGridTrail >= 1, "après le premier pas, hors vote de direction, le chemin fait se voit en agrafes (" + Screen.DebugGridTrail + ")"); }
-                if (Screen.DebugGridTitle.ToUpperInvariant().Contains("CHRIST"))
+                if (Screen.DebugChristInfo)
                 {
-                    Check(Screen.DebugGridCard == "carte_christ", "le Christ cosmique pose sa carte à gauche du texte (« " + Screen.DebugGridCard + " »)");
+                    Check(Screen.DebugSceneId == "christ", "le compte rendu du Christ cosmique se lit dans sa chambre");
                     yield return Shot("../grande-carte/unity_christ_cosmique_partie.png");
                 }
                 else Debug.Log("[CLIC] (le lieu lu n'est pas le Christ cosmique : « " + Screen.DebugGridTitle + " »)");
@@ -2075,6 +2204,19 @@ namespace Deck.UI
                 _c.SelectSeat(loyal);
                 Settle(); yield return new WaitForSecondsRealtime(0.8f);
                 if (rigDone) Check(Screen.DebugGridRigged == 0, "aucune case « FAUSSÉE » chez un joueur loyal (siège " + loyal + " : " + Screen.DebugGridRigged + ")");
+                // Loïc, 10 décembre au soir : « il peut les utiliser plus qu'une fois par partie ? ». Le bandeau dit combien il en reste,
+                // et la carte d'un loyal montre le compte en rouge au-dessus du feutre.
+                if (paths >= 1)
+                {
+                    Check(Screen.DebugOmenRest.Contains("pour toute la partie") || Screen.DebugOmenRest.Contains("dernier"), "sous « Quelque chose d'horrible », le compte des sabotages qui restent (« " + Screen.DebugOmenRest + " »)");
+                    int sl = View(loyal).hasFlow ? View(loyal).flow.grid.sabLeft : -1;
+                    if (View(loyal).hasFlow && View(loyal).flow.phase == Move)
+                    {
+                        Check(sl >= 0 && sl <= 5 - paths && Screen.DebugGridSabLeft == sl, "un loyal voit qu'il reste " + sl + " sabotage(s) au possédé (écran : " + Screen.DebugGridSabLeft + ")");
+                        SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                        yield return Shot("../grande-carte/unity_sabotages_restants.png");
+                    }
+                }
                 // 6 bis. « Troubler la boule » : un clic, sans case à montrer ; le prochain Chef qui n'est pas le possédé lit faux, et le possédé voit la boule violette
                 _c.SelectSeat(poss);
                 Settle(); yield return new WaitForSecondsRealtime(0.6f);
@@ -2620,20 +2762,34 @@ namespace Deck.UI
         /// Le guide de Salem (coupé pendant ce test) : sa bulle posée à la main sur l'écran du moment, à la place qu'elle y aurait ;
         /// sa place au journal, une capture dans salem/, puis on la retire.
         /// </summary>
-        private IEnumerator GuideOverlay(string key, string shot)
+        private IEnumerator GuideOverlay(string key, string shot, bool withOff = false)
         {
             // une cinématique (la possession, une révélation) peut couvrir l'écran : on la passe d'abord
             for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
             Screen.DebugDismissNotice(); yield return null;
-            RectTransform b = Screen.DebugGuideShow(key);
+            RectTransform b = Screen.DebugGuideShow(key, withOff);
             Check(b != null, "Salem : la bulle « " + key + " » se pose sur cet écran");
             if (b == null) yield break;
             yield return new WaitForSecondsRealtime(0.3f);
             Debug.Log("[CLIC] bulle de Salem « " + key + " » : x " + Mathf.RoundToInt(b.anchoredPosition.x) + " à " + Mathf.RoundToInt(b.anchoredPosition.x + b.sizeDelta.x)
-                      + ", y " + Mathf.RoundToInt(-b.anchoredPosition.y) + " à " + Mathf.RoundToInt(-b.anchoredPosition.y + b.sizeDelta.y));
+                      + ", y " + Mathf.RoundToInt(-b.anchoredPosition.y) + " à " + Mathf.RoundToInt(-b.anchoredPosition.y + b.sizeDelta.y) + (Screen.DebugGuideHidden > 0 ? " ; phrases cachées sous la bulle : " + Screen.DebugGuideHidden : ""));
             yield return Shot("../salem/unity_bulle_" + shot + ".png");
             Screen.DebugGuideShow(null);
             yield return null;
+        }
+
+        /// <summary>Le son : une musique joue ici, volume au-dessus de zéro.</summary>
+        private void MusicHeard(string where)
+        {
+            Check(MusicPlayer.Audible, "son : une musique joue sur " + where + " (« " + MusicPlayer.CurrentKey + " », volume " + MusicPlayer.Volume.ToString("0.00") + ")");
+        }
+
+        /// <summary>Le son, en fin de test : bruitages joués, bruitages et musiques demandés sans fichier (les deux listes doivent rester vides), volumes de départ.</summary>
+        private void SoundReport()
+        {
+            Debug.Log("[CLIC] son : " + Sfx.Played + " bruitages joués ; bruitages sans fichier : [" + string.Join(", ", Sfx.Missing) + "] ; musiques demandées : [" + string.Join(", ", MusicPlayer.Asked) + "] ; musiques sans fichier : [" + string.Join(", ", MusicPlayer.Missing) + "]");
+            Check(Sfx.Missing.Count == 0 && MusicPlayer.Missing.Count == 0, "son : aucun bruitage ni musique demandé sans fichier");
+            Check(MusicPlayer.Volume > 0f && Sfx.Volume > 0f, "son : les curseurs de volume partent au-dessus de zéro (musique " + MusicPlayer.Volume.ToString("0.00") + ", bruitages " + Sfx.Volume.ToString("0.00") + ")");
         }
 
         /// <summary>L'ambiance : au bout de 6 à 12 s, un jouet de l'écran part seul ; capture juste après son départ.</summary>
@@ -2772,8 +2928,8 @@ namespace Deck.UI
             var snake = new[] { "oeuf", "au_pied", "becquee", "nid", "hydre", "restes", "donner_de_soi", "basilic", "ravaler", "nichee", "charmeur" };
             var snakeMissing = snake.Where(id => Resources.Load<Texture2D>("CardArt/" + id) == null).ToList();
             Check(snakeMissing.Count == 0, "les 11 nouvelles images du Serpent se chargent" + (snakeMissing.Count > 0 ? " (manquent : " + string.Join(", ", snakeMissing) + ")" : ""));
-            var famMissing = new[] { "couleuvre", "hydre", "basilic" }.SelectMany(id => new[] { "familier_" + id, "familier_" + id + "_mord" }).Where(n => Resources.Load<Texture2D>("Familiers/" + n) == null).ToList();
-            Check(famMissing.Count == 0, "les 6 images de familiers se chargent" + (famMissing.Count > 0 ? " (manquent : " + string.Join(", ", famMissing) + ")" : ""));
+            var famMissing = new[] { "couleuvre", "hydre", "basilic" }.Where(id => { var t = Resources.Load<Texture2D>("Familiers/planche_" + id); return t == null || t.width < 2000; }).ToList();
+            Check(famMissing.Count == 0, "les 3 planches animées des familiers se chargent" + (famMissing.Count > 0 ? " (manquent : " + string.Join(", ", famMissing) + ")" : ""));
 
             bool full = _c.fullGame;
             _c.fullGame = false;
@@ -2793,12 +2949,12 @@ namespace Deck.UI
                     assault = true;
                     Check(cases, "les états sous l'ange (" + Screen.DebugStatePills + " pastilles ; « " + Screen.DebugStateLine + " »)");
                 }
-                // b) un familier aux pieds du Serpent
+                // b) un familier sur la carte du Serpent
                 if (!familiar && _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.heroes.Any(h => h.alive && h.hasFamiliar), 6000))
                 {
                     Settle(); yield return new WaitForSecondsRealtime(1.2f);
                     familiar = Screen.DebugFamiliars > 0;
-                    Check(familiar, "le familier se tient aux pieds du Serpent (" + Screen.DebugFamiliars + ", dernier effet « " + Screen.DebugFamiliarFx + " »)");
+                    Check(familiar, "le familier se tient sur la carte du Serpent (" + Screen.DebugFamiliars + ", dernier effet « " + Screen.DebugFamiliarFx + " »)");
                     yield return Shot(LotODir + "unity_familier.png");
                 }
                 // c) le coffre après un combat gagné, et la suite ne bloque pas

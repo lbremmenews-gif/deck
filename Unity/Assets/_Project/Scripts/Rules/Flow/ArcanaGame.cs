@@ -1503,13 +1503,7 @@ namespace Deck.Rules.Flow
         }
 
         /// <summary>Le coût écrit sur la carte hors combat : amélioration et mention comprises.</summary>
-        private static int BaseCost(CardInst c)
-        {
-            int cost = c.Def.Cost;
-            if (c.Up && c.Def.UpCost) cost--;
-            if (c.Mention != null && (c.Mention.Kind == MentionKind.Vive || c.Mention.Kind == MentionKind.Brouillonne)) cost--;
-            return Math.Max(0, cost);
-        }
+        private static int BaseCost(CardInst c) => ArcanaCombat.PrintedCost(c);
 
         private CardV CardOf(CardInst c, int index)
         {
@@ -1577,7 +1571,7 @@ namespace Deck.Rules.Flow
                 case FlowPhase.Combat:
                     if (Final || (_fightKind == NodeKind.Boss && LastChapter)) return Combat != null && Combat.Round >= 4 ? "final_2" : "final";
                     return _fightKind == NodeKind.Boss ? "boss_" + Chapter.Id : _fightKind == NodeKind.Elite ? "elite" : "combat_" + Chapter.Id;
-                case FlowPhase.Event: return _evSecret ? "zone_secrete" : "evenement";
+                case FlowPhase.Event: return _ev != null && _ev.Id == BackroomsId ? "backrooms" : _evSecret ? "zone_secrete" : "evenement";   // les Backrooms : le bourdonnement des néons, pas de musique
                 case FlowPhase.Hotel: case FlowPhase.Vigil: return "hotel";
                 case FlowPhase.Trial: case FlowPhase.Council: return "evenement";
                 case FlowPhase.Tribunal: return "tribunal";
@@ -1957,7 +1951,10 @@ namespace Deck.Rules.Flow
                 e.extraLabel = _ev.Extra.Label + " : " + _ev.Extra.Text;
             }
             e.rules = _ev.Rules ?? ""; e.beforeCombat = _ev.BeforeCombat;
-            if (seat == Run.Possessed && _ev.Spoiled != null && _evStage == 0 && _evVote != null) { e.canSpoil = true; e.spoil = _evVote.Spoil; e.spoilLabel = _ev.Doors ? _ev.Spoiled.Label : ""; }
+            if (seat == Run.Possessed && _ev.Spoiled != null && _evStage == 0 && _evVote != null) { e.canSpoil = true; e.spoil = _evVote.Spoil; e.spoilLabel = _ev.Doors || _ev.Ordeal ? _ev.Spoiled.Label : ""; }
+            // L'Onction : seul le possédé sait quelle fiole est la bonne (tirée à l'ouverture du vote).
+            if (_ev.Vials && seat == Run.Possessed && _evStage == 0)
+                foreach (OptionV o in e.options) if (o.index == Run.VialGood) o.text = "Tu le sais, toi : c'est la bonne. " + o.text;
             if (_evStage == 2 && _chest != null)
             {
                 foreach (string id in _chest) e.relics.Add(RelicOf(Cat.Relics[id], Run.CanUse(seat, Cat.Relics[id])));

@@ -429,6 +429,7 @@ namespace Deck.UI
             TextMeshProUGUI foot = Txt(_phase, voted ? "Tu as pris ta porte. On attend les autres, sans un mot." : "Clique une porte. Personne ne voit laquelle.", 19, CountGrey, false);
             foot.fontStyle = FontStyles.Italic;
             Place(foot.rectTransform, 1310, Mathf.Min(y + 130f, 900f), 760, 30);
+            GuideDouble(foot); // la bulle de Salem le redit et se pose dessus
             return true;
         }
 

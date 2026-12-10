@@ -17,7 +17,7 @@ namespace Deck.Sim
         public static void Go(string[] args)
         {
             int games = args.Length > 0 ? int.Parse(args[0]) : 200;
-            int table = 0, door = 0, night = 0, dead = 0, steps = 0, fights = 0, deck = 0, gained = 0, trib = 0, right = 0, wrong = 0, councils = 0, finalReached = 0, finalWon = 0, floorsSum = 0, reveals = 0, revealWon = 0, tMaps = 0, tTaken = 0, tSpoiled = 0;
+            int table = 0, door = 0, night = 0, dead = 0, steps = 0, fights = 0, deck = 0, gained = 0, trib = 0, right = 0, wrong = 0, councils = 0, finalReached = 0, finalWon = 0, floorsSum = 0, reveals = 0, revealWon = 0, tMaps = 0, tTaken = 0, tSpoiled = 0, sDone = 0, sFog = 0, sBread = 0, sBack = 0;
             int mPulls = 0, mJack = 0, mJackGold = 0, mBites = 0, mRig = 0, mRigs = 0, mIn = 0, mOut = 0;
             var deadAt = new List<int>(); var perFloor = new int[8]; var perFloorN = new int[8]; var deadOn = new Dictionary<string, int>(); var rounds = new List<int>();
             for (int n = 0; n < games; n++)
@@ -73,7 +73,8 @@ namespace Deck.Sim
                 }
                 if (g.Phase != FlowPhase.Over) { Console.WriteLine("BLOQUE graine " + seed + " phase " + g.Phase + " pas " + g.Grid.Steps + " case " + g.Grid.Pos.Kind + (g.Combat != null ? " manche " + g.Combat.Round + " ennemis " + string.Join(",", g.Combat.Foes.Select(x => x.Hp)) + " heros " + string.Join(",", g.Combat.Heroes.Select(h => h.Hp + "/m" + h.Hand.Count + "/e" + h.Energy + (h.Ended ? "f" : ""))) : "")); if (g.Combat != null) { foreach (var h in g.Combat.Heroes.Where(h => h.Alive && !h.Ended)) Console.WriteLine("   main de " + h.Name + " : " + string.Join(", ", h.Hand.Select(c => c.Def.Id + "(" + c.Def.Cost + ")")) + " jailed " + h.Jailed + " lostArm " + h.LostArm); var ev = g.Drain(); Console.WriteLine("   " + string.Join(" | ", ev.Skip(Math.Max(0, ev.Count - 6)).Select(e => e.kind + ":" + e.text))); } continue; }
                 for (int fl = 0; fl <= g.Grid.Floor; fl++) { perFloor[fl] += stepsOn[fl]; perFloorN[fl]++; }
-                tMaps += g.TreasureMaps; tTaken += g.TreasuresTaken; tSpoiled += g.TreasuresSpoiled;
+                if (g.SabDone > 3 + g.SabRestored || g.FogDone > ArcanaGame.BallSabotages) Console.WriteLine("TROP DE SABOTAGES graine " + seed + " : cases " + g.SabDone + ", rendus " + g.SabRestored + ", boule " + g.FogDone);
+                sDone += g.SabDone; sFog += g.FogDone; sBread += g.BreadsBroken; sBack += g.SabRestored; tMaps += g.TreasureMaps; tTaken += g.TreasuresTaken; tSpoiled += g.TreasuresSpoiled;
                 mPulls += g.SlotPulls; mJack += g.SlotJackpots; mJackGold += g.SlotJackpotGold; mBites += g.SlotBites; mRig += g.SlotRigBites; mRigs += g.SlotRigs; mIn += g.SlotGoldIn; mOut += g.SlotGoldOut;
                 if (g.RevelationUsed) { reveals++; if (!g.InRevelation) revealWon++; }
                 bool won = g.Run.Outcome == RunOutcome.Table;
@@ -96,6 +97,7 @@ namespace Deck.Sim
             Console.WriteLine("  pas par étage             : " + string.Join(", ", Enumerable.Range(0, 4).Select(i => perFloorN[i] == 0 ? "-" : (perFloor[i] * 10 / perFloorN[i] / 10.0).ToString())));
             Console.WriteLine("  Révélation                : " + pc(reveals) + " des parties, la table y survit " + (100 * revealWon / Math.Max(1, reveals)) + " % des fois");
             Console.WriteLine("  Carte au trésor           : " + (tMaps * 100 / games) / 100.0 + " par partie, trésor pris " + (100 * tTaken / Math.Max(1, tMaps)) + " % des fois, gâté " + (100 * tSpoiled / Math.Max(1, tMaps)) + " %");
+            Console.WriteLine("  sabotages du possédé      : cases " + (sDone * 100 / games) / 100.0 + " par partie, boule " + (sFog * 100 / games) / 100.0 + " ; Pain rompu " + (sBread * 100 / games) / 100.0 + " par partie, sabotages rendus " + (sBack * 100 / games) / 100.0);
             Console.WriteLine("  le Manchot                : " + (mPulls * 10 / games) / 10.0 + " tirages par partie, cagnotte tombée " + (mJack * 100 / games) + " fois sur 100 parties (" + (mJack == 0 ? 0 : mJackGold / mJack) + " pièces en moyenne), morsures " + (mBites * 100 / games) + " pour 100 parties dont " + (mRig * 100 / games) + " par le lézard du possédé (glissé " + (mRigs * 100 / games) + " fois pour 100 parties) ; pièces rendues " + (mIn == 0 ? 0 : 100 * mOut / mIn) + " pour 100 misées (sans les fioles ni les PV)");
             Console.WriteLine("  combats par partie        : " + (fights * 10 / games) / 10.0);
             Console.WriteLine("  Conseils par partie       : " + (councils * 10 / games) / 10.0);

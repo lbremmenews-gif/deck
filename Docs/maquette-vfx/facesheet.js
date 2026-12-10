@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   const all = JSON.parse(fs.readFileSync(process.argv[3], 'utf8')); const b = await chromium.launch(); const p = await b.newPage();
   p.on('pageerror', e => console.log('ERR', e.message));
   await p.setContent('<html><body></body></html>');
-  for (const f of ['cards.js', 'cardart.js', 'ui.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
+  for (const f of ['cards.js', 'familiersanim.js', 'cardart.js', 'ui.js']) await p.addScriptTag({ path: path.resolve(__dirname, f) });
   const have = await p.evaluate(() => window.cardArtNames), ids = process.argv[4] && process.argv[4] !== '-' ? process.argv[4].split(',') : have;
   const cards = ids.map(id => all.find(c => c.id === id)).filter(Boolean), cols = parseInt(process.argv[5] || '6', 10);
   const d = await p.evaluate(([cards, cols]) => { const k = 0.75, cw = 384 * k + 16, ch = 600 * k + 16, c = document.createElement('canvas'); c.width = cols * cw + 16; c.height = Math.ceil(cards.length / cols) * ch + 16; const x = c.getContext('2d'); x.fillStyle = '#cfc6ae'; x.fillRect(0, 0, c.width, c.height);

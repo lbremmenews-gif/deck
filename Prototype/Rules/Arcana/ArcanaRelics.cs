@@ -134,16 +134,17 @@ namespace Deck.Rules.Arcana
                 "Un dé qui n'a que des six, et un sept.", E(RelicKind.StartBabioles, 2));
             Add(c, "patte_de_lapin", "La Patte de Lapin", ArcanaContent.Rat, false, 8, "Tes Babioles font 2 dégâts de plus.",
                 "Une patte de lapin au bout d'une chaînette ; le lapin, vexé, est encore au bout de la patte.", P(PassiveKind.BabioleBonus, 2));
-            Add(c, "couronne_en_carton", "La Couronne en Carton", ArcanaContent.Rat, true, 10, "Au début de chaque tour : 1 Babiole de plus.",
+            Add(c, "couronne_en_carton", "La Couronne en Carton", ArcanaContent.Rat, true, 10, "Au début de chaque tour : 1 Babiole dans ta main.",
                 "Une couronne découpée dans une boîte à gâteaux, tenue par un trombone.", P(PassiveKind.TurnBabiole, 1));
 
             // --- Le Hibou ---
-            Add(c, "eteignoir", "L'Éteignoir", ArcanaContent.Hibou, false, 8, "Au début de chaque combat : allume un cierge blanc.",
-                "Un éteignoir de sacristie au bout d'une longue perche, coiffé comme un chapeau pointu.", new RelicFx { Kind = RelicKind.StartCandle, Amount = 1 });
+            // Refonte du 10 décembre : plus de cierges allumés ; les deux reliques des cierges servent la Longue Nuit et le Berger.
+            Add(c, "eteignoir", "L'Éteignoir", ArcanaContent.Hibou, false, 8, "Au début de chaque combat : le héros le plus blessé gagne 8 Armure.",
+                "Un éteignoir de sacristie au bout d'une longue perche, coiffé comme un chapeau pointu.", E(RelicKind.StartArmorWounded, 8));
             Add(c, "bougeoir", "Le Bougeoir de Chevet", ArcanaContent.Hibou, false, 7, "À la fin de ton tour : 1 Armure par carte encore dans ta main.",
                 "Un bougeoir à anse avec un livre ouvert posé dessus, page cornée.", P(PassiveKind.EndTurnArmorPerHandCard, 1));
-            Add(c, "veilleuse", "La Veilleuse", ArcanaContent.Hibou, true, 10, "Un emplacement de cierge en plus. Au début de chaque combat : allume un cierge noir.",
-                "Une veilleuse d'enfant en forme de lune ; elle éclaire en noir.", P(PassiveKind.CandleSlot, 1), new RelicFx { Kind = RelicKind.StartCandle, Amount = 2 });
+            Add(c, "veilleuse", "La Veilleuse", ArcanaContent.Hibou, true, 10, "Tes cartes Veille grandissent deux fois plus vite.",
+                "Une veilleuse d'enfant en forme de lune ; elle éclaire en noir.", P(PassiveKind.KeptFast, 1));
 
             // --- Le Serpent ---
             Add(c, "allumette_mouillee", "L'Allumette Mouillée", ArcanaContent.Serpent, false, 8, "Au début de chaque combat : 2 Brûlures sur chaque ennemi.",

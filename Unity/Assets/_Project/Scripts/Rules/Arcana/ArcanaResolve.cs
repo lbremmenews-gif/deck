@@ -178,12 +178,8 @@ namespace Deck.Rules.Arcana
             int gash = t.Power(PassiveKind.HitGash);
             if (gash > 0 && f.Alive) AddMark(t, f, Suit.Epee, gash);
             // Peau de Crapaud : elle agit depuis la main, sans être jouée.
-            int skin = t.Alive ? t.Hand.Where(q => q.Def.HandThorns > 0).Sum(q => q.Def.HandThorns + (q.Up ? 2 : 0)) : 0;
-            if (skin > 0)
-            {
-                if (f.Alive) LoseHp(f, skin, "peau_de_crapaud", f.Name + " se brûle les doigts sur la Peau de Crapaud : " + skin + ".");
-                if (t.SkinRound != Round) { t.SkinRound = Round; t.Force += 1; Emit(AEvent.Buffed, actor: t.Id, target: t.Id, amount: 1, vfx: "force", text: t.Name + " gagne 1 Force (Peau de Crapaud)."); }
-            }
+            int skin = t.Alive ? t.Hand.Where(q => q.Def.HandThorns > 0).Sum(q => q.Def.HandThorns + (q.Up ? Math.Max(1, (q.Def.HandThorns * B.UpgradePercent + 50) / 100) : 0)) : 0;
+            if (skin > 0 && f.Alive) LoseHp(f, skin, "peau_de_crapaud", f.Name + " se brûle les doigts sur la Peau de Crapaud : " + skin + ".");
             TraitOnHeroHurt(f, t, dealt);
             DogsOnHurt(f, t, dealt);
             int grudge = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForge) : 0;
@@ -463,6 +459,7 @@ namespace Deck.Rules.Arcana
             }
             if (c.Def.Kind == CardKind.Pouvoir)
                 s = s.Replace("{p}", (c.Def.PassiveValue + (c.Up && !c.Def.UpCost ? Math.Max(1, c.Def.PassiveValue / 2) : 0)).ToString());
+            if (c.Up && c.Def.UpKeep) s = s.Replace(" Mue.", "").Replace("Mue. ", "").Replace("Mue.", "").Trim();
             if (c.Mention != null) s += " [" + c.Mention.Name + " : " + c.Mention.Text + "]";
             return s;
         }

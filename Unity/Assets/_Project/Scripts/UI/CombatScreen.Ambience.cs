@@ -73,7 +73,7 @@ namespace Deck.UI
         {
             DebugBookLight = false;
             string key = v != null && v.hasFlow ? BookPageKey(v, v.flow) : "";
-            if (AmbienceOn && key.Length > 0 && !(DebugBackroomsRoom && key.StartsWith("Event/backrooms/0")) && !(DebugSceneOn && key.StartsWith("Event/" + DebugSceneId + "/0"))) // Les Backrooms ne sont plus le livre : ni bougie, ni poussière, ni page qui tourne
+            if (AmbienceOn && key.Length > 0 && !(DebugBackroomsRoom && key.StartsWith("Event/backrooms/0")) && !(DebugSceneOn && key.StartsWith("Event/" + DebugSceneId + "/0")) && !(DebugChristOn && key.StartsWith("Carte/"))) // Les Backrooms ne sont plus le livre : ni bougie, ni poussière, ni page qui tourne
             {
                 BookLight();
                 BookDust();

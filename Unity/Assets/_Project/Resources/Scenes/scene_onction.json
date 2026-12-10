@@ -1,20 +1,57 @@
 {
  "id": "onction",
- "layout": "heros",
+ "layout": "objets",
  "decor": "scene_onction",
- "objets": [],
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_onction_fiole_gauche",
+   "x": 340,
+   "y": 645,
+   "w": 160,
+   "h": 210,
+   "tagX": 300,
+   "tagY": 912,
+   "tagW": 320,
+   "tagH": 118,
+   "bob": -3,
+   "bobT": 3.2,
+   "phase": 0,
+   "son": "verre"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_onction_fiole_droite",
+   "x": 600,
+   "y": 645,
+   "w": 160,
+   "h": 210,
+   "tagX": 640,
+   "tagY": 912,
+   "tagW": 320,
+   "tagH": 118,
+   "bob": -3,
+   "bobT": 3.2,
+   "phase": 1.6,
+   "son": "verre"
+  }
+ ],
  "calques": [
   {
    "frames": [
-    "scene_onction_halo"
+    "scene_onction_lueur_g",
+    "scene_onction_lueur_d"
    ],
-   "durees": [],
+   "durees": [
+    2.4,
+    2.4
+   ],
    "sons": [],
    "volume": 0.4,
-   "x": 260,
-   "y": 660,
-   "w": 400,
-   "h": 360,
+   "x": 340,
+   "y": 680,
+   "w": 260,
+   "h": 240,
    "px": 0.5,
    "py": 0.5,
    "rot": 0,
@@ -22,58 +59,29 @@
    "bob": 0,
    "bobT": 3,
    "bx": 0,
-   "alphaMin": 0.3,
-   "alphaT": 3.4,
+   "alphaMin": 0.35,
+   "alphaT": 2.4,
    "phase": 0,
    "devant": false
   },
   {
    "frames": [
-    "scene_onction_fiole"
-   ],
-   "durees": [],
-   "sons": [],
-   "volume": 0.4,
-   "x": 260,
-   "y": 660,
-   "w": 220,
-   "h": 200,
-   "px": 0.4,
-   "py": 0.8,
-   "rot": 1.2,
-   "rotT": 5,
-   "bob": 0,
-   "bobT": 3,
-   "bx": 0,
-   "alphaMin": 1,
-   "alphaT": 3,
-   "phase": 0,
-   "devant": false
-  },
-  {
-   "frames": [
-    "scene_onction_goutte_0",
-    "scene_onction_goutte_1",
-    "scene_onction_goutte_2",
+    "",
     ""
    ],
    "durees": [
-    2.6,
-    0.25,
-    0.12,
-    2.4
+    0.2,
+    6.3
    ],
    "sons": [
-    "",
-    "",
     "goutte",
     ""
    ],
-   "volume": 0.35,
-   "x": 290,
-   "y": 725,
-   "w": 80,
-   "h": 70,
+   "volume": 0.25,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
    "px": 0.5,
    "py": 0.5,
    "rot": 0,
@@ -83,7 +91,7 @@
    "bx": 0,
    "alphaMin": 1,
    "alphaT": 3,
-   "phase": 0,
+   "phase": 1,
    "devant": false
   }
  ]
