@@ -149,6 +149,7 @@ namespace Deck.UI
                 if (lots.Contains("P")) yield return LotPaquets(me);
                 if (lots.Contains("M")) { _parkPointer = true; yield return LotMenace(me); _parkPointer = false; }
                 if (lots.Contains("N")) { _parkPointer = true; yield return LotNouveaux(me); _parkPointer = false; }
+                SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
                 Application.Quit(_fails == 0 ? 0 : 1);
@@ -188,6 +189,7 @@ namespace Deck.UI
             Check(View(me).flow.map.strokes.Any(s => s.player == me), "le trait reste après le relâchement");
             yield return Move(new Vector2(1100f, 140f));
             yield return Shot("../interface-v2/unity_carte_traces.png");
+            MusicHeard("la carte de l'étage");
             yield return Click(new Vector2(1300f, 900f), true);
             yield return new WaitForSecondsRealtime(0.3f);
             Check(!View(other).flow.map.strokes.Any(s => s.player == me), "clic droit : mes traits sont effacés");
@@ -210,6 +212,7 @@ namespace Deck.UI
                 Screen.DebugClear();
                 yield return new WaitForSecondsRealtime(0.5f);
                 yield return Shot("../illustrations-cartes/unity_main.png");
+                MusicHeard("un combat");
                 // la main au repos : 6 images à 0,5 s d'écart, pour voir que les cartes bougent peu et sans trembler
                 yield return Move(new Vector2(960f, 300f));
                 for (int k = 0; k < 6; k++) { yield return Shot("../cartes-calmes/main_" + k + ".png"); yield return new WaitForSecondsRealtime(0.5f); }
@@ -375,6 +378,7 @@ namespace Deck.UI
                 Settle();
                 yield return new WaitForSecondsRealtime(0.4f);
                 yield return Shot("../interface-v2/unity_hall.png");
+                MusicHeard("l'hôtel");
                 yield return GuideOverlay("hotel", "hotel");
                 yield return IdleToyShot("hall de l'hôtel", "../ambiance/unity_hall_jouet.png");
                 // les jouets du hall (Loïc, 9 déc. : « la sonnette fait cling et s'anime ») : sonnette, puis une clé du tableau
@@ -660,6 +664,7 @@ namespace Deck.UI
                             yield return new WaitForSecondsRealtime(0.4f);
                             Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                             yield return Shot("../indices/unity_tribunal_vote.png");
+                            MusicHeard("le tribunal");
                             yield return GuideOverlay("tribunal", "tribunal");
                             yield return Click(Screen.DebugBlankSlot);
                             yield return new WaitForSecondsRealtime(0.5f);
@@ -682,6 +687,7 @@ namespace Deck.UI
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                     Check(View(me).over, "la fin de partie a son écran");
                     yield return Shot("../indices/unity_fin_de_partie.png");
+                    MusicHeard("la fin de partie");
                 }
                 else Debug.Log("[CLIC] (pas de fin de partie atteinte)");
             }
@@ -852,6 +858,7 @@ namespace Deck.UI
             yield return LotVictoire(me);
             yield return LotPaquets(me);
             Debug.Log("[CLIC] compteurs : main rapprochée " + Screen.DebugHandRematches + " ; carte retenue " + Screen.DebugPlaysHeld + " ; cartes d'ennemi " + Screen.DebugFoeCards + " ; scène gardée sous le tableau " + Screen.DebugBoardKeptScene + " ; anges tombés en plein combat " + Screen.DebugFellMidFight);
+            SoundReport();
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);
@@ -2418,6 +2425,20 @@ namespace Deck.UI
             yield return Shot("../salem/unity_bulle_" + shot + ".png");
             Screen.DebugGuideShow(null);
             yield return null;
+        }
+
+        /// <summary>Le son : une musique joue ici, volume au-dessus de zéro.</summary>
+        private void MusicHeard(string where)
+        {
+            Check(MusicPlayer.Audible, "son : une musique joue sur " + where + " (« " + MusicPlayer.CurrentKey + " », volume " + MusicPlayer.Volume.ToString("0.00") + ")");
+        }
+
+        /// <summary>Le son, en fin de test : bruitages joués, bruitages et musiques demandés sans fichier (les deux listes doivent rester vides), volumes de départ.</summary>
+        private void SoundReport()
+        {
+            Debug.Log("[CLIC] son : " + Sfx.Played + " bruitages joués ; bruitages sans fichier : [" + string.Join(", ", Sfx.Missing) + "] ; musiques demandées : [" + string.Join(", ", MusicPlayer.Asked) + "] ; musiques sans fichier : [" + string.Join(", ", MusicPlayer.Missing) + "]");
+            Check(Sfx.Missing.Count == 0 && MusicPlayer.Missing.Count == 0, "son : aucun bruitage ni musique demandé sans fichier");
+            Check(MusicPlayer.Volume > 0f && Sfx.Volume > 0f, "son : les curseurs de volume partent au-dessus de zéro (musique " + MusicPlayer.Volume.ToString("0.00") + ", bruitages " + Sfx.Volume.ToString("0.00") + ")");
         }
 
         /// <summary>L'ambiance : au bout de 6 à 12 s, un jouet de l'écran part seul ; capture juste après son départ.</summary>
