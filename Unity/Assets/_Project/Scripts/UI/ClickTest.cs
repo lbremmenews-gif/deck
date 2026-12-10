@@ -722,7 +722,12 @@ namespace Deck.UI
                     Check(e3 == null || e3.stage != 0 || e3.spoil, "possédé : le bouton « je gâche » est pris en compte");
                     yield return Shot("../reliques/unity_gacher_pris.png");
                 }
-                if (View(me).flow.seats.Any(s => s.relics.Count > 0)) yield return Shot("../reliques/unity_pastilles.png");
+                if (View(me).flow.seats.Any(s => s.relics.Count > 0))
+                {
+                    // la soucoupe de l'Enlèvement peut couvrir l'écran : on attend qu'elle reparte
+                    for (float w = 0f; Screen.DebugAbductionOpen && w < 8f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                    yield return Shot("../reliques/unity_pastilles.png");
+                }
             }
             Debug.Log("[CLIC] reliques : coffre " + seenChest + ", insigne " + seenIns + ", règle " + seenRules + ", pari " + seenWager);
 
