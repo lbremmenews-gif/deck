@@ -145,11 +145,13 @@ namespace Deck.UI
                 if (lots.Contains("L")) yield return LotLieux(me);
                 if (lots.Contains("D")) yield return LotPorte(me);
                 if (lots.Contains("K")) yield return LotRat(me);
+                if (lots.Contains("Q")) yield return LotFamiliers(me);
                 if (lots.Contains("X")) yield return LotChrist(me);
                 if (lots.Contains("W")) yield return LotVictoire(me);
                 if (lots.Contains("P")) yield return LotPaquets(me);
                 if (lots.Contains("M")) { _parkPointer = true; yield return LotMenace(me); _parkPointer = false; }
                 if (lots.Contains("N")) { _parkPointer = true; yield return LotNouveaux(me); _parkPointer = false; }
+                SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
                 Application.Quit(_fails == 0 ? 0 : 1);
@@ -189,6 +191,7 @@ namespace Deck.UI
             Check(View(me).flow.map.strokes.Any(s => s.player == me), "le trait reste après le relâchement");
             yield return Move(new Vector2(1100f, 140f));
             yield return Shot("../interface-v2/unity_carte_traces.png");
+            MusicHeard("la carte de l'étage");
             yield return Click(new Vector2(1300f, 900f), true);
             yield return new WaitForSecondsRealtime(0.3f);
             Check(!View(other).flow.map.strokes.Any(s => s.player == me), "clic droit : mes traits sont effacés");
@@ -211,6 +214,7 @@ namespace Deck.UI
                 Screen.DebugClear();
                 yield return new WaitForSecondsRealtime(0.5f);
                 yield return Shot("../illustrations-cartes/unity_main.png");
+                MusicHeard("un combat");
                 // la main au repos : 6 images à 0,5 s d'écart, pour voir que les cartes bougent peu et sans trembler
                 yield return Move(new Vector2(960f, 300f));
                 for (int k = 0; k < 6; k++) { yield return Shot("../cartes-calmes/main_" + k + ".png"); yield return new WaitForSecondsRealtime(0.5f); }
@@ -376,6 +380,7 @@ namespace Deck.UI
                 Settle();
                 yield return new WaitForSecondsRealtime(0.4f);
                 yield return Shot("../interface-v2/unity_hall.png");
+                MusicHeard("l'hôtel");
                 yield return GuideOverlay("hotel", "hotel");
                 yield return IdleToyShot("hall de l'hôtel", "../ambiance/unity_hall_jouet.png");
                 // les jouets du hall (Loïc, 9 déc. : « la sonnette fait cling et s'anime ») : sonnette, puis une clé du tableau
@@ -661,6 +666,7 @@ namespace Deck.UI
                             yield return new WaitForSecondsRealtime(0.4f);
                             Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                             yield return Shot("../indices/unity_tribunal_vote.png");
+                            MusicHeard("le tribunal");
                             yield return GuideOverlay("tribunal", "tribunal");
                             yield return Click(Screen.DebugBlankSlot);
                             yield return new WaitForSecondsRealtime(0.5f);
@@ -683,6 +689,7 @@ namespace Deck.UI
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                     Check(View(me).over, "la fin de partie a son écran");
                     yield return Shot("../indices/unity_fin_de_partie.png");
+                    MusicHeard("la fin de partie");
                 }
                 else Debug.Log("[CLIC] (pas de fin de partie atteinte)");
             }
@@ -850,9 +857,11 @@ namespace Deck.UI
             yield return LotPorte(me);
             yield return LotChrist(me);
             yield return LotRat(me);
+            yield return LotFamiliers(me);
             yield return LotVictoire(me);
             yield return LotPaquets(me);
             Debug.Log("[CLIC] compteurs : main rapprochée " + Screen.DebugHandRematches + " ; carte retenue " + Screen.DebugPlaysHeld + " ; cartes d'ennemi " + Screen.DebugFoeCards + " ; scène gardée sous le tableau " + Screen.DebugBoardKeptScene + " ; anges tombés en plein combat " + Screen.DebugFellMidFight);
+            SoundReport();
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
             Application.Quit(_fails == 0 ? 0 : 1);
@@ -1332,6 +1341,78 @@ namespace Deck.UI
             Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(3.5f);
             Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.5f);
             yield return Shot("../lisibilite/unity_rat_couteau.png");
+            _c.SelectSeat(me);
+        }
+
+        /// <summary>
+        /// Lot Q (demande de Loïc du 10 décembre : « les invocations du Serpent toutes différentes et animées ») : la Couleuvre, l'Hydre et le
+        /// Basilic tour à tour aux pieds du Serpent. Chacun : sa planche (planche_&lt;id&gt;), la boucle de repos qui tourne, puis la morsure (capture
+        /// au claquement des crocs), le coup reçu et la mort joués à la main. Enfin une vraie morsure de fin de tour, jouée par les robots.
+        /// Captures dans ArtDirection/familiers/.
+        /// </summary>
+        private IEnumerator LotFamiliers(int me)
+        {
+            bool full = _c.fullGame;
+            _c.fullGame = false;
+            int snake = -1;
+            bool ok = false;
+            foreach (int seed in new[] { 7, 23, 3, 11 })
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                var run = _c.Authority.Game.Run;
+                snake = Enumerable.Range(0, run.Party.Count).Where(i => run.Party[i].ClassId == "serpent").DefaultIfEmpty(-1).First();
+                if (snake < 0) continue;
+                ok = _c.AdvanceUntil(snake, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.hand.Count > 0 && !v.endedTurn, 4000);
+                if (ok) break;
+            }
+            Check(ok, "lot Q : un combat avec le Serpent");
+            if (!ok) { _c.fullGame = full; _c.SelectSeat(me); yield break; }
+            yield return Move(new Vector2(1400f, 160f));
+            foreach (string id in new[] { "couleuvre", "hydre", "basilic" })
+            {
+                var k = _c.Authority.Game.Combat;
+                var hero = k != null && snake < k.Heroes.Count ? k.Heroes[snake] : null;
+                if (hero == null || !hero.Alive) { Check(false, "lot Q : le Serpent est debout pour invoquer " + id); break; }
+                k.Summon(hero, id);
+                _c.SelectSeat(snake);
+                Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                yield return new WaitForSecondsRealtime(1.5f);
+                Settle();
+                // au repos : la boucle tourne (8 images par seconde), ce n'est plus une image fixe
+                var seen = new HashSet<int>();
+                for (int i = 0; i < 30; i++) { seen.Add(Screen.DebugFamiliarFrame); yield return new WaitForSecondsRealtime(0.05f); }
+                Check(Screen.DebugFamiliarId == id && Screen.DebugFamiliarSheet == "planche_" + id && seen.Count >= 4,
+                    "lot Q : " + id + " aux pieds du Serpent, animé au repos (" + seen.Count + " images différentes en 1,5 s, planche « " + Screen.DebugFamiliarSheet + " »)");
+                yield return Shot("../familiers/unity_" + id + "_repos.png");
+                // la morsure : capture au claquement des crocs (image 5 du geste, case 33)
+                Screen.DebugPlayFamiliar("mord");
+                yield return new WaitForSecondsRealtime(0.43f);
+                int fb = Screen.DebugFamiliarFrame;
+                Check(fb >= 31 && fb <= 35, "lot Q : " + id + " mord (case " + fb + ", les crocs claquent à la case 33)");
+                yield return Shot("../familiers/unity_" + id + "_morsure.png");
+                yield return new WaitForSecondsRealtime(1f);
+                Screen.DebugPlayFamiliar("touche");
+                yield return new WaitForSecondsRealtime(0.2f);
+                int ft = Screen.DebugFamiliarFrame;
+                Check(ft >= 38 && ft <= 43, "lot Q : " + id + " recule sous un coup (case " + ft + ")");
+                yield return new WaitForSecondsRealtime(0.8f);
+                Screen.DebugPlayFamiliar("mort");
+                yield return new WaitForSecondsRealtime(0.5f);
+                int fm = Screen.DebugFamiliarFrame;
+                Check(fm >= 55 && fm <= 60, "lot Q : " + id + " meurt (case " + fm + ")");
+                yield return Shot("../familiers/unity_" + id + "_mort.png");
+                yield return new WaitForSecondsRealtime(1.2f);
+                Check(Screen.DebugFamiliarFrame >= 0 && Screen.DebugFamiliarFrame < 16, "lot Q : " + id + " revient au repos après le geste (case " + Screen.DebugFamiliarFrame + ")");
+            }
+            // une vraie morsure : les robots finissent le tour, le familier mord à la fin du tour du Serpent
+            int bites0 = Screen.DebugFamiliarBites;
+            int round0 = View(snake).flow?.combat?.round ?? 0;
+            _c.AdvanceUntil(snake, v => v.phase != "Combat" || v.over || v.flow?.combat == null || v.flow.combat.round > round0, 3000);
+            float w0 = Time.realtimeSinceStartup;
+            while (Screen.DebugFamiliarBites <= bites0 && Time.realtimeSinceStartup - w0 < 12f) { Settle(); yield return new WaitForSecondsRealtime(0.1f); }
+            Check(Screen.DebugFamiliarBites > bites0, "lot Q : à la fin du tour du Serpent, son familier mord pour de vrai (" + (Screen.DebugFamiliarBites - bites0) + " morsure(s), dernier effet « " + Screen.DebugFamiliarFx + " »)");
+            _c.fullGame = full;
             _c.SelectSeat(me);
         }
 
@@ -2519,6 +2600,20 @@ namespace Deck.UI
             yield return null;
         }
 
+        /// <summary>Le son : une musique joue ici, volume au-dessus de zéro.</summary>
+        private void MusicHeard(string where)
+        {
+            Check(MusicPlayer.Audible, "son : une musique joue sur " + where + " (« " + MusicPlayer.CurrentKey + " », volume " + MusicPlayer.Volume.ToString("0.00") + ")");
+        }
+
+        /// <summary>Le son, en fin de test : bruitages joués, bruitages et musiques demandés sans fichier (les deux listes doivent rester vides), volumes de départ.</summary>
+        private void SoundReport()
+        {
+            Debug.Log("[CLIC] son : " + Sfx.Played + " bruitages joués ; bruitages sans fichier : [" + string.Join(", ", Sfx.Missing) + "] ; musiques demandées : [" + string.Join(", ", MusicPlayer.Asked) + "] ; musiques sans fichier : [" + string.Join(", ", MusicPlayer.Missing) + "]");
+            Check(Sfx.Missing.Count == 0 && MusicPlayer.Missing.Count == 0, "son : aucun bruitage ni musique demandé sans fichier");
+            Check(MusicPlayer.Volume > 0f && Sfx.Volume > 0f, "son : les curseurs de volume partent au-dessus de zéro (musique " + MusicPlayer.Volume.ToString("0.00") + ", bruitages " + Sfx.Volume.ToString("0.00") + ")");
+        }
+
         /// <summary>L'ambiance : au bout de 6 à 12 s, un jouet de l'écran part seul ; capture juste après son départ.</summary>
         private IEnumerator IdleToyShot(string where, string shot)
         {
@@ -2655,8 +2750,8 @@ namespace Deck.UI
             var snake = new[] { "oeuf", "au_pied", "becquee", "nid", "hydre", "restes", "donner_de_soi", "basilic", "ravaler", "nichee", "charmeur" };
             var snakeMissing = snake.Where(id => Resources.Load<Texture2D>("CardArt/" + id) == null).ToList();
             Check(snakeMissing.Count == 0, "les 11 nouvelles images du Serpent se chargent" + (snakeMissing.Count > 0 ? " (manquent : " + string.Join(", ", snakeMissing) + ")" : ""));
-            var famMissing = new[] { "couleuvre", "hydre", "basilic" }.SelectMany(id => new[] { "familier_" + id, "familier_" + id + "_mord" }).Where(n => Resources.Load<Texture2D>("Familiers/" + n) == null).ToList();
-            Check(famMissing.Count == 0, "les 6 images de familiers se chargent" + (famMissing.Count > 0 ? " (manquent : " + string.Join(", ", famMissing) + ")" : ""));
+            var famMissing = new[] { "couleuvre", "hydre", "basilic" }.Where(id => { var t = Resources.Load<Texture2D>("Familiers/planche_" + id); return t == null || t.width < 2000; }).ToList();
+            Check(famMissing.Count == 0, "les 3 planches animées des familiers se chargent" + (famMissing.Count > 0 ? " (manquent : " + string.Join(", ", famMissing) + ")" : ""));
 
             bool full = _c.fullGame;
             _c.fullGame = false;

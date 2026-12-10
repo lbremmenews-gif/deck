@@ -672,6 +672,7 @@ namespace Deck.UI
             if (_robotLimbs.Count == 0) ReleaseRobotSheets();
             string demonBefore = _demonClass;
             SyncDemon(v); // la Révélation : la carte du révélé prend sa forme démoniaque
+            SyncFused(v); // le combat final : Melchisédech porte l'animal du possédé
             // les anges qui laissent la place au révélé ne meurent pas : pas de cendre (elle couvrait la carte démoniaque, capture du 9 décembre)
             bool revealSwap = demonBefore.Length == 0 && _demonClass.Length > 0;
             var seen = new HashSet<int>();
@@ -762,6 +763,8 @@ namespace Deck.UI
             if (robot >= 0) key += ":robot" + robot;
             string demon = DemonFor(u, kind);
             if (demon.Length > 0) key += ":demon:" + demon;
+            string fused = fezOn ? "" : FusedFor(u, kind);
+            if (fused.Length > 0) key += ":fused:" + fused;
             if (_unitsById.TryGetValue(u.id, out UnitW existing))
             {
                 if (existing.key == key && Mathf.Approximately(existing.w, w))
@@ -808,6 +811,7 @@ namespace Deck.UI
                 Texture2D flip = _art != null ? _art.FlipFor(still) : null;
                 if (fezOn && flip != null) flip = FezVariant(flip) ?? flip;
                 else if (robot >= 0 && flip != null) { Texture2D rv = RobotVariant(flip, robot); if (rv != null) { flip = rv; DebugRobotCards++; } }
+                else if (fused.Length > 0) { Texture2D fv = FusedSheet(fused); if (fv != null) { flip = fv; DebugFusedSheet = fv.name; } }
                 // la Révélation : la forme démoniaque du héros révélé, à la place du portrait de Melchisédech
                 if (demon.Length > 0) { Texture2D dv = DemonSheet(demon); if (dv != null) { flip = dv; DebugDemonSheet = dv.name; } }
                 if (_art != null && _art.cardInk != null)
@@ -1838,6 +1842,7 @@ namespace Deck.UI
             int li = -1;
             StrikeSeq seq = null;
             float hitDelay = Deck.Vfx.CardFlipbook.HitTime;
+            List<EventLine> famWait = null; // coups pris par un familier : ils attendent le coup de l'ange qui les porte (ligne Damaged suivante)
             foreach (EventLine l in lines)
             {
                 li++;
@@ -1888,6 +1893,7 @@ namespace Deck.UI
                                 lastHero = -1;
                             }
                             hit = ScheduleStrike(seq, l);
+                            if (famWait != null) FlushFamiliarHits(famWait, l.targetId, hit); // le familier recule et porte le chiffre à l'impact
                             cursor = Mathf.Max(cursor, seq.lastHit + 0.45f);
                             Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, hit, true, l.amount, true);
                             if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(hit, () => ShowClassVfx(hid, false)); } // blessé : griffures, flaque, encre qui ronge
@@ -1932,7 +1938,15 @@ namespace Deck.UI
                         feelAt = hit;
                         break;
                     case "Buffed":
-                        if (FamiliarFx(l, Mathf.Max(hit, now))) { feelAt = Mathf.Max(hit, now); break; }
+                        if (IsFamiliarFx(l))
+                        {
+                            // le familier encaisse ou tombe : ces lignes précèdent le coup de l'ange (Damaged « coup_ange ») ; elles partent avec lui
+                            if (l.vfx == "familier_encaisse" || l.vfx == "familier_tombe") { if (famWait == null) famWait = new List<EventLine>(); famWait.Add(l); break; }
+                            feelAt = FamiliarFx(l, Mathf.Max(hit, now));
+                            // il mord : les coups « crocs » sur les anges (lignes suivantes) tombent quand ses crocs claquent
+                            if (l.vfx == "familier_mord") { hit = feelAt; ResetHeroHits(hit); cursor = Mathf.Max(cursor, hit + 0.3f); }
+                            break;
+                        }
                         if (HandFx(l, Mathf.Max(hit, now))) { feelAt = Mathf.Max(hit, now); break; }
                         if (l.vfx == "fiole" || l.vfx == "fiole_louche") { feelAt = AnimateFiole(l, Mathf.Max(hit, now)); break; }
                         if (l.vfx == "fez" || l.vfx == "sceau")
@@ -1963,6 +1977,7 @@ namespace Deck.UI
                 // Un seul appel par ligne : son, secousse, arrêt sur image, mots, compteur, calés sur le coup à l'écran.
                 if (Application.isPlaying) Feel.OnLine(l, TryUnitRect, Mathf.Max(0f, feelAt - now));
             }
+            if (famWait != null && famWait.Count > 0) FlushFamiliarHits(famWait, -1, Mathf.Max(hit, now));
             _lastHitAt = Mathf.Max(_lastHitAt, hit);
             _animEnd = Mathf.Max(_animEnd, Mathf.Max(cursor, hit));
         }
