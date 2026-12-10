@@ -1346,7 +1346,7 @@ namespace Deck.UI
 
         /// <summary>
         /// Lot Q (demande de Loïc du 10 décembre : « les invocations du Serpent toutes différentes et animées ») : la Couleuvre, l'Hydre et le
-        /// Basilic tour à tour aux pieds du Serpent. Chacun : sa planche (planche_&lt;id&gt;), la boucle de repos qui tourne, puis la morsure (capture
+        /// Basilic tour à tour sur la carte du Serpent (au-dessus de son nom). Chacun : sa planche (planche_&lt;id&gt;), la boucle de repos qui tourne, puis la morsure (capture
         /// au claquement des crocs), le coup reçu et la mort joués à la main. Enfin une vraie morsure de fin de tour, jouée par les robots.
         /// Captures dans ArtDirection/familiers/.
         /// </summary>
@@ -1383,8 +1383,13 @@ namespace Deck.UI
                 var seen = new HashSet<int>();
                 for (int i = 0; i < 30; i++) { seen.Add(Screen.DebugFamiliarFrame); yield return new WaitForSecondsRealtime(0.05f); }
                 Check(Screen.DebugFamiliarId == id && Screen.DebugFamiliarSheet == "planche_" + id && seen.Count >= 4,
-                    "lot Q : " + id + " aux pieds du Serpent, animé au repos (" + seen.Count + " images différentes en 1,5 s, planche « " + Screen.DebugFamiliarSheet + " »)");
+                    "lot Q : " + id + " sur la carte du Serpent, animé au repos (" + seen.Count + " images différentes en 1,5 s, planche « " + Screen.DebugFamiliarSheet + " »)");
                 yield return Shot("../familiers/unity_" + id + "_repos.png");
+                // sa place (retour du PC du 10 décembre) : toute sa case sur la carte du Serpent, pieds au-dessus du cartouche du nom (14 % du bas)
+                Rect fbox = Screen.DebugFamiliarBox, fcard = Screen.DebugFamiliarCard;
+                float nameTop = fcard.yMax - fcard.height * 0.14f, feet = Screen.DebugFamiliarFeet;
+                Check(fbox.width > 0f && fbox.xMin >= fcard.xMin - 2f && fbox.xMax <= fcard.xMax + 2f && feet <= nameTop - 2f,
+                    "lot Q : " + id + " reste sur la carte du Serpent, au-dessus du nom (case x " + fbox.xMin.ToString("0") + "-" + fbox.xMax.ToString("0") + ", carte x " + fcard.xMin.ToString("0") + "-" + fcard.xMax.ToString("0") + ", pieds y " + feet.ToString("0") + ", nom dès y " + nameTop.ToString("0") + ")");
                 // la morsure : capture au claquement des crocs (image 5 du geste, case 33)
                 Screen.DebugPlayFamiliar("mord");
                 yield return new WaitForSecondsRealtime(0.43f);
@@ -2758,12 +2763,12 @@ namespace Deck.UI
                     assault = true;
                     Check(cases, "les états sous l'ange (" + Screen.DebugStatePills + " pastilles ; « " + Screen.DebugStateLine + " »)");
                 }
-                // b) un familier aux pieds du Serpent
+                // b) un familier sur la carte du Serpent
                 if (!familiar && _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.heroes.Any(h => h.alive && h.hasFamiliar), 6000))
                 {
                     Settle(); yield return new WaitForSecondsRealtime(1.2f);
                     familiar = Screen.DebugFamiliars > 0;
-                    Check(familiar, "le familier se tient aux pieds du Serpent (" + Screen.DebugFamiliars + ", dernier effet « " + Screen.DebugFamiliarFx + " »)");
+                    Check(familiar, "le familier se tient sur la carte du Serpent (" + Screen.DebugFamiliars + ", dernier effet « " + Screen.DebugFamiliarFx + " »)");
                     yield return Shot(LotODir + "unity_familier.png");
                 }
                 // c) le coffre après un combat gagné, et la suite ne bloque pas
