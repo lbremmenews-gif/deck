@@ -162,7 +162,7 @@ namespace Deck.UI
             // l'épreuve : la page de droite, vide, à droite des cartes (x 1165)
             new Tip { key = "epreuve", x = 1170f, y = 300f, text = "Une épreuve. On y gagne des bons pour interroger la Taupe sur le possédé. La règle change à chaque fois : lis-la avant de cliquer." },
             // la Veillée : en haut à droite, sur la lune (décor) et la fin de la phrase d'aide ; « Nuit 1 » (x 1090), le carnet (y 268) et les fiches du bas libres
-            new Tip { key = "veillee", x = 1095f, y = 70f, w = 805f, text = "La Veillée : chacun interroge la Taupe en secret, ses réponses vont dans ton carnet. Une piste peut mentir." },
+            new Tip { key = "veillee", x = 1180f, y = 70f, w = 720f, text = "La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir." },
             // les dépositions : la page de droite est vide au-dessus du banc (cartes jusqu'à x 1165, banc à y 555)
             new Tip { key = "depositions", x = 1170f, y = 300f, text = "Le tribunal commence. Chacun peut poser devant la table une fiche de la Taupe, vraie ou fausse, ou ne rien poser. Elles seront toutes retournées en même temps." },
             // le vote : en haut, sur le titre et la phrase d'aide (elle dit la même chose), au-dessus du compte des bulletins (y 280) ;

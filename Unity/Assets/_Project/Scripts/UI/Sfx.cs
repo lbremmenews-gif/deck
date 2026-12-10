@@ -20,6 +20,8 @@ namespace Deck.UI
         /// <summary>Pour les tests : dernière clé demandée et nombre de sons réellement partis.</summary>
         public static string LastKey { get; private set; } = "";
         public static int Played { get; private set; }
+        /// <summary>Pour les tests : les clés demandées par le jeu qui n'ont pas de fichier dans Resources/Audio/Sons (doit rester vide).</summary>
+        public static readonly HashSet<string> Missing = new HashSet<string>();
 
         private static Sfx _instance;
         private AudioSource[] _pool;
@@ -53,14 +55,14 @@ namespace Deck.UI
         {
             if (string.IsNullOrEmpty(key)) return false;
             LastKey = key;
-            if (!Application.isPlaying || Volume <= 0f) return false;
+            if (!Application.isPlaying || Volume <= 0f || FilmPlayer.Hushing) return false; // un film plein écran joue : le jeu se tait
             Sfx x = Instance;
             if (!x._clips.TryGetValue(key, out AudioClip clip))
             {
                 clip = Resources.Load<AudioClip>("Audio/Sons/" + key);
                 x._clips[key] = clip;
             }
-            if (clip == null) return false;
+            if (clip == null) { Missing.Add(key); return false; }
             // le même son deux fois dans la même image ne s'additionne pas
             float now = Time.realtimeSinceStartup + delay;
             if (x._lastAt.TryGetValue(key, out float last) && Mathf.Abs(now - last) < 0.035f) return false;
