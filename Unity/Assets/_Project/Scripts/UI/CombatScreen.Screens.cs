@@ -292,13 +292,92 @@ namespace Deck.UI
         /// <summary>Tests : le ruban « MICROS COUPÉS » des Backrooms est à l'écran.</summary>
         public bool DebugSilenceRibbon;
 
+        /// <summary>Tests : l'écran des Backrooms est la pièce jaune en plein écran, et le nombre de portes à cliquer.</summary>
+        public bool DebugBackroomsRoom;
+        public int DebugBackroomsDoors;
+        private static readonly string[] BackroomDoors = { "porte_neon", "porte_entrouverte", "porte_sortie" };
+
+        /// <summary>
+        /// Les Backrooms en plein écran (retour de Loïc, 10 décembre : « tout l'espace sur l'écran doit faire penser aux backrooms »).
+        /// Le décor Resources/Decors/backrooms_piece (backrooms.js) : papier peint jaune, néons, moquette, et une feuille scotchée au mur où
+        /// s'écrivent le texte, la règle et le compte des bulletins. À gauche, les trois portes sont les réponses : on clique une porte
+        /// (Resources/Ui/porte_*.png), dans l'ordre propre à chaque joueur. Un voile sombre passe par à-coups : le néon grésille.
+        /// Rend faux, sans rien poser, si ce n'est pas cet événement ou si le décor manque : l'écran ordinaire (le livre) prend le relais.
+        /// </summary>
+        private bool DrawBackrooms(F.FlowView f, F.EventV e)
+        {
+            DebugBackroomsRoom = false; DebugBackroomsDoors = 0;
+            if (e == null || !e.doors || e.stage != 0) return false;
+            if (!SceneBack(_phase, "backrooms_piece")) return false;
+            DebugBackroomsRoom = true;
+            bool voted = e.myVote != -2;
+            for (int k = 0; k < e.options.Count && k < 3; k++)
+            {
+                F.OptionV o = e.options[k];
+                int idx = o.index;
+                string sprite = BackroomDoors[idx >= 0 && idx < BackroomDoors.Length ? idx : 0];
+                bool ajar = sprite == "porte_entrouverte";
+                bool mine = voted && e.myVote == idx;
+                Image door = Img(_phase, sprite, "Porte " + idx);
+                Place(door.rectTransform, 190f + k * 260f, 642f, 260f, 700f);
+                if (door.sprite != null) door.color = voted && !mine ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
+                TextMeshProUGUI name = Txt(door.rectTransform, Caps(o.label), 17, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+                name.textWrappingMode = TextWrappingModes.Normal;
+                Local(name.rectTransform, ajar ? -22f : 0f, -151f, ajar ? 160f : 190f, 56f);
+                TextMeshProUGUI flavor = Txt(door.rectTransform, o.text, 14, CountGrey, false, TextAlignmentOptions.Top);
+                flavor.textWrappingMode = TextWrappingModes.Normal;
+                flavor.fontStyle = FontStyles.Italic;
+                Local(flavor.rectTransform, ajar ? -22f : 0f, -62f, ajar ? 150f : 180f, 100f);
+                if (mine)
+                {
+                    Image tag = Img(door.rectTransform, "__aucun", "Ta porte"); tag.sprite = null; tag.color = UiKit.Red;
+                    Local(tag.rectTransform, ajar ? -22f : 0f, 150f, 150f, 40f);
+                    TextMeshProUGUI tt = Txt(tag.rectTransform, "TA PORTE", 18, UiKit.Cream, true, TextAlignmentOptions.Center, 3);
+                    UiKit.Stretch(tt.rectTransform);
+                }
+                if (!voted)
+                {
+                    MakeClickable(door, () => PlayFlow(FK.VoteEvent, idx));
+                    HoverLift.Add(door, door.rectTransform, new Vector2(0f, -8f));
+                }
+                DebugTarget("event:" + idx, door);
+                DebugBackroomsDoors++;
+            }
+            // le néon grésille : un voile sombre sur toute la pièce, par à-coups (il ne prend pas les clics)
+            Image veil = Img(_phase, "__aucun", "Néon qui grésille"); veil.sprite = null; veil.raycastTarget = false;
+            veil.color = new Color(0.08f, 0.07f, 0.02f, 0f);
+            PlaceTL(veil.rectTransform, 0, 0, StageW, StageH);
+            Action<float> pose = now =>
+            {
+                if (veil == null) return;
+                bool off = Mathf.Sin(now * 13f) < -0.1f && Mathf.Sin(now * 1.1f + 1f) > 0.6f;
+                veil.color = new Color(0.08f, 0.07f, 0.02f, off ? 0.2f : 0f);
+            };
+            pose(Now);
+            _mapAnim.Add((now, st) => pose(now));
+
+            DebugSilenceRibbon = e.silence;
+            if (e.silence) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 1310f, 108f, "MICROS COUPÉS");
+            float y = EventHeader(_phase, e.title, e.text, null);
+            y = RuleBox(_phase, e.rules, y);
+            SpoilButton(_phase, e, 450f, 1044f);
+            BallotCount(_phase, true, e.votedCount, f.playerCount, y + 40f);
+            TextMeshProUGUI foot = Txt(_phase, voted ? "Tu as pris ta porte. On attend les autres, sans un mot." : "Clique une porte. Personne ne voit laquelle. Chez les autres, elles ne sont pas dans cet ordre.", 19, CountGrey, false);
+            foot.fontStyle = FontStyles.Italic;
+            Place(foot.rectTransform, 1310, Mathf.Min(y + 130f, 962f), 800, 30);
+            return true;
+        }
+
         private void DrawEventV2(PlayerView v, F.FlowView f)
         {
             F.EventV e = f.evt;
             int me = v.playerId;
+            DebugBackroomsRoom = false;
             PaperBack(_phase);
             if (e.stage == 2) { DrawChestV2(v, f, e); return; }
             if (e.stage == 3) { DrawInsigniaV2(v, f, e); return; }
+            // Les Backrooms prennent tout l'écran : plus de livre, la pièce jaune et ses trois portes à cliquer
+            if (DrawBackrooms(f, e)) return;
             Texture2D sheet = _art != null ? _art.EventSheet(e.id) : null;
             bool cardsVote = e.stage == 0 && (e.mode == 2 || e.mode == 5);
             // Le livre du Lecteur (9 déc., identité des écrans hors combat) : la carte est posée sur la page de gauche d'un grand livre ouvert,
