@@ -147,6 +147,7 @@ namespace Deck.UI
                 if (lots.Contains("K")) yield return LotRat(me);
                 if (lots.Contains("Q")) yield return LotFamiliers(me);
                 if (lots.Contains("X")) yield return LotChrist(me);
+                if (lots.Contains("Y")) { _parkPointer = true; yield return LotLieuxCarte(me); _parkPointer = false; }
                 if (lots.Contains("W")) yield return LotVictoire(me);
                 if (lots.Contains("P")) yield return LotPaquets(me);
                 if (lots.Contains("M")) { _parkPointer = true; yield return LotMenace(me); _parkPointer = false; }
@@ -1737,6 +1738,123 @@ namespace Deck.UI
             }
             Deck.Authority.ArcanaAuthority.GrandMapMode = false; _c.fullGame = full; Deck.Rules.Flow.ArcanaGame.BotsSabotage = true;
         }
+        /// <summary>
+        /// Lot Y, les lieux de la grande carte (Loïc, 10 décembre au soir : « change toutes ces interfaces ») : les votes de lieu (Péage, Sacre,
+        /// Longue-vue, Bras droit), les comptes rendus (Autel du Prêtre, Pain rompu, Gardien, Cloche, Porte, Repousse…) et les avis (ange majeur,
+        /// Trésor, Case faussée, nuée) se lisent chacun dans son lieu plein écran (CombatScreen.MapScenes.cs, Resources/Scenes/scene_lieu_*.json).
+        /// D'abord les fichiers de tous les lieux, puis des parties de robots : chaque lieu croisé est vérifié et capturé une fois
+        /// (ArtDirection/scenes/unity_lieu_*.png) ; un vrai clic dans le premier vote, un vrai CONTINUER dans le premier compte rendu.
+        /// Sur demande seulement (-deck-click-lots Y).
+        /// </summary>
+        private IEnumerator LotLieuxCarte(int me)
+        {
+            const int PlacePh = (int)Deck.Rules.Flow.FlowPhase.Place, InfoPh = (int)Deck.Rules.Flow.FlowPhase.MapInfo;
+            string[] votes = { "peage", "sacre", "longue_vue", "bras" };
+            // les fichiers : chaque lieu a son décor, ses images et ses bruits
+            foreach (string id in CombatScreen.MapScenes.Values.Distinct())
+            {
+                var spec = CombatScreen.SceneOf(id);
+                if (spec == null) { Check(false, "lieu « " + id + " » : Resources/Scenes/scene_" + id + ".json se charge"); continue; }
+                var miss = new List<string>();
+                if (Resources.Load<Texture2D>("Decors/" + spec.decor) == null) miss.Add("Decors/" + spec.decor);
+                foreach (var o in spec.objets) { if (Resources.Load<Sprite>("Ui/" + o.sprite) == null) miss.Add(o.sprite); if (!string.IsNullOrEmpty(o.son) && Resources.Load<AudioClip>("Audio/Sons/" + o.son) == null) miss.Add(o.son + ".wav"); }
+                foreach (var c in spec.calques)
+                {
+                    foreach (string fr in c.frames) if (!string.IsNullOrEmpty(fr) && Resources.Load<Sprite>("Ui/" + fr) == null) miss.Add(fr);
+                    foreach (string so in c.sons) if (!string.IsNullOrEmpty(so) && Resources.Load<AudioClip>("Audio/Sons/" + so) == null) miss.Add(so + ".wav");
+                }
+                Check(miss.Count == 0, "lieu « " + id + " » : décor, " + spec.objets.Length + " pièces et " + spec.calques.Length + " calques se chargent" + (miss.Count > 0 ? " (manquent : " + string.Join(", ", miss.Distinct()) + ")" : ""));
+            }
+            bool full = _c.fullGame;
+            Deck.Authority.ArcanaAuthority.GrandMapMode = true;
+            var seen = new HashSet<string>();       // « vote:peage », « info:La Cloche », « avis:Un ange majeur »
+            bool clicked = false, acked = false;
+            int lastNotice = -1;
+            for (int seed = 61; seed < 71 && seen.Count < 14; seed++)
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                lastNotice = -1;
+                for (int guard = 0; guard < 40 && !_c.Over; guard++)
+                {
+                    bool got = _c.AdvanceUntil(me, v => v.over || !v.hasFlow || v.flow.grid == null ? v.over
+                        : (v.flow.phase == PlacePh && votes.Contains(v.flow.grid.placeId) && !seen.Contains("vote:" + v.flow.grid.placeId))
+                        || (v.flow.phase == InfoPh && !v.flow.grid.acked && CombatScreen.MapScenes.ContainsKey(v.flow.grid.title) && !seen.Contains("info:" + v.flow.grid.title))
+                        || (v.flow.phase != InfoPh && v.flow.notice != null && v.flow.notice.id > lastNotice && CombatScreen.MapScenes.ContainsKey(v.flow.notice.title ?? "") && !seen.Contains("avis:" + v.flow.notice.title)), 6000);
+                    if (_c.Over) break;
+                    if (!got) continue;
+                    var vv = View(me);
+                    _c.SelectSeat(me);
+                    Settle(); yield return new WaitForSecondsRealtime(1.0f); Settle(); Screen.DebugCloseMemory();
+                    for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                    { float o0 = Time.realtimeSinceStartup; while (Screen.DebugOmenOpen && Time.realtimeSinceStartup - o0 < 5f) yield return null; }
+                    var g = vv.flow.grid;
+                    if (vv.flow.phase == PlacePh && votes.Contains(g.placeId) && !seen.Contains("vote:" + g.placeId))
+                    {
+                        seen.Add("vote:" + g.placeId);
+                        Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
+                        string id = "lieu_" + g.placeId;
+                        var spec = CombatScreen.SceneOf(id);
+                        Check(Screen.DebugMapSceneId == id && Screen.DebugSceneOn, "« " + g.title + " » : le vote se fait dans son lieu, plein écran (« " + Screen.DebugMapSceneId + " »)");
+                        var onScreen = spec == null ? new List<int>() : spec.objets.Select(o => o.option).Where(k => Screen.DebugTargetStage("event:" + k).x > 0f).ToList();
+                        Check(onScreen.Count == Screen.DebugGridOptions && onScreen.Count >= 2, "« " + g.title + " » : ses " + g.options.Count + " réponses sont des choses à cliquer (" + onScreen.Count + " à l'écran : " + string.Join(" · ", g.options) + ")");
+                        yield return Move(new Vector2(1400f, 1060f));
+                        yield return Shot("../scenes/unity_" + id + ".png");
+                        if (!clicked && onScreen.Count > 0 && g.votes.Count > me && g.votes[me] == -2)
+                        {
+                            clicked = true;
+                            int slot = onScreen[0];
+                            yield return Click(Screen.DebugTargetStage("event:" + slot));
+                            yield return new WaitForSecondsRealtime(0.6f);
+                            var g2 = View(me).flow.grid;
+                            Check(View(me).flow.phase != PlacePh || (g2.votes.Count > me && g2.votes[me] >= 0), "un clic sur une chose du lieu vote (mon vote : " + (g2.votes.Count > me ? g2.votes[me] : -9) + ")");
+                            if (View(me).flow.phase == PlacePh) { yield return Move(new Vector2(1400f, 1060f)); yield return Shot("../scenes/unity_" + id + "_choisi.png"); }
+                        }
+                        continue;
+                    }
+                    if (vv.flow.phase == InfoPh && CombatScreen.MapScenes.ContainsKey(g.title) && !seen.Contains("info:" + g.title))
+                    {
+                        seen.Add("info:" + g.title);
+                        Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
+                        string id = CombatScreen.MapScenes[g.title];
+                        Check(Screen.DebugMapSceneId == id, "« " + g.title + " » : le compte rendu se lit dans son lieu (« " + Screen.DebugMapSceneId + " »)");
+                        Vector2 ack = Screen.DebugTargetStage("grid:ack");
+                        Check(ack.x > 0f && ack.y > 0f, "« " + g.title + " » : CONTINUER est à l'écran (" + ack + ")");
+                        yield return Move(new Vector2(1400f, 1060f));
+                        yield return Shot("../scenes/unity_" + id + "_compte_rendu" + (id == "lieu_porte" && g.title != "La Porte" ? "_etage" : "") + ".png");
+                        Debug.Log("[CLIC] lot Y : « " + g.title + " » : " + string.Join(" / ", g.lines));
+                        if (!acked && ack.x > 0f)
+                        {
+                            acked = true;
+                            yield return Click(ack);
+                            yield return new WaitForSecondsRealtime(0.5f);
+                            Check(View(me).flow.phase != InfoPh || View(me).flow.grid.acked, "CONTINUER referme le compte rendu");
+                        }
+                        continue;
+                    }
+                    if (vv.flow.notice != null && CombatScreen.MapScenes.ContainsKey(vv.flow.notice.title ?? ""))
+                    {
+                        lastNotice = vv.flow.notice.id;
+                        string t = vv.flow.notice.title;
+                        if (seen.Contains("avis:" + t)) continue;
+                        yield return new WaitForSecondsRealtime(0.4f);
+                        // un avis déjà lu par l'écran (un compte rendu du même nom) ne revient pas : on ne compte que ceux qui s'ouvrent
+                        if (Screen.DebugNoticeSceneId == "") { Debug.Log("[CLIC] lot Y : avis « " + t + " » pas ouvert à l'écran (déjà lu)"); continue; }
+                        seen.Add("avis:" + t);
+                        Check(Screen.DebugNoticeSceneId == CombatScreen.MapScenes[t], "avis « " + t + " » : il se lit dans son lieu (« " + Screen.DebugNoticeSceneId + " »)");
+                        yield return Move(new Vector2(1400f, 1060f));
+                        yield return Shot("../scenes/unity_" + CombatScreen.MapScenes[t] + "_avis.png");
+                        Screen.DebugDismissNotice();
+                    }
+                }
+            }
+            Debug.Log("[CLIC] lot Y : lieux vus : " + string.Join(", ", seen.OrderBy(x => x)));
+            Check(seen.Any(x => x.StartsWith("vote:")), "lot Y : la partie croise au moins un vote de lieu");
+            Check(seen.Any(x => x.StartsWith("info:")), "lot Y : la partie croise au moins un compte rendu");
+            Check(clicked, "lot Y : un vrai clic dans un lieu");
+            Deck.Authority.ArcanaAuthority.GrandMapMode = false; _c.fullGame = full;
+        }
+
         private IEnumerator LotGrandeCarte(int me)
         {
             const int Elec = (int)Deck.Rules.Flow.FlowPhase.Election, Move = (int)Deck.Rules.Flow.FlowPhase.GrandMap, Lant = (int)Deck.Rules.Flow.FlowPhase.Lantern,
@@ -2339,6 +2457,7 @@ namespace Deck.UI
                     Settle(); yield return new WaitForSecondsRealtime(1.0f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                     SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                     Check(Screen.DebugGridOptions >= 3, "le Péage propose ses réponses (" + Screen.DebugGridOptions + " : " + string.Join(" · ", vv.flow.grid.options) + ")");
+                    Check(Screen.DebugMapSceneId == "lieu_peage", "le Péage se joue dans son lieu, plein écran (« " + Screen.DebugMapSceneId + " »)");
                 { float o0 = Time.realtimeSinceStartup; while (Screen.DebugOmenOpen && Time.realtimeSinceStartup - o0 < 5f) yield return null; }
                     yield return Shot("../coups/unity_peage.png");
                     _c.Authority.Submit(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.PlaceVote, 0, -1, -1)); // Combattre

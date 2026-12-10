@@ -144,7 +144,7 @@
     const api = {
       C, K, L, mk, box, text, wrap, glow, vignette, sky, shadow, enseigne, bande, ev,
       // les textes de la maquette, pour un lieu qui n'est pas un événement voté (le Christ cosmique) : à appeler en premier
-      textes: o => { ev = o; api.ev = o; },
+      textes: o => { if (o.more) o.options[o.more[0]] = o.more[1]; ev = o; api.ev = o; },
       // le support du texte, aussi haut qu'il le faut pour les textes de l'événement
       support: (x, r, kind, o) => support(x, r, kind, Object.assign({ y1: sheetBottom(ev) }, o || {})),
       layout: v => { spec.layout = v; },
@@ -235,6 +235,10 @@
         if (ev.rules) { const th = Math.min(150, wrap(mk(1, 1).getContext('2d'), ev.rules, 942, 0, 740, 18, 23, INK)); const h = 14 + 26 + 4 + th + 12, top = y + 14;
           x.fillStyle = INK; x.fillRect(920, top, 780, h); x.fillStyle = '#f1ead7'; x.fillRect(922, top + 2, 776, h - 4); x.fillStyle = RED; x.fillRect(922, top + 2, 6, h - 4);
           text(x, 'LA RÈGLE', 942, top + 28, 19, RED, { align: 'left', spacing: 4 }); wrap(x, ev.rules, 942, top + 48, 740, 18, 23, INK, { align: 'left' }); y = top + h; }
+        if (ev.mode === 'Info') {  // un compte rendu (écran MapInfo, avis) : rien à voter, seulement CONTINUER
+          const by = Math.min(y + 70, 760); box(x, r, 1170, by - 34, 1450, by + 34, INK, 3); text(x, 'CONTINUER', 1310, by + 9, 24, CREAM, { spacing: 4 });
+          return;
+        }
         const open = ev.mode === 'Public' || ev.mode === 'Designate';
         text(x, (open ? 'À PATTE LEVÉE' : 'VOTE SECRET') + '   ·   1 / 4', 1310, y + 40, 19, C.GREY, { spacing: 6 });
         for (let i = 0; i < 4; i++) box(x, r, 1226 + i * 44 - 22 + 22, y + 66, 1262 + i * 44 - 22 + 22, y + 94, i < 1 ? CREAM : null, 3);
