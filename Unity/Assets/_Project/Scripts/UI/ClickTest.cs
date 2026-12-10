@@ -1230,6 +1230,10 @@ namespace Deck.UI
                 Check(Screen.DebugChristMonkeys == 5, "cinq petits singes dansent autour du Christ (" + Screen.DebugChristMonkeys + ")");
                 yield return new WaitForSecondsRealtime(1.0f);
                 yield return Shot("../grande-carte/unity_christ_cosmique_b.png");
+                // la bulle d'un onglet d'étage, en bas de la grande carte : elle s'affiche au-dessus de la ligne du Lecteur
+                yield return Move(new Vector2(200f, 997f)); yield return new WaitForSecondsRealtime(0.8f);
+                yield return Shot("../grande-carte/unity_bulle_onglet_etage.png");
+                yield return Move(new Vector2(1500f, 600f)); yield return new WaitForSecondsRealtime(0.3f);
                 string said = string.Join(" / ", View(me).flow.notice.lines);
                 Check(said.Contains("regagne"), "le Christ soigne la table (« " + said + " »)");
                 Debug.Log("[CLIC] Christ : derniers mots « " + said + " » ; PV " + string.Join(", ", _c.Authority.Game.Run.Party.Select(p => p.Hp)));
@@ -1242,7 +1246,7 @@ namespace Deck.UI
                 {
                     _c.NewGame(seed);
                     foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
-                    evOk = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Event && v.flow.evt.stage == 0 && v.flow.evt.mode != 2 && v.flow.evt.mode != 5, 4000);
+                    evOk = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Event && v.flow.evt.stage == 0 && v.flow.evt.mode != 2 && v.flow.evt.mode != 5, 4000) && !View(me).flow.possessed;
                 }
                 if (evOk)
                 {
@@ -1254,10 +1258,41 @@ namespace Deck.UI
                     int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
                     _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.0f); foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Settle(); yield return new WaitForSecondsRealtime(0.5f);
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+                    Check(poss != me && View(poss).flow.possessed, "le livre vu du possédé (siège " + poss + ", moi " + me + ")");
                     yield return Shot("../grande-carte/unity_evenement_livre_possede.png");
                     _c.SelectSeat(me);
                 }
                 Check(evOk, "un événement ordinaire s'ouvre dans le livre (capture)");
+            }
+            // un événement où la table nomme l'un des siens (modes 2 et 5, page_vote) : vu d'un joueur ordinaire, puis du possédé
+            {
+                bool dOk = false;
+                for (int seed = 31; seed < 91 && !dOk; seed++)
+                {
+                    _c.NewGame(seed);
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                    dOk = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Event && v.flow.evt.stage == 0 && (v.flow.evt.mode == 2 || v.flow.evt.mode == 5), 4000) && !View(me).flow.possessed;
+                }
+                if (dOk)
+                {
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                    _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(1.0f);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                    for (float w = 0f; Screen.DebugAbductionOpen && w < 10f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                    yield return new WaitForSecondsRealtime(2.4f); // les cartes entrent en marchant
+                    yield return Shot("../grande-carte/unity_evenement_nommer.png");
+                    { int toys0 = Screen.DebugToyClicks; yield return Click(new Vector2(86f, 898f)); yield return new WaitForSecondsRealtime(0.5f);
+                      Check(Screen.DebugToyClicks > toys0, "page où l'on nomme : le sablier répond au clic (« " + Screen.DebugToyLast + " »)");
+                      yield return Shot("../grande-carte/unity_evenement_nommer_sablier.png"); yield return Move(new Vector2(1500f, 600f)); }
+                    int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
+                    _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.0f);
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Settle();
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(2.4f);
+                    Check(poss != me && View(poss).flow.possessed, "la page où l'on nomme, vue du possédé (siège " + poss + ", mode " + View(poss).flow.evt.mode + ")");
+                    yield return Shot("../grande-carte/unity_evenement_nommer_possede.png");
+                    _c.SelectSeat(me);
+                }
+                Check(dOk, "un événement où la table nomme l'un des siens (capture)");
             }
             // la Carte au trésor (règles du 9 décembre au soir) : une case marquée, vue de tous, puis le Trésor pris
             {
@@ -2565,6 +2600,7 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.5f);
                 Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return Move(new Vector2(960f, 330f)); yield return new WaitForSecondsRealtime(1.0f); // l'étape finit d'apparaître
                 yield return Shot("../conseil/unity_chef.png");
+                { int toys0 = Screen.DebugToyClicks; yield return Click(new Vector2(1800f, 232f)); yield return new WaitForSecondsRealtime(0.4f); Check(Screen.DebugToyClicks > toys0 && Screen.DebugToyLast == "bougie_conseil", "Conseil : un clic sur la bougie la souffle (« " + Screen.DebugToyLast + " »)"); yield return Shot("../conseil/unity_bougie_soufflee.png"); yield return Move(new Vector2(960f, 330f)); }
                 if (keys.Count > 0) { yield return Click(Screen.DebugVoteCards[keys[0]]); yield return new WaitForSecondsRealtime(0.5f); }
                 Check(!at(View(me), 1) && View(me).flow.chief >= 0, "mon vote posé : un Chef est élu");
 

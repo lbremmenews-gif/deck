@@ -37,7 +37,7 @@ namespace Deck.UI
         private Keyboard _kb;
         private readonly Dictionary<string, int> _clicked = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _robot = new Dictionary<string, int>();
-        private bool _combatShot, _tribunalShot, _pinned, _noted, _finalShot; private int _salemStep = -99;
+        private bool _combatShot, _tribunalShot, _pinned, _noted, _finalShot; private int _salemStep = -99; private readonly HashSet<int> _tribunalStages = new HashSet<int>();
         private bool _councilShot;
         public bool Done;
 
@@ -219,11 +219,12 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(3.5f);
                 yield return Shot("invite_combat.png");
             }
-            if (!_tribunalShot && f.phase == (int)F.FlowPhase.Tribunal)
+            if (f.phase == (int)F.FlowPhase.Tribunal && f.tribunal != null && !_tribunalStages.Contains(f.tribunal.stage))
             {
-                _tribunalShot = true;
+                _tribunalShot = true; _tribunalStages.Add(f.tribunal.stage);
                 yield return new WaitForSecondsRealtime(1.5f);
-                yield return Shot("invite_tribunal.png");
+                yield return new WaitForSecondsRealtime(1.0f); // les cartes entrent en marchant
+                yield return Shot(f.tribunal.stage == 0 ? "invite_depositions.png" : "invite_tribunal_" + f.tribunal.stage + ".png");
             }
             if (!_councilShot && f.phase == (int)F.FlowPhase.Council)
             {
