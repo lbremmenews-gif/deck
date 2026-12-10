@@ -1,0 +1,78 @@
+{
+ "id": "serrure",
+ "layout": "heros",
+ "decor": "scene_serrure",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_serrure_serrure",
+    "",
+    "scene_serrure_serrure",
+    "scene_serrure_oeil",
+    "scene_serrure_serrure"
+   ],
+   "durees": [
+    2.5,
+    0.4,
+    1.6,
+    0.8,
+    1.2
+   ],
+   "sons": [
+    "murmure",
+    "",
+    "",
+    "paupiere",
+    ""
+   ],
+   "volume": 0.25,
+   "x": 400,
+   "y": 670,
+   "w": 80,
+   "h": 100,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_serrure_dessous",
+    "scene_serrure_pieds_0",
+    "scene_serrure_pieds_1",
+    "scene_serrure_dessous"
+   ],
+   "durees": [
+    2.2,
+    0.5,
+    0.5,
+    2.4
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 260,
+   "y": 985,
+   "w": 340,
+   "h": 20,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

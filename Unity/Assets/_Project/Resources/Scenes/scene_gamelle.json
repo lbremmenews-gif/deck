@@ -1,0 +1,88 @@
+{
+ "id": "gamelle",
+ "layout": "heros",
+ "decor": "scene_gamelle",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_gamelle_fumee_0",
+    "scene_gamelle_fumee_1"
+   ],
+   "durees": [
+    0.6,
+    0.6
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 260,
+   "y": 680,
+   "w": 240,
+   "h": 240,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -6,
+   "bobT": 2.4,
+   "bx": 0,
+   "alphaMin": 0.35,
+   "alphaT": 2.6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_gamelle_cuillere"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 390,
+   "y": 755,
+   "w": 120,
+   "h": 110,
+   "px": 0.2,
+   "py": 0.85,
+   "rot": 3,
+   "rotT": 7,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    7.8
+   ],
+   "sons": [
+    "tasse",
+    ""
+   ],
+   "volume": 0.15,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 3,
+   "devant": false
+  }
+ ]
+}

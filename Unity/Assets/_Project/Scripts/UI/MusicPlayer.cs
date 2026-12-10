@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Deck.UI
@@ -20,6 +21,10 @@ namespace Deck.UI
 
         public static string CurrentKey => _instance != null ? _instance._key : "";
         public static string LastJingle { get; private set; } = "";
+        /// <summary>Pour les tests : toutes les musiques demandées depuis le lancement, et celles sans fichier dans Resources/Audio/Musique (doit rester vide).</summary>
+        public static readonly HashSet<string> Asked = new HashSet<string>(), Missing = new HashSet<string>();
+        /// <summary>Pour les tests : vrai si une musique joue en ce moment avec un volume réglé au-dessus de zéro.</summary>
+        public static bool Audible => _instance != null && _instance._a.isPlaying && _instance._a.clip != null && Volume > 0f;
 
         private static MusicPlayer Instance
         {
@@ -50,6 +55,7 @@ namespace Deck.UI
             m._fadeTime = key == "final_2" ? 2f : FadeTime;
             m._key = key;
             AudioClip clip = key.Length > 0 ? Resources.Load<AudioClip>("Audio/Musique/" + key) : null;
+            if (key.Length > 0) { Asked.Add(key); if (clip == null) Missing.Add(key); }
             // L'ancienne passe sur la source B et s'éteint ; la nouvelle monte sur A.
             (m._a, m._b) = (m._b, m._a);
             m._a.Stop();
@@ -74,7 +80,7 @@ namespace Deck.UI
         public static bool Jingle(string key)
         {
             LastJingle = key ?? "";
-            if (!Application.isPlaying || string.IsNullOrEmpty(key)) return false;
+            if (!Application.isPlaying || string.IsNullOrEmpty(key) || FilmPlayer.Hushing) return false;
             AudioClip clip = Resources.Load<AudioClip>("Audio/Musique/" + key);
             if (clip == null) return false;
             MusicPlayer m = Instance;
@@ -86,8 +92,30 @@ namespace Deck.UI
             return true;
         }
 
+        /// <summary>Un film plein écran commence (FilmPlayer) : le jingle en cours s'arrête.</summary>
+        public static void StopJingle()
+        {
+            if (_instance != null && _instance._jingle != null) _instance._jingle.Stop();
+        }
+
+        private bool _filmPause;
+
         private void Update()
         {
+            // Pendant un film plein écran, la musique est en pause et reprend où elle était ensuite
+            // (une musique lancée pendant le film attend aussi la fin du film).
+            bool film = FilmPlayer.Hushing;
+            if (film != _filmPause)
+            {
+                _filmPause = film;
+                foreach (AudioSource s in new[] { _a, _b }) { if (film) s.Pause(); else s.UnPause(); }
+            }
+            if (film)
+            {
+                if (_a.isPlaying) _a.Pause();
+                if (_b.isPlaying) _b.Pause();
+                return;
+            }
             float dt = Time.unscaledDeltaTime;
             if (_fade < 1f) _fade = Mathf.Min(1f, _fade + dt / _fadeTime);
             float target = Time.realtimeSinceStartup < _duckUntil ? _duckTarget : 1f;

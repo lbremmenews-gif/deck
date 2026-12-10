@@ -1,0 +1,150 @@
+{
+ "id": "casiers",
+ "layout": "objets",
+ "decor": "scene_casiers",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_casiers_casier_enveloppe",
+   "x": 210,
+   "y": 705,
+   "w": 160,
+   "h": 190,
+   "tagX": 190,
+   "tagY": 880,
+   "tagW": 320,
+   "tagH": 118,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "cles"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_casiers_casier_malle",
+   "x": 730,
+   "y": 705,
+   "w": 160,
+   "h": 190,
+   "tagX": 710,
+   "tagY": 880,
+   "tagW": 320,
+   "tagH": 118,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "cles"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_casiers_taupe_0",
+    "scene_casiers_taupe_1",
+    "scene_casiers_taupe_0"
+   ],
+   "durees": [
+    4.2,
+    0.9,
+    0.2
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 445,
+   "y": 725,
+   "w": 170,
+   "h": 330,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_casiers_notes",
+    ""
+   ],
+   "durees": [
+    4.2,
+    1.1
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 525,
+   "y": 625,
+   "w": 110,
+   "h": 130,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 6,
+   "bobT": 1.6,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_casiers_cle"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 430,
+   "y": 385,
+   "w": 40,
+   "h": 90,
+   "px": 0.5,
+   "py": 0.05,
+   "rot": 10,
+   "rotT": 2.4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": true
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    7.8
+   ],
+   "sons": [
+    "cles",
+    ""
+   ],
+   "volume": 0.18,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 2,
+   "devant": false
+  }
+ ]
+}

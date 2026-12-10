@@ -54,7 +54,7 @@ namespace Deck.UI
         {
             if (string.IsNullOrEmpty(key)) return false;
             LastKey = key; LastSubtitle = subtitle ?? "";
-            if (!Application.isPlaying) return false;
+            if (!Application.isPlaying || FilmPlayer.Hushing) return false; // un film plein écran joue : le Lecteur se tait
             AudioClip clip = Resources.Load<AudioClip>("Audio/VoixOff/" + key);
             float life = Mathf.Max(seconds, 2.5f);
             bool sound = false;
@@ -127,6 +127,13 @@ namespace Deck.UI
 
         /// <summary>Efface la phrase tout de suite (une autre réplique prend la place).</summary>
         public static void Hide() { _hideAt = Mathf.Min(_hideAt, Time.realtimeSinceStartup); }
+
+        /// <summary>Un film plein écran commence (FilmPlayer) : la réplique en cours s'arrête et son sous-titre s'efface.</summary>
+        public static void Silence()
+        {
+            if (_instance != null && _instance._source != null) _instance._source.Stop();
+            Hide();
+        }
 
         /// <summary>Quand la dernière phrase est apparue (temps réel).</summary>
         public static float ShownAt => _shownAt;
