@@ -34,7 +34,9 @@ namespace Deck.Sim
                 // EVEIL=1/2 : Run.Steps = pas × 1 / 2 (au lieu du réglage du jeu)
                 string eveil = Environment.GetEnvironmentVariable("EVEIL");
                 if (eveil != null && eveil.Contains('/')) { opt.Map.AwakeNum = int.Parse(eveil.Split('/')[0]); opt.Map.AwakeDen = int.Parse(eveil.Split('/')[1]); }
-                var g = new ArcanaGame(ArcanaContent.Build(), seed, opt);
+                ArcanaCatalog built = ArcanaContent.Build();
+                ArcanaSim.Env(built); // variables d'essai de « arcanes » (HP, DMG, TWEAK…)
+                var g = new ArcanaGame(built, seed, opt);
                 for (int i = 0; i < 4; i++) g.AddPlayer(Classes[i]);
                 g.Start(); g.AutoBags();
                 // BACKROOMS=1 : les Backrooms sont dus à chaque partie ; BACKROOMS=0 : jamais (pour mesurer ce qu'ils changent)

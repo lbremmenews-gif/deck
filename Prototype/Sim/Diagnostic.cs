@@ -143,6 +143,9 @@ namespace Deck.Sim
             {
                 ulong seed = (ulong)(5000 + n);
                 FlowOptions opt = FlowOptions.GrandMap();
+                // EVEIL=1/3 : Run.Steps = pas × 1 / 3 (comme dans « cartejeu »)
+                string eveil = Environment.GetEnvironmentVariable("EVEIL");
+                if (eveil != null && eveil.Contains('/')) { opt.Map.AwakeNum = int.Parse(eveil.Split('/')[0]); opt.Map.AwakeDen = int.Parse(eveil.Split('/')[1]); }
                 ArcanaCatalog built = ArcanaContent.Build();
                 ArcanaSim.Env(built); // mêmes variables d'essai que « arcanes » (HP, DMG, AWAKE, TWEAK…)
                 var g = new ArcanaGame(built, seed, opt);
