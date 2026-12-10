@@ -1,0 +1,139 @@
+{
+ "id": "offrande",
+ "layout": "objets",
+ "decor": "scene_offrande",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_offrande_tronc",
+   "x": 300,
+   "y": 660,
+   "w": 200,
+   "h": 200,
+   "tagX": 300,
+   "tagY": 930,
+   "tagW": 330,
+   "tagH": 118,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "or"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_offrande_manteau",
+   "x": 695,
+   "y": 650,
+   "w": 250,
+   "h": 380,
+   "tagX": 700,
+   "tagY": 920,
+   "tagW": 340,
+   "tagH": 122,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "feuilles"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "",
+    "scene_offrande_fente_1",
+    "scene_offrande_fente_2",
+    "scene_offrande_fente_1",
+    ""
+   ],
+   "durees": [
+    5.2,
+    0.12,
+    1.2,
+    0.12,
+    0.6
+   ],
+   "sons": [
+    "",
+    "paupiere",
+    "",
+    "",
+    ""
+   ],
+   "volume": 0.18,
+   "x": 300,
+   "y": 591,
+   "w": 80,
+   "h": 30,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": true
+  },
+  {
+   "frames": [
+    "scene_offrande_bougies_0",
+    "scene_offrande_bougies_1",
+    "scene_offrande_bougies_2"
+   ],
+   "durees": [
+    0.18,
+    0.22,
+    0.16
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 500,
+   "y": 805,
+   "w": 140,
+   "h": 130,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    8.8
+   ],
+   "sons": [
+    "or",
+    ""
+   ],
+   "volume": 0.12,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 3,
+   "devant": false
+  }
+ ]
+}

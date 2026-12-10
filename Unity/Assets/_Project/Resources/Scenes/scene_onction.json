@@ -1,0 +1,90 @@
+{
+ "id": "onction",
+ "layout": "heros",
+ "decor": "scene_onction",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_onction_halo"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 260,
+   "y": 660,
+   "w": 400,
+   "h": 360,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.3,
+   "alphaT": 3.4,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_onction_fiole"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 260,
+   "y": 660,
+   "w": 220,
+   "h": 200,
+   "px": 0.4,
+   "py": 0.8,
+   "rot": 1.2,
+   "rotT": 5,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_onction_goutte_0",
+    "scene_onction_goutte_1",
+    "scene_onction_goutte_2",
+    ""
+   ],
+   "durees": [
+    2.6,
+    0.25,
+    0.12,
+    2.4
+   ],
+   "sons": [
+    "",
+    "",
+    "goutte",
+    ""
+   ],
+   "volume": 0.35,
+   "x": 290,
+   "y": 725,
+   "w": 80,
+   "h": 70,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}
