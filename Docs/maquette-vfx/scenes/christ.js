@@ -13,6 +13,7 @@ window.SCENES.christ = S => {
     options: [{ label: "Recevoir l'imposition des mains", text: 'Tu regagnes 10 PV.' }, { label: 'Regarder par la lucarne', text: "Tu vois la vraie distance jusqu'à la Porte. Toi seul." }],
   });
   S.layout('objets');
+  S.sansFiche();                                          // sur la carte, pas de colonne des PV : le coin en haut à gauche reste au décor
   const CX = 560, CY = 600, KK = 2.6;                     // le lit et lui : dessinés en unités de la carte, posés ici en grand
   const FLESH = '#e8b89a', HAIR = '#c9ccd1', HAIR2 = '#aeb3ba', BED = '#c58f3e', ROBE = '#f7f2e6', PAN = '#d9a441';
   const MONK = '#8a5a36', MFACE = '#e8c9a0', WALL = '#1f2a55';

@@ -162,7 +162,8 @@ namespace Deck.UI
                 if (!extra && o == null) continue;
                 int idx = so.option;
                 bool mine = !extra && voted && e.myVote == idx;
-                bool can = !voted && (extra || o.allowed);
+                // dans un lieu à vote de la carte, on peut changer d'avis tant que tout le monde n'a pas voté (_sceneRevote)
+                bool can = (!voted || (_sceneRevote && !extra)) && (extra || o.allowed);
                 // la pièce dans un porteur fixe : le survol soulève le porteur, l'image bouge à son rythme dedans
                 RectTransform holder = UiKit.Rect("Réponse " + idx, _phase);
                 Place(holder, so.x, so.y, so.w, so.h);
@@ -232,7 +233,8 @@ namespace Deck.UI
                 if (can)
                 {
                     FK kind = _sceneClick;   // lu ici : le champ revient à VoteEvent une fois le lieu dessiné
-                    Action click = extra ? (Action)(() => PlayFlow(FK.ExtraBallot)) : () => PlayFlow(kind, idx);
+                    int send = _sceneSend != null && _sceneSend.TryGetValue(idx, out int real) ? real : idx;   // la case 9 du Bras droit = « Refuser »
+                    Action click = extra ? (Action)(() => PlayFlow(FK.ExtraBallot)) : () => PlayFlow(kind, send);
                     MakeClickable(im, click);
                     MakeClickable(tag, click);
                     HoverLift.Add(im, holder, new Vector2(0f, -8f));
@@ -254,6 +256,7 @@ namespace Deck.UI
             BallotCount(_phase, !open, e.votedCount, f.playerCount, y + 40f);
             string foot = voted ? "C'est noté. On attend les autres." : open ? "Clique ta réponse dans le lieu. Tout le monde verra ton choix." : "Clique ta réponse dans le lieu. Personne ne voit laquelle.";
             if (!voted && e.mode == 3) foot = "Clique ta réponse. Il faut que tout le monde soit d'accord.";
+            if (voted && _sceneRevote) foot = "C'est noté. Tu peux changer d'avis tant que tous n'ont pas voté.";
             TextMeshProUGUI ft = Txt(_phase, foot, 19, CountGrey, false);
             ft.fontStyle = FontStyles.Italic;
             Place(ft.rectTransform, 1310, Mathf.Min(y + 130f, 900f), 760, 30);

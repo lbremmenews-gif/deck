@@ -1,0 +1,71 @@
+{
+ "id": "lieu_repousse",
+ "layout": "objets",
+ "decor": "scene_lieu_repousse",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_lieu_repousse_vapeur_0",
+    "scene_lieu_repousse_vapeur_1"
+   ],
+   "durees": [
+    0.9,
+    0.9
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 660,
+   "w": 440,
+   "h": 240,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.25,
+   "alphaT": 3.2,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_repousse_goutte_0",
+    "scene_lieu_repousse_goutte_1",
+    "scene_lieu_repousse_goutte_2",
+    ""
+   ],
+   "durees": [
+    1.4,
+    0.2,
+    0.12,
+    1.6
+   ],
+   "sons": [
+    "",
+    "",
+    "goutte",
+    ""
+   ],
+   "volume": 0.3,
+   "x": 440,
+   "y": 745,
+   "w": 40,
+   "h": 90,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

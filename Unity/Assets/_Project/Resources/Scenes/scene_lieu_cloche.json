@@ -1,0 +1,61 @@
+{
+ "id": "lieu_cloche",
+ "layout": "objets",
+ "decor": "scene_lieu_cloche",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_lieu_cloche_cloche"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 480,
+   "w": 280,
+   "h": 360,
+   "px": 0.5,
+   "py": 0.04,
+   "rot": 12,
+   "rotT": 2.4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    2.1999999999999997
+   ],
+   "sons": [
+    "hotel_cloche",
+    ""
+   ],
+   "volume": 0.18,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

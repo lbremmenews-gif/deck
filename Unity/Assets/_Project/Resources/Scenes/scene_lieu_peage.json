@@ -1,0 +1,216 @@
+{
+ "id": "lieu_peage",
+ "layout": "objets",
+ "decor": "scene_lieu_peage",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_lieu_peage_epee",
+   "x": 750,
+   "y": 710,
+   "w": 120,
+   "h": 300,
+   "tagX": 740,
+   "tagY": 760,
+   "tagW": 270,
+   "tagH": 104,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "coup_1"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_lieu_peage_tronc",
+   "x": 170,
+   "y": 720,
+   "w": 220,
+   "h": 320,
+   "tagX": 190,
+   "tagY": 760,
+   "tagW": 280,
+   "tagH": 104,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "or"
+  },
+  {
+   "option": 2,
+   "sprite": "scene_lieu_peage_sac_0",
+   "x": 130,
+   "y": 850,
+   "w": 140,
+   "h": 120,
+   "tagX": 130,
+   "tagY": 952,
+   "tagW": 180,
+   "tagH": 70,
+   "bob": -2,
+   "bobT": 3.4,
+   "phase": 0,
+   "son": "chaine"
+  },
+  {
+   "option": 3,
+   "sprite": "scene_lieu_peage_sac_1",
+   "x": 330,
+   "y": 850,
+   "w": 140,
+   "h": 120,
+   "tagX": 330,
+   "tagY": 952,
+   "tagW": 180,
+   "tagH": 70,
+   "bob": 2,
+   "bobT": 3.4,
+   "phase": 0.7,
+   "son": "chaine"
+  },
+  {
+   "option": 4,
+   "sprite": "scene_lieu_peage_sac_2",
+   "x": 530,
+   "y": 850,
+   "w": 140,
+   "h": 120,
+   "tagX": 530,
+   "tagY": 952,
+   "tagW": 180,
+   "tagH": 70,
+   "bob": -2,
+   "bobT": 3.4,
+   "phase": 1.4,
+   "son": "chaine"
+  },
+  {
+   "option": 5,
+   "sprite": "scene_lieu_peage_sac_3",
+   "x": 730,
+   "y": 850,
+   "w": 140,
+   "h": 120,
+   "tagX": 730,
+   "tagY": 952,
+   "tagW": 180,
+   "tagH": 70,
+   "bob": 2,
+   "bobT": 3.4,
+   "phase": 2.0999999999999996,
+   "son": "chaine"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "",
+    "scene_lieu_peage_paupieres_0"
+   ],
+   "durees": [
+    2.6,
+    0.16
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 470,
+   "y": 300,
+   "w": 680,
+   "h": 160,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    "scene_lieu_peage_paupieres_1"
+   ],
+   "durees": [
+    3.5,
+    0.16
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 470,
+   "y": 300,
+   "w": 680,
+   "h": 160,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1.3,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    "scene_lieu_peage_paupieres_2"
+   ],
+   "durees": [
+    4.4,
+    0.16
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 470,
+   "y": 300,
+   "w": 680,
+   "h": 160,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 2.6,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    7.3
+   ],
+   "sons": [
+    "ange_elan",
+    ""
+   ],
+   "volume": 0.12,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 2,
+   "devant": false
+  }
+ ]
+}
