@@ -30,10 +30,13 @@ namespace Deck.UI
         public int DebugGridMotifs;
         public string DebugGridPhase = "", DebugGridTitle = "";
 
-        private const float GridX0 = 56f, GridY0 = 176f, GridCell = 88f; // 88 : la légende des régions tient au-dessus de la ligne du lecteur
+        // Le plateau de l'intro (10 déc.) : une feuille crème de 14 px de marge autour des cases (x 66 à 836, y 198 à 968), les empreintes des pas
+        // au-dessus d'elle (y 168 à 196), les étages dessous (y 982 à 1016).
+        private const float GridX0 = 80f, GridY0 = 212f, GridCell = 88f;
         private const float GridRx = 950f, GridRw = 930f;
         /// <summary>Le côté du plateau à l'écran : la carte fait 5, 7 ou 9 cases de côté selon l'étage, les cases grandissent pour le remplir.</summary>
-        private const float GridSide = 792f;
+        private const float GridSide = 742f;
+        public const float DebugGridSide = GridSide;
         private float _gridCellNow = GridCell;
         /// <summary>Pour le test : le côté d'une case du plateau de l'écran de la carte, en ce moment.</summary>
         public float DebugGridCell => _gridCellNow;
@@ -188,6 +191,16 @@ namespace Deck.UI
         /// <summary>Un cadre de couleur autour d'une case (quatre traits).</summary>
         private void GridFrame(Transform top, float s, Color col, float px)
         {
+            // le cadre de l'intro : un seul trait aux coins ronds, tracé à la main (Resources/Ui/case_cadre, blanc, teinté ici)
+            Sprite hand = _art != null ? _art.Ui("case_cadre") : null;
+            if (hand != null)
+            {
+                Image f = Img(top, "case_cadre", "Cadre");
+                f.color = col; f.raycastTarget = false;
+                float side = (s - px) * 128f / 112f;
+                Local(f.rectTransform, 0, 0, side, side);
+                return;
+            }
             Image a = GridBox(top, col, "Cadre haut"); Local(a.rectTransform, 0, -s * 0.5f + px * 0.5f, s, px);
             Image b = GridBox(top, col, "Cadre bas"); Local(b.rectTransform, 0, s * 0.5f - px * 0.5f, s, px);
             Image c = GridBox(top, col, "Cadre gauche"); Local(c.rectTransform, -s * 0.5f + px * 0.5f, 0, px, s);
@@ -259,7 +272,10 @@ namespace Deck.UI
             PaperBack(_phase);
             // La table (9 déc., identité des écrans hors combat) : la carte et la feuille du Chef sont deux feuilles posées sur une table sombre.
             // Sans l'image (Resources/Decors/table_carte), le papier nu reste.
-            bool table = SceneBack(_phase, "table_carte");
+            // Le livre (10 déc., demande de Loïc : « que la map de l'intro soit la même dans le jeu ») : la double page de l'intro, le plateau
+            // sur la page de gauche, ce qu'il faut faire sur la page de droite. Sans l'image (Resources/Decors/livre_carte), la table reste.
+            bool book = SceneBack(_phase, "livre_carte");
+            bool table = !book && SceneBack(_phase, "table_carte");
             // La Nuit : quand elle est tombée, tout le papier s'assombrit ; les trois derniers pas avant elle, le compte passe au rouge.
             int nightLeft = (DebugGridNightAt >= 0 ? DebugGridNightAt : g.night) - g.steps;
             bool nightOn = nightLeft <= 0;
@@ -307,9 +323,10 @@ namespace Deck.UI
                 ? "Plus la table marche, plus les anges sont forts. Au pas " + g.night + " de l'étage, la Nuit tombe : celui qui garde la Porte vient à vous, et il a eu le temps de se préparer. Au dernier étage, c'est Melchisédech."
                 : "Plus la table marche, plus les anges sont forts. Au pas " + g.night + ", la Nuit tombe : Melchisédech vient à vous, et il a eu le temps de se préparer.");
             GridBoard(_phase, v, f, GridX0, GridY0, cell, phase == F.FlowPhase.GrandMap);
-            if (floors) GridFloors(_phase, g, GridX0, GridY0 + GridSide + 12f, GridSide);
-            else GridLegend(_phase, GridX0, GridY0 + GridSide + 24f, GridSide);
-            FeltPen(_phase, f, 900f, GridY0 + 44f);
+            GridPips(_phase, GridX0 + GridSide + 14f, GridY0 - 30f, DebugGridNightAt >= 0 ? DebugGridNightAt : g.night, g.steps, nightOn);
+            if (floors) GridFloors(_phase, g, GridX0, GridY0 + GridSide + 28f, GridSide);
+            else GridLegend(_phase, GridX0, GridY0 + GridSide + 38f, GridSide);
+            FeltPen(_phase, f, 896f, GridY0 + 44f);
 
             // À droite : ce qu'il faut faire maintenant.
             string title, sub;
@@ -989,7 +1006,12 @@ namespace Deck.UI
             F.GridV g = f.grid;
             int me = v.playerId;
             int n = Mathf.Max(1, g.n);
-            float s = cell - 6f;
+            // Le plateau de l'intro (Resources/Ui : plateau_feuille, case_tuile, pion_epingle ; Docs/maquette-vfx/livrekit.js) : une feuille crème
+            // cernée d'encre, des cases aux coins ronds, sombres face cachée et crème une fois découvertes, l'épingle rouge là où est la table.
+            // Sans ces images, l'ancien plateau à cases carrées reste.
+            Sprite tile = _art != null ? _art.Ui("case_tuile") : null;
+            bool intro = tile != null;
+            float s = intro ? Mathf.Round(cell * 0.9f) : cell - 6f;
             // la carte fait 5, 7 ou 9 cases de côté : étiquettes, pastilles et flèches grandissent avec la case (dessinées pour une case de 88)
             float k = Mathf.Clamp(cell / 88f, 0.9f, 1.8f), kk = Mathf.Min(k, 1.5f);
             _feltN = n;
@@ -998,8 +1020,16 @@ namespace Deck.UI
             string motif = g.floors > 1 && g.theme >= 1 && g.theme <= 6 ? "motif_etage_" + g.theme : null;
             List<F.GridAnnounceV> lit = g.announces.Where(a => !a.old && _gridChecked.Contains(GridAnnKey(a))).ToList();
             int myDir = vote && me >= 0 && me < g.votes.Count ? g.votes[me] : -2;
-            Image sheet = GridBox(parent, GridDark, "Plateau");
-            PlaceTL(sheet.rectTransform, x0 - 6f, y0 - 6f, n * cell + 12f, n * cell + 12f);
+            Sprite sheetArt = intro && _art != null ? _art.Ui("plateau_feuille") : null;
+            Image sheet = GridBox(parent, sheetArt != null ? Color.white : GridDark, "Plateau");
+            if (sheetArt != null)
+            {
+                // l'image fait 800 de côté pour une feuille de 770 posée en (6, 6) ; la feuille dépasse les cases de 14
+                sheet.sprite = sheetArt;
+                float q = (n * cell + 28f) / 770f;
+                PlaceTL(sheet.rectTransform, x0 - 14f - 6f * q, y0 - 14f - 6f * q, 800f * q, 800f * q);
+            }
+            else PlaceTL(sheet.rectTransform, x0 - 6f, y0 - 6f, n * cell + 12f, n * cell + 12f);
 
             // 1. le fond de chaque case
             var backs = new Dictionary<int, Image>();
@@ -1009,6 +1039,7 @@ namespace Deck.UI
                 Color region = UiKit.Hex(GridRegionHex[Mathf.Clamp(c.region, 0, 6)]);
                 // face cachée pour la table (le possédé, lui, voit quand même ce qu'il y a dessous : c.kind != 0 et c.seen faux)
                 Image bg = GridBox(parent, c.kind == 0 || !c.seen ? Color.Lerp(GridBack, region, 0.4f) : c.done ? GridDonePaper : GridSeenPaper, "Case " + c.x + "," + c.y);
+                if (intro) bg.sprite = tile;
                 Place(bg.rectTransform, cx, cy, s, s);
                 backs[c.x + c.y * n] = bg;
                 DebugGridCases++;
@@ -1044,24 +1075,33 @@ namespace Deck.UI
                     bool secret = !c.seen; // la table ne la voit pas : seul le possédé (toute la carte) ou le Chef (les quatre voisines) la voit
                     if (!secret)
                     {
+                        // (coins ronds : le trait de région s'arrête avant eux et remonte au-dessus du cerne)
                         Image strip = GridBox(top, region, "Région");
-                        Local(strip.rectTransform, 0f, s * 0.5f - 4f * k, s, 8f * k);
+                        if (intro) Local(strip.rectTransform, 0f, s * 0.5f - 4f * k - 5f, s * 0.74f, 6f * k);
+                        else Local(strip.rectTransform, 0f, s * 0.5f - 4f * k, s, 8f * k);
                     }
                     Image ic = Img(top, GridKindPicto(c.kind), "Picto");
-                    Local(ic.rectTransform, 0f, -9f * k, s * 0.5f, s * 0.5f);
-                    if (ic.sprite == null) ic.enabled = false;
+                    Local(ic.rectTransform, 0f, (intro ? -12f : -9f) * k, s * 0.5f, s * 0.5f);
+                    if (ic.sprite == null || (intro && here)) ic.enabled = false; // là où est la table, l'épingle prend la place du dessin
                     else if (c.done) ic.color = new Color(1f, 1f, 1f, 0.45f);
                     else if (secret) ic.color = new Color(1f, 1f, 1f, 0.8f);
                     if (c.rigged) DebugGridRigged++;
                     TextMeshProUGUI lab = Txt(top, c.rigged ? "FAUSSÉE" : GridKindShort(c.kind), 12, c.trap || c.rigged || door ? (secret ? UiKit.Hex(0xff9a80) : UiKit.Red) : secret ? UiKit.Cream : c.done ? CountGrey : UiKit.Ink, true);
                     lab.enableAutoSizing = true; lab.fontSizeMin = 8; lab.fontSizeMax = Mathf.Min(12f * k, 17f); // sur la carte de 5, les mots restent sobres et ne touchent pas les bords
-                    Local(lab.rectTransform, 0f, s * 0.5f - 19f * k, s - 12f * k, 16f * k);
+                    Local(lab.rectTransform, 0f, s * 0.5f - 19f * k - (intro ? 5f : 0f), s - 12f * k, 16f * k);
                 }
                 else if (motif != null)
                 {
                     Image wm = Img(top, motif, "Motif de l'étage");
                     if (wm.sprite == null) wm.enabled = false;
                     else { wm.color = new Color(1f, 1f, 1f, 0.16f); Local(wm.rectTransform, 0f, 0f, s * 0.5f, s * 0.5f); DebugGridMotifs++; }
+                }
+                else if (intro)
+                {
+                    // sans motif d'étage : le losange du dos des cases de l'intro
+                    Image dm = Img(top, "case_losange", "Losange");
+                    if (dm.sprite == null) dm.enabled = false;
+                    else { dm.color = new Color(1f, 1f, 1f, 0.7f); dm.raycastTarget = false; Local(dm.rectTransform, 0f, 0f, s * 0.44f, s * 0.44f); }
                 }
                 string tipTitle = GridKindName(c.kind) + (c.done ? " (traversée)" : "");
                 string tipText = GridKindText(c.kind, g);
@@ -1077,6 +1117,7 @@ namespace Deck.UI
                 if (isLit)
                 {
                     Image glow = GridBox(top, new Color(0.95f, 0.75f, 0.2f, c.kind == 0 ? 0.55f : 0.3f), "Compatible");
+                    if (intro) glow.sprite = tile;
                     Local(glow.rectTransform, 0f, 0f, s, s);
                     glow.transform.SetAsFirstSibling();
                     GridFrame(top, s, UiKit.Ochre, 5f);
@@ -1086,6 +1127,7 @@ namespace Deck.UI
                 if (here && !noHere)   // noHere : la scène du pas dessine elle-même ce cadre, qui glisse d'une case à l'autre
                 {
                     GridFrame(top, s + 6f, UiKit.Red, 6f);
+                    GridPin(top, s);
                     Image tag = GridBox(top, UiKit.Red, "Ici");
                     Local(tag.rectTransform, -s * 0.5f + 19f * kk, -s * 0.5f + 12f * kk, 32f * kk, 17f * kk);
                     TextMeshProUGUI it = Txt(tag.transform, "ICI", 11f * kk, UiKit.Cream, true);
@@ -1143,6 +1185,41 @@ namespace Deck.UI
                 }
             }
         }
+
+        /// <summary>L'épingle rouge de l'intro, plantée dans la case où est la table (rien sans l'image Resources/Ui/pion_epingle).</summary>
+        private void GridPin(Transform top, float s)
+        {
+            Image pin = Img(top, "pion_epingle", "Épingle");
+            if (pin.sprite == null) { pin.enabled = false; return; }
+            pin.raycastTarget = false;
+            Local(pin.rectTransform, 0f, -s * 0.09f, s * 0.42f, s * 0.42f * 112f / 72f);
+        }
+
+        /// <summary>
+        /// Les pas avant la Nuit, comme dans l'intro : une empreinte par pas (pleine une fois fait), et au bout le soleil, qui devient l'éclipse
+        /// quand la Nuit est tombée. right : le bord droit de la rangée. Rien sans les images (Resources/Ui/pas_vide, pas_fait).
+        /// </summary>
+        private void GridPips(Transform parent, float right, float y, int night, int steps, bool nightOn)
+        {
+            DebugGridPips = 0;
+            if (_art == null || _art.Ui("pas_vide") == null || _art.Ui("pas_fait") == null || night <= 0) return;
+            int n = Mathf.Min(night, 16);
+            float gap = Mathf.Min(34f, 420f / n), x = right - 52f - (n - 1) * gap;
+            for (int i = 0; i < n; i++)
+            {
+                Image p = Img(parent, i < steps ? "pas_fait" : "pas_vide", "Pas " + (i + 1));
+                p.raycastTarget = false;
+                Place(p.rectTransform, x + i * gap, y + (i % 2 == 0 ? -4f : 4f), 30f, 21f);
+                p.rectTransform.localEulerAngles = new Vector3(0f, 0f, i % 2 == 0 ? 14f : -14f);
+                DebugGridPips++;
+            }
+            Image sun = Img(parent, nightOn ? "etat_ombre" : "orbe_energie", nightOn ? "Éclipse" : "Soleil");
+            if (sun.sprite == null) { sun.enabled = false; return; }
+            sun.raycastTarget = false;
+            Place(sun.rectTransform, right - 18f, y, 36f, 36f);
+        }
+        /// <summary>Pour le test : combien d'empreintes de pas sont dessinées au-dessus du plateau.</summary>
+        public int DebugGridPips;
 
         /// <summary>Ce que la table voit de loin, d'après le réglage des règles (GrandMapRules.SeeGardiens, SeeHotels, SeeChrist).</summary>
         private static string GridFarSight()
@@ -1245,12 +1322,12 @@ namespace Deck.UI
             var vb = veil.gameObject.AddComponent<Button>();
             vb.transition = Selectable.Transition.None;
             vb.onClick.AddListener(ClosePopup);
-            const float side = 774f, y0 = 150f; // 774 : légende et feuille finissent au-dessus de la ligne du lecteur
+            const float side = 750f, y0 = 150f; // 750 : la feuille crème du plateau (14 de marge), puis les étages, finissent au-dessus de la ligne du lecteur
             F.GridV g = f.grid;
             bool floors = g.floors > 1;
             float cell = side / Mathf.Max(1, g.n), x0 = (StageW - side) * 0.5f;
             Image paper = GridBox(root, UiKit.Hex(0xe6dfcc), "Feuille");
-            PlaceTL(paper.rectTransform, x0 - 30f, 84f, side + 60f, 66f + side + 50f);
+            PlaceTL(paper.rectTransform, x0 - 30f, 84f, side + 60f, 66f + side + 64f);
             UiKit.InkOutline(paper.gameObject, 4f);
             string head = floors ? Caps(g.floorName) + "  ·  ÉTAGE " + (g.floor + 1) + " SUR " + g.floors : "LE PARADIS  ·  PAS " + g.steps;
             TextMeshProUGUI title = Txt(root, head, 26, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
@@ -1258,8 +1335,8 @@ namespace Deck.UI
             title.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(title.rectTransform, x0, 94f, side - 236f, 40f); // s'arrête avant « C ou Échap pour refermer »
             GridBoard(root, _v, f, x0, y0, cell, false);
-            if (floors) GridFloors(root, g, x0, y0 + side + 10f, side);
-            else GridLegend(root, x0, y0 + side + 22f, side);
+            if (floors) GridFloors(root, g, x0, y0 + side + 26f, side);
+            else GridLegend(root, x0, y0 + side + 38f, side);
             TextMeshProUGUI hint = Txt(root, "C ou Échap pour refermer", 15, CountGrey, false, TextAlignmentOptions.MidlineRight);
             Place(hint.rectTransform, x0 + side - 110f, 114f, 220f, 26f); // dans la feuille, en haut à droite : ni sur le plateau de gauche ni sur sa légende
         }

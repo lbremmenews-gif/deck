@@ -180,8 +180,9 @@ namespace Deck.UI
             if (_stepLayer != null) Destroy(_stepLayer.gameObject);
             F.GridV g = f.grid;
             int n = Mathf.Max(1, g.n);
-            const float side = 774f, y0 = 150f;
-            float cell = side / n, x0 = (StageW - side) * 0.5f, s = cell - 6f;
+            const float side = 750f, y0 = 150f; // la feuille crème du plateau dépasse les cases de 14, la ligne du pas s'écrit dessous
+            float cell = side / n, x0 = (StageW - side) * 0.5f;
+            float s = _art != null && _art.Ui("case_tuile") != null ? Mathf.Round(cell * 0.9f) : cell - 6f; // la taille des cases de GridBoard
             float kk = Mathf.Clamp(cell / 88f, 0.9f, 1.5f);
 
             RectTransform layer = UiKit.Rect("Le pas", _topStage);
@@ -196,7 +197,7 @@ namespace Deck.UI
             Image veil = GridBox(layer, new Color(0.114f, 0.102f, 0.137f, 0.62f), "Voile");
             PlaceTL(veil.rectTransform, -400f, 66f, StageW + 800f, StageH + 400f);   // sous la barre du haut, comme la carte ouverte avec C
             Image paper = GridBox(layer, UiKit.Hex(0xe6dfcc), "Feuille");
-            PlaceTL(paper.rectTransform, x0 - 30f, 84f, side + 60f, 66f + side + 50f);
+            PlaceTL(paper.rectTransform, x0 - 30f, 84f, side + 60f, 66f + side + 62f);
             UiKit.InkOutline(paper.gameObject, 4f);
             string place = g.floors > 1 && !string.IsNullOrEmpty(g.floorName) ? Caps(g.floorName) : "LE PARADIS";
             TextMeshProUGUI title = Txt(layer, place + "  ·  PAS " + g.steps, 26, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
@@ -217,6 +218,7 @@ namespace Deck.UI
                 if (c == null) continue;
                 Color region = UiKit.Hex(GridRegionHex[Mathf.Clamp(c.region, 0, 6)]);
                 Image cov = GridBox(layer, Color.Lerp(GridBack, region, 0.4f), "Dos de la case");
+                if (_art != null && _art.Ui("case_tuile") != null) cov.sprite = _art.Ui("case_tuile");
                 Place(cov.rectTransform, x0 + (c.x + 0.5f) * cell, y0 + (c.y + 0.5f) * cell, s, s);
                 covers.Add(cov.rectTransform);
             }
@@ -227,6 +229,7 @@ namespace Deck.UI
             RectTransform pawn = UiKit.Rect("Pion", layer);
             Place(pawn, ax, ay, s, s);
             GridFrame(pawn, s + 6f, UiKit.Red, 6f);
+            GridPin(pawn, s);
             Image tag = GridBox(pawn, UiKit.Red, "Ici");
             Local(tag.rectTransform, -s * 0.5f + 19f * kk, -s * 0.5f + 12f * kk, 32f * kk, 17f * kk);
             TextMeshProUGUI it = Txt(tag.transform, "ICI", 11f * kk, UiKit.Cream, true);
@@ -240,7 +243,7 @@ namespace Deck.UI
             string line = dir.Length > 0 && what.Length > 0 ? dir + "  ·  " + what : dir + what;
             DebugGridSteps++; DebugGridStepLine = line; DebugGridStepFlips = covers.Count;
             TextMeshProUGUI cap = Txt(layer, line, 24, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
-            Place(cap.rectTransform, StageW * 0.5f, y0 + side + 24f, side, 34f);
+            Place(cap.rectTransform, StageW * 0.5f, y0 + side + 40f, side, 34f);
 
             float start = Now;
             bool landed = false;

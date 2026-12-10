@@ -1350,7 +1350,7 @@ namespace Deck.UI
             Check(floorsN == 3 && Screen.DebugGridFloorScenes >= 1 && Screen.DebugGridFloorLine.Length > 0, "la pancarte du premier étage s'est montrée (« " + Screen.DebugGridFloorLine + " », " + floorsN + " étages)");
             if (Screen.DebugGridStepOpen) yield return Shot("../grande-carte/unity_etage_pancarte.png", false);
             Check(Screen.DebugGridFloorBoxes == floorsN && Screen.DebugGridFloorNow == 1, "l'échelle des étages est sous le plateau (" + Screen.DebugGridFloorBoxes + " cases, étage cerclé : " + Screen.DebugGridFloorNow + ")");
-            Check(Mathf.Abs(Screen.DebugGridCell * gn - 792f) < 1f, "les cases grandissent pour remplir le plateau (case de " + Screen.DebugGridCell.ToString("0") + " px pour une carte de " + gn + ")");
+            Check(Mathf.Abs(Screen.DebugGridCell * gn - CombatScreen.DebugGridSide) < 1f, "les cases grandissent pour remplir le plateau (case de " + Screen.DebugGridCell.ToString("0") + " px pour une carte de " + gn + ")");
             {
                 // la table ne voit que les cases traversées et les Carole Hotels ; seul le Chef voit les cases autour (décision de Loïc du 9 décembre)
                 var far = new Deck.Rules.Flow.GrandMapRules();
