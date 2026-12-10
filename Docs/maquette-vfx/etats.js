@@ -150,21 +150,25 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       // lui, debout au milieu du lit. D'abord les deux pieds nus qui s'enfoncent dans l'édredon
       [-1, 1].forEach(m => K.blob(c, r, m * 10, 50, 8, 4.5, FLESH, 3));
       K.line(c, r, [[-24, 53], [-12, 56], [0, 54], [12, 56], [24, 53]], 2, INK, 0.5);
-      // les deux bras levés en V, dans de larges manches blanches (deux bras, pas un de plus) ; les mains ouvertes au bout
-      [-1, 1].forEach(m => {
-        K.shape(c, r, [[m * 12, -58], [m * 26, -60], [m * 46, -88], [m * 58, -108], [m * 48, -114], [m * 34, -98], [m * 14, -74]], ROBE, 4.5);
-        K.blob(c, r, m * 55, -116, 6.5, 8, FLESH, 3.5);
-        K.line(c, r, [[m * 51, -122], [m * 50, -129]], 2.4, INK, 1); K.line(c, r, [[m * 56, -124], [m * 57, -131]], 2.4, INK, 1); K.line(c, r, [[m * 61, -121], [m * 64, -127]], 2.4, INK, 1);
-      });
       // la robe blanche, longue, qui s'évase jusqu'aux pieds
       K.shape(c, r, [[-16, -62], [16, -62], [22, -40], [28, 10], [32, 46], [18, 49], [0, 46], [-18, 49], [-32, 46], [-28, 10], [-22, -40]], ROBE, 5);
       K.line(c, r, [[-6, -20], [-10, 40]], 2, INK, 0.35); K.line(c, r, [[8, -10], [12, 40]], 2, INK, 0.35);
       // une ceinture de corde
       K.line(c, r, [[-24, -18], [0, -14], [24, -18]], 3, YELLOW, 1); K.line(c, r, [[4, -15], [2, 4]], 2.5, YELLOW, 1);
-      // la tête, cheveux raides derrière les épaules ; l'auréole au-dessus, tenue par un fil de fer planté dans son dos
+      // la tête, cheveux raides derrière les épaules ; l'auréole au-dessus, tenue par un fil de fer planté derrière lui
+      K.line(c, r, [[22, -78], [26, -104], [20, -126]], 2.5, INK, 1);
       christHead(c, r, 0, -86, 1.0, 0.75, 0);
-      K.line(c, r, [[14, -66], [22, -98], [20, -126]], 2.5, INK, 1);
       haloRing(c, r, 0, -130, 22, 6, 4);
+      // 10 décembre, Loïc : « il faut aussi que le Christ cosmique joue de la flûte de Pan ». Deux bras pliés dans les larges manches
+      // (deux, pas un de plus), les deux mains qui tiennent la flûte à la bouche, posée devant la barbe ; trois notes s'envolent.
+      [-1, 1].forEach(m => K.shape(c, r, [[m * 14, -60], [m * 27, -58], [m * 40, -40], [m * 38, -28], [m * 28, -30], [m * 24, -48], [m * 18, -52]], ROBE, 4.5));
+      const PAN = '#d9a441';
+      const tubes = [12, 15, 18, 21, 24, 27, 30];
+      tubes.forEach((len, i) => { const x = -21 + i * 6; K.shape(c, r, [[x, -72], [x + 6, -72], [x + 6, -72 + len], [x, -72 + len]], PAN, 2.4); K.blob(c, r, x + 3, -72, 1.6, 1.1, INK, 0); });
+      K.line(c, r, [[-22, -63], [22, -63]], 3, RED, 1);
+      [-1, 1].forEach(m => { K.blob(c, r, m * 25, -55, 7, 7.5, FLESH, 3.5); K.line(c, r, [[m * 21, -62], [m * 19, -55]], 2, INK, 0.8); });
+      const note = (x, y, k) => { K.blob(c, r, x, y, 4.2 * k, 3.2 * k, INK, 0); K.line(c, r, [[x + 3.6 * k, y], [x + 3.6 * k, y - 15 * k], [x + 10 * k, y - 11 * k]], 2.4, INK, 1); };
+      note(42, -90, 1); note(54, -108, 0.85); note(63, -124, 0.7);
       // le bas de la carte : trois étoiles, comme une note qu'il se serait donnée
       [-26, 0, 26].forEach(x => star4(c, r, x, 130, 0.9));
     };
