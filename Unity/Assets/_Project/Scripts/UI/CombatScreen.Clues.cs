@@ -59,8 +59,9 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ morceaux de papier
 
-        private void ClueTitle(Transform parent, string title, string text, string corner, string cornerSub)
+        private TextMeshProUGUI ClueTitle(Transform parent, string title, string text, string corner, string cornerSub, float bodyH = 86f)
         {
+            TextMeshProUGUI b = null;
             TextMeshProUGUI t = Txt(parent, title, 56, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
             // Titre et phrase tiennent entre x 524 et 1396 : à gauche, la colonne des PV et ses reliques vont jusqu'à x 490 (retour du PC, 10 décembre)
             Place(t.rectTransform, 960, 122, 860, 72);
@@ -68,11 +69,11 @@ namespace Deck.UI
             Gothic(t, title);
             if (!string.IsNullOrEmpty(text))
             {
-                TextMeshProUGUI b = Txt(parent, text, 24, UiKit.Ink, false, TextAlignmentOptions.Top);
+                b = Txt(parent, text, 24, UiKit.Ink, false, TextAlignmentOptions.Top);
                 b.fontStyle = FontStyles.Italic;
                 b.textWrappingMode = TextWrappingModes.Normal;
                 b.enableAutoSizing = true; b.fontSizeMin = 14; b.fontSizeMax = 24;
-                PlaceTL(b.rectTransform, 524, 162, 872, 86); // jusqu'à y 248 : l'avis du Conseil finit à y 252, ses étapes s'écrivent dessous
+                PlaceTL(b.rectTransform, 524, 162, 872, bodyH); // jusqu'à y 248 (86 de haut) : l'avis du Conseil finit à y 252, ses étapes s'écrivent dessous
             }
             if (!string.IsNullOrEmpty(corner))
             {
@@ -82,6 +83,7 @@ namespace Deck.UI
                 s.fontStyle = FontStyles.Italic;
                 PlaceTL(s.rectTransform, 1500, 118, 380, 30);
             }
+            return b;
         }
 
         /// <summary>Un billet de papier un peu de travers : titre, texte, petite ligne ; sombre pour le possédé.</summary>
@@ -452,7 +454,7 @@ namespace Deck.UI
             Image moon = Img(_phase, "pastille_nombre", "Lune"); moon.color = UiKit.Ink; Place(moon.rectTransform, mx, my, 128, 128);
             Image moonIn = Img(_phase, "pastille_nombre", "Lune (clair)"); moonIn.color = UiKit.Hex(0xf6ecbf); Place(moonIn.rectTransform, mx, my, 118, 118);
             Image bite = Img(_phase, "pastille_nombre", "Lune (ombre)"); bite.color = UiKit.Hex(_clueRoom ? 0x1d1a23 : 0xcdd3dc); Place(bite.rectTransform, mx + 30f, my - 18f, 100, 100);
-            ClueTitle(_phase, "La Veillée", "Tout le monde dort. La Taupe répond à voix basse, à toi seul.", "", "");
+            GuideDouble(ClueTitle(_phase, "La Veillée", "Tout le monde dort. La Taupe répond à voix basse, à toi seul.", "", "")); // la bulle de Salem le redit
             TextMeshProUGUI night = Txt(_phase, "Nuit " + (f.night + 1) + "  ·  <i>micros coupés</i>", 22, CountGrey, false, TextAlignmentOptions.Center);
             Place(night.rectTransform, 960, 236, 600, 30);
 

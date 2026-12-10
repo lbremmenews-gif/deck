@@ -131,7 +131,7 @@ namespace Deck.UI
             line.enableAutoSizing = true; line.fontSizeMin = 16; line.fontSizeMax = 24;
             line.textWrappingMode = TextWrappingModes.NoWrap;
             Local(line.rectTransform, 0f, 24f, 920f, 36f);
-            TextMeshProUGUI rule = Txt(sign, last ? "La carte est plus grande. Trouvez la Porte avant la Nuit." : "Trouvez la Porte de l'étage. Un sous-boss la garde.", 20, UiKit.Red, true);
+            TextMeshProUGUI rule = Txt(sign, last ? "La carte est plus grande. Melchisédech garde la Porte." : "Trouvez la Porte de l'étage. Un sous-boss la garde.", 20, UiKit.Red, true);
             Local(rule.rectTransform, 0f, 68f, 920f, 30f);
             int df = DebugGridFloorBoxes, dn = DebugGridFloorNow;
             GridFloors(layer, g, StageW * 0.5f - 396f, 500f + 106f, 792f);

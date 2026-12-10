@@ -429,6 +429,7 @@ namespace Deck.UI
             TextMeshProUGUI foot = Txt(_phase, voted ? "Tu as pris ta porte. On attend les autres, sans un mot." : "Clique une porte. Personne ne voit laquelle.", 19, CountGrey, false);
             foot.fontStyle = FontStyles.Italic;
             Place(foot.rectTransform, 1310, Mathf.Min(y + 130f, 900f), 760, 30);
+            GuideDouble(foot); // la bulle de Salem le redit et se pose dessus
             return true;
         }
 
@@ -442,6 +443,10 @@ namespace Deck.UI
             if (e.stage == 3) { DrawInsigniaV2(v, f, e); return; }
             // Les Backrooms prennent tout l'écran : plus de livre, la pièce jaune et ses trois portes à cliquer
             if (DrawBackrooms(f, e)) return;
+            // chaque événement dans son lieu (10 déc.) : les réponses sont des choses à cliquer dans le décor
+            bool cardsVote0 = e.stage == 0 && (e.mode == 2 || e.mode == 5);
+            if (!cardsVote0 && DrawScene(f, e)) return;
+            if (!cardsVote0) { DebugSceneOn = false; DebugSceneId = ""; }
             Texture2D sheet = _art != null ? _art.EventSheet(e.id) : null;
             bool cardsVote = e.stage == 0 && (e.mode == 2 || e.mode == 5);
             // Le livre du Lecteur (9 déc., identité des écrans hors combat) : la carte est posée sur la page de gauche d'un grand livre ouvert,

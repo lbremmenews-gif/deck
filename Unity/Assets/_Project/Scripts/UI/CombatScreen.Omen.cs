@@ -19,26 +19,32 @@ namespace Deck.UI
 
         /// <summary>Pour le test : nombre de bandeaux joués, la phrase du dernier, et s'il est encore à l'écran.</summary>
         public int DebugOmens;
-        public string DebugOmenText = "";
+        public string DebugOmenText = "", DebugOmenRest = "";
         public bool DebugOmenOpen => _omenLayer != null;
 
         /// <summary>Appelé à chaque vue : si un sabotage vient d'être activé, le bandeau passe.</summary>
         private void DrawOmen(IReadOnlyList<EventLine> newLines)
         {
             if (newLines == null) return;
+            string said = null, rest = "";
             foreach (EventLine l in newLines)
-                if (l.kind == "menace") { OmenShow(l.text); return; }
+            {
+                if (l.kind == "menace" && said == null) said = l.text;
+                // Loïc, 10 décembre au soir, croyait que le possédé refaisait ses sabotages : le compte qui reste passe sous la phrase
+                if (l.kind == "menace_reste") rest = l.text;
+            }
+            if (said != null) OmenShow(said, rest);
         }
 
         /// <summary>Pour le test : rejoue le bandeau.</summary>
         public void DebugOmen() => OmenShow("Quelque chose d'horrible va se passer.");
 
-        private void OmenShow(string text)
+        private void OmenShow(string text, string rest = "")
         {
             if (_topStage == null) return;
             if (_omenLayer != null) Destroy(_omenLayer.gameObject);
             string said = string.IsNullOrEmpty(text) ? "Quelque chose d'horrible va se passer." : text;
-            DebugOmens++; DebugOmenText = said;
+            DebugOmens++; DebugOmenText = said; DebugOmenRest = rest ?? "";
 
             RectTransform layer = UiKit.Rect("Menace", _topStage);
             layer.anchorMin = layer.anchorMax = new Vector2(0f, 1f);
@@ -69,7 +75,16 @@ namespace Deck.UI
             // taille fixe (pas d'ajustement automatique : il ferait rapetisser les lettres pendant qu'elles s'écartent)
             TextMeshProUGUI line = Txt(band, caps, 46, UiKit.Cream, true, TextAlignmentOptions.Center, 4);
             line.textWrappingMode = TextWrappingModes.NoWrap;
-            Local(line.rectTransform, 0f, 0f, 1380f, 80f);
+            Local(line.rectTransform, 0f, string.IsNullOrEmpty(rest) ? 0f : -14f, 1380f, 80f);
+            // dessous, petit : combien de sabotages il lui reste pour la partie (jamais lesquels)
+            TextMeshProUGUI sub = null;
+            if (!string.IsNullOrEmpty(rest))
+            {
+                sub = Txt(band, rest, 22, UiKit.Cream, false, TextAlignmentOptions.Center);
+                sub.fontStyle = FontStyles.Italic;
+                sub.textWrappingMode = TextWrappingModes.NoWrap;
+                Local(sub.rectTransform, 0f, 40f, 1300f, 32f);
+            }
 
             // deux yeux aux bouts du bandeau : ils s'ouvrent après la phrase
             var eyes = new List<RectTransform>();
@@ -101,6 +116,7 @@ namespace Deck.UI
                 band.localScale = new Vector3(1f, Mathf.Lerp(0.08f, 1f, open), 1f);
                 // la phrase arrive juste après, puis ses lettres s'écartent lentement jusqu'à la fin
                 line.alpha = Mathf.Clamp01((t - 0.16f) / 0.3f);
+                if (sub != null) sub.alpha = Mathf.Clamp01((t - 0.7f) / 0.3f) * 0.85f;
                 line.characterSpacing = Mathf.Lerp(4f, 11f, Mathf.Clamp01(t / OmenLife));
                 // les yeux s'ouvrent à la demi-seconde
                 float lid = Mathf.Clamp01((t - 0.5f) / 0.22f);

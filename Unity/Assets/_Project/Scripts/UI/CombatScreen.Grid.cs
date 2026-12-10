@@ -62,7 +62,7 @@ namespace Deck.UI
         public int DebugGridCrowns;
         private int _gridCoupPick = -1;   // le sabotage choisi par le possédé, en attente de sa case (-1 : aucun)
         /// <summary>Pour le test : boutons de direction proposés pour le sabotage choisi.</summary>
-        public int DebugGridSabDirs, DebugGridRigged, DebugGridCoupsDone;
+        public int DebugGridSabDirs, DebugGridRigged, DebugGridCoupsDone, DebugGridSabLeft = -1;
         public int DebugGridCoupPick => _gridCoupPick;
         private static readonly Color GridViolet = UiKit.Hex(0x8a5fd0);
         private static readonly Color GridDark = UiKit.Hex(0x2a2630), GridBack = UiKit.Hex(0x3a3640), GridSeenPaper = UiKit.Hex(0xf1e7cf), GridDonePaper = UiKit.Hex(0xd6ccb4);
@@ -171,11 +171,11 @@ namespace Deck.UI
                 case 10: return "Une couronne, une seule : la table choisit qui la porte.";
                 case 11: return "Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.";
                 case 12: return "Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.";
-                case 13: return "Il soigne chacun de " + F.ArcanaGame.ChristHeal + " PV, et jure une distance jusqu'à la Porte. Il a raison une fois sur deux.";
+                case 13: return "Chacun choisit en secret : ses mains (" + F.ArcanaGame.ChristHeal + " PV), ou la lucarne (la vraie distance jusqu'à la Porte, pour soi seul). Puis il jure une distance : juste une fois sur deux.";
                 case 14: return "Melchisédech la garde. Y entrer lance le combat final.";
                 case 15: return "La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.";
                 case 16: return "Une source tiède : le bras donné y repousse.";
-                case 17: return "La croix de la Carte au trésor, vue de toute la table. Là-bas, chacun se soigne de " + F.ArcanaGame.TresorHeal + " PV et améliore une carte, et la table ouvre un coffre à relique. Y aller coûte des pas : la Nuit approche.";
+                case 17: return "La croix de la Carte au trésor, vue de toute la table. Là-bas, chacun se soigne de " + F.ArcanaGame.TresorHeal + " PV et améliore une carte, et la table ouvre un coffre à relique. Y aller coûte des pas, et chaque pas rend les anges plus forts.";
                 default: return "On ne voit que les cases voisines de la table. " + GridFarSight();
             }
         }
@@ -226,12 +226,13 @@ namespace Deck.UI
         {
             if (by == -1) return UiKit.Ink;
             if (by == -2) return GridGold;
+            if (by == -3) return UiKit.Red;
             F.SeatV s = f.seats.FirstOrDefault(x => x.player == by);
             return s != null ? ClassInk(s.classId) : UiKit.Ink;
         }
 
         private string GridAuthorName(F.FlowView f, int by, int me)
-            => by == -1 ? "Un Gardien" : by == -2 ? "Le Christ cosmique" : ClueName(f, by, me);
+            => by == -1 ? "Un Gardien" : by == -2 ? "Le Christ cosmique" : by == -3 ? "Toi, par la lucarne" : ClueName(f, by, me);
 
         /// <summary>Ce qui change l'écran de la carte (pour ne le redessiner que quand il le faut).</summary>
         private static string GridSignature(F.FlowView f)
@@ -268,8 +269,10 @@ namespace Deck.UI
             // la boule troublée : le trouble part à l'instant où un autre Chef la lit ; le possédé garde en tête qu'elle l'était, pour la voir violette
             if (phase != F.FlowPhase.Lantern) _gridFogWas = g.fog;
             DebugGridPhase = phase.ToString();
-            DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0;
+            DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0; DebugGridSabLeft = -1;
             PaperBack(_phase);
+            // le Christ cosmique dans sa chambre, en plein écran (10 déc. au soir) ; sans ses images, la carte reste
+            if (DrawChrist(v, f)) return;
             // La table (9 déc., identité des écrans hors combat) : la carte et la feuille du Chef sont deux feuilles posées sur une table sombre.
             // Sans l'image (Resources/Decors/table_carte), le papier nu reste.
             // Le livre (10 déc., demande de Loïc : « que la map de l'intro soit la même dans le jeu ») : la double page de l'intro, le plateau
@@ -277,8 +280,10 @@ namespace Deck.UI
             bool book = SceneBack(_phase, "livre_carte");
             bool table = !book && SceneBack(_phase, "table_carte");
             // La Nuit : quand elle est tombée, tout le papier s'assombrit ; les trois derniers pas avant elle, le compte passe au rouge.
-            int nightLeft = (DebugGridNightAt >= 0 ? DebugGridNightAt : g.night) - g.steps;
-            bool nightOn = nightLeft <= 0;
+            // (retirée le 10 décembre à la demande de Loïc : g.night vaut 0 et rien ne s'affiche ; le test peut encore la forcer, DebugGridNightAt)
+            int nightAt = DebugGridNightAt >= 0 ? DebugGridNightAt : g.night;
+            int nightLeft = nightAt > 0 ? nightAt - g.steps : 999;
+            bool nightOn = nightAt > 0 && nightLeft <= 0;
             DebugGridNight = nightOn;
             if (nightOn)
             {
@@ -314,12 +319,14 @@ namespace Deck.UI
             }
             else DebugGridDarkNote = false;
             string trib = floors ? (g.floor < g.tribunalFloor ? "  ·  tribunal à l'étage " + (g.tribunalFloor + 1) : "") : (g.tribunalDone ? "" : "  ·  tribunal au pas " + g.tribunalAt);
-            string status = "Pas " + g.steps + "  ·  " + (nightOn ? "la Nuit est tombée" : nightLeft <= 3 ? "la Nuit tombe dans " + nightLeft + " pas" : "la Nuit tombe au pas " + g.night) + trib;
+            string status = "Pas " + g.steps + (nightAt <= 0 ? "" : "  ·  " + (nightOn ? "la Nuit est tombée" : nightLeft <= 3 ? "la Nuit tombe dans " + nightLeft + " pas" : "la Nuit tombe au pas " + nightAt)) + trib;
             TextMeshProUGUI st = Txt(_phase, status, 20, nightLeft <= 3 ? UiKit.Red : UiKit.Ink, nightLeft <= 3, TextAlignmentOptions.MidlineLeft);
             st.enableAutoSizing = true; st.fontSizeMin = 13; st.fontSizeMax = 20;
             st.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(st.rectTransform, GridX0, 132f, darkNote ? 544f : GridSide, 30f);
-            TipOnText(st.rectTransform, "La marche", floors
+            TipOnText(st.rectTransform, "La marche", nightAt <= 0
+                ? "Plus la table marche, plus les anges sont forts, et Melchisédech aussi. Personne ne vous presse : à vous de ne pas traîner."
+                : floors
                 ? "Plus la table marche, plus les anges sont forts. Au pas " + g.night + " de l'étage, la Nuit tombe : celui qui garde la Porte vient à vous, et il a eu le temps de se préparer. Au dernier étage, c'est Melchisédech."
                 : "Plus la table marche, plus les anges sont forts. Au pas " + g.night + ", la Nuit tombe : Melchisédech vient à vous, et il a eu le temps de se préparer.");
             GridBoard(_phase, v, f, GridX0, GridY0, cell, phase == F.FlowPhase.GrandMap);
@@ -896,7 +903,7 @@ namespace Deck.UI
                 Image dot = Img(row.transform, "pastille_nombre", "Qui");
                 dot.color = GridAuthorColor(f, a.by);
                 Local(dot.rectTransform, -w * 0.5f + 46f, 0f, 20f, 20f);
-                string tag = a.old ? "  (ne vaut plus rien : la Porte a bougé)" : a.sure ? "  (sûre)" : a.by == -2 ? "  (juste une fois sur deux)" : "";
+                string tag = a.old ? "  (ne vaut plus rien : la Porte a bougé)" : a.by == -3 ? "  (sûre, toi seul)" : a.sure ? "  (sûre)" : a.by == -2 ? "  (juste une fois sur deux)" : "";
                 TextMeshProUGUI t = Txt(row.transform, "Pas " + a.step + "  ·  " + GridAuthorName(f, a.by, me) + " : la Porte est à " + a.val + " pas" + tag, 19, a.old ? CountGrey : UiKit.Ink, a.sure && !a.old, TextAlignmentOptions.MidlineLeft);
                 if (a.old) t.fontStyle = FontStyles.Italic | FontStyles.Strikethrough;
                 t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 19;
@@ -940,6 +947,17 @@ namespace Deck.UI
                 hint.textWrappingMode = TextWrappingModes.Normal;
                 hint.enableAutoSizing = true; hint.fontSizeMin = 13; hint.fontSizeMax = 17;
                 PlaceTL(hint.rectTransform, GridRx, anySaid ? 944f : 972f, w, anySaid ? 66f : 38f); // deux lignes au plus, au-dessus de la ligne du lecteur (y 1022)
+                // Loïc, 10 décembre au soir : « j'ai l'impression qu'il peut les utiliser plus qu'une fois par partie ». Toute la table
+                // voit combien de sabotages hors combat il reste au possédé (cases et boule ensemble), jamais lesquels.
+                if (g.sabLeft >= 0)
+                {
+                    string sl = g.sabLeft == 0 ? "LE POSSÉDÉ N'A PLUS DE SABOTAGE DANS CETTE PARTIE" : "LE POSSÉDÉ  ·  ENCORE " + g.sabLeft + " SABOTAGE" + (g.sabLeft > 1 ? "S" : "") + " DANS LA PARTIE";
+                    TextMeshProUGUI sab = Txt(_phase, sl, 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
+                    sab.enableAutoSizing = true; sab.fontSizeMin = 11; sab.fontSizeMax = 15;
+                    PlaceTL(sab.rectTransform, GridRx, anySaid ? 914f : 942f, w, 26f);
+                    TipOnText(sab.rectTransform, "Les sabotages du possédé", "Hors combat, le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et il peut troubler la boule " + F.ArcanaGame.BallSabotages + " fois. Le compte baisse à chaque fois ; on ne sait jamais lequel est parti. Un événement très rare peut lui en rendre un.");
+                    DebugGridSabLeft = g.sabLeft;
+                }
                 return;
             }
             // Les sabotages (demande de Loïc, 8 décembre au soir) : gratuits, une fois chacun, sur une case voisine. Le possédé en choisit un,
