@@ -88,6 +88,7 @@ const UI = ['picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto
     mk('D:livre_marges', 1920, 1080, x => { G.ctx = x; G.u = 1; begin(3001); marge(14); });
 
     // ---------- l'ambiance (CombatScreen.Ambience.cs)
+    // (Unity importe tout Resources/Decors en compression fidèle, BC7 : DecorSheetImporter. Vu bon sur le PC le 10 décembre ; ne pas forcer autre chose dans les .meta.)
     // la lueur de la bougie : rien au milieu, les bords du livre à peine plus sombres et plus chauds (le jeu la fait respirer)
     mk('D:livre_lueur', 480, 270, x => {
       x.save(); x.translate(240, 128); x.scale(1.35, 1); const g = x.createRadialGradient(0, 0, 60, 0, 0, 230);
