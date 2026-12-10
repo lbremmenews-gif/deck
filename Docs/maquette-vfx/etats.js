@@ -48,6 +48,8 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       // Main tenue : une moufle
       main_tenue: (c, r) => { K.shape(c, r, [[-22, 44], [-22, -10], [-16, -40], [16, -40], [24, -10], [24, 44]], RED, 6); K.shape(c, r, [[24, -4], [42, -18], [46, 2], [24, 20]], RED, 5); K.shape(c, r, [[-26, 28], [28, 28], [28, 46], [-26, 46]], CREAM, 5); },
       // Bis : « ×2 »
+      // Déjà-vu (Les Backrooms) : deux portes jaunes, exactement la même, l'une derrière l'autre
+      deja_vu: (c, r) => { K.shape(c, r, [[-4, 30], [-4, -46], [40, -46], [40, 30]], CREAM, 5); K.shape(c, r, [[-38, 46], [-38, -30], [8, -30], [8, 46]], YELLOW, 6); K.blob(c, r, -2, 10, 5.5, 5.5, INK, 0); K.blob(c, r, 32, -6, 4, 4, INK, 0); },
       bis: (c, r) => { K.blob(c, r, 0, 0, 44, 44, YELLOW, 6); U.text(c, '×2', 0, 4, 50); },
       // En Ombre : une lune noire
       ombre: (c, r) => { K.blob(c, r, 0, 0, 42, 42, INK, 4); K.blob(c, r, 16, -8, 30, 30, CREAM, 0); },

@@ -120,7 +120,7 @@ namespace Deck.Rules.Flow
         private string _gPlace = "", _gTitle = "", _gText = "";
         private List<string> _gOptions = new List<string>(), _gLines = new List<string>();
         private readonly List<string> _gFacts = new List<string>();
-        private bool _gToFinal, _gNightSaid, _gAbductDone, _gInFinal;
+        private bool _gToFinal, _gNightSaid, _gAbductDone, _gBackroomsDone, _gInFinal;
         private int _gLostArm = -1;
 
         public const int CoupSpoil = 0, CoupElite = 1, CoupRig = 2;
@@ -415,6 +415,9 @@ namespace Deck.Rules.Flow
                 case CaseKind.Event:
                     if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
                     { _gAbductDone = true; StartEvent(false, AbductionId); }
+                    // Les Backrooms : rares (une partie sur quatre), jamais au tout premier pas
+                    else if (Opt.Backrooms && !_gBackroomsDone && Grid.Steps >= 2 && Cat.Events.TryGetValue(BackroomsId, out VoteEvent br) && Run.CanOffer(br) && Run.BackroomsDue)
+                    { _gBackroomsDone = true; StartEvent(false, BackroomsId); }
                     else if (Grid.Quest == null && Grid.K.TresorOdds > 0 && Rng.Next(Grid.K.TresorOdds) == 0 && TreasureMap()) { }
                     else if (Rng.Next(BrokenBreadOdds) == 0) BrokenBread();
                     else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue de cuivre, vissée au bord du nuage. On peut y regarder une fois : chercher la Porte, ou fouiller la malle à ses pieds.",

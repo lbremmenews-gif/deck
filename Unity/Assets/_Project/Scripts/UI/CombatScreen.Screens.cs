@@ -223,12 +223,12 @@ namespace Deck.UI
             return holder;
         }
 
-        private void VocalRibbon(Transform parent, string key, int seconds, float cx = 960f, float cy = 108f)
+        private void VocalRibbon(Transform parent, string key, int seconds, float cx = 960f, float cy = 108f, string label = "VOCAL OUVERT")
         {
-            Image r = Img(parent, "ruban_vocal", "Vocal ouvert");
+            Image r = Img(parent, "ruban_vocal", label == "VOCAL OUVERT" ? "Vocal ouvert" : "Ruban");
             Place(r.rectTransform, cx, cy, 470, 75);
             if (r.sprite == null) r.color = UiKit.Red;
-            TextMeshProUGUI t = Txt(r.rectTransform, "VOCAL OUVERT", 23, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 5);
+            TextMeshProUGUI t = Txt(r.rectTransform, label, 23, UiKit.Cream, true, TextAlignmentOptions.MidlineLeft, 5);
             Local(t.rectTransform, -40, 0, 250, 44);
             _vocalT = Txt(r.rectTransform, "", 23, UiKit.Cream, true, TextAlignmentOptions.MidlineRight, 2);
             Local(_vocalT.rectTransform, 125, 0, 90, 44);
@@ -289,6 +289,9 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ événement
 
+        /// <summary>Tests : le ruban « MICROS COUPÉS » des Backrooms est à l'écran.</summary>
+        public bool DebugSilenceRibbon;
+
         private void DrawEventV2(PlayerView v, F.FlowView f)
         {
             F.EventV e = f.evt;
@@ -307,6 +310,9 @@ namespace Deck.UI
             // la page où l'on nomme pose son ruban elle-même, par-dessus son décor (sinon la page le cachait : retour du PC, 10 déc.)
             // dans le livre, le ruban se pose sur la page de droite, au-dessus du titre (il était à cheval sur la pliure, x 884 : retour du PC)
             if (e.vocal && !cardsVote) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, book ? 1310f : 960f);
+            // Les Backrooms : le contraire du vocal. Le même ruban, pour dire de se taire, avec son compte à rebours (même place que le vocal).
+            DebugSilenceRibbon = e.silence && e.stage == 0 && !cardsVote;
+            if (DebugSilenceRibbon) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, book ? 1310f : 960f, 108f, "MICROS COUPÉS");
 
             if (e.stage == 1) { DrawHammerV2(v, f, e, me); return; }
 
@@ -386,7 +392,7 @@ namespace Deck.UI
                 OptionBar(_phase, yy, h, b.spec);
                 yy += step;
             }
-            string foot = e.mode == 3 ? "Il faut l'unanimité." : (e.mode == 5 ? "Personne ne voit le nom que tu écris." : "En cas d'égalité, le sort décide.");
+            string foot = e.doors ? "Personne ne voit ta porte. Chez les autres, elles ne sont pas dans cet ordre." : e.mode == 3 ? "Il faut l'unanimité." : (e.mode == 5 ? "Personne ne voit le nom que tu écris." : "En cas d'égalité, le sort décide.");
             if (yy - step + h + 50f < 1005f)
             {
                 TextMeshProUGUI ft = Txt(_phase, foot, 20, CountGrey, false);

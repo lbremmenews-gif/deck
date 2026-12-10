@@ -139,6 +139,8 @@ namespace Deck.Rules.Flow
         public bool AutoBags;
         /// « L'Enlèvement » : à peu près une partie sur cinq (ArcanaRun.AbductionDue), il prend la place d'un mystère du chemin. Faux : jamais.
         public bool Abduction = true;
+        /// « Les Backrooms » : à peu près une partie sur quatre (ArcanaRun.BackroomsDue), ils prennent la place d'un événement de la grande carte. Faux : jamais.
+        public bool Backrooms = true;
 
         /// La grande carte : plus de chapitres, une carte de cases face cachée, un Chef et sa Lanterne (ArcanaGame.Map.cs).
         public bool Grid;
@@ -227,6 +229,7 @@ namespace Deck.Rules.Flow
         public int maxHp;
         public int deckCount;
         public bool ready;         // a fini ce que la phase lui demande (vote, souvenir, hôtel, bulletin)
+        public int dejaVu;         // Les Backrooms : combats pendant lesquels il a encore « Déjà-vu » (0 : rien). Visible de tous.
         public bool fez;           // porte le Fez (visible de tous, jusqu'à la fin de la partie)
         public int shares;         // fiches qu'il peut encore montrer à un autre joueur ce chapitre (public)
         public bool chief;         // le Chef élu au dernier Conseil : il tranche les égalités des votes à patte levée (public)
@@ -565,6 +568,9 @@ namespace Deck.Rules.Flow
         public bool vocal;
         public int discussSeconds;
         public bool secretZone;
+        public bool doors;                // Les Backrooms : chacun choisit une porte en secret ; l'ordre des options n'est pas le même d'un joueur à l'autre (se fier à OptionV.index)
+        public bool silence;              // les joueurs sont priés de couper leur micro pendant discussSeconds (le contraire de vocal)
+        public string spoilLabel = "";    // possédé seulement : le texte de son bouton pour gâcher (vide : « Si on me désigne, je gâche (1 Dîme) »)
         public bool personal;             // chacun choisit pour lui seul, en secret, et reçoit l'effet de SON option (Les Deux Casiers) ; la table ne lira que le compte
     }
 
