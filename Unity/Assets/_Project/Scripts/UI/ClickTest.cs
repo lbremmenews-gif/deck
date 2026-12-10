@@ -142,6 +142,7 @@ namespace Deck.UI
                 if (lots.Contains("F")) yield return LotForge(me);
                 if (lots.Contains("E")) yield return LotEnlevement(me);
                 if (lots.Contains("B")) yield return LotBackrooms(me);
+                if (lots.Contains("J")) yield return LotManchot(me);
                 if (lots.Contains("L")) yield return LotLieux(me);
                 if (lots.Contains("D")) yield return LotPorte(me);
                 if (lots.Contains("K")) yield return LotRat(me);
@@ -1089,6 +1090,135 @@ namespace Deck.UI
             Check(Screen.DebugStateLine.Contains("DÉJÀ-VU"), "la pastille « DÉJÀ-VU » est sous le héros qui s'est perdu (états à l'écran : « " + Screen.DebugStateLine + " »)");
             yield return Shot("../backrooms/unity_backrooms_deja_vu.png");
             Settle();
+        }
+
+        /// <summary>
+        /// Lot J, le Manchot (demande de Loïc du 10 décembre : « une machine à sous au Carole Hotel pour parier son argent ») : la machine au bout
+        /// du comptoir du hall, un clic pour s'en approcher, un tirage au bouton puis un à la main (c'est le levier), la cagnotte et le lézard
+        /// forcés, le cinquième tirage qui l'endort, Échap ; puis le lézard glissé par le possédé et la morsure vue d'un autre siège, dans le hall.
+        /// Sur demande seulement (-deck-click-lots J). Captures ArtDirection/manchot/unity_*.png.
+        /// </summary>
+        private static readonly string[] ManchotUi =
+        {
+            "manchot_corps", "manchot_aureole", "manchot_feux_a", "manchot_feux_b", "manchot_oeil_ouvert", "manchot_oeil_reptile", "manchot_vitre",
+            "manchot_queue", "manchot_rotule", "manchot_bras", "manchot_bete",
+            "manchot_petit", "manchot_petit_feux_a", "manchot_petit_feux_b", "manchot_petit_oeil", "manchot_petit_reptile", "manchot_petit_queue",
+            "manchot_petit_rotule", "manchot_petit_bras"
+        };
+        private static readonly string[] ManchotSons = { "manchot_piece", "manchot_levier", "manchot_roues", "manchot_arret", "manchot_rien", "manchot_paire", "manchot_gain", "manchot_cagnotte", "manchot_lezard" };
+        private static readonly Vector2 ManchotButton = new Vector2(1635f, 690f), ManchotHand = new Vector2(1257f, 440f), ManchotRig = new Vector2(1635f, 820f), ManchotHall = new Vector2(1821f, 772f);
+
+        private IEnumerator LotManchot(int me)
+        {
+            _c.NewGame(43);
+            bool botsJ = _c.botsForOtherSeats; _c.botsForOtherSeats = false;   // les robots attendent : ils tireraient le bras et repartiraient avant nous
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            var game = _c.Authority.Game; var run = game.Run;
+            // le Bagage refuse l'hôtel : on avance d'abord jusqu'à une phase hors Bagage et hors combat
+            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+            game.ForceHotel();
+            foreach (var l in run.Party) l.Gold = 200;
+            int other = _c.Authority.Players.First(p => p != me);
+            _c.SelectSeat(other); _c.SelectSeat(me);
+            Settle(); yield return new WaitForSecondsRealtime(3.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
+            var missingArt = ManchotUi.Concat(Deck.Rules.Flow.SlotRules.Symbols.SelectMany(x => new[] { "manchot_" + x, "manchot_" + x + "_flou", "manchot_" + x + "_seul" }))
+                .Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
+            if (Resources.Load<Texture2D>("Decors/manchot_coin") == null) missingArt.Add("Decors/manchot_coin");
+            Check(missingArt.Count == 0, "les 38 dessins du Manchot se chargent" + (missingArt.Count > 0 ? " (manquent : " + string.Join(", ", missingArt) + ")" : ""));
+            var missingSfx = ManchotSons.Where(k => Resources.Load<AudioClip>("Audio/Sons/" + k) == null).ToList();
+            Check(missingSfx.Count == 0, "les 9 bruits du Manchot se chargent" + (missingSfx.Count > 0 ? " (manquent : " + string.Join(", ", missingSfx) + ")" : ""));
+            var s0 = View(me).flow.hotel.slot;
+            Check(View(me).phase == "Camp" && s0.open && s0.pullsLeft == 5 && s0.stake == 10, "au Carole Hotel, le Manchot est ouvert : 5 tirages à 10 pièces (phase " + View(me).phase + ", ouvert " + s0.open + ", " + s0.pullsLeft + " tirages)");
+            Check(Screen.DebugSlotHall, "le Manchot est dans le hall, au bout du comptoir");
+            yield return Shot("../manchot/unity_manchot_hall.png");
+            yield return GuideOverlay("manchot_hall", "manchot_hall");
+            // un clic sur la machine : on s'en approche
+            yield return Click(ManchotHall);
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check(Screen.DebugHotelView == 3 && Screen.DebugSlotScreen, "un clic sur le Manchot : on s'en approche (vue " + Screen.DebugHotelView + ")");
+            bool rigMine = Screen.DebugSlotRigButton;
+            yield return Shot("../manchot/unity_manchot.png");
+            yield return GuideOverlay("manchot", "manchot");
+            var w0 = (j: game.Slot.WJackpot, f: game.Slot.WFez, t: game.Slot.WTerre, o: game.Slot.WFiole, p: game.Slot.WPain, l: game.Slot.WLezard);
+            // 1. au bouton, 2. à la main (le levier), 3. la cagnotte forcée, 4. le lézard forcé, 5. le dernier tirage du passage
+            yield return ManchotPull(me, ManchotButton, "TIRER LE BRAS", "../manchot/unity_manchot_roues.png", "../manchot/unity_manchot_tirage.png", 0.6f);
+            yield return ManchotPull(me, ManchotHand, "la main du Manchot (le levier)", null, null, 0.3f);
+            int pot0 = View(me).flow.hotel.slot.pot;
+            game.Slot.WJackpot = 1000;
+            yield return ManchotPull(me, ManchotButton, "la cagnotte (forcée)", null, "../manchot/unity_manchot_cagnotte.png", 0.7f);
+            var sj = View(me).flow.hotel.slot;
+            Check(sj.outcome == "cagnotte" && sj.gold == pot0 && sj.pot == game.Slot.PotStart, "trois yeux : la cagnotte tombe (" + sj.gold + " pièces, elle était à " + pot0 + ") et repart à " + sj.pot);
+            game.Slot.WJackpot = 0; game.Slot.WFez = 0; game.Slot.WTerre = 0; game.Slot.WFiole = 0; game.Slot.WPain = 0; game.Slot.WLezard = 1000;
+            int hp0 = run.Party[me].Hp;
+            yield return ManchotPull(me, ManchotButton, "trois lézards (forcés)", null, "../manchot/unity_manchot_lezard.png", 0.35f);
+            var sl = View(me).flow.hotel.slot;
+            Check(sl.outcome == "lezard" && run.Party[me].Hp == hp0 - Mathf.Min(5, hp0 - 1), "trois lézards : il mord (PV " + hp0 + " → " + run.Party[me].Hp + ")");
+            game.Slot.WJackpot = w0.j; game.Slot.WFez = w0.f; game.Slot.WTerre = w0.t; game.Slot.WFiole = w0.o; game.Slot.WPain = w0.p; game.Slot.WLezard = w0.l;
+            yield return ManchotPull(me, ManchotButton, "cinquième tirage", null, null, 0.3f);
+            {
+                int serial = View(me).flow.hotel.slot.serial, pulls = Screen.DebugSlotPulls;
+                yield return Click(ManchotButton); yield return Click(ManchotHand);
+                yield return new WaitForSecondsRealtime(0.4f);
+                Check(View(me).flow.hotel.slot.pullsLeft == 0 && View(me).flow.hotel.slot.serial == serial && Screen.DebugSlotPulls == pulls && !Screen.DebugSlotRolling,
+                    "cinq tirages par passage : ensuite il dort, ni le bouton ni sa main ne répondent");
+                yield return Shot("../manchot/unity_manchot_dort.png");
+            }
+            yield return Key(UnityEngine.InputSystem.Key.Escape);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Check(Screen.DebugHotelView == 0, "Échap devant le Manchot : retour au hall");
+            // le possédé, et lui seul, peut glisser un lézard (une fois par partie) ; la morsure se voit du hall, chez un autre
+            int poss = run.Possessed;
+            Check(rigMine == (poss == me), "le bouton « GLISSER UN LÉZARD » n'est que chez le possédé (chez moi : " + rigMine + ", possédé : siège " + poss + ", moi : " + me + ")");
+            if (poss >= 0)
+            {
+                _c.SelectSeat(poss); Screen.DebugHotel(3); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                Check(Screen.DebugSlotRigButton, "chez le possédé : le bouton « GLISSER UN LÉZARD »");
+                yield return Shot("../manchot/unity_manchot_possede.png");
+                yield return Click(ManchotRig);
+                yield return new WaitForSecondsRealtime(0.5f);
+                Check(game.SlotRigged && !View(poss).flow.hotel.slot.canRig && !Screen.DebugSlotRigButton && Screen.DebugSlotTail,
+                    "le possédé glisse un lézard : son bouton s'en va, le bout de la queue dépasse du bac");
+                yield return Shot("../manchot/unity_manchot_queue.png");
+                int watcher = poss != me ? me : other;
+                int victim = _c.Authority.Players.First(p => p != poss && p != watcher);
+                _c.SelectSeat(watcher); Screen.DebugHotel(0); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                Check(Screen.DebugSlotHall && Screen.DebugSlotTail, "dans le hall, chez un autre : la queue dépasse aussi de la petite machine");
+                yield return Shot("../manchot/unity_manchot_hall_queue.png");
+                Narrator.Hide();
+                int hpV = run.Party[victim].Hp;
+                var u = _c.Authority.Submit(PlayerIntent.Flow(victim, Deck.Rules.Flow.IntentKind.SlotPull));
+                _c.SelectSeat(watcher);
+                yield return new WaitForSecondsRealtime(0.5f);
+                var sv = View(victim).flow.hotel.slot;
+                Check(u.Ok && sv.outcome == "piege" && (run.Party[victim].Hp < hpV || hpV <= 1) && !game.SlotRigged,
+                    "le suivant qui tire le bras se fait mordre (siège " + victim + ", « " + sv.outcome + " », PV " + hpV + " → " + run.Party[victim].Hp + ")");
+                Check(Screen.DebugSlotNews.Contains("lézard") && !Screen.DebugSlotTail, "la morsure s'écrit en bas de l'écran du hall et la queue a disparu (« " + Screen.DebugSlotNews + " »)");
+                yield return Shot("../manchot/unity_manchot_hall_morsure.png");
+                _c.SelectSeat(me);
+            }
+            _c.botsForOtherSeats = botsJ;
+            Settle();
+        }
+
+        /// <summary>Lot J : un tirage par un clic (le bouton ou la main), jusqu'à l'arrêt des roues ; vérifie la mise, le gain et les roues à l'écran.</summary>
+        private IEnumerator ManchotPull(int seat, Vector2 at, string how, string shotSpin, string shotEnd, float endDelay)
+        {
+            var before = View(seat).flow;
+            int gold0 = before.gold, serial0 = before.hotel.slot.serial, pulls0 = Screen.DebugSlotPulls;
+            yield return Click(at);
+            yield return new WaitForSecondsRealtime(0.25f);
+            Check(Screen.DebugSlotPulls == pulls0 + 1 && Screen.DebugSlotRolling, how + " : la pièce tombe, le bras descend, les roues tournent (roues « " + Screen.DebugSlotReels + " »)");
+            if (shotSpin != null) { yield return new WaitForSecondsRealtime(0.45f); yield return Shot(shotSpin); }
+            for (float w = 0f; !Screen.DebugSlotRevealed && w < 6f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+            var s = View(seat).flow.hotel.slot;
+            int gold1 = View(seat).flow.gold;
+            string want = s.reels.Length == 3 ? string.Join(",", s.reels.Select(r => Deck.Rules.Flow.SlotRules.Symbols[r])) : "?";
+            Check(Screen.DebugSlotRevealed && s.serial == serial0 + 1 && gold1 == gold0 - s.stake + s.gold,
+                how + " : « " + s.outcome + " », " + gold0 + " → " + gold1 + " pièces (mise " + s.stake + ", rendu " + s.gold + ")");
+            Check(Screen.DebugSlotReels == want, how + " : les roues s'arrêtent sur le tirage de l'hôte (écran « " + Screen.DebugSlotReels + " », hôte « " + want + " »)");
+            Debug.Log("[CLIC] lot J : " + how + " → " + s.text);
+            yield return new WaitForSecondsRealtime(endDelay);
+            if (shotEnd != null) yield return Shot(shotEnd);
         }
 
         /// <summary>

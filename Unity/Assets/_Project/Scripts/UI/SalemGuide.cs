@@ -158,6 +158,10 @@ namespace Deck.UI
             new Tip { key = "evenement", x = 60f, y = 300f, text = "Un événement. Lisez-le à voix haute, discutez, puis chacun clique son choix. Ils paient fort quand la table vote bien. Le possédé vote aussi, pense-y." },
             // le hall : sur le couloir et le mur (décor), entre la colonne des PV, la carte de la Taupe (x 1005) et ta carte (y 455)
             new Tip { key = "hotel", x = 280f, y = 220f, text = "Bienvenue au Carole Hotel. On t'a soigné en entrant. La Taupe améliore une de tes cartes, c'est offert. Moi, je vends : clique LE BAZAR DE SALEM. Pour repartir, la flèche rouge en bas à droite." },
+            // le Manchot vu du hall : même place que la bulle d'accueil (le couloir), la machine est au bout du comptoir, à droite (x 1686)
+            new Tip { key = "manchot_hall", x = 280f, y = 220f, text = "Au bout du comptoir, à droite : le Manchot, la machine à sous de la Taupe. Clique-le pour parier tes pièces. Il rend un peu moins qu'il ne prend." },
+            // devant la machine : en haut, sur le ruban LE MANCHOT et l'auréole (décor) ; le tableau des gains, le bras, la feuille et les boutons restent libres
+            new Tip { key = "manchot", x = 600f, y = 64f, text = "Dix pièces le tirage, cinq tirages par passage. Serre-lui la main, c'est le levier, ou clique TIRER LE BRAS. Trois yeux : la cagnotte. Trois lézards : il mord." },
             Low("bazar", "Mon bazar. Des cartes, des mentions à coller sur tes cartes, des fioles, une nuit de plus. Tes pièces sont comptées en haut à gauche. Tout a un prix. Échap pour revenir au hall."),
             // l'épreuve : la page de droite, vide, à droite des cartes (x 1165)
             new Tip { key = "epreuve", x = 1170f, y = 300f, text = "Une épreuve. On y gagne des bons pour interroger la Taupe sur le possédé. La règle change à chaque fois : lis-la avant de cliquer." },

@@ -67,6 +67,8 @@ namespace Deck.Rules.Flow
         public int newsPlayer = -1;
         public int newsSymbol = -1;       // le symbole du triple
         public int tablePulls;            // tirages de toute la table depuis le début de la partie (la machine du hall clignote quand il bouge)
+        // le tableau des gains peint à côté de la machine (les réglages de la partie, pour que l'écran dise les vrais chiffres)
+        public int fezGold, terreGold, fioleGold, painHp, lezardHp;
     }
 
     public sealed partial class ArcanaGame
@@ -80,6 +82,7 @@ namespace Deck.Rules.Flow
         public int SlotJackpotGold { get; private set; }
         public int SlotBites { get; private set; }
         public int SlotRigBites { get; private set; }
+        public int SlotRigs { get; private set; }
         public int SlotGoldIn { get; private set; }
         public int SlotGoldOut { get; private set; }
 
@@ -126,6 +129,7 @@ namespace Deck.Rules.Flow
                 if (p != Run.Possessed || _slotRigUsed || _slotRigged) return false;
                 _slotRigUsed = true;
                 _slotRigged = true;
+                SlotRigs++;
                 Crumb(p, SlotRules.CrumbRig);
                 Say("manchot", "Tu glisses un lézard dans le Manchot. Le prochain qui tire le bras sera mordu. Ne tire pas, toi.", 1, p);
                 return true;
@@ -316,6 +320,7 @@ namespace Deck.Rules.Flow
             s.newsPlayer = _slotNewsPlayer;
             s.newsSymbol = _slotNewsSymbol;
             s.tablePulls = _slotTablePulls;
+            s.fezGold = Slot.FezGold; s.terreGold = Slot.TerreGold; s.fioleGold = Slot.FioleGold; s.painHp = Slot.PainHp; s.lezardHp = Slot.LezardHp;
         }
     }
 }

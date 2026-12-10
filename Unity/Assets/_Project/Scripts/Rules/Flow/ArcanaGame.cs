@@ -1777,7 +1777,9 @@ namespace Deck.Rules.Flow
             if (poss && Phase != FlowPhase.Over)
             {
                 SecretV s = v.secret;
-                s.active = true; s.dime = Run.Dime; s.canBuy = Phase != FlowPhase.Combat;
+                // sur la grande carte, la boutique de l'ombre n'existe plus (SecretBuy est refusé) : la vue le dit, sinon le possédé robot
+                // tentait un achat refusé à l'hôtel et repartait aussitôt, sans rien acheter ni passer au Manchot (vu au Sim le 10 décembre)
+                s.active = true; s.dime = Run.Dime; s.canBuy = Phase != FlowPhase.Combat && !GridOn;
                 if (Run.Objective != null && Phase == FlowPhase.Combat) { s.objectiveName = Run.Objective.Name; s.objectiveText = Run.Objective.Text; }
                 List<PossessedBuy> open = Run.Shop();
                 int idx = 0;

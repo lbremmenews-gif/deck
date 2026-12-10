@@ -59,6 +59,8 @@ namespace Deck.Rules.Tests
                 Assert.Empty(s.reels);
                 Assert.False(s.tail);
                 Assert.Equal(i == g.Run.Possessed, s.canRig);
+                // le tableau des gains de l'écran : les réglages de la partie
+                Assert.Equal((50, 30, 25, 5, 5), (s.fezGold, s.terreGold, s.fioleGold, s.painHp, s.lezardHp));
             }
         }
 
