@@ -65,7 +65,10 @@ namespace Deck.Rules.Flow
         /// L'Éveil suit les pas de toute la partie : Run.Steps = pas * AwakeNum / AwakeDen.
         /// 1/2 depuis le passage à 3 étages (2/5 avec 4) : la partie fait 22 pas au lieu de 28, les anges montent plus vite pour que
         /// Melchisédech garde la même force. Robots, 2 × 600 parties : la table gagne 54-55 % (52-56 % avec 4 étages ; 67-68 % à 3 étages sans ce réglage).
-        public int AwakeNum = 1, AwakeDen = 2;
+        /// 1/3 depuis le retrait de la Nuit (10 décembre au soir) : sans elle, une partie fait 33 pas au lieu de 22, et à 1/2 les anges
+        /// finissaient bien plus forts qu'avant (robots : 27 % de victoires). Avec 1/3 et les PV des anges à 112 % (refonte des cartes) :
+        /// « cartejeu 600 » 54 %, « diagnostic 600 » robot réfléchi 54 %.
+        public int AwakeNum = 1, AwakeDen = 3;
 
         /// La Carte au trésor : la case marquée est à TresorMin..TresorMax pas de la table, jamais plus près de la Porte que la table ne l'est.
         public int TresorMin = 4, TresorMax = 6;
