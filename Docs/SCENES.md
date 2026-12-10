@@ -86,6 +86,30 @@ deux). La table lit combien ont cru, jamais qui. Écran : `CombatScreen.Christ.c
 le clic envoie `PlaceVote` ; le compte rendu reste dans la chambre, l'encadré « TOI SEUL, PAR LA LUCARNE », CONTINUER). Sans les images, l'écran
 de la carte reprend. Test au clic : lot X. Caricature dessinée : jamais de nom ni de photo.
 
+## Les lieux de la grande carte (votes de lieu, comptes rendus, avis)
+
+Demande de Loïc du 10 décembre au soir (captures du Péage, de l'Autel du Prêtre, du Pain rompu : « j'aime pas c'est pas beau », « change
+toutes ces interfaces »). Comme le Christ cosmique : chaque écran de lieu de la carte est un lieu plein écran. Sur la carte il n'y a pas de
+colonne des PV : ces lieux appellent `S.sansFiche()` et le coin en haut à gauche reste au décor. Ce qui leur est commun (ciel, nuage du sol,
+anges couverts d'yeux, écriteau) est dans `scenes/_carte.js` (`window.CARTE`), chargé avant les autres.
+
+- Votes de lieu (phase `Place`, `GridV.placeId`) : `lieu_peage` (l'épée = Combattre, le tronc à pièces = Payer, un sac par joueur = le fardeau),
+  `lieu_sacre` (un tabouret par joueur, la couronne passe de l'un à l'autre), `lieu_longue_vue` (la longue-vue = Regarder, la malle = Fouiller),
+  `lieu_bras` (une manche par joueur sur la tringle, le linge = Refuser : la case 9, rangée par le jeu sur la réponse qui commence par « Refuser »).
+  Le vote passe par `DrawScene` avec un `EventV` fabriqué (`CombatScreen.MapScenes.cs`, `MapPlaceScene`) ; le clic envoie `PlaceVote` avec
+  l'index de la vraie réponse (`_sceneSend`) ; à patte levée, on peut changer d'avis tant que tous n'ont pas voté (`_sceneRevote`).
+  Les textes des étiquettes : `PlaceRule` et `PlaceOption`.
+- Comptes rendus (phase `MapInfo`, par leur titre, table `CombatScreen.MapScenes`) : `lieu_autel` (L'Autel du Prêtre : pain tiède, mâchoire
+  sous la nappe), `lieu_pain` (Le Pain rompu : table mise, chaise reculée), `lieu_gardien` (Le Gardien parle : vaincu, assis, un œil s'ouvre),
+  `lieu_porte` (La Porte et La Porte de l'étage : lumière dessous), `lieu_cloche` (La Cloche : elle balance et sonne), `lieu_repousse` (source
+  tiède), `lieu_carte_tresor` (parchemin cloué) ; Le Péage, La Longue-Vue et Le Bras droit gardent leur lieu, pièces immobiles. La feuille de
+  droite porte le titre, les lignes du jeu et CONTINUER (`grid:ack`). La Nuit a été retirée du jeu : pas de lieu.
+- Avis (`Notice`, par leur titre) : `lieu_ange` (Un ange majeur, immense, ses yeux clignent), `lieu_tresor` (Le Trésor, le coffre ouvert),
+  `lieu_faussee` (Case faussée, le sol fendu, la Porte qui a sauté), `lieu_nuee` (La nuée, des cartes qui flottent), Le Sacre, La Longue-Vue,
+  Le Bras droit. Le lieu immobile sous la feuille, la languette « suite » (`DrawNoticeScene`).
+- Tous les comptes rendus sont dans `scenes/lieu_rapports.js` (fonction `rapport`, mode `Info` : la maquette dessine CONTINUER).
+- Test au clic : lot Y (`-deck-click-lots Y`) ; le Péage est aussi vérifié au lot M. Sans les images d'un lieu, l'écran d'avant reprend.
+
 ## Le test au clic
 
 `-deck-click-lots L` : chaque lieu se charge (décor, pièces, bruits), chaque calque passe par toutes ses images, les 19 événements s'ouvrent l'un après

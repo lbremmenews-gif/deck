@@ -273,6 +273,8 @@ namespace Deck.UI
             PaperBack(_phase);
             // le Christ cosmique dans sa chambre, en plein écran (10 déc. au soir) ; sans ses images, la carte reste
             if (DrawChrist(v, f)) return;
+            // les autres lieux de la carte aussi (Loïc, 10 déc. au soir : « change toutes ces interfaces ») : CombatScreen.MapScenes.cs
+            if (DrawMapScene(v, f)) return;
             // La table (9 déc., identité des écrans hors combat) : la carte et la feuille du Chef sont deux feuilles posées sur une table sombre.
             // Sans l'image (Resources/Decors/table_carte), le papier nu reste.
             // Le livre (10 déc., demande de Loïc : « que la map de l'intro soit la même dans le jeu ») : la double page de l'intro, le plateau

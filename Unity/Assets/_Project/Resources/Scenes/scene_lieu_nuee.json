@@ -1,0 +1,107 @@
+{
+ "id": "lieu_nuee",
+ "layout": "objets",
+ "decor": "scene_lieu_nuee",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_lieu_nuee_carte_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 260,
+   "y": 460,
+   "w": 140,
+   "h": 180,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 4,
+   "rotT": 4.4,
+   "bob": 10,
+   "bobT": 3.4,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_nuee_carte_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 470,
+   "y": 400,
+   "w": 140,
+   "h": 180,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 4,
+   "rotT": 5.4,
+   "bob": 13,
+   "bobT": 4,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0.9,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_nuee_carte_2"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 640,
+   "y": 520,
+   "w": 140,
+   "h": 180,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 4,
+   "rotT": 6.4,
+   "bob": 16,
+   "bobT": 4.6,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1.8,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    7.8
+   ],
+   "sons": [
+    "vent",
+    ""
+   ],
+   "volume": 0.15,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 2,
+   "devant": false
+  }
+ ]
+}
