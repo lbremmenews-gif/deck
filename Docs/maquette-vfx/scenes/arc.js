@@ -37,8 +37,8 @@ window.SCENES.arc = S => {
     K.blob(x, r, 140, 950, 120, 30, '#f6e7b2', 4);
     [[104, 944], [140, 934], [176, 944]].forEach(q => K.blob(x, r, q[0], q[1], 10, 8, '#e0ac35', 2.5)); K.blob(x, r, 140, 960, 18, 13, '#e0ac35', 2.5);
   });
-  S.objet({ option: 0, piece: chunk, tag: [640, 400, 330, 122], bob: 7, bobT: 2.6, son: 'verre' });
-  S.objet({ option: 1, piece: foot, tag: [530, 880, 330, 122], bob: 0, son: 'verre' });
+  S.objet({ option: 0, piece: chunk, tag: [640, 400, 384, 122], bob: 7, bobT: 2.6, son: 'verre' });
+  S.objet({ option: 1, piece: foot, tag: [520, 880, 410, 122], bob: 0, son: 'verre' });
   S.calque({ frames: [g[0], '', g[1], ''], durees: [0.35, 0.5, 0.35, 0.6], devant: true });
   // le chatoiement : un voile clair qui passe sur l'arc
   const sheen = S.piece('chatoiement', 0, 440, 884, 580, (x, r) => { x.globalAlpha = 0.5; for (let i = 0; i < 6; i++) { const ro = R0 - i * DR - DR * 0.35; const pts = []; for (let k = 0; k <= 30; k++) { const a = Math.PI + Math.PI * k / 30; if (a > GAP0 && a < GAP1) continue; pts.push([CX + Math.cos(a) * ro, CY + Math.sin(a) * ro * 1.05]); } K.line(x, r, pts, 3, '#ffffff', 0.4); } });

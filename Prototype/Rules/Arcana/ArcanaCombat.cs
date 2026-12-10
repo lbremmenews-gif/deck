@@ -59,7 +59,7 @@ namespace Deck.Rules.Arcana
             h.Hp = l.Hp > 0 ? Math.Min(l.Hp, h.MaxHp) : h.MaxHp;
             h.StartHp = h.Hp;
             h.Voices = l.Possessed ? Math.Max(0, B.VoiceCharges + l.VoiceDelta) : 0;
-            h.EnergyNext = l.FirstTurnEnergy + l.Anointed;
+            h.EnergyNext = l.FirstTurnEnergy + l.Anointed + (l.AnointFights > 0 ? 1 : 0);
             h.Deck.AddRange(l.Deck);
             StyleProgress sp = ArcanaBag.Progress(Catalog, l);
             h.MasteryStyle = sp.Style; h.Mastery = sp.Level; h.StyleCards = sp.Count;

@@ -1950,7 +1950,10 @@ namespace Deck.Rules.Flow
                 e.extraLabel = _ev.Extra.Label + " : " + _ev.Extra.Text;
             }
             e.rules = _ev.Rules ?? ""; e.beforeCombat = _ev.BeforeCombat;
-            if (seat == Run.Possessed && _ev.Spoiled != null && _evStage == 0 && _evVote != null) { e.canSpoil = true; e.spoil = _evVote.Spoil; e.spoilLabel = _ev.Doors ? _ev.Spoiled.Label : ""; }
+            if (seat == Run.Possessed && _ev.Spoiled != null && _evStage == 0 && _evVote != null) { e.canSpoil = true; e.spoil = _evVote.Spoil; e.spoilLabel = _ev.Doors || _ev.Ordeal ? _ev.Spoiled.Label : ""; }
+            // L'Onction : seul le possédé sait quelle fiole est la bonne (tirée à l'ouverture du vote).
+            if (_ev.Vials && seat == Run.Possessed && _evStage == 0)
+                foreach (OptionV o in e.options) if (o.index == Run.VialGood) o.text = "Tu le sais, toi : c'est la bonne. " + o.text;
             if (_evStage == 2 && _chest != null)
             {
                 foreach (string id in _chest) e.relics.Add(RelicOf(Cat.Relics[id], Run.CanUse(seat, Cat.Relics[id])));

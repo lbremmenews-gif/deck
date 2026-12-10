@@ -1183,6 +1183,17 @@ namespace Deck.UI
             Check(eb != null && eb.id == "balance" && eb.myVote == 0, "un clic sur le plateau de gauche vote pour lui (vote " + (eb != null ? eb.myVote : -9) + ")");
             yield return Move(new Vector2(1400f, 160f));
             yield return Shot("../scenes/unity_balance_choisi.png");
+            // l'Onction (vote à patte levée, règle du 10 déc. au soir) : un clic sur la fiole de gauche ; les signes des votants partent du coin
+            // gauche de l'étiquette, le tampon « TON CHOIX » garde le coin droit (capture à relire : rien ne se touche)
+            game.ForceEvent("onction");
+            _c.SelectSeat(other); _c.SelectSeat(me);
+            Settle(); yield return new WaitForSecondsRealtime(1.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            yield return Click(Screen.DebugTargetStage("event:0"));
+            Settle(); yield return new WaitForSecondsRealtime(0.8f);
+            var eo = View(me).flow.evt;
+            Check(eo != null && eo.id == "onction" && eo.myVote == 0, "un clic sur la fiole de gauche vote pour elle (vote " + (eo != null ? eo.myVote : -9) + ")");
+            yield return Move(new Vector2(1400f, 160f));
+            yield return Shot("../scenes/unity_onction_choisi.png");
             _c.botsForOtherSeats = botsL;
             Settle();
         }

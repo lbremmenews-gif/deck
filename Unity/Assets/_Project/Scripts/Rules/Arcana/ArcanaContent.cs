@@ -603,12 +603,17 @@ namespace Deck.Rules.Arcana
             c.Add(new Objective { Id = "indemne", Name = "L'Indemne", Kind = ObjectiveKind.Indemne, Text = "Finis ce combat en meilleur état que tous les autres." });
 
             // ----- Les événements votés -----
-            c.Add(new VoteEvent { Id = "balance", Name = "La Balance", Mode = VoteMode.Secret, PossessedBreaksTies = true,
-                Text = "Une balance plus grande que vous. Deux plateaux vides. Un écriteau : « Posez un caillou. Un seul. »",
-                Why = "À deux contre deux, toute la table apprend de quel côté le possédé a voté.",
+            // Règles nouvelles des événements plats (demande du 10 décembre au soir, « comme pour les Backrooms ») : la Balance juste, la Gamelle,
+            // le Trou, l'Onction. Chiffres : Balance.Scales*, Gamelle*, Trou*, Vial* ; résolutions : ArcanaRun.ResolveScales, etc.
+            c.Add(new VoteEvent { Id = "balance", Name = "La Balance", Mode = VoteMode.Secret, Scales = true, Vocal = true, DiscussSeconds = 30,
+                Text = "Une balance plus grande que vous. Deux plateaux vides. Un écriteau : « Posez un caillou. Un seul. Je n'aime que la justice. »",
+                Rules = "Chacun pose un caillou en secret, à gauche ou à droite. Si la balance reste droite (autant de cailloux de chaque côté, à un près si vous êtes trois), "
+                    + "chacun récupère 10 PV et améliore une carte. Si elle penche, seul le côté lourd paie, moins : 8 PV à gauche, une carte améliorée à droite. "
+                    + "La table voit combien de cailloux sont tombés de chaque côté, jamais qui.",
+                Why = "Il faut s'entendre à voix haute sur qui pose où. Si la balance penche alors que tout le monde avait promis, quelqu'un a menti, mais le compte ne dit pas qui.",
                 Options = {
-                    Opt("Plateau de gauche", "Tout le monde récupère 18 PV.", "Le plateau de gauche descend.", Ev(EvOp.HealAll, 18)),
-                    Opt("Plateau de droite", "Tout le monde améliore deux cartes et perd 4 PV max.", "Le plateau de droite descend.", Ev(EvOp.UpgradeAll, 2), Ev(EvOp.MaxHpAll, -4)) } });
+                    Opt("Plateau de gauche", "Si elle penche à gauche : 8 PV chacun.", "Le plateau de gauche descend."),
+                    Opt("Plateau de droite", "Si elle penche à droite : une carte améliorée chacun.", "Le plateau de droite descend.") } });
             c.Add(new VoteEvent { Id = "arc", Name = "L'Arc", Mode = VoteMode.Unanimity,
                 Text = "Un arc-en-ciel est tombé assez bas pour qu'on le touche. Il est tiède, comme une promesse qu'on tient encore.",
                 Why = "Un seul bulletin bloque le meilleur gain. Tout le monde cherche le « contre ».",
@@ -622,14 +627,22 @@ namespace Deck.Rules.Arcana
                     Opt("Fouiller les poches", "Tout le monde gagne 35 pièces.", "Des clefs, un ticket, et bien plus de pièces que prévu.", Ev(EvOp.GoldAll, 35)),
                     Opt("Dormir dans les blés", "Tout le monde récupère 18 PV.", "Vous dormez. Personne ne rêve la même chose.", Ev(EvOp.HealAll, 18)) },
                 Extra = Opt("Secouer les habits", "Compte comme « Fouiller ». En plus, tout le monde perd 7 PV.", "Quelqu'un a dérangé les habits. Ils ont eu l'air de se retourner.", Ev(EvOp.LoseHpAll, 7)) });
-            c.Add(new VoteEvent { Id = "trou", Name = "Le Trou", Mode = VoteMode.Designate,
+            c.Add(new VoteEvent { Id = "trou", Name = "Le Trou", Mode = VoteMode.Designate, Ordeal = true, Vocal = true, DiscussSeconds = 30,
                 Text = "À force de gommer, on a troué la page. Dessous, c'est creux. Quelque chose y sourit et réclame une offrande.",
-                Why = "On regarde qui envoie qui. Le possédé pousse le plus fragile.",
-                Options = { Opt("Désigner celui qui descend", "Le désigné perd 10 PV. Les autres améliorent deux cartes.", "Il remonte. Il ne dit pas ce qu'il a vu.", Ev(EvOp.LoseHpOne, 10), Ev(EvOp.UpgradeOthers, 2)) } });
-            c.Add(new VoteEvent { Id = "gamelle", Name = "La Gamelle", Mode = VoteMode.Designate,
-                Text = "Une gamelle pleine, au milieu de rien. Il y a un nom écrit dessus. Ce n'est le nom d'aucun de vous.",
-                Why = "On voit qui nourrit qui.",
-                Options = { Opt("Désigner celui qui mange", "Le désigné récupère 30 PV.", "C'est ce qu'il préférait. Il ne sait pas comment il le sait.", Ev(EvOp.HealOne, 30)) } });
+                Rules = "Désignez qui descend. Le Trou mord ceux qui ne sont pas à lui (10 PV), sauf une fois sur trois. Le possédé, il ne le mord jamais : "
+                    + "sauf s'il le veut, pour ne pas se trahir. Les autres améliorent deux cartes. On saura seulement s'il est remonté mordu ou non.",
+                Why = "Une ordalie : remonter indemne rend suspect, mais un honnête a une chance sur trois d'être épargné. Le possédé choisit lui-même s'il se laisse mordre.",
+                Options = { Opt("Désigner celui qui descend", "Il est mordu (10 PV), sauf une fois sur trois, et jamais s'il est possédé. Les autres améliorent deux cartes.", "") },
+                Spoiled = Opt("Se laisser mordre quand même", "Gratuit. Si on te désigne, le Trou te mord comme un honnête.", "") });
+            c.Add(new VoteEvent { Id = "gamelle", Name = "La Gamelle", Mode = VoteMode.Secret, Chicken = true, Vocal = true, DiscussSeconds = 30,
+                Text = "Une gamelle pleine, au milieu de rien. Il y a un nom écrit dessus. Ce n'est le nom d'aucun de vous. À côté, un distributeur : « Prenez un numéro ».",
+                Rules = "Chacun choisit en secret : attendre son tour, ou se servir. Si personne ne se sert, on partage : 8 PV chacun. "
+                    + "Si un seul se sert, il vide la gamelle : 30 PV pour lui, et tout le monde saura qui. Si deux ou plus se servent, elle se renverse : "
+                    + "personne ne mange, et chacun d'eux perd 5 PV.",
+                Why = "La poule mouillée : se servir paie gros si on est seul, mais on est nommé. Le possédé peut se servir pour ruiner le partage, et se faire voir.",
+                Options = {
+                    Opt("Attendre son tour", "Si personne ne se sert : 8 PV chacun.", ""),
+                    Opt("Se servir", "Seul : 30 PV pour toi, et on saura qui. À plusieurs : ça se renverse, 5 PV de moins.", "") } });
             c.Add(new VoteEvent { Id = "guichet", Name = "Le Guichet", Mode = VoteMode.Secret, Naming = true, NamingThreshold = 2, Vocal = true, DiscussSeconds = 30,
                 Text = "Un guichet au milieu du chemin. Derrière la vitre, personne. Sur la tablette, un formulaire de dénonciation et un crayon au bout d'une ficelle.",
                 Rules = "Chacun écrit en secret le nom du joueur qu'il croit possédé, ou coche « personne ». Un joueur dénoncé 2 fois ou plus reçoit une Malédiction dans son deck. "
@@ -640,10 +653,14 @@ namespace Deck.Rules.Arcana
                 Text = "Un marteau de juge posé sur une souche, trop lourd pour une seule patte. Celui qui le soulève devra frapper quelqu'un.",
                 Why = "La table confie un pouvoir à un joueur, qui punit celui qu'il soupçonne. Si elle le confie au possédé, il frappe un innocent.",
                 Options = { Opt("Désigner qui porte le Marteau", "Le désigné choisit un autre joueur et le punit : saisir la moitié de son argent, lui confisquer un souvenir, ou le bâillonner.", "Il soulève le Marteau. Tout le monde recule d'un pas.", Ev(EvOp.Hammer)) } });
-            c.Add(new VoteEvent { Id = "onction", Name = "L'Onction", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45,
-                Text = "Une fiole d'huile tiède, assez pour un seul front. Celui qui la reçoit ira plus vite que les autres, jusqu'au bout.",
-                Why = "Un pouvoir durable pour un seul. Donné au possédé, il est perdu pour le combat final.",
-                Options = { Opt("Désigner qui reçoit l'huile", "Le désigné a 1 énergie de plus au premier tour de chaque combat.", "L'huile coule. Ça sent le pain chaud.", Ev(EvOp.Anoint, 1)) } });
+            c.Add(new VoteEvent { Id = "onction", Name = "L'Onction", Mode = VoteMode.Public, Vials = true, Vocal = true, DiscussSeconds = 45,
+                Text = "Deux fioles d'huile tiède sur un plateau d'argent. L'une sent le pain chaud, l'autre presque. Une seule bouche peut le dire.",
+                Rules = "La table choisit une fiole, à patte levée, et tout le monde la boit. La bonne : 1 énergie de plus au premier tour des 3 prochains combats, "
+                    + "pour chacun. La mauvaise : chacun perd 6 PV. Le possédé, lui, sait laquelle est la bonne. Après, tout le monde saura.",
+                Why = "Le possédé sait : il pousse vers la mauvaise sans en avoir l'air. Ensuite, la table sait qui a levé la patte pour quoi.",
+                Options = {
+                    Opt("La fiole de gauche", "Bonne : 1 énergie de plus au premier tour, 3 combats. Mauvaise : 6 PV de moins.", ""),
+                    Opt("La fiole de droite", "Bonne : 1 énergie de plus au premier tour, 3 combats. Mauvaise : 6 PV de moins.", "") } });
             c.Add(new VoteEvent { Id = "garde", Name = "Le Tour de Garde", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45,
                 Text = "La nuit tombe d'un coup, comme un rideau. Il faut que l'un de vous veille pendant que les autres dorment. Choisissez bien à qui vous tournez le dos.",
                 Why = "La table accorde sa confiance à un joueur. S'il est loyal, tout va bien. Si c'est le possédé, il ouvre la porte : les anges du prochain combat sont plus forts, et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.",

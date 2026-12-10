@@ -57,8 +57,9 @@
       [[x0 + 18, y0 + 18], [x1 - 18, y0 + 18], [x1 - 18, y1 - 18], [x0 + 18, y1 - 18]].forEach(q => K.blob(x, r, q[0], q[1], 9, 9, o.stud || C.STONE2, 3));
       for (let i = 0; i < 7; i++) { const yy = y0 + 60 + r() * (y1 - y0 - 120), xx = r() < 0.5 ? x0 + 30 + r() * 20 : x1 - 50 - r() * 20; K.line(x, r, [[xx, yy], [xx + 8 + r() * 10, yy + 6 + r() * 10]], 1.6, C.STONE2, 0.5); }
     } else if (kind === 'parchemin') {
-      box(x, r, x0 + 10, y0 + 26, x1 - 10, y1 - 26, o.fill || C.PAPER, 5);
-      [y0 + 18, y1 - 18].forEach((yy, i) => { K.shape(x, r, [[x0 - 14, yy - 22], [x1 + 14, yy - 22], [x1 + 14, yy + 22], [x0 - 14, yy + 22]], '#e2d3ae', 5);
+      // le rouleau du haut reste au-dessus du titre (le jeu l'écrit de y 157 à 227 : retour du PC, Arc et Champ)
+      box(x, r, x0 + 10, y0 - 6, x1 - 10, y1 - 26, o.fill || C.PAPER, 5);
+      [y0 - 12, y1 - 18].forEach((yy, i) => { K.shape(x, r, [[x0 - 14, yy - 22], [x1 + 14, yy - 22], [x1 + 14, yy + 22], [x0 - 14, yy + 22]], '#e2d3ae', 5);
         K.blob(x, r, x0 - 14, yy, 12, 22, '#cdbb92', 4); K.blob(x, r, x1 + 14, yy, 12, 22, '#cdbb92', 4); K.line(x, r, [[x0, yy + (i ? -8 : 8)], [x1, yy + (i ? -8 : 8)]], 1.6, C.STONE2, 0.5); });
     } else if (kind === 'panneau') {
       box(x, r, x0 - 14, y0 - 14, x1 + 14, y1 + 14, o.wood || C.WOOD, 7);
@@ -88,8 +89,9 @@
     } else {   // parchemin pendu à deux ficelles
       [[620, -10, 640, y0 + 14], [1300, -10, 1280, y0 + 14]].forEach(l => K.line(x, r, [[l[0], l[1]], [l[2], l[3]]], 3, INK, 0.3));
       shadow(x, 0.22, () => { x.fillStyle = INK; x.fillRect(x0 + 10, y0 + 12, x1 - x0, y1 - y0); });
-      box(x, r, x0 + 6, y0 + 10, x1 - 6, y1 - 10, o.fill || C.PAPER, 5);
-      [y0 + 8, y1 - 8].forEach(yy => { K.shape(x, r, [[x0 - 10, yy - 13], [x1 + 10, yy - 13], [x1 + 10, yy + 13], [x0 - 10, yy + 13]], '#e2d3ae', 4); K.blob(x, r, x0 - 10, yy, 8, 13, '#cdbb92', 3); K.blob(x, r, x1 + 10, yy, 8, 13, '#cdbb92', 3); });
+      // le rouleau du bas passe sous la ligne des bulletins (y 297 à 320 : retour du PC, Couronnement, Enlèvement, Trou)
+      box(x, r, x0 + 6, y0 + 10, x1 - 6, y1 + 4, o.fill || C.PAPER, 5);
+      [y0 + 8, y1 + 10].forEach(yy => { K.shape(x, r, [[x0 - 10, yy - 13], [x1 + 10, yy - 13], [x1 + 10, yy + 13], [x0 - 10, yy + 13]], '#e2d3ae', 4); K.blob(x, r, x0 - 10, yy, 8, 13, '#cdbb92', 3); K.blob(x, r, x1 + 10, yy, 8, 13, '#cdbb92', 3); });
     }
   }
   // ---------- la bande où se tiennent les cartes (mise en page « heros ») : claire derrière les noms (y 736 à 770)
@@ -97,7 +99,8 @@
     o = o || {};
     if (kind === 'planches') {
       box(x, r, 470, 690, 1600, 800, o.fill || '#c99a5b', 6);
-      for (let i = 0; i < 9; i++) K.line(x, r, [[470 + i * 126, 694], [478 + i * 126, 796]], 2.2, C.WOOD2, 0.5);
+      // les joints des planches tombent entre les noms des cartes (x 625, 895, 1165, 1435), jamais dedans (retour du PC)
+      [560, 760, 1030, 1300, 1530].forEach(jx => K.line(x, r, [[jx, 694], [jx + 6, 796]], 2.2, C.WOOD2, 0.5));
       K.line(x, r, [[474, 724], [1596, 722]], 2, C.WOOD2, 0.5);
     } else if (kind === 'tapis') {
       K.shape(x, r, [[500, 690], [1570, 690], [1600, 800], [470, 800]], o.fill || '#a84a3a', 6);
@@ -105,10 +108,20 @@
       K.shape(x, r, [[560, 728], [1520, 728], [1530, 774], [550, 774]], o.inner || '#e9d3a8', 3);
     } else if (kind === 'dalle') {
       box(x, r, 480, 690, 1590, 800, o.fill || '#d8ccb0', 6);
-      for (let i = 1; i < 6; i++) K.line(x, r, [[480 + i * 185, 692], [484 + i * 185, 798]], 2.2, C.STONE2, 0.4);
+      [760, 1030, 1300].forEach(jx => K.line(x, r, [[jx, 692], [jx + 4, 798]], 2.2, C.STONE2, 0.4));
     } else {   // herbe rase et un sentier clair
       K.shape(x, r, [[470, 700], [1600, 696], [1610, 800], [460, 804]], o.fill || '#e3d6a8', 5);
     }
+  }
+
+  // ---------- la fiche des PV : la colonne des PV des autres (x 0 à 490, y 66 à 270) s'écrit en encre sombre ; sur un décor de nuit ou chargé,
+  // elle devenait illisible (retour du PC, 10 déc. : Archives, Enlèvement, Tour de Garde, Offrande, Reliquaire). Une feuille claire, scotchée.
+  const FICHE = { x0: 12, y0: 58, x1: 494, y1: 280 };
+  function fiche(x, r) {
+    const { x0, y0, x1, y1 } = FICHE;
+    shadow(x, 0.25, () => { x.fillStyle = INK; x.fillRect(x0 + 8, y0 + 10, x1 - x0, y1 - y0); });
+    K.shape(x, r, [[x0, y0 + 2], [x1, y0], [x1 - 2, y1], [x0 + 2, y1 - 2]], '#efe6cf', 5);
+    [[x0 + 40, y0 + 2, -0.6], [x1 - 40, y0, 0.6]].forEach(t => { x.save(); x.translate(t[0], t[1]); x.rotate(t[2]); x.globalAlpha = 0.85; K.shape(x, r, [[-34, -12], [34, -12], [34, 12], [-34, 12]], '#d9cfae', 3); x.restore(); });
   }
 
   // ---------- l'étiquette des réponses (une seule image, étirée par le jeu à la taille de chaque réponse)
@@ -127,7 +140,7 @@
   // film : en secondes ; rend aussi les images de la maquette à 12 images par seconde (pour un petit film à montrer)
   function build(id, ev, wantMock, film) {
     const pieces = {}, canv = {}, spec = { id: id, layout: 'objets', decor: 'scene_' + id, objets: [], calques: [] };
-    let decor = null;
+    let decor = null, nue = false;
     const api = {
       C, K, L, mk, box, text, wrap, glow, vignette, sky, shadow, enseigne, bande, ev,
       // les textes de la maquette, pour un lieu qui n'est pas un événement voté (le Christ cosmique) : à appeler en premier
@@ -135,7 +148,9 @@
       // le support du texte, aussi haut qu'il le faut pour les textes de l'événement
       support: (x, r, kind, o) => support(x, r, kind, Object.assign({ y1: sheetBottom(ev) }, o || {})),
       layout: v => { spec.layout = v; },
-      decor: fn => { decor = mk(1920, 1080, x => { const r = K.rnd(9000 + id.length * 31 + id.charCodeAt(0)); fn(x, r); }); return decor; },
+      decor: fn => { decor = mk(1920, 1080, x => { const r = K.rnd(9000 + id.length * 31 + id.charCodeAt(0)); fn(x, r); if (!nue) fiche(x, K.rnd(77)); }); return decor; },
+      // un lieu qui garde sa colonne des PV nue (à appeler avant decor)
+      sansFiche: () => { nue = true; },
       // une pièce : dessinée en coordonnées de l'écran, découpée dans le cadre (x0, y0, w, h)
       piece: (name, x0, y0, w, h, fn) => {
         const full = 'scene_' + id + '_' + name;

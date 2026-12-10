@@ -10,8 +10,31 @@ Maquettes : `/mnt/project-files/evenements/les-19-lieux.png` (planche), `maquett
 
 | Mise en page | Événements |
 | --- | --- |
-| **objets** : le texte sur un support à droite (x 884 à 1742), les réponses à gauche | balance (deux plateaux), arc (un morceau / le pied de l'arc), champ (le manteau, le nid, le chapeau = bulletin en plus du possédé), offrande (le tronc / le manteau à l'enveloppe), pari (le ticket / la porte du combat), archives (le tiroir aux dossiers / les tiroirs du bas), casiers (le casier à enveloppe / le casier à malle) |
-| **heros** : vote où l'on désigne un joueur ; titre sur l'enseigne du haut (x 500 à 1420, y 72 à 336), les cartes des joueurs entrent dans le lieu, la chose de l'événement est dessinée à gauche (x 40 à 470) | marteau, guichet, trou, gamelle, onction, garde, reliquaire, couronnement, serrure, enlevement, fez, fouille |
+| **objets** : le texte sur un support à droite (x 884 à 1742), les réponses à gauche | balance (deux plateaux), arc (un morceau / le pied de l'arc), champ (le manteau, le nid, le chapeau = bulletin en plus du possédé), offrande (le tronc / le manteau à l'enveloppe), pari (le ticket / la porte du combat), archives (le tiroir aux dossiers / les tiroirs du bas), casiers (le casier à enveloppe / le casier à malle), gamelle (le distributeur « Prenez un numéro » / la gamelle), onction (la fiole de gauche / la fiole de droite) |
+| **heros** : vote où l'on désigne un joueur ; titre sur l'enseigne du haut (x 500 à 1420, y 72 à 336), les cartes des joueurs entrent dans le lieu, la chose de l'événement est dessinée à gauche (x 40 à 470) | marteau, guichet, trou, garde, reliquaire, couronnement, serrure, enlevement, fez, fouille |
+
+## Les règles nouvelles des événements plats (10 déc. au soir)
+
+Demande relayée : « donne aussi des règles nouvelles et originales aux événements les plus plats, comme tu l'as fait pour les Backrooms ».
+Chiffres dans `Balance` (ArcanaDefs.cs), résolutions dans `ArcanaEvents.cs` (`ResolveScales`, `ResolveChicken`, `ResolveOrdeal`, `ResolveVials`), tests `EvenementsPlatsTests`.
+
+- **La Balance juste** (secret) : chacun pose un caillou. Balance droite (autant de chaque côté, à un près si vous êtes trois) : 10 PV et une carte
+  améliorée pour tous. Penchée : seul le côté lourd paie, moins (8 PV à gauche, une carte à droite). On lit le compte de l'urne, jamais qui.
+- **La Gamelle** (secret, la poule mouillée) : attendre son tour ou se servir. Personne ne se sert : 8 PV chacun. Un seul : 30 PV pour lui, et tout le
+  monde sait qui. Deux ou plus : ça se renverse, 5 PV de moins pour chacun d'eux.
+- **Le Trou** (on désigne, l'ordalie) : le Trou mord le désigné (10 PV) sauf une fois sur trois ; il ne mord jamais le possédé, sauf si celui-ci a coché
+  « Se laisser mordre quand même » (gratuit). Les autres améliorent deux cartes.
+- **L'Onction** (à patte levée, le possédé sait) : deux fioles, une seule bonne (`ArcanaRun.VialGood`). Le possédé lit « Tu le sais, toi : c'est la bonne »
+  sur la sienne. Bonne : 1 énergie de plus au premier tour des 3 prochains combats pour tous (`HeroLoadout.AnointFights`). Mauvaise : 6 PV de moins
+  pour tous, et la table apprend laquelle était la bonne.
+
+## Retouches après le PC (lot L du 10 déc.)
+
+- `scenekit.js` : une **fiche claire** scotchée sous la colonne des PV (x 12 à 494, y 58 à 280) dans tous les lieux (`S.sansFiche()` pour s'en passer) ;
+  rouleau du haut du support parchemin au-dessus du titre ; rouleau du bas de l'enseigne parchemin sous les bulletins ; joints des bandes entre les noms.
+- Arc : étiquettes plus larges ; Fez : les mots sont griffés dans le pied ; Guichet : le chemin file vers le guichet, l'enseigne sous la fiche.
+- `SceneTag` : le nom d'une réponse tient sur une ligne (il rétrécit), le tampon « TON CHOIX » monte au-dessus du coin droit, les signes des votants
+  partent du coin gauche.
 
 Pas encore de lieu : les zones secrètes, la Carte au trésor (elles gardent le livre). Les étapes après le vote (coffre, marteau, résultats) gardent leur écran.
 
