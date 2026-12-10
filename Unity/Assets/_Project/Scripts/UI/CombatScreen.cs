@@ -672,6 +672,7 @@ namespace Deck.UI
             if (_robotLimbs.Count == 0) ReleaseRobotSheets();
             string demonBefore = _demonClass;
             SyncDemon(v); // la Révélation : la carte du révélé prend sa forme démoniaque
+            SyncFused(v); // le combat final : Melchisédech porte l'animal du possédé
             // les anges qui laissent la place au révélé ne meurent pas : pas de cendre (elle couvrait la carte démoniaque, capture du 9 décembre)
             bool revealSwap = demonBefore.Length == 0 && _demonClass.Length > 0;
             var seen = new HashSet<int>();
@@ -762,6 +763,8 @@ namespace Deck.UI
             if (robot >= 0) key += ":robot" + robot;
             string demon = DemonFor(u, kind);
             if (demon.Length > 0) key += ":demon:" + demon;
+            string fused = fezOn ? "" : FusedFor(u, kind);
+            if (fused.Length > 0) key += ":fused:" + fused;
             if (_unitsById.TryGetValue(u.id, out UnitW existing))
             {
                 if (existing.key == key && Mathf.Approximately(existing.w, w))
@@ -808,6 +811,7 @@ namespace Deck.UI
                 Texture2D flip = _art != null ? _art.FlipFor(still) : null;
                 if (fezOn && flip != null) flip = FezVariant(flip) ?? flip;
                 else if (robot >= 0 && flip != null) { Texture2D rv = RobotVariant(flip, robot); if (rv != null) { flip = rv; DebugRobotCards++; } }
+                else if (fused.Length > 0) { Texture2D fv = FusedSheet(fused); if (fv != null) { flip = fv; DebugFusedSheet = fv.name; } }
                 // la Révélation : la forme démoniaque du héros révélé, à la place du portrait de Melchisédech
                 if (demon.Length > 0) { Texture2D dv = DemonSheet(demon); if (dv != null) { flip = dv; DebugDemonSheet = dv.name; } }
                 if (_art != null && _art.cardInk != null)

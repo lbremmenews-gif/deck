@@ -22,12 +22,12 @@ namespace Deck.UI
             return FilmPlayer.Play(name, () => Redraw());
         }
 
-        /// <summary>Le possédé se dévoile : son film (une version par héros) passe d'abord, puis le bandeau et le son. Faux sans film.</summary>
+        /// <summary>Le possédé se dévoile : son film (une version par table et par possédé) passe d'abord, puis le bandeau et le son. Faux sans film.</summary>
         private bool RevelationFilm(F.FlowView f, Action after)
         {
             if (f == null || f.grid == null || f.grid.revealer < 0) return false;
             string hero = ClassOf(f, f.grid.revealer);
-            return hero.Length > 0 && FilmPlayer.Play(FilmNames.Revelation(hero), after);
+            return hero.Length > 0 && FilmPlayer.Play(FilmNames.Revelation(f.seats.Select(s => s.classId).ToList(), hero), after);
         }
     }
 }
