@@ -2044,6 +2044,8 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.5f);
             PlayerView v1 = View(me);
             Check(v1.flow.phase != Elec || v1.flow.seats.Any(s => s.player == me && s.ready), "un clic sur VOTER donne ma voix");
+            Check(v1.flow.phase != Elec || Screen.DebugGridElectRing == cand, "élection à l'encre : le rond rouge entoure le sceau choisi (" + Screen.DebugGridElectRing + ", voulu " + cand + ")");
+            if (v1.flow.phase == Elec) yield return Shot("../grande-carte/unity_election_mon_vote.png");
             // 2. la boule de voyance (demande de Loïc du 9 décembre) : la table voit le Chef penché dessus, sans chiffre ; le Chef la clique,
             //    elle s'éclaire pour lui seul, puis il annonce. Les robots sont coupés le temps de regarder les deux vues.
             ok = _c.AdvanceUntil(me, v => v.flow.phase == Lant || v.flow.phase == Move, 400);
@@ -2096,6 +2098,7 @@ namespace Deck.UI
             ok = _c.AdvanceUntil(me, v => v.flow.phase == Move, 600);
             Settle(); yield return new WaitForSecondsRealtime(0.8f);
             Check(ok && Screen.DebugGridDirs >= 2, "le vote de direction : " + Screen.DebugGridDirs + " directions, " + Screen.DebugGridAnnounces + " annonces écrites");
+            Check(Screen.DebugGridRose, "vote de direction : la rose des vents à l'encre est sur la page de droite");
             yield return Shot("../grande-carte/unity_direction.png");
             // la Nuit est retirée (demande de Loïc) : la carte ne s'assombrit plus, le sous-boss ne vient plus quand on traîne
             Check(!Screen.DebugGridNight, "plus de Nuit : la carte garde son papier clair");
@@ -2706,7 +2709,8 @@ namespace Deck.UI
                     _c.SelectSeat(loyal); Settle();
                     for (float w = 0f; !FilmPlayer.Playing && w < 4f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
                     string film = FilmPlayer.Current; int sfx0 = Sfx.Played;
-                    Check(film.StartsWith("revelation_"), "lot M : le film de la Révélation part (« " + film + " »)");
+                    if (film.Length == 0) Debug.Log("[CLIC] lot M : pas de film de Révélation pour cette table (" + cls + ") : les films n'existent que pour la table de base");
+                    else Check(film.StartsWith("revelation_"), "lot M : le film de la Révélation part (« " + film + " »)");
                     yield return new WaitForSecondsRealtime(2.4f);
                     yield return new WaitForEndOfFrame();
                     var tex = ScreenCapture.CaptureScreenshotAsTexture();
@@ -2889,6 +2893,7 @@ namespace Deck.UI
         /// Le guide de Salem (coupé pendant ce test) : sa bulle posée à la main sur l'écran du moment, à la place qu'elle y aurait ;
         /// sa place au journal, une capture dans salem/, puis on la retire.
         /// </summary>
+        private bool _catShots;
         private IEnumerator GuideOverlay(string key, string shot, bool withOff = false)
         {
             // une cinématique (la possession, une révélation) peut couvrir l'écran : on la passe d'abord
@@ -2901,6 +2906,13 @@ namespace Deck.UI
             Debug.Log("[CLIC] bulle de Salem « " + key + " » : x " + Mathf.RoundToInt(b.anchoredPosition.x) + " à " + Mathf.RoundToInt(b.anchoredPosition.x + b.sizeDelta.x)
                       + ", y " + Mathf.RoundToInt(-b.anchoredPosition.y) + " à " + Mathf.RoundToInt(-b.anchoredPosition.y + b.sizeDelta.y) + (Screen.DebugGuideHidden > 0 ? " ; phrases cachées sous la bulle : " + Screen.DebugGuideHidden : ""));
             yield return Shot("../salem/unity_bulle_" + shot + ".png");
+            if (!_catShots && b.sizeDelta.y > 100f)
+            {
+                // Salem animé dans sa bulle : trois captures à 1 s d'écart (queue, tête, yeux, bouche changent)
+                _catShots = true;
+                Check(Screen.DebugGuideCatAnimated, "Salem : le chat de la bulle est animé (« " + key + " »)");
+                for (int k = 1; k <= 3; k++) { yield return new WaitForSecondsRealtime(1f); yield return Shot("../salem/unity_bulle_chat_" + k + ".png"); }
+            }
             Screen.DebugGuideShow(null);
             yield return null;
         }

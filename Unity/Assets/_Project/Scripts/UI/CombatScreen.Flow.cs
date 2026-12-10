@@ -484,6 +484,7 @@ namespace Deck.UI
         {
             if (_noticeLayer != null) UiKit.Clear(_noticeLayer);
             _noticeShownId = -1;
+            DebugNoticeSceneId = ""; // l'avis refermé ne laisse pas son lieu aux essais
         }
 
         private void DrawNotice(PlayerView v, F.FlowView f)
