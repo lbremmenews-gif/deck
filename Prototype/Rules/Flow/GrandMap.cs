@@ -29,6 +29,8 @@ namespace Deck.Rules.Flow
         public bool Seen, Done;
         /// Faussée par le possédé : y entrer fait sauter la Porte ailleurs.
         public bool Rigged;
+        /// Gâtée ou changée en ange majeur par le possédé (pas un Autel ni un ange majeur d'origine) : en y entrant, la table le lit.
+        public bool Sabotaged;
         public string Encounter;
         public int Secret = -1;
     }
@@ -36,13 +38,15 @@ namespace Deck.Rules.Flow
     public sealed class MapAnnounce
     {
         public int X, Y, Val, Step, Epoch;
-        /// Le siège du Chef ; -1 : un Gardien vaincu (chiffre sûr) ; -2 : le Christ cosmique (juste une fois sur deux).
+        /// Le siège du Chef ; -1 : un Gardien vaincu (chiffre sûr) ; -2 : le Christ cosmique (juste une fois sur deux) ; -3 : la lucarne (sûr, un seul siège).
         public int By;
         public bool Sure;
         /// Vrai dès que la Porte a bougé depuis : l'annonce ne vaut plus rien.
         public bool Old;
         /// Ce que la Lanterne montrait vraiment (jamais dans la vue ; pour la fin de partie et les tests).
         public int Truth;
+        /// Une annonce que voit un seul siège (-1 : toute la table). La lucarne du Christ cosmique : By = -3, la vraie distance.
+        public int PrivateTo = -1;
     }
 
     public sealed class GrandMapRules
@@ -205,11 +209,11 @@ namespace Deck.Rules.Flow
 
         /// Gâter : un événement voisin devient un Autel du Prêtre. La table voit toujours un événement.
         public bool CanSpoil(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && (c.Kind == CaseKind.Event || c.Kind == CaseKind.Tresor) && c.Mask == CaseKind.Hidden;
-        public bool Spoil(MapCase c) { if (!CanSpoil(c)) return false; c.Mask = c.Kind; c.Kind = CaseKind.Piege; return true; }
+        public bool Spoil(MapCase c) { if (!CanSpoil(c)) return false; c.Mask = c.Kind; c.Kind = CaseKind.Piege; c.Sabotaged = true; return true; }
 
         /// Lâcher un ange majeur : une case ordinaire voisine devient un combat de mini-boss. La table voit toujours l'ancienne case.
         public bool CanAmbush(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden;
-        public bool Ambush(MapCase c) { if (!CanAmbush(c)) return false; c.Mask = c.Kind; c.Kind = CaseKind.Elite; return true; }
+        public bool Ambush(MapCase c) { if (!CanAmbush(c)) return false; c.Mask = c.Kind; c.Kind = CaseKind.Elite; c.Sabotaged = true; return true; }
 
         /// Fausser : si la table entre sur cette case, la Porte saute au hasard sur une autre case.
         public bool CanRig(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && c != Door;
@@ -297,6 +301,9 @@ namespace Deck.Rules.Flow
 
         /// Un Gardien vaincu : la vraie distance, dite à tous.
         public MapAnnounce AnnounceSure() => Announce(-1, DoorDistance, true);
+
+        /// La lucarne du Christ cosmique : la vraie distance, pour ce siège seul.
+        public MapAnnounce AnnouncePrivate(int seat) { MapAnnounce a = Announce(-3, DoorDistance, true); a.PrivateTo = seat; return a; }
 
         /// Le Christ cosmique : il jure une distance, juste une fois sur deux.
         public MapAnnounce AnnounceChrist()

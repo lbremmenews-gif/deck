@@ -48,7 +48,20 @@ Un lieu = un fichier `Docs/maquette-vfx/scenes/<id>.js` (voir `scenekit.js` : `S
 `S.support`, `S.enseigne`, `S.bande`). Les textes des maquettes sont lus dans `ArcanaContent.cs`.
 
 Bruits neufs (chaine, vent, ronflement, goutte, feu, grillons, ovni, bip) : `python3 Audio/outils/bruitages_scenes.py Unity/Assets/_Project/Resources/Audio/Sons`
-(à part de `bruitages.py`, pour ne pas changer le tirage des autres bruits).
+(à part de `bruitages.py`, pour ne pas changer le tirage des autres bruits). Les bruits ajoutés après coup (`singes`) sont dans `S2`,
+calculés après les autres : les fichiers d'avant ne bougent pas.
+
+## Le Christ cosmique (case 13 de la grande carte)
+
+Demande de Loïc du 10 décembre au soir (« et l'event du christ cosmique ? »), traité comme les Backrooms. Ce n'est pas un événement voté
+mais un lieu de la carte : `scenes/christ.js` appelle `S.textes({...})` pour donner ses textes à la maquette. Lui debout sur son lit, la
+flûte de Pan, l'auréole au bout de son fil (le dessin de `etats.js`, christCard, en grand ×2,6), cinq singes en ronde (8 images × 2 calques,
+ceux du fond derrière lui), la lucarne et sa longue-vue, la lampe à lave, l'encens ; bruits `flute` et `singes`.
+Règle (`ArcanaGame.ResolveChrist`) : chacun en secret, ses mains (+`ChristHeal` PV) ou la lucarne (la vraie distance jusqu'à la Porte, pour
+soi seul : annonce `By = -3`, `PrivateTo`, ligne `GridV.privateLine`) ; s'il y a au moins un croyant, il jure une distance (juste une fois sur
+deux). La table lit combien ont cru, jamais qui. Écran : `CombatScreen.Christ.cs` (le vote passe par `DrawScene` avec un `EventV` fabriqué,
+le clic envoie `PlaceVote` ; le compte rendu reste dans la chambre, l'encadré « TOI SEUL, PAR LA LUCARNE », CONTINUER). Sans les images, l'écran
+de la carte reprend. Test au clic : lot X. Caricature dessinée : jamais de nom ni de photo.
 
 ## Le test au clic
 

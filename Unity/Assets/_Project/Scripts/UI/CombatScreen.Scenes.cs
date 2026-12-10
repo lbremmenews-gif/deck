@@ -62,6 +62,9 @@ namespace Deck.UI
         public int DebugSceneObjets { get; private set; }
         public string DebugSceneId { get; private set; } = "";
 
+        /// <summary>Ce que le clic d'une réponse envoie : le vote d'un événement, ou celui d'un lieu de la carte (le Christ cosmique, CombatScreen.Christ.cs).</summary>
+        private FK _sceneClick = FK.VoteEvent;
+
         /// <summary>La description du lieu d'un événement (Resources/Scenes/scene_&lt;id&gt;.json), ou null.</summary>
         public static SceneSpec SceneOf(string id)
         {
@@ -225,7 +228,8 @@ namespace Deck.UI
                 }
                 if (can)
                 {
-                    Action click = extra ? (Action)(() => PlayFlow(FK.ExtraBallot)) : () => PlayFlow(FK.VoteEvent, idx);
+                    FK kind = _sceneClick;   // lu ici : le champ revient à VoteEvent une fois le lieu dessiné
+                    Action click = extra ? (Action)(() => PlayFlow(FK.ExtraBallot)) : () => PlayFlow(kind, idx);
                     MakeClickable(im, click);
                     MakeClickable(tag, click);
                     HoverLift.Add(im, holder, new Vector2(0f, -8f));

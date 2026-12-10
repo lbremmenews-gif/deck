@@ -62,7 +62,7 @@ namespace Deck.UI
         public int DebugGridCrowns;
         private int _gridCoupPick = -1;   // le sabotage choisi par le possédé, en attente de sa case (-1 : aucun)
         /// <summary>Pour le test : boutons de direction proposés pour le sabotage choisi.</summary>
-        public int DebugGridSabDirs, DebugGridRigged, DebugGridCoupsDone;
+        public int DebugGridSabDirs, DebugGridRigged, DebugGridCoupsDone, DebugGridSabLeft = -1;
         public int DebugGridCoupPick => _gridCoupPick;
         private static readonly Color GridViolet = UiKit.Hex(0x8a5fd0);
         private static readonly Color GridDark = UiKit.Hex(0x2a2630), GridBack = UiKit.Hex(0x3a3640), GridSeenPaper = UiKit.Hex(0xf1e7cf), GridDonePaper = UiKit.Hex(0xd6ccb4);
@@ -171,7 +171,7 @@ namespace Deck.UI
                 case 10: return "Une couronne, une seule : la table choisit qui la porte.";
                 case 11: return "Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.";
                 case 12: return "Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.";
-                case 13: return "Il soigne chacun de " + F.ArcanaGame.ChristHeal + " PV, et jure une distance jusqu'à la Porte. Il a raison une fois sur deux.";
+                case 13: return "Chacun choisit en secret : ses mains (" + F.ArcanaGame.ChristHeal + " PV), ou la lucarne (la vraie distance jusqu'à la Porte, pour soi seul). Puis il jure une distance : juste une fois sur deux.";
                 case 14: return "Melchisédech la garde. Y entrer lance le combat final.";
                 case 15: return "La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.";
                 case 16: return "Une source tiède : le bras donné y repousse.";
@@ -226,12 +226,13 @@ namespace Deck.UI
         {
             if (by == -1) return UiKit.Ink;
             if (by == -2) return GridGold;
+            if (by == -3) return UiKit.Red;
             F.SeatV s = f.seats.FirstOrDefault(x => x.player == by);
             return s != null ? ClassInk(s.classId) : UiKit.Ink;
         }
 
         private string GridAuthorName(F.FlowView f, int by, int me)
-            => by == -1 ? "Un Gardien" : by == -2 ? "Le Christ cosmique" : ClueName(f, by, me);
+            => by == -1 ? "Un Gardien" : by == -2 ? "Le Christ cosmique" : by == -3 ? "Toi, par la lucarne" : ClueName(f, by, me);
 
         /// <summary>Ce qui change l'écran de la carte (pour ne le redessiner que quand il le faut).</summary>
         private static string GridSignature(F.FlowView f)
@@ -268,8 +269,10 @@ namespace Deck.UI
             // la boule troublée : le trouble part à l'instant où un autre Chef la lit ; le possédé garde en tête qu'elle l'était, pour la voir violette
             if (phase != F.FlowPhase.Lantern) _gridFogWas = g.fog;
             DebugGridPhase = phase.ToString();
-            DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0;
+            DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0; DebugGridSabLeft = -1;
             PaperBack(_phase);
+            // le Christ cosmique dans sa chambre, en plein écran (10 déc. au soir) ; sans ses images, la carte reste
+            if (DrawChrist(v, f)) return;
             // La table (9 déc., identité des écrans hors combat) : la carte et la feuille du Chef sont deux feuilles posées sur une table sombre.
             // Sans l'image (Resources/Decors/table_carte), le papier nu reste.
             // Le livre (10 déc., demande de Loïc : « que la map de l'intro soit la même dans le jeu ») : la double page de l'intro, le plateau
@@ -896,7 +899,7 @@ namespace Deck.UI
                 Image dot = Img(row.transform, "pastille_nombre", "Qui");
                 dot.color = GridAuthorColor(f, a.by);
                 Local(dot.rectTransform, -w * 0.5f + 46f, 0f, 20f, 20f);
-                string tag = a.old ? "  (ne vaut plus rien : la Porte a bougé)" : a.sure ? "  (sûre)" : a.by == -2 ? "  (juste une fois sur deux)" : "";
+                string tag = a.old ? "  (ne vaut plus rien : la Porte a bougé)" : a.by == -3 ? "  (sûre, toi seul)" : a.sure ? "  (sûre)" : a.by == -2 ? "  (juste une fois sur deux)" : "";
                 TextMeshProUGUI t = Txt(row.transform, "Pas " + a.step + "  ·  " + GridAuthorName(f, a.by, me) + " : la Porte est à " + a.val + " pas" + tag, 19, a.old ? CountGrey : UiKit.Ink, a.sure && !a.old, TextAlignmentOptions.MidlineLeft);
                 if (a.old) t.fontStyle = FontStyles.Italic | FontStyles.Strikethrough;
                 t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 19;
@@ -940,6 +943,17 @@ namespace Deck.UI
                 hint.textWrappingMode = TextWrappingModes.Normal;
                 hint.enableAutoSizing = true; hint.fontSizeMin = 13; hint.fontSizeMax = 17;
                 PlaceTL(hint.rectTransform, GridRx, anySaid ? 944f : 972f, w, anySaid ? 66f : 38f); // deux lignes au plus, au-dessus de la ligne du lecteur (y 1022)
+                // Loïc, 10 décembre au soir : « j'ai l'impression qu'il peut les utiliser plus qu'une fois par partie ». Toute la table
+                // voit combien de sabotages hors combat il reste au possédé (cases et boule ensemble), jamais lesquels.
+                if (g.sabLeft >= 0)
+                {
+                    string sl = g.sabLeft == 0 ? "LE POSSÉDÉ N'A PLUS DE SABOTAGE DANS CETTE PARTIE" : "LE POSSÉDÉ  ·  ENCORE " + g.sabLeft + " SABOTAGE" + (g.sabLeft > 1 ? "S" : "") + " DANS LA PARTIE";
+                    TextMeshProUGUI sab = Txt(_phase, sl, 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
+                    sab.enableAutoSizing = true; sab.fontSizeMin = 11; sab.fontSizeMax = 15;
+                    PlaceTL(sab.rectTransform, GridRx, anySaid ? 914f : 942f, w, 26f);
+                    TipOnText(sab.rectTransform, "Les sabotages du possédé", "Hors combat, le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et il peut troubler la boule " + F.ArcanaGame.BallSabotages + " fois. Le compte baisse à chaque fois ; on ne sait jamais lequel est parti. Un événement très rare peut lui en rendre un.");
+                    DebugGridSabLeft = g.sabLeft;
+                }
                 return;
             }
             // Les sabotages (demande de Loïc, 8 décembre au soir) : gratuits, une fois chacun, sur une case voisine. Le possédé en choisit un,

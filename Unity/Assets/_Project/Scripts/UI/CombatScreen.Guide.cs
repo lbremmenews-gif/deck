@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,6 +20,27 @@ namespace Deck.UI
         private float _guideSince, _guideNextAt, _guideH;
         private const string GuideBye = "__au_revoir";
         private bool _guideTop;   // la bulle à l'écran est posée en haut (combat) : elle prend la bande du Lecteur
+        // les phrases que la bulle couvrirait et qu'elle redit (sous-titre de la Veillée, « Clique une porte » des Backrooms) :
+        // cachées tant que la bulle est là (règle de Loïc : rien ne chevauche rien, même une phrase qui dit la même chose)
+        private readonly List<GameObject> _guideDoubles = new List<GameObject>();
+
+        /// <summary>Une phrase que la bulle de Salem redit et couvrirait : cachée tant qu'une bulle est à l'écran, rendue quand elle part.</summary>
+        private void GuideDouble(Component c)
+        {
+            if (c == null) return;
+            _guideDoubles.RemoveAll(g => g == null);
+            _guideDoubles.Add(c.gameObject);
+            c.gameObject.SetActive(_guideBubble == null);
+        }
+
+        private void GuideDoubles(bool show)
+        {
+            _guideDoubles.RemoveAll(g => g == null);
+            foreach (GameObject g in _guideDoubles) g.SetActive(show);
+        }
+
+        /// <summary>Tests : nombre de phrases cachées sous la bulle de Salem en ce moment.</summary>
+        public int DebugGuideHidden { get { _guideDoubles.RemoveAll(g => g == null); int n = 0; foreach (GameObject g in _guideDoubles) if (!g.activeSelf) n++; return n; } }
 
         /// <summary>Tests : la bulle à l'écran (vide : aucune).</summary>
         public string DebugGuideKey => _guideBubble != null ? _guideKey : "";
@@ -38,7 +60,7 @@ namespace Deck.UI
         /// Tests (captures au clic, le guide coupé) : pose la bulle « key » à la place qu'elle aurait sur cet écran-ci, même déjà lue ;
         /// null la retire. Rend la bulle, pour lire sa place.
         /// </summary>
-        public RectTransform DebugGuideShow(string key)
+        public RectTransform DebugGuideShow(string key, bool withOff = false)
         {
             DropGuide();
             _guideHold = false;
@@ -47,8 +69,9 @@ namespace Deck.UI
             if (_guideLayer == null) _guideLayer = Layer("Salem");
             _guideLayer.SetSiblingIndex(Mathf.Max(0, _popup.GetSiblingIndex() - 1));
             _guideKey = key; _guideSince = Now; _guideHold = true;
-            _guideBubble = SalemGuide.Build(_guideLayer, _art, tip, () => DebugGuideShow(null), null, out _guideH);
+            _guideBubble = SalemGuide.Build(_guideLayer, _art, tip, () => DebugGuideShow(null), withOff ? (System.Action)(() => DebugGuideShow(null)) : null, out _guideH);
             SalemGuide.Place(_guideBubble, tip, _guideH, StageW, StageH);
+            GuideDoubles(false);
             return _guideBubble;
         }
 
@@ -142,6 +165,7 @@ namespace Deck.UI
                 _guideKey = key; _guideSince = now;
                 _guideBubble = SalemGuide.Build(_guideLayer, _art, tip, GuideOk, GuideOff, out _guideH);
                 SalemGuide.Place(_guideBubble, tip, _guideH, StageW, StageH);
+                GuideDoubles(false);
                 _guideTop = tip.reader;
                 Sfx.Varied("miaou", 0.35f, 0.08f);
             }
@@ -171,6 +195,8 @@ namespace Deck.UI
             // un événement dans son lieu (CombatScreen.Scenes.cs) : les réponses sont dans la moitié gauche ; la bulle se pose comme aux Backrooms,
             // au bas de la feuille de droite (x 884 à 1742), sur la phrase d'aide qui dit la même chose
             if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugSceneOn && DebugSceneObjets > 0) return tip.At(960f, 918f, true);
+            // la chambre du Christ cosmique : pareil, au bas de la feuille de droite
+            if (f != null && DebugChristOn) return tip.At(960f, 918f, true);
             // un événement où l'on nomme un joueur (Le Fez) : les cartes des joueurs prennent la page (x 525 à 1535, la mienne comprise).
             // Une bulle étroite, sur la petite carte de l'événement à gauche (décor, x 107 à 417, y 318 à 802), avec un texte à elle.
             if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && f.evt != null && f.evt.stage == 0 && (f.evt.mode == 2 || f.evt.mode == 5) && tip.key == "evenement")
@@ -191,6 +217,7 @@ namespace Deck.UI
             _guideBubble = null;
             _guideTop = false;
             Narrator.Yield = false;
+            GuideDoubles(true);
         }
 
         /// <summary>« COMPRIS » : cette bulle ne reviendra plus ; la suivante arrive.</summary>
@@ -212,6 +239,7 @@ namespace Deck.UI
             _guideKey = GuideBye; _guideSince = Now;
             _guideBubble = SalemGuide.Build(_guideLayer, _art, bye, DropGuide, null, out _guideH);
             SalemGuide.Place(_guideBubble, bye, _guideH, StageW, StageH);
+            GuideDoubles(false);
             _guideTop = bye.reader;
         }
 
