@@ -15,7 +15,7 @@ namespace Deck.UI
     /// </summary>
     public sealed partial class CombatScreen
     {
-        private int _hotelView;          // 0 la scène, 1 le comptoir, 2 l'amélioration
+        private int _hotelView;          // 0 la scène, 1 le comptoir, 2 l'amélioration, 3 le Manchot (CombatScreen.Slot.cs)
         private int _upPick = -1;        // carte choisie dans l'amélioration (index du deck)
         private bool _hotelArrived;
         private float _hotelArriveAt;
@@ -59,6 +59,9 @@ namespace Deck.UI
                 // la sonnette, sur le comptoir, entre la Taupe et Salem (Loïc, 9 déc. : « elle fait cling et s'anime »)
                 Image bell = ToyPiece(_phase, "jouet_sonnette", 1296, 620, 100, 62, 0.5f, 58f / 62f);
                 if (bell != null) { ToyHit(bell, "sonnette", "sonnette", 0.8f); ToyAnim(bell.rectTransform, null, "sonnette", ToyMove.Squash); }
+                // le Manchot, la machine à sous, au bout du comptoir (devant lui : elle est plus près de nous)
+                if (_hotelView == 0) SlotHall(f);
+                else if (f.hotel.slot != null && f.hotel.slot.open) SlotTrack(f);
             }
 
             if (hall)
@@ -71,6 +74,7 @@ namespace Deck.UI
 
             if (_hotelView == 1) DrawCounter(f);
             else if (_hotelView == 2) DrawUpgrade(f);
+            else if (_hotelView == 3) DrawSlot(f);
         }
 
         /// <summary>Les héros de la table, aux mêmes places qu'au combat, posés sur le sol de l'hôtel ; « +16 PV » monte au-dessus à l'arrivée.</summary>
