@@ -1514,6 +1514,10 @@ namespace Deck.UI
             Check(ok, "lot Q : un combat avec le Serpent");
             if (!ok) { _c.fullGame = full; _c.SelectSeat(me); yield break; }
             yield return Move(new Vector2(1400f, 160f));
+            // Les gestes joués à la main ne doivent pas être coupés par la partie qui tourne derrière : dans le test complet, les robots des
+            // autres sièges jouent en temps réel, et un coup d'ange sur la bête (« coup reçu ») remplaçait la mort du Basilic (case 41 au lieu
+            // de 55 à 60, retour du PC du 10 décembre). Comme aux lots B, L et P : robots arrêtés le temps des gestes, puis rendus.
+            bool botsQ = _c.botsForOtherSeats; _c.botsForOtherSeats = false;
             foreach (string id in new[] { "couleuvre", "hydre", "basilic" })
             {
                 var k = _c.Authority.Game.Combat;
@@ -1545,16 +1549,19 @@ namespace Deck.UI
                 Screen.DebugPlayFamiliar("touche");
                 yield return new WaitForSecondsRealtime(0.2f);
                 int ft = Screen.DebugFamiliarFrame;
-                Check(ft >= 38 && ft <= 43, "lot Q : " + id + " recule sous un coup (case " + ft + ")");
+                Check(ft >= 38 && ft <= 43, "lot Q : " + id + " recule sous un coup (case " + ft + ", geste « " + Screen.DebugFamiliarClip + " »)");
                 yield return new WaitForSecondsRealtime(0.8f);
+                int hurts0 = Screen.DebugFamiliarHurts;
                 Screen.DebugPlayFamiliar("mort");
                 yield return new WaitForSecondsRealtime(0.5f);
                 int fm = Screen.DebugFamiliarFrame;
-                Check(fm >= 55 && fm <= 60, "lot Q : " + id + " meurt (case " + fm + ")");
+                Check(fm >= 55 && fm <= 60, "lot Q : " + id + " meurt (case " + fm + ", geste « " + Screen.DebugFamiliarClip + " »"
+                    + (Screen.DebugFamiliarHurts > hurts0 ? ", un vrai coup d'ange l'a interrompu" : "") + ")");
                 yield return Shot("../familiers/unity_" + id + "_mort.png");
                 yield return new WaitForSecondsRealtime(1.2f);
                 Check(Screen.DebugFamiliarFrame >= 0 && Screen.DebugFamiliarFrame < 16, "lot Q : " + id + " revient au repos après le geste (case " + Screen.DebugFamiliarFrame + ")");
             }
+            _c.botsForOtherSeats = botsQ;
             // une vraie morsure : les robots finissent le tour, le familier mord à la fin du tour du Serpent
             int bites0 = Screen.DebugFamiliarBites;
             int round0 = View(snake).flow?.combat?.round ?? 0;

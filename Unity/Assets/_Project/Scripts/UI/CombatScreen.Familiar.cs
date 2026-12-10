@@ -62,6 +62,9 @@ namespace Deck.UI
         public int DebugFamiliarBites;
         public int DebugFamiliarFrame => FirstFamiliar()?.frame ?? -1;
         public string DebugFamiliarId => FirstFamiliar()?.id ?? "";
+        /// <summary>Pour le test : le geste en cours du premier familier (« repos » sinon) et le nombre de coups d'ange qu'il a pris pour de vrai.</summary>
+        public string DebugFamiliarClip => FirstFamiliar()?.clip ?? "repos";
+        public int DebugFamiliarHurts;
         public string DebugFamiliarSheet => FirstFamiliar()?.sheet != null ? FirstFamiliar().sheet.name : "";
         private FamW FirstFamiliar() => _familiars.Values.FirstOrDefault(w => w.root != null && !w.leaving);
 
@@ -339,7 +342,7 @@ namespace Deck.UI
                         DebugFamiliarFx = v;
                         FamW fw = cur != null && cur.root != null ? cur : CurrentFamiliar(owner);
                         if (fw == null) return;
-                        if (!fw.dying && !fw.swallowed) PlayFam(fw, "touche");
+                        if (!fw.dying && !fw.swallowed) { PlayFam(fw, "touche"); DebugFamiliarHurts++; }
                         fw.hurtAt = Now;
                         FamNumber(FamPos(fw), "-" + amount, UiKit.Red);
                         Sfx.Hit(amount, true);
