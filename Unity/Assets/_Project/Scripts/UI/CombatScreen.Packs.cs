@@ -92,6 +92,9 @@ namespace Deck.UI
             return "Va avec ton deck : " + string.Join(", ", names.Take(5)) + (names.Count > 5 ? "…" : ".");
         }
 
+        /// <summary>Tests : la largeur d'une colonne de paquet (600 à trois ; moins au-delà, pour tenir dans l'écran).</summary>
+        public float DebugPackColumn;
+
         /// <summary>Trois paquets côte à côte. dy : la rangée des fioles trouvées pousse le tout vers le bas.</summary>
         private void DrawPacks(F.RewardV r, float dy)
         {
@@ -102,8 +105,14 @@ namespace Deck.UI
             RewardRibbon(r, dy, true);
             int n = r.packs.Count;
             DebugPacks = n; DebugPackCards = 0;
-            const float colStep = 600f, cardW = 164f;
+            // Trois paquets : colonnes de 600. Une relique « un paquet de plus » en donne quatre ou plus (retour de Loïc, 10 déc. :
+            // « ça dépassait de l'écran, on ne voyait rien ») : les colonnes se resserrent pour tenir entre x 60 et 1860, et tout ce
+            // qu'elles portent (nom, phrase, cartes, bouton) rétrécit avec elles. À trois ou moins, rien ne change.
+            float colStep = Mathf.Min(600f, 1800f / Mathf.Max(1, n));
+            float inner = colStep - 30f, k = inner / 570f;
+            float cardW = Mathf.Min(164f, (inner - 24f) / 3f);
             float cardScale = cardW / FaceW, cardH = FaceH * cardScale;
+            DebugPackColumn = colStep;
             var arrivals = new List<(RectTransform, float, string, string)>();
             for (int i = 0; i < n; i++)
             {
@@ -111,15 +120,15 @@ namespace Deck.UI
                 float cx = 960f + (i - (n - 1) * 0.5f) * colStep;
                 // le nom du paquet, et « TON STYLE » à côté s'il continue ce que le joueur a commencé
                 TextMeshProUGUI name = Txt(_phase, Caps(p.name), 26, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
-                Place(name.rectTransform, cx, 508 + dy, p.mine ? 330 : 520, 34);
+                Place(name.rectTransform, cx, 508 + dy, (p.mine ? 330f : 520f) * k, 34);
                 name.enableAutoSizing = true; name.fontSizeMin = 16; name.fontSizeMax = 26;
                 name.raycastTarget = false;
                 if (p.mine)
                 {
                     name.alignment = TextAlignmentOptions.MidlineRight;
-                    Place(name.rectTransform, cx - 95f, 508 + dy, 330, 34);
+                    Place(name.rectTransform, cx - 95f * k, 508 + dy, 330f * k, 34);
                     Image tag = Img(_phase, "__aucun", "Ton style"); tag.sprite = null; tag.color = UiKit.Ochre;
-                    Place(tag.rectTransform, cx + 165f, 508 + dy, 150, 28);
+                    Place(tag.rectTransform, cx + 165f * k, 508 + dy, 150f * Mathf.Max(k, 0.8f), 28);
                     tag.rectTransform.localEulerAngles = new Vector3(0, 0, -2f);
                     UiKit.InkOutline(tag.gameObject, 2f);
                     TextMeshProUGUI tt = Txt(tag.rectTransform, "TON STYLE", 16, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
@@ -127,13 +136,13 @@ namespace Deck.UI
                     tt.raycastTarget = false;
                 }
                 TextMeshProUGUI text = Txt(_phase, p.text ?? "", 16, UiKit.Ink, false, TextAlignmentOptions.Top);
-                Place(text.rectTransform, cx, 550 + dy, 540, 40);
+                Place(text.rectTransform, cx, 550 + dy, 540f * k, 40);
                 text.textWrappingMode = TextWrappingModes.Normal;
                 text.enableAutoSizing = true; text.fontSizeMin = 11; text.fontSizeMax = 16;
                 text.raycastTarget = false;
                 // ses cartes, côte à côte ; au survol, une carte grossit et passe devant
                 int m = p.cards.Count;
-                float step = m <= 3 ? cardW + 12f : (540f - cardW) / Mathf.Max(1, m - 1);
+                float step = m <= 3 ? cardW + 12f : (inner - 30f - cardW) / Mathf.Max(1, m - 1);
                 for (int c = 0; c < m; c++)
                 {
                     F.CardV o = p.cards[c];
@@ -153,11 +162,11 @@ namespace Deck.UI
                     gl.fontStyle = FontStyles.Italic | FontStyles.Bold;
                     gl.enableAutoSizing = true; gl.fontSizeMin = 10; gl.fontSizeMax = 15;
                     gl.raycastTarget = false;
-                    Place(gl.rectTransform, cx, 574f + cardH + 15f + dy, 548, 20);
+                    Place(gl.rectTransform, cx, 574f + cardH + 15f + dy, inner - 22f, 20);
                 }
                 int idx = i;
                 // « Le Tri » : si ce paquet demande de choisir les cartes qui sortent, « PRENDRE » ouvre l'écran du Tri (CombatScreen.Tri.cs)
-                Button take = KitButton(_phase, p.mine ? "bouton_jaune" : "bouton_creme", "PRENDRE", cx, 574f + cardH + 54f + dy, 250, 50, 21, UiKit.Ink, () => TakePackClicked(p));
+                Button take = KitButton(_phase, p.mine ? "bouton_jaune" : "bouton_creme", "PRENDRE", cx, 574f + cardH + 54f + dy, Mathf.Min(250f, inner - 20f), 50, 21, UiKit.Ink, () => TakePackClicked(p));
                 DebugTarget("reward:" + idx, take.targetGraphic);
             }
             ArriveCards("paquets|" + string.Join(",", r.packs.Select(p => p.id + ":" + string.Join("+", p.cards.Select(c => c.id)))), arrivals);

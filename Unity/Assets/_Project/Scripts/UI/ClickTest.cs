@@ -1013,6 +1013,10 @@ namespace Deck.UI
         /// puis le résultat (deux héros se retrouvent et boivent, deux se perdent) et la pastille « DÉJÀ-VU » au combat suivant.
         /// Sur demande seulement (-lots B). Captures ArtDirection/backrooms/unity_backrooms_*.png.
         /// </summary>
+        // lot B : les deux premiers sièges prennent la même porte, les deux autres chacun la sienne
+        private static int DoorOf(int seat) => seat < 2 ? 0 : seat - 1;
+        private void Vote(int seat) { _c.SelectSeat(seat); _c.Submit(PlayerIntent.Flow(seat, Deck.Rules.Flow.IntentKind.VoteEvent, DoorOf(seat), -1, -1)); }
+
         private IEnumerator LotBackrooms(int me)
         {
             _c.NewGame(43);
@@ -1049,7 +1053,17 @@ namespace Deck.UI
                 _c.SelectSeat(me); Settle();
             }
             // les deux premiers sièges prennent la même porte, les deux autres chacun la sienne
-            for (int i = 0; i < n; i++) _c.Submit(PlayerIntent.Flow(i, Deck.Rules.Flow.IntentKind.VoteEvent, i < 2 ? 0 : i - 1, -1, -1));
+            // (Submit parle toujours pour le siège affiché : on change de siège avant chaque vote, sinon les quatre votes étaient ceux du même joueur
+            // et l'événement ne se terminait jamais)
+            Vote(me);
+            Settle(); yield return new WaitForSecondsRealtime(0.6f);
+            Check(View(me).flow.evt != null && View(me).flow.evt.stage == 0 && View(me).flow.evt.myVote == DoorOf(me), "ma porte est prise, on attend les autres (vote " + View(me).flow.evt?.myVote + ")");
+            // le néon cassé et l'œil vivent : sur 12 s d'horloge, chacun passe par tous ses états
+            var neonSeen = new HashSet<int>(); var eyeSeen = new HashSet<int>();
+            for (float t = 0f; t < 12f; t += 0.02f) { neonSeen.Add(CombatScreen.BackroomNeon(t)); eyeSeen.Add(CombatScreen.BackroomEye(t)); }
+            Check(neonSeen.Count == 3 && eyeSeen.Count == 4, "le néon cassé s'éteint et se rallume, l'œil se ferme et s'éteint (" + neonSeen.Count + " états du néon, " + eyeSeen.Count + " de l'œil)");
+            yield return Shot("../backrooms/unity_backrooms_ma_porte.png");
+            foreach (int p in _c.Authority.Players.Where(p => p != me)) Vote(p);
             _c.botsForOtherSeats = botsB; // tous ont voté : les robots reprennent la main
             _c.SelectSeat(other); _c.SelectSeat(me);
             Debug.Log("[CLIC] lot B : après les votes, étape " + View(me).flow.evt?.stage + ", phase " + View(me).flow.phase + ", mon vote " + View(me).flow.evt?.myVote);
