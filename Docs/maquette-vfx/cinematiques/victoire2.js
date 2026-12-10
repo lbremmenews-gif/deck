@@ -58,24 +58,117 @@
     }
     return { n, pl: { x, y: gy, u: 1, flip, dy: dy + 30 * startle }, pose: Object.assign(po, { spin }), rest: true };
   }
-  // la Taupe (et le chat sur sa tête) : devant l'hôtel, puis emportée, puis posée dans l'herbe
+  // ---------------------------------------------------------------- la Taupe et le chat Salem
+  // Ils sortent de l'hôtel par la porte quand le sol gronde (le chat d'abord), attendent devant ; la Taupe est emportée par un héros,
+  // le chat détale tout seul devant eux, saute du livre le premier et retombe sur ses pattes.
+  const DOOR = { x: -1040, dz: 320 }, TSPOT = { x: HOTEL, dz: 60 }, CSPOT = { x: HOTEL - 80, dz: 24 }, IN_U = 0.74;   // la porte (au pied de la façade), où ils attendent, leur taille dans l'embrasure
+  const tDoor = 18.55, tCatOut = 18.72, tTaupeOut = 19.0, tTaupeSpot = 20.15;
+  Vi.doorAt = t => t < tDoor ? 0 : E.back(seg(t, tDoor, tDoor + 0.3));
+  const CAT_U = 0.6, CAT_REST = -2470, CAT_RESTY = 14, CAT_LEAD = 120, CAT_HOME = TAUPE_REST - 104;
+  const tCatGo = tsOf(0, CSPOT.x + CAT_LEAD), tCatEdge = tsOf(0, -PW + CAT_LEAD);          // il détale quand le premier coureur est sur lui ; il arrive au bord de la page
+  const CJT = (700 + Math.sqrt(700 * 700 + 4 * 1300 * GY)) / 2600, tCatLand = tCatEdge + CJT, CAT_XL = -PW - 430 * CJT, tCatRest = tCatLand + 1.6;
   function taupeAt(ta, cast, th) {
-    const ci = carrierIdx(cast), tp = tsOf(ci, HOTEL + 46), c = runnerAt(ci, ta, cast, th), toad = cast.carrier === 'toad';
-    if (ta < tp) { const al = ss(T0 + 0.6, T0 + 1.0, ta), w = S(ta * 9) * al; return { pl: { x: HOTEL, y: 0, u: 1, dz: 60 }, pose: { head: 0.05 * w, hand: [44, -56 - 30 * al - 6 * w], cane: [70 + 18 * al, -8 * al * 12 * 0 - 60 * al] }, cat: [HOTEL + 2, -134 - 22], catPose: { tail: w } }; }
-    const te = teOf(ci), tl = te + TLAND;
+    const ci = carrierIdx(cast), tp = tsOf(ci, HOTEL + 46), toad = cast.carrier !== 'owl';
+    if (ta < tTaupeOut) return { hidden: true, pl: { x: DOOR.x, y: 0, u: IN_U, dz: DOOR.dz }, pose: {} };
+    if (ta < tTaupeOut + 0.3) {         // dans l'embrasure : elle vient du noir
+      const k = seg(ta, tTaupeOut, tTaupeOut + 0.3);
+      return { clip: true, alpha: Math.min(1, k * 1.6), pl: { x: DOOR.x - 4 + 6 * k, y: 0, u: IN_U, dz: DOOR.dz }, pose: M.pose('taupe', 'walk', ta, k * 5) };
+    }
+    if (ta < tTaupeSpot) {              // elle descend vers nous, la canne devant
+      const k = seg(ta, tTaupeOut + 0.3, tTaupeSpot), e = k * (2 - k) * 0.35 + k * 0.65;
+      return { pl: { x: lerp(DOOR.x + 2, TSPOT.x, e), y: 0, u: lerp(IN_U, 1, e), dz: lerp(DOOR.dz, TSPOT.dz, e) }, pose: M.pose('taupe', 'walk', ta, 5 + e * 17) };
+    }
+    if (ta < T.tilt) return { pl: { x: TSPOT.x, y: 0, u: 1, dz: TSPOT.dz }, pose: Object.assign({}, M.pose('taupe', 'idle', ta), { cane: [70 + 3 * Math.abs(S(ta * 14)), -5 * Math.abs(S(ta * 14))], head: -0.06 }) };
+    if (ta < tp) {                      // le sol gronde : elle sursaute, tend le museau, puis appelle à grands gestes
+      const hop = E.arc(seg(ta, T.tilt, T.tilt + 0.36)), call = ss(T0 + 0.5, T0 + 0.8, ta), st = 1 - ss(T.tilt + 0.3, T.tilt + 0.6, ta);
+      const po = call > 0.5 ? M.pose('taupe', 'call', ta, ta * 17) : st > 0.5 ? M.pose('taupe', 'startle', ta) : Object.assign({}, M.pose('taupe', 'sniff', ta), { head: -0.18 + 0.1 * S(ta * 9) });
+      return { pl: { x: TSPOT.x, y: 0, u: 1, dz: TSPOT.dz, dy: 26 * hop }, pose: po };
+    }
+    const c = runnerAt(ci, ta, cast, th), te = teOf(ci), tl = te + TLAND;
     if (ta < tl) {
       const k = E.out3(seg(ta, tp, tp + 0.2)), ph = ta * 17;
-      if (toad) {   // portée à bout de bras : elle suit le Crapaud, même quand il bascule dans le saut
-        const r = c.pl.rot || 0, cr = Co(r), sr = S(r), up = (c.pose.dy || 0) + 168, at2 = (ox, oy) => [c.pl.x + ox * cr - oy * sr, c.pl.y + ox * sr + oy * cr];
-        const P = at2(58, -up), Q = at2(-8, -up - 52);
-        return { pl: { x: lerp(HOTEL, P[0], k), y: lerp(0, P[1], k), u: 1, rot: (-1.5 + r) * k, dz: 60 * (1 - k) }, pose: M.pose('taupe', 'carried', ta, ph), cat: [lerp(HOTEL + 2, Q[0], k), lerp(-156, Q[1], k)], catPose: { tail: S(ph), blink: 0 }, carried: true }; }
-      const y = c.pl.y - 24 - 9 * S(ph * 0.5); return { pl: { x: lerp(HOTEL, c.pl.x - 4, k), y: lerp(0, y, k), u: 1, dz: 60 * (1 - k) }, pose: { step: S(ph * 0.6), hand: [44, -100], cane: [36, -168], head: -0.1 }, cat: [lerp(HOTEL + 2, c.pl.x - 2, k), lerp(-156, y - 156, k)], catPose: { tail: S(ph) }, carried: true };
+      if (toad) {   // portée à bout de bras : elle suit son porteur, même quand il bascule dans le saut
+        const r = c.pl.rot || 0, cr = Co(r), sr = S(r), up = (c.pose.dy || 0) + (cast.up || 168), at2 = (ox, oy) => [c.pl.x + ox * cr - oy * sr, c.pl.y + ox * sr + oy * cr];
+        const P = at2(58, -up);
+        return { pl: { x: lerp(HOTEL, P[0], k), y: lerp(0, P[1], k), u: 1, rot: (-1.5 + r) * k, dz: 60 * (1 - k) }, pose: M.pose('taupe', 'carried', ta, ph), carried: true }; }
+      const y = c.pl.y - 24 - 9 * S(ph * 0.5); return { pl: { x: lerp(HOTEL, c.pl.x - 4, k), y: lerp(0, y, k), u: 1, dz: 60 * (1 - k) }, pose: { step: S(ph * 0.6), hand: [44, -100], cane: [36, -168], head: -0.1, mouth: 0.9, eyes: -0.5, arm2: [-46 + 8 * S(ph), -60 + 12 * S(ph * 1.3)] }, carried: true };
     }
+    // posée : une roulade, assise et sonnée (des étoiles lui tournent autour, sa canne s'est plantée à côté) ; puis elle se relève, sursaute au fermoir, rit, et se penche vers le chat
     const tr = ta - tl, k = clamp(tr / 0.7, 0, 1), x = lerp(XL - 30, TAUPE_REST, k), y = GY - 150 * E.arc(k) - (1 - k) * 60, tf = ta + FREEZE;
-    const startle = E.arc(seg(tf, 29.5, 29.86));
-    return { pl: { x, y: k < 1 ? y : GY, u: 1, rot: k < 1 ? -TAU * k : 0, dy: 16 * startle }, pose: k < 1 ? { noCane: false, hand: [44, -90], cane: [80, -130] } : Object.assign({}, M.pose('taupe', tf > 30.3 ? 'cheer' : 'idle', ta, tf * 11), { smile: tf > 30.3 }), cat: [x + 2, (k < 1 ? y : GY) - 156 - 16 * startle - 60 * E.arc(k)], catPose: { tail: S(ta * 3), blink: M.blink(ta, 'cat') } };
+    if (k < 1) return { pl: { x, y, u: 1, rot: -TAU * k }, pose: { noCane: true, hand: [44, -90], arm2: [-44, -90], mouth: 0.9, eyes: -0.5 }, cane: { k: tr / 0.7, land: false } };
+    const R = tl + 0.7 + FREEZE, tU = Math.max(28.95, R + 0.4), up = seg(tf, tU, tU + 0.3), startle = E.arc(seg(tf, 29.5, 29.86)), laugh = ss(30.25, 30.55, tf), turn = tf > 31.1;
+    let po, dy = 0, cane = null, dizzy = 0, flip = false;
+    if (up <= 0) { po = Object.assign({}, M.pose('taupe', 'dizzy', ta), { sq: 0.2 * (1 - clamp((tf - R) / 0.25, 0, 1)) }); cane = { planted: tf - R }; dizzy = clamp((tf - R) / 0.2, 0, 1); }
+    else if (up < 1) { po = Object.assign({}, M.pose('taupe', 'idle', ta), { head: 0.14 * S(tf * 34) * (1 - up), sq: 0.1 * E.arc(up) }); dy = 16 * E.arc(up); dizzy = 1 - up; }
+    else {
+      po = Object.assign({}, M.pose('taupe', 'idle', ta), { head: 0.12 * S(tf * 34) * (1 - ss(tU + 0.3, tU + 0.6, tf)) });
+      if (startle > 0.02 || (tf >= 29.5 && tf < 30.0)) po = M.pose('taupe', 'startle', ta);
+      if (laugh > 0.5) po = M.pose('taupe', 'laugh', tf);
+      if (turn) { const kt = ss(31.1, 31.45, tf); flip = true; po = M.mix(po, Object.assign({}, M.pose('taupe', 'idle', ta), { head: 0.26, smile: true, eyes: 0.7 }), kt); po.smile = true; }
+      dy = 22 * startle;
+    }
+    return { pl: { x, y: GY, u: 1, dy, flip }, pose: po, cane, dizzy };
   }
-  Object.assign(Vi, { runnerAt, taupeAt, sAt, teOf, roles });
+  // le chat : { hidden } ou { clip, alpha, x, y, dz, u, front (devant les coureurs), o (sa pose pour A.cat) }
+  function catAt(ta, cast, th) {
+    const tf = ta + FREEZE, bl = M.blink(ta, 'cat'), tw = S(ta * 3);
+    if (ta < tCatOut) return { hidden: true };
+    if (ta < tCatOut + 0.22) { const k = seg(ta, tCatOut, tCatOut + 0.22); return { clip: true, alpha: Math.min(1, k * 2), x: DOOR.x + 14 - 6 * k, y: 0, dz: DOOR.dz, u: CAT_U * IN_U, o: { mode: 'walk', ph: k * 4, flip: true, tail: tw, blink: bl } }; }
+    if (ta < 19.7) { const k = seg(ta, tCatOut + 0.22, 19.7), e = E.out2(k) * 0.4 + k * 0.6; return { x: lerp(DOOR.x + 8, CSPOT.x, e), y: 0, dz: lerp(DOOR.dz, CSPOT.dz, e), u: CAT_U * lerp(IN_U, 1, e), o: { mode: 'walk', ph: 4 + e * 26, flip: true, tail: tw, blink: bl } }; }
+    const spot = { x: CSPOT.x, y: 0, dz: CSPOT.dz, u: CAT_U };
+    if (ta < T.tilt) { const pw = ss(19.85, 19.98, ta) * (1 - ss(20.2, 20.28, ta)); return Object.assign({}, spot, { o: { tail: tw, blink: pw > 0.5 ? 1 : bl, paw: pw, lick: S(ta * 26) > 0 ? 1 : 0, head: 0.2 * pw + 0.04 * pw * S(ta * 26) } }); }
+    if (ta < 22.2) { const hop = E.arc(seg(ta, T.tilt, T.tilt + 0.34)); return Object.assign({}, spot, { o: { mode: 'arch', dy: 52 * hop, ear: 1, wide: true, mouth: hop > 0.1 ? 1 : 0.6 * Math.max(0, S(ta * 7)), tail: S(ta * 23) * 0.5, dx: 0 } }); }
+    if (ta < tCatGo - 0.22) { const q = (ta - 22.2) * 4.2, dx = 30 * S(q); return Object.assign({}, spot, { x: spot.x + dx, o: { mode: 'walk', ph: q * 3.4, flip: Co(q) < 0, tail: S(ta * 11) * 0.7, ear: 0.5, wide: true, mouth: Math.max(0, S(ta * 5.3)) > 0.8 ? 0.8 : 0, look: [Co(q) < 0 ? -1 : 1, 0] } }); }
+    if (ta < tCatGo) { const k = seg(ta, tCatGo - 0.22, tCatGo); return Object.assign({}, spot, { x: lerp(spot.x + 30 * S((tCatGo - 0.22 - 22.2) * 4.2), spot.x, k), o: { mode: 'run', ph: -Math.PI / 2, flip: true, sq: 0.16 * k, ear: 1, wide: true } }); }
+    if (ta < tCatEdge) {                // ventre à terre, juste devant le premier coureur
+      const x = sAt(0, ta) - CAT_LEAD, d = CSPOT.x - x, ph = d / 21, k = seg(ta, tCatGo, tCatGo + 0.25);
+      return { x, y: 0, dz: lerp(CSPOT.dz, -18, k), u: CAT_U, front: k > 0.5, run: true, o: { mode: 'run', ph, flip: true, ear: 0.8, wide: true, dy: 7 * Math.abs(Co(ph)) } };
+    }
+    if (ta < tCatLand) {                // le saut : le premier dehors
+      const tau = ta - tCatEdge, yw = 700 * tau - 1300 * tau * tau, vy = 700 - 2600 * tau;
+      return { x: -PW - 430 * tau, y: -yw, dz: -18, u: CAT_U, front: true, o: { mode: 'leap', k: tau / CJT, flip: true, rot: 0.5 * Math.atan2(vy, 430), ear: 0.6, wide: true, mouth: 0.7 } };
+    }
+    if (ta < tCatRest) {                // retombé sur ses pattes, il file se mettre à l'abri
+      const d2 = ta - tCatLand, k = d2 / 1.6, e = E.out2(k), x = lerp(CAT_XL, CAT_REST, e), ph = (CAT_XL - x) / 21;
+      const o = k < 0.88 ? { mode: 'run', ph, flip: true, ear: 0.8, wide: true, dy: 6 * Math.abs(Co(ph)), sq: 0.24 * (1 - clamp(d2 / 0.14, 0, 1)) } : { mode: 'walk', ph, flip: k < 0.95, wide: true, tail: tw };
+      return { x, y: GY + CAT_RESTY * e, dz: -18 * (1 - e), u: CAT_U, front: true, o };
+    }
+    // à l'abri : il regarde le livre, fait sa toilette pendant que les autres sont sonnés, bondit au fermoir, puis vient se frotter à la Taupe
+    const rest = { x: CAT_REST, y: GY + CAT_RESTY, dz: 0, u: CAT_U, front: true };
+    if (tf < 29.5) { const pw = ss(28.78, 28.92, tf) * (1 - ss(29.36, 29.46, tf)); return Object.assign(rest, { o: { tail: tw, blink: pw > 0.5 ? 1 : bl, wide: tf < 28.75, look: [1, 0], paw: pw, lick: S(tf * 26) > 0 ? 1 : 0, head: 0.2 * pw + 0.04 * pw * S(tf * 26) } }); }
+    if (tf < 30.2) { const hop = E.arc(seg(tf, 29.5, 29.92)); return Object.assign(rest, { o: { mode: 'arch', dy: 64 * hop, ear: 1, wide: true, mouth: hop > 0.05 ? 1 : 0.5, tail: S(tf * 23) * 0.5 } }); }
+    if (tf < 30.6) return Object.assign(rest, { o: { tail: tw, wide: tf < 30.4, look: [1, 0], head: 0.16 * ss(30.3, 30.5, tf), blink: bl } });
+    const gx = TAUPE_REST - 56, kw = seg(tf, 30.6, 31.3);
+    if (kw < 1) return Object.assign(rest, { x: lerp(CAT_REST, gx, E.io2(kw)), o: { mode: 'walk', ph: E.io2(kw) * 9.5, tail: 0.6 + 0.3 * tw, blink: bl, look: [1, 0] } });
+    if (tf < 32.15) return Object.assign(rest, { x: gx + 5 * S(tf * 5), o: { mode: 'walk', ph: 0.5 * S(tf * 5), rot: 0.05 * S(tf * 5), tail: 0.8 + 0.2 * S(tf * 17), blink: 1, head: -0.18 + 0.1 * S(tf * 5) } });
+    const kb = seg(tf, 32.15, 32.5);      // puis il s'écarte d'un pas et s'assoit, le nez levé vers elle
+    if (kb < 1) return Object.assign(rest, { x: lerp(gx, CAT_HOME, E.io2(kb)), o: { mode: 'walk', ph: kb * 6, flip: true, tail: 0.7, blink: bl } });
+    return Object.assign(rest, { x: CAT_HOME, o: { tail: tw, blink: bl, look: [0.8, -0.8], head: -0.12 } });
+  }
+  Vi.CAT_U = CAT_U; Vi.CAT_HOME = [CAT_HOME, CAT_RESTY];
+  Object.assign(Vi, { runnerAt, taupeAt, catAt, sAt, teOf, roles });
+
+  // l'embrasure de la porte de l'hôtel (repère de la scène) : ce qui est encore dedans ne se voit que par là
+  function doorClip(c) { const ox = DOOR.x + V.kx * DOOR.dz, oy = -V.ky * DOOR.dz; c.beginPath(); [[-31, 0], [-31, -82], [0, -97], [31, -82], [31, 0]].forEach((q, i) => i ? c.lineTo(ox + q[0], oy + q[1]) : c.moveTo(ox + q[0], oy + q[1])); c.closePath(); c.clip(); }
+  // dessine la Taupe (tp = taupeAt) : elle, sa canne plantée à côté quand elle l'a lâchée, les étoiles quand elle est sonnée
+  function keeper(c, tp) {
+    if (tp.hidden) return;
+    const pl = tp.pl, off = pl.dz ? [V.kx * pl.dz, -V.ky * pl.dz] : [0, 0], x = pl.x + off[0], y = pl.y + off[1];
+    c.save(); if (tp.clip) doorClip(c); if (tp.alpha !== undefined) c.globalAlpha *= tp.alpha;
+    if (tp.cane && tp.cane.planted !== undefined) U(() => { const d = tp.cane.planted, w = 0.16 * Math.exp(-d * 4) * Co(d * 26); A.cane(x + 74, y + 2, x + 74 + 96 * S(0.1 + w), y + 2 - 96 * Co(0.1 + w)); });
+    else if (tp.cane) U(() => { const k = tp.cane.k, a = k * 9, cx = lerp(XL + 20, TAUPE_REST + 78, k), cy = GY - 260 * E.arc(k) - 60 * (1 - k); A.cane(cx - 48 * Co(a), cy - 48 - 48 * S(a), cx + 48 * Co(a), cy - 48 + 48 * S(a)); });
+    A.taupe(x, y, pl.u || 1, Object.assign({}, tp.pose, { rot: pl.rot, dy: (tp.pose.dy || 0) + (pl.dy || 0), flip: pl.flip }));
+    if (tp.dizzy > 0.02) U(() => { c.save(); c.globalAlpha *= tp.dizzy; for (let i = 0; i < 3; i++) { const a = G.t * 6 + i * TAU / 3; begin(3070 + i); CN.spark(x + 4 + 38 * Co(a), y - 142 + 11 * S(a), 9 + 2 * S(a), C.YELLOW, a); } c.restore(); });
+    c.restore();
+  }
+  function drawCat(c, ct) {
+    if (ct.hidden) return;
+    const off = ct.dz ? [V.kx * ct.dz, -V.ky * ct.dz] : [0, 0];
+    c.save(); if (ct.clip) doorClip(c); if (ct.alpha !== undefined) c.globalAlpha *= ct.alpha;
+    A.cat(ct.x + off[0], ct.y + off[1], ct.u, ct.o); c.restore();
+  }
+  // la Taupe et le chat seuls, avant que la page se soulève (ils sortent de l'hôtel)
+  Vi.keepers = function (c, t, cast) { if (t < tCatOut) return; keeper(c, taupeAt(t, cast, 0)); drawCat(c, catAt(t, cast, 0)); };
 
   // tous les coureurs, sur le plan de l'action (repère de la scène). fx.dust : la poussière de la course
   function runners(c, ta, cast, th, fx) {
@@ -85,12 +178,15 @@
       rs.forEach((r, i) => { if (!r.run) return; for (let j = 0; j < 4; j++) { const tj = (Math.floor(ta / 0.11) - j) * 0.11 + 0.02 * i, age = ta - tj, sj = sAt(i, tj); if (sj > 0 || sj < -PW || age < 0) continue; begin(3000 + i * 10 + (Math.floor(tj / 0.11) % 9)); CN.puff(sj + 24, -8, 24, age / 0.5, '#f3ead3', i + j); } });
       rs.forEach((r, i) => { if (r.run && r.s < -150) { c.save(); c.globalAlpha *= 0.7; begin(3050 + i); for (let j = 0; j < 3; j++) { const yy = -36 - j * 34, l = 60 + 40 * hash(i, j, Math.floor(ta * 12)); line([[r.pl.x + 66, yy], [r.pl.x + 66 + l, yy]], 3, INK, 0.4); } c.restore(); } });
     });
-    const drawTaupe = () => { const off = tp.pl.dz ? [V.kx * tp.pl.dz, -V.ky * tp.pl.dz] : [0, 0]; A.taupe(tp.pl.x + off[0], tp.pl.y + off[1], 1, Object.assign({}, tp.pose, { rot: tp.pl.rot, dy: tp.pl.dy })); A.cat(tp.cat[0] + off[0], tp.cat[1] + off[1], 0.55, Object.assign({ flip: true }, tp.catPose)); };
+    const drawTaupe = () => keeper(c, tp);
     if (!tp.carried || cast.carrier === 'owl') drawTaupe();
+    const ct = catAt(ta, cast, th); if (!ct.front) drawCat(c, ct);
     [3, 2, 1, 0].forEach(i => { const r = rs[i], pl = Object.assign({}, r.pl);
       if (cast.carrier === 'owl' && i === ci && ta > T0 + 1) { const tl = teOf(ci) + TLAND; pl.dy = (pl.dy || 0) + 185 * E.out3(seg(ta, tsOf(ci, HOTEL + 300), tsOf(ci, HOTEL + 60))) * (1 - E.io2(seg(ta, tl, tl + 0.45))); }   // le Hibou vole plus haut, la Taupe pendue à ses serres, puis redescend
       else if (tp.carried && i === ci) r.pose = Object.assign({}, r.pose, { armR: -1.25, armL: -1.9 });
-      M.draw(r.n, pl, r.pose); if (tp.carried && i === ci && cast.carrier === 'toad') drawTaupe(); });
+      M.draw(r.n, pl, r.pose); if (tp.carried && i === ci && cast.carrier !== 'owl') drawTaupe(); });
+    if (ct.front) drawCat(c, ct);
+    if (ct.run) U(() => { for (let j = 0; j < 3; j++) { const tj = (Math.floor(ta / 0.09) - j) * 0.09, age = ta - tj; if (tj < tCatGo || age < 0) continue; begin(3060 + (Math.floor(tj / 0.09) % 7)); CN.puff(sAt(0, tj) - CAT_LEAD + 20, -4, 13, age / 0.4, '#f3ead3', j + 3); } });
     return { rs, tp };
   }
   Vi.runners = runners;
@@ -176,7 +272,25 @@
   const RIDGE = [x => 432 + 28 * S(x / 210 + 1) + 18 * S(x / 97), x => 540 + 34 * S(x / 260 + 2.2) + 14 * S(x / 120 + 0.5), x => 668 + 12 * S(x / 300 + 0.7)];
   const rpts = f => { const p = []; for (let x = -120; x <= 2040; x += 40) p.push([x, f(x)]); return p; };
   const CAM7 = { x: -762, y: TH + COV, z: 574, zoom: 0.6, sx: 440, sy: 220 }, EM = [1400, 760];
-  const NEAR = [[540, 952], [330, 872], [205, 762], [168, 676], [150, 730]], MID = [[205, 660], [300, 600], [520, 577], [760, 568], [838, 532], [862, 580]], FAR = [[850, 492], [760, 470], [640, 452], [600, 470]];
+  // La route : un seul trait continu à l'écran, du pré jusque sous le soleil. Elle monte le champ, passe la crête au point exact où
+  // commence la colline verte, la traverse, passe la seconde crête là où commence la colline du fond : ceux qui marchent ne sont jamais cachés.
+  const smooth = (p, n) => { const out = [], P = i => p[clamp(i, 0, p.length - 1)]; for (let i = 0; i < p.length - 1; i++) for (let j = 0; j < n; j++) { const t = j / n, a = P(i - 1), b = P(i), c2 = P(i + 1), d = P(i + 2), q = k => 0.5 * (2 * b[k] + (c2[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c2[k] - d[k]) * t * t + (3 * b[k] - 3 * c2[k] + d[k] - a[k]) * t * t * t); out.push([q(0), q(1)]); } out.push(p[p.length - 1]); return out; };
+  const CREST1 = [170, RIDGE[2](170)], CREST2 = [850, RIDGE[1](850)], CREST3 = [628, RIDGE[0](628)];
+  const LEGS = [
+    { p: smooth([[540, 952], [330, 872], [205, 762], CREST1], 5), u0: 0.6, u1: 0.4, w: [31, 19], layer: 3 },
+    { p: smooth([CREST1, [214, 640], [300, 602], [520, 578], [760, 566], [824, 549], CREST2], 5), u0: 0.4, u1: 0.25, w: [18, 11], layer: 1 },
+    { p: smooth([CREST2, [846, 500], [800, 478], [720, 462], [660, 446], CREST3], 5), u0: 0.25, u1: 0.15, w: [10.5, 6], layer: 0 },
+  ];
+  const SP = 330;                                    // la vitesse de marche (unités du monde par seconde) : à l'écran, SP × l'échelle du marcheur
+  // où en est un marcheur parti de « home » depuis tt secondes : { p, u, layer, flip } ; null quand il a passé la dernière crête
+  function routeAt(home, tt) {
+    for (let i = 0; i < LEGS.length; i++) {
+      const lg = LEGS[i], pts = i === 0 ? [home].concat(lg.p.slice(lg.p.findIndex(q => q[0] < home[0] - 60))) : lg.p, L = plen(pts), dur = L / (SP * (lg.u1 - lg.u0)) * Math.log(lg.u1 / lg.u0);
+      if (tt < dur) { const u = lg.u0 * Math.exp(tt * SP * (lg.u1 - lg.u0) / L), a = along(pts, (u - lg.u0) * L / (lg.u1 - lg.u0)); return { p: a.p, u, layer: lg.layer, flip: a.dir < 0 }; }
+      tt -= dur;
+    }
+    return null;
+  }
   const plen = p => { let a = 0; for (let i = 1; i < p.length; i++) a += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return a; };
   const along = (p, d) => { for (let i = 1; i < p.length; i++) { const l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (d <= l) return { p: [lerp(p[i - 1][0], p[i][0], d / l), lerp(p[i - 1][1], p[i][1], d / l)], dir: p[i][0] - p[i - 1][0] }; d -= l; } return { p: p[p.length - 1], dir: 0, end: true }; };
   function cloud(x, y, w, seed, col) {
@@ -211,15 +325,14 @@
       LAY.forEach((L, li) => {
         const pts = rpts(L.f), poly = pts.concat([[2040, 1300], [-120, 1300]]);
         begin(L.seed); CN.withAmp(0, () => shape(poly, '#efe6cd', 0)); inWave(() => { begin(L.seed); CN.withAmp(0, () => shape(poly, L.col, 0)); });
+        // la route de ce plan, coupée net par sa crête (elle passe derrière) ; puis le trait de la crête
+        c.save(); c.beginPath(); poly.forEach((q, i) => i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath(); c.clip(); road(LEGS[2 - li], kAt, li); c.restore();
         begin(L.seed + 1); line(pts, 4.5, INK, 1.6);
-        if (li === 0) { begin(L.seed + 2); for (let i = 0; i < 26; i++) { const x = 30 + i * 76 + 30 * hash(i, 1, 9), y = L.f(x) + 18 + 22 * hash(i, 2, 9); line([[x, y], [x + 16, y + 7]], 2.2, INK, 0.5); }
-          path(FAR, 9, kAt); }
-        if (li === 1) { // de petits arbres en boule, le chemin
-          path(MID, 16, kAt);
+        if (li === 0) { begin(L.seed + 2); for (let i = 0; i < 26; i++) { const x = 30 + i * 76 + 30 * hash(i, 1, 9), y = L.f(x) + 18 + 22 * hash(i, 2, 9); if (LEGS[2].p.some(q => Math.hypot(q[0] - x - 8, q[1] - y - 3) < 22)) continue; line([[x, y], [x + 16, y + 7]], 2.2, INK, 0.5); } }
+        if (li === 1) { // de petits arbres en boule
           [[120, 0.9], [452, 0.75], [660, 1.0], [985, 0.8], [1235, 1.05], [1490, 0.8], [1790, 1.0]].forEach((q, i) => { const x = q[0], y = L.f(x) + 34 + 20 * (i % 3), k = kAt(x, y), r = 25 * q[1]; begin(L.seed + 4 + i); line([[x, y], [x, y - 30 * q[1]]], 3.6, INK, 0.4); blob(x, y - 30 * q[1] - r * 0.8, r, r, k > 0.02 ? mixc('#efe6cd', mixc(C.GREEN, INK, 0.18), k) : '#efe6cd', 3.6, 16); }); }
         if (li === 2) {
-          path(NEAR.slice(0, 4), 27, kAt);
-          for (let i = 0; i < 46; i++) { const x = hash(i, 3, 9) * 1960 - 20, y = 706 + hash(i, 4, 9) * 360; if (x > 880 && y > 640 && x < 1990) continue; if (Math.abs(x - 330) < 70 && y < 900) continue; const k = kAt(x, y), kind = hash(i, 5, 9), h = 15 + 12 * hash(i, 6, 9); c.save(); c.translate(x, y); begin(L.seed + 20 + i);
+          for (let i = 0; i < 46; i++) { const x = hash(i, 3, 9) * 1960 - 20, y = 706 + hash(i, 4, 9) * 360; if (x > 880 && y > 640 && x < 1990) continue; if (LEGS[0].p.some(q => Math.hypot(q[0] - x, q[1] - y + 8) < 34)) continue; const k = kAt(x, y), kind = hash(i, 5, 9), h = 15 + 12 * hash(i, 6, 9); c.save(); c.translate(x, y); begin(L.seed + 20 + i);
             if (kind < 0.62) { if (k > 0.02) { const g = E.back(k); shape([[-9, 0], [-5, -h * 0.9 * g], [-1, 0]], C.GREEN, 2.6); shape([[-3, 0], [2, -h * 1.35 * g], [7, 0]], C.GREEN, 2.6); shape([[5, 0], [10, -h * 0.8 * g], [13, 0]], C.GREEN, 2.6); } else { line([[-6, 0], [-9, -h * 0.7]], 2.6, INK, 0.5); line([[0, 0], [1, -h]], 2.6, INK, 0.5); line([[6, 0], [10, -h * 0.6]], 2.6, INK, 0.5); } }
             else if (kind < 0.84) { if (k > 0.02) { const g = E.back(k); line([[0, 0], [0, -20 * g]], 2.6, C.GREEN, 0.3); blob(0, -22 * g, 7.5 * g, 7.5 * g, i % 2 ? C.RED : '#fbf6ea', 2.6, 10); blob(0, -22 * g, 2.6 * g, 2.6 * g, C.YELLOW, 0, 8); } else line([[0, 0], [0, -9]], 2.6, INK, 0.3); }
             else blob(0, -4, 12 + 6 * hash(i, 7, 9), 5.5, k > 0.5 ? '#cfc2a2' : null, 2.6, 12);
@@ -243,32 +356,65 @@
     c.restore();
     CN.finish(c);
   }
-  // un chemin clair entre deux traits d'encre
-  function path(p, w, kAt) { const k = kAt(p[0][0], p[0][1]); begin(3490 + Math.round(w)); CN.withAmp(1.2, () => { const n = G.n; line(p, w + 6, INK, 1.2); G.n = n; line(p, w, k > 0.3 ? '#f6eed9' : '#efe6cd', 1.2); }); }
-  // ceux qui partent : la Taupe devant (elle connaît la Terre), le chat sur sa tête, puis les quatre
+  // la route d'un plan : un ruban clair qui s'amincit en s'éloignant, entre deux traits d'encre. Elle dépasse un peu de chaque bout : la crête la coupe.
+  function road(lg, kAt, li) {
+    const p0 = lg.p, n = p0.length, ext = (a, b, d) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [b[0] + (b[0] - a[0]) / l * d, b[1] + (b[1] - a[1]) / l * d]; };
+    const pts = (li === 2 ? [] : [ext(p0[1], p0[0], 26)]).concat(p0, [ext(p0[n - 2], p0[n - 1], 24)]), L = plen(pts), left = [], right = []; let acc = 0;
+    for (let i = 0; i < pts.length; i++) {
+      if (i) acc += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, w = lerp(lg.w[0], lg.w[1], acc / L) / 2;
+      left.push([pts[i][0] - dy / d * w, pts[i][1] + dx / d * w]); right.push([pts[i][0] + dy / d * w, pts[i][1] - dx / d * w]);
+    }
+    const k = kAt(p0[0][0], p0[0][1]), cap = [];
+    if (li === 2) { const a = p0[0], b = p0[1], l = Math.hypot(b[0] - a[0], b[1] - a[1]), fx = (b[0] - a[0]) / l, fy = (b[1] - a[1]) / l, w = lg.w[0] / 2; for (let j = 1; j < 6; j++) { const an = Math.PI * j / 6; cap.push([a[0] + w * (Co(an) * -fy - S(an) * fx), a[1] + w * (Co(an) * fx - S(an) * fy)]); } }   // le bout du chemin, arrondi, là où ils sont tombés (du bord gauche au bord droit)
+    begin(3490 + li * 3); CN.withAmp(1.1, () => { shape(right.concat(left.slice().reverse(), cap), k > 0.3 ? '#f6eed9' : '#efe6cd', 0); line(left.slice().reverse().concat(cap, right), 3, INK, 1.1); });
+  }
+  // ceux qui partent : le chat devant, la queue en l'air (il s'arrête, se retourne, attend), la Taupe qui tâte le chemin de sa canne, puis les quatre
+  const tGo = 38.75, tCat = 38.45;
   function walkersAt(t, cast) {
     const rs = roles(cast), out = [], order = [{ n: 'taupe', x: TAUPE_REST }].concat([0, 1, 2, 3].map(i => ({ n: rs[i].n, x: REST[i], i })));
+    const wave = 2500 * E.out2(seg(t, 32.95, 36.5)), joy = ss(36.4, 36.7, t) * (1 - ss(38.2, 38.4, t)), sun = ss(38.3, 38.6, t);
     order.forEach((w, j) => {
-      const home = Bk.screen(CAM7, w.x, YE - (w.i === undefined ? 0 : RESTY[w.i]), ZS), t0 = 38.75 + j * 0.46, v = 172;
+      const home = Bk.screen(CAM7, w.x, YE - (w.i === undefined ? 0 : RESTY[w.i]), ZS), t0 = tGo + j * 0.46;
       if (t < t0) {      // sur place : ils voient venir la couleur, puis le soleil
-        const kw = clamp((2500 * E.out2(seg(t, 32.95, 36.5)) - Math.hypot(home[0] - EM[0], (home[1] - EM[1] - 90) / 0.62)) / 100, 0, 1), hop = E.arc(seg(t, 33.2 + j * 0.07, 33.62 + j * 0.07));
-        let po; const up = ss(34.3 + j * 0.12, 34.8 + j * 0.12, t), joy = ss(36.4, 36.7, t) * (1 - ss(38.2, 38.4, t)), sun = ss(38.3, 38.6, t);
-        if (w.n === 'taupe') po = Object.assign({}, M.pose('taupe', joy > 0.5 ? 'cheer' : 'idle', t, t * 11), { smile: kw > 0.5 });
-        else { po = M.mix(Object.assign({}, M.pose(w.n, 'sit', t), { happy: true }), M.pose(w.n, 'idle', t), up); if (joy > 0.5) po = M.pose(w.n, 'cheer', t, t * 11 + j * 1.7); else if (up > 0.5) po = Object.assign({}, po, { look: sun > 0.5 ? [0.3, -0.9] : [S(t * 2.1 + j) > 0 ? 1 : -1, 0.5], wide: kw > 0.5 && t < 36.4 }); if (hop > 0.02) po = Object.assign({}, po, { wide: true, happy: false }); }
-        out.push({ n: w.n, layer: 3, p: home, u: 0.6, flip: sun > 0.5 ? true : (j % 2 === 0), pose: po, dy: 34 * hop, cat: w.n === 'taupe' });
+        const kw = clamp((wave - Math.hypot(home[0] - EM[0], (home[1] - EM[1] - 90) / 0.62)) / 100, 0, 1), hop = E.arc(seg(t, 33.2 + j * 0.07, 33.62 + j * 0.07));
+        let po, flip = sun > 0.5 ? true : (j % 2 === 0), dy = 34 * hop; const up = ss(34.3 + j * 0.12, 34.8 + j * 0.12, t);
+        if (w.n === 'taupe') {
+          // elle était penchée vers le chat ; elle sursaute, puis hume l'air qui a changé (elle ne voit pas la couleur : elle la sent), fête, tend le museau au soleil
+          if (t < 33.2) po = Object.assign({}, M.pose('taupe', 'idle', t), { head: 0.26, smile: true, eyes: 0.7 });
+          else if (hop > 0.02 || t < 33.75) { po = M.pose('taupe', 'startle', t); flip = false; }
+          else if (joy > 0.5) po = M.pose('taupe', 'cheer', t, t * 11);
+          else if (sun > 0.5) po = M.pose('taupe', 'sun', t);
+          else { po = M.pose('taupe', 'sniff', t); flip = S(t * 1.5 + 0.6) > 0; dy += 5 * Math.abs(S(t * 3)); }
+        } else { po = M.mix(Object.assign({}, M.pose(w.n, 'sit', t), { happy: true }), M.pose(w.n, 'idle', t), up); if (joy > 0.5) po = M.pose(w.n, 'cheer', t, t * 11 + j * 1.7); else if (up > 0.5) po = Object.assign({}, po, { look: sun > 0.5 ? [0.3, -0.9] : [S(t * 2.1 + j) > 0 ? 1 : -1, 0.5], wide: kw > 0.5 && t < 36.4 }); if (hop > 0.02) po = Object.assign({}, po, { wide: true, happy: false }); }
+        out.push({ n: w.n, layer: 3, p: home, u: 0.6, flip, pose: po, dy });
         return;
       }
-      let d = (t - t0) * v; const first = [home].concat(NEAR), l1 = plen(first);
-      if (d < l1) { const a = along(first, d), k = clamp(d / (l1 - 54), 0, 1), u = lerp(0.6, 0.42, k), hid = d > l1 - 54; out.push({ n: w.n, layer: hid ? 2 : 3, p: a.p, u, flip: true, pose: M.pose(w.n, 'walk', t, d / (22 * u) * 0.5), cat: w.n === 'taupe' }); return; }
-      d = (d - l1) * 0.72; const l2 = plen(MID);
-      if (d < l2) { const a = along(MID, d), k = d / l2, u = lerp(0.36, 0.27, k); out.push({ n: w.n, layer: 1, p: a.p, u, flip: a.dir < 0, pose: M.pose(w.n, 'walk', t, d / (22 * u) * 0.5), cat: w.n === 'taupe' }); return; }
-      d = (d - l2) * 0.7; const a = along(FAR, d); if (!a.end) out.push({ n: w.n, layer: 0, p: a.p, u: 0.19, flip: true, pose: M.pose(w.n, 'walk', t, d / 5), cat: w.n === 'taupe' });
+      const tt = t - t0, r = routeAt(home, tt); if (!r) return;
+      out.push({ n: w.n, layer: r.layer, p: r.p, u: r.u, flip: r.flip, pose: M.pose(w.n, 'walk', t, SP * tt / 44) });
     });
+    // le chat
+    const H = Bk.screen(CAM7, Vi.CAT_HOME[0], YE - Vi.CAT_HOME[1], ZS), cu = 0.6 * CAT_U, bl = M.blink(t, 'cat'), tw = S(t * 3);
+    let cat;
+    if (t < 33.2) cat = { p: H, o: { tail: tw, blink: bl, look: [0.8, -0.8], head: -0.12 } };
+    else if (t < 33.72) { const hop = E.arc(seg(t, 33.2, 33.66)); cat = { p: H, o: { mode: 'arch', dy: 70 * hop, ear: 1, wide: true, mouth: 1, tail: S(t * 23) * 0.5 } }; }
+    else if (t < 34.75) { const k = seg(t, 33.8, 34.75), e = E.out2(k), x = H[0] - 190 * e; cat = { p: [x, H[1] + 6 * e], o: k <= 0 ? { mode: 'arch', flip: true, ear: 0.6, wide: true } : { mode: 'run', ph: (H[0] - x) / 12, flip: true, ear: 0.5, wide: true, dy: 6 * Math.abs(Co((H[0] - x) / 12)) } }; }      // la couleur vient de passer : il court après
+    else if (t < 35.7) cat = { p: [H[0] - 190, H[1] + 6], o: { flip: true, tail: S(t * 6), look: [1, -0.4], wide: t < 35.0, blink: bl, head: -0.1 } };                              // elle est trop rapide : il la regarde filer sur les collines
+    else if (t < 36.4) { const k = E.io2(seg(t, 35.7, 36.4)), x = H[0] - 190 * (1 - k); cat = { p: [x, H[1] + 6 * (1 - k)], o: { mode: 'walk', ph: k * 24, tail: 0.7 + 0.3 * tw, blink: bl } }; }
+    else if (t < 38.2) { const q = (t - 36.4) * 5.2, hop = Math.abs(S(q)); cat = { p: H, o: hop > 0.45 ? { mode: 'leap', k: 0.3, dy: 62 * hop, rot: -0.25 * Co(q) * (S(q) > 0 ? 1 : -1), flip: Math.floor(q / Math.PI) % 2 === 1, tail: 1 } : { mode: 'walk', ph: 0, dy: 62 * hop, flip: Math.floor(q / Math.PI) % 2 === 1, tail: 1, sq: 0.18 * (1 - hop / 0.45) } }; }
+    else if (t < tCat) cat = { p: H, o: { flip: true, tail: 0.9, look: [0.4, -0.8], blink: bl, head: -0.16 } };
+    else {
+      // il trotte devant, s'assoit, se retourne vers la Taupe, repart quand elle arrive
+      const d = t - tCat, cyc = Math.floor(d / 1.7), f = d - cyc * 1.7, tt = 0.3 + cyc * 1.7 + Math.min(f, 1.0) * 1.7, r = routeAt(H, tt), wait = f > 1.05;
+      if (r) cat = { p: r.p, layer: r.layer, u: r.u * CAT_U, o: wait ? { flip: !r.flip, tail: S(t * 7), look: [1, 0], blink: bl } : { mode: 'walk', ph: SP * tt / 21, flip: r.flip, tail: 0.8 + 0.2 * tw, blink: bl, dy: 2 * Math.abs(S(SP * tt / 21)) } };
+    }
+    if (cat) out.push({ n: 'cat', layer: cat.layer === undefined ? 3 : cat.layer, p: cat.p, u: cat.u || cu, o: cat.o });
     return out;
   }
   function drawWalker(w) {
     const lw = G.lwk; G.lwk = clamp(0.95 / Math.sqrt(w.u), 1, 2.2);
-    if (w.n === 'taupe') { A.taupe(w.p[0], w.p[1], w.u, Object.assign({}, w.pose, { flip: w.flip, dy: w.dy })); A.cat(w.p[0] + (w.flip ? -2 : 2) * w.u, w.p[1] - (156 + (w.dy || 0)) * w.u, 0.55 * w.u, { flip: w.flip, tail: S(G.t * 3), blink: M.blink(G.t, 'cat') }); }
+    if (w.n === 'cat') { G.lwk = clamp(0.8 / Math.sqrt(w.u), 1, 2.0); A.cat(w.p[0], w.p[1], w.u, w.o); }
+    else if (w.n === 'taupe') A.taupe(w.p[0], w.p[1], w.u, Object.assign({}, w.pose, { flip: w.flip, dy: (w.pose.dy || 0) + (w.dy || 0) }));
     else M.draw(w.n, { x: w.p[0], y: w.p[1], u: w.u, flip: w.flip, dy: w.dy }, w.pose);
     G.lwk = lw;
   }

@@ -100,12 +100,21 @@
         case 'menace': return { legL: [-28, -3], legR: [24, -3], head: -0.15, tail: -1.9, mouth: 1, prop: 0 };
         default: return { tail: -1.0 + 0.45 * S(t * 7), prop: t * 9, blink: b };
       }
-      case 'taupe': switch (kind) {
-        case 'walk': case 'run': return { step: S(ph), head: 0.04 * S(ph) };
-        case 'cheer': return { smile: true, hand: [40, -98 - 8 * Math.abs(S(ph * 0.5))], cane: [58, -150], head: -0.1 };
-        case 'carried': return { noCane: false, hand: [50, -70], cane: [86, -40], step: S(ph * 0.7) * 0.6, head: 0.1 * S(ph) };
-        default: return { head: 0.03 * s };
-      }
+      case 'taupe': { const C2 = Math.cos; switch (kind) {
+        case 'walk': return { step: S(ph), head: 0.05 * S(ph), lean: 0.06, dy: 3 * Math.abs(S(ph)), hand: [46 + 4 * S(ph), -58 - 3 * Math.abs(S(ph))], cane: [78 + 16 * S(ph), -9 * Math.max(0, C2(ph))], arm2: [-38 - 9 * S(ph), -42] };
+        case 'run': return { step: S(ph), head: 0.07 * S(ph), lean: 0.16, dy: 6 * Math.abs(S(ph)), hand: [48, -64], cane: [84 + 12 * S(ph), -20], arm2: [-44 - 10 * S(ph), -52], mouth: 0.6 };
+        case 'cheer': return { smile: true, eyes: 0.7, hand: [40, -98 - 8 * Math.abs(S(ph * 0.5))], cane: [58 + 10 * S(ph * 0.5), -150], arm2: [-46, -92 - 8 * Math.abs(S(ph * 0.5 + 1))], head: -0.12, dy: 12 * Math.abs(S(ph * 0.5)), mouth: 0.5 };
+        case 'carried': return { hand: [50, -70 + 8 * S(ph * 1.3)], cane: [86, -40 + 14 * S(ph * 1.3)], arm2: [-50 + 6 * S(ph), -74 + 10 * S(ph * 1.7)], step: S(ph * 0.7) * 0.6, head: 0.1 * S(ph), mouth: 0.9, eyes: -0.5 };
+        case 'call': return { hand: [42 + 6 * S(ph), -104 - 6 * Math.abs(S(ph))], cane: [42 + 34 * S(ph), -172], arm2: [-46, -96 + 10 * S(ph + 1)], head: -0.12, mouth: 0.85, eyes: -0.35, dy: 9 * Math.abs(S(ph * 0.5)), step: 0.3 * S(ph) };
+        case 'startle': return { hand: [52, -84], cane: [88, -34], arm2: [-52, -84], head: -0.16, mouth: 1, eyes: -0.6, snout: -0.12 };
+        case 'dizzy': return { feet: [[24, -4], [42, -7]], dy: -16, lean: -0.1, head: 0.2 * S(t * 5), hand: [38, -22], noCane: true, arm2: [-40, -18], mouth: 0.35, cap: true };
+        case 'down': return { feet: [[24, -4], [42, -7]], dy: -16, lean: -0.1, head: 0.05 * s, hand: [38, -22], noCane: true, arm2: [-40, -18], smile: true };
+        case 'grope': return { hand: [58 + 12 * S(t * 7), -58 + 10 * C2(t * 7)], noCane: true, arm2: [-52 - 8 * S(t * 7 + 2), -60], head: 0.1 * S(t * 3.5), snout: -0.16, nose: 1.5 * S(t * 30), step: 0.4 * S(t * 7) };
+        case 'laugh': return { head: -0.24 + 0.05 * S(t * 13), mouth: 0.9, eyes: 0.9, sq: 0.035 * (1 + S(t * 13)), dy: 4 * Math.abs(S(t * 13)), cane: [70 + 3 * S(t * 13), 0], arm2: [-42, -48 + 3 * S(t * 13)] };
+        case 'sun': return { head: -0.3, snout: -0.2, nose: 1.2 * S(t * 24), eyes: 0.7, smile: true, hand: [52, -72], cane: [74, -12], arm2: [-50, -66] };
+        case 'sniff': return { head: -0.2 + 0.06 * S(t * 3), snout: -0.22 + 0.06 * S(t * 9), nose: 1.6 * S(t * 30), eyes: 0.3, smile: true, cane: [70 + 2 * S(t * 6), 0] };
+        default: return { head: 0.03 * s, sq: 0.012 * S(t * 2.4), cane: [70, 0] };
+      } }
     }
     return {};
   };

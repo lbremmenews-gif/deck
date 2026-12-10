@@ -215,12 +215,16 @@
     });
   };
 
-  // ---------------------------------------------------------------- La Taupe (elle tient le Carole Hotel) : yeux cousus
+  // ---------------------------------------------------------------- La Taupe (elle tient le Carole Hotel) : yeux cousus, canne blanche, calot de groom
+  // o : step (pas), feet [[x, y], [x, y]] (assise, jambes devant), head, snout (museau levé < 0), nose (le nez frémit), eyes (yeux en arcs : > 0 riants, < 0 inquiets),
+  //     smile, mouth (0..1 : bouche ouverte), hand [x, y] et cane [x, y] (le bout de la canne), noCane, arm2 [x, y] (la main de l'autre bras), cap (false : sans calot), lean
   A.taupe = function (x, y, u, o) {
     o = o || {}; const P = pal(o), sd = o.seed || 71;
     place(x, y, u, o, () => at(0, 0, o.lean || 0, 1, () => {
-      begin(sd); const st = o.step || 0;
-      blob(-16 - st * 8, -3 - Math.max(0, st) * 4, 13, 6, P.FLESH, 3, 12); blob(18 + st * 8, -3 - Math.max(0, -st) * 4, 13, 6, P.FLESH, 3, 12);
+      const st = o.step || 0, f = o.feet || [[-16 - st * 8, -3 - Math.max(0, st) * 4], [18 + st * 8, -3 - Math.max(0, -st) * 4]];
+      if (o.arm2) { begin(sd + 6); limb([[-18, -70], o.arm2], 9, P.NIGHT, 3.5); blob(o.arm2[0], o.arm2[1], 7, 6, P.FLESH, 2.5, 12); }
+      begin(sd);
+      blob(f[0][0], f[0][1], 13, 6, P.FLESH, 3, 12); blob(f[1][0], f[1][1], 13, 6, P.FLESH, 3, 12);
       begin(sd + 1);
       blob(0, -50, 40, 48, P.NIGHT, 4.5, 30);
       shape([[-22, -80], [24, -80], [30, -24], [2, -8], [-28, -24]], P.RED, 3.5);
@@ -229,33 +233,94 @@
       at(2, -84, o.head || 0, 1, () => {
         begin(sd + 2);
         blob(0, -22, 31, 28, P.NIGHT, 4.5, 26);
-        shape([[16, -28], [48, -20], [52, -11], [18, -6]], P.FLESH, 3.5); dot(52, -15, 3.6);
-        [[-10, -30], [10, -33]].forEach(e => { line([[e[0] - 7, e[1]], [e[0] + 7, e[1] - 1]], 2.4, C.CREAM, 0.1); [-4, 0, 4].forEach(d => line([[e[0] + d, e[1] - 4], [e[0] + d, e[1] + 3]], 1.6, C.CREAM, 0.1)); });
-        if (o.smile) line([[22, -4], [30, 0], [40, -3]], 2.2, INK, 0.2); else G.n++;
+        if (o.cap !== false) { begin(sd + 7); at(-3, -47, -0.07, 1, () => { shape([[-16, 2], [16, 2], [14, -13], [-14, -13]], P.BLUE, 3.5); line([[-15, -3], [15, -3]], 2, P.YELLOW, 0.2); dot(0, -15, 3, P.YELLOW); }); }
+        begin(sd + 8);
+        at(16, -17, o.snout || 0, 1, () => { shape([[0, -11], [32, -3], [36, 6], [2, 11]], P.FLESH, 3.5); dot(36, 2 + (o.nose || 0), 3.6); });
+        const bend = o.eyes !== undefined ? o.eyes : (o.smile ? 0.5 : 0);
+        begin(sd + 9);
+        [[-10, -30], [10, -33]].forEach(e => { line([[e[0] - 7, e[1] + 3 * bend], [e[0], e[1] - 3 * bend], [e[0] + 7, e[1] - 1 + 3 * bend]], 2.4, C.CREAM, 0.1); [-4, 0, 4].forEach(d => { const yb = -3 * bend * (1 - Math.abs(d) / 5.5) + (d ? 1.4 * bend : 0); line([[e[0] + d, e[1] - 4 + yb], [e[0] + d, e[1] + 3 + yb]], 1.6, C.CREAM, 0.1); }); });
+        begin(sd + 10);
+        if ((o.mouth || 0) > 0.05) shape([[19, -7], [39, -5], [31, -5 + 13 * o.mouth], [24, -5 + 9 * o.mouth]], '#7a2a22', 2.2);
+        else if (o.smile) line([[22, -4], [30, 0], [40, -3]], 2.2, INK, 0.2);
       });
       begin(sd + 3);
       const hx = o.hand ? o.hand[0] : 44, hy = o.hand ? o.hand[1] : -56;
-      if (!o.noCane) { const c = o.cane || [70, 0]; limb([[hx, hy], c], 2.5, C.CREAM, 3); } else G.n += 2;
+      if (!o.noCane) { const c = o.cane || [70, 0]; limb([[hx, hy], c], 2.5, C.CREAM, 3); }
+      begin(sd + 4);
       limb([[22, -72], [hx, hy]], 9, P.NIGHT, 3.5); blob(hx, hy, 7, 6, P.FLESH, 2.5, 12);
     }));
   };
+  // le calot seul (quand il s'envole) et la canne seule (quand elle lui échappe)
+  A.taupeCap = function (x, y, u, rot) { const P = BASE; place(x, y, u, { rot: rot || 0 }, () => { begin(78); shape([[-16, 0], [16, 0], [14, -15], [-14, -15]], P.BLUE, 3.5); line([[-15, -5], [15, -5]], 2, P.YELLOW, 0.2); dot(0, -17, 3, P.YELLOW); }); };
+  A.cane = function (x0, y0, x1, y1, u) { const ou = G.u; G.u = u || 1; begin(79); limb([[x0 / G.u, y0 / G.u], [x1 / G.u, y1 / G.u]], 2.5, C.CREAM, 3); G.u = ou; };
 
-  // ---------------------------------------------------------------- Le chat (le Colporteur) : assis, de profil
+  // ---------------------------------------------------------------- Le chat Salem (le Colporteur) : noir, yeux jaunes, cravate rouge
+  // o.mode : 'sit' (assis, par défaut), 'walk' (au pas, queue en l'air), 'run' (au galop), 'leap' (en plein saut), 'arch' (dos rond, poil hérissé)
+  // o : ph (phase du pas), tail (-1..1), blink, head, look [x, y], ear (0..1 : oreilles couchées), wide (yeux ronds), mouth (0..1), paw (0..1 : patte levée, il se lèche), col
   A.cat = function (x, y, u, o) {
-    o = o || {}; const sd = o.seed || 83, col = o.col || '#2a2730';
+    o = o || {}; const sd = o.seed || 83, col = o.col || '#2a2730', mode = o.mode || 'sit', S = Math.sin, Co = Math.cos;
+    const tw = o.tail || 0, ear = o.ear || 0, lk = o.look || [0, 0], ph = o.ph || 0;
+    const head = (hx, hy, rot) => at(hx, hy, rot || 0, 1, () => {
+      begin(sd + 1);
+      shape([[-18, 4], [-20, -14], [-22 - 9 * ear, -34 + 9 * ear], [-8, -22], [8, -22], [20 + 9 * ear, -36 + 9 * ear], [20, -12], [18, 6], [0, 12]], col, 4);
+      tri([-17 - 3 * ear, -22 + 2 * ear], [-19.5 - 7 * ear, -30 + 8 * ear], [-12, -22], C.RED, 0); tri([17 + 3 * ear, -23 + 2 * ear], [18.5 + 7 * ear, -31.5 + 8 * ear], [12, -22], C.RED, 0);
+      begin(sd + 2);
+      const ex = 3 * lk[0], ey = 2 * lk[1];
+      if ((o.blink || 0) > 0.7) { line([[-10 + ex, -8 + ey], [-3 + ex, -6 + ey]], 2.4, C.YELLOW, 0.2); line([[5 + ex, -6 + ey], [12 + ex, -8 + ey]], 2.4, C.YELLOW, 0.2); }
+      else if (o.wide) { blob(-7 + ex, -8 + ey, 5.6, 5.6, C.YELLOW, 0, 12); blob(9 + ex, -8 + ey, 5.6, 5.6, C.YELLOW, 0, 12); blob(-7 + ex * 1.3, -8 + ey * 1.3, 1.5, 1.8, INK, 0, 6); blob(9 + ex * 1.3, -8 + ey * 1.3, 1.5, 1.8, INK, 0, 6); }
+      else { blob(-7 + ex, -8 + ey, 4.5, 3.6, C.YELLOW, 0, 10); blob(9 + ex, -8 + ey, 4.5, 3.6, C.YELLOW, 0, 10); blob(-7 + ex * 1.3, -8 + ey, 1.2, 3.2, INK, 0, 6); blob(9 + ex * 1.3, -8 + ey, 1.2, 3.2, INK, 0, 6); }
+      begin(sd + 5);
+      tri([-1 + ex * 0.6, -1], [3 + ex * 0.6, -1], [1 + ex * 0.6, 2], C.FLESH, 0);
+      [[-1, 1], [1, 1], [-1, 4], [1, 4]].forEach(q => line([[q[0] * 6 + 1, q[1]], [q[0] * 23 + 1, q[1] - 3 + (q[1] > 2 ? 5 : 0)]], 1.1, C.CREAM, 0.2));
+      if ((o.mouth || 0) > 0.05) shape([[-3, 4], [5, 4], [1, 4 + 8 * o.mouth]], C.RED, 1.6);
+    });
+    const tie = (tx, ty) => { begin(sd + 6); shape([[tx - 3, ty], [tx + 3, ty], [tx + 2, ty + 9], [tx, ty + 14], [tx - 2, ty + 9]], C.RED, 1.6); };
     place(x, y, u, o, () => {
-      begin(sd); const tw = o.tail || 0;
-      limb([[-20, -6], [-40, -4], [-52, -16 - tw * 8], [-46 + tw * 6, -34 - tw * 6]], 6, col, 3.5);
-      shape([[-24, 0], [-26, -30], [-12, -56], [8, -58], [16, -34], [18, 0]], col, 4);
-      at(8, -62, o.head || 0, 1, () => {
-        begin(sd + 1);
-        shape([[-18, 4], [-20, -14], [-22, -34], [-8, -22], [8, -22], [20, -36], [20, -12], [18, 6], [0, 12]], col, 4);
-        begin(sd + 2);
-        if ((o.blink || 0) > 0.7) { line([[-10, -8], [-3, -6]], 2.4, C.YELLOW, 0.2); line([[5, -6], [12, -8]], 2.4, C.YELLOW, 0.2); }
-        else { blob(-7, -8, 4.5, 3.6, C.YELLOW, 0, 10); blob(9, -8, 4.5, 3.6, C.YELLOW, 0, 10); blob(-7, -8, 1.2, 3.2, INK, 0, 6); blob(9, -8, 1.2, 3.2, INK, 0, 6); }
-        tri([-1, -1], [3, -1], [1, 2], C.FLESH, 0);
-      });
-      begin(sd + 3); limb([[10, -30], [12, -2]], 5, col, 3); limb([[-2, -30], [0, -2]], 5, col, 3);
+      if (mode === 'sit') {
+        begin(sd);
+        limb([[-20, -6], [-40, -4], [-52, -16 - tw * 8], [-46 + tw * 6, -34 - tw * 6]], 6, col, 3.5);
+        shape([[-24, 0], [-26, -30], [-12, -56], [8, -58], [16, -34], [18, 0]], col, 4);
+        const pw = o.paw || 0;
+        begin(sd + 3); limb([[-2, -30], [0, -2]], 5, col, 3); limb(pw > 0.02 ? [[10, -30], [lerp(12, 22, pw), lerp(-16, -34, pw)], [lerp(12, 17, pw), lerp(-2, -46, pw)]] : [[10, -30], [12, -16], [12, -2]], 5, col, 3);
+        tie(4, -50);
+        head(8 + 2 * pw, -62 + 3 * pw, o.head);
+        if (pw > 0.5 && (o.lick || 0) > 0.5) { begin(sd + 7); tri([13, -50], [19, -50], [17, -45], '#d86a60', 1.2); }
+        return;
+      }
+      if (mode === 'arch') {      // le dos rond : pattes raides, poil hérissé, queue en goupillon
+        begin(sd);
+        const tz = []; for (let i = 0; i <= 5; i++) { const k = i / 5, tx = -25 - 9 * S(k * 2.2) + 5 * tw * k, ty = -38 - 58 * k; tz.push([tx - (i % 2 ? 9 : 5), ty]); } for (let i = 5; i >= 0; i--) { const k = i / 5, tx = -25 - 9 * S(k * 2.2) + 5 * tw * k, ty = -38 - 58 * k; tz.push([tx + (i % 2 ? 5 : 9), ty + 4]); }
+        shape(tz, col, 3.5);
+        [[-17, -22], [-9, -24], [11, -24], [19, -22]].forEach((q, i) => limb([[q[0], -34], [q[0] + (i < 2 ? -3 : 3), 0]], 5, col, 3));
+        begin(sd + 3);
+        shape([[-27, -30], [-25, -50], [-16, -62], [-9, -72], [-2, -66], [5, -74], [12, -64], [19, -66], [24, -52], [30, -40], [28, -28], [12, -26], [-10, -26]], col, 4);
+        tie(27, -32);
+        head(33, -42, (o.head || 0) + 0.12);
+        return;
+      }
+      // de profil : au pas, au galop, en saut. e = 0 (ramassé) à 1 (allongé)
+      const run = mode === 'run', leap = mode === 'leap', e = leap ? (o.k === undefined ? 1 : 1 - 0.5 * clamp((o.k - 0.7) / 0.3, 0, 1)) : run ? 0.5 + 0.5 * S(ph) : 0.5;
+      const lift = a => 6 * Math.max(0, Co(a)), L = (run || leap) ? lerp(-3, 9, e) : 0;      // L : le corps s'allonge
+      let fh, ff, hh, hf;      // pattes avant (épaule, pied) et arrière (hanche, pied), côté près puis côté loin
+      if (run || leap) {
+        const fr = lk => [lerp(12, 54, e) + lk, lerp(-3, -20, e)], bk = lk => [lerp(0, -56, e) + lk, lerp(-2, -18, e)];
+        ff = [fr(0), fr(-9)]; hf = [bk(0), bk(8)];
+        if (leap && o.k !== undefined && o.k > 0.7) { const d = clamp((o.k - 0.7) / 0.3, 0, 1); ff = [[lerp(54, 40, d), lerp(-20, 0, d)], [lerp(45, 30, d), lerp(-20, 0, d)]]; }
+      } else {
+        ff = [[24 + 11 * S(ph + Math.PI), -lift(ph + Math.PI)], [19 + 11 * S(ph), -lift(ph)]]; hf = [[-24 + 11 * S(ph), -lift(ph)], [-19 + 11 * S(ph + Math.PI), -lift(ph + Math.PI)]];
+      }
+      fh = [[22 + L, -30], [17 + L, -30]]; hh = [[-24 - L, -30], [-19 - L, -30]];
+      const knee = (a, b, k) => [(a[0] + b[0]) / 2 + k, (a[1] + b[1]) / 2];
+      begin(sd);
+      if (run || leap) limb([[-31 - L, -40], [-50 - L, -46 + 4 * tw], [-66 - L, -42 + 7 * S(ph + 1)], [-80 - L, -49 + 7 * Co(ph)]], 6, col, 3.5);
+      else limb([[-31, -38], [-41, -56], [-43 + 4 * tw, -76], [-34 + 9 * tw, -90], [-27 + 10 * tw, -86]], 6, col, 3.5);
+      limb([hh[1], knee(hh[1], hf[1], -4), hf[1]], 5, col, 3); limb([fh[1], knee(fh[1], ff[1], 3), ff[1]], 5, col, 3);
+      begin(sd + 3);
+      const top = lerp(-52, -45, (run || leap) ? e : 0.4);
+      shape([[-35 - L, -33], [-31 - L, top + 4], [-13, top - 1], [10, top + 1], [27 + L, -46], [35 + L, -39], [32 + L, -27], [10, -22], [-14, -22], [-31 - L, -25]], col, 4);
+      limb([hh[0], knee(hh[0], hf[0], -4), hf[0]], 5, col, 3); limb([fh[0], knee(fh[0], ff[0], 3), ff[0]], 5, col, 3);
+      tie(31 + L, -36);
+      head(37 + L, (run || leap) ? lerp(-56, -49, e) : -55, o.head);
     });
   };
 

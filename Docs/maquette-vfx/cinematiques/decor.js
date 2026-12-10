@@ -59,12 +59,19 @@
     G.u = u;
   };
   // le Carole Hotel en découpe (300 × 400) : vieille façade, enseigne verticale, cœur rouge
-  D.hotel = function (lit) {
+  // door : 0 (fermée) à 1 (ouverte : l'embrasure noire, le battant rabattu vers nous sur ses gonds de gauche)
+  D.hotel = function (lit, door) {
     const u = G.u, c = G.ctx; G.u = 1; begin(1400);
     shape([[-150, 0], [-150, -340], [-128, -340], [-128, -372], [128, -372], [128, -340], [150, -340], [150, 0]], '#d9ccae', 5);
     line([[-150, -300], [150, -300]], 3, INK, 0.8); line([[-150, -110], [150, -110]], 3, INK, 0.8);
     for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) { const wx = -112 + i * 62, wy = -272 + j * 86, on = hash(i, j, 9) > (lit ? 0.45 : 0.8); shape([[wx, wy], [wx + 38, wy], [wx + 38, wy + 56], [wx, wy + 56]], on ? C.YELLOW : '#4a4652', 3.5); line([[wx + 19, wy], [wx + 19, wy + 56]], 2, INK, 0.4); }
-    shape([[-34, 0], [-34, -84], [0, -100], [34, -84], [34, 0]], C.RED, 4.5); blob(20, -42, 4, 4, C.YELLOW, 2, 8);
+    begin(1405);
+    if ((door || 0) > 0.01) {
+      shape([[-34, 0], [-34, -84], [0, -100], [34, -84], [34, 0]], '#2a2730', 4.5);
+      const a = door * 1.95, xe = -34 + 68 * Math.cos(a), sn = Math.sin(a);
+      begin(1406); shape([[-34, 0], [-34, -84], [(xe - 34) / 2, -100 - 6 * sn], [xe, -84 - 10 * sn], [xe, 9 * sn]], C.RED, 4.5); blob(lerp(-34, xe, 0.8), -42 + 3 * sn, 4, 4, C.YELLOW, 2, 8);
+    } else { shape([[-34, 0], [-34, -84], [0, -100], [34, -84], [34, 0]], C.RED, 4.5); blob(20, -42, 4, 4, C.YELLOW, 2, 8); }
+    begin(1407);
     shape([[-58, -100], [58, -100], [70, -86], [-70, -86]], C.BLUE, 3.5);
     // l'enseigne verticale et son cœur
     shape([[-196, -360], [-152, -360], [-152, -96], [-196, -96]], C.RED, 4.5);
@@ -98,7 +105,7 @@
       sp.push({ where: 'R', x: i * 500, z: 740, h: 110, fold: foldR(i * 500 + 250), draw: () => D.clouds(500, 7 + i, o.night) });
     }
     [['gabriel', 800], ['seraphin', 1010], ['cherubin', 1220], ['roue', 1405]].forEach((q, i) => { const fall = o.fall ? o.fall[i] || 0 : 0; sp.push({ where: 'R', x: q[1], z: 600, h: 250, fold: Math.min(foldR(q[1]), 1 - fall), draw: () => D.cardCut(q[0], 0.3, o.gris || 0) }); });
-    sp.push({ where: 'L', x: 1040, z: 640, h: 400, fold: foldL, draw: () => D.hotel(true) });
+    sp.push({ where: 'L', x: 1040, z: 640, h: 400, fold: foldL, draw: () => D.hotel(true, o.door || 0) });
     sp.push({ where: 'L', x: 480, z: 830, h: 150, fold: foldL, draw: () => D.hill(420, 150, 1) });
     sp.push({ where: 'L', x: 1330, z: 830, h: 120, fold: foldL, draw: () => D.hill(300, 120, 2) });
     [[260, 520, 30], [700, 470, 26], [1280, 300, 30], [560, 170, 24], [1120, 200, 26], [150, 640, 26]].forEach((q, i) => sp.push({ where: 'L', x: q[0], z: q[1], h: q[2] * 1.25, draw: () => D.tuft(q[2], i) }));

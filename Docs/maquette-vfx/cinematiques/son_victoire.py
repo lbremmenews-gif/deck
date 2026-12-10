@@ -5,6 +5,14 @@ from son import *
 
 T = dict(hit=1.16, rel=1.95, A=4.5, c=[8.9, 9.35, 9.8], B=10.15, crane=15.8, tilt=20.3, chase=21.45, slam=27.1, wide=27.45, s7=32.75, s8=38.4, s9=44.05, end=50.3)
 DUR = 51.0
+PRE = 2.7                       # le prélude (les héros sortent de leur carte) : les heures ci-dessous sont comptées depuis le premier bond
+TP = [-1.62, -1.27, -0.92]      # l'instant où chaque héros crève sa carte
+FLY = 0.44
+
+
+class MixDecale(Mix):
+    """la même table, mais l'heure 0 est à PRE secondes du début du fichier"""
+    def add(self, t, x, **kw): Mix.add(self, t + PRE, x, **kw)
 
 
 def ton_de(mus, t0, t1):
@@ -35,7 +43,7 @@ def corde(f=520, dur=0.3):
 
 
 def build(tp):
-    M = Mix(DUR); mus = musique('fin_restes'); off = 11.30
+    M = MixDecale(DUR + PRE); mus = musique('fin_restes'); off = 11.30
     ch = ton_de(mus, 22, 56); notes = list(np.argsort(ch)[::-1][:5]); print('notes de la musique (0 = la) :', notes, np.round(np.sort(ch)[::-1][:6], 3))
 
     # ---------------------------------------------------------- la musique : elle entre quand la carte éclate
@@ -45,8 +53,18 @@ def build(tp):
     g *= 1 - 0.35 * np.clip(1 - np.abs(tt - 47.2) / 0.9, 0, 1)          # et sous l'œil qui s'ouvre
     M.add(T['A'], seg * g[:, None], gain=0.95, fin=0.008)
 
+    # ---------------------------------------------------------- le prélude : trois cartes crevées, trois héros qui en sortent
+    M.add(-PRE, grondement(4.7 + PRE, 11), gain=0.30, fin=0.5, fout=0.25)
+    M.add(-PRE + 0.15, son('murmure'), gain=0.2, rate=0.7, pan=0.4)
+    for i, t in enumerate(TP):
+        pan = -0.1 - 0.2 * i
+        M.add(t - 0.36, souffle(0.4, 260, 2600, 140 + i, pic=0.88), gain=0.3, pan=pan)                 # la carte se ramasse
+        M.add(t, son('carte_jouee'), gain=0.46, rate=1.0 + 0.12 * i, pan=pan); M.add(t, papier(0.3, 143 + i), gain=0.4, pan=pan)
+        M.add(t, choc(0.3, 230 + 30 * i, 80, 146 + i, 0.9), gain=0.42, pan=pan); M.add(t, declic(2300 + 350 * i, 0.1, 149 + i), gain=0.24, pan=pan)
+        M.add(t + 0.02, souffle(0.42, 500, 3000, 152 + i), gain=0.26, pan=pan + 0.1)                    # il bondit
+        M.add(t + FLY, choc(0.24, 150, 60, 155 + i, 0.6), gain=0.42, pan=pan + 0.2)                     # il se pose
+
     # ---------------------------------------------------------- 0 – 4,5 : les trois coups, la carte se fend
-    M.add(0.0, grondement(4.7, 11), gain=0.30, fin=0.5, fout=0.25)
     for i, t in enumerate([0.56, 0.64, 0.72]): M.add(t - 0.04, souffle(0.46, 500, 3000, 20 + i), gain=0.34, pan=-0.5 + 0.25 * i)
     M.add(0.98, son('coup_1'), gain=0.75, pan=0.25); M.add(1.07, son('coup_2'), gain=0.8, pan=0.3)
     M.add(T['hit'], son('gros_coup'), gain=1.0, pan=0.2); M.add(T['hit'], son('coup_de_grace'), gain=0.6, pan=0.2)
@@ -83,6 +101,9 @@ def build(tp):
     n = int(13.2 * SR); tt = 14.0 + np.arange(n) / SR
     e = np.interp(tt, [14.0, 15.8, 20.3, 21.4, 26.4, 27.08, 27.12], [0, 0.2, 0.17, 0.3, 0.36, 0.42, 0]); M.add(14.0, grondement(13.2, 70) * e, gain=1.0)
     M.add(15.7, souffle(4.6, 140, 800, 71, pic=0.45), gain=0.3)
+    # la porte de l'hôtel s'ouvre : le chat sort, puis la Taupe, qui tâte le sol de sa canne
+    M.add(18.55, grincement(0.34, 190, 270, 160), gain=0.16, pan=-0.3); M.add(18.84, declic(820, 0.07, 161, metal=False), gain=0.2, pan=-0.3)
+    for i, t in enumerate((19.45, 19.8, 20.12)): M.add(t, declic(1250, 0.05, 162 + i, metal=False), gain=0.13, pan=-0.3)
     M.add(T['tilt'], grincement(1.5, 52, 92, 72), gain=0.5, pan=0.3)
     for i, t in enumerate((20.55, 20.85, 21.15, 21.6, 22.0, 22.4)): M.add(t, papier(0.36, 73 + i), gain=0.3, pan=0.5 - 0.1 * i)
     M.add(21.5, pas(8, 1.7, 80, 120), gain=0.3, pan=0.2)           # ils roulent le long de la page
@@ -99,6 +120,7 @@ def build(tp):
 
     # ---------------------------------------------------------- 27,45 – 32,75 : ils retombent ; le fermoir
     for i, t in enumerate((27.5, 27.69, 27.87, 28.05)): M.add(t, choc(0.32, 150, 62, 95 + i, 0.5), gain=0.3, pan=-0.3)
+    M.add(28.05, cloches_accordees(0.9, notes, 165, 1900, 3800, 5, monte=False), gain=0.09, pan=-0.4)      # la Taupe voit des étoiles
     M.add(27.35, souffle(2.6, 900, 280, 99, pic=0.1), gain=0.16)
     M.add(29.5, declic(1450, 0.3, 100), gain=0.7, pan=0.5); M.add(29.5, son('armure'), gain=0.45, pan=0.5)
 

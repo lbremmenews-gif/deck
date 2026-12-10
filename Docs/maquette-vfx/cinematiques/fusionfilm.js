@@ -51,6 +51,7 @@
       begin(4140); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.5, r0 = 0.5 + 0.3 * hash(i, 2, 21); line([[256 + Co(a) * 172 * r0 * k, 392 + S(a) * 262 * r0 * k], [256 + Co(a) * 172 * (r0 - 0.22) * k, 392 + S(a) * 262 * (r0 - 0.22) * k]], 3, '#3a3642', 1); }
     }));
   }
+  Vi.hole = hole;                                                                // le film de fin s'en sert : les héros crèvent leur carte
   // les lambeaux de papier qui volent quand il est arraché (repère de la scène) ; d = temps depuis l'arrachement
   function shreds(d) {
     if (d < 0 || d > 1.5) return; const c = G.ctx, O = cardPt(PI, [256, 392]);

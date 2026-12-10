@@ -1,4 +1,7 @@
 // Film de fin : « le Paradis se referme comme un livre ».
+// L'horloge du film commence à -PRE (le prélude) : toutes les autres heures sont comptées depuis le premier bond.
+// -2,7 – 0 s  le prélude : comme au combat, trois cartes de héros face à la carte de Melchisédech ; un par un, les héros
+//             crèvent leur carte et en sortent (demande de Loïc, 10 déc. : « on voit les personnages sortir de leur carte »)
 // 0 – 4,5 s   le dernier coup : trois héros frappent la carte de Melchisédech, elle se fissure, elle éclate
 // 4,5 – 10,15 l'œil s'enfuit en traînant le possédé au bout de trois fils ; trois coups, trois fils coupés
 // 10,15 – 15,8 la couleur revient, les cornes tombent, le chapeau retombe du ciel, on se serre ; le sol gronde
@@ -14,7 +17,8 @@
   const ZS = 320;                    // le plan de l'action (profondeur sur la page)
   const CS = 0.62, CX = 560;         // la carte de Melchisédech : son échelle, sa place sur la page de droite
   const T = { hit: 1.16, rel: 1.95, A: 4.5, c: [8.9, 9.35, 9.8], B: 10.15, crane: 15.8, tilt: 20.3, chase: 21.45, slam: 27.1, wide: 27.45, s7: 32.75, s8: 38.4, s9: 44.05, end: 50.3 };
-  const Vi = CN.Vi = { T };
+  const PRE = 2.7;                   // le prélude : sa durée (l'image 0 du film est à l'heure -PRE)
+  const Vi = CN.Vi = { T, PRE };
   const ORDER = { snake: ['owl', 'toad', 'rat'], rat: ['owl', 'snake', 'toad'], toad: ['owl', 'snake', 'rat'], owl: ['snake', 'toad', 'rat'], fish: ['owl', 'toad', 'rat'], dog: ['owl', 'toad', 'rat'] };
   function castOf(opt) { const poss = ORDER[opt.poss] ? opt.poss : 'snake', allies = ORDER[poss], carrier = allies.indexOf('toad') >= 0 ? 'toad' : 'owl'; return { poss, allies, carrier, ci: allies.indexOf(carrier) }; }
   Vi.castOf = castOf;
@@ -94,6 +98,37 @@
   const STRIKE = { rat: { lean: 0.55, armR: -0.5 }, toad: { lean: 0.5, armR: -0.5 }, owl: { lean: 1.3, wingL: 0.3, wingR: 0.3, peck: 0 }, snake: {} };
   const WIND = { rat: { armR: -2.3 }, toad: { armR: -2.2 }, owl: { lean: 0.9 }, snake: {} };
   const X0 = [196, 84, -30], TGT = [[488, -124], [488, -366], [519, -256]], TL = [0.56, 0.64, 0.72], TH = [0.98, 1.07, T.hit], LAND = [318, 214, 110];
+  // ---- le prélude : les cartes des héros (comme à la fin du film de fusion), d'où ils sortent un par un, le plus proche de Melchisédech d'abord
+  const HS = 0.33, HCX = [205, 30, -145];                      // leur échelle, leur place (le pied de la carte)
+  const TP = [-1.62, -1.27, -0.92], FLY = 0.44;                  // l'instant où chacun crève sa carte ; la durée de son bond
+  const OUT0 = i => [HCX[i] + 6, -78], LOOK0 = [1, -0.25];       // d'où il sort (le milieu de l'image) ; il fixe Melchisédech
+  const damp = (d, f, k) => d < 0 ? 0 : Math.exp(-d * k) * Co(d * f);
+  // où en est la carte du héros i : elle se ramasse, il la crève, elle bascule ; elle est soufflée quand il bondit
+  function heroCardAt(i, t) {
+    const st = { dx: 0, dy: 0, rot: 0, sq: 0, hole: 0, glow: 0 }, d = t - TP[i];
+    if (d < 0) { const a = ss(TP[i] - 0.36, TP[i] - 0.03, t); st.sq = 0.1 * a; st.rot = -0.05 * a; st.dx = a * 1.8 * S(t * 71 + i * 2); st.glow = a; st.dy = -2.5 * (0.5 + 0.5 * S(t * 2.6 + i * 1.9)) * (1 - a); }
+    else {
+      st.hole = 0.9 * (0.5 + 0.5 * E.out3(clamp(d / 0.1, 0, 1))); st.sq = -0.14 * damp(d, 21, 8); st.glow = Math.max(0, 1 - d / 0.2);
+      st.rot = -0.2 * damp(d, 10, 3.4) - 0.05 * (1 - Math.exp(-d * 3)); st.dx = -15 * (1 - Math.exp(-d * 6)); st.dy = -18 * E.arc(clamp(d / 0.28, 0, 1));
+    }
+    const db = t - TL[i]; if (db > 0) { st.dx -= 1600 * db; st.dy += -640 * db + 1000 * db * db; st.rot -= 9 * db; }
+    return st;
+  }
+  function heroCard(i, name, t, st) {
+    const c = G.ctx; c.save(); c.translate(HCX[i] + st.dx, st.dy); c.rotate(st.rot); if (st.sq) c.scale(1 + st.sq * 0.45, 1 - st.sq);
+    c.translate(-256 * HS, -800 * HS); c.scale(HS, HS);
+    window.drawCard(A.CLASSE[name], c, 'idle', t + 20 + i * 0.37, 0, 0);
+    if (st.hole > 0.01 && Vi.hole) Vi.hole(st.hole);
+    if (st.glow > 0.01) U(() => { c.save(); c.globalAlpha *= clamp(st.glow, 0, 1); begin(2530 + i); CN.withAmp(1.5, () => line([[10, 10], [502, 10], [502, 790], [10, 790], [10, 10]], 22, C.YELLOW, 1.5)); c.restore(); });
+    c.restore();
+  }
+  // les lambeaux de papier quand il crève sa carte (d = temps depuis) ; repère de la scène
+  function confetti(i, d, cols) {
+    if (d < 0 || d > 1.2) return; const c = G.ctx, O = [HCX[i], -135];
+    U(() => { for (let j = 0; j < 16; j++) { const a = hash(j, 1 + i, 33) * TAU, sp = 160 + 420 * hash(j, 2 + i, 33), x = O[0] + Co(a) * sp * d * (1 - 0.25 * d), y = O[1] + S(a) * sp * 0.8 * d - 150 * d + 640 * d * d, r = 7 + 11 * hash(j, 3 + i, 33), rot = a + d * (6 + 9 * hash(j, 4, 33)) * (j % 2 ? 1 : -1);
+      if (y > -4) continue; c.save(); c.globalAlpha *= clamp((1.2 - d) / 0.4, 0, 1); begin(2540 + i * 20 + j); at(x, y, rot, 1, () => shape([[-r, -r * 0.5], [r * 0.9, -r * 0.7], [r * 0.5, r * 0.6], [-r * 0.7, r * 0.5]], cols[j % cols.length], 3)); c.restore(); } });
+  }
+  const CONF = { rat: [C.RED, C.YELLOW], toad: [C.GREEN, C.YELLOW], owl: [C.BLUE, C.RED], snake: [C.BLUE, C.YELLOW], fish: [C.BLUE, C.RED], dog: [C.FLESH, C.BLUE] };
   const CUTX = [404, 742, 326], CUTLAND = [748, 420, 838];      // d'où ils bondissent pour couper les fils, où ils retombent
   const pose = (n, kind, t, ph, extra) => Object.assign({}, M.pose(n, kind, t, ph), M.armed(n), extra || {});
   // l'œil : où il est, où il regarde
@@ -149,7 +184,16 @@
   function allyAt(i, t, cast) {
     const n = cast.allies[i], tip = TIP[n], hitF = [TGT[i][0] - tip[0], TGT[i][1] - tip[1]];
     const strike = Object.assign({}, M.pose(n, 'strike', t), M.armed(n), STRIKE[n]), fly = Object.assign({}, M.pose(n, 'fly', t, t * 30), M.armed(n), WIND[n]);
-    if (t < TL[i]) { const k = E.out3(seg(t, 0.12 + 0.06 * i, TL[i] - 0.05)); return { pl: { x: X0[i] - 14 * k, y: 0, u: 1 }, pose: M.mix(pose(n, 'idle', t), pose(n, 'ready', t), k) }; }
+    if (t < TL[i]) {
+      const tp = TP[i], tl = tp + FLY;
+      if (t < tp) return { hidden: true, pl: { x: OUT0(i)[0], y: OUT0(i)[1], u: 0.7 }, pose: pose(n, 'idle', 0) };                 // encore dans sa carte
+      if (t < tl) {                                                                                                                   // il la crève et bondit devant elle
+        const k = seg(t, tp, tl), p = M.arc(OUT0(i), [X0[i], 0], k, 100);
+        return { pl: { x: p[0], y: p[1], u: lerp(0.7, 1, E.out2(k)), rot: n === 'rat' ? TAU * E.io2(k) : 0.25 * E.arc(k) }, pose: Object.assign({}, fly, { sq: -0.14 * E.arc(clamp(k * 2.4, 0, 1)) }), out: k };
+      }
+      const d = t - tl, sq = 0.32 * (1 - E.out3(clamp(d / 0.36, 0, 1))), k = E.out3(seg(t, 0.12 + 0.06 * i, TL[i] - 0.05));
+      return { pl: { x: X0[i] - 14 * k, y: 0, u: 1 }, pose: M.mix(pose(n, 'idle', t, 0, { sq, look: LOOK0, blink: M.blink(t + 33, n) }), pose(n, 'ready', t), k), landed: d };
+    }
     if (t < TH[i]) { const k = seg(t, TL[i], TH[i]), p = M.arc([X0[i] - 14, 0], hitF, E.in2(k) * 0.35 + k * 0.65, 46); return { pl: { x: p[0], y: p[1], u: 1 }, pose: M.mix(fly, strike, ss(0.72, 0.98, k)), trail: k }; }
     if (t < T.rel) { const d = t - TH[i], j = 3.2 * Math.exp(-d * 5); return { pl: { x: hitF[0] + j * S(d * 90 + i), y: hitF[1] + j * Co(d * 77 + i), u: 1 }, pose: strike, hit: d }; }
     if (t < 2.45) { const k = seg(t, T.rel + 0.03 * i, 2.42 + 0.01 * i), p = M.arc(hitF, [LAND[i], 0], k, 74); return { pl: { x: p[0], y: p[1], u: 1, rot: n === 'rat' ? -TAU * E.io2(k) : -0.7 * E.arc(k) }, pose: pose(n, 'fall', t, t * 26) }; }
@@ -198,13 +242,16 @@
   function stage1(c, t, cast, fx) {
     fx = fx || {};
     const n = cast.poss, hs = t >= T.hit && t < T.rel, tf = hs ? T.hit : t;
+    // ---- le prélude : les cartes des héros
+    if (t < 1.4 && !fx.noActors) [2, 1, 0].forEach(i => heroCard(i, cast.allies[i], t, heroCardAt(i, t)));
     // ---- la carte de Melchisédech
     if (t < T.A) {
       let rot = 0; TH.forEach((th, i) => { const d = t - th; if (d >= 0) rot += (i === 2 ? 0.085 : 0.03) * (hs || t < T.hit ? 1 : 1); });
+      if (t < 0.5) TP.forEach(tp => { rot += 0.028 * damp(t - tp, 17, 6); });
       if (t >= T.rel) { const d = t - T.rel; rot = 0.145 * Math.exp(-d * 3.2) * Co(d * 7.5); }
       const sh = ss(3.3, 4.4, t), jx = sh * 3.2 * S(t * 61), jy = sh * 2.2 * S(t * 47), suck = 1 - 0.07 * E.in2(seg(t, 4.2, 4.5));
       const P = Fu.poseAt(tlOf(tf), tf), cp = t < T.hit ? 0 : hs ? 0.5 * E.out2(seg(t, T.hit + 0.17, T.rel)) : t < 3.3 ? 0.5 : 0.5 + 0.5 * E.io2(seg(t, 3.3, 4.2));
-      const look = t < T.hit ? [-0.6, 0.2] : t < 2.6 ? [0, 0] : [0.9 * S(t * 5.2), 0.5];
+      const seen = TP.filter(tp => t >= tp).length, look = t < T.hit ? [-0.5 - 0.12 * seen, 0.2] : t < 2.6 ? [0, 0] : [0.9 * S(t * 5.2), 0.5];      // son œil suit chaque héros qui sort
       c.save(); c.translate(CX + jx, jy); c.rotate(rot); c.scale(suck, suck); c.translate(-256 * CS, -800 * CS); c.scale(CS, CS);
       Fu.card(n, P, { lookX: look[0], lookY: look[1], eyeOpen: t > T.hit && t < 2.2 ? 1 : undefined });
       cracks(cp, ss(3.3, 4.3, t) * (0.75 + 0.25 * S(t * 23)));
@@ -239,7 +286,15 @@
     }
     // ---- les trois alliés
     const al = [0, 1, 2].map(i => allyAt(i, tf, cast));
-    if (!fx.noActors) [2, 1, 0].forEach(i => { const a = al[i]; if (a.trail !== undefined) trail(a.pl, a.trail, a.up); M.draw(cast.allies[i], a.pl, a.pose); });
+    if (!fx.noActors) [2, 1, 0].forEach(i => { const a = al[i]; if (a.hidden) return; if (a.trail !== undefined) trail(a.pl, a.trail, a.up); M.draw(cast.allies[i], a.pl, a.pose); });
+    // ---- le prélude : l'éclat quand un héros crève sa carte, les lambeaux, la poussière quand il se pose
+    if (t < 0.6 && !fx.noActors) U(() => {
+      TP.forEach((tp, i) => { const d = t - tp, O = [HCX[i], -135]; if (d < 0) return;
+        if (d < 0.14) { c.save(); c.globalAlpha *= 1 - d / 0.14; begin(2520 + i); CN.bang(O[0], O[1], 96 + 240 * d, '#fbf6ea', 10, i * 0.7, 4); c.restore(); }
+        if (d < 0.3) { const k = d / 0.3; c.save(); c.globalAlpha *= 1 - k * k; begin(2524 + i); for (let j = 0; j < 10; j++) { const a = j / 10 * TAU + i, r0 = 78 * (0.8 + 0.6 * E.out3(k)), r1 = r0 + 44 * (1 - k); line([[O[0] + Co(a) * r0, O[1] + S(a) * r0 * 1.2], [O[0] + Co(a) * r1, O[1] + S(a) * r1 * 1.2]], 5, INK, 0.5); } c.restore(); }
+        confetti(i, d, CONF[cast.allies[i]] || [C.RED, C.YELLOW]);
+        const dl = d - FLY; if (dl > 0 && dl < 0.5) { begin(2528 + i); CN.puff(X0[i] - 44, -8, 40, dl / 0.5, '#f3ead3', 3 + i); CN.puff(X0[i] + 46, -8, 44, dl / 0.5, '#f3ead3', 6 + i); } });
+    });
     // ---- les coups
     U(() => {
       TH.forEach((th, i) => { const d = t - th; if (d >= 0 && d < 0.16) { begin(2460 + i); CN.bang(TGT[i][0], TGT[i][1], (i === 2 ? 120 : 70) * (0.7 + 2 * d), i === 2 ? '#fbf6ea' : C.YELLOW, 9, i * 0.7, 4); } });
@@ -260,7 +315,7 @@
   // le décor selon l'heure : nuit jusqu'à la délivrance, puis le jour gagne
   function sceneryAt(t, th) {
     const day = E.out2(seg(t, T.B, T.B + 1.7));
-    return D.scenery({ th, t, wipe: t < T.B ? null : day >= 1 ? 'jour' : { x: CX, y: 40, r: 2500 * day }, ecl: 1 - E.io2(seg(t, T.B + 0.25, T.B + 1.5)), jour: E.io2(seg(t, T.B, T.B + 1.3)), night: 1 - E.io2(seg(t, T.B, T.B + 1.3)) });
+    return D.scenery({ th, t, door: Vi.doorAt ? Vi.doorAt(t) : 0, wipe: t < T.B ? null : day >= 1 ? 'jour' : { x: CX, y: 40, r: 2500 * day }, ecl: 1 - E.io2(seg(t, T.B + 0.25, T.B + 1.5)), jour: E.io2(seg(t, T.B, T.B + 1.3)), night: 1 - E.io2(seg(t, T.B, T.B + 1.3)) });
   }
   Vi.sceneryAt = sceneryAt;
   // l'angle du couvercle
@@ -272,14 +327,15 @@
     const kc = E.io3(seg(t, T.crane, 19.8)), th = thAt(t);
     V.kx = -0.3 * kc; V.ky = 0.45 * kc;
     const cam = {
-      x: kf(t, [[0, 330], [1.0, 380, E.lin], [T.hit, 430, E.out3], [T.rel, 440, E.lin], [2.6, 400], [4.4, 420], [T.A, 420, E.hold], [5.3, 500, E.out3], [8, 520], [T.B, 545], [11, 560], [T.crane, 560], [19.8, -60, E.io3], [T.chase, -90, E.lin]]),
+      x: kf(t, [[-PRE, 236], [0, 330, E.lin], [1.0, 380, E.lin], [T.hit, 430, E.out3], [T.rel, 440, E.lin], [2.6, 400], [4.4, 420], [T.A, 420, E.hold], [5.3, 500, E.out3], [8, 520], [T.B, 545], [11, 560], [T.crane, 560], [19.8, -60, E.io3], [T.chase, -90, E.lin]]),
       y: kf(t, [[0, 252], [T.A, 252], [5.3, 224, E.out3], [T.c[2], 224], [10.7, 222, E.io2], [T.crane, 215], [19.8, 100, E.io3], [T.chase, 100]]),
       z: kf(t, [[0, ZS], [T.crane, ZS], [19.8, 500, E.io3], [T.chase, 500]]),
-      zoom: Math.exp(kf(t, [[0, Math.log(1.6)], [1.0, Math.log(1.68), E.lin], [T.hit, Math.log(1.84), E.out3], [T.rel, Math.log(1.8), E.lin], [2.6, Math.log(1.62), E.out3], [4.4, Math.log(1.72), E.lin], [T.A, Math.log(1.72), E.hold], [5.3, Math.log(1.5), E.out3], [T.c[2], Math.log(1.5)], [10.7, Math.log(1.62), E.io2], [14, Math.log(1.7)], [T.crane, Math.log(1.62)], [19.8, Math.log(0.52), E.io3], [T.chase, Math.log(0.5), E.lin]])),
+      zoom: Math.exp(kf(t, [[-PRE, Math.log(1.5)], [0, Math.log(1.6), E.lin], [1.0, Math.log(1.68), E.lin], [T.hit, Math.log(1.84), E.out3], [T.rel, Math.log(1.8), E.lin], [2.6, Math.log(1.62), E.out3], [4.4, Math.log(1.72), E.lin], [T.A, Math.log(1.72), E.hold], [5.3, Math.log(1.5), E.out3], [T.c[2], Math.log(1.5)], [10.7, Math.log(1.62), E.io2], [14, Math.log(1.7)], [T.crane, Math.log(1.62)], [19.8, Math.log(0.52), E.io3], [T.chase, Math.log(0.5), E.lin]])),
     };
     // les secousses
     let sh = [0, 0]; const add = q => { sh = [sh[0] + q[0], sh[1] + q[1]]; };
     TH.forEach((tt, i) => add(CN.shake(t - tt, i === 2 ? 26 : 9, i === 2 ? 0.7 : 0.2))); add(CN.shake(t - T.A, 30, 0.8)); add(CN.shake(t - T.B, 12, 0.45));
+    TP.forEach(tp => { add(CN.shake(t - tp, 8, 0.22)); add(CN.shake(t - tp - FLY, 6, 0.2)); });
     T.c.forEach(tt => add(CN.shake(t - tt, 5, 0.2)));
     const rum = ss(14.0, 15.0, t) * (1 - 0.55 * ss(T.crane, 18, t)) + 0.5 * ss(T.tilt, T.chase, t); if (rum > 0) add([rum * 4 * S(t * 53), rum * 5 * S(t * 67)]);
     const sk = ss(3.3, 4.45, t) * (t < T.A ? 1 : 0); if (sk > 0) add([sk * 2.4 * S(t * 71), sk * 2.4 * S(t * 59)]);
@@ -291,7 +347,7 @@
     let res = null;
     const tilt = t >= T.tilt && Vi.runners, foldR = d => 1 - ss(0.1 + 0.5 * (1 - d / PW), 0.42 + 0.5 * (1 - d / PW), th);
     if (t >= T.crane) sp.push({ where: 'R', x: CX, z: ZS, o: 1, h: 60, fold: foldR(CX), draw: () => debris(cast) });
-    sp.push({ where: 'W', x: 0, y: 0, z: ZS, o: 5, draw: () => { if (tilt) Vi.runners(c, t, cast, th, {}); else res = stage1(c, t, cast, { noDebris: t >= T.crane }); } });
+    sp.push({ where: 'W', x: 0, y: 0, z: ZS, o: 5, draw: () => { if (tilt) Vi.runners(c, t, cast, th, {}); else { res = stage1(c, t, cast, { noDebris: t >= T.crane }); if (Vi.keepers) Vi.keepers(c, t, cast); } } });
     Bk.draw(c, cam, { th, sprites: sp, behind: () => Bk.tufts(cam, {}) });
     // ---- les images du choc : le fond s'inverse, on voit l'ami dans les habits
     const di = t - T.hit;
@@ -313,12 +369,13 @@
     T.c.forEach(tt => CN.flash(c, '#fbf6ea', t >= tt ? 0.3 * (1 - seg(t, tt, tt + 0.1)) : 0));
     CN.finish(c);
     CN.bars(c, 1 - E.io2(seg(t, T.crane, T.crane + 1.8)), 92);
-    CN.flash(c, '#0c0b10', 1 - E.out2(seg(t, 0, 0.45)));
+    TP.forEach(tp => CN.flash(c, '#fbf6ea', t >= tp ? 0.22 * (1 - seg(t, tp, tp + 0.1)) : 0));
+    CN.flash(c, '#0c0b10', 1 - E.out2(seg(t, -PRE, -PRE + 0.45)));
   }
 
   window.FILMS = window.FILMS || {};
-  window.FILMS.victoire = { dur: 51, fps: 24, draw(c, t, opt) {
-    const cast = castOf(opt); G.ctx = c; G.amp = 2; G.step = 17; G.lwk = 1;
+  window.FILMS.victoire = { dur: 51 + PRE, fps: 24, draw(c, tfilm, opt) {
+    const t = tfilm - PRE, cast = castOf(opt); G.ctx = c; G.amp = 2; G.step = 17; G.lwk = 1;
     if (t < T.chase || !Vi.part2) return part1(c, Math.min(t, T.chase - 0.001), cast);
     return Vi.part2(c, t, cast);
   } };

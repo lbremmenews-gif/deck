@@ -2,6 +2,7 @@
 //   node rendu.js planche <film> <t0> <t1> <n> [colonnes] [largeur d'une vignette] [options json]   → out/<film>_planche.jpg
 //   node rendu.js temps <film> "t1,t2,…" [colonnes] [largeur] [options json]                          → out/<film>_temps.jpg
 //   node rendu.js image <film> <t> [largeur] [options json]                                         → out/<film>_<t>.jpg
+//   node rendu.js zone <film> "t1,t2,…" "x,y,w,h" [colonnes] [agrandissement] [options json]      → out/<film>_zone.jpg (la même zone à plusieurs instants)
 //   node rendu.js calc x "<expression JS>"                                                           → la valeur, en JSON
 //   node rendu.js video <film> <dossier> [t0] [t1] [part] [parts] [options json]                    → <dossier>/%05d.jpg
 // OUT=nom.jpg devant « planche » ou « image » change le nom du fichier (pour en rendre plusieurs à la fois).
@@ -43,6 +44,10 @@ async function open() {
     window._cv = CN.canvas(1920, 1080);
     window.renderAt = (name, t, opt) => { const f = window.FILMS[name]; if (!f) throw new Error('film inconnu : ' + name); const x = window._cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; CN.G.ctx = x; CN.G.u = 1; CN.G.lwk = 1; CN.G.t = t; CN.G.boil = Math.floor(t * (window.BOIL === undefined ? 4 : window.BOIL)); f.draw(x, t, opt || {}); return window._cv; };
     window.frameJpg = (name, t, opt, w, q) => { const c = window.renderAt(name, t, opt); if (!w || w === 1920) return c.toDataURL('image/jpeg', q || 0.93); const s = CN.canvas(w, Math.round(w * 9 / 16)), x = s.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, s.width, s.height); return s.toDataURL('image/jpeg', q || 0.9); };
+    // planche de détails : la même zone [x, y, w, h] de l'image, à plusieurs instants, agrandie k fois
+    window.sheetCrop = (name, times, cols, box, k, opt) => { const w = Math.round(box[2] * k), h = Math.round(box[3] * k), rows = Math.ceil(times.length / cols), s = CN.canvas(cols * w, rows * h), x = s.getContext('2d'); x.imageSmoothingQuality = 'high';
+      times.forEach((t, i) => { const c = window.renderAt(name, t, opt); const X = (i % cols) * w, Y = Math.floor(i / cols) * h; x.drawImage(c, box[0], box[1], box[2], box[3], X, Y, w, h); x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(X, Y, 62, 20); x.fillStyle = '#fff'; x.font = '14px monospace'; x.fillText(t.toFixed(2), X + 5, Y + 15); x.strokeStyle = '#000'; x.strokeRect(X + 0.5, Y + 0.5, w, h); });
+      return s.toDataURL('image/jpeg', 0.9); };
     window.sheet = (name, times, cols, w, opt) => { const h = Math.round(w * 9 / 16), rows = Math.ceil(times.length / cols), s = CN.canvas(cols * w, rows * h), x = s.getContext('2d'); x.imageSmoothingQuality = 'high';
       times.forEach((t, i) => { const c = window.renderAt(name, t, opt); const X = (i % cols) * w, Y = Math.floor(i / cols) * h; x.drawImage(c, X, Y, w, h); x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(X, Y, 62, 20); x.fillStyle = '#fff'; x.font = '14px monospace'; x.fillText(t.toFixed(2), X + 5, Y + 15); x.strokeStyle = '#000'; x.strokeRect(X + 0.5, Y + 0.5, w, h); });
       return s.toDataURL('image/jpeg', 0.88); };
@@ -62,6 +67,9 @@ const save = (dataUrl, file) => fs.writeFileSync(file, Buffer.from(dataUrl.split
     } else if (mode === 'temps') {   // une planche à des instants choisis : node rendu.js temps <film> "t1,t2,…" [colonnes] [largeur] [options]
       const times = a[0].split(',').map(Number), cols = +(a[1] || 4), w = +(a[2] || 480), opt = a[3] ? JSON.parse(a[3]) : {};
       const out = path.join(HERE, 'out', process.env.OUT || (film + '_temps.jpg')); save(await p.evaluate(([f, ts, c, w, o]) => window.sheet(f, ts, c, w, o), [film, times, cols, w, opt]), out); console.log(out);
+    } else if (mode === 'zone') {    // détails : node rendu.js zone <film> "t1,t2,…" "x,y,w,h" [colonnes] [agrandissement] [options]
+      const times = a[0].split(',').map(Number), box = a[1].split(',').map(Number), cols = +(a[2] || 4), k = +(a[3] || 1), opt = a[4] ? JSON.parse(a[4]) : {};
+      const out = path.join(HERE, 'out', process.env.OUT || (film + '_zone.jpg')); save(await p.evaluate(([f, ts, c, bx, k, o]) => window.sheetCrop(f, ts, c, bx, k, o), [film, times, cols, box, k, opt]), out); console.log(out);
     } else if (mode === 'calc') {    // évalue une expression dans la page (pour lire des positions) : node rendu.js calc x "expression"
       console.log(JSON.stringify(await p.evaluate(src => (0, eval)(src), a[0])));
     } else if (mode === 'image') {
