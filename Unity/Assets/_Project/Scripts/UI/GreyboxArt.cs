@@ -118,7 +118,8 @@ namespace Deck.UI
         {
             if (events == null || string.IsNullOrEmpty(id)) return null;
             foreach (Texture2D t in events) if (t != null && t.name == "evt_" + id) return t;
-            return null;
+            // Cartes ajoutées sans refaire la scène (Les Backrooms) : Resources/CardArt/evt_<id>.png
+            return Extra("CardArt/evt_" + id);
         }
 
         [Tooltip("Planches d'animation (Art/Cards/flip_*.png).")]

@@ -1,0 +1,24 @@
+# Les Backrooms (événement rare)
+
+Demande de Loïc du 10 décembre : « je veux un event rare qui est les backroom, trouve une idée originale de malus ou bonus de cet event ».
+
+## La règle, en clair
+
+- **Rare** : à peu près une partie sur quatre, une seule fois par partie. Il prend la place d'un événement de la grande carte, jamais au premier pas.
+- **Micros coupés** : c'est le contraire des votes au vocal. Pendant 30 secondes, personne ne parle. Chacun choisit en secret une des trois portes (la porte au néon, la porte entrouverte, la porte SORTIE). Les portes ne sont pas rangées dans le même ordre chez tout le monde : « on prend celle de gauche » ne marche pas.
+- **Se retrouver** : ceux qui ont pris la même porte boivent l'eau d'amande. 5 PV par héros derrière cette porte : 10 PV chacun à deux, 15 à trois, 20 à quatre. La vie est rare dans ce jeu, c'est une grosse récompense.
+- **Se perdre** : celui qui est seul derrière sa porte ne boit pas, et quelque chose ressort avec lui. Il a **Déjà-vu** pendant 3 combats : tout lui arrive deux fois.
+  - La première carte qu'il joue à chaque tour est jouée deux fois.
+  - Le premier coup d'ange qu'il reçoit à chaque tour, il le reçoit deux fois.
+  - C'est donc un bonus ou un malus selon ce qu'il joue en premier : une Armure en premier pare les deux coups, une grosse attaque en premier frappe double mais il encaisse double.
+- **Le possédé** : il peut s'écarter exprès (la table boit moins). Ou retrouver les autres en ayant tout bu avant eux, pour 1 Dîme : les bouteilles de son groupe sont vides. Ceux qui étaient avec lui savent alors qu'il est parmi eux, sauf que les bouteilles sont parfois vides toutes seules (12 % du temps) : ce n'est pas une preuve.
+- Tout le monde lit le même compte rendu : qui a retrouvé qui, qui s'est perdu. Seul « qui a bu » reste caché.
+
+## Pour le code
+
+- Règles : `Catalog.Events["backrooms"]` (`VoteEvent.Doors`, `Silence`), `ArcanaRun.ResolveDoors`, `ArcanaRun.BackroomsDue`, `HeroLoadout.DejaVu`, `HeroUnit.DejaVu`. Réglages dans `Balance` : `BackroomsPercent` 25, `BackroomsWaterPerHero` 5, `BackroomsDejaVuFights` 3, `BackroomsMishapPercent` 12.
+- Vue : `EventV.doors`, `silence`, `spoilLabel` ; les options arrivent dans l'ordre propre à chaque siège (se fier à `OptionV.index`) ; `SeatV.dejaVu` ; état `deja_vu` sur le héros en combat ; un événement `backrooms` par siège à la sortie (`card` = porte, `amount` = PV rendus, -1 s'il s'est perdu), pas encore animé à l'écran.
+- Écran Unity : écran d'événement ordinaire, ruban « MICROS COUPÉS » avec compte à rebours, bouton discret du possédé, carte `Resources/CardArt/evt_backrooms.png`, pastille `Resources/Ui/etat_deja_vu.png`. Essai au clic : `-lots B` (captures `ArtDirection/backrooms/unity_backrooms_*.png`). Pas encore vu sur le PC.
+- Pour le voir tout de suite : `Game.ForceEvent("backrooms")`.
+- Tests : `Rules.Tests/BackroomsTests.cs`. Mesure : `BACKROOMS=1` ou `0` devant `cartejeu 600` (robots qui choisissent au hasard : la table gagne 55 à 59 % avec, 57 à 58 % sans).
+- Pas de voix du Lecteur, exprès : on est tombé hors du Livre.

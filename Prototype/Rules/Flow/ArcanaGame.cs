@@ -1052,7 +1052,7 @@ namespace Deck.Rules.Flow
                 if (o.Doors != null)
                     // l'écran joue la sortie : chacun ressort par sa porte (a = porte, amount = PV rendus, -1 s'il s'est perdu)
                     for (int i = 0; i < N; i++)
-                        _events.Add(new FlowEvent { kind = "backrooms", text = "", target = i, amount = o.Lost.Contains(i) ? -1 : o.Water[i], key = "backrooms", card = o.Doors[i].ToString() });
+                        _events.Add(new FlowEvent { kind = "backrooms", text = "", target = i, amount = o.Lost.Contains(i) ? -1 : o.Water[i], card = o.Doors[i].ToString() });
                 if (o.Abducted >= 0)
                 {
                     // l'écran joue l'enlèvement : la lumière verte, le héros qui monte, et son retour avec un membre en fer-blanc

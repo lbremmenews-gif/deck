@@ -98,6 +98,11 @@ namespace Deck.Rules.Arcana
         /// Choix personnel : chacun choisit pour lui seul, en secret, et reçoit les effets de SON option.
         /// La table lit seulement combien ont pris chaque option, jamais qui.
         public bool Personal;
+        /// « Les Backrooms » : chacun choisit une porte en secret, sans parler. Ce qui compte, c'est avec qui on passe (ArcanaRun.ResolveDoors).
+        /// Options = les portes. Spoiled.Label = ce que lit le possédé sur son bouton pour vider les bouteilles de son groupe.
+        public bool Doors;
+        /// Les joueurs sont priés de couper leur micro pendant DiscussSeconds (le contraire de Vocal).
+        public bool Silence;
         /// À proposer juste avant un combat (Le Pari).
         public bool BeforeCombat;
         /// Pourquoi ce mode de vote (note de conception, pas affichée).
@@ -141,6 +146,12 @@ namespace Deck.Rules.Arcana
         public List<int> CardsFor = new List<int>();
         /// Choix personnel : combien ont pris chaque option (public).
         public int[] Counts;
+        /// « Les Backrooms » : la porte prise par chaque joueur (public une fois le choix fait), ceux qui se sont perdus (seuls derrière leur porte),
+        /// les PV rendus à chacun par l'eau d'amande, et la porte dont les bouteilles étaient vides (-1 : aucune).
+        public int[] Doors;
+        public List<int> Lost = new List<int>();
+        public int[] Water;
+        public int DryDoor = -1;
         /// « L'Enlèvement » : le joueur enlevé (-1 : personne), le membre remplacé et les cartes OVNI qu'il rapporte.
         public int Abducted = -1;
         public int RobotLimb = -1;
@@ -189,6 +200,7 @@ namespace Deck.Rules.Arcana
                     if (betray || Rng.Next(100) < ev.MishapPercent) { opt = ev.Spoiled; o.Spoiled = true; }
                 }
             }
+            else if (ev.Doors) { ResolveDoors(ev, vote, o); return o; }
             else if (ev.Personal)
             {
                 // Chacun pour soi, en secret : la table ne lit que le compte.
@@ -316,6 +328,65 @@ namespace Deck.Rules.Arcana
                     if (o.Designated >= 0) o.Searched = Party[o.Designated].Deck.Select(c => c.Label + (c.Def.Louche ? " (louche)" : "")).ToList();
                     break;
             }
+        }
+
+        private bool? _backrooms;
+        /// « Les Backrooms » n'arrivent qu'à peu près une partie sur quatre (Balance.BackroomsPercent). Tiré une fois par partie, à la première lecture.
+        /// Le tirage a son propre dé, pour ne rien changer au reste de la partie.
+        public bool BackroomsDue
+        {
+            get { if (_backrooms == null) _backrooms = new Rng(unchecked(Rng.State * 31UL + 977UL)).Next(100) < Catalog.Balance.BackroomsPercent; return _backrooms.Value; }
+            set { _backrooms = value; }
+        }
+
+        private static string Names(IList<string> n) => n.Count <= 1 ? string.Concat(n) : string.Join(", ", n.Take(n.Count - 1)) + " et " + n[n.Count - 1];
+
+        /// « Les Backrooms » : ceux qui ont pris la même porte se retrouvent et boivent l'eau d'amande (Balance.BackroomsWaterPerHero PV
+        /// par héros présent derrière cette porte). Celui qui est seul derrière la sienne se perd : pas d'eau, et « Déjà-vu » pendant
+        /// Balance.BackroomsDejaVuFights combats. Le possédé qui retrouve quelqu'un peut avoir tout bu avant (Balance.SpoilCost de Dîme, en secret) ;
+        /// les bouteilles sont parfois vides toutes seules (Balance.BackroomsMishapPercent) : une porte vide n'est pas une preuve.
+        /// Tout est public, sauf qui a bu.
+        private void ResolveDoors(VoteEvent ev, VoteSession vote, EventOutcome o)
+        {
+            Balance b = Catalog.Balance;
+            o.Lines.Clear(); o.Winner = -1;
+            int n = ev.Options.Count;
+            var behind = new List<int>[n];
+            for (int d = 0; d < n; d++) behind[d] = new List<int>();
+            o.Doors = new int[Party.Count]; o.Water = new int[Party.Count]; o.Counts = new int[n];
+            for (int i = 0; i < Party.Count; i++)
+            {
+                int d = Math.Max(0, Math.Min(n - 1, vote.BallotOf(i)));
+                o.Doors[i] = d; behind[d].Add(i); o.Counts[d]++;
+            }
+            if (Possessed >= 0 && vote.Spoil && Dime >= b.SpoilCost && behind[o.Doors[Possessed]].Count >= 2)
+            {
+                Dime -= b.SpoilCost; o.SpoiledBy = Possessed; o.DryDoor = o.Doors[Possessed];
+            }
+            else if (Rng.Next(100) < b.BackroomsMishapPercent)
+            {
+                List<int> groups = Enumerable.Range(0, n).Where(d => behind[d].Count >= 2).ToList();
+                if (groups.Count > 0) o.DryDoor = groups[Rng.Next(groups.Count)];
+            }
+            o.Spoiled = o.DryDoor >= 0;
+            for (int d = 0; d < n; d++)
+            {
+                if (behind[d].Count < 2) continue;
+                string who = Names(behind[d].Select(i => Party[i].Name).ToList());
+                if (d == o.DryDoor) { o.Lines.Add("« " + ev.Options[d].Label + " » : " + who + " se retrouvent. Les bouteilles d'eau d'amande sont là, débouchées, vides. Personne ne récupère de PV."); continue; }
+                int heal = b.BackroomsWaterPerHero * behind[d].Count;
+                foreach (int i in behind[d]) { int before = Party[i].Hp; HealPlayer(i, heal); o.Water[i] = Party[i].Hp - before; }
+                o.Lines.Add("« " + ev.Options[d].Label + " » : " + who + " se retrouvent et boivent l'eau d'amande. " + heal + " PV chacun.");
+            }
+            for (int d = 0; d < n; d++)
+            {
+                if (behind[d].Count != 1) continue;
+                int i = behind[d][0];
+                Party[i].DejaVu = Math.Max(Party[i].DejaVu, b.BackroomsDejaVuFights);
+                o.Lost.Add(i);
+                o.Lines.Add("« " + ev.Options[d].Label + " » : " + Party[i].Name + " l'a prise tout seul. Il ressort longtemps après les autres, et pas tout à fait seul. Déjà-vu pendant " + b.BackroomsDejaVuFights + " combats : sa première carte de chaque tour est jouée deux fois, et le premier coup qu'il reçoit à chaque tour, il le reçoit deux fois.");
+            }
+            if (o.Lost.Count == 0 && o.DryDoor < 0 && behind.Any(g => g.Count == Party.Count) && Party.Count > 1) o.Lines.Add("Personne ne manque. Derrière vous, la porte n'est plus là.");
         }
 
         private bool? _abduction;

@@ -174,6 +174,7 @@ namespace Deck.Rules.Arcana
                 Party[i].Hp = Math.Min(max, before + back);
                 rep.SelfBled.Add(k.Heroes[i].SelfBled); rep.BledBack.Add(Math.Max(0, Party[i].Hp - Math.Min(max, before)));
                 Party[i].Belly = k.Heroes[i].Belly;
+                if (Party[i].DejaVu > 0) Party[i].DejaVu--;   // Les Backrooms : un combat de moins à vivre deux fois
                 Party[i].Gold += rep.Gold;
                 RelicsAfterCombat(i);
                 foreach (CardInst lost in k.Heroes[i].Cut) Party[i].Deck.Remove(lost);

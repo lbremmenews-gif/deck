@@ -141,6 +141,7 @@ namespace Deck.UI
                 if (lots.Contains("H")) yield return LotHeros(me);
                 if (lots.Contains("F")) yield return LotForge(me);
                 if (lots.Contains("E")) yield return LotEnlevement(me);
+                if (lots.Contains("B")) yield return LotBackrooms(me);
                 if (lots.Contains("D")) yield return LotPorte(me);
                 if (lots.Contains("K")) yield return LotRat(me);
                 if (lots.Contains("X")) yield return LotChrist(me);
@@ -956,6 +957,64 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(1.2f);
             Check(Screen.DebugAbductions > n1, "la scène part d'elle-même après le vote de l'Enlèvement (" + (Screen.DebugAbductions - n1) + " scène)");
             yield return new WaitForSecondsRealtime(5.5f);
+            Settle();
+        }
+
+        /// <summary>
+        /// Lot B, Les Backrooms (événement rare, 10 décembre) : la carte jaune et ses trois portes, le ruban « MICROS COUPÉS », le bouton du possédé,
+        /// puis le résultat (deux héros se retrouvent et boivent, deux se perdent) et la pastille « DÉJÀ-VU » au combat suivant.
+        /// Sur demande seulement (-lots B). Captures ArtDirection/backrooms/unity_backrooms_*.png.
+        /// </summary>
+        private IEnumerator LotBackrooms(int me)
+        {
+            _c.NewGame(43);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            var game = _c.Authority.Game; var run = game.Run;
+            int n = run.Party.Count;
+            // le Bagage refuse les événements : on avance d'abord jusqu'à une phase hors Bagage et hors combat
+            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+            run.Catalog.Balance.BackroomsMishapPercent = 0;   // pas de bouteilles vides par accident dans cet essai
+            int[] hp0 = new int[n];
+            for (int i = 0; i < n; i++) { run.Party[i].Hp = Mathf.Max(1, run.Party[i].Hp - 25); hp0[i] = run.Party[i].Hp; }
+            game.ForceEvent("backrooms");
+            int other = _c.Authority.Players.First(p => p != me);
+            _c.SelectSeat(other); _c.SelectSeat(me);
+            Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+            var e = View(me).flow.evt;
+            Check(e != null && e.id == "backrooms" && e.doors && e.options.Count == 3, "Les Backrooms : l'événement est ouvert, avec ses trois portes (« " + (e != null ? e.id : "?") + " », " + (e != null ? e.options.Count : 0) + " portes)");
+            Check(Screen.DebugSilenceRibbon, "le ruban « MICROS COUPÉS » est à l'écran");
+            Check(!View(me).flow.voiceChat, "le vocal du jeu reste fermé pendant les Backrooms");
+            var orders = _c.Authority.Players.Select(p => string.Join("", View(p).flow.evt.options.Select(o => o.index))).ToList();
+            Debug.Log("[CLIC] lot B : ordre des portes par siège : " + string.Join(" / ", orders));
+            yield return Shot("../backrooms/unity_backrooms_portes.png");
+            // chez le possédé : son bouton discret, sous la carte
+            int poss = run.Possessed;
+            if (poss >= 0)
+            {
+                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                Check(View(poss).flow.evt.canSpoil && View(poss).flow.evt.spoilLabel.Length > 0, "le possédé a son bouton « j'ai tout bu avant » (« " + View(poss).flow.evt.spoilLabel + " »)");
+                Check(_c.Authority.Players.Where(p => p != poss).All(p => !View(p).flow.evt.canSpoil), "personne d'autre n'a ce bouton");
+                yield return Shot("../backrooms/unity_backrooms_possede.png");
+                _c.SelectSeat(me); Settle();
+            }
+            // les deux premiers sièges prennent la même porte, les deux autres chacun la sienne
+            for (int i = 0; i < n; i++) _c.Submit(PlayerIntent.Flow(i, Deck.Rules.Flow.IntentKind.VoteEvent, i < 2 ? 0 : i - 1, -1, -1));
+            _c.SelectSeat(other); _c.SelectSeat(me);
+            Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle();
+            var seats = View(me).flow.seats;
+            Check(n < 4 || (seats[0].dejaVu == 0 && seats[1].dejaVu == 0 && seats[2].dejaVu > 0 && seats[3].dejaVu > 0), "ceux qui se sont perdus ont « Déjà-vu », les autres non (" + string.Join(",", seats.Select(s => s.dejaVu)) + ")");
+            Check(n < 4 || (run.Party[0].Hp > hp0[0] && run.Party[1].Hp > hp0[1] && run.Party[2].Hp == hp0[2] && run.Party[3].Hp == hp0[3]), "ceux qui se sont retrouvés ont bu l'eau d'amande, les autres non (PV " + string.Join(",", run.Party.Select(l => l.Hp)) + ", avant " + string.Join(",", hp0) + ")");
+            yield return Shot("../backrooms/unity_backrooms_resultat.png");
+            Screen.DebugDismissNotice();
+            // au combat suivant : la pastille « DÉJÀ-VU » sous un héros qui s'est perdu
+            int lost = Mathf.Min(2, n - 1);
+            bool ok = _c.AdvanceUntil(lost, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn, 4000);
+            if (!ok) { Check(false, "lot B : un combat arrive après les Backrooms"); yield break; }
+            yield return Move(new Vector2(1400f, 160f));
+            _c.SelectSeat(other == lost ? me : other); _c.SelectSeat(lost);
+            Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.0f);
+            Check(Screen.DebugStateLine.Contains("DÉJÀ-VU"), "la pastille « DÉJÀ-VU » est sous le héros qui s'est perdu (états à l'écran : « " + Screen.DebugStateLine + " »)");
+            yield return Shot("../backrooms/unity_backrooms_deja_vu.png");
             Settle();
         }
 

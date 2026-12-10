@@ -37,6 +37,8 @@ namespace Deck.Sim
                 var g = new ArcanaGame(ArcanaContent.Build(), seed, opt);
                 for (int i = 0; i < 4; i++) g.AddPlayer(Classes[i]);
                 g.Start(); g.AutoBags();
+                // BACKROOMS=1 : les Backrooms sont dus à chaque partie ; BACKROOMS=0 : jamais (pour mesurer ce qu'ils changent)
+                string br = Environment.GetEnvironmentVariable("BACKROOMS"); if (br != null) g.Run.BackroomsDue = br == "1";
                 int start = g.Run.Party[0].Deck.Count;
                 var rng = new Rng(seed * 7919 + 1);
                 var stepsOn = new int[8]; int lastSt = -1;
