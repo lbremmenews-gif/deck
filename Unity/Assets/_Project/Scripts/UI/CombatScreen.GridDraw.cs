@@ -327,8 +327,9 @@ namespace Deck.UI
         }
 
         /// <summary>
-        /// À droite du plateau de l'écran de la carte : le crayon de ma classe et le mot « FEUTRE ». La bulle dit comment s'en servir.
-        /// (x 858 à 942 : entre le plateau, qui finit à 854, et la colonne de droite, qui commence à 950.)
+        /// Au-dessus du plateau de l'écran de la carte, à gauche : le crayon de ma classe, couché sur la page, et le mot « FEUTRE ».
+        /// La bulle dit comment s'en servir. (x, y) : le milieu du crayon ; l'ensemble tient de x - 35 à x + 128, de y - 14 à y + 12.
+        /// (Il était à cheval sur la pliure du livre, à x 896 : retour du PC, 10 décembre.)
         /// </summary>
         private void FeltPen(Transform parent, F.FlowView f, float x, float y)
         {
@@ -338,17 +339,20 @@ namespace Deck.UI
             Image pen = Img(parent, "crayon_" + f.classId, "Feutre");
             if (pen.sprite != null)
             {
-                Place(pen.rectTransform, x, y, 32f, 80f);
+                // le feutre est couché sur la page (x - 35 à x + 35, y - 14 à y + 14), son nom et son trait de couleur à sa droite
+                Place(pen.rectTransform, x, y, 28f, 70f);
+                pen.rectTransform.localEulerAngles = new Vector3(0f, 0f, 90f);
                 pen.raycastTarget = true;
                 TipOnText(pen.rectTransform, "Le feutre", how);
             }
             else pen.enabled = false;
             TextMeshProUGUI lab = Txt(parent, "FEUTRE", 12, CountGrey, true, TextAlignmentOptions.Center, 1);
-            Place(lab.rectTransform, x, y + 54f, 84f, 18f);
+            lab.alignment = TextAlignmentOptions.MidlineLeft;
+            Place(lab.rectTransform, x + 44f + 42f, y - 5f, 84f, 18f);
             lab.raycastTarget = true;
             TipOnText(lab.rectTransform, "Le feutre", how);
             RectTransform line = UiKit.Rect("Trait du feutre", parent);
-            Place(line, x, y + 68f, 44f, 6f);
+            Place(line, x + 44f + 22f, y + 9f, 44f, 6f);
             var li = line.gameObject.AddComponent<Image>();
             li.sprite = _art != null ? _art.Ui("trait_pastille") : null;
             li.type = li.sprite != null && li.sprite.border != Vector4.zero ? Image.Type.Sliced : Image.Type.Simple;

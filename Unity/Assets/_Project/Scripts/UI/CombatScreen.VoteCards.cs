@@ -52,7 +52,7 @@ namespace Deck.UI
         /// voters(joueur) : vote à main levée, les signes de ceux qui l'ont nommé (null : vote secret).
         /// </summary>
         private void VoteCards(F.FlowView f, int me, string key, Func<int, bool> allowed, int myVote, Action<int> vote,
-                               bool depositions, string blankTitle, string blankSub, Func<int, List<string>> voters, bool blank = true)
+                               bool depositions, string blankTitle, string blankSub, Func<int, List<string>> voters, bool blank = true, float walkAt = -1f)
         {
             if (key != _ballotKey) { _ballotKey = key; _ballotShownFor = -2; _ballotAnimAt = -10f; _previewVote = -2; }
             if (_votePreview) { myVote = _previewVote; vote = p => { _previewVote = p; Redraw(); }; }
@@ -84,7 +84,10 @@ namespace Deck.UI
                     PressClick(hit, () => vote(pl));
                     HoverLift.Add(hit, card, new Vector2(0f, -10f));
                     DebugVoteCards[pl] = new Vector2(cx, VoteCardY);
+                    // l'entrée en marchant (tribunal) : la carte ne répond au clic qu'une fois posée
+                    if (walkAt >= 0f) WalkIn(card, cx, VoteCardY, VoteCardW, VoteCardH, walkAt + (n - 1 - i) * 0.14f, null, null, i % 2 == 0 ? 0.6f : -0.7f, 860f, hit);
                 }
+                else if (walkAt >= 0f) WalkIn(card, cx, VoteCardY, VoteCardW, VoteCardH, walkAt + (n - 1 - i) * 0.14f, null, null, i % 2 == 0 ? 0.6f : -0.7f, 860f);
                 PinnableCard(_phase, f, me, s.player, cx, VoteCardY, VoteCardW, VoteCardH, can ? _phase.GetComponentsInChildren<Image>().LastOrDefault(im => im.name == "Clic vote " + s.name) : null);
                 if (voters != null)
                 {
@@ -189,12 +192,16 @@ namespace Deck.UI
             int me = v.playerId;
             F.TribunalV tr = f.tribunal;
             PaperBack(_phase);
+            // La salle du petit-déjeuner (9 déc., identité des écrans hors combat) : le mur, la pendule, l'avis punaisé où s'écrit le titre,
+            // la nappe où sont posées les cartes. Sans l'image (Resources/Decors/salle_tribunal), le papier nu reste.
+            bool room = SceneBack(_phase, "salle_tribunal");
+            if (room) TribunalToys();
             BigCard(_phase, FlipNamed("taupe"), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, 262, 560, 310, 484, 1.2f);
             ClueTitle(_phase, "Le tribunal", "Qui Melchisédech habite-t-il ? Pose ta fiche sur un nom, ou glisse-la blanche sous la porte. Le vote est secret.", "", "");
             BallotLine(tr.votedCount, f.playerCount, 286f);
             var cand = tr.candidates.ToDictionary(o => o.index, o => o.allowed);
             VoteCards(f, me, "tribunal", p => cand.TryGetValue(p, out bool a) && a, tr.myVote, p => PlayFlow(FK.Accuse, p),
-                true, "Fiche blanche", "tu n'accuses personne", null);
+                true, "Fiche blanche", "tu n'accuses personne", null, true, room ? ArrivedAt(F.FlowPhase.Tribunal.ToString()) : -1f);
             DebugClueScreen = "tribunal_vote";
         }
 
@@ -215,7 +222,14 @@ namespace Deck.UI
         {
             int me = v.playerId;
             Texture2D sheet = _art != null ? _art.EventSheet(e.id) : null;
+            // La page du vote (10 déc., identité des écrans hors combat) : le même livre du Lecteur, vu sur une seule grande page ; les cartes des
+            // joueurs y entrent en marchant. Sans l'image (Resources/Decors/page_vote), le papier nu reste et les cartes sont posées tout de suite.
+            bool page = SceneBack(_phase, "page_vote");
+            if (page) VotePageToys();
             BigCard(_phase, sheet, 6, 6, 36, 5.73f, 262, 560, 310, 484, 1.2f);
+            // le ruban « vocal ouvert » : au milieu, entre les noms sous les cartes (y 766) et la ligne du bas (y 947) ;
+            // à gauche il tombait sur le bas de la grande carte (y 318 à 802), et le décor de la page le recouvrait
+            if (e.vocal) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 960f, 842f);
             string body = text + (string.IsNullOrEmpty(rule) ? "" : " " + rule) + (string.IsNullOrEmpty(e.rules) ? "" : " " + e.rules);
             ClueTitle(_phase, e.title, body, "", "");
             SpoilButton(_phase, e);
@@ -226,7 +240,8 @@ namespace Deck.UI
             if (open) voters = p => e.ballots.Where(b => b.option == p).Select(b => ClassOf(f, b.player)).Where(c => c.Length > 0).ToList();
             VoteCards(f, me, "evt|" + e.id + "|" + e.title, p => opts.TryGetValue(p, out bool a) && a, e.myVote < 0 && e.myVote != -2 ? -1 : e.myVote,
                 p => PlayFlow(FK.VoteEvent, p == -1 && none != null ? none.index : p), false,
-                none != null ? none.label : "Personne", "tu ne nommes personne", voters);
+                none != null ? none.label : "Personne", "tu ne nommes personne", voters, true,
+                page ? ArrivedAt(F.FlowPhase.Event + "/" + e.id + "|" + e.title) : -1f);
             if (e.canExtra && !e.extraCast)
             {
                 string lab = e.extraLabel ?? "";
@@ -235,7 +250,8 @@ namespace Deck.UI
                     () => PlayFlow(FK.ExtraBallot), false, true);
             }
             string foot = e.mode == 5 ? "Personne ne voit le nom que tu écris." : "En cas d'égalité, le sort décide.";
-            WaitLine(_phase, foot, 1000f);
+            // sur la page du vote, la ligne remonte au-dessus du bord du livre (y 996) et passe à droite du bouton du possédé (x 355 à 825)
+            if (page) WaitLine(_phase, foot, 962f, 1160f, 620f); else WaitLine(_phase, foot, 1000f);
         }
     }
 }

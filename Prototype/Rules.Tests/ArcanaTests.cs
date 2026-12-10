@@ -255,6 +255,31 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Un_combat_qui_traine_finit_toujours_le_Ciel_s_impatiente()
+        {
+            // 10 déc. : un Hibou seul sous 1 499 Armure d'Aveu et un Séraphin qu'il ne blessait plus, 22 890 tours chez les robots.
+            ArcanaCombat k = Fight(ArcanaContent.Hibou);
+            HeroUnit h = k.Hero(0);
+            foreach (FoeUnit f in k.Foes) f.Hp = f.MaxHp = 100000;
+            int start = Cat.Balance.ImpatienceRound;
+            Assert.True(start >= 15, "le filet ne doit pas toucher un combat normal");
+            while (k.Round < start - 1) { h.Hp = h.MaxHp = 100000; k.EndTurn(0); }
+            Assert.DoesNotContain(k.Log, e => e.Text != null && e.Text.Contains("s'impatiente"));
+            int[] before = k.AliveFoes.Select(f => f.Force).ToArray();
+            h.Hp = h.MaxHp = 100000;
+            k.EndTurn(0);
+            Assert.Equal(start, k.Round);
+            Assert.Single(k.Log, e => e.Text != null && e.Text.StartsWith("Le Ciel s'impatiente"));
+            Assert.Equal(k.AliveFoes.Count(), k.Log.Count(e => e.Kind == AEvent.Buffed && e.Amount == Cat.Balance.ImpatienceForce && e.Vfx == "force"));
+            int[] after = k.AliveFoes.Select(f => f.Force).ToArray();
+            for (int i = 0; i < after.Length; i++) Assert.True(after[i] >= before[i] + Cat.Balance.ImpatienceForce);
+            h.Hp = h.MaxHp = 100000;
+            k.EndTurn(0);
+            Assert.Single(k.Log, e => e.Text != null && e.Text.StartsWith("Le Ciel s'impatiente"));
+            Assert.All(k.AliveFoes, f => Assert.True(f.Force >= 2 * Cat.Balance.ImpatienceForce));
+        }
+
+        [Fact]
         public void Marquer_un_ange_a_quatre_ne_declenche_plus_rien()
         {
             // L'Assaut général a été retiré le 8 décembre (Loïc : « c'est nul ») : les Marques gardent chacune leur effet, rien de plus.

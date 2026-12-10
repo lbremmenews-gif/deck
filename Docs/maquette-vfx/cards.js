@@ -786,7 +786,7 @@
   // Le Colporteur : le chat qui tient boutique derrière la vitre de la réception de nuit, avec ses bocaux.
   function peddler(ctx, P) {
     P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 2.5 * Math.sin(P.t * 2.2) * live, tail = Math.sin(P.t * 3.1) * live + 1.5 * P.act;
-    card(ctx, 167, ' ', 'LE COLPORTEUR', '#45424d', r => {
+    card(ctx, 167, ' ', 'SALEM', '#45424d', r => {
       // les étagères et les bocaux : dans chacun, quelque chose
       [[150, 0], [276, 1]].forEach(sh => {
         shape(ctx, r, [[58, sh[0] + 70], [454, sh[0] + 70], [454, sh[0] + 82], [58, sh[0] + 82]], YELLOW, 4);
@@ -1895,6 +1895,46 @@
   }
   function evFez(ctx, P) { evFezCard(ctx, P, false); }
   function evFezVide(ctx, P) { evFezCard(ctx, P, true); }
+  // ----- Les Backrooms (événement rare, 10 décembre) : papier peint jaune, néons, trois portes, et une ombre que personne ne projette -----
+  function evBackrooms(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0;
+    // le néon du milieu grésille : il s'éteint par à-coups
+    const on = !live || (Math.sin(P.t * 11) > -0.2 && Math.sin(P.t * 3 + 1) > -0.75);
+    const sw = 3 * Math.sin(P.t * 2) * live;
+    const WALL = '#e3b23c', STRIPE = '#c99528', CARPET = '#b98a3c', DOOR = '#efe4c8';
+    card(ctx, 741, ' ', 'LES BACKROOMS', WALL, r => {
+      // le papier peint : des rayures, et un petit motif qui revient toujours pareil
+      for (let i = 0; i < 10; i++) line(ctx, r, [[62 + i * 44, 150], [62 + i * 44, 566]], 2.4, STRIPE, 0.3);
+      for (let j = 0; j < 4; j++) for (let i = 0; i < 9; i++) { const x = 84 + i * 44, y = 196 + j * 96 + (i % 2) * 48; line(ctx, r, [[x - 7, y + 6], [x, y - 6], [x + 7, y + 6]], 2, STRIPE, 0.2); }
+      // le plafond : des dalles, trois néons
+      shape(ctx, r, [[30, 90], [482, 90], [482, 152], [30, 152]], CREAM, 4);
+      [142, 256, 370].forEach(x => line(ctx, r, [[x - 57, 96], [x - 57, 150]], 2, '#b9ac8f', 0.2));
+      [[86, true], [256, on], [426, true]].forEach(n => { shape(ctx, r, [[n[0] - 34, 114], [n[0] + 34, 114], [n[0] + 34, 130], [n[0] - 34, 130]], n[1] ? '#fffdf2' : '#8f8a80', 3.5); if (n[1]) for (let k = -1; k <= 1; k++) line(ctx, r, [[n[0] + k * 26, 138], [n[0] + k * 32, 152 + 6 * Math.abs(k)]], 1.8, '#fff7d0', 0.2); });
+      // la moquette humide
+      shape(ctx, r, [[30, 566], [482, 562], [482, 700], [30, 700]], CARPET, 5); hatch(ctx, r, 60, 600, 452, 604, 16, 20, 0.5);
+      blob(ctx, r, 396, 648, 52, 14, '#8f6a2a', 0);
+      // trois portes, toutes les mêmes
+      const doorAt = x => shape(ctx, r, [[x - 50, 566], [x - 50, 286], [x + 50, 286], [x + 50, 566]], DOOR, 5);
+      // 1. la porte au néon : un tube au-dessus, qui tremble
+      doorAt(118); blob(ctx, r, 150, 432, 7, 7, INK, 0);
+      shape(ctx, r, [[80, 252], [156, 252], [156, 268], [80, 268]], on ? '#8f8a80' : '#fffdf2', 3.5);
+      line(ctx, r, [[84, 252], [84, 240]], 2.5, INK, 0.1); line(ctx, r, [[152, 252], [152, 240]], 2.5, INK, 0.1);
+      // 2. la porte entrouverte : du noir dans l'ouverture, et un œil
+      shape(ctx, r, [[206, 566], [206, 286], [306, 286], [306, 566]], INK, 5);
+      shape(ctx, r, [[206, 566], [206, 286], [262 + sw, 300], [262 + sw, 552]], DOOR, 5); blob(ctx, r, 250 + sw, 432, 7, 7, INK, 0);
+      almond(ctx, r, 286, 398, 15, 9, YELLOW, 0, 1, blink(P, 3));
+      // 3. la porte SORTIE : un panneau vert, et sa flèche montre le mur
+      doorAt(394); blob(ctx, r, 362, 432, 7, 7, INK, 0);
+      shape(ctx, r, [[346, 236], [442, 236], [442, 270], [346, 270]], GREEN, 4); lab(ctx, 'SORTIE', 384, 254, 15, CREAM);
+      line(ctx, r, [[418, 254], [434, 254]], 2.5, CREAM, 0.1); line(ctx, r, [[428, 248], [435, 254], [428, 260]], 2.5, CREAM, 0.1);
+      // au feutre, sur le mur
+      ctx.save(); ctx.translate(256, 196); ctx.rotate(-0.03); lab(ctx, 'TU ES DÉJÀ PASSÉ ICI', 0, 0, 15, INK); ctx.restore();
+      // sur la moquette : une ombre debout, et personne pour la faire
+      ctx.save(); ctx.translate(190, 694); ctx.rotate(-0.42); ctx.scale(1.3, 1.3); ctx.globalAlpha = 0.55;
+      shape(ctx, r, [[-16, 0], [-22, -62], [-12, -92], [12, -92], [22, -62], [16, 0]], NIGHT, 0); blob(ctx, r, 0, -108, 14, 15, NIGHT, 0);
+      ctx.globalAlpha = 1; ctx.restore();
+    });
+  }
   // ----- Les zones secrètes (une par chapitre) : même format que les cartes d'événements -----
   function lab(ctx, str, x, y, size, color) { ctx.fillStyle = color || INK; ctx.font = 'bold ' + size + 'px Georgia, "DejaVu Serif", serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(str, x, y); }
   function puff(ctx, r, x, y, k) { shape(ctx, r, [[x - 30 * k, y + 10 * k], [x - 34 * k, y - 6 * k], [x - 16 * k, y - 20 * k], [x + 2 * k, y - 26 * k], [x + 22 * k, y - 16 * k], [x + 34 * k, y - 2 * k], [x + 28 * k, y + 10 * k]], CREAM, 3.5); }
@@ -2012,7 +2052,7 @@
       [[392, 628], [432, 636]].forEach(b => { shape(ctx, r, [[b[0] - 14, b[1] - 24], [b[0] + 14, b[1] - 24], [b[0] + 14, b[1] + 20], [b[0] - 14, b[1] + 20]], CREAM, 3); shape(ctx, r, [[b[0] - 16, b[1] - 32], [b[0] + 16, b[1] - 32], [b[0] + 16, b[1] - 24], [b[0] - 16, b[1] - 24]], RED, 2.5); });
     });
   }
-  const EVENTS = { balance: evBalance, arc: evArc, champ: evChamp, trou: evTrou, gamelle: evGamelle, guichet: evGuichet, marteau: evMarteau, onction: evOnction, garde: evGarde, fouille: evFouille, fez: evFez, fez_vide: evFezVide, secret_echelle: secFabrique, secret_firmament: secMur, secret_jardin: secAgartha, secret_mer: secTriangle, secret_cite: secLoge, secret_salem: secHangar };
+  const EVENTS = { balance: evBalance, arc: evArc, champ: evChamp, trou: evTrou, gamelle: evGamelle, guichet: evGuichet, marteau: evMarteau, onction: evOnction, garde: evGarde, fouille: evFouille, fez: evFez, fez_vide: evFezVide, backrooms: evBackrooms, secret_echelle: secFabrique, secret_firmament: secMur, secret_jardin: secAgartha, secret_mer: secTriangle, secret_cite: secLoge, secret_salem: secHangar };
   window.eventNames = Object.keys(EVENTS);
   Object.keys(EVENTS).forEach(k => { ALL['evt_' + k] = EVENTS[k]; });
   window.drawCard = function (name, ctx, mode, time, tl, f) {

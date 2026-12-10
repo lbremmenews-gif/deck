@@ -212,6 +212,26 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void Le_Christ_cosmique_soigne_chacun_et_jure_une_distance()
+        {
+            ArcanaGame g = NewGame(41);
+            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.Elect, s == 2 ? 1 : 2)));
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.MapAck)));
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.Announce, 3)));
+            Assert.Equal(FlowPhase.GrandMap, g.Phase);
+            int dir = Enumerable.Range(0, 4).First(d => g.Grid.Toward(d) != null && g.Grid.Toward(d) != g.Grid.Door);
+            MapCase c = g.Grid.Toward(dir);
+            c.Kind = CaseKind.Christ; c.Mask = CaseKind.Hidden; c.Rigged = false; c.Done = false; c.Encounter = null;
+            var before = new int[4];
+            for (int i = 0; i < 4; i++) { g.Run.Party[i].Hp = Math.Max(1, g.Run.MaxHpOf(i) - 20); before[i] = g.Run.Party[i].Hp; }
+            int ann = g.Grid.Announces.Count;
+            for (int s = 0; s < 4; s++) g.Apply(FlowIntent.Of(s, IntentKind.MapMove, dir));
+            for (int i = 0; i < 4; i++) Assert.Equal(before[i] + ArcanaGame.ChristHeal, g.Run.Party[i].Hp);
+            Assert.Equal(ann + 1, g.Grid.Announces.Count);   // sa distance, juste une fois sur deux
+            Assert.Contains(g.ViewFor(0).grid.lines, l => l.Contains("regagne " + ArcanaGame.ChristHeal + " PV"));
+        }
+
+        [Fact]
         public void Le_Chef_qui_ne_touche_pas_la_boule_a_temps_passe_la_main_a_un_autre_tire_au_sort()
         {
             ArcanaGame g = NewGame(41);
@@ -508,6 +528,76 @@ namespace Deck.Rules.Tests
             WalkTo(g, rep);
             Assert.False(g.Run.Party[1].LostArm);
             Assert.Equal(-1, g.ViewFor(0).grid.lostArm);
+        }
+
+        /// Une partie arrêtée sur « La Carte au trésor » (on rejoue des graines jusqu'à en croiser une).
+        private static ArcanaGame AtTreasureMap(ulong seed)
+        {
+            ArcanaGame.BotsSabotage = false;
+            try
+            {
+                for (ulong k = 0; k < 60; k++)
+                {
+                    ArcanaGame g = NewGame(seed * 100 + k);
+                    if (Play(g, seed, x => x.Phase == FlowPhase.MapInfo && x.TreasureMaps == 1)) return g;
+                }
+            }
+            finally { ArcanaGame.BotsSabotage = true; }
+            throw new Exception("Aucune Carte au trésor croisée");
+        }
+
+        [Fact]
+        public void La_Carte_au_tresor_marque_une_case_lointaine_que_tous_voient_et_qui_paie()
+        {
+            ArcanaGame g = AtTreasureMap(71);
+            MapCase t = g.Grid.Quest;
+            Assert.NotNull(t);
+            Assert.Equal(CaseKind.Tresor, t.Kind);
+            int far = GrandMap.Dist(t, g.Grid.Pos);
+            Assert.InRange(far, g.Grid.K.TresorMin, g.Grid.K.TresorMax);
+            Assert.True(GrandMap.Dist(t, g.Grid.Door) >= 1);
+            for (int s = 0; s < 4; s++)
+            {
+                GridV v = g.ViewFor(s).grid;
+                Assert.Equal(t.X, v.questX); Assert.Equal(t.Y, v.questY); Assert.False(v.questDone);
+                Assert.Equal((int)CaseKind.Tresor, v.cases.First(c => c.x == t.X && c.y == t.Y).kind);
+            }
+            Assert.Null(g.Grid.PlaceTresor());   // un seul trésor par étage
+            Play(g, 71, x => x.Phase == FlowPhase.GrandMap);
+            if (g.Phase != FlowPhase.GrandMap) return;
+            foreach (HeroLoadout l in g.Run.Party) { l.MaxHp = 60; l.Hp = 20; }
+            int relics = g.Run.Party.Sum(l => l.Relics.Count);
+            WalkTo(g, t);
+            Assert.Equal(1, g.TreasuresTaken);
+            Assert.All(g.Run.Party, l => Assert.Equal(20 + ArcanaGame.TresorHeal, l.Hp));
+            Play(g, 71, x => x.Phase == FlowPhase.GrandMap || x.Phase == FlowPhase.Election || x.Phase == FlowPhase.Lantern);
+            Assert.True(g.Run.Party.Sum(l => l.Relics.Count) > relics);
+            Assert.True(g.ViewFor(0).grid.questDone);
+        }
+
+        [Fact]
+        public void Le_possede_peut_gater_le_Tresor_quand_la_table_est_a_cote()
+        {
+            ArcanaGame g = AtTreasureMap(72);
+            MapCase t = g.Grid.Quest;
+            Play(g, 72, x => x.Phase == FlowPhase.GrandMap);
+            if (g.Phase != FlowPhase.GrandMap) return;
+            int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
+            MapCase from = g.Grid.Neighbors(t).First();
+            from.Done = true; g.Grid.Pos = from;
+            int dir = Enumerable.Range(0, 4).First(d => g.Grid.Toward(d) == t);
+            GridCoupV gater = g.ViewFor(poss).grid.coups.First(c => c.id == ArcanaGame.CoupSpoil);
+            if (gater.used) return;   // déjà dépensé sur cette graine
+            Assert.Contains(dir, gater.dirs);
+            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupSpoil, dir)));
+            // la table voit toujours le Trésor ; le possédé voit l'Autel
+            Assert.Equal((int)CaseKind.Tresor, g.ViewFor(loyal).grid.cases.First(c => c.x == t.X && c.y == t.Y).kind);
+            Assert.Equal((int)CaseKind.Piege, g.ViewFor(poss).grid.cases.First(c => c.x == t.X && c.y == t.Y).kind);
+            int hp = g.Run.Party[loyal].Hp;
+            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, dir)));
+            Assert.Equal(0, g.TreasuresTaken);
+            Assert.Equal(1, g.TreasuresSpoiled);
+            Assert.True(g.Run.Party[loyal].Hp < hp || hp == 1);
         }
 
         /// Pour les tests : déplace la table sur une voisine de la case voulue (sans jouer le chemin), puis vote d'y entrer.

@@ -387,12 +387,24 @@ namespace Deck.Rules.Arcana
         /// et personne n'a encore choisi de paquet : perdre là n'apprend rien.
         /// L'Aveu (Marque du Hibou) baisse de AveuDecay à la fin de chaque tour, comme l'Entaille et la Brûlure.
         public int AveuDecay = 1;
+        /// « Le Ciel s'impatiente » : à partir de ce tour d'un combat, chaque ange gagne ImpatienceForce Force au début de chaque tour, et ça s'ajoute.
+        /// Filet contre les combats sans fin (10 déc. : un Hibou seul, intouchable sous l'Armure de l'Aveu, face à un Séraphin qu'il ne pouvait plus blesser,
+        /// 22 890 tours chez les robots). Robots, 8 400 combats : médiane 3 tours, 99 % finissent avant le 15e. 0 : jamais.
+        public int ImpatienceRound = 20, ImpatienceForce = 5;
         public int FirstFightHp = 75, FirstFightDamage = 80;
         public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 23, AwakeDamageStep = 1;
         public int AwakeFinalHp = 48, AwakeFinalHpStep = 8, AwakeFinalDamage = 38, AwakeFinalDamageStep = 5;
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
         public int AbductionPercent = 20;
+        /// « Les Backrooms » (demande de Loïc du 10 décembre) : événement rare. Chance, par partie, qu'il arrive (ArcanaRun.BackroomsDue).
+        public int BackroomsPercent = 25;
+        /// L'eau d'amande : PV rendus à chacun, par héros présent derrière la même porte (à deux : 2 fois ; à quatre : 4 fois).
+        public int BackroomsWaterPerHero = 5;
+        /// Celui qui se perd a « Déjà-vu » pendant ce nombre de combats.
+        public int BackroomsDejaVuFights = 3;
+        /// Chance que les bouteilles d'un groupe soient vides sans que personne n'y soit pour rien : une porte vide n'est donc pas une preuve.
+        public int BackroomsMishapPercent = 12;
         public int OvniCards = 3;
         public int BagRemove = 3;
         public int BagUpgrades = 3;

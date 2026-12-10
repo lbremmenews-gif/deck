@@ -163,6 +163,9 @@ namespace Deck.Rules.Arcana
                 HitHero(f, holder, amount);
                 return;
             }
+            // Déjà-vu (Les Backrooms) : le premier coup du tour reviendra une seconde fois, tel quel
+            bool again = t.DejaVu > 0 && !t.DejaVuHit && amount > 0;
+            if (again) t.DejaVuHit = true;
             int blocked = Math.Min(t.Armor, amount);
             t.Armor -= blocked;
             int dealt = FamiliarAbsorb(f, t, amount - blocked);
@@ -188,6 +191,11 @@ namespace Deck.Rules.Arcana
             int ranc = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForce) : 0;
             if (ranc > 0) { t.Force += ranc; Emit(AEvent.Buffed, actor: t.Id, target: t.Id, amount: ranc, vfx: "force", text: t.Name + " gagne " + ranc + " Force (Rancune)."); }
             if (!t.Alive) Down(t);
+            else if (again && f.Alive && !Over)
+            {
+                Emit(AEvent.Cursed, actor: f.Id, target: t.Id, vfx: "deja_vu", text: "Déjà-vu : " + t.Name + " reçoit ce coup une seconde fois.");
+                HitHero(f, t, amount);
+            }
         }
 
         // ---------- Voix du possédé ----------

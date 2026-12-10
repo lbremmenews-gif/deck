@@ -71,6 +71,7 @@ namespace Deck.UI
             DebugTriOpen = true; DebugTriNeed = need; DebugTriCards = 0;
 
             PaperVeil(_phase);
+            BookMargins(_phase);
             TitleRibbon("LE TRI", 134, 520, 76, UiKit.Ochre, UiKit.Ink, 46);
             string line = "« " + p.name + " » entre dans ton jeu. Choisis " + (need > 1 ? "les " + need + " cartes qui en sortent" : "la carte qui en sort")
                 + " : dans ton jeu, ou dans le paquet.";

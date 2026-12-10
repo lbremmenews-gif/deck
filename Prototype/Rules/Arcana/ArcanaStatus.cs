@@ -58,6 +58,7 @@ namespace Deck.Rules.Arcana
             var l = new List<StatusView>();
             if (h.Jailed > 0) Put(l, "enferme", "Enfermé", h.Jailed, true, "Il ne joue aucune carte et ne reçoit aucun coup, encore " + h.Jailed + " tour" + (h.Jailed > 1 ? "s" : "") + " si personne ne le libère.");
             if (h.Belly > 0) Put(l, "ventre", "Ventre", h.Belly, false, "Bouchées avalées depuis le début de la partie (" + B.BellyMax + " au plus). Crochet et Le Boa frappent plus fort avec lui.");
+            if (h.DejaVu > 0) Put(l, "deja_vu", "Déjà-vu", h.DejaVu, false, "Il s'est perdu dans les Backrooms, et quelque chose en est ressorti avec lui. La première carte qu'il joue à chaque tour est jouée deux fois. Le premier coup d'ange qu'il reçoit à chaque tour, il le reçoit deux fois. Encore " + h.DejaVu + " combat" + (h.DejaVu > 1 ? "s" : "") + ", celui-ci compris.");
             if (h.LostArm) Put(l, "bras_droit", "Un bras en moins", 0, true, "Il n'a aucune énergie un tour sur deux (les tours pairs), jusqu'à la Repousse.");
             if (h.Sealed) Put(l, "scelle", "Derrière la Porte", 0, true, "Ce tour, ses alliés ne peuvent rien jouer sur lui.");
             if (h.Isolated) Put(l, "isole", "Isolé", 0, true, "Au prochain tour, il sera séparé de ses alliés.");

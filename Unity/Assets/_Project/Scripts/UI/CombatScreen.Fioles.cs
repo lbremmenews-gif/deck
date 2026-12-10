@@ -471,7 +471,8 @@ namespace Deck.UI
         /// <summary>Comptoir du Colporteur : les fioles, aux places libres à droite (après les tampons) ; grisées si mes poches sont pleines.</summary>
         private void DrawShopFioles(F.FlowView f, List<F.ShopItemV> flasks, int stampsUsed)
         {
-            float[,] spots = { { 1500, 330 }, { 1680, 330 }, { 1770, 560 }, { 1410, 560 }, { 1500, 470 }, { 1680, 470 } };
+            // au bazar de Salem (décor sombre, armoire à trois planches) : mêmes cases que les mentions, puis la rangée du bas à gauche de la corbeille
+            float[,] spots = _bazar ? new float[,] { { 1500, 280 }, { 1700, 280 }, { 1500, 470 }, { 1700, 470 }, { 1450, 660 }, { 1750, 660 } } : new float[,] { { 1500, 330 }, { 1680, 330 }, { 1770, 560 }, { 1410, 560 }, { 1500, 470 }, { 1680, 470 } };
             F.SeatV me = f.seats.FirstOrDefault(s => s.player == _v.playerId);
             bool full = me != null && me.fioles.Count >= Mathf.Max(1, me.fioleSlots);
             for (int i = 0; i < flasks.Count; i++)
@@ -488,7 +489,7 @@ namespace Deck.UI
                     cg.alpha = 0.38f;
                 }
                 TextMeshProUGUI nm = Txt(_phase, Caps(it.name), 15, UiKit.Cream, true, TextAlignmentOptions.Center, 1);
-                Place(nm.rectTransform, cx, cy + 70f, 170f, 22f);
+                Place(nm.rectTransform, cx, cy + (_bazar ? 84f : 70f), 170f, 22f);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 10; nm.fontSizeMax = 15;
                 if (full && !it.sold)
                 {
@@ -503,7 +504,7 @@ namespace Deck.UI
                     MakeClickable(hit, () => BuyItem(item));
                     HoverLift.Add(hit, icon, new Vector2(0f, -6f));
                 }
-                PriceTag(cx + 6f, cy + 104f, it.price, ok, it.sold);
+                PriceTag(cx + 6f, cy + (_bazar ? 118f : 104f), it.price, ok, it.sold);
             }
         }
 

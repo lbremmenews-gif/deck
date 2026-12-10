@@ -136,6 +136,41 @@ S['possession'] = mix((chord([N(-33), N(-33) * 1.012, N(-26) * 0.994, N(-21)], 2
 S['victoire'] = mix(*[(pluck(N(s), 0.6) + 0.4 * bell(N(s + 12), 0.6, 0.6, k=6), st, 0.7) for s, st in ((-2, 0), (3, 0.13), (7, 0.26), (10, 0.39), (15, 0.6))], (chord([N(-9), N(-2), N(3), N(7)], 1.2, 2.5), 0.6, 0.6))
 S['defaite'] = mix(*[(pluck(N(s), 0.9), st, 0.7) for s, st in ((3, 0), (1, 0.28), (-2, 0.56), (-9, 0.9))], (lp(noise(1.6), 300.0) * env(1.6, 0.3, 2), 0, 0.5))
 
+# ---------- les jouets : ce qu'on clique pour le plaisir (sonnette de la réception, clés, enseigne, tableau, plante, chat, œil, porte) ----------
+def meow(d=0.62, f0=(520, 760, 430)):
+    """Un miaou : une voix à deux résonances qui s'ouvrent puis se referment (mi, a, ou)."""
+    t = t_(d); u = t / d
+    f = np.where(u < 0.3, f0[0] + (f0[1] - f0[0]) * (u / 0.3), f0[1] + (f0[2] - f0[1]) * (np.maximum(0, u - 0.3) / 0.7) ** 1.4) * (1 + 0.012 * np.sin(2 * np.pi * 6.5 * t))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    F1 = 500 + 700 * np.sin(np.pi * np.minimum(1, u * 1.25)) ** 1.5; F2 = 2500 - 1300 * u
+    out = np.zeros(len(t))
+    for h in range(1, 14):
+        fh = f * h; a = np.exp(-((fh - F1) / 260.0) ** 2) + 0.55 * np.exp(-((fh - F2) / 420.0) ** 2) + 0.05 / h
+        out += a * np.sin(h * ph)
+    e = np.minimum(1, u / 0.12) * np.minimum(1, (1 - u) / 0.35) ** 1.3
+    return out * e + 0.04 * hp(noise(d), 3000.0) * e
+S['sonnette'] = mix((bell(N(27), 1.4, 0.95, (1, 2.76, 5.4), 3.6), 0.012, 0.9), (bell(N(27) * 1.007, 1.4, 0.8, (1, 2.76), 3.2), 0.012, 0.4), (knock(1100, 0.025), 0, 0.45), (knock(420, 0.04), 0.004, 0.3))
+S['cles'] = mix(*[(bell(N(31 + rng.integers(0, 10)) * rng.uniform(0.98, 1.02), 0.16, 0.9, (1, 2.3, 3.9, 6.2), 11), 0.055 * i + rng.uniform(0, 0.03), (0.75 - 0.07 * i) * (0.6 + 0.4 * rng.random())) for i in range(8)])
+def buzz(d, f=100.0): return soft(sine(f, d) + 0.5 * sine(f * 2, d) + 0.35 * sine(f * 3, d) + 0.25 * sine(f * 5, d), 2.2)
+_n = t_(0.75); _gate = (np.sin(2 * np.pi * 13 * _n + 3 * np.sin(2 * np.pi * 3.1 * _n)) > -0.25).astype(float) * np.minimum(1, (0.75 - _n) / 0.1)
+S['neon'] = mix((buzz(0.75) * _gate, 0, 0.6), (hp(noise(0.75), 4500.0) * _gate * 0.5, 0, 0.35), (knock(1800, 0.02), 0.0, 0.5), (knock(2100, 0.02), 0.31, 0.4), (knock(1700, 0.02), 0.52, 0.4))
+S['cadre'] = mix((knock(210, 0.08), 0, 1.0), (knock(260, 0.07), 0.19, 0.6), (knock(240, 0.06), 0.36, 0.35), (bp(noise(0.5), 700, 1500) * (0.5 + 0.5 * np.sin(2 * np.pi * 31 * t_(0.5))) * env(0.5, 0.05, 2.5), 0.02, 0.22))
+S['feuilles'] = mix(*[(paper(0.11, 1500, 8000, 3), 0.07 * i + rng.uniform(0, 0.02), 0.9 - 0.12 * i) for i in range(6)])
+S['miaou'] = meow()
+S['paupiere'] = mix((thud(120, 70, 0.06, 5), 0, 0.5), (paper(0.05, 600, 2600, 4), 0, 0.5), (paper(0.07, 500, 2200, 3), 0.2, 0.35))
+S['toc'] = mix((knock(170, 0.09), 0, 1.0), (thud(130, 70, 0.1), 0, 0.5), (knock(165, 0.09), 0.17, 0.9), (thud(128, 70, 0.1), 0.17, 0.45), (knock(160, 0.09), 0.34, 0.8), (thud(125, 70, 0.1), 0.34, 0.4))
+
+# la bougie de la table de la carte : un souffle, le noir, puis une allumette ; la boule de voyance qu'on touche pour rien : un verre qui tinte
+_b = t_(0.34); S['souffle'] = mix((lp(noise(0.34), 900.0 + 2600.0 * np.exp(-9 * _b)) * np.minimum(1, _b / 0.03) * np.exp(-7 * _b), 0, 1.0), (scratch(0.16, 70), 1.3, 0.5), (lp(noise(0.3), 1400.0) * env(0.3, 0.02, 4), 1.42, 0.45))
+S['verre'] = mix((bell(N(22), 1.5, 0.8, (1, 2.32, 4.25, 6.63), 3.0), 0, 0.8), (bell(N(22) * 1.004, 1.5, 0.6, (1, 2.32), 2.6), 0, 0.5), (knock(1500, 0.02), 0, 0.25))
+
+# le tribunal : la pendule (quatre battements), la tasse qu'on touche sur sa soucoupe
+S['tictac'] = mix(*[(mix((knock(1900 if i % 2 == 0 else 1500, 0.03), 0, 0.8), (knock(420, 0.04), 0, 0.4)), 0.3 * i, 1.0 - 0.12 * i) for i in range(4)])
+S['tasse'] = mix((bell(N(34), 0.35, 0.7, (1, 2.9, 5.1), 9), 0, 0.8), (bell(N(38), 0.3, 0.6, (1, 2.7), 10), 0.07, 0.6), (knock(2600, 0.02), 0, 0.5), (knock(2300, 0.02), 0.07, 0.4))
+
+# la plume du Lecteur qu'on remue dans son encrier
+S['plume'] = mix((scratch(0.14, 48), 0, 0.8), (scratch(0.12, 60), 0.2, 0.6), (knock(900, 0.02), 0.36, 0.25))
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     for key, x in sorted(S.items()):

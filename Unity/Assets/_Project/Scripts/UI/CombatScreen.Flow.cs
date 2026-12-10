@@ -571,15 +571,24 @@ namespace Deck.UI
             return sb.ToString();
         }
 
+        /// <summary>L'écran hors combat du moment, puis son ambiance par-dessus (CombatScreen.Ambience.cs : la page qui tourne, la lueur, la poussière).</summary>
         private void DrawFlowPhase(PlayerView v)
+        {
+            DrawFlowScreen(v);
+            Ambience(v);
+        }
+
+        private void DrawFlowScreen(PlayerView v)
         {
             F.FlowView f = v.flow;
             _mapAnim.Clear();
+            _idleToys.Clear();
             if (v.phase != "Combat") Juice.ClearChains();
             _vocalT = null;
             _bottomNotes.Clear();
             var phase = (F.FlowPhase)f.phase;
             if (phase != F.FlowPhase.Hotel) { _pendingBuy = -1; _hotelView = 0; _upPick = -1; _hotelArrived = false; }
+            if (_arriveKey.Length > 0 && !_arriveKey.StartsWith(phase.ToString(), StringComparison.Ordinal)) _arriveKey = ""; // l'entrée en marchant d'un lieu (CombatScreen.Walk.cs) se rejoue à la prochaine visite
             if (phase == F.FlowPhase.Map || phase == F.FlowPhase.Event || phase == F.FlowPhase.Hotel) _fiolesFound.Clear();
             if (phase != F.FlowPhase.Reward) { _rewardSeen = false; _rewardIntroDone = false; }
             if (!(v.over || phase == F.FlowPhase.Over)) { _overIntroDone = false; UnlockForget(); }
@@ -604,16 +613,17 @@ namespace Deck.UI
             }
         }
 
-        private void DrawFlowPastilles(PlayerView v, F.FlowView f)
+        /// <summary>Qui a fini de choisir : une pastille et un nom par autre joueur, en ligne depuis la droite, ou empilés (stacked) contre le bord droit.</summary>
+        private void DrawFlowPastilles(PlayerView v, F.FlowView f, bool stacked = false)
         {
-            float x = 1880f;
+            float x = 1880f, y = 146f;
             foreach (F.SeatV s in f.seats.Where(s => s.player != v.playerId).Reverse())
             {
                 Image p = Img(_phase, s.ready ? "pastille_pret" : "pastille_attente", "Pastille " + s.name);
-                Place(p.rectTransform, x, 146, 36, 36);
+                Place(p.rectTransform, x, y, 36, 36);
                 TextMeshProUGUI t = Txt(_phase, Caps(s.name), 15, UiKit.Ink, true, TextAlignmentOptions.MidlineRight, 3);
-                PlaceTL(t.rectTransform, x - 24 - 180, 132, 180, 28);
-                x -= 240f;
+                PlaceTL(t.rectTransform, x - 24 - 180, y - 14, 180, 28);
+                if (stacked) y += 42f; else x -= 240f;
             }
         }
 

@@ -1,0 +1,364 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// Le guide du premier joueur (demande de Loïc du 10 décembre) : Salem, le chat marchand du Carole Hotel, dit dans une bulle
+    /// ce qu'il faut faire, une fois par situation. On le coupe à tout moment : « NE PLUS M'AIDER » sur la bulle, ou le réglage
+    /// « CONSEILS DE SALEM » (menu Échap en partie, Réglages à l'accueil), qui sait aussi tout faire redire.
+    /// Gardé dans PlayerPrefs sur la machine du joueur : « salem_guide » (1 oui, 0 non) et « salem_vus » (les bulles déjà lues).
+    /// Jamais pendant un test ou une série de captures (lancés avec un argument « -deck-… »), sauf avec « -deck-guide ».
+    /// Les textes : Tips, plus bas. L'écran qui choisit la bulle : CombatScreen.Guide.cs (partie) et TitleMenu (accueil).
+    /// </summary>
+    public static class SalemGuide
+    {
+        public const string OnKey = "salem_guide", SeenKey = "salem_vus";
+        public const float W = 720f, MinH = 196f;
+
+        private static bool _argsRead, _testOff;
+        private static HashSet<string> _seen;
+
+        /// <summary>Vrai pendant un test au clic ou des captures : aucune bulle (elle prendrait des clics et changerait les images).</summary>
+        public static bool TestOff
+        {
+            get
+            {
+                if (!_argsRead)
+                {
+                    _argsRead = true;
+                    bool deck = false, force = false;
+                    foreach (string a in Environment.GetCommandLineArgs())
+                    {
+                        if (a == "-deck-guide") force = true;
+                        else if (a != null && a.StartsWith("-deck-", StringComparison.Ordinal)) deck = true;
+                    }
+                    _testOff = deck && !force;
+                }
+                return _testOff;
+            }
+        }
+
+        /// <summary>Le réglage du joueur (oui par défaut).</summary>
+        public static bool Wanted
+        {
+            get => PlayerPrefs.GetInt(OnKey, 1) == 1;
+            set { PlayerPrefs.SetInt(OnKey, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>Salem parle : le joueur le veut, et ce n'est pas un test.</summary>
+        public static bool Enabled => Wanted && !TestOff;
+
+        private static HashSet<string> SeenSet
+        {
+            get
+            {
+                if (_seen == null)
+                {
+                    _seen = new HashSet<string>();
+                    foreach (string k in PlayerPrefs.GetString(SeenKey, "").Split(',')) if (!string.IsNullOrEmpty(k)) _seen.Add(k);
+                }
+                return _seen;
+            }
+        }
+
+        public static bool Seen(string key) => string.IsNullOrEmpty(key) || SeenSet.Contains(key);
+
+        public static void MarkSeen(string key)
+        {
+            if (string.IsNullOrEmpty(key) || !SeenSet.Add(key)) return;
+            PlayerPrefs.SetString(SeenKey, string.Join(",", SeenSet));
+            PlayerPrefs.Save();
+        }
+
+        /// <summary>Tout faire redire : Salem reprend depuis le début (et le réglage repasse à oui).</summary>
+        public static void Restart()
+        {
+            SeenSet.Clear();
+            PlayerPrefs.SetString(SeenKey, "");
+            Wanted = true;
+        }
+
+        public static int SeenCount => SeenSet.Count;
+
+        /// <summary>Tests (« -deck-guide ») : garder le réglage et les bulles lues du joueur, pour les lui rendre après la série de captures.</summary>
+        public static string DebugSaveState() => PlayerPrefs.GetInt(OnKey, 1) + "|" + PlayerPrefs.GetString(SeenKey, "");
+
+        public static void DebugRestoreState(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return;
+            int bar = s.IndexOf('|');
+            PlayerPrefs.SetInt(OnKey, bar > 0 && s.Substring(0, bar) == "0" ? 0 : 1);
+            PlayerPrefs.SetString(SeenKey, bar >= 0 ? s.Substring(bar + 1) : "");
+            PlayerPrefs.Save();
+            _seen = null;
+        }
+
+        /// <summary>Tests : appuie sur un bouton de la bulle (« Compris » ou « Ne plus m'aider »), comme un clic.</summary>
+        public static bool DebugPress(RectTransform bubble, string button)
+        {
+            Transform t = bubble != null ? bubble.Find(button) : null;
+            Button b = t != null ? t.GetComponent<Button>() : null;
+            if (b == null) return false;
+            b.onClick.Invoke();
+            return true;
+        }
+
+        // ------------------------------------------------------------------ ce que dit Salem
+
+        /// <summary>Une bulle : son texte, et où elle se pose sur la toile 1920 x 1080 (x du bord gauche ; y du haut, ou du bas si bottom).</summary>
+        public sealed class Tip
+        {
+            public string key, text;
+            public float x, y;
+            public bool bottom;
+            public float w;          // largeur (0 : W) ; Salem compris
+            public bool reader;      // posée dans la bande du Lecteur (combat) : sa phrase attend sous la bulle
+            public bool strip;       // une bande basse sur une ligne ou deux (66 de haut), pour les écrans pleins : Salem dépasse au-dessus, à gauche
+
+            public Tip At(float nx, float ny, bool nbottom) => new Tip { key = key, text = text, x = nx, y = ny, bottom = nbottom, w = w, reader = false };
+        }
+
+        // Places : en combat, la bande libre sous la barre du haut, entre les autres joueurs et les bulles des anges ;
+        // sur la carte, le bas de la page de droite ; ailleurs, le bas de l'écran, au-dessus de la ligne du Lecteur.
+        private static Tip Fight(string key, string text) => new Tip { key = key, text = text, x = 430f, y = 82f, reader = true };
+        private static Tip Map(string key, string text) => new Tip { key = key, text = text, x = 1180f, y = 992f, bottom = true };
+        private static Tip Low(string key, string text) => new Tip { key = key, text = text, x = 620f, y = 1000f, bottom = true };
+
+        public static readonly Tip[] Tips =
+        {
+            new Tip { key = "accueil", x = 1080f, y = 640f, text = "Je suis Salem. Je tiens le bazar du Carole Hotel, et je te guide pour ta première partie. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges." },
+
+            // le Bagage : en haut à droite, entre le titre (x 1052) et la liste des joueurs (x 1741), au-dessus des malles (y 295) ;
+            // la phrase du bas dit déjà que les autres choisissent en même temps
+            new Tip { key = "bagage", x = 1050f, y = 70f, w = 670f, text = "Avant de partir, choisis un bagage : c'est un bonus que tu gardes toute la partie. Lis-les, clique celui qui te plaît." },
+            Low("possede", "Psst. Cette partie, c'est toi le possédé. Joue comme les autres, aide juste assez pour qu'on te croie, et fais perdre la table sans te faire voir. Je ne dirai rien."),
+
+            Map("election", "On élit un Chef. Lui seul verra les cases autour de la table, et lui seul lira la boule de voyance. Clique le joueur que tu veux. Prends quelqu'un que tu crois honnête."),
+            Map("boule_chef", "Te voilà Chef. Clique la boule de voyance : elle te dit à combien de pas est la Porte. Puis annonce un chiffre à la table. Le vrai, de préférence. Mais qui vérifiera ?"),
+            Map("boule_autres", "Le Chef regarde dans la boule de voyance. Il va annoncer à combien de pas est la Porte de l'étage. Rien ne l'oblige à dire vrai. Écoute bien, et retiens."),
+            Map("carte", "Voici l'étage. Il faut trouver la Porte avant que la Nuit tombe. À chaque pas, la table vote une direction : clique une case à côté de l'épingle rouge. Parlez-vous d'abord."),
+            Map("carte_hotel", "Les cœurs sur la carte, ce sont les Carole Hotel. On y dort, on s'y soigne, et j'y vends. La vie est rare ici : ne passez pas devant sans entrer. Et tu peux dessiner sur la carte, clic maintenu."),
+            Map("lieu", "Un lieu sur la route. Lisez ce qui est écrit, discutez à voix haute, puis clique ton choix."),
+
+            Fight("combat_cartes", "Tes cartes sont en bas. Le chiffre dans leur coin est leur prix en énergie ; ton énergie est dans le soleil. Clique une carte, puis l'ange à frapper."),
+            Fight("combat_anges", "Au-dessus des anges : le coup qu'ils préparent. Ils frappent toute la table. Joue de l'Armure pour encaisser ; elle ne tient qu'un tour."),
+            Fight("combat_fin", "Plus d'énergie, ou plus rien à jouer ? Clique FIN DU TOUR, à droite. Quand tout le monde a fini, les anges frappent, puis tu pioches une main neuve."),
+            Fight("combat_mots", "Un mot en gras, une pastille, un ange t'échappe ? Laisse ta souris dessus : c'est expliqué. Tout le jeu se feuillette avec Échap, puis COLLECTION."),
+            new Tip { key = "melchisedech", x = 600f, y = 82f, reader = true, text = "Te voilà Melchisédech. Tes cartes sont en bas : pose-les sur les héros, face cachée si tu veux les surprendre. Fais-les tous tomber." }, // à droite de TES BONUS (x 583)
+
+            // les paquets et le souvenir : l'écran est plein (ruban VICTOIRE, bilan des héros, cartes, PRENDRE). Une bande basse, sous les
+            // boutons PRENDRE (y 935), à gauche de PASSER (x 1500) et au-dessus de la ligne du Lecteur (y 1012) : plus rien n'est couvert.
+            new Tip { key = "paquets", x = 60f, y = 1010f, bottom = true, w = 1410f, strip = true, text = "Bien joué. Choisis un paquet : ses cartes entrent dans ton deck. Reprends le style marqué « ton style » : c'est ainsi qu'un deck devient fort." },
+            new Tip { key = "souvenir", x = 60f, y = 1010f, bottom = true, w = 1410f, strip = true, text = "Une carte à gagner. Prends celle qui va avec tes cartes, ou ne prends rien : un deck trop gros pioche moins souvent ses bonnes cartes." },
+            // un événement du livre : sur l'image de la page de gauche (décor) ; les choix de la page de droite restent libres. Les Backrooms : CombatScreen.GuidePlace
+            new Tip { key = "evenement", x = 60f, y = 300f, text = "Un événement. Lisez-le à voix haute, discutez, puis chacun clique son choix. Ils paient fort quand la table vote bien. Le possédé vote aussi, pense-y." },
+            // le hall : sur le couloir et le mur (décor), entre la colonne des PV, la carte de la Taupe (x 1005) et ta carte (y 455)
+            new Tip { key = "hotel", x = 280f, y = 220f, text = "Bienvenue au Carole Hotel. On t'a soigné en entrant. La Taupe améliore une de tes cartes, c'est offert. Moi, je vends : clique LE BAZAR DE SALEM. Pour repartir, la flèche rouge en bas à droite." },
+            Low("bazar", "Mon bazar. Des cartes, des mentions à coller sur tes cartes, des fioles, une nuit de plus. Tes pièces sont comptées en haut à gauche. Tout a un prix. Échap pour revenir au hall."),
+            // l'épreuve : la page de droite, vide, à droite des cartes (x 1165)
+            new Tip { key = "epreuve", x = 1170f, y = 300f, text = "Une épreuve. On y gagne des bons pour interroger la Taupe sur le possédé. La règle change à chaque fois : lis-la avant de cliquer." },
+            // la Veillée : en haut à droite, sur la lune (décor) et la fin de la phrase d'aide ; « Nuit 1 » (x 1090), le carnet (y 268) et les fiches du bas libres
+            new Tip { key = "veillee", x = 1095f, y = 70f, w = 805f, text = "La Veillée : chacun interroge la Taupe en secret, ses réponses vont dans ton carnet. Une piste peut mentir." },
+            // les dépositions : la page de droite est vide au-dessus du banc (cartes jusqu'à x 1165, banc à y 555)
+            new Tip { key = "depositions", x = 1170f, y = 300f, text = "Le tribunal commence. Chacun peut poser devant la table une fiche de la Taupe, vraie ou fausse, ou ne rien poser. Elles seront toutes retournées en même temps." },
+            // le vote : en haut, sur le titre et la phrase d'aide (elle dit la même chose), au-dessus du compte des bulletins (y 280) ;
+            // les cartes des héros (y 400 à 720), la fiche blanche et les fiches du bas (y 805) restent libres. Deux lignes : la bulle est large (x 540 à 1400, la pendule à x 1497).
+            new Tip { key = "tribunal", x = 540f, y = 70f, w = 860f, text = "Le vote du tribunal. Clique la carte de celui que tu crois possédé, ou glisse la fiche blanche. Un seul tribunal par partie." },
+            Low("conseil", "Le Conseil. On regarde ce que chacun a fait, on élit un Chef, on donne les Atouts par vote. Suis les étapes une à une, et vote en cliquant."),
+        };
+
+        public static Tip Get(string key)
+        {
+            foreach (Tip t in Tips) if (t.key == key) return t;
+            return null;
+        }
+
+        // ------------------------------------------------------------------ la bulle
+
+        /// <summary>
+        /// Pose la bulle de Salem dans « parent » (une couche qui couvre la toile, enfants ancrés en haut à gauche) et rend sa racine.
+        /// Le chat est assis à gauche, la feuille de papier à droite : « SALEM », le texte, « NE PLUS M'AIDER » et « COMPRIS ».
+        /// </summary>
+        public static RectTransform Build(Transform parent, GreyboxArt art, Tip tip, Action onOk, Action onOff, out float height)
+        {
+            if (tip.strip) return BuildStrip(parent, art, tip, onOk, onOff, out height);
+            RectTransform root = UiKit.Rect("Bulle de Salem", parent);
+            root.anchorMin = root.anchorMax = new Vector2(0f, 1f);
+            root.pivot = new Vector2(0f, 1f);
+
+            float bw = tip.w > 0f ? tip.w : W;
+            const float paperX = 74f, pad = 22f, textX = paperX + 64f;
+            float textW = bw - textX - pad;
+            TextMeshProUGUI body = Label(root, art, tip.text ?? "", 21f, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            body.textWrappingMode = TextWrappingModes.Normal;
+            body.lineSpacing = 4f;
+            float th = body.GetPreferredValues(tip.text ?? "", textW, 0f).y;
+            float h = Mathf.Max(MinH, 16f + 28f + 8f + th + 14f + 50f + 16f);
+            height = h;
+            root.sizeDelta = new Vector2(bw, h);
+
+            Image shadow = Box(root, "Ombre", new Color(0f, 0f, 0f, 0.22f)); TL(shadow.rectTransform, paperX + 6f, 6f, bw - paperX, h);
+            Image ink = Box(root, "Bord", UiKit.Ink); TL(ink.rectTransform, paperX, 0f, bw - paperX, h);
+            ink.raycastTarget = true; // un clic sur la bulle ne traverse pas vers l'écran dessous
+            Image paper = Box(root, "Papier", UiKit.Cream); TL(paper.rectTransform, paperX + 3f, 3f, bw - paperX - 6f, h - 6f);
+            Image stripe = Box(root, "Liseré", UiKit.Red); TL(stripe.rectTransform, paperX + 3f, 3f, 8f, h - 6f);
+
+            TextMeshProUGUI name = Label(root, art, "SALEM", 20f, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
+            name.characterSpacing = 6f;
+            TL(name.rectTransform, textX, 14f, 200f, 28f);
+            TextMeshProUGUI role = Label(root, art, "le chat du Carole Hotel", 16f, UiKit.Muted, false, TextAlignmentOptions.MidlineRight);
+            TL(role.rectTransform, bw - pad - 260f, 14f, 260f, 28f);
+            Image rule = Box(root, "Filet", UiKit.Ink); TL(rule.rectTransform, textX, 44f, textW, 2f);
+            body.transform.SetAsLastSibling();
+            TL(body.rectTransform, textX, 52f, textW, th + 4f);
+
+            // en bas : couper le guide (à gauche, discret), et « compris » (à droite)
+            float by = h - 16f - 50f;
+            if (onOff != null)
+            {
+                Image off = Box(root, "Ne plus m'aider", new Color(0f, 0f, 0f, 0f));
+                // bulle étroite : le bouton s'arrête avant « COMPRIS »
+                TL(off.rectTransform, textX - 6f, by, Mathf.Min(230f, bw - pad - 170f - (textX - 6f) - 6f), 50f);
+                TextMeshProUGUI offT = Label(off.transform, art, "<u>NE PLUS M'AIDER</u>", 15f, UiKit.Muted, true, TextAlignmentOptions.MidlineLeft);
+                offT.characterSpacing = 3f; UiKit.Stretch(offT.rectTransform); offT.margin = new Vector4(6f, 0f, 0f, 0f);
+                Click(off, onOff);
+            }
+
+            Sprite kit = art != null ? art.Ui("bouton_jaune") : null;
+            Image ok = Box(root, "Compris", kit != null ? Color.white : UiKit.Ochre);
+            ok.sprite = kit;
+            if (kit == null) UiKit.InkOutline(ok.gameObject, 3f);
+            TL(ok.rectTransform, bw - pad - 170f, by, 170f, 50f);
+            TextMeshProUGUI okT = Label(ok.transform, art, "COMPRIS", 18f, UiKit.Ink, true, TextAlignmentOptions.Center);
+            okT.characterSpacing = 3f; UiKit.Stretch(okT.rectTransform);
+            if (kit != null) okT.margin = new Vector4(8f, 0f, 14f, 8f); // les boutons du kit portent leur ombre en bas à droite
+            Click(ok, onOk);
+
+            // Salem, assis sur le bord gauche de la feuille (le jouet du bazar : 140 x 224, la queue pend à droite)
+            Sprite cat = art != null ? art.Ui("jouet_salem") : null;
+            Image salem = Box(root, "Salem", cat != null ? Color.white : UiKit.Ink);
+            salem.sprite = cat;
+            TL(salem.rectTransform, 0f, h - 182f - 6f, cat != null ? 114f : 70f, cat != null ? 182f : 90f);
+            return root;
+        }
+
+        public const float StripH = 66f;
+
+        /// <summary>
+        /// La bande basse : même papier, sur 66 de haut. « SALEM », le texte sur une ou deux lignes, « NE PLUS M'AIDER » et « COMPRIS »
+        /// à droite ; le chat, plus petit, dépasse au-dessus du bord gauche. Pour les écrans où une bulle entière couvrirait quelque chose.
+        /// </summary>
+        private static RectTransform BuildStrip(Transform parent, GreyboxArt art, Tip tip, Action onOk, Action onOff, out float height)
+        {
+            RectTransform root = UiKit.Rect("Bulle de Salem", parent);
+            root.anchorMin = root.anchorMax = new Vector2(0f, 1f);
+            root.pivot = new Vector2(0f, 1f);
+            float bw = tip.w > 0f ? tip.w : 1400f;
+            const float h = StripH, paperX = 58f;
+            height = h;
+            root.sizeDelta = new Vector2(bw, h);
+
+            Image shadow = Box(root, "Ombre", new Color(0f, 0f, 0f, 0.22f)); TL(shadow.rectTransform, paperX + 6f, 6f, bw - paperX, h);
+            Image ink = Box(root, "Bord", UiKit.Ink); TL(ink.rectTransform, paperX, 0f, bw - paperX, h);
+            ink.raycastTarget = true; // un clic sur la bande ne traverse pas vers l'écran dessous
+            Image paper = Box(root, "Papier", UiKit.Cream); TL(paper.rectTransform, paperX + 3f, 3f, bw - paperX - 6f, h - 6f);
+            Image stripe = Box(root, "Liseré", UiKit.Red); TL(stripe.rectTransform, paperX + 3f, 3f, 8f, h - 6f);
+
+            float nameX = paperX + 30f, textX = nameX + 96f;
+            TextMeshProUGUI name = Label(root, art, "SALEM", 18f, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
+            name.characterSpacing = 5f;
+            TL(name.rectTransform, nameX, 0f, 92f, h);
+
+            float okX = bw - 14f - 150f, right = okX;
+            if (onOff != null)
+            {
+                right = okX - 8f - 176f;
+                Image off = Box(root, "Ne plus m'aider", new Color(0f, 0f, 0f, 0f));
+                TL(off.rectTransform, right, 10f, 176f, 46f);
+                TextMeshProUGUI offT = Label(off.transform, art, "<u>NE PLUS M'AIDER</u>", 14f, UiKit.Muted, true, TextAlignmentOptions.Center);
+                offT.characterSpacing = 2f; UiKit.Stretch(offT.rectTransform);
+                Click(off, onOff);
+            }
+            Sprite kit = art != null ? art.Ui("bouton_jaune") : null;
+            Image ok = Box(root, "Compris", kit != null ? Color.white : UiKit.Ochre);
+            ok.sprite = kit;
+            if (kit == null) UiKit.InkOutline(ok.gameObject, 3f);
+            TL(ok.rectTransform, okX, 10f, 150f, 46f);
+            TextMeshProUGUI okT = Label(ok.transform, art, "COMPRIS", 17f, UiKit.Ink, true, TextAlignmentOptions.Center);
+            okT.characterSpacing = 3f; UiKit.Stretch(okT.rectTransform);
+            if (kit != null) okT.margin = new Vector4(8f, 0f, 14f, 8f);
+            Click(ok, onOk);
+
+            // le texte : deux lignes au plus, il rapetisse un peu plutôt que de déborder
+            TextMeshProUGUI body = Label(root, art, tip.text ?? "", 18f, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+            body.textWrappingMode = TextWrappingModes.Normal;
+            body.overflowMode = TextOverflowModes.Truncate;
+            body.enableAutoSizing = true; body.fontSizeMin = 13f; body.fontSizeMax = 18f;
+            TL(body.rectTransform, textX, 6f, right - 14f - textX, h - 12f);
+
+            // Salem, assis sur le coin gauche de la bande : il dépasse au-dessus (70 x 112)
+            Sprite cat = art != null ? art.Ui("jouet_salem") : null;
+            Image salem = Box(root, "Salem", cat != null ? Color.white : UiKit.Ink);
+            salem.sprite = cat;
+            TL(salem.rectTransform, 0f, h - 112f - 4f, cat != null ? 70f : 44f, cat != null ? 112f : 56f);
+            return root;
+        }
+
+        /// <summary>Le chat de la bulle, pour le faire respirer.</summary>
+        public static RectTransform CatOf(RectTransform bubble) => bubble != null ? bubble.Find("Salem") as RectTransform : null;
+
+        private static Image Box(Transform parent, string name, Color c)
+        {
+            RectTransform rt = UiKit.Rect(name, parent);
+            var im = rt.gameObject.AddComponent<Image>();
+            im.color = c;
+            im.raycastTarget = false;
+            return im;
+        }
+
+        private static TextMeshProUGUI Label(Transform parent, GreyboxArt art, string s, float size, Color c, bool bold, TextAlignmentOptions align)
+        {
+            TextMeshProUGUI t = UiKit.Text(parent, s, size, c);
+            if (art != null)
+            {
+                TMP_FontAsset f = bold ? (art.fontBold != null ? art.fontBold : art.font) : art.font;
+                if (f != null) t.font = f;
+            }
+            if (bold && (art == null || art.fontBold == null)) t.fontStyle = FontStyles.Bold;
+            t.alignment = align;
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.overflowMode = TextOverflowModes.Overflow;
+            t.raycastTarget = false;
+            return t;
+        }
+
+        private static void Click(Image im, Action a)
+        {
+            im.raycastTarget = true;
+            var b = im.gameObject.AddComponent<Button>();
+            b.transition = Selectable.Transition.None;
+            b.onClick.AddListener(() => { Sfx.Varied("clic", 0.6f, 0.05f); a?.Invoke(); });
+        }
+
+        private static void TL(RectTransform r, float x, float y, float w, float h)
+        {
+            r.anchorMin = r.anchorMax = new Vector2(0f, 1f);
+            r.pivot = new Vector2(0f, 1f);
+            r.sizeDelta = new Vector2(w, h);
+            r.anchoredPosition = new Vector2(x, -y);
+        }
+
+        /// <summary>Place la bulle d'après sa fiche (haut ou bas donné), sans sortir de la toile.</summary>
+        public static void Place(RectTransform bubble, Tip tip, float height, float stageW = 1920f, float stageH = 1080f)
+        {
+            float x = Mathf.Clamp(tip.x, 8f, stageW - (tip.w > 0f ? tip.w : W) - 14f);
+            float y = tip.bottom ? tip.y - height : tip.y;
+            y = Mathf.Clamp(y, 70f, stageH - height - 64f);
+            bubble.anchoredPosition = new Vector2(x, -y);
+        }
+    }
+}

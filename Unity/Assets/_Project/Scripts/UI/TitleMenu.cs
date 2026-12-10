@@ -36,6 +36,10 @@ namespace Deck.UI
         private string _cls = "rat", _shownCls = "rat";
         private bool _picked;
         private float _nextBlink, _blinkUntil;
+        /// <summary>Les jouets de l'accueil (Loïc, 9 déc. : « des éléments cliquables purement décoratifs ») : les quatre cartes au pied de l'échelle
+        /// sautent quand on les clique, et l'œil cligne quand on le touche. Rien d'autre ne se passe.</summary>
+        private readonly List<(RectTransform rt, float x, float y)> _footCards = new List<(RectTransform, float, float)>();
+        private readonly float[] _footHopAt = { -10f, -10f, -10f, -10f };
         private float _cardIn = -10f;
         private RawImage _lavisA, _lavisB;
         private float _lavisAt = -10f;
@@ -125,7 +129,8 @@ namespace Deck.UI
             Place(_pupil.rectTransform, 1470, 214, 88, 88);
             float[] xs = { 1160f, 1266f, 1594f, 1700f };
             float[] tilt = { 1.5f, -1f, 2f, -1.5f };
-            for (int i = 0; i < 4; i++) HeroCard(_scene, Classes[i], xs[i], 902f - 72f, 92f, tilt[i]);
+            _footCards.Clear();
+            for (int i = 0; i < 4; i++) _footCards.Add((HeroCard(_scene, Classes[i], xs[i], 902f - 72f, 92f, tilt[i]), xs[i], 902f - 72f));
         }
 
         // ------------------------------------------------------------------ pages
@@ -253,6 +258,18 @@ namespace Deck.UI
             Place(nick.rectTransform, 78 + 200, 44, 400, 40);
             TextMeshProUGUI ver = Txt(_page, "version " + BuildStampText(), 15, UiKit.Muted, false, TextAlignmentOptions.MidlineRight);
             Place(ver.rectTransform, 1880 - 200, 1048, 400, 24);
+            SalemWelcome();
+        }
+
+        /// <summary>Premier lancement : Salem se présente et dit par où commencer (SalemGuide.cs). « COMPRIS » ou « NE PLUS M'AIDER » le range.</summary>
+        private void SalemWelcome()
+        {
+            SalemGuide.Tip tip = SalemGuide.Get("accueil");
+            if (tip == null || !SalemGuide.Enabled || SalemGuide.Seen(tip.key)) return;
+            RectTransform bubble = null;
+            void Close() { if (bubble != null) Destroy(bubble.gameObject); }
+            bubble = SalemGuide.Build(_page, _art, tip, () => { SalemGuide.MarkSeen(tip.key); Close(); }, () => { SalemGuide.Wanted = false; Close(); }, out float h);
+            SalemGuide.Place(bubble, tip, h, StageW, StageH);
         }
 
         private void DrawPanels(string[] titles, string[] texts, int[] dots, bool[] on)
@@ -445,8 +462,22 @@ namespace Deck.UI
                 TextMeshProUGUI bt = Txt(b.transform, freq[f], 15, UiKit.Ink, true); Stretch(bt.rectTransform); bt.margin = new Vector4(0, 0, 6, 6);
                 Clickable(b, () => { SoundSettings.ReaderFrequency = k; Show(Page.Settings); });
             }
+            // Salem guide le premier joueur : oui, non, tout redire (le même réglage que dans le menu Échap)
+            TextMeshProUGUI sg = Txt(panel, "CONSEILS DE SALEM", 22, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            Local(sg.rectTransform, -200, 152, 260, 40);
+            string[] sgNames = { "OUI", "NON", "TOUT REDIRE" };
+            float[] sgX = { 15f, 110f, 250f }, sgW = { 90f, 90f, 170f };
+            for (int g = 0; g < 3; g++)
+            {
+                int k = g;
+                bool lit = g == 0 ? SalemGuide.Wanted : g == 1 && !SalemGuide.Wanted;
+                Image b = Img(panel, lit ? "onglet_jaune" : "onglet_creme", sgNames[g]);
+                Local(b.rectTransform, sgX[g], 152, sgW[g], 48);
+                TextMeshProUGUI bt = Txt(b.transform, sgNames[g], 15, UiKit.Ink, true); Stretch(bt.rectTransform); bt.margin = new Vector4(0, 0, 6, 6);
+                Clickable(b, () => { if (k == 0) SalemGuide.Wanted = true; else if (k == 1) SalemGuide.Wanted = false; else SalemGuide.Restart(); Sfx.Play("clic"); Show(Page.Settings); });
+            }
             Image ret = Img(panel, "bouton_creme", "Retour");
-            Local(ret.rectTransform, 0, 220, 300, 70);
+            Local(ret.rectTransform, 0, 232, 300, 70);
             TextMeshProUGUI rt = Txt(ret.transform, "RETOUR", 22, UiKit.Ink, true, TextAlignmentOptions.Center, 3); Stretch(rt.rectTransform); rt.margin = new Vector4(10, 0, 16, 10);
             Clickable(ret, Back);
         }
@@ -558,6 +589,20 @@ namespace Deck.UI
                 Place(_pupil.rectTransform, c.x + off.x, c.y + off.y, 88, 88);
                 if (Time.time > _nextBlink) { _blinkUntil = Time.time + 0.12f; _nextBlink = Time.time + UnityEngine.Random.Range(6f, 9f); }
                 _pupil.rectTransform.localScale = new Vector3(1f, Time.time < _blinkUntil ? 0.12f : 1f, 1f);
+                // les jouets : un clic sur l'œil, il cligne ; un clic sur une carte au pied de l'échelle, elle saute
+                if (click && _current == Page.Title)
+                {
+                    if (Mathf.Abs(m.x - 1470f) < 180f && Mathf.Abs(m.y - 214f) < 105f) { _blinkUntil = Time.time + 0.3f; Sfx.Varied("paupiere", 0.7f, 0.05f); }
+                    else
+                        for (int i = 0; i < _footCards.Count && i < _footHopAt.Length; i++)
+                            if (Mathf.Abs(m.x - _footCards[i].x) < 50f && Mathf.Abs(m.y - _footCards[i].y) < 76f) { _footHopAt[i] = Time.time; Sfx.Varied("carte_pioche", 0.5f, 0.05f); }
+                }
+                for (int i = 0; i < _footCards.Count && i < _footHopAt.Length; i++)
+                {
+                    float ht = Time.time - _footHopAt[i];
+                    float up = ht >= 0f && ht < 0.34f ? 28f * Mathf.Sin(Mathf.PI * ht / 0.34f) : 0f;
+                    if (_footCards[i].rt != null) _footCards[i].rt.anchoredPosition = new Vector2(_footCards[i].x, -_footCards[i].y + up);
+                }
             }
             foreach (var f in _flips)
                 if (f.mat != null) f.mat.SetFloat("_Frame", Deck.Vfx.CardFlipbook.FrameAt(Time.time, -1f, f.idle));
@@ -690,6 +735,37 @@ namespace Deck.UI
             _simPointer = new Vector2(660, 620);
             yield return new WaitForSecondsRealtime(0.4f);
             yield return Shot(Path.Combine(dir, "unity_demarrage.png"));
+            // La page Réglages (avec la ligne CONSEILS DE SALEM), puis, avec « -deck-guide », la bulle d'accueil de Salem et son « NE PLUS M'AIDER ».
+            _simPointer = new Vector2(-999, -999);
+            Show(Page.Settings);
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Shot(Path.Combine(dir, "unity_reglages.png"));
+            Show(Page.Title);
+            yield return new WaitForSecondsRealtime(0.4f);
+            if (!SalemGuide.TestOff)
+            {
+                string saved = SalemGuide.DebugSaveState();
+                SalemGuide.Restart();
+                Show(Page.Title);
+                yield return new WaitForSecondsRealtime(0.8f);
+                var bubble = _page != null ? _page.Find("Bulle de Salem") as RectTransform : null;
+                if (bubble != null) Debug.Log("[TITRE] bulle d'accueil de Salem : x " + Mathf.RoundToInt(bubble.anchoredPosition.x) + " à " + Mathf.RoundToInt(bubble.anchoredPosition.x + bubble.sizeDelta.x)
+                                             + ", y " + Mathf.RoundToInt(-bubble.anchoredPosition.y) + " à " + Mathf.RoundToInt(-bubble.anchoredPosition.y + bubble.sizeDelta.y));
+                else Debug.Log("[TITRE] bulle d'accueil de Salem : ABSENTE");
+                yield return Shot(Path.Combine(dir, "unity_salem_accueil.png"));
+                bool pressed = SalemGuide.DebugPress(bubble, "Ne plus m'aider");
+                yield return null;
+                Debug.Log("[TITRE] NE PLUS M'AIDER : " + (pressed ? "cliqué" : "INTROUVABLE") + ", réglage " + (SalemGuide.Wanted ? "OUI (ÉCHEC)" : "NON") + ", bulle " + (bubble == null ? "partie" : "ENCORE LÀ"));
+                yield return Shot(Path.Combine(dir, "unity_salem_accueil_non.png"));
+                SalemGuide.DebugRestoreState(saved);
+                Show(Page.Title);
+                yield return new WaitForSecondsRealtime(0.4f);
+            }
+            _simPointer = new Vector2(660, 620);
+            // les jouets de l'accueil : l'œil cligne, une carte au pied de l'échelle saute (comme après un clic)
+            _blinkUntil = Time.time + 0.3f; if (_footHopAt.Length > 1) _footHopAt[1] = Time.time;
+            yield return new WaitForSecondsRealtime(0.12f);
+            yield return Shot(Path.Combine(dir, "unity_accueil_oeil.png"));
             // La collection depuis le menu d'accueil : « Comment jouer » d'abord, puis une classe, les anges, les reliques, le lexique.
             _simPointer = new Vector2(-999, -999);
             OpenCollection();

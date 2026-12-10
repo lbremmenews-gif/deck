@@ -694,6 +694,16 @@ namespace Deck.Rules.Arcana
                 Rules = "La table désigne qui écoute. Il reçoit une piste vraie sur le possédé, pour lui seul : à lui de la répéter, ou de mentir. Pendant ce temps, chacun des autres retire une carte de base de son deck et améliore une carte.",
                 Why = "Celui qui écoute renonce à son deck pour l'enquête. Si la table y envoie le possédé, la piste est perdue et il racontera ce qu'il veut.",
                 Options = { Opt("Désigner qui écoute", "Le désigné reçoit une piste pour lui seul. Chacun des autres retire une carte de base et améliore une carte.", "Il colle son œil. Les autres font du bruit exprès.", Ev(EvOp.ClueOne), Ev(EvOp.TrimOthers, 1)) } });
+            // --- « Les Backrooms » (demande de Loïc du 10 décembre : « un event rare qui est les backroom ») : à peu près une partie sur quatre (ArcanaRun.BackroomsDue). ---
+            c.Add(new VoteEvent { Id = "backrooms", Name = "Les Backrooms", Mode = VoteMode.Secret, Doors = true, Silence = true, DiscussSeconds = 30, Unique = true,
+                Text = "Le sol a cédé sans bruit. De la moquette humide, du papier peint jaune, des néons qui bourdonnent, et la même pièce, encore, à perte de vue. Vous êtes passés à travers la page. Ici, le Lecteur ne lit plus, et personne ne vous entend. Chacun est seul devant trois portes. Au feutre, sur le mur : « SI TU LIS ÇA, TU ES DÉJÀ PASSÉ ICI. »",
+                Rules = "COUPEZ VOS MICROS. Sans vous parler, chacun choisit une porte en secret. Les portes ne sont pas rangées dans le même ordre chez tout le monde. Ceux qui prennent la même porte se retrouvent et boivent l'eau d'amande : 5 PV par héros derrière cette porte (10 PV chacun à deux, 15 à trois, 20 à quatre). Celui qui est seul derrière sa porte se perd : pas d'eau, et « Déjà-vu » pendant 3 combats. Sa première carte de chaque tour est jouée deux fois, et le premier coup qu'il reçoit à chaque tour, il le reçoit deux fois.",
+                Why = "Le contraire d'un vote au vocal : on se tait, et on essaie de penser comme les autres. Se retrouver rend de la vie, ce qui est rare. Se perdre donne un pouvoir à double tranchant, que tout le monde voit. Le possédé peut s'écarter exprès, ou retrouver les autres et avoir tout bu avant eux : ceux qui étaient avec lui savent qu'il est parmi eux, sauf que les bouteilles sont parfois vides toutes seules.",
+                Spoiled = Opt("Si je retrouve quelqu'un, j'ai tout bu avant (1 Dîme)", "", ""),
+                Options = {
+                    Opt("La porte au néon", "Le néon au-dessus grésille. C'est la seule lumière qui tremble.", ""),
+                    Opt("La porte entrouverte", "Quelqu'un l'a laissée comme ça. Ou quelque chose.", ""),
+                    Opt("La porte SORTIE", "Un panneau vert. La flèche montre le mur.", "") } });
             // --- « L'Enlèvement » (demande de Loïc du 8 décembre) : à peu près une partie sur cinq (ArcanaRun.AbductionDue). ---
             c.Add(new VoteEvent { Id = "enlevement", Name = "L'Enlèvement", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45, Unique = true,
                 Text = "La nuit devient verte. Au-dessus du chemin, quelque chose de rond tourne sans bruit et attend, poliment. Une lumière descend, large comme un seul d'entre vous. Elle ne repartira pas à vide.",

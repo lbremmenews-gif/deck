@@ -54,7 +54,7 @@ namespace Deck.Rules.Arcana
             var h = new HeroUnit
             {
                 Id = Heroes.Count, Name = l.Name ?? cls.Name, Class = cls, MaxHp = l.MaxHp > 0 ? l.MaxHp : cls.MaxHp,
-                Possessed = l.Possessed, RobotLimb = l.RobotLimb, LostArm = l.LostArm, Belly = l.Belly
+                Possessed = l.Possessed, RobotLimb = l.RobotLimb, LostArm = l.LostArm, Belly = l.Belly, DejaVu = l.DejaVu
             };
             h.Hp = l.Hp > 0 ? Math.Min(l.Hp, h.MaxHp) : h.MaxHp;
             h.StartHp = h.Hp;
@@ -134,12 +134,28 @@ namespace Deck.Rules.Arcana
 
         // ---------- Tour ----------
 
+        /// « Le Ciel s'impatiente » (Balance.ImpatienceRound) : un combat qui traîne finit toujours. Avant les intentions, pour qu'elles montrent les coups renforcés.
+        private void Impatience()
+        {
+            bool first = true;
+            foreach (FoeUnit f in AliveFoes.ToList())
+            {
+                f.Force += B.ImpatienceForce;
+                Emit(AEvent.Buffed, target: f.Id, amount: B.ImpatienceForce, vfx: "force",
+                    text: first && Round == B.ImpatienceRound
+                        ? "Le Ciel s'impatiente : à chaque tour, chaque ange gagne " + B.ImpatienceForce + " Force, jusqu'à la fin du combat."
+                        : f.Name + " s'impatiente (+" + B.ImpatienceForce + " Force).");
+                first = false;
+            }
+        }
+
         private void BeginRound()
         {
             Round++;
             Emit(AEvent.RoundStarted, amount: Round, text: "Tour " + Round);
             foreach (FoeUnit f in AliveFoes) { f.ExposedBy = -1; f.RelayBy = -1; f.HitBy.Clear(); f.Sap = 0; }
             PlayedThisRound.Clear();
+            if (B.ImpatienceRound > 0 && Round >= B.ImpatienceRound) Impatience();
             SetIntents();
             foreach (HeroUnit h in Heroes)
             {
@@ -163,7 +179,7 @@ namespace Deck.Rules.Arcana
                 if (h.LostArm && Round % 2 == 0) { h.Energy = 0; Emit(AEvent.Cursed, target: h.Id, vfx: "bras_droit", text: h.Name + " n'a qu'un bras : aucune énergie ce tour."); }
                 h.EnergyNext = 0;
                 h.TempForce = 0; h.TempThorns = 0; h.BurnOnHit = 0; h.Taunt = false; h.GuardedBy = -1; h.Sealed = false; h.HeldBy = -1; h.RetainAll = false;
-                h.FirstCardDone = false; h.ExhaustedThisTurn = false; h.AttackedThisTurn = false;
+                h.FirstCardDone = false; h.DejaVuHit = false; h.ExhaustedThisTurn = false; h.AttackedThisTurn = false;
                 h.CardsPlayed = 0; h.AttacksPlayed = 0; h.Swallowed = 0; h.AveuUsed.Clear(); h.EchoNext = 0; h.CreatedThisTurn = 0; h.FormSwitched = false;
                 h.Followed.Clear(); h.Avenged.Clear();
                 foreach (CardInst c in h.Hand) c.Kept++;
@@ -510,6 +526,12 @@ namespace Deck.Rules.Arcana
 
             int times = 1;
             if (!h.FirstCardDone && h.Has(PassiveKind.FirstCardTwice) && d.Kind != CardKind.Pouvoir) times++;
+            // Déjà-vu (Les Backrooms) : sa première carte du tour revient une seconde fois
+            if (!h.FirstCardDone && h.DejaVu > 0 && d.Kind != CardKind.Pouvoir && d.Kind != CardKind.Malediction)
+            {
+                times++;
+                Emit(AEvent.Buffed, actor: h.Id, target: h.Id, vfx: "deja_vu", text: "Déjà-vu : " + c.Label + " est jouée deux fois.");
+            }
             h.FirstCardDone = true;
             if (h.EchoNext > 0 && d.Kind != CardKind.Pouvoir)
             {

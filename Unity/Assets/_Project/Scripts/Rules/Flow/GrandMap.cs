@@ -13,7 +13,9 @@ namespace Deck.Rules.Flow
         Hidden = 0, Depart = 1, Combat = 2, Elite = 3, Event = 4, Nuee = 5, Coffre = 6, Hotel = 7, Gardien = 8,
         Secret = 9, Sacre = 10, Cloche = 11, Piege = 12, Christ = 13, Porte = 14,
         /// Le Bras droit (une carte sur BrasOneIn) et la Repousse (posée quand un bras est donné).
-        Bras = 15, Repousse = 16
+        Bras = 15, Repousse = 16,
+        /// Le Trésor (demande de Loïc du 9 décembre au soir) : une case lointaine, marquée pour toute la table par « La Carte au trésor ».
+        Tresor = 17
     }
 
     public sealed class MapCase
@@ -56,6 +58,11 @@ namespace Deck.Rules.Flow
         /// 1/2 depuis le passage à 3 étages (2/5 avec 4) : la partie fait 22 pas au lieu de 28, les anges montent plus vite pour que
         /// Melchisédech garde la même force. Robots, 2 × 600 parties : la table gagne 54-55 % (52-56 % avec 4 étages ; 67-68 % à 3 étages sans ce réglage).
         public int AwakeNum = 1, AwakeDen = 2;
+
+        /// La Carte au trésor : la case marquée est à TresorMin..TresorMax pas de la table, jamais plus près de la Porte que la table ne l'est.
+        public int TresorMin = 4, TresorMax = 6;
+        /// Un événement sur TresorOdds est la Carte au trésor, une fois par étage (0 : jamais).
+        public int TresorOdds = 2;
 
         /// Les règles d'un étage (0 = le premier). Un petit étage : une carte de SmallN, peu de lieux ; le dernier : FinalN, davantage.
         public GrandMapRules ForFloor(int floor)
@@ -197,8 +204,8 @@ namespace Deck.Rules.Flow
         private static bool Plain(MapCase c) => c.Kind == CaseKind.Combat || c.Kind == CaseKind.Event || c.Kind == CaseKind.Nuee;
 
         /// Gâter : un événement voisin devient un Autel du Prêtre. La table voit toujours un événement.
-        public bool CanSpoil(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && c.Kind == CaseKind.Event && c.Mask == CaseKind.Hidden;
-        public bool Spoil(MapCase c) { if (!CanSpoil(c)) return false; c.Mask = CaseKind.Event; c.Kind = CaseKind.Piege; return true; }
+        public bool CanSpoil(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && (c.Kind == CaseKind.Event || c.Kind == CaseKind.Tresor) && c.Mask == CaseKind.Hidden;
+        public bool Spoil(MapCase c) { if (!CanSpoil(c)) return false; c.Mask = c.Kind; c.Kind = CaseKind.Piege; return true; }
 
         /// Lâcher un ange majeur : une case ordinaire voisine devient un combat de mini-boss. La table voit toujours l'ancienne case.
         public bool CanAmbush(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden;
@@ -227,6 +234,21 @@ namespace Deck.Rules.Flow
                 && Dist(c, Pos) >= K.RepousseMin && Dist(c, Pos) <= K.RepousseMax).ToList();
             MapCase to = Pick(opts);
             if (to != null) { to.Kind = CaseKind.Repousse; to.Encounter = null; }
+            return to;
+        }
+
+        /// La case du Trésor de cet étage (null tant que la Carte au trésor n'a pas été trouvée). Un seul par étage.
+        public MapCase Quest;
+
+        /// La Carte au trésor : une case ordinaire, loin de la table et à l'écart de la Porte, devient le Trésor. Toute la table la voit.
+        public MapCase PlaceTresor()
+        {
+            if (Quest != null) return null;
+            var opts = Cases.Where(c => !c.Done && !c.Seen && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden
+                && Dist(c, Pos) >= K.TresorMin && Dist(c, Pos) <= K.TresorMax).ToList();
+            var away = opts.Where(c => Dist(c, Door) >= Dist(Pos, Door)).ToList();
+            MapCase to = Pick(away.Count > 0 ? away : opts);
+            if (to != null) { to.Kind = CaseKind.Tresor; to.Encounter = null; to.Seen = true; Quest = to; }
             return to;
         }
 

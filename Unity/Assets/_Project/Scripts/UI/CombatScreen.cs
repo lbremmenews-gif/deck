@@ -2156,6 +2156,7 @@ namespace Deck.UI
             TickPhase(now, st);
             TickFlow(now, st);
             TickTips(now);
+            if (Application.isPlaying) TickGuide(now);
             TickFioles();
         }
 
@@ -2519,6 +2520,7 @@ namespace Deck.UI
         {
             Sfx.Play("onglet");
             RectTransform panel = OpenPopup("Menu", 760, 960);
+            MenuHanger(panel, 760f, 960f);
             // Le son : trois curseurs par pas de 10 %, et la fréquence du Lecteur.
             string[] names = { "MUSIQUE", "VOIX", "BRUITAGES" };
             for (int i = 0; i < 3; i++) VolumeRow(panel, i, names[i], -250f + i * 76f);
@@ -2537,48 +2539,50 @@ namespace Deck.UI
                 });
                 Center(b, 230f - (2 - f) * 140f - 0f, -12f);
             }
+            GuideMenuRow(panel, 50f); // Salem guide le premier joueur : oui, non, tout redire
             if (_seats.LocalSeats)
             {
-                Button a = KitButton(panel, "bouton_creme", "NOUVELLE PARTIE", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); NewGameRequested?.Invoke(); });
-                Center(a, 0, 170);
+                Button a = KitButton(panel, "bouton_creme", "NOUVELLE PARTIE", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); NewGameRequested?.Invoke(); });
+                Center(a, 0, 194);
                 if (DebugBar)
                 {
-                    Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
-                    Center(b, 0, 260);
+                    Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
+                    Center(b, 0, 270);
                 }
             }
             else
             {
                 TextMeshProUGUI t = Txt(panel, "Partie en ligne.", 21, UiKit.Ink, false);
-                Local(t.rectTransform, 0, 170, 560, 60);
+                Local(t.rectTransform, 0, 205, 560, 60);
                 // Chez l'hôte : un ami ne répond plus ? Le robot joue pour lui, et il reprend la main dès qu'il rejoue.
                 int nh = Mathf.Min(_seats.HostNames.Count, 3);
                 if (nh > 0)
                 {
                     t.text = "Partie en ligne. Un joueur ne répond plus ?\nConfie son siège au robot, il le reprendra en rejouant :";
                     t.fontSize = 19;
-                    Local(t.rectTransform, 0, 178, 700, 56);
+                    Local(t.rectTransform, 0, 200, 700, 56);
                     for (int k = 0; k < nh; k++)
                     {
                         int kk = k;
                         bool on = k < _seats.HostAuto.Count && _seats.HostAuto[k];
                         string who = _seats.HostNames[k].ToUpperInvariant();
                         Button hb = KitButton(panel, on ? "onglet_jaune" : "onglet_creme", on ? who + " (ROBOT)" : who, 0, 0, 224, 54, 15, UiKit.Ink, () => { ClosePopup(); _seats.HostAutoToggled?.Invoke(kk); });
-                        Center(hb, (k - (nh - 1) * 0.5f) * 236f, 246f);
+                        Center(hb, (k - (nh - 1) * 0.5f) * 236f, 268f);
                     }
                 }
             }
-            Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
-            Center(col, 0, 80);
+            Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
+            Center(col, 0, 118);
             // Quitter le jeu ; Échap referme le menu. En ligne, à côté : quitter seulement la partie (retour à l'accueil).
             bool leave = !_seats.LocalSeats && _seats.Leave != null;
-            Button q = KitButton(panel, "bouton_sombre", "QUITTER LE JEU", 0, 0, leave ? 310 : 380, 76, leave ? 20 : 22, UiKit.Cream, () => Application.Quit());
-            Center(q, leave ? 165f : 0f, 360);
+            // boutons de 70 tous les 76 : QUITTER LE JEU finit à y 921, FERMER commence à y 935 (capture du 10 décembre : ils se touchaient)
+            Button q = KitButton(panel, "bouton_sombre", "QUITTER LE JEU", 0, 0, leave ? 310 : 380, 70, leave ? 20 : 22, UiKit.Cream, () => Application.Quit());
+            Center(q, leave ? 165f : 0f, 346);
             if (leave)
             {
                 Action go = _seats.Leave;
-                Button lp = KitButton(panel, "bouton_creme", "QUITTER LA PARTIE", 0, 0, 310, 76, 20, UiKit.Ink, () => { ClosePopup(); go(); });
-                Center(lp, -165f, 360);
+                Button lp = KitButton(panel, "bouton_creme", "QUITTER LA PARTIE", 0, 0, 310, 70, 20, UiKit.Ink, () => { ClosePopup(); go(); });
+                Center(lp, -165f, 346);
             }
         }
 

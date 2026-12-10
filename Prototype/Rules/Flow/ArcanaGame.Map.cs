@@ -58,6 +58,8 @@ namespace Deck.Rules.Flow
     public sealed class GridV
     {
         public bool on;
+        public int questX = -1, questY = -1;   // la case du Trésor de l'étage (-1 : pas de Carte au trésor trouvée) ; elle est aussi dans cases, kind 17, vue de tous
+        public bool questDone;                 // la table y est passée (trésor pris, ou gâté par le possédé)
         public int n;             // côté de la carte
         public int x, y;          // où est la table
         public int steps;         // pas faits
@@ -118,13 +120,21 @@ namespace Deck.Rules.Flow
         private string _gPlace = "", _gTitle = "", _gText = "";
         private List<string> _gOptions = new List<string>(), _gLines = new List<string>();
         private readonly List<string> _gFacts = new List<string>();
-        private bool _gToFinal, _gNightSaid, _gAbductDone, _gInFinal;
+        private bool _gToFinal, _gNightSaid, _gAbductDone, _gBackroomsDone, _gInFinal;
         private int _gLostArm = -1;
 
         public const int CoupSpoil = 0, CoupElite = 1, CoupRig = 2;
         /// <summary>Pour les tests : faux, le robot du possédé ne sabote pas (le test fait les sabotages lui-même).</summary>
         public static bool BotsSabotage = true;
         public const int SacreMaxHp = 12, SacreUpgrades = 2, BrasUpgrades = 2, LongueVueOdds = 4, BrokenBreadOdds = 9;
+        /// La Carte au trésor : un événement sur Grid.K.TresorOdds (un seul trésor par étage). Au Trésor : chacun se soigne, améliore une carte, et la table ouvre un coffre à relique.
+        /// Réglage des robots : ils vont au Trésor quand la table est sous ce pourcentage de PV.
+        public static int BotsTresorHp = 75;
+        /// Pour la mesure : cartes au trésor trouvées, trésors pris, trésors gâtés par le possédé.
+        public int TreasureMaps, TreasuresTaken, TreasuresSpoiled;
+        public const int TresorHeal = 8, TresorUpgrades = 1;
+        /// Le Christ cosmique soigne chacun de ChristHeal PV (il ne soignait plus depuis la « vie rare » du 8 décembre ; Loïc l'a redemandé le 9 au soir).
+        public const int ChristHeal = 8;
 
         private static readonly string[] DirNames = { "nord", "est", "sud", "ouest" };
 
@@ -405,6 +415,10 @@ namespace Deck.Rules.Flow
                 case CaseKind.Event:
                     if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
                     { _gAbductDone = true; StartEvent(false, AbductionId); }
+                    // Les Backrooms : rares (une partie sur quatre), jamais au tout premier pas
+                    else if (Opt.Backrooms && !_gBackroomsDone && Grid.Steps >= 2 && Cat.Events.TryGetValue(BackroomsId, out VoteEvent br) && Run.CanOffer(br) && Run.BackroomsDue)
+                    { _gBackroomsDone = true; StartEvent(false, BackroomsId); }
+                    else if (Grid.Quest == null && Grid.K.TresorOdds > 0 && Rng.Next(Grid.K.TresorOdds) == 0 && TreasureMap()) { }
                     else if (Rng.Next(BrokenBreadOdds) == 0) BrokenBread();
                     else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue de cuivre, vissée au bord du nuage. On peut y regarder une fois : chercher la Porte, ou fouiller la malle à ses pieds.",
                         new[] { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : un paquet de cartes pour chacun" });
@@ -442,6 +456,7 @@ namespace Deck.Rules.Flow
                 case CaseKind.Piege:
                     {
                         Grid.SpringTrap();
+                        if (c == Grid.Quest) TreasuresSpoiled++;
                         for (int i = 0; i < N; i++) Hurt(i, Grid.K.TrapDamage);
                         Info("L'Autel du Prêtre", new[] { "Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède.", "Chacun perd " + Grid.K.TrapDamage + " PV. Melchisédech gagne " + Grid.K.BossHpPerTrap + " % de PV pour le combat final." }, "autel_pretre");
                         break;
@@ -449,7 +464,20 @@ namespace Deck.Rules.Flow
                 case CaseKind.Christ:
                     {
                         MapAnnounce a = Grid.AnnounceChrist();
-                        Info("Le Christ cosmique", new[] { "Il vous bénit de loin, très sûr de lui. Ça ne soigne rien.", "Il jure que la Porte est à " + Pas(a.Val) + " d'ici. Il a raison une fois sur deux." }, "christ_cosmique");
+                        // Retour de Loïc (9 décembre au soir, après la bêta) : « il n'a pas soigné les joueurs ». Il soigne de nouveau, une seule fois par partie (un seul Christ, au 2e étage).
+                        for (int i = 0; i < N; i++) HealSeat(i, ChristHeal);
+                        Info("Le Christ cosmique", new[] { "Il vous reçoit debout sur son lit en jouant de la flûte de Pan ; des petits singes dansent en rond à ses pieds. Il vous impose les mains, très sûr de lui : chacun regagne " + ChristHeal + " PV.", "Il jure que la Porte est à " + Pas(a.Val) + " d'ici. Il a raison une fois sur deux." }, "christ_cosmique");
+                        break;
+                    }
+                case CaseKind.Tresor:
+                    {
+                        TreasuresTaken++;
+                        for (int i = 0; i < N; i++) { HealSeat(i, TresorHeal); UpgradeSome(i, TresorUpgrades); }
+                        _events.Add(new FlowEvent { kind = "tresor", text = "Le Trésor est trouvé.", target = -1, key = "tresor_trouve" });
+                        Say("lieu", "Le Trésor. La croix disait vrai.", 0, -1, "tresor_trouve"); Narrate("tresor_trouve");
+                        Notice("Le Trésor", new[] { "La croix disait vrai : un coffre, sous le nuage.", "Chacun se soigne de " + TresorHeal + " PV et améliore une carte. La table ouvre le coffre : une relique." });
+                        _treasureChest = true;
+                        if (!StartTreasure()) GridResume();
                         break;
                     }
                 case CaseKind.Repousse:
@@ -822,7 +850,7 @@ namespace Deck.Rules.Flow
         public const int CoupBall = 3, BallSabotages = 2;
         private static readonly string[] SabTexts =
         {
-            "Un événement voisin devient un Autel du Prêtre : chacun y perd des PV et Melchisédech se renforce. La table voit toujours un événement.",
+            "Un événement voisin, ou le Trésor s'il est voisin, devient un Autel du Prêtre : chacun y perd des PV et Melchisédech se renforce. La table voit toujours l'ancienne case.",
             "Une case voisine devient un combat de mini-boss. La table voit toujours l'ancienne case.",
             "Si la table entre sur cette case voisine, la Porte saute au hasard ailleurs sur la carte.",
             "La prochaine fois qu'un autre que toi lit la boule de voyance, elle ment de 2 pas, sans qu'il le sache. Deux fois par partie."
@@ -869,6 +897,20 @@ namespace Deck.Rules.Flow
         {
             Say("menace", OmenText, 0, -1, "menace");
             Narrate("menace");
+        }
+
+        /// « La Carte au trésor » (demande de Loïc du 9 décembre au soir) : un parchemin marque une case lointaine, visible de toute la table.
+        /// Y aller coûte des pas (la Nuit approche), mais c'est l'un des rares endroits où l'on se soigne. Le possédé peut le Gâter quand la table est à côté.
+        private bool TreasureMap()
+        {
+            MapCase t = Grid.PlaceTresor();
+            if (t == null) return false;
+            TreasureMaps++;
+            int far = GrandMap.Dist(t, Grid.Pos);
+            Info("La Carte au trésor", new[] { "Un parchemin cloué au nuage, une croix à l'encre rouge. Elle est à " + Pas(far) + " d'ici, marquée sur la carte de tous.",
+                "Là-bas : chacun se soigne de " + TresorHeal + " PV, améliore une carte, et la table gagne une relique.",
+                "Rien n'oblige à y aller. Chaque pas rapproche la Nuit." }, "carte_tresor");
+            return true;
         }
 
         /// « Le Pain rompu » : très rare. Le possédé retrouve un sabotage déjà utilisé. Toute la table sait que c'est arrivé.
@@ -933,6 +975,7 @@ namespace Deck.Rules.Flow
             }
             // le vocal reste ouvert sur toute la carte : on se dispute en marchant
             if (GridPhase) v.voiceChat = true;
+            g.questX = m.Quest != null ? m.Quest.X : -1; g.questY = m.Quest != null ? m.Quest.Y : -1; g.questDone = m.Quest != null && m.Quest.Done;
             g.revealUsed = _gRevealUsed; g.revelation = _gRevealFight; g.revealer = _gRevealFight ? _gRevealer : -1;
         }
     }
@@ -1030,7 +1073,10 @@ namespace Deck.Rules.Flow
                 return g.dirs[rng.Next(g.dirs.Count)];
             }
             GridCaseV seenDoor = g.cases.FirstOrDefault(c => c.kind == (int)CaseKind.Porte && !c.done);
+            // le Trésor vaut le détour quand la table est entamée et que la Nuit laisse le temps d'y aller
+            bool hurt = v.seats.Average(s => s.hp * 100.0 / Math.Max(1, s.maxHp)) < ArcanaGame.BotsTresorHp;
             if (seenDoor != null) { tx = seenDoor.x; ty = seenDoor.y; }
+            else if (g.questX >= 0 && !g.questDone && hurt && g.steps + Dist(g.x, g.y, g.questX, g.questY) < g.night) { tx = g.questX; ty = g.questY; }
             else
             {
                 List<GridAnnounceV> live = g.announces.Where(a => !a.old).ToList();

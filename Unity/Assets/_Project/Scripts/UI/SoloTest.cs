@@ -41,6 +41,10 @@ namespace Deck.UI
         private int _errors, _shots;
         private bool _fezVote, _fezFlight, _fezWorn, _fezFinal;
         private readonly List<string> _trail = new List<string>();
+        // le guide de Salem (« -deck-guide ») : une capture par bulle, puis « COMPRIS » ; « NE PLUS M'AIDER » essayé une fois
+        private readonly HashSet<string> _guides = new HashSet<string>();
+        private string _guideSaved;
+        private bool _guideOffTried;
 
         public static bool GrandFromArgs() => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-solo-grand") >= 0;
 
@@ -76,6 +80,7 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(2f);
             Debug.Log("[SOLO] partie " + (_c.fullGame ? "complète" : "courte") + ", siège " + _c.Seat + " (" + GameLaunch.ClassId + ")");
             float t0 = Time.realtimeSinceStartup;
+            if (SalemGuide.Enabled) { _guideSaved = SalemGuide.DebugSaveState(); SalemGuide.Restart(); Debug.Log("[SOLO] guide de Salem : tout redire (le réglage du joueur sera rendu à la fin)"); }
             string last = "";
             int stuck = 0;
             var seen = new HashSet<string>();
@@ -195,6 +200,7 @@ namespace Deck.UI
 
                 if (v.hasFlow && v.flow != null && v.flow.fez == v.playerId && _fezSeen.Add(v.phase)) { Debug.Log("[SOLO] je porte le Fez (" + v.phase + ")"); yield return new WaitForSecondsRealtime(0.8f); _c.Ui.Combat?.DebugDismissNotice(); yield return Shot("solo_" + ClassFromArgs() + "_fez_" + v.phase.ToLowerInvariant() + ".png"); }
                 if (_c.Over) break;
+                if (_guideSaved != null) yield return GuideShots();
                 bool acted = _c.StepAll();
                 stuck = acted ? 0 : stuck + 1;
                 if (stuck > 300) { Debug.Log("[SOLO] BLOQUÉ : plus personne ne joue à l'écran " + key); break; }
@@ -204,6 +210,11 @@ namespace Deck.UI
             _c.Ui.Combat?.DebugSkipEndIntro();
             yield return new WaitForSecondsRealtime(0.8f);
             yield return Shot("solo_99_dernier_ecran.png");
+            if (_guideSaved != null)
+            {
+                Debug.Log("[SOLO] guide : " + _guides.Count + " bulles capturées : " + string.Join(", ", _guides));
+                SalemGuide.DebugRestoreState(_guideSaved);
+            }
             PlayerView end = _c.Authority.ViewFor(_c.Seat);
             Debug.Log("[SOLO] arrivé à la fin : " + _c.Over + (end.hasFlow && end.flow != null ? " — " + end.flow.over.title : "") + " ; erreurs : " + _errors +
                       " ; durée " + Mathf.RoundToInt(Time.realtimeSinceStartup - t0) + " s ; écrans : " + string.Join(" > ", _trail));
@@ -279,6 +290,44 @@ namespace Deck.UI
             yield return Shot("solo_" + ClassFromArgs() + "_mot_" + key + ".png");
             yield return new WaitForSecondsRealtime(0.45f);
             yield return Shot("solo_" + ClassFromArgs() + "_mot_" + key + "_b.png");
+        }
+
+        /// <summary>Le guide de Salem : la bulle de l'écran, capturée une fois, avec sa place ; puis « COMPRIS » pour laisser venir la suivante.</summary>
+        private IEnumerator GuideShots()
+        {
+            CombatScreen cs = _c.Ui.Combat;
+            for (int round = 0; round < 6 && cs != null && SalemGuide.Enabled; round++)
+            {
+                if (!cs.DebugGuidePending && cs.DebugGuideKey.Length == 0) yield break;
+                for (float w = 0f; cs.DebugGuideKey.Length == 0 && w < 1.5f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                string key = cs.DebugGuideKey;
+                if (key.Length == 0 || key.StartsWith("__")) yield break;
+                if (!_guides.Add(key)) { cs.DebugGuidePress(false); yield return new WaitForSecondsRealtime(0.6f); continue; }
+                yield return new WaitForSecondsRealtime(0.5f);
+                RectTransform b = cs.DebugGuideBubble;
+                if (b != null) Debug.Log("[SOLO] bulle de Salem « " + key + " » : x " + Mathf.RoundToInt(b.anchoredPosition.x) + " à " + Mathf.RoundToInt(b.anchoredPosition.x + b.sizeDelta.x)
+                                        + ", y " + Mathf.RoundToInt(-b.anchoredPosition.y) + " à " + Mathf.RoundToInt(-b.anchoredPosition.y + b.sizeDelta.y) + " (écran " + _c.Authority.ViewFor(_c.Seat).phase + ")");
+                yield return Shot("guide_" + key + ".png");
+                if (!_guideOffTried && key == "combat_fin")
+                {
+                    // « NE PLUS M'AIDER » : la bulle part tout de suite, Salem dit au revoir, puis plus rien ; on le rallume ensuite pour la suite des captures
+                    _guideOffTried = true;
+                    bool pressed = cs.DebugGuidePress(true);
+                    yield return null;
+                    Debug.Log("[SOLO] guide : NE PLUS M'AIDER " + (pressed ? "cliqué" : "INTROUVABLE") + " ; réglage " + (SalemGuide.Wanted ? "OUI (ÉCHEC)" : "NON") + " ; à l'écran : « " + cs.DebugGuideKey + " »");
+                    yield return new WaitForSecondsRealtime(0.3f);
+                    yield return Shot("guide_ne_plus_m_aider.png");
+                    yield return new WaitForSecondsRealtime(5.5f);
+                    Debug.Log("[SOLO] guide : 5,5 s après NON, à l'écran : « " + cs.DebugGuideKey + " » (attendu : rien)");
+                    SalemGuide.Wanted = true;
+                    yield break;
+                }
+                cs.DebugGuidePress(false);
+                yield return new WaitForSecondsRealtime(0.7f);
+                // le hall de l'hôtel : on passe au comptoir pour la bulle du bazar, puis on revient au hall
+                if (key == "hotel") { cs.DebugHotel(1); yield return new WaitForSecondsRealtime(1.2f); }
+                if (key == "bazar") { cs.DebugHotel(0); yield return new WaitForSecondsRealtime(0.6f); }
+            }
         }
 
         private IEnumerator BadgeShot(string what)
