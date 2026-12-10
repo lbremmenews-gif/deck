@@ -72,7 +72,7 @@ namespace Deck.UI
                 b.fontStyle = FontStyles.Italic;
                 b.textWrappingMode = TextWrappingModes.Normal;
                 b.enableAutoSizing = true; b.fontSizeMin = 14; b.fontSizeMax = 24;
-                PlaceTL(b.rectTransform, 524, 162, 872, 100);
+                PlaceTL(b.rectTransform, 524, 162, 872, 86); // jusqu'à y 248 : l'avis du Conseil finit à y 252, ses étapes s'écrivent dessous
             }
             if (!string.IsNullOrEmpty(corner))
             {

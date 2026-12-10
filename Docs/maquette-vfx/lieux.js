@@ -528,7 +528,7 @@
     // le feutre : un grain très léger
     c.globalAlpha = 0.05; for (let i = 0; i < 2600; i++) { const x = r() * 1920, y = 60 + r() * 1020; c.fillStyle = INK; c.fillRect(x, y, 2 + r() * 5, 1.4); }
     c.globalAlpha = 1; const g = c.createLinearGradient(0, 60, 0, 150); g.addColorStop(0, 'rgba(29,26,35,0.20)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, 60, 1920, 90); c.restore();
-    sheet(c, 2203, 510, 80, 1410, 264, { jit: 5 }); pin(c, 2204, 532, 100); pin(c, 2205, 1388, 100);
+    sheet(c, 2203, 510, 80, 1410, 252, { jit: 5 }); // les étapes du Conseil s'écrivent dessous, de y 267 à 296 pin(c, 2204, 532, 100); pin(c, 2205, 1388, 100);
     // posés sur le tapis, sous « Conseil n° » : l'ombre de la cloche (la cloche est une pièce à part), le bougeoir (la flamme aussi)
     const bx = CONSEIL.bell[0], by = CONSEIL.bell[1];
     c.save(); c.globalAlpha = 0.28; K.blob(c, r, bx + 39, by + 98, 36, 7, INK, 0); c.restore();
