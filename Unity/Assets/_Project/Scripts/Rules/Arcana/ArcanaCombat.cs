@@ -182,7 +182,14 @@ namespace Deck.Rules.Arcana
                 h.FirstCardDone = false; h.DejaVuHit = false; h.ExhaustedThisTurn = false; h.AttackedThisTurn = false;
                 h.CardsPlayed = 0; h.AttacksPlayed = 0; h.Swallowed = 0; h.AveuUsed.Clear(); h.EchoNext = 0; h.CreatedThisTurn = 0; h.FormSwitched = false;
                 h.Followed.Clear(); h.Avenged.Clear();
-                foreach (CardInst c in h.Hand) c.Kept++;
+                int fast = h.Power(PassiveKind.KeptFast);
+                foreach (CardInst c in h.Hand) c.Kept += 1 + (c.Retains ? fast : 0);
+                int keptEnergy = h.Power(PassiveKind.KeptEnergy);
+                if (keptEnergy > 0 && h.Hand.Count(c => c.Retains) >= 2)
+                {
+                    h.Energy += keptEnergy;
+                    Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: keptEnergy, vfx: "energie", text: h.Name + " gagne " + keptEnergy + " énergie (Chandelier : 2 cartes Veille gardées).");
+                }
                 _turnDraw = true;
                 DrawCards(h, Math.Max(0, B.HandSize + h.DrawNext));
                 _turnDraw = false;
@@ -199,7 +206,7 @@ namespace Deck.Rules.Arcana
                 int tf = h.Power(PassiveKind.TurnForge);
                 if (tf > 0) DoForge(h, tf);
                 h.DrawNext = 0;
-                int bab = h.Power(PassiveKind.TurnBabiole);
+                int bab = h.Power(PassiveKind.TurnBabiole) + (Round == 1 ? h.Power(PassiveKind.FightBabiole) : 0);
                 if (bab > 0) AddCard(h, "babiole", bab, h.Hand);
                 int burn = h.Power(PassiveKind.TurnBurnAll);
                 if (burn > 0) foreach (FoeUnit f in AliveFoes.ToList()) AddMark(h, f, Suit.Baton, burn);
@@ -303,11 +310,18 @@ namespace Deck.Rules.Arcana
         /// Dégâts d'un coup de cet ennemi, Force et faiblesse comprises.
         public int HitValue(FoeUnit f, int amount) => FoeHit(f, amount);
 
+        /// Pour les mesures du simulateur (Sim « diagnostic ») : appelé quand un héros finit son tour, sa main encore en main. Le jeu ne s'en sert pas.
+        public static Action<ArcanaCombat, HeroUnit> TurnEndedHook;
+        /// Pour les mesures du simulateur : une carte jouée (et ce qu'elle a coûté), des cartes piochées pendant le tour d'un héros.
+        public static Action<ArcanaCombat, HeroUnit, CardInst, int> PlayedHook;
+        public static Action<ArcanaCombat, HeroUnit, int> DrawnHook;
+
         public bool EndTurn(int heroId)
         {
             HeroUnit h = Hero(heroId);
             if (Over || Announcing || h == null || !h.Alive || h.Ended) return false;
             h.Ended = true;
+            TurnEndedHook?.Invoke(this, h);
             Emit(AEvent.TurnEnded, actor: h.Id, text: h.Name + " termine son tour.");
             // Un héros enfermé n'a rien à faire : quand tous les autres ont fini, son tour finit avec le leur.
             if (Heroes.All(x => x.Ended || !x.Alive || x.Jailed > 0))
@@ -348,6 +362,7 @@ namespace Deck.Rules.Arcana
                 }
                 if (h.Alive && h.Candles.Count > 0)
                     CandlesAct(h, h.Has(PassiveKind.CandleOnKept) && h.Hand.Count(c => c.Def.Kind != CardKind.Malediction) >= 2 ? 2 : 1);
+                if (h.Alive && !Over) KeptEndTurn(h);
                 if (!Over && h.Alive && h.Familiar != null) FamiliarBite(h, null, h.Has(PassiveKind.FamiliarTwice) ? 2 : 1);
                 if (Over) return;
             }
@@ -402,9 +417,7 @@ namespace Deck.Rules.Arcana
         {
             if (c.Def.CostX) return h.Energy;
             if (c.Free || c.FreeTurn || (c.Def.Id == "epee" && h.Has(PassiveKind.SwordFree))) return 0;
-            int cost = c.Def.Cost;
-            if (c.Up && c.Def.UpCost) cost--;
-            if (c.Mention != null && (c.Mention.Kind == MentionKind.Vive || c.Mention.Kind == MentionKind.Brouillonne)) cost--;
+            int cost = Reduced(c);
             switch (c.Def.CostRule)
             {
                 case CostRule.PerAllyAttacker: cost -= Heroes.Count(x => x != h && x.AttackedThisTurn); break;
@@ -415,12 +428,18 @@ namespace Deck.Rules.Arcana
         }
 
         /// Le coût écrit sur la carte, hors combat : la carte améliorée ou « Vive » coûte déjà 1 de moins. Le coût en main peut s'en écarter (voir CostNote).
-        public static int PrintedCost(CardInst c)
+        public static int PrintedCost(CardInst c) => Math.Max(0, Reduced(c));
+
+        /// Le coût après l'amélioration et la mention « Vive » (ou « Brouillonne »). Refonte du 10 décembre : ces deux remises ne font jamais
+        /// tomber sous 1 une carte qui coûte 1 ou plus (sauf un Pouvoir, joué une fois par combat) : les cartes à 0 restent rares, sinon on
+        /// jouait toute sa main à chaque tour sans rien choisir.
+        public static int Reduced(CardInst c)
         {
             int cost = c.Def.Cost;
             if (c.Up && c.Def.UpCost) cost--;
             if (c.Mention != null && (c.Mention.Kind == MentionKind.Vive || c.Mention.Kind == MentionKind.Brouillonne)) cost--;
-            return Math.Max(0, cost);
+            if (c.Def.Cost >= 1 && c.Def.Kind != CardKind.Pouvoir) cost = Math.Max(1, cost);
+            return cost;
         }
 
         /// Pourquoi la carte en main ne coûte pas ce qui est écrit dessus, en clair (vide si rien ne change).
@@ -465,8 +484,8 @@ namespace Deck.Rules.Arcana
             switch (c.Def.Aim)
             {
                 case Aim.Enemy: return IsBrouillon(c) ? AliveFoes.Any() : (Foe(targetId)?.Alive ?? false);
-                case Aim.Ally: { HeroUnit t = Hero(targetId); return t != null && (t.Alive || Revives(c)) && !(t.Sealed && t != h); }
-                case Aim.Other: { HeroUnit t = Hero(targetId); return t != null && t != h && (t.Alive || Revives(c)) && !t.Sealed; }
+                case Aim.Ally: { HeroUnit t = Hero(targetId); return t != null && (Revives(c) ? !t.Alive : t.Alive) && !(t.Sealed && t != h); }
+                case Aim.Other: { HeroUnit t = Hero(targetId); return t != null && t != h && (Revives(c) ? !t.Alive : t.Alive) && !t.Sealed; }
                 default: return true;
             }
         }
@@ -489,6 +508,7 @@ namespace Deck.Rules.Arcana
             CardInst c = h.Hand[handIndex];
             CardInst picked = pick >= 0 && pick < h.Hand.Count && pick != handIndex ? h.Hand[pick] : null;
             int cost = CostOf(h, c);
+            PlayedHook?.Invoke(this, h, c, cost);
             if (MasteryApplies(h, c)) h.MasteryUsed = true;
             int x = c.Def.CostX ? h.Energy + (c.Up ? 1 : 0) : 0;
             h.Energy -= cost;
@@ -595,7 +615,7 @@ namespace Deck.Rules.Arcana
 
             if (d.Kind == CardKind.Pouvoir) { }
             else if (c.Ephemeral) Emit(AEvent.Exhausted, actor: h.Id, card: d.Id, vfx: "copie_fin", text: null);
-            else if (d.Exhaust) ExhaustCard(h, c);
+            else if (d.Exhaust && !(c.Up && d.UpKeep)) ExhaustCard(h, c);
             else if (pass || passTo != null)
             {
                 List<HeroUnit> others = AliveHeroes.Where(o => o != h).ToList();
@@ -623,10 +643,12 @@ namespace Deck.Rules.Arcana
             return a;
         }
 
-        private static bool Upgradable(Op op) =>
+        public static bool Upgradable(Op op) =>
             op == Op.Damage || op == Op.Armor || op == Op.Mark || op == Op.Heal || op == Op.TempForce || op == Op.Sap || op == Op.Force || op == Op.Thorns
             || op == Op.Drain || op == Op.Forge || op == Op.Flame || op == Op.Feed || op == Op.Pierce
-            || op == Op.Bubble || op == Op.Fang || op == Op.DogBite;
+            || op == Op.Bubble || op == Op.Fang || op == Op.DogBite
+            || op == Op.Draw || op == Op.AddCard || op == Op.Energy || op == Op.Decoction || op == Op.Bite || op == Op.AgeKept || op == Op.DrawNext || op == Op.Knife
+            || op == Op.Slip || op == Op.Fish;
 
         private int ScaleOf(HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int counted)
         {
@@ -657,6 +679,7 @@ namespace Deck.Rules.Arcana
                 case Scale.DiscardPile: return h.Discard.Count * fx.Per;
                 case Scale.Fang: return FangOf(h) * Math.Max(1, fx.Per);
                 case Scale.Slip: return h.Slip * fx.Per;
+                case Scale.CardsPlayed: return Math.Max(0, h.CardsPlayed - 1) * fx.Per;
                 default: return 0;
             }
         }
@@ -803,8 +826,8 @@ namespace Deck.Rules.Arcana
                 case Op.Decoction:
                     if (th != null)
                     {
-                        th.BurnOnHit += fx.Amount;
-                        Emit(AEvent.Buffed, actor: h.Id, target: th.Id, amount: fx.Amount, vfx: "decoction", text: "Les Attaques de " + th.Name + " posent " + fx.Amount + " Brûlures ce tour.");
+                        th.BurnOnHit += n;
+                        Emit(AEvent.Buffed, actor: h.Id, target: th.Id, amount: n, vfx: "decoction", text: "Les Attaques de " + th.Name + " posent " + n + " Brûlures ce tour.");
                     }
                     break;
                 case Op.DoubleMark:
@@ -840,8 +863,8 @@ namespace Deck.Rules.Arcana
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.RetainAll = true;
                     break;
                 case Op.DrawNext:
-                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.DrawNext += fx.Amount;
-                    Emit(AEvent.Buffed, actor: h.Id, amount: fx.Amount, vfx: "veillee", text: "Au prochain tour : " + fx.Amount + " carte(s) de plus.");
+                    foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.DrawNext += n;
+                    Emit(AEvent.Buffed, actor: h.Id, amount: n, vfx: "veillee", text: "Au prochain tour : " + n + " carte(s) de plus.");
                     break;
                 case Op.DrawLessNext:
                     foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) t.DrawNext -= fx.Amount;
@@ -947,7 +970,7 @@ namespace Deck.Rules.Arcana
                         th.Ended = true;
                         Emit(AEvent.Revived, actor: h.Id, target: th.Id, amount: th.Hp, vfx: "resurrection", text: th.Name + " se relève.");
                     }
-                    else if (th != null) Heal(th, Math.Max(1, th.MaxHp * fx.Amount / 200));
+                    else if (th != null && _fiole) Heal(th, Math.Max(1, th.MaxHp * fx.Amount / 200));
                     break;
             }
         }
@@ -1051,10 +1074,13 @@ namespace Deck.Rules.Arcana
                 }
                 CardInst c = h.Draw[h.Draw.Count - 1];
                 h.Draw.RemoveAt(h.Draw.Count - 1);
+                // Une carte Veille compte ses tours en main depuis qu'elle y arrive, pas depuis le début du combat.
+                c.Kept = 0;
                 h.Hand.Add(c);
                 drawn++;
             }
             if (drawn > 0) Emit(AEvent.Drawn, actor: h.Id, amount: drawn, text: null);
+            if (drawn > 0 && !_turnDraw) DrawnHook?.Invoke(this, h, drawn);
             int dd = _turnDraw ? 0 : h.Power(PassiveKind.DrawDamage);
             for (int i = 0; i < drawn && dd > 0 && !Over; i++) { FoeUnit r = RandomFoe(); if (r != null) HitFoe(h, r, dd, false, "doigts"); }
         }
@@ -1185,9 +1211,14 @@ namespace Deck.Rules.Arcana
             return card != null ? card.Name : h.Class.InnateName;
         }
 
+        public const int ArmorCap = 999;
+
         public void GainArmor(HeroUnit h, int n, bool fromOwnCard, string vfx = "armure")
         {
             if (h == null || !h.Alive || n <= 0) return;
+            // Plafond (Double Peau sous Carapace Éternelle doublait sans fin) : 999 Armure au plus.
+            n = Math.Min(n, Math.Max(0, ArmorCap - h.Armor));
+            if (n <= 0) return;
             h.Armor += n;
             Emit(AEvent.ArmorGained, target: h.Id, amount: n, vfx: vfx, text: h.Name + " gagne " + n + " Armure.");
             if (!fromOwnCard) return;

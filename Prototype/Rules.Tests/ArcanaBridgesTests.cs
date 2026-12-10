@@ -47,9 +47,10 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Les_cartes_pont_neuves_ont_deux_styles_une_scene_et_une_ligne_va_avec()
         {
+            // Refonte du 10 décembre : Mèche Noire, Pénitence Partagée et Mue Sanglante n'ont plus qu'un style (leurs deux anciens styles ont fusionné).
             string[] ids = { "carapace_tranchante", "verrues_tranchantes", "rancune_forgee", "menue_monnaie", "ardoise", "tour_de_main",
-                "nuit_gardee", "ombre_de_l_aveu", "meche_noire", "cire_de_confession", "penitence_partagee", "cierge_offert",
-                "sang_brulant", "venin_de_nichee", "mue_sanglante", "sang_pour_feu", "gaver" };
+                "nuit_gardee", "ombre_de_l_aveu", "cire_de_confession", "cierge_offert",
+                "sang_brulant", "venin_de_nichee", "sang_pour_feu", "gaver" };
             foreach (string id in ids)
             {
                 ArcanaCard d = Cat.Cards[id];
@@ -142,16 +143,16 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Mèche_Noire_allume_deux_cierges_en_Ombre_seulement()
+        public void Mèche_Noire_passe_en_Ombre_puis_son_Armure_frappe()
         {
             ArcanaCombat k = Fight(ArcanaContent.Hibou);
             HeroUnit h = k.Hero(0); h.Energy = 5;
-            int n = h.Candles.Count;
+            int total = k.AliveFoes.Sum(x => x.Hp), armor = h.Armor;
             k.Play(0, Give(k, 0, "meche_noire"));
-            Assert.Equal(n + 1, h.Candles.Count);
-            h.Shadow = true;
-            k.Play(0, Give(k, 0, "meche_noire"));
-            Assert.True(h.Candles.Count >= n + 2);
+            Assert.True(h.Shadow);
+            // L'Armure arrive après le passage en Ombre : elle devient des dégâts (8 à +50 %).
+            Assert.Equal(armor, h.Armor);
+            Assert.Equal(total - 8 * Cat.Balance.ShadowPercent / 100, k.AliveFoes.Sum(x => x.Hp));
         }
 
         [Fact]
@@ -169,13 +170,14 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Cierge_Offert_donne_une_energie_a_un_allie()
+        public void Cierge_Offert_donne_de_la_Force_qui_grandit_en_main()
         {
             ArcanaCombat k = Fight(ArcanaContent.Hibou, ArcanaContent.Crapaud);
             HeroUnit owl = k.Hero(0), toad = k.Hero(1); owl.Energy = 5;
-            int e = toad.Energy;
-            k.Play(0, Give(k, 0, "cierge_offert"), toad.Id);
-            Assert.Equal(e + 1, toad.Energy);
+            int i = Give(k, 0, "cierge_offert");
+            owl.Hand[i].Kept = 2;
+            k.Play(0, i, toad.Id);
+            Assert.Equal(3 + 2 * 2, toad.TempForce);
         }
 
         [Fact]

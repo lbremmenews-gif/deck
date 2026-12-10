@@ -88,15 +88,15 @@ namespace Deck.Rules.Tests
             FoeUnit f = First(k);
             k.Play(0, Give(k, 0, "coup_d_enclume"), f.Id);
             k.Play(0, Give(k, 0, "fourneau"));
-            Assert.Equal(11, h.Forge);
+            Assert.Equal(4 + 4, h.Forge);
             Assert.Equal(1, h.Hand.Count(c => c.Def.Id == "epee"));
             int hp = f.Hp;
             k.Play(0, Find(k, 0, "epee"), f.Id);
-            Assert.Equal(hp - (8 + 11), f.Hp);
+            Assert.Equal(hp - (8 + 8), f.Hp);
             Assert.Contains(h.Discard, c => c.Def.Id == "epee");
             k.Play(0, Give(k, 0, "main_sur_la_garde"));
             Assert.Equal(1, h.Hand.Count(c => c.Def.Id == "epee"));
-            Assert.Equal(15, h.Forge);
+            Assert.Equal(8 + 5, h.Forge);
         }
 
         [Fact]
@@ -134,7 +134,7 @@ namespace Deck.Rules.Tests
             ArcanaCombat k = Fight(ArcanaContent.Crapaud, ArcanaContent.Rat);
             FoeUnit f = First(k);
             k.Play(0, Give(k, 0, "premier_sang"), f.Id);
-            Assert.Equal(2, f.Marks[(int)Suit.Epee]);
+            Assert.Equal(3, f.Marks[(int)Suit.Epee]);
             f.Marks[(int)Suit.Epee] = 0;
             k.Play(1, Give(k, 1, "esquive"));
             k.Play(0, Give(k, 0, "premier_sang"), f.Id);
@@ -151,7 +151,7 @@ namespace Deck.Rules.Tests
             k.Play(0, Give(k, 0, "bis"));
             int hp = f.Hp;
             k.Play(0, Give(k, 0, "coup_fourre"), f.Id);
-            Assert.Equal(hp - 16, f.Hp);
+            Assert.Equal(hp - 2 * 7, f.Hp);
             hp = f.Hp;
             k.Play(0, Give(k, 0, "croche_patte"), f.Id);
             Assert.Equal(hp - 3, f.Hp);
@@ -265,12 +265,12 @@ namespace Deck.Rules.Tests
             h.Energy = 9;
             int hp = f.Hp;
             k.Play(0, Give(k, 0, "ombre_portee"), f.Id);
-            Assert.Equal(hp - 8, f.Hp);
-            k.Play(0, Give(k, 0, "clair_obscur"));
+            Assert.Equal(hp - 7, f.Hp);
+            k.Play(0, Give(k, 0, "eclipse"), f.Id);
             Assert.True(h.Shadow);
             hp = f.Hp;
             k.Play(0, Give(k, 0, "ombre_portee"), f.Id);
-            Assert.Equal(hp - 16, f.Hp);
+            Assert.Equal(hp - 14, f.Hp);
             int[] hps = k.AliveFoes.Select(x => x.Hp).ToArray();
             k.Play(0, Give(k, 0, "office_des_tenebres"));
             Assert.All(k.Foes.Where(x => x.Alive).Zip(hps, (x, old) => old - x.Hp), d => Assert.Equal(13, d));
@@ -332,8 +332,9 @@ namespace Deck.Rules.Tests
             k.Play(0, Give(k, 0, "roi_des_rats"));
             FoeUnit f = First(k);
             int hp = f.Hp;
+            // Mains Lestes : le Rat commence chaque combat avec 2 Babioles (4 dégâts), ici jouée deux fois.
             k.Play(0, Find(k, 0, "babiole"), f.Id);
-            Assert.Equal(hp - 10, f.Hp);
+            Assert.Equal(hp - 2 * 4, f.Hp);
         }
 
         [Fact]
@@ -345,48 +346,91 @@ namespace Deck.Rules.Tests
             Assert.Equal(3 + 2, k.Hero(0).Energy);
         }
 
-        // ---------- Hibou : les Cierges ----------
+        // ---------- Hibou : La Longue Nuit (refonte du 10 décembre : les cartes Veille gardées en main remplacent les cierges) ----------
 
         [Fact]
-        public void Les_cierges_agissent_seuls_a_la_fin_du_tour()
+        public void Une_carte_Veille_grandit_a_chaque_tour_passe_en_main_et_repart_de_zero_quand_on_la_repioche()
         {
             ArcanaCombat k = Fight(ArcanaContent.Hibou);
             HeroUnit h = k.Hero(0);
             FoeUnit f = First(k);
-            k.Play(0, Give(k, 0, "cierge_rouge"));
-            k.Play(0, Give(k, 0, "cierge_noir"));
-            int hp = f.Hp;
-            // Le Choriste soignerait l'ange blessé s'il n'avait pas été frappé du tour : on lui coupe le souffle.
             foreach (FoeUnit o in k.AliveFoes.Where(x => x.Def.Trait == Trait.NoteTenue)) o.HitThisRound = true;
+            int i = Give(k, 0, "cierge_rouge");
+            CardInst red = h.Hand[i];
             EndAll(k);
-            Assert.Equal(hp - 4, f.Hp);
-            Assert.Equal(6 + 4, h.Candles[1].Charge);
+            Assert.Contains(red, h.Hand);
+            Assert.Equal(1, red.Kept);
+            int[] hps = k.AliveFoes.Select(x => x.Hp).ToArray();
             h.Energy = 5;
-            hp = f.Hp;
-            k.Play(0, Give(k, 0, "souffle"), f.Id);
-            Assert.Equal(hp - 3 - 8, f.Hp);
-            Assert.Single(h.Candles);
-            hp = f.Hp;
-            k.Play(0, Give(k, 0, "souffle"), f.Id);
-            Assert.Equal(hp - 3 - 10, f.Hp);
-            Assert.Empty(h.Candles);
+            k.Play(0, h.Hand.IndexOf(red));
+            Assert.All(k.AliveFoes.Zip(hps, (x, old) => old - x.Hp), d => Assert.Equal(3 + 2, d));
+            // Repiochée, elle recompte depuis zéro.
+            red.Kept = 4;
+            h.Hand.Remove(red); h.Discard.Remove(red); h.Draw.Add(red);
+            k.DrawCards(h, 1);
+            Assert.Contains(red, h.Hand);
+            Assert.Equal(0, red.Kept);
         }
 
         [Fact]
-        public void Un_quatrieme_cierge_souffle_le_plus_ancien_et_la_Flamme_les_renforce()
+        public void Souffle_vieillit_les_cartes_Veille_et_le_Grand_Soir_les_rend_gratuites()
         {
             ArcanaCombat k = Fight(ArcanaContent.Hibou);
             HeroUnit h = k.Hero(0);
-            h.Energy = 20;
+            h.Energy = 9;
             FoeUnit f = First(k);
-            k.Play(0, Give(k, 0, "meche_longue"));
-            Assert.Equal(2, h.Flame);
-            k.Play(0, Give(k, 0, "procession"));
+            int bec = Give(k, 0, "coup_de_bec");
+            CardInst card = h.Hand[bec];
+            k.Play(0, Give(k, 0, "souffle"));
+            Assert.Equal(2, card.Kept);
             int hp = f.Hp;
-            k.Play(0, Give(k, 0, "cierge_blanc"));
-            Assert.Equal(3, h.Candles.Count);
-            Assert.Equal(hp - (4 + 2) * 2, f.Hp);
-            Assert.Equal(1, h.Candles[0].Kind);
+            k.Play(0, h.Hand.IndexOf(card), f.Id);
+            Assert.Equal(hp - (5 + 3 * 2), f.Hp);
+            int serres = Give(k, 0, "serres");
+            CardInst big = h.Hand[serres];
+            Assert.Equal(2, k.CostOf(h, big));
+            k.Play(0, Give(k, 0, "grand_soir"));
+            Assert.Equal(0, k.CostOf(h, big));
+        }
+
+        [Fact]
+        public void Le_Buisson_Ardent_fait_agir_les_cartes_Veille_et_la_Veillee_aux_Chandelles_frappe_par_carte_gardee()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Hibou);
+            HeroUnit h = k.Hero(0);
+            h.Energy = 9;
+            foreach (FoeUnit o in k.AliveFoes) { o.Intent = new Move { Op = MoveOp.Wait }; o.IntentTarget = -1; }
+            foreach (FoeUnit o in k.AliveFoes.Where(x => x.Def.Trait == Trait.NoteTenue)) o.HitThisRound = true;
+            k.Play(0, Give(k, 0, "buisson_ardent"));
+            k.Play(0, Give(k, 0, "veillee_aux_chandelles"));
+            h.Hand.RemoveAll(c => c.Retains);
+            Give(k, 0, "patience");
+            Give(k, 0, "cierge_rouge");
+            int[] hps = k.AliveFoes.Select(x => x.Hp).ToArray();
+            int log = k.Log.Count;
+            k.EndTurn(0);
+            // Veillée aux Chandelles : 2 dégâts par carte Veille gardée (2 cartes) ; Cierge Rouge agit : 3 à tous ; Patience agit : 6 Armure
+            // (avant les coups des anges ; elle retombe ensuite au début du tour suivant, comme toute Armure).
+            Assert.All(k.AliveFoes.Zip(hps, (x, old) => old - x.Hp), d => Assert.Equal(2 * 2 + 3, d));
+            Assert.Contains(k.Log.Skip(log), e => e.Kind == AEvent.ArmorGained && e.Target == h.Id && e.Amount == 6);
+            Assert.Equal(2, h.Hand.Count(c => c.Def.Id == "patience" || c.Def.Id == "cierge_rouge"));
+        }
+
+        [Fact]
+        public void Extreme_Onction_ne_se_joue_que_sur_un_heros_tombe()
+        {
+            ArcanaCombat k = Fight(ArcanaContent.Hibou, ArcanaContent.Rat);
+            HeroUnit owl = k.Hero(0), rat = k.Hero(1);
+            owl.Energy = 5;
+            int i = Give(k, 0, "extreme_onction");
+            Assert.False(k.CanPlay(0, i, rat.Id));
+            Assert.False(k.CanPlay(0, i, owl.Id));
+            rat.Hp = 0;
+            Assert.True(k.CanPlay(0, i, rat.Id));
+            Assert.True(k.Play(0, i, rat.Id));
+            Assert.True(rat.Alive);
+            Assert.Equal(rat.MaxHp * 30 / 100, rat.Hp);
+            Assert.Contains(owl.Exhausted, c => c.Def.Id == "extreme_onction");
         }
 
         [Fact]
@@ -424,12 +468,12 @@ namespace Deck.Rules.Tests
             k.Play(0, Give(k, 0, "sang_chaud"));
             int hp = h.Hp;
             k.Play(0, Give(k, 0, "saignee"));
-            Assert.Equal(hp - 2, h.Hp);
+            Assert.Equal(hp - 3, h.Hp);
             Assert.Equal(1, h.Force);
             FoeUnit f = First(k);
             int fhp = f.Hp;
             k.Play(0, Give(k, 0, "ventouse"), f.Id);
-            Assert.Equal(fhp - 9, f.Hp);
+            Assert.Equal(fhp - (7 + 1), f.Hp);
             Assert.Equal(hp, h.Hp);
             h.Hp = h.MaxHp - 20;
             fhp = f.Hp;
@@ -468,7 +512,7 @@ namespace Deck.Rules.Tests
             k.Play(0, Give(k, 0, "pierre_philosophale"));
             k.Play(0, Give(k, 0, "venin"), f.Id);
             EndAll(k);
-            Assert.Equal(6, f.Marks[(int)Suit.Baton]);
+            Assert.Equal(Cat.Cards["venin"].Effects[0].Amount, f.Marks[(int)Suit.Baton]);
         }
 
         [Fact]

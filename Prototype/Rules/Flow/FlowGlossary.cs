@@ -43,11 +43,11 @@ namespace Deck.Rules.Flow
             int shadow = b.ShadowPercent - 100;
             // ----- Les mots écrits sur les cartes -----
             Add(l, "mue", "Mue", "Une fois jouée, la carte quitte le combat. Elle revient au combat suivant.", "Mue|Mues|Muée|Muées|Mué|Mués|Muer");
-            Add(l, "veille", "Veille", "La carte reste dans ta main à la fin du tour, au lieu de partir à la défausse.", "Veille");
+            Add(l, "veille", "Veille", "La carte reste dans ta main à la fin du tour, au lieu de partir à la défausse. « Par tour passé dans ta main » : elle compte les tours depuis qu'elle est arrivée dans ta main.", "Veille");
             Add(l, "ruse", "Ruse", "Si un effet défausse cette carte, elle se joue toute seule, sans rien coûter.", "Ruse");
             Add(l, "ephemere", "Éphémère", "Si tu ne joues pas cette carte ce tour, elle quitte le combat à la fin du tour.", "Éphémère|Éphémères");
             Add(l, "injouable", "Injouable", "Cette carte ne peut pas être jouée. Elle prend une place dans ta main.", "Injouable");
-            Add(l, "copie", "Copie", "Une copie coûte 0. Elle disparaît une fois jouée, ou à la fin du tour.", "Copie|copie|copies");
+            Add(l, "copie", "Copie", "Une Copie coûte 0. Elle disparaît une fois jouée, ou à la fin du tour. On ne copie ni une Copie, ni une carte qui copie.", "Copie|Copies|copie|copies");
             Add(l, "defausse", "Défausser", "La carte part à la défausse sans être jouée. Une carte Ruse défaussée se joue toute seule.", "Défausse|défausse|défaussée|défaussées");
             Add(l, "malediction", "Malédiction", "Une mauvaise carte glissée dans ton deck. Elle encombre ta main et te coûte quelque chose.", "Malédiction|Malédictions");
             // ----- Les états -----
@@ -67,21 +67,26 @@ namespace Deck.Rules.Flow
             Add(l, "morsure_familier", "Morsure", "Les dégâts que fait le familier quand il mord. « +2 Morsure » : il mord 2 plus fort jusqu'à la fin du combat.", "Morsure", -1, "serpent");
             // La Gueule du Serpent et le Rodage (cartes du 9 décembre)
             Add(l, "gober", "Gober", "S'il reste à l'ange un tiers de sa vie ou moins, le Serpent l'avale tout rond : l'ange tombe, Armure comprise, et le Serpent reçoit une Bouchée. Un gardien ou Melchisédech est trop gros : le Serpent lui arrache une Bouchée, une seule par tour.", "Gobe|Gober|Gobé|gobe|gober", -1, "serpent");
-            Add(l, "bouchee", "Bouchée", "Un jeton du Serpent, qui coûte 0. Avale-la : 1 énergie, ton Ventre grossit de 1 et ton familier gagne 2 Morsure. Elle ne soigne pas.", "Bouchée|Bouchées", -1, "serpent");
+            Add(l, "bouchee", "Bouchée", "Un jeton du Serpent, à 0 énergie. Avale-la : +1 énergie, ton Ventre grossit de 1 et ton familier gagne 2 Morsure. Elle ne soigne pas.", "Bouchée|Bouchées", -1, "serpent");
             Add(l, "ventre", "Ventre", "1 point par Bouchée avalée, gardé toute la partie (" + b.BellyMax + " au plus). Crochet et Le Boa frappent plus fort avec lui.", "Ventre", -1, "serpent");
-            Add(l, "rodage", "Rodage", "La carte compte chaque fois que tu la joues, d'un combat à l'autre. Au bout du compte, elle s'améliore toute seule pour le reste de la partie. Le compteur est écrit dans le coin de son image.", "Rodage");
+            Add(l, "rodage", "Rodage", "La carte compte chaque fois que tu la joues, d'un combat à l'autre. Après " + ArcanaContent.BreakInUses + " utilisations, elle s'améliore toute seule pour le reste de la partie. Le compteur est écrit dans le coin de son image.", "Rodage");
             // ----- Le Rat -----
             Add(l, "babiole", "Babiole", "Une petite carte à 0 énergie : 4 dégâts, puis elle quitte le combat.", "Babiole|Babioles", -1, "rat");
             // ----- Le Crapaud -----
             Add(l, "forge", "Forge", "« Forge 3 » : L'Épée gagne 3 dégâts pour tout le combat. Si tu n'as pas encore L'Épée, elle arrive dans ta main. Le total forgé s'écrit sous le Crapaud (« FORGE 12 »), et son épée grossit sur sa carte. À Forge 20, il met sa cuirasse.", "Forge|forgé", -1, "crapaud");
             Add(l, "epee", "L'Épée", "L'unique épée du Crapaud : 2 énergie, " + b.SwordDamage + " dégâts, et elle reste en main d'un tour à l'autre. Chaque Forge la fait grandir.", "L'Épée", -1, "crapaud");
             // ----- Le Hibou -----
-            Add(l, "cierge", "Cierge", "Le Hibou a " + b.CandleSlots + " bougeoirs. Un cierge allumé agit seul à la fin de chacun de ses tours. Rouge : " + b.RedCandle + " dégâts à l'ange le plus faible. Blanc : " + b.WhiteCandle + " Armure au héros le plus blessé. Noir : il se charge de " + b.BlackCandleGrow + " (il part de " + b.BlackCandleStart + "). Un cierge de trop souffle le plus ancien.", "cierge|cierges|Cierge|Cierges|Allume", -1, "hibou");
-            Add(l, "souffler", "Souffler", "Le cierge s'éteint et donne tout d'un coup. Rouge : " + (b.RedCandle * b.BlowFactor) + " dégâts sur la cible. Blanc : " + b.WhiteCandleHeal + " PV au héros le plus blessé. Noir : sa charge en dégâts à tous les anges.", "Souffle|souffle|Souffler|souffler", -1, "hibou");
-            Add(l, "flamme", "Flamme", "Chaque point de Flamme ajoute 1 à tous les chiffres de tes cierges.", "Flamme", -1, "hibou");
+            // (Les cierges, le Souffle et la Flamme sont retirés depuis la refonte du 10 décembre : La Longue Nuit les a remplacés.)
             Add(l, "deja_vu", "Déjà-vu", "Il s'est perdu dans les Backrooms. Pendant " + b.BackroomsDejaVuFights + " combats, la première carte qu'il joue à chaque tour est jouée deux fois, et le premier coup d'ange qu'il reçoit à chaque tour, il le reçoit deux fois. Jouer une Armure en premier pare les deux.", "Déjà-vu");
             Add(l, "ombre", "Ombre", "Une des deux formes du Hibou. Tant qu'il y est, l'Armure et les soins de ses cartes deviennent des dégâts, à +" + shadow + " %.", "Ombre", -1, "hibou");
             Add(l, "lumiere", "Lumière", "La forme de départ du Hibou : ses cartes protègent et soignent. Quand il y revient, chaque héros gagne " + b.DawnArmorPerCard + " Armure par carte qu'il a jouée en Ombre.", "Lumière", -1, "hibou");
+            // ----- Le Poisson et le Chien (héros à débloquer) : leurs mots ont une bulle, leurs cartes restent courtes -----
+            Add(l, "glissant", "Glissant", "Le prochain coup d'ange sur lui passe à côté, quelle que soit sa force. « Glissant 2 » : les deux prochains. Ne tombe pas à la fin du tour (" + b.SlipMax + " au plus).", "Glissant|Glissants", -1, "poisson");
+            Add(l, "bulle", "Bulle", "Le Poisson souffle une bulle : elle éclate au début de son prochain tour. Sur un ange, son chiffre en dégâts ; sur un héros, en Armure.", "bulle|bulles|Bulle|Bulles", -1, "poisson");
+            Add(l, "repeche", "Repêcher", "Reprendre en main la carte la plus chère de ta défausse.", "Repêche|repêche|Repêches|repêches|repêchée|repêchées", -1, "poisson");
+            Add(l, "mordre", "Mordre", "Le Chien mord : " + b.DogBite + " dégâts, +1 par Croc. Une morsure est un coup : la Force et les Marques comptent. Il mord tout seul la cible de la première Attaque de chaque allié.", "Mords|mords|morsures", -1, "chien");
+            Add(l, "croc", "Croc", "Chaque Croc ajoute 1 dégât à toutes les morsures du Chien, jusqu'à la fin du combat.", "Croc", -1, "chien");
+            Add(l, "proie", "Proie", "L'ange que traque le Chien, un seul à la fois. Ses coups et ses morsures lui font +" + b.PreyBonus + ". Quand elle tombe : il pioche " + b.PreyKillDraw + " et gagne " + b.PreyKillEnergy + " énergie.", "Proie", -1, "chien");
             // ----- Le possédé -----
             Add(l, "voix", "Voix", "Un coup en douce du possédé pendant un combat. Personne ne voit d'où elle vient.", "Voix");
             Add(l, "dime", "Dîme", "Ce que le possédé amasse tant qu'il n'est pas démasqué. Plus il en garde, plus Melchisédech est fort au dernier combat.", "Dîme");

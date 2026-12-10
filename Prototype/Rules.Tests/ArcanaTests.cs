@@ -57,7 +57,7 @@ namespace Deck.Rules.Tests
             FoeUnit f = First(k);
             int hp = f.Hp;
             Assert.True(k.Play(0, i, f.Id));
-            Assert.Equal(hp - 5, f.Hp);
+            Assert.Equal(hp - Cat.Cards["langue"].Effects[0].Amount, f.Hp);
             Assert.Equal(2, k.Hero(0).Energy);
             Assert.Contains(k.Hero(0).Discard, c => c.Def.Id == "langue");
         }
@@ -95,7 +95,8 @@ namespace Deck.Rules.Tests
             FoeUnit t = First(k);
             int hp = t.Hp;
             k.Play(0, i, t.Id);
-            Assert.Equal(hp - 20, t.Hp);
+            // Écrasement : 4 dégâts, plus ton Armure.
+            Assert.Equal(hp - (4 + 20), t.Hp);
             k.EndTurn(0);
             Assert.Equal(0, h.Armor);
             // Avec la carte Cuir Épais, il en garde la moitié.
@@ -147,19 +148,19 @@ namespace Deck.Rules.Tests
             run.AddPlayer(ArcanaContent.Serpent); run.AddPlayer(ArcanaContent.Rat);
             ArcanaCombat k = run.StartCombat("marge");
             foreach (HeroUnit h in k.Heroes) h.Hp = 30;
-            // Le Serpent paie trois Saignées de sa poche : 6 PV. Le Rat perd 10 PV sous les coups (posés à la main).
+            // Le Serpent paie trois Saignées de sa poche : 9 PV. Le Rat perd 10 PV sous les coups (posés à la main).
             for (int i = 0; i < 3; i++) k.Play(0, Give(k, 0, "saignee"));
-            Assert.Equal(24, k.Heroes[0].Hp);
-            Assert.Equal(6, k.ViewFor(0).Heroes[0].SelfBled);
+            Assert.Equal(21, k.Heroes[0].Hp);
+            Assert.Equal(9, k.ViewFor(0).Heroes[0].SelfBled);
             k.Heroes[1].Hp = 20;
             foreach (FoeUnit f in k.Foes.ToList()) { f.Hp = 1; f.Armor = 0; k.Play(1, Give(k, 1, "babiole"), f.Id); }
             Assert.True(k.Won);
             CombatReport rep = run.AfterCombat(k);
             Assert.Equal(50, Cat.Balance.SelfBleedReturnPercent);
-            Assert.Equal(24 + 3, run.Party[0].Hp);
+            Assert.Equal(21 + 4, run.Party[0].Hp);
             Assert.Equal(20, run.Party[1].Hp);
-            Assert.Equal(new[] { 6, 0 }, rep.SelfBled);
-            Assert.Equal(new[] { 3, 0 }, rep.BledBack);
+            Assert.Equal(new[] { 9, 0 }, rep.SelfBled);
+            Assert.Equal(new[] { 4, 0 }, rep.BledBack);
         }
 
         [Fact]
@@ -194,8 +195,8 @@ namespace Deck.Rules.Tests
             k.Hero(0).Energy = 5;
             k.Play(0, Give(k, 0, "mise_en_gage"), f.Id);
             Assert.True(f.Alive);
-            Assert.Equal(11, f.Marks[(int)Suit.Denier]);
-            // Saisie tout de suite : Chapardage fait 7 dégâts (13 PV) puis 7 Gages (18) : l'ange tombe sans attendre la fin du tour.
+            Assert.Equal(12, f.Marks[(int)Suit.Denier]);
+            // Saisie tout de suite : Chapardage fait 6 dégâts (14 PV) puis 7 Gages (19) : l'ange tombe sans attendre la fin du tour.
             k.Play(0, Give(k, 0, "chapardage"), f.Id);
             Assert.False(f.Alive);
             Assert.Contains(k.Log, e => e.Kind == AEvent.Seized);
@@ -211,8 +212,8 @@ namespace Deck.Rules.Tests
             // Le Choriste soignerait l'ange blessé s'il n'avait pas été frappé du tour : on lui coupe le souffle.
             foreach (FoeUnit o in k.AliveFoes.Where(x => x.Def.Trait == Trait.NoteTenue)) o.HitThisRound = true;
             k.EndTurn(0);
-            Assert.Equal(hp - 6, f.Hp);
-            Assert.Equal(5, f.Marks[(int)Suit.Baton]);
+            Assert.Equal(hp - 7, f.Hp);
+            Assert.Equal(6, f.Marks[(int)Suit.Baton]);
         }
 
         [Fact]
@@ -239,7 +240,8 @@ namespace Deck.Rules.Tests
             f.Armor = 0;
             int hp = f.Hp;
             k.Play(0, i, f.Id);
-            Assert.Equal(hp - 13, f.Hp);
+            // Serres : 10 dégâts, +5 par tour passé dans ta main.
+            Assert.Equal(hp - (10 + 5), f.Hp);
         }
 
         [Fact]
@@ -315,10 +317,10 @@ namespace Deck.Rules.Tests
             f.Marks[(int)Suit.Epee] = 0; f.Tagged[(int)Suit.Epee] = false;
             int hp = f.Hp;
             k.Play(0, Give(k, 0, "langue"), f.Id);
-            Assert.Equal(hp - 5, f.Hp);
+            Assert.Equal(hp - 6, f.Hp);
             f.Marks[(int)Suit.Epee] = 0; f.Tagged[(int)Suit.Epee] = false;
             k.Play(1, Give(k, 1, "crachat"), f.Id);
-            Assert.Equal(hp - 5 - 8, f.Hp);
+            Assert.Equal(hp - 6 - 2 * 6, f.Hp);
         }
 
         [Fact]
@@ -425,9 +427,13 @@ namespace Deck.Rules.Tests
         public void Amelioration_plus_40_pour_cent_ou_un_de_moins()
         {
             var k = new ArcanaCombat(Cat, new Rng(1));
-            Assert.Equal(7, k.Value(new CardInst { Def = Cat.Cards["langue"], Up = true }, Cat.Cards["langue"].Effects[0]));
+            Assert.Equal(6 + 2, k.Value(new CardInst { Def = Cat.Cards["langue"], Up = true }, Cat.Cards["langue"].Effects[0]));
             HeroUnit h = k.AddHero(HeroLoadout.Starter(Cat, ArcanaContent.Crapaud));
-            Assert.Equal(0, k.CostOf(h, new CardInst { Def = Cat.Cards["ecrasement"], Up = true }));
+            // Une carte sans chiffre qui monte coûte 1 de moins améliorée...
+            Assert.Equal(1, k.CostOf(h, new CardInst { Def = Cat.Cards["double_peau"], Up = true }));
+            // ... mais une carte à 1 ne descend jamais à 0 (refonte du 10 décembre), même Vive.
+            Assert.Equal(1, k.CostOf(h, new CardInst { Def = Cat.Cards["dos_rond"], Mention = Cat.Mentions["vive"] }));
+            Assert.Equal(1, k.CostOf(h, new CardInst { Def = Cat.Cards["ecrasement"], Up = true }));
         }
 
         [Fact]
