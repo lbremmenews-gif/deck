@@ -447,6 +447,78 @@
     c.save(); c.globalAlpha = 0.6; K.line(c, r, [[x + 14, y + 34], [x + 14, y + 80]], 2.4, '#ffffff', 0.4); c.restore();
   }
 
+  // ---------- LA BAGAGERIE : l'écran du Bagage (CombatScreen.Bag.cs). ----------
+  // Un mur clair en haut (barres de vie, avis du titre, pastilles), la moquette du Carole vue de dessus, et une valise ouverte par bagage
+  // (pièce à part, 576 x 560, posée par le jeu sous chaque colonne : le nom et le texte dans le couvercle, les cartes et le bouton dans le fond).
+  const BAGAGES = { wall: 292, rail: 168, tags: [1552, 1640, 1728, 1816] };
+  function bagagerie(c, o) {
+    o = o || {}; const r = K.rnd(2101), W = BAGAGES.wall;
+    wallpaper(c, 2102, 0, 60, 1920, W - 20, { baseA: 0.6, stripeA: 0.28, noMotif: 1, lineA: 0.22 });
+    // la moquette, à plat : le même treillis que dans le hall
+    c.save(); c.beginPath(); c.rect(0, W, 1920, 1080 - W); c.clip(); c.fillStyle = RED; c.fillRect(0, W, 1920, 1080 - W);
+    const a = 96, b = 62; let row = 0;
+    for (let y = W - b; y < 1080 + b; y += b, row++) for (let x = -a + (row % 2 ? a : 0); x < 1920 + a; x += a * 2) {
+      const d = k => [[x - a * k, y], [x, y - b * k], [x + a * k, y], [x, y + b * k]];
+      K.shape(c, r, d(0.9), BRASS, 4); K.shape(c, r, d(0.56), '#7d2a22', 3); K.shape(c, r, d(0.22), WOOD, 0);
+    }
+    c.fillStyle = 'rgba(29,26,35,0.34)'; c.fillRect(0, W, 1920, 1080 - W);
+    const g = c.createLinearGradient(0, W, 0, W + 90); g.addColorStop(0, 'rgba(29,26,35,0.45)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, W, 1920, 90); c.restore();
+    box(c, r, -10, W - 20, 1930, W, WOOD, 4); K.line(c, r, [[-10, W - 20], [960, W - 19], [1930, W - 20]], 3, BRASS, 1); K.line(c, r, [[-10, W], [960, W + 1], [1930, W]], 6, INK, 1.5);
+    // l'avis du titre, la tringle des étiquettes (les étiquettes sont des pièces à part), le carton du bas (une phrase du jeu s'écrit dessus)
+    sheet(c, 2103, 425, 80, 1495, 266, { jit: 5 }); pin(c, 2104, 447, 100); pin(c, 2105, 1473, 100);
+    const R = BAGAGES.rail; K.line(c, r, [[1524, R], [1846, R]], 6, INK, 0.4); K.line(c, r, [[1524, R - 1], [1846, R - 1]], 2.6, BRASS, 0.4); [1524, 1846].forEach(x => K.blob(c, r, x, R, 6, 6, BRASS, 3));
+    if (!o.toys) BAGAGES.tags.forEach((x, i) => etiquette(c, 2110 + i, x - 22, R, i));
+    sheet(c, 2106, 290, 974, 1630, 1024, { jit: 4, lw: 3.5 });
+  }
+  // Une valise ouverte, vue de dessus (576 x 560) : couvercle en haut (y 6 à 172), charnière, fond (y 180 à 530), poignée en bas.
+  function valise(c, seed, tint) {
+    const r = K.rnd(seed), L = tint || '#7a4a2e', IN = '#f2e9d2';
+    c.save(); c.globalAlpha = 0.4; box(c, r, 16, 20, 576, 540, INK, 0); c.restore();
+    K.line(c, r, [[232, 530], [242, 551], [334, 551], [344, 530]], 13, INK, 0.5); K.line(c, r, [[232, 530], [242, 551], [334, 551], [344, 530]], 7, '#d9b98a', 0.5);
+    box(c, r, 6, 6, 570, 172, L, 5); box(c, r, 18, 16, 558, 166, IN, 3);
+    box(c, r, 6, 180, 570, 530, L, 5); box(c, r, 18, 188, 558, 520, IN, 3);
+    box(c, r, 6, 171, 570, 181, NIGHT2, 3); [110, 466].forEach(x => box(c, r, x - 22, 166, x + 22, 186, BRASS, 3));
+    // la doublure : un piqué de losanges très pâle
+    c.save(); c.globalAlpha = 0.07; for (let x = -500; x < 600; x += 46) { K.line(c, r, [[x, 20], [x + 500, 520]], 1.6, INK, 0.4); K.line(c, r, [[x + 500, 20], [x, 520]], 1.6, INK, 0.4); } c.restore();
+    box(c, r, 18, 16, 558, 166, null, 3); box(c, r, 18, 188, 558, 520, null, 3);
+    // les coins de laiton, les deux fermoirs
+    [[6, 6, 1, 1], [570, 6, -1, 1], [6, 530, 1, -1], [570, 530, -1, -1]].forEach(q => K.shape(c, r, [[q[0], q[1]], [q[0] + q[2] * 34, q[1]], [q[0], q[1] + q[3] * 34]], BRASS, 3));
+    [150, 426].forEach(x => { box(c, r, x - 16, 520, x + 16, 536, BRASS, 3); K.blob(c, r, x, 528, 3, 3, INK, 0); });
+  }
+  // Une étiquette de bagage pendue à sa ficelle (44 x 100, le nœud en haut au milieu).
+  function etiquette(c, seed, x, y, i) {
+    const r = K.rnd(seed), col = [RED, BLUE, GREEN, YELLOW][(i || 0) % 4];
+    K.line(c, r, [[x + 22, y], [x + 22, y + 30]], 2, INK, 0.3);
+    K.shape(c, r, [[x + 6, y + 44], [x + 14, y + 30], [x + 30, y + 30], [x + 38, y + 44], [x + 38, y + 96], [x + 6, y + 96]], '#f2e9d2', 3);
+    K.blob(c, r, x + 22, y + 40, 3.4, 3.4, INK, 0); box(c, r, x + 6, y + 56, x + 38, y + 66, col, 2);
+    K.line(c, r, [[x + 12, y + 76], [x + 32, y + 76]], 1.6, INK, 0.3); K.line(c, r, [[x + 12, y + 84], [x + 26, y + 84]], 1.6, INK, 0.3);
+  }
+
+  // ---------- LA SALLE DU CONSEIL (CombatScreen.Council.cs) : un mur clair en haut, un grand tapis de table vert pâle dessous. ----------
+  // Tout l'écran écrit à l'encre sur la table : rien n'y est posé. Sur le mur de droite, sous « Conseil n° », une cloche et une applique.
+  const CONSEIL = { table: 312, bell: [1556, 176], lamp: [1800, 232] };
+  function salleConseil(c, o) {
+    o = o || {}; const r = K.rnd(2201), T = CONSEIL.table;
+    wallpaper(c, 2202, 0, 60, 1920, T - 8, { base: '#dfd6c0', baseA: 0.6, stripe: DUST, stripeA: 0.3, noMotif: 1, lineA: 0.22 });
+    c.save(); c.fillStyle = 'rgba(244,238,222,0.92)'; c.fillRect(0, T, 1920, 1080 - T); c.fillStyle = 'rgba(70,120,80,0.13)'; c.fillRect(0, T, 1920, 1080 - T);
+    const g = c.createLinearGradient(0, T, 0, T + 70); g.addColorStop(0, 'rgba(29,26,35,0.24)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, T, 1920, 70); c.restore();
+    box(c, r, -10, T - 8, 1930, T, BRASS, 3); K.line(c, r, [[-10, T], [960, T + 1], [1930, T]], 6, INK, 1.5);
+    sheet(c, 2203, 425, 80, 1495, 304, { jit: 5 }); pin(c, 2204, 447, 100); pin(c, 2205, 1473, 100);
+    // la potence de la cloche (la cloche est une pièce à part), l'applique
+    const bx = CONSEIL.bell[0], by = CONSEIL.bell[1];
+    K.line(c, r, [[bx - 6, by + 44], [bx - 6, by], [bx + 35, by]], 6, INK, 0.4); K.line(c, r, [[bx - 6, by + 44], [bx - 6, by], [bx + 35, by]], 2.6, BRASS, 0.4); K.blob(c, r, bx - 6, by + 44, 6, 6, BRASS, 3);
+    if (!o.toys) cloche(c, 2210, bx, by);
+    sconce(c, 2206, CONSEIL.lamp[0], CONSEIL.lamp[1], 1.0);
+  }
+  // La cloche du Conseil (70 x 100, pendue par le haut au milieu) : une cloche de laiton, son battant, un cordon rouge.
+  function cloche(c, seed, x, y) {
+    const r = K.rnd(seed);
+    K.line(c, r, [[x + 35, y], [x + 35, y + 16]], 3, INK, 0.2);
+    K.shape(c, r, [[x + 14, y + 62], [x + 18, y + 34], [x + 26, y + 18], [x + 44, y + 18], [x + 52, y + 34], [x + 56, y + 62], [x + 62, y + 70], [x + 8, y + 70]], BRASS, 4);
+    K.blob(c, r, x + 35, y + 76, 6, 6, INK, 0);
+    K.line(c, r, [[x + 35, y + 82], [x + 35, y + 94]], 2.6, RED, 0.3); K.blob(c, r, x + 35, y + 95, 4, 4, RED, 2);
+  }
+
   // ---------- LE CARTON DU MENU : « Ne pas déranger », pendu à une poignée (760 x 960, le panneau du menu Échap, CombatScreen.cs ShowMenuPopup). ----------
   // Coins du haut coupés, un trou (380, 50) fendu jusqu'au bord : le carton tourne autour de lui quand on le touche.
   function menuCarton(c, paper) {
@@ -588,5 +660,5 @@
     vignette(c, 0.5, 960, 540, 640, 1300);
   }
 
-  window.lieux = { chambre, CHAMBRE, alarm, flap, stamp, jar, portrait, sconce, livreLecteur, LIVRE, cardBack, quill, salleTribunal, SALLE, pendulum, gavel, cup, menuCarton, tableCarte, TABLE, flame, pin, salem, bazar, BAZAR, ticket, sheet, cartouche, flask, priceTag, crystal, NIGHT, NIGHT2, WOOD, BRASS, SAGE, DUST, GREY, TITLE, TEXTE, txt, wrap, box, putCard, putFace, vignette, glow, carpet, wallpaper, sconce, key, keyRack, door, corridor, portrait, plant, bell, luggage, hotelSign, plaque, hanger, hotelHall, hotelDesk, HALL };
+  window.lieux = { salleConseil, CONSEIL, cloche, bagagerie, BAGAGES, valise, etiquette, chambre, CHAMBRE, alarm, flap, stamp, jar, portrait, sconce, livreLecteur, LIVRE, cardBack, quill, salleTribunal, SALLE, pendulum, gavel, cup, menuCarton, tableCarte, TABLE, flame, pin, salem, bazar, BAZAR, ticket, sheet, cartouche, flask, priceTag, crystal, NIGHT, NIGHT2, WOOD, BRASS, SAGE, DUST, GREY, TITLE, TEXTE, txt, wrap, box, putCard, putFace, vignette, glow, carpet, wallpaper, sconce, key, keyRack, door, corridor, portrait, plant, bell, luggage, hotelSign, plaque, hanger, hotelHall, hotelDesk, HALL };
 })();

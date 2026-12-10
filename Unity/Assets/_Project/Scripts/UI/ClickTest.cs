@@ -2524,7 +2524,7 @@ namespace Deck.UI
                 _c.SelectSeat(me);
 
                 // 1. le Chef : les autres m'élisent (sauf si je suis le Tire-au-flanc, qu'on ne peut pas élire)
-                yield return new WaitForSecondsRealtime(0.6f);
+                yield return new WaitForSecondsRealtime(1.4f); // les cartes entrent en marchant dans la salle du Conseil
                 Check(at(View(me), 1) && Screen.DebugCouncilScreen == "conseil:1", "étape 2 : l'élection du Chef");
                 var keys = Screen.DebugVoteCards.Keys.ToList();
                 Check(keys.Count > 0 && !Screen.DebugVoteCards.ContainsKey(me), "le Chef : je vote pour un autre, jamais pour moi");

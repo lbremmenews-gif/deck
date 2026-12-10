@@ -26,6 +26,9 @@ namespace Deck.UI
         {
             F.BagV bag = f.bag;
             PaperBack(_phase);
+            // la bagagerie du Carole : un mur clair en haut, la moquette, une valise ouverte sous chaque bagage (CombatScreen.Toys.cs, lieux.js bagagerie)
+            bool room = SceneBack(_phase, "bagagerie");
+            if (room) BagToys();
             ClueTitle(_phase, "Le Bagage", "Avant de monter, chacun prend un bagage. C'est le début de ton deck : choisis ce que tu veux construire.", "", "");
             DrawFlowPastilles(v, f);
             DebugBags = 0; DebugBagCards = 0; DebugBagTaken = "";
@@ -33,6 +36,13 @@ namespace Deck.UI
             {
                 F.BagOfferV mine = bag.offers.FirstOrDefault(o => o.index == bag.mine);
                 DebugBagTaken = mine != null ? mine.name : "?";
+                if (room)
+                {
+                    // les deux phrases d'attente s'écrivent sur un carton posé sur la moquette
+                    Image wait = Img(_phase, "carton_aide", "Carton d'attente");
+                    if (wait.sprite == null) wait.color = UiKit.Cream;
+                    Place(wait.rectTransform, 960, 548, 1320, 170);
+                }
                 TextMeshProUGUI w = Txt(_phase, "Tu as pris « " + DebugBagTaken + " ».", 30, UiKit.Ink, true);
                 Place(w.rectTransform, 960, 520, 1400, 50);
                 TextMeshProUGUI w2 = Txt(_phase, "En attente des autres…", 24, UiKit.Ink, false);
@@ -51,6 +61,7 @@ namespace Deck.UI
                 F.BagOfferV o = bag.offers[i];
                 float cx = 960f + (i - (n - 1) * 0.5f) * colStep;
                 bool style = !string.IsNullOrEmpty(o.style);
+                if (room) ToyPiece(_phase, "valise_ouverte", cx - 288f, 290f, 576f, 560f);
                 TextMeshProUGUI name = Txt(_phase, Caps(o.name), 28, UiKit.Ink, true, TextAlignmentOptions.Center, 5);
                 Place(name.rectTransform, cx, 330, 540, 38);
                 name.enableAutoSizing = true; name.fontSizeMin = 16; name.fontSizeMax = 28;

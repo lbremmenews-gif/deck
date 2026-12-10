@@ -342,6 +342,33 @@ namespace Deck.UI
             if (clock != null) { ToyHit(clock, "reveil", "sonnette", 0.45f); ToyAnim(clock.rectTransform, null, "reveil", ToyMove.Shake, 1.6f); }
         }
 
+        /// <summary>Le Conseil : sur le mur de droite, la cloche qu'on agite et l'applique qui grésille.</summary>
+        private void CouncilToys()
+        {
+            Image bell = ToyPiece(_phase, "jouet_cloche", 1556, 176, 70, 100, 0.5f, 0f);
+            if (bell != null) { ToyHit(bell, "cloche_conseil", "sonnette", 0.6f); ToyAnim(bell.rectTransform, null, "cloche_conseil", ToyMove.Swing, 0.9f, 1.1f); }
+            Image halo = ToyPiece(_phase, "jouet_halo", 1800f - 150f, 226f - 150f, 300, 300);
+            if (halo != null)
+            {
+                ToyAnim(halo.rectTransform, halo, "applique_conseil", ToyMove.Glow);
+                ToyZone(_phase, "applique_conseil", 1800, 238, 64, 84, "neon", 0.3f);
+            }
+        }
+
+        /// <summary>Le Bagage : quatre étiquettes pendues à leur tringle, sur le mur de droite (sous l'onglet sombre et les pastilles), qui se balancent.</summary>
+        private void BagToys()
+        {
+            float[] xs = { 1552f, 1640f, 1728f, 1816f };
+            for (int i = 0; i < xs.Length; i++)
+            {
+                Image tag = ToyPiece(_phase, "jouet_etiquette_" + i, xs[i] - 22f, 168f, 44f, 100f, 0.5f, 0f);
+                if (tag == null) continue;
+                string id = "etiquette" + i;
+                ToyHit(tag, id, "carte_prise", 0.5f);
+                ToyAnim(tag.rectTransform, null, id, ToyMove.Swing, 0.7f, 0.7f + 0.08f * i);
+            }
+        }
+
         /// <summary>Les dépositions : le clapet de la boîte claque, la plume remue dans l'encrier, le tampon saute et retombe.</summary>
         private void DepositionToys()
         {

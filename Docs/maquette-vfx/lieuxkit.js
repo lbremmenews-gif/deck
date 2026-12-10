@@ -60,6 +60,13 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('jouet_clapet', 96, 30, x => L.flap(x, 2011, 0, 0));
     mk('jouet_tampon', 56, 76, x => L.stamp(x, 2012, 0, 0));
     mk('jouet_bocal', 64, 92, x => L.jar(x, 2014, 0, 0));
+    // --- le Bagage : la bagagerie, une valise ouverte par bagage, les étiquettes pendues
+    full('bagagerie', x => L.bagagerie(x, { toys: 1 }));
+    mk('valise_ouverte', 576, 560, x => L.valise(x, 2120));
+    [0, 1, 2, 3].forEach(i => mk('jouet_etiquette_' + i, 44, 100, x => L.etiquette(x, 2110 + i, 0, 0, i)));
+    // --- le Conseil
+    full('salle_conseil', x => L.salleConseil(x, { toys: 1 }));
+    mk('jouet_cloche', 70, 100, x => L.cloche(x, 2210, 0, 0));
     return res;
   }, paper);
   const meta = (file, model, sprite) => { if (fs.existsSync(file + '.meta') || !fs.existsSync(model)) return; let m = fs.readFileSync(model, 'utf8'); const guid = crypto.randomBytes(16).toString('hex'); m = m.replace(/guid: [0-9a-f]{32}/, 'guid: ' + guid); if (sprite) m = m.replace(/second: .*_0/, 'second: ' + path.basename(file, '.png') + '_0'); fs.writeFileSync(file + '.meta', m); };
