@@ -4,7 +4,7 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
   const b = await chromium.launch(); const p = await b.newPage();
   p.on('pageerror', e => console.log('ERR', e.message));
   await p.setContent('<html><body></body></html>');
-  await p.addScriptTag({ path: path.resolve(__dirname, 'cards.js') }); await p.addScriptTag({ path: path.resolve(__dirname, 'cardart.js') });
+  await p.addScriptTag({ path: path.resolve(__dirname, 'cards.js') }); await p.addScriptTag({ path: path.resolve(__dirname, 'familiersanim.js') }); await p.addScriptTag({ path: path.resolve(__dirname, 'cardart.js') }); // les familiers des cartes viennent des bêtes animées
   const only = process.argv[5] ? process.argv[5].split(',') : null;
   const names = (await p.evaluate(() => window.cardArtNames)).filter(n => !only || only.indexOf(n) >= 0);
   const d = await p.evaluate(names => { const cols = 4, rows = Math.ceil(names.length / cols), c = document.createElement('canvas'); c.width = cols * 324; c.height = rows * 244; const x = c.getContext('2d'); x.fillStyle = '#8a8478'; x.fillRect(0, 0, c.width, c.height);

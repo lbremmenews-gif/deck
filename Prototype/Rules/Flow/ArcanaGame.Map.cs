@@ -100,6 +100,8 @@ namespace Deck.Rules.Flow
         /// Les traits de feutre des joueurs sur la carte, visibles de tous, dans l'ordre où ils ont été faits.
         /// Points en centièmes de case : x et y de 0 à 100 × n (le coin haut gauche de la case (2, 3) est en 200, 300).
         public List<StrokeV> strokes = new List<StrokeV>();
+        /// Toute la table : combien de sabotages hors combat il reste au possédé pour la partie (cases + boule), sans dire lesquels.
+        public int sabLeft = -1;
         // possédé seulement
         public int doorX = -1, doorY = -1;
         public int dime;          // la Dîme qu'il peut dépenser
@@ -132,6 +134,8 @@ namespace Deck.Rules.Flow
         public static int BotsTresorHp = 75;
         /// Pour la mesure : cartes au trésor trouvées, trésors pris, trésors gâtés par le possédé.
         public int TreasureMaps, TreasuresTaken, TreasuresSpoiled;
+        /// Pour le simulateur : sabotages de cases faits, boules troublées, Pains rompus tombés, sabotages rendus par le Pain.
+        public int SabDone, FogDone, BreadsBroken, SabRestored;
         public const int TresorHeal = 8, TresorUpgrades = 1;
         /// Le Christ cosmique soigne chacun de ChristHeal PV (il ne soignait plus depuis la « vie rare » du 8 décembre ; Loïc l'a redemandé le 9 au soir).
         public const int ChristHeal = 8;
@@ -400,8 +404,14 @@ namespace Deck.Rules.Flow
                 {
                     Say("carte", "Le sol sonne creux : cette case était faussée. La Porte a sauté ailleurs sur la carte. Les annonces d'avant ne valent plus rien, on élira un nouveau Chef.", 0, -1, "porte_deplacee");
                     Narrate("porte_deplacee");
-                    Notice("Case faussée", new[] { "Quelqu'un avait faussé cette case. La Porte a sauté ailleurs sur la carte.", "Toutes les annonces d'avant ne valent plus rien." });
+                    Notice("Case faussée", new[] { "Le possédé avait faussé cette case. La Porte a sauté ailleurs sur la carte.", "Toutes les annonces d'avant ne valent plus rien.", SabSpent(CoupRig) });
                 }
+            }
+            // un ange majeur lâché par le possédé : la table voit que c'est un sabotage, et lequel, avant de se battre
+            if (c.Sabotaged && c.Kind == CaseKind.Elite)
+            {
+                Say("carte", "Un ange majeur attendait sur cette case : le possédé l'y avait lâché.", 0, -1, "ange_lache");
+                Notice("Un ange majeur", new[] { "Ce n'était pas la case que vous pensiez : le possédé y avait lâché un ange majeur.", SabSpent(CoupElite) });
             }
             switch (c.Kind)
             {
@@ -458,7 +468,10 @@ namespace Deck.Rules.Flow
                         Grid.SpringTrap();
                         if (c == Grid.Quest) TreasuresSpoiled++;
                         for (int i = 0; i < N; i++) Hurt(i, Grid.K.TrapDamage);
-                        Info("L'Autel du Prêtre", new[] { "Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède.", "Chacun perd " + Grid.K.TrapDamage + " PV. Melchisédech gagne " + Grid.K.BossHpPerTrap + " % de PV pour le combat final." }, "autel_pretre");
+                        // Loïc, 10 décembre au soir : « j'ai l'impression qu'il peut les utiliser plus qu'une fois par partie ». Les Autels d'origine
+                        // (plusieurs par étage) ressemblaient à « Gâter » : la table lit maintenant lequel des deux elle a trouvé.
+                        Info("L'Autel du Prêtre", new[] { "Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède.", "Chacun perd " + Grid.K.TrapDamage + " PV. Melchisédech gagne " + Grid.K.BossHpPerTrap + " % de PV pour le combat final.",
+                            c.Sabotaged ? "Le possédé avait gâté cette case. " + SabSpent(CoupSpoil) : "Cet autel était là avant vous : ce n'est pas un sabotage du possédé." }, "autel_pretre");
                         break;
                     }
                 case CaseKind.Christ:
@@ -875,7 +888,7 @@ namespace Deck.Rules.Flow
             if (GridOn && p == Run.Possessed && sab == CoupBall)
             {
                 if (!BallCan()) return false;
-                Grid.Fog = true; _gFogLeft--;
+                Grid.Fog = true; _gFogLeft--; FogDone++;
                 Say("sabotage", "La boule de voyance est troublée : le prochain Chef lira faux de " + Grid.K.FogShift + " pas, sans le savoir.", 1, p, "sabotage");
                 Omen();
                 return true;
@@ -884,7 +897,7 @@ namespace Deck.Rules.Flow
             MapCase c = Grid.Toward(dir);
             bool ok = sab == CoupSpoil ? Grid.Spoil(c) : sab == CoupElite ? Grid.Ambush(c) : Grid.Rig(c);
             if (!ok) return false;
-            _gSabUsed[sab] = true;
+            _gSabUsed[sab] = true; SabDone++;
             Say("sabotage", SabNames[sab] + " : la case au " + DirNames[dir] + " est sabotée. Personne ne sait laquelle, ni par qui.", 1, p, "sabotage");
             Omen();
             return true;
@@ -896,8 +909,20 @@ namespace Deck.Rules.Flow
         private void Omen()
         {
             Say("menace", OmenText, 0, -1, "menace");
+            Say("menace_reste", SabLeftLine(), 0, -1, "menace_reste");
             Narrate("menace");
         }
+
+        /// Ce qu'il reste au possédé pour toute la partie : les trois sabotages de cases pas encore faits, plus les boules à troubler.
+        /// Public (Loïc, 10 décembre au soir, croyait qu'il pouvait les refaire) : la table voit le compte baisser, sans savoir lequel est parti.
+        public int SabLeft => _gSabUsed.Count(u => !u) + Math.Max(0, _gFogLeft);
+        private string SabLeftLine()
+        {
+            int n = SabLeft;
+            return n <= 0 ? "C'était son dernier sabotage de la partie." : "Il ne lui en reste que " + n + " pour toute la partie.";
+        }
+        /// Une ligne pour le compte rendu d'une case sabotée : lequel c'était, et qu'il ne reviendra pas.
+        private static string SabSpent(int sab) => "« " + SabNames[sab] + " » ne sert qu'une fois par partie : c'est fait.";
 
         /// « La Carte au trésor » (demande de Loïc du 9 décembre au soir) : un parchemin marque une case lointaine, visible de toute la table.
         /// Y aller coûte des pas (la Nuit approche), mais c'est l'un des rares endroits où l'on se soigne. Le possédé peut le Gâter quand la table est à côté.
@@ -916,14 +941,18 @@ namespace Deck.Rules.Flow
         /// « Le Pain rompu » : très rare. Le possédé retrouve un sabotage déjà utilisé. Toute la table sait que c'est arrivé.
         private void BrokenBread()
         {
+            BreadsBroken++;
             List<int> used = Enumerable.Range(0, 3).Where(i => _gSabUsed[i]).ToList();
-            if (used.Count > 0 && Run.Possessed >= 0)
+            bool back1 = used.Count > 0 && Run.Possessed >= 0;
+            if (back1)
             {
                 int back = used[Rng.Next(used.Count)];
-                _gSabUsed[back] = false;
+                _gSabUsed[back] = false; SabRestored++;
                 Say("sabotage", "Tu retrouves un sabotage : " + SabNames[back] + ".", 1, Run.Possessed, "sabotage_rendu");
             }
-            Info("Le Pain rompu", new[] { "Une table mise, un pain rompu, encore tiède. L'un de vous a déjà mangé ici.", "Si le possédé avait usé un de ses sabotages, il vient d'en retrouver un." }, "pain_rompu");
+            // le compte des sabotages est public : la table sait donc s'il en a retrouvé un (pas lequel)
+            Info("Le Pain rompu", new[] { "Une table mise, un pain rompu, encore tiède. L'un de vous a déjà mangé ici.",
+                back1 ? "Le possédé vient de retrouver un sabotage déjà usé. " + SabLeftLine() : "Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien." }, "pain_rompu");
         }
 
         // ---------------------------------------------------------------- la vue
@@ -975,6 +1004,7 @@ namespace Deck.Rules.Flow
             }
             // le vocal reste ouvert sur toute la carte : on se dispute en marchant
             if (GridPhase) v.voiceChat = true;
+            g.sabLeft = Run.Possessed >= 0 && !_gInFinal ? SabLeft : -1;
             g.questX = m.Quest != null ? m.Quest.X : -1; g.questY = m.Quest != null ? m.Quest.Y : -1; g.questDone = m.Quest != null && m.Quest.Done;
             g.revealUsed = _gRevealUsed; g.revelation = _gRevealFight; g.revealer = _gRevealFight ? _gRevealer : -1;
         }

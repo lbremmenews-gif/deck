@@ -62,7 +62,7 @@ namespace Deck.UI
         public int DebugGridCrowns;
         private int _gridCoupPick = -1;   // le sabotage choisi par le possédé, en attente de sa case (-1 : aucun)
         /// <summary>Pour le test : boutons de direction proposés pour le sabotage choisi.</summary>
-        public int DebugGridSabDirs, DebugGridRigged, DebugGridCoupsDone;
+        public int DebugGridSabDirs, DebugGridRigged, DebugGridCoupsDone, DebugGridSabLeft = -1;
         public int DebugGridCoupPick => _gridCoupPick;
         private static readonly Color GridViolet = UiKit.Hex(0x8a5fd0);
         private static readonly Color GridDark = UiKit.Hex(0x2a2630), GridBack = UiKit.Hex(0x3a3640), GridSeenPaper = UiKit.Hex(0xf1e7cf), GridDonePaper = UiKit.Hex(0xd6ccb4);
@@ -268,7 +268,7 @@ namespace Deck.UI
             // la boule troublée : le trouble part à l'instant où un autre Chef la lit ; le possédé garde en tête qu'elle l'était, pour la voir violette
             if (phase != F.FlowPhase.Lantern) _gridFogWas = g.fog;
             DebugGridPhase = phase.ToString();
-            DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0;
+            DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0; DebugGridSabLeft = -1;
             PaperBack(_phase);
             // La table (9 déc., identité des écrans hors combat) : la carte et la feuille du Chef sont deux feuilles posées sur une table sombre.
             // Sans l'image (Resources/Decors/table_carte), le papier nu reste.
@@ -940,6 +940,17 @@ namespace Deck.UI
                 hint.textWrappingMode = TextWrappingModes.Normal;
                 hint.enableAutoSizing = true; hint.fontSizeMin = 13; hint.fontSizeMax = 17;
                 PlaceTL(hint.rectTransform, GridRx, anySaid ? 944f : 972f, w, anySaid ? 66f : 38f); // deux lignes au plus, au-dessus de la ligne du lecteur (y 1022)
+                // Loïc, 10 décembre au soir : « j'ai l'impression qu'il peut les utiliser plus qu'une fois par partie ». Toute la table
+                // voit combien de sabotages hors combat il reste au possédé (cases et boule ensemble), jamais lesquels.
+                if (g.sabLeft >= 0)
+                {
+                    string sl = g.sabLeft == 0 ? "LE POSSÉDÉ N'A PLUS DE SABOTAGE DANS CETTE PARTIE" : "LE POSSÉDÉ  ·  ENCORE " + g.sabLeft + " SABOTAGE" + (g.sabLeft > 1 ? "S" : "") + " DANS LA PARTIE";
+                    TextMeshProUGUI sab = Txt(_phase, sl, 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
+                    sab.enableAutoSizing = true; sab.fontSizeMin = 11; sab.fontSizeMax = 15;
+                    PlaceTL(sab.rectTransform, GridRx, anySaid ? 914f : 942f, w, 26f);
+                    TipOnText(sab.rectTransform, "Les sabotages du possédé", "Hors combat, le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et il peut troubler la boule " + F.ArcanaGame.BallSabotages + " fois. Le compte baisse à chaque fois ; on ne sait jamais lequel est parti. Un événement très rare peut lui en rendre un.");
+                    DebugGridSabLeft = g.sabLeft;
+                }
                 return;
             }
             // Les sabotages (demande de Loïc, 8 décembre au soir) : gratuits, une fois chacun, sur une case voisine. Le possédé en choisit un,

@@ -336,6 +336,46 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
+        public void La_table_voit_combien_de_sabotages_il_lui_reste_et_lit_si_un_Autel_vient_de_lui()
+        {
+            // Loïc, 10 décembre au soir : « j'ai l'impression qu'il peut les utiliser plus qu'une fois par partie ». Les règles tenaient
+            // (une fois chacun), mais les Autels d'origine ressemblaient à « Gâter » : la table lit maintenant le compte et l'origine.
+            ArcanaGame g = NewGame(51);
+            int poss = g.Run.Possessed, loyal = (poss + 1) % 4;
+            Play(g, 51, x => x.Phase == FlowPhase.GrandMap);
+            GrandMap m = g.Grid;
+            MapCase n = m.Toward(0);
+            n.Done = false; n.Mask = CaseKind.Hidden; n.Rigged = false; n.Sabotaged = false; n.Kind = CaseKind.Event;
+            if (m.Door == n) { MapCase d = m.Cases.First(c => !c.Done && c.Kind == CaseKind.Nuee && GrandMap.Dist(c, m.Pos) > 2); d.Kind = CaseKind.Porte; m.Door = d; }
+            Assert.Equal(3 + ArcanaGame.BallSabotages, g.ViewFor(loyal).grid.sabLeft);
+            g.Drain();
+            Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupSpoil, 0)));
+            FlowEvent left = Assert.Single(g.Drain(), e => e.kind == "menace_reste");
+            Assert.Equal(0, left.vis);
+            Assert.Contains("4", left.text);
+            Assert.DoesNotContain("Gâter", left.text);   // ni lequel
+            Assert.Equal(4, g.ViewFor(loyal).grid.sabLeft);
+            Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Coup, ArcanaGame.CoupSpoil, 0)));   // pas deux fois
+            Assert.Equal(4, g.ViewFor(loyal).grid.sabLeft);
+            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapMove, 0)));
+            Assert.Equal(FlowPhase.MapInfo, g.Phase);
+            GridV lv = g.ViewFor(loyal).grid;
+            Assert.Equal("L'Autel du Prêtre", lv.title);
+            Assert.Contains(lv.lines, l => l.Contains("Le possédé avait gâté cette case") && l.Contains("une fois par partie"));
+
+            // un Autel d'origine : la table lit que ce n'est pas lui
+            ArcanaGame h = NewGame(51);
+            Play(h, 51, x => x.Phase == FlowPhase.GrandMap);
+            MapCase a = h.Grid.Toward(0);
+            a.Done = false; a.Rigged = false; a.Sabotaged = false; a.Kind = CaseKind.Piege; a.Mask = CaseKind.Nuee;
+            if (h.Grid.Door == a) { MapCase d = h.Grid.Cases.First(c => !c.Done && c.Kind == CaseKind.Nuee && GrandMap.Dist(c, h.Grid.Pos) > 2); d.Kind = CaseKind.Porte; h.Grid.Door = d; }
+            for (int s = 0; s < 4; s++) Assert.True(h.Apply(FlowIntent.Of(s, IntentKind.MapMove, 0)));
+            Assert.Equal(FlowPhase.MapInfo, h.Phase);
+            Assert.Contains(h.ViewFor(loyal).grid.lines, l => l.Contains("ce n'est pas un sabotage du possédé"));
+            Assert.Equal(3 + ArcanaGame.BallSabotages, h.ViewFor(loyal).grid.sabLeft);
+        }
+
+        [Fact]
         public void Le_possede_trouble_la_boule_deux_fois_par_partie_au_plus()
         {
             ArcanaGame g = NewGame(52);

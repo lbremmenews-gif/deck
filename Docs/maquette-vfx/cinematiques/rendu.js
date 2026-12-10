@@ -8,7 +8,7 @@
 // OUT=nom.jpg devant « planche » ou « image » change le nom du fichier (pour en rendre plusieurs à la fois).
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const HERE = __dirname, VFX = require('path').resolve(__dirname, '..');
-const FILES = ['moteur.js', 'acteurs.js', 'gestes.js', 'fusion.js', 'livre.js', 'decor.js', 'victoire.js', 'victoire2.js', 'fusionfilm.js', 'introkit.js', 'intro.js', 'intro2.js', 'essai.js', 'cartes.js', 'apercus.js'];
+const FILES = ['moteur.js', 'acteurs.js', 'gestes.js', 'fusion.js', 'livre.js', 'decor.js', 'victoire.js', 'victoire2.js', 'fusionfilm.js', 'revelation.js', 'introkit.js', 'intro.js', 'intro2.js', 'essai.js', 'cartes.js', 'apercus.js'];
 // Les vraies pièces du jeu (images de l'interface, illustrations de cartes, polices) : l'intro les anime.
 const UNITY = path.resolve(VFX, '../../Unity/Assets/_Project');
 const UI = ['boule_socle', 'boule_verre', 'boule_brume', 'boule_reflet', 'boule_rayons', 'boule_lueur', 'boule_eclat', 'picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto_bouclier', 'picto_eclair', 'picto_inconnu', 'picto_oeil', 'picto_fleche', 'picto_etoile',
@@ -80,6 +80,26 @@ const save = (dataUrl, file) => fs.writeFileSync(file, Buffer.from(dataUrl.split
     } else if (mode === 'image') {
       const t = +a[0], w = +(a[1] || 1920), opt = a[2] ? JSON.parse(a[2]) : {};
       const out = path.join(HERE, 'out', process.env.OUT || (film + '_' + t.toFixed(2) + '.jpg')); save(await p.evaluate(([f, t, o, w]) => window.frameJpg(f, t, o, w, 0.92), [film, t, opt, w]), out); console.log(out);
+    } else if (mode === 'flip') {   // planches du jeu de la carte fusionnée : node rendu.js flip <snake|toad|rat|owl|fish|dog|tous> [dossier]
+      // même format que Docs/maquette-vfx/flipbooks.js : 9 colonnes de 384 × 600, 12 images de repos puis 42 d'action, 12 i/s, coup à 0,9 s
+      const FR = { snake: 'serpent', toad: 'crapaud', rat: 'rat', owl: 'hibou', fish: 'poisson', dog: 'chien' };
+      const list = film === 'tous' ? Object.keys(FR) : [film], dir = a[0] || path.join(HERE, 'out', 'flips'); fs.mkdirSync(dir, { recursive: true });
+      for (const an of list) {
+        const d = await p.evaluate(an => {
+          const FW = 384, FH = 600, COLS = 9, IDLE = 12, ATTACK = 42, FPS = 12, T0 = 0.25, rows = Math.ceil((IDLE + ATTACK) / COLS);
+          const sheet = CN.canvas(FW * COLS, FH * rows), sx = sheet.getContext('2d'); sx.imageSmoothingQuality = 'high';
+          const one = CN.canvas(512, 800), ox = one.getContext('2d');
+          for (let k = 0; k < IDLE + ATTACK; k++) {
+            const idle = k < IDLE, time = k / FPS;
+            ox.setTransform(1, 0, 0, 1, 0, 0); ox.globalAlpha = 1; ox.globalCompositeOperation = 'source-over'; ox.clearRect(0, 0, 512, 800);
+            CN.G.ctx = ox; CN.G.u = 1; CN.G.lwk = 1; CN.G.t = time; CN.G.boil = 0;
+            CN.Fu.card(an, idle ? CN.Fu.idle(time) : CN.Fu.poseAt(T0 + (k - IDLE) / FPS, time), { k: 1 });
+            sx.drawImage(one, (k % COLS) * FW, Math.floor(k / COLS) * FH, FW, FH);
+          }
+          return sheet.toDataURL('image/png');
+        }, an);
+        const out = path.join(dir, 'flip_melchisedech_' + FR[an] + '.png'); save(d, out); console.log(out);
+      }
     } else if (mode === 'video') {
       const dir = a[0]; fs.mkdirSync(dir, { recursive: true });
       const info = await p.evaluate(f => ({ dur: window.FILMS[f].dur, fps: window.FILMS[f].fps || 24 }), film);
