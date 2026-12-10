@@ -798,6 +798,12 @@ namespace Deck.UI
                     if (tab == 7) yield return Shot(Path.Combine(dir, "unity_collection_reliques.png"));
                     if (tab == 10) yield return Shot(Path.Combine(dir, "unity_collection_lexique.png"));
                     if (tab == 6) yield return Shot(Path.Combine(dir, "unity_collection_melchisedech.png"));
+                    if (tab == 4)
+                    {
+                        // le Serpent : ses cartes redessinées avec la bête animée du combat (haut, milieu, bas de la liste)
+                        yield return Shot(Path.Combine(dir, "unity_collection_serpent.png"));
+                        for (int k = 1; k <= 3; k++) { _collection.DebugCollectionWheel(600f); yield return new WaitForSecondsRealtime(0.3f); yield return Shot(Path.Combine(dir, "unity_collection_serpent_" + k + ".png")); }
+                    }
                 }
                 _collection.CloseCollection();
                 yield return new WaitForSecondsRealtime(0.3f);
