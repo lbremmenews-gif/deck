@@ -1057,6 +1057,7 @@ namespace Deck.UI
             var orders = _c.Authority.Players.Select(p => string.Join("", View(p).flow.evt.options.Select(o => o.index))).ToList();
             Debug.Log("[CLIC] lot B : ordre des portes par siège : " + string.Join(" / ", orders));
             yield return Shot("../backrooms/unity_backrooms_portes.png");
+            Check(MusicPlayer.CurrentKey == "backrooms" && MusicPlayer.Audible, "son : les Backrooms ont leur fond sonore (« " + MusicPlayer.CurrentKey + " », audible " + MusicPlayer.Audible + ")");
             // chez le possédé : son bouton discret, sous la carte
             int poss = run.Possessed;
             if (poss >= 0)
@@ -1167,6 +1168,7 @@ namespace Deck.UI
                     Check(spec.objets.Where(o => o.option >= 0).All(o => Screen.DebugTargetStage("event:" + o.option).x > 0f), "« " + e.title + " » : chaque réponse est bien à l'écran");
                 }
                 else Check(!Screen.DebugBackroomsRoom, "« " + e.title + " » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne");
+                if (spec.layout != "objets") yield return new WaitForSecondsRealtime(2.4f); // les cartes des joueurs entrent en marchant : la capture attend qu'elles soient posées
                 yield return Shot("../scenes/unity_" + id + ".png");
             }
             // un vrai clic : le plateau de gauche de la Balance
@@ -1450,22 +1452,33 @@ namespace Deck.UI
                 break;
             }
             Check(four, "lot P : un écran de quatre paquets");
+            // un souvenir seul : les Archives, toute la table vote « Vider les tiroirs » (un souvenir d'élite chacun), robots en attente
             bool single = false;
-            foreach (int seed in new[] { 5, 11, 21, 33 })
             {
-                _c.NewGame(seed);
+                _c.NewGame(5);
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
-                if (!_c.AdvanceUntil(me, v => v.over || (v.phase == "Reward" && v.rewardPending && v.hasFlow && v.flow.reward != null && v.flow.reward.packSize <= 1 && v.flow.reward.offers.Count > 0), 20000) || View(me).phase != "Reward") continue;
-                single = true;
-                _c.SelectSeat(me);
-                Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); Screen.DebugSkipEndIntro();
-                yield return Move(new Vector2(960f, 1060f));
-                yield return new WaitForSecondsRealtime(2.5f);
-                Settle(); Screen.DebugCloseMemory(); yield return null;
-                Debug.Log("[CLIC] lot P : souvenir seul (graine " + seed + "), Troc à l'écran : " + Screen.DebugSwapShown);
-                yield return Shot("../salem/unity_souvenir_seul.png");
-                yield return GuideOverlay("souvenir", "souvenir");
-                break;
+                _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+                bool botsP = _c.botsForOtherSeats; _c.botsForOtherSeats = false;
+                _c.Authority.Game.ForceEvent("archives");
+                Settle(); yield return new WaitForSecondsRealtime(0.5f);
+                var ev = View(me).hasFlow ? View(me).flow.evt : null;
+                var vider = ev != null ? ev.options.FirstOrDefault(o => o.label.Contains("Vider")) : null;
+                Debug.Log("[CLIC] lot P : Archives ouvertes " + (ev != null && ev.id == "archives") + ", option « Vider les tiroirs » " + (vider != null ? vider.index : -1));
+                if (vider != null)
+                    foreach (int p in _c.Authority.Players) _c.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.VoteEvent, vider.index, -1, -1));
+                _c.botsForOtherSeats = botsP;
+                single = vider != null && _c.AdvanceUntil(me, v => v.over || (v.phase == "Reward" && v.rewardPending && v.hasFlow && v.flow.reward != null && v.flow.reward.packSize <= 1 && v.flow.reward.offers.Count > 0), 3000) && View(me).phase == "Reward";
+                if (single)
+                {
+                    _c.SelectSeat(me);
+                    Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); Screen.DebugSkipEndIntro();
+                    yield return Move(new Vector2(960f, 1060f));
+                    yield return new WaitForSecondsRealtime(2.5f);
+                    Settle(); Screen.DebugCloseMemory(); yield return null;
+                    Debug.Log("[CLIC] lot P : souvenir seul (Archives), Troc à l'écran : " + Screen.DebugSwapShown);
+                    yield return Shot("../salem/unity_souvenir_seul.png");
+                    yield return GuideOverlay("souvenir", "souvenir");
+                }
             }
             Check(single, "lot P : un souvenir seul (après un événement)");
             _c.SelectSeat(me);
@@ -1641,9 +1654,10 @@ namespace Deck.UI
                     for (float w = 0f; Screen.DebugAbductionOpen && w < 10f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
                     yield return new WaitForSecondsRealtime(2.4f); // les cartes entrent en marchant
                     yield return Shot("../grande-carte/unity_evenement_nommer.png");
-                    yield return GuideOverlay("evenement", "evenement_nommer");
+                    yield return GuideOverlay("evenement", "evenement_nommer", true); // avec « NE PLUS M'AIDER », qui ne doit pas toucher COMPRIS
                     { int toys0 = Screen.DebugToyClicks; yield return Click(new Vector2(86f, 898f)); yield return new WaitForSecondsRealtime(0.5f);
-                      Check(Screen.DebugToyClicks > toys0, "page où l'on nomme : le sablier répond au clic (« " + Screen.DebugToyLast + " »)");
+                      if (Screen.DebugSceneOn) Debug.Log("[CLIC] page où l'on nomme : dans son lieu, pas de sablier (« " + Screen.DebugSceneId + " »)");
+                      else Check(Screen.DebugToyClicks > toys0, "page où l'on nomme : le sablier répond au clic (« " + Screen.DebugToyLast + " »)");
                       yield return Shot("../grande-carte/unity_evenement_nommer_sablier.png"); yield return Move(new Vector2(1500f, 600f)); }
                     int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
                     _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.0f);
@@ -2571,17 +2585,17 @@ namespace Deck.UI
         /// Le guide de Salem (coupé pendant ce test) : sa bulle posée à la main sur l'écran du moment, à la place qu'elle y aurait ;
         /// sa place au journal, une capture dans salem/, puis on la retire.
         /// </summary>
-        private IEnumerator GuideOverlay(string key, string shot)
+        private IEnumerator GuideOverlay(string key, string shot, bool withOff = false)
         {
             // une cinématique (la possession, une révélation) peut couvrir l'écran : on la passe d'abord
             for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
             Screen.DebugDismissNotice(); yield return null;
-            RectTransform b = Screen.DebugGuideShow(key);
+            RectTransform b = Screen.DebugGuideShow(key, withOff);
             Check(b != null, "Salem : la bulle « " + key + " » se pose sur cet écran");
             if (b == null) yield break;
             yield return new WaitForSecondsRealtime(0.3f);
             Debug.Log("[CLIC] bulle de Salem « " + key + " » : x " + Mathf.RoundToInt(b.anchoredPosition.x) + " à " + Mathf.RoundToInt(b.anchoredPosition.x + b.sizeDelta.x)
-                      + ", y " + Mathf.RoundToInt(-b.anchoredPosition.y) + " à " + Mathf.RoundToInt(-b.anchoredPosition.y + b.sizeDelta.y));
+                      + ", y " + Mathf.RoundToInt(-b.anchoredPosition.y) + " à " + Mathf.RoundToInt(-b.anchoredPosition.y + b.sizeDelta.y) + (Screen.DebugGuideHidden > 0 ? " ; phrases cachées sous la bulle : " + Screen.DebugGuideHidden : ""));
             yield return Shot("../salem/unity_bulle_" + shot + ".png");
             Screen.DebugGuideShow(null);
             yield return null;
