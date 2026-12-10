@@ -402,15 +402,19 @@ namespace Deck.UI
                 _gridCrownFor = g.chief;
                 if (pop) { _gridCrownAt = Now; DebugGridCrowns++; Sfx.Play("vote_resultat", 0.6f, 1.0f); }
             }
+            // à l'encre (pièces de pagekit.js) : pas de billet ni de cadre, un trait sous la rangée ; le lavis jaune n'apparaît qu'au nouveau Chef
+            bool ink = GridInk;
+            Color rest = ink ? new Color(1f, 1f, 1f, 0f) : GridSeenPaper, flash = ink ? Color.white : UiKit.Ochre;
             for (int i = 0; i < f.seats.Count; i++)
             {
                 F.SeatV s = f.seats[i];
                 float cx = GridSeatX(i);
-                Image chip = GridBox(_phase, GridSeenPaper, "Joueur " + s.name);
+                Image chip = ink ? Img(_phase, "lavis_jaune", "Joueur " + s.name) : GridBox(_phase, GridSeenPaper, "Joueur " + s.name);
+                if (ink) chip.color = rest;
                 Place(chip.rectTransform, cx, 258f, 222f, 56f);
-                UiKit.InkOutline(chip.gameObject, 2f);
+                if (!ink) UiKit.InkOutline(chip.gameObject, 2f);
                 Image sign = Img(chip.transform, "signe_" + s.classId, "Signe");
-                Local(sign.rectTransform, -86f, 0f, 40f, 40f);
+                Local(sign.rectTransform, -86f, 0f, ink ? 44f : 40f, ink ? 44f : 40f);
                 bool chief = g.chief == s.player;
                 TextMeshProUGUI nm = Txt(chip.transform, ClueName(f, s.player, me), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 12; nm.fontSizeMax = 19;
@@ -438,14 +442,19 @@ namespace Deck.UI
                             float drop = 1f - Mathf.Pow(1f - Mathf.Clamp01(u / 0.55f), 3f);
                             float k = Mathf.Lerp(2.6f, 1f, drop) + (u > 0.55f ? Mathf.Sin((u - 0.55f) / 0.45f * Mathf.PI) * 0.18f : 0f);
                             crt.localScale = new Vector3(k, k, 1f);
-                            paper.color = Color.Lerp(UiKit.Ochre, GridSeenPaper, Mathf.Clamp01(u * 1.2f));
-                            if (u >= 1f) { crt.localScale = Vector3.one; paper.color = GridSeenPaper; return false; }
+                            paper.color = Color.Lerp(flash, rest, Mathf.Clamp01(u * 1.2f));
+                            if (u >= 1f) { crt.localScale = Vector3.one; paper.color = rest; return false; }
                             return true;
                         });
                     }
                 }
-                Image p = Img(chip.transform, s.ready ? "pastille_pret" : "pastille_attente", "Prêt");
+                Image p = Img(chip.transform, ink ? (s.ready ? "coche_encre" : "attente_encre") : s.ready ? "pastille_pret" : "pastille_attente", "Prêt");
                 Local(p.rectTransform, 94f, 0f, 24f, 24f);
+            }
+            if (ink && f.seats.Count > 0)
+            {
+                Image line = Img(_phase, "souligne_encre", "Trait sous les joueurs");
+                PlaceTL(line.rectTransform, GridRx, 292f, GridRw - 20f, 8f);
             }
         }
 
@@ -465,6 +474,7 @@ namespace Deck.UI
 
         private void GridMoveZone(F.FlowView f, F.GridV g, int me)
         {
+            if (GridInk) { GridMoveRose(f, g, me); return; }
             Vector2[] pos = { new Vector2(1415f, 372f), new Vector2(1670f, 505f), new Vector2(1415f, 560f), new Vector2(1160f, 505f) };
             int mine = me >= 0 && me < g.votes.Count ? g.votes[me] : -2;
             for (int d = 0; d < 4; d++)
@@ -492,6 +502,7 @@ namespace Deck.UI
 
         private void GridElectZone(F.FlowView f, F.GridV g, int me)
         {
+            if (GridInk) { GridElectSeals(f, g, me); return; }
             F.SeatV mine = f.seats.FirstOrDefault(s => s.player == me);
             bool voted = mine != null && mine.ready;
             for (int i = 0; i < f.seats.Count; i++)
@@ -886,6 +897,12 @@ namespace Deck.UI
             int more = Mathf.Max(0, rows.Count - max);
             TextMeshProUGUI h = Txt(_phase, "CE QUI A ÉTÉ DIT SUR LA PORTE" + (more > 0 ? "  (+ " + more + " plus anciennes)" : ""), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
             PlaceTL(h.rectTransform, GridRx, 663f, GridRw - 20f, 26f);
+            bool ink = GridInk;
+            if (ink)
+            {
+                Image ul = Img(_phase, "souligne_encre", "Trait sous le titre");
+                PlaceTL(ul.rectTransform, GridRx, 688f, 430f, 6f);
+            }
             float w = GridRw - 20f;
             int shown = Mathf.Min(rows.Count, max);
             for (int i = 0; i < shown; i++)
@@ -894,12 +911,24 @@ namespace Deck.UI
                 string k = GridAnnKey(a);
                 bool on = !a.old && _gridChecked.Contains(k);
                 float y = 712f + i * 36f;
-                Image row = GridBox(_phase, on ? new Color(0.95f, 0.75f, 0.2f, 0.32f) : new Color(1f, 1f, 1f, 0f), "Annonce " + i);
+                Image row = GridBox(_phase, on && !ink ? new Color(0.95f, 0.75f, 0.2f, 0.32f) : new Color(1f, 1f, 1f, 0f), "Annonce " + i);
                 PlaceTL(row.rectTransform, GridRx, y - 16f, w, 32f);
-                Image box = GridBox(row.transform, a.old ? GridDonePaper : GridSeenPaper, "Case à cocher");
-                Local(box.rectTransform, -w * 0.5f + 16f, 0f, 22f, 22f);
-                UiKit.InkOutline(box.gameObject, 2f);
-                if (on) { Image tick = GridBox(box.transform, UiKit.Ink, "Coché"); Local(tick.rectTransform, 0f, 0f, 12f, 12f); }
+                if (ink)
+                {
+                    // une annonce cochée : un coup de lavis jaune, comme au surligneur ; la case est tracée à l'encre
+                    if (on) { Image wash = Img(row.transform, "lavis_jaune", "Surligné"); wash.raycastTarget = false; Local(wash.rectTransform, 0f, 0f, w, 30f); }
+                    Image box = Img(row.transform, on ? "case_encre_cochee" : "case_encre", "Case à cocher");
+                    box.raycastTarget = false;
+                    if (a.old) box.color = new Color(1f, 1f, 1f, 0.45f);
+                    Local(box.rectTransform, -w * 0.5f + 16f, 0f, 26f, 26f);
+                }
+                else
+                {
+                    Image box = GridBox(row.transform, a.old ? GridDonePaper : GridSeenPaper, "Case à cocher");
+                    Local(box.rectTransform, -w * 0.5f + 16f, 0f, 22f, 22f);
+                    UiKit.InkOutline(box.gameObject, 2f);
+                    if (on) { Image tick = GridBox(box.transform, UiKit.Ink, "Coché"); Local(tick.rectTransform, 0f, 0f, 12f, 12f); }
+                }
                 Image dot = Img(row.transform, "pastille_nombre", "Qui");
                 dot.color = GridAuthorColor(f, a.by);
                 Local(dot.rectTransform, -w * 0.5f + 46f, 0f, 20f, 20f);
