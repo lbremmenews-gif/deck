@@ -25,6 +25,8 @@ namespace Deck.UI
 
         public static string LastKey { get; private set; } = "";
         public static string LastSubtitle { get; private set; } = "";
+        /// <summary>Répliques vraiment dites (celles qu'un film a tues ne comptent pas), pour les essais.</summary>
+        public static int Spoken { get; private set; }
 
         private static Narrator Instance
         {
@@ -55,6 +57,7 @@ namespace Deck.UI
             if (string.IsNullOrEmpty(key)) return false;
             LastKey = key; LastSubtitle = subtitle ?? "";
             if (!Application.isPlaying || FilmPlayer.Hushing) return false; // un film plein écran joue : le Lecteur se tait
+            Spoken++;
             AudioClip clip = Resources.Load<AudioClip>("Audio/VoixOff/" + key);
             float life = Mathf.Max(seconds, 2.5f);
             bool sound = false;
