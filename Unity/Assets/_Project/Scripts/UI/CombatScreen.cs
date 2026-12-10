@@ -2542,12 +2542,12 @@ namespace Deck.UI
             GuideMenuRow(panel, 50f); // Salem guide le premier joueur : oui, non, tout redire
             if (_seats.LocalSeats)
             {
-                Button a = KitButton(panel, "bouton_creme", "NOUVELLE PARTIE", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); NewGameRequested?.Invoke(); });
-                Center(a, 0, 208);
+                Button a = KitButton(panel, "bouton_creme", "NOUVELLE PARTIE", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); NewGameRequested?.Invoke(); });
+                Center(a, 0, 194);
                 if (DebugBar)
                 {
-                    Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
-                    Center(b, 0, 288);
+                    Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
+                    Center(b, 0, 270);
                 }
             }
             else
@@ -2571,17 +2571,18 @@ namespace Deck.UI
                     }
                 }
             }
-            Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 380, 76, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
-            Center(col, 0, 122);
+            Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
+            Center(col, 0, 118);
             // Quitter le jeu ; Échap referme le menu. En ligne, à côté : quitter seulement la partie (retour à l'accueil).
             bool leave = !_seats.LocalSeats && _seats.Leave != null;
-            Button q = KitButton(panel, "bouton_sombre", "QUITTER LE JEU", 0, 0, leave ? 310 : 380, 76, leave ? 20 : 22, UiKit.Cream, () => Application.Quit());
-            Center(q, leave ? 165f : 0f, 366);
+            // boutons de 70 tous les 76 : QUITTER LE JEU finit à y 921, FERMER commence à y 935 (capture du 10 décembre : ils se touchaient)
+            Button q = KitButton(panel, "bouton_sombre", "QUITTER LE JEU", 0, 0, leave ? 310 : 380, 70, leave ? 20 : 22, UiKit.Cream, () => Application.Quit());
+            Center(q, leave ? 165f : 0f, 346);
             if (leave)
             {
                 Action go = _seats.Leave;
-                Button lp = KitButton(panel, "bouton_creme", "QUITTER LA PARTIE", 0, 0, 310, 76, 20, UiKit.Ink, () => { ClosePopup(); go(); });
-                Center(lp, -165f, 366);
+                Button lp = KitButton(panel, "bouton_creme", "QUITTER LA PARTIE", 0, 0, 310, 70, 20, UiKit.Ink, () => { ClosePopup(); go(); });
+                Center(lp, -165f, 346);
             }
         }
 

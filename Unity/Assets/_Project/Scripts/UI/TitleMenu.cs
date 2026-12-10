@@ -735,6 +735,33 @@ namespace Deck.UI
             _simPointer = new Vector2(660, 620);
             yield return new WaitForSecondsRealtime(0.4f);
             yield return Shot(Path.Combine(dir, "unity_demarrage.png"));
+            // La page Réglages (avec la ligne CONSEILS DE SALEM), puis, avec « -deck-guide », la bulle d'accueil de Salem et son « NE PLUS M'AIDER ».
+            _simPointer = new Vector2(-999, -999);
+            Show(Page.Settings);
+            yield return new WaitForSecondsRealtime(0.6f);
+            yield return Shot(Path.Combine(dir, "unity_reglages.png"));
+            Show(Page.Title);
+            yield return new WaitForSecondsRealtime(0.4f);
+            if (!SalemGuide.TestOff)
+            {
+                string saved = SalemGuide.DebugSaveState();
+                SalemGuide.Restart();
+                Show(Page.Title);
+                yield return new WaitForSecondsRealtime(0.8f);
+                var bubble = _page != null ? _page.Find("Bulle de Salem") as RectTransform : null;
+                if (bubble != null) Debug.Log("[TITRE] bulle d'accueil de Salem : x " + Mathf.RoundToInt(bubble.anchoredPosition.x) + " à " + Mathf.RoundToInt(bubble.anchoredPosition.x + bubble.sizeDelta.x)
+                                             + ", y " + Mathf.RoundToInt(-bubble.anchoredPosition.y) + " à " + Mathf.RoundToInt(-bubble.anchoredPosition.y + bubble.sizeDelta.y));
+                else Debug.Log("[TITRE] bulle d'accueil de Salem : ABSENTE");
+                yield return Shot(Path.Combine(dir, "unity_salem_accueil.png"));
+                bool pressed = SalemGuide.DebugPress(bubble, "Ne plus m'aider");
+                yield return null;
+                Debug.Log("[TITRE] NE PLUS M'AIDER : " + (pressed ? "cliqué" : "INTROUVABLE") + ", réglage " + (SalemGuide.Wanted ? "OUI (ÉCHEC)" : "NON") + ", bulle " + (bubble == null ? "partie" : "ENCORE LÀ"));
+                yield return Shot(Path.Combine(dir, "unity_salem_accueil_non.png"));
+                SalemGuide.DebugRestoreState(saved);
+                Show(Page.Title);
+                yield return new WaitForSecondsRealtime(0.4f);
+            }
+            _simPointer = new Vector2(660, 620);
             // les jouets de l'accueil : l'œil cligne, une carte au pied de l'échelle saute (comme après un clic)
             _blinkUntil = Time.time + 0.3f; if (_footHopAt.Length > 1) _footHopAt[1] = Time.time;
             yield return new WaitForSecondsRealtime(0.12f);

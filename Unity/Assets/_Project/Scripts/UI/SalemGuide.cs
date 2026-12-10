@@ -84,6 +84,29 @@ namespace Deck.UI
 
         public static int SeenCount => SeenSet.Count;
 
+        /// <summary>Tests (« -deck-guide ») : garder le réglage et les bulles lues du joueur, pour les lui rendre après la série de captures.</summary>
+        public static string DebugSaveState() => PlayerPrefs.GetInt(OnKey, 1) + "|" + PlayerPrefs.GetString(SeenKey, "");
+
+        public static void DebugRestoreState(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return;
+            int bar = s.IndexOf('|');
+            PlayerPrefs.SetInt(OnKey, bar > 0 && s.Substring(0, bar) == "0" ? 0 : 1);
+            PlayerPrefs.SetString(SeenKey, bar >= 0 ? s.Substring(bar + 1) : "");
+            PlayerPrefs.Save();
+            _seen = null;
+        }
+
+        /// <summary>Tests : appuie sur un bouton de la bulle (« Compris » ou « Ne plus m'aider »), comme un clic.</summary>
+        public static bool DebugPress(RectTransform bubble, string button)
+        {
+            Transform t = bubble != null ? bubble.Find(button) : null;
+            Button b = t != null ? t.GetComponent<Button>() : null;
+            if (b == null) return false;
+            b.onClick.Invoke();
+            return true;
+        }
+
         // ------------------------------------------------------------------ ce que dit Salem
 
         /// <summary>Une bulle : son texte, et où elle se pose sur la toile 1920 x 1080 (x du bord gauche ; y du haut, ou du bas si bottom).</summary>
@@ -92,11 +115,15 @@ namespace Deck.UI
             public string key, text;
             public float x, y;
             public bool bottom;
+            public float w;          // largeur (0 : W) ; Salem compris
+            public bool reader;      // posée dans la bande du Lecteur (combat) : sa phrase attend sous la bulle
+
+            public Tip At(float nx, float ny, bool nbottom) => new Tip { key = key, text = text, x = nx, y = ny, bottom = nbottom, w = w, reader = false };
         }
 
         // Places : en combat, la bande libre sous la barre du haut, entre les autres joueurs et les bulles des anges ;
         // sur la carte, le bas de la page de droite ; ailleurs, le bas de l'écran, au-dessus de la ligne du Lecteur.
-        private static Tip Fight(string key, string text) => new Tip { key = key, text = text, x = 430f, y = 82f };
+        private static Tip Fight(string key, string text) => new Tip { key = key, text = text, x = 430f, y = 82f, reader = true };
         private static Tip Map(string key, string text) => new Tip { key = key, text = text, x = 1180f, y = 992f, bottom = true };
         private static Tip Low(string key, string text) => new Tip { key = key, text = text, x = 620f, y = 1000f, bottom = true };
 
@@ -104,7 +131,9 @@ namespace Deck.UI
         {
             new Tip { key = "accueil", x = 1080f, y = 640f, text = "Je suis Salem. Je tiens le bazar du Carole Hotel, et je te guide pour ta première partie. Pour essayer, clique JOUER SEUL : des robots tiennent les autres sièges." },
 
-            Low("bagage", "Avant de partir, choisis un bagage : c'est un bonus que tu gardes toute la partie. Lis-les, clique celui qui te plaît. Les autres choisissent en même temps."),
+            // le Bagage : en haut à droite, entre le titre (x 1052) et la liste des joueurs (x 1741), au-dessus des malles (y 295) ;
+            // la phrase du bas dit déjà que les autres choisissent en même temps
+            new Tip { key = "bagage", x = 1050f, y = 70f, w = 670f, text = "Avant de partir, choisis un bagage : c'est un bonus que tu gardes toute la partie. Lis-les, clique celui qui te plaît." },
             Low("possede", "Psst. Cette partie, c'est toi le possédé. Joue comme les autres, aide juste assez pour qu'on te croie, et fais perdre la table sans te faire voir. Je ne dirai rien."),
 
             Map("election", "On élit un Chef. Lui seul verra les cases autour de la table, et lui seul lira la boule de voyance. Clique le joueur que tu veux. Prends quelqu'un que tu crois honnête."),
@@ -118,17 +147,25 @@ namespace Deck.UI
             Fight("combat_anges", "Au-dessus des anges : le coup qu'ils préparent. Ils frappent toute la table. Joue de l'Armure pour encaisser ; elle ne tient qu'un tour."),
             Fight("combat_fin", "Plus d'énergie, ou plus rien à jouer ? Clique FIN DU TOUR, à droite. Quand tout le monde a fini, les anges frappent, puis tu pioches une main neuve."),
             Fight("combat_mots", "Un mot en gras, une pastille, un ange t'échappe ? Laisse ta souris dessus : c'est expliqué. Tout le jeu se feuillette avec Échap, puis COLLECTION."),
-            Fight("melchisedech", "Te voilà Melchisédech. Tes cartes sont en bas : pose-les sur les héros, face cachée si tu veux les surprendre. Fais-les tous tomber."),
+            new Tip { key = "melchisedech", x = 600f, y = 82f, reader = true, text = "Te voilà Melchisédech. Tes cartes sont en bas : pose-les sur les héros, face cachée si tu veux les surprendre. Fais-les tous tomber." }, // à droite de TES BONUS (x 583)
 
-            Low("paquets", "Bien joué. Choisis un paquet : ses cartes entrent dans ton deck, et tes cartes de base en sortent. Reprends toujours le même style, celui marqué « ton style » : c'est comme ça qu'un deck devient fort."),
+            // les paquets : en haut, sur le ruban VICTOIRE et le bilan du combat (déjà lus) ; cartes, PRENDRE et phrase du bas libres
+            new Tip { key = "paquets", x = 600f, y = 70f, text = "Bien joué. Choisis un paquet : ses cartes entrent dans ton deck. Reprends le style marqué « ton style » : c'est ainsi qu'un deck devient fort." },
             Low("souvenir", "Une carte à gagner. Prends celle qui va avec les cartes que tu as déjà, ou ne prends rien : un deck trop gros pioche moins souvent ses bonnes cartes."),
-            Low("evenement", "Un événement. Lisez-le à voix haute, discutez, puis chacun clique son choix. Ils paient fort quand la table vote bien. Le possédé vote aussi, pense-y."),
-            Low("hotel", "Bienvenue au Carole Hotel. On t'a soigné en entrant. La Taupe améliore une de tes cartes, c'est offert. Moi, je vends : clique LE BAZAR DE SALEM. Pour repartir, la flèche rouge en bas à droite."),
+            // un événement du livre : sur l'image de la page de gauche (décor) ; les choix de la page de droite restent libres. Les Backrooms : CombatScreen.GuidePlace
+            new Tip { key = "evenement", x = 60f, y = 300f, text = "Un événement. Lisez-le à voix haute, discutez, puis chacun clique son choix. Ils paient fort quand la table vote bien. Le possédé vote aussi, pense-y." },
+            // le hall : sur le couloir et le mur (décor), entre la colonne des PV, la carte de la Taupe (x 1005) et ta carte (y 455)
+            new Tip { key = "hotel", x = 280f, y = 220f, text = "Bienvenue au Carole Hotel. On t'a soigné en entrant. La Taupe améliore une de tes cartes, c'est offert. Moi, je vends : clique LE BAZAR DE SALEM. Pour repartir, la flèche rouge en bas à droite." },
             Low("bazar", "Mon bazar. Des cartes, des mentions à coller sur tes cartes, des fioles, une nuit de plus. Tes pièces sont comptées en haut à gauche. Tout a un prix. Échap pour revenir au hall."),
-            Low("epreuve", "Une épreuve. On y gagne des bons pour interroger la Taupe sur le possédé. La règle change à chaque fois : lis-la avant de cliquer."),
-            Low("veillee", "La Veillée. Chacun interroge la Taupe en secret, et ses réponses sont des pistes sur le possédé. Elles vont dans ton carnet. Attention : la nuit, une piste peut mentir."),
-            Low("depositions", "Le tribunal commence. Chacun peut poser devant la table une fiche de la Taupe, vraie ou fausse, ou ne rien poser. Elles seront toutes retournées en même temps."),
-            Low("tribunal", "Le vote du tribunal. Désignez celui que vous croyez possédé : clique son nom. Parlez-vous avant, regardez les procès-verbaux. Un seul tribunal par partie."),
+            // l'épreuve : la page de droite, vide, à droite des cartes (x 1165)
+            new Tip { key = "epreuve", x = 1170f, y = 300f, text = "Une épreuve. On y gagne des bons pour interroger la Taupe sur le possédé. La règle change à chaque fois : lis-la avant de cliquer." },
+            // la Veillée : en haut à droite, sur la lune (décor) et la fin de la phrase d'aide ; « Nuit 1 » (x 1090), le carnet (y 268) et les fiches du bas libres
+            new Tip { key = "veillee", x = 1095f, y = 70f, w = 805f, text = "La Veillée : chacun interroge la Taupe en secret, ses réponses vont dans ton carnet. Une piste peut mentir." },
+            // les dépositions : la page de droite est vide au-dessus du banc (cartes jusqu'à x 1165, banc à y 555)
+            new Tip { key = "depositions", x = 1170f, y = 300f, text = "Le tribunal commence. Chacun peut poser devant la table une fiche de la Taupe, vraie ou fausse, ou ne rien poser. Elles seront toutes retournées en même temps." },
+            // le vote : en haut, sur le titre et la phrase d'aide (elle dit la même chose), au-dessus du compte des bulletins (y 280) ;
+            // les cartes des héros (y 400 à 720), la fiche blanche et les fiches du bas (y 805) restent libres. Deux lignes : la bulle est large (x 540 à 1400, la pendule à x 1497).
+            new Tip { key = "tribunal", x = 540f, y = 70f, w = 860f, text = "Le vote du tribunal. Clique la carte de celui que tu crois possédé, ou glisse la fiche blanche. Un seul tribunal par partie." },
             Low("conseil", "Le Conseil. On regarde ce que chacun a fait, on élit un Chef, on donne les Atouts par vote. Suis les étapes une à une, et vote en cliquant."),
         };
 
@@ -150,27 +187,28 @@ namespace Deck.UI
             root.anchorMin = root.anchorMax = new Vector2(0f, 1f);
             root.pivot = new Vector2(0f, 1f);
 
+            float bw = tip.w > 0f ? tip.w : W;
             const float paperX = 74f, pad = 22f, textX = paperX + 64f;
-            float textW = W - textX - pad;
+            float textW = bw - textX - pad;
             TextMeshProUGUI body = Label(root, art, tip.text ?? "", 21f, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.lineSpacing = 4f;
             float th = body.GetPreferredValues(tip.text ?? "", textW, 0f).y;
             float h = Mathf.Max(MinH, 16f + 28f + 8f + th + 14f + 50f + 16f);
             height = h;
-            root.sizeDelta = new Vector2(W, h);
+            root.sizeDelta = new Vector2(bw, h);
 
-            Image shadow = Box(root, "Ombre", new Color(0f, 0f, 0f, 0.22f)); TL(shadow.rectTransform, paperX + 6f, 6f, W - paperX, h);
-            Image ink = Box(root, "Bord", UiKit.Ink); TL(ink.rectTransform, paperX, 0f, W - paperX, h);
+            Image shadow = Box(root, "Ombre", new Color(0f, 0f, 0f, 0.22f)); TL(shadow.rectTransform, paperX + 6f, 6f, bw - paperX, h);
+            Image ink = Box(root, "Bord", UiKit.Ink); TL(ink.rectTransform, paperX, 0f, bw - paperX, h);
             ink.raycastTarget = true; // un clic sur la bulle ne traverse pas vers l'écran dessous
-            Image paper = Box(root, "Papier", UiKit.Cream); TL(paper.rectTransform, paperX + 3f, 3f, W - paperX - 6f, h - 6f);
+            Image paper = Box(root, "Papier", UiKit.Cream); TL(paper.rectTransform, paperX + 3f, 3f, bw - paperX - 6f, h - 6f);
             Image stripe = Box(root, "Liseré", UiKit.Red); TL(stripe.rectTransform, paperX + 3f, 3f, 8f, h - 6f);
 
             TextMeshProUGUI name = Label(root, art, "SALEM", 20f, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
             name.characterSpacing = 6f;
             TL(name.rectTransform, textX, 14f, 200f, 28f);
             TextMeshProUGUI role = Label(root, art, "le chat du Carole Hotel", 16f, UiKit.Muted, false, TextAlignmentOptions.MidlineRight);
-            TL(role.rectTransform, W - pad - 260f, 14f, 260f, 28f);
+            TL(role.rectTransform, bw - pad - 260f, 14f, 260f, 28f);
             Image rule = Box(root, "Filet", UiKit.Ink); TL(rule.rectTransform, textX, 44f, textW, 2f);
             body.transform.SetAsLastSibling();
             TL(body.rectTransform, textX, 52f, textW, th + 4f);
@@ -190,7 +228,7 @@ namespace Deck.UI
             Image ok = Box(root, "Compris", kit != null ? Color.white : UiKit.Ochre);
             ok.sprite = kit;
             if (kit == null) UiKit.InkOutline(ok.gameObject, 3f);
-            TL(ok.rectTransform, W - pad - 170f, by, 170f, 50f);
+            TL(ok.rectTransform, bw - pad - 170f, by, 170f, 50f);
             TextMeshProUGUI okT = Label(ok.transform, art, "COMPRIS", 18f, UiKit.Ink, true, TextAlignmentOptions.Center);
             okT.characterSpacing = 3f; UiKit.Stretch(okT.rectTransform);
             if (kit != null) okT.margin = new Vector4(8f, 0f, 14f, 8f); // les boutons du kit portent leur ombre en bas à droite
@@ -251,7 +289,7 @@ namespace Deck.UI
         /// <summary>Place la bulle d'après sa fiche (haut ou bas donné), sans sortir de la toile.</summary>
         public static void Place(RectTransform bubble, Tip tip, float height, float stageW = 1920f, float stageH = 1080f)
         {
-            float x = Mathf.Clamp(tip.x, 8f, stageW - W - 14f);
+            float x = Mathf.Clamp(tip.x, 8f, stageW - (tip.w > 0f ? tip.w : W) - 14f);
             float y = tip.bottom ? tip.y - height : tip.y;
             y = Mathf.Clamp(y, 70f, stageH - height - 64f);
             bubble.anchoredPosition = new Vector2(x, -y);

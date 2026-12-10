@@ -23,6 +23,35 @@ namespace Deck.UI
         /// <summary>Tests : la bulle à l'écran (vide : aucune).</summary>
         public string DebugGuideKey => _guideBubble != null ? _guideKey : "";
 
+        /// <summary>Tests : l'écran a une bulle à montrer (elle arrive dans un instant).</summary>
+        public bool DebugGuidePending => SalemGuide.Enabled && GuideKey() != null;
+
+        /// <summary>Tests : la bulle à l'écran, pour lire sa place.</summary>
+        public RectTransform DebugGuideBubble => _guideBubble;
+
+        /// <summary>Tests : clic sur « COMPRIS » ou sur « NE PLUS M'AIDER » de la bulle à l'écran.</summary>
+        public bool DebugGuidePress(bool off) => SalemGuide.DebugPress(_guideBubble, off ? "Ne plus m'aider" : "Compris");
+
+        private bool _guideHold; // tests : bulle posée à la main, gardée telle quelle jusqu'à DebugGuideShow(null)
+
+        /// <summary>
+        /// Tests (captures au clic, le guide coupé) : pose la bulle « key » à la place qu'elle aurait sur cet écran-ci, même déjà lue ;
+        /// null la retire. Rend la bulle, pour lire sa place.
+        /// </summary>
+        public RectTransform DebugGuideShow(string key)
+        {
+            DropGuide();
+            _guideHold = false;
+            SalemGuide.Tip tip = key != null ? GuidePlace(SalemGuide.Get(key)) : null;
+            if (tip == null || _stage == null || _popup == null) return null;
+            if (_guideLayer == null) _guideLayer = Layer("Salem");
+            _guideLayer.SetSiblingIndex(Mathf.Max(0, _popup.GetSiblingIndex() - 1));
+            _guideKey = key; _guideSince = Now; _guideHold = true;
+            _guideBubble = SalemGuide.Build(_guideLayer, _art, tip, () => DebugGuideShow(null), null, out _guideH);
+            SalemGuide.Place(_guideBubble, tip, _guideH, StageW, StageH);
+            return _guideBubble;
+        }
+
         /// <summary>La situation du moment qui a encore quelque chose à apprendre au joueur ; null : rien à dire.</summary>
         private string GuideKey()
         {
@@ -62,7 +91,8 @@ namespace Deck.UI
                         c.round >= 2 ? "combat_mots" : null);
                 }
                 case F.FlowPhase.Reward:
-                    if (f.reward == null || f.reward.done) return null;
+                    // après l'image de fin du combat (VICTOIRE, ou le procès-verbal) : la bulle arrive sur l'écran du choix
+                    if (f.reward == null || f.reward.done || !_rewardIntroDone) return null;
                     return First(f.reward.packSize > 1 ? "paquets" : "souvenir");
                 case F.FlowPhase.Event:
                     return f.evt != null && f.evt.stage == 0 && f.evt.myVote == -2 ? First("evenement") : null;
@@ -88,6 +118,7 @@ namespace Deck.UI
         private void TickGuide(float now)
         {
             if (_stage == null || _popup == null) return;
+            if (_guideHold) { if (_guideBubble != null) return; _guideHold = false; }
             bool hidden = _popupOpen || _colOpen || _colOnly || InputBlocked || DebugBoardOpen || _stepLayer != null || NoticeOpen;
             string key = SalemGuide.Enabled && !hidden ? GuideKey() : null;
             if (_guideBubble != null && _guideKey == GuideBye)
@@ -105,13 +136,13 @@ namespace Deck.UI
             if (_guideBubble == null)
             {
                 if (key == null || now < _guideNextAt) return;
-                SalemGuide.Tip tip = SalemGuide.Get(key);
+                SalemGuide.Tip tip = GuidePlace(SalemGuide.Get(key));
                 if (tip == null) return;
                 if (_guideLayer == null) _guideLayer = Layer("Salem");
                 _guideKey = key; _guideSince = now;
                 _guideBubble = SalemGuide.Build(_guideLayer, _art, tip, GuideOk, GuideOff, out _guideH);
                 SalemGuide.Place(_guideBubble, tip, _guideH, StageW, StageH);
-                _guideTop = !tip.bottom;
+                _guideTop = tip.reader;
                 Sfx.Varied("miaou", 0.35f, 0.08f);
             }
             // une bulle posée en haut (combat) prend la bande du Lecteur : sa phrase attend que la bulle s'en aille
@@ -124,6 +155,27 @@ namespace Deck.UI
             _guideBubble.localScale = new Vector3(s, s, 1f);
             RectTransform cat = SalemGuide.CatOf(_guideBubble);
             if (cat != null) cat.localScale = new Vector3(1f, 1f + 0.015f * Mathf.Sin(now * 2.2f), 1f);
+        }
+
+        /// <summary>
+        /// La place de la bulle sur cet écran-ci. Le possédé, sur la carte, a ses sabotages au bas de la page de droite (y 890 à 1006)
+        /// et ce qui a été dit sur la Porte juste au-dessus (y 663 à 872) : la page de droite n'a plus de place. Sa bulle se pose sur le
+        /// plateau, du côté loin de l'épingle (deux rangées en haut, ou en bas) : les cases voisines, celles qu'il sabote, restent libres.
+        /// </summary>
+        private SalemGuide.Tip GuidePlace(SalemGuide.Tip tip)
+        {
+            if (tip == null) return null;
+            F.FlowView f = Flow;
+            // les Backrooms : la feuille scotchée au mur (x 884 à 1742) est vide sous « Clique une porte » (y 735) ; les portes restent libres
+            if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugBackroomsRoom) return tip.At(960f, 975f, true);
+            if (f == null || !f.possessed || f.grid == null || f.grid.coups.Count == 0) return tip;
+            var ph = (F.FlowPhase)f.phase;
+            if (ph != F.FlowPhase.Election && ph != F.FlowPhase.Lantern && ph != F.FlowPhase.GrandMap) return tip;
+            float cell = GridSide / Mathf.Max(1, f.grid.n);
+            const float h = 214f; // une bulle de quatre lignes
+            // en haut si la rangée au-dessus de l'épingle commence sous la bulle ; sinon en bas
+            bool up = GridY0 + (f.grid.y - 1) * cell >= GridY0 + 4f + h;
+            return up ? tip.At(GridX0, GridY0 + 4f, false) : tip.At(GridX0, GridY0 + GridSide - 4f, true);
         }
 
         private void DropGuide()
@@ -145,15 +197,15 @@ namespace Deck.UI
         /// <summary>« NE PLUS M'AIDER » : Salem se tait. Il revient par le menu Échap.</summary>
         private void GuideOff()
         {
-            SalemGuide.Tip from = SalemGuide.Get(_guideKey);
+            SalemGuide.Tip from = GuidePlace(SalemGuide.Get(_guideKey));
             SalemGuide.Wanted = false;
             DropGuide();
             if (from == null || _guideLayer == null) return;
-            var bye = new SalemGuide.Tip { key = GuideBye, text = "Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.", x = from.x, y = from.y, bottom = from.bottom };
+            var bye = new SalemGuide.Tip { key = GuideBye, text = "Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.", x = from.x, y = from.y, bottom = from.bottom, w = from.w, reader = from.reader };
             _guideKey = GuideBye; _guideSince = Now;
             _guideBubble = SalemGuide.Build(_guideLayer, _art, bye, DropGuide, null, out _guideH);
             SalemGuide.Place(_guideBubble, bye, _guideH, StageW, StageH);
-            _guideTop = !bye.bottom;
+            _guideTop = bye.reader;
         }
 
         /// <summary>Le réglage, dans le menu Échap : oui ou non, et « tout redire ».</summary>
