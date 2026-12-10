@@ -171,6 +171,8 @@ namespace Deck.UI
             // un événement dans son lieu (CombatScreen.Scenes.cs) : les réponses sont dans la moitié gauche ; la bulle se pose comme aux Backrooms,
             // au bas de la feuille de droite (x 884 à 1742), sur la phrase d'aide qui dit la même chose
             if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugSceneOn && DebugSceneObjets > 0) return tip.At(960f, 918f, true);
+            // la chambre du Christ cosmique : pareil, au bas de la feuille de droite
+            if (f != null && DebugChristOn) return tip.At(960f, 918f, true);
             // un événement où l'on nomme un joueur (Le Fez) : les cartes des joueurs prennent la page (x 525 à 1535, la mienne comprise).
             // Une bulle étroite, sur la petite carte de l'événement à gauche (décor, x 107 à 417, y 318 à 802), avec un texte à elle.
             if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && f.evt != null && f.evt.stage == 0 && (f.evt.mode == 2 || f.evt.mode == 5) && tip.key == "evenement")

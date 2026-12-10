@@ -212,7 +212,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Le_Christ_cosmique_soigne_chacun_et_jure_une_distance()
+        public void Le_Christ_cosmique_soigne_ceux_qui_croient_et_montre_la_Porte_a_ceux_qui_regardent_par_la_lucarne()
         {
             ArcanaGame g = NewGame(41);
             for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.Elect, s == 2 ? 1 : 2)));
@@ -226,9 +226,52 @@ namespace Deck.Rules.Tests
             for (int i = 0; i < 4; i++) { g.Run.Party[i].Hp = Math.Max(1, g.Run.MaxHpOf(i) - 20); before[i] = g.Run.Party[i].Hp; }
             int ann = g.Grid.Announces.Count;
             for (int s = 0; s < 4; s++) g.Apply(FlowIntent.Of(s, IntentKind.MapMove, dir));
-            for (int i = 0; i < 4; i++) Assert.Equal(before[i] + ArcanaGame.ChristHeal, g.Run.Party[i].Hp);
-            Assert.Equal(ann + 1, g.Grid.Announces.Count);   // sa distance, juste une fois sur deux
-            Assert.Contains(g.ViewFor(0).grid.lines, l => l.Contains("regagne " + ArcanaGame.ChristHeal + " PV"));
+            // sa chambre : un choix pour chacun, en secret
+            Assert.Equal(FlowPhase.Place, g.Phase);
+            Assert.Equal("christ", g.ViewFor(0).grid.placeId);
+            Assert.Equal(new[] { ArcanaGame.ChristBelieve, ArcanaGame.ChristDoubt }, g.ViewFor(0).grid.options);
+            Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.PlaceVote, 0)));
+            Assert.Equal(0, g.ViewFor(0).grid.votes[0]);
+            Assert.Equal(-3, g.ViewFor(1).grid.votes[0]);     // on voit qu'il a choisi, pas quoi
+            Assert.Equal(-2, g.ViewFor(1).grid.votes[1]);
+            Assert.True(g.Apply(FlowIntent.Of(1, IntentKind.PlaceVote, 0)));
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.PlaceVote, 1)));
+            Assert.True(g.Apply(FlowIntent.Of(3, IntentKind.PlaceVote, 1)));
+            Assert.Equal(FlowPhase.MapInfo, g.Phase);
+            // ceux qui croient regagnent ChristHeal PV ; ceux qui ont regardé, rien
+            for (int i = 0; i < 4; i++) Assert.Equal(before[i] + (i < 2 ? ArcanaGame.ChristHeal : 0), g.Run.Party[i].Hp);
+            // deux annonces sûres que voit chacun des deux curieux, et la sienne, une fois sur deux, pour toute la table
+            Assert.Equal(ann + 3, g.Grid.Announces.Count);
+            int truth = g.Grid.DoorDistance;
+            Assert.Contains(g.ViewFor(2).grid.announces, a => a.by == -3 && a.sure && a.val == truth);
+            Assert.Single(g.ViewFor(2).grid.announces, a => a.by == -3);
+            Assert.DoesNotContain(g.ViewFor(0).grid.announces, a => a.by == -3);
+            Assert.Contains(g.ViewFor(0).grid.announces, a => a.by == -2);
+            // la table lit combien, jamais qui ; la lucarne ne parle qu'à ceux qui ont regardé
+            Assert.Contains(g.ViewFor(0).grid.lines, l => l.Contains("2 joueurs ont reçu ses mains") && l.Contains("2 joueurs ont regardé par la lucarne"));
+            Assert.Contains(truth.ToString(), g.ViewFor(3).grid.privateLine);
+            Assert.Equal("", g.ViewFor(0).grid.privateLine);
+            Assert.DoesNotContain(g.ViewFor(1).grid.lines, l => l.Contains("lucarne, tu as vu"));
+        }
+
+        [Fact]
+        public void Le_Christ_cosmique_que_personne_ne_croit_ne_jure_rien()
+        {
+            ArcanaGame g = NewGame(41);
+            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.Elect, s == 2 ? 1 : 2)));
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.MapAck)));
+            Assert.True(g.Apply(FlowIntent.Of(2, IntentKind.Announce, 3)));
+            int dir = Enumerable.Range(0, 4).First(d => g.Grid.Toward(d) != null && g.Grid.Toward(d) != g.Grid.Door);
+            MapCase c = g.Grid.Toward(dir);
+            c.Kind = CaseKind.Christ; c.Mask = CaseKind.Hidden; c.Rigged = false; c.Done = false; c.Encounter = null;
+            int ann = g.Grid.Announces.Count;
+            for (int s = 0; s < 4; s++) g.Apply(FlowIntent.Of(s, IntentKind.MapMove, dir));
+            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.PlaceVote, 1)));
+            Assert.Equal(ann + 4, g.Grid.Announces.Count);   // quatre lucarnes, et rien de lui
+            Assert.DoesNotContain(g.Grid.Announces.Skip(ann), a => a.By == -2);
+            Assert.Contains(g.ViewFor(1).grid.lines, l => l.Contains("vexé"));
+            for (int s = 0; s < 4; s++) Assert.True(g.Apply(FlowIntent.Of(s, IntentKind.MapAck)));
+            Assert.NotEqual(FlowPhase.MapInfo, g.Phase);
         }
 
         [Fact]

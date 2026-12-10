@@ -1563,10 +1563,11 @@ namespace Deck.UI
             Check(bad.Count == 0, "Victoire : aucun cadre ne mord sur un autre" + (bad.Count > 0 ? " (" + string.Join(", ", bad) + ")" : " (" + boxes.Count + " cadres)"));
         }
 
-        /// <summary>Lot X : la table arrive sur le Christ cosmique (case 13) de la grande carte ; sa carte se pose à gauche du texte.</summary>
+        /// <summary>Lot X : la table arrive sur le Christ cosmique (case 13) de la grande carte. Sa chambre en plein écran (10 déc. au soir) :
+        /// deux réponses à cliquer dans le lieu ; je regarde par la lucarne, je lis la vraie distance, seul ; la table lit combien ont cru.</summary>
         private IEnumerator LotChrist(int me)
         {
-            const int Info = (int)Deck.Rules.Flow.FlowPhase.MapInfo;
+            const int Info = (int)Deck.Rules.Flow.FlowPhase.MapInfo, PlacePh = (int)Deck.Rules.Flow.FlowPhase.Place;
             bool full = _c.fullGame;
             Deck.Authority.ArcanaAuthority.GrandMapMode = true;
             Deck.Rules.Flow.ArcanaGame.BotsSabotage = false; // pas de bandeau « Quelque chose d'horrible » ni de soucoupe devant les captures
@@ -1575,27 +1576,44 @@ namespace Deck.UI
             {
                 _c.NewGame(seed);
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
-                ok = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Info && v.flow.grid.cases.Any(c => c.x == v.flow.grid.x && c.y == v.flow.grid.y && c.kind == 13), 6000);
+                ok = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == PlacePh && v.flow.grid.placeId == "christ", 6000);
             }
             if (ok)
             {
                 _c.SelectSeat(me);
                 Settle(); yield return new WaitForSecondsRealtime(1.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
-                Check(Screen.DebugGridCard == "carte_christ", "le Christ cosmique pose sa carte à gauche du texte (« " + Screen.DebugGridCard + " »)");
                 for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
-                yield return Shot("../grande-carte/unity_christ_cosmique.png");
-                // retours de Loïc du 9 décembre au soir : couché sur son lit, des petits singes dansent autour, et il soigne
-                Check(Screen.DebugChristMonkeys == 5, "cinq petits singes dansent autour du Christ (" + Screen.DebugChristMonkeys + ")");
-                yield return new WaitForSecondsRealtime(2.0f);
-                yield return Shot("../grande-carte/unity_christ_cosmique_b.png");
-                // la bulle d'un onglet d'étage, en bas de la grande carte : elle s'affiche au-dessus de la ligne du Lecteur
-                yield return Move(new Vector2(200f, 997f)); yield return new WaitForSecondsRealtime(0.8f);
-                yield return Shot("../grande-carte/unity_bulle_onglet_etage.png");
-                yield return Move(new Vector2(1500f, 600f)); yield return new WaitForSecondsRealtime(0.3f);
-                string said = string.Join(" / ", View(me).flow.notice.lines);
-                Check(said.Contains("regagne"), "le Christ soigne la table (« " + said + " »)");
-                Debug.Log("[CLIC] Christ : derniers mots « " + said + " » ; PV " + string.Join(", ", _c.Authority.Game.Run.Party.Select(p => p.Hp)));
+                Check(Screen.DebugChristOn && Screen.DebugSceneId == "christ" && Screen.DebugSceneObjets == 2, "le Christ cosmique reçoit dans sa chambre, en plein écran, deux réponses à cliquer (" + Screen.DebugSceneObjets + ")");
+                SendMouse(new Vector2(1400f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot("../grande-carte/unity_christ_chambre.png");
+                yield return new WaitForSecondsRealtime(1.3f);
+                yield return Shot("../grande-carte/unity_christ_chambre_b.png");   // les singes ont tourné, les notes sont montées
+                // je regarde par la lucarne (réponse 1) : la longue-vue, à gauche
+                int hp0 = _c.Authority.Game.Run.Party[me].Hp;
+                yield return Click(Screen.DebugTargetStage("event:1"));
+                yield return new WaitForSecondsRealtime(0.6f);
+                Check(View(me).flow.phase == Info || (View(me).flow.grid.votes.Count > me && View(me).flow.grid.votes[me] == 1), "clic sur la longue-vue : mon choix est la lucarne");
+                int other = _c.Authority.Players.First(p => p != me);
+                Check(View(other).flow.phase != PlacePh || View(other).flow.grid.votes[me] == -3, "un autre voit que j'ai choisi, pas quoi");
+                yield return Shot("../grande-carte/unity_christ_mon_choix.png");
+                if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Info, 400))
+                {
+                    _c.SelectSeat(me);
+                    Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+                    Check(Screen.DebugChristInfo, "le compte rendu se lit dans la chambre");
+                    Check(Screen.DebugChristPrivate.Contains("lucarne"), "par la lucarne, je lis la vraie distance, moi seul (« " + Screen.DebugChristPrivate + " »)");
+                    Check(View(me).flow.grid.announces.Any(a => a.by == -3), "ma distance « sûre, toi seul » s'inscrit sur ma carte");
+                    bool otherLooked = View(other).flow.grid.privateLine.Length > 0;
+                    Check(otherLooked || !View(other).flow.grid.announces.Any(a => a.by == -3), "un autre ne voit pas ma distance (sauf s'il a regardé aussi)");
+                    Check(_c.Authority.Game.Run.Party[me].Hp == hp0, "qui regarde par la lucarne ne regagne pas de PV");
+                    yield return Shot("../grande-carte/unity_christ_compte_rendu.png");
+                    Debug.Log("[CLIC] Christ : « " + string.Join(" / ", View(me).flow.grid.lines) + " » ; PV " + string.Join(", ", _c.Authority.Game.Run.Party.Select(p => p.Hp)));
+                    yield return Click(Screen.DebugTargetStage("grid:ack"));
+                    yield return new WaitForSecondsRealtime(0.4f);
+                    Check(View(me).flow.phase != Info || View(me).flow.grid.acked, "CONTINUER referme la chambre");
+                }
+                else Check(false, "lot X : le compte rendu du Christ cosmique");
             }
             else Check(false, "lot X : la table arrive sur le Christ cosmique");
             // un événement ordinaire dans le livre du Lecteur (menus, lot 3) : carte à gauche, texte et réponses à droite
@@ -1912,9 +1930,9 @@ namespace Deck.UI
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 yield return Shot("../grande-carte/unity_lieu_a_lire.png");
                 if (!trailChecked) { trailChecked = true; Check(Screen.DebugGridTrail >= 1, "après le premier pas, hors vote de direction, le chemin fait se voit en agrafes (" + Screen.DebugGridTrail + ")"); }
-                if (Screen.DebugGridTitle.ToUpperInvariant().Contains("CHRIST"))
+                if (Screen.DebugChristInfo)
                 {
-                    Check(Screen.DebugGridCard == "carte_christ", "le Christ cosmique pose sa carte à gauche du texte (« " + Screen.DebugGridCard + " »)");
+                    Check(Screen.DebugSceneId == "christ", "le compte rendu du Christ cosmique se lit dans sa chambre");
                     yield return Shot("../grande-carte/unity_christ_cosmique_partie.png");
                 }
                 else Debug.Log("[CLIC] (le lieu lu n'est pas le Christ cosmique : « " + Screen.DebugGridTitle + " »)");

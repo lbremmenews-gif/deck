@@ -130,6 +130,8 @@
     let decor = null;
     const api = {
       C, K, L, mk, box, text, wrap, glow, vignette, sky, shadow, enseigne, bande, ev,
+      // les textes de la maquette, pour un lieu qui n'est pas un événement voté (le Christ cosmique) : à appeler en premier
+      textes: o => { ev = o; api.ev = o; },
       // le support du texte, aussi haut qu'il le faut pour les textes de l'événement
       support: (x, r, kind, o) => support(x, r, kind, Object.assign({ y1: sheetBottom(ev) }, o || {})),
       layout: v => { spec.layout = v; },

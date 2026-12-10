@@ -35,7 +35,7 @@ namespace Deck.Rules.Flow
     {
         public int x, y;          // la case d'où l'annonce a été faite
         public int val;           // « la Porte est à val pas »
-        public int by;            // siège du Chef ; -1 : un Gardien vaincu (sûre) ; -2 : le Christ cosmique (juste une fois sur deux)
+        public int by;            // siège du Chef ; -1 : un Gardien vaincu (sûre) ; -2 : le Christ cosmique (juste une fois sur deux) ; -3 : la lucarne du Christ (sûre, toi seul)
         public bool sure;
         public bool old;          // faite avant que la Porte bouge : elle ne vaut plus rien
         public int step;
@@ -91,7 +91,8 @@ namespace Deck.Rules.Flow
         public bool ballReady;    // phase Lantern, Chef seulement : la boule de voyance attend son clic (MapAck) ; ensuite lantern donne la distance
         public int lantern = -1;  // phase Lantern, Chef seulement : la distance que montre la Lanterne
         public bool ballWaiting;  // phase Lantern, pour tous : le Chef n'a pas encore touché la boule (l'écran montre le décompte de BallSeconds)
-        public string placeId = "";                        // phase Place : sacre, longue_vue, bras
+        public string placeId = "";                        // phase Place : sacre, longue_vue, bras, peage, christ
+        public string privateLine = "";                    // phase MapInfo : la ligne que ce siège est seul à lire (la lucarne du Christ cosmique), aussi au bout de lines
         public string title = "", text = "";               // phases Place et MapInfo
         public List<string> options = new List<string>();  // phase Place : les choix
         public List<string> lines = new List<string>();    // phase MapInfo : ce qui vient de se passer
@@ -137,8 +138,18 @@ namespace Deck.Rules.Flow
         /// Pour le simulateur : sabotages de cases faits, boules troublées, Pains rompus tombés, sabotages rendus par le Pain.
         public int SabDone, FogDone, BreadsBroken, SabRestored;
         public const int TresorHeal = 8, TresorUpgrades = 1;
-        /// Le Christ cosmique soigne chacun de ChristHeal PV (il ne soignait plus depuis la « vie rare » du 8 décembre ; Loïc l'a redemandé le 9 au soir).
-        public const int ChristHeal = 8;
+        /// Le Christ cosmique soigne de ChristHeal PV ceux qui croient en lui (il ne soignait plus depuis la « vie rare » du 8 décembre ; Loïc l'a redemandé
+        /// le 9 au soir). Depuis le 10 décembre au soir (« et l'event du christ cosmique ? ») : une scène plein écran, et chacun choisit en secret
+        /// de recevoir ses mains (ChristHeal PV) ou de regarder par la lucarne derrière lui (la vraie distance jusqu'à la Porte, pour soi seul).
+        public const int ChristHeal = 10;
+        public const string ChristBelieve = "Recevoir l'imposition des mains", ChristDoubt = "Regarder par la lucarne";
+        /// Ce que chaque réponse fait, et la règle en clair (l'écran du Christ, CombatScreen.Christ.cs, et sa maquette, scenes/christ.js).
+        public static readonly string ChristBelieveText = "Tu regagnes " + ChristHeal + " PV.";
+        public const string ChristDoubtText = "Tu vois la vraie distance jusqu'à la Porte. Toi seul.";
+        public static readonly string ChristRules = "Chacun choisit pour lui seul, en secret. Ses mains : tu regagnes " + ChristHeal + " PV. La lucarne : tu vois la vraie distance "
+            + "jusqu'à la Porte, toi seul. Si l'un de vous croit en lui, il jure ensuite une distance à toute la table : juste une fois sur deux. La table saura combien ont cru, jamais qui.";
+        /// Une ligne de plus pour un seul siège, sur l'écran MapInfo (la lucarne). Remise à zéro à chaque nouvel écran MapInfo.
+        private string[] _gPrivate;
 
         private static readonly string[] DirNames = { "nord", "est", "sud", "ouest" };
 
@@ -475,13 +486,12 @@ namespace Deck.Rules.Flow
                         break;
                     }
                 case CaseKind.Christ:
-                    {
-                        MapAnnounce a = Grid.AnnounceChrist();
-                        // Retour de Loïc (9 décembre au soir, après la bêta) : « il n'a pas soigné les joueurs ». Il soigne de nouveau, une seule fois par partie (un seul Christ, au 2e étage).
-                        for (int i = 0; i < N; i++) HealSeat(i, ChristHeal);
-                        Info("Le Christ cosmique", new[] { "Il vous reçoit debout sur son lit en jouant de la flûte de Pan ; des petits singes dansent en rond à ses pieds. Il vous impose les mains, très sûr de lui : chacun regagne " + ChristHeal + " PV.", "Il jure que la Porte est à " + Pas(a.Val) + " d'ici. Il a raison une fois sur deux." }, "christ_cosmique");
-                        break;
-                    }
+                    // Le Christ cosmique (10 décembre au soir) : sa chambre en plein écran, et un choix pour chacun, en secret (ResolveChrist).
+                    StartPlace("christ", "Le Christ cosmique",
+                        "Une chambre au bout d'un couloir qui n'en finit pas. Il vous reçoit debout sur son lit, en robe blanche, et joue de la flûte de Pan ; "
+                        + "des petits singes dansent en rond à ses pieds. Il propose de vous imposer les mains. Derrière vous, une lucarne et une longue-vue donnent sur tout l'étage.",
+                        new[] { ChristBelieve, ChristDoubt });
+                    break;
                 case CaseKind.Tresor:
                     {
                         TreasuresTaken++;
@@ -621,6 +631,7 @@ namespace Deck.Rules.Flow
             if (it.Kind != IntentKind.PlaceVote || it.a < 0 || it.a >= _gOptions.Count) return false;
             _gVotes[p] = it.a;
             if (_gVotes.Any(v => v == -2)) return true;
+            if (_gPlace == "christ") { _lastPlaceVotes = (int[])_gVotes.Clone(); _gPlace = ""; ResolveChrist(); return true; }
             var tally = new int[_gOptions.Count];
             foreach (int v in _gVotes) tally[v]++;
             int max = tally.Max();
@@ -811,8 +822,43 @@ namespace Deck.Rules.Flow
             return d.X < p.X ? "La Porte est plus à l'ouest que cette case." : d.X > p.X ? "La Porte est plus à l'est que cette case." : "La Porte est sur la même colonne que cette case.";
         }
 
+        /// <summary>
+        /// Le Christ cosmique : chacun a choisi pour lui seul, en secret. Ceux qui croient regagnent ChristHeal PV ; ceux qui doutent regardent
+        /// par la lucarne et voient la vraie distance jusqu'à la Porte, pour eux seuls (une annonce sûre que voit leur seul siège).
+        /// Puis il jure une distance à toute la table, juste une fois sur deux, comme avant. La table lit combien ont cru, jamais qui.
+        /// Si personne ne croit en lui, il range sa flûte, vexé, et ne jure rien.
+        /// </summary>
+        private void ResolveChrist()
+        {
+            var lucarne = new List<int>();
+            int believers = 0;
+            for (int i = 0; i < N; i++)
+            {
+                if (_gVotes[i] == 1) { lucarne.Add(i); continue; }
+                HealSeat(i, ChristHeal); believers++;
+            }
+            int truth = Grid.DoorDistance;
+            foreach (int i in lucarne) Grid.AnnouncePrivate(i);
+            var lines = new List<string>();
+            lines.Add(believers == N ? "Tout le monde croit en lui. Il vous impose les mains, très sûr de lui, et les singes dansent plus vite : chacun regagne " + ChristHeal + " PV."
+                : believers == 0 ? "Personne ne croit en lui. Pendant que vous regardez tous par la lucarne, il range sa flûte, vexé."
+                : Plural(believers, "joueur") + " " + (believers > 1 ? "ont" : "a") + " reçu ses mains et regagne" + (believers > 1 ? "nt" : "") + " " + ChristHeal + " PV. "
+                  + Plural(lucarne.Count, "joueur") + " " + (lucarne.Count > 1 ? "ont" : "a") + " regardé par la lucarne. Lesquels, il ne le dit pas.");
+            if (believers > 0)
+            {
+                MapAnnounce a = Grid.AnnounceChrist();
+                lines.Add("Il jure que la Porte est à " + Pas(a.Val) + " d'ici. Il a raison une fois sur deux.");
+            }
+            else lines.Add("Il ne jure rien, cette fois.");
+            Info("Le Christ cosmique", lines, "christ_cosmique");
+            _gPrivate = new string[N];
+            foreach (int i in lucarne)
+                _gPrivate[i] = "Par la lucarne, tu as vu la Porte de l'étage : elle est à " + Pas(truth) + " d'ici. C'est sûr, et toi seul l'as vu. À toi de le dire, ou non.";
+        }
+
         private void Info(string title, IEnumerable<string> lines, string key)
         {
+            _gPrivate = null;
             Phase = FlowPhase.MapInfo;
             _gTitle = title; _gLines = lines.Where(s => !string.IsNullOrEmpty(s)).ToList();
             _gAck = new bool[N];
@@ -979,17 +1025,24 @@ namespace Deck.Rules.Flow
             foreach (Stroke st in _strokes)
                 g.strokes.Add(new StrokeV { player = st.Player, classId = Run.Party[st.Player].ClassId, pts = new List<int>(st.Pts) });
             foreach (MapAnnounce a in m.Announces)
-                g.announces.Add(new GridAnnounceV { x = a.X, y = a.Y, val = a.Val, by = a.By, sure = a.Sure, old = a.Old, step = a.Step });
+                if (a.PrivateTo < 0 || a.PrivateTo == seat) g.announces.Add(new GridAnnounceV { x = a.X, y = a.Y, val = a.Val, by = a.By, sure = a.Sure, old = a.Old, step = a.Step });
             g.facts.AddRange(_gFacts);
             g.lastVotes.AddRange(m.LastVotes);
             if (Phase == FlowPhase.GrandMap)
                 for (int d = 0; d < 4; d++) if (m.Toward(d) != null) g.dirs.Add(d);
             if (Phase == FlowPhase.GrandMap || Phase == FlowPhase.Place) g.votes.AddRange(_gVotes);
+            // le Christ cosmique : chacun choisit en secret ; on voit qui a choisi (-3), pas quoi
+            if (Phase == FlowPhase.Place && _gPlace == "christ")
+                for (int i = 0; i < g.votes.Count; i++) if (i != seat && g.votes[i] != -2) g.votes[i] = -3;
             if (Phase == FlowPhase.Election) g.outgoing = m.Chief;
             if (Phase == FlowPhase.Lantern && seat == m.Chief) { g.ballReady = !_gBallSeen; if (_gBallSeen) g.lantern = _gRead; }
             g.ballWaiting = Phase == FlowPhase.Lantern && !_gBallSeen;
             if (Phase == FlowPhase.Place) { g.placeId = _gPlace; g.title = _gTitle; g.text = _gText; g.options.AddRange(_gOptions); }
-            if (Phase == FlowPhase.MapInfo) { g.title = _gTitle; g.lines.AddRange(_gLines); g.acked = seat < _gAck.Length && _gAck[seat]; }
+            if (Phase == FlowPhase.MapInfo)
+            {
+                g.title = _gTitle; g.lines.AddRange(_gLines); g.acked = seat < _gAck.Length && _gAck[seat];
+                if (_gPrivate != null && seat >= 0 && seat < _gPrivate.Length && !string.IsNullOrEmpty(_gPrivate[seat])) { g.lines.Add(_gPrivate[seat]); g.privateLine = _gPrivate[seat]; }
+            }
             if (poss)
             {
                 g.doorX = m.Door.X; g.doorY = m.Door.Y; g.dime = Run.Dime;
@@ -1049,6 +1102,13 @@ namespace Deck.Rules.Flow
                             // le plus mal en point ; le possédé se propose lui-même
                             int pick = v.possessed ? p : v.seats.OrderBy(s => s.hp * 100 / Math.Max(1, s.maxHp)).ThenBy(s => s.player).First().player;
                             return FlowIntent.Of(p, IntentKind.PlaceVote, pick);
+                        }
+                        if (g.placeId == "christ")
+                        {
+                            // le plus blessé croit (la vie est rare) ; sinon, une fois sur deux, on va voir par la lucarne
+                            SeatV me = v.seats.FirstOrDefault(s => s.player == p);
+                            bool low = me != null && me.hp * 2 < me.maxHp;
+                            return FlowIntent.Of(p, IntentKind.PlaceVote, low ? 0 : rng.Next(2));
                         }
                         if (g.placeId == "bras")
                         {

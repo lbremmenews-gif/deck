@@ -171,7 +171,7 @@ namespace Deck.UI
                 case 10: return "Une couronne, une seule : la table choisit qui la porte.";
                 case 11: return "Si elle sonne, la Porte bouge et tout ce qui a été annoncé avant ne vaut plus rien.";
                 case 12: return "Un piège : chacun y perd des PV et Melchisédech se renforce pour le combat final.";
-                case 13: return "Il soigne chacun de " + F.ArcanaGame.ChristHeal + " PV, et jure une distance jusqu'à la Porte. Il a raison une fois sur deux.";
+                case 13: return "Chacun choisit en secret : ses mains (" + F.ArcanaGame.ChristHeal + " PV), ou la lucarne (la vraie distance jusqu'à la Porte, pour soi seul). Puis il jure une distance : juste une fois sur deux.";
                 case 14: return "Melchisédech la garde. Y entrer lance le combat final.";
                 case 15: return "La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.";
                 case 16: return "Une source tiède : le bras donné y repousse.";
@@ -226,12 +226,13 @@ namespace Deck.UI
         {
             if (by == -1) return UiKit.Ink;
             if (by == -2) return GridGold;
+            if (by == -3) return UiKit.Red;
             F.SeatV s = f.seats.FirstOrDefault(x => x.player == by);
             return s != null ? ClassInk(s.classId) : UiKit.Ink;
         }
 
         private string GridAuthorName(F.FlowView f, int by, int me)
-            => by == -1 ? "Un Gardien" : by == -2 ? "Le Christ cosmique" : ClueName(f, by, me);
+            => by == -1 ? "Un Gardien" : by == -2 ? "Le Christ cosmique" : by == -3 ? "Toi, par la lucarne" : ClueName(f, by, me);
 
         /// <summary>Ce qui change l'écran de la carte (pour ne le redessiner que quand il le faut).</summary>
         private static string GridSignature(F.FlowView f)
@@ -270,6 +271,8 @@ namespace Deck.UI
             DebugGridPhase = phase.ToString();
             DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0; DebugGridSabLeft = -1;
             PaperBack(_phase);
+            // le Christ cosmique dans sa chambre, en plein écran (10 déc. au soir) ; sans ses images, la carte reste
+            if (DrawChrist(v, f)) return;
             // La table (9 déc., identité des écrans hors combat) : la carte et la feuille du Chef sont deux feuilles posées sur une table sombre.
             // Sans l'image (Resources/Decors/table_carte), le papier nu reste.
             // Le livre (10 déc., demande de Loïc : « que la map de l'intro soit la même dans le jeu ») : la double page de l'intro, le plateau
@@ -896,7 +899,7 @@ namespace Deck.UI
                 Image dot = Img(row.transform, "pastille_nombre", "Qui");
                 dot.color = GridAuthorColor(f, a.by);
                 Local(dot.rectTransform, -w * 0.5f + 46f, 0f, 20f, 20f);
-                string tag = a.old ? "  (ne vaut plus rien : la Porte a bougé)" : a.sure ? "  (sûre)" : a.by == -2 ? "  (juste une fois sur deux)" : "";
+                string tag = a.old ? "  (ne vaut plus rien : la Porte a bougé)" : a.by == -3 ? "  (sûre, toi seul)" : a.sure ? "  (sûre)" : a.by == -2 ? "  (juste une fois sur deux)" : "";
                 TextMeshProUGUI t = Txt(row.transform, "Pas " + a.step + "  ·  " + GridAuthorName(f, a.by, me) + " : la Porte est à " + a.val + " pas" + tag, 19, a.old ? CountGrey : UiKit.Ink, a.sure && !a.old, TextAlignmentOptions.MidlineLeft);
                 if (a.old) t.fontStyle = FontStyles.Italic | FontStyles.Strikethrough;
                 t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 19;

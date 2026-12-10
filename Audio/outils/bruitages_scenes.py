@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Les bruits des lieux d'événements (10 déc.) : chaîne de balance, vent du champ, ronflement du gardien des archives,
-goutte d'huile, feu de camp, grillons, soucoupe, bip du portique. Calculés comme les autres (voir bruitages.py),
+goutte d'huile, feu de camp, grillons, soucoupe, bip du portique ; puis (S2, calculés après) les petits singes du Christ cosmique. Calculés comme les autres (voir bruitages.py),
 mais écrits à part : ajouter des clés à bruitages.py changerait le tirage au hasard de tous les bruits qui suivent.
 Usage : python3 Audio/outils/bruitages_scenes.py Unity/Assets/_Project/Resources/Audio/Sons"""
 import sys, os, wave
@@ -42,9 +42,25 @@ S['ovni'] = mix(((sine(_f0, 2.2) + 0.3 * sine(_f0 * 2.01, 2.2)) * np.minimum(1, 
 # le portique : un bip sec, carré
 _p = t_(0.2); S['bip'] = mix((soft(sine(1250, 0.2), 4) * np.minimum(1, (0.2 - _p) / 0.02) * np.minimum(1, _p / 0.004), 0, 0.5))
 
+# ---------- ajoutés après coup : calculés APRÈS les autres (même tirage pour ceux d'avant, leurs fichiers ne bougent pas)
+S2 = {}
+# les petits singes du Christ cosmique (10 déc. au soir) : trois ou quatre cris aigus qui montent et redescendent, un rire en cascade
+def cri(f0, f1, d, wob=0.05):
+    t = t_(d); u = t / d
+    f = (f0 + (f1 - f0) * np.sin(np.pi * u) ** 0.8) * (1 + wob * np.sin(2 * np.pi * 31 * t))
+    v = sine(f, d) + 0.55 * sine(2 * f, d) + 0.3 * sine(3 * f, d) + 0.12 * lp(noise(d), 3000.0)
+    return bp(v, 500, 5200) * np.minimum(1, t / 0.008) * np.sin(np.pi * u) ** 0.6
+_calls = []
+_st = 0.0
+for i in range(7):
+    d = 0.07 + 0.05 * rng.random(); f0 = 1050 + 420 * rng.random()
+    _calls.append((cri(f0, f0 * (1.35 + 0.35 * rng.random()), d), _st, 0.75 - 0.06 * i))
+    _st += d + (0.03 if i % 3 else 0.11) + 0.03 * rng.random()
+S2['singes'] = mix(*_calls)
+
 def main(out):
     os.makedirs(out, exist_ok=True)
-    for key, x in sorted(S.items()):
+    for key, x in list(sorted(S.items())) + list(sorted(S2.items())):
         y = norm(room(np.asarray(x, dtype=float)))
         assert np.all(np.isfinite(y)), key
         with wave.open(os.path.join(out, key + '.wav'), 'wb') as w:

@@ -38,13 +38,15 @@ namespace Deck.Rules.Flow
     public sealed class MapAnnounce
     {
         public int X, Y, Val, Step, Epoch;
-        /// Le siège du Chef ; -1 : un Gardien vaincu (chiffre sûr) ; -2 : le Christ cosmique (juste une fois sur deux).
+        /// Le siège du Chef ; -1 : un Gardien vaincu (chiffre sûr) ; -2 : le Christ cosmique (juste une fois sur deux) ; -3 : la lucarne (sûr, un seul siège).
         public int By;
         public bool Sure;
         /// Vrai dès que la Porte a bougé depuis : l'annonce ne vaut plus rien.
         public bool Old;
         /// Ce que la Lanterne montrait vraiment (jamais dans la vue ; pour la fin de partie et les tests).
         public int Truth;
+        /// Une annonce que voit un seul siège (-1 : toute la table). La lucarne du Christ cosmique : By = -3, la vraie distance.
+        public int PrivateTo = -1;
     }
 
     public sealed class GrandMapRules
@@ -299,6 +301,9 @@ namespace Deck.Rules.Flow
 
         /// Un Gardien vaincu : la vraie distance, dite à tous.
         public MapAnnounce AnnounceSure() => Announce(-1, DoorDistance, true);
+
+        /// La lucarne du Christ cosmique : la vraie distance, pour ce siège seul.
+        public MapAnnounce AnnouncePrivate(int seat) { MapAnnounce a = Announce(-3, DoorDistance, true); a.PrivateTo = seat; return a; }
 
         /// Le Christ cosmique : il jure une distance, juste une fois sur deux.
         public MapAnnounce AnnounceChrist()
