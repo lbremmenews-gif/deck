@@ -766,21 +766,25 @@ namespace Deck.UI
         /// <summary>Tests : nombre de petits singes qui dansent autour de la carte du Christ cosmique.</summary>
         public int DebugChristMonkeys;
 
-        /// <summary>Retour de Loïc (9 décembre au soir) : le Christ cosmique « sur un lit avec des petits singes qui tournent et dansent autour
-        /// de lui ». Cinq singes font le tour du lit sur une ellipse (cx, cy : centre de la carte), chacun alterne ses deux pas de danse et
-        /// sautille. Ceux du fond, en haut, sont un peu plus petits. L'ellipse reste dans la colonne de la carte (le texte commence 28 px à droite).</summary>
+        /// <summary>Retours de Loïc : 9 décembre au soir, le Christ cosmique « sur un lit avec des petits singes qui tournent et dansent autour
+        /// de lui » ; 10 décembre, « debout sur le lit avec les singes autour de lui ». La carte le montre debout sur l'édredon ; cinq singes
+        /// dansent en rond autour de ses jambes, sur le lit (cx, cy : centre de la ronde, à hauteur de ses pieds). Ceux du fond sont plus petits
+        /// et s'effacent quand ils passent derrière lui. Chacun alterne ses deux pas de danse et sautille. La ronde reste sur la carte.</summary>
         private void ChristMonkeys(float cx, float cy)
         {
             Sprite a = _art != null ? _art.Ui("singe_danse_a") : null, b = _art != null ? _art.Ui("singe_danse_b") : null;
             DebugChristMonkeys = 0;
             if (a == null || b == null) return;
             const int count = 5;
-            const float rx = 78f, ry = 128f, size = 44f;
+            // rx : la ronde déborde un peu le matelas (±55 à ±66 px) sans sortir de la carte (±94) ; ry : assez de profondeur pour que deux singes
+            // du même côté ne se montent pas dessus (ceux du fond dansent sur la tête de lit) ; lift : le centre de l'image est 17 px au-dessus des pattes
+            const float rx = 72f, ry = 30f, size = 44f, lift = 17f, behind = 34f;
             var monkeys = new List<Image>();
             for (int i = 0; i < count; i++)
             {
                 Image m = Img(_phase, "singe_danse_a", "Petit singe " + (i + 1));
-                Place(m.rectTransform, cx, cy, size, size);
+                Place(m.rectTransform, cx, cy - lift, size, size);
+                m.raycastTarget = false;
                 monkeys.Add(m);
                 DebugChristMonkeys++;
             }
@@ -795,11 +799,14 @@ namespace Deck.UI
                     Image m = monkeys[i];
                     if (m == null) continue;
                     float ang = t * 0.55f + i * Mathf.PI * 2f / count;
-                    float back = Mathf.Sin(ang);                       // -1 : au fond (en haut de la carte), 1 : devant
+                    float x = Mathf.Cos(ang) * rx, front = Mathf.Sin(ang);     // front : 1 devant le lit, -1 contre la tête de lit
                     float hop = Mathf.Abs(Mathf.Sin(t * 7f + i * 1.7f)) * 6f;
-                    m.rectTransform.anchoredPosition = home + new Vector2(Mathf.Cos(ang) * rx, -(back * ry) + hop);
-                    float k = 0.86f + 0.14f * (back + 1f) * 0.5f;
-                    m.rectTransform.localScale = new Vector3(Mathf.Cos(ang) < 0f ? -k : k, k, 1f);   // il regarde dans le sens où il tourne
+                    m.rectTransform.anchoredPosition = home + new Vector2(x, -(front * ry) + hop);
+                    float k = 0.8f + 0.2f * (front + 1f) * 0.5f;
+                    m.rectTransform.localScale = new Vector3(front > 0f ? -k : k, k, 1f);   // il regarde dans le sens où il tourne
+                    // derrière lui : il disparaît derrière la robe, puis revient de l'autre côté
+                    float hide = front < 0f ? Mathf.Clamp01((behind - Mathf.Abs(x)) / 14f) * Mathf.Clamp01(-front * 4f) : 0f;
+                    m.color = new Color(1f, 1f, 1f, 1f - hide);
                     m.sprite = ((int)((t + i * 0.13f) / 0.28f)) % 2 == 0 ? a : b;
                 }
                 return true;
@@ -825,7 +832,7 @@ namespace Deck.UI
                     card.raycastTarget = false;
                     tx += 216f; tw -= 216f;
                     DebugGridCard = "carte_christ";
-                    ChristMonkeys(GridRx + 94f, 478f);
+                    ChristMonkeys(GridRx + 94f, 518f);   // ses pieds, sur l'édredon (y 48 de la carte, 0,94 px par unité)
                 }
                 else card.enabled = false;
             }

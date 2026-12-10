@@ -125,36 +125,46 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     });
     CASES.christ = (c, r) => { haloRing(c, r, 0, -44, 22, 7, 5); K.line(c, r, [[14, -26], [20, -40]], 3, INK, 1); christHead(c, r, 0, -6, 1.15, 0.55, 0); star4(c, r, -44, -26, 0.8); star4(c, r, 46, 44, 0.6); };
     mk('case_christ', 128, 128, x => U.at(x, 64, 66, 0.98, () => CASES.christ(x, K.rnd(11))));
-    // La carte (retour de Loïc du 9 décembre : « le mettre sur un lit avec des petits singes qui tournent et dansent autour de lui ») :
-    // le lit vu d'en haut, la tête sur l'oreiller, cheveux étalés en éventail, mains jointes sur un édredon étoilé. Les singes sont des
-    // images à part (singe_danse_a, singe_danse_b) que le jeu fait tourner et danser autour du lit.
-    const BED = '#c58f3e';
+    // La carte. Retours de Loïc : 9 décembre « le mettre sur un lit avec des petits singes qui tournent et dansent autour de lui » ;
+    // 10 décembre « il faut qu'il soit debout sur le lit avec les singes autour de lui ». Le lit vu du pied, l'édredon rouge étoilé ;
+    // lui debout dessus, pieds nus, robe blanche, les deux bras levés en V, l'auréole tenue par un fil de fer. Les singes sont des
+    // images à part (singe_danse_a, singe_danse_b) que le jeu fait danser en rond autour de ses jambes, sur le lit.
+    const BED = '#c58f3e', ROBE = '#f7f2e6';
     const christCard = (c, r) => {
       K.shape(c, r, [[-92, -152], [92, -152], [92, 152], [-92, 152]], CREAM, 6);
       K.shape(c, r, [[-78, -138], [78, -138], [78, 108], [-78, 108]], BLUE, 4);
-      [[-66, -104, 0.7], [66, -96, 0.7], [-68, 10, 0.6], [68, 24, 0.6], [-68, 80, 0.55], [68, 84, 0.55]].forEach(q => star4(c, r, q[0], q[1], q[2]));
-      // une petite planète à anneau, en haut à droite
-      K.blob(c, r, 52, -122, 7, 7, RED, 3); K.line(c, r, [[40, -118], [64, -125]], 2.5, CREAM, 1);
-      // le lit : tête de lit en bois, drap, pied de lit
-      K.shape(c, r, [[-58, -124], [58, -124], [58, -106], [-58, -106]], BED, 5);
-      [-1, 1].forEach(m => { K.shape(c, r, [[m * 56, -132], [m * 64, -132], [m * 64, -100], [m * 56, -100]], BED, 4); K.blob(c, r, m * 60, -136, 6, 6, YELLOW, 3); });
-      K.shape(c, r, [[-52, -108], [52, -108], [52, 92], [-52, 92]], CREAM, 5);
-      K.shape(c, r, [[-58, 88], [58, 88], [58, 102], [-58, 102]], BED, 5);
-      [-1, 1].forEach(m => K.blob(c, r, m * 60, 96, 6, 6, YELLOW, 3));
-      // l'oreiller
-      K.blob(c, r, 0, -86, 38, 15, CREAM, 4);
-      // les épaules dans la robe blanche
-      K.shape(c, r, [[-30, -54], [30, -54], [36, -36], [-36, -36]], CREAM, 4.5);
-      // l'édredon cosmique, avec la bosse du corps et celle des pieds
-      K.shape(c, r, [[-46, -42], [46, -42], [48, 60], [30, 70], [14, 64], [0, 72], [-14, 64], [-30, 70], [-48, 60]], RED, 5);
-      K.line(c, r, [[-42, -42], [42, -42]], 5, CREAM, 1);
-      [[-26, -14, 0.55], [22, 4, 0.5], [-14, 34, 0.5], [28, 44, 0.45], [4, -26, 0.4]].forEach(q => star4(c, r, q[0], q[1], q[2], YELLOW));
-      K.line(c, r, [[0, -40], [0, 58]], 2, INK, 0.35);
-      // deux mains jointes sur la poitrine, pas une de plus
-      K.blob(c, r, -6, -33, 8, 7, FLESH, 3.5); K.blob(c, r, 6, -33, 8, 7, FLESH, 3.5);
-      // la tête sur l'oreiller, l'auréole tenue par un fil de fer à la tête de lit
-      christHead(c, r, 0, -80, 1.05, 0.8, 1);
-      haloRing(c, r, 0, -118, 22, 6, 4); K.line(c, r, [[22, -118], [40, -110]], 2.5, INK, 1);
+      [[-64, -80, 0.7], [-66, -44, 0.5], [68, -38, 0.5], [-30, -122, 0.5]].forEach(q => star4(c, r, q[0], q[1], q[2]));
+      // une petite planète à anneau, à droite, entre son bras et le bord (rien ne la touche)
+      K.blob(c, r, 62, -66, 7, 7, RED, 3); K.line(c, r, [[50, -62], [74, -69]], 2.5, CREAM, 1);
+      // la tête de lit, derrière lui : une planche de bois entre deux montants à boules
+      K.shape(c, r, [[-58, 6], [58, 6], [58, 40], [-58, 40]], BED, 5);
+      K.line(c, r, [[-50, 16], [50, 16]], 2, INK, 0.35);
+      [-1, 1].forEach(m => { K.shape(c, r, [[m * 56, -4], [m * 66, -4], [m * 66, 46], [m * 56, 46]], BED, 4); K.blob(c, r, m * 61, -9, 6, 6, YELLOW, 3); });
+      // le matelas sous l'édredon : le dessus en perspective, puis l'édredon qui retombe devant en vagues
+      K.shape(c, r, [[-58, 36], [58, 36], [70, 58], [-70, 58]], RED, 5);
+      K.blob(c, r, -40, 40, 15, 5, CREAM, 3.5);
+      K.shape(c, r, [[-70, 56], [70, 56], [70, 88], [52, 96], [34, 90], [16, 97], [0, 91], [-16, 97], [-34, 90], [-52, 96], [-70, 88]], RED, 5);
+      [[-48, 72, 0.5], [-18, 78, 0.45], [22, 70, 0.5], [50, 80, 0.45], [36, 46, 0.35]].forEach(q => star4(c, r, q[0], q[1], q[2], YELLOW));
+      // les pieds du lit
+      [-1, 1].forEach(m => K.shape(c, r, [[m * 56, 94], [m * 64, 94], [m * 64, 104], [m * 56, 104]], BED, 3.5));
+      // lui, debout au milieu du lit. D'abord les deux pieds nus qui s'enfoncent dans l'édredon
+      [-1, 1].forEach(m => K.blob(c, r, m * 10, 50, 8, 4.5, FLESH, 3));
+      K.line(c, r, [[-24, 53], [-12, 56], [0, 54], [12, 56], [24, 53]], 2, INK, 0.5);
+      // les deux bras levés en V, dans de larges manches blanches (deux bras, pas un de plus) ; les mains ouvertes au bout
+      [-1, 1].forEach(m => {
+        K.shape(c, r, [[m * 12, -58], [m * 26, -60], [m * 46, -88], [m * 58, -108], [m * 48, -114], [m * 34, -98], [m * 14, -74]], ROBE, 4.5);
+        K.blob(c, r, m * 55, -116, 6.5, 8, FLESH, 3.5);
+        K.line(c, r, [[m * 51, -122], [m * 50, -129]], 2.4, INK, 1); K.line(c, r, [[m * 56, -124], [m * 57, -131]], 2.4, INK, 1); K.line(c, r, [[m * 61, -121], [m * 64, -127]], 2.4, INK, 1);
+      });
+      // la robe blanche, longue, qui s'évase jusqu'aux pieds
+      K.shape(c, r, [[-16, -62], [16, -62], [22, -40], [28, 10], [32, 46], [18, 49], [0, 46], [-18, 49], [-32, 46], [-28, 10], [-22, -40]], ROBE, 5);
+      K.line(c, r, [[-6, -20], [-10, 40]], 2, INK, 0.35); K.line(c, r, [[8, -10], [12, 40]], 2, INK, 0.35);
+      // une ceinture de corde
+      K.line(c, r, [[-24, -18], [0, -14], [24, -18]], 3, YELLOW, 1); K.line(c, r, [[4, -15], [2, 4]], 2.5, YELLOW, 1);
+      // la tête, cheveux raides derrière les épaules ; l'auréole au-dessus, tenue par un fil de fer planté dans son dos
+      christHead(c, r, 0, -86, 1.0, 0.75, 0);
+      K.line(c, r, [[14, -66], [22, -98], [20, -126]], 2.5, INK, 1);
+      haloRing(c, r, 0, -130, 22, 6, 4);
       // le bas de la carte : trois étoiles, comme une note qu'il se serait donnée
       [-26, 0, 26].forEach(x => star4(c, r, x, 130, 0.9));
     };

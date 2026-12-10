@@ -463,7 +463,7 @@ namespace Deck.Rules.Flow
                         MapAnnounce a = Grid.AnnounceChrist();
                         // Retour de Loïc (9 décembre au soir, après la bêta) : « il n'a pas soigné les joueurs ». Il soigne de nouveau, une seule fois par partie (un seul Christ, au 2e étage).
                         for (int i = 0; i < N; i++) HealSeat(i, ChristHeal);
-                        Info("Le Christ cosmique", new[] { "Il reçoit allongé sur son lit ; des petits singes dansent autour. Il vous impose les mains, très sûr de lui : chacun regagne " + ChristHeal + " PV.", "Il jure que la Porte est à " + Pas(a.Val) + " d'ici. Il a raison une fois sur deux." }, "christ_cosmique");
+                        Info("Le Christ cosmique", new[] { "Il vous reçoit debout sur son lit, les bras levés ; des petits singes dansent en rond à ses pieds. Il vous impose les mains, très sûr de lui : chacun regagne " + ChristHeal + " PV.", "Il jure que la Porte est à " + Pas(a.Val) + " d'ici. Il a raison une fois sur deux." }, "christ_cosmique");
                         break;
                     }
                 case CaseKind.Tresor:
