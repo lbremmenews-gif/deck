@@ -1,0 +1,131 @@
+// L'intro sans texte de Melchisedec (première partie : le Livre, le but, le possédé, la carte, le Chef, la boule, les votes).
+// Le Lecteur ouvre le Livre : sur la page de gauche, les quatre héros ; sur la page de droite, ce qu'ils découvrent.
+// On tourne la page à chaque règle. Calé sur la musique du menu (132 à la minute, premier temps à 0,21 s).
+(function () {
+  const CN = window.CN, G = CN.G, C = CN.col, A = CN.A, M = CN.M, E = CN.E, K = CN.K, Bk = CN.Bk, V = CN.V;
+  const INK = C.INK, CREAM = C.CREAM, RED = C.RED, GREEN = C.GREEN, BLUE = C.BLUE, YELLOW = C.YELLOW, NIGHT = C.NIGHT;
+  const { clamp, lerp, seg, TAU, hash, begin, shape, line, blob, dot, mixc, rgba } = CN;
+  const ss = K.ss, pop = K.pop, S = Math.sin;
+  const I = CN.I = {};
+  const BAR = I.BAR = 60 / 132 * 4, BEAT = I.BEAT = BAR / 4, T = I.T = b => 0.21 + BAR * b;
+  const HEROES = I.HEROES = ['snake', 'toad', 'rat', 'owl'], HX = I.HX = { snake: 150, toad: 365, rat: 585, owl: 800 }, GY = I.GY = 850, U = I.U = 1.5;
+  const SIGNE = I.SIGNE = { snake: 'signe_serpent', toad: 'signe_crapaud', rat: 'signe_rat', owl: 'signe_hibou' };
+
+  // ---------------------------------------------------------------- de quoi jouer une scène à plat
+  const flat = I.flat = function (c, o) { G.amp = 1.3; G.step = 11; G.lwk = 0.86; V.kx = 0; V.ky = 0; G.u = 1; K.pages(c, o); };
+  // les quatre héros sur la page de gauche. fn(n, i) rend ce que fait chacun :
+  // { kind, ph, pose, x, y, u, flip, crown, hide, alpha, dx } ; rend leurs placements
+  const heroRow = I.heroRow = function (t, fn) {
+    const out = {};
+    HEROES.forEach((n, i) => {
+      const q = (fn && fn(n, i)) || {}; if (q.hide) return;
+      let pose = M.pose(n, q.kind || 'idle', t, q.ph); if (q.mix) pose = M.mix(pose, M.pose(n, q.mix[0], t, q.ph), q.mix[1]); pose = Object.assign({}, pose, q.pose || {});
+      const pl = { x: (q.x === undefined ? HX[n] : q.x) + (q.dx || 0), y: q.y === undefined ? GY : q.y, u: q.u || U, flip: q.flip, alpha: q.alpha };
+      K.hero(n, pl, pose, { crown: q.crown, t, shadow: q.shadow });
+      out[n] = { pl, pose };
+    });
+    return out;
+  };
+  // où est la tête d'un héros (pour y accrocher une bulle, un signe)
+  const headOf = I.headOf = (n, dx, dy) => [HX[n] + ({ snake: 40, toad: 0, rat: 8, owl: 0 })[n] + (dx || 0), GY - A.height[n] * U - 14 + (dy || 0)];
+  const crownSpot = I.crownSpot = n => M.local({ x: HX[n], y: GY, u: U }, K.TOP[n]);
+
+  // ---------------------------------------------------------------- A. Le Livre s'ouvre
+  function sceneA(c, t) {
+    G.amp = 2.0; G.step = 16; G.lwk = 1.36; G.ctx = c; G.u = 1; V.kx = -0.26; V.ky = 0.5;
+    const th = (1 - E.io3(seg(t, 1.25, 3.3))) * Math.PI, ko = E.io2(seg(t, 1.1, 3.5)), kd = E.in3(seg(t, T(3) - 0.46, T(3) + 0.02));
+    const cam = { x: lerp(lerp(-760, -30, ko), -790, kd), y: lerp(lerp(106, 60, ko), 150, kd), z: lerp(500, 430, kd), zoom: Math.exp(lerp(lerp(Math.log(0.88), Math.log(0.565), ko), Math.log(1.7), kd)) };
+    const sh = CN.shake(t - 3.3, 7, 0.3); cam.sx = sh[0]; cam.sy = sh[1];
+    Bk.land(c, cam, {});
+    const sp = [];
+    HEROES.forEach((n, i) => {
+      const t0 = T(2) + i * BEAT, k = pop(t, t0, 0.36); if (k <= 0) return;
+      sp.push({ where: 'L', x: [1215, 925, 635, 345][i], z: 430, h: 150, free: true, o: i, draw: () => { c.save(); c.scale(1, k); A.shadow(0, 4, 70, 0.14); M.draw(n, { x: 0, y: 0, u: 1.7 }, M.pose(n, t < t0 + 0.5 ? 'cheer' : 'idle', t, (t - t0) * 13)); c.restore(); } });
+    });
+    const eye = ss(0.42, 0.78, t);
+    Bk.draw(c, cam, { th, sprites: sp, eye, lx: 0.7 * S((t - 0.8) * 4.2) * ss(0.8, 1.0, t), ly: 0.2, behind: () => Bk.tufts(cam, {}) });
+    V.kx = 0; V.ky = 0;
+    CN.flash(c, '#15131a', 1 - ss(0.0, 0.4, t));
+    CN.flash(c, '#f1e7cf', ss(T(3) - 0.12, T(3), t));
+  }
+
+  // ---------------------------------------------------------------- B et C. Le but (trois étages, trois Portes gardées), puis « l'un de vous est possédé »
+  const TIER = [{ y: 950, door: 1745, g: 'roue', gx: 1560, gh: 196, t0: T(3) + 0.18 }, { y: 650, door: 1122, g: 'seraphin', gx: 1310, gh: 196, t0: T(4) }, { y: 350, door: 1745, g: 'melchisedech', gx: 1535, gh: 250, t0: T(5) }];
+  const PATH = [[880, 912], [1000, 926], [1700, 926], [1800, 926], [1846, 880], [1846, 700], [1800, 628], [1170, 628], [1070, 628], [1026, 580], [1026, 400], [1070, 328], [1690, 328]];
+  const EYE = [1535, 214];           // l'œil de la carte de Melchisédech
+  function tower(c, t) {
+    TIER.forEach((q, i) => {
+      const k = pop(t, q.t0, 0.4); if (k <= 0) return;
+      c.save(); c.translate(1430, q.y); c.scale(k, k); c.translate(-1430, -q.y);
+      K.cloudGround(1004, 1856, q.y, q.y + 62, 3020 + i * 9);
+      // la Porte, son gardien, le numéro de l'étage
+      const hit = I.pathAt ? I.pathAt(t, i) : 0;
+      K.door(q.door, q.y - 2, 172, { seed: i });
+      const mel = q.g === 'melchisedech', atk = mel ? ss(T(6) + 1.25, T(6) + 1.7, t) : 0, sh = hit > 0 && hit < 0.5 ? 9 * S(t * 60) * (1 - hit * 2) : 0;
+      K.tarot(q.g, q.gx + sh, q.y - 6 - q.gh / 2, q.gh, mel && atk > 0 ? { time: t, atk: 0.3 + 0.56 * atk } : { time: t, flash: hit > 0 && hit < 0.3 ? 0.7 * (1 - hit / 0.3) : 0 });
+      begin(3640 + i); blob(1052, q.y - 44, 30, 30, '#fbf6ea', 4.5, 22); K.num(String(i + 1), 1052, q.y - 44, 44, { fill: INK, lw: 0 });
+      c.restore();
+    });
+  }
+  // le chemin : il se trace de T(6) à T(6) + 1,5 s ; à chaque gardien, les épées se croisent
+  const PT0 = T(6) + 0.05, PDUR = 1.5, PHIT = [0.27, 0.6, 0.93];
+  I.pathAt = (t, i) => (t - (PT0 + PHIT[i] * PDUR)) / 0.9;
+  function sceneBC(c, t) {
+    flat(c); const dark = ss(T(7) + 0.4, T(7) + 0.8, t) * (1 - ss(T(9) + 0.3, T(9) + 0.8, t));
+    K.ground(64, 962, 720, 930);
+    tower(c, t);
+    const p = clamp((t - PT0) / PDUR, 0, 1), pa = 1 - ss(T(7) + 0.2, T(7) + 0.6, t);
+    if (p > 0 && pa > 0) K.dash(PATH, E.io2(p), { arrow: true, lw: 9, alpha: pa });
+    TIER.forEach((q, i) => K.clash(q.gx - 10, q.y - 150, 130, I.pathAt(t, i)));
+    // le regard rouge qui balaie les quatre héros
+    const gz = seg(t, T(7) - 0.5, T(7) + 0.45);
+    if (gz > 0 && gz < 1) { const gx = lerp(880, 90, E.io2(gz)); c.save(); c.globalAlpha = 0.5 * Math.sin(gz * Math.PI); c.fillStyle = '#d8392b'; c.beginPath(); c.moveTo(EYE[0], EYE[1]); c.lineTo(gx - 90, GY + 20); c.lineTo(gx + 90, GY + 20); c.closePath(); c.fill(); c.restore(); }
+    // les héros : ils lèvent la tête d'étage en étage, puis prennent peur ; après la nuit, ils se regardent en coin
+    const up = 0.34 * ss(T(3) + 0.1, T(3) + 0.5, t) + 0.33 * ss(T(4), T(4) + 0.4, t) + 0.33 * ss(T(5), T(5) + 0.4, t), fear = ss(T(6) + 1.35, T(6) + 1.6, t) * (1 - ss(T(9) + 0.3, T(9) + 0.6, t)), after = ss(T(9) + 0.3, T(9) + 0.7, t);
+    heroRow(t, (n, i) => {
+      if (after > 0) { const side = S((t - T(9)) * 5.2 + i * 1.7) > 0 ? 1 : -1; return { kind: 'idle', pose: { look: [side * 0.9, 0], lean: -0.05 * side, blink: 0 }, dx: 5 * side * after }; }
+      return { kind: 'idle', mix: ['look', up * (1 - fear)], pose: fear > 0.05 ? { wide: true, lean: -0.1 * fear, look: [0.6, -0.7] } : {}, dx: fear * 3 * S(t * 47 + i) };
+    });
+    HEROES.forEach((n, i) => { const h = headOf(n); K.mark('!', h[0], h[1] - 30, 70, pop(t, T(6) + 1.4 + i * 0.05, 0.25) * (1 - ss(T(7) + 0.2, T(7) + 0.4, t)), RED); K.mark('?', h[0], h[1] - 30, 74, pop(t, T(9) + 0.8 + i * 0.13, 0.26), RED); });
+    K.gutter(c);
+    // ---- la nuit : quatre paires d'yeux, toutes pareilles ; le grand œil choisit ; on ne saura pas qui
+    if (dark > 0.01) {
+      c.save(); c.globalAlpha = 0.97 * dark; c.fillStyle = '#17141d'; c.fillRect(0, 0, 1920, 1080); c.restore();
+      const a = dark, t8 = T(8), slots = [170, 380, 590, 800], y0 = 690;
+      // le jeu de bonneteau : les paires échangent leurs places (0↔2, puis 1↔3, puis 0↔1)
+      const pos = [0, 1, 2, 3].map(i => [slots[i], y0]);
+      const swap = (i, j, ta, d) => { const k = E.io2(seg(t, ta, ta + d)); if (k <= 0) return; const xi = pos[i][0], xj = pos[j][0], arc = Math.sin(k * Math.PI) * 78; pos[i] = [lerp(xi, xj, k), pos[i][1] - arc]; pos[j] = [lerp(xj, xi, k), pos[j][1] + arc]; };
+      swap(0, 2, t8, 0.42); swap(1, 3, t8 + 0.45, 0.42); swap(0, 1, t8 + 0.9, 0.34);
+      const pick = 3, tp = t8 + 1.42, red = ss(tp, tp + 0.12, t), shutAll = ss(T(9) + 0.12, T(9) + 0.24, t);
+      // le grand œil, sur la page de droite
+      const open = ss(T(7) + 0.75, T(7) + 1.1, t) * (1 - shutAll), tgt = pos[pick];
+      begin(3660); CN.withLw(1.2, () => CN.almond(1440, 430, 250, 132, '#d8392b', { open, slit: 1, lx: -0.9, ly: 0.35 + 0.25 * S(t * 3), white: '#f1e7cf', lw: 0.8 }));
+      // le fil rouge qui descend sur l'un d'eux
+      const th = seg(t, t8 + 1.28, tp);
+      if (th > 0 && shutAll < 1) { c.save(); c.globalAlpha = a * (1 - shutAll); c.strokeStyle = '#e8472f'; c.lineWidth = 5; c.lineCap = 'round'; c.beginPath(); c.moveTo(1330, 480); c.quadraticCurveTo(1100, 420, lerp(1330, tgt[0], E.out2(th)), lerp(480, tgt[1] - 26, E.out2(th))); c.stroke(); c.restore(); }
+      pos.forEach((q, i) => { const bl = ((t * 1.3 + i * 0.37) % 1.9) < 0.1 ? 1 : 0, isR = i === pick && red > 0.5; K.eyes(q[0], q[1], 19, { alpha: a, shut: Math.max(shutAll, isR ? 0 : bl), red: isR, look: isR ? [0, 0] : [S(t * 2.6 + i * 2), 0.2 * S(t * 1.7 + i)] }); });
+      if (red > 0 && shutAll < 1) { const g = c.createRadialGradient(tgt[0], tgt[1], 10, tgt[0], tgt[1], 190); g.addColorStop(0, rgba('#e8472f', 0.4 * red * (1 - shutAll))); g.addColorStop(1, rgba('#e8472f', 0)); c.fillStyle = g; c.fillRect(tgt[0] - 200, tgt[1] - 200, 400, 400); }
+    }
+    CN.flash(c, '#f1e7cf', 1 - ss(T(3), T(3) + 0.22, t));
+  }
+
+  // ---------------------------------------------------------------- le montage
+  // SC : les scènes dans l'ordre : { a, b, draw, flip } ; flip : on tourne la page vers la scène suivante
+  const SC = I.SC = []; const FLIP = 0.6;
+  I.add = (a, b, draw, flip) => SC.push({ a, b, draw, flip });
+  I.add(0, T(3), sceneA, false);
+  I.add(T(3), T(10), sceneBC, true);
+  window.FILMS = window.FILMS || {};
+  window.FILMS.intro = { dur: 88.4, fps: 24, draw(c, t, opt) {
+    SC.sort((x, y) => x.a - y.a);
+    let i = SC.findIndex(s => t < s.b); if (i < 0) i = SC.length - 1;
+    const s = SC[i], nx = SC[i + 1], pv = SC[i - 1];
+    let A0 = null, B0 = null, k = 0;
+    if (nx && s.flip && t > s.b - FLIP / 2) { A0 = s; B0 = nx; k = (t - (s.b - FLIP / 2)) / FLIP; }
+    else if (pv && pv.flip && t < s.a + FLIP / 2) { A0 = pv; B0 = s; k = (t - (pv.b - FLIP / 2)) / FLIP; }
+    if (A0) { const a = CN.layer(x => A0.draw(x, t)), b = CN.layer(x => B0.draw(x, t)); G.ctx = c; K.flip(c, a, b, k); CN.release(a); CN.release(b); }
+    else s.draw(c, t);
+    G.ctx = c; CN.finish(c);
+    if (t > 87.9) CN.flash(c, '#15131a', ss(87.9, 88.35, t));
+  } };
+})();

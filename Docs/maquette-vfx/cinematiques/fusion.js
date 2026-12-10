@@ -39,6 +39,8 @@
     blob(214, 176, 8, 8, RED, 3, 12); blob(298, 176, 8, 8, RED, 3, 12);
   };
   Fu.crown = function () { shape([[-44, 22], [-52, -30], [-26, -4], [0, -44], [26, -4], [52, -30], [44, 22]], YELLOW, 6); blob(0, 6, 7, 7, RED, 3, 12); blob(-26, 10, 5, 5, BLUE, 2.5, 10); blob(26, 10, 5, 5, BLUE, 2.5, 10); };
+  // l'hélice de la casquette du Chien, plantée sur la couronne : k = elle sort (0..1)
+  Fu.prop = function (t, k) { const y = -42 - 15 * k, pr = Math.cos(t * TAU * 2), w = Math.max(5, 22 * Math.abs(pr)); line([[0, -40], [0, y]], 5, INK, 0.2); blob(-w * (pr < 0 ? -1 : 1), y, w, 7, YELLOW, 3.6, 12); blob(w * (pr < 0 ? -1 : 1), y, w, 7, RED, 3.6, 12); blob(0, y, 4.6, 4.6, INK, 0, 8); };
   Fu.shoes = function () { [[232, 640], [268, 642]].forEach(sh => shape([[sh[0] - 13, sh[1] - 14], [sh[0] - 2, sh[1] - 14], [sh[0], sh[1] - 4], [sh[0] + 15, sh[1]], [sh[0] + 17, sh[1] + 8], [sh[0] - 13, sh[1] + 8]], RED, 4)); };
 
   // ce que chaque animal montre une fois dans les habits : sa tête, ses mains, ce qui dépasse sous la chasuble
@@ -56,10 +58,26 @@
     snake: { u: 3.0, at: [262, 398], col: D.BLUE, noArms: true,
       neck: (o, lunge) => [[4, 8], [-12 - lunge * 2, -6], [-15 + lunge * 2, -22], [-3 + lunge * 8, -34], [12 + lunge * 14, -36 - lunge * 2]],
       head: (o, P) => A.headSnake(pose(o, P), D, 560),
-      under: lev => { const p = A.smooth([[150, 642], [196, 622], [240, 644], [284, 622], [326, 644], [372, 630]], 5); limb(p, 20, D.BLUE, 6); p.forEach((q, i) => { if (i % 4 === 2) dot(q[0], q[1], 4, D.YELLOW); }); } },
+      rise: 16, noShoes: true,
+      // la suite de son corps sort de sous la robe, à la verticale, et s'effile jusqu'au sol
+      under: lev => {
+        const y0 = 536 + lev, p = A.smooth([[258, y0], [246, y0 + 34], [266, y0 + 66], [247, lerp(y0 + 98, 640, 0.6)], [258, 664]], 6), n = p.length, W = [36, 31, 24, 16], cut = [0, Math.round(n * 0.4), Math.round(n * 0.64), Math.round(n * 0.84), n - 1], n0 = G.n;
+        for (let i = 0; i < 4; i++) line(p.slice(cut[i], cut[i + 1] + 1), W[i] + 9, INK, 0.6);
+        G.n = n0; for (let i = 0; i < 4; i++) line(p.slice(cut[i], cut[i + 1] + 1), W[i], D.BLUE, 0.6);
+        p.forEach((q, i) => { if (i % 4 === 2 && i < n - 3) dot(q[0], q[1], 7.5 - 4.5 * i / n, D.YELLOW); });
+        const e = p[n - 1]; tri([e[0] - 9, e[1] - 3], [e[0] + 1, e[1] + 20], [e[0] + 9, e[1] - 3], D.BLUE, 5);
+      } },
     fish: { u: 2.25, at: [256, 404], col: D.RED, noArms: true, head: (o, P) => { A.bowl(pose(o, P, { tilt: 0.12 * Math.sin((P.t || 0) * TAU) }), D, 580); begin(599); A.horns(0, -60, 62, o._horn, o._horn); },
       under: lev => { limb([[236, 590 + lev], [232, 630]], 7, D.RED, 5); limb([[276, 590 + lev], [270, 632]], 7, D.BLUE, 5); } },
-    dog: { u: 3.4, at: [232, 352], col: D.FLESH, head: (o, P) => A.headDog(pose(o, P), D, 600),
+    // le Chien : on le reconnaît à son museau qui halète, à son collier, et à l'hélice de sa casquette passée sur la couronne
+    dog: { u: 2.8, at: [238, 306], col: D.FLESH,
+      head: (o, P) => {
+        // son cou, son collier rouge et ses médailles, puis sa tête
+        begin(596); shape([[-13, 2], [12, 4], [16, 44], [-18, 44]], D.FLESH, 4);
+        shape([[-15, 15], [14, 17], [15, 27], [-16, 25]], D.RED, 3); [[-4, 27], [6, 28]].forEach(q => tri([q[0] - 4, q[1]], [q[0], q[1] + 9], [q[0] + 4, q[1]], D.YELLOW, 2));
+        A.headDog(pose(o, P, { hornW: 0.74, mouth: Math.max(o._mouth || 0, 1) }), D, 600);
+      },
+      prop: true, crownDy: 16,
       under: lev => { limb([[300, 588 + lev], [344, 604], [366, 572]], 6, D.FLESH, 5); },
       weapon: null, claws: true },
   };
@@ -74,7 +92,7 @@
     const k = o.k === undefined ? 1 : o.k, pick = (v, d) => v === undefined ? d : v;
     const kHead = pick(o.head, k), kSun = pick(o.sun, k), kHorn = pick(o.horn, k), kArm = pick(o.arm, k), kChair = pick(o.chair, 1 - k), kLev = pick(o.lev, k), kRobe = pick(o.robe, k);
     const sway = 0.03 * Math.sin(t * TAU) * (1 - 0.6 * k), breathe = 3 * Math.sin(t * TAU + 1), lift = 46 * P.act * (1 - kArm);
-    const lev = -(20 * kLev + 5 * kLev * Math.sin(t * TAU)) - breathe * k;
+    const lev = -((20 + (H.rise || 0)) * kLev + 5 * kLev * Math.sin(t * TAU)) - breathe * k;
     o._horn = kHorn; o._blink = o.blink !== undefined ? o.blink : ((t * 0.5) % 1 > 0.93 ? 1 : 0); o._mouth = pick(o.mouth, P.st > 0.1 ? P.st : 0);
     c.save(); if (o.flip) { c.translate(512, 0); c.scale(-1, 1); }
     // l'œil de Melchisédech : il flotte là où devrait être le visage, il monte au-dessus de la tête de son hôte.
@@ -87,7 +105,7 @@
       begin(496); almond(256, ey, ew, eh, '#d8392b', { slit: 1, open: pick(o.eyeOpen, P.act > 0.2 ? 1 : blinkAt(P, 21)), lx: pick(o.lookX, 0), ly: pick(o.lookY, 0) });
       c.restore();
     };
-    const drawCrown = () => { begin(498); c.save(); c.translate(256, lerp(250, 178, kHead) - breathe - 10 * P.act + lev * (kHead > 0 ? 1 : 0) + pick(o.crownDy, 0)); c.rotate(-0.12 + sway * 2 + 0.1 * P.act + pick(o.crownRot, 0)); Fu.crown(); c.restore(); };
+    const drawCrown = () => { begin(498); c.save(); c.translate(256, lerp(250, 178, kHead) - breathe - 10 * P.act + lev * (kHead > 0 ? 1 : 0) + pick(o.crownDy, 0) + (H.crownDy || 0) * kHead); c.rotate(-0.12 + sway * 2 + 0.1 * P.act + pick(o.crownRot, 0)); Fu.crown(); if (H.prop && kHead > 0.5) Fu.prop(t, clamp((kHead - 0.5) * 4, 0, 1)); c.restore(); };
     if (o.only === 'crown') { drawCrown(); c.restore(); return; }
     if (o.only === 'eye') { drawEye(); c.restore(); return; }
     // les deux roues d'yeux, derrière
@@ -116,9 +134,9 @@
         kinds.forEach((q, i) => { begin(410 + i); mini(q, spots[i][0], spots[i][1], k < 0.5 && i === 0 ? RED : CREAM); });
       }
     }
-    if (!o.noShoes) { begin(420); Fu.shoes(); }
-    // ce qui dépasse sous la chasuble
+    // ce qui dépasse sous la chasuble (les souliers vides s'effacent quand c'est le corps du Serpent qui en sort)
     const kUnder = pick(o.under, k > 0.5 ? clamp((k - 0.5) * 4, 0, 1) : 0);
+    if (!o.noShoes) { begin(420); const ks = H.noShoes ? 1 - clamp(kUnder * 2, 0, 1) : 1; if (ks > 0.02) { c.save(); c.globalAlpha *= ks; Fu.shoes(); c.restore(); } else G.n += 2; }
     if (kUnder > 0.02 && H.under) { begin(430); c.save(); c.globalAlpha *= clamp(kUnder * 3, 0, 1); c.translate(0, 600 + lev); c.scale(1, E.back(clamp(kUnder, 0, 1))); c.translate(0, -(600 + lev)); H.under(lev); c.restore(); }
     // ce qui se glisse dans les habits, derrière la chasuble (le film de fusion y descend le pantin)
     if (o.inside) { c.save(); o.inside(); c.restore(); }

@@ -5,7 +5,20 @@
 // OUT=nom.jpg devant « planche » ou « image » change le nom du fichier (pour en rendre plusieurs à la fois).
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const HERE = __dirname, VFX = require('path').resolve(__dirname, '..');
-const FILES = ['moteur.js', 'acteurs.js', 'gestes.js', 'fusion.js', 'livre.js', 'decor.js', 'victoire.js', 'victoire2.js', 'fusionfilm.js', 'intro.js', 'essai.js', 'cartes.js', 'apercus.js'];
+const FILES = ['moteur.js', 'acteurs.js', 'gestes.js', 'fusion.js', 'livre.js', 'decor.js', 'victoire.js', 'victoire2.js', 'fusionfilm.js', 'introkit.js', 'intro.js', 'intro2.js', 'essai.js', 'cartes.js', 'apercus.js'];
+// Les vraies pièces du jeu (images de l'interface, illustrations de cartes, polices) : l'intro les anime.
+const UNITY = path.resolve(VFX, '../../Unity/Assets/_Project');
+const UI = ['boule_socle', 'boule_verre', 'boule_brume', 'boule_reflet', 'boule_rayons', 'boule_lueur', 'boule_eclat', 'picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto_bouclier', 'picto_eclair', 'picto_inconnu', 'picto_oeil', 'picto_fleche', 'picto_etoile',
+  'case_coffre', 'case_nuee', 'case_cloche', 'case_autel', 'case_secret', 'etat_scelle', 'etat_ombre', 'signe_rat', 'signe_crapaud', 'signe_hibou', 'signe_serpent', 'bulletin', 'fente', 'hotel_enseigne', 'hotel_sonnette', 'hotel_sonnette_sonnee',
+  'orbe_energie', 'pile_pioche', 'pile_defausse', 'carte_dos', 'carte_cadre_rat', 'carte_cadre_crapaud', 'carte_cadre_hibou', 'carte_cadre_serpent', 'bulle_intention', 'ecu_armure', 'etiquette_prix_ok', 'corbeille', 'tampon_mention'];
+const ART = ['langue', 'dos_rond', 'pickpocket', 'esquive', 'coup_d_aile', 'aile_repliee', 'coup_de_croc', 'ecailles', 'gifle', 'opprobre'];
+const FONTS = { MelTitre: 'Art/Fonts/MelchisedecTitre-SemiBold.ttf', MelTexte: 'Art/Fonts/MelchisedecTexte-Bold.ttf' };
+function gameAssets() {
+  const imgs = {}, fonts = {}; const put = (k, f) => { if (fs.existsSync(f)) imgs[k] = 'data:image/png;base64,' + fs.readFileSync(f).toString('base64'); else console.log('pièce absente :', f); };
+  UI.forEach(n => put(n, path.join(UNITY, 'Art/UI', n + '.png'))); put('cle_chambre', path.join(UNITY, 'Resources/Ui/cle_chambre.png')); ART.forEach(n => put('art_' + n, path.join(UNITY, 'Resources/CardArt', n + '.png')));
+  for (const k in FONTS) { const f = path.join(UNITY, FONTS[k]); if (fs.existsSync(f)) fonts[k] = fs.readFileSync(f).toString('base64'); }
+  return { imgs, fonts };
+}
 
 async function open() {
   const b = await chromium.launch({ args: ['--disable-gpu-vsync', '--force-color-profile=srgb'] }); const p = await b.newPage();
@@ -17,6 +30,10 @@ async function open() {
   await p.addScriptTag({ path: path.join(VFX, 'cards.js') });
   for (const f of FILES) if (fs.existsSync(path.join(HERE, f))) await p.addScriptTag({ path: path.join(HERE, f) });
   const paper = 'data:image/png;base64,' + fs.readFileSync(path.join(VFX, 'outils/papier.png')).toString('base64');
+  await p.evaluate(async ({ imgs, fonts }) => {
+    CN.img = {}; await Promise.all(Object.keys(imgs).map(async k => { const im = new Image(); im.src = imgs[k]; await im.decode(); CN.img[k] = im; }));
+    for (const k in fonts) { try { const ff = new FontFace(k, 'url(data:font/ttf;base64,' + fonts[k] + ')'); await ff.load(); document.fonts.add(ff); } catch (e) { console.log('LOG police', k, e.message); } }
+  }, gameAssets());
   await p.evaluate(async (src) => {
     const img = new Image(); img.src = src; await img.decode(); CN.paperImg = img;
     try { await document.fonts.load('bold 40px "DejaVu Serif"'); } catch (e) { }

@@ -353,12 +353,16 @@
   // ---------------------------------------------------------------- Le Chien : de profil, museau à droite, casquette à hélice
   // o : step, legL, legR, head, mouth, tail (angle), prop (angle de l'hélice)
   A.headDog = function (o, P, sd) {
+    // l'autre oreille, la rouge, dépasse derrière la bleue (comme sur sa carte : une oreille de chaque couleur)
+    begin(sd + 9); shape([[-13, -14], [-29, -8], [-28, 13], [-17, 15]], P.RED, 3.2);
     begin(sd + 3);
     if (o.mouth) { shape([[6, 8], [34, 8], [28, 24], [10, 18]], INK, 3); blob(22, 17, 6, 4, C.RED, 0, 10); } else G.n += 2;
     shape([[-13, -15], [12, -16], [36, -5], [37, 8], [8, 11], [-13, 8]], P.FLESH, 4);
     if (o.mouth) [[14, 10], [22, 9], [30, 8]].forEach(q => tri([q[0] - 3.5, q[1]], [q[0], q[1] + 8], [q[0] + 3.5, q[1]], C.CREAM, 1.8)); else { line([[14, 6], [26, 8], [35, 5]], 2.2, INK, 0.2); G.n += 2; }
     begin(sd + 4);
     shape([[-11, -13], [-23, -4], [-19, 17], [-6, 10]], P.BLUE, 3.5);
+    // la tache bleue autour de son œil
+    begin(sd + 8); blob(7, -4, 11, 9.6, P.BLUE, 2.4, 14);
     begin(sd + 5); eye(7, -4, 6, P.YELLOW, o, 2.2);
     begin(sd + 6); dot(36, -3, 4.2);
     if (hatK(o) > 0.5) {
