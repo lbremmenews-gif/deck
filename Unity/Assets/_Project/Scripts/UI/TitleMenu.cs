@@ -258,6 +258,18 @@ namespace Deck.UI
             Place(nick.rectTransform, 78 + 200, 44, 400, 40);
             TextMeshProUGUI ver = Txt(_page, "version " + BuildStampText(), 15, UiKit.Muted, false, TextAlignmentOptions.MidlineRight);
             Place(ver.rectTransform, 1880 - 200, 1048, 400, 24);
+            SalemWelcome();
+        }
+
+        /// <summary>Premier lancement : Salem se présente et dit par où commencer (SalemGuide.cs). « COMPRIS » ou « NE PLUS M'AIDER » le range.</summary>
+        private void SalemWelcome()
+        {
+            SalemGuide.Tip tip = SalemGuide.Get("accueil");
+            if (tip == null || !SalemGuide.Enabled || SalemGuide.Seen(tip.key)) return;
+            RectTransform bubble = null;
+            void Close() { if (bubble != null) Destroy(bubble.gameObject); }
+            bubble = SalemGuide.Build(_page, _art, tip, () => { SalemGuide.MarkSeen(tip.key); Close(); }, () => { SalemGuide.Wanted = false; Close(); }, out float h);
+            SalemGuide.Place(bubble, tip, h, StageW, StageH);
         }
 
         private void DrawPanels(string[] titles, string[] texts, int[] dots, bool[] on)
@@ -450,8 +462,22 @@ namespace Deck.UI
                 TextMeshProUGUI bt = Txt(b.transform, freq[f], 15, UiKit.Ink, true); Stretch(bt.rectTransform); bt.margin = new Vector4(0, 0, 6, 6);
                 Clickable(b, () => { SoundSettings.ReaderFrequency = k; Show(Page.Settings); });
             }
+            // Salem guide le premier joueur : oui, non, tout redire (le même réglage que dans le menu Échap)
+            TextMeshProUGUI sg = Txt(panel, "CONSEILS DE SALEM", 22, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            Local(sg.rectTransform, -200, 152, 260, 40);
+            string[] sgNames = { "OUI", "NON", "TOUT REDIRE" };
+            float[] sgX = { 15f, 110f, 250f }, sgW = { 90f, 90f, 170f };
+            for (int g = 0; g < 3; g++)
+            {
+                int k = g;
+                bool lit = g == 0 ? SalemGuide.Wanted : g == 1 && !SalemGuide.Wanted;
+                Image b = Img(panel, lit ? "onglet_jaune" : "onglet_creme", sgNames[g]);
+                Local(b.rectTransform, sgX[g], 152, sgW[g], 48);
+                TextMeshProUGUI bt = Txt(b.transform, sgNames[g], 15, UiKit.Ink, true); Stretch(bt.rectTransform); bt.margin = new Vector4(0, 0, 6, 6);
+                Clickable(b, () => { if (k == 0) SalemGuide.Wanted = true; else if (k == 1) SalemGuide.Wanted = false; else SalemGuide.Restart(); Sfx.Play("clic"); Show(Page.Settings); });
+            }
             Image ret = Img(panel, "bouton_creme", "Retour");
-            Local(ret.rectTransform, 0, 220, 300, 70);
+            Local(ret.rectTransform, 0, 232, 300, 70);
             TextMeshProUGUI rt = Txt(ret.transform, "RETOUR", 22, UiKit.Ink, true, TextAlignmentOptions.Center, 3); Stretch(rt.rectTransform); rt.margin = new Vector4(10, 0, 16, 10);
             Clickable(ret, Back);
         }
