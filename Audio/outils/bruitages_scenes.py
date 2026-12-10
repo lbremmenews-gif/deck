@@ -10,6 +10,8 @@ import bruitages as B
 from bruitages import SR, t_, env, sine, sweep, lp, hp, bp, mix, room, norm, soft, bell, knock, thud, paper, N
 
 rng = np.random.default_rng(1210)
+# room() tire dans le hasard de bruitages.py, qui dépend de ses clés : on lui donne un tirage à nous, pour que ces bruits ne bougent plus
+B.rng = np.random.default_rng(1211)
 def noise(d): return rng.uniform(-1, 1, int(SR * d))
 
 S = {}
