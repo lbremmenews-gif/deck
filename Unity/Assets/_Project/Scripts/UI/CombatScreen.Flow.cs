@@ -484,6 +484,7 @@ namespace Deck.UI
         {
             if (_noticeLayer != null) UiKit.Clear(_noticeLayer);
             _noticeShownId = -1;
+            DebugNoticeSceneId = ""; // l'avis refermé ne laisse pas son lieu aux essais
         }
 
         private void DrawNotice(PlayerView v, F.FlowView f)
@@ -534,6 +535,8 @@ namespace Deck.UI
                     sb.Append(f.hotel.action).Append(f.hotel.ready).Append('|').Append(f.deck.Count).Append('|');
                     foreach (F.ShopItemV s in f.hotel.shop) sb.Append(s.sold ? '1' : '0');
                     foreach (F.CardV c in f.deck) sb.Append(c.id).Append(c.up);
+                    F.SlotV m = f.hotel.slot;   // le Manchot : mes tirages, la cagnotte, le lézard, les nouvelles, les tirages des autres (ses ampoules courent)
+                    if (m != null) sb.Append("|m").Append(m.serial).Append(',').Append(m.pot).Append(',').Append(m.pullsLeft).Append(m.tail).Append(m.canRig).Append(',').Append(m.newsSerial).Append(',').Append(m.tablePulls);
                     break;
                 case F.FlowPhase.Tribunal:
                     sb.Append(f.tribunal.myVote).Append('|').Append(f.tribunal.votedCount);
@@ -587,7 +590,7 @@ namespace Deck.UI
             _vocalT = null;
             _bottomNotes.Clear();
             var phase = (F.FlowPhase)f.phase;
-            if (phase != F.FlowPhase.Hotel) { _pendingBuy = -1; _hotelView = 0; _upPick = -1; _hotelArrived = false; }
+            if (phase != F.FlowPhase.Hotel) { _pendingBuy = -1; _hotelView = 0; _upPick = -1; _hotelArrived = false; SlotLeave(); }
             if (_arriveKey.Length > 0 && !_arriveKey.StartsWith(phase.ToString(), StringComparison.Ordinal)) _arriveKey = ""; // l'entrée en marchant d'un lieu (CombatScreen.Walk.cs) se rejoue à la prochaine visite
             if (phase == F.FlowPhase.Map || phase == F.FlowPhase.Event || phase == F.FlowPhase.Hotel) _fiolesFound.Clear();
             if (phase != F.FlowPhase.Reward) { _rewardSeen = false; _rewardIntroDone = false; }

@@ -1177,6 +1177,7 @@ namespace Deck.Rules.Flow
                 items.Add(new ShopItem { Kind = "soin", Price = Cat.Balance.HotelNightPrice });
                 _shop[i] = items;
             }
+            SlotVisit();   // le Manchot, la machine à sous du hall (ArcanaGame.Slot.cs)
             Say("hotel", between ? "Le Carole Hotel. La Taupe a gardé vos chambres." : "Le Carole Hotel. Une chambre, une soupe, un comptoir.");
             Narrate("hotel");
         }
@@ -1225,6 +1226,9 @@ namespace Deck.Rules.Flow
                         item.Sold = true;
                         return true;
                     }
+                case IntentKind.SlotPull:
+                case IntentKind.SlotRig:
+                    return SlotIntent(it);
                 case IntentKind.HotelReady:
                     _hotelReady[p] = true;
                     if (_hotelReady.All(r => r))
@@ -1734,6 +1738,7 @@ namespace Deck.Rules.Flow
                     else { sv.id = "retrait"; sv.name = "Oublier une carte"; sv.text = "Retire une carte de ton deck, pour de bon."; sv.needsCard = true; }
                     v.hotel.shop.Add(sv);
                 }
+                FillSlot(v, seat);
             }
             if (Phase == FlowPhase.Tribunal)
             {
@@ -1766,7 +1771,9 @@ namespace Deck.Rules.Flow
             if (poss && Phase != FlowPhase.Over)
             {
                 SecretV s = v.secret;
-                s.active = true; s.dime = Run.Dime; s.canBuy = Phase != FlowPhase.Combat;
+                // sur la grande carte, la boutique de l'ombre n'existe plus (SecretBuy est refusé) : la vue le dit, sinon le possédé robot
+                // tentait un achat refusé à l'hôtel et repartait aussitôt, sans rien acheter ni passer au Manchot (vu au Sim le 10 décembre)
+                s.active = true; s.dime = Run.Dime; s.canBuy = Phase != FlowPhase.Combat && !GridOn;
                 if (Run.Objective != null && Phase == FlowPhase.Combat) { s.objectiveName = Run.Objective.Name; s.objectiveText = Run.Objective.Text; }
                 List<PossessedBuy> open = Run.Shop();
                 int idx = 0;

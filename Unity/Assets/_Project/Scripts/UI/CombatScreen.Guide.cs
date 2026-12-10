@@ -123,7 +123,8 @@ namespace Deck.UI
                     return f.evt != null && f.evt.stage == 0 && f.evt.myVote == -2 ? First("evenement") : null;
                 case F.FlowPhase.Hotel:
                     if (f.hotel == null || f.hotel.ready) return null;
-                    return _hotelView == 1 ? First("bazar") : _hotelView == 0 ? First("hotel") : null;
+                    bool slot = f.hotel.slot != null && f.hotel.slot.open;
+                    return _hotelView == 1 ? First("bazar") : _hotelView == 0 ? First("hotel", slot ? "manchot_hall" : null) : _hotelView == 3 && slot ? First("manchot") : null;
                 case F.FlowPhase.Trial:
                     return First("epreuve");
                 case F.FlowPhase.Vigil:

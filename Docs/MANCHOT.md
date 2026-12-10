@@ -1,0 +1,36 @@
+# Le Manchot (la machine à sous du Carole Hotel)
+
+Demande de Loïc du 10 décembre : « j'aimerais qu'il y ait une machine à sous au Carole Hotel pour parier son argent ».
+
+## La règle, en clair
+
+- **Où** : dans le hall de chaque Carole Hotel, au bout du comptoir, à droite. Un clic dessus, on s'en approche. Échap ou la languette rouge : retour au hall.
+- **Qui c'est** : un ange à qui il ne reste qu'un bras ; la Taupe l'a branché dans le hall. On glisse une pièce, on lui serre la main (c'est le levier), ses trois roues tournent. Une auréole flotte au-dessus, ses yeux dorment fermés, une bouche à dents rend les gains, et une étiquette dit « NE PAS NOURRIR ».
+- **Mise** : 10 pièces le tirage, 5 tirages par joueur et par passage à l'hôtel.
+- **Ce que rend la machine** (peint à gauche de l'écran) :
+  - trois Yeux : **la cagnotte**. Elle commence à 50, et chaque mise perdue y met 5 pièces (l'autre moitié va à la Taupe). Elle reste d'un hôtel à l'autre, pour toute la table ;
+  - trois Fez : 50 pièces ;
+  - trois Terres (plates) : 30 pièces ;
+  - trois Fioles : une fiole au hasard (poches pleines : la Taupe la rachète 25 pièces) ;
+  - trois Pains : +5 PV, et des miettes sur la chemise (une miette pour la Pesée de la Taupe, au vu de tous) ;
+  - trois Lézards : il mord, −5 PV (jamais en dessous de 1) ;
+  - deux pareils : la pièce revient ;
+  - sinon rien : il avale la pièce.
+- En moyenne il rend un peu moins qu'il ne prend (de 66 à 85 pièces sur 100 selon le jeu de la table), cagnotte comprise : c'est un jeu, pas une rente. Les PV du pain et du lézard s'annulent en moyenne : la vie reste rare (décision du 8 décembre).
+- **Le possédé** y joue comme tout le monde. Une fois par partie, en secret et gratuitement, il peut **glisser un lézard** dans la machine : le prochain qui tire le bras (n'importe qui, lui compris) est mordu, et toute la table l'apprend (« Quelqu'un avait glissé un lézard dans le Manchot »), sans savoir qui. Ça laisse deux miettes sur le possédé. Tant que le lézard attend, le bout de sa queue dépasse du bac à pièces : qui regarde bien le voit.
+- **La table l'entend** : quand un autre joueur tire, les ampoules de la machine du hall courent et son bras descend ; une cagnotte, un gros gain ou une morsure s'entend dans le hall et s'écrit en bas de l'écran (et dans le journal).
+
+## Pour le code
+
+- Règles : `Prototype/Rules/Flow/ArcanaGame.Slot.cs` (`SlotRules` : tous les réglages, les poids du tirage en ‰ ; `SlotV` : la vue ; `ForceHotel()` pour les essais). Intentions `SlotPull = 60`, `SlotRig = 61` (`FlowDefs.cs`), vue `HotelV.slot`. Le tirage se fait chez l'hôte : l'écran déroule les roues sur le résultat.
+- Robots (`FlowBot.cs`) : après leurs achats, un robot qui a des pièces de côté tire le bras une à trois fois ; le possédé glisse parfois son lézard. Correctif du même jour : sur la grande carte, la vue disait la boutique de l'ombre ouverte (`SecretV.canBuy`) alors que l'hôte refuse tout achat ; le possédé robot tentait un achat refusé et repartait de l'hôtel sans rien faire (ni carte, ni Manchot).
+- Écran Unity : `Unity/Assets/_Project/Scripts/UI/CombatScreen.Slot.cs`. `_hotelView` 3 = devant la machine (`CombatScreen.HotelV2.cs`). La signature de l'écran (`FlowSignature`) suit les tirages, la cagnotte, la queue, les nouvelles et les tirages des autres.
+  - Hall : la petite machine découpée à (1686, 636), 234 × 262 ; zone à cliquer centrée (1821, 772), 190 × 236 (la plaque du bazar reste cliquable).
+  - Devant la machine : décor `Resources/Decors/manchot_coin.png` ; la machine posée à (480, 180) ; fenêtres des roues x 687, 855, 1023, y 562, 150 × 204 ; bras (pivot à l'épaule, 1262, 736) ; tableau des gains à gauche, feuille du tirage à droite, bouton TIRER LE BRAS (1635, 690), bouton du possédé GLISSER UN LÉZARD (1635, 820).
+  - Déroulé d'un tirage (secondes depuis le clic) : la pièce vole du bouton à la fente, le bras descend à 0,12, les roues partent à 0,42, s'arrêtent à 1,05 puis toutes les 0,45 (0,7 de suspense quand les deux premières sont pareilles) ; le résultat sort 0,18 après le dernier arrêt. Cagnotte : l'œil s'ouvre, toutes les ampoules clignotent, 16 pièces sortent de la bouche. Lézard : la bête jaillit de la bouche, l'œil devient reptile, la machine tremble.
+  - Bulles de Salem : `manchot_hall` (dans le hall, après la bulle d'accueil) et `manchot` (devant la machine, sur le ruban du titre).
+- Dessins : `Docs/maquette-vfx/manchot.js` (le trait du jeu), `manchotkit.js` (exporte les 38 images à leur place d'écran : `node manchotkit.js <Resources/Decors> <Resources/Ui>`), `manchotshot.js` (maquettes).
+- Bruits : `Audio/outils/bruitages_manchot.py` (son propre tirage au hasard, à part de `bruitages.py`) : `manchot_piece`, `_levier`, `_roues`, `_arret`, `_rien`, `_paire`, `_gain`, `_cagnotte`, `_lezard`.
+- Film d'aperçu avec le son : `python3 Docs/maquette-vfx/film_manchot.py <Unity/Assets/_Project> <maquettes> <film.mp4>` (après `node manchotshot.js <maquettes>`), avec les vraies pièces du jeu posées et animées comme dans `CombatScreen.Slot.cs`.
+- Tests : `Prototype/Rules.Tests/SlotTests.cs`. Test au clic : `-deck-click-lots J` (captures `ArtDirection/manchot/unity_manchot_*.png`).
+- Mesure : `cartejeu 600` affiche une ligne « le Manchot ». `MANCHOT=0` : pas de machine ; `MANCHOT=2` : les robots jouent toute leur monnaie. Le 10 décembre : la table gagne 55-57 % avec ou sans la machine, 53-54 % quand les robots y jouent tout (choix des joueurs).

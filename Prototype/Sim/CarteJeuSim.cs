@@ -18,6 +18,7 @@ namespace Deck.Sim
         {
             int games = args.Length > 0 ? int.Parse(args[0]) : 200;
             int table = 0, door = 0, night = 0, dead = 0, steps = 0, fights = 0, deck = 0, gained = 0, trib = 0, right = 0, wrong = 0, councils = 0, finalReached = 0, finalWon = 0, floorsSum = 0, reveals = 0, revealWon = 0, tMaps = 0, tTaken = 0, tSpoiled = 0, sDone = 0, sFog = 0, sBread = 0, sBack = 0;
+            int mPulls = 0, mJack = 0, mJackGold = 0, mBites = 0, mRig = 0, mRigs = 0, mIn = 0, mOut = 0;
             var deadAt = new List<int>(); var perFloor = new int[8]; var perFloorN = new int[8]; var deadOn = new Dictionary<string, int>(); var rounds = new List<int>();
             for (int n = 0; n < games; n++)
             {
@@ -34,11 +35,17 @@ namespace Deck.Sim
                 // EVEIL=1/2 : Run.Steps = pas × 1 / 2 (au lieu du réglage du jeu)
                 string eveil = Environment.GetEnvironmentVariable("EVEIL");
                 if (eveil != null && eveil.Contains('/')) { opt.Map.AwakeNum = int.Parse(eveil.Split('/')[0]); opt.Map.AwakeDen = int.Parse(eveil.Split('/')[1]); }
-                var g = new ArcanaGame(ArcanaContent.Build(), seed, opt);
+                ArcanaCatalog built = ArcanaContent.Build();
+                ArcanaSim.Env(built); // variables d'essai de « arcanes » (HP, DMG, TWEAK…)
+                var g = new ArcanaGame(built, seed, opt);
                 for (int i = 0; i < 4; i++) g.AddPlayer(Classes[i]);
                 g.Start(); g.AutoBags();
                 // BACKROOMS=1 : les Backrooms sont dus à chaque partie ; BACKROOMS=0 : jamais (pour mesurer ce qu'ils changent)
                 string br = Environment.GetEnvironmentVariable("BACKROOMS"); if (br != null) g.Run.BackroomsDue = br == "1";
+                // MANCHOT=0 : pas de machine à sous dans le hall du Carole Hotel (pour mesurer ce qu'elle change)
+                if (Environment.GetEnvironmentVariable("MANCHOT") == "0") g.Slot.Open = false;
+                // MANCHOT=2 : les robots jouent toute leur monnaie au Manchot (cinq tirages par passage s'ils ont de quoi)
+                FlowBot.SlotGambler = Environment.GetEnvironmentVariable("MANCHOT") == "2";
                 int start = g.Run.Party[0].Deck.Count;
                 var rng = new Rng(seed * 7919 + 1);
                 var stepsOn = new int[8]; int lastSt = -1;
@@ -70,6 +77,7 @@ namespace Deck.Sim
                 for (int fl = 0; fl <= g.Grid.Floor; fl++) { perFloor[fl] += stepsOn[fl]; perFloorN[fl]++; }
                 if (g.SabDone > 3 + g.SabRestored || g.FogDone > ArcanaGame.BallSabotages) Console.WriteLine("TROP DE SABOTAGES graine " + seed + " : cases " + g.SabDone + ", rendus " + g.SabRestored + ", boule " + g.FogDone);
                 sDone += g.SabDone; sFog += g.FogDone; sBread += g.BreadsBroken; sBack += g.SabRestored; tMaps += g.TreasureMaps; tTaken += g.TreasuresTaken; tSpoiled += g.TreasuresSpoiled;
+                mPulls += g.SlotPulls; mJack += g.SlotJackpots; mJackGold += g.SlotJackpotGold; mBites += g.SlotBites; mRig += g.SlotRigBites; mRigs += g.SlotRigs; mIn += g.SlotGoldIn; mOut += g.SlotGoldOut;
                 if (g.RevelationUsed) { reveals++; if (!g.InRevelation) revealWon++; }
                 bool won = g.Run.Outcome == RunOutcome.Table;
                 if (won) table++;
@@ -92,6 +100,7 @@ namespace Deck.Sim
             Console.WriteLine("  Révélation                : " + pc(reveals) + " des parties, la table y survit " + (100 * revealWon / Math.Max(1, reveals)) + " % des fois");
             Console.WriteLine("  Carte au trésor           : " + (tMaps * 100 / games) / 100.0 + " par partie, trésor pris " + (100 * tTaken / Math.Max(1, tMaps)) + " % des fois, gâté " + (100 * tSpoiled / Math.Max(1, tMaps)) + " %");
             Console.WriteLine("  sabotages du possédé      : cases " + (sDone * 100 / games) / 100.0 + " par partie, boule " + (sFog * 100 / games) / 100.0 + " ; Pain rompu " + (sBread * 100 / games) / 100.0 + " par partie, sabotages rendus " + (sBack * 100 / games) / 100.0);
+            Console.WriteLine("  le Manchot                : " + (mPulls * 10 / games) / 10.0 + " tirages par partie, cagnotte tombée " + (mJack * 100 / games) + " fois sur 100 parties (" + (mJack == 0 ? 0 : mJackGold / mJack) + " pièces en moyenne), morsures " + (mBites * 100 / games) + " pour 100 parties dont " + (mRig * 100 / games) + " par le lézard du possédé (glissé " + (mRigs * 100 / games) + " fois pour 100 parties) ; pièces rendues " + (mIn == 0 ? 0 : 100 * mOut / mIn) + " pour 100 misées (sans les fioles ni les PV)");
             Console.WriteLine("  combats par partie        : " + (fights * 10 / games) / 10.0);
             Console.WriteLine("  Conseils par partie       : " + (councils * 10 / games) / 10.0);
             Console.WriteLine("  cartes par deck à la fin  : " + (deck * 10 / games / 4) / 10.0 + " (dont gagnées " + (gained * 10 / games / 4) / 10.0 + ")");

@@ -8,6 +8,10 @@ namespace Deck.Rules.Flow
     public static class FlowBot
     {
         /// Le prochain geste de ce siège, ou null s'il n'a rien à faire pour l'instant.
+        /// Sim seulement (MANCHOT=2) : au Manchot, les robots tirent tant qu'ils ont de quoi miser, après leurs achats. Pour voir ce que
+        /// devient la partie quand toute la table joue sa monnaie. Faux partout ailleurs (le jeu, les tests).
+        public static bool SlotGambler;
+
         public static FlowIntent Act(FlowView v, Rng rng)
         {
             int p = v.player;
@@ -169,6 +173,16 @@ namespace Deck.Rules.Flow
                         if (flask != null && seat.fioles.Count == 0) return FlowIntent.Of(p, IntentKind.Buy, flask.index);
                         if (buy != null) return FlowIntent.Of(p, IntentKind.Buy, buy.index);
                         if (flask != null) return FlowIntent.Of(p, IntentKind.Buy, flask.index);
+                        // Le Manchot, une fois les achats faits : le possédé y glisse parfois son lézard ; un robot qui a des pièces de côté
+                        // tire le bras une à trois fois (une chance sur deux à chaque fois), et se méfie à moitié d'une queue qui dépasse du bac (le possédé, lui, sait ce qu'elle veut dire).
+                        SlotV m = v.hotel.slot;
+                        if (m != null && m.open)
+                        {
+                            if (m.canRig && rng.Next(3) == 0) return FlowIntent.Of(p, IntentKind.SlotRig);
+                            if (SlotGambler && m.pullsLeft > 0 && v.gold >= m.stake && !(m.tail && v.possessed)) return FlowIntent.Of(p, IntentKind.SlotPull);
+                            if (m.pullsLeft > 0 && m.pullsMax - m.pullsLeft < 3 && v.gold >= m.stake + 60 && (!m.tail || (!v.possessed && rng.Next(2) == 0)) && rng.Next(2) == 0)
+                                return FlowIntent.Of(p, IntentKind.SlotPull);
+                        }
                         return FlowIntent.Of(p, IntentKind.HotelReady);
                     }
                 case FlowPhase.Tribunal:
