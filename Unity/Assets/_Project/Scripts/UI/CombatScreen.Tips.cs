@@ -136,17 +136,20 @@ namespace Deck.UI
             foreach (KW k in list) boxes.Add(TipBox(k));
             float total = 0f; foreach (var b in boxes) total += b.h; total += TipGap * (boxes.Count - 1);
             float x, y;
+            // le bas utile : au-dessus de la ligne du Lecteur (sous-titres, y 1022 et plus), sinon la bulle passe dessous
+            // (capture du 10 décembre : la bulle d'un onglet d'étage était coupée par la bande de narration)
+            float bottom = StageH - 60f;
             if (card)
             {
                 bool right = area.xMax + 16f + TipW <= StageW - 12f;
                 x = right ? area.xMax + 16f : area.xMin - 16f - TipW;
-                y = Mathf.Clamp(area.yMin, 12f, StageH - 12f - total);
+                y = Mathf.Clamp(area.yMin, 12f, Mathf.Max(12f, bottom - total));
             }
             else
             {
                 x = Mathf.Clamp(area.center.x - TipW * 0.5f, 12f, StageW - 12f - TipW);
                 y = area.yMax + 10f;
-                if (y + total > StageH - 12f) y = area.yMin - 10f - total;
+                if (y + total > bottom) y = Mathf.Max(12f, area.yMin - 10f - total);
             }
             foreach (var b in boxes)
             {
