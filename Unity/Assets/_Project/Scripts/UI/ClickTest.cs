@@ -1945,6 +1945,19 @@ namespace Deck.UI
                 _c.SelectSeat(loyal);
                 Settle(); yield return new WaitForSecondsRealtime(0.8f);
                 if (rigDone) Check(Screen.DebugGridRigged == 0, "aucune case « FAUSSÉE » chez un joueur loyal (siège " + loyal + " : " + Screen.DebugGridRigged + ")");
+                // Loïc, 10 décembre au soir : « il peut les utiliser plus qu'une fois par partie ? ». Le bandeau dit combien il en reste,
+                // et la carte d'un loyal montre le compte en rouge au-dessus du feutre.
+                if (paths >= 1)
+                {
+                    Check(Screen.DebugOmenRest.Contains("pour toute la partie") || Screen.DebugOmenRest.Contains("dernier"), "sous « Quelque chose d'horrible », le compte des sabotages qui restent (« " + Screen.DebugOmenRest + " »)");
+                    int sl = View(loyal).hasFlow ? View(loyal).flow.grid.sabLeft : -1;
+                    if (View(loyal).hasFlow && View(loyal).flow.phase == Move)
+                    {
+                        Check(sl >= 0 && sl <= 5 - paths && Screen.DebugGridSabLeft == sl, "un loyal voit qu'il reste " + sl + " sabotage(s) au possédé (écran : " + Screen.DebugGridSabLeft + ")");
+                        SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                        yield return Shot("../grande-carte/unity_sabotages_restants.png");
+                    }
+                }
                 // 6 bis. « Troubler la boule » : un clic, sans case à montrer ; le prochain Chef qui n'est pas le possédé lit faux, et le possédé voit la boule violette
                 _c.SelectSeat(poss);
                 Settle(); yield return new WaitForSecondsRealtime(0.6f);

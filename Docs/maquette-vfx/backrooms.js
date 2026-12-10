@@ -21,12 +21,13 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       const r = K.rnd(4101);
       x.fillStyle = WALL; x.fillRect(0, 0, 1920, 1080);
       // le papier peint : des rayures, et le même petit motif, partout
-      for (let i = 0; i < 31; i++) K.line(x, r, [[30 + i * 62, 100], [30 + i * 62, 1004]], 3, STRIPE, 0.5);
+      for (let i = 0; i < 31; i++) K.line(x, r, [[30 + i * 62, 80], [30 + i * 62, 1004]], 3, STRIPE, 0.5);
       for (let j = 0; j < 8; j++) for (let i = 0; i < 31; i++) { const cx = 61 + i * 62, cy = 170 + j * 112 + (i % 2) * 56; K.line(x, r, [[cx - 9, cy + 8], [cx, cy - 8], [cx + 9, cy + 8]], 2.5, STRIPE, 0.3); }
-      // le plafond : des dalles, et quatre néons
-      K.shape(x, r, [[-10, -10], [1930, -10], [1930, 98], [-10, 98]], CREAM, 7);
-      for (let i = 1; i < 8; i++) K.line(x, r, [[i * 240, 0], [i * 240, 96]], 2.5, '#b9ac8f', 0.3);
-      [120, 600, 1080, 1800].forEach(cx => { K.shape(x, r, [[cx - 84, 38], [cx + 84, 38], [cx + 84, 62], [cx - 84, 62]], NEON, 5); if (cx > 200) for (let k = -1; k <= 1; k++) K.line(x, r, [[cx + k * 60, 76], [cx + k * 74, 104 + 10 * Math.abs(k)]], 2.5, '#fff7d0', 0.3); });
+      // le plafond : des dalles, et quatre néons. Son bord s'arrête à y 78 : la colonne des PV commence à y 90 (retour du PC, 10 décembre au soir :
+      // le bord barrait le premier PV, x 180 à 230, y 90 à 108)
+      K.shape(x, r, [[-10, -10], [1930, -10], [1930, 76], [-10, 76]], CREAM, 7);
+      for (let i = 1; i < 8; i++) K.line(x, r, [[i * 240, 0], [i * 240, 74]], 2.5, '#b9ac8f', 0.3);
+      [120, 600, 1080, 1800].forEach(cx => { K.shape(x, r, [[cx - 84, 28], [cx + 84, 28], [cx + 84, 50], [cx - 84, 50]], NEON, 5); if (cx > 200) for (let k = -1; k <= 1; k++) K.line(x, r, [[cx + k * 60, 62], [cx + k * 74, 92 + 10 * Math.abs(k)]], 2.5, '#fff7d0', 0.3); });
       // la moquette humide
       K.shape(x, r, [[-10, 1004], [1930, 1000], [1930, 1090], [-10, 1090]], CARPET, 7);
       K.hatch(x, r, 40, 1030, 1880, 1034, 44, 26, 0.5);

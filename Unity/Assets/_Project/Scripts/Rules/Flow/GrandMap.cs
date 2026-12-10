@@ -29,6 +29,8 @@ namespace Deck.Rules.Flow
         public bool Seen, Done;
         /// Faussée par le possédé : y entrer fait sauter la Porte ailleurs.
         public bool Rigged;
+        /// Gâtée ou changée en ange majeur par le possédé (pas un Autel ni un ange majeur d'origine) : en y entrant, la table le lit.
+        public bool Sabotaged;
         public string Encounter;
         public int Secret = -1;
     }
@@ -205,11 +207,11 @@ namespace Deck.Rules.Flow
 
         /// Gâter : un événement voisin devient un Autel du Prêtre. La table voit toujours un événement.
         public bool CanSpoil(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && (c.Kind == CaseKind.Event || c.Kind == CaseKind.Tresor) && c.Mask == CaseKind.Hidden;
-        public bool Spoil(MapCase c) { if (!CanSpoil(c)) return false; c.Mask = c.Kind; c.Kind = CaseKind.Piege; return true; }
+        public bool Spoil(MapCase c) { if (!CanSpoil(c)) return false; c.Mask = c.Kind; c.Kind = CaseKind.Piege; c.Sabotaged = true; return true; }
 
         /// Lâcher un ange majeur : une case ordinaire voisine devient un combat de mini-boss. La table voit toujours l'ancienne case.
         public bool CanAmbush(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden;
-        public bool Ambush(MapCase c) { if (!CanAmbush(c)) return false; c.Mask = c.Kind; c.Kind = CaseKind.Elite; return true; }
+        public bool Ambush(MapCase c) { if (!CanAmbush(c)) return false; c.Mask = c.Kind; c.Kind = CaseKind.Elite; c.Sabotaged = true; return true; }
 
         /// Fausser : si la table entre sur cette case, la Porte saute au hasard sur une autre case.
         public bool CanRig(MapCase c) => c != null && !c.Done && !c.Rigged && c != Pos && c != Door;
