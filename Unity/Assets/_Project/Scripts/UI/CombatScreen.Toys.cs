@@ -22,7 +22,7 @@ namespace Deck.UI
         /// Dark : un voile qui tombe tant que la flamme est éteinte.
         /// Pendulum : un balancier qui bat sans arrêt, plus fort après un clic. Strike : un marteau qui se lève et frappe.
         /// </summary>
-        private enum ToyMove { Squash, Swing, Shake, Hop, Flicker, Glow, Blink, Peek, Flame, Dark, Pendulum, Strike }
+        private enum ToyMove { Squash, Swing, Shake, Hop, Flicker, Glow, Blink, Peek, Flame, Dark, Pendulum, Strike, Flip }
 
         private readonly Dictionary<string, float> _toyAt = new Dictionary<string, float>();
 
@@ -128,6 +128,14 @@ namespace Deck.UI
                         float r = on && t < 1.4f ? 3f * amp * Mathf.Exp(-5f * t) * Mathf.Sin(52f * t) : 0f;
                         rt.localScale = new Vector3(1f + 0.10f * amp * s, 1f - 0.22f * amp * s, 1f);
                         rt.localEulerAngles = new Vector3(0f, 0f, r);
+                        break;
+                    }
+                    case ToyMove.Flip:
+                    {
+                        // le sablier se retourne : un demi-tour en 0,7 s. Son dessin est le même à l'endroit et à l'envers, il repose donc sans sauter.
+                        float k = on && t < 0.7f ? t / 0.7f : 0f;
+                        k = k * k * (3f - 2f * k);
+                        rt.localEulerAngles = new Vector3(0f, 0f, -180f * k);
                         break;
                     }
                     case ToyMove.Swing:
@@ -291,6 +299,18 @@ namespace Deck.UI
             if (top != null) { ToyHit(top, "paquet", "carte_pioche", 0.6f); ToyAnim(top.rectTransform, null, "paquet", ToyMove.Hop, 0.8f); }
             Image quill = ToyPiece(_phase, "jouet_plume", 96, 742, 150, 170, 54f / 150f, 160f / 170f);
             if (quill != null) { ToyHit(quill, "plume", "plume", 0.6f); ToyAnim(quill.rectTransform, null, "plume", ToyMove.Swing, 0.5f, 1.6f); }
+        }
+
+        /// <summary>
+        /// Les jouets de la page du vote (décor Resources/Decors/page_vote, lieux.js, livreLecteur avec single), sous la carte de l'événement :
+        /// le sablier qu'on retourne, l'encrier qui tinte.
+        /// </summary>
+        private void VotePageToys()
+        {
+            Image glass = ToyPiece(_phase, "jouet_sablier", 56, 850, 60, 96);
+            if (glass != null) { ToyHit(glass, "sablier", "feuilles", 0.5f); ToyAnim(glass.rectTransform, null, "sablier", ToyMove.Flip); }
+            Image ink = ToyPiece(_phase, "jouet_encrier", 134, 896, 80, 88, 0.5f, 0.95f);
+            if (ink != null) { ToyHit(ink, "encrier", "verre", 0.5f); ToyAnim(ink.rectTransform, null, "encrier", ToyMove.Shake); }
         }
 
         /// <summary>

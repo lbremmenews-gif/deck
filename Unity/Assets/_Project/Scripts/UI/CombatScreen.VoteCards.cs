@@ -222,6 +222,10 @@ namespace Deck.UI
         {
             int me = v.playerId;
             Texture2D sheet = _art != null ? _art.EventSheet(e.id) : null;
+            // La page du vote (10 déc., identité des écrans hors combat) : le même livre du Lecteur, vu sur une seule grande page ; les cartes des
+            // joueurs y entrent en marchant. Sans l'image (Resources/Decors/page_vote), le papier nu reste et les cartes sont posées tout de suite.
+            bool page = SceneBack(_phase, "page_vote");
+            if (page) VotePageToys();
             BigCard(_phase, sheet, 6, 6, 36, 5.73f, 262, 560, 310, 484, 1.2f);
             string body = text + (string.IsNullOrEmpty(rule) ? "" : " " + rule) + (string.IsNullOrEmpty(e.rules) ? "" : " " + e.rules);
             ClueTitle(_phase, e.title, body, "", "");
@@ -233,7 +237,8 @@ namespace Deck.UI
             if (open) voters = p => e.ballots.Where(b => b.option == p).Select(b => ClassOf(f, b.player)).Where(c => c.Length > 0).ToList();
             VoteCards(f, me, "evt|" + e.id + "|" + e.title, p => opts.TryGetValue(p, out bool a) && a, e.myVote < 0 && e.myVote != -2 ? -1 : e.myVote,
                 p => PlayFlow(FK.VoteEvent, p == -1 && none != null ? none.index : p), false,
-                none != null ? none.label : "Personne", "tu ne nommes personne", voters);
+                none != null ? none.label : "Personne", "tu ne nommes personne", voters, true,
+                page ? ArrivedAt(F.FlowPhase.Event + "/" + e.id + "|" + e.title) : -1f);
             if (e.canExtra && !e.extraCast)
             {
                 string lab = e.extraLabel ?? "";
@@ -242,7 +247,8 @@ namespace Deck.UI
                     () => PlayFlow(FK.ExtraBallot), false, true);
             }
             string foot = e.mode == 5 ? "Personne ne voit le nom que tu écris." : "En cas d'égalité, le sort décide.";
-            WaitLine(_phase, foot, 1000f);
+            // sur la page du vote, la ligne remonte au-dessus du bord du livre (y 996) et passe à droite du bouton du possédé (x 355 à 825)
+            if (page) WaitLine(_phase, foot, 962f, 1160f, 620f); else WaitLine(_phase, foot, 1000f);
         }
     }
 }

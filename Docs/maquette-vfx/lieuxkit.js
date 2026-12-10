@@ -54,6 +54,10 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     mk('D:livre_lecteur', 1920, 1080, x => { x.drawImage(img, 0, 0, 1920, 1080); L.livreLecteur(x, img, { toys: 1 }); });
     mk('jouet_carte_dos', 128, 178, x => L.cardBack(x, 1956, 4, 4));
     mk('jouet_plume', 150, 170, x => L.quill(x, 1957, 0, 0));
+    // --- les événements où la table nomme l'un des siens : une seule grande page du même livre
+    mk('D:page_vote', 1920, 1080, x => { x.drawImage(img, 0, 0, 1920, 1080); L.livreLecteur(x, img, { toys: 1, single: 1 }); });
+    mk('jouet_sablier', 60, 96, x => L.sablier(x, 1959, 0, 0));
+    mk('jouet_encrier', 80, 88, x => L.encrier(x, 1960, 0, 0));
     // --- les chambres des indices : Veillée, dépositions, épreuves
     ['veillee', 'depositions', 'epreuve'].forEach(k => full('chambre_' + k, x => L.chambre(x, k, { toys: 1 })));
     mk('jouet_reveil', 64, 72, x => L.alarm(x, 2010, 0, 0));
