@@ -128,7 +128,7 @@ namespace Deck.Sim
             return "[" + string.Join(",", (gives ? g : w).OrderBy(x => x).Select(x => "\"" + x + "\"")) + "]";
         }
 
-        private static void Env(ArcanaCatalog cat)
+        internal static void Env(ArcanaCatalog cat)
         {
             string v;
             // PACKSET=style=carte,carte,carte;style=... : essayer d'autres cartes dans un paquet de style (sonde du fil de recherche).

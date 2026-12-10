@@ -492,7 +492,9 @@ namespace Deck.Rules.Arcana
         public int ShadowPercent = 150;
         /// Quand il revient en Lumière : Armure donnée à chaque héros, par carte qu'il a jouée en Ombre.
         public int DawnArmorPerCard = 2;
-        public int FoeHpPercent = 117;
+        /// PV de tous les anges, en %. 117 avant la refonte des cartes du 10 décembre ; 105 depuis : le robot réfléchi gagne 52 % (54 % avant),
+        /// jouer ses cartes dans n'importe quel ordre 33 % (42 % avant), tout au hasard 10 % (18 % avant). Sim « diagnostic 300 ».
+        public int FoeHpPercent = 105;
         public int FoeDamagePercent = 115;
         public int MurmureArmor = 10;
         public int FauxPasForce = 2;
