@@ -62,7 +62,8 @@ namespace Deck.UI
         private void ClueTitle(Transform parent, string title, string text, string corner, string cornerSub)
         {
             TextMeshProUGUI t = Txt(parent, title, 56, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
-            Place(t.rectTransform, 960, 122, 1000, 72);
+            // Titre et phrase tiennent entre x 524 et 1396 : à gauche, la colonne des PV et ses reliques vont jusqu'à x 490 (retour du PC, 10 décembre)
+            Place(t.rectTransform, 960, 122, 860, 72);
             t.enableAutoSizing = true; t.fontSizeMin = 32; t.fontSizeMax = 56;
             Gothic(t, title);
             if (!string.IsNullOrEmpty(text))
@@ -71,7 +72,7 @@ namespace Deck.UI
                 b.fontStyle = FontStyles.Italic;
                 b.textWrappingMode = TextWrappingModes.Normal;
                 b.enableAutoSizing = true; b.fontSizeMin = 14; b.fontSizeMax = 24;
-                PlaceTL(b.rectTransform, 430, 162, 1060, 100);
+                PlaceTL(b.rectTransform, 524, 162, 872, 100);
             }
             if (!string.IsNullOrEmpty(corner))
             {
@@ -446,7 +447,7 @@ namespace Deck.UI
             // La chambre : la lune se pose dans la nuit de la fenêtre (entre l'avis du titre et l'onglet sombre du possédé), mangée par un disque de nuit.
             _clueRoom = SceneBack(_phase, "chambre_veillee");
             if (_clueRoom) VigilToys();
-            float mx = _clueRoom ? 1601f : 1760f, my = _clueRoom ? 166f : 168f;
+            float mx = _clueRoom ? 1601f : 1760f, my = _clueRoom ? 158f : 168f;
             // La lune : un disque crème mangé par un disque de papier.
             Image moon = Img(_phase, "pastille_nombre", "Lune"); moon.color = UiKit.Ink; Place(moon.rectTransform, mx, my, 128, 128);
             Image moonIn = Img(_phase, "pastille_nombre", "Lune (clair)"); moonIn.color = UiKit.Hex(0xf6ecbf); Place(moonIn.rectTransform, mx, my, 118, 118);
@@ -603,7 +604,7 @@ namespace Deck.UI
             foreach (F.SeatV s in f.seats)
                 if (s.ready || (s.player == me && tr.deposed))
                     Ticket(_phase, "?", "", "", RowCenterOf(f, s.player), RowY + RowH * 0.5f + 116f, 120f, 70f, (s.player % 2 == 0 ? -3f : 2.5f), null);
-            WaitLine(_phase, tr.votedCount + " / " + f.playerCount + " ont déposé", 104f, 1500f, 330f); // à gauche du bouton ONGLET SOMBRE (possédé)
+            WaitLine(_phase, tr.votedCount + " / " + f.playerCount + " ont déposé", 104f, 1545f, 300f); // à gauche du bouton ONGLET SOMBRE (possédé)
             if (f.register != null && f.register.known) DrawRegister(f, me, 1440f, 250f, 440f);
             if (tr.deposed) { WaitLine(_phase, "Ton billet est posé. On attend les autres.", 900); return; }
 

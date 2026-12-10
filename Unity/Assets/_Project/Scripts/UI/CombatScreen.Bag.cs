@@ -30,7 +30,7 @@ namespace Deck.UI
             bool room = SceneBack(_phase, "bagagerie");
             if (room) BagToys();
             ClueTitle(_phase, "Le Bagage", "Avant de monter, chacun prend un bagage. C'est le début de ton deck : choisis ce que tu veux construire.", "", "");
-            DrawFlowPastilles(v, f);
+            DrawFlowPastilles(v, f, room); // dans la bagagerie, les noms des joueurs s'empilent à droite : en ligne, ils passaient sur l'avis du titre
             DebugBags = 0; DebugBagCards = 0; DebugBagTaken = "";
             if (bag.mine >= 0)
             {

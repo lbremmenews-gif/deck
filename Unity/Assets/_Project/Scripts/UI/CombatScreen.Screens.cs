@@ -282,7 +282,8 @@ namespace Deck.UI
             // Le livre du Lecteur (9 déc., identité des écrans hors combat) : la carte est posée sur la page de gauche d'un grand livre ouvert,
             // le texte et les réponses s'écrivent sur la page de droite. Sans l'image (Resources/Decors/livre_lecteur), le papier nu reste.
             if (!cardsVote && SceneBack(_phase, "livre_lecteur")) BookToys();
-            if (!cardsVote) BigCard(_phase, sheet, 6, 6, 36, 5.73f, 590, 560, 500, 781, 1f);
+            // la carte commence à y 275 : au-dessus, la colonne des PV et ses reliques vont jusqu'à x 490 et y 270 (retour du PC, 10 décembre)
+            if (!cardsVote) BigCard(_phase, sheet, 6, 6, 36, 5.73f, 590, 612, 432, 675, 1f);
             if (e.vocal) { if (cardsVote) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 262f, 760f); else VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds); }
 
             if (e.stage == 1) { DrawHammerV2(v, f, e, me); return; }

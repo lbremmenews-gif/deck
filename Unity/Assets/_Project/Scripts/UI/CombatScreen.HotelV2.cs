@@ -363,6 +363,13 @@ namespace Deck.UI
                 Image c = Img(_phase, "corbeille", "Corbeille");
                 Place(c.rectTransform, _bazar ? 1600 : 1590, _bazar ? 666 : 555, 112, 121);
                 if (it.sold) c.color = new Color(1, 1, 1, 0.35f);
+                if (_bazar)
+                {
+                    // sur le meuble sombre du bazar, les bords du mot sortaient de la corbeille et ne se lisaient plus : une étiquette claire dessous
+                    Image lab = Img(c.rectTransform, "carton_note", "Étiquette");
+                    if (lab.sprite == null) lab.color = UiKit.Cream;
+                    Local(lab.rectTransform, 0, -1, 128, 58);
+                }
                 TextMeshProUGUI a = Txt(c.rectTransform, "OUBLIER", 17, UiKit.Ink, true);
                 Local(a.rectTransform, 0, -14, 110, 24);
                 TextMeshProUGUI b = Txt(c.rectTransform, "une carte", 15, UiKit.Ink, false);
@@ -374,7 +381,7 @@ namespace Deck.UI
             {
                 // l'aide et le détail des articles, sur un carton posé sous la vitrine des cartes
                 Image help = Img(_phase, "carton_aide", "Carton d'aide");
-                Place(help.rectTransform, 722, 768, 1260, 160);
+                Place(help.rectTransform, 722, 774, 1260, 176); // jusqu'à y 851 : la quatrième ligne (y 832) ne touche plus le bas du carton
                 if (help.sprite != null) help.color = Color.white;
             }
             float hx = _bazar ? 722f : 960f;

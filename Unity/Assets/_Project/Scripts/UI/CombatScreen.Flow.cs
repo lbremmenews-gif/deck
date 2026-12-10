@@ -605,16 +605,17 @@ namespace Deck.UI
             }
         }
 
-        private void DrawFlowPastilles(PlayerView v, F.FlowView f)
+        /// <summary>Qui a fini de choisir : une pastille et un nom par autre joueur, en ligne depuis la droite, ou empilés (stacked) contre le bord droit.</summary>
+        private void DrawFlowPastilles(PlayerView v, F.FlowView f, bool stacked = false)
         {
-            float x = 1880f;
+            float x = 1880f, y = 146f;
             foreach (F.SeatV s in f.seats.Where(s => s.player != v.playerId).Reverse())
             {
                 Image p = Img(_phase, s.ready ? "pastille_pret" : "pastille_attente", "Pastille " + s.name);
-                Place(p.rectTransform, x, 146, 36, 36);
+                Place(p.rectTransform, x, y, 36, 36);
                 TextMeshProUGUI t = Txt(_phase, Caps(s.name), 15, UiKit.Ink, true, TextAlignmentOptions.MidlineRight, 3);
-                PlaceTL(t.rectTransform, x - 24 - 180, 132, 180, 28);
-                x -= 240f;
+                PlaceTL(t.rectTransform, x - 24 - 180, y - 14, 180, 28);
+                if (stacked) y += 42f; else x -= 240f;
             }
         }
 

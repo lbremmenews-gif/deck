@@ -235,18 +235,18 @@ namespace Deck.UI
             {
                 title.text = "NE PAS DÉRANGER";
                 LoadCardFonts();
-                if (_cardTitleFont != null) { Gothic(title, "Ne pas déranger"); title.fontSize = 46f; title.fontSizeMax = 46f; }
-                Local(title.rectTransform, 0, -h * 0.5f + 122f, w - 120f, 50f);
+                if (_cardTitleFont != null) { Gothic(title, "Ne pas déranger"); title.fontSize = 40f; title.fontSizeMax = 40f; }
+                Local(title.rectTransform, 0, -h * 0.5f + 154f, w - 120f, 44f);
             }
             TMPro.TextMeshProUGUI sub = Txt(panel, "le monde attend dehors", 18, CountGrey, false);
             sub.fontStyle = TMPro.FontStyles.Italic;
-            Local(sub.rectTransform, 0, -h * 0.5f + 164f, w - 120f, 28f);
+            Local(sub.rectTransform, 0, -h * 0.5f + 184f, w - 120f, 24f);
             // le carton tourne autour de son trou : le point d'attache monte au trou, sans que le carton bouge
-            const float holeY = 50f;
+            const float holeY = 108f; // le carton commence à y 80 du panneau : le bandeau du narrateur (y 82 à 132 de l'écran) passe au-dessus de lui
             float pv = 1f - holeY / h;
             panel.pivot = new Vector2(0.5f, pv);
             panel.anchoredPosition += new Vector2(0f, (pv - 0.5f) * h);
-            ToyZoneIn(panel, "carton", 120f, 84f, "cadre", 0.5f, -h * 0.5f + holeY);
+            ToyZoneIn(panel, "carton", 100f, 56f, "cadre", 0.5f, -h * 0.5f + holeY);
             ToyAnim(panel, null, "carton", ToyMove.Swing, 0.1f, 0.45f, true);
         }
 
@@ -299,21 +299,21 @@ namespace Deck.UI
         /// </summary>
         private void TribunalToys()
         {
-            Image bob = ToyPiece(_phase, "jouet_balancier", 310, 206, 40, 96, 0.5f, 2f / 96f);
+            Image bob = ToyPiece(_phase, "jouet_balancier", 1536, 206, 40, 96, 0.5f, 2f / 96f);
             if (bob != null)
             {
                 ToyAnim(bob.rectTransform, null, "pendule", ToyMove.Pendulum);
-                ToyZone(_phase, "pendule", 330, 198, 104, 244, "tictac", 0.6f);
+                ToyZone(_phase, "pendule", 1556, 198, 104, 244, "tictac", 0.6f);
             }
             Image gavel = ToyPiece(_phase, "jouet_marteau", 180, 850, 200, 130, 0.1f, 108f / 130f);
             if (gavel != null) { ToyHit(gavel, "marteau", "marteau", 0.8f, null, 0.14f); ToyAnim(gavel.rectTransform, null, "marteau", ToyMove.Strike); }
             Image cup = ToyPiece(_phase, "jouet_tasse", 1680, 836, 120, 100, 0.5f, 0.92f);
             if (cup != null) { ToyHit(cup, "tasse", "tasse", 0.6f); ToyAnim(cup.rectTransform, null, "tasse", ToyMove.Squash, 0.5f); }
-            Image halo = ToyPiece(_phase, "jouet_halo", 1708f - 150f, 230f - 150f, 300, 300);
+            Image halo = ToyPiece(_phase, "jouet_halo", 1760f - 150f, 256f - 150f, 300, 300);
             if (halo != null)
             {
                 ToyAnim(halo.rectTransform, halo, "applique_salle", ToyMove.Glow);
-                ToyZone(_phase, "applique_salle", 1708, 242, 64, 84, "neon", 0.3f);
+                ToyZone(_phase, "applique_salle", 1760, 268, 64, 84, "neon", 0.3f);
             }
         }
 
@@ -324,19 +324,19 @@ namespace Deck.UI
         /// </summary>
         private void VigilToys()
         {
-            Image eyes = ToyPiece(_phase, "jouet_yeux", 1520, 201, 40, 34);
+            Image eyes = ToyPiece(_phase, "jouet_yeux", 1520, 191, 40, 34);
             if (eyes != null)
             {
                 ToyAnim(eyes.rectTransform, eyes, "carreau", ToyMove.Peek);
-                ToyZone(_phase, "carreau", 1603, 164, 158, 140, "verre", 0.5f);
+                ToyZone(_phase, "carreau", 1603, 157, 158, 134, "verre", 0.5f);
             }
             Image frame = ToyPiece(_phase, "jouet_portrait", 48, 322, 124, 180, 0.547f, 0.068f);
             if (frame != null) { ToyHit(frame, "tableau_chambre", "cadre", 0.6f); ToyAnim(frame.rectTransform, null, "tableau_chambre", ToyMove.Swing, 0.3f, 0.6f); }
-            Image halo = ToyPiece(_phase, "jouet_halo", 72f - 150f, 784f - 150f, 300, 300);
+            Image halo = ToyPiece(_phase, "jouet_halo", 72f - 150f, 809f - 150f, 300, 300);
             if (halo != null)
             {
                 ToyAnim(halo.rectTransform, halo, "lampe_chevet", ToyMove.Glow);
-                ToyZone(_phase, "lampe_chevet", 72, 806, 72, 116, "neon", 0.3f);
+                ToyZone(_phase, "lampe_chevet", 72, 822, 72, 88, "neon", 0.3f);
             }
             Image clock = ToyPiece(_phase, "jouet_reveil", 112, 796, 64, 72, 0.5f, 1f);
             if (clock != null) { ToyHit(clock, "reveil", "sonnette", 0.45f); ToyAnim(clock.rectTransform, null, "reveil", ToyMove.Shake, 1.6f); }
@@ -358,26 +358,28 @@ namespace Deck.UI
             if (coin != null) { ToyHit(coin, "piece_coffre", "or", 0.6f); ToyAnim(coin.rectTransform, null, "piece_coffre", ToyMove.Hop, 1.2f); }
         }
 
-        /// <summary>Le Conseil : sur le mur de droite, la cloche qu'on agite et l'applique qui grésille.</summary>
+        /// <summary>Le Conseil : posés sur le tapis, sous « Conseil n° », la cloche de table qu'on agite et la bougie qu'on souffle.</summary>
         private void CouncilToys()
         {
-            Image bell = ToyPiece(_phase, "jouet_cloche", 1556, 176, 70, 100, 0.5f, 0f);
-            if (bell != null) { ToyHit(bell, "cloche_conseil", "sonnette", 0.6f); ToyAnim(bell.rectTransform, null, "cloche_conseil", ToyMove.Swing, 0.9f, 1.1f); }
-            Image halo = ToyPiece(_phase, "jouet_halo", 1800f - 150f, 226f - 150f, 300, 300);
-            if (halo != null)
+            Image bell = ToyPiece(_phase, "jouet_cloche", 1556, 190, 70, 100, 0.5f, 0.92f);
+            if (bell != null) { ToyHit(bell, "cloche_conseil", "sonnette", 0.6f); ToyAnim(bell.rectTransform, null, "cloche_conseil", ToyMove.Swing, 0.5f, 1.3f); }
+            Image flame = ToyPiece(_phase, "jouet_flamme", 1787, 164, 26, 44, 0.5f, 1f);
+            if (flame != null)
             {
-                ToyAnim(halo.rectTransform, halo, "applique_conseil", ToyMove.Glow);
-                ToyZone(_phase, "applique_conseil", 1800, 238, 64, 84, "neon", 0.3f);
+                ToyAnim(flame.rectTransform, null, "bougie_conseil", ToyMove.Flame);
+                Image halo = ToyPiece(_phase, "jouet_halo", 1800f - 130f, 200f - 130f, 260, 260);
+                if (halo != null) { Color c = halo.color; c.a = 0.3f; halo.color = c; ToyAnim(halo.rectTransform, halo, "bougie_conseil", ToyMove.Flame); }
+                ToyZone(_phase, "bougie_conseil", 1800, 232, 64, 140, "souffle", 0.6f);
             }
         }
 
-        /// <summary>Le Bagage : quatre étiquettes pendues à leur tringle, sur le mur de droite (sous l'onglet sombre et les pastilles), qui se balancent.</summary>
+        /// <summary>Le Bagage : trois étiquettes pendues à leur tringle, sur le mur, entre l'avis du titre et la colonne des joueurs (x 1450 à 1650), qui se balancent.</summary>
         private void BagToys()
         {
-            float[] xs = { 1552f, 1640f, 1728f, 1816f };
+            float[] xs = { 1480f, 1550f, 1620f };
             for (int i = 0; i < xs.Length; i++)
             {
-                Image tag = ToyPiece(_phase, "jouet_etiquette_" + i, xs[i] - 22f, 168f, 44f, 100f, 0.5f, 0f);
+                Image tag = ToyPiece(_phase, "jouet_etiquette_" + i, xs[i] - 22f, 150f, 44f, 100f, 0.5f, 0f);
                 if (tag == null) continue;
                 string id = "etiquette" + i;
                 ToyHit(tag, id, "carte_prise", 0.5f);

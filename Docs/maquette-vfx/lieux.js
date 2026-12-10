@@ -275,7 +275,7 @@
   // ---------- LA SALLE DU PETIT-DÉJEUNER : le décor du tribunal (CombatScreen.VoteCards.cs, DrawTribunalCards). ----------
   // En haut le mur : la pendule, l'avis punaisé où s'écrivent le titre et le compte des bulletins (x 425 à 1495, y 80 à 312), la plaque de la salle.
   // En bas la table et sa nappe : les cartes des joueurs, leurs noms, leurs fiches. Tout ce qui s'écrit à l'encre reste sur du clair.
-  const SALLE = { table: 372, gavel: [180, 850], cup: [1680, 836], pendulum: [330, 222] };
+  const SALLE = { table: 372, gavel: [180, 850], cup: [1680, 836], pendulum: [1556, 222] };
   function salleTribunal(c, o) {
     o = o || {}; const r = K.rnd(1901), T = SALLE.table;
     wallpaper(c, 1902, 0, 60, 1920, T - 44, { baseA: 0.55, stripeA: 0.3, noMotif: 1 }); // un mur calme : les barres de vie des joueurs s'écrivent dessus, en haut à gauche
@@ -293,9 +293,9 @@
     box(c, r, px - 30, 206, px + 30, 306, NIGHT, 3);
     if (!o.toys) pendulum(c, 1903, px, py);
     // l'avis punaisé (le titre du tribunal s'écrit dessus), la plaque de la salle
-    sheet(c, 1904, 425, 80, 1495, 312, { jit: 5 }); pin(c, 1905, 447, 100); pin(c, 1906, 1473, 100);
-    plaque(c, 1907, 1708, 128, 340, 46, 'PETIT-DÉJEUNER  ·  7 H À 10 H', { size: 14, spacing: 2 });
-    sconce(c, 1908, 1708, 236, 1.0);
+    sheet(c, 1904, 510, 80, 1410, 312, { jit: 5 }); pin(c, 1905, 532, 100); pin(c, 1906, 1388, 100);
+    plaque(c, 1907, 1760, 168, 240, 40, 'PETIT-DÉJEUNER', { size: 14, spacing: 2 });
+    sconce(c, 1908, 1760, 262, 1.0);
     // sur la nappe : le billot du marteau, la soucoupe et sa cuillère (marteau et tasse : pièces à part)
     const gx = SALLE.gavel[0], gy = SALLE.gavel[1];
     c.save(); c.globalAlpha = 0.3; K.blob(c, r, gx + 158, gy + 96, 62, 16, INK, 0); c.restore();
@@ -326,7 +326,7 @@
   // s'écrivent sur la page de droite (x 915 à 1705). Dans la marge de gauche, sous les barres de vie : le paquet des événements, l'encrier et sa plume.
   const LIVRE = { deck: [90, 470], quill: [96, 742] };
   function livreLecteur(c, paper, o) {
-    o = o || {}; const r = K.rnd(1951), X0 = 284, X1 = 1786, Y0 = 150, Y1 = 1008, M = 884; // le haut à 150 : le ruban « vocal » (y 70 à 146) reste au-dessus du livre
+    o = o || {}; const r = K.rnd(1951), X0 = -40, X1 = 1960, Y0 = 30, Y1 = 1008, M = 884; // l'écran entier est le livre ouvert : aucun bord ne passe sous les barres de vie ni sous le ruban « vocal » ; seul le bas du livre se voit
     c.save(); c.globalAlpha = 0.3; K.shape(c, r, [[X0 + 12, Y0 + 16], [X1 + 14, Y0 + 16], [X1 + 14, Y1 + 12], [X0 + 12, Y1 + 12]], INK, 0); c.restore();
     box(c, r, X0, Y0, X1, Y1, '#5a2b27', 6);
     [[X0, Y0, 1, 1], [X1, Y0, -1, 1], [X0, Y1, 1, -1], [X1, Y1, -1, -1]].forEach(q => K.shape(c, r, [[q[0], q[1]], [q[0] + q[2] * 46, q[1]], [q[0], q[1] + q[3] * 46]], BRASS, 3));
@@ -364,7 +364,7 @@
   // une plinthe et un plancher clair où les cartes se tiennent debout (leur pied à y 608), les noms écrits dessous.
   // Les objets sont tous dans la marge gauche (x 16 à 200, sous les barres de vie) : rien d'autre ne s'y écrit sur ces trois écrans.
   // La fenêtre de la Veillée tient entre l'avis et l'« onglet sombre » du possédé (x 1708) : le jeu y pose sa lune (CHAMBRE.moon).
-  const CHAMBRE = { floor: 612, portrait: [48, 322], lamp: [72, 790], clock: [112, 796], flap: [62, 384], quill: [30, 652], stamp: [128, 804], hole: [112, 590], eyes: [92, 574], jar: [56, 792], window: [1514, 84, 1692, 244], moon: [1601, 166], eyes2: [1520, 201] };
+  const CHAMBRE = { floor: 612, portrait: [48, 322], lamp: [72, 815], clock: [112, 796], flap: [62, 384], quill: [30, 652], stamp: [128, 804], hole: [112, 590], eyes: [92, 574], jar: [56, 792], window: [1514, 80, 1692, 234], moon: [1601, 158], eyes2: [1520, 191] };
   function chambre(c, kind, o) {
     o = o || {}; const r = K.rnd(2001), FL = CHAMBRE.floor;
     const wall = kind === 'veillee' ? { base: '#cdd3d6', stripe: '#8fa0ad' } : kind === 'epreuve' ? { base: '#e4d3a4', stripe: DUST } : { base: '#e2d6b6', stripe: SAGE };
@@ -377,12 +377,12 @@
     box(c, r, -10, FL - 22, 1930, FL, WOOD, 4); K.line(c, r, [[-10, FL - 22], [960, FL - 21], [1930, FL - 22]], 3, BRASS, 1);
     K.line(c, r, [[-10, FL], [960, FL + 1], [1930, FL]], 6, INK, 1.5);
     // l'avis punaisé : le titre de l'écran et sa phrase s'écrivent dessus
-    sheet(c, 2003, 425, 80, 1495, 276, { jit: 5 }); pin(c, 2004, 447, 100); pin(c, 2005, 1473, 100);
+    sheet(c, 2003, 510, 80, 1410, 276, { jit: 5 }); pin(c, 2004, 532, 100); pin(c, 2005, 1388, 100);
     if (kind === 'veillee') {
       // la fenêtre : la lune du jeu se pose sur sa nuit ; deux yeux y viennent quand on frappe au carreau (pièce à part)
       const W = CHAMBRE.window;
       box(c, r, W[0], W[1], W[2], W[3], WOOD, 5); box(c, r, W[0] + 10, W[1] + 10, W[2] - 10, W[3] - 10, NIGHT, 3);
-      [[1536, 108, 2.6], [1672, 222, 2.2], [1675, 110, 1.8]].forEach(q => K.blob(c, r, q[0], q[1], q[2], q[2], '#f6ecbf', 0));
+      [[1536, 104, 2.6], [1672, 214, 2.2], [1675, 104, 1.8]].forEach(q => K.blob(c, r, q[0], q[1], q[2], q[2], '#f6ecbf', 0));
       box(c, r, W[0] - 6, W[3], W[2] + 6, W[3] + 10, WOOD, 3.5);
       // le clou du tableau, la table de nuit et sa lampe (le réveil est une pièce à part)
       const px = CHAMBRE.portrait[0], py = CHAMBRE.portrait[1];
@@ -450,7 +450,7 @@
   // ---------- LA BAGAGERIE : l'écran du Bagage (CombatScreen.Bag.cs). ----------
   // Un mur clair en haut (barres de vie, avis du titre, pastilles), la moquette du Carole vue de dessus, et une valise ouverte par bagage
   // (pièce à part, 576 x 560, posée par le jeu sous chaque colonne : le nom et le texte dans le couvercle, les cartes et le bouton dans le fond).
-  const BAGAGES = { wall: 292, rail: 168, tags: [1552, 1640, 1728, 1816] };
+  const BAGAGES = { wall: 292, rail: 150, tags: [1480, 1550, 1620] };
   function bagagerie(c, o) {
     o = o || {}; const r = K.rnd(2101), W = BAGAGES.wall;
     wallpaper(c, 2102, 0, 60, 1920, W - 20, { baseA: 0.6, stripeA: 0.28, noMotif: 1, lineA: 0.22 });
@@ -465,8 +465,8 @@
     const g = c.createLinearGradient(0, W, 0, W + 90); g.addColorStop(0, 'rgba(29,26,35,0.45)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, W, 1920, 90); c.restore();
     box(c, r, -10, W - 20, 1930, W, WOOD, 4); K.line(c, r, [[-10, W - 20], [960, W - 19], [1930, W - 20]], 3, BRASS, 1); K.line(c, r, [[-10, W], [960, W + 1], [1930, W]], 6, INK, 1.5);
     // l'avis du titre, la tringle des étiquettes (les étiquettes sont des pièces à part), le carton du bas (une phrase du jeu s'écrit dessus)
-    sheet(c, 2103, 425, 80, 1495, 266, { jit: 5 }); pin(c, 2104, 447, 100); pin(c, 2105, 1473, 100);
-    const R = BAGAGES.rail; K.line(c, r, [[1524, R], [1846, R]], 6, INK, 0.4); K.line(c, r, [[1524, R - 1], [1846, R - 1]], 2.6, BRASS, 0.4); [1524, 1846].forEach(x => K.blob(c, r, x, R, 6, 6, BRASS, 3));
+    sheet(c, 2103, 510, 80, 1410, 266, { jit: 5 }); pin(c, 2104, 532, 100); pin(c, 2105, 1388, 100);
+    const R = BAGAGES.rail; K.line(c, r, [[1450, R], [1650, R]], 6, INK, 0.4); K.line(c, r, [[1450, R - 1], [1650, R - 1]], 2.6, BRASS, 0.4); [1450, 1650].forEach(x => K.blob(c, r, x, R, 6, 6, BRASS, 3));
     if (!o.toys) BAGAGES.tags.forEach((x, i) => etiquette(c, 2110 + i, x - 22, R, i));
     sheet(c, 2106, 290, 974, 1630, 1024, { jit: 4, lw: 3.5 });
   }
@@ -494,29 +494,33 @@
     K.line(c, r, [[x + 12, y + 76], [x + 32, y + 76]], 1.6, INK, 0.3); K.line(c, r, [[x + 12, y + 84], [x + 26, y + 84]], 1.6, INK, 0.3);
   }
 
-  // ---------- LA SALLE DU CONSEIL (CombatScreen.Council.cs) : un mur clair en haut, un grand tapis de table vert pâle dessous. ----------
-  // Tout l'écran écrit à l'encre sur la table : rien n'y est posé. Sur le mur de droite, sous « Conseil n° », une cloche et une applique.
-  const CONSEIL = { table: 312, bell: [1556, 176], lamp: [1800, 232] };
+  // ---------- LA SALLE DU CONSEIL (CombatScreen.Council.cs) : tout l'écran est le tapis vert pâle de la table. ----------
+  // Le Bilan et la Réquisition écrivent dès y 298 : pas de mur ni de bande. Sous « Conseil n° » (x 1500 à 1880), une cloche de table et un bougeoir.
+  const CONSEIL = { bell: [1556, 190], candle: [1800, 214] };
   function salleConseil(c, o) {
-    o = o || {}; const r = K.rnd(2201), T = CONSEIL.table;
-    wallpaper(c, 2202, 0, 60, 1920, T - 8, { base: '#dfd6c0', baseA: 0.6, stripe: DUST, stripeA: 0.3, noMotif: 1, lineA: 0.22 });
-    c.save(); c.fillStyle = 'rgba(244,238,222,0.92)'; c.fillRect(0, T, 1920, 1080 - T); c.fillStyle = 'rgba(70,120,80,0.13)'; c.fillRect(0, T, 1920, 1080 - T);
-    const g = c.createLinearGradient(0, T, 0, T + 70); g.addColorStop(0, 'rgba(29,26,35,0.24)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, T, 1920, 70); c.restore();
-    box(c, r, -10, T - 8, 1930, T, BRASS, 3); K.line(c, r, [[-10, T], [960, T + 1], [1930, T]], 6, INK, 1.5);
-    sheet(c, 2203, 425, 80, 1495, 304, { jit: 5 }); pin(c, 2204, 447, 100); pin(c, 2205, 1473, 100);
-    // la potence de la cloche (la cloche est une pièce à part), l'applique
+    o = o || {}; const r = K.rnd(2201);
+    c.save(); c.fillStyle = 'rgba(244,238,222,0.92)'; c.fillRect(0, 60, 1920, 1020); c.fillStyle = 'rgba(70,120,80,0.14)'; c.fillRect(0, 60, 1920, 1020);
+    // le feutre : un grain très léger
+    c.globalAlpha = 0.05; for (let i = 0; i < 2600; i++) { const x = r() * 1920, y = 60 + r() * 1020; c.fillStyle = INK; c.fillRect(x, y, 2 + r() * 5, 1.4); }
+    c.globalAlpha = 1; const g = c.createLinearGradient(0, 60, 0, 150); g.addColorStop(0, 'rgba(29,26,35,0.20)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, 60, 1920, 90); c.restore();
+    sheet(c, 2203, 510, 80, 1410, 264, { jit: 5 }); pin(c, 2204, 532, 100); pin(c, 2205, 1388, 100);
+    // posés sur le tapis, sous « Conseil n° » : l'ombre de la cloche (la cloche est une pièce à part), le bougeoir (la flamme aussi)
     const bx = CONSEIL.bell[0], by = CONSEIL.bell[1];
-    K.line(c, r, [[bx - 6, by + 44], [bx - 6, by], [bx + 35, by]], 6, INK, 0.4); K.line(c, r, [[bx - 6, by + 44], [bx - 6, by], [bx + 35, by]], 2.6, BRASS, 0.4); K.blob(c, r, bx - 6, by + 44, 6, 6, BRASS, 3);
+    c.save(); c.globalAlpha = 0.28; K.blob(c, r, bx + 39, by + 98, 36, 7, INK, 0); c.restore();
     if (!o.toys) cloche(c, 2210, bx, by);
-    sconce(c, 2206, CONSEIL.lamp[0], CONSEIL.lamp[1], 1.0);
+    const kx = CONSEIL.candle[0], ky = CONSEIL.candle[1];
+    c.save(); c.globalAlpha = 0.28; K.blob(c, r, kx + 6, ky + 82, 40, 7, INK, 0); c.restore();
+    glow(c, kx, ky - 14, 130, 0.4);
+    K.blob(c, r, kx, ky + 76, 34, 9, BRASS, 3.5); K.blob(c, r, kx, ky + 68, 14, 6, BRASS, 3);
+    box(c, r, kx - 11, ky, kx + 11, ky + 68, '#f2e9d2', 3.5); K.line(c, r, [[kx - 4, ky + 6], [kx - 6, ky + 30]], 2, '#d8c98f', 0.6); K.line(c, r, [[kx, ky], [kx, ky - 8]], 2.4, INK, 0.2);
+    if (!o.toys) flame(c, 1805, kx - 13, ky - 50);
   }
-  // La cloche du Conseil (70 x 100, pendue par le haut au milieu) : une cloche de laiton, son battant, un cordon rouge.
+  // La cloche du Conseil (70 x 100, posée : elle se balance sur son bord du bas) : une cloche de table en laiton, à manche de bois.
   function cloche(c, seed, x, y) {
     const r = K.rnd(seed);
-    K.line(c, r, [[x + 35, y], [x + 35, y + 16]], 3, INK, 0.2);
-    K.shape(c, r, [[x + 14, y + 62], [x + 18, y + 34], [x + 26, y + 18], [x + 44, y + 18], [x + 52, y + 34], [x + 56, y + 62], [x + 62, y + 70], [x + 8, y + 70]], BRASS, 4);
-    K.blob(c, r, x + 35, y + 76, 6, 6, INK, 0);
-    K.line(c, r, [[x + 35, y + 82], [x + 35, y + 94]], 2.6, RED, 0.3); K.blob(c, r, x + 35, y + 95, 4, 4, RED, 2);
+    box(c, r, x + 29, y + 6, x + 41, y + 40, WOOD, 3.5); K.blob(c, r, x + 35, y + 8, 9, 7, WOOD, 3.5);
+    K.shape(c, r, [[x + 12, y + 84], [x + 16, y + 58], [x + 25, y + 40], [x + 45, y + 40], [x + 54, y + 58], [x + 58, y + 84], [x + 64, y + 92], [x + 6, y + 92]], BRASS, 4);
+    K.line(c, r, [[x + 18, y + 80], [x + 52, y + 80]], 1.8, INK, 0.4);
   }
 
   // ---------- LE MUR DES RELIQUES : le coffre et l'insigne (CombatScreen.Relics.cs). ----------
@@ -526,7 +530,7 @@
   function murReliques(c, o) {
     o = o || {}; const r = K.rnd(2301), S = RELIQUES.shelf;
     wallpaper(c, 2302, 0, 60, 1920, 1080, { base: '#e2d6b6', baseA: 0.6, stripe: SAGE, stripeA: 0.28, noMotif: 1, lineA: 0.22 });
-    sheet(c, 2303, 340, 100, 1580, 246, { jit: 5 }); pin(c, 2304, 362, 120); pin(c, 2305, 1558, 120);
+    sheet(c, 2303, 506, 100, 1414, 238, { jit: 5 }); pin(c, 2304, 528, 120); pin(c, 2305, 1392, 120);
     // la planche et ses deux consoles, une ombre dessous
     c.save(); const g = c.createLinearGradient(0, S + 20, 0, S + 56); g.addColorStop(0, 'rgba(29,26,35,0.22)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(168, S + 20, 1584, 36); c.restore();
     [230, 1690].forEach(x => K.shape(c, r, [[x - 8, S + 18], [x + 8, S + 18], [x + 8, S + 30], [x - 2, S + 62], [x - 8, S + 62]], WOOD, 3.5));
@@ -549,19 +553,21 @@
   }
 
   // ---------- LE CARTON DU MENU : « Ne pas déranger », pendu à une poignée (760 x 960, le panneau du menu Échap, CombatScreen.cs ShowMenuPopup). ----------
-  // Coins du haut coupés, un trou (380, 50) fendu jusqu'au bord : le carton tourne autour de lui quand on le touche.
+  // Le carton commence à y 80 du panneau (au-dessus passe le bandeau du narrateur). Coins du haut coupés, un trou (380, 108) fendu jusqu'au bord : le carton tourne autour de lui.
   function menuCarton(c, paper) {
-    const r = K.rnd(1851), pts = [[70, 8], [690, 8], [748, 66], [748, 944], [10, 944], [10, 66]];
+    const r = K.rnd(1851), T = 80, pts = [[70, T], [690, T], [748, T + 58], [748, 944], [10, 944], [10, T + 58]];
     K.shape(c, K.rnd(1852), pts.map(q => [q[0] + 8, q[1] + 9]), INK, 0);
     c.save(); K.wobblyPath(c, pts, K.rnd(1853), 3, true); c.clip(); c.drawImage(paper, 0, 0, 760, 960, 0, 0, 760, 960); c.fillStyle = 'rgba(255,246,222,0.35)'; c.fillRect(0, 0, 760, 960); c.restore();
     K.shape(c, K.rnd(1853), pts, null, 6);
-    // le filet rouge des cartons d'hôtel, interrompu par le trou
-    [[[340, 28], [84, 28], [30, 82], [30, 924], [728, 924], [728, 82], [676, 28], [420, 28]], [[330, 38], [90, 38], [40, 88], [40, 914], [718, 914], [718, 88], [670, 38], [430, 38]]].forEach((l, i) => K.line(c, r, l, i ? 1.6 : 3, RED, 0.6));
-    // le trou et sa fente
-    c.save(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(380, 50, 27, 0, Math.PI * 2); c.fill(); c.fillRect(374, 0, 12, 30); c.restore();
-    K.blob(c, r, 380, 50, 28, 28, null, 5);
-    c.save(); c.globalCompositeOperation = 'destination-out'; c.fillRect(375, 0, 10, 26); c.restore();
-    K.line(c, r, [[374, 4], [374, 24]], 4, INK, 0.3); K.line(c, r, [[386, 4], [386, 24]], 4, INK, 0.3);
+    // le filet rouge des cartons d'hôtel, interrompu en haut par le trou et en bas par le bouton FERMER (x 280 à 480, y 874 à 938)
+    [[20, 3], [30, 1.6]].forEach(q => { const d = q[0], e = d - 20;
+      K.line(c, r, [[346, T + d], [84 + e, T + d], [10 + d, T + 54 + d], [10 + d, 944 - d], [258, 944 - d]], q[1], RED, 0.6);
+      K.line(c, r, [[502, 944 - d], [748 - d, 944 - d], [748 - d, T + 54 + d], [676 - e, T + d], [414, T + d]], q[1], RED, 0.6); });
+    // le trou (380, 108) et sa fente
+    c.save(); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.arc(380, 108, 20, 0, Math.PI * 2); c.fill(); c.fillRect(375, T - 8, 10, 20); c.restore();
+    K.blob(c, r, 380, 108, 21, 21, null, 5);
+    c.save(); c.globalCompositeOperation = 'destination-out'; c.fillRect(376, T - 8, 8, 18); c.restore();
+    K.line(c, r, [[375, T - 2], [375, T + 9]], 4, INK, 0.3); K.line(c, r, [[385, T - 2], [385, T + 9]], 4, INK, 0.3);
   }
 
   // ---------- LE HALL DU CAROLE : le décor entier (derrière les cartes) ----------

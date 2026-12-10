@@ -278,10 +278,12 @@ namespace Deck.UI
             // le mur des reliques (Resources/Decors/mur_reliques) : une vraie planche sous l'étagère tracée, le coffre ouvert dans le coin
             if (SceneBack(_phase, "mur_reliques")) RelicWallToys();
             TextMeshProUGUI t = Txt(_phase, Caps(string.IsNullOrEmpty(e.title) ? "Le coffre" : e.title), 50, UiKit.Red, true, TextAlignmentOptions.Center, 6);
-            Place(t.rectTransform, 960, 150, 1200, 70);
+            Place(t.rectTransform, 960, 150, 860, 70);
+            t.enableAutoSizing = true; t.fontSizeMin = 30; t.fontSizeMax = 50;
             Gothic(t, string.IsNullOrEmpty(e.title) ? "Le coffre" : e.title);
             TextMeshProUGUI sub = Txt(_phase, "Le coffre est ouvert. Dis quelle relique tu veux. Deux sur la même : le sort décide.", 24, UiKit.Ink, false, TextAlignmentOptions.Center);
-            Place(sub.rectTransform, 960, 214, 1400, 40);
+            Place(sub.rectTransform, 960, 212, 872, 36); // entre x 524 et 1396 : à gauche, la colonne des PV et ses reliques
+            sub.enableAutoSizing = true; sub.fontSizeMin = 15; sub.fontSizeMax = 24;
             float tableTop = 330f;
             RelicTable(_phase, tableTop, 150f);
             int n = e.relics.Count;
@@ -315,16 +317,18 @@ namespace Deck.UI
             int me = v.playerId;
             bool chooser = e.relicFor == me;
             TextMeshProUGUI t = Txt(_phase, Caps(string.IsNullOrEmpty(e.title) ? "L'insigne" : e.title), 50, UiKit.Red, true, TextAlignmentOptions.Center, 6);
-            Place(t.rectTransform, 960, 150, 1200, 70);
+            Place(t.rectTransform, 960, 150, 860, 70);
+            t.enableAutoSizing = true; t.fontSizeMin = 30; t.fontSizeMax = 50;
             Gothic(t, string.IsNullOrEmpty(e.title) ? "L'insigne" : e.title);
             string line = chooser ? "Choisis ton insigne." : SeatName(e.relicFor) + " choisit son insigne.";
             TextMeshProUGUI sub = Txt(_phase, line, 26, UiKit.Ink, false, TextAlignmentOptions.Center);
-            Place(sub.rectTransform, 960, 214, 1400, 40);
+            Place(sub.rectTransform, 960, 212, 872, 36);
+            sub.enableAutoSizing = true; sub.fontSizeMin = 15; sub.fontSizeMax = 26;
             if (e.relicFor >= 0)
             {
                 string cls = ClassOf(f, e.relicFor);
                 Image sign = Img(_phase, "signe_" + cls, "Qui choisit");
-                Place(sign.rectTransform, 960, 272, 52, 52);
+                Place(sign.rectTransform, 960, 282, 44, 44); // détaché du bas de l'avis (y 246 avec son ombre)
             }
             float tableTop = 330f;
             RelicTable(_phase, tableTop, 150f);
