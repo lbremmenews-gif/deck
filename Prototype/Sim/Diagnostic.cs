@@ -143,7 +143,12 @@ namespace Deck.Sim
             {
                 ulong seed = (ulong)(5000 + n);
                 FlowOptions opt = FlowOptions.GrandMap();
-                var g = new ArcanaGame(ArcanaContent.Build(), seed, opt);
+                // EVEIL=1/3 : Run.Steps = pas × 1 / 3 (comme dans « cartejeu »)
+                string eveil = Environment.GetEnvironmentVariable("EVEIL");
+                if (eveil != null && eveil.Contains('/')) { opt.Map.AwakeNum = int.Parse(eveil.Split('/')[0]); opt.Map.AwakeDen = int.Parse(eveil.Split('/')[1]); }
+                ArcanaCatalog built = ArcanaContent.Build();
+                ArcanaSim.Env(built); // mêmes variables d'essai que « arcanes » (HP, DMG, AWAKE, TWEAK…)
+                var g = new ArcanaGame(built, seed, opt);
                 for (int i = 0; i < 4; i++) g.AddPlayer(Classes[i]);
                 g.Start(); g.AutoBags();
                 var rng = new Rng(seed * 7919 + 1);
@@ -165,7 +170,7 @@ namespace Deck.Sim
                             HeroUnit h = hero >= 0 && hero < ArcanaCombat.FoeIdBase ? k.Heroes.FirstOrDefault(x => x.Id == hero) : null;
                             if (h != null && h.Alive && !h.Ended && h.Jailed == 0 && h.CardsPlayed == 0 && (!open.TryGetValue(h.Id, out Start s0) || s0.Round != k.Round))
                                 open[h.Id] = new Start { Round = k.Round, Hand = h.Hand.Count, Playable = h.Hand.Count(c => Playable(k, h, c)), Energy = h.Energy, Threat = k.IncomingFor(h),
-                                    Fits = h.Hand.Where(c => !c.Def.Unplayable && c.Def.Kind != CardKind.Malediction && !c.Def.CostX).Sum(c => k.CostOf(h, c)) <= h.Energy };
+                                    Fits = WholeHandCost(k, h) <= h.Energy };
                         }
                         if (!g.BotStep(seat, rng))
                         {
@@ -187,6 +192,18 @@ namespace Deck.Sim
             }
             ArcanaCombat.TurnEndedHook = null; ArcanaCombat.PlayedHook = null; ArcanaCombat.DrawnHook = null;
             return r;
+        }
+
+        /// Ce que coûterait toute la main jouable. La remise de la Maîtrise ne vaut que pour UNE carte par tour, même si toutes l'affichent.
+        private static int WholeHandCost(ArcanaCombat k, HeroUnit h)
+        {
+            int sum = 0, disc = 0;
+            foreach (CardInst c in h.Hand.Where(c => !c.Def.Unplayable && c.Def.Kind != CardKind.Malediction && !c.Def.CostX))
+            {
+                sum += k.CostOf(h, c);
+                if (k.MasteryApplies(h, c)) disc++;
+            }
+            return sum + Math.Max(0, disc - 1);
         }
 
         private static readonly HashSet<ArcanaCombat> _closed = new HashSet<ArcanaCombat>();

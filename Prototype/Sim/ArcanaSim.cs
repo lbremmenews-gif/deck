@@ -128,7 +128,7 @@ namespace Deck.Sim
             return "[" + string.Join(",", (gives ? g : w).OrderBy(x => x).Select(x => "\"" + x + "\"")) + "]";
         }
 
-        private static void Env(ArcanaCatalog cat)
+        internal static void Env(ArcanaCatalog cat)
         {
             string v;
             // PACKSET=style=carte,carte,carte;style=... : essayer d'autres cartes dans un paquet de style (sonde du fil de recherche).
@@ -145,6 +145,22 @@ namespace Deck.Sim
                     if (k[1] == "cost") cd.Cost = val; else if (k[1] == "pv") cd.PassiveValue = val; else if (k[1] == "thorns") cd.HandThorns = val;
                     else { var fx = cd.Effects[int.Parse(k[1])]; if (k[2] == "n") fx.Amount = val; else if (k[2] == "per") fx.Per = val; else if (k[2] == "hits") fx.Hits = val; }
                 }
+            // SWING=p : rythme des anges. Dans chaque suite de coups, la plus grosse attaque monte de p %, la plus petite baisse de p %.
+            if ((v = Environment.GetEnvironmentVariable("SWING")) != null)
+            {
+                int p = int.Parse(v);
+                bool all = Environment.GetEnvironmentVariable("SWINGALL") == "1";
+                foreach (Foe f in cat.Foes.Values.Where(f => all || !f.Unstoppable))
+                    foreach (List<Move> pat in new[] { f.Pattern, f.EnragePattern })
+                    {
+                        List<Move> atk = pat.Where(m => m.IsAttack && m.Amount > 0).ToList();
+                        if (atk.Count < 2) continue;
+                        Move big = atk.OrderByDescending(m => m.Amount * m.Hits).First(), small = atk.OrderBy(m => m.Amount * m.Hits).First();
+                        if (big.Amount * big.Hits == small.Amount * small.Hits) continue;
+                        big.Amount = (big.Amount * (100 + p) + 50) / 100;
+                        small.Amount = Math.Max(1, (small.Amount * (100 - p) + 50) / 100);
+                    }
+            }
             if ((v = Environment.GetEnvironmentVariable("HP")) != null) cat.Balance.FoeHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("DMG")) != null) cat.Balance.FoeDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("GA")) != null) cat.Balance.ArcaneDamagePerMark = int.Parse(v);
