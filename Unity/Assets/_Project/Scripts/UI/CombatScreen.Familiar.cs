@@ -47,6 +47,7 @@ namespace Deck.UI
             public string clip; public float clipAt;   // le geste en cours (null : au repos)
             public float idleAt, nextFlourish;         // départ de la boucle de repos, prochaine fioriture
             public float biteFree = -10f, hurtAt = -10f, leaveAt = -10f, goingAt = -10f;
+            public float fallAt = -1f;                 // son héros est tombé (carte couchée) depuis : il s'efface avec elle
             public int frame = -1;
             public bool leaving, going, dying, swallowed;
         }
@@ -237,8 +238,12 @@ namespace Deck.UI
                 fw.home = new Vector2(c.x + uw.w * 0.5f - fw.size * 0.5f - 4f, c.y + uw.h * 0.5f - fw.lift - fw.size * (226f / 256f - 0.5f));
                 fw.homeW = uw.w; fw.homeH = uw.h;
             }
+            // son héros tombe : la carte se couche, il ne reste pas debout dans le vide ; il revient si le héros est relevé
+            if (uw != null && uw.fallen) { if (fw.fallAt < 0f) fw.fallAt = now; }
+            else fw.fallAt = -1f;
             float x = fw.home.x, y = fw.home.y, ww = fw.homeW, hh = fw.homeH;
             float s = 1f, alpha = now < fw.showAt ? 0f : 1f, dx = 0f, dy = 0f;
+            if (fw.fallAt >= 0f) alpha *= 1f - Mathf.Clamp01((now - fw.fallAt) / 0.3f);
             int frame = FamFrame(fw, now); // la morsure : c'est le dessin qui se jette vers les anges, la case ne bouge pas
             // coup reçu : le dessin recule ; une teinte rouge passe
             Color tint = Color.white;
