@@ -85,6 +85,11 @@ namespace Deck.Rules.Flow
         private bool[] _bagDone = new bool[0];
         // « L'Enlèvement » : le chapitre (ordre dans la partie) où l'ovni passe ; -1 : pas dans cette partie, ou déjà passé
         public const string AbductionId = "enlevement";
+        public const string BackroomsId = "backrooms";
+        /// Les événements rares : jamais dans le tirage ordinaire, ils sortent seulement quand la partie les doit (Enlèvement, Backrooms).
+        private static bool IsRare(string id) => id == AbductionId || id == BackroomsId;
+        /// Les Backrooms : l'ordre des portes vu par chaque siège (les portes ne sont pas rangées pareil chez tout le monde).
+        private int[][] _doorOrder;
         private int _abductChapter = -1;
         // souvenirs gagnés dans un choix personnel (Les Deux Casiers) : on ne montre pas qui choisit
         private bool _rewardHidden;
@@ -370,7 +375,7 @@ namespace Deck.Rules.Flow
         /// avant, la Taupe n'a rien à dire.
         private bool InDraw(string id)
         {
-            if (id == AbductionId) return false;
+            if (IsRare(id)) return false;
             VoteEvent ev = Cat.Events[id];
             if (PaysClues(ev) && (!CluesOn || _fightLogs.Count == 0)) return false;
             return true;
@@ -883,7 +888,7 @@ namespace Deck.Rules.Flow
                 if (waiting.Count > 0 && Rng.Next(Opt.UniqueOdds) == 0) forced = waiting[Rng.Next(waiting.Count)];
             }
             // une épreuve ne prend jamais la place d'un événement unique pas encore sorti (Le Fez)
-            if (forced == null && !secret && CluesOn && Opt.TrialOdds > 0 && !Cat.Events.Values.Any(e => e.Id != AbductionId && e.Unique && Run.CanOffer(e)) && Rng.Next(Opt.TrialOdds) == 0) { RevealSecretClue(); StartTrial(false); return; }
+            if (forced == null && !secret && CluesOn && Opt.TrialOdds > 0 && !Cat.Events.Values.Any(e => !IsRare(e.Id) && e.Unique && Run.CanOffer(e)) && Rng.Next(Opt.TrialOdds) == 0) { RevealSecretClue(); StartTrial(false); return; }
             Phase = FlowPhase.Event;
             _evSecret = secret; if (secret) Narrate("zone_secrete");
             _evStage = 0; _chest = null; _insignes = null; _insigneFor = -1; _eventCardTier = -1; _eventCardsFor = null;
@@ -905,6 +910,14 @@ namespace Deck.Rules.Flow
                 if (only == null) RevealSecretClue();
             }
             _evVote = _ev.Naming ? null : Run.OpenVote(_ev);
+            _doorOrder = null;
+            if (_ev.Doors)
+            {
+                // un dé à part : l'ordre des portes ne change rien au reste de la partie
+                var dice = new Rng(unchecked(Rng.State * 131UL + 7UL));
+                _doorOrder = new int[N][];
+                for (int i = 0; i < N; i++) { var order = Enumerable.Range(0, _ev.Options.Count).ToList(); dice.Shuffle(order); _doorOrder[i] = order.ToArray(); }
+            }
             if (_evVote != null) _evVote.TieBreaker = Chief;   // le Chef élu au Conseil tranche les égalités des votes à patte levée
             Say("evenement", _ev.Name + ". " + _ev.Text);
             if (!string.IsNullOrEmpty(_ev.Rules)) Say("regle", _ev.Rules);
@@ -1008,7 +1021,8 @@ namespace Deck.Rules.Flow
                 // une ligne pour le seul désigné (Le Fez) : elle dépend de son camp, personne d'autre ne la reçoit
                 if (o.Whisper != null && o.WhisperTo >= 0) Say("souffle", o.Whisper, 1, o.WhisperTo, _ev.Id);
                 bool pub = _ev.Mode == VoteMode.Public || _ev.Mode == VoteMode.Designate;
-                if (_ev.Personal)
+                if (_ev.Doors) { }   // Les Backrooms : les règles disent tout (qui a retrouvé qui, qui s'est perdu), sauf qui a bu
+                else if (_ev.Personal)
                 {
                     // chacun pour soi, en secret : la table ne lit que le compte (la dernière ligne des règles), jamais qui
                     if (o.Lines.Count > 0) _evLines.Add(o.Lines[o.Lines.Count - 1]);
@@ -1026,7 +1040,7 @@ namespace Deck.Rules.Flow
                 foreach (string s in o.Lines)
                     if (!s.StartsWith("Vote à patte levée") && !s.StartsWith("Décompte :")) _evLines.Add(s);
                 if (o.Searched != null) _evLines.Add("Dans ses poches : " + string.Join(", ", o.Searched) + ".");
-                if (_ev.Personal) { }
+                if (_ev.Personal || _ev.Doors) { }
                 else if (r.Tie) Narrate("vote_egalite");
                 else if (_ev.Mode == VoteMode.Unanimity && r.Winner != 0) Narrate("vote_desaccord");
                 else if (r.Tally.Count(t => t > 0) > 1) Narrate("vote_desaccord");
@@ -1035,6 +1049,10 @@ namespace Deck.Rules.Flow
                 if (o.CardTier >= 0) _eventCardTier = o.CardTier;
                 PayClues(o);
                 if (o.CardsFor.Count > 0) _eventCardsFor = o.CardsFor.Distinct().ToList();
+                if (o.Doors != null)
+                    // l'écran joue la sortie : chacun ressort par sa porte (a = porte, amount = PV rendus, -1 s'il s'est perdu)
+                    for (int i = 0; i < N; i++)
+                        _events.Add(new FlowEvent { kind = "backrooms", text = "", target = i, amount = o.Lost.Contains(i) ? -1 : o.Water[i], key = "backrooms", card = o.Doors[i].ToString() });
                 if (o.Abducted >= 0)
                 {
                     // l'écran joue l'enlèvement : la lumière verte, le héros qui monte, et son retour avec un membre en fer-blanc
@@ -1610,7 +1628,7 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < N; i++)
             {
                 HeroLoadout l = Run.Party[i];
-                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, lostArm = l.LostArm, fez = Run.Fez == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), shares = SharesOf(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
+                v.seats.Add(new SeatV { player = i, name = l.Name, classId = l.ClassId, hp = l.Hp, maxHp = Run.MaxHpOf(i), deckCount = l.Deck.Count, ready = SeatReady(i), bag = BagNameOf(i), robotLimb = l.RobotLimb, lostArm = l.LostArm, dejaVu = l.DejaVu, fez = Run.Fez == i, chief = Chief == i, watched = Watched == i, bons = BonsOf(i), pin = PinOf(i), pinnedBy = PinnedBy(i), shares = SharesOf(i), relics = l.Relics.Where(id => Cat.Relics.ContainsKey(id)).Select(id => RelicOf(Cat.Relics[id], true)).ToList(),
                     fioles = FiolesOf(SeatFioles(i)), fioleSlots = Cat.Balance.FioleSlots });
             }
             v.fez = Run.Fez; v.chief = Chief; v.watched = Watched;
@@ -1913,9 +1931,13 @@ namespace Deck.Rules.Flow
                     e.options.Add(new OptionV { index = i, label = Run.Party[i].Name, text = Run.Party[i].ClassId, allowed = !_ev.Naming || i != seat });
                 if (_ev.Naming) e.options.Add(new OptionV { index = -1, label = "Rien à déclarer", text = "" });
             }
+            else if (_ev.Doors && _doorOrder != null && seat >= 0 && seat < _doorOrder.Length)
+                foreach (int i in _doorOrder[seat])
+                    e.options.Add(new OptionV { index = i, label = _ev.Options[i].Label, text = _ev.Options[i].Text });
             else
                 for (int i = 0; i < _ev.Options.Count; i++)
                     e.options.Add(new OptionV { index = i, label = _ev.Options[i].Label, text = _ev.Options[i].Text });
+            e.doors = _ev.Doors; e.silence = _ev.Silence;
             e.myVote = _evBallot[seat];
             e.votedCount = _evBallot.Count(b => b != -2);
             bool pub = !_ev.Naming && (_ev.Mode == VoteMode.Public || _ev.Mode == VoteMode.Designate);
@@ -1928,7 +1950,7 @@ namespace Deck.Rules.Flow
                 e.extraLabel = _ev.Extra.Label + " : " + _ev.Extra.Text;
             }
             e.rules = _ev.Rules ?? ""; e.beforeCombat = _ev.BeforeCombat;
-            if (seat == Run.Possessed && _ev.Spoiled != null && _evStage == 0 && _evVote != null) { e.canSpoil = true; e.spoil = _evVote.Spoil; }
+            if (seat == Run.Possessed && _ev.Spoiled != null && _evStage == 0 && _evVote != null) { e.canSpoil = true; e.spoil = _evVote.Spoil; e.spoilLabel = _ev.Doors ? _ev.Spoiled.Label : ""; }
             if (_evStage == 2 && _chest != null)
             {
                 foreach (string id in _chest) e.relics.Add(RelicOf(Cat.Relics[id], Run.CanUse(seat, Cat.Relics[id])));

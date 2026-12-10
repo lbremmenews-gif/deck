@@ -140,6 +140,11 @@ namespace Deck.Rules.Arcana
         public int AttacksPlayed;
         /// La Forge : ce que L'Épée a gagné pendant ce combat.
         public int Forge;
+        /// « Déjà-vu » (Les Backrooms) : combats qu'il lui reste à vivre deux fois (0 : il ne l'a pas). Public.
+        /// Sa première carte de chaque tour est jouée deux fois ; le premier coup d'ange qu'il reçoit à chaque tour, il le reçoit deux fois.
+        public int DejaVu;
+        /// Le coup de ce tour est déjà revenu.
+        public bool DejaVuHit;
         /// Bis : nombre de prochaines cartes jouées deux fois ce tour.
         public int EchoNext;
         /// Cartes créées dans sa main ce tour (Babioles, copies).
@@ -251,6 +256,8 @@ namespace Deck.Rules.Arcana
         public int MaxHp;
         /// L'argent du Colporteur.
         public int Gold;
+        /// « Déjà-vu » (Les Backrooms) : nombre de combats pendant lesquels tout lui arrive deux fois (0 : rien). Public.
+        public int DejaVu;
         /// Énergie en plus (ou en moins) au premier tour du prochain combat : Onction, Bâillon.
         public int FirstTurnEnergy;
         /// Énergie en plus au premier tour de CHAQUE combat (l'Onction).

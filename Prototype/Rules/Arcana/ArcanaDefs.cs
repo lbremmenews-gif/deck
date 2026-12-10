@@ -397,6 +397,14 @@ namespace Deck.Rules.Arcana
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
         public int AbductionPercent = 20;
+        /// « Les Backrooms » (demande de Loïc du 10 décembre) : événement rare. Chance, par partie, qu'il arrive (ArcanaRun.BackroomsDue).
+        public int BackroomsPercent = 25;
+        /// L'eau d'amande : PV rendus à chacun, par héros présent derrière la même porte (à deux : 2 fois ; à quatre : 4 fois).
+        public int BackroomsWaterPerHero = 5;
+        /// Celui qui se perd a « Déjà-vu » pendant ce nombre de combats.
+        public int BackroomsDejaVuFights = 3;
+        /// Chance que les bouteilles d'un groupe soient vides sans que personne n'y soit pour rien : une porte vide n'est donc pas une preuve.
+        public int BackroomsMishapPercent = 12;
         public int OvniCards = 3;
         public int BagRemove = 3;
         public int BagUpgrades = 3;
