@@ -275,6 +275,8 @@ namespace Deck.UI
         /// <summary>Le coffre : une relique par joueur ; chacun clique celle qu'il veut (ou « peu importe »).</summary>
         private void DrawChestV2(PlayerView v, F.FlowView f, F.EventV e)
         {
+            // le mur des reliques (Resources/Decors/mur_reliques) : une vraie planche sous l'étagère tracée, le coffre ouvert dans le coin
+            if (SceneBack(_phase, "mur_reliques")) RelicWallToys();
             TextMeshProUGUI t = Txt(_phase, Caps(string.IsNullOrEmpty(e.title) ? "Le coffre" : e.title), 50, UiKit.Red, true, TextAlignmentOptions.Center, 6);
             Place(t.rectTransform, 960, 150, 1200, 70);
             Gothic(t, string.IsNullOrEmpty(e.title) ? "Le coffre" : e.title);
@@ -309,6 +311,7 @@ namespace Deck.UI
         /// <summary>L'insigne : un seul joueur choisit parmi trois ; les autres regardent.</summary>
         private void DrawInsigniaV2(PlayerView v, F.FlowView f, F.EventV e)
         {
+            if (SceneBack(_phase, "mur_reliques")) RelicWallToys();
             int me = v.playerId;
             bool chooser = e.relicFor == me;
             TextMeshProUGUI t = Txt(_phase, Caps(string.IsNullOrEmpty(e.title) ? "L'insigne" : e.title), 50, UiKit.Red, true, TextAlignmentOptions.Center, 6);

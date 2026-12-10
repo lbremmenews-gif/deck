@@ -519,6 +519,35 @@
     K.line(c, r, [[x + 35, y + 82], [x + 35, y + 94]], 2.6, RED, 0.3); K.blob(c, r, x + 35, y + 95, 4, 4, RED, 2);
   }
 
+  // ---------- LE MUR DES RELIQUES : le coffre et l'insigne (CombatScreen.Relics.cs). ----------
+  // Un mur clair, l'avis du titre, une vraie planche sous les reliques (le jeu trace son étagère à y 472), deux appliques,
+  // et dans le coin bas gauche le coffre ouvert (la pièce d'or qui en dépasse est une pièce à part).
+  const RELIQUES = { shelf: 472, lamps: [[96, 400], [1824, 400]], coin: [150, 792] };
+  function murReliques(c, o) {
+    o = o || {}; const r = K.rnd(2301), S = RELIQUES.shelf;
+    wallpaper(c, 2302, 0, 60, 1920, 1080, { base: '#e2d6b6', baseA: 0.6, stripe: SAGE, stripeA: 0.28, noMotif: 1, lineA: 0.22 });
+    sheet(c, 2303, 340, 100, 1580, 246, { jit: 5 }); pin(c, 2304, 362, 120); pin(c, 2305, 1558, 120);
+    // la planche et ses deux consoles, une ombre dessous
+    c.save(); const g = c.createLinearGradient(0, S + 20, 0, S + 56); g.addColorStop(0, 'rgba(29,26,35,0.22)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(168, S + 20, 1584, 36); c.restore();
+    [230, 1690].forEach(x => K.shape(c, r, [[x - 8, S + 18], [x + 8, S + 18], [x + 8, S + 30], [x - 2, S + 62], [x - 8, S + 62]], WOOD, 3.5));
+    box(c, r, 160, S - 2, 1760, S + 20, '#8a6a4a', 4.5); K.line(c, r, [[166, S + 8], [1754, S + 9]], 1.6, INK, 0.8);
+    RELIQUES.lamps.forEach((q, i) => sconce(c, 2306 + i, q[0], q[1], 1.0));
+    // le coffre ouvert : couvercle relevé, de l'or dedans
+    const x0 = 46, y0 = 800;
+    c.save(); c.globalAlpha = 0.28; K.blob(c, r, x0 + 138, y0 + 204, 150, 12, INK, 0); c.restore();
+    K.shape(c, r, [[x0 + 8, y0 + 86], [x0 + 20, y0 + 10], [x0 + 256, y0 + 10], [x0 + 268, y0 + 86]], '#57403a', 5); K.shape(c, r, [[x0 + 30, y0 + 78], [x0 + 38, y0 + 26], [x0 + 238, y0 + 26], [x0 + 246, y0 + 78]], NIGHT2, 3);
+    glow(c, x0 + 138, y0 + 84, 120, 0.55);
+    [[60, 80], [96, 72], [136, 78], [176, 70], [212, 80], [118, 86], [158, 88]].forEach(q => K.blob(c, r, x0 + q[0], y0 + q[1], 17, 9, BRASS, 3));
+    box(c, r, x0, y0 + 86, x0 + 276, y0 + 200, WOOD, 5); [x0 + 34, x0 + 242].forEach(x => box(c, r, x - 12, y0 + 86, x + 12, y0 + 200, BRASS, 3));
+    box(c, r, x0 + 120, y0 + 100, x0 + 156, y0 + 140, BRASS, 3.5); K.blob(c, r, x0 + 138, y0 + 116, 5, 5, INK, 0); K.line(c, r, [[x0 + 138, y0 + 118], [x0 + 138, y0 + 132]], 3, INK, 0.2);
+    if (!o.toys) piece(c, 2310, RELIQUES.coin[0], RELIQUES.coin[1]);
+  }
+  // Une pièce d'or debout (64 x 64) : un œil gravé dessus.
+  function piece(c, seed, x, y) {
+    const r = K.rnd(seed);
+    K.blob(c, r, x + 32, y + 32, 27, 27, BRASS, 4); K.blob(c, r, x + 32, y + 32, 20, 20, null, 2); K.almond(c, r, x + 32, y + 32, 12, 7, '#f6ecbf', 2, 1);
+  }
+
   // ---------- LE CARTON DU MENU : « Ne pas déranger », pendu à une poignée (760 x 960, le panneau du menu Échap, CombatScreen.cs ShowMenuPopup). ----------
   // Coins du haut coupés, un trou (380, 50) fendu jusqu'au bord : le carton tourne autour de lui quand on le touche.
   function menuCarton(c, paper) {
@@ -660,5 +689,5 @@
     vignette(c, 0.5, 960, 540, 640, 1300);
   }
 
-  window.lieux = { salleConseil, CONSEIL, cloche, bagagerie, BAGAGES, valise, etiquette, chambre, CHAMBRE, alarm, flap, stamp, jar, portrait, sconce, livreLecteur, LIVRE, cardBack, quill, salleTribunal, SALLE, pendulum, gavel, cup, menuCarton, tableCarte, TABLE, flame, pin, salem, bazar, BAZAR, ticket, sheet, cartouche, flask, priceTag, crystal, NIGHT, NIGHT2, WOOD, BRASS, SAGE, DUST, GREY, TITLE, TEXTE, txt, wrap, box, putCard, putFace, vignette, glow, carpet, wallpaper, sconce, key, keyRack, door, corridor, portrait, plant, bell, luggage, hotelSign, plaque, hanger, hotelHall, hotelDesk, HALL };
+  window.lieux = { murReliques, RELIQUES, piece, salleConseil, CONSEIL, cloche, bagagerie, BAGAGES, valise, etiquette, chambre, CHAMBRE, alarm, flap, stamp, jar, portrait, sconce, livreLecteur, LIVRE, cardBack, quill, salleTribunal, SALLE, pendulum, gavel, cup, menuCarton, tableCarte, TABLE, flame, pin, salem, bazar, BAZAR, ticket, sheet, cartouche, flask, priceTag, crystal, NIGHT, NIGHT2, WOOD, BRASS, SAGE, DUST, GREY, TITLE, TEXTE, txt, wrap, box, putCard, putFace, vignette, glow, carpet, wallpaper, sconce, key, keyRack, door, corridor, portrait, plant, bell, luggage, hotelSign, plaque, hanger, hotelHall, hotelDesk, HALL };
 })();

@@ -342,6 +342,22 @@ namespace Deck.UI
             if (clock != null) { ToyHit(clock, "reveil", "sonnette", 0.45f); ToyAnim(clock.rectTransform, null, "reveil", ToyMove.Shake, 1.6f); }
         }
 
+        /// <summary>Le coffre et l'insigne : les deux appliques grésillent, la pièce d'or du coffre saute et tinte.</summary>
+        private void RelicWallToys()
+        {
+            float[,] lamps = { { 96f, 400f }, { 1824f, 400f } };
+            for (int k = 0; k < 2; k++)
+            {
+                Image halo = ToyPiece(_phase, "jouet_halo", lamps[k, 0] - 150f, lamps[k, 1] - 156f, 300, 300);
+                if (halo == null) break;
+                string id = "applique_reliques" + k;
+                ToyAnim(halo.rectTransform, halo, id, ToyMove.Glow);
+                ToyZone(_phase, id, lamps[k, 0], lamps[k, 1] + 6f, 64, 84, "neon", 0.3f);
+            }
+            Image coin = ToyPiece(_phase, "jouet_piece", 150, 792, 64, 64, 0.5f, 1f);
+            if (coin != null) { ToyHit(coin, "piece_coffre", "or", 0.6f); ToyAnim(coin.rectTransform, null, "piece_coffre", ToyMove.Hop, 1.2f); }
+        }
+
         /// <summary>Le Conseil : sur le mur de droite, la cloche qu'on agite et l'applique qui grésille.</summary>
         private void CouncilToys()
         {

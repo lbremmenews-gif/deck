@@ -67,6 +67,9 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     // --- le Conseil
     full('salle_conseil', x => L.salleConseil(x, { toys: 1 }));
     mk('jouet_cloche', 70, 100, x => L.cloche(x, 2210, 0, 0));
+    // --- le coffre et l'insigne
+    full('mur_reliques', x => L.murReliques(x, { toys: 1 }));
+    mk('jouet_piece', 64, 64, x => L.piece(x, 2310, 0, 0));
     return res;
   }, paper);
   const meta = (file, model, sprite) => { if (fs.existsSync(file + '.meta') || !fs.existsSync(model)) return; let m = fs.readFileSync(model, 'utf8'); const guid = crypto.randomBytes(16).toString('hex'); m = m.replace(/guid: [0-9a-f]{32}/, 'guid: ' + guid); if (sprite) m = m.replace(/second: .*_0/, 'second: ' + path.basename(file, '.png') + '_0'); fs.writeFileSync(file + '.meta', m); };
