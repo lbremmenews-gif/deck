@@ -284,7 +284,8 @@ namespace Deck.UI
             if (!cardsVote && SceneBack(_phase, "livre_lecteur")) BookToys();
             // la carte commence à y 275 : au-dessus, la colonne des PV et ses reliques vont jusqu'à x 490 et y 270 (retour du PC, 10 décembre)
             if (!cardsVote) BigCard(_phase, sheet, 6, 6, 36, 5.73f, 590, 612, 432, 675, 1f);
-            if (e.vocal) { if (cardsVote) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 262f, 760f); else VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds); }
+            // la page où l'on nomme pose son ruban elle-même, par-dessus son décor (sinon la page le cachait : retour du PC, 10 déc.)
+            if (e.vocal && !cardsVote) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds);
 
             if (e.stage == 1) { DrawHammerV2(v, f, e, me); return; }
 

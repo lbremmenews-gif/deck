@@ -227,6 +227,9 @@ namespace Deck.UI
             bool page = SceneBack(_phase, "page_vote");
             if (page) VotePageToys();
             BigCard(_phase, sheet, 6, 6, 36, 5.73f, 262, 560, 310, 484, 1.2f);
+            // le ruban « vocal ouvert » : au milieu, entre les noms sous les cartes (y 766) et la ligne du bas (y 947) ;
+            // à gauche il tombait sur le bas de la grande carte (y 318 à 802), et le décor de la page le recouvrait
+            if (e.vocal) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 960f, 842f);
             string body = text + (string.IsNullOrEmpty(rule) ? "" : " " + rule) + (string.IsNullOrEmpty(e.rules) ? "" : " " + e.rules);
             ClueTitle(_phase, e.title, body, "", "");
             SpoilButton(_phase, e);
