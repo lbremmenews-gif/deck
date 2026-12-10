@@ -9,8 +9,9 @@ using F = Deck.Rules.Flow;
 namespace Deck.UI
 {
     /// <summary>
-    /// Le familier du Serpent (couleuvre, hydre, basilic) : au pied du Serpent, côté anges, haut comme 40 % de sa carte ; une petite barre
-    /// de PV et « Morsure N » dessous, sa bulle au survol. Chaque bête est animée image par image : Resources/Familiers/planche_&lt;id&gt;.png,
+    /// Le familier du Serpent (couleuvre, hydre, basilic) : debout sur la carte du Serpent, au-dessus du cartouche du nom, contre le bord
+    /// côté anges, haut comme 40 % de la carte ; toute sa case reste dans la carte, morsure comprise (rien sur le nom, la carte voisine ni
+    /// l'œil du milieu : retour du PC du 10 décembre). Une petite barre de PV et « Morsure N » sous la carte, sa bulle au survol. Chaque bête est animée image par image : Resources/Familiers/planche_&lt;id&gt;.png,
     /// 8 × 8 cases de 256 × 256 (pieds en 128 × 226), dessinées par Docs/maquette-vfx/familiersanim.js et exportées par familiers.js.
     /// Cases : 0–7 repos (boucle calme, 8 i/s), 8–15 fioriture (de temps en temps, au début d'une boucle), 16–27 apparition,
     /// 28–37 morsure (les crocs claquent à l'image 5), 38–43 coup reçu, 44–51 nourri, 52–63 mort (la dernière case est vide) ; 12 i/s.
@@ -34,18 +35,19 @@ namespace Deck.UI
         private sealed class FamW
         {
             public int heroId;
-            public float lift; // chez un allié : le familier se tient au-dessus du nom de la carte, ses étiquettes restent sous la carte
+            public float lift; // le familier se tient au-dessus du nom de la carte (pieds à 16 % du bas) ; ses étiquettes restent sous la carte
             public string id;
             public RectTransform root, body, labels;
             public RawImage img;
             public CanvasGroup group;
             public Texture2D sheet;
             public float size;
-            public Vector2 home; public float homeW, homeH; // sa place au pied du héros (gardée si la carte du héros s'en va)
+            public Vector2 home; public float homeW, homeH; // sa place sur la carte du héros (gardée si la carte du héros s'en va)
             public float showAt;                       // caché jusqu'à son apparition
             public string clip; public float clipAt;   // le geste en cours (null : au repos)
             public float idleAt, nextFlourish;         // départ de la boucle de repos, prochaine fioriture
-            public float biteAt = -10f, biteFree = -10f, hurtAt = -10f, leaveAt = -10f, goingAt = -10f;
+            public float biteFree = -10f, hurtAt = -10f, leaveAt = -10f, goingAt = -10f;
+            public float fallAt = -1f;                 // son héros est tombé (carte couchée) depuis : il s'efface avec elle
             public int frame = -1;
             public bool leaving, going, dying, swallowed;
         }
@@ -67,8 +69,18 @@ namespace Deck.UI
         public void DebugPlayFamiliar(string clip)
         {
             foreach (FamW fw in _familiars.Values)
-                if (fw.root != null && !fw.leaving) { fw.showAt = Mathf.Min(fw.showAt, Now); PlayFam(fw, clip); if (clip == "mord") fw.biteAt = Now; }
+                if (fw.root != null && !fw.leaving) { fw.showAt = Mathf.Min(fw.showAt, Now); PlayFam(fw, clip); }
         }
+
+        /// <summary>Pour le test : la case du premier familier et la carte de son héros (x, y en haut à gauche, y vers le bas), et le haut du cartouche du nom.</summary>
+        public Rect DebugFamiliarBox { get { FamW fw = FirstFamiliar(); return fw == null ? new Rect() : new Rect(fw.home.x - fw.size * 0.5f, fw.home.y - fw.size * 0.5f, fw.size, fw.size); } }
+        public Rect DebugFamiliarCard { get { FamW fw = FirstFamiliar(); return fw == null || !_unitsById.TryGetValue(fw.heroId, out UnitW uw) ? new Rect() : new Rect(uw.center.x - uw.w * 0.5f, uw.center.y - uw.h * 0.5f, uw.w, uw.h); } }
+        public float DebugFamiliarFeet { get { FamW fw = FirstFamiliar(); return fw == null ? 0f : fw.home.y + fw.size * (226f / 256f - 0.5f); } }
+
+        /// <summary>La case du familier (son dessin de 256 × 256) : 40 % de la hauteur de la carte de son héros, plus petite chez un allié.</summary>
+        private static float FamiliarSize(UnitW uw) => uw.h * 0.4f / 0.86f * (uw.mine ? 1f : 0.8f);
+        /// <summary>Le familier se tient au-dessus du cartouche du nom (14 % de la hauteur de la carte) : ses pieds à 16 % du bas.</summary>
+        private static float FamiliarLift(UnitW uw) => uw.h * 0.16f;
 
         private static Texture2D FamSheet(string id)
         {
@@ -122,8 +134,8 @@ namespace Deck.UI
         private FamW MakeFamiliar(F.HeroV h, UnitW uw, float show, bool arrives)
         {
             var fw = new FamW { heroId = h.id, id = h.familiar.id, sheet = FamSheet(h.familiar.id), showAt = show };
-            fw.size = uw.h * 0.4f / 0.86f * (uw.mine ? 1f : 0.8f); // plus petit chez un allié
-            fw.lift = uw.mine ? 0f : uw.h * 0.16f; // le cartouche du nom fait environ 16 % de la hauteur de la carte
+            fw.size = FamiliarSize(uw);
+            fw.lift = FamiliarLift(uw); // sur la carte, au-dessus du nom : ses étiquettes restent sous la carte
             fw.root = UiKit.Rect("Familier " + h.familiar.name, _pets);
             fw.root.anchorMin = fw.root.anchorMax = new Vector2(0f, 1f);
             fw.root.pivot = new Vector2(0.5f, 0.5f);
@@ -218,21 +230,21 @@ namespace Deck.UI
                 if (!fw.leaving) { fw.leaving = true; fw.leaveAt = Now; }
             }
             float now = Now;
-            // au pied du héros, côté anges : les pieds (128 × 226 de la case de 256) au bas de sa carte
+            // sur la carte de son héros : les pieds (128 × 226 de la case de 256) juste au-dessus du cartouche du nom, la case entière contre
+            // le bord côté anges, 4 px en dedans. Le dessin ne sort jamais de sa case (4 px de marge), même quand il mord.
             if (uw != null && uw.root != null)
             {
                 Vector2 c = new Vector2(uw.root.anchoredPosition.x, -uw.root.anchoredPosition.y);
-                // le familier d'un allié reste devant sa propre carte (il ne mord plus sur la carte voisine) ; le mien, en bout de rang, déborde côté anges
-                float side = !uw.mine ? 0.30f : 0.22f; // au coin de sa carte, sur le jour entre deux cartes : il cache moins le nom
-                fw.home = new Vector2(c.x + uw.w * 0.5f - fw.size * side, c.y + uw.h * 0.5f - fw.lift - fw.size * (226f / 256f - 0.5f));
+                fw.home = new Vector2(c.x + uw.w * 0.5f - fw.size * 0.5f - 4f, c.y + uw.h * 0.5f - fw.lift - fw.size * (226f / 256f - 0.5f));
                 fw.homeW = uw.w; fw.homeH = uw.h;
             }
+            // son héros tombe : la carte se couche, il ne reste pas debout dans le vide ; il revient si le héros est relevé
+            if (uw != null && uw.fallen) { if (fw.fallAt < 0f) fw.fallAt = now; }
+            else fw.fallAt = -1f;
             float x = fw.home.x, y = fw.home.y, ww = fw.homeW, hh = fw.homeH;
             float s = 1f, alpha = now < fw.showAt ? 0f : 1f, dx = 0f, dy = 0f;
-            int frame = FamFrame(fw, now);
-            // la morsure : le dessin se jette déjà sur l'ange ; la boîte l'accompagne un peu, au plus loin quand les crocs claquent
-            float tb = now - fw.biteAt;
-            if (tb >= 0f && tb < 0.7f) dx = Mathf.Sin(Mathf.Clamp01((tb - 0.15f) / 0.55f) * Mathf.PI) * fw.size * 0.1f;
+            if (fw.fallAt >= 0f) alpha *= 1f - Mathf.Clamp01((now - fw.fallAt) / 0.3f);
+            int frame = FamFrame(fw, now); // la morsure : c'est le dessin qui se jette vers les anges, la case ne bouge pas
             // coup reçu : le dessin recule ; une teinte rouge passe
             Color tint = Color.white;
             float tu = now - fw.hurtAt;
@@ -305,7 +317,7 @@ namespace Deck.UI
                         DebugFamiliarFx = v; DebugFamiliarBites++;
                         FamW fw = cur != null && cur.root != null ? cur : CurrentFamiliar(owner);
                         if (fw == null || fw.leaving) return;
-                        PlayFam(fw, "mord"); fw.biteAt = Now;
+                        PlayFam(fw, "mord");
                     });
                     At(snap, () => Sfx.Play("morsure", 0.7f));
                     return snap;

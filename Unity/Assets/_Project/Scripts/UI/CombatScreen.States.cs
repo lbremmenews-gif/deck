@@ -309,8 +309,7 @@ namespace Deck.UI
                 if (h.hasFamiliar && h.familiar != null && !string.IsNullOrEmpty(h.familiar.id))
                 {
                     // les étiquettes du familier (sa barre de vie et sa morsure) descendent jusque-là : voir FamiliarLabels et TickFamiliar
-                    float famSize = uw.h * 0.4f / 0.86f * (uw.mine ? 1f : 0.8f);
-                    t = uw.center.y + uw.h * 0.5f + famSize * 0.117f + 64f;
+                    t = uw.center.y + uw.h * 0.5f + FamiliarSize(uw) * 0.117f + 64f;
                 }
                 rowY = Mathf.Max(rowY, t);
             }
