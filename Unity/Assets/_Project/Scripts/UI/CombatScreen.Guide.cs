@@ -18,6 +18,7 @@ namespace Deck.UI
         private string _guideKey = "";
         private float _guideSince, _guideNextAt, _guideH;
         private const string GuideBye = "__au_revoir";
+        private bool _guideTop;   // la bulle à l'écran est posée en haut (combat) : elle prend la bande du Lecteur
 
         /// <summary>Tests : la bulle à l'écran (vide : aucune).</summary>
         public string DebugGuideKey => _guideBubble != null ? _guideKey : "";
@@ -110,8 +111,11 @@ namespace Deck.UI
                 _guideKey = key; _guideSince = now;
                 _guideBubble = SalemGuide.Build(_guideLayer, _art, tip, GuideOk, GuideOff, out _guideH);
                 SalemGuide.Place(_guideBubble, tip, _guideH, StageW, StageH);
+                _guideTop = !tip.bottom;
                 Sfx.Varied("miaou", 0.35f, 0.08f);
             }
+            // une bulle posée en haut (combat) prend la bande du Lecteur : sa phrase attend que la bulle s'en aille
+            Narrator.Yield = _guideTop;
             // sous les fenêtres (menu Échap, deck), au-dessus de tout le reste de la partie
             _guideLayer.SetSiblingIndex(Mathf.Max(0, _popup.GetSiblingIndex() - 1));
             // la bulle arrive en grossissant un peu ; Salem respire
@@ -126,6 +130,8 @@ namespace Deck.UI
         {
             if (_guideBubble != null) DestroyNow(_guideBubble.gameObject);
             _guideBubble = null;
+            _guideTop = false;
+            Narrator.Yield = false;
         }
 
         /// <summary>« COMPRIS » : cette bulle ne reviendra plus ; la suivante arrive.</summary>
@@ -147,6 +153,7 @@ namespace Deck.UI
             _guideKey = GuideBye; _guideSince = Now;
             _guideBubble = SalemGuide.Build(_guideLayer, _art, bye, DropGuide, null, out _guideH);
             SalemGuide.Place(_guideBubble, bye, _guideH, StageW, StageH);
+            _guideTop = !bye.bottom;
         }
 
         /// <summary>Le réglage, dans le menu Échap : oui ou non, et « tout redire ».</summary>

@@ -142,11 +142,29 @@ namespace Deck.UI
             _box.anchoredPosition = new Vector2(960f, y);
         }
 
+        /// <summary>Une bulle de Salem occupe la bande du haut en combat (guide du premier joueur) : la phrase du Lecteur attend, cachée,
+        /// et reprend son temps quand la bulle s'en va (retour du PC, 10 déc. : la phrase passait par-dessus la bulle).</summary>
+        /// Tenu à vrai à chaque image par la bulle ; il retombe seul 0,3 s après (aucun risque de sous-titres cachés pour de bon).
+        public static bool Yield
+        {
+            get => Time.realtimeSinceStartup < _yieldUntil;
+            set => _yieldUntil = value ? Time.realtimeSinceStartup + 0.3f : 0f;
+        }
+        private static float _yieldUntil, _yieldLast = -1f;
+
         private void Update()
         {
             if (_group == null) return;
             PlaceBox();
             float now = Time.realtimeSinceStartup;
+            if (Yield && !Bottom)
+            {
+                if (_yieldLast >= 0f && now < _hideAt) _hideAt += now - _yieldLast;
+                _yieldLast = now;
+                _group.alpha = 0f;
+                return;
+            }
+            _yieldLast = -1f;
             float a = Mathf.Clamp01((now - _shownAt) / 0.2f) * Mathf.Clamp01((_hideAt - now) / 0.4f);
             _group.alpha = a;
         }
