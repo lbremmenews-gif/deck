@@ -43,7 +43,7 @@ namespace Deck.Rules.Flow
             int shadow = b.ShadowPercent - 100;
             // ----- Les mots écrits sur les cartes -----
             Add(l, "mue", "Mue", "Une fois jouée, la carte quitte le combat. Elle revient au combat suivant.", "Mue|Mues|Muée|Muées|Mué|Mués|Muer");
-            Add(l, "veille", "Veille", "La carte reste dans ta main à la fin du tour, au lieu de partir à la défausse. « Par tour passé dans ta main » : elle compte les tours depuis qu'elle est arrivée dans ta main.", "Veille");
+            Add(l, "veille", "Veille", "La carte reste dans ta main à la fin du tour, au lieu de partir à la défausse. « Par tour passé dans ta main » : elle compte les tours depuis qu'elle est arrivée dans ta main. Les Cierges du Hibou brûlent ainsi.", "Veille");
             Add(l, "ruse", "Ruse", "Si un effet défausse cette carte, elle se joue toute seule, sans rien coûter.", "Ruse");
             Add(l, "ephemere", "Éphémère", "Si tu ne joues pas cette carte ce tour, elle quitte le combat à la fin du tour.", "Éphémère|Éphémères");
             Add(l, "injouable", "Injouable", "Cette carte ne peut pas être jouée. Elle prend une place dans ta main.", "Injouable");
