@@ -277,6 +277,7 @@ namespace Deck.UI
         {
             TextMeshProUGUI t = Txt(_phase, Caps(string.IsNullOrEmpty(e.title) ? "Le coffre" : e.title), 50, UiKit.Red, true, TextAlignmentOptions.Center, 6);
             Place(t.rectTransform, 960, 150, 1200, 70);
+            Gothic(t, string.IsNullOrEmpty(e.title) ? "Le coffre" : e.title);
             TextMeshProUGUI sub = Txt(_phase, "Le coffre est ouvert. Dis quelle relique tu veux. Deux sur la même : le sort décide.", 24, UiKit.Ink, false, TextAlignmentOptions.Center);
             Place(sub.rectTransform, 960, 214, 1400, 40);
             float tableTop = 330f;
@@ -312,6 +313,7 @@ namespace Deck.UI
             bool chooser = e.relicFor == me;
             TextMeshProUGUI t = Txt(_phase, Caps(string.IsNullOrEmpty(e.title) ? "L'insigne" : e.title), 50, UiKit.Red, true, TextAlignmentOptions.Center, 6);
             Place(t.rectTransform, 960, 150, 1200, 70);
+            Gothic(t, string.IsNullOrEmpty(e.title) ? "L'insigne" : e.title);
             string line = chooser ? "Choisis ton insigne." : SeatName(e.relicFor) + " choisit son insigne.";
             TextMeshProUGUI sub = Txt(_phase, line, 26, UiKit.Ink, false, TextAlignmentOptions.Center);
             Place(sub.rectTransform, 960, 214, 1400, 40);

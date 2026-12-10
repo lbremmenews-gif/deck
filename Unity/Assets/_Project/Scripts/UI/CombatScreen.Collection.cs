@@ -128,6 +128,7 @@ namespace Deck.UI
             PaperBack(_colLayer);
             TextMeshProUGUI title = Txt(_colLayer, "Collection", 64, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 1);
             PlaceTL(title.rectTransform, 76, 30, 700, 84);
+            Gothic(title, "Collection");
             TextMeshProUGUI esc = Txt(_colLayer, "Échap : refermer", 24, UiKit.Ink, false, TextAlignmentOptions.MidlineRight);
             esc.fontStyle = FontStyles.Italic;
             PlaceTL(esc.rectTransform, 1380, 56, 380, 40);

@@ -281,6 +281,7 @@ namespace Deck.UI
             head.enableAutoSizing = true; head.fontSizeMin = 22; head.fontSizeMax = 34;
             head.textWrappingMode = TextWrappingModes.NoWrap;
             PlaceTL(head.rectTransform, GridX0, 84f, 560f, 44f);
+            Gothic(head, floors && !string.IsNullOrEmpty(g.floorName) ? g.floorName : "Le Paradis");
             string region = g.cases.Where(c => c.x == g.x && c.y == g.y).Select(c => GridRegionNames[Mathf.Clamp(c.region, 0, 6)]).FirstOrDefault() ?? "";
             TextMeshProUGUI where = Txt(_phase, floors ? "ÉTAGE " + (g.floor + 1) + " SUR " + g.floors : Caps(region), 19, CountGrey, true, TextAlignmentOptions.MidlineRight, 4);
             PlaceTL(where.rectTransform, GridX0 + 570f, 90f, GridSide - 570f, 32f);

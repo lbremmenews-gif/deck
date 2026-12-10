@@ -522,7 +522,7 @@ namespace Deck.UI
             {
                 if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 7 && v.flow.trial.iAct && v.flow.trial.myPick == -2))
                 {
-                    yield return new WaitForSecondsRealtime(1.0f);
+                    yield return new WaitForSecondsRealtime(2.2f); // les cartes entrent en marchant dans la chambre (1,4 s) : on clique et on photographie une fois qu'elles sont posées
                     Check(Screen.DebugClueScreen.StartsWith("epreuve"), "l'épreuve a son écran (" + Screen.DebugClueScreen + ")");
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_epreuve.png");
                     _c.StepSeat(me);
@@ -533,7 +533,7 @@ namespace Deck.UI
                 else Debug.Log("[CLIC] (pas d'épreuve rencontrée : phase " + View(me).phase + " / " + (View(me).hasFlow ? View(me).flow.phase.ToString() : "?") + ", fin " + _c.Over + (View(me).hasFlow && View(me).flow.over != null ? " : " + View(me).flow.over.winner + " · " + View(me).flow.over.title + " · " + View(me).flow.over.text : "") + ")");
                 if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 8 && !v.flow.vigil.ready))
                 {
-                    yield return new WaitForSecondsRealtime(1.0f);
+                    yield return new WaitForSecondsRealtime(2.2f); // les cartes entrent en marchant dans la chambre (1,4 s) : on clique et on photographie une fois qu'elles sont posées
                     Check(Screen.DebugClueScreen == "veillee", "la Veillée a son écran"); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
                     int asks = View(me).flow.vigil.asks.Count;
                     var seatsNow = View(me).flow.seats; var others = Enumerable.Range(0, seatsNow.Count).Where(i => seatsNow[i].player != me).Take(2).ToList();
@@ -604,7 +604,7 @@ namespace Deck.UI
                 else Debug.Log("[CLIC] (pas de Veillée rencontrée)");
                 if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 0 && !v.flow.tribunal.deposed))
                 {
-                    yield return new WaitForSecondsRealtime(1.0f);
+                    yield return new WaitForSecondsRealtime(2.2f); // les cartes entrent en marchant dans la chambre (1,4 s) : on clique et on photographie une fois qu'elles sont posées
                     Check(Screen.DebugClueScreen == "depositions", "les dépositions ont leur écran");
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_depositions.png");
                     _c.StepSeat(me);

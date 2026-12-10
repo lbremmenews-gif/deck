@@ -63,6 +63,30 @@ namespace Deck.UI
         }
 
         /// <summary>
+        /// Un titre d'écran dans l'écriture gothique des titres de cartes : tous les écrans hors combat parlent alors comme les cartes.
+        /// Le texte repasse en minuscules (les capitales gothiques se lisent mal), sans espacement ; l'écriture est plus étroite que l'ancienne,
+        /// le titre tient donc toujours dans sa case. Polices absentes : le titre reste comme avant.
+        /// </summary>
+        private TextMeshProUGUI Gothic(TextMeshProUGUI t, string plain)
+        {
+            LoadCardFonts();
+            if (t == null || _cardTitleFont == null) return t;
+            t.font = _cardTitleFont;
+            t.fontStyle = FontStyles.Normal;
+            t.characterSpacing = 0f;
+            t.text = Proper(plain);
+            return t;
+        }
+
+        /// <summary>« LE BAGAGE » devient « Le bagage » ; un titre déjà écrit en minuscules ne change pas.</summary>
+        private static string Proper(string s)
+        {
+            if (string.IsNullOrEmpty(s) || s != s.ToUpperInvariant() || s == s.ToLowerInvariant()) return s;
+            string low = s.ToLowerInvariant();
+            return char.ToUpperInvariant(low[0]) + low.Substring(1);
+        }
+
+        /// <summary>
         /// Un décor de lieu, posé exactement sur la scène (1920 x 1080, sans le débord du papier) : Art/Decors ou Resources/Decors/nom.png.
         /// Rend faux, sans rien poser, si l'image manque : l'écran garde alors son papier.
         /// </summary>
@@ -198,6 +222,7 @@ namespace Deck.UI
             TextMeshProUGUI t = Txt(parent, Caps(title), 50, UiKit.Red, true, TextAlignmentOptions.Center, 6);
             Place(t.rectTransform, 1310, 192, 860, 70);
             t.enableAutoSizing = true; t.fontSizeMin = 30; t.fontSizeMax = 50;
+            Gothic(t, title);
             float y = 254f;
             if (!string.IsNullOrEmpty(text))
             {

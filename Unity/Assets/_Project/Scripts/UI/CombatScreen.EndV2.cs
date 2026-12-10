@@ -235,6 +235,7 @@ namespace Deck.UI
             TextMeshProUGUI t = Txt(_phase, Caps(o.title), 60, UiKit.Ink, true, TextAlignmentOptions.Center, 8);
             Place(t.rectTransform, 960, 178, 1500, 80);
             t.enableAutoSizing = true; t.fontSizeMin = 32; t.fontSizeMax = 60;
+            Gothic(t, o.title);
             TextMeshProUGUI body = Txt(_phase, o.text, 24, UiKit.Ink, false, TextAlignmentOptions.Center);
             Place(body.rectTransform, 960, 244, 1500, 40);
             body.enableAutoSizing = true; body.fontSizeMin = 15; body.fontSizeMax = 24;

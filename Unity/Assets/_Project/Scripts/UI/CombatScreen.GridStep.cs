@@ -124,6 +124,7 @@ namespace Deck.UI
             name.enableAutoSizing = true; name.fontSizeMin = 34; name.fontSizeMax = 64;
             name.textWrappingMode = TextWrappingModes.NoWrap;
             Local(name.rectTransform, 0f, -44f, 920f, 84f);
+            Gothic(name, g.floorName);
             string tag = GridFloorTag(g.theme);
             TextMeshProUGUI line = Txt(sign, tag, 24, UiKit.Ink, false);
             line.fontStyle = FontStyles.Italic;

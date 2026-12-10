@@ -32,6 +32,9 @@ namespace Deck.UI
         public int DebugCluePicks => _cluePick.Count;
         public bool DebugCluePicked(int player) => _cluePick.Contains(player);
 
+        /// <summary>L'écran d'indices en cours a son décor de chambre (Resources/Decors/chambre_*) : les cartes y entrent en marchant.</summary>
+        private bool _clueRoom;
+
         private static readonly float[] RowX = { 330f, 580f, 830f, 1080f };
         private const float RowY = 470f, RowW = 176f, RowH = 275f;
 
@@ -61,6 +64,7 @@ namespace Deck.UI
             TextMeshProUGUI t = Txt(parent, title, 56, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
             Place(t.rectTransform, 960, 122, 1000, 72);
             t.enableAutoSizing = true; t.fontSizeMin = 32; t.fontSizeMax = 56;
+            Gothic(t, title);
             if (!string.IsNullOrEmpty(text))
             {
                 TextMeshProUGUI b = Txt(parent, text, 24, UiKit.Ink, false, TextAlignmentOptions.Top);
@@ -232,15 +236,30 @@ namespace Deck.UI
         /// Les cartes des héros en rang au milieu, avec leur nom dessous ; clic sur une carte si pick n'est pas nul.
         /// circled : les joueurs entourés d'encre ; numbered : avec un numéro 1, 2.
         /// </summary>
-        private void HeroRow(Transform parent, F.FlowView f, int me, Action<int> pick, IList<int> circled, bool numbered, Func<int, bool> allowed = null)
+        /// <summary>
+        /// La rangée des cartes des joueurs. walk : le nom du lieu (il commence par le nom de la phase) ; dans une chambre (_clueRoom),
+        /// les cartes y entrent en marchant la première fois que l'écran se dessine, et le nom de chacune n'apparaît qu'à son arrivée.
+        /// </summary>
+        private void HeroRow(Transform parent, F.FlowView f, int me, Action<int> pick, IList<int> circled, bool numbered, Func<int, bool> allowed = null, string walk = null)
         {
             int n = f.seats.Count;
+            float walkAt = _clueRoom && walk != null ? ArrivedAt(walk) : -1f;
             for (int i = 0; i < n; i++)
             {
                 F.SeatV s = f.seats[i];
                 float cx = RowXOf(i, n);
-                RectTransform card = BigCard(parent, FlipNamed(s.classId), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, cx, RowY, RowW, RowH, (i % 2 == 0 ? -0.6f : 0.7f));
+                float tilt = i % 2 == 0 ? -0.6f : 0.7f;
+                RectTransform card = BigCard(parent, FlipNamed(s.classId), Deck.Vfx.CardFlipbook.Columns, Deck.Vfx.CardFlipbook.Rows, 12, 12f, cx, RowY, RowW, RowH, tilt);
                 card.name = "Carte de " + s.name;
+                // ce qui attend la carte : son nom, « (toi) », ses épingles
+                Transform row = parent;
+                RectTransform late = null;
+                if (walkAt >= 0f)
+                {
+                    late = UiKit.Rect("Nom de " + s.name, parent);
+                    UiKit.Stretch(late);
+                    parent = late;
+                }
                 TextMeshProUGUI nm = Txt(parent, ClueName(f, s.player, me), 28, UiKit.Ink, true, TextAlignmentOptions.Center);
                 Place(nm.rectTransform, cx, RowY + RowH * 0.5f + 40f, 240, 40);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 16; nm.fontSizeMax = 28;
@@ -250,6 +269,7 @@ namespace Deck.UI
                     toi.fontStyle = FontStyles.Italic;
                     Place(toi.rectTransform, cx, RowY + RowH * 0.5f + 70f, 200, 26);
                 }
+                parent = row;
                 int k = circled == null ? -1 : circled.IndexOf(s.player);
                 if (k >= 0)
                 {
@@ -263,8 +283,11 @@ namespace Deck.UI
                     Place(hit.rectTransform, cx, RowY, RowW + 20f, RowH + 20f);
                     PressClick(hit, () => pick(pl));
                     HoverLift.Add(hit, card, new Vector2(0f, -10f));
+                    if (walkAt >= 0f) WalkIn(card, cx, RowY, RowW, RowH, walkAt + (n - 1 - i) * 0.14f, late, null, -tilt, 860f, hit);
                 }
-                PinnableCard(parent, f, me, s.player, cx, RowY, RowW, RowH, parent.GetComponentsInChildren<Image>().LastOrDefault(im => im.name == "Clic carte " + s.name));
+                else if (walkAt >= 0f) WalkIn(card, cx, RowY, RowW, RowH, walkAt + (n - 1 - i) * 0.14f, late, null, -tilt, 860f);
+                PinnableCard(late != null ? late : parent, f, me, s.player, cx, RowY, RowW, RowH, parent.GetComponentsInChildren<Image>().LastOrDefault(im => im.name == "Clic carte " + s.name));
+                if (late != null) late.SetAsLastSibling();
             }
         }
 
@@ -295,6 +318,8 @@ namespace Deck.UI
             ClueReset("epreuve|" + t.id + "|" + t.stage);
             DebugClueScreen = "epreuve:" + t.id + ":" + t.stage;
             PaperBack(_phase);
+            _clueRoom = SceneBack(_phase, "chambre_epreuve");
+            if (_clueRoom) TrialToys();
             ClueTitle(_phase, t.title, t.text, "Micros ouverts", "Épreuve");
             bool done = t.myPick != -2;
             int actors = t.stage == 1 && t.roped.Count > 0 ? t.roped.Count : f.playerCount;
@@ -304,7 +329,7 @@ namespace Deck.UI
             {
                 case "tronc":
                 {
-                    HeroRow(_phase, f, me, null, null, false);
+                    HeroRow(_phase, f, me, null, null, false, null, "Trial");
                     // Le tronc, à droite : un billot de bois et sa fente.
                     RectTransform tr = UiKit.Rect("Tronc", _phase);
                     Place(tr, 1600, 470, 240, 300);
@@ -337,13 +362,13 @@ namespace Deck.UI
                 default:
                     if (t.id == "question" || (!sac && t.id != "corde"))
                     {
-                        HeroRow(_phase, f, me, done ? (Action<int>)null : (p => PlayFlow(FK.TrialAct, p)), done ? new List<int> { t.myPick } : null, false);
+                        HeroRow(_phase, f, me, done ? (Action<int>)null : (p => PlayFlow(FK.TrialAct, p)), done ? new List<int> { t.myPick } : null, false, null, "Trial");
                         WaitLine(_phase, done ? "Ta réponse est donnée. " + count : "Ta réponse : clique sur une carte.", 800);
                         break;
                     }
                     if (t.stage == 0)
                     {
-                        HeroRow(_phase, f, me, done ? (Action<int>)null : (p => PlayFlow(FK.TrialAct, p)), done ? new List<int> { t.myPick } : null, false);
+                        HeroRow(_phase, f, me, done ? (Action<int>)null : (p => PlayFlow(FK.TrialAct, p)), done ? new List<int> { t.myPick } : null, false, null, "Trial");
                         WaitLine(_phase, done ? "Tu as désigné " + ClueName(f, t.myPick, me) + ". " + count : (sac ? "Qui envoies-tu à la cave ? Clique sur une carte." : "Qui encordes-tu ? Clique sur une carte."), 800);
                         break;
                     }
@@ -355,7 +380,7 @@ namespace Deck.UI
         /// <summary>Corde et deux envoyés, étape 1 : les deux désignés reliés d'un trait ; leurs billets ou leurs jetons.</summary>
         private void DrawTrialRoped(F.FlowView f, F.TrialV t, int me, bool sac, bool done, string count)
         {
-            HeroRow(_phase, f, me, null, t.roped, false);
+            HeroRow(_phase, f, me, null, t.roped, false, null, "Trial");
             foreach (int p in t.roped) CardTag(_phase, sac ? "envoyé" : "encordé", RowCenterOf(f, p), RowY - RowH * 0.5f - 50f);
             float rx0 = t.roped.Count > 0 ? RowCenterOf(f, t.roped[0]) : 330f, rx1 = t.roped.Count > 1 ? RowCenterOf(f, t.roped[1]) : rx0;
             float ropeY = RowY + RowH * 0.5f + 92f;
@@ -418,10 +443,14 @@ namespace Deck.UI
             PaperBack(_phase);
             Image wash = Img(_phase, "__aucun", "Lavis bleu"); wash.sprite = null; wash.color = new Color(NightWash.r, NightWash.g, NightWash.b, 0.16f);
             PlaceTL(wash.rectTransform, -60, -60, StageW + 120, StageH + 120);
+            // La chambre : la lune se pose dans la nuit de la fenêtre (entre l'avis du titre et l'onglet sombre du possédé), mangée par un disque de nuit.
+            _clueRoom = SceneBack(_phase, "chambre_veillee");
+            if (_clueRoom) VigilToys();
+            float mx = _clueRoom ? 1601f : 1760f, my = _clueRoom ? 166f : 168f;
             // La lune : un disque crème mangé par un disque de papier.
-            Image moon = Img(_phase, "pastille_nombre", "Lune"); moon.color = UiKit.Ink; Place(moon.rectTransform, 1760, 168, 128, 128);
-            Image moonIn = Img(_phase, "pastille_nombre", "Lune (clair)"); moonIn.color = UiKit.Hex(0xf6ecbf); Place(moonIn.rectTransform, 1760, 168, 118, 118);
-            Image bite = Img(_phase, "pastille_nombre", "Lune (ombre)"); bite.color = UiKit.Hex(0xcdd3dc); Place(bite.rectTransform, 1790, 150, 100, 100);
+            Image moon = Img(_phase, "pastille_nombre", "Lune"); moon.color = UiKit.Ink; Place(moon.rectTransform, mx, my, 128, 128);
+            Image moonIn = Img(_phase, "pastille_nombre", "Lune (clair)"); moonIn.color = UiKit.Hex(0xf6ecbf); Place(moonIn.rectTransform, mx, my, 118, 118);
+            Image bite = Img(_phase, "pastille_nombre", "Lune (ombre)"); bite.color = UiKit.Hex(_clueRoom ? 0x1d1a23 : 0xcdd3dc); Place(bite.rectTransform, mx + 30f, my - 18f, 100, 100);
             ClueTitle(_phase, "La Veillée", "Tout le monde dort. La Taupe répond à voix basse, à toi seul.", "", "");
             TextMeshProUGUI night = Txt(_phase, "Nuit " + (f.night + 1) + "  ·  <i>micros coupés</i>", 22, CountGrey, false, TextAlignmentOptions.Center);
             Place(night.rectTransform, 960, 236, 600, 30);
@@ -433,7 +462,7 @@ namespace Deck.UI
                 else { if (_cluePick.Count >= 2) _cluePick.RemoveAt(0); _cluePick.Add(p); }
                 RedrawFlow();
             });
-            HeroRow(_phase, f, me, pick, _cluePick, true);
+            HeroRow(_phase, f, me, pick, _cluePick, true, null, "Vigil");
 
             // Une piste de plus (gratuite) : je choisis un combat parmi les procès-verbaux, petites feuilles « n° 2 », « n° 3 »…
             if (!asleep)
@@ -564,10 +593,12 @@ namespace Deck.UI
             ClueReset("depositions|" + f.night);
             DebugClueScreen = "depositions";
             PaperBack(_phase);
+            _clueRoom = SceneBack(_phase, "chambre_depositions");
+            if (_clueRoom) DepositionToys();
             ClueTitle(_phase, "Les dépositions", "Chacun pose un billet face cachée devant sa carte : une fiche de son carnet, une qu'il écrit lui-même, ou rien. Ils se retournent tous ensemble.", "", "");
             bool writingPick = _writing && _writeKind == 1 && _cluePick.Count < 2;
             HeroRow(_phase, f, me, writingPick ? (p => { if (!_cluePick.Contains(p)) _cluePick.Add(p); RedrawFlow(); }) : (Action<int>)null,
-                _writing ? _cluePick : null, _writing, writingPick && _writeKind == 1 && f.playerCount > 3 ? (Func<int, bool>)(p => p != me) : null);
+                _writing ? _cluePick : null, _writing, writingPick && _writeKind == 1 && f.playerCount > 3 ? (Func<int, bool>)(p => p != me) : null, "Tribunal/depositions");
             // Les billets déjà posés, face cachée, devant les cartes.
             foreach (F.SeatV s in f.seats)
                 if (s.ready || (s.player == me && tr.deposed))

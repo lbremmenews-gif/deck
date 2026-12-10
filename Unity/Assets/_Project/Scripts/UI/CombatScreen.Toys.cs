@@ -234,6 +234,8 @@ namespace Deck.UI
             if (title != null)
             {
                 title.text = "NE PAS DÉRANGER";
+                LoadCardFonts();
+                if (_cardTitleFont != null) { Gothic(title, "Ne pas déranger"); title.fontSize = 46f; title.fontSizeMax = 46f; }
                 Local(title.rectTransform, 0, -h * 0.5f + 122f, w - 120f, 50f);
             }
             TMPro.TextMeshProUGUI sub = Txt(panel, "le monde attend dehors", 18, CountGrey, false);
@@ -316,6 +318,61 @@ namespace Deck.UI
         }
 
         /// <summary>
+        /// Les chambres des indices (Resources/Decors/chambre_*, Docs/maquette-vfx/lieux.js chambre). Tous leurs objets tiennent dans la marge
+        /// gauche (x 16 à 200, sous les barres de vie), où ces écrans n'écrivent rien ; la fenêtre de la Veillée est entre l'avis et l'onglet sombre.
+        /// La Veillée : on frappe au carreau et deux yeux viennent voir, le tableau se balance, la lampe grésille, le réveil sonne.
+        /// </summary>
+        private void VigilToys()
+        {
+            Image eyes = ToyPiece(_phase, "jouet_yeux", 1520, 201, 40, 34);
+            if (eyes != null)
+            {
+                ToyAnim(eyes.rectTransform, eyes, "carreau", ToyMove.Peek);
+                ToyZone(_phase, "carreau", 1603, 164, 158, 140, "verre", 0.5f);
+            }
+            Image frame = ToyPiece(_phase, "jouet_portrait", 48, 322, 124, 180, 0.547f, 0.068f);
+            if (frame != null) { ToyHit(frame, "tableau_chambre", "cadre", 0.6f); ToyAnim(frame.rectTransform, null, "tableau_chambre", ToyMove.Swing, 0.3f, 0.6f); }
+            Image halo = ToyPiece(_phase, "jouet_halo", 72f - 150f, 784f - 150f, 300, 300);
+            if (halo != null)
+            {
+                ToyAnim(halo.rectTransform, halo, "lampe_chevet", ToyMove.Glow);
+                ToyZone(_phase, "lampe_chevet", 72, 806, 72, 116, "neon", 0.3f);
+            }
+            Image clock = ToyPiece(_phase, "jouet_reveil", 112, 796, 64, 72, 0.5f, 1f);
+            if (clock != null) { ToyHit(clock, "reveil", "sonnette", 0.45f); ToyAnim(clock.rectTransform, null, "reveil", ToyMove.Shake, 1.6f); }
+        }
+
+        /// <summary>Les dépositions : le clapet de la boîte claque, la plume remue dans l'encrier, le tampon saute et retombe.</summary>
+        private void DepositionToys()
+        {
+            Image flap = ToyPiece(_phase, "jouet_clapet", 62, 384, 96, 30, 0.5f, 0.1f);
+            if (flap != null) { ToyHit(flap, "clapet", "toc", 0.6f); ToyAnim(flap.rectTransform, null, "clapet", ToyMove.Squash, 2.4f); }
+            Image quill = ToyPiece(_phase, "jouet_plume", 30, 652, 150, 170, 54f / 150f, 160f / 170f);
+            if (quill != null) { ToyHit(quill, "plume_depot", "plume", 0.6f); ToyAnim(quill.rectTransform, null, "plume_depot", ToyMove.Swing, 0.5f, 1.6f); }
+            Image stamp = ToyPiece(_phase, "jouet_tampon", 128, 804, 56, 76, 0.5f, 1f);
+            if (stamp != null) { ToyHit(stamp, "tampon", "toc", 0.8f, null, 0.32f); ToyAnim(stamp.rectTransform, null, "tampon", ToyMove.Hop, 0.8f); }
+        }
+
+        /// <summary>Les épreuves, dans la réserve : l'applique grésille, on frappe au trou de souris et deux yeux y viennent, le bocal tinte.</summary>
+        private void TrialToys()
+        {
+            Image halo = ToyPiece(_phase, "jouet_halo", 110f - 150f, 414f - 150f, 300, 300);
+            if (halo != null)
+            {
+                ToyAnim(halo.rectTransform, halo, "applique_reserve", ToyMove.Glow);
+                ToyZone(_phase, "applique_reserve", 110, 426, 64, 84, "neon", 0.3f);
+            }
+            Image eyes = ToyPiece(_phase, "jouet_yeux", 92, 574, 40, 34);
+            if (eyes != null)
+            {
+                ToyAnim(eyes.rectTransform, eyes, "trou_souris", ToyMove.Peek);
+                ToyZone(_phase, "trou_souris", 112, 588, 64, 50, "toc", 0.5f);
+            }
+            Image jar = ToyPiece(_phase, "jouet_bocal", 56, 792, 64, 92, 0.5f, 1f);
+            if (jar != null) { ToyHit(jar, "bocal", "verre", 0.6f); ToyAnim(jar.rectTransform, null, "bocal", ToyMove.Shake, 1.2f); }
+        }
+
+        /// <summary>
         /// Les jouets du hall du Carole Hotel, posés sur le décor (derrière les cartes) : le tableau qui se balance, la plante, les 21 clés
         /// du tableau des clés, l'œil du casier 112 et celui du fond du couloir qui clignent, les trois appliques, les portes où l'on frappe
         /// (et quelque chose regarde alors par la porte ouverte). La sonnette et l'enseigne sont posées par DrawHotelV2 (elles sont devant).
@@ -346,18 +403,18 @@ namespace Deck.UI
             Image lid = ToyLid(_phase, 1430, 228, 36, 26, night);
             ToyZone(_phase, "oeil112", 1430, 221, 52, 70, "paupiere", 0.6f);
             ToyAnim(lid.rectTransform, null, "oeil112", ToyMove.Blink, 0.3f);
-            Image far = ToyLid(_phase, 410, 390, 78, 52, night);
-            ToyZone(_phase, "oeil_couloir", 410, 392, 112, 142, "paupiere", 0.8f);
+            Image far = ToyLid(_phase, 513, 410, 44, 30, night);
+            ToyZone(_phase, "oeil_couloir", 513, 412, 64, 130, "paupiere", 0.8f);
             ToyAnim(far.rectTransform, null, "oeil_couloir", ToyMove.Blink, 1.3f);
 
             // les deux premières portes : on frappe. Une demi-seconde après, deux yeux regardent par la porte restée ouverte, plus loin.
-            Image eyes = ToyPiece(_phase, "jouet_yeux", 484, 366, 40, 34);
+            Image eyes = ToyPiece(_phase, "jouet_yeux", 548, 392, 28, 24);
             if (eyes != null)
             {
                 ToyAnim(eyes.rectTransform, eyes, "porte_noire", ToyMove.Peek);
-                ToyZone(_phase, "porte_gauche", 210, 425, 54, 370, "toc", 0.7f, "porte_noire");
-                ToyZone(_phase, "porte_droite", 610, 425, 54, 370, "toc", 0.7f, "porte_noire");
-                ToyZone(_phase, "porte_noire", 518, 417, 30, 206, "murmure", 0.35f);
+                ToyZone(_phase, "porte_gauche", 399, 442, 34, 340, "toc", 0.7f, "porte_noire");
+                ToyZone(_phase, "porte_droite", 627, 442, 34, 340, "toc", 0.7f, "porte_noire");
+                ToyZone(_phase, "porte_noire", 575, 435, 18, 190, "murmure", 0.35f);
             }
 
             // les trois appliques : la lumière monte d'un coup et grésille

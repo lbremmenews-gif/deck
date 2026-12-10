@@ -70,7 +70,7 @@
     const step = o.step || 96;
     for (let x = x0 + 20, i = 0; x < x1; x += step, i++) {
       c.globalAlpha = o.stripeA === undefined ? 0.55 : o.stripeA; K.line(c, r, [[x, y0], [x + 3, y1]], 26, o.stripe || SAGE, 2); c.globalAlpha = 1;
-      K.line(c, r, [[x - 19, y0], [x - 17, y1]], 1.6, INK, 1.5); K.line(c, r, [[x + 19, y0], [x + 21, y1]], 1.6, INK, 1.5);
+      c.globalAlpha = o.lineA === undefined ? 1 : o.lineA; K.line(c, r, [[x - 19, y0], [x - 17, y1]], 1.6, INK, 1.5); K.line(c, r, [[x + 19, y0], [x + 21, y1]], 1.6, INK, 1.5); c.globalAlpha = 1;
       if (!o.noMotif) for (let y = y0 + 40 + (i % 2) * 56; y < y1; y += 112) {
         const cx = x + step / 2;
         K.shape(c, r, [[cx, y - 15], [cx + 10, y], [cx, y + 15], [cx - 10, y]], o.motif || RED, 2);
@@ -359,6 +359,94 @@
     [[84, 78, 100, 84], [96, 58, 114, 66], [108, 40, 124, 48]].forEach(q => K.line(c, r, [[x + q[0], y + q[1]], [x + q[2], y + q[3]]], 1.4, INK, 0.3));
   }
 
+  // ---------- LES CHAMBRES DES INDICES : la Veillée, les dépositions, les épreuves (CombatScreen.Clues.cs). ----------
+  // Même construction pour les trois : un mur calme (tout ce que le jeu écrit à l'encre reste lisible), l'avis punaisé sous le titre,
+  // une plinthe et un plancher clair où les cartes se tiennent debout (leur pied à y 608), les noms écrits dessous.
+  // Les objets sont tous dans la marge gauche (x 16 à 200, sous les barres de vie) : rien d'autre ne s'y écrit sur ces trois écrans.
+  // La fenêtre de la Veillée tient entre l'avis et l'« onglet sombre » du possédé (x 1708) : le jeu y pose sa lune (CHAMBRE.moon).
+  const CHAMBRE = { floor: 612, portrait: [48, 322], lamp: [72, 790], clock: [112, 796], flap: [62, 384], quill: [30, 652], stamp: [128, 804], hole: [112, 590], eyes: [92, 574], jar: [56, 792], window: [1514, 84, 1692, 244], moon: [1601, 166], eyes2: [1520, 201] };
+  function chambre(c, kind, o) {
+    o = o || {}; const r = K.rnd(2001), FL = CHAMBRE.floor;
+    const wall = kind === 'veillee' ? { base: '#cdd3d6', stripe: '#8fa0ad' } : kind === 'epreuve' ? { base: '#e4d3a4', stripe: DUST } : { base: '#e2d6b6', stripe: SAGE };
+    wallpaper(c, 2002, 0, 60, 1920, FL - 22, { base: wall.base, baseA: 0.6, stripe: wall.stripe, stripeA: 0.28, noMotif: 1, lineA: 0.22 });
+    // le plancher : des lames claires, une ombre au pied du mur
+    c.save(); c.fillStyle = 'rgba(244,238,222,0.92)'; c.fillRect(0, FL, 1920, 1080 - FL);
+    c.globalAlpha = 0.16; for (let y = FL + 78, i = 0; y < 1080; y += 78, i++) { K.line(c, r, [[-10, y], [960, y + 2], [1930, y]], 2, INK, 1.5); for (let x = 140 + (i % 2) * 330; x < 1920; x += 660) K.line(c, r, [[x, y - 78], [x + 1, y]], 2, INK, 0.5); }
+    c.globalAlpha = 1; const g = c.createLinearGradient(0, FL, 0, FL + 64); g.addColorStop(0, 'rgba(29,26,35,0.24)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, FL, 1920, 64); c.restore();
+    // la plinthe
+    box(c, r, -10, FL - 22, 1930, FL, WOOD, 4); K.line(c, r, [[-10, FL - 22], [960, FL - 21], [1930, FL - 22]], 3, BRASS, 1);
+    K.line(c, r, [[-10, FL], [960, FL + 1], [1930, FL]], 6, INK, 1.5);
+    // l'avis punaisé : le titre de l'écran et sa phrase s'écrivent dessus
+    sheet(c, 2003, 425, 80, 1495, 276, { jit: 5 }); pin(c, 2004, 447, 100); pin(c, 2005, 1473, 100);
+    if (kind === 'veillee') {
+      // la fenêtre : la lune du jeu se pose sur sa nuit ; deux yeux y viennent quand on frappe au carreau (pièce à part)
+      const W = CHAMBRE.window;
+      box(c, r, W[0], W[1], W[2], W[3], WOOD, 5); box(c, r, W[0] + 10, W[1] + 10, W[2] - 10, W[3] - 10, NIGHT, 3);
+      [[1536, 108, 2.6], [1672, 222, 2.2], [1675, 110, 1.8]].forEach(q => K.blob(c, r, q[0], q[1], q[2], q[2], '#f6ecbf', 0));
+      box(c, r, W[0] - 6, W[3], W[2] + 6, W[3] + 10, WOOD, 3.5);
+      // le clou du tableau, la table de nuit et sa lampe (le réveil est une pièce à part)
+      const px = CHAMBRE.portrait[0], py = CHAMBRE.portrait[1];
+      K.blob(c, r, px + 68, py + 12, 4, 4, INK, 0);
+      if (!o.toys) portrait(c, 1414, px + 62, py + 108, 100, 124, 0.06);
+      c.save(); c.globalAlpha = 0.28; K.blob(c, r, 114, 1006, 92, 9, INK, 0); c.restore();
+      box(c, r, 34, 868, 186, 1004, WOOD, 5); box(c, r, 46, 884, 174, 934, '#57403a', 3); K.blob(c, r, 110, 909, 7, 7, BRASS, 2.5); box(c, r, 46, 946, 174, 992, '#57403a', 3); K.blob(c, r, 110, 969, 7, 7, BRASS, 2.5);
+      const lx = CHAMBRE.lamp[0], ly = CHAMBRE.lamp[1];
+      glow(c, lx, ly - 6, 150, 0.45);
+      K.blob(c, r, lx, 862, 22, 7, BRASS, 3); K.line(c, r, [[lx, 858], [lx, ly + 14]], 5, INK, 0.4);
+      K.shape(c, r, [[lx - 34, ly + 16], [lx + 34, ly + 16], [lx + 20, ly - 36], [lx - 20, ly - 36]], BRASS, 4);
+      if (!o.toys) alarm(c, 2010, CHAMBRE.clock[0], CHAMBRE.clock[1]);
+    } else if (kind === 'depositions') {
+      // la boîte aux dépositions (son clapet de laiton est une pièce à part)
+      box(c, r, 52, 350, 168, 540, '#7d2a22', 5); box(c, r, 64, 362, 156, 528, null, 2);
+      box(c, r, 72, 392, 148, 406, NIGHT, 2.5);
+      box(c, r, 70, 436, 150, 468, CREAM, 2.5); txt(c, 'DÉPOSITIONS', 110, 453, 10, { max: 70 });
+      K.blob(c, r, 110, 500, 9, 9, BRASS, 3); K.line(c, r, [[110, 497], [110, 505]], 2.4, INK, 0.2);
+      if (!o.toys) flap(c, 2011, CHAMBRE.flap[0], CHAMBRE.flap[1]);
+      // le pupitre : l'encrier (la plume et le tampon sont des pièces à part)
+      c.save(); c.globalAlpha = 0.28; K.blob(c, r, 114, 1006, 92, 9, INK, 0); c.restore();
+      box(c, r, 28, 880, 192, 898, WOOD, 4.5); box(c, r, 44, 898, 60, 1004, WOOD, 4); box(c, r, 160, 898, 176, 1004, WOOD, 4); box(c, r, 60, 912, 160, 950, '#57403a', 3); K.blob(c, r, 110, 931, 6, 6, BRASS, 2.5);
+      const qx = CHAMBRE.quill[0], qy = CHAMBRE.quill[1];
+      K.shape(c, r, [[qx + 22, qy + 228], [qx + 18, qy + 190], [qx + 36, qy + 172], [qx + 36, qy + 158], [qx + 72, qy + 158], [qx + 72, qy + 172], [qx + 90, qy + 190], [qx + 86, qy + 228]], NIGHT2, 4);
+      box(c, r, qx + 30, qy + 150, qx + 78, qy + 162, BRASS, 3); K.shape(c, r, [[qx + 34, qy + 196], [qx + 74, qy + 196], [qx + 74, qy + 216], [qx + 34, qy + 216]], CREAM, 2);
+      if (!o.toys) { quill(c, 1957, qx, qy); stamp(c, 2012, CHAMBRE.stamp[0], CHAMBRE.stamp[1]); }
+    } else {
+      // la réserve : une applique, un trou de souris dans la plinthe (deux yeux y viennent : pièce à part), une caisse et ses boîtes (le bocal est une pièce à part)
+      sconce(c, 2013, 110, 420, 1.0);
+      const hx = CHAMBRE.hole[0];
+      K.shape(c, r, [[hx - 28, FL], [hx - 28, FL - 24], [hx - 18, FL - 40], [hx, FL - 46], [hx + 18, FL - 40], [hx + 28, FL - 24], [hx + 28, FL]], '#0c0a10', 3.5);
+      c.save(); c.globalAlpha = 0.28; K.blob(c, r, 114, 1006, 92, 9, INK, 0); c.restore();
+      box(c, r, 34, 884, 186, 1004, '#b9935e', 5); [914, 944, 974].forEach(y => K.line(c, r, [[36, y], [184, y]], 2, INK, 0.6)); box(c, r, 34, 884, 52, 1004, '#a07a48', 3); box(c, r, 168, 884, 186, 1004, '#a07a48', 3);
+      txt(c, 'CAROLE H.', 110, 959, 13, { spacing: 2 });
+      [[134, 846], [158, 846], [146, 808]].forEach((q, i) => { box(c, r, q[0] - 12, q[1], q[0] + 12, q[1] + 38, i === 2 ? RED : '#c9bea2', 3); box(c, r, q[0] - 12, q[1] + 11, q[0] + 12, q[1] + 26, CREAM, 1.6); });
+      if (!o.toys) jar(c, 2014, CHAMBRE.jar[0], CHAMBRE.jar[1]);
+    }
+  }
+  // Les pièces des chambres. Réveil 64 x 72 (ses pieds en bas), clapet 96 x 30 (sa charnière en haut), tampon 56 x 76, bocal 64 x 92.
+  function alarm(c, seed, x, y) {
+    const r = K.rnd(seed);
+    K.line(c, r, [[x + 16, y + 62], [x + 10, y + 71]], 4, INK, 0.3); K.line(c, r, [[x + 48, y + 62], [x + 54, y + 71]], 4, INK, 0.3);
+    K.blob(c, r, x + 16, y + 14, 11, 8, BRASS, 3); K.blob(c, r, x + 48, y + 14, 11, 8, BRASS, 3); K.line(c, r, [[x + 32, y + 4], [x + 32, y + 14]], 3, INK, 0.2); K.blob(c, r, x + 32, y + 4, 3.5, 3.5, INK, 0);
+    K.blob(c, r, x + 32, y + 40, 26, 26, RED, 4); K.blob(c, r, x + 32, y + 40, 19, 19, '#f2e9d2', 2.5);
+    K.line(c, r, [[x + 32, y + 40], [x + 32, y + 27]], 2.6, INK, 0.2); K.line(c, r, [[x + 32, y + 40], [x + 41, y + 45]], 2.2, INK, 0.2);
+  }
+  function flap(c, seed, x, y) {
+    const r = K.rnd(seed);
+    box(c, r, x + 3, y + 3, x + 93, y + 27, BRASS, 3.5); K.line(c, r, [[x + 6, y + 6], [x + 90, y + 6]], 3, INK, 0.3); K.blob(c, r, x + 48, y + 18, 3.5, 3.5, INK, 0);
+  }
+  function stamp(c, seed, x, y) {
+    const r = K.rnd(seed);
+    K.blob(c, r, x + 28, y + 12, 13, 11, WOOD, 3.5); box(c, r, x + 22, y + 20, x + 34, y + 48, WOOD, 3.5);
+    box(c, r, x + 6, y + 46, x + 50, y + 62, BRASS, 3.5); box(c, r, x + 4, y + 62, x + 52, y + 73, RED, 3);
+  }
+  function jar(c, seed, x, y) {
+    const r = K.rnd(seed);
+    K.shape(c, r, [[x + 8, y + 90], [x + 6, y + 30], [x + 16, y + 18], [x + 48, y + 18], [x + 58, y + 30], [x + 56, y + 90]], '#c7d6c9', 4);
+    box(c, r, x + 14, y + 4, x + 50, y + 18, BRASS, 3.5);
+    c.save(); c.globalAlpha = 0.5; K.line(c, r, [[x + 10, y + 40], [x + 54, y + 40]], 1.6, INK, 0.6); c.restore();
+    K.blob(c, r, x + 32, y + 62, 15, 15, '#f7f1e1', 3); K.blob(c, r, x + 35, y + 63, 7, 7, RED, 2); K.blob(c, r, x + 36, y + 63, 3, 3, INK, 0);
+    c.save(); c.globalAlpha = 0.6; K.line(c, r, [[x + 14, y + 34], [x + 14, y + 80]], 2.4, '#ffffff', 0.4); c.restore();
+  }
+
   // ---------- LE CARTON DU MENU : « Ne pas déranger », pendu à une poignée (760 x 960, le panneau du menu Échap, CombatScreen.cs ShowMenuPopup). ----------
   // Coins du haut coupés, un trou (380, 50) fendu jusqu'au bord : le carton tourne autour de lui quand on le touche.
   function menuCarton(c, paper) {
@@ -389,8 +477,9 @@
     c.save(); const gf = c.createLinearGradient(0, J, 0, 1080); gf.addColorStop(0, 'rgba(29,26,35,0.30)'); gf.addColorStop(0.35, 'rgba(29,26,35,0.05)'); gf.addColorStop(1, 'rgba(29,26,35,0.42)'); c.fillStyle = gf; c.fillRect(0, J, 1920, 1080 - J); c.restore();
     K.line(c, r, [[-10, J], [960, J + 2], [1930, J]], 6, INK, 1.5);
     // à gauche : le couloir
-    corridor(c, 1410, 170, 150, 650, J - 6);
-    plaque(c, 1411, 410, 112, 300, 40, 'CHAMBRES 101 À 144', { size: 15, spacing: 2 });
+    // (les barres de vie des autres joueurs occupent le haut gauche, jusqu'à x 340 et y 270 : le couloir et sa plaque commencent après)
+    corridor(c, 1410, 376, 190, 650, J - 6);
+    plaque(c, 1411, 513, 152, 260, 40, 'CHAMBRES 101 À 144', { size: 14, spacing: 2 });
     sconce(c, 1412, 86, 300, 1.1); sconce(c, 1413, 730, 290, 1.1);
     // o.toys : les pièces qu'on peut cliquer dans le jeu (tableau, plante, clés) ne sont pas dans le décor, elles sont exportées à part (lieuxkit.js)
     if (!o.toys) { portrait(c, 1414, 838, 300, 100, 124, 0.06); plant(c, 1415, 906, J + 70, 1.0); }
@@ -499,5 +588,5 @@
     vignette(c, 0.5, 960, 540, 640, 1300);
   }
 
-  window.lieux = { livreLecteur, LIVRE, cardBack, quill, salleTribunal, SALLE, pendulum, gavel, cup, menuCarton, tableCarte, TABLE, flame, pin, salem, bazar, BAZAR, ticket, sheet, cartouche, flask, priceTag, crystal, NIGHT, NIGHT2, WOOD, BRASS, SAGE, DUST, GREY, TITLE, TEXTE, txt, wrap, box, putCard, putFace, vignette, glow, carpet, wallpaper, sconce, key, keyRack, door, corridor, portrait, plant, bell, luggage, hotelSign, plaque, hanger, hotelHall, hotelDesk, HALL };
+  window.lieux = { chambre, CHAMBRE, alarm, flap, stamp, jar, portrait, sconce, livreLecteur, LIVRE, cardBack, quill, salleTribunal, SALLE, pendulum, gavel, cup, menuCarton, tableCarte, TABLE, flame, pin, salem, bazar, BAZAR, ticket, sheet, cartouche, flask, priceTag, crystal, NIGHT, NIGHT2, WOOD, BRASS, SAGE, DUST, GREY, TITLE, TEXTE, txt, wrap, box, putCard, putFace, vignette, glow, carpet, wallpaper, sconce, key, keyRack, door, corridor, portrait, plant, bell, luggage, hotelSign, plaque, hanger, hotelHall, hotelDesk, HALL };
 })();
