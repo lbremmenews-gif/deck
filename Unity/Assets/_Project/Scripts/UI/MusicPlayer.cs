@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Deck.UI
@@ -20,6 +21,10 @@ namespace Deck.UI
 
         public static string CurrentKey => _instance != null ? _instance._key : "";
         public static string LastJingle { get; private set; } = "";
+        /// <summary>Pour les tests : toutes les musiques demandées depuis le lancement, et celles sans fichier dans Resources/Audio/Musique (doit rester vide).</summary>
+        public static readonly HashSet<string> Asked = new HashSet<string>(), Missing = new HashSet<string>();
+        /// <summary>Pour les tests : vrai si une musique joue en ce moment avec un volume réglé au-dessus de zéro.</summary>
+        public static bool Audible => _instance != null && _instance._a.isPlaying && _instance._a.clip != null && Volume > 0f;
 
         private static MusicPlayer Instance
         {
@@ -50,6 +55,7 @@ namespace Deck.UI
             m._fadeTime = key == "final_2" ? 2f : FadeTime;
             m._key = key;
             AudioClip clip = key.Length > 0 ? Resources.Load<AudioClip>("Audio/Musique/" + key) : null;
+            if (key.Length > 0) { Asked.Add(key); if (clip == null) Missing.Add(key); }
             // L'ancienne passe sur la source B et s'éteint ; la nouvelle monte sur A.
             (m._a, m._b) = (m._b, m._a);
             m._a.Stop();

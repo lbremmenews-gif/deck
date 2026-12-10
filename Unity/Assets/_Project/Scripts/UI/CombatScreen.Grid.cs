@@ -832,6 +832,8 @@ namespace Deck.UI
 
         /// <summary>Tests : la carte illustrée posée à côté du lieu qu'on lit (« carte_christ » ou rien).</summary>
         public string DebugGridCard = "";
+        /// <summary>La case du Christ cosmique où sa flûte a déjà joué (une fois par arrivée, pas à chaque redessin).</summary>
+        private string _christTune = "";
 
         private void GridInfoZone(F.FlowView f, F.GridV g, int me)
         {
@@ -850,6 +852,8 @@ namespace Deck.UI
                     tx += 216f; tw -= 216f;
                     DebugGridCard = "carte_christ";
                     ChristMonkeys(GridRx + 94f, 518f);   // ses pieds, sur l'édredon (y 48 de la carte, 0,94 px par unité)
+                    string tune = g.floor + ":" + g.x + ":" + g.y;
+                    if (tune != _christTune) { _christTune = tune; Sfx.Play("flute", 0.5f, 1f, 0.3f); }
                 }
                 else card.enabled = false;
             }
