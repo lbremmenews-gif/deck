@@ -89,9 +89,35 @@ namespace Deck.Rules.Arcana
             {
                 h.Energy += fe;
                 Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: fe, vfx: "energie", text: h.Name + " gagne " + fe + " énergie (Pénombre).");
-                DrawCards(h, 1);
             }
             h.FormSwitched = true;
+        }
+
+        // ---------- La Longue Nuit (refonte du 10 décembre) ----------
+
+        /// À la fin du tour d'un héros, après la défausse : ses cartes Veille restées en main frappent (Veillée aux Chandelles)
+        /// ou agissent sans être jouées (Le Buisson Ardent : la carte reste en main et continue de grandir).
+        private void KeptEndTurn(HeroUnit h)
+        {
+            List<CardInst> kept = h.Hand.Where(q => q.Retains && q.Def.Kind != CardKind.Malediction && !q.Def.Unplayable).ToList();
+            if (kept.Count == 0) return;
+            int per = h.Power(PassiveKind.EndTurnDamagePerKept);
+            if (per > 0)
+                foreach (FoeUnit f in AliveFoes.ToList()) if (!Over) HitFoe(h, f, per * kept.Count, false, "veillee_aux_chandelles");
+            if (h.Has(PassiveKind.KeptAct))
+                foreach (CardInst q in kept)
+                {
+                    if (Over || !h.Alive) break;
+                    if (q.Def.Kind == CardKind.Pouvoir || q.Def.Effects.Any(e => e.Op == Op.Revive || e.Op == Op.FreeKept || e.Op == Op.AgeKept)) continue;
+                    FoeUnit tf = q.Def.Aim == Aim.Enemy ? WeakestFoe() : null;
+                    HeroUnit th = q.Def.Aim == Aim.Ally ? MostWounded()
+                        : q.Def.Aim == Aim.Other ? AliveHeroes.Where(o => o != h).OrderBy(o => o.Hp * 100 / o.MaxHp).FirstOrDefault() : null;
+                    if (q.Def.Aim == Aim.Other && th == null) continue;
+                    if (q.Def.Aim == Aim.Enemy && tf == null) continue;
+                    Emit(AEvent.Buffed, actor: h.Id, target: h.Id, card: q.Def.Id, vfx: "buisson_ardent", text: "Le Buisson Ardent : " + q.Label + " agit depuis la main de " + h.Name + ".");
+                    int counted = 0;
+                    foreach (Fx fx in q.Def.Effects) { if (Over) break; Apply(h, q, fx, tf, th, null, 0, ref counted); }
+                }
         }
 
         // ---------- La Forge ----------
@@ -231,7 +257,7 @@ namespace Deck.Rules.Arcana
                 case Op.Bite:
                     if (h.Familiar == null) { if (fx.CardId != null) Summon(h, fx.CardId); }
                     else if (fx.X) { if (n > 0) FamiliarBite(h, tf, n); }
-                    else FamiliarBite(h, tf, Math.Max(1, fx.Amount));
+                    else FamiliarBite(h, tf, Math.Max(1, n));
                     break;
                 case Op.Feed:
                     if (h.Familiar == null) { if (fx.CardId != null) Summon(h, fx.CardId); }
@@ -257,7 +283,6 @@ namespace Deck.Rules.Arcana
                     {
                         CardInst last = LastAllyCard(h);
                         if (last != null && CanCopy(last)) CopyToHand(h, last, Hero(PlayedThisRound.Last(p => p.Value == last).Key));
-                        else DrawCards(h, 1);
                         break;
                     }
                 case Op.GiveCard:
@@ -278,6 +303,20 @@ namespace Deck.Rules.Arcana
                     for (int i = 0; i < Math.Max(1, fx.Amount) && !Over; i++) Blow(h, tf);
                     break;
                 case Op.CandlesAct: CandlesAct(h, Math.Max(1, fx.Amount)); break;
+                case Op.FreeKept:
+                    {
+                        int freed = 0;
+                        foreach (CardInst p in h.Hand.Where(q => q != c && q.Retains && q.Def.Kind != CardKind.Malediction)) { p.FreeTurn = true; freed++; }
+                        Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: freed, vfx: "grand_soir", text: "Le Grand Soir : les cartes Veille de " + h.Name + " ne coûtent rien ce tour.");
+                        break;
+                    }
+                case Op.AgeKept:
+                    {
+                        int aged = 0;
+                        foreach (CardInst p in h.Hand.Where(q => q != c && q.Retains && q.Def.Kind != CardKind.Malediction)) { p.Kept += Math.Max(1, n); aged++; }
+                        Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: n, vfx: "veille", text: "Les cartes Veille de " + h.Name + " gagnent " + n + " tour" + (n > 1 ? "s" : "") + " (" + aged + " carte" + (aged > 1 ? "s" : "") + ").");
+                        break;
+                    }
                 case Op.Flame:
                     h.Flame += n;
                     Emit(AEvent.Buffed, actor: h.Id, target: h.Id, amount: n, vfx: "flamme", text: "Les cierges de " + h.Name + " brûlent plus fort (+" + n + " Flamme).");

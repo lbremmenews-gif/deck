@@ -40,6 +40,7 @@ namespace Deck.Sim
             int games = args.Length > 0 ? int.Parse(args[0]) : 200;
             string only = args.Length > 1 ? args[1] : "tout";
             ArcanaCatalog cat = ArcanaContent.Build();
+            if (only == "liste") { List(cat); return; }
             if (only == "tout" || only == "textes") Texts(cat);
             if (only == "textes") return;
             var minds = only == "reflechi" ? new[] { ArcanaBot.BotMind.Reflechi } : new[] { ArcanaBot.BotMind.Reflechi, ArcanaBot.BotMind.OrdreHasard, ArcanaBot.BotMind.Hasard };
@@ -244,6 +245,22 @@ namespace Deck.Sim
             var allKw = new HashSet<string>(Keywords.Where(k => all.Any(d => d.Text != null && d.Text.Contains(k))).Select(k => k.ToLowerInvariant()));
             Console.WriteLine("  en tout : " + all.Count + " cartes, " + allKw.Count + " mots-clés à connaître pour lire toutes les cartes de la table");
             foreach (ArcanaCard d in all.OrderByDescending(d => Words(d.Text)).Take(6)) Console.WriteLine("    long : " + d.Name + " (" + Words(d.Text) + " mots) : " + d.Text);
+        }
+
+        /// Toutes les cartes de classe, rangées par classe puis par style : id, nom, rareté, coût, type, style(s), drapeaux, texte.
+        private static void List(ArcanaCatalog cat)
+        {
+            foreach (string cls in Classes.Concat(new[] { "poisson", "chien" }))
+            {
+                if (!cat.Classes.ContainsKey(cls)) continue;
+                Console.WriteLine("## " + cls);
+                foreach (ArcanaCard d in cat.Cards.Values.Where(d => d.ClassId == cls).OrderBy(d => d.Archetype).ThenBy(d => ArcanaCombat.RarityRank(d.Rarity)).ThenBy(d => d.Id))
+                {
+                    string flags = (d.Exhaust ? "M" : "") + (d.Retain ? "V" : "") + (d.Ethereal ? "E" : "") + (d.Accord ? "A" : "") + (d.Louche ? "L" : "") + (d.UpCost ? "u" : "") + (d.Unplayable ? "I" : "");
+                    Console.WriteLine(d.Id.PadRight(22) + " | " + d.Name.PadRight(24) + " | " + d.Rarity.ToString().PadRight(10) + " | " + (d.CostX ? "X" : d.Cost.ToString()) + " | " + d.Kind.ToString().Substring(0, 3)
+                        + " | " + (d.Archetype + (d.Archetype2 != null ? "+" + d.Archetype2 : "")).PadRight(20) + " | " + flags.PadRight(4) + " | " + d.Text);
+                }
+            }
         }
 
         private static int Words(string t) => string.IsNullOrWhiteSpace(t) ? 0 : t.Split(new[] { ' ', '\'', '’' }, StringSplitOptions.RemoveEmptyEntries).Count(w => w.Any(char.IsLetterOrDigit) || w.Contains("{"));

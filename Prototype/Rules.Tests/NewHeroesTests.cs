@@ -129,10 +129,11 @@ namespace Deck.Rules.Tests
             ArcanaCombat k = Fight(ArcanaContent.Chien, ArcanaContent.Hibou);
             FoeUnit f = First(k);
             k.Hero(1).Energy = 3;
+            int d = Cat.Cards["coup_d_aile"].Effects[0].Amount;
             k.Play(1, Give(k, 1, "coup_d_aile"), f.Id);
-            Assert.Equal(500 - 6 - Cat.Balance.DogBite, f.Hp);
+            Assert.Equal(500 - d - Cat.Balance.DogBite, f.Hp);
             k.Play(1, Give(k, 1, "coup_d_aile"), f.Id);
-            Assert.Equal(500 - 12 - Cat.Balance.DogBite, f.Hp);   // la première Attaque seulement
+            Assert.Equal(500 - 2 * d - Cat.Balance.DogBite, f.Hp);   // la première Attaque seulement
         }
 
         [Fact]

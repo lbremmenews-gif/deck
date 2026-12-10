@@ -36,7 +36,16 @@ namespace Deck.Rules.Arcana
                     case Op.CashGage: wants.Add("gage"); break;
                     case Op.ConsumeMarks: foreach (string m in MarkTag) wants.Add(m); break;
                     case Op.ExhaustPick: case Op.ExhaustRandom: case Op.ExhaustHand: case Op.ExhaustNonAttacks: case Op.ExhaustCurses: gives.Add("mue"); break;
-                    case Op.AddCard: if (f.CardId == "babiole") { gives.Add("babiole"); gives.Add("attaques"); gives.Add("zero"); } break;
+                    case Op.AddCard:
+                        if (f.CardId == "babiole") { gives.Add("babiole"); gives.Add("attaques"); gives.Add("zero"); }
+                        if (f.CardId == "bouchee") gives.Add("bouchee");
+                        break;
+                    // Refonte du 10 décembre
+                    case Op.FreeKept: case Op.AgeKept: wants.Add("garde"); break;
+                    case Op.CopyAllyLast: gives.Add("copie"); break;
+                    case Op.Gobble: gives.Add("bouchee"); break;
+                    case Op.Devour: gives.Add("bouchee"); wants.Add("familier"); break;
+                    case Op.Knife: wants.Add("zero"); break;
                     case Op.Light: gives.Add("cierge"); break;
                     case Op.Blow: case Op.CandlesAct: wants.Add("cierge"); break;
                     case Op.Summon: gives.Add("familier"); break;
@@ -54,7 +63,8 @@ namespace Deck.Rules.Arcana
                     case Op.Thorns: case Op.TempThorns: wants.Add("cible"); break;
                     case Op.Taunt: gives.Add("cible"); break;
                     case Op.Draw: if (f.Amount >= 2 && f.Sel == Sel.Self) gives.Add("pioche"); break;
-                    case Op.EchoNext: case Op.CopyPick: case Op.CopyHand: wants.Add("gros"); break;
+                    case Op.EchoNext: wants.Add("gros"); break;
+                    case Op.CopyPick: case Op.CopyHand: wants.Add("gros"); gives.Add("copie"); break;
                     case Op.Bubble: gives.Add("bulle"); break;
                     case Op.Pop: wants.Add("bulle"); break;
                     case Op.Slip: gives.Add("glissant"); break;
@@ -71,6 +81,8 @@ namespace Deck.Rules.Arcana
                     case Scale.GageOnTarget: wants.Add("gage"); break;
                     case Scale.SuitsOnTarget: foreach (string m in MarkTag) wants.Add(m); break;
                     case Scale.AttacksPlayed: wants.Add("attaques"); break;
+                    case Scale.CardsPlayed: wants.Add("zero"); wants.Add("pioche"); break;
+                    case Scale.CreatedThisTurn: wants.Add("babiole"); wants.Add("copie"); break;
                     case Scale.Belly: wants.Add("bouchee"); break;
                     case Scale.ExhaustPile: wants.Add("mue"); break;
                     case Scale.Kept: wants.Add("garde"); break;
@@ -86,7 +98,9 @@ namespace Deck.Rules.Arcana
             switch (d.Passive)
             {
                 case PassiveKind.KeepArmor: case PassiveKind.KeepArmorHalf: case PassiveKind.OnArmorGainDamage: case PassiveKind.ShareArmorHalf: wants.Add("armure"); break;
-                case PassiveKind.TurnBabiole: gives.Add("babiole"); gives.Add("attaques"); gives.Add("zero"); break;
+                case PassiveKind.TurnBabiole: case PassiveKind.FightBabiole: gives.Add("babiole"); gives.Add("attaques"); gives.Add("zero"); break;
+                case PassiveKind.KeptFast: case PassiveKind.KeptEnergy: case PassiveKind.EndTurnDamagePerKept: case PassiveKind.KeptAct: wants.Add("garde"); break;
+                case PassiveKind.CreateArmor: wants.Add("babiole"); wants.Add("copie"); break;
                 case PassiveKind.FirstCardTwice: wants.Add("gros"); break;
                 case PassiveKind.DrawDamage: wants.Add("pioche"); break;
                 case PassiveKind.BabioleBonus: case PassiveKind.BabioleAoe: wants.Add("babiole"); break;

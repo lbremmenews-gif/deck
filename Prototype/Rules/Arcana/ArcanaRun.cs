@@ -414,12 +414,13 @@ namespace Deck.Rules.Arcana
             if (d.Kind == CardKind.Malediction || d.Kind == CardKind.Pouvoir) return false;
             switch (m.Kind)
             {
-                case MentionKind.Vive: return d.Cost > 0 && !d.CostX;
+                // Refonte du 10 décembre : une carte à 1 ne descend plus à 0 (voir ArcanaCombat.Reduced).
+                case MentionKind.Vive: return d.Cost >= 2 && !d.CostX;
                 case MentionKind.Lourde: return d.Effects.Any(f => (f.Op == Op.Damage || f.Op == Op.Armor) && f.Amount > 0);
                 case MentionKind.Veilleuse: return !d.Retain;
                 case MentionKind.Marquee: return d.Aim == Aim.Enemy;
                 case MentionKind.Vorace: return d.Aim == Aim.Enemy && d.Effects.Any(f => f.Op == Op.Damage);
-                case MentionKind.Brouillonne: return d.Aim == Aim.Enemy && d.Cost > 0;
+                case MentionKind.Brouillonne: return d.Aim == Aim.Enemy && d.Cost >= 2;
                 default: return false;
             }
         }

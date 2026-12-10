@@ -262,6 +262,7 @@ namespace Deck.Rules.Arcana
                                     case Scale.Armor: amt += h.Armor; break;
                                     case Scale.MarkOnTarget: amt += f.Marks[(int)fx.Suit] * fx.Per / Math.Max(1, fx.Div); break;
                                     case Scale.AttacksPlayed: amt += h.AttacksPlayed * fx.Per; break;
+                                    case Scale.CardsPlayed: amt += h.CardsPlayed * fx.Per; break;
                                     case Scale.Belly: amt += h.Belly * fx.Per / Math.Max(1, fx.Div); break;
                                     case Scale.ExhaustPile: amt += h.Exhausted.Count * fx.Per; break;
                                     case Scale.OthersHitTarget: amt += f.HitBy.Count(i => i != h.Id) * fx.Per; break;
@@ -286,6 +287,8 @@ namespace Deck.Rules.Arcana
                                 if (fx.Op == Op.Drain) s += Math.Min(total, k.HealRoom(h)) * 1.2;
                                 if (d.Id == "epee" && h.Has(PassiveKind.SwordGash)) s += MarkValue(k, h, f, Suit.Epee, h.Power(PassiveKind.SwordGash), st);
                             }
+                            // Le Bonneteau : la carte qui compte les cartes jouées avant elle attend la fin du tour.
+                            if (fx.Scale == Scale.CardsPlayed || fx.Scale == Scale.AttacksPlayed) s -= OthersPlayableAfter(k, h, c) * fx.Per * 0.7;
                             if (fx.Scale == Scale.Kept && d.Retain && fx.Per >= 5 && c.Kept < 2) s -= 6;
                             else if (fx.Scale == Scale.Kept && d.Retain && c.Kept < 1 && k.Round < 3) s -= 2;
                             break;
@@ -297,6 +300,7 @@ namespace Deck.Rules.Arcana
                             {
                                 int amt = n + (fx.Scale == Scale.MarkOnTarget ? f.Marks[(int)fx.Suit] * fx.Per / Math.Max(1, fx.Div)
                                     : fx.Scale == Scale.AttacksPlayed ? h.AttacksPlayed * fx.Per
+                                    : fx.Scale == Scale.CardsPlayed ? h.CardsPlayed * fx.Per
                                     : fx.Scale == Scale.Armor ? (h.Armor + d.Effects.Where(e => e.Op == Op.Armor && e.Sel == Sel.Self).Sum(e => k.Value(c, e))) * Math.Max(1, fx.Per) / Math.Max(1, fx.Div) : 0);
                                 s += MarkValue(k, h, f, fx.Suit, amt * hits, st);
                             }
@@ -347,14 +351,14 @@ namespace Deck.Rules.Arcana
                             if (!t.Alive || t.Slip >= k.B.SlipMax) { s -= 2; continue; }
                             int inc = Incoming(k, t);
                             int biggest = k.AliveFoes.Where(f => !f.Stunned && f.Intent != null && f.Intent.IsAttack).Select(f => k.IntentDamage(f)).DefaultIfEmpty(0).Max();
-                            s += (inc > t.Armor ? Math.Min(biggest, inc - t.Armor) * 1.15 : 0) + 3.5 * fx.Amount - (t.Slip > 0 ? 3 : 0);
+                            s += (inc > t.Armor ? Math.Min(biggest, inc - t.Armor) * 1.15 : 0) + 3.5 * n - (t.Slip > 0 ? 3 : 0);
                         }
                         if (st == BotStyle.Traitre && fx.Sel != Sel.Self) s *= 0.3;
                         break;
                     case Op.Fish:
                         {
                             List<CardInst> pool = h.Discard.Where(q => q.Def.Kind != CardKind.Malediction && !q.Def.Unplayable && (fx.Candle != 1 || q.Def.Kind == CardKind.Attaque) && !q.Def.Effects.Any(e => e.Op == Op.Fish))
-                                .OrderByDescending(q => q.Def.Cost).Take(Math.Min(fx.Amount, k.B.MaxHand - h.Hand.Count + 1)).ToList();
+                                .OrderByDescending(q => q.Def.Cost).Take(Math.Min(n, k.B.MaxHand - h.Hand.Count + 1)).ToList();
                             counted = pool.Count;
                             if (pool.Count == 0) { s -= 3; break; }
                             foreach (CardInst q in pool) s += fx.Per == 1 ? 4 + q.Def.Cost * 5.5 : 2.6 + (q.Def.Rarity == Rarity.Depart ? 0 : 1.6);
@@ -410,7 +414,15 @@ namespace Deck.Rules.Arcana
                     case Op.DoubleMark: s += tf != null ? MarkValue(k, h, tf, fx.Suit, tf.Marks[(int)fx.Suit], st) : 0; break;
                     case Op.TriggerBurn: s += k.AliveFoes.Sum(f => Math.Min(f.Hp, f.Marks[(int)Suit.Baton])); break;
                     case Op.RetainHand: s += 1; break;
-                    case Op.DrawNext: s += fx.Amount * 2.2 * k.AliveHeroes.Count(); break;
+                    case Op.DrawNext: s += n * 2.2 * k.AliveHeroes.Count(); break;
+                    // La Longue Nuit : ce que valent les cartes Veille gardées en main.
+                    case Op.FreeKept:
+                        s += h.Hand.Where(q => q != c && q.Retains && q.Def.Kind != CardKind.Malediction && !q.Def.Unplayable).Sum(q => k.CostOf(h, q)) * 3.2 - 5;
+                        break;
+                    case Op.AgeKept:
+                        s += h.Hand.Where(q => q != c && q.Retains && q.Def.Kind != CardKind.Malediction)
+                            .Sum(q => q.Def.Effects.Where(e => e.Scale == Scale.Kept).Sum(e => e.Per) * 0.9 + (q.Def.CostRule == CostRule.PerKept ? 3 : 0)) * Math.Max(1, n) - 2;
+                        break;
                     case Op.EnergyNext: s += fx.Amount * 3; break;
                     case Op.Revive: s += th != null && !th.Alive ? 40 : (th != null ? Math.Min(th.MaxHp * fx.Amount / 200, k.HealRoom(th)) * 1.2 : 0); break;
                     // La refonte : Forge, Double, Cierges, Sang, cartes d'équipe.
@@ -438,7 +450,7 @@ namespace Deck.Rules.Arcana
                         break;
                     case Op.Bite:
                         if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : -6;
-                        else s += (fx.X ? x : Math.Max(1, fx.Amount)) * (h.Familiar.Bite + h.Familiar.Def.Burn * 1.5) * (h.Familiar.Def.All ? k.AliveFoes.Count() : 1);
+                        else s += (fx.X ? x : Math.Max(1, n)) * (h.Familiar.Bite + h.Familiar.Def.Burn * 1.5) * (h.Familiar.Def.All ? k.AliveFoes.Count() : 1);
                         break;
                     case Op.Feed:
                         if (h.Familiar == null) s += fx.CardId != null ? SummonValue(k, h, fx.CardId) : d.Id == "bouchee" ? 0 : -6;
@@ -526,6 +538,13 @@ namespace Deck.Rules.Arcana
             if (tf != null && tf.Marks[(int)Suit.Coupe] > 0 && !h.AveuUsed.Contains(tf.Id)) s += ArmorValue(k, h, tf.Marks[(int)Suit.Coupe]);
             if (st == BotStyle.Solo && d.Accord) s -= 4;
             return s;
+        }
+
+        /// Combien d'autres cartes de la main restent jouables après celle-ci (Final, Ardoise : mieux vaut les jouer en dernier).
+        private static int OthersPlayableAfter(ArcanaCombat k, HeroUnit h, CardInst c)
+        {
+            int left = h.Energy - k.CostOf(h, c);
+            return h.Hand.Count(q => q != c && !q.Def.Unplayable && q.Def.Kind != CardKind.Malediction && q.Def.Kind != CardKind.Pouvoir && k.CostOf(h, q) <= left);
         }
 
         /// Ce que vaut une invocation : un bouclier qui dure et des morsures à chaque tour ; moins si un familier est déjà là.

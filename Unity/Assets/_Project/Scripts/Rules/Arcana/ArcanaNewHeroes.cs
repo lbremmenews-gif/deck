@@ -18,9 +18,10 @@ namespace Deck.Rules.Arcana
 
         /// Une bulle : kind 0 dégâts sur la cible, 1 Armure pour le héros visé, 2 dégâts à tous les anges.
         private static Fx Bub(int n, int kind = 0, int hits = 1, Sel sel = Sel.Target) => new Fx { Op = Op.Bubble, Amount = n, Candle = kind, Hits = hits, Sel = sel };
-        private static Fx Slip(int n, Sel sel = Sel.Self) => new Fx { Op = Op.Slip, Amount = n, Sel = sel, NoUp = true };
+        /// up : le chiffre monte quand la carte est améliorée (Glissant 1 devient Glissant 2).
+        private static Fx Slip(int n, Sel sel = Sel.Self, bool up = false) => new Fx { Op = Op.Slip, Amount = n, Sel = sel, NoUp = !up };
         /// Repêcher : kind 1 = une Attaque seulement ; free = la carte coûte 0 jusqu'à la fin du tour.
-        private static Fx Fish(int n, int kind = 0, bool free = false) => new Fx { Op = Op.Fish, Amount = n, Candle = kind, Per = free ? 1 : 0, Sel = Sel.Self, NoUp = true };
+        private static Fx Fish(int n, int kind = 0, bool free = false, bool up = false) => new Fx { Op = Op.Fish, Amount = n, Candle = kind, Per = free ? 1 : 0, Sel = Sel.Self, NoUp = !up };
         private static Fx Fang(int n) => new Fx { Op = Op.Fang, Amount = n, Sel = Sel.Self };
         /// Mordre : where 0 la cible, 1 sa Proie (sinon au hasard), 2 un ange au hasard.
         private static Fx Chomp(int times, int where = 0) => new Fx { Op = Op.DogBite, Amount = times, Candle = where };
@@ -36,7 +37,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, C1, "bulles", "bulle", "Bulle", 1, P, Aim.Enemy, "Souffle une bulle de {0} sur un ange : elle éclate au début de ton prochain tour.", Bub(13));
             Card(c, K, C1, "bulles", "bulle_d_air", "Bulle d'Air", 1, P, Aim.Ally, "Un héros gagne {0} Armure tout de suite, et encore {1} au début de ton prochain tour.", Arm(4, Sel.Target), Bub(7, 1)).Accord = true;
             Card(c, K, C1, "bulles", "ricochet", "Ricochet", 1, A, Aim.Enemy, "{0} dégâts. Souffle une bulle de {1} sur la cible.", Dmg(5), Bub(6));
-            ArcanaCard ec = Card(c, K, PC, "bulles", "eclater", "Tout Éclate", 0, P, Aim.None, "Toutes tes bulles éclatent tout de suite. Pioche 1.", F(Op.Pop, 0, Sel.Self), Draw(1));
+            ArcanaCard ec = Card(c, K, PC, "bulles", "eclater", "Tout Éclate", 0, P, Aim.None, "Toutes tes bulles éclatent tout de suite. Pioche {1}.", F(Op.Pop, 0, Sel.Self), Draw(1));
             ec.UpCost = false;
             Card(c, K, PC, "bulles", "ecume", "Écume", 1, A, Aim.None, "{0} dégâts à TOUS les ennemis, +3 par bulle en l'air.", DmgS(4, Scale.Bubbles, 3, Suit.Epee, Sel.AllEnemies));
             Card(c, K, PC, "bulles", "chapelet", "Chapelet de Bulles", 2, P, Aim.None, "Souffle 3 bulles de {0}, chacune sur un ange au hasard.", Bub(7, 0, 3, Sel.RandomEnemy));
@@ -46,16 +47,15 @@ namespace Deck.Rules.Arcana
             Power(c, K, MY, "bulles", "l_etoile", "XVII · L'Étoile", 3, "Tes bulles éclatent deux fois.", PassiveKind.BubbleTwice, 1, true);
 
             // --- Glissant : le prochain coup d'ange est esquivé, quel que soit sa force. Il ne tombe pas à la fin du tour ---
-            Card(c, K, C1, "glisse", "glissade", "Glissade", 1, P, Aim.None, "Glissant 1 : le prochain coup d'ange sur toi est esquivé. Pioche 1.", Slip(1), Draw(1)).UpCost = true;
+            Card(c, K, C1, "glisse", "glissade", "Glissade", 1, P, Aim.None, "Glissant 1. Pioche {1}.", Slip(1), Draw(1));
             Card(c, K, C1, "glisse", "entre_deux_eaux", "Entre Deux Eaux", 1, P, Aim.None, "{0} Armure, +4 par Glissant.", new Fx { Op = Op.Armor, Amount = 5, Sel = Sel.Self, Scale = Scale.Slip, Per = 4 });
             Card(c, K, C1, "glisse", "queue_de_poisson", "Queue de Poisson", 1, A, Aim.Enemy, "{0} dégâts. Si personne d'autre n'a encore joué ce tour : Glissant 1.", Dmg(7), First(Slip(1))).Accord = true;
-            ArcanaCard sv = Card(c, K, PC, "glisse", "savonnette", "Savonnette", 1, P, Aim.Other, "Un allié devient Glissant 1 : le prochain coup d'ange sur lui est esquivé.", Slip(1, Sel.Target));
-            sv.Accord = true; sv.UpCost = true;
+            Card(c, K, PC, "glisse", "savonnette", "Savonnette", 1, P, Aim.Other, "Un allié devient Glissant {0}.", Slip(1, Sel.Target, true)).Accord = true;
             Card(c, K, PC, "glisse", "anguille", "L'Anguille", 2, A, Aim.Enemy, "{0} dégâts. Glissant 1.", Dmg(12), Slip(1));
             // Complément : cartes pont entre les trois styles, et de quoi garnir les paquets.
             Card(c, K, PC, "peche", "remous", "Remous", 1, P, Aim.None, "Repêche la carte la plus chère de ta défausse. Souffle une bulle de {1} sur un ange au hasard.", Fish(1), Bub(7, 0, 1, Sel.RandomEnemy)).Archetype2 = "bulles";
-            Card(c, K, C1, "glisse", "fretiller", "Frétiller", 1, P, Aim.None, "Glissant 1. Repêche la carte la plus chère de ta défausse.", Slip(1), Fish(1)).Archetype2 = "peche";
-            Card(c, K, C1, "peche", "gerbe_d_eau", "Gerbe d'Eau", 1, A, Aim.Enemy, "{0} dégâts. Pioche 1, puis défausse 1.", Dmg(7), Draw(1), F(Op.DiscardPick, 1));
+            Card(c, K, C1, "glisse", "fretiller", "Frétiller", 1, P, Aim.None, "Glissant {0}. Repêche la carte la plus chère de ta défausse.", Slip(1, Sel.Self, true), Fish(1)).Archetype2 = "peche";
+            Card(c, K, C1, "peche", "gerbe_d_eau", "Gerbe d'Eau", 1, A, Aim.Enemy, "{0} dégâts. Pioche 1, puis défausse 1.", Dmg(7), Fixed(Draw(1)), F(Op.DiscardPick, 1));
             Card(c, K, R, "glisse", "grand_bain", "Le Grand Bain", 2, P, Aim.Other, "Un allié gagne {0} Armure et devient Glissant 1.", Arm(9, Sel.Target), Slip(1, Sel.Target)).Accord = true;
             Card(c, K, PC, "bulles", "bulle_de_savon", "Bulle de Savon", 0, P, Aim.Enemy, "Souffle une bulle de {0} sur un ange. Mue.", Bub(8)).Exhaust = true;
             Power(c, K, PC, "glisse", "peau_visqueuse", "Peau Visqueuse", 1, "Chaque coup que tu esquives souffle une bulle de {p} sur l'ange qui a frappé.", PassiveKind.SlipBubble, 8).Archetype2 = "bulles";
@@ -64,13 +64,12 @@ namespace Deck.Rules.Arcana
             Power(c, K, L, "glisse", "insaisissable", "Insaisissable", 2, "Au début de ton tour, si tu n'es pas Glissant : Glissant 1.", PassiveKind.TurnSlip, 1, true);
 
             // --- La Pêche : sa défausse est un vivier, il y reprend ses meilleures cartes ---
-            Card(c, K, C1, "peche", "appat", "Appât", 0, P, Aim.None, "Pioche 2. Défausse 1.", Draw(2), F(Op.DiscardPick, 1)).UpCost = false;
+            Card(c, K, C1, "peche", "appat", "Appât", 0, P, Aim.None, "Pioche {0}. Défausse 1.", Draw(2), F(Op.DiscardPick, 1)).UpCost = false;
             Card(c, K, C1, "peche", "hamecon", "Hameçon", 1, A, Aim.Enemy, "{0} dégâts. Repêche l'Attaque la plus chère de ta défausse.", Dmg(6), Fish(1, 1));
             Card(c, K, C1, "peche", "filet", "Filet", 1, P, Aim.None, "{0} Armure. Repêche la carte la plus chère de ta défausse.", Arm(5), Fish(1));
             Card(c, K, PC, "peche", "fond_de_l_eau", "Le Fond de l'Eau", 1, A, Aim.Enemy, "{0} dégâts, +1 par carte dans ta défausse.", DmgS(5, Scale.DiscardPile, 1));
             Card(c, K, PC, "peche", "poisson_volant", "Poisson Volant", 1, A, Aim.None, "Ruse. {0} dégâts à TOUS les ennemis.", Dmg(8, 1, Sel.AllEnemies)).Sly = true;
-            ArcanaCard be = Card(c, K, R, "peche", "belle_prise", "Belle Prise", 1, P, Aim.None, "Repêche les 2 cartes les plus chères de ta défausse : elles coûtent 0 ce tour. Mue.", Fish(2, 0, true));
-            be.Exhaust = true; be.UpCost = true;
+            Card(c, K, R, "peche", "belle_prise", "Belle Prise", 1, P, Aim.None, "Repêche les {0} cartes les plus chères de ta défausse : elles coûtent 0 ce tour. Mue.", Fish(2, 0, true, true)).Exhaust = true;
             Power(c, K, R, "peche", "maree_basse", "Marée Basse", 1, "Chaque carte que tu repêches inflige {p} à un ange au hasard.", PassiveKind.FishDamage, 5);
             Card(c, K, L, "peche", "grand_bleu", "Le Grand Bleu", 3, A, Aim.None, "{0} dégâts à TOUS les ennemis.", Dmg(22, 1, Sel.AllEnemies));
             ArcanaCard pm = Card(c, K, MY, "peche", "peche_miraculeuse", "La Pêche Miraculeuse", 2, P, Aim.None, "Reprends en main toute ta défausse : ces cartes coûtent 0 ce tour. Mue.", Fish(99, 0, true));
@@ -97,16 +96,16 @@ namespace Deck.Rules.Arcana
 
             // --- La Meute : il mord pendant le tour des autres, et son Croc grossit ---
             Card(c, K, C1, "meute", "montrer_les_crocs", "Montrer les Crocs", 1, A, Aim.Enemy, "+{0} Croc pour ce combat. Mords la cible.", Fang(2), Chomp(1).NoUpped());
-            Card(c, K, C1, "meute", "rapporte", "Rapporte !", 1, P, Aim.Other, "Un allié pioche 2 cartes. Mords un ange au hasard.", Draw(2, Sel.Target), Chomp(1, 2).NoUpped()).Accord = true;
+            Card(c, K, C1, "meute", "rapporte", "Rapporte !", 1, P, Aim.Other, "Un allié pioche {0} cartes. Mords un ange au hasard.", Draw(2, Sel.Target), Chomp(1, 2).NoUpped()).Accord = true;
             Card(c, K, C1, "meute", "a_la_lune", "À la Lune", 1, P, Aim.None, "Chaque AUTRE héros gagne {0} Force pour ce tour.", new Fx { Op = Op.TempForce, Amount = 2, Sel = Sel.OtherHeroes }).Accord = true;
-            Card(c, K, PC, "meute", "curee", "La Curée", 1, A, Aim.Enemy, "Mords la cible, puis encore une fois par autre joueur qui l'a déjà frappée ce tour.", new Fx { Op = Op.DogBite, Amount = 1, Scale = Scale.OthersHitTarget, Per = 1, NoUp = true }).Accord = true;
+            Card(c, K, PC, "meute", "curee", "La Curée", 1, A, Aim.Enemy, "Mords la cible {0} fois, +1 par allié qui l'a déjà frappée ce tour.", new Fx { Op = Op.DogBite, Amount = 1, Scale = Scale.OthersHitTarget, Per = 1 }).Accord = true;
             Power(c, K, R, "meute", "chef_de_meute", "Chef de Meute", 1, "Tu mords la cible de TOUTES les Attaques de tes alliés, et plus seulement de la première.", PassiveKind.BiteEvery, 1, true).Accord = true;
             Power(c, K, PC, "meute", "dents_longues", "Les Dents Longues", 1, "Au début de ton tour : +{p} Croc.", PassiveKind.TurnFang, 1, true);
             // Complément : second mythique, cartes pont entre les trois styles, et de quoi garnir les paquets.
             Power(c, K, MY, "meute", "redevenir_loup", "Redevenir Loup", 3, "Au début de ton tour : +{p} Croc.", PassiveKind.TurnFang, 3, true);
             Card(c, K, C1, "proie", "a_l_affut", "À l'Affût", 1, P, Aim.Enemy, "La cible devient ta Proie. +{1} Croc pour ce combat.", Prey(), Fang(1)).Archetype2 = "meute";
             Card(c, K, C1, "garde", "a_l_oeil", "À l'Œil", 1, P, Aim.Enemy, "{0} Armure. La cible devient ta Proie.", Arm(6), Prey()).Archetype2 = "proie";
-            Card(c, K, C1, "meute", "mordiller", "Mordiller", 0, A, Aim.Enemy, "Mords la cible.", Chomp(1).NoUpped()).UpCost = false;
+            Card(c, K, C1, "meute", "mordiller", "Mordiller", 0, A, Aim.Enemy, "Mords la cible {0} fois.", Chomp(1)).UpCost = false;
             Card(c, K, PC, "garde", "pas_bouger", "Pas Bouger !", 1, P, Aim.Other, "Un allié gagne {0} Armure. Mords un ange au hasard.", Arm(8, Sel.Target), Chomp(1, 2).NoUpped()).Accord = true;
             Card(c, K, PC, "proie", "dechiqueter", "Déchiqueter", 2, A, Aim.Enemy, "{0} dégâts. Mords la cible 2 fois.", Dmg(8), Chomp(2).NoUpped());
             Card(c, K, R, "meute", "ronger_son_frein", "Ronger son Frein", 1, P, Aim.None, "{0} Armure. +{1} Croc pour ce combat.", Arm(6), Fang(2));
@@ -115,8 +114,7 @@ namespace Deck.Rules.Arcana
             Power(c, K, MY, "meute", "la_force", "XI · La Force", 3, "Chaque fois que tu mords, tu mords deux fois.", PassiveKind.BiteTwice, 1, true);
 
             // --- La Traque : une Proie à la fois, sur laquelle tout fait plus mal ---
-            ArcanaCard fl = Card(c, K, C1, "proie", "flairer", "Flairer", 0, P, Aim.Enemy, "L'ange visé devient ta Proie : tes coups et tes morsures lui font +3. Pioche 1.", Prey(), Draw(1));
-            fl.UpCost = false;
+            Card(c, K, C1, "proie", "flairer", "Flairer", 0, P, Aim.Enemy, "La cible devient ta Proie. Pioche {1}.", Prey(), Draw(1)).UpCost = false;
             Card(c, K, C1, "proie", "a_la_gorge", "À la Gorge", 1, A, Aim.Enemy, "{0} dégâts. Le double sur ta Proie.", new Fx { Op = Op.Damage, Amount = 7, Scale = Scale.DoubleIfPrey });
             Card(c, K, C1, "proie", "sur_la_piste", "Sur la Piste", 1, A, Aim.Enemy, "{0} dégâts. La cible devient ta Proie.", Dmg(8), Prey());
             Card(c, K, PC, "proie", "ne_lache_rien", "Ne Lâche Rien", 1, A, Aim.None, "Mords ta Proie {0} fois. Sans Proie : un ange au hasard.", Chomp(2, 1));
@@ -521,8 +519,8 @@ namespace Deck.Rules.Arcana
                     }
                     return true;
                 case Op.Pop: counted = PopBubbles(h); return true;
-                case Op.Slip: foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) GainSlip(t, fx.Amount); return true;
-                case Op.Fish: counted = FishCards(h, fx.Amount, fx.Candle == 1, fx.Per == 1); return true;
+                case Op.Slip: foreach (HeroUnit t in HeroesFor(fx.Sel, h, th)) GainSlip(t, n); return true;
+                case Op.Fish: counted = FishCards(h, n, fx.Candle == 1, fx.Per == 1); return true;
                 case Op.Fang: GainFang(h, n); return true;
                 case Op.DogBite:
                     {

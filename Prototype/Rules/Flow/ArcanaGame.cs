@@ -1499,13 +1499,7 @@ namespace Deck.Rules.Flow
         }
 
         /// <summary>Le coût écrit sur la carte hors combat : amélioration et mention comprises.</summary>
-        private static int BaseCost(CardInst c)
-        {
-            int cost = c.Def.Cost;
-            if (c.Up && c.Def.UpCost) cost--;
-            if (c.Mention != null && (c.Mention.Kind == MentionKind.Vive || c.Mention.Kind == MentionKind.Brouillonne)) cost--;
-            return Math.Max(0, cost);
-        }
+        private static int BaseCost(CardInst c) => ArcanaCombat.PrintedCost(c);
 
         private CardV CardOf(CardInst c, int index)
         {

@@ -82,11 +82,11 @@ namespace Deck.Rules.Tests
             Assert.Contains(k.ViewFor(1).Heroes[0].Statuses, s => s.Id == "ventre" && s.Amount == 1);
             // Digestion : 5 dégâts à tous les anges.
             Assert.Equal(hp.Select(v => v - 5), k.AliveFoes.Select(f => f.Hp));
-            // Crochet : 5 dégâts, plus 2 par point de Ventre.
+            // Crochet : 6 dégâts, plus 3 par point de Ventre.
             FoeUnit t = First(k);
             int before = t.Hp;
             k.Play(0, Give(k, 0, "crochet"), t.Id);
-            Assert.Equal(before - 7, t.Hp);
+            Assert.Equal(before - (6 + 3), t.Hp);
             // Ravaler son familier compte comme une Bouchée avalée : Digestion frappe encore, le Ventre grossit.
             hp = k.AliveFoes.Select(f => f.Hp).ToArray();
             k.Play(0, Give(k, 0, "ravaler"));
@@ -244,10 +244,10 @@ namespace Deck.Rules.Tests
             int foes = k.AliveFoes.Count();
             Hit(k, 1);
             EndAll(k);
-            // Chaque ange qui l'a frappé a perdu 3 PV ; une seule Force par tour ; la carte est restée en main (Veille).
+            // Chaque ange qui l'a frappé a perdu 3 PV ; plus de Force depuis la refonte du 10 décembre ; la carte est restée en main (Veille).
             Assert.All(k.AliveFoes, f => Assert.Contains(f.Hp, new[] { 497, 500 }));   // un ange endormi ne frappe pas
             Assert.True(foes >= 1 && k.AliveFoes.Count(f => f.Hp == 497) >= 2);
-            Assert.Equal(1, h.Force);
+            Assert.Equal(0, h.Force);
             Assert.Contains(h.Hand, c => c.Def.Id == "peau_de_crapaud");
         }
 
@@ -257,7 +257,9 @@ namespace Deck.Rules.Tests
             string[] ids = { "bouchee", "salive", "crochet", "gueule_beante", "digestion", "grosse_bouchee", "garde_manger", "appetit", "boa",
                 "vieux_reflexe", "pas_de_cote", "psaume_par_coeur", "langue_fourchue", "couteau_plante", "peau_de_crapaud" };
             foreach (string id in ids) Assert.False(string.IsNullOrEmpty(Cat.Cards[id].Scene), id);
-            Assert.Equal("La Gueule", Cat.Styles["gober"].Name);
+            // Refonte du 10 décembre : Gober fait partie de La Bête, et Salive est dans son bagage.
+            Assert.Equal("La Bête", Cat.Styles[Cat.Cards["salive"].Archetype].Name);
+            Assert.Contains("salive", Cat.Styles["familier"].Pack);
             Assert.DoesNotContain("bouchee", Cat.Classes[ArcanaContent.Serpent].Loot);
             // Aucune de ces cartes ne soigne : la vie reste rare.
             foreach (string id in ids) Assert.DoesNotContain(Cat.Cards[id].Effects, e => e.Op == Op.Heal || e.Op == Op.Drain || e.Op == Op.Revive);

@@ -402,7 +402,8 @@ namespace Deck.FlowTests
             Assert.Equal(new[] { "entaille" }, FlowGlossary.In("+2 par Entaille sur la cible"));
             Assert.Contains("forge", FlowGlossary.In("L'Épée revient dans ta main. Forge 2."));
             Assert.Contains("epee", FlowGlossary.In("L'Épée revient dans ta main. Forge 2."));
-            Assert.Contains("cierge", FlowGlossary.In("Allume un cierge rouge (4 dégâts à la fin de chaque tour)."));
+            // Refonte du 10 décembre : plus de cierges ; les Copies ont leur bulle.
+            Assert.Contains("copie", FlowGlossary.In("Fais une Copie d'une carte de ta main. Pioche 1."));
             Assert.Empty(FlowGlossary.In("6 dégâts, 2 fois."));
             foreach (KeywordV k in FlowGlossary.All)
             {
