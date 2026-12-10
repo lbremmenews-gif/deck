@@ -10,32 +10,72 @@ namespace Deck.UI
 {
     /// <summary>
     /// Le familier du Serpent (couleuvre, hydre, basilic) : au pied du Serpent, côté anges, haut comme 40 % de sa carte ; une petite barre
-    /// de PV et « Morsure N » dessous, sa bulle au survol. Images Resources/Familiers/familier_&lt;id&gt;(_mord).png (512 × 512, pieds en
-    /// 256 × 452). Effets : il arrive (sort du sol d'un petit saut), mord (image _mord 0,35 s, il glisse vers l'ange), est nourri (grossit,
-    /// chiffre vert), encaisse (lui tremble et porte le chiffre rouge), tombe (bascule et s'efface), est ravalé (glisse dans la gueule).
+    /// de PV et « Morsure N » dessous, sa bulle au survol. Chaque bête est animée image par image : Resources/Familiers/planche_&lt;id&gt;.png,
+    /// 8 × 8 cases de 256 × 256 (pieds en 128 × 226), dessinées par Docs/maquette-vfx/familiersanim.js et exportées par familiers.js.
+    /// Cases : 0–7 repos (boucle calme, 8 i/s), 8–15 fioriture (de temps en temps, au début d'une boucle), 16–27 apparition,
+    /// 28–37 morsure (les crocs claquent à l'image 5), 38–43 coup reçu, 44–51 nourri, 52–63 mort (la dernière case est vide) ; 12 i/s.
+    /// Effets : il apparaît (l'ancien s'efface s'il est remplacé), mord (les coups « crocs » sur les anges tombent quand les crocs claquent),
+    /// est nourri (chiffre vert), encaisse et tombe (à l'instant où le coup de l'ange arrive), est ravalé (il glisse dans la gueule).
     /// </summary>
     public sealed partial class CombatScreen
     {
+        private const float FamFps = 12f, FamIdleFps = 8f;
+        private const int FamGrid = 8, FamBiteSnap = 5;
+        /// <summary>Du début de la morsure au claquement des crocs.</summary>
+        private const float FamBiteLead = FamBiteSnap / FamFps;
+        /// <summary>Les gestes : première case de la planche, nombre d'images.</summary>
+        private static readonly Dictionary<string, Vector2Int> FamClips = new Dictionary<string, Vector2Int>
+        {
+            { "fioriture", new Vector2Int(8, 8) }, { "arrive", new Vector2Int(16, 12) }, { "mord", new Vector2Int(28, 10) },
+            { "touche", new Vector2Int(38, 6) }, { "nourri", new Vector2Int(44, 8) }, { "mort", new Vector2Int(52, 12) },
+        };
+        private static readonly Dictionary<string, Texture2D> FamSheets = new Dictionary<string, Texture2D>();
+
         private sealed class FamW
         {
             public int heroId;
             public float lift; // chez un allié : le familier se tient au-dessus du nom de la carte, ses étiquettes restent sous la carte
             public string id;
-            public RectTransform root, body;
+            public RectTransform root, body, labels;
             public RawImage img;
-            public Texture2D still, bite;
+            public CanvasGroup group;
+            public Texture2D sheet;
             public float size;
-            public float hopAt = -10f, biteAt = -10f, fedAt = -10f, hurtAt = -10f, leaveAt = -10f;
-            public bool swallowed, leaving;
+            public Vector2 home; public float homeW, homeH; // sa place au pied du héros (gardée si la carte du héros s'en va)
+            public float showAt;                       // caché jusqu'à son apparition
+            public string clip; public float clipAt;   // le geste en cours (null : au repos)
+            public float idleAt, nextFlourish;         // départ de la boucle de repos, prochaine fioriture
+            public float biteAt = -10f, biteFree = -10f, hurtAt = -10f, leaveAt = -10f, goingAt = -10f;
+            public int frame = -1;
+            public bool leaving, going, dying, swallowed;
         }
 
         private readonly Dictionary<int, FamW> _familiars = new Dictionary<int, FamW>();
+        /// <summary>Apparitions prévues par le lot en cours (héros → heure) : le nouveau familier est posé, caché, jusqu'à cette heure.</summary>
+        private readonly Dictionary<int, float> _famArrive = new Dictionary<int, float>();
 
-        /// <summary>Pour le test : nombre de familiers à l'écran, et le dernier effet joué.</summary>
+        /// <summary>Pour le test : nombre de familiers à l'écran, le dernier effet joué, les morsures, l'image et la planche du premier.</summary>
         public int DebugFamiliars => _familiars.Count(kv => kv.Value.root != null && !kv.Value.leaving);
         public string DebugFamiliarFx = "";
+        public int DebugFamiliarBites;
+        public int DebugFamiliarFrame => FirstFamiliar()?.frame ?? -1;
+        public string DebugFamiliarId => FirstFamiliar()?.id ?? "";
+        public string DebugFamiliarSheet => FirstFamiliar()?.sheet != null ? FirstFamiliar().sheet.name : "";
+        private FamW FirstFamiliar() => _familiars.Values.FirstOrDefault(w => w.root != null && !w.leaving);
 
-        private static Texture2D FamTex(string name) => Resources.Load<Texture2D>("Familiers/" + name);
+        /// <summary>Pour le test et les captures : chaque familier à l'écran joue ce geste tout de suite (arrive, mord, touche, nourri, mort, fioriture).</summary>
+        public void DebugPlayFamiliar(string clip)
+        {
+            foreach (FamW fw in _familiars.Values)
+                if (fw.root != null && !fw.leaving) { fw.showAt = Mathf.Min(fw.showAt, Now); PlayFam(fw, clip); if (clip == "mord") fw.biteAt = Now; }
+        }
+
+        private static Texture2D FamSheet(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (!FamSheets.TryGetValue(id, out Texture2D t) || t == null) { t = Resources.Load<Texture2D>("Familiers/planche_" + id); FamSheets[id] = t; }
+            return t;
+        }
 
         /// <summary>Après FlowHeroes : pose, met à jour ou retire le familier de chaque héros.</summary>
         private void UpdateFamiliars(F.FlowView f)
@@ -48,12 +88,22 @@ namespace Deck.UI
                     if (_unitsById.TryGetValue(h.id, out UnitW su) && su.root != null) { ShownMark(su, h); JailMark(su, h, f); OpenMark(su, h, su.mine); }
                     if (!h.hasFamiliar || h.familiar == null || string.IsNullOrEmpty(h.familiar.id) || !_unitsById.TryGetValue(h.id, out UnitW uw) || uw.root == null) continue;
                     seen.Add(h.id);
-                    if (!_familiars.TryGetValue(h.id, out FamW fw) || fw.root == null || fw.id != h.familiar.id || fw.leaving)
+                    if (!_familiars.TryGetValue(h.id, out FamW fw) || fw.root == null || fw.id != h.familiar.id || fw.leaving || fw.going)
                     {
-                        if (fw != null && fw.root != null && !fw.leaving) DestroyNow(fw.root.gameObject);
-                        fw = MakeFamiliar(h, uw);
+                        // un nouveau familier : il sort à l'heure de son effet ; sans effet (écran repris en plein combat), il est là, au repos
+                        bool arrives = _famArrive.TryGetValue(h.id, out float show);
+                        if (!arrives) show = Now;
+                        _famArrive.Remove(h.id);
+                        if (fw != null && fw.root != null && !fw.leaving)
+                        {
+                            fw.leaving = true;
+                            // mort ou ravalé : son effet le fera partir (filet s'il ne vient pas) ; remplacé : il s'efface quand le nouveau sort
+                            fw.leaveAt = fw.going ? Mathf.Max(Now, fw.goingAt) + 2f : show;
+                        }
+                        fw = MakeFamiliar(h, uw, show, arrives);
                         _familiars[h.id] = fw;
                     }
+                    else _famArrive.Remove(h.id); // le même revient (une deuxième Couleuvre) : son effet rejoue l'apparition sur lui
                     FamiliarLabels(fw, h.familiar);
                 }
             foreach (int k in _familiars.Keys.ToList())
@@ -61,28 +111,36 @@ namespace Deck.UI
                 FamW fw = _familiars[k];
                 if (seen.Contains(k)) continue;
                 if (fw.root == null) { _familiars.Remove(k); continue; }
-                if (fw.leaving) continue; // il finit de tomber ou d'être ravalé
-                // parti sans effet attendu (fin de combat) : on le retire, sauf si un effet de départ arrive dans le même lot
+                if (fw.leaving) continue; // il finit de mourir, de s'effacer ou d'être ravalé
                 fw.leaving = true;
-                fw.leaveAt = Now + 2.5f; // filet : s'efface tout seul si aucun effet ne vient
+                // parti avec un effet prévu (mort, ravalé) : l'effet le fera partir ; sinon (fin de combat) il s'efface, sauf si l'effet arrive entre-temps
+                fw.leaveAt = fw.going ? Mathf.Max(Now, fw.goingAt) + 2f : Now + 2.5f;
             }
+            foreach (int k in _famArrive.Keys.ToList()) if (_famArrive[k] < Now - 5f) _famArrive.Remove(k);
         }
 
-        private FamW MakeFamiliar(F.HeroV h, UnitW uw)
+        private FamW MakeFamiliar(F.HeroV h, UnitW uw, float show, bool arrives)
         {
-            var fw = new FamW { heroId = h.id, id = h.familiar.id, still = FamTex("familier_" + h.familiar.id), bite = FamTex("familier_" + h.familiar.id + "_mord") };
+            var fw = new FamW { heroId = h.id, id = h.familiar.id, sheet = FamSheet(h.familiar.id), showAt = show };
             fw.size = uw.h * 0.4f / 0.86f * (uw.mine ? 1f : 0.8f); // plus petit chez un allié
             fw.lift = uw.mine ? 0f : uw.h * 0.16f; // le cartouche du nom fait environ 16 % de la hauteur de la carte
             fw.root = UiKit.Rect("Familier " + h.familiar.name, _pets);
             fw.root.anchorMin = fw.root.anchorMax = new Vector2(0f, 1f);
             fw.root.pivot = new Vector2(0.5f, 0.5f);
             fw.root.sizeDelta = new Vector2(fw.size, fw.size + 60f);
+            fw.group = fw.root.gameObject.AddComponent<CanvasGroup>();
+            fw.group.alpha = show > Now ? 0f : 1f;
             fw.body = UiKit.Rect("Corps", fw.root);
             Local(fw.body, 0, 0, fw.size, fw.size);
             fw.img = fw.body.gameObject.AddComponent<RawImage>();
-            fw.img.texture = fw.still;
+            fw.img.texture = fw.sheet;
             fw.img.raycastTarget = true;
-            if (fw.still == null) fw.img.color = new Color(0.3f, 0.45f, 0.35f, 1f);
+            if (fw.sheet == null) fw.img.color = new Color(0.3f, 0.45f, 0.35f, 1f);
+            else fw.img.uvRect = new Rect(0f, 1f - 1f / FamGrid, 1f / FamGrid, 1f / FamGrid);
+            // il sort de terre (de son œuf, de son trou) à l'heure de son effet ; la boucle de repos prend la suite
+            if (arrives) { fw.clip = "arrive"; fw.clipAt = show; }
+            fw.idleAt = arrives ? show + FamClips["arrive"].y / FamFps : Now - Random.Range(0f, 1f);
+            fw.nextFlourish = fw.idleAt + Random.Range(2.5f, 5f);
             string nm = h.familiar.name, tx = h.familiar.text;
             TipOnText(fw.body, nm, tx, "serpent");
             var fx = new Fx { rt = fw.root, t0 = Now, life = 1e6f };
@@ -95,6 +153,7 @@ namespace Deck.UI
         {
             DestroyChildren(fw.root, "Étiquettes");
             RectTransform lab = UiKit.Rect("Étiquettes", fw.root);
+            fw.labels = lab;
             Local(lab, 0, 0, fw.size, fw.size + 60f);
             // sous la ligne des barres de PV des héros (elles passent juste sous les pieds du familier), pas dessus
             float barW = Mathf.Max(70f, fw.size * 0.62f), y = fw.size * 0.5f + 34f + fw.lift;
@@ -114,6 +173,43 @@ namespace Deck.UI
             foreach (Graphic g in lab.GetComponentsInChildren<Graphic>()) if (g != b) g.raycastTarget = false;
         }
 
+        private void PlayFam(FamW fw, string clip)
+        {
+            if (!FamClips.ContainsKey(clip)) return;
+            fw.clip = clip;
+            fw.clipAt = Now;
+        }
+
+        /// <summary>La case de la planche à montrer maintenant : le geste en cours, sinon la boucle de repos (et parfois la fioriture).</summary>
+        private static int FamFrame(FamW fw, float now)
+        {
+            if (fw.clip != null && FamClips.TryGetValue(fw.clip, out Vector2Int c))
+            {
+                float t = now - fw.clipAt;
+                if (t >= 0f)
+                {
+                    int n = Mathf.FloorToInt(t * FamFps);
+                    if (n < c.y) return c.x + n;
+                    if (fw.clip == "mort" && fw.dying) return c.x + c.y - 1; // vide : il n'est plus là
+                    // geste fini : la boucle de repos repart de sa première image (chaque geste finit sur la pose de repos)
+                    fw.idleAt = fw.clipAt + c.y / FamFps;
+                    fw.clip = null;
+                    fw.nextFlourish = fw.idleAt + Random.Range(3f, 6.5f);
+                }
+                else if (fw.clip == "arrive") return c.x;
+            }
+            else if (now >= fw.nextFlourish && !fw.leaving)
+            {
+                // la fioriture part au début d'une boucle : les deux commencent et finissent sur la même pose
+                float loop = 8f / FamIdleFps;
+                fw.clip = "fioriture";
+                fw.clipAt = fw.idleAt + Mathf.Ceil((now - fw.idleAt) / loop) * loop;
+                fw.nextFlourish = float.MaxValue;
+            }
+            int i = Mathf.FloorToInt(Mathf.Max(0f, now - fw.idleAt) * FamIdleFps);
+            return i % 8;
+        }
+
         private void TickFamiliar(FamW fw)
         {
             if (fw.root == null) return;
@@ -122,72 +218,164 @@ namespace Deck.UI
                 if (!fw.leaving) { fw.leaving = true; fw.leaveAt = Now; }
             }
             float now = Now;
-            // au pied du héros, côté anges : les pieds (256 × 452 sur 512) au bas de sa carte
-            Vector2 c = uw != null && uw.root != null ? new Vector2(uw.root.anchoredPosition.x, -uw.root.anchoredPosition.y) : new Vector2(-fw.root.anchoredPosition.x, 0f);
-            float hh = uw != null ? uw.h : fw.size * 2.15f, ww = uw != null ? uw.w : fw.size;
-            // le familier d'un allié reste devant sa propre carte (il ne mord plus sur la carte voisine) ; le mien, en bout de rang, déborde côté anges
-            float side = uw != null && !uw.mine ? 0.30f : 0.22f; // au coin de sa carte, sur le jour entre deux cartes : il cache moins le nom
-            float x = c.x + ww * 0.5f - fw.size * side, y = c.y + hh * 0.5f - fw.lift - fw.size * (452f / 512f - 0.5f);
-            float sx = 1f, sy = 1f, rot = 0f, alpha = 1f, dx = 0f, dy = 0f;
-            float th = now - fw.hopAt;
-            if (th >= 0f && th < 0.45f)
+            // au pied du héros, côté anges : les pieds (128 × 226 de la case de 256) au bas de sa carte
+            if (uw != null && uw.root != null)
             {
-                float u = th / 0.45f;
-                sy = Mathf.Lerp(0.2f, 1f, Mathf.Clamp01(u * 2f)); sx = Mathf.Lerp(1.15f, 1f, u);
-                dy = -Mathf.Sin(u * Mathf.PI) * 34f;
+                Vector2 c = new Vector2(uw.root.anchoredPosition.x, -uw.root.anchoredPosition.y);
+                // le familier d'un allié reste devant sa propre carte (il ne mord plus sur la carte voisine) ; le mien, en bout de rang, déborde côté anges
+                float side = !uw.mine ? 0.30f : 0.22f; // au coin de sa carte, sur le jour entre deux cartes : il cache moins le nom
+                fw.home = new Vector2(c.x + uw.w * 0.5f - fw.size * side, c.y + uw.h * 0.5f - fw.lift - fw.size * (226f / 256f - 0.5f));
+                fw.homeW = uw.w; fw.homeH = uw.h;
             }
+            float x = fw.home.x, y = fw.home.y, ww = fw.homeW, hh = fw.homeH;
+            float s = 1f, alpha = now < fw.showAt ? 0f : 1f, dx = 0f, dy = 0f;
+            int frame = FamFrame(fw, now);
+            // la morsure : le dessin se jette déjà sur l'ange ; la boîte l'accompagne un peu, au plus loin quand les crocs claquent
             float tb = now - fw.biteAt;
-            bool biting = tb >= 0f && tb < 0.35f;
-            fw.img.texture = biting && fw.bite != null ? fw.bite : fw.still;
-            if (biting) dx = Mathf.Sin(tb / 0.35f * Mathf.PI) * 46f;
-            float tf = now - fw.fedAt;
-            if (tf >= 0f && tf < 0.4f) { float s = 1f + 0.22f * Mathf.Sin(tf / 0.4f * Mathf.PI); sx *= s; sy *= s; }
+            if (tb >= 0f && tb < 0.7f) dx = Mathf.Sin(Mathf.Clamp01((tb - 0.15f) / 0.55f) * Mathf.PI) * fw.size * 0.1f;
+            // coup reçu : le dessin recule ; une teinte rouge passe
+            Color tint = Color.white;
             float tu = now - fw.hurtAt;
-            if (tu >= 0f && tu < 0.35f) { dx += Mathf.Sin(tu * 70f) * 7f * (1f - tu / 0.35f); fw.img.color = Color.Lerp(new Color(1f, 0.55f, 0.5f), Color.white, tu / 0.35f); }
-            else if (fw.still != null) fw.img.color = Color.white;
+            if (tu >= 0f && tu < 0.3f) tint = Color.Lerp(new Color(1f, 0.6f, 0.55f), Color.white, tu / 0.3f);
+            if (fw.sheet == null) tint = new Color(0.3f, 0.45f, 0.35f, 1f);
             if (fw.leaving)
             {
                 float tl = now - fw.leaveAt;
-                if (tl >= 0f)
+                if (fw.dying)
                 {
-                    float u = Mathf.Clamp01(tl / 0.6f);
-                    if (fw.swallowed) { dx = Mathf.Lerp(0f, -ww * 0.4f, u); dy = Mathf.Lerp(0f, -hh * 0.35f, u); sx = sy = 1f - u * 0.8f; }
-                    else { rot = -80f * u; dy = u * 10f; }
-                    alpha = 1f - u;
+                    // la planche joue sa mort (âme qui monte, tas de pierres…) ; sa dernière case est vide
+                    if (tl >= FamClips["mort"].y / FamFps + 0.05f) { DestroyNow(fw.root.gameObject); fw.root = null; return; }
+                }
+                else if (fw.swallowed)
+                {
+                    if (tl >= 0f)
+                    {
+                        float u = Mathf.Clamp01(tl / 0.55f), e = u * u;
+                        dx = Mathf.Lerp(0f, -ww * 0.4f, e); dy = Mathf.Lerp(0f, -hh * 0.35f, e); s = 1f - e * 0.8f;
+                        alpha *= 1f - Mathf.Clamp01((u - 0.6f) / 0.4f);
+                        if (u >= 1f) { DestroyNow(fw.root.gameObject); fw.root = null; return; }
+                    }
+                }
+                else if (tl >= 0f)
+                {
+                    // remplacé, ou parti sans effet (fin de combat) : il s'efface
+                    float u = Mathf.Clamp01(tl / 0.35f);
+                    alpha *= 1f - u; s = 1f - 0.15f * u;
                     if (u >= 1f) { DestroyNow(fw.root.gameObject); fw.root = null; return; }
                 }
             }
             fw.root.anchoredPosition = new Vector2(x + dx, -(y + dy));
-            fw.body.localScale = new Vector3(sx, sy, 1f);
-            fw.body.localEulerAngles = new Vector3(0f, 0f, rot);
-            var cg = fw.root.GetComponent<CanvasGroup>() ?? fw.root.gameObject.AddComponent<CanvasGroup>();
-            cg.alpha = alpha;
+            fw.body.localScale = new Vector3(s, s, 1f);
+            if (fw.sheet != null && frame != fw.frame)
+            {
+                int col = frame % FamGrid, row = frame / FamGrid;
+                fw.img.uvRect = new Rect(col / (float)FamGrid, 1f - (row + 1) / (float)FamGrid, 1f / FamGrid, 1f / FamGrid);
+            }
+            fw.frame = frame;
+            fw.img.color = tint;
+            // ses étiquettes (PV, Morsure) partent dès qu'il meurt, s'efface ou est ravalé
+            if (fw.labels != null) fw.labels.gameObject.SetActive(!fw.leaving || now < fw.leaveAt);
+            fw.group.alpha = alpha;
+            fw.group.blocksRaycasts = alpha > 0.5f;
         }
 
-        /// <summary>Un effet de familier, calé sur le moment du coup (at).</summary>
-        private bool FamiliarFx(EventLine l, float at)
+        private static bool IsFamiliarFx(EventLine l) => !string.IsNullOrEmpty(l.vfx) && l.vfx.StartsWith("familier_");
+
+        private FamW CurrentFamiliar(int heroId) => _familiars.TryGetValue(heroId, out FamW fw) && fw.root != null ? fw : null;
+
+        /// <summary>
+        /// Un effet de familier qui commence à « at » ; rend l'heure où il porte (la morsure : quand les crocs claquent).
+        /// Le familier concerné est celui qui est là, sauf si un nouveau doit sortir plus tôt dans ce lot : on le cherche alors à l'heure dite.
+        /// </summary>
+        private float FamiliarFx(EventLine l, float at)
         {
-            if (string.IsNullOrEmpty(l.vfx) || !l.vfx.StartsWith("familier_")) return false;
             string v = l.vfx;
             int owner = v == "familier_mord" ? l.sourceId : l.targetId;
             int amount = l.amount;
-            At(at, () =>
+            FamW cur = !_famArrive.ContainsKey(owner) && _familiars.TryGetValue(owner, out FamW f0) && f0.root != null && !f0.leaving ? f0 : null;
+            switch (v)
             {
-                DebugFamiliarFx = v;
-                if (!_familiars.TryGetValue(owner, out FamW fw) || fw.root == null) return;
-                Vector2 p = new Vector2(fw.root.anchoredPosition.x, -fw.root.anchoredPosition.y);
-                switch (v)
+                case "familier_mord":
                 {
-                    case "familier_mord": fw.biteAt = Now; Sfx.Play("morsure", 0.7f); break;
-                    case "familier_nourri": fw.fedAt = Now; FamNumber(p, "+" + amount, UiKit.Green); Sfx.Play("bonus", 0.6f, 1.2f); break;
-                    case "familier_encaisse": fw.hurtAt = Now; FamNumber(p, "-" + amount, UiKit.Red); Sfx.Hit(amount, true); break;
-                    case "familier_tombe": fw.leaving = true; fw.swallowed = false; fw.leaveAt = Now + 0.1f; Sfx.Play("heros_tombe", 0.5f, 1.4f); break;
-                    case "familier_avale": fw.leaving = true; fw.swallowed = true; fw.leaveAt = Now; Sfx.Play("bonus", 0.6f, 0.8f); break;
-                    default: fw.hopAt = Now; Sfx.Play("bonus", 0.7f, 1.1f); break; // familier_couleuvre / _hydre / _basilic : il arrive
+                    float start = at;
+                    if (cur != null) { start = Mathf.Max(at, cur.biteFree); cur.biteFree = start + 0.75f; } // mord deux fois : la seconde après la première
+                    float snap = start + FamBiteLead;
+                    At(start, () =>
+                    {
+                        DebugFamiliarFx = v; DebugFamiliarBites++;
+                        FamW fw = cur != null && cur.root != null ? cur : CurrentFamiliar(owner);
+                        if (fw == null || fw.leaving) return;
+                        PlayFam(fw, "mord"); fw.biteAt = Now;
+                    });
+                    At(snap, () => Sfx.Play("morsure", 0.7f));
+                    return snap;
                 }
-            });
-            return true;
+                case "familier_nourri":
+                    At(at, () =>
+                    {
+                        DebugFamiliarFx = v;
+                        FamW fw = cur != null && cur.root != null ? cur : CurrentFamiliar(owner);
+                        if (fw == null || fw.leaving) return;
+                        PlayFam(fw, "nourri");
+                        if (amount > 0) FamNumber(FamPos(fw), "+" + amount, UiKit.Green);
+                        Sfx.Play("bonus", 0.6f, 1.2f);
+                    });
+                    return at;
+                case "familier_encaisse":
+                    At(at, () =>
+                    {
+                        DebugFamiliarFx = v;
+                        FamW fw = cur != null && cur.root != null ? cur : CurrentFamiliar(owner);
+                        if (fw == null) return;
+                        if (!fw.dying && !fw.swallowed) PlayFam(fw, "touche");
+                        fw.hurtAt = Now;
+                        FamNumber(FamPos(fw), "-" + amount, UiKit.Red);
+                        Sfx.Hit(amount, true);
+                    });
+                    return at;
+                case "familier_tombe":
+                case "familier_avale":
+                    if (cur != null) { cur.going = true; cur.goingAt = at; }
+                    At(at, () =>
+                    {
+                        DebugFamiliarFx = v;
+                        FamW fw = cur != null && cur.root != null ? cur : CurrentFamiliar(owner);
+                        if (fw == null || fw.dying || fw.swallowed) return;
+                        fw.leaving = true; fw.leaveAt = Now; fw.showAt = Mathf.Min(fw.showAt, Now);
+                        if (v == "familier_tombe") { fw.dying = true; PlayFam(fw, "mort"); Sfx.Play("heros_tombe", 0.5f, 1.4f); }
+                        else { fw.swallowed = true; PlayFam(fw, "touche"); Sfx.Play("bonus", 0.6f, 0.8f); }
+                    });
+                    return at;
+                default:
+                    // familier_couleuvre / _hydre / _basilic : il sort de terre. Le nouveau est posé (caché) juste après ce lot, par UpdateFamiliars.
+                    _famArrive[owner] = at;
+                    At(at, () =>
+                    {
+                        DebugFamiliarFx = v;
+                        FamW fw = CurrentFamiliar(owner);
+                        if (fw == null || fw.leaving) return;
+                        fw.showAt = Mathf.Min(fw.showAt, Now);
+                        PlayFam(fw, "arrive");
+                        fw.idleAt = Now + FamClips["arrive"].y / FamFps;
+                        Sfx.Play("bonus", 0.7f, 1.1f);
+                    });
+                    return at;
+            }
         }
+
+        /// <summary>Le coup pris par le familier (et sa mort) attendait le coup de l'ange qui le porte : il part à son impact.</summary>
+        private void FlushFamiliarHits(List<EventLine> wait, int heroId, float at)
+        {
+            for (int i = 0; i < wait.Count; i++)
+            {
+                EventLine w = wait[i];
+                if (heroId >= 0 && w.targetId != heroId) continue;
+                FamiliarFx(w, at + (w.vfx == "familier_tombe" ? 0.1f : 0f));
+                wait.RemoveAt(i--);
+            }
+        }
+
+        private static Vector2 FamPos(FamW fw) => new Vector2(fw.root.anchoredPosition.x, -fw.root.anchoredPosition.y);
 
         private void FamNumber(Vector2 at, string text, Color col)
         {
