@@ -19,7 +19,7 @@
     if (kind === 3) limb([[x - 16, y - 5], [x + 9, y - 6], [x + 10, y - 19], [x - 8, y - 22], [x - 6, y - 37], [x + 12, y - 39]], 7, fill, 3.5);
   }); }
   function wheel(cx, cy, dir, P, open, sd) {
-    const rot = dir * (P.t * (TAU / 8) + P.act * 2.4);       // 45° par seconde : la boucle de repos d'une seconde se referme
+    const rot = dir * (P.t * (TAU / 8) + (P.spin === undefined ? P.act * 2.4 : P.spin));       // 45° par seconde : la boucle de repos d'une seconde se referme
     begin(sd); ring(cx, cy, 96, 62, YELLOW, 6);
     for (let i = 0; i < 8; i++) { const a = rot + i * TAU / 8; begin(sd + 1 + i); almond(cx + Math.cos(a) * 79, cy + Math.sin(a) * 79, 13, 8, RED, { rot: a + Math.PI / 2, open: open === undefined ? (P.act > 0.3 ? 1 : blinkAt(P, i + (dir > 0 ? 0 : 8))) : open, lw: 0.9 }); }
     begin(sd + 10);
@@ -66,7 +66,9 @@
   Fu.HOST = HOST;
 
   // Le personnage, sans le cadre. o : k (0 habits vides, 1 fusionné) et, pour jouer la métamorphose pièce par pièce :
-  // head, sun, horn, arm, chair, lev, eyeOpen, wheels (ouverture des yeux des roues), noWheels, noGround, noMinis, noChair, flip
+  // head, sun, horn, arm, chair, lev, eyeOpen, wheels (ouverture des yeux des roues), noWheels, noGround, noMinis, noChair, flip,
+  // soul (l'âme rouge du possédé parmi les minuscules), under (ce qui dépasse sous la chasuble), crownDy, crownRot,
+  // eyeAbs, eyeMix, eyeClip, eyeK (taille de l'œil), eyeSpin (tour de ses rayons), inside (dessin glissé derrière la chasuble), only ('eye' ou 'crown') ; P.spin : tour en plus des roues
   Fu.figure = function (animal, P, o) {
     o = Object.assign({}, o || {}); P = P || Fu.idle(0); const H = HOST[animal] || HOST.rat, c = G.ctx, u0 = G.u, t = P.t || 0;
     const k = o.k === undefined ? 1 : o.k, pick = (v, d) => v === undefined ? d : v;
@@ -75,6 +77,19 @@
     const lev = -(20 * kLev + 5 * kLev * Math.sin(t * TAU)) - breathe * k;
     o._horn = kHorn; o._blink = o.blink !== undefined ? o.blink : ((t * 0.5) % 1 > 0.93 ? 1 : 0); o._mouth = pick(o.mouth, P.st > 0.1 ? P.st : 0);
     c.save(); if (o.flip) { c.translate(512, 0); c.scale(-1, 1); }
+    // l'œil de Melchisédech : il flotte là où devrait être le visage, il monte au-dessus de la tête de son hôte.
+    // eyeAbs + eyeMix : une hauteur imposée (carte) et son poids ; eyeClip : coupé au ras du col (il en sort, il y plonge)
+    const drawEye = () => {
+      let ey = lerp(318, 232, kHead) - breathe - 6 * P.act + lev * (kHead > 0 ? 1 : 0); if (o.eyeMix) ey = lerp(ey, o.eyeAbs, o.eyeMix);
+      const ek = pick(o.eyeK, 1), ew = (lerp(30, 25, kHead) + 16 * P.act) * ek, eh = (lerp(18, 15, kHead) + 12 * P.act) * ek;
+      c.save(); if (o.eyeClip) { c.beginPath(); c.rect(-400, -1400, 1312, 1400 + 384 - breathe + lev); c.clip(); }
+      begin(494); if (P.act > 0.3) rays(256, ey, eh + 10 * ek, eh + 26 * ek, eh + (44 + 10 * P.act) * ek, 14, CREAM, RED, 2, pick(o.eyeSpin, 0));
+      begin(496); almond(256, ey, ew, eh, '#d8392b', { slit: 1, open: pick(o.eyeOpen, P.act > 0.2 ? 1 : blinkAt(P, 21)), lx: pick(o.lookX, 0), ly: pick(o.lookY, 0) });
+      c.restore();
+    };
+    const drawCrown = () => { begin(498); c.save(); c.translate(256, lerp(250, 178, kHead) - breathe - 10 * P.act + lev * (kHead > 0 ? 1 : 0) + pick(o.crownDy, 0)); c.rotate(-0.12 + sway * 2 + 0.1 * P.act + pick(o.crownRot, 0)); Fu.crown(); c.restore(); };
+    if (o.only === 'crown') { drawCrown(); c.restore(); return; }
+    if (o.only === 'eye') { drawEye(); c.restore(); return; }
     // les deux roues d'yeux, derrière
     if (!o.noWheels) { wheel(128, 262, 1, P, o.wheels, 300); wheel(384, 262, -1, P, o.wheels, 330); }
     // le soleil rouge du possédé, derrière sa tête
@@ -91,12 +106,22 @@
       begin(400);
       const tx = 96 + 5 * Math.sin(t * TAU * 2) * (0.3 + P.act), ty = 648 - 16 * P.act - 10 * P.hop * (P.act > 0 ? 1 : 0);
       [-10, -4, 2, 8].forEach((d, i) => line([[cuffL[0] + d, cuffL[1] + 8], [tx + (i - 1.5) * 9, ty - 34 - (i % 2) * 8]], 2, INK, 0));
-      const kinds = [1, 0, 2, 3].filter(q => k < 0.5 || q !== KIND[animal]), spots = [[tx, ty], [404, 650], [444, 652], [54, 652]];
-      kinds.forEach((q, i) => { begin(410 + i); mini(q, spots[i][0], spots[i][1], k < 0.5 && i === 0 ? RED : CREAM); });
+      const K = KIND[animal], spots = [[tx, ty], [404, 650], [444, 652], [54, 652]];
+      if (o.soul !== undefined) {
+        // pour le film de fusion : les autres âmes gardent leur place ; celle du possédé, rouge, s'en va quand il est pris (soul de 1 à 0)
+        [1, 0, 2, 3].filter(q => q !== K).forEach((q, i) => { begin(410 + i); mini(q, spots[i][0], spots[i][1], CREAM); });
+        if (K !== undefined && o.soul > 0.02) { begin(414); c.save(); c.globalAlpha *= clamp(o.soul * 1.5, 0, 1); mini(K, spots[3][0], spots[3][1] - (1 - o.soul) * 60, RED); c.restore(); }
+      } else {
+        const kinds = [1, 0, 2, 3].filter(q => k < 0.5 || q !== K);
+        kinds.forEach((q, i) => { begin(410 + i); mini(q, spots[i][0], spots[i][1], k < 0.5 && i === 0 ? RED : CREAM); });
+      }
     }
     if (!o.noShoes) { begin(420); Fu.shoes(); }
     // ce qui dépasse sous la chasuble
-    if (k > 0.5 && H.under) { begin(430); c.save(); c.globalAlpha *= clamp((k - 0.5) * 4, 0, 1); H.under(lev); c.restore(); }
+    const kUnder = pick(o.under, k > 0.5 ? clamp((k - 0.5) * 4, 0, 1) : 0);
+    if (kUnder > 0.02 && H.under) { begin(430); c.save(); c.globalAlpha *= clamp(kUnder * 3, 0, 1); c.translate(0, 600 + lev); c.scale(1, E.back(clamp(kUnder, 0, 1))); c.translate(0, -(600 + lev)); H.under(lev); c.restore(); }
+    // ce qui se glisse dans les habits, derrière la chasuble (le film de fusion y descend le pantin)
+    if (o.inside) { c.save(); o.inside(); c.restore(); }
     // les habits
     c.save(); c.translate(256, 470); c.rotate(sway); c.translate(-256, -470);
     const sleeve = (side, cuff, elb) => {
@@ -127,13 +152,8 @@
       begin(490); const cy = 378 - breathe + lev, fr = []; for (let i = 0; i <= 10; i++) { const a = Math.PI * i / 10; fr.push([256 + Math.cos(a) * 36, cy + Math.sin(a) * 13]); } for (let i = 10; i >= 0; i--) { const a = Math.PI * i / 10; fr.push([256 + Math.cos(a) * 27, cy + Math.sin(a) * 5 - 1]); }
       c.save(); c.globalAlpha *= clamp(kHead * 4, 0, 1); shape(fr, CREAM, 4.5); c.restore();
     }
-    // l'œil de Melchisédech : il flottait là où devrait être le visage, il monte au-dessus de la tête de son hôte
-    if (!o.noEye) {
-      const ey = lerp(318, 232, kHead) - breathe - 6 * P.act + lev * (kHead > 0 ? 1 : 0), ew = lerp(30, 25, kHead) + 16 * P.act, eh = lerp(18, 15, kHead) + 12 * P.act;
-      begin(494); if (P.act > 0.3) rays(256, ey, eh + 10, eh + 26, eh + 44 + 10 * P.act, 14, CREAM, RED, 2);
-      begin(496); almond(256, ey, ew, eh, '#d8392b', { slit: 1, open: pick(o.eyeOpen, P.act > 0.2 ? 1 : blinkAt(P, 21)), lx: pick(o.lookX, 0), ly: pick(o.lookY, 0) });
-    }
-    if (!o.noCrown) { begin(498); c.save(); c.translate(256, lerp(250, 178, kHead) - breathe - 10 * P.act + lev * (kHead > 0 ? 1 : 0) + pick(o.crownDy, 0)); c.rotate(-0.12 + sway * 2 + 0.1 * P.act + pick(o.crownRot, 0)); Fu.crown(); c.restore(); }
+    if (!o.noEye) drawEye();
+    if (!o.noCrown) drawCrown();
     // les mains, et ce qu'elles tiennent
     if (kArm > 0.5 && !H.noArms) {
       const al = clamp((kArm - 0.5) * 4, 0, 1); c.save(); c.globalAlpha *= al;
@@ -154,8 +174,11 @@
     o = Object.assign({ flip: true }, o || {}); const c = G.ctx, u0 = G.u, a0 = G.amp, s0 = G.step; G.u = 1; G.amp = 1.5; G.step = 14;
     c.fillStyle = CREAM; c.fillRect(0, 0, 512, 800);
     c.fillStyle = o.sky || SKY; c.fillRect(40, 96, 432, 592);
-    c.save(); c.beginPath(); c.rect(40, 96, 432, 592); c.clip(); Fu.figure(animal, P, o); c.restore();
+    c.save(); c.beginPath(); c.rect(40, 96, 432, 592); c.clip(); Fu.figure(animal, P, o.crownOut || o.eyeOut ? Object.assign({}, o, { noCrown: o.crownOut || o.noCrown, noEye: o.eyeOut || o.noEye }) : o); c.restore();
     Fu.frame(o.name === undefined ? 'MELCHISEDECH' : o.name);
+    // l'œil et la couronne peuvent sortir du cadre (film de fusion)
+    if (o.eyeOut && !o.noEye) Fu.figure(animal, P, Object.assign({}, o, { only: 'eye', inside: null }));
+    if (o.crownOut && !o.noCrown) Fu.figure(animal, P, Object.assign({}, o, { only: 'crown', inside: null }));
     G.u = u0; G.amp = a0; G.step = s0;
   };
   Fu.frame = function (name, numeral) {

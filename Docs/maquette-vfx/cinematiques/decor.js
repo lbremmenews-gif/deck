@@ -23,12 +23,14 @@
     });
   };
   // un pan de la toile, de x0 à x1 (dans le panorama) : jour, et la nuit là où la couleur n'est pas encore revenue
-  // wipe : { x, y, r } en coordonnées du panorama (x) et hauteur (y vers le haut), r le rayon déjà rendu au jour ; null = nuit entière ; 'jour' = jour entier
+  // wipe : { x, y, r } en coordonnées du monde (x) et hauteur (y vers le haut), r le rayon déjà rendu au jour ; null = nuit entière ; 'jour' = jour entier ;
+  // { x, y, r, inv: true } : l'inverse, la nuit tombe dans le rayon r
   D.panel = function (x0, x1, wipe) {
     const c = G.ctx, w = x1 - x0, H = D.BH;
     const e = x1 < 3000 ? 3 : 0;   // les pans se recouvrent d'un rien : pas de fente entre deux
     if (wipe === 'jour') c.drawImage(D.backdrop('jour'), x0, 0, w + e, H, 0, -H, w + e, H);
     else if (!wipe) c.drawImage(D.backdrop('nuit'), x0, 0, w + e, H, 0, -H, w + e, H);
+    else if (wipe.inv) { c.drawImage(D.backdrop('jour'), x0, 0, w + e, H, 0, -H, w + e, H); c.save(); c.beginPath(); c.rect(0, -H, w + e, H); c.clip(); c.beginPath(); c.arc(wipe.x + 1500 - x0, -wipe.y, wipe.r, 0, TAU); c.clip(); c.drawImage(D.backdrop('nuit'), x0, 0, w + e, H, 0, -H, w + e, H); c.restore(); }   // inv : la nuit gagne depuis le centre
     else { c.drawImage(D.backdrop('jour'), x0, 0, w + e, H, 0, -H, w + e, H); c.save(); c.beginPath(); c.rect(0, -H, w + e, H); c.arc(wipe.x + 1500 - x0, -wipe.y, wipe.r, 0, TAU); c.clip('evenodd'); c.drawImage(D.backdrop('nuit'), x0, 0, w + e, H, 0, -H, w + e, H); c.restore(); }
     begin(1010 + Math.round(x0 / 50)); const u = G.u; G.u = 1; line([[0, -H], [w, -H]], 5, INK, 1.2); if (x0 % 1500 === 0) line([[0, 0], [0, -H]], 5, INK, 1.2); if (x1 % 1500 === 0) line([[w, 0], [w, -H]], 5, INK, 1.2); G.u = u;
   };

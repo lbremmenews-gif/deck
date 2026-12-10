@@ -2,6 +2,7 @@
 //   node rendu.js planche <film> <t0> <t1> <n> [colonnes] [largeur d'une vignette] [options json]   → out/<film>_planche.jpg
 //   node rendu.js image <film> <t> [largeur] [options json]                                         → out/<film>_<t>.jpg
 //   node rendu.js video <film> <dossier> [t0] [t1] [part] [parts] [options json]                    → <dossier>/%05d.jpg
+// OUT=nom.jpg devant « planche » ou « image » change le nom du fichier (pour en rendre plusieurs à la fois).
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const HERE = __dirname, VFX = require('path').resolve(__dirname, '..');
 const FILES = ['moteur.js', 'acteurs.js', 'gestes.js', 'fusion.js', 'livre.js', 'decor.js', 'victoire.js', 'victoire2.js', 'fusionfilm.js', 'intro.js', 'essai.js', 'cartes.js'];
@@ -38,10 +39,10 @@ const save = (dataUrl, file) => fs.writeFileSync(file, Buffer.from(dataUrl.split
     if (mode === 'planche') {
       const t0 = +a[0], t1 = +a[1], n = +a[2], cols = +(a[3] || 4), w = +(a[4] || 480), opt = a[5] ? JSON.parse(a[5]) : {};
       const times = []; for (let i = 0; i < n; i++) times.push(n === 1 ? t0 : t0 + (t1 - t0) * i / (n - 1));
-      const out = path.join(HERE, 'out', film + '_planche.jpg'); save(await p.evaluate(([f, ts, c, w, o]) => window.sheet(f, ts, c, w, o), [film, times, cols, w, opt]), out); console.log(out);
+      const out = path.join(HERE, 'out', process.env.OUT || (film + '_planche.jpg')); save(await p.evaluate(([f, ts, c, w, o]) => window.sheet(f, ts, c, w, o), [film, times, cols, w, opt]), out); console.log(out);
     } else if (mode === 'image') {
       const t = +a[0], w = +(a[1] || 1920), opt = a[2] ? JSON.parse(a[2]) : {};
-      const out = path.join(HERE, 'out', film + '_' + t.toFixed(2) + '.jpg'); save(await p.evaluate(([f, t, o, w]) => window.frameJpg(f, t, o, w, 0.92), [film, t, opt, w]), out); console.log(out);
+      const out = path.join(HERE, 'out', process.env.OUT || (film + '_' + t.toFixed(2) + '.jpg')); save(await p.evaluate(([f, t, o, w]) => window.frameJpg(f, t, o, w, 0.92), [film, t, opt, w]), out); console.log(out);
     } else if (mode === 'video') {
       const dir = a[0]; fs.mkdirSync(dir, { recursive: true });
       const info = await p.evaluate(f => ({ dur: window.FILMS[f].dur, fps: window.FILMS[f].fps || 24 }), film);
