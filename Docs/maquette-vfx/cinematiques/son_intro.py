@@ -162,7 +162,10 @@ def construire(musique_seule=False, sans_musique=False, ecrire=True, MASTER=1.4)
         S(tp + JUMP / 2, 'carte_pioche', 0.5, pan, 1.0 + 0.13 * i); M.add(tp + JUMP / 2, declic(2500 + 400 * i, 0.09, 174 + i), gain=0.22, pan=pan)   # il devient sa carte
         M.add(tp + JUMP / 2, scintille(0.4, 178 + i, 2200, 5200, n=8), gain=0.09, pan=pan)
         M.add(tp + JUMP, choc(0.2, 170, 80, 182 + i, 0.5), gain=0.3, pan=pan); S(tp + JUMP, 'carte_jouee', 0.22, pan, 1.3)                             # la carte se pose sur la page
-    M.add(tQ + 0.45, grincement(1.15, 110, 70, 87), gain=0.3, pan=0.1); M.add(tQ + 0.6, papier(0.9, 88), gain=0.3, pan=0.1)
+    M.add(tQ + 0.3, grincement(1.3, 110, 70, 87), gain=0.3, pan=0.1); M.add(tQ + 0.6, papier(0.9, 88), gain=0.3, pan=0.1)
+    for i in range(4):                                                    # les cartes tombent à la renverse, celle du pli d'abord (livre animé)
+        tf = tQ + 0.42 + (3 - i) * 0.14; pan = -0.5 + 0.3 * i
+        M.add(tf + 0.08, papier(0.2, 194 + i), gain=0.2, pan=pan); S(tf + 0.28, 'carte_jouee', 0.3, pan, 1.5 - 0.1 * i); M.add(tf + 0.3, choc(0.12, 240, 120, 198 + i, 0.4), gain=0.24, pan=pan)
     M.add(tQ + 1.6, choc(1.5, 86, 30, 89, 0.7), gain=0.75); M.add(tQ + 1.6, papier(0.3, 90), gain=0.4)
     S(tQ + 1.95, 'presage', 0.45, 0.05, 0.7); S(tQ + 2.0, 'murmure', 0.4, 0.05, 0.7)
     for f, w in [(82.4, 1.0), (123.5, 0.5), (164.8, 0.3)]: M.add(tQ + 1.9, cloche(f, 1.7, (1, 2.0, 3.0), (1, 0.3, 0.1)), gain=0.2 * w)

@@ -30,6 +30,9 @@
   const headOf = I.headOf = (n, dx, dy) => [HX[n] + ({ snake: 40, toad: 0, rat: 8, owl: 0 })[n] + (dx || 0), GY - A.height[n] * U - ({ snake: 48, toad: 14, rat: 30, owl: 30 })[n] + (dy || 0)];
   const crownSpot = I.crownSpot = n => M.local({ x: HX[n], y: GY, u: U }, K.TOP[n]);
 
+  // la languette au pied d'une découpe de livre animé (repère de la découpe, pieds en 0) : le pli de carton autour duquel elle bascule
+  I.tab = function (n, u, w) { w = w || ({ snake: 62, toad: 74, rat: 52, owl: 64, fish: 62, dog: 64 })[n] * u * 0.62; begin(4300 + w | 0); shape([[-w, 3], [-w + 5, -7], [w - 5, -7], [w, 3]], '#fbf6ea', 3); };
+
   // ---------------------------------------------------------------- A. Le Livre s'ouvre
   function sceneA(c, t) {
     G.amp = 2.0; G.step = 16; G.lwk = 1.36; G.ctx = c; G.u = 1; V.kx = -0.26; V.ky = 0.5;
@@ -38,9 +41,13 @@
     const sh = CN.shake(t - 3.3, 7, 0.3); cam.sx = sh[0]; cam.sy = sh[1];
     Bk.land(c, cam, {});
     const sp = [];
+    // Des figurines de livre animé : chacune est couchée sur le dos, à plat sur la page, tant que son temps n'est pas venu ;
+    // puis elle se dresse d'un coup sur son pli, dépasse un peu la verticale, et se cale.
     HEROES.forEach((n, i) => {
-      const t0 = T(2) + i * BEAT, k = pop(t, t0, 0.36); if (k <= 0) return;
-      sp.push({ where: 'L', x: [1215, 925, 635, 345][i], z: 430, h: 150, free: true, o: i, draw: () => { c.save(); c.scale(1, k); A.shadow(0, 4, 70, 0.14); M.draw(n, { x: 0, y: 0, u: 1.7 }, M.pose(n, t < t0 + 0.5 ? 'cheer' : 'idle', t, (t - t0) * 13)); c.restore(); } });
+      const t0 = T(2) + i * BEAT, d = t - t0, up = d <= 0 ? 0 : 1 - Math.exp(-d * 13) * Math.cos(d * 17), al = clamp(up, 0, 1);
+      sp.push({ where: 'L', x: [1215, 925, 635, 345][i], z: 430, h: 150, o: i, tip: -(Math.PI / 2) * (1 - up), draw: () => {
+        I.tab(n, 1.7); A.shadow(0, 4, 70, 0.14 * al);
+        M.draw(n, { x: 0, y: 0, u: 1.7 }, d <= 0 ? M.pose(n, 'idle', 0, i * 2) : M.pose(n, t < t0 + 0.5 ? 'cheer' : 'idle', t, (t - t0) * 13)); } });
     });
     const eye = ss(0.42, 0.78, t);
     Bk.draw(c, cam, { th, sprites: sp, eye, lx: 0.7 * S((t - 0.8) * 4.2) * ss(0.8, 1.0, t), ly: 0.2, behind: () => Bk.tufts(cam, {}) });

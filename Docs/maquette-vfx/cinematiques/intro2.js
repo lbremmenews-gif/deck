@@ -418,22 +418,24 @@
   const KX = [1215, 925, 635, 345], KU = 1.7, CH = 318;                       // leur place sur la page de gauche, leur taille, la hauteur d'une carte
   const tP = HEROES.map((n, i) => T(46.75) + i * BEAT), JUMP = 0.38;          // l'instant où chacun saute ; la durée du saut
   const tQ = T(48) - 0.35;                                                    // l'heure de référence de la fermeture (elle commence à tQ + 0,45)
-  I.END = tQ + 3.645; I.tP = tP; I.tQ = tQ;
+  const FALL = 0.3, tFall = HEROES.map((n, i) => tQ + 0.42 + (3 - i) * 0.14);   // la fermeture : les cartes se couchent, celle du pli d'abord
+  I.END = tQ + 3.645; I.tP = tP; I.tQ = tQ; I.tFall = tFall; I.FALL = FALL;
   const damp = (d, f, k) => d < 0 ? 0 : Math.exp(-d * k) * Math.cos(d * f);
-  function heroToCard(c, n, i, t, fold) {
-    const d = t - tP[i], prev = i > 0 ? t - tP[i - 1] : -9;
-    c.save(); c.scale(1, fold);
+  function heroToCard(c, n, i, t, lay) {
+    const d = t - tP[i], prev = i > 0 ? t - tP[i - 1] : -9, sha = 0.14 * (1 - clamp(lay * 3, 0, 1));
+    c.save();
     if (d < JUMP / 2) {                                                        // encore lui : il regarde son voisin changer, s'accroupit, saute et tourne
       const k = clamp(d / JUMP, 0, 1), up = d > 0 ? 150 * 4 * k * (1 - k) : 0, sx = d > 0 ? Math.cos(Math.PI * E.io2(k)) : 1;
       const cr = E.io2(seg(t, tP[i] - 0.2, tP[i])), jolt = prev > -0.02 && prev < 0.3 ? E.arc(clamp(prev / 0.3, 0, 1)) : 0;
       const pose = Object.assign(M.pose(n, 'idle', t, t * 3 + i), { wide: t > tK + 0.3, look: prev > -0.15 ? [-1, -0.1] : [0.9, -0.5], sq: 0.22 * cr * (d > 0 ? 1 - k * 2 : 1) - 0.12 * (d > 0 ? E.arc(k * 2) : 0) });
-      A.shadow(0, 4, 70 * (1 - 0.3 * (up / 150)), 0.14);
+      I.tab(n, KU); A.shadow(0, 4, 70 * (1 - 0.3 * (up / 150)), sha);
       c.translate(0, -up - 14 * jolt); c.scale(Math.max(0.04, sx), 1);
       M.draw(n, { x: 0, y: 0, u: KU }, pose);
     } else {                                                                   // la carte : elle finit de tourner, retombe, s'écrase un peu, se redresse
       const k = clamp(d / JUMP, 0, 1), up = k < 1 ? 150 * 4 * k * (1 - k) : 0, sx = k < 1 ? -Math.cos(Math.PI * E.io2(k)) : 1, dl = d - JUMP;
       const sq = dl > 0 ? 0.2 * Math.exp(-dl * 9) * Math.cos(dl * 19) : -0.06 * E.arc(k), rot = dl > 0 ? 0.05 * damp(dl, 17, 6) * (i % 2 ? -1 : 1) : 0;
-      A.shadow(0, 4, 92 * (1 - 0.3 * (up / 150)), 0.14);
+      I.tab(n, KU, 96); A.shadow(0, 4, 92 * (1 - 0.3 * (up / 150)), sha);
+      if (lay > 0.02) { c.save(); c.globalAlpha *= 0.2 * clamp(lay * 1.5, 0, 1); CN.withAmp(0, () => { begin(4290 + i); shape([[-CH * 0.32 + 7, 5], [-CH * 0.32 + 7, -CH + 6], [CH * 0.32 + 7, -CH + 6], [CH * 0.32 + 7, 5]], INK, 0); }); c.restore(); }   // couchée : son ombre sur la page
       c.translate(0, -up); c.rotate(rot); c.scale(1 + sq * 0.4, 1 - sq);
       K.tarot(A.CLASSE[n], 0, -CH / 2 - 2, CH, { time: t + i * 0.37, kx: Math.max(0.04, sx), shadow: 0 });
     }
@@ -448,7 +450,7 @@
   }
   function sceneEnd(c, t) {
     G.amp = 2.0; G.step = 16; G.lwk = 1.36; G.ctx = c; G.u = 1; V.kx = -0.26; V.ky = 0.5;
-    const th = E.io3(seg(t, tQ + 0.45, tQ + 1.6)) * Math.PI, L = Math.log;
+    const th = E.io3(seg(t, tQ + 0.3, tQ + 1.6)) * Math.PI, L = Math.log;
     // la caméra : près des héros pendant qu'ils changent ; elle recule pour voir tout le Livre ; puis elle vient sur la couverture
     const cam = CN.kf(t, [[tK, { x: -790, y: 150, z: 430, lz: L(1.0) }], [tP[2] - 0.1, { x: -790, y: 150, z: 430, lz: L(1.0) }], [tQ + 0.5, { x: -30, y: 60, z: 500, lz: L(0.565) }], [tQ + 1.9, { x: -760, y: 106, z: 500, lz: L(0.88) }]]);
     cam.zoom = Math.exp(cam.lz);
@@ -456,9 +458,12 @@
     tP.forEach(tp => { const q = CN.shake(t - tp - JUMP, 4, 0.18); cam.sx += q[0]; cam.sy += q[1]; });
     Bk.land(c, cam, {});
     // les quatre héros sont sur la page : des figurines de livre animé. Ils deviennent leurs cartes, qui se replient quand le Livre se referme
-    const sp = [], fold = 1 - E.io2(seg(t, tQ + 0.5, tQ + 1.0));
-    if (fold > 0.02) HEROES.forEach((n, i) => {
-      sp.push({ where: 'L', x: KX[i], z: 430, h: 150, free: true, o: i, draw: () => { heroToCard(c, n, i, t, fold); } });
+    // Quand le Livre se referme, elles tombent à la renverse l'une après l'autre, celle du pli d'abord : chacune bascule sur sa languette,
+    // claque à plat sur la page, rebondit d'un rien (I.tFall : l'instant où chacune commence à tomber ; elle met FALL à se coucher).
+    const sp = [];
+    if (th < 3.1) HEROES.forEach((n, i) => {
+      const d = t - tFall[i], k = clamp(d / FALL, 0, 1), dl = d - FALL, lay = k < 1 ? Math.pow(k, 1.9) : 1 - 0.07 * Math.exp(-dl * 13) * Math.abs(Math.sin(dl * 21));
+      sp.push({ where: 'L', x: KX[i], z: 430, h: 150, o: i, tip: -(Math.PI / 2) * lay, draw: () => { heroToCard(c, n, i, t, lay); } });
       sp.push({ where: 'L', x: KX[i], z: 429, h: 150, free: true, o: 10 + i, draw: () => { changeFx(c, i, t); } });
     });
     const eye = ss(tQ + 1.95, tQ + 2.3, t);
