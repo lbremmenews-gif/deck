@@ -60,7 +60,7 @@ namespace Deck.UI
             switch (place)
             {
                 case "peage": return "Vote à patte levée. Un sac = le fardeau pour ce joueur : " + F.ArcanaGame.TollCurses + " cartes mortes dans son jeu, jusqu'à la fin. Nul ne le porte sans l'avoir voté lui-même. À égalité, le Chef tranche.";
-                case "sacre": return "Vote à patte levée. Celui qui a le plus de voix est couronné. À égalité, le Chef tranche.";
+                case "sacre": return "Vote à patte levée. La couronne va à qui a le plus de voix. À égalité, le Chef tranche.";
                 case "bras": return "Vote à patte levée. Le bras d'un joueur, ou rien. À égalité, le Chef tranche.";
                 default: return "Vote à patte levée. À égalité, le Chef tranche.";
             }
