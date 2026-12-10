@@ -23,3 +23,15 @@ Demande de Loïc du 10 décembre : « je veux un event rare qui est les backroom
 - Pour le voir tout de suite : `Game.ForceEvent("backrooms")`.
 - Tests : `Rules.Tests/BackroomsTests.cs`. Mesure : `BACKROOMS=1` ou `0` devant `cartejeu 600` (robots qui choisissent au hasard : la table gagne 55 à 59 % avec, 57 à 58 % sans).
 - Pas de voix du Lecteur, exprès : on est tombé hors du Livre.
+
+## Le néon cassé et l'œil (retours de Loïc, 10 décembre après-midi)
+
+- Le tube au-dessus de « La porte au néon » est cassé : un fil a lâché, il pend de travers. Il tient 2 s, clignote, reste mort près de 2 s
+  (la pièce s'assombrit un peu), puis repart en deux étincelles. Bruit `neon` : un claquement sec quand il lâche, plus grave quand il repart.
+  Horloge : `CombatScreen.BackroomNeon` (boucle de 7 s). Images `Resources/Ui/neon_casse_allume`, `neon_casse_eteint`, `neon_etincelle`.
+- L'œil dans le noir de « La porte entrouverte » cligne, puis se ferme lentement, s'éteint près de 3 s et revient. Bruit `paupiere`, tout bas.
+  Horloge : `CombatScreen.BackroomEye` (boucle de 11 s). Images `Resources/Ui/oeil_porte_ouvert`, `oeil_porte_mi`, `oeil_porte_ferme`.
+- Les mêmes horloges sont dans `Docs/maquette-vfx/backrooms.js`, qui sait aussi rendre un film de la maquette (5e argument : un dossier d'images).
+- Retours du PC corrigés dans le même lot : bouton du possédé au bas de la feuille (1310, 946), phrase du bas raccourcie, plus de rayons sous
+  le premier néon du plafond (colonne des PV), textes des portes plus gros et plus foncés, le lot B vote siège par siège
+  (`Submit` parle toujours pour le siège affiché).
