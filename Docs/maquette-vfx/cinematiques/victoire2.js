@@ -211,8 +211,8 @@
     if (fz >= 0) { const q = CN.shake(fz, 40, 0.6); sh = [sh[0] * 0.3 + q[0], sh[1] * 0.3 + q[1]]; }
     cam.sx = sh[0]; cam.sy = sh[1];
     Bk.land(c, cam, {});
-    const sp = Vi.sceneryAt(ta, th), foldR = d => 1 - ss(0.1 + 0.5 * (1 - d / PW), 0.42 + 0.5 * (1 - d / PW), th);
-    sp.push({ where: 'R', x: CX, z: ZS, o: 1, h: 60, fold: foldR(CX), draw: () => Vi.debris(cast) });
+    const sp = Vi.sceneryAt(ta, th);
+    sp.push({ where: 'R', x: CX, z: ZS, o: 1, h: 60, tip: D.debrisTip(th), draw: () => Vi.debris(cast) });
     const drawRun = () => runners(c, ta, cast, th, {});
     if (fz < 0) sp.push({ where: 'W', x: 0, y: 0, z: ZS, o: 5, draw: drawRun });
     Bk.draw(c, cam, { th, sprites: sp, behind: () => Bk.tufts(cam, {}), front: () => { if (fz >= 0) { slamFx(c, fz, true); onStage(c, drawRun); } } });

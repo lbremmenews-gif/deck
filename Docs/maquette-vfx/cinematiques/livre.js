@@ -159,9 +159,49 @@
         // l'ombre du couvercle sur la page de gauche
         if (th > Math.PI / 2 && V.ky > 0.01) { const x0 = Math.max(-PW, PW * Math.cos(th)); c.save(); c.globalAlpha = 0.1 + 0.3 * ss(Math.PI / 2, Math.PI, th); CN.withAmp(0, () => poly([[x0, 0, 0], [0, 0, 0], [0, 0, PD], [x0, 0, PD]], INK, 0)); c.restore(); }
       }
-      const list = (S.sprites || []).filter(s => !(s.where === 'R' && nv < -0.004 && !S.noBook)).sort((a, b) => (b.z - a.z) || ((a.o || 0) - (b.o || 0)));
+      // Les découpes. Celles qui ont un « tip » sont des cartons collés sur la page par un pli, au pied : elles basculent autour de ce pli
+      // (tip en radians : vers nous si positif, 0 = debout, π/2 = couchée à plat) et se dessinent dans leur vrai plan, recto ou verso.
+      const all = (S.sprites || []).filter(s => !(s.where === 'R' && nv < -0.004 && !S.noBook)), zc = S.zcut === undefined ? 330 : S.zcut;
+      all.forEach(s => { if (s.pleat !== undefined && s.tip === undefined) s.tip = 0; if (s.tip !== undefined) { const n = s.where === 'R' ? [-Math.sin(th), Math.cos(th)] : [0, 1]; s._n = n; s._face = Math.cos(s.tip) - Math.sin(s.tip) * (n[0] * V.kx + n[1] * V.ky); } });
+      const byZ = (a, b) => (b.z - a.z) || ((a.o || 0) - (b.o || 0)), lying = s => s.tip !== undefined && s._face < 0;
+      const order = l => l.filter(s => !lying(s) && s.z > zc).sort(byZ).concat(l.filter(lying).sort((a, b) => (a.z - b.z) || ((a.o || 0) - (b.o || 0))), l.filter(s => !lying(s) && s.z <= zc).sort(byZ));
+      // passé la verticale, la page de droite est derrière tout ce qui tient sur celle de gauche
+      const list = th > Math.PI / 2 && !S.noBook ? order(all.filter(s => s.where === 'R')).concat(order(all.filter(s => s.where !== 'R'))) : order(all);
       for (const s of list) {
         c.save();
+        if (s.where === 'A') { s.draw(s, 1); c.restore(); continue; }                // « A » : la découpe se place elle-même, dans le repère du monde
+        if (s.tip !== undefined) {
+          const n = s._n, e1 = s.where === 'R' ? [Math.cos(th), -Math.sin(th)] : [1, 0];
+          let O = s.where === 'R' ? pr(R(th, s.x, s.z, s.y || 0)) : P3(s.where === 'L' ? -s.x : s.x, s.where === 'L' ? (s.y || 0) : (s.y === undefined ? YE : s.y), s.z);
+          // sous le couvercle, tout s'assombrit
+          const dark = s.where === 'L' && th > Math.PI / 2 && !S.noBook && s.x < -PW * Math.cos(th) + 120 ? 1 - 0.16 * ss(Math.PI / 2, Math.PI, th) : 1;
+          const lit = lum => { c.filter = lum < 0.985 ? 'brightness(' + lum.toFixed(3) + ')' : 'none'; };
+          if (s.pleat !== undefined && s.pleat > 0.0005) {
+            // un carton plié en accordéon (s.pn plis, haut de s.h, large de s.pw[0] à s.pw[1]) : il se tasse sur place, un pli vers nous, un pli vers le fond
+            const np = s.pn || 4, hs = s.h / np, cs = Math.cos(s.pleat), sn = Math.sin(s.pleat), nvs = n[0] * V.kx + n[1] * V.ky, x0 = s.pw[0], x1 = s.pw[1], al = clamp(s.pleat * 5, 0, 1);
+            for (let k = 0; k < np; k++) {
+              const fw = k % 2 === 0, sg = fw ? sn : -sn, B = [-n[0] * cs + V.kx * sg, n[1] * cs - V.ky * sg], face = cs - sg * nvs;
+              c.save(); c.transform(e1[0], e1[1], B[0], B[1], O[0], O[1]); c.translate(0, k * hs);
+              c.beginPath(); c.rect(x0 - 4, -(k + 1) * hs - (k === np - 1 ? 8 : 1.5), x1 - x0 + 8, hs + (k === np - 1 ? 8 : 1.5) + (k === 0 ? 8 : 1.5)); c.clip();   // un rien de recouvrement : pas de fente entre deux plis
+              lit(dark * (face < 0 ? 0.74 : fw ? 1 - 0.3 * sn : 1));
+              if (Math.abs(face) > 0.012) {
+                s.draw(s, 1);
+                // le carton : ses bords, et le pli qui le relie au pan du dessous
+                if (al > 0.02) { c.globalAlpha *= al; c.strokeStyle = INK; c.lineCap = 'round'; c.lineWidth = 3.2; c.beginPath(); c.moveTo(x0, -k * hs); c.lineTo(x0, -(k + 1) * hs); c.moveTo(x1, -k * hs); c.lineTo(x1, -(k + 1) * hs); c.stroke();
+                  if (k > 0) { c.lineWidth = fw ? 2.2 : 3.2; c.beginPath(); c.moveTo(x0, -k * hs); c.lineTo(x1, -k * hs); c.stroke(); } }
+              }
+              c.restore();
+              O = [O[0] - hs * B[0], O[1] - hs * B[1]];
+            }
+            c.restore(); continue;
+          }
+          const cs = Math.cos(s.tip), sn = Math.sin(s.tip);
+          c.transform(e1[0], e1[1], -n[0] * cs + V.kx * sn, n[1] * cs - V.ky * sn, O[0], O[1]);
+          // l'ombre : un carton qui penche vers nous montre sa face au sol
+          lit(dark * (s._face >= 0 ? 1 - 0.2 * Math.max(0, sn) : 0.95));
+          if (Math.abs(s._face) > 0.012) { if (s._face < 0 && s.back) s.back(s); else s.draw(s, 1); }
+          c.restore(); continue;
+        }
         let fold = s.fold === undefined ? 1 : s.fold;
         if (s.where === 'R') { const g = P3(0, 0, s.z); c.translate(g[0], g[1]); c.rotate(-th); c.translate(s.x, -(s.y || 0)); }
         else if (s.where === 'L') { const p = P3(-s.x, s.y || 0, s.z); c.translate(p[0], p[1]); if (th > Math.PI / 2 && s.h && !S.noBook && !s.free) fold = Math.min(fold, clamp((s.x - (s.hx || 0)) * Math.tan(Math.PI - th) / s.h, 0, 1)); }

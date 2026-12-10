@@ -313,9 +313,14 @@
   Vi.debris = debris; Vi.stage1 = stage1;
 
   // le décor selon l'heure : nuit jusqu'à la délivrance, puis le jour gagne
+  const tSun = T.tilt + (T.chase - T.tilt) * Math.sqrt(10 / 25);     // l'instant où le soleil de carton, qui bascule avec la page, claque à plat
+  Vi.tSun = tSun;
   function sceneryAt(t, th) {
-    const day = E.out2(seg(t, T.B, T.B + 1.7));
-    return D.scenery({ th, t, door: Vi.doorAt ? Vi.doorAt(t) : 0, wipe: t < T.B ? null : day >= 1 ? 'jour' : { x: CX, y: 40, r: 2500 * day }, ecl: 1 - E.io2(seg(t, T.B + 0.25, T.B + 1.5)), jour: E.io2(seg(t, T.B, T.B + 1.3)), night: 1 - E.io2(seg(t, T.B, T.B + 1.3)) });
+    const day = E.out2(seg(t, T.B, T.B + 1.7)), ds = t - tSun;
+    const sp = D.scenery({ th, t, door: Vi.doorAt ? Vi.doorAt(t) : 0, wipe: t < T.B ? null : day >= 1 ? 'jour' : { x: CX, y: 40, r: 2500 * day }, ecl: 1 - E.io2(seg(t, T.B + 0.25, T.B + 1.5)), jour: E.io2(seg(t, T.B, T.B + 1.3)), night: 1 - E.io2(seg(t, T.B, T.B + 1.3)), sunBump: 0.1 * E.arc(seg(t, tSun, tSun + 0.24)) });
+    // la poussière chassée de sous le soleil quand il claque sur la page
+    if (ds > 0 && ds < 0.6) sp.push({ where: 'R', x: 150, z: 329, o: 2, draw: () => U(() => { begin(2560); CN.puff(-236, -6, 54, ds / 0.6, '#f3ead3', 21); CN.puff(232, -6, 58, ds / 0.6, '#f3ead3', 22); CN.puff(-70, 4, 40, ds / 0.5, '#f3ead3', 23); CN.puff(96, 2, 44, ds / 0.55, '#f3ead3', 24); }) });
+    return sp;
   }
   Vi.sceneryAt = sceneryAt;
   // l'angle du couvercle
@@ -337,6 +342,7 @@
     TH.forEach((tt, i) => add(CN.shake(t - tt, i === 2 ? 26 : 9, i === 2 ? 0.7 : 0.2))); add(CN.shake(t - T.A, 30, 0.8)); add(CN.shake(t - T.B, 12, 0.45));
     TP.forEach(tp => { add(CN.shake(t - tp, 8, 0.22)); add(CN.shake(t - tp - FLY, 6, 0.2)); });
     T.c.forEach(tt => add(CN.shake(t - tt, 5, 0.2)));
+    add(CN.shake(t - tSun, 8, 0.26));
     const rum = ss(14.0, 15.0, t) * (1 - 0.55 * ss(T.crane, 18, t)) + 0.5 * ss(T.tilt, T.chase, t); if (rum > 0) add([rum * 4 * S(t * 53), rum * 5 * S(t * 67)]);
     const sk = ss(3.3, 4.45, t) * (t < T.A ? 1 : 0); if (sk > 0) add([sk * 2.4 * S(t * 71), sk * 2.4 * S(t * 59)]);
     cam.sx = sh[0]; cam.sy = sh[1];
@@ -345,8 +351,8 @@
     Bk.land(c, cam, {});
     const sp = sceneryAt(t, th);
     let res = null;
-    const tilt = t >= T.tilt && Vi.runners, foldR = d => 1 - ss(0.1 + 0.5 * (1 - d / PW), 0.42 + 0.5 * (1 - d / PW), th);
-    if (t >= T.crane) sp.push({ where: 'R', x: CX, z: ZS, o: 1, h: 60, fold: foldR(CX), draw: () => debris(cast) });
+    const tilt = t >= T.tilt && Vi.runners;
+    if (t >= T.crane) sp.push({ where: 'R', x: CX, z: ZS, o: 1, h: 60, tip: D.debrisTip(th), draw: () => debris(cast) });
     sp.push({ where: 'W', x: 0, y: 0, z: ZS, o: 5, draw: () => { if (tilt) Vi.runners(c, t, cast, th, {}); else { res = stage1(c, t, cast, { noDebris: t >= T.crane }); if (Vi.keepers) Vi.keepers(c, t, cast); } } });
     Bk.draw(c, cam, { th, sprites: sp, behind: () => Bk.tufts(cam, {}) });
     // ---- les images du choc : le fond s'inverse, on voit l'ami dans les habits

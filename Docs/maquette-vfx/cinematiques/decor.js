@@ -31,7 +31,7 @@
     if (wipe === 'jour') c.drawImage(D.backdrop('jour'), x0, 0, w + e, H, 0, -H, w + e, H);
     else if (!wipe) c.drawImage(D.backdrop('nuit'), x0, 0, w + e, H, 0, -H, w + e, H);
     else if (wipe.inv) { c.drawImage(D.backdrop('jour'), x0, 0, w + e, H, 0, -H, w + e, H); c.save(); c.beginPath(); c.rect(0, -H, w + e, H); c.clip(); c.beginPath(); c.arc(wipe.x + 1500 - x0, -wipe.y, wipe.r, 0, TAU); c.clip(); c.drawImage(D.backdrop('nuit'), x0, 0, w + e, H, 0, -H, w + e, H); c.restore(); }   // inv : la nuit gagne depuis le centre
-    else { c.drawImage(D.backdrop('jour'), x0, 0, w + e, H, 0, -H, w + e, H); c.save(); c.beginPath(); c.rect(0, -H, w + e, H); c.arc(wipe.x + 1500 - x0, -wipe.y, wipe.r, 0, TAU); c.clip('evenodd'); c.drawImage(D.backdrop('nuit'), x0, 0, w + e, H, 0, -H, w + e, H); c.restore(); }
+    else { c.drawImage(D.backdrop('jour'), x0, 0, w + e, H, 0, -H, w + e, H); c.save(); c.beginPath(); c.rect(0, -H, w + e, H); c.clip(); c.beginPath(); c.rect(-4, -H - 4, w + e + 8, H + 8); c.arc(wipe.x + 1500 - x0, -wipe.y, wipe.r, 0, TAU); c.clip('evenodd'); c.drawImage(D.backdrop('nuit'), x0, 0, w + e, H, 0, -H, w + e, H); c.restore(); }
     begin(1010 + Math.round(x0 / 50)); const u = G.u; G.u = 1; line([[0, -H], [w, -H]], 5, INK, 1.2); if (x0 % 1500 === 0) line([[0, 0], [0, -H]], 5, INK, 1.2); if (x1 % 1500 === 0) line([[w, 0], [w, -H]], 5, INK, 1.2); G.u = u;
   };
   // une bande de nuages (au ras de la page), de largeur w
@@ -88,28 +88,84 @@
   };
   D.tuft = function (h, seed) { const u = G.u; G.u = 1; begin(1600 + seed); shape([[-14, 0], [-8, -h * 0.8], [-2, 0]], C.GREEN, 3); shape([[-5, 0], [2, -h * 1.25], [9, 0]], C.GREEN, 3); shape([[6, 0], [13, -h * 0.75], [18, 0]], C.GREEN, 3); G.u = u; };
 
+  // ---------------------------------------------------------------- le livre animé : comment les découpes se replient quand il se ferme
+  // Chaque découpe est un carton collé sur sa page par un pli, au pied. Comme dans un vrai livre à système, chacune a sa façon de se ranger :
+  //  – le ciel est fait de pans pliés en accordéon : ils se tassent sur place (pleat : 0 déplié, π/2 à plat) ;
+  //  – le soleil bascule vers nous et claque sur la page (tip > 0) ;
+  //  – les cartes, les nuages, les collines, l'hôtel tombent à la renverse (tip < 0), et une découpe qui tombe couche celle qui est derrière (push).
+  // Ce qui les déclenche : les deux pans du milieu sont collés par-dessus la gouttière, ils cèdent dès que la page de droite se soulève, et la
+  // vague gagne le bord de la page ; sur la page de gauche, c'est le couvercle qui couche ce qu'il touche (cover).
+  const HALF = Math.PI / 2, DEG = Math.PI / 180;
+  // la découpe qui tombe (penchée de pb, haute de hb) rencontre celle qui se tient dz plus loin (haute de hf) : de combien celle-ci doit pencher
+  D.push = function (pb, dz, hf, hb) {
+    hb -= 30;                                             // un rien de jeu : deux cartons qui se frôlent ne se poussent pas
+    if (hb * Math.sin(pb) < dz) return 0;
+    const q = dz * Math.cos(pb) / hf, p1 = q >= 1 ? 0 : pb - Math.asin(q), p2 = Math.atan2(hb * Math.sin(pb) - dz, hb * Math.cos(pb));
+    return Math.max(0, Math.min(p1, p2));
+  };
+  // le couvercle (angle th) couche une découpe de gauche haute de h, dont le bout le plus proche de la gouttière en est à x
+  D.cover = function (th, x, h) { return th <= HALF ? 0 : Math.acos(clamp(x * Math.tan(Math.max(0, Math.PI - th - 0.06)) / h, 0, 1)); };
+  // un carton qui tombe : il part doucement et claque à plat
+  const flop = k => HALF * Math.pow(clamp(k, 0, 1), 1.7);
+  D.flop = flop;
+  // les habits vides laissés sur la scène : ils tombent à la renverse quand la page penche pour de bon
+  D.debrisTip = th => -flop((th / DEG - 16) / 14);
+  // tous les angles (positifs), pour un angle de page donné
+  D.tips = function (th) {
+    const d = th / DEG, push = D.push, cover = (x, h) => D.cover(th, x, h), T = {};
+    T.R = [0, 1, 2, 3, 4, 5].map(i => flop((d - 1.5 - 3.6 * i) / 13));                       // les pans du ciel, page de droite (0 = contre la gouttière)
+    T.L = [0, 1, 2, 3, 4, 5].map(i => i === 5 ? T.R[0] : cover((5 - i) * 250, D.BH));        // page de gauche (5 = contre la gouttière)
+    T.sun = flop((d - 1) / 9);
+    T.cards = [800, 1010, 1220, 1405].map(x => flop((d - 6 - 16 * x / 1500) / 7));
+    // les bandes de nuages de droite (0 = contre la gouttière) : la première s'efface devant le soleil, les autres sont couchées par les cartes
+    T.cloudR = [flop((d - 0.5) / 4.5), Math.max(push(T.cards[0], 140, 110, 258), flop((d - 20) / 8)), Math.max(push(T.cards[1], 140, 110, 258), flop((d - 24) / 8))];
+    T.hotel = cover(890, 410);
+    T.hillA = cover(270, 150);
+    T.hillB = Math.max(push(T.hotel, 190, 120, 410), cover(1180, 120));
+    // celles de gauche (0 = au bord, 2 = contre la gouttière)
+    T.cloudL = [Math.max(push(T.hotel, 100, 110, 410), cover(1000, 110)), Math.max(push(T.hotel, 100, 110, 410), cover(500, 110)), T.cloudR[0]];
+    T.tuft = (x, h) => cover(Math.max(0, x - 18), h);
+    return T;
+  };
+
   // ---------------------------------------------------------------- tout le décor fixe, en découpes
-  // o : wipe (voir D.panel), ecl, jour, night (nuages), th (angle de la page de droite : ses découpes se couchent en vague), gris (anges), t
+  // o : wipe (voir D.panel), ecl, jour, night (nuages), th (angle de la page de droite), gris (anges), t, door
   D.scenery = function (o) {
-    const sp = [], th = o.th || 0, foldR = d => 1 - ss(0.1 + 0.5 * (1 - d / PW), 0.42 + 0.5 * (1 - d / PW), th);
-    const foldL = ss(0.16, 0.72, Math.PI - th);     // les découpes de la page de gauche se couchent quand le livre finit de se fermer
-    const wipeR = o.wipe;
-    // la toile de fond, en six pans par page (ils se couchent l'un après l'autre)
+    const sp = [], th = o.th || 0, T = D.tips(th), wipeR = o.wipe;
+    // la toile de fond, en six pans par page
     for (let i = 0; i < 6; i++) {
-      sp.push({ where: 'L', x: PW - i * 250, z: 990, h: D.BH, o: -1, hx: 125, fold: foldL, draw: () => D.panel(i * 250, i * 250 + 250, wipeR) });
-      sp.push({ where: 'R', x: i * 250, z: 990, h: D.BH, o: -1, fold: foldR(i * 250 + 125) * (1 - ss(0.05, 0.5, th) * 0.0), draw: () => D.panel(1500 + i * 250, 1750 + i * 250, wipeR) });
+      sp.push({ where: 'L', x: PW - i * 250, z: 990, h: D.BH, o: -1, pleat: T.L[i], pw: [0, 250], draw: () => D.panel(i * 250, i * 250 + 250, wipeR) });
+      sp.push({ where: 'R', x: i * 250, z: 990, h: D.BH, o: -1, pleat: T.R[i], pw: [0, 250], draw: () => D.panel(1500 + i * 250, 1750 + i * 250, wipeR) });
     }
-    sp.push({ where: 'R', x: 150, z: 860, h: 600, fold: foldR(150), draw: () => D.sun(o.ecl === undefined ? 1 : o.ecl, o.jour || 0, o.t) });
+    sp.push({ where: 'R', x: 150, z: 860, h: 600, tip: T.sun - (o.sunBump || 0), draw: () => { if (th > 0.2) { const c = G.ctx; c.beginPath(); c.rect(-150 - 70 * (1 - ss(0.2, 0.7, th)), -1200, 3000, 2400); c.clip(); }   // couché en travers de la gouttière : elle avale ses rayons quand la page se lève
+      D.sun(o.ecl === undefined ? 1 : o.ecl, o.jour || 0, o.t); } });
     for (let i = 0; i < 3; i++) {
-      sp.push({ where: 'L', x: PW - i * 500, z: 740, h: 110, fold: foldL, draw: () => D.clouds(500, 3 + i, o.night) });
-      sp.push({ where: 'R', x: i * 500, z: 740, h: 110, fold: foldR(i * 500 + 250), draw: () => D.clouds(500, 7 + i, o.night) });
+      sp.push({ where: 'L', x: PW - i * 500, z: 740, h: 110, tip: -T.cloudL[i], draw: () => D.clouds(500, 3 + i, o.night) });
+      sp.push({ where: 'R', x: i * 500, z: 740, h: 110, tip: -T.cloudR[i], draw: () => D.clouds(500, 7 + i, o.night) });
     }
-    [['gabriel', 800], ['seraphin', 1010], ['cherubin', 1220], ['roue', 1405]].forEach((q, i) => { const fall = o.fall ? o.fall[i] || 0 : 0; sp.push({ where: 'R', x: q[1], z: 600, h: 250, fold: Math.min(foldR(q[1]), 1 - fall), draw: () => D.cardCut(q[0], 0.3, o.gris || 0) }); });
-    sp.push({ where: 'L', x: 1040, z: 640, h: 400, fold: foldL, draw: () => D.hotel(true, o.door || 0) });
-    sp.push({ where: 'L', x: 480, z: 830, h: 150, fold: foldL, draw: () => D.hill(420, 150, 1) });
-    sp.push({ where: 'L', x: 1330, z: 830, h: 120, fold: foldL, draw: () => D.hill(300, 120, 2) });
-    [[260, 520, 30], [700, 470, 26], [1280, 300, 30], [560, 170, 24], [1120, 200, 26], [150, 640, 26]].forEach((q, i) => sp.push({ where: 'L', x: q[0], z: q[1], h: q[2] * 1.25, draw: () => D.tuft(q[2], i) }));
+    [['gabriel', 800], ['seraphin', 1010], ['cherubin', 1220], ['roue', 1405]].forEach((q, i) => { const fall = o.fall ? o.fall[i] || 0 : 0; sp.push({ where: 'R', x: q[1], z: 600, h: 250, tip: -Math.max(T.cards[i], fall * HALF), draw: () => D.cardCut(q[0], 0.3, o.gris || 0), back: () => D.cardBack(0.3) }); });
+    sp.push({ where: 'L', x: 1040, z: 640, h: 400, tip: -T.hotel, draw: () => D.hotel(true, o.door || 0), back: () => D.hotelBack() });
+    sp.push({ where: 'L', x: 480, z: 830, h: 150, tip: -T.hillA, draw: () => D.hill(420, 150, 1) });
+    sp.push({ where: 'L', x: 1330, z: 830, h: 120, tip: -T.hillB, draw: () => D.hill(300, 120, 2) });
+    [[260, 520, 30], [700, 470, 26], [1280, 300, 30], [560, 170, 24], [1120, 200, 26], [150, 640, 26]].forEach((q, i) => sp.push({ where: 'L', x: q[0], z: q[1], h: q[2] * 1.25, tip: -T.tuft(q[0], q[2] * 1.25), draw: () => D.tuft(q[2], i) }));
     return sp;
+  };
+  // le dos d'une carte du jeu en découpe (même taille que D.cardCut)
+  D.cardBack = function (k) {
+    const c = G.ctx, w = 512 * k, h = 800 * k, u = G.u, im = CN.img && CN.img.carte_dos; G.u = 1;
+    begin(1300); shape([[-w * 0.3, 0], [-w * 0.22, -14], [w * 0.22, -14], [w * 0.3, 0]], '#e9dfc6', 3);
+    if (im) c.drawImage(im, -w / 2, -h - 8, w, h); else { begin(1301); shape([[-w / 2, -8], [-w / 2, -h - 8], [w / 2, -h - 8], [w / 2, -8]], C.BLUE, 4); }
+    G.u = u;
+  };
+  // l'envers de la façade de l'hôtel : du carton nu, deux bandes de renfort collées en croix, l'enseigne vue de dos
+  D.hotelBack = function () {
+    const u = G.u; G.u = 1; begin(1420);
+    shape([[-150, 0], [-150, -340], [-128, -340], [-128, -372], [128, -372], [128, -340], [150, -340], [150, 0]], '#d8ccae', 5);
+    begin(1421); shape([[-142, -22], [-122, -6], [142, -318], [122, -334]], '#efe6cd', 3); shape([[142, -22], [122, -6], [-142, -318], [-122, -334]], '#efe6cd', 3);
+    begin(1422); for (let j = 0; j < 4; j++) line([[-96 + j * 9, -352 + j * 3], [-30 + j * 9, -350 + j * 3]], 2, '#8d846f', 0.5);
+    shape([[-196, -360], [-152, -360], [-152, -96], [-196, -96]], '#a8392a', 4.5);
+    begin(1423); CN.heart(-174, -392, 1.5, '#a8392a', 4);
+    G.u = u;
   };
   // l'endroit de l'écran (repère du monde) où s'applique un pli : pour les pans de gauche, le milieu du pan
   // (Bk.draw plie une découpe de gauche selon s.x : on lui donne le milieu avec hx)

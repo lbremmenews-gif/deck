@@ -105,12 +105,23 @@ def build(tp):
     M.add(18.55, grincement(0.34, 190, 270, 160), gain=0.16, pan=-0.3); M.add(18.84, declic(820, 0.07, 161, metal=False), gain=0.2, pan=-0.3)
     for i, t in enumerate((19.45, 19.8, 20.12)): M.add(t, declic(1250, 0.05, 162 + i, metal=False), gain=0.13, pan=-0.3)
     M.add(T['tilt'], grincement(1.5, 52, 92, 72), gain=0.5, pan=0.3)
-    for i, t in enumerate((20.55, 20.85, 21.15, 21.6, 22.0, 22.4)): M.add(t, papier(0.36, 73 + i), gain=0.3, pan=0.5 - 0.1 * i)
+    # le livre animé se replie, page de droite : les nuages s'effacent, le soleil de carton bascule et claque, le ciel se tasse en accordéon
+    # pan après pan, les cartes des anges tombent à la renverse
+    for i, t in enumerate((20.46, 20.52)): M.add(t, papier(0.24, 170 + i), gain=0.2, pan=0.1 * i)
+    M.add(20.62, souffle(0.44, 240, 1300, 172, pic=0.92), gain=0.3, pan=0.05)
+    M.add(21.03, papier(0.34, 173), gain=0.55, pan=0.05); M.add(21.03, choc(0.32, 170, 70, 174, 0.7), gain=0.42, pan=0.05); M.add(21.03, declic(900, 0.08, 175, metal=False), gain=0.26, pan=0.05)
+    for i, (t0, t1) in enumerate(((20.58, 21.18), (20.82, 21.28), (20.98, 21.37), (21.11, 21.46), (21.22, 21.59), (21.32, 21.71))):
+        M.add(t0, papier(0.5, 176 + i), gain=0.27, pan=0.1 + 0.1 * i); M.add(t1, declic(640 + 70 * i, 0.05, 182 + i, metal=False), gain=0.15, pan=0.1 + 0.1 * i)
+    for i, t in enumerate((21.37, 21.42, 21.49, 21.55)): M.add(t, son('carte_pioche'), gain=0.3, rate=1.1 + 0.08 * i, pan=0.35 + 0.1 * i); M.add(t, declic(1500 + 160 * i, 0.04, 188 + i, metal=False), gain=0.12, pan=0.35 + 0.1 * i)
+    for i, t in enumerate((22.0, 22.4)): M.add(t, papier(0.36, 77 + i), gain=0.22, pan=0.3 - 0.1 * i)
     M.add(21.5, pas(8, 1.7, 80, 120), gain=0.3, pan=0.2)           # ils roulent le long de la page
     M.add(23.25, pas(27, 3.0, 81, 200), gain=0.2)                  # ils courent
     M.add(24.3, grincement(2.7, 48, 118, 82), gain=0.36, pan=0.3)
     M.add(tp - 0.04, son('hotel_cloche'), gain=0.5, pan=-0.2); M.add(tp - 0.1, souffle(0.3, 600, 2400, 83), gain=0.25, pan=-0.2)
-    for i, t in enumerate((25.95, 26.2, 26.45, 26.7)): M.add(t, papier(0.34, 84 + i), gain=0.3, pan=-0.1 - 0.1 * i)
+    # page de gauche : le couvercle qui descend tasse le ciel pan après pan, puis couche la colline et la façade de l'hôtel
+    for i, t in enumerate((24.48, 25.18, 25.67, 25.98, 26.18)): M.add(t, papier(0.5, 84 + i), gain=0.3, pan=-0.05 - 0.08 * i); M.add(t + 0.3, declic(600 + 60 * i, 0.05, 192 + i, metal=False), gain=0.12, pan=-0.05 - 0.08 * i)
+    M.add(26.06, papier(0.3, 197), gain=0.22, pan=-0.2)
+    M.add(26.23, grincement(0.6, 150, 92, 198), gain=0.2, pan=-0.35); M.add(26.3, souffle(0.6, 300, 1500, 199, pic=0.9), gain=0.24, pan=-0.35); M.add(26.72, papier(0.34, 200), gain=0.34, pan=-0.35)
     M.add(25.5, souffle(1.75, 180, 2200, 88, pic=0.93), gain=0.55)
     for i, t in enumerate((26.26, 26.44, 26.62, 26.80)): M.add(t - 0.03, souffle(0.5, 500, 2600, 89 + i, pic=0.35), gain=0.26, pan=-0.3)
     # le livre claque
