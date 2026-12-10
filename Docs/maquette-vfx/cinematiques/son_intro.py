@@ -1,13 +1,15 @@
-# Le son de l'intro (88,4 s) : la musique du menu en fond (132 à la minute), et par-dessus les vrais bruits du jeu,
+# Le son de l'intro (90,8 s) : la musique du menu en fond (132 à la minute), et par-dessus les vrais bruits du jeu,
 # calés sur l'image : pages qu'on tourne, cases, votes, boule, cartes, coups, cloche de l'hôtel, tribunal.
 #   python3 son_intro.py   → out/intro.wav
 import numpy as np
 from son import *
 
-DUR = 88.4
 BAR = 60 / 132 * 4
 T = lambda b: 0.21 + BAR * b
 BEAT = BAR / 4
+tP = [T(46.75) + i * BEAT for i in range(4)]; JUMP = 0.38       # la fin : chaque héros saute et retombe en carte, sur quatre temps
+tQ = T(48) - 0.35                                                # l'heure de référence de la fermeture du Livre
+DUR = tQ + 3.645                                                 # 90,78 s
 HX = dict(snake=150, toad=365, rat=585, owl=800); HEROES = ['snake', 'toad', 'rat', 'owl']
 PAN = {n: (x - 960) / 960 * 0.7 for n, x in HX.items()}; DR = 0.38      # la page de droite
 tEl, tCr, tSee, tBall, tC1, tSay1, tPen1, tV1, tMv1, tCd, tOut = T(12), T(13), T(14), T(15), T(16), T(16.5), T(17) + 0.05, T(18), T(19), T(19.5), T(21)
@@ -58,7 +60,7 @@ def construire(musique_seule=False, sans_musique=False, ecrire=True, MASTER=1.4)
     page = lambda t: (M.add(t - 0.3, papier(0.55, int(t * 10)), gain=0.5, pan=0.3), M.add(t + 0.2, choc(0.25, 120, 70, 5, 0.3), gain=0.16, pan=-0.3))
     # ---- la musique : elle entre avec le Livre, se retire sous la nuit, s'arrête quand il se referme
     mus = musique('menu').copy(); n = len(mus); tt = np.arange(n) / SR
-    mus *= np.interp(tt, [0, 0.4, 1.2, T(7) + 0.3, T(7) + 0.9, T(9) + 0.4, T(9) + 1.0, tLie, tLie + 0.4, tLieEnd - 0.4, tLieEnd, tK - 0.2, tK + 1.6, tK + 1.75], [0.0, 0.5, 0.82, 0.82, 0.3, 0.3, 0.82, 0.82, 0.42, 0.42, 0.82, 0.82, 0.3, 0.0])[:, None]
+    mus *= np.interp(tt, [0, 0.4, 1.2, T(7) + 0.3, T(7) + 0.9, T(9) + 0.4, T(9) + 1.0, tLie, tLie + 0.4, tLieEnd - 0.4, tLieEnd, T(47.05), 86.98], [0.0, 0.5, 0.82, 0.82, 0.3, 0.3, 0.82, 0.82, 0.42, 0.42, 0.82, 0.82, 0.0])[:, None]      # le morceau finit à 87,04 s : il s'efface pendant que les deux derniers deviennent des cartes
     for t, d in [(T(8), 0.5), (tC1, 0.35), (tC2, 0.35), (tAtk + 0.1, 0.3), (tHit, 0.3), (tBell, 0.4), (tN, 0.5), (tVa, 0.22), (tVb, 0.22), (tJ + 2.15, 0.5)]: M.duck(t, depth=d, a=0.03, hold=0.25, r=0.6, piste=mus)
     if not sans_musique: M.add(0, mus)
     if musique_seule: return M
@@ -152,11 +154,18 @@ def construire(musique_seule=False, sans_musique=False, ecrire=True, MASTER=1.4)
     M.add(tJ + 0.9, grondement(2.6, 15, 28, 95) * np.interp(np.arange(int(2.6 * SR)) / SR, [0, 0.4, 2.2, 2.6], [0, 1, 1, 0]), gain=0.3, pan=-0.3)
     S(tJ + 1.43, 'possession', 0.42, -0.3, 1.25); M.add(tJ + 1.75, souffle(0.42, 500, 3200, 84, pic=0.6), gain=0.3, pan=0.0)
     M.add(tJ + 2.15, choc(1.2, 96, 34, 85, 0.6), gain=0.6, pan=DR); S(tJ + 2.15, 'coup_ange', 0.4, DR, 0.75); S(tJ + 2.55, 'debut_tour', 0.45); S(tJ + 2.57, 'gros_coup', 0.45)
-    # ---- K. Le Livre se referme
-    M.add(tK - 0.2, souffle(0.5, 2600, 400, 86), gain=0.26); M.add(tK + 0.45, grincement(1.15, 110, 70, 87), gain=0.3, pan=0.1); M.add(tK + 0.6, papier(0.9, 88), gain=0.3, pan=0.1)
-    M.add(tK + 1.6, choc(1.5, 86, 30, 89, 0.7), gain=0.75); M.add(tK + 1.6, papier(0.3, 90), gain=0.4)
-    S(tK + 1.95, 'presage', 0.45, 0.05, 0.7); S(tK + 2.0, 'murmure', 0.4, 0.05, 0.7)
-    for f, w in [(82.4, 1.0), (123.5, 0.5), (164.8, 0.3)]: M.add(tK + 1.9, cloche(f, 1.7, (1, 2.0, 3.0), (1, 0.3, 0.1)), gain=0.2 * w)
+    # ---- K. Les héros se changent en cartes (un par temps), puis le Livre se referme
+    M.add(tK - 0.2, souffle(0.5, 2600, 400, 86), gain=0.26)
+    for i, (n, tp) in enumerate(zip(HEROES, tP)):
+        pan = -0.5 + 0.3 * i
+        M.add(tp - 0.16, voix(n, 70 + i), gain=0.22, pan=pan); M.add(tp, souffle(0.3, 500, 2800, 170 + i, pic=0.6), gain=0.2, pan=pan)          # il s'accroupit, il saute
+        S(tp + JUMP / 2, 'carte_pioche', 0.5, pan, 1.0 + 0.13 * i); M.add(tp + JUMP / 2, declic(2500 + 400 * i, 0.09, 174 + i), gain=0.22, pan=pan)   # il devient sa carte
+        M.add(tp + JUMP / 2, scintille(0.4, 178 + i, 2200, 5200, n=8), gain=0.09, pan=pan)
+        M.add(tp + JUMP, choc(0.2, 170, 80, 182 + i, 0.5), gain=0.3, pan=pan); S(tp + JUMP, 'carte_jouee', 0.22, pan, 1.3)                             # la carte se pose sur la page
+    M.add(tQ + 0.45, grincement(1.15, 110, 70, 87), gain=0.3, pan=0.1); M.add(tQ + 0.6, papier(0.9, 88), gain=0.3, pan=0.1)
+    M.add(tQ + 1.6, choc(1.5, 86, 30, 89, 0.7), gain=0.75); M.add(tQ + 1.6, papier(0.3, 90), gain=0.4)
+    S(tQ + 1.95, 'presage', 0.45, 0.05, 0.7); S(tQ + 2.0, 'murmure', 0.4, 0.05, 0.7)
+    for f, w in [(82.4, 1.0), (123.5, 0.5), (164.8, 0.3)]: M.add(tQ + 1.9, cloche(f, 1.7, (1, 2.0, 3.0), (1, 0.3, 0.1)), gain=0.2 * w)
     M.buf *= MASTER
     if ecrire: M.write('out/intro.wav', 0.89)
     return M
@@ -168,3 +177,5 @@ if __name__ == '__main__':
     mu = construire(musique_seule=True).buf * 1.4; fx = construire(sans_musique=True, ecrire=False).buf
     print('tranche  musique  bruits')
     for s in range(0, int(DUR), 4): print('%3d s    %.3f    %.3f' % (s, rms(mu, s), rms(fx, s)))
+    print('la fin, par demi-seconde (musique, bruits) :')
+    for s in np.arange(84.0, DUR, 0.5): print('%.1f s   %.3f   %.3f' % (s, rms(mu, s, 0.5), rms(fx, s, 0.5)))

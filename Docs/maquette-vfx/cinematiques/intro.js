@@ -138,6 +138,6 @@
     if (A0) { const a = CN.layer(x => A0.draw(x, t)), b = CN.layer(x => B0.draw(x, t)); G.ctx = c; K.flip(c, a, b, k); CN.release(a); CN.release(b); }
     else s.draw(c, t);
     G.ctx = c; CN.finish(c);
-    if (t > 87.9) CN.flash(c, '#15131a', ss(87.9, 88.35, t));
+    const e = I.END || 88.4; if (t > e - 0.5) CN.flash(c, '#15131a', ss(e - 0.5, e - 0.05, t));
   } };
 })();

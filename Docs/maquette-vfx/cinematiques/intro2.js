@@ -412,22 +412,60 @@
   }
   I.add(tJ, tK, sceneLast, false);
 
-  // ================================================================ K. Le Livre se referme. À vous
+  // ================================================================ K. Les héros se changent en cartes ; le Livre se referme. À vous
+  // (demande de Loïc, 10 déc. : « à la fin de l'intro, on voit les personnages se changer en carte », « juste avant que le livre se referme »)
+  // Sur quatre temps de la musique, de gauche à droite : chacun s'accroupit, saute, tourne sur lui-même, et retombe en carte du jeu.
+  const KX = [1215, 925, 635, 345], KU = 1.7, CH = 318;                       // leur place sur la page de gauche, leur taille, la hauteur d'une carte
+  const tP = HEROES.map((n, i) => T(46.75) + i * BEAT), JUMP = 0.38;          // l'instant où chacun saute ; la durée du saut
+  const tQ = T(48) - 0.35;                                                    // l'heure de référence de la fermeture (elle commence à tQ + 0,45)
+  I.END = tQ + 3.645; I.tP = tP; I.tQ = tQ;
+  const damp = (d, f, k) => d < 0 ? 0 : Math.exp(-d * k) * Math.cos(d * f);
+  function heroToCard(c, n, i, t, fold) {
+    const d = t - tP[i], prev = i > 0 ? t - tP[i - 1] : -9;
+    c.save(); c.scale(1, fold);
+    if (d < JUMP / 2) {                                                        // encore lui : il regarde son voisin changer, s'accroupit, saute et tourne
+      const k = clamp(d / JUMP, 0, 1), up = d > 0 ? 150 * 4 * k * (1 - k) : 0, sx = d > 0 ? Math.cos(Math.PI * E.io2(k)) : 1;
+      const cr = E.io2(seg(t, tP[i] - 0.2, tP[i])), jolt = prev > -0.02 && prev < 0.3 ? E.arc(clamp(prev / 0.3, 0, 1)) : 0;
+      const pose = Object.assign(M.pose(n, 'idle', t, t * 3 + i), { wide: t > tK + 0.3, look: prev > -0.15 ? [-1, -0.1] : [0.9, -0.5], sq: 0.22 * cr * (d > 0 ? 1 - k * 2 : 1) - 0.12 * (d > 0 ? E.arc(k * 2) : 0) });
+      A.shadow(0, 4, 70 * (1 - 0.3 * (up / 150)), 0.14);
+      c.translate(0, -up - 14 * jolt); c.scale(Math.max(0.04, sx), 1);
+      M.draw(n, { x: 0, y: 0, u: KU }, pose);
+    } else {                                                                   // la carte : elle finit de tourner, retombe, s'écrase un peu, se redresse
+      const k = clamp(d / JUMP, 0, 1), up = k < 1 ? 150 * 4 * k * (1 - k) : 0, sx = k < 1 ? -Math.cos(Math.PI * E.io2(k)) : 1, dl = d - JUMP;
+      const sq = dl > 0 ? 0.2 * Math.exp(-dl * 9) * Math.cos(dl * 19) : -0.06 * E.arc(k), rot = dl > 0 ? 0.05 * damp(dl, 17, 6) * (i % 2 ? -1 : 1) : 0;
+      A.shadow(0, 4, 92 * (1 - 0.3 * (up / 150)), 0.14);
+      c.translate(0, -up); c.rotate(rot); c.scale(1 + sq * 0.4, 1 - sq);
+      K.tarot(A.CLASSE[n], 0, -CH / 2 - 2, CH, { time: t + i * 0.37, kx: Math.max(0.04, sx), shadow: 0 });
+    }
+    c.restore();
+  }
+  // l'éclat du changement, les étincelles (repère du héros, pieds en 0)
+  function changeFx(c, i, t) {
+    const d = t - tP[i] - JUMP / 2; if (d < -0.02 || d > 0.5) return;
+    const y = -150 - CH * 0.42;
+    if (d < 0.14) { c.save(); c.globalAlpha *= 1 - Math.max(0, d) / 0.14; begin(4100 + i); CN.bang(0, y, 120 + 300 * Math.max(0, d), '#fbf6ea', 10, i * 0.7, 5); c.restore(); }
+    for (let j = 0; j < 8; j++) { const a = j / 8 * TAU + i, k = clamp(d / 0.5, 0, 1), r = 110 + 190 * E.out3(k); c.save(); c.globalAlpha *= 1 - k * k; begin(4110 + i * 8 + j); CN.spark(Math.cos(a) * r, y + 60 + Math.sin(a) * r * 0.8 + 120 * k * k, 20 * (1 - 0.5 * k), j % 2 ? YELLOW : '#fbf6ea', k * 3 + j); c.restore(); }
+  }
   function sceneEnd(c, t) {
     G.amp = 2.0; G.step = 16; G.lwk = 1.36; G.ctx = c; G.u = 1; V.kx = -0.26; V.ky = 0.5;
-    const th = E.io3(seg(t, tK + 0.45, tK + 1.6)) * Math.PI, ko = 1 - E.io2(seg(t, tK + 0.35, tK + 1.9));
-    const cam = { x: lerp(-760, -30, ko), y: lerp(106, 60, ko), z: 500, zoom: Math.exp(lerp(Math.log(0.88), Math.log(0.565), ko)) };
-    const sh = CN.shake(t - (tK + 1.6), 9, 0.35); cam.sx = sh[0]; cam.sy = sh[1];
+    const th = E.io3(seg(t, tQ + 0.45, tQ + 1.6)) * Math.PI, L = Math.log;
+    // la caméra : près des héros pendant qu'ils changent ; elle recule pour voir tout le Livre ; puis elle vient sur la couverture
+    const cam = CN.kf(t, [[tK, { x: -790, y: 150, z: 430, lz: L(1.0) }], [tP[2] - 0.1, { x: -790, y: 150, z: 430, lz: L(1.0) }], [tQ + 0.5, { x: -30, y: 60, z: 500, lz: L(0.565) }], [tQ + 1.9, { x: -760, y: 106, z: 500, lz: L(0.88) }]]);
+    cam.zoom = Math.exp(cam.lz);
+    const sh = CN.shake(t - (tQ + 1.6), 9, 0.35); cam.sx = sh[0]; cam.sy = sh[1];
+    tP.forEach(tp => { const q = CN.shake(t - tp - JUMP, 4, 0.18); cam.sx += q[0]; cam.sy += q[1]; });
     Bk.land(c, cam, {});
-    // les quatre héros sont toujours sur la page : des figurines de livre animé, qui se replient quand il se referme
-    const sp = [], fold = 1 - E.io2(seg(t, tK + 0.5, tK + 1.0));
+    // les quatre héros sont sur la page : des figurines de livre animé. Ils deviennent leurs cartes, qui se replient quand le Livre se referme
+    const sp = [], fold = 1 - E.io2(seg(t, tQ + 0.5, tQ + 1.0));
     if (fold > 0.02) HEROES.forEach((n, i) => {
-      sp.push({ where: 'L', x: [1215, 925, 635, 345][i], z: 430, h: 150, free: true, o: i, draw: () => { c.save(); c.scale(1, fold); A.shadow(0, 4, 70, 0.14); M.draw(n, { x: 0, y: 0, u: 1.7 }, Object.assign(M.pose(n, 'idle', t, t * 3 + i), { wide: t > tK + 0.3, look: [0.9, -0.5] })); c.restore(); } });
+      sp.push({ where: 'L', x: KX[i], z: 430, h: 150, free: true, o: i, draw: () => { heroToCard(c, n, i, t, fold); } });
+      sp.push({ where: 'L', x: KX[i], z: 429, h: 150, free: true, o: 10 + i, draw: () => { changeFx(c, i, t); } });
     });
-    const eye = ss(tK + 1.95, tK + 2.3, t);
-    Bk.draw(c, cam, { th, sprites: sp, eye, lx: 0.75 * S((t - tK - 2.3) * 3.4) * ss(tK + 2.3, tK + 2.6, t), ly: 0.2, behind: () => Bk.tufts(cam, {}) });
+    const eye = ss(tQ + 1.95, tQ + 2.3, t);
+    Bk.draw(c, cam, { th, sprites: sp, eye, lx: 0.75 * S((t - tQ - 2.3) * 3.4) * ss(tQ + 2.3, tQ + 2.6, t), ly: 0.2, behind: () => Bk.tufts(cam, {}) });
     V.kx = 0; V.ky = 0;
     CN.flash(c, '#f1e7cf', 1 - ss(tK, tK + 0.25, t));
   }
-  I.add(tK, 89, sceneEnd, false);
+  I.add(tK, 99, sceneEnd, false);
+  if (window.FILMS && window.FILMS.intro) window.FILMS.intro.dur = I.END;
 })();
