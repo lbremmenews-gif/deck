@@ -161,12 +161,16 @@
     const q = (dog ? 0.2 : -0.3) * E.io2(seg(t, T.drop, T.drop + 0.15));                                // il s'étire en entrant dans le col
     const d2 = t - T.hang + 0.12;
     const r = (dog ? -1.08 * ss(T.rip + 0.08, T.rip + 0.5, t) : 0) + (0.7 * ss(T.rip + 0.05, T.rip + 0.25, t) * (1 - ss(T.hang - 0.3, T.hang - 0.02, t)) + (d2 > 0 ? -0.5 * Math.exp(-d2 * 2.4) * S(d2 * 9) : 0)) * (1 - sink);
-    const vx = a.top[0] * u * (1 + q * 0.55), vy = a.top[1] * u * (1 - q), x = hx - (vx * Co(r) - vy * S(r)), y = hy - (vx * S(r) + vy * Co(r));
+    // au-dessus du col, c'est le milieu de son corps (et non le sommet de son crâne) qui vient sur l'axe des habits :
+    // le Chien, pendu de travers, et le Serpent, dont la tête dépasse, y descendent bien au centre
+    const rRest = dog ? -1.08 * ss(T.rip + 0.08, T.rip + 0.5, t) : 0, cen = E.io2(seg(t, T.hang - 0.35, T.hang + 0.1));
+    const mx = (a.mid[0] - a.top[0]) * u * (1 + q * 0.55), my = (a.mid[1] - a.top[1]) * u * (1 - q), hxc = hx - (mx * Co(rRest) - my * S(rRest)) * cen;
+    const vx = a.top[0] * u * (1 + q * 0.55), vy = a.top[1] * u * (1 - q), x = hxc - (vx * Co(r) - vy * S(r)), y = hy - (vx * S(r) + vy * Co(r));
     const fight = ss(T.rip + 0.45, T.rip + 0.65, t), fl = 0.5 + 0.5 * S(t * 23);
     let po = M.mix(M.pose(n0, 'limp', t), M.pose(n0, 'menace', t), fight * fl);
     if (sink > 0) po = Object.assign({}, M.mix(po, M.pose(n0, 'limp', t), E.out2(Math.min(1, sink * 4))), { mouth: 1 });                     // il descend tout droit, bouche ouverte
     po = Object.assign({}, po, { demon: 0.3, slit: 1, hornL: 1, hornR: 1, hat: 0, blink: 0, sq: q }); if (t - T.rip < 0.5 || fight * fl > 0.5 || sink > 0) po.wide = true;
-    return { pl: { x, y, u, flip: false, rot: r }, pose: po, sink, H: [hx, hy], q };
+    return { pl: { x, y, u, flip: false, rot: r }, pose: po, sink, H: [hxc, hy], q };
   }
   // le chapeau perdu : il saute à l'arrachement, retombe au pied de sa carte, et s'envole au choc
   function hat(t) {

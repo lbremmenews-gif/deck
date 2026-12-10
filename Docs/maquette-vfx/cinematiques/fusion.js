@@ -46,13 +46,15 @@
   // ce que chaque animal montre une fois dans les habits : sa tête, ses mains, ce qui dépasse sous la chasuble
   const pose = (o, P, x) => Object.assign({ slit: 1, hat: 0, hornW: 0.8, hornL: o._horn, hornR: o._horn, blink: o._blink, mouth: o._mouth, look: o.look }, x || {});
   const HOST = {
-    rat: { u: 2.95, at: [226, 368], rot: -0.16, armY: 30, col: D.FLESH, head: (o, P) => A.headRat(pose(o, P, { hornW: 0.66 }), D, 500),
+    // le Rat : sa tête sort franchement du col, sur son cou (elle était enfoncée jusqu'au museau), le crâne dans l'axe sous la couronne
+    rat: { u: 2.7, at: [267, 322], rot: 0.06, armY: 30, wAn: 0.25, col: D.FLESH,      // wAn : il lève son couteau sans le passer devant son museau
+      head: (o, P) => { begin(497); shape([[-15, 2], [8, 4], [11, 40], [-18, 40]], D.FLESH, 4); A.headRat(pose(o, P, { hornW: 0.66 }), D, 500); },
       under: lev => { limb([[300, 590 + lev], [346, 626], [392, 606], [398, 566]], 5, D.FLESH, 5); tri([389, 568], [399, 546], [408, 570], D.RED, 3); },
       weapon: () => A.knife() },
     toad: { u: 2.05, at: [256, 398], col: D.GREEN, head: (o, P) => A.headToad(pose(o, P), D, 520),
       under: lev => { [[184, 642, -1], [328, 642, 1]].forEach(f => shape([[f[0] - 30, f[1] + 6], [f[0] - 22 * f[2], f[1] - 16], [f[0] + 4, f[1] - 22], [f[0] + 30, f[1] + 6]], D.GREEN, 5)); },
       weapon: () => A.sword() },
-    owl: { u: 2.45, at: [256, 334], col: D.RED, head: (o, P) => A.headOwl(pose(o, P), D, 540), wings: true,
+    owl: { u: 2.45, at: [256, 311], col: D.RED, head: (o, P) => A.headOwl(pose(o, P), D, 540), wings: true,
       under: lev => { [[234, 636], [278, 638]].forEach(f => tri([f[0] - 14, f[1] + 8], [f[0], f[1] - 12], [f[0] + 14, f[1] + 8], D.YELLOW, 4)); },
       weapon: () => A.staffHeld() },
     snake: { u: 3.0, at: [262, 398], col: D.BLUE, noArms: true,
@@ -70,7 +72,7 @@
     fish: { u: 2.25, at: [256, 404], col: D.RED, noArms: true, head: (o, P) => { A.bowl(pose(o, P, { tilt: 0.12 * Math.sin((P.t || 0) * TAU) }), D, 580); begin(599); A.horns(0, -60, 62, o._horn, o._horn); },
       under: lev => { limb([[236, 590 + lev], [232, 630]], 7, D.RED, 5); limb([[276, 590 + lev], [270, 632]], 7, D.BLUE, 5); } },
     // le Chien : on le reconnaît à son museau qui halète, à son collier, et à l'hélice de sa casquette passée sur la couronne
-    dog: { u: 2.8, at: [238, 306], col: D.FLESH,
+    dog: { u: 2.8, at: [258, 306], col: D.FLESH,
       head: (o, P) => {
         // son cou, son collier rouge et ses médailles, puis sa tête
         begin(596); shape([[-13, 2], [12, 4], [16, 44], [-18, 44]], D.FLESH, 4);
@@ -161,7 +163,7 @@
     if (kHead > 0.02) {
       const colY = 384 - breathe + lev, lunge = st;
       c.save(); c.beginPath(); c.rect(-200, -400, 912, 400 + colY); c.clip();
-      c.translate(H.at[0] + 16 * lunge, H.at[1] + lev + (1 - E.out3(clamp(kHead, 0, 1))) * 190 - 6 * an);
+      c.translate(H.at[0] + 16 * lunge - 8 * an, H.at[1] + lev + (1 - E.out3(clamp(kHead, 0, 1))) * 190 - 6 * an);      // la tête recule avant de frapper, puis part en avant
       G.u = H.u; const lw0 = G.lwk; G.lwk = 6.4 / (4 * H.u); const a0 = G.amp; G.amp = a0 * 1.1;
       if (H.neck) { const p = A.smooth(H.neck(o, lunge), 5); begin(480); limb(p, 15, D.BLUE, 5); p.forEach((q, i) => { if (i % 5 === 3) dot(q[0], q[1], 3.2, D.YELLOW); }); const a = p[p.length - 4], b = p[p.length - 1]; at(b[0], b[1], -0.12 - 0.2 * lunge, 1, () => H.head(o, P)); }
       else if (H.rot) at(0, 0, H.rot, 1, () => H.head(o, P)); else H.head(o, P);
@@ -180,7 +182,7 @@
       if (H.wings) { [[hl, dL], [hr, dR]].forEach(q => at(q[0][0], q[0][1], Math.atan2(q[1][1], q[1][0]), 1, () => [-0.5, 0, 0.5].forEach(a => at(-8, 0, a, 1, () => shape([[0, -7], [34, -5], [44, 0], [34, 6], [0, 7]], D.RED, 4))))); }
       else { blob(hl[0], hl[1], 12, 12, H.col, 4.5, 14); blob(hr[0], hr[1], 12, 12, H.col, 4.5, 14); }
       begin(510);
-      if (H.weapon) { c.save(); c.translate(hr[0], hr[1]); c.rotate(-1.25 - 0.5 * an + 1.9 * st); G.u = 2.1; const l1 = G.lwk; G.lwk = 0.76; H.weapon(); G.u = u0; G.lwk = l1; c.restore(); }
+      if (H.weapon) { c.save(); c.translate(hr[0], hr[1]); c.rotate(-1.25 - (H.wAn === undefined ? 0.5 : H.wAn) * an + 1.9 * st); G.u = 2.1; const l1 = G.lwk; G.lwk = 0.76; H.weapon(); G.u = u0; G.lwk = l1; c.restore(); }
       if (H.claws) [-0.5, 0, 0.5].forEach(a => at(hr[0], hr[1], Math.atan2(dR[1], dR[0]) + a, 1, () => tri([8, -4], [24, 0], [8, 4], CREAM, 2.5)));
       c.restore();
     }

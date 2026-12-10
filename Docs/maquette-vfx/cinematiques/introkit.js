@@ -242,7 +242,7 @@
     if (o.crown > 0.01) { const p = M.local(Object.assign({ dy: (pose && pose.dy) || 0, lean: (pose && pose.lean) || 0, sq: (pose && pose.sq) || 0 }, pl), K.TOP[n]); K.crownAt(p[0], p[1] - (1 - o.crown) * 200, pl.u, o.t || 0, o.crown); }
   };
   // la couronne du Chef : celle du jeu, qui flotte et brille
-  K.crownAt = function (x, y, u, t, k) { const b = 4 * Math.sin(t * 3.1); K.pic('picto_couronne', x, y + b, 62 * u, { rot: 0.05 * Math.sin(t * 2.3), alpha: clamp(k * 3, 0, 1) }); };
+  K.crownAt = function (x, y, u, t, k) { const b = 4 * Math.sin(t * 3.1); K.pic('picto_couronne', x, y + b, 74 * u, { rot: 0.05 * Math.sin(t * 2.3), alpha: clamp(k * 3, 0, 1) }); };
   // n'importe lequel des quatre : une ombre qui passe d'un animal à l'autre (on ne dit jamais lequel est possédé)
   K.anyone = function (x, y, u, t, o) {
     o = o || {}; const c = G.ctx, n = A.HEROES[Math.floor(t * (o.rate || 5)) % 4];

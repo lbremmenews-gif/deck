@@ -1,6 +1,8 @@
 // Rendu des cinématiques : ouvre un Chromium, charge le moteur, les acteurs et les films, sort des images.
 //   node rendu.js planche <film> <t0> <t1> <n> [colonnes] [largeur d'une vignette] [options json]   → out/<film>_planche.jpg
+//   node rendu.js temps <film> "t1,t2,…" [colonnes] [largeur] [options json]                          → out/<film>_temps.jpg
 //   node rendu.js image <film> <t> [largeur] [options json]                                         → out/<film>_<t>.jpg
+//   node rendu.js calc x "<expression JS>"                                                           → la valeur, en JSON
 //   node rendu.js video <film> <dossier> [t0] [t1] [part] [parts] [options json]                    → <dossier>/%05d.jpg
 // OUT=nom.jpg devant « planche » ou « image » change le nom du fichier (pour en rendre plusieurs à la fois).
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
@@ -10,7 +12,7 @@ const FILES = ['moteur.js', 'acteurs.js', 'gestes.js', 'fusion.js', 'livre.js', 
 const UNITY = path.resolve(VFX, '../../Unity/Assets/_Project');
 const UI = ['boule_socle', 'boule_verre', 'boule_brume', 'boule_reflet', 'boule_rayons', 'boule_lueur', 'boule_eclat', 'picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto_bouclier', 'picto_eclair', 'picto_inconnu', 'picto_oeil', 'picto_fleche', 'picto_etoile',
   'case_coffre', 'case_nuee', 'case_cloche', 'case_autel', 'case_secret', 'etat_scelle', 'etat_ombre', 'signe_rat', 'signe_crapaud', 'signe_hibou', 'signe_serpent', 'bulletin', 'fente', 'hotel_enseigne', 'hotel_sonnette', 'hotel_sonnette_sonnee',
-  'orbe_energie', 'pile_pioche', 'pile_defausse', 'carte_dos', 'carte_cadre_rat', 'carte_cadre_crapaud', 'carte_cadre_hibou', 'carte_cadre_serpent', 'bulle_intention', 'ecu_armure', 'etiquette_prix_ok', 'corbeille', 'tampon_mention'];
+  'orbe_energie', 'pile_pioche', 'pile_defausse', 'carte_dos', 'carte_cadre_rat', 'carte_cadre_crapaud', 'carte_cadre_hibou', 'carte_cadre_serpent', 'bulle_intention', 'ecu_armure', 'etiquette_prix_ok', 'corbeille', 'tampon_mention', 'crayon_hibou', 'crayon_rat', 'crayon_crapaud', 'crayon_serpent', 'vignette_crapaud', 'vignette_hibou', 'vignette_rat', 'vignette_serpent', 'etiquette_offert', 'picto_main', 'picto_boule', 'visee_pointe', 'pastille_pret', 'croix_oeil', 'bulletin_mini', 'cocarde'];
 const ART = ['langue', 'dos_rond', 'pickpocket', 'esquive', 'coup_d_aile', 'aile_repliee', 'coup_de_croc', 'ecailles', 'gifle', 'opprobre'];
 const FONTS = { MelTitre: 'Art/Fonts/MelchisedecTitre-SemiBold.ttf', MelTexte: 'Art/Fonts/MelchisedecTexte-Bold.ttf' };
 function gameAssets() {
@@ -57,6 +59,11 @@ const save = (dataUrl, file) => fs.writeFileSync(file, Buffer.from(dataUrl.split
       const t0 = +a[0], t1 = +a[1], n = +a[2], cols = +(a[3] || 4), w = +(a[4] || 480), opt = a[5] ? JSON.parse(a[5]) : {};
       const times = []; for (let i = 0; i < n; i++) times.push(n === 1 ? t0 : t0 + (t1 - t0) * i / (n - 1));
       const out = path.join(HERE, 'out', process.env.OUT || (film + '_planche.jpg')); save(await p.evaluate(([f, ts, c, w, o]) => window.sheet(f, ts, c, w, o), [film, times, cols, w, opt]), out); console.log(out);
+    } else if (mode === 'temps') {   // une planche à des instants choisis : node rendu.js temps <film> "t1,t2,…" [colonnes] [largeur] [options]
+      const times = a[0].split(',').map(Number), cols = +(a[1] || 4), w = +(a[2] || 480), opt = a[3] ? JSON.parse(a[3]) : {};
+      const out = path.join(HERE, 'out', process.env.OUT || (film + '_temps.jpg')); save(await p.evaluate(([f, ts, c, w, o]) => window.sheet(f, ts, c, w, o), [film, times, cols, w, opt]), out); console.log(out);
+    } else if (mode === 'calc') {    // évalue une expression dans la page (pour lire des positions) : node rendu.js calc x "expression"
+      console.log(JSON.stringify(await p.evaluate(src => (0, eval)(src), a[0])));
     } else if (mode === 'image') {
       const t = +a[0], w = +(a[1] || 1920), opt = a[2] ? JSON.parse(a[2]) : {};
       const out = path.join(HERE, 'out', process.env.OUT || (film + '_' + t.toFixed(2) + '.jpg')); save(await p.evaluate(([f, t, o, w]) => window.frameJpg(f, t, o, w, 0.92), [film, t, opt, w]), out); console.log(out);
