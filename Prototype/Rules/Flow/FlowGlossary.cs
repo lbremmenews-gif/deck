@@ -59,7 +59,7 @@ namespace Deck.Rules.Flow
             Add(l, "presage", "Marque", "Ce que chaque héros pose sur un ange avec ses cartes : Entaille (Crapaud), Brûlure (Serpent), Aveu (Hibou), Gage (Rat). Chacune a son effet, écrit sous l'ange.", "Marque|Marques|marqué|marquer");
             Add(l, "entaille", "Entaille", "Marque du Crapaud. Chaque coup reçu par l'ange lui fait 1 dégât de plus par Entaille. Baisse de 1 à chaque tour.", "Entaille|Entailles", 0, "crapaud");
             Add(l, "brulure", "Brûlure", "Marque du Serpent. À la fin du tour, l'ange perd autant de PV qu'il a de Brûlures, puis elles baissent de 1.", "Brûlure|Brûlures", 1, "serpent");
-            Add(l, "aveu", "Aveu", "Marque du Hibou. À chaque tour, la première carte que tu joues sur cet ange te donne autant d'Armure qu'il a d'Aveux. Cela vaut pour chaque héros. Ne baisse pas.", "Aveu|Aveux", 2, "hibou");
+            Add(l, "aveu", "Aveu", "Marque du Hibou. À chaque tour, la première carte que tu joues sur cet ange te donne autant d'Armure qu'il a d'Aveux. Cela vaut pour chaque héros. Baisse de 1 à la fin de chaque tour.", "Aveu|Aveux", 2, "hibou");
             Add(l, "gage", "Gage", "Marque du Rat. Ne baisse pas. À la fin du tour, si le Gage dépasse les PV de l'ange, il est saisi : il tombe aussitôt.", "Gage|Gages", 3, "rat");
             // (L'Assaut général, identifiant « grand_arcane », est retiré depuis le 8 décembre.)
             // ----- Le Serpent et ses familiers -----

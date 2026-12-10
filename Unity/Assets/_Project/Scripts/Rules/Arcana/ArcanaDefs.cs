@@ -387,6 +387,10 @@ namespace Deck.Rules.Arcana
         /// et personne n'a encore choisi de paquet : perdre là n'apprend rien.
         /// L'Aveu (Marque du Hibou) baisse de AveuDecay à la fin de chaque tour, comme l'Entaille et la Brûlure.
         public int AveuDecay = 1;
+        /// « Le Ciel s'impatiente » : à partir de ce tour d'un combat, chaque ange gagne ImpatienceForce Force au début de chaque tour, et ça s'ajoute.
+        /// Filet contre les combats sans fin (10 déc. : un Hibou seul, intouchable sous l'Armure de l'Aveu, face à un Séraphin qu'il ne pouvait plus blesser,
+        /// 22 890 tours chez les robots). Robots, 8 400 combats : médiane 3 tours, 99 % finissent avant le 15e. 0 : jamais.
+        public int ImpatienceRound = 20, ImpatienceForce = 5;
         public int FirstFightHp = 75, FirstFightDamage = 80;
         public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 23, AwakeDamageStep = 1;
         public int AwakeFinalHp = 48, AwakeFinalHpStep = 8, AwakeFinalDamage = 38, AwakeFinalDamageStep = 5;

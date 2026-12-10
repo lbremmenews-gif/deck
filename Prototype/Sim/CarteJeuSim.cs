@@ -18,7 +18,7 @@ namespace Deck.Sim
         {
             int games = args.Length > 0 ? int.Parse(args[0]) : 200;
             int table = 0, door = 0, night = 0, dead = 0, steps = 0, fights = 0, deck = 0, gained = 0, trib = 0, right = 0, wrong = 0, councils = 0, finalReached = 0, finalWon = 0, floorsSum = 0, reveals = 0, revealWon = 0, tMaps = 0, tTaken = 0, tSpoiled = 0;
-            var deadAt = new List<int>(); var perFloor = new int[8]; var perFloorN = new int[8]; var deadOn = new Dictionary<string, int>();
+            var deadAt = new List<int>(); var perFloor = new int[8]; var perFloorN = new int[8]; var deadOn = new Dictionary<string, int>(); var rounds = new List<int>();
             for (int n = 0; n < games; n++)
             {
                 ulong seed = (ulong)(1000 + n + (int.TryParse(Environment.GetEnvironmentVariable("SEEDOFF"), out int so) ? so : 0)); if (Environment.GetEnvironmentVariable("GRAINE") != null) seed = ulong.Parse(Environment.GetEnvironmentVariable("GRAINE"));
@@ -40,7 +40,7 @@ namespace Deck.Sim
                 int start = g.Run.Party[0].Deck.Count;
                 var rng = new Rng(seed * 7919 + 1);
                 var stepsOn = new int[8]; int lastSt = -1;
-                int f = 0; bool inFight = false, final = false; int guard = 0;
+                int f = 0; bool inFight = false, final = false; int guard = 0, lastRound = 0;
                 while (g.Phase != FlowPhase.Over && guard++ < 60000)
                 {
                     for (int seat = 0; seat < 4 && g.Phase != FlowPhase.Over; seat++)
@@ -58,6 +58,7 @@ namespace Deck.Sim
                         if (Environment.GetEnvironmentVariable("TRACE") != null && g.Grid != null && g.Grid.Steps != lastSt) { lastSt = g.Grid.Steps; Console.WriteLine("ét" + g.Grid.Floor + " pas " + g.Grid.Steps + " pos " + g.Grid.Pos.X + "," + g.Grid.Pos.Y + " " + g.Grid.Pos.Kind + " porte " + g.Grid.Door.X + "," + g.Grid.Door.Y + " chef " + g.Grid.Chief + " poss " + g.Run.Possessed + " votes " + string.Join("", g.Grid.LastVotes) + " ann " + string.Join(" ", g.Grid.Announces.Select(a => a.X + "," + a.Y + "=" + a.Val + (a.Old ? "x" : "") + "/" + a.By))); }
                         bool now = g.Phase == FlowPhase.Combat;
                         if (now && !inFight) f++;
+                        if (now && g.Combat != null) lastRound = g.Combat.Round; else if (inFight) { rounds.Add(lastRound); lastRound = 0; }
                         inFight = now;
                         if (g.Final && !g.InRevelation) final = true;
                         if (g.Grid != null) { int fl = g.Grid.Floor; if (g.Grid.Steps > stepsOn[fl]) stepsOn[fl] = g.Grid.Steps; }
@@ -75,6 +76,7 @@ namespace Deck.Sim
                 deck += g.Run.Party.Sum(l => l.Deck.Count); gained += g.Run.Party.Sum(l => l.Deck.Count) - 4 * start;
                 trib += g.Run.Exorcisms + g.Run.WrongVerdicts; right += g.Run.Exorcisms; wrong += g.Run.WrongVerdicts;
             }
+            if (rounds.Count > 0) { rounds.Sort(); Func<double, int> q = x => rounds[Math.Min(rounds.Count - 1, (int)(x * rounds.Count))]; Console.WriteLine("  manches par combat        : médiane " + q(0.5) + ", 90 % " + q(0.9) + ", 99 % " + q(0.99) + ", 99,9 % " + q(0.999) + ", max " + rounds[rounds.Count - 1] + " (" + rounds.Count + " combats)"); }
             Func<int, string> pc = x => (100 * x / Math.Max(1, games)) + " %";
             Console.WriteLine("Grande carte, " + games + " parties de robots (vrais combats)");
             Console.WriteLine("  la table gagne            : " + pc(table));

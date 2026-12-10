@@ -134,12 +134,28 @@ namespace Deck.Rules.Arcana
 
         // ---------- Tour ----------
 
+        /// « Le Ciel s'impatiente » (Balance.ImpatienceRound) : un combat qui traîne finit toujours. Avant les intentions, pour qu'elles montrent les coups renforcés.
+        private void Impatience()
+        {
+            bool first = true;
+            foreach (FoeUnit f in AliveFoes.ToList())
+            {
+                f.Force += B.ImpatienceForce;
+                Emit(AEvent.Buffed, target: f.Id, amount: B.ImpatienceForce, vfx: "force",
+                    text: first && Round == B.ImpatienceRound
+                        ? "Le Ciel s'impatiente : à chaque tour, chaque ange gagne " + B.ImpatienceForce + " Force, jusqu'à la fin du combat."
+                        : f.Name + " s'impatiente (+" + B.ImpatienceForce + " Force).");
+                first = false;
+            }
+        }
+
         private void BeginRound()
         {
             Round++;
             Emit(AEvent.RoundStarted, amount: Round, text: "Tour " + Round);
             foreach (FoeUnit f in AliveFoes) { f.ExposedBy = -1; f.RelayBy = -1; f.HitBy.Clear(); f.Sap = 0; }
             PlayedThisRound.Clear();
+            if (B.ImpatienceRound > 0 && Round >= B.ImpatienceRound) Impatience();
             SetIntents();
             foreach (HeroUnit h in Heroes)
             {
