@@ -110,7 +110,7 @@ namespace Deck.UI
             // la zone à cliquer : la caisse et le bras seulement (l'image déborde sur la plaque du bazar, qui doit rester cliquable)
             Image hit = Img(box, "__aucun", "Zone du Manchot");
             hit.sprite = null; hit.color = new Color(1f, 1f, 1f, 0f);
-            Place(hit.rectTransform, 1821f, 772f, 190f, 236f);
+            Place(hit.rectTransform, 1821f, 769f, 190f, 230f); // y 654 à 884 : 6 px d'écart avec la languette « repartir » (y 890)
             bool can = !f.hotel.ready;
             if (can)
             {
@@ -257,8 +257,9 @@ namespace Deck.UI
                 Place(why.rectTransform, 1635, 892, 440, 50);
             }
 
-            // la vie de la machine, image par image
+            // la vie de la machine, image par image (le tremblement s'ajoute à la place de la caisse, posée au centre de l'écran)
             float slotWait = _slotPullAt;
+            Vector2 cabAt = cab.anchoredPosition;
             _mapAnim.Add((t, st) =>
             {
                 if (cab == null) return;
@@ -322,7 +323,7 @@ namespace Deck.UI
                 if (shown && bite && since < 0.5f) amp = 7f * (1f - since / 0.5f);
                 if (jackpot && since < 1.5f) amp = 4f * (1f - since / 1.5f);
                 if (shown && s.outcome == "rien" && since < 0.35f) amp = 2f;
-                cab.anchoredPosition = amp > 0f ? new Vector2(amp * Mathf.Sin(t * 61f), amp * 0.6f * Mathf.Sin(t * 47f)) : Vector2.zero;
+                cab.anchoredPosition = cabAt + (amp > 0f ? new Vector2(amp * Mathf.Sin(t * 61f), amp * 0.6f * Mathf.Sin(t * 47f)) : Vector2.zero);
             });
         }
 
