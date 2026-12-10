@@ -11,14 +11,17 @@ async function open() {
   p.on('pageerror', e => console.log('ERR', e.message, (e.stack || '').split('\n').slice(0, 4).join(' | ')));
   p.on('console', m => { if (m.type() === 'error' || m.text().startsWith('LOG')) console.log(m.text()); });
   await p.setContent('<html><body style="margin:0;background:#222"></body></html>');
+  if (process.env.BOIL !== undefined) await p.evaluate(v => { window.BOIL = +v; }, process.env.BOIL);
+  if (process.env.GRAIN_BLUR) await p.evaluate(v => { window.GRAIN_BLUR = +v; }, process.env.GRAIN_BLUR);
   await p.addScriptTag({ path: path.join(VFX, 'cards.js') });
   for (const f of FILES) if (fs.existsSync(path.join(HERE, f))) await p.addScriptTag({ path: path.join(HERE, f) });
   const paper = 'data:image/png;base64,' + fs.readFileSync(path.join(VFX, 'outils/papier.png')).toString('base64');
   await p.evaluate(async (src) => {
     const img = new Image(); img.src = src; await img.decode(); CN.paperImg = img;
     try { await document.fonts.load('bold 40px "DejaVu Serif"'); } catch (e) { }
+    if (window.GRAIN_BLUR) CN.grainBlur = window.GRAIN_BLUR;
     window._cv = CN.canvas(1920, 1080);
-    window.renderAt = (name, t, opt) => { const f = window.FILMS[name]; if (!f) throw new Error('film inconnu : ' + name); const x = window._cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; CN.G.ctx = x; CN.G.u = 1; CN.G.lwk = 1; CN.G.t = t; CN.G.boil = Math.floor(t * 4); f.draw(x, t, opt || {}); return window._cv; };
+    window.renderAt = (name, t, opt) => { const f = window.FILMS[name]; if (!f) throw new Error('film inconnu : ' + name); const x = window._cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; CN.G.ctx = x; CN.G.u = 1; CN.G.lwk = 1; CN.G.t = t; CN.G.boil = Math.floor(t * (window.BOIL === undefined ? 4 : window.BOIL)); f.draw(x, t, opt || {}); return window._cv; };
     window.frameJpg = (name, t, opt, w, q) => { const c = window.renderAt(name, t, opt); if (!w || w === 1920) return c.toDataURL('image/jpeg', q || 0.93); const s = CN.canvas(w, Math.round(w * 9 / 16)), x = s.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, s.width, s.height); return s.toDataURL('image/jpeg', q || 0.9); };
     window.sheet = (name, times, cols, w, opt) => { const h = Math.round(w * 9 / 16), rows = Math.ceil(times.length / cols), s = CN.canvas(cols * w, rows * h), x = s.getContext('2d'); x.imageSmoothingQuality = 'high';
       times.forEach((t, i) => { const c = window.renderAt(name, t, opt); const X = (i % cols) * w, Y = Math.floor(i / cols) * h; x.drawImage(c, X, Y, w, h); x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(X, Y, 62, 20); x.fillStyle = '#fff'; x.font = '14px monospace'; x.fillText(t.toFixed(2), X + 5, Y + 15); x.strokeStyle = '#000'; x.strokeRect(X + 0.5, Y + 0.5, w, h); });

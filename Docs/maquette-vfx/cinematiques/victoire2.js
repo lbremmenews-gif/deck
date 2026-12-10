@@ -5,13 +5,16 @@
   const { shape, blob, line, limb, dot, tri, at, begin, hash, clamp, lerp, seg, E, TAU, mixc, kf, almond, rays, ring, P3 } = CN;
   const T = Vi.T, CX = Vi.CX, ZS = Vi.ZS, U = Vi.U, PW = Bk.PW, PD = Bk.PD, RIM = Bk.RIM, TH = Bk.TH, COV = Bk.COV, ss = Bk.ss, YE = Bk.YE, S = Math.sin, Co = Math.cos;
   const GY = -YE;                                  // le sol de la Terre, dans le repère de la scène (y vers le bas)
-  const VR = 412, T0 = 20.9, S0 = [430, 552, 640, 730], FREEZE = T.wide - T.slam;
+  const T0 = 20.9, S0 = [430, 552, 640, 730], FREEZE = T.wide - T.slam;
+  const VRS = [397.1, 409.6, 414.7, 420];          // ceux de derrière courent plus vite : ils sautent serrés (26,26 – 26,44 – 26,62 – 26,80 s), tous en l'air au claquement
   const fS = tau => tau <= 0 ? 0 : tau < 1 ? tau * tau / 2 : tau - 0.5;
-  const sAt = (i, ta) => S0[i] - VR * fS(ta - T0 - 0.03 * i);
-  const teOf = i => T0 + 0.03 * i + (S0[i] + PW) / VR + 0.5;        // l'instant où il quitte le bord de la page
-  const tsOf = (i, s) => T0 + 0.03 * i + (S0[i] - s) / VR + 0.5;     // l'instant où il passe en s (pendant la course)
+  const sAt = (i, ta) => S0[i] - VRS[i] * fS(ta - T0 - 0.03 * i);
+  const teOf = i => T0 + 0.03 * i + (S0[i] + PW) / VRS[i] + 0.5;     // l'instant où il quitte le bord de la page
+  const tsOf = (i, s) => T0 + 0.03 * i + (S0[i] - s) / VRS[i] + 0.5;  // l'instant où il passe en s (pendant la course)
   const TLAND = 0.895, VX = 480, XL = -PW - VX * TLAND;             // le saut : sa durée, sa vitesse, où il retombe
-  const REST = [-2230, -2100, -1975, -1860], TAUPE_REST = -2372, HOTEL = -1010;
+  const REST = [-2215, -2085, -1962, -1838], TAUPE_REST = -2352, HOTEL = -1010;
+  const RESTY = [9, -7, 13, -3];                                     // un peu de profondeur : ils ne retombent pas en rang
+  const LIE = [1.45, 1.4, -1.5, 1.45], UP = [28.7, 29.0, 28.85, 29.1];     // couchés, sonnés (angle à l'écran : sur le dos, ou le nez dans l'herbe) ; puis chacun se redresse
   const roles = cast => { const mid = cast.ci === 2 ? 2 : 0, last = cast.ci === 2 ? 0 : 2; return [{ n: cast.allies[1], ai: 1 }, { n: cast.poss, poss: true }, { n: cast.allies[mid], ai: mid }, { n: cast.allies[last], ai: last }]; };
   const carrierIdx = cast => cast.ci === 1 ? 0 : 2;
   const ROLLR = S0.map(d => (d + 70) / (TAU * Math.max(1, Math.round((d + 70) / (52 * TAU)))));
@@ -26,7 +29,7 @@
     }
     const d0 = S0[i] - s, roll = ss(30, 120, d0) * (1 - ss(S0[i] + 40, S0[i] + 110, d0));
     if (s > -PW) {
-      const x = s > 0 ? s * cs : s, y = s > 0 ? -s * sn : 0, spin = d0 < S0[i] + 110 ? -Math.max(0, d0 - 40) / ROLLR[i] : 0;
+      const x = s > 0 ? s * cs : s, y = s > 0 ? -s * sn : 0, spin = d0 < S0[i] + 110 ? Math.max(0, d0 - 40) / ROLLR[i] : 0;
       const run = M.pose(n, 'run', ta, -s / 26), po = roll > 0.5 ? Object.assign({}, M.pose(n, 'fall', ta, ta * 20), { spin }) : Object.assign({}, run, s > 0 ? { lean: -0.2 } : {});
       const hopY = s <= 0 && d0 < S0[i] + 150 ? -34 * E.arc(seg(d0, S0[i], S0[i] + 150)) : 0;
       return { n, pl: { x, y: y + hopY - (roll > 0.5 ? 6 : 0), u: 1, flip: true, rot: s > 0 && roll < 0.5 ? -th : 0 }, pose: po, run: roll < 0.5 && s <= 0, s };
@@ -37,14 +40,23 @@
       const po = Object.assign({}, M.pose(n, 'fly', ta, ta * 24), n === 'owl' ? { lean: 0.5 } : {}, { mouth: 1, wide: true });
       return { n, pl: { x: -PW - VX * tau, y: -yw, u: 1, flip: true, rot: lerp(-0.25, 0.5, k) * -1 }, pose: po, air: k };
     }
-    // retombé : une roulade, puis assis dans l'herbe
-    const tr = tau - TLAND, k = E.out2(clamp(tr / 0.62, 0, 1)), x = lerp(XL, REST[i], k);
-    if (tr < 0.62) return { n, pl: { x, y: GY - 5, u: 1, flip: true }, pose: Object.assign({}, M.pose(n, 'fall', ta, ta * 20), { spin: -TAU * k, sq: 0.25 * (1 - clamp(tr / 0.2, 0, 1)) }), landed: tr };
-    const tf = ta + FREEZE, daze = tr < 1.7, startle = E.arc(seg(tf, 29.5, 29.86)), laugh = ss(30.25, 30.6, tf);
-    let po = Object.assign({}, M.pose(n, 'sit', ta), daze ? { xx: true } : {}, { sq: 0.14 * (1 - clamp((tr - 0.62) / 0.3, 0, 1)) });
-    if (startle > 0.02) po = Object.assign(po, { wide: true, xx: false, look: [1, -0.2] });
-    if (laugh > 0 && !daze) po = Object.assign(po, { happy: true, sq: (po.sq || 0) + 0.05 * (1 + S(tf * 13 + i * 2)), mouth: n === 'snake' ? 0.5 : 0.8, xx: false });
-    return { n, pl: { x, y: GY, u: 1, flip: !(laugh > 0.5 && i % 2 === 0), dy: 30 * startle }, pose: po, rest: true };
+    // retombé : une roulade, couché dans l'herbe, sonné ; puis il se redresse, sursaute au fermoir, et rit
+    const tr = tau - TLAND, k = E.out2(clamp(tr / 0.62, 0, 1)), x = lerp(XL, REST[i], k), gy = GY + RESTY[i] * k;
+    if (tr < 0.62) return { n, pl: { x, y: gy, u: 1, flip: true, dy: 40 * M.bounce(clamp(tr / 0.62, 0, 1), 2) - 16 * k }, pose: Object.assign({}, M.pose(n, 'fall', ta, ta * 20), { spin: (TAU - LIE[i]) * k, sq: 0.25 * (1 - clamp(tr / 0.2, 0, 1)) }), landed: tr };
+    const tf = ta + FREEZE, up = seg(tf, UP[i], UP[i] + 0.36), ub = E.back(up), startle = E.arc(seg(tf, 29.5, 29.86)), laugh = ss(30.25, 30.6, tf);
+    const over = i === 3 ? ss(30.95, 31.3, tf) : 0;                  // le dernier, qui a failli y rester, en tombe à la renverse de rire
+    let po, spin, dy, flip = true;
+    if (up <= 0) { po = Object.assign({}, M.pose(n, 'fall', ta, 0), { xx: true, wide: false, mouth: 0.25, sq: 0.03 * S(tf * 4 + i) }); spin = -LIE[i]; dy = -16; }
+    else {
+      po = Object.assign({}, M.pose(n, 'sit', ta), { sq: 0.12 * E.arc(seg(tf, UP[i] + 0.16, UP[i] + 0.5)), xx: tf < UP[i] + 0.5 });
+      spin = -LIE[i] * (1 - ub); dy = -16 * (1 - Math.min(1, up));
+      if (tf > UP[i] + 0.5 && tf < 29.5) po = Object.assign(po, { look: [S(tf * 3 + i * 2) > 0 ? 1 : -1, 0.2] });
+      if (startle > 0.02 || (tf >= 29.5 && tf < 30.05)) { po = Object.assign(po, { wide: true, xx: false, look: [1, -0.1], happy: false }); flip = false; }
+      else if (tf >= 30.05 && tf < 30.25) flip = i % 2 === 0;
+      if (laugh > 0) { po = Object.assign(po, { happy: true, wide: false, xx: false, sq: (po.sq || 0) + 0.05 * (1 + S(tf * 13 + i * 2)), mouth: n === 'snake' ? 0.5 : 0.8 }); flip = i % 2 === 0; dy += 5 * Math.abs(S(tf * 13 + i * 2)); }
+      if (over > 0) { po = Object.assign({}, M.pose(n, 'fall', ta, 0), po, { wide: false, happy: true, lean: 0 }); if (n === 'rat' || n === 'fish' || n === 'dog') { po.legL = [-20 + 8 * S(tf * 15), -14 - 6 * S(tf * 15)]; po.legR = [10 - 8 * S(tf * 15), -18 + 6 * S(tf * 15)]; } spin = -1.45 * over * (flip ? -1 : 1); dy = -16 * over + 4 * Math.abs(S(tf * 13)); }
+    }
+    return { n, pl: { x, y: gy, u: 1, flip, dy: dy + 30 * startle }, pose: Object.assign(po, { spin }), rest: true };
   }
   // la Taupe (et le chat sur sa tête) : devant l'hôtel, puis emportée, puis posée dans l'herbe
   function taupeAt(ta, cast, th) {
@@ -53,12 +65,15 @@
     const te = teOf(ci), tl = te + TLAND;
     if (ta < tl) {
       const k = E.out3(seg(ta, tp, tp + 0.2)), ph = ta * 17;
-      if (toad) { const top = c.pl.y - ((c.pose.dy || 0) + 128 + 40); const x = c.pl.x + 58, y = lerp(0, top, k); return { pl: { x: lerp(HOTEL, x, k), y, u: 1, rot: -1.5 * k, dz: 60 * (1 - k) }, pose: M.pose('taupe', 'carried', ta, ph), cat: [lerp(HOTEL + 2, c.pl.x - 8, k), lerp(-156, top - 52, k)], catPose: { tail: S(ph), blink: 0 }, carried: true }; }
+      if (toad) {   // portée à bout de bras : elle suit le Crapaud, même quand il bascule dans le saut
+        const r = c.pl.rot || 0, cr = Co(r), sr = S(r), up = (c.pose.dy || 0) + 168, at2 = (ox, oy) => [c.pl.x + ox * cr - oy * sr, c.pl.y + ox * sr + oy * cr];
+        const P = at2(58, -up), Q = at2(-8, -up - 52);
+        return { pl: { x: lerp(HOTEL, P[0], k), y: lerp(0, P[1], k), u: 1, rot: (-1.5 + r) * k, dz: 60 * (1 - k) }, pose: M.pose('taupe', 'carried', ta, ph), cat: [lerp(HOTEL + 2, Q[0], k), lerp(-156, Q[1], k)], catPose: { tail: S(ph), blink: 0 }, carried: true }; }
       const y = c.pl.y - 24 - 9 * S(ph * 0.5); return { pl: { x: lerp(HOTEL, c.pl.x - 4, k), y: lerp(0, y, k), u: 1, dz: 60 * (1 - k) }, pose: { step: S(ph * 0.6), hand: [44, -100], cane: [36, -168], head: -0.1 }, cat: [lerp(HOTEL + 2, c.pl.x - 2, k), lerp(-156, y - 156, k)], catPose: { tail: S(ph) }, carried: true };
     }
     const tr = ta - tl, k = clamp(tr / 0.7, 0, 1), x = lerp(XL - 30, TAUPE_REST, k), y = GY - 150 * E.arc(k) - (1 - k) * 60, tf = ta + FREEZE;
     const startle = E.arc(seg(tf, 29.5, 29.86));
-    return { pl: { x, y: k < 1 ? y : GY, u: 1, rot: k < 1 ? -TAU * k : 0, dy: 16 * startle }, pose: k < 1 ? { noCane: false, hand: [44, -90], cane: [80, -130] } : Object.assign({}, M.pose('taupe', 'idle', ta), { smile: tf > 30.3 }), cat: [x + 2, (k < 1 ? y : GY) - 156 - 16 * startle - 60 * E.arc(k)], catPose: { tail: S(ta * 3), blink: M.blink(ta, 'cat') } };
+    return { pl: { x, y: k < 1 ? y : GY, u: 1, rot: k < 1 ? -TAU * k : 0, dy: 16 * startle }, pose: k < 1 ? { noCane: false, hand: [44, -90], cane: [80, -130] } : Object.assign({}, M.pose('taupe', tf > 30.3 ? 'cheer' : 'idle', ta, tf * 11), { smile: tf > 30.3 }), cat: [x + 2, (k < 1 ? y : GY) - 156 - 16 * startle - 60 * E.arc(k)], catPose: { tail: S(ta * 3), blink: M.blink(ta, 'cat') } };
   }
   Object.assign(Vi, { runnerAt, taupeAt, sAt, teOf, roles });
 
@@ -72,8 +87,9 @@
     });
     const drawTaupe = () => { const off = tp.pl.dz ? [V.kx * tp.pl.dz, -V.ky * tp.pl.dz] : [0, 0]; A.taupe(tp.pl.x + off[0], tp.pl.y + off[1], 1, Object.assign({}, tp.pose, { rot: tp.pl.rot, dy: tp.pl.dy })); A.cat(tp.cat[0] + off[0], tp.cat[1] + off[1], 0.55, Object.assign({ flip: true }, tp.catPose)); };
     if (!tp.carried || cast.carrier === 'owl') drawTaupe();
-    [3, 2, 1, 0].forEach(i => { const r = rs[i], pl = Object.assign({}, r.pl); if (tp.carried && i === ci) { if (cast.carrier === 'owl') pl.dy = (pl.dy || 0) + 185 * E.out3(seg(ta, tsOf(ci, HOTEL + 300), tsOf(ci, HOTEL + 60))); else { r.pose = Object.assign({}, r.pose, { armR: -1.25, armL: -1.9 }); } }
-      else if (cast.carrier === 'owl' && i === ci && !tp.carried && ta > T0 + 1) { pl.dy = (pl.dy || 0) + 185 * E.out3(seg(ta, tsOf(ci, HOTEL + 300), tsOf(ci, HOTEL + 60))); }
+    [3, 2, 1, 0].forEach(i => { const r = rs[i], pl = Object.assign({}, r.pl);
+      if (cast.carrier === 'owl' && i === ci && ta > T0 + 1) { const tl = teOf(ci) + TLAND; pl.dy = (pl.dy || 0) + 185 * E.out3(seg(ta, tsOf(ci, HOTEL + 300), tsOf(ci, HOTEL + 60))) * (1 - E.io2(seg(ta, tl, tl + 0.45))); }   // le Hibou vole plus haut, la Taupe pendue à ses serres, puis redescend
+      else if (tp.carried && i === ci) r.pose = Object.assign({}, r.pose, { armR: -1.25, armL: -1.9 });
       M.draw(r.n, pl, r.pose); if (tp.carried && i === ci && cast.carrier === 'toad') drawTaupe(); });
     return { rs, tp };
   }
@@ -101,12 +117,14 @@
     Bk.land(c, cam, {});
     const sp = Vi.sceneryAt(ta, th), foldR = d => 1 - ss(0.1 + 0.5 * (1 - d / PW), 0.42 + 0.5 * (1 - d / PW), th);
     sp.push({ where: 'R', x: CX, z: ZS, o: 1, h: 60, fold: foldR(CX), draw: () => Vi.debris(cast) });
-    sp.push({ where: 'W', x: 0, y: 0, z: ZS, o: 5, draw: () => runners(c, ta, cast, th, {}) });
-    Bk.draw(c, cam, { th, sprites: sp, behind: () => Bk.tufts(cam, {}), front: () => { if (fz >= 0) slamFx(c, fz, true); } });
+    const drawRun = () => runners(c, ta, cast, th, {});
+    if (fz < 0) sp.push({ where: 'W', x: 0, y: 0, z: ZS, o: 5, draw: drawRun });
+    Bk.draw(c, cam, { th, sprites: sp, behind: () => Bk.tufts(cam, {}), front: () => { if (fz >= 0) { slamFx(c, fz, true); onStage(c, drawRun); } } });
     feathers(c, t, 21.6, 14, 1, [200, -80, 1900, 1300]);
     if (fz >= 0) CN.flash(c, '#fbf6ea', 0.85 * (1 - E.out2(clamp(fz / 0.3, 0, 1))));
     CN.finish(c);
   }
+  const onStage = (c, fn) => { const p = P3(0, 0, ZS); c.save(); c.translate(p[0], p[1]); fn(); c.restore(); };
   // le claquement : la poussière chassée d'entre les pages, tout autour du livre (repère de la caméra). d = temps depuis le choc
   function slamFx(c, d, close) {
     U(() => {
@@ -119,9 +137,12 @@
         const p = P3(x + dx * jet, 20 - 60 * g + 30 * k * k, z + dz * jet);
         c.save(); c.globalAlpha *= (1 - k) * (1 - k * 0.4); begin(3200 + i); blob(p[0], p[1], r, r * 0.8, '#f3ead3', 3, 14); c.restore();
       }
-      // l'onde qui court sur le sol
-      if (d < 2.2) { const kk = d / 2.2, rr = 300 + 2600 * E.out2(kk), pts = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, p = P3(-PW / 2 + Co(a) * (PW / 2 + rr), YE, PD / 2 + S(a) * (PD / 2 + rr * 0.8)); pts.push(p); }
-        c.save(); c.globalAlpha *= (1 - kk) * 0.9; begin(3260); line(pts, 5, INK, 2); c.restore(); }
+      // l'onde qui court sur le sol : une bande claire cernée d'encre
+      if (d < 2.2) { const kk = d / 2.2, rr = 300 + 2600 * E.out2(kk), pts = []; for (let i = 0; i <= 44; i++) { const a = i / 44 * TAU, p = P3(-PW / 2 + Co(a) * (PW / 2 + rr), YE, PD / 2 + S(a) * (PD / 2 + rr * 0.8)); pts.push(p); }
+        c.save(); c.globalAlpha *= (1 - kk) * 0.95; begin(3260); const w = 30 * (1 - kk * 0.5), n = G.n; line(pts, w + 9, INK, 2); G.n = n; line(pts, w, '#f8f1dc', 2); c.restore(); }
+      // des traits qui fusent du livre, au ras du sol
+      if (d < 0.55) { const kk = d / 0.55; c.save(); c.globalAlpha *= 1 - kk; begin(3270); for (let i = 0; i < 22; i++) { const a = i / 22 * TAU + 0.13 + 0.2 * hash(i, 8, 5), r0 = 120 + 900 * E.out3(kk) + 200 * hash(i, 9, 5), r1 = r0 + 260 * (1 - kk) + 60;
+        const q = r => P3(-PW / 2 + Co(a) * (PW / 2 + r), YE, PD / 2 + S(a) * (PD / 2 + r * 0.8)); line([q(r0), q(r1)], 6, INK, 0.6); } c.restore(); }
     });
   }
 
@@ -136,14 +157,15 @@
 
   // ---------------------------------------------------------------- 27,45 – 32,75 : la poussière retombe
   function after(c, t, cast) {
-    const ta = t - FREEZE, d = t - T.slam, k = E.io2(seg(t, T.wide + 0.9, 30.4));
-    V.kx = -0.3; V.ky = 0.45; G.amp = 1.9; G.step = 15; G.lwk = lerp(1.32, 1.04, k);
-    const cam = { x: lerp(-1180, -1880, k), y: lerp(0, -20, k), z: lerp(500, 380, k), zoom: Math.exp(lerp(Math.log(0.5), Math.log(0.9), k)) };
-    const q = CN.shake(d, 26, 1.0), q2 = CN.shake(t - 29.5, 5, 0.22); cam.sx = q[0] + q2[0]; cam.sy = q[1] + q2[1];
+    const ta = t - FREEZE, d = t - T.slam, k = E.io3(seg(t, 27.85, 29.3)), k2 = E.io2(seg(t, 29.3, T.s7));
+    V.kx = -0.3; V.ky = 0.45; G.amp = 1.6; G.step = 14; G.lwk = lerp(1.32, 0.9, k);
+    // on part du livre entier, on vient sur eux (le bord du livre et son fermoir restent à droite de l'image)
+    const cam = { x: lerp(-1180, -2040, k) - 14 * k2, y: lerp(0, 2, k), z: lerp(500, 320, k), zoom: Math.exp(lerp(Math.log(0.5), Math.log(1.44), k)) * (1 + 0.06 * k2) };
+    const q = CN.shake(d, 26, 1.0), q2 = CN.shake(t - 29.5, 7, 0.25); cam.sx = q[0] + q2[0]; cam.sy = q[1] + q2[1];
     Bk.land(c, cam, {});
-    const sp = [{ where: 'W', x: 0, y: 0, z: ZS, o: 5, draw: () => runners(c, ta, cast, Math.PI, {}) }];
-    Bk.draw(c, cam, { th: Math.PI, eye: 0, sprites: sp, behind: () => Bk.tufts(cam, { open: false }), front: () => {
+    Bk.draw(c, cam, { th: Math.PI, eye: 0, sprites: [], behind: () => Bk.tufts(cam, { open: false }), front: () => {
       clasp(claspAt(t)); slamFx(c, d, false);
+      onStage(c, () => runners(c, ta, cast, Math.PI, {}));
       if (t >= 29.5 && t < 29.9) U(() => { const p = P3(-(PW + RIM) - 40, -40, 500), kk = (t - 29.5) / 0.4; c.save(); c.globalAlpha *= 1 - kk; begin(3320); CN.spark(p[0] - 60 - 40 * kk, p[1] - 40, 26, C.YELLOW, kk); CN.spark(p[0] - 30 - 30 * kk, p[1] + 60 + 20 * kk, 18, C.YELLOW, -kk); CN.spark(p[0] - 110 - 50 * kk, p[1] + 20, 14, C.YELLOW, kk * 2); c.restore(); });
     } });
     feathers(c, t, T.slam + 0.1, 22, 2, [100, -120, 1800, 1250]);
@@ -157,22 +179,32 @@
   const NEAR = [[540, 952], [330, 872], [205, 762], [168, 676], [150, 730]], MID = [[205, 660], [300, 600], [520, 577], [760, 568], [838, 532], [862, 580]], FAR = [[850, 492], [760, 470], [640, 452], [600, 470]];
   const plen = p => { let a = 0; for (let i = 1; i < p.length; i++) a += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return a; };
   const along = (p, d) => { for (let i = 1; i < p.length; i++) { const l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (d <= l) return { p: [lerp(p[i - 1][0], p[i][0], d / l), lerp(p[i - 1][1], p[i][1], d / l)], dir: p[i][0] - p[i - 1][0] }; d -= l; } return { p: p[p.length - 1], dir: 0, end: true }; };
+  function cloud(x, y, w, seed, col) {
+    begin(3411 + seed); const pts = [[x - w, y]], n = 3;
+    for (let i = 0; i < n; i++) { const cx = x - w + (i + 0.5) * 2 * w / n, r = w / n * (1.08 + 0.25 * hash(i, seed, 3)), hh = (i === 1 ? 1.5 : 0.95) * r; for (let j = 1; j < 8; j++) { const a = Math.PI * (1 - j / 8); pts.push([cx + Co(a) * r, y - S(a) * hh]); } }
+    pts.push([x + w, y]); shape(pts, col, 3.5);
+  }
   function landscape(c, t, cast) {
     V.kx = -0.3; V.ky = 0.45; G.amp = 2.0; G.step = 17; G.lwk = 1.05;
     const wave = 2500 * E.out2(seg(t, 32.95, 36.5)), col = wave > 0;
-    const sunK = E.out3(seg(t, 38.3, 40.7)), zk = E.io2(seg(t, T.s7, T.s9)), z = lerp(1.0, 1.07, zk);
+    const sunK = E.out3(seg(t, 38.3, 40.7)), k1 = E.io2(seg(t, T.s7, 37.4)), k2 = E.io2(seg(t, 37.0, T.s9)), z = 1 + 0.04 * k1 + 0.4 * k2;
+    const F = [lerp(960, 500, k2), lerp(560, 590, k2)], AN = [lerp(960, 800, k2), lerp(560, 585, k2)], q = CN.shake(t - 32.95, 9, 0.45);
     CN.paper(c);
-    c.save(); c.translate(700, 520); c.scale(z, z); c.translate(-700 - 30 * zk, -520 + 14 * zk);
-    const inWave = fn => { if (!col) return; c.save(); c.beginPath(); for (let i = 0; i <= 56; i++) { const a = i / 56 * TAU, r = wave * (1 + 0.05 * S(5 * a + 1) + 0.03 * S(11 * a + wave / 90)); const x = EM[0] + Co(a) * r, y = EM[1] + 90 + S(a) * r * 0.62; i ? c.lineTo(x, y) : c.moveTo(x, y); } c.closePath(); c.clip(); fn(); c.restore(); };
+    c.save(); c.translate(AN[0] + q[0], AN[1] + q[1]); c.scale(z, z); c.translate(-F[0], -F[1]);
+    const edge = (a, off) => { const r = wave * (1 + 0.05 * S(5 * a + 1) + 0.03 * S(11 * a + wave / 90)) - (off || 0); return [EM[0] + Co(a) * r, EM[1] + 90 + S(a) * r * 0.62]; };
+    const ringPath = off => { c.beginPath(); for (let i = 0; i <= 72; i++) { const p = edge(i / 72 * TAU, off); i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]); } c.closePath(); };
+    const inWave = fn => { if (!col) return; c.save(); ringPath(0); c.clip(); fn(); c.restore(); };
     const kAt = (x, y) => clamp((wave - Math.hypot(x - EM[0], (y - EM[1] - 90) / 0.62)) / 130, 0, 1);
-    const WARM = '#f6e7b4';
     U(() => {
-      // le ciel : il se réchauffe quand le soleil paraît
-      if (sunK > 0) { c.save(); c.globalAlpha = 0.55 * sunK; const g = c.createLinearGradient(0, 80, 0, 520); g.addColorStop(0, 'rgba(246,231,180,0)'); g.addColorStop(1, WARM); c.fillStyle = g; c.fillRect(-200, -100, 2400, 700); c.restore(); }
-      // le soleil, derrière les collines du fond : pas d'œil dessus
-      if (sunK > 0) { begin(3400); CN.sun(628, lerp(640, 318, sunK), 104, C.YELLOW, t * 0.07, { n: 18, r1: 1.42, r2: 1.78, lw: 3.2 }); }
+      // le ciel : papier nu, puis sa couleur là où l'onde est passée
+      inWave(() => { const g = c.createLinearGradient(0, -60, 0, 660); g.addColorStop(0, '#bfd3d2'); g.addColorStop(0.55, '#e4e4c8'); g.addColorStop(1, '#f7e3ad'); c.globalAlpha = 0.92; c.fillStyle = g; c.fillRect(-400, -400, 2800, 1200); });
+      // le soleil, derrière les collines du fond : pas d'œil dessus ; ses rayons tournent doucement dans le ciel
+      if (sunK > 0) { const sy = lerp(640, 318, sunK); c.save(); c.globalAlpha = 0.34 * sunK; c.fillStyle = '#fbdf8c'; const n = 14, rot = t * 0.045; for (let i = 0; i < n; i++) { const a0 = rot + i / n * TAU, a1 = a0 + TAU / n * 0.5; c.beginPath(); c.moveTo(628, sy); c.lineTo(628 + 2800 * Co(a0), sy + 2800 * S(a0)); c.lineTo(628 + 2800 * Co(a1), sy + 2800 * S(a1)); c.closePath(); c.fill(); } c.restore();
+        begin(3400); CN.sun(628, sy, 104, C.YELLOW, t * 0.07, { n: 18, r1: 1.42, r2: 1.78, lw: 3.2 }); }
+      // des nuages
+      [[330, 196, 78, 1], [1120, 128, 104, 2], [1640, 250, 70, 3], [1010, 318, 52, 4]].forEach(q => { const x = q[0] - 9 * (t - 32.75); cloud(x, q[1], q[2], q[3], kAt(x, q[1]) > 0.5 ? '#fbf6ea' : '#efe6cd'); });
       // des oiseaux
-      for (let i = 0; i < 4; i++) { const d = t - 39.2 - i * 0.5; if (d > 0) { const x = 1700 - 190 * d - i * 60, y = 240 + i * 34 + 14 * S(d * 2 + i), w = 0.5 + 0.5 * S(d * 9 + i); begin(3410 + i); line([[x - 16, y - 8 * w], [x, y], [x + 16, y - 8 * w]], 3, INK, 0.3); } }
+      for (let i = 0; i < 5; i++) { const d = t - 39.2 - i * 0.45; if (d > 0) { const x = 1750 - 200 * d - i * 60, y = 236 + i * 30 + 14 * S(d * 2 + i), w = 0.5 + 0.5 * S(d * 9 + i); begin(3410 + i); line([[x - 16, y - 8 * w], [x, y], [x + 16, y - 8 * w]], 3, INK, 0.3); } }
       // les trois plans de collines : papier nu, puis la couleur là où l'onde est passée
       const LAY = [{ f: RIDGE[0], col: mixc(C.BLUE, '#f1e7cf', 0.42), seed: 3420 }, { f: RIDGE[1], col: C.GREEN, seed: 3440 }, { f: RIDGE[2], col: '#e3b54a', seed: 3460 }];
       const walkers = walkersAt(t, cast);
@@ -194,6 +226,14 @@
             c.restore(); }
         }
         walkers.filter(w => w.layer === 2 - li).forEach(w => drawWalker(w));
+        if (li === 2 && col && wave < 2420) {   // l'arc-en-ciel qui court au front de l'onde
+          const fade = 1 - ss(1500, 2400, wave), bw = 15 + 13 * fade, cols = [C.RED, C.YELLOW, C.GREEN, C.BLUE];
+          c.save(); c.globalAlpha *= fade; c.lineJoin = 'round';
+          ringPath(bw * 2); c.lineWidth = bw * 4 + 9; c.strokeStyle = INK; c.stroke();
+          cols.forEach((cc, j) => { ringPath(bw * (j + 0.5)); c.lineWidth = bw + 0.6; c.strokeStyle = cc; c.stroke(); });
+          for (let j = 1; j < 4; j++) { ringPath(bw * j); c.lineWidth = 2.6; c.strokeStyle = INK; c.stroke(); }
+          c.restore();
+        }
         if (li === 2) {   // le livre, posé sur la plaine
           const lw = G.lwk; G.lwk = 1.28; Bk.draw(c, CAM7, { th: Math.PI, eye: 0, noLand: true, sprites: [], front: () => clasp(Math.PI / 2) }); G.lwk = lw;
           walkers.filter(w => w.layer === 3).forEach(w => drawWalker(w));
@@ -209,7 +249,7 @@
   function walkersAt(t, cast) {
     const rs = roles(cast), out = [], order = [{ n: 'taupe', x: TAUPE_REST }].concat([0, 1, 2, 3].map(i => ({ n: rs[i].n, x: REST[i], i })));
     order.forEach((w, j) => {
-      const home = Bk.screen(CAM7, w.x, YE, ZS), t0 = 38.75 + j * 0.46, v = 172;
+      const home = Bk.screen(CAM7, w.x, YE - (w.i === undefined ? 0 : RESTY[w.i]), ZS), t0 = 38.75 + j * 0.46, v = 172;
       if (t < t0) {      // sur place : ils voient venir la couleur, puis le soleil
         const kw = clamp((2500 * E.out2(seg(t, 32.95, 36.5)) - Math.hypot(home[0] - EM[0], (home[1] - EM[1] - 90) / 0.62)) / 100, 0, 1), hop = E.arc(seg(t, 33.2 + j * 0.07, 33.62 + j * 0.07));
         let po; const up = ss(34.3 + j * 0.12, 34.8 + j * 0.12, t), joy = ss(36.4, 36.7, t) * (1 - ss(38.2, 38.4, t)), sun = ss(38.3, 38.6, t);

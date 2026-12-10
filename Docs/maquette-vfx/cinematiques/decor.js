@@ -83,21 +83,22 @@
   // o : wipe (voir D.panel), ecl, jour, night (nuages), th (angle de la page de droite : ses découpes se couchent en vague), gris (anges), t
   D.scenery = function (o) {
     const sp = [], th = o.th || 0, foldR = d => 1 - ss(0.1 + 0.5 * (1 - d / PW), 0.42 + 0.5 * (1 - d / PW), th);
+    const foldL = ss(0.16, 0.72, Math.PI - th);     // les découpes de la page de gauche se couchent quand le livre finit de se fermer
     const wipeR = o.wipe;
     // la toile de fond, en six pans par page (ils se couchent l'un après l'autre)
     for (let i = 0; i < 6; i++) {
-      sp.push({ where: 'L', x: PW - i * 250, z: 990, h: D.BH, o: -1, hx: 125, draw: () => D.panel(i * 250, i * 250 + 250, wipeR) });
+      sp.push({ where: 'L', x: PW - i * 250, z: 990, h: D.BH, o: -1, hx: 125, fold: foldL, draw: () => D.panel(i * 250, i * 250 + 250, wipeR) });
       sp.push({ where: 'R', x: i * 250, z: 990, h: D.BH, o: -1, fold: foldR(i * 250 + 125) * (1 - ss(0.05, 0.5, th) * 0.0), draw: () => D.panel(1500 + i * 250, 1750 + i * 250, wipeR) });
     }
     sp.push({ where: 'R', x: 150, z: 860, h: 600, fold: foldR(150), draw: () => D.sun(o.ecl === undefined ? 1 : o.ecl, o.jour || 0, o.t) });
     for (let i = 0; i < 3; i++) {
-      sp.push({ where: 'L', x: PW - i * 500, z: 740, h: 110, draw: () => D.clouds(500, 3 + i, o.night) });
+      sp.push({ where: 'L', x: PW - i * 500, z: 740, h: 110, fold: foldL, draw: () => D.clouds(500, 3 + i, o.night) });
       sp.push({ where: 'R', x: i * 500, z: 740, h: 110, fold: foldR(i * 500 + 250), draw: () => D.clouds(500, 7 + i, o.night) });
     }
     [['gabriel', 800], ['seraphin', 1010], ['cherubin', 1220], ['roue', 1405]].forEach((q, i) => { const fall = o.fall ? o.fall[i] || 0 : 0; sp.push({ where: 'R', x: q[1], z: 600, h: 250, fold: Math.min(foldR(q[1]), 1 - fall), draw: () => D.cardCut(q[0], 0.3, o.gris || 0) }); });
-    sp.push({ where: 'L', x: 1040, z: 640, h: 400, draw: () => D.hotel(true) });
-    sp.push({ where: 'L', x: 480, z: 830, h: 150, draw: () => D.hill(420, 150, 1) });
-    sp.push({ where: 'L', x: 1330, z: 830, h: 120, draw: () => D.hill(300, 120, 2) });
+    sp.push({ where: 'L', x: 1040, z: 640, h: 400, fold: foldL, draw: () => D.hotel(true) });
+    sp.push({ where: 'L', x: 480, z: 830, h: 150, fold: foldL, draw: () => D.hill(420, 150, 1) });
+    sp.push({ where: 'L', x: 1330, z: 830, h: 120, fold: foldL, draw: () => D.hill(300, 120, 2) });
     [[260, 520, 30], [700, 470, 26], [1280, 300, 30], [560, 170, 24], [1120, 200, 26], [150, 640, 26]].forEach((q, i) => sp.push({ where: 'L', x: q[0], z: q[1], h: q[2] * 1.25, draw: () => D.tuft(q[2], i) }));
     return sp;
   };

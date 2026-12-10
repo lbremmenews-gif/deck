@@ -164,7 +164,7 @@
     o = o || {};
     if (CN.paperImg && o.grain !== 0) {
       if (!grainCv) {
-        grainCv = canvas(CN.W, CN.H); const x = grainCv.getContext('2d'); x.drawImage(CN.paperImg, 0, 0, CN.W, CN.H);
+        grainCv = canvas(CN.W, CN.H); const x = grainCv.getContext('2d'); if (CN.grainBlur) x.filter = 'blur(' + CN.grainBlur + 'px)'; x.drawImage(CN.paperImg, 0, 0, CN.W, CN.H); x.filter = 'none';
         // on ne garde que la matière : le papier ramené vers le blanc
         x.globalCompositeOperation = 'screen'; x.fillStyle = '#a9a59a'; x.fillRect(0, 0, CN.W, CN.H);
       }
