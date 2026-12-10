@@ -206,10 +206,16 @@ namespace Deck.Authority
         {
             private string _key;
             private float _since;
+            /// <summary>
+            /// Heure (Time.unscaledTime) avant laquelle le décompte ne court pas : un film plein écran joue, ou l'intro de la partie dure encore
+            /// (UI/FilmPlayer). Il repart de zéro ensuite : un Chef qui regarde le film ne perd pas sa place.
+            /// </summary>
+            public static float HoldUntil = -1f;
             public bool Due(string key, float now)
             {
                 if (key == null || !BallTimer) { _key = null; return false; }
                 if (key != _key) { _key = key; _since = now; return false; }
+                if (now < HoldUntil) { _since = now; return false; }
                 return now - _since >= ArcanaGame.BallSeconds;
             }
         }

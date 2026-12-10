@@ -224,6 +224,7 @@ namespace Deck.UI
             bool restes = o.winner == "restes";
             string head = restes ? "LES RESTES L'EMPORTENT" : "MELCHISÉDECH L'EMPORTE";
             UnlockCheck(o); // le héros que cette fin ouvre est écrit dans le fichier du joueur, dès maintenant
+            if (restes && FinFilm(f, o)) return; // le film de fin d'abord (CombatScreen.Films.cs) ; l'écran de fin se dessine à sa fin
             if (!_overIntroDone)
             {
                 EndIntro(head, restes ? UiKit.Cream : UiKit.Hex(0xe8573f), o.text, () => { _overIntroDone = true; Redraw(); });

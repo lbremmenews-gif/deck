@@ -146,6 +146,7 @@ namespace Deck.UI
                 if (lots.Contains("K")) yield return LotRat(me);
                 if (lots.Contains("X")) yield return LotChrist(me);
                 if (lots.Contains("W")) yield return LotVictoire(me);
+                if (lots.Contains("P")) yield return LotPaquets(me);
                 if (lots.Contains("M")) { _parkPointer = true; yield return LotMenace(me); _parkPointer = false; }
                 if (lots.Contains("N")) { _parkPointer = true; yield return LotNouveaux(me); _parkPointer = false; }
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
@@ -359,6 +360,9 @@ namespace Deck.UI
                 Screen.DebugFioleFound();
                 yield return new WaitForSecondsRealtime(0.4f);
                 yield return Shot("../interface-v2/unity_victoire_fiole.png");
+                // la bande basse de Salem, avec la rangée des fioles trouvées : elle reste sous PRENDRE
+                if (rwd.packSize > 1) yield return GuideOverlay("paquets", "paquets_fioles");
+                else yield return GuideOverlay("souvenir", "souvenir_fioles");
             }
             else Debug.Log("[CLIC] (pas d'écran de souvenirs)");
 
@@ -846,6 +850,7 @@ namespace Deck.UI
             yield return LotChrist(me);
             yield return LotRat(me);
             yield return LotVictoire(me);
+            yield return LotPaquets(me);
             Debug.Log("[CLIC] compteurs : main rapprochée " + Screen.DebugHandRematches + " ; carte retenue " + Screen.DebugPlaysHeld + " ; cartes d'ennemi " + Screen.DebugFoeCards + " ; scène gardée sous le tableau " + Screen.DebugBoardKeptScene + " ; anges tombés en plein combat " + Screen.DebugFellMidFight);
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
             yield return new WaitForSecondsRealtime(0.5f);
@@ -1013,6 +1018,10 @@ namespace Deck.UI
         /// puis le résultat (deux héros se retrouvent et boivent, deux se perdent) et la pastille « DÉJÀ-VU » au combat suivant.
         /// Sur demande seulement (-lots B). Captures ArtDirection/backrooms/unity_backrooms_*.png.
         /// </summary>
+        // lot B : les deux premiers sièges prennent la même porte, les deux autres chacun la sienne
+        private static int DoorOf(int seat) => seat < 2 ? 0 : seat - 1;
+        private void Vote(int seat) { _c.SelectSeat(seat); _c.Submit(PlayerIntent.Flow(seat, Deck.Rules.Flow.IntentKind.VoteEvent, DoorOf(seat), -1, -1)); }
+
         private IEnumerator LotBackrooms(int me)
         {
             _c.NewGame(43);
@@ -1049,7 +1058,17 @@ namespace Deck.UI
                 _c.SelectSeat(me); Settle();
             }
             // les deux premiers sièges prennent la même porte, les deux autres chacun la sienne
-            for (int i = 0; i < n; i++) _c.Submit(PlayerIntent.Flow(i, Deck.Rules.Flow.IntentKind.VoteEvent, i < 2 ? 0 : i - 1, -1, -1));
+            // (Submit parle toujours pour le siège affiché : on change de siège avant chaque vote, sinon les quatre votes étaient ceux du même joueur
+            // et l'événement ne se terminait jamais)
+            Vote(me);
+            Settle(); yield return new WaitForSecondsRealtime(0.6f);
+            Check(View(me).flow.evt != null && View(me).flow.evt.stage == 0 && View(me).flow.evt.myVote == DoorOf(me), "ma porte est prise, on attend les autres (vote " + View(me).flow.evt?.myVote + ")");
+            // le néon cassé et l'œil vivent : sur 12 s d'horloge, chacun passe par tous ses états
+            var neonSeen = new HashSet<int>(); var eyeSeen = new HashSet<int>();
+            for (float t = 0f; t < 12f; t += 0.02f) { neonSeen.Add(CombatScreen.BackroomNeon(t)); eyeSeen.Add(CombatScreen.BackroomEye(t)); }
+            Check(neonSeen.Count == 3 && eyeSeen.Count == 4, "le néon cassé s'éteint et se rallume, l'œil se ferme et s'éteint (" + neonSeen.Count + " états du néon, " + eyeSeen.Count + " de l'œil)");
+            yield return Shot("../backrooms/unity_backrooms_ma_porte.png");
+            foreach (int p in _c.Authority.Players.Where(p => p != me)) Vote(p);
             _c.botsForOtherSeats = botsB; // tous ont voté : les robots reprennent la main
             _c.SelectSeat(other); _c.SelectSeat(me);
             Debug.Log("[CLIC] lot B : après les votes, étape " + View(me).flow.evt?.stage + ", phase " + View(me).flow.phase + ", mon vote " + View(me).flow.evt?.myVote);
@@ -1231,6 +1250,62 @@ namespace Deck.UI
         }
 
         /// <summary>
+        /// Lot P : quatre paquets au choix (relique « Œil de verre ») : les colonnes se resserrent (1800 / 4 = 450) et tiennent dans l'écran,
+        /// avec la bande basse de Salem ; puis un souvenir seul (après un événement), avec sa bande basse au-dessus du Troc.
+        /// </summary>
+        private IEnumerator LotPaquets(int me)
+        {
+            bool full = _c.fullGame;
+            _c.fullGame = false;
+            bool four = false;
+            foreach (int seed in new[] { 11, 5, 21 })
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                if (!_c.Authority.Game.Run.GiveRelic(me, "oeil_de_verre")) { Debug.Log("[CLIC] lot P : relique « oeil_de_verre » refusée"); break; }
+                if (!_c.AdvanceUntil(me, v => v.over || (v.phase == "Reward" && v.rewardPending && v.hasFlow && v.flow.reward.packSize > 1), 4000) || View(me).phase != "Reward") continue;
+                four = true;
+                _c.SelectSeat(me);
+                Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); Screen.DebugSkipEndIntro();
+                yield return Move(new Vector2(960f, 1060f));
+                yield return new WaitForSecondsRealtime(2.5f);
+                Settle(); Screen.DebugCloseMemory(); yield return null;
+                Check(Screen.DebugPacks == 4, "lot P : quatre paquets au choix avec l'Œil de verre (" + Screen.DebugPacks + ")");
+                Check(Mathf.Abs(Screen.DebugPackColumn - 450f) < 0.5f, "lot P : une colonne de paquet fait 450 de large (" + Screen.DebugPackColumn + ")");
+                yield return Shot("../paquets/unity_paquets_4.png");
+                yield return GuideOverlay("paquets", "paquets_4");
+                yield return Move(new Vector2(1500f, 730f)); yield return new WaitForSecondsRealtime(0.8f);
+                yield return Shot("../paquets/unity_paquets_4_survol.png");
+                yield return Move(new Vector2(960f, 1060f));
+                Screen.DebugFioleFound(); yield return new WaitForSecondsRealtime(0.5f);
+                yield return Shot("../paquets/unity_paquets_4_fioles.png");
+                yield return GuideOverlay("paquets", "paquets_4_fioles");
+                break;
+            }
+            Check(four, "lot P : un écran de quatre paquets");
+            bool single = false;
+            foreach (int seed in new[] { 5, 11, 21, 33 })
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                if (!_c.AdvanceUntil(me, v => v.over || (v.phase == "Reward" && v.rewardPending && v.hasFlow && v.flow.reward != null && v.flow.reward.packSize <= 1 && v.flow.reward.offers.Count > 0), 20000) || View(me).phase != "Reward") continue;
+                single = true;
+                _c.SelectSeat(me);
+                Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); Screen.DebugSkipEndIntro();
+                yield return Move(new Vector2(960f, 1060f));
+                yield return new WaitForSecondsRealtime(2.5f);
+                Settle(); Screen.DebugCloseMemory(); yield return null;
+                Debug.Log("[CLIC] lot P : souvenir seul (graine " + seed + "), Troc à l'écran : " + Screen.DebugSwapShown);
+                yield return Shot("../salem/unity_souvenir_seul.png");
+                yield return GuideOverlay("souvenir", "souvenir");
+                break;
+            }
+            Check(single, "lot P : un souvenir seul (après un événement)");
+            _c.SelectSeat(me);
+            _c.fullGame = full;
+        }
+
+        /// <summary>
         /// Lot W : l'écran de Victoire refait (feuille dessinée, tampon, barres, billet de la Taupe). Un vrai combat gagné en mode enquête,
         /// vu d'un siège qui ne reçoit pas la piste, puis du siège qui la reçoit ; aucun cadre ne mord sur un autre, ni sur l'équipe en haut
         /// à gauche, ni sur ONGLET SOMBRE en haut à droite.
@@ -1399,6 +1474,7 @@ namespace Deck.UI
                     for (float w = 0f; Screen.DebugAbductionOpen && w < 10f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
                     yield return new WaitForSecondsRealtime(2.4f); // les cartes entrent en marchant
                     yield return Shot("../grande-carte/unity_evenement_nommer.png");
+                    yield return GuideOverlay("evenement", "evenement_nommer");
                     { int toys0 = Screen.DebugToyClicks; yield return Click(new Vector2(86f, 898f)); yield return new WaitForSecondsRealtime(0.5f);
                       Check(Screen.DebugToyClicks > toys0, "page où l'on nomme : le sablier répond au clic (« " + Screen.DebugToyLast + " »)");
                       yield return Shot("../grande-carte/unity_evenement_nommer_sablier.png"); yield return Move(new Vector2(1500f, 600f)); }

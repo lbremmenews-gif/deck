@@ -304,6 +304,32 @@ namespace Deck.UI
         /// (Resources/Ui/porte_*.png), dans l'ordre propre à chaque joueur. Un voile sombre passe par à-coups : le néon grésille.
         /// Rend faux, sans rien poser, si ce n'est pas cet événement ou si le décor manque : l'écran ordinaire (le livre) prend le relais.
         /// </summary>
+        private static readonly string[] BackroomEyes = { "oeil_porte_ouvert", "oeil_porte_mi", "oeil_porte_ferme" };
+        private static readonly Color BackroomFlavor = new Color(0.33f, 0.29f, 0.25f, 1f);
+        /// <summary>Pour les tests : l'état du néon cassé (0 éteint, 1 allumé, 2 étincelle) et de l'œil (0 ouvert, 1 à demi, 2 fermé, 3 éteint).</summary>
+        public int DebugBackroomsNeon { get; private set; }
+        public int DebugBackroomsEye { get; private set; }
+        private int _brNeon = 1, _brEye;
+
+        /// <summary>Le néon cassé, sur une boucle de 7 s (la même horloge que la maquette, Docs/maquette-vfx/backrooms.js) :
+        /// il tient 2 s, clignote, reste mort près de 2 s, puis repart en deux étincelles.</summary>
+        public static int BackroomNeon(float t)
+        {
+            float u = t % 7f;
+            if (u < 2f) return 1; if (u < 2.08f) return 0; if (u < 2.16f) return 1; if (u < 2.22f) return 0; if (u < 2.4f) return 1;
+            if (u < 4.2f) return 0; if (u < 4.26f) return 2; if (u < 4.4f) return 0; if (u < 4.46f) return 2; if (u < 4.5f) return 1; if (u < 4.56f) return 0;
+            return 1;
+        }
+
+        /// <summary>L'œil de la porte entrouverte, sur une boucle de 11 s : il cligne, puis se ferme lentement, s'éteint près de 3 s, et revient.</summary>
+        public static int BackroomEye(float t)
+        {
+            float u = t % 11f;
+            if (u >= 1.5f && u < 1.58f) return 1; if (u >= 1.58f && u < 1.68f) return 2; if (u >= 1.68f && u < 1.76f) return 1;
+            if (u < 5f) return 0; if (u < 5.25f) return 1; if (u < 5.9f) return 2; if (u < 8.6f) return 3; if (u < 8.9f) return 2; if (u < 9.05f) return 1;
+            return 0;
+        }
+
         private bool DrawBackrooms(F.FlowView f, F.EventV e)
         {
             DebugBackroomsRoom = false; DebugBackroomsDoors = 0;
@@ -311,6 +337,7 @@ namespace Deck.UI
             if (!SceneBack(_phase, "backrooms_piece")) return false;
             DebugBackroomsRoom = true;
             bool voted = e.myVote != -2;
+            Image neonOn = null, neonOff = null, neonSpark = null; var eye = new Image[3];
             for (int k = 0; k < e.options.Count && k < 3; k++)
             {
                 F.OptionV o = e.options[k];
@@ -321,13 +348,32 @@ namespace Deck.UI
                 Image door = Img(_phase, sprite, "Porte " + idx);
                 Place(door.rectTransform, 190f + k * 260f, 642f, 260f, 700f);
                 if (door.sprite != null) door.color = voted && !mine ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
-                TextMeshProUGUI name = Txt(door.rectTransform, Caps(o.label), 17, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+                // les textes des portes : plus gros et plus foncés (sur le PC ils sortaient plus pâles que sur la maquette)
+                TextMeshProUGUI name = Txt(door.rectTransform, Caps(o.label), ajar ? 17 : 19, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
                 name.textWrappingMode = TextWrappingModes.Normal;
-                Local(name.rectTransform, ajar ? -22f : 0f, -151f, ajar ? 160f : 190f, 56f);
-                TextMeshProUGUI flavor = Txt(door.rectTransform, o.text, 14, CountGrey, false, TextAlignmentOptions.Top);
+                Local(name.rectTransform, ajar ? -22f : 0f, -151f, ajar ? 164f : 196f, 56f);
+                TextMeshProUGUI flavor = Txt(door.rectTransform, o.text, 16, BackroomFlavor, false, TextAlignmentOptions.Top);
                 flavor.textWrappingMode = TextWrappingModes.Normal;
                 flavor.fontStyle = FontStyles.Italic;
-                Local(flavor.rectTransform, ajar ? -22f : 0f, -62f, ajar ? 150f : 180f, 100f);
+                Local(flavor.rectTransform, ajar ? -22f : 0f, -56f, ajar ? 158f : 196f, 112f);
+                if (sprite == "porte_neon")
+                {
+                    // le néon cassé (retour de Loïc, 10 décembre) : il pend de travers au-dessus de la porte, s'éteint, se rallume en claquant
+                    neonOn = Img(door.rectTransform, "neon_casse_allume", "Néon cassé allumé"); neonOn.raycastTarget = false;
+                    neonOff = Img(door.rectTransform, "neon_casse_eteint", "Néon cassé éteint"); neonOff.raycastTarget = false;
+                    neonSpark = Img(door.rectTransform, "neon_etincelle", "Étincelle du néon"); neonSpark.raycastTarget = false;
+                    Local(neonOn.rectTransform, 0f, -285f, 260f, 130f); Local(neonOff.rectTransform, 0f, -285f, 260f, 130f);
+                    Local(neonSpark.rectTransform, 60f, -264f, 60f, 60f);
+                }
+                if (ajar)
+                {
+                    // l'œil dans le noir (retour de Loïc, 10 décembre) : il cligne, se ferme, s'éteint, puis revient
+                    for (int q = 0; q < 3; q++)
+                    {
+                        eye[q] = Img(door.rectTransform, BackroomEyes[q], "Œil de la porte " + q); eye[q].raycastTarget = false;
+                        Local(eye[q].rectTransform, 89f, 30f, 48f, 40f);
+                    }
+                }
                 if (mine)
                 {
                     Image tag = Img(door.rectTransform, "__aucun", "Ta porte"); tag.sprite = null; tag.color = UiKit.Red;
@@ -343,28 +389,46 @@ namespace Deck.UI
                 DebugTarget("event:" + idx, door);
                 DebugBackroomsDoors++;
             }
-            // le néon grésille : un voile sombre sur toute la pièce, par à-coups (il ne prend pas les clics)
+            // quand le néon cassé s'éteint, toute la pièce perd un peu de lumière : un voile sombre (il ne prend pas les clics)
             Image veil = Img(_phase, "__aucun", "Néon qui grésille"); veil.sprite = null; veil.raycastTarget = false;
             veil.color = new Color(0.08f, 0.07f, 0.02f, 0f);
             PlaceTL(veil.rectTransform, 0, 0, StageW, StageH);
-            Action<float> pose = now =>
+            Action<float, bool> pose = (now, sound) =>
             {
                 if (veil == null) return;
-                bool off = Mathf.Sin(now * 13f) < -0.1f && Mathf.Sin(now * 1.1f + 1f) > 0.6f;
-                veil.color = new Color(0.08f, 0.07f, 0.02f, off ? 0.2f : 0f);
+                int n = BackroomNeon(now), y = BackroomEye(now);
+                veil.color = new Color(0.08f, 0.07f, 0.02f, n == 0 ? 0.14f : 0f);
+                if (neonOn != null) neonOn.enabled = n != 0;
+                if (neonOff != null) neonOff.enabled = n == 0;
+                if (neonSpark != null) neonSpark.enabled = n == 2;
+                float u = now % 11f;
+                float a = u >= 5.25f && u < 5.9f ? 1f - (u - 5.25f) / 0.65f : u >= 8.6f && u < 8.9f ? (u - 8.6f) / 0.3f : 1f;
+                for (int q = 0; q < 3; q++)
+                    if (eye[q] != null) { eye[q].enabled = y == q; eye[q].color = new Color(1f, 1f, 1f, a); }
+                DebugBackroomsNeon = n; DebugBackroomsEye = y;
+                if (sound && neonOn != null && n != _brNeon)
+                {
+                    // le petit bruit : un claquement sec quand il lâche, un bourdonnement plus grave quand il repart
+                    if (n == 0 && _brNeon == 1 && now % 7f < 2.1f) Sfx.Play("neon", 0.3f, 1.3f);
+                    else if (n == 2) Sfx.Play("neon", 0.45f, 0.8f + 0.1f * Mathf.Sin(now * 3f));
+                }
+                if (sound && eye[0] != null && y == 1 && _brEye == 0 && u >= 5f) Sfx.Play("paupiere", 0.3f, 0.9f);
+                _brNeon = n; _brEye = y;
             };
-            pose(Now);
-            _mapAnim.Add((now, st) => pose(now));
+            pose(Now, false);
+            _mapAnim.Add((now, st) => pose(now, true));
 
             DebugSilenceRibbon = e.silence;
             if (e.silence) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 1310f, 108f, "MICROS COUPÉS");
             float y = EventHeader(_phase, e.title, e.text, null);
             y = RuleBox(_phase, e.rules, y);
-            SpoilButton(_phase, e, 450f, 1044f);
+            // le bouton du possédé : au bas de la feuille (à y 1044 il passait sous la ligne du Lecteur, retour du PC)
+            SpoilButton(_phase, e, 1310f, 946f);
             BallotCount(_phase, true, e.votedCount, f.playerCount, y + 40f);
-            TextMeshProUGUI foot = Txt(_phase, voted ? "Tu as pris ta porte. On attend les autres, sans un mot." : "Clique une porte. Personne ne voit laquelle. Chez les autres, elles ne sont pas dans cet ordre.", 19, CountGrey, false);
+            // une phrase courte : la longue débordait de la feuille (x 884 à 1742), et la règle dit déjà que l'ordre change
+            TextMeshProUGUI foot = Txt(_phase, voted ? "Tu as pris ta porte. On attend les autres, sans un mot." : "Clique une porte. Personne ne voit laquelle.", 19, CountGrey, false);
             foot.fontStyle = FontStyles.Italic;
-            Place(foot.rectTransform, 1310, Mathf.Min(y + 130f, 962f), 800, 30);
+            Place(foot.rectTransform, 1310, Mathf.Min(y + 130f, 900f), 760, 30);
             return true;
         }
 
