@@ -1228,7 +1228,7 @@ namespace Deck.UI
                 yield return Shot("../grande-carte/unity_christ_cosmique.png");
                 // retours de Loïc du 9 décembre au soir : couché sur son lit, des petits singes dansent autour, et il soigne
                 Check(Screen.DebugChristMonkeys == 5, "cinq petits singes dansent autour du Christ (" + Screen.DebugChristMonkeys + ")");
-                yield return new WaitForSecondsRealtime(1.0f);
+                yield return new WaitForSecondsRealtime(2.0f);
                 yield return Shot("../grande-carte/unity_christ_cosmique_b.png");
                 // la bulle d'un onglet d'étage, en bas de la grande carte : elle s'affiche au-dessus de la ligne du Lecteur
                 yield return Move(new Vector2(200f, 997f)); yield return new WaitForSecondsRealtime(0.8f);
