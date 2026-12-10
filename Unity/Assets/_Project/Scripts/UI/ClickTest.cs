@@ -329,6 +329,7 @@ namespace Deck.UI
                 {
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                     var reps = View(me).flow.reports;
+                    for (float w = 0f; !Screen.DebugPvShown && w < 4f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f); // le procès-verbal vient après le fondu de la Victoire
                     Check(reps.Count > 0 && Screen.DebugPvShown, "Victoire : le procès-verbal du combat (" + reps.Count + ")");
                     yield return new WaitForSecondsRealtime(2.5f); // les tampons du dernier coup et le fondu de la Victoire sont passés
                     yield return Shot("../indices/unity_proces_verbal.png");
@@ -1848,17 +1849,8 @@ namespace Deck.UI
             Settle(); yield return new WaitForSecondsRealtime(0.8f);
             Check(ok && Screen.DebugGridDirs >= 2, "le vote de direction : " + Screen.DebugGridDirs + " directions, " + Screen.DebugGridAnnounces + " annonces écrites");
             yield return Shot("../grande-carte/unity_direction.png");
-            // la Nuit : on force son heure le temps d'une capture (papier assombri, compte en rouge), puis on la remet
-            {
-                Screen.SimulatedPointer = new Vector2(1500f, 760f); // la souris hors du plateau : pas de bulle de case sur la capture (la vraie souris peut être sur la fenêtre)
-                Screen.DebugSetGridNight(0);
-                yield return new WaitForSecondsRealtime(0.5f);
-                Check(Screen.DebugGridNight, "la Nuit tombée assombrit la carte");
-                yield return Shot("../grande-carte/unity_nuit.png"); Screen.SimulatedPointer = null;
-                Screen.DebugSetGridNight(-1);
-                yield return new WaitForSecondsRealtime(0.4f);
-                Check(!Screen.DebugGridNight, "hors de la Nuit, la carte retrouve son papier clair");
-            }
+            // la Nuit est retirée (demande de Loïc) : la carte ne s'assombrit plus, le sous-boss ne vient plus quand on traîne
+            Check(!Screen.DebugGridNight, "plus de Nuit : la carte garde son papier clair");
             Vector2 ann = Screen.DebugTargetStage("grid:ann0");
             if (ann.x > -900f)
             {
@@ -2459,6 +2451,22 @@ namespace Deck.UI
                 int sent = Screen.DebugRevealSent;
                 Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.6f);
                 Check(Screen.DebugRevealSent > sent, "second clic : la Révélation part");
+                if (FilmPlayer.Enabled)
+                {
+                    // -deck-films : le film de la Révélation joue avant le bandeau ; on le capture (fenêtre du jeu), on le passe, le combat reprend
+                    _c.SelectSeat(loyal); Settle();
+                    for (float w = 0f; !FilmPlayer.Playing && w < 4f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                    string film = FilmPlayer.Current; int sfx0 = Sfx.Played;
+                    Check(film.StartsWith("revelation_"), "lot M : le film de la Révélation part (« " + film + " »)");
+                    yield return new WaitForSecondsRealtime(2.4f);
+                    yield return new WaitForEndOfFrame();
+                    var tex = ScreenCapture.CaptureScreenshotAsTexture();
+                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(_dir, "../films/unity_" + (film.Length > 0 ? film : "revelation") + ".png"), tex.EncodeToPNG()); Destroy(tex);
+                    Check(Sfx.Played == sfx0, "lot M : aucun bruitage pendant le film (" + (Sfx.Played - sfx0) + ")");
+                    FilmPlayer.Skip();
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    Check(!FilmPlayer.Playing && MusicPlayer.Audible, "lot M : après le film, le combat reprend avec sa musique (« " + MusicPlayer.CurrentKey + " »)");
+                }
                 _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(0.7f);
                 yield return Shot("../coups/unity_revelation_bandeau" + tag + ".png");
                 yield return new WaitForSecondsRealtime(3.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
