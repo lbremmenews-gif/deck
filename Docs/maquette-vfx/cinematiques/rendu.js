@@ -5,7 +5,7 @@
 // OUT=nom.jpg devant « planche » ou « image » change le nom du fichier (pour en rendre plusieurs à la fois).
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const HERE = __dirname, VFX = require('path').resolve(__dirname, '..');
-const FILES = ['moteur.js', 'acteurs.js', 'gestes.js', 'fusion.js', 'livre.js', 'decor.js', 'victoire.js', 'victoire2.js', 'fusionfilm.js', 'intro.js', 'essai.js', 'cartes.js'];
+const FILES = ['moteur.js', 'acteurs.js', 'gestes.js', 'fusion.js', 'livre.js', 'decor.js', 'victoire.js', 'victoire2.js', 'fusionfilm.js', 'intro.js', 'essai.js', 'cartes.js', 'apercus.js'];
 
 async function open() {
   const b = await chromium.launch({ args: ['--disable-gpu-vsync', '--force-color-profile=srgb'] }); const p = await b.newPage();
