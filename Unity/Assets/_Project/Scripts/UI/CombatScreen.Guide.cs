@@ -168,6 +168,10 @@ namespace Deck.UI
             F.FlowView f = Flow;
             // les Backrooms : la feuille scotchée au mur (x 884 à 1742) est vide sous « Clique une porte » (y 735) ; les portes restent libres
             if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugBackroomsRoom) return tip.At(960f, 975f, true);
+            // un événement où l'on nomme un joueur (Le Fez) : les cartes des joueurs prennent la page (x 525 à 1535, la mienne comprise).
+            // Une bulle étroite, sur la petite carte de l'événement à gauche (décor, x 107 à 417, y 318 à 802), avec un texte à elle.
+            if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && f.evt != null && f.evt.stage == 0 && (f.evt.mode == 2 || f.evt.mode == 5) && tip.key == "evenement")
+                return new SalemGuide.Tip { key = tip.key, x = 8f, y = 330f, w = 505f, text = "Ici, on désigne un joueur. Discutez, puis clique sa carte. La tienne ne se clique pas." };
             if (f == null || !f.possessed || f.grid == null || f.grid.coups.Count == 0) return tip;
             var ph = (F.FlowPhase)f.phase;
             if (ph != F.FlowPhase.Election && ph != F.FlowPhase.Lantern && ph != F.FlowPhase.GrandMap) return tip;
@@ -201,7 +205,7 @@ namespace Deck.UI
             SalemGuide.Wanted = false;
             DropGuide();
             if (from == null || _guideLayer == null) return;
-            var bye = new SalemGuide.Tip { key = GuideBye, text = "Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.", x = from.x, y = from.y, bottom = from.bottom, w = from.w, reader = from.reader };
+            var bye = new SalemGuide.Tip { key = GuideBye, text = "Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.", x = from.x, y = from.y, bottom = from.bottom, w = from.w, reader = from.reader, strip = from.strip };
             _guideKey = GuideBye; _guideSince = Now;
             _guideBubble = SalemGuide.Build(_guideLayer, _art, bye, DropGuide, null, out _guideH);
             SalemGuide.Place(_guideBubble, bye, _guideH, StageW, StageH);

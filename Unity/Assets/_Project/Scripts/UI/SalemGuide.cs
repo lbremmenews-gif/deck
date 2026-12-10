@@ -117,6 +117,7 @@ namespace Deck.UI
             public bool bottom;
             public float w;          // largeur (0 : W) ; Salem compris
             public bool reader;      // posée dans la bande du Lecteur (combat) : sa phrase attend sous la bulle
+            public bool strip;       // une bande basse sur une ligne ou deux (66 de haut), pour les écrans pleins : Salem dépasse au-dessus, à gauche
 
             public Tip At(float nx, float ny, bool nbottom) => new Tip { key = key, text = text, x = nx, y = ny, bottom = nbottom, w = w, reader = false };
         }
@@ -149,9 +150,10 @@ namespace Deck.UI
             Fight("combat_mots", "Un mot en gras, une pastille, un ange t'échappe ? Laisse ta souris dessus : c'est expliqué. Tout le jeu se feuillette avec Échap, puis COLLECTION."),
             new Tip { key = "melchisedech", x = 600f, y = 82f, reader = true, text = "Te voilà Melchisédech. Tes cartes sont en bas : pose-les sur les héros, face cachée si tu veux les surprendre. Fais-les tous tomber." }, // à droite de TES BONUS (x 583)
 
-            // les paquets : en haut, sur le ruban VICTOIRE et le bilan du combat (déjà lus) ; cartes, PRENDRE et phrase du bas libres
-            new Tip { key = "paquets", x = 600f, y = 70f, text = "Bien joué. Choisis un paquet : ses cartes entrent dans ton deck. Reprends le style marqué « ton style » : c'est ainsi qu'un deck devient fort." },
-            Low("souvenir", "Une carte à gagner. Prends celle qui va avec les cartes que tu as déjà, ou ne prends rien : un deck trop gros pioche moins souvent ses bonnes cartes."),
+            // les paquets et le souvenir : l'écran est plein (ruban VICTOIRE, bilan des héros, cartes, PRENDRE). Une bande basse, sous les
+            // boutons PRENDRE (y 935), à gauche de PASSER (x 1500) et au-dessus de la ligne du Lecteur (y 1012) : plus rien n'est couvert.
+            new Tip { key = "paquets", x = 60f, y = 1010f, bottom = true, w = 1410f, strip = true, text = "Bien joué. Choisis un paquet : ses cartes entrent dans ton deck. Reprends le style marqué « ton style » : c'est ainsi qu'un deck devient fort." },
+            new Tip { key = "souvenir", x = 60f, y = 1010f, bottom = true, w = 1410f, strip = true, text = "Une carte à gagner. Prends celle qui va avec tes cartes, ou ne prends rien : un deck trop gros pioche moins souvent ses bonnes cartes." },
             // un événement du livre : sur l'image de la page de gauche (décor) ; les choix de la page de droite restent libres. Les Backrooms : CombatScreen.GuidePlace
             new Tip { key = "evenement", x = 60f, y = 300f, text = "Un événement. Lisez-le à voix haute, discutez, puis chacun clique son choix. Ils paient fort quand la table vote bien. Le possédé vote aussi, pense-y." },
             // le hall : sur le couloir et le mur (décor), entre la colonne des PV, la carte de la Taupe (x 1005) et ta carte (y 455)
@@ -183,6 +185,7 @@ namespace Deck.UI
         /// </summary>
         public static RectTransform Build(Transform parent, GreyboxArt art, Tip tip, Action onOk, Action onOff, out float height)
         {
+            if (tip.strip) return BuildStrip(parent, art, tip, onOk, onOff, out height);
             RectTransform root = UiKit.Rect("Bulle de Salem", parent);
             root.anchorMin = root.anchorMax = new Vector2(0f, 1f);
             root.pivot = new Vector2(0f, 1f);
@@ -218,7 +221,8 @@ namespace Deck.UI
             if (onOff != null)
             {
                 Image off = Box(root, "Ne plus m'aider", new Color(0f, 0f, 0f, 0f));
-                TL(off.rectTransform, textX - 6f, by, 230f, 50f);
+                // bulle étroite : le bouton s'arrête avant « COMPRIS »
+                TL(off.rectTransform, textX - 6f, by, Mathf.Min(230f, bw - pad - 170f - (textX - 6f) - 6f), 50f);
                 TextMeshProUGUI offT = Label(off.transform, art, "<u>NE PLUS M'AIDER</u>", 15f, UiKit.Muted, true, TextAlignmentOptions.MidlineLeft);
                 offT.characterSpacing = 3f; UiKit.Stretch(offT.rectTransform); offT.margin = new Vector4(6f, 0f, 0f, 0f);
                 Click(off, onOff);
@@ -239,6 +243,68 @@ namespace Deck.UI
             Image salem = Box(root, "Salem", cat != null ? Color.white : UiKit.Ink);
             salem.sprite = cat;
             TL(salem.rectTransform, 0f, h - 182f - 6f, cat != null ? 114f : 70f, cat != null ? 182f : 90f);
+            return root;
+        }
+
+        public const float StripH = 66f;
+
+        /// <summary>
+        /// La bande basse : même papier, sur 66 de haut. « SALEM », le texte sur une ou deux lignes, « NE PLUS M'AIDER » et « COMPRIS »
+        /// à droite ; le chat, plus petit, dépasse au-dessus du bord gauche. Pour les écrans où une bulle entière couvrirait quelque chose.
+        /// </summary>
+        private static RectTransform BuildStrip(Transform parent, GreyboxArt art, Tip tip, Action onOk, Action onOff, out float height)
+        {
+            RectTransform root = UiKit.Rect("Bulle de Salem", parent);
+            root.anchorMin = root.anchorMax = new Vector2(0f, 1f);
+            root.pivot = new Vector2(0f, 1f);
+            float bw = tip.w > 0f ? tip.w : 1400f;
+            const float h = StripH, paperX = 58f;
+            height = h;
+            root.sizeDelta = new Vector2(bw, h);
+
+            Image shadow = Box(root, "Ombre", new Color(0f, 0f, 0f, 0.22f)); TL(shadow.rectTransform, paperX + 6f, 6f, bw - paperX, h);
+            Image ink = Box(root, "Bord", UiKit.Ink); TL(ink.rectTransform, paperX, 0f, bw - paperX, h);
+            ink.raycastTarget = true; // un clic sur la bande ne traverse pas vers l'écran dessous
+            Image paper = Box(root, "Papier", UiKit.Cream); TL(paper.rectTransform, paperX + 3f, 3f, bw - paperX - 6f, h - 6f);
+            Image stripe = Box(root, "Liseré", UiKit.Red); TL(stripe.rectTransform, paperX + 3f, 3f, 8f, h - 6f);
+
+            float nameX = paperX + 30f, textX = nameX + 96f;
+            TextMeshProUGUI name = Label(root, art, "SALEM", 18f, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
+            name.characterSpacing = 5f;
+            TL(name.rectTransform, nameX, 0f, 92f, h);
+
+            float okX = bw - 14f - 150f, right = okX;
+            if (onOff != null)
+            {
+                right = okX - 8f - 176f;
+                Image off = Box(root, "Ne plus m'aider", new Color(0f, 0f, 0f, 0f));
+                TL(off.rectTransform, right, 10f, 176f, 46f);
+                TextMeshProUGUI offT = Label(off.transform, art, "<u>NE PLUS M'AIDER</u>", 14f, UiKit.Muted, true, TextAlignmentOptions.Center);
+                offT.characterSpacing = 2f; UiKit.Stretch(offT.rectTransform);
+                Click(off, onOff);
+            }
+            Sprite kit = art != null ? art.Ui("bouton_jaune") : null;
+            Image ok = Box(root, "Compris", kit != null ? Color.white : UiKit.Ochre);
+            ok.sprite = kit;
+            if (kit == null) UiKit.InkOutline(ok.gameObject, 3f);
+            TL(ok.rectTransform, okX, 10f, 150f, 46f);
+            TextMeshProUGUI okT = Label(ok.transform, art, "COMPRIS", 17f, UiKit.Ink, true, TextAlignmentOptions.Center);
+            okT.characterSpacing = 3f; UiKit.Stretch(okT.rectTransform);
+            if (kit != null) okT.margin = new Vector4(8f, 0f, 14f, 8f);
+            Click(ok, onOk);
+
+            // le texte : deux lignes au plus, il rapetisse un peu plutôt que de déborder
+            TextMeshProUGUI body = Label(root, art, tip.text ?? "", 18f, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+            body.textWrappingMode = TextWrappingModes.Normal;
+            body.overflowMode = TextOverflowModes.Truncate;
+            body.enableAutoSizing = true; body.fontSizeMin = 13f; body.fontSizeMax = 18f;
+            TL(body.rectTransform, textX, 6f, right - 14f - textX, h - 12f);
+
+            // Salem, assis sur le coin gauche de la bande : il dépasse au-dessus (70 x 112)
+            Sprite cat = art != null ? art.Ui("jouet_salem") : null;
+            Image salem = Box(root, "Salem", cat != null ? Color.white : UiKit.Ink);
+            salem.sprite = cat;
+            TL(salem.rectTransform, 0f, h - 112f - 4f, cat != null ? 70f : 44f, cat != null ? 112f : 56f);
             return root;
         }
 
