@@ -1573,7 +1573,7 @@ namespace Deck.Rules.Flow
                 case FlowPhase.Combat:
                     if (Final || (_fightKind == NodeKind.Boss && LastChapter)) return Combat != null && Combat.Round >= 4 ? "final_2" : "final";
                     return _fightKind == NodeKind.Boss ? "boss_" + Chapter.Id : _fightKind == NodeKind.Elite ? "elite" : "combat_" + Chapter.Id;
-                case FlowPhase.Event: return _evSecret ? "zone_secrete" : "evenement";
+                case FlowPhase.Event: return _ev != null && _ev.Id == BackroomsId ? "backrooms" : _evSecret ? "zone_secrete" : "evenement";   // les Backrooms : le bourdonnement des néons, pas de musique
                 case FlowPhase.Hotel: case FlowPhase.Vigil: return "hotel";
                 case FlowPhase.Trial: case FlowPhase.Council: return "evenement";
                 case FlowPhase.Tribunal: return "tribunal";
