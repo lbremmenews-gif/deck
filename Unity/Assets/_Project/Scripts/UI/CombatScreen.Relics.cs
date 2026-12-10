@@ -244,24 +244,24 @@ namespace Deck.UI
             }
             Image hit = Img(group, "__aucun", "Zone");
             hit.sprite = null; hit.color = new Color(1f, 1f, 1f, 0f);
-            Place(hit.rectTransform, cx, cy + 120f, 330f, 420f);
+            Place(hit.rectTransform, cx, cy + 135f, 330f, 450f);
             RectTransform icon = RelicIcon(group, r, cx, cy, size, false);
             Color ic = string.IsNullOrEmpty(r.classId) ? UiKit.Ink : ClassInk(r.classId);
             TextMeshProUGUI nm = Txt(group, Caps(r.name), 24, ic, true, TextAlignmentOptions.Center, 2);
-            Place(nm.rectTransform, cx, cy + size * 0.5f + 90f, 330f, 34f);
+            Place(nm.rectTransform, cx, cy + size * 0.5f + 120f, 330f, 34f); // sous le nuage (y 456 à 532) et sous « TON CHOIX »
             nm.enableAutoSizing = true; nm.fontSizeMin = 15; nm.fontSizeMax = 24;
             TextMeshProUGUI tx = Txt(group, BoldKeywords(r.text), 19, UiKit.Ink, false, TextAlignmentOptions.Top);
             tx.textWrappingMode = TextWrappingModes.Normal;
-            PlaceTL(tx.rectTransform, cx - 155f, cy + size * 0.5f + 114f, 310f, 140f);
+            PlaceTL(tx.rectTransform, cx - 155f, cy + size * 0.5f + 144f, 310f, 140f);
             tx.enableAutoSizing = true; tx.fontSizeMin = 13; tx.fontSizeMax = 19;
             TipOnCard(hit.rectTransform, r.text);
             // Deux ou trois hachures d'ombre sous la relique, sur la planche.
-            for (int k = 0; k < 3; k++) InkStroke(parent, cx - 46f + k * 30f, tableTop + ShelfY + 6f, 26f, 2.5f, 35f);
+            for (int k = 0; k < 3; k++) InkStroke(parent, cx - 46f + k * 30f, tableTop + ShelfY + 24f, 26f, 2.5f, 35f);
             if (!string.IsNullOrEmpty(note))
             {
                 // Hors du groupe grisé : la note reste bien lisible.
                 TextMeshProUGUI nt = Txt(parent, note, 20, mine ? UiKit.Red : UiKit.Ink, true, TextAlignmentOptions.Center, 3);
-                Place(nt.rectTransform, cx, tableTop + ShelfY + 44f, 330f, 28f);
+                Place(nt.rectTransform, cx, tableTop + ShelfY + 74f, 330f, 28f);
             }
             if (clickable && ok && click != null)
             {
@@ -276,7 +276,8 @@ namespace Deck.UI
         private void DrawChestV2(PlayerView v, F.FlowView f, F.EventV e)
         {
             // le mur des reliques (Resources/Decors/mur_reliques) : une vraie planche sous l'étagère tracée, le coffre ouvert dans le coin
-            if (SceneBack(_phase, "mur_reliques")) RelicWallToys();
+            bool wall = SceneBack(_phase, "mur_reliques"); // dans le livre, les reliques sont posées sur un nuage : plus de planche
+            if (wall) RelicWallToys();
             TextMeshProUGUI t = Txt(_phase, Caps(string.IsNullOrEmpty(e.title) ? "Le coffre" : e.title), 50, UiKit.Red, true, TextAlignmentOptions.Center, 6);
             Place(t.rectTransform, 960, 150, 860, 70);
             t.enableAutoSizing = true; t.fontSizeMin = 30; t.fontSizeMax = 50;
@@ -285,7 +286,7 @@ namespace Deck.UI
             Place(sub.rectTransform, 960, 212, 872, 36); // entre x 524 et 1396 : à gauche, la colonne des PV et ses reliques
             sub.enableAutoSizing = true; sub.fontSizeMin = 15; sub.fontSizeMax = 24;
             float tableTop = 330f;
-            RelicTable(_phase, tableTop, 150f);
+            if (!wall) RelicTable(_phase, tableTop, 150f);
             int n = e.relics.Count;
             for (int i = 0; i < n; i++)
             {
@@ -313,7 +314,8 @@ namespace Deck.UI
         /// <summary>L'insigne : un seul joueur choisit parmi trois ; les autres regardent.</summary>
         private void DrawInsigniaV2(PlayerView v, F.FlowView f, F.EventV e)
         {
-            if (SceneBack(_phase, "mur_reliques")) RelicWallToys();
+            bool wall = SceneBack(_phase, "mur_reliques"); // dans le livre, les reliques sont posées sur un nuage : plus de planche
+            if (wall) RelicWallToys();
             int me = v.playerId;
             bool chooser = e.relicFor == me;
             TextMeshProUGUI t = Txt(_phase, Caps(string.IsNullOrEmpty(e.title) ? "L'insigne" : e.title), 50, UiKit.Red, true, TextAlignmentOptions.Center, 6);
@@ -331,7 +333,7 @@ namespace Deck.UI
                 Place(sign.rectTransform, 960, 282, 44, 44); // détaché du bas de l'avis (y 246 avec son ombre)
             }
             float tableTop = 330f;
-            RelicTable(_phase, tableTop, 150f);
+            if (!wall) RelicTable(_phase, tableTop, 150f);
             int n = e.relics.Count;
             for (int i = 0; i < n; i++)
             {

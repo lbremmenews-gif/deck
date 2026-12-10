@@ -1,4 +1,6 @@
 // Exporte les décors et les pièces des lieux pour Unity.  node lieuxkit.js <Resources/Decors> <Resources/Ui>
+// Depuis le 10 décembre, les décors du tribunal, des chambres, du Bagage, du Conseil, du coffre et du livre des événements sont
+// composés par livrekit.js (le livre de l'intro) ; ici restent le Carole Hotel, la table, le menu Échap et toutes les pièces à cliquer.
 // Écrit aussi le .meta de chaque image nouvelle (décor = texture, pièce = sprite), copié sur un modèle du même dossier.
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), crypto = require('crypto');
 (async () => {
@@ -46,33 +48,26 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
     // --- le menu Échap
     mk('menu_carton', 760, 960, x => L.menuCarton(x, img));
     // --- le tribunal : la salle du petit-déjeuner
-    full('salle_tribunal', x => L.salleTribunal(x, { toys: 1 }));
     mk('jouet_balancier', 40, 96, x => L.pendulum(x, 1903, 20, 16));
     mk('jouet_marteau', 200, 130, x => L.gavel(x, 1909, 0, 0));
     mk('jouet_tasse', 120, 100, x => L.cup(x, 1910, 0, 0));
     // --- les événements : le livre du Lecteur
-    mk('D:livre_lecteur', 1920, 1080, x => { x.drawImage(img, 0, 0, 1920, 1080); L.livreLecteur(x, img, { toys: 1 }); });
     mk('jouet_carte_dos', 128, 178, x => L.cardBack(x, 1956, 4, 4));
     mk('jouet_plume', 150, 170, x => L.quill(x, 1957, 0, 0));
     // --- les événements où la table nomme l'un des siens : une seule grande page du même livre
-    mk('D:page_vote', 1920, 1080, x => { x.drawImage(img, 0, 0, 1920, 1080); L.livreLecteur(x, img, { toys: 1, single: 1 }); });
     mk('jouet_sablier', 60, 96, x => L.sablier(x, 1959, 0, 0));
     mk('jouet_encrier', 80, 88, x => L.encrier(x, 1960, 0, 0));
     // --- les chambres des indices : Veillée, dépositions, épreuves
-    ['veillee', 'depositions', 'epreuve'].forEach(k => full('chambre_' + k, x => L.chambre(x, k, { toys: 1 })));
     mk('jouet_reveil', 64, 72, x => L.alarm(x, 2010, 0, 0));
     mk('jouet_clapet', 96, 30, x => L.flap(x, 2011, 0, 0));
     mk('jouet_tampon', 56, 76, x => L.stamp(x, 2012, 0, 0));
     mk('jouet_bocal', 64, 92, x => L.jar(x, 2014, 0, 0));
     // --- le Bagage : la bagagerie, une valise ouverte par bagage, les étiquettes pendues
-    full('bagagerie', x => L.bagagerie(x, { toys: 1 }));
     mk('valise_ouverte', 576, 560, x => L.valise(x, 2120));
     [0, 1, 2, 3].forEach(i => mk('jouet_etiquette_' + i, 44, 100, x => L.etiquette(x, 2110 + i, 0, 0, i)));
     // --- le Conseil
-    full('salle_conseil', x => L.salleConseil(x, { toys: 1 }));
     mk('jouet_cloche', 70, 100, x => L.cloche(x, 2210, 0, 0));
     // --- le coffre et l'insigne
-    full('mur_reliques', x => L.murReliques(x, { toys: 1 }));
     mk('jouet_piece', 64, 64, x => L.piece(x, 2310, 0, 0));
     return res;
   }, paper);

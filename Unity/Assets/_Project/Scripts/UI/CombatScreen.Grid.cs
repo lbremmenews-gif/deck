@@ -326,7 +326,7 @@ namespace Deck.UI
             GridPips(_phase, GridX0 + GridSide + 14f, GridY0 - 30f, DebugGridNightAt >= 0 ? DebugGridNightAt : g.night, g.steps, nightOn);
             if (floors) GridFloors(_phase, g, GridX0, GridY0 + GridSide + 28f, GridSide);
             else GridLegend(_phase, GridX0, GridY0 + GridSide + 38f, GridSide);
-            FeltPen(_phase, f, 896f, GridY0 + 44f);
+            FeltPen(_phase, f, GridX0 + 40f, GridY0 - 32f); // couché au-dessus du plateau, à gauche des empreintes (elles commencent à x 375 au plus tôt)
 
             // À droite : ce qu'il faut faire maintenant.
             string title, sub;
@@ -1073,7 +1073,7 @@ namespace Deck.UI
                 {
                     DebugGridSeen++;
                     bool secret = !c.seen; // la table ne la voit pas : seul le possédé (toute la carte) ou le Chef (les quatre voisines) la voit
-                    if (!secret)
+                    if (!secret && !(intro && g.floors > 1)) // aux étages, toutes les cases ont la même région : pas de trait
                     {
                         // (coins ronds : le trait de région s'arrête avant eux et remonte au-dessus du cerne)
                         Image strip = GridBox(top, region, "Région");
@@ -1192,7 +1192,8 @@ namespace Deck.UI
             Image pin = Img(top, "pion_epingle", "Épingle");
             if (pin.sprite == null) { pin.enabled = false; return; }
             pin.raycastTarget = false;
-            Local(pin.rectTransform, 0f, -s * 0.09f, s * 0.42f, s * 0.42f * 112f / 72f);
+            // sa pointe s'arrête au-dessus du mot de la case (« DÉPART » se lisait « DE…ART » : retour du PC, 10 décembre)
+            Local(pin.rectTransform, 0f, -s * 0.17f, s * 0.32f, s * 0.32f * 112f / 72f);
         }
 
         /// <summary>
@@ -1202,9 +1203,10 @@ namespace Deck.UI
         private void GridPips(Transform parent, float right, float y, int night, int steps, bool nightOn)
         {
             DebugGridPips = 0;
-            if (_art == null || _art.Ui("pas_vide") == null || _art.Ui("pas_fait") == null || night <= 0) return;
-            int n = Mathf.Min(night, 16);
-            float gap = Mathf.Min(34f, 420f / n), x = right - 52f - (n - 1) * gap;
+            if (_art == null || _art.Ui("pas_vide") == null || _art.Ui("pas_fait") == null || (night <= 0 && !nightOn)) return;
+            // la Nuit tombée sans nombre de pas connu : l'éclipse seule (retour du PC, 10 décembre)
+            int n = Mathf.Clamp(night, 0, 16);
+            float gap = n > 0 ? Mathf.Min(34f, 420f / n) : 34f, x = right - 52f - (n - 1) * gap;
             for (int i = 0; i < n; i++)
             {
                 Image p = Img(parent, i < steps ? "pas_fait" : "pas_vide", "Pas " + (i + 1));

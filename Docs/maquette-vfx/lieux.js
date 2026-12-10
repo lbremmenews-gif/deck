@@ -278,6 +278,7 @@
   const SALLE = { table: 372, gavel: [180, 850], cup: [1680, 836], pendulum: [1556, 222] };
   function salleTribunal(c, o) {
     o = o || {}; const r = K.rnd(1901), T = SALLE.table;
+    if (!o.book) {
     wallpaper(c, 1902, 0, 60, 1920, T - 44, { baseA: 0.55, stripeA: 0.3, noMotif: 1 }); // un mur calme : les barres de vie des joueurs s'écrivent dessus, en haut à gauche
     box(c, r, -10, T - 50, 1930, T - 36, BRASS, 3.5); box(c, r, -10, T - 36, 1930, T, WOOD, 4);
     // la nappe : un vichy pâle, le bord de la table en haut
@@ -285,6 +286,7 @@
     c.fillStyle = 'rgba(190,60,45,0.10)'; for (let x = 24; x < 1920; x += 104) c.fillRect(x, T, 30, 1080 - T); for (let y = T + 40; y < 1080; y += 104) c.fillRect(0, y, 1920, 30);
     const g = c.createLinearGradient(0, T, 0, T + 70); g.addColorStop(0, 'rgba(29,26,35,0.28)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, T, 1920, 70); c.restore();
     K.line(c, r, [[-10, T], [960, T + 2], [1930, T]], 6, INK, 1.5);
+    }
     // la pendule : une caisse de bois, un cadran, une fenêtre où bat le balancier (pièce à part dans le jeu)
     const px = SALLE.pendulum[0], py = SALLE.pendulum[1];
     box(c, r, px - 46, 96, px + 46, 318, WOOD, 5); K.shape(c, r, [[px - 56, 98], [px, 76], [px + 56, 98]], WOOD, 5);
@@ -293,8 +295,8 @@
     box(c, r, px - 30, 206, px + 30, 306, NIGHT, 3);
     if (!o.toys) pendulum(c, 1903, px, py);
     // l'avis punaisé (le titre du tribunal s'écrit dessus), la plaque de la salle
-    sheet(c, 1904, 510, 80, 1410, 312, { jit: 5 }); pin(c, 1905, 532, 100); pin(c, 1906, 1388, 100);
-    plaque(c, 1907, 1760, 168, 240, 40, 'PETIT-DÉJEUNER', { size: 14, spacing: 2 });
+    if (!o.book) { sheet(c, 1904, 510, 80, 1410, 312, { jit: 5 }); pin(c, 1905, 532, 100); pin(c, 1906, 1388, 100); }
+    if (!o.book) plaque(c, 1907, 1760, 168, 240, 40, 'PETIT-DÉJEUNER', { size: 14, spacing: 2 });
     sconce(c, 1908, 1760, 262, 1.0);
     // sur la nappe : le billot du marteau, la soucoupe et sa cuillère (marteau et tasse : pièces à part)
     const gx = SALLE.gavel[0], gy = SALLE.gavel[1];
@@ -305,7 +307,7 @@
     K.blob(c, r, ux + 60, uy + 96, 74, 18, '#f7f1e1', 4); K.blob(c, r, ux + 60, uy + 94, 44, 9, null, 2);
     K.line(c, r, [[ux + 126, uy + 106], [ux + 176, uy + 118]], 5, INK, 0.4); K.blob(c, r, ux + 122, uy + 104, 9, 6, '#c9bea2', 2.5);
     if (!o.toys) { gavel(c, 1909, gx, gy); cup(c, 1910, ux, uy); }
-    vignette(c, 0.42, 960, 560, 620, 1300);
+    if (!o.book) vignette(c, 0.42, 960, 560, 620, 1300);
   }
   // Le balancier (40 x 96, attaché en haut au milieu), le marteau (200 x 130, tenu par le bout du manche en bas à gauche), la tasse (120 x 100).
   function pendulum(c, seed, x, y) { const r = K.rnd(seed); K.line(c, r, [[x, y - 14], [x, y + 56]], 3, BRASS, 0.3); K.blob(c, r, x, y + 62, 13, 13, BRASS, 3); }
@@ -329,6 +331,7 @@
   const LIVRE = { deck: [90, 470], quill: [96, 742], glass: [56, 850], ink: [134, 896] };
   function livreLecteur(c, paper, o) {
     o = o || {}; const single = !!o.single, r = K.rnd(1951), X0 = -40, X1 = 1960, Y0 = 30, Y1 = 1008, M = single ? -200 : 884; // l'écran entier est le livre ouvert : aucun bord ne passe sous les barres de vie ni sous le ruban « vocal » ; seul le bas du livre se voit
+    if (!o.book) {
     c.save(); c.globalAlpha = 0.3; K.shape(c, r, [[X0 + 12, Y0 + 16], [X1 + 14, Y0 + 16], [X1 + 14, Y1 + 12], [X0 + 12, Y1 + 12]], INK, 0); c.restore();
     box(c, r, X0, Y0, X1, Y1, '#5a2b27', 6);
     [[X0, Y0, 1, 1], [X1, Y0, -1, 1], [X0, Y1, 1, -1], [X1, Y1, -1, -1]].forEach(q => K.shape(c, r, [[q[0], q[1]], [q[0] + q[2] * 46, q[1]], [q[0], q[1] + q[3] * 46]], BRASS, 3));
@@ -338,9 +341,10 @@
     // l'épaisseur des pages, le creux de la reliure
     c.save(); c.globalAlpha = 0.35; [6, 12].forEach(d => { K.line(c, r, [[X0 + 14 + d, Y0 + 16], [X0 + 14 + d, Y1 - 16]], 1.4, INK, 0.6); K.line(c, r, [[X1 - 14 - d, Y0 + 16], [X1 - 14 - d, Y1 - 16]], 1.4, INK, 0.6); }); c.restore();
     c.save(); const g = c.createLinearGradient(M - 46, 0, M + 46, 0); g.addColorStop(0, 'rgba(29,26,35,0)'); g.addColorStop(0.5, 'rgba(29,26,35,0.26)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(M - 46, Y0 + 10, 92, Y1 - Y0 - 20); c.restore();
+    }
     if (single) {
       // la reliure, dans le bord gauche ; puis les ombres du sablier et de l'encrier
-      c.save(); const g2 = c.createLinearGradient(0, 0, 90, 0); g2.addColorStop(0, 'rgba(29,26,35,0.3)'); g2.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g2; c.fillRect(0, Y0 + 10, 90, Y1 - Y0 - 20); c.restore();
+      if (!o.book) { c.save(); const g2 = c.createLinearGradient(0, 0, 90, 0); g2.addColorStop(0, 'rgba(29,26,35,0.3)'); g2.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g2; c.fillRect(0, Y0 + 10, 90, Y1 - Y0 - 20); c.restore(); }
       const gx = LIVRE.glass[0], gy = LIVRE.glass[1], ix = LIVRE.ink[0], iy = LIVRE.ink[1];
       c.save(); c.globalAlpha = 0.3; K.blob(c, r, gx + 32, gy + 96, 36, 8, INK, 0); K.blob(c, r, ix + 42, iy + 86, 44, 9, INK, 0); c.restore();
       if (!o.toys) { sablier(c, 1959, gx, gy); encrier(c, 1960, ix, iy); }
@@ -393,6 +397,7 @@
   function chambre(c, kind, o) {
     o = o || {}; const r = K.rnd(2001), FL = CHAMBRE.floor;
     const wall = kind === 'veillee' ? { base: '#cdd3d6', stripe: '#8fa0ad' } : kind === 'epreuve' ? { base: '#e4d3a4', stripe: DUST } : { base: '#e2d6b6', stripe: SAGE };
+    if (!o.book) {
     wallpaper(c, 2002, 0, 60, 1920, FL - 22, { base: wall.base, baseA: 0.6, stripe: wall.stripe, stripeA: 0.28, noMotif: 1, lineA: 0.22 });
     // le plancher : des lames claires, une ombre au pied du mur
     c.save(); c.fillStyle = 'rgba(244,238,222,0.92)'; c.fillRect(0, FL, 1920, 1080 - FL);
@@ -401,8 +406,9 @@
     // la plinthe
     box(c, r, -10, FL - 22, 1930, FL, WOOD, 4); K.line(c, r, [[-10, FL - 22], [960, FL - 21], [1930, FL - 22]], 3, BRASS, 1);
     K.line(c, r, [[-10, FL], [960, FL + 1], [1930, FL]], 6, INK, 1.5);
+    }
     // l'avis punaisé : le titre de l'écran et sa phrase s'écrivent dessus
-    sheet(c, 2003, 510, 80, 1410, 276, { jit: 5 }); pin(c, 2004, 532, 100); pin(c, 2005, 1388, 100);
+    if (!o.book) { sheet(c, 2003, 510, 80, 1410, 276, { jit: 5 }); pin(c, 2004, 532, 100); pin(c, 2005, 1388, 100); }
     if (kind === 'veillee') {
       // la fenêtre : la lune du jeu se pose sur sa nuit ; deux yeux y viennent quand on frappe au carreau (pièce à part)
       const W = CHAMBRE.window;
@@ -478,6 +484,7 @@
   const BAGAGES = { wall: 292, rail: 150, tags: [1480, 1550, 1620] };
   function bagagerie(c, o) {
     o = o || {}; const r = K.rnd(2101), W = BAGAGES.wall;
+    if (!o.book) {
     wallpaper(c, 2102, 0, 60, 1920, W - 20, { baseA: 0.6, stripeA: 0.28, noMotif: 1, lineA: 0.22 });
     // la moquette, à plat : le même treillis que dans le hall
     c.save(); c.beginPath(); c.rect(0, W, 1920, 1080 - W); c.clip(); c.fillStyle = RED; c.fillRect(0, W, 1920, 1080 - W);
@@ -489,11 +496,12 @@
     c.fillStyle = 'rgba(29,26,35,0.34)'; c.fillRect(0, W, 1920, 1080 - W);
     const g = c.createLinearGradient(0, W, 0, W + 90); g.addColorStop(0, 'rgba(29,26,35,0.45)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, W, 1920, 90); c.restore();
     box(c, r, -10, W - 20, 1930, W, WOOD, 4); K.line(c, r, [[-10, W - 20], [960, W - 19], [1930, W - 20]], 3, BRASS, 1); K.line(c, r, [[-10, W], [960, W + 1], [1930, W]], 6, INK, 1.5);
+    }
     // l'avis du titre, la tringle des étiquettes (les étiquettes sont des pièces à part), le carton du bas (une phrase du jeu s'écrit dessus)
-    sheet(c, 2103, 510, 80, 1410, 266, { jit: 5 }); pin(c, 2104, 532, 100); pin(c, 2105, 1388, 100);
+    if (!o.book) { sheet(c, 2103, 510, 80, 1410, 266, { jit: 5 }); pin(c, 2104, 532, 100); pin(c, 2105, 1388, 100); }
     const R = BAGAGES.rail; K.line(c, r, [[1450, R], [1650, R]], 6, INK, 0.4); K.line(c, r, [[1450, R - 1], [1650, R - 1]], 2.6, BRASS, 0.4); [1450, 1650].forEach(x => K.blob(c, r, x, R, 6, 6, BRASS, 3));
     if (!o.toys) BAGAGES.tags.forEach((x, i) => etiquette(c, 2110 + i, x - 22, R, i));
-    sheet(c, 2106, 290, 974, 1630, 1024, { jit: 4, lw: 3.5 });
+    if (!o.book) sheet(c, 2106, 290, 974, 1630, 1024, { jit: 4, lw: 3.5 });
   }
   // Une valise ouverte, vue de dessus (576 x 560) : couvercle en haut (y 6 à 172), charnière, fond (y 180 à 530), poignée en bas.
   function valise(c, seed, tint) {
@@ -524,11 +532,13 @@
   const CONSEIL = { bell: [1556, 190], candle: [1800, 214] };
   function salleConseil(c, o) {
     o = o || {}; const r = K.rnd(2201);
+    if (!o.book) {
     c.save(); c.fillStyle = 'rgba(244,238,222,0.92)'; c.fillRect(0, 60, 1920, 1020); c.fillStyle = 'rgba(70,120,80,0.14)'; c.fillRect(0, 60, 1920, 1020);
     // le feutre : un grain très léger
     c.globalAlpha = 0.05; for (let i = 0; i < 2600; i++) { const x = r() * 1920, y = 60 + r() * 1020; c.fillStyle = INK; c.fillRect(x, y, 2 + r() * 5, 1.4); }
     c.globalAlpha = 1; const g = c.createLinearGradient(0, 60, 0, 150); g.addColorStop(0, 'rgba(29,26,35,0.20)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(0, 60, 1920, 90); c.restore();
-    sheet(c, 2203, 510, 80, 1410, 252, { jit: 5 }); // les étapes du Conseil s'écrivent dessous, de y 267 à 296 pin(c, 2204, 532, 100); pin(c, 2205, 1388, 100);
+    }
+    if (!o.book) { sheet(c, 2203, 510, 80, 1410, 252, { jit: 5 }); pin(c, 2204, 532, 100); pin(c, 2205, 1388, 100); } // les étapes du Conseil s'écrivent dessous, de y 267 à 296
     // posés sur le tapis, sous « Conseil n° » : l'ombre de la cloche (la cloche est une pièce à part), le bougeoir (la flamme aussi)
     const bx = CONSEIL.bell[0], by = CONSEIL.bell[1];
     c.save(); c.globalAlpha = 0.28; K.blob(c, r, bx + 39, by + 98, 36, 7, INK, 0); c.restore();
@@ -554,12 +564,14 @@
   const RELIQUES = { shelf: 472, lamps: [[96, 400], [1824, 400]], coin: [150, 792] };
   function murReliques(c, o) {
     o = o || {}; const r = K.rnd(2301), S = RELIQUES.shelf;
-    wallpaper(c, 2302, 0, 60, 1920, 1080, { base: '#e2d6b6', baseA: 0.6, stripe: SAGE, stripeA: 0.28, noMotif: 1, lineA: 0.22 });
-    sheet(c, 2303, 506, 100, 1414, 238, { jit: 5 }); pin(c, 2304, 528, 120); pin(c, 2305, 1392, 120);
+    if (!o.book) wallpaper(c, 2302, 0, 60, 1920, 1080, { base: '#e2d6b6', baseA: 0.6, stripe: SAGE, stripeA: 0.28, noMotif: 1, lineA: 0.22 });
+    if (!o.book) { sheet(c, 2303, 506, 100, 1414, 238, { jit: 5 }); pin(c, 2304, 528, 120); pin(c, 2305, 1392, 120); }
     // la planche et ses deux consoles, une ombre dessous
+    if (!o.book) {
     c.save(); const g = c.createLinearGradient(0, S + 20, 0, S + 56); g.addColorStop(0, 'rgba(29,26,35,0.22)'); g.addColorStop(1, 'rgba(29,26,35,0)'); c.fillStyle = g; c.fillRect(168, S + 20, 1584, 36); c.restore();
     [230, 1690].forEach(x => K.shape(c, r, [[x - 8, S + 18], [x + 8, S + 18], [x + 8, S + 30], [x - 2, S + 62], [x - 8, S + 62]], WOOD, 3.5));
     box(c, r, 160, S - 2, 1760, S + 20, '#8a6a4a', 4.5); K.line(c, r, [[166, S + 8], [1754, S + 9]], 1.6, INK, 0.8);
+    }
     RELIQUES.lamps.forEach((q, i) => sconce(c, 2306 + i, q[0], q[1], 1.0));
     // le coffre ouvert : couvercle relevé, de l'or dedans
     const x0 = 46, y0 = 800;

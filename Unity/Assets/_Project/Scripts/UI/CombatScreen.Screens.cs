@@ -60,6 +60,18 @@ namespace Deck.UI
             ri.color = t != null ? new Color(1f, 1f, 1f, alpha) : UiKit.Hex(0xe6dfcc);
             PlaceTL(rt, -60, -60, StageW + 120, StageH + 120);
             ri.raycastTarget = true;
+            // Tout écran de papier est une page du livre de l'intro : ses deux marges rouges (Resources/Decors/livre_marges, livrekit.js).
+            // Un écran qui a son propre décor (SceneBack) les recouvre avec les siennes.
+            if (decor != "fond_vote" || alpha < 1f) return;
+            Texture2D m = DecorTex("livre_marges");
+            if (m == null) m = GreyboxArt.Extra("Decors/livre_marges");
+            if (m == null) return;
+            RectTransform mr = UiKit.Rect("Marges du livre", parent);
+            var mi = mr.gameObject.AddComponent<RawImage>();
+            mi.texture = m;
+            mi.color = Color.white;
+            mi.raycastTarget = false;
+            PlaceTL(mr, 0, 0, StageW, StageH);
         }
 
         /// <summary>
