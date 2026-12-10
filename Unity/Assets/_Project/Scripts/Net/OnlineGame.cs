@@ -54,7 +54,7 @@ namespace Deck.Net
         private string _clickGuestDir, _autoName;
         private bool _autoFull, _winLobbyDone;
         private string _winShot;
-        private string _hostAutoDir;
+        private string _hostAutoDir, _hostShotsDir;
         private Deck.UI.NetClickGuest _guest;
 
         private void Start()
@@ -83,6 +83,7 @@ namespace Deck.Net
                 if (_autoRole == "host" && _hostAutoDir != null) StartCoroutine(HostAutoTest(_hostAutoDir));
                 else _ = WaitCodeThenJoin();
                 if (_clickGuestDir != null && _autoRole == "join") StartClickGuest();
+                if (_autoRole == "host" && _hostShotsDir != null) StartCoroutine(HostShots(_hostShotsDir));
             }
         }
 
@@ -482,6 +483,7 @@ namespace Deck.Net
                 else if (a[i] == "-deck-full") _autoFull = a[i + 1] == "1";
                 else if (a[i] == "-deck-winshot") _winShot = a[i + 1];
                 else if (a[i] == "-deck-hostauto") _hostAutoDir = a[i + 1];
+                else if (a[i] == "-deck-hostshots") _hostShotsDir = a[i + 1];
             }
         }
 
@@ -795,6 +797,40 @@ namespace Deck.Net
             if (_ui.Entracte != null) _ui.Entracte.Skip();
             PlayerView v = _table?.MyView;
             if (v != null && v.isTraitor) _ui.MarkRevealSeen(v.playerId);
+        }
+
+        /// <summary>
+        /// -deck-hostshots dossier : l'hôte (robot) capture sa fenêtre à l'élection du Chef et pendant le combat final (Melchisédech fusionné),
+        /// pour comparer avec ce que voit l'invité. Rien d'autre ne change.
+        /// </summary>
+        private System.Collections.IEnumerator HostShots(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            var seen = new HashSet<string>();
+            int finalShots = 0;
+            while (true)
+            {
+                PlayerView v = _table?.MyView;
+                var f = v != null && v.hasFlow ? v.flow : null;
+                if (f != null && f.grid != null && f.grid.on && !_ui.CinematicPlaying && !_ui.EntractePlaying)
+                {
+                    string key = f.phase == (int)Deck.Rules.Flow.FlowPhase.Election ? "election_" + f.grid.floor : "";
+                    if (key.Length > 0 && seen.Add(key))
+                    {
+                        yield return new WaitForSecondsRealtime(1.5f);
+                        yield return WinShot(Path.Combine(dir, "hote_" + key + ".png"));
+                    }
+                    CombatScreen scr = _ui.Combat;
+                    if (v.phase == "Combat" && !v.over && f.combat != null && f.combat.final && scr != null && scr.DebugFusedSheet.Length > 0 && finalShots < 6 && !FilmPlayer.Playing)
+                    {
+                        yield return new WaitForSecondsRealtime(2.5f);
+                        yield return WinShot(Path.Combine(dir, "hote_final_" + finalShots + ".png"));
+                        Debug.Log("[HOTE] combat final : planche « " + scr.DebugFusedSheet + " »");
+                        finalShots++;
+                    }
+                }
+                yield return new WaitForSecondsRealtime(0.2f);
+            }
         }
 
         private System.Collections.IEnumerator WinShot(string path)

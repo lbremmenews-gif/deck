@@ -2893,7 +2893,7 @@ namespace Deck.UI
         /// Le guide de Salem (coupé pendant ce test) : sa bulle posée à la main sur l'écran du moment, à la place qu'elle y aurait ;
         /// sa place au journal, une capture dans salem/, puis on la retire.
         /// </summary>
-        private bool _catShots;
+        private bool _catShots, _stripShots;
         private IEnumerator GuideOverlay(string key, string shot, bool withOff = false)
         {
             // une cinématique (la possession, une révélation) peut couvrir l'écran : on la passe d'abord
@@ -2906,6 +2906,12 @@ namespace Deck.UI
             Debug.Log("[CLIC] bulle de Salem « " + key + " » : x " + Mathf.RoundToInt(b.anchoredPosition.x) + " à " + Mathf.RoundToInt(b.anchoredPosition.x + b.sizeDelta.x)
                       + ", y " + Mathf.RoundToInt(-b.anchoredPosition.y) + " à " + Mathf.RoundToInt(-b.anchoredPosition.y + b.sizeDelta.y) + (Screen.DebugGuideHidden > 0 ? " ; phrases cachées sous la bulle : " + Screen.DebugGuideHidden : ""));
             yield return Shot("../salem/unity_bulle_" + shot + ".png");
+            if (!_stripShots && b.sizeDelta.y < 100f)
+            {
+                // la bande basse : trois captures à 1 s d'écart (la queue ne doit pas toucher le mot SALEM)
+                _stripShots = true;
+                for (int k = 1; k <= 3; k++) { yield return new WaitForSecondsRealtime(1f); yield return Shot("../salem/unity_bande_chat_" + k + ".png"); }
+            }
             if (!_catShots && b.sizeDelta.y > 100f)
             {
                 // Salem animé dans sa bulle : trois captures à 1 s d'écart (queue, tête, yeux, bouche changent)

@@ -261,6 +261,67 @@ namespace Deck.UI
                     yield return new WaitForSecondsRealtime(0.3f);
                 }
             }
+            // la page de droite à l'encre (082ee73) : la rose survolée puis votée, l'élection et mon vote, une annonce cochée ; le combat final fusionné
+            if (f.grid != null && f.grid.on)
+            {
+                if (f.phase == (int)F.FlowPhase.Election && _inkElect != f.grid.floor)
+                {
+                    _inkElect = f.grid.floor;
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    yield return Shot("invite_election_" + f.grid.floor + ".png");
+                }
+                if (f.phase == (int)F.FlowPhase.Election && _inkElectVote != f.grid.floor && Screen.DebugGridElectRing >= 0)
+                {
+                    _inkElectVote = f.grid.floor;
+                    yield return new WaitForSecondsRealtime(0.6f);
+                    yield return Shot("invite_election_mon_vote_" + f.grid.floor + ".png");
+                    Log("élection à l'encre : rond rouge autour du siège " + Screen.DebugGridElectRing);
+                }
+                if (f.phase == (int)F.FlowPhase.GrandMap && Screen.DebugGridRose && _inkRose != f.grid.totalSteps)
+                {
+                    _inkRose = f.grid.totalSteps;
+                    yield return new WaitForSecondsRealtime(1.0f);
+                    yield return Shot("invite_rose_" + f.grid.totalSteps + ".png"); // une branche raturée apparaît quand une direction sort de la carte
+                    if (!_inkHover)
+                    {
+                        for (int d = 0; d < 4 && !_inkHover; d++)
+                        {
+                            Vector2 p = Screen.DebugTargetStage("grid:dir" + d);
+                            if (p.x < -900f) continue;
+                            SendAt(Screen.DebugStageToScreen(p), false, false);
+                            yield return new WaitForSecondsRealtime(0.5f);
+                            yield return Shot("invite_rose_survol.png");
+                            _inkHover = true;
+                        }
+                    }
+                }
+                if (f.phase == (int)F.FlowPhase.GrandMap && Screen.DebugGridRose && !_inkVoted && v.playerId < f.grid.votes.Count && f.grid.votes[v.playerId] >= 0)
+                {
+                    _inkVoted = true;
+                    yield return new WaitForSecondsRealtime(0.8f);
+                    yield return Shot("invite_rose_vote.png");
+                }
+                if (f.phase == (int)F.FlowPhase.GrandMap && !_inkAnn)
+                {
+                    Vector2 ann = Screen.DebugTargetStage("grid:ann0");
+                    if (ann.x > -900f)
+                    {
+                        _inkAnn = true;
+                        yield return ClickStage(ann);
+                        yield return new WaitForSecondsRealtime(0.6f);
+                        yield return Shot("invite_annonce_cochee.png");
+                        yield return ClickStage(ann); // décochée
+                        Count(_clicked, "annonce cochée puis décochée");
+                    }
+                }
+            }
+            if (v.phase == "Combat" && !v.over && f.combat != null && f.combat.final && Screen.DebugFusedSheet.Length > 0 && _fusedShots < 6 && !FilmPlayer.Playing)
+            {
+                yield return new WaitForSecondsRealtime(2.5f);
+                yield return Shot("invite_final_" + _fusedShots + ".png");
+                Log("combat final : Melchisédech fusionné, planche « " + Screen.DebugFusedSheet + " »");
+                _fusedShots++;
+            }
             // la grande carte : un trait de feutre à la souris par étage (clic maintenu), et une fois dans la partie le clic droit qui l'efface
             if (f.grid != null && f.grid.on && (f.phase == (int)F.FlowPhase.GrandMap || f.phase == (int)F.FlowPhase.Election) && _feltFloor != f.grid.floor)
             {
@@ -293,6 +354,8 @@ namespace Deck.UI
         }
 
         private int _feltFloor = -1;
+        private int _inkElect = -1, _inkElectVote = -1, _inkRose = -99, _fusedShots;
+        private bool _inkHover, _inkVoted, _inkAnn;
         private bool _feltErased;
 
         /// <summary>Un trait à la souris, bouton gauche maintenu, en passant par ces points de la scène 1920 × 1080.</summary>
