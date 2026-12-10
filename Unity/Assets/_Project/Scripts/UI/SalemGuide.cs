@@ -368,25 +368,32 @@ namespace Deck.UI
             Transform tail = cat.Find("Queue"), head = cat.Find("Tête");
             if (tail == null || head == null) return;
             float t = Mathf.Max(0f, now - since);
-            // la queue : un balancement lent, et un coup de fouet toutes les 6,3 s
-            float fp = Mathf.Repeat(now + 2.1f, 6.3f);
-            float flick = fp < 0.7f ? Mathf.Sin(fp / 0.7f * Mathf.PI * 2f) * 15f * (1f - fp / 0.7f) : 0f;
-            tail.localEulerAngles = new Vector3(0f, 0f, 7f * Mathf.Sin(now * 1.6f) + flick);
-            // la tête : penchée pour dire bonjour en arrivant, puis un léger balancement
-            float hello = t < 1f ? Mathf.Sin(t * Mathf.PI) * 9f : 0f;
-            head.localEulerAngles = new Vector3(0f, 0f, hello + 1.6f * Mathf.Sin(now * 0.8f + 0.6f));
-            // une oreille frémit toutes les 4,6 s
-            Transform ear = head.Find("Oreille d");
-            float ep = Mathf.Repeat(now + 1.3f, 4.6f);
-            if (ear != null) ear.localEulerAngles = new Vector3(0f, 0f, ep < 0.16f ? -18f * Mathf.Sin(ep / 0.16f * Mathf.PI) : 0f);
-            // il parle les deux premières secondes : la bouche s'ouvre et se ferme
-            bool talk = t > 0.15f && t < 2f && Mathf.Sin((t - 0.15f) * 21f) > -0.2f;
+            // Assez grand pour se voir à la taille de la bulle (PC, 10 déc. au soir : « l'animation se voit à peine »).
+            // la queue : un balancement ample, et un coup de fouet toutes les 4,2 s
+            float fp = Mathf.Repeat(now + 2.1f, 4.2f);
+            float flick = fp < 0.8f ? Mathf.Sin(fp / 0.8f * Mathf.PI * 2f) * 30f * (1f - fp / 0.8f) : 0f;
+            float swing = 16f * Mathf.Sin(now * 1.8f) + flick;
+            // vers la droite (angle positif), la queue s'approcherait du texte : moitié moins loin que vers le bas
+            tail.localEulerAngles = new Vector3(0f, 0f, swing > 0f ? swing * 0.5f : swing);
+            // la tête : penchée pour dire bonjour en arrivant, un balancement, et toutes les 5,5 s il penche la tête, curieux, une seconde
+            float hello = t < 1.1f ? Mathf.Sin(t / 1.1f * Mathf.PI) * 16f : 0f;
+            float cp = Mathf.Repeat(now + 0.4f, 5.5f);
+            float curious = t > 2f && cp < 1.2f ? Mathf.Sin(cp / 1.2f * Mathf.PI) * 14f : 0f;
+            head.localEulerAngles = new Vector3(0f, 0f, hello + curious + 4.5f * Mathf.Sin(now * 1.1f + 0.6f));
+            // les oreilles frémissent, chacune à son rythme
+            Transform earR = head.Find("Oreille d"), earL = head.Find("Oreille g");
+            float ep = Mathf.Repeat(now + 1.3f, 3.1f), eq = Mathf.Repeat(now + 0.2f, 5.3f);
+            if (earR != null) earR.localEulerAngles = new Vector3(0f, 0f, ep < 0.24f ? -32f * Mathf.Sin(ep / 0.24f * Mathf.PI) : 0f);
+            if (earL != null) earL.localEulerAngles = new Vector3(0f, 0f, eq < 0.24f ? 28f * Mathf.Sin(eq / 0.24f * Mathf.PI) : 0f);
+            // il parle les deux premières secondes, puis lâche un petit miaou toutes les 6,5 s
+            float mp = Mathf.Repeat(now + 3f, 6.5f);
+            bool talk = (t > 0.15f && t < 2f && Mathf.Sin((t - 0.15f) * 21f) > -0.2f) || (t > 2.5f && mp < 0.4f);
             Transform mouth = head.Find("Bouche");
             if (mouth != null) { Image m = mouth.GetComponent<Image>(); if (m != null && m.sprite != null) m.enabled = talk; }
-            // les yeux : un clignement toutes les 3,7 s (un double clignement une fois sur trois), jamais pendant qu'il parle
-            float bp = Mathf.Repeat(now, 3.7f);
-            bool twice = Mathf.FloorToInt(now / 3.7f) % 3 == 1;
-            int frame = t < 2f ? 0 : bp < 0.05f ? 1 : bp < 0.14f ? 2 : bp < 0.2f ? 1 : twice && bp > 0.32f && bp < 0.42f ? 2 : 0;
+            // les yeux : un clignement toutes les 2,9 s (un double clignement une fois sur trois)
+            float bp = Mathf.Repeat(now, 2.9f);
+            bool twice = Mathf.FloorToInt(now / 2.9f) % 3 == 1;
+            int frame = bp < 0.06f ? 1 : bp < 0.18f ? 2 : bp < 0.24f ? 1 : twice && bp > 0.36f && bp < 0.48f ? 2 : 0;
             for (int i = 0; i < 3; i++)
             {
                 Transform e = head.Find("Yeux " + i);
