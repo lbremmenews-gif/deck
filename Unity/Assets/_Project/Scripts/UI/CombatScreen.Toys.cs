@@ -35,6 +35,7 @@ namespace Deck.UI
         private void ToyHit(Image zone, string id, string sound, float volume = 0.7f, string alsoWakes = null, float delay = 0f)
         {
             zone.raycastTarget = true;
+            _toySound[id] = (sound, volume); // pour le jouet qui part tout seul (CombatScreen.Ambience.cs)
             var b = zone.gameObject.AddComponent<Button>();
             b.transition = Selectable.Transition.None;
             b.onClick.AddListener(() =>
@@ -113,6 +114,7 @@ namespace Deck.UI
         private void ToyAnim(RectTransform rt, Graphic g, string id, ToyMove move, float amp = 1f, float speed = 1f, bool popup = false)
         {
             if (rt == null) return;
+            if (!popup && IdleMove(move) && !_idleToys.Contains(id)) _idleToys.Add(id); // il pourra bouger seul de temps en temps
             Vector2 home = rt.anchoredPosition;
             float baseAlpha = g != null ? g.color.a : 1f;
             System.Action<float> pose = now =>

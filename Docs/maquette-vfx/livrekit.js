@@ -87,6 +87,16 @@ const UI = ['picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto
     // par-dessus le papier du jeu (BookMargins). Une seule, à gauche : au bord droit sort la languette « suite » (x 1760 à 1920).
     mk('D:livre_marges', 1920, 1080, x => { G.ctx = x; G.u = 1; begin(3001); marge(14); });
 
+    // ---------- l'ambiance (CombatScreen.Ambience.cs)
+    // la lueur de la bougie : rien au milieu, les bords du livre à peine plus sombres et plus chauds (le jeu la fait respirer)
+    mk('D:livre_lueur', 480, 270, x => {
+      x.save(); x.translate(240, 128); x.scale(1.35, 1); const g = x.createRadialGradient(0, 0, 60, 0, 0, 230);
+      g.addColorStop(0, 'rgba(58,34,12,0)'); g.addColorStop(0.45, 'rgba(58,34,12,0.04)'); g.addColorStop(0.75, 'rgba(58,34,12,0.17)'); g.addColorStop(1, 'rgba(58,34,12,0.4)');
+      x.fillStyle = g; x.fillRect(-240, -160, 480, 320); x.restore();
+    });
+    // l'ombre de la page qui tourne : sombre contre le bord (à gauche), plus rien à droite
+    mk('D:livre_ombre', 128, 8, x => { for (let i = 0; i < 128; i++) { const u = 1 - i / 127; x.fillStyle = 'rgba(21,19,26,' + (0.6 * Math.pow(u, 1.5)).toFixed(4) + ')'; x.fillRect(i, 0, 1, 8); } });
+
     // ---------- le plateau de l'intro (introkit.js : K.sheet, K.tile, K.pawn, K.pips)
     // la feuille crème sous les cases : panneau de 770 × 770 posé en (6, 6), son ombre portée dessous
     mk('plateau_feuille', 800, 800, x => { x.fillStyle = 'rgba(21,19,26,0.2)'; x.fillRect(14, 16, 770, 770); begin(3100); K.panel(6, 6, 770, 770, 16, '#e6d9b8', 6); });

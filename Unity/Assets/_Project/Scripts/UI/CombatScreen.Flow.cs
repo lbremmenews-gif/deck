@@ -571,10 +571,18 @@ namespace Deck.UI
             return sb.ToString();
         }
 
+        /// <summary>L'écran hors combat du moment, puis son ambiance par-dessus (CombatScreen.Ambience.cs : la page qui tourne, la lueur, la poussière).</summary>
         private void DrawFlowPhase(PlayerView v)
+        {
+            DrawFlowScreen(v);
+            Ambience(v);
+        }
+
+        private void DrawFlowScreen(PlayerView v)
         {
             F.FlowView f = v.flow;
             _mapAnim.Clear();
+            _idleToys.Clear();
             if (v.phase != "Combat") Juice.ClearChains();
             _vocalT = null;
             _bottomNotes.Clear();
