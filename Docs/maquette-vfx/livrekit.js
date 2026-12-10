@@ -30,10 +30,13 @@ const UI = ['picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto
     const mk = (name, w, h, fn) => { const cv = CN.canvas(w, h), x = cv.getContext('2d'); G.ctx = x; G.u = 1; G.amp = 1.3; G.step = 11; G.lwk = 0.86; fn(x); res[name] = cv.toDataURL('image/png'); };
 
     // ---------- la double page : le papier, les deux marges rouges, la pliure. o.gutter : où passe la pliure ; o.margins : [gauche, droite]
+    // une marge rouge. À gauche elle commence sous la colonne des PV des autres joueurs (leurs petites icônes vont de x 8 à 60, jusqu'à y 280) ;
+    // à droite elle passe à x 1911, hors de l'onglet sombre du possédé (qui finit à x 1898) : retours du PC, 10 décembre
+    const marge = mx => line([[mx, mx < 960 ? 296 : 22], [mx + (mx < 960 ? 2 : -2), 1058]], 3, C.RED, 0.8);
     const pages = (x, o) => {
       o = o || {}; const m = o.margins || [52, 1868];
       G.ctx = x; G.u = 1; CN.paper(x, o.tone);
-      begin(3001); m.forEach((mx, i) => line([[mx, 22], [mx + (i % 2 ? -2 : 2), 1058]], 3, C.RED, 0.8));
+      begin(3001); m.forEach(mx => marge(mx));
       if (!o.later) gutter(x, o);
     };
     // l'ombre de la pliure, par-dessus le dessin de la page. o.gutter : où elle passe (null : pas de pliure) ; o.gutterW : sa demi-largeur
@@ -54,7 +57,7 @@ const UI = ['picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto
     const ecran = (name, o, under, objets) => mk('D:' + name, 1920, 1080, x => { pages(x, Object.assign({ later: 1 }, o)); if (under) under(x); G.ctx = x; if (objets) objets(x); G.ctx = x; gutter(x, o); });
     // La carte (CombatScreen.Grid.cs) : le plateau tient sur la page de gauche (x 66 à 836), ce qu'il faut faire s'écrit sur la page de droite
     // (x 950 à 1880). La pliure passe entre les deux (x 896) ; rien n'est posé dessus. Les marges rouges restent hors de tout texte.
-    mk('D:livre_carte', 1920, 1080, x => pages(x, { gutter: 896, gutterW: 56, margins: [30, 1898] }));
+    mk('D:livre_carte', 1920, 1080, x => pages(x, { gutter: 896, gutterW: 56, margins: [30, 1911] }));
 
     // ---------- les autres écrans hors combat, dans le même livre (mêmes noms de fichiers qu'avant : le jeu ne change pas)
     // Le jeu garde sa mise en page ; le livre se cale dessus : on regarde tantôt la page de gauche de près (la pliure passe à droite,
@@ -64,25 +67,25 @@ const UI = ['picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto
     // le carnet ou le registre sur la page de droite (x 1440 à 1840)
     // la pliure passe à x 1418, entre la phrase du titre (jusqu'à x 1396) et le carnet (dès x 1440). Le sol s'arrête sous les noms
     // (dépositions : sous les billets posés devant les cartes, jusqu'à y 758, et il commence après la plume du bureau) ; un petit sol sous le meuble du coin, hors de la phrase du Lecteur
-    const chambre = k => ecran('chambre_' + k, { margins: [14], gutter: 1418, gutterW: 44 }, x => { sol(k === 'depositions' ? 196 : 30, 1380, 560, k === 'depositions' ? 772 : 704, 3301, [598]); sol(8, 204, 992, 1046, 3302); }, x => L.chambre(x, k, B));
+    const chambre = k => ecran('chambre_' + k, { margins: [14], gutter: 1418, gutterW: 44 }, x => { sol(k === 'depositions' ? 196 : 30, 1380, 560, k === 'depositions' ? 772 : 704, 3301, [598]); sol(26, 204, 992, 1046, 3302); }, x => L.chambre(x, k, B));
     ['veillee', 'depositions', 'epreuve'].forEach(chambre);
     // le tribunal et les événements où l'on nomme un joueur : la grande carte sur la page de gauche (x 107 à 417), les quatre cartes
     // à désigner debout sur le sol ocre de la page de droite (x 525 à 1535, pieds à y 721, noms jusqu'à y 766)
-    const vote = { margins: [1898], gutter: 470, gutterW: 60 }, solVote = x => sol(486, 1574, 652, 792, 3303, [700]);
+    const vote = { margins: [1911], gutter: 470, gutterW: 60 }, solVote = x => sol(486, 1574, 652, 792, 3303, [700]);
     ecran('salle_tribunal', vote, solVote, x => L.salleTribunal(x, B));
     ecran('page_vote', vote, solVote, x => L.livreLecteur(x, CN.paperImg, { toys: 1, book: 1, single: 1 }));
     // le livre des événements : la double page de l'intro (carte de l'événement à gauche, les choix à droite)
-    ecran('livre_lecteur', { margins: [30, 1898], gutter: 884, gutterW: 60 }, null, x => L.livreLecteur(x, CN.paperImg, B));
+    ecran('livre_lecteur', { margins: [30, 1911], gutter: 884, gutterW: 60 }, null, x => L.livreLecteur(x, CN.paperImg, B));
     // une page seule (la pliure est dans le bord gauche de l'écran) : le Conseil, le Bagage, le coffre et l'insigne
-    const seule = { margins: [1898], gutter: 0, gutterW: 70 };
+    const seule = { margins: [1911], gutter: 0, gutterW: 70 };
     ecran('salle_conseil', seule, null, x => L.salleConseil(x, B));
     // les valises ouvertes (y 290 à 850) posées sur une bande de nuage, comme ce que les héros découvrent dans l'intro
     ecran('bagagerie', seule, x => K.cloudGround(40, 1880, 836, 884, 3304), x => L.bagagerie(x, B));
     // les reliques (y 265 à 475) posées sur leur nuage ; « TON CHOIX » s'écrit dessous, dès y 532 (CombatScreen.Relics.cs)
     ecran('mur_reliques', seule, x => K.cloudGround(160, 1760, 470, 514, 3305), x => L.murReliques(x, B));
-    // tous les autres écrans de papier (récompenses, Collection, fin de partie…) : les deux marges rouges de la page, sur fond transparent,
-    // posées par-dessus le papier du jeu (PaperBack)
-    mk('D:livre_marges', 1920, 1080, x => { G.ctx = x; G.u = 1; begin(3001); [14, 1906].forEach((mx, i) => line([[mx, 22], [mx + (i % 2 ? -2 : 2), 1058]], 3, C.RED, 0.8)); });
+    // tous les autres écrans de papier (récompenses, Collection, fin de partie…) : la marge rouge de la page, sur fond transparent, posée
+    // par-dessus le papier du jeu (BookMargins). Une seule, à gauche : au bord droit sort la languette « suite » (x 1760 à 1920).
+    mk('D:livre_marges', 1920, 1080, x => { G.ctx = x; G.u = 1; begin(3001); marge(14); });
 
     // ---------- le plateau de l'intro (introkit.js : K.sheet, K.tile, K.pawn, K.pips)
     // la feuille crème sous les cases : panneau de 770 × 770 posé en (6, 6), son ombre portée dessous

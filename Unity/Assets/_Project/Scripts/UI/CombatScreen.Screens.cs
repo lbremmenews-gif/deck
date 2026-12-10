@@ -60,9 +60,16 @@ namespace Deck.UI
             ri.color = t != null ? new Color(1f, 1f, 1f, alpha) : UiKit.Hex(0xe6dfcc);
             PlaceTL(rt, -60, -60, StageW + 120, StageH + 120);
             ri.raycastTarget = true;
-            // Tout écran de papier est une page du livre de l'intro : ses deux marges rouges (Resources/Decors/livre_marges, livrekit.js).
-            // Un écran qui a son propre décor (SceneBack) les recouvre avec les siennes.
-            if (decor != "fond_vote" || alpha < 1f) return;
+            // Tout écran de papier est une page du livre de l'intro ; un écran qui a son propre décor (SceneBack) le recouvre avec le sien.
+            if (decor == "fond_vote" && alpha >= 1f) BookMargins(parent);
+        }
+
+        /// <summary>
+        /// La marge rouge du livre de l'intro (Resources/Decors/livre_marges, livrekit.js), posée sur un écran de papier. Elle commence sous la
+        /// colonne des PV et il n'y en a pas à droite, où sort la languette « suite ». Rien sans l'image.
+        /// </summary>
+        private void BookMargins(Transform parent)
+        {
             Texture2D m = DecorTex("livre_marges");
             if (m == null) m = GreyboxArt.Extra("Decors/livre_marges");
             if (m == null) return;
@@ -293,11 +300,13 @@ namespace Deck.UI
             bool cardsVote = e.stage == 0 && (e.mode == 2 || e.mode == 5);
             // Le livre du Lecteur (9 déc., identité des écrans hors combat) : la carte est posée sur la page de gauche d'un grand livre ouvert,
             // le texte et les réponses s'écrivent sur la page de droite. Sans l'image (Resources/Decors/livre_lecteur), le papier nu reste.
-            if (!cardsVote && SceneBack(_phase, "livre_lecteur")) BookToys();
+            bool book = !cardsVote && SceneBack(_phase, "livre_lecteur");
+            if (book) BookToys();
             // la carte commence à y 275 : au-dessus, la colonne des PV et ses reliques vont jusqu'à x 490 et y 270 (retour du PC, 10 décembre)
             if (!cardsVote) BigCard(_phase, sheet, 6, 6, 36, 5.73f, 590, 612, 432, 675, 1f);
             // la page où l'on nomme pose son ruban elle-même, par-dessus son décor (sinon la page le cachait : retour du PC, 10 déc.)
-            if (e.vocal && !cardsVote) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds);
+            // dans le livre, le ruban se pose sur la page de droite, au-dessus du titre (il était à cheval sur la pliure, x 884 : retour du PC)
+            if (e.vocal && !cardsVote) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, book ? 1310f : 960f);
 
             if (e.stage == 1) { DrawHammerV2(v, f, e, me); return; }
 

@@ -75,6 +75,7 @@ namespace Deck.UI
             if (r.done) TriReset();
             else if (DrawTri(v, f, r)) return;
             PaperVeil(_phase);
+            BookMargins(_phase); // les récompenses aussi sont une page du livre
             TitleRibbon("VICTOIRE", 134, 640, 76, UiKit.Ochre, UiKit.Ink, 46);
             if (r.goldGained > 0)
             {
