@@ -4,7 +4,7 @@
 //   node rendu.js video <film> <dossier> [t0] [t1] [part] [parts] [options json]                    → <dossier>/%05d.jpg
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const HERE = __dirname, VFX = require('path').resolve(__dirname, '..');
-const FILES = ['moteur.js', 'acteurs.js', 'fusion.js', 'livre.js', 'victoire.js', 'intro.js', 'essai.js', 'cartes.js'];
+const FILES = ['moteur.js', 'acteurs.js', 'gestes.js', 'fusion.js', 'livre.js', 'decor.js', 'victoire.js', 'victoire2.js', 'fusionfilm.js', 'intro.js', 'essai.js', 'cartes.js'];
 
 async function open() {
   const b = await chromium.launch({ args: ['--disable-gpu-vsync', '--force-color-profile=srgb'] }); const p = await b.newPage();

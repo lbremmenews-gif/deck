@@ -124,7 +124,8 @@
     const blockFront = () => { poly([R(th, 0, 0, 0), R(th, PW, 0, 0), R(th, PW, 0, -TH), R(th, 0, 0, -TH)], EDGE, 4); for (let i = 1; i < 5; i++) seg([R(th, 6, 0, -TH * i / 5), R(th, PW - 8, 0, -TH * i / 5)], 1.6, '#aba086', 0.6); };
     if (part === 'under') {          // ce qui se dessine avant les découpes : la page ouverte, vue de dessus
       if (!inner) return false;
-      begin(730); poly([R(th, 0, -RIM, -TH), R(th, PW + RIM, -RIM, -TH), R(th, PW + RIM, PD + RIM, -TH), R(th, 0, PD + RIM, -TH)], COVER, 4);
+      // le carton ne dépasse des pages que par ses bords : celui de devant, celui du bout
+      begin(730); poly([R(th, 0, -RIM, -TH), R(th, PW + RIM, -RIM, -TH), R(th, PW + RIM, 0, -TH), R(th, 0, 0, -TH)], COVER, 4); poly([R(th, PW, -RIM, -TH), R(th, PW + RIM, -RIM, -TH), R(th, PW + RIM, PD + RIM, -TH), R(th, PW, PD + RIM, -TH)], COVER, 4);
       boardTip(); boardFront(); begin(740); blockTip(); blockFront();
       const O = R(th, 0, PD, 0); plane(O, e1, [0, 0, -1], () => c.drawImage(Bk.pageStill('R'), 0, 0)); begin(750); poly([R(th, 0, 0, 0), R(th, PW, 0, 0), R(th, PW, PD, 0), R(th, 0, PD, 0)], null, 4);
       return true;
@@ -158,12 +159,12 @@
         // l'ombre du couvercle sur la page de gauche
         if (th > Math.PI / 2 && V.ky > 0.01) { const x0 = Math.max(-PW, PW * Math.cos(th)); c.save(); c.globalAlpha = 0.1 + 0.3 * ss(Math.PI / 2, Math.PI, th); CN.withAmp(0, () => poly([[x0, 0, 0], [0, 0, 0], [0, 0, PD], [x0, 0, PD]], INK, 0)); c.restore(); }
       }
-      const list = (S.sprites || []).filter(s => !(s.where === 'R' && !inner && !S.noBook)).sort((a, b) => (b.z - a.z) || ((a.o || 0) - (b.o || 0)));
+      const list = (S.sprites || []).filter(s => !(s.where === 'R' && nv < -0.004 && !S.noBook)).sort((a, b) => (b.z - a.z) || ((a.o || 0) - (b.o || 0)));
       for (const s of list) {
         c.save();
         let fold = s.fold === undefined ? 1 : s.fold;
         if (s.where === 'R') { const g = P3(0, 0, s.z); c.translate(g[0], g[1]); c.rotate(-th); c.translate(s.x, -(s.y || 0)); }
-        else if (s.where === 'L') { const p = P3(-s.x, s.y || 0, s.z); c.translate(p[0], p[1]); if (th > Math.PI / 2 && s.h && !S.noBook && !s.free) fold = Math.min(fold, clamp(s.x * Math.tan(Math.PI - th) / s.h, 0, 1)); }
+        else if (s.where === 'L') { const p = P3(-s.x, s.y || 0, s.z); c.translate(p[0], p[1]); if (th > Math.PI / 2 && s.h && !S.noBook && !s.free) fold = Math.min(fold, clamp((s.x - (s.hx || 0)) * Math.tan(Math.PI - th) / s.h, 0, 1)); }
         else { const p = P3(s.x, s.y === undefined ? YE : s.y, s.z); c.translate(p[0], p[1]); }
         if (fold < 0.999) c.scale(1, Math.max(0.002, fold));
         if (fold > 0.004) s.draw(s, fold);
