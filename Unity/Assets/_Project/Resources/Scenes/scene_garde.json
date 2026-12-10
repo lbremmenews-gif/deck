@@ -1,0 +1,176 @@
+{
+ "id": "garde",
+ "layout": "heros",
+ "decor": "scene_garde",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_garde_lueur"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 270,
+   "y": 790,
+   "w": 540,
+   "h": 540,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.55,
+   "alphaT": 0.9,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_garde_feu_0",
+    "scene_garde_feu_1",
+    "scene_garde_feu_2"
+   ],
+   "durees": [
+    0.14,
+    0.16,
+    0.12
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 270,
+   "y": 780,
+   "w": 220,
+   "h": 280,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    1.55
+   ],
+   "sons": [
+    "feu",
+    ""
+   ],
+   "volume": 0.1,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_garde_etincelle",
+    ""
+   ],
+   "durees": [
+    1.2,
+    0.5
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 280,
+   "y": 660,
+   "w": 100,
+   "h": 200,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -40,
+   "bobT": 1.7,
+   "bx": 0,
+   "alphaMin": 0,
+   "alphaT": 1.7,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_garde_etoiles_0",
+    "scene_garde_etoiles_1",
+    ""
+   ],
+   "durees": [
+    0.8,
+    0.8,
+    0.6
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1200,
+   "y": 460,
+   "w": 1400,
+   "h": 380,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    3.4
+   ],
+   "sons": [
+    "grillons",
+    ""
+   ],
+   "volume": 0.12,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1,
+   "devant": false
+  }
+ ]
+}

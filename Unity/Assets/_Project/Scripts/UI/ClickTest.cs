@@ -142,6 +142,7 @@ namespace Deck.UI
                 if (lots.Contains("F")) yield return LotForge(me);
                 if (lots.Contains("E")) yield return LotEnlevement(me);
                 if (lots.Contains("B")) yield return LotBackrooms(me);
+                if (lots.Contains("L")) yield return LotLieux(me);
                 if (lots.Contains("D")) yield return LotPorte(me);
                 if (lots.Contains("K")) yield return LotRat(me);
                 if (lots.Contains("X")) yield return LotChrist(me);
@@ -1082,6 +1083,91 @@ namespace Deck.UI
             Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.0f);
             Check(Screen.DebugStateLine.Contains("DÉJÀ-VU"), "la pastille « DÉJÀ-VU » est sous le héros qui s'est perdu (états à l'écran : « " + Screen.DebugStateLine + " »)");
             yield return Shot("../backrooms/unity_backrooms_deja_vu.png");
+            Settle();
+        }
+
+        /// <summary>
+        /// Lot L, chaque événement dans son lieu (demande de Loïc, 10 décembre) : les 19 événements s'ouvrent l'un après l'autre ; chacun doit
+        /// remplir l'écran de son décor (Resources/Scenes/scene_&lt;id&gt;.json), avec ses réponses à cliquer dans le lieu ou les cartes des joueurs
+        /// sous l'enseigne. Puis un vrai clic sur un plateau de la Balance, et les horloges de toutes les pièces qui bougent.
+        /// Sur demande seulement (-deck-click-lots L). Captures ArtDirection/scenes/unity_&lt;id&gt;.png.
+        /// </summary>
+        private static readonly string[] LieuxIds = { "balance", "arc", "champ", "offrande", "pari", "archives", "casiers",
+            "trou", "gamelle", "guichet", "marteau", "onction", "garde", "reliquaire", "couronnement", "serrure", "enlevement", "fez", "fouille" };
+
+        private IEnumerator LotLieux(int me)
+        {
+            _c.NewGame(43);
+            // les robots attendent : sinon ils votent et l'événement se referme avant la capture
+            bool botsL = _c.botsForOtherSeats; _c.botsForOtherSeats = false;
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            var game = _c.Authority.Game;
+            // le Bagage refuse les événements : on avance d'abord jusqu'à une phase hors Bagage et hors combat
+            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+            int other = _c.Authority.Players.First(p => p != me);
+            yield return Move(new Vector2(1400f, 160f)); // la souris sur le titre : aucune réponse ne se soulève sur les captures
+            // les fichiers : chaque lieu a son décor, ses images et ses bruits
+            foreach (string id in LieuxIds)
+            {
+                var spec = CombatScreen.SceneOf(id);
+                if (spec == null) { Check(false, "lieu « " + id + " » : Resources/Scenes/scene_" + id + ".json se charge"); continue; }
+                var miss = new List<string>();
+                if (Resources.Load<Texture2D>("Decors/" + spec.decor) == null) miss.Add("Decors/" + spec.decor);
+                foreach (var o in spec.objets) { if (Resources.Load<Sprite>("Ui/" + o.sprite) == null) miss.Add(o.sprite); if (!string.IsNullOrEmpty(o.son) && Resources.Load<AudioClip>("Audio/Sons/" + o.son) == null) miss.Add(o.son + ".wav"); }
+                foreach (var c in spec.calques)
+                {
+                    foreach (string fr in c.frames) if (!string.IsNullOrEmpty(fr) && Resources.Load<Sprite>("Ui/" + fr) == null) miss.Add(fr);
+                    foreach (string so in c.sons) if (!string.IsNullOrEmpty(so) && Resources.Load<AudioClip>("Audio/Sons/" + so) == null) miss.Add(so + ".wav");
+                }
+                Check(miss.Count == 0, "lieu « " + id + " » : décor, " + spec.objets.Length + " réponses et " + spec.calques.Length + " calques se chargent" + (miss.Count > 0 ? " (manquent : " + string.Join(", ", miss.Distinct()) + ")" : ""));
+            }
+            // les horloges : sur deux tours de boucle, chaque calque passe par toutes ses images
+            var stuck = new List<string>();
+            foreach (string id in LieuxIds)
+            {
+                var spec = CombatScreen.SceneOf(id); if (spec == null) continue;
+                for (int k = 0; k < spec.calques.Length; k++)
+                {
+                    var c = spec.calques[k]; if (c.frames.Length <= 1) continue;
+                    float total = c.durees.Sum(d => Mathf.Max(0.01f, d));
+                    var seen = new HashSet<int>();
+                    for (float t = 0f; t < total * 2f; t += 0.005f) seen.Add(CombatScreen.SceneStep(c, t));
+                    if (seen.Count != Mathf.Min(c.frames.Length, c.durees.Length)) stuck.Add(id + "#" + k + " (" + seen.Count + "/" + c.frames.Length + ")");
+                }
+            }
+            Check(stuck.Count == 0, "les pièces qui bougent passent par toutes leurs images" + (stuck.Count > 0 ? " (bloquées : " + string.Join(", ", stuck) + ")" : ""));
+            // à l'écran : un lieu après l'autre
+            foreach (string id in LieuxIds)
+            {
+                var spec = CombatScreen.SceneOf(id); if (spec == null) continue;
+                game.ForceEvent(id);
+                _c.SelectSeat(other); _c.SelectSeat(me);
+                Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+                var e = View(me).flow.evt;
+                if (e == null || e.id != id) { Check(false, "lieu « " + id + " » : l'événement s'ouvre (à l'écran : « " + (e != null ? e.id : "?") + " », phase " + View(me).flow.phase + ")"); continue; }
+                Check(Screen.DebugSceneOn && Screen.DebugSceneId == id, "« " + e.title + " » se joue dans son lieu, plein écran (lieu à l'écran : « " + Screen.DebugSceneId + " »)");
+                if (spec.layout == "objets")
+                {
+                    int want = spec.objets.Count(o => o.option >= 0 && e.options.Any(x => x.index == o.option));
+                    Check(want >= 2 && Screen.DebugSceneObjets == want, "« " + e.title + " » : ses " + want + " réponses sont des choses à cliquer dans le lieu (" + Screen.DebugSceneObjets + " à l'écran)");
+                    Check(spec.objets.Where(o => o.option >= 0).All(o => Screen.DebugTargetStage("event:" + o.option).x > 0f), "« " + e.title + " » : chaque réponse est bien à l'écran");
+                }
+                else Check(!Screen.DebugBackroomsRoom, "« " + e.title + " » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne");
+                yield return Shot("../scenes/unity_" + id + ".png");
+            }
+            // un vrai clic : le plateau de gauche de la Balance
+            game.ForceEvent("balance");
+            _c.SelectSeat(other); _c.SelectSeat(me);
+            Settle(); yield return new WaitForSecondsRealtime(1.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            Vector2 pan = Screen.DebugTargetStage("event:0");
+            Debug.Log("[CLIC] lot L : plateau de gauche à " + pan + " : " + HitsAt(pan));
+            yield return Click(pan);
+            Settle(); yield return new WaitForSecondsRealtime(0.8f);
+            var eb = View(me).flow.evt;
+            Check(eb != null && eb.id == "balance" && eb.myVote == 0, "un clic sur le plateau de gauche vote pour lui (vote " + (eb != null ? eb.myVote : -9) + ")");
+            yield return Move(new Vector2(1400f, 160f));
+            yield return Shot("../scenes/unity_balance_choisi.png");
+            _c.botsForOtherSeats = botsL;
             Settle();
         }
 
