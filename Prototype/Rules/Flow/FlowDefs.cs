@@ -33,6 +33,8 @@ namespace Deck.Rules.Flow
         MapMove = 40, Elect = 41, Announce = 42, Coup = 43, PlaceVote = 44, MapAck = 45,
         // 46 la Révélation : le possédé, une fois par partie, en plein combat, passe du côté des anges sous sa forme démoniaque.
         Reveal = 46,
+        // Le Manchot, la machine à sous du hall du Carole Hotel (ArcanaGame.Slot.cs) : 60 tirer le bras (une mise) ; 61 possédé seulement, glisser un lézard dans la machine (une fois par partie).
+        SlotPull = 60, SlotRig = 61,
         VotePath = 0,     // a = index de l'option
         PlayCard = 1,     // a = index dans la main, b = cible (id d'unité, -1 sinon), c = carte choisie (-1 sinon)
         EndTurn = 2,
@@ -623,6 +625,7 @@ namespace Deck.Rules.Flow
         public bool ready;
         public int healAmount;            // PV rendus à l'arrivée (déjà appliqués)
         public List<ShopItemV> shop = new List<ShopItemV>();
+        public SlotV slot = new SlotV();  // le Manchot, la machine à sous du hall (ArcanaGame.Slot.cs)
     }
 
     [Serializable]

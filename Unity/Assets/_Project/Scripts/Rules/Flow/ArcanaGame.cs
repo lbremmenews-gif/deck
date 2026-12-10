@@ -1177,6 +1177,7 @@ namespace Deck.Rules.Flow
                 items.Add(new ShopItem { Kind = "soin", Price = Cat.Balance.HotelNightPrice });
                 _shop[i] = items;
             }
+            SlotVisit();   // le Manchot, la machine à sous du hall (ArcanaGame.Slot.cs)
             Say("hotel", between ? "Le Carole Hotel. La Taupe a gardé vos chambres." : "Le Carole Hotel. Une chambre, une soupe, un comptoir.");
             Narrate("hotel");
         }
@@ -1225,6 +1226,9 @@ namespace Deck.Rules.Flow
                         item.Sold = true;
                         return true;
                     }
+                case IntentKind.SlotPull:
+                case IntentKind.SlotRig:
+                    return SlotIntent(it);
                 case IntentKind.HotelReady:
                     _hotelReady[p] = true;
                     if (_hotelReady.All(r => r))
@@ -1740,6 +1744,7 @@ namespace Deck.Rules.Flow
                     else { sv.id = "retrait"; sv.name = "Oublier une carte"; sv.text = "Retire une carte de ton deck, pour de bon."; sv.needsCard = true; }
                     v.hotel.shop.Add(sv);
                 }
+                FillSlot(v, seat);
             }
             if (Phase == FlowPhase.Tribunal)
             {
