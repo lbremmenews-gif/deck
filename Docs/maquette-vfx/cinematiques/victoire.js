@@ -19,9 +19,22 @@
   const T = { hit: 1.16, rel: 1.95, A: 4.5, c: [8.9, 9.35, 9.8], B: 10.15, crane: 15.8, tilt: 20.3, chase: 21.45, slam: 27.1, wide: 27.45, s7: 32.75, s8: 38.4, s9: 44.05, end: 50.3 };
   const PRE = 2.7;                   // le prélude : sa durée (l'image 0 du film est à l'heure -PRE)
   const Vi = CN.Vi = { T, PRE };
-  const ORDER = { snake: ['owl', 'toad', 'rat'], rat: ['owl', 'snake', 'toad'], toad: ['owl', 'snake', 'rat'], owl: ['snake', 'toad', 'rat'], fish: ['owl', 'toad', 'rat'], dog: ['owl', 'toad', 'rat'] };
-  function castOf(opt) { const poss = ORDER[opt.poss] ? opt.poss : 'snake', allies = ORDER[poss], carrier = allies.indexOf('toad') >= 0 ? 'toad' : 'owl'; return { poss, allies, carrier, ci: allies.indexOf(carrier) }; }
-  Vi.castOf = castOf;
+  // ---------------------------------------------------------------- la distribution : l'équipe (opt.party, quatre héros parmi six) et le possédé (opt.poss)
+  // Loïc, 10 déc. : « il faut des animations différentes en fonction des héros choisis », « en fonction de la composition de l'équipe […]
+  // et aussi en fonction du personnage qui est possédé ». Sans opt.party : les quatre héros de départ.
+  const ALL = ['snake', 'toad', 'rat', 'owl', 'fish', 'dog'], BASE = ['snake', 'toad', 'rat', 'owl'];
+  const SEQ = ['owl', 'snake', 'fish', 'dog', 'toad', 'rat'];        // le rang des alliés : le premier frappe en bas, le deuxième en haut, le troisième au milieu
+  const CARRY = ['toad', 'dog', 'owl', 'rat', 'snake', 'fish'];      // qui emporte la Taupe (le premier qui est là)
+  const HOW = { toad: 'arms', rat: 'arms', dog: 'ride', owl: 'claws', snake: 'ride', fish: 'ride' };   // à bout de bras, sur son dos, dans ses serres
+  const partyOf = Vi.partyOf = function (opt) { let p = opt && opt.party; if (typeof p === 'string') p = p.split(/[^a-z]+/).filter(Boolean); p = (p || []).filter((n, i, a) => ALL.indexOf(n) >= 0 && a.indexOf(n) === i); return p.length === 4 ? p : null; };
+  function castOf(opt) {
+    opt = opt || {}; const party = partyOf(opt); let poss = ALL.indexOf(opt.poss) >= 0 ? opt.poss : 'snake', allies;
+    if (party) { if (party.indexOf(poss) < 0) poss = party[0]; allies = SEQ.filter(n => n !== poss && party.indexOf(n) >= 0); }
+    else allies = BASE.indexOf(poss) >= 0 ? SEQ.filter(n => n !== poss && BASE.indexOf(n) >= 0) : ['owl', 'toad', 'rat'];
+    const carrier = CARRY.filter(n => allies.indexOf(n) >= 0)[0];
+    return { poss, allies, carrier, ci: allies.indexOf(carrier), how: HOW[carrier], party: party || BASE };
+  }
+  Vi.castOf = castOf; Vi.ALL = ALL; Vi.BASE = BASE;
   const U = fn => { const u = G.u; G.u = 1; try { fn(); } finally { G.u = u; } };
 
   // ---------------------------------------------------------------- les fissures de la carte (toile d'araignée autour du point frappé)

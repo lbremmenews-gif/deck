@@ -243,9 +243,10 @@
   };
   // la couronne du Chef : celle du jeu, qui flotte et brille
   K.crownAt = function (x, y, u, t, k) { const b = 4 * Math.sin(t * 3.1); K.pic('picto_couronne', x, y + b, 74 * u, { rot: 0.05 * Math.sin(t * 2.3), alpha: clamp(k * 3, 0, 1) }); };
-  // n'importe lequel des quatre : une ombre qui passe d'un animal à l'autre (on ne dit jamais lequel est possédé)
+  // n'importe lequel des quatre : une ombre qui passe d'un animal à l'autre (on ne dit jamais lequel est possédé).
+  // K.party (facultatif) : les quatre héros de la tablée, quand ce ne sont pas les quatre de base.
   K.anyone = function (x, y, u, t, o) {
-    o = o || {}; const c = G.ctx, n = A.HEROES[Math.floor(t * (o.rate || 5)) % 4];
+    o = o || {}; const c = G.ctx, n = (K.party || A.HEROES)[Math.floor(t * (o.rate || 5)) % 4];
     const cv = CN.layer(() => { const pose = Object.assign({}, M.pose(n, o.kind || 'idle', t), o.pose || {}, o.horns ? { hornL: 1, hornR: 1 } : {}); M.draw(n, { x, y, u, flip: o.flip }, pose); });
     CN.tint(cv, o.col || '#1d1a23'); c.save(); if (o.alpha !== undefined) c.globalAlpha *= o.alpha; c.drawImage(cv, 0, 0); c.restore(); CN.release(cv);
     if (o.eyes) { const h = A.height[n] * u; [[-0.11, 0], [0.11, 0]].forEach(q => blob(x + (o.flip ? -1 : 1) * 12 * u + q[0] * 120 * u, y - h * 0.72, 7 * u, 4.5 * u, '#d8392b', 0, 10)); }

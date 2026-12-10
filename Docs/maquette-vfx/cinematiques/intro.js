@@ -8,8 +8,18 @@
   const ss = K.ss, pop = K.pop, S = Math.sin;
   const I = CN.I = {};
   const BAR = I.BAR = 60 / 132 * 4, BEAT = I.BEAT = BAR / 4, T = I.T = b => 0.21 + BAR * b;
-  const HEROES = I.HEROES = ['snake', 'toad', 'rat', 'owl'], HX = I.HX = { snake: 150, toad: 365, rat: 585, owl: 800 }, GY = I.GY = 850, U = I.U = 1.5;
-  const SIGNE = I.SIGNE = { snake: 'signe_serpent', toad: 'signe_crapaud', rat: 'signe_rat', owl: 'signe_hibou' };
+  // Les quatre places de la page de gauche. HEROES[i] : qui est assis à la place i ; HX : où se tient chacun.
+  // La tablée change d'une partie à l'autre (on peut prendre le Poisson et le Chien) : I.setParty la met en place au début de chaque image.
+  const BASE = ['snake', 'toad', 'rat', 'owl'], SX = [150, 365, 585, 800];
+  const HEROES = I.HEROES = BASE.slice(), HX = I.HX = { snake: 150, toad: 365, rat: 585, owl: 800 }, GY = I.GY = 850, U = I.U = 1.5;
+  const SIGNE = I.SIGNE = { snake: 'signe_serpent', toad: 'signe_crapaud', rat: 'signe_rat', owl: 'signe_hibou', fish: 'signe_poisson', dog: 'signe_chien' };
+  // Qui s'assoit où : les quatre héros de base gardent leur place ; la place d'un absent va au Poisson, puis au Chien.
+  // Les rôles tiennent à la place, pas au héros : place 4 = premier Chef, place 3 = second Chef, place 2 = celui dont on voit la main au combat.
+  I.partyOf = function (opt) { let p = opt && opt.party; if (typeof p === 'string') p = p.split(/[^a-z]+/).filter(Boolean); p = (p || []).filter((n, i, a) => ['snake', 'toad', 'rat', 'owl', 'fish', 'dog'].indexOf(n) >= 0 && a.indexOf(n) === i); return p.length === 4 ? p : BASE; };
+  I.seats = function (party) { const neu = ['fish', 'dog'].filter(n => party.indexOf(n) >= 0); return BASE.map(n => party.indexOf(n) >= 0 ? n : neu.shift()); };
+  const CYCLE = [];                       // l'ordre dans lequel l'ombre « n'importe lequel des quatre » passe de l'un à l'autre
+  I.setParty = function (opt) { const s = I.seats(I.partyOf(opt)); for (const k in HX) delete HX[k]; s.forEach((n, i) => { HEROES[i] = n; HX[n] = SX[i]; }); [2, 1, 3, 0].forEach((j, i) => { CYCLE[i] = HEROES[j]; }); K.party = CYCLE; };
+  I.setParty({});
 
   // ---------------------------------------------------------------- de quoi jouer une scène à plat
   const flat = I.flat = function (c, o) { G.amp = 1.3; G.step = 11; G.lwk = 0.86; V.kx = 0; V.ky = 0; G.u = 1; K.pages(c, o); };
@@ -27,7 +37,9 @@
     return out;
   };
   // où est la tête d'un héros (pour y accrocher une bulle, un signe)
-  const headOf = I.headOf = (n, dx, dy) => [HX[n] + ({ snake: 40, toad: 0, rat: 8, owl: 0 })[n] + (dx || 0), GY - A.height[n] * U - ({ snake: 48, toad: 14, rat: 30, owl: 30 })[n] + (dy || 0)];
+  const HOFF = { snake: [40, 48], toad: [0, 14], rat: [8, 30], owl: [0, 30], fish: [0, 4], dog: [44, 16] };
+  I.headOff = n => HOFF[n];
+  const headOf = I.headOf = (n, dx, dy) => [HX[n] + HOFF[n][0] + (dx || 0), GY - A.height[n] * U - HOFF[n][1] + (dy || 0)];
   const crownSpot = I.crownSpot = n => M.local({ x: HX[n], y: GY, u: U }, K.TOP[n]);
 
   // la languette au pied d'une découpe de livre animé (repère de la découpe, pieds en 0) : le pli de carton autour duquel elle bascule
@@ -136,6 +148,7 @@
   I.add(T(3), T(10), sceneBC, true);
   window.FILMS = window.FILMS || {};
   window.FILMS.intro = { dur: 88.4, fps: 24, draw(c, t, opt) {
+    I.setParty(opt);
     SC.sort((x, y) => x.a - y.a);
     let i = SC.findIndex(s => t < s.b); if (i < 0) i = SC.length - 1;
     const s = SC[i], nx = SC[i + 1], pv = SC[i - 1];

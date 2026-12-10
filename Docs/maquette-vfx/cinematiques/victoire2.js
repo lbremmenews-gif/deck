@@ -17,6 +17,7 @@
   const LIE = [1.45, 1.4, -1.5, 1.45], UP = [28.7, 29.0, 28.85, 29.1];     // couchés, sonnés (angle à l'écran : sur le dos, ou le nez dans l'herbe) ; puis chacun se redresse
   const roles = cast => { const mid = cast.ci === 2 ? 2 : 0, last = cast.ci === 2 ? 0 : 2; return [{ n: cast.allies[1], ai: 1 }, { n: cast.poss, poss: true }, { n: cast.allies[mid], ai: mid }, { n: cast.allies[last], ai: last }]; };
   const carrierIdx = cast => cast.ci === 1 ? 0 : 2;
+  const UPH = { toad: 168, rat: 186 }, RIDE = { dog: [10, 44], snake: [20, 30], fish: [0, 96] };   // la Taupe portée : sa hauteur à bout de bras ; sa place sur le dos de sa monture
   const ROLLR = S0.map(d => (d + 70) / (TAU * Math.max(1, Math.round((d + 70) / (52 * TAU)))));
 
   // ---------------------------------------------------------------- un coureur : où il est, comment il se tient (ta = temps de l'action)
@@ -68,7 +69,7 @@
   const tCatGo = tsOf(0, CSPOT.x + CAT_LEAD), tCatEdge = tsOf(0, -PW + CAT_LEAD);          // il détale quand le premier coureur est sur lui ; il arrive au bord de la page
   const CJT = (700 + Math.sqrt(700 * 700 + 4 * 1300 * GY)) / 2600, tCatLand = tCatEdge + CJT, CAT_XL = -PW - 430 * CJT, tCatRest = tCatLand + 1.6;
   function taupeAt(ta, cast, th) {
-    const ci = carrierIdx(cast), tp = tsOf(ci, HOTEL + 46), toad = cast.carrier !== 'owl';
+    const ci = carrierIdx(cast), tp = tsOf(ci, HOTEL + 46), how = cast.how || 'arms';
     if (ta < tTaupeOut) return { hidden: true, pl: { x: DOOR.x, y: 0, u: IN_U, dz: DOOR.dz }, pose: {} };
     if (ta < tTaupeOut + 0.3) {         // dans l'embrasure : elle vient du noir
       const k = seg(ta, tTaupeOut, tTaupeOut + 0.3);
@@ -87,9 +88,13 @@
     const c = runnerAt(ci, ta, cast, th), te = teOf(ci), tl = te + TLAND;
     if (ta < tl) {
       const k = E.out3(seg(ta, tp, tp + 0.2)), ph = ta * 17;
-      if (toad) {   // portée à bout de bras : elle suit son porteur, même quand il bascule dans le saut
-        const r = c.pl.rot || 0, cr = Co(r), sr = S(r), up = (c.pose.dy || 0) + (cast.up || 168), at2 = (ox, oy) => [c.pl.x + ox * cr - oy * sr, c.pl.y + ox * sr + oy * cr];
-        const P = at2(58, -up);
+      if (how !== 'claws') {
+        const r = c.pl.rot || 0, cr = Co(r), sr = S(r), at2 = (ox, oy) => [c.pl.x + ox * cr - oy * sr, c.pl.y + ox * sr + oy * cr];
+        if (how === 'ride') {   // à califourchon sur le dos de son porteur (le Chien), la canne en avant comme une lance : ses pieds passent derrière lui
+          const q = RIDE[cast.carrier] || RIDE.dog, P = at2(q[0], -(c.pose.dy || 0) - q[1] - 5 * Math.abs(S(ph * 0.5)));
+          return { pl: { x: lerp(HOTEL, P[0], k), y: lerp(0, P[1], k) - 70 * E.arc(k), u: 1, rot: r * k, flip: k > 0.3, dz: 60 * (1 - k) }, pose: M.pose('taupe', 'ride', ta, ph), carried: true, behind: k > 0.6 }; }
+        // portée à bout de bras : elle suit son porteur, même quand il bascule dans le saut
+        const up = (c.pose.dy || 0) + (UPH[cast.carrier] || 168), P = at2(58, -up);
         return { pl: { x: lerp(HOTEL, P[0], k), y: lerp(0, P[1], k), u: 1, rot: (-1.5 + r) * k, dz: 60 * (1 - k) }, pose: M.pose('taupe', 'carried', ta, ph), carried: true }; }
       const y = c.pl.y - 24 - 9 * S(ph * 0.5); return { pl: { x: lerp(HOTEL, c.pl.x - 4, k), y: lerp(0, y, k), u: 1, dz: 60 * (1 - k) }, pose: { step: S(ph * 0.6), hand: [44, -100], cane: [36, -168], head: -0.1, mouth: 0.9, eyes: -0.5, arm2: [-46 + 8 * S(ph), -60 + 12 * S(ph * 1.3)] }, carried: true };
     }
@@ -179,12 +184,14 @@
       rs.forEach((r, i) => { if (r.run && r.s < -150) { c.save(); c.globalAlpha *= 0.7; begin(3050 + i); for (let j = 0; j < 3; j++) { const yy = -36 - j * 34, l = 60 + 40 * hash(i, j, Math.floor(ta * 12)); line([[r.pl.x + 66, yy], [r.pl.x + 66 + l, yy]], 3, INK, 0.4); } c.restore(); } });
     });
     const drawTaupe = () => keeper(c, tp);
-    if (!tp.carried || cast.carrier === 'owl') drawTaupe();
+    const how = cast.how || 'arms';
+    if (!tp.carried || how === 'claws') drawTaupe();
     const ct = catAt(ta, cast, th); if (!ct.front) drawCat(c, ct);
     [3, 2, 1, 0].forEach(i => { const r = rs[i], pl = Object.assign({}, r.pl);
-      if (cast.carrier === 'owl' && i === ci && ta > T0 + 1) { const tl = teOf(ci) + TLAND; pl.dy = (pl.dy || 0) + 185 * E.out3(seg(ta, tsOf(ci, HOTEL + 300), tsOf(ci, HOTEL + 60))) * (1 - E.io2(seg(ta, tl, tl + 0.45))); }   // le Hibou vole plus haut, la Taupe pendue à ses serres, puis redescend
-      else if (tp.carried && i === ci) r.pose = Object.assign({}, r.pose, { armR: -1.25, armL: -1.9 });
-      M.draw(r.n, pl, r.pose); if (tp.carried && i === ci && cast.carrier !== 'owl') drawTaupe(); });
+      if (how === 'claws' && i === ci && ta > T0 + 1) { const tl = teOf(ci) + TLAND; pl.dy = (pl.dy || 0) + 185 * E.out3(seg(ta, tsOf(ci, HOTEL + 300), tsOf(ci, HOTEL + 60))) * (1 - E.io2(seg(ta, tl, tl + 0.45))); }   // le Hibou vole plus haut, la Taupe pendue à ses serres, puis redescend
+      else if (tp.carried && i === ci && how === 'arms') r.pose = Object.assign({}, r.pose, { armR: -1.25, armL: -1.9 });
+      if (tp.carried && i === ci && how === 'ride' && tp.behind) drawTaupe();                          // à califourchon : elle passe derrière sa monture
+      M.draw(r.n, pl, r.pose); if (tp.carried && i === ci && (how === 'arms' || (how === 'ride' && !tp.behind))) drawTaupe(); });
     if (ct.front) drawCat(c, ct);
     if (ct.run) U(() => { for (let j = 0; j < 3; j++) { const tj = (Math.floor(ta / 0.09) - j) * 0.09, age = ta - tj; if (tj < tCatGo || age < 0) continue; begin(3060 + (Math.floor(tj / 0.09) % 7)); CN.puff(sAt(0, tj) - CAT_LEAD + 20, -4, 13, age / 0.4, '#f3ead3', j + 3); } });
     return { rs, tp };

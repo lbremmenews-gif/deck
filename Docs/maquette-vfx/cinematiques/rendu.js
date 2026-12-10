@@ -14,11 +14,13 @@ const UNITY = path.resolve(VFX, '../../Unity/Assets/_Project');
 const UI = ['boule_socle', 'boule_verre', 'boule_brume', 'boule_reflet', 'boule_rayons', 'boule_lueur', 'boule_eclat', 'picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto_bouclier', 'picto_eclair', 'picto_inconnu', 'picto_oeil', 'picto_fleche', 'picto_etoile',
   'case_coffre', 'case_nuee', 'case_cloche', 'case_autel', 'case_secret', 'etat_scelle', 'etat_ombre', 'signe_rat', 'signe_crapaud', 'signe_hibou', 'signe_serpent', 'bulletin', 'fente', 'hotel_enseigne', 'hotel_sonnette', 'hotel_sonnette_sonnee',
   'orbe_energie', 'pile_pioche', 'pile_defausse', 'carte_dos', 'carte_cadre_rat', 'carte_cadre_crapaud', 'carte_cadre_hibou', 'carte_cadre_serpent', 'bulle_intention', 'ecu_armure', 'etiquette_prix_ok', 'corbeille', 'tampon_mention', 'crayon_hibou', 'crayon_rat', 'crayon_crapaud', 'crayon_serpent', 'vignette_crapaud', 'vignette_hibou', 'vignette_rat', 'vignette_serpent', 'etiquette_offert', 'picto_main', 'picto_boule', 'visee_pointe', 'pastille_pret', 'croix_oeil', 'bulletin_mini', 'cocarde'];
-const ART = ['langue', 'dos_rond', 'pickpocket', 'esquive', 'coup_d_aile', 'aile_repliee', 'coup_de_croc', 'ecailles', 'gifle', 'opprobre'];
+// les pièces du Poisson et du Chien (héros à débloquer) sont rangées dans Resources/Ui
+const UI2 = ['cle_chambre', 'carte_cadre_poisson', 'carte_cadre_chien', 'crayon_poisson', 'crayon_chien', 'signe_poisson', 'signe_chien', 'vignette_poisson', 'vignette_chien'];
+const ART = ['langue', 'dos_rond', 'pickpocket', 'esquive', 'coup_d_aile', 'aile_repliee', 'coup_de_croc', 'ecailles', 'gifle', 'opprobre', 'nageoire', 'plongeon', 'queue_de_poisson', 'coup_de_patte', 'en_boule', 'sur_la_piste'];
 const FONTS = { MelTitre: 'Art/Fonts/MelchisedecTitre-SemiBold.ttf', MelTexte: 'Art/Fonts/MelchisedecTexte-Bold.ttf' };
 function gameAssets() {
   const imgs = {}, fonts = {}; const put = (k, f) => { if (fs.existsSync(f)) imgs[k] = 'data:image/png;base64,' + fs.readFileSync(f).toString('base64'); else console.log('pièce absente :', f); };
-  UI.forEach(n => put(n, path.join(UNITY, 'Art/UI', n + '.png'))); put('cle_chambre', path.join(UNITY, 'Resources/Ui/cle_chambre.png')); ART.forEach(n => put('art_' + n, path.join(UNITY, 'Resources/CardArt', n + '.png')));
+  UI.forEach(n => put(n, path.join(UNITY, 'Art/UI', n + '.png'))); UI2.forEach(n => put(n, path.join(UNITY, 'Resources/Ui', n + '.png'))); ART.forEach(n => put('art_' + n, path.join(UNITY, 'Resources/CardArt', n + '.png')));
   for (const k in FONTS) { const f = path.join(UNITY, FONTS[k]); if (fs.existsSync(f)) fonts[k] = fs.readFileSync(f).toString('base64'); }
   return { imgs, fonts };
 }
@@ -30,6 +32,7 @@ async function open() {
   await p.setContent('<html><body style="margin:0;background:#222"></body></html>');
   if (process.env.BOIL !== undefined) await p.evaluate(v => { window.BOIL = +v; }, process.env.BOIL);
   if (process.env.GRAIN_BLUR) await p.evaluate(v => { window.GRAIN_BLUR = +v; }, process.env.GRAIN_BLUR);
+  const sansGrain = !!process.env.SANS_GRAIN;       // SANS_GRAIN=1 : le film sans le grain du papier (le jeu le repose par-dessus la vidéo, net, à la taille de l'écran)
   await p.addScriptTag({ path: path.join(VFX, 'cards.js') });
   for (const f of FILES) if (fs.existsSync(path.join(HERE, f))) await p.addScriptTag({ path: path.join(HERE, f) });
   const paper = 'data:image/png;base64,' + fs.readFileSync(path.join(VFX, 'outils/papier.png')).toString('base64');
@@ -37,10 +40,12 @@ async function open() {
     CN.img = {}; await Promise.all(Object.keys(imgs).map(async k => { const im = new Image(); im.src = imgs[k]; await im.decode(); CN.img[k] = im; }));
     for (const k in fonts) { try { const ff = new FontFace(k, 'url(data:font/ttf;base64,' + fonts[k] + ')'); await ff.load(); document.fonts.add(ff); } catch (e) { console.log('LOG police', k, e.message); } }
   }, gameAssets());
+  if (sansGrain) await p.evaluate(() => { window.SANS_GRAIN = 1; });
   await p.evaluate(async (src) => {
     const img = new Image(); img.src = src; await img.decode(); CN.paperImg = img;
     try { await document.fonts.load('bold 40px "DejaVu Serif"'); } catch (e) { }
     if (window.GRAIN_BLUR) CN.grainBlur = window.GRAIN_BLUR;
+    CN.noGrain = !!window.SANS_GRAIN;
     window._cv = CN.canvas(1920, 1080);
     window.renderAt = (name, t, opt) => { const f = window.FILMS[name]; if (!f) throw new Error('film inconnu : ' + name); const x = window._cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; CN.G.ctx = x; CN.G.u = 1; CN.G.lwk = 1; CN.G.t = t; CN.G.boil = Math.floor(t * (window.BOIL === undefined ? 4 : window.BOIL)); f.draw(x, t, opt || {}); return window._cv; };
     window.frameJpg = (name, t, opt, w, q) => { const c = window.renderAt(name, t, opt); if (!w || w === 1920) return c.toDataURL('image/jpeg', q || 0.93); const s = CN.canvas(w, Math.round(w * 9 / 16)), x = s.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, s.width, s.height); return s.toDataURL('image/jpeg', q || 0.9); };

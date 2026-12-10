@@ -105,6 +105,7 @@
         case 'run': return { step: S(ph), head: 0.07 * S(ph), lean: 0.16, dy: 6 * Math.abs(S(ph)), hand: [48, -64], cane: [84 + 12 * S(ph), -20], arm2: [-44 - 10 * S(ph), -52], mouth: 0.6 };
         case 'cheer': return { smile: true, eyes: 0.7, hand: [40, -98 - 8 * Math.abs(S(ph * 0.5))], cane: [58 + 10 * S(ph * 0.5), -150], arm2: [-46, -92 - 8 * Math.abs(S(ph * 0.5 + 1))], head: -0.12, dy: 12 * Math.abs(S(ph * 0.5)), mouth: 0.5 };
         case 'carried': return { hand: [50, -70 + 8 * S(ph * 1.3)], cane: [86, -40 + 14 * S(ph * 1.3)], arm2: [-50 + 6 * S(ph), -74 + 10 * S(ph * 1.7)], step: S(ph * 0.7) * 0.6, head: 0.1 * S(ph), mouth: 0.9, eyes: -0.5 };
+        case 'ride': return { hand: [46, -66 + 4 * S(ph * 1.3)], cane: [116, -80 + 9 * S(ph * 1.3)], arm2: [-34, -42 + 5 * S(ph)], head: 0.08 * S(ph), mouth: 0.9, eyes: -0.5, lean: 0.1 };
         case 'call': return { hand: [42 + 6 * S(ph), -104 - 6 * Math.abs(S(ph))], cane: [42 + 34 * S(ph), -172], arm2: [-46, -96 + 10 * S(ph + 1)], head: -0.12, mouth: 0.85, eyes: -0.35, dy: 9 * Math.abs(S(ph * 0.5)), step: 0.3 * S(ph) };
         case 'startle': return { hand: [52, -84], cane: [88, -34], arm2: [-52, -84], head: -0.16, mouth: 1, eyes: -0.6, snout: -0.12 };
         case 'dizzy': return { feet: [[24, -4], [42, -7]], dy: -16, lean: -0.1, head: 0.2 * S(t * 5), hand: [38, -22], noCane: true, arm2: [-40, -18], mouth: 0.35, cap: true };

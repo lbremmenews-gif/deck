@@ -162,7 +162,7 @@
   let grainCv = null;
   function finish(c, o) {
     o = o || {};
-    if (CN.paperImg && o.grain !== 0) {
+    if (CN.paperImg && o.grain !== 0 && !CN.noGrain) {       // CN.noGrain : le film sort sans le grain (le jeu le repose par-dessus la vidéo)
       if (!grainCv) {
         grainCv = canvas(CN.W, CN.H); const x = grainCv.getContext('2d'); if (CN.grainBlur) x.filter = 'blur(' + CN.grainBlur + 'px)'; x.drawImage(CN.paperImg, 0, 0, CN.W, CN.H); x.filter = 'none';
         // on ne garde que la matière : le papier ramené vers le blanc
