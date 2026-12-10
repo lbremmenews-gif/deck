@@ -224,16 +224,19 @@ namespace Deck.UI
             Texture2D sheet = _art != null ? _art.EventSheet(e.id) : null;
             // La page du vote (10 déc., identité des écrans hors combat) : le même livre du Lecteur, vu sur une seule grande page ; les cartes des
             // joueurs y entrent en marchant. Sans l'image (Resources/Decors/page_vote), le papier nu reste et les cartes sont posées tout de suite.
-            bool page = SceneBack(_phase, "page_vote");
-            if (page) VotePageToys();
-            BigCard(_phase, sheet, 6, 6, 36, 5.73f, 262, 560, 310, 484, 1.2f);
+            // chaque événement dans son lieu (10 déc.) : le décor remplace la page, la chose de l'événement est dessinée à gauche
+            bool scene = DesignateScene(e);
+            bool page = scene || SceneBack(_phase, "page_vote");
+            if (page && !scene) VotePageToys();
+            if (!scene) BigCard(_phase, sheet, 6, 6, 36, 5.73f, 262, 560, 310, 484, 1.2f);
             // le ruban « vocal ouvert » : au milieu, entre les noms sous les cartes (y 766) et la ligne du bas (y 947) ;
             // à gauche il tombait sur le bas de la grande carte (y 318 à 802), et le décor de la page le recouvrait
             if (e.vocal) VocalRibbon(_phase, e.id + "|" + e.title, e.discussSeconds, 960f, 842f);
             string body = text + (string.IsNullOrEmpty(rule) ? "" : " " + rule) + (string.IsNullOrEmpty(e.rules) ? "" : " " + e.rules);
-            ClueTitle(_phase, e.title, body, "", "");
+            // dans un lieu, l'enseigne descend jusqu'à y 336 : la phrase a deux lignes de plus et le compte des bulletins s'écrit dans son bas
+            ClueTitle(_phase, e.title, body, "", "", scene ? 128f : 86f);
             SpoilButton(_phase, e);
-            BallotLine(e.votedCount, f.playerCount, 286f);
+            BallotLine(e.votedCount, f.playerCount, scene ? 308f : 286f);
             var opts = e.options.Where(o => o.index >= 0).ToDictionary(o => o.index, o => o.allowed);
             F.OptionV none = e.options.FirstOrDefault(o => o.index < 0);
             Func<int, List<string>> voters = null;

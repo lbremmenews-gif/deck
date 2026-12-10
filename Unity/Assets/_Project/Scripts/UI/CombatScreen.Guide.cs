@@ -166,8 +166,11 @@ namespace Deck.UI
         {
             if (tip == null) return null;
             F.FlowView f = Flow;
-            // les Backrooms : la feuille scotchée au mur (x 884 à 1742) est vide sous « Clique une porte » (y 735) ; les portes restent libres
-            if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugBackroomsRoom) return tip.At(960f, 975f, true);
+            // les Backrooms : sur la feuille scotchée au mur (x 884 à 1742), sur la phrase d'aide (y 735) ; les portes et le bouton du possédé (y 927) restent libres
+            if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugBackroomsRoom) return tip.At(960f, 918f, true); // finit au-dessus du bouton du possédé (y 927)
+            // un événement dans son lieu (CombatScreen.Scenes.cs) : les réponses sont dans la moitié gauche ; la bulle se pose comme aux Backrooms,
+            // au bas de la feuille de droite (x 884 à 1742), sur la phrase d'aide qui dit la même chose
+            if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugSceneOn && DebugSceneObjets > 0) return tip.At(960f, 918f, true);
             // un événement où l'on nomme un joueur (Le Fez) : les cartes des joueurs prennent la page (x 525 à 1535, la mienne comprise).
             // Une bulle étroite, sur la petite carte de l'événement à gauche (décor, x 107 à 417, y 318 à 802), avec un texte à elle.
             if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && f.evt != null && f.evt.stage == 0 && (f.evt.mode == 2 || f.evt.mode == 5) && tip.key == "evenement")

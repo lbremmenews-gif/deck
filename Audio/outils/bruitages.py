@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Fabrique les bruitages du jeu, sans aucun enregistrement : tout est calculé (papier, tampon, clochette, craie).
-Usage : python3 Audio/outils/bruitages.py Unity/Assets/_Project/Resources/Audio/Sons
+Usage : python3 Audio/outils/bruitages.py Unity/Assets/_Project/Resources/Audio/Sons [clés…]
+(avec des clés : n'écrit que ces bruitages-là, sans toucher aux autres fichiers)
 Sortie : un fichier <clé>.wav par bruitage (mono, 44,1 kHz, 16 bits). Les clés sont celles qu'appelle le jeu."""
 import sys, os, wave
 import numpy as np
@@ -171,9 +172,34 @@ S['tasse'] = mix((bell(N(34), 0.35, 0.7, (1, 2.9, 5.1), 9), 0, 0.8), (bell(N(38)
 # la plume du Lecteur qu'on remue dans son encrier
 S['plume'] = mix((scratch(0.14, 48), 0, 0.8), (scratch(0.12, 60), 0.2, 0.6), (knock(900, 0.02), 0.36, 0.25))
 
-def main(out):
+# ---------- les fioles et les crocs (clés appelées par le jeu qui n'avaient pas encore de son) ----------
+# lancer : la fiole part en tournant ; splash : elle se brise et le liquide gicle ; boire : le bouchon saute, trois gorgées
+_w = t_(0.3) / 0.3
+S['lancer'] = mix((lp(noise(0.3), 700.0 + 3800.0 * np.sin(np.pi * _w) ** 2) * np.sin(np.pi * _w) ** 1.5 * (0.75 + 0.25 * np.sin(2 * np.pi * 14 * t_(0.3))), 0, 1.0), (knock(520, 0.03), 0, 0.25))
+def bulle(f, d=0.05): return sweep(f, f * 1.7, d, 0.7) * env(d, 0.002, 5)
+S['splash'] = mix((soft(hp(noise(0.1), 2200.0) * env(0.1, 0.001, 5), 2), 0, 0.8),
+                  *[(bell(N(26 + rng.integers(0, 12)), 0.22, 0.9, (1, 2.9, 5.1), 11), 0.008 + 0.025 * i + rng.uniform(0, 0.015), 0.4) for i in range(5)],
+                  (lp(noise(0.35), 1500.0) * env(0.35, 0.004, 5), 0.02, 0.9),
+                  *[(bulle(500 + 400 * rng.random()), 0.08 + 0.05 * i + rng.uniform(0, 0.03), 0.35) for i in range(5)])
+S['boire'] = mix((knock(620, 0.04), 0, 0.6), (sweep(300, 900, 0.05) * env(0.05, 0.001, 6), 0, 0.5),
+                 *[(mix((bulle(170 + 25 * i, 0.09), 0, 1.0), (thud(110, 60, 0.08, 6), 0, 0.6), (lp(noise(0.06), 800.0) * env(0.06, 0.005, 4), 0, 0.3)), 0.2 + 0.24 * i, 0.9 - 0.1 * i) for i in range(3)],
+                 (lp(noise(0.25), 1200.0) * env(0.25, 0.08, 3), 0.9, 0.35))
+# morsure : deux rangées de dents qui claquent, ça croque
+S['morsure'] = mix((knock(1500, 0.03), 0, 0.8), (soft(bp(noise(0.09), 1400, 6500) * env(0.09, 0.001, 5), 2.2), 0.008, 1.0), (thud(190, 70, 0.13), 0.008, 0.8), (knock(1300, 0.03), 0.07, 0.55), (soft(bp(noise(0.06), 1200, 5000) * env(0.06, 0.001, 6), 2), 0.075, 0.6))
+
+# la flûte de Pan du Christ cosmique : cinq notes soufflées, un peu tremblées, qui montent puis retombent
+def flute(f, d):
+    t = t_(d); ff = f * (1 + 0.006 * np.sin(2 * np.pi * 5.0 * t))
+    e = np.minimum(1, t / 0.05) * np.exp(-1.6 * t / d) * np.minimum(1, (d - t) / 0.06)
+    tone = sine(ff, d) + 0.18 * sine(ff * 2, d) + 0.05 * sine(ff * 3, d)
+    souffle = bp(noise(d), f * 0.8, f * 2.6) * (0.25 + 0.75 * np.exp(-12 * t))
+    return (tone * 0.8 + souffle * 0.5) * e
+S['flute'] = mix(*[(flute(N(s), d), st, g) for s, d, st, g in ((3, 0.32, 0, 0.8), (7, 0.26, 0.24, 0.8), (10, 0.26, 0.44, 0.85), (15, 0.5, 0.64, 0.9), (10, 0.7, 1.08, 0.75))])
+
+def main(out, only=None):
     os.makedirs(out, exist_ok=True)
     for key, x in sorted(S.items()):
+        if only and key not in only: continue
         x = np.asarray(x, dtype=float)
         y = norm(room(x))
         assert np.all(np.isfinite(y)), key
@@ -181,4 +207,4 @@ def main(out):
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((y * 32767).astype('<i2').tobytes())
         print(f'{key:18s} {len(y) / SR:5.2f} s  rms {20 * np.log10(np.sqrt(np.mean(y ** 2)) + 1e-9):6.1f} dB')
 
-if __name__ == '__main__': main(sys.argv[1] if len(sys.argv) > 1 else 'Sons')
+if __name__ == '__main__': main(sys.argv[1] if len(sys.argv) > 1 else 'Sons', set(sys.argv[2:]) or None)

@@ -1,0 +1,56 @@
+# Chaque événement dans son lieu
+
+Demande de Loïc, 10 décembre 2026 : « je veux que chaque event, comme pour les backroom, soit mieux travaillé ».
+Comme Les Backrooms (voir BACKROOMS.md), chaque événement quitte le livre : l'écran entier devient le lieu de l'événement,
+avec des pièces qui bougent, des bruits, et (quand le vote a des réponses) des réponses qui sont des choses à cliquer dans le lieu.
+
+Maquettes : `/mnt/project-files/evenements/les-19-lieux.png` (planche), `maquettes/<id>.png`, film sonore `les-19-lieux-film.mp4`.
+
+## Les 19 lieux
+
+| Mise en page | Événements |
+| --- | --- |
+| **objets** : le texte sur un support à droite (x 884 à 1742), les réponses à gauche | balance (deux plateaux), arc (un morceau / le pied de l'arc), champ (le manteau, le nid, le chapeau = bulletin en plus du possédé), offrande (le tronc / le manteau à l'enveloppe), pari (le ticket / la porte du combat), archives (le tiroir aux dossiers / les tiroirs du bas), casiers (le casier à enveloppe / le casier à malle) |
+| **heros** : vote où l'on désigne un joueur ; titre sur l'enseigne du haut (x 500 à 1420, y 72 à 336), les cartes des joueurs entrent dans le lieu, la chose de l'événement est dessinée à gauche (x 40 à 470) | marteau, guichet, trou, gamelle, onction, garde, reliquaire, couronnement, serrure, enlevement, fez, fouille |
+
+Pas encore de lieu : les zones secrètes, la Carte au trésor (elles gardent le livre). Les étapes après le vote (coffre, marteau, résultats) gardent leur écran.
+
+## Le code
+
+- `Unity/.../Scripts/UI/CombatScreen.Scenes.cs` : `SceneOf(id)` lit `Resources/Scenes/scene_<id>.json` (JsonUtility) ;
+  `DrawScene` (objets), `DesignateScene` (heros), `SceneLayers` (les calques animés et leurs bruits), `SceneTag` (l'étiquette d'une réponse).
+- Branchements : `DrawEventV2` (Screens.cs) essaie `DrawScene` juste après les Backrooms ; `DrawDesignateCards` (VoteCards.cs) remplace la page du vote
+  par le lieu ; dans un lieu, la phrase de l'enseigne a 128 px de haut au lieu de 86 (`ClueTitle(..., bodyH)`) et le compte des bulletins descend à y 308.
+  `Ambience.cs` : pas de bougie ni de poussière du livre sur un lieu.
+- Sans le fichier du lieu, l'écran d'avant reste : rien ne casse si un lieu manque.
+- Pour les tests : `DebugSceneOn`, `DebugSceneId`, `DebugSceneObjets`, et `DebugTarget("event:<index>")` / `"event:extra"` sur chaque réponse.
+
+## Le fichier d'un lieu (`Resources/Scenes/scene_<id>.json`)
+
+- `layout` : `objets` ou `heros` ; `decor` : l'image de fond (`Resources/Decors/scene_<id>.png`).
+- `objets[]` : une réponse = `option` (index ; -9 = bulletin en plus du possédé), `sprite` (Resources/Ui), centre et taille `x y w h`,
+  l'étiquette `tagX tagY tagW tagH`, un balancement `bob bobT phase`, un bruit au survol `son`.
+- `calques[]` : une pièce qui bouge = `frames[]` (une image par étape, "" = rien), `durees[]` (secondes, en boucle), `sons[]` (le bruit au début de
+  l'étape), `volume`, cadre `x y w h`, point fixe `px py`, rotation `rot rotT` (degrés), balancement `bob bobT bx`, respiration `alphaMin alphaT`,
+  `phase`, `devant` (par-dessus les réponses). Un calque sans image et avec un bruit = un bruit qui revient de temps en temps.
+- Toutes les horloges partent de `Now` : la première image ne fait pas de bruit, ensuite un bruit part à chaque changement d'étape.
+
+## L'outil
+
+```
+cd Docs/maquette-vfx
+node scenes.js ../../Unity/Assets/_Project/Resources /tmp/scenes [ids]        # images, JSON, .meta des fichiers neufs, maquettes
+FILM=5 node scenes.js ../../Unity/Assets/_Project/Resources /tmp/scenes       # + 5 s d'images par lieu
+python3 film_scenes.py ../../Unity/Assets/_Project/Resources /tmp/scenes /tmp/scenes/lieux.mp4 [ids]   # le film, avec les bruits
+```
+
+Un lieu = un fichier `Docs/maquette-vfx/scenes/<id>.js` (voir `scenekit.js` : `S.decor`, `S.piece`, `S.objet`, `S.calque`, `S.bruit`,
+`S.support`, `S.enseigne`, `S.bande`). Les textes des maquettes sont lus dans `ArcanaContent.cs`.
+
+Bruits neufs (chaine, vent, ronflement, goutte, feu, grillons, ovni, bip) : `python3 Audio/outils/bruitages_scenes.py Unity/Assets/_Project/Resources/Audio/Sons`
+(à part de `bruitages.py`, pour ne pas changer le tirage des autres bruits).
+
+## Le test au clic
+
+`-deck-click-lots L` : chaque lieu se charge (décor, pièces, bruits), chaque calque passe par toutes ses images, les 19 événements s'ouvrent l'un après
+l'autre dans leur lieu (captures `ArtDirection/scenes/unity_<id>.png`), puis un vrai clic sur le plateau de gauche de la Balance vote pour lui.

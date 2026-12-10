@@ -60,7 +60,8 @@ namespace Deck.UI
                 case "MarksConsumed": Sfx.Play("presages_effaces", 0.8f, 1f, delay); break;
                 case "Buffed":
                     {
-                        Sfx.Play("bonus", 0.7f, 1f, delay);
+                        // le familier du Serpent a ses propres bruits, calés sur ses gestes (CombatScreen.Familiar)
+                        if (l.vfx == null || !l.vfx.StartsWith("familier_")) Sfx.Play("bonus", 0.7f, 1f, delay);
                         // Les états (Ventre, Couteau planté) ont déjà leur mot sur la pastille : ici seulement ce qui n'a pas d'état.
                         // « bouchee » vers un autre que soi-même : un gardien trop gros, à qui le Serpent arrache une Bouchée.
                         string w = null; Color wc = UiKit.Green;

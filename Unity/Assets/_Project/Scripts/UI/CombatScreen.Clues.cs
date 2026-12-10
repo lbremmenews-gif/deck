@@ -59,7 +59,7 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ morceaux de papier
 
-        private void ClueTitle(Transform parent, string title, string text, string corner, string cornerSub)
+        private void ClueTitle(Transform parent, string title, string text, string corner, string cornerSub, float bodyH = 86f)
         {
             TextMeshProUGUI t = Txt(parent, title, 56, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
             // Titre et phrase tiennent entre x 524 et 1396 : à gauche, la colonne des PV et ses reliques vont jusqu'à x 490 (retour du PC, 10 décembre)
@@ -72,7 +72,7 @@ namespace Deck.UI
                 b.fontStyle = FontStyles.Italic;
                 b.textWrappingMode = TextWrappingModes.Normal;
                 b.enableAutoSizing = true; b.fontSizeMin = 14; b.fontSizeMax = 24;
-                PlaceTL(b.rectTransform, 524, 162, 872, 86); // jusqu'à y 248 : l'avis du Conseil finit à y 252, ses étapes s'écrivent dessous
+                PlaceTL(b.rectTransform, 524, 162, 872, bodyH); // jusqu'à y 248 (86 de haut) : l'avis du Conseil finit à y 252, ses étapes s'écrivent dessous
             }
             if (!string.IsNullOrEmpty(corner))
             {
