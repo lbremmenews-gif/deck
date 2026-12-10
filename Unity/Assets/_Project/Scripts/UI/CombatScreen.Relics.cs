@@ -161,14 +161,14 @@ namespace Deck.UI
         }
 
         /// <summary>Possédé seul : un petit bouton discret sous la grande carte. Personne d'autre ne le voit (canSpoil n'est vrai que chez lui).</summary>
-        private void SpoilButton(Transform parent, F.EventV e)
+        private void SpoilButton(Transform parent, F.EventV e, float cx = 590f, float cy = 978f)
         {
             if (!e.canSpoil) return;
             bool on = e.spoil;
             Image b = Img(parent, "__aucun", "Gâcher");
             b.sprite = null;
             b.color = on ? new Color(0.45f, 0.12f, 0.10f, 0.92f) : new Color(0.114f, 0.102f, 0.137f, 0.55f);
-            Place(b.rectTransform, 590, 978, 470, 38);
+            Place(b.rectTransform, cx, cy, 470, 38);
             TextMeshProUGUI t = Txt(b.rectTransform, string.IsNullOrEmpty(e.spoilLabel) ? "Si on me désigne, je gâche (1 Dîme)" : e.spoilLabel, 17, UiKit.Cream, false, TextAlignmentOptions.Center);
             t.margin = Vector4.zero;
             UiKit.Stretch(t.rectTransform);

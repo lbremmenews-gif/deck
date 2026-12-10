@@ -983,6 +983,7 @@ namespace Deck.UI
             var e = View(me).flow.evt;
             Check(e != null && e.id == "backrooms" && e.doors && e.options.Count == 3, "Les Backrooms : l'événement est ouvert, avec ses trois portes (« " + (e != null ? e.id : "?") + " », " + (e != null ? e.options.Count : 0) + " portes)");
             Check(Screen.DebugSilenceRibbon, "le ruban « MICROS COUPÉS » est à l'écran");
+            Check(Screen.DebugBackroomsRoom && Screen.DebugBackroomsDoors == 3, "tout l'écran est la pièce jaune, avec trois portes à cliquer (" + Screen.DebugBackroomsDoors + " portes)");
             Check(!View(me).flow.voiceChat, "le vocal du jeu reste fermé pendant les Backrooms");
             var orders = _c.Authority.Players.Select(p => string.Join("", View(p).flow.evt.options.Select(o => o.index))).ToList();
             Debug.Log("[CLIC] lot B : ordre des portes par siège : " + string.Join(" / ", orders));
