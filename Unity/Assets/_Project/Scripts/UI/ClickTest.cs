@@ -77,6 +77,16 @@ namespace Deck.UI
             return string.Join(" > ", hits.Take(4).Select(h => (h.gameObject.transform.parent != null ? h.gameObject.transform.parent.name + "/" : "") + h.gameObject.name)) + " ; souris " + (Mouse.current == _mouse ? "virtuelle" : "réelle");
         }
 
+        /// <summary>Le plus haut des objets que HitsAt a trouvés (sans le nom de son parent).</summary>
+        private static string FirstHit(string hits)
+        {
+            int end = hits.IndexOf(" > ");
+            if (end < 0) end = hits.IndexOf(" ; ");
+            string top = end < 0 ? hits : hits.Substring(0, end);
+            int slash = top.LastIndexOf('/');
+            return slash < 0 ? top : top.Substring(slash + 1);
+        }
+
         private IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
 
         private IEnumerator Move(Vector2 stage) { SendMouse(stage, false, false); yield return Frames(3); }
@@ -1118,7 +1128,7 @@ namespace Deck.UI
             "manchot_petit_rotule", "manchot_petit_bras"
         };
         private static readonly string[] ManchotSons = { "manchot_piece", "manchot_levier", "manchot_roues", "manchot_arret", "manchot_rien", "manchot_paire", "manchot_gain", "manchot_cagnotte", "manchot_lezard" };
-        private static readonly Vector2 ManchotButton = new Vector2(1635f, 690f), ManchotHand = new Vector2(1257f, 440f), ManchotRig = new Vector2(1635f, 820f), ManchotHall = new Vector2(1821f, 772f);
+        private static readonly Vector2 ManchotButton = new Vector2(1635f, 690f), ManchotHand = new Vector2(1257f, 440f), ManchotRig = new Vector2(1635f, 820f), ManchotHall = new Vector2(1826f, 537f);
 
         private IEnumerator LotManchot(int me)
         {
@@ -1141,8 +1151,13 @@ namespace Deck.UI
             Check(missingSfx.Count == 0, "les 9 bruits du Manchot se chargent" + (missingSfx.Count > 0 ? " (manquent : " + string.Join(", ", missingSfx) + ")" : ""));
             var s0 = View(me).flow.hotel.slot;
             Check(View(me).phase == "Camp" && s0.open && s0.pullsLeft == 5 && s0.stake == 10, "au Carole Hotel, le Manchot est ouvert : 5 tirages à 10 pièces (phase " + View(me).phase + ", ouvert " + s0.open + ", " + s0.pullsLeft + " tirages)");
-            Check(Screen.DebugSlotHall, "le Manchot est dans le hall, au bout du comptoir");
+            Check(Screen.DebugSlotHall, "le Manchot est dans le hall, contre le mur à droite de Salem");
             yield return Shot("../manchot/unity_manchot_hall.png");
+            // ce qui prend le clic : la machine sur elle-même, la plaque du bazar jusqu'à son bout droit, la languette « repartir » (vu au PC le 10 déc.)
+            string atSlot = HitsAt(ManchotHall), atPlaque = HitsAt(new Vector2(1712f, 768f)), atTab = HitsAt(new Vector2(1835f, 950f));
+            Check(FirstHit(atSlot).EndsWith("Zone du Manchot"), "un clic sur la machine du hall va à la machine (" + atSlot + ")");
+            Check(FirstHit(atPlaque).Contains("Plaque LE BAZAR"), "le bout droit de la plaque du bazar reste à la plaque (" + atPlaque + ")");
+            Check(FirstHit(atTab).EndsWith("Suite"), "la languette « repartir » reste à elle (" + atTab + ")");
             yield return GuideOverlay("manchot_hall", "manchot_hall");
             // un clic sur la machine : on s'en approche
             yield return Click(ManchotHall);
@@ -1514,6 +1529,10 @@ namespace Deck.UI
             Check(ok, "lot Q : un combat avec le Serpent");
             if (!ok) { _c.fullGame = full; _c.SelectSeat(me); yield break; }
             yield return Move(new Vector2(1400f, 160f));
+            // Les gestes joués à la main ne doivent pas être coupés par la partie qui tourne derrière : dans le test complet, les robots des
+            // autres sièges jouent en temps réel, et un coup d'ange sur la bête (« coup reçu ») remplaçait la mort du Basilic (case 41 au lieu
+            // de 55 à 60, retour du PC du 10 décembre). Comme aux lots B, L et P : robots arrêtés le temps des gestes, puis rendus.
+            bool botsQ = _c.botsForOtherSeats; _c.botsForOtherSeats = false;
             foreach (string id in new[] { "couleuvre", "hydre", "basilic" })
             {
                 var k = _c.Authority.Game.Combat;
@@ -1545,16 +1564,19 @@ namespace Deck.UI
                 Screen.DebugPlayFamiliar("touche");
                 yield return new WaitForSecondsRealtime(0.2f);
                 int ft = Screen.DebugFamiliarFrame;
-                Check(ft >= 38 && ft <= 43, "lot Q : " + id + " recule sous un coup (case " + ft + ")");
+                Check(ft >= 38 && ft <= 43, "lot Q : " + id + " recule sous un coup (case " + ft + ", geste « " + Screen.DebugFamiliarClip + " »)");
                 yield return new WaitForSecondsRealtime(0.8f);
+                int hurts0 = Screen.DebugFamiliarHurts;
                 Screen.DebugPlayFamiliar("mort");
                 yield return new WaitForSecondsRealtime(0.5f);
                 int fm = Screen.DebugFamiliarFrame;
-                Check(fm >= 55 && fm <= 60, "lot Q : " + id + " meurt (case " + fm + ")");
+                Check(fm >= 55 && fm <= 60, "lot Q : " + id + " meurt (case " + fm + ", geste « " + Screen.DebugFamiliarClip + " »"
+                    + (Screen.DebugFamiliarHurts > hurts0 ? ", un vrai coup d'ange l'a interrompu" : "") + ")");
                 yield return Shot("../familiers/unity_" + id + "_mort.png");
                 yield return new WaitForSecondsRealtime(1.2f);
                 Check(Screen.DebugFamiliarFrame >= 0 && Screen.DebugFamiliarFrame < 16, "lot Q : " + id + " revient au repos après le geste (case " + Screen.DebugFamiliarFrame + ")");
             }
+            _c.botsForOtherSeats = botsQ;
             // une vraie morsure : les robots finissent le tour, le familier mord à la fin du tour du Serpent
             int bites0 = Screen.DebugFamiliarBites;
             int round0 = View(snake).flow?.combat?.round ?? 0;

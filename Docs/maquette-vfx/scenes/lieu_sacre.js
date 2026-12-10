@@ -8,7 +8,7 @@ window.SCENES.lieu_sacre = S => {
   S.textes({
     name: 'Le Sacre', mode: 'Public', vocal: false,
     text: 'Une couronne, une seule. Celui que la table couronne gagne 12 PV max, se soigne en entier, améliore 2 cartes et prend un paquet de cartes. Les autres regardent.',
-    rules: 'Vote à patte levée. Celui qui a le plus de voix est couronné. À égalité, le Chef tranche.',
+    rules: 'Vote à patte levée. La couronne va à qui a le plus de voix. À égalité, le Chef tranche.',
     options: [{ label: 'Le Rat', text: '' }, { label: 'Le Crapaud', text: '' }, { label: 'Le Hibou', text: '' }, { label: 'Le Serpent', text: '' }],
   });
   S.layout('objets');

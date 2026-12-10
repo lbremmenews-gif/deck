@@ -328,7 +328,7 @@ namespace Deck.Rules.Arcana
             ArcanaCard oe = Card(c, K, C1, "familier", "oeuf", "L'Œuf", 1, P, Aim.None, "Invoque une Couleuvre. Mue.", Summon("couleuvre"));
             oe.Exhaust = true; oe.UpCost = false; oe.UpKeep = true;
             Card(c, K, C1, "familier", "au_pied", "Au Pied !", 1, A, Aim.Enemy, "Ton familier mord la cible {0} fois. Sans familier : invoque une Couleuvre.", new Fx { Op = Op.Bite, Amount = 2, CardId = "couleuvre" });
-            Card(c, K, C1, "familier", "becquee", "La Becquée", 1, P, Aim.None, "Ton familier gagne {0} PV et 2 Morsure. Sans familier : invoque une Couleuvre.", Feed(6, 2, "couleuvre"));
+            Card(c, K, C1, "familier", "becquee", "La Becquée", 1, P, Aim.None, "Ton familier gagne {0} PV et 2 Morsure. Sinon, une Couleuvre.", Feed(6, 2, "couleuvre"));
             Card(c, K, C1, "familier", "nid", "Le Nid", 1, P, Aim.None, "Invoque une Couleuvre. Pioche {1}.", Summon("couleuvre"), Draw(1));
             Card(c, K, PC, "familier", "hydre", "L'Hydre", 2, P, Aim.None, "Invoque une Hydre, qui mord TOUS les anges. Mue.", Summon("hydre")).Exhaust = true;
             Power(c, K, PC, "familier", "restes", "Les Restes", 1, "Chaque carte que tu Mues donne +{p} Morsure à ton familier.", PassiveKind.ExhaustFeeds, 1, true);
@@ -674,8 +674,8 @@ namespace Deck.Rules.Arcana
                     + "pour chacun. La mauvaise : chacun perd 6 PV. Le possédé, lui, sait laquelle est la bonne. Après, tout le monde saura.",
                 Why = "Le possédé sait : il pousse vers la mauvaise sans en avoir l'air. Ensuite, la table sait qui a levé la patte pour quoi.",
                 Options = {
-                    Opt("La fiole de gauche", "Bonne : 1 énergie de plus au premier tour, 3 combats. Mauvaise : 6 PV de moins.", ""),
-                    Opt("La fiole de droite", "Bonne : 1 énergie de plus au premier tour, 3 combats. Mauvaise : 6 PV de moins.", "") } });
+                    Opt("La fiole de gauche", "Toute la table boit celle de gauche.", ""),
+                    Opt("La fiole de droite", "Toute la table boit celle de droite.", "") } });
             c.Add(new VoteEvent { Id = "garde", Name = "Le Tour de Garde", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45,
                 Text = "La nuit tombe d'un coup, comme un rideau. Il faut que l'un de vous veille pendant que les autres dorment. Choisissez bien à qui vous tournez le dos.",
                 Why = "La table accorde sa confiance à un joueur. S'il est loyal, tout va bien. Si c'est le possédé, il ouvre la porte : les anges du prochain combat sont plus forts, et la table lit seulement « Quelqu'un a payé la Dîme », exactement comme pour un achat ordinaire du possédé. Le malus ne désigne donc personne.",

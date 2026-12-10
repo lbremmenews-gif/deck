@@ -59,7 +59,7 @@ namespace Deck.UI
                 // la sonnette, sur le comptoir, entre la Taupe et Salem (Loïc, 9 déc. : « elle fait cling et s'anime »)
                 Image bell = ToyPiece(_phase, "jouet_sonnette", 1296, 620, 100, 62, 0.5f, 58f / 62f);
                 if (bell != null) { ToyHit(bell, "sonnette", "sonnette", 0.8f); ToyAnim(bell.rectTransform, null, "sonnette", ToyMove.Squash); }
-                // le Manchot, la machine à sous, au bout du comptoir (devant lui : elle est plus près de nous)
+                // le Manchot, la machine à sous, debout contre le mur à droite de Salem (CombatScreen.Slot.cs, SlotHall)
                 if (_hotelView == 0) SlotHall(f);
                 else if (f.hotel.slot != null && f.hotel.slot.open) SlotTrack(f);
             }

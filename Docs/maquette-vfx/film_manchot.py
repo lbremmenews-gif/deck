@@ -185,17 +185,27 @@ def arm_piece(base, im, sy, px, py, pivot_x, pivot_y, ox=0.0, oy=0.0):
 
 
 # ---------------------------------------------------------------- les deux écrans
+HALL_K = 0.9   # comme Unity (CombatScreen.Slot.cs, SlotHall) : les pièces à 90 %, debout contre le mur à droite de Salem, base à y 648
+
+
+def hall_piece(kit, name, w, h):
+    key = ('hall', name)
+    if key not in kit.cache: kit.cache[key] = kit.ui(name).resize((round(w * HALL_K), round(h * HALL_K)), Image.LANCZOS)
+    return kit.cache[key]
+
+
 def draw_hall(kit, hall, t):
     base = hall.copy()
-    x0, y0 = 1686, 636
+    k = HALL_K
+    x0, y0 = 1915 - 234 * k, 648 - 256 * k
     lift = -4 if 2.1 <= t < HALL_END else 0      # la souris passe sur la machine : elle monte un peu (HoverLift)
     table = 0 <= t - OTHER_PULL < 2.6
     la, lb = lights(t, table, False)
-    put(base, kit.ui('manchot_petit'), x0, y0 + lift)
-    put(base, kit.ui('manchot_petit_feux_a'), x0, y0 + lift, la)
-    put(base, kit.ui('manchot_petit_feux_b'), x0, y0 + lift, lb)
-    arm_piece(base, kit.ui('manchot_petit_bras'), slot_arm(t - OTHER_PULL), 24, 100, 1904, 795.4 + lift)
-    put(base, kit.ui('manchot_petit_rotule'), x0, y0 + lift)
+    put(base, hall_piece(kit, 'manchot_petit', 234, 262), x0, y0 + lift)
+    put(base, hall_piece(kit, 'manchot_petit_feux_a', 234, 262), x0, y0 + lift, la)
+    put(base, hall_piece(kit, 'manchot_petit_feux_b', 234, 262), x0, y0 + lift, lb)
+    arm_piece(base, hall_piece(kit, 'manchot_petit_bras', 44, 110), slot_arm(t - OTHER_PULL), 24 * k, 100 * k, x0 + 218 * k, y0 + 159.4 * k + lift)
+    put(base, hall_piece(kit, 'manchot_petit_rotule', 234, 262), x0, y0 + lift)
     return base
 
 
