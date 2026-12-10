@@ -56,8 +56,43 @@ namespace Deck.Rules.Arcana
             }
         }
 
+        /// Pour mesurer la part de réflexion du combat (Sim « diagnostic ») : Reflechi = le robot habituel ;
+        /// OrdreHasard = les cartes que le robot juge utiles, jouées dans un ordre tiré au hasard (chacune sur sa meilleure cible) ;
+        /// Hasard = n'importe quelle carte jouable, sur n'importe quelle cible, tant qu'il peut en jouer une (« on balance tout »).
+        /// Le possédé joue toujours comme d'habitude. Ne sert qu'aux mesures : le jeu reste sur Reflechi.
+        public enum BotMind { Reflechi, OrdreHasard, Hasard }
+        public static BotMind Mind = BotMind.Reflechi;
+
+        private static bool PlayCareless(ArcanaCombat k, HeroUnit h, BotStyle st, Rng rng, List<int> loucheSeen)
+        {
+            var picks = new List<KeyValuePair<int, int>>();
+            for (int i = 0; i < h.Hand.Count; i++)
+            {
+                CardInst c = h.Hand[i];
+                if (c.Def.Unplayable || k.CostOf(h, c) > h.Energy) continue;
+                if (Mind == BotMind.Hasard)
+                {
+                    foreach (int t in Targets(k, h, c)) if (k.CanPlay(h.Id, i, t)) picks.Add(new KeyValuePair<int, int>(i, t));
+                    continue;
+                }
+                double best = 0.5; int bt = int.MinValue;
+                foreach (int t in Targets(k, h, c))
+                {
+                    if (!k.CanPlay(h.Id, i, t)) continue;
+                    double s = Score(k, h, c, t, st) + k.TraitAdvice(h, c, t) - 1.2 * k.CostOf(h, c);
+                    if (s > best) { best = s; bt = t; }
+                }
+                if (bt != int.MinValue) picks.Add(new KeyValuePair<int, int>(i, bt));
+            }
+            if (picks.Count == 0) return false;
+            KeyValuePair<int, int> p = picks[rng.Next(picks.Count)];
+            if (loucheSeen != null && h.Hand[p.Key].Def.Louche) loucheSeen.Add(h.Id);
+            return k.Play(h.Id, p.Key, p.Value);
+        }
+
         private static bool PlayBest(ArcanaCombat k, HeroUnit h, BotStyle st, Rng rng, List<int> loucheSeen)
         {
+            if (Mind != BotMind.Reflechi && st != BotStyle.Traitre) return PlayCareless(k, h, st, rng, loucheSeen);
             double best = 0.5; int bi = -1, bt = -1;
             for (int i = 0; i < h.Hand.Count; i++)
             {

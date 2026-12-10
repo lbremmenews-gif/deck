@@ -12,6 +12,7 @@ namespace Deck.Sim
         public static int Main(string[] args)
         {
             if (args.Length > 0 && args[0] == "arcanes") { ArcanaSim.Go(args.Skip(1).ToArray()); return 0; }
+            if (args.Length > 0 && args[0] == "diagnostic") { Diagnostic.Go(args.Skip(1).ToArray()); return 0; }
             if (args.Length > 0 && args[0] == "indices") { CluesSim.Go(args.Skip(1).ToArray()); return 0; }
             if (args.Length > 0 && args[0] == "carte") { CarteSim.Go(args.Skip(1).ToArray()); return 0; }
             if (args.Length > 0 && args[0] == "cartejeu") { CarteJeuSim.Go(args.Skip(1).ToArray()); return 0; }

@@ -303,11 +303,18 @@ namespace Deck.Rules.Arcana
         /// Dégâts d'un coup de cet ennemi, Force et faiblesse comprises.
         public int HitValue(FoeUnit f, int amount) => FoeHit(f, amount);
 
+        /// Pour les mesures du simulateur (Sim « diagnostic ») : appelé quand un héros finit son tour, sa main encore en main. Le jeu ne s'en sert pas.
+        public static Action<ArcanaCombat, HeroUnit> TurnEndedHook;
+        /// Pour les mesures du simulateur : une carte jouée (et ce qu'elle a coûté), des cartes piochées pendant le tour d'un héros.
+        public static Action<ArcanaCombat, HeroUnit, CardInst, int> PlayedHook;
+        public static Action<ArcanaCombat, HeroUnit, int> DrawnHook;
+
         public bool EndTurn(int heroId)
         {
             HeroUnit h = Hero(heroId);
             if (Over || Announcing || h == null || !h.Alive || h.Ended) return false;
             h.Ended = true;
+            TurnEndedHook?.Invoke(this, h);
             Emit(AEvent.TurnEnded, actor: h.Id, text: h.Name + " termine son tour.");
             // Un héros enfermé n'a rien à faire : quand tous les autres ont fini, son tour finit avec le leur.
             if (Heroes.All(x => x.Ended || !x.Alive || x.Jailed > 0))
@@ -489,6 +496,7 @@ namespace Deck.Rules.Arcana
             CardInst c = h.Hand[handIndex];
             CardInst picked = pick >= 0 && pick < h.Hand.Count && pick != handIndex ? h.Hand[pick] : null;
             int cost = CostOf(h, c);
+            PlayedHook?.Invoke(this, h, c, cost);
             if (MasteryApplies(h, c)) h.MasteryUsed = true;
             int x = c.Def.CostX ? h.Energy + (c.Up ? 1 : 0) : 0;
             h.Energy -= cost;
@@ -1055,6 +1063,7 @@ namespace Deck.Rules.Arcana
                 drawn++;
             }
             if (drawn > 0) Emit(AEvent.Drawn, actor: h.Id, amount: drawn, text: null);
+            if (drawn > 0 && !_turnDraw) DrawnHook?.Invoke(this, h, drawn);
             int dd = _turnDraw ? 0 : h.Power(PassiveKind.DrawDamage);
             for (int i = 0; i < drawn && dd > 0 && !Over; i++) { FoeUnit r = RandomFoe(); if (r != null) HitFoe(h, r, dd, false, "doigts"); }
         }
