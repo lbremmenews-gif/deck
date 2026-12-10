@@ -47,6 +47,8 @@ namespace Deck.UI
 
         /// <summary>Tests : l'écran a une bulle à montrer (elle arrive dans un instant).</summary>
         public bool DebugGuidePending => SalemGuide.Enabled && GuideKey() != null;
+        /// <summary>Tests : le chat de la bulle affichée est fait de pièces animées (queue, tête, yeux, bouche).</summary>
+        public bool DebugGuideCatAnimated => SalemGuide.CatAnimated(_guideBubble);
 
         /// <summary>Tests : la bulle à l'écran, pour lire sa place.</summary>
         public RectTransform DebugGuideBubble => _guideBubble;
@@ -179,6 +181,7 @@ namespace Deck.UI
             _guideBubble.localScale = new Vector3(s, s, 1f);
             RectTransform cat = SalemGuide.CatOf(_guideBubble);
             if (cat != null) cat.localScale = new Vector3(1f, 1f + 0.015f * Mathf.Sin(now * 2.2f), 1f);
+            SalemGuide.AnimateCat(cat, now, _guideSince);
         }
 
         /// <summary>
