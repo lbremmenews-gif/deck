@@ -63,8 +63,11 @@ namespace Deck.UI
                 if (l.kind != "revelation") continue;
                 string said = l.text ?? "";
                 int dot = said.IndexOf('.');
-                OmenShow(dot > 0 ? said.Substring(0, dot) : "Le possédé se révèle");
+                string banner = dot > 0 ? said.Substring(0, dot) : "Le possédé se révèle";
                 DebugRevelations++;
+                // le film de la Révélation (une version par héros) passe d'abord ; le bandeau et le son viennent à sa fin
+                if (RevelationFilm(f, () => { OmenShow(banner); Sfx.Play("tribunal", 0.8f, 0.8f); })) return;
+                OmenShow(banner);
                 Sfx.Play("tribunal", 0.8f, 0.8f);
                 return;
             }

@@ -1,0 +1,362 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Deck.Authority;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+using UnityEngine.Video;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// Les films dessinés du jeu (demandes de Loïc des 9 et 10 décembre ; atelier : Docs/maquette-vfx/cinematiques) :
+    /// l'intro muette après la désignation du possédé, la fusion au début du combat final, la fin quand les Restes battent
+    /// Melchisédech, la Révélation en plein combat. Un MP4 par version (H.264 1080p, son dedans) dans StreamingAssets/Cinematiques,
+    /// lu plein écran par-dessus tout le jeu. On le passe après 2 s (clic, Échap, Espace, Entrée, toucher).
+    /// Pendant un film, la musique du jeu est en pause (elle reprend où elle était), les bruitages et le Lecteur se taisent,
+    /// les robots et le décompte de la boule attendent.
+    /// Tout ce qui cloche (fichier absent, illisible, vidéo bloquée) rend la main au jeu : un film ne bloque jamais une partie.
+    /// </summary>
+    public sealed class FilmPlayer : MonoBehaviour
+    {
+        /// <summary>On ne peut passer un film qu'après ce délai (secondes), comme la cinématique de la possession.</summary>
+        public const float SkipDelay = 2f;
+        private const float FadeIn = 0.3f, FadeOut = 0.4f, PrepareLimit = 6f, StallLimit = 4f;
+
+        private enum State { Idle, Preparing, Playing, Fading }
+
+        private static FilmPlayer _instance;
+        private static bool? _enabled;
+
+        /// <summary>
+        /// Faux : aucun film. Coupés par -deck-sans-films et pendant les essais automatiques (switchs des tests ci-dessous, mode batch) ;
+        /// -deck-films les force (pour les voir pendant un essai).
+        /// </summary>
+        public static bool Enabled
+        {
+            get { if (_enabled == null) _enabled = ReadSwitches(); return _enabled.Value; }
+            set => _enabled = value;
+        }
+
+        /// <summary>Un film est à l'écran, fondu de sortie compris : le jeu ne prend aucune entrée.</summary>
+        public static bool Playing => _instance != null && _instance._state != State.Idle;
+        /// <summary>Un film se prépare ou joue (pas pendant le fondu de sortie) : la musique est en pause, bruitages et Lecteur se taisent.</summary>
+        public static bool Hushing => _instance != null && (_instance._state == State.Preparing || _instance._state == State.Playing);
+        /// <summary>Le film à l'écran (vide sinon).</summary>
+        public static string Current => Playing ? _instance._name : "";
+        /// <summary>Pour les essais et le journal : le dernier film lancé, et combien depuis le démarrage.</summary>
+        public static string LastStarted { get; private set; } = "";
+        public static int Started { get; private set; }
+
+        public static string Folder => Path.Combine(Application.streamingAssetsPath, "Cinematiques");
+        public static string PathOf(string name) => Path.Combine(Folder, name + ".mp4");
+
+        /// <summary>Le fichier de ce film est là.</summary>
+        public static bool Has(string name)
+        {
+            if (string.IsNullOrEmpty(name)) return false;
+            try { return File.Exists(PathOf(name)); }
+            catch (Exception) { return false; }
+        }
+
+        /// <summary>
+        /// Lance un film plein écran. Faux, et rien ne se passe, si les films sont coupés, si le fichier manque ou si un film joue déjà.
+        /// onDone part une seule fois, quand le film finit, est passé ou échoue (au début du fondu de sortie, pour que l'écran suivant
+        /// se dessine dessous).
+        /// </summary>
+        public static bool Play(string name, Action onDone)
+        {
+            if (!Application.isPlaying || !Enabled || Playing || !Has(name)) return false;
+            try { Instance.Begin(name, onDone); }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[FILM] impossible de lancer " + name + " : " + e.Message);
+                if (_instance != null) _instance.Teardown();
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>Passe le film (comme un clic du joueur ; les tests s'en servent).</summary>
+        public static void Skip() { if (_instance != null) _instance.Finish("passé"); }
+
+        /// <summary>Coupe tout de suite, sans fondu ni rappel (nouvelle partie, retour au titre).</summary>
+        public static void Stop() { if (_instance != null) _instance.Teardown(); }
+
+        private static float Volume => Mathf.Clamp01(0.5f * Mathf.Max(MusicPlayer.Volume / 0.55f, Sfx.Volume / 0.8f));
+
+        private static bool ReadSwitches()
+        {
+            string[] args;
+            try { args = Environment.GetCommandLineArgs(); }
+            catch (Exception) { args = Array.Empty<string>(); }
+            if (args.Contains("-deck-sans-films")) return false;
+            if (args.Contains("-deck-films")) return true;
+            if (Application.isBatchMode) return false;
+            string[] tests = { "-deck-click-test", "-deck-click-lots", "-deck-clickguest", "-deck-autotest", "-deck-shots", "-deck-netshot",
+                               "-deck-tableshot", "-deck-winshot", "-deck-title-shots", "-deck-solo-test", "-deck-hostauto", "-deck-watch" };
+            return !args.Any(a => tests.Contains(a));
+        }
+
+        // ------------------------------------------------------------ lecteur
+
+        private State _state = State.Idle;
+        private string _name = "";
+        private Action _onDone;
+        private float _clock, _stall, _length;
+        private double _lastTime;
+        private Canvas _canvas;
+        private CanvasGroup _group;
+        private RawImage _image;
+        private GameObject _hint;
+        private VideoPlayer _vp;
+        private AudioSource _audio;
+        private RenderTexture _rt;
+
+        private static FilmPlayer Instance
+        {
+            get
+            {
+                if (_instance != null) return _instance;
+                var go = new GameObject("Films", typeof(RectTransform));
+                DontDestroyOnLoad(go);
+                _instance = go.AddComponent<FilmPlayer>();
+                _instance.Build();
+                return _instance;
+            }
+        }
+
+        private void Build()
+        {
+            _canvas = gameObject.AddComponent<Canvas>();
+            _canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            _canvas.sortingOrder = 32000; // par-dessus tout : jeu, bulles de Salem, sous-titres, menu
+            var scaler = gameObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.matchWidthOrHeight = 0.5f;
+            gameObject.AddComponent<GraphicRaycaster>();
+            _group = gameObject.AddComponent<CanvasGroup>();
+
+            // fond d'encre qui prend tous les clics : rien ne se clique sous le film ; bandes noires si l'écran n'est pas en 16/9
+            RectTransform back = UiKit.Rect("Fond du film", transform);
+            UiKit.Stretch(back);
+            var backImg = back.gameObject.AddComponent<Image>();
+            backImg.color = UiKit.Ink;
+            backImg.raycastTarget = true;
+
+            RectTransform screen = UiKit.Rect("Film", transform);
+            UiKit.Stretch(screen);
+            _image = screen.gameObject.AddComponent<RawImage>();
+            _image.raycastTarget = false;
+            _image.enabled = false;
+            var fit = screen.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            fit.aspectRatio = 16f / 9f;
+
+            RectTransform tag = UiKit.Rect("Passer", transform);
+            UiKit.Anchor(tag, new Vector2(1, 0), new Vector2(1, 0), new Vector2(-330, 18), new Vector2(-24, 58));
+            var tagImg = tag.gameObject.AddComponent<Image>();
+            tagImg.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.6f);
+            tagImg.raycastTarget = false;
+            TextMeshProUGUI t = UiKit.Text(tag, "clic ou Échap pour passer", 20, UiKit.Cream, FontStyles.Italic);
+            t.alignment = TextAlignmentOptions.Center;
+            UiKit.Stretch(t.rectTransform);
+            _hint = tag.gameObject;
+            _hint.SetActive(false);
+
+            _audio = gameObject.AddComponent<AudioSource>();
+            _audio.playOnAwake = false;
+            _audio.loop = false;
+            _audio.spatialBlend = 0f;
+            _audio.ignoreListenerPause = true;
+
+            _vp = gameObject.AddComponent<VideoPlayer>();
+            _vp.playOnAwake = false;
+            _vp.isLooping = false;
+            _vp.source = VideoSource.Url;
+            _vp.renderMode = VideoRenderMode.RenderTexture;
+            _vp.audioOutputMode = VideoAudioOutputMode.AudioSource;
+            _vp.skipOnDrop = true;
+            _vp.waitForFirstFrame = true;
+            _vp.prepareCompleted += OnPrepared;
+            _vp.loopPointReached += OnEnded;
+            _vp.errorReceived += OnError;
+            _canvas.enabled = false;
+        }
+
+        private void Begin(string name, Action onDone)
+        {
+            _name = name;
+            _onDone = onDone;
+            _clock = 0f; _stall = 0f; _length = 0f; _lastTime = -1.0;
+            LastStarted = name;
+            Started++;
+            if (_rt == null)
+            {
+                _rt = new RenderTexture(1920, 1080, 0, RenderTextureFormat.ARGB32) { name = "Film" };
+                _rt.Create();
+            }
+            // la dernière image du film précédent ne doit pas réapparaître
+            RenderTexture prev = RenderTexture.active;
+            RenderTexture.active = _rt;
+            GL.Clear(false, true, UiKit.Ink);
+            RenderTexture.active = prev;
+            _image.texture = _rt;
+            _image.enabled = false;
+            _hint.SetActive(false);
+            _group.alpha = 0f;
+            _group.blocksRaycasts = true;
+            _canvas.enabled = true;
+            _audio.volume = Volume;
+            _state = State.Preparing;
+            _vp.url = PathOf(name);
+            _vp.targetTexture = _rt;
+            _vp.controlledAudioTrackCount = 1;
+            _vp.EnableAudioTrack(0, true);
+            _vp.SetTargetAudioSource(0, _audio);
+            Narrator.Silence(); // la réplique en cours du Lecteur ne parle pas par-dessus le film
+            MusicPlayer.StopJingle();
+            _vp.Prepare();
+            Debug.Log("[FILM] début : " + name);
+        }
+
+        private void OnPrepared(VideoPlayer source)
+        {
+            if (source != _vp || _state != State.Preparing) return;
+            _length = (float)_vp.length;
+            _state = State.Playing;
+            _vp.Play();
+        }
+
+        private void OnEnded(VideoPlayer source) { if (source == _vp) Finish(null); }
+
+        private void OnError(VideoPlayer source, string message)
+        {
+            if (source != _vp) return;
+            Debug.LogWarning("[FILM] erreur de lecture (" + _name + ") : " + message);
+            Finish("erreur");
+        }
+
+        private void Update()
+        {
+            if (_state == State.Idle) return;
+            float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f); // une pause de l'appli ne compte pas comme une vidéo bloquée
+            _clock += dt;
+            // pendant un film, le décompte de la boule ne court pas (l'hôte et l'écran)
+            ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + 1f);
+            switch (_state)
+            {
+                case State.Preparing:
+                    _group.alpha = Mathf.Min(1f, _group.alpha + dt / FadeIn);
+                    if (_clock > PrepareLimit) Finish("pas prêt à temps");
+                    break;
+                case State.Playing:
+                {
+                    _group.alpha = Mathf.Min(1f, _group.alpha + dt / FadeIn);
+                    _audio.volume = Volume;
+                    if (!_image.enabled && _vp.isPlaying && _vp.frame > 0) _image.enabled = true; // pas d'image blanche avant la première
+                    double t = _vp.time;
+                    if (t > _lastTime + 0.001) { _lastTime = t; _stall = 0f; }
+                    else _stall += dt;
+                    if (_stall > StallLimit) { Finish("vidéo bloquée"); break; }
+                    if (_length > 0f && _clock > _length + 6f) { Finish("trop long"); break; }
+                    bool canSkip = _clock >= SkipDelay;
+                    if (_hint.activeSelf != canSkip) _hint.SetActive(canSkip);
+                    if (canSkip && SkipPressed()) Finish("passé");
+                    break;
+                }
+                case State.Fading:
+                    _group.alpha = Mathf.Max(0f, _group.alpha - dt / FadeOut);
+                    _audio.volume = Volume * _group.alpha;
+                    if (_group.alpha <= 0f) Teardown();
+                    break;
+            }
+        }
+
+        private static bool SkipPressed()
+        {
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            var touch = UnityEngine.InputSystem.Touchscreen.current;
+            if (mouse != null && mouse.leftButton.wasPressedThisFrame) return true;
+            if (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame)) return true;
+            return touch != null && touch.primaryTouch.press.wasPressedThisFrame;
+        }
+
+        /// <summary>Le film s'arrête (fin, passé, erreur) : fondu de sortie, et l'écran suivant se dessine dessous.</summary>
+        private void Finish(string why)
+        {
+            if (_state == State.Idle || _state == State.Fading) return;
+            _state = State.Fading;
+            Debug.Log("[FILM] fin" + (why != null ? " (" + why + ")" : "") + " : " + _name);
+            _hint.SetActive(false);
+            Action done = _onDone;
+            _onDone = null;
+            try { done?.Invoke(); }
+            catch (Exception e) { Debug.LogException(e); }
+        }
+
+        private void Teardown()
+        {
+            _state = State.Idle;
+            _onDone = null;
+            try
+            {
+                if (_vp != null) _vp.Stop();
+                if (_audio != null) _audio.Stop();
+            }
+            catch (Exception e) { Debug.LogWarning("[FILM] arrêt : " + e.Message); }
+            if (_image != null) _image.enabled = false;
+            if (_group != null) { _group.alpha = 0f; _group.blocksRaycasts = false; }
+            if (_canvas != null) _canvas.enabled = false;
+        }
+
+        private void OnDestroy()
+        {
+            if (_instance == this) _instance = null;
+            if (_rt != null) { _rt.Release(); Destroy(_rt); _rt = null; }
+        }
+    }
+
+    /// <summary>
+    /// Le nom du fichier de chaque film, d'après les héros de la table (voir lot.py dans l'atelier) :
+    /// intro_&lt;clé&gt;, fusion_&lt;clé&gt;_&lt;possédé&gt;, fin_&lt;clé&gt;_&lt;possédé&gt;, revelation_&lt;héros&gt;.
+    /// La clé : les quatre classes de la table dans l'ordre serpent, crapaud, rat, hibou, poisson, chien, jointes par « - ».
+    /// Une version manque : celle des quatre héros d'entrée sert (si le possédé en fait partie), sinon pas de film.
+    /// </summary>
+    public static class FilmNames
+    {
+        public static readonly string[] Order = { "serpent", "crapaud", "rat", "hibou", "poisson", "chien" };
+        public const string BaseKey = "serpent-crapaud-rat-hibou";
+
+        /// <summary>La clé d'une table de quatre héros différents (null sinon).</summary>
+        public static string Key(IEnumerable<string> classIds)
+        {
+            var set = new HashSet<string>();
+            if (classIds != null) foreach (string c in classIds) if (!string.IsNullOrEmpty(c)) set.Add(ArcanaAuthority.ToArcana(c));
+            return set.Count == 4 ? string.Join("-", Order.Where(set.Contains)) : null;
+        }
+
+        public static string Intro(IEnumerable<string> classIds)
+        {
+            string k = Key(classIds);
+            return k != null && FilmPlayer.Has("intro_" + k) ? "intro_" + k : "intro_" + BaseKey;
+        }
+
+        public static string Fusion(IEnumerable<string> classIds, string possessed) => Pick("fusion_", classIds, possessed);
+        public static string Fin(IEnumerable<string> classIds, string possessed) => Pick("fin_", classIds, possessed);
+        public static string Revelation(string hero) => string.IsNullOrEmpty(hero) ? null : "revelation_" + ArcanaAuthority.ToArcana(hero);
+
+        private static string Pick(string film, IEnumerable<string> classIds, string possessed)
+        {
+            if (string.IsNullOrEmpty(possessed)) return null;
+            string p = ArcanaAuthority.ToArcana(possessed);
+            string k = Key(classIds);
+            if (k != null && FilmPlayer.Has(film + k + "_" + p)) return film + k + "_" + p;
+            return BaseKey.Split('-').Contains(p) ? film + BaseKey + "_" + p : null;
+        }
+    }
+}

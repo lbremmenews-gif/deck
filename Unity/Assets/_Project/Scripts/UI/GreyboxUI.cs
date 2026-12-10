@@ -200,8 +200,10 @@ namespace Deck.UI
                 _lastPhase = view != null ? view.phase : null;
                 _lastPhaseSeat = s0;
                 if (Application.isPlaying && view != null && !view.over && view.phase == "Combat" && prevPhase != null && prevPhase != "Combat"
-                    && prevSeat == s0 && !CinematicPlaying && _entracte == null)
-                    PlayEntracte(view);
+                    && prevSeat == s0 && !CinematicPlaying && _entracte == null && !FilmPlayer.Playing)
+                {
+                    if (!PlayFusionFilm(view)) PlayEntracte(view); // combat final : le film de la fusion remplace l'entracte (GreyboxUI.Films.cs)
+                }
                 _lastLogSeat = s0;
                 _lastLogCount = _log.Count;
                 return;
@@ -301,7 +303,8 @@ namespace Deck.UI
         {
             TickAnimations();
             TickCinematic();
-            if (_combat != null) _combat.InputBlocked = CinematicPlaying || _entracte != null;
+            TickFilms();
+            if (_combat != null) _combat.InputBlocked = CinematicPlaying || _entracte != null || FilmPlayer.Playing;
         }
 
         private Material AnimMaterial(string key, Texture2D flip)
@@ -465,6 +468,7 @@ namespace Deck.UI
             _lastPhase = null;
             _revealSeen.Clear();
             _lastLogCount = -1;
+            FilmsForNewGame();
         }
 
         /// <summary>
@@ -616,7 +620,7 @@ namespace Deck.UI
         }
 
         /// <summary>Passe la cinématique (comme un clic du joueur).</summary>
-        public void SkipCinematic() { if (CinematicPlaying) StopCinematic(true); }
+        public void SkipCinematic() { if (CinematicPlaying) StopCinematic(true); FilmPlayer.Skip(); }
 
         private void StopCinematic(bool finished)
         {

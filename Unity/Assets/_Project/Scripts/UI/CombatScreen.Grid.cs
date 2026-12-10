@@ -605,6 +605,8 @@ namespace Deck.UI
             _fezAnim.Add(now =>
             {
                 if (t == null) return false;
+                // un film à l'écran, ou l'intro de la partie (FilmPlayer) : le décompte attend, comme celui de l'hôte (BallClock.HoldUntil)
+                if (Time.unscaledTime < Deck.Authority.ArcanaAuthority.BallClock.HoldUntil) { at = now; _ballClockAt = now; }
                 int left = Mathf.Max(0, Mathf.CeilToInt(F.ArcanaGame.BallSeconds - (now - at)));
                 if (left != shown)
                 {

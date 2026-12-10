@@ -66,6 +66,8 @@ namespace Deck.UI
             if (!botsForOtherSeats || Over) { _botAt = -1f; return; }
             float now = Time.unscaledTime;
             if (now < _botAt) return;
+            // un film plein écran (intro, fusion, fin, révélation) : la partie attend le joueur, les robots aussi
+            if (FilmPlayer.Playing) { _botAt = now + 0.2f; _botWaitFrom = now; return; }
             if (!Paced) { _botAt = -1f; RunBots(); Refresh(); return; }
             // Les robots laissent l'écran montrer ce qui vient de se passer (coups des anges, carte d'un autre) : 6 s au plus.
             if (_ui.CombatBusy > 0.5f && now - _botWaitFrom < 6f) { _botAt = now + 0.1f; return; }

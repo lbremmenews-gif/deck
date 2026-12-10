@@ -53,7 +53,7 @@ namespace Deck.UI
         {
             if (string.IsNullOrEmpty(key)) return false;
             LastKey = key;
-            if (!Application.isPlaying || Volume <= 0f) return false;
+            if (!Application.isPlaying || Volume <= 0f || FilmPlayer.Hushing) return false; // un film plein écran joue : le jeu se tait
             Sfx x = Instance;
             if (!x._clips.TryGetValue(key, out AudioClip clip))
             {
