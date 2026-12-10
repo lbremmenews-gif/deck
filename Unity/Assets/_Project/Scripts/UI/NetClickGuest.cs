@@ -37,7 +37,7 @@ namespace Deck.UI
         private Keyboard _kb;
         private readonly Dictionary<string, int> _clicked = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _robot = new Dictionary<string, int>();
-        private bool _combatShot, _tribunalShot, _pinned, _noted;
+        private bool _combatShot, _tribunalShot, _pinned, _noted, _finalShot; private int _salemStep = -99;
         private bool _councilShot;
         public bool Done;
 
@@ -204,6 +204,15 @@ namespace Deck.UI
         private IEnumerator Extras(PlayerView v)
         {
             F.FlowView f = v.flow;
+            // le combat final contre Melchisédech, vu de l'invité (et les anges tombés en cendre en plein combat chez lui)
+            int stepKey = f.grid != null ? f.grid.totalSteps : -1;
+            if (v.phase == "Combat" && !v.over && f.grid != null && f.grid.floor >= f.grid.floors - 1 && stepKey != _salemStep)
+            {
+                _salemStep = stepKey; _finalShot = true;
+                yield return new WaitForSecondsRealtime(3.5f);
+                yield return Shot("invite_salem_combat_" + stepKey + ".png"); // le dernier de ces combats est le combat final
+                Log("combat à Salem (le dernier est le combat final), vu de l'invité ; pas " + stepKey + " ; anges tombés en plein combat : " + Screen.DebugFellMidFight + ", dont avant le dernier coup de leur lot : " + Screen.DebugAshBeforeLast);
+            }
             if (!_combatShot && v.phase == "Combat" && !v.over && v.hand.Count >= 5 && !v.endedTurn)
             {
                 _combatShot = true;

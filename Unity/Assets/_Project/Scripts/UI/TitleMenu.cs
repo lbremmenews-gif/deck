@@ -709,6 +709,10 @@ namespace Deck.UI
             _simPointer = new Vector2(660, 620);
             yield return new WaitForSecondsRealtime(0.4f);
             yield return Shot(Path.Combine(dir, "unity_demarrage.png"));
+            // les jouets de l'accueil : l'œil cligne, une carte au pied de l'échelle saute (comme après un clic)
+            _blinkUntil = Time.time + 0.3f; if (_footHopAt.Length > 1) _footHopAt[1] = Time.time;
+            yield return new WaitForSecondsRealtime(0.12f);
+            yield return Shot(Path.Combine(dir, "unity_accueil_oeil.png"));
             // La collection depuis le menu d'accueil : « Comment jouer » d'abord, puis une classe, les anges, les reliques, le lexique.
             _simPointer = new Vector2(-999, -999);
             OpenCollection();

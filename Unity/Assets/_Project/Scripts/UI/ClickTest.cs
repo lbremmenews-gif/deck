@@ -746,6 +746,7 @@ namespace Deck.UI
             if (!Screen.DebugPopupOpen) { Debug.Log("[CLIC] (Échap non reçu : le clavier réel a pris la main ; menu ouvert directement)"); Screen.DebugShowMenu(); yield return new WaitForSecondsRealtime(0.3f); }
             if (Screen.DebugPopupOpen)
             {
+                _c.Ui.SkipCinematic(); for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); } yield return new WaitForSecondsRealtime(0.5f); yield return Shot("../interface-v2/unity_menu_echap.png"); // le carton « NE PAS DÉRANGER »
                 yield return Click(new Vector2(960f, 540f + 80f));
                 yield return new WaitForSecondsRealtime(0.6f);
                 if (!Screen.CollectionOpen)
@@ -1222,6 +1223,8 @@ namespace Deck.UI
                 _c.SelectSeat(me);
                 Settle(); yield return new WaitForSecondsRealtime(1.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
                 Check(Screen.DebugGridCard == "carte_christ", "le Christ cosmique pose sa carte à gauche du texte (« " + Screen.DebugGridCard + " »)");
+                for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
                 yield return Shot("../grande-carte/unity_christ_cosmique.png");
                 // retours de Loïc du 9 décembre au soir : couché sur son lit, des petits singes dansent autour, et il soigne
                 Check(Screen.DebugChristMonkeys == 5, "cinq petits singes dansent autour du Christ (" + Screen.DebugChristMonkeys + ")");
@@ -1232,6 +1235,30 @@ namespace Deck.UI
                 Debug.Log("[CLIC] Christ : derniers mots « " + said + " » ; PV " + string.Join(", ", _c.Authority.Game.Run.Party.Select(p => p.Hp)));
             }
             else Check(false, "lot X : la table arrive sur le Christ cosmique");
+            // un événement ordinaire dans le livre du Lecteur (menus, lot 3) : carte à gauche, texte et réponses à droite
+            {
+                bool evOk = false;
+                for (int seed = 31; seed < 61 && !evOk; seed++)
+                {
+                    _c.NewGame(seed);
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                    evOk = _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Event && v.flow.evt.stage == 0 && v.flow.evt.mode != 2 && v.flow.evt.mode != 5, 4000);
+                }
+                if (evOk)
+                {
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                    _c.SelectSeat(me); Settle(); yield return new WaitForSecondsRealtime(1.2f);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.8f);
+                    for (float w = 0f; Screen.DebugAbductionOpen && w < 10f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                    yield return Shot("../grande-carte/unity_evenement_livre.png");
+                    int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
+                    _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.0f); foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Settle(); yield return new WaitForSecondsRealtime(0.5f);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+                    yield return Shot("../grande-carte/unity_evenement_livre_possede.png");
+                    _c.SelectSeat(me);
+                }
+                Check(evOk, "un événement ordinaire s'ouvre dans le livre (capture)");
+            }
             // la Carte au trésor (règles du 9 décembre au soir) : une case marquée, vue de tous, puis le Trésor pris
             {
                 bool seen = false, took = false, shotCase = false;
@@ -1491,7 +1518,7 @@ namespace Deck.UI
                 if (Screen.DebugGridTitle.ToUpperInvariant().Contains("CHRIST"))
                 {
                     Check(Screen.DebugGridCard == "carte_christ", "le Christ cosmique pose sa carte à gauche du texte (« " + Screen.DebugGridCard + " »)");
-                    yield return Shot("../grande-carte/unity_christ_cosmique.png");
+                    yield return Shot("../grande-carte/unity_christ_cosmique_partie.png");
                 }
                 else Debug.Log("[CLIC] (le lieu lu n'est pas le Christ cosmique : « " + Screen.DebugGridTitle + " »)");
                 yield return Click(Screen.DebugTargetStage("grid:ack"));
