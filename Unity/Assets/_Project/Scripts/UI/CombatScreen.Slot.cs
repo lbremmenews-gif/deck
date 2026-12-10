@@ -10,7 +10,7 @@ namespace Deck.UI
     /// <summary>
     /// Le Manchot : la machine à sous du hall du Carole Hotel (demande de Loïc du 10 décembre : « une machine à sous au Carole Hotel pour parier
     /// son argent »). Règles et tirage : Rules/Flow/ArcanaGame.Slot.cs ; le tirage se fait chez l'hôte, l'écran déroule les roues sur le résultat.
-    /// Dans le hall : la petite machine au bout du comptoir ; un clic, on s'en approche (_hotelView 3). Ses ampoules courent quand quelqu'un joue ;
+    /// Dans le hall : la petite machine debout contre le mur, à droite de Salem ; un clic, on s'en approche (_hotelView 3). Ses ampoules courent quand quelqu'un joue ;
     /// une cagnotte, un gros gain ou une morsure s'entend dans le hall et s'écrit en bas de l'écran.
     /// Devant la machine : le tableau des gains à gauche, la grande machine (on lui serre la main, c'est le levier, ou on clique TIRER LE BRAS),
     /// la feuille du tirage à droite ; le possédé seul voit « GLISSER UN LÉZARD » (une fois par partie).
@@ -86,7 +86,7 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ dans le hall
 
-        /// <summary>La petite machine au bout du comptoir, devant lui (elle est plus près de nous). Un clic : on s'en approche.</summary>
+        /// <summary>La petite machine debout contre le mur, à droite de Salem, derrière le bout du comptoir. Un clic : on s'en approche.</summary>
         private void SlotHall(F.FlowView f)
         {
             DebugSlotHall = false;
@@ -95,7 +95,11 @@ namespace Deck.UI
             SlotTrack(f);
             RectTransform box = UiKit.Rect("Le Manchot (hall)", _phase);
             PlaceTL(box, 0, 0, StageW, StageH);
-            const float x0 = 1686f, y0 = 636f, w = 234f, h = 262f;
+            // Debout contre le mur, à droite de la carte de Salem, sa base sur la ligne du sol (y 648), à 90 % des pièces découpées (234 x 262).
+            // Vu au PC le 10 déc. : posée devant le bout du comptoir, elle mordait la plaque LE BAZAR DE SALEM et touchait la languette « repartir ».
+            // Ici (x 1715 à 1914, y 424 à 647) elle laisse 25 px à la carte de Salem, 17 au carton « Tout a un prix », 10 au comptoir,
+            // 72 au tableau des clés, 76 à l'applique, 86 à la plaque et 240 à la languette.
+            const float k = 0.9f, x0 = 1915f - 234f * k, y0 = 648f - 256f * k, w = 234f * k, h = 262f * k;
             Image body = ToyPiece(box, "manchot_petit", x0, y0, w, h);
             if (body == null) { Destroy(box.gameObject); return; }
             DebugSlotHall = true;
@@ -104,13 +108,13 @@ namespace Deck.UI
             Image eye = ToyPiece(box, "manchot_petit_oeil", x0, y0, w, h);
             Image rep = ToyPiece(box, "manchot_petit_reptile", x0, y0, w, h);
             DebugSlotTail = s.tail && ToyPiece(box, "manchot_petit_queue", x0, y0, w, h) != null;
-            // le bras : l'épaule à (1904, 795), il descend quand quelqu'un tire
-            Image arm = ToyPiece(box, "manchot_petit_bras", 1880f, 695.4f, 44f, 110f, 24f / 44f, 100f / 110f);
+            // le bras : l'épaule à (x0 + 218 k, y0 + 159,4 k), soit (1901, 561) ; il descend quand quelqu'un tire
+            Image arm = ToyPiece(box, "manchot_petit_bras", x0 + 194f * k, y0 + 59.4f * k, 44f * k, 110f * k, 24f / 44f, 100f / 110f);
             ToyPiece(box, "manchot_petit_rotule", x0, y0, w, h);
-            // la zone à cliquer : la caisse et le bras seulement (l'image déborde sur la plaque du bazar, qui doit rester cliquable)
+            // la zone à cliquer : la caisse et le bras seulement, pas l'aile (x 1740 à 1911, y 434 à 641)
             Image hit = Img(box, "__aucun", "Zone du Manchot");
             hit.sprite = null; hit.color = new Color(1f, 1f, 1f, 0f);
-            Place(hit.rectTransform, 1821f, 769f, 190f, 230f); // y 654 à 884 : 6 px d'écart avec la languette « repartir » (y 890)
+            Place(hit.rectTransform, x0 + 135f * k, y0 + 133f * k, 190f * k, 230f * k);
             bool can = !f.hotel.ready;
             if (can)
             {
