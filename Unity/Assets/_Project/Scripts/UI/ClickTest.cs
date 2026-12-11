@@ -485,7 +485,9 @@ namespace Deck.UI
                     // retour de Loïc du 11 déc. (« certaines cartes n'ont pas d'amélioration ») : quatre cartes dont le gain tient en un mot, un coût ou deux nombres
                     var upRun = _c.Authority.Game.Run;
                     var upIds = new[] { "la_cloche", "vases", "neuf_heures", "coup_d_enclume" }.Where(id => upRun.Catalog.Cards.ContainsKey(id)).ToList();
-                    for (int k = 0; k < upIds.Count; k++) upRun.Party[me].Deck.Insert(k, new Deck.Rules.Arcana.CardInst { Def = upRun.Catalog.Cards[upIds[k]] });
+                    var upHero = upRun.Party.FirstOrDefault(x => x.ClassId == (View(me).flow.classId ?? "")) ?? upRun.Party[me];
+                    for (int k = 0; k < upIds.Count; k++) upHero.Deck.Insert(k, new Deck.Rules.Arcana.CardInst { Def = upRun.Catalog.Cards[upIds[k]] });
+                    _c.SelectSeat(me); yield return new WaitForSecondsRealtime(0.3f); // la vue suit le deck changé
                     yield return Click(new Vector2(1145f, 586f));
                     yield return new WaitForSecondsRealtime(0.4f);
                     Check(Screen.DebugHotelView == 2, "clic sur la taupe : l'amélioration s'ouvre");
@@ -494,8 +496,11 @@ namespace Deck.UI
                         bool sm = nUp > 12; float cw0 = sm ? 140f : 160f, sx0 = sm ? 158f : 178f, top0 = sm ? 200f : 214f;
                         for (int k = 0; k < upIds.Count; k++)
                         {
-                            var cv = View(me).flow.deck.Where(d => d.upgradable).Skip(k).FirstOrDefault();
-                            yield return Click(new Vector2(150f + cw0 * 0.5f + k * sx0, top0 + cw0 * 0.78f));
+                            var ups = View(me).flow.deck.Where(d => d.upgradable).Take(18).ToList();
+                            int pos = ups.FindIndex(d => d.id == upIds[k] && !d.up);
+                            var cv = pos >= 0 ? ups[pos] : null;
+                            float sy0 = sm ? 246f : 290f;
+                            if (pos >= 0) yield return Click(new Vector2(150f + cw0 * 0.5f + (pos % 6) * sx0, top0 + cw0 * 0.78f + (pos / 6) * sy0));
                             yield return new WaitForSecondsRealtime(0.4f);
                             Check(cv != null && Screen.DebugUpGain.Length > 0 && Screen.DebugUpGain == cv.upGain, "à l'hôtel, « " + (cv?.name ?? "?") + " » dit ce que l'amélioration apporte : « " + Screen.DebugUpGain + " »");
                             yield return Shot("../interface-v2/unity_amelioration_gain_" + upIds[k] + ".png");
@@ -1101,6 +1106,25 @@ namespace Deck.UI
             Check(Screen.DebugTrapNotice.Length > 0 && trap.width > 0, "l'avis « Atout piégé » s'affiche (bande de " + (int)trap.width + " x " + (int)trap.height + " à y " + (int)trap.y + ")");
             Check(trap.yMax <= Screen.DebugIntentTop, "la bande « Atout piégé » s'arrête au-dessus des bulles des anges (bas " + (int)trap.yMax + ", bulles à " + (int)Screen.DebugIntentTop + ")");
             yield return Shot(dir + "unity_atout_piege.png");
+
+            // un allié à terre n'est plus proposé comme cible d'une carte « un autre héros » (fil des cartes du 11 déc.)
+            {
+                var gk = _c.Authority.Game.Combat;
+                var mine = me < gk.Heroes.Count ? gk.Heroes[me] : gk.Heroes[0];
+                var down = gk.Heroes.FirstOrDefault(x => x != mine && x.Alive);
+                if (down != null && _c.Authority.Game.Run.Catalog.Cards.ContainsKey("vases"))
+                {
+                    int hp0 = down.Hp;
+                    mine.Hand.Add(new Deck.Rules.Arcana.CardInst { Def = _c.Authority.Game.Run.Catalog.Cards["vases"] });
+                    down.Hp = 0;
+                    _c.SelectSeat(me); yield return new WaitForSecondsRealtime(0.6f);
+                    var vc = View(me).hand.LastOrDefault(x => x.cardId == "vases");
+                    Check(vc != null && !vc.validTargets.Contains(down.Id) && vc.validTargets.Count > 0, "Les Vases communicants : " + down.Name + " à terre n'est pas proposé (cibles : " + (vc == null ? "carte absente" : string.Join(", ", vc.validTargets)) + ")");
+                    yield return Shot(dir + "unity_allie_tombe.png");
+                    down.Hp = hp0; mine.Hand.RemoveAt(mine.Hand.Count - 1);
+                    _c.SelectSeat(me); yield return new WaitForSecondsRealtime(0.4f);
+                }
+            }
 
             // 3) le héros choisi : les quatre dessins, posés d'office sur ce combat (les vrais dépendent de l'ange rencontré)
             foreach (string kind in new[] { "coeur", "miroir", "regard", "echo" })

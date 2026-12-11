@@ -260,6 +260,7 @@ namespace Deck.UI
         }
 
         private RectTransform _trapRt;
+        private const float TrapY = 172f;
         /// <summary>Tests : le dernier avis « Atout piégé » montré à l'écran (vide : aucun).</summary>
         public string DebugTrapNotice = "";
 
@@ -269,7 +270,7 @@ namespace Deck.UI
         /// Toute la table le voit : une bande de papier sous la barre du haut, avec la phrase des règles.
         /// </summary>
         /// <summary>Tests : montre l'avis « Atout piégé » tout de suite et rend la place de sa bande (sur la scène 1920 x 1080, y vers le bas).</summary>
-        public Rect DebugShowTrap(string text) { TrapNotice(text, Now); return _trapRt == null ? new Rect() : new Rect(960f - _trapRt.sizeDelta.x * 0.5f, 200f - _trapRt.sizeDelta.y * 0.5f, _trapRt.sizeDelta.x, _trapRt.sizeDelta.y); }
+        public Rect DebugShowTrap(string text) { TrapNotice(text, Now); return _trapRt == null ? new Rect() : new Rect(960f - _trapRt.sizeDelta.x * 0.5f, TrapY - _trapRt.sizeDelta.y * 0.5f, _trapRt.sizeDelta.x, _trapRt.sizeDelta.y); }
 
         private void TrapNotice(string text, float at)
         {
@@ -278,7 +279,7 @@ namespace Deck.UI
             {
                 DebugTrapNotice = text;
                 if (Application.isPlaying) { Juice.Shake(6f, 0.25f); Juice.Flash(UiKit.Red, 0.12f, 0.12f); }
-                PaperStrip(text, 200f, false, 7f, null, ref _trapRt);
+                PaperStrip(text, TrapY, false, 7f, null, ref _trapRt); // plus haut que les notes (200) : la bande ne touche pas les bulles des anges (haut vers 241)
             });
         }
 

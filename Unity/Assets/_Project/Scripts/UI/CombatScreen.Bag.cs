@@ -75,7 +75,7 @@ namespace Deck.UI
                 UiKit.Stretch(tt.rectTransform);
                 tt.raycastTarget = false;
                 TextMeshProUGUI text = Txt(_phase, o.text ?? "", 17, UiKit.Ink, false, TextAlignmentOptions.Top);
-                Place(text.rectTransform, cx, 422, 540, 70);
+                Place(text.rectTransform, cx, 420, 500, 66); // 20 px de marge de chaque côté : le texte ne touche plus le cadre de la malle
                 text.textWrappingMode = TextWrappingModes.Normal;
                 text.enableAutoSizing = true; text.fontSizeMin = 11; text.fontSizeMax = 17;
                 text.raycastTarget = false;

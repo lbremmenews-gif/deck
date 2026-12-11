@@ -38,7 +38,7 @@ namespace Deck.UI
         private readonly Dictionary<string, int> _clicked = new Dictionary<string, int>();
         private readonly Dictionary<string, int> _robot = new Dictionary<string, int>();
         private bool _combatShot, _tribunalShot, _pinned, _noted, _finalShot; private int _salemStep = -99; private readonly HashSet<int> _tribunalStages = new HashSet<int>();
-        private bool _councilShot;
+        private bool _councilShot; private bool _intentNoted, _bondShot;
         public bool Done;
 
         private CombatScreen Screen => Ui != null ? Ui.Combat : null;
@@ -223,6 +223,19 @@ namespace Deck.UI
                 _combatShot = true;
                 yield return new WaitForSecondsRealtime(3.5f);
                 yield return Shot("invite_combat.png");
+            }
+            // chez l'invité aussi : chaque intention a sa phrase, et le médaillon du héros choisi par un ange (retours de Loïc du 11 déc.)
+            if (!_intentNoted && v.phase == "Combat" && !v.over && Screen != null && Screen.DebugIntentTips > 0)
+            {
+                _intentNoted = true;
+                Log("intentions : " + Screen.DebugIntentTips + " zone(s) de survol, " + Screen.DebugIntentNoHelp + " sans phrase ; " + string.Join(" | ", f.combat.foes.Where(x => x.alive).SelectMany(x => x.intents).Select(i => i.title + " : " + i.help)));
+            }
+            if (!_bondShot && v.phase == "Combat" && !v.over && f.combat != null && f.combat.foes.Any(x => x.alive && x.linkHero >= 0))
+            {
+                _bondShot = true;
+                yield return new WaitForSecondsRealtime(2.5f);
+                Log("lien : " + Screen.DebugBondLine + " (" + Screen.DebugBondMedals + " médaillon(s), " + Screen.DebugBondTokens + " jeton(s), " + Screen.DebugBondOverlaps + " sur un voisin)");
+                yield return Shot("invite_lien.png");
             }
             if (f.phase == (int)F.FlowPhase.Tribunal && f.tribunal != null && !_tribunalStages.Contains(f.tribunal.stage))
             {
