@@ -218,11 +218,16 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ fin de partie
 
+        /// <summary>La feuille de fin de partie (ou son film, son bandeau) est là : la scène du combat ne règle plus rien en haut.</summary>
+        private bool OverScreen => _v != null && _v.hasFlow && _v.flow != null && (_v.over || _v.flow.phase == (int)F.FlowPhase.Over) && Now >= _finaleUntil;
+
         private void DrawOverV2(PlayerView v, F.FlowView f)
         {
             F.OverV o = f.over;
             bool restes = o.winner == "restes";
             string head = restes ? "LES RESTES L'EMPORTENT" : "MELCHISÉDECH L'EMPORTE";
+            Juice.ClearStamps(); Juice.StampsOn = false; // ni mot ni tampon du dernier combat (« TRIPLÉ ») sur le bandeau, ni sur la feuille de fin
+            if (_hpTopT != null) _hpTopT.text = f.hp + "/" + f.maxHp; // mes PV de la fin, pas ceux de la carte restée en scène
             UnlockCheck(o); // le héros que cette fin ouvre est écrit dans le fichier du joueur, dès maintenant
             if (restes && FinFilm(f, o)) return; // le film de fin d'abord (CombatScreen.Films.cs) ; l'écran de fin se dessine à sa fin
             if (!restes && DefaiteFilm(f, o)) return; // Melchisédech l'emporte : le film de la défaite d'abord, de la même façon

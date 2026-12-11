@@ -1350,6 +1350,13 @@ namespace Deck.Rules.Flow
             Phase = FlowPhase.Over;
             bool table = Run.Outcome == RunOutcome.Table;
             if (!table) Jingle("jingle_defaite");
+            // la table est tombée : les PV de l'écran de fin sont ceux de la fin du combat, pas ceux d'avant (une barre pleine à côté d'une carte couchée)
+            if (!table && Combat != null)
+                for (int i = 0; i < N; i++)
+                {
+                    HeroUnit h = Combat.Hero(Run.FinalSeats != null ? Run.FinalSeats[i] : i);
+                    if (h != null) Run.Party[i].Hp = Math.Max(0, h.Hp);
+                }
             Say("fin", table ? "Melchisédech tombe. Le Paradis se referme comme un livre." : "Les Restes sont tombés. Le pain est servi.", 0, -1, table ? "fin_restes" : "fin_melchisedech");
             Narrate(table ? "fin_restes" : "fin_melchisedech");
         }

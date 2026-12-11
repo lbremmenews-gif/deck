@@ -491,7 +491,7 @@ namespace Deck.Net
         {
             if (_autoQuitAt > 0f)
             {
-                if (Time.time > _autoQuitAt) Application.Quit(0);
+                if (Time.time > _autoQuitAt && !FilmPlayer.Playing) Application.Quit(0); // -deck-films : le film de fin va au bout
                 return;
             }
             if (Time.time > _autoDeadline) { Debug.Log("[AUTOTEST] ÉCHEC : délai dépassé à l'écran " + _screen); Application.Quit(3); _autoQuitAt = Time.time + 1; return; }

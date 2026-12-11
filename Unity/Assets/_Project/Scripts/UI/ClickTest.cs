@@ -172,6 +172,7 @@ namespace Deck.UI
                 if (lots.Contains("N")) { _parkPointer = true; yield return LotNouveaux(me); _parkPointer = false; }
                 if (lots.Contains("Z")) { _parkPointer = true; yield return LotSalemDecor(me); _parkPointer = false; }
                 if (lots.Contains("A")) { _parkPointer = true; yield return LotDelivrance(me); _parkPointer = false; }
+                if (lots.Contains("G")) { _parkPointer = true; yield return LotDefaite(me); _parkPointer = false; }
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -2787,6 +2788,127 @@ namespace Deck.UI
             _c.Ui.MarkRevealSeen(host); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
         }
         private bool DeliveranceHostSeen;
+
+        /// <summary>
+        /// Lot G (avec « -deck-films ») : le film de la défaite. La table tombe avant le combat final (film vu en entier), le possédé gagne le
+        /// combat final (film passé au clic), la table tombe sur la grande carte (film passé à Échap) ; puis une victoire, qui joue le film de fin.
+        /// À chaque fois : un seul film, avant le bandeau ; ni jingle, ni musique du jeu, ni bruitage dessous ; l'écran de fin se lit après.
+        /// </summary>
+        private IEnumerator LotDefaite(int me)
+        {
+            if (!FilmPlayer.Enabled) { Check(false, "lot G : lancer avec « -deck-films »"); yield break; }
+            bool full = _c.fullGame;
+            _c.fullGame = false;
+            yield return EndFilm(me, "avant_final", new[] { 3, 5, 11 }, false, true, 0);
+            yield return EndFilm(me, "combat_final", new[] { 5, 11, 13, 21 }, true, true, 1);
+            Deck.Authority.ArcanaAuthority.GrandMapMode = true;
+            yield return EndFilm(me, "grande_carte", new[] { 31, 7, 12 }, false, true, 2);
+            Deck.Authority.ArcanaAuthority.GrandMapMode = false;
+            yield return EndFilm(me, "victoire", new[] { 11, 13, 21, 5 }, true, false, 1);
+            _c.fullGame = full;
+            _c.NewGame(11);
+        }
+
+        /// <summary>Les héros restent debout jusqu'au combat voulu, puis la table (lose) ou le boss (!lose) n'a plus qu'un PV à chaque geste.</summary>
+        private bool Tilt(bool atFinal, bool kill, bool lose)
+        {
+            var g = _c.Authority.Game;
+            if (g == null || g.Combat == null || g.Combat.Over) return false;
+            bool here = kill && g.Final == atFinal;
+            foreach (var h in g.Combat.Heroes)
+                if (h.Hp > 0) { h.Hp = here && lose ? 1 : h.MaxHp; if (here && lose) h.Armor = 0; }
+            foreach (var foe in g.Combat.Foes)
+                if (foe.Hp > 0) { if (here && lose) foe.Hp = foe.MaxHp; else foe.Hp = 1; }
+            return false;
+        }
+
+        private bool TextOn(string s) => FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None)
+            .Any(t => t.isActiveAndEnabled && t.text != null && t.text.IndexOf(s, System.StringComparison.OrdinalIgnoreCase) >= 0);
+
+        private IEnumerator WindowShot(string file)
+        {
+            yield return new WaitForEndOfFrame();
+            Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture();
+            File.WriteAllBytes(Path.Combine(_dir, file), tex.EncodeToPNG()); Destroy(tex);
+        }
+
+        /// <summary>Une fin de partie et son film. way : 0 vu en entier, 1 passé au clic, 2 passé à Échap.</summary>
+        private IEnumerator EndFilm(int me, string where, int[] seeds, bool atFinal, bool lose, int way)
+        {
+            string tag = (lose ? "Défaite (" : "Fin (") + where + ")", prefix = lose ? "defaite_" : "fin_", head = lose ? "MELCHISÉDECH L'EMPORTE" : "LES RESTES L'EMPORTENT";
+            bool ready = false;
+            foreach (int seed in seeds)
+            {
+                FilmPlayer.Stop();
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                ready = _c.AdvanceUntil(me, v => { Tilt(atFinal, false, lose); return v.phase == "Combat" && !v.over && _c.Authority.Game.Final == atFinal; }, 12000) && !View(me).over;
+                Debug.Log("[CLIC] lot G : " + where + ", graine " + seed + (ready ? " : au combat" : " : pas de combat voulu"));
+                if (ready) break;
+            }
+            if (!ready) { Check(false, tag + " : une partie arrive au combat voulu"); yield break; }
+            // le film de la fusion, la cinématique de possession : passés, la scène est à l'écran
+            for (float w = 0f; w < 3f; w += 0.2f) { if (FilmPlayer.Playing) FilmPlayer.Skip(); else if (_c.Ui.CinematicPlaying) _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            for (float w = 0f; (FilmPlayer.Playing || _c.Ui.CinematicPlaying) && w < 8f; w += 0.2f) { if (FilmPlayer.Playing) FilmPlayer.Skip(); else _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
+
+            int started0 = FilmPlayer.Started, def0 = Screen.DebugDefaiteFilms;
+            bool over = _c.AdvanceUntil(me, v => { Tilt(atFinal, true, lose); return v.over; }, 12000);
+            if (!over || !View(me).hasFlow) { Check(false, tag + " : la partie finit"); yield break; }
+            var f = View(me).flow;
+            Check((f.over.winner == "restes") == !lose, tag + " : la partie finit comme voulu (« " + f.over.winner + " », « " + f.over.title + " », possédé siège " + f.over.possessedPlayer + ", moi " + me + ")");
+            string cls = Deck.Authority.ArcanaAuthority.ToArcana(f.seats.First(s => s.player == f.over.possessedPlayer).classId);
+            bool headEarly = false, jingleSeen = false;
+            float t0 = Time.realtimeSinceStartup;
+            while (!FilmPlayer.Playing && Time.realtimeSinceStartup - t0 < 8f) { headEarly |= TextOn(head); jingleSeen |= MusicPlayer.JinglePlaying; yield return null; }
+            float wait = Time.realtimeSinceStartup - t0;
+            string film = FilmPlayer.Current;
+            Check(FilmPlayer.Started == started0 + 1 && film.StartsWith(prefix) && film.EndsWith("_" + cls), tag + " : le bon film part, une fois (« " + film + " », possédé " + cls + ", " + (FilmPlayer.Started - started0) + " film(s), " + wait.ToString("0.0") + " s après le dernier coup)");
+            Check(!headEarly, tag + " : pas de bandeau « " + head + " » avant le film");
+            Debug.Log("[CLIC] lot G : jingle entendu avant le film : " + jingleSeen + " (dernier demandé « " + MusicPlayer.LastJingle + " »)");
+            if (!FilmPlayer.Playing) yield break;
+
+            int sfx0 = Sfx.Played, n = 0, clash = 0, banner = 0; float lvlMax = 0f, start = Time.realtimeSinceStartup, nextShot = 3f;
+            var levels = new List<string>();
+            float stopAt = way == 0 ? 80f : 5f;
+            while (FilmPlayer.Hushing && Time.realtimeSinceStartup - start < stopAt)
+            {
+                yield return new WaitForSecondsRealtime(0.5f);
+                if (!FilmPlayer.Hushing) break;
+                n++;
+                if (MusicPlayer.JinglePlaying || MusicPlayer.BedPlaying) clash++;
+                if (TextOn(head)) banner++;
+                float l = Ears.RecentPeak; lvlMax = Mathf.Max(lvlMax, l);
+                float at = Time.realtimeSinceStartup - start;
+                if (n % 8 == 0) levels.Add(at.ToString("0") + " s " + l.ToString("0.000"));
+                if (at >= nextShot) { yield return WindowShot("../defaite/unity_" + where + "_film_" + at.ToString("00") + "s.png"); nextShot += 10f; }
+            }
+            if (way == 1) yield return Click(new Vector2(960f, 540f));
+            if (way == 2) yield return Key(UnityEngine.InputSystem.Key.Escape);
+            for (float w = 0f; FilmPlayer.Hushing && w < 2f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+            float took = Time.realtimeSinceStartup - start;
+            Debug.Log("[CLIC] lot G : " + where + ", niveaux du film : " + string.Join(" · ", levels));
+            Check(lvlMax > 0.0003f, tag + " : le film a du son (plus fort niveau " + lvlMax.ToString("0.0000") + ")");
+            Check(clash == 0, tag + " : ni jingle ni musique du jeu pendant le film (" + clash + " / " + n + " mesures)");
+            Check(Sfx.Played == sfx0, tag + " : aucun bruitage pendant le film (" + (Sfx.Played - sfx0) + ")");
+            Check(banner == 0, tag + " : pas de bandeau dessous pendant le film (" + banner + " / " + n + ")");
+            Check(!FilmPlayer.Hushing, tag + " : le film " + (way == 0 ? "va au bout" : way == 1 ? "se passe au clic" : "se passe à Échap") + " (" + took.ToString("0.0") + " s)");
+            for (float w = 0f; FilmPlayer.Playing && w < 3f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+            yield return new WaitForSecondsRealtime(1f);
+            Check(TextOn(head), tag + " : le bandeau « " + head + " » vient après le film");
+            yield return WindowShot("../defaite/unity_" + where + "_bandeau.png");
+            yield return new WaitForSecondsRealtime(2.5f);
+            Debug.Log("[CLIC] lot G : musique après le film « " + MusicPlayer.CurrentKey + " », jingle " + MusicPlayer.JinglePlaying + ", niveau " + Ears.RecentPeak.ToString("0.0000"));
+            Check(MusicPlayer.BedPlaying && MusicPlayer.CurrentKey == (lose ? "fin_melchisedech" : "fin_restes"), tag + " : la musique de fin reprend après le film (« " + MusicPlayer.CurrentKey + " »)");
+            Screen.DebugSkipEndIntro(); yield return new WaitForSecondsRealtime(1.5f);
+            yield return WindowShot("../defaite/unity_" + where + "_ecran_de_fin.png");
+            var stamps = FindObjectsByType<RectTransform>(FindObjectsSortMode.None).Where(r => r.name.StartsWith("Tampon ") || r.name.StartsWith("Mot ")).Select(r => r.name).ToList();
+            Check(stamps.Count == 0, tag + " : rien du combat par-dessus l'écran de fin (" + string.Join(", ", stamps) + ")");
+            if (lose) Check(f.seats.Where(s => s.player != f.over.possessedPlayer).All(s => s.hp == 0), tag + " : les tombés sont à 0 PV sur l'écran de fin (" + string.Join(" · ", f.seats.Select(s => s.classId + " " + s.hp + "/" + s.maxHp)) + ")");
+            Check(TextOn(f.hp + "/" + f.maxHp), tag + " : mes PV en haut sont ceux de la fin (" + f.hp + "/" + f.maxHp + ")");
+            Check(FilmPlayer.Started == started0 + 1, tag + " : le film ne repart pas (" + (FilmPlayer.Started - started0) + ")");
+            Check(Screen.DebugDefaiteFilms == def0 + (lose ? 1 : 0), tag + " : films de défaite comptés (" + (Screen.DebugDefaiteFilms - def0) + ")");
+        }
 
         /// <summary>Lot Z : le décor des combats de Salem (l'écriteau « C'EST PRÊT » en haut à droite), vu d'un loyal puis du possédé.</summary>
         private IEnumerator LotSalemDecor(int me)

@@ -2015,7 +2015,7 @@ namespace Deck.UI
             }
             if (uw.hpT != null && uw.shownHp >= 0) uw.hpT.text = uw.shownHp + " / " + uw.maxHp;
             ShowBlock(uw);
-            if (uw.mine && _hpTopT != null && uw.shownHp >= 0) _hpTopT.text = uw.shownHp + "/" + uw.maxHp;
+            if (uw.mine && !OverScreen && _hpTopT != null && uw.shownHp >= 0) _hpTopT.text = uw.shownHp + "/" + uw.maxHp;
             if (uw.hero && !uw.mine && before != uw.shownHp && _v != null) { _othersSig = "?"; DrawOthers(_v); } // la colonne des autres suit aussi
             if (before != uw.shownHp) DebugLastHpStep = uw.id + " : " + before + " → " + uw.shownHp;
         }

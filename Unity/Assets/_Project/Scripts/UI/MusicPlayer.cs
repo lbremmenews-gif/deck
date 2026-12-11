@@ -27,6 +27,10 @@ namespace Deck.UI
         /// oreilles (Ears). Pour savoir si un son sort vraiment : Ears.OutputLevel().</summary>
         public static bool Audible => _instance != null && _instance._a.isPlaying && _instance._a.clip != null && Volume > 0f && Ears.Present;
 
+        /// <summary>Pour les essais : un jingle joue ; la musique de fond joue (pas en pause).</summary>
+        public static bool JinglePlaying => _instance != null && _instance._jingle.isPlaying;
+        public static bool BedPlaying => _instance != null && (_instance._a.isPlaying || _instance._b.isPlaying);
+
         private static MusicPlayer Instance
         {
             get
