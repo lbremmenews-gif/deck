@@ -135,8 +135,16 @@ namespace Deck.UI
             // le Bagage : en haut à droite, entre le titre (x 1052) et la liste des joueurs (x 1741), au-dessus des malles (y 295) ;
             // la phrase du bas dit déjà que les autres choisissent en même temps
             new Tip { key = "bagage", x = 1050f, y = 70f, w = 670f, text = "Avant de partir, choisis un bagage : c'est un bonus que tu gardes toute la partie. Lis-les, clique celui qui te plaît." },
-            Low("possede", "Psst. Cette partie, c'est toi le possédé. Joue comme les autres, aide juste assez pour qu'on te croie, et fais perdre la table sans te faire voir. Je ne dirai rien."),
+            Low("possede", "Psst. Cette partie, c'est toi le possédé. Tu gagnes si la table tombe, ou au combat final, où tu joueras Melchisédech. D'ici là, joue comme les autres et fais-les perdre sans te faire voir. Tout est dans l'ONGLET SOMBRE, en haut à droite."),
             // au possédé seul (demande de Loïc du 11 déc.) : il voit la carte dévoilée, les autres non
+            // le possédé, chaque chose à son heure (retour de Loïc du 11 déc. : « Salem n'aide pas assez le traître », la Dîme et les objectifs)
+            Map("possede_sabotage", "Tes sabotages sont au bas de la carte : gâter un événement, lâcher un ange majeur, fausser la Porte. Gratuits, une fois chacun. Choisis-en un, puis une case voisine. Personne ne saura que c'est toi."),
+            Map("possede_dime", "Ta Dîme a monté. Elle vient de chaque élection, de chaque Conseil qui ne te surveille pas, et de tes objectifs réussis. Garde-la : au combat final, chaque point rend Melchisédech plus solide."),
+            Map("possede_final", "Dernier étage. À la Porte, tu joueras Melchisédech contre eux. Il sera plus fort pour chaque combat où tu es resté caché, pour ta Dîme gardée, et encore plus si on ne t'a jamais démasqué."),
+            // {objectif} : remplacé par le nom de l'objectif du combat (CombatScreen.GuidePlace)
+            Fight("possede_objectif", "Ton objectif secret de ce combat : {objectif}. Réussis-le sans te trahir, et ta Dîme monte de 1. Il est rappelé dans l'ONGLET SOMBRE, en haut à droite."),
+            Low("possede_piege", "Le Conseil donne des Atouts. Pour 1 Dîme, tu peux en piéger un en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil, et personne ne voit qui l'a piégé."),
+            Low("possede_gacher", "Si la table te désigne, tu peux gâcher la récompense en douce pour 1 Dîme : clique ton bouton sombre avant la fin du vote. Ne le fais pas à chaque fois, ça se remarque."),
             Map("possede_carte", "Toi seul vois la carte dévoilée : les cases cachées, la Porte, tout. Les autres ne voient que leur route. Ne le dis jamais : celui qui en sait trop se fait démasquer."),
 
             Map("election", "On élit un Chef. Lui seul verra les cases autour de la table, et lui seul lira la boule de voyance. Clique le joueur que tu veux. Prends quelqu'un que tu crois honnête."),

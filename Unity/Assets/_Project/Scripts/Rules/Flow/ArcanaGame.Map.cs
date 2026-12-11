@@ -589,12 +589,15 @@ namespace Deck.Rules.Flow
             Pump();
         }
 
-        /// Sur la grande carte, la Dîme vient des élections, pas des combats.
+        /// Sur la grande carte, la Dîme vient des élections, pas des combats : seul l'objectif secret réussi paie encore la sienne
+        /// (retour de Loïc du 11 déc. : le possédé doit comprendre à quoi servent ses objectifs).
         private void GridAfterCombat(CombatReport rep)
         {
             if (!GridOn || rep == null || rep.DimeGained <= 0 || _gInFinal) return;
-            Run.Dime -= rep.DimeGained; Run.DimeGauge -= rep.DimeGained;
-            rep.DimeGained = 0;
+            int keep = rep.ObjectiveDone ? Math.Min(rep.DimeGained, Cat.Balance.DimePerObjective) : 0;
+            int drop = rep.DimeGained - keep;
+            Run.Dime -= drop; Run.DimeGauge -= drop;
+            rep.DimeGained = keep;
         }
 
         /// Le combat final : devant la Porte, ou là où la Nuit a surpris la table.
