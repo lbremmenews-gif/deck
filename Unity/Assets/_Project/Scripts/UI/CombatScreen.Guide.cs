@@ -122,7 +122,7 @@ namespace Deck.UI
                     // dans l'ordre : jouer une carte, lire les anges, finir son tour ; au tour suivant, les mots expliqués au survol
                     // le possédé : son objectif secret, après sa première carte (il sait déjà jouer)
                     bool obj = f.possessed && f.secret != null && !string.IsNullOrEmpty(f.secret.objectiveName) && (me.played >= 1 || stuck);
-                    return First("combat_cartes", obj ? "possede_objectif" : null, me.played >= 1 || stuck ? "combat_anges" : null, stuck ? "combat_fin" : null,
+                    return First("combat_cartes", f.grid != null && f.grid.canReveal ? "possede_reveler" : null, obj ? "possede_objectif" : null, me.played >= 1 || stuck ? "combat_anges" : null, stuck ? "combat_fin" : null,
                         c.round >= 2 ? "combat_mots" : null);
                 }
                 case F.FlowPhase.Reward:

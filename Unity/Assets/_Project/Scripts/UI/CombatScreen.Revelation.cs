@@ -34,6 +34,9 @@ namespace Deck.UI
         public int DebugRevealClicks, DebugRevealSent, DebugRevelations;
         public string DebugDemonSheet = "";
         public void DebugRevealClick() => OnRevealClick();
+        private RectTransform _revealLocked;
+        /// <summary>Pour le test : le bouton éteint du premier étage (« RÉVÉLER : ÉTAGE 2 »).</summary>
+        public bool DebugRevealLocked => _revealLocked != null;
 
         private static bool InRevelation(F.FlowView f) => f != null && f.grid != null && f.grid.on && f.grid.revelation;
 
@@ -41,6 +44,25 @@ namespace Deck.UI
         private void SyncReveal(PlayerView v, F.FlowView f, IReadOnlyList<EventLine> newLines)
         {
             bool can = v != null && f != null && v.phase == "Combat" && !v.over && f.grid != null && f.grid.on && f.grid.canReveal;
+            // Loïc, 11 déc. (bêta n° 4) : « on ne peut plus se révéler ». Au premier étage la règle l'interdit (retour des bêta-testeurs du 9 déc.),
+            // et rien ne le disait : le possédé voit maintenant le bouton éteint, avec l'étage où il s'allume.
+            bool later = !can && v != null && f != null && v.phase == "Combat" && !v.over && f.possessed && f.seats.Count >= 3 && f.grid != null && f.grid.on
+                && !f.grid.revelation && !f.combat.final && f.grid.floor < F.ArcanaGame.RevealFirstFloor && f.grid.floors > F.ArcanaGame.RevealFirstFloor;
+            if (!later)
+            {
+                if (_revealLocked != null) { DestroyNow(_revealLocked.gameObject); _revealLocked = null; }
+            }
+            else if (_revealLocked == null)
+            {
+                string floor = (F.ArcanaGame.RevealFirstFloor + 1).ToString();
+                Button off = KitButton(_banner, "bouton_rouge", "RÉVÉLER : ÉTAGE " + floor, 1806, 156, 196, 44, 13, UiKit.Cream, null);
+                off.interactable = false;
+                _revealLocked = (RectTransform)off.transform;
+                _revealLocked.name = "Se révéler (plus tard)";
+                _revealLocked.gameObject.AddComponent<CanvasGroup>().alpha = 0.85f;
+                TipOnText(_revealLocked, "Se révéler : à l'étage " + floor,
+                    "Tu ne peux pas encore quitter la table. À partir de l'étage " + floor + ", ce bouton s'allume pendant les combats : une seule fois dans la partie, tu prends la place des anges, sous ta forme démoniaque.");
+            }
             if (!can)
             {
                 if (_revealBtn != null) { DestroyNow(_revealBtn.gameObject); _revealBtn = null; _revealT = null; }

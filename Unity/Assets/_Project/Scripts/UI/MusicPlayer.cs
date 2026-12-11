@@ -29,6 +29,7 @@ namespace Deck.UI
 
         /// <summary>Pour les essais : un jingle joue ; la musique de fond joue (pas en pause).</summary>
         public static bool JinglePlaying => _instance != null && _instance._jingle.isPlaying;
+        public static float JingleVolume => JinglePlaying ? _instance._jingle.volume : 0f;
         public static bool BedPlaying => _instance != null && (_instance._a.isPlaying || _instance._b.isPlaying);
 
         private static MusicPlayer Instance

@@ -2636,9 +2636,26 @@ namespace Deck.UI
                 foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
                 int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
                 int loyal = _c.Authority.Players.First(p => p != poss);
+                // premier étage : le bouton est là, éteint, chez le possédé seulement
+                if (_c.AdvanceUntil(poss, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow.possessed && v.flow.grid != null && v.flow.grid.floor == 0), 8000) && !View(poss).over)
+                {
+                    _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                    Check(Screen.DebugRevealLocked && !Screen.DebugRevealButton, "lot N : étage 1, le possédé voit le bouton éteint (" + kv.Key + ")");
+                    yield return Shot("../coups/unity_reveler_etage1_" + kv.Key + ".png");
+                    _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(0.4f);
+                    Check(!Screen.DebugRevealLocked && !Screen.DebugRevealButton, "lot N : étage 1, les autres ne voient aucun bouton (" + kv.Key + ")");
+                    // la même partie, reprise du début : s'arrêter à l'étage 1 change la suite
+                    _c.NewGame(kv.Value);
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                }
                 bool can = _c.AdvanceUntil(poss, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow.grid != null && v.flow.grid.canReveal), 8000) && !View(poss).over;
+                if (!can && !View(poss).flow.possessed) { Debug.Log("[CLIC] lot N : " + kv.Key + ", démasqué avant l'étage 2 : pas de Révélation, c'est la règle"); continue; }
                 if (!can) { Debug.Log("[CLIC] lot N : " + kv.Key + ", pas de Révélation possible"); Check(false, "Révélation possible pour " + kv.Key); continue; }
                 _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                // la scène de l'Enlèvement (moins de six secondes) passe par-dessus tout, exprès : on attend sa fin
+                for (float w = 0f; Screen.DebugAbductionOpen && w < 8f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                Check(!Screen.DebugAbductionOpen && !Screen.DebugRevealLocked, "lot N : rien ne reste devant le bouton, et pas de bouton éteint à l'étage 2 (" + kv.Key + ")");
+                yield return GuideOverlay("possede_reveler", "reveler_" + kv.Key);
                 // Loïc, 11 déc. (bêta n° 4) : « on ne peut plus se révéler ». Deux VRAIS clics de souris sur le bouton (avant : appel direct),
                 // pour voir ce qui pourrait passer par-dessus (bulle de Salem, billet, bandeau…).
                 Vector2 rp = Screen.DebugTargetStage("reveal");
@@ -2872,10 +2889,29 @@ namespace Deck.UI
             var f = View(me).flow;
             Check((f.over.winner == "restes") == !lose, tag + " : la partie finit comme voulu (« " + f.over.winner + " », « " + f.over.title + " », possédé siège " + f.over.possessedPlayer + ", moi " + me + ")");
             string cls = Deck.Authority.ArcanaAuthority.ToArcana(f.seats.First(s => s.player == f.over.possessedPlayer).classId);
-            bool headEarly = false, jingleSeen = false;
+            bool headEarly = false, jingleSeen = false; float jingleVol = 0f, jingleOut = 0f;
             float t0 = Time.realtimeSinceStartup;
-            while (!FilmPlayer.Playing && Time.realtimeSinceStartup - t0 < 8f) { headEarly |= TextOn(head); jingleSeen |= MusicPlayer.JinglePlaying; yield return null; }
+            while (!FilmPlayer.Playing && Time.realtimeSinceStartup - t0 < 8f) { headEarly |= TextOn(head); jingleSeen |= MusicPlayer.JinglePlaying; jingleVol = MusicPlayer.JingleVolume; jingleOut = Ears.OutputLevel(); yield return null; }
             float wait = Time.realtimeSinceStartup - t0;
+            // le départ du film, image par image : le jingle en cours s'efface (pas de coupure nette), puis se tait
+            if (jingleSeen)
+            {
+                float f0 = Time.realtimeSinceStartup, vol0 = jingleVol, prev = jingleVol, step = 0f, silentAt = -1f, frameMax = 0f, lastT = f0; int between = 0;
+                var fade = new List<string> { "avant " + jingleVol.ToString("0.000") + " (sortie " + jingleOut.ToString("0.000") + ")" };
+                while (Time.realtimeSinceStartup - f0 < 1f)
+                {
+                    float vol = MusicPlayer.JingleVolume, at = Time.realtimeSinceStartup - f0;
+                    step = Mathf.Max(step, prev - vol); prev = vol; frameMax = Mathf.Max(frameMax, Time.realtimeSinceStartup - lastT); lastT = Time.realtimeSinceStartup;
+                    if (vol > 0f && vol < vol0 * 0.98f) between++;
+                    if (!MusicPlayer.JinglePlaying && silentAt < 0f) silentAt = at;
+                    if (fade.Count < 40 && (fade.Count < 2 || at < 0.5f)) fade.Add(at.ToString("0.00") + " s " + vol.ToString("0.000") + " / " + Ears.OutputLevel().ToString("0.000"));
+                    yield return null;
+                }
+                Debug.Log("[CLIC] lot G : " + where + ", fondu du jingle (volume / sortie) : " + string.Join(" · ", fade) + " ; image la plus longue " + frameMax.ToString("0.000") + " s");
+                if (vol0 <= 0f) Debug.Log("[CLIC] lot G : " + where + ", le jingle était fini avant le film");
+                else Check(between >= 4 && step < vol0 * 0.4f && silentAt >= 0f && silentAt < 0.5f, tag + " : le jingle s'efface en fondu au départ du film (" + between + " images de fondu, plus grande marche " + (100f * step / vol0).ToString("0") + " %, silence à " + silentAt.ToString("0.00") + " s)");
+            }
+
             string film = FilmPlayer.Current;
             Check(FilmPlayer.Started == started0 + 1 && film.StartsWith(prefix) && film.EndsWith("_" + cls), tag + " : le bon film part, une fois (« " + film + " », possédé " + cls + ", " + (FilmPlayer.Started - started0) + " film(s), " + wait.ToString("0.0") + " s après le dernier coup)");
             Check(!headEarly, tag + " : pas de bandeau « " + head + " » avant le film");
