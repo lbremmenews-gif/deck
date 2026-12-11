@@ -91,6 +91,7 @@ namespace Deck.UI
             if (clip == null) return false;
             MusicPlayer m = Instance;
             m._jingle.Stop();
+            m._jingleFadeAt = -1f;
             m._jingle.clip = clip;
             m._jingle.volume = Mathf.Clamp01(Volume * 1.3f);
             m._jingle.Play();
@@ -98,10 +99,26 @@ namespace Deck.UI
             return true;
         }
 
-        /// <summary>Un film plein écran commence (FilmPlayer) : le jingle en cours s'arrête.</summary>
+        /// <summary>
+        /// Un film plein écran commence (FilmPlayer) : le jingle en cours s'efface en 0,3 s, puis s'arrête. Vu sur le PC le 11 déc. :
+        /// le jingle de défaite (ou de victoire) part pendant le dernier coup et la coupure nette au départ du film s'entendait.
+        /// </summary>
         public static void StopJingle()
         {
-            if (_instance != null && _instance._jingle != null) _instance._jingle.Stop();
+            if (_instance == null || _instance._jingle == null || !_instance._jingle.isPlaying || _instance._jingleFadeAt >= 0f) return;
+            _instance._jingleFadeAt = Time.realtimeSinceStartup;
+            _instance._jingleFadeVol = _instance._jingle.volume;
+        }
+
+        public const float JingleFade = 0.3f;
+        private float _jingleFadeAt = -1f, _jingleFadeVol;
+
+        private void FadeJingle()
+        {
+            if (_jingleFadeAt < 0f || _jingle == null) return;
+            float k = (Time.realtimeSinceStartup - _jingleFadeAt) / JingleFade;
+            if (k >= 1f || !_jingle.isPlaying) { _jingle.Stop(); _jingleFadeAt = -1f; return; }
+            _jingle.volume = _jingleFadeVol * (1f - k) * (1f - k);
         }
 
         private bool _filmPause;
@@ -110,6 +127,7 @@ namespace Deck.UI
         {
             // Pendant un film plein écran, la musique est en pause et reprend où elle était ensuite
             // (une musique lancée pendant le film attend aussi la fin du film).
+            FadeJingle();
             bool film = FilmPlayer.Hushing;
             if (film != _filmPause)
             {
