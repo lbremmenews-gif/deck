@@ -151,6 +151,9 @@
     if (_commun) return _commun; _commun = {};
     for (let k = 0; k < 4; k++) _commun['scene_flamme_' + k] = mk(64, 100, x => P.flamme(x, 32, 94, 14, 84, k));
     Object.keys(HALOS).forEach(n => { _commun['scene_halo_' + n] = mk(256, 256, x => P.halo(x, 128, 128, 128, HALOS[n], 0.6)); });
+    _commun.scene_rais = mk(512, 512, x => { const r = K.rnd(5); x.filter = 'blur(5px)'; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + r() * 0.2, w = 0.03 + r() * 0.05, L = 250; const g = x.createRadialGradient(256, 256, 20, 256, 256, L); g.addColorStop(0, 'rgba(255,244,200,' + (0.3 + r() * 0.25) + ')'); g.addColorStop(1, 'rgba(255,244,200,0)'); x.fillStyle = g; x.beginPath(); x.moveTo(256, 256); x.lineTo(256 + Math.cos(a - w) * L, 256 + Math.sin(a - w) * L); x.lineTo(256 + Math.cos(a + w) * L, 256 + Math.sin(a + w) * L); x.closePath(); x.fill(); } });
+    _commun.scene_poudre = mk(512, 512, x => P.poussiere(x, K.rnd(9), 20, 20, 492, 492, 60, '255,240,190', { min: 1, max: 3.2 }));
+    _commun.scene_nuage = mk(512, 192, x => P.cumulus(x, K.rnd(4), 256, 170, 470, 120, '#fbf8ee', 5, { ventre: '200,170,180', ventreA: 0.45 }));
     _commun.scene_etiquette = etiquette(false); _commun.scene_etiquette_sombre = etiquette(true);
     return _commun;
   }
@@ -193,6 +196,8 @@
       // une flamme qui danse (pièces partagées) : cx, by = le pied de la flamme, h = sa hauteur
       flamme: (cx, by, h, o) => { o = o || {}; const w = h * 0.64; api.calque({ frames: [0, 1, 2, 3].map(k => ({ name: 'scene_flamme_' + (k + (o.k || 0)) % 4 })), durees: [0.16, 0.13, 0.17, 0.12],
         box: { x0: cx - w / 2, y0: by - h * 0.94, w: w, h: h }, phase: o.phase || 0, devant: o.devant }); },
+      // une pièce partagée posée telle quelle (scene_rais, scene_poudre, scene_nuage) : mêmes options qu'un calque
+      partage: (nom, x0, y0, w, h, o) => api.calque(Object.assign({}, o || {}, { frames: [{ name: nom }], box: { x0: x0, y0: y0, w: w, h: h } })),
       // un halo de lumière qui respire (pièce partagée) : couleur parmi feu, froid, vert, rouge, or, blanc, rose
       halo: (cx, cy, rad, o) => { o = o || {}; api.calque({ frames: [{ name: 'scene_halo_' + (o.c || 'feu') }], box: { x0: cx - rad, y0: cy - rad * (o.sy || 1), w: rad * 2, h: rad * 2 * (o.sy || 1) },
         alphaMin: o.min === undefined ? 0.55 : o.min, alphaT: o.T || 1, phase: o.phase || 0, devant: o.devant, bob: o.bob, bobT: o.bobT, bx: o.bx }); },

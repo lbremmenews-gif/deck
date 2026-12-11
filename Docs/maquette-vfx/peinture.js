@@ -95,6 +95,7 @@
   }
   // une ombre au sol, floue (sous un objet)
   function ombre(x, cx, cy, rx, ry, a, col) {
+    if (col && col[0] === '#') col = tri(col);
     x.save(); x.translate(cx, cy); x.scale(1, ry / rx);
     const g = x.createRadialGradient(0, 0, rx * 0.15, 0, 0, rx); g.addColorStop(0, rgba(col || '16,12,28', a === undefined ? 0.45 : a)); g.addColorStop(1, rgba(col || '16,12,28', 0));
     x.fillStyle = g; x.fillRect(-rx, -rx, rx * 2, rx * 2); x.restore();
