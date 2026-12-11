@@ -276,7 +276,7 @@ namespace Deck.UI
                     if (scr != null && scr.DebugFirstAngelStart >= 0f)
                     {
                         _strikeChecks++;
-                        if (scr.DebugLastAllyStart > scr.DebugFirstAngelStart) { _strikeLate++; Debug.Log("[SOLO] ORDRE : une carte de robot passe après le premier coup d'ange (" + scr.DebugLastAllyStart.ToString("0.00") + " > " + scr.DebugFirstAngelStart.ToString("0.00") + ")"); }
+                        if (scr.DebugLastAllyStart > scr.DebugFirstAngelStart) { _strikeLate++; Debug.Log("[SOLO] ORDRE : une carte de robot passe après le premier coup d'ange (" + scr.DebugLastAllyStart.ToString("0.00") + " > " + scr.DebugFirstAngelStart.ToString("0.00") + " ; manche de la carte " + scr.DebugLastAllyRound + ", manche du coup " + scr.DebugFirstAngelRound + ", combat " + v.flow?.combat?.encounterId + (v.flow?.combat != null && v.flow.combat.final ? ", final" : "") + ")"); }
                         scr.DebugFirstAngelStart = -1f; scr.DebugLastAllyStart = -1f;
                     }
                     acted = _c.StepMine();

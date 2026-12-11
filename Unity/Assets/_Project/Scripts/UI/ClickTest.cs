@@ -112,6 +112,9 @@ namespace Deck.UI
             InputSystem.QueueStateEvent(_kb, new KeyboardState()); yield return Frames(3);
         }
 
+        /// <summary>Si je suis devenu le possédé en cours de partie (le Jugement), « j'accepte » : son écran couvre sinon tout le reste.</summary>
+        private void AcceptRole(int seat) { var v = View(seat); if (v != null && v.isTraitor) _c.Ui.MarkRevealSeen(seat); }
+
         private void Settle()
         {
             _c.Ui.SkipCinematic();
@@ -503,6 +506,7 @@ namespace Deck.UI
             {
                 yield return new WaitForSecondsRealtime(2.5f);
                 Settle();
+                AcceptRole(me); // idem : l'écran du rôle couvrait la fiole (11 déc.)
                 yield return new WaitForSecondsRealtime(0.5f);
                 var fv = usableFiole(View(me));
                 Vector2 fp = fv != null ? Screen.DebugFiolePos(fv.slot) : new Vector2(-1f, -1f);
@@ -671,6 +675,7 @@ namespace Deck.UI
                             Screen.DebugVotePreview = true;
                             // la cinématique de la possession peut tomber ici (graine 48) : on la passe, sinon le clic se perd dessous
                             for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                            AcceptRole(me); // la possession a pu passer sur mon siège (le Jugement) : « le sort est tombé sur toi » couvrait les cartes
                             yield return new WaitForSecondsRealtime(0.4f);
                             yield return Click(Screen.DebugVoteCards[keys[0]]);
                             yield return new WaitForSecondsRealtime(0.5f);
@@ -2991,6 +2996,13 @@ namespace Deck.UI
                 Debug.Log("[CLIC] lot S : vie de mon héros à l'arrivée des coups : avant " + hpBefore + ", montrée " + st.shown + ", vraie " + real + ", coups en route " + st.pending);
                 if (real >= 0 && hpBefore >= 0 && real < hpBefore)
                     Check(st.shown == hpBefore && st.pending > 0, "la vie de mon héros ne baisse pas avant l'impact des coups (montrée " + st.shown + ", avant " + hpBefore + ", vraie " + real + ", " + st.pending + " coup(s) en route)");
+                // une volée d'anges en images : toutes les 0,25 s sur 3 s, avec la vie montrée de chaque héros (elle doit descendre coup par coup)
+                for (int k = 0; k < 12; k++)
+                {
+                    Debug.Log("[CLIC] lot S : volée " + k + " (" + (k * 0.25f).ToString("0.00") + " s) : vie montrée " + string.Join(" · ", View(me).heroes.Select(h => h.id + "=" + Screen.DebugHpState(h.id).shown + (Screen.DebugHpState(h.id).pending > 0 ? "(" + Screen.DebugHpState(h.id).pending + " en route, vraie " + h.hp + ")" : ""))));
+                    yield return Shot("../animations/unity_volee_" + k.ToString("00") + ".png");
+                    yield return new WaitForSecondsRealtime(0.25f);
+                }
                 float tw = Time.realtimeSinceStartup;
                 while (Screen.DebugHpState(myUnit).pending > 0 && Time.realtimeSinceStartup - tw < 8f) yield return null;
                 var end = Screen.DebugHpState(myUnit);
