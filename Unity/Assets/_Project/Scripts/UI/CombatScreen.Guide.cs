@@ -218,7 +218,8 @@ namespace Deck.UI
                 tip = new SalemGuide.Tip { key = tip.key, text = tip.text.Replace("{objectif}", o), x = tip.x, y = tip.y, bottom = tip.bottom, w = tip.w, reader = tip.reader, strip = tip.strip, catIn = tip.catIn };
             }
             // les Backrooms : sur la feuille scotchée au mur (x 884 à 1742), sur la phrase d'aide (y 735) ; les portes et le bouton du possédé (y 927) restent libres
-            if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugBackroomsRoom) return tip.At(960f, 918f, true); // finit au-dessus du bouton du possédé (y 927)
+            // plus large (x 900 à 1730) : trois lignes au plus, la bulle reste sous les quatre cases du vote secret (y 676 à 705)
+            if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugBackroomsRoom) { var bt = tip.At(900f, 918f, true); bt.w = 830f; return bt; } // finit au-dessus du bouton du possédé (y 927)
             // un événement dans son lieu (CombatScreen.Scenes.cs) : les réponses sont dans la moitié gauche ; la bulle se pose comme aux Backrooms,
             // au bas de la feuille de droite (x 884 à 1742), sur la phrase d'aide qui dit la même chose
             if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugSceneOn && DebugSceneObjets > 0) return tip.At(960f, 918f, true);

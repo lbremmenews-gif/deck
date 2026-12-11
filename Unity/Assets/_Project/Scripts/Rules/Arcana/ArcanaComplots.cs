@@ -30,7 +30,7 @@ namespace Deck.Rules.Arcana
                 Exorcisms++; FormerPossessed.Add(d); Reign = 0; Dime /= Math.Max(1, b.DimeInheritDivisor);
                 DimeGauge = Math.Max(0, DimeGauge - 1);
                 l.VoiceDelta = 0;
-                o.Lines.Add("C'était lui. Le marteau tombe, et quelque chose sort de " + l.Name + " par la bouche, comme une fumée qui aurait honte. Il est délivré : il revient parmi vous avec son jeu du premier jour.");
+                o.Lines.Add("C'était lui. Le marteau tombe, et quelque chose sort " + (l.Name.StartsWith("Le ") ? "du " + l.Name.Substring(3) : "de " + l.Name) + " par la bouche, comme une fumée qui aurait honte. Il est délivré : il revient parmi vous avec son jeu du premier jour.");
                 for (int i = 0; i < Party.Count; i++)
                 {
                     if (i == d) continue;

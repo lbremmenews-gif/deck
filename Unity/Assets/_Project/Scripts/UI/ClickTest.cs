@@ -168,6 +168,7 @@ namespace Deck.UI
                 if (lots.Contains("M")) { _parkPointer = true; yield return LotMenace(me); _parkPointer = false; }
                 if (lots.Contains("N")) { _parkPointer = true; yield return LotNouveaux(me); _parkPointer = false; }
                 if (lots.Contains("Z")) { _parkPointer = true; yield return LotSalemDecor(me); _parkPointer = false; }
+                if (lots.Contains("A")) { _parkPointer = true; yield return LotDelivrance(me); _parkPointer = false; }
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -1523,7 +1524,7 @@ namespace Deck.UI
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
             int ps = _c.Authority.Players.FirstOrDefault(p => View(p).hasFlow && View(p).flow.possessed);
             bool ok = _c.AdvanceUntil(ps, v => v.hasFlow && v.flow.plantsLeft > 0 && v.flow.plantOptions.Count > 0 && v.phase != "Combat" && !v.over, 8000);
-            if (!ok) { Check(false, "lot D : le possédé a une piste à glisser (pistes " + (View(ps).hasFlow ? View(ps).flow.plantsLeft : -1) + ", fin " + _c.Over + ")"); yield break; }
+            if (!ok) { Check(false, "lot A : le possédé a une piste à glisser (pistes " + (View(ps).hasFlow ? View(ps).flow.plantsLeft : -1) + ", fin " + _c.Over + ")"); yield break; }
             _c.SelectSeat(ps);
             Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
             int left0 = View(ps).flow.plantsLeft;
@@ -1544,7 +1545,7 @@ namespace Deck.UI
                 Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.6f);
                 yield return Shot("../indices/unity_sous_la_porte.png");
                 // le tableau d'enquête avec une piste cliquée (sa colonne soulignée) : la grande partie de robots finit souvent avant la Veillée, depuis que la vie est rare
-                if (Screen.DebugFocusFirstPiste()) { yield return new WaitForSecondsRealtime(0.5f); Check(Screen.DebugBoardOpen && Screen.DebugBoardFocus >= 0, "lot D : un clic sur une piste ouvre son procès-verbal, la colonne soulignée"); yield return Shot("../indices/unity_tableau_enquete.png"); }
+                if (Screen.DebugFocusFirstPiste()) { yield return new WaitForSecondsRealtime(0.5f); Check(Screen.DebugBoardOpen && Screen.DebugBoardFocus >= 0, "lot A : un clic sur une piste ouvre son procès-verbal, la colonne soulignée"); yield return Shot("../indices/unity_tableau_enquete.png"); }
                 else Debug.Log("[CLIC] lot D : aucune piste à cliquer dans le carnet");
                 Screen.DebugClosePopup();
             }
@@ -2652,6 +2653,135 @@ namespace Deck.UI
             GameLaunch.ClassId = launchCls;            _c.NewGame(11);
             _c.fullGame = full;
         }
+
+        /// <summary>
+        /// Lot A (avec « -deck-films ») : le film de la Délivrance. Un tribunal qui condamne le possédé, un tribunal qui condamne un innocent
+        /// (pas de film), puis un Jugement qui désigne le possédé. Le film part une fois, sans bruitage, avec du son ; le compte rendu est là
+        /// après ; la cinématique de possession du nouvel hôte vient après le film.
+        /// </summary>
+        private IEnumerator LotDelivrance(int me)
+        {
+            bool bots = _c.botsForOtherSeats;
+            if (!FilmPlayer.Enabled) { Check(false, "lot A : lancer avec « -deck-films »"); yield break; }
+            string guideSaved = SalemGuide.Enabled ? SalemGuide.DebugSaveState() : null;
+            if (guideSaved != null) SalemGuide.Restart();
+            // 1 et 2. Le tribunal : la première graine dont la partie de robots arrive au vote du tribunal
+            int seed = -1;
+            foreach (int s in new[] { 3, 5, 11, 13, 21, 29, 34, 42, 7, 9, 17, 19 })
+            {
+                _c.NewGame(s);
+                if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 1 && v.flow.tribunal.myVote == -2)) { seed = s; break; }
+            }
+            Debug.Log("[CLIC] lot A : graine " + seed + " (la première qui arrive au vote du tribunal)");
+            if (seed < 0) { Check(false, "lot A : une partie arrive au vote du tribunal"); yield break; }
+            // le tribunal juste, rejoué sur d'autres graines tant que le nouvel hôte n'est pas mon siège (sa cinématique vue de chez lui) ; puis un innocent
+            var seeds = new List<int> { seed };
+            foreach (int s in new[] { 5, 11, 13, 21, 29, 34, 42, 7 }) if (s != seed) seeds.Add(s);
+            DeliveranceHostSeen = false;
+            for (int pass = 0; pass < 6; pass++)
+            {
+                bool guilty = pass < 5;
+                if (guilty && pass > 0 && DeliveranceHostSeen) continue;
+                if (pass > 0)
+                {
+                    _c.NewGame(guilty ? seeds[pass] : seed);
+                    if (!_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 1 && v.flow.tribunal.myVote == -2)) { Debug.Log("[CLIC] lot A : la graine " + (guilty ? seeds[pass] : seed) + " n'arrive pas au tribunal"); continue; }
+                }
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                for (float w = 0f; _c.Ui.CinematicPlaying && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                Settle(); yield return new WaitForSecondsRealtime(0.8f);
+                int poss = _c.Authority.Players.FirstOrDefault(p => View(p).isTraitor);
+                int innocent = _c.Authority.Players.First(p => p != poss);
+                int target = guilty ? poss : innocent;
+                yield return DeliveranceVote(me, poss, guilty, "tribunal", "Le tribunal", () =>
+                {
+                    VoteAll(me, Deck.Rules.Flow.IntentKind.Accuse, p => p == target ? _c.Authority.Players.First(q => q != p) : target);
+                });
+            }
+            // 3. Le Jugement : désigné à patte levée par toute la table
+            _c.NewGame(43);
+            _c.botsForOtherSeats = false;
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+            for (float w = 0f; _c.Ui.CinematicPlaying && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            _c.Authority.Game.ForceEvent("jugement");
+            _c.SelectSeat(me);
+            Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle();
+            int possJ = _c.Authority.Players.FirstOrDefault(p => View(p).isTraitor);
+            yield return DeliveranceVote(me, possJ, true, "jugement", "Le Jugement", () =>
+            {
+                VoteAll(me, Deck.Rules.Flow.IntentKind.VoteEvent, p => p == possJ ? _c.Authority.Players.First(q => q != p) : possJ);
+            });
+            if (guideSaved != null) SalemGuide.DebugRestoreState(guideSaved);
+            _c.botsForOtherSeats = bots;
+        }
+
+        /// <summary>Chaque siège vote à son tour (le siège courant parle seul) ; le mien en dernier, pour que le verdict tombe sous mes yeux.</summary>
+        private void VoteAll(int me, Deck.Rules.Flow.IntentKind kind, System.Func<int, int> pick)
+        {
+            bool bots = _c.botsForOtherSeats; _c.botsForOtherSeats = false;
+            foreach (int p in _c.Authority.Players.Where(p => p != me).Concat(new[] { me })) { _c.SelectSeat(p); _c.Submit(PlayerIntent.Flow(p, kind, pick(p), -1, -1)); }
+            _c.SelectSeat(me); _c.botsForOtherSeats = bots;
+        }
+
+        private IEnumerator DeliveranceVote(int me, int poss, bool guilty, string where, string title, System.Action vote)
+        {
+            int films0 = _c.Ui.DebugDeliveranceFilms, sfx0 = Sfx.Played;
+            string cls = View(poss).flow.classId;
+            Debug.Log("[CLIC] lot A : " + where + ", possédé siège " + poss + " (" + cls + "), " + (guilty ? "la table le désigne" : "la table désigne un innocent"));
+            vote();
+            float t0 = Time.realtimeSinceStartup;
+            while (!FilmPlayer.Playing && Time.realtimeSinceStartup - t0 < 4f) yield return null;
+            if (!guilty)
+            {
+                yield return new WaitForSecondsRealtime(2f);
+                Check(_c.Ui.DebugDeliveranceFilms == films0 && !FilmPlayer.Current.StartsWith("delivrance_"), "Délivrance (" + where + ") : un innocent condamné, pas de film (« " + FilmPlayer.Current + " »)");
+                yield return Shot("../animations/unity_delivrance_" + where + "_innocent.png");
+                yield break;
+            }
+            sfx0 = Sfx.Played; // les bruitages comptent à partir du film (le verdict a sa cloche juste avant)
+            Check(_c.Ui.DebugDeliveranceFilms == films0 + 1 && _c.Ui.DebugDeliveranceFilm.StartsWith("delivrance_") && _c.Ui.DebugDeliveranceFilm.EndsWith("_" + cls),
+                "Délivrance (" + where + ") : le film part une fois (« " + _c.Ui.DebugDeliveranceFilm + " », " + (_c.Ui.DebugDeliveranceFilms - films0) + " film(s), dernier lancé « " + FilmPlayer.LastStarted + " »)");
+            yield return new WaitForSecondsRealtime(2.5f);
+            float lvl = Mathf.Max(Ears.OutputLevel(), Ears.RecentPeak);
+            // le film est sur sa propre toile par-dessus tout : la caméra de l'interface ne le voit pas, on prend la fenêtre entière
+            yield return new WaitForEndOfFrame();
+            { Texture2D tex = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes(Path.Combine(_dir, "../animations/unity_delivrance_" + where + "_film.png"), tex.EncodeToPNG()); Destroy(tex); }
+            Debug.Log("[CLIC] lot A : film « " + FilmPlayer.Current + " » à l'écran, " + where);
+            Check(lvl > 0.0003f, "Délivrance (" + where + ") : le film a du son (niveau de sortie " + lvl.ToString("0.0000") + ")");
+            for (float w = 0f; FilmPlayer.Playing && w < 30f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+            int sfxDuring = Sfx.Played - sfx0;
+            Check(sfxDuring == 0, "Délivrance (" + where + ") : aucun bruitage pendant le film (" + sfxDuring + ")");
+            bool cinema = false;
+            for (float w = 0f; w < 4f && !cinema; w += 0.1f) { cinema = _c.Ui.CinematicPlaying; yield return new WaitForSecondsRealtime(0.1f); }
+            int host = _c.Authority.Players.FirstOrDefault(p => View(p).isTraitor);
+            // au Jugement toute la table voit la cinématique (« est entré en toi » ou « dans une autre âme ») ; au tribunal, le seul nouvel hôte
+            bool want = where == "jugement" || host == me;
+            Debug.Log("[CLIC] lot A : après le film, nouvel hôte siège " + host + ", cinématique de possession " + (cinema ? "vue" : "pas vue") + " sur l'écran du siège " + _c.Seat + (want ? "" : " (il n'est pas le nouvel hôte)"));
+            if (want) Check(cinema, "Délivrance (" + where + ") : la cinématique de possession vient après le film" + (host == me ? " (chez le nouvel hôte)" : ""));
+            else Check(!cinema, "Délivrance (" + where + ") : un loyal ne voit pas la cinématique du nouvel hôte");
+            if (cinema) { yield return new WaitForSecondsRealtime(1f); yield return Shot("../animations/unity_delivrance_" + where + "_possession" + (host == me ? "_hote" : "") + ".png"); }
+            for (float w = 0f; _c.Ui.CinematicPlaying && w < 15f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+            yield return new WaitForSecondsRealtime(0.8f);
+            yield return Shot("../animations/unity_delivrance_" + where + "_apres" + (host == me ? "_hote" : "") + ".png");
+            string all = string.Join(" ", FindObjectsByType<TMPro.TMP_Text>(FindObjectsSortMode.None).Where(t => t.isActiveAndEnabled).Select(t => t.text));
+            Check(all.IndexOf(title, System.StringComparison.OrdinalIgnoreCase) >= 0, "Délivrance (" + where + ") : le compte rendu « " + title + " » est là après le film (écran " + Screen.DebugClueScreen + ")");
+            if (host == me && SalemGuide.Enabled)
+            {
+                // Salem attend « j'accepte » : aucune bulle sous l'écran « le sort est tombé sur toi », la bulle revient après
+                Debug.Log("[CLIC] lot A : écran du rôle, bulle de Salem « " + Screen.DebugGuideKey + " », en attente : " + Screen.DebugGuidePending + ", Salem attend : " + Screen.GuideWait);
+                Check(Screen.DebugGuideKey == "", "Délivrance (" + where + ") : pas de bulle de Salem sous l'écran du rôle (« " + Screen.DebugGuideKey + " »)");
+                _c.Ui.MarkRevealSeen(host); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                for (float w = 0f; Screen.DebugGuideKey == "" && w < 4f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+                Debug.Log("[CLIC] lot A : après « j'accepte », bulle de Salem « " + Screen.DebugGuideKey + " » (en attente : " + Screen.DebugGuidePending + ")");
+                Check(Screen.DebugGuideKey != "" || !Screen.DebugGuidePending, "Délivrance (" + where + ") : la bulle de Salem revient après « j'accepte »");
+                yield return new WaitForSecondsRealtime(0.6f);
+                yield return Shot("../animations/unity_delivrance_" + where + "_salem_apres_accepte.png");
+            }
+            if (host == me) DeliveranceHostSeen = true;
+            _c.Ui.MarkRevealSeen(host); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+        }
+        private bool DeliveranceHostSeen;
 
         /// <summary>Lot Z : le décor des combats de Salem (l'écriteau « C'EST PRÊT » en haut à droite), vu d'un loyal puis du possédé.</summary>
         private IEnumerator LotSalemDecor(int me)
