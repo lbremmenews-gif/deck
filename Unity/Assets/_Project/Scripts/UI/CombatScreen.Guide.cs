@@ -92,13 +92,15 @@ namespace Deck.UI
                 case F.FlowPhase.Bag:
                     return f.bag != null && f.bag.mine < 0 ? First("bagage") : null;
                 case F.FlowPhase.Election:
-                    return First(f.possessed ? "possede" : null, f.possessed ? "possede_carte" : null, "election");
+                    return First(f.possessed ? "possede" : null, f.possessed ? "possede_carte" : null, PossDime(f), PossFinal(f), "election");
                 case F.FlowPhase.Lantern:
                     if (f.grid == null) return null;
-                    return First(f.possessed ? "possede" : null, f.possessed ? "possede_carte" : null, f.grid.ballReady || f.grid.lantern >= 0 ? "boule_chef" : "boule_autres");
+                    return First(f.possessed ? "possede" : null, f.possessed ? "possede_carte" : null, PossDime(f), PossFinal(f), f.grid.ballReady || f.grid.lantern >= 0 ? "boule_chef" : "boule_autres");
                 case F.FlowPhase.GrandMap:
                     if (f.grid == null) return null;
-                    return First(f.possessed ? "possede" : null, f.possessed ? "possede_carte" : null, "carte", f.grid.totalSteps >= 1 ? "carte_hotel" : null);
+                    return First(f.possessed ? "possede" : null, f.possessed ? "possede_carte" : null,
+                        f.possessed && f.grid.coups.Exists(c => c.can) ? "possede_sabotage" : null, PossDime(f), PossFinal(f),
+                        "carte", f.grid.totalSteps >= 1 ? "carte_hotel" : null);
                 case F.FlowPhase.Place:
                     return First("lieu");
                 case F.FlowPhase.Combat:
@@ -112,7 +114,9 @@ namespace Deck.UI
                     if (me == null || !me.alive || me.ended || c.announcing) return null;
                     bool stuck = c.energy <= 0 || !c.hand.Exists(k => k.playable);
                     // dans l'ordre : jouer une carte, lire les anges, finir son tour ; au tour suivant, les mots expliqués au survol
-                    return First("combat_cartes", me.played >= 1 || stuck ? "combat_anges" : null, stuck ? "combat_fin" : null,
+                    // le possédé : son objectif secret, après sa première carte (il sait déjà jouer)
+                    bool obj = f.possessed && f.secret != null && !string.IsNullOrEmpty(f.secret.objectiveName) && (me.played >= 1 || stuck);
+                    return First("combat_cartes", obj ? "possede_objectif" : null, me.played >= 1 || stuck ? "combat_anges" : null, stuck ? "combat_fin" : null,
                         c.round >= 2 ? "combat_mots" : null);
                 }
                 case F.FlowPhase.Reward:
@@ -120,7 +124,8 @@ namespace Deck.UI
                     if (f.reward == null || f.reward.done || !_rewardIntroDone) return null;
                     return First(f.reward.packSize > 1 ? "paquets" : "souvenir");
                 case F.FlowPhase.Event:
-                    return f.evt != null && f.evt.stage == 0 && f.evt.myVote == -2 ? First("evenement") : null;
+                    if (f.evt == null || f.evt.stage != 0) return null;
+                    return First(f.evt.canSpoil && !f.evt.spoil ? "possede_gacher" : null, f.evt.myVote == -2 ? "evenement" : null);
                 case F.FlowPhase.Hotel:
                     if (f.hotel == null || f.hotel.ready) return null;
                     bool slot = f.hotel.slot != null && f.hotel.slot.open;
@@ -134,11 +139,17 @@ namespace Deck.UI
                     if (f.tribunal.stage == 0) return f.tribunal.deposed ? null : First("depositions");
                     return f.tribunal.myVote == -2 ? First("tribunal") : null;
                 case F.FlowPhase.Council:
-                    return First("conseil");
+                    return First("conseil", f.possessed && f.council != null && f.council.canTrap ? "possede_piege" : null);
                 default:
                     return null;
             }
         }
+
+        /// <summary>Le possédé a de la Dîme : la bulle qui dit d'où elle vient et à quoi elle sert.</summary>
+        private static string PossDime(F.FlowView f) => f.possessed && f.secret != null && f.secret.active && f.secret.dime > 0 ? "possede_dime" : null;
+
+        /// <summary>Le possédé arrive au dernier étage : ce qui rendra son Melchisédech plus fort.</summary>
+        private static string PossFinal(F.FlowView f) => f.possessed && f.grid != null && f.grid.on && f.grid.floors > 1 && f.grid.floor >= f.grid.floors - 1 ? "possede_final" : null;
 
         /// <summary>À chaque image : la bulle qui va avec l'écran, son arrivée, sa respiration, sa sortie.</summary>
         private void TickGuide(float now)
@@ -194,6 +205,12 @@ namespace Deck.UI
         {
             if (tip == null) return null;
             F.FlowView f = Flow;
+            // l'objectif du combat, écrit dans la bulle
+            if (tip.text != null && tip.text.Contains("{objectif}"))
+            {
+                string o = f != null && f.secret != null && !string.IsNullOrEmpty(f.secret.objectiveName) ? "« " + f.secret.objectiveName + " »" : "dans l'ONGLET SOMBRE";
+                tip = new SalemGuide.Tip { key = tip.key, text = tip.text.Replace("{objectif}", o), x = tip.x, y = tip.y, bottom = tip.bottom, w = tip.w, reader = tip.reader, strip = tip.strip };
+            }
             // les Backrooms : sur la feuille scotchée au mur (x 884 à 1742), sur la phrase d'aide (y 735) ; les portes et le bouton du possédé (y 927) restent libres
             if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugBackroomsRoom) return tip.At(960f, 918f, true); // finit au-dessus du bouton du possédé (y 927)
             // un événement dans son lieu (CombatScreen.Scenes.cs) : les réponses sont dans la moitié gauche ; la bulle se pose comme aux Backrooms,
