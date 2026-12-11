@@ -228,7 +228,7 @@ namespace Deck.UI
                     int hand = -1, en = -1; bool done = s.ready, alive = s.hp > 0; int hp = s.hp, max = s.maxHp;
                     if (combat)
                         foreach (F.HeroV h in f.combat.heroes)
-                            if (h.player == s.player) { hand = h.handCount; en = h.energy; done = h.ended; hp = h.hp; max = h.maxHp; alive = h.alive; }
+                            if (h.player == s.player) { hand = h.handCount; en = h.energy; done = h.ended; hp = ShownHpOf(h.id, h.hp); max = h.maxHp; alive = h.alive || hp > 0; }
                     rows.Add((s.classId, hp, max, hand, done, s.name, alive, en, s));
                 }
             }

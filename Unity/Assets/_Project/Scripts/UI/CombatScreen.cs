@@ -412,6 +412,10 @@ namespace Deck.UI
             _log = log ?? Array.Empty<EventLine>();
             _seats = seats ?? new GreyboxUI.SeatBarInfo();
             if (seatChanged) { CancelAim(); ClosePopup(); }
+            // les cartes qui vont recevoir un coup dans ce lot : leur vie ne bouge qu'à l'impact (UpdateUnit, LandHit), y compris dans la colonne des autres
+            _holdHp.Clear();
+            if (animate && !seatChanged && newLines != null && view != null && view.phase == "Combat" && !view.over)
+                foreach (EventLine l in newLines) if (l.kind == "Damaged" && l.targetId >= 0) _holdHp.Add(l.targetId);
 
             DrawSeatBar();
             UpdateBanner();
@@ -438,6 +442,9 @@ namespace Deck.UI
                 SyncHand(view, animate && !seatChanged);
                 UpdateHud(view);
                 if (animate && !seatChanged && newLines != null && newLines.Count > 0) { Animate(newLines); fed = true; }
+                ReleaseHeld();
+                UnitW meU = _unitsById.Values.FirstOrDefault(x => x.mine && x.hero);
+                if (meU != null && meU.deferredHp >= 0 && meU.shownHp >= 0 && _hpTopT != null) _hpTopT.text = meU.shownHp + "/" + meU.maxHp;
                 FellDeadFoes(view, animate && !seatChanged);
                 FinalizeDying();
             }
@@ -647,6 +654,8 @@ namespace Deck.UI
             public float shownScale = 1f;
             public int pendingHits;
             public float deferredTarget = -1f;
+            // le chiffre des PV et l'armure suivent les coups à l'écran : ils ne changent qu'à l'impact (retour des bêta-testeurs du 11 déc.)
+            public int shownHp = -1, deferredHp = -1, shownBlock = -1, deferredBlock = -1;
             public string vfxClass;
             public bool mine, dead;
             // la chute du héros (CombatScreen.HeroFall.cs) : couché ou non, heure de la chute et du redressement, croix sur les yeux
@@ -888,21 +897,21 @@ namespace Deck.UI
             else uw.nameT.text = Caps(u.name);
             uw.maxHp = Mathf.Max(1, u.maxHp);
             float ratio = Mathf.Clamp01(u.hp / (float)uw.maxHp);
-            if (uw.lastHp >= 0 && u.hp < uw.lastHp && animate && uw.pendingHits == 0) { uw.shakeStart = Now; uw.recoilStart = Now; }
-            if (uw.pendingHits > 0) uw.deferredTarget = ratio;
-            else uw.target = ratio;
-            if (uw.lastHp < 0 || !animate) { uw.shown = ratio; uw.target = ratio; uw.trailShown = ratio; }
+            // Des coups vont tomber sur cette carte (lignes Damaged du lot qui arrive, ou coups encore en route) : la barre, le chiffre
+            // des PV et l'armure attendent les impacts et descendent coup par coup (retour des bêta-testeurs du 11 décembre : « la vie
+            // des héros doit baisser au fur et à mesure des attaques »). Avant, l'écran posait la nouvelle vie avant même l'élan de l'ange.
+            bool hold = animate && uw.lastHp >= 0 && (uw.pendingHits > 0 || _holdHp.Contains(uw.id));
+            if (uw.lastHp >= 0 && u.hp < uw.lastHp && animate && !hold) { uw.shakeStart = Now; uw.recoilStart = Now; }
+            if (hold) { uw.deferredTarget = ratio; uw.deferredHp = u.hp; uw.deferredBlock = u.block; if (uw.shownHp < 0) uw.shownHp = uw.lastHp; if (uw.shownBlock < 0) uw.shownBlock = u.block; }
+            else { uw.target = ratio; uw.shownHp = u.hp; uw.shownBlock = u.block; uw.deferredHp = -1; uw.deferredBlock = -1; }
+            if (uw.lastHp < 0 || !animate) { uw.shown = ratio; uw.target = ratio; uw.trailShown = ratio; uw.deferredTarget = -1f; uw.shownHp = u.hp; uw.deferredHp = -1; uw.shownBlock = u.block; uw.deferredBlock = -1; }
             uw.lastHp = u.hp;
-            uw.hpT.text = u.hp + " / " + u.maxHp;
+            uw.hpT.text = uw.shownHp + " / " + u.maxHp;
             uw.dead = !u.alive;
             // un héros à terre : sa carte se couche, des croix sur les yeux (HeroFall) ; plus de carte grisée restée debout
             if (uw.hero) SyncHeroFall(uw, u, animate && !first);
             else if (uw.card != null) uw.card.color = u.alive ? Color.white : new Color(0.55f, 0.52f, 0.5f, 0.75f);
-            if (uw.blockRt != null)
-            {
-                uw.blockRt.gameObject.SetActive(u.block > 0);
-                uw.blockT.text = u.block.ToString();
-            }
+            ShowBlock(uw);
             if (uw.pastille != null)
             {
                 uw.pastille.sprite = _art != null ? _art.Ui(u.endedTurn ? "pastille_pret" : "pastille_attente") : null;
@@ -1988,6 +1997,55 @@ namespace Deck.UI
             _animEnd = Mathf.Max(_animEnd, Mathf.Max(cursor, hit));
         }
 
+        /// <summary>Les cartes qui vont recevoir un coup dans le lot qui arrive (rempli juste avant SyncUnits, vidé après Animate).</summary>
+        private readonly HashSet<int> _holdHp = new HashSet<int>();
+        /// <summary>Tests : un coup a fait descendre le chiffre des PV d'une carte à l'impact (cible, avant, après).</summary>
+        public string DebugLastHpStep = "";
+
+        /// <summary>Un coup touche la carte : le chiffre des PV descend de ce coup ; au dernier coup en route, PV et armure prennent leur vraie valeur.</summary>
+        private void LandHit(UnitW uw, int amount)
+        {
+            int before = uw.shownHp;
+            if (uw.deferredHp >= 0 && uw.shownHp >= 0 && amount > 0) uw.shownHp = Mathf.Max(uw.deferredHp, uw.shownHp - amount);
+            if (uw.pendingHits == 0)
+            {
+                if (uw.deferredHp >= 0) { uw.shownHp = uw.deferredHp; uw.deferredHp = -1; }
+                if (uw.deferredBlock >= 0) { uw.shownBlock = uw.deferredBlock; uw.deferredBlock = -1; }
+            }
+            if (uw.hpT != null && uw.shownHp >= 0) uw.hpT.text = uw.shownHp + " / " + uw.maxHp;
+            ShowBlock(uw);
+            if (uw.mine && _hpTopT != null && uw.shownHp >= 0) _hpTopT.text = uw.shownHp + "/" + uw.maxHp;
+            if (uw.hero && !uw.mine && before != uw.shownHp && _v != null) { _othersSig = "?"; DrawOthers(_v); } // la colonne des autres suit aussi
+            if (before != uw.shownHp) DebugLastHpStep = uw.id + " : " + before + " → " + uw.shownHp;
+        }
+
+        private static void ShowBlock(UnitW uw)
+        {
+            if (uw.blockRt == null) return;
+            uw.blockRt.gameObject.SetActive(uw.shownBlock > 0);
+            uw.blockT.text = Mathf.Max(0, uw.shownBlock).ToString();
+        }
+
+        /// <summary>Après Animate : une carte retenue sans aucun coup en route (ligne sans impact dessiné) prend tout de suite sa vraie valeur.</summary>
+        private void ReleaseHeld()
+        {
+            foreach (int id in _holdHp)
+            {
+                if (!_unitsById.TryGetValue(id, out UnitW uw) || uw.pendingHits > 0) continue;
+                if (uw.deferredTarget >= 0f) { uw.target = uw.deferredTarget; uw.deferredTarget = -1f; }
+                LandHit(uw, 0);
+            }
+            _holdHp.Clear();
+        }
+
+        /// <summary>Tests : la vie montrée d'une carte, la vraie vie qui attend les impacts (-1 : aucune), les coups encore en route.</summary>
+        public (int shown, int deferred, int pending) DebugHpState(int unitId)
+            => _unitsById.TryGetValue(unitId, out UnitW uw) ? (uw.shownHp, uw.deferredHp, uw.pendingHits) : (-1, -1, 0);
+
+        /// <summary>La vie montrée d'une carte de héros (colonne des autres) : celle d'avant les coups encore en route.</summary>
+        private int ShownHpOf(int unitId, int hp)
+            => _unitsById.TryGetValue(unitId, out UnitW uw) && uw.shownHp >= 0 && (uw.deferredHp >= 0 || _holdHp.Contains(unitId)) ? uw.shownHp : hp;
+
         /// <summary>Chiffre qui éclate à l'encre sur la cible ; les dégâts font trembler la carte et la barre de vie.</summary>
         private void Pop(int targetId, string text, Color color, string picto, float at, bool damage, int amount = 0, bool punch = false)
         {
@@ -1999,6 +2057,7 @@ namespace Deck.UI
                 {
                     uw.pendingHits = Mathf.Max(0, uw.pendingHits - 1);
                     uw.liftUntil = Now + 1.3f; // la cible sort du voile pour encaisser
+                    LandHit(uw, amount);
                     if (uw.pendingHits == 0 && uw.deferredTarget >= 0f) { uw.target = uw.deferredTarget; uw.deferredTarget = -1f; }
                     // plusieurs coups à suivre (le révélé, Melchisédech : 3 intentions dans le même tour) : la barre descend à chaque coup,
                     // pas toute d'un coup au dernier (retour bêta du 9 décembre : « tous les dégâts tombent en même temps »)

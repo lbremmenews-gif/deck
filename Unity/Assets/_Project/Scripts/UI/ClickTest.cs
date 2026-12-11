@@ -2969,6 +2969,8 @@ namespace Deck.UI
             if (LocalGameController.BotsAfterMe && mine != null && foeV != null)
                 Check(LocalGameController.DebugPacedSteps == 0 && LocalGameController.DebugBotsWaited, "en combat, les robots attendent que j'aie fini mon tour (" + LocalGameController.DebugPacedSteps + " geste(s) pendant mon tour)");
             Screen.DebugLastAllyStart = -1f; Screen.DebugFirstAngelStart = -1f;
+            int myUnit = View(me).myUnitId;
+            int hpBefore = Screen.DebugHpState(myUnit).shown;
             if (View(me).phase == "Combat" && !View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
             Debug.Log("[CLIC] lot S : ma fin du tour : " + LocalGameController.DebugLastIntent + ", fin " + View(me).endedTurn + ", manche " + View(me).round);
             for (int k = 1; k <= 3; k++) { yield return new WaitForSecondsRealtime(0.9f); yield return Shot("../animations/unity_allies_" + k + ".png"); }
@@ -2981,6 +2983,19 @@ namespace Deck.UI
             t0 = Time.realtimeSinceStartup;
             while (View(me).phase == "Combat" && View(me).round == round0 && Time.realtimeSinceStartup - t0 < 40f) yield return null;
             Check(View(me).phase != "Combat" || View(me).round > round0, "la manche se termine quand les robots ont fini leur tour");
+            // La vie de mon héros ne baisse qu'à l'impact des coups, coup par coup (retour des bêta-testeurs du 11 décembre).
+            if (View(me).phase == "Combat")
+            {
+                var st = Screen.DebugHpState(myUnit);
+                int real = View(me).heroes.Where(h => h.id == myUnit).Select(h => h.hp).DefaultIfEmpty(-1).First();
+                Debug.Log("[CLIC] lot S : vie de mon héros à l'arrivée des coups : avant " + hpBefore + ", montrée " + st.shown + ", vraie " + real + ", coups en route " + st.pending);
+                if (real >= 0 && hpBefore >= 0 && real < hpBefore)
+                    Check(st.shown == hpBefore && st.pending > 0, "la vie de mon héros ne baisse pas avant l'impact des coups (montrée " + st.shown + ", avant " + hpBefore + ", vraie " + real + ", " + st.pending + " coup(s) en route)");
+                float tw = Time.realtimeSinceStartup;
+                while (Screen.DebugHpState(myUnit).pending > 0 && Time.realtimeSinceStartup - tw < 8f) yield return null;
+                var end = Screen.DebugHpState(myUnit);
+                if (real >= 0) Check(end.shown == real, "après les coups, la vie montrée est la vraie (" + end.shown + " / " + real + ", dernier pas : " + Screen.DebugLastHpStep + ")");
+            }
             t0 = Time.realtimeSinceStartup;
             while (!Screen.DebugStrikesPlaying && Screen.DebugAngelActs == 0 && Time.realtimeSinceStartup - t0 < 6f) yield return null;
             yield return new WaitForSecondsRealtime(0.7f);
