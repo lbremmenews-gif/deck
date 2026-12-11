@@ -39,6 +39,52 @@
  "calques": [
   {
    "frames": [
+    "scene_halo_blanc"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 520,
+   "y": 760,
+   "w": 1040,
+   "h": 624,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.2,
+   "alphaT": 6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_arc_nuage"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 685,
+   "y": 370,
+   "w": 330,
+   "h": 80,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 46,
+   "bx": 60,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_arc_scintille_0",
     "",
     "scene_arc_scintille_1",

@@ -6,6 +6,75 @@
  "calques": [
   {
    "frames": [
+    "scene_rais"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 260,
+   "y": 330,
+   "w": 1240,
+   "h": 1240,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 5,
+   "rotT": 23,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.35,
+   "alphaT": 7,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 450,
+   "y": 610,
+   "w": 820,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 26,
+   "bobT": 13,
+   "bx": 30,
+   "alphaMin": 0.35,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 470,
+   "y": 520,
+   "w": 700,
+   "h": 640,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -30,
+   "bobT": 17,
+   "bx": -24,
+   "alphaMin": 0.2,
+   "alphaT": 7,
+   "phase": 3,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_jugement_oeil_0",
     "scene_jugement_oeil_1",
     "scene_jugement_oeil_2",

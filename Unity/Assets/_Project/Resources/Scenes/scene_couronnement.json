@@ -6,6 +6,75 @@
  "calques": [
   {
    "frames": [
+    "scene_couronnement_rai"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 280,
+   "y": 640,
+   "w": 640,
+   "h": 880,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.3,
+   "alphaT": 6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_couronnement_poussiere_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 290,
+   "y": 650,
+   "w": 460,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -22,
+   "bobT": 12,
+   "bx": 10,
+   "alphaMin": 0.3,
+   "alphaT": 6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_couronnement_poussiere_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 290,
+   "y": 650,
+   "w": 460,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 18,
+   "bobT": 15,
+   "bx": -10,
+   "alphaMin": 0.25,
+   "alphaT": 8,
+   "phase": 4,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_couronnement_rayons"
    ],
    "durees": [],

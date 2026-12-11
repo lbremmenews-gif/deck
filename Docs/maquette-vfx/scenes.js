@@ -49,13 +49,15 @@ function readEvents() {
   let css = ''; for (const k in F) css += '@font-face{font-family:"' + k + '";src:url(data:font/ttf;base64,' + fs.readFileSync(path.join(fonts, F[k])).toString('base64') + ');}\n';
   await p.setContent('<html><head><style>' + css + '</style></head><body style="margin:0"></body></html>');
   await p.evaluate(async names => { await Promise.all(names.map(n => document.fonts.load('30px "' + n + '"'))); await document.fonts.ready; }, Object.keys(F));
-  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'scenekit.js']) await p.addScriptTag({ path: path.join(HERE, f) });
+  // le papier de l'intro : sa matière passe sur chaque décor et chaque pièce (peinture.js)
+  await p.evaluate(async src => { const img = new Image(); img.src = src; await img.decode(); window.__papier = img; }, 'data:image/png;base64,' + fs.readFileSync(path.join(HERE, 'outils/papier.png')).toString('base64'));
+  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'scenekit.js']) await p.addScriptTag({ path: path.join(HERE, f) });
   for (const f of fs.readdirSync(path.join(HERE, 'scenes')).filter(f => f.endsWith('.js')).sort()) await p.addScriptTag({ path: path.join(HERE, 'scenes', f) });
   const events = readEvents();
   const ids = await p.evaluate(() => Object.keys(window.SCENES));
   const want = ONLY.length ? ids.filter(i => ONLY.includes(i)) : ids;
   const metaOf = (model, file) => { if (fs.existsSync(file + '.meta')) return; const m = fs.readFileSync(model, 'utf8').replace(/^guid: .*$/m, 'guid: ' + crypto.randomBytes(16).toString('hex')); fs.writeFileSync(file + '.meta', m); };
-  const UI_META = path.join(RES, 'Ui/porte_neon.png.meta'), DEC_META = path.join(RES, 'Decors/backrooms_piece.png.meta'), JSON_META = path.join(RES, 'Audio/voix_off.json.meta');
+  const UI_META = path.join(RES, 'Ui/porte_neon.png.meta'), DEC_META = [path.join(RES, 'Decors/backrooms_piece.jpg.meta'), path.join(RES, 'Decors/backrooms_piece.png.meta')].find(f => fs.existsSync(f)), JSON_META = path.join(RES, 'Audio/voix_off.json.meta');
   fs.mkdirSync(path.join(RES, 'Scenes'), { recursive: true });
   if (!fs.existsSync(path.join(RES, 'Scenes.meta'))) fs.writeFileSync(path.join(RES, 'Scenes.meta'), fs.readFileSync(path.join(RES, 'Ui.meta'), 'utf8').replace(/^guid: .*$/m, 'guid: ' + crypto.randomBytes(16).toString('hex')));
   // l'étiquette des réponses : une seule pour tous les lieux
@@ -63,7 +65,12 @@ function readEvents() {
   for (const k of Object.keys(shared)) { const f = path.join(RES, 'Ui', k + '.png'); fs.writeFileSync(f, Buffer.from(shared[k].split(',')[1], 'base64')); metaOf(UI_META, f); }
   for (const id of want) {
     const out = await p.evaluate(({ id, ev, mock, film }) => window.SK.build(id, ev, mock, film), { id, ev: events[id] || null, mock: !!MOCKS, film: Number(process.env.FILM || 0) });
-    const dec = path.join(RES, 'Decors', 'scene_' + id + '.png'); fs.writeFileSync(dec, Buffer.from(out.decor.split(',')[1], 'base64')); metaOf(DEC_META, dec);
+    // le décor part en JPEG (qualité 0,95) : peint avec le grain du papier, un PNG pèse 3 Mo, le JPEG 300 Ko, sans différence à l'œil.
+    // Unity le charge par son nom, sans extension ; le .meta de l'ancien PNG suit (même guid).
+    const dec = path.join(RES, 'Decors', 'scene_' + id + '.jpg'), old = path.join(RES, 'Decors', 'scene_' + id + '.png');
+    if (fs.existsSync(old)) fs.unlinkSync(old);
+    if (fs.existsSync(old + '.meta')) { if (fs.existsSync(dec + '.meta')) fs.unlinkSync(old + '.meta'); else fs.renameSync(old + '.meta', dec + '.meta'); }
+    fs.writeFileSync(dec, Buffer.from(out.decor.split(',')[1], 'base64')); metaOf(DEC_META, dec);
     for (const k of Object.keys(out.pieces)) { const f = path.join(RES, 'Ui', k + '.png'); fs.writeFileSync(f, Buffer.from(out.pieces[k].split(',')[1], 'base64')); metaOf(UI_META, f); }
     const js = path.join(RES, 'Scenes', 'scene_' + id + '.json'); fs.writeFileSync(js, JSON.stringify(out.spec, null, 1) + '\n'); metaOf(JSON_META, js);
     if (MOCKS && out.mock) { fs.mkdirSync(MOCKS, { recursive: true }); fs.writeFileSync(path.join(MOCKS, id + '.png'), Buffer.from(out.mock.split(',')[1], 'base64')); }

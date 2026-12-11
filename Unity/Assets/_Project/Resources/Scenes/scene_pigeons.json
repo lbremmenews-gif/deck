@@ -39,6 +39,29 @@
  "calques": [
   {
    "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 716,
+   "y": 430,
+   "w": 300,
+   "h": 300,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.6,
+   "alphaT": 0.9,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_pigeons_yeux",
     ""
    ],

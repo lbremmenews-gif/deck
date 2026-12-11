@@ -6,6 +6,68 @@
  "calques": [
   {
    "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 490,
+   "y": 400,
+   "w": 380,
+   "h": 380,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.75,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_serrure_applique",
+    "",
+    "scene_serrure_applique",
+    "",
+    "scene_serrure_applique"
+   ],
+   "durees": [
+    3.3,
+    0.08,
+    0.12,
+    0.06,
+    1.9
+   ],
+   "sons": [
+    "",
+    "neon",
+    "",
+    "",
+    ""
+   ],
+   "volume": 0.1,
+   "x": 1576,
+   "y": 400,
+   "w": 380,
+   "h": 380,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_serrure_serrure",
     "",
     "scene_serrure_serrure",

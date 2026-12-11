@@ -6,6 +6,102 @@
  "calques": [
   {
    "frames": [
+    "scene_marteau_rais"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 850,
+   "y": 540,
+   "w": 1700,
+   "h": 1080,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.3,
+   "alphaT": 7,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_marteau_pollen_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 950,
+   "y": 670,
+   "w": 1900,
+   "h": 660,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -20,
+   "bobT": 11,
+   "bx": 26,
+   "alphaMin": 0.3,
+   "alphaT": 6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_marteau_pollen_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 950,
+   "y": 670,
+   "w": 1900,
+   "h": 660,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 16,
+   "bobT": 14,
+   "bx": -22,
+   "alphaMin": 0.25,
+   "alphaT": 8,
+   "phase": 3,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_marteau_feuille",
+    ""
+   ],
+   "durees": [
+    9,
+    2
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1670,
+   "y": 360,
+   "w": 60,
+   "h": 40,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 40,
+   "rotT": 2.6,
+   "bob": 300,
+   "bobT": 22,
+   "bx": 60,
+   "alphaMin": 0.6,
+   "alphaT": 11,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_marteau_marteau_1",
     "scene_marteau_marteau_0"
    ],

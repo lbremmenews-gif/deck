@@ -144,9 +144,9 @@
    "sons": [],
    "volume": 0.4,
    "x": 440,
-   "y": 970,
+   "y": 955,
    "w": 880,
-   "h": 220,
+   "h": 250,
    "px": 0.5,
    "py": 0.5,
    "rot": 0,
@@ -158,6 +158,52 @@
    "alphaT": 3,
    "phase": 0,
    "devant": true
+  },
+  {
+   "frames": [
+    "scene_champ_pollen_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 580,
+   "w": 880,
+   "h": 560,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -18,
+   "bobT": 9,
+   "bx": 40,
+   "alphaMin": 0.3,
+   "alphaT": 6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_champ_pollen_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 580,
+   "w": 880,
+   "h": 560,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 14,
+   "bobT": 12,
+   "bx": -34,
+   "alphaMin": 0.25,
+   "alphaT": 8,
+   "phase": 2,
+   "devant": false
   },
   {
    "frames": [

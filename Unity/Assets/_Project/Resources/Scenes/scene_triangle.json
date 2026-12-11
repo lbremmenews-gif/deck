@@ -55,6 +55,75 @@
  "calques": [
   {
    "frames": [
+    "scene_halo_vert"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 640,
+   "w": 520,
+   "h": 312,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.3,
+   "alphaT": 4.4,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_triangle_brume_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 440,
+   "w": 880,
+   "h": 160,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 31,
+   "bx": 70,
+   "alphaMin": 0.5,
+   "alphaT": 9,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_triangle_brume_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 440,
+   "w": 880,
+   "h": 160,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 43,
+   "bx": -90,
+   "alphaMin": 0.4,
+   "alphaT": 12,
+   "phase": 5,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_triangle_chaussette"
    ],
    "durees": [],

@@ -15,14 +15,14 @@ window.SCENES.lieu_bras = S => {
   });
   S.layout('objets');
   S.decor((x, r) => {
-    G.ciel(S, x, { ground: 720, seed: 47, top: '#d6d3c8', bottom: '#efe5d0' });
+    G.ciel(S, x, { ground: 720, seed: 47, heure: 'gris', sx: 450, sy: 250 });
     // la tringle
     K.line(x, r, [[40, 316], [860, 310]], 7, C.INK, 0.2); [40, 860].forEach(px => K.blob(x, r, px, 313, 9, 9, C.BRASS, 3));
     // le billot et son hachoir
-    K.shape(x, r, [[150, 790], [370, 786], [380, 900], [140, 904]], '#8a5a36', 5);
+    S.P.ombre(x, 260, 904, 150, 18, 0.4, '#232a3c'); S.P.ombre(x, 630, 902, 100, 12, 0.35, '#232a3c'); S.P.forme(x, r, [[150, 790], [370, 786], [380, 900], [140, 904]], '#9a6a40', '#4a2c1a', 5);
     K.blob(x, r, 260, 788, 112, 22, '#c9a47a', 4.5); [30, 52, 74].forEach(rr => K.blob(x, r, 260, 788, rr, rr * 0.2, null, 1.4));
     K.shape(x, r, [[300, 760], [356, 744], [366, 772], [312, 788]], '#c9ccd0', 4); K.line(x, r, [[358, 756], [420, 736]], 7, '#5b3f2a', 0.2);
-    S.vignette(x, 0.2, 450, 560, 420, 1200);
+    G.lumiere(S, x, { cx: 300, cy: 760, r: 620 });
     S.support(x, r, 'feuille');
   });
   // quatre manches vides, une par joueur
@@ -41,5 +41,6 @@ window.SCENES.lieu_bras = S => {
     K.shape(x, r, [[566, 770], [694, 768], [700, 800], [560, 802]], '#fbf8f0', 4); K.line(x, r, [[566, 784], [696, 782]], 1.6, C.STONE2, 0.3);
   });
   S.objet({ option: 9, piece: linen, tag: [640, 960, 300, 92], son: 'feuilles' });
+  G.vie(S, { sx: 450, sy: 250, ground: 720 });
   S.bruit('chaine', 8, 0.12, 2);
 };

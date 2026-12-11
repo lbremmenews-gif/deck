@@ -13,12 +13,12 @@ window.SCENES.lieu_sacre = S => {
   });
   S.layout('objets');
   S.decor((x, r) => {
-    G.ciel(S, x, { ground: 700, seed: 43, top: '#d9d2e2', bottom: '#f3eadb' });
+    G.ciel(S, x, { ground: 700, seed: 43, heure: 'or', sx: 450, sy: 470 });
     // deux bannières qui tombent du ciel
-    [[90, C.RED], [790, C.BLUE]].forEach(b => { K.shape(x, r, [[b[0] - 34, -10], [b[0] + 34, -10], [b[0] + 34, 300], [b[0], 270], [b[0] - 34, 300]], b[1], 5); K.blob(x, r, b[0], 120, 16, 16, C.YELLOW, 3); });
+    [[90, C.RED], [790, C.BLUE]].forEach(b => { S.P.forme(x, r, [[b[0] - 34, -10], [b[0] + 34, -10], [b[0] + 34, 300], [b[0], 270], [b[0] - 34, 300]], b[1], S.P.mix(b[1], '#1a1020', 0.45), 5); K.blob(x, r, b[0], 120, 16, 16, C.YELLOW, 3); });
     // un tapis rouge sous les tabourets
-    K.shape(x, r, [[40, 830], [840, 824], [870, 900], [20, 906]], '#a84a3a', 5); K.shape(x, r, [[60, 842], [820, 836], [840, 890], [44, 894]], null, 2);
-    S.vignette(x, 0.18, 450, 560, 420, 1200);
+    S.P.ombre(x, 446, 906, 440, 22, 0.35, '#6a3a1a'); S.P.forme(x, r, [[40, 830], [840, 824], [870, 900], [20, 906]], '#c2412b', '#7c2420', 5); [130, 330, 530, 730].forEach(cx => S.P.ombre(x, cx, 868, 66, 10, 0.4)); K.shape(x, r, [[60, 842], [820, 836], [840, 890], [44, 894]], null, 2);
+    G.lumiere(S, x, { cx: 450, cy: 600 });
     S.support(x, r, 'parchemin');
   });
   // quatre tabourets de velours, un par joueur
@@ -34,10 +34,11 @@ window.SCENES.lieu_sacre = S => {
   // la couronne, au-dessus, qui passe d'un tabouret à l'autre
   const crown = k => S.piece('couronne_' + k, 60 + k * 200, 420, 200, 200, (x, r) => {
     const cx = 130 + k * 200, cy = 540;
-    S.glow(x, cx, cy, 90, 0.5, '255,220,120');
+    S.P.halo(x, cx, cy, 96, '255,226,130', 0.7);
     K.shape(x, r, [[cx - 48, cy + 26], [cx - 52, cy - 22], [cx - 26, cy], [cx, cy - 34], [cx + 26, cy], [cx + 52, cy - 22], [cx + 48, cy + 26]], C.YELLOW, 4.5);
     [[cx - 52, cy - 26], [cx, cy - 38], [cx + 52, cy - 26]].forEach(q => K.blob(x, r, q[0], q[1], 7, 7, C.RED, 2.5));
     K.blob(x, r, cx, cy + 12, 8, 8, C.BLUE, 2.5);
   });
+  G.vie(S, { sx: 450, sy: 470, ground: 700 });
   S.calque({ frames: [crown(0), crown(1), crown(2), crown(3), crown(2), crown(1)], durees: [1.6, 1.6, 1.6, 1.6, 1.6, 1.6], sons: ['', 'tictac', '', 'tictac', '', 'tictac'], volume: 0.12, bob: -8, bobT: 1.8 });
 };

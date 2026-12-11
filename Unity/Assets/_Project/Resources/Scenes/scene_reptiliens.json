@@ -6,6 +6,52 @@
  "calques": [
   {
    "frames": [
+    "scene_halo_or"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1690,
+   "y": 200,
+   "w": 600,
+   "h": 600,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.7,
+   "alphaT": 3.4,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 320,
+   "y": 580,
+   "w": 520,
+   "h": 560,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 24,
+   "bobT": 14,
+   "bx": 0,
+   "alphaMin": 0.2,
+   "alphaT": 6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
     "",
     "scene_reptiliens_paupiere_0.5",
     "scene_reptiliens_paupiere_1",

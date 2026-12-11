@@ -39,6 +39,58 @@
  "calques": [
   {
    "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 760,
+   "y": 334,
+   "w": 320,
+   "h": 320,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.7,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_agents_bruine_0",
+    "scene_agents_bruine_1",
+    "scene_agents_bruine_2"
+   ],
+   "durees": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 710,
+   "y": 680,
+   "w": 660,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
     "",
     "scene_agents_flash",
     ""

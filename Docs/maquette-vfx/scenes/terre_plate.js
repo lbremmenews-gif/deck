@@ -3,23 +3,39 @@
 // et « La Terre est ronde » (une feuille roulée en boule). Le micro grésille, on froisse du papier.
 window.SCENES = window.SCENES || {};
 window.SCENES.terre_plate = S => {
-  const { C, K } = S;
+  const { C, K, P } = S;
   S.layout('objets');
+  S.sansFiche();
+  const JOUR = [[520, 420], [640, 420], [900, 1100], [560, 1100]];
   S.decor((x, r) => {
-    x.fillStyle = '#e8dcc0'; x.fillRect(0, 0, 1920, 1080);
-    for (let i = 0; i < 24; i++) K.line(x, r, [[i * 84, 0], [i * 84, 700]], 1.4, '#d6c8a6', 0.5);
-    K.shape(x, r, [[-10, 700], [1930, 700], [1930, 1090], [-10, 1090]], '#b99a6a', 6);
-    for (let i = 0; i < 12; i++) K.line(x, r, [[-10, 740 + i * 30], [1930, 740 + i * 30]], 1.4, '#a5865a', 0.4);
+    // la salle des fêtes, en fin d'après-midi : lambris, parquet, une guirlande d'ampoules, le soleil qui entre par la fenêtre du fond
+    P.ciel(x, 0, 700, [[0, '#d9c49a'], [1, '#ecdcb8']]);
+    for (let i = 0; i < 24; i++) K.line(x, r, [[i * 84, 0], [i * 84, 560]], 1.4, '#c9b488', 0.5);
+    P.forme(x, r, [[-10, 560], [1930, 560], [1930, 704], [-10, 704]], '#a87a4a', '#6a4426', 5); for (let i = 0; i < 16; i++) K.shape(x, r, [[i * 126 + 14, 582], [i * 126 + 112, 582], [i * 126 + 112, 690], [i * 126 + 14, 690]], null, 2);
+    // la fenêtre : dehors, l'horizon. Il est parfaitement droit, bien sûr.
+    P.forme(x, r, [[500, 420], [660, 420], [660, 560], [500, 560]], '#7a5a3a', '#4a3020', 5); P.ciel(x, 432, 548, [[0, '#8fc0e0'], [0.62, '#fbe6b0'], [0.63, '#6a9a5a'], [1, '#4a7a4a']], 512, 648); K.line(x, r, [[580, 432], [580, 548]], 4, '#4a3020', 0.1); K.line(x, r, [[512, 490], [648, 490]], 4, '#4a3020', 0.1);
+    P.plancher(x, r, 700, 1090, 700, { c0: '#c9a06a', c1: '#5a3a20', n: 18, vy: 380, large: 3800 });
+    // des chaises empilées, un balai : on a rangé après la dernière réunion
+    [0, 1, 2].forEach(k => { K.line(x, r, [[790, 700 - k * 16], [790, 600 - k * 16]], 5, '#3a3a44', 0.2); K.shape(x, r, [[780, 640 - k * 16], [850, 640 - k * 16], [856, 652 - k * 16], [776, 652 - k * 16]], '#c2412b', 3); }); K.line(x, r, [[850, 700], [850, 652]], 5, '#3a3a44', 0.2);
     // la banderole
-    K.shape(x, r, [[40, 300], [860, 300], [850, 380], [50, 384]], C.CREAM, 5);
+    P.ombre(x, 450, 392, 420, 14, 0.3);
+    P.forme(x, r, [[40, 300], [860, 300], [850, 380], [50, 384]], '#fbf2d8', '#e0cfa0', 5);
     S.text(x, 'SOCIÉTÉ DE LA TERRE PLATE', 450, 326, 24, C.RED, { spacing: 3, max: 760 });
     S.text(x, 'MEMBRES SUR TOUT LE GLOBE', 450, 360, 17, C.INK, { spacing: 4, max: 760 });
     // les guirlandes
     for (let k = 0; k < 2; k++) for (let i = 0; i < 9; i++) K.shape(x, r, [[70 + i * 90, 400 + k * 30], [110 + i * 90, 400 + k * 30], [90 + i * 90, 430 + k * 30]], [C.RED, C.YELLOW, C.BLUE][(i + k) % 3], 2);
     // le pied de la carte-pizza
+    P.ombre(x, 660, 868, 90, 12, 0.45);
     K.line(x, r, [[650, 650], [650, 860]], 8, C.INK, 0.2); K.blob(x, r, 650, 864, 60, 12, C.GREY, 3);
+    // la lumière : le soir qui vient, le soleil de la fenêtre sur le parquet, les ampoules
+    P.lumiere(x, { ombre: '#3a2040', force: 0.4, flou: 20, feux: [{ x: 450, y: 420, r: 620, k: 0.9, c: '255,214,140', a: 0.16 }, { x: 580, y: 490, r: 260, k: 1 }, { x: 420, y: 760, r: 560, k: 0.8 }, { x: 1313, y: 560, r: 760, k: 0.7 }], formes: [c => P.poly(c, JOUR, '#fff')] });
+    P.rayon(x, JOUR, '255,226,150', 0.2, 20);
+    S.fiche(x);
     S.support(x, r, 'fiche');
+    P.vignette(x, 0.45, 760, 560, 700, 1350, '30,14,30');
   });
+  [0, 1, 2, 3, 4, 5, 6, 7].forEach(i => S.halo(96 + i * 100, 296, 34, { c: 'or', min: 0.45, T: 1.6 + (i % 3) * 0.5, phase: i * 0.4 }));
+  { const jour = S.piece('jour', 480, 400, 460, 690, (x, r) => { P.rayon(x, JOUR, '255,236,170', 0.22, 18); P.poussiere(x, r, 540, 440, 860, 1040, 40, '255,244,200', { min: 1, max: 3 }); }, { brut: 1 }); S.calque({ frames: [jour], alphaMin: 0.5, alphaT: 5 }); }
   // la carte du monde en forme de pizza : elle tourne
   const pizza = S.piece('pizza', 540, 470, 220, 220, (x, r) => {
     K.blob(x, r, 650, 580, 104, 104, '#e8b25a', 6); K.blob(x, r, 650, 580, 88, 88, '#5fa3b0', 3);

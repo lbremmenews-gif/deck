@@ -3,27 +3,35 @@
 // Le marteau tape tout seul. « UNE FOIS PAR ÉTAGE » au pochoir. Mise en page « heros » : on désigne qui l'on juge.
 window.SCENES = window.SCENES || {};
 window.SCENES.jugement = S => {
-  const { C, K } = S;
+  const { C, K, P } = S;
   S.layout('heros');
+  S.sansFiche();
   S.decor((x, r) => {
-    S.sky(x, 0, 700, '#d9dbe3', '#efe7d2');
-    // les colonnes du fond et le nuage qui sert de plancher
-    [620, 900, 1180, 1460, 1740].forEach(cx => { S.box(x, r, cx - 34, 380, cx + 34, 690, '#e6dfcf', 5); S.box(x, r, cx - 48, 360, cx + 48, 386, '#d8ccb0', 4); });
-    for (let i = 0; i < 14; i++) K.blob(x, r, i * 150 - 20, 700 + (i % 2) * 12, 120, 46, '#f4f1ea', 4);
-    K.shape(x, r, [[-10, 712], [1930, 712], [1930, 1090], [-10, 1090]], '#f4f1ea', 0);
+    const G = window.CARTE;
+    // la salle d'audience, posée sur un nuage, au dernier soleil : il est juste derrière la chaise du juge
+    G.ciel(S, x, { ground: 700, seed: 81, heure: 'soir', sx: 260, sy: 330, loinX: 1830 });
+    // les colonnes du fond, et leur fronton cassé
+    [620, 900, 1180, 1460, 1740].forEach(cx => P.colonne(x, r, cx, 350, 694, 68, { c0: '#f3e6d0', c1: '#9a7a8a' }));
+    P.forme(x, r, [[560, 300], [1800, 300], [1800, 352], [560, 352]], '#f3e6d0', '#b0909a', 5); P.forme(x, r, [[540, 300], [1180, 190], [1820, 300]], '#f6ead6', '#b89aa0', 5);
+    K.ring(x, r, 1180, 262, 26, 16, 13, 8, '#c2412b', 2.5);
     // les bancs vides, au fond à droite
-    for (let k = 0; k < 3; k++) S.box(x, r, 1500, 560 + k * 46, 1900, 580 + k * 46, C.WOOD, 4);
+    for (let k = 0; k < 3; k++) { P.forme(x, r, [[1500, 560 + k * 46], [1900, 560 + k * 46], [1900, 580 + k * 46], [1500, 580 + k * 46]], '#8a5a36', '#4a2c1a', 4); }
     S.bande(x, r, 'planches');
     // l'estrade et la chaise haute du juge
-    S.box(x, r, 40, 820, 480, 990, '#c99a5b', 6); S.box(x, r, 60, 800, 460, 830, C.WOOD, 5); K.line(x, r, [[52, 900], [470, 898]], 2, C.WOOD2, 0.5);
-    S.box(x, r, 150, 360, 370, 410, C.WOOD, 5); S.box(x, r, 170, 400, 350, 800, '#8a6a46', 5);
+    P.ombre(x, 300, 996, 300, 20, 0.5, '#34204e');
+    P.forme(x, r, [[40, 820], [480, 820], [480, 990], [40, 990]], '#d9aa6a', '#7a4a2a', 6); P.forme(x, r, [[60, 800], [460, 800], [460, 830], [60, 830]], '#8a5a36', '#5a3820', 5); K.line(x, r, [[52, 900], [470, 898]], 2, C.WOOD2, 0.5);
+    P.forme(x, r, [[150, 360], [370, 360], [370, 410], [150, 410]], '#8a5a36', '#4a2c1a', 5); P.forme(x, r, [[170, 400], [350, 400], [350, 800], [170, 800]], '#a07a50', '#4a2c1a', 5);
+    [[150, 340], [370, 340]].forEach(q => K.blob(x, r, q[0], q[1], 14, 18, C.BRASS, 3));
     // la robe noire, vide, assise bien droite
-    K.shape(x, r, [[190, 560], [260, 470], [330, 560], [350, 800], [170, 800]], C.NIGHT, 6);
-    K.shape(x, r, [[214, 520], [260, 430], [306, 520], [292, 570], [228, 570]], C.NIGHT2, 5);
-    S.text(x, 'UNE FOIS PAR ÉTAGE', 260, 1030 - 70, 20, C.INK, { spacing: 4 });
-    S.vignette(x, 0.18, 960, 560, 600, 1200);
+    P.forme(x, r, [[190, 560], [260, 470], [330, 560], [350, 800], [170, 800]], '#2c2a38', '#08070c', 6);
+    P.forme(x, r, [[214, 520], [260, 430], [306, 520], [292, 570], [228, 570]], '#1c1a26', '#050408', 5);
+    S.text(x, 'UNE FOIS PAR ÉTAGE', 260, 1030 - 70, 20, '#fbf2d8', { spacing: 4 });
+    G.lumiere(S, x, { cx: 260, cy: 560, r: 620, force: 0.36, feux: [{ x: 260, y: 900, r: 420, sy: 0.5, k: 0.9 }, { x: 1035, y: 748, r: 760, sy: 0.18, k: 1 }] });
+    S.fiche(x);
     S.enseigne(x, r, 'pierre');
+    S.cartel(x, r);
   });
+  window.CARTE.vie(S, { sx: 260, sy: 330, sansNuage: 1 });
   // l'œil dans la capuche : fermé, entrouvert, ouvert
   const eye = k => S.piece('oeil_' + k, 226, 470, 70, 60, (x, r) => {
     if (k === 0) { K.line(x, r, [[238, 500], [284, 500]], 3, C.CREAM, 0.3); return; }

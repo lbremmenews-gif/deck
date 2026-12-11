@@ -39,6 +39,56 @@
  "calques": [
   {
    "frames": [
+    "scene_rais"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 790,
+   "y": 250,
+   "w": 840,
+   "h": 840,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 8,
+   "rotT": 30,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.3,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_pyramides_chaleur_0",
+    "scene_pyramides_chaleur_1"
+   ],
+   "durees": [
+    0.4,
+    0.4
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 685,
+   "w": 880,
+   "h": 90,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.3,
+   "alphaT": 2,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_pyramides_soucoupe"
    ],
    "durees": [
