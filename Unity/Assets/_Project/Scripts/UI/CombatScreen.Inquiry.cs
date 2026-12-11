@@ -307,6 +307,7 @@ namespace Deck.UI
             F.FlowView f = _v.flow;
             int me = _v.playerId;
             ClosePopup();
+            MarkCarnetRead();
             _popupOpen = true;
             DebugClueScreen = "tableau";
             _boardOpen = true;

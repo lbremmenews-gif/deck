@@ -189,6 +189,9 @@ namespace Deck.UI
 
         public void Submit(PlayerIntent intent) => OnIntent(intent);
 
+        /// <summary>Tests : tout ce qu'un siège a reçu depuis le début de la partie (lignes privées comprises).</summary>
+        public IReadOnlyList<EventLine> LogOf(int seat) => _logs.TryGetValue(seat, out List<EventLine> l) ? l : new List<EventLine>();
+
         public void SelectSeat(int seat)
         {
             _seat = seat;

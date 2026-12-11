@@ -663,7 +663,16 @@ namespace Deck.FlowTests
                             Assert.Equal(before + 1, g.ViewFor(to).fiches.Count);
                             Assert.Equal(gv.fiches[0].text, copy.text);
                             Assert.Equal(gv.fiches[0].from >= 0 ? gv.fiches[0].from : giver, copy.from);
-                            Assert.Contains(g.Drain(), e => e.kind == "partage" && e.vis == 0 && !e.text.Contains(copy.text));
+                            List<FlowEvent> said = g.Drain();
+                            Assert.Contains(said, e => e.kind == "partage" && e.vis == 0 && !e.text.Contains(copy.text));
+                            // l'écran prévient celui qui la reçoit (billet) et dit le geste aux autres : qui montre, à qui (retour de Loïc du 11 déc.)
+                            Assert.Contains(said, e => e.kind == "partage" && e.actor == giver && e.target == to);
+                            FlowEvent got = Assert.Single(said, e => e.kind == "fiche");
+                            Assert.True(got.vis == 1 && got.forPlayer == to && got.target == to);
+                            Assert.Equal("montree", got.vfx);
+                            Assert.Equal(copy.title, got.card);
+                            Assert.Contains(copy.text, got.text);
+                            Assert.True(ArcanaGame.Visible(got, to) && !ArcanaGame.Visible(got, giver));
                             Assert.Equal(0, g.ViewFor(0).seats[giver].shares);
                             shared++;
                         }

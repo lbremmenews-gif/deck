@@ -104,6 +104,7 @@ namespace Deck.UI
             DrawFez(v, f, newLines, animate);
             DrawAbduction(f, newLines, v.playerId);
             DrawOmen(newLines);
+            DrawShares(v, newLines);
             DrawGridStep(v, f);
             RefreshStrokes();
             RefreshFelt();
@@ -1148,6 +1149,7 @@ namespace Deck.UI
             foreach (TextMeshProUGUI t in _bottomNotes) if (t != null) t.alpha = talk ? 0f : 1f;
             if (_v != null && _v.phase != "Combat") Juice.ClearChains(); // aucun « ×N / dégâts » ne survit au combat, même animé en retard
             TickFez(now);
+            TickShares();
             TickPencil();
             for (int i = 0; i < _mapAnim.Count; i++) _mapAnim[i](now, st);
             if (_vocalT != null)

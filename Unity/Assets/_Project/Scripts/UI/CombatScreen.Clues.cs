@@ -582,6 +582,7 @@ namespace Deck.UI
             Local(dc.rectTransform, 16, 18, 26, 26);
             TextMeshProUGUI n = Txt(dc.transform, f.fiches.Count.ToString(), 14, UiKit.Ink, true); n.margin = Vector4.zero;
             UiKit.Stretch(n.rectTransform);
+            KeepCarnetBadge(dc, n);   // rouge tant qu'une fiche montrée (ou glissée sous la porte) n'est pas vue : CombatScreen.Share.cs
             TipOnText(holder, "Le tableau d'enquête", "Tes fiches, les procès-verbaux des combats, et qui soupçonne qui. Un clic droit sur un joueur y plante ton épingle.");
             return x;
         }

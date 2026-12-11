@@ -50,8 +50,10 @@ namespace Deck.UI
             if (ficheCount == 0) return;
             if (left <= 0)
             {
-                TextMeshProUGUI done = Txt(_popup, "Tu as déjà montré une fiche.", 18, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+                TextMeshProUGUI done = Txt(_popup, ShareGiverLine(me), 18, CountGrey, false, TextAlignmentOptions.MidlineLeft);
                 done.fontStyle = FontStyles.Italic;
+                done.textWrappingMode = TextWrappingModes.NoWrap;
+                done.enableAutoSizing = true; done.fontSizeMin = 13; done.fontSizeMax = 18;
                 PlaceTL(done.rectTransform, 360, 820, 400, 32);
                 return;
             }

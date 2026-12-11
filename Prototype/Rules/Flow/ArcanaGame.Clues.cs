@@ -570,7 +570,10 @@ namespace Deck.Rules.Flow
         {
             _carnet[seat].Add(f);
             string origin = f.From >= 0 ? NameOf(f.From) + " te montre une fiche. " : f.Slipped ? "Un billet glissé sous ta porte, sans signature. " : "";
-            Say("fiche", origin + FicheTitle(f.Kind) + ". " + FicheText(f.Kind, f.A, f.B, f.Answer), 1, seat, "fiche_" + (f.Kind == KindPesee ? "pesee" : f.Kind == KindFlair ? "flair" : f.Kind == KindPiste ? "piste" : "temoin"));
+            // privé ; vfx « montree » (un joueur la montre, même une fiche qui venait de sous sa porte) ou « billet » (glissée sous la porte), card = le titre seul : l'écran en fait un billet bien visible
+            _events.Add(new FlowEvent { kind = "fiche", text = origin + FicheTitle(f.Kind) + ". " + FicheText(f.Kind, f.A, f.B, f.Answer), vis = 1, forPlayer = seat,
+                key = "fiche_" + (f.Kind == KindPesee ? "pesee" : f.Kind == KindFlair ? "flair" : f.Kind == KindPiste ? "piste" : "temoin"),
+                target = seat, vfx = f.From >= 0 ? "montree" : f.Slipped ? "billet" : "", card = FicheTitle(f.Kind) });
         }
 
         private FicheV FicheOf(Fiche f, int index) => new FicheV
