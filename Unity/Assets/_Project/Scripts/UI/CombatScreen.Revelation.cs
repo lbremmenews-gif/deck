@@ -53,6 +53,7 @@ namespace Deck.UI
                 _revealBtn = (RectTransform)b.transform;
                 _revealBtn.name = "Se révéler";
                 _revealT = b.GetComponentInChildren<TextMeshProUGUI>();
+                DebugTarget("reveal", b.targetGraphic);
                 TipOnText(_revealBtn, "Se révéler",
                     "Une seule fois dans la partie. Tu quittes la table et tu prends la place des anges, sous ta forme démoniaque, avec les cartes de Melchisédech. "
                     + "Si tu gagnes ce combat, la partie est finie : tu l'emportes. Si tu le perds, tu reviens avec ton jeu du premier jour, et Melchisédech entre dans l'un de vous, au hasard.");

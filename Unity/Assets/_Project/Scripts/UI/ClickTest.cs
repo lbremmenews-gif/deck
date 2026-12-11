@@ -2639,8 +2639,22 @@ namespace Deck.UI
                 bool can = _c.AdvanceUntil(poss, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow.grid != null && v.flow.grid.canReveal), 8000) && !View(poss).over;
                 if (!can) { Debug.Log("[CLIC] lot N : " + kv.Key + ", pas de Révélation possible"); Check(false, "Révélation possible pour " + kv.Key); continue; }
                 _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
-                Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.4f);
-                Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.6f);
+                // Loïc, 11 déc. (bêta n° 4) : « on ne peut plus se révéler ». Deux VRAIS clics de souris sur le bouton (avant : appel direct),
+                // pour voir ce qui pourrait passer par-dessus (bulle de Salem, billet, bandeau…).
+                Vector2 rp = Screen.DebugTargetStage("reveal");
+                string under = HitsAt(rp);
+                Debug.Log("[CLIC] lot N : bouton SE RÉVÉLER en " + rp + " ; dessous : " + under);
+                int sent0 = Screen.DebugRevealSent, clicks0 = Screen.DebugRevealClicks;
+                if (rp.x > -900f)
+                {
+                    yield return Click(rp); yield return new WaitForSecondsRealtime(0.4f);
+                    string label = Screen.DebugRevealLabel;
+                    yield return Click(rp); yield return new WaitForSecondsRealtime(0.6f);
+                    Check(Screen.DebugRevealSent == sent0 + 1 && View(poss).flow.grid.revelation,
+                        "deux vrais clics sur SE RÉVÉLER : le possédé se révèle (" + kv.Key + " ; clics reçus " + (Screen.DebugRevealClicks - clicks0) + ", après le 1er « " + label + " » ; dessous : " + under + ")");
+                }
+                else Check(false, "le bouton SE RÉVÉLER est à l'écran du possédé (" + kv.Key + ")");
+                if (!View(poss).flow.grid.revelation) { Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.4f); Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.6f); }
                 _c.SelectSeat(loyal); Settle();
                 // on attend que tout se taise (bandeau, coups, rayons) avant de juger la carte
                 float t0 = Time.realtimeSinceStartup;
