@@ -2962,17 +2962,22 @@ namespace Deck.UI
             var cbv = View(me).flow?.combat;
             var mine = cbv?.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.pick == 0);
             var foeV = cbv?.foes.FirstOrDefault(f => f.alive);
+            LocalGameController.DebugBotsWaited = false;
             if (mine != null && foeV != null) _c.Submit(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.PlayCard, mine.index, foeV.id, -1));
-            else _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
+            // Les robots attendent que j'aie fini mon tour (retour des bêta-testeurs du 11 décembre : moi, puis les robots, puis les anges).
+            yield return new WaitForSecondsRealtime(2.5f);
+            if (LocalGameController.BotsAfterMe && mine != null && foeV != null)
+                Check(LocalGameController.DebugPacedSteps == 0 && LocalGameController.DebugBotsWaited, "en combat, les robots attendent que j'aie fini mon tour (" + LocalGameController.DebugPacedSteps + " geste(s) pendant mon tour)");
+            Screen.DebugLastAllyStart = -1f; Screen.DebugFirstAngelStart = -1f;
+            if (View(me).phase == "Combat" && !View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
+            Debug.Log("[CLIC] lot S : ma fin du tour : " + LocalGameController.DebugLastIntent + ", fin " + View(me).endedTurn + ", manche " + View(me).round);
             for (int k = 1; k <= 3; k++) { yield return new WaitForSecondsRealtime(0.9f); yield return Shot("../animations/unity_allies_" + k + ".png"); }
             float t0 = Time.realtimeSinceStartup;
             while (Screen.DebugAllyActs < 3 && Time.realtimeSinceStartup - t0 < 25f) yield return null;
             Check(LocalGameController.DebugPacedSteps >= 3, "les robots jouent un geste à la fois (" + LocalGameController.DebugPacedSteps + " gestes ; phase du déroulé " + _c.Authority.Game.Phase + ", rythme " + LocalGameController.BotPace + ", robots " + _c.botsForOtherSeats + ", ma carte : " + LocalGameController.DebugLastIntent + ", ma vue " + View(me).phase + " fin " + View(me).endedTurn + ", dernier refus d'un robot : " + LocalGameController.DebugBotRefusal + ", écran occupé " + _c.Ui.CombatBusy.ToString("0.0") + " s)");
             Check(Screen.DebugAllyActs >= 3, "les cartes des alliés font leur action à l'écran (" + Screen.DebugAllyActs + " actions vues)");
-            // Je passe mon tour : quand les robots ont fini, les anges frappent, et on le voit.
-            Debug.Log("[CLIC] lot S : avant ma fin du tour, manche " + View(me).round + ", robots : " + string.Join(" | ", _c.Authority.Players.Where(p => p != me).Select(p => p + " fin " + View(p).endedTurn + " énergie " + (View(p).flow?.combat?.energy ?? -1) + " main " + (View(p).flow?.combat?.hand.Count ?? -1))));
-            if (View(me).phase == "Combat" && !View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
-            Debug.Log("[CLIC] lot S : ma fin du tour : " + LocalGameController.DebugLastIntent + ", fin " + View(me).endedTurn + ", manche " + View(me).round);
+            // Quand les robots ont fini, les anges frappent, et on le voit.
+            Debug.Log("[CLIC] lot S : robots : " + string.Join(" | ", _c.Authority.Players.Where(p => p != me).Select(p => p + " fin " + View(p).endedTurn + " énergie " + (View(p).flow?.combat?.energy ?? -1) + " main " + (View(p).flow?.combat?.hand.Count ?? -1))));
             t0 = Time.realtimeSinceStartup;
             while (View(me).phase == "Combat" && View(me).round == round0 && Time.realtimeSinceStartup - t0 < 40f) yield return null;
             Check(View(me).phase != "Combat" || View(me).round > round0, "la manche se termine quand les robots ont fini leur tour");
@@ -2981,6 +2986,8 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.7f);
             yield return Shot("../animations/unity_anges_frappent.png");
             if (View(me).phase == "Combat") Check(Screen.DebugAngelActs >= 1, "les anges frappent à l'écran (" + Screen.DebugAngelActs + " suites de coups vues)");
+            if (Screen.DebugFirstAngelStart >= 0f)
+                Check(Screen.DebugLastAllyStart >= 0f && Screen.DebugLastAllyStart < Screen.DebugFirstAngelStart, "à l'écran, les cartes des robots passent avant les coups des anges (dernière carte d'un robot à " + Screen.DebugLastAllyStart.ToString("0.00") + ", premier coup d'ange à " + Screen.DebugFirstAngelStart.ToString("0.00") + ")");
             else Debug.Log("[CLIC] lot S : le combat a fini avant le tour des anges (rien à vérifier pour leurs coups)");
             yield return new WaitForSecondsRealtime(2.5f);
             LocalGameController.BotPace = pace;

@@ -503,6 +503,21 @@ namespace Deck.Rules.Flow
             return false;
         }
 
+        /// <summary>
+        /// Vrai si ce siège a encore un geste à faire dans le tour de combat en cours : héros debout, libre, qui n'a pas fini son tour,
+        /// hors de l'annonce de Melchisédech. Les robots attendent que les vrais joueurs aient fini avant de jouer, pour que l'ordre
+        /// se voie : les joueurs, puis les robots, puis les anges (retour des bêta-testeurs du 11 décembre : en solo, les anges
+        /// frappaient « avant que les robots jouent leurs cartes » : les robots jouaient au début de la manche, avant même le joueur).
+        /// </summary>
+        public bool SeatCanAct(int seat)
+        {
+            if (!Started || seat < 0 || seat >= N || Phase != FlowPhase.Combat || Combat == null || Combat.Over || Combat.Announcing) return false;
+            int hero = HeroOf(seat);
+            if (hero == BossId) return false;
+            HeroUnit h = Combat.Heroes.FirstOrDefault(x => x.Id == hero);
+            return h != null && h.Alive && !h.Ended && h.Jailed == 0;
+        }
+
         /// Fait jouer à la place de Melchisédech quand son joueur est absent (ou un robot).
         public void AutoBoss()
         {
@@ -1930,7 +1945,8 @@ namespace Deck.Rules.Flow
             bool designate = _ev.Naming || _ev.Mode == VoteMode.Designate;
             if (designate)
             {
-                if (_ev.Options.Count > 0) e.text += " " + _ev.Options[0].Text;
+                // la règle (quand il y en a une) dit déjà ce que promet le choix : la phrase de l'option s'y répétait (lot R, 11 déc.)
+                if (_ev.Options.Count > 0 && string.IsNullOrEmpty(_ev.Rules)) e.text += " " + _ev.Options[0].Text;
                 for (int i = 0; i < N; i++)
                     e.options.Add(new OptionV { index = i, label = Run.Party[i].Name, text = Run.Party[i].ClassId, allowed = !_ev.Naming || i != seat });
                 if (_ev.Naming) e.options.Add(new OptionV { index = -1, label = "Rien à déclarer", text = "" });

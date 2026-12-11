@@ -1822,6 +1822,9 @@ namespace Deck.UI
         }
         /// <summary>Tests : cartes d'un autre héros dont l'action a été lancée à l'écran ; suites de coups d'anges lancées.</summary>
         public int DebugAllyActs, DebugAngelActs;
+        /// <summary>Tests (lot S) : heure d'écran (Now) de la dernière carte d'un autre héros montrée, et du premier coup d'ange montré
+        /// depuis la remise à -1. L'ordre voulu : les cartes des robots d'abord, les anges ensuite.</summary>
+        public float DebugLastAllyStart = -1f, DebugFirstAngelStart = -1f;
         /// <summary>Tests : heure (non ralentie) où ma dernière carte a fait son action à l'écran.</summary>
         public float DebugMyActAt = -10f;
         /// <summary>Tests : chaque lot reçu par l'écran de combat est écrit dans le journal (taille, cartes jouées, animé ou non).</summary>
@@ -1867,6 +1870,7 @@ namespace Deck.UI
                         bool mine = _v != null && src >= 0 && src == _v.myUnitId;
                         float start = mine ? Mathf.Max(now, _myCardNext) : Mathf.Max(now, cursor);
                         if (mine) _myCardNext = start + 0.3f;
+                        else DebugLastAllyStart = Mathf.Max(DebugLastAllyStart, start);
                         int ak = ActKindAt(lines, li);
                         bool bless = ak != 0 && BlessesAlly(lines, li, src);
                         At(start, () => { StartAttack(src, Now); Act(src, ak); if (bless) ShowClassVfx(src, true); if (!mine) DebugAllyActs++; else DebugMyActAt = Time.unscaledTime; }); // l'encre de classe ne part plus quand on frappe ; seules les bénédictions du Hibou gardent leurs rayons
@@ -1887,6 +1891,7 @@ namespace Deck.UI
                             if (seq == null || seq.src != l.sourceId || l.sourceId != lastMonster)
                             {
                                 seq = BeginStrikes(lines, li, Mathf.Max(now + 0.15f, cursor));
+                                if (DebugFirstAngelStart < 0f) DebugFirstAngelStart = Mathf.Max(now + 0.15f, cursor);
                                 StrikeElanAt(seq);
                                 DebugAngelActs++;
                                 lastMonster = l.sourceId;
@@ -1912,6 +1917,7 @@ namespace Deck.UI
                         {
                             float start = Mathf.Max(now + 0.15f, cursor);
                             int src = l.sourceId;
+                            if (DebugFirstAngelStart < 0f) DebugFirstAngelStart = start;
                             At(start, () => { StartAttack(src, Now); Act(src, 0); });
                             DebugAngelActs++;
                             hit = start + hitDelay;
