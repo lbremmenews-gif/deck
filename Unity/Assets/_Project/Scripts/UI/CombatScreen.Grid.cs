@@ -1373,7 +1373,9 @@ namespace Deck.UI
             _popupOpen = true;
             RectTransform root = UiKit.Rect(MapOverlayName, _popup);
             UiKit.Stretch(root);
-            Image veil = GridBox(root, new Color(0.114f, 0.102f, 0.137f, 0.62f), "Voile");
+            // un voile presque plein : sous la feuille (y 964 et plus bas), un texte de l'écran du dessous coupé par le bord se lisait à moitié
+            // (PC, bêta n° 3 : « qu'il y a dessous. », « Carole Hotels. » sous la carte ouverte par-dessus un lieu)
+            Image veil = GridBox(root, new Color(0.114f, 0.102f, 0.137f, 0.9f), "Voile");
             PlaceTL(veil.rectTransform, -200f, 66f, StageW + 400f, StageH + 400f);
             veil.raycastTarget = true;
             var vb = veil.gameObject.AddComponent<Button>();
