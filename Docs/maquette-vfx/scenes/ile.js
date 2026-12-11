@@ -32,7 +32,7 @@ window.SCENES.ile = S => {
   // le carnet de vol, ouvert, les noms noircis
   const log = S.piece('carnet', 90, 670, 330, 200, (x, r) => {
     K.shape(x, r, [[100, 690], [410, 680], [414, 850], [104, 860]], '#f6efdc', 5); K.line(x, r, [[256, 686], [258, 856]], 2, C.INK, 0.4);
-    S.text(x, 'MANIFESTE DE VOL', 180, 708, 12, C.RED, { spacing: 1 });
+    S.text(x, 'MANIFESTE', 180, 708, 12, C.RED, { spacing: 1 }); S.text(x, 'DE VOL', 330, 704, 12, C.RED, { spacing: 1 });
     for (let k = 0; k < 6; k++) { x.fillStyle = C.INK; x.fillRect(122 + (k % 2) * 10, 730 + k * 20, 100 - (k % 3) * 18, 11); x.fillRect(276, 730 + k * 20, 110 - (k % 2) * 30, 11); }
   });
   S.objet({ option: 0, piece: log, tag: [230, 930, 330, 118], son: 'feuilles' });
