@@ -404,6 +404,10 @@ namespace Deck.Rules.Flow
         public string rule = "";
         public string ruleState = "";
         public int bound = -1;                        // héros auquel l'ange est lié (-1 : aucun)
+        public string link = "";                      // le dessin du héros que sa règle désigne : coeur (son préféré), miroir (son modèle), regard, echo ; vide : personne
+        public int linkHero = -1;                     // … et ce héros (id d'unité), -1 sinon
+        public string linkTitle = "";                 // pour la bulle au survol de ce dessin : un titre…
+        public string linkText = "";                  // … et une phrase complète, avec les deux noms
         public string strike = "";                   // le coup qu'on voit quand il frappe un héros : Resources/Strikes/coup_<strike> (16 images, impact à l'image 5)
         public string strikeAll = "";                // le coup qu'on voit quand il frappe toute la table (rejoué sur chaque héros, en cascade)
         public string death = "";                    // comment sa carte finit quand il tombe : Resources/Deaths/mort_<death> (16 images, 12 par seconde ; la carte disparaît à l'image 1)
@@ -418,6 +422,9 @@ namespace Deck.Rules.Flow
         public int target = -1;    // id d'unité du héros visé, -1 sinon
         public bool hidden;
         public string text = "";
+        public string title = "";  // pour la bulle au survol : le nom du coup…
+        public string help = "";   // … et une phrase complète (qui est visé, combien, ce que ça fait)
+        public string picto = "";  // la clé du dessin d'un coup qui a le sien (attend, ecluse, projecteur, tampon, rature, braise, appel, index), vide sinon
     }
 
     [Serializable]

@@ -1890,6 +1890,7 @@ namespace Deck.Rules.Flow
                     id = f.Id, foeId = f.FoeId, name = f.Name, hp = f.Hp, maxHp = f.MaxHp, gobbleAt = f.GobbleAt, armor = f.Armor, alive = f.Hp > 0, force = f.Force, weak = f.Weak,
                     intentText = f.Intent ?? "", playedBySomeone = f.PlayedBySomeone,
                     ruleName = f.RuleName ?? "", rule = f.Rule ?? "", ruleState = f.RuleState ?? "", bound = f.Bound, finger = f.Finger, cage = f.Cage,
+                    link = f.Link ?? "", linkHero = f.LinkHero, linkTitle = f.LinkTitle ?? "", linkText = f.LinkText ?? "",
                     strike = FlowContent.StrikeOf(f.FoeId), strikeAll = FlowContent.StrikeAllOf(f.FoeId), death = FlowContent.DeathOf(f.FoeId)
                 };
                 if (f.Marks != null) fv.marks.AddRange(f.Marks);
@@ -1906,7 +1907,7 @@ namespace Deck.Rules.Flow
                     else if (f.Finger == 0 || f.Finger == 4) fv.strike = "doigt";
                 }
                 foreach (IntentView iv in f.Intents)
-                    fv.intents.Add(new IntentV { kind = iv.Hidden && iv.Text == "?" ? "inconnu" : IntentKindName(iv.Kind), value = iv.Amount, hits = iv.Hits, target = iv.Target, hidden = iv.Hidden, text = iv.Text ?? "" });
+                    fv.intents.Add(new IntentV { kind = iv.Hidden && iv.Text == "?" ? "inconnu" : IntentKindName(iv.Kind), value = iv.Amount, hits = iv.Hits, target = iv.Target, hidden = iv.Hidden, text = iv.Text ?? "", title = iv.Title ?? "", help = iv.Help ?? "", picto = iv.Picto ?? "" });
                 c.foes.Add(fv);
             }
             if (pv.Boss != null)

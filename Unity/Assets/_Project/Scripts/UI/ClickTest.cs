@@ -174,6 +174,7 @@ namespace Deck.UI
                 if (lots.Contains("A")) { _parkPointer = true; yield return LotDelivrance(me); _parkPointer = false; }
                 if (lots.Contains("G")) { _parkPointer = true; yield return LotDefaite(me); _parkPointer = false; }
                 if (lots.Contains("ENL")) { _parkPointer = true; yield return LotApercuEnlevement(me); _parkPointer = false; }
+                if (lots.Contains("I")) yield return LotIntentions(me);
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -917,6 +918,7 @@ namespace Deck.UI
             yield return LotFamiliers(me);
             yield return LotVictoire(me);
             yield return LotPaquets(me);
+            yield return LotIntentions(me);
             Debug.Log("[CLIC] compteurs : main rapprochée " + Screen.DebugHandRematches + " ; carte retenue " + Screen.DebugPlaysHeld + " ; cartes d'ennemi " + Screen.DebugFoeCards + " ; scène gardée sous le tableau " + Screen.DebugBoardKeptScene + " ; anges tombés en plein combat " + Screen.DebugFellMidFight);
             SoundReport();
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
@@ -1006,6 +1008,164 @@ namespace Deck.UI
             }
             Check(View(serp).hand.Any(c => ovni.Contains(c.cardId)), "une carte de l'ovni est dans la main du Serpent");
             _c.SelectSeat(me);
+        }
+
+        /// <summary>
+        /// Lot I (demandes de Loïc du 11 décembre au soir : « on ne comprend pas ce que va faire le boss, on ne peut pas passer la souris
+        /// dessus », « un cœur avec le portrait de celui qu'il choisit ») : chaque intention d'ange s'explique au survol, les coups propres
+        /// à un ange ont leur dessin, le Hibou voit les intentions cachées, et l'ange qui a choisi un héros le montre (médaillon sur l'ange,
+        /// jeton sur le héros). Captures ArtDirection/intentions/unity_*.png.
+        /// </summary>
+        private IEnumerator LotIntentions(int me)
+        {
+            const string dir = "../intentions/";
+            bool bots = _c.botsForOtherSeats, full = _c.fullGame;
+            _c.fullGame = false;
+            // 1) les images
+            var pieces = new List<string> { "lien_coeur_fond", "lien_coeur_trait", "lien_rond_fond", "lien_rond_trait", "picto_miroir", "picto_echo",
+                "picto_attend", "picto_ecluse", "picto_projecteur", "picto_tampon", "picto_rature", "picto_braise", "picto_appel", "picto_index" };
+            foreach (string h in new[] { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" }) { pieces.Add("lien_coeur_" + h); pieces.Add("lien_rond_" + h); }
+            var lost = pieces.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
+            Check(lost.Count == 0, "lot I : les " + pieces.Count + " dessins (médaillons, signes, coups) se chargent" + (lost.Count > 0 ? " (manquent : " + string.Join(", ", lost) + ")" : ""));
+
+            // 2) un combat : chaque intention a sa zone de survol et sa phrase
+            bool shown = false;
+            foreach (int seed in new[] { 3, 5, 11, 13, 21 })
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                if (!_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.foes.Count(f => f.alive && f.intents.Count > 0) >= 2, 4000)) continue;
+                yield return IntentSettle(me);
+                shown = true;
+                break;
+            }
+            Check(shown, "lot I : un combat avec au moins deux anges");
+            if (!shown) { _c.botsForOtherSeats = bots; _c.fullGame = full; yield break; }
+            var c = View(me).flow.combat;
+            int want = c.foes.Where(f => f.alive).Sum(f => Mathf.Min(3, f.intents.Count));
+            Check(want > 0 && Screen.DebugIntentTips == want, "chaque intention a sa zone de survol (" + Screen.DebugIntentTips + " pour " + want + " intentions)");
+            Check(Screen.DebugIntentNoHelp == 0 && c.foes.Where(f => f.alive).SelectMany(f => f.intents).All(i => i.title.Length > 0 && i.help.Length > 20),
+                "chaque intention a un titre et une phrase écrits par les règles (sans phrase : " + Screen.DebugIntentNoHelp + ")");
+            foreach (var foe in c.foes.Where(f => f.alive)) foreach (var it in foe.intents) Debug.Log("[CLIC] intention de " + foe.name + " : « " + it.title + " » " + it.help);
+            yield return Move(Screen.DebugIntentTipPos);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(Screen.DebugTipBoxes > 0, "la souris sur une intention ouvre sa bulle (« " + Screen.DebugIntentTipTitle + " » : " + Screen.DebugIntentTipText + ")");
+            yield return Shot(dir + "unity_intention_bulle.png");
+            yield return Move(new Vector2(960f, 560f));
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            // 3) le héros choisi : les quatre dessins, posés d'office sur ce combat (les vrais dépendent de l'ange rencontré)
+            foreach (string kind in new[] { "coeur", "miroir", "regard", "echo" })
+            {
+                var who = kind == "coeur" ? c.heroes.Where(h => h.alive).ToList() : c.heroes.Where(h => h.alive).Take(1).ToList();
+                foreach (var h in who)
+                {
+                    Screen.DebugBondKind = kind; Screen.DebugBondHero = h.id;
+                    _c.SelectSeat(me);
+                    yield return new WaitForSecondsRealtime(0.5f);
+                    int foes = View(me).flow.combat.foes.Count(f => f.alive && !CombatScreen.IsHand(f.foeId));
+                    Check(Screen.DebugBondMedals == foes && Screen.DebugBondTokens >= 1 && Screen.DebugBondOverlaps == 0,
+                        "« " + kind + " » sur " + h.name + " : " + Screen.DebugBondMedals + " médaillon(s) pour " + foes + " ange(s), " + Screen.DebugBondTokens + " jeton(s), " + Screen.DebugBondOverlaps + " sur la carte d'un voisin");
+                    yield return Shot(dir + "unity_lien_" + kind + "_" + (h.classId ?? "").ToLowerInvariant() + ".png");
+                }
+                // la souris sur le médaillon, puis sur le jeton : la bulle
+                yield return Move(Screen.DebugBondMedalRect.center);
+                yield return new WaitForSecondsRealtime(0.6f);
+                Check(Screen.DebugTipBoxes > 0, "« " + kind + " » : la souris sur le médaillon de l'ange ouvre une bulle");
+                yield return Shot(dir + "unity_lien_" + kind + "_bulle_ange.png");
+                yield return Move(Screen.DebugBondTokenRect.center);
+                yield return new WaitForSecondsRealtime(0.6f);
+                Check(Screen.DebugTipBoxes > 0, "« " + kind + " » : la souris sur le jeton du héros ouvre une bulle");
+                yield return Shot(dir + "unity_lien_" + kind + "_bulle_heros.png");
+                yield return Move(new Vector2(960f, 560f));
+            }
+            Screen.DebugBondKind = ""; Screen.DebugBondHero = -1;
+            _c.SelectSeat(me);
+            yield return new WaitForSecondsRealtime(0.3f);
+
+            // 4) pour de vrai : une partie où la règle d'un ange désigne un héros ; puis l'Amoureux et son préféré, si on le croise
+            foreach (string kind in new[] { "", "coeur" })
+            {
+                bool real = false;
+                foreach (int seed in new[] { 3, 5, 11, 13, 21, 29, 34, 42 })
+                {
+                    _c.NewGame(seed);
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                    if (!_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.foes.Any(f => f.alive && f.linkHero >= 0 && (kind.Length == 0 || f.link == kind)), kind.Length == 0 ? 8000 : 20000)) continue;
+                    yield return IntentSettle(me);
+                    real = true;
+                    break;
+                }
+                if (!real) { if (kind.Length == 0) Check(false, "une partie où un ange désigne un héros"); else Debug.Log("[CLIC] (pas d'Amoureux avec son préféré dans ces 8 parties)"); continue; }
+                var k = View(me).flow.combat;
+                var linked = k.foes.First(f => f.alive && f.linkHero >= 0 && (kind.Length == 0 || f.link == kind));
+                Check(Screen.DebugBondMedals >= 1 && Screen.DebugBondTokens >= 1 && Screen.DebugBondOverlaps == 0 && linked.linkText.Length > 20,
+                    (kind.Length == 0 ? "en partie" : "l'Amoureux") + " : " + Screen.DebugBondLine + " (" + Screen.DebugBondMedals + " médaillon(s), " + Screen.DebugBondTokens + " jeton(s), " + Screen.DebugBondOverlaps + " sur un voisin) ; bulle : « " + linked.linkTitle + " » " + linked.linkText);
+                yield return Shot(dir + (kind.Length == 0 ? "unity_lien_en_partie.png" : "unity_amoureux_prefere.png"));
+                yield return Move(Screen.DebugBondMedalRect.center);
+                yield return new WaitForSecondsRealtime(0.6f);
+                yield return Shot(dir + (kind.Length == 0 ? "unity_lien_en_partie_bulle.png" : "unity_amoureux_prefere_bulle.png"));
+                yield return Move(new Vector2(960f, 560f));
+            }
+
+            // 5) un coup propre à un ange (écluse, projecteur, tampon, rature, braise, renfort, repos…) a son dessin, plus un « ? »
+            bool own = false;
+            foreach (int seed in new[] { 3, 5, 11, 13, 21, 29 })
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                if (!_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.foes.Any(f => f.alive && f.intents.Any(i => i.picto.Length > 0 && !(i.hidden && i.text == "?"))), 12000)) continue;
+                yield return IntentSettle(me);
+                own = true;
+                break;
+            }
+            if (!own) Debug.Log("[CLIC] (aucun coup propre à un ange dans ces 6 parties)");
+            else
+            {
+                var it = View(me).flow.combat.foes.Where(f => f.alive).SelectMany(f => f.intents).First(i => i.picto.Length > 0 && !(i.hidden && i.text == "?"));
+                Check(Screen.DebugIntentPictos.Contains("picto_" + it.picto), "le coup « " + it.title + " » a son dessin (picto_" + it.picto + ") au lieu d'un « ? » ; dessins à l'écran : " + string.Join(", ", Screen.DebugIntentPictos));
+                yield return Move(Screen.DebugIntentTipPos);
+                yield return new WaitForSecondsRealtime(0.6f);
+                yield return Shot(dir + "unity_intention_coup_propre.png");
+                yield return Move(new Vector2(960f, 560f));
+            }
+
+            // 6) l'Œil de Nuit : le Hibou voit les intentions cachées (vrai dessin, petit œil) ; les autres voient un « ? » qui s'explique
+            bool veil = false;
+            foreach (int seed in new[] { 3, 5, 11, 13, 21, 29 })
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                int owl = -1;
+                foreach (int p in _c.Authority.Players) if ((View(p).flow?.classId ?? "") == "hibou") owl = p;
+                if (owl < 0) continue;
+                if (!_c.AdvanceUntil(owl, v => v.phase == "Combat" && !v.over && v.flow?.combat != null && v.flow.combat.heroes.Any(h => h.id == v.flow.combat.myHero && h.alive) && v.flow.combat.foes.Any(f => f.alive && f.intents.Any(i => i.hidden && i.text != "?")), 12000)) continue;
+                yield return IntentSettle(owl);
+                veil = true;
+                Check(Screen.DebugIntentSeen >= 1, "le Hibou voit l'intention cachée (" + Screen.DebugIntentSeen + " avec le petit œil ; dessins : " + string.Join(", ", Screen.DebugIntentPictos) + ")");
+                yield return Shot(dir + "unity_intention_cachee_hibou.png");
+                int other = _c.Authority.Players.First(p => p != owl);
+                yield return IntentSettle(other);
+                Check(Screen.DebugIntentSeen == 0 && Screen.DebugIntentPictos.Contains("picto_inconnu"), "un autre héros ne voit qu'un « ? » (dessins : " + string.Join(", ", Screen.DebugIntentPictos) + ")");
+                yield return Move(Screen.DebugIntentTipPos);
+                yield return new WaitForSecondsRealtime(0.6f);
+                yield return Shot(dir + "unity_intention_cachee_autre.png");
+                yield return Move(new Vector2(960f, 560f));
+                break;
+            }
+            if (!veil) Debug.Log("[CLIC] (aucune intention cachée vue par le Hibou dans ces 6 parties)");
+            _c.SelectSeat(me);
+            _c.botsForOtherSeats = bots; _c.fullGame = full;
+        }
+
+        /// <summary>Lot I : l'écran repart propre sur ce siège (la partie a sauté d'un combat à l'autre sans rien montrer).</summary>
+        private IEnumerator IntentSettle(int seat)
+        {
+            int otherSeat = _c.Authority.Players.First(p => p != seat);
+            _c.SelectSeat(otherSeat); _c.SelectSeat(seat);
+            Settle(); yield return new WaitForSecondsRealtime(1.2f);
+            Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            yield return new WaitForSecondsRealtime(1.5f);
         }
 
         /// <summary>

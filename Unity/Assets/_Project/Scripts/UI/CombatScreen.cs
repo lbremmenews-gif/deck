@@ -2237,6 +2237,7 @@ namespace Deck.UI
             TickPhase(now, st);
             TickFlow(now, st);
             TickTips(now);
+            TickBonds(now);
             if (Application.isPlaying) TickGuide(now);
             TickFioles();
         }

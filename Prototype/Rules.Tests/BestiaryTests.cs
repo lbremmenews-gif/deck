@@ -850,5 +850,93 @@ namespace Deck.Rules.Tests
             EndAll(k);
             Assert.Equal(new[] { 0, 0, 0, 0 }, k.ViewFor(0).Heroes.Select(h => h.AssaultHeldUp).ToArray());
         }
+
+        /// La bulle au survol d'une intention (Loïc, 11 décembre : « on ne comprend pas ce que va faire le boss ») :
+        /// chaque coup a un nom et une phrase complète, avec la cible et le chiffre montré à côté du dessin.
+        [Fact]
+        public void Chaque_coup_d_ange_s_explique_en_une_phrase()
+        {
+            ArcanaCombat k = Fight(2, "amoureux");
+            FoeUnit a = Foe(k, "amoureux");
+            foreach (MoveOp op in System.Enum.GetValues(typeof(MoveOp)))
+            {
+                Aim(a, op, 3, 0);
+                IntentView iv = k.ViewFor(0).Foes[0].Intents[0];
+                Assert.False(string.IsNullOrEmpty(iv.Title), op.ToString());
+                Assert.False(string.IsNullOrEmpty(iv.Help), op.ToString());
+                Assert.EndsWith(".", iv.Help);
+                Assert.DoesNotContain("prépare quelque chose", iv.Help);
+            }
+            Aim(a, MoveOp.Attack, 5, 1);
+            IntentView hit = k.ViewFor(0).Foes[0].Intents[0];
+            Assert.Equal("Attaque", hit.Title);
+            Assert.Contains(k.Hero(1).Name, hit.Help);
+            Assert.Contains(hit.Amount + " dégât", hit.Help);
+            Assert.Equal("", hit.Picto);
+            // un coup qui n'avait qu'un « ? » a maintenant son dessin
+            Aim(a, MoveOp.Isolate, 0, 1);
+            IntentView gate = k.ViewFor(0).Foes[0].Intents[0];
+            Assert.Equal("ecluse", gate.Picto);
+            Assert.Contains(k.Hero(1).Name, gate.Help);
+        }
+
+        [Fact]
+        public void Une_intention_cachee_dit_pourquoi_on_ne_la_voit_pas()
+        {
+            // la Voix sans Bouche cache ses intentions ; le Hibou (siège 2) les voit quand même
+            ArcanaCombat k = Fight(3, "ombre");
+            FoeUnit o = Foe(k, "ombre");
+            Aim(o, MoveOp.Attack, 9, 0);
+            IntentView blind = k.ViewFor(0).Foes[0].Intents[0];
+            Assert.True(blind.Hidden);
+            Assert.Equal("Intention cachée", blind.Title);
+            Assert.Contains(o.Name, blind.Help);
+            Assert.Contains("Hibou", blind.Help);
+            IntentView seen = k.ViewFor(2).Foes[0].Intents[0];
+            Assert.Equal("Attaque", seen.Title);
+            Assert.Contains(k.Hero(0).Name, seen.Help);
+        }
+
+        /// Le repère dessiné sur l'ange et sur le héros (Loïc, 11 décembre : « un portrait cœur de celui qu'il choisit, pour tous
+        /// les boss à effet comme lui ») : la règle dit qui est désigné, et par quel dessin.
+        [Fact]
+        public void L_ange_qui_designe_un_heros_dit_lequel()
+        {
+            ArcanaCombat k = Fight(2, "amoureux");
+            FoeUnit a = Foe(k, "amoureux");
+            a.Bound = -1;
+            Assert.Equal(-1, k.ViewFor(0).Foes[0].LinkHero);
+            Assert.Equal("", k.ViewFor(0).Foes[0].Link);
+            Assert.Equal("", k.ViewFor(0).Foes[0].LinkText);
+            a.Bound = 1;
+            FoeView v = k.ViewFor(0).Foes[0];
+            Assert.Equal("coeur", v.Link);
+            Assert.Equal(1, v.LinkHero);
+            // la bulle : un titre, et une phrase qui nomme l'ange et le héros
+            Assert.Contains(a.Name, v.LinkTitle);
+            Assert.Contains(k.Heroes[1].Name, v.LinkText);
+            Assert.Contains("moitié", v.LinkText);
+
+            ArcanaCombat r = Fight(3, "reflet", "reflet", "reflet");
+            foreach (FoeView fv in r.ViewFor(0).Foes) { Assert.Equal("miroir", fv.Link); Assert.Equal(fv.Bound, fv.LinkHero); Assert.True(fv.LinkHero >= 0); Assert.Contains(r.Heroes[fv.LinkHero].Name, fv.LinkText); }
+
+            // le Delta : personne tant que nul n'a joué, puis le premier à jouer une carte
+            ArcanaCombat d = Fight(2, "delta");
+            Assert.Equal(-1, d.ViewFor(0).Foes[0].LinkHero);
+            Hit(d, 1, Foe(d, "delta"), 5);
+            Assert.Equal("regard", d.ViewFor(0).Foes[0].Link);
+            Assert.Equal(1, d.ViewFor(0).Foes[0].LinkHero);
+            Assert.Contains(d.Heroes[1].Name, d.ViewFor(0).Foes[0].LinkText);
+
+            // la Voix sans Bouche : l'auteur du plus gros coup du tour
+            ArcanaCombat e = Fight(2, "ombre");
+            Assert.Equal(-1, e.ViewFor(0).Foes[0].LinkHero);
+            Hit(e, 0, Foe(e, "ombre"), 6);
+            Hit(e, 1, Foe(e, "ombre"), 11);
+            Assert.Equal("echo", e.ViewFor(0).Foes[0].Link);
+            Assert.Equal(1, e.ViewFor(0).Foes[0].LinkHero);
+            Assert.Contains(e.Heroes[1].Name, e.ViewFor(0).Foes[0].LinkText);
+            Assert.Contains("dégât", e.ViewFor(0).Foes[0].LinkText);
+        }
     }
 }
