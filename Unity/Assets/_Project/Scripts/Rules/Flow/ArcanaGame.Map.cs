@@ -924,6 +924,7 @@ namespace Deck.Rules.Flow
         {
             if (!o.Judged) { Narrate("vote_desaccord"); return; }
             int was = o.Designated, next = o.NewPossessed;
+            Deliverance(was);
             if (Grid != null) for (int i = 0; i < 3; i++) _gSabUsed[i] = true;
             for (int i = 0; i < N; i++)
                 Say("possession", i == next ? (i == was ? "Melchisédech revient en toi. Tu as mangé, encore." : "Melchisédech est entré en toi. Tu as mangé.") : "Melchisédech est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");

@@ -304,6 +304,28 @@ namespace Deck.FlowTests
             }
         }
 
+        // ---------------------------------------------------------------- Le Jugement : le film de la Délivrance
+
+        [Fact]
+        public void Le_Jugement_du_possede_lance_le_film_de_la_Delivrance_et_pas_celui_d_un_innocent()
+        {
+            ArcanaGame g = AfterFirstFight();
+            int p = g.Run.Possessed;
+            g.Drain();
+            g.ForceEvent(ArcanaGame.JudgementId);
+            for (int i = 0; i < 4; i++) Assert.True(Act(g, i, IntentKind.VoteEvent, i == p ? (p + 1) % 4 : p));
+            FlowEvent fx = Assert.Single(g.Drain(), x => x.kind == ArcanaGame.DeliveranceFilm);
+            Assert.Equal(p, fx.target);
+            Assert.Equal(0, fx.vis);
+
+            ArcanaGame h = AfterFirstFight();
+            int q = h.Run.Possessed, innocent = (q + 1) % 4;
+            h.Drain();
+            h.ForceEvent(ArcanaGame.JudgementId);
+            for (int i = 0; i < 4; i++) Assert.True(Act(h, i, IntentKind.VoteEvent, i == innocent ? q : innocent));
+            Assert.DoesNotContain(h.Drain(), x => x.kind == ArcanaGame.DeliveranceFilm);
+        }
+
         // ---------------------------------------------------------------- L'Enlèvement
 
         [Fact]

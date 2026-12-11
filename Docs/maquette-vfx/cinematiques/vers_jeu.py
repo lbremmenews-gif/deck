@@ -8,7 +8,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 LOT = os.path.join(ICI, 'lot')
 JEU = os.path.normpath(os.path.join(ICI, '../../../Unity/Assets/StreamingAssets/Cinematiques')) if os.path.isdir(os.path.join(ICI, '../../../Unity')) else '/home/user/deck/Unity/Assets/StreamingAssets/Cinematiques'
 META = 'fileFormatVersion: 2\nguid: %s\nDefaultImporter:\n  externalObjects: {}\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n'
-NOM = re.compile(r'^(intro_[a-z-]+|(fusion|fin|revelation)_[a-z-]+_[a-z]+)\.mp4$')
+NOM = re.compile(r'^(intro_[a-z-]+|(fusion|fin|revelation|delivrance)_[a-z-]+_[a-z]+)\.mp4$')
 
 voir = '--voir' in sys.argv
 faits = []

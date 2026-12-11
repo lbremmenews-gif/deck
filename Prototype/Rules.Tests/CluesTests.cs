@@ -236,6 +236,31 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void Le_possede_condamne_au_tribunal_lance_le_film_de_la_Delivrance_sur_tous_les_ecrans()
+        {
+            ArcanaGame g = AtVigil();
+            Sleep(g);
+            DeposeNothing(g);
+            g.Drain();
+            Assert.True(Act(g, 0, IntentKind.Accuse, P));
+            Assert.True(Act(g, 1, IntentKind.Accuse, P));
+            Assert.True(Act(g, 3, IntentKind.Accuse, P));
+            Assert.True(Act(g, P, IntentKind.Accuse, 0));
+            FlowEvent fx = Assert.Single(g.Drain(), x => x.kind == ArcanaGame.DeliveranceFilm);
+            Assert.Equal(P, fx.target);                  // le délivré : le film ne dit rien du nouvel hôte
+            Assert.Equal("", fx.text);
+            for (int i = 0; i < 4; i++) Assert.True(ArcanaGame.Visible(fx, i));
+
+            // un innocent condamné : pas de film
+            ArcanaGame h = AtVigil();
+            Sleep(h);
+            DeposeNothing(h);
+            h.Drain();
+            for (int i = 0; i < 4; i++) Assert.True(Act(h, i, IntentKind.Accuse, i == 0 ? 1 : 0));
+            Assert.DoesNotContain(h.Drain(), x => x.kind == ArcanaGame.DeliveranceFilm);
+        }
+
+        [Fact]
         public void Les_gestes_du_possede_laissent_des_miettes()
         {
             ArcanaGame g = NewGame();
