@@ -236,6 +236,31 @@ namespace Deck.FlowTests
         }
 
         [Fact]
+        public void Le_possede_condamne_au_tribunal_lance_le_film_de_la_Delivrance_sur_tous_les_ecrans()
+        {
+            ArcanaGame g = AtVigil();
+            Sleep(g);
+            DeposeNothing(g);
+            g.Drain();
+            Assert.True(Act(g, 0, IntentKind.Accuse, P));
+            Assert.True(Act(g, 1, IntentKind.Accuse, P));
+            Assert.True(Act(g, 3, IntentKind.Accuse, P));
+            Assert.True(Act(g, P, IntentKind.Accuse, 0));
+            FlowEvent fx = Assert.Single(g.Drain(), x => x.kind == ArcanaGame.DeliveranceFilm);
+            Assert.Equal(P, fx.target);                  // le délivré : le film ne dit rien du nouvel hôte
+            Assert.Equal("", fx.text);
+            for (int i = 0; i < 4; i++) Assert.True(ArcanaGame.Visible(fx, i));
+
+            // un innocent condamné : pas de film
+            ArcanaGame h = AtVigil();
+            Sleep(h);
+            DeposeNothing(h);
+            h.Drain();
+            for (int i = 0; i < 4; i++) Assert.True(Act(h, i, IntentKind.Accuse, i == 0 ? 1 : 0));
+            Assert.DoesNotContain(h.Drain(), x => x.kind == ArcanaGame.DeliveranceFilm);
+        }
+
+        [Fact]
         public void Les_gestes_du_possede_laissent_des_miettes()
         {
             ArcanaGame g = NewGame();
@@ -638,7 +663,16 @@ namespace Deck.FlowTests
                             Assert.Equal(before + 1, g.ViewFor(to).fiches.Count);
                             Assert.Equal(gv.fiches[0].text, copy.text);
                             Assert.Equal(gv.fiches[0].from >= 0 ? gv.fiches[0].from : giver, copy.from);
-                            Assert.Contains(g.Drain(), e => e.kind == "partage" && e.vis == 0 && !e.text.Contains(copy.text));
+                            List<FlowEvent> said = g.Drain();
+                            Assert.Contains(said, e => e.kind == "partage" && e.vis == 0 && !e.text.Contains(copy.text));
+                            // l'écran prévient celui qui la reçoit (billet) et dit le geste aux autres : qui montre, à qui (retour de Loïc du 11 déc.)
+                            Assert.Contains(said, e => e.kind == "partage" && e.actor == giver && e.target == to);
+                            FlowEvent got = Assert.Single(said, e => e.kind == "fiche");
+                            Assert.True(got.vis == 1 && got.forPlayer == to && got.target == to);
+                            Assert.Equal("montree", got.vfx);
+                            Assert.Equal(copy.title, got.card);
+                            Assert.Contains(copy.text, got.text);
+                            Assert.True(ArcanaGame.Visible(got, to) && !ArcanaGame.Visible(got, giver));
                             Assert.Equal(0, g.ViewFor(0).seats[giver].shares);
                             shared++;
                         }

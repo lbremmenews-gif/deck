@@ -46,6 +46,14 @@ namespace Deck.UI
         private string _guideSaved;
         private bool _guideOffTried;
 
+        /// <summary>
+        /// « -deck-rythme » : la partie au rythme du vrai jeu. En combat, seul mon siège est joué par le robot de l'essai (un geste
+        /// toutes les 0,4 s) ; les autres robots suivent le rythme du jeu (LocalGameController.Update : ils attendent que j'aie fini
+        /// mon tour, puis un geste à la fois, puis les anges). Sert à voir l'ordre et les coups des anges comme un joueur les voit.
+        /// </summary>
+        public static bool PacedFromArgs() => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-rythme") >= 0;
+        private int _pacedSeen = -1, _strikeChecks, _strikeLate;
+
         public static bool GrandFromArgs() => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-solo-grand") >= 0;
 
         public static string DirFromArgs()
@@ -137,6 +145,8 @@ namespace Deck.UI
             float t0 = Time.realtimeSinceStartup;
             if (FilmPlayer.Enabled) StartCoroutine(FilmWatch());
             if (SalemGuide.Enabled) { _guideSaved = SalemGuide.DebugSaveState(); SalemGuide.Restart(); Debug.Log("[SOLO] guide de Salem : tout redire (le réglage du joueur sera rendu à la fin)"); }
+            bool paced = PacedFromArgs();
+            if (paced) Debug.Log("[SOLO] au rythme du jeu : en combat, les robots attendent la fin de mon tour, un geste à la fois");
             string last = "";
             int stuck = 0;
             var seen = new HashSet<string>();
@@ -257,7 +267,28 @@ namespace Deck.UI
                 if (v.hasFlow && v.flow != null && v.flow.fez == v.playerId && _fezSeen.Add(v.phase)) { Debug.Log("[SOLO] je porte le Fez (" + v.phase + ")"); yield return new WaitForSecondsRealtime(0.8f); _c.Ui.Combat?.DebugDismissNotice(); yield return Shot("solo_" + ClassFromArgs() + "_fez_" + v.phase.ToLowerInvariant() + ".png"); }
                 if (_c.Over) break;
                 if (_guideSaved != null) yield return GuideShots();
-                bool acted = _c.StepAll();
+                bool acted;
+                if (paced && v.phase == "Combat" && !v.over)
+                {
+                    LocalGameController.BotPace = 0.45f;
+                    var scr = _c.Ui.Combat;
+                    // l'ordre à l'écran : les cartes des robots passent avant le premier coup d'ange de la manche
+                    if (scr != null && scr.DebugFirstAngelStart >= 0f)
+                    {
+                        _strikeChecks++;
+                        if (scr.DebugLastAllyStart > scr.DebugFirstAngelStart) { _strikeLate++; Debug.Log("[SOLO] ORDRE : une carte de robot passe après le premier coup d'ange (" + scr.DebugLastAllyStart.ToString("0.00") + " > " + scr.DebugFirstAngelStart.ToString("0.00") + " ; manche de la carte " + scr.DebugLastAllyRound + ", manche du coup " + scr.DebugFirstAngelRound + ", combat " + v.flow?.combat?.encounterId + (v.flow?.combat != null && v.flow.combat.final ? ", final" : "") + ")"); }
+                        scr.DebugFirstAngelStart = -1f; scr.DebugLastAllyStart = -1f;
+                    }
+                    acted = _c.StepMine();
+                    bool bots = LocalGameController.DebugPacedSteps != _pacedSeen;
+                    _pacedSeen = LocalGameController.DebugPacedSteps;
+                    stuck = acted || bots ? 0 : stuck + 1;
+                    if (stuck > 1500) { Debug.Log("[SOLO] BLOQUÉ au rythme du jeu : ni moi ni les robots ne jouent " + key + " ; dernier refus d'un robot : " + LocalGameController.DebugBotRefusal); break; }
+                    yield return new WaitForSecondsRealtime(acted ? 0.4f : 0.03f);
+                    continue;
+                }
+                if (paced) LocalGameController.BotPace = 0f;
+                acted = _c.StepAll();
                 stuck = acted ? 0 : stuck + 1;
                 if (stuck > 300) { Debug.Log("[SOLO] BLOQUÉ : plus personne ne joue à l'écran " + key); break; }
                 yield return new WaitForSecondsRealtime(0.03f);
@@ -275,6 +306,9 @@ namespace Deck.UI
                 SalemGuide.DebugRestoreState(_guideSaved);
             }
             PlayerView end = _c.Authority.ViewFor(_c.Seat);
+            CombatScreen shareCs = _c.Ui.Combat;
+            if (shareCs != null) Debug.Log("[SOLO] fiches montrées : " + shareCs.DebugShareTickets + " billet(s) reçu(s)" + (shareCs.DebugShareTickets > 0 ? " (dernier : « " + shareCs.DebugShareTicketHead + " »)" : "") + ", " + shareCs.DebugShareNews + " ligne(s) pour la table" + (shareCs.DebugShareNews > 0 ? " (dernière : « " + shareCs.DebugShareNewsText + " »)" : ""));
+            if (paced) Debug.Log("[SOLO] au rythme du jeu : " + LocalGameController.DebugPacedSteps + " gestes de robots, " + _strikeChecks + " manches d'anges regardées, " + _strikeLate + " carte(s) de robot après un coup d'ange");
             Debug.Log("[SOLO] arrivé à la fin : " + _c.Over + (end.hasFlow && end.flow != null ? " — " + end.flow.over.title : "") + " ; erreurs : " + _errors +
                       " ; durée " + Mathf.RoundToInt(Time.realtimeSinceStartup - t0) + " s ; écrans : " + string.Join(" > ", _trail));
             Application.Quit(_c.Over && _errors == 0 ? 0 : 1);

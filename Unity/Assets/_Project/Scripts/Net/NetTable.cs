@@ -460,6 +460,10 @@ namespace Deck.Net
             float now = Time.unscaledTime;
             if (now < _botAt) return;
             if (!Paced) { _botAt = -1f; RunBots(); return; }
+            // Les robots jouent APRÈS les vrais joueurs : tant que l'un d'eux a un geste à faire dans ce tour, ils attendent
+            // (comme en solo, retour des bêta-testeurs du 11 décembre : les anges frappaient « avant que les robots jouent leurs cartes »).
+            if (Deck.UI.LocalGameController.BotsAfterMe && _auth.Players.Any(p => !_botPlayers.Contains(p) && !_autoPlayers.Contains(p) && _auth.Game.SeatCanAct(p)))
+            { _botAt = now + 0.2f; _botWaitFrom = now; return; }
             if (ScreenBusy != null && ScreenBusy() > 0.5f && now - _botWaitFrom < 6f) { _botAt = now + 0.1f; return; }
             List<int> bots = _botPlayers.Union(_autoPlayers).OrderBy(p => p).ToList();
             bool acted = false;

@@ -112,6 +112,9 @@ namespace Deck.UI
             InputSystem.QueueStateEvent(_kb, new KeyboardState()); yield return Frames(3);
         }
 
+        /// <summary>Si je suis devenu le possédé en cours de partie (le Jugement), « j'accepte » : son écran couvre sinon tout le reste.</summary>
+        private void AcceptRole(int seat) { var v = View(seat); if (v != null && v.isTraitor) _c.Ui.MarkRevealSeen(seat); }
+
         private void Settle()
         {
             _c.Ui.SkipCinematic();
@@ -503,6 +506,7 @@ namespace Deck.UI
             {
                 yield return new WaitForSecondsRealtime(2.5f);
                 Settle();
+                AcceptRole(me); // idem : l'écran du rôle couvrait la fiole (11 déc.)
                 yield return new WaitForSecondsRealtime(0.5f);
                 var fv = usableFiole(View(me));
                 Vector2 fp = fv != null ? Screen.DebugFiolePos(fv.slot) : new Vector2(-1f, -1f);
@@ -629,9 +633,41 @@ namespace Deck.UI
                         yield return Click(Screen.DebugTargetStage("board:fiche0")); yield return new WaitForSecondsRealtime(0.4f);
                         Check(Screen.DebugShareStep == 2, "un clic sur une fiche : on choisit à qui la montrer (étape " + Screen.DebugShareStep + ")");
                         Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_montrer_a_qui.png");
+                        int seenBy = _c.Authority.Players.Where(p => p != sharer && p != pinOn).DefaultIfEmpty(-1).First();
+                        int logTo = _c.LogOf(pinOn).Count, logSeen = seenBy >= 0 ? _c.LogOf(seenBy).Count : 0;
                         yield return Click(Screen.DebugTargetStage("board:to" + pinOn)); yield return new WaitForSecondsRealtime(0.6f);
                         var got = View(pinOn).flow.fiches.Where(x => x.from == sharer).ToList();
                         Check(got.Count > 0, "le joueur reçoit la fiche montrée (" + got.Count + " copie" + (got.Count > 0 ? " ; « " + got[0].text + " »" : "") + ")");
+                        // Retour des bêta-testeurs (Loïc, 11 déc.) : « on ne sait pas quand un joueur montre une fiche à un autre »
+                        string toName = View(sharer).flow.seats.First(s => s.player == pinOn).name, fromName = View(pinOn).flow.seats.First(s => s.player == sharer).name;
+                        Check(Screen.DebugShareGiverLine.Contains(toName), "celui qui montre lit à qui il l'a montrée : « " + Screen.DebugShareGiverLine + " »");
+                        Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_fiche_montree_donneur.png");
+                        var toLines = _c.LogOf(pinOn).Skip(logTo).ToList();
+                        Check(toLines.Any(l => l.kind == "partage" && l.sourceId == sharer && l.targetId == pinOn) && toLines.Any(l => l.kind == "fiche" && l.vfx == "montree" && l.targetId == pinOn),
+                            "celui qui reçoit apprend qui la lui montre (ligne « partage » " + sharer + " → " + pinOn + ", fiche « montree »)");
+                        Screen.DebugClosePopup(); _c.SelectSeat(pinOn); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                        Screen.DebugReplayShares(toLines);
+                        yield return new WaitForSecondsRealtime(1.0f); // le billet tombe (0,4 s) et rebondit
+                        Check(Screen.DebugShareTicketOpen && Screen.DebugShareTicketHead == fromName.ToUpperInvariant() + " TE MONTRE UNE FICHE" && got.Count > 0 && Screen.DebugShareTicketText == got[got.Count - 1].text,
+                            "celui qui reçoit voit un billet au milieu de l'écran : « " + Screen.DebugShareTicketHead + " » ; « " + Screen.DebugShareTicketText + " »");
+                        Check(Screen.DebugCarnetUnread, "la pastille du carnet passe au rouge tant que la fiche n'est pas vue");
+                        yield return Shot("../indices/unity_fiche_recue.png");
+                        Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.4f);
+                        Check(!Screen.DebugCarnetUnread && !Screen.DebugShareTicketOpen, "ouvrir le tableau d'enquête range le billet et rend la pastille dorée");
+                        Screen.DebugClosePopup();
+                        if (seenBy >= 0)
+                        {
+                            var seenLines = _c.LogOf(seenBy).Skip(logSeen).ToList();
+                            Check(seenLines.Any(l => l.kind == "partage" && l.sourceId == sharer && l.targetId == pinOn) && !seenLines.Any(l => l.kind == "fiche"), "les autres voient le geste, jamais la fiche");
+                            _c.SelectSeat(seenBy); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); Screen.DebugClosePopup();
+                            int news = Screen.DebugShareNews;
+                            Screen.DebugReplayShares(seenLines);
+                            float waitNews = Time.realtimeSinceStartup + 8f;
+                            while (Screen.DebugShareNews == news && Time.realtimeSinceStartup < waitNews) yield return null; // la ligne attend que le Lecteur ait fini
+                            Check(Screen.DebugShareNews > news && Screen.DebugShareNewsText.Contains(fromName) && Screen.DebugShareNewsText.Contains(toName) && !Screen.DebugShareTicketOpen,
+                                "un troisième joueur lit « " + Screen.DebugShareNewsText + " », sans billet ni fiche");
+                            yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../indices/unity_fiche_montree_table.png");
+                        }
                     }
                     else Debug.Log("[CLIC] (pas de fiche à montrer : parts " + string.Join(",", View(me).flow.seats.Select(s => s.shares)) + ", fiches " + View(me).flow.fiches.Count + ")");
                     _c.SelectSeat(me);
@@ -671,6 +707,7 @@ namespace Deck.UI
                             Screen.DebugVotePreview = true;
                             // la cinématique de la possession peut tomber ici (graine 48) : on la passe, sinon le clic se perd dessous
                             for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                            AcceptRole(me); // la possession a pu passer sur mon siège (le Jugement) : « le sort est tombé sur toi » couvrait les cartes
                             yield return new WaitForSecondsRealtime(0.4f);
                             yield return Click(Screen.DebugVoteCards[keys[0]]);
                             yield return new WaitForSecondsRealtime(0.5f);
@@ -1081,6 +1118,8 @@ namespace Deck.UI
                 Check(View(poss).flow.evt.canSpoil && View(poss).flow.evt.spoilLabel.Length > 0, "le possédé a son bouton « j'ai tout bu avant » (« " + View(poss).flow.evt.spoilLabel + " »)");
                 Check(_c.Authority.Players.Where(p => p != poss).All(p => !View(p).flow.evt.canSpoil), "personne d'autre n'a ce bouton");
                 yield return Shot("../backrooms/unity_backrooms_possede.png");
+                // la bulle « gâcher » de Salem, à sa place sur cet écran (le possédé a son bouton : canSpoil)
+                yield return GuideOverlay("possede_gacher", "possede_gacher");
                 _c.SelectSeat(me); Settle();
             }
             // les deux premiers sièges prennent la même porte, les deux autres chacun la sienne
@@ -2962,25 +3001,54 @@ namespace Deck.UI
             var cbv = View(me).flow?.combat;
             var mine = cbv?.hand.FirstOrDefault(c => c.playable && c.aim == 1 && c.pick == 0);
             var foeV = cbv?.foes.FirstOrDefault(f => f.alive);
+            LocalGameController.DebugBotsWaited = false;
             if (mine != null && foeV != null) _c.Submit(PlayerIntent.Flow(me, Deck.Rules.Flow.IntentKind.PlayCard, mine.index, foeV.id, -1));
-            else _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
+            // Les robots attendent que j'aie fini mon tour (retour des bêta-testeurs du 11 décembre : moi, puis les robots, puis les anges).
+            yield return new WaitForSecondsRealtime(2.5f);
+            if (LocalGameController.BotsAfterMe && mine != null && foeV != null)
+                Check(LocalGameController.DebugPacedSteps == 0 && LocalGameController.DebugBotsWaited, "en combat, les robots attendent que j'aie fini mon tour (" + LocalGameController.DebugPacedSteps + " geste(s) pendant mon tour)");
+            Screen.DebugLastAllyStart = -1f; Screen.DebugFirstAngelStart = -1f;
+            int myUnit = View(me).myUnitId;
+            int hpBefore = Screen.DebugHpState(myUnit).shown;
+            if (View(me).phase == "Combat" && !View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
+            Debug.Log("[CLIC] lot S : ma fin du tour : " + LocalGameController.DebugLastIntent + ", fin " + View(me).endedTurn + ", manche " + View(me).round);
             for (int k = 1; k <= 3; k++) { yield return new WaitForSecondsRealtime(0.9f); yield return Shot("../animations/unity_allies_" + k + ".png"); }
             float t0 = Time.realtimeSinceStartup;
             while (Screen.DebugAllyActs < 3 && Time.realtimeSinceStartup - t0 < 25f) yield return null;
             Check(LocalGameController.DebugPacedSteps >= 3, "les robots jouent un geste à la fois (" + LocalGameController.DebugPacedSteps + " gestes ; phase du déroulé " + _c.Authority.Game.Phase + ", rythme " + LocalGameController.BotPace + ", robots " + _c.botsForOtherSeats + ", ma carte : " + LocalGameController.DebugLastIntent + ", ma vue " + View(me).phase + " fin " + View(me).endedTurn + ", dernier refus d'un robot : " + LocalGameController.DebugBotRefusal + ", écran occupé " + _c.Ui.CombatBusy.ToString("0.0") + " s)");
             Check(Screen.DebugAllyActs >= 3, "les cartes des alliés font leur action à l'écran (" + Screen.DebugAllyActs + " actions vues)");
-            // Je passe mon tour : quand les robots ont fini, les anges frappent, et on le voit.
-            Debug.Log("[CLIC] lot S : avant ma fin du tour, manche " + View(me).round + ", robots : " + string.Join(" | ", _c.Authority.Players.Where(p => p != me).Select(p => p + " fin " + View(p).endedTurn + " énergie " + (View(p).flow?.combat?.energy ?? -1) + " main " + (View(p).flow?.combat?.hand.Count ?? -1))));
-            if (View(me).phase == "Combat" && !View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
-            Debug.Log("[CLIC] lot S : ma fin du tour : " + LocalGameController.DebugLastIntent + ", fin " + View(me).endedTurn + ", manche " + View(me).round);
+            // Quand les robots ont fini, les anges frappent, et on le voit.
+            Debug.Log("[CLIC] lot S : robots : " + string.Join(" | ", _c.Authority.Players.Where(p => p != me).Select(p => p + " fin " + View(p).endedTurn + " énergie " + (View(p).flow?.combat?.energy ?? -1) + " main " + (View(p).flow?.combat?.hand.Count ?? -1))));
             t0 = Time.realtimeSinceStartup;
             while (View(me).phase == "Combat" && View(me).round == round0 && Time.realtimeSinceStartup - t0 < 40f) yield return null;
             Check(View(me).phase != "Combat" || View(me).round > round0, "la manche se termine quand les robots ont fini leur tour");
+            // La vie de mon héros ne baisse qu'à l'impact des coups, coup par coup (retour des bêta-testeurs du 11 décembre).
+            if (View(me).phase == "Combat")
+            {
+                var st = Screen.DebugHpState(myUnit);
+                int real = View(me).heroes.Where(h => h.id == myUnit).Select(h => h.hp).DefaultIfEmpty(-1).First();
+                Debug.Log("[CLIC] lot S : vie de mon héros à l'arrivée des coups : avant " + hpBefore + ", montrée " + st.shown + ", vraie " + real + ", coups en route " + st.pending);
+                if (real >= 0 && hpBefore >= 0 && real < hpBefore)
+                    Check(st.shown == hpBefore && st.pending > 0, "la vie de mon héros ne baisse pas avant l'impact des coups (montrée " + st.shown + ", avant " + hpBefore + ", vraie " + real + ", " + st.pending + " coup(s) en route)");
+                // une volée d'anges en images : toutes les 0,25 s sur 3 s, avec la vie montrée de chaque héros (elle doit descendre coup par coup)
+                for (int k = 0; k < 12; k++)
+                {
+                    Debug.Log("[CLIC] lot S : volée " + k + " (" + (k * 0.25f).ToString("0.00") + " s) : vie montrée " + string.Join(" · ", View(me).heroes.Select(h => h.id + "=" + Screen.DebugHpState(h.id).shown + (Screen.DebugHpState(h.id).pending > 0 ? "(" + Screen.DebugHpState(h.id).pending + " en route, vraie " + h.hp + ")" : ""))));
+                    yield return Shot("../animations/unity_volee_" + k.ToString("00") + ".png");
+                    yield return new WaitForSecondsRealtime(0.25f);
+                }
+                float tw = Time.realtimeSinceStartup;
+                while (Screen.DebugHpState(myUnit).pending > 0 && Time.realtimeSinceStartup - tw < 8f) yield return null;
+                var end = Screen.DebugHpState(myUnit);
+                if (real >= 0) Check(end.shown == real, "après les coups, la vie montrée est la vraie (" + end.shown + " / " + real + ", dernier pas : " + Screen.DebugLastHpStep + ")");
+            }
             t0 = Time.realtimeSinceStartup;
             while (!Screen.DebugStrikesPlaying && Screen.DebugAngelActs == 0 && Time.realtimeSinceStartup - t0 < 6f) yield return null;
             yield return new WaitForSecondsRealtime(0.7f);
             yield return Shot("../animations/unity_anges_frappent.png");
             if (View(me).phase == "Combat") Check(Screen.DebugAngelActs >= 1, "les anges frappent à l'écran (" + Screen.DebugAngelActs + " suites de coups vues)");
+            if (Screen.DebugFirstAngelStart >= 0f)
+                Check(Screen.DebugLastAllyStart >= 0f && Screen.DebugLastAllyStart < Screen.DebugFirstAngelStart, "à l'écran, les cartes des robots passent avant les coups des anges (dernière carte d'un robot à " + Screen.DebugLastAllyStart.ToString("0.00") + ", premier coup d'ange à " + Screen.DebugFirstAngelStart.ToString("0.00") + ")");
             else Debug.Log("[CLIC] lot S : le combat a fini avant le tour des anges (rien à vérifier pour leurs coups)");
             yield return new WaitForSecondsRealtime(2.5f);
             LocalGameController.BotPace = pace;

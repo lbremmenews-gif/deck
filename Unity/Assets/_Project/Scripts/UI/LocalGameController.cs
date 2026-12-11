@@ -37,6 +37,10 @@ namespace Deck.UI
         public static float DebugLastPacedAt;
         /// <summary>Tests : la dernière intention reçue de l'écran et sa réponse.</summary>
         public static string DebugLastIntent = "";
+        /// <summary>Vrai : en combat, les robots attendent que j'aie fini mon tour pour jouer le leur (puis viennent les anges).</summary>
+        public static bool BotsAfterMe = true;
+        /// <summary>Tests : les robots ont attendu au moins une fois que j'aie fini mon tour.</summary>
+        public static bool DebugBotsWaited;
         /// <summary>Tests : le dernier refus d'un geste de robot joué un par un.</summary>
         public static string DebugBotRefusal = "";
         private float _botAt = -1f;   // heure du prochain geste d'un robot ; négatif : rien en attente
@@ -69,6 +73,10 @@ namespace Deck.UI
             // un film plein écran (intro, fusion, fin, révélation) : la partie attend le joueur, les robots aussi
             if (FilmPlayer.Playing) { _botAt = now + 0.2f; _botWaitFrom = now; return; }
             if (!Paced) { _botAt = -1f; RunBots(); Refresh(); return; }
+            // Les robots jouent APRÈS moi : tant que j'ai un geste à faire dans ce tour, ils attendent. L'ordre se voit : moi, les robots
+            // l'un après l'autre, puis les anges (retour des bêta-testeurs du 11 décembre : « les anges tapent avant que les robots
+            // jouent leurs cartes » ; avant, les robots jouaient dès le début de la manche, avant même que je lise ma main).
+            if (BotsAfterMe && _authority.Game.SeatCanAct(_seat)) { _botAt = now + 0.2f; _botWaitFrom = now; DebugBotsWaited = true; return; }
             // Les robots laissent l'écran montrer ce qui vient de se passer (coups des anges, carte d'un autre) : 6 s au plus.
             if (_ui.CombatBusy > 0.5f && now - _botWaitFrom < 6f) { _botAt = now + 0.1f; return; }
             List<int> bots = _authority.Players.Where(p => p != _seat).ToList();
@@ -181,6 +189,9 @@ namespace Deck.UI
 
         public void Submit(PlayerIntent intent) => OnIntent(intent);
 
+        /// <summary>Tests : tout ce qu'un siège a reçu depuis le début de la partie (lignes privées comprises).</summary>
+        public IReadOnlyList<EventLine> LogOf(int seat) => _logs.TryGetValue(seat, out List<EventLine> l) ? l : new List<EventLine>();
+
         public void SelectSeat(int seat)
         {
             _seat = seat;
@@ -208,6 +219,17 @@ namespace Deck.UI
             _seat = seat;
             Refresh();
             return stop(_authority.ViewFor(seat));
+        }
+
+        /// <summary>Essai au rythme du jeu (SoloTest « -deck-rythme ») : un geste du robot pour mon siège seul ; les autres robots suivent le rythme (Update).</summary>
+        public bool StepMine()
+        {
+            AuthorityUpdate u = _authority.BotStep(_seat);
+            bool acted = u != null && u.Ok;
+            if (acted) Absorb(u);
+            RunBots();
+            Refresh();
+            return acted;
         }
 
         /// <summary>Une action de robot pour chaque siège, le mien compris (essai d'une partie seul) ; la vue reste celle de mon siège.</summary>

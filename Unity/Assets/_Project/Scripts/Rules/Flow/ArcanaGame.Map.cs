@@ -592,12 +592,15 @@ namespace Deck.Rules.Flow
             Pump();
         }
 
-        /// Sur la grande carte, la Dîme vient des élections, pas des combats.
+        /// Sur la grande carte, la Dîme vient des élections, pas des combats : seul l'objectif secret réussi paie encore la sienne
+        /// (retour de Loïc du 11 déc. : le possédé doit comprendre à quoi servent ses objectifs).
         private void GridAfterCombat(CombatReport rep)
         {
             if (!GridOn || rep == null || rep.DimeGained <= 0 || _gInFinal) return;
-            Run.Dime -= rep.DimeGained; Run.DimeGauge -= rep.DimeGained;
-            rep.DimeGained = 0;
+            int keep = rep.ObjectiveDone ? Math.Min(rep.DimeGained, Cat.Balance.DimePerObjective) : 0;
+            int drop = rep.DimeGained - keep;
+            Run.Dime -= drop; Run.DimeGauge -= drop;
+            rep.DimeGained = keep;
         }
 
         /// Le combat final : devant la Porte, ou là où la Nuit a surpris la table.
@@ -927,6 +930,7 @@ namespace Deck.Rules.Flow
         {
             if (!o.Judged) { Narrate("vote_desaccord"); return; }
             int was = o.Designated, next = o.NewPossessed;
+            Deliverance(was);
             if (Grid != null) for (int i = 0; i < 3; i++) _gSabUsed[i] = true;
             for (int i = 0; i < N; i++)
                 Say("possession", i == next ? (i == was ? "Melchisédech revient en toi. Tu as mangé, encore." : "Melchisédech est entré en toi. Tu as mangé.") : "Melchisédech est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");

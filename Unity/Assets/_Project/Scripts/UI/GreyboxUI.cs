@@ -191,6 +191,7 @@ namespace Deck.UI
                 int s0 = view != null ? view.playerId : -1;
                 IReadOnlyList<EventLine> fresh = s0 == _lastLogSeat && _lastLogCount >= 0 && _log.Count > _lastLogCount
                     ? _log.Skip(_lastLogCount).ToList() : (IReadOnlyList<EventLine>)Array.Empty<EventLine>();
+                DeliveranceFilm(view, fresh); // avant l'écran de combat : ses bruitages se taisent, le compte rendu se pose sous le film (GreyboxUI.Films.cs)
                 _combat.Render(view, _log, _seats, fresh, Application.isPlaying);
                 if (Application.isPlaying) FlowAudioAndCinematics(view, fresh);
                 DrawOverlay();
@@ -235,9 +236,17 @@ namespace Deck.UI
             }
             if (possession && _art != null && _art.possession != null && _cinemaLayer != null && !view.over)
             {
-                _revealSeen.Remove(view.playerId);
-                PlayCinematic(PossessionPlan.For(view), 0f, true);
+                if (DeliveranceFilmOn) _possessionAfterFilm = true; // le film de la Délivrance d'abord (GreyboxUI.Films.cs)
+                else PossessionCinematic(view);
             }
+        }
+
+        /// <summary>Melchisédech a changé d'hôte : la cinématique de la possession repasse pour ce joueur (le nouvel hôte lit ensuite son rôle).</summary>
+        private void PossessionCinematic(PlayerView view)
+        {
+            if (view == null || view.over || _art == null || _art.possession == null || _cinemaLayer == null) return;
+            _revealSeen.Remove(view.playerId);
+            PlayCinematic(PossessionPlan.For(view), 0f, true);
         }
 
         /// <summary>Le joueur a vu (et accepté) l'écran de révélation de son rôle.</summary>
@@ -305,6 +314,8 @@ namespace Deck.UI
             TickCinematic();
             TickFilms();
             if (_combat != null) _combat.InputBlocked = CinematicPlaying || _entracte != null || FilmPlayer.Playing;
+            // Salem se tait tant qu'un écran passe devant la partie : la révélation du rôle (avant « j'accepte »), une cinématique, un film
+            if (_combat != null) _combat.GuideWait = (_overlay != null && _overlay.childCount > 0) || CinematicPlaying || _entracte != null || FilmPlayer.Playing;
         }
 
         private Material AnimMaterial(string key, Texture2D flip)

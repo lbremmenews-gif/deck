@@ -222,6 +222,11 @@ namespace Deck.Rules.Flow
 
         public static bool Visible(FlowEvent e, int player) => e.vis == 0 || (e.vis == 1 && e.forPlayer == player);
 
+        /// Le possédé démasqué au tribunal ou au Jugement est délivré : tous les écrans jouent le film de la Délivrance
+        /// (une version par table et par démasqué), qui ne montre jamais le nouvel hôte. Pas pour la Révélation battue en combat.
+        public const string DeliveranceFilm = "film_delivrance";
+        private void Deliverance(int freed) { if (freed >= 0) _events.Add(new FlowEvent { kind = DeliveranceFilm, text = "", vis = 0, target = freed }); }
+
         private void Notice(string title, IEnumerable<string> lines)
         {
             _noticeId++;
@@ -503,6 +508,21 @@ namespace Deck.Rules.Flow
                 return pick != null && Apply(FlowIntent.Of(seat, IntentKind.Bag, offers.IndexOf(pick)));
             }
             return false;
+        }
+
+        /// <summary>
+        /// Vrai si ce siège a encore un geste à faire dans le tour de combat en cours : héros debout, libre, qui n'a pas fini son tour,
+        /// hors de l'annonce de Melchisédech. Les robots attendent que les vrais joueurs aient fini avant de jouer, pour que l'ordre
+        /// se voie : les joueurs, puis les robots, puis les anges (retour des bêta-testeurs du 11 décembre : en solo, les anges
+        /// frappaient « avant que les robots jouent leurs cartes » : les robots jouaient au début de la manche, avant même le joueur).
+        /// </summary>
+        public bool SeatCanAct(int seat)
+        {
+            if (!Started || seat < 0 || seat >= N || Phase != FlowPhase.Combat || Combat == null || Combat.Over || Combat.Announcing) return false;
+            int hero = HeroOf(seat);
+            if (hero == BossId) return false;
+            HeroUnit h = Combat.Heroes.FirstOrDefault(x => x.Id == hero);
+            return h != null && h.Alive && !h.Ended && h.Jailed == 0;
         }
 
         /// Fait jouer à la place de Melchisédech quand son joueur est absent (ou un robot).
@@ -1307,6 +1327,7 @@ namespace Deck.Rules.Flow
                 lines.Add("Mais Melchisédech ne part pas. Il est entré dans une autre âme.");
                 Narrate("tribunal_juste");
                 Say("delivrance", "Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.", 1, before, "delivrance");
+                Deliverance(before);
                 if (Run.Possessed >= 0) Say("possession", "Melchisédech est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
             }
             else

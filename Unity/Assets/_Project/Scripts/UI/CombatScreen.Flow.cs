@@ -104,6 +104,7 @@ namespace Deck.UI
             DrawFez(v, f, newLines, animate);
             DrawAbduction(f, newLines, v.playerId);
             DrawOmen(newLines);
+            DrawShares(v, newLines);
             DrawGridStep(v, f);
             RefreshStrokes();
             RefreshFelt();
@@ -210,7 +211,7 @@ namespace Deck.UI
                 bool ball = f.grid.coups.Count > 3;
                 TextMeshProUGUI gt = Txt(panel, "<b>TES SABOTAGES</b>\n\nSur la carte, tu n'achètes plus rien ici. Tes sabotages sont au bas de l'écran de la carte. Trois visent une case voisine, une seule fois chacun, pendant le vote de direction : gâter un événement, lâcher un ange majeur, fausser la Porte."
                     + (ball ? "\n\nLe quatrième, « Troubler la boule », part d'un clic, deux fois par partie : le prochain Chef qui n'est pas toi lira un chiffre faux de 2 pas dans la boule de voyance, sans le savoir." : "")
-                    + "\n\nTa Dîme monte de 1 à chaque élection d'un Chef. Tu ne la dépenses pas : plus tu en gardes, plus Melchisédech sera fort au dernier combat.", 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+                    + "\n\nTa Dîme monte de 1 à chaque élection d'un Chef, quand un Conseil ne te met pas sous surveillance, et à chaque objectif secret réussi. Tu peux en dépenser 1 pour piéger un Atout au Conseil, ou gâcher un événement si on te désigne. Ce que tu gardes rend Melchisédech plus fort au dernier combat.", 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
                 gt.enableAutoSizing = true; gt.fontSizeMin = 15; gt.fontSizeMax = 19;
                 Local(gt.rectTransform, 330, 20, 620, 640);
                 gt.textWrappingMode = TextWrappingModes.Normal;
@@ -1148,6 +1149,7 @@ namespace Deck.UI
             foreach (TextMeshProUGUI t in _bottomNotes) if (t != null) t.alpha = talk ? 0f : 1f;
             if (_v != null && _v.phase != "Combat") Juice.ClearChains(); // aucun « ×N / dégâts » ne survit au combat, même animé en retard
             TickFez(now);
+            TickShares();
             TickPencil();
             for (int i = 0; i < _mapAnim.Count; i++) _mapAnim[i](now, st);
             if (_vocalT != null)

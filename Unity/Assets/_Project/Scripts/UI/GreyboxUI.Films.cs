@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Deck.Authority;
@@ -8,6 +9,7 @@ namespace Deck.UI
     /// <summary>
     /// Les films dessinés (FilmPlayer) côté table : l'intro muette une fois par partie, juste après la cinématique de la possession
     /// (et, pour le possédé, après « j'accepte » sur l'écran de son rôle) ; la fusion au début du combat final, à la place de l'entracte.
+    /// La Délivrance (le possédé démasqué au tribunal ou au Jugement) passe dès que les règles l'annoncent, avant le compte rendu.
     /// La fin et la Révélation se lancent depuis l'écran de combat (CombatScreen.Films.cs).
     /// </summary>
     public sealed partial class GreyboxUI
@@ -20,6 +22,14 @@ namespace Deck.UI
 
         private bool _introFilmDone, _fusionFilmDone;
 
+        /// <summary>Le film de la Délivrance dure 10,8 s : le décompte de la boule de voyance attend (comme pour l'intro).</summary>
+        public const float DeliveranceBallHold = 12f;
+        private bool _possessionAfterFilm;
+
+        /// <summary>Pour les essais : films de la Délivrance lancés sur cet écran, et le nom du dernier.</summary>
+        public int DebugDeliveranceFilms { get; private set; }
+        public string DebugDeliveranceFilm { get; private set; } = "";
+
         /// <summary>Pour les essais : l'intro de cette partie a été lancée ou écartée.</summary>
         public bool IntroFilmDone => _introFilmDone;
 
@@ -27,6 +37,7 @@ namespace Deck.UI
         {
             _introFilmDone = false;
             _fusionFilmDone = false;
+            _possessionAfterFilm = false;
             FilmPlayer.Stop();
         }
 
@@ -56,6 +67,35 @@ namespace Deck.UI
             _fusionFilmDone = true;
             string possessed = TableClass(v, v.flow.combat.bossPlayer);
             return possessed != null && FilmPlayer.Play(FilmNames.Fusion(TableClasses(v), possessed), null);
+        }
+
+        /// <summary>
+        /// Le possédé est démasqué au tribunal ou au Jugement (ligne publique « film_delivrance » des règles, siège du délivré) :
+        /// son film (une version par table et par démasqué) part avant que l'écran de combat lise les mêmes lignes, si bien que leurs
+        /// bruitages se taisent et que le compte rendu se dessine dessous. Le film ne montre jamais le nouvel hôte ; sa cinématique
+        /// de possession attend la fin du film. Rien sans fichier, ni pendant les essais (FilmPlayer.Enabled).
+        /// </summary>
+        private void DeliveranceFilm(PlayerView v, IReadOnlyList<EventLine> fresh)
+        {
+            if (!Application.isPlaying || v == null || v.over || fresh == null || fresh.Count == 0) return;
+            EventLine l = fresh.LastOrDefault(x => x.kind == Deck.Rules.Flow.ArcanaGame.DeliveranceFilm && x.targetId >= 0);
+            if (l == null) return;
+            string freed = TableClass(v, l.targetId);
+            string name = freed != null ? FilmNames.Delivrance(TableClasses(v), freed) : null;
+            if (name == null || !FilmPlayer.Play(name, AfterDeliveranceFilm)) return;
+            DebugDeliveranceFilms++;
+            DebugDeliveranceFilm = name;
+            ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + DeliveranceBallHold);
+        }
+
+        private static bool DeliveranceFilmOn => FilmPlayer.Playing && FilmPlayer.Current.StartsWith("delivrance_", StringComparison.Ordinal);
+
+        private void AfterDeliveranceFilm()
+        {
+            bool replay = _possessionAfterFilm;
+            _possessionAfterFilm = false;
+            if (replay) PossessionCinematic(_view);
+            Redraw();
         }
 
         /// <summary>Les classes des quatre sièges de la table (robots compris).</summary>
