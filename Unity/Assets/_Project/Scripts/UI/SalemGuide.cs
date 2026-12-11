@@ -136,6 +136,8 @@ namespace Deck.UI
             // la phrase du bas dit déjà que les autres choisissent en même temps
             new Tip { key = "bagage", x = 1050f, y = 70f, w = 670f, text = "Avant de partir, choisis un bagage : c'est un bonus que tu gardes toute la partie. Lis-les, clique celui qui te plaît." },
             Low("possede", "Psst. Cette partie, c'est toi le possédé. Joue comme les autres, aide juste assez pour qu'on te croie, et fais perdre la table sans te faire voir. Je ne dirai rien."),
+            // au possédé seul (demande de Loïc du 11 déc.) : il voit la carte dévoilée, les autres non
+            Map("possede_carte", "Toi seul vois la carte dévoilée : les cases cachées, la Porte, tout. Les autres ne voient que leur route. Ne le dis jamais : celui qui en sait trop se fait démasquer."),
 
             Map("election", "On élit un Chef. Lui seul verra les cases autour de la table, et lui seul lira la boule de voyance. Clique le joueur que tu veux. Prends quelqu'un que tu crois honnête."),
             Map("boule_chef", "Te voilà Chef. Clique la boule de voyance : elle te dit à combien de pas est la Porte. Puis annonce un chiffre à la table. Le vrai, de préférence. Mais qui vérifiera ?"),

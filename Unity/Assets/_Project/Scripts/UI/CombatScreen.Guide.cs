@@ -92,13 +92,13 @@ namespace Deck.UI
                 case F.FlowPhase.Bag:
                     return f.bag != null && f.bag.mine < 0 ? First("bagage") : null;
                 case F.FlowPhase.Election:
-                    return First(f.possessed ? "possede" : null, "election");
+                    return First(f.possessed ? "possede" : null, f.possessed ? "possede_carte" : null, "election");
                 case F.FlowPhase.Lantern:
                     if (f.grid == null) return null;
-                    return First(f.possessed ? "possede" : null, f.grid.ballReady || f.grid.lantern >= 0 ? "boule_chef" : "boule_autres");
+                    return First(f.possessed ? "possede" : null, f.possessed ? "possede_carte" : null, f.grid.ballReady || f.grid.lantern >= 0 ? "boule_chef" : "boule_autres");
                 case F.FlowPhase.GrandMap:
                     if (f.grid == null) return null;
-                    return First(f.possessed ? "possede" : null, "carte", f.grid.totalSteps >= 1 ? "carte_hotel" : null);
+                    return First(f.possessed ? "possede" : null, f.possessed ? "possede_carte" : null, "carte", f.grid.totalSteps >= 1 ? "carte_hotel" : null);
                 case F.FlowPhase.Place:
                     return First("lieu");
                 case F.FlowPhase.Combat:
