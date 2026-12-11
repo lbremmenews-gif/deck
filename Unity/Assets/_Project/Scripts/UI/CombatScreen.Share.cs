@@ -10,14 +10,14 @@ namespace Deck.UI
 {
     /// <summary>
     /// « Montrer une fiche » se voit (retour des bêta-testeurs relayé par Loïc le 11 décembre : « il faut une indication quand un joueur
-    /// montre une fiche à un autre, on ne le sait pas sinon »). Les règles disent qui montre et à qui (ligne publique « partage »,
-    /// sourceId → targetId) ; la fiche elle-même n'arrive qu'à celui qui la reçoit (ligne privée « fiche », vfx « montree »).
+    /// montre une fiche à un autre, on ne le sait pas sinon »). Les règles disent qui montre et à qui (ligne « partage »,
+    /// sourceId → targetId, privée : seuls celui qui montre et celui qui reçoit l'ont) ; la fiche n'arrive qu'à celui qui la reçoit
+    /// (ligne privée « fiche », vfx « montree »).
     ///   - Celui qui la reçoit : un billet tombe au milieu de l'écran, sous un bandeau rouge « RAT TE MONTRE UNE FICHE » : la fiche
     ///     telle qu'elle est rangée dans son carnet, un bruit de papier. Rien n'est bloqué : un clic n'importe où le referme, sinon il
     ///     s'en va seul. La pastille du carnet (barre du haut) passe au rouge et bat jusqu'à ce qu'il ouvre le tableau d'enquête.
     ///   - Celui qui la montre : le tableau d'enquête dit à qui (« Tu as montré une fiche à Rat. »).
-    ///   - Les autres : une ligne « Rat montre une fiche à Hibou. », hors combat et quand aucune fenêtre n'est ouverte.
-    ///     La table voit le geste, jamais la fiche (règle du 8 décembre).
+    ///   - Les autres n'en savent rien (Loïc, 11 déc. 18 h 14 : « pas besoin que les autres sachent »).
     ///   - Une fiche glissée sous la porte reste sans annonce (règle du 8 décembre) : seule la pastille du carnet passe au rouge.
     /// </summary>
     public sealed partial class CombatScreen
@@ -29,13 +29,12 @@ namespace Deck.UI
         private Image _carnetBadge;
         private TextMeshProUGUI _carnetBadgeN;
         private readonly Dictionary<int, string> _sharedTo = new Dictionary<int, string>();   // siège → à qui il a montré sa dernière fiche
-        private readonly Queue<(int seat, string text, float at)> _shareNews = new Queue<(int, string, float)>();
-        private const float ShareLife = 14f, ShareFade = 0.45f, ShareNewsWait = 120f;
+        private const float ShareLife = 14f, ShareFade = 0.45f;
         private const float ShareY = 520f, ShareW = 780f, ShareH = 250f, ShareBandY = 352f;
 
-        /// <summary>Tests : billets montrés à celui qui reçoit, lignes dites à la table, ce qu'ils disaient, la pastille rouge.</summary>
-        public int DebugShareTickets, DebugShareNews;
-        public string DebugShareTicketHead = "", DebugShareTicketText = "", DebugShareNewsText = "", DebugShareGiverLine = "";
+        /// <summary>Tests : billets montrés à celui qui reçoit, ce qu'ils disaient, la ligne du donneur, la pastille rouge.</summary>
+        public int DebugShareTickets;
+        public string DebugShareTicketHead = "", DebugShareTicketText = "", DebugShareGiverLine = "";
         public bool DebugShareTicketOpen => _shareLayer != null;
         public bool DebugCarnetUnread => _v != null && _unreadSeat == _v.playerId;
         public void DebugCloseShare() => CloseShare();
@@ -58,7 +57,6 @@ namespace Deck.UI
                 if (l.kind != "partage") continue;
                 if (l.targetId == me) ShowShareTicket(f, l.sourceId, me, mine.Count > 0 ? mine.Dequeue() : null);
                 else if (l.sourceId == me) { _sharedTo[me] = l.targetId >= 0 ? SeatName(l.targetId) : "?"; Sfx.Play("feuilles", 0.6f); }
-                else if (!string.IsNullOrEmpty(l.text)) _shareNews.Enqueue((me, l.text, Time.realtimeSinceStartup));
             }
         }
 
@@ -205,14 +203,6 @@ namespace Deck.UI
                 var mouse = UnityEngine.InputSystem.Mouse.current;
                 if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)) CloseShare();
             }
-            // ce que la table voit : une ligne à la fois, hors combat, quand rien d'autre n'est ouvert
-            while (_shareNews.Count > 0 && (now - _shareNews.Peek().at > ShareNewsWait || _v == null || _shareNews.Peek().seat != _v.playerId)) _shareNews.Dequeue();
-            if (_shareNews.Count == 0 || _v == null || _v.phase == "Combat") return;
-            if (_popupOpen || _shareLayer != null || NoticeOpen || _whisperRt != null || Narrator.Showing) return;
-            string text = _shareNews.Dequeue().text;
-            DebugShareNews++;
-            DebugShareNewsText = text;
-            ShowWhisper(text);
         }
     }
 }

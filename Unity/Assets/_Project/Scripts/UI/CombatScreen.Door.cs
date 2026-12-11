@@ -14,7 +14,7 @@ namespace Deck.UI
     /// « Sous la porte » (demande de Loïc du 8 décembre : le possédé glisse de fausses pistes, les joueurs se montrent parfois un indice).
     ///   - Une fiche trouvée sous sa porte le dit sur son billet (« sous ta porte ») : elle vient de la Taupe, ou du possédé.
     ///   - Montrer une fiche : dans le tableau d'enquête, « MONTRER UNE FICHE », on clique la fiche puis le joueur. Il en reçoit la copie
-    ///     exacte (« montrée par… »). La table voit le geste, pas la fiche. Une fois par chapitre (ou par mandat sur la grande carte).
+    ///     exacte (« montrée par… »). Les autres n'en savent rien (Loïc, 11 déc.). Une fois par chapitre (ou par mandat sur la grande carte).
     ///   - Le possédé : dans l'onglet sombre, « GLISSER UNE PISTE SOUS UNE PORTE ». Il choisit une phrase (le jeu dit laquelle ment),
     ///     puis une porte. Le joueur la trouve après le prochain combat, sans annonce.
     /// </summary>
@@ -61,7 +61,7 @@ namespace Deck.UI
             {
                 Button b = KitButton(_popup, "bouton_jaune", "MONTRER UNE FICHE", 520, 836, 300, 44, 16, UiKit.Ink, () => { _shareStep = 1; _shareIndex = -1; OpenBoard(); });
                 DebugTarget("board:share", b.targetGraphic);
-                TipOnText((RectTransform)b.transform, "Montrer une fiche", "Tu choisis une fiche, puis un joueur : il en reçoit la copie exacte. Une preuve, pas une parole. La table voit le geste, pas la fiche. Une seule fois d'ici la prochaine étape.");
+                TipOnText((RectTransform)b.transform, "Montrer une fiche", "Tu choisis une fiche, puis un joueur : il en reçoit la copie exacte. Une preuve, pas une parole. Personne d'autre ne le sait. Une seule fois d'ici la prochaine étape.");
             }
             else
             {

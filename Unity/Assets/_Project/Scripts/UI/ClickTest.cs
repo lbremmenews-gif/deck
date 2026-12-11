@@ -661,15 +661,13 @@ namespace Deck.UI
                         if (seenBy >= 0)
                         {
                             var seenLines = _c.LogOf(seenBy).Skip(logSeen).ToList();
-                            Check(seenLines.Any(l => l.kind == "partage" && l.sourceId == sharer && l.targetId == pinOn) && !seenLines.Any(l => l.kind == "fiche" && (l.vfx == "montree" || l.sourceId == sharer)), "les autres voient le geste, jamais la fiche (lignes du siège " + seenBy + " : " + string.Join(", ", seenLines.Where(l => l.kind == "partage" || l.kind == "fiche").Select(l => l.kind + " " + l.sourceId + "→" + l.targetId + (l.vfx != null ? " " + l.vfx : ""))) + ")");
+                            // Loïc, 11 déc. 18 h 14 : « pas besoin que les autres sachent qu'un joueur montre une fiche à un autre »
+                            Check(!seenLines.Any(l => l.kind == "partage" || l.kind == "fiche"), "les autres joueurs n'en savent rien (" + seenLines.Count + " ligne(s) reçue(s) pendant le geste, aucune sur la fiche)");
                             _c.SelectSeat(seenBy); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); Screen.DebugClosePopup();
-                            int news = Screen.DebugShareNews;
+                            int tickets = Screen.DebugShareTickets;
                             Screen.DebugReplayShares(seenLines);
-                            float waitNews = Time.realtimeSinceStartup + 8f;
-                            while (Screen.DebugShareNews == news && Time.realtimeSinceStartup < waitNews) yield return null; // la ligne attend que le Lecteur ait fini
-                            Check(Screen.DebugShareNews > news && Screen.DebugShareNewsText.Contains(Tail(fromName)) && Screen.DebugShareNewsText.Contains(Tail(toName)) && !Screen.DebugShareTicketOpen,
-                                "un troisième joueur lit « " + Screen.DebugShareNewsText + " », sans billet ni fiche");
-                            yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../indices/unity_fiche_montree_table.png");
+                            yield return new WaitForSecondsRealtime(0.6f);
+                            Check(Screen.DebugShareTickets == tickets && !Screen.DebugShareTicketOpen && !Screen.DebugCarnetUnread, "un troisième joueur ne voit ni billet ni pastille rouge");
                         }
                     }
                     else Debug.Log("[CLIC] (pas de fiche à montrer : parts " + string.Join(",", View(me).flow.seats.Select(s => s.shares)) + ", fiches " + View(me).flow.fiches.Count + ")");
