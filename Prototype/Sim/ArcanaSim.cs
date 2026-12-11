@@ -184,6 +184,11 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("SANGVITE")) != null) cat.Balance.SelfBleedFastRounds = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("PONTSANS")) != null) foreach (string id in v.Split(',')) cat.Cards[id].Archetype2 = null;
             if ((v = Environment.GetEnvironmentVariable("PREMMAP")) != null) cat.Balance.PackRemoveMap = int.Parse(v);
+            // PASSE=0 : les robots prennent toujours un paquet ; PASSEDES=n : ils passent les paquets faibles dès n cartes ; OUBLI=0 : jamais « Oublier une carte » à l'hôtel
+            if ((v = Environment.GetEnvironmentVariable("PASSE")) != null) ArcanaBot.SkipPacks = v != "0";
+            if ((v = Environment.GetEnvironmentVariable("PASSEDES")) != null) ArcanaBot.SkipFrom = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("PASSEMAX")) != null) ArcanaBot.SkipAbove = int.Parse(v);
+            if ((v = Environment.GetEnvironmentVariable("OUBLI")) != null) Deck.Rules.Flow.FlowBot.ForgetCards = v != "0";
             if ((v = Environment.GetEnvironmentVariable("FSHP")) != null) cat.Balance.FinalShortHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FSDMG")) != null) cat.Balance.FinalShortDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FDMG")) != null) cat.Balance.FinalLongDamagePercent = int.Parse(v);
@@ -379,6 +384,7 @@ namespace Deck.Sim
                             {
                                 // Les paquets : le robot en prend un entier (une carte de base sort du deck).
                                 CardPack pack = ArcanaBot.PickPack(run.PackOffers(i), run.Party[i], bst, rng);
+                                if (ArcanaBot.SkipPacks && ArcanaBot.BetterSkipped(cat, pack, run.Party[i], bst)) pack = null;
                                 if (pack != null && pack.Cards.Count == 1) TakeCard(run, i, pack.Cards[0]);
                                 else run.TakePack(i, pack);
                             }

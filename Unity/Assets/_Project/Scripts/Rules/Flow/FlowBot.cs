@@ -12,6 +12,21 @@ namespace Deck.Rules.Flow
         /// devient la partie quand toute la table joue sa monnaie. Faux partout ailleurs (le jeu, les tests).
         public static bool SlotGambler;
 
+        /// Faux : les robots n'achètent jamais « Oublier une carte » à l'hôtel (pour mesurer ce que cela change).
+        public static bool ForgetCards = true;
+
+        /// La carte qu'un robot oublie à l'hôtel : une Malédiction d'abord ; sinon, si son deck a au moins 15 cartes et garde encore
+        /// 3 cartes de base non améliorées, l'une d'elles (une attaque avant une parade). -1 : rien à oublier.
+        private static int Forgettable(FlowView v)
+        {
+            CardV curse = v.deck.FirstOrDefault(c => c.kind == "malediction");
+            if (curse != null) return curse.index;
+            if (v.deck.Count < 15) return -1;
+            List<CardV> basics = v.deck.Where(c => c.rarity == "depart" && !c.up).ToList();
+            if (basics.Count < 3) return -1;
+            return (basics.FirstOrDefault(c => c.kind == "attaque") ?? basics[0]).index;
+        }
+
         public static FlowIntent Act(FlowView v, Rng rng)
         {
             int p = v.player;
@@ -171,6 +186,11 @@ namespace Deck.Rules.Flow
                         ShopItemV night = v.hotel.shop.FirstOrDefault(x => !x.sold && x.kind == "soin" && !x.full && x.price <= v.gold);
                         if (night != null && seat != null && seat.hp * 2 < seat.maxHp) return FlowIntent.Of(p, IntentKind.Buy, night.index);
                         if (flask != null && seat.fioles.Count == 0) return FlowIntent.Of(p, IntentKind.Buy, flask.index);
+                        // Deck sans limite (11 déc.) : plus rien ne sort tout seul. Le robot paie pour oublier une Malédiction, ou une carte de base
+                        // quand son deck grossit, avant d'acheter une carte (une carte de plus délaie son deck).
+                        ShopItemV forget = ForgetCards ? v.hotel.shop.FirstOrDefault(x => !x.sold && x.kind == "retrait" && x.price <= v.gold) : null;
+                        int worst = forget != null ? Forgettable(v) : -1;
+                        if (worst >= 0) return FlowIntent.Of(p, IntentKind.Buy, forget.index, worst);
                         if (buy != null) return FlowIntent.Of(p, IntentKind.Buy, buy.index);
                         if (flask != null) return FlowIntent.Of(p, IntentKind.Buy, flask.index);
                         // Le Manchot, une fois les achats faits : le possédé y glisse parfois son lézard ; un robot qui a des pièces de côté

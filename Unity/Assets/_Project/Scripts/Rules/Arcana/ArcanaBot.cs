@@ -630,16 +630,47 @@ namespace Deck.Rules.Arcana
             string mine = ArcanaBag.Progress(cat, l).Style ?? l.Style;
             double Worth(CardInst c)
             {
-                ArcanaCard d = c.Def;
-                if (d.Rarity == Rarity.Depart) return c.Up ? 1 : 0;
-                if (d.Louche) return st == BotStyle.Traitre ? 40 : -5;
-                double v = 4 + ArcanaCombat.RarityRank(d.Rarity) * 1.8 + (c.Up ? 2.5 : 0) + c.Perm * 0.5;
-                if (mine != null && d.InStyle(mine)) v += 3.5;
-                if (d.Kind == CardKind.Pouvoir && pool.Count(o => o.Def.Id == d.Id) > 1) v -= 4;
-                if (d.Accord && st == BotStyle.Solo) v -= 2;
+                double v = CardWorth(c.Def, c.Up, c.Perm, mine, st);
+                if (c.Def.Kind == CardKind.Pouvoir && pool.Count(o => o.Def.Id == c.Def.Id) > 1) v -= 4;
                 return v;
             }
             return pool.Where(ArcanaRun.CanSort).Select((c, i) => new { c, i }).OrderBy(x => Worth(x.c)).ThenBy(x => x.i).Take(Math.Max(0, n)).Select(x => x.c).ToList();
+        }
+
+        /// Ce que vaut une carte dans un deck, pour un robot : 0 pour une carte de base (1 améliorée), plus pour une carte rare,
+        /// améliorée ou de son style ; une Malédiction pèse en négatif. Sert au Tri, au choix de passer un paquet et à l'oubli à l'hôtel.
+        public static double CardWorth(ArcanaCard d, bool up, int perm, string mine, BotStyle st)
+        {
+            if (d.Kind == CardKind.Malediction) return -6;
+            if (d.Rarity == Rarity.Depart) return up ? 1 : 0;
+            if (d.Louche) return st == BotStyle.Traitre ? 40 : -5;
+            double v = 4 + ArcanaCombat.RarityRank(d.Rarity) * 1.8 + (up ? 2.5 : 0) + perm * 0.5;
+            if (mine != null && d.InStyle(mine)) v += 3.5;
+            if (d.Accord && st == BotStyle.Solo) v -= 2;
+            return v;
+        }
+
+        /// À partir de cette taille de deck, un robot passe les paquets qui ne valent pas son deck (voir BetterSkipped).
+        public static int SkipFrom = 16;
+        /// Faux : les robots prennent toujours un paquet (pour mesurer ce que change le choix de passer).
+        public static bool SkipPacks = true;
+        /// Pour les essais du simulateur (PASSEMAX) : au-delà de cette taille de deck, le robot passe tous les paquets. 0 : jamais.
+        public static int SkipAbove = 0;
+
+        /// <summary>
+        /// Deck sans limite (décision de Loïc du 11 décembre) : un paquet ajoute ses cartes et rien ne sort. Un joueur réfléchi passe donc
+        /// les paquets qui délaieraient son deck, comme on passe une carte dans Slay the Spire : vrai si ce paquet vaut moins, carte pour carte,
+        /// que la moyenne de son deck. Tant que le deck a moins de SkipFrom cartes, on prend toujours ; le possédé prend toujours un paquet louche.
+        /// </summary>
+        public static bool BetterSkipped(ArcanaCatalog cat, CardPack p, HeroLoadout l, BotStyle st)
+        {
+            if (p == null || l == null || l.Deck.Count < SkipFrom || p.Cards.Count == 0) return false;
+            if (st == BotStyle.Traitre && p.Cards.Any(c => c.Louche)) return false;
+            if (SkipAbove > 0 && l.Deck.Count >= SkipAbove) return true;
+            string mine = ArcanaBag.Progress(cat, l).Style ?? l.Style;
+            double deck = l.Deck.Average(c => CardWorth(c.Def, c.Up, c.Perm, mine, st));
+            double pack = p.Cards.Average(d => CardWorth(d, false, 0, mine, st));
+            return pack < deck;
         }
 
         public static ArcanaCard PickReward(List<ArcanaCard> offers, HeroLoadout l, BotStyle st, Rng rng)

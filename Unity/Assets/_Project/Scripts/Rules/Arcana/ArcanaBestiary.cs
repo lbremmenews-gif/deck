@@ -44,7 +44,7 @@ namespace Deck.Rules.Arcana
                 Trait.Faim, 2, "Faim", "Chaque fois qu'il vous blesse, il gagne 2 Force. Ce qui est paré ne le nourrit pas.",
                 M(MoveOp.Attack, 13), M(MoveOp.Attack, 7, 2), M(MoveOp.Armor, 16));
             Angel(c, "hurleur", "Le Clairon", 140, "Un ange dont la tête est une trompette. Il sonne le rappel.",
-                Trait.Rappel, 3, "Rappel", "Tant qu'il sonne, tous les autres anges frappent de 3 plus fort.",
+                Trait.Rappel, 2, "Rappel", "Tant qu'il sonne, tous les autres anges frappent de 2 plus fort.",
                 M(MoveOp.AttackAll, 6), M(MoveOp.Attack, 17), M(MoveOp.Armor, 20));
             Angel(c, "larve", "Choriste", 80, "Tient la note pour que rien ne bouge.",
                 Trait.NoteTenue, 16, "Note tenue", "S'il n'a pas été frappé du tour, il soigne l'ange le plus blessé. Un seul coup suffit à lui couper le souffle.",
@@ -143,7 +143,7 @@ namespace Deck.Rules.Arcana
                 Trait.Sommeil, 0, "Ne pas réveiller", "Il dort et ne fait rien tant qu'on ne le touche pas. Le moindre dégât le réveille, et il frappe très fort. Gare aux cartes qui touchent tout le monde.",
                 M(MoveOp.Attack, 24), M(MoveOp.Attack, 13, 2), M(MoveOp.AttackAll, 14));
             Guardian(c, "papesse", "La Papesse", 600, "Élite. Une robe vide assise, le Livre de Vie ouvert à votre page.",
-                Trait.Registre, 12, "Le Livre de Vie", "Elle frappe de 1 plus fort pour chaque carte épuisée par la table dans ce combat (12 au plus), et elle raye elle-même vos cartes.",
+                Trait.Registre, 8, "Le Livre de Vie", "Elle frappe de 1 plus fort pour chaque carte épuisée par la table dans ce combat (8 au plus), et elle raye elle-même vos cartes.",
                 M(MoveOp.Attack, 28), M(MoveOp.Erase), M(MoveOp.AttackAll, 14), M(MoveOp.Erase), M(MoveOp.Attack, 16, 2), M(MoveOp.Armor, 45));
             Guardian(c, "justice", "La Justice", 740, "Boss. L'Accusateur, à son pupitre : une balance, une épée, votre dossier.",
                 Trait.Balance, 2, "La Balance", "À la fin de chaque tour, elle compare le héros qui a joué le plus de cartes à celui qui en a joué le moins : 2 dégâts à chacun par carte d'écart. Jouez à parts égales.",

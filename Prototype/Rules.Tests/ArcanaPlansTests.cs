@@ -363,7 +363,7 @@ namespace Deck.Rules.Tests
             int[] hps = k.AliveFoes.Select(x => x.Hp).ToArray();
             h.Energy = 5;
             k.Play(0, h.Hand.IndexOf(red));
-            Assert.All(k.AliveFoes.Zip(hps, (x, old) => old - x.Hp), d => Assert.Equal(3 + 2, d));
+            Assert.All(k.AliveFoes.Zip(hps, (x, old) => old - x.Hp), d => Assert.Equal(4 + 2, d));   // Cierge Rouge : 4, +2 par tour gardé (3 jusqu'au 11 décembre)
             // Repiochée, elle recompte depuis zéro.
             red.Kept = 4;
             h.Hand.Remove(red); h.Discard.Remove(red); h.Draw.Add(red);
@@ -385,7 +385,7 @@ namespace Deck.Rules.Tests
             Assert.Equal(2, card.Kept);
             int hp = f.Hp;
             k.Play(0, h.Hand.IndexOf(card), f.Id);
-            Assert.Equal(hp - (5 + 3 * 2), f.Hp);
+            Assert.Equal(hp - (6 + 3 * 2), f.Hp);
             int serres = Give(k, 0, "serres");
             CardInst big = h.Hand[serres];
             Assert.Equal(2, k.CostOf(h, big));
@@ -409,10 +409,10 @@ namespace Deck.Rules.Tests
             int[] hps = k.AliveFoes.Select(x => x.Hp).ToArray();
             int log = k.Log.Count;
             k.EndTurn(0);
-            // Veillée aux Chandelles : 2 dégâts par carte Veille gardée (2 cartes) ; Cierge Rouge agit : 3 à tous ; Patience agit : 6 Armure
+            // Veillée aux Chandelles : 2 dégâts par carte Veille gardée (2 cartes) ; Cierge Rouge agit : 4 à tous ; Patience agit : 7 Armure
             // (avant les coups des anges ; elle retombe ensuite au début du tour suivant, comme toute Armure).
-            Assert.All(k.AliveFoes.Zip(hps, (x, old) => old - x.Hp), d => Assert.Equal(2 * 2 + 3, d));
-            Assert.Contains(k.Log.Skip(log), e => e.Kind == AEvent.ArmorGained && e.Target == h.Id && e.Amount == 6);
+            Assert.All(k.AliveFoes.Zip(hps, (x, old) => old - x.Hp), d => Assert.Equal(2 * 2 + 4, d));
+            Assert.Contains(k.Log.Skip(log), e => e.Kind == AEvent.ArmorGained && e.Target == h.Id && e.Amount == 7);
             Assert.Equal(2, h.Hand.Count(c => c.Def.Id == "patience" || c.Def.Id == "cierge_rouge"));
         }
 
@@ -468,7 +468,7 @@ namespace Deck.Rules.Tests
             k.Play(0, Give(k, 0, "sang_chaud"));
             int hp = h.Hp;
             k.Play(0, Give(k, 0, "saignee"));
-            Assert.Equal(hp - 3, h.Hp);
+            Assert.Equal(hp - 2, h.Hp);
             Assert.Equal(1, h.Force);
             FoeUnit f = First(k);
             int fhp = f.Hp;

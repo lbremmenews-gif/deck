@@ -718,6 +718,9 @@ namespace Deck.Rules.Arcana
                         CardInst c = pool.OrderByDescending(x => x.Def.Cost).ThenBy(_ => Rng.Next(1000)).First();
                         t.Draw.Remove(c); t.Discard.Remove(c);
                         ExhaustCard(t, c);
+                        // « épuisée par la table » (texte de la Papesse) : sa propre rature ne compte pas. Avant le 11 décembre elle comptait,
+                        // et la Papesse nourrissait seule son Livre (+1 par carte rayée) : l'élite la plus meurtrière de la grande carte.
+                        ExhaustedByAnyone--;
                         Emit(AEvent.Cursed, actor: f.Id, target: t.Id, card: c.Def.Id, vfx: "rature", text: f.Name + " raye une ligne à la page de " + t.Name + " : " + c.Label + " est perdue pour ce combat.");
                         return true;
                     }

@@ -113,7 +113,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, C1, "carapace", "ventre_dur", "Ventre Dur", 1, P, Aim.None, "{0} Armure. Pioche 1.", Arm(7), Fixed(Draw(1)));
             Card(c, K, C1, "carapace", "vague_de_vase", "Vague de Vase", 1, A, Aim.Enemy, "{0} Armure. {1} dégâts.", Arm(5), Dmg(5));
             Card(c, K, C1, "carapace", "ecrasement", "Écrasement", 1, A, Aim.Enemy, "{0} dégâts, plus ton Armure.", DmgS(4, Scale.Armor, 1));
-            Card(c, K, C1, "carapace", "gonflement", "Gonflement", 2, P, Aim.None, "{0} Armure. Ce tour, qui te frappe subit 3.", Arm(13), new Fx { Op = Op.TempThorns, Amount = 3, NoUp = true });
+            Card(c, K, C1, "carapace", "gonflement", "Gonflement", 2, P, Aim.None, "{0} Armure. Ce tour, qui te frappe subit 3.", Arm(12), new Fx { Op = Op.TempThorns, Amount = 3, NoUp = true });
             Card(c, K, C1, "carapace", "provocation", "Provocation", 1, P, Aim.Other, "{0} Armure. Ce tour, tu prends les coups à la place de cet allié.", Arm(8), F(Op.Taunt)).Accord = true;
             Card(c, K, C1, "carapace", "renfort", "Renfort", 1, P, Aim.Other, "Un allié gagne {0} Armure.", Arm(8, Sel.Target)).Accord = true;
             ArcanaCard po = Card(c, K, C1, "carapace", "peau_offerte", "Peau Offerte", 1, P, Aim.Other, "Un allié gagne autant d'Armure que toi. Mue.", F(Op.GiveArmorEqual));
@@ -121,7 +121,7 @@ namespace Deck.Rules.Arcana
             Card(c, K, PC, "carapace", "forteresse", "Forteresse", 2, P, Aim.None, "{0} Armure. Mue.", Arm(24)).Exhaust = true;
             Power(c, K, PC, "carapace", "cuir_epais", "Cuir Épais", 1, "Tu gardes la moitié de ton Armure d'un tour à l'autre.", PassiveKind.KeepArmorHalf, 1, true);
             Power(c, K, PC, "carapace", "verrues", "Verrues", 1, "Qui te frappe subit {p}.", PassiveKind.None, 2).Effects.Add(new Fx { Op = Op.Thorns, Amount = 2 });
-            Card(c, K, PC, "carapace", "ralliement", "Tous Derrière Moi", 2, P, Aim.None, "TOUS les héros gagnent {0} Armure.", Arm(7, Sel.AllHeroes)).Accord = true;
+            Card(c, K, PC, "carapace", "ralliement", "Tous Derrière Moi", 2, P, Aim.None, "TOUS les héros gagnent {0} Armure.", Arm(6, Sel.AllHeroes)).Accord = true;
             Card(c, K, R, "carapace", "double_peau", "Double Peau", 2, P, Aim.None, "Double ton Armure.", F(Op.DoubleArmor));
             Power(c, K, R, "carapace", "maree", "Marée", 2, "Chaque fois qu'une carte te donne de l'Armure : {p} dégâts à un ange au hasard.", PassiveKind.OnArmorGainDamage, 4);
             Power(c, K, R, "carapace", "rancune", "Rancune", 1, "Chaque fois qu'un ange te blesse : +{p} Force.", PassiveKind.HurtForce, 1, true);
@@ -235,11 +235,11 @@ namespace Deck.Rules.Arcana
             Power(c, K, L, "formes", "nuit_blanche", "Nuit Blanche", 2, "En Ombre, ton Armure changée en dégâts frappe TOUS les anges.", PassiveKind.ShadowAoe, 1, true);
 
             // --- La Longue Nuit : garder ses cartes Veille (préparer) ; plus elles restent en main, plus elles frappent (profiter) ---
-            Card(c, K, C1, "veille", "coup_de_bec", "Coup de Bec", 1, A, Aim.Enemy, "Veille. {0} dégâts, +3 par tour passé dans ta main.", DmgS(5, Scale.Kept, 3)).Retain = true;
-            Card(c, K, C1, "veille", "serres", "Serres", 2, A, Aim.Enemy, "Veille. {0} dégâts, +5 par tour passé dans ta main.", DmgS(10, Scale.Kept, 5)).Retain = true;
-            Card(c, K, C1, "veille", "patience", "Patience", 1, P, Aim.None, "Veille. {0} Armure, +3 par tour passé dans ta main.", new Fx { Op = Op.Armor, Amount = 6, Sel = Sel.Self, Scale = Scale.Kept, Per = 3 }).Retain = true;
-            Card(c, K, C1, "veille", "vigile", "Vigile", 1, P, Aim.None, "{0} Armure. Garde toute ta main à la fin du tour.", Arm(7), F(Op.RetainHand, 0, Sel.Self));
-            Card(c, K, C1, "veille", "cierge_rouge", "Cierge Rouge", 1, A, Aim.None, "Veille. {0} dégâts à TOUS les anges, +2 par tour passé dans ta main.", DmgS(3, Scale.Kept, 2, Suit.Epee, Sel.AllEnemies)).Retain = true;
+            Card(c, K, C1, "veille", "coup_de_bec", "Coup de Bec", 1, A, Aim.Enemy, "Veille. {0} dégâts, +3 par tour passé dans ta main.", DmgS(6, Scale.Kept, 3)).Retain = true;
+            Card(c, K, C1, "veille", "serres", "Serres", 2, A, Aim.Enemy, "Veille. {0} dégâts, +5 par tour passé dans ta main.", DmgS(12, Scale.Kept, 5)).Retain = true;
+            Card(c, K, C1, "veille", "patience", "Patience", 1, P, Aim.None, "Veille. {0} Armure, +3 par tour passé dans ta main.", new Fx { Op = Op.Armor, Amount = 7, Sel = Sel.Self, Scale = Scale.Kept, Per = 3 }).Retain = true;
+            Card(c, K, C1, "veille", "vigile", "Vigile", 1, P, Aim.None, "{0} Armure. Garde toute ta main à la fin du tour.", Arm(8), F(Op.RetainHand, 0, Sel.Self));
+            Card(c, K, C1, "veille", "cierge_rouge", "Cierge Rouge", 1, A, Aim.None, "Veille. {0} dégâts à TOUS les anges, +2 par tour passé dans ta main.", DmgS(4, Scale.Kept, 2, Suit.Epee, Sel.AllEnemies)).Retain = true;
             Card(c, K, C1, "veille", "cierge_blanc", "Cierge Blanc", 1, P, Aim.None, "Veille. Pioche {0}, +1 par tour passé dans ta main.", new Fx { Op = Op.Draw, Amount = 1, Sel = Sel.Self, Scale = Scale.Kept, Per = 1 }).Retain = true;
             ArcanaCard dm = Card(c, K, PC, "veille", "dernier_mot", "Dernier Mot", 1, A, Aim.Enemy, "Veille. {0} dégâts, +6 par allié qui a déjà fini son tour.", DmgS(6, Scale.AlliesEnded, 6));
             dm.Retain = true; dm.Accord = true;
@@ -341,18 +341,18 @@ namespace Deck.Rules.Arcana
 
             // --- La Peau Morte : Muer ses cartes et payer de son sang (préparer), les cartes qui en profitent ---
             Card(c, K, C1, "mue", "mue", "Mue", 1, P, Aim.None, "Mue une carte de ta main. Pioche {1}.", F(Op.ExhaustPick, 1), Draw(2));
-            Card(c, K, C1, "mue", "vieille_peau", "Vieille Peau", 1, P, Aim.None, "{0} Armure. Mue une carte de ta main.", Arm(8), F(Op.ExhaustPick, 1));
-            Card(c, K, C1, "mue", "coup_de_queue", "Coup de Queue", 2, A, Aim.Enemy, "{0} dégâts. Mue une carte de ta main au hasard.", Dmg(16), F(Op.ExhaustRandom));
-            Card(c, K, C1, "mue", "anneaux", "Anneaux", 1, P, Aim.None, "{0} Armure. Encore {1} si tu as Mué une carte ce tour.", Arm(7), new Fx { Op = Op.Armor, Amount = 7, Sel = Sel.Self, IfExhausted = true });
-            Card(c, K, C1, "mue", "saignee", "Saignée", 0, P, Aim.None, "Perds 3 PV. Pioche {1}.", F(Op.LoseHp, 3, Sel.Self), Draw(2));
+            Card(c, K, C1, "mue", "vieille_peau", "Vieille Peau", 1, P, Aim.None, "{0} Armure. Mue une carte de ta main.", Arm(10), F(Op.ExhaustPick, 1));
+            Card(c, K, C1, "mue", "coup_de_queue", "Coup de Queue", 2, A, Aim.Enemy, "{0} dégâts. Mue une carte de ta main au hasard.", Dmg(18), F(Op.ExhaustRandom));
+            Card(c, K, C1, "mue", "anneaux", "Anneaux", 1, P, Aim.None, "{0} Armure. Encore {1} si tu as Mué une carte ce tour.", Arm(8), new Fx { Op = Op.Armor, Amount = 8, Sel = Sel.Self, IfExhausted = true });
+            Card(c, K, C1, "mue", "saignee", "Saignée", 0, P, Aim.None, "Perds 2 PV. Pioche {1}.", F(Op.LoseHp, 2, Sel.Self), Draw(2));
             Card(c, K, C1, "mue", "feu_follet", "Feu Follet", 1, A, Aim.Enemy, "Éphémère. {0} dégâts. {1} Brûlures.", Dmg(8), Put(Suit.Baton, 3)).Ethereal = true;
-            Card(c, K, PC, "mue", "cendres", "Cendres", 1, A, Aim.Enemy, "{0} dégâts, +3 par carte Muée ce combat.", DmgS(6, Scale.ExhaustPile, 3));
+            Card(c, K, PC, "mue", "cendres", "Cendres", 1, A, Aim.Enemy, "{0} dégâts, +4 par carte Muée ce combat.", DmgS(6, Scale.ExhaustPile, 4));
             ArcanaCard ab = Card(c, K, PC, "mue", "exorcisme", "Crever l'Abcès", 0, P, Aim.None, "Mue les Malédictions de ta main. {1} Armure, +6 et pioche 1 par carte Muée.", F(Op.ExhaustCurses),
                 new Fx { Op = Op.Armor, Amount = 3, Sel = Sel.Self, Scale = Scale.Counted, Per = 6 }, new Fx { Op = Op.Draw, Sel = Sel.Self, Scale = Scale.Counted, Per = 1, NoUp = true });
             ab.UpCost = false;
             Card(c, K, PC, "mue", "mirage", "Mirage", 1, P, Aim.None, "Éphémère. {0} Armure.", Arm(12)).Ethereal = true;
             Power(c, K, PC, "mue", "peau_neuve", "Peau Neuve", 1, "Chaque carte que tu Mues te donne {p} Armure.", PassiveKind.ArmorOnExhaust, 3);
-            Card(c, K, PC, "mue", "morsure_profonde", "Morsure Profonde", 1, A, Aim.Enemy, "Perds 2 PV. {1} dégâts.", F(Op.LoseHp, 2, Sel.Self), Dmg(13));
+            Card(c, K, PC, "mue", "morsure_profonde", "Morsure Profonde", 1, A, Aim.Enemy, "Perds 2 PV. {1} dégâts.", F(Op.LoseHp, 2, Sel.Self), Dmg(15));
             Card(c, K, PC, "mue", "ventouse", "Ventouse", 1, A, Aim.Enemy, "{0} dégâts. Récupère autant de PV que de dégâts faits.", new Fx { Op = Op.Drain, Amount = 7 });
             Card(c, K, PC, "mue", "transfusion", "Transfusion", 1, P, Aim.Other, "Perds 5 PV. Un allié récupère {1} PV.", F(Op.LoseHp, 5, Sel.Self), new Fx { Op = Op.Heal, Amount = 10 }).Accord = true;
             ArcanaCard br = Card(c, K, R, "mue", "brasier", "Brasier", 2, A, Aim.Enemy, "Mue toute ta main : 7 dégâts par carte Muée. Mue.", F(Op.ExhaustHand), DmgS(0, Scale.Counted, 7));

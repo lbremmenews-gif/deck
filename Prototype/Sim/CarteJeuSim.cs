@@ -14,11 +14,34 @@ namespace Deck.Sim
         private static readonly string[] Classes = (Environment.GetEnvironmentVariable("HEROS") ?? "").Split(',').Where(x => x.Length > 0).ToArray() is { Length: 4 } hs
             ? hs : new[] { ArcanaContent.Crapaud, ArcanaContent.Rat, ArcanaContent.Hibou, ArcanaContent.Serpent };
 
+        /// La table à un instant : PV, PV max, pièces, cartes, cartes améliorées, reliques, Malédictions, Dîme, fioles.
+        private static double[] EvSnap(ArcanaGame g)
+        {
+            var r = g.Run; var t = new double[9];
+            for (int i = 0; i < r.Party.Count; i++)
+            {
+                HeroLoadout l = r.Party[i];
+                t[0] += l.Hp; t[1] += r.MaxHpOf(i); t[2] += l.Gold; t[3] += l.Deck.Count; t[4] += l.Deck.Count(c => c.Up);
+                t[5] += l.Relics.Count; t[6] += l.Deck.Count(c => c.Def.Kind == CardKind.Malediction); t[8] += l.Fioles.Count;
+            }
+            t[7] = r.Dime;
+            return t;
+        }
+
         public static void Go(string[] args)
         {
             int games = args.Length > 0 ? int.Parse(args[0]) : 200;
             int table = 0, door = 0, night = 0, dead = 0, steps = 0, fights = 0, deck = 0, gained = 0, trib = 0, right = 0, wrong = 0, councils = 0, finalReached = 0, finalWon = 0, floorsSum = 0, reveals = 0, revealWon = 0, tMaps = 0, tTaken = 0, tSpoiled = 0, sDone = 0, sFog = 0, sBread = 0, sBack = 0;
             int mPulls = 0, mJack = 0, mJackGold = 0, mBites = 0, mRig = 0, mRigs = 0, mIn = 0, mOut = 0;
+            // EVT=1 : ce que chaque événement fait à la table (PV, PV max, pièces, cartes, améliorations, reliques, Malédictions, Dîme),
+            // mesuré de son ouverture au retour sur la carte (souvenirs compris), et la victoire de la table dans les parties où il est sorti
+            bool evt = Environment.GetEnvironmentVariable("EVT") == "1";
+            // PROBE=/chemin.tsv : la sonde du fil de recherche (chiffres par carte et par style), sur de vraies parties
+            bool probe = Environment.GetEnvironmentVariable("PROBE") != null; ArcanaCatalog probeCat = null;
+            // ENC=1 : chaque rencontre (combats, PV perdus par la table, tables tuées, tours) et les mystères visités
+            bool enc = Environment.GetEnvironmentVariable("ENC") == "1";
+            var encStats = new Dictionary<string, double[]>(); int mysteries = 0, trials = 0;
+            var evStats = new Dictionary<string, double[]>(); var evGames = new Dictionary<string, int[]>();
             var deadAt = new List<int>(); var perFloor = new int[8]; var perFloorN = new int[8]; var deadOn = new Dictionary<string, int>(); var rounds = new List<int>();
             for (int n = 0; n < games; n++)
             {
@@ -50,10 +73,23 @@ namespace Deck.Sim
                 FlowBot.SlotGambler = Environment.GetEnvironmentVariable("MANCHOT") == "2";
                 int start = g.Run.Party[0].Deck.Count;
                 var rng = new Rng(seed * 7919 + 1);
+                string curEv = null; double[] evSnap = null; var seenEv = new HashSet<string>(); ArcanaCombat lastK = null;
+                int hpAtFight = 0, lastStE = -1; bool inTrial = false; string encId = null; int encFloor = 0;
                 var stepsOn = new int[8]; int lastSt = -1;
                 int f = 0; bool inFight = false, final = false; int guard = 0, lastRound = 0;
                 while (g.Phase != FlowPhase.Over && guard++ < 60000)
                 {
+                    if (evt)
+                    {
+                        string id = g.EventId;
+                        if (curEv != null && id != curEv && g.Phase != FlowPhase.Reward)
+                        {
+                            double[] now2 = EvSnap(g), acc = evStats.TryGetValue(curEv, out var a0) ? a0 : (evStats[curEv] = new double[10]);
+                            acc[0]++; for (int k = 0; k < 9; k++) acc[k + 1] += now2[k] - evSnap[k];
+                            curEv = null;
+                        }
+                        if (id != null && curEv == null && id != "tresor") { curEv = id; evSnap = EvSnap(g); seenEv.Add(id); }
+                    }
                     for (int seat = 0; seat < 4 && g.Phase != FlowPhase.Over; seat++)
                     {
                         if (!g.BotStep(seat, rng))
@@ -69,7 +105,21 @@ namespace Deck.Sim
                         if (Environment.GetEnvironmentVariable("TRACE") != null && g.Grid != null && g.Grid.Steps != lastSt) { lastSt = g.Grid.Steps; Console.WriteLine("ét" + g.Grid.Floor + " pas " + g.Grid.Steps + " pos " + g.Grid.Pos.X + "," + g.Grid.Pos.Y + " " + g.Grid.Pos.Kind + " porte " + g.Grid.Door.X + "," + g.Grid.Door.Y + " chef " + g.Grid.Chief + " poss " + g.Run.Possessed + " votes " + string.Join("", g.Grid.LastVotes) + " ann " + string.Join(" ", g.Grid.Announces.Select(a => a.X + "," + a.Y + "=" + a.Val + (a.Old ? "x" : "") + "/" + a.By))); }
                         bool now = g.Phase == FlowPhase.Combat;
                         if (now && !inFight) f++;
-                        if (now && g.Combat != null) lastRound = g.Combat.Round; else if (inFight) { rounds.Add(lastRound); lastRound = 0; }
+                        if (enc)
+                        {
+                            if (g.Grid != null && g.Grid.Steps != lastStE) { lastStE = g.Grid.Steps; if (g.Grid.Pos.Kind == CaseKind.Event) mysteries++; }
+                            if (g.Phase == FlowPhase.Trial && !inTrial) trials++;
+                            inTrial = g.Phase == FlowPhase.Trial;
+                            if (now && !inFight && g.Combat != null) { hpAtFight = g.Run.Party.Sum(l => Math.Max(0, l.Hp)); encId = g.Combat.Encounter == null ? "?" : g.Combat.Encounter.Id == "_carte" ? g.Combat.Encounter.Name + (g.Combat.Encounter.Elite ? " (élite)" : "") : g.Combat.Encounter.Id; encFloor = g.Grid != null ? g.Grid.Floor + 1 : 0; }
+                            if (!now && inFight && encId != null)
+                            {
+                                double[] a = encStats.TryGetValue(encId, out var a0) ? a0 : (encStats[encId] = new double[6]);
+                                a[0]++; a[1] += hpAtFight - g.Run.Party.Sum(l => Math.Max(0, l.Hp)); a[2] += lastRound; a[4] += encFloor;
+                                if (g.Phase == FlowPhase.Over && g.Run.Outcome != RunOutcome.Table) a[3]++;
+                                encId = null;
+                            }
+                        }
+                        if (now && g.Combat != null) { lastRound = g.Combat.Round; lastK = g.Combat; } else if (inFight) { rounds.Add(lastRound); lastRound = 0; if (probe && lastK != null) Probe.OnCombat(lastK); lastK = null; }
                         inFight = now;
                         if (g.Final && !g.InRevelation) final = true;
                         if (g.Grid != null) { int fl = g.Grid.Floor; if (g.Grid.Steps > stepsOn[fl]) stepsOn[fl] = g.Grid.Steps; }
@@ -83,6 +133,8 @@ namespace Deck.Sim
                 if (g.RevelationUsed) { reveals++; if (!g.InRevelation) revealWon++; }
                 bool won = g.Run.Outcome == RunOutcome.Table;
                 if (won) table++;
+                if (probe) { if (lastK != null) Probe.OnCombat(lastK); Probe.OnRun(g.Run, won, g.Run.Possessed); probeCat = g.Cat; }
+                foreach (string id in seenEv) { int[] gw = evGames.TryGetValue(id, out var g0) ? g0 : (evGames[id] = new int[2]); gw[0]++; if (won) gw[1]++; }
                 if (final) { finalReached++; if (won) finalWon++; if (g.Grid.Pos.Kind == CaseKind.Porte) door++; else night++; }
                 else { dead++; deadAt.Add(g.Grid.TotalSteps); string kk = "étage" + (g.Grid.Floor + 1) + "-" + g.Grid.Pos.Kind; deadOn[kk] = (deadOn.TryGetValue(kk, out int dv) ? dv : 0) + 1; }
                 steps += g.Grid.TotalSteps; floorsSum += g.Grid.Floor + 1; fights += f; councils += g.Councils;
@@ -107,6 +159,29 @@ namespace Deck.Sim
             Console.WriteLine("  Conseils par partie       : " + (councils * 10 / games) / 10.0);
             Console.WriteLine("  cartes par deck à la fin  : " + (deck * 10 / games / 4) / 10.0 + " (dont gagnées " + (gained * 10 / games / 4) / 10.0 + ")");
             Console.WriteLine("  tribunal et Jugements : possédés démasqués " + pc(right) + " par partie, innocents condamnés " + pc(wrong) + " par partie");
+            if (probe && probeCat != null) Probe.Dump(probeCat);
+            if (enc)
+            {
+                Console.WriteLine("  mystères visités par partie : " + (mysteries * 100 / games) / 100.0 + " ; épreuves : " + (trials * 100 / games) / 100.0);
+                Console.WriteLine("  rencontres : id, combats, PV perdus par la table (moyenne), tours (moyenne), tables tuées (pour 100 combats), étage moyen");
+                foreach (var kv in encStats.OrderByDescending(x => x.Value[3] / Math.Max(1, x.Value[0])))
+                {
+                    double[] a = kv.Value; double n1 = Math.Max(1, a[0]);
+                    Console.WriteLine("    " + kv.Key.PadRight(24) + a[0].ToString("0").PadLeft(6) + (a[1] / n1).ToString("0.0").PadLeft(8) + (a[2] / n1).ToString("0.0").PadLeft(7) + (100 * a[3] / n1).ToString("0.0").PadLeft(7) + (a[4] / n1).ToString("0.0").PadLeft(6));
+                }
+            }
+            if (evt)
+            {
+                Console.WriteLine("  événements (pour la table entière, de l'ouverture au retour sur la carte) :");
+                Console.WriteLine("    id                    fois   PV   PVmax  pièces cartes amélio reliques malédic  Dîme fioles | table gagne quand il sort");
+                foreach (var kv in evStats.OrderByDescending(x => x.Value[0]))
+                {
+                    double[] a = kv.Value; double n1 = Math.Max(1, a[0]);
+                    int[] gw = evGames.TryGetValue(kv.Key, out var g1) ? g1 : new int[2];
+                    Console.WriteLine("    " + kv.Key.PadRight(20) + a[0].ToString("0").PadLeft(6) + string.Concat(Enumerable.Range(1, 9).Select(k => (a[k] / n1).ToString("0.0").PadLeft(7)))
+                        + " | " + (100 * gw[1] / Math.Max(1, gw[0])) + " % (" + gw[0] + " parties)");
+                }
+            }
         }
     }
 }

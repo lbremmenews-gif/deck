@@ -38,7 +38,7 @@ Anges qui apparaissent dans ce chapitre :
 |---|---|---|---|
 | Chérubin Affamé | 105 | Faim | Chaque fois qu'il vous blesse, il gagne 2 Force. Ce qui est paré ne le nourrit pas. |
 | Choriste | 80 | Note tenue | S'il n'a pas été frappé du tour, il soigne l'ange le plus blessé. Un seul coup suffit à lui couper le souffle. |
-| Le Clairon | 140 | Rappel | Tant qu'il sonne, tous les autres anges frappent de 3 plus fort. |
+| Le Clairon | 140 | Rappel | Tant qu'il sonne, tous les autres anges frappent de 2 plus fort (3 jusqu'au 11 décembre). |
 | Le Moissonneur | 175 | La Fauche | Compte à rebours de 3 tours : à zéro, il fauche toute la table. Lui retirer près d'un cinquième de ses PV dans un tour arrête son compte pour ce tour. |
 | L'Épouvantail | 95 | Empaillé | Son Armure ne tombe jamais d'elle-même et se regarnit à chaque tour. Les Brûlures passent au travers. |
 | L'Ophanim | 520 | La Roue tourne | La table entière ne peut jouer que 3 cartes par héros debout à chaque tour, tous joueurs confondus. Décidez qui joue quoi. |
@@ -123,7 +123,7 @@ Anges qui apparaissent dans ce chapitre :
 | Le Greffier | 140 | Rature | La première carte que la table joue à chaque tour est rayée : elle est épuisée pour ce combat. Choisissez laquelle sacrifier. |
 | L'Œil Fermé | 165 | Ne pas réveiller | Il dort et ne fait rien tant qu'on ne le touche pas. Le moindre dégât le réveille, et il frappe très fort. Gare aux cartes qui touchent tout le monde. |
 | Le Tamponneur | 120 | REFUSÉ | Il tamponne vos meilleures cartes : elles coûtent 1 de plus jusqu'à la fin du combat. |
-| La Papesse | 600 | Le Livre de Vie | Elle frappe de 1 plus fort pour chaque carte épuisée par la table dans ce combat (12 au plus), et elle raye elle-même vos cartes. |
+| La Papesse | 600 | Le Livre de Vie | Elle frappe de 1 plus fort pour chaque carte épuisée par la table dans ce combat (8 au plus ; 12 jusqu'au 11 décembre, et ses propres ratures comptaient), et elle raye elle-même vos cartes. |
 | La Justice | 740 | La Balance | À la fin de chaque tour, elle compare le héros qui a joué le plus de cartes à celui qui en a joué le moins : 2 dégâts à chacun par carte d'écart. Jouez à parts égales. |
 
 ### Chapitre 6 · Salem

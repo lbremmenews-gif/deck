@@ -148,19 +148,19 @@ namespace Deck.Rules.Tests
             run.AddPlayer(ArcanaContent.Serpent); run.AddPlayer(ArcanaContent.Rat);
             ArcanaCombat k = run.StartCombat("marge");
             foreach (HeroUnit h in k.Heroes) h.Hp = 30;
-            // Le Serpent paie trois Saignées de sa poche : 9 PV. Le Rat perd 10 PV sous les coups (posés à la main).
+            // Le Serpent paie trois Saignées de sa poche : 6 PV (2 chacune depuis le 11 décembre). Le Rat perd 10 PV sous les coups (posés à la main).
             for (int i = 0; i < 3; i++) k.Play(0, Give(k, 0, "saignee"));
-            Assert.Equal(21, k.Heroes[0].Hp);
-            Assert.Equal(9, k.ViewFor(0).Heroes[0].SelfBled);
+            Assert.Equal(24, k.Heroes[0].Hp);
+            Assert.Equal(6, k.ViewFor(0).Heroes[0].SelfBled);
             k.Heroes[1].Hp = 20;
             foreach (FoeUnit f in k.Foes.ToList()) { f.Hp = 1; f.Armor = 0; k.Play(1, Give(k, 1, "babiole"), f.Id); }
             Assert.True(k.Won);
             CombatReport rep = run.AfterCombat(k);
             Assert.Equal(50, Cat.Balance.SelfBleedReturnPercent);
-            Assert.Equal(21 + 4, run.Party[0].Hp);
+            Assert.Equal(24 + 3, run.Party[0].Hp);
             Assert.Equal(20, run.Party[1].Hp);
-            Assert.Equal(new[] { 9, 0 }, rep.SelfBled);
-            Assert.Equal(new[] { 4, 0 }, rep.BledBack);
+            Assert.Equal(new[] { 6, 0 }, rep.SelfBled);
+            Assert.Equal(new[] { 3, 0 }, rep.BledBack);
         }
 
         [Fact]
@@ -240,8 +240,8 @@ namespace Deck.Rules.Tests
             f.Armor = 0;
             int hp = f.Hp;
             k.Play(0, i, f.Id);
-            // Serres : 10 dégâts, +5 par tour passé dans ta main.
-            Assert.Equal(hp - (10 + 5), f.Hp);
+            // Serres : 12 dégâts, +5 par tour passé dans ta main.
+            Assert.Equal(hp - (12 + 5), f.Hp);
         }
 
         [Fact]

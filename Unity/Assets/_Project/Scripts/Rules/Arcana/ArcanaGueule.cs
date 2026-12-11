@@ -57,7 +57,7 @@ namespace Deck.Rules.Arcana
             // ---------- La Peau Morte (Mue) : une attaque qui suit la Mue ----------
             Bridge(Card(c, Serpent, C1, "mue", "fouet_de_peau", "Fouet de Peau", 1, A, Aim.Enemy,
                 "{0} dégâts. Encore {1} si tu as Mué une carte ce tour.",
-                Dmg(7), new Fx { Op = Op.Damage, Amount = 7, Sel = Sel.Target, IfExhausted = true }),
+                Dmg(8), new Fx { Op = Op.Damage, Amount = 8, Sel = Sel.Target, IfExhausted = true }),
                 null, "Le serpent fait claquer sa vieille peau comme une lanière ; l'ange reçoit le coup avec la forme exacte du serpent.");
 
             // ---------- Le Rodage : une carte par classe ----------

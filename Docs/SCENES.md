@@ -124,7 +124,7 @@ Planche : `/mnt/project-files/evenements/complots/les-complots.png`, film sonore
 
 | Lieu | Règle |
 | --- | --- |
-| jugement (heros) | Une fois par étage (sauf celui du tribunal) : au 1er mystère dès le 2e pas, sinon juste après la Porte. Possédé jugé : jeu du premier jour, une relique pour chacun des autres, nouveau possédé tiré en secret parmi les quatre. Innocent : Opprobre, Dîme +1. |
+| jugement (heros) | Une fois par étage (sauf celui du tribunal) : après la case du 2e pas, quelle qu'elle soit (au 1er mystère jusqu'au 11 décembre : il en prenait la plupart), sinon juste après la Porte. Possédé jugé : jeu du premier jour, une relique pour chacun des autres, nouveau possédé tiré en secret parmi les quatre. Innocent : Opprobre, Dîme +1. |
 | mur_glace | Unanimité : tous « Escalader » = coffre de reliques ; sinon 6 PV chacun. |
 | agartha | Le possédé sait (comme l'Onction, `Success`/`Failure`) : souvenir d'élite + 8 PV, ou parking (-6 PV). |
 | pole (heros) | Confiance : qui tient la corde ; coffre, ou il lâche (1 Dîme ; 15 % par accident) : -10 PV aux autres. |

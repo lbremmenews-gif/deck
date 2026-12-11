@@ -483,6 +483,8 @@ namespace Deck.Rules.Flow
             {
                 // Des paquets entiers : le robot prend celui dont les cartes lui plaisent le plus.
                 CardPack best = ArcanaBot.PickPack(_packs[seat], Run.Party[seat], st, rng);
+                // deck sans limite (11 déc.) : rien ne sort, le robot passe un paquet qui délaierait son deck
+                if (ArcanaBot.SkipPacks && ArcanaBot.BetterSkipped(Cat, best, Run.Party[seat], st)) best = null;
                 int at = best == null ? -1 : _packs[seat].IndexOf(best);
                 return Apply(at >= 0 ? FlowIntent.Of(seat, IntentKind.TakeReward, at) : FlowIntent.Of(seat, IntentKind.SkipReward));
             }
@@ -926,6 +928,9 @@ namespace Deck.Rules.Flow
             if (_ev.Id == AbductionId) Narrate("enlevement");
             else if (_ev.Vocal) Narrate("vote_ouvert");
         }
+
+        /// L'événement en cours (son identifiant), null hors des événements : pour le simulateur, qui mesure ce que chacun rapporte.
+        public string EventId => Phase == FlowPhase.Event && _ev != null ? _ev.Id : null;
 
         /// Pour les tests et les captures : lance tout de suite cet événement (archives, casiers, serrure, enlevement, fez…).
         public void ForceEvent(string id)

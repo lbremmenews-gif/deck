@@ -203,10 +203,10 @@ namespace Deck.Rules.Tests
             HeroUnit h = k.Hero(0); FoeUnit f = First(k);
             h.Energy = 5;
             k.Play(0, Give(k, 0, "fouet_de_peau"), f.Id);
-            Assert.Equal(493, f.Hp);
+            Assert.Equal(492, f.Hp);
             k.Play(0, Give(k, 0, "mue"));
             k.Play(0, Give(k, 0, "fouet_de_peau"), f.Id);
-            Assert.Equal(479, f.Hp);
+            Assert.Equal(476, f.Hp);
             Assert.Contains("fouet_de_peau", Cat.Styles["mue"].Pack);
         }
 

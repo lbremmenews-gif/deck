@@ -113,9 +113,11 @@ namespace Deck.Rules.Tests
             ArcanaCombat k = Fight(1, "hurleur", "rongeur");
             FoeUnit r = Foe(k, "rongeur"), c = Foe(k, "hurleur");
             int with = k.HitValue(r, 10);
-            Assert.Equal(k.HitValue(c, 10) + 3, with);
+            int bonus = c.Def.TraitValue;   // 2 depuis le 11 décembre (3 avant : le Rappel était le combat ordinaire le plus meurtrier)
+            Assert.Equal(2, bonus);
+            Assert.Equal(k.HitValue(c, 10) + bonus, with);
             c.Hp = 0;
-            Assert.Equal(with - 3, k.HitValue(r, 10));
+            Assert.Equal(with - bonus, k.HitValue(r, 10));
         }
 
         [Fact]
@@ -477,9 +479,13 @@ namespace Deck.Rules.Tests
             h.Armor = 999;
             EndAll(k);
             Assert.Equal(before + 1, h.Exhausted.Count);
-            Assert.Equal(basis + k.ExhaustedByAnyone, k.HitValue(p, 10));
+            // « épuisée par la table » : sa propre rature ne nourrit pas son Livre (elle le nourrissait avant le 11 décembre)
+            Assert.Equal(0, k.ExhaustedByAnyone);
+            Assert.Equal(basis, k.HitValue(p, 10));
+            k.ExhaustedByAnyone = 3;
+            Assert.Equal(basis + 3, k.HitValue(p, 10));
             k.ExhaustedByAnyone = 50;
-            Assert.Equal(basis + 12, k.HitValue(p, 10));
+            Assert.Equal(basis + 8, k.HitValue(p, 10));   // 12 au plus jusqu'au 11 décembre
         }
 
         [Fact]

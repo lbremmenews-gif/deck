@@ -287,6 +287,10 @@ namespace Deck.Rules.Flow
                 }
                 return;
             }
+            // Le Jugement, une fois par étage (pas à l'étage du tribunal, qui juge déjà) : dès que la table a fini la case de son 2e pas,
+            // quelle qu'elle soit. Jusqu'au 11 décembre il prenait la place du premier mystère de l'étage : il en mangeait 1,6 sur les 3
+            // d'une partie, et les 18 complots ne sortaient presque jamais (chacun dans 1 % des parties).
+            if (JudgementDue() && Cat.Events.ContainsKey(JudgementId)) { _gJudged.Add(Grid.Floor); StartEvent(false, JudgementId); return; }
             if (_gTribDue)
             {
                 _gTribDue = false;
@@ -435,9 +439,8 @@ namespace Deck.Rules.Flow
                 case CaseKind.Elite: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Gardien: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Event:
-                    // Le Jugement : une fois par étage, au premier mystère à partir du 2e pas (pas à l'étage du tribunal, qui juge déjà)
-                    if (JudgementDue() && Cat.Events.ContainsKey(JudgementId)) { _gJudged.Add(Grid.Floor); StartEvent(false, JudgementId); }
-                    else if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
+                    // (le Jugement ne prend plus la place d'un mystère : il siège après la case du 2e pas, voir GridResume)
+                    if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
                     { _gAbductDone = true; StartEvent(false, AbductionId); }
                     // Les Backrooms : rares (une partie sur quatre), jamais au tout premier pas
                     else if (Opt.Backrooms && !_gBackroomsDone && Grid.Steps >= 2 && Cat.Events.TryGetValue(BackroomsId, out VoteEvent br) && Run.CanOffer(br) && Run.BackroomsDue)
@@ -914,7 +917,7 @@ namespace Deck.Rules.Flow
         /// Les étages où le Jugement a eu lieu (pour les tests).
         public int Judgements => _gJudged.Count;
 
-        /// Au premier mystère à partir du 2e pas de l'étage ; sinon, au plus tard une fois la Porte de l'étage gagnée, avant de monter.
+        /// Après la case du 2e pas de l'étage (GridResume) ; sinon, au plus tard une fois la Porte de l'étage gagnée, avant de monter.
         private bool JudgementDue(bool early = true) => Opt.Judgement && Grid != null && !_gInFinal && N >= 3 && Run.Possessed >= 0 && (!early || Grid.Steps >= 2)
             && !_gJudged.Contains(Grid.Floor) && !(Opt.Tribunal && Grid.Floor == Grid.K.TribunalFloor);
 
