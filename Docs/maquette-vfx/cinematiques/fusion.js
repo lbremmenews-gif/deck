@@ -44,7 +44,7 @@
   Fu.shoes = function () { [[232, 640], [268, 642]].forEach(sh => shape([[sh[0] - 13, sh[1] - 14], [sh[0] - 2, sh[1] - 14], [sh[0], sh[1] - 4], [sh[0] + 15, sh[1]], [sh[0] + 17, sh[1] + 8], [sh[0] - 13, sh[1] + 8]], RED, 4)); };
 
   // ce que chaque animal montre une fois dans les habits : sa tête, ses mains, ce qui dépasse sous la chasuble
-  const pose = (o, P, x) => Object.assign({ slit: 1, hat: 0, hornW: 0.8, hornL: o._horn, hornR: o._horn, blink: o._blink, mouth: o._mouth, look: o.look }, x || {});
+  const pose = (o, P, x) => Object.assign({ slit: 1, hat: 0, hornW: 0.8, hornL: o._horn, hornR: o._horn, blink: o._blink, mouth: o._mouth, look: o.look }, x || {}, o.headPose || {});   // headPose : le film de la défaite (l'ami regarde une dernière fois par ses propres yeux)
   const HOST = {
     // le Rat : sa tête sort franchement du col, sur son cou (elle était enfoncée jusqu'au museau), le crâne dans l'axe sous la couronne
     rat: { u: 2.7, at: [267, 322], rot: 0.06, armY: 30, wAn: 0.25, col: D.FLESH,      // wAn : il lève son couteau sans le passer devant son museau

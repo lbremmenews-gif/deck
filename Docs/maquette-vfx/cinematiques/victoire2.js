@@ -442,6 +442,7 @@
     CN.flash(c, '#0c0b10', t >= T.end ? 1 : 0);
   }
 
+  Vi.slamFx = slamFx; Vi.clasp = clasp;      // le film de la défaite s'en sert (defaite.js)
   Vi.part2 = function (c, t, cast) {
     if (t < T.wide) return chase(c, t, cast);
     if (t < T.s7) return after(c, t, cast);
