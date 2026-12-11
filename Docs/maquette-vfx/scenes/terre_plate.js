@@ -40,7 +40,7 @@ window.SCENES.terre_plate = S => {
   const round = S.piece('petition_ronde', 400, 640, 260, 210, (x, r) => {
     S.box(x, r, 420, 760, 620, 840, C.WOOD, 5);
     K.blob(x, r, 500, 728, 44, 40, '#f6efdc', 4);
-    for (let k = 0; k < 5; k++) K.line(x, r, [[468 + k * 14, 708 + (k % 2) * 8], [484 + k * 11, 750 - (k % 3) * 6]], 1.6, C.INK, 0.5);
+    for (let k = 0; k < 5; k++) { K.line(x, r, [[474 + k * 11, 712 - (k % 2) * 3], [482 + k * 11, 708 - (k % 2) * 3]], 1.4, C.INK, 0.5); K.line(x, r, [[470 + k * 12, 748 + (k % 2) * 3], [480 + k * 12, 752 + (k % 2) * 3]], 1.4, C.INK, 0.5); }
     S.text(x, 'RONDE', 500, 728, 14, C.INK, { spacing: 2, rot: -0.2 });
   });
   S.objet({ option: 1, piece: round, tag: [600, 930, 330, 118], son: 'feuilles' });
