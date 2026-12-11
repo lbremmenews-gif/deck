@@ -19,6 +19,12 @@ namespace Deck.UI
         private string _guideKey = "";
         private float _guideSince, _guideNextAt, _guideH;
         private const string GuideBye = "__au_revoir";
+
+        /// <summary>
+        /// Posé par GreyboxUI à chaque image : un écran passe devant la partie (« le sort est tombé sur toi » avant « j'accepte »,
+        /// une cinématique, un film). Salem attend qu'il soit fermé (retour du PC du 11 déc. : une bulle sortait sous cet écran).
+        /// </summary>
+        public bool GuideWait;
         private bool _guideTop;   // la bulle à l'écran est posée en haut (combat) : elle prend la bande du Lecteur
         // les phrases que la bulle couvrirait et qu'elle redit (sous-titre de la Veillée, « Clique une porte » des Backrooms) :
         // cachées tant que la bulle est là (règle de Loïc : rien ne chevauche rien, même une phrase qui dit la même chose)
@@ -156,7 +162,7 @@ namespace Deck.UI
         {
             if (_stage == null || _popup == null) return;
             if (_guideHold) { if (_guideBubble != null) return; _guideHold = false; }
-            bool hidden = _popupOpen || _colOpen || _colOnly || InputBlocked || DebugBoardOpen || _stepLayer != null || NoticeOpen;
+            bool hidden = GuideWait || _popupOpen || _colOpen || _colOnly || InputBlocked || DebugBoardOpen || _stepLayer != null || NoticeOpen;
             string key = SalemGuide.Enabled && !hidden ? GuideKey() : null;
             if (_guideBubble != null && _guideKey == GuideBye)
             {
@@ -209,7 +215,7 @@ namespace Deck.UI
             if (tip.text != null && tip.text.Contains("{objectif}"))
             {
                 string o = f != null && f.secret != null && !string.IsNullOrEmpty(f.secret.objectiveName) ? "« " + f.secret.objectiveName + " »" : "dans l'ONGLET SOMBRE";
-                tip = new SalemGuide.Tip { key = tip.key, text = tip.text.Replace("{objectif}", o), x = tip.x, y = tip.y, bottom = tip.bottom, w = tip.w, reader = tip.reader, strip = tip.strip };
+                tip = new SalemGuide.Tip { key = tip.key, text = tip.text.Replace("{objectif}", o), x = tip.x, y = tip.y, bottom = tip.bottom, w = tip.w, reader = tip.reader, strip = tip.strip, catIn = tip.catIn };
             }
             // les Backrooms : sur la feuille scotchée au mur (x 884 à 1742), sur la phrase d'aide (y 735) ; les portes et le bouton du possédé (y 927) restent libres
             if (f != null && (F.FlowPhase)f.phase == F.FlowPhase.Event && DebugBackroomsRoom) return tip.At(960f, 918f, true); // finit au-dessus du bouton du possédé (y 927)
@@ -256,7 +262,7 @@ namespace Deck.UI
             SalemGuide.Wanted = false;
             DropGuide();
             if (from == null || _guideLayer == null) return;
-            var bye = new SalemGuide.Tip { key = GuideBye, text = "Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.", x = from.x, y = from.y, bottom = from.bottom, w = from.w, reader = from.reader, strip = from.strip };
+            var bye = new SalemGuide.Tip { key = GuideBye, text = "Entendu, je me tais. Si tu changes d'avis : Échap, puis CONSEILS DE SALEM.", x = from.x, y = from.y, bottom = from.bottom, w = from.w, reader = from.reader, strip = from.strip, catIn = from.catIn };
             _guideKey = GuideBye; _guideSince = Now;
             _guideBubble = SalemGuide.Build(_guideLayer, _art, bye, DropGuide, null, out _guideH);
             SalemGuide.Place(_guideBubble, bye, _guideH, StageW, StageH);

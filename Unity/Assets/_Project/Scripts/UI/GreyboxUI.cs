@@ -314,6 +314,8 @@ namespace Deck.UI
             TickCinematic();
             TickFilms();
             if (_combat != null) _combat.InputBlocked = CinematicPlaying || _entracte != null || FilmPlayer.Playing;
+            // Salem se tait tant qu'un écran passe devant la partie : la révélation du rôle (avant « j'accepte »), une cinématique, un film
+            if (_combat != null) _combat.GuideWait = (_overlay != null && _overlay.childCount > 0) || CinematicPlaying || _entracte != null || FilmPlayer.Playing;
         }
 
         private Material AnimMaterial(string key, Texture2D flip)

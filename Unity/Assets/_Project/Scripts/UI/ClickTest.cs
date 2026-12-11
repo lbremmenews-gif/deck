@@ -1086,6 +1086,8 @@ namespace Deck.UI
                 Check(View(poss).flow.evt.canSpoil && View(poss).flow.evt.spoilLabel.Length > 0, "le possédé a son bouton « j'ai tout bu avant » (« " + View(poss).flow.evt.spoilLabel + " »)");
                 Check(_c.Authority.Players.Where(p => p != poss).All(p => !View(p).flow.evt.canSpoil), "personne d'autre n'a ce bouton");
                 yield return Shot("../backrooms/unity_backrooms_possede.png");
+                // la bulle « gâcher » de Salem, à sa place sur cet écran (le possédé a son bouton : canSpoil)
+                yield return GuideOverlay("possede_gacher", "possede_gacher");
                 _c.SelectSeat(me); Settle();
             }
             // les deux premiers sièges prennent la même porte, les deux autres chacun la sienne

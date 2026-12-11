@@ -118,6 +118,7 @@ namespace Deck.UI
             public float w;          // largeur (0 : W) ; Salem compris
             public bool reader;      // posée dans la bande du Lecteur (combat) : sa phrase attend sous la bulle
             public bool strip;       // une bande basse sur une ligne ou deux (66 de haut), pour les écrans pleins : Salem dépasse au-dessus, à gauche
+            public bool catIn;       // bande : Salem assis dedans, en petit (sous la barre du haut, il n'a pas la place de dépasser)
 
             public Tip At(float nx, float ny, bool nbottom) => new Tip { key = key, text = text, x = nx, y = ny, bottom = nbottom, w = w, reader = false };
         }
@@ -143,7 +144,9 @@ namespace Deck.UI
             Map("possede_final", "Dernier étage. À la Porte, tu joueras Melchisédech contre eux. Il sera plus fort pour chaque combat où tu es resté caché, pour ta Dîme gardée, et encore plus si on ne t'a jamais démasqué."),
             // {objectif} : remplacé par le nom de l'objectif du combat (CombatScreen.GuidePlace)
             Fight("possede_objectif", "Ton objectif secret de ce combat : {objectif}. Réussis-le sans te trahir, et ta Dîme monte de 1. Il est rappelé dans l'ONGLET SOMBRE, en haut à droite."),
-            Low("possede_piege", "Le Conseil donne des Atouts. Pour 1 Dîme, tu peux en piéger un en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil, et personne ne voit qui l'a piégé."),
+            // le Conseil : une bande sur le titre (l'onglet souligné dit déjà où l'on est), entre la colonne des PV (x 340) et « Conseil n° 1 » (x 1705) ;
+            // LA RÈGLE, la ligne « À qui donner… », les cartes et les onglets restent libres (retour du PC, 11 déc.)
+            new Tip { key = "possede_piege", x = 345f, y = 84f, w = 1350f, strip = true, catIn = true, text = "Pour 1 Dîme, tu peux piéger un Atout en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil, et personne ne voit qui l'a piégé." },
             Low("possede_gacher", "Si la table te désigne, tu peux gâcher la récompense en douce pour 1 Dîme : clique ton bouton sombre avant la fin du vote. Ne le fais pas à chaque fois, ça se remarque."),
             Map("possede_carte", "Toi seul vois la carte dévoilée : les cases cachées, la Porte, tout. Les autres ne voient que leur route. Ne le dis jamais : celui qui en sait trop se fait démasquer."),
 
@@ -182,7 +185,7 @@ namespace Deck.UI
             // le vote : en haut, sur le titre et la phrase d'aide (elle dit la même chose), au-dessus du compte des bulletins (y 280) ;
             // les cartes des héros (y 400 à 720), la fiche blanche et les fiches du bas (y 805) restent libres. Deux lignes : la bulle est large (x 540 à 1400, la pendule à x 1497).
             new Tip { key = "tribunal", x = 540f, y = 70f, w = 860f, text = "Le vote du tribunal. Clique la carte de celui que tu crois possédé, ou glisse la fiche blanche. Un seul tribunal par partie." },
-            Low("conseil", "Le Conseil. On regarde ce que chacun a fait, on élit un Chef, on donne les Atouts par vote. Suis les étapes une à une, et vote en cliquant."),
+            new Tip { key = "conseil", x = 345f, y = 84f, w = 1350f, strip = true, catIn = true, text = "Le Conseil. On regarde ce que chacun a fait, on élit un Chef, on donne les Atouts par vote. Suis les étapes une à une, et vote en cliquant." },
         };
 
         public static Tip Get(string key)
@@ -273,7 +276,8 @@ namespace Deck.UI
             root.anchorMin = root.anchorMax = new Vector2(0f, 1f);
             root.pivot = new Vector2(0f, 1f);
             float bw = tip.w > 0f ? tip.w : 1400f;
-            const float h = StripH, paperX = 58f;
+            const float h = StripH;
+            float paperX = tip.catIn ? 0f : 58f;
             height = h;
             root.sizeDelta = new Vector2(bw, h);
 
@@ -283,7 +287,7 @@ namespace Deck.UI
             Image paper = Box(root, "Papier", UiKit.Cream); TL(paper.rectTransform, paperX + 3f, 3f, bw - paperX - 6f, h - 6f);
             Image stripe = Box(root, "Liseré", UiKit.Red); TL(stripe.rectTransform, paperX + 3f, 3f, 8f, h - 6f);
 
-            float nameX = paperX + 30f, textX = nameX + 96f;
+            float nameX = paperX + (tip.catIn ? 70f : 30f), textX = nameX + 96f;
             TextMeshProUGUI name = Label(root, art, "SALEM", 18f, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
             name.characterSpacing = 5f;
             TL(name.rectTransform, nameX, 0f, 92f, h);
@@ -315,11 +319,12 @@ namespace Deck.UI
             body.enableAutoSizing = true; body.fontSizeMin = 13f; body.fontSizeMax = 18f;
             TL(body.rectTransform, textX, 6f, right - 14f - textX, h - 12f);
 
-            // Salem, assis sur le coin gauche de la bande : il dépasse au-dessus (70 x 112)
+            // Salem, assis sur le coin gauche de la bande : il dépasse au-dessus (70 x 112) ; ou dedans, en petit (36 x 58), après le liseré
             Sprite cat = art != null ? art.Ui("jouet_salem") : null;
             Image salem = Box(root, "Salem", cat != null ? Color.white : UiKit.Ink);
             salem.sprite = cat;
-            TL(salem.rectTransform, 0f, h - 112f - 4f, cat != null ? 70f : 44f, cat != null ? 112f : 56f);
+            if (tip.catIn) TL(salem.rectTransform, paperX + 20f, 4f, cat != null ? 36f : 30f, cat != null ? 58f : 40f);
+            else TL(salem.rectTransform, 0f, h - 112f - 4f, cat != null ? 70f : 44f, cat != null ? 112f : 56f);
             CatParts(salem, art);
             return root;
         }
