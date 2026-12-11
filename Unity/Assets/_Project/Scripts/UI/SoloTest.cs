@@ -99,7 +99,7 @@ namespace Deck.UI
                     yield return new WaitForSecondsRealtime(1.5f);
                     if (FilmPlayer.Playing) yield return WindowShot("film_" + name + "_passer.png");
                     // le son du film sort-il vraiment ? (zip bêta n° 3 : « pas de son dans l'intro » ; le jeu n'avait pas d'oreilles, Ears.cs)
-                    Debug.Log("[SOLO] film « " + name + " » : niveau de sortie " + Ears.OutputLevel().ToString("0.0000") + " (" + Ears.Count + " oreille(s))");
+                    Debug.Log("[SOLO] film « " + name + " » : niveau de sortie " + Ears.OutputLevel().ToString("0.0000") + " (pointe sur 1,5 s " + Ears.RecentPeak.ToString("0.0000") + ")" + " (" + Ears.Count + " oreille(s))");
                     yield return new WaitForSecondsRealtime(name.StartsWith("intro_") ? 3.5f : 0.5f);
                     float hold = ArcanaAuthority.BallClock.HoldUntil - Time.unscaledTime;
                     Debug.Log("[SOLO] film « " + name + " » : " + (Sfx.Played - sfx0) + " bruitage(s) pendant le film ; Lecteur " + (Narrator.Spoken == say0 ? "muet" : "a parlé " + (Narrator.Spoken - say0) + " fois")

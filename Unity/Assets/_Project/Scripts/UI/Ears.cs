@@ -49,6 +49,7 @@ namespace Deck.UI
                 var go = new GameObject("Oreilles du jeu (AudioListener)");
                 Object.DontDestroyOnLoad(go);
                 _ears = go.AddComponent<AudioListener>();
+                _meter = go.AddComponent<EarsMeter>();
                 Debug.Log("[SON] le jeu a ses oreilles (AudioListener) ; volume général " + AudioListener.volume.ToString("0.00"));
             }
             _ears.enabled = true;
@@ -58,6 +59,44 @@ namespace Deck.UI
             if (AudioListener.volume <= 0.001f) AudioListener.volume = 1f;
         }
 
+
+        /// <summary>Pour les tests : le plus fort niveau de sortie des 1,5 dernières secondes (une mesure seule peut tomber sur un blanc de la musique).</summary>
+        public static float RecentPeak => _meter != null ? _meter.Peak : 0f;
+        private static EarsMeter _meter;
+
+        private sealed class EarsMeter : MonoBehaviour
+        {
+            private readonly float[] _lv = new float[90];
+            private readonly float[] _at = new float[90];
+            private int _i;
+            public float Peak
+            {
+                get
+                {
+                    float now = Time.realtimeSinceStartup, p = 0f;
+                    for (int k = 0; k < _lv.Length; k++) if (now - _at[k] <= 1.5f && _lv[k] > p) p = _lv[k];
+                    return p;
+                }
+            }
+            private void Update()
+            {
+                _lv[_i] = OutputLevel(); _at[_i] = Time.realtimeSinceStartup;
+                _i = (_i + 1) % _lv.Length;
+            }
+            private string _key = "";
+            private float _keyAt = -1f;
+            private void LateUpdate()
+            {
+                // au journal, 2 s après chaque changement de musique (donc à chaque écran) : ce qui sort vraiment, pour lire un Player.log
+                string k = MusicPlayer.CurrentKey ?? "";
+                if (k != _key) { _key = k; _keyAt = Time.realtimeSinceStartup; }
+                if (_keyAt >= 0f && Time.realtimeSinceStartup - _keyAt >= 2f)
+                {
+                    _keyAt = -1f;
+                    Debug.Log("[SON] musique « " + _key + " » : niveau de sortie " + OutputLevel().ToString("0.0000") + " (pointe sur 1,5 s " + Peak.ToString("0.0000") + "), fond « " + AmbiencePlayer.CurrentKey + " », volume général " + AudioListener.volume.ToString("0.00"));
+                }
+            }
+        }
         /// <summary>
         /// Pour les tests : le niveau du son qui sort vraiment vers les haut-parleurs en ce moment (moyenne quadratique des deux voies,
         /// 0 = silence). Une musique au volume par défaut donne de l'ordre de 0,01 à 0,1 ; sans oreilles, 0.

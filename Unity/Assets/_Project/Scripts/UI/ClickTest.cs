@@ -3029,7 +3029,7 @@ namespace Deck.UI
         /// Avant le 11 décembre, ce contrôle passait alors que le jeu n'avait pas d'oreilles : on n'entendait rien (Ears.cs).</summary>
         private void MusicHeard(string where)
         {
-            float lvl = Ears.OutputLevel();
+            float lvl = Mathf.Max(Ears.OutputLevel(), Ears.RecentPeak);
             Check(MusicPlayer.Audible, "son : une musique joue sur " + where + " (« " + MusicPlayer.CurrentKey + " », volume " + MusicPlayer.Volume.ToString("0.00") + ")");
             Check(Ears.Count == 1 && lvl > 0.0003f, "son : on l'entend vraiment sur " + where + " (" + Ears.Count + " oreille(s), niveau de sortie " + lvl.ToString("0.0000") + ")");
             string bed = AmbiencePlayer.BedFor(MusicPlayer.CurrentKey);

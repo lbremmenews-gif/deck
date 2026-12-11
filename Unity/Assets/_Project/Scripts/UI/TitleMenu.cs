@@ -738,7 +738,7 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.4f);
             yield return Shot(Path.Combine(dir, "unity_demarrage.png"));
             Debug.Log("[TITRE] son : musique de l'accueil « " + MusicPlayer.CurrentKey + " », audible " + MusicPlayer.Audible + ", volumes musique " + MusicPlayer.Volume.ToString("0.00") + " et bruitages " + Sfx.Volume.ToString("0.00")
-                + ", " + Ears.Count + " oreille(s), niveau de sortie " + Ears.OutputLevel().ToString("0.0000") + ", fond d'ambiance « " + AmbiencePlayer.CurrentKey + " » audible " + AmbiencePlayer.Audible);
+                + ", " + Ears.Count + " oreille(s), niveau de sortie " + Ears.OutputLevel().ToString("0.0000") + " (pointe sur 1,5 s " + Ears.RecentPeak.ToString("0.0000") + ")" + ", fond d'ambiance « " + AmbiencePlayer.CurrentKey + " » audible " + AmbiencePlayer.Audible);
             // La page Réglages (avec la ligne CONSEILS DE SALEM), puis, avec « -deck-guide », la bulle d'accueil de Salem et son « NE PLUS M'AIDER ».
             _simPointer = new Vector2(-999, -999);
             Show(Page.Settings);
