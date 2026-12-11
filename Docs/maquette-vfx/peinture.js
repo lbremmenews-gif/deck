@@ -151,6 +151,20 @@
     pts.push([cx + w / 2, cy]);
     K.shape(x, r, pts, fill, lw === undefined ? 4 : lw);
   }
+  // un cumulus : des boules qui se chevauchent, un seul contour, plat dessous, le ventre ombré
+  function cumulus(x0, r, cx, cy, w, h, fill, lw, o) {
+    o = o || {}; lw = lw === undefined ? 4 : lw; const n = o.n || Math.max(3, Math.round(w / h * 1.5)), bs = [];
+    for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, rad = h * (0.3 + 0.36 * Math.sin(t * Math.PI)) * (0.8 + r() * 0.45); bs.push([cx - w / 2 + rad * 0.9 + (w - rad * 1.8) * t, cy - rad * (0.55 + r() * 0.3), rad]); }
+    bs.push([cx - w * 0.12, cy - h * 0.62, h * 0.4], [cx + w * 0.14, cy - h * 0.5, h * 0.36]);
+    const c = mk(W, H), x = c.getContext('2d');
+    bs.forEach(b => K.blob(x, r, b[0], b[1], b[2], b[2], fill, lw * 2));
+    bs.forEach(b => K.blob(x, r, b[0], b[1], b[2] - lw * 0.4, b[2] - lw * 0.4, fill, 0));
+    x.fillStyle = fill; x.fillRect(cx - w / 2 + h * 0.3, cy - h * 0.3, w - h * 0.6, h * 0.3);
+    if (o.ventre) { const g = x.createLinearGradient(0, cy - h * 0.7, 0, cy); g.addColorStop(0, rgba(o.ventre, 0)); g.addColorStop(1, rgba(o.ventre, o.ventreA === undefined ? 0.5 : o.ventreA)); x.globalCompositeOperation = 'source-atop'; x.fillStyle = g; x.fillRect(0, cy - h, W, h); x.globalCompositeOperation = 'source-over'; }
+    x.clearRect(0, cy, W, H - cy);
+    if (lw) K.line(x, r, [[cx - w / 2 + h * 0.2, cy - lw / 2], [cx + w / 2 - h * 0.2, cy - lw / 2]], lw, INK, 1);
+    x0.drawImage(c, 0, 0);
+  }
   // une ligne de collines : hs = hauteurs relatives (0 à 1) à intervalles réguliers
   function collines(x, r, y, amp, hs, c0, c1, lw, y1) {
     const pts = [[-20, y - amp * hs[0]]]; const n = hs.length - 1;
@@ -281,5 +295,5 @@
   function chainette(x, r, x0, y0, x1, y1, sag, lw, col) { const pts = []; for (let k = 0; k <= 12; k++) { const t = k / 12; pts.push([lerp(x0, x1, t), lerp(y0, y1, t) + Math.sin(t * Math.PI) * sag]); } K.line(x, r, pts, lw || 3, col || INK, 1); }
 
   window.peinture = { W, H, mk, rgba, tri, mix, lerp, setPapier, matiere, pigmentTex, lumiere, poly, rayon, lueur, halo, ombre, portee, brume, voile, vignette, ciel, forme, dans,
-    etoiles, lune, soleil, nuage, collines, herbe, arbre, mur, dallage, plancher, colonne, archePts, rideau, bougie, flamme, poussiere, oeil, chainette };
+    etoiles, lune, soleil, nuage, cumulus, collines, herbe, arbre, mur, dallage, plancher, colonne, archePts, rideau, bougie, flamme, poussiere, oeil, chainette };
 })();

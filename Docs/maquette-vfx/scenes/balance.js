@@ -4,7 +4,7 @@ window.SCENES = window.SCENES || {};
 window.SCENES.balance = S => {
   const { C, K, P } = S;
   S.layout('objets'); S.sansFiche();
-  const RAY = [[640, -20], [860, -20], [640, 900], [170, 900]];
+  const RAY = [[640, -60], [860, -60], [640, 900], [170, 900]];
   const CIERGES = [[286, 948, 70], [318, 962, 44], [806, 900, 84], [838, 914, 52], [778, 918, 40]];
   S.decor((x, r) => {
     // le mur du fond, bleu de nuit, et sa fresque passée : un soleil à œil, comme au dos du Livre
@@ -57,7 +57,7 @@ window.SCENES.balance = S => {
     P.vignette(x, 0.5, 700, 560, 620, 1300, '6,6,28');
   });
   // le rayon qui respire, la poussière qui y monte
-  const ray = S.piece('rayon', 150, 0, 730, 900, (x, r) => { x.filter = 'blur(26px)'; P.poly(x, RAY, 'rgba(255,236,180,0.2)'); x.filter = 'none'; }, { brut: 1 });
+  const ray = S.piece('rayon', 90, 0, 850, 980, (x, r) => { x.filter = 'blur(26px)'; P.poly(x, RAY, 'rgba(255,236,180,0.2)'); x.filter = 'none'; }, { brut: 1 });
   S.calque({ frames: [ray], alphaMin: 0.25, alphaT: 7 });
   const dust = k => S.piece('poussiere_' + k, 200, 300, 620, 600, (x, r) => { x.save(); x.beginPath(); x.moveTo(690, 300); x.lineTo(820, 300); x.lineTo(640, 900); x.lineTo(210, 900); x.closePath(); x.clip(); P.poussiere(x, K.rnd(40 + k), 200, 300, 820, 900, 34, '255,240,200', { flou: 1 }); x.restore(); }, { brut: 1 });
   S.calque({ frames: [dust(0)], bob: -26, bobT: 11, bx: 12, alphaMin: 0.35, alphaT: 5.5 });
