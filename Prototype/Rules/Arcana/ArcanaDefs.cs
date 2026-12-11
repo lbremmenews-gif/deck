@@ -367,9 +367,12 @@ namespace Deck.Rules.Arcana
         /// (ordinaire, élite, boss). Prendre un paquet de plusieurs cartes retire PackRemove carte(s) de base.
         public int PackSize = 3;
         public int[] PackSizeLong = { 1, 1, 3 };
-        public int PackRemove = 1;
-        /// Sur la grande carte (run.Steps >= 0), un paquet fait sortir PackRemoveMap cartes de base : on y combat moins souvent.
-        public int PackRemoveMap = 2;
+        /// DÉCISION de Loïc, 11 décembre 10 h 53 : « ne mets pas de limite de carte dans le deck, ne remplace pas automatiquement les cartes de base
+        /// quand on obtient de nouvelles cartes ». Un paquet ajoute toutes ses cartes et rien ne sort : PackRemove et PackRemoveMap à 0
+        /// (le Tri ne se déclenche donc plus). Pour se délester, il reste des choix volontaires : Voyager Léger, le Troc d'un souvenir seul, la Nuée.
+        public int PackRemove = 0;
+        /// Sur la grande carte (run.Steps >= 0), un paquet faisait sortir PackRemoveMap cartes de base (2 jusqu'au 11 décembre).
+        public int PackRemoveMap = 0;
         /// « Le Tri » (grande carte, 9 décembre : une partie compte 16 combats et le deck finissait à 48 cartes). Un paquet, c'est toujours
         /// 3 cartes qui entrent et PackRemoveMap qui sortent. Tant qu'il reste des cartes de base en double, ce sont elles qui sortent.
         /// Ensuite le joueur choisit lui-même les cartes qui sortent (parmi tout son deck, cartes du paquet comprises, sauf les Malédictions).

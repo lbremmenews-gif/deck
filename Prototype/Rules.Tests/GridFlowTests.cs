@@ -162,6 +162,7 @@ namespace Deck.Rules.Tests
             for (ulong seed = 61; seed < 75 && !tried; seed++)
             {
                 ArcanaGame g = NewGame(seed);
+                g.Cat.Balance.PackRemoveMap = 2;   // le Tri n'est plus utilisé depuis le 11 décembre : on vérifie son code avec l'ancien réglage
                 if (!Play(g, seed, x => x.Phase == FlowPhase.Reward && x.ViewFor(0).reward.packSize > 1 && !x.ViewFor(0).reward.done)) continue;
                 if (g.Phase != FlowPhase.Reward) continue;
                 // un deck sans double : une seule carte de chaque

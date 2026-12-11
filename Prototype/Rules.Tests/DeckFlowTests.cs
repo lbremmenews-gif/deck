@@ -96,8 +96,8 @@ namespace Deck.FlowTests
             Assert.False(Act(g, 0, IntentKind.Bag, pick.index), "On ne prend qu'un bagage.");
             FlowView mine = g.ViewFor(0);
             Assert.Equal(pick.index, mine.bag.mine);
-            Assert.Equal(before + pick.cards.Count - pick.remove, mine.deck.Count);   // un bagage de style : ses cartes entrent, une carte de base sort
-            Assert.True(pick.cards.Count >= 2 && pick.remove >= 1);
+            Assert.Equal(before + pick.cards.Count, mine.deck.Count);   // un bagage de style : ses cartes s'ajoutent, rien ne sort (décision du 11 décembre)
+            Assert.True(pick.cards.Count >= 2 && pick.remove == 0);
             foreach (CardV c in pick.cards) Assert.Contains(mine.deck, d => d.id == c.id);
             Assert.All(mine.deck.Where(d => pick.cards.Any(c => c.id == d.id)), d => Assert.Equal(pick.style, d.style));
             // public une fois pris

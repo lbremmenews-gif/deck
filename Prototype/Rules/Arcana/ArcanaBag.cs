@@ -151,7 +151,7 @@ namespace Deck.Rules.Arcana
                 {
                     Id = "style_" + s.Id, Kind = BagKind.Style, Name = s.Name, Style = s.Id, Remove = PackRemoveNow, Cards = s.Pack.ToList(),
                     Text = s.Text + " Tu reçois " + string.Join(", ", s.Pack.GroupBy(x => x).Select(g => (g.Count() > 1 ? g.Count() + " " : "") + Catalog.Cards[g.Key].Name))
-                        + (PackRemoveNow == 1 ? ", à la place d'une carte de base." : ", à la place de " + PackRemoveNow + " cartes de base.")
+                        + (PackRemoveNow <= 0 ? "." : PackRemoveNow == 1 ? ", à la place d'une carte de base." : ", à la place de " + PackRemoveNow + " cartes de base.")
                 });
             var kinds = new List<BagKind> { BagKind.Rare, BagKind.Leger, BagKind.Relique, BagKind.Rode };
             while (offers.Count < b.BagChoices && kinds.Count > 0)
@@ -165,8 +165,8 @@ namespace Deck.Rules.Arcana
                             List<ArcanaCard> pool = cls.Loot.Select(id => Catalog.Cards[id]).Where(d => d.Rarity == Rarity.Rare && !d.Louche && d.Archetype != null && Catalog.Styles.ContainsKey(d.Archetype)).ToList();
                             if (pool.Count == 0) continue;
                             ArcanaCard d = pool[Rng.Next(pool.Count)];
-                            offers.Add(new StartBonus { Id = "chance", Kind = k, Name = "Le Coup de Chance", Style = d.Archetype, Remove = 1, Cards = { d.Id },
-                                Text = "Un souvenir rare, tout de suite : " + d.Name + " (" + Catalog.Styles[d.Archetype].Name + "), à la place d'une carte de base." });
+                            offers.Add(new StartBonus { Id = "chance", Kind = k, Name = "Le Coup de Chance", Style = d.Archetype, Remove = 0, Cards = { d.Id },
+                                Text = "Un souvenir rare, tout de suite : " + d.Name + " (" + Catalog.Styles[d.Archetype].Name + "). Il s'ajoute à ton jeu." });
                             break;
                         }
                     case BagKind.Leger:

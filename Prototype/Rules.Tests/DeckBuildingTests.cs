@@ -71,16 +71,18 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Un_bagage_de_style_remplace_des_cartes_de_base_et_ne_se_prend_qu_une_fois()
+        public void Un_bagage_de_style_s_ajoute_au_deck_et_ne_se_prend_qu_une_fois()
         {
+            // Décision de Loïc du 11 décembre : une carte gagnée s'ajoute au deck, aucune carte de base ne sort d'office.
             ArcanaRun run = Run(5);
             HeroLoadout l = run.Party[0];
             int size = l.Deck.Count, basics = Basics(l);
             StartBonus bag = run.BagOffers(0).First(o => o.Kind == BagKind.Style);
             Assert.True(run.TakeBag(0, bag.Id));
-            Assert.Equal(size + bag.Cards.Count - bag.Remove, l.Deck.Count);
-            Assert.Equal(1, bag.Remove);
-            Assert.Equal(basics - bag.Remove, Basics(l));
+            Assert.Equal(0, bag.Remove);
+            Assert.Equal(size + bag.Cards.Count, l.Deck.Count);
+            Assert.Equal(basics, Basics(l));
+            Assert.DoesNotContain("à la place", bag.Text);
             foreach (string id in bag.Cards.Distinct()) Assert.Contains(l.Deck, c => c.Def.Id == id);
             Assert.Equal(bag.Style, run.StyleOf(0));
             Assert.Equal(bag.Id, l.Bag);
@@ -106,7 +108,7 @@ namespace Deck.Rules.Tests
                     case BagKind.Rode: Assert.Equal(ups + Cat.Balance.BagUpgrades, l.Deck.Count(c => c.Up)); Assert.Equal(size, l.Deck.Count); break;
                     case BagKind.Relique: Assert.Equal(relics + 1, l.Relics.Count); Assert.Contains(bag.RelicId, l.Relics); break;
                     case BagKind.Rare:
-                        Assert.Equal(size, l.Deck.Count);
+                        Assert.Equal(size + 1, l.Deck.Count);
                         Assert.Contains(l.Deck, c => c.Def.Id == bag.Cards[0] && c.Def.Rarity == Rarity.Rare);
                         break;
                 }
@@ -574,46 +576,51 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Sur_la_grande_carte_un_paquet_fait_sortir_deux_cartes_de_base()
+        public void Sur_la_grande_carte_un_paquet_ajoute_ses_trois_cartes_et_rien_ne_sort()
         {
+            // Décision de Loïc du 11 décembre : pas de limite au deck, aucune carte de base ne sort d'office.
             ArcanaRun run = Run(9);
             run.Steps = 3;
             HeroLoadout l = run.Party[1];
             int size = l.Deck.Count, basics = Basics(l);
             CardPack pack = run.PackOffers(1, 0)[0];
-            Assert.Equal(2, pack.Remove);
+            Assert.Equal(0, pack.Remove);
+            Assert.Equal(0, pack.Sort);
             List<ArcanaCard> gone = run.TakePack(1, pack);
-            Assert.Equal(2, gone.Count);
-            Assert.All(gone, g => Assert.Equal(Rarity.Depart, g.Rarity));
-            Assert.Equal(size + 1, l.Deck.Count);
-            Assert.Equal(basics - 2, Basics(l));
+            Assert.Empty(gone);
+            Assert.Equal(size + 3, l.Deck.Count);
+            Assert.Equal(basics, Basics(l));
         }
 
         [Fact]
-        public void Prendre_un_paquet_ajoute_ses_trois_cartes_et_retire_une_carte_de_base()
+        public void Prendre_un_paquet_ajoute_ses_trois_cartes_sans_limite()
         {
             ArcanaRun run = Run(9);
             HeroLoadout l = run.Party[1];
             int size = l.Deck.Count, basics = Basics(l);
             CardPack pack = run.PackOffers(1, 0)[0];
             List<ArcanaCard> gone = run.TakePack(1, pack);
-            Assert.Single(gone);
-            Assert.Equal(Rarity.Depart, gone[0].Rarity);
-            Assert.Equal(size + 2, l.Deck.Count);
-            Assert.Equal(basics - 1, Basics(l));
+            Assert.Empty(gone);
+            Assert.Equal(size + 3, l.Deck.Count);
+            Assert.Equal(basics, Basics(l));
             foreach (ArcanaCard c in pack.Cards) Assert.Contains(l.Deck, q => q.Def == c);
             // Sans bagage de style, le premier paquet de style lance le fil rouge.
             Assert.Equal(pack.Style, run.StyleOf(1));
-            // Il reste toujours une attaque et une armure de base : on ne retire que les doublons.
+            // Pas de limite : douze paquets de plus, trente-six cartes de plus, et toutes les cartes de base restent.
             for (int n = 0; n < 12; n++) run.TakePack(1, run.PackOffers(1, 0)[2]);
-            Assert.Equal(2, Basics(l));
-            Assert.Equal(2, l.Deck.Where(c => c.Def.Rarity == Rarity.Depart).Select(c => c.Def.Id).Distinct().Count());
+            Assert.Equal(size + 39, l.Deck.Count);
+            Assert.Equal(basics, Basics(l));
         }
 
         [Fact]
         public void Le_Tri_quand_les_cartes_de_base_sont_parties_le_joueur_choisit_ce_qui_sort()
         {
-            ArcanaRun run = Run(4);
+            // Le Tri n'est plus utilisé depuis le 11 décembre (rien ne sort d'un deck quand on prend un paquet) ; son code reste,
+            // vérifié ici avec l'ancien réglage (2 cartes sortent sur la grande carte).
+            ArcanaCatalog cat = ArcanaContent.Build();
+            cat.Balance.PackRemoveMap = 2;
+            var run = new ArcanaRun(cat, new Rng(4));
+            foreach (string c in Four) run.AddPlayer(c);
             run.Steps = 3;   // la grande carte : un paquet fait sortir 2 cartes
             HeroLoadout l = run.Party[1];
             // Tant qu'il reste des cartes de base en double, rien à choisir.
@@ -641,7 +648,7 @@ namespace Deck.Rules.Tests
             Assert.Equal(2, gone.Count);
             Assert.Equal(0, Basics(l));
             // Une Malédiction ne sort jamais au Tri.
-            l.Deck.Insert(0, new CardInst { Def = Cat.Cards["stigmate"] });
+            l.Deck.Insert(0, new CardInst { Def = cat.Cards["stigmate"] });
             size = l.Deck.Count;
             run.TakePack(1, run.PackOffers(1, 0)[0], new[] { 0, 0 });
             Assert.Equal("stigmate", l.Deck[0].Def.Id);
