@@ -100,17 +100,21 @@ namespace Deck.UI
             const float cx = 960f, cy = 350f, big = 320f;
             RectTransform rays = UiKit.Rect("Rayons", layer);
             Place(rays, cx, cy, 10f, 10f);
+            var rayList = new List<RectTransform>();
             for (int i = 0; i < 16; i++)
             {
                 Image ray = Img(rays, "__aucun", "Rayon");
                 ray.sprite = null;
                 ray.color = new Color(TopGold.r, TopGold.g, TopGold.b, i % 2 == 0 ? 0.16f : 0.09f);
-                Local(ray.rectTransform, 0, 0, i % 2 == 0 ? 12f : 7f, i % 2 == 0 ? 640f : 520f);
+                ray.raycastTarget = false;
+                Local(ray.rectTransform, 0, 0, i % 2 == 0 ? 12f : 7f, 370f);
                 ray.rectTransform.localEulerAngles = new Vector3(0, 0, i * 11.25f);
+                rayList.Add(ray.rectTransform);
             }
             Image glow = Img(layer, "pastille_nombre", "Lueur");
             glow.color = new Color(TopGold.r, TopGold.g, TopGold.b, 0.2f);
-            Place(glow.rectTransform, cx, cy, 430f, 430f);
+            glow.raycastTarget = false;
+            Place(glow.rectTransform, cx, cy, 330f, 330f);
 
             // la relique, en grand
             Texture2D tex = RelicTex(relicId);
@@ -185,7 +189,15 @@ namespace Deck.UI
                 if (ticks < 2) { ticks++; _trophyStart = now; }
                 float t = now - _trophyStart;
                 cg.alpha = t < endAt ? Mathf.Clamp01(t / 0.35f) : Mathf.Clamp01(1f - (t - endAt) / 0.45f);
-                rays.localEulerAngles = new Vector3(0, 0, now * 6f);
+                // les rayons tournent ; chacun s'allonge en passant à l'horizontale et se raccourcit en passant à la verticale :
+                // une gloire large, qui ne passe jamais derrière l'en-tête ni derrière le nom (185 px au plus au-dessus et au-dessous)
+                for (int i = 0; i < rayList.Count; i++)
+                {
+                    float deg = i * 11.25f + now * 6f;
+                    float half = Mathf.Min(i % 2 == 0 ? 560f : 470f, 185f / Mathf.Max(0.2f, Mathf.Abs(Mathf.Cos(deg * Mathf.Deg2Rad))));
+                    rayList[i].sizeDelta = new Vector2(rayList[i].sizeDelta.x, half * 2f);
+                    rayList[i].localEulerAngles = new Vector3(0, 0, deg);
+                }
                 float breathe = 1f + Mathf.Sin(now * 1.7f) * 0.04f;
                 glow.rectTransform.localScale = new Vector3(breathe, breathe, 1f);
                 // 0,25 à 0,75 s : la relique jaillit (elle dépasse un peu sa taille puis s'y pose), puis elle flotte doucement
