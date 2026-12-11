@@ -70,24 +70,20 @@ namespace Deck.Rules.Arcana
         public List<string> Links = new List<string>();
     }
 
-    /// Où en est un joueur dans son style : combien de cartes gagnées, quel palier de Maîtrise, combien il en faut pour le suivant.
+    /// Le style que suit un joueur et combien de cartes gagnées il en a (sert à « ton style » sur les paquets et aux robots).
+    /// Plus de palier depuis le 11 décembre : la Maîtrise est retirée (voir Balance).
     public sealed class StyleProgress
     {
         /// L'archétype (clé de Catalog.Styles) et son nom à afficher. Null : aucun style encore.
         public string Style; public string Name;
         public int Count;
-        /// 0 rien, 1 premier palier (une carte du style en plus au début du combat), 2 second palier (la première du tour coûte 1 de moins).
-        public int Level;
-        /// Le nombre de cartes du prochain palier, 0 s'il n'y en a plus.
-        public int Next;
     }
 
     public static class ArcanaBag
     {
-        /// Le style dont le joueur a le plus de cartes gagnées (à égalité, celui de son bagage) et son palier de Maîtrise.
+        /// Le style dont le joueur a le plus de cartes gagnées (à égalité, celui de son bagage) et combien il en a.
         public static StyleProgress Progress(ArcanaCatalog cat, HeroLoadout l)
         {
-            Balance b = cat.Balance;
             var n = new Dictionary<string, int>();
             // Une carte pont (Archetype2) compte pour ses deux styles.
             foreach (CardInst c in l.Deck)
@@ -97,10 +93,7 @@ namespace Deck.Rules.Arcana
             string best = l.Style != null && cat.Styles.ContainsKey(l.Style) ? l.Style : null;
             foreach (KeyValuePair<string, int> kv in n.OrderBy(kv => kv.Key, StringComparer.Ordinal))
                 if (best == null || kv.Value > (n.TryGetValue(best, out int cur) ? cur : 0)) best = kv.Key;
-            var p = new StyleProgress { Style = best, Name = best != null ? cat.Styles[best].Name : null, Count = best != null && n.TryGetValue(best, out int got) ? got : 0 };
-            p.Level = p.Count >= b.MasterySecond ? 2 : p.Count >= b.MasteryFirst ? 1 : 0;
-            p.Next = p.Level == 0 ? b.MasteryFirst : p.Level == 1 ? b.MasterySecond : 0;
-            return p;
+            return new StyleProgress { Style = best, Name = best != null ? cat.Styles[best].Name : null, Count = best != null && n.TryGetValue(best, out int got) ? got : 0 };
         }
 
         public static void Build(ArcanaCatalog c)
@@ -253,9 +246,6 @@ namespace Deck.Rules.Arcana
             Balance b = Catalog.Balance;
             return Steps < 0 && Chapter > 0 ? b.PackSizeLong[Math.Max(0, Math.Min(b.PackSizeLong.Length - 1, tier))] : b.PackSize;
         }
-
-        /// La Maîtrise d'un joueur, pour l'écran des paquets (« La Scie : 3 cartes sur 4 »).
-        public StyleProgress MasteryOf(int player) => ArcanaBag.Progress(Catalog, Party[player]);
 
         public List<CardPack> PackOffers(int player) => PackOffers(player, OfferTier);
 

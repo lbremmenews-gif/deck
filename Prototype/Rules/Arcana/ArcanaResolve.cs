@@ -279,7 +279,7 @@ namespace Deck.Rules.Arcana
                     Force = h.Force + h.TempForce, Ended = h.Ended, HandCount = h.Hand.Count, DrawCount = h.Draw.Count,
                     DiscardCount = h.Discard.Count, ExhaustCount = h.Exhausted.Count,
                     Shadow = h.Shadow, ShadowPlays = h.ShadowPlays, Relics = h.Relics.Select(r => r.Id).ToList(), Fioles = h.Fioles.Select(f => f.Id).ToList(), GuardedBy = h.GuardedBy,
-                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, SelfBled = h.SelfBled, Belly = h.Belly, StartHp = h.StartHp, Statuses = StatusesOf(h), MasteryStyle = h.MasteryStyle, MasteryName = h.MasteryStyle != null ? Catalog.Styles[h.MasteryStyle].Name : null, StyleCards = h.StyleCards, Mastery = h.Mastery, MasteryReady = h.Mastery >= 2 && !h.MasteryUsed, ShownCover = h.ShownCover, Shown = IsShown(h), Jailed = h.Jailed, JailBreak = h.JailBreak, RobotLimb = h.RobotLimb, KeptArmor = h.KeptArmor, KeptArmorBy = h.KeptArmorBy,
+                    Forge = h.Forge, Flame = h.Flame, CandleSlots = CandleSlots(h), Familiar = FamiliarOf(h), AssaultHeldUp = h.AssaultHeldUp, SelfBled = h.SelfBled, Belly = h.Belly, StartHp = h.StartHp, Statuses = StatusesOf(h), ShownCover = h.ShownCover, Shown = IsShown(h), Jailed = h.Jailed, JailBreak = h.JailBreak, RobotLimb = h.RobotLimb, KeptArmor = h.KeptArmor, KeptArmorBy = h.KeptArmorBy,
                     Candles = h.Candles.Select(q => q.Kind).ToList(), CandleCharges = h.Candles.Select(q => q.Charge).ToList()
                 };
                 hv.Open = h.Open;
@@ -398,9 +398,6 @@ namespace Deck.Rules.Arcana
         public int SelfBled;
         /// « Le Ventre » : Bouchées avalées depuis le début de la partie (0 pour qui ne joue pas la Gueule).
         public int Belly;
-        /// La Maîtrise (publique) : le style du héros (archétype et nom), ses cartes de ce style, son palier (0 à 2),
-        /// et si la remise du tour (palier 2) est encore à prendre.
-        public string MasteryStyle; public string MasteryName; public int StyleCards; public int Mastery; public bool MasteryReady;
         /// Tous ses états du moment (malus d'abord), prêts à écrire : nom, chiffre, phrase. Voir StatusView.
         public List<StatusView> Statuses = new List<StatusView>();
         public int Forge; public int Flame; public int CandleSlots; public List<int> Candles = new List<int>(); public List<int> CandleCharges = new List<int>();

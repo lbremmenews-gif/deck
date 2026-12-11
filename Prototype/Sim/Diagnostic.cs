@@ -194,17 +194,9 @@ namespace Deck.Sim
             return r;
         }
 
-        /// Ce que coûterait toute la main jouable. La remise de la Maîtrise ne vaut que pour UNE carte par tour, même si toutes l'affichent.
-        private static int WholeHandCost(ArcanaCombat k, HeroUnit h)
-        {
-            int sum = 0, disc = 0;
-            foreach (CardInst c in h.Hand.Where(c => !c.Def.Unplayable && c.Def.Kind != CardKind.Malediction && !c.Def.CostX))
-            {
-                sum += k.CostOf(h, c);
-                if (k.MasteryApplies(h, c)) disc++;
-            }
-            return sum + Math.Max(0, disc - 1);
-        }
+        /// Ce que coûterait toute la main jouable.
+        private static int WholeHandCost(ArcanaCombat k, HeroUnit h) =>
+            h.Hand.Where(c => !c.Def.Unplayable && c.Def.Kind != CardKind.Malediction && !c.Def.CostX).Sum(c => k.CostOf(h, c));
 
         private static readonly HashSet<ArcanaCombat> _closed = new HashSet<ArcanaCombat>();
 

@@ -174,7 +174,7 @@ namespace Deck.Rules.Arcana
         /// Ce que fait le héros sur l'illustration, en une ligne (pour le fil qui dessine).
         public string Scene;
         public string Archetype;
-        /// Carte « pont » : un second style. Elle compte pour la Maîtrise des deux et peut sortir dans les paquets des deux.
+        /// Carte « pont » : un second style. Elle compte pour les deux (« ton style ») et peut sortir dans les paquets des deux.
         public string Archetype2;
         /// Vrai si la carte appartient à ce style (le sien ou son second).
         public bool InStyle(string style) => style != null && (Archetype == style || Archetype2 == style);
@@ -388,10 +388,9 @@ namespace Deck.Rules.Arcana
         public bool GobbleBite = true;
         /// Le Ventre ne grossit pas au-delà.
         public int BellyMax = 12;
-        /// La Maîtrise : quand un joueur a MasteryFirst cartes gagnées d'un même style, une carte de ce style vient en plus dans sa main
-        /// au début de chaque combat ; à MasterySecond, la première carte de ce style qu'il joue à chaque tour coûte 1 de moins.
-        public int MasteryFirst = 4;
-        public int MasterySecond = 8;
+        // La Maîtrise (paliers de style : une carte en plus au début du combat, puis une remise d'1 énergie par tour) est RETIRÉE
+        // le 11 décembre, décision de Loïc : « enlève la Maîtrise dans le jeu, personne n'aime ça ». Suivre un style ne rapporte plus que
+        // ce que ses cartes font ensemble. Ne pas la remettre.
         /// L'Éveil (grande carte ouverte, ArcanaRun.Steps >= 0) : la force des anges suit le nombre de pas, plus la région ni le chapitre.
         /// PV et dégâts en % : base + pas x palier. Melchisédech suit la même règle avec ses propres chiffres.
         /// Réglé le 8 décembre au soir par des parties de robots (Sim « arcanes carte N pas ») : une table gagne environ 48 % en 7 pas,

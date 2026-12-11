@@ -33,7 +33,7 @@ namespace Deck.UI
         /// <summary>Pour le test : n états factices sur chaque ange et chaque héros (mise en place avec 3, 6, 10 états).</summary>
         public int DebugStateStress;
         private static readonly string[] StressFoe = { "sonne", "affaibli", "entaille", "brulure", "aveu", "gage", "expose", "relais", "sape", "force" };
-        private static readonly string[] StressHero = { "enferme", "scelle", "isole", "force", "epines", "provocation", "protege", "main_tenue", "brulure_coups", "bis", "ombre", "armure_gardee", "maitrise", "energie", "pioche" };
+        private static readonly string[] StressHero = { "enferme", "scelle", "isole", "force", "epines", "provocation", "protege", "main_tenue", "brulure_coups", "bis", "ombre", "armure_gardee", "energie", "pioche" };
 
         private List<F.StatusV> Stress(List<F.StatusV> real, string[] ids)
         {

@@ -10,7 +10,7 @@ namespace Deck.Rules.Arcana
     public sealed class StatusView
     {
         /// Clé stable, pour le picto : entaille, brulure, aveu, gage, affaibli, sonne, force, sape, expose, relais,
-        /// epines, provocation, protege, scelle, isole, enferme, ombre, bis, brulure_coups, main_tenue, energie, pioche, maitrise, armure_gardee.
+        /// epines, provocation, protege, scelle, isole, enferme, ombre, bis, brulure_coups, main_tenue, energie, pioche, armure_gardee.
         public string Id;
         /// Le nom à afficher (« Brûlure »).
         public string Name;
@@ -89,9 +89,6 @@ namespace Deck.Rules.Arcana
             if (h.EnergyNext > 0) Put(l, "energie", "Élan", h.EnergyNext, false, "Au prochain tour : " + h.EnergyNext + " énergie de plus.");
             if (h.DrawNext > 0) Put(l, "pioche", "Main pleine", h.DrawNext, false, "Au prochain tour : " + h.DrawNext + " carte" + (h.DrawNext > 1 ? "s" : "") + " de plus.");
             if (h.KeptArmor > 0) Put(l, "armure_gardee", "Armure gardée", h.KeptArmor, false, h.KeptArmor + " Armure gardée du tour d'avant (" + h.KeptArmorBy + ").");
-            if (h.Mastery > 0 && h.MasteryStyle != null)
-                Put(l, "maitrise", "Maîtrise", h.Mastery, false, "« " + Catalog.Styles[h.MasteryStyle].Name + " » (" + h.StyleCards + " cartes) : une carte de ce style en plus au début du combat"
-                    + (h.Mastery >= 2 ? ", et la première qu'il joue à chaque tour coûte 1 de moins" + (h.MasteryUsed ? " (déjà prise ce tour)." : ".") : "."));
             return l;
         }
     }

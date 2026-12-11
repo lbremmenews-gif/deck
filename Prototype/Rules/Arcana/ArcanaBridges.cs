@@ -1,6 +1,6 @@
 namespace Deck.Rules.Arcana
 {
-    /// Les cartes pont : chacune porte deux styles de sa classe (elle compte pour la Maîtrise des deux et sort dans les paquets des deux).
+    /// Les cartes pont : chacune porte deux styles de sa classe (elle compte pour les deux et sort dans les paquets des deux).
     /// Refonte du 10 décembre : trois styles par héros, et chaque paire de styles d'une même classe a au moins une carte qui la relie.
     public static partial class ArcanaContent
     {

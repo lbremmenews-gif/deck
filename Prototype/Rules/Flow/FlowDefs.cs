@@ -192,7 +192,7 @@ namespace Deck.Rules.Flow
         public string name = "";
         public string text = "";
         public int baseCost = -1;   // en main : le coût écrit sur la carte ; -1 hors de la main
-        public string costWhy = ""; // en main : pourquoi « cost » s'écarte du coût écrit (Maîtrise, tampon REFUSÉ…), vide sinon
+        public string costWhy = ""; // en main : pourquoi « cost » s'écarte du coût écrit (tampon REFUSÉ, Étiquette…), vide sinon
         public string flavor = "";  // une ligne d'ambiance sous l'effet (cartes de Melchisédech seulement, souvent vide)
         public string shadowText = "";  // main du Hibou en Ombre : ce que la carte fait vraiment (« En Ombre : 7 dégâts à un ange. »), à écrire en violet sous le texte ; vide sinon
         public int cost;
@@ -350,9 +350,6 @@ namespace Deck.Rules.Flow
         public int jailBreak;      // dégâts qu'il a infligés à la Main pendant qu'un allié était enfermé (public, pour l'enquête)
         public int assaultHeldUp;  // toujours 0 depuis que l'Assaut général est retiré (8 décembre) ; gardé pour ne rien casser
         public List<StatusV> statuses = new List<StatusV>();   // tout ce qu'il porte en ce moment, malus d'abord (public)
-        public int mastery;        // palier de Maîtrise de son style (0, 1, 2), public
-        public string masteryName = "";
-        public int styleCards;     // cartes gagnées de son style
         public int shownCover;     // Armure, soins et Gardes donnés à un allié montré du doigt (public, pour l'enquête)
         public bool open;          // sa main se joue à découvert (sous surveillance, ou L'Œil de la Taupe) : openHand est remplie pour toute la table
         public List<CardV> openHand = new List<CardV>();
@@ -472,7 +469,6 @@ namespace Deck.Rules.Flow
         public int packRemove;            // prendre un paquet de plusieurs cartes retire ce nombre de cartes de base en double
         public string took = "";          // après mon choix : le nom du paquet pris (vide si j'ai passé)
         public List<string> gone = new List<string>();   // après mon choix : les cartes de base qui ont quitté mon jeu
-        public MasteryV mastery = new MasteryV();        // où j'en suis dans mon style (« La Scie : 3 / 4 »)
         public bool done;
         public int goldGained;
         /// Par siège : les PV que ses propres cartes lui ont coûtés pendant le combat, et ce qui lui en est rendu (« Sang versé : 6, rendu : 3 »).
@@ -496,17 +492,6 @@ namespace Deck.Rules.Flow
         public int remove;                // cartes de base qui sortent du deck si on le prend (0 pour un souvenir seul)
         public int sort;                  // « Le Tri » : parmi les cartes qui sortent, combien je dois choisir moi-même (0 : rien à choisir). Voir TakeReward, pts.
         public List<CardV> cards = new List<CardV>();
-    }
-
-    /// La Maîtrise : 4 cartes gagnées d'un même style = palier 1, 8 = palier 2.
-    [Serializable]
-    public sealed class MasteryV
-    {
-        public string style = "";         // vide : aucun style encore
-        public string name = "";
-        public int count;                 // cartes gagnées de ce style
-        public int level;                 // 0, 1 ou 2
-        public int next;                  // nombre de cartes du prochain palier ; 0 : plus de palier
     }
 
     /// Un état porté par un ange ou un héros, à écrire tel quel : picto par id, chiffre en gros, nom, phrase en bulle. bad : malus (rouge), sinon bonus.

@@ -11,9 +11,7 @@ namespace Deck.Rules.Arcana
         /// « La Sonde » : la main d'un héros est montrée à toute la table (le texte de l'événement donne les noms des cartes).
         Probed,
         /// Début du tour : l'Armure qui tombe (ArmorLost, sans texte) et celle qu'une carte fait garder (ArmorKept, avec la raison).
-        ArmorLost, ArmorKept,
-        /// La Maîtrise d'un style joue (amount : le palier). Texte prêt.
-        Mastery
+        ArmorLost, ArmorKept
     }
 
     public sealed class ArcanaEvent
@@ -170,8 +168,6 @@ namespace Deck.Rules.Arcana
         public int StartHp;
         public int KeptArmor;
         public string KeptArmorBy;
-        /// La Maîtrise : le style du héros, son palier (0 à 2), ses cartes de ce style, et si la remise du tour est déjà prise.
-        public string MasteryStyle; public int Mastery; public int StyleCards; public bool MasteryUsed;
         /// Pour l'enquête (public, par combat) : dégâts infligés à la Main pendant qu'un allié était enfermé, tant que la prise tenait.
         public int JailBreak;
         /// Le Poisson : ses bulles en l'air ; Glissant (coups d'ange qu'il esquivera).

@@ -12,31 +12,20 @@ namespace Deck.UI
     /// Les paquets de cartes (demande de Loïc du 8 décembre : « les récompenses pourraient être un pack de plusieurs cartes, sinon on n'a
     /// pas le sentiment de construire un deck »). Après un combat, trois paquets côte à côte : le nom du style, l'étiquette « TON STYLE »,
     /// la phrase du style, ses cartes (elles grossissent au survol) et un bouton PRENDRE. La ligne du ruban dit combien de cartes entrent
-    /// et combien de cartes de base sortent ; dessous, où en est la Maîtrise (« La Scie : 3 / 4 »).
+    /// et combien de cartes de base sortent. (La ligne de la Maîtrise dessous est retirée : Loïc, 11 décembre, « personne n'aime ça ».)
     /// Un souvenir seul (partie complète, événements) garde l'écran d'avant, avec en plus le Troc : le prendre à la place d'une carte de base.
-    /// Vue : RewardV.packs, packSize, packRemove, took, gone, mastery, swapIndex, swapName (Docs/COMBAT.md, « Construire son deck »).
+    /// Vue : RewardV.packs, packSize, packRemove, took, gone, swapIndex, swapName (Docs/COMBAT.md, « Construire son deck »).
     /// </summary>
     public sealed partial class CombatScreen
     {
-        /// <summary>Pour le test : paquets dessinés, cartes dessinées dedans, la phrase du ruban, la ligne de Maîtrise, le bouton du Troc.</summary>
+        /// <summary>Pour le test : paquets dessinés, cartes dessinées dedans, la phrase du ruban, le bouton du Troc.</summary>
         public int DebugPacks, DebugPackCards;
-        public string DebugPackLine = "", DebugMasteryLine = "", DebugTookLine = "";
+        public string DebugPackLine = "", DebugTookLine = "";
         public bool DebugSwapShown;
 
         private static string Plural(int n, string one, string many) => n + " " + (n > 1 ? many : one);
 
-        /// <summary>« La Scie : 3 / 4 », ou vide si le joueur n'a pas encore de style.</summary>
-        private static string MasteryLine(F.MasteryV m)
-        {
-            if (m == null || string.IsNullOrEmpty(m.name)) return "";
-            string s = "Maîtrise · " + m.name + " : " + m.count + (m.next > 0 ? " / " + m.next : "") + (m.count > 1 ? " cartes" : " carte");
-            if (m.level >= 2) s += "  (palier 2 : une carte du style en plus au début, la première coûte 1 de moins)";
-            else if (m.level == 1) s += "  (palier 1 : une carte du style en plus au début du combat)";
-            else if (m.next > 0) s += "  (à " + m.next + " : une carte du style en plus au début du combat)";
-            return s;
-        }
-
-        /// <summary>Le ruban au-dessus des paquets ou des souvenirs, et la ligne de Maîtrise dessous.</summary>
+        /// <summary>Le ruban au-dessus des paquets ou des souvenirs.</summary>
         private void RewardRibbon(F.RewardV r, float dy, bool packs)
         {
             Image rib = Img(_phase, "ruban_titre", "Ruban souvenir");
@@ -58,15 +47,6 @@ namespace Deck.UI
             TextMeshProUGUI rs = Txt(rib.rectTransform, sub, 17, UiKit.Ink, false);
             Local(rs.rectTransform, 0, 9, packs ? 620 : 460, 20); // 9 : la phrase ne touche plus le bas du ruban (capture du 8 décembre, 20 h)
             rs.enableAutoSizing = true; rs.fontSizeMin = 12; rs.fontSizeMax = 16;
-            DebugMasteryLine = MasteryLine(r.mastery);
-            if (DebugMasteryLine.Length > 0)
-            {
-                TextMeshProUGUI ml = Txt(_phase, DebugMasteryLine, 17, UiKit.Ink, false, TextAlignmentOptions.Center);
-                Place(ml.rectTransform, 960, 478 + dy, 1500, 22);
-                ml.enableAutoSizing = true; ml.fontSizeMin = 12; ml.fontSizeMax = 17;
-                ml.fontStyle = FontStyles.Italic;
-                ml.raycastTarget = false;
-            }
         }
 
         /// <summary>Tests : combien de paquets portent une ligne « Va avec ton deck », et la première.</summary>
@@ -198,14 +178,6 @@ namespace Deck.UI
                 TextMeshProUGUI t = Txt(_phase, line, 24, UiKit.Ink, false, TextAlignmentOptions.Center);
                 Place(t.rectTransform, 960, 590 + dy, 1500, 40);
                 t.enableAutoSizing = true; t.fontSizeMin = 15; t.fontSizeMax = 24;
-            }
-            string ml = MasteryLine(r.mastery);
-            if (ml.Length > 0)
-            {
-                TextMeshProUGUI m = Txt(_phase, ml, 20, UiKit.Ink, false, TextAlignmentOptions.Center);
-                Place(m.rectTransform, 960, 700 + dy, 1500, 32);
-                m.enableAutoSizing = true; m.fontSizeMin = 13; m.fontSizeMax = 20;
-                m.fontStyle = FontStyles.Italic;
             }
         }
     }

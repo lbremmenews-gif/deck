@@ -61,8 +61,6 @@ namespace Deck.Rules.Arcana
             h.Voices = l.Possessed ? Math.Max(0, B.VoiceCharges + l.VoiceDelta) : 0;
             h.EnergyNext = l.FirstTurnEnergy + l.Anointed + (l.AnointFights > 0 ? 1 : 0);
             h.Deck.AddRange(l.Deck);
-            StyleProgress sp = ArcanaBag.Progress(Catalog, l);
-            h.MasteryStyle = sp.Style; h.Mastery = sp.Level; h.StyleCards = sp.Count;
             foreach (string r in l.Relics) if (Catalog.Relics.TryGetValue(r, out Relic rel)) h.Relics.Add(rel);
             foreach (string f in l.Fioles) if (Catalog.Fioles.TryGetValue(f, out Fiole fio)) h.Fioles.Add(fio);
             Heroes.Add(h);
@@ -193,16 +191,6 @@ namespace Deck.Rules.Arcana
                 _turnDraw = true;
                 DrawCards(h, Math.Max(0, B.HandSize + h.DrawNext));
                 _turnDraw = false;
-                h.MasteryUsed = false;
-                if (Round == 1 && h.Mastery >= 1)
-                {
-                    // La Maîtrise, premier palier : une carte de son style, prise dans la pioche, vient en plus dans la main.
-                    List<CardInst> mine = h.Draw.Where(c => c.Def.InStyle(h.MasteryStyle) && c.Def.Rarity != Rarity.Depart).ToList();
-                    if (mine.Count > 0) { CardInst got = mine[Rng.Next(mine.Count)]; h.Draw.Remove(got); h.Hand.Add(got); }
-                    Emit(AEvent.Mastery, target: h.Id, amount: h.Mastery, vfx: "maitrise",
-                        text: h.Name + " maîtrise « " + Catalog.Styles[h.MasteryStyle].Name + " » (" + h.StyleCards + " cartes) : une carte de ce style vient en plus dans sa main"
-                            + (h.Mastery >= 2 ? ", et la première qu'il joue à chaque tour coûte 1 de moins." : "."));
-                }
                 int tf = h.Power(PassiveKind.TurnForge);
                 if (tf > 0) DoForge(h, tf);
                 h.DrawNext = 0;
@@ -403,17 +391,8 @@ namespace Deck.Rules.Arcana
 
         // ---------- Jouer une carte ----------
 
-        /// La remise de la Maîtrise (second palier) : la première carte de son style que le héros joue à chaque tour coûte 1 de moins.
-        public bool MasteryApplies(HeroUnit h, CardInst c) =>
-            h.Mastery >= 2 && !h.MasteryUsed && !c.Def.CostX && c.Def.InStyle(h.MasteryStyle) && c.Def.Rarity != Rarity.Depart && BaseCost(h, c) > 0;
-
+        /// Ce que la carte coûte en main, ce tour. (La remise de la Maîtrise est retirée depuis le 11 décembre.)
         public int CostOf(HeroUnit h, CardInst c)
-        {
-            int cost = BaseCost(h, c);
-            return MasteryApplies(h, c) ? cost - 1 : cost;
-        }
-
-        private int BaseCost(HeroUnit h, CardInst c)
         {
             if (c.Def.CostX) return h.Energy;
             if (c.Free || c.FreeTurn || (c.Def.Id == "epee" && h.Has(PassiveKind.SwordFree))) return 0;
@@ -463,7 +442,6 @@ namespace Deck.Rules.Arcana
                 foreach (FoeUnit f in With(Trait.Etiquette))
                     if ((f.Mode == 1 && c.Def.Kind == CardKind.Attaque) || (f.Mode == 0 && c.Def.Kind == CardKind.Parade))
                     { why.Add("+1 : " + f.Name + " (" + (f.Mode == 1 ? "les Attaques" : "les Parades") + " coûtent 1 de plus ce tour)."); break; }
-                if (MasteryApplies(h, c)) why.Add("-1 : la Maîtrise. La première carte de ton style que tu joues ce tour coûte 1 de moins.");
             }
             return string.Join(" ", why);
         }
@@ -509,7 +487,6 @@ namespace Deck.Rules.Arcana
             CardInst picked = pick >= 0 && pick < h.Hand.Count && pick != handIndex ? h.Hand[pick] : null;
             int cost = CostOf(h, c);
             PlayedHook?.Invoke(this, h, c, cost);
-            if (MasteryApplies(h, c)) h.MasteryUsed = true;
             int x = c.Def.CostX ? h.Energy + (c.Up ? 1 : 0) : 0;
             h.Energy -= cost;
             h.Hand.RemoveAt(handIndex);

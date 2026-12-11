@@ -479,7 +479,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Une_carte_pont_compte_pour_la_Maitrise_de_ses_deux_styles()
+        public void Une_carte_pont_compte_pour_ses_deux_styles()
         {
             ArcanaRun run = Run(4);
             ArcanaCatalog cat = run.Catalog;
@@ -490,11 +490,11 @@ namespace Deck.Rules.Tests
             Assert.Equal("carapace", pont.Archetype2);
             Assert.True(pont.InStyle("forge") && pont.InStyle("carapace") && !pont.InStyle("riposte"));
             l.Style = "carapace";
-            int before = run.MasteryOf(crapaud).Count;
+            int before = ArcanaBag.Progress(cat, l).Count;
             l.Deck.Add(new CardInst { Def = pont });
-            Assert.Equal(before + 1, run.MasteryOf(crapaud).Count);
+            Assert.Equal(before + 1, ArcanaBag.Progress(cat, l).Count);
             l.Style = "forge";
-            Assert.Equal(1, run.MasteryOf(crapaud).Count);
+            Assert.Equal(1, ArcanaBag.Progress(cat, l).Count);
             Assert.Contains("·", ArcanaBag.StyleName(cat, pont));
         }
 
@@ -682,7 +682,7 @@ namespace Deck.Rules.Tests
             Assert.True(mine >= 30, "paquets de son style pris : " + mine);
             Assert.True(seen > 0 && louche == seen, louche + " / " + seen);
         }
-        // ---------- La Maîtrise : un but visible pour chaque style ----------
+        // ---------- Le style suivi (« ton style ») ; la Maîtrise est retirée (Loïc, 11 décembre : « personne n'aime ça ») ----------
 
         private static HeroLoadout Styled(string cls, string style, int n)
         {
@@ -706,63 +706,26 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void La_Maitrise_compte_les_cartes_gagnees_du_style()
+        public void Le_style_suivi_compte_les_cartes_gagnees()
         {
-            Balance b = Cat.Balance;
             StyleProgress p0 = ArcanaBag.Progress(Cat, HeroLoadout.Starter(Cat, ArcanaContent.Crapaud));
-            Assert.Null(p0.Style); Assert.Equal(0, p0.Level); Assert.Equal(b.MasteryFirst, p0.Next);
-            StyleProgress p1 = ArcanaBag.Progress(Cat, Styled(ArcanaContent.Crapaud, "entaille", b.MasteryFirst));
-            Assert.Equal("entaille", p1.Style); Assert.Equal("La Scie", p1.Name);
-            Assert.Equal(b.MasteryFirst, p1.Count); Assert.Equal(1, p1.Level); Assert.Equal(b.MasterySecond, p1.Next);
-            StyleProgress p2 = ArcanaBag.Progress(Cat, Styled(ArcanaContent.Crapaud, "entaille", b.MasterySecond));
-            Assert.Equal(2, p2.Level); Assert.Equal(0, p2.Next);
-            // Trois cartes seulement : pas encore de palier.
-            Assert.Equal(0, ArcanaBag.Progress(Cat, Styled(ArcanaContent.Crapaud, "entaille", b.MasteryFirst - 1)).Level);
+            Assert.Null(p0.Style); Assert.Equal(0, p0.Count);
+            StyleProgress p1 = ArcanaBag.Progress(Cat, Styled(ArcanaContent.Crapaud, "entaille", 5));
+            Assert.Equal("entaille", p1.Style); Assert.Equal("La Scie", p1.Name); Assert.Equal(5, p1.Count);
         }
 
         [Fact]
-        public void Premier_palier_une_carte_du_style_vient_en_plus_dans_la_main()
+        public void La_Maitrise_est_retiree_ni_carte_en_plus_ni_remise()
         {
+            // Décision de Loïc du 11 décembre : un deck tout d'un style ne reçoit plus rien d'office (ni carte en plus, ni coût réduit).
             ArcanaCombat plain = FightWith(HeroLoadout.Starter(Cat, ArcanaContent.Crapaud));
-            ArcanaCombat k = FightWith(Styled(ArcanaContent.Crapaud, "entaille", Cat.Balance.MasteryFirst));
+            ArcanaCombat k = FightWith(Styled(ArcanaContent.Crapaud, "entaille", 12));
             HeroUnit h = k.Hero(0);
-            Assert.Equal(plain.Hero(0).Hand.Count + 1, h.Hand.Count);
-            Assert.Contains(h.Hand, c => c.Def.Archetype == "entaille");
-            ArcanaEvent e = k.Log.Single(x => x.Kind == AEvent.Mastery);
-            Assert.Equal(0, e.Target); Assert.Equal(1, e.Amount);
-            Assert.Contains("La Scie", e.Text);
-            HeroView v = k.ViewFor(1).Heroes[0];
-            Assert.Equal(1, v.Mastery); Assert.Equal("La Scie", v.MasteryName); Assert.Equal(Cat.Balance.MasteryFirst, v.StyleCards);
-            Assert.False(v.MasteryReady);
-            // Au premier palier, rien ne coûte moins cher.
-            CardInst c = h.Hand.First(x => x.Def.Archetype == "entaille");
-            Assert.Equal(c.Def.Cost, k.CostOf(h, c));
-        }
-
-        [Fact]
-        public void Second_palier_la_premiere_carte_du_style_coute_un_de_moins_a_chaque_tour()
-        {
-            ArcanaCombat k = FightWith(Styled(ArcanaContent.Crapaud, "entaille", Cat.Balance.MasterySecond));
-            HeroUnit h = k.Hero(0);
-            FoeUnit f = k.Foes[0]; f.Hp = f.MaxHp = 900;
-            Assert.True(k.ViewFor(0).Heroes[0].MasteryReady);
-            h.Hand.Clear();
-            ArcanaCard def = Cat.Classes[ArcanaContent.Crapaud].Loot.Select(id => Cat.Cards[id]).First(c => c.Archetype == "entaille" && c.Cost == 1 && c.Kind == CardKind.Attaque);
-            for (int i = 0; i < 3; i++) h.Hand.Add(new CardInst { Def = def });
-            h.Hand.Add(new CardInst { Def = Cat.Cards["langue"] });
-            h.Energy = 3;
-            // Une carte de base ne profite pas de la remise ; la première carte du style, oui ; la suivante, non.
-            Assert.Equal(1, k.CostOf(h, h.Hand[3]));
-            Assert.Equal(0, k.CostOf(h, h.Hand[0]));
-            Assert.True(k.Play(0, 0, f.Id));
-            Assert.Equal(3, h.Energy);
-            Assert.False(k.ViewFor(0).Heroes[0].MasteryReady);
-            Assert.Equal(1, k.CostOf(h, h.Hand[0]));
-            Assert.True(k.Play(0, 0, f.Id));
-            Assert.Equal(2, h.Energy);
-            // Au tour suivant, la remise revient.
-            for (int i = 0; i < 4; i++) k.EndTurn(i);
-            Assert.True(k.ViewFor(0).Heroes[0].MasteryReady);
+            Assert.Equal(plain.Hero(0).Hand.Count, h.Hand.Count);
+            Assert.DoesNotContain(k.Log, e => e.Text != null && e.Text.ToLowerInvariant().Contains("maîtrise"));
+            Assert.DoesNotContain(k.ViewFor(1).Heroes[0].Statuses, x => x.Id == "maitrise");
+            foreach (CardInst c in h.Hand.Concat(h.Draw)) Assert.Equal(ArcanaCombat.PrintedCost(c), k.CostOf(h, c));
+            Assert.All(k.ViewFor(0).Heroes[0].Hand, c => Assert.Equal("", c.CostWhy));
         }
 
         // ---------- L'Éveil : sur la grande carte, la force des anges suit le nombre de pas ----------

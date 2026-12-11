@@ -23,26 +23,25 @@ namespace Deck.Rules.Tests
         private static CardView InHand(ArcanaCombat k, int hero, string id) => k.ViewFor(hero).Heroes.First(v => v.Id == hero).Hand.Last(c => c.Id == id);
 
         [Fact]
-        public void La_Maitrise_baisse_le_coût_d_une_carte_et_la_main_dit_pourquoi()
+        public void Le_Chariot_coûte_moins_quand_un_allié_a_attaqué_et_la_main_dit_pourquoi()
         {
-            ArcanaCombat k = Fight(ArcanaContent.Rat, ArcanaContent.Crapaud);
+            ArcanaCombat k = Fight(ArcanaContent.Crapaud, ArcanaContent.Rat);
             HeroUnit h = k.Hero(0);
-            h.MasteryStyle = "enchainement"; h.Mastery = 2; h.MasteryUsed = false;
-            h.Hand.Add(new CardInst { Def = Cat.Cards["mille_tours"] });
-            h.Hand.Add(new CardInst { Def = Cat.Cards["le_mat"] });
+            h.Hand.Add(new CardInst { Def = Cat.Cards["chariot"] });
             h.Energy = 1;
-            CardView mat = InHand(k, 0, "le_mat");
-            Assert.Equal(3, mat.PrintedCost);
-            Assert.Equal(2, mat.Cost);
-            Assert.Contains("Maîtrise", mat.CostWhy);
-            // Le Mat coûte encore 2 : il ne se joue pas avec 1 énergie.
-            Assert.False(mat.Playable);
+            k.Hero(1).AttackedThisTurn = true;
+            CardView ch = InHand(k, 0, "chariot");
+            Assert.Equal(3, ch.PrintedCost);
+            Assert.Equal(2, ch.Cost);
+            Assert.Contains("allié a déjà attaqué", ch.CostWhy);
+            // Il coûte encore 2 : il ne se joue pas avec 1 énergie.
+            Assert.False(ch.Playable);
             Assert.False(k.CanPlay(0, h.Hand.Count - 1));
-            // Mille Tours prend la remise ; Le Mat revient à 3, sans explication à donner.
-            Assert.True(k.Play(0, h.Hand.Count - 2));
-            mat = InHand(k, 0, "le_mat");
-            Assert.Equal(3, mat.Cost);
-            Assert.Equal("", mat.CostWhy);
+            // Sans allié qui a attaqué, il revient à 3, sans explication à donner.
+            k.Hero(1).AttackedThisTurn = false;
+            ch = InHand(k, 0, "chariot");
+            Assert.Equal(3, ch.Cost);
+            Assert.Equal("", ch.CostWhy);
         }
 
         [Fact]
