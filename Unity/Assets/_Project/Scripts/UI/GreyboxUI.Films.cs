@@ -41,7 +41,10 @@ namespace Deck.UI
             if (v.isTraitor && !_revealSeen.Contains(v.playerId)) return; // le possédé lit d'abord son rôle ; l'intro vient après « j'accepte »
             _introFilmDone = true;
             // partie déjà entamée (retour après une coupure, partie chargée) : pas d'intro
-            if (v.phase == "Combat" || (v.hasFlow && v.flow != null && v.flow.chapterOrder > 0)) return;
+            // sur la grande carte, le premier étage (le Jardin) a déjà chapterOrder 1 : on regarde l'étage et les pas faits
+            // (l'hôte d'une partie à 2 perdait l'intro quand sa cinématique finissait après le passage au Jardin, 11 déc.)
+            bool started = v.hasFlow && v.flow != null && (v.flow.grid != null && v.flow.grid.on ? v.flow.grid.floor > 0 || v.flow.grid.totalSteps > 0 : v.flow.chapterOrder > 0);
+            if (v.phase == "Combat" || started) return;
             if (FilmPlayer.Play(FilmNames.Intro(TableClasses(v)), null))
                 ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + IntroBallHold);
         }

@@ -39,9 +39,9 @@ window.SCENES.terre_plate = S => {
   S.objet({ option: 0, piece: flat, tag: [230, 930, 330, 118], son: 'feuilles' });
   const round = S.piece('petition_ronde', 400, 640, 260, 210, (x, r) => {
     S.box(x, r, 420, 760, 620, 840, C.WOOD, 5);
-    K.blob(x, r, 520, 716, 54, 50, '#f6efdc', 4);
-    for (let k = 0; k < 5; k++) K.line(x, r, [[480 + k * 18, 690 + (k % 2) * 10], [500 + k * 14, 740 - (k % 3) * 8]], 1.6, C.INK, 0.5);
-    S.text(x, 'RONDE', 520, 716, 16, C.INK, { spacing: 2, rot: -0.2 });
+    K.blob(x, r, 500, 728, 44, 40, '#f6efdc', 4);
+    for (let k = 0; k < 5; k++) { K.line(x, r, [[474 + k * 11, 712 - (k % 2) * 3], [482 + k * 11, 708 - (k % 2) * 3]], 1.4, C.INK, 0.5); K.line(x, r, [[470 + k * 12, 748 + (k % 2) * 3], [480 + k * 12, 752 + (k % 2) * 3]], 1.4, C.INK, 0.5); }
+    S.text(x, 'RONDE', 500, 728, 14, C.INK, { spacing: 2, rot: -0.2 });
   });
   S.objet({ option: 1, piece: round, tag: [600, 930, 330, 118], son: 'feuilles' });
   S.bruit('murmure', 6, 0.2, 2);
