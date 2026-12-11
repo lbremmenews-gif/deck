@@ -39,6 +39,52 @@
  "calques": [
   {
    "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 420,
+   "y": 484,
+   "w": 240,
+   "h": 240,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.6,
+   "alphaT": 0.7,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_rouge"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 760,
+   "y": 250,
+   "w": 180,
+   "h": 180,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.1,
+   "alphaT": 1.1,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_chapeau_alu_onde_0",
     "scene_chapeau_alu_onde_1",
     "scene_chapeau_alu_onde_2"

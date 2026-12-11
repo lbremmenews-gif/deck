@@ -6,6 +6,52 @@
  "calques": [
   {
    "frames": [
+    "scene_fouille_projecteur_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 680,
+   "y": 520,
+   "w": 240,
+   "h": 380,
+   "px": 0.5,
+   "py": 0.97,
+   "rot": 24,
+   "rotT": 11,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_fouille_projecteur_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1160,
+   "y": 520,
+   "w": 240,
+   "h": 380,
+   "px": 0.5,
+   "py": 0.97,
+   "rot": -20,
+   "rotT": 14,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 4,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_fouille_lampe_verte",
     "scene_fouille_lampe_rouge",
     "scene_fouille_lampe_verte",

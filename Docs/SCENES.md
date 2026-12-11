@@ -74,6 +74,30 @@ Bruits neufs (chaine, vent, ronflement, goutte, feu, grillons, ovni, bip) : `pyt
 (à part de `bruitages.py`, pour ne pas changer le tirage des autres bruits). Les bruits ajoutés après coup (`singes`) sont dans `S2`,
 calculés après les autres : les fichiers d'avant ne bougent pas.
 
+## La peinture des lieux (11 décembre, au soir)
+
+Loïc, 11 décembre à 18 h 19 : « je ne les trouve pas beaux, il faut vraiment que ce soit beaucoup plus immersif, et surtout plus joli ».
+Tous les lieux ont été repeints (les 19 événements, le Christ, les 15 lieux de la carte, les 18 complots, le Jugement, les Backrooms).
+Rien n'a bougé pour le jeu : même mise en page, mêmes réponses aux mêmes places, même fichier `scene_<id>.json` ; aucun code Unity touché.
+
+- `Docs/maquette-vfx/peinture.js` (`S.P` dans un lieu) : la vraie lumière (`lumiere` : une nuit colorée posée en « multiply », trouée par
+  les sources ; `rayon`, `lueur`, `halo`), la profondeur (`brume`, `ombre`, `portee`, `vignette`), les aplats à dégradé qui gardent le
+  trait (`forme`), les ciels et les matières (`ciel`, `etoiles`, `lune`, `cumulus`, `collines`, `mur`, `dallage`, `plancher`, `colonne`,
+  `rideau`…), et le grain du papier de l'intro sur chaque décor et chaque pièce (`matiere`, `outils/papier.png`).
+- Dans un lieu : `S.sansFiche()` avant le décor, puis dans le décor, dans cet ordre : le monde, `P.lumiere(...)`, `S.fiche(x)` (la fiche
+  des PV, posée après la lumière pour rester claire), `S.support` ou `S.enseigne`, `S.cartel(x, r)` sur un sol sombre (lieux « heros »),
+  `P.vignette`.
+- La vie : `S.flamme`, `S.halo` (couleurs feu, froid, vert, rouge, or, blanc, rose), `S.partage('scene_rais' | 'scene_poudre' |
+  'scene_nuage', x0, y0, w, h, options)` : des pièces partagées par tous les lieux. Une pièce de lumière ou de poussière se crée avec
+  `{ brut: 1 }` (pas de grain), et sa boîte dépasse de l'écran quand la forme est floue, sinon on voit son bord.
+- Le Paradis des lieux de la carte : `scenes/_carte.js`, `G.ciel(S, x, { ground, heure, sx, sy })` (heures : matin, soir, or, gris, azur,
+  nuit, braise ; le soleil se place derrière le sujet), `G.lumiere(S, x, { cx, cy })`, `G.vie(S, { sx, sy, ground })`.
+- Les décors partent en JPEG (`Resources/Decors/scene_<id>.jpg`, `backrooms_piece.jpg`) : avec le grain, un PNG pesait 3 Mo, le JPEG
+  300 Ko, sans différence à l'œil. Unity les charge par leur nom ; le `.meta` de l'ancien PNG a suivi (même guid).
+- Essai hors du dépôt : `node scenes.js /tmp/res /tmp/maquettes <ids>` avec, dans `/tmp/res`, `Ui.meta`, `Ui/porte_neon.png.meta`,
+  `Decors/backrooms_piece.png.meta` et `Audio/voix_off.json.meta` copiés du dépôt.
+- Planches : `evenements/refonte/` dans les fichiers du projet.
+
 ## Le Christ cosmique (case 13 de la grande carte)
 
 Demande de Loïc du 10 décembre au soir (« et l'event du christ cosmique ? »), traité comme les Backrooms. Ce n'est pas un événement voté

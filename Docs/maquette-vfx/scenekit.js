@@ -206,7 +206,7 @@
         px: 0.5, py: 0.5, rot: 0, rotT: 4, bob: 0, bobT: 3, bx: 0, alphaMin: 1, alphaT: 3, phase: phase || 0, devant: false }); },
     };
     window.SCENES[id](api);
-    const out = { decor: decor.toDataURL('image/png'), pieces, spec };
+    const out = { decor: decor.toDataURL('image/jpeg', 0.95), pieces, spec };   // JPEG : voir scenes.js
     if (wantMock) out.mock = mock(spec, decor, canv, ev, 0.9).toDataURL('image/png');
     if (wantMock && film > 0) {
       // le film commence à l'instant où il se passe le plus de choses (le plus de bruits dans la fenêtre)

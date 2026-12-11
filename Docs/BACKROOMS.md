@@ -35,3 +35,4 @@ Demande de Loïc du 10 décembre : « je veux un event rare qui est les backroom
 - Retours du PC corrigés dans le même lot : bouton du possédé au bas de la feuille (1310, 946), phrase du bas raccourcie, plus de rayons sous
   le premier néon du plafond (colonne des PV), textes des portes plus gros et plus foncés, le lot B vote siège par siège
   (`Submit` parle toujours pour le siège affiché).
+- 11 décembre au soir : la pièce et les portes repeintes avec `peinture.js` (nappes de lumière sous les néons, humidité, chambranles, une ouverture à droite sur la même pièce à perte de vue). Mêmes tailles, mêmes places ; le décor est maintenant `backrooms_piece.jpg`.

@@ -39,6 +39,75 @@
  "calques": [
   {
    "frames": [
+    "scene_gamelle_cone"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 570,
+   "y": 525,
+   "w": 940,
+   "h": 1050,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.45,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_gamelle_poussiere_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 570,
+   "y": 480,
+   "w": 660,
+   "h": 760,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -24,
+   "bobT": 12,
+   "bx": 10,
+   "alphaMin": 0.3,
+   "alphaT": 6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_gamelle_poussiere_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 570,
+   "y": 480,
+   "w": 660,
+   "h": 760,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 18,
+   "bobT": 15,
+   "bx": -12,
+   "alphaMin": 0.25,
+   "alphaT": 8,
+   "phase": 4,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_gamelle_numero_7",
     "scene_gamelle_numero_8",
     "scene_gamelle_numero_9"

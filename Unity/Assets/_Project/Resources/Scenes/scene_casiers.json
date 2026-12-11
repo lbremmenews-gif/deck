@@ -39,6 +39,45 @@
  "calques": [
   {
    "frames": [
+    "scene_casiers_neon",
+    "",
+    "scene_casiers_neon",
+    "",
+    "scene_casiers_neon"
+   ],
+   "durees": [
+    4.6,
+    0.07,
+    0.1,
+    0.05,
+    2.2
+   ],
+   "sons": [
+    "",
+    "neon",
+    "",
+    "",
+    ""
+   ],
+   "volume": 0.12,
+   "x": 550,
+   "y": 615,
+   "w": 1300,
+   "h": 930,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_casiers_taupe_0",
     "scene_casiers_taupe_1",
     "scene_casiers_taupe_0"

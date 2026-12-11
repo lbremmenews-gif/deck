@@ -6,6 +6,29 @@
  "calques": [
   {
    "frames": [
+    "scene_lune_poussiere_spot"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1350,
+   "y": 500,
+   "w": 1100,
+   "h": 1000,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 30,
+   "bobT": 16,
+   "bx": 14,
+   "alphaMin": 0.4,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_lune_rec",
     ""
    ],

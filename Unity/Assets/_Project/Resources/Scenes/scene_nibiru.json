@@ -39,6 +39,75 @@
  "calques": [
   {
    "frames": [
+    "scene_halo_rouge"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 710,
+   "y": 270,
+   "w": 600,
+   "h": 600,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.4,
+   "alphaT": 3.6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_nibiru_cendre_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 650,
+   "w": 880,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 60,
+   "bobT": 9,
+   "bx": -30,
+   "alphaMin": 0.2,
+   "alphaT": 4,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_nibiru_cendre_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 650,
+   "w": 880,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 80,
+   "bobT": 12,
+   "bx": -40,
+   "alphaMin": 0.1,
+   "alphaT": 5,
+   "phase": 2,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_nibiru_planete"
    ],
    "durees": [],

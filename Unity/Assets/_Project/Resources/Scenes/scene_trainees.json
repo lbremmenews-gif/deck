@@ -55,6 +55,29 @@
  "calques": [
   {
    "frames": [
+    "scene_rais"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 760,
+   "y": 330,
+   "w": 960,
+   "h": 960,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 6,
+   "rotT": 26,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.3,
+   "alphaT": 6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_trainees_avion"
    ],
    "durees": [],

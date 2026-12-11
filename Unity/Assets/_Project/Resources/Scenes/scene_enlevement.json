@@ -6,6 +6,52 @@
  "calques": [
   {
    "frames": [
+    "scene_enlevement_vache"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 265,
+   "y": 645,
+   "w": 130,
+   "h": 90,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 8,
+   "rotT": 4.5,
+   "bob": 90,
+   "bobT": 13,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_vert"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 260,
+   "y": 950,
+   "w": 520,
+   "h": 182,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.45,
+   "alphaT": 2.2,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_enlevement_rayon"
    ],
    "durees": [],
@@ -13,8 +59,8 @@
    "volume": 0.4,
    "x": 260,
    "y": 700,
-   "w": 440,
-   "h": 600,
+   "w": 520,
+   "h": 640,
    "px": 0.5,
    "py": 0.5,
    "rot": 0,

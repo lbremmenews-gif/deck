@@ -6,6 +6,52 @@
  "calques": [
   {
    "frames": [
+    "scene_fez_sable_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 950,
+   "y": 910,
+   "w": 1900,
+   "h": 300,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 9,
+   "bx": 90,
+   "alphaMin": 0,
+   "alphaT": 4.5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_fez_sable_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 950,
+   "y": 910,
+   "w": 1900,
+   "h": 300,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 12,
+   "bx": 70,
+   "alphaMin": 0,
+   "alphaT": 6,
+   "phase": 3,
+   "devant": false
+  },
+  {
+   "frames": [
     "scene_fez_fez"
    ],
    "durees": [],
