@@ -268,6 +268,9 @@ namespace Deck.UI
         /// à l'écran et la carte semblait ne pas marcher (retour de Loïc du 11 décembre : « Les Vases communicants n'a pas fonctionné »).
         /// Toute la table le voit : une bande de papier sous la barre du haut, avec la phrase des règles.
         /// </summary>
+        /// <summary>Tests : montre l'avis « Atout piégé » tout de suite et rend la place de sa bande (sur la scène 1920 x 1080, y vers le bas).</summary>
+        public Rect DebugShowTrap(string text) { TrapNotice(text, Now); return _trapRt == null ? new Rect() : new Rect(960f - _trapRt.sizeDelta.x * 0.5f, 200f - _trapRt.sizeDelta.y * 0.5f, _trapRt.sizeDelta.x, _trapRt.sizeDelta.y); }
+
         private void TrapNotice(string text, float at)
         {
             if (string.IsNullOrEmpty(text)) return;

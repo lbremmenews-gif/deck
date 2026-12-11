@@ -482,9 +482,25 @@ namespace Deck.UI
                 Check(Screen.DebugHotelView == 0, "Échap au comptoir : retour à l'hôtel");
                 if (View(me).flow.hotel.action < 0)
                 {
+                    // retour de Loïc du 11 déc. (« certaines cartes n'ont pas d'amélioration ») : quatre cartes dont le gain tient en un mot, un coût ou deux nombres
+                    var upRun = _c.Authority.Game.Run;
+                    var upIds = new[] { "la_cloche", "vases", "neuf_heures", "coup_d_enclume" }.Where(id => upRun.Catalog.Cards.ContainsKey(id)).ToList();
+                    for (int k = 0; k < upIds.Count; k++) upRun.Party[me].Deck.Insert(k, new Deck.Rules.Arcana.CardInst { Def = upRun.Catalog.Cards[upIds[k]] });
                     yield return Click(new Vector2(1145f, 586f));
                     yield return new WaitForSecondsRealtime(0.4f);
                     Check(Screen.DebugHotelView == 2, "clic sur la taupe : l'amélioration s'ouvre");
+                    {
+                        int nUp = View(me).flow.deck.Count(d => d.upgradable);
+                        bool sm = nUp > 12; float cw0 = sm ? 140f : 160f, sx0 = sm ? 158f : 178f, top0 = sm ? 200f : 214f;
+                        for (int k = 0; k < upIds.Count; k++)
+                        {
+                            var cv = View(me).flow.deck.Where(d => d.upgradable).Skip(k).FirstOrDefault();
+                            yield return Click(new Vector2(150f + cw0 * 0.5f + k * sx0, top0 + cw0 * 0.78f));
+                            yield return new WaitForSecondsRealtime(0.4f);
+                            Check(cv != null && Screen.DebugUpGain.Length > 0 && Screen.DebugUpGain == cv.upGain, "à l'hôtel, « " + (cv?.name ?? "?") + " » dit ce que l'amélioration apporte : « " + Screen.DebugUpGain + " »");
+                            yield return Shot("../interface-v2/unity_amelioration_gain_" + upIds[k] + ".png");
+                        }
+                    }
                     int upBefore = View(me).flow.deck.Count(d => d.up);
                     int n = View(me).flow.deck.Count(d => d.upgradable);
                     bool small = n > 12;
@@ -963,6 +979,29 @@ namespace Deck.UI
                 Check(v.flow.bag.mine == bag.offers[0].index || v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag, "un clic sur PRENDRE prend le bagage (« " + Screen.DebugBagTaken + " », deck " + deck0 + " puis " + v.deck.Count + " cartes)");
                 yield return Shot("../paquets/unity_bagage_pris.png");
             }
+            // les trois styles du Crapaud et du Rat (phrases du 11 déc. : Le Rocher, La Saisie) : tout tient dans les malles
+            foreach (string cls in new[] { "crapaud", "rat" })
+            {
+                bool req0 = GameLaunch.Requested; string cls0 = GameLaunch.ClassId;
+                GameLaunch.Requested = true; GameLaunch.ClassId = cls;
+                string want = cls == "crapaud" ? "Le Rocher" : "La Saisie";
+                int seat = -1;
+                for (int s = 23; s < 60; s++)
+                {
+                    _c.NewGame(s);
+                    seat = _c.Authority.Players.FirstOrDefault(p => (View(p).flow?.classId ?? "") == cls);
+                    var o = View(seat).flow?.bag;
+                    if (o != null && o.offers.Any(x => x.style == want)) break;
+                }
+                GameLaunch.Requested = req0; GameLaunch.ClassId = cls0;
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                _c.SelectSeat(seat); yield return new WaitForSecondsRealtime(0.6f); Settle(); yield return new WaitForSecondsRealtime(1.2f);
+                PlayerView bv = View(seat);
+                bool ok = bv.hasFlow && bv.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Bag && bv.flow.classId == cls;
+                Check(ok, "lot U : le Bagage du " + cls + " (" + (bv.flow?.classId ?? "?") + ")");
+                if (ok) { Debug.Log("[CLIC] lot U : bagages du " + cls + " : " + string.Join(" · ", bv.flow.bag.offers.Select(o => o.name + " : " + o.text))); yield return Shot("../paquets/unity_bagage_" + cls + ".png"); }
+            }
+            _c.SelectSeat(me);
             _c.fullGame = full;
         }
 
@@ -1053,6 +1092,15 @@ namespace Deck.UI
             yield return Shot(dir + "unity_intention_bulle.png");
             yield return Move(new Vector2(960f, 560f));
             yield return new WaitForSecondsRealtime(0.3f);
+
+            // l'avis « Atout piégé » (fil des cartes du 11 déc.) : la bande sous la barre du haut ne cache ni les bulles des anges ni la liste des héros
+            Screen.DebugShowTrap("Les Vases communicants était piégé : il ne fait rien, et chaque héros perd 6 PV. La carte est saine, maintenant.");
+            yield return new WaitForSecondsRealtime(0.5f);
+            Rect trap = Screen.DebugShowTrap("Les Vases communicants était piégé : il ne fait rien, et chaque héros perd 6 PV. La carte est saine, maintenant.");
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(Screen.DebugTrapNotice.Length > 0 && trap.width > 0, "l'avis « Atout piégé » s'affiche (bande de " + (int)trap.width + " x " + (int)trap.height + " à y " + (int)trap.y + ")");
+            Check(trap.yMax <= Screen.DebugIntentTop, "la bande « Atout piégé » s'arrête au-dessus des bulles des anges (bas " + (int)trap.yMax + ", bulles à " + (int)Screen.DebugIntentTop + ")");
+            yield return Shot(dir + "unity_atout_piege.png");
 
             // 3) le héros choisi : les quatre dessins, posés d'office sur ce combat (les vrais dépendent de l'ange rencontré)
             foreach (string kind in new[] { "coeur", "miroir", "regard", "echo" })
@@ -1166,6 +1214,7 @@ namespace Deck.UI
             Settle(); yield return new WaitForSecondsRealtime(1.2f);
             Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             yield return new WaitForSecondsRealtime(1.5f);
+            for (float w = 0f; Screen.DebugAbductionOpen && w < 8f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f); // l'Enlèvement passe par-dessus tout
         }
 
         /// <summary>

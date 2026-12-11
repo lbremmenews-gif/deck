@@ -130,6 +130,7 @@ namespace Deck.UI
             // TextMeshPro fabrique le curseur quand le champ s'allume (OnEnable), s'il connaît déjà son texte. Fait ici, en cours de partie,
             // le champ s'est allumé avant (CreateInputField) : pas de curseur du tout. On l'éteint et on le rallume, une fois prêt.
             f.enabled = false; f.enabled = true;
+            if (f.textViewport != null) { f.textViewport.offsetMin = new Vector2(10f, 2f); f.textViewport.offsetMax = new Vector2(-10f, -2f); } // le rallumage les remet à zéro
         }
 
         /// <summary>Envoie le nom à la table, une seule fois par nom (Entrée, clic ailleurs, ou « prêt »).</summary>
@@ -376,6 +377,19 @@ namespace Deck.UI
             { var caret = f.GetComponentInChildren<TMP_SelectionCaret>(true); NameCheck(caret != null && caret.isActiveAndEnabled && f.isFocused, "le curseur existe et se montre dans la case active (case active " + f.isFocused + ", position " + f.caretPosition + ", objet " + (caret != null ? caret.name + " actif " + caret.isActiveAndEnabled + " couleur " + caret.color + " taille " + caret.rectTransform.rect.size + " sommets " + (caret.canvasRenderer != null ? caret.canvasRenderer.GetMesh() != null ? "maillage" : "sans maillage" : "?") : "aucun") + ")"); }
             yield return Shot(Path.Combine(dir, "nom_2_ecrit.png"));
             f.caretBlinkRate = blink;
+
+            // --- chaque fiche à la table (plus étroite, à droite du cadre TABLE), la souris sur sa vignette, la case du nom lâchée
+            f.DeactivateInputField(); yield return null;
+            foreach (var t in _thumbs.ToList())
+            {
+                if (!Profile.Open(t.cls)) continue;
+                var cur = _thumbs.FirstOrDefault(x => x.cls == t.cls);
+                if (cur.rt == null) continue;
+                _simPointer = new Vector2(cur.rt.anchoredPosition.x, -cur.rt.anchoredPosition.y);
+                yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot(Path.Combine(dir, "nom_fiche_" + t.cls + ".png"));
+            }
+            _simPointer = new Vector2(-999, -999);
 
             TableName -= onName; TableReady -= onReady; TablePick -= onPick; TableLeave -= onLeave;
             EndTable();

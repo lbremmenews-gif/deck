@@ -273,6 +273,8 @@ namespace Deck.UI
         public int DebugIntentTips, DebugIntentNoHelp, DebugIntentSeen;
         private RectTransform _intentZone;
         public Vector2 DebugIntentTipPos => _intentZone != null ? StageRectOf(_intentZone).center : new Vector2(-1f, -1f);
+        /// <summary>Pour le test : le plus haut bord des bulles d'intention montrées (repère de l'écran, y vers le bas ; 9999 : aucune).</summary>
+        public float DebugIntentTop { get { float top = 9999f; foreach (UnitW u in _unitsById.Values) if (u.bubble != null && u.bubble.gameObject.activeInHierarchy) top = Mathf.Min(top, StageRectOf(u.bubble).yMin); return top; } }
         public string DebugIntentTipTitle = "", DebugIntentTipText = "";
         public readonly List<string> DebugIntentPictos = new List<string>();
 

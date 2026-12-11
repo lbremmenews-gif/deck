@@ -678,7 +678,7 @@ namespace Deck.UI
             _fezOnBoss = _fezSeat >= 0 && v.flow.combat != null && v.flow.combat.final && v.flow.combat.bossPlayer == _fezSeat;
             _robotLimbs.Clear();
             if (v.hasFlow && v.flow != null) foreach (Deck.Rules.Flow.SeatV rs in v.flow.seats) if (rs.robotLimb >= 0) _robotLimbs[rs.player] = rs.robotLimb;
-            if (_robotLimbs.Count == 0) ReleaseRobotSheets();
+            if (_robotLimbs.Count == 0 && _abductLayer == null) ReleaseRobotSheets(); // pas pendant la scène de l'Enlèvement : sa carte en fer-blanc devenait blanche
             string demonBefore = _demonClass;
             SyncDemon(v); // la Révélation : la carte du révélé prend sa forme démoniaque
             SyncFused(v); // le combat final : Melchisédech porte l'animal du possédé
