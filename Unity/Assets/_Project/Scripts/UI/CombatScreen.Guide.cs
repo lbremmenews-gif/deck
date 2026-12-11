@@ -76,7 +76,7 @@ namespace Deck.UI
             if (tip == null || _stage == null || _popup == null) return null;
             if (_guideLayer == null) _guideLayer = Layer("Salem");
             _guideLayer.SetSiblingIndex(Mathf.Max(0, _popup.GetSiblingIndex() - 1));
-            _guideKey = key; _guideSince = Now; _guideHold = true;
+            _guideKey = key; _guideSince = Now; _guideHold = true; _guideTop = tip.reader;
             _guideBubble = SalemGuide.Build(_guideLayer, _art, tip, () => DebugGuideShow(null), withOff ? (System.Action)(() => DebugGuideShow(null)) : null, out _guideH);
             SalemGuide.Place(_guideBubble, tip, _guideH, StageW, StageH);
             GuideDoubles(false);
@@ -161,7 +161,7 @@ namespace Deck.UI
         private void TickGuide(float now)
         {
             if (_stage == null || _popup == null) return;
-            if (_guideHold) { if (_guideBubble != null) return; _guideHold = false; }
+            if (_guideHold) { if (_guideBubble != null) { Narrator.Yield = _guideTop; return; } _guideHold = false; }
             bool hidden = GuideWait || _popupOpen || _colOpen || _colOnly || InputBlocked || DebugBoardOpen || _stepLayer != null || NoticeOpen || _shareLayer != null; // le billet d'une fiche montrée passe devant Salem
             string key = SalemGuide.Enabled && !hidden ? GuideKey() : null;
             if (_guideBubble != null && _guideKey == GuideBye)
