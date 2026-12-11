@@ -1026,7 +1026,8 @@ namespace Deck.UI
             AudioListener ear = FindObjectOfType<AudioListener>();
             AudioTap tap = null;
             if (ear != null) { tap = ear.GetComponent<AudioTap>(); if (tap == null) tap = ear.gameObject.AddComponent<AudioTap>(); }
-            var small = new RenderTexture(960, 540, 0);
+            // « Linear » : la capture est déjà en couleurs d'écran ; sans ça elles sont éclaircies une 2e fois (nuit grise au lieu de noire)
+            var small = new RenderTexture(960, 540, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
             var img = new Texture2D(960, 540, TextureFormat.RGB24, false);
             var times = new List<string>();
             int n = 0, n0 = Screen.DebugAbductions;
