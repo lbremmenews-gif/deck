@@ -104,7 +104,7 @@
     o = o || {};
     P.ombre(x, 1035, 806, 640, 30, o.ombre === undefined ? 0.5 : o.ombre);
     if (kind === 'planches') {
-      P.forme(x, r, [[470, 690], [1600, 690], [1600, 800], [470, 800]], o.fill || '#d9a868', P.mix(o.fill || '#d9a868', '#5b3f2a', 0.45), 6);
+      P.forme(x, r, [[470, 690], [1600, 690], [1600, 800], [470, 800]], o.fill || '#d9a868', P.mix(o.fill || '#d9a868', '#5b3f2a', 0.45), 6, [0, 764, 0, 806]);   // l'ombre seulement au bord de devant : la ligne des noms (y 751) reste claire
       // les joints des planches tombent entre les noms des cartes (x 625, 895, 1165, 1435), jamais dedans (retour du PC)
       [560, 760, 1030, 1300, 1530].forEach(jx => K.line(x, r, [[jx, 694], [jx + 6, 796]], 2.2, C.WOOD2, 0.5));
       K.line(x, r, [[474, 724], [1596, 722]], 2, C.WOOD2, 0.5);
@@ -112,14 +112,14 @@
     } else if (kind === 'tapis') {
       P.forme(x, r, [[500, 690], [1570, 690], [1600, 800], [470, 800]], o.fill || '#b8402c', P.mix(o.fill || '#b8402c', '#30101c', 0.5), 6);
       K.shape(x, r, [[520, 702], [1552, 702], [1576, 788], [494, 788]], null, 2.5);
-      P.forme(x, r, [[560, 728], [1520, 728], [1530, 774], [550, 774]], o.inner || '#f1dfb4', P.mix(o.inner || '#f1dfb4', '#a8844a', 0.35), 3);
+      P.forme(x, r, [[560, 728], [1520, 728], [1530, 774], [550, 774]], o.inner || '#f1dfb4', P.mix(o.inner || '#f1dfb4', '#a8844a', 0.35), 3, [0, 764, 0, 806]);
       for (let i = 0; i < 38; i++) { K.line(x, r, [[472 + i * 2.2, 800], [468 + i * 2.2, 814]], 1.6, C.INK, 0); K.line(x, r, [[1598 - i * 2.2, 800], [1602 - i * 2.2, 814]], 1.6, C.INK, 0); }
     } else if (kind === 'dalle') {
-      P.forme(x, r, [[480, 690], [1590, 690], [1590, 800], [480, 800]], o.fill || '#e6dcc2', P.mix(o.fill || '#e6dcc2', '#6a5c50', 0.4), 6);
+      P.forme(x, r, [[480, 690], [1590, 690], [1590, 800], [480, 800]], o.fill || '#e6dcc2', P.mix(o.fill || '#e6dcc2', '#6a5c50', 0.4), 6, [0, 764, 0, 806]);
       [760, 1030, 1300].forEach(jx => K.line(x, r, [[jx, 692], [jx + 4, 798]], 2.2, C.STONE2, 0.4));
       P.forme(x, r, [[480, 800], [1590, 800], [1582, 822], [488, 822]], '#8d8170', '#4c4652', 5);
     } else {   // herbe rase et un sentier clair
-      P.forme(x, r, [[470, 700], [1600, 696], [1610, 800], [460, 804]], o.fill || '#ecdfb0', P.mix(o.fill || '#ecdfb0', '#8a7a4a', 0.4), 5);
+      P.forme(x, r, [[470, 700], [1600, 696], [1610, 800], [460, 804]], o.fill || '#ecdfb0', P.mix(o.fill || '#ecdfb0', '#8a7a4a', 0.4), 5, [0, 764, 0, 806]);
     }
   }
 

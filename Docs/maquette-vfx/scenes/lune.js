@@ -23,7 +23,7 @@ window.SCENES.lune = S => {
     for (let i = 0; i < 40; i++) K.blob(x, r, r() * 1900, 700 + r() * 370, 2 + r() * 4, 1.5 + r() * 2, '#8a8890', 0);
     // un câble qui traîne, du gaffer : c'est du cinéma
     K.line(x, r, [[380, 1000], [520, 1040], [700, 1010], [900, 1060], [1200, 1040]], 5, '#17151c', 3);
-    S.bande(x, r, 'dalle', { fill: '#c9c7c0' });
+    S.bande(x, r, 'dalle', { fill: '#e8e6de' });
     // le module en papier alu, au fond à droite
     P.ombre(x, 1516, 410, 110, 12, 0.5);
     P.forme(x, r, [[1450, 300], [1580, 300], [1580, 370], [1450, 370]], '#f0f0f0', '#9a9aa4', 5); K.line(x, r, [[1460, 370], [1440, 404]], 5, '#c9ccd0', 0.2); K.line(x, r, [[1570, 370], [1590, 404]], 5, '#c9ccd0', 0.2);

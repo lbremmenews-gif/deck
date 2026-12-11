@@ -16,7 +16,7 @@ window.SCENES.reptiliens = S => {
     P.forme(x, r, [[-10, 690], [1930, 690], [1930, 1090], [-10, 1090]], '#6a3a26', '#1c0e0c', 5);
     for (let i = 0; i < 14; i++) K.line(x, r, [[i * 150, 700], [i * 190 - 300, 1090]], 1.6, '#3a1e16', 0.4);
     x.save(); x.globalCompositeOperation = 'screen'; [[400, 0.5], [1100, 0.4], [1690, 0.6]].forEach(q => { const g = x.createLinearGradient(0, 700, 0, 1000); g.addColorStop(0, 'rgba(255,214,130,' + q[1] * 0.5 + ')'); g.addColorStop(1, 'rgba(255,214,130,0)'); x.fillStyle = g; x.fillRect(q[0] - 90, 700, 180, 300); }); x.restore();
-    S.bande(x, r, 'tapis', { fill: '#a8323a', inner: '#e9c27a' });
+    S.bande(x, r, 'tapis', { fill: '#a8323a', inner: '#f6e4b6' });
     // l'hôte : un lézard en smoking, nœud papillon
     P.ombre(x, 250, 1004, 150, 18, 0.6);
     P.forme(x, r, [[150, 1000], [170, 640], [330, 640], [350, 1000]], '#2a2a36', '#0a0a10', 6);

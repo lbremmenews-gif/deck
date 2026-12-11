@@ -15,7 +15,7 @@ window.SCENES.serrure = S => {
     // la moquette : un chemin à losanges, râpé au milieu
     P.forme(x, r, [[-10, 700], [1930, 696], [1930, 1090], [-10, 1090]], '#6a2a30', '#2a1016', 6);
     for (let j = 0; j < 5; j++) for (let i = 0; i < 26; i++) { const cy = 740 + j * 76, cx = i * 80 + (j % 2) * 40; x.save(); x.globalAlpha = 0.3; K.shape(x, r, [[cx, cy - 22 - j * 3], [cx + 26 + j * 3, cy], [cx, cy + 22 + j * 3], [cx - 26 - j * 3, cy]], '#c9a24a', 2); x.restore(); }
-    S.bande(x, r, 'planches');
+    S.bande(x, r, 'planches', { fill: '#f0d8a8' });   // un banc clair : sur le bois sombre, le « toi » gris ne se lisait plus (retour du PC)
     // d'autres portes, plus loin, et un cadre où quelqu'un vous regarde
     [1700].forEach(dx => { P.forme(x, r, [[dx, 330], [dx + 190, 330], [dx + 190, 700], [dx, 700]], '#5b3f2a', '#2c1c14', 6); K.shape(x, r, [[dx + 22, 356], [dx + 168, 356], [dx + 168, 500], [dx + 22, 500]], null, 2.5); K.shape(x, r, [[dx + 22, 530], [dx + 168, 530], [dx + 168, 680], [dx + 22, 680]], null, 2.5); K.blob(x, r, dx + 26, 520, 8, 8, C.BRASS, 2.5); S.text(x, '113', dx + 95, 380, 20, C.BRASS, { spacing: 3 }); });
     P.forme(x, r, [[1560, 380], [1676, 380], [1676, 520], [1560, 520]], '#c9a24a', '#8a6a26', 5); P.forme(x, r, [[1574, 394], [1662, 394], [1662, 506], [1574, 506]], '#2a2230', '#17121c', 3); P.oeil(x, r, 1618, 450, 26, '#c2412b', 1, { fente: 1 });

@@ -16,7 +16,7 @@ window.SCENES.templiers = S => {
     [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(d => K.shape(x, r, [[1180 + d[0] * 6 - d[1] * 6, 500 + d[1] * 6 - d[0] * 6], [1180 + d[0] * 44 - d[1] * 18, 500 + d[1] * 44 - d[0] * 18], [1180 + d[0] * 44 + d[1] * 18, 500 + d[1] * 44 + d[0] * 18], [1180 + d[0] * 6 + d[1] * 6, 500 + d[1] * 6 + d[0] * 6]], '#8a2a22', 2.5));
     x.save(); x.globalAlpha = 0.4; for (let i = 0; i < 6; i++) K.line(x, r, [[1920, 0], [1920 - Math.cos(i * 0.3) * 240, Math.sin(i * 0.3) * 240]], 1.4, '#e6e0d0', 0.2); [80, 150, 220].forEach(d => K.line(x, r, [0, 1, 2, 3, 4, 5].map(i => [1920 - Math.cos(i * 0.3) * d, Math.sin(i * 0.3) * d * (1 - 0.06 * (i % 2))]), 1.2, '#e6e0d0', 0.2)); x.restore();
     P.dallage(x, r, 690, 1090, 960, { c0: '#6a5e54', c1: '#17120e', n: 14, rows: 5, vy: 420, large: 3600, uni: 1 });
-    S.bande(x, r, 'dalle', { fill: '#8a7d6c' });
+    S.bande(x, r, 'dalle', { fill: '#ddd2bc' });
     // le code peint, et la flèche vers le bas
     S.text(x, 'P.S. — 1 + 3 = TRÉSOR', 1700, 372, 22, '#e8503a', { rot: -0.04 });
     // la terre retournée et la pelle

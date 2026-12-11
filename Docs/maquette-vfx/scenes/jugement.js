@@ -16,7 +16,7 @@ window.SCENES.jugement = S => {
     K.ring(x, r, 1180, 262, 26, 16, 13, 8, '#c2412b', 2.5);
     // les bancs vides, au fond à droite
     for (let k = 0; k < 3; k++) { P.forme(x, r, [[1500, 560 + k * 46], [1900, 560 + k * 46], [1900, 580 + k * 46], [1500, 580 + k * 46]], '#8a5a36', '#4a2c1a', 4); }
-    S.bande(x, r, 'planches');
+    S.bande(x, r, 'planches', { fill: '#efd6a4' });
     // l'estrade et la chaise haute du juge
     P.ombre(x, 300, 996, 300, 20, 0.5, '#34204e');
     P.forme(x, r, [[40, 820], [480, 820], [480, 990], [40, 990]], '#d9aa6a', '#7a4a2a', 6); P.forme(x, r, [[60, 800], [460, 800], [460, 830], [60, 830]], '#8a5a36', '#5a3820', 5); K.line(x, r, [[52, 900], [470, 898]], 2, C.WOOD2, 0.5);

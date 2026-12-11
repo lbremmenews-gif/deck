@@ -38,12 +38,12 @@ window.SCENES.lieu_peage = S => {
   });
   S.objet({ option: 0, piece: sword, tag: [740, 760, 270, 104], son: 'coup_1' });
   // le tronc du péage : payer
-  const box = S.piece('tronc', 60, 560, 220, 320, (x, r) => {
-    K.line(x, r, [[170, 720], [170, 860]], 12, '#5b3f2a', 0.2);
-    K.shape(x, r, [[96, 610], [244, 606], [250, 724], [90, 728]], '#8a5a36', 5);
-    K.shape(x, r, [[140, 630], [200, 629], [200, 638], [140, 639]], C.INK, 0);
-    S.text(x, '25', 170, 682, 30, C.BRASS, { spacing: 2 });
-    [[120, 600], [150, 596], [210, 598]].forEach(q => K.blob(x, r, q[0], q[1], 13, 5, C.BRASS, 2.5));
+  const box = S.piece('tronc', 60, 510, 220, 370, (x, r) => {
+    K.line(x, r, [[170, 680], [170, 860]], 12, '#5b3f2a', 0.2);
+    S.P.forme(x, r, [[96, 566], [244, 562], [250, 680], [90, 684]], '#9a6a40', '#5a3820', 5);
+    K.shape(x, r, [[140, 586], [200, 585], [200, 594], [140, 595]], C.INK, 0);
+    S.text(x, '25', 170, 638, 30, C.BRASS, { spacing: 2 });
+    [[120, 556], [150, 552], [210, 554]].forEach(q => K.blob(x, r, q[0], q[1], 13, 5, C.BRASS, 2.5));
   });
   S.objet({ option: 1, piece: box, tag: [190, 760, 280, 104], son: 'or' });
   // quatre sacs de pierres, un par joueur : le fardeau

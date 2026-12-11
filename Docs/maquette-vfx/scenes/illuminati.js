@@ -12,7 +12,7 @@ window.SCENES.illuminati = S => {
     P.mur(x, r, -10, 0, 1930, 764, { c0: '#3a3044', c1: '#1c1626', clair: '#4a4056', sombre: '#120e1a', dens: 0.3 });
     P.dallage(x, r, 760, 1090, 450, { c0: '#e6dcc8', c1: '#1c1626', n: 16, rows: 5, vy: 520, large: 3200, air: '20,10,30', airA: 0.5 });
     // deux rideaux de velours noir de chaque côté
-    P.rideau(x, r, -10, 110, 280, 780, { c0: '#3a2a4a', c1: '#0e0a16', plis: 4 }); P.rideau(x, r, 890, 780, 0, 780, { c0: '#3a2a4a', c1: '#0e0a16', plis: 4 });
+    P.rideau(x, r, -10, 110, 280, 780, { c0: '#3a2a4a', c1: '#0e0a16', plis: 4 }); P.rideau(x, r, 890, 780, 0, 780, { c0: '#3a2a4a', c1: '#0e0a16', plis: 4, embrasse: 0 });
     // la pyramide en carton, ses agrafes, son scotch
     P.ombre(x, 450, 770, 360, 26, 0.6);
     P.forme(x, r, [[140, 760], [450, 300], [760, 760]], '#d9b76a', '#8a6430', 7, [140, 0, 760, 0]);

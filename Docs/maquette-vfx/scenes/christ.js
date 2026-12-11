@@ -119,8 +119,8 @@ window.SCENES.christ = S => {
     [0, 50].forEach(xx => K.line(x, r, [[xx, -16], [xx, 16]], 2.5, INK, 0.3));
     x.restore();
   });
-  S.objet({ option: 0, piece: figure, tag: [560, 948, 360, 124], bob: 5, bobT: 0.8, son: 'soin' });
-  S.objet({ option: 1, piece: scope, tag: [186, 948, 320, 124], son: 'verre' });
+  S.objet({ option: 0, piece: figure, tag: [566, 948, 410, 124], bob: 5, bobT: 0.8, son: 'soin' });
+  S.objet({ option: 1, piece: scope, tag: [180, 948, 320, 124], son: 'verre' });
 
   // ---------- ce qui bouge
   // l'auréole au bout de son fil : elle sautille avec lui, et tangue

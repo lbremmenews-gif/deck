@@ -30,7 +30,7 @@ window.SCENES.agents = S => {
       K.line(x, r, [[cx - 14, 500], [cx + 14, 500]], 2, C.INK, 0.3);
     });
     // la lumière
-    P.lumiere(x, { ombre: '#06061a', force: 0.6, flou: 26, feux: [{ x: 380, y: 640, r: 460, k: 0.7 }, { x: 760, y: 330, r: 420, k: 0.9, c: '255,226,150', a: 0.4 }, { x: 380, y: 480, r: 300, k: 0.45 }, { x: 1313, y: 560, r: 760, k: 0.5 }], formes: [c => P.poly(c, CONE, 'rgba(255,255,255,0.75)')] });
+    P.lumiere(x, { ombre: '#0a0a24', force: 0.52, flou: 26, feux: [{ x: 620, y: 780, r: 300, k: 0.8 }, { x: 380, y: 640, r: 460, k: 0.7 }, { x: 760, y: 330, r: 420, k: 0.9, c: '255,226,150', a: 0.4 }, { x: 380, y: 480, r: 300, k: 0.45 }, { x: 1313, y: 560, r: 760, k: 0.5 }], formes: [c => P.poly(c, CONE, 'rgba(255,255,255,0.75)')] });
     P.rayon(x, CONE, '255,226,150', 0.08, 26);
     S.fiche(x);
     S.support(x, r, 'fiche');
@@ -45,7 +45,7 @@ window.SCENES.agents = S => {
   const pen = S.piece('stylo', 120, 600, 260, 260, (x, r) => { x.save(); x.translate(250, 740); x.rotate(-0.7); S.box(x, r, -14, -90, 14, 90, '#c9ccd0', 4); K.blob(x, r, 0, -92, 14, 10, '#ffffff', 3); x.restore(); });
   S.objet({ option: 0, piece: pen, tag: [230, 930, 330, 118], son: 'clic' });
   // l'étui et ses lunettes noires
-  const glasses = S.piece('lunettes', 470, 680, 300, 180, (x, r) => { S.box(x, r, 500, 790, 740, 840, '#3a3340', 4); S.box(x, r, 520, 724, 604, 776, '#0c0a10', 4); S.box(x, r, 636, 724, 720, 776, '#0c0a10', 4); K.line(x, r, [[604, 740], [636, 740]], 4, '#0c0a10', 0.2); K.line(x, r, [[540, 740], [560, 732]], 3, '#ffffff', 0.4); });
+  const glasses = S.piece('lunettes', 470, 680, 300, 180, (x, r) => { P.forme(x, r, [[500, 790], [740, 790], [740, 840], [500, 840]], '#6a4a5a', '#2a1c2a', 4); K.line(x, r, [[504, 804], [736, 804]], 2, '#17121c', 0.3); S.box(x, r, 606, 798, 634, 816, C.BRASS, 2.5); [[516, 834], [724, 834]].forEach(q => K.blob(x, r, q[0], q[1], 4, 4, C.BRASS, 1.5)); x.save(); x.globalAlpha = 0.5; K.line(x, r, [[512, 796], [596, 796]], 2, '#c9a0b4', 0.3); x.restore(); S.box(x, r, 520, 724, 604, 776, '#0c0a10', 4); S.box(x, r, 636, 724, 720, 776, '#0c0a10', 4); K.line(x, r, [[604, 740], [636, 740]], 4, '#0c0a10', 0.2); K.line(x, r, [[540, 740], [560, 732]], 3, '#ffffff', 0.4); });
   S.objet({ option: 1, piece: glasses, tag: [620, 930, 330, 118], son: 'clic' });
   S.bruit('grillons', 8, 0.15, 0);
 };
