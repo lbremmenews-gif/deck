@@ -112,7 +112,7 @@ namespace Deck.UI
             yield return Shot("../lisibilite/unity_vrai_paquets.png");
             var pack = f.reward.packs[0];
             var deck0 = f.deck.Select(c => c.name).ToList();
-            Log("paquets à l'écran : " + Screen.DebugPacks + " (" + string.Join(" | ", f.reward.packs.Select(p => p.name + " : " + string.Join(", ", p.cards.Select(c => c.name)) + (p.remove > 0 ? " ; sort " + p.remove + " de base" : ""))) + ") ; ligne « " + Screen.DebugPackLine + " », maîtrise « " + Screen.DebugMasteryLine + " »");
+            Log("paquets à l'écran : " + Screen.DebugPacks + " (" + string.Join(" | ", f.reward.packs.Select(p => p.name + " : " + string.Join(", ", p.cards.Select(c => c.name)) + (p.remove > 0 ? " ; sort " + p.remove + " de base" : ""))) + ") ; ligne « " + Screen.DebugPackLine + " »");
             Log("deck avant (" + deck0.Count + ") : " + DeckSig(f.deck));
             Vector2 take = Screen.DebugTargetStage("reward:0");
             yield return Click(take);

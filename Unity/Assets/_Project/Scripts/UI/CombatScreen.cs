@@ -1170,7 +1170,7 @@ namespace Deck.UI
         {
             bool ok = c.data.playable;
             c.frame.color = ok ? Color.white : new Color(0.66f, 0.64f, 0.62f, 1f);
-            // Coût changé en combat (Maîtrise, tampon « REFUSÉ », Étiquette…) : vert s'il baisse, ocre s'il monte ; la bulle du survol dit pourquoi.
+            // Coût changé en combat (tampon « REFUSÉ », Étiquette, Chariot…) : vert s'il baisse, ocre s'il monte ; la bulle du survol dit pourquoi.
             // Retour des bêta-testeurs du 9 déc. : « des prix en énergie parfois ne sont pas fixes, ce n'est pas expliqué ».
             Deck.Rules.Flow.CardV meta = FlowCard(c.data.instanceId);
             int printed = meta != null ? meta.baseCost : -1;

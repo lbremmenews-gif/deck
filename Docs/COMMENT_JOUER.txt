@@ -19,7 +19,7 @@ Un étage est une carte de cases cachées, départ au milieu. La table ne voit q
 On élit un Chef à chaque étage, puis tous les 2 pas. Lui seul voit les cases autour de la table. À chaque case, il clique la boule de voyance : elle lui dit à combien de pas est la Porte. Il annonce un chiffre, le vrai ou un autre. Les annonces restent écrites : coche-en une pour voir les cases qu'elle désigne.
 
 7. TON DECK ET TA VIE
-Tu pars avec des attaques et des armures simples. Après chaque combat, un paquet : 3 cartes entrent, 2 sortent (tes cartes de base d'abord, puis celles que tu choisis). Suis un même style pour gagner sa Maîtrise. La vie est rare : presque rien ne soigne. Le Carole Hotel soigne, et toute la table le voit de loin.
+Tu pars avec des attaques et des armures simples. Après chaque combat, un paquet : ses 3 cartes s'ajoutent à ton deck, sans limite. Les cartes d'un même style vont ensemble : c'est ainsi qu'un deck devient fort. La vie est rare : presque rien ne soigne. Le Carole Hotel soigne, et toute la table le voit de loin.
 
 8. LE POSSÉDÉ
 Il voit toute la carte. Chef, il peut mentir sur la boule. Trois sabotages, une fois chacun : gâter un événement, lâcher un ange majeur, fausser la Porte. Deux fois, il trouble la boule (faux de 2 pas). Une fois, en combat, il peut se révéler : il combat la table en démon. Si c'est toi : aide juste assez pour qu'on te croie.

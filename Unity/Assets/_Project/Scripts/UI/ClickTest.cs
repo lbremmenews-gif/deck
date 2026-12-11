@@ -366,7 +366,6 @@ namespace Deck.UI
                 if (rwd.packSize > 1)
                 {
                     Check(Screen.DebugPacks == rwd.packs.Count && Screen.DebugPackCards == rwd.packs.Sum(pk => pk.cards.Count), "les paquets de cartes : " + Screen.DebugPacks + " paquets, " + Screen.DebugPackCards + " cartes (« " + Screen.DebugPackLine + " »)");
-                    Debug.Log("[CLIC] Maîtrise : « " + Screen.DebugMasteryLine + " »");
                     yield return Shot("../paquets/unity_paquets.png");
                     yield return GuideOverlay("paquets", "paquets");
                 }

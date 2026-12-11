@@ -39,7 +39,7 @@ Ce qui a changé le 8 décembre au soir, à la demande de Loïc (« on n'a pas l
 
 - **L'Assaut général est retiré.** Marquer un ange à quatre ne déclenche plus rien. Les Marques restent, chacune avec son effet (section 4).
 - **On part avec un jeu tout simple** : 5 attaques, 5 armures. Tout le reste se gagne (section 4 bis).
-- **Les récompenses sont des paquets de 3 cartes**, et **la Maîtrise** récompense celui qui suit un style (section 4 bis).
+- **Les récompenses sont des paquets de 3 cartes** (section 4 bis). **La Maîtrise est retirée** (11 décembre, Loïc : « personne n'aime ça ») : suivre un style ne rapporte plus que ce que ses cartes font ensemble.
 - **Les malus se lisent en clair** : chaque état a un nom, un chiffre et une phrase (section 4).
 - **Des événements « enquête ou puissance »**, et **L'Enlèvement** avec ses cartes OVNI (section 8).
 - **La grande carte ouverte** : la force des anges suit le nombre de pas (section 16).
@@ -164,7 +164,6 @@ Loïc : « on ne voit pas bien les débuffs ». Chaque état porté par un ange 
 | Provocation, Protégé, Main tenue | Qui encaisse à la place de qui, ce tour. |
 | Coups brûlants, Bis, En Ombre | L'effet de la carte qu'il vient de jouer. |
 | Armure gardée N | Ce qu'une carte ou une relique lui a fait garder du tour d'avant. |
-| Maîtrise 1 ou 2 | Son palier dans son style (section 4 bis). |
 | Un bras en moins | « Le Bras droit » (grande carte) : aucune énergie aux tours pairs, jusqu'à la Repousse (`HeroLoadout.LostArm`). |
 
 Les héros n'ont ni Brûlure, ni Faible, ni Fragile : les anges les gênent par l'énergie, la pioche, l'enfermement et les Malédictions (des cartes mortes dans le deck).
@@ -196,16 +195,11 @@ Les 3 cartes entrent dans le deck et **deux cartes en sortent** (une seule dans 
 
 Code : `Balance.PackSort`, `CardPack.Sort` (combien de cartes à choisir), `run.SortCount(joueur)`, `run.TakePack(joueur, paquet, places)` où une place vaut 0..n-1 pour le deck d'avant le paquet et n + k pour la k-ième carte du paquet, `ArcanaRun.CanSort(carte)`, `ArcanaBot.PickSort` (le choix des robots, et du jeu quand le joueur ne choisit pas).
 
-**La Maîtrise.** Chaque paquet fait avancer un but visible :
-
-- avec **4 cartes gagnées d'un même style**, une carte de ce style vient **en plus dans la main** au début de chaque combat ;
-- avec **8**, la première carte de ce style jouée à chaque tour **coûte 1 de moins**.
-
-L'écran des paquets dit où on en est (« Tu as 3 cartes de ce style. Avec ce paquet : 6, premier palier de Maîtrise »). Le choix est réel : suivre son style pour la Maîtrise, ou prendre le Pêle-Mêle pour ses cartes plus rares.
+**La Maîtrise (RETIRÉE le 11 décembre).** Elle donnait, avec 4 cartes gagnées d'un même style, une carte de ce style en plus dans la main au début de chaque combat, et avec 8, une remise d'1 énergie sur la première carte du style à chaque tour. Loïc : « enlève la Maîtrise dans le jeu, personne n'aime ça ». Plus de palier, plus de ligne sous les paquets, plus d'état « Maîtrise » : suivre son style ne rapporte que ce que ses cartes font ensemble, et l'étiquette « TON STYLE » reste sur le paquet de son style. Pour garder l'équilibre, les anges ont un peu moins de PV (voir `Balance.FoeHpPercent`). Ne pas la remettre.
 
 **« Va avec : … »** Sous chaque carte d'un paquet, une ligne cite jusqu'à trois cartes du deck du joueur qui vont avec elle (« Final. Va avec : Fléchette, Pickpocket. »). Rien n'est écrit à la main : chaque carte donne des choses (Armure, une Marque, une Mue, des Babioles, un cierge, un familier, de l'énergie…) et en cherche (« dégâts égaux à ton Armure » cherche de l'Armure) ; deux cartes vont ensemble quand l'une donne ce que l'autre cherche. Une carte gagnée passe avant une carte de départ. Code : `ArcanaLinks.cs` (`Tags`, `Bond`, `GoesWith`, `Line`), `run.GoesWith(joueur, carte)`, `run.GoesWithLine`, et `CardPack.Links` (une ligne par carte du paquet, ou null).
 
-**Les cartes pont.** Trente-six cartes portent **deux styles** : elles comptent pour la Maîtrise des deux et sortent dans les paquets des deux. On peut donc jouer deux styles sans renoncer à la Maîtrise. Crapaud : Gonflement (Oursin + Rocher), Ventre-Fourneau (Forge + Rocher), Fil du Rasoir (Forge + Scie). Rat : Tempête de Babioles (Pluie + Bonneteau), Bric-à-Brac (Double + Pluie). Hibou : Office des Ténèbres (Clair-Obscur + Berger), Dies Irae (Confessionnal + Longue Nuit), Veillée aux Chandelles (Cierges + Longue Nuit), Bénédiction (Berger + Longue Nuit). Serpent : Feu Follet (Peau Morte + Four), Les Restes (Bête + Peau Morte), Alambic (Grand Feu + Peau Morte), Déluge de Feu (Grand Feu + Four), Donner de Soi (Bête + Sang). Code : `ArcanaCard.Archetype2`, `ArcanaCard.InStyle(style)`.
+**Les cartes pont.** Trente-six cartes portent **deux styles** : elles comptent pour les deux (« ton style ») et sortent dans les paquets des deux. On peut donc jouer deux styles qui se tiennent. Crapaud : Gonflement (Oursin + Rocher), Ventre-Fourneau (Forge + Rocher), Fil du Rasoir (Forge + Scie). Rat : Tempête de Babioles (Pluie + Bonneteau), Bric-à-Brac (Double + Pluie). Hibou : Office des Ténèbres (Clair-Obscur + Berger), Dies Irae (Confessionnal + Longue Nuit), Veillée aux Chandelles (Cierges + Longue Nuit), Bénédiction (Berger + Longue Nuit). Serpent : Feu Follet (Peau Morte + Four), Les Restes (Bête + Peau Morte), Alambic (Grand Feu + Peau Morte), Déluge de Feu (Grand Feu + Four), Donner de Soi (Bête + Sang). Code : `ArcanaCard.Archetype2`, `ArcanaCard.InStyle(style)`.
 
 Dix-sept cartes pont neuves ont été écrites et mesurées par le fil de recherche (9 décembre, `ArcanaBridges.cs`, détail dans `/mnt/project-files/recherche/RECHERCHE_CARTES_SUITE.md`, section 4 bis) : chaque paire de styles d'une même classe a maintenant au moins une carte qui la relie.
 - Crapaud : Carapace Tranchante (Rocher + Scie), Verrues Tranchantes (Oursin + Scie : l'ange qui te frappe reçoit 2 Entailles), Rancune Forgée (Oursin + Forge : chaque blessure fait forger).
@@ -225,7 +219,7 @@ Mesure du fil de recherche sur 10 000 parties : la table gagne 4 à 5 points de 
 
 **Ce que les robots mesurent.** Un jeu de départ qui ne prend aucun paquet ne gagne jamais. Avec les paquets, une table gagne une partie sur deux, et un deck finit à 23 cartes dont 17 de son style. Leçon gardée : quand l'attaque de base posait une Marque, l'Assaut général partait tout seul et ajouter des cartes affaiblissait le deck.
 
-Dans le code : `ArcanaRun.BagOffers` / `TakeBag`, `PackOffers` / `TakePack` (classe `CardPack`), `MasteryOf` (classe `StyleProgress`), `ArcanaBot.PickPack`, `Balance.PackSize` 3, `PackRemove` 1, `MasteryFirst` 4, `MasterySecond` 8. En partie à six chapitres, seul un gardien donne un paquet de 3 (`PackSizeLong`).
+Dans le code : `ArcanaRun.BagOffers` / `TakeBag`, `PackOffers` / `TakePack` (classe `CardPack`), `ArcanaBag.Progress` (classe `StyleProgress` : le style suivi et son nombre de cartes), `ArcanaBot.PickPack`, `Balance.PackSize` 3, `PackRemove` 1. En partie à six chapitres, seul un gardien donne un paquet de 3 (`PackSizeLong`).
 
 ## 4 ter. Réglages tirés des 5 000 parties du fil de recherche
 
@@ -1063,7 +1057,7 @@ Pour relancer : `dotnet run -c Release --project Prototype/Sim -- arcanes vite 6
 - **Ajouts du 8 décembre au soir** (détail dans `/mnt/project-files/combat/DECK_RAPIDE.md`) :
   - Assaut général retiré : `Balance.Assault = false`. `FoeView.Tagged` (toujours faux), `FoeView.AssaultMissing` (vide), `HeroView.AssaultHeldUp` (0) et `AEvent.GrandArcane` (jamais émis) existent encore pour ne rien casser ; ne plus rien afficher.
   - États : `FoeView.Statuses`, `HeroView.Statuses` = liste de `StatusView { Id, Name, Amount, Bad, Text }` ; l'écran affiche la liste telle quelle (`ArcanaStatus.cs`).
-  - Deck : `run.BagOffers(joueur)` / `TakeBag`, `run.PackOffers(joueur[, niveau])` / `TakePack(joueur, paquet)` (rend les cartes de base retirées), `run.MasteryOf(joueur)`, `ArcanaBot.PickBag` / `PickPack`, `run.Swap` (Troc). `HeroView.Mastery`, `MasteryName`, `StyleCards`, `MasteryReady` ; `AEvent.Mastery`.
+  - Deck : `run.BagOffers(joueur)` / `TakeBag`, `run.PackOffers(joueur[, niveau])` / `TakePack(joueur, paquet)` (rend les cartes de base retirées), `run.StyleOf(joueur)`, `ArcanaBot.PickBag` / `PickPack`, `run.Swap` (Troc). La Maîtrise est retirée (11 décembre) : plus de `HeroView.Mastery…`, `RewardV.mastery` ni `AEvent.Mastery`.
   - Armure : `AEvent.ArmorLost` et `ArmorKept`, `HeroView.KeptArmor` / `KeptArmorBy`.
   - Événements : `archives`, `casiers` (choix personnel secret), `serrure`, `enlevement` (`run.AbductionDue`, une partie sur cinq ; `HeroLoadout.RobotLimb`) ; `EventOutcome.PublicClues`, `ClueFor`, `CardsFor`, `Abducted`, `RobotLimb`, `Ovni`. Cartes OVNI : `rayon_laser`, `rayon_tracteur`, `sonde`, `signal_ovni`, `implant`.
   - Grande carte : `run.Steps` (voir section 16).

@@ -386,7 +386,7 @@ namespace Deck.Rules.Arcana
             Card(c, Serpent, Rarity.Interdit, "interdit", "neuf_heures", "Neuf Heures", 2, CardKind.Attaque, Aim.Enemy,
                 "La cible perd la moitié de ses PV restants (un quart pour un boss). Une carte de ton deck, tirée au hasard, est coupée : elle ne revient pas de la partie. Mue.",
                 F(Op.HalveHp, 50), F(Op.CutCard)).Exhaust = true;
-            // Les cartes pont : un second style. Elles comptent pour la Maîtrise des deux styles et sortent dans les paquets des deux.
+            // Les cartes pont : un second style. Elles comptent pour les deux styles et sortent dans les paquets des deux.
             foreach (KeyValuePair<string, string> pont in new Dictionary<string, string>
             {
                 // Crapaud

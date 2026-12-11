@@ -1699,8 +1699,6 @@ namespace Deck.Rules.Flow
                 v.reward.selfBled.AddRange(_lastBled); v.reward.bledBack.AddRange(_lastBack);
                 v.reward.recap.AddRange(_lastRecap);
                 v.reward.hidden = _rewardHidden;
-                StyleProgress sp = Run.MasteryOf(seat);
-                if (sp != null) v.reward.mastery = new MasteryV { style = sp.Style ?? "", name = sp.Name ?? "", count = sp.Count, level = sp.Level, next = sp.Next };
                 if (seat < _packTook.Length) { v.reward.took = _packTook[seat] ?? ""; if (_packGone[seat] != null) v.reward.gone.AddRange(_packGone[seat]); }
                 if (!v.reward.done && seat < _packs.Length && _packs[seat] != null)
                 {
@@ -1838,7 +1836,7 @@ namespace Deck.Rules.Flow
                     shadow = h.Shadow, shadowPlays = h.ShadowPlays, guardedBy = u != null ? u.GuardedBy : -1, robotLimb = h.RobotLimb, lostArm = u != null && u.LostArm,
                     fioles = FiolesOf(h.Fioles, h.Id == hero && u != null && u.Alive && !u.Ended && !k.Announcing && !k.Over),
                     shown = h.Shown, assaultHeldUp = h.AssaultHeldUp, shownCover = h.ShownCover, jailed = h.Jailed, jailBreak = h.JailBreak,
-                    statuses = StatusesOf(h.Statuses), mastery = h.Mastery, masteryName = h.MasteryName ?? "", styleCards = h.StyleCards,
+                    statuses = StatusesOf(h.Statuses),
                     open = u != null && u.Open, openHand = OpenHand(u),
                     hasFamiliar = h.Familiar != null,
                     familiar = h.Familiar == null ? new FamiliarV() : new FamiliarV
