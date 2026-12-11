@@ -410,7 +410,7 @@ namespace Deck.UI
                 TextMeshProUGUI t = Label(rt, "", 40f, UiKit.Ink, true);
                 t.alignment = TextAlignmentOptions.Top;
                 t.lineSpacing = -18f; // « ×N » au-dessus, les dégâts dessous : un compteur par héros, sans chevaucher le voisin
-                if (t.fontSharedMaterial != null) { t.outlineWidth = 0.2f; t.outlineColor = UiKit.Cream; } // en ligne, la police peut ne pas avoir encore son matériau
+                if (t.font != null && t.fontSharedMaterial != null) { try { t.outlineWidth = 0.2f; t.outlineColor = UiKit.Cream; } catch (System.NullReferenceException) { } } // en ligne, la police peut ne pas avoir encore son matériau
                 c = new ChainW { rt = rt, text = t, cg = cg };
                 Chains[heroId] = c;
             }

@@ -2728,7 +2728,7 @@ namespace Deck.UI
                 if (FilmPlayer.Enabled)
                 {
                     // -deck-films : le film de la Révélation joue avant le bandeau ; on le capture (fenêtre du jeu), on le passe, le combat reprend
-                    _c.SelectSeat(loyal); Settle();
+                    _c.SelectSeat(loyal); // pas de Settle ici : il passerait le film qui vient de partir
                     for (float w = 0f; !FilmPlayer.Playing && w < 4f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
                     string film = FilmPlayer.Current; int sfx0 = Sfx.Played;
                     if (film.Length == 0) Debug.Log("[CLIC] lot M : pas de film de Révélation pour cette table (" + cls + ") : les films n'existent que pour la table de base");
