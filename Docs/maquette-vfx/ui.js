@@ -644,7 +644,8 @@
       ctx.restore();
       ctx.globalAlpha = 0.6; K.shape(ctx, r, [[930, 706], [944, 610], [1000, 584 + 3 * s1], [1056, 606], [1076, 706]], '#45424d', 5); K.hatch(ctx, r, 956, 626, 1050, 640, 6, 50, 1.4);
       ctx.globalAlpha = 0.85; K.blob(ctx, r, 1004, 690, 24, 13, INK, 0); K.almond(ctx, r, 1004, 690, 16, 9, RED, 0, 1, openAt(0.3, 0.5));
-      ctx.globalAlpha = 0.8; plaque('C\'EST PRÊT', 300, 190, 16);
+      // en haut à droite (11 déc.) : en haut à gauche, l'écriteau passait derrière les reliques des coéquipiers ; ses fils (60 px) finissent sous l'onglet sombre du possédé (y 126)
+      ctx.globalAlpha = 0.8; plaque('C\'EST PRÊT', 1780, 210, 16);
       ctx.globalAlpha = 0.45; for (let i = 0; i < 3; i++) { const x = 560 + i * 90; K.blob(ctx, r, x, 300, 30, 13, YELLOW, 4); for (let j = -1; j <= 1; j += 2) { const p = []; for (let q = 0; q <= 5; q++) p.push([x + j * 11 + 6 * Math.sin(TAU * phi + q * 1.1 + i), 282 - q * 11]); K.line(ctx, r, p, 2, INK, 0.5); } }
       K.line(ctx, r, [[500, 316], [800, 316]], 3, INK, 1);
       note('ils en ont ouvert un.', 120, 318, -0.04);
