@@ -251,14 +251,15 @@ namespace Deck.Rules.Flow
             _plantQueue.Clear();
         }
 
-        /// Montrer une de ses fiches à un autre joueur : il en reçoit la copie exacte (une preuve, pas une parole). Une fois par chapitre ; la table voit le geste, pas la fiche.
+        /// Montrer une de ses fiches à un autre joueur : il en reçoit la copie exacte (une preuve, pas une parole). Une fois par chapitre ; personne d'autre ne le sait (Loïc, 11 déc. : « pas besoin que les autres sachent »).
         private bool Share(int p, int index, int target)
         {
             if (!CluesOn || target < 0 || target >= N || target == p || SharesOf(p) <= 0 || index < 0 || index >= _carnet[p].Count) return false;
             Fiche f = _carnet[p][index];
             _shares[p]--;
-            // public : qui montre, à qui (l'écran prévient celui qui la reçoit, et dit le geste aux autres ; retour de Loïc du 11 déc.)
-            _events.Add(new FlowEvent { kind = "partage", text = NameOf(p) + " montre une fiche à " + NameOf(target) + ".", vis = 0, key = "partage", actor = p, target = target });
+            // privé : celui qui la reçoit (l'écran lui fait tomber un billet) et celui qui la montre ; les autres n'en savent rien (Loïc, 11 déc.)
+            _events.Add(new FlowEvent { kind = "partage", text = NameOf(p) + " te montre une fiche.", vis = 1, forPlayer = target, key = "partage", actor = p, target = target });
+            _events.Add(new FlowEvent { kind = "partage", text = "Tu montres une fiche à " + NameOf(target) + ".", vis = 1, forPlayer = p, key = "partage", actor = p, target = target });
             GiveFiche(target, new Fiche { Night = f.Night, Kind = f.Kind, A = f.A, B = f.B, Answer = f.Answer, Nightly = f.Nightly, Slipped = f.Slipped, From = f.From >= 0 ? f.From : p });
             return true;
         }

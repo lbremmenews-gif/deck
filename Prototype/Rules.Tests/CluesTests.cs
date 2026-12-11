@@ -664,9 +664,12 @@ namespace Deck.FlowTests
                             Assert.Equal(gv.fiches[0].text, copy.text);
                             Assert.Equal(gv.fiches[0].from >= 0 ? gv.fiches[0].from : giver, copy.from);
                             List<FlowEvent> said = g.Drain();
-                            Assert.Contains(said, e => e.kind == "partage" && e.vis == 0 && !e.text.Contains(copy.text));
-                            // l'écran prévient celui qui la reçoit (billet) et dit le geste aux autres : qui montre, à qui (retour de Loïc du 11 déc.)
-                            Assert.Contains(said, e => e.kind == "partage" && e.actor == giver && e.target == to);
+                            // l'écran prévient celui qui la reçoit (billet) ; les autres n'en savent rien (Loïc, 11 déc.)
+                            Assert.DoesNotContain(said, e => e.kind == "partage" && e.vis == 0);
+                            Assert.Contains(said, e => e.kind == "partage" && e.actor == giver && e.target == to && ArcanaGame.Visible(e, to) && !e.text.Contains(copy.text));
+                            Assert.Contains(said, e => e.kind == "partage" && e.actor == giver && e.target == to && ArcanaGame.Visible(e, giver));
+                            for (int o = 0; o < 4; o++)
+                                if (o != giver && o != to) Assert.DoesNotContain(said, e => (e.kind == "partage" || e.kind == "fiche") && ArcanaGame.Visible(e, o));
                             FlowEvent got = Assert.Single(said, e => e.kind == "fiche");
                             Assert.True(got.vis == 1 && got.forPlayer == to && got.target == to);
                             Assert.Equal("montree", got.vfx);

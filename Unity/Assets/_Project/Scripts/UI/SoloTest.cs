@@ -307,7 +307,7 @@ namespace Deck.UI
             }
             PlayerView end = _c.Authority.ViewFor(_c.Seat);
             CombatScreen shareCs = _c.Ui.Combat;
-            if (shareCs != null) Debug.Log("[SOLO] fiches montrées : " + shareCs.DebugShareTickets + " billet(s) reçu(s)" + (shareCs.DebugShareTickets > 0 ? " (dernier : « " + shareCs.DebugShareTicketHead + " »)" : "") + ", " + shareCs.DebugShareNews + " ligne(s) pour la table" + (shareCs.DebugShareNews > 0 ? " (dernière : « " + shareCs.DebugShareNewsText + " »)" : ""));
+            if (shareCs != null) Debug.Log("[SOLO] fiches montrées : " + shareCs.DebugShareTickets + " billet(s) reçu(s)" + (shareCs.DebugShareTickets > 0 ? " (dernier : « " + shareCs.DebugShareTicketHead + " »)" : ""));
             if (paced) Debug.Log("[SOLO] au rythme du jeu : " + LocalGameController.DebugPacedSteps + " gestes de robots, " + _strikeChecks + " manches d'anges regardées, " + _strikeLate + " carte(s) de robot après un coup d'ange");
             Debug.Log("[SOLO] arrivé à la fin : " + _c.Over + (end.hasFlow && end.flow != null ? " — " + end.flow.over.title : "") + " ; erreurs : " + _errors +
                       " ; durée " + Mathf.RoundToInt(Time.realtimeSinceStartup - t0) + " s ; écrans : " + string.Join(" > ", _trail));

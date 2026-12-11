@@ -66,7 +66,7 @@ namespace Deck.Rules.Flow
         DropFiole = 27,   // hors combat : je jette ma fiole a pour faire de la place
         Note = 29,        // à tout moment : je note pour moi seul que j'écarte le joueur a (bascule ; privé, voir board[i].noted). Le jeu ne coche plus rien à ma place.
         Plant = 33,       // possédé seulement, à tout moment : je glisse une piste de mon choix sous la porte du joueur a ; pts = { mesure, forme, n° du combat }, elle doit coller au procès-verbal (voir plantOptions). Il la trouvera après le prochain combat.
-        Share = 34,       // à tout moment, une fois par chapitre : je montre ma fiche n° a au joueur b (il en reçoit la copie exacte ; la table voit le geste, pas la fiche)
+        Share = 34,       // à tout moment, une fois par chapitre : je montre ma fiche n° a au joueur b (il en reçoit la copie exacte ; les autres n'en savent rien)
         Pin = 28,         // à tout moment : j'épingle un soupçon sur le joueur a, à la vue de tous (-1 : je retire mon épingle). Le plus soupçonné ne reçoit pas de piste.
         // ----- le Conseil (voir ArcanaGame.Council.cs) -----
         Council = 30,     // selon council.stage. 0 (le Bilan) : a = 0, j'ai lu. 1 (le Chef) : a = le joueur que j'élis (pas moi). 2 (les Atouts) : a = le joueur à qui je donne l'Atout en jeu (pas moi). 3 (la Réquisition), le Chef seul : a = le joueur à qui il prend (-1 : il ne prend rien), b = index de la carte dans le deck de ce joueur (council.decks), c = le joueur qui la reçoit. 4 (le Soupçon) : a = le joueur que j'épingle, -1 personne. Aux étapes 1, 2 et 4 on peut changer d'avis tant que tout le monde n'a pas voté.
