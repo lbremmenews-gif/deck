@@ -218,6 +218,17 @@ namespace Deck.UI
             return stop(_authority.ViewFor(seat));
         }
 
+        /// <summary>Essai au rythme du jeu (SoloTest « -deck-rythme ») : un geste du robot pour mon siège seul ; les autres robots suivent le rythme (Update).</summary>
+        public bool StepMine()
+        {
+            AuthorityUpdate u = _authority.BotStep(_seat);
+            bool acted = u != null && u.Ok;
+            if (acted) Absorb(u);
+            RunBots();
+            Refresh();
+            return acted;
+        }
+
         /// <summary>Une action de robot pour chaque siège, le mien compris (essai d'une partie seul) ; la vue reste celle de mon siège.</summary>
         public bool StepAll()
         {
