@@ -399,10 +399,11 @@ namespace Deck.UI
                 F.FicheV fi = fiches[i];
                 int slot = i - _carnetPage;
                 // une piste : un clic ouvre à droite le procès-verbal de son combat, la colonne dont elle parle soulignée
+                // y 876 à 1016 : la bande du Lecteur (y 1020) reste libre sous les fiches
                 Action open = fi.kind == 3 ? () => FocusPiste(fi) : (Action)null;
                 string sub = fi.kind == 3 ? "clique : voir le procès-verbal" : "";
                 if (_shareStep == 1) { int pick = fi.index; open = () => { _shareIndex = pick; _shareStep = 2; OpenBoard(); }; sub = "clique : la montrer"; }
-                RectTransform tk = FicheTicket(_popup, fi, sub, 300f + slot * 320f, 960f, 300f, 140f, ((i * 37) % 5 - 2) * 0.5f, open);
+                RectTransform tk = FicheTicket(_popup, fi, sub, 300f + slot * 320f, 946f, 300f, 140f, ((i * 37) % 5 - 2) * 0.5f, open);
                 DebugTarget("board:fiche" + slot, tk.Find("Papier")?.GetComponent<Image>());
             }
             if (fiches.Count > 3 && shown == null)

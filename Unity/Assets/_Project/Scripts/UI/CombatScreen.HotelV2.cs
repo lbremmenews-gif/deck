@@ -353,8 +353,8 @@ namespace Deck.UI
                 TextMeshProUGUI a = Txt(st.rectTransform, pre, 17, UiKit.Red, false);
                 Local(a.rectTransform, 0, -24, 110, 24);
                 TextMeshProUGUI b = Txt(st.rectTransform, Caps(word), 19, UiKit.Red, true);
-                Local(b.rectTransform, 0, pre.Length > 0 ? 4 : 0, 112, 30);
-                b.enableAutoSizing = true; b.fontSizeMin = 11; b.fontSizeMax = 19;
+                Local(b.rectTransform, 0, pre.Length > 0 ? 4 : 0, 92, 30); // dans l'anneau du sceau (« BROUILLONNE » en sortait)
+                b.enableAutoSizing = true; b.fontSizeMin = 9; b.fontSizeMax = 19;
                 if (!it.sold && ok) { F.ShopItemV item = it; MakeClickable(st, () => BuyItem(item)); HoverLift.Add(st, st.rectTransform, new Vector2(0f, -6f)); }
                 PriceTag(cx + 6f, cy + (_bazar ? 118f : 98f), it.price, ok, it.sold);
             }
@@ -372,7 +372,7 @@ namespace Deck.UI
                     // sur le meuble sombre du bazar, les bords du mot sortaient de la corbeille et ne se lisaient plus : une étiquette claire dessous
                     Image lab = Img(c.rectTransform, "carton_note", "Étiquette");
                     if (lab.sprite == null) lab.color = UiKit.Cream;
-                    Local(lab.rectTransform, 0, -1, 128, 58);
+                    Local(lab.rectTransform, 0, -1, 146, 80); // le carton a des marges vides : plus grand, ses bords passent autour des deux lignes (vu le 11 déc.)
                 }
                 TextMeshProUGUI a = Txt(c.rectTransform, "OUBLIER", 17, UiKit.Ink, true);
                 Local(a.rectTransform, 0, -14, 110, 24);

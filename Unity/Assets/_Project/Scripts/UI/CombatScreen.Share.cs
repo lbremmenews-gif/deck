@@ -65,7 +65,7 @@ namespace Deck.UI
         /// <summary>La ligne « Tu as montré une fiche à … » du tableau d'enquête (au lieu de « Tu as déjà montré une fiche. »).</summary>
         private string ShareGiverLine(int me)
         {
-            string line = _sharedTo.TryGetValue(me, out string to) ? "Tu as montré une fiche à " + to + "." : "Tu as déjà montré une fiche.";
+            string line = _sharedTo.TryGetValue(me, out string to) ? Deck.Rules.Arcana.ArcanaCombat.Tidy("Tu as montré une fiche à " + to + ".") : "Tu as déjà montré une fiche.";
             DebugShareGiverLine = line;
             return line;
         }

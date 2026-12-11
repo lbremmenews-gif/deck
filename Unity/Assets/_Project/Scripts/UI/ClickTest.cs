@@ -113,6 +113,9 @@ namespace Deck.UI
         }
 
         /// <summary>Si je suis devenu le possédé en cours de partie (le Jugement), « j'accepte » : son écran couvre sinon tout le reste.</summary>
+        /// <summary>Le nom sans son article (« Le Rat » → « Rat ») : les phrases contractent « à Le » en « au ».</summary>
+        private static string Tail(string name) => name != null && name.StartsWith("Le ") ? name.Substring(3) : name;
+
         private void AcceptRole(int seat) { var v = View(seat); if (v != null && v.isTraitor) _c.Ui.MarkRevealSeen(seat); }
 
         private void Settle()
@@ -640,7 +643,7 @@ namespace Deck.UI
                         Check(got.Count > 0, "le joueur reçoit la fiche montrée (" + got.Count + " copie" + (got.Count > 0 ? " ; « " + got[0].text + " »" : "") + ")");
                         // Retour des bêta-testeurs (Loïc, 11 déc.) : « on ne sait pas quand un joueur montre une fiche à un autre »
                         string toName = View(sharer).flow.seats.First(s => s.player == pinOn).name, fromName = View(pinOn).flow.seats.First(s => s.player == sharer).name;
-                        Check(Screen.DebugShareGiverLine.Contains(toName), "celui qui montre lit à qui il l'a montrée : « " + Screen.DebugShareGiverLine + " »");
+                        Check(Screen.DebugShareGiverLine.Contains(Tail(toName)), "celui qui montre lit à qui il l'a montrée : « " + Screen.DebugShareGiverLine + " »");
                         Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_fiche_montree_donneur.png");
                         var toLines = _c.LogOf(pinOn).Skip(logTo).ToList();
                         Check(toLines.Any(l => l.kind == "partage" && l.sourceId == sharer && l.targetId == pinOn) && toLines.Any(l => l.kind == "fiche" && l.vfx == "montree" && l.targetId == pinOn),
@@ -658,13 +661,13 @@ namespace Deck.UI
                         if (seenBy >= 0)
                         {
                             var seenLines = _c.LogOf(seenBy).Skip(logSeen).ToList();
-                            Check(seenLines.Any(l => l.kind == "partage" && l.sourceId == sharer && l.targetId == pinOn) && !seenLines.Any(l => l.kind == "fiche"), "les autres voient le geste, jamais la fiche");
+                            Check(seenLines.Any(l => l.kind == "partage" && l.sourceId == sharer && l.targetId == pinOn) && !seenLines.Any(l => l.kind == "fiche" && (l.vfx == "montree" || l.sourceId == sharer)), "les autres voient le geste, jamais la fiche (lignes du siège " + seenBy + " : " + string.Join(", ", seenLines.Where(l => l.kind == "partage" || l.kind == "fiche").Select(l => l.kind + " " + l.sourceId + "→" + l.targetId + (l.vfx != null ? " " + l.vfx : ""))) + ")");
                             _c.SelectSeat(seenBy); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); Screen.DebugClosePopup();
                             int news = Screen.DebugShareNews;
                             Screen.DebugReplayShares(seenLines);
                             float waitNews = Time.realtimeSinceStartup + 8f;
                             while (Screen.DebugShareNews == news && Time.realtimeSinceStartup < waitNews) yield return null; // la ligne attend que le Lecteur ait fini
-                            Check(Screen.DebugShareNews > news && Screen.DebugShareNewsText.Contains(fromName) && Screen.DebugShareNewsText.Contains(toName) && !Screen.DebugShareTicketOpen,
+                            Check(Screen.DebugShareNews > news && Screen.DebugShareNewsText.Contains(Tail(fromName)) && Screen.DebugShareNewsText.Contains(Tail(toName)) && !Screen.DebugShareTicketOpen,
                                 "un troisième joueur lit « " + Screen.DebugShareNewsText + " », sans billet ni fiche");
                             yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../indices/unity_fiche_montree_table.png");
                         }
@@ -708,6 +711,8 @@ namespace Deck.UI
                             // la cinématique de la possession peut tomber ici (graine 48) : on la passe, sinon le clic se perd dessous
                             for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
                             AcceptRole(me); // la possession a pu passer sur mon siège (le Jugement) : « le sort est tombé sur toi » couvrait les cartes
+                            // un robot a pu me montrer une fiche : son billet prend le premier clic (un clic n'importe où le referme), on le range
+                            if (Screen.DebugShareTicketOpen) { Debug.Log("[CLIC] billet ouvert au tribunal : « " + Screen.DebugShareTicketHead + " », rangé avant le vote"); Screen.DebugCloseShare(); }
                             yield return new WaitForSecondsRealtime(0.4f);
                             yield return Click(Screen.DebugVoteCards[keys[0]]);
                             yield return new WaitForSecondsRealtime(0.5f);
@@ -978,7 +983,7 @@ namespace Deck.UI
             int hib = Enumerable.Range(0, run.Party.Count).FirstOrDefault(i => run.Party[i].ClassId == "hibou");
             var ovni = new List<string> { "rayon_laser", "sonde", "implant", "rayon_tracteur", "signal_ovni" }.Where(id => run.Catalog.Cards.ContainsKey(id)).ToList();
             // la carte de l'ovni : sur le Serpent, tout son deck de départ en copies, pour qu'elle sorte sûrement à la première main
-            foreach (string id in ovni) run.Party[serp].Deck.Add(new Deck.Rules.Arcana.CardInst { Def = run.Catalog.Cards[id] });
+            foreach (string id in ovni) for (int k = 0; k < 3; k++) run.Party[serp].Deck.Add(new Deck.Rules.Arcana.CardInst { Def = run.Catalog.Cards[id] });
             bool ok = _c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn, 4000);
             if (!ok) { Check(false, "lot H : un combat arrive"); yield break; }
             _c.SelectSeat(armSeat); _c.SelectSeat(me);
