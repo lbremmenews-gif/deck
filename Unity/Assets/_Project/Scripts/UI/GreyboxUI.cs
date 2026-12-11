@@ -237,6 +237,7 @@ namespace Deck.UI
             if (possession && _art != null && _art.possession != null && _cinemaLayer != null && !view.over)
             {
                 if (DeliveranceFilmOn) _possessionAfterFilm = true; // le film de la Délivrance d'abord (GreyboxUI.Films.cs)
+                else if (_combat != null && _combat.TrophyOpen) _possessionAfterTrophy = true; // le trophée de la Révélation d'abord (CombatScreen.Trophy.cs)
                 else PossessionCinematic(view);
             }
         }
@@ -313,9 +314,15 @@ namespace Deck.UI
             TickAnimations();
             TickCinematic();
             TickFilms();
-            if (_combat != null) _combat.InputBlocked = CinematicPlaying || _entracte != null || FilmPlayer.Playing;
+            // le possédé révélé vient d'être vaincu : la cinématique du nouvel hôte attend que le trophée ait fini de se montrer
+            if (_possessionAfterTrophy && (_combat == null || !_combat.TrophyOpen))
+            {
+                _possessionAfterTrophy = false;
+                PossessionCinematic(_view);
+            }
+            if (_combat != null) _combat.InputBlocked = CinematicPlaying || _entracte != null || FilmPlayer.Playing || _combat.TrophyOpen; // le trophée : ni raccourci ni bulle dessous
             // Salem se tait tant qu'un écran passe devant la partie : la révélation du rôle (avant « j'accepte »), une cinématique, un film
-            if (_combat != null) _combat.GuideWait = (_overlay != null && _overlay.childCount > 0) || CinematicPlaying || _entracte != null || FilmPlayer.Playing;
+            if (_combat != null) _combat.GuideWait = (_overlay != null && _overlay.childCount > 0) || CinematicPlaying || _entracte != null || FilmPlayer.Playing || _combat.TrophyOpen;
         }
 
         private Material AnimMaterial(string key, Texture2D flip)

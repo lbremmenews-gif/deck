@@ -155,7 +155,11 @@ namespace Deck.UI
                 case 1: case 2: case 3: case 4: case 11: case 12: h = DrawClassCards(_colContent, _codex.classes.FirstOrDefault(c => c.id == ColClass[_colTab])); break;
                 case 5: h = DrawCardGroups(_colContent, _codex.neutral, 20f, "Cartes que tout le monde peut trouver, et les malédictions."); break;
                 case 6: h = DrawCardGroups(_colContent, _codex.boss, 20f, "Les cartes que Melchisédech joue au dernier combat, quand le possédé le prend en main."); break;
-                case 7: h = DrawItems(_colContent, _codex.relics.Select(r => (r.id, r.name, r.text, true)).ToList()); break;
+                case 7:
+                    // les reliques des coffres en grille ; les trophées à part, tout en bas (ils ne sortent d'aucun coffre)
+                    h = DrawItems(_colContent, _codex.relics.Where(r => !r.trophy).Select(r => (r.id, r.name, r.text, true)).ToList());
+                    h = DrawTrophies(_colContent, _codex.relics.Where(r => r.trophy).ToList(), h);
+                    break;
                 case 8: h = DrawItems(_colContent, _codex.fioles.Select(f => (f.id, f.name, f.text, false)).ToList()); break;
                 case 9: h = DrawFoes(_colContent); break;
                 default: h = DrawLexicon(_colContent); break;
@@ -420,6 +424,53 @@ namespace Deck.UI
                 DebugCollectionCards++;
             }
             return 14f + Mathf.CeilToInt(items.Count / 4f) * rowH;
+        }
+
+        /// <summary>Pour le test : trophées rangés à part dans l'onglet des reliques, et le bas du dernier (en px du contenu).</summary>
+        public int DebugCollectionTrophies;
+        public float DebugCollectionTrophyBottom;
+        public string DebugCollectionTrophyHow = "";
+
+        /// <summary>
+        /// Les trophées, sous la grille des reliques : un titre, puis pour chacun son dessin, son nom, ce qu'il fait,
+        /// et la seule façon de le gagner (« Le Diable par la Queue » : en battant le possédé quand il se révèle).
+        /// </summary>
+        private float DrawTrophies(RectTransform c, List<F.RelicV> list, float y)
+        {
+            DebugCollectionTrophies = list.Count; DebugCollectionTrophyBottom = 0f; DebugCollectionTrophyHow = "";
+            if (list.Count == 0) return y;
+            y += 6f;
+            string head = list.Count > 1 ? "Trophées" : "Trophée";
+            TextMeshProUGUI gt = Txt(c, "<b>" + head + "</b>   <i><color=#6f6559>ne sort d'aucun coffre</color></i>", 25, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+            PlaceTL(gt.rectTransform, 76, y, 700, 36);
+            float tw = gt.GetPreferredValues().x;
+            InkStroke(c, 76 + tw + 24f, y + 19f, 1768 - tw - 24f, 2, 0f);
+            y += 54f;
+            foreach (F.RelicV r in list)
+            {
+                RectTransform icon = UiKit.Rect("Icône " + r.name, c);
+                PlaceTL(icon, 96, y, 120, 120);
+                Texture2D tex = RelicTex(r.id);
+                if (tex != null) { var ri = icon.gameObject.AddComponent<RawImage>(); ri.texture = tex; ri.raycastTarget = false; }
+                else { Image p = icon.gameObject.AddComponent<Image>(); p.color = UiKit.Muted; }
+                Image crown = Img(c, "picto_couronne", "Trophée");
+                crown.raycastTarget = false;
+                PlaceTL(crown.rectTransform, 252, y + 4f, 40, 40);
+                TextMeshProUGUI n = Txt(c, r.name, 27, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+                PlaceTL(n.rectTransform, 304, y + 4f, 1100f, 40f);
+                TextMeshProUGUI t = Txt(c, r.text, 21, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+                PlaceTL(t.rectTransform, 252, y + 50f, 1500f, 30f);
+                TextMeshProUGUI hw = Txt(c, r.how, 19, UiKit.Muted, false, TextAlignmentOptions.TopLeft);
+                hw.fontStyle = FontStyles.Italic;
+                hw.textWrappingMode = TextWrappingModes.Normal;
+                hw.enableAutoSizing = true; hw.fontSizeMin = 14; hw.fontSizeMax = 19;
+                PlaceTL(hw.rectTransform, 252, y + 84f, 1500f, 36f);
+                DebugCollectionCards++;
+                DebugCollectionTrophyHow = r.how;
+                y += 134f;
+                DebugCollectionTrophyBottom = y;
+            }
+            return y;
         }
 
         // ------------------------------------------------------------------ anges
