@@ -173,6 +173,7 @@ namespace Deck.UI
                 if (lots.Contains("Z")) { _parkPointer = true; yield return LotSalemDecor(me); _parkPointer = false; }
                 if (lots.Contains("A")) { _parkPointer = true; yield return LotDelivrance(me); _parkPointer = false; }
                 if (lots.Contains("G")) { _parkPointer = true; yield return LotDefaite(me); _parkPointer = false; }
+                if (lots.Contains("ENL")) { _parkPointer = true; yield return LotApercuEnlevement(me); _parkPointer = false; }
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -1005,6 +1006,60 @@ namespace Deck.UI
             }
             Check(View(serp).hand.Any(c => ovni.Contains(c.cardId)), "une carte de l'ovni est dans la main du Serpent");
             _c.SelectSeat(me);
+        }
+
+        /// <summary>
+        /// Lot ENL (sur demande seulement : « -deck-click-lots ENL ») : une courte vidéo de la scène de l'Enlèvement pour Loïc (11 déc.).
+        /// Images de la fenêtre réduites à 960 x 540 (ArtDirection/apercus/enlevement/img_000.jpg…), l'heure de chacune (temps.txt,
+        /// en secondes depuis la première) et le son qui sort du jeu au même moment (son.wav). Le fil prototype en fait un MP4.
+        /// </summary>
+        private IEnumerator LotApercuEnlevement(int me)
+        {
+            _c.NewGame(47);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            int other = _c.Authority.Players.First(p => p != me);
+            _c.SelectSeat(other); _c.SelectSeat(me);
+            Settle(); yield return new WaitForSecondsRealtime(1.5f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1.0f);
+            string dir = Path.Combine(_dir, "../apercus/enlevement");
+            Directory.CreateDirectory(dir);
+            foreach (string old in Directory.GetFiles(dir)) File.Delete(old);
+            AudioListener ear = FindObjectOfType<AudioListener>();
+            AudioTap tap = null;
+            if (ear != null) { tap = ear.GetComponent<AudioTap>(); if (tap == null) tap = ear.gameObject.AddComponent<AudioTap>(); }
+            var small = new RenderTexture(960, 540, 0);
+            var img = new Texture2D(960, 540, TextureFormat.RGB24, false);
+            var times = new List<string>();
+            int n = 0, n0 = Screen.DebugAbductions;
+            bool started = false;
+            float closedAt = -1f;
+            yield return new WaitForEndOfFrame();
+            float t0 = Time.realtimeSinceStartup;
+            if (tap != null) tap.Begin();
+            while (Time.realtimeSinceStartup - t0 < 14f)
+            {
+                float t = Time.realtimeSinceStartup - t0;
+                if (!started && t > 0.6f) { Screen.DebugAbduction(other, 1); started = true; } // une demi-seconde de l'écran avant
+                if (started && closedAt < 0f && t > 1.5f && !Screen.DebugAbductionOpen) closedAt = t;
+                if (closedAt >= 0f && t > closedAt + 0.8f) break;                             // et un peu après
+                Texture2D full = ScreenCapture.CaptureScreenshotAsTexture();
+                Graphics.Blit(full, small);
+                RenderTexture was = RenderTexture.active; RenderTexture.active = small;
+                img.ReadPixels(new Rect(0, 0, 960, 540), 0, 0); img.Apply();
+                RenderTexture.active = was;
+                Destroy(full);
+                File.WriteAllBytes(Path.Combine(dir, "img_" + n.ToString("000") + ".jpg"), img.EncodeToJPG(88));
+                times.Add(t.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture));
+                n++;
+                yield return new WaitForEndOfFrame();
+            }
+            float end = Time.realtimeSinceStartup - t0;
+            if (tap != null) tap.End();
+            float sound = tap != null ? tap.Save(Path.Combine(dir, "son.wav")) : 0f;
+            File.WriteAllLines(Path.Combine(dir, "temps.txt"), times);
+            Destroy(img); small.Release(); Destroy(small);
+            Debug.Log("[CLIC] lot ENL : " + n + " images en " + end.ToString("0.0") + " s (" + (n / Mathf.Max(0.1f, end)).ToString("0") + " par seconde), son " + sound.ToString("0.0") + " s, dossier " + Path.GetFullPath(dir));
+            Check(Screen.DebugAbductions == n0 + 1 && n > 30 && closedAt > 0f, "aperçu de l'Enlèvement enregistré (" + n + " images, scène refermée à " + closedAt.ToString("0.0") + " s)");
+            Check(tap != null && sound > end - 1f, "le son de l'aperçu est enregistré (" + sound.ToString("0.0") + " s)");
         }
 
         /// <summary>
