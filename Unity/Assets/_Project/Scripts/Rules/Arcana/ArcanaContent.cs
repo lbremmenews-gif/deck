@@ -524,11 +524,11 @@ namespace Deck.Rules.Arcana
             }
             // Refonte du 10 décembre : trois styles par héros, dits en une phrase chacun.
             Make(Crapaud, "Le Crapaud", "crapaud", "VII · Le Chariot", 80, Suit.Epee, "Le Rocher, La Scie, La Forge",
-                "Le Rocher : empile de l'Armure, puis frappe avec ou la donne. La Scie : pose des Entailles, et toute la table frappe plus fort. La Forge : une épée qui grossit tout le combat.",
+                "Le Rocher : empile de l'Armure, puis l'ajoute à ses coups ou la donne à un allié. La Scie : pose des Entailles, et toute la table frappe plus fort. La Forge : une épée qui grossit tout le combat.",
                 PassiveKind.HealAfterFight, 4, "Sang Épais", "Récupère 4 PV à la fin de chaque combat.",
                 Deck("langue*5", "dos_rond*5"));
             Make(Rat, "Le Rat", "rat", "0 · Le Mat", 70, Suit.Denier, "La Pluie, Le Bonneteau, La Saisie",
-                "La Pluie : des Babioles à 0 énergie et des Copies de ses cartes. Le Bonneteau : enchaîne les cartes, la dernière frappe pour toutes. La Saisie : du Gage ; l'ange tombe quand sa vie passe dessous.",
+                "La Pluie : des Babioles à 0 énergie et des Copies de ses cartes. Le Bonneteau : enchaîne les cartes, la dernière frappe pour toutes. La Saisie : pose du Gage sur un ange ; il tombe dès que ses PV descendent à ce Gage.",
                 PassiveKind.FightBabiole, 2, "Mains Lestes", "Au début de chaque combat, reçoit 2 Babioles (0 énergie, 4 dégâts).",
                 Deck("pickpocket*5", "esquive*5"));
             Make(Hibou, "Le Hibou", "hibou", "V · Le Pape", 72, Suit.Coupe, "Clair-Obscur, La Longue Nuit, Le Berger",
