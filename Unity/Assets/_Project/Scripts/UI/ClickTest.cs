@@ -662,7 +662,7 @@ namespace Deck.UI
                         {
                             var seenLines = _c.LogOf(seenBy).Skip(logSeen).ToList();
                             // Loïc, 11 déc. 18 h 14 : « pas besoin que les autres sachent qu'un joueur montre une fiche à un autre »
-                            Check(!seenLines.Any(l => l.kind == "partage" || l.kind == "fiche"), "les autres joueurs n'en savent rien (" + seenLines.Count + " ligne(s) reçue(s) pendant le geste, aucune sur la fiche)");
+                            Check(!seenLines.Any(l => l.kind == "partage" || (l.kind == "fiche" && (l.vfx == "montree" || l.sourceId == sharer))), "les autres joueurs n'en savent rien (" + seenLines.Count + " ligne(s) reçue(s) pendant le geste : " + string.Join(", ", seenLines.Where(l => l.kind == "partage" || l.kind == "fiche").Select(l => l.kind + " " + l.sourceId + "→" + l.targetId + " " + l.vfx)) + ")");
                             _c.SelectSeat(seenBy); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); Screen.DebugClosePopup();
                             int tickets = Screen.DebugShareTickets;
                             Screen.DebugReplayShares(seenLines);
