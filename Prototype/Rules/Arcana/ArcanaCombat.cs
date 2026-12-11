@@ -371,7 +371,7 @@ namespace Deck.Rules.Arcana
                 int gage = f.Marks[(int)Suit.Denier];
                 if (gage > 0 && gage >= f.Hp)
                 {
-                    Emit(AEvent.Seized, target: f.Id, amount: gage, vfx: "saisie", text: f.Name + " est saisi : son Gage dépasse ses PV.");
+                    Emit(AEvent.Seized, target: f.Id, amount: gage, vfx: "saisie", text: f.Name + " est saisi : ses PV sont descendus à son Gage.");
                     f.Hp = 0;
                     OnFoeDeath(f);
                 }
@@ -1247,7 +1247,7 @@ namespace Deck.Rules.Arcana
             if (!B.SeizeNow || !f.Alive || Over) return;
             int gage = f.Marks[(int)Suit.Denier];
             if (gage <= 0 || gage < f.Hp) return;
-            Emit(AEvent.Seized, target: f.Id, amount: gage, vfx: "saisie", text: f.Name + " est saisi : son Gage dépasse ses PV.");
+            Emit(AEvent.Seized, target: f.Id, amount: gage, vfx: "saisie", text: f.Name + " est saisi : ses PV sont descendus à son Gage.");
             f.Hp = 0;
             OnFoeDeath(f);
         }

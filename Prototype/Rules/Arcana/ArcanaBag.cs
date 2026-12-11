@@ -168,7 +168,7 @@ namespace Deck.Rules.Arcana
                         break;
                     case BagKind.Relique:
                         {
-                            List<Relic> pool = Catalog.Relics.Values.Where(r => !r.Insigne && !r.Louche && CanUse(player, r) && !Owned(r.Id)
+                            List<Relic> pool = Catalog.Relics.Values.Where(r => r.Ordinary && CanUse(player, r) && !Owned(r.Id)
                                 && !_bags.Values.Any(l => l.Any(o => o.RelicId == r.Id))).ToList();
                             if (pool.Count == 0) continue;
                             Relic r2 = pool[Rng.Next(pool.Count)];

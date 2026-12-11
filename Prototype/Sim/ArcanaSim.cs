@@ -567,8 +567,8 @@ namespace Deck.Sim
         {
             Console.WriteLine("| Identifiant | Nom | Pour qui | Genre | Effet | Dessin |");
             Console.WriteLine("|---|---|---|---|---|---|");
-            foreach (Relic r in cat.Relics.Values.OrderBy(r => r.Louche ? 2 : r.ClassId == "" ? 0 : 1).ThenBy(r => r.ClassId).ThenBy(r => r.Insigne))
-                Console.WriteLine("| " + r.Id + " | " + r.Name + " | " + (r.ClassId == "" ? "tous" : cat.Classes[r.ClassId].Name) + " | " + (r.Louche ? "louche 🕳" : r.Insigne ? "insigne" : "ordinaire") + " | " + r.Text + " | " + r.Scene + " |");
+            foreach (Relic r in cat.Relics.Values.OrderBy(r => r.Trophy ? 3 : r.Louche ? 2 : r.ClassId == "" ? 0 : 1).ThenBy(r => r.ClassId).ThenBy(r => r.Insigne))
+                Console.WriteLine("| " + r.Id + " | " + r.Name + " | " + (r.Trophy ? "chaque vainqueur du possédé révélé" : r.ClassId == "" ? "tous" : cat.Classes[r.ClassId].Name) + " | " + (r.Trophy ? "trophée" : r.Louche ? "louche 🕳" : r.Insigne ? "insigne" : "ordinaire") + " | " + r.Text + " | " + r.Scene + " |");
         }
 
         private static void Fioles(ArcanaCatalog cat)

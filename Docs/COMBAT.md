@@ -3,6 +3,14 @@
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
 Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (316 tests) et équilibré par simulation.
 
+Ce qui a changé le 11 décembre au soir, à la demande de Loïc (« certaines cartes n'ont pas d'amélioration », « la carte les vases communicants n'a pas fonctionné », « quand le traître qui se dévoile perd, il faut que les gentils aient un gros bonus, une relique très rare, spéciale, qu'on ne peut avoir que de cette manière ») :
+
+- **Toute carte a une vraie amélioration, qui se lit sur la carte** : 19 cartes sur 314 ne gagnaient rien de lisible, elles sont corrigées (section 14).
+- **Les Vases communicants** : jouée deux fois d'affilée (Déjà-vu, Bis !, Le Bateleur, L'Auréole Cabossée), la carte défaisait son propre échange. L'échange de PV n'a plus lieu qu'une fois par carte jouée.
+- **Le trophée de la Révélation, « Le Diable par la Queue »** : quand le possédé se révèle et perd, chacun de ses vainqueurs gagne +1 énergie à chaque tour jusqu'à la fin de la partie. C'est la seule façon de l'obtenir (sections 7 et 13).
+- **Les anges ont 89 % de PV** (82 avant), pour que la partie reste aussi dure avec ce trophée, et **le robot du possédé ne se révèle plus que devant une table à moins de 25 % de ses PV** (45 avant) (section 16).
+- **Le Gage, dit comme il est joué** : « Dès que les PV de l'ange descendent à son Gage, il est saisi : il tombe aussitôt. » L'ancien texte parlait de la fin du tour, alors que la saisie est immédiate depuis le 9 décembre (section 4).
+
 Ce qui a changé le 9 décembre vers 17 h 45 (le style le plus fort, mesuré par le fil de recherche) :
 
 - **L'Oursin du Crapaud** gagnait 70 % des parties : avec la vie rare, l'Armure donnée à toute la table vaut plus que tout. Tous Derrière Moi donne 7 Armure (au lieu de 9), Renfort 8 (au lieu de 10), Verrues 2, Gonflement 3 Épines, Peau de Crapaud 3. L'Oursin reste le plus solide, à 64 %, au niveau du Berger.
@@ -134,7 +142,7 @@ Chaque classe pose sa Marque sur les ennemis. Une Marque est un malus de l'ange,
 | Entaille (Épée) | Crapaud | Chaque coup reçu par l'ennemi fait +1 dégât par Entaille. Baisse de 1 par tour. |
 | Brûlure (Bâton) | Serpent | À la fin du tour, l'ennemi perd autant de PV que de Brûlures, puis elles baissent de 1. |
 | Aveu (Coupe) | Hibou | La première carte que chaque héros joue sur cet ennemi à chaque tour lui donne autant d'Armure que d'Aveux. Baisse de 1 par tour. |
-| Gage (Denier) | Rat | Ne baisse pas. À la fin du tour, si le Gage dépasse les PV de l'ennemi, il est **saisi** : il tombe. |
+| Gage (Denier) | Rat | Ne baisse pas. Dès que les PV de l'ennemi descendent à son Gage, il est **saisi** : il tombe aussitôt. |
 
 **Il n'y a plus d'Assaut général.** Jusqu'au 8 décembre, un ange marqué par les quatre héros perdait un cinquième de ses PV. Loïc l'a retiré (« c'est nul ») : l'écran était chargé de cases à cocher et l'effet partait presque tout seul. Les Marques gardent chacune leur effet, rien de plus. Dans le code, `Balance.Assault` vaut `false` ; les anciens champs des vues existent encore mais restent vides.
 
@@ -195,7 +203,7 @@ Demandes de Loïc du 8 décembre : « on n'a pas le temps de faire un deck sympa
 
 Code : `Balance.PackSort`, `CardPack.Sort` (combien de cartes à choisir), `run.SortCount(joueur)`, `run.TakePack(joueur, paquet, places)` où une place vaut 0..n-1 pour le deck d'avant le paquet et n + k pour la k-ième carte du paquet, `ArcanaRun.CanSort(carte)`, `ArcanaBot.PickSort` (le choix des robots, et du jeu quand le joueur ne choisit pas).
 
-**La Maîtrise (RETIRÉE le 11 décembre).** Elle donnait, avec 4 cartes gagnées d'un même style, une carte de ce style en plus dans la main au début de chaque combat, et avec 8, une remise d'1 énergie sur la première carte du style à chaque tour. Loïc : « enlève la Maîtrise dans le jeu, personne n'aime ça ». Plus de palier, plus de ligne sous les paquets, plus d'état « Maîtrise » : suivre son style ne rapporte que ce que ses cartes font ensemble, et l'étiquette « TON STYLE » reste sur le paquet de son style. Elle valait beaucoup : sans elle (et avec le deck sans limite), la table des robots tombait de 54 % à 18 %. Équilibre refait : les anges ont 82 % de PV (94 avant) et frappent à 95 % (115 avant), `Balance.FoeHpPercent` et `FoeDamagePercent`. Robots : la table gagne 52 à 54 % (54 % dans la bêta n° 3) ; à 80 % de PV, robot réfléchi 55 %, mêmes cartes dans un ordre au hasard 36 %, tout au hasard 13 %, et les écarts entre styles se resserrent (de 49 à 69 %, contre 42 à 67 % avec la Maîtrise) ; les combats durent comme avant (médiane 3 tours). Ne pas la remettre.
+**La Maîtrise (RETIRÉE le 11 décembre).** Elle donnait, avec 4 cartes gagnées d'un même style, une carte de ce style en plus dans la main au début de chaque combat, et avec 8, une remise d'1 énergie sur la première carte du style à chaque tour. Loïc : « enlève la Maîtrise dans le jeu, personne n'aime ça ». Plus de palier, plus de ligne sous les paquets, plus d'état « Maîtrise » : suivre son style ne rapporte que ce que ses cartes font ensemble, et l'étiquette « TON STYLE » reste sur le paquet de son style. Elle valait beaucoup : sans elle (et avec le deck sans limite), la table des robots tombait de 54 % à 18 %. Équilibre refait : les anges ont 82 % de PV (94 avant) et frappent à 95 % (115 avant), `Balance.FoeHpPercent` et `FoeDamagePercent` ; puis 89 % de PV le soir même, avec le trophée de la Révélation (section 16). Robots : la table gagne 52 à 54 % (54 % dans la bêta n° 3) ; à 80 % de PV, robot réfléchi 55 %, mêmes cartes dans un ordre au hasard 36 %, tout au hasard 13 %, et les écarts entre styles se resserrent (de 49 à 69 %, contre 42 à 67 % avec la Maîtrise) ; les combats durent comme avant (médiane 3 tours). Ne pas la remettre.
 
 **« Va avec : … »** Sous chaque carte d'un paquet, une ligne cite jusqu'à trois cartes du deck du joueur qui vont avec elle (« Final. Va avec : Fléchette, Pickpocket. »). Rien n'est écrit à la main : chaque carte donne des choses (Armure, une Marque, une Mue, des Babioles, un cierge, un familier, de l'énergie…) et en cherche (« dégâts égaux à ton Armure » cherche de l'Armure) ; deux cartes vont ensemble quand l'une donne ce que l'autre cherche. Une carte gagnée passe avant une carte de départ. Code : `ArcanaLinks.cs` (`Tags`, `Bond`, `GoesWith`, `Line`), `run.GoesWith(joueur, carte)`, `run.GoesWithLine`, et `CardPack.Links` (une ligne par carte du paquet, ou null).
 
@@ -361,6 +369,17 @@ Il a le même deck que les autres et il gagne si la table tombe. Ses outils :
 **Jouer mal sans le montrer.** La main est cachée : « je ne l'ai pas piochée » est toujours plausible. Il peut donner sa Force à celui qui n'a plus d'attaques, garder sa Marque pour lui, frapper le mauvais ennemi, laisser filer le tour de la Langue Collante.
 
 **La Dîme.** Il gagne une monnaie secrète et s'en sert pour renforcer les anges ou préparer le combat final, où c'est lui qui joue Melchisédech (sections 10 et 11).
+
+**La Révélation.** Une fois par partie, à partir du deuxième étage, en plein combat contre des anges (jamais devant un gardien, jamais au combat final), le possédé peut se révéler. Les anges s'écartent et il prend leur place : il joue Melchisédech en plus faible (40 % de ses PV au deuxième étage, 50 % au troisième ; ses coups à 65 puis 80 %). Les blessures du combat interrompu restent. S'il fait tomber la table, la partie est finie et il a gagné. S'il perd, il est délivré : il revient parmi les siens avec son jeu du premier jour, sa Dîme est coupée en deux, et Melchisédech entre en secret dans l'un des joueurs, lui compris (`ArcanaGame.Map.cs` : `GridReveal`, `GridEndRevelation`).
+
+**Le trophée de la Révélation : Le Diable par la Queue.** Demande de Loïc du 11 décembre : « quand le traître qui se dévoile perd, il faut que les gentils aient un gros bonus, une relique très rare, spéciale, qu'on ne peut avoir que de cette manière ». Chacun des vainqueurs du possédé révélé reçoit cette relique : **+1 énergie à chaque tour**, jusqu'à la fin de la partie, sans contrepartie. C'est la plus forte du jeu (Le Suaire à Carreaux donne la même énergie contre une carte de moins par tour).
+
+- Une seule relique, la même pour chaque vainqueur : la table a gagné ensemble, elle est payée ensemble, et personne n'a à lire quatre textes au sortir du combat le plus tendu de la partie.
+- Le vaincu ne la reçoit pas. Les héros tombés pendant le combat la reçoivent comme les autres.
+- Aucun coffre, aucun insigne, aucun Bagage, aucun Jugement, aucun événement ne la donne (`Relic.Trophy`, `Relic.Ordinary`, `run.GiveTrophy`). Comme la Révélation n'a lieu qu'une fois par partie, on n'en gagne jamais deux.
+- Elle est donnée avant le nouveau tirage du possédé : le prochain hôte peut en porter une. Elle compte alors comme n'importe quelle relique au combat final (3 % de PV pour Melchisédech).
+- Pour le possédé, se révéler devient un vrai pari : gagner tout de suite, ou armer la table pour le reste de la partie. La force du révélé n'a pas été touchée (les premiers bêta-testeurs le trouvaient déjà trop fort en début de partie).
+- Pour l'écran : un `FlowEvent` de genre `trophee` (clé et carte = l'identifiant de la relique, acteur = le vaincu, montant = le nombre de vainqueurs), une ligne de plus dans l'avis « La Révélation », et dans les vues `RelicV.trophy` et `RelicV.how` (« Ne se gagne que d'une façon… »). La Collection la range en dernier.
 
 **Ce que la table voit.** Chaque carte jouée est publique, avec sa cible. Qui a posé quelle Marque, qui a frappé la cible de la Meute, dans quelle main le Grelot s'est arrêté, qui a pris une carte louche : tout cela est de la matière pour le tribunal.
 
@@ -611,10 +630,11 @@ Si personne ne tient le siège (partie d'entraînement sans possédé, joueur d�
 
 ### Les reliques
 
-Un objet qu'un joueur garde toute la partie et qui agit tout seul. Tout le monde voit qui porte quoi. Il y en a 32 : 12 ordinaires et 5 insignes pour tous, 2 ordinaires et 1 insigne par classe, et 3 **louches** qui servent mieux le possédé que la table. Elles viennent des événements votés et, depuis le 8 décembre, d'un trésor par chapitre.
+Un objet qu'un joueur garde toute la partie et qui agit tout seul. Tout le monde voit qui porte quoi. Il y en a 33 : 12 ordinaires et 5 insignes pour tous, 2 ordinaires et 1 insigne par classe, 3 **louches** qui servent mieux le possédé que la table, et 1 **trophée**. Elles viennent des événements votés et, depuis le 8 décembre, d'un trésor par chapitre ; le trophée ne vient que de la Révélation vaincue.
 
 - **Le coffre** (Le Reliquaire, L'Arc) : une relique par joueur. Chacun dit laquelle il veut. Deux joueurs ne prennent pas la même : la courte paille tranche, le perdant prend une de celles qui restent. Une fois sur cinq environ, une relique louche s'y glisse.
 - **L'insigne** (Le Couronnement) : plus forte, pour un seul joueur, à choisir parmi trois.
+- **Le trophée** (Le Diable par la Queue) : pour chacun des vainqueurs du possédé révélé, et jamais autrement (section 7). Il n'est dans aucun coffre, aucun choix d'insignes, aucun Bagage, aucun Jugement.
 - Au combat final, les reliques des héros restent. Celles du joueur qui tient Melchisédech lui donnent 3 % de PV chacune.
 
 | Identifiant | Nom | Pour qui | Genre | Effet | Dessin |
@@ -639,18 +659,19 @@ Un objet qu'un joueur garde toute la partie et qui agit tout seul. Tout le monde
 | pierre_a_aiguiser | La Pierre à Aiguiser | Le Crapaud | ordinaire | Au début de chaque combat : Forge 3 (L'Épée arrive dans ta main). | Une pierre à aiguiser usée en creux, posée sur un nénuphar. |
 | coquille | La Coquille d'Œuf | Le Crapaud | ordinaire | Au début de chaque tour : 3 Armure. | Une demi-coquille d'œuf portée en casque, fendue et recollée. |
 | mouche_du_coche | La Mouche du Coche | Le Crapaud | insigne | Chaque fois qu'une de tes cartes te donne de l'Armure : 3 dégâts à un ennemi au hasard. | Une grosse mouche attachée par un fil à une roue de chariot ; c'est elle qui tire. |
-| eteignoir | L'Éteignoir | Le Hibou | ordinaire | Au début de chaque combat : allume un cierge blanc. | Un éteignoir de sacristie au bout d'une longue perche, coiffé comme un chapeau pointu. |
+| eteignoir | L'Éteignoir | Le Hibou | ordinaire | Au début de chaque combat : le héros le plus blessé gagne 8 Armure. | Un éteignoir de sacristie au bout d'une longue perche, coiffé comme un chapeau pointu. |
 | bougeoir | Le Bougeoir de Chevet | Le Hibou | ordinaire | À la fin de ton tour : 1 Armure par carte encore dans ta main. | Un bougeoir à anse avec un livre ouvert posé dessus, page cornée. |
-| veilleuse | La Veilleuse | Le Hibou | insigne | Un emplacement de cierge en plus. Au début de chaque combat : allume un cierge noir. | Une veilleuse d'enfant en forme de lune ; elle éclaire en noir. |
+| veilleuse | La Veilleuse | Le Hibou | insigne | Tes cartes Veille grandissent deux fois plus vite. | Une veilleuse d'enfant en forme de lune ; elle éclaire en noir. |
 | de_pipe | Le Dé Pipé | Le Rat | ordinaire | Au début de chaque combat : 2 Babioles dans ta main. | Un dé qui n'a que des six, et un sept. |
 | patte_de_lapin | La Patte de Lapin | Le Rat | ordinaire | Tes Babioles font 2 dégâts de plus. | Une patte de lapin au bout d'une chaînette ; le lapin, vexé, est encore au bout de la patte. |
-| couronne_en_carton | La Couronne en Carton | Le Rat | insigne | Au début de chaque tour : 1 Babiole de plus. | Une couronne découpée dans une boîte à gâteaux, tenue par un trombone. |
+| couronne_en_carton | La Couronne en Carton | Le Rat | insigne | Au début de chaque tour : 1 Babiole dans ta main. | Une couronne découpée dans une boîte à gâteaux, tenue par un trombone. |
 | allumette_mouillee | L'Allumette Mouillée | Le Serpent | ordinaire | Au début de chaque combat : 2 Brûlures sur chaque ennemi. | Une allumette trempée qui brûle quand même, d'une flamme verte. |
 | vieille_peau | La Vieille Peau | Le Serpent | ordinaire | Chaque carte que tu Mues te donne 2 Armure. | Une mue de serpent pliée comme une chemise, avec un cintre. |
 | oeuf_de_coq | L'Œuf de Coq | Le Serpent | insigne | La première carte que tu Mues à chaque tour te fait piocher 1 carte de plus. | Un œuf rond comme une bille, couvé par un coq très digne. |
 | cloche_felee | La Cloche Fêlée | tous | louche 🕳 | +1 énergie à chaque tour. Au début de chaque combat, un Stigmate est glissé dans la pioche d'un allié au hasard. | Une cloche fendue du haut en bas ; elle sonne faux et quelqu'un d'autre grimace. |
 | part_du_lion | La Part du Lion | tous | louche 🕳 | Après chaque combat gagné : 20 pièces de plus pour toi, 6 de moins pour chaque allié. | Une assiette avec une énorme part de gâteau ; trois miettes dans les assiettes voisines. |
 | oreille_du_mur | L'Oreille du Mur | tous | louche 🕳 | Au premier tour de chaque combat : pioche 1 carte de plus. On dit qu'elle sert mieux encore celui que Melchisédech habite : 1 Voix de plus par combat. | Une oreille en plâtre arrachée à un mur, avec un morceau de papier peint. |
+| diable_par_la_queue | Le Diable par la Queue | chaque vainqueur du possédé révélé | trophée | +1 énergie à chaque tour. | Un bout de queue de diable, fourchue, cloué sur un écusson de bois comme un trophée de chasse ; il frétille encore. |
 
 ### Les fioles
 
@@ -1089,6 +1110,27 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 
 ## 16. Équilibrage
 
+**Réglage en cours (11 décembre, 23 h 30) : anges à 89 % de PV et 95 % de dégâts** (`Balance.FoeHpPercent`, `FoeDamagePercent`), deck sans limite, sans Maîtrise, avec le trophée de la Révélation. Parties entières de robots sur la grande carte (`cartejeu 600`), trois jeux de graines (`SEEDOFF` 0, 5000, 10000) :
+
+| Réglage | La table gagne | Révélation | La table y survit |
+|---|---|---|---|
+| Avant le trophée (anges à 82 %, le robot du possédé se révèle sous 45 % des PV de la table) | 53 et 53 % | 65 % des parties | 94 % |
+| Avec le trophée, rien d'autre de changé | 66 et 67 % | 65 % | 94 % |
+| Avec le trophée, robot qui se révèle sous 25 % (300 parties) | 63 % | 36 % | 77 % |
+| Le même, sans le trophée (300 parties, pour mesurer ce qu'il vaut) | 57 % | 36 % | 77 % |
+| **Avec le trophée, sous 25 %, anges à 89 % (retenu)** | **53, 53 et 57 %** | 37 à 38 % | 75 à 78 % |
+| Anges à 88 % | 54, 60 et 57 % | | |
+| Anges à 90 % | 50, 52 et 53 % | | |
+
+Ce que ces parties disent :
+
+- **Le trophée vaut à lui seul 13 points** quand le robot du possédé se révèle comme avant : il se jetait sur une table encore à 35 % de ses PV, perdait 94 fois sur 100 et lui offrait trois reliques. Il attend maintenant qu'elle soit à moins de 25 % (`ArcanaGame.BotsRevealHpPercent`) : il se révèle dans 38 % des parties, gagne une fois sur quatre, et le trophée reste rare (0,9 par partie en moyenne, soit une table sur trois environ).
+- **Durcir le révélé ne règle rien** : avec 10 à 20 points de PV et de dégâts en plus, la table ne perd que 2 à 4 points de victoire, et la Révélation devient un pile ou face que les premiers testeurs avaient déjà trouvé trop dur. C'est la vie de tous les anges qui rattrape l'écart (82 puis 89 %).
+- **Une Révélation vaincue coûte cher à la table, trophée ou pas** : le délivré repart avec son jeu du premier jour, et le robot ne se révèle que devant une table déjà très abîmée. À réglage égal (anges à 82 %, 300 parties), une table qui a vaincu le révélé gagne ensuite 47 parties sur 100 avec le trophée, 25 sans : il vaut une vingtaine de points à ceux qui le gagnent. Au réglage retenu, la table gagne 65 à 71 % des parties sans Révélation et 42 à 45 % après une Révélation vaincue. Le trophée est donc bien un gros bonus, pas une victoire offerte.
+- Les combats durent comme avant : médiane 4 manches, 90 % en 8 au plus (7 avant).
+
+Pour relancer : `cartejeu 600`, avec `REVELE=0` (les robots ne se révèlent jamais), `TROPHEE=0` (pas de trophée), `REVELE_SEUIL` (seuil du robot), `REVELE_PV=40,50,60` et `REVELE_DMG=65,80,95` (force du révélé par étage), `HP`, `DMG`, `SEEDOFF`.
+
 **Chiffres du 9 décembre vers 17 h** (la vie est rare, sans Assaut général, jeux de départ simples, paquets, Maîtrise). Parties de robots à quatre avec un possédé, 1 000 parties par ligne :
 
 | Format | La table gagne | Deck à la fin |
@@ -1130,7 +1172,7 @@ La cible reste une partie sur deux pour chaque camp. Sans les événements, la t
 
 La montée en puissance se mesure : dans la partie complète, un héros joue 3,3 cartes par tour au premier chapitre et 4,2 au dernier, et fait trois fois plus de dégâts par tour (22 puis 70). Il finit avec 7 reliques environ, contre 2 avant.
 
-Réglages (de cette mesure ; depuis le 11 décembre, `FoeHpPercent` 82 et `FoeDamagePercent` 95, voir section 4 bis) : `Balance.FoeHpPercent` 117, `FoeDamagePercent` 115 ; partie courte 108 % de PV et 42 % de dégâts ; `ChapterHp` {100, 92, 124, 158, 194, 228, 262}, `ChapterDamage` {100, 34, 38, 43, 48, 53, 58}, `FinalHp` 900, `FinalLongHpPercent` 120.
+Réglages (de cette mesure ; depuis le 11 décembre au soir, `FoeHpPercent` 89 et `FoeDamagePercent` 95, voir le haut de cette section) : `Balance.FoeHpPercent` 117, `FoeDamagePercent` 115 ; partie courte 108 % de PV et 42 % de dégâts ; `ChapterHp` {100, 92, 124, 158, 194, 228, 262}, `ChapterDamage` {100, 34, 38, 43, 48, 53, 58}, `FinalHp` 900, `FinalLongHpPercent` 120.
 
 Ce qui reste à régler :
 - Chez les robots, l'écart entre une table qui vote parfaitement et un possédé qui gâche tout reste trop faible (moins de 10 points). Des joueurs feront un écart plus grand ; à mesurer sur de vraies parties.

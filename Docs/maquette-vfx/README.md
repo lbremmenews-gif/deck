@@ -296,6 +296,7 @@ Règles du fil combat (`/mnt/project-files/combat/RELIQUES_ET_EVENEMENTS.md`), b
 - **Souvenirs offerts par un événement** (L'Offrande) : l'écran des souvenirs s'ouvre comme après un combat.
 - **Tant que les écrans du coffre et de l'insigne n'existent pas** : `ArcanaAuthority.RelicScreens = false` (réglage de départ) fait distribuer les reliques toutes seules, personne n'est bloqué. Passer à `true` quand les deux écrans sont faits.
 - Dessins des reliques : `Resources/Relics/<id>.png` (256 × 256, fond transparent, un objet par relique ; sources `relics.js`, `relicsheet.js`, planche `ArtDirection/reliques/planche_reliques.png`).
+  - Pour en ajouter une sans réécrire les autres : `node relicsheet.js <planche.png> <dossier> 256 <id>` n'écrit que cette image (la planche, elle, est refaite en entier). Fait ainsi le 11 décembre pour le trophée de la Révélation, `diable_par_la_queue` : un bout de queue de diable cloué sur un écusson de bois, comme un trophée de chasse.
 
 ## Fioles (8 décembre)
 
