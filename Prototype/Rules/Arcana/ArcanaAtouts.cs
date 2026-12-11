@@ -28,7 +28,7 @@ namespace Deck.Rules.Arcana
             d.Scene = "Une braise rouge passe de patte en patte : le rat la lance, le crapaud la rattrape du bout de la langue.";
 
             d = Card(c, K, T, "atout", "oeil_taupe", "L'Œil de la Taupe", 0, P, Aim.Ally,
-                "Jusqu'à la fin du combat, toute la table voit la main du héros choisi. Pioche 1. Mue.",
+                "Jusqu'à la fin du combat, toute la table voit la main du héros choisi. Pioche {1}. Mue.",
                 F(Op.Reveal), Draw(1));
             d.Exhaust = true; d.UpCost = false;
             d.Scene = "La Taupe, lunettes noires, soulève du bout de la canne les cartes qu'un héros tenait contre lui.";
@@ -36,7 +36,7 @@ namespace Deck.Rules.Arcana
             d = Card(c, K, T, "atout", "signal", "Le Signal", 2, A, Aim.Enemy,
                 "Pose sur un ange {0} de chacune des quatre Marques : Entaille, Brûlure, Aveu et Gage. Mue.",
                 F(Op.Signal, 4));
-            d.Exhaust = true; d.Accord = true;
+            d.Exhaust = true; d.Accord = true; d.UpCost = true;   // amélioré : 1 énergie de moins (le chiffre des Marques ne bouge pas)
             d.Scene = "Les quatre bêtes lèvent la patte en même temps vers le même ange.";
 
             d = Card(c, K, T, "atout", "atout_transfusion", "La Transfusion", 0, P, Aim.Other,
@@ -60,7 +60,7 @@ namespace Deck.Rules.Arcana
             d = Card(c, K, T, "atout", "vases", "Les Vases communicants", 1, P, Aim.Other,
                 "Échange tes PV avec ceux de l'allié choisi. Mue.",
                 F(Op.SwapHp));
-            d.Exhaust = true; d.Accord = true;
+            d.Exhaust = true; d.Accord = true; d.UpKeep = true; d.UpCost = false;   // amélioré : il ne se Mue plus
             d.Scene = "Deux bocaux reliés par un tube ; l'encre de l'un coule dans l'autre.";
 
             d = Card(c, K, T, "atout", "banquet", "Le Banquet", 2, P, Aim.None,
@@ -72,7 +72,7 @@ namespace Deck.Rules.Arcana
             d = Card(c, K, T, "atout", "coup_de_theatre", "Coup de théâtre", 1, P, Aim.None,
                 "Chaque héros défausse toute sa main et pioche autant de cartes. Mue.",
                 F(Op.Mulligan));
-            d.Exhaust = true; d.Accord = true;
+            d.Exhaust = true; d.Accord = true; d.UpKeep = true; d.UpCost = false;   // amélioré : il ne se Mue plus
             d.Scene = "Un rideau rouge tombe d'un coup sur les quatre bêtes ; leurs cartes volent.";
 
             d = Card(c, K, T, "atout", "temps_mort", "Temps mort", 3, P, Aim.None,
@@ -82,8 +82,8 @@ namespace Deck.Rules.Arcana
             d.Scene = "Une patte arrête le balancier d'une pendule ; derrière, les anges restent figés en l'air.";
 
             d = Card(c, K, T, "atout", "tribut", "Le Tribut", 0, P, Aim.None,
-                "Chaque AUTRE héros perd 4 PV. Gagne 2 énergies et pioche 2 cartes.",
-                new Fx { Op = Op.LoseHp, Amount = 4, Sel = Sel.OtherHeroes, NoUp = true }, new Fx { Op = Op.Energy, Amount = 2, Sel = Sel.Self, NoUp = true }, new Fx { Op = Op.Draw, Amount = 2, Sel = Sel.Self, NoUp = true });
+                "Chaque AUTRE héros perd 4 PV. Gagne 2 énergies et pioche {2} cartes.",
+                new Fx { Op = Op.LoseHp, Amount = 4, Sel = Sel.OtherHeroes, NoUp = true }, new Fx { Op = Op.Energy, Amount = 2, Sel = Sel.Self, NoUp = true }, new Fx { Op = Op.Draw, Amount = 2, Sel = Sel.Self });
             d.UpCost = false;
             d.Scene = "Une bête assise sur un coussin, patte tendue ; les trois autres y déposent chacune une goutte d'encre rouge.";
 
@@ -99,8 +99,8 @@ namespace Deck.Rules.Arcana
             d.Scene = "Les quatre bêtes frappent le même ange au même instant, chacune avec son arme.";
 
             d = Card(c, K, T, "atout", "a_toi", "À toi de jouer", 0, P, Aim.Other,
-                "Donne toute ton énergie à l'allié choisi. Il pioche 1 carte.",
-                F(Op.GiveEnergy), new Fx { Op = Op.Draw, Amount = 1, Sel = Sel.Target, NoUp = true });
+                "Donne toute ton énergie à l'allié choisi. Il pioche {1}.",
+                F(Op.GiveEnergy), new Fx { Op = Op.Draw, Amount = 1, Sel = Sel.Target });
             d.Accord = true; d.UpCost = false;
             d.Scene = "Une bête pousse devant elle une autre bête, surprise, vers le devant de la scène.";
 

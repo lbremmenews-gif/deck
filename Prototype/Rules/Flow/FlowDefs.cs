@@ -210,6 +210,7 @@ namespace Deck.Rules.Flow
         public bool upgradable;
         public string upName = "";     // si la carte peut être améliorée : ce qu'elle devient (pour montrer avant / après)
         public string upText = "";
+        public string upGain = "";     // ce que l'amélioration apporte, en une phrase (« 4 au lieu de 3. », « Elle ne se Mue plus. ») : à écrire sous la carte améliorée
         public int upCost;
         public int price;
         public bool atout;          // un Atout : carte sans classe, donnée par vote au Conseil (cadre « atout »)

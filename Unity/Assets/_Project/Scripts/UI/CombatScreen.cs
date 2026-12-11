@@ -1973,6 +1973,7 @@ namespace Deck.UI
                         }
                         break;
                     case "Weakened": case "Cursed": case "Stunned":
+                        if (l.vfx == "atout_piege") { TrapNotice(l.text, Mathf.Max(hit, now)); feelAt = Mathf.Max(hit, now); break; }
                         if (HandFx(l, Mathf.Max(hit, now))) feelAt = Mathf.Max(hit, now);
                         break;
                     case "FoeDied":

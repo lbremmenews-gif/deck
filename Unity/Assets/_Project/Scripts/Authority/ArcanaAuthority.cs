@@ -518,7 +518,8 @@ namespace Deck.Authority
                 if (c.iAmBoss) { if (card.aim != 0) cv.validTargets.AddRange(heroIds); }
                 else if (card.aim == 1) cv.validTargets.AddRange(foeIds);
                 else if (card.aim == 2) cv.validTargets.AddRange(c.heroes.Select(x => x.id));
-                else if (card.aim == 3) cv.validTargets.AddRange(c.heroes.Where(x => x.id != c.myHero).Select(x => x.id));
+                // « un autre héros » : jamais un allié tombé (les règles refusaient la carte, qui revenait en main sans un mot)
+                else if (card.aim == 3) cv.validTargets.AddRange(c.heroes.Where(x => x.id != c.myHero && x.alive).Select(x => x.id));
                 v.hand.Add(cv);
             }
             v.traitorCharges = c.voices;

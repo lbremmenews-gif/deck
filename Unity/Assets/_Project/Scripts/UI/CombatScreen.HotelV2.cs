@@ -431,6 +431,9 @@ namespace Deck.UI
             PlayFlow(FK.Buy, item.index);
         }
 
+        /// <summary>Tests : la phrase « ce que l'amélioration apporte » écrite sous la carte choisie à l'hôtel (vide : aucune).</summary>
+        public string DebugUpGain = "";
+
         private void DrawUpgrade(F.FlowView f)
         {
             if (DrawUpgradeAnim(f)) return;
@@ -451,6 +454,15 @@ namespace Deck.UI
             Place(a.rectTransform, 1375, 638, 200, 32);
             TextMeshProUGUI b = Txt(_phase, "après", 22, UiKit.Hex(0x9a6a10), false);
             Place(b.rectTransform, 1725, 638, 200, 32);
+            // Ce que l'amélioration apporte, en clair, entre les deux cartes et le bouton (retour de Loïc du 11 décembre : « certaines cartes
+            // n'ont pas d'amélioration ») : le gain saute aux yeux même quand il tient en un mot qui disparaît (« Mue ») ou dans le coût.
+            DebugUpGain = pick.upGain ?? "";
+            if (!string.IsNullOrEmpty(pick.upGain))
+            {
+                TextMeshProUGUI g = Txt(_phase, pick.upGain, 22, UiKit.Hex(0x9a6a10), true);
+                Place(g.rectTransform, 1550, 680, 640, 34);
+                g.enableAutoSizing = true; g.fontSizeMin = 15; g.fontSizeMax = 22;
+            }
             int idx = pick.index;
             KitButton(_phase, "bouton_jaune", "AMÉLIORER", 1550, 738, 300, 76, 30, UiKit.Ink, () => StartUpgrade(idx));
         }

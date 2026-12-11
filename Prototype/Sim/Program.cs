@@ -17,6 +17,7 @@ namespace Deck.Sim
             if (args.Length > 0 && args[0] == "carte") { CarteSim.Go(args.Skip(1).ToArray()); return 0; }
             if (args.Length > 0 && args[0] == "cartejeu") { CarteJeuSim.Go(args.Skip(1).ToArray()); return 0; }
             if (args.Length > 0 && args[0] == "conseil") { ConseilSim.Go(args.Skip(1).ToArray()); return 0; }
+            if (args.Length > 0 && args[0] == "ameliorations") return UpgradeAudit.Go(args.Skip(1).ToArray());
             // « comment-jouer » : les neuf petites pages de « Comment jouer » en texte simple (pour le mode d'emploi joint au jeu)
             if (args.Length > 0 && args[0] == "comment-jouer")
             {

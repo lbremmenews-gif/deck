@@ -478,6 +478,32 @@ namespace Deck.Rules.Arcana
             return parts.Count == 0 ? null : "En Ombre : " + string.Join(", puis ", parts) + ".";
         }
 
+        /// Ce que l'amélioration apporte, en une phrase, pour l'écran d'amélioration : « 4 au lieu de 3. », « Coûte 1 énergie au lieu de 2. »,
+        /// « Elle ne se Mue plus. ». Retour de Loïc du 11 décembre (« certaines cartes n'ont pas d'amélioration ») : le gain doit sauter aux yeux,
+        /// même quand il tient en un mot qui disparaît ou en un chiffre dans le coin de la carte. Vide pour une carte déjà améliorée.
+        public static string UpgradeGain(ArcanaCombat k, CardInst c)
+        {
+            if (k == null || c == null || c.Up || c.Def.Kind == CardKind.Malediction) return "";
+            ArcanaCard d = c.Def;
+            var up = new CardInst { Def = d, Up = true, Mention = c.Mention };
+            var parts = new List<string>();
+            int cost = ArcanaCombat.PrintedCost(c), upCost = ArcanaCombat.PrintedCost(up);
+            if (!d.CostX && upCost < cost) parts.Add("coûte " + upCost + " énergie au lieu de " + cost);
+            foreach (Fx fx in d.Effects)
+            {
+                int a = k.Value(c, fx), b = k.Value(up, fx);
+                string s = b + " au lieu de " + a;
+                if (a != b && !parts.Contains(s)) parts.Add(s);
+            }
+            if (d.Kind == CardKind.Pouvoir && d.Passive != PassiveKind.None && !d.UpCost)
+                parts.Add(d.PassiveValue + Math.Max(1, d.PassiveValue / 2) + " au lieu de " + d.PassiveValue);
+            if (d.CostX) parts.Add("X compte 1 de plus");
+            if (d.Exhaust && d.UpKeep) parts.Add("elle ne se Mue plus");
+            if (parts.Count == 0) return "";
+            string all = string.Join(", ", parts);
+            return char.ToUpper(all[0]) + all.Substring(1) + ".";
+        }
+
         public static string Describe(ArcanaCatalog cat, ArcanaCard d, bool up = false)
         {
             var k = new ArcanaCombat(cat, new Rng(1));

@@ -759,7 +759,7 @@ namespace Deck.Rules.Flow
                 {
                     ArcanaCard fc = Run.GiveForbidden(i);
                     if (fc != null) _events.Add(new FlowEvent { kind = "souvenir_interdit", vis = 1, forPlayer = i, card = fc.Id, vfx = fc.Vfx ?? fc.Id, key = fc.Id,
-                        text = "Un souvenir te revient : « " + fc.Name + " ». " + fc.Text });
+                        text = "Un souvenir te revient : « " + fc.Name + " ». " + ArcanaText.Describe(_describer, null, new CardInst { Def = fc }) });
                 }
             Jingle("jingle_victoire");
             Narrate(wasBoss ? "gardien_vaincu" : k.HeroHpLost == 0 ? "victoire_propre" : "victoire");
@@ -1549,6 +1549,7 @@ namespace Deck.Rules.Flow
             return new CardV
             {
                 upName = canUp ? after.Label : "", upText = canUp ? ArcanaText.Describe(_describer, null, after) : "", upCost = canUp ? BaseCost(after) : 0,
+                upGain = canUp ? ArcanaText.UpgradeGain(_describer, c) : "",
                 index = index, id = d.Id, name = c.Label, text = ArcanaText.Describe(_describer, null, c), cost = BaseCost(c),
                 aim = (int)d.Aim, kind = KindName(d.Kind), classId = Frame(d), rarity = d.Rarity.ToString().ToLowerInvariant(),
                 glyph = Glyph(d.Effects.Count > 0 ? d.Effects[0].Op.ToString() : "", d.Kind), up = c.Up, louche = d.Louche,
