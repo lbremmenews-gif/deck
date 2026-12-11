@@ -1,10 +1,10 @@
 # Rend toutes les versions des films, une par tablée (et par possédé pour la fusion et la fin), avec leur son.
 #   python3 lot.py                  → tout (on peut l'arrêter et le relancer : ce qui est fini n'est pas refait)
-#   python3 lot.py intro            → seulement les intros (ou : fusion, fin, revelation, delivrance ; ces deux-là ne sont pas dans « tout »)
+#   python3 lot.py intro            → seulement les intros (ou : fusion, fin, revelation, delivrance, defaite ; ces trois-là ne sont pas dans « tout »)
 #   python3 lot.py tout serpent-crapaud-rat-hibou   → seulement cette tablée
 # Sortie : lot/intro_<tablée>.mp4, lot/fusion_<tablée>_<possédé>.mp4, lot/fin_<tablée>_<possédé>.mp4
 # <tablée> : ses classes dans l'ordre serpent, crapaud, rat, hibou, poisson, chien, jointes par « - ».
-# Avant : python3 son_intro.py toutes ; python3 son_fusion.py ; python3 son_victoire.py porteur_devant ; python3 son_victoire.py porteur_milieu ; python3 son_revelation.py tous ; python3 son_delivrance.py tous
+# Avant : python3 son_intro.py toutes ; python3 son_fusion.py ; python3 son_victoire.py porteur_devant ; python3 son_victoire.py porteur_milieu ; python3 son_revelation.py tous ; python3 son_delivrance.py tous ; python3 son_defaite.py tous
 import itertools, json, os, subprocess, sys, time
 
 ICI = os.path.dirname(os.path.abspath(__file__)); os.chdir(ICI)
@@ -40,6 +40,7 @@ def travaux(quoi='tout', seule=None):
             if quoi in ('tout', 'fusion'): out.append(('fusion_%s_%s' % (k, CLASSE[poss]), 'fusion', o, 'out/fusion.wav'))
             if quoi in ('tout', 'fin'): out.append(('fin_%s_%s' % (k, CLASSE[poss]), 'victoire', o, 'out/victoire_%s.wav' % porteur(p, poss)))
             if quoi == 'revelation': out.append(('revelation_%s_%s' % (k, CLASSE[poss]), 'revelation', o, 'out/revelation_%s.wav' % poss))
+            if quoi == 'defaite': out.append(('defaite_%s_%s' % (k, CLASSE[poss]), 'defaite', o, 'out/defaite_w%d.wav' % sum(n in ('toad', 'rat') for n in p if n != poss)))
             if quoi == 'delivrance': out.append(('delivrance_%s_%s' % (k, CLASSE[poss]), 'delivrance', o, 'out/delivrance_%s_%s.wav' % (k, poss)))
     return out
 

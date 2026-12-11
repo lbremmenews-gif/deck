@@ -324,7 +324,8 @@ namespace Deck.UI
     /// <summary>
     /// Le nom du fichier de chaque film, d'après les héros de la table (voir lot.py dans l'atelier) :
     /// intro_&lt;clé&gt;, fusion_&lt;clé&gt;_&lt;possédé&gt;, fin_&lt;clé&gt;_&lt;possédé&gt;, revelation_&lt;clé&gt;_&lt;possédé&gt;,
-    /// delivrance_&lt;clé&gt;_&lt;démasqué&gt; (le possédé démasqué au tribunal ou au Jugement).
+    /// delivrance_&lt;clé&gt;_&lt;démasqué&gt; (le possédé démasqué au tribunal ou au Jugement),
+    /// defaite_&lt;clé&gt;_&lt;possédé&gt; (Melchisédech l'emporte).
     /// La clé : les quatre classes de la table dans l'ordre serpent, crapaud, rat, hibou, poisson, chien, jointes par « - ».
     /// Une version manque : celle des quatre héros d'entrée sert (si le possédé en fait partie), sinon pas de film.
     /// </summary>
@@ -351,6 +352,7 @@ namespace Deck.UI
         public static string Fin(IEnumerable<string> classIds, string possessed) => Pick("fin_", classIds, possessed);
         public static string Revelation(IEnumerable<string> classIds, string hero) => Pick("revelation_", classIds, hero);
         public static string Delivrance(IEnumerable<string> classIds, string freed) => Pick("delivrance_", classIds, freed);
+        public static string Defaite(IEnumerable<string> classIds, string possessed) => Pick("defaite_", classIds, possessed);
 
         private static string Pick(string film, IEnumerable<string> classIds, string possessed)
         {

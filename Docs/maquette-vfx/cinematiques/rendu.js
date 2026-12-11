@@ -8,7 +8,7 @@
 // OUT=nom.jpg devant « planche » ou « image » change le nom du fichier (pour en rendre plusieurs à la fois).
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const HERE = __dirname, VFX = require('path').resolve(__dirname, '..');
-const FILES = ['moteur.js', 'acteurs.js', 'gestes.js', 'fusion.js', 'livre.js', 'decor.js', 'victoire.js', 'victoire2.js', 'fusionfilm.js', 'revelation.js', 'introkit.js', 'intro.js', 'intro2.js', 'delivrance.js', 'essai.js', 'cartes.js', 'apercus.js'];
+const FILES = ['moteur.js', 'acteurs.js', 'gestes.js', 'fusion.js', 'livre.js', 'decor.js', 'victoire.js', 'victoire2.js', 'fusionfilm.js', 'revelation.js', 'introkit.js', 'intro.js', 'intro2.js', 'delivrance.js', 'defaite.js', 'essai.js', 'cartes.js', 'apercus.js'];
 // Les vraies pièces du jeu (images de l'interface, illustrations de cartes, polices) : l'intro les anime.
 const UNITY = path.resolve(VFX, '../../Unity/Assets/_Project');
 const UI = ['boule_socle', 'boule_verre', 'boule_brume', 'boule_reflet', 'boule_rayons', 'boule_lueur', 'boule_eclat', 'picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto_bouclier', 'picto_eclair', 'picto_inconnu', 'picto_oeil', 'picto_fleche', 'picto_etoile',
