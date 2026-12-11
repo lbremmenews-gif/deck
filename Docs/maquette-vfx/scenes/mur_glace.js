@@ -3,24 +3,42 @@
 // son panneau « BORD DU MONDE ». Il neige, le vent souffle.
 window.SCENES = window.SCENES || {};
 window.SCENES.mur_glace = S => {
-  const { C, K } = S;
+  const { C, K, P } = S;
   const ICE = '#cfe6ef', ICE2 = '#9fc6d6';
   S.layout('objets');
+  S.sansFiche();
   S.decor((x, r) => {
-    S.sky(x, 0, 300, '#e9eef0', '#f3f1ea');
-    // le mur : il monte plus haut que l'écran
-    K.shape(x, r, [[-10, -10], [1930, -10], [1930, 640], [-10, 660]], ICE, 6);
-    for (let i = 0; i < 18; i++) { const cx = 40 + i * 110 + r() * 40; K.line(x, r, [[cx, 0], [cx + r() * 30 - 15, 640]], 2, ICE2, 0.5); }
+    // le mur : il monte plus haut que l'écran, bleu profond en haut, presque blanc au pied
+    P.ciel(x, 0, 700, [[0, '#1f4f86'], [0.5, '#5f9cc4'], [1, '#cfe6ef']]);
+    for (let i = 0; i < 16; i++) { const x0 = -30 + i * 128 + r() * 30, w = 80 + r() * 90; x.save(); x.globalAlpha = 0.12 + r() * 0.2; P.poly(x, [[x0, -10], [x0 + w, -10], [x0 + w + r() * 60 - 30, 690], [x0 + r() * 40 - 20, 690]], i % 2 ? '#ffffff' : '#123a6a'); x.restore(); }
+    for (let i = 0; i < 18; i++) { const cx = 40 + i * 110 + r() * 40; K.line(x, r, [[cx, 0], [cx + r() * 30 - 15, 260 + r() * 380]], 2, '#2f6f9a', 0.5); }
     for (let i = 0; i < 9; i++) { const sx = 500 + r() * 1400, sy = 300 + r() * 300; K.line(x, r, [[sx, sy], [sx + 60 + r() * 80, sy + r() * 40 - 20]], 1.4, '#ffffff', 0.4); }
-    // la banquise
-    K.shape(x, r, [[-10, 650], [1930, 630], [1930, 1090], [-10, 1090]], '#f4f6f4', 6);
+    // pris dans la glace, très haut : un galion, un petit avion, une chaussette. Personne n'en parle.
+    x.save(); x.globalAlpha = 0.24;
+    K.shape(x, r, [[556, 372], [716, 372], [694, 410], [580, 410]], '#0c2a52', 0); [[600, 372, 280], [640, 372, 262], [676, 372, 290]].forEach(m => { K.line(x, r, [[m[0], m[1]], [m[0], m[2]]], 4, '#0c2a52', 0.2); K.shape(x, r, [[m[0] + 4, m[2] + 8], [m[0] + 34, m[2] + 30], [m[0] + 4, m[2] + 62]], '#0c2a52', 0); });
+    K.shape(x, r, [[80, 420], [230, 400], [250, 412], [232, 424], [86, 436]], '#0c2a52', 0); K.shape(x, r, [[150, 408], [176, 372], [190, 372], [180, 410]], '#0c2a52', 0); K.shape(x, r, [[140, 424], [180, 462], [194, 460], [172, 422]], '#0c2a52', 0);
+    K.shape(x, r, [[770, 210], [790, 210], [792, 250], [816, 262], [810, 276], [772, 268]], '#0c2a52', 0);
+    x.restore();
+    S.text(x, 'TRAITÉ DE 1959', 690, 110, 16, '#bfe0ee', { spacing: 4, rot: -0.02 });
+    // des stalactites au premier rang, et la brume du pied
+    for (let i = 0; i < 9; i++) { const cx = 520 + i * 44 + r() * 20, h = 30 + r() * 60; K.shape(x, r, [[cx - 9, 280], [cx + 9, 280], [cx, 280 + h]], '#e6f4f8', 2.5); }
+    P.brume(x, 430, 700, '236,248,255', 0, 0.8);
+    // la banquise : la neige en dunes, l'ombre bleue du mur
+    P.forme(x, r, [[-10, 650], [1930, 630], [1930, 1090], [-10, 1090]], '#f8fbfb', '#9dbcd8', 6);
+    { const g = x.createLinearGradient(0, 640, 0, 780); g.addColorStop(0, 'rgba(40,90,150,0.4)'); g.addColorStop(1, 'rgba(40,90,150,0)'); x.fillStyle = g; x.fillRect(0, 644, 1920, 140); }
+    [[140, 880, 300, 40], [640, 1000, 420, 50], [1300, 900, 520, 60], [1750, 1010, 300, 40], [420, 1040, 300, 30]].forEach(q => { P.ombre(x, q[0] + 30, q[1] + 14, q[2], q[3] * 0.8, 0.25, '#2a5a96'); x.save(); x.globalAlpha = 0.9; K.blob(x, r, q[0], q[1], q[2], q[3], '#ffffff', 0); x.restore(); K.line(x, r, [[q[0] - q[2] * 0.7, q[1] - q[3] * 0.6], [q[0], q[1] - q[3]], [q[0] + q[2] * 0.7, q[1] - q[3] * 0.6]], 2, '#7fa6c8', 2); });
     K.line(x, r, [[0, 760], [860, 744]], 2, ICE2, 0.4);
-    // le panneau, planté dans la neige
+    // le panneau, planté dans la neige, et sa lanterne
+    P.ombre(x, 716, 786, 70, 10, 0.4, '#123a6a');
     K.line(x, r, [[700, 520], [700, 780]], 8, C.WOOD2, 0.2);
-    S.box(x, r, 560, 470, 840, 560, C.CREAM, 5);
+    P.forme(x, r, [[560, 470], [840, 470], [840, 560], [560, 560]], '#f7efd8', '#d9c9a0', 5);
     S.text(x, 'BORD DU MONDE', 700, 498, 20, C.RED, { spacing: 2 }); S.text(x, 'NE PAS NOURRIR', 700, 524, 13, C.INK, { spacing: 1 }); S.text(x, 'LES MANCHOTS', 700, 542, 13, C.INK, { spacing: 1 });
-    S.text(x, 'TRAITÉ DE 1959', 380, 120, 16, '#7aa8bc', { spacing: 4, rot: -0.02 });
+    K.line(x, r, [[700, 470], [700, 440], [740, 432]], 4, C.INK, 0.3); P.forme(x, r, [[728, 434], [752, 434], [756, 466], [724, 466]], '#ffe7a0', '#f0a840', 3);
+    // la lumière : le soir polaire, bleu, et la lanterne
+    P.lumiere(x, { ombre: '#0a2452', force: 0.52, feux: [{ x: 740, y: 470, r: 420, k: 1, c: '255,200,120', a: 0.4 }, { x: 330, y: 640, r: 460, k: 0.7 }, { x: 1313, y: 560, r: 760, k: 0.7 }, { x: 450, y: 940, r: 520, sy: 0.4, k: 0.8 }] });
+    S.fiche(x);
     S.support(x, r, 'pierre', { fill: '#eef2f0' });
+    P.vignette(x, 0.5, 760, 560, 700, 1350, '4,16,44');
   });
   // l'échelle, posée contre le mur : escalader
   const ladder = S.piece('echelle', 90, 290, 260, 530, (x, r) => {

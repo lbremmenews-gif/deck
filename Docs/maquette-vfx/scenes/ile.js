@@ -3,29 +3,41 @@
 // avec ses enveloppes (la prendre). Une caméra clignote, le moteur ronfle, les vagues.
 window.SCENES = window.SCENES || {};
 window.SCENES.ile = S => {
-  const { C, K } = S;
+  const { C, K, P } = S;
   S.layout('objets');
+  S.sansFiche();
   S.decor((x, r) => {
-    S.sky(x, 0, 520, '#cfe3e6', '#f2ead2');
-    // la mer, l'île au loin, son temple à rayures et ses palmiers
-    K.shape(x, r, [[-10, 500], [1930, 500], [1930, 1090], [-10, 1090]], '#5fa3b0', 5);
-    for (let i = 0; i < 16; i++) { const wx = r() * 860, wy = 560 + r() * 180; K.line(x, r, [[wx, wy], [wx + 26, wy - 6], [wx + 52, wy]], 2, '#d7eef0', 0.5); }
-    K.blob(x, r, 520, 500, 260, 46, '#e2cf97', 5);
-    S.box(x, r, 470, 404, 590, 480, '#f1e7cf', 4); for (let k = 0; k < 4; k++) S.box(x, r, 476 + k * 30, 410, 490 + k * 30, 478, '#3b6fa8', 0);
-    K.blob(x, r, 530, 400, 64, 30, '#d9a531', 4);
-    [[380, 470], [660, 466]].forEach(q => { K.line(x, r, [[q[0], q[1]], [q[0] + 10, q[1] - 110]], 7, C.WOOD, 0.2); [-1, 1].forEach(sd => K.line(x, r, [[q[0] + 10, q[1] - 110], [q[0] + 10 + sd * 60, q[1] - 80]], 6, C.GREEN, 0.2)); });
-    // les caméras sur leurs poteaux
+    // le soir sur la mer : le soleil se couche juste derrière l'île, la mer le renvoie jusqu'au ponton
+    P.ciel(x, 0, 510, [[0, '#3a3a7a'], [0.45, '#b8608a'], [0.8, '#f6a05a'], [1, '#fbe09a']]);
+    P.lueur(x, 520, 480, 560, '255,214,130', 0.6); K.blob(x, r, 520, 470, 70, 70, '#fff2c0', 3);
+    [[1500, 200, 520, 90], [150, 300, 300, 50], [900, 130, 380, 60]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3], '#f6b48a', 3, { ventre: '120,60,120', ventreA: 0.6 }));
+    // la mer
+    P.forme(x, r, [[-10, 500], [1930, 500], [1930, 1090], [-10, 1090]], '#3f8aa0', '#0c2a4a', 5);
+    x.save(); x.globalCompositeOperation = 'screen'; for (let i = 0; i < 46; i++) { const t = i / 46, wy = 506 + t * t * 520, w = 30 + t * 220 * (0.5 + r()); x.globalAlpha = 0.5 * (1 - t * 0.6); x.fillStyle = '#ffdf9a'; x.fillRect(520 - w / 2 + (r() - 0.5) * 60 * t, wy, w, 2 + t * 4); } x.restore();
+    for (let i = 0; i < 22; i++) { const wx = r() * 1900, wy = 540 + r() * 480; K.line(x, r, [[wx, wy], [wx + 26, wy - 6], [wx + 52, wy]], 2, '#bfe6ea', 0.5); }
+    // l'île, à contre-jour : son temple à rayures, ses palmiers, ses caméras
+    P.forme(x, r, K.ellipsePts(520, 500, 260, 46, 30), '#e2c98a', '#8a6a4a', 5);
+    P.forme(x, r, [[470, 404], [590, 404], [590, 480], [470, 480]], '#f1e7cf', '#c9b08a', 4); for (let k = 0; k < 4; k++) S.box(x, r, 476 + k * 30, 410, 490 + k * 30, 478, '#3b6fa8', 0);
+    P.forme(x, r, K.ellipsePts(530, 400, 64, 30, 20), '#f0c552', '#b8862a', 4);
+    [[380, 470], [660, 466]].forEach(q => { K.line(x, r, [[q[0], q[1]], [q[0] + 4, q[1] - 60], [q[0] + 10, q[1] - 110]], 7, '#4a3020', 0.2); [[-70, -20], [-56, 16], [-20, -44], [30, -46], [62, 12], [74, -22]].forEach(f => K.line(x, r, [[q[0] + 10, q[1] - 110], [q[0] + 10 + f[0] * 0.6, q[1] - 122 + f[1] * 0.3], [q[0] + 10 + f[0], q[1] - 110 + f[1] + 26]], 6, '#2a5a3a', 0.4)); });
     [[300, 470], [740, 470]].forEach(q => { K.line(x, r, [[q[0], q[1]], [q[0], q[1] - 70]], 4, C.INK, 0.2); S.box(x, r, q[0] - 16, q[1] - 86, q[0] + 18, q[1] - 66, C.NIGHT, 3); });
     // le ponton
-    K.shape(x, r, [[40, 1000], [820, 1000], [760, 700], [100, 700]], '#c99a5b', 6);
+    P.ombre(x, 430, 1004, 430, 26, 0.5, '#061a30');
+    P.forme(x, r, [[40, 1000], [820, 1000], [760, 700], [100, 700]], '#d9aa6a', '#7a5230', 6);
     for (let k = 0; k < 10; k++) K.line(x, r, [[96 - k * 6, 730 + k * 28], [764 + k * 6, 730 + k * 28]], 2, C.WOOD2, 0.4);
-    // le jet, en haut à gauche sous la fiche des PV
-    K.shape(x, r, [[40, 360], [420, 330], [470, 350], [420, 380], [60, 392]], '#f4f1ea', 5);
-    K.shape(x, r, [[200, 350], [270, 290], [300, 290], [260, 352]], '#e4dfd4', 4);
-    for (let k = 0; k < 6; k++) K.blob(x, r, 150 + k * 40, 358, 9, 7, '#5fa3b0', 2);
-    S.vignette(x, 0.15, 450, 700, 500, 1300);
+    [[100, 700], [760, 700]].forEach(q => { K.line(x, r, [[q[0], q[1] + 20], [q[0], q[1] - 46]], 12, '#4a3020', 0.2); P.forme(x, r, [[q[0] - 12, q[1] - 78], [q[0] + 12, q[1] - 78], [q[0] + 14, q[1] - 46], [q[0] - 14, q[1] - 46]], '#ffe7a0', '#f0a840', 3); });
+    // le jet, moteur qui tourne
+    P.forme(x, r, [[40, 360], [420, 330], [470, 350], [420, 380], [60, 392]], '#fbf8f0', '#b9b0c8', 5);
+    P.forme(x, r, [[200, 350], [270, 290], [300, 290], [260, 352]], '#ece6dc', '#a8a0b8', 4);
+    for (let k = 0; k < 6; k++) K.blob(x, r, 150 + k * 40, 358, 9, 7, '#ffd98a', 2);
+    // la lumière : le soir violet, le soleil dans le dos de l'île, les deux lanternes du ponton
+    P.lumiere(x, { ombre: '#2a1650', force: 0.44, feux: [{ x: 520, y: 470, r: 640, k: 1 }, { x: 100, y: 640, r: 260, k: 0.9, c: '255,200,120', a: 0.35 }, { x: 760, y: 640, r: 260, k: 0.9, c: '255,200,120', a: 0.35 }, { x: 430, y: 880, r: 520, sy: 0.5, k: 0.8 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
+    S.fiche(x);
     S.support(x, r, 'feuille');
+    P.vignette(x, 0.5, 760, 560, 700, 1350, '20,8,40');
   });
+  S.halo(100, 640, 110, { min: 0.6, T: 2.2 }); S.halo(760, 640, 110, { min: 0.6, T: 2.7, phase: 1 });
+  { const reflet = k => S.piece('reflet_' + k, 300, 500, 440, 200, (x, r) => { const rr = K.rnd(30 + k); x.fillStyle = 'rgba(255,226,150,0.6)'; for (let i = 0; i < 16; i++) { const t = rr(), w = 20 + t * 110; x.fillRect(520 - w / 2 + (rr() - 0.5) * 50, 510 + t * 180, w, 2 + t * 3); } }, { brut: 1 }); S.calque({ frames: [reflet(0), reflet(1), reflet(2)], durees: [0.5, 0.5, 0.5], alphaMin: 0.5, alphaT: 2 }); }
   // la caméra : sa petite lumière rouge clignote
   const led = S.piece('voyant', 726, 386, 30, 30, (x, r) => K.blob(x, r, 741, 401, 6, 6, '#ff3b2a', 0));
   S.calque({ frames: [led, ''], durees: [0.5, 0.9] });

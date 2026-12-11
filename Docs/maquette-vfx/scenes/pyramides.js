@@ -3,24 +3,40 @@
 // chaise longue sous un parasol (regarder). Les soucoupes flottent et bourdonnent.
 window.SCENES = window.SCENES || {};
 window.SCENES.pyramides = S => {
-  const { C, K } = S;
+  const { C, K, P } = S;
   S.layout('objets');
+  S.sansFiche();
   S.decor((x, r) => {
-    S.sky(x, 0, 700, '#f0d9a2', '#f6ead0');
-    K.blob(x, r, 1820, 120, 70, 70, '#f6c05a', 0);
-    K.shape(x, r, [[-10, 700], [600, 680], [1930, 700], [1930, 1090], [-10, 1090]], '#e2c27a', 6);
-    for (let i = 0; i < 10; i++) K.line(x, r, [[r() * 860, 740 + r() * 200], [r() * 860 + 60, 740 + r() * 200]], 1.4, '#c9a75c', 0.5);
-    // la pyramide sans sa pointe
-    K.shape(x, r, [[180, 700], [380, 400], [520, 400], [720, 700]], '#d8b46a', 7);
+    // le désert à midi : un ciel blanc de chaleur, des dunes, deux autres pyramides finies au loin, et le chantier
+    P.ciel(x, 0, 710, [[0, '#e0a050'], [0.5, '#f6d08a'], [1, '#fbeecb']]);
+    P.lueur(x, 790, 250, 600, '255,250,220', 0.7); K.rays(x, r, 790, 250, 62, 80, 104, 16, '#f6c542', '#e8842c', 3); K.blob(x, r, 790, 250, 54, 54, '#fff2b0', 4);
+    [[1560, 700, 300, 220], [1230, 700, 200, 150], [60, 700, 220, 150]].forEach(q => { P.forme(x, r, [[q[0] - q[2] / 2, q[1]], [q[0], q[1] - q[3]], [q[0] + q[2] / 2, q[1]]], '#e6c48a', '#d0a868', 3); x.save(); x.globalAlpha = 0.25; P.poly(x, [[q[0], q[1] - q[3]], [q[0] + q[2] / 2, q[1]], [q[0] + q[2] * 0.15, q[1]]], '#7a4a2a'); x.restore(); });
+    P.brume(x, 520, 710, '255,240,200', 0, 0.55);
+    P.collines(x, r, 706, 50, [0.4, 0.8, 0.3, 0.6, 1, 0.5, 0.7, 0.3, 0.6], '#f0cc80', '#dcae5e', 3.5, 760);
+    P.forme(x, r, [[-10, 700], [600, 680], [1930, 700], [1930, 1090], [-10, 1090]], '#f0d088', '#b0763a', 6);
+    for (let i = 0; i < 24; i++) { const sx = r() * 1900, sy = 740 + r() * 320; x.save(); x.globalAlpha = 0.5; K.line(x, r, [[sx, sy], [sx + 40 + r() * 80, sy - 3 + r() * 6]], 1.6, '#b0763a', 1.5); x.restore(); }
+    // la pyramide sans sa pointe : une face au soleil, une face à l'ombre, un échafaudage
+    P.ombre(x, 560, 712, 330, 22, 0.4, '#7a4a2a');
+    P.forme(x, r, [[180, 700], [380, 400], [520, 400], [720, 700]], '#f0cc80', '#c9984e', 7);
+    x.save(); x.globalAlpha = 0.28; P.poly(x, [[450, 400], [520, 400], [720, 700], [520, 700]], '#6a3a1a'); x.restore();
     for (let k = 1; k < 7; k++) K.line(x, r, [[380 - k * 28.5, 400 + k * 43], [520 + k * 28.5, 400 + k * 43]], 2, '#b08a46', 0.5);
+    for (let k = 0; k < 7; k++) for (let i = 0; i < 4 + k; i++) { const yy = 400 + k * 43, x0 = 380 - k * 28.5, w = (140 + k * 57) / (4 + k); K.line(x, r, [[x0 + i * w + (k % 2) * w / 2, yy], [x0 + i * w + (k % 2) * w / 2, yy + 43]], 1.4, '#b08a46', 0.3); }
     K.line(x, r, [[380, 400], [520, 400]], 4, C.INK, 0.2);
+    [[200, 700, 300, 520], [240, 700, 340, 520]].forEach(l => K.line(x, r, [[l[0], l[1]], [l[2], l[3]]], 4, '#7a5a3a', 0.3)); [0, 1, 2].forEach(k => K.line(x, r, [[214 + k * 34, 676 - k * 60], [256 + k * 34, 676 - k * 60]], 4, '#7a5a3a', 0.2));
     // le contremaître à antennes
-    K.blob(x, r, 790, 620, 28, 60, '#9fb097', 5); K.blob(x, r, 790, 540, 30, 30, '#9fb097', 5);
-    K.blob(x, r, 780, 536, 8, 10, C.INK, 0); K.blob(x, r, 800, 536, 8, 10, C.INK, 0);
+    P.ombre(x, 810, 684, 60, 8, 0.45, '#7a4a2a');
+    P.forme(x, r, K.ellipsePts(790, 620, 28, 60, 20), '#b4c8aa', '#6a8a66', 5); P.forme(x, r, K.ellipsePts(790, 540, 30, 30, 20), '#b4c8aa', '#7a9a76', 5);
+    K.blob(x, r, 780, 536, 8, 10, C.INK, 0); K.blob(x, r, 800, 536, 8, 10, C.INK, 0); K.blob(x, r, 778, 532, 2.5, 3, '#ffffff', 0); K.blob(x, r, 798, 532, 2.5, 3, '#ffffff', 0);
     [[778, 512, 766, 480], [802, 512, 814, 480]].forEach(l => { K.line(x, r, [[l[0], l[1]], [l[2], l[3]]], 2, C.INK, 0.2); K.blob(x, r, l[2], l[3], 5, 5, C.RED, 0); });
     K.blob(x, r, 818, 610, 8, 8, '#f1e7cf', 2);
+    // la lumière : tout est blanc de soleil, les ombres sont courtes et mauves
+    P.lumiere(x, { ombre: '#6a3a5a', force: 0.26, feux: [{ x: 790, y: 250, r: 700, k: 1 }, { x: 450, y: 700, r: 640, k: 0.9 }, { x: 1313, y: 560, r: 760, k: 0.7 }] });
+    S.fiche(x);
     S.support(x, r, 'pierre', { fill: '#efe2c0' });
+    P.vignette(x, 0.4, 760, 560, 720, 1350, '70,30,20');
   });
+  S.partage('scene_rais', 790 - 420, 250 - 420, 840, 840, { alphaMin: 0.3, alphaT: 5, rot: 8, rotT: 30 });
+  { const chaleur = k => S.piece('chaleur_' + k, 0, 640, 880, 90, (x, r) => { const rr = K.rnd(60 + k); x.strokeStyle = 'rgba(255,250,230,0.5)'; x.lineWidth = 2; for (let i = 0; i < 9; i++) { const px = rr() * 800, py = 660 + rr() * 50; x.beginPath(); x.moveTo(px, py); x.bezierCurveTo(px + 20, py - 6, px + 40, py + 6, px + 70, py); x.stroke(); } }, { brut: 1 }); S.calque({ frames: [chaleur(0), chaleur(1)], durees: [0.4, 0.4], alphaMin: 0.3, alphaT: 2 }); }
   // une soucoupe-grue qui flotte au-dessus, son câble pend vers la pointe manquante
   const crane = S.piece('soucoupe', 300, 290, 300, 120, (x, r) => {
     K.blob(x, r, 450, 330, 120, 22, '#c9ccd0', 5); K.blob(x, r, 450, 316, 50, 26, '#a9cbe0', 4);

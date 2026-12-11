@@ -5,7 +5,7 @@
 // Les dessins de lui et des singes reprennent ceux de etats.js (carte_christ, singe_danse_a/b), en grand. Caricature : jamais de nom.
 window.SCENES = window.SCENES || {};
 window.SCENES.christ = S => {
-  const { C, K } = S, U = window.inkUI, INK = C.INK;
+  const { C, K, P } = S, U = window.inkUI, INK = C.INK;
   S.textes({
     name: 'Le Christ cosmique', mode: 'Secret', vocal: false,
     text: "Une chambre au bout d'un couloir qui n'en finit pas. Il vous reçoit debout sur son lit, en robe blanche, et joue de la flûte de Pan ; des petits singes dansent en rond à ses pieds. Il propose de vous imposer les mains. Derrière vous, une lucarne et une longue-vue donnent sur tout l'étage.",
@@ -45,17 +45,18 @@ window.SCENES.christ = S => {
 
   S.decor((x, r) => {
     // le papier peint cosmique : bleu nuit, étoiles, planètes à anneaux, une lune
-    S.sky(x, 0, 1080, '#18214a', '#2c3a70');
+    P.ciel(x, 0, 1080, [[0, '#0e1440'], [0.5, '#22307a'], [0.8, '#3a3a86'], [1, '#2c2a60']]);
+    // des nébuleuses peintes sur le papier peint
+    [[330, 200, 420, '190,90,200', 0.3], [900, 560, 520, '80,170,220', 0.22], [1500, 240, 480, '230,120,150', 0.24], [1750, 760, 380, '120,220,200', 0.18], [60, 720, 360, '120,110,240', 0.25]].forEach(n => P.lueur(x, n[0], n[1], n[2], n[3], n[4], 0.6));
     const calm = (px, py) => px < 500 && py < 285;   // la colonne des PV des autres (x 0 à 490, y 66 à 270) reste calme
     for (let i = 0; i < 70; i++) { const sx = r() * 1920, sy = r() * 860; if (calm(sx, sy)) continue; K.blob(x, r, sx, sy, 1.4 + r() * 1.6, 1.4 + r() * 1.6, '#f1e7cf', 0); }
     for (let i = 0; i < 16; i++) { const sx = 40 + r() * 1840, sy = 60 + r() * 760, k = 0.6 + r() * 0.6; if (!calm(sx, sy)) star4(x, r, sx, sy, k); }
     [[690, 104, 26, C.RED], [820, 230, 18, C.ORANGE], [1836, 66, 14, C.SAGE]].forEach(p => { K.blob(x, r, p[0], p[1], p[2], p[2], p[3], 3.5); K.line(x, r, [[p[0] - p[2] * 1.8, p[1] + p[2] * 0.4], [p[0] + p[2] * 1.8, p[1] - p[2] * 0.4]], 3, C.CREAM, 1); });
     // la plinthe et le plancher
-    K.shape(x, r, [[-10, 846], [1930, 846], [1930, 1090], [-10, 1090]], '#5b3f2a', 6);
-    for (let i = 0; i < 9; i++) K.line(x, r, [[-10, 870 + i * 26], [1930, 870 + i * 26]], 1.6, '#3f2b1c', 0.6);
+    P.plancher(x, r, 846, 1090, CX, { c0: '#7a5236', c1: '#24160f', n: 16, vy: 560, large: 3400 });
     K.shape(x, r, [[-10, 836], [1930, 836], [1930, 852], [-10, 852]], '#c9bb94', 4);
     // le tapis rond sous le lit
-    K.blob(x, r, CX, 920, 330, 62, '#8c2f4a', 6); K.blob(x, r, CX, 920, 290, 48, null, 2.5); K.blob(x, r, CX, 920, 200, 30, '#b5486a', 3);
+    P.forme(x, r, K.ellipsePts(CX, 920, 330, 62, 36), '#a83a5a', '#5a1c34', 6); K.blob(x, r, CX, 920, 290, 48, null, 2.5); K.blob(x, r, CX, 920, 200, 30, '#b5486a', 3);
     // sa photo encadrée, au mur, avec son auréole : il est très sûr de lui
     x.save(); x.translate(780, 380); x.rotate(0.05);
     S.box(x, r, -62, -78, 62, 78, '#d9a531', 6); S.box(x, r, -48, -64, 48, 64, '#cfe0f0', 4);
@@ -85,7 +86,12 @@ window.SCENES.christ = S => {
       [[-48, 72, 0.5], [-18, 78, 0.45], [22, 70, 0.5], [50, 80, 0.45], [36, 46, 0.35]].forEach(q => star4(x, r, q[0], q[1], q[2], C.YELLOW));
       [-1, 1].forEach(m => K.shape(x, r, [[m * 56, 94], [m * 64, 94], [m * 64, 104], [m * 56, 104]], BED, 3.5));
     });
-    S.vignette(x, 0.35, 520, 560, 380, 1150, '8,10,24');
+    // la lumière : la nuit, la lampe à lave, la lucarne qui pose un rond de lune sur le plancher, et lui qui éclaire un peu
+    const MOON = [[110, 360], [270, 360], [560, 1100], [180, 1100]];
+    P.ombre(x, CX, 880, 230, 26, 0.6);
+    P.lumiere(x, { ombre: '#050720', force: 0.58, flou: 26, feux: [{ x: 560, y: 470, r: 520, k: 1, c: '255,236,180', a: 0.2 }, { x: 796, y: 690, r: 330, k: 0.9, c: '232,132,44', a: 0.45 }, { x: 190, y: 430, r: 250, k: 0.9, c: '150,180,255', a: 0.3 }, { x: 1313, y: 560, r: 760, k: 0.6 }, { x: 380, y: 960, r: 420, sy: 0.4, k: 0.7 }], formes: [c => P.poly(c, MOON, 'rgba(255,255,255,0.55)')] });
+    P.rayon(x, MOON, '150,180,255', 0.1, 26);
+    P.vignette(x, 0.55, 620, 560, 620, 1300, '4,6,22');
     S.support(x, r, 'feuille');
   });
 
@@ -152,6 +158,8 @@ window.SCENES.christ = S => {
   const door = S.piece('porte_loin', 196, 380, 60, 60, (x, r) => { S.glow(x, 226, 408, 26, 0.9, '255,214,120'); K.shape(x, r, [[220, 416], [220, 400], [226, 394], [232, 400], [232, 416]], C.YELLOW, 2); });
   S.calque({ frames: [door], alphaMin: 0.25, alphaT: 2.6 });
   // les étoiles du papier peint qui clignent
+  S.halo(560, 300, 210, { c: 'or', min: 0.5, T: 2.4 });
+  S.partage('scene_poudre', 120, 320, 620, 620, { bob: 30, bobT: 15, bx: 20, alphaMin: 0.2, alphaT: 6 });
   const tw = k => S.piece('etoiles_' + k, 0, 40, 860, 760, (x, r) => { const rr = K.rnd(80 + k); for (let i = 0; i < 10; i++) { const sx = 10 + rr() * 840, sy = 60 + rr() * 720; if (sx < 500 && sy < 285) continue; K.line(x, r, [[sx - 6, sy], [sx + 6, sy]], 2.4, '#fffbe8', 0.1); K.line(x, r, [[sx, sy - 6], [sx, sy + 6]], 2.4, '#fffbe8', 0.1); } });
   S.calque({ frames: [tw(0), tw(1), ''], durees: [0.7, 0.7, 0.5] });
   // les bruits : sa flûte, et les singes qui piaillent
