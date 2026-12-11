@@ -13,6 +13,9 @@ namespace Deck.UI
     {
         /// <summary>Volume de la voix, de 0 à 1, et affichage des sous-titres (réglages du joueur).</summary>
         public static float Volume = 1f;
+        /// <summary>Loïc : « zap les voix ». Le Lecteur ne parle pas, il s'écrit : sous-titres seulement (les fichiers restent dans le dépôt).
+        /// Tant que le jeu n'avait pas d'oreilles (Ears), on ne les entendait de toute façon pas ; maintenant qu'il en a, elles restent coupées.</summary>
+        public static bool Voices = false;
         public static bool Subtitles = true;
 
         private static Narrator _instance;
@@ -58,7 +61,7 @@ namespace Deck.UI
             LastKey = key; LastSubtitle = subtitle ?? "";
             if (!Application.isPlaying || FilmPlayer.Hushing) return false; // un film plein écran joue : le Lecteur se tait
             Spoken++;
-            AudioClip clip = Resources.Load<AudioClip>("Audio/VoixOff/" + key);
+            AudioClip clip = Voices ? Resources.Load<AudioClip>("Audio/VoixOff/" + key) : null;
             float life = Mathf.Max(seconds, 2.5f);
             bool sound = false;
             if (clip != null && Volume > 0f)

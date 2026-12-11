@@ -2536,10 +2536,11 @@ namespace Deck.UI
             Sfx.Play("onglet");
             RectTransform panel = OpenPopup("Menu", 760, 960);
             MenuHanger(panel, 760f, 960f);
-            // Le son : trois curseurs par pas de 10 %, et la fréquence du Lecteur.
-            string[] names = { "MUSIQUE", "VOIX", "BRUITAGES" };
-            for (int i = 0; i < 3; i++) VolumeRow(panel, i, names[i], -250f + i * 76f);
-            TextMeshProUGUI vo = Txt(panel, "VOIX OFF", 20, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            // Le son : deux curseurs par pas de 10 % (musique, bruitages et ambiance), et la fréquence du Lecteur (sous-titres seulement :
+            // « zap les voix », Narrator.Voices ; le curseur VOIX ne servirait à rien)
+            VolumeRow(panel, 0, "MUSIQUE", -220f);
+            VolumeRow(panel, 2, "BRUITAGES", -116f);
+            TextMeshProUGUI vo = Txt(panel, "LE LECTEUR", 20, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
             Local(vo.rectTransform, -220f, -12f, 200f, 40f);
             string[] freq = { "JAMAIS", "PARFOIS", "SOUVENT" };
             int cur = SoundSettings.ReaderFrequency;

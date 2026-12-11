@@ -434,14 +434,16 @@ namespace Deck.UI
             UiKit.InkOutline(bg.gameObject, 5f);
             TextMeshProUGUI title = Txt(panel, "RÉGLAGES", 34, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
             Local(title.rectTransform, 0, -260, 600, 50);
-            string[] names = { "MUSIQUE", "VOIX", "BRUITAGES" };
-            for (int i = 0; i < 3; i++)
+            // musique et bruitages (l'ambiance suit les bruitages) ; plus de curseur VOIX : le Lecteur s'écrit, il ne parle pas (« zap les voix »)
+            string[] names = { "MUSIQUE", "BRUITAGES" };
+            int[] whichOf = { 0, 2 };
+            for (int i = 0; i < 2; i++)
             {
-                int which = i;
-                float y = -160 + i * 80;
+                int which = whichOf[i];
+                float y = -130 + i * 110;
                 TextMeshProUGUI l = Txt(panel, names[i], 22, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
                 Local(l.rectTransform, -200, y, 260, 40);
-                float v = SoundSettings.Get(i);
+                float v = SoundSettings.Get(which);
                 for (int s = 1; s <= 10; s++)
                 {
                     int step = s;
@@ -451,7 +453,7 @@ namespace Deck.UI
                     Clickable(cell, () => { SoundSettings.Set(which, step / 10f); if (which == 2) Sfx.Play("clic"); Show(Page.Settings); });
                 }
             }
-            TextMeshProUGUI vo = Txt(panel, "VOIX OFF", 22, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI vo = Txt(panel, "LE LECTEUR", 22, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
             Local(vo.rectTransform, -200, 90, 260, 40);
             string[] freq = { "JAMAIS", "PARFOIS", "SOUVENT" };
             for (int f = 0; f < 3; f++)
@@ -735,7 +737,8 @@ namespace Deck.UI
             _simPointer = new Vector2(660, 620);
             yield return new WaitForSecondsRealtime(0.4f);
             yield return Shot(Path.Combine(dir, "unity_demarrage.png"));
-            Debug.Log("[TITRE] son : musique de l'accueil « " + MusicPlayer.CurrentKey + " », audible " + MusicPlayer.Audible + ", volumes musique " + MusicPlayer.Volume.ToString("0.00") + " et bruitages " + Sfx.Volume.ToString("0.00"));
+            Debug.Log("[TITRE] son : musique de l'accueil « " + MusicPlayer.CurrentKey + " », audible " + MusicPlayer.Audible + ", volumes musique " + MusicPlayer.Volume.ToString("0.00") + " et bruitages " + Sfx.Volume.ToString("0.00")
+                + ", " + Ears.Count + " oreille(s), niveau de sortie " + Ears.OutputLevel().ToString("0.0000"));
             // La page Réglages (avec la ligne CONSEILS DE SALEM), puis, avec « -deck-guide », la bulle d'accueil de Salem et son « NE PLUS M'AIDER ».
             _simPointer = new Vector2(-999, -999);
             Show(Page.Settings);

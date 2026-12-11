@@ -2999,10 +2999,13 @@ namespace Deck.UI
             yield return null;
         }
 
-        /// <summary>Le son : une musique joue ici, volume au-dessus de zéro.</summary>
+        /// <summary>Le son : une musique joue ici, volume au-dessus de zéro, et elle sort vraiment (un seul AudioListener, niveau mesuré à la sortie).
+        /// Avant le 11 décembre, ce contrôle passait alors que le jeu n'avait pas d'oreilles : on n'entendait rien (Ears.cs).</summary>
         private void MusicHeard(string where)
         {
+            float lvl = Ears.OutputLevel();
             Check(MusicPlayer.Audible, "son : une musique joue sur " + where + " (« " + MusicPlayer.CurrentKey + " », volume " + MusicPlayer.Volume.ToString("0.00") + ")");
+            Check(Ears.Count == 1 && lvl > 0.0003f, "son : on l'entend vraiment sur " + where + " (" + Ears.Count + " oreille(s), niveau de sortie " + lvl.ToString("0.0000") + ")");
         }
 
         /// <summary>Le son, en fin de test : bruitages joués, bruitages et musiques demandés sans fichier (les deux listes doivent rester vides), volumes de départ.</summary>

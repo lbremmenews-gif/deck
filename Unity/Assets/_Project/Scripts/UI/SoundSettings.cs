@@ -14,8 +14,17 @@ namespace Deck.UI
             set { PlayerPrefs.SetInt(ReaderKey, Mathf.Clamp(value, 0, 2)); PlayerPrefs.Save(); }
         }
 
+        /// <summary>Les volumes enregistrés avant que le jeu ait des oreilles (11 décembre) ont été réglés sans rien entendre : remis par défaut une fois.</summary>
+        private const string EarsKey = "son_oreilles_v1";
+
         public static void Load()
         {
+            if (PlayerPrefs.GetInt(EarsKey, 0) == 0)
+            {
+                PlayerPrefs.DeleteKey(MusicKey); PlayerPrefs.DeleteKey(VoiceKey); PlayerPrefs.DeleteKey(SfxKey);
+                PlayerPrefs.SetInt(EarsKey, 1);
+                PlayerPrefs.Save();
+            }
             MusicPlayer.Volume = PlayerPrefs.GetFloat(MusicKey, MusicPlayer.Volume);
             Narrator.Volume = PlayerPrefs.GetFloat(VoiceKey, Narrator.Volume);
             Sfx.Volume = PlayerPrefs.GetFloat(SfxKey, Sfx.Volume);

@@ -23,8 +23,9 @@ namespace Deck.UI
         public static string LastJingle { get; private set; } = "";
         /// <summary>Pour les tests : toutes les musiques demandées depuis le lancement, et celles sans fichier dans Resources/Audio/Musique (doit rester vide).</summary>
         public static readonly HashSet<string> Asked = new HashSet<string>(), Missing = new HashSet<string>();
-        /// <summary>Pour les tests : vrai si une musique joue en ce moment avec un volume réglé au-dessus de zéro.</summary>
-        public static bool Audible => _instance != null && _instance._a.isPlaying && _instance._a.clip != null && Volume > 0f;
+        /// <summary>Pour les tests : vrai si une musique joue en ce moment avec un volume réglé au-dessus de zéro, et que le jeu a ses
+        /// oreilles (Ears). Pour savoir si un son sort vraiment : Ears.OutputLevel().</summary>
+        public static bool Audible => _instance != null && _instance._a.isPlaying && _instance._a.clip != null && Volume > 0f && Ears.Present;
 
         private static MusicPlayer Instance
         {
