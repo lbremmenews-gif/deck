@@ -30,6 +30,8 @@ namespace Deck.Sim
                 else if (loin == "hotel") opt.Map.SeeHotels = true;
                 // ETAGES=3 : la partie en 3 étages au lieu du réglage du jeu (pour comparer)
                 if (int.TryParse(Environment.GetEnvironmentVariable("ETAGES"), out int etages) && etages > 0) opt.Map.Floors = etages;
+                // JUGEMENT=0 : pas de Jugement à chaque étage (pour mesurer ce qu'il change)
+                if (Environment.GetEnvironmentVariable("JUGEMENT") == "0") opt.Judgement = false;
                 if (int.TryParse(Environment.GetEnvironmentVariable("TRESOR"), out int tres)) opt.Map.TresorOdds = tres;
                 if (int.TryParse(Environment.GetEnvironmentVariable("TRESOR_PV"), out int tpv)) ArcanaGame.BotsTresorHp = tpv;
                 // EVEIL=1/2 : Run.Steps = pas × 1 / 2 (au lieu du réglage du jeu)
@@ -104,7 +106,7 @@ namespace Deck.Sim
             Console.WriteLine("  combats par partie        : " + (fights * 10 / games) / 10.0);
             Console.WriteLine("  Conseils par partie       : " + (councils * 10 / games) / 10.0);
             Console.WriteLine("  cartes par deck à la fin  : " + (deck * 10 / games / 4) / 10.0 + " (dont gagnées " + (gained * 10 / games / 4) / 10.0 + ")");
-            Console.WriteLine("  tribunal : démasque " + pc(right) + ", condamne un innocent " + pc(wrong));
+            Console.WriteLine("  tribunal et Jugements : possédés démasqués " + pc(right) + " par partie, innocents condamnés " + pc(wrong) + " par partie");
         }
     }
 }

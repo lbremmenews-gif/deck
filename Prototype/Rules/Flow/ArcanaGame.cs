@@ -86,8 +86,10 @@ namespace Deck.Rules.Flow
         // « L'Enlèvement » : le chapitre (ordre dans la partie) où l'ovni passe ; -1 : pas dans cette partie, ou déjà passé
         public const string AbductionId = "enlevement";
         public const string BackroomsId = "backrooms";
-        /// Les événements rares : jamais dans le tirage ordinaire, ils sortent seulement quand la partie les doit (Enlèvement, Backrooms).
-        private static bool IsRare(string id) => id == AbductionId || id == BackroomsId;
+        /// « Le Jugement » (demande de Loïc du 10 décembre) : une fois par étage de la grande carte (ArcanaGame.Map.cs, EnterCase).
+        public const string JudgementId = "jugement";
+        /// Les événements rares : jamais dans le tirage ordinaire, ils sortent seulement quand la partie les doit (Enlèvement, Backrooms, Jugement).
+        private static bool IsRare(string id) => id == AbductionId || id == BackroomsId || id == JudgementId;
         /// Les Backrooms : l'ordre des portes vu par chaque siège (les portes ne sont pas rangées pareil chez tout le monde).
         private int[][] _doorOrder;
         private int _abductChapter = -1;
@@ -1018,6 +1020,7 @@ namespace Deck.Rules.Flow
             {
                 EventOutcome o = Run.ResolveEvent(_ev, _evVote);
                 VoteResult r = o.Vote;
+                if (_ev.Judgement) JudgementAftermath(o);
                 // une ligne pour le seul désigné (Le Fez) : elle dépend de son camp, personne d'autre ne la reçoit
                 if (o.Whisper != null && o.WhisperTo >= 0) Say("souffle", o.Whisper, 1, o.WhisperTo, _ev.Id);
                 bool pub = _ev.Mode == VoteMode.Public || _ev.Mode == VoteMode.Designate;
@@ -1951,7 +1954,7 @@ namespace Deck.Rules.Flow
                 e.extraLabel = _ev.Extra.Label + " : " + _ev.Extra.Text;
             }
             e.rules = _ev.Rules ?? ""; e.beforeCombat = _ev.BeforeCombat;
-            if (seat == Run.Possessed && _ev.Spoiled != null && _evStage == 0 && _evVote != null) { e.canSpoil = true; e.spoil = _evVote.Spoil; e.spoilLabel = _ev.Doors || _ev.Ordeal ? _ev.Spoiled.Label : ""; }
+            if (seat == Run.Possessed && _ev.Spoiled != null && _evStage == 0 && _evVote != null) { e.canSpoil = true; e.spoil = _evVote.Spoil; e.spoilLabel = _ev.Doors || _ev.Ordeal || _ev.ColdBlood ? _ev.Spoiled.Label : ""; }
             // L'Onction : seul le possédé sait quelle fiole est la bonne (tirée à l'ouverture du vote).
             if (_ev.Vials && seat == Run.Possessed && _evStage == 0)
                 foreach (OptionV o in e.options) if (o.index == Run.VialGood) o.text = "Tu le sais, toi : c'est la bonne. " + o.text;

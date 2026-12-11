@@ -427,6 +427,10 @@ namespace Deck.Rules.Arcana
         public int TrouBite = 10, TrouSpareOneIn = 3, TrouUp = 2;
         /// L'Onction (le possédé sait) : la bonne fiole = +1 énergie au premier tour des VialFights prochains combats pour chacun ; la mauvaise = VialBad PV de moins pour chacun.
         public int VialFights = 3, VialBad = 6;
+        /// Les événements complotistes (11 décembre). Le Jugement : relique pour chacun des autres si le possédé est trouvé (JudgeGold pièces
+        /// s'il n'y en a plus) ; innocent jugé = Opprobre et la Dîme monte de JudgeWrongDime. Le thermomètre des Reptiliens se trompe sur un
+        /// honnête ColdMishapPercent fois sur 100. La Terre Plate : chaque exclu perd FlatExiled PV.
+        public int JudgeGold = 40, JudgeWrongDime = 1, ColdMishapPercent = 25, FlatExiled = 6;
         public int OvniCards = 3;
         public int BagRemove = 3;
         public int BagUpgrades = 3;

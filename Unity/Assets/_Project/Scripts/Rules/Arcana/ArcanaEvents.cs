@@ -29,7 +29,11 @@ namespace Deck.Rules.Arcana
         /// une carte de base de son deck et améliore Amount carte(s).
         Clue, ClueOne, CardsOne, TrimOthers,
         /// « L'Enlèvement » : le désigné revient avec un membre robot (HeroLoadout.RobotLimb), des cartes OVNI et un Membre fantôme.
-        Abduct
+        Abduct,
+        /// Les événements complotistes (11 décembre) : sur le joueur désigné (ou, dans un choix personnel, sur celui qui a pris l'option).
+        /// UpgradeOne : il améliore Amount carte(s). TrimOne : il retire Amount carte(s) de base de son deck. EnergyOne : +Amount énergie
+        /// au premier tour de ses Amount prochains combats (comme l'Onction). LoseHpOthers, GoldOthers : sur tous sauf le désigné.
+        UpgradeOne, TrimOne, EnergyOne, LoseHpOthers, GoldOthers
     }
 
     public sealed class EvFx
@@ -109,6 +113,16 @@ namespace Deck.Rules.Arcana
         /// ResolveOrdeal, ResolveVials). Scales : la balance juste (Options 0 gauche, 1 droite). Chicken : la gamelle (0 attendre, 1 se servir).
         /// Ordeal : le Trou (désigner ; Spoiled.Label = le bouton du possédé, gratuit). Vials : deux fioles, le possédé seul sait laquelle est bonne.
         public bool Scales, Chicken, Ordeal, Vials;
+        /// Les règles des événements complotistes (demande de Loïc du 11 décembre : « plein d'events liés à des théories du complot pour s'en moquer »).
+        /// Judgement : « Le Jugement », une fois par étage (ArcanaRun.ResolveJudgement). ColdBlood : le thermomètre du Gala des Reptiliens
+        /// (ResolveColdBlood). Majority : la Société de la Terre Plate, la minorité est exclue (ResolveMajority). Threshold : le Chantier des
+        /// Pyramides, il faut ThresholdNeed porteurs (ResolveThreshold). Vials marche aussi à 3 réponses, avec Success / Failure à la place des
+        /// chiffres de l'Onction.
+        public bool Judgement, ColdBlood, Majority, Threshold;
+        public int ThresholdNeed = 3;
+        /// Ce qui arrive à toute la table quand ça réussit (Vials : la bonne réponse ; Threshold : assez de porteurs ; ColdBlood : ce que gagnent
+        /// les autres), et quand ça rate. Null : les chiffres d'origine.
+        public VoteOption Success, Failure;
         /// Pourquoi ce mode de vote (note de conception, pas affichée).
         public string Why;
     }
@@ -160,6 +174,13 @@ namespace Deck.Rules.Arcana
         public int Abducted = -1;
         public int RobotLimb = -1;
         public List<string> Ovni = new List<string>();
+        /// « Le Jugement » : le désigné était le possédé (public : il revient avec son jeu du premier jour), le nouveau possédé (PRIVÉ),
+        /// et les reliques données aux autres (joueur → relique).
+        public bool Judged;
+        public int NewPossessed = -1;
+        public Dictionary<int, string> JudgeRelics = new Dictionary<int, string>();
+        /// Le thermomètre du Gala : sang froid (public).
+        public bool ColdRead;
     }
 
     public sealed partial class ArcanaRun
@@ -174,7 +195,7 @@ namespace Deck.Rules.Arcana
         public VoteSession OpenVote(VoteEvent ev)
         {
             int options = ev.Mode == VoteMode.Designate ? Party.Count : Math.Max(2, ev.Options.Count);
-            if (ev.Vials) VialGood = Rng.Next(2);
+            if (ev.Vials) VialGood = Rng.Next(Math.Max(2, ev.Options.Count));
             return new VoteSession(ev.Mode, options, Enumerable.Range(0, Party.Count), Possessed)
             {
                 ExtraBallot = ev.Extra != null, PossessedBreaksTies = ev.PossessedBreaksTies
@@ -196,6 +217,10 @@ namespace Deck.Rules.Arcana
             if (ev.Chicken) { ResolveChicken(ev, vote, o); return o; }
             if (ev.Vials) { ResolveVials(ev, vote, o); return o; }
             if (ev.Ordeal) { ResolveOrdeal(ev, vote, o); return o; }
+            if (ev.Judgement) { ResolveJudgement(ev, vote, o); return o; }
+            if (ev.ColdBlood) { ResolveColdBlood(ev, vote, o); return o; }
+            if (ev.Majority) { ResolveMajority(ev, vote, o); return o; }
+            if (ev.Threshold) { ResolveThreshold(ev, vote, o); return o; }
             if (ev.Mode == VoteMode.Designate)
             {
                 o.Designated = o.Winner;
@@ -319,6 +344,11 @@ namespace Deck.Rules.Arcana
                     }
                     break;
                 case EvOp.Abduct: if (o.Designated >= 0) Abduct(o.Designated, o); break;
+                case EvOp.UpgradeOne: if (o.Designated >= 0) UpgradeRandom(o.Designated, Math.Max(1, fx.Amount)); break;
+                case EvOp.TrimOne: if (o.Designated >= 0) DropBasics(o.Designated, Math.Max(1, fx.Amount)); break;
+                case EvOp.EnergyOne: if (o.Designated >= 0) Party[o.Designated].AnointFights = Math.Max(Party[o.Designated].AnointFights, Math.Max(1, fx.Amount)); break;
+                case EvOp.LoseHpOthers: for (int i = 0; i < Party.Count; i++) if (i != o.Designated) Party[i].Hp = Math.Max(1, Party[i].Hp - fx.Amount); break;
+                case EvOp.GoldOthers: for (int i = 0; i < Party.Count; i++) if (i != o.Designated) Party[i].Gold = Math.Max(0, Party[i].Gold + fx.Amount); break;
                 case EvOp.Trust:
                     if (o.Designated >= 0 && o.Designated == Possessed) { Pending.Add("benir"); Pending.Add("aiguiser"); }
                     break;
@@ -486,13 +516,20 @@ namespace Deck.Rules.Arcana
         {
             Balance b = Catalog.Balance;
             o.Lines.Clear();
-            int w = Math.Max(0, Math.Min(1, o.Winner));
+            int n = Math.Max(2, ev.Options.Count);
+            int w = Math.Max(0, Math.Min(n - 1, o.Winner));
             o.Winner = w;
-            o.Counts = new int[2];
-            for (int i = 0; i < Party.Count; i++) o.Counts[Math.Max(0, Math.Min(1, vote.BallotOf(i)))]++;
-            o.Lines.Add("La table boit « " + ev.Options[w].Label + " » (" + o.Counts[w] + " patte" + (o.Counts[w] > 1 ? "s" : "") + " levée" + (o.Counts[w] > 1 ? "s" : "") + ").");
+            o.Counts = new int[n];
+            for (int i = 0; i < Party.Count; i++) o.Counts[Math.Max(0, Math.Min(n - 1, vote.BallotOf(i)))]++;
+            o.Lines.Add((ev.Success != null ? "La table choisit « " : "La table boit « ") + ev.Options[w].Label + " » (" + o.Counts[w] + " patte" + (o.Counts[w] > 1 ? "s" : "") + " levée" + (o.Counts[w] > 1 ? "s" : "") + ").");
             if (w == VialGood)
             {
+                if (ev.Success != null)
+                {
+                    if (!string.IsNullOrEmpty(ev.Success.Result)) o.Lines.Add(ev.Success.Result);
+                    foreach (EvFx fx in ev.Success.Effects) ApplyEvent(fx, o);
+                    return;
+                }
                 foreach (HeroLoadout p in Party) p.AnointFights = Math.Max(p.AnointFights, b.VialFights);
                 o.Lines.Add("C'était la bonne. Ça sent le pain chaud : chacun a 1 énergie de plus au premier tour des " + b.VialFights + " prochains combats.");
             }
@@ -500,8 +537,15 @@ namespace Deck.Rules.Arcana
             {
                 o.Spoiled = true;
                 if (Possessed >= 0 && vote.BallotOf(Possessed) == w) o.SpoiledBy = Possessed;
+                if (ev.Failure != null)
+                {
+                    if (!string.IsNullOrEmpty(ev.Failure.Result)) o.Lines.Add(ev.Failure.Result);
+                    foreach (EvFx fx in ev.Failure.Effects) ApplyEvent(fx, o);
+                    o.Lines.Add("La bonne était « " + ev.Options[VialGood].Label + " ».");
+                    return;
+                }
                 foreach (HeroLoadout p in Party) p.Hp = Math.Max(1, p.Hp - b.VialBad);
-                o.Lines.Add("C'était la mauvaise. Ça brûle : chacun perd " + b.VialBad + " PV. La bonne était « " + ev.Options[1 - w].Label + " ».");
+                o.Lines.Add("C'était la mauvaise. Ça brûle : chacun perd " + b.VialBad + " PV. La bonne était « " + ev.Options[VialGood].Label + " ».");
             }
         }
 

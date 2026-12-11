@@ -256,6 +256,7 @@ namespace Deck.Rules.Flow
         {
             if (Run.Outcome != RunOutcome.None) { GameOver(); return; }
             Combat = null; Final = false; _thenHotel = false;
+            if (_gDoorWon && JudgementDue(false) && Cat.Events.ContainsKey(JudgementId)) { _gJudged.Add(Grid.Floor); StartEvent(false, JudgementId); return; }
             if (_gDoorWon) { _gDoorWon = false; NextFloor(); return; }
             if (_gToFinal) { _gToFinal = false; GridFinal(); return; }
             if (_gToDoor) { _gToDoor = false; GridDoorFight(Grid.NightFallen); return; }
@@ -434,7 +435,9 @@ namespace Deck.Rules.Flow
                 case CaseKind.Elite: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Gardien: GridFight(c, NodeKind.Elite, "elite"); break;
                 case CaseKind.Event:
-                    if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
+                    // Le Jugement : une fois par étage, au premier mystère à partir du 2e pas (pas à l'étage du tribunal, qui juge déjà)
+                    if (JudgementDue() && Cat.Events.ContainsKey(JudgementId)) { _gJudged.Add(Grid.Floor); StartEvent(false, JudgementId); }
+                    else if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
                     { _gAbductDone = true; StartEvent(false, AbductionId); }
                     // Les Backrooms : rares (une partie sur quatre), jamais au tout premier pas
                     else if (Opt.Backrooms && !_gBackroomsDone && Grid.Steps >= 2 && Cat.Events.TryGetValue(BackroomsId, out VoteEvent br) && Run.CanOffer(br) && Run.BackroomsDue)
@@ -905,6 +908,27 @@ namespace Deck.Rules.Flow
         // chacun une seule fois par partie ; un événement très rare (« Le Pain rompu ») lui en rend un. Plus de Dîme à payer.
 
         private readonly bool[] _gSabUsed = new bool[3];
+
+        // ================= Le Jugement (une fois par étage) =================
+        private readonly HashSet<int> _gJudged = new HashSet<int>();
+        /// Les étages où le Jugement a eu lieu (pour les tests).
+        public int Judgements => _gJudged.Count;
+
+        /// Au premier mystère à partir du 2e pas de l'étage ; sinon, au plus tard une fois la Porte de l'étage gagnée, avant de monter.
+        private bool JudgementDue(bool early = true) => Opt.Judgement && Grid != null && !_gInFinal && N >= 3 && Run.Possessed >= 0 && (!early || Grid.Steps >= 2)
+            && !_gJudged.Contains(Grid.Floor) && !(Opt.Tribunal && Grid.Floor == Grid.K.TribunalFloor);
+
+        /// Après « Le Jugement » : si la table a jugé le possédé, Melchisédech change d'âme (déjà fait par ArcanaRun.ResolveJudgement).
+        /// Comme après la Révélation, le nouveau possédé n'hérite pas des sabotages de cases ; chacun lit en secret s'il est le nouvel hôte.
+        private void JudgementAftermath(EventOutcome o)
+        {
+            if (!o.Judged) { Narrate("vote_desaccord"); return; }
+            int was = o.Designated, next = o.NewPossessed;
+            if (Grid != null) for (int i = 0; i < 3; i++) _gSabUsed[i] = true;
+            for (int i = 0; i < N; i++)
+                Say("possession", i == next ? (i == was ? "Melchisédech revient en toi. Tu as mangé, encore." : "Melchisédech est entré en toi. Tu as mangé.") : "Melchisédech est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
+            Jingle("jingle_verdict");
+        }
         private static readonly string[] SabNames = { "Gâter", "Lâcher un ange majeur", "Fausser la Porte", "Troubler la boule" };
         public const int CoupBall = 3, BallSabotages = 2;
         private static readonly string[] SabTexts =
