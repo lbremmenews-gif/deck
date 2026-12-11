@@ -23,9 +23,10 @@
   const damp = (d, f, k) => d < 0 ? 0 : Math.exp(-d * k) * Co(d * f);
 
   // ---------------------------------------------------------------- la distribution : celle du film de fin, plus les anciens prêtres
-  // (trois animaux qui ne sont pas le possédé ; d'abord ceux qui ne sont pas de cette table : ce sont d'autres parties)
+  // (les deux animaux qui ne sont pas de cette table : ce sont d'autres parties. Jamais un héros de la table : on vient de voir les alliés
+  // rangés dans leurs cartes, un des leurs assis à table ferait croire que ce sont eux)
   const PRED = ['owl', 'toad', 'snake', 'rat', 'dog', 'fish'];
-  function castOf(opt) { const c = Vi.castOf(opt); c.preds = PRED.filter(n => c.party.indexOf(n) < 0).concat(PRED.filter(n => c.party.indexOf(n) >= 0 && n !== c.poss)).slice(0, 3); return c; }
+  function castOf(opt) { const c = Vi.castOf(opt); c.preds = PRED.filter(n => c.party.indexOf(n) < 0).slice(0, 2); return c; }
   De.castOf = castOf;
 
   // ---------------------------------------------------------------- le soleil noir : c'est lui qui tient les fils
@@ -137,7 +138,7 @@
   // ---------------------------------------------------------------- Melchisédech : dans sa carte, puis dehors
   const tlA = t => t < T.leap ? 0 : t < 4.2 ? lerp(0.3, 0.72, E.io2(seg(t, T.leap, 2.85))) : lerp(0.72, 0.3, E.io2(seg(t, 4.2, 4.9)));
   const DROP = 93;                                            // de combien il descend en quittant sa carte : ses souliers touchent la page
-  const SEATX = [600, 755, 910], NEWX = 1065, CHAIRX = 1215, TABX = 900, TW = 380, PICKX = 450, ZT = 420, ZC = 470;
+  const SEATX = [690, 878], NEWX = 1065, CHAIRX = 1215, TABX = 945, TW = 335, PICKX = 450, ZT = 420, ZC = 470;
   const figX = t => lerp(lerp(CX, PICKX, E.io2(seg(t, T.out + 0.95, T.out + 1.7))), NEWX, E.io2(seg(t, T.go, T.hop)));
   // la carte restée derrière lui : le cadre, le ciel, le sol
   const shell = () => CN.still('coquille', 512, 800, x => { U(() => { const a0 = G.amp, s0 = G.step; G.amp = 1.5; G.step = 14; x.fillStyle = C.CREAM; x.fillRect(0, 0, 512, 800); x.fillStyle = '#f1e7cf'; x.fillRect(40, 96, 432, 592);
@@ -219,12 +220,12 @@
   // ---------------------------------------------------------------- la table, les anciens prêtres, la chaise haute : des découpes de la page de droite
   function tableDraw(t) {
     U(() => { const c = G.ctx, a0 = G.amp; G.amp = 1.4; begin(5200);
-      [-320, -110, 110, 320].forEach(x => shape([[x - 9, -44], [x + 9, -44], [x + 17, 0], [x - 17, 0]], '#3a3642', 3.5));
+      [-280, -95, 95, 280].forEach(x => shape([[x - 9, -44], [x + 9, -44], [x + 17, 0], [x - 17, 0]], '#3a3642', 3.5));
       const pts = [[-TW + 8, -98], [TW - 8, -98], [TW - 8, -46]]; for (let i = 16; i >= 0; i--) pts.push([-TW + 8 + i * (TW - 8) / 8, -46 + (i % 2 ? 15 : 0)]);
       shape(pts, '#fbf6ea', 4.5); line([[-TW + 12, -80], [TW - 12, -80]], 3.2, C.RED, 0.8); line([[-TW + 12, -71], [TW - 12, -71]], 1.6, C.RED, 0.6);
       shape([[-TW, -108], [TW, -108], [TW, -96], [-TW, -96]], '#e9dfc6', 4);
       // le couvert de chacun : une assiette vide, un gobelet
-      begin(5220); [SEATX[0], SEATX[1], SEATX[2], NEWX].forEach((sx, j) => { const x = sx - TABX; blob(x - 6, -111, 34, 5, '#fbf6ea', 3, 14); shape([[x + 44, -108], [x + 40, -134], [x + 60, -134], [x + 56, -108]], C.YELLOW, 3); });
+      begin(5220); SEATX.concat([NEWX]).forEach((sx, j) => { const x = sx - TABX; blob(x - 6, -111, 34, 5, '#fbf6ea', 3, 14); shape([[x + 44, -108], [x + 40, -134], [x + 60, -134], [x + 56, -108]], C.YELLOW, 3); });
       // le pain : il attend devant la chaise haute, puis glisse devant le nouveau venu ; le couteau est resté planté dedans
       const kb = E.io2(seg(t, T.bread, T.bread + 0.7)), bx = lerp(CHAIRX - TABX - 40, NEWX - TABX + 62, kb), j = 3 * damp(t - T.bread - 0.7, 22, 9);
       begin(5240); blob(bx, -110, 50, 4.5, '#e9dfc6', 3, 14); c.save(); c.translate(bx, -112); c.rotate(0.012 * j); blob(0, -17, 40, 18, '#d8a65c', 4, 22); [-18, 0, 18].forEach(d => line([[d - 6, -28], [d + 5, -11]], 2.4, '#8a5a2b', 0.4));
@@ -263,14 +264,14 @@
     if (t < T.table) return;
     sp.push({ where: 'R', x: TABX, z: ZT, h: 130, o: 3, tip: tipOf(t, T.table, th, TABX), draw: () => tableDraw(t), back: cardboard(2 * TW, 108) });
     cast.preds.forEach((an, j) => sp.push({ where: 'R', x: SEATX[j], z: ZC, h: 330, o: j, tip: tipOf(t, T.table + 0.375 * (j + 1), th, SEATX[j]), draw: () => predDraw(j, t, cast), back: cardboard(170, 330) }));
-    sp.push({ where: 'R', x: CHAIRX, z: ZC, h: 310, o: 5, tip: tipOf(t, T.go - 0.1, th, CHAIRX), draw: () => U(() => { const c = G.ctx, a0 = G.amp, s0 = G.step; G.amp = 1.5; G.step = 14; c.save(); c.translate(-256 * CS, -800 * CS + DROP); c.scale(CS, CS); Fu.chair(); c.restore(); G.amp = a0; G.step = s0; }), back: cardboard(150, 300) });
+    sp.push({ where: 'R', x: CHAIRX, z: ZC, h: 310, o: 5, tip: tipOf(t, T.table + 1.125, th, CHAIRX), draw: () => U(() => { const c = G.ctx, a0 = G.amp, s0 = G.step; G.amp = 1.5; G.step = 14; c.save(); c.translate(-256 * CS, -800 * CS + DROP); c.scale(CS, CS); Fu.chair(); c.restore(); G.amp = a0; G.step = s0; }), back: cardboard(150, 300) });
     if (m.seated) sp.push({ where: 'R', x: NEWX, z: ZC, h: 330, o: 4, tip: t < T.close ? 0 : fold(th, NEWX), draw: () => newcomer(G.ctx, t, cast, m), back: cardboard(170, 330) });
   }
   // les fils du soleil noir aux prêtres : ils se tendent d'un coup quand le nouveau veut prendre le pain ; ils retombent avant que le livre se ferme
   function threads(c, t, cast) {
     const d = t - T.tug; if (d < 0 || t > T.drop + 0.9) return; const off = [V.kx * (ZC - ZS), -V.ky * (ZC - ZS)], fall = t - T.drop;
-    [SEATX[0], SEATX[1], SEATX[2], NEWX].forEach((x, j) => {
-      const tj = d - (j === 3 ? 0 : 0.05 + 0.04 * j); if (tj < 0) return; const k = clamp(tj / 0.1, 0, 1), p = [x + 4 + off[0], -(800 - 150) * CS + DROP + off[1]], s = sunEdge(p, 110);
+    SEATX.concat([NEWX]).forEach((x, j) => {
+      const tj = d - (j === SEATX.length ? 0 : 0.05 + 0.04 * j); if (tj < 0) return; const k = clamp(tj / 0.1, 0, 1), p = [x + 4 + off[0], -(800 - 150) * CS + DROP + off[1]], s = sunEdge(p, 110);
       if (fall > 0) { const kk = clamp(fall / 0.8, 0, 1); c.save(); c.globalAlpha *= 1 - kk; Vi.thread(lerpP(s, p, 0.15 * kk), [p[0], p[1] + 30 * kk], 160 * kk, 2.6, 10 + j); c.restore(); return; }
       Vi.thread(s, lerpP(s, p, k), 12 * damp(tj, 30, 5), 2.6, 10 + j);
     });

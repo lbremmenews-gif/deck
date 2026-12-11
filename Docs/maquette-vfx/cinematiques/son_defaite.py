@@ -73,13 +73,13 @@ def build(armes):
     # ---------------------------------------------------------- 18 – 27 : la table
     M.add(T['table'], papier(0.5, 80), gain=0.6, pan=0.3); M.add(T['table'], souffle(0.4, 240, 1500, 81, pic=0.9), gain=0.3, pan=0.3)
     M.add(T['table'] + 0.36, choc(0.4, 130, 55, 82, 0.7), gain=0.55, pan=0.3); M.add(T['table'] + 0.36, declic(620, 0.1, 83, metal=False), gain=0.4, pan=0.3)
-    for j in range(3):
+    for j in range(2):
         t = T['table'] + 0.375 * (j + 1); pan = 0.1 + 0.15 * j
         M.add(t, papier(0.3, 84 + j), gain=0.4, pan=pan); M.add(t + 0.34, declic(700 + 90 * j, 0.07, 87 + j, metal=False), gain=0.34, pan=pan); M.add(t + 0.34, choc(0.2, 170, 80, 90 + j, 0.5), gain=0.25, pan=pan)
-    M.add(T['go'] - 0.1, papier(0.3, 93), gain=0.4, pan=0.6); M.add(T['go'] + 0.24, declic(520, 0.1, 94, metal=False), gain=0.4, pan=0.6); M.add(T['go'] + 0.24, choc(0.3, 120, 55, 95, 0.5), gain=0.35, pan=0.6)
+    tc = T['table'] + 1.125; M.add(tc, papier(0.3, 93), gain=0.4, pan=0.6); M.add(tc + 0.34, declic(520, 0.1, 94, metal=False), gain=0.4, pan=0.6); M.add(tc + 0.34, choc(0.3, 120, 55, 95, 0.5), gain=0.35, pan=0.6)   # la chaise haute
     # le soleil noir glisse le long de la page ; les anciens ouvrent leur œil
     n = int(3.3 * SR); e = np.sin(np.pi * np.arange(n) / n) ** 0.6; M.add(19.7, grincement(3.3, 60, 96, 96) * e, gain=0.2, pan=0.0)
-    for j in range(3): M.add(T['go'] + 0.25 * j + 0.2, son('paupiere'), gain=0.3, rate=1.3 + 0.12 * j, pan=0.1 + 0.15 * j)
+    for j in range(2): M.add(T['go'] + 0.25 * j + 0.2, son('paupiere'), gain=0.3, rate=1.3 + 0.12 * j, pan=0.1 + 0.15 * j)
     # les trois cartes montent dans l'œil
     for j in range(3): M.add(T['give'] + 0.14 * j, souffle(0.5, 600, 3600, 97 + j, pic=0.9), gain=0.24, pan=0.4); M.add(T['give'] + 0.14 * j, son('carte_defausse'), gain=0.3, rate=1.3, pan=0.4)
     M.add(23.55, son('paupiere'), gain=0.6, pan=0.5); M.add(23.62, choc(0.5, 80, 40, 100, 0.2), gain=0.45, pan=0.5)
@@ -90,7 +90,7 @@ def build(armes):
     M.add(T['bread'] + 0.7, declic(560, 0.08, 105, metal=False), gain=0.35, pan=0.3); M.add(T['bread'] + 0.72, son('tasse'), gain=0.2, pan=0.3)
     # les fils se tendent : il se fige
     M.add(T['tug'] - 0.12, souffle(0.2, 1500, 6500, 106, pic=0.7), gain=0.4, pan=0.3)
-    for j in range(4): M.add(T['tug'] + (0 if j == 3 else 0.05 + 0.04 * j), corde(300 + 70 * j, 0.5), gain=0.55, pan=0.4 - 0.15 * (3 - j))
+    for j in range(3): M.add(T['tug'] + (0 if j == 2 else 0.05 + 0.04 * j), corde(300 + 90 * j, 0.5), gain=0.6, pan=0.4 - 0.2 * (2 - j))
     M.add(T['tug'], echo(choc(1.6, 100, 32, 107, 0.8), 0.14, 3, 0.4), gain=0.9); M.add(T['tug'], son('chaine'), gain=0.3, pan=0.3); M.add(T['tug'], declic(2600, 0.14, 108), gain=0.4, pan=0.3)
     M.add(T['tug'] + 0.55, vide(1.5, 520, 110), gain=0.36, pan=0.25); M.add(T['tug'] + 0.55, souffle(1.3, 2600, 260, 109, pic=0.06), gain=0.3, pan=0.25)
     M.add(T['tug'] + 0.85, son('paupiere'), gain=0.4, pan=0.25)
