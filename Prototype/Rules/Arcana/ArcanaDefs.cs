@@ -508,10 +508,14 @@ namespace Deck.Rules.Arcana
         /// Quand il revient en Lumière : Armure donnée à chaque héros, par carte qu'il a jouée en Ombre.
         public int DawnArmorPerCard = 2;
         /// PV de tous les anges, en %. 117 avant la refonte des cartes du 10 décembre ; 112 avec l'Éveil à 1/3 des pas (GrandMapRules,
-        /// la Nuit retirée). 94 depuis le deck sans limite du 11 décembre : les cartes de base ne sortent plus, les decks finissent vers
-        /// 50 cartes et la table ne gagnait plus que 33 % ; à 94 le robot réfléchi retrouve un peu plus d'une partie sur deux.
-        public int FoeHpPercent = 94;
-        public int FoeDamagePercent = 115;
+        /// la Nuit retirée). 94 avec le deck sans limite du 11 décembre (les cartes de base ne sortent plus, decks vers 55 cartes).
+        /// 82 depuis le retrait de la Maîtrise (11 décembre au soir) : sans sa carte en plus et sa remise d'1 énergie par tour, la table
+        /// tombait de 54 % à 18 %. Réglé avec les dégâts ci-dessous par des parties de robots (Sim cartejeu, HP et DMG) : à 82 / 95 la
+        /// table gagne 52 à 54 % (54 % dans la bêta n° 3), à 80 / 95 de 55 à 58 % ; les combats durent comme dans la bêta n° 3 (médiane
+        /// 3 tours, 90 % en 7 au plus). Les dégâts ont des marches d'escalier (arrondis) : 100 au lieu de 95 fait perdre 15 points.
+        public int FoeHpPercent = 82;
+        /// Coups de tous les anges, en %. 115 jusqu'au retrait de la Maîtrise, 95 depuis (voir FoeHpPercent).
+        public int FoeDamagePercent = 95;
         public int MurmureArmor = 10;
         public int FauxPasForce = 2;
         /// La vie est rare (demande de Loïc du 8 décembre, 21 h 58) : plus de soin après un combat. Les blessures restent d'un combat

@@ -197,14 +197,16 @@ namespace Deck.Rules.Tests
         public void La_Dime_vient_des_elections_pas_des_combats()
         {
             ArcanaGame g = NewGame(31);
-            int dimeAtFight = -1, elections = -1; bool checkedOne = false;
+            int dimeAtFight = -1, elections = -1; bool checkedOne = false, objective = false;
             Play(g, 31, null, x =>
             {
+                // Seul l'objectif secret réussi paie encore sa Dîme (règle du 11 décembre, d37de24) : le possédé le lit dans ses messages.
+                foreach (FlowEvent e in x.Drain()) if (e.kind == "objectif" && e.text.StartsWith("Objectif réussi")) objective = true;
                 if (x.Final || x.Phase == FlowPhase.Over) return;
-                if (x.Phase == FlowPhase.Combat && dimeAtFight < 0) { dimeAtFight = x.Run.DimeGauge; elections = x.Grid.Elections; }
+                if (x.Phase == FlowPhase.Combat && dimeAtFight < 0) { dimeAtFight = x.Run.DimeGauge; elections = x.Grid.Elections; objective = false; }
                 if (x.Phase == FlowPhase.Reward && dimeAtFight >= 0)
                 {
-                    Assert.Equal(dimeAtFight, x.Run.DimeGauge);
+                    Assert.Equal(dimeAtFight + (objective ? x.Cat.Balance.DimePerObjective : 0), x.Run.DimeGauge);
                     Assert.Equal(elections, x.Grid.Elections);
                     dimeAtFight = -1; checkedOne = true;
                 }

@@ -284,7 +284,9 @@ namespace Deck.Rules.Tests
         public void Les_robots_jouent_au_manchot_et_la_partie_va_au_bout()
         {
             int pulls = 0, games = 0;
-            for (ulong seed = 1; seed <= 6; seed++)
+            // Une partie sur deux environ passe par un hôtel avec de quoi miser : on joue jusqu'à 16 parties, et on s'arrête dès qu'un robot a tiré
+            // (6 parties seulement ne suffisaient plus : leur tirage dépend de tout l'équilibre, et il a changé le 11 décembre).
+            for (ulong seed = 1; seed <= 16 && (pulls == 0 || games < 6); seed++)
             {
                 ArcanaGame g = GridFlowTests.NewGame(seed);
                 GridFlowTests.Play(g, seed);
