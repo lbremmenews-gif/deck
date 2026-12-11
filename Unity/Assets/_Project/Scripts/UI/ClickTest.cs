@@ -1577,13 +1577,24 @@ namespace Deck.UI
                 Check(Screen.DebugFamiliarFrame >= 0 && Screen.DebugFamiliarFrame < 16, "lot Q : " + id + " revient au repos après le geste (case " + Screen.DebugFamiliarFrame + ")");
             }
             _c.botsForOtherSeats = botsQ;
-            // une vraie morsure : les robots finissent le tour, le familier mord à la fin du tour du Serpent
-            int bites0 = Screen.DebugFamiliarBites;
+            // Une vraie morsure : tous les sièges finissent le tour PAS À PAS, comme en partie (une action par siège, l'écran anime chaque
+            // petit lot), et le familier mord à la fin du tour des héros. Un seul grand saut de tout le tour (AdvanceUntil) dépassait, quand
+            // aucun robot n'avait joué avant, les 24 cartes au-delà desquelles l'écran ne rejoue rien (BacklogCards) : 0 morsure animée au
+            // test complet, alors que les règles avaient bien mordu (retour du PC du 11 décembre).
+            int bites0 = Screen.DebugFamiliarBites, lines0 = Screen.DebugFamiliarBiteLines;
             int round0 = View(snake).flow?.combat?.round ?? 0;
-            _c.AdvanceUntil(snake, v => v.phase != "Combat" || v.over || v.flow?.combat == null || v.flow.combat.round > round0, 3000);
+            for (int i = 0; i < 400; i++)
+            {
+                var v = View(snake);
+                if (v == null || v.phase != "Combat" || v.over || v.flow?.combat == null || v.flow.combat.round > round0) break;
+                Settle();
+                if (!_c.StepAll()) break;
+                yield return new WaitForSecondsRealtime(0.05f);
+            }
             float w0 = Time.realtimeSinceStartup;
             while (Screen.DebugFamiliarBites <= bites0 && Time.realtimeSinceStartup - w0 < 12f) { Settle(); yield return new WaitForSecondsRealtime(0.1f); }
-            Check(Screen.DebugFamiliarBites > bites0, "lot Q : à la fin du tour du Serpent, son familier mord pour de vrai (" + (Screen.DebugFamiliarBites - bites0) + " morsure(s), dernier effet « " + Screen.DebugFamiliarFx + " »)");
+            Check(Screen.DebugFamiliarBites > bites0, "lot Q : à la fin du tour du Serpent, son familier mord pour de vrai (" + (Screen.DebugFamiliarBites - bites0) + " morsure(s) animée(s), "
+                + (Screen.DebugFamiliarBiteLines - lines0) + " dans les règles, dernier effet « " + Screen.DebugFamiliarFx + " »)");
             _c.fullGame = full;
             _c.SelectSeat(me);
         }
