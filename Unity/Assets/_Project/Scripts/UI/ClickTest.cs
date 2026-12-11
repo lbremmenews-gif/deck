@@ -3006,13 +3006,17 @@ namespace Deck.UI
             float lvl = Ears.OutputLevel();
             Check(MusicPlayer.Audible, "son : une musique joue sur " + where + " (« " + MusicPlayer.CurrentKey + " », volume " + MusicPlayer.Volume.ToString("0.00") + ")");
             Check(Ears.Count == 1 && lvl > 0.0003f, "son : on l'entend vraiment sur " + where + " (" + Ears.Count + " oreille(s), niveau de sortie " + lvl.ToString("0.0000") + ")");
+            string bed = AmbiencePlayer.BedFor(MusicPlayer.CurrentKey);
+            if (bed.Length > 0) Check(AmbiencePlayer.Audible && AmbiencePlayer.CurrentKey == bed, "son : le fond d'ambiance « " + bed + " » joue sous la musique sur " + where + " (fond « " + AmbiencePlayer.CurrentKey + " »)");
+            else Check(AmbiencePlayer.CurrentKey.Length == 0, "son : pas de fond d'ambiance sur " + where + " (fond « " + AmbiencePlayer.CurrentKey + " »)");
         }
 
         /// <summary>Le son, en fin de test : bruitages joués, bruitages et musiques demandés sans fichier (les deux listes doivent rester vides), volumes de départ.</summary>
         private void SoundReport()
         {
             Debug.Log("[CLIC] son : " + Sfx.Played + " bruitages joués ; bruitages sans fichier : [" + string.Join(", ", Sfx.Missing) + "] ; musiques demandées : [" + string.Join(", ", MusicPlayer.Asked) + "] ; musiques sans fichier : [" + string.Join(", ", MusicPlayer.Missing) + "]");
-            Check(Sfx.Missing.Count == 0 && MusicPlayer.Missing.Count == 0, "son : aucun bruitage ni musique demandé sans fichier");
+            Debug.Log("[CLIC] son : fonds d'ambiance demandés : [" + string.Join(", ", AmbiencePlayer.Asked) + "] ; sans fichier : [" + string.Join(", ", AmbiencePlayer.Missing) + "]");
+            Check(Sfx.Missing.Count == 0 && MusicPlayer.Missing.Count == 0 && AmbiencePlayer.Missing.Count == 0, "son : aucun bruitage, musique ni fond d'ambiance demandé sans fichier");
             Check(MusicPlayer.Volume > 0f && Sfx.Volume > 0f, "son : les curseurs de volume partent au-dessus de zéro (musique " + MusicPlayer.Volume.ToString("0.00") + ", bruitages " + Sfx.Volume.ToString("0.00") + ")");
         }
 

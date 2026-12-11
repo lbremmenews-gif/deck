@@ -49,6 +49,7 @@ namespace Deck.UI
         {
             if (!Application.isPlaying) return;
             key ??= "";
+            AmbiencePlayer.FollowMusic(key); // le fond d'ambiance sous la musique (livre, carte, hôtel, grotte)
             if (_instance != null && _instance._key == key) return;
             if (_instance == null && key.Length == 0) return;
             MusicPlayer m = Instance;

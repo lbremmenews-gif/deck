@@ -107,7 +107,7 @@ namespace Deck.UI
                     if (FilmPlayer.Playing) FilmPlayer.Skip();
                     yield return new WaitForSecondsRealtime(3f);
                     yield return WindowShot("film_" + name + "_apres.png");
-                    Debug.Log("[SOLO] après « " + name + " » : film fini " + !FilmPlayer.Playing + ", musique « " + MusicPlayer.CurrentKey + " », audible " + MusicPlayer.Audible + ", niveau de sortie " + Ears.OutputLevel().ToString("0.0000"));
+                    Debug.Log("[SOLO] après « " + name + " » : film fini " + !FilmPlayer.Playing + ", musique « " + MusicPlayer.CurrentKey + " », audible " + MusicPlayer.Audible + ", niveau de sortie " + Ears.OutputLevel().ToString("0.0000") + ", fond d'ambiance « " + AmbiencePlayer.CurrentKey + " »");
                     _filmBusy = false;
                 }
                 if (scr != null && scr.DebugFusedSheet.Length > 0 && !FilmPlayer.Playing && _fused.Add(scr.DebugFusedSheet))
