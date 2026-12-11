@@ -65,6 +65,8 @@ namespace Deck.UI
         /// <summary>Pour le test : le geste en cours du premier familier (« repos » sinon) et le nombre de coups d'ange qu'il a pris pour de vrai.</summary>
         public string DebugFamiliarClip => FirstFamiliar()?.clip ?? "repos";
         public int DebugFamiliarHurts;
+        /// <summary>Pour le test : les morsures de familier écrites par les règles dans le journal de ce siège (animées ou non).</summary>
+        public int DebugFamiliarBiteLines { get { int n = 0; foreach (EventLine l in _log) if (l.vfx == "familier_mord") n++; return n; } }
         public string DebugFamiliarSheet => FirstFamiliar()?.sheet != null ? FirstFamiliar().sheet.name : "";
         private FamW FirstFamiliar() => _familiars.Values.FirstOrDefault(w => w.root != null && !w.leaving);
 
