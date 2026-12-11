@@ -164,7 +164,9 @@ namespace Deck.UI
             // Essais seulement : -deck-fez, mon héros porte le Fez dès le départ
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-fez") >= 0)
                 ArcanaAuthority.TestFezSeat = chosen ? Mathf.Max(0, System.Array.IndexOf(table, GameLaunch.ClassId)) : 0;
-            _authority = ArcanaAuthority.NewGame((ulong)(uint)newSeed, table, null, fullGame);
+            // Essais seulement : -deck-possede, mon héros est le possédé (pour voir les bulles de Salem qui ne parlent qu'à lui)
+            int forced = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-deck-possede") >= 0 ? (chosen ? Mathf.Max(0, System.Array.IndexOf(table, GameLaunch.ClassId)) : 0) : -1;
+            _authority = ArcanaAuthority.NewGame((ulong)(uint)newSeed, table, null, fullGame, forced);
             if (ArcanaAuthority.TestCardsUnknown.Count > 0) { Debug.LogWarning("[ESSAI] cartes inconnues : " + string.Join(", ", ArcanaAuthority.TestCardsUnknown)); ArcanaAuthority.TestCardsUnknown.Clear(); }
             ArcanaAuthority.TestCards = null; ArcanaAuthority.TestCardsSeat = -1; ArcanaAuthority.TestCardsOnly = false; ArcanaAuthority.TestFezSeat = -1;
             if (Application.isPlaying && PlayShots.DirFromArgs() == null) _authority.Lecteur.Frequency = SoundSettings.ReaderFrequency;
