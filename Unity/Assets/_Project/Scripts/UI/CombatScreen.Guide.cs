@@ -162,7 +162,7 @@ namespace Deck.UI
         {
             if (_stage == null || _popup == null) return;
             if (_guideHold) { if (_guideBubble != null) return; _guideHold = false; }
-            bool hidden = GuideWait || _popupOpen || _colOpen || _colOnly || InputBlocked || DebugBoardOpen || _stepLayer != null || NoticeOpen;
+            bool hidden = GuideWait || _popupOpen || _colOpen || _colOnly || InputBlocked || DebugBoardOpen || _stepLayer != null || NoticeOpen || _shareLayer != null; // le billet d'une fiche montrée passe devant Salem
             string key = SalemGuide.Enabled && !hidden ? GuideKey() : null;
             if (_guideBubble != null && _guideKey == GuideBye)
             {

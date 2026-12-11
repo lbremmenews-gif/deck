@@ -634,9 +634,41 @@ namespace Deck.UI
                         yield return Click(Screen.DebugTargetStage("board:fiche0")); yield return new WaitForSecondsRealtime(0.4f);
                         Check(Screen.DebugShareStep == 2, "un clic sur une fiche : on choisit à qui la montrer (étape " + Screen.DebugShareStep + ")");
                         Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_montrer_a_qui.png");
+                        int seenBy = _c.Authority.Players.Where(p => p != sharer && p != pinOn).DefaultIfEmpty(-1).First();
+                        int logTo = _c.LogOf(pinOn).Count, logSeen = seenBy >= 0 ? _c.LogOf(seenBy).Count : 0;
                         yield return Click(Screen.DebugTargetStage("board:to" + pinOn)); yield return new WaitForSecondsRealtime(0.6f);
                         var got = View(pinOn).flow.fiches.Where(x => x.from == sharer).ToList();
                         Check(got.Count > 0, "le joueur reçoit la fiche montrée (" + got.Count + " copie" + (got.Count > 0 ? " ; « " + got[0].text + " »" : "") + ")");
+                        // Retour des bêta-testeurs (Loïc, 11 déc.) : « on ne sait pas quand un joueur montre une fiche à un autre »
+                        string toName = View(sharer).flow.seats.First(s => s.player == pinOn).name, fromName = View(pinOn).flow.seats.First(s => s.player == sharer).name;
+                        Check(Screen.DebugShareGiverLine.Contains(toName), "celui qui montre lit à qui il l'a montrée : « " + Screen.DebugShareGiverLine + " »");
+                        Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_fiche_montree_donneur.png");
+                        var toLines = _c.LogOf(pinOn).Skip(logTo).ToList();
+                        Check(toLines.Any(l => l.kind == "partage" && l.sourceId == sharer && l.targetId == pinOn) && toLines.Any(l => l.kind == "fiche" && l.vfx == "montree" && l.targetId == pinOn),
+                            "celui qui reçoit apprend qui la lui montre (ligne « partage » " + sharer + " → " + pinOn + ", fiche « montree »)");
+                        Screen.DebugClosePopup(); _c.SelectSeat(pinOn); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                        Screen.DebugReplayShares(toLines);
+                        yield return new WaitForSecondsRealtime(1.0f); // le billet tombe (0,4 s) et rebondit
+                        Check(Screen.DebugShareTicketOpen && Screen.DebugShareTicketHead == fromName.ToUpperInvariant() + " TE MONTRE UNE FICHE" && got.Count > 0 && Screen.DebugShareTicketText == got[got.Count - 1].text,
+                            "celui qui reçoit voit un billet au milieu de l'écran : « " + Screen.DebugShareTicketHead + " » ; « " + Screen.DebugShareTicketText + " »");
+                        Check(Screen.DebugCarnetUnread, "la pastille du carnet passe au rouge tant que la fiche n'est pas vue");
+                        yield return Shot("../indices/unity_fiche_recue.png");
+                        Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.4f);
+                        Check(!Screen.DebugCarnetUnread && !Screen.DebugShareTicketOpen, "ouvrir le tableau d'enquête range le billet et rend la pastille dorée");
+                        Screen.DebugClosePopup();
+                        if (seenBy >= 0)
+                        {
+                            var seenLines = _c.LogOf(seenBy).Skip(logSeen).ToList();
+                            Check(seenLines.Any(l => l.kind == "partage" && l.sourceId == sharer && l.targetId == pinOn) && !seenLines.Any(l => l.kind == "fiche"), "les autres voient le geste, jamais la fiche");
+                            _c.SelectSeat(seenBy); Settle(); yield return new WaitForSecondsRealtime(0.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); Screen.DebugClosePopup();
+                            int news = Screen.DebugShareNews;
+                            Screen.DebugReplayShares(seenLines);
+                            float waitNews = Time.realtimeSinceStartup + 8f;
+                            while (Screen.DebugShareNews == news && Time.realtimeSinceStartup < waitNews) yield return null; // la ligne attend que le Lecteur ait fini
+                            Check(Screen.DebugShareNews > news && Screen.DebugShareNewsText.Contains(fromName) && Screen.DebugShareNewsText.Contains(toName) && !Screen.DebugShareTicketOpen,
+                                "un troisième joueur lit « " + Screen.DebugShareNewsText + " », sans billet ni fiche");
+                            yield return new WaitForSecondsRealtime(0.4f); yield return Shot("../indices/unity_fiche_montree_table.png");
+                        }
                     }
                     else Debug.Log("[CLIC] (pas de fiche à montrer : parts " + string.Join(",", View(me).flow.seats.Select(s => s.shares)) + ", fiches " + View(me).flow.fiches.Count + ")");
                     _c.SelectSeat(me);

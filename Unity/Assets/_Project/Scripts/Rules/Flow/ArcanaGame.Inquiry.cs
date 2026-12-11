@@ -257,7 +257,8 @@ namespace Deck.Rules.Flow
             if (!CluesOn || target < 0 || target >= N || target == p || SharesOf(p) <= 0 || index < 0 || index >= _carnet[p].Count) return false;
             Fiche f = _carnet[p][index];
             _shares[p]--;
-            Say("partage", NameOf(p) + " montre une fiche à " + NameOf(target) + ".", 0, -1, "partage");
+            // public : qui montre, à qui (l'écran prévient celui qui la reçoit, et dit le geste aux autres ; retour de Loïc du 11 déc.)
+            _events.Add(new FlowEvent { kind = "partage", text = NameOf(p) + " montre une fiche à " + NameOf(target) + ".", vis = 0, key = "partage", actor = p, target = target });
             GiveFiche(target, new Fiche { Night = f.Night, Kind = f.Kind, A = f.A, B = f.B, Answer = f.Answer, Nightly = f.Nightly, Slipped = f.Slipped, From = f.From >= 0 ? f.From : p });
             return true;
         }
