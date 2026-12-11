@@ -300,8 +300,11 @@ namespace Deck.Rules.Arcana
             v.EnergyMax = B.Energy; v.Announcing = Announcing;
             foreach (FoeUnit f in Foes)
             {
+                int linkHero = TraitLink(f, out string link);
+                string linkText = LinkHelp(f, out string linkTitle);
                 var fv = new FoeView
                 {
+                    Link = link, LinkHero = linkHero, LinkTitle = linkTitle, LinkText = linkText,
                     Id = f.Id, Name = f.Name, FoeId = f.Def.Id, Hp = f.Hp, MaxHp = f.MaxHp, GobbleAt = player >= 0 && player < Heroes.Count && CanGobble(Heroes[player]) ? GobbleLimit(Heroes[player], f) : 0, Armor = f.Armor, Marks = (int[])f.Marks.Clone(), Tagged = B.Assault ? (bool[])f.Tagged.Clone() : new bool[4], Statuses = StatusesOf(f), AssaultMissing = f.Alive ? AssaultMissing(f) : new List<int>(), Weak = f.Weak, Force = f.Force,
                     Stunned = f.Stunned, PlayedBySomeone = Boss != null && Boss.Unit == f,
                     RuleName = f.Def.RuleName, Rule = f.Def.Rule, RuleState = TraitState(f), Bound = f.Bound, Finger = Finger(f), Cage = f.Cage,
@@ -311,16 +314,34 @@ namespace Deck.Rules.Arcana
                 if (f.Alive && Boss != null && Boss.Unit == f)
                 {
                     foreach (BossPlay bp in Boss.Committed)
-                        fv.Intents.Add(bp.Hidden && !sees
-                            ? new IntentView { Hidden = true, Kind = "Inconnue", Target = -1, Text = "?" }
-                            : new IntentView { Kind = bp.Card.Move.Op.ToString(), Amount = bp.Card.Move.IsAttack ? FoeHit(f, bp.Card.Move.Amount) : bp.Card.Move.Amount, Hits = bp.Card.Move.Hits, Target = bp.Target, Text = bp.Card.Name + " : " + MoveText(f, bp.Card.Move, bp.Target), CardId = bp.Card.Id, Hidden = bp.Hidden });
+                    {
+                        if (bp.Hidden && !sees)
+                        {
+                            string hh = HiddenHelp(f, true, out string ht);
+                            fv.Intents.Add(new IntentView { Hidden = true, Kind = "Inconnue", Target = -1, Text = "?", Title = ht, Help = hh });
+                            continue;
+                        }
+                        int shown = bp.Card.Move.IsAttack ? FoeHit(f, bp.Card.Move.Amount) : bp.Card.Move.Amount;
+                        string help = MoveHelp(f, bp.Card.Move, bp.Target, shown, out string _);
+                        fv.Intents.Add(new IntentView { Kind = bp.Card.Move.Op.ToString(), Amount = shown, Hits = bp.Card.Move.Hits, Target = bp.Target, Text = bp.Card.Name + " : " + MoveText(f, bp.Card.Move, bp.Target), CardId = bp.Card.Id, Hidden = bp.Hidden,
+                            Title = bp.Card.Name, Help = help + (bp.Hidden ? " Les héros ne voient pas ce coup." : ""), Picto = MovePicto(bp.Card.Move.Op) });
+                    }
                     fv.Intent = string.Join(" ; ", fv.Intents.Select(i => i.Text));
                 }
                 else if (f.Alive && f.Intent != null)
                 {
-                    fv.Intents.Add(IsHidden(f) && !sees
-                        ? new IntentView { Hidden = true, Kind = "Inconnue", Target = -1, Text = "?" }
-                        : new IntentView { Kind = f.Intent.Op.ToString(), Amount = f.Intent.IsAttack ? IntentDamage(f) : f.Intent.Amount, Hits = f.Intent.Hits, Target = f.IntentTarget, Text = IntentText(f), Hidden = IsHidden(f) });
+                    if (IsHidden(f) && !sees)
+                    {
+                        string hh = HiddenHelp(f, false, out string ht);
+                        fv.Intents.Add(new IntentView { Hidden = true, Kind = "Inconnue", Target = -1, Text = "?", Title = ht, Help = hh });
+                    }
+                    else
+                    {
+                        int shown = f.Intent.IsAttack ? IntentDamage(f) : f.Intent.Amount;
+                        string help = MoveHelp(f, f.Intent, f.IntentTarget, shown, out string title);
+                        fv.Intents.Add(new IntentView { Kind = f.Intent.Op.ToString(), Amount = shown, Hits = f.Intent.Hits, Target = f.IntentTarget, Text = IntentText(f), Hidden = IsHidden(f),
+                            Title = title, Help = help + (IsHidden(f) ? " Les héros sans l'Œil de Nuit ne le voient pas." : ""), Picto = MovePicto(f.Intent.Op) });
+                    }
                 }
                 v.Foes.Add(fv);
             }
@@ -362,6 +383,8 @@ namespace Deck.Rules.Arcana
     public sealed class IntentView
     {
         public string Kind; public int Amount; public int Hits = 1; public int Target = -1; public bool Hidden; public string Text; public string CardId;
+        /// Pour la bulle au survol : le nom du coup et une phrase complète (ArcanaHelp.cs). Picto : la clé du dessin d'un coup qui a le sien.
+        public string Title; public string Help; public string Picto;
     }
 
     public sealed class HeroView
@@ -435,6 +458,8 @@ namespace Deck.Rules.Arcana
         public string RuleName; public string Rule; public string RuleState;
         /// Le héros lié à cet ange (son reflet, son préféré), -1 sinon.
         public int Bound = -1;
+        /// Le héros que sa règle désigne en ce moment et le dessin qui le dit (coeur, miroir, regard, echo) : ArcanaCombat.TraitLink. -1 et vide : personne.
+        public string Link = ""; public int LinkHero = -1; public string LinkTitle = ""; public string LinkText = "";
         /// La Main de Dieu : le doigt qui joue ce tour (0 pouce, 1 index, 2 majeur, 3 annulaire, 4 auriculaire, 5 le poing ; -1 : aucun, ou ce n'est pas elle),
         /// et les dégâts qu'il reste à lui infliger pour libérer le héros enfermé (0 : personne n'est enfermé).
         public int Finger = -1; public int Cage;
@@ -476,6 +501,32 @@ namespace Deck.Rules.Arcana
                 parts.Add(k.ShadowAmount(k.Value(c, fx)) + " dégâts " + (all ? "à tous les anges" : "à un ange"));
             }
             return parts.Count == 0 ? null : "En Ombre : " + string.Join(", puis ", parts) + ".";
+        }
+
+        /// Ce que l'amélioration apporte, en une phrase, pour l'écran d'amélioration : « 4 au lieu de 3. », « Coûte 1 énergie au lieu de 2. »,
+        /// « Elle ne se Mue plus. ». Retour de Loïc du 11 décembre (« certaines cartes n'ont pas d'amélioration ») : le gain doit sauter aux yeux,
+        /// même quand il tient en un mot qui disparaît ou en un chiffre dans le coin de la carte. Vide pour une carte déjà améliorée.
+        public static string UpgradeGain(ArcanaCombat k, CardInst c)
+        {
+            if (k == null || c == null || c.Up || c.Def.Kind == CardKind.Malediction) return "";
+            ArcanaCard d = c.Def;
+            var up = new CardInst { Def = d, Up = true, Mention = c.Mention };
+            var parts = new List<string>();
+            int cost = ArcanaCombat.PrintedCost(c), upCost = ArcanaCombat.PrintedCost(up);
+            if (!d.CostX && upCost < cost) parts.Add("coûte " + upCost + " énergie au lieu de " + cost);
+            foreach (Fx fx in d.Effects)
+            {
+                int a = k.Value(c, fx), b = k.Value(up, fx);
+                string s = b + " au lieu de " + a;
+                if (a != b && !parts.Contains(s)) parts.Add(s);
+            }
+            if (d.Kind == CardKind.Pouvoir && d.Passive != PassiveKind.None && !d.UpCost)
+                parts.Add(d.PassiveValue + Math.Max(1, d.PassiveValue / 2) + " au lieu de " + d.PassiveValue);
+            if (d.CostX) parts.Add("X compte 1 de plus");
+            if (d.Exhaust && d.UpKeep) parts.Add("elle ne se Mue plus");
+            if (parts.Count == 0) return "";
+            string all = string.Join(", ", parts);
+            return char.ToUpper(all[0]) + all.Substring(1) + ".";
         }
 
         public static string Describe(ArcanaCatalog cat, ArcanaCard d, bool up = false)

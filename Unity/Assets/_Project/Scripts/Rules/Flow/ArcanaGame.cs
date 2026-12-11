@@ -759,7 +759,7 @@ namespace Deck.Rules.Flow
                 {
                     ArcanaCard fc = Run.GiveForbidden(i);
                     if (fc != null) _events.Add(new FlowEvent { kind = "souvenir_interdit", vis = 1, forPlayer = i, card = fc.Id, vfx = fc.Vfx ?? fc.Id, key = fc.Id,
-                        text = "Un souvenir te revient : « " + fc.Name + " ». " + fc.Text });
+                        text = "Un souvenir te revient : « " + fc.Name + " ». " + ArcanaText.Describe(_describer, null, new CardInst { Def = fc }) });
                 }
             Jingle("jingle_victoire");
             Narrate(wasBoss ? "gardien_vaincu" : k.HeroHpLost == 0 ? "victoire_propre" : "victoire");
@@ -1549,6 +1549,7 @@ namespace Deck.Rules.Flow
             return new CardV
             {
                 upName = canUp ? after.Label : "", upText = canUp ? ArcanaText.Describe(_describer, null, after) : "", upCost = canUp ? BaseCost(after) : 0,
+                upGain = canUp ? ArcanaText.UpgradeGain(_describer, c) : "",
                 index = index, id = d.Id, name = c.Label, text = ArcanaText.Describe(_describer, null, c), cost = BaseCost(c),
                 aim = (int)d.Aim, kind = KindName(d.Kind), classId = Frame(d), rarity = d.Rarity.ToString().ToLowerInvariant(),
                 glyph = Glyph(d.Effects.Count > 0 ? d.Effects[0].Op.ToString() : "", d.Kind), up = c.Up, louche = d.Louche,
@@ -1890,6 +1891,7 @@ namespace Deck.Rules.Flow
                     id = f.Id, foeId = f.FoeId, name = f.Name, hp = f.Hp, maxHp = f.MaxHp, gobbleAt = f.GobbleAt, armor = f.Armor, alive = f.Hp > 0, force = f.Force, weak = f.Weak,
                     intentText = f.Intent ?? "", playedBySomeone = f.PlayedBySomeone,
                     ruleName = f.RuleName ?? "", rule = f.Rule ?? "", ruleState = f.RuleState ?? "", bound = f.Bound, finger = f.Finger, cage = f.Cage,
+                    link = f.Link ?? "", linkHero = f.LinkHero, linkTitle = f.LinkTitle ?? "", linkText = f.LinkText ?? "",
                     strike = FlowContent.StrikeOf(f.FoeId), strikeAll = FlowContent.StrikeAllOf(f.FoeId), death = FlowContent.DeathOf(f.FoeId)
                 };
                 if (f.Marks != null) fv.marks.AddRange(f.Marks);
@@ -1906,7 +1908,7 @@ namespace Deck.Rules.Flow
                     else if (f.Finger == 0 || f.Finger == 4) fv.strike = "doigt";
                 }
                 foreach (IntentView iv in f.Intents)
-                    fv.intents.Add(new IntentV { kind = iv.Hidden && iv.Text == "?" ? "inconnu" : IntentKindName(iv.Kind), value = iv.Amount, hits = iv.Hits, target = iv.Target, hidden = iv.Hidden, text = iv.Text ?? "" });
+                    fv.intents.Add(new IntentV { kind = iv.Hidden && iv.Text == "?" ? "inconnu" : IntentKindName(iv.Kind), value = iv.Amount, hits = iv.Hits, target = iv.Target, hidden = iv.Hidden, text = iv.Text ?? "", title = iv.Title ?? "", help = iv.Help ?? "", picto = iv.Picto ?? "" });
                 c.foes.Add(fv);
             }
             if (pv.Boss != null)

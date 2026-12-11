@@ -581,15 +581,20 @@ namespace Deck.Sim
 
         private static void Cards(ArcanaCatalog cat)
         {
-            string R(Rarity r) => r == Rarity.Depart ? "Geste" : r == Rarity.Commune ? "Commune" : r == Rarity.PeuCommune ? "Peu commune" : r == Rarity.Rare ? "Rare" : r == Rarity.Legendaire ? "Légendaire" : r == Rarity.Mythique ? "Mythique" : r == Rarity.Interdit ? "Interdit" : "Jeton";
+            string R(Rarity r) => r == Rarity.Depart ? "Geste" : r == Rarity.Commune ? "Commune" : r == Rarity.PeuCommune ? "Peu commune" : r == Rarity.Rare ? "Rare" : r == Rarity.Legendaire ? "Légendaire" : r == Rarity.Mythique ? "Mythique" : r == Rarity.Interdit ? "Interdit" : r == Rarity.Atout ? "Atout" : "Jeton";
+            var gainK = new ArcanaCombat(cat, new Rng(1));
             void Table(IEnumerable<ArcanaCard> cards)
             {
                 Console.WriteLine("| Carte | Coût | Type | Rareté | Effet | Améliorée |");
                 Console.WriteLine("|---|---|---|---|---|---|");
                 foreach (ArcanaCard d in cards.OrderBy(d => d.Rarity == Rarity.Depart ? 0 : d.Rarity == Rarity.Jeton ? 7 : d.Rarity == Rarity.Interdit ? 6 : ArcanaCombat.RarityRank(d.Rarity)))
                 {
-                    string up = d.UpCost ? "Coûte 1 de moins." : ArcanaText.Describe(cat, d, true);
-                    if (up == ArcanaText.Describe(cat, d)) up = "—";
+                    // La carte améliorée : son nouveau texte s'il change, sinon ce qu'elle gagne (coût, plus de Mue). Un jeton ne s'améliore pas.
+                    string up = ArcanaText.Describe(cat, d, true);
+                    if (up == ArcanaText.Describe(cat, d)) up = ArcanaText.UpgradeGain(gainK, new CardInst { Def = d });
+                    else if (ArcanaCombat.PrintedCost(new CardInst { Def = d, Up = true }) < ArcanaCombat.PrintedCost(new CardInst { Def = d })) up += " Coûte 1 de moins.";
+                    if (d.Exhaust && d.UpKeep) up = "Elle ne se Mue plus.";
+                    if (up == "" || d.Rarity == Rarity.Jeton || d.Kind == CardKind.Malediction) up = "—";
                     string tag = d.Accord ? " 🤝" : d.Louche ? " 🕳" : "";
                     Console.WriteLine("| " + d.Name + tag + " | " + (d.CostX ? "X" : d.Cost.ToString()) + " | " + d.Kind + " | " + R(d.Rarity) + " | " + ArcanaText.Describe(cat, d) + " | " + up + " |");
                 }
@@ -600,6 +605,11 @@ namespace Deck.Sim
                 Console.WriteLine("### " + h.Name + " : " + h.Mechanic);
                 Table(cat.Cards.Values.Where(d => d.ClassId == h.Id));
             }
+            // Sans classe : les cartes OVNI (L'Enlèvement) et les Atouts (donnés par vote au Conseil).
+            Console.WriteLine("### Les cartes OVNI");
+            Table(cat.Cards.Values.Where(d => d.Archetype == "ovni"));
+            Console.WriteLine("### Les Atouts");
+            Table(cat.Cards.Values.Where(d => d.Rarity == Rarity.Atout));
 
         }
 

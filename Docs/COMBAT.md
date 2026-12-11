@@ -683,255 +683,368 @@ Comme les potions de Slay the Spire 2. Chaque joueur en porte jusqu'à trois. Un
 
 ## 14. Toutes les cartes
 
-230 cartes, dont 8 cartes de départ (deux par classe), les souvenirs de chaque classe, 5 cartes OVNI, 4 souvenirs interdits, et les jetons et malédictions. 🤝 = carte d'équipe, 🕳 = carte louche. « Geste » = carte de départ. Tableaux produits par `dotnet run --project Prototype/Sim -- arcanes cartes`.
+Environ 330 cartes : pour chacun des six héros, 10 gestes de départ en deux cartes (une attaque, une armure), ses souvenirs en trois styles, ses cartes louches et son souvenir interdit ; 5 cartes OVNI ; 14 Atouts ; les jetons et les malédictions. 🤝 = carte d'équipe, 🕳 = carte louche. « Geste » = carte de départ. Tableaux produits par `dotnet run --project Prototype/Sim -- arcanes cartes`.
 
-### Le Crapaud : Carapace
+**Toute carte a une vraie amélioration, qui se lit sur la carte** (retour de Loïc du 11 décembre : « certaines cartes n'ont pas d'amélioration », La Cloche et La Cloche+ avaient le même texte et le même coût). Une carte améliorée gagne l'une de ces trois choses : un chiffre qui monte (écrit sur la carte), 1 énergie de moins (jamais sous 1, sauf un Pouvoir), ou elle ne se Mue plus. La colonne « Améliorée » dit laquelle. À l'hôtel, une phrase sous la carte le redit en clair (« 4 au lieu de 3. », « Coûte 1 énergie au lieu de 2. », « Elle ne se Mue plus. »). Garde-fous : `AmeliorationsTests` (toutes les cartes qui peuvent entrer dans un deck) ; revue : `dotnet run --project Prototype/Sim -- ameliorations tout`.
+
+### Le Crapaud : Le Rocher, La Scie, La Forge
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
 |---|---|---|---|---|---|
-| Coup de Langue | 1 | Attaque | Geste | 5 dégâts. 2 Armure. | 7 dégâts. 3 Armure. |
+| Coup de Langue | 1 | Attaque | Geste | 6 dégâts. | 8 dégâts. |
 | Dos Rond | 1 | Parade | Geste | 6 Armure. | 8 Armure. |
-| Coup de Tête | 2 | Attaque | Commune | 8 dégâts. 2 Entailles. | 11 dégâts. 3 Entailles. |
-| Écrasement | 1 | Attaque | Commune | Dégâts égaux à ton Armure. | Coûte 1 de moins. |
+| Ventre Dur | 1 | Parade | Commune | 7 Armure. Pioche 1. | 10 Armure. Pioche 1. |
 | Vague de Vase | 1 | Attaque | Commune | 5 Armure. 5 dégâts. | 7 Armure. 7 dégâts. |
-| Gifle Palmée | 1 | Attaque | Commune | 9 dégâts. Pioche 1. | 13 dégâts. Pioche 1. |
-| Ventre Dur | 1 | Parade | Commune | 8 Armure. Pioche 1. | 11 Armure. Pioche 1. |
-| Morsure Baveuse | 1 | Attaque | Commune | 7 dégâts. 1 Entaille. | 10 dégâts. 2 Entaille. |
+| Écrasement | 1 | Attaque | Commune | 4 dégâts, plus ton Armure. | 6 dégâts, plus ton Armure. |
 | Gonflement | 2 | Parade | Commune | 12 Armure. Ce tour, qui te frappe subit 3. | 17 Armure. Ce tour, qui te frappe subit 3. |
-| Provocation 🤝 | 1 | Parade | Commune | 8 Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi. | 11 Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi. |
-| Bond | 1 | Attaque | Commune | 4 dégâts, 2 fois. | 6 dégâts, 2 fois. |
-| Peau Offerte 🤝 | 1 | Parade | Commune | Un allié gagne autant d'Armure que tu en as. Mue. | Coûte 1 de moins. |
-| Coup d'Enclume | 1 | Attaque | Commune | 6 dégâts. Forge 5. | 8 dégâts. Forge 7. |
-| Premier Sang 🤝 | 1 | Attaque | Commune | 8 dégâts. Si personne d'autre n'a encore joué ce tour : 2 Entailles et pioche 1. | 11 dégâts. Si personne d'autre n'a encore joué ce tour : 3 Entailles et pioche 1. |
+| Provocation 🤝 | 1 | Parade | Commune | 8 Armure. Ce tour, tu prends les coups à la place de cet allié. | 11 Armure. Ce tour, tu prends les coups à la place de cet allié. |
 | Renfort 🤝 | 1 | Parade | Commune | Un allié gagne 8 Armure. | Un allié gagne 11 Armure. |
-| Vieux Réflexe | 1 | Parade | Commune | 8 Armure. Rodage : s'améliore toute seule après 4 utilisations. | 11 Armure. Rodage : s'améliore toute seule après 4 utilisations. |
-| Démembrement | 1 | Attaque | Peu commune | 8 dégâts. Le double si la cible porte une Entaille. | 11 dégâts. Le double si la cible porte une Entaille. |
-| Rouleau | 0 | Attaque | Peu commune | 3 dégâts, +2 par Entaille sur la cible. | 4 dégâts, +2 par Entaille sur la cible. |
-| Verrues | 1 | Pouvoir | Peu commune | Qui te frappe subit 2. | Qui te frappe subit 3. |
+| Peau Offerte 🤝 | 1 | Parade | Commune | Un allié gagne autant d'Armure que toi. Mue. | Elle ne se Mue plus. |
+| Gifle Palmée | 1 | Attaque | Commune | 3 dégâts, 3 fois. | 4 dégâts, 3 fois. |
+| Morsure Baveuse | 1 | Attaque | Commune | 7 dégâts. 1 Entaille. | 10 dégâts. 2 Entaille. |
+| Bond | 1 | Attaque | Commune | 5 dégâts, 2 fois. | 7 dégâts, 2 fois. |
+| Coup de Tête | 2 | Attaque | Commune | 11 dégâts. 3 Entailles. | 15 dégâts. 4 Entailles. |
+| Premier Sang 🤝 | 1 | Attaque | Commune | 7 dégâts. Si personne d'autre n'a joué ce tour : 3 Entailles. | 10 dégâts. Si personne d'autre n'a joué ce tour : 4 Entailles. |
+| Coup d'Enclume | 1 | Attaque | Commune | 6 dégâts. Forge 4. | 8 dégâts. Forge 6. |
+| Vieux Réflexe | 1 | Parade | Commune | 8 Armure. Rodage. | 11 Armure. Rodage. |
 | Forteresse | 2 | Parade | Peu commune | 24 Armure. Mue. | 34 Armure. Mue. |
+| Cuir Épais | 1 | Pouvoir | Peu commune | Tu gardes la moitié de ton Armure d'un tour à l'autre. | Coûte 0 énergie au lieu de 1. |
+| Verrues | 1 | Pouvoir | Peu commune | Qui te frappe subit 2. | Qui te frappe subit 3. |
+| Tous Derrière Moi 🤝 | 2 | Parade | Peu commune | TOUS les héros gagnent 6 Armure. | TOUS les héros gagnent 8 Armure. |
+| Démembrement | 1 | Attaque | Peu commune | 7 dégâts. Le double si la cible a une Entaille. | 10 dégâts. Le double si la cible a une Entaille. |
+| Rouleau | 1 | Attaque | Peu commune | 4 dégâts, +3 par Entaille sur la cible. | 6 dégâts, +3 par Entaille sur la cible. |
 | Colère Froide | 1 | Pouvoir | Peu commune | +2 Force. | +3 Force. |
 | Gloutonnerie 🕳 | 1 | Attaque | Peu commune | 16 dégâts. Dévore toutes les Marques de la cible. | 22 dégâts. Dévore toutes les Marques de la cible. |
-| Éclaboussure 🕳 | 1 | Attaque | Peu commune | 11 dégâts à TOUS les ennemis. Chaque allié perd 4 Armure. | 15 dégâts à TOUS les ennemis. Chaque allié perd 4 Armure. |
-| Cuir Épais | 1 | Pouvoir | Peu commune | Tu gardes la moitié de ton Armure d'un tour à l'autre. | Coûte 1 de moins. |
-| Ventre-Fourneau | 1 | Parade | Peu commune | 7 Armure. Forge 6. | 10 Armure. Forge 8. |
-| Main sur la Garde | 0 | Parade | Peu commune | L'Épée revient dans ta main. Forge 4. | L'Épée revient dans ta main. Forge 6. |
-| Pas Pesant | 1 | Pouvoir | Peu commune | Chaque carte à 2 énergie ou plus que tu joues te donne 5 Armure. | Chaque carte à 2 énergie ou plus que tu joues te donne 7 Armure. |
-| Tous Derrière Moi 🤝 | 2 | Parade | Peu commune | TOUS les héros gagnent 7 Armure. | TOUS les héros gagnent 10 Armure. |
-| Carapace Tranchante | 1 | Parade | Peu commune | 6 Armure. Puis 1 Entaille sur la cible par tranche de 5 Armure que tu as. | 8 Armure. Puis 1 Entaille sur la cible par tranche de 5 Armure que tu as. |
-| Verrues Tranchantes | 1 | Pouvoir | Peu commune | Chaque fois qu'un ange te frappe (même paré), il reçoit 2 Entailles. | Coûte 1 de moins. |
-| Peau de Crapaud | 0 | Parade | Peu commune | Injouable. Veille. Tant qu'elle est dans ta main : chaque ange qui te frappe perd 3 PV, et le premier coup de chaque tour te donne 1 Force. | — |
-| Marée | 2 | Pouvoir | Rare | Chaque fois qu'une de tes cartes te donne de l'Armure : 5 dégâts à un ennemi au hasard. | Chaque fois qu'une de tes cartes te donne de l'Armure : 7 dégâts à un ennemi au hasard. |
-| Langue Collante 🤝 | 2 | Parade | Rare | Ce tour, la cible subit le double des dégâts des AUTRES joueurs. 2 Entailles. Mue. | Coûte 1 de moins. |
-| Double Peau | 2 | Parade | Rare | Double ton Armure. | Coûte 1 de moins. |
+| Éclaboussure 🕳 | 1 | Attaque | Peu commune | 11 dégâts à TOUS les anges. Chaque allié perd 4 Armure. | 15 dégâts à TOUS les anges. Chaque allié perd 4 Armure. |
+| Ventre-Fourneau | 1 | Parade | Peu commune | 6 Armure. Forge 4. | 8 Armure. Forge 6. |
+| Main sur la Garde | 1 | Parade | Peu commune | L'Épée revient dans ta main. Forge 5. | L'Épée revient dans ta main. Forge 7. |
+| Pas Pesant | 1 | Pouvoir | Peu commune | Chaque carte à 2 énergie ou plus te donne 5 Armure. | Chaque carte à 2 énergie ou plus te donne 7 Armure. |
+| Carapace Tranchante | 1 | Parade | Peu commune | 6 Armure. Puis 1 Entaille sur la cible par 5 Armure que tu as. | 8 Armure. Puis 1 Entaille sur la cible par 5 Armure que tu as. |
+| Verrues Tranchantes | 1 | Pouvoir | Peu commune | Chaque ange qui te frappe, même paré, reçoit 2 Entailles. | Coûte 0 énergie au lieu de 1. |
+| Peau de Crapaud | 0 | Parade | Peu commune | Injouable. Veille. Tant qu'elle est dans ta main, chaque ange qui te frappe perd 3 PV. | Injouable. Veille. Tant qu'elle est dans ta main, chaque ange qui te frappe perd 4 PV. |
+| Double Peau | 2 | Parade | Rare | Double ton Armure. | Coûte 1 énergie au lieu de 2. |
+| Marée | 2 | Pouvoir | Rare | Chaque fois qu'une carte te donne de l'Armure : 4 dégâts à un ange au hasard. | Chaque fois qu'une carte te donne de l'Armure : 6 dégâts à un ange au hasard. |
+| Rancune | 1 | Pouvoir | Rare | Chaque fois qu'un ange te blesse : +1 Force. | Coûte 0 énergie au lieu de 1. |
+| Langue Collante 🤝 | 2 | Parade | Rare | Ce tour, tes alliés font le double de dégâts à la cible. Mue. | Coûte 1 énergie au lieu de 2. |
+| Trophée | 1 | Attaque | Rare | 9 dégâts. Si elle achève l'ange : +4 dégâts pour toute la partie. | 13 dégâts. Si elle achève l'ange : +4 dégâts pour toute la partie. |
 | Trempe | 1 | Pouvoir | Rare | Au début de ton tour : Forge 3. | Au début de ton tour : Forge 4. |
 | Fil du Rasoir | 1 | Pouvoir | Rare | Forge 2. L'Épée pose 2 Entailles à chaque coup. | Forge 2. L'Épée pose 3 Entailles à chaque coup. |
-| Grand Moulinet | 2 | Pouvoir | Rare | Forge 3. L'Épée frappe TOUS les ennemis. | Coûte 1 de moins. |
-| Rancune | 1 | Pouvoir | Rare | Chaque fois qu'un ange te blesse : +1 Force. | Coûte 1 de moins. |
-| Trophée | 1 | Attaque | Rare | 9 dégâts. Si elle achève un ennemi : +4 dégâts pour TOUTE la partie. | 13 dégâts. Si elle achève un ennemi : +4 dégâts pour TOUTE la partie. |
+| Grand Moulinet | 2 | Pouvoir | Rare | Forge 3. L'Épée frappe TOUS les anges. | Coûte 1 énergie au lieu de 2. |
 | Rancune Forgée | 1 | Pouvoir | Rare | Chaque fois qu'un ange te blesse : Forge 2. | Chaque fois qu'un ange te blesse : Forge 3. |
-| Carapace Éternelle | 3 | Pouvoir | Légendaire | Tu ne perds plus ton Armure d'un tour à l'autre. | Coûte 1 de moins. |
-| Séisme | 2 | Attaque | Légendaire | Dégâts égaux à ton Armure, à TOUS les ennemis. | Coûte 1 de moins. |
-| Lame Jumelle | 2 | Pouvoir | Légendaire | Forge 4. L'Épée est jouée deux fois. | Coûte 1 de moins. |
-| Mur Vivant 🤝 | 2 | Pouvoir | Légendaire | Quand une de tes cartes te donne de l'Armure, chaque allié en gagne la moitié. | Coûte 1 de moins. |
+| Mur Vivant 🤝 | 2 | Pouvoir | Légendaire | Quand une carte te donne de l'Armure, chaque allié en gagne la moitié. | Coûte 1 énergie au lieu de 2. |
+| Carapace Éternelle | 3 | Pouvoir | Légendaire | Ton Armure ne tombe plus à la fin du tour. | Coûte 2 énergie au lieu de 3. |
+| Séisme | 2 | Attaque | Légendaire | Dégâts égaux à ton Armure, à TOUS les anges. | Coûte 1 énergie au lieu de 2. |
+| Lame Jumelle | 2 | Pouvoir | Légendaire | Forge 4. L'Épée est jouée deux fois. | Coûte 1 énergie au lieu de 2. |
 | VII · Le Chariot 🤝 | 3 | Attaque | Mythique | 28 dégâts. Coûte 1 de moins par allié qui a déjà attaqué ce tour. | 39 dégâts. Coûte 1 de moins par allié qui a déjà attaqué ce tour. |
-| L'Épée dans le Nénuphar | 2 | Pouvoir | Mythique | Forge 10. L'Épée ne coûte plus rien. | Coûte 1 de moins. |
+| L'Épée dans le Nénuphar | 2 | Pouvoir | Mythique | Forge 10. L'Épée ne coûte plus rien. | Coûte 1 énergie au lieu de 2. |
 | La Porte | 2 | Parade | Interdit | 30 Armure. Jusqu'à ton prochain tour, tu encaisses tous les coups des anges à la place de tes alliés, et ils ne peuvent rien jouer sur toi. Mue. | 42 Armure. Jusqu'à ton prochain tour, tu encaisses tous les coups des anges à la place de tes alliés, et ils ne peuvent rien jouer sur toi. Mue. |
-| L'Épée | 2 | Attaque | Jeton | Veille. 8 dégâts, plus tout ce que tu as forgé pendant ce combat. | Veille. 11 dégâts, plus tout ce que tu as forgé pendant ce combat. |
+| L'Épée | 2 | Attaque | Jeton | Veille. 8 dégâts. | — |
 
-### Le Rat : Babioles
+### Le Rat : La Pluie, Le Bonneteau, La Saisie
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
 |---|---|---|---|---|---|
 | Pickpocket | 1 | Attaque | Geste | 3 dégâts, 2 fois. | 4 dégâts, 2 fois. |
 | Esquive | 1 | Parade | Geste | 4 Armure. Pioche 1. | 6 Armure. Pioche 1. |
-| Croche-Patte | 0 | Attaque | Commune | 3 dégâts. Affaibli 1. | 4 dégâts. Affaibli 1. |
-| Mise en Gage | 1 | Parade | Commune | 11 Gages. | 15 Gages. |
-| Poignée de Babioles | 1 | Parade | Commune | Ajoute 3 Babioles à ta main. | Coûte 1 de moins. |
+| Poignée de Babioles | 1 | Parade | Commune | Ajoute 3 Babioles à ta main. | Ajoute 4 Babioles à ta main. |
 | Cape et Babiole | 1 | Parade | Commune | 6 Armure. Ajoute 1 Babiole à ta main. | 8 Armure. Ajoute 1 Babiole à ta main. |
-| Coup Fourré | 1 | Attaque | Commune | 8 dégâts. Affaibli 1. | 11 dégâts. Affaibli 1. |
-| Entourloupe | 1 | Parade | Commune | Pioche 3. Défausse 1. | Coûte 1 de moins. |
-| Chapardage | 1 | Attaque | Commune | 7 dégâts. 7 Gages. | 10 dégâts. 10 Gages. |
-| Roulade | 1 | Parade | Commune | 5 Armure. Pioche 2. | 7 Armure. Pioche 2. |
-| Fléchette | 0 | Attaque | Commune | 4 dégâts. Pioche 1. | 6 dégâts. Pioche 1. |
-| Pétard | 1 | Attaque | Commune | Ruse. 7 dégâts à TOUS les ennemis. | Ruse. 10 dégâts à TOUS les ennemis. |
-| Faux Jumeau | 1 | Parade | Commune | Copie une carte de ta main (ni une copie, ni une carte qui copie). La copie coûte 0 et disparaît à la fin du tour. Pioche 1. | Coûte 1 de moins. |
-| Passe-Passe 🤝 | 0 | Parade | Commune | Glisse une carte de ta main à un allié. Pioche 2. | — |
-| Pas de Côté | 1 | Parade | Commune | 5 Armure. Pioche 1. Rodage : coûte 0 après 4 utilisations. | Coûte 1 de moins. |
-| Final | 1 | Attaque | Peu commune | 4 dégâts, +5 par Attaque déjà jouée ce tour. | 6 dégâts, +5 par Attaque déjà jouée ce tour. |
+| Faux Jumeau | 1 | Parade | Commune | Fais une Copie d'une carte de ta main. Pioche 1. | Fais une Copie d'une carte de ta main. Pioche 2. |
+| Croche-Patte | 0 | Attaque | Commune | 3 dégâts. Affaibli 1. | 4 dégâts. Affaibli 1. |
+| Fléchette | 0 | Attaque | Commune | 3 dégâts. Pioche 1. | 4 dégâts. Pioche 1. |
+| Coup Fourré | 1 | Attaque | Commune | 7 dégâts. Affaibli 1. | 10 dégâts. Affaibli 1. |
+| Entourloupe | 1 | Parade | Commune | Pioche 3. Défausse 1. | Pioche 4. Défausse 1. |
+| Roulade | 1 | Parade | Commune | 4 Armure. Pioche 2. | 6 Armure. Pioche 2. |
+| Pétard | 1 | Attaque | Commune | Ruse. 7 dégâts à TOUS les anges. | Ruse. 10 dégâts à TOUS les anges. |
+| Passe-Passe 🤝 | 1 | Parade | Commune | Donne une carte de ta main à un allié. Pioche 2. | Donne une carte de ta main à un allié. Pioche 3. |
+| Chapardage | 1 | Attaque | Commune | 6 dégâts. 7 Gages. | 8 dégâts. 10 Gages. |
+| Mise en Gage | 1 | Parade | Commune | 12 Gages. | 17 Gages. |
+| Pas de Côté | 1 | Parade | Commune | 5 Armure. Pioche 1. Rodage. | 7 Armure. Pioche 1. Rodage. |
 | Babioles Aiguisées | 1 | Pouvoir | Peu commune | Tes Babioles font 3 dégâts de plus. | Tes Babioles font 4 dégâts de plus. |
-| Surenchère | 1 | Parade | Peu commune | 10 Gages, +1 pour 2 Gages déjà posés sur la cible. | 14 Gages, +1 pour 2 Gages déjà posés sur la cible. |
-| Tempête de Babioles | 1 | Parade | Peu commune | Défausse ta main. Ajoute 1 Babiole par carte défaussée, plus 1. | Coûte 1 de moins. |
-| Main Basse 🕳 | 0 | Parade | Peu commune | Empoche tout le Gage de la cible : gagne autant d'Armure. | — |
-| Tapage 🕳 | 0 | Parade | Peu commune | Gagne 2 énergie. Les ennemis gagnent 1 Force. | — |
-| Bis ! | 1 | Parade | Peu commune | La prochaine carte que tu joues ce tour est jouée deux fois. Pioche 1. | Coûte 1 de moins. |
-| Singerie 🤝 | 1 | Parade | Peu commune | Reçois une copie de la carte la plus chère jouée par un allié ce tour : elle coûte 0. Si personne n'a joué : pioche 1. | Coûte 1 de moins. |
-| Doigts Agiles | 1 | Pouvoir | Peu commune | Chaque carte que tu pioches pendant ton tour inflige 3 à un ennemi au hasard. | Chaque carte que tu pioches pendant ton tour inflige 4 à un ennemi au hasard. |
-| Relais 🤝 | 1 | Attaque | Peu commune | 7 dégâts. La prochaine Attaque d'un AUTRE joueur sur cette cible est jouée deux fois. | 10 dégâts. La prochaine Attaque d'un AUTRE joueur sur cette cible est jouée deux fois. |
+| Bis ! | 1 | Parade | Peu commune | La prochaine carte que tu joues ce tour est jouée deux fois. Pioche 1. | La prochaine carte que tu joues ce tour est jouée deux fois. Pioche 2. |
+| Singerie 🤝 | 1 | Parade | Peu commune | Reçois une Copie de la meilleure carte jouée par un allié ce tour. Pioche 1. | Reçois une Copie de la meilleure carte jouée par un allié ce tour. Pioche 2. |
+| Tempête de Babioles | 1 | Parade | Peu commune | Défausse ta main. Ajoute 1 Babiole par carte défaussée, plus 1. | Défausse ta main. Ajoute 1 Babiole par carte défaussée, plus 2. |
+| Final | 1 | Attaque | Peu commune | 4 dégâts, +4 par carte jouée avant elle ce tour. | 6 dégâts, +4 par carte jouée avant elle ce tour. |
+| Doigts Agiles | 1 | Pouvoir | Peu commune | Chaque carte que tu pioches pendant ton tour : 3 dégâts à un ange au hasard. | Chaque carte que tu pioches pendant ton tour : 4 dégâts à un ange au hasard. |
+| Relais 🤝 | 1 | Attaque | Peu commune | 7 dégâts. La prochaine Attaque d'un allié sur cette cible est jouée deux fois. | 10 dégâts. La prochaine Attaque d'un allié sur cette cible est jouée deux fois. |
+| Surenchère | 1 | Parade | Peu commune | 8 Gages, plus la moitié du Gage de la cible. | 11 Gages, plus la moitié du Gage de la cible. |
+| Main Basse 🕳 | 0 | Parade | Peu commune | Empoche le Gage de la cible : gagne autant d'Armure. Pioche 1. | Empoche le Gage de la cible : gagne autant d'Armure. Pioche 2. |
+| Tapage 🕳 | 0 | Parade | Peu commune | Gagne 2 énergie. Les anges gagnent 1 Force. | Gagne 3 énergie. Les anges gagnent 1 Force. |
 | Menue Monnaie | 1 | Pouvoir | Peu commune | Chaque Babiole qui touche un ange lui pose aussi 2 Gages. | Chaque Babiole qui touche un ange lui pose aussi 3 Gages. |
-| Ardoise | 1 | Attaque | Peu commune | 4 dégâts. 3 Gages par Attaque déjà jouée ce tour. | 6 dégâts. 3 Gages par Attaque déjà jouée ce tour. |
-| Tour de Main | 1 | Parade | Peu commune | Pioche 2. Copie une carte de ta main (ni une copie, ni une carte qui copie) : la copie coûte 0 et disparaît à la fin du tour. | Coûte 1 de moins. |
+| Ardoise | 1 | Attaque | Peu commune | 4 dégâts, puis 3 Gages par carte jouée avant elle ce tour. | 6 dégâts, puis 3 Gages par carte jouée avant elle ce tour. |
+| Tour de Main | 1 | Parade | Peu commune | Pioche 2, puis fais une Copie d'une carte de ta main. | Pioche 3, puis fais une Copie d'une carte de ta main. |
+| Bric-à-Brac | 1 | Attaque | Rare | 5 dégâts, +5 par Babiole ou Copie reçue ce tour. | 7 dégâts, +5 par Babiole ou Copie reçue ce tour. |
+| Contrefaçon | 1 | Pouvoir | Rare | Chaque Babiole ou Copie reçue te donne 2 Armure. | Chaque Babiole ou Copie reçue te donne 3 Armure. |
+| Fanfare 🤝 | 2 | Parade | Rare | Chaque joueur reçoit 2 Babioles. | Coûte 1 énergie au lieu de 2. |
+| Meute 🤝 | 1 | Attaque | Rare | 5 dégâts, +6 par allié qui a déjà frappé la cible ce tour. | 7 dégâts, +6 par allié qui a déjà frappé la cible ce tour. |
 | Mille Tours | 1 | Pouvoir | Rare | Chaque carte que tu joues te donne 1 Armure. | Chaque carte que tu joues te donne 2 Armure. |
-| Meute 🤝 | 1 | Attaque | Rare | 5 dégâts, +6 par autre joueur qui a déjà frappé la cible ce tour. | 7 dégâts, +6 par autre joueur qui a déjà frappé la cible ce tour. |
-| Fanfare 🤝 | 2 | Parade | Rare | Chaque joueur reçoit 2 Babioles dans sa main. | Coûte 1 de moins. |
-| Tour de Cartes | 0 | Parade | Rare | Défausse ta main, puis pioche autant de cartes. Mue. | — |
-| Contrefaçon | 1 | Pouvoir | Rare | Chaque carte créée dans ta main (Babiole, copie) te donne 3 Armure. | Chaque carte créée dans ta main (Babiole, copie) te donne 4 Armure. |
-| Bric-à-Brac | 1 | Attaque | Rare | 5 dégâts, +5 par carte créée dans ta main ce tour. | 7 dégâts, +5 par carte créée dans ta main ce tour. |
-| Bas de Laine | 1 | Pouvoir | Rare | L'énergie que tu ne dépenses pas est gardée pour le tour suivant. | Coûte 1 de moins. |
+| Bas de Laine | 1 | Pouvoir | Rare | L'énergie que tu ne dépenses pas est gardée pour le tour suivant. | Coûte 0 énergie au lieu de 1. |
+| Tour de Cartes | 0 | Parade | Rare | Défausse ta main, puis pioche autant de cartes. Mue. | Elle ne se Mue plus. |
 | Brelan 🤝 | 1 | Attaque | Rare | 6 dégâts, +7 par Marque différente sur la cible. | 8 dégâts, +7 par Marque différente sur la cible. |
-| Faux Billet | 1 | Parade | Rare | Double le Gage de la cible. Mue. | Coûte 1 de moins. |
-| Couteau Planté | 1 | Parade | Rare | Plante ton couteau dans un ange : chaque autre carte que TU joues lui inflige 2 dégâts. S'il tombe, le couteau revient dans ta main. Mue. | Coûte 1 de moins. |
-| Sosies | 2 | Parade | Légendaire | Copie toutes les cartes de ta main, sauf celles qui copient. Les copies coûtent 0 et disparaissent à la fin du tour. Mue. | Coûte 1 de moins. |
-| Le Pompon | 2 | Attaque | Légendaire | Dégâts égaux au Gage de la cible. Le Gage reste. | Coûte 1 de moins. |
-| Éventail | 2 | Pouvoir | Légendaire | Tes Babioles frappent TOUS les ennemis. | Coûte 1 de moins. |
-| Le Grelot 🤝 | 1 | Attaque | Légendaire | 8 dégâts. Gagne +6 dégâts pour ce combat, puis passe dans la main d'un allié au hasard. | 11 dégâts. Gagne +6 dégâts pour ce combat, puis passe dans la main d'un allié au hasard. |
-| Le Roi des Rats | 3 | Pouvoir | Mythique | Tes cartes qui coûtent 0 sont jouées deux fois. | Coûte 1 de moins. |
-| 0 · Le Mat | 3 | Pouvoir | Mythique | Chaque carte que tu joues inflige 3 à un ennemi au hasard. | Chaque carte que tu joues inflige 4 à un ennemi au hasard. |
-| La Moufle | 0 | Parade | Interdit | Tiens la main d'un allié : ce tour, il ne peut pas tomber, et le coup qui l'aurait fait tomber est pour toi. Mue. | — |
-| Babiole | 0 | Attaque | Jeton | 5 dégâts. Mue. | 7 dégâts. Mue. |
+| Faux Billet | 1 | Parade | Rare | Double le Gage de la cible. Mue. | Elle ne se Mue plus. |
+| Couteau Planté | 1 | Parade | Rare | Chaque autre carte que tu joues fait 2 dégâts à la cible. Revient quand elle tombe. Mue. | Chaque autre carte que tu joues fait 3 dégâts à la cible. Revient quand elle tombe. Mue. |
+| Éventail | 2 | Pouvoir | Légendaire | Tes Babioles frappent TOUS les anges. | Coûte 1 énergie au lieu de 2. |
+| Le Grelot 🤝 | 1 | Attaque | Légendaire | 8 dégâts. Gagne 6 dégâts pour le combat, puis passe à un allié au hasard. | 11 dégâts. Gagne 6 dégâts pour le combat, puis passe à un allié au hasard. |
+| Sosies | 2 | Parade | Légendaire | Fais une Copie de chaque carte de ta main. Mue. | Coûte 1 énergie au lieu de 2. |
+| Le Pompon | 2 | Attaque | Légendaire | Dégâts égaux au Gage de la cible. | Coûte 1 énergie au lieu de 2. |
+| Le Roi des Rats | 3 | Pouvoir | Mythique | Tes cartes à 0 énergie sont jouées deux fois. | Coûte 2 énergie au lieu de 3. |
+| 0 · Le Mat | 3 | Pouvoir | Mythique | Chaque carte que tu joues : 3 dégâts à un ange au hasard. | Chaque carte que tu joues : 4 dégâts à un ange au hasard. |
+| La Moufle | 0 | Parade | Interdit | Tiens la main d'un allié : ce tour, il ne peut pas tomber, et le coup qui l'aurait fait tomber est pour toi. Mue. | Elle ne se Mue plus. |
+| Babiole | 0 | Attaque | Jeton | 4 dégâts. Mue. | — |
 
-### Le Hibou : Veille
+### Le Hibou : Clair-Obscur, La Longue Nuit, Le Berger
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
 |---|---|---|---|---|---|
-| Coup d'Aile | 1 | Attaque | Geste | 6 dégâts. | 8 dégâts. |
-| Aile Repliée | 1 | Parade | Geste | Un héros (toi ou un autre) gagne 5 Armure. | Un héros (toi ou un autre) gagne 7 Armure. |
-| Coup de Bec | 1 | Attaque | Commune | Veille. 5 dégâts, +3 par tour passé dans ta main. | Veille. 7 dégâts, +3 par tour passé dans ta main. |
-| Confession | 1 | Attaque | Commune | 4 dégâts. 2 Aveux. | 6 dégâts. 3 Aveux. |
-| Bénédiction | 1 | Parade | Commune | Veille. Un héros gagne 8 Armure. | Veille. Un héros gagne 11 Armure. |
-| Éclipse | 1 | Attaque | Commune | 7 dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %. | 10 dégâts. Passe en Ombre : l'Armure et les soins de tes cartes deviennent des dégâts, à +50 %. |
-| Aube | 1 | Parade | Commune | Passe en Lumière : chaque héros gagne 2 Armure par carte que tu as jouée en Ombre. Puis un héros gagne 6 Armure. | Passe en Lumière : chaque héros gagne 2 Armure par carte que tu as jouée en Ombre. Puis un héros gagne 8 Armure. |
-| Hululement 🤝 | 1 | Parade | Commune | Un allié gagne 4 Force pour ce tour. | Un allié gagne 6 Force pour ce tour. |
-| Plume 🤝 | 1 | Parade | Commune | Un allié pioche 2 cartes. Pioche 1. | Coûte 1 de moins. |
-| Sermon | 1 | Attaque | Commune | 5 dégâts. 2 Aveux. | 7 dégâts. 3 Aveux. |
-| Patience | 1 | Parade | Commune | Veille. 6 Armure, +4 par tour passé dans ta main. | Veille. 8 Armure, +4 par tour passé dans ta main. |
-| Serres | 1 | Attaque | Commune | Veille. 8 dégâts, +5 par tour passé dans ta main. | Veille. 11 dégâts, +5 par tour passé dans ta main. |
-| Onction | 1 | Parade | Commune | Un héros récupère 6 PV. Mue. | Un héros récupère 8 PV. Mue. |
-| Vigile | 1 | Parade | Commune | 7 Armure. Garde ta main à la fin de ce tour. | 10 Armure. Garde ta main à la fin de ce tour. |
+| Coup d'Aile | 1 | Attaque | Geste | 5 dégâts. | 7 dégâts. |
+| Aile Repliée | 1 | Parade | Geste | Un héros gagne 5 Armure. | Un héros gagne 7 Armure. |
+| Éclipse | 1 | Attaque | Commune | 7 dégâts. Passe en Ombre. | 10 dégâts. Passe en Ombre. |
+| Aube | 1 | Parade | Commune | Passe en Lumière. Un héros gagne 6 Armure. | Passe en Lumière. Un héros gagne 8 Armure. |
+| Ombre Portée | 1 | Attaque | Commune | 7 dégâts. En Ombre : frappe deux fois. | 10 dégâts. En Ombre : frappe deux fois. |
+| Bénédiction | 1 | Parade | Commune | Un héros gagne 8 Armure. | Un héros gagne 11 Armure. |
 | Regard Perçant | 1 | Attaque | Commune | 6 dégâts. La cible perd 4 Force ce tour. | 8 dégâts. La cible perd 6 Force ce tour. |
-| Cierge Rouge | 1 | Parade | Commune | Allume un cierge rouge (4 dégâts à la fin de chaque tour). 4 Armure. | Allume un cierge rouge (4 dégâts à la fin de chaque tour). 6 Armure. |
-| Cierge Blanc | 1 | Parade | Commune | Allume un cierge blanc (3 Armure au plus blessé à la fin de chaque tour). Pioche 1. | Coûte 1 de moins. |
-| Confiance 🤝 | 0 | Parade | Commune | Un allié gagne 1 énergie et pioche 1 carte. Mue. | — |
-| Psaume par Cœur | 1 | Parade | Commune | Un héros gagne 5 Armure et pioche 1. Rodage : s'améliore toute seule après 4 utilisations. | Un héros gagne 7 Armure et pioche 1. Rodage : s'améliore toute seule après 4 utilisations. |
-| Clair-Obscur | 1 | Parade | Peu commune | Change de forme. Pioche 2. 4 Armure. | Coûte 1 de moins. |
-| Ombre Portée | 1 | Attaque | Peu commune | 8 dégâts. En Ombre : frappe une seconde fois. | 11 dégâts. En Ombre : frappe une seconde fois. |
+| Coup de Bec | 1 | Attaque | Commune | Veille. 6 dégâts, +3 par tour passé dans ta main. | Veille. 8 dégâts, +3 par tour passé dans ta main. |
+| Serres | 2 | Attaque | Commune | Veille. 12 dégâts, +5 par tour passé dans ta main. | Veille. 17 dégâts, +5 par tour passé dans ta main. |
+| Patience | 1 | Parade | Commune | Veille. 7 Armure, +3 par tour passé dans ta main. | Veille. 10 Armure, +3 par tour passé dans ta main. |
+| Vigile | 1 | Parade | Commune | 8 Armure. Garde toute ta main à la fin du tour. | 11 Armure. Garde toute ta main à la fin du tour. |
+| Cierge Rouge | 1 | Attaque | Commune | Veille. 4 dégâts à TOUS les anges, +2 par tour passé dans ta main. | Veille. 6 dégâts à TOUS les anges, +2 par tour passé dans ta main. |
+| Cierge Blanc | 1 | Parade | Commune | Veille. Pioche 1, +1 par tour passé dans ta main. | Veille. Pioche 2, +1 par tour passé dans ta main. |
+| Confession | 1 | Attaque | Commune | 5 dégâts. 2 Aveux. | 7 dégâts. 3 Aveux. |
+| Sermon | 1 | Attaque | Commune | 3 dégâts et 1 Aveu à TOUS les anges. | 4 dégâts et 2 Aveu à TOUS les anges. |
+| Hululement 🤝 | 1 | Parade | Commune | Un allié gagne 4 Force pour ce tour. | Un allié gagne 6 Force pour ce tour. |
+| Plume 🤝 | 1 | Parade | Commune | Un allié pioche 2 cartes. | Un allié pioche 3 cartes. |
+| Confiance 🤝 | 0 | Parade | Commune | Un allié gagne 1 énergie et pioche 1. Mue. | Un allié gagne 1 énergie et pioche 2. Mue. |
+| Onction | 1 | Parade | Commune | Un héros récupère 6 PV. Mue. | Un héros récupère 8 PV. Mue. |
+| Psaume par Cœur | 1 | Parade | Commune | Un héros gagne 6 Armure. Rodage. | Un héros gagne 8 Armure. Rodage. |
+| Clair-Obscur | 1 | Parade | Peu commune | Change de forme, puis 5 Armure. Pioche 1. | Change de forme, puis 7 Armure. Pioche 1. |
+| Dernier Mot 🤝 | 1 | Attaque | Peu commune | Veille. 6 dégâts, +6 par allié qui a déjà fini son tour. | Veille. 8 dégâts, +6 par allié qui a déjà fini son tour. |
+| Auréole | 1 | Pouvoir | Peu commune | À la fin de ton tour : 3 Armure par carte encore dans ta main. | À la fin de ton tour : 4 Armure par carte encore dans ta main. |
+| Cierge Noir | 2 | Attaque | Peu commune | Veille. 12 dégâts à TOUS les anges. Coûte 1 de moins par tour passé dans ta main. | Veille. 17 dégâts à TOUS les anges. Coûte 1 de moins par tour passé dans ta main. |
+| Souffle | 1 | Parade | Peu commune | Tes autres cartes Veille en main gagnent 2 tours. | Tes autres cartes Veille en main gagnent 3 tours. |
+| Mèche Longue | 1 | Pouvoir | Peu commune | Tes cartes Veille grandissent deux fois plus vite. | Coûte 0 énergie au lieu de 1. |
 | Pénitence | 1 | Attaque | Peu commune | 4 dégâts, +3 par Aveu sur la cible. | 6 dégâts, +3 par Aveu sur la cible. |
 | Charité | 1 | Pouvoir | Peu commune | Chaque carte que tu joues sur un allié te donne 3 Armure. | Chaque carte que tu joues sur un allié te donne 4 Armure. |
-| Don 🤝 | 1 | Parade | Peu commune | Un allié gagne 2 énergie. | Coûte 1 de moins. |
-| Auréole | 1 | Pouvoir | Peu commune | À la fin de ton tour : 3 Armure par carte encore dans ta main. | À la fin de ton tour : 4 Armure par carte encore dans ta main. |
-| Charité Aveugle 🕳 | 1 | Parade | Peu commune | Soigne de 14 PV le plus blessé de tous. Les ennemis comptent aussi. | Coûte 1 de moins. |
-| Grand Pardon 🕳 | 1 | Parade | Peu commune | Tous les héros gagnent 8 Armure. Efface toutes les Marques de tous les ennemis. | Tous les héros gagnent 11 Armure. Efface toutes les Marques de tous les ennemis. |
-| Cierge Noir | 1 | Parade | Peu commune | Allume un cierge noir : il grossit à chaque tour. Soufflé, il frappe TOUS les ennemis. | Coûte 1 de moins. |
-| Souffle | 0 | Attaque | Peu commune | 3 dégâts. Souffle ton plus vieux cierge sur la cible. | 4 dégâts. Souffle ton plus vieux cierge sur la cible. |
-| Mèche Longue | 1 | Pouvoir | Peu commune | +2 Flamme : tous tes cierges sont plus forts. | +3 Flamme : tous tes cierges sont plus forts. |
-| Dernier Mot 🤝 | 1 | Attaque | Peu commune | Veille. 6 dégâts, +6 par allié qui a déjà fini son tour. | Veille. 8 dégâts, +6 par allié qui a déjà fini son tour. |
-| Prendre sur Soi 🤝 | 1 | Parade | Peu commune | Retire toutes les Malédictions de la main d'un allié. Gagne 6 Armure, +5 par carte retirée. | Retire toutes les Malédictions de la main d'un allié. Gagne 8 Armure, +5 par carte retirée. |
+| Don 🤝 | 1 | Parade | Peu commune | Un allié gagne 2 énergie. Mue. | Un allié gagne 3 énergie. Mue. |
+| Prendre sur Soi 🤝 | 1 | Parade | Peu commune | Retire les Malédictions de la main d'un allié. 6 Armure, +5 par carte retirée. | Retire les Malédictions de la main d'un allié. 8 Armure, +5 par carte retirée. |
+| Charité Aveugle 🕳 | 1 | Parade | Peu commune | Le plus blessé de tous, anges compris, récupère 14 PV. | Le plus blessé de tous, anges compris, récupère 20 PV. |
+| Grand Pardon 🕳 | 1 | Parade | Peu commune | TOUS les héros gagnent 8 Armure. Efface toutes les Marques des anges. | TOUS les héros gagnent 11 Armure. Efface toutes les Marques des anges. |
 | Nuit Gardée | 1 | Parade | Peu commune | Veille. Un héros gagne 5 Armure, +3 par tour passé dans ta main. | Veille. Un héros gagne 7 Armure, +3 par tour passé dans ta main. |
 | Ombre de l'Aveu | 1 | Attaque | Peu commune | 2 Aveux. En Ombre : 3 dégâts par Aveu sur la cible. | 3 Aveux. En Ombre : 3 dégâts par Aveu sur la cible. |
-| Mèche Noire | 1 | Parade | Peu commune | Allume un cierge blanc. En Ombre : allume aussi un cierge rouge. | Coûte 1 de moins. |
-| Cire de Confession | 1 | Parade | Peu commune | Allume un cierge rouge. 1 Aveu sur TOUS les anges. | Allume un cierge rouge. 2 Aveu sur TOUS les anges. |
-| Pénitence Partagée | 1 | Parade | Peu commune | 2 Aveux sur la cible. Le héros le plus blessé pioche 1. | 3 Aveux sur la cible. Le héros le plus blessé pioche 1. |
-| Pénombre | 1 | Pouvoir | Rare | La première fois que tu changes de forme à chaque tour : +1 énergie et pioche 1. | Coûte 1 de moins. |
-| Office des Ténèbres 🤝 | 2 | Parade | Rare | TOUS les héros gagnent 9 Armure. En Ombre : autant de dégâts, à +50 %, à TOUS les ennemis. | TOUS les héros gagnent 13 Armure. En Ombre : autant de dégâts, à +50 %, à TOUS les ennemis. |
-| Veillée 🤝 | 1 | Parade | Rare | Au prochain tour, TOUS les joueurs piochent 2 cartes de plus. | Coûte 1 de moins. |
-| Ferveur 🤝 | 2 | Parade | Rare | Un allié gagne 3 Force pour tout le combat. Mue. | Coûte 1 de moins. |
-| Extrême-Onction | 2 | Parade | Rare | Relève un héros à terre avec 30 % de ses PV, sans dépasser ceux qu'il avait en entrant (sinon le soigne de 15 %). Mue. | Coûte 1 de moins. |
+| Mèche Noire | 1 | Parade | Peu commune | Passe en Ombre, puis 8 Armure. | Passe en Ombre, puis 11 Armure. |
+| Cire de Confession | 1 | Parade | Peu commune | Veille. 2 Aveux, +1 par tour passé dans ta main. | Veille. 3 Aveux, +1 par tour passé dans ta main. |
+| Pénitence Partagée | 1 | Parade | Peu commune | 3 Aveux. Le héros le plus blessé pioche 1. | 4 Aveux. Le héros le plus blessé pioche 1. |
+| Pénombre | 1 | Pouvoir | Rare | Ton premier changement de forme de chaque tour : +1 énergie. | Coûte 0 énergie au lieu de 1. |
+| Office des Ténèbres 🤝 | 2 | Parade | Rare | TOUS les héros gagnent 9 Armure. | TOUS les héros gagnent 13 Armure. |
 | Longue Veille | 3 | Attaque | Rare | Veille. 26 dégâts. Coûte 1 de moins par tour passé dans ta main. | Veille. 36 dégâts. Coûte 1 de moins par tour passé dans ta main. |
-| Chandelier | 1 | Pouvoir | Rare | Un emplacement de cierge en plus. Allume un cierge rouge. | Coûte 1 de moins. |
-| Procession | 2 | Parade | Rare | Allume un cierge rouge, un blanc et un noir. | Coûte 1 de moins. |
-| Veillée aux Chandelles | 1 | Pouvoir | Rare | À la fin de ton tour, si tu gardes au moins 2 cartes en main, tes cierges agissent deux fois. | Coûte 1 de moins. |
-| Silence dans les Rangs 🤝 | 1 | Parade | Rare | Jusqu'au prochain tour, aucune Voix du possédé ne porte. TOUS les héros gagnent 5 Armure. Mue. | Jusqu'au prochain tour, aucune Voix du possédé ne porte. TOUS les héros gagnent 7 Armure. Mue. |
-| Denier du Culte 🤝 | 1 | Parade | Rare | TOUS les héros gagnent 4 Armure, +2 par point de la jauge de Dîme (8 points au plus). | TOUS les héros gagnent 6 Armure, +2 par point de la jauge de Dîme (8 points au plus). |
-| Cierge Offert 🤝 | 1 | Parade | Rare | Allume un cierge blanc. Un allié gagne 1 énergie. | Coûte 1 de moins. |
-| Nuit Blanche | 2 | Pouvoir | Légendaire | En Ombre, tes cartes transformées frappent TOUS les ennemis. | Coûte 1 de moins. |
-| Le Grand Soir | 2 | Parade | Légendaire | Tous tes cierges agissent 3 fois, tout de suite. | Coûte 1 de moins. |
-| Miracle 🤝 | 1 | Parade | Légendaire | TOUS les joueurs gagnent 2 énergie. Mue. | Coûte 1 de moins. |
+| Veillée 🤝 | 1 | Parade | Rare | Au prochain tour, TOUS les joueurs piochent 2 cartes de plus. | Au prochain tour, TOUS les joueurs piochent 3 cartes de plus. |
+| Chandelier | 1 | Pouvoir | Rare | Au début de ton tour, si tu as gardé 2 cartes Veille ou plus : +1 énergie. | Coûte 0 énergie au lieu de 1. |
+| Veillée aux Chandelles | 1 | Pouvoir | Rare | À la fin de ton tour : 2 dégâts à TOUS les anges par carte Veille en main. | À la fin de ton tour : 3 dégâts à TOUS les anges par carte Veille en main. |
+| Procession 🤝 | 2 | Parade | Rare | Veille. TOUS les héros gagnent 5 Armure, +2 par tour passé dans ta main. | Veille. TOUS les héros gagnent 7 Armure, +2 par tour passé dans ta main. |
+| Denier du Culte 🤝 | 1 | Parade | Rare | TOUS les héros gagnent 4 Armure, +2 par point de Dîme. | TOUS les héros gagnent 6 Armure, +2 par point de Dîme. |
+| Extrême-Onction 🤝 | 2 | Parade | Rare | Veille. Relève un héros tombé avec 30 % de ses PV. Mue. | Coûte 1 énergie au lieu de 2. |
+| Ferveur 🤝 | 2 | Parade | Rare | Un allié gagne 3 Force pour le combat. Mue. | Un allié gagne 4 Force pour le combat. Mue. |
+| Silence dans les Rangs 🤝 | 1 | Parade | Rare | Les Voix du possédé se taisent jusqu'au prochain tour. TOUS les héros gagnent 5 Armure. Mue. | Les Voix du possédé se taisent jusqu'au prochain tour. TOUS les héros gagnent 7 Armure. Mue. |
+| Cierge Offert 🤝 | 1 | Parade | Rare | Veille. Un allié gagne 3 Force pour ce tour, +2 par tour passé dans ta main. | Veille. Un allié gagne 4 Force pour ce tour, +2 par tour passé dans ta main. |
+| Nuit Blanche | 2 | Pouvoir | Légendaire | En Ombre, ton Armure changée en dégâts frappe TOUS les anges. | Coûte 1 énergie au lieu de 2. |
+| Le Grand Soir | 2 | Parade | Légendaire | Tes cartes Veille en main ne coûtent rien ce tour. | Coûte 1 énergie au lieu de 2. |
+| Miracle 🤝 | 2 | Parade | Légendaire | TOUS les joueurs gagnent 2 énergie. Mue. | Coûte 1 énergie au lieu de 2. |
 | Sanctuaire 🤝 | 2 | Pouvoir | Légendaire | Au début de chaque tour, le héros le plus blessé gagne 7 Armure. | Au début de chaque tour, le héros le plus blessé gagne 10 Armure. |
-| Dies Irae | 3 | Attaque | Légendaire | Veille. 14 dégâts à TOUS les ennemis. Le double sur ceux qui portent un Aveu. | Veille. 20 dégâts à TOUS les ennemis. Le double sur ceux qui portent un Aveu. |
-| Le Buisson Ardent | 3 | Pouvoir | Mythique | Souffler un cierge ne l'éteint plus. Allume un cierge de chaque couleur. | Coûte 1 de moins. |
-| V · Le Pape | 3 | Pouvoir | Mythique | Tu ne défausses plus ta main à la fin du tour. | Coûte 1 de moins. |
-| La Cloche | 1 | Parade | Interdit | TOUS les joueurs piochent 3 cartes. Jusqu'à ton prochain tour, chaque attaque ennemie frappe tous les héros. Mue. | — |
+| Dies Irae | 3 | Attaque | Légendaire | Veille. 14 dégâts à TOUS les anges, le double sur ceux qui ont un Aveu. | Veille. 20 dégâts à TOUS les anges, le double sur ceux qui ont un Aveu. |
+| Le Buisson Ardent | 3 | Pouvoir | Mythique | À la fin de ton tour, tes cartes Veille en main agissent sans être jouées. | Coûte 2 énergie au lieu de 3. |
+| V · Le Pape | 3 | Pouvoir | Mythique | Tu ne défausses plus ta main à la fin du tour. | Coûte 2 énergie au lieu de 3. |
+| La Cloche | 1 | Parade | Interdit | TOUS les joueurs piochent 3 cartes. Jusqu'à ton prochain tour, chaque attaque ennemie frappe tous les héros. Mue. | TOUS les joueurs piochent 4 cartes. Jusqu'à ton prochain tour, chaque attaque ennemie frappe tous les héros. Mue. |
 
-### Le Serpent : Mue
+### Le Serpent : Le Four, La Bête, La Peau Morte
 | Carte | Coût | Type | Rareté | Effet | Améliorée |
 |---|---|---|---|---|---|
 | Coup de Croc | 1 | Attaque | Geste | 7 dégâts. | 10 dégâts. |
 | Écailles | 1 | Parade | Geste | 5 Armure. Encore 3 si tu as Mué une carte ce tour. | 7 Armure. Encore 4 si tu as Mué une carte ce tour. |
-| Crachat | 1 | Attaque | Commune | 4 dégâts. 2 Brûlures. | 6 dégâts. 3 Brûlures. |
-| Morsure | 1 | Attaque | Commune | 3 dégâts. 4 Brûlures. | 4 dégâts. 6 Brûlures. |
-| Mue | 1 | Parade | Commune | Mue une carte de ta main. Pioche 2. 4 Armure. | Coûte 1 de moins. |
-| Venin | 1 | Parade | Commune | 6 Brûlures. | 8 Brûlures. |
-| Fiole | 2 | Parade | Commune | 3 Brûlures sur un ennemi au hasard, 3 fois. | 4 Brûlures sur un ennemi au hasard, 3 fois. |
-| Vieille Peau | 1 | Parade | Commune | 8 Armure. Mue une carte de ta main. | 11 Armure. Mue une carte de ta main. |
-| Sifflement 🤝 | 1 | Parade | Commune | TOUS les ennemis perdent 6 Force ce tour. Mue. | TOUS les ennemis perdent 8 Force ce tour. Mue. |
-| Coup de Queue | 2 | Attaque | Commune | 16 dégâts. Mue une carte de ta main au hasard. | 22 dégâts. Mue une carte de ta main au hasard. |
-| Étincelle | 0 | Attaque | Commune | 4 dégâts. 2 Brûlures. Mue. | 6 dégâts. 3 Brûlures. Mue. |
-| Anneaux | 1 | Parade | Commune | 8 Armure. Encore 8 si tu as Mué une carte ce tour. | 11 Armure. Encore 11 si tu as Mué une carte ce tour. |
-| Braise | 1 | Attaque | Commune | 5 dégâts et 2 Brûlures à TOUS les ennemis. | 7 dégâts et 3 Brûlures à TOUS les ennemis. |
+| Crachat | 1 | Attaque | Commune | 6 dégâts. 2 Brûlures. | 8 dégâts. 3 Brûlures. |
+| Morsure | 1 | Attaque | Commune | 3 dégâts. 5 Brûlures. | 4 dégâts. 7 Brûlures. |
+| Venin | 1 | Parade | Commune | 7 Brûlures. | 10 Brûlures. |
+| Fiole | 2 | Parade | Commune | 4 Brûlures sur un ange au hasard, 3 fois. | 6 Brûlures sur un ange au hasard, 3 fois. |
+| Étincelle | 0 | Attaque | Commune | 3 dégâts. 2 Brûlures. Mue. | 4 dégâts. 3 Brûlures. Mue. |
+| Braise | 1 | Attaque | Commune | 4 dégâts et 2 Brûlures à TOUS les anges. | 6 dégâts et 3 Brûlures à TOUS les anges. |
+| Sifflement 🤝 | 1 | Parade | Commune | TOUS les anges perdent 6 Force ce tour. Mue. | TOUS les anges perdent 8 Force ce tour. Mue. |
 | Geyser | X | Attaque | Commune | Coûte X. X fois : 8 dégâts. | Coûte X. X fois : 11 dégâts. |
-| Chaudron | 1 | Parade | Commune | 6 Armure. Au prochain tour : 1 énergie de plus. | 8 Armure. Au prochain tour : 1 énergie de plus. |
-| Saignée | 0 | Parade | Commune | Perds 2 PV. Pioche 2. | — |
-| Feu Follet | 0 | Attaque | Commune | Éphémère. 6 dégâts. 3 Brûlures. | Éphémère. 8 dégâts. 4 Brûlures. |
-| L'Œuf | 1 | Parade | Commune | Invoque une Couleuvre : 8 PV, elle mord à la fin de ton tour (3 dégâts, 1 Brûlure) et prend les coups à ta place. Mue. | Coûte 1 de moins. |
-| Au Pied ! | 1 | Attaque | Commune | Ton familier mord la cible 2 fois. Si tu n'en as pas : invoque une Couleuvre. | Coûte 1 de moins. |
-| La Becquée | 1 | Parade | Commune | Ton familier gagne 6 PV et +2 Morsure pour tout le combat. Si tu n'en as pas : invoque une Couleuvre. | Coûte 1 de moins. |
-| Le Nid | 1 | Parade | Commune | Invoque une Couleuvre. Pioche 1. | Coûte 1 de moins. |
-| Salive | 1 | Attaque | Commune | 5 dégâts et 2 Brûlures. Puis Gobe la cible : s'il lui reste un tiers de sa vie ou moins, tu l'avales tout rond et tu reçois une Bouchée. | 7 dégâts et 3 Brûlures. Puis Gobe la cible : s'il lui reste un tiers de sa vie ou moins, tu l'avales tout rond et tu reçois une Bouchée. |
-| Crochet | 0 | Attaque | Commune | 5 dégâts, plus 2 par point de Ventre (1 point par Bouchée avalée depuis le début de la partie). | 7 dégâts, plus 2 par point de Ventre (1 point par Bouchée avalée depuis le début de la partie). |
-| Fouet de Peau | 1 | Attaque | Commune | 7 dégâts. Encore 7 si tu as Mué une carte ce tour. | 10 dégâts. Encore 10 si tu as Mué une carte ce tour. |
-| Langue Fourchue | 1 | Attaque | Commune | 5 dégâts. 2 Brûlures. Rodage : s'améliore toute seule après 4 utilisations. | 7 dégâts. 3 Brûlures. Rodage : s'améliore toute seule après 4 utilisations. |
-| Cendres | 1 | Attaque | Peu commune | 6 dégâts, +3 par carte que tu as Muée ce combat. | 8 dégâts, +3 par carte que tu as Muée ce combat. |
-| Catalyseur | 1 | Parade | Peu commune | Double la Brûlure de la cible. Mue. | Coûte 1 de moins. |
-| Peau Neuve | 1 | Pouvoir | Peu commune | Chaque carte que tu Mues te donne 3 Armure. | Chaque carte que tu Mues te donne 4 Armure. |
-| Alambic | 0 | Parade | Peu commune | Gagne 2 énergie. Mue. | — |
-| Combustion 🕳 | 1 | Attaque | Peu commune | 4 dégâts. La Brûlure de la cible part d'un coup : 2 dégâts par Brûlure, puis elle disparaît. | 6 dégâts. La Brûlure de la cible part d'un coup : 2 dégâts par Brûlure, puis elle disparaît. |
-| Fumée Âcre 🕳 | 1 | Parade | Peu commune | 6 Brûlures à TOUS les ennemis. Chaque allié pioche 1 carte de moins au prochain tour. | 8 Brûlures à TOUS les ennemis. Chaque allié pioche 1 carte de moins au prochain tour. |
-| Morsure Profonde | 1 | Attaque | Peu commune | Perds 2 PV. 13 dégâts. | Perds 2 PV. 18 dégâts. |
-| Ventouse | 1 | Attaque | Peu commune | 8 dégâts. Récupère autant de PV que de dégâts faits. | 11 dégâts. Récupère autant de PV que de dégâts faits. |
-| Transfusion 🤝 | 1 | Parade | Peu commune | Perds 5 PV. Un allié récupère 10 PV. | Perds 5 PV. Un allié récupère 14 PV. |
-| Mirage | 1 | Parade | Peu commune | Éphémère. 12 Armure. | Éphémère. 17 Armure. |
-| Crever l'Abcès | 0 | Parade | Peu commune | Mue toutes les Malédictions de ta main. Pour chacune : 6 Armure et pioche 1. | — |
-| L'Hydre | 2 | Parade | Peu commune | Invoque une Hydre : 12 PV, elle mord TOUS les anges (3 dégâts, 1 Brûlure chacun). Mue. | Coûte 1 de moins. |
-| Les Restes | 1 | Pouvoir | Peu commune | Chaque carte que tu Mues donne +1 Morsure à ton familier. | Coûte 1 de moins. |
+| Chaudron | 1 | Parade | Commune | 6 Armure. Au prochain tour : +1 énergie. | 8 Armure. Au prochain tour : +1 énergie. |
+| L'Œuf | 1 | Parade | Commune | Invoque une Couleuvre. Mue. | Elle ne se Mue plus. |
+| Au Pied ! | 1 | Attaque | Commune | Ton familier mord la cible 2 fois. Sans familier : invoque une Couleuvre. | Ton familier mord la cible 3 fois. Sans familier : invoque une Couleuvre. |
+| La Becquée | 1 | Parade | Commune | Ton familier gagne 6 PV et 2 Morsure. Sinon, une Couleuvre. | Ton familier gagne 8 PV et 2 Morsure. Sinon, une Couleuvre. |
+| Le Nid | 1 | Parade | Commune | Invoque une Couleuvre. Pioche 1. | Invoque une Couleuvre. Pioche 2. |
+| Mue | 1 | Parade | Commune | Mue une carte de ta main. Pioche 2. | Mue une carte de ta main. Pioche 3. |
+| Vieille Peau | 1 | Parade | Commune | 10 Armure. Mue une carte de ta main. | 14 Armure. Mue une carte de ta main. |
+| Coup de Queue | 2 | Attaque | Commune | 18 dégâts. Mue une carte de ta main au hasard. | 25 dégâts. Mue une carte de ta main au hasard. |
+| Anneaux | 1 | Parade | Commune | 8 Armure. Encore 8 si tu as Mué une carte ce tour. | 11 Armure. Encore 11 si tu as Mué une carte ce tour. |
+| Saignée | 0 | Parade | Commune | Perds 2 PV. Pioche 2. | Perds 2 PV. Pioche 3. |
+| Feu Follet | 1 | Attaque | Commune | Éphémère. 8 dégâts. 3 Brûlures. | Éphémère. 11 dégâts. 4 Brûlures. |
+| Salive | 1 | Attaque | Commune | 5 dégâts et 2 Brûlures, puis Gobe la cible. | 7 dégâts et 3 Brûlures, puis Gobe la cible. |
+| Crochet | 1 | Attaque | Commune | 6 dégâts, +3 par point de Ventre. | 8 dégâts, +3 par point de Ventre. |
+| Fouet de Peau | 1 | Attaque | Commune | 8 dégâts. Encore 8 si tu as Mué une carte ce tour. | 11 dégâts. Encore 11 si tu as Mué une carte ce tour. |
+| Langue Fourchue | 1 | Attaque | Commune | 5 dégâts. 2 Brûlures. Rodage. | 7 dégâts. 3 Brûlures. Rodage. |
+| Catalyseur | 1 | Parade | Peu commune | Double la Brûlure de la cible. Mue. | Elle ne se Mue plus. |
+| Combustion 🕳 | 1 | Attaque | Peu commune | 4 dégâts. La Brûlure de la cible explose : 2 dégâts par Brûlure, puis elle disparaît. | 6 dégâts. La Brûlure de la cible explose : 2 dégâts par Brûlure, puis elle disparaît. |
+| Fumée Âcre 🕳 | 1 | Parade | Peu commune | 6 Brûlures à TOUS les anges. Chaque allié pioche 1 carte de moins au prochain tour. | 8 Brûlures à TOUS les anges. Chaque allié pioche 1 carte de moins au prochain tour. |
+| L'Hydre | 2 | Parade | Peu commune | Invoque une Hydre, qui mord TOUS les anges. Mue. | Coûte 1 énergie au lieu de 2. |
+| Les Restes | 1 | Pouvoir | Peu commune | Chaque carte que tu Mues donne +1 Morsure à ton familier. | Coûte 0 énergie au lieu de 1. |
 | Donner de Soi | 0 | Parade | Peu commune | Perds 3 PV. Ton familier gagne 6 PV et mord tout de suite. | Perds 3 PV. Ton familier gagne 8 PV et mord tout de suite. |
+| Cendres | 1 | Attaque | Peu commune | 6 dégâts, +4 par carte Muée ce combat. | 8 dégâts, +4 par carte Muée ce combat. |
+| Crever l'Abcès | 0 | Parade | Peu commune | Mue les Malédictions de ta main. 3 Armure, +6 et pioche 1 par carte Muée. | Mue les Malédictions de ta main. 4 Armure, +6 et pioche 1 par carte Muée. |
+| Mirage | 1 | Parade | Peu commune | Éphémère. 12 Armure. | Éphémère. 17 Armure. |
+| Peau Neuve | 1 | Pouvoir | Peu commune | Chaque carte que tu Mues te donne 3 Armure. | Chaque carte que tu Mues te donne 4 Armure. |
+| Morsure Profonde | 1 | Attaque | Peu commune | Perds 2 PV. 15 dégâts. | Perds 2 PV. 21 dégâts. |
+| Ventouse | 1 | Attaque | Peu commune | 7 dégâts. Récupère autant de PV que de dégâts faits. | 10 dégâts. Récupère autant de PV que de dégâts faits. |
+| Transfusion 🤝 | 1 | Parade | Peu commune | Perds 5 PV. Un allié récupère 10 PV. | Perds 5 PV. Un allié récupère 14 PV. |
 | Sang Brûlant | 0 | Parade | Peu commune | Perds 2 PV. 5 Brûlures. | Perds 2 PV. 7 Brûlures. |
-| Venin de Nichée | 1 | Attaque | Peu commune | Ton familier mord la cible, puis elle reçoit 3 Brûlures. Si tu n'en as pas : invoque une Couleuvre. | Ton familier mord la cible, puis elle reçoit 4 Brûlures. Si tu n'en as pas : invoque une Couleuvre. |
-| Mue Sanglante | 0 | Parade | Peu commune | Perds 2 PV. Mue une carte de ta main. Pioche 2. | — |
-| Sang pour Feu | 0 | Parade | Peu commune | Perds 3 PV. Gagne 2 énergie. Pioche 1. Mue. | — |
-| Gueule Béante | 1 | Parade | Peu commune | Gobe TOUS les anges : ceux à qui il reste un tiers de leur vie ou moins sont avalés tout rond (une Bouchée chacun). Pioche 2. Mue. | Coûte 1 de moins. |
+| Venin de Nichée | 1 | Attaque | Peu commune | Ton familier mord la cible, puis 3 Brûlures. Sans familier : invoque une Couleuvre. | Ton familier mord la cible, puis 4 Brûlures. Sans familier : invoque une Couleuvre. |
+| Mue Sanglante | 0 | Parade | Peu commune | Perds 2 PV. Mue une carte de ta main. Pioche 2. | Perds 2 PV. Mue une carte de ta main. Pioche 3. |
+| Sang pour Feu | 0 | Parade | Peu commune | Perds 3 PV. Gagne 2 énergie. Mue. | Elle ne se Mue plus. |
+| Gueule Béante | 1 | Parade | Peu commune | Gobe TOUS les anges. Pioche 2. Mue. | Gobe TOUS les anges. Pioche 3. Mue. |
 | Digestion | 1 | Pouvoir | Peu commune | Chaque fois que tu avales une Bouchée : 5 dégâts à TOUS les anges. | Chaque fois que tu avales une Bouchée : 7 dégâts à TOUS les anges. |
-| Grosse Bouchée | 2 | Attaque | Peu commune | 16 dégâts. Puis Gobe la cible : à un tiers de sa vie ou moins, tu l'avales tout rond (une Bouchée). | 22 dégâts. Puis Gobe la cible : à un tiers de sa vie ou moins, tu l'avales tout rond (une Bouchée). |
-| Instinct | 2 | Pouvoir | Rare | Chaque carte que tu Mues te fait piocher 1. | Coûte 1 de moins. |
-| Décoction 🤝 | 0 | Parade | Rare | Ce tour, chaque coup d'Attaque d'un allié pose 2 Brûlures. | — |
-| Vapeurs | 1 | Pouvoir | Rare | Au début de ton tour : 2 Brûlures à TOUS les ennemis. | Au début de ton tour : 3 Brûlures à TOUS les ennemis. |
-| Brasier | 2 | Attaque | Rare | Mue toute ta main. 7 dégâts par carte Muée ainsi. Mue. | Coûte 1 de moins. |
-| Sang Chaud | 1 | Pouvoir | Rare | Chaque fois qu'une de tes cartes te fait perdre des PV : +1 Force. | Coûte 1 de moins. |
-| Dernier Souffle | 1 | Attaque | Rare | 4 dégâts, +1 pour 2 PV qui te manquent. | 6 dégâts, +1 pour 2 PV qui te manquent. |
-| Fièvre | 1 | Pouvoir | Rare | Au début de ton tour, si tu es à la moitié de tes PV ou moins : +1 énergie. | Coûte 1 de moins. |
-| Fond du Sac | 0 | Attaque | Rare | Jouable seulement si ta pioche est vide. 18 dégâts à TOUS les ennemis. | Jouable seulement si ta pioche est vide. 25 dégâts à TOUS les ennemis. |
-| Le Basilic | 2 | Parade | Rare | Invoque un Basilic : 18 PV, il mord pour 7, pose 2 Brûlures et Affaiblit sa proie. Mue. | Coûte 1 de moins. |
-| Ravaler | 0 | Parade | Rare | Avale ton familier : tu récupères les PV qui lui restaient, et c'est une Bouchée avalée. Pioche 2. Mue. | — |
-| La Nichée | 2 | Pouvoir | Rare | Au début de ton tour, si tu n'as pas de familier : invoque une Couleuvre. | Coûte 1 de moins. |
-| Gaver | X | Attaque | Rare | Coûte X. Ton familier gagne 4 PV, puis mord X fois. Si tu n'en as pas : invoque une Couleuvre, qui mord X fois. | Coûte X. Ton familier gagne 6 PV, puis mord X fois. Si tu n'en as pas : invoque une Couleuvre, qui mord X fois. |
-| Garde-Manger | 1 | Parade | Rare | Perds 3 PV. Ajoute 1 Bouchée à ta main. Pioche 1. Mue. | Coûte 1 de moins. |
+| Grosse Bouchée | 2 | Attaque | Peu commune | 16 dégâts, puis Gobe la cible. | 22 dégâts, puis Gobe la cible. |
+| Alambic | 0 | Parade | Rare | Gagne 2 énergie. Mue. | Gagne 3 énergie. Mue. |
+| Décoction 🤝 | 1 | Parade | Rare | Ce tour, chaque coup de cet allié pose 2 Brûlures. | Ce tour, chaque coup de cet allié pose 3 Brûlures. |
+| Vapeurs | 1 | Pouvoir | Rare | Au début de ton tour : 2 Brûlures à TOUS les anges. | Au début de ton tour : 3 Brûlures à TOUS les anges. |
+| Le Basilic | 2 | Parade | Rare | Invoque un Basilic, qui Affaiblit ce qu'il mord. Mue. | Coûte 1 énergie au lieu de 2. |
+| Ravaler | 0 | Parade | Rare | Avale ton familier : tu récupères ses PV, et c'est une Bouchée avalée. Mue. | Elle ne se Mue plus. |
+| La Nichée | 2 | Pouvoir | Rare | Au début de ton tour, sans familier : invoque une Couleuvre. | Coûte 1 énergie au lieu de 2. |
+| Brasier | 2 | Attaque | Rare | Mue toute ta main : 7 dégâts par carte Muée. Mue. | Coûte 1 énergie au lieu de 2. |
+| Fond du Sac | 0 | Attaque | Rare | Jouable seulement si ta pioche est vide. 18 dégâts à TOUS les anges. | Jouable seulement si ta pioche est vide. 25 dégâts à TOUS les anges. |
+| Instinct | 2 | Pouvoir | Rare | Chaque carte que tu Mues te fait piocher 1. | Coûte 1 énergie au lieu de 2. |
+| Sang Chaud | 1 | Pouvoir | Rare | Chaque fois qu'une de tes cartes te fait perdre des PV : +1 Force. | Coûte 0 énergie au lieu de 1. |
+| Dernier Souffle | 1 | Attaque | Rare | 4 dégâts, +1 par 2 PV qui te manquent. | 6 dégâts, +1 par 2 PV qui te manquent. |
+| Fièvre | 1 | Pouvoir | Rare | Au début de ton tour, si tu as la moitié de tes PV ou moins : +1 énergie. | Coûte 0 énergie au lieu de 1. |
+| Gaver | X | Attaque | Rare | Coûte X. Ton familier gagne 4 PV, puis mord X fois. Sans familier : invoque une Couleuvre, qui mord X fois. | Coûte X. Ton familier gagne 6 PV, puis mord X fois. Sans familier : invoque une Couleuvre, qui mord X fois. |
+| Garde-Manger | 1 | Parade | Rare | Perds 3 PV. Ajoute une Bouchée à ta main. Mue. | Elle ne se Mue plus. |
 | L'Appétit Vient | 1 | Pouvoir | Rare | Chaque fois que tu avales une Bouchée : pioche 1. | Chaque fois que tu avales une Bouchée : pioche 2. |
-| Ouroboros | 2 | Pouvoir | Légendaire | Chaque carte que tu Mues inflige 4 dégâts à TOUS les ennemis. | Chaque carte que tu Mues inflige 6 dégâts à TOUS les ennemis. |
-| Bûcher des Vanités 🤝 | 9 | Attaque | Légendaire | 40 dégâts à TOUS les ennemis. Coûte 1 de moins par carte Muée par N'IMPORTE QUEL joueur pendant ce combat. | 56 dégâts à TOUS les ennemis. Coûte 1 de moins par carte Muée par N'IMPORTE QUEL joueur pendant ce combat. |
-| Déluge de Feu | X | Attaque | Légendaire | Coûte X. X fois : 5 dégâts et 2 Brûlures à TOUS les ennemis. | Coûte X. X fois : 7 dégâts et 2 Brûlures à TOUS les ennemis. |
-| Épidémie | 2 | Parade | Légendaire | La Brûlure de TOUS les ennemis se déclenche tout de suite, sans baisser. | Coûte 1 de moins. |
-| Le Charmeur | 2 | Pouvoir | Légendaire | Ton familier mord deux fois à la fin de ton tour. | Coûte 1 de moins. |
-| Le Boa | 3 | Attaque | Légendaire | 12 dégâts, plus 2 par point de Ventre, à TOUS les anges. Puis Gobe TOUS les anges (avalés à un tiers de leur vie ou moins). | 17 dégâts, plus 2 par point de Ventre, à TOUS les anges. Puis Gobe TOUS les anges (avalés à un tiers de leur vie ou moins). |
-| La Pierre Philosophale | 3 | Pouvoir | Mythique | Les Brûlures ne baissent plus. | Coûte 1 de moins. |
-| I · Le Bateleur | 3 | Pouvoir | Mythique | La première carte que tu joues chaque tour est jouée deux fois. | Coûte 1 de moins. |
-| Neuf Heures | 2 | Attaque | Interdit | La cible perd la moitié de ses PV restants (un quart pour un boss). Une carte de ton deck, tirée au hasard, est coupée : elle ne revient pas de la partie. Mue. | — |
-| Bouchée | 0 | Parade | Jeton | Avale-la : gagne 1 énergie, ton Ventre grossit de 1 pour toute la partie, et ton familier gagne 2 Morsure. Mue. | — |
+| Épidémie | 2 | Parade | Légendaire | La Brûlure de TOUS les anges se déclenche tout de suite. | Coûte 1 énergie au lieu de 2. |
+| Déluge de Feu | X | Attaque | Légendaire | Coûte X. X fois : 5 dégâts et 2 Brûlures à TOUS les anges. | Coûte X. X fois : 7 dégâts et 2 Brûlures à TOUS les anges. |
+| Le Charmeur | 2 | Pouvoir | Légendaire | Ton familier mord deux fois. | Coûte 1 énergie au lieu de 2. |
+| Ouroboros | 2 | Pouvoir | Légendaire | Chaque carte que tu Mues : 4 dégâts à TOUS les anges. | Chaque carte que tu Mues : 6 dégâts à TOUS les anges. |
+| Bûcher des Vanités 🤝 | 9 | Attaque | Légendaire | 40 dégâts à TOUS les anges. Coûte 1 de moins par carte Muée par la table ce combat. | 56 dégâts à TOUS les anges. Coûte 1 de moins par carte Muée par la table ce combat. |
+| Le Boa | 3 | Attaque | Légendaire | 12 dégâts, +2 par point de Ventre, à TOUS les anges. Puis Gobe TOUS les anges. | 17 dégâts, +2 par point de Ventre, à TOUS les anges. Puis Gobe TOUS les anges. |
+| La Pierre Philosophale | 3 | Pouvoir | Mythique | Les Brûlures ne baissent plus. | Coûte 2 énergie au lieu de 3. |
+| I · Le Bateleur | 3 | Pouvoir | Mythique | La première carte que tu joues chaque tour est jouée deux fois. | Coûte 2 énergie au lieu de 3. |
+| Neuf Heures | 2 | Attaque | Interdit | La cible perd la moitié de ses PV restants (un quart pour un boss). Une carte de ton deck, tirée au hasard, est coupée : elle ne revient pas de la partie. Mue. | Coûte 1 énergie au lieu de 2. |
+| Bouchée | 0 | Parade | Jeton | Avale-la : +1 énergie, +1 Ventre, et ton familier gagne 2 Morsure. Mue. | — |
 
-### Les quatre souvenirs interdits
+### Le Poisson : Bulles
+| Carte | Coût | Type | Rareté | Effet | Améliorée |
+|---|---|---|---|---|---|
+| Coup de Nageoire | 1 | Attaque | Geste | 5 dégâts. Souffle une bulle de 3 sur la cible. | 7 dégâts. Souffle une bulle de 4 sur la cible. |
+| Plongeon | 1 | Parade | Geste | 5 Armure. | 7 Armure. |
+| Bulle | 1 | Parade | Commune | Souffle une bulle de 13 sur un ange : elle éclate au début de ton prochain tour. | Souffle une bulle de 18 sur un ange : elle éclate au début de ton prochain tour. |
+| Bulle d'Air 🤝 | 1 | Parade | Commune | Un héros gagne 4 Armure tout de suite, et encore 7 au début de ton prochain tour. | Un héros gagne 6 Armure tout de suite, et encore 10 au début de ton prochain tour. |
+| Ricochet | 1 | Attaque | Commune | 5 dégâts. Souffle une bulle de 6 sur la cible. | 7 dégâts. Souffle une bulle de 8 sur la cible. |
+| Glissade | 1 | Parade | Commune | Glissant 1. Pioche 1. | Glissant 1. Pioche 2. |
+| Entre Deux Eaux | 1 | Parade | Commune | 5 Armure, +4 par Glissant. | 7 Armure, +4 par Glissant. |
+| Queue de Poisson 🤝 | 1 | Attaque | Commune | 7 dégâts. Si personne d'autre n'a encore joué ce tour : Glissant 1. | 10 dégâts. Si personne d'autre n'a encore joué ce tour : Glissant 1. |
+| Frétiller | 1 | Parade | Commune | Glissant 1. Repêche la carte la plus chère de ta défausse. | Glissant 2. Repêche la carte la plus chère de ta défausse. |
+| Gerbe d'Eau | 1 | Attaque | Commune | 7 dégâts. Pioche 1, puis défausse 1. | 10 dégâts. Pioche 1, puis défausse 1. |
+| Appât | 0 | Parade | Commune | Pioche 2. Défausse 1. | Pioche 3. Défausse 1. |
+| Hameçon | 1 | Attaque | Commune | 6 dégâts. Repêche l'Attaque la plus chère de ta défausse. | 8 dégâts. Repêche l'Attaque la plus chère de ta défausse. |
+| Filet | 1 | Parade | Commune | 5 Armure. Repêche la carte la plus chère de ta défausse. | 7 Armure. Repêche la carte la plus chère de ta défausse. |
+| Tout Éclate | 0 | Parade | Peu commune | Toutes tes bulles éclatent tout de suite. Pioche 1. | Toutes tes bulles éclatent tout de suite. Pioche 2. |
+| Écume | 1 | Attaque | Peu commune | 4 dégâts à TOUS les ennemis, +3 par bulle en l'air. | 6 dégâts à TOUS les ennemis, +3 par bulle en l'air. |
+| Chapelet de Bulles | 2 | Parade | Peu commune | Souffle 3 bulles de 7, chacune sur un ange au hasard. | Souffle 3 bulles de 10, chacune sur un ange au hasard. |
+| Savonnette 🤝 | 1 | Parade | Peu commune | Un allié devient Glissant 1. | Un allié devient Glissant 2. |
+| L'Anguille | 2 | Attaque | Peu commune | 12 dégâts. Glissant 1. | 17 dégâts. Glissant 1. |
+| Remous | 1 | Parade | Peu commune | Repêche la carte la plus chère de ta défausse. Souffle une bulle de 7 sur un ange au hasard. | Repêche la carte la plus chère de ta défausse. Souffle une bulle de 10 sur un ange au hasard. |
+| Bulle de Savon | 0 | Parade | Peu commune | Souffle une bulle de 8 sur un ange. Mue. | Souffle une bulle de 11 sur un ange. Mue. |
+| Peau Visqueuse | 1 | Pouvoir | Peu commune | Chaque coup que tu esquives souffle une bulle de 8 sur l'ange qui a frappé. | Chaque coup que tu esquives souffle une bulle de 12 sur l'ange qui a frappé. |
+| Le Fond de l'Eau | 1 | Attaque | Peu commune | 5 dégâts, +1 par carte dans ta défausse. | 7 dégâts, +1 par carte dans ta défausse. |
+| Poisson Volant | 1 | Attaque | Peu commune | Ruse. 8 dégâts à TOUS les ennemis. | Ruse. 11 dégâts à TOUS les ennemis. |
+| Eau Trouble 🕳 | 1 | Parade | Peu commune | 13 Armure. Chaque allié pioche 1 carte de moins au prochain tour. | 18 Armure. Chaque allié pioche 1 carte de moins au prochain tour. |
+| Lâcher les Eaux 🕳 | 0 | Parade | Peu commune | Gagne 2 énergie. Chaque allié perd 4 Armure. | Gagne 3 énergie. Chaque allié perd 4 Armure. |
+| Gros Poumons | 1 | Pouvoir | Rare | Chacune de tes bulles vaut 3 de plus. | Chacune de tes bulles vaut 4 de plus. |
+| Bulle Géante | 2 | Parade | Rare | Souffle une bulle de 15 : elle éclatera sur TOUS les anges. | Souffle une bulle de 21 : elle éclatera sur TOUS les anges. |
+| Le Grand Bain 🤝 | 2 | Parade | Rare | Un allié gagne 9 Armure et devient Glissant 1. | Un allié gagne 13 Armure et devient Glissant 1. |
+| Banc de Poissons 🤝 | 2 | Parade | Rare | TOUS les héros deviennent Glissant 1. Mue. | Coûte 1 énergie au lieu de 2. |
+| Belle Prise | 1 | Parade | Rare | Repêche les 2 cartes les plus chères de ta défausse : elles coûtent 0 ce tour. Mue. | Repêche les 3 cartes les plus chères de ta défausse : elles coûtent 0 ce tour. Mue. |
+| Marée Basse | 1 | Pouvoir | Rare | Chaque carte que tu repêches inflige 5 à un ange au hasard. | Chaque carte que tu repêches inflige 7 à un ange au hasard. |
+| Marée Montante | 2 | Pouvoir | Légendaire | Au début de ton tour : souffle une bulle de 8 sur un ange au hasard. | Au début de ton tour : souffle une bulle de 12 sur un ange au hasard. |
+| Insaisissable | 2 | Pouvoir | Légendaire | Au début de ton tour, si tu n'es pas Glissant : Glissant 1. | Coûte 1 énergie au lieu de 2. |
+| Le Grand Bleu | 3 | Attaque | Légendaire | 22 dégâts à TOUS les ennemis. | 31 dégâts à TOUS les ennemis. |
+| XVII · L'Étoile | 3 | Pouvoir | Mythique | Tes bulles éclatent deux fois. | Coûte 2 énergie au lieu de 3. |
+| La Pêche Miraculeuse | 2 | Parade | Mythique | Reprends en main toute ta défausse : ces cartes coûtent 0 ce tour. Mue. | Coûte 1 énergie au lieu de 2. |
+| Le Bocal | 1 | Parade | Interdit | TOUS les héros deviennent Glissant 2. Toi, tu tournes en rond : tu pioches 3 cartes de moins au prochain tour. Mue. | TOUS les héros deviennent Glissant 3. Toi, tu tournes en rond : tu pioches 3 cartes de moins au prochain tour. Mue. |
 
-Un par héros, le dernier, le pire : la seule carte gagnée qui soit une faute (textes et idées du lore, `LORE_CARTES.md`). Elle tombe une seule fois par partie, tard, et n'est jamais proposée dans les récompenses ordinaires. Son texte ne s'affiche qu'à celui qui la reçoit. Elle est très forte, et son prix ressemble à ce qu'elle raconte. Aucune ne se bonifie en baissant de coût.
+### Le Chien : Croc
+| Carte | Coût | Type | Rareté | Effet | Améliorée |
+|---|---|---|---|---|---|
+| Coup de Patte | 1 | Attaque | Geste | 4 dégâts. Mords la cible. | 6 dégâts. Mords la cible. |
+| En Boule | 1 | Parade | Geste | 7 Armure. | 10 Armure. |
+| Montrer les Crocs | 1 | Attaque | Commune | +2 Croc pour ce combat. Mords la cible. | +3 Croc pour ce combat. Mords la cible. |
+| Rapporte ! 🤝 | 1 | Parade | Commune | Un allié pioche 2 cartes. Mords un ange au hasard. | Un allié pioche 3 cartes. Mords un ange au hasard. |
+| À la Lune 🤝 | 1 | Parade | Commune | Chaque AUTRE héros gagne 2 Force pour ce tour. | Chaque AUTRE héros gagne 3 Force pour ce tour. |
+| À l'Affût | 1 | Parade | Commune | La cible devient ta Proie. +1 Croc pour ce combat. | La cible devient ta Proie. +2 Croc pour ce combat. |
+| À l'Œil | 1 | Parade | Commune | 6 Armure. La cible devient ta Proie. | 8 Armure. La cible devient ta Proie. |
+| Mordiller | 0 | Attaque | Commune | Mords la cible 1 fois. | Mords la cible 2 fois. |
+| Flairer | 0 | Parade | Commune | La cible devient ta Proie. Pioche 1. | La cible devient ta Proie. Pioche 2. |
+| À la Gorge | 1 | Attaque | Commune | 7 dégâts. Le double sur ta Proie. | 10 dégâts. Le double sur ta Proie. |
+| Sur la Piste | 1 | Attaque | Commune | 8 dégâts. La cible devient ta Proie. | 11 dégâts. La cible devient ta Proie. |
+| Monter la Garde 🤝 | 1 | Parade | Commune | 7 Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi. | 10 Armure. Ce tour, tu encaisses les coups des anges à la place de l'allié choisi. |
+| Collier à Pointes | 1 | Parade | Commune | 7 Armure. Ce tour, qui te frappe subit 4. | 10 Armure. Ce tour, qui te frappe subit 4. |
+| La Niche | 1 | Parade | Commune | 7 Armure. Au prochain tour : pioche 1 carte de plus. | 10 Armure. Au prochain tour : pioche 1 carte de plus. |
+| La Curée 🤝 | 1 | Attaque | Peu commune | Mords la cible 1 fois, +1 par allié qui l'a déjà frappée ce tour. | Mords la cible 2 fois, +1 par allié qui l'a déjà frappée ce tour. |
+| Les Dents Longues | 1 | Pouvoir | Peu commune | Au début de ton tour : +1 Croc. | Coûte 0 énergie au lieu de 1. |
+| Pas Bouger ! 🤝 | 1 | Parade | Peu commune | Un allié gagne 8 Armure. Mords un ange au hasard. | Un allié gagne 11 Armure. Mords un ange au hasard. |
+| Déchiqueter | 2 | Attaque | Peu commune | 8 dégâts. Mords la cible 2 fois. | 11 dégâts. Mords la cible 2 fois. |
+| Ne Lâche Rien | 1 | Attaque | Peu commune | Mords ta Proie 2 fois. Sans Proie : un ange au hasard. | Mords ta Proie 3 fois. Sans Proie : un ange au hasard. |
+| Aboiement | 1 | Parade | Peu commune | La cible devient ta Proie. Elle perd 5 Force ce tour. | La cible devient ta Proie. Elle perd 7 Force ce tour. |
+| Grogner 🤝 | 1 | Parade | Peu commune | TOUS les anges perdent 3 Force ce tour. | TOUS les anges perdent 4 Force ce tour. |
+| Chien Méchant 🤝 | 1 | Pouvoir | Peu commune | Quand un ange blesse un allié, tu le mords (une fois par ange et par tour). | Coûte 0 énergie au lieu de 1. |
+| La Rage 🕳 | 1 | Attaque | Peu commune | 12 dégâts à TOUS les ennemis. Les anges gagnent 1 Force. | 17 dégâts à TOUS les ennemis. Les anges gagnent 1 Force. |
+| Os à Ronger 🕳 | 0 | Parade | Peu commune | Pioche 3. Efface toutes les Marques de tous les ennemis. | Pioche 4. Efface toutes les Marques de tous les ennemis. |
+| Chef de Meute 🤝 | 1 | Pouvoir | Rare | Tu mords la cible de TOUTES les Attaques de tes alliés, et plus seulement de la première. | Coûte 0 énergie au lieu de 1. |
+| Ronger son Frein | 1 | Parade | Rare | 6 Armure. +2 Croc pour ce combat. | 8 Armure. +3 Croc pour ce combat. |
+| Sus ! | 2 | Attaque | Rare | Mords la cible 4 fois. | Mords la cible 6 fois. |
+| Chien d'Arrêt 🤝 | 1 | Pouvoir | Rare | Tes alliés aussi font +3 dégâts à ta Proie. | Tes alliés aussi font +4 dégâts à ta Proie. |
+| L'Hallali 🤝 | 2 | Attaque | Rare | 12 dégâts. Mords la cible une fois par Marque différente qu'elle porte. | 17 dégâts. Mords la cible une fois par Marque différente qu'elle porte. |
+| Vieilles Cicatrices | 1 | Pouvoir | Rare | Chaque fois qu'un ange te blesse : +1 Croc. | Coûte 0 énergie au lieu de 1. |
+| Fidèle 🤝 | 2 | Parade | Rare | 16 Armure. Ce tour, tu encaisses TOUS les coups des anges à la place de tes alliés. | 22 Armure. Ce tour, tu encaisses TOUS les coups des anges à la place de tes alliés. |
+| Cerbère | 3 | Pouvoir | Légendaire | Tes morsures touchent TOUS les anges. | Coûte 2 énergie au lieu de 3. |
+| Le Goût du Sang | 2 | Pouvoir | Légendaire | +4 dégâts de plus sur ta Proie. Quand elle tombe, l'ange le plus blessé la remplace. | +6 dégâts de plus sur ta Proie. Quand elle tombe, l'ange le plus blessé la remplace. |
+| Le Meilleur Ami 🤝 | 2 | Pouvoir | Légendaire | Chaque fois que tu mords, le héros le plus blessé gagne 2 Armure. | Chaque fois que tu mords, le héros le plus blessé gagne 3 Armure. |
+| Redevenir Loup | 3 | Pouvoir | Mythique | Au début de ton tour : +3 Croc. | Coûte 2 énergie au lieu de 3. |
+| XI · La Force | 3 | Pouvoir | Mythique | Chaque fois que tu mords, tu mords deux fois. | Coûte 2 énergie au lieu de 3. |
+| La Laisse | 1 | Attaque | Interdit | Mords la cible une fois par carte jouée par toute la table ce tour. Au prochain tour, on te retient : tu as 3 énergie de moins. Mue. | Elle ne se Mue plus. |
 
-| Héros | Carte | Coût | Effet |
-|---|---|---|---|
-| Crapaud | La Porte | 2 | 30 Armure. Jusqu'à ton prochain tour, toutes les attaques te visent, et tes alliés ne peuvent rien jouer sur toi. Mue. |
-| Rat | La Moufle | 0 | Tiens la main d'un allié : ce tour, il ne peut pas tomber, et le coup qui l'aurait fait tomber est pour toi. Mue. |
-| Hibou | La Cloche | 1 | TOUS les joueurs piochent 3 cartes. Jusqu'à ton prochain tour, chaque attaque ennemie frappe tous les héros. Mue. |
-| Serpent | Neuf Heures | 2 | La cible perd la moitié de ses PV restants (un quart pour un boss). Une carte de ton deck, tirée au hasard, est coupée : elle ne revient pas de la partie. Mue. |
+### Les cartes OVNI
+| Carte | Coût | Type | Rareté | Effet | Améliorée |
+|---|---|---|---|---|---|
+| Rayon Laser | 1 | Attaque | Rare | TOUS les anges perdent 10 PV. L'Armure n'arrête pas le rayon. | TOUS les anges perdent 14 PV. L'Armure n'arrête pas le rayon. |
+| Rayon Tracteur | 2 | Parade | Rare | Soulève un ange du sol : il perd son prochain coup. Un gardien est trop lourd : il est Affaibli 2 tours à la place. Mue. | Coûte 1 énergie au lieu de 2. |
+| La Sonde | 1 | Parade | Rare | Montre à toute la table la main d'un autre joueur. Pioche 2 cartes. Mue. | Montre à toute la table la main d'un autre joueur. Pioche 3 cartes. Mue. |
+| Le Signal | 1 | Parade | Rare | Pose sur un ange 3 de chacune des quatre Marques : Entaille, Brûlure, Aveu et Gage. Mue. | Pose sur un ange 4 de chacune des quatre Marques : Entaille, Brûlure, Aveu et Gage. Mue. |
+| Le Membre Neuf | 0 | Parade | Rare | 5 Armure. Gagne 2 énergie. Un Membre fantôme arrive dans ta main. | 7 Armure. Gagne 2 énergie. Un Membre fantôme arrive dans ta main. |
+
+### Les Atouts
+| Carte | Coût | Type | Rareté | Effet | Améliorée |
+|---|---|---|---|---|---|
+| La Braise 🤝 | 0 | Attaque | Atout | 7 dégâts à TOUS les anges. Puis elle passe dans la main de l'allié choisi. Chacun ne peut la jouer qu'une fois par tour. À la fin du tour, celui qui la tient perd 7 PV. | 10 dégâts à TOUS les anges. Puis elle passe dans la main de l'allié choisi. Chacun ne peut la jouer qu'une fois par tour. À la fin du tour, celui qui la tient perd 7 PV. |
+| L'Œil de la Taupe | 0 | Parade | Atout | Jusqu'à la fin du combat, toute la table voit la main du héros choisi. Pioche 1. Mue. | Jusqu'à la fin du combat, toute la table voit la main du héros choisi. Pioche 2. Mue. |
+| Le Signal 🤝 | 2 | Attaque | Atout | Pose sur un ange 4 de chacune des quatre Marques : Entaille, Brûlure, Aveu et Gage. Mue. | Coûte 1 énergie au lieu de 2. |
+| La Transfusion 🤝 | 0 | Parade | Atout | Perds 8 PV. L'allié choisi en récupère 16. | Perds 8 PV. L'allié choisi en récupère 22. |
+| Le Bouc émissaire 🤝 | 1 | Parade | Atout | L'allié choisi gagne 14 Armure. Ce tour, il encaisse tous les coups des anges à la place de toute la table. | L'allié choisi gagne 20 Armure. Ce tour, il encaisse tous les coups des anges à la place de toute la table. |
+| Le Pot commun 🤝 | 2 | Parade | Atout | Tous les héros montent à l'Armure de celui qui en a le plus. | Coûte 1 énergie au lieu de 2. |
+| Les Vases communicants 🤝 | 1 | Parade | Atout | Échange tes PV avec ceux de l'allié choisi. Mue. | Elle ne se Mue plus. |
+| Le Banquet 🤝 | 2 | Parade | Atout | Chaque héros pioche 2 cartes et gagne 1 énergie. Mue. | Coûte 1 énergie au lieu de 2. |
+| Coup de théâtre 🤝 | 1 | Parade | Atout | Chaque héros défausse toute sa main et pioche autant de cartes. Mue. | Elle ne se Mue plus. |
+| Temps mort 🤝 | 3 | Parade | Atout | Ce tour, aucun ange n'agit. Un gardien, lui, est seulement Affaibli. Mue. | Coûte 2 énergie au lieu de 3. |
+| Le Tribut | 0 | Parade | Atout | Chaque AUTRE héros perd 4 PV. Gagne 2 énergies et pioche 2 cartes. | Chaque AUTRE héros perd 4 PV. Gagne 2 énergies et pioche 3 cartes. |
+| La Courte Paille | 1 | Attaque | Atout | 30 dégâts. Un héros tiré au sort, toi compris, perd 8 PV. | 42 dégâts. Un héros tiré au sort, toi compris, perd 8 PV. |
+| L'Unisson 🤝 | 1 | Attaque | Atout | 4 dégâts, +3 par carte que toute la table a jouée ce tour. | 6 dégâts, +3 par carte que toute la table a jouée ce tour. |
+| À toi de jouer 🤝 | 0 | Parade | Atout | Donne toute ton énergie à l'allié choisi. Il pioche 1. | Donne toute ton énergie à l'allié choisi. Il pioche 2. |
+
+### Les souvenirs interdits
+
+Un par héros, le dernier, le pire : la seule carte gagnée qui soit une faute (textes et idées du lore, `LORE_CARTES.md`). Elle tombe une seule fois par partie, tard, et n'est jamais proposée dans les récompenses ordinaires. Son texte ne s'affiche qu'à celui qui la reçoit. Elle est très forte, et son prix ressemble à ce qu'elle raconte. Depuis le 11 décembre, chacune a aussi une vraie amélioration (avant, trois sur quatre n'en avaient aucune).
+
+| Héros | Carte | Coût | Effet | Améliorée |
+|---|---|---|---|---|
+| Crapaud | La Porte | 2 | 30 Armure. Jusqu'à ton prochain tour, tu encaisses tous les coups des anges à la place de tes alliés, et ils ne peuvent rien jouer sur toi. Mue. | 42 Armure. |
+| Rat | La Moufle | 0 | Tiens la main d'un allié : ce tour, il ne peut pas tomber, et le coup qui l'aurait fait tomber est pour toi. Mue. | Elle ne se Mue plus. |
+| Hibou | La Cloche | 1 | TOUS les joueurs piochent 3 cartes. Jusqu'à ton prochain tour, chaque attaque ennemie frappe tous les héros. Mue. | TOUS les joueurs piochent 4 cartes. |
+| Serpent | Neuf Heures | 2 | La cible perd la moitié de ses PV restants (un quart pour un boss). Une carte de ton deck, tirée au hasard, est coupée : elle ne revient pas de la partie. Mue. | Coûte 1 énergie au lieu de 2. |
+| Poisson | Le Bocal | 1 | TOUS les héros deviennent Glissant 2. Toi, tu tournes en rond : tu pioches 3 cartes de moins au prochain tour. Mue. | Glissant 3. |
+| Chien | La Laisse | 1 | Mords la cible une fois par carte jouée par toute la table ce tour. Au prochain tour, on te retient : tu as 3 énergie de moins. Mue. | Elle ne se Mue plus. |
 
 Côté code : `HeroClass.Forbidden` donne l'identifiant, `ArcanaRun.GiveForbidden(joueur)` la met dans le deck (une seule fois par joueur). Le déroulé décide du moment ; la simulation les donne après Gabriel (partie courte) ou après le boss du chapitre IV.
 

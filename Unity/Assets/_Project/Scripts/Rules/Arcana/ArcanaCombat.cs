@@ -554,6 +554,9 @@ namespace Deck.Rules.Arcana
                 {
                     if (fx.Op == Op.Pass) { pass = true; continue; }
                     if (fx.Op == Op.PassTo) { passTo = th; continue; }
+                    // Un échange joué deux fois se défait lui-même : avec Déjà-vu, Bis ! ou Le Bateleur, « Les Vases communicants » ne faisait rien
+                    // (retour de Loïc du 11 décembre). L'échange n'a lieu qu'une fois par carte jouée.
+                    if (fx.Op == Op.SwapHp && t > 0) continue;
                     Apply(h, c, fx, tf, th, picked, x, ref counted);
                     if (Over) break;
                 }
@@ -625,7 +628,9 @@ namespace Deck.Rules.Arcana
             || op == Op.Drain || op == Op.Forge || op == Op.Flame || op == Op.Feed || op == Op.Pierce
             || op == Op.Bubble || op == Op.Fang || op == Op.DogBite
             || op == Op.Draw || op == Op.AddCard || op == Op.Energy || op == Op.Decoction || op == Op.Bite || op == Op.AgeKept || op == Op.DrawNext || op == Op.Knife
-            || op == Op.Slip || op == Op.Fish;
+            || op == Op.Slip || op == Op.Fish
+            // 11 décembre : « certaines cartes n'ont pas d'amélioration » (Loïc). Le Signal et Charité Aveugle montent aussi.
+            || op == Op.Signal || op == Op.HealWoundedAny;
 
         private int ScaleOf(HeroUnit h, CardInst c, Fx fx, FoeUnit tf, int counted)
         {
@@ -923,7 +928,7 @@ namespace Deck.Rules.Arcana
                     if (tf != null && tf.Alive)
                     {
                         Emit(AEvent.MarkApplied, actor: h.Id, target: tf.Id, vfx: "signal", text: "Le Signal : " + tf.Name + " reçoit les quatre Marques d'un coup.");
-                        foreach (Suit s in new[] { Suit.Epee, Suit.Baton, Suit.Coupe, Suit.Denier }) if (tf.Alive) AddMark(h, tf, s, Math.Max(1, fx.Amount));
+                        foreach (Suit s in new[] { Suit.Epee, Suit.Baton, Suit.Coupe, Suit.Denier }) if (tf.Alive) AddMark(h, tf, s, Math.Max(1, n));
                     }
                     break;
                 case Op.LoseHp:

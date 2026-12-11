@@ -97,6 +97,7 @@ namespace Deck.UI
                 DebugStatePills = 0; DebugStateLine = ""; DebugStateBottom = 0f;
                 FlowFoes(f);
                 FlowHeroes(f);
+                FlowBonds(f); // le héros qu'un ange a choisi : médaillon sur l'ange, jeton sur le héros (CombatScreen.Bonds.cs)
                 UpdateFamiliars(f);
                 HeroStates(f);
                 if (f.combat.final) DrawFinalExtras(v, f);
@@ -255,6 +256,46 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>Un coup que je ne vois pas du tout : le « ? ». (Un coup caché aux autres mais que je vois garde son vrai dessin.)</summary>
+        private static bool IntentUnknown(F.IntentV it) => it.hidden && (it.text == "?" || string.IsNullOrEmpty(it.text));
+
+        /// <summary>Le dessin d'une intention : le « ? » si elle m'est cachée, le dessin propre au coup s'il en a un (sablier, écluse,
+        /// projecteur, tampon, rature, braise, cloche, index : ils n'avaient qu'un « ? »), sinon le dessin de sa famille.</summary>
+        private string IntentSprite(F.IntentV it)
+        {
+            if (IntentUnknown(it)) return "picto_inconnu";
+            if (!string.IsNullOrEmpty(it.picto) && _art != null && _art.Ui("picto_" + it.picto) != null) return "picto_" + it.picto;
+            return IntentPicto(it.kind);
+        }
+
+        /// <summary>Pour le test : bulles d'intention posées au dernier affichage, combien n'ont pas de phrase, le milieu de la dernière
+        /// (repère de l'écran) et son texte ; intentions cachées aux autres mais montrées à mon siège.</summary>
+        public int DebugIntentTips, DebugIntentNoHelp, DebugIntentSeen;
+        private RectTransform _intentZone;
+        public Vector2 DebugIntentTipPos => _intentZone != null ? StageRectOf(_intentZone).center : new Vector2(-1f, -1f);
+        public string DebugIntentTipTitle = "", DebugIntentTipText = "";
+        public readonly List<string> DebugIntentPictos = new List<string>();
+
+        /// <summary>La zone de survol d'une intention dans la bulle d'un ange (de x0 à x1 dans la rangée), et sa bulle d'explication.</summary>
+        private void IntentTip(RectTransform row, F.FoeV foe, F.IntentV it, float x0, float x1)
+        {
+            string title = it.title, help = it.help;
+            // un hôte d'une version plus ancienne n'envoie pas la phrase : on dit au moins ce qu'on sait
+            if (string.IsNullOrEmpty(help))
+            {
+                DebugIntentNoHelp++;
+                help = IntentUnknown(it) ? "Personne ne sait ce que " + foe.name + " prépare." : !string.IsNullOrEmpty(it.text) ? foe.name + " : " + it.text + "." : foe.name + " prépare son coup.";
+            }
+            if (string.IsNullOrEmpty(title)) title = IntentUnknown(it) ? "Intention cachée" : "Intention";
+            Image zone = Img(row, "__aucun", "Aide"); zone.sprite = null; zone.color = new Color(0f, 0f, 0f, 0f);
+            Local(zone.rectTransform, (x0 + x1) * 0.5f, 0f, Mathf.Max(24f, x1 - x0), 84f);
+            TipOnText(zone.rectTransform, title, help);
+            DebugIntentTips++;
+            DebugIntentTipTitle = title; DebugIntentTipText = help;
+            _intentZone = zone.rectTransform;
+            DebugIntentPictos.Add(IntentSprite(it));
+        }
+
         private static readonly string[] MarkPictos = { "picto_epee", "picto_fleche", "picto_goutte", "picto_etoile" };
 
         /// <summary>Pour le test : traits « Gober » posés sur les barres de vie des anges, et la place du dernier (de 0 à 1).</summary>
@@ -311,6 +352,7 @@ namespace Deck.UI
         private void FlowFoes(F.FlowView f)
         {
             DebugGobbleMarks = 0; DebugGobbleAt = -1f; DebugGageMarks = 0; DebugGageAt = -1f;
+            DebugIntentTips = 0; DebugIntentNoHelp = 0; DebugIntentSeen = 0; DebugIntentPictos.Clear();
             foreach (F.FoeV foe in f.combat.foes)
             {
                 if (!_unitsById.TryGetValue(foe.id, out UnitW uw) || uw.bubble == null) continue;
@@ -339,8 +381,17 @@ namespace Deck.UI
                     for (int i = 0; i < intents.Count; i++)
                     {
                         F.IntentV it = intents[i];
-                        Image p = Img(row, it.hidden ? "picto_inconnu" : IntentPicto(it.kind), "Intention " + it.kind);
-                        string label = it.hidden || it.value <= 0 ? "" : it.value + (it.hits > 1 ? "×" + it.hits : "");
+                        // « ? » : un coup que je ne vois pas. Caché aux autres mais vu par moi (l'Œil de Nuit du Hibou, ou mon propre coup
+                        // de possédé posé face cachée) : le vrai dessin et son chiffre, avec un petit œil dans le coin.
+                        bool unknown = IntentUnknown(it);
+                        Image p = Img(row, IntentSprite(it), "Intention " + it.kind);
+                        if (it.hidden && !unknown)
+                        {
+                            Image eye = Img(p.transform, "picto_oeil", "Vu par moi seul");
+                            Local(eye.rectTransform, ps * 0.5f - 9f, -ps * 0.5f + 9f, 22f, 22f);
+                            DebugIntentSeen++;
+                        }
+                        string label = unknown || it.value <= 0 ? "" : it.value + (it.hits > 1 ? "×" + it.hits : "");
                         TextMeshProUGUI t = null; float tw = 0f;
                         if (label.Length > 0)
                         {
@@ -355,9 +406,12 @@ namespace Deck.UI
                     float x0 = -total * 0.5f;
                     for (int i = 0; i < intents.Count; i++)
                     {
+                        float left = x0;
                         Local(pictos[i].rectTransform, x0 + ps * 0.5f, 0, ps, ps);
                         x0 += ps;
                         if (texts[i] != null) { x0 += gapIn; Local(texts[i].rectTransform, x0 + widths[i] * 0.5f, 0, widths[i], 60f); x0 += widths[i]; }
+                        // la souris sur le dessin ou sur son chiffre : une bulle dit le coup en une phrase (qui est visé, combien, ce que ça fait)
+                        IntentTip(row, foe, intents[i], left - gapOut * 0.5f, x0 + gapOut * 0.5f);
                         x0 += gapOut;
                     }
                     float bw = Mathf.Max(148f, total + 36f);
