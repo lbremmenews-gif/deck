@@ -259,6 +259,26 @@ namespace Deck.UI
             PaperStrip(_entryNotes.Dequeue(), 200f, false, 7f, null, ref _fezNoteRt);
         }
 
+        private RectTransform _trapRt;
+        /// <summary>Tests : le dernier avis « Atout piégé » montré à l'écran (vide : aucun).</summary>
+        public string DebugTrapNotice = "";
+
+        /// <summary>
+        /// Un Atout piégé par le possédé saute : la carte ne fait pas son effet et chaque héros perd des PV. Sans cet avis, rien ne le disait
+        /// à l'écran et la carte semblait ne pas marcher (retour de Loïc du 11 décembre : « Les Vases communicants n'a pas fonctionné »).
+        /// Toute la table le voit : une bande de papier sous la barre du haut, avec la phrase des règles.
+        /// </summary>
+        private void TrapNotice(string text, float at)
+        {
+            if (string.IsNullOrEmpty(text)) return;
+            At(at, () =>
+            {
+                DebugTrapNotice = text;
+                if (Application.isPlaying) { Juice.Shake(6f, 0.25f); Juice.Flash(UiKit.Red, 0.12f, 0.12f); }
+                PaperStrip(text, 200f, false, 7f, null, ref _trapRt);
+            });
+        }
+
         private void PaperStrip(string text, float y, bool italic, float seconds, string sound, ref RectTransform slot)
         {
             if (_topStage == null) return;

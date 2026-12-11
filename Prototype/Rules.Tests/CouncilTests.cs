@@ -90,6 +90,25 @@ namespace Deck.Rules.Tests
             Assert.Equal(Math.Min(50, k.Hero(1).MaxHp), k.Hero(1).Hp);
         }
 
+        /// Retour de Loïc du 11 décembre : « la carte Les Vases communicants n'a pas fonctionné quand je l'ai lancée ».
+        /// Une carte jouée deux fois (Déjà-vu des Backrooms, Bis !, Le Bateleur, la relique du premier coup) échangeait les PV, puis les rééchangeait : rien.
+        [Theory]
+        [InlineData("deja_vu")]
+        [InlineData("bis")]
+        [InlineData("bateleur")]
+        public void Les_Vases_communicants_jouee_deux_fois_echangent_quand_meme(string why)
+        {
+            ArcanaCombat k = Fight();
+            HeroUnit h = k.Hero(0);
+            h.Hp = 50; k.Hero(1).Hp = 9;
+            if (why == "deja_vu") h.DejaVu = 1;
+            else if (why == "bis") h.EchoNext = 1;
+            else h.Powers[PassiveKind.FirstCardTwice] = 1;
+            Assert.True(k.Play(0, Give(k, 0, "vases"), 1));
+            Assert.Equal(9, h.Hp);
+            Assert.Equal(Math.Min(50, k.Hero(1).MaxHp), k.Hero(1).Hp);
+        }
+
         [Fact]
         public void Le_Bouc_emissaire_encaisse_pour_toute_la_table()
         {

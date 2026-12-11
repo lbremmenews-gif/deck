@@ -209,9 +209,9 @@ namespace Deck.Rules.Arcana
             Card(c, K, PC, "gage", "surenchere", "Surenchère", 1, P, Aim.Enemy, "{0} Gages, plus la moitié du Gage de la cible.", new Fx { Op = Op.Mark, Suit = Suit.Denier, Amount = 8, Scale = Scale.MarkOnTarget, Per = 1, Div = 2 });
             Card(c, K, R, "gage", "brelan", "Brelan", 1, A, Aim.Enemy, "{0} dégâts, +7 par Marque différente sur la cible.", DmgS(6, Scale.SuitsOnTarget, 7)).Accord = true;
             Card(c, K, L, "gage", "pompon", "Le Pompon", 2, A, Aim.Enemy, "Dégâts égaux au Gage de la cible.", DmgS(0, Scale.GageOnTarget, 1));
-            ArcanaCard t = Card(c, K, PC, "louche", "main_basse", "Main Basse", 0, P, Aim.Enemy, "Empoche le Gage de la cible : gagne autant d'Armure.", F(Op.CashGage));
+            ArcanaCard t = Card(c, K, PC, "louche", "main_basse", "Main Basse", 0, P, Aim.Enemy, "Empoche le Gage de la cible : gagne autant d'Armure. Pioche {1}.", F(Op.CashGage), Draw(1));
             t.Louche = true; t.UpCost = false;
-            t = Card(c, K, PC, "louche", "tapage", "Tapage", 0, P, Aim.None, "Gagne 2 énergie. Les anges gagnent 1 Force.", Fixed(F(Op.Energy, 2, Sel.Self)), F(Op.FoeForce, 1, Sel.AllEnemies));
+            t = Card(c, K, PC, "louche", "tapage", "Tapage", 0, P, Aim.None, "Gagne {0} énergie. Les anges gagnent 1 Force.", F(Op.Energy, 2, Sel.Self), F(Op.FoeForce, 1, Sel.AllEnemies));
             t.Louche = true; t.UpCost = false;
         }
 
@@ -380,9 +380,10 @@ namespace Deck.Rules.Arcana
             Card(c, Rat, Rarity.Interdit, "interdit", "la_moufle", "La Moufle", 0, CardKind.Parade, Aim.Other,
                 "Tiens la main d'un allié : ce tour, il ne peut pas tomber, et le coup qui l'aurait fait tomber est pour toi. Mue.",
                 F(Op.HoldHand)).Exhaust = true;
+            c.Cards["la_moufle"].UpKeep = true;   // améliorée : elle ne se Mue plus
             Card(c, Hibou, Rarity.Interdit, "interdit", "la_cloche", "La Cloche", 1, CardKind.Parade, Aim.None,
-                "TOUS les joueurs piochent 3 cartes. Jusqu'à ton prochain tour, chaque attaque ennemie frappe tous les héros. Mue.",
-                new Fx { Op = Op.Draw, Amount = 3, Sel = Sel.AllHeroes, NoUp = true }, F(Op.Bell)).Exhaust = true;
+                "TOUS les joueurs piochent {0} cartes. Jusqu'à ton prochain tour, chaque attaque ennemie frappe tous les héros. Mue.",
+                new Fx { Op = Op.Draw, Amount = 3, Sel = Sel.AllHeroes }, F(Op.Bell)).Exhaust = true;
             Card(c, Serpent, Rarity.Interdit, "interdit", "neuf_heures", "Neuf Heures", 2, CardKind.Attaque, Aim.Enemy,
                 "La cible perd la moitié de ses PV restants (un quart pour un boss). Une carte de ton deck, tirée au hasard, est coupée : elle ne revient pas de la partie. Mue.",
                 F(Op.HalveHp, 50), F(Op.CutCard)).Exhaust = true;
@@ -400,7 +401,9 @@ namespace Deck.Rules.Arcana
                 { "feu_follet", "brulure" }, { "restes", "mue" }, { "donner_de_soi", "mue" }
             })
                 c.Cards[pont.Key].Archetype2 = pont.Value;
-            foreach (string fid in new[] { "la_porte", "la_moufle", "la_cloche", "neuf_heures" }) c.Cards[fid].UpCost = false;
+            // Améliorés (11 décembre, « certaines cartes n'ont pas d'amélioration ») : La Porte 42 Armure, La Moufle sans Mue,
+            // La Cloche 4 cartes, Neuf Heures à 1 énergie (elle garde donc la remise de coût posée par Card).
+            foreach (string fid in new[] { "la_porte", "la_moufle", "la_cloche" }) c.Cards[fid].UpCost = false;
             // --- Les cartes OVNI : sans classe, jamais proposées en souvenir. Seul l'événement « L'Enlèvement » les donne. ---
             Card(c, "", Rarity.Rare, "ovni", "rayon_laser", "Rayon Laser", 1, CardKind.Attaque, Aim.None,
                 "TOUS les anges perdent {0} PV. L'Armure n'arrête pas le rayon.",
@@ -409,8 +412,8 @@ namespace Deck.Rules.Arcana
                 "Soulève un ange du sol : il perd son prochain coup. Un gardien est trop lourd : il est Affaibli 2 tours à la place. Mue.",
                 new Fx { Op = Op.Lift, Amount = 2, NoUp = true }).Exhaust = true;
             Card(c, "", Rarity.Rare, "ovni", "sonde", "La Sonde", 1, CardKind.Parade, Aim.Other,
-                "Montre à toute la table la main d'un autre joueur. Pioche 2 cartes. Mue.",
-                new Fx { Op = Op.Probe, NoUp = true }, new Fx { Op = Op.Draw, Amount = 2, Sel = Sel.Self, NoUp = true }).Exhaust = true;
+                "Montre à toute la table la main d'un autre joueur. Pioche {1} cartes. Mue.",
+                new Fx { Op = Op.Probe, NoUp = true }, new Fx { Op = Op.Draw, Amount = 2, Sel = Sel.Self }).Exhaust = true;
             Card(c, "", Rarity.Rare, "ovni", "signal_ovni", "Le Signal", 1, CardKind.Parade, Aim.Enemy,
                 "Pose sur un ange {0} de chacune des quatre Marques : Entaille, Brûlure, Aveu et Gage. Mue.",
                 new Fx { Op = Op.Signal, Amount = 3 }).Exhaust = true;
