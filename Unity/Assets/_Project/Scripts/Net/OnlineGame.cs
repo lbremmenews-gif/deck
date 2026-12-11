@@ -536,7 +536,7 @@ namespace Deck.Net
                           " · intentions envoyées " + _autoSent + " · lignes de journal reçues " + _table.MyLog.Count +
                           " · fuite de secret détectée : " + (_autoLeakSeen ? "OUI" : "non"));
                 if (_guest != null) Debug.Log("[AUTOTEST] invité au clic · " + _guest.Summary());
-                _autoQuitAt = Time.time + (NetworkManager.Singleton.IsServer ? 6f : _guest != null ? 9f : 2f);
+                _autoQuitAt = Time.time + (NetworkManager.Singleton.IsServer ? 6f : _guest != null ? 9f : FilmPlayer.Enabled ? 8f : 2f); // -deck-films : le film de fin part après le dernier coup (jusqu'à 5 s)
                 return;
             }
             if (_guest != null) return; // l'invité joue à la souris
