@@ -1,0 +1,110 @@
+{
+ "id": "triangle",
+ "layout": "objets",
+ "decor": "scene_triangle",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_triangle_bouee_0",
+   "x": 150,
+   "y": 800,
+   "w": 140,
+   "h": 160,
+   "tagX": 150,
+   "tagY": 950,
+   "tagW": 270,
+   "tagH": 100,
+   "bob": -6,
+   "bobT": 2.4,
+   "phase": 0,
+   "son": "splash"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_triangle_bouee_1",
+   "x": 440,
+   "y": 730,
+   "w": 140,
+   "h": 160,
+   "tagX": 440,
+   "tagY": 950,
+   "tagW": 270,
+   "tagH": 100,
+   "bob": -6,
+   "bobT": 2.8,
+   "phase": 1,
+   "son": "splash"
+  },
+  {
+   "option": 2,
+   "sprite": "scene_triangle_bouee_2",
+   "x": 720,
+   "y": 800,
+   "w": 140,
+   "h": 160,
+   "tagX": 720,
+   "tagY": 950,
+   "tagW": 270,
+   "tagH": 100,
+   "bob": -6,
+   "bobT": 3.2,
+   "phase": 2,
+   "son": "splash"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_triangle_chaussette"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 445,
+   "y": 665,
+   "w": 90,
+   "h": 90,
+   "px": 0.5,
+   "py": 0.6,
+   "rot": 40,
+   "rotT": 6,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    6.8
+   ],
+   "sons": [
+    "vent",
+    ""
+   ],
+   "volume": 0.2,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 2,
+   "devant": false
+  }
+ ]
+}

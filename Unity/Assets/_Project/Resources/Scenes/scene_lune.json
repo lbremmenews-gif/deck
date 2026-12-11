@@ -1,0 +1,88 @@
+{
+ "id": "lune",
+ "layout": "heros",
+ "decor": "scene_lune",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_lune_rec",
+    ""
+   ],
+   "durees": [
+    0.7,
+    0.5
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 210,
+   "y": 650,
+   "w": 100,
+   "h": 40,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lune_drapeau"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 1760,
+   "y": 325,
+   "w": 220,
+   "h": 210,
+   "px": 0.1,
+   "py": 1,
+   "rot": 3,
+   "rotT": 1.6,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    5.3
+   ],
+   "sons": [
+    "clic",
+    ""
+   ],
+   "volume": 0.35,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 2,
+   "devant": false
+  }
+ ]
+}

@@ -114,3 +114,28 @@ anges couverts d'yeux, écriteau) est dans `scenes/_carte.js` (`window.CARTE`), 
 
 `-deck-click-lots L` : chaque lieu se charge (décor, pièces, bruits), chaque calque passe par toutes ses images, les 19 événements s'ouvrent l'un après
 l'autre dans leur lieu (captures `ArtDirection/scenes/unity_<id>.png`), puis un vrai clic sur le plateau de gauche de la Balance vote pour lui.
+
+## Le Jugement et les complots (11 décembre)
+
+Demande de Loïc du 11 décembre : « des références à la terre creuse, Agartha, au mur de l'Antarctique, à l'île de Jeffrey Epstein, etc. Mets plein
+d'events liés à des théories du complot pour s'en moquer » (et, du 10 au soir, le Jugement une fois par étage). Ton : on se moque des complotistes et
+des puissants, jamais de victimes ; rien de sexuel. Règles : `ArcanaComplots.cs`, textes : `ArcanaContent.cs`, tests : `ComplotsTests`.
+Planche : `/mnt/project-files/evenements/complots/les-complots.png`, film sonore `les-complots-film.mp4`. Test au clic : lot R (`-deck-click-lots R`).
+
+| Lieu | Règle |
+| --- | --- |
+| jugement (heros) | Une fois par étage (sauf celui du tribunal) : au 1er mystère dès le 2e pas, sinon juste après la Porte. Possédé jugé : jeu du premier jour, une relique pour chacun des autres, nouveau possédé tiré en secret parmi les quatre. Innocent : Opprobre, Dîme +1. |
+| mur_glace | Unanimité : tous « Escalader » = coffre de reliques ; sinon 6 PV chacun. |
+| agartha | Le possédé sait (comme l'Onction, `Success`/`Failure`) : souvenir d'élite + 8 PV, ou parking (-6 PV). |
+| pole (heros) | Confiance : qui tient la corde ; coffre, ou il lâche (1 Dîme ; 15 % par accident) : -10 PV aux autres. |
+| ile | Comme l'Offrande : publier le carnet (piste + carte) ; une enveloppe (30 pièces) = « reportée » ; deux = broyeuse, Dîme +1. |
+| reptiliens (heros) | Thermomètre (`ColdBlood`) : possédé = sang froid sauf s'il paie 1 Dîme ; honnête 1 fois sur 4. Les autres : carte + 15 pièces. |
+| terre_plate | `Majority` : unanimité = tous payés ; sinon la majorité payée, la minorité -6 PV ; 2 contre 2 = rien. |
+| illuminati | Personnel : signer = 40 pièces et Dîme +1 ; refuser = une carte. |
+| trainees | Secret + bulletin du possédé « PRODUIT B » (-6 PV à tous). |
+| lune (heros) | Confiance : l'astronaute prend un souvenir de boss, les autres 25 pièces ; raté = rien. |
+| pigeons, agents, chapeau_alu | Personnels : piste ou 2 cartes ; retirer 2 cartes de base ou 30 pièces ; +1 énergie 2 combats ou 25 pièces. |
+| pyramides | `Threshold` : 3 porteurs (5 PV chacun) = souvenir de boss pour tous. |
+| nibiru, dome | À patte levée, le possédé tranche les égalités. |
+| triangle | Le possédé sait, à trois bouées. |
+| templiers (heros) | Confiance : souvenir de boss pour tous, ou une boîte de pâté. |

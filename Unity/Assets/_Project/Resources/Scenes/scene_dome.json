@@ -1,0 +1,80 @@
+{
+ "id": "dome",
+ "layout": "objets",
+ "decor": "scene_dome",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_dome_grattoir",
+   "x": 220,
+   "y": 810,
+   "w": 280,
+   "h": 180,
+   "tagX": 230,
+   "tagY": 950,
+   "tagW": 330,
+   "tagH": 110,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "feuilles"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_dome_pot",
+   "x": 640,
+   "y": 770,
+   "w": 280,
+   "h": 260,
+   "tagX": 640,
+   "tagY": 950,
+   "tagW": 330,
+   "tagH": 110,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "goutte"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_dome_goutte_0",
+    "scene_dome_goutte_1",
+    "scene_dome_goutte_2",
+    "scene_dome_goutte_3",
+    ""
+   ],
+   "durees": [
+    1.6,
+    0.12,
+    0.12,
+    0.12,
+    1.2
+   ],
+   "sons": [
+    "",
+    "",
+    "",
+    "goutte",
+    ""
+   ],
+   "volume": 0.2,
+   "x": 730,
+   "y": 710,
+   "w": 60,
+   "h": 140,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

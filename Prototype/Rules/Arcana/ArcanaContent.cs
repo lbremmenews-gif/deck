@@ -885,9 +885,9 @@ namespace Deck.Rules.Arcana
                 Success = Opt("La traversée", "", "Le canot sort du triangle de l'autre côté. Au fond, il y a des chaussettes, des pièces et des cartes.", Ev(EvOp.UpgradeAll, 2), Ev(EvOp.GoldAll, 20)),
                 Failure = Opt("Le Triangle", "", "Le canot tourne en rond une nuit entière. Au matin il vous manque 5 PV, 20 pièces et une chaussette chacun.", Ev(EvOp.LoseHpAll, 5), Ev(EvOp.GoldAll, -20)),
                 Options = {
-                    Opt("La bouée n° 1", "", ""),
-                    Opt("La bouée n° 2", "", ""),
-                    Opt("La bouée n° 3", "", "") } });
+                    Opt("La bouée n° 1", "La bonne : deux cartes améliorées et 20 pièces chacun. Une mauvaise : 5 PV et 20 pièces de moins.", ""),
+                    Opt("La bouée n° 2", "La bonne : deux cartes améliorées et 20 pièces chacun. Une mauvaise : 5 PV et 20 pièces de moins.", ""),
+                    Opt("La bouée n° 3", "La bonne : deux cartes améliorées et 20 pièces chacun. Une mauvaise : 5 PV et 20 pièces de moins.", "") } });
             c.Add(new VoteEvent { Id = "templiers", Name = "Le Trésor des Templiers", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45, MishapPercent = 15,
                 Text = "Une crypte sous une chapelle de village. Sur le mur, un code peint en lettres rouges, une flèche, et un parchemin : « Ici est caché le trésor des Templiers. Une seule pelle. Signé : un descendant (très) direct. » Le guide de la crypte vend des tee-shirts.",
                 Rules = "Désignez à patte levée qui creuse. S'il trouve le trésor, chacun choisit un souvenir de boss (une carte parmi trois). Le possédé peut ne rien trouver exprès (1 Dîme). Un honnête ne trouve rien une fois sur sept : une boîte vide n'est pas une preuve.",

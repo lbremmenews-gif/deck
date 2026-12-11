@@ -1,0 +1,65 @@
+{
+ "id": "templiers",
+ "layout": "heros",
+ "decor": "scene_templiers",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_templiers_bougies_0",
+    "scene_templiers_bougies_1"
+   ],
+   "durees": [
+    0.18,
+    0.22
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 150,
+   "y": 620,
+   "w": 200,
+   "h": 160,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    4.3
+   ],
+   "sons": [
+    "goutte",
+    ""
+   ],
+   "volume": 0.25,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1,
+   "devant": false
+  }
+ ]
+}
