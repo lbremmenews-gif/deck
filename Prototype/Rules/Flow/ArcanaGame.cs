@@ -222,6 +222,11 @@ namespace Deck.Rules.Flow
 
         public static bool Visible(FlowEvent e, int player) => e.vis == 0 || (e.vis == 1 && e.forPlayer == player);
 
+        /// Le possédé démasqué au tribunal ou au Jugement est délivré : tous les écrans jouent le film de la Délivrance
+        /// (une version par table et par démasqué), qui ne montre jamais le nouvel hôte. Pas pour la Révélation battue en combat.
+        public const string DeliveranceFilm = "film_delivrance";
+        private void Deliverance(int freed) { if (freed >= 0) _events.Add(new FlowEvent { kind = DeliveranceFilm, text = "", vis = 0, target = freed }); }
+
         private void Notice(string title, IEnumerable<string> lines)
         {
             _noticeId++;
@@ -1317,6 +1322,7 @@ namespace Deck.Rules.Flow
                 lines.Add("Mais Melchisédech ne part pas. Il est entré dans une autre âme.");
                 Narrate("tribunal_juste");
                 Say("delivrance", "Tu es délivré. Tu te souviens de tout ce qu'il a fait avec tes pattes.", 1, before, "delivrance");
+                Deliverance(before);
                 if (Run.Possessed >= 0) Say("possession", "Melchisédech est entré en toi. Tu as mangé.", 1, Run.Possessed, "possession_traitre");
             }
             else
