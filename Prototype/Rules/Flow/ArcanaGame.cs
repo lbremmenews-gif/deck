@@ -1930,7 +1930,8 @@ namespace Deck.Rules.Flow
             bool designate = _ev.Naming || _ev.Mode == VoteMode.Designate;
             if (designate)
             {
-                if (_ev.Options.Count > 0) e.text += " " + _ev.Options[0].Text;
+                // la règle (quand il y en a une) dit déjà ce que promet le choix : la phrase de l'option s'y répétait (lot R, 11 déc.)
+                if (_ev.Options.Count > 0 && string.IsNullOrEmpty(_ev.Rules)) e.text += " " + _ev.Options[0].Text;
                 for (int i = 0; i < N; i++)
                     e.options.Add(new OptionV { index = i, label = Run.Party[i].Name, text = Run.Party[i].ClassId, allowed = !_ev.Naming || i != seat });
                 if (_ev.Naming) e.options.Add(new OptionV { index = -1, label = "Rien à déclarer", text = "" });
