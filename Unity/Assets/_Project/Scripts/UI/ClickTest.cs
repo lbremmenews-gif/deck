@@ -163,6 +163,7 @@ namespace Deck.UI
                 if (lots.Contains("P")) yield return LotPaquets(me);
                 if (lots.Contains("M")) { _parkPointer = true; yield return LotMenace(me); _parkPointer = false; }
                 if (lots.Contains("N")) { _parkPointer = true; yield return LotNouveaux(me); _parkPointer = false; }
+                if (lots.Contains("Z")) { _parkPointer = true; yield return LotSalemDecor(me); _parkPointer = false; }
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -2223,6 +2224,16 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.55f);
                 yield return Shot("../grande-carte/unity_pas_2.png", false);   // arrivé, les cases retournées, la ligne du bas
                 Check(replay && Screen.DebugGridSteps == stepsShown + 1 && Screen.DebugGridStepLine.Length > 0, "le pas se montre : « " + Screen.DebugGridStepLine + " », " + Screen.DebugGridStepFlips + " cases retournées");
+                // la souris sur une case de la carte dessous, pendant la scène : aucune bulle ne passe sous la feuille
+                if (Screen.DebugGridStepOpen || Screen.DebugGridStepReplay())
+                {
+                    int stepN = View(me).flow.grid.n;
+                    SendMouse(Screen.DebugGridPoint(1.5f, stepN - 1.5f), false, false); yield return new WaitForSecondsRealtime(0.45f);
+                    bool open = Screen.DebugGridStepOpen;
+                    yield return Shot("../beta3/unity_pas_survol_case.png", false);
+                    Check(!open || Screen.DebugTipBoxes == 0, "scène du pas : la souris sur une case dessous n'ouvre aucune bulle (" + Screen.DebugTipBoxes + ")");
+                    SendMouse(new Vector2(1500f, 760f), false, false);
+                }
                 s0 = Time.realtimeSinceStartup;
                 while (Screen.DebugGridStepOpen && Time.realtimeSinceStartup - s0 < 3f) yield return null;
                 Check(!Screen.DebugGridStepOpen, "la scène du pas se referme toute seule");
@@ -2576,6 +2587,38 @@ namespace Deck.UI
             Deck.Rules.Flow.ArcanaGame.BotsReveal = true;
             GameLaunch.ClassId = launchCls;            _c.NewGame(11);
             _c.fullGame = full;
+        }
+
+        /// <summary>Lot Z : le décor des combats de Salem (l'écriteau « C'EST PRÊT » en haut à droite), vu d'un loyal puis du possédé.</summary>
+        private IEnumerator LotSalemDecor(int me)
+        {
+            Deck.Authority.ArcanaAuthority.GrandMapMode = true;
+            Deck.Rules.Flow.ArcanaGame.BotsReveal = false;
+            bool shot = false;
+            for (int seed = 41; seed < 49 && !shot; seed++)
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                _c.SelectSeat(me);
+                bool got = _c.AdvanceUntil(me, v => v.hasFlow && v.phase == "Combat" && v.flow.chapterId == "salem" && v.flow.combat.foes.Count(f => f.hp > 0) >= 3, 40000);
+                if (!got || _c.Over) { Debug.Log("[CLIC] lot Z : graine " + seed + " sans combat de Salem à 3 anges (fin " + _c.Over + ")"); continue; }
+                shot = true;
+                int poss = _c.Authority.Game.Run.Possessed;
+                int loyal = poss == me ? (me + 1) % _c.Authority.Players.Count() : me;
+                _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(2.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(1.0f);
+                Check(View(loyal).flow.combat.foes.Count(f => f.hp > 0) >= 3, "lot Z : un combat de Salem à " + View(loyal).flow.combat.foes.Count + " anges (graine " + seed + ")");
+                yield return Shot("../beta3/unity_salem_ecriteau_loyal.png");
+                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(2.0f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(1.0f);
+                Check(View(poss).flow.possessed, "lot Z : vu du possédé (siège " + poss + ")");
+                yield return Shot("../beta3/unity_salem_ecriteau_possede.png");
+                _c.SelectSeat(me);
+            }
+            if (!shot) Check(false, "lot Z : aucune partie n'a atteint un combat de Salem à 3 anges");
+            Deck.Authority.ArcanaAuthority.GrandMapMode = false;
+            Deck.Rules.Flow.ArcanaGame.BotsReveal = true;
+            _c.NewGame(11);
         }
 
         private IEnumerator LotMenace(int me)

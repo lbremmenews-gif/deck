@@ -17,6 +17,7 @@ namespace Deck.UI
     public sealed partial class CombatScreen
     {
         private const float TipW = 318f, TipGap = 14f, TipDelay = 0.15f;
+        public int DebugTipBoxes => _tipLayer != null && _tipShown ? _tipLayer.childCount : 0;
 
         private sealed class TipZone
         {
