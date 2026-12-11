@@ -49,7 +49,9 @@ function readEvents() {
   let css = ''; for (const k in F) css += '@font-face{font-family:"' + k + '";src:url(data:font/ttf;base64,' + fs.readFileSync(path.join(fonts, F[k])).toString('base64') + ');}\n';
   await p.setContent('<html><head><style>' + css + '</style></head><body style="margin:0"></body></html>');
   await p.evaluate(async names => { await Promise.all(names.map(n => document.fonts.load('30px "' + n + '"'))); await document.fonts.ready; }, Object.keys(F));
-  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'scenekit.js']) await p.addScriptTag({ path: path.join(HERE, f) });
+  // le papier de l'intro : sa matière passe sur chaque décor et chaque pièce (peinture.js)
+  await p.evaluate(async src => { const img = new Image(); img.src = src; await img.decode(); window.__papier = img; }, 'data:image/png;base64,' + fs.readFileSync(path.join(HERE, 'outils/papier.png')).toString('base64'));
+  for (const f of ['cards.js', 'ui.js', 'lieux.js', 'peinture.js', 'scenekit.js']) await p.addScriptTag({ path: path.join(HERE, f) });
   for (const f of fs.readdirSync(path.join(HERE, 'scenes')).filter(f => f.endsWith('.js')).sort()) await p.addScriptTag({ path: path.join(HERE, 'scenes', f) });
   const events = readEvents();
   const ids = await p.evaluate(() => Object.keys(window.SCENES));

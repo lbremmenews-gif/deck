@@ -1,7 +1,8 @@
 // La boîte à outils des lieux des événements (scenes.js) : supports du texte, enseigne, bande des cartes, étiquettes des réponses,
 // et l'assemblage d'un lieu (décor + pièces + description JSON + maquette). Même trait que les cartes (inkKit de cards.js, lieux.js).
 (function () {
-  const K = window.inkKit, L = window.lieux;
+  const K = window.inkKit, L = window.lieux, P = window.peinture;
+  if (window.__papier) P.setPapier(window.__papier);
   const INK = K.INK, CREAM = K.CREAM, RED = K.RED, GREEN = K.GREEN, BLUE = K.BLUE, YELLOW = K.YELLOW, FLESH = K.FLESH;
   const C = { INK, CREAM, RED, GREEN, BLUE, YELLOW, FLESH, PAPER: '#f1e7cf', NIGHT: '#1d1a23', NIGHT2: '#2c2a33', STONE: '#ded3b8', STONE2: '#b9ac8f',
     WOOD: '#7a5a3a', WOOD2: '#5b3f2a', DARK: '#0c0a10', BRASS: '#d9a531', SKY: '#e9dcc0', GREY: '#6f6559', SAGE: '#9fb097', ORANGE: '#e8842c', PURPLE: '#6a4b7a' };
@@ -26,6 +27,10 @@
     x.restore(); return lines.length * lh;
   }
   const shadow = (x, a, fn) => { x.save(); x.globalAlpha = a; fn(); x.restore(); };
+  // l'ombre douce d'une feuille posée dans le lieu (floue, décalée vers le bas à droite)
+  const drop = (x, x0, y0, x1, y1, a, flou) => { x.save(); x.globalAlpha = a === undefined ? 0.5 : a; x.filter = 'blur(' + (flou || 14) + 'px)'; x.fillStyle = '#0e0a18'; x.fillRect(x0 + 8, y0 + 14, x1 - x0, y1 - y0); x.restore(); };
+  // le papier d'un support : plus clair au centre, un peu bruni vers les bords
+  const paperFill = (x, x0, y0, x1, y1, base) => { const g = x.createRadialGradient((x0 + x1) / 2, (y0 + y1) / 2, 80, (x0 + x1) / 2, (y0 + y1) / 2, Math.max(x1 - x0, y1 - y0) * 0.75); g.addColorStop(0, base || '#f5ecd6'); g.addColorStop(1, P.mix(base || '#f5ecd6', '#b89c6a', 0.3)); return g; };
   function glow(x, cx, cy, rad, a, col) {
     x.save(); const g = x.createRadialGradient(cx, cy, 2, cx, cy, rad); g.addColorStop(0, 'rgba(' + (col || '255,230,150') + ',' + a + ')'); g.addColorStop(1, 'rgba(' + (col || '255,230,150') + ',0)');
     x.fillStyle = g; x.fillRect(cx - rad, cy - rad, rad * 2, rad * 2); x.restore();
@@ -50,27 +55,27 @@
   }
   function support(x, r, kind, o) {
     o = o || {}; const { x0, y0 } = SUP, x1 = SUP.x1, y1 = o.y1 || SUP.y1;
-    shadow(x, 0.22, () => { x.fillStyle = INK; x.fillRect(x0 + 12, y0 + 14, x1 - x0, y1 - y0); });
+    drop(x, x0, y0, x1, y1, o.ombre === undefined ? 0.55 : o.ombre, 18);
     if (kind === 'pierre') {
-      box(x, r, x0, y0, x1, y1, o.fill || '#e4dac2', 7);
+      box(x, r, x0, y0, x1, y1, paperFill(x, x0, y0, x1, y1, o.fill || '#e9dfc7'), 7);
       box(x, r, x0 + 18, y0 + 18, x1 - 18, y1 - 18, null, 2.5);
       [[x0 + 18, y0 + 18], [x1 - 18, y0 + 18], [x1 - 18, y1 - 18], [x0 + 18, y1 - 18]].forEach(q => K.blob(x, r, q[0], q[1], 9, 9, o.stud || C.STONE2, 3));
       for (let i = 0; i < 7; i++) { const yy = y0 + 60 + r() * (y1 - y0 - 120), xx = r() < 0.5 ? x0 + 30 + r() * 20 : x1 - 50 - r() * 20; K.line(x, r, [[xx, yy], [xx + 8 + r() * 10, yy + 6 + r() * 10]], 1.6, C.STONE2, 0.5); }
     } else if (kind === 'parchemin') {
       // le rouleau du haut reste au-dessus du titre (le jeu l'écrit de y 157 à 227 : retour du PC, Arc et Champ)
-      box(x, r, x0 + 10, y0 - 6, x1 - 10, y1 - 26, o.fill || C.PAPER, 5);
+      box(x, r, x0 + 10, y0 - 6, x1 - 10, y1 - 26, paperFill(x, x0, y0, x1, y1, o.fill || C.PAPER), 5);
       [y0 - 12, y1 - 18].forEach((yy, i) => { K.shape(x, r, [[x0 - 14, yy - 22], [x1 + 14, yy - 22], [x1 + 14, yy + 22], [x0 - 14, yy + 22]], '#e2d3ae', 5);
         K.blob(x, r, x0 - 14, yy, 12, 22, '#cdbb92', 4); K.blob(x, r, x1 + 14, yy, 12, 22, '#cdbb92', 4); K.line(x, r, [[x0, yy + (i ? -8 : 8)], [x1, yy + (i ? -8 : 8)]], 1.6, C.STONE2, 0.5); });
     } else if (kind === 'panneau') {
       box(x, r, x0 - 14, y0 - 14, x1 + 14, y1 + 14, o.wood || C.WOOD, 7);
       for (let i = 0; i < 6; i++) K.line(x, r, [[x0 - 6, y0 + 20 + i * 150], [x0 + 6, y0 + 40 + i * 150]], 2, C.WOOD2, 0.4);
-      box(x, r, x0 + 6, y0 + 6, x1 - 6, y1 - 6, o.fill || C.PAPER, 4);
+      box(x, r, x0 + 6, y0 + 6, x1 - 6, y1 - 6, paperFill(x, x0, y0, x1, y1, o.fill || C.PAPER), 4);
       [[x0 - 2, y0 - 2], [x1 + 2, y0 - 2], [x1 + 2, y1 + 2], [x0 - 2, y1 + 2]].forEach(q => K.blob(x, r, q[0], q[1], 6, 6, '#9a8f80', 2.5));
     } else if (kind === 'fiche') {
-      box(x, r, x0, y0, x1, y1, o.fill || '#f3ead4', 6);
+      box(x, r, x0, y0, x1, y1, paperFill(x, x0, y0, x1, y1, o.fill || '#f3ead4'), 6);
       shadow(x, 0.18, () => { for (let yy = y0 + 70; yy < y1 - 20; yy += 34) { x.fillStyle = BLUE; x.fillRect(x0 + 20, yy, x1 - x0 - 40, 1.5); } x.fillStyle = RED; x.fillRect(x0 + 50, y0 + 10, 2, y1 - y0 - 20); });
     } else {   // feuille scotchée
-      K.shape(x, r, [[x0, y0], [x1, y0 + 2], [x1 - 2, y1], [x0 + 2, y1 - 2]], o.fill || C.PAPER, 6);
+      K.shape(x, r, [[x0, y0], [x1, y0 + 2], [x1 - 2, y1], [x0 + 2, y1 - 2]], paperFill(x, x0, y0, x1, y1, o.fill || C.PAPER), 6);
       [[x0, y0, -0.7], [x1, y0 + 2, 0.7], [x1 - 2, y1, -0.7], [x0 + 2, y1 - 2, 0.7]].forEach(t => { x.save(); x.translate(t[0], t[1]); x.rotate(t[2]); x.globalAlpha = 0.85; K.shape(x, r, [[-44, -15], [44, -15], [44, 15], [-44, 15]], '#d9cfae', 3); x.restore(); });
     }
   }
@@ -80,17 +85,17 @@
     const x0 = 500, y0 = 72, x1 = 1420, y1 = 336;   // le jeu écrit le titre à y 122, la phrase de y 162 à 290, les bulletins à y 308
     if (kind === 'bois') {
       [[600, -10, 600, y0 + 4], [1320, -10, 1320, y0 + 4]].forEach(l => K.line(x, r, [[l[0], l[1]], [l[2], l[3]]], 4, INK, 0.3));
-      shadow(x, 0.25, () => { x.fillStyle = INK; x.fillRect(x0 + 10, y0 + 12, x1 - x0, y1 - y0); });
+      drop(x, x0 - 12, y0 - 12, x1 + 12, y1 + 12, 0.55, 16);
       box(x, r, x0 - 12, y0 - 12, x1 + 12, y1 + 12, o.wood || C.WOOD, 6);
-      box(x, r, x0 + 4, y0 + 4, x1 - 4, y1 - 4, o.fill || C.PAPER, 4);
+      box(x, r, x0 + 4, y0 + 4, x1 - 4, y1 - 4, paperFill(x, x0, y0, x1, y1, o.fill || C.PAPER), 4);
     } else if (kind === 'pierre') {
-      shadow(x, 0.25, () => { x.fillStyle = INK; x.fillRect(x0 + 10, y0 + 12, x1 - x0, y1 - y0); });
-      box(x, r, x0, y0, x1, y1, o.fill || '#e4dac2', 6); box(x, r, x0 + 14, y0 + 14, x1 - 14, y1 - 14, null, 2);
+      drop(x, x0, y0, x1, y1, 0.55, 16);
+      box(x, r, x0, y0, x1, y1, paperFill(x, x0, y0, x1, y1, o.fill || '#e9dfc7'), 6); box(x, r, x0 + 14, y0 + 14, x1 - 14, y1 - 14, null, 2);
     } else {   // parchemin pendu à deux ficelles
       [[620, -10, 640, y0 + 14], [1300, -10, 1280, y0 + 14]].forEach(l => K.line(x, r, [[l[0], l[1]], [l[2], l[3]]], 3, INK, 0.3));
-      shadow(x, 0.22, () => { x.fillStyle = INK; x.fillRect(x0 + 10, y0 + 12, x1 - x0, y1 - y0); });
+      drop(x, x0, y0, x1, y1 + 10, 0.5, 16);
       // le rouleau du bas passe sous la ligne des bulletins (y 297 à 320 : retour du PC, Couronnement, Enlèvement, Trou)
-      box(x, r, x0 + 6, y0 + 10, x1 - 6, y1 + 4, o.fill || C.PAPER, 5);
+      box(x, r, x0 + 6, y0 + 10, x1 - 6, y1 + 4, paperFill(x, x0, y0, x1, y1, o.fill || C.PAPER), 5);
       [y0 + 8, y1 + 10].forEach(yy => { K.shape(x, r, [[x0 - 10, yy - 13], [x1 + 10, yy - 13], [x1 + 10, yy + 13], [x0 - 10, yy + 13]], '#e2d3ae', 4); K.blob(x, r, x0 - 10, yy, 8, 13, '#cdbb92', 3); K.blob(x, r, x1 + 10, yy, 8, 13, '#cdbb92', 3); });
     }
   }
@@ -119,8 +124,8 @@
   const FICHE = { x0: 12, y0: 58, x1: 494, y1: 280 };
   function fiche(x, r) {
     const { x0, y0, x1, y1 } = FICHE;
-    shadow(x, 0.25, () => { x.fillStyle = INK; x.fillRect(x0 + 8, y0 + 10, x1 - x0, y1 - y0); });
-    K.shape(x, r, [[x0, y0 + 2], [x1, y0], [x1 - 2, y1], [x0 + 2, y1 - 2]], '#efe6cf', 5);
+    drop(x, x0, y0, x1, y1, 0.5, 12);
+    K.shape(x, r, [[x0, y0 + 2], [x1, y0], [x1 - 2, y1], [x0 + 2, y1 - 2]], paperFill(x, x0, y0, x1, y1, '#f1e8d2'), 5);
     [[x0 + 40, y0 + 2, -0.6], [x1 - 40, y0, 0.6]].forEach(t => { x.save(); x.translate(t[0], t[1]); x.rotate(t[2]); x.globalAlpha = 0.85; K.shape(x, r, [[-34, -12], [34, -12], [34, 12], [-34, 12]], '#d9cfae', 3); x.restore(); });
   }
 
@@ -135,26 +140,39 @@
     });
   }
 
+  // ---------- les pièces partagées par tous les lieux : flammes (4 images), halos de lumière
+  const HALOS = { feu: '255,186,96', froid: '186,206,255', vert: '150,255,170', rouge: '255,90,70', or: '255,226,150', blanc: '255,250,235', rose: '255,150,200' };
+  let _commun = null;
+  function commun() {
+    if (_commun) return _commun; _commun = {};
+    for (let k = 0; k < 4; k++) _commun['scene_flamme_' + k] = mk(64, 100, x => P.flamme(x, 32, 94, 14, 84, k));
+    Object.keys(HALOS).forEach(n => { _commun['scene_halo_' + n] = mk(256, 256, x => P.halo(x, 128, 128, 128, HALOS[n], 0.6)); });
+    _commun.scene_etiquette = etiquette(false); _commun.scene_etiquette_sombre = etiquette(true);
+    return _commun;
+  }
+
   // ---------- l'assemblage d'un lieu
   window.SCENES = window.SCENES || {};
   // film : en secondes ; rend aussi les images de la maquette à 12 images par seconde (pour un petit film à montrer)
   function build(id, ev, wantMock, film) {
-    const pieces = {}, canv = {}, spec = { id: id, layout: 'objets', decor: 'scene_' + id, objets: [], calques: [] };
+    const pieces = {}, canv = Object.assign({}, commun()), spec = { id: id, layout: 'objets', decor: 'scene_' + id, objets: [], calques: [] };
     let decor = null, nue = false;
     const api = {
-      C, K, L, mk, box, text, wrap, glow, vignette, sky, shadow, enseigne, bande, ev,
+      C, K, L, P, mk, box, text, wrap, glow, vignette, sky, shadow, drop, enseigne, bande, ev,
       // les textes de la maquette, pour un lieu qui n'est pas un événement voté (le Christ cosmique) : à appeler en premier
       textes: o => { if (o.more) o.options[o.more[0]] = o.more[1]; ev = o; api.ev = o; },
       // le support du texte, aussi haut qu'il le faut pour les textes de l'événement
       support: (x, r, kind, o) => support(x, r, kind, Object.assign({ y1: sheetBottom(ev) }, o || {})),
       layout: v => { spec.layout = v; },
-      decor: fn => { decor = mk(1920, 1080, x => { const r = K.rnd(9000 + id.length * 31 + id.charCodeAt(0)); fn(x, r); if (!nue) fiche(x, K.rnd(77)); }); return decor; },
+      decor: fn => { decor = mk(1920, 1080, x => { const r = K.rnd(9000 + id.length * 31 + id.charCodeAt(0)); fn(x, r); if (!nue) fiche(x, K.rnd(77)); P.matiere(x, { seed: 11 + id.length, pigment: 0.3, grain: 0.6 }); }); return decor; },
+      // la fiche des PV, pour un lieu qui la pose lui-même avant sa lumière (sansFiche d'abord)
+      fiche: x => fiche(x, K.rnd(77)),
       // un lieu qui garde sa colonne des PV nue (à appeler avant decor)
       sansFiche: () => { nue = true; },
       // une pièce : dessinée en coordonnées de l'écran, découpée dans le cadre (x0, y0, w, h)
-      piece: (name, x0, y0, w, h, fn) => {
+      piece: (name, x0, y0, w, h, fn, o) => {
         const full = 'scene_' + id + '_' + name;
-        const cv = mk(w, h, x => { x.translate(-x0, -y0); fn(x, K.rnd(7000 + name.length * 13 + name.charCodeAt(0))); });
+        const cv = mk(w, h, x => { x.translate(-x0, -y0); fn(x, K.rnd(7000 + name.length * 13 + name.charCodeAt(0))); if (!(o && o.brut)) P.matiere(x, { atop: 1, ox: x0, oy: y0, seed: 11 + id.length, pigment: 0.3, grain: 0.6 }); });
         pieces[full] = cv.toDataURL('image/png'); canv[full] = cv;
         return { name: full, x0, y0, w, h };
       },
@@ -165,6 +183,15 @@
           x: bx.x0 + bx.w / 2, y: bx.y0 + bx.h / 2, w: bx.w, h: bx.h, px: o.px === undefined ? 0.5 : o.px, py: o.py === undefined ? 0.5 : o.py,
           rot: o.rot || 0, rotT: o.rotT || 4, bob: o.bob || 0, bobT: o.bobT || 3, bx: o.bx || 0, alphaMin: o.alphaMin === undefined ? 1 : o.alphaMin, alphaT: o.alphaT || 3,
           phase: o.phase || 0, devant: !!o.devant }); },
+      // le cartel : un bandeau de papier sous la ligne d'attente des votes « heros » (écrite en gris à y 962 : illisible sur un sol sombre)
+      cartel: (x, r, o) => { o = o || {}; const x0 = o.x0 || 846, x1 = o.x1 || 1474, y0 = 938, y1 = 988; drop(x, x0, y0, x1, y1, 0.45, 8);
+        K.shape(x, r, [[x0 + 14, y0], [x1 - 14, y0 + 1], [x1, (y0 + y1) / 2], [x1 - 14, y1], [x0 + 14, y1 - 1], [x0, (y0 + y1) / 2]], paperFill(x, x0, y0, x1, y1, '#f1e8d2'), 4); },
+      // une flamme qui danse (pièces partagées) : cx, by = le pied de la flamme, h = sa hauteur
+      flamme: (cx, by, h, o) => { o = o || {}; const w = h * 0.64; api.calque({ frames: [0, 1, 2, 3].map(k => ({ name: 'scene_flamme_' + (k + (o.k || 0)) % 4 })), durees: [0.16, 0.13, 0.17, 0.12],
+        box: { x0: cx - w / 2, y0: by - h * 0.94, w: w, h: h }, phase: o.phase || 0, devant: o.devant }); },
+      // un halo de lumière qui respire (pièce partagée) : couleur parmi feu, froid, vert, rouge, or, blanc, rose
+      halo: (cx, cy, rad, o) => { o = o || {}; api.calque({ frames: [{ name: 'scene_halo_' + (o.c || 'feu') }], box: { x0: cx - rad, y0: cy - rad * (o.sy || 1), w: rad * 2, h: rad * 2 * (o.sy || 1) },
+        alphaMin: o.min === undefined ? 0.55 : o.min, alphaT: o.T || 1, phase: o.phase || 0, devant: o.devant, bob: o.bob, bobT: o.bobT, bx: o.bx }); },
       // un calque qui ne montre rien : seulement un bruit, de temps en temps
       bruit: (son, every, volume, phase) => { spec.calques.push({ frames: ['', ''], durees: [0.2, every - 0.2], sons: [son, ''], volume: volume || 0.3, x: 0, y: 0, w: 1, h: 1,
         px: 0.5, py: 0.5, rot: 0, rotT: 4, bob: 0, bobT: 3, bx: 0, alphaMin: 1, alphaT: 3, phase: phase || 0, devant: false }); },
@@ -261,5 +288,5 @@
     });
   }
 
-  window.SK = { build, C, shared: () => ({ scene_etiquette: etiquette(false).toDataURL('image/png'), scene_etiquette_sombre: etiquette(true).toDataURL('image/png') }) };
+  window.SK = { build, C, shared: () => { const o = {}, c = commun(); Object.keys(c).forEach(k => { o[k] = c[k].toDataURL('image/png'); }); return o; } };
 })();
