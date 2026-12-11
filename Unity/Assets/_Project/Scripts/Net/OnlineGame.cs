@@ -130,6 +130,8 @@ namespace Deck.Net
             _title.JoinTable += () => { _title.SetVisible(false); SetScreen(Screen.Home, "", false); };
             string shots = TitleMenu.ShotsDirFromArgs();
             if (shots != null) StartCoroutine(_title.Shots(shots));
+            string nameTest = TitleMenu.NameTestDirFromArgs();
+            if (nameTest != null) StartCoroutine(_title.NameFieldTest(nameTest)); // la case du nom à la table (-deck-nom-test dossier)
         }
 
         private void OnDestroy()

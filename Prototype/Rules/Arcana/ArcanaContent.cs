@@ -522,7 +522,7 @@ namespace Deck.Rules.Arcana
             // Refonte du 10 décembre : trois styles par héros, dits en une phrase chacun.
             Make(Crapaud, "Le Crapaud", "crapaud", "VII · Le Chariot", 80, Suit.Epee, "Le Rocher, La Scie, La Forge",
                 "Le Rocher : empile de l'Armure, puis frappe avec ou la donne. La Scie : pose des Entailles, et toute la table frappe plus fort. La Forge : une épée qui grossit tout le combat.",
-                PassiveKind.HealAfterFight, 4, "Sang Épais", "Récupère 4 PV à la fin de chaque combat. Il est le seul.",
+                PassiveKind.HealAfterFight, 4, "Sang Épais", "Récupère 4 PV à la fin de chaque combat.",
                 Deck("langue*5", "dos_rond*5"));
             Make(Rat, "Le Rat", "rat", "0 · Le Mat", 70, Suit.Denier, "La Pluie, Le Bonneteau, La Saisie",
                 "La Pluie : des Babioles à 0 énergie et des Copies de ses cartes. Le Bonneteau : enchaîne les cartes, la dernière frappe pour toutes. La Saisie : du Gage ; l'ange tombe quand sa vie passe dessous.",
@@ -530,11 +530,11 @@ namespace Deck.Rules.Arcana
                 Deck("pickpocket*5", "esquive*5"));
             Make(Hibou, "Le Hibou", "hibou", "V · Le Pape", 72, Suit.Coupe, "Clair-Obscur, La Longue Nuit, Le Berger",
                 "Clair-Obscur : en Ombre, l'Armure de ses cartes devient des dégâts. La Longue Nuit : garde ses cartes Veille, qui grandissent à chaque tour. Le Berger : soutient ses alliés et fait avouer les anges.",
-                PassiveKind.RevealIntents, 1, "Œil de Nuit", "Voit seul les intentions cachées des monstres. À lui de le dire. Ou pas.",
+                PassiveKind.RevealIntents, 1, "Œil de Nuit", "Voit seul les intentions cachées des anges. À lui de le dire. Ou pas.",
                 Deck("coup_d_aile*5", "aile_repliee*5"));
             Make(Serpent, "Le Serpent", "serpent", "I · Le Bateleur", 66, Suit.Baton, "Le Four, La Bête, La Peau Morte",
                 "Le Four : des Brûlures, qu'il double ou fait éclater. La Bête : un familier qui mord et le protège ; il Gobe les anges affaiblis. La Peau Morte : Mue ses cartes et paie de son sang.",
-                PassiveKind.DrawOnFirstExhaust, 1, "Sang Froid", "La première carte Muée à chaque tour lui fait piocher 1.",
+                PassiveKind.DrawOnFirstExhaust, 1, "Sang Froid", "À chaque tour, sa première carte Muée lui fait piocher 1 carte.",
                 Deck("coup_de_croc*5", "ecailles*5"));
         }
 

@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using TMPro;
 using UnityEngine;
@@ -29,6 +31,16 @@ namespace Deck.UI
         public event Action<string> TableName;
         private TMP_InputField _nameField;
         public TMP_InputField DebugNameField => _nameField;
+        /// <summary>
+        /// La case du nom vit HORS de la page. La page du choix des héros se redessine au moindre survol d'une vignette et à chaque
+        /// nouvelle du salon : refaite avec elle, la case perdait son curseur, se retrouvait toute sélectionnée, et la lettre suivante
+        /// effaçait le nom (Loïc, 11 décembre : « son comportement est bizarre »). Ici elle garde texte, curseur et sélection.
+        /// </summary>
+        private RectTransform _nameHolder;
+        private string _nameSent;
+        private float _nameBusyAt = -9f;
+        /// <summary>Vrai tant qu'on écrit son nom (et un court instant après) : les raccourcis du choix du héros (flèches, Entrée, Échap) se taisent.</summary>
+        public bool NameTyping => _nameField != null && (_nameField.isFocused || Time.unscaledTime - _nameBusyAt < 0.2f);
 
         private List<TableSeatInfo> _tableSeats;
         private string _tableCode = "", _tableStatus = "", _tableSig = "";
@@ -63,34 +75,78 @@ namespace Deck.UI
             _tableSeats = null;
             _tableSig = "";
             _picked = false;
+            if (_nameField != null) _nameField.onEndEdit.RemoveAllListeners(); // la table n'est plus là : rien à lui envoyer
+            if (_nameHolder != null) Destroy(_nameHolder.gameObject);
+            _nameHolder = null; _nameField = null; _nameSent = null;
             if (_page != null) Show(Page.Title);
         }
 
-        /// <summary>« Ton nom » : un champ sur la feuille de la table, rempli avec le nom gardé sur cette machine.</summary>
+        /// <summary>« Ton nom » : un champ sur la feuille de la table, rempli avec le nom gardé sur cette machine. Fait une fois, puis seulement replacé.</summary>
         private void NameField(TextMeshProUGUI like, float y)
         {
-            bool hadFocus = _nameField != null && _nameField.isFocused;
-            string draft = _nameField != null ? _nameField.text : PlayerPrefs.GetString("nom_joueur", "");
             TextMeshProUGUI lab = Txt(_page, "Ton nom", 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 2);
-            PlaceTL(lab.rectTransform, 58, y + 4f, 110, 30);
+            PlaceTL(lab.rectTransform, 58, y + 4f, 100, 30);
+            if (_nameField == null) BuildNameField(like);
+            PlaceTL((RectTransform)_nameField.transform, 160, y, 260, 40);
+        }
+
+        private void BuildNameField(TextMeshProUGUI like)
+        {
+            string draft = PlayerPrefs.GetString("nom_joueur", "");
+            _nameHolder = UiKit.Rect("Case du nom", _stage); Stretch(_nameHolder); // après la page : dessinée par-dessus sa feuille
             GameObject go = TMP_DefaultControls.CreateInputField(new TMP_DefaultControls.Resources());
             go.name = "Ton nom";
-            go.transform.SetParent(_page, false);
-            var rt = (RectTransform)go.transform;
-            PlaceTL(rt, 160, y, 260, 40);
+            go.transform.SetParent(_nameHolder, false);
             Image bg = go.GetComponent<Image>(); bg.sprite = null; bg.color = new Color(0.97f, 0.94f, 0.86f, 1f);
             UiKit.InkOutline(go, 2f);
-            _nameField = go.GetComponent<TMP_InputField>();
-            _nameField.characterLimit = 14;
-            _nameField.lineType = TMP_InputField.LineType.SingleLine;
-            _nameField.textComponent.font = like.font;
-            _nameField.textComponent.fontSize = 22;
-            _nameField.textComponent.color = UiKit.Ink;
-            _nameField.textComponent.alignment = TextAlignmentOptions.MidlineLeft;
-            if (_nameField.placeholder is TextMeshProUGUI ph) { ph.text = "écris ton nom"; ph.font = like.font; ph.fontSize = 20; ph.fontStyle = FontStyles.Italic; ph.color = UiKit.Muted; ph.alignment = TextAlignmentOptions.MidlineLeft; }
-            _nameField.SetTextWithoutNotify(draft);
-            _nameField.onEndEdit.AddListener(t => TableName?.Invoke(t));
-            if (hadFocus) { _nameField.ActivateInputField(); _nameField.caretPosition = draft.Length; }
+            TMP_InputField f = go.GetComponent<TMP_InputField>();
+            _nameField = f;
+            f.characterLimit = 14;
+            f.lineType = TMP_InputField.LineType.SingleLine;
+            f.richText = false;                 // « <b> » tapé reste du texte
+            f.onFocusSelectAll = false;         // un clic pose le curseur là où l'on clique, comme partout
+            f.restoreOriginalTextOnEscape = true;
+            f.navigation = new Navigation { mode = Navigation.Mode.None }; // les flèches restent dans le texte
+            f.caretWidth = 2; f.customCaretColor = true; f.caretColor = UiKit.Ink;
+            f.selectionColor = new Color(0.86f, 0.66f, 0.2f, 0.5f);
+            // la zone du texte prend presque toute la hauteur de la case : une ligne de 22 ne tient pas dans les 27 px d'origine (le texte sautait)
+            if (f.textViewport != null) { f.textViewport.offsetMin = new Vector2(10f, 2f); f.textViewport.offsetMax = new Vector2(-10f, -2f); }
+            TMP_FontAsset font = like.font;
+            f.textComponent.font = font;
+            f.textComponent.fontSize = 22;
+            f.textComponent.color = UiKit.Ink;
+            f.textComponent.alignment = TextAlignmentOptions.MidlineLeft;
+            f.textComponent.textWrappingMode = TextWrappingModes.NoWrap;
+            if (f.placeholder is TextMeshProUGUI ph) { ph.text = "écris ton nom"; ph.font = font; ph.fontSize = 20; ph.fontStyle = FontStyles.Italic; ph.color = UiKit.Muted; ph.alignment = TextAlignmentOptions.MidlineLeft; ph.textWrappingMode = TextWrappingModes.NoWrap; }
+            // on n'écrit que ce que la police sait dessiner (sinon un carré vide), et pas de balise
+            f.onValidateInput = (text, index, ch) => ch == '<' || ch == '>' || char.IsControl(ch) || (font != null && !font.HasCharacter(ch, true, true)) ? '\0' : ch;
+            f.SetTextWithoutNotify(draft);
+            _nameSent = draft.Trim();
+            f.onSelect.AddListener(_ => _nameBusyAt = Time.unscaledTime);
+            f.onDeselect.AddListener(_ => _nameBusyAt = Time.unscaledTime);
+            f.onValueChanged.AddListener(_ => _nameBusyAt = Time.unscaledTime);
+            f.onSubmit.AddListener(_ => _nameBusyAt = Time.unscaledTime);
+            f.onEndEdit.AddListener(t => { _nameBusyAt = Time.unscaledTime; SendName(t); });
+        }
+
+        /// <summary>Envoie le nom à la table, une seule fois par nom (Entrée, clic ailleurs, ou « prêt »).</summary>
+        private void SendName(string t)
+        {
+            string n = (t ?? "").Trim();
+            if (n == _nameSent) return;
+            _nameSent = n;
+            TableName?.Invoke(n);
+        }
+
+        /// <summary>Le nom en cours d'écriture part avant « prêt » : la partie ne démarre pas avec l'ancien.</summary>
+        private void FlushName() { if (_nameField != null) SendName(_nameField.text); }
+
+        /// <summary>La page vient d'être redessinée : la case du nom ne se montre qu'à la table, sur le choix des héros.</summary>
+        private void SyncNameHolder(Page p)
+        {
+            if (_nameHolder == null) return;
+            bool want = p == Page.Hero && _tableSeats != null;
+            if (_nameHolder.gameObject.activeSelf != want) _nameHolder.gameObject.SetActive(want);
         }
 
         /// <summary>Pour le test : écrire un nom dans le champ, comme au clavier puis Entrée.</summary>
@@ -137,6 +193,190 @@ namespace Deck.UI
                 PlaceTL(m.rectTransform, 40, 112f + _tableSeats.Count * 44f + 102f, 520, 60);
                 m.textWrappingMode = TextWrappingModes.Normal;
             }
+        }
+    
+
+        // ------------------------------------------------------------------ essai de la case du nom (« -deck-nom-test dossier »)
+        // Sans réseau : la table est montrée à la main. Les touches sont données à la case comme Windows les lui donne
+        // (le clavier virtuel de l'Input System ne l'atteint pas) ; celles du menu passent par l'Input System, comme en jeu.
+
+        public static string NameTestDirFromArgs()
+        {
+            string[] a = Environment.GetCommandLineArgs();
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-deck-nom-test") return a[i + 1];
+            return null;
+        }
+
+        private int _nameOk, _nameKo;
+        private void NameCheck(bool ok, string what) { if (ok) _nameOk++; else _nameKo++; Debug.Log("[NOM] " + (ok ? "OK    " : "ÉCHEC ") + what); }
+
+        private static Event KeyEv(KeyCode k, char c = '\0', EventModifiers m = EventModifiers.None) => new Event { type = EventType.KeyDown, keyCode = k, character = c, modifiers = m };
+
+        private IEnumerator NameKey(KeyCode k, char c = '\0', EventModifiers m = EventModifiers.None)
+        {
+            if (_nameField != null) { _nameField.ProcessEvent(KeyEv(k, c, m)); _nameField.ForceLabelUpdate(); }
+            yield return null;
+        }
+
+        private IEnumerator NameWrite(string s) { foreach (char c in s) yield return NameKey(KeyCode.None, c); }
+
+        /// <summary>Ctrl+V avec ce texte ; le presse-papiers de la machine est remis comme il était aussitôt.</summary>
+        private void NamePaste(string s)
+        {
+            string keep = GUIUtility.systemCopyBuffer;
+            try { GUIUtility.systemCopyBuffer = s; _nameField.ProcessEvent(KeyEv(KeyCode.V, '\0', EventModifiers.Control)); _nameField.ForceLabelUpdate(); }
+            finally { GUIUtility.systemCopyBuffer = keep ?? ""; }
+        }
+
+        private static IEnumerator MenuKey(UnityEngine.InputSystem.Key key)
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current ?? UnityEngine.InputSystem.InputSystem.AddDevice<UnityEngine.InputSystem.Keyboard>();
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState(key));
+            yield return null; yield return null; yield return null;
+            UnityEngine.InputSystem.InputSystem.QueueStateEvent(kb, new UnityEngine.InputSystem.LowLevel.KeyboardState());
+            yield return null; yield return null;
+        }
+
+        private IEnumerator NameFocus()
+        {
+            if (_nameField != null && !_nameField.isFocused) _nameField.ActivateInputField();
+            yield return null; yield return null; yield return null;
+        }
+
+        public IEnumerator NameFieldTest(string dir)
+        {
+            Directory.CreateDirectory(dir);
+            yield return new WaitForSecondsRealtime(1.2f);
+            var log = new List<string>();
+            Action<string> onName = n => log.Add("nom:" + n);
+            Action<bool> onReady = r => log.Add("pret");
+            Action<string> onPick = c => log.Add("heros:" + c);
+            Action onLeave = () => log.Add("quitte");
+            TableName += onName; TableReady += onReady; TablePick += onPick; TableLeave += onLeave;
+            _simPointer = new Vector2(-999, -999);
+            var seats = new List<TableSeatInfo> { new TableSeatInfo { label = "Joueur 1 (hôte)", me = true }, new TableSeatInfo { label = "Joueur 2" } };
+            ShowTable("TEST42", seats, "");
+            yield return new WaitForSecondsRealtime(0.5f);
+            TMP_InputField f = _nameField;
+            NameCheck(f != null && f.transform.parent != _page && f.gameObject.activeInHierarchy, "la case du nom est là, hors de la page qui se redessine");
+            if (f == null) { Debug.Log("[NOM] bilan : arrêt, pas de case"); Application.Quit(1); yield break; }
+            var frt = (RectTransform)f.transform;
+            _nameSent = "(essai)"; // le nom gardé sur cette machine n'est ni lu ni changé par l'essai
+            f.SetTextWithoutNotify("");
+            yield return null;
+            yield return Shot(Path.Combine(dir, "nom_1_vide.png"));
+
+            // --- écrire, puis la page se redessine sous la case
+            yield return NameFocus();
+            NameCheck(f.isFocused && NameTyping, "la case devient active");
+            yield return NameWrite("Loic");
+            NameCheck(f.text == "Loic" && f.stringPosition == 4, "« Loic » tapé lettre à lettre (texte « " + f.text + " », curseur " + f.stringPosition + ")");
+            string before = _shownCls;
+            var th = _thumbs.FirstOrDefault(t => t.cls != _shownCls && Profile.Open(t.cls));
+            if (th.rt != null) _simPointer = new Vector2(th.rt.anchoredPosition.x, -th.rt.anchoredPosition.y);
+            yield return null; yield return null; yield return null;
+            NameCheck(_shownCls != before, "la page s'est redessinée (survol d'une vignette : " + before + " puis " + _shownCls + ")");
+            NameCheck(_nameField == f && f != null && f.isFocused && f.text == "Loic" && f.stringPosition == 4 && f.selectionAnchorPosition == f.selectionFocusPosition,
+                "après le redessin : même case, toujours active, texte et curseur gardés, rien de sélectionné (texte « " + f.text + " », curseur " + f.stringPosition + ")");
+            yield return NameWrite("k");
+            NameCheck(f.text == "Loick", "la lettre suivante s'ajoute au lieu d'effacer le nom (« " + f.text + " »)");
+            _simPointer = new Vector2(-999, -999);
+            yield return null; yield return null;
+
+            // --- un joueur arrive : la feuille s'allonge, la case descend
+            float y0 = frt.anchoredPosition.y;
+            seats = new List<TableSeatInfo>(seats) { new TableSeatInfo { label = "Joueur 3" } };
+            ShowTable("TEST42", seats, "");
+            yield return null; yield return null;
+            NameCheck(_nameField == f && f.isFocused && f.text == "Loick" && Mathf.Abs(y0 - frt.anchoredPosition.y - 44f) < 0.5f, "un joueur arrive : la case descend d'une ligne et garde tout (texte « " + f.text + " »)");
+
+            // --- curseur, effacement, accents, balises
+            yield return NameKey(KeyCode.LeftArrow); yield return NameKey(KeyCode.LeftArrow);
+            yield return NameWrite("x");
+            NameCheck(f.text == "Loixck", "flèche gauche deux fois puis « x » : la lettre entre au milieu (« " + f.text + " »)");
+            yield return NameKey(KeyCode.Backspace);
+            NameCheck(f.text == "Loick", "Retour arrière efface la lettre avant le curseur (« " + f.text + " »)");
+            yield return NameKey(KeyCode.Home); yield return NameKey(KeyCode.Delete);
+            NameCheck(f.text == "oick", "Début puis Suppr efface la première lettre (« " + f.text + " »)");
+            yield return NameKey(KeyCode.End);
+            string accents = "";
+            foreach (char c in "éèàçùêïôÉ-' 7")
+            {
+                string t = f.text;
+                yield return NameKey(KeyCode.None, c);
+                if (f.text != t) { accents += c; yield return NameKey(KeyCode.Backspace); }
+            }
+            Debug.Log("[NOM] signes acceptés parmi « éèàçùêïôÉ-' 7 » : « " + accents + " »");
+            NameCheck(accents.Contains("é") && accents.Contains("7") && accents.Contains(" "), "les lettres accentuées, les chiffres et l'espace s'écrivent");
+            string t0 = f.text;
+            yield return NameWrite("<");
+            NameCheck(f.text == t0, "« < » est refusé (« " + f.text + " »)");
+
+            // --- tout sélectionner, coller, 14 signes au plus
+            yield return NameKey(KeyCode.A, '\0', EventModifiers.Control);
+            yield return NameWrite("Z");
+            NameCheck(f.text == "Z", "Ctrl+A puis une lettre remplace tout (« " + f.text + " »)");
+            NamePaste("oe 12<b>");
+            yield return null;
+            NameCheck(f.text == "Zoe 12b", "Ctrl+V colle le texte copié, sans ses chevrons (« " + f.text + " »)");
+            yield return NameKey(KeyCode.A, '\0', EventModifiers.Control);
+            NamePaste("ABCDEFGHIJKLMNOPQRS");
+            yield return null;
+            NameCheck(f.text == "ABCDEFGHIJKLMN", "14 signes au plus (« " + f.text + " »)");
+            NameCheck(f.textViewport != null && f.textComponent.preferredHeight <= f.textViewport.rect.height + 0.5f,
+                "la ligne tient dans la case (texte " + f.textComponent.preferredHeight.ToString("0.0") + " px de haut, zone " + (f.textViewport != null ? f.textViewport.rect.height.ToString("0.0") : "?") + " px)");
+
+            // --- pendant qu'on écrit, les raccourcis du menu se taisent
+            string cls0 = _cls; bool picked0 = _picked; int n0 = log.Count;
+            yield return MenuKey(UnityEngine.InputSystem.Key.RightArrow);
+            yield return MenuKey(UnityEngine.InputSystem.Key.Enter);
+            NameCheck(_nameField == f && f != null && _cls == cls0 && _picked == picked0 && log.Count == n0, "pendant qu'on écrit, flèche et Entrée ne changent ni le héros ni « prêt » (héros " + _cls + ", journal : " + string.Join(", ", log.Skip(n0)) + ")");
+            yield return NameFocus();
+            n0 = log.Count;
+            yield return MenuKey(UnityEngine.InputSystem.Key.Escape);
+            NameCheck(_tableSeats != null && _nameField != null && !log.Skip(n0).Contains("quitte"), "pendant qu'on écrit, Échap ne fait pas quitter la table");
+            if (_nameField == null) { Debug.Log("[NOM] bilan : arrêt, la table a été quittée, " + _nameOk + " OK, " + (_nameKo + 1) + " échec(s)"); Application.Quit(1); yield break; }
+
+            // --- le nom part une fois, à la fin de la saisie
+            yield return NameFocus();
+            f.text = "Loic";
+            n0 = log.Count;
+            f.DeactivateInputField(); // ce que font Entrée et un clic ailleurs
+            yield return null; yield return null;
+            NameCheck(log.Skip(n0).SequenceEqual(new[] { "nom:Loic" }), "à la fin de la saisie le nom part une fois (journal : " + string.Join(", ", log.Skip(n0)) + ")");
+            yield return NameFocus();
+            f.DeactivateInputField();
+            yield return null; yield return null;
+            NameCheck(log.Count == n0 + 1, "sans changement, il ne repart pas");
+
+            // --- hors de la case, le menu reprend la main
+            yield return new WaitForSecondsRealtime(0.5f);
+            NameCheck(!NameTyping, "une demi-seconde après, la case ne retient plus le clavier");
+            n0 = log.Count; cls0 = _cls;
+            yield return MenuKey(UnityEngine.InputSystem.Key.RightArrow);
+            NameCheck(_cls != cls0 && log.Skip(n0).Any(x => x.StartsWith("heros:")), "hors de la case, la flèche change de héros (" + cls0 + " puis " + _cls + ")");
+
+            // --- « prêt » envoie d'abord le nom en cours
+            f.text = "Autre";
+            if (!_picked) Pick(_cls);
+            n0 = log.Count;
+            Validate();
+            NameCheck(log.Skip(n0).SequenceEqual(new[] { "nom:Autre", "pret" }), "« prêt » envoie d'abord le nom en cours, puis prêt (journal : " + string.Join(", ", log.Skip(n0)) + ")");
+
+            // --- à l'image : la case active, un nom dedans
+            yield return NameFocus();
+            f.MoveTextEnd(false);
+            yield return new WaitForSecondsRealtime(0.3f);
+            Debug.Log("[NOM] case : x " + Mathf.RoundToInt(frt.anchoredPosition.x - frt.sizeDelta.x * 0.5f) + " à " + Mathf.RoundToInt(frt.anchoredPosition.x + frt.sizeDelta.x * 0.5f)
+                + ", y " + Mathf.RoundToInt(-frt.anchoredPosition.y - frt.sizeDelta.y * 0.5f) + " à " + Mathf.RoundToInt(-frt.anchoredPosition.y + frt.sizeDelta.y * 0.5f) + " ; l'étiquette « Ton nom » finit à x 158");
+            yield return Shot(Path.Combine(dir, "nom_2_ecrit.png"));
+
+            TableName -= onName; TableReady -= onReady; TablePick -= onPick; TableLeave -= onLeave;
+            EndTable();
+            yield return null; yield return null;
+            NameCheck(_nameField == null && _nameHolder == null && _current == Page.Title, "en quittant la table, la case s'en va");
+            Debug.Log("[NOM] bilan : " + _nameOk + " OK, " + _nameKo + " échec(s)");
+            Application.Quit(_nameKo == 0 ? 0 : 1);
         }
     }
 }

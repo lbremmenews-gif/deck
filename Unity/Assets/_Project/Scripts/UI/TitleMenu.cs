@@ -161,6 +161,7 @@ namespace Deck.UI
                 case Page.Settings: DrawSettings(); break;
                 case Page.Discord: DrawDiscord(); break;
             }
+            SyncNameHolder(p);
         }
 
         // ------------------------------------------------------------------ le message du lancement
@@ -561,7 +562,7 @@ namespace Deck.UI
         private void Validate()
         {
             if (!_picked || !Profile.Open(_cls)) return;
-            if (_tableSeats != null) { Sfx.Play("clic"); TableReady?.Invoke(!MeReady); return; }
+            if (_tableSeats != null) { FlushName(); Sfx.Play("clic"); TableReady?.Invoke(!MeReady); return; }
             Sfx.Play("clic");
             PlayerPrefs.SetString("derniere_classe", _cls);
             PlayerPrefs.Save();
@@ -582,6 +583,7 @@ namespace Deck.UI
             var mouse = UnityEngine.InputSystem.Mouse.current;
             var kb = UnityEngine.InputSystem.Keyboard.current;
             bool click = _simPointer == null && mouse != null && mouse.leftButton.wasPressedThisFrame;
+            if (NameTyping) kb = null; // on écrit son nom : les flèches, Entrée et Échap sont pour la case, pas pour le menu
 
             // La pupille suit la souris et l'œil cligne de temps en temps.
             if (_pupil != null && _scene.gameObject.activeSelf)

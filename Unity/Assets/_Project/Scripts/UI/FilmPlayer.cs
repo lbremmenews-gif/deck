@@ -96,7 +96,7 @@ namespace Deck.UI
             if (args.Contains("-deck-films")) return true;
             if (Application.isBatchMode) return false;
             string[] tests = { "-deck-click-test", "-deck-click-lots", "-deck-clickguest", "-deck-autotest", "-deck-shots", "-deck-netshot",
-                               "-deck-tableshot", "-deck-winshot", "-deck-title-shots", "-deck-solo-test", "-deck-hostauto", "-deck-watch" };
+                               "-deck-tableshot", "-deck-winshot", "-deck-title-shots", "-deck-nom-test", "-deck-solo-test", "-deck-hostauto", "-deck-watch" };
             return !args.Any(a => tests.Contains(a));
         }
 

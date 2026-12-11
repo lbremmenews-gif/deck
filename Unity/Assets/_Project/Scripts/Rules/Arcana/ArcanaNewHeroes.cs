@@ -246,7 +246,7 @@ namespace Deck.Rules.Arcana
                 Deck("nageoire*5", "plongeon*5"), Unlocks.ByTable, "Se débloque quand les héros battent Melchisédech.");
             Make(Chien, "Le Chien", "chien", "XI · La Force", 76, "Croc",
                 "Mord pendant le tour des autres : chaque Attaque d'un allié peut lui faire planter les crocs. Son Croc grossit tout le combat. Traque une Proie, et se met devant ses alliés.",
-                PassiveKind.AllyBite, 1, "Bon Chien", "La première Attaque que chaque allié joue à chaque tour : il mord la cible (3 dégâts, plus son Croc).",
+                PassiveKind.AllyBite, 1, "Bon Chien", "À chaque tour, à la première Attaque de chaque allié, il mord la cible (3 dégâts, plus son Croc).",
                 Deck("coup_de_patte*5", "en_boule*5"), Unlocks.ByPossessed, "Se débloque quand le possédé gagne avec Melchisédech.");
         }
 
