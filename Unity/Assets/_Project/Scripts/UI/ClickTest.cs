@@ -154,6 +154,7 @@ namespace Deck.UI
                 if (lots.Contains("B")) yield return LotBackrooms(me);
                 if (lots.Contains("J")) yield return LotManchot(me);
                 if (lots.Contains("L")) yield return LotLieux(me);
+                if (lots.Contains("R")) yield return LotComplots(me);
                 if (lots.Contains("D")) yield return LotPorte(me);
                 if (lots.Contains("K")) yield return LotRat(me);
                 if (lots.Contains("Q")) yield return LotFamiliers(me);
@@ -1258,7 +1259,16 @@ namespace Deck.UI
         private static readonly string[] LieuxIds = { "balance", "arc", "champ", "offrande", "pari", "archives", "casiers",
             "trou", "gamelle", "guichet", "marteau", "onction", "garde", "reliquaire", "couronnement", "serrure", "enlevement", "fez", "fouille" };
 
-        private IEnumerator LotLieux(int me)
+        /// Le Jugement et les événements complotistes (11 décembre) : lot R, mêmes contrôles que le lot L (fichiers, horloges, lieu à l'écran,
+        /// une capture par lieu dans ArtDirection/scenes/unity_<id>.png), puis un vrai clic sur le bouton « AGARTHA » de l'ascenseur.
+        private static readonly string[] ComplotsIds = { "jugement", "mur_glace", "agartha", "pole", "ile", "reptiliens", "terre_plate", "illuminati",
+            "trainees", "lune", "pigeons", "agents", "pyramides", "nibiru", "chapeau_alu", "dome", "triangle", "templiers" };
+
+        private IEnumerator LotComplots(int me) => LotLieux(me, ComplotsIds, "agartha");
+
+        private IEnumerator LotLieux(int me) => LotLieux(me, LieuxIds, null);
+
+        private IEnumerator LotLieux(int me, string[] LieuxIds, string clickId)
         {
             _c.NewGame(43);
             // les robots attendent : sinon ils votent et l'événement se referme avant la capture
@@ -1318,6 +1328,22 @@ namespace Deck.UI
                 else Check(!Screen.DebugBackroomsRoom, "« " + e.title + " » : les cartes des joueurs sont posées dans le lieu, sous l'enseigne");
                 if (spec.layout != "objets") yield return new WaitForSecondsRealtime(2.4f); // les cartes des joueurs entrent en marchant : la capture attend qu'elles soient posées
                 yield return Shot("../scenes/unity_" + id + ".png");
+            }
+            if (clickId != null)
+            {
+                // un vrai clic sur la première réponse du lieu
+                game.ForceEvent(clickId);
+                _c.SelectSeat(other); _c.SelectSeat(me);
+                Settle(); yield return new WaitForSecondsRealtime(1.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                yield return Click(Screen.DebugTargetStage("event:0"));
+                Settle(); yield return new WaitForSecondsRealtime(0.8f);
+                var ec = View(me).flow.evt;
+                Check(ec != null && ec.id == clickId && ec.myVote == 0, "un clic sur la première réponse de « " + clickId + " » vote pour elle (vote " + (ec != null ? ec.myVote : -9) + ")");
+                yield return Move(new Vector2(1400f, 160f));
+                yield return Shot("../scenes/unity_" + clickId + "_choisi.png");
+                _c.botsForOtherSeats = botsL;
+                Settle();
+                yield break;
             }
             // un vrai clic : le plateau de gauche de la Balance
             game.ForceEvent("balance");

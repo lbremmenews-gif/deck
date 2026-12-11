@@ -1,0 +1,91 @@
+{
+ "id": "pole",
+ "layout": "heros",
+ "decor": "scene_pole",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_pole_corde"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 345,
+   "y": 860,
+   "w": 230,
+   "h": 240,
+   "px": 0.92,
+   "py": 0.1,
+   "rot": 4,
+   "rotT": 2.6,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    5.8
+   ],
+   "sons": [
+    "vent",
+    ""
+   ],
+   "volume": 0.3,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0.4,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    8.8
+   ],
+   "sons": [
+    "ronflement",
+    ""
+   ],
+   "volume": 0.2,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 4,
+   "devant": false
+  }
+ ]
+}

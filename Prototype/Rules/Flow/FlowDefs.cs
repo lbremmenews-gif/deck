@@ -143,6 +143,8 @@ namespace Deck.Rules.Flow
         public bool Abduction = true;
         /// « Les Backrooms » : à peu près une partie sur quatre (ArcanaRun.BackroomsDue), ils prennent la place d'un événement de la grande carte. Faux : jamais.
         public bool Backrooms = true;
+        /// « Le Jugement » : une fois par étage de la grande carte (sauf l'étage du tribunal), la table désigne qui elle juge. Faux : jamais.
+        public bool Judgement = true;
 
         /// La grande carte : plus de chapitres, une carte de cases face cachée, un Chef et sa Lanterne (ArcanaGame.Map.cs).
         public bool Grid;

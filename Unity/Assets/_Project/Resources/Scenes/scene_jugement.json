@@ -1,0 +1,74 @@
+{
+ "id": "jugement",
+ "layout": "heros",
+ "decor": "scene_jugement",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_jugement_oeil_0",
+    "scene_jugement_oeil_1",
+    "scene_jugement_oeil_2",
+    "scene_jugement_oeil_1"
+   ],
+   "durees": [
+    3.6,
+    0.2,
+    1.8,
+    0.2
+   ],
+   "sons": [
+    "",
+    "paupiere",
+    "",
+    ""
+   ],
+   "volume": 0.3,
+   "x": 261,
+   "y": 500,
+   "w": 70,
+   "h": 60,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_jugement_marteau",
+    "scene_jugement_marteau"
+   ],
+   "durees": [
+    2.6,
+    0.35
+   ],
+   "sons": [
+    "",
+    "marteau"
+   ],
+   "volume": 0.35,
+   "x": 390,
+   "y": 725,
+   "w": 180,
+   "h": 170,
+   "px": 0.16,
+   "py": 0.82,
+   "rot": 14,
+   "rotT": 2.95,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

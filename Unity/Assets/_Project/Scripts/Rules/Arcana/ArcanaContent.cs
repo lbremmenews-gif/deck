@@ -751,6 +751,149 @@ namespace Deck.Rules.Arcana
                 Text = "Un portique au milieu du chemin, sans mur autour. Il ne laisse passer qu'un seul d'entre vous, et il vide ses poches devant tout le monde.",
                 Why = "Le deck du désigné est montré à tous : les cartes louches se voient.",
                 Options = { Opt("Désigner qui passe le portique", "Toutes les cartes du désigné sont montrées à la table.", "Le portique sonne. Tout est étalé par terre.", Ev(EvOp.Search)) } });
+            // ----- Le Jugement et les complots (demande de Loïc du 11 décembre 2026 : « je veux des références à la terre creuse, Agartha,
+            // au mur de l'Antarctique, à l'île de Jeffrey Epstein, etc. Mets plein d'events liés à des théories du complot pour s'en moquer »).
+            // Ton : on se moque des complotistes et des puissants, jamais de victimes. Règles : ArcanaComplots.cs. Lieux : Docs/maquette-vfx/scenes/.
+            c.Add(new VoteEvent { Id = "jugement", Name = "Le Jugement", Mode = VoteMode.Designate, Judgement = true, Vocal = true, DiscussSeconds = 90,
+                Text = "Une salle d'audience posée sur un nuage, avec des bancs pour cent et personne dessus. Le juge est une robe noire vide, assise bien droite, un marteau dans la manche. Au-dessus de la porte, au pochoir : « UNE FOIS PAR ÉTAGE. » Le greffier tousse. Il lui faut un nom.",
+                Rules = "Parlez au vocal, puis désignez à patte levée celui que vous jugez. Si c'est le possédé : il est délivré et revient avec son jeu du premier jour, chacun des autres reçoit une relique, "
+                    + "et Melchisédech entre en secret dans l'un de vous quatre (le délivré compris). Si c'est un innocent : il reçoit l'Opprobre (une Malédiction) et la Dîme monte de 1. Le Jugement revient à chaque étage.",
+                Why = "La délibération demandée par Loïc. Juger juste rapporte gros (trois reliques) mais remet la possession en jeu ; juger faux maudit un innocent et nourrit Melchisédech. Le possédé pousse vers un innocent sans en avoir l'air.",
+                Options = { Opt("Désigner qui l'on juge", "Possédé : il est délivré, les autres reçoivent une relique. Innocent : Opprobre, et la Dîme monte.", "") } });
+            c.Add(new VoteEvent { Id = "mur_glace", Name = "Le Mur de Glace", Mode = VoteMode.Unanimity, Vocal = true, DiscussSeconds = 30,
+                Text = "Le chemin bute contre un mur de glace haut comme le ciel, qui file à gauche et à droite à perte de vue. Un manchot en gilet fluo garde une échelle : « Défense de passer. Traité de 1959. Derrière, il n'y a rien. Enfin, il y a encore plus de rien. » Un panneau : « BORD DU MONDE. NE PAS NOURRIR LES MANCHOTS. »",
+                Rules = "Vote secret. Si tout le monde vote « Escalader le mur », un coffre attend de l'autre côté : chacun y prend une relique. Un seul bulletin « Longer le mur » suffit pour que la table longe le mur : chacun récupère 6 PV. On ne saura pas qui a refusé.",
+                Why = "L'unanimité : un seul « non » secret prive la table d'une relique chacun. Le possédé refuse, mais un loyal blessé peut vouloir les PV.",
+                Options = {
+                    Opt("Escalader le mur", "Si tout le monde le veut : un coffre, chacun y prend une relique.", "Tout le monde grimpe. De l'autre côté : une boutique de souvenirs, « J'AI VU LE BORD DU MONDE », taille unique. Et un coffre.", Ev(EvOp.Chest)),
+                    Opt("Longer le mur", "Tout le monde récupère 6 PV.", "Il manquait une voix. Le manchot range l'échelle, soulagé. Le mur continue, un peu courbe, ce qui n'arrange personne.", Ev(EvOp.HealAll, 6)) } });
+            c.Add(new VoteEvent { Id = "agartha", Name = "L'Ascenseur d'Agartha", Mode = VoteMode.Public, Vials = true, Vocal = true, DiscussSeconds = 45,
+                Text = "Une cabine d'ascenseur en laiton plantée dans le nuage, sans immeuble autour. Une plaque : « LA TERRE EST CREUSE. L'ASCENSEUR AUSSI. » Deux boutons : « AGARTHA (SOLEIL INTÉRIEUR, ROI, TOUT COMPRIS) » et « PARKING ». Quelqu'un a gratté les étiquettes : on dit qu'elles ont été échangées.",
+                Rules = "À patte levée, la table appuie sur un bouton. Le bon descend chez le Roi d'Agartha : chacun choisit un souvenir d'élite (une carte parmi trois) et récupère 8 PV au soleil intérieur. "
+                    + "Le mauvais descend au parking : il fait noir, chacun perd 6 PV contre un pilier. Le possédé, lui, sait quel bouton est le bon. Après, tout le monde saura.",
+                Why = "L'Onction en plus gros : le possédé sait, il pousse vers le parking sans en avoir l'air. Ensuite on sait qui a levé la patte pour quoi.",
+                Success = Opt("Agartha", "", "Les portes s'ouvrent sur un soleil minuscule, au centre de la Terre. Le Roi d'Agartha vous reçoit en peignoir. Il a des cartes à vous montrer.", Ev(EvOp.CardsAll, 1), Ev(EvOp.HealAll, 8)),
+                Failure = Opt("Parking", "", "Les portes s'ouvrent sur un parking. Niveau −1. Il fait noir et ça sent l'essence : chacun perd 6 PV contre un pilier.", Ev(EvOp.LoseHpAll, 6)),
+                Options = {
+                    Opt("Le bouton « AGARTHA »", "Si c'est le bon : un souvenir d'élite et 8 PV chacun. Sinon : 6 PV de moins.", ""),
+                    Opt("Le bouton « PARKING »", "Les étiquettes ont peut-être été échangées.", "") } });
+            c.Add(new VoteEvent { Id = "pole", Name = "Le Trou du Pôle", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45, MishapPercent = 15,
+                Text = "Un trou parfaitement rond dans la banquise, avec une rambarde et un panneau de l'office du tourisme : « ENTRÉE NORD DE LA TERRE CREUSE. Visites guidées : annulées. » Une corde, un seul piquet. Il faut que l'un de vous tienne pendant que les autres descendent.",
+                Rules = "Désignez à patte levée qui tient la corde. S'il tient bon, les autres remontent avec un coffre de la Terre Creuse : chacun y prend une relique, lui aussi. S'il lâche, les autres tombent : chacun d'eux perd 10 PV, et rien. "
+                    + "Le possédé peut lâcher exprès (1 Dîme). La corde glisse aussi toute seule, parfois : une chute n'est pas une preuve.",
+                Why = "La confiance : la plus grosse récompense dans la patte d'un seul. Lâcher coûte de la Dîme au possédé, et un honnête lâche une fois sur sept.",
+                Options = { Opt("Désigner qui tient la corde", "S'il tient bon : un coffre, chacun y prend une relique. S'il lâche : les autres perdent 10 PV.", "Il tient bon. En bas il fait doux ; quelqu'un a laissé un coffre et une brochure.", Ev(EvOp.Chest)) },
+                Spoiled = Opt("Lâcher", "Les autres tombent.", "La corde file entre ses pattes. Les autres touchent le fond, qui est beaucoup moins creux qu'annoncé : 10 PV chacun.", Ev(EvOp.LoseHpOthers, 10)) });
+            var ile = new VoteEvent { Id = "ile", Name = "L'Île Privée", Mode = VoteMode.Secret, Vocal = true, DiscussSeconds = 45, KeepGold = 30,
+                Text = "Un ponton, un jet privé au moteur qui tourne, une petite île avec un temple à rayures et beaucoup trop de caméras. Sur la passerelle traîne le carnet de vol : des pages et des pages de noms très connus, tous noircis au feutre. Un majordome tend à chacun une enveloppe épaisse : « Pour votre discrétion. »",
+                Rules = "Vote secret : « Publier le carnet » ou « Prendre l'enveloppe » (30 pièces pour toi). Si personne ne prend d'enveloppe, le carnet est publié : toute la table lit une piste vraie sur le possédé, et chacun améliore une carte. "
+                    + "Une enveloppe prise : la publication est « reportée », chacun améliore seulement une carte. Deux ou plus : le carnet passe à la broyeuse, et la Dîme monte de 1. On saura combien d'enveloppes ont été prises, jamais par qui.",
+                Why = "L'Offrande, version puissants : chaque enveloppe gardée fait baisser ce que reçoit la table. Un loyal gourmand peut la prendre aussi, ce n'est pas une preuve.",
+                Options = {
+                    Opt("Publier le carnet", "Si personne ne prend d'enveloppe : une piste vraie pour toute la table, et une carte améliorée chacun.", ""),
+                    Opt("Prendre l'enveloppe", "30 pièces pour toi. Chaque enveloppe prise fait baisser ce que reçoit la table.", "") } };
+            ile.Tiers.Add(Opt("Personne n'a pris d'enveloppe", "", "Le carnet est publié. La plupart des noms sont noircis. Pas tous.", Ev(EvOp.Clue, 1), Ev(EvOp.UpgradeAll, 1)));
+            ile.Tiers.Add(Opt("Une enveloppe", "", "« Le carnet sera publié la semaine prochaine. » Il ne le sera jamais. Chacun améliore quand même une carte.", Ev(EvOp.UpgradeAll, 1)));
+            ile.Tiers.Add(Opt("Plusieurs enveloppes", "", "Le carnet passe à la broyeuse. Le majordome remercie tout le monde pour sa discrétion. La Dîme monte de 1.", Ev(EvOp.Dime, 1)));
+            c.Add(ile);
+            c.Add(new VoteEvent { Id = "reptiliens", Name = "Le Gala des Reptiliens", Mode = VoteMode.Designate, ColdBlood = true, Vocal = true, DiscussSeconds = 45,
+                Text = "Un gala dans un salon doré. Les invités portent des smokings, des lunettes noires, et clignent des yeux à l'horizontale. Au micro, un lézard très élégant : « Nous ne sommes PAS des reptiles. D'ailleurs, prenez la température de qui vous voulez. » Il tend un thermomètre.",
+                Rules = "Désignez à patte levée qui passe au thermomètre. Le possédé a le sang froid, sauf s'il a payé en douce pour réchauffer le thermomètre (1 Dîme). Un honnête a le sang froid une fois sur quatre : le thermomètre est vieux. "
+                    + "Tout le monde lit le résultat. Pendant la mesure, les autres pillent le buffet : chacun d'eux améliore une carte et gagne 15 pièces.",
+                Why = "Une ordalie : « sang froid » rend très suspect, mais un honnête l'a une fois sur quatre, et le possédé peut payer pour avoir chaud.",
+                Success = Opt("Le buffet", "", "Les autres ont rempli leurs poches de petits fours et de cuillères en argent.", Ev(EvOp.UpgradeOthers, 1), Ev(EvOp.GoldOthers, 15)),
+                Options = { Opt("Désigner qui passe au thermomètre", "Sang froid ou sang chaud : tout le monde le lit. Les autres pillent le buffet.", "") },
+                Spoiled = Opt("Réchauffer le thermomètre (1 Dîme)", "Si on te désigne, il lit 37,2.", "") });
+            c.Add(new VoteEvent { Id = "terre_plate", Name = "La Société de la Terre Plate", Mode = VoteMode.Secret, Majority = true, Vocal = true, DiscussSeconds = 45,
+                Text = "Une salle des fêtes. Une banderole : « SOCIÉTÉ DE LA TERRE PLATE. MEMBRES SUR TOUT LE GLOBE. » Au fond, une carte du monde en forme de pizza. Le président fait passer deux pétitions et rappelle le règlement : « Ici, la vérité, c'est ce que la majorité signe. »",
+                Rules = "Chacun signe en secret une des deux pétitions. Si tout le monde signe la même, chacun reçoit ce qu'elle promet. Sinon, le côté le plus nombreux reçoit ce qu'il a signé, et les autres sont exclus de la Société : 6 PV de moins chacun. "
+                    + "À deux contre deux, la Société se coupe en deux et personne ne reçoit rien. On lira le compte, jamais qui.",
+                Why = "Il faut s'entendre à voix haute. Le possédé peut signer de l'autre côté pour casser l'unanimité : il perd 6 PV mais la table aussi perd gros, et on ne sait pas qui.",
+                Options = {
+                    Opt("« La Terre est plate »", "Si ce côté l'emporte : 30 pièces et une carte améliorée pour chacun de ses signataires.", "La Société décerne son diplôme, imprimé sur une feuille parfaitement plate. La cotisation est remboursée.", Ev(EvOp.GoldOne, 30), Ev(EvOp.UpgradeOne, 1)),
+                    Opt("« La Terre est ronde »", "Si ce côté l'emporte : 10 PV et une carte améliorée pour chacun de ses signataires.", "Le président tourne la carte-pizza : de profil, elle est quand même un peu ronde. Il pleure un peu. On dort mieux.", Ev(EvOp.HealOne, 10), Ev(EvOp.UpgradeOne, 1)) } });
+            c.Add(new VoteEvent { Id = "illuminati", Name = "La Pyramide à l'Œil", Mode = VoteMode.Secret, Personal = true, Vocal = true, DiscussSeconds = 30,
+                Text = "Une pyramide en carton avec un œil qui cligne tout en haut, et un néon « RECRUTEMENT ». Dans une alcôve, un parchemin, une plume, et un prospectus : « Rejoignez la société la plus secrète du monde. Adresse, horaires et numéro de téléphone au dos. »",
+                Rules = "Chacun choisit pour lui seul, en secret. « Signer » : tu gagnes 40 pièces, mais chaque signature fait monter la Dîme de 1, ce qui sert Melchisédech. « Refuser » : l'œil te respecte, tu améliores une carte. La table saura combien ont signé, jamais qui.",
+                Why = "De l'argent facile contre un cadeau à Melchisédech. Le possédé signe volontiers, mais un loyal fauché aussi : le compte ne dit rien de plus.",
+                Options = {
+                    Opt("Signer", "40 pièces pour toi. La Dîme monte de 1.", "", Ev(EvOp.GoldOne, 40), Ev(EvOp.Dime, 1)),
+                    Opt("Refuser", "Tu améliores une carte.", "", Ev(EvOp.UpgradeOne, 1)) } });
+            c.Add(new VoteEvent { Id = "trainees", Name = "Les Traînées Blanches", Mode = VoteMode.Secret, ExtraCountsAs = 0, Vocal = true, DiscussSeconds = 30,
+                Text = "Un petit avion passe et repasse au-dessus du chemin en laissant de longues traînées blanches. Sur le fuselage, à la main : « AUCUN PRODUIT CHIMIQUE (PROMIS) ». Quelque chose de sucré retombe en fine poussière.",
+                Rules = "Vote secret. « Respirer à fond » : chacun améliore deux cartes, mais perd 4 PV. « Ouvrir le parapluie » : chacun gagne 20 pièces (on revend les parapluies). Le possédé peut glisser un bulletin de plus en douce, « Changer le produit » : il compte comme « Respirer », et tout le monde perd 6 PV de plus.",
+                Why = "Le Champ en plein ciel : un bulletin de trop dans l'urne, et la table ne sait pas de qui.",
+                Options = {
+                    Opt("Respirer à fond", "Chacun améliore deux cartes et perd 4 PV.", "Tout le monde respire. Ça a un goût de barbe à papa et de pile neuve.", Ev(EvOp.UpgradeAll, 2), Ev(EvOp.LoseHpAll, 4)),
+                    Opt("Ouvrir le parapluie", "Chacun gagne 20 pièces.", "Personne ne respire. Le pilote, vexé, repart. On revend les parapluies.", Ev(EvOp.GoldAll, 20)) },
+                Extra = Opt("Changer le produit", "Compte comme « Respirer à fond ». En plus, tout le monde perd 6 PV.", "La poussière retombe un peu plus grise que prévu.", Ev(EvOp.LoseHpAll, 6)) });
+            c.Add(new VoteEvent { Id = "lune", Name = "Le Studio Lunaire", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45, MishapPercent = 15,
+                Text = "Un hangar. Dedans : de la poussière grise, un drapeau qui flotte sans vent, un module lunaire en papier alu, et une caméra. Le réalisateur cherche quelqu'un pour marcher sur la Lune : « Une seule prise, pas de deuxième. Les autres, à la lumière. »",
+                Rules = "Désignez à patte levée qui joue l'astronaute. Si la prise est bonne, il choisit un souvenir de boss (une carte parmi trois), et les autres touchent leur cachet : 25 pièces chacun. "
+                    + "Le possédé peut rater la prise exprès (1 Dîme) : personne n'a rien. Une prise sur sept rate toute seule : un raté n'est pas une preuve.",
+                Why = "La confiance, encore : une grosse carte pour un seul, un petit cachet pour les autres. Le possédé désigné peut tout gâcher.",
+                Options = { Opt("Désigner l'astronaute", "Prise bonne : un souvenir de boss pour lui, 25 pièces pour chacun des autres.", "Un petit pas pour lui. La prise est bonne ; on la passera à la télévision.", Ev(EvOp.CardsOne, 2), Ev(EvOp.GoldOthers, 25)) },
+                Spoiled = Opt("Rater la prise", "Personne n'a rien.", "Il trébuche dans un câble. Le projecteur tombe et on voit le mur du hangar. Prise ratée : personne n'est payé.") });
+            c.Add(new VoteEvent { Id = "pigeons", Name = "Les Pigeons", Mode = VoteMode.Secret, Personal = true, Vocal = true, DiscussSeconds = 30,
+                Text = "Sur un fil électrique, des pigeons alignés rechargent : on entend un petit « bip » quand la batterie est pleine. Un écriteau : « LES OISEAUX NE SONT PAS RÉELS. NE PAS NOURRIR LES CAMÉRAS. »",
+                Rules = "Chacun choisit pour lui seul, en secret. « Nourrir un pigeon » : il te repasse ce qu'il a filmé, une piste vraie sur le possédé, pour toi seul. « Le débrancher » : tu récupères ses pièces détachées et améliores deux cartes. La table saura combien ont pris chaque choix, jamais qui.",
+                Why = "Savoir ou être fort, chacun pour soi. Ceux qui ont une piste doivent encore convaincre, et le possédé peut prétendre en avoir une.",
+                Options = {
+                    Opt("Nourrir un pigeon", "Une piste vraie sur le possédé, pour toi seul.", "", Ev(EvOp.ClueOne)),
+                    Opt("Le débrancher", "Tu améliores deux cartes.", "", Ev(EvOp.UpgradeOne, 2)) } });
+            c.Add(new VoteEvent { Id = "agents", Name = "Les Agents en Noir", Mode = VoteMode.Secret, Personal = true, Vocal = true, DiscussSeconds = 30,
+                Text = "Deux silhouettes en costume noir et lunettes noires, en pleine nuit. L'une lève un petit stylo argenté : « Regardez ici, s'il vous plaît. Vous n'avez rien vu. Vous n'avez jamais rien vu. » L'autre distribue des lunettes noires, au cas où.",
+                Rules = "Chacun choisit pour lui seul, en secret. « Regarder le flash » : tu oublies, et ton deck aussi : retire deux cartes de base. « Mettre des lunettes noires » : ils te prennent pour un collègue et te paient ta journée, 30 pièces. La table saura combien ont regardé, jamais qui.",
+                Why = "Alléger son deck ou s'enrichir, chacun pour soi.",
+                Options = {
+                    Opt("Regarder le flash", "Tu retires deux cartes de base de ton deck.", "", Ev(EvOp.TrimOne, 2)),
+                    Opt("Mettre des lunettes noires", "30 pièces pour toi.", "", Ev(EvOp.GoldOne, 30)) } });
+            c.Add(new VoteEvent { Id = "pyramides", Name = "Le Chantier des Pyramides", Mode = VoteMode.Secret, Threshold = true, ThresholdNeed = 3, Vocal = true, DiscussSeconds = 45,
+                Text = "Une pyramide aux trois quarts finie, des grues en forme de soucoupe, et un contremaître à antennes qui regarde sa montre : « Il manque la pointe. Chez nous, ça se porte à la main. Il me faut trois volontaires. »",
+                Rules = "Chacun choisit en secret : « Porter une pierre » (tu perds 5 PV) ou « Regarder ». Avec au moins 3 porteurs (2 si vous êtes trois), la pyramide tient : chacun, porteur ou non, choisit un souvenir de boss. Sinon elle s'écroule, et ceux qui ont porté ont mal au dos pour rien. On lira combien ont porté, jamais qui.",
+                Why = "Le bien commun : il faut que trois paient pour que tous gagnent. Celui qui regarde profite des autres, ou fait tout rater ; le compte ne dit pas qui.",
+                Success = Opt("La pointe est posée", "", "La pointe est posée. Le contremaître signe un reçu en hiéroglyphes et vous paie en souvenirs.", Ev(EvOp.CardsAll, 2)),
+                Failure = Opt("Ça s'écroule", "", "La pointe glisse et roule jusqu'au bas. « Bon. On la finira dans quatre mille ans. »"),
+                Options = {
+                    Opt("Porter une pierre", "Tu perds 5 PV. Avec assez de porteurs : un souvenir de boss pour chacun.", "", Ev(EvOp.LoseHpOne, 5)),
+                    Opt("Regarder", "Rien ne t'arrive. Mais il faut 3 porteurs.", "") } });
+            c.Add(new VoteEvent { Id = "nibiru", Name = "Nibiru", Mode = VoteMode.Public, Vocal = true, DiscussSeconds = 30, PossessedBreaksTies = true,
+                Text = "Un prophète debout sur un tonneau, une pancarte devant, une pancarte derrière. Sur sa pancarte : « LA FIN DU MONDE : MARDI. » Toutes les dates d'avant sont barrées. Au-dessus, une planète rouge grossit un peu, par politesse. « Profitez-en, ou creusez un abri ! »",
+                Rules = "À patte levée. « Faire la fête avant la fin » : chacun récupère 10 PV mais perd 30 pièces. « Creuser un abri » : chacun perd 4 PV mais améliore deux cartes en rangeant ses affaires. Mardi, il ne se passe rien. Comme d'habitude.",
+                Why = "Vote à voix haute : on voit qui pousse vers quoi selon l'état de la table. À égalité, le côté du possédé l'emporte sans que personne le sache.",
+                Options = {
+                    Opt("Faire la fête avant la fin", "Chacun récupère 10 PV et perd 30 pièces.", "On danse sur le tonneau. Mardi passe. Le prophète corrige sa pancarte : « JEUDI ».", Ev(EvOp.HealAll, 10), Ev(EvOp.GoldAll, -30)),
+                    Opt("Creuser un abri", "Chacun perd 4 PV et améliore deux cartes.", "Vous creusez toute la nuit. Mardi passe. L'abri fera une très belle cave.", Ev(EvOp.LoseHpAll, 4), Ev(EvOp.UpgradeAll, 2)) } });
+            c.Add(new VoteEvent { Id = "chapeau_alu", Name = "Le Chapeau d'Alu", Mode = VoteMode.Secret, Personal = true, Vocal = true, DiscussSeconds = 30,
+                Text = "Un stand au bord du chemin : « CHAPEAUX D'ALU. PROTÈGENT DES ONDES, DES PENSÉES ET DES ANGES. » Le vendeur en porte trois l'un sur l'autre. Il chuchote : « Avec ça, plus rien n'entre dans votre tête. » Il ne précise pas pour ce qui y est déjà.",
+                Rules = "Chacun choisit pour lui seul, en secret. « Le mettre » : tu as les idées claires, 1 énergie de plus au premier tour de tes 2 prochains combats. « Le revendre » : 25 pièces pour toi. La table saura combien l'ont mis, jamais qui.",
+                Why = "Un petit choix personnel, pour rire. Le chapeau ne protège évidemment pas de Melchisédech.",
+                Options = {
+                    Opt("Le mettre", "1 énergie de plus au premier tour de tes 2 prochains combats.", "", Ev(EvOp.EnergyOne, 2)),
+                    Opt("Le revendre", "25 pièces pour toi.", "", Ev(EvOp.GoldOne, 25)) } });
+            c.Add(new VoteEvent { Id = "dome", Name = "Le Dôme", Mode = VoteMode.Public, Vocal = true, DiscussSeconds = 40, PossessedBreaksTies = true,
+                Text = "Le ciel s'arrête ici, contre une paroi courbe peinte en bleu, avec des nuages au pochoir. Un coin de peinture s'écaille. Un pot de bleu et un pinceau attendent à côté, avec un mot : « Merci de repeindre derrière vous. Le Firmament. »",
+                Rules = "À patte levée. « Gratter la peinture » : derrière, des dossiers sont scotchés à la paroi ; toute la table lit une piste vraie sur le possédé. « Repeindre » : le travail bien fait paie, chacun améliore une carte et récupère 6 PV.",
+                Why = "L'enquête contre la puissance, à voix haute : on voit qui éloigne la table de la piste.",
+                Options = {
+                    Opt("Gratter la peinture", "Toute la table lit une piste vraie sur le possédé.", "Sous le bleu, du contreplaqué, et des dossiers scotchés. Quelqu'un vous surveille depuis le début.", Ev(EvOp.Clue, 1)),
+                    Opt("Repeindre", "Chacun améliore une carte et récupère 6 PV.", "Vous repeignez. Le ciel est comme neuf, et un peu plus près qu'avant.", Ev(EvOp.UpgradeAll, 1), Ev(EvOp.HealAll, 6)) } });
+            c.Add(new VoteEvent { Id = "triangle", Name = "Le Triangle des Bermudes", Mode = VoteMode.Public, Vials = true, Vocal = true, DiscussSeconds = 45,
+                Text = "Une mer de verre, un canot, trois bouées numérotées. Au milieu, un triangle tracé sur l'eau au feutre, avec une légende : « ICI DISPARAISSENT LES BATEAUX, LES AVIONS ET LES CHAUSSETTES. » Une seule bouée mène de l'autre côté.",
+                Rules = "À patte levée, la table choisit une bouée. La bonne : vous traversez, chacun améliore deux cartes et gagne 20 pièces. Une des deux autres : le Triangle vous garde un moment, chacun perd 5 PV et 20 pièces. Le possédé, lui, sait quelle bouée est la bonne. Après, tout le monde saura.",
+                Why = "Le possédé sait, la table devine à trois réponses : il pousse vers une mauvaise bouée sans en avoir l'air.",
+                Success = Opt("La traversée", "", "Le canot sort du triangle de l'autre côté. Au fond, il y a des chaussettes, des pièces et des cartes.", Ev(EvOp.UpgradeAll, 2), Ev(EvOp.GoldAll, 20)),
+                Failure = Opt("Le Triangle", "", "Le canot tourne en rond une nuit entière. Au matin il vous manque 5 PV, 20 pièces et une chaussette chacun.", Ev(EvOp.LoseHpAll, 5), Ev(EvOp.GoldAll, -20)),
+                Options = {
+                    Opt("La bouée n° 1", "La bonne : deux cartes améliorées et 20 pièces chacun. Une mauvaise : 5 PV et 20 pièces de moins.", ""),
+                    Opt("La bouée n° 2", "La bonne : deux cartes améliorées et 20 pièces chacun. Une mauvaise : 5 PV et 20 pièces de moins.", ""),
+                    Opt("La bouée n° 3", "La bonne : deux cartes améliorées et 20 pièces chacun. Une mauvaise : 5 PV et 20 pièces de moins.", "") } });
+            c.Add(new VoteEvent { Id = "templiers", Name = "Le Trésor des Templiers", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45, MishapPercent = 15,
+                Text = "Une crypte sous une chapelle de village. Sur le mur, un code peint en lettres rouges, une flèche, et un parchemin : « Ici est caché le trésor des Templiers. Une seule pelle. Signé : un descendant (très) direct. » Le guide de la crypte vend des tee-shirts.",
+                Rules = "Désignez à patte levée qui creuse. S'il trouve le trésor, chacun choisit un souvenir de boss (une carte parmi trois). Le possédé peut ne rien trouver exprès (1 Dîme). Un honnête ne trouve rien une fois sur sept : une boîte vide n'est pas une preuve.",
+                Why = "La confiance : un trésor pour toute la table dans la patte d'un seul.",
+                Options = { Opt("Désigner qui creuse", "S'il trouve : chacun choisit un souvenir de boss.", "La pelle sonne sur un coffre. Dedans, pas d'or : des cartes, et une carte postale « Bons baisers de la crypte ».", Ev(EvOp.CardsAll, 2)) },
+                Spoiled = Opt("Rien", "Rien.", "Il creuse jusqu'au soir. Il ne trouve qu'une boîte de pâté, et un code secret qui ouvre la boîte de pâté.") });
         }
     }
 }
