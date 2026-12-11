@@ -1849,6 +1849,8 @@ namespace Deck.UI
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
                 Check(Screen.DebugChristOn && Screen.DebugSceneId == "christ" && Screen.DebugSceneObjets == 2, "le Christ cosmique reçoit dans sa chambre, en plein écran, deux réponses à cliquer (" + Screen.DebugSceneObjets + ")");
                 SendMouse(new Vector2(1400f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                // la bande « … SE RÉVÈLE » peut passer à ce moment : on attend qu'elle soit partie, sinon elle couvre LA RÈGLE sur la capture
+                for (float w = 0f; Screen.DebugOmenOpen && w < 12f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
                 yield return Shot("../grande-carte/unity_christ_chambre.png");
                 yield return new WaitForSecondsRealtime(1.3f);
                 yield return Shot("../grande-carte/unity_christ_chambre_b.png");   // les singes ont tourné, les notes sont montées
