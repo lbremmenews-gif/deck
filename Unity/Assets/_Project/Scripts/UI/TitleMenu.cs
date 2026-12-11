@@ -339,6 +339,7 @@ namespace Deck.UI
             Clickable(back, Back);
         }
 
+        private float _ficheDx, _ficheDw;
         private void DrawHero()
         {
             string cls = _shownCls;
@@ -349,33 +350,39 @@ namespace Deck.UI
             HeroClass hc = _cat != null && _cat.Classes.TryGetValue(cls, out HeroClass h) ? h : null;
             int gold = new FlowOptions().StartGold;
 
+            // À la table en ligne, le cadre TABLE (x 30 à 450) descend jusqu'à y 386 à quatre joueurs : la fiche passe à sa droite,
+            // un peu plus étroite (elle finit avant la grande carte, x 1176). Seul, elle garde sa place.
+            _ficheDx = _tableSeats != null ? 320f : 0f; _ficheDw = _tableSeats != null ? 90f : 0f;
+            float dx = _ficheDx, dw = _ficheDw;
             Image fiche = Img(_page, "fiche_perso", "Fiche");
-            PlaceTL(fiche.rectTransform, 146, 280, 790, 430);
+            PlaceTL(fiche.rectTransform, 146 + dx, 280, 790 - dw, 430);
             fiche.color = new Color(1, 1, 1, 0.9f);
             if (fiche.sprite == null) fiche.color = new Color(0.114f, 0.102f, 0.137f, 0.9f);
             TextMeshProUGUI name = Txt(_page, locked ? "???" : Caps(hc != null ? hc.Name : cls), 78, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft, 2);
-            PlaceTL(name.rectTransform, 200, 366 - 50, 700, 100);
+            PlaceTL(name.rectTransform, 200 + dx, 366 - 50, 700 - dw, 100);
+            name.enableAutoSizing = true; name.fontSizeMin = 48; name.fontSizeMax = 78;
             DebugShownLocked = locked;
             if (locked) DrawLockedHero();
             else
             {
-            Image heart = Img(_page, "picto_coeur", "Coeur"); Place(heart.rectTransform, 218, 446, 34, 34);
+            Image heart = Img(_page, "picto_coeur", "Coeur"); Place(heart.rectTransform, 218 + dx, 446, 34, 34);
             TextMeshProUGUI hp = Txt(_page, hc != null ? hc.MaxHp + "/" + hc.MaxHp : "", 27, HpRed, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(hp.rectTransform, 246, 426, 140, 40);
-            Image coin = Img(_page, "pastille_compte", "Pièce"); coin.color = UiKit.Ochre; Place(coin.rectTransform, 398, 446, 30, 30);
+            PlaceTL(hp.rectTransform, 246 + dx, 426, 140, 40);
+            Image coin = Img(_page, "pastille_compte", "Pièce"); coin.color = UiKit.Ochre; Place(coin.rectTransform, 398 + dx, 446, 30, 30);
             TextMeshProUGUI g = Txt(_page, gold.ToString(), 27, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(g.rectTransform, 424, 426, 100, 40);
+            PlaceTL(g.rectTransform, 424 + dx, 426, 100, 40);
             TextMeshProUGUI desc = Txt(_page, hc != null ? hc.MechanicText : "", 25, UiKit.Cream, false, TextAlignmentOptions.TopLeft);
             desc.textWrappingMode = TextWrappingModes.Normal;
             desc.lineSpacing = 2f;
-            PlaceTL(desc.rectTransform, 200, 490, 680, 100);
+            PlaceTL(desc.rectTransform, 200 + dx, 490, 680 - dw, 100);
             desc.enableAutoSizing = true; desc.fontSizeMin = 17; desc.fontSizeMax = 25; // le pouvoir est juste dessous : le texte ne doit pas déborder dessus
-            Image sign = Img(_page, "signe_" + cls, "Atout"); Place(sign.rectTransform, 228, 626, 64, 64);
+            Image sign = Img(_page, "signe_" + cls, "Atout"); Place(sign.rectTransform, 228 + dx, 626, 64, 64);
             TextMeshProUGUI an = Txt(_page, hc != null ? hc.InnateName : "", 25, UiKit.Ochre, true, TextAlignmentOptions.MidlineLeft);
-            PlaceTL(an.rectTransform, 276, 592, 620, 36);
+            PlaceTL(an.rectTransform, 276 + dx, 592, 620 - dw, 36);
             TextMeshProUGUI at = Txt(_page, hc != null ? hc.InnateText : "", 21, UiKit.Cream, false, TextAlignmentOptions.TopLeft);
             at.textWrappingMode = TextWrappingModes.Normal;
-            PlaceTL(at.rectTransform, 276, 630, 620, 60);
+            PlaceTL(at.rectTransform, 276 + dx, 630, 620 - dw, 60);
+            at.enableAutoSizing = true; at.fontSizeMin = 15; at.fontSizeMax = 21; // trois lignes dans la fiche étroite de la table : il rétrécit plutôt que de déborder
 
             // La carte animée du héros, en très grand.
             _bigCard = HeroCard(_page, cls, 1176f + 274f, 74f + 428f, 548f, -1.7f);
@@ -795,11 +802,13 @@ namespace Deck.UI
                 yield return Shot(Path.Combine(dir, "unity_collection_anges.png"));
                 yield return new WaitForSecondsRealtime(1.0f);
                 yield return Shot(Path.Combine(dir, "unity_collection_anges_fin.png"));
-                foreach (int tab in new[] { 1, 2, 4, 5, 6, 7, 8, 10 })
+                foreach (int tab in new[] { 1, 2, 4, 5, 6, 7, 8, 10, 11, 12 })
                 {
                     _collection.ShowCollectionTab(tab);
                     yield return new WaitForSecondsRealtime(0.4f);
                     Debug.Log("[TITRE] onglet " + tab + " : " + _collection.DebugCollectionCards + " éléments");
+                    // l'en-tête de chaque héros (son pouvoir de départ y est écrit, comme au choix des héros)
+                    if (tab == 1 || tab == 2 || tab == 11 || tab == 12) yield return Shot(Path.Combine(dir, "unity_collection_heros_" + tab + ".png"));
                     if (tab == 7) yield return Shot(Path.Combine(dir, "unity_collection_reliques.png"));
                     if (tab == 10) yield return Shot(Path.Combine(dir, "unity_collection_lexique.png"));
                     if (tab == 6) yield return Shot(Path.Combine(dir, "unity_collection_melchisedech.png"));
@@ -909,11 +918,11 @@ namespace Deck.UI
         private void DrawLockedHero()
         {
             TextMeshProUGUI k = Txt(_page, "HÉROS CACHÉ", 27, HpRed, true, TextAlignmentOptions.MidlineLeft, 3);
-            PlaceTL(k.rectTransform, 200, 426, 680, 40);
+            PlaceTL(k.rectTransform, 200 + _ficheDx, 426, 680 - _ficheDw, 40);
             TextMeshProUGUI t = Txt(_page, "Personne ne sait encore qui c'est.\nIl viendra quand la table l'aura mérité.", 27, UiKit.Cream, false, TextAlignmentOptions.TopLeft);
             t.textWrappingMode = TextWrappingModes.Normal;
             t.lineSpacing = 2f;
-            PlaceTL(t.rectTransform, 200, 490, 680, 100);
+            PlaceTL(t.rectTransform, 200 + _ficheDx, 490, 680 - _ficheDw, 100);
             // la carte retournée : même place et même pente que celle d'un héros
             const float w = 548f, h = w * 1.5625f;
             RectTransform box = UiKit.Rect("Carte retournée", _page);

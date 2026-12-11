@@ -127,6 +127,9 @@ namespace Deck.UI
             f.onValueChanged.AddListener(_ => _nameBusyAt = Time.unscaledTime);
             f.onSubmit.AddListener(_ => _nameBusyAt = Time.unscaledTime);
             f.onEndEdit.AddListener(t => { _nameBusyAt = Time.unscaledTime; SendName(t); });
+            // TextMeshPro fabrique le curseur quand le champ s'allume (OnEnable), s'il connaît déjà son texte. Fait ici, en cours de partie,
+            // le champ s'est allumé avant (CreateInputField) : pas de curseur du tout. On l'éteint et on le rallume, une fois prêt.
+            f.enabled = false; f.enabled = true;
         }
 
         /// <summary>Envoie le nom à la table, une seule fois par nom (Entrée, clic ailleurs, ou « prêt »).</summary>
@@ -160,13 +163,13 @@ namespace Deck.UI
             TextMeshProUGUI k = Txt(_page, "TABLE", 18, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 4);
             PlaceTL(k.rectTransform, 58, 40, 120, 30);
             TextMeshProUGUI code = Txt(_page, string.IsNullOrEmpty(_tableCode) ? "…" : _tableCode, 40, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 8);
-            PlaceTL(code.rectTransform, 150, 30, 196, 56);
+            PlaceTL(code.rectTransform, 150, 30, 184, 56);
             code.enableAutoSizing = true; code.fontSizeMin = 22; code.fontSizeMax = 40;
             // Le code se copie d'un clic, pour le coller dans un message aux amis (retour des bêta-testeurs du 9 déc.).
             if (!string.IsNullOrEmpty(_tableCode))
             {
                 Image copy = Img(_page, "bouton_creme", "Copier le code");
-                PlaceTL(copy.rectTransform, 350, 38, 90, 40);
+                PlaceTL(copy.rectTransform, 338, 38, 88, 40); // dans le cadre (son bord droit, trait compris, est à x 436)
                 if (copy.sprite == null) copy.color = UiKit.Cream;
                 TextMeshProUGUI ct = Txt(copy.transform, "COPIER", 15, UiKit.Ink, true, TextAlignmentOptions.Center, 2);
                 Stretch(ct.rectTransform); ct.margin = new Vector4(4, 0, 4, 4);
@@ -190,7 +193,7 @@ namespace Deck.UI
             if (!string.IsNullOrEmpty(_tableStatus))
             {
                 TextMeshProUGUI m = Txt(_page, _tableStatus, 19, UiKit.Red, false, TextAlignmentOptions.TopLeft);
-                PlaceTL(m.rectTransform, 40, 112f + _tableSeats.Count * 44f + 102f, 520, 60);
+                PlaceTL(m.rectTransform, 40, 112f + _tableSeats.Count * 44f + 102f, 410, 90); // à gauche de la fiche (x 466)
                 m.textWrappingMode = TextWrappingModes.Normal;
             }
         }
@@ -330,7 +333,7 @@ namespace Deck.UI
             string cls0 = _cls; bool picked0 = _picked; int n0 = log.Count;
             yield return MenuKey(UnityEngine.InputSystem.Key.RightArrow);
             yield return MenuKey(UnityEngine.InputSystem.Key.Enter);
-            NameCheck(_nameField == f && f != null && _cls == cls0 && _picked == picked0 && log.Count == n0, "pendant qu'on écrit, flèche et Entrée ne changent ni le héros ni « prêt » (héros " + _cls + ", journal : " + string.Join(", ", log.Skip(n0)) + ")");
+            NameCheck(_nameField == f && f != null && _cls == cls0 && _picked == picked0 && log.Skip(n0).All(x => x.StartsWith("nom:")), "pendant qu'on écrit, la flèche ne change pas de héros, Entrée valide le nom sans mettre « prêt » (héros " + _cls + ", journal : " + string.Join(", ", log.Skip(n0)) + ")");
             yield return NameFocus();
             n0 = log.Count;
             yield return MenuKey(UnityEngine.InputSystem.Key.Escape);
@@ -366,10 +369,13 @@ namespace Deck.UI
             // --- à l'image : la case active, un nom dedans
             yield return NameFocus();
             f.MoveTextEnd(false);
+            float blink = f.caretBlinkRate; f.caretBlinkRate = 0f; // le curseur clignote : sur la capture, on le veut allumé
             yield return new WaitForSecondsRealtime(0.3f);
             Debug.Log("[NOM] case : x " + Mathf.RoundToInt(frt.anchoredPosition.x - frt.sizeDelta.x * 0.5f) + " à " + Mathf.RoundToInt(frt.anchoredPosition.x + frt.sizeDelta.x * 0.5f)
                 + ", y " + Mathf.RoundToInt(-frt.anchoredPosition.y - frt.sizeDelta.y * 0.5f) + " à " + Mathf.RoundToInt(-frt.anchoredPosition.y + frt.sizeDelta.y * 0.5f) + " ; l'étiquette « Ton nom » finit à x 158");
+            { var caret = f.GetComponentInChildren<TMP_SelectionCaret>(true); NameCheck(caret != null && caret.isActiveAndEnabled && f.isFocused, "le curseur existe et se montre dans la case active (case active " + f.isFocused + ", position " + f.caretPosition + ", objet " + (caret != null ? caret.name + " actif " + caret.isActiveAndEnabled + " couleur " + caret.color + " taille " + caret.rectTransform.rect.size + " sommets " + (caret.canvasRenderer != null ? caret.canvasRenderer.GetMesh() != null ? "maillage" : "sans maillage" : "?") : "aucun") + ")"); }
             yield return Shot(Path.Combine(dir, "nom_2_ecrit.png"));
+            f.caretBlinkRate = blink;
 
             TableName -= onName; TableReady -= onReady; TablePick -= onPick; TableLeave -= onLeave;
             EndTable();

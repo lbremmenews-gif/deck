@@ -43,8 +43,13 @@ namespace Deck.UI
 
         private CombatScreen Screen => Ui != null ? Ui.Combat : null;
 
+        // le nom gardé sur ce PC (celui de Loïc) : l'invité y écrit « Marie » en jouant ; on le lui rend en quittant
+        private string _savedName; private bool _hadName;
+        private void OnApplicationQuit() { if (_hadName) PlayerPrefs.SetString("nom_joueur", _savedName); else PlayerPrefs.DeleteKey("nom_joueur"); PlayerPrefs.Save(); }
+
         public void Run()
         {
+            _hadName = PlayerPrefs.HasKey("nom_joueur"); _savedName = PlayerPrefs.GetString("nom_joueur", "");
             // deux fenêtres sur le même PC : la souris virtuelle doit marcher même quand la fenêtre de l'invité n'a pas le focus
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             StartCoroutine(Loop());
