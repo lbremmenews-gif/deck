@@ -20,7 +20,10 @@ namespace Deck.Tests
         {
             // « onglet sombre » et non « sombre » tout court : un Chef loyal lit à bon droit « cases sombres : toi seul les vois »
             // sur la carte de l'étage (les cases que la boule lui montre), ce n'est pas un secret du possédé.
-            string[] words = { "onglet sombre", "pouvoirs", "bulletin en plus", "bonus de melchis", "face cachée" };
+            // Des mots précis, pour ne guetter que les secrets du possédé : « pouvoirs maudits » (la règle du Serpent dit « les pouvoirs
+            // ne reviennent pas »), « face cachée : » avec ses deux points (le bouton et les lignes privées de Melchisédech ; les cases
+            // de la carte, les billets des dépositions et le coup posé par le possédé sont dits « face cachée » à toute la table).
+            string[] words = { "onglet sombre", "pouvoirs maudits", "bulletin en plus", "bonus de melchis", "face cachée :" };
             Transform tr = root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => words.Any(w => t.name.ToLowerInvariant().Contains(w)));
             if (tr != null) return "objet « " + tr.name + " »";
             TMP_Text tx = root.GetComponentsInChildren<TMP_Text>(true).FirstOrDefault(t => words.Any(w => (t.text ?? "").ToLowerInvariant().Contains(w)));
