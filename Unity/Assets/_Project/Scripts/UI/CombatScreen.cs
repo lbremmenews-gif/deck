@@ -141,10 +141,12 @@ namespace Deck.UI
         private void UpdateChapterDecor(bool combat)
         {
             if (_chapterLayer == null) return;
-            string id = combat && Flow != null ? Flow.chapterId ?? "" : "";
+            // Le lieu peint du combat (CombatScreen.Backdrop.cs) remplace le papier et la planche au trait, quand son image existe.
+            bool painted = UpdateFightBack(combat);
+            string id = combat && !painted && Flow != null ? Flow.chapterId ?? "" : "";
             // Un décor par combat : Resources/Decors/decor_combat_<rencontre>.png (12 images, 4 x 3, 6 images par seconde),
             // chargé à la demande pour ne garder qu'une planche en mémoire. Sans planche pour la rencontre : celle du chapitre.
-            string fight = combat && Flow != null && Flow.combat != null ? Flow.combat.encounterId ?? "" : "";
+            string fight = combat && !painted && Flow != null && Flow.combat != null ? Flow.combat.encounterId ?? "" : "";
             bool own = false;
             Texture2D sheet = null;
             if (fight.Length > 0)
@@ -174,7 +176,7 @@ namespace Deck.UI
                     if (s != null) _decor.sprite = s;
                 }
             }
-            _chapterLayer.gameObject.SetActive(_chapterDecor != null);
+            _chapterLayer.gameObject.SetActive(_chapterDecor != null || painted);
         }
 
         private RectTransform _topStage;
