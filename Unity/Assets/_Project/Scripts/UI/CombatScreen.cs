@@ -400,6 +400,7 @@ namespace Deck.UI
             if (LogBatches && newLines != null && newLines.Count > 0) Debug.Log("[LOT] " + newLines.Count + " lignes, " + newLines.Count(l => l.kind == "CardPlayed") + " cartes jouées, " + newLines.Count(l => l.kind == "Damaged") + " dégâts, animé " + animate + (backlog ? " (trop d'un coup : rien n'est rejoué)" : ""));
             if (backlog) animate = false;
             bool seatChanged = _v == null || view == null || _v.playerId != view.playerId;
+            KeepFoeIntents(_v);
             _v = view;
             if (seatChanged) { _finaleUntil = -10f; _lastWasCombat = false; }
             // Les tampons du combat (et de son dernier coup, qui arrive avec l'écran des paquets) : jamais sur la carte, un vote ou le Bagage.
@@ -1850,11 +1851,17 @@ namespace Deck.UI
             get
             {
                 float now = Now, busy = Mathf.Max(_animEnd, Mathf.Max(_lastHitAt, _strikesUntil)) - now;
-                // plus de 8 s de retard : une file d'animations restée d'un moment sans rythme ; on repart de maintenant (voir Animate)
-                if (busy > 8f) { _animEnd = now; _lastHitAt = now; _strikesUntil = now; busy = 0f; }
+                // trop de retard : une file d'animations restée d'un moment sans rythme ; on repart de maintenant (voir Animate)
+                if (busy > CatchUp) { _animEnd = now; _lastHitAt = now; _strikesUntil = now; _foeFree = now; busy = 0f; }
                 return Mathf.Max(0f, busy);
             }
         }
+        /// <summary>
+        /// Au-delà de tant de secondes d'animations en file, l'écran repart de maintenant. 8 s avant le 13 décembre : depuis que les anges
+        /// frappent l'un après l'autre, le tour de quatre anges qui frappent toute la table peut en durer une quinzaine, et le rattrapage
+        /// le coupait en deux (la suite partait par-dessus).
+        /// </summary>
+        private const float CatchUp = 20f;
         /// <summary>Tests : cartes d'un autre héros dont l'action a été lancée à l'écran ; suites de coups d'anges lancées.</summary>
         public int DebugAllyActs, DebugAngelActs;
         /// <summary>Tests (lot S) : heure d'écran (Now) de la dernière carte d'un autre héros montrée, et du premier coup d'ange montré
@@ -1874,20 +1881,65 @@ namespace Deck.UI
             // L'écran a pris du retard (beaucoup de lots reçus sans que le temps passe : robots sans rythme, retour sur un siège) :
             // il ne rattrape pas des minutes d'animations en file, il repart de maintenant. Sinon les robots, qui attendent l'écran,
             // ne jouaient plus qu'un geste toutes les 6 s (test au clic complet : « écran occupé 1683 s »).
-            if (Mathf.Max(_animEnd, Mathf.Max(_lastHitAt, _strikesUntil)) - now > 8f) { _animEnd = now; _lastHitAt = now; _strikesUntil = now; }
-            float cursor = Mathf.Max(now, _lastHitAt - 0.3f);
+            if (Mathf.Max(_animEnd, Mathf.Max(_lastHitAt, _strikesUntil)) - now > CatchUp) { _animEnd = now; _lastHitAt = now; _strikesUntil = now; _foeFree = now; }
+            // ce qui vient d'un autre attend aussi la fin du moment du dernier ennemi (sa pause comprise)
+            float cursor = Mathf.Max(Mathf.Max(now, _lastHitAt - 0.3f), _foeFree);
             float hit = now;
             int lastMonster = -1, lastHero = -1;
             int li = -1;
             StrikeSeq seq = null;
             float hitDelay = Deck.Vfx.CardFlipbook.HitTime;
             List<EventLine> famWait = null; // coups pris par un familier : ils attendent le coup de l'ange qui les porte (ligne Damaged suivante)
+            // Le tour des anges (de « MonsterTurn » à « RoundStarted ») : un ennemi à la fois. Chacun a son moment (il sort du voile, joue
+            // son geste), le suivant attend la fin du précédent et une petite pause ; ses armure, force, soins, malédictions aussi.
+            bool foeTurn = false, foeTurnSeen = false;
+            int slotActor = NoFoeActor;
+            string slotGuess = null;
+            var foeActed = new HashSet<int>();
             foreach (EventLine l in lines)
             {
                 li++;
                 float feelAt = now;
+                if (l.kind == "RoundStarted" || l.kind == "Victory" || l.kind == "Defeat") foeTurn = false;
+                if (l.kind == "CardPlayed" && !IsFoeUnit(l.sourceId)) foeTurn = false;
+                if (foeTurn && l.kind != "Damaged" && l.kind != "CardPlayed")
+                {
+                    int actor = FoeActorOf(l, foeActed, out string guess);
+                    bool sameGuess = guess != null && guess == slotGuess;
+                    if (actor != NoFoeActor && actor != slotActor && !sameGuess)
+                    {
+                        float st = FoeSlotStart(now, cursor);
+                        bool stunned = l.kind == "Stunned";
+                        int kind = l.kind == "Blocked" ? 1 : 2;
+                        float until = st + (stunned ? 0.9f : hitDelay + 0.55f);
+                        if (actor >= 0)
+                        {
+                            int a = actor;
+                            At(st, () => { Lift(a, until); if (!stunned) { StartAttack(a, Now); Act(a, kind); } });
+                        }
+                        if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = st; DebugFirstAngelRound = _v.round; }
+                        hit = stunned ? st + 0.3f : st + hitDelay;
+                        DimFoeSlot(st, until);
+                        NoteFoeSlot(actor, st, until, false);
+                        _foeSlotN++;
+                        _foeFree = until + FoePause;
+                        cursor = Mathf.Max(cursor, _foeFree);
+                        slotActor = actor; slotGuess = guess; lastMonster = actor; lastHero = -1; seq = null;
+                        if (actor >= 0) foeActed.Add(actor);
+                        DebugFoeOtherActs++;
+                    }
+                }
+                if (foeTurn) feelAt = Mathf.Max(hit, now);
                 switch (l.kind)
                 {
+                    case "MonsterTurn":
+                        foeTurn = true; foeTurnSeen = true;
+                        slotActor = NoFoeActor; slotGuess = null; foeActed.Clear();
+                        feelAt = FoeSlotStart(now, cursor); // le souffle du tour des anges, quand le premier prend son moment
+                        break;
+                    case "RoundStarted":
+                        if (foeTurnSeen) feelAt = Mathf.Max(hit, _foeFree - FoePause); // « début du tour » après le dernier ange, pas pendant ses coups
+                        break;
                     case "CardPlayed":
                     {
                         // Rythme : 0,45 s entre deux cartes d'un même héros (les actions se chevauchent), un peu plus quand la main change.
@@ -1898,20 +1950,33 @@ namespace Deck.UI
                         // tombaient presque ensemble (retour bêta du 9 décembre).
                         if (src >= 0 && _unitsById.TryGetValue(src, out UnitW foeCard) && foeCard.monster && ActKindAt(lines, li) == 0)
                         {
-                            seq = null; lastMonster = -1; lastHero = -1;
+                            seq = null; lastMonster = -1; lastHero = -1; slotActor = NoFoeActor; slotGuess = null; // chaque carte de l'ennemi a son moment
                             DebugFoeCards++;
                             break;
                         }
                         // Ma carte part tout de suite, même si les cartes des autres ou les coups des anges sont encore en train d'être montrés.
                         bool mine = _v != null && src >= 0 && src == _v.myUnitId;
-                        float start = mine ? Mathf.Max(now, _myCardNext) : Mathf.Max(now, cursor);
+                        bool foeCardHere = src >= 0 && _unitsById.TryGetValue(src, out UnitW byFoe) && byFoe.monster;
+                        float start = mine ? Mathf.Max(now, _myCardNext) : foeCardHere ? FoeSlotStart(now, cursor) : Mathf.Max(now, cursor);
                         if (mine) _myCardNext = start + 0.3f;
-                        else if (!(_unitsById.TryGetValue(src, out UnitW byFoe) && byFoe.monster)) { DebugLastAllyStart = Mathf.Max(DebugLastAllyStart, start); DebugLastAllyRound = _v.round; } // une carte sans coup de Melchisédech n'est pas une carte de robot
+                        else if (!foeCardHere) { DebugLastAllyStart = Mathf.Max(DebugLastAllyStart, start); DebugLastAllyRound = _v.round; } // une carte sans coup de Melchisédech n'est pas une carte de robot
                         int ak = ActKindAt(lines, li);
                         bool bless = ak != 0 && BlessesAlly(lines, li, src);
                         At(start, () => { StartAttack(src, Now); Act(src, ak); if (bless) ShowClassVfx(src, true); if (!mine) DebugAllyActs++; else DebugMyActAt = Time.unscaledTime; }); // l'encre de classe ne part plus quand on frappe ; seules les bénédictions du Hibou gardent leurs rayons
                         hit = start + hitDelay;
                         cursor = mine ? Mathf.Max(cursor, start + 0.3f) : start + (src == lastHero ? 0.45f : 0.7f);
+                        if (foeCardHere)
+                        {
+                            // une carte d'ennemi sans coup (armure, pouvoir) : son moment à elle, comme un ange, avant la suivante
+                            float until = hit + 0.55f;
+                            At(start, () => Lift(src, until));
+                            DimFoeSlot(start, until);
+                            NoteFoeSlot(src, start, until, false);
+                            _foeSlotN++;
+                            _foeFree = until + FoePause;
+                            cursor = Mathf.Max(cursor, _foeFree);
+                            slotActor = src; slotGuess = null; foeActed.Add(src);
+                        }
                         ResetHeroHits(hit);
                         lastHero = src;
                         lastMonster = -1;
@@ -1926,18 +1991,24 @@ namespace Deck.UI
                             // Les coups du Paradis : élan, coup dessiné sur la carte du héros, impact.
                             if (seq == null || seq.src != l.sourceId || l.sourceId != lastMonster)
                             {
-                                seq = BeginStrikes(lines, li, Mathf.Max(now + 0.15f, cursor));
-                                if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = Mathf.Max(now + 0.15f, cursor); DebugFirstAngelRound = _v.round; }
+                                // un ange à la fois : il attend la fin du moment du précédent (et la pause)
+                                float st = FoeSlotStart(now, cursor);
+                                seq = BeginStrikes(lines, li, st);
+                                seq.slot = ++_foeSlotN;
+                                if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = st; DebugFirstAngelRound = _v.round; }
                                 StrikeElanAt(seq);
+                                NoteFoeSlot(seq.src, seq.start, seq.end, true);
+                                _foeFree = seq.end + FoePause;
+                                cursor = Mathf.Max(cursor, _foeFree);
                                 DebugAngelActs++;
                                 lastMonster = l.sourceId;
+                                slotActor = l.sourceId; slotGuess = null; foeActed.Add(l.sourceId);
                                 lastHero = -1;
                             }
                             hit = ScheduleStrike(seq, l);
                             if (famWait != null) FlushFamiliarHits(famWait, l.targetId, hit); // le familier recule et porte le chiffre à l'impact
-                            cursor = Mathf.Max(cursor, seq.lastHit + 0.45f);
                             Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, hit, true, l.amount, true);
-                            if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(hit, () => ShowClassVfx(hid, false)); } // blessé : griffures, flaque, encre qui ronge
+                            if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(hit, () => WoundVfx(hid)); } // blessé : griffures, flaque, encre qui ronge (une à la fois)
                             feelAt = hit;
                             break;
                         }
@@ -1951,18 +2022,25 @@ namespace Deck.UI
                         }
                         if (fromMonster && l.sourceId != lastMonster)
                         {
-                            float start = Mathf.Max(now + 0.15f, cursor);
+                            // un coup d'ennemi sans planche dessinée : il a aussi son moment, après le précédent
+                            float start = FoeSlotStart(now, cursor);
                             int src = l.sourceId;
                             if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = start; DebugFirstAngelRound = _v.round; }
-                            At(start, () => { StartAttack(src, Now); Act(src, 0); });
-                            DebugAngelActs++;
                             hit = start + hitDelay;
-                            cursor = start + 0.8f;
+                            float until = hit + 0.45f;
+                            At(start, () => { Lift(src, until); StartAttack(src, Now); Act(src, 0); });
+                            DimFoeSlot(start, until);
+                            NoteFoeSlot(src, start, until, false);
+                            _foeSlotN++;
+                            _foeFree = until + FoePause;
+                            cursor = Mathf.Max(cursor, _foeFree);
+                            DebugAngelActs++;
                             lastMonster = l.sourceId;
+                            slotActor = src; slotGuess = null; foeActed.Add(src);
                             lastHero = -1;
                         }
                         Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", UiKit.Red, null, hit, true, l.amount);
-                        if (l.amount > 0 && _unitsById.TryGetValue(l.targetId, out UnitW hurt) && hurt.hero) { int hid = l.targetId; At(hit, () => ShowClassVfx(hid, false)); } // blessé : griffures, flaque, encre qui ronge
+                        if (l.amount > 0 && _unitsById.TryGetValue(l.targetId, out UnitW hurt) && hurt.hero) { int hid = l.targetId; At(hit, () => WoundVfx(hid)); } // blessé : griffures, flaque, encre qui ronge (une à la fois)
                         feelAt = hit;
                         break;
                     }

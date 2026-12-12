@@ -326,7 +326,7 @@ namespace Deck.UI
                         Check(Screen.DebugFallenNow == 0 && Screen.DebugFallCrosses == 0, "relevé, le héros se redresse et les croix s'en vont");
                     }
                 }
-                // 2 quinquies. Un clic pendant les coups des anges les accélère.
+                // 2 quinquies. Espace pendant les coups des anges les accélère (un clic sur la table aussi ; plus un clic sur ma main ou un bouton).
                 bool fastSeen = false;
                 for (int round = 0; round < 60 && !fastSeen; round++)
                 {
@@ -337,10 +337,10 @@ namespace Deck.UI
                     while (!Screen.DebugStrikesPlaying && Time.realtimeSinceStartup - t2 < 0.9f) yield return null;
                     if (!Screen.DebugStrikesPlaying) continue;
                     float ts = Screen.DebugTimeShift;
-                    yield return Click(new Vector2(1100f, 230f));
+                    yield return Key(Key.Space);
                     yield return new WaitForSecondsRealtime(0.3f);
                     fastSeen = true;
-                    Check(Screen.DebugStrikeFastSeen && Screen.DebugTimeShift - ts > 0.2f, "un clic pendant les coups des anges les accélère (+" + (Screen.DebugTimeShift - ts).ToString("0.00") + " s)");
+                    Check(Screen.DebugStrikeFastSeen && Screen.DebugTimeShift - ts > 0.2f, "Espace pendant les coups des anges les accélère (+" + (Screen.DebugTimeShift - ts).ToString("0.00") + " s)");
                 }
                 if (!fastSeen) Debug.Log("[CLIC] (pas de coup d'ange pour essayer l'accélération)");
                 Check(Screen.DebugMaxUnitScale <= 1.081f, "aucune carte de la scène ne dépasse 1,08 (max " + Screen.DebugMaxUnitScale.ToString("0.000") + ")");

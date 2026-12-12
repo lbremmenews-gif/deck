@@ -44,7 +44,9 @@ namespace Deck.UI
         /// <summary>Tests : le dernier refus d'un geste de robot joué un par un.</summary>
         public static string DebugBotRefusal = "";
         private float _botAt = -1f;   // heure du prochain geste d'un robot ; négatif : rien en attente
-        private float _botWaitFrom;   // heure du dernier geste : les robots n'attendent jamais l'écran plus de 6 s
+        private float _botWaitFrom;   // heure du dernier geste : les robots n'attendent jamais l'écran plus de 12 s
+        /// <summary>Le plus long que les robots attendent la fin des animations avant leur geste (secondes).</summary>
+        public const float BotScreenWait = 12f;
         private int _botNext;         // à qui le tour : les robots jouent chacun leur tour, pas l'un après l'autre en entier
 
         private bool Paced => Application.isPlaying && BotPace > 0f && _authority != null && _authority.Game.Phase == FlowPhase.Combat;
@@ -77,8 +79,9 @@ namespace Deck.UI
             // l'un après l'autre, puis les anges (retour des bêta-testeurs du 11 décembre : « les anges tapent avant que les robots
             // jouent leurs cartes » ; avant, les robots jouaient dès le début de la manche, avant même que je lise ma main).
             if (BotsAfterMe && _authority.Game.SeatCanAct(_seat)) { _botAt = now + 0.2f; _botWaitFrom = now; DebugBotsWaited = true; return; }
-            // Les robots laissent l'écran montrer ce qui vient de se passer (coups des anges, carte d'un autre) : 6 s au plus.
-            if (_ui.CombatBusy > 0.5f && now - _botWaitFrom < 6f) { _botAt = now + 0.1f; return; }
+            // Les robots laissent l'écran montrer ce qui vient de se passer (coups des anges, carte d'un autre) : 12 s au plus (6 s avant que les anges
+            // ne frappent l'un après l'autre, le 13 décembre : le tour de trois ou quatre anges en dure souvent plus).
+            if (_ui.CombatBusy > 0.5f && now - _botWaitFrom < BotScreenWait) { _botAt = now + 0.1f; return; }
             List<int> bots = _authority.Players.Where(p => p != _seat).ToList();
             bool acted = false;
             for (int k = 0; k < bots.Count && !acted; k++)
