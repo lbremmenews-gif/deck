@@ -68,6 +68,9 @@ namespace Deck.Rules.Flow
         private int _evStage;
         private bool _evSecret;
         private readonly List<string> _evLines = new List<string>();
+        // le compte rendu du vote en images (EventCard) et, dans _evLines, où s'arrêtent les lignes qu'il montre déjà ; puis le compte rendu affiché
+        private NoticeV _evCard, _noticeCard;
+        private int _evMark;
         private readonly List<string> _usedEvents = new List<string>();
         // hôtel
         private sealed class ShopItem { public string Kind; public ArcanaCard Card; public Mention Mention; public Fiole Fiole; public int Price; public bool Sold; }
@@ -236,6 +239,7 @@ namespace Deck.Rules.Flow
         {
             _noticeId++;
             _noticeTitle = title;
+            _noticeCard = null;
             _noticeLines = lines.Where(s => !string.IsNullOrEmpty(s)).ToList();
             foreach (string s in _noticeLines) Say("compte_rendu", s);
             // le Conseil relit les comptes rendus du chapitre (événements, épreuves) pour en débattre
@@ -967,6 +971,7 @@ namespace Deck.Rules.Flow
         private void BeginTreasure(string title, string text)
         {
             if (!_inTreasure) _evLines.Clear();
+            _evCard = null;
             _inTreasure = true;
             Phase = FlowPhase.Event;
             _evSecret = false; _extraCast = false; _eventCardTier = -1; _evVote = null;
@@ -992,6 +997,7 @@ namespace Deck.Rules.Flow
             _evStage = 0; _chest = null; _insignes = null; _insigneFor = -1; _eventCardTier = -1; _eventCardsFor = null;
             _extraCast = false;
             _evLines.Clear();
+            _evCard = null;
             _evBallot = Enumerable.Repeat(-2, N).ToArray();
             if (secret) _ev = FlowContent.SecretEvent(Chapter);
             else
@@ -1141,6 +1147,7 @@ namespace Deck.Rules.Flow
                 }
                 foreach (string s in o.Lines)
                     if (!s.StartsWith("Vote à patte levée") && !s.StartsWith("Décompte :")) _evLines.Add(s);
+                _evCard = EventCard(o, r, pub); _evMark = _evLines.Count;
                 if (o.Searched != null) _evLines.Add("Dans ses poches : " + string.Join(", ", o.Searched) + ".");
                 if (_ev.Personal || _ev.Doors) { }
                 else if (r.Tie) Narrate("vote_egalite");
@@ -1227,6 +1234,32 @@ namespace Deck.Rules.Flow
 
         public const int ClueConsolation = 15;
 
+        /// <summary>
+        /// Le compte rendu d'un vote d'événement en images (Loïc, 12 déc. : « ce genre d'écran avec que du texte est illisible, rends ça plus
+        /// simple avec moins de mots ») : la voix de chacun, le désigné ou l'option qui l'emporte, ce que chacun reçoit, et peu de mots.
+        /// Null quand il n'y a rien à montrer ainsi (Les Backrooms, un choix de chacun pour soi) : l'écran garde les lignes.
+        /// </summary>
+        private NoticeV EventCard(EventOutcome o, VoteResult r, bool pub)
+        {
+            if (_ev == null || _ev.Doors || _ev.Personal) return null;
+            var c = new NoticeV();
+            bool designate = _ev.Mode == VoteMode.Designate;
+            if (pub) for (int i = 0; i < N; i++) c.votes.Add(_evBallot[i] >= 0 ? _evBallot[i] : -1);
+            else for (int i = 0; i < r.Tally.Length && i < _ev.Options.Count; i++) c.tally.Add(r.Tally[i]);
+            if (designate) c.focus = o.Designated >= 0 ? o.Designated : r.Winner;
+            else { foreach (VoteOption op in _ev.Options) c.choices.Add(op.Label); c.winner = r.Winner; }
+            c.stamp = o.Stamp ?? ""; c.verdict = o.Verdict ?? "";
+            foreach (KeyValuePair<int, string> kv in o.JudgeRelics)
+                if (Cat.Relics.TryGetValue(kv.Value, out Relic rel)) c.gifts.Add(new GiftV { player = kv.Key, kind = "relique", id = rel.Id, name = rel.Name, text = rel.Text });
+            foreach (KeyValuePair<int, int> kv in o.JudgeGold) c.gifts.Add(new GiftV { player = kv.Key, kind = "or", name = kv.Value + " pièces", text = "Rien à sa taille." });
+            if (o.JudgeCard != null && c.focus >= 0 && Cat.Cards.TryGetValue(o.JudgeCard, out ArcanaCard cd))
+                c.gifts.Add(new GiftV { player = c.focus, kind = "carte", id = cd.Id, name = cd.Name, text = "Une Malédiction dans son deck." });
+            c.gifts.Sort((a, b) => a.player.CompareTo(b.player));
+            if (o.Short != null) c.rest.AddRange(o.Short);
+            else foreach (string s in o.Lines) if (!s.StartsWith("Vote à patte levée") && !s.StartsWith("Décompte :")) c.rest.Add(s);
+            return c;
+        }
+
         private void FinishEvent(int winner)
         {
             if (_inTreasure)
@@ -1240,6 +1273,8 @@ namespace Deck.Rules.Flow
                 return;
             }
             Notice(_ev.Name, _evLines);
+            if (_evCard != null) { _evCard.rest.AddRange(_evLines.Skip(Math.Min(_evMark, _evLines.Count))); _noticeCard = _evCard; }
+            _evCard = null;
             bool dig = _evSecret && winner == 0;
             int tier = _eventCardTier; _eventCardTier = -1;
             bool fight = _fightAfterEvent; _fightAfterEvent = false;
@@ -1413,8 +1448,33 @@ namespace Deck.Rules.Flow
             AfterVerdict(r, lines);
             _trib = null;
             Notice("Le tribunal", lines);
+            _noticeCard = TribunalCard(r, lines);
             AfterHotel();
             return true;
+        }
+
+        /// Le compte rendu du tribunal en images : le compte de chacun au-dessus de sa carte (vote secret, on ne dit pas qui), le condamné
+        /// soulevé et tamponné, une phrase courte, ce qu'il reste à dire.
+        private NoticeV TribunalCard(TribunalResult r, List<string> lines)
+        {
+            var c = new NoticeV();
+            for (int i = 0; i < N; i++) c.tally.Add(i < r.Tally.Length ? r.Tally[i] : 0);
+            if (!r.Convicted) { c.verdict = "Pas de majorité. Personne n'est condamné."; }
+            else if (r.WasPossessed)
+            {
+                c.focus = r.Accused; c.stamp = "DÉLIVRÉ"; c.verdict = "C'était lui.";
+                c.rest.Add("Il en sort. La table souffle et se soigne.");
+                c.rest.Add("Mais Melchisédech est entré dans une autre âme.");
+            }
+            else
+            {
+                c.focus = r.Accused; c.stamp = "INNOCENT"; c.verdict = "Ce n'était pas lui.";
+                if (Cat.Cards.TryGetValue("opprobre", out ArcanaCard cd)) c.gifts.Add(new GiftV { player = r.Accused, kind = "carte", id = cd.Id, name = cd.Name, text = "Une Malédiction dans son deck." });
+                c.rest.Add("La Dîme monte.");
+            }
+            if (r.Abstentions > 0) c.rest.Add("Fiches blanches : " + r.Abstentions + ".");
+            foreach (string l in lines) if (l.StartsWith("Les fiches de la Taupe")) c.rest.Add("Les fiches de la Taupe ne valent plus rien : on les brûle.");
+            return c;
         }
 
         // ================= Fin =================
@@ -1752,6 +1812,13 @@ namespace Deck.Rules.Flow
             FillGrid(v, seat);
             for (int i = 0; i < me.Deck.Count; i++) v.deck.Add(CardOf(me.Deck[i], i));
             v.notice = new NoticeV { id = _noticeId, title = _noticeTitle, lines = new List<string>(_noticeLines) };
+            if (_noticeCard != null)
+            {
+                NoticeV c = _noticeCard, n = v.notice;
+                n.votes = new List<int>(c.votes); n.choices = new List<string>(c.choices); n.tally = new List<int>(c.tally);
+                n.focus = c.focus; n.winner = c.winner; n.stamp = c.stamp; n.verdict = c.verdict; n.rest = new List<string>(c.rest);
+                n.gifts = c.gifts.Select(g => new GiftV { player = g.player, kind = g.kind, id = g.id, name = g.name, text = g.text }).ToList();
+            }
 
             // la carte du chapitre (toujours envoyée : l'onglet CARTE s'ouvre à tout moment)
             foreach (MapNode n in Nodes)

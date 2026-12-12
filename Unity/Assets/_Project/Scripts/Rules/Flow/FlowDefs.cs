@@ -590,6 +590,29 @@ namespace Deck.Rules.Flow
         public int id;                    // augmente à chaque nouveau compte rendu : l'écran l'affiche une fois
         public string title = "";
         public List<string> lines = new List<string>();
+        // Le compte rendu d'un vote, à montrer en images plutôt qu'en phrases (Loïc, 12 déc. : « ce genre d'écran avec que du texte est
+        // illisible, rends ça plus simple avec moins de mots ») : vide pour un compte rendu ordinaire, qui garde ses lignes.
+        public List<int> votes = new List<int>();      // la voix de chaque joueur, à patte levée : option, ou joueur nommé (choices vide) ; -1 : rien
+        public List<string> choices = new List<string>(); // les options du vote (vide quand on désigne un joueur)
+        public List<int> tally = new List<int>();      // vote secret : le compte par option, sans dire qui
+        public int focus = -1;                         // le joueur désigné, mis en avant
+        public int winner = -1;                        // l'option qui l'emporte (vote sur des options)
+        public string stamp = "";                      // le tampon posé sur le désigné (« DÉLIVRÉ », « INNOCENT »)
+        public string verdict = "";                    // une phrase courte, en grand
+        public List<GiftV> gifts = new List<GiftV>();  // ce que chacun reçoit, en petites cartes
+        public List<string> rest = new List<string>(); // ce qui reste à dire, en peu de mots
+        public bool HasCard => votes.Count > 0 || tally.Count > 0 || focus >= 0 || gifts.Count > 0 || verdict.Length > 0;
+    }
+
+    /// Un cadeau d'un compte rendu : une relique, une carte (l'Opprobre), des pièces.
+    [Serializable]
+    public sealed class GiftV
+    {
+        public int player = -1;
+        public string kind = "";   // "relique", "carte", "or"
+        public string id = "";
+        public string name = "";
+        public string text = "";
     }
 
     /// Ce que seul le possédé voit, à tout moment : sa bourse, son objectif, sa boutique.

@@ -599,6 +599,8 @@ namespace Deck.UI
         {
             // un avis de la carte (Un ange majeur, le Trésor, le Sacre…) se lit dans son lieu, en plein écran (CombatScreen.MapScenes.cs)
             if (DrawNoticeScene(seat, notice)) return;
+            // le compte rendu d'un vote : en images, avec peu de mots (CombatScreen.Report.cs)
+            if (DrawReportCard(seat, notice)) return;
             DebugNoticeSceneId = "";
             int id = notice.id;
             Image veil = Img(_noticeLayer, "__aucun", "Voile");
