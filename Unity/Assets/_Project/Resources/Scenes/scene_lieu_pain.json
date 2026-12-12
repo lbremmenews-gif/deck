@@ -1,0 +1,170 @@
+{
+ "id": "lieu_pain",
+ "layout": "objets",
+ "decor": "scene_lieu_pain",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_lieu_pain_fumee_0",
+    "scene_lieu_pain_fumee_1"
+   ],
+   "durees": [
+    0.8,
+    0.8
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 545,
+   "w": 160,
+   "h": 150,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.3,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_pain_mouche_0",
+    "scene_lieu_pain_mouche_1",
+    "scene_lieu_pain_mouche_2",
+    "scene_lieu_pain_mouche_1"
+   ],
+   "durees": [
+    0.3,
+    0.3,
+    0.3,
+    0.3
+   ],
+   "sons": [
+    "",
+    "",
+    "",
+    ""
+   ],
+   "volume": 0.4,
+   "x": 430,
+   "y": 600,
+   "w": 200,
+   "h": 120,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    8.8
+   ],
+   "sons": [
+    "tasse",
+    ""
+   ],
+   "volume": 0.1,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 2,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_nuage"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 185,
+   "y": 113,
+   "w": 250,
+   "h": 94,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 47,
+   "bx": 260,
+   "alphaMin": 0.75,
+   "alphaT": 11,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 450,
+   "y": 610,
+   "w": 820,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 26,
+   "bobT": 13,
+   "bx": 30,
+   "alphaMin": 0.35,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 470,
+   "y": 520,
+   "w": 700,
+   "h": 640,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -30,
+   "bobT": 17,
+   "bx": -24,
+   "alphaMin": 0.2,
+   "alphaT": 7,
+   "phase": 3,
+   "devant": false
+  }
+ ]
+}

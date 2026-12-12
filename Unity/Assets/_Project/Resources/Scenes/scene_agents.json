@@ -1,0 +1,156 @@
+{
+ "id": "agents",
+ "layout": "objets",
+ "decor": "scene_agents",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_agents_stylo",
+   "x": 250,
+   "y": 730,
+   "w": 260,
+   "h": 260,
+   "tagX": 230,
+   "tagY": 930,
+   "tagW": 330,
+   "tagH": 118,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "clic"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_agents_lunettes",
+   "x": 620,
+   "y": 770,
+   "w": 300,
+   "h": 180,
+   "tagX": 620,
+   "tagY": 930,
+   "tagW": 330,
+   "tagH": 118,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "clic"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 760,
+   "y": 334,
+   "w": 320,
+   "h": 320,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.7,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_agents_bruine_0",
+    "scene_agents_bruine_1",
+    "scene_agents_bruine_2"
+   ],
+   "durees": [
+    0.09,
+    0.09,
+    0.09
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 710,
+   "y": 680,
+   "w": 660,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    "scene_agents_flash",
+    ""
+   ],
+   "durees": [
+    5.2,
+    0.12,
+    0.3
+   ],
+   "sons": [
+    "",
+    "souffle",
+    ""
+   ],
+   "volume": 0.3,
+   "x": 435,
+   "y": 500,
+   "w": 870,
+   "h": 1000,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": true
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    7.8
+   ],
+   "sons": [
+    "grillons",
+    ""
+   ],
+   "volume": 0.15,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

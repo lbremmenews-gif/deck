@@ -1,0 +1,3123 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Authority;
+using FK = Deck.Rules.Flow.IntentKind;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// L'écran de jeu, disposé comme les jeux de deck du genre mais entièrement dans la DA :
+    /// héros à gauche, anges à droite avec leur intention, main en éventail en bas, orbe d'énergie, pioche, défausse,
+    /// bouton de fin de tour ; puis, hors combat, butin, carte du chapitre, événement, camp et vote sur le même décor.
+    /// Il ne lit que la PlayerView et n'émet que des PlayerIntent : il marche pareil en local et en ligne.
+    /// Toutes les positions sont données sur une toile de 1920 × 1080 (origine en haut à gauche), comme la maquette.
+    /// Le mouvement avance par pas de 1/12 s, avec un léger tremblement, comme le reste de la DA.
+    /// </summary>
+    public sealed partial class CombatScreen : MonoBehaviour
+    {
+        public event Action<PlayerIntent> IntentChosen;
+        public event Action<int> SeatChosen;
+        public event Action NewGameRequested;
+        public event Action BotsToggled;
+        public event Action LengthToggled;
+
+        public const float StageW = 1920f, StageH = 1080f;
+        private const float TableY = 722f;
+        private const float HandCardW = 208f, HoverCardW = 280f, FaceW = 384f, FaceH = 600f;
+
+        public static float Step(float t) => Mathf.Floor(t * 12f) / 12f;
+        private static float Ease(float x) { x = Mathf.Clamp01(x); return 1f - Mathf.Pow(1f - x, 3f); }
+
+        private float _timeShift;
+        private bool _stampRewardSeen;
+        private float _stampRewardAt;
+        /// <summary>Pour le test : nombre de fois où la file des tampons a été jetée à la fin d'un combat.</summary>
+        public int DebugStampQueueDrops;
+        private float Now => Juice.Now + _timeShift; // figée pendant les arrêts sur image
+
+        private GreyboxArt _art;
+        private Camera _cam;
+        private RectTransform _root, _stage;
+        private RectTransform _back, _units, _pets, _hud, _hand, _fx, _aim, _phase, _banner, _seatBar, _popup;
+        private RectTransform _focusLayer;
+        private Image _focusVeil;
+        private Image _decor;
+
+        // HUD
+        private TextMeshProUGUI _chapterT, _roundT, _corrT, _journalT, _energyT, _drawT, _discardT, _pioLabel, _defLabel, _endT;
+        private Image _corrFill, _endImg;
+        private Button _endBtn;
+        private RectTransform _endRt, _powersRt, _journalRt;
+        private TextMeshProUGUI _powersT;
+        private Button _powersBtn;
+
+        private PlayerView _v;
+        private IReadOnlyList<EventLine> _log = Array.Empty<EventLine>();
+        private GreyboxUI.SeatBarInfo _seats = new GreyboxUI.SeatBarInfo();
+        private string _status = "";
+        private bool _statusError;
+        private string _seatSignature = "";
+        private string _phaseSignature = "", _phaseCore = "";
+        public int DebugBoardKeptScene;
+        public bool FusainDecor;
+
+        // ------------------------------------------------------------------ construction
+
+        public void Build(RectTransform root, Camera cam, GreyboxArt art)
+        {
+            _root = root;
+            _cam = cam;
+            _art = art;
+            FusainDecor = art == null || !art.tableSombre;
+
+            // Décor : couvre tout l'écran, quelle que soit sa forme.
+            RectTransform decorBox = UiKit.Rect("Décor", root);
+            UiKit.Stretch(decorBox);
+            decorBox.gameObject.AddComponent<RectMask2D>();
+            _decor = Img(decorBox, FusainDecor ? "decor_combat_fusain" : "decor_combat", "Décor plein écran");
+            _decor.color = _decor.sprite != null ? Color.white : UiKit.Cream;
+            var fit = _decor.gameObject.AddComponent<AspectRatioFitter>();
+            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fit.aspectRatio = StageW / StageH;
+
+            _stage = UiKit.Rect("Toile 1920x1080", root);
+            _stage.anchorMin = _stage.anchorMax = new Vector2(0.5f, 0.5f);
+            _stage.pivot = new Vector2(0.5f, 0.5f);
+            _stage.sizeDelta = new Vector2(StageW, StageH);
+
+            _chapterLayer = Layer("Décor du chapitre");
+            _back = Layer("Encre derrière les cartes");
+            _units = Layer("Héros et anges");
+            // les familiers (et leurs étiquettes « Morsure 3 ») devant les héros, mais sous la main : une carte survolée les couvre
+            _pets = Layer("Familiers");
+            _hud = Layer("Table");
+            _hand = Layer("Main");
+            RectTransform veilLayer = Layer("Voile du coup");
+            _focusLayer = Layer("Carte en vedette");
+            _fx = Layer("Effets");
+            _aim = Layer("Visée");
+            RectTransform feelLayer = Layer("Ressenti");
+            _phase = Layer("Hors combat");
+            _banner = Layer("Bandeau");
+            _seatBar = Layer("Sièges (test local)");
+            _noticeLayer = Layer("Compte rendu");
+            _memoryLayer = Layer("Souvenir interdit");
+            // les fenêtres (menu Échap, grilles de cartes) passent devant un compte rendu ou un souvenir resté à l'écran
+            _popup = Layer("Fenêtres");
+            RectTransform readerLayer = Layer("Lecteur");
+            if (!_colOnly)
+            {
+                Juice.Bind(feelLayer, art != null ? art.font : null, art != null ? art.fontBold : null);
+                Narrator.Bind(readerLayer, art != null ? art.font : null);
+            }
+
+            _focusVeil = Img(veilLayer, "__aucun", "Voile");
+            _focusVeil.sprite = null;
+            PlaceTL(_focusVeil.rectTransform, -400, -400, StageW + 800, StageH + 800);
+            _focusVeil.color = new Color(0.114f, 0.102f, 0.137f, 0f);
+
+            BuildBanner();
+            BuildHud();
+            BuildAim();
+            FitStage();
+        }
+
+        // ------------------------------------------------------------------ décor animé du chapitre (combat)
+
+        private RectTransform _chapterLayer;
+        private SheetPlayer _chapterDecor;
+        private string _chapterDecorId = "";
+        private Texture2D _fightSheet;
+        private string _fightMiss = "";
+
+        /// <summary>
+        /// En combat, la planche du chapitre (Art/Decors/decor_combat_&lt;chapitre&gt;.png) s'anime derrière les héros et les anges,
+        /// étirée sur toute la scène ; le grand soleil générique disparaît alors du fond au fusain (lavis et ligne de sol gardés).
+        /// </summary>
+        private void UpdateChapterDecor(bool combat)
+        {
+            if (_chapterLayer == null) return;
+            string id = combat && Flow != null ? Flow.chapterId ?? "" : "";
+            // Un décor par combat : Resources/Decors/decor_combat_<rencontre>.png (12 images, 4 x 3, 6 images par seconde),
+            // chargé à la demande pour ne garder qu'une planche en mémoire. Sans planche pour la rencontre : celle du chapitre.
+            string fight = combat && Flow != null && Flow.combat != null ? Flow.combat.encounterId ?? "" : "";
+            bool own = false;
+            Texture2D sheet = null;
+            if (fight.Length > 0)
+            {
+                if (fight == _chapterDecorId) { sheet = _fightSheet; own = sheet != null; }
+                else if (fight != _fightMiss) { sheet = Resources.Load<Texture2D>("Decors/decor_combat_" + fight); own = sheet != null; if (!own) _fightMiss = fight; }
+            }
+            if (own) id = fight;
+            else sheet = _art != null && id.Length > 0 ? _art.Decor("combat", id) : null;
+            if (sheet == null) id = "";
+            if (id != _chapterDecorId)
+            {
+                _chapterDecorId = id;
+                if (_chapterDecor != null) DestroyNow(_chapterDecor.gameObject);
+                _chapterDecor = null;
+                if (_fightSheet != null && _fightSheet != sheet) Resources.UnloadAsset(_fightSheet);
+                _fightSheet = own ? sheet : null;
+                if (sheet != null)
+                {
+                    _chapterDecor = own ? SheetPlayer.Make(_chapterLayer, "Décor " + id, sheet, 4, 3) : SheetPlayer.Make(_chapterLayer, "Décor " + id, sheet);
+                    if (own) _chapterDecor.fps = 6f;
+                    UiKit.Stretch((RectTransform)_chapterDecor.transform);
+                }
+                if (_decor != null && FusainDecor && _art != null)
+                {
+                    Sprite s = _art.Ui(sheet != null ? "decor_combat_fusain_nu" : "decor_combat_fusain");
+                    if (s != null) _decor.sprite = s;
+                }
+            }
+            _chapterLayer.gameObject.SetActive(_chapterDecor != null);
+        }
+
+        private RectTransform _topStage;
+
+        /// <summary>
+        /// Toile du dessus (mêmes repères 1920 x 1080), posée au-dessus des effets de classe de GreyboxUI :
+        /// les mots tamponnés, le compteur d'enchaînement et le sous-titre du Lecteur ne passent jamais sous la grande carte d'un coup.
+        /// </summary>
+        public void BuildTop(Transform parent)
+        {
+            _topStage = UiKit.Rect("Toile du dessus 1920x1080", parent);
+            _topStage.anchorMin = _topStage.anchorMax = new Vector2(0.5f, 0.5f);
+            _topStage.pivot = new Vector2(0.5f, 0.5f);
+            _topStage.sizeDelta = new Vector2(StageW, StageH);
+            RectTransform feel = UiKit.Rect("Ressenti", _topStage); UiKit.Stretch(feel);
+            RectTransform reader = UiKit.Rect("Lecteur", _topStage); UiKit.Stretch(reader);
+            Juice.Bind(feel, _art != null ? _art.font : null, _art != null ? _art.fontBold : null);
+            Narrator.Bind(reader, _art != null ? _art.font : null);
+            FitStage();
+        }
+
+        private RectTransform Layer(string name)
+        {
+            RectTransform rt = UiKit.Rect(name, _stage);
+            UiKit.Stretch(rt);
+            return rt;
+        }
+
+        private void OnRectTransformDimensionsChange() => FitStage();
+
+        private void FitStage()
+        {
+            if (_root == null || _stage == null) return;
+            Rect r = _root.rect;
+            if (r.width < 1f || r.height < 1f) return;
+            float s = Mathf.Min(r.width / StageW, r.height / StageH);
+            _stage.localScale = new Vector3(s, s, 1f);
+            if (_topStage != null) _topStage.localScale = new Vector3(s, s, 1f);
+            Vector2 shake = Juice.ShakeOffset;
+            _stage.anchoredPosition = new Vector2(shake.x * s, -shake.y * s);
+        }
+
+        // ------------------------------------------------------------------ petites fabriques
+
+        private static void Place(RectTransform rt, float cx, float cy, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(w, h);
+            rt.anchoredPosition = new Vector2(cx, -cy);
+        }
+
+        private static void PlaceTL(RectTransform rt, float x, float y, float w, float h) => Place(rt, x + w * 0.5f, y + h * 0.5f, w, h);
+
+        /// <summary>Place un enfant par rapport au centre de son parent (y vers le bas).</summary>
+        private static void Local(RectTransform rt, float x, float y, float w, float h)
+        {
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(w, h);
+            rt.anchoredPosition = new Vector2(x, -y);
+        }
+
+        private Image Img(Transform parent, string sprite, string name = null)
+        {
+            RectTransform rt = UiKit.Rect(name ?? sprite, parent);
+            var im = rt.gameObject.AddComponent<Image>();
+            im.sprite = _art != null ? _art.Ui(sprite) : null;
+            im.raycastTarget = false;
+            if (im.sprite == null) im.color = new Color(0.93f, 0.89f, 0.78f, 1f);
+            return im;
+        }
+
+        private TextMeshProUGUI Txt(Transform parent, string s, float size, Color c, bool bold = false, TextAlignmentOptions align = TextAlignmentOptions.Center, float spacing = 0f)
+        {
+            TextMeshProUGUI t = UiKit.Text(parent, s, size, c);
+            if (_art != null)
+            {
+                TMP_FontAsset f = bold ? (_art.fontBold != null ? _art.fontBold : _art.font) : _art.font;
+                if (f != null) t.font = f;
+            }
+            if (bold && (_art == null || _art.fontBold == null)) t.fontStyle = FontStyles.Bold;
+            t.alignment = align;
+            t.characterSpacing = spacing;
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.overflowMode = TextOverflowModes.Overflow;
+            return t;
+        }
+
+        private static string Caps(string s) => (s ?? "").ToUpperInvariant();
+
+        private Button KitButton(Transform parent, string sprite, string label, float cx, float cy, float w, float h, float size, Color textColor, Action onClick)
+        {
+            Image im = Img(parent, sprite, "Bouton " + label);
+            Place(im.rectTransform, cx, cy, w, h);
+            return MakeButton(im, label, size, textColor, onClick);
+        }
+
+        private Button MakeButton(Image im, string label, float size, Color textColor, Action onClick)
+        {
+            im.raycastTarget = true;
+            var b = im.gameObject.AddComponent<Button>();
+            b.targetGraphic = im;
+            ColorBlock cb = b.colors;
+            cb.highlightedColor = new Color(1f, 0.96f, 0.86f);
+            cb.pressedColor = new Color(0.86f, 0.80f, 0.70f);
+            cb.disabledColor = new Color(0.72f, 0.70f, 0.66f, 1f);
+            cb.fadeDuration = 0.05f;
+            b.colors = cb;
+            b.onClick.AddListener(() => Sfx.Varied("clic", 0.6f, 0.05f));
+            if (onClick != null) b.onClick.AddListener(() => onClick());
+            TextMeshProUGUI t = Txt(im.transform, label, size, textColor, true, TextAlignmentOptions.Center, size * 0.12f);
+            UiKit.Stretch(t.rectTransform);
+            t.margin = new Vector4(10f, 0f, 16f, 10f); // les boutons du kit portent leur ombre en bas à droite
+            t.name = "Libellé";
+            return b;
+        }
+
+        private RectTransform Bar(Transform parent, float x, float y, float w, float h, out Image fill, out TextMeshProUGUI label, bool fine = false)
+        {
+            RectTransform bar = UiKit.Rect("Barre de vie", parent);
+            Local(bar, x, y, w, h);
+            string pre = fine ? "barre_fine_" : "barre_";
+            Image bg = Img(bar, pre + "fond");
+            UiKit.Stretch(bg.rectTransform);
+            fill = Img(bar, pre + "plein");
+            UiKit.Stretch(fill.rectTransform);
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Horizontal;
+            if (fill.sprite == null) fill.color = UiKit.Red;
+            Image contour = Img(bar, pre + "contour");
+            UiKit.Stretch(contour.rectTransform);
+            if (contour.sprite == null) contour.color = new Color(0, 0, 0, 0);
+            label = Txt(bar, "", fine ? h * 0.85f : h * 0.72f, UiKit.Cream, true);
+            UiKit.Stretch(label.rectTransform);
+            label.outlineWidth = 0.28f;
+            label.outlineColor = UiKit.Ink;
+            if (fine)
+            {
+                // Sous les cartes : chiffres clairs sur le rouge, et le vide de la barre en sombre pour qu'ils se lisent aussi dessus
+                // (avant : encre sur rouge, illisible). Le texte a sa propre boîte, plus haute que la barre : rien n'est rogné.
+                bg.color = new Color(0.27f, 0.25f, 0.3f, 1f);
+                label.color = UiKit.Cream; label.outlineColor = UiKit.Ink; label.outlineWidth = 0.2f;
+                label.fontSize = h * 0.8f;
+                label.rectTransform.offsetMin = new Vector2(0f, -6f); label.rectTransform.offsetMax = new Vector2(0f, 6f);
+            }
+            return bar;
+        }
+
+        // ------------------------------------------------------------------ bandeau, table
+
+
+        private void BuildHud()
+        {
+            // Journal : une ligne discrète sous le bandeau, sans cadre ; un clic déplie l'historique.
+            Image j = Img(_hud, "__aucun", "Journal");
+            j.sprite = null;
+            j.color = new Color(0, 0, 0, 0);
+            PlaceTL(j.rectTransform, 300, 124, 760, 34);
+            _journalRt = j.rectTransform;
+            j.raycastTarget = true;
+            var jb = j.gameObject.AddComponent<Button>();
+            jb.transition = Selectable.Transition.None;
+            jb.onClick.AddListener(ShowHistoryPopup);
+            _journalT = Txt(j.transform, "", 17, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+            UiKit.Stretch(_journalT.rectTransform);
+            _journalT.fontStyle = FontStyles.Italic;
+            _journalT.overflowMode = TextOverflowModes.Ellipsis;
+
+            // Énergie au-dessus de la pioche, en bas à gauche ; défausse en bas à droite ; fin du tour au-dessus.
+            Image orb = Img(_hud, "orbe_energie", "Orbe d'énergie");
+            Place(orb.rectTransform, 163, 890, 122, 122);
+            _energyT = Txt(orb.transform, "", 34, UiKit.Ink, true);
+            UiKit.Stretch(_energyT.rectTransform);
+
+            Image draw = Img(_hud, "pile_pioche", "Pioche");
+            Place(draw.rectTransform, 62, 1008, 72, 88);
+            Image dn = Img(draw.transform, "pastille_nombre", "Nombre");
+            Local(dn.rectTransform, 27, 33, 34, 34);
+            _drawT = Txt(dn.transform, "", 17, UiKit.Ink, true);
+            UiKit.Stretch(_drawT.rectTransform);
+            MakeClickable(draw, () => ShowPile(0));
+            _pioLabel = Txt(_hud, "", 1, UiKit.Ink);
+            _pioLabel.gameObject.SetActive(false);
+
+            Image disc = Img(_hud, "pile_defausse", "Défausse");
+            Place(disc.rectTransform, 1852, 1008, 72, 88);
+            Image dd = Img(disc.transform, "pastille_nombre", "Nombre");
+            Local(dd.rectTransform, -27, 33, 34, 34);
+            _discardT = Txt(dd.transform, "", 17, UiKit.Ink, true);
+            UiKit.Stretch(_discardT.rectTransform);
+            MakeClickable(disc, () => ShowPile(1));
+            _defLabel = Txt(_hud, "", 1, UiKit.Ink);
+            _defLabel.gameObject.SetActive(false);
+
+            _endBtn = KitButton(_hud, "bouton_jaune", "FIN DU TOUR", 1715, 890, 230, 76, 24, UiKit.Ink, OnEndTurn);
+            _endImg = (Image)_endBtn.targetGraphic;
+            _endRt = _endImg.rectTransform;
+            _endT = _endBtn.GetComponentInChildren<TextMeshProUGUI>();
+            _endT.enableAutoSizing = true; _endT.fontSizeMin = 14; _endT.fontSizeMax = 22; _endT.characterSpacing = 6f;
+            BuildExhaustAndVeil();
+        }
+
+        // ------------------------------------------------------------------ rendu
+
+        public void SetStatus(string text, bool error)
+        {
+            _status = (DebugBar || error) ? (text ?? "") : ""; // messages de travail : dans l'éditeur ou avec F1 ; les erreurs restent visibles
+            _statusError = error;
+            if (error) ReturnPending(); // demande refusée : la carte partie trop tôt revient dans la main
+            UpdateJournal();
+        }
+
+        /// <summary>Affiche la vue du joueur. newLines : événements arrivés depuis le dernier affichage de ce même siège (pour animer).</summary>
+        public void Render(PlayerView view, IReadOnlyList<EventLine> log, GreyboxUI.SeatBarInfo seats, IReadOnlyList<EventLine> newLines, bool animate)
+        {
+            // Trop d'événements d'un coup (retour sur un siège après une longue absence) : on affiche l'état sans rejouer tout l'historique.
+            // (Le seuil était de 8 : en partie avec trois robots, presque chaque lot le dépassait et plus rien n'était animé.)
+            DebugRenders++;
+            bool backlog = newLines != null && newLines.Count(l => l.kind == "CardPlayed") > BacklogCards;
+            if (LogBatches && newLines != null && newLines.Count > 0) Debug.Log("[LOT] " + newLines.Count + " lignes, " + newLines.Count(l => l.kind == "CardPlayed") + " cartes jouées, " + newLines.Count(l => l.kind == "Damaged") + " dégâts, animé " + animate + (backlog ? " (trop d'un coup : rien n'est rejoué)" : ""));
+            if (backlog) animate = false;
+            bool seatChanged = _v == null || view == null || _v.playerId != view.playerId;
+            _v = view;
+            if (seatChanged) { _finaleUntil = -10f; _lastWasCombat = false; }
+            // Les tampons du combat (et de son dernier coup, qui arrive avec l'écran des paquets) : jamais sur la carte, un vote ou le Bagage.
+            int stampPhase = view != null && view.hasFlow && view.flow != null ? view.flow.phase : (int)Deck.Rules.Flow.FlowPhase.Combat;
+            // Sur l'écran de Victoire : seul le tampon du dernier coup passe (0,8 s après la fin du combat) ; ceux qui attendaient en file sont
+            // jetés, sinon ils sortaient un par seconde sur l'en-tête de la feuille.
+            bool stampReward = stampPhase == (int)Deck.Rules.Flow.FlowPhase.Reward;
+            if (stampReward && !_stampRewardSeen) { _stampRewardSeen = true; _stampRewardAt = Time.realtimeSinceStartup; Juice.DropQueuedStamps(); DebugStampQueueDrops++; }
+            if (!stampReward) _stampRewardSeen = false;
+            Juice.StampsOn = stampPhase == (int)Deck.Rules.Flow.FlowPhase.Combat || stampPhase == (int)Deck.Rules.Flow.FlowPhase.Over
+                || (stampReward && Time.realtimeSinceStartup - _stampRewardAt < 0.8f);
+            _log = log ?? Array.Empty<EventLine>();
+            _seats = seats ?? new GreyboxUI.SeatBarInfo();
+            if (seatChanged) { CancelAim(); ClosePopup(); }
+            // les cartes qui vont recevoir un coup dans ce lot : leur vie ne bouge qu'à l'impact (UpdateUnit, LandHit), y compris dans la colonne des autres
+            _holdHp.Clear();
+            if (animate && !seatChanged && newLines != null && view != null && view.phase == "Combat" && !view.over)
+                foreach (EventLine l in newLines) if (l.kind == "Damaged" && l.targetId >= 0) _holdHp.Add(l.targetId);
+
+            DrawSeatBar();
+            UpdateBanner();
+            UpdateJournal();
+            bool combat = view != null && view.phase == "Combat" && !view.over;
+            Narrator.Bottom = view != null && !combat;
+            if (!combat && _fioleAim >= 0) { _fioleAim = -1; ShowFiolePrompt(null); }
+            if (combat) _fioleMenu = -1;
+            if (animate && !seatChanged && newLines != null && newLines.Any(l => l.kind == "main" && l.key == "main_s_abat")) HandFall(view?.flow);
+            bool fed = false;
+            // Après un combat (souvenirs, fin de partie), la scène reste dessous, figée sous un voile.
+            bool scene = combat || (view != null && view.hasFlow && view.flow != null && (view.over || view.flow.phase == (int)Deck.Rules.Flow.FlowPhase.Reward));
+            _hud.gameObject.SetActive(scene);
+            _banner.gameObject.SetActive(true); // « Nouveau héros » le cache le temps de son écran (DrawUnlock)
+            _units.gameObject.SetActive(scene);
+            _back.gameObject.SetActive(scene);
+            _focusLayer.gameObject.SetActive(combat);
+            UpdateChapterDecor(scene);
+            _hand.gameObject.SetActive(scene);
+            _aim.gameObject.SetActive(combat);
+            if (combat)
+            {
+                SyncUnits(view, animate && !seatChanged);
+                SyncHand(view, animate && !seatChanged);
+                UpdateHud(view);
+                if (animate && !seatChanged && newLines != null && newLines.Count > 0) { Animate(newLines); fed = true; }
+                ReleaseHeld();
+                UnitW meU = _unitsById.Values.FirstOrDefault(x => x.mine && x.hero);
+                if (meU != null && meU.deferredHp >= 0 && meU.shownHp >= 0 && _hpTopT != null) _hpTopT.text = meU.shownHp + "/" + meU.maxHp;
+                FellDeadFoes(view, animate && !seatChanged);
+                FinalizeDying();
+            }
+            else
+            {
+                // Le dernier coup du combat arrive avec l'écran suivant : il se joue sur la scène restée en place, la feuille attend (CombatScreen.Finale.cs).
+                if (FinaleStarts(combat, scene, animate && !seatChanged, newLines)) { PlayFinale(view, newLines); fed = true; }
+                CancelAim();
+                if (!scene) Juice.ClearStamps(); // les tampons du combat ne débordent pas sur la carte
+                foreach (CardW c in _cards.Values.ToList()) { _leaving.Remove(c); if (c.root != null) DestroyNow(c.root.gameObject); }
+                if (_powersRt != null) { DestroyNow(_powersRt.gameObject); _powersRt = null; _powersBtn = null; _powersT = null; }
+                _cards.Clear();
+            }
+            if (_lastWasCombat && !combat && Now >= _finaleUntil) Juice.ClearStamps(); // combat fini sans dernier coup à montrer : ses mots ne restent pas
+            _lastWasCombat = combat;
+            if (combat) _finaleCalmUntil = -10f;
+            CollectFiolesFound(newLines);
+            DrawPhase(view);
+            RenderFlow(view, newLines, animate && !seatChanged);
+            FeelRest(newLines, fed, backlog);
+            SnapshotFioles(view);
+            Tick();
+        }
+
+        /// <summary>
+        /// Lignes que l'écran n'anime pas (carte, hôtel, tribunal, événement…) : Feel en tire jingles, voix off, sons de l'or et du vote.
+        /// Après une longue absence (trop de lignes d'un coup), seules la dernière réplique et le dernier jingle passent.
+        /// </summary>
+        private void FeelRest(IReadOnlyList<EventLine> lines, bool fed, bool backlog)
+        {
+            if (fed || lines == null || lines.Count == 0 || !Application.isPlaying) return;
+            if (backlog)
+            {
+                EventLine say = lines.LastOrDefault(l => l.kind == "lecteur"), jingle = lines.LastOrDefault(l => l.kind == "jingle");
+                if (jingle != null) Feel.OnLine(jingle, TryUnitRect, 0f);
+                if (say != null) Feel.OnLine(say, TryUnitRect, 0f);
+                return;
+            }
+            // Hors du combat, l'écran ne montre pas les coups : les sons passent, pas les secousses ni les éclairs (voir Juice.Calm).
+            bool calm = _v == null || _v.phase != "Combat" || _v.over;
+            Juice.Calm = calm;
+            try { foreach (EventLine l in lines) Feel.OnLine(l, TryUnitRect, 0f); }
+            finally { Juice.Calm = false; }
+            if (calm) DebugFeelCalmLines += lines.Count;
+        }
+
+        /// <summary>Pour le test : lignes données à Feel hors combat, sans secousse ni éclair.</summary>
+        public int DebugFeelCalmLines;
+
+        private void UpdateBanner()
+        {
+            PlayerView v = _v;
+            if (v != null && v.hasFlow && v.flow != null) { UpdateFlowBanner(v); return; }
+            if (v == null) { _chapterT.text = "MELCHISEDEC"; _roundT.text = ""; _corrT.text = ""; SetDime(0f); return; }
+            _chapterT.text = v.chapter > 0 ? "CHAPITRE " + v.chapter + (string.IsNullOrEmpty(v.chapterName) ? "" : "  ·  " + Caps(v.chapterName)) : "MELCHISEDEC";
+            _roundT.text = Caps(v.phaseLabel) + "";
+            int thr = Mathf.Max(1, v.corruptionThreshold);
+            SetDime(v.corruption / (float)thr);
+            _corrT.text = v.corruption.ToString();
+            _hpTopT.text = v.hp + "/" + v.maxHp; _goldT.text = ""; _deckCountT.text = v.deck.Count.ToString(); SetSign("");
+        }
+
+        private void UpdateJournal()
+        {
+            if (_journalT == null) return;
+            if (!string.IsNullOrEmpty(_status))
+            {
+                _journalT.text = _status;
+                _journalT.color = _statusError ? UiKit.Red : UiKit.Blue;
+                return;
+            }
+            // Plus de journal d'actions a l'ecran (Interface v2) : seulement les messages de travail et les erreurs.
+            _journalT.text = "";
+        }
+
+        private void DrawSeatBar()
+        {
+            string sig = _seats.LocalSeats ? string.Join("|", _seats.SeatLabels) + _seats.CurrentSeat + _seats.BotsOn + _seats.GameLength : "";
+            sig += DebugBar;
+            if (sig == _seatSignature) return;
+            _seatSignature = sig;
+            UiKit.Clear(_seatBar);
+            if (!_seats.LocalSeats) return; 
+            if (!DebugBar) return; // boutons de travail : dans l'éditeur, ou avec F1
+            // Petite barre discrète du test local, sous le bandeau, à droite du journal.
+            float x = 300f;
+            var items = new List<(string label, Action act, bool on)>();
+            for (int i = 0; i < _seats.SeatLabels.Count; i++)
+            {
+                int seat = i;
+                items.Add((_seats.SeatLabels[i], () => SeatChosen?.Invoke(seat), seat == _seats.CurrentSeat));
+            }
+            items.Add((_seats.BotsOn ? "Robots : oui" : "Robots : non", () => BotsToggled?.Invoke(), _seats.BotsOn));
+            if (!string.IsNullOrEmpty(_seats.GameLength)) items.Add((_seats.GameLength, () => LengthToggled?.Invoke(), false));
+            items.Add(("Nouvelle partie", () => NewGameRequested?.Invoke(), false));
+            foreach (var it in items)
+            {
+                float w = Mathf.Max(80f, it.label.Length * 7.4f + 22f);
+                Button b = KitButton(_seatBar, it.on ? "onglet_jaune" : "onglet_creme", it.label, x + w * 0.5f, 96, w, 26, 11, UiKit.Ink, it.act);
+                b.GetComponentInChildren<TextMeshProUGUI>().margin = new Vector4(4, 0, 8, 4);
+                x += w + 5f;
+            }
+        }
+
+        private void UpdateHud(PlayerView v)
+        {
+            UpdateExhaust();
+            _energyT.text = v.energy + "/" + Mathf.Max(v.maxEnergy, v.energy);
+            _drawT.text = v.drawCount.ToString();
+            _discardT.text = v.discardCount.ToString();
+            if (v.hasFlow && v.flow != null && v.flow.combat.final) { UpdateFinalHud(v); }
+            else
+            {
+            bool canEnd = !v.endedTurn && !v.downed;
+            // Enfermé par l'Index de la Main : rien à jouer tant que la table ne l'a pas libéré. Le bouton le dit, et un bandeau explique.
+            int jailCage = MyJailCage(v);
+            _endBtn.interactable = canEnd;
+            _endImg.sprite = _art != null ? _art.Ui(canEnd ? "bouton_jaune" : "bouton_creme") : null;
+            _endT.text = canEnd ? (jailCage >= 0 ? "PASSER (ENFERMÉ)" : "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "")) : (v.downed ? "À TERRE" : "EN ATTENTE");
+            _endT.color = canEnd ? UiKit.Ink : UiKit.Muted;
+            JailBanner(canEnd ? jailCage : -1);
+            }
+
+            // Pouvoirs maudits : n'existe que chez le traître. Chez les autres, rien.
+            if (v.isTraitor && !(v.hasFlow && v.flow != null && v.flow.combat.final))
+            {
+                if (_powersRt == null)
+                {
+                    // à gauche de « Fin du tour » : au-dessus, il recouvrait les cases et la règle de l'ange de droite
+                    _powersBtn = KitButton(_hud, "bouton_sombre", "", 1464, 892, 216, 56, 14, UiKit.Cream, ShowPowersPopup);
+                    _powersRt = ((Image)_powersBtn.targetGraphic).rectTransform;
+                    _powersRt.name = "Pouvoirs maudits";
+                    Image eye = Img(_powersRt, "picto_oeil", "Œil");
+                    Local(eye.rectTransform, -80, -4, 40, 40);
+                    _powersT = _powersBtn.GetComponentInChildren<TextMeshProUGUI>();
+                    _powersT.margin = new Vector4(50, 0, 14, 8);
+                }
+                _powersT.text = "POUVOIRS  ·  " + v.traitorCharges;
+                _powersBtn.interactable = v.canUsePower;
+            }
+            else if (_powersRt != null)
+            {
+                DestroyNow(_powersRt.gameObject);
+                _powersRt = null; _powersBtn = null; _powersT = null;
+            }
+        }
+
+        /// <summary>
+        /// Tous les « Destroy(x) » de l'écran passent par ici (cette méthode cache celle d'Unity dans toute la classe). En jeu, rien ne
+        /// change. Hors lecture (les essais EditMode qui dessinent les écrans), Unity interdit Destroy et écrit une erreur qui fait
+        /// tomber l'essai : on détruit alors tout de suite.
+        /// </summary>
+        private static new void Destroy(UnityEngine.Object o)
+        {
+            if (o == null) return;
+            if (Application.isPlaying) UnityEngine.Object.Destroy(o); else DestroyImmediate(o);
+        }
+
+        private static void DestroyAsset(UnityEngine.Object o)
+        {
+            if (o == null) return;
+            Destroy(o);
+        }
+
+        /// <summary>Retire tous les enfants de ce nom, même ceux qui attendent leur destruction (deux mises à jour dans la même image).</summary>
+        private static void DestroyChildren(Transform parent, string name)
+        {
+            if (parent == null) return;
+            for (int i = parent.childCount - 1; i >= 0; i--)
+            {
+                Transform c = parent.GetChild(i);
+                if (c.name != name) continue;
+                c.SetParent(null, false);
+                DestroyNow(c.gameObject);
+            }
+        }
+
+        private static void DestroyNow(GameObject go)
+        {
+            if (go == null) return;
+            go.SetActive(false);
+            Destroy(go);
+        }
+
+        // ------------------------------------------------------------------ héros et anges
+
+        private sealed class UnitW
+        {
+            public int id;
+            public string key;
+            public bool hero, monster, creature;
+            public RectTransform root, body, bubble, status, glow, blockRt;
+            public RawImage card;
+            public Material mat;
+            public bool flip;
+            public float attackStart = -1f;
+            public int idle;
+            public TextMeshProUGUI nameT, hpT, blockT, bubbleT;
+            public Image fill, pastille, bubblePicto;
+            public Image trail; // traînée ocre qui fond un quart de seconde après le coup
+            public float trailShown = 1f, trailWait = -10f;
+            public float shown = 1f, target = 1f;
+            public int lastHp = -1, maxHp = 1;
+            public float shakeStart = -10f;
+            public Vector2 center;
+            public float w, h;
+            public float dyingStart = -1f;
+            public float focusStart = -10f;
+            public float feet;
+            public float liftUntil = -10f;
+            public float actStart = -10f, recoilStart = -10f;
+            public float squashStart = -10f, liftStart = -10f, recoilAmp = 10f;
+            public float squashX = 0.07f, squashY = -0.08f, squashLife = 0.16f, recoilLife = 0.3f;
+            public int actKind; // 0 attaque, 1 parade, 2 pouvoir
+            public Vector2 actOff;
+            public float actScale = 1f, halo;
+            public Vector2 shownCenter;
+            public float shownScale = 1f;
+            public int pendingHits;
+            public float deferredTarget = -1f;
+            // le chiffre des PV et l'armure suivent les coups à l'écran : ils ne changent qu'à l'impact (retour des bêta-testeurs du 11 déc.)
+            public int shownHp = -1, deferredHp = -1, shownBlock = -1, deferredBlock = -1;
+            public string vfxClass;
+            public bool mine, dead;
+            // la chute du héros (CombatScreen.HeroFall.cs) : couché ou non, heure de la chute et du redressement, croix sur les yeux
+            public bool fallen, fallForced;
+            public float fallStart = -100f, riseStart = -100f;
+            public RectTransform crosses;
+            public string death = "";
+            public bool dyingPending;
+        }
+
+        private readonly Dictionary<int, UnitW> _unitsById = new Dictionary<int, UnitW>();
+        private readonly List<UnitW> _dying = new List<UnitW>();
+
+        /// <summary>Le sol de la scène (ligne d'horizon du décor) : héros et anges s'y tiennent debout, comme sur une scène de théâtre.</summary>
+        public const float GroundY = 694f;
+
+        private void SyncUnits(PlayerView v, bool animate)
+        {
+            _fezSeat = v.hasFlow && v.flow != null ? v.flow.fez : -1;
+            _fezOnBoss = _fezSeat >= 0 && v.flow.combat != null && v.flow.combat.final && v.flow.combat.bossPlayer == _fezSeat;
+            _robotLimbs.Clear();
+            if (v.hasFlow && v.flow != null) foreach (Deck.Rules.Flow.SeatV rs in v.flow.seats) if (rs.robotLimb >= 0) _robotLimbs[rs.player] = rs.robotLimb;
+            if (_robotLimbs.Count == 0 && _abductLayer == null) ReleaseRobotSheets(); // pas pendant la scène de l'Enlèvement : sa carte en fer-blanc devenait blanche
+            string demonBefore = _demonClass;
+            SyncDemon(v); // la Révélation : la carte du révélé prend sa forme démoniaque
+            SyncFused(v); // le combat final : Melchisédech porte l'animal du possédé
+            // les anges qui laissent la place au révélé ne meurent pas : pas de cendre (elle couvrait la carte démoniaque, capture du 9 décembre)
+            bool revealSwap = demonBefore.Length == 0 && _demonClass.Length > 0;
+            var seen = new HashSet<int>();
+            // Héros groupés à gauche, posés sur la ligne de sol, et qui ne se chevauchent jamais (retour de Loïc du 8 décembre) :
+            // les autres en largeur 172, le mien devant (le plus à droite) en largeur 232. Il reste 16 de jour entre deux cartes,
+            // cadre doré de la mienne compris (il dépasse de 12 de chaque côté). Moins de trois alliés : ils restent serrés contre la mienne.
+            const float feetY = 690f;
+            var heroes = v.heroes.Where(h => h.playerId != v.playerId).OrderBy(h => h.playerId).ToList();
+            int others = heroes.Count;
+            heroes.AddRange(v.heroes.Where(h => h.playerId == v.playerId));
+            const float otherW = 172f, otherStep = 188f, mineX = 630f;
+            // sans carte à moi (je tiens Melchisédech au combat final) : le rang se cale un cran plus à droite
+            float lastOtherX = heroes.Count > others ? 428f : 616f;
+            int oi = 0;
+            for (int i = 0; i < heroes.Count; i++)
+            {
+                UnitView u = heroes[i];
+                bool mine = u.playerId == v.playerId;
+                float w = mine ? 232f : otherW, h = w * 1.5625f;
+                float left = mine ? mineX : lastOtherX - (others - 1 - oi++) * otherStep;
+                UnitW uw = EnsureUnit(u, "h", w, h, left + w * 0.5f, feetY - h * 0.5f);
+                uw.mine = mine;
+                uw.feet = feetY;
+                UpdateUnit(uw, u, animate);
+                seen.Add(u.id);
+            }
+            // Créatures alliées : petites cartes sur le sol, entre les héros et les anges.
+            for (int i = 0; i < v.creatures.Count; i++)
+            {
+                UnitView u = v.creatures[i];
+                float w = 84f, h = w * 1.5625f;
+                UnitW uw = EnsureUnit(u, "c", w, h, 890f + i * 100f, feetY - h * 0.5f);
+                uw.feet = feetY;
+                UpdateUnit(uw, u, animate);
+                seen.Add(u.id);
+            }
+            // Anges à droite, tous sur la même ligne de sol, le groupe centré sur x 1510 (1 à 3) ; à quatre, plus étroits.
+            // Un ange qui tombe garde sa place jusqu'à la fin de sa planche de mort : les autres ne se resserrent qu'après.
+            var foes = FoeLayoutOrder(v);
+            int n = foes.Count;
+            if (n > 0)
+            {
+                float w = n <= 3 ? 212f : 186f, gap = n <= 3 ? 22f : 20f;
+                // la Main de Dieu seule en scène : sa carte 30 % plus grande
+                var aliveFoes = foes.OfType<UnitView>().ToList();
+                bool soloHand = aliveFoes.Count == 1 && IsHand(aliveFoes[0].defId);
+                if (soloHand) { w = 212f * 1.3f; gap = 22f; }
+                float h = w * 1.5625f;
+                float total = n * w + (n - 1) * gap;
+                float x0 = (n <= 3 ? 1510f : 1490f) - total * 0.5f;
+                for (int i = 0; i < n; i++)
+                {
+                    if (foes[i] is UnitW ghost) { ghost.center = new Vector2(x0 + i * (w + gap) + w * 0.5f, feetY - ghost.h * 0.5f); continue; }
+                    UnitView u = (UnitView)foes[i];
+                    float feet = feetY;
+                    float ucx = soloHand ? 1430f : x0 + i * (w + gap) + w * 0.5f; // la Main seule : centrée, quels que soient les anges qui finissent de tomber
+                    UnitW uw = EnsureUnit(u, "m", w, h, ucx, feet - h * 0.5f);
+                    uw.feet = feet;
+                    UpdateUnit(uw, u, animate);
+                    CacheDeath(uw);
+                    seen.Add(u.id);
+                }
+            }
+            // Profondeur : ceux qui ont les pieds plus bas passent devant.
+            foreach (UnitW uw in _unitsById.Values.Where(x => seen.Contains(x.id)).OrderBy(x => x.feet))
+                if (uw.root.parent == _units) uw.root.SetAsLastSibling();
+            foreach (UnitW uw in _unitsById.Values.ToList())
+            {
+                if (seen.Contains(uw.id)) continue;
+                _unitsById.Remove(uw.id);
+                if (animate && uw.monster && !revealSwap)
+                {
+                    uw.dyingStart = Mathf.Max(Now, _lastHitAt) + DeathDelay;
+                    uw.dyingPending = true;
+                    _dying.Add(uw);
+                }
+                else DestroyNow(uw.root.gameObject);
+            }
+        }
+
+        private UnitW EnsureUnit(UnitView u, string kind, float w, float h, float cx, float cy)
+        {
+            string key = kind + ":" + u.id + ":" + u.name;
+            bool fezOn = WearsFez(u, kind);
+            if (fezOn) key += ":fez";
+            // enlevé par l'ovni : sa carte montre le membre robot (planche flip_<classe>_robot<membre>)
+            int robot = kind == "h" && _robotLimbs.TryGetValue(u.playerId, out int limb) ? limb : -1;
+            if (robot >= 0) key += ":robot" + robot;
+            string demon = DemonFor(u, kind);
+            if (demon.Length > 0) key += ":demon:" + demon;
+            string fused = fezOn ? "" : FusedFor(u, kind);
+            if (fused.Length > 0) key += ":fused:" + fused;
+            if (_unitsById.TryGetValue(u.id, out UnitW existing))
+            {
+                if (existing.key == key && Mathf.Approximately(existing.w, w))
+                {
+                    existing.center = new Vector2(cx, cy);
+                    return existing;
+                }
+                DestroyNow(existing.root.gameObject);
+                _unitsById.Remove(u.id);
+            }
+            var uw = new UnitW { id = u.id, key = key, hero = kind == "h", monster = kind == "m", creature = kind == "c", w = w, h = h, center = new Vector2(cx, cy) };
+            uw.idle = Mathf.Abs((u.name ?? "").GetHashCode() + u.id * 7) % Deck.Vfx.CardFlipbook.IdleFrames;
+            uw.root = UiKit.Rect((uw.hero ? "Héros " : uw.monster ? "Ange " : "Créature ") + u.name, _units);
+            Place(uw.root, cx, cy, w, h);
+            Image shadow = Img(uw.root, "pastille_nombre", "Ombre au sol");
+            shadow.color = new Color(0.08f, 0.07f, 0.1f, 0.22f);
+            Local(shadow.rectTransform, 6f, h * 0.5f - 4f, w * 1.15f, 30f);
+            uw.body = UiKit.Rect("Corps", uw.root);
+            Local(uw.body, 0, 0, w, h);
+
+            Image glow = Img(uw.body, "carte_surbrillance", "Surbrillance");
+            Local(glow.rectTransform, 0, 0, w * 424f / 384f, h * 640f / 600f);
+            uw.glow = glow.rectTransform;
+            glow.gameObject.SetActive(false);
+
+            // La carte : planche animée avec CardInk (le carré est 20 % plus grand que la carte pour l'ombre).
+            Texture2D still = null;
+            if (_art != null)
+            {
+                if (uw.hero) { still = _art.HeroCard(u.defId, out _); if (still == null) still = _art.HeroCard(u.name, out _); }
+                else if (uw.monster) still = _art.Card(_art.MonsterCardName(u.defId, u.id, u.maxHp >= 60));
+            }
+            if (uw.creature)
+            {
+                Image back = Img(uw.body, "carte_dos", "Dos");
+                Local(back.rectTransform, 0, 0, w, h);
+            }
+            else
+            {
+                RectTransform cr = UiKit.Rect("Carte", uw.body);
+                Local(cr, 0, 0, w * 1.2f, h * 1.2f);
+                uw.card = cr.gameObject.AddComponent<RawImage>();
+                uw.card.raycastTarget = false;
+                Texture2D flip = _art != null ? _art.FlipFor(still) : null;
+                if (fezOn && flip != null) flip = FezVariant(flip) ?? flip;
+                else if (robot >= 0 && flip != null) { Texture2D rv = RobotVariant(flip, robot); if (rv != null) { flip = rv; DebugRobotCards++; } }
+                else if (fused.Length > 0) { Texture2D fv = FusedSheet(fused); if (fv != null) { flip = fv; DebugFusedSheet = fv.name; } }
+                // la Révélation : la forme démoniaque du héros révélé, à la place du portrait de Melchisédech
+                if (demon.Length > 0) { Texture2D dv = DemonSheet(demon); if (dv != null) { flip = dv; DebugDemonSheet = dv.name; } }
+                if (_art != null && _art.cardInk != null)
+                {
+                    uw.mat = new Material(_art.cardInk);
+                    if (flip != null)
+                    {
+                        uw.flip = true;
+                        uw.mat.mainTexture = flip;
+                        uw.mat.SetFloat("_Cols", Deck.Vfx.CardFlipbook.Columns);
+                        uw.mat.SetFloat("_Rows", Deck.Vfx.CardFlipbook.Rows);
+                    }
+                    else uw.mat.mainTexture = still;
+                    uw.card.material = uw.mat;
+                }
+                uw.card.texture = flip != null ? flip : still;
+                if (uw.card.texture == null) uw.card.color = new Color(0.85f, 0.8f, 0.7f);
+            }
+
+            // Barre de vie sous les pieds, nom en petit dessous, états encore dessous (comme les jeux du genre).
+            float barW = uw.creature ? w + 10f : w * 0.82f, barH = uw.creature ? 16f : 20f;
+            float barY = h * 0.5f + (uw.creature ? 14f : 26f); // le haut de la barre a y 706
+            Bar(uw.root, 0, barY, barW, barH, out uw.fill, out uw.hpT, true);
+            uw.trail = Img(uw.fill.transform.parent, "__aucun", "Traînée");
+            uw.trail.sprite = null;
+            UiKit.Stretch(uw.trail.rectTransform);
+            uw.trail.rectTransform.offsetMin = new Vector2(4f, 4f); uw.trail.rectTransform.offsetMax = new Vector2(-4f, -4f);
+            uw.trail.color = UiKit.Ochre;
+            uw.trail.rectTransform.SetSiblingIndex(uw.fill.rectTransform.GetSiblingIndex());
+            uw.nameT = Txt(uw.root, "", uw.creature ? 12 : 15, UiKit.Ink, true, TextAlignmentOptions.Top, 3);
+            Local(uw.nameT.rectTransform, 0, barY + barH * 0.5f + 14f, w + 120f, 24f);
+            uw.nameT.gameObject.SetActive(false); // plus de nom sous la carte : le nom est sur la carte
+            uw.status = UiKit.Rect("États", uw.root);
+            Local(uw.status, 0, barY + 34f, w, 30f); // etats a y 750
+            if (uw.hero)
+            {
+                uw.pastille = Img(uw.body, "pastille_attente", "Pastille du tour");
+                Local(uw.pastille.rectTransform, w * 0.5f - 4f, -h * 0.5f + 6f, 36f, 36f);
+                uw.vfxClass = _art != null && _art.HeroCard(u.defId, out int vk) != null && vk >= 0 ? u.defId : u.name;
+            }
+            else if (uw.monster)
+            {
+                // Intention au-dessus de la tête : picto et nombre à l'encre, sans bulle.
+                Image bub = Img(uw.root, "bulle_intention", "Intention");
+                uw.bubble = bub.rectTransform;
+                Local(uw.bubble, 0, -h * 0.5f - 62f, 148f, 112f);
+                uw.bubblePicto = Img(uw.bubble, "picto_epee", "Picto");
+                Local(uw.bubblePicto.rectTransform, -36f, -8f, 70f, 70f);
+                uw.bubbleT = Txt(uw.bubble, "", 50, UiKit.Red, true, TextAlignmentOptions.MidlineLeft);
+                Local(uw.bubbleT.rectTransform, 40f, -8f, 120f, 70f);
+                uw.bubbleT.outlineWidth = 0.22f;
+                uw.bubbleT.outlineColor = UiKit.Cream;
+                uw.bubble.gameObject.SetActive(false);
+            }
+            if (!uw.creature)
+            {
+                Image shield = Img(uw.root, "ecu_armure", "Armure");
+                uw.blockRt = shield.rectTransform;
+                TipOnWord(uw.blockRt, "armure");
+                Local(uw.blockRt, -barW * 0.5f - 4f, barY - 2f, 34f, 42f);
+                uw.blockT = Txt(uw.blockRt, "", 19, UiKit.Cream, true);
+                UiKit.Stretch(uw.blockT.rectTransform);
+                uw.blockT.margin = new Vector4(0, 0, 0, 6);
+            }
+            _unitsById[u.id] = uw;
+            return uw;
+        }
+
+        private void UpdateUnit(UnitW uw, UnitView u, bool animate)
+        {
+            Place(uw.root, uw.center.x, uw.center.y, uw.w, uw.h);
+            bool first = uw.lastHp < 0; // carte tout juste posée : rien à animer
+            if (uw.hero) uw.nameT.text = Caps(u.name) + (uw.mine ? "  (TOI)" : "");
+            else uw.nameT.text = Caps(u.name);
+            uw.maxHp = Mathf.Max(1, u.maxHp);
+            float ratio = Mathf.Clamp01(u.hp / (float)uw.maxHp);
+            // Des coups vont tomber sur cette carte (lignes Damaged du lot qui arrive, ou coups encore en route) : la barre, le chiffre
+            // des PV et l'armure attendent les impacts et descendent coup par coup (retour des bêta-testeurs du 11 décembre : « la vie
+            // des héros doit baisser au fur et à mesure des attaques »). Avant, l'écran posait la nouvelle vie avant même l'élan de l'ange.
+            bool hold = animate && uw.lastHp >= 0 && (uw.pendingHits > 0 || _holdHp.Contains(uw.id));
+            if (uw.lastHp >= 0 && u.hp < uw.lastHp && animate && !hold) { uw.shakeStart = Now; uw.recoilStart = Now; }
+            if (hold) { uw.deferredTarget = ratio; uw.deferredHp = u.hp; uw.deferredBlock = u.block; if (uw.shownHp < 0) uw.shownHp = uw.lastHp; if (uw.shownBlock < 0) uw.shownBlock = u.block; }
+            else { uw.target = ratio; uw.shownHp = u.hp; uw.shownBlock = u.block; uw.deferredHp = -1; uw.deferredBlock = -1; }
+            if (uw.lastHp < 0 || !animate) { uw.shown = ratio; uw.target = ratio; uw.trailShown = ratio; uw.deferredTarget = -1f; uw.shownHp = u.hp; uw.deferredHp = -1; uw.shownBlock = u.block; uw.deferredBlock = -1; }
+            uw.lastHp = u.hp;
+            uw.hpT.text = uw.shownHp + " / " + u.maxHp;
+            uw.dead = !u.alive;
+            // un héros à terre : sa carte se couche, des croix sur les yeux (HeroFall) ; plus de carte grisée restée debout
+            if (uw.hero) SyncHeroFall(uw, u, animate && !first);
+            else if (uw.card != null) uw.card.color = u.alive ? Color.white : new Color(0.55f, 0.52f, 0.5f, 0.75f);
+            ShowBlock(uw);
+            if (uw.pastille != null)
+            {
+                uw.pastille.sprite = _art != null ? _art.Ui(u.endedTurn ? "pastille_pret" : "pastille_attente") : null;
+                uw.pastille.gameObject.SetActive(u.alive);
+            }
+            uw.glow.gameObject.SetActive(uw.mine);
+
+            // États en petits pictos avec leur nombre.
+            UiKit.Clear(uw.status);
+            var states = new List<(string picto, string n)>();
+            if (u.marks > 0) states.Add(("picto_oeil", u.marks.ToString()));
+            if (u.taunting) states.Add(("picto_couronne", ""));
+            if (!u.alive && uw.hero) states.Add(("picto_crane", ""));
+            float sx = -(states.Count - 1) * 17f;
+            foreach (var s in states)
+            {
+                Image im = Img(uw.status, s.picto);
+                Local(im.rectTransform, sx, 0, 26, 26);
+                if (s.n.Length > 0)
+                {
+                    TextMeshProUGUI t = Txt(im.transform, s.n, 16, UiKit.Ink, true);
+                    Local(t.rectTransform, 22, 2, 24, 20);
+                    t.outlineWidth = 0.25f; t.outlineColor = UiKit.Cream;
+                }
+                sx += 34f;
+            }
+
+            if (uw.bubble != null)
+            {
+                bool show = !string.IsNullOrEmpty(u.intentKind);
+                uw.bubble.gameObject.SetActive(show);
+                if (show)
+                {
+                    string picto, label = "";
+                    switch (u.intentKind)
+                    {
+                        case "attaque":
+                            picto = u.intentAll ? "picto_flamme" : "picto_epee";
+                            label = u.intentValue + (u.intentHits > 1 ? " ×" + u.intentHits : "");
+                            break;
+                        case "defense": picto = "picto_bouclier"; label = u.intentValue > 0 ? u.intentValue.ToString() : ""; break;
+                        case "bonus": picto = "picto_fleche"; label = u.intentValue > 0 ? u.intentValue.ToString() : ""; break;
+                        case "malus": picto = "picto_goutte"; label = u.intentValue > 0 ? u.intentValue.ToString() : ""; break;
+                        default: picto = "picto_inconnu"; break;
+                    }
+                    bool wide = label.Length > 3;
+                    ((Image)uw.bubble.GetComponent<Image>()).sprite = _art != null ? _art.Ui(wide ? "bulle_intention_large" : "bulle_intention") : null;
+                    uw.bubble.sizeDelta = new Vector2(wide ? 216f : 148f, 112f);
+                    uw.bubblePicto.sprite = _art != null ? _art.Ui(picto) : null;
+                    bool alone = label.Length == 0;
+                    Local(uw.bubblePicto.rectTransform, alone ? 0f : (wide ? -66f : -36f), -8f, 62f, 62f);
+                    uw.bubbleT.text = label;
+                    Local(uw.bubbleT.rectTransform, wide ? 34f : 40f, -8f, wide ? 150f : 110f, 70f);
+                }
+            }
+        }
+
+        /// <summary>Lance l'action de la carte d'une unité (planche : images 12 à 53).</summary>
+        private void StartAttack(int unitId, float at)
+        {
+            if (_unitsById.TryGetValue(unitId, out UnitW uw)) uw.attackStart = at;
+        }
+
+        private bool TryUnitRect(int id, out Vector2 center, out Vector2 size)
+        {
+            center = default; size = default;
+            if (!_unitsById.TryGetValue(id, out UnitW uw)) return false;
+            center = uw.center; size = new Vector2(uw.w, uw.h);
+            return true;
+        }
+
+        // ------------------------------------------------------------------ main
+
+        private sealed class CardW
+        {
+            public CardView data;
+            public string shadow = "";
+            public RectTransform root;
+            public Image frame, glow;
+            public TextMeshProUGUI cost;
+            public Vector2 pos;
+            public float rot, scale;
+            public int state; // 0 en main, 1 pioché (vole vers la main), 2 joué (au centre puis défausse), 3 défaussé
+            public bool parked; // jouée, vol fini, l'hôte n'a pas encore répondu (en ligne) : cachée, elle peut encore revenir
+            public float t0;
+            public Vector2 from;
+            public float fromRot, fromScale;
+            public int order;
+            public Vector2 flyTo = new Vector2(960f, 470f); // carte jouée : elle file vers sa cible en rapetissant
+        }
+
+        private readonly Dictionary<int, CardW> _cards = new Dictionary<int, CardW>();
+        private readonly List<CardW> _leaving = new List<CardW>();
+        private List<CardW> _handOrder = new List<CardW>();
+        private CardW _hover, _press, _drag, _aimCard;
+        private Vector2 _pressAt, _dragOffset;
+        private bool _aimByClick;
+        private int _aimPower = -1, _aimPowerHero = -1;
+        private readonly HashSet<int> _pendingPlay = new HashSet<int>();
+
+        private static readonly Vector2 DrawPilePos = new Vector2(62f, 1008f);
+        private static readonly Vector2 DiscardPos = new Vector2(1852f, 1008f);
+        private static readonly Vector2 PlayCenter = new Vector2(960f, 470f);
+
+        /// <summary>
+        /// La main envoyée par l'hôte numérote ses cartes par leur place (0, 1, 2…) : quand une carte part, celles de droite changent de numéro.
+        /// Avant, la carte qui volait vers le centre prenait le numéro libéré et devenait sa voisine en plein vol (retour bêta du 9 décembre :
+        /// « Le Mat a pu être joué avec un seul d'énergie » ; c'était une autre carte, payée, que l'écran montrait sous la forme du Mat).
+        /// Ici, on rapproche les cartes de l'écran de la nouvelle main par leur identité, dans l'ordre : la carte jouée part, les autres
+        /// glissent, les piochées arrivent. La carte en vol n'est reprise que si elle est encore dans la main (refus de l'hôte).
+        /// </summary>
+        private void RematchHand(PlayerView v)
+        {
+            if (_cards.Count == 0) return;
+            var old = _cards.OrderBy(kv => kv.Key).Select(kv => kv.Value).ToList();
+            var map = new Dictionary<int, CardW>();
+            var used = new HashSet<CardW>();
+            int at = 0;
+            for (int j = 0; j < v.hand.Count; j++)
+            {
+                for (int q = at; q < old.Count; q++)
+                {
+                    CardW w = old[q];
+                    if (w.state == 2 || used.Contains(w) || w.data.cardId != v.hand[j].cardId) continue;
+                    map[v.hand[j].instanceId] = w; used.Add(w); at = q + 1; break;
+                }
+            }
+            // une carte en vol encore dans la main (l'hôte ne l'a pas encore lue, ou la refuse) garde sa place
+            for (int j = 0; j < v.hand.Count; j++)
+            {
+                int key = v.hand[j].instanceId;
+                if (map.ContainsKey(key)) continue;
+                CardW w = old.FirstOrDefault(x => x.state == 2 && !used.Contains(x) && x.data.cardId == v.hand[j].cardId);
+                if (w != null) { map[key] = w; used.Add(w); }
+            }
+            var pending = new HashSet<int>();
+            _cards.Clear();
+            foreach (var kv in map)
+            {
+                if (kv.Value.data.instanceId != kv.Key) { kv.Value.data.instanceId = kv.Key; DebugHandRematches++; }
+                _cards[kv.Key] = kv.Value;
+                if (kv.Value.state == 2) pending.Add(kv.Key);
+            }
+            int gone = -100000;
+            foreach (CardW w in old)
+                if (!used.Contains(w)) { w.data.instanceId = gone; _cards[gone--] = w; if (w.state == 2) pending.Add(w.data.instanceId); }
+            _pendingPlay.Clear();
+            foreach (int k in pending) _pendingPlay.Add(k);
+        }
+        public int DebugHandRematches, DebugPlaysHeld, DebugFoeCards;
+
+        private void SyncHand(PlayerView v, bool animate)
+        {
+            RematchHand(v);
+            var ids = new HashSet<int>(v.hand.Select(c => c.instanceId));
+            // Cartes parties : jouées (vers le centre puis la défausse) ou défaussées en fin de tour.
+            int k = 0;
+            foreach (CardW c in _cards.Values.ToList())
+            {
+                if (ids.Contains(c.data.instanceId)) continue;
+                _cards.Remove(c.data.instanceId);
+                if (c == _hover) _hover = null;
+                if (c == _drag) _drag = null;
+                if (c == _press) _press = null;
+                if (c == _pickCard) { _pickCard = null; ShowPickPrompt(false); }
+                if (c == _aimCard) CancelAim();
+                if (!animate) { _leaving.Remove(c); if (c.root != null) DestroyNow(c.root.gameObject); continue; }
+                if (c.state != 2)
+                {
+                    c.state = 3;
+                    c.t0 = Now + 0.06f * k++;
+                    c.from = c.pos; c.fromRot = c.rot; c.fromScale = c.scale;
+                }
+                _pendingPlay.Remove(c.data.instanceId);
+                // Jouée ici : son vol est parti au clic. S'il est déjà fini (réponse de l'hôte arrivée après), il ne reste qu'à l'enlever.
+                if (c.parked) { if (c.root != null) DestroyNow(c.root.gameObject); continue; }
+                if (!_leaving.Contains(c)) _leaving.Add(c);
+            }
+            // Cartes nouvelles : piochées, elles volent de la pioche vers la main.
+            int drawn = 0;
+            var order = new List<CardW>();
+            foreach (CardView cv in v.hand)
+            {
+                if (_cards.TryGetValue(cv.instanceId, out CardW c))
+                {
+                    // Jouée ici et encore dans la main que l'hôte m'envoie. En ligne, cette vue a pu partir avant qu'il lise ma demande
+                    // (un autre joueur vient de jouer) : la carte finit son vol. Un refus arrive par SetStatus, qui la rend aussitôt ;
+                    // sans réponse du tout, elle revient d'elle-même après PendingGrace (TickHand).
+                    if (c.state == 2 && Now - c.t0 > PendingGrace) Unplay(c);
+                    if (CardChanged(c.data, cv) || c.shadow != ShadowOf(cv))
+                    {
+                        // Son texte ou son coût a changé (un allié vient de jouer) : on la refait à la même place. La souris qui la survolait,
+                        // la tenait ou visait avec elle suit la nouvelle (avant, la carte survolée retombait et ne se relevait plus).
+                        CardW old = c;
+                        Vector2 p = c.pos; float r = c.rot, s = c.scale;
+                        DestroyNow(c.root.gameObject);
+                        c = NewCard(cv); c.pos = p; c.rot = r; c.scale = s; c.state = old.state; c.t0 = old.t0; c.from = old.from; c.fromRot = old.fromRot; c.fromScale = old.fromScale;
+                        c.flyTo = old.flyTo; c.parked = old.parked;
+                        if (c.parked) c.root.gameObject.SetActive(false);
+                        int li = _leaving.IndexOf(old);
+                        if (li >= 0) _leaving[li] = c; // jouée, en plein vol : la nouvelle continue le vol
+                        _cards[cv.instanceId] = c;
+                        if (_hover == old) _hover = c;
+                        if (_press == old) _press = c;
+                        if (_drag == old) _drag = c;
+                        if (_aimCard == old) _aimCard = c;
+                        if (_pickCard == old) _pickCard = c;
+                    }
+                    c.data = cv;
+                }
+                else
+                {
+                    c = NewCard(cv);
+                    _cards[cv.instanceId] = c;
+                    if (animate)
+                    {
+                        c.state = 1;
+                        c.t0 = Now + 0.09f * drawn++;
+                        c.from = DrawPilePos; c.fromRot = 28f; c.fromScale = 0.12f;
+                        c.pos = DrawPilePos; c.rot = 28f; c.scale = 0.0f;
+                    }
+                    else c.state = 0;
+                }
+                order.Add(c);
+            }
+            _handOrder = order;
+            for (int i = 0; i < order.Count; i++) order[i].order = i;
+            foreach (CardW c in order) ApplyPlayable(c);
+            if (!animate) foreach (CardW c in order) { HandTarget(c, out c.pos, out c.rot, out c.scale); }
+        }
+
+        /// <summary>Temps laissé à l'hôte pour répondre à une carte jouée (en ligne) avant qu'elle revienne d'elle-même dans la main.</summary>
+        private const float PendingGrace = 0.9f;
+
+        /// <summary>Une carte jouée que l'hôte n'a pas prise : elle redevient une carte de la main et y retourne en glissant.</summary>
+        private void Unplay(CardW c)
+        {
+            _pendingPlay.Remove(c.data.instanceId);
+            _leaving.Remove(c);
+            c.state = 0;
+            c.parked = false;
+            if (c.root == null) return;
+            if (c.root.parent != _hand) c.root.SetParent(_hand, false);
+            if (!c.root.gameObject.activeSelf) c.root.gameObject.SetActive(true);
+        }
+
+        /// <summary>Rend à la main toutes les cartes jouées restées sans réponse (refus de l'hôte).</summary>
+        private void ReturnPending()
+        {
+            foreach (CardW c in _cards.Values) if (c.state == 2) Unplay(c);
+        }
+
+        private static bool CardChanged(CardView a, CardView b) => a.cost != b.cost || a.name != b.name || a.text != b.text || a.cardClass != b.cardClass;
+
+        private void ApplyPlayable(CardW c)
+        {
+            bool ok = c.data.playable;
+            c.frame.color = ok ? Color.white : new Color(0.66f, 0.64f, 0.62f, 1f);
+            // Coût changé en combat (tampon « REFUSÉ », Étiquette, Chariot…) : vert s'il baisse, ocre s'il monte ; la bulle du survol dit pourquoi.
+            // Retour des bêta-testeurs du 9 déc. : « des prix en énergie parfois ne sont pas fixes, ce n'est pas expliqué ».
+            Deck.Rules.Flow.CardV meta = FlowCard(c.data.instanceId);
+            int printed = meta != null ? meta.baseCost : -1;
+            Color col = printed < 0 || c.data.cost == printed ? UiKit.Ink : (c.data.cost < printed ? UiKit.Green : UiKit.Ochre);
+            c.cost.color = ok ? col : UiKit.Red;
+        }
+
+        private CardW NewCard(CardView cv)
+        {
+            RectTransform root = BuildFace(_hand, "Carte " + cv.name, cv.cardClass, cv.cardType, cv.picto, cv.name, cv.text, cv.cost, out Image frame, out Image glow, out TextMeshProUGUI cost, cv.cardId, FlowCard(cv.instanceId));
+            var c = new CardW { data = cv, root = root, frame = frame, glow = glow, cost = cost, scale = HandCardW / FaceW };
+            c.shadow = ShadowOf(cv);
+            return c;
+        }
+
+        /// <summary>Une carte à jouer composée : cadre de sa classe, coût, titre, picto, type et texte (dans le repère 384 × 600 du cadre).</summary>
+        private RectTransform BuildFace(Transform parent, string name, string cls, string type, string picto, string title, string text, int cost,
+                                        out Image frame, out Image glow, out TextMeshProUGUI costT, string artId = null, Deck.Rules.Flow.CardV meta = null)
+        {
+            RectTransform root = UiKit.Rect(name, parent);
+            root.anchorMin = root.anchorMax = new Vector2(0f, 1f);
+            root.pivot = new Vector2(0.5f, 0.5f);
+            root.sizeDelta = new Vector2(FaceW, FaceH);
+            Image shadow = Img(root, "carte_ombre", "Ombre");
+            Local(shadow.rectTransform, 10, 12, FaceW, FaceH);
+            if (shadow.sprite == null) shadow.color = new Color(0, 0, 0, 0.25f);
+            glow = Img(root, "carte_surbrillance", "Surbrillance");
+            Local(glow.rectTransform, 0, 0, 424, 640);
+            glow.gameObject.SetActive(false);
+            string frameName = "carte_cadre_" + (string.IsNullOrEmpty(cls) ? "neutre" : cls);
+            frame = Img(root, frameName, "Cadre");
+            Local(frame.rectTransform, 0, 0, FaceW, FaceH);
+            if (frame.sprite == null && _art != null) frame.sprite = _art.Ui("carte_cadre_neutre");
+            LoadCardFonts();
+            costT = Txt(frame.transform, cost.ToString(), _cardTextBoldFont != null ? 50 : 46, UiKit.Ink, true);
+            if (_cardTextBoldFont != null) costT.font = _cardTextBoldFont;
+            Local(costT.rectTransform, 48 - 192, 46 - 300, 70, 70);
+            costT.margin = new Vector4(0, 0, 0, 4);
+            CardTitle(frame.transform, title ?? "");
+            Texture2D art = CardArt(ForgeArtId(artId)); // l'image de « L'Épée » grossit avec ma Forge (CombatScreen.Heroes.cs)
+            if (art != null)
+            {
+                // Le héros de la classe en action, sur le panneau d'image du cadre (30, 80, 324 × 224 sur la face 384 × 600).
+                RectTransform ar = UiKit.Rect("Illustration", frame.transform);
+                Local(ar, 0, 80 + 112 - 300, 324, 224);
+                var ri = ar.gameObject.AddComponent<RawImage>();
+                ri.texture = art; ri.raycastTarget = false;
+                // L'étiquette du type du cadre (112..272 × 288..324) repasse par-dessus le bas de l'image : le même cadre, vu par cette fenêtre.
+                RectTransform win = UiKit.Rect("Étiquette", frame.transform);
+                Local(win, 192 - 192, 306 - 300, 160, 36);
+                win.gameObject.AddComponent<RectMask2D>();
+                Image again = Img(win, "__aucun", "Cadre (étiquette)");
+                again.sprite = frame.sprite; again.color = frame.color;
+                Local(again.rectTransform, 0, 300 - 306, FaceW, FaceH);
+            }
+            else
+            {
+            Image pic = Img(frame.transform, "picto_" + (string.IsNullOrEmpty(picto) ? "etoile" : picto), "Picto");
+            Local(pic.rectTransform, 0, 190 - 300, 158, 158);
+            }
+            // Rareté : la couleur du cartouche du type (départ et commune gris, peu commune vert, rare bleu, légendaire or, mythique vermillon).
+            Color? rar = RarityTint(meta != null ? meta.rarity : null, out bool rarDark);
+            if (rar.HasValue)
+            {
+                Image band = Img(frame.transform, "__aucun", "Rareté");
+                band.sprite = null; band.color = rar.Value;
+                Local(band.rectTransform, 0, 306 - 300, 152, 28);
+            }
+            TextMeshProUGUI typeT = Txt(frame.transform, Caps(type), _cardTextBoldFont != null ? 18 : 17, rar.HasValue && rarDark ? UiKit.Cream : UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+            if (_cardTextBoldFont != null) typeT.font = _cardTextBoldFont;
+            Local(typeT.rectTransform, 0, 307 - 300, 150, 30);
+            if (meta != null && meta.ephemeral) DashedBorder(frame.transform);
+            if (meta != null && meta.breakIn > 0 && !meta.up && art != null) BreakInTag(frame.transform, meta);
+            if (meta != null && meta.pick == 1)
+            {
+                TextMeshProUGUI pk = Txt(frame.transform, "+ une carte de ta main", 15, UiKit.Hex(0x6f6559), false, TextAlignmentOptions.Center);
+                Local(pk.rectTransform, 0, 556 - 300, 300, 22);
+            }
+            string bodyRich = BoldKeywords(text ?? "");
+            if (_cardTextFont != null && _cardInitialFont != null) bodyRich = WithInitial(bodyRich);
+            TextMeshProUGUI body = Txt(frame.transform, bodyRich, 28, UiKit.Ink, false, TextAlignmentOptions.Center);
+            if (_cardTextFont != null) body.font = _cardTextFont;
+            if (parent != _hand) TipOnCard(root, text); // la main a son propre survol (TickTips)
+            Local(body.rectTransform, (26 + 358) * 0.5f - 192, (336 + 572) * 0.5f - 300, 318, 220);
+            body.textWrappingMode = TextWrappingModes.Normal;
+            // la police des cartes est plus étroite et plus basse que l'ancienne : un corps un peu plus grand pour la même lisibilité
+            body.enableAutoSizing = true; body.fontSizeMin = _cardTextFont != null ? 19 : 17; body.fontSizeMax = _cardTextFont != null ? 33 : 30;
+            if (meta != null && !string.IsNullOrEmpty(meta.shadowText)) ShadowLine(frame.transform, body, meta.shadowText);
+            return root;
+        }
+
+        /// <summary>Pour le test : nombre de compteurs de Rodage posés, et le dernier texte.</summary>
+        public int DebugBreakInTags;
+        public string DebugBreakInText = "";
+
+        /// <summary>
+        /// Rodage (cartes du 9 décembre) : « 3 sur 4 » dans le coin haut gauche de l'image (l'image : 30..354 × 80..304 ; le coût finit
+        /// à y 81, le titre à y 76), là où on le voit même quand la carte est en main et pas survolée. Plus rien quand la carte est rodée.
+        /// </summary>
+        private void BreakInTag(Transform frame, Deck.Rules.Flow.CardV meta)
+        {
+            int n = Mathf.Clamp(meta.uses, 0, meta.breakIn);
+            Image tag = Img(frame, "__aucun", "Rodage");
+            tag.sprite = null; tag.color = UiKit.Ink; tag.raycastTarget = false;
+            Local(tag.rectTransform, 92 - 192, 107 - 300, 120, 44); // 120 × 44 : la carte en main est réduite, 80 × 30 s'y lisait mal
+            string label = n + " sur " + meta.breakIn;
+            TextMeshProUGUI t = Txt(tag.transform, label, 20, UiKit.Cream, true, TextAlignmentOptions.Center);
+            if (_cardTextBoldFont != null) t.font = _cardTextBoldFont;
+            UiKit.Stretch(t.rectTransform);
+            t.enableAutoSizing = true; t.fontSizeMin = 18; t.fontSizeMax = 30;
+            DebugBreakInTags++; DebugBreakInText = label;
+        }
+
+        // ---------------- l'écriture des cartes ----------------
+        // Retour de Loïc du 8 décembre : « changer la font des cartes, mets un truc très Moyen Âge, genre qu'on voyait dans les reliures
+        // avec la majuscule très stylisée ». Titre en gothique, texte dans une écriture médiévale lisible aux chiffres clairs,
+        // première lettre du texte en grand et en rouge quand il commence par une majuscule.
+        // Polices fabriquées par Deck > Fabriquer les polices des cartes ; si elles manquent, la carte garde l'ancienne écriture.
+        private static TMP_FontAsset _cardTitleFont, _cardTextFont, _cardTextBoldFont, _cardInitialFont;
+        private static bool _cardFontsLoaded;
+        public static bool DebugCardFonts => _cardTitleFont != null && _cardTextFont != null && _cardTextBoldFont != null && _cardInitialFont != null;
+
+        private static void LoadCardFonts()
+        {
+            if (_cardFontsLoaded) return;
+            _cardFontsLoaded = true;
+            _cardTitleFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Carte Titre SDF");
+            _cardTextFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Carte Texte SDF");
+            _cardTextBoldFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Carte Texte Gras SDF");
+            _cardInitialFont = Resources.Load<TMP_FontAsset>("Fonts & Materials/Lettrine SDF");
+        }
+
+        /// <summary>
+        /// Le nom de la carte, en entier dans l'écriture des titres (gothique), centré dans la zone du titre (262 de large, centrée en 222 × 46).
+        /// Pas de lettrine dans le titre : Loïc n'en veut pas (« j'aime pas dans le titre », 8 décembre). La majuscule stylisée reste en tête du texte.
+        /// </summary>
+        private void CardTitle(Transform frame, string title)
+        {
+            bool old = _cardTitleFont == null; // polices absentes : l'ancien titre en capitales
+            TextMeshProUGUI t = Txt(frame, old ? Caps(title) : title, old ? 30 : 38, UiKit.Ink, old, TextAlignmentOptions.Center, old ? 2 : 0);
+            if (!old) t.font = _cardTitleFont;
+            Local(t.rectTransform, 222 - 192, (old ? 46 : 48) - 300, 262, 56);
+            t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = old ? 30 : 38;
+        }
+
+        /// <summary>La première lettre du texte en lettrine rouge. Seulement si le texte commence par une majuscule : « 3 dégâts » reste tel quel.</summary>
+        private static string WithInitial(string rich)
+        {
+            if (string.IsNullOrEmpty(rich)) return rich;
+            int i = 0;
+            while (i < rich.Length && rich[i] == '<') { int j = rich.IndexOf('>', i); if (j < 0) return rich; i = j + 1; }
+            if (i >= rich.Length || !char.IsLetter(rich[i]) || !char.IsUpper(rich[i])) return rich;
+            return rich.Substring(0, i) + "<font=\"Lettrine SDF\"><size=165%><color=#" + ColorUtility.ToHtmlStringRGB(UiKit.Red) + ">" + rich[i] + "</color></size></font>" + rich.Substring(i + 1);
+        }
+
+        private static Color? RarityTint(string rarity, out bool dark)
+        {
+            dark = false;
+            switch ((rarity ?? "").ToLowerInvariant())
+            {
+                case "depart": case "commune": return new Color(0.62f, 0.6f, 0.56f, 0.55f);
+                case "peucommune": dark = true; return UiKit.Hex(0x4f7d55);
+                case "rare": dark = true; return UiKit.Hex(0x2b4f8f);
+                case "legendaire": return UiKit.Hex(0xd49a16);
+                case "mythique": dark = true; return UiKit.Hex(0xe34234);
+                default: return null;
+            }
+        }
+
+        /// <summary>Carte éphémère (copie) : un bord en pointillés à l'encre.</summary>
+        private void DashedBorder(Transform frame)
+        {
+            const float inset = 8f, dash = 18f, gap = 12f, th = 4f;
+            float w = FaceW - inset * 2f, h = FaceH - inset * 2f;
+            void Dash(float x, float y, float dw, float dh)
+            {
+                Image d = Img(frame, "__aucun", "Pointillé"); d.sprite = null; d.color = UiKit.Ink;
+                Local(d.rectTransform, x, y, dw, dh);
+            }
+            for (float x = -w / 2f + dash / 2f; x < w / 2f; x += dash + gap) { Dash(x, -h / 2f, dash, th); Dash(x, h / 2f, dash, th); }
+            for (float y = -h / 2f + dash / 2f; y < h / 2f; y += dash + gap) { Dash(-w / 2f, y, th, dash); Dash(w / 2f, y, th, dash); }
+        }
+
+        /// <summary>La carte de la main dans la vue du déroulé (rareté, éphémère, choix d'une carte).</summary>
+        private Deck.Rules.Flow.CardV FlowCard(int index)
+        {
+            if (_v == null || !_v.hasFlow || _v.flow == null || _v.flow.combat == null) return null;
+            // Melchisédech (le possédé au combat final) joue sa propre main : ses cartes prennent aussi CardArt/<id>.
+            foreach (var c in _v.flow.combat.iAmBoss ? _v.flow.combat.bossHand : _v.flow.combat.hand) if (c.index == index) return c;
+            return null;
+        }
+
+        private static readonly Dictionary<string, Texture2D> CardArtCache = new Dictionary<string, Texture2D>();
+
+        /// <summary>Illustration Resources/CardArt/&lt;id&gt; (mise en cache) ; une carte améliorée prend l'image de sa carte de base. Null s'il n'y en a pas.</summary>
+        private static Texture2D CardArt(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            if (CardArtCache.TryGetValue(id, out Texture2D t)) return t;
+            t = Resources.Load<Texture2D>("CardArt/" + id);
+            if (t == null)
+            {
+                string b = id;
+                int cut = 0;
+                while (cut < b.Length && (char.IsLetterOrDigit(b[cut]) || b[cut] == '_')) cut++;
+                b = b.Substring(0, cut);
+                foreach (string suf in new[] { "_plus", "_up", "_amelioree", "_ameliore" }) if (b.EndsWith(suf)) b = b.Substring(0, b.Length - suf.Length);
+                if (b.Length > 0 && b != id) t = Resources.Load<Texture2D>("CardArt/" + b);
+            }
+            CardArtCache[id] = t;
+            return t;
+        }
+
+        private static float HandW(int n) => n <= 7 ? HandCardW : Mathf.Min(HandCardW, (1560f - 6f * 7f) / 8f);
+
+        /// <summary>La place d'une carte dans la main au repos, sans tenir compte de la carte survolée.</summary>
+        private void HandRest(CardW c, out Vector2 pos, out float rot, out float scale)
+        {
+            // Une carte jouée qui attend la réponse de l'hôte ne tient plus de place : la main se referme au clic.
+            int n = 0, i = 0;
+            foreach (CardW x in _handOrder) { if (x.state == 2 && x != c) continue; if (x == c) i = n; n++; }
+            // La main posée sur la scène et coupée par le bas de l'écran : au repos on ne voit que le haut des cartes.
+            // Les cartes ne se recouvrent plus (retour de Loïc du 8 décembre) : 6 de jour jusqu'à 8 cartes, au-delà elles se serrent.
+            // Toute la main tient entre la pioche et la défausse (x 180 à 1740) : à 8 cartes elles rapetissent un peu.
+            float w = HandW(n);
+            float spacing = n <= 8 ? w + 6f : (1560f - w) / (n - 1);
+            float r = i - (n - 1) * 0.5f;
+            float hh = FaceH * w / FaceW;
+            pos = new Vector2(960f + r * spacing, 908f + 5f * r * r + hh * 0.5f); // le haut des cartes du milieu à y 908
+            rot = -1.6f * r;
+            scale = w / FaceW;
+        }
+
+        private void HandTarget(CardW c, out Vector2 pos, out float rot, out float scale)
+        {
+            int i = c.order;
+            HandRest(c, out pos, out rot, out scale);
+            CardW focus = _aimCard ?? _hover;
+            if (focus != null && focus != c && focus.state == 0 && _drag == null)
+            {
+                int d = i - focus.order;
+                if (Mathf.Abs(d) == 1) pos.x += Mathf.Sign(d) * 46f;
+                else if (Mathf.Abs(d) == 2) pos.x += Mathf.Sign(d) * 20f;
+            }
+            if (c == focus)
+            {
+                // La carte survolée monte, grandit et se lit en entier : droite, son bas au bas de l'écran.
+                scale = HoverCardW / FaceW;
+                rot = 0f;
+                pos.y = StageH - FaceH * scale * 0.5f;
+                pos.x = Mathf.Clamp(pos.x, 300f, 1620f);
+            }
+            if (c == _drag)
+            {
+                pos = MouseMock() + _dragOffset;
+                rot = 0f;
+                scale = 0.58f;
+            }
+        }
+
+        // ------------------------------------------------------------------ souris
+
+        /// <summary>Position simulée (captures, tests) : si non nulle, remplace la souris.</summary>
+        public Vector2? SimulatedPointer;
+
+        /// <summary>Une cinématique couvre l'écran : la souris ne joue rien dessous.</summary>
+        public bool InputBlocked;
+
+        private Vector2 MouseMock()
+        {
+            if (SimulatedPointer.HasValue) return SimulatedPointer.Value;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            if (mouse == null || _stage == null) return new Vector2(-999, -999);
+            Vector2 screen = mouse.position.ReadValue();
+            Camera cam = _cam;
+            Canvas canvas = _stage.GetComponentInParent<Canvas>();
+            if (canvas != null && canvas.renderMode == RenderMode.ScreenSpaceOverlay) cam = null;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(_stage, screen, cam, out Vector2 lp);
+            return new Vector2(lp.x + StageW * 0.5f, StageH * 0.5f - lp.y);
+        }
+
+        private static bool InRotRect(Vector2 m, Vector2 center, float w, float h, float rotDeg)
+        {
+            Vector2 d = m - center;
+            float a = rotDeg * Mathf.Deg2Rad; // rotation écran (y vers le bas : on inverse)
+            float c = Mathf.Cos(a), s = Mathf.Sin(a);
+            float lx = c * d.x - s * d.y, ly = s * d.x + c * d.y;
+            return Mathf.Abs(lx) <= w * 0.5f && Mathf.Abs(ly) <= h * 0.5f;
+        }
+
+        private CardW HitHand(Vector2 m)
+        {
+            if (_popupOpen || _v == null || _v.phase != "Combat") return null;
+            if (_hover != null && _hover.state == 0)
+            {
+                HandTarget(_hover, out Vector2 hp, out float hr, out float hs);
+                if (InRotRect(m, hp, FaceW * hs * 1.05f, FaceH * hs * 1.3f, hr)) return _hover;
+                // Sa place au repos compte aussi. Une carte du bord se lit recentrée (à 8 cartes et plus) : la souris posée sur le bout
+                // qui dépasse n'est plus sur la carte agrandie, et sans ceci la carte montait et retombait à chaque image.
+                HandRest(_hover, out Vector2 rp, out float rr, out float rs);
+                if (InRotRect(m, rp, FaceW * rs, FaceH * rs, rr)) return _hover;
+            }
+            for (int i = _handOrder.Count - 1; i >= 0; i--)
+            {
+                CardW c = _handOrder[i];
+                if (c.state != 0) continue;
+                HandTarget(c, out Vector2 p, out float r, out float s);
+                if (c == _hover) continue;
+                if (InRotRect(m, p, FaceW * s, FaceH * s, r)) return c;
+            }
+            return null;
+        }
+
+        private int HitUnit(Vector2 m, ICollection<int> valid)
+        {
+            foreach (UnitW uw in _unitsById.Values)
+                if (valid.Contains(uw.id) && Mathf.Abs(m.x - uw.center.x) <= uw.w * 0.55f && Mathf.Abs(m.y - uw.center.y) <= uw.h * 0.55f)
+                    return uw.id;
+            return -1;
+        }
+
+        private static bool NeedsTarget(CardView c) => (c.targetKind == 1 || c.targetKind == 2) && c.validTargets.Count > 0;
+
+        /// <summary>Boutons de travail (sièges, robots, longueur) : visibles dans l'éditeur, ou après F1 dans le jeu.</summary>
+        public static bool DebugBar => Application.isEditor || _debugBarOn;
+        private static bool _debugBarOn;
+
+        /// <summary>
+        /// Échap : ferme la fenêtre ouverte, sinon annule la visée, sinon ouvre le menu (il n'a pas de bouton à l'écran).
+        /// F1 montre ou cache les boutons de travail.
+        /// </summary>
+        private void EscapeKey()
+        {
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            if (kb == null) return;
+            if (kb.f1Key.wasPressedThisFrame) { _debugBarOn = !_debugBarOn; _seatSignature = "?"; DrawSeatBar(); }
+            if (!kb.escapeKey.wasPressedThisFrame || InputBlocked) return;
+            DebugEscapeSeen++;
+            if (_colOpen) { CloseCollection(); return; }
+            if (_popupOpen) { ClosePopup(); return; }
+            // un souvenir interdit à l'écran : Échap vaut COMPRIS
+            if (_memoryLayer != null && _memoryLayer.childCount > 0) { if (_v != null) _memoryPending.Remove(_v.playerId); UiKit.Clear(_memoryLayer); return; }
+            if (CancelFiole()) { DebugEscapeBranch = "fiole"; return; }
+            if (EscapeScreen()) { DebugEscapeBranch = "écran"; return; }
+            if (_aimCard != null || _aimPower >= 0) { CancelAim(); return; }
+            DebugEscapeBranch = "menu"; ShowMenuPopup();
+        }
+
+        private void HandleInput()
+        {
+            if (InputBlocked) return;
+            if (_colOpen) return;
+            if (_v == null || _v.phase != "Combat" || _v.over) return;
+            var mouse = UnityEngine.InputSystem.Mouse.current;
+            var kb = UnityEngine.InputSystem.Keyboard.current;
+            bool sim = SimulatedPointer.HasValue;
+            bool down = !sim && mouse != null && mouse.leftButton.wasPressedThisFrame;
+            bool up = !sim && mouse != null && mouse.leftButton.wasReleasedThisFrame;
+            bool held = !sim && mouse != null && mouse.leftButton.isPressed;
+            bool cancel = !sim && mouse != null && mouse.rightButton.wasPressedThisFrame; // Échap est géré par EscapeKey (menu)
+            Vector2 m = MouseMock();
+            if (_fioleAim >= 0) { HandleFioleAim(down, cancel, m); return; }
+
+            if (_popupOpen) { if (cancel) ClosePopup(); return; }
+
+            if (_pickCard != null)
+            {
+                if (cancel || _pickCard.root == null) { _pickCard = null; ShowPickPrompt(false); return; }
+                CardW h = HitHand(m);
+                _hover = h != _pickCard ? h : null;
+                if (up && _hover != null)
+                {
+                    CardW pc = _pickCard; int t = _pickTarget, chosen = _hover.data.instanceId;
+                    _pickCard = null; ShowPickPrompt(false);
+                    PlayCard(pc, t, chosen);
+                }
+                return;
+            }
+
+            if (_aimCard != null || _aimPower >= 0)
+            {
+                if (cancel) { CancelAim(); return; }
+                ICollection<int> valid = AimTargets();
+                int target = HitUnit(m, valid);
+                _aimHover = target;
+                if (_aimByClick ? down : up)
+                {
+                    if (target >= 0) ResolveAim(target);
+                    else if (_aimByClick && _aimCard != null && HitHand(m) == _aimCard) { /* reclic sur la carte : on garde la visée */ }
+                    else CancelAim();
+                }
+                return;
+            }
+            if (_drag != null)
+            {
+                if (cancel) { _drag = null; return; }
+                if (up)
+                {
+                    CardW c = _drag;
+                    _drag = null;
+                    if (m.y < 620f && c.data.playable) PlayCard(c, -1);
+                }
+                return;
+            }
+
+            CardW wasHover = _hover;
+            _hover = HitHand(m);
+            if (_hover != null && _hover != wasHover) Sfx.Varied("survol", 0.4f, 0.08f);
+            if (down && _hover != null) { _press = _hover; _pressAt = m; if (_hover.data.playable) Sfx.Play("carte_prise", 0.7f); }
+            if (_press != null && held && (m - _pressAt).magnitude > 18f)
+            {
+                CardW c = _press;
+                _press = null;
+                if (!c.data.playable) { Refused(c); return; }
+                if (NeedsTarget(c.data)) { _aimCard = c; _aimByClick = false; Sfx.Play("viser", 0.7f); }
+                else { _drag = c; HandTarget(c, out Vector2 p, out _, out _); _dragOffset = new Vector2(0f, 0f); }
+                return;
+            }
+            if (up && _press != null)
+            {
+                CardW c = _press;
+                _press = null;
+                if (!c.data.playable) { c.t0 = Now; Refused(c); return; }
+                if (NeedsTarget(c.data)) { _aimCard = c; _aimByClick = true; Sfx.Play("viser", 0.7f); }
+                else PlayCard(c, -1);
+            }
+        }
+
+        /// <summary>Carte qu'on ne peut pas jouer : pas assez d'énergie, ou refusée pour une autre raison.</summary>
+        private void Refused(CardW c)
+        {
+            bool noEnergy = _v != null && _v.energy < c.data.cost;
+            Sfx.Play(noEnergy ? "energie_vide" : "carte_refusee", 0.8f);
+        }
+
+        private ICollection<int> AimTargets()
+        {
+            if (_aimCard != null) return _aimCard.data.validTargets;
+            if (_aimPower >= 0)
+            {
+                if (_aimPowerHero < 0) return _v.heroes.Where(h => h.alive).Select(h => h.id).ToList();
+                return _v.monsters.Select(x => x.id).ToList();
+            }
+            return Array.Empty<int>();
+        }
+
+        private void ResolveAim(int target)
+        {
+            if (_aimCard != null) { CardW c = _aimCard; CancelAim(); PlayCard(c, target); return; }
+            if (_aimPower >= 0)
+            {
+                if (_aimPower == 0 && _aimPowerHero < 0) { _aimPowerHero = target; return; } // Murmure : il faut aussi un ange
+                int power = _aimPower, hero = _aimPowerHero;
+                CancelAim();
+                if (power == 0) Emit(PlayerIntent.Of(_v.playerId, IntentKind.UsePower, power, hero, target));
+                else Emit(PlayerIntent.Of(_v.playerId, IntentKind.UsePower, power, target));
+            }
+        }
+
+        private int _aimHover = -1;
+
+        private void CancelAim()
+        {
+            _aimCard = null;
+            _aimPower = -1;
+            _aimPowerHero = -1;
+            _aimHover = -1;
+            _aimByClick = false;
+        }
+
+        /// <summary>Où file une carte jouée : sa cible, sinon le héros qui la joue, sinon le centre.</summary>
+        private Vector2 FlyTarget(int target)
+        {
+            if (target >= 0 && TryUnitRect(target, out Vector2 c, out _)) return c;
+            foreach (UnitW uw in _unitsById.Values) if (uw.hero && uw.mine) return uw.center;
+            return PlayCenter;
+        }
+
+        private CardW _pickCard;
+        private int _pickTarget = -1;
+        private TextMeshProUGUI _pickPrompt;
+
+        /// <summary>Une carte qui demande de choisir une autre carte de la main : la consigne s'affiche, la main attend un clic.</summary>
+        private void ShowPickPrompt(bool on)
+        {
+            if (_pickPrompt == null)
+            {
+                _pickPrompt = Txt(_hud, "Choisis une autre carte de ta main   ·   clic droit : annuler", 26, UiKit.Ink, true, TextAlignmentOptions.Center, 1);
+                Place(_pickPrompt.rectTransform, 960f, 850f, 1100f, 44f);
+                _pickPrompt.outlineWidth = 0.2f; _pickPrompt.outlineColor = UiKit.Cream;
+            }
+            _pickPrompt.gameObject.SetActive(on);
+        }
+
+        private void PlayCard(CardW c, int target, int pick = -1)
+        {
+            if (_v == null) return;
+            // Une carte part encore vers l'hôte (en ligne, un aller-retour) : la suivante attend sa réponse. Elle est désignée par sa place
+            // dans la main, et cette place change quand la première part : jouée trop vite, l'hôte aurait lu une autre carte.
+            if (_pendingPlay.Count > 0 && !_pendingPlay.Contains(c.data.instanceId)) { DebugPlaysHeld++; return; }
+            if (pick < 0 && !IAmBoss)
+            {
+                Deck.Rules.Flow.CardV fc = FlowCard(c.data.instanceId);
+                if (fc != null && fc.pick == 1 && _handOrder.Any(x => x != c && x.root != null && x.state == 0))
+                {
+                    _pickCard = c; _pickTarget = target;
+                    ShowPickPrompt(true);
+                    Sfx.Play("viser", 0.7f);
+                    return;
+                }
+            }
+            // La carte part tout de suite au centre ; si l'hôte la refuse, elle revient en main au prochain affichage.
+            c.state = 2;
+            c.t0 = Now;
+            c.from = c.pos; c.fromRot = c.rot; c.fromScale = c.scale;
+            c.flyTo = FlyTarget(target);
+            c.parked = false;
+            _pendingPlay.Add(c.data.instanceId);
+            if (!_leaving.Contains(c)) _leaving.Add(c); // elle s'envole au clic, sans attendre la réponse de l'hôte (en ligne : un aller-retour)
+            if (_hover == c) _hover = null;
+            if (IAmBoss) { Emit(PlayerIntent.Flow(_v.playerId, Deck.Rules.Flow.IntentKind.BossPlay, c.data.instanceId, target, _bossHidden ? 1 : 0)); _bossHidden = false; return; }
+            Emit(PlayerIntent.Of(_v.playerId, IntentKind.PlayCard, c.data.instanceId, target, pick));
+        }
+
+        private void Send(IntentKind kind)
+        {
+            if (_v == null) return;
+            CancelAim();
+            Emit(PlayerIntent.Of(_v.playerId, kind));
+        }
+
+        private void Emit(PlayerIntent intent)
+        {
+            IntentSound(intent);
+            IntentChosen?.Invoke(intent);
+        }
+
+        /// <summary>Le son de la décision du joueur, tout de suite (l'hôte répondra ensuite par ses propres lignes).</summary>
+        private static void IntentSound(PlayerIntent i)
+        {
+            if (!Application.isPlaying || i == null) return;
+            if (i.Kind != IntentKind.Flow) return;
+            switch ((FK)i.a)
+            {
+                case FK.VoteEvent: case FK.ExtraBallot: Sfx.Play("vote"); break;
+                case FK.VotePath: Sfx.Play("chemin"); break;
+                case FK.TakeReward: Sfx.Play("butin_choisi"); break;
+                case FK.Buy: case FK.SecretBuy: Sfx.Play("achat"); break;
+                case FK.HotelAction: Sfx.Play(i.b == 1 ? "amelioration" : "clic"); break;
+                case FK.Hammer: Sfx.Play("marteau"); break;
+                case FK.Accuse: Sfx.Play("accuse"); break;
+            }
+        }
+
+        // ------------------------------------------------------------------ visée
+
+        private readonly List<Image> _aimDots = new List<Image>();
+        private Image _aimHead;
+        private const int AimDotCount = 16;
+
+        private void BuildAim()
+        {
+            for (int i = 0; i < AimDotCount; i++)
+            {
+                Image d = Img(_aim, "visee_point", "Point de visée");
+                if (d.sprite == null) d.color = UiKit.Red;
+                d.gameObject.SetActive(false);
+                _aimDots.Add(d);
+            }
+            _aimHead = Img(_aim, "visee_pointe", "Pointe de visée");
+            if (_aimHead.sprite == null) _aimHead.color = UiKit.Red;
+            _aimHead.gameObject.SetActive(false);
+        }
+
+        private Vector2 AimStart()
+        {
+            if (_aimCard != null)
+            {
+                HandTarget(_aimCard, out Vector2 p, out _, out float s);
+                return new Vector2(p.x, p.y - FaceH * s * 0.5f + 10f);
+            }
+            if (_aimPowerHero >= 0 && _unitsById.TryGetValue(_aimPowerHero, out UnitW uw)) return uw.center;
+            return new Vector2(1710f, 770f);
+        }
+
+        private void UpdateAim(float now)
+        {
+            bool on = _aimCard != null || _aimPower >= 0;
+            if (!on)
+            {
+                foreach (Image d in _aimDots) d.gameObject.SetActive(false);
+                _aimHead.gameObject.SetActive(false);
+                return;
+            }
+            Vector2 s = AimStart();
+            Vector2 e = MouseMock();
+            if (_aimHover >= 0 && _unitsById.TryGetValue(_aimHover, out UnitW tu)) e = Vector2.Lerp(e, tu.center, 0.35f);
+            Vector2 c = new Vector2(s.x + (e.x - s.x) * 0.15f, Mathf.Min(s.y, e.y) - 140f);
+            float march = (Step(now) * 1.5f) % 1f;
+            for (int i = 0; i < AimDotCount; i++)
+            {
+                float t = (i + march) / (AimDotCount + 0.8f);
+                Vector2 p = Bez(s, c, e, t);
+                Image d = _aimDots[i];
+                d.gameObject.SetActive(true);
+                float size = Mathf.Lerp(12f, 30f, t);
+                Place(d.rectTransform, p.x, p.y, size, size);
+            }
+            Vector2 tan = Bez(s, c, e, 1f) - Bez(s, c, e, 0.97f);
+            float ang = Mathf.Atan2(-tan.y, tan.x) * Mathf.Rad2Deg - 90f;
+            _aimHead.gameObject.SetActive(true);
+            Place(_aimHead.rectTransform, e.x, e.y, 76f, 76f);
+            _aimHead.rectTransform.localEulerAngles = new Vector3(0, 0, ang);
+        }
+
+        private static Vector2 Bez(Vector2 a, Vector2 b, Vector2 c, float t)
+        {
+            float u = 1f - t;
+            return u * u * a + 2f * u * t * b + t * t * c;
+        }
+
+        // ------------------------------------------------------------------ animations
+
+        private sealed class Timed { public float at; public Action act; }
+        private readonly List<Timed> _timeline = new List<Timed>();
+        private float _lastHitAt;
+
+        private sealed class Fx
+        {
+            public RectTransform rt;
+            public float t0, life;
+            public Action<Fx, float> tick;
+            public Material mat, mat2;
+            public RectTransform rt2;
+        }
+        private readonly List<Fx> _fxList = new List<Fx>();
+
+        private void At(float t, Action a) => _timeline.Add(new Timed { at = t, act = a });
+
+        /// <summary>
+        /// Rejoue les événements reçus : carte jouée → action de la carte du héros + effet d'encre de sa classe, calé sur le coup ;
+        /// coups des anges → action de leur carte, l'un après l'autre ; dégâts, bouclier et soins éclatent à l'encre sur la cible.
+        /// </summary>
+        /// <summary>Au-delà de ce nombre de cartes jouées reçues d'un coup, l'écran montre l'état sans rejouer (retour après une longue absence).</summary>
+        public const int BacklogCards = 24;
+        private float _animEnd;     // heure d'écran où tout ce qui est déjà programmé aura été montré
+        private float _myCardNext;  // ma prochaine carte ne part pas avant cette heure (0,3 s entre deux de mes cartes)
+        /// <summary>Secondes d'animation de combat encore à montrer (cartes des autres, coups des anges). Les robots attendent que ce soit presque fini.</summary>
+        public float AnimBusy
+        {
+            get
+            {
+                float now = Now, busy = Mathf.Max(_animEnd, Mathf.Max(_lastHitAt, _strikesUntil)) - now;
+                // plus de 8 s de retard : une file d'animations restée d'un moment sans rythme ; on repart de maintenant (voir Animate)
+                if (busy > 8f) { _animEnd = now; _lastHitAt = now; _strikesUntil = now; busy = 0f; }
+                return Mathf.Max(0f, busy);
+            }
+        }
+        /// <summary>Tests : cartes d'un autre héros dont l'action a été lancée à l'écran ; suites de coups d'anges lancées.</summary>
+        public int DebugAllyActs, DebugAngelActs;
+        /// <summary>Tests (lot S) : heure d'écran (Now) de la dernière carte d'un autre héros montrée, et du premier coup d'ange montré
+        /// depuis la remise à -1. L'ordre voulu : les cartes des robots d'abord, les anges ensuite.</summary>
+        public float DebugLastAllyStart = -1f, DebugFirstAngelStart = -1f;
+        public int DebugLastAllyRound = -1, DebugFirstAngelRound = -1; // la manche de chacun (l'essai au rythme ne compare que dans une même manche)
+        /// <summary>Tests : heure (non ralentie) où ma dernière carte a fait son action à l'écran.</summary>
+        public float DebugMyActAt = -10f;
+        /// <summary>Tests : chaque lot reçu par l'écran de combat est écrit dans le journal (taille, cartes jouées, animé ou non).</summary>
+        public static bool LogBatches;
+        /// <summary>Tests : nombre d'affichages (Render) depuis le début.</summary>
+        public static int DebugRenders;
+
+        private void Animate(IReadOnlyList<EventLine> lines)
+        {
+            float now = Now;
+            // L'écran a pris du retard (beaucoup de lots reçus sans que le temps passe : robots sans rythme, retour sur un siège) :
+            // il ne rattrape pas des minutes d'animations en file, il repart de maintenant. Sinon les robots, qui attendent l'écran,
+            // ne jouaient plus qu'un geste toutes les 6 s (test au clic complet : « écran occupé 1683 s »).
+            if (Mathf.Max(_animEnd, Mathf.Max(_lastHitAt, _strikesUntil)) - now > 8f) { _animEnd = now; _lastHitAt = now; _strikesUntil = now; }
+            float cursor = Mathf.Max(now, _lastHitAt - 0.3f);
+            float hit = now;
+            int lastMonster = -1, lastHero = -1;
+            int li = -1;
+            StrikeSeq seq = null;
+            float hitDelay = Deck.Vfx.CardFlipbook.HitTime;
+            List<EventLine> famWait = null; // coups pris par un familier : ils attendent le coup de l'ange qui les porte (ligne Damaged suivante)
+            foreach (EventLine l in lines)
+            {
+                li++;
+                float feelAt = now;
+                switch (l.kind)
+                {
+                    case "CardPlayed":
+                    {
+                        // Rythme : 0,45 s entre deux cartes d'un même héros (les actions se chevauchent), un peu plus quand la main change.
+                        int src = l.sourceId;
+                        // Une carte jouée par un ennemi (le révélé, Melchisédech au combat final) qui frappe : pas d'élan de héros ici. Ses coups
+                        // prennent l'élan des anges juste après (Damaged « coup_ange »), un par carte, chacun après l'impact du précédent.
+                        // Avant, la carte lançait un premier élan sans coup, puis un second avec, et les impacts de ses trois intentions
+                        // tombaient presque ensemble (retour bêta du 9 décembre).
+                        if (src >= 0 && _unitsById.TryGetValue(src, out UnitW foeCard) && foeCard.monster && ActKindAt(lines, li) == 0)
+                        {
+                            seq = null; lastMonster = -1; lastHero = -1;
+                            DebugFoeCards++;
+                            break;
+                        }
+                        // Ma carte part tout de suite, même si les cartes des autres ou les coups des anges sont encore en train d'être montrés.
+                        bool mine = _v != null && src >= 0 && src == _v.myUnitId;
+                        float start = mine ? Mathf.Max(now, _myCardNext) : Mathf.Max(now, cursor);
+                        if (mine) _myCardNext = start + 0.3f;
+                        else if (!(_unitsById.TryGetValue(src, out UnitW byFoe) && byFoe.monster)) { DebugLastAllyStart = Mathf.Max(DebugLastAllyStart, start); DebugLastAllyRound = _v.round; } // une carte sans coup de Melchisédech n'est pas une carte de robot
+                        int ak = ActKindAt(lines, li);
+                        bool bless = ak != 0 && BlessesAlly(lines, li, src);
+                        At(start, () => { StartAttack(src, Now); Act(src, ak); if (bless) ShowClassVfx(src, true); if (!mine) DebugAllyActs++; else DebugMyActAt = Time.unscaledTime; }); // l'encre de classe ne part plus quand on frappe ; seules les bénédictions du Hibou gardent leurs rayons
+                        hit = start + hitDelay;
+                        cursor = mine ? Mathf.Max(cursor, start + 0.3f) : start + (src == lastHero ? 0.45f : 0.7f);
+                        ResetHeroHits(hit);
+                        lastHero = src;
+                        lastMonster = -1;
+                        break;
+                    }
+                    case "Damaged":
+                    {
+                        bool fromMonster = l.sourceId >= 0 && (_v.monsters.Any(x => x.id == l.sourceId) || FoeView(l.sourceId) != null || (_unitsById.TryGetValue(l.sourceId, out UnitW striker) && striker.monster));
+                        bool onHeroCard = _unitsById.TryGetValue(l.targetId, out UnitW struck) && !struck.monster;
+                        if (fromMonster && l.vfx == "coup_ange" && onHeroCard)
+                        {
+                            // Les coups du Paradis : élan, coup dessiné sur la carte du héros, impact.
+                            if (seq == null || seq.src != l.sourceId || l.sourceId != lastMonster)
+                            {
+                                seq = BeginStrikes(lines, li, Mathf.Max(now + 0.15f, cursor));
+                                if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = Mathf.Max(now + 0.15f, cursor); DebugFirstAngelRound = _v.round; }
+                                StrikeElanAt(seq);
+                                DebugAngelActs++;
+                                lastMonster = l.sourceId;
+                                lastHero = -1;
+                            }
+                            hit = ScheduleStrike(seq, l);
+                            if (famWait != null) FlushFamiliarHits(famWait, l.targetId, hit); // le familier recule et porte le chiffre à l'impact
+                            cursor = Mathf.Max(cursor, seq.lastHit + 0.45f);
+                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", l.amount > 0 ? UiKit.Red : UiKit.Blue, null, hit, true, l.amount, true);
+                            if (l.amount > 0 && struck.hero) { int hid = l.targetId; At(hit, () => ShowClassVfx(hid, false)); } // blessé : griffures, flaque, encre qui ronge
+                            feelAt = hit;
+                            break;
+                        }
+                        if (!fromMonster && !string.IsNullOrEmpty(l.hit) && _unitsById.TryGetValue(l.targetId, out UnitW angel) && angel.monster)
+                        {
+                            // Les coups des héros : planche sur la carte de l'ange, impact, nombre × 1,5.
+                            float th = ScheduleHeroHit(l, hit, false);
+                            Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", UiKit.Red, null, th, true, l.amount, true);
+                            feelAt = th;
+                            break;
+                        }
+                        if (fromMonster && l.sourceId != lastMonster)
+                        {
+                            float start = Mathf.Max(now + 0.15f, cursor);
+                            int src = l.sourceId;
+                            if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = start; DebugFirstAngelRound = _v.round; }
+                            At(start, () => { StartAttack(src, Now); Act(src, 0); });
+                            DebugAngelActs++;
+                            hit = start + hitDelay;
+                            cursor = start + 0.8f;
+                            lastMonster = l.sourceId;
+                            lastHero = -1;
+                        }
+                        Pop(l.targetId, l.amount > 0 ? "-" + l.amount : "0", UiKit.Red, null, hit, true, l.amount);
+                        if (l.amount > 0 && _unitsById.TryGetValue(l.targetId, out UnitW hurt) && hurt.hero) { int hid = l.targetId; At(hit, () => ShowClassVfx(hid, false)); } // blessé : griffures, flaque, encre qui ronge
+                        feelAt = hit;
+                        break;
+                    }
+                    case "Blocked":
+                        if (l.amount > 0) Pop(l.targetId, "+" + l.amount, UiKit.Blue, "picto_bouclier", Mathf.Max(hit, now), false);
+                        feelAt = hit;
+                        break;
+                    case "Healed":
+                        if (l.amount > 0) Pop(l.targetId, "+" + l.amount, UiKit.Green, "picto_coeur", Mathf.Max(hit, now), false);
+                        feelAt = hit;
+                        break;
+                    case "Marked":
+                        if (!string.IsNullOrEmpty(l.hit) && _unitsById.TryGetValue(l.targetId, out UnitW marked) && marked.monster) { float tm = ScheduleHeroHit(l, hit, true); Pop(l.targetId, "", UiKit.Ink, "picto_oeil", tm, false); feelAt = tm; break; }
+                        Pop(l.targetId, "", UiKit.Ink, "picto_oeil", Mathf.Max(hit, now), false);
+                        feelAt = hit;
+                        break;
+                    case "Buffed":
+                        if (IsFamiliarFx(l))
+                        {
+                            // le familier encaisse ou tombe : ces lignes précèdent le coup de l'ange (Damaged « coup_ange ») ; elles partent avec lui
+                            if (l.vfx == "familier_encaisse" || l.vfx == "familier_tombe") { if (famWait == null) famWait = new List<EventLine>(); famWait.Add(l); break; }
+                            feelAt = FamiliarFx(l, Mathf.Max(hit, now));
+                            // il mord : les coups « crocs » sur les anges (lignes suivantes) tombent quand ses crocs claquent
+                            if (l.vfx == "familier_mord") { hit = feelAt; ResetHeroHits(hit); cursor = Mathf.Max(cursor, hit + 0.3f); }
+                            break;
+                        }
+                        if (HandFx(l, Mathf.Max(hit, now))) { feelAt = Mathf.Max(hit, now); break; }
+                        if (l.vfx == "fiole" || l.vfx == "fiole_louche") { feelAt = AnimateFiole(l, Mathf.Max(hit, now)); break; }
+                        if (l.vfx == "fez" || l.vfx == "sceau")
+                        {
+                            if (l.vfx == "fez") Pop(l.targetId, "", UiKit.Ochre, "fez", Mathf.Max(hit, now), false);
+                            string note = l.text;
+                            At(Mathf.Max(hit, now), () => ShowFezNote(note));
+                        }
+                        break;
+                    case "Weakened": case "Cursed": case "Stunned":
+                        if (l.vfx == "atout_piege") { TrapNotice(l.text, Mathf.Max(hit, now)); feelAt = Mathf.Max(hit, now); break; }
+                        if (HandFx(l, Mathf.Max(hit, now))) feelAt = Mathf.Max(hit, now);
+                        break;
+                    case "FoeDied":
+                        NoteDeathHit(l, hit);
+                        feelAt = hit;
+                        break;
+                    case "GrandArcane":
+                        feelAt = AssaultFx(l, Mathf.Max(hit, now));
+                        break;
+                    case "Downed":
+                        HeroFallAt(l.targetId, hit); // la carte du héros bascule à l'heure du coup
+                        feelAt = hit;
+                        break;
+                    case "ressenti": case "MarksConsumed":
+                        feelAt = hit;
+                        break;
+                }
+                // Un seul appel par ligne : son, secousse, arrêt sur image, mots, compteur, calés sur le coup à l'écran.
+                if (Application.isPlaying) Feel.OnLine(l, TryUnitRect, Mathf.Max(0f, feelAt - now));
+            }
+            if (famWait != null && famWait.Count > 0) FlushFamiliarHits(famWait, -1, Mathf.Max(hit, now));
+            _lastHitAt = Mathf.Max(_lastHitAt, hit);
+            _animEnd = Mathf.Max(_animEnd, Mathf.Max(cursor, hit));
+        }
+
+        /// <summary>Les cartes qui vont recevoir un coup dans le lot qui arrive (rempli juste avant SyncUnits, vidé après Animate).</summary>
+        private readonly HashSet<int> _holdHp = new HashSet<int>();
+        /// <summary>Tests : un coup a fait descendre le chiffre des PV d'une carte à l'impact (cible, avant, après).</summary>
+        public string DebugLastHpStep = "";
+
+        /// <summary>Un coup touche la carte : le chiffre des PV descend de ce coup ; au dernier coup en route, PV et armure prennent leur vraie valeur.</summary>
+        private void LandHit(UnitW uw, int amount)
+        {
+            int before = uw.shownHp;
+            if (uw.deferredHp >= 0 && uw.shownHp >= 0 && amount > 0) uw.shownHp = Mathf.Max(uw.deferredHp, uw.shownHp - amount);
+            if (uw.pendingHits == 0)
+            {
+                if (uw.deferredHp >= 0) { uw.shownHp = uw.deferredHp; uw.deferredHp = -1; }
+                if (uw.deferredBlock >= 0) { uw.shownBlock = uw.deferredBlock; uw.deferredBlock = -1; }
+            }
+            if (uw.hpT != null && uw.shownHp >= 0) uw.hpT.text = uw.shownHp + " / " + uw.maxHp;
+            ShowBlock(uw);
+            if (uw.mine && !OverScreen && _hpTopT != null && uw.shownHp >= 0) _hpTopT.text = uw.shownHp + "/" + uw.maxHp;
+            if (uw.hero && !uw.mine && before != uw.shownHp && _v != null) { _othersSig = "?"; DrawOthers(_v); } // la colonne des autres suit aussi
+            if (before != uw.shownHp) DebugLastHpStep = uw.id + " : " + before + " → " + uw.shownHp;
+        }
+
+        private static void ShowBlock(UnitW uw)
+        {
+            if (uw.blockRt == null) return;
+            uw.blockRt.gameObject.SetActive(uw.shownBlock > 0);
+            uw.blockT.text = Mathf.Max(0, uw.shownBlock).ToString();
+        }
+
+        /// <summary>Après Animate : une carte retenue sans aucun coup en route (ligne sans impact dessiné) prend tout de suite sa vraie valeur.</summary>
+        private void ReleaseHeld()
+        {
+            foreach (int id in _holdHp)
+            {
+                if (!_unitsById.TryGetValue(id, out UnitW uw) || uw.pendingHits > 0) continue;
+                if (uw.deferredTarget >= 0f) { uw.target = uw.deferredTarget; uw.deferredTarget = -1f; }
+                LandHit(uw, 0);
+            }
+            _holdHp.Clear();
+        }
+
+        /// <summary>Tests : la vie montrée d'une carte, la vraie vie qui attend les impacts (-1 : aucune), les coups encore en route.</summary>
+        public (int shown, int deferred, int pending) DebugHpState(int unitId)
+            => _unitsById.TryGetValue(unitId, out UnitW uw) ? (uw.shownHp, uw.deferredHp, uw.pendingHits) : (-1, -1, 0);
+
+        /// <summary>La vie montrée d'une carte de héros (colonne des autres) : celle d'avant les coups encore en route.</summary>
+        private int ShownHpOf(int unitId, int hp)
+            => _unitsById.TryGetValue(unitId, out UnitW uw) && uw.shownHp >= 0 && (uw.deferredHp >= 0 || _holdHp.Contains(unitId)) ? uw.shownHp : hp;
+
+        /// <summary>Chiffre qui éclate à l'encre sur la cible ; les dégâts font trembler la carte et la barre de vie.</summary>
+        private void Pop(int targetId, string text, Color color, string picto, float at, bool damage, int amount = 0, bool punch = false)
+        {
+            if (!_unitsById.TryGetValue(targetId, out UnitW uw)) return;
+            if (damage) uw.pendingHits++;
+            At(at, () =>
+            {
+                if (damage)
+                {
+                    uw.pendingHits = Mathf.Max(0, uw.pendingHits - 1);
+                    uw.liftUntil = Now + 1.3f; // la cible sort du voile pour encaisser
+                    LandHit(uw, amount);
+                    if (uw.pendingHits == 0 && uw.deferredTarget >= 0f) { uw.target = uw.deferredTarget; uw.deferredTarget = -1f; }
+                    // plusieurs coups à suivre (le révélé, Melchisédech : 3 intentions dans le même tour) : la barre descend à chaque coup,
+                    // pas toute d'un coup au dernier (retour bêta du 9 décembre : « tous les dégâts tombent en même temps »)
+                    else if (uw.deferredTarget >= 0f && amount > 0) uw.target = Mathf.Max(uw.deferredTarget, uw.target - amount / (float)uw.maxHp);
+                    uw.recoilStart = Now;
+                    uw.shakeStart = Now;
+                }
+                if (uw.root == null) return;
+                RectTransform rt = UiKit.Rect("Éclat " + text, _fx);
+                Vector2 c = uw.center + new Vector2(0f, -uw.h * 0.12f);
+                Place(rt, c.x, c.y, 10, 10);
+                var splat = new List<RectTransform>();
+                if (damage)
+                {
+                    for (int i = 0; i < 8; i++)
+                    {
+                        Image d = Img(rt, "visee_point", "Goutte");
+                        if (d.sprite == null) d.color = UiKit.Red;
+                        splat.Add(d.rectTransform);
+                    }
+                }
+                if (picto != null)
+                {
+                    Image p = Img(rt, picto, "Picto");
+                    Local(p.rectTransform, text.Length > 0 ? -42f : 0f, 0f, 58f, 58f);
+                }
+                TextMeshProUGUI t = null;
+                if (text.Length > 0)
+                {
+                    // La taille dit le poids du coup : petit sous 8, normal, gros dès 16, géant dès 30.
+                    float big = !damage ? 54f : amount < 8 ? 56f : amount < 16 ? 78f : amount < 30 ? 104f : 140f;
+                    t = Txt(rt, text, big, color, true);
+                    Local(t.rectTransform, picto != null ? 26f : 0f, 0f, 120f + big * 2.6f, big * 1.4f);
+                    t.outlineWidth = 0.22f;
+                    t.outlineColor = UiKit.Ink;
+                }
+                float seed = UnityEngine.Random.value * 10f;
+                var fx = new Fx { rt = rt, t0 = Now, life = 1.0f };
+                // Coup d'ange : le nombre jaillit tout de suite à × 1,5 à l'image d'impact, puis revient.
+                float[] pop = punch ? new[] { 1.5f, 1.5f, 1.28f, 1.1f, 1.02f, 1f } : new[] { 0.4f, 1.45f, 1.2f, 1.05f, 1f };
+                if (punch) DebugPunchSeen = true;
+                fx.tick = (f, k) =>
+                {
+                    float st = Step(Now - f.t0);
+                    int frame = Mathf.FloorToInt(st * 12f);
+                    float sc = frame < pop.Length ? pop[frame] : 1f;
+                    f.rt.localScale = new Vector3(sc, sc, 1f);
+                    f.rt.anchoredPosition = new Vector2(c.x + Mathf.Sin(seed + frame) * 2f, -(c.y - st * 46f));
+                    float alpha = 1f - Mathf.Clamp01((st - 0.7f) / 0.3f);
+                    if (t != null) t.alpha = alpha;
+                    for (int i = 0; i < splat.Count; i++)
+                    {
+                        float a = seed + i * 0.785f;
+                        float dist = 30f + 70f * Ease(st / 0.4f) + (i % 3) * 10f;
+                        float size = Mathf.Lerp(26f, 8f, st) * (1f + (i % 2) * 0.4f);
+                        Local(splat[i], Mathf.Cos(a) * dist, Mathf.Sin(a) * dist * 0.8f, size, size);
+                        splat[i].GetComponent<Image>().color = new Color(1, 1, 1, alpha);
+                    }
+                };
+                _fxList.Add(fx);
+            });
+        }
+
+        /// <summary>L'effet d'encre de la classe du héros (shader PowerVfx) : la tache derrière la rangée, le trait par-dessus.</summary>
+        private void ShowClassVfx(int heroId, bool blessing)
+        {
+            if (_art == null || _art.vfx == null || !_unitsById.TryGetValue(heroId, out UnitW uw) || !uw.hero) return;
+            _art.HeroCard(uw.vfxClass, out int kind);
+            if (kind < 0) return;
+            if (kind > 3) kind = 0; // le Poisson et le Chien n'ont pas encore leur encre : blessés, ils reçoivent les griffures
+            if (kind == 2 && !blessing) kind = 0; // le Hibou blessé reçoit les griffures ; ses rayons dorés restent pour ses bénédictions
+            if (blessing && kind != 2) return;
+            const float extent = 1.5f;
+            float side = uw.w / 0.4f * 0.5f * extent;
+            float seed = UnityEngine.Random.value * 10f;
+            Material Make(float layer)
+            {
+                var m = new Material(_art.vfx);
+                m.SetFloat("_Effect", kind); m.SetFloat("_Layer", layer); m.SetFloat("_Extent", extent); m.SetFloat("_Seed", seed); m.SetFloat("_T", GreyboxUI.VfxLead);
+                return m;
+            }
+            RectTransform back = UiKit.Rect("Encre " + uw.vfxClass, _focusLayer);
+            back.SetAsFirstSibling();
+            Place(back, uw.center.x, uw.center.y, side, side);
+            var bi = back.gameObject.AddComponent<RawImage>(); bi.raycastTarget = false; bi.material = Make(0f);
+            RectTransform front = UiKit.Rect("Trait " + uw.vfxClass, _fx);
+            Place(front, uw.center.x, uw.center.y, side, side);
+            var fi = front.gameObject.AddComponent<RawImage>(); fi.raycastTarget = false; fi.material = Make(1f);
+            var fx = new Fx { rt = front, rt2 = back, mat = fi.material, mat2 = bi.material, t0 = Now, life = 3.6f - GreyboxUI.VfxLead };
+            fx.tick = (f, k) =>
+            {
+                float t = GreyboxUI.VfxLead + (Now - f.t0);
+                f.mat.SetFloat("_T", t);
+                f.mat2.SetFloat("_T", t);
+                // L'effet suit la carte mise en vedette (elle grossit et vient au premier plan).
+                Place(f.rt, uw.shownCenter.x, uw.shownCenter.y, side * uw.shownScale, side * uw.shownScale);
+                Place(f.rt2, uw.shownCenter.x, uw.shownCenter.y, side * uw.shownScale, side * uw.shownScale);
+            };
+            _fxList.Add(fx);
+        }
+
+        // ------------------------------------------------------------------ boucle
+
+        private void Update() => Tick();
+
+        /// <summary>Avance tout l'écran d'un pas (appelée chaque image ; appelable hors Play pour les captures).</summary>
+        public void Tick()
+        {
+            if (_stage == null) return;
+            if (_colOnly) { FitStage(); if (Application.isPlaying) EscapeKey(); TickCollection(Now); TickTips(Now); return; }
+            TickCollection(Now);
+            // Un coup du combat programmé pour plus tard (Juice.After) qui tombe quand l'écran montre la carte, un vote, ou la scène du pas :
+            // ni secousse ni éclair (ils blanchissaient tout l'écran une fraction de seconde).
+            {
+                // Seule la scène du combat reçoit les coups : ni la feuille de Victoire, ni le Tri, ni la fin de partie (un « GROS COUP » en
+                // retard tombait sur l'écran du Tri, capture du 9 décembre). Le dernier coup, qui se joue après la fin du combat, en reçoit.
+                bool shown = _v != null && ((_v.phase == "Combat" && !_v.over) || Now < _finaleUntil);
+                Juice.OffScreen = !shown || _stepLayer != null || Now < _finaleCalmUntil || DebugBoardOpen; // le tableau d'enquête couvre l'écran : rien ne tremble dessous ; // feuille posée après le dernier coup : plus de secousse ni d'éclair dessus
+            }
+            FitStage(); // après le réglage de Juice.OffScreen : la secousse d'un combat fini ne passe plus une image de trop
+            if (!Application.isPlaying) Juice.Tick();
+            float now = Now;
+            float dt = Application.isPlaying ? Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 1f;
+            if (Application.isPlaying) EscapeKey();
+            if (Application.isPlaying) TickTopIcons();
+            if (Application.isPlaying) HandleInput();
+
+            for (int i = 0; i < _timeline.Count; i++)
+                if (_timeline[i].at <= now) { Timed t = _timeline[i]; _timeline.RemoveAt(i--); t.act(); }
+
+            float st = Step(now);
+            foreach (UnitW uw in _unitsById.Values) TickUnit(uw, now, st, dt);
+            TickStrikes(dt); // plus de gros plan ; le voile ne sert qu'à l'élan des anges
+            for (int i = 0; i < _dying.Count; i++)
+            {
+                UnitW uw = _dying[i];
+                int dr = TickDeath(uw, now, st, dt);
+                if (dr > 0) { DestroyNow(uw.root.gameObject); _dying.RemoveAt(i--); continue; }
+                if (dr == 0) continue;
+                float k = (now - uw.dyingStart) / 0.9f;
+                if (k >= 1f) { DestroyNow(uw.root.gameObject); _dying.RemoveAt(i--); continue; }
+                if (k < 0f) { TickUnit(uw, now, st, dt); continue; }
+                if (uw.mat != null) uw.mat.SetFloat("_Eat", Step(k * 0.9f) / 0.9f);
+                if (uw.bubble != null) uw.bubble.gameObject.SetActive(false);
+                float fade = 1f - Mathf.Clamp01((k - 0.6f) / 0.4f);
+                foreach (Graphic g in uw.root.GetComponentsInChildren<Graphic>()) if (g != uw.card) g.canvasRenderer.SetAlpha(fade);
+            }
+
+            TickHand(now, st, dt);
+            for (int i = 0; i < _leaving.Count; i++)
+            {
+                CardW c = _leaving[i];
+                if (!TickLeaving(c, now)) continue;
+                // Vol fini. Si l'hôte n'a pas encore répondu (la carte est toujours la mienne), on la cache sans la détruire : elle peut revenir.
+                bool waiting = c.state == 2 && c.root != null && _cards.TryGetValue(c.data.instanceId, out CardW mine) && mine == c;
+                if (waiting) { c.parked = true; c.root.gameObject.SetActive(false); }
+                else if (c.root != null) DestroyNow(c.root.gameObject);
+                _leaving.RemoveAt(i--);
+            }
+            for (int i = 0; i < _fxList.Count; i++)
+            {
+                Fx f = _fxList[i];
+                if (f.rt == null || now - f.t0 > f.life)
+                {
+                    if (f.rt != null) DestroyNow(f.rt.gameObject);
+                    if (f.rt2 != null) DestroyNow(f.rt2.gameObject);
+                    DestroyAsset(f.mat);
+                    DestroyAsset(f.mat2);
+                    _fxList.RemoveAt(i--);
+                    continue;
+                }
+                f.tick(f, now - f.t0);
+            }
+            UpdateAim(now);
+            TickHud(now, st);
+            TickPhase(now, st);
+            TickFlow(now, st);
+            TickTips(now);
+            TickBonds(now);
+            if (Application.isPlaying) TickGuide(now);
+            TickFioles();
+        }
+
+        /// <summary>Plafond de taille d'une carte de la scène pendant une action (plus de gros plan).</summary>
+        public const float ActMaxScale = 1.08f;
+
+        /// <summary>La carte qui joue lance son action sur place : 0 attaque (petit pas vers la cible), 1 parade (tassement), 2 pouvoir (soulèvement et halo).</summary>
+        private void Act(int unitId, int kind)
+        {
+            if (!_unitsById.TryGetValue(unitId, out UnitW uw)) return;
+            uw.actStart = Now; uw.actKind = kind;
+        }
+
+        /// <summary>Genre de la carte jouée à la ligne i, d'après ce qu'elle produit avant la carte suivante : dégâts → attaque, bouclier → parade, sinon pouvoir.</summary>
+        private static int ActKindAt(IReadOnlyList<EventLine> lines, int i)
+        {
+            bool block = false;
+            for (int j = i + 1; j < lines.Count; j++)
+            {
+                string k = lines[j].kind;
+                if (k == "CardPlayed") break;
+                if (k == "Damaged" || k == "MarksConsumed") return 0;
+                if (k == "Blocked") block = true;
+            }
+            return block ? 1 : 2;
+        }
+
+        /// <summary>La carte jouée à la ligne i vise-t-elle un autre héros (soin, armure donnée…) ? C'est une bénédiction.</summary>
+        private bool BlessesAlly(IReadOnlyList<EventLine> lines, int i, int src)
+        {
+            for (int j = i + 1; j < lines.Count; j++)
+            {
+                EventLine l = lines[j];
+                if (l.kind == "CardPlayed") break;
+                if ((l.kind == "Healed" || l.kind == "Blocked" || l.kind == "Buffed") && l.targetId != src && _unitsById.TryGetValue(l.targetId, out UnitW u) && u.hero) return true;
+            }
+            return false;
+        }
+
+        private static float Bump(float x) => x <= 0f || x >= 1f ? 0f : Mathf.Sin(x * Mathf.PI);
+
+        /// <summary>Décalage, échelle et halo de l'action en cours ; la racine (barre de vie, nombres) ne bouge pas, seul le corps de la carte joue.</summary>
+        private void ActPose(UnitW uw, float now, out Vector2 off, out float scale, out float halo)
+        {
+            off = Vector2.zero; scale = 1f; halo = 0f;
+            float dir = uw.monster ? -1f : 1f; // les héros regardent vers la droite, les anges vers la gauche
+            float a = Step(now - uw.actStart);
+            if (a >= 0f && a < 1.4f)
+            {
+                float hit = Deck.Vfx.CardFlipbook.HitTime;
+                switch (uw.actKind)
+                {
+                    case 0: // un pas de 24 px vers la cible, aller-retour en 0,35 s, 1,06 au moment du coup
+                    {
+                        float p = (a - (hit - 0.175f)) / 0.35f;
+                        float b = Bump(p);
+                        off.x = dir * 24f * b;
+                        scale = 1f + 0.06f * b;
+                        break;
+                    }
+                    case 1: // petit tassement puis 1,04 avec l'éclat du bouclier
+                        if (a < 0.17f) scale = 1f - 0.03f * Bump(a / 0.34f);
+                        else scale = 1f + 0.04f * Bump((a - 0.17f) / 0.42f);
+                        halo = Bump(a / 0.6f) * 0.7f;
+                        break;
+                    default: // léger soulèvement de 8 px et halo
+                        off.y = -8f * Bump(a / 0.9f);
+                        scale = 1f + 0.03f * Bump(a / 0.9f);
+                        halo = Bump(a / 0.9f);
+                        break;
+                }
+            }
+            // Touchée : elle recule de 10 px (à l'opposé de l'attaquant) puis revient, sans grossir.
+            float r = Step(now - uw.recoilStart);
+            if (r >= 0f && r < uw.recoilLife) off.x -= dir * uw.recoilAmp * (r < 0.06f ? r / 0.06f : 1f - (r - 0.06f) / (uw.recoilLife - 0.06f));
+            // Coup d'ange : soulevée par la corde (40 px).
+            float lq = Step(now - uw.liftStart);
+            if (lq >= 0f && lq < 0.5f) off.y -= 40f * Bump(lq / 0.5f);
+            scale = Mathf.Min(scale, ActMaxScale);
+        }
+
+        /// <summary>Tests : la plus grande taille prise par une carte de la scène depuis le début.</summary>
+        public float DebugMaxUnitScale { get; set; } = 1f;
+        /// <summary>Tests : une carte de la scène est au moment du coup de son attaque.</summary>
+        public bool DebugAtHit { get { float h = Deck.Vfx.CardFlipbook.HitTime; foreach (UnitW u in _unitsById.Values) { float a = Now - u.actStart; if (u.actKind == 0 && a > h - 0.04f && a < h + 0.06f) return true; } return false; } }
+        /// <summary>Tests : un héros vient d'être touché (il recule).</summary>
+        /// <summary>Pour le test : un nombre de coup d'ange a jailli à × 1,5 ; un clic a accéléré les coups.</summary>
+        public bool DebugPunchSeen, DebugStrikeFastSeen;
+        public bool DebugStrikesPlaying => Now <= _strikesUntil;
+        public float DebugTimeShift => _timeShift;
+        public bool DebugHeroRecoil { get { foreach (UnitW u in _unitsById.Values) { float r = Now - u.recoilStart; if (!u.monster && r >= 0f && r < 0.1f) return true; } return false; } }
+
+        private void TickFocus(UnitW uw, float now)
+        {
+            ActPose(uw, now, out Vector2 off, out float s, out float halo);
+            uw.actOff = off; uw.actScale = s; uw.halo = halo;
+            uw.shownCenter = uw.center + off;
+            uw.shownScale = s;
+            Transform want = now < uw.liftUntil ? _focusLayer : _units;
+            if (uw.root.parent != want) uw.root.SetParent(want, false);
+            Place(uw.root, uw.center.x, uw.center.y, uw.w, uw.h);
+            uw.root.localScale = Vector3.one;
+            float sq = Step(now - uw.squashStart); // écrasée par le coup : 1,07 × 0,92, une image et demie
+            float sx = 1f, sy = 1f;
+            if (sq >= 0f && sq < uw.squashLife) { float b = 1f - sq / uw.squashLife; sx = 1f + uw.squashX * b; sy = 1f + uw.squashY * b; }
+            uw.body.localScale = new Vector3(s * sx, s * sy, 1f);
+            DebugMaxUnitScale = Mathf.Max(DebugMaxUnitScale, s * sx * uw.root.localScale.x);
+        }
+
+        private void TickUnit(UnitW uw, float now, float st, float dt)
+        {
+            if (uw.root == null) return;
+            TickFocus(uw, now);
+            if (uw.mat != null && uw.flip)
+                uw.mat.SetFloat("_Frame", Deck.Vfx.CardFlipbook.FrameAt(now, uw.attackStart, uw.idle));
+            // La carte respire : un balancement lent et continu (un aller-retour en 7 s environ), chacune à son rythme.
+            // Plus de frisson au pas de 1/12 s (retour de Loïc : « les cartes ont un peu parkinson […] pas en mode tremblotte »).
+            // Elle ne tremble plus que lorsqu'elle encaisse un coup.
+            float boil = Mathf.Sin(now * 0.9f + uw.id * 1.7f) * 0.45f;
+            float shake = 0f;
+            float sk = now - uw.shakeStart;
+            if (sk >= 0f && sk < 0.2f) shake = Mathf.Sin(Step(sk) * 12f * 2.6f * 2.1f) * 5f * (1f - sk / 0.2f); // 0,2 s, sans grossir
+            uw.body.localEulerAngles = new Vector3(0, 0, boil + shake * 0.25f);
+            uw.body.anchoredPosition = new Vector2(uw.actOff.x + shake, -uw.actOff.y); // seul le corps de la carte bouge : barre et nombres restent en place
+            TickHeroFall(uw, now);
+            // Barre de vie : elle rattrape la valeur par à-coups.
+            // Elle tombe vite ; la traînée ocre reste un quart de seconde puis fond.
+            if (uw.target < uw.shown - 0.001f && uw.trailShown <= uw.shown + 0.001f) uw.trailWait = now + 0.25f;
+            if (Mathf.Abs(uw.shown - uw.target) > 0.001f)
+                uw.shown = Mathf.MoveTowards(uw.shown, uw.target, Application.isPlaying ? dt * 4f : 1f);
+            if (uw.trailShown < uw.shown) uw.trailShown = uw.shown;
+            else if (now >= uw.trailWait) uw.trailShown = Mathf.MoveTowards(uw.trailShown, uw.shown, Application.isPlaying ? dt * 0.8f : 1f);
+            if (uw.trail != null) uw.trail.enabled = uw.trailShown > uw.shown + 0.01f;
+            if (uw.trail != null) uw.trail.rectTransform.anchorMax = new Vector2(Mathf.Round(uw.trailShown * 48f) / 48f, 1f);
+            if (uw.fill != null)
+            {
+                uw.fill.fillAmount = Mathf.Round(uw.shown * 48f) / 48f;
+            }
+            if (uw.bubble != null && uw.bubble.gameObject.activeSelf)
+            {
+                float bob = Mathf.Sin(st * 2.4f + uw.id) * 5f;
+                uw.bubble.anchoredPosition = new Vector2(0f, uw.h * 0.5f + 56f + bob);
+            }
+            // Surbrillance : héros du joueur, ou cible valide pendant la visée.
+            bool aimTarget = (_aimCard != null || _aimPower >= 0) && AimTargets().Contains(uw.id);
+            bool showGlow = uw.mine || aimTarget || uw.halo > 0.01f;
+            if (uw.glow.gameObject.activeSelf != showGlow) uw.glow.gameObject.SetActive(showGlow);
+            if (showGlow)
+            {
+                Image g = uw.glow.GetComponent<Image>();
+                float pulse = aimTarget ? 0.55f + 0.45f * Mathf.Abs(Mathf.Sin(st * 4f)) : 1f;
+                if (aimTarget && _aimHover == uw.id) pulse = 1f;
+                g.color = aimTarget && !uw.mine ? new Color(1f, 0.82f, 0.62f, pulse * 0.85f) : new Color(1, 1, 1, pulse);
+                if (!uw.mine && !aimTarget) g.color = new Color(1f, 0.9f, 0.6f, uw.halo);
+                else if (uw.halo > 0.01f) g.color = Color.Lerp(g.color, new Color(1f, 0.9f, 0.6f, 1f), uw.halo * 0.6f);
+                float sc = aimTarget && _aimHover == uw.id ? 1.06f : 1f;
+                uw.glow.localScale = new Vector3(sc, sc, 1);
+            }
+        }
+
+        private void TickHand(float now, float st, float dt)
+        {
+            if (_handOrder.Count == 0) return;
+            float k = Application.isPlaying ? 1f - Mathf.Exp(-22f * dt) : 1f;
+            CardW focus = _aimCard ?? _hover;
+            // Carte jouée restée sans réponse de l'hôte (demande perdue, refus sans message) : elle revient dans la main.
+            foreach (CardW c in _handOrder) if (c.state == 2 && now - c.t0 > PendingGrace) Unplay(c);
+            foreach (CardW c in _handOrder)
+            {
+                if (c.root == null) continue;
+                if (c.state == 2 || c.state == 3) continue;
+                HandTarget(c, out Vector2 tp, out float tr, out float ts);
+                if (c.state == 1)
+                {
+                    // Pioche : la carte vole de la pioche vers sa place, par pas de 1/12 s, en tournant.
+                    float e = (now - c.t0) / 0.42f;
+                    if (e < 0f) { c.root.localScale = Vector3.zero; continue; }
+                    float q = Ease(Step(e * 0.42f) / 0.42f);
+                    Vector2 mid = Vector2.Lerp(c.from, tp, 0.5f) + new Vector2(0f, -150f);
+                    c.pos = Bez(c.from, mid, tp, q);
+                    c.rot = Mathf.Lerp(c.fromRot, tr, q);
+                    c.scale = Mathf.Lerp(c.fromScale, ts, q);
+                    if (e >= 1f) c.state = 0;
+                }
+                else
+                {
+                    c.pos = Vector2.Lerp(c.pos, tp, k);
+                    c.rot = Mathf.Lerp(c.rot, tr, k);
+                    c.scale = Mathf.Lerp(c.scale, ts, k);
+                }
+                // Carte injouable cliquée : elle refuse d'un petit hochement.
+                float no = now - c.t0;
+                float nod = c.state == 0 && !c.data.playable && no >= 0f && no < 0.33f ? Mathf.Sin(Step(no) * 12f * 3f) * 6f : 0f;
+                // Au repos la carte flotte doucement (balancement lent et continu, 2 pixels de haut en bas) ; celle qu'on lit ou qu'on tient ne bouge pas.
+                bool held = c == focus || c == _drag;
+                float boil = held ? 0f : Mathf.Sin(now * 1.1f + c.data.instanceId * 2.1f) * 0.35f;
+                float drift = held || c.state != 0 ? 0f : Mathf.Sin(now * 0.8f + c.data.instanceId * 1.3f) * 2f;
+                Place(c.root, c.pos.x + nod, c.pos.y + drift, FaceW, FaceH);
+                c.root.localScale = new Vector3(c.scale, c.scale, 1f);
+                c.root.localEulerAngles = new Vector3(0, 0, c.rot + boil);
+                bool glow = c == focus && c.data.playable;
+                if (c.glow.gameObject.activeSelf != glow) c.glow.gameObject.SetActive(glow);
+            }
+            // Ordre d'affichage : de gauche à droite, la carte survolée devant.
+            for (int i = 0; i < _handOrder.Count; i++) if (_handOrder[i].root != null) _handOrder[i].root.SetSiblingIndex(i);
+            if (focus != null && focus.root != null) focus.root.SetAsLastSibling();
+            if (_drag != null && _drag.root != null) _drag.root.SetAsLastSibling();
+        }
+
+        /// <summary>Carte jouée : elle vole au centre, s'y tient le temps du coup, puis file vers la défausse. Carte défaussée : droit à la défausse.</summary>
+        private bool TickLeaving(CardW c, float now)
+        {
+            if (c.root == null) return true;
+            float t = now - c.t0;
+            if (t < 0f) return false;
+            float ts = Step(t);
+            Vector2 pos; float rot, scale;
+            if (c.state == 2)
+            {
+                if (c.root.parent != _focusLayer) c.root.SetParent(_focusLayer, false);
+                // Un tiers de seconde : elle quitte la main et vole vers sa cible en rapetissant, puis l'impact prend le relais.
+                float q = Ease(ts / 0.33f);
+                Vector2 mid = Vector2.Lerp(c.from, c.flyTo, 0.5f) + new Vector2(0f, -120f);
+                pos = Bez(c.from, mid, c.flyTo, q); rot = Mathf.Lerp(c.fromRot, 0f, q) + q * 8f; scale = Mathf.Lerp(c.fromScale, 0.12f, q * q);
+                if (t >= 0.33f) return true;
+                c.root.SetAsLastSibling();
+            }
+            else
+            {
+                float q = Ease(ts / 0.36f);
+                pos = Bez(c.from, new Vector2((c.from.x + DiscardPos.x) * 0.5f, 760f), DiscardPos, q); rot = Mathf.Lerp(c.fromRot, 30f, q); scale = Mathf.Lerp(c.fromScale, 0.1f, q);
+                if (q >= 1f) return true;
+            }
+            Place(c.root, pos.x, pos.y, FaceW, FaceH);
+            c.root.localScale = new Vector3(scale, scale, 1f);
+            c.root.localEulerAngles = new Vector3(0, 0, rot);
+            c.pos = pos; c.rot = rot; c.scale = scale;
+            return false;
+        }
+
+        private void TickHud(float now, float st)
+        {
+            if (_v == null || _endRt == null) return;
+            // Le bouton de fin de tour pulse quand plus rien n'est jouable.
+            bool idle = _v.phase == "Combat" && !_v.endedTurn && !_v.downed && _v.hand.All(c => !c.playable);
+            float s = idle ? 1f + 0.045f * Mathf.Abs(Mathf.Sin(st * 3.2f)) : 1f;
+            _endRt.localScale = new Vector3(s, s, 1f);
+            _endRt.localEulerAngles = new Vector3(0, 0, idle ? Mathf.Sin(now * 1.6f) * 0.6f : 0f); // balancement lent, plus de frisson
+        }
+
+        // ------------------------------------------------------------------ fenêtres (deck, menu, historique, pouvoirs)
+
+        private bool _popupOpen;
+
+        private RectTransform OpenPopup(string title, float w, float h)
+        {
+            ClosePopup();
+            _popupOpen = true;
+            Image veil = Img(_popup, "__aucun", "Voile");
+            veil.sprite = null;
+            veil.color = new Color(0.114f, 0.102f, 0.137f, 0.72f);
+            PlaceTL(veil.rectTransform, -200, -200, StageW + 400, StageH + 400);
+            veil.raycastTarget = true;
+            var vb = veil.gameObject.AddComponent<Button>();
+            vb.transition = Selectable.Transition.None;
+            vb.onClick.AddListener(ClosePopup);
+            RectTransform panel = PaperPanel(_popup, 960, 540, w, h);
+            TextMeshProUGUI t = Txt(panel, Caps(title), 30, UiKit.Ink, true, TextAlignmentOptions.Center, 7);
+            Local(t.rectTransform, 0, -h * 0.5f + 46f, w - 60f, 50f);
+            KitButton(panel, "bouton_creme", "FERMER", 0, 0, 200, 64, 20, UiKit.Ink, ClosePopup).GetComponent<RectTransform>().anchoredPosition = new Vector2(0, -h * 0.5f + 52f);
+            var fr = panel.Find("Bouton FERMER") as RectTransform;
+            if (fr != null) { fr.anchorMin = fr.anchorMax = new Vector2(0.5f, 0.5f); fr.anchoredPosition = new Vector2(0, -h * 0.5f + 54f); }
+            return panel;
+        }
+
+        private void ClosePopup()
+        {
+            _popupOpen = false; _boardOpen = false;
+            if (_popup != null) UiKit.Clear(_popup);
+        }
+
+        /// <summary>Panneau crème à gros contour d'encre, centré en (cx, cy).</summary>
+        private RectTransform PaperPanel(Transform parent, float cx, float cy, float w, float h)
+        {
+            Image p = Img(parent, "__aucun", "Panneau");
+            p.sprite = null;
+            p.color = UiKit.Cream;
+            Place(p.rectTransform, cx, cy, w, h);
+            p.raycastTarget = true;
+            UiKit.InkOutline(p.gameObject, 5f);
+            var o2 = p.gameObject.AddComponent<Outline>();
+            o2.effectColor = UiKit.Ink; o2.effectDistance = new Vector2(-3f, 3f);
+            return p.rectTransform;
+        }
+
+        private void ShowHistoryPopup()
+        {
+            Sfx.Play("onglet");
+            RectTransform panel = OpenPopup("Journal", 1000, 760);
+            var lines = _log.Where(l => l.kind != "CardDrawn" && l.kind != "voix_off" && l.kind != "possession" && l.kind != "souffle" && !string.IsNullOrEmpty(l.text)).Select(l => l.text).ToList();
+            string text = string.Join("\n", lines.Skip(Mathf.Max(0, lines.Count - 22)));
+            TextMeshProUGUI t = Txt(panel, text, 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            Local(t.rectTransform, 0, 10, 900, 560);
+            t.textWrappingMode = TextWrappingModes.Normal;
+            t.overflowMode = TextOverflowModes.Truncate;
+        }
+
+        private void ShowDeckPopup()
+        {
+            if (_v == null) return;
+            if (Flow != null && Flow.deck != null) { ShowCardGrid("Ton deck", Flow.deck); return; }
+            ShowCardList("Ton deck", _v.deck.Select(d => (d.name, d.text)).ToList());
+        }
+
+        private void ShowCardList(string title, List<(string name, string text)> cards)
+        {
+            RectTransform panel = OpenPopup(title + " · " + cards.Count + (cards.Count > 1 ? " cartes" : " carte"), 1200, 780);
+            DebugPopupTitle = title + " · " + cards.Count;
+            if (cards.Count == 0) { TextMeshProUGUI e = Txt(panel, "Aucune carte.", 24, UiKit.Ink, false); Local(e.rectTransform, 0, 0, 600, 60); return; }
+            var names = cards.Select(d => "<b>" + d.name + "</b>  <size=15>" + d.text + "</size>").ToList();
+            int half = (names.Count + 1) / 2;
+            for (int col = 0; col < 2; col++)
+            {
+                TextMeshProUGUI t = Txt(panel, string.Join("\n", names.Skip(col * half).Take(half)), 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+                Local(t.rectTransform, col == 0 ? -280f : 280f, 20f, 540f, 560f);
+                t.textWrappingMode = TextWrappingModes.Normal;
+                t.overflowMode = TextOverflowModes.Truncate;
+            }
+        }
+
+        private void ShowMapPopup() => ShowMapOverlay();
+
+        private void ShowMapPopupOld()
+        {
+            if (_v == null) return;
+            RectTransform panel = OpenPopup("Carte du chapitre", 900, 420);
+            TextMeshProUGUI t = Txt(panel, "Chapitre " + _v.chapter + (string.IsNullOrEmpty(_v.chapterName) ? "" : " · " + _v.chapterName) +
+                "\nLa carte s'ouvre entre les combats, quand il faut choisir le chemin.", 22, UiKit.Ink, false, TextAlignmentOptions.Center);
+            Local(t.rectTransform, 0, 0, 800, 200);
+            t.textWrappingMode = TextWrappingModes.Normal;
+        }
+
+        /// <summary>La voix off change de fréquence (2 souvent, 1 parfois, 0 jamais) : l'hôte l'applique.</summary>
+        public event Action<int> ReaderFrequencyChanged;
+
+        /// <summary>Tests : ouvre le menu comme Échap.</summary>
+        public void DebugShowMenu() => ShowMenuPopup();
+        public bool DebugMemoryShown => _memoryLayer != null && _memoryLayer.childCount > 0;
+
+        /// <summary>Tests : appuie sur le bouton du menu qui porte ce mot.</summary>
+        public void DebugPressMenu(string label)
+        {
+            foreach (Button b in _popup.GetComponentsInChildren<Button>())
+            {
+                TextMeshProUGUI t = b.GetComponentInChildren<TextMeshProUGUI>();
+                if (t != null && t.text == label) { b.onClick.Invoke(); return; }
+            }
+        }
+
+        private void ShowMenuPopup()
+        {
+            Sfx.Play("onglet");
+            RectTransform panel = OpenPopup("Menu", 760, 960);
+            MenuHanger(panel, 760f, 960f);
+            // Le son : deux curseurs par pas de 10 % (musique, bruitages et ambiance), et la fréquence du Lecteur (sous-titres seulement :
+            // « zap les voix », Narrator.Voices ; le curseur VOIX ne servirait à rien)
+            VolumeRow(panel, 0, "MUSIQUE", -220f);
+            VolumeRow(panel, 2, "BRUITAGES", -116f);
+            TextMeshProUGUI vo = Txt(panel, "LE LECTEUR", 20, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            Local(vo.rectTransform, -220f, -12f, 200f, 40f);
+            string[] freq = { "JAMAIS", "PARFOIS", "SOUVENT" };
+            int cur = SoundSettings.ReaderFrequency;
+            for (int k = 2; k >= 0; k--)
+            {
+                int f = k;
+                Button b = KitButton(panel, cur == f ? "onglet_jaune" : "onglet_creme", freq[f], 0, 0, 130, 50, 16, UiKit.Ink, () =>
+                {
+                    SoundSettings.ReaderFrequency = f;
+                    ReaderFrequencyChanged?.Invoke(f);
+                    DebugEscapeBranch = "menu"; ShowMenuPopup();
+                });
+                Center(b, 230f - (2 - f) * 140f - 0f, -12f);
+            }
+            GuideMenuRow(panel, 50f); // Salem guide le premier joueur : oui, non, tout redire
+            if (_seats.LocalSeats)
+            {
+                Button a = KitButton(panel, "bouton_creme", "NOUVELLE PARTIE", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); NewGameRequested?.Invoke(); });
+                Center(a, 0, 194);
+                if (DebugBar)
+                {
+                    Button b = KitButton(panel, "bouton_creme", _seats.BotsOn ? "ROBOTS : OUI" : "ROBOTS : NON", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); BotsToggled?.Invoke(); });
+                    Center(b, 0, 270);
+                }
+            }
+            else
+            {
+                TextMeshProUGUI t = Txt(panel, "Partie en ligne.", 21, UiKit.Ink, false);
+                Local(t.rectTransform, 0, 205, 560, 60);
+                // Chez l'hôte : un ami ne répond plus ? Le robot joue pour lui, et il reprend la main dès qu'il rejoue.
+                int nh = Mathf.Min(_seats.HostNames.Count, 3);
+                if (nh > 0)
+                {
+                    t.text = "Partie en ligne. Un joueur ne répond plus ?\nConfie son siège au robot, il le reprendra en rejouant :";
+                    t.fontSize = 19;
+                    Local(t.rectTransform, 0, 200, 700, 56);
+                    for (int k = 0; k < nh; k++)
+                    {
+                        int kk = k;
+                        bool on = k < _seats.HostAuto.Count && _seats.HostAuto[k];
+                        string who = _seats.HostNames[k].ToUpperInvariant();
+                        Button hb = KitButton(panel, on ? "onglet_jaune" : "onglet_creme", on ? who + " (ROBOT)" : who, 0, 0, 224, 54, 15, UiKit.Ink, () => { ClosePopup(); _seats.HostAutoToggled?.Invoke(kk); });
+                        Center(hb, (k - (nh - 1) * 0.5f) * 236f, 268f);
+                    }
+                }
+            }
+            Button col = KitButton(panel, "bouton_jaune", "COLLECTION", 0, 0, 380, 70, 22, UiKit.Ink, () => { ClosePopup(); OpenCollection(1); });
+            Center(col, 0, 118);
+            // Quitter le jeu ; Échap referme le menu. En ligne, à côté : quitter seulement la partie (retour à l'accueil).
+            bool leave = !_seats.LocalSeats && _seats.Leave != null;
+            // boutons de 70 tous les 76 : QUITTER LE JEU finit à y 921, FERMER commence à y 935 (capture du 10 décembre : ils se touchaient)
+            Button q = KitButton(panel, "bouton_sombre", "QUITTER LE JEU", 0, 0, leave ? 310 : 380, 70, leave ? 20 : 22, UiKit.Cream, () => Application.Quit());
+            Center(q, leave ? 165f : 0f, 346);
+            if (leave)
+            {
+                Action go = _seats.Leave;
+                Button lp = KitButton(panel, "bouton_creme", "QUITTER LA PARTIE", 0, 0, 310, 70, 20, UiKit.Ink, () => { ClosePopup(); go(); });
+                Center(lp, -165f, 346);
+            }
+        }
+
+        private void VolumeRow(RectTransform panel, int which, string label, float y)
+        {
+            TextMeshProUGUI l = Txt(panel, label, 20, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            Local(l.rectTransform, -220f, y, 200f, 40f);
+            float v = SoundSettings.Get(which);
+            // dix cases d'encre : pleines jusqu'au volume
+            for (int k = 0; k < 10; k++)
+            {
+                Image cell = Img(panel, "__aucun", "Case");
+                cell.sprite = null;
+                cell.color = k < Mathf.RoundToInt(v * 10f) ? UiKit.Red : new Color(0.08f, 0.07f, 0.1f, 0.18f);
+                Local(cell.rectTransform, -10f + k * 26f, y, 20f, 30f);
+                int step = k + 1;
+                MakeClickable(cell, () => { SoundSettings.Set(which, step / 10f); if (which == 2) Sfx.Play("clic"); ShowMenuPopup(); });
+            }
+            Button minus = KitButton(panel, "bouton_creme", "−", 0, 0, 52, 48, 24, UiKit.Ink, () => { SoundSettings.Set(which, v - 0.1f); ShowMenuPopup(); });
+            Center(minus, -60f, y);
+            Button plus = KitButton(panel, "bouton_creme", "+", 0, 0, 52, 48, 24, UiKit.Ink, () => { SoundSettings.Set(which, v + 0.1f); ShowMenuPopup(); });
+            Center(plus, 290f, y);
+        }
+
+        private static void Center(Button b, float x, float y)
+        {
+            var rt = (RectTransform)b.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(x, -y);
+        }
+
+        private void ShowPowersPopup()
+        {
+            if (_v == null || !_v.isTraitor) return;
+            RectTransform panel = OpenPopup("Pouvoirs maudits · " + _v.traitorCharges + (_v.traitorCharges > 1 ? " charges" : " charge"), 1000, 640);
+            float y = -150f;
+            foreach (OptionView o in _v.powers)
+            {
+                OptionView power = o;
+                Button b = KitButton(panel, "bouton_sombre", Caps(o.label), 0, 0, 300, 76, 20, UiKit.Cream, () =>
+                {
+                    ClosePopup();
+                    CancelAim();
+                    _aimPower = power.index;
+                    _aimPowerHero = -1;
+                    _aimByClick = true;
+                });
+                b.interactable = o.allowed;
+                Center(b, -300f, y);
+                TextMeshProUGUI t = Txt(panel, o.text, 19, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+                Local(t.rectTransform, 170f, y, 560f, 76f);
+                t.textWrappingMode = TextWrappingModes.Normal;
+                y += 92f;
+            }
+            if (!_v.canUsePower)
+            {
+                TextMeshProUGUI t = Txt(panel, "Indisponible ce tour.", 19, UiKit.Red, true);
+                Local(t.rectTransform, 0, 200, 600, 40);
+            }
+        }
+
+        // ------------------------------------------------------------------ hors combat : butin, carte, événement, camp, vote
+
+        private readonly List<(RectTransform rt, float baseScale, Image glow)> _hoverables = new List<(RectTransform, float, Image)>();
+
+        private void DrawPhase(PlayerView v)
+        {
+            RefreshBoardPins(v);
+            string sig = v != null && v.hasFlow && v.flow != null ? FlowSignature(v) : PhaseSignature(v);
+            if (sig == _phaseSignature) return;
+            // Tableau d'enquête ouvert et seule une épingle a changé : l'écran derrière ne se redessine pas. Avant, chaque clic sur le tableau
+            // refaisait tout l'écran caché dessous, ses arrivées et ses coups compris (retour bêta du 9 décembre : « comme si un combat se
+            // lançait en arrière-plan, ça fait trembler l'écran »). Il se met à jour à la prochaine vue, une fois le tableau fermé.
+            string core = v != null && v.hasFlow && v.flow != null ? FlowSignature(v, false) : sig;
+            if (DebugBoardOpen && _phaseSignature != "" && core == _phaseCore) { DebugBoardKeptScene++; return; }
+            _phaseCore = core;
+            _phaseSignature = sig;
+            UiKit.Clear(_phase);
+            _hoverables.Clear();
+            _spinners.Clear();
+            if (v == null) { Veil(0.72f); PanelMessage("En attente de l'hôte…", null); return; }
+            if (v.phase == "Combat" && !v.over) return;
+            if (FinaleHolds(v)) return; // le dernier coup se joue : la feuille de Victoire ou de fin arrive après (FinaleDone redessine)
+            if (v.hasFlow && v.flow != null) { DrawFlowPhase(v); return; }
+            Veil(0.72f);
+            if (v.over) { PanelMessage(Caps(v.winner), "Le journal révèle qui était le traître."); return; }
+            switch (v.phase)
+            {
+                case "Reward": DrawReward(v); break;
+                case "PathChoice": DrawMap(v); break;
+                case "Event": DrawChoicePanel(v.eventTitle, v.eventText, v.eventPending, "Choix secret envoyé. En attente des autres…", v.eventOptions, o => PlayerIntent.Of(v.playerId, IntentKind.ChooseEvent, o.index)); break;
+                case "Camp": DrawChoicePanel("Le camp", "La nuit tombe sur le campement. Que fais-tu ?", v.campPending, "Choix fait. En attente des autres…", v.campOptions, o => PlayerIntent.Of(v.playerId, IntentKind.ChooseCamp, o.index)); break;
+                case "Vote": DrawChoicePanel("Le tribunal", "Désignez celui que Melchisédech habite.", v.votePending, "Vote secret envoyé. En attente des autres…", v.voteCandidates, o => PlayerIntent.Of(v.playerId, IntentKind.Vote, o.index)); break;
+                default: PanelMessage(Caps(v.phaseLabel), "En attente…"); break;
+            }
+            if (v.phase != "PathChoice") DrawReadyPastilles(v);
+        }
+
+        private static string PhaseSignature(PlayerView v)
+        {
+            if (v == null) return "null";
+            if (v.phase == "Combat" && !v.over) return "combat";
+            string s = v.playerId + "|" + v.phase + "|" + v.over + "|" + v.rewardPending + v.pathPending + v.eventPending + v.campPending + v.votePending;
+            s += "|" + string.Join(",", v.rewardOffers.Select(o => o.cardId)) + "|" + string.Join(",", v.pathOptions.Select(o => o.label));
+            s += "|" + string.Join(",", v.eventOptions.Select(o => o.label)) + "|" + string.Join(",", v.campOptions.Select(o => o.label));
+            s += "|" + string.Join(",", v.seats.Select(x => x.ready ? "1" : "0")) + "|" + v.eventTitle;
+            return s;
+        }
+
+        private void Veil(float alpha)
+        {
+            Image veil = Img(_phase, "__aucun", "Voile");
+            veil.sprite = null;
+            veil.color = new Color(0.114f, 0.102f, 0.137f, alpha);
+            PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
+            veil.raycastTarget = true;
+        }
+
+        private void PanelMessage(string title, string text)
+        {
+            RectTransform panel = PaperPanel(_phase, 960, 540, 1000, 340);
+            TextMeshProUGUI t = Txt(panel, title, 36, UiKit.Ink, true, TextAlignmentOptions.Center, 8);
+            Local(t.rectTransform, 0, text == null ? 0 : -50, 920, 70);
+            if (text != null)
+            {
+                TextMeshProUGUI b = Txt(panel, text, 23, UiKit.Ink, false);
+                Local(b.rectTransform, 0, 40, 900, 100);
+                b.textWrappingMode = TextWrappingModes.Normal;
+            }
+        }
+
+        private void Banner(string title, float y)
+        {
+            RectTransform b = PaperPanel(_phase, 960, y, 520, 92);
+            TextMeshProUGUI t = Txt(b, Caps(title), 40, UiKit.Ink, true, TextAlignmentOptions.Center, 12);
+            UiKit.Stretch(t.rectTransform);
+        }
+
+        private void DrawReward(PlayerView v)
+        {
+            Banner("Butin", 176);
+            if (!v.rewardPending)
+            {
+                TextMeshProUGUI t = Txt(_phase, "Choix fait. En attente des autres joueurs…", 26, UiKit.Cream, true);
+                Place(t.rectTransform, 960, 540, 1200, 60);
+                return;
+            }
+            TextMeshProUGUI sub = Txt(_phase, "Prends une carte pour ton deck, ou passe.", 22, UiKit.Cream, false);
+            Place(sub.rectTransform, 960, 252, 1200, 40);
+            int n = v.rewardOffers.Count;
+            float scale = 300f / FaceW;
+            for (int i = 0; i < n; i++)
+            {
+                OfferView o = v.rewardOffers[i];
+                RectTransform face = BuildFace(_phase, "Offre " + o.name, o.cardClass, o.cardType, o.picto, o.name, o.text, o.cost, out Image frame, out Image glow, out _, o.cardId);
+                Place(face, 960f + (i - (n - 1) * 0.5f) * 380f, 560f, FaceW, FaceH);
+                face.localScale = new Vector3(scale, scale, 1f);
+                string id = o.cardId;
+                MakeClickable(frame, () => Emit(PlayerIntent.Of(v.playerId, IntentKind.TakeReward, s1: id)));
+                _hoverables.Add((face, scale, glow));
+            }
+            KitButton(_phase, "bouton_creme", "PASSER", 960, 900, 300, 92, 28, UiKit.Ink, () => Emit(PlayerIntent.Of(v.playerId, IntentKind.SkipReward)));
+            TextMeshProUGUI note = Txt(_phase, "Les autres choisissent en même temps. Personne ne voit ta carte.", 20, UiKit.Cream, false);
+            Place(note.rectTransform, 960, 1010, 1200, 36);
+        }
+
+        private static void MakeClickable(Image im, Action a)
+        {
+            im.raycastTarget = true;
+            var b = im.gameObject.AddComponent<Button>();
+            b.transition = Selectable.Transition.None;
+            b.onClick.AddListener(() => a());
+            b.onClick.AddListener(() => Sfx.Varied("clic", 0.6f, 0.05f));
+        }
+
+        private void DrawReadyPastilles(PlayerView v)
+        {
+            float x = 1880f;
+            foreach (SeatView s in v.seats.Where(x0 => x0.playerId != v.playerId).Reverse())
+            {
+                Image p = Img(_phase, s.ready ? "pastille_pret" : "pastille_attente", "Pastille " + s.className);
+                Place(p.rectTransform, x, 146, 36, 36);
+                TextMeshProUGUI t = Txt(_phase, Caps(s.className), 15, UiKit.Cream, true, TextAlignmentOptions.MidlineRight, 3);
+                PlaceTL(t.rectTransform, x - 24 - 160, 132, 160, 28);
+                x -= 220f;
+            }
+        }
+
+        private void DrawChoicePanel(string title, string text, bool pending, string waiting, List<OptionView> options, Func<OptionView, PlayerIntent> make)
+        {
+            int n = pending ? options.Count : 0;
+            float h = 300f + n * 96f + (string.IsNullOrEmpty(text) ? 0f : 60f);
+            RectTransform panel = PaperPanel(_phase, 960, 560, 1080, h);
+            float y = -h * 0.5f + 56f;
+            TextMeshProUGUI t = Txt(panel, Caps(title), 36, UiKit.Ink, true, TextAlignmentOptions.Center, 9);
+            Local(t.rectTransform, 0, y, 1000, 60);
+            y += 70f;
+            if (!string.IsNullOrEmpty(text))
+            {
+                TextMeshProUGUI b = Txt(panel, text, 22, UiKit.Ink, false);
+                Local(b.rectTransform, 0, y + 20f, 960, 100);
+                b.textWrappingMode = TextWrappingModes.Normal;
+                y += 100f;
+            }
+            if (!pending)
+            {
+                TextMeshProUGUI w = Txt(panel, waiting, 22, UiKit.Blue, true);
+                Local(w.rectTransform, 0, y + 30f, 960, 60);
+                return;
+            }
+            foreach (OptionView o in options)
+            {
+                OptionView opt = o;
+                string label = o.text.Length > 0 ? Caps(o.label) + "  <size=15><font-weight=400>— " + o.text + "</font-weight></size>" : Caps(o.label);
+                Button btn = KitButton(panel, "bouton_creme", label, 0, 0, 900, 84, 20, UiKit.Ink, () => Emit(make(opt)));
+                btn.interactable = o.allowed;
+                Center(btn, 0, y + 40f);
+                TextMeshProUGUI lt = btn.GetComponentInChildren<TextMeshProUGUI>();
+                lt.textWrappingMode = TextWrappingModes.Normal;
+                lt.enableAutoSizing = true; lt.fontSizeMin = 13; lt.fontSizeMax = 20;
+                y += 96f;
+            }
+        }
+
+        /// <summary>
+        /// La carte du chapitre, sur papier dans un double cadre de tarot : chemin parcouru en pointillés rouges jusqu'à l'étape courante (ocre, les quatre héros au-dessus),
+        /// étapes possibles entourées de rayons et reliées en ocre, le reste du chapitre en pointillés d'encre jusqu'au gardien (grand œil rouge).
+        /// </summary>
+        private void DrawMap(PlayerView v)
+        {
+            RectTransform panel = PaperPanel(_phase, 960, 598, 1800, 880);
+            Frame(panel, 1800 - 46, 880 - 46, 3f);
+
+            Vector2 start = new Vector2(220f, 600f), cur = new Vector2(520f, 470f), boss = new Vector2(1700f, 590f);
+            DotsStage(start, cur, UiKit.Red, 13f);
+            MapNode(start, "picto_fleche", "DÉPART", UiKit.Cream, 96f);
+            MapNode(cur, "picto_epee", "ICI", UiKit.Ochre, 108f);
+            float hx = cur.x - (v.seats.Count - 1) * 24f;
+            foreach (SeatView s in v.seats)
+            {
+                Texture2D tex = _art != null ? _art.HeroCard(s.className, out _) : null;
+                RectTransform hr = UiKit.Rect("Héros " + s.className, _phase);
+                Place(hr, hx, cur.y - 128f, 46, 72);
+                hr.localEulerAngles = new Vector3(0, 0, (hx - cur.x) * -0.12f);
+                var ri = hr.gameObject.AddComponent<RawImage>();
+                ri.texture = tex;
+                ri.raycastTarget = false;
+                UiKit.InkOutline(hr.gameObject, 2f);
+                hx += 48f;
+            }
+
+            int n = v.pathOptions.Count;
+            for (int i = 0; i < n; i++)
+            {
+                OptionView o = v.pathOptions[i];
+                Vector2 p = new Vector2(880f, 568f + (i - (n - 1) * 0.5f) * Mathf.Min(260f, 640f / Mathf.Max(1, n - 1)));
+                DotsStage(cur, p, v.pathPending ? UiKit.Ochre : UiKit.Ink, v.pathPending ? 13f : 8f);
+                // Le reste du chapitre : de l'encre, vers le gardien.
+                Vector2 mid = new Vector2(1290f, p.y + (p.y < 568f ? -60f : 60f));
+                DotsStage(p, mid, UiKit.Ink, 7f);
+                DotsStage(mid, boss, UiKit.Ink, 7f);
+                MapNode(mid, "picto_inconnu", "", UiKit.Cream, 84f);
+                if (v.pathPending)
+                {
+                    Image rays = Img(_phase, "orbe_energie", "Rayons");
+                    Place(rays.rectTransform, p.x, p.y, 196, 196);
+                    _spinners.Add(rays.rectTransform);
+                }
+                Image step = MapNode(p, MapPicto(o.label), Caps(o.label), UiKit.Cream, 118f, v.pathPending ? 52f : 26f);
+                if (v.pathPending)
+                {
+                    int idx = o.index;
+                    MakeClickable(step, () => Emit(PlayerIntent.Of(v.playerId, IntentKind.ChoosePath, idx)));
+                    _hoverables.Add((step.rectTransform, 1f, null));
+                }
+            }
+            Image eye = MapNode(boss, "picto_oeil", "GARDIEN", UiKit.Red, 150f);
+
+            int votes = v.seats.Count(s => s.ready);
+            RectTransform box = PaperPanel(_phase, 405, 226, 590, 88);
+            TextMeshProUGUI vt = Txt(box, v.pathPending ? "CHOISISSEZ LE CHEMIN" : "TON VOTE EST ENVOYÉ", 25, UiKit.Ink, true, TextAlignmentOptions.Center, 6);
+            Local(vt.rectTransform, 0, -16, 560, 36);
+            TextMeshProUGUI vs = Txt(box, "Chacun vote. En cas d'égalité, le sort décide.   Votes : " + votes + " / " + v.seats.Count, 17, UiKit.Ink, false);
+            Local(vs.rectTransform, 0, 20, 560, 28);
+        }
+
+        private readonly List<RectTransform> _spinners = new List<RectTransform>();
+
+        private Image MapNode(Vector2 p, string picto, string label, Color fill, float size, float labelDy = 26f)
+        {
+            Image node = Img(_phase, "pastille_nombre", "Étape " + label);
+            Place(node.rectTransform, p.x, p.y, size, size);
+            node.color = fill;
+            Image pic = Img(node.transform, picto, "Picto");
+            Local(pic.rectTransform, 0, 0, size * 0.62f, size * 0.62f);
+            if (fill == UiKit.Red) pic.color = UiKit.Cream;
+            if (label.Length > 0)
+            {
+                TextMeshProUGUI t = Txt(_phase, label, 17, UiKit.Ink, true, TextAlignmentOptions.Top, 3);
+                Place(t.rectTransform, p.x, p.y + size * 0.5f + labelDy, 330, 44);
+                t.textWrappingMode = TextWrappingModes.Normal;
+            }
+            return node;
+        }
+
+        private void DotsStage(Vector2 a, Vector2 b, Color color, float size)
+        {
+            float len = (b - a).magnitude;
+            int n = Mathf.Max(2, Mathf.FloorToInt(len / (size * 2.1f)));
+            Vector2 c = (a + b) * 0.5f + new Vector2(0f, -Mathf.Min(60f, len * 0.08f));
+            for (int i = 1; i < n; i++)
+            {
+                Vector2 p = Bez(a, c, b, i / (float)n);
+                Image d = Img(_phase, "visee_point", "Pointillé");
+                d.color = color;
+                Place(d.rectTransform, p.x, p.y, size, size);
+            }
+        }
+
+        private static string MapPicto(string label)
+        {
+            string l = (label ?? "").ToLowerInvariant();
+            if (l.Contains("boss") || l.Contains("gardien")) return "picto_oeil";
+            if (l.Contains("élite") || l.Contains("elite")) return "picto_crane";
+            if (l.Contains("camp") || l.Contains("hôtel") || l.Contains("hotel")) return "picto_coeur";
+            if (l.Contains("combat")) return "picto_epee";
+            return "picto_inconnu";
+        }
+
+        private void Frame(RectTransform panel, float w, float h, float th)
+        {
+            void Line(float x, float y, float lw, float lh)
+            {
+                Image im = Img(panel, "__aucun", "Filet");
+                im.sprite = null; im.color = UiKit.Ink;
+                Local(im.rectTransform, x, y, lw, lh);
+            }
+            Line(0, -h * 0.5f, w, th); Line(0, h * 0.5f, w, th);
+            Line(-w * 0.5f, 0, th, h); Line(w * 0.5f, 0, th, h);
+        }
+
+        private void Dots(RectTransform panel, Vector2 a, Vector2 b, Color color)
+        {
+            float len = (b - a).magnitude;
+            int n = Mathf.Max(2, Mathf.FloorToInt(len / 26f));
+            Vector2 c = (a + b) * 0.5f + new Vector2(0f, -40f);
+            for (int i = 1; i < n; i++)
+            {
+                Vector2 p = Bez(a, c, b, i / (float)n);
+                Image d = Img(panel, "__aucun", "Pointillé");
+                d.sprite = null; d.color = color;
+                Local(d.rectTransform, p.x, p.y, 10, 10);
+                d.rectTransform.localEulerAngles = new Vector3(0, 0, 45);
+            }
+        }
+
+        private void TickPhase(float now, float st)
+        {
+            foreach (RectTransform r in _spinners) if (r != null) r.localEulerAngles = new Vector3(0, 0, -now * 9f); // tourne sans à-coups
+            if (_hoverables.Count == 0) return;
+            Vector2 m = MouseMock();
+            foreach (var h in _hoverables)
+            {
+                if (h.rt == null) continue;
+                Vector2 c = new Vector2(h.rt.anchoredPosition.x, -h.rt.anchoredPosition.y);
+                Vector2 size = h.rt.sizeDelta * h.baseScale;
+                bool inMapPanel = h.rt.parent != _phase;
+                bool over;
+                if (inMapPanel)
+                {
+                    // Étapes de la carte : repère du panneau (centré en 960, 560).
+                    Vector2 pc = new Vector2(960f + h.rt.anchoredPosition.x, 560f - h.rt.anchoredPosition.y);
+                    over = (m - pc).magnitude < h.rt.sizeDelta.x * 0.5f;
+                }
+                else over = Mathf.Abs(m.x - c.x) <= size.x * 0.5f && Mathf.Abs(m.y - c.y) <= size.y * 0.5f;
+                float target = h.baseScale * (over ? 1.1f : 1f);
+                float s = Mathf.Lerp(h.rt.localScale.x, target, Application.isPlaying ? 0.3f : 1f);
+                h.rt.localScale = new Vector3(s, s, 1f);
+                h.rt.localEulerAngles = new Vector3(0, 0, Mathf.Sin(now * 1.3f + c.x * 0.01f) * (over ? 0.5f : 0.3f)); // balancement lent, chacune à son rythme
+                if (h.glow != null && h.glow.gameObject.activeSelf != over) h.glow.gameObject.SetActive(over);
+                if (over && !inMapPanel) h.rt.SetAsLastSibling();
+            }
+        }
+
+        // ------------------------------------------------------------------ outils de capture
+
+        /// <summary>Décale l'horloge de l'écran (captures hors Play : laisser finir les vols de cartes).</summary>
+        public void AdvanceClock(float seconds) { _timeShift += seconds; Tick(); }
+
+        /// <summary>Survole la carte de rang i de la main (captures).</summary>
+        public void DebugHover(int index)
+        {
+            _hover = index >= 0 && index < _handOrder.Count ? _handOrder[index] : null;
+            if (_hover != null) { HandTarget(_hover, out Vector2 p, out _, out _); SimulatedPointer = p; }
+        }
+
+        /// <summary>Commence la visée avec la carte de rang i, la souris en (x, y) (captures).</summary>
+        public bool DebugAim(int index, Vector2 pointer)
+        {
+            if (index < 0 || index >= _handOrder.Count) return false;
+            CardW c = _handOrder[index];
+            if (!NeedsTarget(c.data)) return false;
+            _aimCard = c;
+            _aimByClick = true;
+            SimulatedPointer = pointer;
+            _aimHover = HitUnit(pointer, c.data.validTargets);
+            return true;
+        }
+
+        /// <summary>Rang de la première carte jouable qui demande une cible, ou -1.</summary>
+        public int FirstTargetedCard()
+        {
+            for (int i = 0; i < _handOrder.Count; i++) if (_handOrder[i].data.playable && NeedsTarget(_handOrder[i].data)) return i;
+            return -1;
+        }
+
+        /// <summary>Centre (toile 1920 × 1080) de l'unité, pour viser en capture.</summary>
+        public Vector2 UnitCenter(int id) => _unitsById.TryGetValue(id, out UnitW uw) ? uw.center : new Vector2(1400, 400);
+
+        /// <summary>Joue la carte de rang i comme le ferait la souris (vol au centre, puis l'hôte décide).</summary>
+        public bool DebugPlay(int index, int target)
+        {
+            if (index < 0 || index >= _handOrder.Count || !_handOrder[index].data.playable) return false;
+            PlayCard(_handOrder[index], target);
+            return true;
+        }
+
+        /// <summary>La main affichée (lecture seule, captures).</summary>
+        public IReadOnlyList<CardView> HandShown => _handOrder.Select(c => c.data).ToList();
+
+        public void DebugClear() { CancelAim(); _hover = null; SimulatedPointer = null; }
+        public void DebugMenu(bool open) { if (open) ShowMenuPopup(); else ClosePopup(); }
+
+        /// <summary>Ferme le compte rendu affiché, comme le bouton « Compris » (captures).</summary>
+        public void DebugDismissNotice()
+        {
+            if (_v != null && _v.hasFlow && _v.flow != null) _noticeSeen[_v.playerId] = _v.flow.notice.id;
+            ClearNotice();
+            _memoryPending.Clear();
+            if (_memoryLayer != null) UiKit.Clear(_memoryLayer);
+        }
+    }
+}

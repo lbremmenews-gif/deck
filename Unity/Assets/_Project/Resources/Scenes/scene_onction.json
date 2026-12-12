@@ -1,0 +1,233 @@
+{
+ "id": "onction",
+ "layout": "objets",
+ "decor": "scene_onction",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_onction_fiole_gauche",
+   "x": 340,
+   "y": 645,
+   "w": 160,
+   "h": 210,
+   "tagX": 300,
+   "tagY": 912,
+   "tagW": 320,
+   "tagH": 118,
+   "bob": -3,
+   "bobT": 3.2,
+   "phase": 0,
+   "son": "verre"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_onction_fiole_droite",
+   "x": 600,
+   "y": 645,
+   "w": 160,
+   "h": 210,
+   "tagX": 640,
+   "tagY": 912,
+   "tagW": 320,
+   "tagH": 118,
+   "bob": -3,
+   "bobT": 3.2,
+   "phase": 1.6,
+   "son": "verre"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 206,
+   "y": 612,
+   "w": 340,
+   "h": 340,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.5,
+   "alphaT": 0.9,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_flamme_0",
+    "scene_flamme_1",
+    "scene_flamme_2",
+    "scene_flamme_3"
+   ],
+   "durees": [
+    0.16,
+    0.13,
+    0.17,
+    0.12
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 206,
+   "y": 613.6,
+   "w": 38.4,
+   "h": 60,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 734,
+   "y": 612,
+   "w": 340,
+   "h": 340,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.5,
+   "alphaT": 1.1,
+   "phase": 0.5,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_flamme_1",
+    "scene_flamme_2",
+    "scene_flamme_3",
+    "scene_flamme_0"
+   ],
+   "durees": [
+    0.16,
+    0.13,
+    0.17,
+    0.12
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 734,
+   "y": 613.6,
+   "w": 38.4,
+   "h": 60,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0.4,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_onction_encens_0",
+    "scene_onction_encens_1"
+   ],
+   "durees": [
+    1.8,
+    1.8
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 470,
+   "y": 500,
+   "w": 140,
+   "h": 320,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -12,
+   "bobT": 3.6,
+   "bx": 0,
+   "alphaMin": 0.25,
+   "alphaT": 3.6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_onction_lueur_g",
+    "scene_onction_lueur_d"
+   ],
+   "durees": [
+    2.4,
+    2.4
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 340,
+   "y": 680,
+   "w": 260,
+   "h": 240,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.35,
+   "alphaT": 2.4,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    6.3
+   ],
+   "sons": [
+    "goutte",
+    ""
+   ],
+   "volume": 0.25,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 1,
+   "devant": false
+  }
+ ]
+}

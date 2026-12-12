@@ -1,0 +1,143 @@
+{
+ "id": "jugement",
+ "layout": "heros",
+ "decor": "scene_jugement",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_rais"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 260,
+   "y": 330,
+   "w": 1240,
+   "h": 1240,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 5,
+   "rotT": 23,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.35,
+   "alphaT": 7,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 450,
+   "y": 610,
+   "w": 820,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 26,
+   "bobT": 13,
+   "bx": 30,
+   "alphaMin": 0.35,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 470,
+   "y": 520,
+   "w": 700,
+   "h": 640,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -30,
+   "bobT": 17,
+   "bx": -24,
+   "alphaMin": 0.2,
+   "alphaT": 7,
+   "phase": 3,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_jugement_oeil_0",
+    "scene_jugement_oeil_1",
+    "scene_jugement_oeil_2",
+    "scene_jugement_oeil_1"
+   ],
+   "durees": [
+    3.6,
+    0.2,
+    1.8,
+    0.2
+   ],
+   "sons": [
+    "",
+    "paupiere",
+    "",
+    ""
+   ],
+   "volume": 0.3,
+   "x": 261,
+   "y": 500,
+   "w": 70,
+   "h": 60,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_jugement_marteau",
+    "scene_jugement_marteau"
+   ],
+   "durees": [
+    2.6,
+    0.35
+   ],
+   "sons": [
+    "",
+    "marteau"
+   ],
+   "volume": 0.35,
+   "x": 390,
+   "y": 725,
+   "w": 180,
+   "h": 170,
+   "px": 0.16,
+   "py": 0.82,
+   "rot": 14,
+   "rotT": 2.95,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

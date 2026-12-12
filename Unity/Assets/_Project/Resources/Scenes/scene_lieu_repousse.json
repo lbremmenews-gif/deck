@@ -1,0 +1,140 @@
+{
+ "id": "lieu_repousse",
+ "layout": "objets",
+ "decor": "scene_lieu_repousse",
+ "objets": [],
+ "calques": [
+  {
+   "frames": [
+    "scene_lieu_repousse_vapeur_0",
+    "scene_lieu_repousse_vapeur_1"
+   ],
+   "durees": [
+    0.9,
+    0.9
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 660,
+   "w": 440,
+   "h": 240,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.25,
+   "alphaT": 3.2,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_lieu_repousse_goutte_0",
+    "scene_lieu_repousse_goutte_1",
+    "scene_lieu_repousse_goutte_2",
+    ""
+   ],
+   "durees": [
+    1.4,
+    0.2,
+    0.12,
+    1.6
+   ],
+   "sons": [
+    "",
+    "",
+    "goutte",
+    ""
+   ],
+   "volume": 0.3,
+   "x": 440,
+   "y": 745,
+   "w": 40,
+   "h": 90,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_nuage"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 185,
+   "y": 113,
+   "w": 250,
+   "h": 94,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 47,
+   "bx": 260,
+   "alphaMin": 0.75,
+   "alphaT": 11,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 450,
+   "y": 610,
+   "w": 820,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 26,
+   "bobT": 13,
+   "bx": 30,
+   "alphaMin": 0.35,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_poudre"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 470,
+   "y": 520,
+   "w": 700,
+   "h": 640,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -30,
+   "bobT": 17,
+   "bx": -24,
+   "alphaMin": 0.2,
+   "alphaT": 7,
+   "phase": 3,
+   "devant": false
+  }
+ ]
+}

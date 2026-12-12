@@ -1,0 +1,14 @@
+{
+    "name": "Deck.Net.Editor",
+    "rootNamespace": "Deck.Net.Editor",
+    "references": [
+        "Deck.Net",
+        "Deck.UI",
+        "Deck.UI.Editor",
+        "Deck.Authority",
+        "Unity.Netcode.Runtime",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": true
+}

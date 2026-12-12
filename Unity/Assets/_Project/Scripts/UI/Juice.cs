@@ -1,0 +1,518 @@
+using System;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace Deck.UI
+{
+    /// <summary>
+    /// Le ressenti du jeu : secousses d'écran, arrêts sur image, éclairs, mots tamponnés, compteurs d'enchaînement.
+    /// Tout est en pas de 12 images par seconde, comme le reste de la DA.
+    ///
+    /// Branchement (écran de combat) :
+    ///   1. une couche étirée sur la scène, au-dessus des unités : Juice.Bind(couche, police, policeGrasse) ;
+    ///   2. l'horloge de l'écran lit Juice.Now au lieu de Time.realtimeSinceStartup (les arrêts sur image la figent) ;
+    ///   3. à chaque image, la scène est décalée de Juice.ShakeOffset (en pixels de scène, y vers le bas) ;
+    ///   4. Juice.Tick() est appelé à chaque image (fait tout seul en Play ; à appeler à la main pour les captures hors Play).
+    /// Les coordonnées sont celles de la maquette : 1920 x 1080, origine en haut à gauche, y vers le bas.
+    /// </summary>
+    public static class Juice
+    {
+        public const float StageW = 1920f, StageH = 1080f;
+
+        private static RectTransform _layer;
+        private static TMP_FontAsset _font, _bold;
+        private static Image _flash;
+        private static Runner _runner;
+
+        private sealed class Item
+        {
+            public RectTransform rt;
+            public CanvasGroup cg;
+            public float t0, life;
+            public Action<Item, float> tick;   // (objet, secondes écoulées)
+            public int slot = -1;
+        }
+
+        private sealed class ChainW
+        {
+            public RectTransform rt;
+            public TextMeshProUGUI text;
+            public CanvasGroup cg;
+            public int n, damage, hero;
+            public float bumpAt, touchedAt, x, top, size;
+        }
+
+        private static readonly List<Item> Items = new List<Item>();
+        private static readonly Dictionary<int, ChainW> Chains = new Dictionary<int, ChainW>();
+        private static readonly List<KeyValuePair<float, Action>> Later = new List<KeyValuePair<float, Action>>();
+
+        private sealed class Runner : MonoBehaviour { private void Update() => Tick(); }
+
+        private static float Real => Time.realtimeSinceStartup;
+        private static float Step(float t) => Mathf.Floor(t * 12f) / 12f;
+
+        // ------------------------------------------------------------------ branchement
+
+        public static void Bind(RectTransform layer, TMP_FontAsset font, TMP_FontAsset bold)
+        {
+            _layer = layer; _font = font; _bold = bold != null ? bold : font;
+            Items.Clear(); Chains.Clear(); _flash = null;
+            if (Application.isPlaying && _runner == null)
+            {
+                var go = new GameObject("Ressenti (horloge)");
+                UnityEngine.Object.DontDestroyOnLoad(go);
+                _runner = go.AddComponent<Runner>();
+            }
+        }
+
+        private static bool Ready => _layer != null;
+
+        // ------------------------------------------------------------------ horloge et arrêt sur image
+
+        private static float _offset, _freezeFrom = -1f, _freezeTo = -1f;
+
+        /// <summary>Le temps de l'écran de combat. Il s'arrête pendant un arrêt sur image, puis repart d'où il était.</summary>
+        public static float Now
+        {
+            get
+            {
+                float r = Real;
+                if (_freezeTo > 0f)
+                {
+                    if (r < _freezeTo) return _freezeFrom - _offset;
+                    _offset += _freezeTo - _freezeFrom;
+                    _freezeTo = -1f;
+                }
+                return r - _offset;
+            }
+        }
+
+        /// <summary>
+        /// Vrai pendant que l'écran donne à Feel des lignes qu'il ne montre pas (la carte, la Victoire, un vote…) : pas de secousse, d'éclair,
+        /// d'arrêt sur image ni de mot. Sinon, un combat dont les lignes arrivent avec l'écran suivant (robots rapides, réseau en retard)
+        /// secouait la carte et la blanchissait d'un éclair crème : c'étaient les captures « délavées ».
+        /// </summary>
+        public static bool Calm;
+
+        /// <summary>Vrai quand l'écran ne montre pas le combat (la carte, un vote, la scène du pas) : un coup programmé pour plus tard n'y secoue rien.</summary>
+        public static bool OffScreen;
+        private static bool Quiet => Calm || OffScreen;
+
+        /// <summary>Fige l'écran un court instant (0,03 à 0,18 s) : c'est ce qui donne du poids à un coup.</summary>
+        public static void HitStop(float seconds)
+        {
+            if (!Application.isPlaying || seconds <= 0f || Quiet) return;
+            float r = Real;
+            float unused = Now; // solde un arrêt déjà terminé
+            if (_freezeTo > 0f) _freezeTo = Mathf.Min(Mathf.Max(_freezeTo, r + seconds), _freezeFrom + 0.3f);
+            else { _freezeFrom = r; _freezeTo = r + seconds; }
+        }
+
+        // ------------------------------------------------------------------ secousse
+
+        private static float _shakeAt = -10f, _shakeLife = 0.3f, _shakeAmp;
+
+        /// <summary>Secoue l'écran. strength en pixels de scène (4 = léger, 12 = gros coup, 24 = Assaut général).</summary>
+        public static void Shake(float strength, float seconds = 0.3f)
+        {
+            if (Quiet) return;
+            float left = _shakeAmp * Mathf.Clamp01(1f - (Real - _shakeAt) / _shakeLife);
+            if (strength < left) return;
+            _shakeAmp = strength; _shakeLife = Mathf.Max(0.05f, seconds); _shakeAt = Real;
+        }
+
+        /// <summary>Décalage à ajouter à la scène cette image-ci (pixels de scène, y vers le bas).</summary>
+        public static Vector2 ShakeOffset
+        {
+            get
+            {
+                float t = Real - _shakeAt;
+                if (OffScreen || t < 0f || t >= _shakeLife || _shakeAmp <= 0f) return Vector2.zero;
+                float k = 1f - t / _shakeLife;
+                float a = _shakeAmp * k * k;
+                int step = Mathf.FloorToInt(t * 24f);
+                float ang = Hash(step * 12.9898f + _shakeAt * 78.233f) * Mathf.PI * 2f;
+                return new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * a;
+            }
+        }
+
+        private static float Hash(float x) { float s = Mathf.Sin(x) * 43758.5453f; return s - Mathf.Floor(s); }
+
+        // ------------------------------------------------------------------ plus tard
+
+        /// <summary>Lance une action dans quelques secondes (pour tomber en même temps que le coup à l'écran).</summary>
+        public static void After(float seconds, Action a)
+        {
+            if (a == null) return;
+            if (seconds <= 0.001f || !Application.isPlaying) { a(); return; }
+            Later.Add(new KeyValuePair<float, Action>(Real + seconds, a));
+        }
+
+        // ------------------------------------------------------------------ fabriques
+
+        private static RectTransform Rect(string name, Transform parent, float cx, float cy, float w, float h)
+        {
+            var go = new GameObject(name, typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.sizeDelta = new Vector2(w, h);
+            rt.anchoredPosition = new Vector2(cx, -cy);
+            return rt;
+        }
+
+        private static TextMeshProUGUI Label(RectTransform parent, string s, float size, Color color, bool bold, bool italic = false)
+        {
+            var go = new GameObject("Texte", typeof(RectTransform));
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+            var t = go.AddComponent<TextMeshProUGUI>();
+            TMP_FontAsset f = bold ? _bold : _font;
+            if (f != null) t.font = f;
+            FontStyles style = FontStyles.Normal;
+            if (bold && (_bold == null || _bold == _font)) style |= FontStyles.Bold;
+            if (italic) style |= FontStyles.Italic;
+            t.fontStyle = style;
+            t.text = s; t.fontSize = size; t.color = color;
+            t.alignment = TextAlignmentOptions.Center;
+            t.textWrappingMode = TextWrappingModes.NoWrap;
+            t.overflowMode = TextOverflowModes.Overflow;
+            t.raycastTarget = false;
+            t.richText = true;
+            return t;
+        }
+
+        private static Item Add(RectTransform rt, float life, Action<Item, float> tick)
+        {
+            var cg = rt.gameObject.AddComponent<CanvasGroup>();
+            cg.blocksRaycasts = false; cg.interactable = false;
+            var it = new Item { rt = rt, cg = cg, t0 = Real, life = life, tick = tick };
+            Items.Add(it);
+            tick(it, 0f);
+            return it;
+        }
+
+        // ------------------------------------------------------------------ éclair
+
+        private static float _flashAt = -10f, _flashLife = 0.2f, _flashAlpha;
+
+        /// <summary>Un éclair de couleur sur tout l'écran (crème pour un gros coup, rouge pour un héros qui tombe).</summary>
+        public static void Flash(Color color, float alpha = 0.35f, float seconds = 0.22f)
+        {
+            if (!Ready || Quiet) return;
+            if (_flash == null)
+            {
+                RectTransform rt = Rect("Éclair", _layer, StageW * 0.5f, StageH * 0.5f, StageW + 800f, StageH + 800f);
+                rt.SetAsFirstSibling();
+                _flash = rt.gameObject.AddComponent<Image>();
+                _flash.raycastTarget = false;
+            }
+            color.a = 0f;
+            _flash.color = color;
+            _flashAlpha = Mathf.Clamp01(alpha); _flashLife = Mathf.Max(0.05f, seconds); _flashAt = Real;
+        }
+
+        // ------------------------------------------------------------------ mots
+
+        private static readonly float[] Slam = { 2.3f, 0.92f, 1.08f, 1f };
+        private static readonly bool[] Slots = new bool[4];
+
+        /// <summary>
+        /// Un grand mot tamponné au milieu de l'écran (ENCHAÎNEMENT ×5, CARNAGE, ASSAUT GÉNÉRAL, REMPART…).
+        /// Il claque en trois images, tient, puis s'efface. Plusieurs mots à la fois s'empilent.
+        /// </summary>
+        public static void Stamp(string word, Color color, float size = 120f)
+        {
+            if (!Ready || string.IsNullOrEmpty(word)) return;
+            // Lisibilité (retour de Loïc du 8 décembre) : le tampon ne couvre plus les cartes ni les intentions des anges. Il claque dans
+            // la bande libre au-dessus d'elles (autour de y 204), en plus petit, et deux tampons ne s'empilent plus : le second attend
+            // que le premier s'efface.
+            float wait = _stampFreeAt - Real;
+            if (wait > 0.02f && Application.isPlaying) { _stampFreeAt += 1.0f; int gen = _stampGen; After(wait, () => { if (gen == _stampGen) StampNow(word, color, size); }); return; }
+            _stampFreeAt = Real + 1.0f;
+            StampNow(word, color, size);
+        }
+
+        private static float _stampFreeAt;
+
+        private static int _stampGen;
+        /// <summary>On quitte la scène du combat (carte, lieu) : les tampons en attente ne claquent plus, ceux affichés s'en vont.</summary>
+        public static void ClearStamps()
+        {
+            if (!Ready) return;
+            _stampGen++;
+            _stampFreeAt = 0f;
+            for (int i = _layer.childCount - 1; i >= 0; i--)
+            {
+                Transform c = _layer.GetChild(i);
+                if (c.name.StartsWith("Tampon ") || c.name.StartsWith("Mot ")) Kill(c.gameObject);   // les mots posés sur un ange (GROS COUP, COUP DE GRÂCE) aussi
+            }
+        }
+
+        /// <summary>
+        /// Le combat vient de finir : les tampons encore en file d'attente ne claqueront plus (un tour à gros enchaînements en laissait
+        /// plusieurs, qui sortaient un par seconde par-dessus la feuille de Victoire). Celui qui est déjà à l'écran finit de s'effacer.
+        /// </summary>
+        public static void DropQueuedStamps()
+        {
+            _stampGen++;
+            _stampFreeAt = 0f;
+        }
+        private static readonly float[] StampSlam = { 1.6f, 0.94f, 1.05f, 1f };
+        /// <summary>Pour le test : le dernier tampon posé, son centre (y de scène) et la taille de ses lettres.</summary>
+        public static string DebugStamp = "";
+        public static float DebugStampY, DebugStampSize;
+
+        /// <summary>Faux hors combat : un tampon encore en file d'attente ne claque pas sur la carte, les paquets ou un vote.</summary>
+        public static bool StampsOn = true;
+
+        private static void StampNow(string word, Color color, float size)
+        {
+            if (!Ready || !StampsOn) return;
+            // Le même mot déjà affiché (trois héros à ×5 dans le même tour) : un seul tampon.
+            Transform same = _layer.Find("Tampon " + word);
+            if (same != null && same.gameObject.activeSelf) return;
+            float shown = Mathf.Clamp(size * 0.5f, 42f, 64f);
+            const float y = 204f;
+            DebugStamp = word; DebugStampY = y; DebugStampSize = shown;
+            RectTransform rt = Rect("Tampon " + word, _layer, StageW * 0.5f, y, 1600f, shown * 1.4f);
+            TextMeshProUGUI t = Label(rt, word, shown, color, true);
+            t.characterSpacing = 6f;
+            t.outlineWidth = 0.2f;
+            t.outlineColor = UiKit.Ink;
+            float rot = (Hash(Real * 91.7f) - 0.5f) * 4f;
+            Add(rt, 1.25f, (i, s) =>
+            {
+                int frame = Mathf.Max(0, Mathf.FloorToInt(s * 12f));
+                float sc = frame < StampSlam.Length ? StampSlam[frame] : 1f;
+                i.rt.localScale = new Vector3(sc, sc, 1f);
+                i.rt.localEulerAngles = new Vector3(0f, 0f, rot);
+                i.cg.alpha = 1f - Mathf.Clamp01((Step(s) - 0.95f) / 0.3f);
+            });
+        }
+
+        /// <summary>Un mot tamponné en travers d'une unité (ASSAUT GÉNÉRAL sur l'ange), de biais, qui claque puis s'efface.</summary>
+        public static void StampAt(string word, Vector2 at, Color color, float size = 64f, float rot = -18f)
+        {
+            if (!Ready || string.IsNullOrEmpty(word)) return;
+            RectTransform rt = Rect("Tampon " + word, _layer, at.x, at.y, 900f, size * 1.4f);
+            TextMeshProUGUI t = Label(rt, word, size, color, true);
+            t.characterSpacing = 4f;
+            t.outlineWidth = 0.2f;
+            t.outlineColor = UiKit.Ink;
+            Add(rt, 1.4f, (i, s) =>
+            {
+                int frame = Mathf.Max(0, Mathf.FloorToInt(s * 12f));
+                float sc = frame < Slam.Length ? Slam[frame] : 1f;
+                i.rt.localScale = new Vector3(sc, sc, 1f);
+                i.rt.localEulerAngles = new Vector3(0f, 0f, rot);
+                i.cg.alpha = 1f - Mathf.Clamp01((Step(s) - 1.05f) / 0.3f);
+            });
+        }
+        /// <summary>Essais : le dernier mot écrit à l'écran, et combien depuis le début.</summary>
+        public static string DebugLastWord = ""; public static int DebugWordCount;
+
+        /// <summary>Un mot plus petit, posé sur une unité (GROS COUP, COUP DE GRÂCE), qui monte un peu et s'efface.</summary>
+        // Les mots posés depuis moins d'une seconde (centre, demi-largeur, demi-hauteur, heure) : un nouveau mot qui tomberait dessus
+        // monte d'une ligne (retour du PC le 9 décembre : GOBÉ passait sur GROS COUP et COUP DE GRÂCE).
+        private static readonly List<(Vector2 c, float hw, float hh, float at)> _recentWords = new List<(Vector2, float, float, float)>();
+        public static int DebugWordShifts;
+
+        /// hw, hh : la demi-largeur et la demi-hauteur VRAIES du mot (mesurées sur le texte, coup de tampon compris).
+        /// Le mot reste dans l'écran ; s'il tombe sur un mot récent il monte d'une ligne, et s'il n'a plus de place en haut il descend.
+        private static Vector2 FreeWordSpot(Vector2 at, float hw, float hh)
+        {
+            float now = Real, top = 110f + hh, bottom = StageH - 200f - hh;
+            _recentWords.RemoveAll(w => now - w.at > 1.0f);
+            at.x = Mathf.Clamp(at.x, hw + 16f, StageW - hw - 16f);
+            Vector2 start = at;
+            bool down = false;
+            for (int tries = 0; tries < 6; tries++)
+            {
+                bool hit = false;
+                foreach (var w in _recentWords)
+                    if (Mathf.Abs(w.c.x - at.x) < w.hw + hw && Mathf.Abs(w.c.y - at.y) < w.hh + hh)
+                    {
+                        hit = true; DebugWordShifts++;
+                        at.y = down ? w.c.y + w.hh + hh + 34f : w.c.y - w.hh - hh - 34f; // 34 : un mot monte de 30 pendant sa vie
+                        if (!down && at.y < top) { down = true; at.y = start.y; }
+                        break;
+                    }
+                if (!hit) break;
+            }
+            at.y = Mathf.Clamp(at.y, top, Mathf.Max(top, bottom)); // jamais sous la barre du haut, jamais sur la main
+            _recentWords.Add((at, hw, hh, now));
+            return at;
+        }
+
+        public static void Word(string word, Vector2 at, Color color, float size = 46f)
+        {
+            if (!Ready || Quiet || string.IsNullOrEmpty(word)) return;
+            DebugLastWord = word; DebugWordCount++;
+            RectTransform rt = Rect("Mot " + word, _layer, at.x, at.y, 1400f, size * 1.5f);
+            TextMeshProUGUI t = Label(rt, word, size, color, true);
+            t.characterSpacing = 4f;
+            // la vraie largeur du mot (les longs, COUP DE GRÂCE, LA PEAU REPOUSSE, dépassaient la boîte et sortaient de l'écran)
+            float wPx = t.GetPreferredValues(word).x + 24f;
+            rt.sizeDelta = new Vector2(wPx, size * 1.5f);
+            at = FreeWordSpot(at, wPx * 0.5f * 1.15f, size * 0.62f * 1.15f + wPx * 0.5f * 0.09f); // + la pente du mot (jusqu'à 5 degrés)
+            t.characterSpacing = 4f;
+            t.outlineWidth = 0.22f;
+            t.outlineColor = UiKit.Ink;
+            float rot = (Hash(Real * 37.3f) - 0.5f) * 10f;
+            Add(rt, 1.0f, (i, s) =>
+            {
+                int frame = Mathf.Max(0, Mathf.FloorToInt(s * 12f));
+                float sc = frame < Slam.Length ? Mathf.Lerp(1f, Slam[frame], 0.6f) : 1f;
+                i.rt.localScale = new Vector3(sc, sc, 1f);
+                i.rt.localEulerAngles = new Vector3(0f, 0f, rot);
+                i.rt.anchoredPosition = new Vector2(at.x, -(at.y - 30f * Step(s)));
+                i.cg.alpha = 1f - Mathf.Clamp01((Step(s) - 0.7f) / 0.3f);
+            });
+        }
+
+        /// <summary>Une ligne discrète en haut de la page (« La table inflige 47. »).</summary>
+        public static void Ribbon(string text)
+        {
+            if (!Ready || string.IsNullOrEmpty(text)) return;
+            // Une seule ligne à la fois : la nouvelle remplace l'ancienne (deux totaux superposés étaient illisibles).
+            for (int k = _layer.childCount - 1; k >= 0; k--) { Transform c = _layer.GetChild(k); if (c.name == "Ruban") Kill(c.gameObject); }
+            RectTransform rt = Rect("Ruban", _layer, StageW * 0.5f, 150f, 1200f, 44f);
+            TextMeshProUGUI t = Label(rt, text, 30f, UiKit.Ink, false, true);
+            t.outlineWidth = 0.18f;
+            t.outlineColor = UiKit.Cream;
+            Add(rt, 1.8f, (i, s) =>
+            {
+                float a = Mathf.Clamp01(Step(s) / 0.17f) * (1f - Mathf.Clamp01((Step(s) - 1.4f) / 0.4f));
+                i.cg.alpha = a;
+            });
+        }
+
+        // ------------------------------------------------------------------ compteur d'enchaînement
+
+        /// <summary>
+        /// Le « ×N » sous le héros qui joue, avec le total de ses dégâts du tour. under = point sous sa carte.
+        /// Passer damage &lt; 0 pour ne pas toucher au total. Le chiffre grossit et rougit à 5 puis à 8 cartes.
+        /// </summary>
+        public static void Chain(int heroId, Vector2 under, int n, int damage)
+        {
+            if (!Ready) return;
+            if (!Chains.TryGetValue(heroId, out ChainW c) || c.rt == null)
+            {
+                RectTransform rt = Rect("Enchaînement " + heroId, _layer, under.x, under.y - 48f, 170f, 96f);
+                rt.pivot = new Vector2(0.5f, 1f); // le texte part du haut et grossit vers le bas : il ne remonte jamais sur les états du héros
+                var cg = rt.gameObject.AddComponent<CanvasGroup>();
+                cg.blocksRaycasts = false; cg.interactable = false;
+                TextMeshProUGUI t = Label(rt, "", 40f, UiKit.Ink, true);
+                t.alignment = TextAlignmentOptions.Top;
+                t.lineSpacing = -18f; // « ×N » au-dessus, les dégâts dessous : un compteur par héros, sans chevaucher le voisin
+                if (t.font != null && t.fontSharedMaterial != null) { try { t.outlineWidth = 0.2f; t.outlineColor = UiKit.Cream; } catch (System.NullReferenceException) { } } // en ligne, la police peut ne pas avoir encore son matériau
+                c = new ChainW { rt = rt, text = t, cg = cg };
+                Chains[heroId] = c;
+            }
+            c.hero = heroId; c.x = under.x; c.top = under.y - 48f;
+            if (n >= 0 && n != c.n) { c.n = n; c.bumpAt = Real; }
+            if (damage >= 0 && damage != c.damage) { c.damage = damage; if (c.n < 2) c.bumpAt = Real; }
+            c.touchedAt = Real;
+            Color col = c.n >= 8 ? UiKit.Red : c.n >= 5 ? UiKit.Ochre : UiKit.Ink;
+            c.size = c.n >= 8 ? 58f : c.n >= 5 ? 50f : 40f;
+            string s = c.n >= 2 ? "×" + c.n : "";
+            if (c.damage > 0) s += (s.Length > 0 ? "\n" : "") + "<size=62%>" + c.damage + " dégâts</size>";
+            c.text.text = s; c.text.color = col;
+            if (c.text.fontSharedMaterial != null) c.text.outlineColor = c.n >= 5 ? UiKit.Ink : UiKit.Cream;
+            FitChain(c);
+        }
+
+        // La place du compteur de chaque héros, dite par l'écran de combat : x, haut et bas (y de scène).
+        private static readonly Dictionary<int, Vector3> ChainSlots = new Dictionary<int, Vector3>();
+        /// <summary>Pour le test : le bas estimé (y de scène) du compteur le plus bas, et la plus petite taille de lettres donnée.</summary>
+        public static float DebugChainBottom, DebugChainMinSize = 100f;
+
+        /// <summary>
+        /// La place du compteur d'un héros : juste sous ses états, sans descendre sous « bottom » (l'orbe d'énergie, la main).
+        /// L'écran de combat la redit à chaque affichage ; un compteur déjà posé se range aussitôt.
+        /// </summary>
+        public static void ChainSlot(int heroId, float x, float top, float bottom)
+        {
+            ChainSlots[heroId] = new Vector3(x, top, bottom);
+            if (Chains.TryGetValue(heroId, out ChainW c) && c.rt != null) FitChain(c);
+        }
+
+        public static void ClearChainSlots() => ChainSlots.Clear();
+
+        private static void FitChain(ChainW c)
+        {
+            float x = c.x, top = c.top, bottom = c.top + 400f;
+            if (ChainSlots.TryGetValue(c.hero, out Vector3 slot)) { x = slot.x; top = slot.y; bottom = slot.z; }
+            c.rt.anchoredPosition = new Vector2(x, -top);
+            // hauteur d'encre : « ×N » seul 1,05 fois la taille ; avec la ligne des dégâts 1,6 fois ; les dégâts seuls 0,73 fois
+            float size = c.size > 0f ? c.size : 40f;
+            float k = c.n >= 2 ? (c.damage > 0 ? 1.6f : 1.05f) : (c.damage > 0 ? 0.73f : 0f);
+            float room = bottom - top;
+            if (k > 0f && size * k > room) size = Mathf.Max(18f, room / k);
+            c.text.fontSize = size;
+            if (k > 0f) { DebugChainBottom = Mathf.Max(DebugChainBottom, top + size * k); DebugChainMinSize = Mathf.Min(DebugChainMinSize, size); }
+        }
+
+        /// <summary>Efface les compteurs (début de tour, tour des anges, fin de combat).</summary>
+        public static void ClearChains()
+        {
+            foreach (ChainW c in Chains.Values) if (c.rt != null) Kill(c.rt.gameObject);
+            Chains.Clear();
+        }
+
+        // ------------------------------------------------------------------ boucle
+
+        private static void Kill(GameObject go)
+        {
+            if (go == null) return;
+            go.SetActive(false);
+            if (Application.isPlaying) UnityEngine.Object.Destroy(go); else UnityEngine.Object.DestroyImmediate(go);
+        }
+
+        /// <summary>Avance tout d'un pas. Appelé seul en Play ; à appeler à la main pour les captures hors Play.</summary>
+        public static void Tick()
+        {
+            float r = Real;
+            for (int i = 0; i < Later.Count; i++)
+                if (Later[i].Key <= r) { Action a = Later[i].Value; Later.RemoveAt(i--); a(); }
+
+            if (!Ready) { Items.Clear(); Chains.Clear(); return; }
+
+            for (int i = 0; i < Items.Count; i++)
+            {
+                Item it = Items[i];
+                float s = r - it.t0;
+                if (it.rt == null || s >= it.life)
+                {
+                    if (it.slot >= 0) Slots[it.slot] = false;
+                    if (it.rt != null) Kill(it.rt.gameObject);
+                    Items.RemoveAt(i--);
+                    continue;
+                }
+                it.tick(it, s);
+            }
+
+            foreach (ChainW c in Chains.Values)
+            {
+                if (c.rt == null) continue;
+                int frame = Mathf.FloorToInt((r - c.bumpAt) * 12f);
+                float sc = frame == 0 ? 1.5f : frame == 1 ? 1.2f : frame == 2 ? 1.06f : 1f;
+                c.rt.localScale = new Vector3(sc, sc, 1f);
+                c.cg.alpha = 1f - Mathf.Clamp01((r - c.touchedAt - 5f) / 0.5f);
+            }
+
+            if (_flash != null)
+            {
+                float t = r - _flashAt;
+                Color c = _flash.color;
+                c.a = !OffScreen && t >= 0f && t < _flashLife ? _flashAlpha * (1f - Step(t) / _flashLife) : 0f;
+                _flash.color = c;
+            }
+        }
+    }
+}

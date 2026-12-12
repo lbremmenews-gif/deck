@@ -1,0 +1,202 @@
+{
+ "id": "arc",
+ "layout": "objets",
+ "decor": "scene_arc",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_arc_morceau",
+   "x": 315,
+   "y": 530,
+   "w": 330,
+   "h": 300,
+   "tagX": 640,
+   "tagY": 400,
+   "tagW": 384,
+   "tagH": 122,
+   "bob": 7,
+   "bobT": 2.6,
+   "phase": 0,
+   "son": "verre"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_arc_pied",
+   "x": 155,
+   "y": 925,
+   "w": 290,
+   "h": 170,
+   "tagX": 520,
+   "tagY": 880,
+   "tagW": 410,
+   "tagH": 122,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "verre"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_halo_blanc"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 520,
+   "y": 760,
+   "w": 1040,
+   "h": 624,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.2,
+   "alphaT": 6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_arc_nuage"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 685,
+   "y": 370,
+   "w": 330,
+   "h": 80,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 46,
+   "bx": 60,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_arc_scintille_0",
+    "",
+    "scene_arc_scintille_1",
+    ""
+   ],
+   "durees": [
+    0.35,
+    0.5,
+    0.35,
+    0.6
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 320,
+   "y": 500,
+   "w": 400,
+   "h": 320,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": true
+  },
+  {
+   "frames": [
+    "scene_arc_chatoiement"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 442,
+   "y": 730,
+   "w": 884,
+   "h": 580,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0,
+   "alphaT": 3.2,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_arc_goutte_0",
+    "scene_arc_goutte_1",
+    "scene_arc_goutte_2",
+    ""
+   ],
+   "durees": [
+    0.3,
+    0.3,
+    0.3,
+    1.6
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 350,
+   "y": 810,
+   "w": 120,
+   "h": 340,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    5.3
+   ],
+   "sons": [
+    "verre",
+    ""
+   ],
+   "volume": 0.12,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 2,
+   "devant": false
+  }
+ ]
+}

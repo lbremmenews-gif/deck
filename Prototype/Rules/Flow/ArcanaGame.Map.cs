@@ -1,0 +1,1245 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Rules.Arcana;
+
+namespace Deck.Rules.Flow
+{
+    // ===================================================================================================
+    // La grande carte dans le déroulé (refonte du 8 décembre, FlowOptions.Grid).
+    // Plus de chapitres : la table part du centre d'une carte de cases face cachée et cherche la Porte.
+    // GrandMap.cs tient la carte, les pas, le Chef et les annonces ; ce fichier la branche sur les combats,
+    // les souvenirs, les événements, le Carole Hotel, le Conseil et le tribunal qui existaient déjà.
+    //
+    // Crochets posés dans le reste du déroulé (tous commencent par « if (GridOn) ») :
+    //   EnterChapter -> GridStart ; BackToMap -> GridResume ; TribunalNow -> faux ; EndCouncil -> BackToMap ;
+    //   EndCombat -> GridAfterCombat ; Apply -> GridCoup / GridIntent ; BotStep -> faux ; SeatReady -> GridSeatReady ;
+    //   ViewFor -> FillGrid ; FlowBot.Act -> GridBot.Act.
+    // ===================================================================================================
+
+    [Serializable]
+    public sealed class GridCaseV
+    {
+        public int x, y;
+        public int region;        // 1 à 6 : L'Échelle, Le Firmament, Le Jardin, La Mer de Verre, La Cité, Salem
+        public int kind;          // CaseKind tel que CE siège le voit (0 : face cachée). Le possédé voit tout.
+        public bool seen;         // la table voit cette case (le possédé, lui, les voit toutes : il sait ainsi ce que les autres ignorent)
+        public bool done;         // la table y est passée
+        public bool rigged;       // possédé seulement : case faussée (y entrer fait sauter la Porte)
+        public bool trap;         // possédé seulement : un Autel du Prêtre encore déguisé
+        public int mask;          // possédé seulement : ce que la table croit voir d'un Autel (CaseKind), sinon 0
+    }
+
+    [Serializable]
+    public sealed class GridAnnounceV
+    {
+        public int x, y;          // la case d'où l'annonce a été faite
+        public int val;           // « la Porte est à val pas »
+        public int by;            // siège du Chef ; -1 : un Gardien vaincu (sûre) ; -2 : le Christ cosmique (juste une fois sur deux) ; -3 : la lucarne du Christ (sûre, toi seul)
+        public bool sure;
+        public bool old;          // faite avant que la Porte bouge : elle ne vaut plus rien
+        public int step;
+    }
+
+    [Serializable]
+    public sealed class GridCoupV
+    {
+        public int id;            // à renvoyer dans IntentKind.Coup
+        public string name = "";
+        public string text = "";
+        public int cost;          // toujours 0 : un sabotage ne se paie pas, il ne sert qu'une fois
+        public int left;          // combien de fois il peut encore servir (la boule : 2)
+        public bool used;         // déjà utilisé dans cette partie (« Le Pain rompu » peut le rendre)
+        public bool can;          // utilisable maintenant (phase GrandMap, une case voisine s'y prête)
+        public List<int> dirs = new List<int>();   // les directions des cases voisines qu'il peut viser (b de l'intention)
+    }
+
+    [Serializable]
+    public sealed class GridV
+    {
+        public bool on;
+        public int questX = -1, questY = -1;   // la case du Trésor de l'étage (-1 : pas de Carte au trésor trouvée) ; elle est aussi dans cases, kind 17, vue de tous
+        public bool questDone;                 // la table y est passée (trésor pris, ou gâté par le possédé)
+        public int n;             // côté de la carte
+        public int x, y;          // où est la table
+        public int steps;         // pas faits
+        public int night;         // au pas « night », la Nuit tombe et Melchisédech vient
+        public int tribunalAt;
+        public bool tribunalDone;
+        public int mandate, since; // un Chef tous les « mandate » pas ; « since » pas depuis la dernière élection
+        public int chief = -1;
+        public int doorMoves;     // combien de fois la Porte a bougé (public)
+        public int angelHp, angelDamage;   // l'Éveil : force des anges, en %
+        public List<GridCaseV> cases = new List<GridCaseV>();
+        public List<int> trail = new List<int>();          // les cases traversées, dans l'ordre (x + y * n)
+        public List<GridAnnounceV> announces = new List<GridAnnounceV>();
+        public List<string> facts = new List<string>();    // les faits vrais de la Longue-Vue (publics)
+        public List<int> dirs = new List<int>();           // phase GrandMap : directions permises (0 nord, 1 est, 2 sud, 3 ouest)
+        public List<int> votes = new List<int>();          // les votes à patte levée de la phase en cours (-2 : pas encore)
+        public List<int> lastVotes = new List<int>();      // le dernier vote de direction
+        public int outgoing = -1; // phase Election : le Chef sortant, qu'on ne peut pas réélire tout de suite
+        public int floor, floors = 1;   // l'étage (0 = le premier) et le nombre d'étages
+        public int theme;         // 1 à 6 : le ciel de cet étage (décor, anges) ; 5 = La Douane du Paradis, 6 = Salem
+        public string floorName = "";
+        public int totalSteps;    // pas de toute la partie (steps = pas à cet étage ; night se compte par étage)
+        public int tribunalFloor; // le tribunal se tient en arrivant à cet étage
+        public bool canReveal;    // possédé seulement : il peut se révéler maintenant (IntentKind.Reveal, en combat, une fois par partie)
+        public bool revealUsed;   // la Révélation a déjà eu lieu dans cette partie (public)
+        public bool revelation;   // le combat en cours est celui de la Révélation : le possédé révélé tient la place des anges (public)
+        public int revealer = -1; // qui s'est révélé (pendant ce combat)
+        public bool seesAround;   // ce siège voit les quatre cases voisines (le Chef, et le possédé qui voit tout) ; les autres : cases traversées et Carole Hotel
+        public bool ballReady;    // phase Lantern, Chef seulement : la boule de voyance attend son clic (MapAck) ; ensuite lantern donne la distance
+        public int lantern = -1;  // phase Lantern, Chef seulement : la distance que montre la Lanterne
+        public bool ballWaiting;  // phase Lantern, pour tous : le Chef n'a pas encore touché la boule (l'écran montre le décompte de BallSeconds)
+        public string placeId = "";                        // phase Place : sacre, longue_vue, bras, peage, christ
+        public string privateLine = "";                    // phase MapInfo : la ligne que ce siège est seul à lire (la lucarne du Christ cosmique), aussi au bout de lines
+        public string title = "", text = "";               // phases Place et MapInfo
+        public List<string> options = new List<string>();  // phase Place : les choix
+        public List<string> lines = new List<string>();    // phase MapInfo : ce qui vient de se passer
+        public bool acked;        // phase MapInfo : ce siège a dit « vu »
+        public int lostArm = -1;  // le siège qui a donné son bras (-1 : personne)
+        /// Les traits de feutre des joueurs sur la carte, visibles de tous, dans l'ordre où ils ont été faits.
+        /// Points en centièmes de case : x et y de 0 à 100 × n (le coin haut gauche de la case (2, 3) est en 200, 300).
+        public List<StrokeV> strokes = new List<StrokeV>();
+        /// Toute la table : combien de sabotages hors combat il reste au possédé pour la partie (cases + boule), sans dire lesquels.
+        public int sabLeft = -1;
+        // possédé seulement
+        public int doorX = -1, doorY = -1;
+        public int dime;          // la Dîme qu'il peut dépenser
+        public bool fog;          // la Lanterne est brouillée pour le prochain Chef
+        public List<GridCoupV> coups = new List<GridCoupV>();
+    }
+
+    public sealed partial class ArcanaGame
+    {
+        public GrandMap Grid { get; private set; }
+        private bool GridOn => Opt.Grid;
+        private bool GridPhase => Phase == FlowPhase.GrandMap || Phase == FlowPhase.Election || Phase == FlowPhase.Lantern || Phase == FlowPhase.Place || Phase == FlowPhase.MapInfo;
+
+        private int[] _gVotes = new int[0];
+        private bool[] _gAck = new bool[0];
+        private int _gStage;                 // où en est la case en cours (Gardien : 1 combat fait, 2 Conseil fait, 3 distance dite)
+        private int _gRead = -1;
+        private string _gPlace = "", _gTitle = "", _gText = "";
+        private List<string> _gOptions = new List<string>(), _gLines = new List<string>();
+        private readonly List<string> _gFacts = new List<string>();
+        private bool _gToFinal, _gNightSaid, _gAbductDone, _gBackroomsDone, _gInFinal;
+        private int _gLostArm = -1;
+
+        public const int CoupSpoil = 0, CoupElite = 1, CoupRig = 2;
+        /// <summary>Pour les tests : faux, le robot du possédé ne sabote pas (le test fait les sabotages lui-même).</summary>
+        public static bool BotsSabotage = true;
+        public const int SacreMaxHp = 12, SacreUpgrades = 2, BrasUpgrades = 2, LongueVueOdds = 4, BrokenBreadOdds = 9;
+        /// La Carte au trésor : un événement sur Grid.K.TresorOdds (un seul trésor par étage). Au Trésor : chacun se soigne, améliore une carte, et la table ouvre un coffre à relique.
+        /// Réglage des robots : ils vont au Trésor quand la table est sous ce pourcentage de PV.
+        public static int BotsTresorHp = 75;
+        /// Pour la mesure : cartes au trésor trouvées, trésors pris, trésors gâtés par le possédé.
+        public int TreasureMaps, TreasuresTaken, TreasuresSpoiled;
+        /// Pour le simulateur : sabotages de cases faits, boules troublées, Pains rompus tombés, sabotages rendus par le Pain.
+        public int SabDone, FogDone, BreadsBroken, SabRestored;
+        public const int TresorHeal = 8, TresorUpgrades = 1;
+        /// Le Christ cosmique soigne de ChristHeal PV ceux qui croient en lui (il ne soignait plus depuis la « vie rare » du 8 décembre ; Loïc l'a redemandé
+        /// le 9 au soir). Depuis le 10 décembre au soir (« et l'event du christ cosmique ? ») : une scène plein écran, et chacun choisit en secret
+        /// de recevoir ses mains (ChristHeal PV) ou de regarder par la lucarne derrière lui (la vraie distance jusqu'à la Porte, pour soi seul).
+        public const int ChristHeal = 10;
+        public const string ChristBelieve = "Recevoir l'imposition des mains", ChristDoubt = "Regarder par la lucarne";
+        /// Ce que chaque réponse fait, et la règle en clair (l'écran du Christ, CombatScreen.Christ.cs, et sa maquette, scenes/christ.js).
+        public static readonly string ChristBelieveText = "Tu regagnes " + ChristHeal + " PV.";
+        public const string ChristDoubtText = "Tu vois la vraie distance jusqu'à la Porte. Toi seul.";
+        public static readonly string ChristRules = "Chacun choisit pour lui seul, en secret. Ses mains : tu regagnes " + ChristHeal + " PV. La lucarne : tu vois la vraie distance "
+            + "jusqu'à la Porte, toi seul. Si l'un de vous croit en lui, il jure ensuite une distance à toute la table : juste une fois sur deux. La table saura combien ont cru, jamais qui.";
+        /// Une ligne de plus pour un seul siège, sur l'écran MapInfo (la lucarne). Remise à zéro à chaque nouvel écran MapInfo.
+        private string[] _gPrivate;
+
+        private static readonly string[] DirNames = { "nord", "est", "sud", "ouest" };
+
+        // ---------------------------------------------------------------- départ et retour sur la carte
+
+        private void GridStart()
+        {
+            if (Grid != null) { GridResume(); return; }
+            GrandMapRules k = Opt.Map;
+            // Les étages : trois thèmes tirés parmi les cinq premiers ciels, puis Salem ; un sous-boss tiré au hasard devant chaque Porte.
+            var themes = new List<int> { 1, 2, 3, 4, 5 };
+            Rng.Shuffle(themes);
+            _gThemes = new List<int>();
+            for (int f = 0; f < k.Floors - 1; f++) _gThemes.Add(themes[f % themes.Count]);
+            _gThemes.Add(6);
+            List<string> bosses = Cat.Encounters.Values.Where(e => e.Boss && e.Foes.Count > 0 && e.Id != "final" && e.Id != "diable" && e.Id != "_carte").Select(e => e.Id).ToList();
+            string hand = FlowContent.HandEncounter(Cat, 3, true);
+            if (!string.IsNullOrEmpty(hand) && Cat.Encounters.ContainsKey(hand) && !bosses.Contains(hand)) bosses.Add(hand);
+            Rng.Shuffle(bosses);
+            // la première Porte est gardée par un gardien des trois premiers ciels : les plus durs (ciels 4 et 5, la Main) attendent plus haut
+            int soft = bosses.FindIndex(id => id != hand && Cat.Encounters[id].Chapter >= 1 && Cat.Encounters[id].Chapter <= 3);
+            if (soft > 0) { string t = bosses[0]; bosses[0] = bosses[soft]; bosses[soft] = t; }
+            _gBosses = bosses;
+            _gBrasFloor = k.BrasOneIn <= 0 ? -1 : k.BrasOneIn == 1 ? 0 : Rng.Next(k.BrasOneIn) == 0 ? Rng.Next(Math.Max(1, k.Floors - 1)) : -1;
+            RefillShares();
+            ResetChapterTally();
+            _fights = 0;
+            Say("carte", "Le Paradis a " + k.Floors + " étages. À chaque étage, une Porte, et quelqu'un devant. Tout en haut, Melchisédech.", 0, -1, "grande_carte");
+            Say("carte", "Tu sais où sont les Portes. Tu connais chaque case. Emmène-les ailleurs.", 1, Run.Possessed, "grande_carte_traitre");
+            Narrate("grande_carte");
+            OpenFloor(0, 0, 0, -1, 0);
+            GridResume();
+        }
+
+        private List<int> _gThemes = new List<int>();
+        private List<string> _gBosses = new List<string>();
+        private int _gBrasFloor = -1, _gFogLeft = 2;
+        private bool _gDoorWon, _gToDoor, _gTribDue, _gBallSeen;
+        private int _gBallKey = -1;
+        private int BallKey => Grid.Floor * 100000 + Grid.Moved * 1000 + Grid.Steps;
+        public static readonly string[] FloorNames = { "L'Échelle", "Le Firmament", "Le Jardin", "La Mer de Verre", "La Douane du Paradis", "Salem" };
+        public int Floor => Grid != null ? Grid.Floor : 0;
+        private bool LastFloor => Grid != null && Grid.Floor >= Grid.K.Floors - 1;
+        private string FloorName => FloorNames[Math.Max(0, Math.Min(5, (Grid != null ? Grid.Theme : 1) - 1))];
+
+        private void OpenFloor(int floor, int stepsBefore, int bossBonus, int chief, int elections)
+        {
+            GrandMapRules k = Opt.Map.ForFloor(floor);
+            k.BrasOneIn = floor == _gBrasFloor ? 1 : 0;
+            Grid = new GrandMap(Rng, k, _gThemes[Math.Min(floor, _gThemes.Count - 1)]) { Floor = floor, StepsBefore = stepsBefore, BossBonusHp = bossBonus, Elections = elections, TribunalDone = true };
+            if (chief >= 0) { Grid.Appoint(chief); Grid.Since = k.Mandate; }   // nouvel étage : on réélit tout de suite
+            _gNightSaid = false; _gStage = 0;
+            _strokes.Clear();
+            if (_gLostArm >= 0) Grid.PlaceRepousse();
+            GridSteps();
+            GridRegion(Grid.Pos);
+            Say("etage", "Étage " + (floor + 1) + " sur " + k.Floors + " : " + FloorName + ".", 0, -1, "etage_" + Grid.Theme);
+            Narrate("chapitre_" + Chapter.Id);
+        }
+
+        private void GridSteps() { Run.Steps = Grid.TotalSteps * Grid.K.AwakeNum / Math.Max(1, Grid.K.AwakeDen); }
+
+        /// La Porte d'un étage est tombée : on monte.
+        private void NextFloor()
+        {
+            GrandMap old = Grid;
+            ResetChapterTally();
+            OpenFloor(old.Floor + 1, old.TotalSteps, old.BossBonusHp, old.Chief, old.Elections);
+            if (Grid.Floor == Grid.K.TribunalFloor) _gTribDue = true;
+            GridResume();
+        }
+
+        /// Le sous-boss qui garde la Porte de cet étage. La Nuit : il vient à la table, plus fort.
+        private void GridDoorFight(bool night)
+        {
+            string id = _gBosses.Count > 0 ? _gBosses[Grid.Floor % _gBosses.Count] : FlowContent.Encounter(Cat, Opt.Chapters[ChapterOrder], "boss", Rng, Opt.ChapterEncounters);
+            Encounter src = Cat.Encounters[id];
+            var enc = new Encounter { Id = "_carte", Name = src.Name, Elite = src.Elite, Boss = true, Chapter = src.Chapter, Backdrop = src.Backdrop, Chest = true, Insigne = src.Insigne, HpPercent = src.HpPercent, DamagePercent = src.DamagePercent };
+            enc.Foes.AddRange(src.Foes);
+            Cat.Encounters["_carte"] = enc;
+            GridSteps();
+            _fightKind = NodeKind.Boss;
+            Phase = FlowPhase.Combat;
+            Combat = Run.StartCombat("_carte");
+            Final = false;
+            if (night)
+                foreach (FoeUnit u in Combat.Foes) { u.MaxHp = u.MaxHp * (100 + Grid.K.BossHpNight) / 100; u.Hp = u.MaxHp; }
+            Say("porte", "Devant la Porte de l'étage : " + src.Name + "." + (night ? " La Nuit l'a nourri : +" + Grid.K.BossHpNight + " % de PV." : ""), 0, -1, "porte_gardee");
+            Narrate("gardien_" + Chapter.Id);
+            _gDoorWon = true;   // lu au retour sur la carte (si la table perd, la partie est finie)
+            _fights++;
+            ApplyWatch();
+            Pump();
+        }
+
+        private void GridRegion(MapCase c)
+        {
+            ChapterOrder = Math.Max(0, Math.Min(Opt.Chapters.Count - 1, c.Region - 1));
+            Run.Chapter = Opt.ChapterEncounters ? Opt.Chapters[ChapterOrder] + 1 : 0;
+        }
+
+        /// La table est sur sa case, ce qui s'y passait est fini : on enchaîne (suite du Gardien, Nuit, tribunal, élection, vote).
+        private void GridResume()
+        {
+            if (Run.Outcome != RunOutcome.None) { GameOver(); return; }
+            Combat = null; Final = false; _thenHotel = false;
+            if (_gDoorWon && JudgementDue(false) && Cat.Events.ContainsKey(JudgementId)) { _gJudged.Add(Grid.Floor); StartEvent(false, JudgementId); return; }
+            if (_gDoorWon) { _gDoorWon = false; NextFloor(); return; }
+            if (_gToFinal) { _gToFinal = false; GridFinal(); return; }
+            if (_gToDoor) { _gToDoor = false; GridDoorFight(Grid.NightFallen); return; }
+            MapCase c = Grid.Pos;
+            if (!c.Done)
+            {
+                if (c.Kind == CaseKind.Gardien && _gStage == 1)
+                {
+                    _gStage = 3;
+                    MapAnnounce a = Grid.AnnounceSure();
+                    Info("Le Gardien parle", new[] { "Le Gardien tombé dit la vérité : la Porte de l'étage est à " + Pas(a.Val) + " d'ici.", "Cette distance est sûre. Elle est inscrite sur la carte." }, "gardien_parle");
+                    return;
+                }
+                c.Done = true;
+            }
+            if (Grid.NightFallen && !_gNightSaid)
+            {
+                _gNightSaid = true;
+                if (LastFloor)
+                {
+                    _gToFinal = true;
+                    Info("La Nuit tombe", new[] { "Vous avez trop marché. La Porte ne vous attend plus : Melchisédech vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
+                }
+                else
+                {
+                    _gToDoor = true;
+                    Info("La Nuit tombe", new[] { "Vous avez trop marché à cet étage. Celui qui gardait la Porte vient à vous.", "Il a eu le temps de se préparer : +" + Grid.K.BossHpNight + " % de PV." }, "nuit_tombe");
+                }
+                return;
+            }
+            // Le Jugement, une fois par étage (pas à l'étage du tribunal, qui juge déjà) : dès que la table a fini la case de son 2e pas,
+            // quelle qu'elle soit. Jusqu'au 11 décembre il prenait la place du premier mystère de l'étage : il en mangeait 1,6 sur les 3
+            // d'une partie, et les 18 complots ne sortaient presque jamais (chacun dans 1 % des parties).
+            if (JudgementDue() && Cat.Events.ContainsKey(JudgementId)) { _gJudged.Add(Grid.Floor); StartEvent(false, JudgementId); return; }
+            if (_gTribDue)
+            {
+                _gTribDue = false;
+                if (Opt.Tribunal && Run.Possessed >= 0 && N >= 3) { _hotelBetween = false; StartTribunal(); return; }
+            }
+            if (Grid.NeedsElection) { StartElection(); return; }
+            // à chaque nouvelle case, le Chef consulte la boule de voyance avant que la table reparte
+            if (_gBallKey != BallKey && Grid.Chief >= 0) { StartLantern(); return; }
+            StartMoveVote();
+        }
+
+        private static string Pas(int n) => n + (n > 1 ? " pas" : " pas");
+
+        private void ResetVotes() { _gVotes = Enumerable.Repeat(-2, N).ToArray(); }
+
+        // ---------------------------------------------------------------- le Chef et la Lanterne
+
+        private void StartElection()
+        {
+            if (N < 2) { Grid.Appoint(0); Chief = 0; StartLantern(); return; }
+            Phase = FlowPhase.Election;
+            ResetVotes();
+            Say("election", Grid.Chief < 0 ? "On élit un Chef. Lui seul lira la boule de voyance et verra les cases autour." : "Le mandat de " + NameOf(Grid.Chief) + " est fini. On élit un nouveau Chef.", 0, -1, "election");
+            Narrate("election");
+        }
+
+        private bool ElectIntent(FlowIntent it)
+        {
+            int p = it.player;
+            if (it.Kind != IntentKind.Elect || _gVotes[p] != -2) return false;
+            if (it.a != -1 && (it.a < 0 || it.a >= N || it.a == p || it.a == Grid.Chief)) return false;
+            _gVotes[p] = it.a;
+            if (_gVotes.Any(v => v == -2)) return true;
+            int chief = Grid.Elect(_gVotes);
+            Chief = chief;
+            var parts = new List<string>();
+            for (int i = 0; i < N; i++) parts.Add(NameOf(i) + " : " + (_gVotes[i] < 0 ? "blanc" : NameOf(_gVotes[i])));
+            Say("election", string.Join(", ", parts) + ". " + NameOf(chief) + " est Chef.", 0, -1, "chef_elu");
+            // la Dîme ne vient plus des combats : une par élection
+            if (Run.Possessed >= 0) { Run.Dime++; Run.DimeGauge++; Say("dime", "Une élection : la Dîme monte de 1.", 1, Run.Possessed); }
+            StartLantern();
+            return true;
+        }
+
+        private void StartLantern()
+        {
+            Phase = FlowPhase.Lantern;
+            _gRead = Grid.LanternRead(Grid.Chief, Run.Possessed);
+            _gBallSeen = false; _gBallKey = BallKey;
+            Say("lanterne", NameOf(Grid.Chief) + " se penche sur la boule de voyance.", 0, -1, "lanterne");
+        }
+
+        /// Demande de Loïc (9 décembre au soir, après la bêta) : « mets un décompte : si le chef ne clique pas sur la boule de la voyante au
+        /// bout de 15 s, ça donne le rôle de chef à un autre joueur aléatoire ». Les règles ne comptent pas le temps : c'est l'hôte (la table
+        /// en ligne, la partie solo) qui appelle BallTimeout quand BallWaitKey n'a pas changé depuis BallSeconds secondes.
+        public const int BallSeconds = 15;
+
+        /// Non nul tant que la boule attend le clic du Chef ; change à chaque nouvelle attente (autre case, autre Chef).
+        public string BallWaitKey => GridOn && Grid != null && Phase == FlowPhase.Lantern && !_gBallSeen && Grid.Chief >= 0
+            ? Grid.Floor + ":" + Grid.TotalSteps + ":" + Grid.Moved + ":" + Grid.Chief + ":" + _gBallPasses : null;
+        private int _gBallPasses;
+
+        /// Le Chef n'a pas touché la boule à temps : un autre joueur, tiré au sort, devient Chef et la boule l'attend à son tour.
+        public bool BallTimeout()
+        {
+            if (BallWaitKey == null || N < 2) return false;
+            int old = Grid.Chief;
+            var others = Enumerable.Range(0, N).Where(i => i != old).ToList();
+            int next = others[Rng.Next(others.Count)];
+            Grid.Appoint(next); Chief = next;
+            _gBallPasses++;
+            Say("election", NameOf(old) + " n'a pas touché la boule à temps. Le sort désigne " + NameOf(next) + " : nouveau Chef.", 0, -1, "chef_elu");
+            StartLantern();
+            return true;
+        }
+
+        /// Le Chef touche la boule (MapAck) : elle lui montre la distance, à lui seul. Puis il annonce ce qu'il veut (Announce).
+        private bool LanternIntent(FlowIntent it)
+        {
+            if (it.player != Grid.Chief) return false;
+            if (it.Kind == IntentKind.MapAck)
+            {
+                if (_gBallSeen) return false;
+                _gBallSeen = true;
+                Say("lanterne", "La boule s'éclaire pour toi seul : la Porte est à " + Pas(_gRead) + ". Dis à la table ce que tu veux.", 1, Grid.Chief, "boule_lue");
+                return true;
+            }
+            if (it.Kind != IntentKind.Announce || !_gBallSeen || it.a < 0 || it.a > 2 * Grid.K.N) return false;
+            Grid.Announce(Grid.Chief, it.a);
+            Say("annonce", NameOf(Grid.Chief) + " annonce : la Porte est à " + Pas(it.a) + ".", 0, -1, "annonce");
+            _gRead = -1;
+            StartMoveVote();
+            return true;
+        }
+
+        // ---------------------------------------------------------------- marcher
+
+        private void StartMoveVote()
+        {
+            Phase = FlowPhase.GrandMap;
+            ResetVotes();
+        }
+
+        private bool MoveIntent(FlowIntent it)
+        {
+            int p = it.player;
+            if (it.Kind != IntentKind.MapMove || it.a < 0 || it.a > 3 || Grid.Toward(it.a) == null) return false;
+            _gVotes[p] = it.a;   // on peut changer d'avis tant que tout le monde n'a pas voté
+            if (_gVotes.Any(v => v == -2)) return true;
+            int[] votes = (int[])_gVotes.Clone();
+            MapCase c = Grid.Move(votes);
+            if (votes.Distinct().Count() > 1) Narrate("vote_desaccord");
+            EnterCase(c);
+            return true;
+        }
+
+        private void EnterCase(MapCase c)
+        {
+            GridRegion(c);
+            _gStage = 1; _thenHotel = false;
+            if (c.Done) { GridResume(); return; }
+            if (c.Rigged)
+            {
+                // la case était faussée : la Porte saute ailleurs, puis la case se joue comme d'habitude
+                c.Rigged = false;
+                if (Grid.JumpDoor())
+                {
+                    Say("carte", "Le sol sonne creux : cette case était faussée. La Porte a sauté ailleurs sur la carte. Les annonces d'avant ne valent plus rien, on élira un nouveau Chef.", 0, -1, "porte_deplacee");
+                    Narrate("porte_deplacee");
+                    Notice("Case faussée", new[] { "Le possédé avait faussé cette case. La Porte a sauté ailleurs sur la carte.", "Toutes les annonces d'avant ne valent plus rien.", SabSpent(CoupRig) });
+                }
+            }
+            // un ange majeur lâché par le possédé : la table voit que c'est un sabotage, et lequel, avant de se battre
+            if (c.Sabotaged && c.Kind == CaseKind.Elite)
+            {
+                Say("carte", "Un ange majeur attendait sur cette case : le possédé l'y avait lâché.", 0, -1, "ange_lache");
+                Notice("Un ange majeur", new[] { "Ce n'était pas la case que vous pensiez : le possédé y avait lâché un ange majeur.", SabSpent(CoupElite) });
+            }
+            switch (c.Kind)
+            {
+                case CaseKind.Combat:
+                    // Le Péage : une fois sur TollOdds, les anges proposent de laisser passer, contre de l'or ou un fardeau
+                    if (_fights >= 1 && N >= 2 && Rng.Next(TollOdds) == 0) StartToll();
+                    else GridFight(c, NodeKind.Combat, _fights == 0 ? "a" : "x");
+                    break;
+                case CaseKind.Elite: GridFight(c, NodeKind.Elite, "elite"); break;
+                case CaseKind.Gardien: GridFight(c, NodeKind.Elite, "elite"); break;
+                case CaseKind.Event:
+                    // (le Jugement ne prend plus la place d'un mystère : il siège après la case du 2e pas, voir GridResume)
+                    if (Opt.Abduction && !_gAbductDone && Run.AbductionDue && Grid.Steps >= 3 && Cat.Events.TryGetValue(AbductionId, out VoteEvent ab) && Run.CanOffer(ab))
+                    { _gAbductDone = true; StartEvent(false, AbductionId); }
+                    // Les Backrooms : rares (une partie sur quatre), jamais au tout premier pas
+                    else if (Opt.Backrooms && !_gBackroomsDone && Grid.Steps >= 2 && Cat.Events.TryGetValue(BackroomsId, out VoteEvent br) && Run.CanOffer(br) && Run.BackroomsDue)
+                    { _gBackroomsDone = true; StartEvent(false, BackroomsId); }
+                    else if (Grid.Quest == null && Grid.K.TresorOdds > 0 && Rng.Next(Grid.K.TresorOdds) == 0 && TreasureMap()) { }
+                    else if (Rng.Next(BrokenBreadOdds) == 0) BrokenBread();
+                    else if (Rng.Next(LongueVueOdds) == 0) StartPlace("longue_vue", "La Longue-Vue", "Une longue-vue de cuivre, vissée au bord du nuage. On peut y regarder une fois : chercher la Porte, ou fouiller la malle à ses pieds.",
+                        new[] { "Regarder : un fait vrai sur la Porte, dit à tous", "Fouiller : un paquet de cartes pour chacun" });
+                    else StartEvent(false);
+                    break;
+                case CaseKind.Secret: StartEvent(true); break;
+                case CaseKind.Coffre:
+                    _treasureChest = true;
+                    if (!StartTreasure()) GridResume();
+                    break;
+                case CaseKind.Hotel: StartHotel(false); break;
+                case CaseKind.Sacre:
+                    {
+                        var opts = new List<string>();
+                        for (int i = 0; i < N; i++) opts.Add(NameOf(i));
+                        StartPlace("sacre", "Le Sacre", "Une couronne, une seule. Celui que la table couronne gagne " + SacreMaxHp + " PV max, se soigne en entier, améliore " + SacreUpgrades + " cartes et prend un paquet de cartes. Les autres regardent.", opts);
+                        break;
+                    }
+                case CaseKind.Bras:
+                    {
+                        var opts = new List<string>();
+                        for (int i = 0; i < N; i++) opts.Add("Le bras de " + NameOf(i));
+                        opts.Add("Refuser");
+                        StartPlace("bras", "Le Bras droit", "Un billot, un linge propre. La table donne le bras de l'un des siens : il n'aura plus d'énergie un tour sur deux. En échange, une relique et " + BrasUpgrades + " cartes améliorées pour chacun. On dit qu'un bras, ici, peut repousser.", opts);
+                        break;
+                    }
+                case CaseKind.Cloche:
+                    {
+                        bool moved = Grid.MoveDoor();
+                        Info("La Cloche", moved
+                            ? new[] { "La cloche sonne. Quelque part, la Porte a bougé de " + Grid.K.DoorShift + " cases.", "Toutes les annonces d'avant ne valent plus rien. On élit un nouveau Chef." }
+                            : new[] { "La cloche sonne dans le vide. Rien ne bouge." }, "cloche");
+                        break;
+                    }
+                case CaseKind.Piege:
+                    {
+                        Grid.SpringTrap();
+                        if (c == Grid.Quest) TreasuresSpoiled++;
+                        for (int i = 0; i < N; i++) Hurt(i, Grid.K.TrapDamage);
+                        // Loïc, 10 décembre au soir : « j'ai l'impression qu'il peut les utiliser plus qu'une fois par partie ». Les Autels d'origine
+                        // (plusieurs par étage) ressemblaient à « Gâter » : la table lit maintenant lequel des deux elle a trouvé.
+                        Info("L'Autel du Prêtre", new[] { "Ce n'était pas ce que vous pensiez. Un autel, du pain encore tiède.", "Chacun perd " + Grid.K.TrapDamage + " PV. Melchisédech gagne " + Grid.K.BossHpPerTrap + " % de PV pour le combat final.",
+                            c.Sabotaged ? "Le possédé avait gâté cette case. " + SabSpent(CoupSpoil) : "Cet autel était là avant vous : ce n'est pas un sabotage du possédé." }, "autel_pretre");
+                        break;
+                    }
+                case CaseKind.Christ:
+                    // Le Christ cosmique (10 décembre au soir) : sa chambre en plein écran, et un choix pour chacun, en secret (ResolveChrist).
+                    StartPlace("christ", "Le Christ cosmique",
+                        "Une chambre au bout d'un couloir qui n'en finit pas. Il vous reçoit debout sur son lit, en robe blanche, et joue de la flûte de Pan ; "
+                        + "des petits singes dansent en rond à ses pieds. Il propose de vous imposer les mains. Derrière vous, une lucarne et une longue-vue donnent sur tout l'étage.",
+                        new[] { ChristBelieve, ChristDoubt });
+                    break;
+                case CaseKind.Tresor:
+                    {
+                        TreasuresTaken++;
+                        for (int i = 0; i < N; i++) { HealSeat(i, TresorHeal); UpgradeSome(i, TresorUpgrades); }
+                        _events.Add(new FlowEvent { kind = "tresor", text = "Le Trésor est trouvé.", target = -1, key = "tresor_trouve" });
+                        Say("lieu", "Le Trésor. La croix disait vrai.", 0, -1, "tresor_trouve"); Narrate("tresor_trouve");
+                        Notice("Le Trésor", new[] { "La croix disait vrai : un coffre, sous le nuage.", "Chacun se soigne de " + TresorHeal + " PV et améliore une carte. La table ouvre le coffre : une relique." });
+                        _treasureChest = true;
+                        if (!StartTreasure()) GridResume();
+                        break;
+                    }
+                case CaseKind.Repousse:
+                    {
+                        int who = _gLostArm;
+                        if (who >= 0) { Run.Party[who].LostArm = false; _gLostArm = -1; }
+                        Info("La Repousse", who >= 0
+                            ? new[] { "Une source tiède. " + NameOf(who) + " y plonge l'épaule.", "Son bras repousse. Il retrouve toute son énergie." }
+                            : new[] { "Une source tiède. Personne n'a rien à y faire repousser." }, "repousse");
+                        break;
+                    }
+                case CaseKind.Porte:
+                    if (LastFloor) { _gToFinal = true; Info("La Porte", new[] { "Elle est là. Derrière, la Terre.", "Devant, Melchisédech." }, "porte_trouvee"); }
+                    else { _gToDoor = true; Info("La Porte de l'étage", new[] { "Elle est là. Derrière, l'étage suivant.", "Devant, quelqu'un vous attend." }, "porte_etage"); }
+                    break;
+                case CaseKind.Nuee:
+                    {
+                        // La nuée : rien à combattre, le temps de trier son jeu. Chacun améliore une carte gagnée ; s'il n'en a pas, une carte de départ s'en va.
+                        int ups = 0, outs = 0;
+                        for (int i = 0; i < N; i++)
+                        {
+                            HeroLoadout l = Run.Party[i];
+                            int up = l.Deck.FindIndex(k => !k.Up && k.Def.Rarity != Rarity.Depart && k.Def.Kind != CardKind.Malediction);
+                            if (up >= 0 && Run.Upgrade(i, up)) { ups++; continue; }
+                            int at = Run.BasicIndex(i);
+                            if (at >= 0) { l.Deck.RemoveAt(at); outs++; }
+                        }
+                        Notice("La nuée", new[] { "Une nuée vide. Personne à combattre : chacun trie son jeu.", ups + " carte" + (ups > 1 ? "s" : "") + " améliorée" + (ups > 1 ? "s" : "") + ", " + outs + " carte" + (outs > 1 ? "s" : "") + " de départ laissée" + (outs > 1 ? "s" : "") + " dans la nuée." });
+                        Say("carte", "Une nuée vide. Chacun trie son jeu.", 0, -1, "nuee_vide");
+                        GridResume();
+                    }
+                    break;
+                default:
+                    GridResume();
+                    break;
+            }
+        }
+
+        private int HpOf(int seat) { HeroLoadout l = Run.Party[seat]; return l.Hp > 0 ? l.Hp : Run.MaxHpOf(seat); }
+        private void Hurt(int seat, int n) { Run.Party[seat].Hp = Math.Max(1, HpOf(seat) - n); }
+        private void HealSeat(int seat, int n) { Run.Party[seat].Hp = Math.Min(Run.MaxHpOf(seat), HpOf(seat) + n); }
+
+        private int UpgradeSome(int seat, int n)
+        {
+            HeroLoadout l = Run.Party[seat];
+            int done = 0;
+            for (int k = 0; k < n; k++)
+            {
+                List<int> ok = Enumerable.Range(0, l.Deck.Count).Where(i => !l.Deck[i].Up && l.Deck[i].Def.Kind != CardKind.Malediction).ToList();
+                if (ok.Count == 0) break;
+                if (Run.Upgrade(seat, ok[Rng.Next(ok.Count)])) done++;
+            }
+            return done;
+        }
+
+        // ---------------------------------------------------------------- combats
+
+        /// Un combat sur une case. L'Éveil : la force des anges suit le nombre de pas (Run.Steps, courbe Balance.Awake du fil combat), pas la région.
+        /// La rencontre est copiée seulement pour qu'un Gardien laisse toujours un coffre.
+        private void GridFight(MapCase c, NodeKind kind, string slot)
+        {
+            int ci = Opt.Chapters[ChapterOrder];
+            string id = FlowContent.Encounter(Cat, ci, slot, Rng, Opt.ChapterEncounters);
+            Encounter src = Cat.Encounters[id];
+            var enc = new Encounter
+            {
+                Id = "_carte", Name = src.Name, Elite = src.Elite, Boss = src.Boss, Chapter = src.Chapter, Backdrop = src.Backdrop,
+                Chest = src.Chest || c.Kind == CaseKind.Gardien, Insigne = src.Insigne,
+                HpPercent = src.HpPercent, DamagePercent = src.DamagePercent
+            };
+            enc.Foes.AddRange(src.Foes);
+            Cat.Encounters["_carte"] = enc;
+            GridSteps();
+            _fightKind = kind;
+            Phase = FlowPhase.Combat;
+            Combat = Run.StartCombat("_carte");
+            Final = false;
+            if (Run.Objective != null && Run.Possessed >= 0)
+                Say("objectif", "Ton objectif secret : " + Run.Objective.Name + ". " + Run.Objective.Text, 1, Run.Possessed);
+            Narrate(c.Kind == CaseKind.Gardien ? "gardien_" + Chapter.Id : kind == NodeKind.Elite ? "combat_elite" : Run.Fights == 1 ? "premier_combat" : "combat_debut");
+            _fights++;
+            ApplyWatch();
+            Pump();
+        }
+
+        /// Sur la grande carte, la Dîme vient des élections, pas des combats : seul l'objectif secret réussi paie encore la sienne
+        /// (retour de Loïc du 11 déc. : le possédé doit comprendre à quoi servent ses objectifs).
+        private void GridAfterCombat(CombatReport rep)
+        {
+            if (!GridOn || rep == null || rep.DimeGained <= 0 || _gInFinal) return;
+            int keep = rep.ObjectiveDone ? Math.Min(rep.DimeGained, Cat.Balance.DimePerObjective) : 0;
+            int drop = rep.DimeGained - keep;
+            Run.Dime -= drop; Run.DimeGauge -= drop;
+            rep.DimeGained = keep;
+        }
+
+        /// Le combat final : devant la Porte, ou là où la Nuit a surpris la table.
+        private void GridFinal()
+        {
+            _gInFinal = true;
+            ChapterOrder = Opt.Chapters.Count - 1;
+            Run.Chapter = Opt.ChapterEncounters ? Opt.Chapters[ChapterOrder] + 1 : 0;
+            // les pas sont déjà comptés par Run.Steps (courbe du fil combat) : ici, seulement les Autels et la Nuit
+            int bonus = Grid.BossBonusHp + (Grid.NightFallen ? Grid.K.BossHpNight : 0);
+            GridSteps();
+            StartCombat(NodeKind.Boss);
+            ArcanaCombat k = Combat;
+            if (k != null && bonus > 0)
+            {
+                // les pas, les Autels et la Nuit ont nourri Melchisédech
+                FoeUnit u = k.Boss != null ? k.Boss.Unit : k.Foes.FirstOrDefault();
+                if (u != null) { u.MaxHp = u.MaxHp * (100 + bonus) / 100; u.Hp = u.MaxHp; }
+                Say("final", (Grid.BossBonusHp > 0 ? "Les Autels" : "") + (Grid.BossBonusHp > 0 && Grid.NightFallen ? " et la Nuit" : Grid.NightFallen ? "La Nuit" : "") + " : Melchisédech a " + bonus + " % de PV en plus.", 0, -1, "final_bonus");
+            }
+        }
+
+        // ---------------------------------------------------------------- lieux à vote, lieux à lire
+
+        private void StartPlace(string id, string title, string text, IEnumerable<string> options)
+        {
+            Phase = FlowPhase.Place;
+            _gPlace = id; _gTitle = title; _gText = text; _gOptions = options.ToList();
+            ResetVotes();
+            Say("lieu", title + ". " + text, 0, -1, "lieu_" + id);
+            Narrate("lieu_" + id);
+        }
+
+        private bool PlaceIntent(FlowIntent it)
+        {
+            int p = it.player;
+            if (it.Kind != IntentKind.PlaceVote || it.a < 0 || it.a >= _gOptions.Count) return false;
+            _gVotes[p] = it.a;
+            if (_gVotes.Any(v => v == -2)) return true;
+            if (_gPlace == "christ") { _lastPlaceVotes = (int[])_gVotes.Clone(); _gPlace = ""; ResolveChrist(); return true; }
+            var tally = new int[_gOptions.Count];
+            foreach (int v in _gVotes) tally[v]++;
+            int max = tally.Max();
+            List<int> tied = Enumerable.Range(0, tally.Length).Where(i => tally[i] == max).ToList();
+            int chief = Grid.Chief;
+            bool byChief = tied.Count > 1 && chief >= 0 && tied.Contains(_gVotes[chief]);
+            int win = tied.Count == 1 ? tied[0] : byChief ? _gVotes[chief] : tied[Rng.Next(tied.Count)];
+            if (tied.Count > 1) { Say("vote", byChief ? "Égalité. Le Chef tranche : " + NameOf(chief) + "." : "Égalité. Le sort décide."); Narrate("vote_egalite"); }
+            string place = _gPlace;
+            _lastPlaceVotes = (int[])_gVotes.Clone();
+            _gPlace = "";
+            switch (place)
+            {
+                case "sacre":
+                    {
+                        HeroLoadout l = Run.Party[win];
+                        l.MaxHp = Run.MaxHpOf(win) + SacreMaxHp; l.Hp = l.MaxHp;
+                        int up = UpgradeSome(win, SacreUpgrades);
+                        Say("lieu", "Le Sacre", 0, -1, "sacre"); Narrate("sacre");
+                        Notice("Le Sacre", new[] { "La table couronne " + NameOf(win) + ".", "+" + SacreMaxHp + " PV max, soigné en entier, " + up + " carte" + (up > 1 ? "s" : "") + " améliorée" + (up > 1 ? "s" : "") + ", et un paquet de cartes. Les autres n'ont rien." });
+                        StartReward(false, 1, new List<int> { win }, false, true);
+                        break;
+                    }
+                case "longue_vue":
+                    if (win == 0)
+                    {
+                        string fact = DoorFact();
+                        _gFacts.Add(fact);
+                        Info("La Longue-Vue", new[] { fact, "C'est vrai. C'est noté sur la carte." }, "longue_vue");
+                    }
+                    else
+                    {
+                        Notice("La Longue-Vue", new[] { "La table fouille la malle : un paquet de cartes pour chacun." });
+                        StartReward(false, 1, null, false, true);
+                    }
+                    break;
+                case "bras":
+                    if (win >= N)
+                        Info("Le Bras droit", new[] { "La table refuse. Le billot reste propre." }, "bras_refuse");
+                    else
+                    {
+                        Run.Party[win].LostArm = true; _gLostArm = win;
+                        for (int i = 0; i < N; i++) UpgradeSome(i, BrasUpgrades);
+                        MapCase r = Grid.PlaceRepousse();
+                        _events.Add(new FlowEvent { kind = "bras_droit", text = NameOf(win) + " donne son bras.", target = win, key = "bras_droit" });
+                        Notice("Le Bras droit", new[] { NameOf(win) + " donne son bras droit : aucune énergie un tour sur deux, jusqu'à la fin.",
+                            "Chacun améliore " + BrasUpgrades + " cartes et prend une relique.",
+                            r != null ? "Quelque part sur la carte, une case fait repousser les bras. Elle est face cachée." : "" });
+                        _treasureChest = true;
+                        if (!StartTreasure()) GridResume();
+                    }
+                    break;
+                case "peage":
+                    {
+                        bool pay = win == 1 && Run.Party.All(l => l.Gold >= TollGold);
+                        int bearer = win >= 2 && _lastPlaceVotes[win - 2] == win ? win - 2 : -1;   // personne ne porte le fardeau sans l'avoir voté lui-même
+                        if (pay)
+                        {
+                            foreach (HeroLoadout l in Run.Party) l.Gold -= TollGold;
+                            Info("Le Péage", new[] { "Chacun paie " + TollGold + " pièces. Les anges s'écartent.", "Pas de combat, pas de cartes non plus." }, "peage_paye");
+                        }
+                        else if (bearer >= 0 && Cat.Cards.TryGetValue(TollCurse, out ArcanaCard curse))
+                        {
+                            for (int i = 0; i < TollCurses; i++) Run.Party[bearer].Deck.Add(new CardInst { Def = curse });
+                            Info("Le Péage", new[] { NameOf(bearer) + " prend le fardeau : " + TollCurses + " « " + curse.Name + " » dans son jeu, jusqu'à la fin.", "Les anges s'écartent. Pas de combat, pas de cartes non plus." }, "peage_fardeau");
+                        }
+                        else
+                        {
+                            if (win != 0) Say("lieu", win == 1 ? "Quelqu'un n'a pas de quoi payer. Les anges referment le passage." : "Personne ne porte le fardeau contre son gré. Les anges referment le passage.", 0, -1, "peage_refuse");
+                            GridFight(Grid.Pos, NodeKind.Combat, "x");
+                        }
+                        break;
+                    }
+                default:
+                    GridResume();
+                    break;
+            }
+            return true;
+        }
+
+        // ---------------------------------------------------------------- le Péage (combat évitable)
+        // Demande de Loïc du 9 décembre : « certaines fois le combat peut être évité si les joueurs acceptent de payer tous de l'or
+        // ou qu'un joueur accepte qu'on lui ajoute des cartes inutiles ou pénalisantes ».
+
+        public const int TollOdds = 3, TollGold = 25, TollCurses = 2;
+        public const string TollCurse = "stigmate";
+        private int[] _lastPlaceVotes = new int[0];
+
+        private void StartToll()
+        {
+            var opts = new List<string> { "Combattre", "Payer " + TollGold + " pièces chacun" };
+            for (int i = 0; i < N; i++) opts.Add("Le fardeau pour " + NameOf(i));
+            StartPlace("peage", "Le Péage", "Des anges barrent la case, sans hâte. Ils laissent passer contre " + TollGold + " pièces par tête, ou si l'un de vous accepte de porter " + TollCurses + " cartes mortes dans son jeu jusqu'à la fin. Sinon, on se bat. Nul ne porte le fardeau sans l'avoir voté lui-même.", opts);
+        }
+
+        // ---------------------------------------------------------------- la Révélation
+        // Demande de Loïc du 9 décembre : une fois par partie, en plein combat, le possédé se révèle. Il passe du côté des anges et combat la
+        // table sous sa forme démoniaque (il la joue comme Melchisédech au combat final, en plus faible). Vaincu, il revient parmi les siens
+        // avec un jeu de départ, et l'un des joueurs (lui compris) devient possédé en secret. S'il gagne, la partie est finie.
+
+        public const int RevealHpPercent = 60;
+        // Retour des premiers bêta-testeurs (Loïc, 9 décembre au soir : « quand le traître se révèle en début de partie, il est trop fort ») :
+        // pas de Révélation au premier étage, puis le révélé grandit avec les étages, comme les decks de la table.
+        // Index d'étage : 0 = premier. PV en % de ceux de Melchisédech (RevealHpPercent n'est plus que la valeur du dernier étage) ; coups en %.
+        public const int RevealFirstFloor = 1;
+        public static readonly int[] RevealHpByFloor = { 0, 40, 50, RevealHpPercent };
+        public static readonly int[] RevealDamageByFloor = { 0, 65, 80, 95 };
+        public static bool BotsReveal = true;
+        /// Le robot du possédé se révèle quand la table est sous ce pourcentage de ses PV.
+        public static int BotsRevealHpPercent = 25;
+        /// Le trophée de la Révélation (demande de Loïc du 11 décembre : « quand le traître qui se dévoile perd, il faut que les gentils aient
+        /// un gros bonus, une relique très rare spéciale qu'on peut avoir que de cette manière ») : chacun des vainqueurs du possédé révélé
+        /// reçoit « Le Diable par la Queue » (ArcanaRelics.TrophyId). Faux : pour mesurer ce qu'il change (simulateur).
+        public static bool RevealTrophy = true;
+        private bool _gRevealUsed, _gRevealFight;
+        /// Le combat en cours (ou celui qui a fini la partie) est celui de la Révélation.
+        public bool InRevelation => _gRevealFight;
+        public bool RevelationUsed => _gRevealUsed;
+        private int _gRevealer = -1;
+
+        private bool RevealCan(int p) => GridOn && Grid != null && Grid.Floor >= RevealFirstFloor && p == Run.Possessed && !_gRevealUsed && N >= 3 && Phase == FlowPhase.Combat && Combat != null && !Combat.Over && !Final && !_gInFinal && Combat.Boss == null;
+
+        private bool GridReveal(int p)
+        {
+            if (!RevealCan(p)) return false;
+            ArcanaCombat old = Combat;
+            _gRevealUsed = true; _gRevealFight = true; _gRevealer = p;
+            // les blessures du combat interrompu restent
+            for (int i = 0; i < N && i < old.Heroes.Count; i++) Run.Party[i].Hp = Math.Max(1, old.Heroes[i].Hp);
+            GridSteps();
+            Combat = Run.StartFinal();
+            Final = Run.FinalSeats != null && Combat.Boss != null;
+            if (Combat.Boss != null)
+            {
+                FoeUnit u = Combat.Boss.Unit;
+                int fl = Math.Min(Grid.Floor, RevealHpByFloor.Length - 1);
+                u.MaxHp = Math.Max(1, u.MaxHp * RevealHpByFloor[fl] / 100); u.Hp = u.MaxHp;
+                Combat.EaseDamagePercent = RevealDamageByFloor[fl];
+                u.Name = NameOf(p) + ", révélé";
+            }
+            if (Combat.Encounter != null) Combat.Encounter.Name = "La Révélation";
+            _events.Add(new FlowEvent { kind = "revelation", text = NameOf(p) + " se révèle. C'était lui. Les anges s'écartent : il prend leur place.", actor = p, key = "revelation" });
+            Narrate("revelation");
+            Pump();
+            return true;
+        }
+
+        /// Le robot du possédé se révèle quand la table est mal en point, à partir du deuxième tour.
+        private bool GridBotReveal(int seat)
+        {
+            if (!BotsReveal || !RevealCan(seat) || Combat.Round < 2 || Grid.Floor < 1) return false;
+            int hp = 0, max = 0;
+            foreach (HeroUnit h in Combat.Heroes) if (h.Id != seat) { hp += Math.Max(0, h.Hp); max += h.MaxHp; }
+            return max > 0 && hp * 100 / max < BotsRevealHpPercent && GridReveal(seat);
+        }
+
+        private bool GridEndRevelation()
+        {
+            if (!_gRevealFight) return false;
+            ArcanaCombat k = Combat;
+            int was = _gRevealer;
+            if (!k.Won) { Run.Outcome = RunOutcome.Possessed; GameOver(); return true; }   // la partie finit sur la Révélation (InRevelation reste vrai)
+            _gRevealFight = false;
+            if (Run.FinalSeats != null)
+                for (int i = 0; i < N; i++)
+                {
+                    HeroUnit h = Run.FinalSeats[i] >= 0 ? k.Hero(Run.FinalSeats[i]) : null;
+                    if (h != null) Run.Party[i].Hp = Math.Max(1, h.Hp);
+                }
+            Run.FinalSeats = null; Final = false;
+            // délivré : il revient avec un jeu de départ, rien d'autre
+            HeroLoadout l = Run.Party[was];
+            l.Deck = Cat.Classes[l.ClassId].Starter.Select(id => new CardInst { Def = Cat.Cards[id] }).ToList();
+            Run.Exorcisms++; Run.FormerPossessed.Add(was); Run.Reign = 0; Run.Dime /= 2;
+            // Le trophée : chacun de ses vainqueurs garde un bout de sa queue (les tombés aussi). Lui, rien. Donné avant le nouveau tirage :
+            // le prochain hôte peut donc en porter un, comme n'importe quelle relique.
+            List<int> trophy = RevealTrophy ? Run.GiveTrophy(was) : new List<int>();
+            Relic tr = Cat.Relics[ArcanaRelics.TrophyId];
+            if (trophy.Count > 0)
+                _events.Add(new FlowEvent { kind = "trophee", key = tr.Id, card = tr.Id, vfx = "trophee", actor = was, amount = trophy.Count,
+                    text = "Chacun des vainqueurs de " + NameOf(was) + " reçoit « " + tr.Name + " ». " + tr.Text });
+            // Melchisédech entre dans l'un des joueurs, au hasard, lui compris. Personne d'autre ne le sait.
+            int next = Rng.Next(N);
+            Run.SetPossessed(next);
+            for (int i = 0; i < 3; i++) _gSabUsed[i] = true;   // le nouveau possédé n'hérite pas des sabotages : il lui reste la boule, s'il en restait
+            for (int i = 0; i < N; i++)
+                Say("possession", i == next ? (i == was ? "Melchisédech revient en toi. Tu as mangé, encore." : "Melchisédech est entré en toi. Tu as mangé.") : "Melchisédech est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
+            Jingle("jingle_verdict");
+            var told = new List<string> { NameOf(was) + " est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour." };
+            if (trophy.Count > 0) told.Add("Vous l'avez tiré par la queue, et elle vous est restée dans les mains. Chacun de ses vainqueurs en garde un bout : « " + tr.Name + " ». " + tr.Text);
+            told.Add("Mais Melchisédech ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.");
+            Notice("La Révélation", told.ToArray());
+            Narrate("revelation_vaincue");
+            StartReward(false, -1, null, false, true);
+            return true;
+        }
+
+        /// Un fait vrai sur la Porte, sans la désigner : de quel côté elle est.
+        private string DoorFact()
+        {
+            MapCase p = Grid.Pos, d = Grid.Door;
+            bool ns = _gFacts.Count % 2 == 0;
+            if (ns) return d.Y < p.Y ? "La Porte est plus au nord que cette case." : d.Y > p.Y ? "La Porte est plus au sud que cette case." : "La Porte est sur la même ligne que cette case.";
+            return d.X < p.X ? "La Porte est plus à l'ouest que cette case." : d.X > p.X ? "La Porte est plus à l'est que cette case." : "La Porte est sur la même colonne que cette case.";
+        }
+
+        /// <summary>
+        /// Le Christ cosmique : chacun a choisi pour lui seul, en secret. Ceux qui croient regagnent ChristHeal PV ; ceux qui doutent regardent
+        /// par la lucarne et voient la vraie distance jusqu'à la Porte, pour eux seuls (une annonce sûre que voit leur seul siège).
+        /// Puis il jure une distance à toute la table, juste une fois sur deux, comme avant. La table lit combien ont cru, jamais qui.
+        /// Si personne ne croit en lui, il range sa flûte, vexé, et ne jure rien.
+        /// </summary>
+        private void ResolveChrist()
+        {
+            var lucarne = new List<int>();
+            int believers = 0;
+            for (int i = 0; i < N; i++)
+            {
+                if (_gVotes[i] == 1) { lucarne.Add(i); continue; }
+                HealSeat(i, ChristHeal); believers++;
+            }
+            int truth = Grid.DoorDistance;
+            foreach (int i in lucarne) Grid.AnnouncePrivate(i);
+            var lines = new List<string>();
+            lines.Add(believers == N ? "Tout le monde croit en lui. Il vous impose les mains, très sûr de lui, et les singes dansent plus vite : chacun regagne " + ChristHeal + " PV."
+                : believers == 0 ? "Personne ne croit en lui. Pendant que vous regardez tous par la lucarne, il range sa flûte, vexé."
+                : Plural(believers, "joueur") + " " + (believers > 1 ? "ont" : "a") + " reçu ses mains et regagne" + (believers > 1 ? "nt" : "") + " " + ChristHeal + " PV. "
+                  + Plural(lucarne.Count, "joueur") + " " + (lucarne.Count > 1 ? "ont" : "a") + " regardé par la lucarne. Lesquels, il ne le dit pas.");
+            if (believers > 0)
+            {
+                MapAnnounce a = Grid.AnnounceChrist();
+                lines.Add("Il jure que la Porte est à " + Pas(a.Val) + " d'ici. Il a raison une fois sur deux.");
+            }
+            else lines.Add("Il ne jure rien, cette fois.");
+            Info("Le Christ cosmique", lines, "christ_cosmique");
+            _gPrivate = new string[N];
+            foreach (int i in lucarne)
+                _gPrivate[i] = "Par la lucarne, tu as vu la Porte de l'étage : elle est à " + Pas(truth) + " d'ici. C'est sûr, et toi seul l'as vu. À toi de le dire, ou non.";
+        }
+
+        private void Info(string title, IEnumerable<string> lines, string key)
+        {
+            _gPrivate = null;
+            Phase = FlowPhase.MapInfo;
+            _gTitle = title; _gLines = lines.Where(s => !string.IsNullOrEmpty(s)).ToList();
+            _gAck = new bool[N];
+            Notice(title, _gLines);
+            Say("lieu", title, 0, -1, key);
+            Narrate(key);
+        }
+
+        private bool AckIntent(FlowIntent it)
+        {
+            if (it.Kind != IntentKind.MapAck || _gAck[it.player]) return false;
+            _gAck[it.player] = true;
+            if (_gAck.All(a => a)) GridResume();
+            return true;
+        }
+
+        // ---------------------------------------------------------------- intentions
+
+        private bool GridIntent(FlowIntent it)
+        {
+            switch (Phase)
+            {
+                case FlowPhase.GrandMap: return MoveIntent(it);
+                case FlowPhase.Election: return ElectIntent(it);
+                case FlowPhase.Lantern: return LanternIntent(it);
+                case FlowPhase.Place: return PlaceIntent(it);
+                case FlowPhase.MapInfo: return AckIntent(it);
+            }
+            return false;
+        }
+
+        private bool GridSeatReady(int i)
+        {
+            switch (Phase)
+            {
+                case FlowPhase.Lantern: return i != Grid.Chief;
+                case FlowPhase.MapInfo: return i < _gAck.Length && _gAck[i];
+                default: return i < _gVotes.Length && _gVotes[i] != -2;
+            }
+        }
+
+        // ---------------------------------------------------------------- les sabotages du possédé
+        // Demande de Loïc du 8 décembre au soir : hors combat, le possédé sabote les cases autour de la table. Trois sabotages,
+        // chacun une seule fois par partie ; un événement très rare (« Le Pain rompu ») lui en rend un. Plus de Dîme à payer.
+
+        private readonly bool[] _gSabUsed = new bool[3];
+
+        // ================= Le Jugement (une fois par étage) =================
+        private readonly HashSet<int> _gJudged = new HashSet<int>();
+        /// Les étages où le Jugement a eu lieu (pour les tests).
+        public int Judgements => _gJudged.Count;
+
+        /// Après la case du 2e pas de l'étage (GridResume) ; sinon, au plus tard une fois la Porte de l'étage gagnée, avant de monter.
+        private bool JudgementDue(bool early = true) => Opt.Judgement && Grid != null && !_gInFinal && N >= 3 && Run.Possessed >= 0 && (!early || Grid.Steps >= 2)
+            && !_gJudged.Contains(Grid.Floor) && !(Opt.Tribunal && Grid.Floor == Grid.K.TribunalFloor);
+
+        /// Après « Le Jugement » : si la table a jugé le possédé, Melchisédech change d'âme (déjà fait par ArcanaRun.ResolveJudgement).
+        /// Comme après la Révélation, le nouveau possédé n'hérite pas des sabotages de cases ; chacun lit en secret s'il est le nouvel hôte.
+        private void JudgementAftermath(EventOutcome o)
+        {
+            if (!o.Judged) { Narrate("vote_desaccord"); return; }
+            int was = o.Designated, next = o.NewPossessed;
+            Deliverance(was);
+            if (Grid != null) for (int i = 0; i < 3; i++) _gSabUsed[i] = true;
+            for (int i = 0; i < N; i++)
+                Say("possession", i == next ? (i == was ? "Melchisédech revient en toi. Tu as mangé, encore." : "Melchisédech est entré en toi. Tu as mangé.") : "Melchisédech est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
+            Jingle("jingle_verdict");
+        }
+        private static readonly string[] SabNames = { "Gâter", "Lâcher un ange majeur", "Fausser la Porte", "Troubler la boule" };
+        public const int CoupBall = 3, BallSabotages = 2;
+        private static readonly string[] SabTexts =
+        {
+            "Un événement voisin, ou le Trésor s'il est voisin, devient un Autel du Prêtre : chacun y perd des PV et Melchisédech se renforce. La table voit toujours l'ancienne case.",
+            "Une case voisine devient un combat de mini-boss. La table voit toujours l'ancienne case.",
+            "Si la table entre sur cette case voisine, la Porte saute au hasard ailleurs sur la carte.",
+            "La prochaine fois qu'un autre que toi lit la boule de voyance, elle ment de 2 pas, sans qu'il le sache. Deux fois par partie."
+        };
+
+        private bool SabFits(int sab, MapCase c)
+            => sab == CoupSpoil ? Grid.CanSpoil(c) : sab == CoupElite ? Grid.CanAmbush(c) : sab == CoupRig && Grid.CanRig(c);
+
+        private List<int> SabDirs(int sab)
+        {
+            var l = new List<int>();
+            if (Grid == null || _gInFinal || sab < 0 || sab > 2 || _gSabUsed[sab] || Phase != FlowPhase.GrandMap) return l;
+            for (int d = 0; d < 4; d++) if (SabFits(sab, Grid.Toward(d))) l.Add(d);
+            return l;
+        }
+
+        private bool BallCan() => Grid != null && !_gInFinal && GridPhase && _gFogLeft > 0 && !Grid.Fog && !(Phase == FlowPhase.Lantern);
+
+        /// a = le sabotage (0 gâter, 1 ange majeur, 2 fausser la Porte), b = la direction de la case voisine visée.
+        private bool GridCoup(int p, int sab, int dir)
+        {
+            if (GridOn && p == Run.Possessed && sab == CoupBall)
+            {
+                if (!BallCan()) return false;
+                Grid.Fog = true; _gFogLeft--; FogDone++;
+                Say("sabotage", "La boule de voyance est troublée : le prochain Chef lira faux de " + Grid.K.FogShift + " pas, sans le savoir.", 1, p, "sabotage");
+                Omen();
+                return true;
+            }
+            if (!GridOn || p != Run.Possessed || dir < 0 || dir > 3 || !SabDirs(sab).Contains(dir)) return false;
+            MapCase c = Grid.Toward(dir);
+            bool ok = sab == CoupSpoil ? Grid.Spoil(c) : sab == CoupElite ? Grid.Ambush(c) : Grid.Rig(c);
+            if (!ok) return false;
+            _gSabUsed[sab] = true; SabDone++;
+            Say("sabotage", SabNames[sab] + " : la case au " + DirNames[dir] + " est sabotée. Personne ne sait laquelle, ni par qui.", 1, p, "sabotage");
+            Omen();
+            return true;
+        }
+
+        /// Demande de Loïc du 9 décembre : quand le possédé active un sabotage hors combat, toute la table lit
+        /// « Quelque chose d'horrible va se passer ». Ni qui, ni quoi, ni où : seulement que c'est fait.
+        public const string OmenText = "Quelque chose d'horrible va se passer.";
+        private void Omen()
+        {
+            Say("menace", OmenText, 0, -1, "menace");
+            Say("menace_reste", SabLeftLine(), 0, -1, "menace_reste");
+            Narrate("menace");
+        }
+
+        /// Ce qu'il reste au possédé pour toute la partie : les trois sabotages de cases pas encore faits, plus les boules à troubler.
+        /// Public (Loïc, 10 décembre au soir, croyait qu'il pouvait les refaire) : la table voit le compte baisser, sans savoir lequel est parti.
+        public int SabLeft => _gSabUsed.Count(u => !u) + Math.Max(0, _gFogLeft);
+        private string SabLeftLine()
+        {
+            int n = SabLeft;
+            return n <= 0 ? "C'était son dernier sabotage de la partie." : "Il ne lui en reste que " + n + " pour toute la partie.";
+        }
+        /// Une ligne pour le compte rendu d'une case sabotée : lequel c'était, et qu'il ne reviendra pas.
+        private static string SabSpent(int sab) => "« " + SabNames[sab] + " » ne sert qu'une fois par partie : c'est fait.";
+
+        /// « La Carte au trésor » (demande de Loïc du 9 décembre au soir) : un parchemin marque une case lointaine, visible de toute la table.
+        /// Y aller coûte des pas (les anges se renforcent), mais c'est l'un des rares endroits où l'on se soigne. Le possédé peut le Gâter quand la table est à côté.
+        private bool TreasureMap()
+        {
+            MapCase t = Grid.PlaceTresor();
+            if (t == null) return false;
+            TreasureMaps++;
+            int far = GrandMap.Dist(t, Grid.Pos);
+            Info("La Carte au trésor", new[] { "Un parchemin cloué au nuage, une croix à l'encre rouge. Elle est à " + Pas(far) + " d'ici, marquée sur la carte de tous.",
+                "Là-bas : chacun se soigne de " + TresorHeal + " PV, améliore une carte, et la table gagne une relique.",
+                "Rien n'oblige à y aller. Chaque pas rend les anges plus forts." }, "carte_tresor");
+            return true;
+        }
+
+        /// « Le Pain rompu » : très rare. Le possédé retrouve un sabotage déjà utilisé. Toute la table sait que c'est arrivé.
+        private void BrokenBread()
+        {
+            BreadsBroken++;
+            List<int> used = Enumerable.Range(0, 3).Where(i => _gSabUsed[i]).ToList();
+            bool back1 = used.Count > 0 && Run.Possessed >= 0;
+            if (back1)
+            {
+                int back = used[Rng.Next(used.Count)];
+                _gSabUsed[back] = false; SabRestored++;
+                Say("sabotage", "Tu retrouves un sabotage : " + SabNames[back] + ".", 1, Run.Possessed, "sabotage_rendu");
+            }
+            // le compte des sabotages est public : la table sait donc s'il en a retrouvé un (pas lequel)
+            Info("Le Pain rompu", new[] { "Une table mise, un pain rompu, encore tiède. L'un de vous a déjà mangé ici.",
+                back1 ? "Le possédé vient de retrouver un sabotage déjà usé. " + SabLeftLine() : "Le possédé n'avait encore saboté aucune case : le pain ne lui rend rien." }, "pain_rompu");
+        }
+
+        // ---------------------------------------------------------------- la vue
+
+        private void FillGrid(FlowView v, int seat)
+        {
+            if (!GridOn || Grid == null) return;
+            GrandMap m = Grid;
+            bool poss = seat == Run.Possessed;
+            GridV g = v.grid;
+            g.on = true; g.n = m.K.N; g.x = m.Pos.X; g.y = m.Pos.Y; g.steps = m.Steps; g.night = m.K.Night;
+            g.seesAround = poss || seat == m.Chief; g.floor = m.Floor; g.floors = m.K.Floors; g.theme = m.Theme; g.floorName = FloorName; g.totalSteps = m.TotalSteps; g.tribunalFloor = m.K.TribunalFloor;
+            g.tribunalAt = m.K.TribunalAt; g.tribunalDone = m.TribunalDone; g.mandate = m.K.Mandate; g.since = m.Since; g.chief = m.Chief;
+            g.doorMoves = m.Moved; g.angelHp = Cat.Balance.AwakeHp + Math.Max(0, Run.Steps) * Cat.Balance.AwakeHpStep; g.angelDamage = Cat.Balance.AwakeDamage + Math.Max(0, Run.Steps) * Cat.Balance.AwakeDamageStep; g.lostArm = _gLostArm;
+            foreach (MapCase c in m.Cases)
+            {
+                // Toute la table : la case où elle est, celles où elle est passée, les Carole Hotel. Le Chef seul : les quatre voisines. Le possédé : tout.
+                bool chiefSight = seat == m.Chief && GrandMap.Dist(c, m.Pos) == 1;
+                CaseKind k = poss ? c.Kind : c.Seen || chiefSight ? (c.Mask != CaseKind.Hidden && !c.Done ? c.Mask : c.Kind) : CaseKind.Hidden;
+                bool trap = poss && c.Mask != CaseKind.Hidden && !c.Done;
+                g.cases.Add(new GridCaseV { x = c.X, y = c.Y, region = c.Region, kind = (int)k, seen = c.Seen, done = c.Done, trap = trap, mask = trap ? (int)c.Mask : 0, rigged = poss && c.Rigged });
+            }
+            foreach (MapCase c in m.Trail) g.trail.Add(c.X + c.Y * m.K.N);
+            foreach (Stroke st in _strokes)
+                g.strokes.Add(new StrokeV { player = st.Player, classId = Run.Party[st.Player].ClassId, pts = new List<int>(st.Pts) });
+            foreach (MapAnnounce a in m.Announces)
+                if (a.PrivateTo < 0 || a.PrivateTo == seat) g.announces.Add(new GridAnnounceV { x = a.X, y = a.Y, val = a.Val, by = a.By, sure = a.Sure, old = a.Old, step = a.Step });
+            g.facts.AddRange(_gFacts);
+            g.lastVotes.AddRange(m.LastVotes);
+            if (Phase == FlowPhase.GrandMap)
+                for (int d = 0; d < 4; d++) if (m.Toward(d) != null) g.dirs.Add(d);
+            if (Phase == FlowPhase.GrandMap || Phase == FlowPhase.Place) g.votes.AddRange(_gVotes);
+            // le Christ cosmique : chacun choisit en secret ; on voit qui a choisi (-3), pas quoi
+            if (Phase == FlowPhase.Place && _gPlace == "christ")
+                for (int i = 0; i < g.votes.Count; i++) if (i != seat && g.votes[i] != -2) g.votes[i] = -3;
+            if (Phase == FlowPhase.Election) g.outgoing = m.Chief;
+            if (Phase == FlowPhase.Lantern && seat == m.Chief) { g.ballReady = !_gBallSeen; if (_gBallSeen) g.lantern = _gRead; }
+            g.ballWaiting = Phase == FlowPhase.Lantern && !_gBallSeen;
+            if (Phase == FlowPhase.Place) { g.placeId = _gPlace; g.title = _gTitle; g.text = _gText; g.options.AddRange(_gOptions); }
+            if (Phase == FlowPhase.MapInfo)
+            {
+                g.title = _gTitle; g.lines.AddRange(_gLines); g.acked = seat < _gAck.Length && _gAck[seat];
+                if (_gPrivate != null && seat >= 0 && seat < _gPrivate.Length && !string.IsNullOrEmpty(_gPrivate[seat])) { g.lines.Add(_gPrivate[seat]); g.privateLine = _gPrivate[seat]; }
+            }
+            if (poss)
+            {
+                g.doorX = m.Door.X; g.doorY = m.Door.Y; g.dime = Run.Dime;
+                for (int k = 0; k < 3; k++)
+                {
+                    List<int> dirs = SabDirs(k);
+                    g.coups.Add(new GridCoupV { id = k, name = SabNames[k], text = SabTexts[k], cost = 0, used = _gSabUsed[k], can = dirs.Count > 0, dirs = dirs, left = _gSabUsed[k] ? 0 : 1 });
+                }
+                g.coups.Add(new GridCoupV { id = CoupBall, name = SabNames[CoupBall], text = SabTexts[CoupBall], cost = 0, used = _gFogLeft <= 0, can = BallCan(), left = _gFogLeft });
+                g.fog = m.Fog;
+                g.canReveal = RevealCan(seat);
+            }
+            // le vocal reste ouvert sur toute la carte : on se dispute en marchant
+            if (GridPhase) v.voiceChat = true;
+            g.sabLeft = Run.Possessed >= 0 && !_gInFinal ? SabLeft : -1;
+            g.questX = m.Quest != null ? m.Quest.X : -1; g.questY = m.Quest != null ? m.Quest.Y : -1; g.questDone = m.Quest != null && m.Quest.Done;
+            g.revealUsed = _gRevealUsed; g.revelation = _gRevealFight; g.revealer = _gRevealFight ? _gRevealer : -1;
+        }
+    }
+
+    /// Le robot de la grande carte. Il ne lit que sa vue, comme un joueur.
+    public static class GridBot
+    {
+        private static int Dist(int ax, int ay, int bx, int by) => Math.Abs(ax - bx) + Math.Abs(ay - by);
+
+        public static FlowIntent Act(FlowView v, Rng rng)
+        {
+            GridV g = v.grid;
+            int p = v.player;
+            switch ((FlowPhase)v.phase)
+            {
+                case FlowPhase.MapInfo:
+                    return g.acked ? null : FlowIntent.Of(p, IntentKind.MapAck);
+                case FlowPhase.Election:
+                    {
+                        SeatV me = v.seats.FirstOrDefault(s => s.player == p);
+                        if (me != null && me.ready) return null;
+                        List<int> ok = Enumerable.Range(0, v.playerCount).Where(i => i != p && i != g.outgoing).ToList();
+                        // on ne réélit pas volontiers un Chef dont l'annonce a été démentie par une distance sûre
+                        List<int> clean = ok.Where(i => !Liar(g, i)).ToList();
+                        if (!v.possessed && clean.Count > 0) ok = clean;
+                        return FlowIntent.Of(p, IntentKind.Elect, ok.Count == 0 ? -1 : ok[rng.Next(ok.Count)]);
+                    }
+                case FlowPhase.Lantern:
+                    {
+                        if (g.ballReady) return FlowIntent.Of(p, IntentKind.MapAck);
+                        if (g.lantern < 0) return null;
+                        int say = g.lantern;
+                        if (v.possessed) say = g.lantern >= 3 && rng.Next(2) == 0 ? g.lantern - 2 : g.lantern + 2;
+                        return FlowIntent.Of(p, IntentKind.Announce, say);
+                    }
+                case FlowPhase.Place:
+                    {
+                        if (p < g.votes.Count && g.votes[p] != -2) return null;
+                        if (g.placeId == "sacre")
+                        {
+                            // le plus mal en point ; le possédé se propose lui-même
+                            int pick = v.possessed ? p : v.seats.OrderBy(s => s.hp * 100 / Math.Max(1, s.maxHp)).ThenBy(s => s.player).First().player;
+                            return FlowIntent.Of(p, IntentKind.PlaceVote, pick);
+                        }
+                        if (g.placeId == "christ")
+                        {
+                            // le plus blessé croit (la vie est rare) ; sinon, une fois sur deux, on va voir par la lucarne
+                            SeatV me = v.seats.FirstOrDefault(s => s.player == p);
+                            bool low = me != null && me.hp * 2 < me.maxHp;
+                            return FlowIntent.Of(p, IntentKind.PlaceVote, low ? 0 : rng.Next(2));
+                        }
+                        if (g.placeId == "bras")
+                        {
+                            if (v.possessed) return FlowIntent.Of(p, IntentKind.PlaceVote, (p + 1) % v.playerCount);
+                            return FlowIntent.Of(p, IntentKind.PlaceVote, rng.Next(4) == 0 ? rng.Next(v.playerCount) : g.options.Count - 1);
+                        }
+                        if (g.placeId == "peage")
+                        {
+                            // un loyal paie s'il est mal en point et que la bourse suit ; le possédé veut le combat
+                            if (v.possessed) return FlowIntent.Of(p, IntentKind.PlaceVote, 0);
+                            bool weak = v.seats.Average(s => s.hp * 100.0 / Math.Max(1, s.maxHp)) < 55;
+                            return FlowIntent.Of(p, IntentKind.PlaceVote, weak && v.gold >= ArcanaGame.TollGold ? 1 : 0);
+                        }
+                        if (g.placeId == "longue_vue") return FlowIntent.Of(p, IntentKind.PlaceVote, v.possessed ? 1 : rng.Next(3) == 0 ? 1 : 0);
+                        return FlowIntent.Of(p, IntentKind.PlaceVote, rng.Next(Math.Max(1, g.options.Count)));
+                    }
+                case FlowPhase.GrandMap:
+                    {
+                        if (p < g.votes.Count && g.votes[p] != -2) return null;
+                        if (v.possessed && ArcanaGame.BotsSabotage)
+                        {
+                            GridCoupV coup = g.coups.Where(c => c.can).OrderBy(c => rng.Next(100)).FirstOrDefault();
+                            if (coup != null && rng.Next(2) == 0) return FlowIntent.Of(p, IntentKind.Coup, coup.id, coup.dirs.Count > 0 ? coup.dirs[rng.Next(coup.dirs.Count)] : -1);
+                        }
+                        return FlowIntent.Of(p, IntentKind.MapMove, Dir(v, g, rng));
+                    }
+            }
+            return null;
+        }
+
+        /// Un Chef est pris en faute quand une distance sûre, dite de la même case, dément son annonce.
+        private static bool Liar(GridV g, int seat)
+        {
+            foreach (GridAnnounceV a in g.announces)
+                if (a.by == seat && !a.old)
+                    foreach (GridAnnounceV s in g.announces)
+                        if (s.sure && !s.old && Math.Abs(a.val - s.val) > Dist(a.x, a.y, s.x, s.y)) return true;
+            return false;
+        }
+
+        private static int Dir(FlowView v, GridV g, Rng rng)
+        {
+            int[] dx = GrandMap.Dx, dy = GrandMap.Dy;
+            if (g.dirs.Count == 0) return 0;
+            // où aller : la Porte si on la voit, sinon la case qui colle au plus d'annonces
+            int tx = -1, ty = -1;
+            if (v.possessed)
+            {
+                // il s'éloigne de la Porte, sans que ce soit toujours le pire choix
+                if (rng.Next(4) != 0)
+                    return g.dirs.OrderByDescending(d => Dist(g.x + dx[d], g.y + dy[d], g.doorX, g.doorY)).ThenBy(d => rng.Next(100)).First();
+                return g.dirs[rng.Next(g.dirs.Count)];
+            }
+            GridCaseV seenDoor = g.cases.FirstOrDefault(c => c.kind == (int)CaseKind.Porte && !c.done);
+            // le Trésor vaut le détour quand la table est entamée et qu'il n'est pas trop loin (chaque pas renforce les anges)
+            bool hurt = v.seats.Average(s => s.hp * 100.0 / Math.Max(1, s.maxHp)) < ArcanaGame.BotsTresorHp;
+            if (seenDoor != null) { tx = seenDoor.x; ty = seenDoor.y; }
+            else if (g.questX >= 0 && !g.questDone && hurt && (g.night > 0 ? g.steps + Dist(g.x, g.y, g.questX, g.questY) < g.night : Dist(g.x, g.y, g.questX, g.questY) <= 6)) { tx = g.questX; ty = g.questY; }
+            else
+            {
+                List<GridAnnounceV> live = g.announces.Where(a => !a.old).ToList();
+                int best = 0; var cands = new List<GridCaseV>();
+                foreach (GridCaseV c in g.cases)
+                {
+                    if (c.done || c.kind != (int)CaseKind.Hidden) continue;
+                    int score = 0;
+                    foreach (GridAnnounceV a in live)
+                        if (Dist(c.x, c.y, a.x, a.y) == a.val) score += a.sure ? 4 : Liar(g, a.by) ? 0 : a.by == -2 ? 1 : 2;
+                        else if (a.sure) score -= 100;
+                    if (score > best) { best = score; cands.Clear(); }
+                    if (score == best && best > 0) cands.Add(c);
+                }
+                if (cands.Count > 0)
+                {
+                    GridCaseV t = cands.OrderBy(c => Dist(c.x, c.y, g.x, g.y)).ThenBy(c => c.x + c.y * g.n).First();
+                    tx = t.x; ty = t.y;
+                }
+            }
+            if (tx < 0) return g.dirs[rng.Next(g.dirs.Count)];
+            int now = Dist(g.x, g.y, tx, ty);
+            List<int> closer = g.dirs.Where(d => Dist(g.x + dx[d], g.y + dy[d], tx, ty) < now).ToList();
+            if (closer.Count == 0) return g.dirs[rng.Next(g.dirs.Count)];
+            // à distance égale, une case pas encore traversée
+            return closer.OrderBy(d => { GridCaseV c = g.cases.FirstOrDefault(k => k.x == g.x + dx[d] && k.y == g.y + dy[d]); return c != null && c.done ? 1 : 0; }).ThenBy(d => rng.Next(100)).First();
+        }
+    }
+}
