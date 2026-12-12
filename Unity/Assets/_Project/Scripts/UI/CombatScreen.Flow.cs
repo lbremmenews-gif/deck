@@ -103,6 +103,7 @@ namespace Deck.UI
                 UpdateFamiliars(f);
                 HeroStates(f);
                 if (f.combat.final) DrawFinalExtras(v, f);
+                else if (f.combat.duel) DrawDuelExtras(v, f); // la Révélation en duel (12 décembre) : chacun son tour
             }
             DrawFez(v, f, newLines, animate);
             DrawAbduction(f, newLines, v.playerId);
@@ -466,7 +467,16 @@ namespace Deck.UI
                     t.raycastTarget = true;
                     TipOnText(t.rectTransform, "Tes bonus", notes);
                 }
-                if (c.announcing && c.bossHiddenLeft > 0)
+                if (c.announcing && c.bossVeil)
+                {
+                    // Les Yeux du Hibou (carte d'hôte, 12 décembre) : ce tour, tout ce qu'il pose est caché d'office, le bouton le dit
+                    Button vb = KitButton(_finalRt, "bouton_jaune", "TOUT FACE CACHÉE", 1700, 822, 270, 54, 15, UiKit.Ink, null);
+                    vb.interactable = false;
+                    vb.name = "Face cachée (les Yeux)";
+                    TipOnText((RectTransform)vb.transform, "Les Yeux", "Ce tour, toutes les cartes que tu poses sont cachées d'office : la table n'en voit que le dos.");
+                    DebugBossVeilShown = true;
+                }
+                else if (c.announcing && c.bossHiddenLeft > 0)
                 {
                     Button hb = KitButton(_finalRt, _bossHidden ? "bouton_jaune" : "bouton_sombre", _bossHidden ? "FACE CACHÉE : OUI" : "FACE CACHÉE : NON",
                         1700, 822, 270, 54, 15, _bossHidden ? UiKit.Ink : UiKit.Cream, () => { _bossHidden = !_bossHidden; RenderFlow(_v, null, false); });
@@ -514,6 +524,63 @@ namespace Deck.UI
                 t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = alone ? 28 : 20; // un nom de joueur long tient dans le panneau
                 if (!alone) t.lineSpacing = -10f;
                 UiKit.Stretch(t.rectTransform, 12f); // les points de suspension ne touchent plus le bord
+            }
+        }
+
+        /// <summary>Pour le test : le bouton « TOUT FACE CACHÉE » des Yeux a été montré ; le dernier panneau du duel.</summary>
+        public bool DebugBossVeilShown;
+        public string DebugDuelPanel = "";
+
+        /// <summary>
+        /// La Révélation en duel (demande de Loïc du 12 décembre : le révélé combat avec son propre deck ; règles : ArcanaDuel.cs).
+        /// Chacun a un écran de héros ordinaire, et les camps jouent chacun leur tour. Ce panneau dit qui joue :
+        ///  - chez la table, pendant le tour du révélé : « NOM JOUE… » au-dessus de son corps (un seul ennemi, panneau large) ;
+        ///  - chez le révélé, pendant le tour de la table : « LA TABLE JOUE… » au-dessus de la première ombre (panneau étroit) ;
+        ///  - chez le révélé, pendant son tour : la consigne sur une bandelette en haut à droite (comme au combat final, cachée quand le
+        ///    Lecteur parle en haut : TickFez).
+        /// </summary>
+        private void DrawDuelExtras(PlayerView v, F.FlowView f)
+        {
+            F.CombatV c = f.combat;
+            _finalRt = UiKit.Rect("Révélation en duel", _hud);
+            UiKit.Stretch(_finalRt);
+            bool rogue = c.duelRogue >= 0 && v.playerId == c.duelRogue;
+            DebugDuelPanel = "";
+            if (c.announcing)
+            {
+                var foeCards = _unitsById.Values.Where(u => u.monster && u.root != null).OrderBy(u => u.center.x).ToList();
+                bool alone = foeCards.Count <= 1;
+                UnitW first = foeCards.FirstOrDefault();
+                float cx = first != null ? first.center.x : 1510f;
+                float top = first != null ? first.center.y - first.h * 0.5f : 366f;
+                float fw = first != null ? first.w : 212f;
+                RectTransform box = alone ? PaperPanel(_finalRt, cx, top - 50f, 460, 50) : PaperPanel(_finalRt, cx, top - 46f, fw + 14f, 68);
+                box.name = "Il joue";
+                string who = rogue ? "LA TABLE" : c.duelRogue >= 0 ? Caps(SeatName(c.duelRogue)) : "LE RÉVÉLÉ";
+                string text = who + (alone ? " JOUE…" : "\nJOUE…");
+                TextMeshProUGUI t = Txt(box, text, alone ? 28 : 20, UiKit.Red, true, TextAlignmentOptions.Center, alone ? 8 : 4);
+                t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = alone ? 28 : 20;
+                if (!alone) t.lineSpacing = -10f;
+                UiKit.Stretch(t.rectTransform, 12f);
+                DebugDuelPanel = text.Replace("\n", " ");
+            }
+            else if (rogue)
+            {
+                int left = c.foes.Count(x => x.alive);
+                string capText = "Tu t'es révélé. Ton deck contre la table : fais tomber " + (left > 1 ? "les " + left + " autres" : "le dernier") + ".";
+                RectTransform capBox = PaperPanel(_finalRt, 1300f, 112f, 800f, 40f);
+                capBox.name = "Consigne du révélé";
+                capBox.GetComponent<Image>().raycastTarget = false;
+                TextMeshProUGUI cap = Txt(capBox, capText, 20, UiKit.Ink, false);
+                cap.fontStyle = FontStyles.Italic;
+                cap.raycastTarget = false;
+                float capW = Mathf.Min(760f, cap.GetPreferredValues(capText).x + 4f);
+                Place(capBox, 1690f - (capW + 48f) * 0.5f, 112f, capW + 48f, 40f);
+                Local(cap.rectTransform, 0, 0, capW, 30);
+                cap.enableAutoSizing = true; cap.fontSizeMin = 14; cap.fontSizeMax = 20;
+                _bossCapRt = capBox;
+                _bossCapRt.gameObject.SetActive(!(Narrator.Showing && !Narrator.Bottom));
+                DebugDuelPanel = capText;
             }
         }
 

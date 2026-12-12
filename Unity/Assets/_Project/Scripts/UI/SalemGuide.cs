@@ -146,7 +146,7 @@ namespace Deck.UI
             Fight("possede_objectif", "Ton objectif secret de ce combat : {objectif}. Réussis-le sans te trahir, et ta Dîme monte de 1. Il est rappelé dans l'ONGLET SOMBRE, en haut à droite."),
             // dès le deuxième étage (règle de la Révélation). À droite des reliques des autres (cinq, x 533), avant les bulles des anges (x 1208)
             // quatre lignes au plus : à cinq, le bas de la bulle mordait sur la carte du héros (12 déc.) ; le détail du trophée est dans la bulle du bouton
-            new Tip { key = "possede_reveler", x = 540f, y = 68f, w = 655f, reader = true, text = "Tu peux te révéler, une seule fois : deux clics sur le bouton rouge. Tu prends la place des anges. Gagne, et tu gagnes tout. Perds, et la table gagne un trophée rare." },
+            new Tip { key = "possede_reveler", x = 540f, y = 68f, w = 655f, reader = true, text = "Tu peux te révéler, une seule fois : deux clics sur le bouton rouge. Tu combats la table avec ton deck. Gagne, et tu gagnes tout. Perds, et la table gagne un trophée rare." },
             // le Conseil : une bande sur le titre (l'onglet souligné dit déjà où l'on est), entre la colonne des PV (x 340) et « Conseil n° 1 » (x 1705) ;
             // LA RÈGLE, la ligne « À qui donner… », les cartes et les onglets restent libres (retour du PC, 11 déc.)
             new Tip { key = "possede_piege", x = 345f, y = 84f, w = 1350f, strip = true, catIn = true, text = "Pour 1 Dîme, tu peux piéger un Atout en secret : celui qui le jouera fera mal à toute la table. Une fois par Conseil, et personne ne voit qui l'a piégé." },

@@ -3020,8 +3020,11 @@ namespace Deck.UI
 
                 // 1) l'enjeu, dit au possédé avant qu'il clique : la bulle du bouton, puis celle de Salem
                 string stake = Screen.RevealTipText();
-                Check(stake.Contains("Le Diable par la Queue") && stake.Contains("+1 énergie à chaque tour") && stake.Contains("jeu du premier jour"),
-                    "lot TR : la bulle de SE RÉVÉLER dit l'enjeu (« " + stake + " »)");
+                Check(stake.Contains("Le Diable par la Queue") && stake.Contains("+1 énergie à chaque tour") && stake.Contains("jeu du premier jour") && stake.Contains("ton propre deck"),
+                    "lot TR : la bulle de SE RÉVÉLER dit l'enjeu, et qu'il combat avec son propre deck (« " + stake + " »)");
+                // le duel du 12 décembre : la réserve de PV qu'il aurait est écrite sur le bouton
+                int pool = View(poss).flow.grid.revealPool;
+                Check(pool > 0 && Screen.DebugRevealPool == pool && Screen.DebugRevealLabel.Contains(pool + " PV"), "lot TR : le bouton dit la réserve de PV du révélé (« " + Screen.DebugRevealLabel + " », réserve " + pool + ")");
                 Vector2 rp = Screen.DebugTargetStage("reveal");
                 if (rp.x > -900f)
                 {
@@ -3033,13 +3036,35 @@ namespace Deck.UI
                 else Check(false, "lot TR : le bouton SE RÉVÉLER est à l'écran du possédé (graine " + seed + ")");
                 yield return GuideOverlay("possede_reveler", "reveler_trophee");
 
-                // 2) il se révèle, et la table gagne : Melchisédech est mis à 1 PV, le premier coup le fait tomber
+                // 2) il se révèle : le duel (12 décembre), chacun son écran de héros. Puis la table gagne : le révélé est mis à 1 PV.
+                Screen.DebugDemonSheet = "";
                 Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.4f); Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.8f);
                 if (!View(poss).flow.grid.revelation) { Check(false, "lot TR : le possédé se révèle (graine " + seed + ")"); continue; }
                 Deck.Rules.Flow.ArcanaGame game = _c.Authority.Game;
-                if (game.Combat != null && game.Combat.Boss != null && game.Combat.Boss.Unit != null) game.Combat.Boss.Unit.Hp = 1;
-                _c.SelectSeat(loyal); Settle();
-                yield return new WaitForSecondsRealtime(4.5f); // le bandeau de la Révélation, l'entrée de la forme démoniaque
+                Settle(); yield return new WaitForSecondsRealtime(4.5f); // le bandeau de la Révélation
+                Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
+                {
+                    Deck.Rules.Flow.CombatV dc = View(poss).flow.combat;
+                    var loyalClasses = View(poss).flow.seats.Where(x => x.player != poss).Select(x => (x.classId ?? "").ToLowerInvariant()).OrderBy(x => x).ToList();
+                    var shades = Screen.DebugShadeCards.Split(',').Where(x => x.Length > 0).OrderBy(x => x).ToList();
+                    Check(dc.duel && !dc.final && !dc.iAmBoss && dc.duelRogue == poss, "lot TR : le révélé joue un duel avec son écran de héros (duel " + dc.duel + ", final " + dc.final + ", iAmBoss " + dc.iAmBoss + ")");
+                    Check(shades.SequenceEqual(loyalClasses), "lot TR : chez le révélé, chaque ombre porte la carte de son héros (" + string.Join(",", shades) + " ; attendu " + string.Join(",", loyalClasses) + ")");
+                    Check(!dc.announcing || Screen.DebugDuelPanel.StartsWith("LA TABLE"), "lot TR : chez le révélé, pendant le tour de la table, le panneau le dit (« " + Screen.DebugDuelPanel + " »)");
+                    Check(Screen.DebugDemonSheet.Contains("_demon"), "lot TR : sa propre carte prend sa forme démoniaque (« " + Screen.DebugDemonSheet + " »)");
+                    yield return Shot(dir + "unity_duel_vu_du_revele.png");
+                }
+                Screen.DebugDemonSheet = "";
+                _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(0.8f);
+                Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                {
+                    Deck.Rules.Flow.CombatV lc = View(loyal).flow.combat;
+                    Check(lc.duel && lc.foes.Count == 1 && lc.foes[0].foeId == Deck.Rules.Arcana.ArcanaDuel.BodyFoe && Screen.DebugDemonSheet.Contains("_demon"),
+                        "lot TR : la table voit un seul ennemi, le révélé sous sa forme démoniaque (" + lc.foes.Count + " ennemi, « " + Screen.DebugDemonSheet + " »)");
+                    yield return Shot(dir + "unity_duel_vu_de_la_table.png");
+                }
+                // la table gagne : le révélé tombe à 1 PV (son corps suit), le premier coup le fait tomber
+                if (game.Duel != null && game.Duel.Rogue != null) { game.Duel.Rogue.Hp = 1; game.Duel.Sync(); }
+                else if (game.Combat != null && game.Combat.Boss != null && game.Combat.Boss.Unit != null) game.Combat.Boss.Unit.Hp = 1;
                 Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                 int before = Screen.DebugTrophies;
                 _c.AdvanceUntil(loyal, v => v.over || !(v.hasFlow && v.flow.grid != null && v.flow.grid.revelation), 8000);

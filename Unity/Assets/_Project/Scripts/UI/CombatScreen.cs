@@ -560,18 +560,22 @@ namespace Deck.UI
             if (v.hasFlow && v.flow != null && v.flow.combat.final) { UpdateFinalHud(v); }
             else
             {
-            bool canEnd = !v.endedTurn && !v.downed;
+            // la Révélation en duel (12 décembre) : pendant le tour de l'autre camp, on attend
+            F.CombatV dc = v.hasFlow && v.flow != null ? v.flow.combat : null;
+            bool duelWait = dc != null && dc.duel && dc.announcing;
+            bool canEnd = !v.endedTurn && !v.downed && !duelWait;
             // Enfermé par l'Index de la Main : rien à jouer tant que la table ne l'a pas libéré. Le bouton le dit, et un bandeau explique.
             int jailCage = MyJailCage(v);
             _endBtn.interactable = canEnd;
             _endImg.sprite = _art != null ? _art.Ui(canEnd ? "bouton_jaune" : "bouton_creme") : null;
-            _endT.text = canEnd ? (jailCage >= 0 ? "PASSER (ENFERMÉ)" : "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "")) : (v.downed ? "À TERRE" : "EN ATTENTE");
+            _endT.text = canEnd ? (jailCage >= 0 ? "PASSER (ENFERMÉ)" : "FIN DU TOUR" + (v.round > 0 ? " " + v.round : "")) : (v.downed ? "À TERRE" : duelWait ? (dc.duelRogue == v.playerId ? "LA TABLE JOUE" : "LE RÉVÉLÉ JOUE") : "EN ATTENTE");
             _endT.color = canEnd ? UiKit.Ink : UiKit.Muted;
             JailBanner(canEnd ? jailCage : -1);
             }
 
             // Pouvoirs maudits : n'existe que chez le traître. Chez les autres, rien.
-            if (v.isTraitor && !(v.hasFlow && v.flow != null && v.flow.combat.final))
+            // (au combat final et au duel de la Révélation, il ne se cache plus : pas de pouvoirs)
+            if (v.isTraitor && !(v.hasFlow && v.flow != null && (v.flow.combat.final || v.flow.combat.duel)))
             {
                 if (_powersRt == null)
                 {
@@ -785,6 +789,9 @@ namespace Deck.UI
             if (robot >= 0) key += ":robot" + robot;
             string demon = DemonFor(u, kind);
             if (demon.Length > 0) key += ":demon:" + demon;
+            // la Révélation en duel : chez le révélé, l'ombre d'un héros loyal porte la carte de ce héros (CombatScreen.Revelation.cs)
+            string shade = ShadeClassFor(u, kind);
+            if (shade.Length > 0) key += ":ombre:" + shade;
             string fused = fezOn ? "" : FusedFor(u, kind);
             if (fused.Length > 0) key += ":fused:" + fused;
             if (_unitsById.TryGetValue(u.id, out UnitW existing))
@@ -817,7 +824,11 @@ namespace Deck.UI
             if (_art != null)
             {
                 if (uw.hero) { still = _art.HeroCard(u.defId, out _); if (still == null) still = _art.HeroCard(u.name, out _); }
-                else if (uw.monster) still = _art.Card(_art.MonsterCardName(u.defId, u.id, u.maxHp >= 60));
+                else if (uw.monster)
+                {
+                    if (shade.Length > 0) still = _art.HeroCard(shade, out _);
+                    if (still == null) still = _art.Card(_art.MonsterCardName(u.defId, u.id, u.maxHp >= 60));
+                }
             }
             if (uw.creature)
             {
@@ -851,6 +862,8 @@ namespace Deck.UI
                 }
                 uw.card.texture = flip != null ? flip : still;
                 if (uw.card.texture == null) uw.card.color = new Color(0.85f, 0.8f, 0.7f);
+                // une ombre : la carte du héros, assombrie et refroidie (ce n'est pas lui, c'est ce que le révélé frappe)
+                else if (shade.Length > 0) uw.card.color = new Color(0.62f, 0.58f, 0.72f);
             }
 
             // Barre de vie sous les pieds, nom en petit dessous, états encore dessous (comme les jeux du genre).

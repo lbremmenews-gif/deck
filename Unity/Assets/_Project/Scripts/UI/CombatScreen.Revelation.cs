@@ -18,6 +18,10 @@ namespace Deck.UI
     ///  - chez tous, le bandeau sombre « … SE RÉVÈLE » (le même que « Quelque chose d'horrible va se passer »), à la ligne « revelation ».
     ///  - pendant ce combat, la carte tenue par le révélé est sa forme démoniaque (Resources/CardFlips/flip_&lt;classe&gt;_demon :
     ///    arcane XV, ciel rouge, cornes, yeux fendus) à la place du portrait de Melchisédech.
+    /// Depuis le 12 décembre (Loïc : « il faut que le héros qui se révèle […] le fasse avec son deck, pas celui de Melchisédech »),
+    /// c'est un duel (règles : ArcanaDuel.cs) : chacun garde un écran de héros ordinaire. La table voit un seul ennemi, le corps
+    /// du révélé (foeId « revele », sa forme démoniaque). Lui voit sa propre carte en forme démoniaque, et en face une « ombre » de
+    /// chaque héros loyal (foeId « ombre_heros ») qui porte la carte de ce héros, assombrie. Le bouton dit la réserve de PV qu'il aurait.
     /// </summary>
     public sealed partial class CombatScreen
     {
@@ -47,10 +51,23 @@ namespace Deck.UI
         public string RevealTipText()
         {
             string stake = TrophyStake();
-            return "Une seule fois dans la partie. Tu quittes la table et tu prends la place des anges, sous ta forme démoniaque, avec les cartes de Melchisédech. "
+            F.FlowView f = Flow;
+            int pool = f != null && f.grid != null ? f.grid.revealPool : 0;
+            return "Une seule fois dans la partie. Tu quittes la table et tu la combats seul, sous ta forme démoniaque, avec ton propre deck"
+                + (pool > 0 ? " et " + pool + " PV (ta réserve dépend des PV qu'il reste aux autres)" : "") + ". La table joue d'abord, puis toi. "
                 + "Si tu gagnes ce combat, la partie est finie : tu l'emportes. Si tu le perds, tu reviens avec ton jeu du premier jour, "
                 + (stake.Length > 0 ? stake + ", " : "") + "et Melchisédech entre dans l'un de vous, au hasard.";
         }
+
+        /// <summary>Le texte du bouton : « SE RÉVÉLER », et la réserve de PV qu'il aurait s'il se révélait maintenant (duel du 12 décembre).</summary>
+        private static string RevealLabel(F.FlowView f)
+        {
+            int pool = f != null && f.grid != null ? f.grid.revealPool : 0;
+            return pool > 0 ? "SE RÉVÉLER  <size=80%>· " + pool + " PV</size>" : "SE RÉVÉLER";
+        }
+
+        /// <summary>Pour le test : la réserve écrite sur le bouton (0 sans bouton).</summary>
+        public int DebugRevealPool => _revealBtn != null && Flow != null && Flow.grid != null ? Flow.grid.revealPool : 0;
 
         /// <summary>À chaque vue : le bouton du possédé, et la ligne « revelation » qui lance le bandeau.</summary>
         private void SyncReveal(PlayerView v, F.FlowView f, IReadOnlyList<EventLine> newLines)
@@ -73,7 +90,7 @@ namespace Deck.UI
                 _revealLocked.name = "Se révéler (plus tard)";
                 _revealLocked.gameObject.AddComponent<CanvasGroup>().alpha = 0.85f;
                 TipOnText(_revealLocked, "Se révéler : à l'étage " + floor,
-                    "Tu ne peux pas encore quitter la table. À partir de l'étage " + floor + ", ce bouton s'allume pendant les combats : une seule fois dans la partie, tu prends la place des anges, sous ta forme démoniaque.");
+                    "Tu ne peux pas encore quitter la table. À partir de l'étage " + floor + ", ce bouton s'allume pendant les combats : une seule fois dans la partie, tu quittes la table et tu la combats seul, sous ta forme démoniaque, avec ton propre deck.");
             }
             if (!can)
             {
@@ -83,13 +100,22 @@ namespace Deck.UI
             else if (_revealBtn == null)
             {
                 // sous « ONGLET SOMBRE » (1806, 104) : le coin haut droit du combat est libre, au-dessus des bulles des anges
-                Button b = KitButton(_banner, "bouton_rouge", "SE RÉVÉLER", 1806, 156, 196, 44, 13, UiKit.Cream, OnRevealClick);
+                Button b = KitButton(_banner, "bouton_rouge", RevealLabel(f), 1806, 156, 196, 44, 13, UiKit.Cream, OnRevealClick);
                 _revealBtn = (RectTransform)b.transform;
                 _revealBtn.name = "Se révéler";
                 _revealT = b.GetComponentInChildren<TextMeshProUGUI>();
+                if (_revealT != null)
+                {
+                    // la réserve allonge le texte : il rétrécit plutôt que de sortir du bouton
+                    _revealT.enableAutoSizing = true; _revealT.fontSizeMin = 9f; _revealT.fontSizeMax = 13f;
+                    _revealT.textWrappingMode = TextWrappingModes.NoWrap;
+                }
                 DebugTarget("reveal", b.targetGraphic);
-                TipOnText(_revealBtn, "Se révéler", RevealTipText());
+                // la bulle se relit à chaque survol : la réserve change avec les PV de la table
+                TipOn(_revealBtn, () => new List<KW> { new KW { id = "", name = "Se révéler", text = RevealTipText(), classId = "" } }, false);
             }
+            // la réserve suit les PV de la table, tant que le bouton n'attend pas son second clic
+            if (can && _revealT != null && Now - _revealArmedAt > RevealArm) _revealT.text = RevealLabel(f);
             if (newLines == null) return;
             foreach (EventLine l in newLines)
             {
@@ -126,7 +152,7 @@ namespace Deck.UI
                 if (_revealBtn == null || _revealArmedAt != armed) return false;
                 if (now - armed <= RevealArm) return true;
                 _revealArmedAt = -10f;
-                if (_revealT != null) _revealT.text = "SE RÉVÉLER";
+                if (_revealT != null) _revealT.text = RevealLabel(Flow);
                 return false;
             });
         }
@@ -173,12 +199,36 @@ namespace Deck.UI
             return over.Count == 0 ? "rien" : string.Join(" · ", over.Take(14));
         }
 
-        /// <summary>La carte « &lt;nom&gt;, révélé » prend la forme démoniaque de sa classe ; les autres cartes : rien.</summary>
+        /// <summary>
+        /// La carte « &lt;nom&gt;, révélé » prend la forme démoniaque de sa classe. En duel (12 décembre), le révélé garde sa carte de héros :
+        /// chez lui, elle aussi prend la forme démoniaque. Les autres cartes : rien.
+        /// </summary>
         private string DemonFor(UnitView u, string kind)
         {
-            if (kind != "m" || _demonClass.Length == 0 || u == null) return "";
+            if (_demonClass.Length == 0 || u == null) return "";
+            if (kind == "h")
+            {
+                F.FlowView f = Flow;
+                return f != null && f.combat != null && f.combat.duel && f.combat.duelRogue >= 0 && u.playerId == f.combat.duelRogue ? _demonClass : "";
+            }
+            if (kind != "m") return "";
             return (u.name ?? "").EndsWith(", révélé") ? _demonClass : "";
         }
+
+        /// <summary>
+        /// Chez le révélé, en duel : l'ombre d'un héros loyal (foeId « ombre_heros ») porte la carte de ce héros. Rend sa classe, ou "".
+        /// </summary>
+        private string ShadeClassFor(UnitView u, string kind)
+        {
+            if (kind != "m" || u == null || u.defId != Deck.Rules.Arcana.ArcanaDuel.ShadeFoe) return "";
+            F.FlowView f = Flow;
+            if (f == null || f.combat == null) return "";
+            F.FoeV foe = f.combat.foes.FirstOrDefault(x => x.id == u.id);
+            return foe != null ? (foe.heroClass ?? "").ToLowerInvariant() : "";
+        }
+
+        /// <summary>Pour le test : les ombres dessinées avec la carte de leur héros (classe par unité).</summary>
+        public string DebugShadeCards => string.Join(",", _unitsById.Values.Where(x => x.key.Contains(":ombre:")).Select(x => x.key.Substring(x.key.IndexOf(":ombre:") + 7)));
 
         private static Texture2D DemonSheet(string cls)
         {
