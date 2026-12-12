@@ -603,7 +603,9 @@ namespace Deck.UI
             int id = notice.id;
             Image veil = Img(_noticeLayer, "__aucun", "Voile");
             veil.sprite = null;
-            veil.color = new Color(0.114f, 0.102f, 0.137f, 0.82f);
+            // 0,82 avant : le mélange se fait en espace linéaire, le papier de l'écran du dessous ne tombait qu'à mi-gris et ses mots
+            // se lisaient autour de la feuille (« QUI SERA CHEF ? » sous le compte rendu de la Balance, captures du 12 décembre)
+            veil.color = new Color(0.114f, 0.102f, 0.137f, 0.94f);
             PlaceTL(veil.rectTransform, -400, -400, StageW + 800, StageH + 800);
             veil.raycastTarget = true;
             // Lisibilité (captures du PC, 8 décembre) : le texte s'écrivait en crème à même le décor, par-dessus les cartes.

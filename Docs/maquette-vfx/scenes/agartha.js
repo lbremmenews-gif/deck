@@ -9,7 +9,8 @@ window.SCENES.agartha = S => {
   S.sansFiche();
   S.decor((x, r) => {
     const G = window.CARTE;
-    G.ciel(S, x, { ground: 800, seed: 23, heure: 'soir', sx: 450, sy: 250, loinX: 1820 });
+    // le soleil intérieur se lève entre la feuille des PV et le panneau du texte (à x 450, la feuille le cachait aux trois quarts)
+    G.ciel(S, x, { ground: 800, seed: 23, heure: 'soir', sx: 668, sy: 206, loinX: 1820 });
     // la cabine : du laiton, deux portes, et la lumière d'en bas qui passe par la fente
     P.ombre(x, 450, 874, 420, 30, 0.5, '#34204e');
     P.forme(x, r, [[100, 330], [800, 330], [800, 870], [100, 870]], '#c99a36', '#7a5218', 7, [100, 0, 800, 0]);

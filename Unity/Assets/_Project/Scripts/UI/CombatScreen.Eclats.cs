@@ -125,7 +125,9 @@ namespace Deck.UI
             float size = rank >= 3 ? 1.25f : rank == 1 ? 0.8f : 1f;
             int passes = rank >= 3 ? 2 : 1;
             for (int p = 0; p < passes; p++)
-                SheetOnCard(face, scale, sheet, tint, size, at + p * EclatFrames / EclatFps, "Éclat " + rarity, rank == 1 ? Mathf.Max(0, bottom) : -1);
+                // rare : derrière les cartes, comme la peu commune (au bazar, ses rayons passaient devant le texte des deux voisines,
+                // captures du 12 décembre) ; seules les plus rares repassent devant à l'impact
+                SheetOnCard(face, scale, sheet, tint, size, at + p * EclatFrames / EclatFps, "Éclat " + rarity, rank <= 2 ? Mathf.Max(0, bottom) : -1);
             At(at, () =>
             {
                 if (rank >= 3) { Sfx.Play("palier"); Sfx.Play("bonus", 0.8f, 1.1f, 0.1f); Sfx.Play("bonus", 0.6f, 1.3f, EclatFrames / EclatFps); }

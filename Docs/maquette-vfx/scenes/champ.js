@@ -12,7 +12,8 @@ window.SCENES.champ = S => {
     P.lueur(x, 700, 548, 620, '255,150,90', 0.55, 0.8);
     for (let k = 0; k < 9; k++) { const a = -Math.PI * (0.08 + k * 0.105); x.save(); x.globalAlpha = 0.1; P.poly(x, [[700, 548], [700 + Math.cos(a - 0.03) * 1500, 548 + Math.sin(a - 0.03) * 1500], [700 + Math.cos(a + 0.03) * 1500, 548 + Math.sin(a + 0.03) * 1500]], '#fff2c0'); x.restore(); }
     K.blob(x, r, 700, 540, 92, 92, '#e0452c', 6); x.save(); x.globalAlpha = 0.5; K.blob(x, r, 700, 540, 70, 70, '#f07a3a', 0); x.restore();
-    [[220, 330, 300, 52], [1180, 250, 380, 60], [1700, 380, 260, 44], [820, 190, 220, 36]].forEach(q => { P.nuage(x, r, q[0], q[1], q[2], q[3], '#fbe9c8', 3.5); x.save(); x.globalAlpha = 0.5; K.line(x, r, [[q[0] - q[2] / 2 + 20, q[1] - 4], [q[0] + q[2] / 2 - 20, q[1] - 4]], 5, '#f2a583', 1); x.restore(); });
+    // le nuage de gauche touchait la feuille des PV (bas à y 280, ombre à 292) : descendu de 32
+    [[220, 362, 300, 52], [1180, 250, 380, 60], [1700, 380, 260, 44], [820, 190, 220, 36]].forEach(q => { P.nuage(x, r, q[0], q[1], q[2], q[3], '#fbe9c8', 3.5); x.save(); x.globalAlpha = 0.5; K.line(x, r, [[q[0] - q[2] / 2 + 20, q[1] - 4], [q[0] + q[2] / 2 - 20, q[1] - 4]], 5, '#f2a583', 1); x.restore(); });
     [[560, 300], [600, 284], [640, 306], [1500, 330], [1540, 318]].forEach(q => K.line(x, r, [[q[0] - 12, q[1] - 6], [q[0], q[1]], [q[0] + 12, q[1] - 7]], 2.5, C.INK, 1));
     // les collines bleues au loin, le moulin, puis le blé à perte de vue, en rangs qui fuient vers le soleil
     P.collines(x, r, 560, 80, [0.5, 0.9, 0.4, 0.2, 0.7, 0.5, 1, 0.6, 0.3], '#7f9fa6', '#b9c4a6', 3, 620);

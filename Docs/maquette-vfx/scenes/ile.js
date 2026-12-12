@@ -10,7 +10,8 @@ window.SCENES.ile = S => {
     // le soir sur la mer : le soleil se couche juste derrière l'île, la mer le renvoie jusqu'au ponton
     P.ciel(x, 0, 510, [[0, '#3a3a7a'], [0.45, '#b8608a'], [0.8, '#f6a05a'], [1, '#fbe09a']]);
     P.lueur(x, 520, 480, 560, '255,214,130', 0.6); K.blob(x, r, 520, 470, 70, 70, '#fff2c0', 3);
-    [[1500, 200, 520, 90], [150, 300, 300, 50], [900, 130, 380, 60]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3], '#f6b48a', 3, { ventre: '120,60,120', ventreA: 0.6 }));
+    // (le petit nuage de gauche est retiré : la feuille des PV n'en laissait voir que le ventre, au-dessus de l'avion)
+    [[1500, 200, 520, 90], [900, 130, 380, 60]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3], '#f6b48a', 3, { ventre: '120,60,120', ventreA: 0.6 }));
     // la mer
     P.forme(x, r, [[-10, 500], [1930, 500], [1930, 1090], [-10, 1090]], '#3f8aa0', '#0c2a4a', 5);
     x.save(); x.globalCompositeOperation = 'screen'; for (let i = 0; i < 46; i++) { const t = i / 46, wy = 506 + t * t * 520, w = 30 + t * 220 * (0.5 + r()); x.globalAlpha = 0.5 * (1 - t * 0.6); x.fillStyle = '#ffdf9a'; x.fillRect(520 - w / 2 + (r() - 0.5) * 60 * t, wy, w, 2 + t * 4); } x.restore();

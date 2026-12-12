@@ -10,7 +10,8 @@ window.SCENES.pigeons = S => {
     // la sortie de la ville, le soir : les toits à contre-jour, des fenêtres allumées, le poteau et sa lampe
     P.ciel(x, 0, 770, [[0, '#3f4478'], [0.5, '#b87a8a'], [0.85, '#f6c58a'], [1, '#fbe6b0']]);
     P.lueur(x, 300, 740, 620, '255,214,140', 0.5);
-    [[1500, 220, 460, 80], [260, 330, 300, 46], [900, 150, 320, 50]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3], '#e6a08a', 3, { ventre: '90,60,120', ventreA: 0.6 }));
+    // (le petit nuage de gauche est retiré : la feuille des PV lui coupait le haut, et les pigeons sont juste dessous)
+    [[1500, 220, 460, 80], [900, 150, 320, 50]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3], '#e6a08a', 3, { ventre: '90,60,120', ventreA: 0.6 }));
     // les toits
     { const pts = [[-10, 770]]; let px = -10; const rr = K.rnd(8); while (px < 1930) { const w = 50 + rr() * 90, h = 40 + rr() * 110; pts.push([px, 770 - h], [px + w, 770 - h]); if (rr() < 0.3) pts.push([px + w, 770 - h - 30], [px + w + 10, 770 - h - 30]); px += w; } pts.push([1930, 770]); P.forme(x, r, pts, '#4a3a5a', '#2a2238', 3); for (let i = 0; i < 46; i++) { const wx = rr() * 1900, wy = 690 + rr() * 60; x.fillStyle = rr() < 0.6 ? '#f6d06a' : '#2a2238'; x.fillRect(wx, wy, 7, 9); } }
     [[130, 660], [520, 650], [690, 640]].forEach(q => { K.line(x, r, [[q[0], q[1]], [q[0], q[1] - 50]], 2, '#2a2238', 0.2); K.line(x, r, [[q[0] - 12, q[1] - 40], [q[0] + 12, q[1] - 40]], 2, '#2a2238', 0.2); K.line(x, r, [[q[0] - 8, q[1] - 30], [q[0] + 8, q[1] - 30]], 2, '#2a2238', 0.2); });

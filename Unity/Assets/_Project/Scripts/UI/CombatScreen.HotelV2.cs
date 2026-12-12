@@ -240,8 +240,9 @@ namespace Deck.UI
             _bazar = decor != null && SceneBack(_phase, decor);
             if (_bazar)
             {
-                // Salem, assis sur son armoire : un jouet (un clic, il saute et il miaule)
-                Image cat = ToyPiece(_phase, "jouet_salem", 1700, 72, 140, 224, 50f / 140f, 118f / 224f);
+                // Salem, assis sur son armoire : un jouet (un clic, il saute et il miaule). Posé 16 px plus à droite que sa découpe
+                // (x 1700) : il touchait le bout de la plaque « MENTIONS · FIOLES · OUBLI » (qui finit à x 1701), il a maintenant de l'air.
+                Image cat = ToyPiece(_phase, "jouet_salem", 1716, 72, 140, 224, 50f / 140f, 118f / 224f);
                 if (cat != null) { ToyHit(cat, "salem", "miaou", 0.6f); ToyAnim(cat.rectTransform, null, "salem", ToyMove.Hop); }
             }
             if (!_bazar) PaperVeil(_phase, 0.965f, 66f); // 0,93 avant : sur le parchemin clair, le hall se lisait encore sous les cartes

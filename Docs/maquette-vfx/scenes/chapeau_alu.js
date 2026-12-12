@@ -10,7 +10,8 @@ window.SCENES.chapeau_alu = S => {
     // le bord de la route, à l'heure où le ciel tourne au vert : des pylônes jusqu'à l'horizon, la grande antenne et son feu rouge
     P.ciel(x, 0, 730, [[0, '#2a4a5a'], [0.5, '#6fa09a'], [0.85, '#d6dca0'], [1, '#f6e6a8']]);
     P.lueur(x, 250, 720, 600, '255,240,170', 0.45);
-    [[1500, 260, 500, 80], [300, 300, 280, 44]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3], '#9fc0b0', 3, { ventre: '30,60,80', ventreA: 0.6 }));
+    // (le petit nuage de gauche est retiré : la feuille des PV n'en laissait voir que le ventre, entre elle et l'auvent)
+    [[1500, 260, 500, 80]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3], '#9fc0b0', 3, { ventre: '30,60,80', ventreA: 0.6 }));
     P.collines(x, r, 716, 40, [0.5, 0.2, 0.7, 0.4, 0.9, 0.3, 0.6, 0.4, 0.8], '#4a6a5a', '#3a5a50', 3, 760);
     [[900, 700, 0.5], [1000, 704, 0.36], [1080, 706, 0.26]].forEach(q => { const k = q[2]; K.line(x, r, [[q[0] - 30 * k, q[1]], [q[0], q[1] - 200 * k], [q[0] + 30 * k, q[1]]], 2, '#1c2a30', 0.2); [0.5, 0.8].forEach(t => K.line(x, r, [[q[0] - 50 * k, q[1] - 200 * k * t], [q[0] + 50 * k, q[1] - 200 * k * t]], 2, '#1c2a30', 0.2)); });
     // l'antenne

@@ -30,7 +30,8 @@ window.SCENES.guichet = S => {
     P.forme(x, r, [[50, 640], [470, 640], [470, 680], [50, 680]], '#8a6a4a', '#4a3020', 5);
     P.dans(x, r, [[30, 300], [490, 300], [506, 356], [14, 356]], 5, () => { for (let i = 0; i < 10; i++) { x.fillStyle = i % 2 ? '#f3ecd8' : '#c2412b'; x.fillRect(10 + i * 50, 296, 50, 64); } });
     for (let i = 0; i < 10; i++) K.shape(x, r, [[14 + i * 49.2, 356], [14 + (i + 1) * 49.2, 356], [14 + (i + 0.5) * 49.2, 376]], i % 2 ? '#f3ecd8' : '#c2412b', 3);
-    P.forme(x, r, [[150, 270], [370, 270], [370, 306], [150, 306]], '#f5ecd6', '#dccba4', 4); S.text(x, 'GUICHET', 260, 289, 22, C.INK, { spacing: 8 });
+    // l'enseigne est clouée sur l'auvent, sous la feuille des PV (qui descend jusqu'à y 280, son ombre jusqu'à 292) : plus haut, la feuille lui coupait le haut des lettres
+    P.forme(x, r, [[150, 293], [370, 293], [370, 327], [150, 327]], '#f5ecd6', '#dccba4', 4); S.text(x, 'GUICHET', 260, 311, 22, C.INK, { spacing: 8 });
     // le formulaire, la sonnette
     K.shape(x, r, [[150, 610], [290, 604], [296, 650], [154, 656]], '#f6efdc', 3);
     S.text(x, 'DÉNONCIATION', 222, 622, 11, C.RED, { rot: -0.04, spacing: 1 }); [632, 642].forEach(yy => K.line(x, r, [[166, yy + 2], [280, yy - 2]], 1.2, C.INK, 0.2));

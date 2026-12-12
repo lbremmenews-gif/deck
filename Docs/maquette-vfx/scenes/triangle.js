@@ -9,7 +9,8 @@ window.SCENES.triangle = S => {
     // une mer de verre sous un ciel trop calme : un banc de brume à l'horizon, et sous l'eau, dans le triangle, quelque chose qui luit
     P.ciel(x, 0, 430, [[0, '#2f5a6a'], [0.55, '#8fc0b8'], [1, '#e6f2d8']]);
     P.lueur(x, 440, 400, 520, '240,255,220', 0.5);
-    [[1400, 200, 520, 70], [300, 300, 260, 36]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3], '#c9e0d6', 3, { ventre: '40,90,100', ventreA: 0.5 }));
+    // le petit nuage de gauche passe sous la feuille des PV (bas à y 280, ombre à 292) : descendu, il se voit en entier
+    [[1400, 200, 520, 70], [330, 342, 240, 34]].forEach(q => P.cumulus(x, r, q[0], q[1], q[2], q[3], '#c9e0d6', 3, { ventre: '40,90,100', ventreA: 0.5 }));
     P.forme(x, r, [[-10, 420], [1930, 420], [1930, 1090], [-10, 1090]], '#a9d8d8', '#1c4a5a', 5);
     P.brume(x, 340, 500, '236,246,236', 0, 0.85); P.brume(x, 500, 420, '236,246,236', 0, 0.85);
     for (let i = 0; i < 26; i++) { const wx = r() * 1900, wy = 470 + r() * 580; K.line(x, r, [[wx, wy], [wx + 40, wy - 4]], 2, '#e4f4f4', 0.5); }

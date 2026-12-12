@@ -14,6 +14,8 @@
 //                se tiennent sur la bande du milieu (y 409 à 721, noms à y 751), la chose de l'événement est à gauche (x 40 à 470, y 290 à 1000),
 //                « Personne » à droite (x 1610 à 1840), le ruban du vocal à (960, 842), la ligne d'attente à y 962.
 // Zones à laisser calmes partout : la colonne des PV des autres (x 0 à 490, y 66 à 270), la bande du Lecteur (x 210 à 1710, y 1020 à 1075).
+// La feuille claire de cette colonne (scenekit.js, fiche) couvre x 0 à 506, y 40 à 292 avec ses rubans et son ombre : rien ne s'y glisse
+// à moitié (12 déc. : l'enseigne du Guichet, de petits nuages et le soleil d'Agartha n'en sortaient qu'à demi).
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const HERE = __dirname, UNITY = path.resolve(HERE, '../../Unity/Assets/_Project');
 const RES = process.argv[2], MOCKS = process.argv[3] && process.argv[3] !== '-' ? process.argv[3] : null, ONLY = process.argv.slice(4);
