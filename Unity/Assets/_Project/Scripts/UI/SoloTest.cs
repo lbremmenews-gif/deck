@@ -40,6 +40,8 @@ namespace Deck.UI
         private string _dir;
         private int _errors, _shots;
         private bool _fezVote, _fezFlight, _fezWorn, _fezFinal;
+        private readonly HashSet<string> _hostCards = new HashSet<string>();
+        private bool _veilShot;
         private readonly List<string> _trail = new List<string>();
         // le guide de Salem (« -deck-guide ») : une capture par bulle, puis « COMPRIS » ; « NE PLUS M'AIDER » essayé une fois
         private readonly HashSet<string> _guides = new HashSet<string>();
@@ -241,6 +243,13 @@ namespace Deck.UI
                     var scr = _c.Ui.Combat;
                     if (scr != null && _gageShot == 0 && scr.DebugGageMarks > 0) { _gageShot = 1; Debug.Log("[SOLO] trait doré du Gage à " + scr.DebugGageAt.ToString("0.00")); yield return BadgeShot("gage_trait"); }
                     if (scr != null && _bothShot == 0 && scr.DebugGageMarks > 0 && scr.DebugGobbleMarks > 0) { _bothShot = 1; Debug.Log("[SOLO] trait doré " + scr.DebugGageAt.ToString("0.00") + " et croc vert " + scr.DebugGobbleAt.ToString("0.00") + " sur les barres"); yield return BadgeShot("gage_et_croc"); }
+                    // le combat final tenu par moi, possédé (12 décembre) : les cartes d'hôte de mon héros dans la main de Melchisédech, et le bouton grisé des Yeux du Hibou
+                    if (cb.final && cb.iAmBoss)
+                    {
+                        foreach (var hc in cb.hand.ToList())
+                            if ((hc.id ?? "").StartsWith("hote_") && _hostCards.Add(hc.id)) { Debug.Log("[SOLO] combat final : carte d'hôte en main « " + hc.name + " » (" + hc.id + ")"); if (_hostCards.Count <= 2) yield return HoverShot(cb.hand.IndexOf(hc), "carte_" + hc.id); }
+                        if (scr != null && scr.DebugBossVeilShown && !_veilShot) { _veilShot = true; Debug.Log("[SOLO] combat final : les Yeux, bouton « TOUT FACE CACHÉE » grisé"); yield return Shot("solo_" + ClassFromArgs() + "_final_yeux.png"); }
+                    }
                     foreach (var f in cb.foes)
                     {
                         int g = f.marks != null && f.marks.Count > 3 ? f.marks[3] : 0;
@@ -309,6 +318,7 @@ namespace Deck.UI
             CombatScreen shareCs = _c.Ui.Combat;
             if (shareCs != null) Debug.Log("[SOLO] fiches montrées : " + shareCs.DebugShareTickets + " billet(s) reçu(s)" + (shareCs.DebugShareTickets > 0 ? " (dernier : « " + shareCs.DebugShareTicketHead + " »)" : ""));
             if (paced) Debug.Log("[SOLO] au rythme du jeu : " + LocalGameController.DebugPacedSteps + " gestes de robots, " + _strikeChecks + " manches d'anges regardées, " + _strikeLate + " carte(s) de robot après un coup d'ange");
+            if (_hostCards.Count > 0 || _veilShot) Debug.Log("[SOLO] combat final tenu : cartes d'hôte vues " + string.Join(", ", _hostCards) + " ; bouton des Yeux : " + (_veilShot ? "oui" : "non"));
             Debug.Log("[SOLO] arrivé à la fin : " + _c.Over + (end.hasFlow && end.flow != null ? " — " + end.flow.over.title : "") + " ; erreurs : " + _errors +
                       " ; durée " + Mathf.RoundToInt(Time.realtimeSinceStartup - t0) + " s ; écrans : " + string.Join(" > ", _trail));
             Application.Quit(_c.Over && _errors == 0 ? 0 : 1);
