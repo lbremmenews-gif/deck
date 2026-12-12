@@ -4505,6 +4505,7 @@ namespace Deck.UI
             {
                 ("le possédé", () => BeauPossede(me)),
                 ("la partie sur la grande carte", () => BeauMarche(me)),
+                ("les fonds peints des combats", () => BeauFonds(me)),
                 ("le Carole Hotel", () => BeauHotel(me)),
                 ("le Conseil", () => BeauConseil(me)),
                 ("les événements", () => BeauEvenements(me)),
@@ -4570,9 +4571,43 @@ namespace Deck.UI
                 {
                     SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                     yield return B("possede_onglet_sombre_carte");
+                    if (Screen.DebugShadowOpen)
+                    {
+                        // la page noire (12 décembre) : quatre sceaux sur la grande carte, la bulle d'un sceau sous la souris
+                        Check(Screen.DebugShadowSeals == 4 && Screen.DebugShadowSealsDone == 0, "lot BEAU : la page noire, sur la carte, montre 4 sceaux, aucun fait (" + Screen.DebugShadowSeals + " sceaux, " + Screen.DebugShadowSealsDone + " faits ; objectif « " + Screen.DebugShadowObjective + " »)");
+                        yield return this.Move(new Vector2(1070f, 350f)); yield return new WaitForSecondsRealtime(1.2f);
+                        yield return B("possede_page_noire_sceau_survole");
+                    }
                 }
                 else BeauMiss("possede_onglet_sombre_carte (le clic n'ouvre rien ; dessous : " + HitsAt(new Vector2(1806f, 104f)) + ")");
                 Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.4f);
+                // un sabotage fait pour de bon, puis la page noire de nouveau : son sceau porte le ruban « FAIT »
+                coup = View(poss).flow.grid.coups.FirstOrDefault(x => x.can && !x.used && x.dirs.Count > 0);
+                at = coup != null ? Screen.DebugTargetStage("grid:coup" + coup.id) : new Vector2(-999f, -999f);
+                if (at.x > -900f)
+                {
+                    Debug.Log("[CLIC] BEAU : bande des sabotages : " + Screen.DebugGridSeals + " sceaux sur les boutons");
+                    yield return Click(at); yield return new WaitForSecondsRealtime(0.5f);
+                    Vector2 dir = Screen.DebugTargetStage("grid:sab" + coup.dirs[0]);
+                    if (dir.x > -900f) { yield return Click(dir); yield return new WaitForSecondsRealtime(0.9f); }
+                    var done = View(poss).flow.grid.coups.FirstOrDefault(x => x.id == coup.id);
+                    Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+                    if (done != null && done.used)
+                    {
+                        SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.4f);
+                        yield return B("possede_carte_apres_sabotage");
+                        yield return Click(new Vector2(1806f, 104f)); yield return new WaitForSecondsRealtime(0.6f);
+                        if (Screen.DebugPopupOpen)
+                        {
+                            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                            if (Screen.DebugShadowOpen) Check(Screen.DebugShadowSealsDone >= 1, "lot BEAU : après « " + coup.name + " », la page noire marque un sceau « FAIT » (" + Screen.DebugShadowSealsDone + " sur " + Screen.DebugShadowSeals + ")");
+                            yield return B("possede_onglet_sombre_carte_apres_sabotage");
+                        }
+                        Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.4f);
+                    }
+                    else BeauMiss("possede_onglet_sombre_carte_apres_sabotage (le sabotage « " + coup.name + " » ne se fait pas)");
+                }
+                else BeauMiss("possede_onglet_sombre_carte_apres_sabotage (aucun sabotage possible ici)");
             }
             else BeauMiss("possede_carte, sabotage, onglet sombre sur la carte (pas de marche pour le possédé)");
 
@@ -4588,6 +4623,7 @@ namespace Deck.UI
                 if (Screen.DebugPopupOpen)
                 {
                     SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                    if (Screen.DebugShadowOpen) Check(Screen.DebugShadowObjective != "ombre_objectif_dos", "lot BEAU : en combat, la page noire montre la carte de l'objectif « " + View(poss).flow.secret.objectiveName + " » (" + Screen.DebugShadowObjective + ")");
                     yield return B("possede_onglet_sombre_combat");
                 }
                 else BeauMiss("possede_onglet_sombre_combat (le clic n'ouvre rien ; dessous : " + HitsAt(new Vector2(1806f, 104f)) + ")");
@@ -4636,6 +4672,7 @@ namespace Deck.UI
                 yield return B("revelation_bandeau", false);
                 yield return new WaitForSecondsRealtime(3.5f); Settle(); Screen.DebugCloseMemory();
                 SendMouse(new Vector2(1880f, 600f), false, false); yield return new WaitForSecondsRealtime(0.5f);
+                if (CombatScreen.PaintedFights) Check(Screen.DebugFightBack == "revelation" && Screen.DebugFightBackGrains > 0, "lot BEAU : la Révélation a son fond peint (« " + Screen.DebugFightBack + " », " + Screen.DebugFightBackGrains + " grains)");
                 yield return B("revelation_combat_vu_d_un_loyal");
                 _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory();
                 yield return B("revelation_combat_vu_du_possede");
@@ -4805,6 +4842,72 @@ namespace Deck.UI
             if (!seen.Any(x => x.StartsWith("lieu_info:"))) BeauMiss("carte_compte_rendu (aucun lieu à lire sur ces parties)");
         }
 
+        /// <summary>Lot BEAU : les fonds peints (12 décembre). Une partie complète de robots sur l'ancienne carte, où chaque rencontre porte
+        /// son nom (ch1_a … ch6_boss, ch4_main, final) : on s'arrête au premier tour de chaque rencontre pas encore vue, on contrôle que le
+        /// fond peint est le sien (DebugFightBack) et que ses grains passent, et on capture. Après le premier combat : les écrans d'après
+        /// combat (feuille de Victoire, souvenirs), où le lieu doit rester sous le voile.</summary>
+        private IEnumerator BeauFonds(int me)
+        {
+            ArcanaAuthority.GrandMapMode = false; _c.fullGame = true;
+            var ids = new HashSet<string>();
+            bool after = false;
+            foreach (int seed in new[] { 11, 23, 37 })
+            {
+                BeauFresh(seed);
+                Debug.Log("[CLIC] BEAU : fonds peints, partie complète sur l'ancienne carte, graine " + seed);
+                for (int guard = 0; guard < 200 && !_c.Over; guard++)
+                {
+                    string id = null;
+                    bool got = _c.AdvanceUntil(me, v =>
+                    {
+                        if (v.over) return true;
+                        if (v.phase == "Combat" && v.hasFlow && v.flow.combat != null && v.hand.Count > 0 && !v.endedTurn)
+                        {
+                            string k = v.flow.combat.final ? "final" : (v.flow.combat.encounterId ?? "");
+                            if (k.Length > 0 && !ids.Contains(k)) { id = k; return true; }
+                        }
+                        BeauImmortal(true);
+                        return false;
+                    }, 60000);
+                    if (!got || View(me).over || id == null) break;
+                    ids.Add(id);
+                    _c.SelectSeat(me);
+                    yield return BeauCalm(6.0f);
+                    Screen.DebugClear();
+                    SendMouse(new Vector2(1100f, 400f), false, false); yield return new WaitForSecondsRealtime(0.5f);
+                    string expected = id == "ch4_main" || id == "main_de_dieu" ? "main" : id == "diable" ? "final" : id;
+                    var cb = View(me).flow.combat;
+                    Check(Screen.DebugFightBack == expected && Screen.DebugFightBackGrains > 0, "lot BEAU : la rencontre « " + id + " » (" + cb.encounterName + ") a son fond peint « " + expected + " » (à l'écran : « " + Screen.DebugFightBack + " », " + Screen.DebugFightBackGrains + " grains ; " + cb.foes.Count + " anges, main " + View(me).hand.Count + ")");
+                    yield return B("fond_" + BeauSlug(expected));
+                    if (after) continue;
+                    after = true;
+                    if (!_c.AdvanceUntil(me, v => { if (v.over || (v.phase == "Reward" && v.rewardPending)) return true; BeauImmortal(true); return false; }, 6000) || View(me).over) continue;
+                    _c.SelectSeat(me);
+                    BeauAccept(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                    SendMouse(new Vector2(960f, 1060f), false, false);
+                    yield return new WaitForSecondsRealtime(3.0f);
+                    Check(Screen.DebugFightBack == expected, "lot BEAU : après le combat, le fond peint reste sous le voile (« " + Screen.DebugFightBack + " »)");
+                    yield return B("fond_apres_combat_feuille");
+                    float t0 = Time.realtimeSinceStartup;
+                    while (Time.realtimeSinceStartup - t0 < 12f && Screen.DebugTargetStage("reward:0").x < -900f)
+                    {
+                        Settle(); Screen.DebugCloseMemory(); Screen.DebugSkipEndIntro();
+                        if (Screen.DebugPvShown) yield return Click(new Vector2(1835f, 950f));
+                        yield return new WaitForSecondsRealtime(0.5f);
+                    }
+                    yield return new WaitForSecondsRealtime(2.0f);
+                    SendMouse(new Vector2(1880f, 600f), false, false); yield return new WaitForSecondsRealtime(0.4f);
+                    Debug.Log("[CLIC] BEAU : souvenirs après le combat, fond « " + Screen.DebugFightBack + " »");
+                    yield return B("fond_apres_combat_souvenirs");
+                }
+                // une autre partie seulement s'il manque encore un des lieux demandés
+                if (new[] { "ch1_a", "ch2_boss", "ch3_b", "ch4_c", "ch5_elite", "ch5_boss", "ch6_a", "ch4_main", "final" }.All(ids.Contains)) break;
+            }
+            Debug.Log("[CLIC] BEAU : fonds peints vus (" + ids.Count + ") : " + string.Join(", ", ids.OrderBy(x => x)));
+            foreach (string w in new[] { "ch1_a", "ch2_boss", "ch3_b", "ch4_c", "ch5_elite", "ch5_boss", "ch6_a", "ch4_main", "final" })
+                if (!ids.Contains(w)) BeauMiss("fond_" + (w == "ch4_main" ? "main" : w) + " (la rencontre n'est pas venue sur ces parties)");
+        }
+
         /// <summary>Lot BEAU : un combat à son premier tour, main pleine, sans bulle ; au premier, en plus : une carte survolée, la pioche
         /// ouverte, le menu Échap, la carte ouverte par-dessus, le coup d'un ange ; au combat final, la vue du possédé (il tient Melchisédech).</summary>
         private IEnumerator BeauCombat(int s, bool final, string id, int floor)
@@ -4817,7 +4920,9 @@ namespace Deck.UI
             SendMouse(new Vector2(1100f, 400f), false, false); yield return new WaitForSecondsRealtime(0.5f);
             var cb = View(s).flow.combat;
             string name = final ? "combat_final_melchisedech" : "combat_" + _beauCombats.ToString("00") + "_etage" + (floor + 1) + "_" + BeauSlug(id);
-            Debug.Log("[CLIC] BEAU : " + name + " : rencontre « " + id + " », chapitre « " + View(s).flow.chapterId + " », anges " + string.Join(", ", cb.foes.Select(f => f.foeId)) + ", main " + View(s).hand.Count);
+            Debug.Log("[CLIC] BEAU : " + name + " : rencontre « " + id + " » (" + cb.encounterName + "), chapitre « " + View(s).flow.chapterId + " », anges " + string.Join(", ", cb.foes.Select(f => f.foeId)) + ", main " + View(s).hand.Count);
+            if (CombatScreen.PaintedFights)
+                Check(Screen.DebugFightBack.Length > 0 && Screen.DebugFightBackGrains > 0, "lot BEAU : " + name + " (« " + cb.encounterName + " ») a un fond peint (« " + Screen.DebugFightBack + " », " + Screen.DebugFightBackGrains + " grains)");
             yield return B(name);
             if (final)
             {
