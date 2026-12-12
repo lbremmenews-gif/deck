@@ -248,7 +248,7 @@ namespace Deck.UI
                     {
                         foreach (var hc in cb.bossHand.ToList())
                             if ((hc.id ?? "").StartsWith("hote_") && _hostCards.Add(hc.id)) { Debug.Log("[SOLO] combat final : carte d'hôte en main « " + hc.name + " » (" + hc.id + ")"); if (_hostCards.Count <= 2) yield return HoverShot(cb.bossHand.IndexOf(hc), "carte_" + hc.id); }
-                        // les Yeux du Hibou : le robot les pose en dernier (coût 0) et parle aussitôt, le bouton grisé ne se voyait jamais ; l'essai les pose d'abord
+                        // les Yeux du Hibou : le robot les pose en dernier (coût 0) et parle aussitôt ; l'essai les pose d'abord, pour voir l'écran sous les Yeux (sans bouton « face cachée »)
                         var eyes = cb.announcing && !_veilShot ? cb.bossHand.Find(b => b.id == "hote_yeux" && b.playable) : null;
                         if (eyes != null)
                         {
@@ -259,7 +259,8 @@ namespace Deck.UI
                             yield return new WaitForSecondsRealtime(0.3f);
                             var scrV = _c.Ui.Combat;
                             PlayerView vv = _c.Authority.ViewFor(_c.Seat);
-                            Debug.Log("[SOLO] combat final : les Yeux posés, voile " + (vv.hasFlow && vv.flow != null && vv.flow.combat.bossVeil) + ", bouton « TOUT FACE CACHÉE » grisé montré : " + (scrV != null && scrV.DebugBossVeilShown));
+                            // le bouton grisé « TOUT FACE CACHÉE » est parti (Loïc, 13 décembre) : sous les Yeux, plus aucun bouton « face cachée »
+                            Debug.Log("[SOLO] combat final : les Yeux posés, voile " + (vv.hasFlow && vv.flow != null && vv.flow.combat.bossVeil) + ", aucun bouton « face cachée » : " + (scrV != null && scrV.DebugFaceDownButton == "") + (scrV != null && scrV.DebugFaceDownButton != "" ? " (montré : « " + scrV.DebugFaceDownButton + " »)" : ""));
                             yield return Shot("solo_" + ClassFromArgs() + "_final_yeux.png");
                         }
                     }
