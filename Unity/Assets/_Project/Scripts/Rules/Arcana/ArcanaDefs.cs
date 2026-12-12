@@ -618,6 +618,10 @@ namespace Deck.Rules.Arcana
         public int GoldElite = 35;
         public int GoldBoss = 50;
         public int MentionPrice = 45;
+        /// « Le Grand Oubli », au bazar de Salem (demande de Loïc du 12 décembre : « permets de réduire son deck à 20 cartes en échange d'une
+        /// somme d'argent ») : on ne garde que TrimKeep cartes de son deck, choisies par soi, contre TrimPrice pièces. Une fois par passage,
+        /// seulement si le deck a plus de TrimKeep cartes. Prix mesuré aux robots (Docs/COMBAT.md section 13).
+        public int TrimKeep = 20, TrimPrice = 150;
     }
 
     public sealed class ArcanaCatalog

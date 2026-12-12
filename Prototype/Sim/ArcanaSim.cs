@@ -189,6 +189,9 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("PASSEDES")) != null) ArcanaBot.SkipFrom = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("PASSEMAX")) != null) ArcanaBot.SkipAbove = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("OUBLI")) != null) Deck.Rules.Flow.FlowBot.ForgetCards = v != "0";
+            // GRAND_OUBLI=prix,gardées : le Grand Oubli du bazar (0,0 : retiré) ; GRAND_OUBLI_DES=n : les robots l'achètent dès n cartes (0 : jamais)
+            if ((v = Environment.GetEnvironmentVariable("GRAND_OUBLI")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.TrimPrice = t[0]; if (t.Length > 1) cat.Balance.TrimKeep = t[1]; }
+            if ((v = Environment.GetEnvironmentVariable("GRAND_OUBLI_DES")) != null) Deck.Rules.Flow.FlowBot.TrimAt = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FSHP")) != null) cat.Balance.FinalShortHpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FSDMG")) != null) cat.Balance.FinalShortDamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FDMG")) != null) cat.Balance.FinalLongDamagePercent = int.Parse(v);
