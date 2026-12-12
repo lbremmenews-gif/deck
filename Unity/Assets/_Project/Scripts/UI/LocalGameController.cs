@@ -129,7 +129,8 @@ namespace Deck.UI
         /// <summary>Construit l'interface et lance une partie (appelable hors Play pour les captures).</summary>
         public void Init()
         {
-            _ui = gameObject.GetComponent<GreyboxUI>() ?? gameObject.AddComponent<GreyboxUI>();
+            _ui = gameObject.GetComponent<GreyboxUI>();
+            if (_ui == null) _ui = gameObject.AddComponent<GreyboxUI>();   // pas de « ?? » sur un composant Unity (faux « null » dans l'éditeur)
             _ui.Build(uiCamera, art != null ? art : GetComponent<GreyboxArt>());
             _ui.IntentChosen += OnIntent;
             _ui.SeatChosen += SelectSeat;
