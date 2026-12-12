@@ -55,11 +55,25 @@
       // la matière : le grain du papier de l'intro, et des taches de pigment
       x.save(); x.globalCompositeOperation = 'soft-light'; x.globalAlpha = 0.5; x.drawImage(P.pigmentTex(o.seed || 23), 0, 0, w, h); x.restore();
       if (window.__papier) { x.save(); x.globalCompositeOperation = 'overlay'; x.globalAlpha = 0.5; x.drawImage(window.__papier, 0, 0, w, h); x.restore(); }
+      // La tête de la double page (retour de Loïc, 12 décembre : « il faut que ça donne l'impression d'être écrit entre les deux pages,
+      // pas que ça survole ») : l'œil, ses rayons et ses filets sont tracés à l'encre DANS le papier, une moitié sur chaque page, avec le
+      // léger décalage d'un dessin qui passe d'une page à l'autre ; l'ombre de la pliure passe ensuite par-dessus, comme sur le reste.
+      if (o.gutter && o.eye !== false) {
+        const ex = w / 2, ey = m + 52;
+        [[-1, 1.5], [1, -1.5]].forEach(q => {
+          const r2 = K.rnd(4242);
+          x.save(); x.beginPath(); x.rect(q[0] < 0 ? 0 : ex, 0, w / 2, 220); x.clip(); x.translate(0, q[1]);
+          x.save(); x.globalAlpha = 0.78; for (let k = 0; k < 13; k++) { const a = Math.PI + Math.PI * (k + 0.5) / 13, l0 = 46, l1 = k % 2 ? 62 : 74; ln(x, r2, [[ex + Math.cos(a) * l0 * 1.5, ey + Math.sin(a) * l0 * 0.9], [ex + Math.cos(a) * l1 * 1.5, ey + Math.sin(a) * l1 * 0.9]], 2.2, k % 2 ? OCHRE : CREAM, 0.5); } x.restore();
+          x.save(); x.globalAlpha = 0.9; eye(x, r2, ex, ey, 46, { line: CREAM, lw: 3, white: 'rgba(233,220,192,0.13)' }); x.restore();
+          [-1, 1].forEach(sd => { x.save(); x.globalAlpha = 0.62; ln(x, r2, [[ex + sd * 110, ey], [ex + sd * 330, ey]], 2, CREAM, 0.8); sh(x, r2, [[ex + sd * 340, ey - 6], [ex + sd * 346, ey], [ex + sd * 340, ey + 6], [ex + sd * 334, ey]], CREAM, 0); x.restore(); });
+          x.restore();
+        });
+      }
       // la pliure
       if (o.gutter) {
-        const gx = w / 2, gg = x.createLinearGradient(gx - 70, 0, gx + 70, 0);
-        gg.addColorStop(0, 'rgba(0,0,0,0)'); gg.addColorStop(0.42, 'rgba(0,0,0,0.42)'); gg.addColorStop(0.5, 'rgba(0,0,0,0.6)'); gg.addColorStop(0.58, 'rgba(0,0,0,0.42)'); gg.addColorStop(1, 'rgba(0,0,0,0)');
-        x.fillStyle = gg; x.fillRect(gx - 70, 0, 140, h);
+        const gx = w / 2, gg = x.createLinearGradient(gx - 90, 0, gx + 90, 0);
+        gg.addColorStop(0, 'rgba(0,0,0,0)'); gg.addColorStop(0.3, 'rgba(0,0,0,0.14)'); gg.addColorStop(0.44, 'rgba(0,0,0,0.4)'); gg.addColorStop(0.5, 'rgba(0,0,0,0.66)'); gg.addColorStop(0.56, 'rgba(0,0,0,0.4)'); gg.addColorStop(0.7, 'rgba(0,0,0,0.14)'); gg.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = gg; x.fillRect(gx - 90, 0, 180, h);
         x.save(); x.globalAlpha = 0.28; ln(x, r, [[gx, 96], [gx, h - 100]], 1.5, CREAM, 0.6); x.restore();
       }
       // les bords brunis
@@ -73,7 +87,7 @@
       // les coins : un petit losange crème
       [[m + 16, m + 16], [w - m - 16, m + 16], [w - m - 16, h - m - 16], [m + 16, h - m - 16]].forEach(c => sh(x, r, [[c[0], c[1] - 9], [c[0] + 9, c[1]], [c[0], c[1] + 9], [c[0] - 9, c[1]]], NIGHT, 2.5, CREAM, 0.6));
       // l'œil en tête de page, sur ses rayons
-      if (o.eye !== false) {
+      if (o.eye !== false && !o.gutter) {
         const ex = w / 2, ey = m + 52;
         x.save(); x.globalAlpha = 0.9; for (let k = 0; k < 13; k++) { const a = Math.PI + Math.PI * (k + 0.5) / 13, l0 = 46, l1 = k % 2 ? 62 : 74; ln(x, r, [[ex + Math.cos(a) * l0 * 1.5, ey + Math.sin(a) * l0 * 0.9], [ex + Math.cos(a) * l1 * 1.5, ey + Math.sin(a) * l1 * 0.9]], 2.5, k % 2 ? OCHRE : CREAM, 0.5); } x.restore();
         eye(x, r, ex, ey, 44, { line: CREAM, lw: 3.5, white: '#e9dcc0' });
@@ -264,8 +278,8 @@
       x.fillStyle = '#cfc4a8'; x.fillRect(0, 0, 1920, 1080); x.fillStyle = 'rgba(29,26,35,0.78)'; x.fillRect(0, 0, 1920, 1080);
       x.drawImage(pieces.ombre_page(), 210, 80);
       const X = v => 960 + v, Y = v => 540 + v;
-      text(x, 'ONGLET SOMBRE', X(0), Y(-352), 30, CREAM, { spacing: 7 });
-      text(x, 'Toi seul vois cette page.', X(0), Y(-318), 16, DIM, { italic: 1 });
+      text(x, 'ONGLET', X(-34), Y(-350), 30, CREAM, { spacing: 7, align: 'right' }); text(x, 'SOMBRE', X(34), Y(-353), 30, CREAM, { spacing: 7, align: 'left' });
+      text(x, 'Toi seul vois', X(-34), Y(-316), 16, DIM, { italic: 1, align: 'right' }); text(x, 'cette page.', X(34), Y(-319), 16, DIM, { italic: 1, align: 'left' });
       // page de gauche
       text(x, 'TON OBJECTIF SECRET', X(-680), Y(-270), 15, RED, { spacing: 4, align: 'left' });
       x.drawImage(obj ? pieces['ombre_objectif_' + obj[0]]() : pieces.ombre_objectif_dos(), X(-685), Y(-250), 204, 313);

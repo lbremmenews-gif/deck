@@ -59,17 +59,46 @@ namespace Deck.UI
             Place(p.rectTransform, 960, 540, w, h);
             p.raycastTarget = true;
             RectTransform panel = p.rectTransform;
-            TextMeshProUGUI t = Txt(panel, Caps(title), 30, UiKit.Cream, true, TextAlignmentOptions.Center, 7);
-            Local(t.rectTransform, 0, -h * 0.5f + 108f, w - 120f, 44f);
-            if (!string.IsNullOrEmpty(sub))
-            {
-                TextMeshProUGUI st = Txt(panel, sub, 16, ShadowDim, false, TextAlignmentOptions.Center);
-                st.fontStyle = FontStyles.Italic;
-                Local(st.rectTransform, 0, -h * 0.5f + 142f, w - 120f, 26f);
-            }
+            // Sur la double page, le titre et sa ligne s'écrivent de part et d'autre de la pliure, un mot par page, avec le petit décalage
+            // d'une ligne qui passe d'une page à l'autre (retour de Loïc du 12 décembre : « il faut que ça donne l'impression d'être écrit
+            // entre les deux pages, pas que ça survole »). L'œil de tête est tracé dans le papier de la même façon (ombrekit.js).
+            bool spread = sprite == "ombre_page" && p.sprite != null;
+            ShadowTitleLine(panel, Caps(title), 30, UiKit.Cream, true, 7, -h * 0.5f + 108f, 44f, w, spread, false);
+            if (!string.IsNullOrEmpty(sub)) ShadowTitleLine(panel, sub, 16, ShadowDim, false, 0, -h * 0.5f + 142f, 26f, w, spread, true);
             Button close = KitButton(panel, "bouton_creme", "FERMER", 0, 0, 200, 64, 20, UiKit.Ink, ClosePopup);
             Local((RectTransform)close.transform, 0, h * 0.5f - 60f, 200, 64);
             return panel;
+        }
+
+        /// <summary>Tests : vrai si le titre de la page noire est écrit en deux moitiés, de part et d'autre de la pliure.</summary>
+        public bool DebugShadowTitleSplit;
+
+        /// <summary>Une ligne de tête : centrée sur une feuille simple ; sur la double page, coupée à l'espace le plus proche du milieu,
+        /// la moitié gauche calée à droite contre la pliure, la moitié droite calée à gauche, 34 px de chaque côté du pli.</summary>
+        private void ShadowTitleLine(RectTransform panel, string s, float size, Color c, bool bold, float spacing, float y, float lineH, float w, bool spread, bool italic)
+        {
+            int cut = -1;
+            if (spread)
+            {
+                float best = float.MaxValue;
+                for (int i = 0; i < s.Length; i++) if (s[i] == ' ') { float d = Mathf.Abs(i - (s.Length - 1) * 0.5f); if (d < best) { best = d; cut = i; } }
+            }
+            if (cut <= 0)
+            {
+                TextMeshProUGUI t = Txt(panel, s, size, c, bold, TextAlignmentOptions.Center, spacing);
+                if (italic) t.fontStyle = FontStyles.Italic;
+                Local(t.rectTransform, 0, y, w - 120f, lineH);
+                if (!italic) DebugShadowTitleSplit = false;
+                return;
+            }
+            const float gap = 34f;
+            float half = w * 0.5f - 60f - gap;
+            TextMeshProUGUI a = Txt(panel, s.Substring(0, cut), size, c, bold, TextAlignmentOptions.MidlineRight, spacing);
+            Local(a.rectTransform, -gap - half * 0.5f, y + 1.5f, half, lineH);
+            TextMeshProUGUI b = Txt(panel, s.Substring(cut + 1), size, c, bold, TextAlignmentOptions.MidlineLeft, spacing);
+            Local(b.rectTransform, gap + half * 0.5f, y - 1.5f, half, lineH);
+            if (italic) { a.fontStyle = FontStyles.Italic; b.fontStyle = FontStyles.Italic; }
+            else DebugShadowTitleSplit = true;
         }
 
         /// <summary>Un titre de rubrique : petites capitales rouges espacées, calées à gauche.</summary>
@@ -153,13 +182,13 @@ namespace Deck.UI
 
             ShadowRule(panel, lx, 196f, lw);
             var low = new List<string>();
-            if (s.finalNotes.Count > 0) { low.Add("<color=#c2412b><b><cspace=0.25em>POUR LE DERNIER COMBAT</cspace></b></color>"); low.AddRange(s.finalNotes.Select(x => "<color=#e0ac35>•</color> " + x)); }
-            if (s.seals.Count > 0) { if (low.Count > 0) low.Add("<size=40%> </size>"); low.Add("<color=#c2412b><b><cspace=0.25em>TES SCEAUX</cspace></b></color>"); low.AddRange(s.seals.Select(x => "<color=#e0ac35>•</color> " + x)); }
-            if (s.pending.Count > 0) { if (low.Count > 0) low.Add("<size=40%> </size>"); low.Add("<color=#c2412b><b><cspace=0.25em>ACHATS EN ATTENTE</cspace></b></color>"); low.AddRange(s.pending.Select(x => "<color=#e0ac35>•</color> " + x)); }
+            if (s.finalNotes.Count > 0) { low.Add("<color=#c2412b><b><cspace=0.04em>POUR LE DERNIER COMBAT</cspace></b></color>"); low.AddRange(s.finalNotes.Select(x => "<color=#e0ac35>•</color> " + x)); }
+            if (s.seals.Count > 0) { if (low.Count > 0) low.Add("<size=40%> </size>"); low.Add("<color=#c2412b><b><cspace=0.04em>TES SCEAUX</cspace></b></color>"); low.AddRange(s.seals.Select(x => "<color=#e0ac35>•</color> " + x)); }
+            if (s.pending.Count > 0) { if (low.Count > 0) low.Add("<size=40%> </size>"); low.Add("<color=#c2412b><b><cspace=0.04em>ACHATS EN ATTENTE</cspace></b></color>"); low.AddRange(s.pending.Select(x => "<color=#e0ac35>•</color> " + x)); }
             if (f.clues)
             {
                 if (low.Count > 0) low.Add("<size=40%> </size>");
-                low.Add("<color=#c2412b><b><cspace=0.25em>SOUS LES PORTES</cspace></b></color>");
+                low.Add("<color=#c2412b><b><cspace=0.04em>SOUS LES PORTES</cspace></b></color>");
                 low.Add(f.plantsLeft > 0
                     ? "Tu peux glisser " + (f.plantsLeft > 1 ? f.plantsLeft + " pistes" : "une piste") + " de ton choix sous une porte."
                     : "Rien à glisser pour l'instant : tu gagnes une piste à écrire tous les deux combats.");
@@ -218,7 +247,7 @@ namespace Deck.UI
                 Local(st.rectTransform, tx + tw * 0.5f, y - 36f, tw, 24f);
                 ShadowText(panel, c.text, 15, ink, tx, y - 18f, tw, 66f);
                 DebugShadowSeals++; if (done) DebugShadowSealsDone++;
-                y += 122f;
+                y += 116f; // 122 avant : la dernière ligne de « La Révélation » frôlait le haut de FERMER
             }
             if (coups.Count == 0)
             {

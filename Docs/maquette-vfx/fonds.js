@@ -19,7 +19,10 @@ if (!OUT) { console.log('usage : node fonds.js <Resources/Decors> [contrôle|-] 
   let src = fs.readFileSync(path.join(HERE, 'decors.js'), 'utf8');
   src = src.replace('const A = a => { ctx.globalAlpha = a; };', 'const A = a => { ctx.globalAlpha = Math.min(1, a * (window.__boost || 1.7)); };')
     .replace(/const wash = .*$/m, 'const wash = () => {};')
-    .replace('window.inkUI.fightDecor = fightDecor;', 'window.inkUI.fightMotif = fightDecor;');
+    .replace('window.inkUI.fightDecor = fightDecor;', 'window.inkUI.fightMotif = fightDecor;')
+    // la note du Complotiste : rouge sur un fond clair, crème sur un mur sombre ou rouge (fondskit.js pose window.__noteCol)
+    .replace("ctx.fillStyle = RED; ctx.textAlign = 'left'; ctx.fillText(txt, 0, 0);", "ctx.fillStyle = window.__noteCol ? window.__noteCol(x, y) : RED; ctx.textAlign = 'left'; ctx.fillText(txt, 0, 0);");
+  if (!src.includes('window.__noteCol')) { console.log('ERR : la note de decors.js a changé, la couleur selon le fond n\'est pas branchée'); process.exit(1); }
   const lines = src.split('\n'); let head = false;
   for (let i = 0; i < lines.length; i++) {
     if (/^    if \(ch === \d\) \{/.test(lines[i])) { head = true; continue; }

@@ -244,7 +244,7 @@ namespace Deck.UI
                 Image cat = ToyPiece(_phase, "jouet_salem", 1700, 72, 140, 224, 50f / 140f, 118f / 224f);
                 if (cat != null) { ToyHit(cat, "salem", "miaou", 0.6f); ToyAnim(cat.rectTransform, null, "salem", ToyMove.Hop); }
             }
-            if (!_bazar) PaperVeil(_phase, 0.93f, 66f);
+            if (!_bazar) PaperVeil(_phase, 0.965f, 66f); // 0,93 avant : sur le parchemin clair, le hall se lisait encore sous les cartes
             Image rib = Img(_phase, "ruban_titre", "Ruban");
             Place(rib.rectTransform, 960, 132, ribbonW, 84);
             if (rib.sprite == null) rib.color = UiKit.Cream;
@@ -549,7 +549,7 @@ namespace Deck.UI
             if (pick == null || !pick.upgradable)
             {
                 TextMeshProUGUI hint = Txt(_phase, "Clique la carte à améliorer.", 22, UiKit.Ink, false);
-                Place(hint.rectTransform, 683, f.deck.Count(c => c.upgradable) > 12 ? 960 : 809, 800, 34);
+                Place(hint.rectTransform, 745, f.deck.Count(c => c.upgradable) > 12 ? 960 : 809, 800, 34);
                 return;
             }
             Face(pick, 1260f + 115f, 250f + 180f, 230f, false, out _, out _);
@@ -580,11 +580,13 @@ namespace Deck.UI
             HotelOverlay(title, title.Length > 16 ? 800 : 560);
             var cards = f.deck.Where(allowed).Take(18).ToList();
             bool small = cards.Count > 12; // trois rangées : un peu plus petites, pour garder le bas libre
-            float cw = small ? 140f : 160f, sx = small ? 158f : 178f, sy = small ? 246f : 290f, top = small ? 200f : 214f;
+            // Les cartes commencent à x 250 : à x 150, la première passait sous la colonne des autres joueurs (barre de PV du troisième,
+            // x 20 à 230, y 215 à 250). La sixième colonne s'arrête avant les deux cartes « avant / après » de l'amélioration (x 1260).
+            float cw = small ? 140f : 160f, sx = small ? 158f : 166f, sy = small ? 246f : 290f, top = small ? 200f : 214f;
             for (int i = 0; i < cards.Count; i++)
             {
                 F.CardV c = cards[i];
-                float cx = 150f + cw * 0.5f + (i % 6) * sx, cy = top + cw * 0.78f + (i / 6) * sy;
+                float cx = 250f + cw * 0.5f + (i % 6) * sx, cy = top + cw * 0.78f + (i / 6) * sy;
                 RectTransform face = Face(c, cx, cy, cw, false, out Image frame, out Image glow);
                 bool sel = c.index == _upPick;
                 if (sel)

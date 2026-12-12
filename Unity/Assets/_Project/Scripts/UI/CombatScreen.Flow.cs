@@ -1156,6 +1156,8 @@ namespace Deck.UI
         {
             // Une seule réplique à la fois : le Lecteur qui parle après un souffle le remplace.
             if (_whisperRt != null && Narrator.Showing && Narrator.ShownAt > _whisperAt) { Destroy(_whisperRt.gameObject); _whisperRt = null; }
+            // La page noire ouverte en combat : la bande du Lecteur (en haut, y 82 à 133) passait sur la tête de la page. Elle se retire.
+            if (DebugShadowOpen && !Narrator.Bottom && Narrator.Showing) Narrator.Hide();
             bool talk = Narrator.Bottom && (Narrator.Showing || _whisperRt != null);
             foreach (TextMeshProUGUI t in _bottomNotes) if (t != null) t.alpha = talk ? 0f : 1f;
             if (_v != null && _v.phase != "Combat") Juice.ClearChains(); // aucun « ×N / dégâts » ne survit au combat, même animé en retard

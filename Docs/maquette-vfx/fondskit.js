@@ -188,7 +188,16 @@
     const info = PLACE[ch](x, r, slot, m);
     // le décor du combat : son ombre d'abord (il est debout dans le lieu), puis lui
     if (motif) {
+      // La note en marge prend la couleur qui se lit sur CE fond, là où elle est écrite : rouge sur un ciel clair, crème sur la nuit du
+      // Firmament ou le mur rouge de la Douane (capture du 12 décembre : « il n'est pas… » en rouge sur le mur rouge ne se lisait pas).
+      window.__noteCol = (nx, ny) => {
+        const d = x.getImageData(Math.max(0, Math.min(W - 240, Math.round(nx))), Math.max(0, Math.min(H - 30, Math.round(ny) - 24)), 240, 30).data;
+        let R = 0, G = 0, B = 0, n = d.length / 4; for (let i = 0; i < d.length; i += 4) { R += d[i]; G += d[i + 1]; B += d[i + 2]; } R /= n; G /= n; B /= n;
+        const lum = 0.299 * R + 0.587 * G + 0.114 * B;
+        return lum < 150 || (R - (G + B) / 2 > 45 && lum < 190) ? '#f6ecd0' : RED;
+      };
       const layer = mk(W, H, c => { window.__boost = ch === 2 ? 1.9 : 1.7; U.fightMotif(c, motif, 0.2, 0); });
+      window.__noteCol = null;
       x.save(); x.globalAlpha = ch === 2 ? 0.35 : 0.22; x.filter = 'blur(7px)'; const sh = mk(W, H, c => { c.drawImage(layer, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = m.deep; c.fillRect(0, 0, W, H); }); x.drawImage(sh, 10, 12); x.restore();
       x.drawImage(layer, 0, 0);
     }
