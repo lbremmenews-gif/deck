@@ -261,6 +261,19 @@ namespace Deck.UI
 
         private RectTransform _trapRt;
         private const float TrapY = 172f;
+        /// <summary>L'écran où l'avis « Atout piégé » est apparu, et l'écran montré maintenant (DrawPhase) : l'avis ne passe pas sur l'écran suivant.</summary>
+        private string _trapPhaseKey, _phaseKeyNow = "";
+
+        /// <summary>
+        /// Appelé à chaque vue (DrawPhase). Quand on change d'écran, l'avis « Atout piégé » s'en va : il restait 7 s et se posait sur le titre
+        /// de l'écran suivant (« UNE AMÉLIORATION OFFERTE », « LE MANCHOT », captures du 12 décembre).
+        /// </summary>
+        private void TrapFollowsScreen(PlayerView v)
+        {
+            string key = v == null ? "" : v.phase + "|" + v.over + "|" + (v.hasFlow && v.flow != null ? v.flow.phase.ToString() : "");
+            if (_trapRt != null && !string.IsNullOrEmpty(_trapPhaseKey) && key != _trapPhaseKey) { Destroy(_trapRt.gameObject); _trapRt = null; }
+            _phaseKeyNow = key;
+        }
         /// <summary>Tests : le dernier avis « Atout piégé » montré à l'écran (vide : aucun).</summary>
         public string DebugTrapNotice = "";
 
@@ -278,6 +291,7 @@ namespace Deck.UI
             At(at, () =>
             {
                 DebugTrapNotice = text;
+                _trapPhaseKey = _phaseKeyNow;
                 if (Application.isPlaying) { Juice.Shake(6f, 0.25f); Juice.Flash(UiKit.Red, 0.12f, 0.12f); }
                 PaperStrip(text, TrapY, false, 7f, null, ref _trapRt); // plus haut que les notes (200) : la bande ne touche pas les bulles des anges (haut vers 241)
             });

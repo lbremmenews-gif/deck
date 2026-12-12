@@ -2756,6 +2756,7 @@ namespace Deck.UI
         private void DrawPhase(PlayerView v)
         {
             RefreshBoardPins(v);
+            TrapFollowsScreen(v); // l'avis « Atout piégé » ne suit pas sur l'écran suivant (CombatScreen.Fez.cs)
             string sig = v != null && v.hasFlow && v.flow != null ? FlowSignature(v) : PhaseSignature(v);
             if (sig == _phaseSignature) return;
             // Tableau d'enquête ouvert et seule une épingle a changé : l'écran derrière ne se redessine pas. Avant, chaque clic sur le tableau

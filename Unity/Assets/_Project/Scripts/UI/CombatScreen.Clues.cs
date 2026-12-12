@@ -77,11 +77,15 @@ namespace Deck.UI
             }
             if (!string.IsNullOrEmpty(corner))
             {
+                // chez le possédé, le bouton ONGLET SOMBRE occupe le coin (x 1708 à 1904, y 82 à 126) : le coin s'écrit dessous
+                // (« Conseil n° 2 » était caché derrière, « Micros ouverts » touchait son bas : capture du 12 décembre)
+                F.FlowView fv = Flow;
+                float cy = fv != null && fv.secret != null && fv.secret.active ? 138f : 84f;
                 TextMeshProUGUI c = Txt(parent, corner, 24, UiKit.Ink, true, TextAlignmentOptions.TopRight);
-                PlaceTL(c.rectTransform, 1500, 84, 380, 34);
+                PlaceTL(c.rectTransform, 1500, cy, 380, 34);
                 TextMeshProUGUI s = Txt(parent, cornerSub, 20, CountGrey, false, TextAlignmentOptions.TopRight);
                 s.fontStyle = FontStyles.Italic;
-                PlaceTL(s.rectTransform, 1500, 118, 380, 30);
+                PlaceTL(s.rectTransform, 1500, cy + 34f, 380, 30);
             }
             return b;
         }
