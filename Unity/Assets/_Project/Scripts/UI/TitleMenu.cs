@@ -99,7 +99,7 @@ namespace Deck.UI
             _lavisA.enabled = _lavisB.enabled = false;
 
             BuildBookBack(); // la table sous le Livre (TitleMenu.Book.cs)
-            _scene = UiKit.Rect("Scène", _stage); Stretch(_scene);
+            _scene = UiKit.Rect("Scène", SceneParent); Stretch(_scene); // avec le Livre : dans sa découpe (TitleMenu.Book.cs)
             BuildScene();
             BuildBookFront(); // le cadre du livre ouvert, puis le livre fermé
             _veil = Img(_stage, null, "Voile");
@@ -610,7 +610,9 @@ namespace Deck.UI
             _simClick = false; // un clic simulé par les essais (« -deck-title-shots ») ne vaut qu'une image
             if (NameTyping) kb = null; // on écrit son nom : les flèches, Entrée et Échap sont pour la case, pas pour le menu
 
-            if (TickBook()) return; // le Livre s'ouvre : rien d'autre ne bouge
+            // le Livre s'ouvre ou se referme : rien d'autre ne bouge (un clic ou une touche l'achève tout de suite)
+            bool skipBook = click || (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame));
+            if (TickBook(skipBook)) return;
 
             // La pupille suit la souris et l'œil cligne de temps en temps.
             if (_pupil != null && _scene.gameObject.activeSelf)
@@ -774,7 +776,7 @@ namespace Deck.UI
                 // le Livre fermé sur la table (la souris sur l'œil), puis son ouverture, puis le menu sur la double page
                 // essais du lancement : le message du vocal passe devant le Livre FERMÉ, et le refermer mène à la couverture ;
                 // un clic à côté de l'œil ne fait que le faire cligner, un clic dessus ouvre le Livre
-                if (_bookOpen) { _bookOpen = false; _openAt = -10f; }
+                if (_bookOpen) { _bookOpen = false; _moveAt = -10f; _closing = false; }
                 Show(Page.Discord);
                 yield return new WaitForSecondsRealtime(0.4f);
                 bool discordClosed = DebugDiscordShown && !_bookOpen;
@@ -799,16 +801,32 @@ namespace Deck.UI
                 while (DebugBookOpening && Time.realtimeSinceStartup < openUntil) yield return null;
                 yield return new WaitForSecondsRealtime(0.3f);
                 Debug.Log("[TITRE] essai du lancement : clic sur l'œil — le Livre s'ouvre " + opening + ", ouvert " + _bookOpen + ", page " + _current + (opening && _bookOpen && _current == Page.Title ? " — OK" : " — ÉCHEC"));
+                // Échap devant le menu : la couverture revient sur la page de droite (une image au milieu, l'instant arrêté : une capture prend du temps)
                 CloseBook();
-                yield return new WaitForSecondsRealtime(0.3f);
+                yield return null;
+                _moveAt = Time.time - 0.62f;
+                yield return null;
+                yield return Shot(Path.Combine(dir, "unity_livre_se_ferme.png"));
+                Debug.Log("[TITRE] le Livre se referme : couverture à " + Mathf.RoundToInt(DebugCoverAngle * Mathf.Rad2Deg) + "°, livre à " + DebugBookScale.ToString("0.00") + (DebugBookClosing ? " — OK" : " — ÉCHEC"));
+                float closeUntil = Time.realtimeSinceStartup + 3f;
+                while (DebugBookClosing && Time.realtimeSinceStartup < closeUntil) yield return null;
+                yield return new WaitForSecondsRealtime(0.2f);
+                Debug.Log("[TITRE] essai du lancement : Échap devant le menu — devant la couverture " + DebugOnCover + ", ouvert " + _bookOpen + (DebugOnCover && !_bookOpen ? " — OK" : " — ÉCHEC"));
                 if (_bookOpen) { _bookOpen = false; Show(Page.Cover); }
                 _simPointer = DebugCoverEye + new Vector2(70f, 20f);
                 yield return new WaitForSecondsRealtime(0.5f);
                 Debug.Log("[TITRE] Livre fermé : devant la couverture " + DebugOnCover + ", ouvert " + _bookOpen + ", phrase « " + CoverHintText + " »");
                 yield return Shot(Path.Combine(dir, "unity_couverture.png"));
+                // l'ouverture en cinq instants : la couverture se lève, debout, son revers, posée à gauche, on se penche sur la double page
                 OpenBook(false);
-                yield return new WaitForSecondsRealtime(BookOpenSeconds * 0.5f);
-                yield return Shot(Path.Combine(dir, "unity_livre_s_ouvre.png"));
+                float[] openAt = { 0.45f, 0.72f, 0.84f, 1.0f, 1.4f };
+                for (int i = 0; i < openAt.Length; i++)
+                {
+                    _moveAt = Time.time - openAt[i];
+                    yield return null;
+                    yield return Shot(Path.Combine(dir, "unity_livre_s_ouvre_" + (i + 1) + ".png"));
+                    Debug.Log("[TITRE] le Livre s'ouvre (" + openAt[i].ToString("0.00") + " s) : couverture à " + Mathf.RoundToInt(DebugCoverAngle * Mathf.Rad2Deg) + "°, livre à " + DebugBookScale.ToString("0.00"));
+                }
                 float until = Time.realtimeSinceStartup + 3f;
                 while (DebugBookOpening && Time.realtimeSinceStartup < until) yield return null;
                 yield return new WaitForSecondsRealtime(0.5f);
