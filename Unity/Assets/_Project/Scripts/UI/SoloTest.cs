@@ -246,9 +246,22 @@ namespace Deck.UI
                     // le combat final tenu par moi, possédé (12 décembre) : les cartes d'hôte de mon héros dans la main de Melchisédech, et le bouton grisé des Yeux du Hibou
                     if (cb.final && cb.iAmBoss)
                     {
-                        foreach (var hc in cb.hand.ToList())
-                            if ((hc.id ?? "").StartsWith("hote_") && _hostCards.Add(hc.id)) { Debug.Log("[SOLO] combat final : carte d'hôte en main « " + hc.name + " » (" + hc.id + ")"); if (_hostCards.Count <= 2) yield return HoverShot(cb.hand.IndexOf(hc), "carte_" + hc.id); }
-                        if (scr != null && scr.DebugBossVeilShown && !_veilShot) { _veilShot = true; Debug.Log("[SOLO] combat final : les Yeux, bouton « TOUT FACE CACHÉE » grisé"); yield return Shot("solo_" + ClassFromArgs() + "_final_yeux.png"); }
+                        foreach (var hc in cb.bossHand.ToList())
+                            if ((hc.id ?? "").StartsWith("hote_") && _hostCards.Add(hc.id)) { Debug.Log("[SOLO] combat final : carte d'hôte en main « " + hc.name + " » (" + hc.id + ")"); if (_hostCards.Count <= 2) yield return HoverShot(cb.bossHand.IndexOf(hc), "carte_" + hc.id); }
+                        // les Yeux du Hibou : le robot les pose en dernier (coût 0) et parle aussitôt, le bouton grisé ne se voyait jamais ; l'essai les pose d'abord
+                        var eyes = cb.announcing && !_veilShot ? cb.bossHand.Find(b => b.id == "hote_yeux" && b.playable) : null;
+                        if (eyes != null)
+                        {
+                            _veilShot = true;
+                            _c.Submit(PlayerIntent.Flow(v.playerId, Deck.Rules.Flow.IntentKind.BossPlay, eyes.index, -1, 0));
+                            yield return new WaitForSecondsRealtime(1.2f);
+                            _c.Ui.Combat?.DebugDismissNotice();
+                            yield return new WaitForSecondsRealtime(0.3f);
+                            var scrV = _c.Ui.Combat;
+                            PlayerView vv = _c.Authority.ViewFor(_c.Seat);
+                            Debug.Log("[SOLO] combat final : les Yeux posés, voile " + (vv.hasFlow && vv.flow != null && vv.flow.combat.bossVeil) + ", bouton « TOUT FACE CACHÉE » grisé montré : " + (scrV != null && scrV.DebugBossVeilShown));
+                            yield return Shot("solo_" + ClassFromArgs() + "_final_yeux.png");
+                        }
                     }
                     foreach (var f in cb.foes)
                     {
@@ -318,7 +331,7 @@ namespace Deck.UI
             CombatScreen shareCs = _c.Ui.Combat;
             if (shareCs != null) Debug.Log("[SOLO] fiches montrées : " + shareCs.DebugShareTickets + " billet(s) reçu(s)" + (shareCs.DebugShareTickets > 0 ? " (dernier : « " + shareCs.DebugShareTicketHead + " »)" : ""));
             if (paced) Debug.Log("[SOLO] au rythme du jeu : " + LocalGameController.DebugPacedSteps + " gestes de robots, " + _strikeChecks + " manches d'anges regardées, " + _strikeLate + " carte(s) de robot après un coup d'ange");
-            if (_hostCards.Count > 0 || _veilShot) Debug.Log("[SOLO] combat final tenu : cartes d'hôte vues " + string.Join(", ", _hostCards) + " ; bouton des Yeux : " + (_veilShot ? "oui" : "non"));
+            if (_hostCards.Count > 0 || _veilShot) Debug.Log("[SOLO] combat final tenu : cartes d'hôte vues " + string.Join(", ", _hostCards) + " ; les Yeux posés par l'essai : " + (_veilShot ? "oui" : "non"));
             Debug.Log("[SOLO] arrivé à la fin : " + _c.Over + (end.hasFlow && end.flow != null ? " — " + end.flow.over.title : "") + " ; erreurs : " + _errors +
                       " ; durée " + Mathf.RoundToInt(Time.realtimeSinceStartup - t0) + " s ; écrans : " + string.Join(" > ", _trail));
             Application.Quit(_c.Over && _errors == 0 ? 0 : 1);
