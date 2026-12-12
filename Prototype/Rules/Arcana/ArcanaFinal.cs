@@ -34,6 +34,8 @@ namespace Deck.Rules.Arcana
         public List<string> TableNotes = new List<string>();
         public List<string> Escort = new List<string>();
         public List<string> ExtraCards = new List<string>();
+        /// La classe du héros qui porte Melchisédech : ses cartes d'hôte entrent dans le deck (ArcanaHost.cs). Null : aucune.
+        public string HostClass;
         /// D'où viennent les bonus, en clair (pour l'écran du possédé et la révélation finale).
         public List<string> Notes = new List<string>();
     }
@@ -57,6 +59,8 @@ namespace Deck.Rules.Arcana
         public int ArcaneShields;
         public bool Announcing;
         public bool ThroneTurned;
+        /// Les Yeux du Hibou : toutes les cartes posées ce tour le sont face cachée.
+        public bool VeilAll;
     }
 
     public sealed partial class ArcanaCombat
@@ -67,14 +71,20 @@ namespace Deck.Rules.Arcana
         public BossSeat Boss;
 
         /// Vrai pendant que Melchisédech pose ses cartes : les héros ne peuvent pas encore jouer.
-        public bool Announcing => Boss != null && Boss.Announcing && !Over;
+        public bool Announcing => !Over && ((Boss != null && Boss.Announcing) || (Duel != null && Duel.Waiting(this)));
+
+        /// Les PV de Melchisédech face à ce nombre de héros, avec ce bagage. Sert aussi à mesurer la réserve du possédé qui se révèle.
+        public static int FinalBossHp(Balance b, int heroes, BossLoadout bl)
+        {
+            int n = Math.Max(1, Math.Min(4, heroes));
+            return Math.Max(1, b.FinalHp * b.FinalHpByHeroes[n] / 100 * bl.HpPercent / 100 * bl.TierHpPercent / 100 * b.FoeHpPercent / 100);
+        }
 
         /// Le combat final : les héros (sans le possédé) contre Melchisédech, tenu par le possédé.
         public void StartFinal(BossLoadout bl)
         {
             Encounter = new Encounter { Id = "final", Name = "Melchisédech", Boss = true, Chapter = bl.TierHpPercent > 100 ? 6 : 0, HpPercent = bl.TierHpPercent, DamagePercent = bl.TierDamagePercent };
-            int n = Math.Max(1, Math.Min(4, Heroes.Count));
-            int hp = Math.Max(1, B.FinalHp * B.FinalHpByHeroes[n] / 100 * bl.HpPercent / 100 * bl.TierHpPercent / 100 * B.FoeHpPercent / 100);
+            int hp = FinalBossHp(B, Heroes.Count, bl);
             FoeUnit unit = AddFoe("diable", hp);
             unit.Force += bl.Force;
             foreach (string id in bl.Escort) AddFoe(id);
@@ -84,6 +94,8 @@ namespace Deck.Rules.Arcana
                 FirstTurnEnergy = bl.FirstTurnEnergy, ArcaneShields = bl.ArcaneShields
             };
             foreach (string id in Catalog.BossDeck.Concat(bl.ExtraCards)) Boss.Draw.Add(Catalog.BossCards[id]);
+            if (bl.HostClass != null && Catalog.HostDeck.TryGetValue(bl.HostClass, out List<string> host))
+                foreach (string id in host) Boss.Draw.Add(Catalog.BossCards[id]);
             ShuffleBoss(Boss.Draw);
             PrepareHeroes();
             Emit(AEvent.CombatStarted, text: Encounter.Name);
@@ -121,6 +133,7 @@ namespace Deck.Rules.Arcana
             }
             s.Energy = s.EnergyMax + (Round == 1 ? s.FirstTurnEnergy : 0);
             s.HiddenLeft = B.BossHiddenPerTurn;
+            s.VeilAll = false;
             s.Committed.Clear();
             for (int i = 0; i < s.HandSize; i++)
             {
@@ -139,8 +152,8 @@ namespace Deck.Rules.Arcana
         public string BossCardText(BossCard c)
         {
             if (Boss == null || c.Move == null) return c.Text;
-            int v = c.Move.IsAttack ? FoeHit(Boss.Unit, c.Move.Amount) : c.Move.Amount;
-            return (c.Text ?? "").Replace("{0}", v.ToString());
+            int v = c.Move.IsAttack || c.Move.Op == MoveOp.DarkBubble ? FoeHit(Boss.Unit, c.Move.Amount) : c.Move.Amount;
+            return (c.Text ?? "").Replace("{0}", v.ToString()).Replace("{1}", c.Move.Extra.ToString());
         }
 
         public bool BossCanPlay(int handIndex, int targetHeroId = -1, bool hidden = false)
@@ -149,7 +162,7 @@ namespace Deck.Rules.Arcana
             if (s == null || !Announcing || handIndex < 0 || handIndex >= s.Hand.Count) return false;
             BossCard c = s.Hand[handIndex];
             if (c.Cost > s.Energy) return false;
-            if (hidden && s.HiddenLeft <= 0) return false;
+            if (hidden && s.HiddenLeft <= 0 && !s.VeilAll) return false;
             if (c.NeedsTarget) { HeroUnit t = Hero(targetHeroId); if (t == null || !t.Alive) return false; }
             return true;
         }
@@ -163,11 +176,15 @@ namespace Deck.Rules.Arcana
             BossCard c = s.Hand[handIndex];
             s.Hand.RemoveAt(handIndex);
             s.Energy -= c.Cost;
-            if (hidden) s.HiddenLeft--;
+            // Les Yeux du Hibou : la carte elle-même se voit (la table sait pourquoi elle ne voit plus rien), les suivantes sont cachées d'office.
+            if (c.Move.Op == MoveOp.Veil) { hidden = false; s.VeilAll = true; }
+            else if (s.VeilAll) hidden = true;
+            else if (hidden) s.HiddenLeft--;
             int target = c.NeedsTarget ? targetHeroId : -1;
-            s.Committed.Add(new BossPlay { Card = c, Target = target, Hidden = hidden });
-            string txt = "Melchisédech annonce « " + c.Name + " » : " + MoveText(s.Unit, c.Move, target) + ".";
-            int dmg = c.Move.IsAttack ? FoeHit(s.Unit, c.Move.Amount) : 0;
+            var play = new BossPlay { Card = c, Target = target, Hidden = hidden };
+            s.Committed.Add(play);
+            string txt = "Melchisédech annonce « " + c.Name + " » : " + PlayText(play) + ".";
+            int dmg = BossPlayHit(play);
             if (!hidden) Emit(AEvent.IntentSet, actor: s.Unit.Id, target: target, amount: dmg, card: c.Id, vfx: c.Vfx, text: txt);
             else
             {
@@ -194,13 +211,18 @@ namespace Deck.Rules.Arcana
         private void BossResolve()
         {
             BossSeat s = Boss;
+            _bossLast = null;
             foreach (BossPlay p in s.Committed.ToList())
             {
                 if (Over || !s.Unit.Alive) break;
                 Emit(AEvent.CardPlayed, actor: s.Unit.Id, target: p.Target, card: p.Card.Id, vfx: p.Card.Vfx, text: "Melchisédech : « " + p.Card.Name + " ».");
+                _bossHiddenNow = p.Hidden;
                 DoMove(s.Unit, p.Card.Move, p.Target);
+                _bossHiddenNow = false;
+                if (p.Card.Move.Op != MoveOp.Fetch && p.Card.Move.Op != MoveOp.Veil) _bossLast = p;
                 (p.Card.Exhaust ? s.Exhausted : s.Discard).Add(p.Card);
             }
+            _bossLast = null;
             s.Committed.Clear();
         }
 
@@ -214,6 +236,17 @@ namespace Deck.Rules.Arcana
             return total;
         }
 
+        /// Ce qu'un héros qui ne voit pas une carte cachée de Melchisédech doit en craindre : le coup de sa carte la plus courante (Petite Main).
+        private int HiddenGuess(FoeUnit f) => Math.Max(4, FoeHit(f, 8));
+
+        /// Le texte d'une carte posée (la Balle du Chien dit ce qu'elle rapporte).
+        public string PlayText(BossPlay p)
+        {
+            if (p.Card.Move.Op != MoveOp.Fetch) return MoveText(Boss.Unit, p.Card.Move, p.Target);
+            BossPlay prev = FetchedBy(p);
+            return prev == null ? "ne rapportera rien (aucune carte avant elle)" : "va rejouer « " + prev.Card.Name + " »";
+        }
+
         private int RawIncoming(HeroUnit h, bool sees)
         {
             if (h.Jailed > 0) return 0;
@@ -223,15 +256,20 @@ namespace Deck.Rules.Arcana
                 if (f.Stunned) continue;
                 if (Boss != null && Boss.Unit == f)
                 {
-                    foreach (BossPlay p in Boss.Committed)
+                    foreach (BossPlay q in Boss.Committed)
                     {
-                        if (p.Hidden && !sees) { total += 4; continue; }
+                        // la Balle du Chien : la carte d'avant tombe une seconde fois
+                        BossPlay p = q.Card.Move.Op == MoveOp.Fetch ? FetchedBy(q) : q;
+                        if (p == null) continue;
+                        if (p.Hidden && !sees) { total += HiddenGuess(f); continue; }
                         Move m = p.Card.Move;
                         if (!m.IsAttack) continue;
-                        int d = FoeHit(f, m.Amount) * m.Hits;
-                        if (m.Op == MoveOp.AttackAll || BellRinging) total += d;
-                        else if (p.Target == h.Id) total += d;
+                        int hit = BossPlayHit(p);
+                        bool onMe = m.Op == MoveOp.AttackAll || BellRinging || p.Target == h.Id;
+                        if (onMe) total += (hit + PreyExtra(f, h)) * m.Hits;
                     }
+                    // ce qui tombera sur lui à la fin de ce tour, avant les coups : la Brûlure, la bulle soufflée au tour d'avant
+                    total += h.Burn + (h.DarkBubble > 0 && h.DarkBubbleRound < Round ? h.DarkBubble + PreyExtra(f, h) : 0);
                     continue;
                 }
                 if (f.Intent == null || !f.Intent.IsAttack) continue;

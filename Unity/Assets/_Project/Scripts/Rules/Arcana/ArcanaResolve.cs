@@ -25,6 +25,7 @@ namespace Deck.Rules.Arcana
                 if (Over) { SpotHero = -1; return; }
                 if (!f.Alive) continue;
                 if (!Is(f, Trait.Empaille) && !Is(f, Trait.Politesse)) f.Armor = 0;
+                f.Thorns = 0;   // les Piquants du Dos du Crapaud tombent avec son Armure
                 if (f.Stunned)
                 {
                     f.Stunned = false;
@@ -44,6 +45,7 @@ namespace Deck.Rules.Arcana
         {
             if (m == null) return;
             if (TraitMove(f, m, targetId)) return;
+            if (HostMove(f, m, targetId)) return;
             switch (m.Op)
             {
                 case MoveOp.Attack:
@@ -156,6 +158,7 @@ namespace Deck.Rules.Arcana
         {
             if (t.Jailed > 0) return;
             if (SlipAway(f, t, amount)) return;
+            if (amount > 0) amount += PreyExtra(f, t);   // la Proie de Melchisédech (carte du Chien)
             HeroUnit holder = Holder(t);
             if (holder != null && amount - Math.Min(t.Armor, amount) - (t.Familiar?.Hp ?? 0) >= t.Hp)
             {
@@ -186,8 +189,9 @@ namespace Deck.Rules.Arcana
             if (grudge > 0) DoForge(t, grudge);
             int ranc = dealt > 0 && t.Alive ? t.Power(PassiveKind.HurtForce) : 0;
             if (ranc > 0) { t.Force += ranc; Emit(AEvent.Buffed, actor: t.Id, target: t.Id, amount: ranc, vfx: "force", text: t.Name + " gagne " + ranc + " Force (Rancune)."); }
-            if (!t.Alive) Down(t);
-            else if (again && f.Alive && !Over)
+            if (!t.Alive) { Down(t); return; }
+            HeroSeize(t);   // le Gage de Melchisédech (carte du Rat) : il tombe si ses PV sont descendus à son Gage
+            if (t.Alive && again && f.Alive && !Over)
             {
                 Emit(AEvent.Cursed, actor: f.Id, target: t.Id, vfx: "deja_vu", text: "Déjà-vu : " + t.Name + " reçoit ce coup une seconde fois.");
                 HitHero(f, t, amount);
@@ -311,7 +315,14 @@ namespace Deck.Rules.Arcana
                     Intent = f.Alive && (!IsHidden(f) || sees) ? IntentText(f) : (f.Alive ? "?" : ""),
                     IntentTarget = !IsHidden(f) || sees ? f.IntentTarget : -1
                 };
-                if (f.Alive && Boss != null && Boss.Unit == f)
+                if (Duel != null)
+                {
+                    HeroUnit real = Duel.RealOf(this, f);
+                    fv.HeroClass = real?.Class.Id ?? ""; fv.HeroId = real?.Id ?? -1;
+                    fv.Intent = ""; fv.IntentTarget = -1;
+                    if (f.Alive) { fv.Intents.Add(Duel.IntentFor(this, f, sees)); fv.Intent = fv.Intents[0].Text; }
+                }
+                else if (f.Alive && Boss != null && Boss.Unit == f)
                 {
                     foreach (BossPlay bp in Boss.Committed)
                     {
@@ -321,10 +332,15 @@ namespace Deck.Rules.Arcana
                             fv.Intents.Add(new IntentView { Hidden = true, Kind = "Inconnue", Target = -1, Text = "?", Title = ht, Help = hh });
                             continue;
                         }
-                        int shown = bp.Card.Move.IsAttack ? FoeHit(f, bp.Card.Move.Amount) : bp.Card.Move.Amount;
-                        string help = MoveHelp(f, bp.Card.Move, bp.Target, shown, out string _);
-                        fv.Intents.Add(new IntentView { Kind = bp.Card.Move.Op.ToString(), Amount = shown, Hits = bp.Card.Move.Hits, Target = bp.Target, Text = bp.Card.Name + " : " + MoveText(f, bp.Card.Move, bp.Target), CardId = bp.Card.Id, Hidden = bp.Hidden,
-                            Title = bp.Card.Name, Help = help + (bp.Hidden ? " Les héros ne voient pas ce coup." : ""), Picto = MovePicto(bp.Card.Move.Op) });
+                        Move bm = bp.Card.Move;
+                        int shown = bm.IsAttack ? BossPlayHit(bp) : bm.Op == MoveOp.DarkBubble ? FoeHit(f, bm.Amount) : bm.Amount;
+                        string help = MoveHelp(f, bm, bp.Target, shown, out string _);
+                        // la Balle du Chien : dire ce qu'elle rapporte, si celui qui regarde a le droit de le voir
+                        BossPlay fetched = bm.Op == MoveOp.Fetch ? FetchedBy(bp) : null;
+                        if (fetched != null && (!fetched.Hidden || sees)) help = f.Name + " va rejouer « " + fetched.Card.Name + " », la carte posée juste avant : " + MoveText(f, fetched.Card.Move, fetched.Target) + ".";
+                        string line = bm.Op == MoveOp.Fetch && fetched != null && fetched.Hidden && !sees ? "va rejouer la carte cachée posée juste avant" : PlayText(bp);
+                        fv.Intents.Add(new IntentView { Kind = bm.Op.ToString(), Amount = shown, Hits = bm.Hits, Target = bp.Target, Text = bp.Card.Name + " : " + line, CardId = bp.Card.Id, Hidden = bp.Hidden,
+                            Title = bp.Card.Name, Help = help + (bp.Hidden ? " Les héros ne voient pas ce coup." : ""), Picto = MovePicto(bm.Op) });
                     }
                     fv.Intent = string.Join(" ; ", fv.Intents.Select(i => i.Text));
                 }
@@ -348,7 +364,7 @@ namespace Deck.Rules.Arcana
             if (Boss != null && player == BossPlayerId)
                 v.Boss = new BossView
                 {
-                    Energy = Boss.Energy, EnergyMax = Boss.EnergyMax, DrawCount = Boss.Draw.Count, DiscardCount = Boss.Discard.Count, HiddenLeft = Boss.HiddenLeft,
+                    Energy = Boss.Energy, EnergyMax = Boss.EnergyMax, DrawCount = Boss.Draw.Count, DiscardCount = Boss.Discard.Count, HiddenLeft = Boss.HiddenLeft, VeilAll = Boss.VeilAll,
                     Hand = Boss.Hand.Select(c => new BossCardView { Id = c.Id, Name = c.Name, Cost = c.Cost, Text = BossCardText(c), NeedsTarget = c.NeedsTarget, Playable = Announcing && c.Cost <= Boss.Energy, MainOp = c.Move.Op.ToString() }).ToList()
                 };
             return v;
@@ -370,6 +386,8 @@ namespace Deck.Rules.Arcana
     public sealed class BossView
     {
         public int Energy; public int EnergyMax; public int DrawCount; public int DiscardCount; public int HiddenLeft;
+        /// Les Yeux du Hibou : toutes les cartes qu'il pose ce tour sont cachées d'office.
+        public bool VeilAll;
         public List<BossCardView> Hand;
     }
 
@@ -463,6 +481,9 @@ namespace Deck.Rules.Arcana
         /// La Main de Dieu : le doigt qui joue ce tour (0 pouce, 1 index, 2 majeur, 3 annulaire, 4 auriculaire, 5 le poing ; -1 : aucun, ou ce n'est pas elle),
         /// et les dégâts qu'il reste à lui infliger pour libérer le héros enfermé (0 : personne n'est enfermé).
         public int Finger = -1; public int Cage;
+        /// La Révélation en duel : cet ennemi est un héros (le corps du révélé, ou l'ombre d'un loyal). Sa classe, et son identifiant
+        /// de héros dans le combat d'en face. Vide et -1 partout ailleurs.
+        public string HeroClass = ""; public int HeroId = -1;
     }
 
     public static class ArcanaText

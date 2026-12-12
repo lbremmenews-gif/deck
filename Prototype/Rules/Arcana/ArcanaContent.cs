@@ -600,6 +600,7 @@ namespace Deck.Rules.Arcana
             c.BossCards["poignee"].Flavor = "Il y avait une réponse à cette poignée de main. Ils la savaient tous. Vous, non.";
             Boss(c, "roues", "Les Roues du Trône", 2, false, "{0} dégâts à tous les héros, deux fois.", M(MoveOp.AttackAll, 8, 2), 0);
             Boss(c, "sans_pere", "Sans Père ni Mère", 2, false, "Efface toutes les Marques. Mue.", M(MoveOp.Purge), 0, true);
+            HostCards(c);
 
             // ----- La boutique secrète du possédé -----
             c.Add(new PossessedBuy { Id = "benir", Name = "Bénir les anges", Cost = 2, Kind = BuyKind.Benir, Text = "Au prochain combat, les anges ont 15 % de PV en plus." });

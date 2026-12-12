@@ -25,6 +25,8 @@ namespace Deck.Rules.Arcana
         public string Card;
         public string Vfx;
         public string Text;
+        /// La Révélation en duel : le rang de cette ligne parmi celles des deux combats (ArcanaDuel.NextSeq). 0 ailleurs.
+        public long Seq;
 
         public override string ToString() => Text ?? Kind.ToString();
     }
@@ -175,6 +177,10 @@ namespace Deck.Rules.Arcana
         public int Slip;
         /// Le Chien : le Croc gagné pendant ce combat ; les alliés dont il a déjà suivi une Attaque ce tour ; les anges déjà mordus ce tour pour avoir blessé un allié.
         public int Fang;
+        /// Ce que Melchisédech pose sur un héros avec ses cartes d'hôte (ArcanaHost.cs). Gage : il tombe dès que ses PV descendent à ce chiffre.
+        /// Burn : Brûlures (à la fin de son tour, autant de dégâts, puis une de moins). DarkBubble : la bulle qui éclatera à la fin de son
+        /// prochain tour ; DarkBubbleRound : le tour où elle a été soufflée (elle n'éclate pas ce tour-là).
+        public int Gage, Burn, DarkBubble, DarkBubbleRound;
         public readonly HashSet<int> Followed = new HashSet<int>();
         public readonly HashSet<int> Avenged = new HashSet<int>();
 
@@ -229,6 +235,9 @@ namespace Deck.Rules.Arcana
         public readonly Dictionary<int, int> DamageBy = new Dictionary<int, int>();
         /// La Proie du Chien : le héros qui l'a flairé (-1 : personne).
         public int PreyOf = -1;
+        /// Melchisédech porté par le Crapaud ou le Poisson : Piquants (chaque Attaque qui le touche rend ce chiffre, jusqu'à son prochain tour)
+        /// et Glissant (les prochaines Attaques contre lui passent à côté).
+        public int Thorns, Slip;
     }
 
     public sealed class HeroLoadout

@@ -199,7 +199,15 @@ namespace Deck.Rules.Arcana
         /// Coups propres à certains anges (ArcanaTraits.cs).
         Wait, Isolate, Spotlight, Stamp, Erase, Ember, Summon,
         /// La Main de Dieu, l'Index : elle désigne un héros et l'enferme (il ne joue plus, ne prend plus de coups) jusqu'à ce que la table la blesse assez.
-        Point }
+        Point,
+        /// Les cartes d'hôte de Melchisédech (ArcanaHost.cs) : ce qu'il a pris au héros qui le porte, retourné contre la table.
+        /// Shell : Amount Armure et Extra Piquants jusqu'à son prochain tour. Anvil : Amount dégâts à un héros, +Extra Force pour le combat.
+        /// Steal : vole toute l'Armure d'un héros. Pawn : Amount Gage sur un héros (il tombe dès que ses PV descendent à son Gage).
+        /// Swoop : Amount dégâts à un héros, le double si la carte est posée face cachée. Veil : toutes ses cartes de ce tour sont cachées.
+        /// Scorch : Amount Brûlures sur chaque héros. Bellows : double les Brûlures de chaque héros.
+        /// DarkBubble : une bulle de Amount sur un héros, qui éclate à la fin de son prochain tour. Eel : Glissant Amount (les prochaines Attaques ratent).
+        /// Hunt : un héros devient la Proie (chaque coup lui fait +Amount). Fetch : rejoue la carte posée juste avant.
+        Shell, Anvil, Steal, Pawn, Swoop, Veil, Scorch, Bellows, DarkBubble, Eel, Hunt, Fetch }
 
     public enum ShadowOp { Murmure, Grippe, Dissonance, FauxPas, Malefice }
 
@@ -210,8 +218,10 @@ namespace Deck.Rules.Arcana
         public int Hits = 1;
         /// Pour Summon : l'ange appelé.
         public string FoeId;
+        /// Le second chiffre d'une carte d'hôte (Piquants de la Carapace, Force de l'Enclume).
+        public int Extra;
 
-        public bool IsAttack => Op == MoveOp.Attack || Op == MoveOp.AttackAll;
+        public bool IsAttack => Op == MoveOp.Attack || Op == MoveOp.AttackAll || Op == MoveOp.Anvil || Op == MoveOp.Swoop;
     }
 
     public sealed class Foe
@@ -251,6 +261,8 @@ namespace Deck.Rules.Arcana
         public string Vfx;
         /// Une ligne d'ambiance sous l'effet (facultative).
         public string Flavor;
+        /// Carte d'hôte : la classe du héros que Melchisédech porte quand il a cette carte (null : une carte à lui).
+        public string HostClass;
     }
 
     public enum BuyKind { Benir, Aiguiser, Renfort, Sacre, Voix, SceauChair, SceauColere, SceauHate, SceauTrone, SceauSilence }
@@ -408,7 +420,10 @@ namespace Deck.Rules.Arcana
         public int ImpatienceRound = 20, ImpatienceForce = 5;
         public int FirstFightHp = 75, FirstFightDamage = 80;
         public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 23, AwakeDamageStep = 1;
-        public int AwakeFinalHp = 48, AwakeFinalHpStep = 8, AwakeFinalDamage = 38, AwakeFinalDamageStep = 5;
+        /// Melchisédech sur la grande carte : PV et coups en % selon les pas faits. Demande de Loïc du 12 décembre (« le boss final n'est pas
+        /// assez fort, il faut que ce soit un vrai challenge ») : ses coups passent de 38 à 48 %, avec les cartes d'hôte (ArcanaHost.cs).
+        /// Robots : la table qui l'atteint le bat 57 fois sur 100 avec les quatre héros de départ (78 avant), voir Docs/COMBAT.md section 16.
+        public int AwakeFinalHp = 48, AwakeFinalHpStep = 8, AwakeFinalDamage = 48, AwakeFinalDamageStep = 5;
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
         public int AbductionPercent = 20;
@@ -556,6 +571,9 @@ namespace Deck.Rules.Arcana
         public int BossEnergy = 3;
         public int BossHand = 5;
         public int BossHiddenPerTurn = 1;
+        /// La Révélation en duel (ArcanaDuel.cs) : le révélé joue son propre deck. Ce que ses coups et son Armure valent, en % de ce qui
+        /// est écrit sur ses cartes (100 : tels quels), et ce qu'un robot de la table craint de lui avant de l'avoir vu jouer.
+        public int DuelDamagePercent = 100, DuelArmorPercent = 100, DuelGuess = 10;
         /// Règne : chaque combat terminé sans être démasqué par l'hôte actuel.
         public int ReignHpPercent = 2;
         public int ReignMax = 8;
@@ -584,9 +602,10 @@ namespace Deck.Rules.Arcana
         /// La même chose en partie courte (deux chapitres).
         public int FinalShortHpPercent = 168;
         public int FinalShortDamagePercent = 124;
-        /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
-        /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
-        public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 74 }, { "hibou", 100 }, { "serpent", 105 }, { "poisson", 100 }, { "chien", 95 } };
+        /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe, et toutes les absences
+        /// ne pèsent pas pareil. Refait le 12 décembre avec les cartes d'hôte (le Serpent brûle toute la table, le Poisson aide peu), sur
+        /// 8 tablées de robots : avant { crapaud 100, rat 74, hibou 100, serpent 105, poisson 100, chien 95 }.
+        public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 97 }, { "rat", 95 }, { "hibou", 92 }, { "serpent", 82 }, { "poisson", 130 }, { "chien", 95 } };
         /// Le Conseil : un Atout piégé par le possédé fait perdre ceci à chaque héros la première fois qu'on le joue ; ce que le piège lui coûte en Dîme ;
         /// nombre d'Atouts mis sur la table à chaque Conseil ; pièces données par un titre du Bilan.
         public int TrapHpLoss = 6;
@@ -614,6 +633,8 @@ namespace Deck.Rules.Arcana
         public readonly Dictionary<string, BossCard> BossCards = new Dictionary<string, BossCard>();
         /// Le deck de base de Melchisédech (identifiants répétés).
         public readonly List<string> BossDeck = new List<string>();
+        /// Les cartes d'hôte : pour chaque classe, ce que Melchisédech ajoute à son deck quand ce héros le porte (identifiants répétés).
+        public readonly Dictionary<string, List<string>> HostDeck = new Dictionary<string, List<string>>();
         public readonly Dictionary<string, PossessedBuy> Buys = new Dictionary<string, PossessedBuy>();
         public readonly Dictionary<string, Objective> Objectives = new Dictionary<string, Objective>();
         public readonly Dictionary<string, VoteEvent> Events = new Dictionary<string, VoteEvent>();

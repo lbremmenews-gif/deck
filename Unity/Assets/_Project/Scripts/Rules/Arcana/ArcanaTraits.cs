@@ -801,6 +801,19 @@ namespace Deck.Rules.Arcana
             bool attack = d.Kind == CardKind.Attaque;
             bool sweeps = attack && d.Effects.Any(e => e.Op == Op.Damage && e.Sel == Sel.AllEnemies);
             FoeUnit tf = d.Aim == Aim.Enemy ? Foe(targetId) : null;
+            // Melchisédech porté par le Poisson (Glissant : les premières Attaques passent à côté, on les use avec ses plus petits coups)
+            // ou par le Crapaud (Piquants : chaque Attaque qui le touche pique son auteur).
+            if (Boss != null && attack && (tf == Boss.Unit || sweeps) && (Boss.Unit.Slip > 0 || Boss.Unit.Thorns > 0))
+            {
+                Fx dfx = d.Effects.FirstOrDefault(e => e.Op == Op.Damage);
+                int hits = d.Effects.Where(e => e.Op == Op.Damage).Sum(e => Math.Max(1, e.Hits));
+                if (dfx != null && hits > 0)
+                {
+                    int lost = Math.Min(hits, Boss.Unit.Slip);
+                    if (lost > 0) s += lost * (5.0 - PreviewHit(h, Boss.Unit, c, Value(c, dfx)));
+                    if (Boss.Unit.Thorns > 0) s -= (hits - lost) * Boss.Unit.Thorns * 0.9;
+                }
+            }
             int cap = CardCap;
             if (cap > 0) s += 1.6 * CostOf(h, c) - 1.5;
             int watchers = With(Trait.Compte).Count();

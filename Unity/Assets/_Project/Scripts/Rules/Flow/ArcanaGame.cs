@@ -24,6 +24,11 @@ namespace Deck.Rules.Flow
         public int Current { get; private set; }
         public ArcanaCombat Combat { get; private set; }
         public bool Final { get; private set; }
+        /// La Révélation en duel (demande de Loïc du 12 décembre : le révélé combat avec son propre deck) : non nul pendant ce combat.
+        /// Combat est alors le combat de la table (Duel.Table) ; le possédé révélé joue le sien (Duel.Solo).
+        public ArcanaDuel Duel { get; private set; }
+        /// Les sièges ne sont plus les héros du combat : au combat final et pendant une Révélation, le possédé a quitté la table.
+        private bool Apart => Final || Duel != null;
         /// Pour les tests et les captures : impose le possédé du début (-1 : tirage au sort).
         public int ForcedPossessed = -1;
 
@@ -220,7 +225,7 @@ namespace Deck.Rules.Flow
             return l;
         }
 
-        public static bool Visible(FlowEvent e, int player) => e.vis == 0 || (e.vis == 1 && e.forPlayer == player);
+        public static bool Visible(FlowEvent e, int player) => e.vis == 0 || (e.vis == 1 && e.forPlayer == player) || (e.vis == 2 && e.forPlayer != player);
 
         /// Le possédé démasqué au tribunal ou au Jugement est délivré : tous les écrans jouent le film de la Délivrance
         /// (une version par table et par démasqué), qui ne montre jamais le nouvel hôte. Pas pour la Révélation battue en combat.
@@ -314,7 +319,7 @@ namespace Deck.Rules.Flow
         {
             if (GridOn) { GridResume(); return; }   // la grande carte : on revient sur sa case
             Phase = FlowPhase.Map;
-            Combat = null; Final = false;
+            Combat = null; Final = false; Duel = null;
             _pathOptions = Nodes[Current].Next.Where(id => !Nodes[id].Hidden).ToList();
             _pathVote = new VoteSession(VoteMode.Public, _pathOptions.Count, Enumerable.Range(0, N), Run.Possessed) { TieBreaker = Chief };
             _pathBallot = Enumerable.Repeat(-1, N).ToArray();
@@ -392,11 +397,20 @@ namespace Deck.Rules.Flow
 
         // ================= Combat =================
 
-        private int HeroOf(int seat) => Final && Run.FinalSeats != null ? Run.FinalSeats[seat] : seat;
+        private int HeroOf(int seat) => Apart && Run.FinalSeats != null ? Run.FinalSeats[seat] : seat;
+
+        /// Le combat où joue ce siège, et son héros dans ce combat. Pendant une Révélation, le révélé joue dans le sien (Duel.Solo),
+        /// avec son deck ; tous les autres, et tout le reste du jeu, dans Combat.
+        private ArcanaCombat CombatOf(int seat, out int hero)
+        {
+            hero = HeroOf(seat);
+            if (Duel != null && hero == BossId) { hero = Duel.Rogue.Id; return Duel.Solo; }
+            return Combat;
+        }
 
         private int SeatOf(int who)
         {
-            if (!Final || Run.FinalSeats == null) return who;
+            if (!Apart || Run.FinalSeats == null) return who;
             if (who == BossId) return Run.Possessed;
             return Array.IndexOf(Run.FinalSeats, who);
         }
@@ -434,9 +448,9 @@ namespace Deck.Rules.Flow
 
         private bool CombatIntent(FlowIntent it)
         {
-            ArcanaCombat k = Combat;
-            if (k == null || k.Over) return false;
-            int hero = HeroOf(it.player);
+            if (Combat == null || Combat.Over) return false;
+            ArcanaCombat k = CombatOf(it.player, out int hero);
+            if (k.Over) return false;
             bool ok = false;
             switch (it.Kind)
             {
@@ -462,8 +476,9 @@ namespace Deck.Rules.Flow
             BotStyle st = seat == Run.Possessed ? BotStyle.Traitre : BotStyle.Coordonne;
             if (Phase == FlowPhase.Combat && Combat != null && !Combat.Over)
             {
-                ArcanaCombat k = Combat;
-                int hero = HeroOf(seat);
+                ArcanaCombat k = CombatOf(seat, out int hero);
+                if (k != Combat) st = BotStyle.Coordonne;   // le révélé ne se cache plus : il joue son deck de son mieux
+                if (k.Over) return false;
                 if (hero == BossId)
                 {
                     if (!k.Announcing) return false;
@@ -518,16 +533,27 @@ namespace Deck.Rules.Flow
         /// </summary>
         public bool SeatCanAct(int seat)
         {
-            if (!Started || seat < 0 || seat >= N || Phase != FlowPhase.Combat || Combat == null || Combat.Over || Combat.Announcing) return false;
-            int hero = HeroOf(seat);
-            if (hero == BossId) return false;
-            HeroUnit h = Combat.Heroes.FirstOrDefault(x => x.Id == hero);
+            if (!Started || seat < 0 || seat >= N || Phase != FlowPhase.Combat || Combat == null || Combat.Over) return false;
+            ArcanaCombat k = CombatOf(seat, out int hero);
+            if (hero == BossId || k.Over || k.Announcing) return false;
+            HeroUnit h = k.Heroes.FirstOrDefault(x => x.Id == hero);
             return h != null && h.Alive && !h.Ended && h.Jailed == 0;
         }
 
         /// Fait jouer à la place de Melchisédech quand son joueur est absent (ou un robot).
         public void AutoBoss()
         {
+            if (Duel != null)
+            {
+                // la Révélation : son tour entier, avec son deck (une carte à la fois, pour que la table les lise dans l'ordre)
+                int guard = 0;
+                while (Phase == FlowPhase.Combat && Duel != null && !Duel.Over && Duel.RogueTurn && guard++ < 120)
+                {
+                    if (!ArcanaBot.PlayOne(Duel.Solo, Duel.Rogue.Id, BotStyle.Coordonne, Rng)) EndTurnOf(Duel.Solo, _gRevealer, Duel.Rogue.Id);
+                    Pump();
+                }
+                return;
+            }
             if (Phase != FlowPhase.Combat || Combat == null || !Combat.Announcing) return;
             ArcanaBot.PlayBoss(Combat, Rng);
             if (Combat.Announcing) Combat.BossCommit();
@@ -538,54 +564,102 @@ namespace Deck.Rules.Flow
         {
             ArcanaCombat k = Combat;
             if (k == null) return;
-            foreach (ArcanaEvent e in k.Drain())
+            if (Duel != null) PumpDuel();
+            else foreach (ArcanaEvent e in k.Drain()) PumpEvent(k, e);
+            if (k.Over && Phase == FlowPhase.Combat) EndCombat();
+        }
+
+        /// La Révélation en duel : deux combats, deux journaux. La table lit le sien, le révélé lit le sien (leurs identifiants ne sont
+        /// pas les mêmes : pour lui, les héros d'en face sont des ennemis). Chacun reçoit en plus la carte que l'autre camp vient de jouer.
+        /// vis = 2 : tout le monde sauf forPlayer.
+        private void PumpDuel()
+        {
+            ArcanaDuel d = Duel;
+            List<ArcanaEvent> a = d.Table.Drain(), b = d.Solo.Drain();
+            int i = 0, j = 0, rogue = _gRevealer;
+            while (i < a.Count || j < b.Count)
             {
+                bool table = j >= b.Count || (i < a.Count && a[i].Seq <= b[j].Seq);
+                ArcanaEvent e = table ? a[i++] : b[j++];
                 if (e.Visibility == Visibility.HostOnly) continue;
+                if (table)
+                {
+                    int from = _events.Count;
+                    PumpEvent(d.Table, e);
+                    // le révélé n'est pas à cette table : il ne lit pas ces lignes (le Lecteur, lui, parle pour tout le monde)
+                    for (int n = from; n < _events.Count; n++)
+                        if (_events[n].vis == 0 && _events[n].kind != "voix_off") { _events[n].vis = 2; _events[n].forPlayer = rogue; }
+                    if (e.Kind == AEvent.CardPlayed && e.Visibility == Visibility.Public && e.Actor >= 0 && e.Actor < d.Shades.Count)
+                        _events.Add(new FlowEvent { kind = "CardPlayed", key = "duel", text = e.Text ?? "", actor = d.Shades[e.Actor].Id, target = e.Target == d.Body.Id ? d.Rogue.Id : -1,
+                            card = e.Card ?? "", vfx = e.Vfx ?? "", vis = 1, forPlayer = rogue });
+                    continue;
+                }
                 var fe = new FlowEvent
                 {
                     kind = e.Kind.ToString(), text = e.Text ?? "", actor = e.Actor, target = e.Target, amount = e.Amount,
-                    card = e.Card ?? "", vfx = e.Vfx ?? ""
+                    card = e.Card ?? "", vfx = e.Vfx ?? "", vis = 1, forPlayer = rogue
                 };
-                if (e.Visibility == Visibility.Private) { fe.vis = 1; fe.forPlayer = SeatOf(e.ForPlayer); }
-                // Les coups des héros : on retient la dernière carte posée par chacun, et chaque blessure d'un ange dit quel coup dessiner.
-                if (e.Kind == AEvent.CardPlayed && e.Actor >= 0) _lastCardOf[e.Actor] = e.Card ?? "";
-                else if (e.Kind == AEvent.Buffed && e.Actor >= 0 && e.Vfx != null && e.Vfx.StartsWith("fiole")) _lastCardOf[e.Actor] = "";
-                else if (e.Kind == AEvent.RoundStarted) _lastCardOf.Clear();
-                if ((e.Kind == AEvent.Damaged || e.Kind == AEvent.MarkApplied) && e.Actor >= 0 && e.Target >= 0 && k.Foe(e.Target) != null)
-                {
-                    HeroUnit hu = k.Hero(e.Actor);
-                    if (hu != null)
-                    {
-                        _lastCardOf.TryGetValue(e.Actor, out string last);
-                        fe.hit = e.Kind == AEvent.MarkApplied ? "presage"
-                            : FlowContent.HitOfKey(e.Vfx) ?? FlowContent.HitOf(string.IsNullOrEmpty(last) ? null : last, string.IsNullOrEmpty(last) ? "" : ClassOf(e.Actor), hu.Shadow);
-                    }
-                }
-                // L'Assaut général a son propre dessin : quatre traits aux couleurs des héros, sur la carte de l'ange
-                if (e.Kind == AEvent.GrandArcane && e.Target >= 0 && k.Foe(e.Target) != null) fe.hit = "assaut";
+                // ses coups sur les ombres se dessinent comme sur un ange
+                if (e.Kind == AEvent.CardPlayed && e.Actor >= 0) _lastSoloCard = e.Card ?? "";
+                else if (e.Kind == AEvent.Buffed && e.Actor >= 0 && e.Vfx != null && e.Vfx.StartsWith("fiole")) _lastSoloCard = "";
+                if ((e.Kind == AEvent.Damaged || e.Kind == AEvent.MarkApplied) && e.Actor == d.Rogue.Id && e.Target >= 0 && d.Solo.Foe(e.Target) != null)
+                    fe.hit = e.Kind == AEvent.MarkApplied ? "presage"
+                        : FlowContent.HitOfKey(e.Vfx) ?? FlowContent.HitOf(string.IsNullOrEmpty(_lastSoloCard) ? null : _lastSoloCard, string.IsNullOrEmpty(_lastSoloCard) ? "" : d.Rogue.Class.Id, d.Rogue.Shadow);
                 _events.Add(fe);
-                if (e.Visibility == Visibility.Public) Feel(k, e);
-                switch (e.Kind)
+                // ce que la table voit de lui : la carte qu'il joue (ses coups, eux, arrivent par le combat de la table)
+                if (e.Kind == AEvent.CardPlayed && e.Actor == d.Rogue.Id)
+                    _events.Add(new FlowEvent { kind = "CardPlayed", key = "duel", text = e.Text ?? "", actor = d.Body.Id, target = d.Shades.FindIndex(s => s.Id == e.Target),
+                        card = e.Card ?? "", vfx = e.Vfx ?? "", vis = 2, forPlayer = rogue });
+            }
+        }
+        private string _lastSoloCard = "";
+
+        private void PumpEvent(ArcanaCombat k, ArcanaEvent e)
+        {
+            if (e.Visibility == Visibility.HostOnly) return;
+            var fe = new FlowEvent
+            {
+                kind = e.Kind.ToString(), text = e.Text ?? "", actor = e.Actor, target = e.Target, amount = e.Amount,
+                card = e.Card ?? "", vfx = e.Vfx ?? ""
+            };
+            if (e.Visibility == Visibility.Private) { fe.vis = 1; fe.forPlayer = SeatOf(e.ForPlayer); }
+            // Les coups des héros : on retient la dernière carte posée par chacun, et chaque blessure d'un ange dit quel coup dessiner.
+            if (e.Kind == AEvent.CardPlayed && e.Actor >= 0) _lastCardOf[e.Actor] = e.Card ?? "";
+            else if (e.Kind == AEvent.Buffed && e.Actor >= 0 && e.Vfx != null && e.Vfx.StartsWith("fiole")) _lastCardOf[e.Actor] = "";
+            else if (e.Kind == AEvent.RoundStarted) _lastCardOf.Clear();
+            if ((e.Kind == AEvent.Damaged || e.Kind == AEvent.MarkApplied) && e.Actor >= 0 && e.Target >= 0 && k.Foe(e.Target) != null)
+            {
+                HeroUnit hu = k.Hero(e.Actor);
+                if (hu != null)
                 {
-                    case AEvent.Downed: Narrate("heros_tombe", ClassOf(e.Target)); NoteDowned(SeatOf(e.Target)); break;
-                    case AEvent.CardAdded: if (e.Visibility == Visibility.Private && e.Actor >= 0 && e.Actor != e.ForPlayer) NotePassed(SeatOf(e.Actor), e.Card); break;
-                    case AEvent.GrandArcane: Narrate("grand_arcane"); break;
-                    default:
-                        // ce que toute la table voit de la Main et des familiers : autant d'occasions de parler pour le Lecteur
-                        if (e.Visibility != Visibility.Public || string.IsNullOrEmpty(e.Vfx)) break;
-                        if (e.Vfx == "doigt_replie") Narrate("main_doigt");
-                        else if (e.Vfx == "poing" && e.Kind == AEvent.Weakened) Narrate("main_poing");
-                        else if (e.Vfx == "montre_du_doigt") Narrate("main_montre", ClassOf(e.Target));
-                        else if (e.Vfx == "enferme") Narrate("main_enferme", ClassOf(e.Target));
-                        else if (e.Vfx == "libere") Narrate("main_libere", ClassOf(e.Target));
-                        else if (e.Vfx == "relache") Narrate("main_relache", ClassOf(e.Target));
-                        else if (e.Vfx == "familier_tombe") Narrate("familier_tombe");
-                        else if (e.Vfx == "familier_couleuvre" || e.Vfx == "familier_hydre" || e.Vfx == "familier_basilic") Narrate("familier_nait");
-                        break;
-                    case AEvent.RoundStarted: if (k.Round == 7) Narrate("combat_long"); break;
+                    _lastCardOf.TryGetValue(e.Actor, out string last);
+                    fe.hit = e.Kind == AEvent.MarkApplied ? "presage"
+                        : FlowContent.HitOfKey(e.Vfx) ?? FlowContent.HitOf(string.IsNullOrEmpty(last) ? null : last, string.IsNullOrEmpty(last) ? "" : ClassOf(e.Actor), hu.Shadow);
                 }
             }
-            if (k.Over && Phase == FlowPhase.Combat) EndCombat();
+            // L'Assaut général a son propre dessin : quatre traits aux couleurs des héros, sur la carte de l'ange
+            if (e.Kind == AEvent.GrandArcane && e.Target >= 0 && k.Foe(e.Target) != null) fe.hit = "assaut";
+            _events.Add(fe);
+            if (e.Visibility == Visibility.Public) Feel(k, e);
+            switch (e.Kind)
+            {
+                case AEvent.Downed: Narrate("heros_tombe", ClassOf(e.Target)); NoteDowned(SeatOf(e.Target)); break;
+                case AEvent.CardAdded: if (e.Visibility == Visibility.Private && e.Actor >= 0 && e.Actor != e.ForPlayer) NotePassed(SeatOf(e.Actor), e.Card); break;
+                case AEvent.GrandArcane: Narrate("grand_arcane"); break;
+                default:
+                    // ce que toute la table voit de la Main et des familiers : autant d'occasions de parler pour le Lecteur
+                    if (e.Visibility != Visibility.Public || string.IsNullOrEmpty(e.Vfx)) break;
+                    if (e.Vfx == "doigt_replie") Narrate("main_doigt");
+                    else if (e.Vfx == "poing" && e.Kind == AEvent.Weakened) Narrate("main_poing");
+                    else if (e.Vfx == "montre_du_doigt") Narrate("main_montre", ClassOf(e.Target));
+                    else if (e.Vfx == "enferme") Narrate("main_enferme", ClassOf(e.Target));
+                    else if (e.Vfx == "libere") Narrate("main_libere", ClassOf(e.Target));
+                    else if (e.Vfx == "relache") Narrate("main_relache", ClassOf(e.Target));
+                    else if (e.Vfx == "familier_tombe") Narrate("familier_tombe");
+                    else if (e.Vfx == "familier_couleuvre" || e.Vfx == "familier_hydre" || e.Vfx == "familier_basilic") Narrate("familier_nait");
+                    break;
+                case AEvent.RoundStarted: if (k.Round == 7) Narrate("combat_long"); break;
+            }
         }
 
         // ---------------------------------------------------------------- ressenti
@@ -1582,6 +1656,14 @@ namespace Deck.Rules.Flow
                 case "Stigma": return "stigmate";
                 case "Numb": case "NumbAll": return "engourdit";
                 case "Dissonance": return "dissonance";
+                // les cartes d'hôte de Melchisédech : le genre le plus proche (le dessin vient de IntentV.picto)
+                case "Anvil": case "Swoop": return "attaque";
+                case "Shell": return "armure";
+                case "Eel": case "Fetch": return "renfort";
+                case "Veil": return "ombre";
+                case "Steal": return "engourdit";
+                case "Pawn": case "DarkBubble": case "Hunt": return "stigmate";
+                case "Scorch": case "Bellows": return "encombre_tous";
                 default: return "inconnu";
             }
         }
@@ -1606,7 +1688,7 @@ namespace Deck.Rules.Flow
             switch (Phase)
             {
                 case FlowPhase.Combat:
-                    if (Final || (_fightKind == NodeKind.Boss && LastChapter)) return Combat != null && Combat.Round >= 4 ? "final_2" : "final";
+                    if (Apart || (_fightKind == NodeKind.Boss && LastChapter)) return Combat != null && Combat.Round >= 4 ? "final_2" : "final";
                     return _fightKind == NodeKind.Boss ? "boss_" + Chapter.Id : _fightKind == NodeKind.Elite ? "elite" : "combat_" + Chapter.Id;
                 case FlowPhase.Event: return _ev != null && _ev.Id == BackroomsId ? "backrooms" : _evSecret ? "zone_secrete" : "evenement";   // les Backrooms : le bourdonnement des néons, pas de musique
                 case FlowPhase.Hotel: case FlowPhase.Vigil: return "hotel";
@@ -1638,9 +1720,9 @@ namespace Deck.Rules.Flow
                 case FlowPhase.Combat:
                     {
                         if (Combat == null) return false;
-                        int h = HeroOf(i);
+                        ArcanaCombat ck = CombatOf(i, out int h);
                         if (h == BossId) return !Combat.Announcing;
-                        HeroUnit u = Combat.Hero(h);
+                        HeroUnit u = ck.Hero(h);
                         return u == null || !u.Alive || u.Ended;
                     }
             }
@@ -1796,7 +1878,7 @@ namespace Deck.Rules.Flow
                     possessedPlayer = Run.Possessed, chaptersCleared = ChapterOrder, exorcisms = Run.Exorcisms, wrongVerdicts = Run.WrongVerdicts,
                     awards = Awards()
                 };
-                string un = Unlocks.Earned(Run.Outcome, Final || _gInFinal);
+                string un = Unlocks.Earned(Run.Outcome, Apart || _gInFinal);
                 if (un != null && Cat.Classes.TryGetValue(un, out HeroClass uc)) { v.over.unlock = un; v.over.unlockName = uc.Name; v.over.unlockText = uc.UnlockText ?? ""; }
             }
 
@@ -1823,10 +1905,11 @@ namespace Deck.Rules.Flow
 
         private void FillCombat(FlowView v, int seat)
         {
-            ArcanaCombat k = Combat;
-            int hero = HeroOf(seat);
+            ArcanaCombat k = CombatOf(seat, out int hero);
+            bool rogue = k != Combat;   // la Révélation : le révélé regarde son propre combat
             PlayerView pv = k.ViewFor(hero);
             CombatV c = v.combat;
+            c.duel = Duel != null; c.duelRogue = Duel != null ? _gRevealer : -1; c.duelRogueTurn = Duel != null && Duel.RogueTurn;
             c.encounterId = k.Encounter != null ? k.Encounter.Id : "";
             c.wager = k.WagerHpPercent > 0;
             c.encounterName = k.Encounter != null ? k.Encounter.Name : "";
@@ -1837,7 +1920,7 @@ namespace Deck.Rules.Flow
                 HeroUnit u = k.Hero(h.Id);
                 c.heroes.Add(new HeroV
                 {
-                    id = h.Id, player = SeatOf(h.Id), name = h.Name, classId = h.ClassId, hp = h.Hp, maxHp = h.MaxHp, armor = h.Armor, force = h.Force,
+                    id = h.Id, player = rogue ? seat : SeatOf(h.Id), name = h.Name, classId = h.ClassId, hp = h.Hp, maxHp = h.MaxHp, armor = h.Armor, force = h.Force,
                     alive = u != null && u.Alive, ended = h.Ended, taunt = u != null && u.Taunt, sealedOff = u != null && u.Sealed, energy = h.Energy, handCount = h.HandCount, drawCount = h.DrawCount,
                     discardCount = h.DiscardCount, exhaustCount = h.ExhaustCount, played = u != null ? u.CardsPlayed : 0,
                     forge = h.Forge, startHp = h.StartHp, flame = h.Flame, candleSlots = h.CandleSlots, candles = new List<int>(h.Candles), candleCharges = new List<int>(h.CandleCharges),
@@ -1892,6 +1975,7 @@ namespace Deck.Rules.Flow
                     intentText = f.Intent ?? "", playedBySomeone = f.PlayedBySomeone,
                     ruleName = f.RuleName ?? "", rule = f.Rule ?? "", ruleState = f.RuleState ?? "", bound = f.Bound, finger = f.Finger, cage = f.Cage,
                     link = f.Link ?? "", linkHero = f.LinkHero, linkTitle = f.LinkTitle ?? "", linkText = f.LinkText ?? "",
+                    heroClass = f.HeroClass ?? "", heroPlayer = f.HeroId < 0 || Duel == null ? -1 : rogue ? SeatOf(f.HeroId) : _gRevealer,
                     strike = FlowContent.StrikeOf(f.FoeId), strikeAll = FlowContent.StrikeAllOf(f.FoeId), death = FlowContent.DeathOf(f.FoeId)
                 };
                 if (f.Marks != null) fv.marks.AddRange(f.Marks);
@@ -1913,7 +1997,7 @@ namespace Deck.Rules.Flow
             }
             if (pv.Boss != null)
             {
-                c.bossEnergy = pv.Boss.Energy; c.bossEnergyMax = pv.Boss.EnergyMax; c.bossHiddenLeft = pv.Boss.HiddenLeft;
+                c.bossEnergy = pv.Boss.Energy; c.bossEnergyMax = pv.Boss.EnergyMax; c.bossHiddenLeft = pv.Boss.HiddenLeft; c.bossVeil = pv.Boss.VeilAll;
                 c.bossDraw = pv.Boss.DrawCount; c.bossDiscard = pv.Boss.DiscardCount;
                 for (int i = 0; i < pv.Boss.Hand.Count; i++)
                 {
@@ -1942,8 +2026,10 @@ namespace Deck.Rules.Flow
         {
             switch (op)
             {
-                case "Attack": case "AttackAll": return "croc";
-                case "Armor": return "bouclier";
+                case "Attack": case "AttackAll": case "Anvil": case "Swoop": case "DarkBubble": case "Hunt": return "croc";
+                case "Armor": case "Shell": case "Eel": return "bouclier";
+                case "Scorch": case "Bellows": return "flamme";
+                case "Steal": case "Pawn": return "crane";
                 case "HealAllies": return "coeur";
                 case "Strengthen": return "flamme";
                 case "Stigma": case "Purge": case "Dissonance": return "crane";
