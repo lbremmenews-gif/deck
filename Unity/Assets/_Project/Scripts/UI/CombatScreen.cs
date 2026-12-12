@@ -561,7 +561,7 @@ namespace Deck.UI
             else
             {
             // la Révélation en duel (12 décembre) : pendant le tour de l'autre camp, on attend
-            F.CombatV dc = v.hasFlow && v.flow != null ? v.flow.combat : null;
+            Deck.Rules.Flow.CombatV dc = v.hasFlow && v.flow != null ? v.flow.combat : null;
             bool duelWait = dc != null && dc.duel && dc.announcing;
             bool canEnd = !v.endedTurn && !v.downed && !duelWait;
             // Enfermé par l'Index de la Main : rien à jouer tant que la table ne l'a pas libéré. Le bouton le dit, et un bandeau explique.

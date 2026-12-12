@@ -112,7 +112,7 @@ namespace Deck.UI
                 }
                 DebugTarget("reveal", b.targetGraphic);
                 // la bulle se relit à chaque survol : la réserve change avec les PV de la table
-                TipOn(_revealBtn, () => new List<KW> { new KW { id = "", name = "Se révéler", text = RevealTipText(), classId = "" } }, false);
+                TipOn(_revealBtn, () => new List<Deck.Rules.Flow.KeywordV> { new Deck.Rules.Flow.KeywordV { id = "", name = "Se révéler", text = RevealTipText(), classId = "" } }, false);
             }
             // la réserve suit les PV de la table, tant que le bouton n'attend pas son second clic
             if (can && _revealT != null && Now - _revealArmedAt > RevealArm) _revealT.text = RevealLabel(f);
