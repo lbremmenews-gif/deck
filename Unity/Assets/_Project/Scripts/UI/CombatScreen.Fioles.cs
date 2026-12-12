@@ -495,9 +495,10 @@ namespace Deck.UI
                 {
                     // Planche du bas, de part et d'autre de « OUBLIER » : le nom tient dans l'armoire (x 1400 à 1810), sur deux lignes
                     // s'il le faut. Sur une ligne de 170 px il sortait du meuble des deux côtés (capture du 12 décembre).
-                    Place(nm.rectTransform, si == 4 ? 1475f : 1735f, cy + 84f, 146f, 28f);
+                    // Deux lignes bien détachées (elles se touchaient), un peu plus haut pour rester loin de l'étiquette du prix.
+                    Place(nm.rectTransform, si == 4 ? 1475f : 1735f, cy + 78f, 146f, 34f);
                     nm.textWrappingMode = TextWrappingModes.Normal;
-                    nm.fontSizeMin = 9; nm.fontSizeMax = 13; nm.lineSpacing = -18f;
+                    nm.fontSizeMin = 9; nm.fontSizeMax = 12; nm.lineSpacing = 6f;
                 }
                 if (full && !it.sold)
                 {

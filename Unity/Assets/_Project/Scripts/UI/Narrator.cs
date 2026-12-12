@@ -128,7 +128,13 @@ namespace Deck.UI
         {
             if (_box == null || _text == null) return;
             if (Bottom) { _box.sizeDelta = new Vector2(1500f, 56f); _text.enableAutoSizing = true; _text.fontSizeMin = 14f; _text.fontSizeMax = 22f; }
-            else { _box.sizeDelta = new Vector2(1180f, _long ? 84f : 52f); _text.enableAutoSizing = false; _text.fontSize = 24f; }
+            else
+            {
+                // en combat : de x 550 à 1550, à droite de la feuille des autres joueurs (x 0 à 524) ; avant, de 370 à 1550, la bande
+                // passait sur le coin de la feuille et sur les reliques de la première ligne (captures du 12 décembre)
+                int lines = Mathf.Clamp(Mathf.CeilToInt((_text.text ?? "").Length / 78f), 1, 3);
+                _box.sizeDelta = new Vector2(1000f, 20f + 32f * lines); _text.enableAutoSizing = false; _text.fontSize = 24f;
+            }
         }
 
         /// <summary>Efface la phrase tout de suite (une autre réplique prend la place).</summary>
@@ -151,8 +157,8 @@ namespace Deck.UI
         {
             if (_box == null) return;
             SizeBox();
-            float y = Bottom ? -1048f : (_long ? -124f : -107f);
-            _box.anchoredPosition = new Vector2(960f, y);
+            float y = Bottom ? -1048f : -(81f + _box.sizeDelta.y * 0.5f); // en combat : le haut de la bande reste sous la barre
+            _box.anchoredPosition = new Vector2(Bottom ? 960f : 1050f, y);
         }
 
         /// <summary>Une bulle de Salem occupe la bande du haut en combat (guide du premier joueur) : la phrase du Lecteur attend, cachée,

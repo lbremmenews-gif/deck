@@ -74,7 +74,7 @@ namespace Deck.UI
         public bool DebugShadowTitleSplit;
 
         /// <summary>Une ligne de tête : centrée sur une feuille simple ; sur la double page, coupée à l'espace le plus proche du milieu,
-        /// la moitié gauche calée à droite contre la pliure, la moitié droite calée à gauche, 34 px de chaque côté du pli.</summary>
+        /// la moitié gauche calée à droite contre la pliure, la moitié droite calée à gauche, 34 px de chaque côté du pli, à la même hauteur.</summary>
         private void ShadowTitleLine(RectTransform panel, string s, float size, Color c, bool bold, float spacing, float y, float lineH, float w, bool spread, bool italic)
         {
             int cut = -1;
@@ -94,9 +94,9 @@ namespace Deck.UI
             const float gap = 34f;
             float half = w * 0.5f - 60f - gap;
             TextMeshProUGUI a = Txt(panel, s.Substring(0, cut), size, c, bold, TextAlignmentOptions.MidlineRight, spacing);
-            Local(a.rectTransform, -gap - half * 0.5f, y + 1.5f, half, lineH);
+            Local(a.rectTransform, -gap - half * 0.5f, y, half, lineH);
             TextMeshProUGUI b = Txt(panel, s.Substring(cut + 1), size, c, bold, TextAlignmentOptions.MidlineLeft, spacing);
-            Local(b.rectTransform, gap + half * 0.5f, y - 1.5f, half, lineH);
+            Local(b.rectTransform, gap + half * 0.5f, y, half, lineH);
             if (italic) { a.fontStyle = FontStyles.Italic; b.fontStyle = FontStyles.Italic; }
             else DebugShadowTitleSplit = true;
         }
@@ -229,8 +229,7 @@ namespace Deck.UI
                 {
                     seal.color = done ? new Color(1f, 1f, 1f, 0.4f) : Color.white;
                     Local(seal.rectTransform, rx + 50f, y, 104f, 104f);
-                    seal.raycastTarget = true;
-                    TipOnText(seal.rectTransform, c.name, c.text);
+                    // pas de bulle au survol : le nom et l'effet sont écrits juste à côté du sceau (la bulle les répétait et cachait les voisins)
                     if (done)
                     {
                         Image fait = Img(panel, "ombre_fait", "Fait");

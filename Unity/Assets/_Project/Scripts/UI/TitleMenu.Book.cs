@@ -117,6 +117,7 @@ namespace Deck.UI
             if (_coverPupil != null) { Local(_coverPupil.rectTransform, 640f - CoverW * 0.5f, 372f - CoverH * 0.5f, 160, 160); _coverPupil.color = Color.white; }
             if (_scene != null) _scene.localScale = Vector3.one;
             if (_sceneGroup != null) _sceneGroup.alpha = 1f;
+            _nextBlink = Mathf.Max(_nextBlink, Time.time + 2.5f); // le grand œil ne cligne pas à l'instant où le Livre s'ouvre
         }
 
         /// <summary>Ce qui se voit selon la page : la table, le livre fermé ou le livre ouvert (jamais sur le choix du héros, qui a son lavis).</summary>
@@ -129,6 +130,10 @@ namespace Deck.UI
             if (_coverLayer != null) _coverLayer.gameObject.SetActive(!hero && closed);
             if (_coverHint != null) _coverHint.gameObject.SetActive(p == Page.Cover);
             if (!closed) ResetBookPose();
+            // sous un panneau (choix de table, réglages, message du vocal), les quatre cartes au pied de l'échelle se rangent :
+            // leur bas dépassait sous les panneaux
+            bool veiled = p == Page.Mode || p == Page.Table || p == Page.Settings || p == Page.Discord;
+            foreach (var fc in _footCards) if (fc.rt != null) fc.rt.gameObject.SetActive(!veiled);
         }
 
         /// <summary>Devant le livre fermé : mon signe, mon nom et la version, à l'encre claire sur la table.</summary>

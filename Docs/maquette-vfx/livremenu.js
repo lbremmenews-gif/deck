@@ -136,7 +136,9 @@ function kit() {
       [[px0, 1], [px1, -1]].forEach(q => { const e = x.createLinearGradient(q[0], 0, q[0] + q[1] * 46, 0); e.addColorStop(0, 'rgba(21,19,26,0.26)'); e.addColorStop(1, 'rgba(21,19,26,0)'); x.fillStyle = e; x.fillRect(Math.min(q[0], q[0] + q[1] * 46), 0, 46, H); });
       [[py0, 1], [py1, -1]].forEach(q => { const e = x.createLinearGradient(0, q[0], 0, q[0] + q[1] * 34); e.addColorStop(0, 'rgba(21,19,26,0.2)'); e.addColorStop(1, 'rgba(21,19,26,0)'); x.fillStyle = e; x.fillRect(0, Math.min(q[0], q[0] + q[1] * 34), W, 34); });
       x.globalAlpha = 0.5; ln(x, r, [[gx, py0 + 2], [gx + 1, H * 0.5], [gx, py1 - 2]], 2, INK, 0.6);
-      x.globalAlpha = 0.75; ln(x, r, [[px0 + 44, py0 + 16], [px0 + 46, py1 - 16]], 2.5, RED, 0.8); ln(x, r, [[px1 - 44, py0 + 16], [px1 - 46, py1 - 16]], 2.5, RED, 0.8);
+      x.globalAlpha = 0.75; ln(x, r, [[px0 + 44, py0 + 16], [px0 + 46, py1 - 16]], 2.5, RED, 0.8); 
+      // la marge de droite passe SOUS l'étiquette « ILS NOUS REGARDENT » épinglée sur la page (image du titre, y 150 à 202 à cet endroit)
+      ln(x, r, [[px1 - 44, py0 + 16], [px1 - 44, 147]], 2.5, RED, 0.8); ln(x, r, [[px1 - 44, 205], [px1 - 46, py1 - 16]], 2.5, RED, 0.8);
       x.restore();
       sh(x, r, rect(px0, py0, px1, py1), null, 3.5, INK, 1.2);
       // le signet rouge qui sort du bas, près du pli

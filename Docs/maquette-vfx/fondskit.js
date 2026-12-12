@@ -182,7 +182,7 @@
   }
 
   // ---------- un fond : le lieu, le décor du combat, la lumière, la feuille, le bas assombri, la matière
-  function paintIn(x, ch, slot, motif, extra) {
+  function paintIn(x, ch, slot, motif, extra, noFiche) {
     const m = MOOD[ch][slot] || MOOD[ch].a, r = K.rnd(9001 + ch * 131 + slot.length * 17 + slot.charCodeAt(0));
     x.fillStyle = '#efe6cf'; x.fillRect(0, 0, W, H);
     const info = PLACE[ch](x, r, slot, m);
@@ -211,7 +211,12 @@
     { const g = x.createLinearGradient(0, 850, 0, H); g.addColorStop(0, P.rgba(P.tri(m.deep), 0)); g.addColorStop(0.45, P.rgba(P.tri(m.deep), 0.5)); g.addColorStop(1, P.rgba(P.tri(m.deep), 0.86)); x.fillStyle = g; x.fillRect(0, 850, W, H - 850); }
     // le haut, sous le bandeau : une ombre fine
     { const g = x.createLinearGradient(0, 56, 0, 130); g.addColorStop(0, P.rgba(P.tri(m.deep), 0.4)); g.addColorStop(1, P.rgba(P.tri(m.deep), 0)); x.fillStyle = g; x.fillRect(0, 56, W, 80); }
-    fiche(x, K.rnd(77));
+    // le sol sous les cartes (noms, états en rouge, dégâts annoncés) : s'il est trop sombre pour l'encre rouge, on l'éclaircit
+    // (capture du 12 décembre : « Pleine lune » en rouge sur le plancher gris-bleu du Firmament ne se lisait pas)
+    { const d = x.getImageData(200, 728, 1520, 60).data; let L = 0; for (let i = 0; i < d.length; i += 16) L += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; L /= d.length / 16;
+      if (L < 188) { const a = Math.min(0.5, (188 - L) / 90), g = x.createLinearGradient(0, 700, 0, 870); g.addColorStop(0, 'rgba(246,240,226,0)'); g.addColorStop(0.14, 'rgba(246,240,226,' + a + ')'); g.addColorStop(0.62, 'rgba(246,240,226,' + a + ')'); g.addColorStop(1, 'rgba(246,240,226,0)'); x.fillStyle = g; x.fillRect(0, 700, W, 170); } }
+    // la feuille des autres joueurs : pas au dernier combat ni à la Révélation, où la colonne n'est pas affichée (un papier vide)
+    if (!noFiche) fiche(x, K.rnd(77));
     P.matiere(x, { pigment: 0.3, grain: 0.7, seed: 11 + ch });
     return info;
   }
@@ -230,12 +235,12 @@
       c.save(); c.globalCompositeOperation = 'multiply'; c.fillStyle = '#c2553f'; c.globalAlpha = 0.55; c.fillRect(0, 0, W, 706); c.restore();
       P.lueur(c, 960, 330, 620, '255,120,70', 0.7); for (let k = 0; k < 24; k++) { const a = TAU * k / 24; c.save(); c.globalAlpha = 0.5; K.line(c, r, [[960 + Math.cos(a) * 150, 330 + Math.sin(a) * 150], [960 + Math.cos(a) * (k % 2 ? 210 : 250), 330 + Math.sin(a) * (k % 2 ? 210 : 250)]], 4, k % 2 ? YELLOW : RED, 2); c.restore(); }
       K.blob(c, r, 960, 330, 132, 132, '#17141d', 6); c.save(); c.globalAlpha = 0.9; K.almond(c, r, 960, 330, 74, 42, RED, 0, 1, 1); c.restore();
-    }),
+    }, true),
     // le dernier combat : la salle du Trône, le rideau rouge, le siège vide
     final: x => paintIn(x, 6, 'boss', 'ch6_boss', (c, r, m) => {
       [[0, 300, 1], [W, 1620, -1]].forEach(q => P.rideau(c, r, q[0], q[1], 64, 660, { c0: '#8a281d', c1: '#c2412b' }));
       P.rayon(c, [[820, 64], [1180, 64], [1480, 706], [520, 706]], '255,236,190', 0.28, 40);
-    }),
+    }, true),
   };
 
   const ids = []; for (let ch = 1; ch <= 6; ch++) ['a', 'b', 'c', 'elite', 'boss'].forEach(s => ids.push('ch' + ch + '_' + s)); ids.push('main', 'revelation', 'final');

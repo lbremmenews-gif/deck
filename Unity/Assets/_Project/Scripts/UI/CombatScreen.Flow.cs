@@ -481,12 +481,20 @@ namespace Deck.UI
             {
                 // Au-dessus de celui qui choisit, à droite : au milieu (960, 190) le panneau passait sous le ruban des annonces
                 // (« Règne de N combats… », y 155 à 245) et les deux textes se lisaient l'un sur l'autre (capture du 12 décembre).
-                RectTransform box = PaperPanel(_finalRt, 1510, 316, 460, 50);
+                // Seul en face (la Révélation) : un panneau large au-dessus de sa carte. Avec ses anges (le dernier combat à trois) : un
+                // panneau étroit sur deux lignes, juste au-dessus de SA carte, la première du rang ; large, il couvrait les intentions
+                // des deux anges voisins (x 1440 à 1800, y 250 à 330, capture du 12 décembre).
+                int foes = Mathf.Clamp(v != null && v.monsters != null ? v.monsters.Count(u => u.alive) : 1, 1, 4);
+                bool alone = foes <= 1;
+                float fw = foes <= 3 ? 212f : 186f, fg = foes <= 3 ? 22f : 20f;
+                float cx = alone ? 1510f : (foes <= 3 ? 1510f : 1490f) - (foes * fw + (foes - 1) * fg) * 0.5f + fw * 0.5f;
+                RectTransform box = alone ? PaperPanel(_finalRt, cx, 316, 460, 50) : PaperPanel(_finalRt, cx, 306, fw + 14f, 68);
                 box.name = "Il choisit";
                 string who = InRevelation(f) && f.grid.revealer >= 0 ? Caps(SeatName(f.grid.revealer)) : "MELCHISÉDECH";
-                TextMeshProUGUI t = Txt(box, who + " CHOISIT…", 28, UiKit.Red, true, TextAlignmentOptions.Center, 8);
-                t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 28; // un nom de joueur long tient dans le panneau
-                UiKit.Stretch(t.rectTransform);
+                TextMeshProUGUI t = Txt(box, who + (alone ? " CHOISIT…" : "\nCHOISIT…"), alone ? 28 : 20, UiKit.Red, true, TextAlignmentOptions.Center, alone ? 8 : 4);
+                t.enableAutoSizing = true; t.fontSizeMin = 12; t.fontSizeMax = alone ? 28 : 20; // un nom de joueur long tient dans le panneau
+                if (!alone) t.lineSpacing = -10f;
+                UiKit.Stretch(t.rectTransform, 12f); // les points de suspension ne touchent plus le bord
             }
         }
 

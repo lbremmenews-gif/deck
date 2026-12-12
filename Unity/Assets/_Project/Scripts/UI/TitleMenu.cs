@@ -270,7 +270,7 @@ namespace Deck.UI
                 a.enabled = b.enabled = false;
                 _words.Add((w, a, b, WordY(i)));
             }
-            DrawIdentity(UiKit.Ink, UiKit.Muted, !_hasBook);
+            DrawIdentity(UiKit.Ink, _hasBook ? new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.62f) : UiKit.Muted, !_hasBook);
             SalemWelcome();
         }
 
@@ -346,7 +346,8 @@ namespace Deck.UI
         private void BackTab()
         {
             Image back = Img(_page, "languette_retour", "Retour");
-            Place(back.rectTransform, 95 - 10, 800, 190, 120);
+            // devant le Livre ouvert, la languette descend sous l'horizon : à y 800 elle mordait sur le panneau « HOTEL » de la page
+            Place(back.rectTransform, 95 - 10, _hasBook && _current != Page.Hero ? 956 : 800, 190, 120);
             if (back.sprite == null) back.color = UiKit.Red;
             Clickable(back, Back);
         }
@@ -780,6 +781,7 @@ namespace Deck.UI
                 Debug.Log("[TITRE] Livre ouvert : " + _bookOpen + ", page " + _current + ", " + _words.Count + " choix, le premier à x " + MenuX + ", y " + WordY(0));
             }
             _simPointer = new Vector2(MenuX, WordY(0));
+            _blinkUntil = 0f; _nextBlink = Time.time + 6f; // l'œil ouvert sur la capture (il clignait juste à l'ouverture du Livre)
             yield return new WaitForSecondsRealtime(0.4f);
             yield return Shot(Path.Combine(dir, "unity_demarrage.png"));
             Debug.Log("[TITRE] son : musique de l'accueil « " + MusicPlayer.CurrentKey + " », audible " + MusicPlayer.Audible + ", volumes musique " + MusicPlayer.Volume.ToString("0.00") + " et bruitages " + Sfx.Volume.ToString("0.00")
