@@ -428,3 +428,13 @@ Demande de Loïc : « quand le traître qui se dévoile perd, il faut que les ge
 **L'enjeu dit au possédé.** La bulle du bouton SE RÉVÉLER (`RevealTipText`) et la bulle de Salem `possede_reveler` disent ce que ses vainqueurs gagnent s'il perd.
 
 Contrôle : test au clic, lot TR (`-deck-click-lots TR`), captures `ArtDirection/trophee/unity_*.png` et `ArtDirection/salem/unity_bulle_reveler_trophee.png`.
+
+**Deux retouches après les captures (12 décembre).** Hors combat, les reliques des autres joueurs passent sur la deuxième ligne de leur rangée, après les fioles (`CombatScreen.Top.cs`) : la colonne reste à gauche de x 280 et ne touche plus la feuille du procès-verbal. La bulle de Salem `possede_reveler` tient en quatre lignes, au-dessus de la carte du héros (contrôle chiffré dans le test au clic).
+
+## La feuille des décors d'événements sans bord gauche (12 décembre)
+
+Dans les 37 décors « à feuille » (`Resources/Decors/scene_<lieu>.jpg`), la feuille claire peinte sous la colonne des autres joueurs avait son bord gauche à x 8 à 16. Les fioles de la deuxième ligne de chaque rangée, collées au bord de l'écran (x 6 à 20), étaient à cheval sur ce trait. La feuille sort maintenant de l'écran à gauche : plus de bord gauche, le papier part du bord de l'écran, le ruban adhésif n'a pas bougé.
+
+- Les 37 images ont été retouchées directement, sans nouvel export : entre les rangées 56 et 280, les 20 premières colonnes sont refaites (papier renvoyé en miroir depuis sa droite pour garder le grain, traits du haut et du bas prolongés jusqu'au bord). Le reste de l'image est réencodé avec les mêmes tables (écart mesuré hors de la zone : 48 à 59 dB).
+- `scenekit.js` (`FICHE.x0 = -16`) dessine la feuille de la même façon pour un prochain export ; `FICHE.vu` garde l'ancien bord pour l'ombre, le dégradé et le ruban.
+- Contrôle : aucune des 37 images n'a plus de trait sombre à x 11 entre les rangées 100 et 270 ; planches des coins regardées une à une.

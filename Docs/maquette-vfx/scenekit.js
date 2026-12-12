@@ -125,12 +125,16 @@
 
   // ---------- la fiche des PV : la colonne des PV des autres (x 0 à 490, y 66 à 270) s'écrit en encre sombre ; sur un décor de nuit ou chargé,
   // elle devenait illisible (retour du PC, 10 déc. : Archives, Enlèvement, Tour de Garde, Offrande, Reliquaire). Une feuille claire, scotchée.
-  const FICHE = { x0: 12, y0: 58, x1: 494, y1: 280 };
+  // La feuille sort de l'écran à gauche (x0 négatif) : elle n'a plus de bord gauche visible, et les fioles des autres
+  // joueurs, collées au bord de l'écran (x 6 à 20), ne sont plus à cheval sur un trait. « vu » est l'ancien bord (12) :
+  // l'ombre, le dégradé du papier et le ruban restent calés dessus, pour qu'un nouvel export ressemble aux 37 décors
+  // du jeu, qui ont été retouchés à la main le 12 décembre (voir le README).
+  const FICHE = { x0: -16, vu: 12, y0: 58, x1: 494, y1: 280 };
   function fiche(x, r) {
-    const { x0, y0, x1, y1 } = FICHE;
-    drop(x, x0, y0, x1, y1, 0.5, 12);
-    K.shape(x, r, [[x0, y0 + 2], [x1, y0], [x1 - 2, y1], [x0 + 2, y1 - 2]], paperFill(x, x0, y0, x1, y1, '#f1e8d2'), 5);
-    [[x0 + 40, y0 + 2, -0.6], [x1 - 40, y0, 0.6]].forEach(t => { x.save(); x.translate(t[0], t[1]); x.rotate(t[2]); x.globalAlpha = 0.85; K.shape(x, r, [[-34, -12], [34, -12], [34, 12], [-34, 12]], '#d9cfae', 3); x.restore(); });
+    const { x0, vu, y0, x1, y1 } = FICHE;
+    drop(x, vu, y0, x1, y1, 0.5, 12);
+    K.shape(x, r, [[x0, y0 + 2], [x1, y0], [x1 - 2, y1], [x0 + 2, y1 - 2]], paperFill(x, vu, y0, x1, y1, '#f1e8d2'), 5);
+    [[vu + 40, y0 + 2, -0.6], [x1 - 40, y0, 0.6]].forEach(t => { x.save(); x.translate(t[0], t[1]); x.rotate(t[2]); x.globalAlpha = 0.85; K.shape(x, r, [[-34, -12], [34, -12], [34, 12], [-34, 12]], '#d9cfae', 3); x.restore(); });
   }
 
   // ---------- l'étiquette des réponses (une seule image, étirée par le jeu à la taille de chaque réponse)
