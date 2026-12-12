@@ -22,8 +22,8 @@ On élit un Chef à chaque étage, puis tous les 2 pas. Lui seul voit les cases 
 Tu pars avec des attaques et des armures simples. Après chaque combat, un paquet : ses 3 cartes s'ajoutent à ton deck, sans limite. Les cartes d'un même style vont ensemble : c'est ainsi qu'un deck devient fort. La vie est rare : presque rien ne soigne. Le Carole Hotel soigne, et toute la table le voit de loin.
 
 8. LE POSSÉDÉ
-Il voit toute la carte. Chef, il peut mentir sur la boule. Trois sabotages, une fois chacun : gâter un événement, lâcher un ange majeur, fausser la Porte. Deux fois, il trouble la boule (faux de 2 pas). Une fois, en combat, il peut se révéler : il combat la table en démon. Si c'est toi : aide juste assez pour qu'on te croie.
+Il voit toute la carte. Chef, il peut mentir sur la boule. Trois sabotages, une fois chacun : gâter un événement, lâcher un ange majeur, fausser la Porte. Deux fois, il trouble la boule (faux de 2 pas). Une fois, en combat, dès l'étage 2, il peut se révéler : il combat seul la table, en démon, avec son propre deck ; ses PV sont écrits sur le bouton. S'il perd, chacun de ses vainqueurs gagne un trophée. Si c'est toi : aide juste assez pour qu'on te croie.
 
 9. L'ENQUÊTE, LE TRIBUNAL ET LA FIN
-Après chaque combat, un procès-verbal dit ce que chacun a fait, et la Taupe glisse une piste vraie à un joueur ; le possédé en glisse de fausses. En arrivant à l'étage 3, le tribunal : la table vote pour délivrer celui qu'elle croit possédé. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.
+Après chaque combat, un procès-verbal dit ce que chacun a fait, et la Taupe glisse une piste vraie à un joueur ; le possédé en glisse de fausses. En arrivant à l'étage 3, le tribunal : la table vote pour délivrer celui qu'elle croit possédé. À la dernière Porte, il joue Melchisédech, qui prend des cartes propres au héros qu'il possède : battez-le, ou tombez tous.
 
