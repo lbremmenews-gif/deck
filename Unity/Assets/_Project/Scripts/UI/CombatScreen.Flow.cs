@@ -606,6 +606,7 @@ namespace Deck.UI
             ClearNotice();
             _noticeShownId = f.notice.id;
             _noticeShownSeat = seat;
+            _noticeFlow = f;
             DrawNoticeV2(seat, f.notice);
         }
 

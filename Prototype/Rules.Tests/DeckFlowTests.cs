@@ -326,6 +326,60 @@ namespace Deck.FlowTests
             Assert.DoesNotContain(h.Drain(), x => x.kind == ArcanaGame.DeliveranceFilm);
         }
 
+        [Fact]
+        public void Le_compte_rendu_du_Jugement_se_montre_en_images_avec_peu_de_mots()
+        {
+            // Loïc, 12 déc. : « ce genre d'écran avec que du texte est illisible ». Le compte rendu porte les voix, le jugé, son tampon,
+            // une phrase courte et les reliques en petites cartes ; les lignes complètes restent pour le Lecteur et le Conseil.
+            ArcanaGame g = AfterFirstFight();
+            int p = g.Run.Possessed;
+            g.Drain();
+            g.ForceEvent(ArcanaGame.JudgementId);
+            for (int i = 0; i < 4; i++) Assert.True(Act(g, i, IntentKind.VoteEvent, i == p ? (p + 1) % 4 : p));
+            for (int seat = 0; seat < 4; seat++)
+            {
+                NoticeV n = g.ViewFor(seat).notice;
+                Assert.True(n.HasCard);
+                Assert.Equal(4, n.votes.Count);
+                Assert.Empty(n.choices);
+                for (int i = 0; i < 4; i++) Assert.Equal(i == p ? (p + 1) % 4 : p, n.votes[i]);
+                Assert.Equal(p, n.focus);
+                Assert.Equal("DÉLIVRÉ", n.stamp);
+                Assert.Equal("C'était lui.", n.verdict);
+                Assert.Equal(3, n.gifts.Count);
+                Assert.DoesNotContain(n.gifts, x => x.player == p);
+                Assert.All(n.gifts, x => Assert.True((x.kind == "relique" || x.kind == "or") && x.name.Length > 0));
+                Assert.Contains(n.rest, x => x.Contains("Personne ne sait qui"));
+                Assert.All(n.rest, x => Assert.True(x.Length <= 90, "trop long pour l'écran : " + x));
+                Assert.Contains(n.lines, x => x.Contains("Personne ne sait qui"));
+            }
+
+            ArcanaGame h = AfterFirstFight();
+            int q = h.Run.Possessed, innocent = (q + 1) % 4;
+            h.Drain();
+            h.ForceEvent(ArcanaGame.JudgementId);
+            for (int i = 0; i < 4; i++) Assert.True(Act(h, i, IntentKind.VoteEvent, i == innocent ? q : innocent));
+            NoticeV m = h.ViewFor(0).notice;
+            Assert.Equal(innocent, m.focus);
+            Assert.Equal("INNOCENT", m.stamp);
+            GiftV gift = Assert.Single(m.gifts);
+            Assert.Equal(innocent, gift.player); Assert.Equal("carte", gift.kind); Assert.Equal("opprobre", gift.id);
+            Assert.Contains(m.rest, x => x.Contains("Dîme"));
+        }
+
+        [Fact]
+        public void Un_evenement_vote_a_patte_levee_montre_les_voix_et_l_option_qui_l_emporte()
+        {
+            ArcanaGame g = AfterFirstFight();
+            g.Drain();
+            g.ForceEvent(ArcanaGame.AbductionId);
+            for (int i = 0; i < 4; i++) Assert.True(Act(g, i, IntentKind.VoteEvent, 3));
+            NoticeV n = g.ViewFor(1).notice;
+            Assert.Equal(new List<int> { 3, 3, 3, 3 }, n.votes);
+            Assert.Equal(3, n.focus);
+            Assert.NotEmpty(n.rest);
+        }
+
         // ---------------------------------------------------------------- L'Enlèvement
 
         [Fact]

@@ -759,9 +759,10 @@ namespace Deck.Rules.Arcana
             // au mur de l'Antarctique, à l'île de Jeffrey Epstein, etc. Mets plein d'events liés à des théories du complot pour s'en moquer »).
             // Ton : on se moque des complotistes et des puissants, jamais de victimes. Règles : ArcanaComplots.cs. Lieux : Docs/maquette-vfx/scenes/.
             c.Add(new VoteEvent { Id = "jugement", Name = "Le Jugement", Mode = VoteMode.Designate, Judgement = true, Vocal = true, DiscussSeconds = 90,
-                Text = "Une salle d'audience posée sur un nuage, avec des bancs pour cent et personne dessus. Le juge est une robe noire vide, assise bien droite, un marteau dans la manche. Au-dessus de la porte, un horaire au pochoir. Le greffier tousse. Il lui faut un nom.",
-                Rules = "Parlez au vocal, puis désignez à patte levée celui que vous jugez. Si c'est le possédé : il est délivré et revient avec son jeu du premier jour, chacun des autres reçoit une relique, "
-                    + "et Melchisédech entre en secret dans l'un de vous quatre (le délivré compris). Si c'est un innocent : il reçoit l'Opprobre (une Malédiction) et la Dîme monte de 1.",
+                // Enseigne courte (Loïc, 12 déc. : « ce genre d'écran avec que du texte est illisible »).
+                Text = "Cent bancs vides. Le juge est une robe sans personne dedans. Il lui faut un nom.",
+                Rules = "Parlez, puis désignez à patte levée. Le possédé ? Délivré, et une relique pour chacun des autres ; Melchisédech change d'hôte en secret. "
+                    + "Un innocent ? Il est maudit, et la Dîme monte.",
                 Why = "La délibération demandée par Loïc. Juger juste rapporte gros (trois reliques) mais remet la possession en jeu ; juger faux maudit un innocent et nourrit Melchisédech. Le possédé pousse vers un innocent sans en avoir l'air.",
                 Options = { Opt("Désigner qui l'on juge", "Possédé : il est délivré, les autres reçoivent une relique. Innocent : Opprobre, et la Dîme monte.", "") } });
             c.Add(new VoteEvent { Id = "mur_glace", Name = "Le Mur de Glace", Mode = VoteMode.Unanimity, Vocal = true, DiscussSeconds = 30,
