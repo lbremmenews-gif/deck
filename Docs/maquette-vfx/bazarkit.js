@@ -110,7 +110,7 @@
       x.fillStyle = RED; x.font = 'bold 12px "SerifB", Georgia, serif'; x.textBaseline = 'middle'; try { x.letterSpacing = '4px'; } catch (e) {} x.fillText('MENTION', ox + 142, oy + 26); try { x.letterSpacing = '0px'; } catch (e) {}
       x.fillStyle = INK; x.font = 'bold 27px "SerifB", Georgia, serif'; x.fillText(m[1], ox + 142, oy + 60);
       x.font = '15px "Serif", Georgia, serif'; const words = m[2].split(' '); let cur = '', ly = oy + 86; words.forEach(w => { const t = cur ? cur + ' ' + w : w; if (x.measureText(t).width > 216 && cur) { x.fillText(cur, ox + 142, ly); ly += 18; cur = w; } else cur = t; }); x.fillText(cur, ox + 142, ly);
-      x.fillStyle = '#6f6559'; x.font = 'italic 12px "Serif", Georgia, serif'; x.fillText('à tamponner sur une de tes cartes', ox + 142, oy + 130);
-      x.fillStyle = '#e0ac35'; x.fillRect(ox + 150, oy + 170, 100, 40); x.fillStyle = INK; x.font = 'bold 24px "SerifB", Georgia, serif'; x.fillText('45', ox + 184, oy + 191); });
+      x.fillStyle = '#6f6559'; x.font = 'italic 11px "Serif", Georgia, serif'; x.fillText('à tamponner sur une carte', ox + 142, oy + 130);
+      x.fillStyle = INK; x.fillRect(ox + 300, oy + 118, 94, 40); x.fillStyle = '#e0ac35'; x.fillRect(ox + 303, oy + 121, 88, 34); x.fillStyle = INK; x.font = 'bold 24px "SerifB", Georgia, serif'; x.fillText('45', ox + 330, oy + 139); });
   });
 })();

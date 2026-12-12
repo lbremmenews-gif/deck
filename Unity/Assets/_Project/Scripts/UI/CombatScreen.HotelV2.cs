@@ -496,14 +496,17 @@ namespace Deck.UI
             Local(tx.rectTransform, 50, 17, 216, 40);
             tx.textWrappingMode = TextWrappingModes.Normal;
             tx.enableAutoSizing = true; tx.fontSizeMin = 11; tx.fontSizeMax = 16;
-            TextMeshProUGUI foot = Txt(rt, "à tamponner sur une de tes cartes", 12, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
+            TextMeshProUGUI foot = Txt(rt, "à tamponner sur une carte", 12, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
             foot.fontStyle = FontStyles.Italic;
-            Local(foot.rectTransform, 52, 52, 220, 16);
+            Local(foot.rectTransform, 20, 52, 156, 16); // s'arrête avant l'étiquette du prix, pincée sur le coin
+            foot.enableAutoSizing = true; foot.fontSizeMin = 9; foot.fontSizeMax = 12; foot.textWrappingMode = TextWrappingModes.NoWrap;
             foreach (TextMeshProUGUI t in new[] { head, nm, tx, foot }) t.raycastTarget = false;
             if (it.sold) { var cg = slip.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0.35f; }
             else if (ok) { F.ShopItemV item = it; MakeClickable(slip, () => BuyItem(item)); HoverLift.Add(slip, rt, new Vector2(0f, -6f)); }
             TipOnText(rt, it.name, it.text + "\n" + MentionWho(it.id) + "\nTu choisis ensuite la carte : elle garde cette mention jusqu'à la fin de la partie. Une seule mention par carte.");
-            PriceTag(cx + 6f, cy + 118f, it.price, ok, it.sold);
+            // Le prix est pincé sur le coin bas droit de la fiche. Pendu sous la planche (cy + 118) comme pour une fiole, il mordait
+            // sur le haut de la fiche de la planche du dessous (les fiches prennent toute la largeur de l'armoire).
+            PriceTag(cx + 150f, cy + 60f, it.price, ok, it.sold);
             DebugMentionSlips++;
         }
 
