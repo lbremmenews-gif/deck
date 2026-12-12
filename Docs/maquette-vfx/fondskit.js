@@ -273,10 +273,10 @@
       // quelques nuages plats, loin du titre : en haut à droite et au ras de l'horizon
       [[1010, 150, 230, 34], [1800, 600, 220, 32], [1150, 660, 180, 26]].forEach(q => P.nuage(x, r, q[0], q[1], q[2], q[3], '#fdf4dc', 3.5));
       // les collines, basses à gauche (le menu s'écrit devant le ciel), plus hautes vers l'échelle
-      P.collines(x, r, 884, 60, [0.05, 0.1, 0.05, 0.15, 0.3, 0.55, 0.8, 0.6, 0.9, 0.7], '#8fb7b4', '#b9cdb0', 3, 915);
-      P.collines(x, r, 896, 34, [0.1, 0.3, 0.1, 0.2, 0.5, 0.9, 0.6, 1, 0.5, 0.8], '#c2b266', '#dcc474', 3, 915);
+      P.collines(x, r, 890, 66, [0, 0, 0, 0, 0.05, 0.4, 0.8, 0.6, 0.9, 0.7], '#8fb7b4', '#b9cdb0', 3, 915);
+      P.collines(x, r, 897, 36, [0, 0, 0, 0, 0.1, 0.8, 0.6, 1, 0.5, 0.8], '#c2b266', '#dcc474', 3, 915);
       // les blés au pied de l'échelle, de plus en plus clairsemés vers la gauche
-      x.save(); for (let i = 0; i < 420; i++) { const u = Math.pow(rs(), 0.55), sx = 380 + u * 1560, hgt = 14 + rs() * 30 * (0.4 + 0.6 * u), sy = HY + 2; x.globalAlpha = 0.5 + 0.4 * rs(); K.line(x, r, [[sx, sy], [sx + 2, sy - hgt]], 1.4, '#7a5418', 0.4); x.fillStyle = i % 3 ? '#c08a22' : '#fbe7a4'; x.beginPath(); x.ellipse(sx + 3, sy - hgt - 4, 2.4, 6.5, 0.15, 0, TAU); x.fill(); } x.restore();
+      x.save(); for (let i = 0; i < 420; i++) { const u = Math.pow(rs(), 0.55), sx = 930 + u * 1010, hgt = 14 + rs() * 30 * (0.4 + 0.6 * u), sy = HY + 2; x.globalAlpha = 0.5 + 0.4 * rs(); K.line(x, r, [[sx, sy], [sx + 2, sy - hgt]], 1.4, '#7a5418', 0.4); x.fillStyle = i % 3 ? '#c08a22' : '#fbe7a4'; x.beginPath(); x.ellipse(sx + 3, sy - hgt - 4, 2.4, 6.5, 0.15, 0, TAU); x.fill(); } x.restore();
       // le sol : la paille claire, puis l'ombre du bas de la page
       fill(x, HY, H, ['#f3e2ae', '#e2c783', '#b98f48']);
       for (let i = 0; i < 90; i++) { const sx = rs() * W, sy = HY + 14 + rs() * 150, l = 6 + rs() * 14; line(x, r, [[sx, sy], [sx + l, sy - 2 + rs() * 4]], 1.4, '#8a6520', 0.2 + rs() * 0.2, 0.4); }
