@@ -1611,6 +1611,8 @@ namespace Deck.UI
             var game = _c.Authority.Game;
             // le Bagage refuse les événements : on avance d'abord jusqu'à une phase hors Bagage et hors combat
             _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+            // un autre joueur porte une fiole : la deuxième ligne de sa rangée doit tenir sur la feuille du décor (12 déc.)
+            { var fr = game.Run; string fid = fr.Catalog.Fioles.Keys.FirstOrDefault(); int o2 = _c.Authority.Players.First(p => p != me); if (fid != null && fr.Party[o2].Fioles.Count == 0) fr.Party[o2].Fioles.Add(fid); }
             int other = _c.Authority.Players.First(p => p != me);
             yield return Move(new Vector2(1400f, 160f)); // la souris sur le titre : aucune réponse ne se soulève sur les captures
             // les fichiers : chaque lieu a son décor, ses images et ses bruits
