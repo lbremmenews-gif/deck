@@ -176,6 +176,7 @@ namespace Deck.UI
                 if (lots.Contains("ENL")) { _parkPointer = true; yield return LotApercuEnlevement(me); _parkPointer = false; }
                 if (lots.Contains("I")) yield return LotIntentions(me);
                 if (lots.Contains("TR")) yield return LotTrophee(me);
+                if (lots.Contains("BEAU")) yield return LotBeau(me);
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -4376,6 +4377,849 @@ namespace Deck.UI
             ArcanaAuthority.CouncilScreens = was;
         }
 
+        // ------------------------------------------------------------------ lot BEAU : la galerie de tout le jeu (12 décembre)
+
+        /// <summary>
+        /// Lot BEAU (« -deck-click-lots BEAU », sur demande seulement ; demande de Loïc du 12 décembre : « je veux que tout soit plus beau »).
+        /// Il ne contrôle presque rien, il CAPTURE : une image JPEG (qualité 88, 1920 x 1080) par écran du jeu, dans
+        /// ArtDirection/beau/&lt;dossier&gt;/. Le dossier se choisit avec « -deck-beau-dossier apres » (« avant » sans l'argument ; un chemin
+        /// complet est pris tel quel) : le même lot, relancé après les retouches, donne les images « après » sous les mêmes noms.
+        /// Les parties se jouent comme « JOUER » dans le vrai jeu (grande carte, partie complète), sauf l'enquête (épreuve, Veillée,
+        /// dépositions, tribunal), prise sur l'ancienne carte comme dans le test complet. Chaque partie du lot est à part : si l'une
+        /// casse, les autres passent quand même. Le titre, le choix du héros et la table en ligne ne sont pas dans cette scène : ils
+        /// viennent de « -deck-title-shots » (voir Tools/beau-captures.sh, qui lance les deux et range tout au même endroit).
+        /// </summary>
+        private string _beau;
+        private int _beauCombats;
+        private readonly List<string> _beauShots = new List<string>();
+        private readonly List<string> _beauMissed = new List<string>();
+        private readonly HashSet<string> _beauSeen = new HashSet<string>();
+        private static readonly string[] BeauEvents = { "guichet", "offrande", "serrure", "balance", "fez", "reptiliens", "terre_plate", "illuminati",
+            "agartha", "archives", "couronnement", "backrooms", "jugement" };
+
+        private static string BeauDirFromArgs()
+        {
+            string[] a = System.Environment.GetCommandLineArgs();
+            string sub = "avant";
+            for (int i = 0; i < a.Length - 1; i++) if (a[i] == "-deck-beau-dossier") sub = a[i + 1];
+            if (Path.IsPathRooted(sub)) return sub;
+            // le jeu exporté : Build/Melchisedec_Data ; l'éditeur : Unity/Assets. Deux crans au-dessus, c'est le dépôt.
+            return Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "ArtDirection", "beau", sub));
+        }
+
+        private static string BeauSlug(string s)
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (char ch in (s ?? "").ToLowerInvariant().Normalize(System.Text.NormalizationForm.FormD))
+            {
+                if ((ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9')) sb.Append(ch);
+                else if (ch == ' ' || ch == '-' || ch == '_' || ch == '\'' || ch == '’') sb.Append('_');
+            }
+            return sb.ToString().Trim('_');
+        }
+
+        private IEnumerator B(string name, bool waitStep = true) { yield return Shot(name + ".jpg", waitStep); }
+
+        private void BeauMiss(string what) { _beauMissed.Add(what); Debug.Log("[CLIC] BEAU : SAUTÉ : " + what); }
+
+        private void BeauAccept() { foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); }
+
+        private void BeauFresh(int seed)
+        {
+            _c.NewGame(seed);
+            BeauAccept(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+        }
+
+        /// <summary>La sorte du combat en cours : « sous_boss » (il garde la Porte), « gardien » (élite) ou « anges ».</summary>
+        private string BeauKind(string encounterId)
+        {
+            var cat = _c.Authority.Game.Cat;
+            if (string.IsNullOrEmpty(encounterId) || !cat.Encounters.TryGetValue(encounterId, out var e)) return "anges";
+            return e.Boss ? "sous_boss" : e.Elite ? "gardien" : "anges";
+        }
+
+        private int BeauPoss() => _c.Authority.Game.Run.Possessed;
+
+        /// <summary>Le siège à montrer : celui demandé s'il est loyal, sinon un autre (le possédé a ses boutons et voit toute la carte).</summary>
+        private int BeauLoyal(int prefer) { int q = BeauPoss(); return prefer != q ? prefer : _c.Authority.Players.First(p => p != q); }
+
+        /// <summary>Les héros ne tombent pas (la partie de robots va au bout) ; fast : les anges n'ont plus qu'un PV (les combats déjà pris passent vite).</summary>
+        private void BeauImmortal(bool fast)
+        {
+            var k = _c.Authority.Game != null ? _c.Authority.Game.Combat : null;
+            if (k == null || k.Over) return;
+            foreach (var h in k.Heroes) if (h.Hp > 0) h.Hp = h.MaxHp;
+            if (fast) foreach (var foe in k.Foes) if (foe.Hp > 0) foe.Hp = 1;
+        }
+
+        /// <summary>La table tombe : les héros à 1 PV sans armure, les anges à leur plein.</summary>
+        private void BeauDoom()
+        {
+            var k = _c.Authority.Game != null ? _c.Authority.Game.Combat : null;
+            if (k == null || k.Over) return;
+            foreach (var h in k.Heroes) if (h.Hp > 0) { h.Hp = 1; h.Armor = 0; }
+            foreach (var foe in k.Foes) if (foe.Hp > 0) foe.Hp = foe.MaxHp;
+        }
+
+        /// <summary>Tout ce qui passe devant l'écran s'en va (cinématique, soucoupe, trophée, souvenir, bandeau de menace, scène du pas), puis on attend.</summary>
+        private IEnumerator BeauCalm(float wait, bool keepNotice = false)
+        {
+            BeauAccept();
+            for (float w = 0f; (_c.Ui.CinematicPlaying || FilmPlayer.Playing || Screen.DebugAbductionOpen || Screen.TrophyOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            if (_c.Ui.Entracte != null) _c.Ui.Entracte.Skip();
+            if (!keepNotice) Screen.DebugDismissNotice();
+            Screen.DebugCloseMemory();
+            yield return new WaitForSecondsRealtime(wait);
+            for (float w = 0f; (Screen.DebugOmenOpen || Screen.DebugGridStepOpen || _c.Ui.CinematicPlaying) && w < 8f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            BeauAccept();
+            if (!keepNotice) Screen.DebugDismissNotice();
+            Screen.DebugCloseMemory();
+            yield return null;
+        }
+
+        /// <summary>Joue une partie du lot pas à pas : une erreur dedans s'écrit au journal et n'arrête que cette partie.</summary>
+        private IEnumerator BeauSafe(string name, IEnumerator part)
+        {
+            var stack = new Stack<IEnumerator>();
+            stack.Push(part);
+            while (stack.Count > 0)
+            {
+                object cur = null; bool moved;
+                try { moved = stack.Peek().MoveNext(); if (moved) cur = stack.Peek().Current; }
+                catch (System.Exception e) { BeauMiss("la suite de « " + name + " » (erreur : " + e.GetType().Name + " : " + e.Message + ")"); Debug.Log("[CLIC] BEAU : " + e); yield break; }
+                if (!moved) { stack.Pop(); continue; }
+                if (cur is IEnumerator inner) { stack.Push(inner); continue; }
+                yield return cur;
+            }
+        }
+
+        private IEnumerator LotBeau(int me)
+        {
+            _beau = BeauDirFromArgs();
+            Directory.CreateDirectory(_beau);
+            Debug.Log("[CLIC] BEAU : captures dans " + _beau);
+            bool full = _c.fullGame, bots = _c.botsForOtherSeats, grand = ArcanaAuthority.GrandMapMode, sab = Deck.Rules.Flow.ArcanaGame.BotsSabotage,
+                 rev = Deck.Rules.Flow.ArcanaGame.BotsReveal, ball = ArcanaAuthority.BallTimer, council = ArcanaAuthority.CouncilScreens, park = _parkPointer;
+            _parkPointer = true;
+            var parts = new (string name, System.Func<IEnumerator> run)[]
+            {
+                ("le possédé", () => BeauPossede(me)),
+                ("la partie sur la grande carte", () => BeauMarche(me)),
+                ("le Carole Hotel", () => BeauHotel(me)),
+                ("le Conseil", () => BeauConseil(me)),
+                ("les événements", () => BeauEvenements(me)),
+                ("l'enquête", () => BeauEnquete(me)),
+                ("les fins de partie", () => BeauFins(me)),
+            };
+            foreach (var part in parts)
+            {
+                // chaque partie repart des mêmes réglages : la grande carte, partie complète, comme « JOUER » dans le vrai jeu ;
+                // pas de sabotage ni de Révélation des robots, pas de décompte de la boule (rien ne passe devant les captures)
+                ArcanaAuthority.GrandMapMode = true; _c.fullGame = true; _c.botsForOtherSeats = bots;
+                Deck.Rules.Flow.ArcanaGame.BotsSabotage = false; Deck.Rules.Flow.ArcanaGame.BotsReveal = false; ArcanaAuthority.BallTimer = false; ArcanaAuthority.CouncilScreens = true;
+                Screen.DebugClosePopup(); Screen.DebugClear(); Screen.DebugGuideShow(null);
+                if (Screen.CollectionOpen) Screen.CloseCollection();
+                Debug.Log("[CLIC] BEAU : --- " + part.name);
+                yield return BeauSafe(part.name, part.run());
+            }
+            ArcanaAuthority.GrandMapMode = grand; _c.fullGame = full; _c.botsForOtherSeats = bots;
+            Deck.Rules.Flow.ArcanaGame.BotsSabotage = sab; Deck.Rules.Flow.ArcanaGame.BotsReveal = rev; ArcanaAuthority.BallTimer = ball; ArcanaAuthority.CouncilScreens = council;
+            _parkPointer = park;
+            Check(_beauShots.Count > 0, "lot BEAU : " + _beauShots.Count + " captures dans " + _beau);
+            Debug.Log("[CLIC] BEAU : fichiers : " + string.Join(", ", _beauShots));
+            Debug.Log("[CLIC] BEAU : sautés (" + _beauMissed.Count + ") : " + string.Join(" ; ", _beauMissed));
+            _beau = null;
+        }
+
+        /// <summary>Lot BEAU, a : l'écran du rôle, la carte vue par le possédé, un sabotage choisi, l'onglet sombre (carte et combat),
+        /// le combat du possédé, la bulle de Salem de l'objectif, POUVOIRS, puis SE RÉVÉLER et la Révélation à partir de l'étage 2.</summary>
+        private IEnumerator BeauPossede(int me)
+        {
+            const int Move = (int)Deck.Rules.Flow.FlowPhase.GrandMap;
+            _c.NewGame(31);
+            int poss = BeauPoss();
+            foreach (int p in _c.Authority.Players) if (p != poss) _c.Ui.MarkRevealSeen(p);
+            _c.SelectSeat(poss);
+            yield return new WaitForSecondsRealtime(0.5f);
+            for (float w = 0f; (_c.Ui.CinematicPlaying || FilmPlayer.Playing) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            yield return new WaitForSecondsRealtime(1.5f);
+            yield return B("possede_ecran_du_role");
+            _c.Ui.MarkRevealSeen(poss);
+
+            bool moving = _c.AdvanceUntil(poss, v => v.over || (v.hasFlow && v.flow.phase == Move && v.flow.possessed), 3000) && !View(poss).over;
+            if (moving)
+            {
+                _c.SelectSeat(poss);
+                yield return BeauCalm(2.2f);
+                SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return B("possede_carte");
+                var coup = View(poss).flow.grid.coups.FirstOrDefault(x => x.can && !x.used && x.dirs.Count > 0);
+                Vector2 at = coup != null ? Screen.DebugTargetStage("grid:coup" + coup.id) : new Vector2(-999f, -999f);
+                if (at.x > -900f)
+                {
+                    yield return Click(at); yield return new WaitForSecondsRealtime(0.6f);
+                    SendMouse(new Vector2(1400f, 600f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                    yield return B("possede_carte_sabotage_choisi");
+                    Vector2 cancel = Screen.DebugTargetStage("grid:sabcancel");
+                    if (cancel.x > -900f) { yield return Click(cancel); yield return new WaitForSecondsRealtime(0.4f); }
+                }
+                else BeauMiss("possede_carte_sabotage_choisi (aucun sabotage à viser sur cette case)");
+                yield return Click(new Vector2(1806f, 104f)); yield return new WaitForSecondsRealtime(0.6f);
+                if (Screen.DebugPopupOpen)
+                {
+                    SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                    yield return B("possede_onglet_sombre_carte");
+                }
+                else BeauMiss("possede_onglet_sombre_carte (le clic n'ouvre rien ; dessous : " + HitsAt(new Vector2(1806f, 104f)) + ")");
+                Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.4f);
+            }
+            else BeauMiss("possede_carte, sabotage, onglet sombre sur la carte (pas de marche pour le possédé)");
+
+            if (_c.AdvanceUntil(poss, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow.possessed && v.flow.combat != null && !v.flow.combat.final), 8000) && !View(poss).over)
+            {
+                _c.SelectSeat(poss);
+                yield return BeauCalm(2.2f);
+                Screen.DebugClear();
+                SendMouse(new Vector2(1100f, 400f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                Debug.Log("[CLIC] BEAU : combat du possédé, objectif « " + View(poss).flow.secret.objectiveName + " », bouton « " + Screen.DebugRevealLabel + " » (éteint : " + Screen.DebugRevealLocked + ")");
+                yield return B("possede_combat");
+                yield return Click(new Vector2(1806f, 104f)); yield return new WaitForSecondsRealtime(0.6f);
+                if (Screen.DebugPopupOpen)
+                {
+                    SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                    yield return B("possede_onglet_sombre_combat");
+                }
+                else BeauMiss("possede_onglet_sombre_combat (le clic n'ouvre rien ; dessous : " + HitsAt(new Vector2(1806f, 104f)) + ")");
+                Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.4f);
+                RectTransform bub = Screen.DebugGuideShow("possede_objectif", false);
+                if (bub != null) { yield return new WaitForSecondsRealtime(0.5f); yield return B("possede_bulle_objectif"); Screen.DebugGuideShow(null); yield return null; }
+                else BeauMiss("possede_bulle_objectif (la bulle de Salem ne se pose pas)");
+                yield return Click(new Vector2(1464f, 892f)); yield return new WaitForSecondsRealtime(0.6f);
+                if (Screen.DebugPopupOpen)
+                {
+                    SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                    yield return B("possede_pouvoirs");
+                    Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.4f);
+                }
+                else BeauMiss("possede_pouvoirs (le bouton POUVOIRS n'ouvre rien à ce moment ; dessous : " + HitsAt(new Vector2(1464f, 892f)) + ")");
+            }
+            else BeauMiss("possede_combat, onglet sombre en combat, bulle de l'objectif, POUVOIRS (pas de combat pour le possédé)");
+
+            // SE RÉVÉLER n'est offert qu'à partir de l'étage 2 : la partie continue (héros debout, anges à 1 PV) ; d'autres graines si le possédé est démasqué avant
+            bool revealed = false;
+            int[] more = { 31, 7, 12, 5 };
+            for (int k = 0; k < more.Length && !revealed; k++)
+            {
+                if (k > 0) BeauFresh(more[k]);
+                poss = BeauPoss();
+                if (poss < 0) continue;
+                bool can = _c.AdvanceUntil(poss, v =>
+                {
+                    bool stop = v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow.grid != null && v.flow.grid.canReveal);
+                    if (!stop) BeauImmortal(true);
+                    return stop;
+                }, 60000) && !View(poss).over;
+                if (!can) { Debug.Log("[CLIC] BEAU : graine " + more[k] + ", pas de Révélation possible (démasqué avant, ou partie finie)"); continue; }
+                revealed = true;
+                int loyal = _c.Authority.Players.First(p => p != poss);
+                _c.SelectSeat(poss);
+                yield return BeauCalm(1.8f);
+                Screen.DebugClear();
+                SendMouse(new Vector2(1100f, 400f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return B("possede_combat_se_reveler");
+                Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.4f);
+                yield return B("possede_combat_se_reveler_sur");
+                Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.6f);
+                if (!View(poss).flow.grid.revelation) { BeauMiss("revelation (le second clic ne révèle pas)"); break; }
+                _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(0.7f);
+                yield return B("revelation_bandeau", false);
+                yield return new WaitForSecondsRealtime(3.5f); Settle(); Screen.DebugCloseMemory();
+                SendMouse(new Vector2(1880f, 600f), false, false); yield return new WaitForSecondsRealtime(0.5f);
+                yield return B("revelation_combat_vu_d_un_loyal");
+                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory();
+                yield return B("revelation_combat_vu_du_possede");
+            }
+            if (!revealed) BeauMiss("possede_combat_se_reveler, revelation (aucune des quatre parties n'arrive à une Révélation possible)");
+        }
+
+        /// <summary>Lot BEAU, b et c : une partie de robots sur la grande carte, héros debout ; on s'arrête sur chaque écran pas encore pris
+        /// (Bagage, élection, boule, direction, combats de décors différents, feuille de Victoire, paquets, Tri, coffre, lieux, avis, fin).</summary>
+        private IEnumerator BeauMarche(int me)
+        {
+            const int Bag = (int)Deck.Rules.Flow.FlowPhase.Bag, Elec = (int)Deck.Rules.Flow.FlowPhase.Election, Move = (int)Deck.Rules.Flow.FlowPhase.GrandMap,
+                      Lant = (int)Deck.Rules.Flow.FlowPhase.Lantern, Place = (int)Deck.Rules.Flow.FlowPhase.Place, Info = (int)Deck.Rules.Flow.FlowPhase.MapInfo,
+                      Evt = (int)Deck.Rules.Flow.FlowPhase.Event, Council = (int)Deck.Rules.Flow.FlowPhase.Council;
+            var seen = _beauSeen;
+            int lastNotice = -1;
+            var perFloor = new Dictionary<int, int>();
+            System.Func<PlayerView, string> want = v =>
+            {
+                if (!v.hasFlow || v.flow == null) return null;
+                var f = v.flow; int ph = f.phase;
+                if (ph == Bag) return seen.Contains("bagage") ? null : "bagage";
+                if (ph == Elec && !seen.Contains("election")) return "election";
+                if (ph == Lant && !seen.Contains("boule") && f.grid.chief >= 0 && f.grid.chief != BeauPoss()) return "boule";
+                if (ph == Move && f.grid.steps >= 1 && !seen.Contains("direction") && f.grid.chief >= 0 && f.grid.chief != BeauPoss()) return "direction";
+                if (ph == Move && f.grid.floor >= 1 && !seen.Contains("etage:" + f.grid.floor)) return "etage:" + f.grid.floor;
+                if (v.phase == "Combat" && !v.over && f.combat != null && v.hand.Count > 0 && !v.endedTurn)
+                {
+                    // sur la grande carte toutes les rencontres s'appellent « _carte » : le décor suit le ciel de l'étage (chapitre) ;
+                    // un combat par ciel et par sorte (anges, gardien, sous-boss), plus le combat final
+                    string id = f.combat.final ? "final" : (f.chapterId ?? "") + "_" + BeauKind(f.combat.encounterId);
+                    if (!seen.Contains("combat:" + id)) return "combat:" + id;
+                }
+                if (v.phase == "Reward" && v.rewardPending && f.reward != null)
+                {
+                    if (!seen.Contains("victoire")) return "victoire";
+                    if (!seen.Contains("tri") && f.reward.packs.Any(p => p.sort > 0)) return "tri";
+                }
+                if (ph == Evt && f.evt != null)
+                {
+                    if (f.evt.stage == 2 && f.evt.myRelic == -2 && !seen.Contains("coffre")) return "coffre";
+                    if (f.evt.stage == 3 && !seen.Contains("insigne")) return "insigne";
+                }
+                if (ph == Place && f.grid != null && !string.IsNullOrEmpty(f.grid.placeId))
+                {
+                    string k = "lieu_vote:" + f.grid.placeId;
+                    if (!seen.Contains(k) && (f.grid.placeId == "christ" || seen.Count(x => x.StartsWith("lieu_vote:")) < 3)) return k;
+                }
+                if (ph == Info && f.grid != null && !f.grid.acked)
+                {
+                    string k = "lieu_info:" + f.grid.title;
+                    if (!seen.Contains(k) && seen.Count(x => x.StartsWith("lieu_info:")) < 3) return k;
+                }
+                if (ph != Info && f.notice != null && f.notice.id > lastNotice && CombatScreen.MapScenes.ContainsKey(f.notice.title ?? "") && !seen.Contains("avis")) return "avis";
+                if (ph == Council && f.council != null && f.council.stage == 0 && !seen.Contains("conseil")) return "conseil";
+                return null;
+            };
+            foreach (int seed in new[] { 31, 44, 52, 7 })
+            {
+                // une partie montre trois ciels et Salem : on en rejoue tant qu'il manque des décors, le Tri ou la fin
+                int skies = seen.Where(x => x.StartsWith("combat:") && x != "combat:final").Select(x => x.Substring(7, x.LastIndexOf('_') - 7)).Distinct().Count();
+                if (seen.Contains("fin_de_partie_victoire") && seen.Contains("combat:final") && skies >= 5 && seen.Contains("tri")) break;
+                BeauFresh(seed); lastNotice = -1;
+                Debug.Log("[CLIC] BEAU : partie sur la grande carte, graine " + seed);
+                for (int guard = 0; guard < 400 && !_c.Over; guard++)
+                {
+                    string key = null;
+                    bool got = _c.AdvanceUntil(me, v =>
+                    {
+                        if (v.over) return true;
+                        key = want(v);
+                        if (key != null) return true;
+                        BeauImmortal(true);
+                        return false;
+                    }, 60000);
+                    if (!got) { Debug.Log("[CLIC] BEAU : la partie n'avance plus (graine " + seed + ", phase " + View(me).phase + ")"); break; }
+                    if (View(me).over) { yield return BeauEnd(me); break; }
+                    if (key == null) continue;
+                    int s = BeauLoyal(me);
+                    seen.Add(key);
+                    if (key == "bagage") { _c.SelectSeat(s); yield return BeauCalm(1.5f); yield return B("bagage"); }
+                    else if (key == "election") { _c.SelectSeat(s); yield return BeauCalm(1.4f); yield return B("carte_election_du_chef"); }
+                    else if (key == "boule")
+                    {
+                        int chief = View(me).flow.grid.chief;
+                        int watcher = _c.Authority.Players.First(p => p != chief && p != BeauPoss());
+                        bool b0 = _c.botsForOtherSeats; _c.botsForOtherSeats = false;
+                        _c.SelectSeat(watcher); yield return BeauCalm(1.0f); yield return B("carte_loyal_pendant_la_boule");
+                        _c.SelectSeat(chief); yield return BeauCalm(1.0f); yield return B("carte_chef_boule");
+                        Vector2 ball = Screen.DebugTargetStage("grid:ball");
+                        if (ball.x > -900f)
+                        {
+                            yield return Click(ball); yield return new WaitForSecondsRealtime(1.3f);
+                            SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                            yield return B("carte_chef_boule_chiffre");
+                        }
+                        else BeauMiss("carte_chef_boule_chiffre (la boule n'est pas à l'écran du Chef)");
+                        _c.botsForOtherSeats = b0; _c.SelectSeat(me);
+                    }
+                    else if (key == "direction")
+                    {
+                        int chief = View(me).flow.grid.chief;
+                        int loyal = _c.Authority.Players.First(p => p != chief && p != BeauPoss());
+                        _c.SelectSeat(loyal); yield return BeauCalm(1.2f);
+                        SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                        yield return B("carte_loyal_direction");
+                        _c.SelectSeat(chief); yield return BeauCalm(1.0f);
+                        yield return B("carte_chef_direction");
+                        _c.SelectSeat(me);
+                    }
+                    else if (key.StartsWith("etage:"))
+                    {
+                        _c.SelectSeat(s); yield return BeauCalm(1.4f);
+                        SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                        yield return B("carte_etage_" + (View(s).flow.grid.floor + 1));
+                    }
+                    else if (key.StartsWith("combat:"))
+                    {
+                        var cb = View(me).flow.combat;
+                        int floor = View(me).flow.grid != null ? View(me).flow.grid.floor : 0;
+                        perFloor[floor] = (perFloor.TryGetValue(floor, out int n0) ? n0 : 0) + 1;
+                        yield return BeauCombat(s, cb.final, key.Substring(7), floor);
+                    }
+                    else if (key == "victoire" || key == "tri") yield return BeauVictoire(s, key == "victoire");
+                    else if (key == "coffre") { _c.SelectSeat(s); yield return BeauCalm(2.5f); yield return B("coffre_reliques"); }
+                    else if (key == "insigne") { _c.SelectSeat(s); yield return BeauCalm(2.5f); yield return B("coffre_insigne"); }
+                    else if (key.StartsWith("lieu_vote:"))
+                    {
+                        string pid = key.Substring(10);
+                        _c.SelectSeat(s); yield return BeauCalm(1.4f);
+                        SendMouse(new Vector2(1400f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                        yield return B(pid == "christ" ? "evenement_christ_cosmique" : "carte_lieu_" + BeauSlug(pid));
+                    }
+                    else if (key.StartsWith("lieu_info:"))
+                    {
+                        string title = key.Substring(10);
+                        string id = CombatScreen.MapScenes.TryGetValue(title, out string sid) ? sid : BeauSlug(title);
+                        _c.SelectSeat(s); yield return BeauCalm(1.2f);
+                        SendMouse(new Vector2(1400f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                        Debug.Log("[CLIC] BEAU : compte rendu « " + title + " » : " + string.Join(" / ", View(s).flow.grid.lines));
+                        yield return B("carte_compte_rendu_" + id);
+                    }
+                    else if (key == "avis")
+                    {
+                        lastNotice = View(me).flow.notice.id;
+                        string title = View(me).flow.notice.title;
+                        _c.SelectSeat(me);
+                        for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                        BeauAccept(); yield return new WaitForSecondsRealtime(1.0f);
+                        if (Screen.DebugNoticeSceneId == "") { seen.Remove("avis"); Debug.Log("[CLIC] BEAU : avis « " + title + " » pas ouvert à l'écran (déjà lu)"); }
+                        else
+                        {
+                            SendMouse(new Vector2(1400f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                            yield return B("carte_avis_" + Screen.DebugNoticeSceneId);
+                        }
+                        Screen.DebugDismissNotice();
+                    }
+                    else if (key == "conseil") yield return BeauConseilScreens(me);
+                }
+            }
+            if (!seen.Contains("boule")) BeauMiss("carte du Chef avec la boule (aucune élection n'a donné un Chef loyal)");
+            if (!seen.Contains("direction")) BeauMiss("carte_loyal_direction, carte_chef_direction");
+            if (!seen.Contains("victoire")) BeauMiss("victoire_feuille_du_combat, recompenses_paquets");
+            if (!seen.Contains("tri")) BeauMiss("tri (aucun paquet à Tri sur ces parties)");
+            if (!seen.Contains("coffre")) BeauMiss("coffre_reliques (aucun coffre sur ces parties)");
+            if (!seen.Contains("avis")) BeauMiss("carte_avis (aucun avis de lieu sur ces parties)");
+            if (!seen.Any(x => x.StartsWith("lieu_info:"))) BeauMiss("carte_compte_rendu (aucun lieu à lire sur ces parties)");
+        }
+
+        /// <summary>Lot BEAU : un combat à son premier tour, main pleine, sans bulle ; au premier, en plus : une carte survolée, la pioche
+        /// ouverte, le menu Échap, la carte ouverte par-dessus, le coup d'un ange ; au combat final, la vue du possédé (il tient Melchisédech).</summary>
+        private IEnumerator BeauCombat(int s, bool final, string id, int floor)
+        {
+            var seen = _beauSeen;
+            _beauCombats++;
+            _c.SelectSeat(s);
+            yield return BeauCalm(6.0f); // le bandeau de la voix off a le temps de partir
+            Screen.DebugClear();
+            SendMouse(new Vector2(1100f, 400f), false, false); yield return new WaitForSecondsRealtime(0.5f);
+            var cb = View(s).flow.combat;
+            string name = final ? "combat_final_melchisedech" : "combat_" + _beauCombats.ToString("00") + "_etage" + (floor + 1) + "_" + BeauSlug(id);
+            Debug.Log("[CLIC] BEAU : " + name + " : rencontre « " + id + " », chapitre « " + View(s).flow.chapterId + " », anges " + string.Join(", ", cb.foes.Select(f => f.foeId)) + ", main " + View(s).hand.Count);
+            yield return B(name);
+            if (final)
+            {
+                int poss = BeauPoss();
+                if (poss >= 0 && poss != s)
+                {
+                    _c.SelectSeat(poss); yield return BeauCalm(1.6f);
+                    yield return B("possede_combat_final");
+                    _c.SelectSeat(s); yield return BeauCalm(0.6f);
+                }
+            }
+            if (seen.Add("survol") && Screen.DebugHandCount > 0)
+            {
+                Screen.DebugHover(Mathf.Min(2, Screen.DebugHandCount - 1));
+                yield return new WaitForSecondsRealtime(0.8f);
+                yield return B("combat_carte_survolee");
+                Screen.DebugHover(-1); Screen.DebugClear();
+                yield return new WaitForSecondsRealtime(0.3f);
+            }
+            if (seen.Add("pioche"))
+            {
+                yield return Click(new Vector2(62f, 1008f));
+                yield return new WaitForSecondsRealtime(0.5f);
+                if (Screen.DebugPopupOpen) { SendMouse(new Vector2(1100f, 400f), false, false); yield return new WaitForSecondsRealtime(0.3f); yield return B("pile_de_pioche"); }
+                else BeauMiss("pile_de_pioche (le clic sur la pioche n'ouvre rien)");
+                Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
+            }
+            if (seen.Add("menu"))
+            {
+                Screen.DebugShowMenu(); yield return new WaitForSecondsRealtime(0.7f);
+                yield return B("menu_echap");
+                Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
+            }
+            if (seen.Add("carte_ouverte"))
+            {
+                Screen.DebugMap(true); yield return new WaitForSecondsRealtime(0.6f);
+                yield return B("carte_ouverte_en_combat");
+                Screen.DebugMap(false); yield return new WaitForSecondsRealtime(0.3f);
+            }
+            if (!seen.Contains("coup_ange"))
+            {
+                // comme le test complet : un geste de robot à la fois, jusqu'à voir un héros reculer sous le coup d'un ange
+                for (int round = 0; round < 80; round++)
+                {
+                    if (View(s).phase != "Combat" || View(s).over) break;
+                    BeauImmortal(false);
+                    _c.StepSeat(s); _c.StepOthers(s);
+                    float t2 = Time.realtimeSinceStartup;
+                    while (!Screen.DebugHeroRecoil && Time.realtimeSinceStartup - t2 < (Screen.DebugStrikesPlaying ? 2.5f : 0.9f)) yield return null;
+                    if (!Screen.DebugHeroRecoil) continue;
+                    seen.Add("coup_ange");
+                    yield return B("combat_coup_d_un_ange", false);
+                    yield return new WaitForSecondsRealtime(0.25f);
+                    yield return B("combat_heros_touche", false);
+                    yield return new WaitForSecondsRealtime(1.5f);
+                    break;
+                }
+                if (!seen.Contains("coup_ange")) Debug.Log("[CLIC] BEAU : pas de coup d'ange vu sur ce combat (« " + id + " »)");
+            }
+        }
+
+        /// <summary>Lot BEAU : la feuille de Victoire d'un combat gagné, puis les paquets de cartes ; un paquet à Tri ouvre « LE TRI ».</summary>
+        private IEnumerator BeauVictoire(int s, bool sheet)
+        {
+            var seen = _beauSeen;
+            _c.SelectSeat(s);
+            BeauAccept(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            SendMouse(new Vector2(960f, 1060f), false, false);
+            if (sheet)
+            {
+                for (float w = 0f; !Screen.DebugPvShown && w < 4f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                yield return new WaitForSecondsRealtime(2.6f);
+                Settle(); Screen.DebugCloseMemory(); yield return null;
+                Debug.Log("[CLIC] BEAU : feuille de Victoire (procès-verbal à l'écran : " + Screen.DebugPvShown + ")");
+                yield return B("victoire_feuille_du_combat");
+            }
+            float t0 = Time.realtimeSinceStartup;
+            while (Time.realtimeSinceStartup - t0 < 12f && Screen.DebugTargetStage("reward:0").x < -900f)
+            {
+                Settle(); Screen.DebugCloseMemory(); Screen.DebugSkipEndIntro();
+                if (Screen.DebugPvShown) yield return Click(new Vector2(1835f, 950f));
+                yield return new WaitForSecondsRealtime(0.5f);
+            }
+            yield return new WaitForSecondsRealtime(2.0f);
+            SendMouse(new Vector2(1880f, 600f), false, false); yield return new WaitForSecondsRealtime(0.4f);
+            if (Screen.DebugTargetStage("reward:0").x < -900f) { if (sheet) BeauMiss("recompenses_paquets (les paquets ne viennent pas après la feuille)"); yield break; }
+            if (sheet) yield return B("recompenses_paquets");
+            var packs = View(s).flow.reward.packs;
+            int pi = packs.FindIndex(p => p.sort > 0);
+            if (pi < 0 || seen.Contains("tri_fait") || Screen.DebugTargetStage("reward:" + pi).x < -900f) yield break;
+            seen.Add("tri"); seen.Add("tri_fait");
+            yield return Click(Screen.DebugTargetStage("reward:" + pi));
+            yield return new WaitForSecondsRealtime(1.2f);
+            if (!Screen.DebugTriOpen) { BeauMiss("tri (PRENDRE un paquet à Tri n'ouvre pas « LE TRI »)"); yield break; }
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.4f);
+            yield return B("tri");
+            for (int k = 0; k < Screen.DebugTriCards && Screen.DebugTriPicked < Screen.DebugTriNeed; k++)
+            {
+                Vector2 cp = Screen.DebugTargetStage("tri:carte" + k);
+                if (cp.x < -900f) continue;
+                yield return Click(cp); yield return new WaitForSecondsRealtime(0.3f);
+            }
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.4f);
+            yield return B("tri_cartes_cochees");
+            Vector2 go = Screen.DebugTargetStage("tri:sortir");
+            if (go.x > -900f) { yield return Click(go); yield return new WaitForSecondsRealtime(1.2f); }
+        }
+
+        /// <summary>Lot BEAU : l'écran de fin de partie (victoire ou défaite), et « Nouveau héros » s'il se pose dessus.</summary>
+        private IEnumerator BeauEnd(int me)
+        {
+            int s = BeauLoyal(me);
+            _c.SelectSeat(s);
+            for (float w = 0f; (FilmPlayer.Playing || _c.Ui.CinematicPlaying) && w < 8f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            yield return new WaitForSecondsRealtime(2.5f);
+            Screen.DebugSkipEndIntro();
+            yield return new WaitForSecondsRealtime(1.5f);
+            Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+            var over = View(s).hasFlow ? View(s).flow.over : null;
+            string nm = over != null && over.winner == "restes" ? "fin_de_partie_victoire" : "fin_de_partie_defaite";
+            Debug.Log("[CLIC] BEAU : fin de partie « " + (over != null ? over.winner + " · " + over.title : "?") + " »");
+            if (Screen.DebugUnlockOpen)
+            {
+                if (_beauSeen.Add("nouveau_heros")) yield return B("nouveau_heros");
+                Vector2 cont = Screen.DebugTargetStage("unlock:continuer");
+                if (cont.x > -900f) { yield return Click(cont); yield return new WaitForSecondsRealtime(0.8f); }
+            }
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            if (_beauSeen.Add(nm)) yield return B(nm);
+        }
+
+        /// <summary>Lot BEAU : le hall du Carole Hotel, le bazar de Salem, l'amélioration d'une carte, le Manchot (de près, roues qui tournent, tirage).</summary>
+        private IEnumerator BeauHotel(int me)
+        {
+            BeauFresh(43);
+            bool b0 = _c.botsForOtherSeats; _c.botsForOtherSeats = false;
+            var game = _c.Authority.Game;
+            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+            game.ForceHotel();
+            foreach (var l in game.Run.Party) l.Gold = 200;
+            int s = BeauLoyal(me), other = _c.Authority.Players.First(p => p != s);
+            _c.SelectSeat(other); _c.SelectSeat(s);
+            yield return BeauCalm(3.4f);
+            if (View(s).phase != "Camp") { BeauMiss("hotel_hall, bazar, amélioration, Manchot (l'hôtel ne s'ouvre pas : phase " + View(s).phase + ")"); _c.botsForOtherSeats = b0; yield break; }
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            yield return B("hotel_hall");
+            Screen.DebugHotel(1); yield return new WaitForSecondsRealtime(0.9f);
+            yield return B("hotel_bazar_de_salem");
+            Screen.DebugHotel(2); yield return new WaitForSecondsRealtime(0.9f);
+            yield return B("hotel_amelioration");
+            Screen.DebugHotel(3); yield return new WaitForSecondsRealtime(0.9f);
+            yield return B("hotel_manchot");
+            yield return Click(ManchotButton); yield return new WaitForSecondsRealtime(0.7f);
+            yield return B("hotel_manchot_roues", false);
+            for (float w = 0f; !Screen.DebugSlotRevealed && w < 6f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+            yield return new WaitForSecondsRealtime(0.6f);
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            yield return B("hotel_manchot_tirage");
+            Screen.DebugHotel(0); yield return new WaitForSecondsRealtime(0.4f);
+            _c.botsForOtherSeats = b0;
+        }
+
+        /// <summary>Lot BEAU : le Conseil, s'il n'est pas venu pendant la partie sur la grande carte : on l'ouvre de force après quelques combats.</summary>
+        private IEnumerator BeauConseil(int me)
+        {
+            if (_beauSeen.Contains("conseil")) yield break;
+            BeauFresh(43);
+            bool met = _c.AdvanceUntil(me, v =>
+            {
+                if (v.over || (v.hasFlow && v.flow.phase == 9 && v.flow.council.stage == 0)) return true;
+                BeauImmortal(true);
+                return v.hasFlow && v.flow.reports != null && v.flow.reports.Count >= 2 && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Combat && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Reward;
+            }, 20000) && !View(me).over;
+            if (met && !(View(me).flow.phase == 9)) { _c.Authority.Game.ForceCouncil(); _c.SelectSeat(me); }
+            if (!(View(me).hasFlow && View(me).flow.phase == 9 && View(me).flow.council.stage == 0)) { BeauMiss("conseil_bilan, conseil_election_du_chef, conseil_atouts (le Conseil ne s'ouvre pas : phase " + View(me).phase + ")"); yield break; }
+            _beauSeen.Add("conseil");
+            yield return BeauConseilScreens(me);
+        }
+
+        /// <summary>Lot BEAU : le Bilan, l'élection du Chef, un Atout sur la table. Les robots attendent ; les autres sièges votent par le test.</summary>
+        private IEnumerator BeauConseilScreens(int me)
+        {
+            System.Func<PlayerView, int, bool> at = (v, st) => v.hasFlow && !v.over && v.flow.phase == 9 && v.flow.council.stage == st;
+            System.Func<int, int, PlayerIntent> vote = (p, a) => PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.Council, a);
+            bool b0 = _c.botsForOtherSeats; _c.botsForOtherSeats = false;
+            var others = _c.Authority.Players.Where(p => p != me).ToList();
+            _c.SelectSeat(me);
+            yield return BeauCalm(2.0f);
+            yield return Move(new Vector2(960f, 330f)); yield return new WaitForSecondsRealtime(1.0f);
+            yield return B("conseil_bilan");
+            foreach (int p in _c.Authority.Players) _c.Authority.Submit(vote(p, 0));
+            _c.SelectSeat(me);
+            yield return new WaitForSecondsRealtime(1.6f);
+            if (at(View(me), 1))
+            {
+                foreach (int p in others)
+                {
+                    var mine = View(p).flow.council.candidates.FirstOrDefault(o => o.index == me && o.allowed);
+                    var any = View(p).flow.council.candidates.FirstOrDefault(o => o.index >= 0 && o.allowed);
+                    if (mine != null || any != null) _c.Authority.Submit(vote(p, mine != null ? me : any.index));
+                }
+                _c.SelectSeat(me);
+                yield return BeauCalm(1.0f);
+                yield return Move(new Vector2(960f, 330f)); yield return new WaitForSecondsRealtime(1.0f);
+                yield return B("conseil_election_du_chef");
+                var mineAny = View(me).flow.council.candidates.FirstOrDefault(o => o.index >= 0 && o.allowed);
+                _c.Authority.Submit(vote(me, mineAny != null ? mineAny.index : -1));
+                _c.SelectSeat(me);
+                yield return new WaitForSecondsRealtime(0.8f);
+            }
+            else BeauMiss("conseil_election_du_chef (étape " + (View(me).hasFlow && View(me).flow.council != null ? View(me).flow.council.stage : -1) + " après le Bilan)");
+            if (at(View(me), 2))
+            {
+                foreach (int p in others)
+                {
+                    var any = View(p).flow.council.candidates.FirstOrDefault(o => o.index >= 0 && o.allowed);
+                    if (any != null) _c.Authority.Submit(vote(p, any.index));
+                }
+                _c.SelectSeat(me);
+                yield return BeauCalm(1.0f);
+                yield return Move(new Vector2(960f, 330f)); yield return new WaitForSecondsRealtime(1.0f);
+                yield return B("conseil_atouts");
+            }
+            else BeauMiss("conseil_atouts (étape " + (View(me).hasFlow && View(me).flow.council != null ? View(me).flow.council.stage : -1) + " après le Chef)");
+            _c.botsForOtherSeats = b0;
+            _c.SelectSeat(me);
+        }
+
+        /// <summary>Lot BEAU, d : des événements dans leur lieu (robots en attente), un compte rendu d'événement, puis le Christ cosmique
+        /// (un lieu de la grande carte : des parties de robots jusqu'à tomber dessus) si la partie de la grande carte ne l'a pas croisé.</summary>
+        private IEnumerator BeauEvenements(int me)
+        {
+            BeauFresh(43);
+            bool b0 = _c.botsForOtherSeats; _c.botsForOtherSeats = false;
+            var game = _c.Authority.Game;
+            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+            int s = BeauLoyal(me), other = _c.Authority.Players.First(p => p != s);
+            yield return Move(new Vector2(1400f, 160f));
+            foreach (string id in BeauEvents)
+            {
+                game.ForceEvent(id);
+                _c.SelectSeat(other); _c.SelectSeat(s);
+                yield return BeauCalm(1.5f);
+                var e = View(s).flow.evt;
+                if (e == null || e.id != id) { BeauMiss((id == "jugement" ? "jugement" : "evenement_" + id) + " (à l'écran : « " + (e != null ? e.id : "rien") + " », phase " + View(s).flow.phase + ")"); continue; }
+                var spec = CombatScreen.SceneOf(id);
+                if (spec == null || spec.layout != "objets") yield return new WaitForSecondsRealtime(2.4f); // les cartes des joueurs entrent en marchant
+                Debug.Log("[CLIC] BEAU : événement « " + e.title + " » (" + id + "), dans son lieu : " + Screen.DebugSceneOn + " (« " + Screen.DebugSceneId + " »)");
+                yield return B(id == "jugement" ? "jugement" : "evenement_" + id);
+            }
+            // un compte rendu : toute la table prend la première réponse de la Balance
+            game.ForceEvent("balance");
+            _c.SelectSeat(other); _c.SelectSeat(s);
+            yield return BeauCalm(1.2f);
+            var eb = View(s).flow.evt;
+            if (eb != null && eb.id == "balance" && eb.options.Count > 0)
+            {
+                int opt = eb.options[0].index;
+                yield return Click(Screen.DebugTargetStage("event:" + opt));
+                yield return new WaitForSecondsRealtime(0.8f);
+                yield return Move(new Vector2(1400f, 160f));
+                yield return B("evenement_balance_mon_choix");
+                VoteAll(s, Deck.Rules.Flow.IntentKind.VoteEvent, p => opt);
+                for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 10f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                BeauAccept(); yield return new WaitForSecondsRealtime(1.6f);
+                var nt = View(s).flow.notice;
+                Debug.Log("[CLIC] BEAU : après les votes de la Balance : phase " + View(s).flow.phase + ", avis « " + (nt != null ? nt.title : "") + " »");
+                yield return B("evenement_compte_rendu");
+                Screen.DebugDismissNotice();
+            }
+            else BeauMiss("evenement_compte_rendu (la Balance ne s'ouvre pas)");
+            _c.botsForOtherSeats = b0;
+            if (!_beauSeen.Contains("lieu_vote:christ"))
+            {
+                const int PlacePh = (int)Deck.Rules.Flow.FlowPhase.Place;
+                bool ok = false;
+                for (int seed = 31; seed < 61 && !ok; seed++)
+                {
+                    BeauFresh(seed);
+                    ok = _c.AdvanceUntil(me, v => { if (v.over) return true; if (v.hasFlow && v.flow.phase == PlacePh && v.flow.grid.placeId == "christ") return true; BeauImmortal(true); return false; }, 6000) && !View(me).over;
+                }
+                if (ok)
+                {
+                    _beauSeen.Add("lieu_vote:christ");
+                    s = BeauLoyal(me);
+                    _c.SelectSeat(s); yield return BeauCalm(1.6f);
+                    SendMouse(new Vector2(1400f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                    yield return B("evenement_christ_cosmique");
+                }
+                else BeauMiss("evenement_christ_cosmique (30 parties de robots sans tomber sur sa case)");
+            }
+        }
+
+        /// <summary>Lot BEAU, c : l'enquête, sur l'ancienne carte comme dans le test complet : une épreuve, la Veillée, le tableau d'enquête,
+        /// les dépositions, le vote du tribunal.</summary>
+        private IEnumerator BeauEnquete(int me)
+        {
+            ArcanaAuthority.GrandMapMode = false; _c.fullGame = false;
+            int vigilSeed = -1;
+            foreach (int sd in new[] { 11, 5, 3, 13, 21, 29, 34, 42, 7, 9, 17, 19, 23, 27, 31 })
+            {
+                _c.NewGame(sd);
+                if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 8 && !v.flow.vigil.ready) && View(me).flow.reports.Count > 0) { vigilSeed = sd; break; }
+            }
+            Debug.Log("[CLIC] BEAU : enquête, graine " + vigilSeed + " (la première qui arrive à la Veillée)");
+            if (vigilSeed < 0) { BeauMiss("epreuve, veillee, tableau d'enquête, tribunal (aucune partie de robots n'arrive à la Veillée)"); yield break; }
+            BeauFresh(vigilSeed);
+            yield return new WaitForSecondsRealtime(0.5f);
+            if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 7 && v.flow.trial.iAct && v.flow.trial.myPick == -2))
+            {
+                _c.SelectSeat(me);
+                yield return BeauCalm(2.6f);
+                Debug.Log("[CLIC] BEAU : épreuve « " + View(me).flow.trial.title + " » (écran " + Screen.DebugClueScreen + ")");
+                yield return B("epreuve");
+            }
+            else BeauMiss("epreuve (pas d'épreuve sur cette partie)");
+            if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 8 && !v.flow.vigil.ready))
+            {
+                _c.SelectSeat(me);
+                yield return BeauCalm(2.6f);
+                yield return B("veillee");
+                Screen.DebugOpenCarnet(); yield return new WaitForSecondsRealtime(0.6f);
+                yield return B("tableau_d_enquete");
+                Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
+            }
+            else BeauMiss("veillee, tableau_d_enquete");
+            System.Func<PlayerView, bool> atDepositions = v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 0 && !v.flow.tribunal.deposed;
+            bool tribunal = _c.AdvanceUntil(me, atDepositions);
+            for (int ts = 1; !tribunal && ts <= 10; ts++)
+            {
+                BeauFresh(vigilSeed + 37 * ts);
+                tribunal = _c.AdvanceUntil(me, atDepositions);
+            }
+            if (!tribunal) { BeauMiss("tribunal_depositions, tribunal_vote (aucune partie n'arrive au tribunal)"); yield break; }
+            _c.SelectSeat(me);
+            yield return BeauCalm(2.6f);
+            yield return B("tribunal_depositions");
+            _c.StepSeat(me);
+            if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 1))
+            {
+                _c.SelectSeat(me);
+                yield return BeauCalm(3.0f);
+                if (Screen.DebugShareTicketOpen) Screen.DebugCloseShare();
+                yield return B("tribunal_depositions_montrees");
+                var keys = Screen.DebugVoteCards.Keys.ToList();
+                if (View(me).flow.tribunal.myVote == -2 && keys.Count >= 1)
+                {
+                    Screen.DebugVotePreview = true;
+                    yield return Click(Screen.DebugVoteCards[keys[0]]);
+                    yield return new WaitForSecondsRealtime(0.9f);
+                    yield return Move(new Vector2(960f, 330f));
+                    yield return B("tribunal_vote");
+                    Screen.DebugVotePreview = false;
+                }
+                else BeauMiss("tribunal_vote (pas de carte à cliquer)");
+            }
+            else BeauMiss("tribunal_depositions_montrees, tribunal_vote");
+        }
+
+        /// <summary>Lot BEAU : la défaite (la table tombe au premier combat, sur la grande carte) ; puis, si la partie de la grande carte
+        /// n'est pas allée au bout, le combat final et la victoire sur une partie courte de l'ancienne carte.</summary>
+        private IEnumerator BeauFins(int me)
+        {
+            if (!_beauSeen.Contains("fin_de_partie_defaite"))
+            {
+                bool done = false;
+                foreach (int seed in new[] { 31, 7, 12 })
+                {
+                    BeauFresh(seed);
+                    if (!(_c.AdvanceUntil(me, v => v.over || v.phase == "Combat", 12000) && !View(me).over)) continue;
+                    yield return BeauCalm(1.0f);
+                    if (!_c.AdvanceUntil(me, v => { BeauDoom(); return v.over; }, 12000)) continue;
+                    yield return BeauEnd(me);
+                    done = true;
+                    break;
+                }
+                if (!done) BeauMiss("fin_de_partie_defaite (la table ne tombe pas)");
+            }
+            if (!_beauSeen.Contains("fin_de_partie_victoire") || !_beauSeen.Contains("combat:final"))
+            {
+                ArcanaAuthority.GrandMapMode = false; _c.fullGame = false;
+                bool done = false;
+                foreach (int seed in new[] { 11, 13, 21, 5 })
+                {
+                    BeauFresh(seed);
+                    bool ready = _c.AdvanceUntil(me, v =>
+                    {
+                        if (v.over || (v.phase == "Combat" && _c.Authority.Game.Final && v.hand.Count > 0 && !v.endedTurn)) return true;
+                        BeauImmortal(true);
+                        return false;
+                    }, 20000) && !View(me).over;
+                    if (!ready) continue;
+                    if (_beauSeen.Add("combat:final")) yield return BeauCombat(BeauLoyal(me), true, "final", 0);
+                    if (!_c.AdvanceUntil(me, v => { BeauImmortal(true); return v.over; }, 12000)) continue;
+                    yield return BeauEnd(me);
+                    done = true;
+                    break;
+                }
+                if (!done) BeauMiss("combat_final_melchisedech, fin_de_partie_victoire (aucune partie courte n'arrive au combat final)");
+            }
+        }
+
         private readonly List<string> _hitsShot = new List<string>();
         private bool _deathSeen;
         private bool _forcing;
@@ -4390,6 +5234,7 @@ namespace Deck.UI
             {
                 yield return null;
                 if (_c == null || _c.Ui == null || Screen == null) continue;
+                if (_beau != null) { lastHit = Screen.DebugLastHeroHitAt; lastDeath = Screen.DebugLastDeathAt; continue; } // lot BEAU : il prend ses images lui-même
                 if (Screen.DebugLastHeroHitAt != lastHit)
                 {
                     lastHit = Screen.DebugLastHeroHitAt;
@@ -4441,9 +5286,11 @@ namespace Deck.UI
             RenderTexture.active = null;
             cam.targetTexture = null;
             cam.aspect = aspect;
-            string path = Path.GetFullPath(Path.Combine(_dir, name));
+            // lot BEAU : tout part en JPEG (qualité 88) dans son dossier, sous le nom seul du fichier
+            string path = _beau != null ? Path.Combine(_beau, Path.GetFileNameWithoutExtension(name) + ".jpg") : Path.GetFullPath(Path.Combine(_dir, name));
             Directory.CreateDirectory(Path.GetDirectoryName(path));
-            File.WriteAllBytes(path, tex.EncodeToPNG());
+            File.WriteAllBytes(path, _beau != null ? tex.EncodeToJPG(88) : tex.EncodeToPNG());
+            if (_beau != null) { _beauShots.Add(Path.GetFileName(path)); Debug.Log("[CLIC] BEAU : capture " + Path.GetFileName(path)); }
             Destroy(rt);
             Destroy(tex);
             if (parked) Screen.SimulatedPointer = null;
