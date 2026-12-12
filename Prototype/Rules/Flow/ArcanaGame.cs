@@ -71,6 +71,9 @@ namespace Deck.Rules.Flow
         private readonly List<string> _usedEvents = new List<string>();
         // hôtel
         private sealed class ShopItem { public string Kind; public ArcanaCard Card; public Mention Mention; public Fiole Fiole; public int Price; public bool Sold; }
+        /// Pour le simulateur : passages à l'hôtel (un par joueur), taille des decks et or à l'arrivée, Grands Oublis achetés et cartes oubliées.
+        public int HotelSeatVisits, TrimsBought, TrimCut;
+        public long HotelDeckSum, HotelGoldSum;
         private int[] _hotelAction = new int[0];
         private bool[] _hotelReady = new bool[0];
         private List<ShopItem>[] _shop = new List<ShopItem>[0];
@@ -1276,8 +1279,10 @@ namespace Deck.Rules.Flow
                 }
                 foreach (Fiole f in Run.FioleStock(2)) items.Add(new ShopItem { Kind = "fiole", Fiole = f, Price = Run.FiolePrice(f) });
                 items.Add(new ShopItem { Kind = "retrait", Price = FlowContent.RemovePrice });
+                if (Cat.Balance.TrimKeep > 0) items.Add(new ShopItem { Kind = "grand_oubli", Price = Cat.Balance.TrimPrice });
                 items.Add(new ShopItem { Kind = "soin", Price = Cat.Balance.HotelNightPrice });
                 _shop[i] = items;
+                HotelSeatVisits++; HotelDeckSum += Run.Party[i].Deck.Count; HotelGoldSum += Run.Party[i].Gold;
             }
             SlotVisit();   // le Manchot, la machine à sous du hall (ArcanaGame.Slot.cs)
             Say("hotel", between ? "Le Carole Hotel. La Taupe a gardé vos chambres." : "Le Carole Hotel. Une chambre, une soupe, un comptoir.");
@@ -1310,6 +1315,18 @@ namespace Deck.Rules.Flow
                         else if (item.Kind == "mention")
                         {
                             if (it.b < 0 || it.b >= l.Deck.Count || !Run.BuyMention(p, it.b, item.Mention.Id)) return false;
+                        }
+                        else if (item.Kind == "grand_oubli")
+                        {
+                            // le Grand Oubli : pts = les places des cartes gardées (exactement Balance.TrimKeep)
+                            int before = l.Deck.Count;
+                            if (!Run.Trim(p, it.pts)) return false;
+                            l.Gold -= item.Price;
+                            int cut = before - l.Deck.Count;
+                            TrimsBought++; TrimCut += cut;
+                            // pour lui seul : actor = lui, amount = les cartes oubliées
+                            _events.Add(new FlowEvent { kind = "grand_oubli", vis = 1, forPlayer = p, actor = p, amount = cut, key = "grand_oubli",
+                                text = "Salem prend " + cut + " cartes et les range au fond de son armoire. Il t'en reste " + l.Deck.Count + "." });
                         }
                         else if (item.Kind == "soin")
                         {
@@ -1851,6 +1868,14 @@ namespace Deck.Rules.Flow
                         sv.id = "nuit"; sv.name = "Une nuit de plus"; sv.heal = NightHeal(seat);
                         sv.text = "La Taupe te garde ta chambre : +" + sv.heal + " PV. Une fois par passage.";
                         sv.full = Run.Party[seat].Hp >= Run.MaxHpOf(seat);
+                    }
+                    else if (s.Kind == "grand_oubli")
+                    {
+                        int n = Cat.Balance.TrimKeep;
+                        sv.id = "grand_oubli"; sv.name = "Le Grand Oubli"; sv.keep = n;
+                        sv.text = "Ne garde que " + n + " cartes de ton deck, celles que tu choisis. Les autres sont oubliées pour de bon.";
+                        sv.full = me.Deck.Count <= n;
+                        if (!sv.full && !s.Sold) sv.keepHint = Run.TrimHint(seat);
                     }
                     else { sv.id = "retrait"; sv.name = "Oublier une carte"; sv.text = "Retire une carte de ton deck, pour de bon."; sv.needsCard = true; }
                     v.hotel.shop.Add(sv);
