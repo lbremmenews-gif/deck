@@ -1,10 +1,10 @@
 # Rend toutes les versions des films, une par tablée (et par possédé pour la fusion et la fin), avec leur son.
 #   python3 lot.py                  → tout (on peut l'arrêter et le relancer : ce qui est fini n'est pas refait)
-#   python3 lot.py intro            → seulement les intros (ou : fusion, fin, revelation, delivrance, defaite ; ces trois-là ne sont pas dans « tout »)
+#   python3 lot.py intro            → seulement les intros (ou : fusion, fin, revelation, delivrance, defaite, passage ; ces quatre-là ne sont pas dans « tout »)
 #   python3 lot.py tout serpent-crapaud-rat-hibou   → seulement cette tablée
 # Sortie : lot/intro_<tablée>.mp4, lot/fusion_<tablée>_<possédé>.mp4, lot/fin_<tablée>_<possédé>.mp4
 # <tablée> : ses classes dans l'ordre serpent, crapaud, rat, hibou, poisson, chien, jointes par « - ».
-# Avant : python3 son_intro.py toutes ; python3 son_fusion.py ; python3 son_victoire.py porteur_devant ; python3 son_victoire.py porteur_milieu ; python3 son_revelation.py tous ; python3 son_delivrance.py tous ; python3 son_defaite.py tous
+# Avant : python3 son_intro.py toutes ; python3 son_fusion.py ; python3 son_victoire.py porteur_devant ; python3 son_victoire.py porteur_milieu ; python3 son_revelation.py tous ; python3 son_delivrance.py tous ; python3 son_defaite.py tous ; python3 son_passage.py toutes
 import itertools, json, os, subprocess, sys, time
 
 ICI = os.path.dirname(os.path.abspath(__file__)); os.chdir(ICI)
@@ -14,6 +14,7 @@ BASE = ['snake', 'toad', 'rat', 'owl']
 SEQ = ['owl', 'snake', 'fish', 'dog', 'toad', 'rat']          # comme victoire.js : l'ordre des alliés
 CARRY = ['toad', 'dog', 'owl', 'rat', 'snake', 'fish']        # qui porte la Taupe : le premier présent
 CRF = os.environ.get('CRF', '34'); PRESET = os.environ.get('PRESET', 'slow')
+PASSAGES = [(2, 1), (2, 2), (2, 3), (2, 4), (2, 5), (3, 6)]   # (étage d'arrivée, lieu) : le jeu a trois étages (GrandMapRules.Floors), le dernier est Salem
 SORTIE = os.path.join(ICI, 'lot'); os.makedirs(SORTIE, exist_ok=True)
 JOURNAL = os.path.join(SORTIE, 'journal.txt')
 
@@ -35,6 +36,8 @@ def travaux(quoi='tout', seule=None):
         if seule and k != seule: continue
         opt = {'party': ','.join(p)}
         if quoi in ('tout', 'intro'): out.append(('intro_%s' % k, 'intro', opt, 'out/intro_%s.wav' % k))
+        if quoi == 'passage':      # le passage d'un étage à l'autre : une version par étage d'arrivée (étage 2 : un des cinq premiers lieux ; étage 3 : Salem)
+            for etage, lieu in PASSAGES: out.append(('passage_%s_%d_%d' % (k, etage, lieu), 'passage', dict(opt, floor=etage, theme=lieu), 'out/passage_%s_%d.wav' % (k, lieu)))
         for poss in p:
             o = dict(opt, poss=poss)
             if quoi in ('tout', 'fusion'): out.append(('fusion_%s_%s' % (k, CLASSE[poss]), 'fusion', o, 'out/fusion.wav'))

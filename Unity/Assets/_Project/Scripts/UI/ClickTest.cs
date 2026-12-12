@@ -2789,13 +2789,14 @@ namespace Deck.UI
                     _c.NewGame(seed);
                     foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
                     int scenes = Screen.DebugGridFloorScenes; // avant d'avancer : la vue du nouvel étage arrive pendant AdvanceUntil
+                    int films = Screen.DebugPassageFilms;
                     if (!second && _c.AdvanceUntil(me, v => v.hasFlow && v.flow.grid.on && v.flow.grid.floor == 1 && (v.flow.phase == Elec || v.flow.phase == Lant || v.flow.phase == Move), 60000))
                     {
                         second = true;
                         _c.SelectSeat(me);
                         Settle(); yield return new WaitForSecondsRealtime(0.9f);
                         Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
-                        Check(Screen.DebugGridFloorScenes >= scenes + 1, "en arrivant au deuxième étage, sa pancarte passe devant (« " + Screen.DebugGridFloorLine + " »)");
+                        Check(Screen.DebugGridFloorScenes >= scenes + 1 || Screen.DebugPassageFilms > films, "en arrivant au deuxième étage, sa pancarte passe devant, ou le film du passage (« " + Screen.DebugGridFloorLine + " », film « " + Screen.DebugPassageFilm + " »)");
                         if (Screen.DebugGridStepOpen) yield return Shot("../grande-carte/unity_etage_2_pancarte.png", false);
                         Check(Screen.DebugGridFloorNow == 2 && View(me).flow.grid.strokes.Count == 0, "l'échelle cercle le deuxième étage, et les traits de feutre de l'étage d'avant sont effacés (étage cerclé : " + Screen.DebugGridFloorNow + ")");
                         SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
