@@ -394,7 +394,7 @@ namespace Deck.UI
             TableName -= onName; TableReady -= onReady; TablePick -= onPick; TableLeave -= onLeave;
             EndTable();
             yield return null; yield return null;
-            NameCheck(_nameField == null && _nameHolder == null && _current == Page.Title, "en quittant la table, la case s'en va");
+            NameCheck(_nameField == null && _nameHolder == null && (_current == Page.Title || _current == Page.Cover), "en quittant la table, la case s'en va");
             Debug.Log("[NOM] bilan : " + _nameOk + " OK, " + _nameKo + " échec(s)");
             Application.Quit(_nameKo == 0 ? 0 : 1);
         }

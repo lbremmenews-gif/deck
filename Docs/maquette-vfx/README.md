@@ -438,3 +438,12 @@ Dans les 37 décors « à feuille » (`Resources/Decors/scene_<lieu>.jpg`), la f
 - Les 37 images ont été retouchées directement, sans nouvel export : entre les rangées 56 et 280, les 20 premières colonnes sont refaites (papier renvoyé en miroir depuis sa droite pour garder le grain, traits du haut et du bas prolongés jusqu'au bord). Le reste de l'image est réencodé avec les mêmes tables (écart mesuré hors de la zone : 48 à 59 dB).
 - `scenekit.js` (`FICHE.x0 = -16`) dessine la feuille de la même façon pour un prochain export ; `FICHE.vu` garde l'ancien bord pour l'ombre, le dégradé et le ruban.
 - Contrôle : aucune des 37 images n'a plus de trait sombre à x 11 entre les rangées 100 et 270 ; planches des coins regardées une à une.
+
+## Le menu principal est le Livre (12 décembre)
+
+Demande de Loïc : « l'écran du menu principal soit le livre, qu'on clique sur l'œil pour ouvrir le livre et qu'on choisisse si on veut jouer seul ou à plusieurs », puis le choix des héros, l'intro, la cinématique qui désigne le possédé, et le jeu.
+
+- `livremenu.js` (`node livremenu.js <Resources> [maquettes]`) dessine quatre pièces : `Decors/menu_table.jpg` (la table), `Ui/livre_couverture.png` (le livre fermé, 1300 x 900, œil sans pupille en (640, 372), dos à 44 px du bord gauche), `Ui/livre_pupille.png` (la pupille qui suit la souris), `Decors/livre_ouvert.png` (le cadre du livre ouvert, 1920 x 1080, pages transparentes de (40, 30) à (1880, 1046), pli à x 960). Deux maquettes : `menu_livre_ferme`, `menu_livre_ouvert`.
+- `TitleMenu.Book.cs` : au lancement le Livre est fermé (page `Cover`) ; un clic sur l'œil (ou Entrée) l'ouvre en 0,8 s ; l'ancien écran de démarrage est réduit à la place des deux pages, le titre et les cinq choix tiennent sur la page de gauche (milieu x 500, choix à y 590 + 58 par ligne). Échap devant le menu referme le Livre. S'il manque un dessin, l'écran de démarrage s'affiche comme avant.
+- `GreyboxUI.Films.cs` : l'intro part au début de la partie, avant la cinématique de la possession, qui attend sa fin (ou qu'on la passe) ; le rôle du possédé ne se lit qu'après.
+- Contrôle : `-deck-title-shots` (captures `unity_couverture.png`, `unity_livre_s_ouvre.png`, `unity_demarrage.png`).
