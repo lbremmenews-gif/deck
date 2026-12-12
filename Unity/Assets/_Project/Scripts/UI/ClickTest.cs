@@ -4474,6 +4474,7 @@ namespace Deck.UI
             BeauAccept();
             if (!keepNotice) Screen.DebugDismissNotice();
             Screen.DebugCloseMemory();
+            if (Screen.DebugShareTicketOpen) Screen.DebugCloseShare(); // un billet « … te montre une fiche » ne reste pas sur la capture
             yield return null;
         }
 
@@ -4507,6 +4508,7 @@ namespace Deck.UI
                 ("la partie sur la grande carte", () => BeauMarche(me)),
                 ("les fonds peints des combats", () => BeauFonds(me)),
                 ("le Carole Hotel", () => BeauHotel(me)),
+                ("les mentions du bazar", () => BeauBazar(me)),
                 ("le Conseil", () => BeauConseil(me)),
                 ("les événements", () => BeauEvenements(me)),
                 ("l'enquête", () => BeauEnquete(me)),
@@ -4594,6 +4596,10 @@ namespace Deck.UI
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                     if (done != null && done.used)
                     {
+                        // le bandeau « QUELQUE CHOSE D'HORRIBLE VA SE PASSER » passe d'abord
+                        yield return new WaitForSecondsRealtime(1.0f);
+                        for (float w = 0f; Screen.DebugOmenOpen && w < 8f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                        yield return new WaitForSecondsRealtime(0.6f);
                         SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.4f);
                         yield return B("possede_carte_apres_sabotage");
                         yield return Click(new Vector2(1806f, 104f)); yield return new WaitForSecondsRealtime(0.6f);
@@ -4931,6 +4937,10 @@ namespace Deck.UI
                 {
                     _c.SelectSeat(poss); yield return BeauCalm(1.6f);
                     yield return B("possede_combat_final");
+                    // « TES BONUS » : une plaque, le détail en bulle au survol
+                    yield return Move(new Vector2(150f, 304f)); yield return new WaitForSecondsRealtime(1.3f);
+                    yield return B("possede_combat_final_bonus_survole");
+                    SendMouse(new Vector2(1100f, 400f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                     _c.SelectSeat(s); yield return BeauCalm(0.6f);
                 }
             }
@@ -5081,6 +5091,95 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.6f);
             SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
             yield return B("hotel_manchot_tirage");
+            Screen.DebugHotel(0); yield return new WaitForSecondsRealtime(0.4f);
+            _c.botsForOtherSeats = b0;
+        }
+
+        /// <summary>Ouvre le bazar de Salem d'une partie neuve (graine donnée) pour un siège loyal, 200 pièces en poche. Rend le siège, -1 si l'hôtel ne s'ouvre pas.</summary>
+        private int BeauOpenBazar(int me, int seed)
+        {
+            BeauFresh(seed);
+            _c.botsForOtherSeats = false;
+            var game = _c.Authority.Game;
+            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+            game.ForceHotel();
+            foreach (var l in game.Run.Party) l.Gold = 200;
+            int s = BeauLoyal(me), other = _c.Authority.Players.First(p => p != s);
+            _c.SelectSeat(other); _c.SelectSeat(s);
+            return View(s).phase == "Camp" && View(s).flow.hotel != null ? s : -1;
+        }
+
+        /// <summary>Lot BEAU : les mentions du bazar de Salem (12 décembre : des fiches de papier). Le bazar avec deux fiches, avec une seule,
+        /// une fiche survolée, les étiquettes grises (pas assez de pièces), l'écran « TAMPONNER … SUR QUELLE CARTE ? », la fiche vendue, l'oubli.</summary>
+        private IEnumerator BeauBazar(int me)
+        {
+            bool b0 = _c.botsForOtherSeats;
+            int two = -1, one = -1;
+            for (int seed = 43; seed < 75 && (two < 0 || one < 0); seed++)
+            {
+                int s0 = BeauOpenBazar(me, seed);
+                if (s0 < 0) continue;
+                int n = View(s0).flow.hotel.shop.Count(x => x.kind == "mention");
+                if (n >= 2 && two < 0) two = seed;
+                if (n == 1 && one < 0) one = seed;
+            }
+            Debug.Log("[CLIC] BEAU : bazar, graine à deux mentions : " + two + ", à une mention : " + one);
+            if (one >= 0)
+            {
+                int s1 = BeauOpenBazar(me, one);
+                yield return BeauCalm(3.0f);
+                Screen.DebugHotel(1); yield return new WaitForSecondsRealtime(1.2f);
+                SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                Check(Screen.DebugMentionSlips == 1, "lot BEAU : le bazar à une mention pose une fiche (" + Screen.DebugMentionSlips + ")");
+                yield return B("hotel_bazar_une_mention");
+                Screen.DebugHotel(0);
+            }
+            else BeauMiss("hotel_bazar_une_mention (aucune graine de 43 à 74 ne donne une seule mention)");
+            int seedMain = two >= 0 ? two : one;
+            if (seedMain < 0) { BeauMiss("bazar : fiches de mention (aucune mention au bazar sur 32 graines)"); _c.botsForOtherSeats = b0; yield break; }
+            int s = BeauOpenBazar(me, seedMain);
+            var game = _c.Authority.Game;
+            yield return BeauCalm(3.0f);
+            Screen.DebugHotel(1); yield return new WaitForSecondsRealtime(1.2f);
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            var shop = View(s).flow.hotel.shop;
+            Debug.Log("[CLIC] BEAU : bazar (graine " + seedMain + ") : " + string.Join(" ; ", shop.Select(x => x.kind + " « " + x.name + " » " + x.price + " : " + x.text)));
+            Check(Screen.DebugMentionSlips == Mathf.Min(2, shop.Count(x => x.kind == "mention")), "lot BEAU : le bazar pose ses fiches de mention (" + Screen.DebugMentionSlips + ")");
+            yield return B(two >= 0 ? "hotel_bazar_deux_mentions" : "hotel_bazar_mentions");
+            yield return this.Move(new Vector2(1640f, 282f)); yield return new WaitForSecondsRealtime(1.3f);
+            yield return B("hotel_bazar_fiche_survolee");
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            // pas assez de pièces : les étiquettes passent au gris
+            foreach (var l in game.Run.Party) l.Gold = 5;
+            _c.SelectSeat(s); yield return new WaitForSecondsRealtime(0.4f);
+            Screen.DebugHotel(1); yield return new WaitForSecondsRealtime(1.0f);
+            yield return B("hotel_bazar_etiquettes_grises");
+            foreach (var l in game.Run.Party) l.Gold = 200;
+            _c.SelectSeat(s); yield return new WaitForSecondsRealtime(0.4f);
+            Screen.DebugHotel(1); yield return new WaitForSecondsRealtime(1.0f);
+            // un clic sur la première fiche : le choix de la carte à tamponner
+            var mention = View(s).flow.hotel.shop.First(x => x.kind == "mention");
+            yield return Click(new Vector2(1640f, 282f)); yield return new WaitForSecondsRealtime(1.0f);
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            yield return B("hotel_bazar_tamponner_quelle_carte");
+            // l'achat lui-même, par les règles : la première carte du deck qui accepte la mention
+            bool bought = false;
+            foreach (var card in View(s).flow.deck.ToList())
+            {
+                if (!string.IsNullOrEmpty(card.mention)) continue;
+                _c.Authority.Submit(PlayerIntent.Flow(s, Deck.Rules.Flow.IntentKind.Buy, mention.index, card.index));
+                var after = View(s).flow.hotel.shop.FirstOrDefault(x => x.index == mention.index);
+                if (after != null && after.sold) { bought = true; Debug.Log("[CLIC] BEAU : « " + mention.name + " » tamponnée sur « " + card.name + " »"); break; }
+            }
+            Check(bought && View(s).flow.deck.Any(c => !string.IsNullOrEmpty(c.mention)), "lot BEAU : l'achat d'une mention marche toujours (une carte du deck la porte)");
+            _c.SelectSeat(s); yield return new WaitForSecondsRealtime(0.4f);
+            Screen.DebugHotel(1); yield return new WaitForSecondsRealtime(1.0f);
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            yield return B("hotel_bazar_mention_vendue");
+            // la corbeille : « QUELLE CARTE OUBLIER ? »
+            yield return Click(new Vector2(1600f, 666f)); yield return new WaitForSecondsRealtime(1.0f);
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            yield return B("hotel_bazar_oublier_quelle_carte");
             Screen.DebugHotel(0); yield return new WaitForSecondsRealtime(0.4f);
             _c.botsForOtherSeats = b0;
         }
