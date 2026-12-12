@@ -321,8 +321,9 @@ namespace Deck.UI
             PlaceTL(stats.rectTransform, 432, 998, 900, 32);
             _bottomNotes.Add(stats);
             if (_seats.LocalSeats)
-                KitButton(_phase, "bouton_jaune", "REJOUER", 1530, 1015, 300, 70, 26, UiKit.Ink, () => NewGameRequested?.Invoke());
-            KitButton(_phase, "bouton_creme", "QUITTER", 1790, 1015, 180, 70, 22, UiKit.Ink, QuitToTitle);
+                KitButton(_phase, "bouton_jaune", "REJOUER", 1785, 915, 220, 60, 24, UiKit.Ink, () => NewGameRequested?.Invoke());
+            // l'un sous l'autre, à droite du ruban du meilleur tour : en bas (y 1015) ils mordaient sur la ligne du Lecteur (capture du 12 décembre)
+            KitButton(_phase, "bouton_creme", "QUITTER", 1785, 982, 180, 52, 20, UiKit.Ink, QuitToTitle);
         }
 
         /// <summary>Captures : passe le ruban de fin (combat gagné ou partie finie).</summary>
