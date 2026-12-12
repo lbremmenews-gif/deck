@@ -82,7 +82,10 @@ namespace Deck.UI
                 var c = cards[order[k]];
                 float at = t0 + k * 0.12f;
                 RectTransform face = c.face;
-                CanvasGroup cg = face.GetComponent<CanvasGroup>() ?? face.gameObject.AddComponent<CanvasGroup>();
+                // pas de « ?? » sur un composant Unity : dans l'éditeur, GetComponent rend un faux « null » que « ?? » ne voit pas
+                // (les essais EditMode tombaient sur « no CanvasGroup attached to Bagage 0 carte… »)
+                CanvasGroup cg = face.GetComponent<CanvasGroup>();
+                if (cg == null) cg = face.gameObject.AddComponent<CanvasGroup>();
                 cg.alpha = 0f;
                 Vector2 home = face.anchoredPosition;
                 string rarity = k == order.Count - 1 && DebugEclatRarity.Length > 0 && RarityRank(c.rarity) == 0 ? DebugEclatRarity : c.rarity;

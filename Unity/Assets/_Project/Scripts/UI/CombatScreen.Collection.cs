@@ -367,7 +367,8 @@ namespace Deck.UI
             }
             if (!string.IsNullOrEmpty(card.upName))
             {
-                var trig = frame.gameObject.GetComponent<EventTrigger>() ?? frame.gameObject.AddComponent<EventTrigger>();
+                var trig = frame.gameObject.GetComponent<EventTrigger>();
+                if (trig == null) trig = frame.gameObject.AddComponent<EventTrigger>();   // pas de « ?? » sur un composant Unity
                 var e = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
                 e.callback.AddListener(d =>
                 {

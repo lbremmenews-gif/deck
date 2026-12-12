@@ -89,7 +89,8 @@ namespace Deck.UI
         private static void RightClick(Image im, Action a)
         {
             im.raycastTarget = true;
-            var tr = im.gameObject.GetComponent<EventTrigger>() ?? im.gameObject.AddComponent<EventTrigger>();
+            var tr = im.gameObject.GetComponent<EventTrigger>();
+            if (tr == null) tr = im.gameObject.AddComponent<EventTrigger>();   // pas de « ?? » sur un composant Unity
             var e = new EventTrigger.Entry { eventID = EventTriggerType.PointerClick };
             e.callback.AddListener(d => { if (d is PointerEventData p && p.button == PointerEventData.InputButton.Right) a(); });
             tr.triggers.Add(e);
