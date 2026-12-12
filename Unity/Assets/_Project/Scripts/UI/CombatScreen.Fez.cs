@@ -26,6 +26,12 @@ namespace Deck.UI
         private void TickFez(float now)
         {
             for (int i = _fezAnim.Count - 1; i >= 0; i--) if (!_fezAnim[i](now)) _fezAnim.RemoveAt(i);
+            // la consigne du tenant de Melchisédech et la bande du Lecteur ne se montrent jamais ensemble (CombatScreen.Flow.cs)
+            if (_bossCapRt != null)
+            {
+                bool show = !(Narrator.Showing && !Narrator.Bottom);
+                if (_bossCapRt.gameObject.activeSelf != show) _bossCapRt.gameObject.SetActive(show);
+            }
             TickEntryNotes();
         }
 

@@ -23,6 +23,8 @@ namespace Deck.UI
         private int _noticeShownId = -1, _noticeShownSeat = -1;
         private TextMeshProUGUI _goldT;
         private RectTransform _goldRt, _secretTab, _finalRt;
+        /// <summary>La consigne du tenant de Melchisédech (combat final, Révélation) : cachée tant que le Lecteur parle en haut.</summary>
+        private RectTransform _bossCapRt;
         private TextMeshProUGUI _vocalT;
         private string _vocalKey = "";
         private float _vocalEnd;
@@ -472,10 +474,23 @@ namespace Deck.UI
                 }
                 // la Révélation : c'est sa propre forme démoniaque qu'il tient, pas Melchisédech
                 string holds = InRevelation(f) ? "Tu t'es révélé." : "Tu tiens Melchisédech.";
-                TextMeshProUGUI cap = Txt(_finalRt, c.announcing ? holds + " Pose tes cartes sur les Restes, puis « J'ai parlé »." : "Les Restes jouent. Ils voient ce que tu as annoncé.",
-                    20, UiKit.Ink, false);
-                Place(cap.rectTransform, 1300, 112, 1000, 30);
+                // La consigne tient sur une bandelette de papier : écrite à même le décor, elle passait sur les rayons dorés et le rideau
+                // rouge du dernier combat. Elle se cache tant que le Lecteur parle en haut (TickFez) : sa bande (x 550 à 1550) la couvrait
+                // à moitié, on ne lisait plus que « J'ai parlé ». au bout (captures du 12 décembre).
+                string capText = c.announcing ? holds + " Pose tes cartes sur les Restes, puis « J'ai parlé »." : "Les Restes jouent. Ils voient ce que tu as annoncé.";
+                RectTransform capBox = PaperPanel(_finalRt, 1300f, 112f, 800f, 40f);
+                capBox.name = "Consigne de Melchisédech";
+                capBox.GetComponent<Image>().raycastTarget = false;
+                TextMeshProUGUI cap = Txt(capBox, capText, 20, UiKit.Ink, false);
                 cap.fontStyle = FontStyles.Italic;
+                cap.raycastTarget = false;
+                float capW = Mathf.Min(760f, cap.GetPreferredValues(capText).x + 4f);
+                // calée à droite sur x 1690 : le bouton ONGLET SOMBRE commence à x 1710
+                Place(capBox, 1690f - (capW + 48f) * 0.5f, 112f, capW + 48f, 40f);
+                Local(cap.rectTransform, 0, 0, capW, 30);
+                cap.enableAutoSizing = true; cap.fontSizeMin = 14; cap.fontSizeMax = 20;
+                _bossCapRt = capBox;
+                _bossCapRt.gameObject.SetActive(!(Narrator.Showing && !Narrator.Bottom));
             }
             else if (c.announcing)
             {
