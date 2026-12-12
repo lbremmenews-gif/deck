@@ -4422,6 +4422,17 @@ namespace Deck.UI
 
         private IEnumerator B(string name, bool waitStep = true) { yield return Shot(name + ".jpg", waitStep); }
 
+        /// <summary>Une capture au survol : la souris reste où elle est pendant la photo (sinon elle est rangée hors de l'écran, et la bulle s'en va).</summary>
+        private IEnumerator BHover(string name, Vector2 at, float wait = 1.2f)
+        {
+            SendMouse(at, false, false); yield return Frames(3);
+            Screen.SimulatedPointer = at;
+            yield return new WaitForSecondsRealtime(wait);
+            Debug.Log("[CLIC] BEAU : survol " + name + " : " + Screen.DebugTipBoxes + " bulle(s), « " + Screen.DebugTipLastTitle + " »");
+            yield return B(name);
+            Screen.SimulatedPointer = null;
+        }
+
         private void BeauMiss(string what) { _beauMissed.Add(what); Debug.Log("[CLIC] BEAU : SAUTÉ : " + what); }
 
         private void BeauAccept() { foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); }
@@ -4516,8 +4527,15 @@ namespace Deck.UI
                 ("l'enquête", () => BeauEnquete(me)),
                 ("les fins de partie", () => BeauFins(me)),
             };
+            // « -deck-beau-parties 0,4 » : ne refaire que ces parties (rangs dans la liste ci-dessus), pour reprendre quelques captures
+            string[] argv = System.Environment.GetCommandLineArgs(); var only = new HashSet<int>();
+            for (int ai = 0; ai + 1 < argv.Length; ai++)
+                if (argv[ai] == "-deck-beau-parties") foreach (string w in argv[ai + 1].Split(',')) if (int.TryParse(w, out int pi)) only.Add(pi);
+            int rank = -1;
             foreach (var part in parts)
             {
+                rank++;
+                if (only.Count > 0 && !only.Contains(rank)) continue;
                 // chaque partie repart des mêmes réglages : la grande carte, partie complète, comme « JOUER » dans le vrai jeu ;
                 // pas de sabotage ni de Révélation des robots, pas de décompte de la boule (rien ne passe devant les captures)
                 ArcanaAuthority.GrandMapMode = true; _c.fullGame = true; _c.botsForOtherSeats = bots;
@@ -4579,8 +4597,7 @@ namespace Deck.UI
                     {
                         // la page noire (12 décembre) : quatre sceaux sur la grande carte, la bulle d'un sceau sous la souris
                         Check(Screen.DebugShadowSeals == 4 && Screen.DebugShadowSealsDone == 0, "lot BEAU : la page noire, sur la carte, montre 4 sceaux, aucun fait (" + Screen.DebugShadowSeals + " sceaux, " + Screen.DebugShadowSealsDone + " faits ; objectif « " + Screen.DebugShadowObjective + " »)");
-                        yield return this.Move(new Vector2(1070f, 350f)); yield return new WaitForSecondsRealtime(1.2f);
-                        yield return B("possede_page_noire_sceau_survole");
+                        yield return BHover("possede_page_noire_sceau_survole", new Vector2(1070f, 350f));
                     }
                 }
                 else BeauMiss("possede_onglet_sombre_carte (le clic n'ouvre rien ; dessous : " + HitsAt(new Vector2(1806f, 104f)) + ")");
@@ -4940,8 +4957,7 @@ namespace Deck.UI
                     _c.SelectSeat(poss); yield return BeauCalm(1.6f);
                     yield return B("possede_combat_final");
                     // « TES BONUS » : une plaque, le détail en bulle au survol
-                    yield return Move(new Vector2(150f, 304f)); yield return new WaitForSecondsRealtime(1.3f);
-                    yield return B("possede_combat_final_bonus_survole");
+                    yield return BHover("possede_combat_final_bonus_survole", new Vector2(150f, 304f));
                     SendMouse(new Vector2(1100f, 400f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                     _c.SelectSeat(s); yield return BeauCalm(0.6f);
                 }
@@ -5149,9 +5165,8 @@ namespace Deck.UI
             Check(Screen.DebugMentionSlips == Mathf.Min(2, shop.Count(x => x.kind == "mention")), "lot BEAU : le bazar pose ses fiches de mention (" + Screen.DebugMentionSlips + ")");
             yield return B(two >= 0 ? "hotel_bazar_deux_mentions" : "hotel_bazar_mentions");
             yield return this.Move(new Vector2(1640f, 282f)); yield return new WaitForSecondsRealtime(0.6f);
-            yield return this.Move(new Vector2(1652f, 288f)); yield return new WaitForSecondsRealtime(2.2f);
+            yield return BHover("hotel_bazar_fiche_survolee", new Vector2(1652f, 288f));
             Debug.Log("[CLIC] BEAU : sous la souris, sur la fiche : " + HitsAt(new Vector2(1652f, 288f)));
-            yield return B("hotel_bazar_fiche_survolee");
             SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
             // pas assez de pièces : les étiquettes passent au gris
             foreach (var l in game.Run.Party) l.Gold = 5;
