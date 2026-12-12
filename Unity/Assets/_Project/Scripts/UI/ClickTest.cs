@@ -5148,7 +5148,9 @@ namespace Deck.UI
             Debug.Log("[CLIC] BEAU : bazar (graine " + seedMain + ") : " + string.Join(" ; ", shop.Select(x => x.kind + " « " + x.name + " » " + x.price + " : " + x.text)));
             Check(Screen.DebugMentionSlips == Mathf.Min(2, shop.Count(x => x.kind == "mention")), "lot BEAU : le bazar pose ses fiches de mention (" + Screen.DebugMentionSlips + ")");
             yield return B(two >= 0 ? "hotel_bazar_deux_mentions" : "hotel_bazar_mentions");
-            yield return this.Move(new Vector2(1640f, 282f)); yield return new WaitForSecondsRealtime(1.3f);
+            yield return this.Move(new Vector2(1640f, 282f)); yield return new WaitForSecondsRealtime(0.6f);
+            yield return this.Move(new Vector2(1652f, 288f)); yield return new WaitForSecondsRealtime(2.2f);
+            Debug.Log("[CLIC] BEAU : sous la souris, sur la fiche : " + HitsAt(new Vector2(1652f, 288f)));
             yield return B("hotel_bazar_fiche_survolee");
             SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
             // pas assez de pièces : les étiquettes passent au gris
