@@ -337,12 +337,13 @@ namespace Deck.UI
             else GridLegend(_phase, GridX0, GridY0 + GridSide + 38f, GridSide);
             FeltPen(_phase, f, GridX0 + 40f, GridY0 - 32f); // couché au-dessus du plateau, à gauche des empreintes (elles commencent à x 375 au plus tôt)
 
-            // À droite : ce qu'il faut faire maintenant.
-            string title, sub;
+            // À droite : ce qu'il faut faire maintenant. Le titre s'écrit dans l'écriture gothique des cartes, comme au tribunal et au Conseil
+            // (plain : le même en minuscules ; title, en capitales, reste ce que lisent les tests). subTip : la règle entière, au survol de la ligne.
+            string title, sub, plain = null, subTip = null;
             switch (phase)
             {
                 case F.FlowPhase.GrandMap:
-                    title = "OÙ ALLER ?";
+                    title = "OÙ ALLER ?"; plain = "Où aller ?";
                     // aux étages, seul le Chef voit les cases autour (décision de Loïc du 9 décembre) : chacun lit ce que ça change pour lui
                     sub = !floors ? "Chacun montre une direction, à patte levée. La majorité l'emporte ; à égalité, le Chef tranche."
                         : g.chief == me ? "Toi seul vois les cases autour. Dis à la table ce que tu vois, puis chacun montre une direction. À égalité, tu tranches."
@@ -350,21 +351,23 @@ namespace Deck.UI
                         : "Seul le Chef voit les cases autour : demande-lui ce qu'il voit. Chacun montre une direction ; la majorité l'emporte.";
                     break;
                 case F.FlowPhase.Election:
-                    title = "QUI SERA CHEF ?";
-                    sub = "Le Chef lit seul la boule de voyance : elle dit à combien de pas se trouve la Porte" + (floors ? " de l'étage. Lui seul voit les cases autour" : "") + ". On ne vote pas pour soi" + (g.outgoing >= 0 ? ", ni pour le Chef sortant" : "") + ". Le vote est secret.";
+                    title = "QUI SERA CHEF ?"; plain = "Qui sera Chef ?";
+                    // Loïc, 13 décembre : « c'est vraiment laid, rends ça beau » ; une ligne courte, la règle entière au survol
+                    sub = floors ? "Lui seul lira la boule de voyance et verra les cases autour. Vote secret." : "Lui seul lira la boule de voyance. Vote secret.";
+                    subTip = "Le Chef lit seul la boule de voyance : elle dit à combien de pas se trouve la Porte" + (floors ? " de l'étage. Lui seul voit les cases autour" : "") + ". On ne vote pas pour soi" + (g.outgoing >= 0 ? ", ni pour le Chef sortant" : "") + ". Le vote est secret : chacun ne voit que son bulletin.";
                     break;
                 case F.FlowPhase.Lantern:
-                    title = "LA BOULE DE VOYANCE";
+                    title = "LA BOULE DE VOYANCE"; plain = "La boule de voyance";
                     sub = g.lantern >= 0 ? "Toi seul vois ce chiffre. Annonce à la table ce que tu veux : la vérité, ou autre chose."
                         : g.ballReady ? "Tu es le Chef. Toi seul liras le chiffre ; ensuite, tu annonces à la table ce que tu veux : la vérité, ou autre chose."
                         : GridAuthorName(f, g.chief, me) + " se penche sur la boule de voyance. Le chiffre n'est vu que du Chef : écoutez ce qu'il annonce.";
                     break;
                 case F.FlowPhase.Place:
-                    title = Caps(g.title);
+                    title = Caps(g.title); plain = g.title;
                     sub = g.text;
                     break;
                 default:
-                    title = Caps(g.title);
+                    title = Caps(g.title); plain = g.title;
                     sub = "";
                     break;
             }
@@ -372,6 +375,7 @@ namespace Deck.UI
             TextMeshProUGUI tt = Txt(_phase, title, 38, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
             tt.enableAutoSizing = true; tt.fontSizeMin = 22; tt.fontSizeMax = 38;
             PlaceTL(tt.rectTransform, GridRx, 82f, 740f, 50f); // s'arrête avant l'« onglet sombre » du possédé (x 1708 à 1904, y 82 à 126)
+            if (!string.IsNullOrEmpty(plain)) { Gothic(tt, plain); tt.fontSizeMax = 42; }
             if (!string.IsNullOrEmpty(sub))
             {
                 TextMeshProUGUI sb = Txt(_phase, sub, 21, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
@@ -379,8 +383,17 @@ namespace Deck.UI
                 sb.textWrappingMode = TextWrappingModes.Normal;
                 sb.enableAutoSizing = true; sb.fontSizeMin = 14; sb.fontSizeMax = 21;
                 PlaceTL(sb.rectTransform, GridRx, 136f, GridRw - 20f, 82f);
+                if (subTip != null)
+                {
+                    // la boîte suit la ligne écrite (une ligne) : la bulle ne s'ouvre pas sous les cartes
+                    sb.rectTransform.sizeDelta = new Vector2(Mathf.Min(GridRw - 20f, sb.GetPreferredValues(sub).x + 8f), 30f);
+                    PlaceTL(sb.rectTransform, GridRx, 136f, sb.rectTransform.sizeDelta.x, 30f);
+                    TipOnText(sb.rectTransform, "Le Chef", subTip);
+                }
             }
-            GridSeats(f, g, me);
+            // l'élection : les cartes des héros portent les noms et qui a voté, la rangée des joueurs se retire (elle redisait la même chose)
+            bool electCards = phase == F.FlowPhase.Election && GridElectStage;
+            if (electCards) GridCrownTrack(g); else GridSeats(f, g, me);
             switch (phase)
             {
                 case F.FlowPhase.GrandMap: GridMoveZone(f, g, me); break;
@@ -397,13 +410,7 @@ namespace Deck.UI
         /// <summary>La rangée des joueurs : signe, nom, couronne du Chef, pastille « a répondu ».</summary>
         private void GridSeats(F.FlowView f, F.GridV g, int me)
         {
-            // un nouveau Chef (pas au premier affichage, ni quand le siège se vide) : on note l'heure, la couronne tombera
-            if (g.chief != _gridCrownFor)
-            {
-                bool pop = _gridCrownFor != -99 && g.chief >= 0;
-                _gridCrownFor = g.chief;
-                if (pop) { _gridCrownAt = Now; DebugGridCrowns++; Sfx.Play("vote_resultat", 0.6f, 1.0f); }
-            }
+            GridCrownTrack(g);
             // à l'encre (pièces de pagekit.js) : pas de billet ni de cadre, un trait sous la rangée ; le lavis jaune n'apparaît qu'au nouveau Chef
             bool ink = GridInk;
             Color rest = ink ? new Color(1f, 1f, 1f, 0f) : GridSeenPaper, flash = ink ? Color.white : UiKit.Ochre;
@@ -460,6 +467,16 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>Un nouveau Chef (pas au premier affichage, ni quand le siège se vide) : on note l'heure, la couronne tombera sur son nom.
+        /// Aussi pendant l'élection, où la rangée n'est pas dessinée : sinon le premier Chef de la partie n'aurait pas sa couronne.</summary>
+        private void GridCrownTrack(F.GridV g)
+        {
+            if (g.chief == _gridCrownFor) return;
+            bool pop = _gridCrownFor != -99 && g.chief >= 0;
+            _gridCrownFor = g.chief;
+            if (pop) { _gridCrownAt = Now; DebugGridCrowns++; Sfx.Play("vote_resultat", 0.6f, 1.0f); }
+        }
+
         private static float GridSeatX(int i) => GridRx + 111f + i * 232f;
 
         private void GridSigns(IEnumerable<F.SeatV> who, float cx, float cy, float size)
@@ -504,6 +521,7 @@ namespace Deck.UI
 
         private void GridElectZone(F.FlowView f, F.GridV g, int me)
         {
+            if (GridElectStage) { GridElectCards(f, g, me); return; }
             if (GridInk) { GridElectSeals(f, g, me); return; }
             F.SeatV mine = f.seats.FirstOrDefault(s => s.player == me);
             bool voted = mine != null && mine.ready;
@@ -897,13 +915,25 @@ namespace Deck.UI
             int factRows = Mathf.Min(2, g.facts.Count);
             int max = 5 - factRows; // 5 lignes au plus : la dernière finit (y 872) au-dessus des coups du possédé (y 890)
             int more = Mathf.Max(0, rows.Count - max);
-            TextMeshProUGUI h = Txt(_phase, "CE QUI A ÉTÉ DIT SUR LA PORTE" + (more > 0 ? "  (+ " + more + " plus anciennes)" : ""), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
-            PlaceTL(h.rectTransform, GridRx, 663f, GridRw - 20f, 26f);
             bool ink = GridInk;
+            TextMeshProUGUI h = Txt(_phase, "CE QUI A ÉTÉ DIT SUR LA PORTE" + (more > 0 && !ink ? "  (+ " + more + " plus anciennes)" : ""), 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
+            PlaceTL(h.rectTransform, GridRx, 663f, GridRw - 20f, 26f);
             if (ink)
             {
+                // à l'encre (13 décembre, « rends ça beau ») : le titre dans l'écriture des cartes, souligné ; à droite, en petit, comment s'en servir
+                if (Gothic(h, "Ce qui a été dit sur la Porte").font == _cardTitleFont && _cardTitleFont != null) { h.fontSize = 27f; h.rectTransform.sizeDelta = new Vector2(440f, 34f); PlaceTL(h.rectTransform, GridRx, 658f, 440f, 34f); }
                 Image ul = Img(_phase, "souligne_encre", "Trait sous le titre");
-                PlaceTL(ul.rectTransform, GridRx, 688f, 430f, 6f);
+                PlaceTL(ul.rectTransform, GridRx, 690f, 400f, 6f);
+                bool anyLive = rows.Any(x => !x.old);
+                string how = (anyLive ? "coche une annonce : ses cases s'allument" : "") + (anyLive && more > 0 ? "  ·  " : "") + (more > 0 ? "+ " + more + " plus ancienne" + (more > 1 ? "s" : "") : "");
+                if (how.Length > 0)
+                {
+                    TextMeshProUGUI hw = Txt(_phase, how, 15, CountGrey, false, TextAlignmentOptions.MidlineRight);
+                    hw.fontStyle = FontStyles.Italic;
+                    hw.textWrappingMode = TextWrappingModes.NoWrap;
+                    hw.enableAutoSizing = true; hw.fontSizeMin = 11; hw.fontSizeMax = 15;
+                    PlaceTL(hw.rectTransform, GridRx + 450f, 664f, GridRw - 20f - 450f, 24f);
+                }
             }
             float w = GridRw - 20f;
             int shown = Mathf.Min(rows.Count, max);
@@ -931,14 +961,33 @@ namespace Deck.UI
                     UiKit.InkOutline(box.gameObject, 2f);
                     if (on) { Image tick = GridBox(box.transform, UiKit.Ink, "Coché"); Local(tick.rectTransform, 0f, 0f, 12f, 12f); }
                 }
-                Image dot = Img(row.transform, "pastille_nombre", "Qui");
-                dot.color = GridAuthorColor(f, a.by);
-                Local(dot.rectTransform, -w * 0.5f + 46f, 0f, 20f, 20f);
                 string tag = a.old ? "  (ne vaut plus rien : la Porte a bougé)" : a.by == -3 ? "  (sûre, toi seul)" : a.sure ? "  (sûre)" : a.by == -2 ? "  (juste une fois sur deux)" : "";
-                TextMeshProUGUI t = Txt(row.transform, "Pas " + a.step + "  ·  " + GridAuthorName(f, a.by, me) + " : la Porte est à " + a.val + " pas" + tag, 19, a.old ? CountGrey : UiKit.Ink, a.sure && !a.old, TextAlignmentOptions.MidlineLeft);
-                if (a.old) t.fontStyle = FontStyles.Italic | FontStyles.Strikethrough;
-                t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = 19;
-                Local(t.rectTransform, 34f, 0f, w - 80f, 28f);
+                F.SeatV author = a.by >= 0 ? f.seats.FirstOrDefault(x => x.player == a.by) : null;
+                TextMeshProUGUI t;
+                if (ink)
+                {
+                    // le sceau de qui l'a dit, puis ce qu'il a dit en gros, puis qui et quand en petit (avant : « Pas 1 · Toi : la Porte est à 4 pas »)
+                    Image who = author != null ? Img(row.transform, "signe_" + author.classId, "Qui") : Img(row.transform, "pastille_nombre", "Qui");
+                    if (author == null) who.color = GridAuthorColor(f, a.by);
+                    if (a.old) who.color = new Color(who.color.r, who.color.g, who.color.b, 0.45f);
+                    Local(who.rectTransform, -w * 0.5f + 50f, 0f, author != null ? 28f : 20f, author != null ? 28f : 20f);
+                    string grey = "#" + ColorUtility.ToHtmlStringRGB(CountGrey);
+                    t = Txt(row.transform, "<b>à " + a.val + " pas</b><size=85%><color=" + grey + "><i>   " + GridAuthorName(f, a.by, me) + ", au pas " + a.step + tag + "</i></color></size>",
+                        21, a.old ? CountGrey : UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+                    t.richText = true;
+                    if (a.old) t.fontStyle = FontStyles.Strikethrough;
+                    Local(t.rectTransform, 44f, 0f, w - 96f, 30f);
+                }
+                else
+                {
+                    Image dot = Img(row.transform, "pastille_nombre", "Qui");
+                    dot.color = GridAuthorColor(f, a.by);
+                    Local(dot.rectTransform, -w * 0.5f + 46f, 0f, 20f, 20f);
+                    t = Txt(row.transform, "Pas " + a.step + "  ·  " + GridAuthorName(f, a.by, me) + " : la Porte est à " + a.val + " pas" + tag, 19, a.old ? CountGrey : UiKit.Ink, a.sure && !a.old, TextAlignmentOptions.MidlineLeft);
+                    if (a.old) t.fontStyle = FontStyles.Italic | FontStyles.Strikethrough;
+                    Local(t.rectTransform, 34f, 0f, w - 80f, 28f);
+                }
+                t.enableAutoSizing = true; t.fontSizeMin = 13; t.fontSizeMax = ink ? 21 : 19;
                 if (!a.old)
                 {
                     MakeClickable(row, () => { if (!_gridChecked.Remove(k)) _gridChecked.Add(k); Redraw(); });
@@ -971,22 +1020,55 @@ namespace Deck.UI
             {
                 // « Coche une annonce » ne se dit que s'il y a une annonce à cocher (capture du 9 décembre : la phrase sortait dès le départ)
                 bool anySaid = g.announces.Any(x => !x.old);
-                // deux phrases courtes, une ligne chacune (les quatre lignes d'avant chargeaient le bas de l'écran)
-                string felt = "Feutre : clic maintenu pour dessiner sur la carte, vu de tous. Clic droit : efface ton trait.";
-                TextMeshProUGUI hint = Txt(_phase, anySaid ? "Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n" + felt : felt, 17, CountGrey, false, TextAlignmentOptions.TopLeft);
-                hint.fontStyle = FontStyles.Italic;
-                hint.textWrappingMode = TextWrappingModes.Normal;
-                hint.enableAutoSizing = true; hint.fontSizeMin = 13; hint.fontSizeMax = 17;
-                PlaceTL(hint.rectTransform, GridRx, anySaid ? 944f : 972f, w, anySaid ? 66f : 38f); // deux lignes au plus, au-dessus de la ligne du lecteur (y 1022)
+                bool inkBottom = GridInk && _art.Ui("sabot_reste") != null;
+                // à l'encre (13 décembre, « rends ça beau ») : plus de phrases d'aide en bas. « Coche une annonce » est écrit en petit à côté du
+                // titre de la liste, le feutre dit comment il marche au survol (il porte son nom au-dessus du plateau).
+                if (!inkBottom)
+                {
+                    // deux phrases courtes, une ligne chacune (les quatre lignes d'avant chargeaient le bas de l'écran)
+                    string felt = "Feutre : clic maintenu pour dessiner sur la carte, vu de tous. Clic droit : efface ton trait.";
+                    TextMeshProUGUI hint = Txt(_phase, anySaid ? "Coche une annonce : les cases à cette distance s'allument. Coches-en deux pour les recouper.\n" + felt : felt, 17, CountGrey, false, TextAlignmentOptions.TopLeft);
+                    hint.fontStyle = FontStyles.Italic;
+                    hint.textWrappingMode = TextWrappingModes.Normal;
+                    hint.enableAutoSizing = true; hint.fontSizeMin = 13; hint.fontSizeMax = 17;
+                    PlaceTL(hint.rectTransform, GridRx, anySaid ? 944f : 972f, w, anySaid ? 66f : 38f); // deux lignes au plus, au-dessus de la ligne du lecteur (y 1022)
+                }
                 // Loïc, 10 décembre au soir : « j'ai l'impression qu'il peut les utiliser plus qu'une fois par partie ». Toute la table
                 // voit combien de sabotages hors combat il reste au possédé (cases et boule ensemble), jamais lesquels.
                 if (g.sabLeft >= 0)
                 {
-                    string sl = g.sabLeft == 0 ? "LE POSSÉDÉ N'A PLUS DE SABOTAGE DANS CETTE PARTIE" : "LE POSSÉDÉ  ·  ENCORE " + g.sabLeft + " SABOTAGE" + (g.sabLeft > 1 ? "S" : "") + " DANS LA PARTIE";
-                    TextMeshProUGUI sab = Txt(_phase, sl, 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
-                    sab.enableAutoSizing = true; sab.fontSizeMin = 11; sab.fontSizeMax = 15;
-                    PlaceTL(sab.rectTransform, GridRx, anySaid ? 914f : 942f, w, 26f);
-                    TipOnText(sab.rectTransform, "Les sabotages du possédé", "Hors combat, le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et il peut troubler la boule " + F.ArcanaGame.BallSabotages + " fois. Le compte baisse à chaque fois ; on ne sait jamais lequel est parti. Un événement très rare peut lui en rendre un.");
+                    string why = "Hors combat, le possédé a trois sabotages de cases, une fois chacun (gâter un événement, lâcher un ange majeur, fausser la Porte), et il peut troubler la boule " + F.ArcanaGame.BallSabotages + " fois. Le compte baisse à chaque fois ; on ne sait jamais lequel est parti. Un événement très rare peut lui en rendre un.";
+                    if (inkBottom)
+                    {
+                        // une goutte de cire rouge par sabotage qui lui reste, un rond vide barré par sabotage parti (les mêmes pour tous)
+                        int total = Mathf.Max(g.sabLeft, 3 + F.ArcanaGame.BallSabotages);
+                        TextMeshProUGUI sab = Txt(_phase, "SABOTAGES DU POSSÉDÉ", 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
+                        sab.textWrappingMode = TextWrappingModes.NoWrap;
+                        PlaceTL(sab.rectTransform, GridRx, 966f, 250f, 28f);
+                        float sx = GridRx + Mathf.Min(250f, sab.GetPreferredValues("SABOTAGES DU POSSÉDÉ").x) + 22f;
+                        for (int k = 0; k < total; k++)
+                        {
+                            Image drop = Img(_phase, k < g.sabLeft ? "sabot_reste" : "sabot_parti", k < g.sabLeft ? "Sabotage qui lui reste" : "Sabotage parti");
+                            Place(drop.rectTransform, sx + k * 30f, 980f, 26f, 26f);
+                        }
+                        TextMeshProUGUI left = Txt(_phase, g.sabLeft == 0 ? "plus aucun" : "encore " + g.sabLeft + " dans la partie", 15, CountGrey, false, TextAlignmentOptions.MidlineLeft);
+                        left.fontStyle = FontStyles.Italic;
+                        left.textWrappingMode = TextWrappingModes.NoWrap;
+                        PlaceTL(left.rectTransform, sx + total * 30f + 6f, 966f, 260f, 28f);
+                        // la bulle s'ouvre sur toute la ligne
+                        Image hitS = Img(_phase, "__aucun", "Sabotages du possédé (survol)");
+                        hitS.sprite = null; hitS.color = new Color(1f, 1f, 1f, 0.004f);
+                        PlaceTL(hitS.rectTransform, GridRx, 962f, sx + total * 30f + 230f - GridRx, 36f);
+                        TipOnText(hitS.rectTransform, "Les sabotages du possédé", why);
+                    }
+                    else
+                    {
+                        string sl = g.sabLeft == 0 ? "LE POSSÉDÉ N'A PLUS DE SABOTAGE DANS CETTE PARTIE" : "LE POSSÉDÉ  ·  ENCORE " + g.sabLeft + " SABOTAGE" + (g.sabLeft > 1 ? "S" : "") + " DANS LA PARTIE";
+                        TextMeshProUGUI sab = Txt(_phase, sl, 15, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 2);
+                        sab.enableAutoSizing = true; sab.fontSizeMin = 11; sab.fontSizeMax = 15;
+                        PlaceTL(sab.rectTransform, GridRx, anySaid ? 914f : 942f, w, 26f);
+                        TipOnText(sab.rectTransform, "Les sabotages du possédé", why);
+                    }
                     DebugGridSabLeft = g.sabLeft;
                 }
                 return;
