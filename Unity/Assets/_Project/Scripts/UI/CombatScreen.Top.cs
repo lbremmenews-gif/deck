@@ -288,7 +288,10 @@ namespace Deck.UI
                     Image ok = Img(_others, "pastille_pret", "A fini");
                     Place(ok.rectTransform, r.en >= 0 ? 366 : (r.hand >= 0 ? 316 : 262), y, 22, 22);
                 }
-                OtherRelics(r.seat, r.en >= 0 ? 400f : (r.hand >= 0 ? 350f : 296f), y);
+                // en combat : au bout de la ligne. Hors combat : sur la deuxième ligne, après les fioles, pour que la colonne reste
+                // à gauche de x 280 (la feuille du procès-verbal commence là : les reliques du troisième joueur passaient dessus)
+                if (r.en >= 0 || r.hand >= 0) OtherRelics(r.seat, r.en >= 0 ? 400f : 350f, y);
+                else OtherRelics(r.seat, 86f, y + 31f);
                 OtherFioles(r.seat, 36f, y + 31f);
             }
         }
