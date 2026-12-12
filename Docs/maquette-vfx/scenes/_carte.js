@@ -95,5 +95,12 @@ window.CARTE = (() => {
     K.shape(x, r, [[cx - w / 2, cy - h / 2], [cx + w / 2, cy - h / 2 + 2], [cx + w / 2 - 2, cy + h / 2], [cx - w / 2 + 2, cy + h / 2 - 2]], o.fill || C.CREAM, 4);
     lines.forEach((l, i) => S.text(x, l, cx, cy - (lines.length - 1) * 11 + i * 22, o.size || 15, o.color || C.INK, { spacing: 2, max: w - 20 }));
   }
-  return { heure: n => { HEURE = HEURES[n] || HEURES.matin; SOL = [440, -400]; return HEURE; }, nuage, ciel, lumiere, vie, ange, ecriteau, CLOUD, CLOUD2, HEURES };
+  // un aplat à plusieurs couleurs le long d'un axe g = [x0, y0, x1, y1] (le métal, le bois rond, le velours) ; l'encre par-dessus
+  function reflet(S, x, r, pts, stops, g, lw) {
+    S.K.wobblyPath(x, pts, r, 2.2, true);
+    const gr = x.createLinearGradient(g[0], g[1], g[2], g[3]); stops.forEach((c, i) => gr.addColorStop(i / (stops.length - 1), c));
+    x.fillStyle = gr; x.fill(); if (lw) { x.lineWidth = lw; x.strokeStyle = S.C.INK; x.lineJoin = 'round'; x.lineCap = 'round'; x.stroke(); }
+  }
+  const BOIS = ['#3e2a1c', '#8a6240', '#5b3f2a'], OR = ['#fff0a6', '#f0c552', '#a87a22'], METAL = ['#6d747e', '#f4f6f8', '#aab1ba', '#5a616a'];
+  return { reflet, BOIS, OR, METAL, heure: n => { HEURE = HEURES[n] || HEURES.matin; SOL = [440, -400]; return HEURE; }, nuage, ciel, lumiere, vie, ange, ecriteau, CLOUD, CLOUD2, HEURES };
 })();
