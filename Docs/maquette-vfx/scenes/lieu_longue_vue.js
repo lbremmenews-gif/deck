@@ -28,21 +28,27 @@ window.SCENES.lieu_longue_vue = S => {
   });
   // la longue-vue sur son trépied
   const scope = S.piece('longue_vue', 360, 440, 360, 460, (x, r) => {
-    [[440, 880], [540, 888], [640, 878]].forEach(f => K.line(x, r, [[540, 720], f], 7, '#5b3f2a', 0.2));
-    K.blob(x, r, 540, 716, 12, 10, C.BRASS, 3);
+    [[440, 880], [540, 888], [640, 878]].forEach(f => G.reflet(S, x, r, [[536, 720], [544, 720], [f[0] + 4, f[1]], [f[0] - 4, f[1]]], G.BOIS, [Math.min(540, f[0]) - 6, 0, Math.max(540, f[0]) + 6, 0], 3.5));
+    G.reflet(S, x, r, K.ellipsePts(540, 716, 12, 10, 18), G.OR, [530, 706, 550, 726], 3);
     x.save(); x.translate(540, 708); x.rotate(Math.PI + 0.62);   // braquée sur la trouée, en haut à gauche
-    S.box(x, r, -90, -20, 120, 20, C.BRASS, 5); S.box(x, r, 120, -25, 160, 25, '#b9862a', 4); S.box(x, r, -118, -12, -90, 12, '#7a5a3a', 4);
+    const CUIVRE = ['#7a4e18', '#e8b45a', '#fff0b8', '#c98a2e', '#5a3410'];
+    G.reflet(S, x, r, [[-90, -20], [120, -20], [120, 20], [-90, 20]], CUIVRE, [0, -20, 0, 20], 5);
+    G.reflet(S, x, r, [[120, -25], [160, -25], [160, 25], [120, 25]], ['#6a4214', '#d6a446', '#f6dc96', '#a87a22', '#4a2c0c'], [0, -25, 0, 25], 4);
+    G.reflet(S, x, r, [[-118, -12], [-90, -12], [-90, 12], [-118, 12]], ['#3e2414', '#8a6240', '#3e2414'], [0, -12, 0, 12], 4);
+    G.reflet(S, x, r, K.ellipsePts(160, 0, 6, 22, 16), ['#e6f2ff', '#7fa6c8'], [160, -22, 160, 22], 3);
     [-20, 40].forEach(xx => K.line(x, r, [[xx, -20], [xx, 20]], 2.5, C.INK, 0.3));
     x.restore();
   });
   S.objet({ option: 0, piece: scope, tag: [560, 950, 340, 110], son: 'verre' });
   // la malle ficelée
   const trunk = S.piece('malle', 60, 700, 260, 200, (x, r) => {
-    K.shape(x, r, [[80, 760], [300, 756], [304, 880], [76, 884]], '#7a5a3a', 5);
-    K.shape(x, r, [[76, 760], [80, 724], [300, 720], [304, 756]], '#8a6a46', 5);
-    [140, 240].forEach(xx => K.line(x, r, [[xx, 722], [xx + 2, 882]], 5, C.BRASS, 0.3));
-    K.line(x, r, [[86, 800], [296, 796]], 3, '#c9b07a', 0.4);
-    S.box(x, r, 178, 764, 204, 792, C.BRASS, 3);
+    S.P.forme(x, r, [[80, 760], [300, 756], [304, 880], [76, 884]], '#9a7048', '#4a2e1c', 5);
+    S.P.forme(x, r, [[76, 760], [80, 724], [300, 720], [304, 756]], '#b48a5c', '#7a5a3a', 5);
+    [140, 240].forEach(xx => G.reflet(S, x, r, [[xx - 5, 722], [xx + 5, 722], [xx + 7, 882], [xx - 3, 882]], ['#a87a22', '#f6d36a', '#7a5418'], [xx - 5, 0, xx + 5, 0], 2.5));
+    // la ficelle qui fait le tour, nouée
+    K.line(x, r, [[78, 812], [190, 808], [302, 806]], 5, '#7a4a2a', 0.5); K.line(x, r, [[78, 812], [190, 808], [302, 806]], 2, '#d9b47a', 0.5);
+    K.line(x, r, [[190, 808], [178, 836]], 3.5, '#d9b47a', 0.5); K.line(x, r, [[190, 808], [206, 834]], 3.5, '#d9b47a', 0.5);
+    G.reflet(S, x, r, [[178, 764], [204, 764], [204, 792], [178, 792]], G.OR, [178, 764, 204, 792], 3);
   });
   S.objet({ option: 1, piece: trunk, tag: [190, 950, 300, 110], son: 'cles' });
   // le vent fait passer un petit nuage devant la longue-vue

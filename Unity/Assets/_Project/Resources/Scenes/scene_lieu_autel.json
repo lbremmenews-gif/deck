@@ -6,23 +6,46 @@
  "calques": [
   {
    "frames": [
-    "scene_lieu_autel_flammes_0",
-    "scene_lieu_autel_flammes_1",
-    "scene_lieu_autel_flammes_2",
-    "scene_lieu_autel_flammes_1"
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 260,
+   "y": 466,
+   "w": 140,
+   "h": 140,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.55,
+   "alphaT": 1,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_flamme_0",
+    "scene_flamme_1",
+    "scene_flamme_2",
+    "scene_flamme_3"
    ],
    "durees": [
-    0.18,
-    0.14,
-    0.2,
-    0.16
+    0.16,
+    0.13,
+    0.17,
+    0.12
    ],
    "sons": [],
    "volume": 0.4,
-   "x": 440,
-   "y": 475,
-   "w": 440,
-   "h": 70,
+   "x": 260,
+   "y": 477.04,
+   "w": 21.76,
+   "h": 34,
    "px": 0.5,
    "py": 0.5,
    "rot": 0,
@@ -33,6 +56,60 @@
    "alphaMin": 1,
    "alphaT": 3,
    "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 620,
+   "y": 466,
+   "w": 140,
+   "h": 140,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.55,
+   "alphaT": 1,
+   "phase": 0.4,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_flamme_2",
+    "scene_flamme_3",
+    "scene_flamme_0",
+    "scene_flamme_1"
+   ],
+   "durees": [
+    0.16,
+    0.13,
+    0.17,
+    0.12
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 620,
+   "y": 477.04,
+   "w": 21.76,
+   "h": 34,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0.3,
    "devant": false
   },
   {

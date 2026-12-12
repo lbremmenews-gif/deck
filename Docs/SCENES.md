@@ -78,6 +78,9 @@ calculés après les autres : les fichiers d'avant ne bougent pas.
 
 Loïc, 11 décembre à 18 h 19 : « je ne les trouve pas beaux, il faut vraiment que ce soit beaucoup plus immersif, et surtout plus joli ».
 Tous les lieux ont été repeints (les 19 événements, le Christ, les 15 lieux de la carte, les 18 complots, le Jugement, les Backrooms).
+Le 12 décembre, les choses des 15 lieux de la carte (autel, coffre, porte, cloche, sacs, tabourets, longue-vue, manches…) ont été peintes à leur tour : elles étaient
+restées en aplats sur leur ciel peint. Pour le métal, le bois rond, le velours : `G.reflet(S, x, r, pts, couleurs, [x0, y0, x1, y1], trait)` (scenes/_carte.js),
+avec les teintes `G.BOIS`, `G.OR`, `G.METAL`. Les flammes de l'autel sont les flammes partagées (`S.flamme`).
 Rien n'a bougé pour le jeu : même mise en page, mêmes réponses aux mêmes places, même fichier `scene_<id>.json` ; aucun code Unity touché.
 
 - `Docs/maquette-vfx/peinture.js` (`S.P` dans un lieu) : la vraie lumière (`lumiere` : une nuit colorée posée en « multiply », trouée par
