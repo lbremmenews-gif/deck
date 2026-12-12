@@ -13,7 +13,7 @@ namespace Deck.UI
     /// <summary>
     /// Les films dessinés du jeu (demandes de Loïc des 9 et 10 décembre ; atelier : Docs/maquette-vfx/cinematiques) :
     /// l'intro muette après la désignation du possédé, la fusion au début du combat final, la fin quand les Restes battent
-    /// Melchisédech, la Révélation en plein combat. Un MP4 par version (H.264 1080p, son dedans) dans StreamingAssets/Cinematiques,
+    /// Melchisédech, la Révélation en plein combat. Le passage d'un étage à l'autre (12 décembre) : la page du Livre se tourne. Un MP4 par version (H.264 1080p, son dedans) dans StreamingAssets/Cinematiques,
     /// lu plein écran par-dessus tout le jeu. On le passe après 2 s (clic, Échap, Espace, Entrée, toucher).
     /// Pendant un film, la musique du jeu est en pause (elle reprend où elle était), les bruitages et le Lecteur se taisent,
     /// les robots et le décompte de la boule attendent.
@@ -353,6 +353,17 @@ namespace Deck.UI
         public static string Revelation(IEnumerable<string> classIds, string hero) => Pick("revelation_", classIds, hero);
         public static string Delivrance(IEnumerable<string> classIds, string freed) => Pick("delivrance_", classIds, freed);
         public static string Defaite(IEnumerable<string> classIds, string possessed) => Pick("defaite_", classIds, possessed);
+
+        /// <summary>
+        /// Le passage d'un étage à l'autre : passage_&lt;clé&gt;_&lt;étage d'arrivée, compté à partir de 1&gt;_&lt;lieu, 1 à 6&gt;.
+        /// Le film porte le numéro et le nom de l'étage où la table arrive. Sans version pour cette table : celle des quatre héros de départ.
+        /// </summary>
+        public static string Passage(IEnumerable<string> classIds, int floor, int theme)
+        {
+            string tail = "_" + floor + "_" + theme;
+            string k = Key(classIds);
+            return k != null && FilmPlayer.Has("passage_" + k + tail) ? "passage_" + k + tail : "passage_" + BaseKey + tail;
+        }
 
         private static string Pick(string film, IEnumerable<string> classIds, string possessed)
         {

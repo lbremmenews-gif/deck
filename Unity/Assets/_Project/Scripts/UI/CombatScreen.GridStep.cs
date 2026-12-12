@@ -21,6 +21,7 @@ namespace Deck.UI
 
         private RectTransform _stepLayer;
         private int _stepLastPos = -1, _stepLastSteps = -1, _stepLastFloor = -1;
+        private int _passageFloor = -1;   // l'étage dont le film du passage est déjà parti (ou a manqué) : il ne part qu'une fois par étage
         private readonly HashSet<int> _stepSeen = new HashSet<int>();
 
         /// <summary>Pour le test : nombre de pas montrés, la ligne écrite, le nombre de cases retournées, et si la scène est à l'écran.</summary>
@@ -35,18 +36,25 @@ namespace Deck.UI
         private void DrawGridStep(PlayerView v, F.FlowView f)
         {
             F.GridV g = f != null ? f.grid : null;
-            if (v == null || g == null || !g.on || g.cases.Count == 0) { _stepLastSteps = -1; _stepLastPos = -1; _stepLastFloor = -1; _stepSeen.Clear(); return; }
+            if (v == null || g == null || !g.on || g.cases.Count == 0) { _stepLastSteps = -1; _stepLastPos = -1; _stepLastFloor = -1; _passageFloor = -1; _stepSeen.Clear(); return; }
             int n = Mathf.Max(1, g.n);
             int pos = g.x + g.y * n;
             // un nouvel étage : sa pancarte passe devant (dès que l'écran de la carte est là), et on ne joue pas de « pas » entre deux cartes
             if (g.floors > 1 && g.floor != _stepLastFloor)
             {
+                bool climbed = _stepLastFloor >= 0 && g.floor == _stepLastFloor + 1;   // la table vient de passer une Porte (pas une partie reprise en route)
+                // au dernier étage, le tribunal s'ouvre dès l'arrivée : le film du passage passe avant lui, pas une fois le procès fini
+                // (la pancarte, elle, attend toujours la carte : après le procès, elle redit où l'on est)
+                if (climbed && (F.FlowPhase)f.phase == F.FlowPhase.Tribunal && _passageFloor != g.floor && GridStepScene && !v.over) { _passageFloor = g.floor; PassageFilm(f, g); }
                 if (!GridPhaseOf((F.FlowPhase)f.phase)) return;   // un combat, un coffre, le Conseil : la pancarte attendra la carte
                 _stepLastFloor = g.floor;
                 _stepLastSteps = g.steps; _stepLastPos = pos;
                 _stepSeen.Clear();
                 foreach (F.GridCaseV c in g.cases) if (c.kind != 0) _stepSeen.Add(c.x + c.y * n);
-                if (GridStepScene && !v.over) GridFloorShow(g);
+                // on vient de monter : le film du passage (la page du Livre se tourne) ; sans film, la pancarte
+                bool film = climbed && _passageFloor != g.floor && GridStepScene && !v.over && PassageFilm(f, g);
+                _passageFloor = g.floor;
+                if (GridStepScene && !v.over && !film) GridFloorShow(g);
                 return;
             }
             bool stepped = _stepLastSteps >= 0 && g.steps == _stepLastSteps + 1 && pos != _stepLastPos && _stepLastPos >= 0;
