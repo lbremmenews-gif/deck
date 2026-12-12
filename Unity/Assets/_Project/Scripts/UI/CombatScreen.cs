@@ -2534,7 +2534,19 @@ namespace Deck.UI
             UiKit.InkOutline(p.gameObject, 5f);
             var o2 = p.gameObject.AddComponent<Outline>();
             o2.effectColor = UiKit.Ink; o2.effectDistance = new Vector2(-3f, 3f);
+            if (w >= 300f && h >= 120f) PaperGrain(p.rectTransform);
             return p.rectTransform;
+        }
+
+        /// <summary>Le grain du papier sur un panneau crème (taches chaudes, bords brunis) : une image transparente étirée à sa taille,
+        /// posée avant tout ce que le panneau portera. Sans l'image « papier_panneau », rien ne change.</summary>
+        private void PaperGrain(RectTransform panel)
+        {
+            Sprite sp = _art != null ? _art.Ui("papier_panneau") : null;
+            if (sp == null) return;
+            Image g = Img(panel, "papier_panneau", "Grain du papier");
+            UiKit.Stretch(g.rectTransform);
+            g.raycastTarget = false;
         }
 
         private void ShowHistoryPopup()

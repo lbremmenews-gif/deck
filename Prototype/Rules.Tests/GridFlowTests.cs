@@ -459,7 +459,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void Trois_etages_un_sous_boss_devant_chaque_Porte_et_le_dernier_plus_grand()
+        public void Trois_etages_un_sous_boss_devant_chaque_Porte_et_le_dernier_deux_fois_plus_petit()
         {
             int reachedTop = 0;
             for (ulong seed = 71; seed <= 78; seed++)
@@ -475,7 +475,7 @@ namespace Deck.Rules.Tests
                 });
                 Assert.Equal(names.Count, names.Distinct().Count());   // chaque étage a son nom
                 if (g.Grid.Floor >= 1) Assert.True(bossDoor || g.Grid.Floor >= 1);
-                if (g.Grid.Floor == 2) { reachedTop++; Assert.Equal(9, g.Grid.K.N); Assert.Equal("Salem", names.Last()); }
+                if (g.Grid.Floor == 2) { reachedTop++; Assert.Equal(6, g.Grid.K.N); Assert.Equal(36, g.Grid.Cases.Length); Assert.Equal("Salem", names.Last()); }
             }
             Assert.True(reachedTop >= 1, "Aucune partie n'arrive au dernier étage");
         }

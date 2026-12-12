@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Deck.Rules;
 using Deck.Rules.Flow;
@@ -126,6 +127,40 @@ namespace Deck.Rules.Tests
                 Assert.Equal(m.Door, m.Pos);
                 Assert.InRange(m.Steps, 5, 40);
             }
+        }
+
+        /// Loïc, 12 décembre : « le dernier étage est trop grand, il faut qu'il soit deux fois plus petit ». 81 cases avant, 36 maintenant.
+        [Fact]
+        public void Le_dernier_etage_est_deux_fois_plus_petit_et_part_du_milieu()
+        {
+            var rules = new GrandMapRules();
+            GrandMapRules last = rules.ForFloor(rules.Floors - 1), small = rules.ForFloor(0);
+            Assert.Equal(6, last.N);
+            Assert.True(last.N * last.N * 2 <= 81, "le dernier étage doit faire au plus la moitié des 81 cases d'avant");
+            Assert.Equal(7, small.N);   // les premiers étages ne changent pas
+            var starts = new HashSet<int>();
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                var m = new GrandMap(new Rng((ulong)seed), last, 6);
+                Assert.Equal(36, m.Cases.Length);
+                // le départ : l'une des 4 cases du milieu
+                Assert.InRange(m.Pos.X, 2, 3); Assert.InRange(m.Pos.Y, 2, 3);
+                Assert.Equal(CaseKind.Depart, m.Pos.Kind);
+                starts.Add(m.Pos.X + m.Pos.Y * 6);
+                // la Porte existe, à 2 à 4 pas, et chaque lieu promis est posé
+                Assert.NotNull(m.Door); Assert.Equal(CaseKind.Porte, m.Door.Kind);
+                Assert.InRange(GrandMap.Dist(m.Pos, m.Door), last.DoorMin, last.DoorMax);
+                Assert.Equal(1, m.Cases.Count(c => c.Kind == CaseKind.Porte));
+                Assert.Equal(last.Hotels, m.Cases.Count(c => c.Kind == CaseKind.Hotel));
+                Assert.Equal(last.Gardiens, m.Cases.Count(c => c.Kind == CaseKind.Gardien));
+                Assert.Equal(last.Coffres, m.Cases.Count(c => c.Kind == CaseKind.Coffre));
+                Assert.Equal(last.Secrets, m.Cases.Count(c => c.Kind == CaseKind.Secret));
+                Assert.Equal(last.Pieges, m.Cases.Count(c => c.Kind == CaseKind.Piege));
+                Assert.DoesNotContain(m.Cases, c => c.Kind == CaseKind.Hidden);
+                // il reste de quoi se battre avant Melchisédech
+                Assert.True(m.Cases.Count(c => c.Kind == CaseKind.Combat || c.Kind == CaseKind.Elite) >= 12);
+            }
+            Assert.Equal(4, starts.Count);   // les 4 cases du milieu sortent toutes
         }
     }
 }
