@@ -45,6 +45,12 @@ namespace Deck.Rules.Arcana
         public bool Insigne;
         /// Louche : elle a l'air bonne pour celui qui la porte, elle abîme la table (ou sert mieux le possédé).
         public bool Louche;
+        /// Trophée : ne sort d'aucun coffre, d'aucun choix d'insigne, d'aucun événement. On ne le gagne que d'une seule façon, écrite dans How.
+        public bool Trophy;
+        /// Pour un trophée : la seule façon de le gagner, en une phrase (pour la Collection et la bulle).
+        public string How = "";
+        /// Ordinaire : ce qui peut sortir d'un coffre, du Bagage ou du Jugement.
+        public bool Ordinary => !Insigne && !Louche && !Trophy;
         public string Text;
         /// Ce qu'on dessine : l'objet.
         public string Scene;
@@ -163,7 +169,19 @@ namespace Deck.Rules.Arcana
             Add(c, "oreille_du_mur", "L'Oreille du Mur", All, false, 5, "Au premier tour de chaque combat : pioche 1 carte de plus. On dit qu'elle sert mieux encore celui que Melchisédech habite : 1 Voix de plus par combat.",
                 "Une oreille en plâtre arrachée à un mur, avec un morceau de papier peint.", E(RelicKind.StartDraw, 1), E(RelicKind.Voices, 1));
             foreach (string id in new[] { "cloche_felee", "part_du_lion", "oreille_du_mur" }) c.Relics[id].Louche = true;
+
+            // --- Le trophée de la Révélation (demande de Loïc du 11 décembre 2026 : « quand le traître qui se dévoile perd, il faut que les
+            // gentils aient un gros bonus, une relique très rare spéciale qu'on peut avoir que de cette manière »). Une seule relique, la même
+            // pour chacun des vainqueurs : ils ont tiré le diable par la queue, elle leur est restée dans les mains, chacun en garde un bout.
+            // La plus forte du jeu (une énergie de plus à chaque tour, sans contrepartie), et la seule qu'aucun coffre ne donne.
+            Add(c, TrophyId, "Le Diable par la Queue", All, false, 12, "+1 énergie à chaque tour.",
+                "Un bout de queue de diable, fourchue, cloué sur un écusson de bois comme un trophée de chasse ; il frétille encore.", E(RelicKind.TurnEnergy, 1, 1));
+            c.Relics[TrophyId].Trophy = true;
+            c.Relics[TrophyId].How = "Ne se gagne que d'une façon : en battant le possédé quand il se révèle. Chacun de ses vainqueurs en garde un bout.";
         }
+
+        /// Le trophée de la Révélation : donné à chacun des vainqueurs du possédé révélé (ArcanaRun.GiveTrophy), et jamais autrement.
+        public const string TrophyId = "diable_par_la_queue";
     }
 
     public sealed partial class ArcanaCombat
@@ -264,7 +282,7 @@ namespace Deck.Rules.Arcana
         {
             Balance b = Catalog.Balance;
             Chest.Clear();
-            List<Relic> pool = Catalog.Relics.Values.Where(r => !r.Insigne && !r.Louche && !Owned(r.Id)
+            List<Relic> pool = Catalog.Relics.Values.Where(r => r.Ordinary && !Owned(r.Id)
                 && (r.ClassId == "" || Party.Any(p => p.ClassId == r.ClassId))).ToList();
             var picked = new List<Relic>();
             while (picked.Count < Party.Count && pool.Count > 0)
@@ -278,7 +296,7 @@ namespace Deck.Rules.Arcana
             if (picked.Count < Party.Count)
             {
                 // Tard dans une longue partie, tout est déjà porté par quelqu'un : on complète avec ce qu'un joueur au moins n'a pas encore.
-                List<Relic> more = Catalog.Relics.Values.Where(r => !r.Insigne && !r.Louche && !picked.Contains(r)
+                List<Relic> more = Catalog.Relics.Values.Where(r => r.Ordinary && !picked.Contains(r)
                     && Enumerable.Range(0, Party.Count).Any(i => CanUse(i, r))).ToList();
                 while (picked.Count < Party.Count && more.Count > 0)
                 {
@@ -348,7 +366,7 @@ namespace Deck.Rules.Arcana
             }
             if (offers.Count < b.InsigneOffers)
             {
-                pool = Catalog.Relics.Values.Where(r => !r.Insigne && !r.Louche && CanUse(player, r)).ToList();
+                pool = Catalog.Relics.Values.Where(r => r.Ordinary && CanUse(player, r)).ToList();
                 while (offers.Count < b.InsigneOffers && pool.Count > 0)
                 {
                     Relic r = pool[Rng.Next(pool.Count)];
@@ -373,6 +391,16 @@ namespace Deck.Rules.Arcana
                 l.Hp = Math.Min(l.MaxHp, l.Hp + Math.Max(0, hp));
             }
             return true;
+        }
+
+        /// Le trophée de la Révélation : chacun des vainqueurs du possédé révélé en reçoit un (les tombés aussi), le vaincu jamais.
+        /// Renvoie ceux qui l'ont reçu. C'est la seule porte d'entrée de cette relique dans une partie.
+        public List<int> GiveTrophy(int beaten)
+        {
+            var got = new List<int>();
+            for (int i = 0; i < Party.Count; i++)
+                if (i != beaten && GiveRelic(i, ArcanaRelics.TrophyId)) got.Add(i);
+            return got;
         }
 
         /// Après un combat gagné : soins et or des reliques.

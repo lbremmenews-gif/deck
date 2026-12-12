@@ -175,6 +175,7 @@ namespace Deck.UI
                 if (lots.Contains("G")) { _parkPointer = true; yield return LotDefaite(me); _parkPointer = false; }
                 if (lots.Contains("ENL")) { _parkPointer = true; yield return LotApercuEnlevement(me); _parkPointer = false; }
                 if (lots.Contains("I")) yield return LotIntentions(me);
+                if (lots.Contains("TR")) yield return LotTrophee(me);
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -940,6 +941,7 @@ namespace Deck.UI
             yield return LotVictoire(me);
             yield return LotPaquets(me);
             yield return LotIntentions(me);
+            yield return LotTrophee(me);
             Debug.Log("[CLIC] compteurs : main rapprochée " + Screen.DebugHandRematches + " ; carte retenue " + Screen.DebugPlaysHeld + " ; cartes d'ennemi " + Screen.DebugFoeCards + " ; scène gardée sous le tableau " + Screen.DebugBoardKeptScene + " ; anges tombés en plein combat " + Screen.DebugFellMidFight);
             SoundReport();
             Debug.Log("[CLIC] fin : " + _oks + " OK, " + _fails + " échecs");
@@ -2978,6 +2980,154 @@ namespace Deck.UI
             Deck.Rules.Flow.ArcanaGame.BotsReveal = true;
             GameLaunch.ClassId = launchCls;            _c.NewGame(11);
             _c.fullGame = full;
+        }
+
+        // ------------------------------------------------------------------ lot TR : le trophée de la Révélation (demande de Loïc du 11 décembre)
+        /// <summary>
+        /// Lot TR : « Le Diable par la Queue ». La bulle du bouton SE RÉVÉLER dit l'enjeu au possédé ; il se révèle, et la table gagne ce
+        /// combat (son Melchisédech est mis à 1 PV) : la scène du trophée passe par-dessus tout, la cinématique du nouvel hôte attend sa
+        /// fin ; chaque vainqueur porte ensuite la relique, avec sa petite couronne, et le vaincu rien ; la bulle de la pastille dit la
+        /// seule façon de la gagner ; la Collection range le trophée à part, sous les reliques des coffres.
+        /// Captures ArtDirection/trophee/unity_*.png et ArtDirection/salem/unity_bulle_reveler_trophee.png.
+        /// </summary>
+        private IEnumerator LotTrophee(int me)
+        {
+            const string dir = "../trophee/";
+            bool full = _c.fullGame, bots = _c.botsForOtherSeats, grand = ArcanaAuthority.GrandMapMode, botsReveal = Deck.Rules.Flow.ArcanaGame.BotsReveal;
+            string launchCls = GameLaunch.ClassId;
+            ArcanaAuthority.GrandMapMode = true;
+            Deck.Rules.Flow.ArcanaGame.BotsReveal = false;
+            Check(Resources.Load<Texture2D>("Relics/diable_par_la_queue") != null, "lot TR : le dessin du trophée se charge");
+            bool seen = false;
+            for (int seed = 1; seed <= 30 && !seen; seed++)
+            {
+                _c.NewGame(seed);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                int poss = _c.Authority.Players.FirstOrDefault(p => View(p).flow.possessed);
+                bool can = _c.AdvanceUntil(poss, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow.grid != null && v.flow.grid.canReveal), 8000) && !View(poss).over;
+                if (!can) { Debug.Log("[CLIC] lot TR : graine " + seed + ", pas de Révélation possible (démasqué avant, ou partie finie) : graine suivante"); continue; }
+                int loyal = _c.Authority.Players.First(p => p != poss);
+                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                for (float w = 0f; (Screen.DebugAbductionOpen || _c.Ui.CinematicPlaying) && w < 8f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+
+                // 1) l'enjeu, dit au possédé avant qu'il clique : la bulle du bouton, puis celle de Salem
+                string stake = Screen.RevealTipText();
+                Check(stake.Contains("Le Diable par la Queue") && stake.Contains("+1 énergie à chaque tour") && stake.Contains("jeu du premier jour"),
+                    "lot TR : la bulle de SE RÉVÉLER dit l'enjeu (« " + stake + " »)");
+                Vector2 rp = Screen.DebugTargetStage("reveal");
+                if (rp.x > -900f)
+                {
+                    yield return Move(rp); yield return new WaitForSecondsRealtime(0.7f);
+                    Check(Screen.DebugTipBoxes > 0 && Screen.DebugTipLastText == stake, "lot TR : la bulle s'ouvre au survol du bouton SE RÉVÉLER (" + Screen.DebugTipBoxes + " bulle)");
+                    yield return Shot(dir + "unity_bulle_se_reveler.png");
+                    SendMouse(new Vector2(1880f, 600f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                }
+                else Check(false, "lot TR : le bouton SE RÉVÉLER est à l'écran du possédé (graine " + seed + ")");
+                yield return GuideOverlay("possede_reveler", "reveler_trophee");
+
+                // 2) il se révèle, et la table gagne : Melchisédech est mis à 1 PV, le premier coup le fait tomber
+                Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.4f); Screen.DebugRevealClick(); yield return new WaitForSecondsRealtime(0.8f);
+                if (!View(poss).flow.grid.revelation) { Check(false, "lot TR : le possédé se révèle (graine " + seed + ")"); continue; }
+                Deck.Rules.Flow.ArcanaGame game = _c.Authority.Game;
+                if (game.Combat != null && game.Combat.Boss != null && game.Combat.Boss.Unit != null) game.Combat.Boss.Unit.Hp = 1;
+                _c.SelectSeat(loyal); Settle();
+                yield return new WaitForSecondsRealtime(4.5f); // le bandeau de la Révélation, l'entrée de la forme démoniaque
+                Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                int before = Screen.DebugTrophies;
+                _c.AdvanceUntil(loyal, v => v.over || !(v.hasFlow && v.flow.grid != null && v.flow.grid.revelation), 8000);
+                yield return null;
+                if (View(loyal).over) { Debug.Log("[CLIC] lot TR : graine " + seed + ", la table a perdu la Révélation malgré tout : graine suivante"); continue; }
+                seen = true;
+                int winners = _c.Authority.Players.Count() - 1;
+                Check(Screen.DebugTrophies == before + 1 && Screen.TrophyOpen, "lot TR : le possédé révélé est vaincu, la scène du trophée s'ouvre (graine " + seed + ", scènes " + (Screen.DebugTrophies - before) + ")");
+                Check(!_c.Ui.CinematicPlaying, "lot TR : la cinématique du nouvel hôte attend la fin du trophée");
+                for (float w = 0f; Screen.TrophyOpen && Screen.DebugTrophyAge < 2.0f && w < 6f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                yield return Shot(dir + "unity_trophee_1_relique.png", false);
+                for (float w = 0f; Screen.TrophyOpen && Screen.DebugTrophyAge < 4.2f && w < 6f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                Check(Screen.TrophyOpen && !_c.Ui.CinematicPlaying, "lot TR : à quatre secondes, la scène est encore là, seule à l'écran");
+                yield return Shot(dir + "unity_trophee_2_vainqueurs.png", false);
+                Check(Screen.DebugTrophyName == "Le Diable par la Queue" && Screen.DebugTrophyText.Contains("énergie") && Screen.DebugTrophyWinners == winners,
+                    "lot TR : la scène dit le nom, l'effet, et montre les " + winners + " vainqueurs (« " + Screen.DebugTrophyName + " », « " + Screen.DebugTrophyText + " », " + Screen.DebugTrophyWinners + ")");
+                Check(Screen.DebugTrophyLine.StartsWith("Gagné sur ") && !Screen.DebugTrophyLine.Contains("sur toi"), "lot TR : un vainqueur lit sur qui il l'a gagné (« " + Screen.DebugTrophyLine + " »)");
+                for (float w = 0f; Screen.TrophyOpen && w < 6f; w += 0.2f) yield return new WaitForSecondsRealtime(0.2f);
+                Check(!Screen.TrophyOpen, "lot TR : la scène se referme seule");
+                bool cinema = false;
+                for (float w = 0f; w < 2f && !cinema; w += 0.1f) { cinema = _c.Ui.CinematicPlaying; yield return new WaitForSecondsRealtime(0.1f); }
+                Check(cinema, "lot TR : la cinématique du nouvel hôte passe après le trophée");
+                for (float w = 0f; _c.Ui.CinematicPlaying && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                yield return new WaitForSecondsRealtime(0.6f);
+
+                // 3) l'avis « La Révélation » dit le trophée ; chacun des vainqueurs le porte, le vaincu non
+                Deck.Rules.Flow.FlowView fv = View(loyal).flow;
+                Check(fv.notice != null && fv.notice.lines.Any(l => l.Contains("Le Diable par la Queue")), "lot TR : l'avis « La Révélation » dit le trophée");
+                yield return Shot(dir + "unity_trophee_3_avis.png");
+                Check(fv.seats.All(s => (s.player != poss) == s.relics.Any(r => r.trophy)), "lot TR : chaque vainqueur porte le trophée, le vaincu non");
+                Screen.DebugDismissNotice(); Screen.DebugCloseMemory();
+                yield return new WaitForSecondsRealtime(0.6f);
+                Check(Screen.DebugTrophyMarks > 0, "lot TR : la petite couronne est dessinée sur les pastilles (" + Screen.DebugTrophyMarks + ")");
+                Vector2 pill = Screen.DebugTrophyPillMine;
+                if (pill.x < -900f) pill = Screen.DebugTrophyPillOther;
+                if (pill.x > -900f)
+                {
+                    yield return Move(pill); yield return new WaitForSecondsRealtime(0.7f);
+                    Check(Screen.DebugTipBoxes > 0 && Screen.DebugTipLastTitle == "Le Diable par la Queue" && Screen.DebugTipLastText.Contains("Ne se gagne que d'une façon"),
+                        "lot TR : la bulle de la pastille dit l'effet et la seule façon de la gagner (« " + Screen.DebugTipLastText + " »)");
+                    yield return Shot(dir + "unity_trophee_4_pastille.png");
+                    SendMouse(new Vector2(1880f, 600f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                }
+                else Check(false, "lot TR : une pastille du trophée est à l'écran après la Révélation");
+
+                // 4) au combat suivant : la relique est sur la barre du haut et dans la colonne des autres, et elle donne son énergie
+                if (_c.AdvanceUntil(loyal, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.hasFlow && v.flow.grid != null && !v.flow.grid.revelation), 4000) && !View(loyal).over)
+                {
+                    foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+                    Settle(); yield return new WaitForSecondsRealtime(1.2f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                    for (float w = 0f; (Screen.DebugAbductionOpen || _c.Ui.CinematicPlaying || Screen.TrophyOpen) && w < 8f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                    Vector2 mine = Screen.DebugTrophyPillMine, other = Screen.DebugTrophyPillOther;
+                    Check(mine.x > -900f && other.x > -900f, "lot TR : au combat suivant, ma pastille et celle d'un autre portent la couronne (" + mine + ", " + other + ")");
+                    if (other.x > -900f)
+                    {
+                        yield return Move(other); yield return new WaitForSecondsRealtime(0.7f);
+                        Check(Screen.DebugTipBoxes > 0 && Screen.DebugTipLastTitle == "Le Diable par la Queue", "lot TR : la bulle s'ouvre aussi sur la pastille d'un autre (« " + Screen.DebugTipLastTitle + " »)");
+                    }
+                    yield return Shot(dir + "unity_trophee_5_combat.png");
+                    SendMouse(new Vector2(1880f, 600f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                }
+                else Debug.Log("[CLIC] lot TR : pas de combat après la Révélation sur la graine " + seed + " (partie finie)");
+
+                // 5) vu par le vaincu : la même scène lui dit qu'il n'a rien ; un clic la passe
+                _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                for (float w = 0f; _c.Ui.CinematicPlaying && w < 8f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                Check(View(poss).flow.seats.First(s => s.player == poss).relics.All(r => !r.trophy), "lot TR : le vaincu ne porte pas le trophée");
+                Screen.DebugTrophy(poss);
+                for (float w = 0f; Screen.TrophyOpen && Screen.DebugTrophyAge < 4.2f && w < 6f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
+                Check(Screen.TrophyOpen && Screen.DebugTrophyLine.Contains("Gagné sur toi") && Screen.DebugTrophyLine.Contains("Toi, rien"), "lot TR : le vaincu lit qu'il n'a rien (« " + Screen.DebugTrophyLine + " »)");
+                yield return Shot(dir + "unity_trophee_6_vaincu.png", false);
+                yield return Click(new Vector2(960f, 1010f));
+                yield return new WaitForSecondsRealtime(1.0f);
+                Check(!Screen.TrophyOpen, "lot TR : un clic passe la scène");
+
+                // 6) la Collection : les reliques des coffres en grille, le trophée à part tout en bas, avec la façon de le gagner
+                Screen.OpenCollection(7);
+                yield return new WaitForSecondsRealtime(0.8f);
+                Check(Screen.CollectionOpen && Screen.DebugCollectionTrophies == 1 && Screen.DebugCollectionCards == 33,
+                    "lot TR : Collection, onglet des reliques : 32 en grille et le trophée à part (" + Screen.DebugCollectionCards + " en tout, " + Screen.DebugCollectionTrophies + " trophée)");
+                Check(Screen.DebugCollectionTrophyHow.Contains("Ne se gagne que d'une façon"), "lot TR : la Collection dit comment on le gagne (« " + Screen.DebugCollectionTrophyHow + " »)");
+                yield return Shot(dir + "unity_collection_reliques_haut.png");
+                Screen.DebugCollectionWheel(99999f);
+                yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot(dir + "unity_collection_trophee.png");
+                Screen.CloseCollection();
+                yield return new WaitForSecondsRealtime(0.4f);
+            }
+            Check(seen, "lot TR : une Révélation vaincue a été jouée jusqu'au trophée");
+            _c.SelectSeat(me);
+            ArcanaAuthority.GrandMapMode = grand;
+            Deck.Rules.Flow.ArcanaGame.BotsReveal = botsReveal;
+            GameLaunch.ClassId = launchCls;
+            _c.fullGame = full; _c.botsForOtherSeats = bots;
+            _c.NewGame(11);
         }
 
         /// <summary>

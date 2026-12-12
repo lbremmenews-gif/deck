@@ -538,6 +538,8 @@ namespace Deck.Rules.Tests
                 Assert.False(g.ViewFor(poss).grid.canReveal);                    // pas au premier étage (retour des bêta-testeurs)
                 Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Reveal)));
                 Assert.True(Play(g, 91, x => x.Phase == FlowPhase.Combat && !x.Final && x.Floor >= ArcanaGame.RevealFirstFloor));
+                // Un Jugement a pu délivrer le possédé du départ avant le deuxième étage : la Révélation appartient à celui du moment.
+                poss = g.Run.Possessed; loyal = (poss + 1) % 4;
                 Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.Reveal)));
                 Assert.True(g.ViewFor(poss).grid.canReveal);
                 Assert.False(g.ViewFor(loyal).grid.canReveal);
@@ -561,6 +563,63 @@ namespace Deck.Rules.Tests
                 Assert.Equal(1, Enumerable.Range(0, 4).Count(s2 => g.ViewFor(s2).possessed));
                 Assert.True(g.ViewFor(loyal).grid.revealUsed);
                 Assert.False(g.ViewFor(g.Run.Possessed).grid.canReveal);
+            }
+            finally { ArcanaGame.BotsReveal = true; }
+        }
+
+        /// Demande de Loïc du 11 décembre : « quand le traître qui se dévoile perd, il faut que les gentils aient un gros bonus, une relique
+        /// très rare spéciale qu'on peut avoir que de cette manière ». Chacun des vainqueurs reçoit « Le Diable par la Queue », lui non.
+        [Fact]
+        public void Le_possede_revele_vaincu_laisse_un_trophee_a_chacun_de_ses_vainqueurs()
+        {
+            ArcanaGame.BotsReveal = false;
+            try
+            {
+                int seen = 0;
+                for (ulong seed = 91; seed < 97; seed++)
+                {
+                    ArcanaGame g = NewGame(seed);
+                    foreach (HeroLoadout l in g.Run.Party) { l.MaxHp = 400; l.Hp = 400; }
+                    if (!Play(g, seed, x => x.Phase == FlowPhase.Combat && !x.Final && x.Floor >= ArcanaGame.RevealFirstFloor && x.ViewFor(x.Run.Possessed).grid.canReveal)) continue;
+                    int poss = g.Run.Possessed;   // celui du moment : un Jugement a pu délivrer celui du départ
+                    // personne ne l'a avant : il ne sort d'aucun coffre, d'aucun événement
+                    Assert.All(g.Run.Party, l => Assert.DoesNotContain(ArcanaRelics.TrophyId, l.Relics));
+                    foreach (HeroLoadout l in g.Run.Party) { l.MaxHp = 400; }
+                    Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Reveal)));
+                    g.Drain();
+                    g.Combat.Boss.Unit.Hp = 1;
+                    var events = new List<FlowEvent>();
+                    Play(g, seed, x => !x.InRevelation, x => events.AddRange(x.Drain()));
+                    events.AddRange(g.Drain());
+                    if (g.Phase == FlowPhase.Over)
+                    {
+                        // la table a tout de même perdu : pas de trophée pour personne
+                        Assert.All(g.Run.Party, l => Assert.DoesNotContain(ArcanaRelics.TrophyId, l.Relics));
+                        continue;
+                    }
+                    seen++;
+                    Relic tr = g.Cat.Relics[ArcanaRelics.TrophyId];
+                    for (int i = 0; i < 4; i++) Assert.Equal(i != poss, g.Run.Party[i].Relics.Contains(ArcanaRelics.TrophyId));
+                    // toute la table le lit, et l'écran reçoit de quoi le fêter
+                    FlowEvent e = Assert.Single(events, x => x.kind == "trophee");
+                    Assert.Equal(tr.Id, e.key); Assert.Equal(poss, e.actor); Assert.Equal(3, e.amount); Assert.Equal(0, e.vis);
+                    Assert.Contains(tr.Name, e.text);
+                    for (int seat = 0; seat < 4; seat++)
+                    {
+                        FlowView v = g.ViewFor(seat);
+                        Assert.Contains(v.notice.lines, s => s.Contains(tr.Name) && s.Contains(tr.Text));
+                        Assert.Contains(v.notice.lines, s => s.Contains("Personne ne sait qui"));
+                        foreach (SeatV sv in v.seats)
+                        {
+                            Assert.Equal(sv.player != poss, sv.relics.Any(r => r.id == tr.Id && r.trophy && r.how.Length > 0));   // public, et marqué « trophée »
+                            Assert.DoesNotContain(sv.relics, r => r.trophy && r.id != tr.Id);
+                        }
+                    }
+                    // il les suit au combat suivant, comme toute relique (son effet lui-même est vérifié dans TropheeTests)
+                    if (Play(g, seed, x => x.Phase == FlowPhase.Combat && !x.Final && x.Combat != null && x.Combat.Heroes.Count == 4))
+                        foreach (HeroUnit h in g.Combat.Heroes) Assert.Equal(h.Id != poss, h.Relics.Any(r => r.Trophy));
+                }
+                Assert.True(seen >= 1, "Aucune Révélation vaincue sur les graines essayées");
             }
             finally { ArcanaGame.BotsReveal = true; }
         }

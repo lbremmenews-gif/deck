@@ -152,6 +152,34 @@
     K.line(ctx, r, [[96, 62], [116, 66], [126, 84], [122, 106], [108, 124]], 3.5, INK, 0.4); K.line(ctx, r, [[98, 84], [110, 88], [106, 104], [96, 108]], 3, INK, 0.3); K.blob(ctx, r, 100, 132, 6, 7, INK, 0);
     [[30, 150], [44, 170], [170, 120]].forEach(q => K.shape(ctx, r, [[q[0], q[1]], [q[0] + 9, q[1] + 2], [q[0] + 4, q[1] + 9]], CREAM, 2.5)); };
 
+  // Le trophée de la Révélation (demande de Loïc du 11 décembre : « une relique très rare spéciale qu'on peut avoir que de cette manière »).
+  // La queue du possédé révélé, clouée sur un écusson de bois comme un trophée de chasse. Elle frétille encore.
+  R.diable_par_la_queue = (ctx, r) => { shadow(ctx, r, 66);
+    const WOOD = '#9a7340';
+    // l'écusson de bois et sa plaque de laiton
+    K.shape(ctx, r, [[50, 52], [100, 42], [150, 52], [158, 70], [152, 124], [130, 158], [100, 176], [70, 158], [48, 124], [42, 70]], KRAFT, 5);
+    K.line(ctx, r, [[58, 68], [100, 58], [142, 68]], 2.5, WOOD, 0.6); [[136, 104], [128, 126], [58, 96]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 13, q[1] + 3]], 2.5, WOOD, 0.4));
+    K.shape(ctx, r, [[82, 148], [120, 148], [118, 162], [84, 162]], YELLOW, 3.5); K.line(ctx, r, [[90, 155], [112, 155]], 2, INK, 0.2);
+    // la queue : épaisse au pied, elle se dresse en S et finit en pointe de flèche, hors de l'écusson
+    const ctl = [[78, 126], [62, 108], [70, 84], [96, 82], [118, 88], [134, 70], [128, 46], [122, 34]], pts = [];
+    for (let i = 0; i < ctl.length - 1; i++) { const a = ctl[Math.max(0, i - 1)], b = ctl[i], c = ctl[i + 1], d = ctl[Math.min(ctl.length - 1, i + 2)];
+      for (let k = 0; k < 6; k++) { const t = k / 6, t2 = t * t, t3 = t2 * t;
+        pts.push([0.5 * (2 * b[0] + (c[0] - a[0]) * t + (2 * a[0] - 5 * b[0] + 4 * c[0] - d[0]) * t2 + (3 * b[0] - a[0] - 3 * c[0] + d[0]) * t3),
+                  0.5 * (2 * b[1] + (c[1] - a[1]) * t + (2 * a[1] - 5 * b[1] + 4 * c[1] - d[1]) * t2 + (3 * b[1] - a[1] - 3 * c[1] + d[1]) * t3)]); } }
+    pts.push(ctl[ctl.length - 1]);
+    const n = pts.length, cut = [0, Math.floor(n * 0.4), Math.floor(n * 0.72), n - 1], wide = [17, 14, 11];
+    for (let i = 0; i < 3; i++) K.line(ctx, r, pts.slice(cut[i], cut[i + 1] + 1), wide[i] + 9, INK, 0.4);
+    for (let i = 0; i < 3; i++) K.line(ctx, r, pts.slice(cut[i], cut[i + 1] + 1), wide[i], RED, 0.4);
+    K.line(ctx, r, pts.slice(5, cut[2]).map(q => [q[0] + 3, q[1] + 3]), 3, DARK, 0.4);
+    // la pointe de flèche
+    at(ctx, 121, 30, -0.22, 1, () => K.shape(ctx, r, [[0, -26], [19, 6], [6, 1], [0, 10], [-6, 1], [-19, 6]], RED, 4.5));
+    // le pied, arraché net : on voit la tranche
+    at(ctx, 80, 129, 0.75, 1, () => { K.blob(ctx, r, 0, 0, 13, 8, FLESH, 4.5); K.blob(ctx, r, 0, 0, 4.5, 2.6, DARK, 0); });
+    // le gros clou qui la tient à l'écusson
+    K.blob(ctx, r, 65, 104, 8, 8, ASH, 4); K.line(ctx, r, [[61, 100], [69, 108]], 2.5, INK, 0.1); K.line(ctx, r, [[69, 100], [61, 108]], 2.5, INK, 0.1);
+    // elle frétille encore
+    [[146, 26, 1], [96, 22, -1]].forEach(q => [0, 1].forEach(i => K.line(ctx, r, [[q[0] + q[2] * i * 9, q[1] - 8 - i * 3], [q[0] + q[2] * (5 + i * 9), q[1]], [q[0] + q[2] * i * 9, q[1] + 8 + i * 3]], 3, INK, 0.3))); };
+
   window.relicNames = Object.keys(R);
   window.drawRelic = function (ctx, id, seed) { const fn = R[id]; if (!fn) return false; ctx.save(); ctx.lineJoin = 'round'; fn(ctx, K.rnd(seed || (17 + id.length * 31))); ctx.restore(); return true; };
 })();

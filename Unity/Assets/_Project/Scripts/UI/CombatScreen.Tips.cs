@@ -132,9 +132,13 @@ namespace Deck.UI
             if (_tipLayer != null) UiKit.Clear(_tipLayer);
         }
 
+        /// <summary>Pour le test : le titre et le texte de la dernière bulle montrée au survol.</summary>
+        public string DebugTipLastTitle = "", DebugTipLastText = "";
+
         private void ShowTips(List<KW> list, Rect area, bool card)
         {
             _tipShown = true;
+            if (list.Count > 0 && list[0] != null) { DebugTipLastTitle = list[0].name ?? ""; DebugTipLastText = list[0].text ?? ""; }
             UiKit.Clear(_tipLayer);
             var boxes = new List<(RectTransform rt, float h)>();
             foreach (KW k in list) boxes.Add(TipBox(k));

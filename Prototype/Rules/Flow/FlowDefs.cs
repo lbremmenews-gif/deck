@@ -260,6 +260,8 @@ namespace Deck.Rules.Flow
         public string classId = "";   // vide : pour tout le monde
         public bool insigne;          // relique insigne (donnée au Couronnement)
         public bool allowed = true;   // dans un coffre : ce joueur peut la porter
+        public bool trophy;           // trophée : ne sort d'aucun coffre ; à montrer à part (« Le Diable par la Queue », gagné sur le possédé révélé)
+        public string how = "";       // pour un trophée : la seule façon de le gagner, en une phrase
     }
 
     /// Une fiole : un objet à usage unique, gardé d'un combat à l'autre. Gratuite à utiliser, elle ne compte pas comme une carte.

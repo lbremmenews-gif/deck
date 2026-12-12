@@ -1952,7 +1952,7 @@ namespace Deck.Rules.Flow
             }
         }
 
-        private static RelicV RelicOf(Relic r, bool allowed) => new RelicV { id = r.Id, name = r.Name, text = r.Text, classId = r.ClassId ?? "", insigne = r.Insigne, allowed = allowed };
+        private static RelicV RelicOf(Relic r, bool allowed) => new RelicV { id = r.Id, name = r.Name, text = r.Text, classId = r.ClassId ?? "", insigne = r.Insigne, allowed = allowed, trophy = r.Trophy, how = r.How ?? "" };
 
         private void FillEvent(FlowView v, int seat)
         {

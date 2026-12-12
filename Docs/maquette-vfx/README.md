@@ -296,6 +296,7 @@ Règles du fil combat (`/mnt/project-files/combat/RELIQUES_ET_EVENEMENTS.md`), b
 - **Souvenirs offerts par un événement** (L'Offrande) : l'écran des souvenirs s'ouvre comme après un combat.
 - **Tant que les écrans du coffre et de l'insigne n'existent pas** : `ArcanaAuthority.RelicScreens = false` (réglage de départ) fait distribuer les reliques toutes seules, personne n'est bloqué. Passer à `true` quand les deux écrans sont faits.
 - Dessins des reliques : `Resources/Relics/<id>.png` (256 × 256, fond transparent, un objet par relique ; sources `relics.js`, `relicsheet.js`, planche `ArtDirection/reliques/planche_reliques.png`).
+  - Pour en ajouter une sans réécrire les autres : `node relicsheet.js <planche.png> <dossier> 256 <id>` n'écrit que cette image (la planche, elle, est refaite en entier). Fait ainsi le 11 décembre pour le trophée de la Révélation, `diable_par_la_queue` : un bout de queue de diable cloué sur un écusson de bois, comme un trophée de chasse.
 
 ## Fioles (8 décembre)
 
@@ -415,3 +416,15 @@ Demandes de Loïc : « on ne comprend pas ce que va faire le boss, on ne peut pa
 **Le héros choisi.** `foes[i].link` et `.linkHero` : `coeur` (le préféré de l'Amoureux), `miroir` (le modèle d'un Reflet), `regard` (le premier à avoir joué, que le Delta frappe plus fort), `echo` (l'auteur du plus gros coup du tour, que la Voix sans Bouche renvoie) ; `.linkTitle` et `.linkText` : la bulle. Sur l'ange, dans le coin haut gauche de sa carte : le portrait du héros dans un cœur (`lien_coeur_<héros>`) ou dans un rond doré (`lien_rond_<héros>`) avec le petit signe de la règle. Sur le héros, bord gauche de sa carte, sous les étiquettes du haut : un jeton rond avec le même signe. Les deux battent doucement (`CombatScreen.Bonds.cs`). Tout reste dans la colonne de la carte (`DebugBondOverlaps` doit valoir 0).
 
 Images : `node liens.js <dossier>` (formes, signes, dessins des coups : 14 PNG), puis `python3 liens_portraits.py <racine du dépôt>` (les 12 médaillons, portraits du choix des héros découpés dans la forme). Contrôle : test au clic, lot I (`-deck-click-lots I`), captures `ArtDirection/intentions/unity_*.png`.
+
+## Le trophée de la Révélation à l'écran (11 décembre, nuit)
+
+Demande de Loïc : « quand le traître qui se dévoile perd, il faut que les gentils aient un gros bonus, une relique très rare, spéciale, qu'on ne peut avoir que de cette manière ». Les règles donnent « Le Diable par la Queue » (`Rules/Arcana/ArcanaRelics.cs`, `TrophyId`) à chacun des vainqueurs ; l'écran le fête.
+
+**Le moment de gloire.** `UI/CombatScreen.Trophy.cs` : la ligne `trophee` (carte = la relique, source = le vaincu) ouvre une scène de six secondes par-dessus tout (`_topStage`) : la nuit, seize rayons d'or qui tournent, la relique en grand (320 px), « TROPHÉE DE LA RÉVÉLATION », son nom, son effet, sur qui elle a été gagnée, puis le rang des vainqueurs (écusson et nom) et un petit exemplaire qui part vers chacun. Le vaincu lit « Gagné sur toi… Toi, rien. ». Un clic la passe. Pendant la scène, ni raccourci ni bulle dessous, et la cinématique du nouvel hôte attend sa fin (`GreyboxUI`, `_possessionAfterTrophy`).
+
+**La marque.** `RelicV.trophy` : une petite couronne sur un rond d'encre, dans le coin haut gauche de la pastille (barre du haut, colonne des autres) ; la bulle ajoute `RelicV.how` (« Ne se gagne que d'une façon… »). La Collection garde ses 32 reliques en grille et range le trophée à part, tout en bas, sous un titre « Trophée, ne sort d'aucun coffre ».
+
+**L'enjeu dit au possédé.** La bulle du bouton SE RÉVÉLER (`RevealTipText`) et la bulle de Salem `possede_reveler` disent ce que ses vainqueurs gagnent s'il perd.
+
+Contrôle : test au clic, lot TR (`-deck-click-lots TR`), captures `ArtDirection/trophee/unity_*.png` et `ArtDirection/salem/unity_bulle_reveler_trophee.png`.

@@ -24,7 +24,7 @@ namespace Deck.UI
 
         /// <summary>Le film de la Délivrance dure 10,8 s : le décompte de la boule de voyance attend (comme pour l'intro).</summary>
         public const float DeliveranceBallHold = 12f;
-        private bool _possessionAfterFilm;
+        private bool _possessionAfterFilm, _possessionAfterTrophy;
 
         /// <summary>Pour les essais : films de la Délivrance lancés sur cet écran, et le nom du dernier.</summary>
         public int DebugDeliveranceFilms { get; private set; }
@@ -38,6 +38,7 @@ namespace Deck.UI
             _introFilmDone = false;
             _fusionFilmDone = false;
             _possessionAfterFilm = false;
+            _possessionAfterTrophy = false;
             FilmPlayer.Stop();
         }
 

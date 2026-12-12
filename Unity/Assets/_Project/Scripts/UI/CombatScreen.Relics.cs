@@ -75,8 +75,33 @@ namespace Deck.UI
                 star.color = TopGold;
                 Local(star.rectTransform, size * 0.36f, -size * 0.36f, size * 0.26f, size * 0.26f);
             }
-            if (tip) TipOnText(holder, r.name, r.text, r.classId);
+            if (r.trophy && size < 100f)
+            {
+                // un trophée ne sort d'aucun coffre : une petite couronne d'or dans le coin, sur un rond d'encre (lisible sur tout fond)
+                Image disc = Img(holder, "pastille_nombre", "Trophée (fond)");
+                disc.color = UiKit.Ink; disc.raycastTarget = false;
+                Local(disc.rectTransform, -size * 0.29f, -size * 0.29f, size * 0.42f, size * 0.42f); // reste dans la case de la relique
+                Image crown = Img(holder, "picto_couronne", "Trophée");
+                crown.raycastTarget = false;
+                Local(crown.rectTransform, -size * 0.29f, -size * 0.3f, size * 0.36f, size * 0.36f);
+                DebugTrophyMarks++;
+                if (parent == _myRelics) _myTrophyPill = holder; else _otherTrophyPill = holder;
+            }
+            if (tip) TipOnText(holder, r.name, RelicTipText(r), r.classId);
             return holder;
+        }
+
+        /// <summary>Pour le test : marques de trophée dessinées sur des pastilles de relique, et où sont la mienne et celle d'un autre.</summary>
+        public int DebugTrophyMarks;
+        private RectTransform _myTrophyPill, _otherTrophyPill;
+        public Vector2 DebugTrophyPillMine => _myTrophyPill != null && _myTrophyPill.gameObject.activeInHierarchy ? StageRectOf(_myTrophyPill).center : new Vector2(-999f, -999f);
+        public Vector2 DebugTrophyPillOther => _otherTrophyPill != null && _otherTrophyPill.gameObject.activeInHierarchy ? StageRectOf(_otherTrophyPill).center : new Vector2(-999f, -999f);
+
+        /// <summary>Le texte de la bulle d'une relique : ce qu'elle fait, et pour un trophée la seule façon de le gagner.</summary>
+        public static string RelicTipText(F.RelicV r)
+        {
+            if (r == null) return "";
+            return r.trophy && !string.IsNullOrEmpty(r.how) ? r.text + " " + r.how : r.text;
         }
 
         // ------------------------------------------------------------------ barre du haut : mes reliques, le Pari

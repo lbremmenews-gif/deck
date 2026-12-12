@@ -749,6 +749,12 @@ namespace Deck.Rules.Flow
         public static readonly int[] RevealHpByFloor = { 0, 40, 50, RevealHpPercent };
         public static readonly int[] RevealDamageByFloor = { 0, 65, 80, 95 };
         public static bool BotsReveal = true;
+        /// Le robot du possédé se révèle quand la table est sous ce pourcentage de ses PV.
+        public static int BotsRevealHpPercent = 25;
+        /// Le trophée de la Révélation (demande de Loïc du 11 décembre : « quand le traître qui se dévoile perd, il faut que les gentils aient
+        /// un gros bonus, une relique très rare spéciale qu'on peut avoir que de cette manière ») : chacun des vainqueurs du possédé révélé
+        /// reçoit « Le Diable par la Queue » (ArcanaRelics.TrophyId). Faux : pour mesurer ce qu'il change (simulateur).
+        public static bool RevealTrophy = true;
         private bool _gRevealUsed, _gRevealFight;
         /// Le combat en cours (ou celui qui a fini la partie) est celui de la Révélation.
         public bool InRevelation => _gRevealFight;
@@ -788,7 +794,7 @@ namespace Deck.Rules.Flow
             if (!BotsReveal || !RevealCan(seat) || Combat.Round < 2 || Grid.Floor < 1) return false;
             int hp = 0, max = 0;
             foreach (HeroUnit h in Combat.Heroes) if (h.Id != seat) { hp += Math.Max(0, h.Hp); max += h.MaxHp; }
-            return max > 0 && hp * 100 / max < 45 && GridReveal(seat);
+            return max > 0 && hp * 100 / max < BotsRevealHpPercent && GridReveal(seat);
         }
 
         private bool GridEndRevelation()
@@ -809,6 +815,13 @@ namespace Deck.Rules.Flow
             HeroLoadout l = Run.Party[was];
             l.Deck = Cat.Classes[l.ClassId].Starter.Select(id => new CardInst { Def = Cat.Cards[id] }).ToList();
             Run.Exorcisms++; Run.FormerPossessed.Add(was); Run.Reign = 0; Run.Dime /= 2;
+            // Le trophée : chacun de ses vainqueurs garde un bout de sa queue (les tombés aussi). Lui, rien. Donné avant le nouveau tirage :
+            // le prochain hôte peut donc en porter un, comme n'importe quelle relique.
+            List<int> trophy = RevealTrophy ? Run.GiveTrophy(was) : new List<int>();
+            Relic tr = Cat.Relics[ArcanaRelics.TrophyId];
+            if (trophy.Count > 0)
+                _events.Add(new FlowEvent { kind = "trophee", key = tr.Id, card = tr.Id, vfx = "trophee", actor = was, amount = trophy.Count,
+                    text = "Chacun des vainqueurs de " + NameOf(was) + " reçoit « " + tr.Name + " ». " + tr.Text });
             // Melchisédech entre dans l'un des joueurs, au hasard, lui compris. Personne d'autre ne le sait.
             int next = Rng.Next(N);
             Run.SetPossessed(next);
@@ -816,7 +829,10 @@ namespace Deck.Rules.Flow
             for (int i = 0; i < N; i++)
                 Say("possession", i == next ? (i == was ? "Melchisédech revient en toi. Tu as mangé, encore." : "Melchisédech est entré en toi. Tu as mangé.") : "Melchisédech est entré dans une autre âme. Ce n'est pas toi.", 1, i, i == next ? "possession_traitre" : "possession_loyal");
             Jingle("jingle_verdict");
-            Notice("La Révélation", new[] { NameOf(was) + " est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour.", "Mais Melchisédech ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui." });
+            var told = new List<string> { NameOf(was) + " est vaincu. Il est délivré : il revient parmi vous, avec son jeu du premier jour." };
+            if (trophy.Count > 0) told.Add("Vous l'avez tiré par la queue, et elle vous est restée dans les mains. Chacun de ses vainqueurs en garde un bout : « " + tr.Name + " ». " + tr.Text);
+            told.Add("Mais Melchisédech ne part pas. Il est entré dans l'un de vous quatre. Personne ne sait qui.");
+            Notice("La Révélation", told.ToArray());
             Narrate("revelation_vaincue");
             StartReward(false, -1, null, false, true);
             return true;

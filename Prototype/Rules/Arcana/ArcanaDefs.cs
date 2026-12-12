@@ -513,7 +513,11 @@ namespace Deck.Rules.Arcana
         /// tombait de 54 % à 18 %. Réglé avec les dégâts ci-dessous par des parties de robots (Sim cartejeu, HP et DMG) : à 82 / 95 la
         /// table gagne 52 à 54 % (54 % dans la bêta n° 3), à 80 / 95 de 55 à 58 % ; les combats durent comme dans la bêta n° 3 (médiane
         /// 3 tours, 90 % en 7 au plus). Les dégâts ont des marches d'escalier (arrondis) : 100 au lieu de 95 fait perdre 15 points.
-        public int FoeHpPercent = 82;
+        /// 89 depuis le trophée de la Révélation (11 décembre, 23 h) : « Le Diable par la Queue » donne +1 énergie par tour à chacun
+        /// des vainqueurs du possédé révélé, et la table des robots passait de 53 % à 66 %. Avec des robots qui ne se révèlent plus
+        /// que devant une table à moins de 25 % de ses PV (ArcanaGame.BotsRevealHpPercent), 3 séries de 600 parties par réglage :
+        /// 88 = 54, 60 et 57 % ; 89 = 53, 53 et 57 % ; 90 = 50, 52 et 53 %.
+        public int FoeHpPercent = 89;
         /// Coups de tous les anges, en %. 115 jusqu'au retrait de la Maîtrise, 95 depuis (voir FoeHpPercent).
         public int FoeDamagePercent = 95;
         public int MurmureArmor = 10;

@@ -40,6 +40,18 @@ namespace Deck.UI
 
         private static bool InRevelation(F.FlowView f) => f != null && f.grid != null && f.grid.on && f.grid.revelation;
 
+        /// <summary>
+        /// La bulle du bouton SE RÉVÉLER : ce que le possédé risque et ce qu'il gagne. Depuis le 11 décembre, perdre ce combat
+        /// donne un trophée à chacun de ses vainqueurs : il doit le savoir avant de cliquer (CombatScreen.Trophy.cs).
+        /// </summary>
+        public string RevealTipText()
+        {
+            string stake = TrophyStake();
+            return "Une seule fois dans la partie. Tu quittes la table et tu prends la place des anges, sous ta forme démoniaque, avec les cartes de Melchisédech. "
+                + "Si tu gagnes ce combat, la partie est finie : tu l'emportes. Si tu le perds, tu reviens avec ton jeu du premier jour, "
+                + (stake.Length > 0 ? stake + ", " : "") + "et Melchisédech entre dans l'un de vous, au hasard.";
+        }
+
         /// <summary>À chaque vue : le bouton du possédé, et la ligne « revelation » qui lance le bandeau.</summary>
         private void SyncReveal(PlayerView v, F.FlowView f, IReadOnlyList<EventLine> newLines)
         {
@@ -76,9 +88,7 @@ namespace Deck.UI
                 _revealBtn.name = "Se révéler";
                 _revealT = b.GetComponentInChildren<TextMeshProUGUI>();
                 DebugTarget("reveal", b.targetGraphic);
-                TipOnText(_revealBtn, "Se révéler",
-                    "Une seule fois dans la partie. Tu quittes la table et tu prends la place des anges, sous ta forme démoniaque, avec les cartes de Melchisédech. "
-                    + "Si tu gagnes ce combat, la partie est finie : tu l'emportes. Si tu le perds, tu reviens avec ton jeu du premier jour, et Melchisédech entre dans l'un de vous, au hasard.");
+                TipOnText(_revealBtn, "Se révéler", RevealTipText());
             }
             if (newLines == null) return;
             foreach (EventLine l in newLines)

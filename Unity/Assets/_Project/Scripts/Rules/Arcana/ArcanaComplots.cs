@@ -59,7 +59,7 @@ namespace Deck.Rules.Arcana
         /// Une relique ordinaire, jamais portée, que ce joueur peut utiliser (null s'il n'y en a plus).
         private string JudgeRelic(int player)
         {
-            List<Relic> pool = Catalog.Relics.Values.Where(r => !r.Insigne && !r.Louche && CanUse(player, r) && !Party.Any(p => p.Relics.Contains(r.Id))).OrderBy(r => r.Id).ToList();
+            List<Relic> pool = Catalog.Relics.Values.Where(r => r.Ordinary && CanUse(player, r) && !Party.Any(p => p.Relics.Contains(r.Id))).OrderBy(r => r.Id).ToList();
             return pool.Count == 0 ? null : pool[Rng.Next(pool.Count)].Id;
         }
 

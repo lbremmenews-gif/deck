@@ -154,7 +154,7 @@ namespace Deck.Rules.Flow
                     index = n++, id = b.Id, name = b.Name, text = (b.Text ?? "").Replace("{0}", (b.Move != null ? b.Move.Amount : 0).ToString()), cost = b.Cost, aim = b.NeedsTarget ? 2 : 0,
                     kind = "boss", classId = "malediction", rarity = "boss", glyph = BossGlyph(b.Move != null ? b.Move.Op.ToString() : ""), flavor = b.Flavor ?? ""
                 });
-            foreach (Relic r in Cat.Relics.Values.OrderBy(r => r.Insigne).ThenBy(r => r.ClassId ?? "", StringComparer.Ordinal).ThenBy(r => r.Name, StringComparer.Ordinal))
+            foreach (Relic r in Cat.Relics.Values.OrderBy(r => r.Trophy).ThenBy(r => r.Insigne).ThenBy(r => r.ClassId ?? "", StringComparer.Ordinal).ThenBy(r => r.Name, StringComparer.Ordinal))
                 v.relics.Add(RelicOf(r, true));
             foreach (Fiole f in Cat.Fioles.Values.OrderBy(f => f.Rare).ThenBy(f => f.Name, StringComparer.Ordinal))
                 v.fioles.Add(FioleOf(f, v.fioles.Count));

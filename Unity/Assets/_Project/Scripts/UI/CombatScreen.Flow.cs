@@ -104,6 +104,7 @@ namespace Deck.UI
             }
             DrawFez(v, f, newLines, animate);
             DrawAbduction(f, newLines, v.playerId);
+            DrawTrophy(f, newLines, v.playerId); // le possédé révélé vient d'être vaincu : le trophée (CombatScreen.Trophy.cs)
             DrawOmen(newLines);
             DrawShares(v, newLines);
             DrawGridStep(v, f);
