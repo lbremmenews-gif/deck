@@ -45,6 +45,7 @@ namespace Deck.UI
         private float _lavisAt = -10f;
         private ArcanaCatalog _cat;
         private Vector2? _simPointer;
+        private bool _simClick;
 
         // éléments de page à animer
         private readonly List<(TextMeshProUGUI t, Image left, Image right, float y)> _words = new List<(TextMeshProUGUI, Image, Image, float)>();
@@ -602,7 +603,8 @@ namespace Deck.UI
             Vector2 m = Pointer();
             var mouse = UnityEngine.InputSystem.Mouse.current;
             var kb = UnityEngine.InputSystem.Keyboard.current;
-            bool click = _simPointer == null && mouse != null && mouse.leftButton.wasPressedThisFrame;
+            bool click = _simClick || (_simPointer == null && mouse != null && mouse.leftButton.wasPressedThisFrame);
+            _simClick = false; // un clic simulé par les essais (« -deck-title-shots ») ne vaut qu'une image
             if (NameTyping) kb = null; // on écrit son nom : les flèches, Entrée et Échap sont pour la case, pas pour le menu
 
             if (TickBook()) return; // le Livre s'ouvre : rien d'autre ne bouge
@@ -767,6 +769,35 @@ namespace Deck.UI
             if (_hasBook)
             {
                 // le Livre fermé sur la table (la souris sur l'œil), puis son ouverture, puis le menu sur la double page
+                // essais du lancement : le message du vocal passe devant le Livre FERMÉ, et le refermer mène à la couverture ;
+                // un clic à côté de l'œil ne fait que le faire cligner, un clic dessus ouvre le Livre
+                if (_bookOpen) { _bookOpen = false; _openAt = -10f; }
+                Show(Page.Discord);
+                yield return new WaitForSecondsRealtime(0.4f);
+                bool discordClosed = DebugDiscordShown && !_bookOpen;
+                Debug.Log("[TITRE] essai du lancement : message du vocal à l'écran " + DebugDiscordShown + ", Livre ouvert dessous " + _bookOpen + (discordClosed ? " — OK" : " — ÉCHEC"));
+                CloseDiscord();
+                yield return new WaitForSecondsRealtime(0.3f);
+                Debug.Log("[TITRE] essai du lancement : « C'EST COMPRIS » mène à la couverture " + DebugOnCover + ", Livre ouvert " + _bookOpen + (DebugOnCover && !_bookOpen ? " — OK" : " — ÉCHEC"));
+                _simPointer = DebugCoverEye + new Vector2(400f, 0f);
+                yield return null;
+                _simClick = true;
+                yield return null; yield return null;
+                bool blinked = Time.time < _coverBlinkUntil;
+                yield return new WaitForSecondsRealtime(0.4f);
+                Debug.Log("[TITRE] essai du lancement : clic à 400 px de l'œil — Livre ouvert " + _bookOpen + ", s'ouvre " + DebugBookOpening + ", devant la couverture " + DebugOnCover + ", l'œil a cligné " + blinked
+                          + (!_bookOpen && !DebugBookOpening && DebugOnCover && blinked ? " — OK" : " — ÉCHEC"));
+                _simPointer = DebugCoverEye;
+                yield return null;
+                _simClick = true;
+                yield return null; yield return null;
+                bool opening = DebugBookOpening;
+                float openUntil = Time.realtimeSinceStartup + 3f;
+                while (DebugBookOpening && Time.realtimeSinceStartup < openUntil) yield return null;
+                yield return new WaitForSecondsRealtime(0.3f);
+                Debug.Log("[TITRE] essai du lancement : clic sur l'œil — le Livre s'ouvre " + opening + ", ouvert " + _bookOpen + ", page " + _current + (opening && _bookOpen && _current == Page.Title ? " — OK" : " — ÉCHEC"));
+                CloseBook();
+                yield return new WaitForSecondsRealtime(0.3f);
                 if (_bookOpen) { _bookOpen = false; Show(Page.Cover); }
                 _simPointer = DebugCoverEye + new Vector2(70f, 20f);
                 yield return new WaitForSecondsRealtime(0.5f);

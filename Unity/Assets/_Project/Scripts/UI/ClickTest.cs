@@ -177,6 +177,7 @@ namespace Deck.UI
                 if (lots.Contains("I")) yield return LotIntentions(me);
                 if (lots.Contains("TR")) yield return LotTrophee(me);
                 if (lots.Contains("BEAU")) yield return LotBeau(me);
+                if (lots.Contains("DEBUT")) yield return LotDebut(me);
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -4506,6 +4507,102 @@ namespace Deck.UI
                 if (cur is IEnumerator inner) { stack.Push(inner); continue; }
                 yield return cur;
             }
+        }
+
+        // ------------------------------------------------------------------ lot DEBUT : l'ordre du début d'une partie
+        // « -deck-click-lots DEBUT -deck-films » : l'intro, puis la cinématique de la possession, puis le rôle (si le sort tombe sur moi), puis le jeu
+        // (demande de Loïc du 12 décembre). Sans « -deck-films » : la cinématique part tout de suite, comme dans les autres essais.
+
+        private string DebutState()
+            => "film « " + FilmPlayer.Current + " » (en cours " + FilmPlayer.Playing + "), cinématique " + _c.Ui.CinematicPlaying + ", intro avant possession " + _c.Ui.DebugIntroBeforePossession
+               + ", rôle à l'écran " + _c.Ui.DebugRoleShown + ", intro lancée ou écartée " + _c.Ui.IntroFilmDone;
+
+        private IEnumerator LotDebut(int me)
+        {
+            _beau = BeauDirFromArgs();
+            Directory.CreateDirectory(_beau);
+            bool full = _c.fullGame, grand = ArcanaAuthority.GrandMapMode, park = _parkPointer;
+            _parkPointer = true; ArcanaAuthority.GrandMapMode = true; _c.fullGame = true;
+            Debug.Log("[CLIC] DEBUT : films " + (FilmPlayer.Enabled ? "oui" : "non") + ", captures dans " + _beau);
+            // une graine où je suis loyal, une où je suis le possédé
+            int loyalSeed = -1, possSeed = -1;
+            for (int seed = 1; seed <= 60 && (loyalSeed < 0 || possSeed < 0); seed++)
+            {
+                _c.NewGame(seed);
+                if (BeauPoss() == me) { if (possSeed < 0) possSeed = seed; } else if (loyalSeed < 0) loyalSeed = seed;
+                _c.Ui.SkipCinematic(); FilmPlayer.Stop();
+                yield return null;
+            }
+            Debug.Log("[CLIC] DEBUT : graine loyale " + loyalSeed + ", graine du possédé " + possSeed);
+            if (FilmPlayer.Enabled)
+            {
+                if (loyalSeed >= 0) yield return BeauSafe("le début, joueur loyal", DebutFilms(me, loyalSeed, false));
+                if (possSeed >= 0) yield return BeauSafe("le début, joueur possédé", DebutFilms(me, possSeed, true));
+            }
+            else if (loyalSeed >= 0) yield return BeauSafe("le début sans films", DebutSansFilms(me, loyalSeed));
+            _c.Ui.SkipCinematic(); FilmPlayer.Stop();
+            _beau = null; _parkPointer = park; ArcanaAuthority.GrandMapMode = grand; _c.fullGame = full;
+        }
+
+        private IEnumerator DebutFilms(int me, int seed, bool possessed)
+        {
+            string who = possessed ? "possédé" : "loyal";
+            _c.NewGame(seed);
+            _c.SelectSeat(me);
+            Check((BeauPoss() == me) == possessed, "lot DEBUT (" + who + ") : graine " + seed + ", le possédé est le siège " + BeauPoss() + ", je suis le siège " + me);
+            // a) l'intro part en premier ; ni cinématique ni rôle pendant ce temps
+            float w = 0f;
+            while (!(FilmPlayer.Playing && FilmPlayer.Current.StartsWith("intro_")) && w < 10f) { yield return new WaitForSecondsRealtime(0.1f); w += 0.1f; }
+            Check(FilmPlayer.Playing && FilmPlayer.Current.StartsWith("intro_"), "lot DEBUT (" + who + ") : l'intro part en premier, " + w.ToString("0.0") + " s après le début de la partie — " + DebutState());
+            Check(!_c.Ui.CinematicPlaying && _c.Ui.DebugIntroBeforePossession && !_c.Ui.DebugRoleShown, "lot DEBUT (" + who + ") : pendant l'intro, ni cinématique ni écran du rôle — " + DebutState());
+            // b) trois secondes d'intro, puis on la passe comme un clic du joueur
+            yield return new WaitForSecondsRealtime(3f);
+            Check(FilmPlayer.Playing && FilmPlayer.Current.StartsWith("intro_") && !_c.Ui.CinematicPlaying && !_c.Ui.DebugRoleShown, "lot DEBUT (" + who + ") : après 3 s l'intro tourne toujours, seule — " + DebutState());
+            if (!possessed) yield return Shot("debut_1_intro.jpg", false);
+            _c.Ui.SkipCinematic();
+            // c) la cinématique de la possession prend la suite dans la seconde
+            w = 0f;
+            while (!(_c.Ui.CinematicPlaying && !FilmPlayer.Playing) && w < 1f) { yield return new WaitForSecondsRealtime(0.05f); w += 0.05f; }
+            Check(!FilmPlayer.Playing && _c.Ui.CinematicPlaying, "lot DEBUT (" + who + ") : l'intro passée, la cinématique de la possession prend la suite (" + w.ToString("0.00") + " s) — " + DebutState());
+            Check(!_c.Ui.DebugRoleShown, "lot DEBUT (" + who + ") : pas d'écran du rôle pendant la cinématique — " + DebutState());
+            yield return new WaitForSecondsRealtime(3f);
+            Check(_c.Ui.CinematicPlaying && !_c.Ui.DebugRoleShown, "lot DEBUT (" + who + ") : à 3 s la cinématique tourne encore, sans le rôle — " + DebutState());
+            if (!possessed) yield return Shot("debut_2_possession.jpg", false);
+            // d) elle finit seule (joueur loyal) ou on la passe à 4 s (possédé)
+            if (possessed) { yield return new WaitForSecondsRealtime(1f); _c.Ui.SkipCinematic(); }
+            else for (w = 0f; _c.Ui.CinematicPlaying && w < 12f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(!_c.Ui.CinematicPlaying && !FilmPlayer.Playing, "lot DEBUT (" + who + ") : la cinématique est finie, aucun film — " + DebutState());
+            if (possessed)
+            {
+                Check(_c.Ui.DebugRoleShown, "lot DEBUT (possédé) : l'écran du rôle arrive maintenant, après la cinématique — " + DebutState());
+                yield return new WaitForSecondsRealtime(1.2f);
+                yield return Shot("debut_3_role.jpg", false);
+            }
+            else Debug.Log("[CLIC] DEBUT (loyal) : après la cinématique — " + DebutState());
+            if (_c.Ui.DebugRoleShown) { _c.Ui.MarkRevealSeen(me); yield return new WaitForSecondsRealtime(0.6f); }
+            Check(!_c.Ui.DebugRoleShown, "lot DEBUT (" + who + ") : « j'accepte » ferme l'écran du rôle — " + DebutState());
+            // e) plus rien ne repart, et le jeu est là
+            bool again = false;
+            for (w = 0f; w < 3f; w += 0.1f) { if (FilmPlayer.Playing || _c.Ui.CinematicPlaying) again = true; yield return new WaitForSecondsRealtime(0.1f); }
+            PlayerView v = View(me);
+            string screen = v == null ? "aucune vue" : v.phase + (v.hasFlow && v.flow != null ? " / " + (Deck.Rules.Flow.FlowPhase)v.flow.phase : "");
+            Check(!again && v != null && !v.over, "lot DEBUT (" + who + ") : ni film ni cinématique ne repart pendant 3 s, premier écran de la partie : " + screen + " — " + DebutState());
+            Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            yield return new WaitForSecondsRealtime(0.8f);
+            yield return Shot(possessed ? "debut_4_jeu_possede.jpg" : "debut_3_jeu.jpg", false);
+        }
+
+        private IEnumerator DebutSansFilms(int me, int seed)
+        {
+            _c.NewGame(seed);
+            _c.SelectSeat(me);
+            float w = 0f;
+            while (!_c.Ui.CinematicPlaying && w < 2f) { yield return new WaitForSecondsRealtime(0.05f); w += 0.05f; }
+            Check(_c.Ui.CinematicPlaying && !FilmPlayer.Playing && !_c.Ui.DebugIntroBeforePossession, "lot DEBUT (sans films) : la cinématique de la possession part tout de suite (" + w.ToString("0.00") + " s), sans intro — " + DebutState());
+            _c.Ui.SkipCinematic();
+            yield return new WaitForSecondsRealtime(0.5f);
+            Check(!_c.Ui.CinematicPlaying && !FilmPlayer.Playing, "lot DEBUT (sans films) : la cinématique passée, plus rien ne tourne — " + DebutState());
         }
 
         private IEnumerator LotBeau(int me)

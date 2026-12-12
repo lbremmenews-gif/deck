@@ -474,6 +474,8 @@ namespace Deck.UI
         private TextMeshProUGUI _cinemaHint;
 
         public bool CinematicPlaying => _cinema == CinemaState.Playing;
+        /// <summary>Pour les essais : l'écran du rôle (« le sort est tombé sur toi ») est à l'écran.</summary>
+        public bool DebugRoleShown => _overlay != null && _overlay.childCount > 0;
         /// <summary>Les paramètres envoyés au shader pour ce joueur (pour les tests et le journal).</summary>
         public PossessionPlan CinematicPlan { get; private set; }
 
