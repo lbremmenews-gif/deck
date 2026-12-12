@@ -253,7 +253,7 @@ namespace Deck.UI
         {
             // dans le Livre, le titre et les choix tiennent sur la page de gauche (rien ne passe sur le pli)
             float x = MenuX;
-            TextMeshProUGUI title = Txt(_page, "MELCHISEDEC", _hasBook ? 84 : 100, UiKit.Ink, true, TextAlignmentOptions.Center, _hasBook ? 8 : 10);
+            TextMeshProUGUI title = Txt(_page, "MELCHISEDEC", _hasBook ? 76 : 100, UiKit.Ink, true, TextAlignmentOptions.Center, _hasBook ? 8 : 10);
             Place(title.rectTransform, x, _hasBook ? 310 : 330, _hasBook ? 840 : 1200, 130);
             float ly = _hasBook ? 396f : 416f;
             Image l1 = Img(_page, null, "Trait"); l1.color = UiKit.Ink; Place(l1.rectTransform, x - 235, ly, 310, 4);

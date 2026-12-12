@@ -154,10 +154,10 @@ function kit() {
       x.fillStyle = PAGE; x.fillRect(0, 0, 1920, 1080); if (window.__titre) x.drawImage(window.__titre, 40, 30, 1840, 1016);
       x.drawImage(openFrame(), 0, 0);
       const cx = 500; x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'middle';
-      x.font = 'bold 84px "SerifB", Georgia, serif'; try { x.letterSpacing = '8px'; } catch (e) {} x.fillText('MELCHISEDEC', cx, 330); try { x.letterSpacing = '0px'; } catch (e) {}
-      x.fillRect(cx - 390, 414, 300, 4); x.fillRect(cx + 90, 414, 300, 4);
-      x.font = '27px "Serif", Georgia, serif'; x.fillText('Quatre montent au Paradis. L\'un d\'eux ment.', cx, 470);
-      ['JOUER SEUL', 'JOUER À PLUSIEURS', 'COLLECTION', 'RÉGLAGES', 'QUITTER'].forEach((w, i) => { x.fillStyle = i ? INK : RED; x.font = 'bold ' + (i ? 34 : 40) + 'px "SerifB", Georgia, serif'; x.fillText(w, cx, 620 + i * 62); });
+      x.font = 'bold 76px "SerifB", Georgia, serif'; try { x.letterSpacing = '7px'; } catch (e) {} x.fillText('MELCHISEDEC', cx, 310); try { x.letterSpacing = '0px'; } catch (e) {}
+      x.fillRect(cx - 390, 394, 310, 4); x.fillRect(cx + 80, 394, 310, 4);
+      x.font = '27px "Serif", Georgia, serif'; x.fillText('Quatre montent au Paradis. L\'un d\'eux ment.', cx, 448);
+      ['JOUER SEUL', 'JOUER À PLUSIEURS', 'COLLECTION', 'RÉGLAGES', 'QUITTER'].forEach((w, i) => { x.fillStyle = i ? INK : RED; x.font = 'bold ' + (i ? 34 : 40) + 'px "SerifB", Georgia, serif'; x.fillText(w, cx, 590 + i * 58); });
     }),
   };
   window.LIVREMENU = { pieces: { menu_table: table, livre_couverture: cover, livre_pupille: pupil, livre_ouvert: openFrame }, mocks, CV };
