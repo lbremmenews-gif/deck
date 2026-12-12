@@ -120,11 +120,19 @@ namespace Deck.UI
             _stage.localScale = new Vector3(s, s, 1f);
         }
 
+        /// <summary>La phrase sous le titre (Loïc, 12 décembre : « j'aime pas la phrase il reste toujours un reste, trouve mieux »).</summary>
+        public const string Tagline = "Quatre montent au Paradis. L'un d'eux ment.";
+
         /// <summary>La scène de l'écran de démarrage : l'horizon, l'enseigne, l'échelle jusque dans l'œil, la pupille, les quatre héros.</summary>
         private void BuildScene()
         {
             Texture2D fond = DecorTex("fond_titre");
-            if (fond != null) { RawImage f = Raw(_scene, "Fond du titre", fond); Stretch(f.rectTransform); }
+            if (fond != null)
+            {
+                RawImage f = Raw(_scene, "Fond du titre", fond); Stretch(f.rectTransform);
+                // le fond est peint (12 décembre : le petit matin sur les blés) : un peu de pollen passe dans la lumière, comme en combat
+                if (CombatScreen.AmbienceOn) BackdropLife.Make(f.rectTransform, Resources.Load<Sprite>("Ui/fond_grain"), Resources.Load<Sprite>("Ui/fond_eclat"), "ch1_titre");
+            }
             _pupil = Img(_scene, "titre_pupille", "Pupille");
             Place(_pupil.rectTransform, 1470, 214, 88, 88);
             float[] xs = { 1160f, 1266f, 1594f, 1700f };
@@ -242,7 +250,7 @@ namespace Deck.UI
             Image l1 = Img(_page, null, "Trait"); l1.color = UiKit.Ink; Place(l1.rectTransform, 425, 416, 310, 4);
             Image l2 = Img(_page, null, "Trait"); l2.color = UiKit.Ink; Place(l2.rectTransform, 895, 416, 310, 4);
             Image eye = Img(_page, "picto_oeil", "Œil"); Place(eye.rectTransform, 660, 416, 80, 52);
-            TextMeshProUGUI sub = Txt(_page, "Il reste toujours un reste.", 27, UiKit.Ink, false);
+            TextMeshProUGUI sub = Txt(_page, Tagline, 27, UiKit.Ink, false);
             Place(sub.rectTransform, 660, 470, 900, 40);
             for (int i = 0; i < TitleWords.Length; i++)
             {

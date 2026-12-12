@@ -2703,12 +2703,14 @@ namespace Deck.UI
         private void ShowPowersPopup()
         {
             if (_v == null || !_v.isTraitor) return;
-            RectTransform panel = OpenPopup("Pouvoirs maudits · " + _v.traitorCharges + (_v.traitorCharges > 1 ? " charges" : " charge"), 1000, 640);
-            float y = -150f;
+            // La feuille noire du possédé (CombatScreen.Shadow.cs), comme l'onglet sombre : encre de nuit, écriture crème, boutons rouges.
+            string sub = !_v.canUsePower ? "Indisponible ce tour." : _v.traitorCharges + (_v.traitorCharges > 1 ? " charges. " : " charge. ") + "Choisis un pouvoir, puis vise.";
+            RectTransform panel = OpenShadowPopup("Pouvoirs maudits", "ombre_feuille", 1000, 640, sub);
+            float y = -118f;
             foreach (OptionView o in _v.powers)
             {
                 OptionView power = o;
-                Button b = KitButton(panel, "bouton_sombre", Caps(o.label), 0, 0, 300, 76, 20, UiKit.Cream, () =>
+                Button b = KitButton(panel, "bouton_rouge", Caps(o.label), 0, 0, 280, 58, 19, UiKit.Cream, () =>
                 {
                     ClosePopup();
                     CancelAim();
@@ -2717,16 +2719,10 @@ namespace Deck.UI
                     _aimByClick = true;
                 });
                 b.interactable = o.allowed;
-                Center(b, -300f, y);
-                TextMeshProUGUI t = Txt(panel, o.text, 19, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                Local(t.rectTransform, 170f, y, 560f, 76f);
-                t.textWrappingMode = TextWrappingModes.Normal;
-                y += 92f;
-            }
-            if (!_v.canUsePower)
-            {
-                TextMeshProUGUI t = Txt(panel, "Indisponible ce tour.", 19, UiKit.Red, true);
-                Local(t.rectTransform, 0, 200, 600, 40);
+                Center(b, -280f, y);
+                TextMeshProUGUI t = ShadowText(panel, o.text, 18, o.allowed ? UiKit.Cream : ShadowDim, -110f, y - 29f, 520f, 58f, TextAlignmentOptions.MidlineLeft);
+                t.fontSizeMin = 13;
+                y += 70f;
             }
         }
 

@@ -256,5 +256,33 @@
     fond_eclat: () => mk(64, 64, x => { const g = x.createRadialGradient(32, 32, 0, 32, 32, 14); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
       x.fillStyle = '#ffffff'; [[30, 2], [2, 30]].forEach((q, i) => { x.beginPath(); if (i) { x.moveTo(1, 32); x.quadraticCurveTo(30, 30, 32, 29); x.quadraticCurveTo(34, 30, 63, 32); x.quadraticCurveTo(34, 34, 32, 35); x.quadraticCurveTo(30, 34, 1, 32); } else { x.moveTo(32, 1); x.quadraticCurveTo(34, 30, 35, 32); x.quadraticCurveTo(34, 34, 32, 63); x.quadraticCurveTo(30, 34, 29, 32); x.quadraticCurveTo(30, 30, 32, 1); } x.fill(); }); }),
   };
-  window.FONDS = { ids, paint, mock, sheet, pieces };
+  // ---------- l'écran de démarrage : le petit matin sur les blés, l'œil en guise de soleil. Seulement la peinture : l'échelle, l'œil,
+  // l'enseigne et l'étiquette de l'ancien fond (traits d'encre) sont reposés dessus par outils/titre.py. Tout le côté gauche reste clair
+  // et calme : le titre et le menu s'y écrivent à l'encre.
+  function titre() {
+    return mk(W, H, x => {
+      const r = K.rnd(4107), HY = 902;
+      sky(x, HY + 6, ['#6fb2bd', '#a9d3cb', '#e3ecd0', '#f8ecc4', '#fbdc9e']);
+      // les dernières étoiles, tout en haut
+      const rs = K.rnd(88); for (let i = 0; i < 46; i++) { const sx = rs() * W, sy = 70 + rs() * 170, k = 0.5 + rs(); x.save(); x.globalAlpha = 0.5 * (1 - sy / 260); x.fillStyle = '#fffbe8'; x.beginPath(); x.arc(sx, sy, 1.6 * k, 0, TAU); x.fill(); x.restore(); }
+      // l'œil est le soleil : sa lueur, ses rayons larges et doux
+      P.lueur(x, 1470, 214, 900, '255,232,160', 0.75, 1);
+      for (let k = 0; k < 14; k++) { const a = TAU * k / 14 + 0.2; x.save(); x.globalAlpha = 0.1; P.poly(x, [[1470, 214], [1470 + Math.cos(a - 0.05) * 1700, 214 + Math.sin(a - 0.05) * 1700], [1470 + Math.cos(a + 0.05) * 1700, 214 + Math.sin(a + 0.05) * 1700]], '#fff3c4'); x.restore(); }
+      // la page lignée, à peine
+      for (let y = 150; y < 860; y += 62) line(x, r, [[0, y], [W, y]], 2, '#2b4f8f', 0.07, 0.5);
+      // quelques nuages plats, loin du titre : en haut à droite et au ras de l'horizon
+      [[1010, 150, 230, 34], [1800, 600, 220, 32], [1150, 660, 180, 26]].forEach(q => P.nuage(x, r, q[0], q[1], q[2], q[3], '#fdf4dc', 3.5));
+      // les collines, basses à gauche (le menu s'écrit devant le ciel), plus hautes vers l'échelle
+      P.collines(x, r, 884, 60, [0.05, 0.1, 0.05, 0.15, 0.3, 0.55, 0.8, 0.6, 0.9, 0.7], '#8fb7b4', '#b9cdb0', 3, 915);
+      P.collines(x, r, 896, 34, [0.1, 0.3, 0.1, 0.2, 0.5, 0.9, 0.6, 1, 0.5, 0.8], '#c2b266', '#dcc474', 3, 915);
+      // les blés au pied de l'échelle, de plus en plus clairsemés vers la gauche
+      x.save(); for (let i = 0; i < 420; i++) { const u = Math.pow(rs(), 0.55), sx = 380 + u * 1560, hgt = 14 + rs() * 30 * (0.4 + 0.6 * u), sy = HY + 2; x.globalAlpha = 0.5 + 0.4 * rs(); K.line(x, r, [[sx, sy], [sx + 2, sy - hgt]], 1.4, '#7a5418', 0.4); x.fillStyle = i % 3 ? '#c08a22' : '#fbe7a4'; x.beginPath(); x.ellipse(sx + 3, sy - hgt - 4, 2.4, 6.5, 0.15, 0, TAU); x.fill(); } x.restore();
+      // le sol : la paille claire, puis l'ombre du bas de la page
+      fill(x, HY, H, ['#f3e2ae', '#e2c783', '#b98f48']);
+      for (let i = 0; i < 90; i++) { const sx = rs() * W, sy = HY + 14 + rs() * 150, l = 6 + rs() * 14; line(x, r, [[sx, sy], [sx + l, sy - 2 + rs() * 4]], 1.4, '#8a6520', 0.2 + rs() * 0.2, 0.4); }
+      P.vignette(x, 0.34, 900, 460, 820, 1500, P.tri('#3f2a14'));
+      P.matiere(x, { pigment: 0.3, grain: 0.7, seed: 17 });
+    });
+  }
+  window.FONDS = { ids, paint, mock, sheet, pieces, titre };
 })();
