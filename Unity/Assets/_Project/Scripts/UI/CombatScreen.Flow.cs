@@ -326,7 +326,8 @@ namespace Deck.UI
                     old.SetParent(null, false);
                     DestroyNow(old.gameObject);
                 }
-                var intents = foe.alive ? foe.intents.Take(3).ToList() : new List<F.IntentV>();
+                // Révélation en duel, pendant le tour de l'autre camp : le panneau « … JOUE… » prend la place de la bulle (le « ? » dépassait dessous, capture du 12 décembre)
+                var intents = foe.alive && !(f.combat.duel && f.combat.announcing) ? foe.intents.Take(3).ToList() : new List<F.IntentV>();
                 uw.bubble.gameObject.SetActive(intents.Count > 0);
                 if (intents.Count > 0)
                 {
