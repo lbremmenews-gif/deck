@@ -61,7 +61,12 @@ namespace Deck.Rules.Flow
         /// Les premiers étages font SmallN de côté, le dernier FinalN. Le tribunal se tient en arrivant à l'étage TribunalFloor (compté de 0).
         /// 3 étages depuis le retour de Loïc du 9 décembre au soir (« je pense qu'il y a un chapitre en trop ») : deux petits étages, puis celui de
         /// Melchisédech. Le tribunal se tient en arrivant au dernier, vers le milieu de la partie en pas.
-        public int Floors = 3, SmallN = 7, FinalN = 9, TribunalFloor = 2;
+        public int Floors = 3, SmallN = 7, TribunalFloor = 2;
+        /// Le dernier étage, celui de Melchisédech. Loïc, 12 décembre : « le dernier étage est trop grand, il faut qu'il soit deux fois
+        /// plus petit ». Il faisait 9 sur 9 (81 cases, Porte à 3 à 6 pas, 2 gardiens, 3 Carole Hotel, 4 coffres, 4 Autels, 3 secrets) ;
+        /// il fait 6 sur 6 (36 cases) avec deux fois moins de lieux. La taille est paire : le départ est l'une des 4 cases du milieu.
+        public int FinalN = 6, FinalDoorMin = 2, FinalDoorMax = 4;
+        public int FinalGardiens = 1, FinalHotels = 2, FinalCoffres = 2, FinalSacres = 1, FinalCloches = 1, FinalPieges = 2, FinalSecrets = 2;
         /// L'Éveil suit les pas de toute la partie : Run.Steps = pas * AwakeNum / AwakeDen.
         /// 1/2 depuis le passage à 3 étages (2/5 avec 4) : la partie fait 22 pas au lieu de 28, les anges montent plus vite pour que
         /// Melchisédech garde la même force. Robots, 2 × 600 parties : la table gagne 54-55 % (52-56 % avec 4 étages ; 67-68 % à 3 étages sans ce réglage).
@@ -75,16 +80,17 @@ namespace Deck.Rules.Flow
         /// Un événement sur TresorOdds est la Carte au trésor, une fois par étage (0 : jamais).
         public int TresorOdds = 2;
 
-        /// Les règles d'un étage (0 = le premier). Un petit étage : une carte de SmallN, peu de lieux ; le dernier : FinalN, davantage.
+        /// Les règles d'un étage (0 = le premier). Les premiers : une carte de SmallN de côté ; le dernier : FinalN et ses propres lieux.
         public GrandMapRules ForFloor(int floor)
         {
             var k = (GrandMapRules)MemberwiseClone();
             bool last = floor >= Floors - 1;
             k.SeeHotels = true; k.SeeGardiens = false; k.SeeChrist = false;
             k.CombatPercent = 75; k.EventPercent = 15;
-            // Étages de 7 sur 7 puis 9 sur 9 (Loïc, 9 décembre : « les maps de 5x5 sont trop petites »). La Porte reste assez près du centre
+            // Étages de 7 sur 7 (Loïc, 9 décembre : « les maps de 5x5 sont trop petites »). La Porte reste assez près du centre
             // pour que la partie ne s'allonge pas : la place en plus sert à explorer (Carole Hotel, coffres), pas à marcher plus.
-            if (last) { k.N = FinalN; k.DoorMin = 3; k.DoorMax = 6; k.Gardiens = 2; k.Hotels = 3; k.Coffres = 4; k.Sacres = 1; k.Cloches = 1; k.Pieges = 4; k.Christs = 0; k.Secrets = 3; }
+            // Le dernier étage a ses propres chiffres (FinalN et la suite), deux fois plus petit depuis le 12 décembre.
+            if (last) { k.N = FinalN; k.DoorMin = FinalDoorMin; k.DoorMax = FinalDoorMax; k.Gardiens = FinalGardiens; k.Hotels = FinalHotels; k.Coffres = FinalCoffres; k.Sacres = FinalSacres; k.Cloches = FinalCloches; k.Pieges = FinalPieges; k.Christs = 0; k.Secrets = FinalSecrets; }
             else { k.N = SmallN; k.Mandate = 2; k.DoorMin = 2; k.DoorMax = 4; k.Gardiens = 1; k.Hotels = 2; k.Coffres = 2; k.Sacres = floor == 0 ? 0 : 1; k.Cloches = floor == 1 ? 1 : 0; k.Pieges = 3; k.Christs = floor == 1 ? 1 : 0; k.Secrets = 2; k.RepousseMin = 2; k.RepousseMax = 4; }
             return k;
         }
@@ -155,7 +161,9 @@ namespace Deck.Rules.Flow
                     int col = x < mid ? 0 : x > mid ? 1 : y % 2, row = y * 3 / n;
                     Cases[y * n + x] = new MapCase { X = x, Y = y, Region = Theme > 0 ? Theme : 1 + row * 2 + col };
                 }
-            MapCase c0 = At(mid, mid);
+            // Taille paire (le dernier étage, 6 sur 6) : pas de case centrale, le départ est tiré parmi les 4 cases du milieu.
+            // Taille impaire : rien n'est tiré, les étages de 7 sur 7 gardent leurs cartes.
+            MapCase c0 = n % 2 == 1 ? At(mid, mid) : At(mid + _rng.Next(2), mid + _rng.Next(2));
             c0.Kind = CaseKind.Depart; c0.Done = true; c0.Seen = true; Pos = c0; Trail.Add(c0);
             Func<Func<MapCase, bool>, List<MapCase>> free = ok => Cases.Where(c => c.Kind == CaseKind.Hidden && ok(c)).ToList();
             int[][] corners = { new[] { 0, 0 }, new[] { n - 1, 0 }, new[] { 0, n - 1 }, new[] { n - 1, n - 1 } };

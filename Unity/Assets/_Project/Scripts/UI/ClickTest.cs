@@ -2782,7 +2782,7 @@ namespace Deck.UI
                 _c.SelectSeat(me);
             }
             else Debug.Log("[CLIC] lot V : pas de phase de marche pour le possédé (fin " + _c.Over + ", phase " + (View(me).hasFlow ? ((Deck.Rules.Flow.FlowPhase)View(me).flow.phase).ToString() : View(me).phase) + ")");
-            // 7. l'étage suivant, puis le dernier étage (plus grand) : des parties de robots jusqu'à y arriver
+            // 7. l'étage suivant, puis le dernier étage (deux fois plus petit depuis le 12 décembre : 6 sur 6) : des parties de robots jusqu'à y arriver
             {
                 bool second = false, final = false;
                 for (int seed = 31; seed < 43 && !(second && final); seed++)
@@ -2811,7 +2811,9 @@ namespace Deck.UI
                         float w0 = Time.realtimeSinceStartup;
                         while (Screen.DebugGridStepOpen && Time.realtimeSinceStartup - w0 < 4f) yield return null;
                         int ln = View(me).flow.grid.n;
-                        Check(ln == 9 && Screen.DebugGridCases == 81 && Screen.DebugGridFloorNow == View(me).flow.grid.floors, "le dernier étage est plus grand : carte de " + ln + " x " + ln + ", " + Screen.DebugGridCases + " cases dessinées, étage cerclé : " + Screen.DebugGridFloorNow);
+                        Check(ln == 6 && Screen.DebugGridCases == 36 && Screen.DebugGridFloorNow == View(me).flow.grid.floors, "le dernier étage est deux fois plus petit : carte de " + ln + " x " + ln + ", " + Screen.DebugGridCases + " cases dessinées, étage cerclé : " + Screen.DebugGridFloorNow);
+                        // taille paire : la table part de l'une des 4 cases du milieu, et sa case est bien dessinée sur le plateau
+                        { var gv = View(me).flow.grid; int sx = gv.trail.Count > 0 ? gv.trail[0] % ln : -1, sy = gv.trail.Count > 0 ? gv.trail[0] / ln : -1; Check(sx >= 2 && sx <= 3 && sy >= 2 && sy <= 3, "le dernier étage part du milieu de la carte (case " + sx + ", " + sy + ")"); }
                         SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
                         yield return Shot("../grande-carte/unity_etage_final.png");
                         Screen.DebugMap(true);

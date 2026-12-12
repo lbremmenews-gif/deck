@@ -67,7 +67,15 @@ namespace Deck.Sim
                 else if (loin == "hotel") opt.Map.SeeHotels = true;
                 // ETAGES=3 : la partie en 3 étages au lieu du réglage du jeu (pour comparer)
                 if (int.TryParse(Environment.GetEnvironmentVariable("ETAGES"), out int etages) && etages > 0) opt.Map.Floors = etages;
-                // JUGEMENT=0 : pas de Jugement à chaque étage (pour mesurer ce qu'il change)
+                // FINAL=n,porteMin,porteMax,gardiens,hotels,coffres,sacres,cloches,pieges,secrets : un autre dernier étage
+                // (FINAL=9,3,6,2,3,4,1,1,4,3 : celui d'avant le 12 décembre)
+                string fin = Environment.GetEnvironmentVariable("FINAL");
+                if (fin != null)
+                {
+                    int[] t = fin.Split(',').Select(int.Parse).ToArray();
+                    opt.Map.FinalN = t[0]; opt.Map.FinalDoorMin = t[1]; opt.Map.FinalDoorMax = t[2]; opt.Map.FinalGardiens = t[3]; opt.Map.FinalHotels = t[4];
+                    opt.Map.FinalCoffres = t[5]; opt.Map.FinalSacres = t[6]; opt.Map.FinalCloches = t[7]; opt.Map.FinalPieges = t[8]; opt.Map.FinalSecrets = t[9];
+                }
                 if (Environment.GetEnvironmentVariable("JUGEMENT") == "0") opt.Judgement = false;
                 if (int.TryParse(Environment.GetEnvironmentVariable("TRESOR"), out int tres)) opt.Map.TresorOdds = tres;
                 if (int.TryParse(Environment.GetEnvironmentVariable("TRESOR_PV"), out int tpv)) ArcanaGame.BotsTresorHp = tpv;
