@@ -2444,7 +2444,10 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.5f);
             PlayerView v1 = View(me);
             Check(v1.flow.phase != Elec || v1.flow.seats.Any(s => s.player == me && s.ready), "un clic sur VOTER donne ma voix");
-            Check(v1.flow.phase != Elec || Screen.DebugGridElectRing == cand, "élection à l'encre : le rond rouge entoure le sceau choisi (" + Screen.DebugGridElectRing + ", voulu " + cand + ")");
+            Check(v1.flow.phase != Elec || Screen.DebugGridElectRing == cand, "élection : mon bulletin se pose sur la carte choisie (" + Screen.DebugGridElectRing + ", voulu " + cand + ")");
+            // l'élection refaite le 13 décembre (« rends ça beau ») : les cartes des héros sur le sol ocre, la couronne au-dessus, une ligne qui dit qui on attend
+            Check(v1.flow.phase != Elec || (Screen.DebugElectCrown && Screen.DebugElectCards.Count == v1.flow.seats.Count && Screen.DebugElectHint.Length > 0),
+                "élection : la couronne flotte au-dessus des " + Screen.DebugElectCards.Count + " cartes des héros (« " + Screen.DebugElectHint + " »)");
             if (v1.flow.phase == Elec) yield return Shot("../grande-carte/unity_election_mon_vote.png");
             // 2. la boule de voyance (demande de Loïc du 9 décembre) : la table voit le Chef penché dessus, sans chiffre ; le Chef la clique,
             //    elle s'éclaire pour lui seul, puis il annonce. Les robots sont coupés le temps de regarder les deux vues.
