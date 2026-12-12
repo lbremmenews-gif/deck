@@ -2517,7 +2517,7 @@ namespace Deck.UI
 
         private void ClosePopup()
         {
-            _popupOpen = false; _boardOpen = false;
+            _popupOpen = false; _boardOpen = false; DebugShadowOpen = false;
             if (_popup != null) UiKit.Clear(_popup);
         }
 

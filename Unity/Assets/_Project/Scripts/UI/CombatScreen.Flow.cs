@@ -177,64 +177,15 @@ namespace Deck.UI
                 return;
             }
             if (_secretTab != null) return;
-            Button b = KitButton(_banner, "bouton_sombre", "ONGLET SOMBRE", 1806, 104, 196, 44, 13, UiKit.Cream, ShowSecretPopup);
+            // le signet d'encre (Resources/Ui/ombre_onglet, Docs/maquette-vfx/ombre.js) ; sans l'image, le bouton sombre du kit
+            bool tab = _art != null && _art.Ui("ombre_onglet") != null;
+            Button b = KitButton(_banner, tab ? "ombre_onglet" : "bouton_sombre", "ONGLET SOMBRE", 1806, 104, 196, 44, 13, UiKit.Cream, ShowSecretPopup);
+            if (tab) { TextMeshProUGUI bt = b.GetComponentInChildren<TextMeshProUGUI>(); if (bt != null) bt.margin = new Vector4(6f, 0f, 10f, 12f); }
             _secretTab = (RectTransform)b.transform;
             _secretTab.name = "Onglet sombre";
         }
 
-        private void ShowSecretPopup()
-        {
-            Sfx.Play("onglet");
-            F.FlowView f = Flow;
-            if (f == null || !f.secret.active) return;
-            F.SecretV s = f.secret;
-            RectTransform panel = OpenPopup("Onglet sombre", 1400, 880);
-            panel.name = "Onglet sombre (fenêtre)";
-            var left = new List<string>
-            {
-                "<b>Ta part de la Dîme : " + s.dime + "</b>",
-                "",
-                "<b>Ton objectif secret</b>",
-                string.IsNullOrEmpty(s.objectiveName) ? "<i>Tu en reçois un au début de chaque combat.</i>" : "<b>" + s.objectiveName + "</b> : " + s.objectiveText,
-            };
-            if (s.seals.Count > 0) { left.Add(""); left.Add("<b>Tes Sceaux</b>"); left.AddRange(s.seals.Select(x => "• " + x)); }
-            if (s.pending.Count > 0) { left.Add(""); left.Add("<b>Achats en attente</b>"); left.AddRange(s.pending.Select(x => "• " + x)); }
-            if (s.finalNotes.Count > 0) { left.Add(""); left.Add("<b>Tes bonus pour le combat final</b>"); left.AddRange(s.finalNotes.Select(x => "• " + x)); }
-            SecretPlantLines(f, left);
-            TextMeshProUGUI lt = Txt(panel, string.Join("\n", left), 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-            Local(lt.rectTransform, -340, 0, 620, 640);
-            lt.textWrappingMode = TextWrappingModes.Normal;
-            lt.overflowMode = TextOverflowModes.Truncate;
-            SecretPlantButton(f, panel);
-
-            if (f.grid != null && f.grid.on)
-            {
-                // Sur la grande carte, la boutique de l'ombre n'existe plus : le possédé a ses sabotages, écrits au bas de l'écran de la carte.
-                bool ball = f.grid.coups.Count > 3;
-                TextMeshProUGUI gt = Txt(panel, "<b>TES SABOTAGES</b>\n\nSur la carte, tu n'achètes plus rien ici. Tes sabotages sont au bas de l'écran de la carte. Trois visent une case voisine, une seule fois chacun, pendant le vote de direction : gâter un événement, lâcher un ange majeur, fausser la Porte."
-                    + (ball ? "\n\nLe quatrième, « Troubler la boule », part d'un clic, deux fois par partie : le prochain Chef qui n'est pas toi lira un chiffre faux de 2 pas dans la boule de voyance, sans le savoir." : "")
-                    + "\n\nTa Dîme monte de 1 à chaque élection d'un Chef, quand un Conseil ne te met pas sous surveillance, et à chaque objectif secret réussi. Tu peux en dépenser 1 pour piéger un Atout au Conseil, ou gâcher un événement si on te désigne. Ce que tu gardes rend Melchisédech plus fort au dernier combat.", 19, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-                gt.enableAutoSizing = true; gt.fontSizeMin = 15; gt.fontSizeMax = 19;
-                Local(gt.rectTransform, 330, 20, 620, 640);
-                gt.textWrappingMode = TextWrappingModes.Normal;
-                return;
-            }
-            TextMeshProUGUI st = Txt(panel, s.canBuy ? "LA BOUTIQUE DE L'OMBRE" : "LA BOUTIQUE EST FERMÉE POUR L'INSTANT", 20, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
-            Local(st.rectTransform, 330, -300, 620, 40);
-            float y = -240f;
-            foreach (F.ShopItemV it in s.shop.Take(6))
-            {
-                F.ShopItemV item = it;
-                TextMeshProUGUI t = Txt(panel, "<b>" + it.name + "</b>\n<size=15>" + it.text + "</size>", 17, UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
-                Local(t.rectTransform, 220, y, 400, 84);
-                t.textWrappingMode = TextWrappingModes.Normal;
-                t.overflowMode = TextOverflowModes.Truncate;
-                Button b = KitButton(panel, "bouton_sombre", it.sold ? "PRIS" : it.price + " DÎME", 0, 0, 170, 60, 16, UiKit.Cream, () => { ClosePopup(); PlayFlow(FK.SecretBuy, item.index); });
-                b.interactable = s.canBuy && !it.sold;
-                Center(b, 540, y);
-                y += 92f;
-            }
-        }
+        // ShowSecretPopup : la page noire du possédé, dans CombatScreen.Shadow.cs
 
         // ------------------------------------------------------------------ combat : intentions multiples, Marques, Assaut général, Melchisédech
 

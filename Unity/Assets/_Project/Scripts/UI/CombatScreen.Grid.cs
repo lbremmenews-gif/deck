@@ -269,7 +269,7 @@ namespace Deck.UI
             // la boule troublée : le trouble part à l'instant où un autre Chef la lit ; le possédé garde en tête qu'elle l'était, pour la voir violette
             if (phase != F.FlowPhase.Lantern) _gridFogWas = g.fog;
             DebugGridPhase = phase.ToString();
-            DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0; DebugGridSabLeft = -1;
+            DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0; DebugGridSabLeft = -1; DebugGridSeals = 0;
             PaperBack(_phase);
             // le Christ cosmique dans sa chambre, en plein écran (10 déc. au soir) ; sans ses images, la carte reste
             if (DrawChrist(v, f)) return;
@@ -1035,6 +1035,14 @@ namespace Deck.UI
                 Button b = KitButton(_phase, "bouton_sombre", label, cx0 + i * cstep, 960f, cw, 64f, four ? 14f : 16f, UiKit.Cream, act);
                 TextMeshProUGUI bl = b.GetComponentInChildren<TextMeshProUGUI>();
                 if (bl != null) { bl.richText = true; bl.textWrappingMode = TextWrappingModes.NoWrap; bl.margin = new Vector4(6f, 0f, 12f, 8f); }
+                // le sceau de cire du sabotage, à gauche dans le bouton (les mêmes que dans l'onglet sombre) : le nom passe à sa droite,
+                // sur deux lignes s'il le faut, à la même taille pour les quatre
+                if (bl != null && ShadowSealOn(b, id, c.used, cw))
+                {
+                    bl.textWrappingMode = TextWrappingModes.Normal; bl.characterSpacing = 0f; bl.fontSize = four ? 13f : 15f;
+                    bl.alignment = TextAlignmentOptions.MidlineLeft; bl.margin = new Vector4(58f, 0f, 14f, 8f);
+                    DebugGridSeals++;
+                }
                 if (!ok) { b.interactable = false; var cg = b.gameObject.AddComponent<CanvasGroup>(); cg.alpha = ball && g.fog ? 0.8f : 0.5f; }
                 else DebugTarget("grid:coup" + id, b.targetGraphic);
                 string why = ball
@@ -1044,6 +1052,9 @@ namespace Deck.UI
                 DebugGridCoups++; if (c.used) DebugGridCoupsDone++;
             }
         }
+
+        /// <summary>Pour le test : sceaux de cire posés dans les boutons de sabotage au dernier affichage.</summary>
+        public int DebugGridSeals;
 
         /// <summary>Le sabotage que le possédé a choisi et dont il doit encore montrer la case (null : aucun, ou il n'est plus possible).</summary>
         private F.GridCoupV GridCoupPicked(F.GridV g)
