@@ -79,11 +79,13 @@ namespace Deck.UI
             {
                 // un trophée ne sort d'aucun coffre : une petite couronne d'or dans le coin, sur un rond d'encre (lisible sur tout fond)
                 Image disc = Img(holder, "pastille_nombre", "Trophée (fond)");
+                // dans la colonne des autres (26 px), la couronne grossit pour rester lisible, toujours dans la case
+                bool tiny = size < 32f; float dk = tiny ? 0.56f : 0.42f, ck = tiny ? 0.48f : 0.36f, off = tiny ? 0.22f : 0.29f;
                 disc.color = UiKit.Ink; disc.raycastTarget = false;
-                Local(disc.rectTransform, -size * 0.29f, -size * 0.29f, size * 0.42f, size * 0.42f); // reste dans la case de la relique
+                Local(disc.rectTransform, -size * off, -size * off, size * dk, size * dk); // reste dans la case de la relique
                 Image crown = Img(holder, "picto_couronne", "Trophée");
                 crown.raycastTarget = false;
-                Local(crown.rectTransform, -size * 0.29f, -size * 0.3f, size * 0.36f, size * 0.36f);
+                Local(crown.rectTransform, -size * off, -size * (off + 0.01f), size * ck, size * ck);
                 DebugTrophyMarks++;
                 if (parent == _myRelics) _myTrophyPill = holder; else _otherTrophyPill = holder;
             }

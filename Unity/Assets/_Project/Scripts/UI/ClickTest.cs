@@ -2137,7 +2137,7 @@ namespace Deck.UI
             {
                 _c.SelectSeat(me);
                 Settle(); yield return new WaitForSecondsRealtime(1.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
-                for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+                for (float w = 0f; (_c.Ui.CinematicPlaying || Screen.DebugAbductionOpen || Screen.TrophyOpen) && w < 15f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); } // le trophée de la Révélation (6 s) passe aussi par-dessus tout
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f);
                 Check(Screen.DebugChristOn && Screen.DebugSceneId == "christ" && Screen.DebugSceneObjets == 2, "le Christ cosmique reçoit dans sa chambre, en plein écran, deux réponses à cliquer (" + Screen.DebugSceneObjets + ")");
                 SendMouse(new Vector2(1400f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
@@ -2606,6 +2606,7 @@ namespace Deck.UI
             if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Info, 6000))
             {
                 Settle(); yield return new WaitForSecondsRealtime(0.8f);
+                foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); _c.SelectSeat(me); yield return new WaitForSecondsRealtime(0.4f); // la possession tombe parfois sur ce pas : son écran passait devant le lieu
                 Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                 yield return Shot("../grande-carte/unity_lieu_a_lire.png");
                 if (!trailChecked) { trailChecked = true; Check(Screen.DebugGridTrail >= 1, "après le premier pas, hors vote de direction, le chemin fait se voit en agrafes (" + Screen.DebugGridTrail + ")"); }
