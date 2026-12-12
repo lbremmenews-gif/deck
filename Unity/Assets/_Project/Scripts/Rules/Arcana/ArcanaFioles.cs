@@ -157,6 +157,7 @@ namespace Deck.Rules.Arcana
                 }
             }
             finally { _fiole = false; }
+            Duel?.Sync();
             CheckEnd();
             if (!Over && !Announcing && !h.Alive && Heroes.Any(q => q.Alive) && Heroes.All(q => q.Ended || !q.Alive)) EndHeroPhase();
             return true;

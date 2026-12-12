@@ -71,7 +71,7 @@ namespace Deck.Rules.Flow
             _minutes.Clear();
         }
 
-        private void Tally(int[] into, int seat, int n) { if (!Final && seat >= 0 && seat < into.Length && n > 0) into[seat] += n; }
+        private void Tally(int[] into, int seat, int n) { if (!Apart && seat >= 0 && seat < into.Length && n > 0) into[seat] += n; }
 
         /// Pour les tests et les captures : ouvre un Conseil tout de suite, avec le chapitre tel qu'il est.
         public void ForceCouncil() { if (Started && Phase != FlowPhase.Over) StartCouncil(); }

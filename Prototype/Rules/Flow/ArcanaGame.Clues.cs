@@ -62,7 +62,7 @@ namespace Deck.Rules.Flow
 
         // ================= Les miettes et le registre =================
 
-        private bool Tracking(int seat) => CluesOn && !Final && seat >= 0 && seat < _led.Length;
+        private bool Tracking(int seat) => CluesOn && !Apart && seat >= 0 && seat < _led.Length;
 
         private void Crumb(int seat, int n) { if (Tracking(seat)) _led[seat].Crumbs = Math.Max(0, _led[seat].Crumbs + n); }
 
@@ -97,7 +97,7 @@ namespace Deck.Rules.Flow
         /// Fin d'un combat gagné : celui qui a le moins apporté (dégâts, armure et soins donnés) laisse une miette. Un loyal en retrait en ramasse donc aussi.
         private void EndFightClues(ArcanaCombat k)
         {
-            if (!CluesOn || Final || _led.Length == 0) return;
+            if (!CluesOn || Apart || _led.Length == 0) return;
             int min = _led.Min(l => l.FightScore);
             List<int> last = Enumerable.Range(0, N).Where(i => _led[i].FightScore == min).ToList();
             if (last.Count == 1) Crumb(last[0], CrumbLast);

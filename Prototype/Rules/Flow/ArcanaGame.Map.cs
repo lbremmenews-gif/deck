@@ -84,6 +84,7 @@ namespace Deck.Rules.Flow
         public int totalSteps;    // pas de toute la partie (steps = pas à cet étage ; night se compte par étage)
         public int tribunalFloor; // le tribunal se tient en arrivant à cet étage
         public bool canReveal;    // possédé seulement : il peut se révéler maintenant (IntentKind.Reveal, en combat, une fois par partie)
+        public int revealPool;    // possédé seulement, quand canReveal : les PV qu'il aurait en se révélant maintenant (il combat avec son propre deck)
         public bool revealUsed;   // la Révélation a déjà eu lieu dans cette partie (public)
         public bool revelation;   // le combat en cours est celui de la Révélation : le possédé révélé tient la place des anges (public)
         public int revealer = -1; // qui s'est révélé (pendant ce combat)
@@ -234,7 +235,7 @@ namespace Deck.Rules.Flow
             _fightKind = NodeKind.Boss;
             Phase = FlowPhase.Combat;
             Combat = Run.StartCombat("_carte");
-            Final = false;
+            Final = false; Duel = null;
             if (night)
                 foreach (FoeUnit u in Combat.Foes) { u.MaxHp = u.MaxHp * (100 + Grid.K.BossHpNight) / 100; u.Hp = u.MaxHp; }
             Say("porte", "Devant la Porte de l'étage : " + src.Name + "." + (night ? " La Nuit l'a nourri : +" + Grid.K.BossHpNight + " % de PV." : ""), 0, -1, "porte_gardee");
@@ -255,7 +256,7 @@ namespace Deck.Rules.Flow
         private void GridResume()
         {
             if (Run.Outcome != RunOutcome.None) { GameOver(); return; }
-            Combat = null; Final = false; _thenHotel = false;
+            Combat = null; Final = false; Duel = null; _thenHotel = false;
             if (_gDoorWon && JudgementDue(false) && Cat.Events.ContainsKey(JudgementId)) { _gJudged.Add(Grid.Floor); StartEvent(false, JudgementId); return; }
             if (_gDoorWon) { _gDoorWon = false; NextFloor(); return; }
             if (_gToFinal) { _gToFinal = false; GridFinal(); return; }
@@ -583,7 +584,7 @@ namespace Deck.Rules.Flow
             _fightKind = kind;
             Phase = FlowPhase.Combat;
             Combat = Run.StartCombat("_carte");
-            Final = false;
+            Final = false; Duel = null;
             if (Run.Objective != null && Run.Possessed >= 0)
                 Say("objectif", "Ton objectif secret : " + Run.Objective.Name + ". " + Run.Objective.Text, 1, Run.Possessed);
             Narrate(c.Kind == CaseKind.Gardien ? "gardien_" + Chapter.Id : kind == NodeKind.Elite ? "combat_elite" : Run.Fights == 1 ? "premier_combat" : "combat_debut");
@@ -738,16 +739,31 @@ namespace Deck.Rules.Flow
 
         // ---------------------------------------------------------------- la Révélation
         // Demande de Loïc du 9 décembre : une fois par partie, en plein combat, le possédé se révèle. Il passe du côté des anges et combat la
-        // table sous sa forme démoniaque (il la joue comme Melchisédech au combat final, en plus faible). Vaincu, il revient parmi les siens
-        // avec un jeu de départ, et l'un des joueurs (lui compris) devient possédé en secret. S'il gagne, la partie est finie.
+        // table sous sa forme démoniaque. Vaincu, il revient parmi les siens avec un jeu de départ, et l'un des joueurs (lui compris)
+        // devient possédé en secret. S'il gagne, la partie est finie.
+        // Demande de Loïc du 12 décembre : « il faut que le héros qui se révèle et qui va affronter les autres joueurs, le fasse avec son
+        // deck, pas celui de Melchisédech ». Le combat est donc un duel (ArcanaDuel) : il joue SES cartes, ses reliques et ses fioles,
+        // avec une réserve de PV à la mesure d'une table entière ; la table joue d'abord, puis lui, chacun son tour.
 
         public const int RevealHpPercent = 60;
         // Retour des premiers bêta-testeurs (Loïc, 9 décembre au soir : « quand le traître se révèle en début de partie, il est trop fort ») :
         // pas de Révélation au premier étage, puis le révélé grandit avec les étages, comme les decks de la table.
-        // Index d'étage : 0 = premier. PV en % de ceux de Melchisédech (RevealHpPercent n'est plus que la valeur du dernier étage) ; coups en %.
+        // Depuis le 12 décembre il joue son propre deck : ses coups sont ceux de ses cartes (RevealDamageByFloor ne sert plus), et sa
+        // réserve de PV se mesure à la table qu'il a en face : RevealHpByFloor % des PV qu'il reste aux autres au moment où il se révèle
+        // (index d'étage : 0 = premier), RevealHpMin au moins. Une table déjà à genoux ne lui donne donc presque rien, et elle frappe la
+        // première : se révéler n'achève pas une table blessée, ça se joue deck contre decks.
         public const int RevealFirstFloor = 1;
-        public static readonly int[] RevealHpByFloor = { 0, 40, 50, RevealHpPercent };
+        public static int[] RevealHpByFloor = { 0, 200, 200, 200 };
+        public static int RevealHpMin = 60;
         public static readonly int[] RevealDamageByFloor = { 0, 65, 80, 95 };
+        /// La réserve de PV qu'aurait le possédé s'il se révélait maintenant, dans ce combat.
+        public int RevealPool()
+        {
+            if (Combat == null || Grid == null) return 0;
+            int hp = 0;
+            for (int i = 0; i < N && i < Combat.Heroes.Count; i++) if (i != Run.Possessed) hp += Math.Max(1, Combat.Heroes[i].Hp);
+            return Math.Max(RevealHpMin, hp * RevealHpByFloor[Math.Min(Grid.Floor, RevealHpByFloor.Length - 1)] / 100);
+        }
         public static bool BotsReveal = true;
         /// Le robot du possédé se révèle quand la table est sous ce pourcentage de ses PV.
         public static int BotsRevealHpPercent = 25;
@@ -767,22 +783,18 @@ namespace Deck.Rules.Flow
         {
             if (!RevealCan(p)) return false;
             ArcanaCombat old = Combat;
+            int pool = RevealPool();
             _gRevealUsed = true; _gRevealFight = true; _gRevealer = p;
             // les blessures du combat interrompu restent
             for (int i = 0; i < N && i < old.Heroes.Count; i++) Run.Party[i].Hp = Math.Max(1, old.Heroes[i].Hp);
             GridSteps();
-            Combat = Run.StartFinal();
-            Final = Run.FinalSeats != null && Combat.Boss != null;
-            if (Combat.Boss != null)
-            {
-                FoeUnit u = Combat.Boss.Unit;
-                int fl = Math.Min(Grid.Floor, RevealHpByFloor.Length - 1);
-                u.MaxHp = Math.Max(1, u.MaxHp * RevealHpByFloor[fl] / 100); u.Hp = u.MaxHp;
-                Combat.EaseDamagePercent = RevealDamageByFloor[fl];
-                u.Name = NameOf(p) + ", révélé";
-            }
-            if (Combat.Encounter != null) Combat.Encounter.Name = "La Révélation";
-            _events.Add(new FlowEvent { kind = "revelation", text = NameOf(p) + " se révèle. C'était lui. Les anges s'écartent : il prend leur place.", actor = p, key = "revelation" });
+            // le duel : il garde son deck, ses reliques, ses fioles ; la table joue d'abord
+            Final = false;
+            Duel = Run.StartDuel(pool);
+            Combat = Duel.Table;
+            _lastSoloCard = "";
+            _events.Add(new FlowEvent { kind = "revelation", text = NameOf(p) + " se révèle. C'était lui. Les anges s'écartent : il prend leur place, avec ses propres cartes.", actor = p, key = "revelation" });
+            Say("revelation_regle", "Tu combats la table avec ton propre deck. Elle joue d'abord, puis toi, chacun son tour. Tu as " + Duel.Rogue.MaxHp + " PV. Fais tomber les " + Duel.Shades.Count + " autres.", 1, p, "revelation_regle");
             Narrate("revelation");
             Pump();
             return true;
@@ -804,13 +816,9 @@ namespace Deck.Rules.Flow
             int was = _gRevealer;
             if (!k.Won) { Run.Outcome = RunOutcome.Possessed; GameOver(); return true; }   // la partie finit sur la Révélation (InRevelation reste vrai)
             _gRevealFight = false;
-            if (Run.FinalSeats != null)
-                for (int i = 0; i < N; i++)
-                {
-                    HeroUnit h = Run.FinalSeats[i] >= 0 ? k.Hero(Run.FinalSeats[i]) : null;
-                    if (h != null) Run.Party[i].Hp = Math.Max(1, h.Hp);
-                }
-            Run.FinalSeats = null; Final = false;
+            // ce que le duel a changé chez chacun reste : PV, fioles bues, cartes coupées
+            if (Duel != null) Run.AfterDuel(Duel);
+            Run.FinalSeats = null; Final = false; Duel = null;
             // délivré : il revient avec un jeu de départ, rien d'autre
             HeroLoadout l = Run.Party[was];
             l.Deck = Cat.Classes[l.ClassId].Starter.Select(id => new CardInst { Def = Cat.Cards[id] }).ToList();
@@ -1101,6 +1109,7 @@ namespace Deck.Rules.Flow
                 g.coups.Add(new GridCoupV { id = CoupBall, name = SabNames[CoupBall], text = SabTexts[CoupBall], cost = 0, used = _gFogLeft <= 0, can = BallCan(), left = _gFogLeft });
                 g.fog = m.Fog;
                 g.canReveal = RevealCan(seat);
+                g.revealPool = g.canReveal ? RevealPool() : 0;
             }
             // le vocal reste ouvert sur toute la carte : on se dispute en marchant
             if (GridPhase) v.voiceChat = true;

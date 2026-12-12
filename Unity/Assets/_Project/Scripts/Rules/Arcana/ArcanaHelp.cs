@@ -20,6 +20,8 @@ namespace Deck.Rules.Arcana
             string name = f.Name, who = Hero(target)?.Name ?? "un héros";
             int n = Math.Max(1, m.Amount);
             bool hand = Is(f, Trait.CinqDoigts);
+            string host = HostMoveHelp(f, m, who, amount, out string hostTitle);
+            if (host != null) { title = hostTitle; return host; }
             switch (m.Op)
             {
                 case MoveOp.Attack:
@@ -133,6 +135,16 @@ namespace Deck.Rules.Arcana
                 case MoveOp.Ember: return "braise";
                 case MoveOp.Summon: return "appel";
                 case MoveOp.Point: return "index";
+                // les cartes d'hôte de Melchisédech : des dessins qui existent déjà
+                case MoveOp.Steal: return "main";
+                case MoveOp.Pawn: return "tampon";
+                case MoveOp.Veil: return "oeil";
+                case MoveOp.Scorch: return "braise";
+                case MoveOp.Bellows: return "flamme";
+                case MoveOp.DarkBubble: return "boule";
+                case MoveOp.Eel: return "goutte";
+                case MoveOp.Hunt: return "croc";
+                case MoveOp.Fetch: return "echo";
                 default: return "";
             }
         }

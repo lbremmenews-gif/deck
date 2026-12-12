@@ -151,7 +151,7 @@ namespace Deck.Rules.Flow
             foreach (BossCard b in Cat.BossCards.Values.OrderBy(b => b.Cost).ThenBy(b => b.Name, StringComparer.Ordinal))
                 v.boss.Add(new CardV
                 {
-                    index = n++, id = b.Id, name = b.Name, text = (b.Text ?? "").Replace("{0}", (b.Move != null ? b.Move.Amount : 0).ToString()), cost = b.Cost, aim = b.NeedsTarget ? 2 : 0,
+                    index = n++, id = b.Id, name = b.Name, text = (b.Text ?? "").Replace("{0}", (b.Move != null ? b.Move.Amount : 0).ToString()).Replace("{1}", (b.Move != null ? b.Move.Extra : 0).ToString()), cost = b.Cost, aim = b.NeedsTarget ? 2 : 0,
                     kind = "boss", classId = "malediction", rarity = "boss", glyph = BossGlyph(b.Move != null ? b.Move.Op.ToString() : ""), flavor = b.Flavor ?? ""
                 });
             foreach (Relic r in Cat.Relics.Values.OrderBy(r => r.Trophy).ThenBy(r => r.Insigne).ThenBy(r => r.ClassId ?? "", StringComparer.Ordinal).ThenBy(r => r.Name, StringComparer.Ordinal))

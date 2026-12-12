@@ -49,6 +49,7 @@ namespace Deck.Rules.Arcana
                 Put(l, "proie", "Proie", own, true, "La Proie de " + dog.Name + " : ses coups et ses morsures lui font +" + own + (shared > 0 ? ", ceux de ses alliés +" + shared : "") + ". Quand elle tombe, il pioche 1 carte et gagne 1 énergie.");
             }
             if (f.Force > 0) Put(l, "force", "Force", f.Force, false, "Chacun de ses coups fait +" + f.Force + " dégât" + (f.Force > 1 ? "s" : "") + ".");
+            HostStatuses(f, l);
             return l;
         }
 
@@ -56,6 +57,8 @@ namespace Deck.Rules.Arcana
         public List<StatusView> StatusesOf(HeroUnit h)
         {
             var l = new List<StatusView>();
+            HostStatuses(h, l);
+            DuelStatuses(h, l);
             if (h.Jailed > 0) Put(l, "enferme", "Enfermé", h.Jailed, true, "Il ne joue aucune carte et ne reçoit aucun coup, encore " + h.Jailed + " tour" + (h.Jailed > 1 ? "s" : "") + " si personne ne le libère.");
             if (h.Belly > 0) Put(l, "ventre", "Ventre", h.Belly, false, "Bouchées avalées depuis le début de la partie (" + B.BellyMax + " au plus). Crochet et Le Boa frappent plus fort avec lui.");
             if (h.DejaVu > 0) Put(l, "deja_vu", "Déjà-vu", h.DejaVu, false, "Il s'est perdu dans les Backrooms, et quelque chose en est ressorti avec lui. La première carte qu'il joue à chaque tour est jouée deux fois. Le premier coup d'ange qu'il reçoit à chaque tour, il le reçoit deux fois. Encore " + h.DejaVu + " combat" + (h.DejaVu > 1 ? "s" : "") + ", celui-ci compris.");
@@ -64,8 +67,8 @@ namespace Deck.Rules.Arcana
             if (h.Isolated) Put(l, "isole", "Isolé", 0, true, "Au prochain tour, il sera séparé de ses alliés.");
             if (h.EnergyNext < 0) Put(l, "energie", "Engourdi", -h.EnergyNext, true, "Au prochain tour : " + -h.EnergyNext + " énergie de moins.");
             if (h.DrawNext < 0) Put(l, "pioche", "Main courte", -h.DrawNext, true, "Au prochain tour : " + -h.DrawNext + " carte" + (h.DrawNext < -1 ? "s" : "") + " de moins.");
-            int force = h.Force + h.TempForce;
-            if (force > 0) Put(l, "force", "Force", force, false, "Chacune de ses attaques fait +" + force + " dégât" + (force > 1 ? "s" : "") + (h.TempForce > 0 ? " (dont " + h.TempForce + " pour ce tour seulement)." : "."));
+            int sky = DuelForce(h), force = h.Force + h.TempForce + sky;
+            if (force > 0) Put(l, "force", "Force", force, false, "Chacune de ses attaques fait +" + force + " dégât" + (force > 1 ? "s" : "") + (h.TempForce > 0 ? " (dont " + h.TempForce + " pour ce tour seulement)" : "") + (sky > 0 ? " (dont " + sky + " : le Ciel s'impatiente)" : "") + ".");
             // La Forge du Crapaud, en chiffre sous sa carte (question de Loïc du 9 décembre : « que le joueur sache »)
             if (h.Forge > 0) Put(l, "forge", "Forge", h.Forge, false, "L'Épée fait " + h.Forge + " dégât" + (h.Forge > 1 ? "s" : "") + " de plus, jusqu'à la fin du combat. Le chiffre écrit sur la carte « L'Épée » le compte déjà.");
             if (h.Slip > 0) Put(l, "glissant", "Glissant", h.Slip, false, h.Slip > 1 ? "Les " + h.Slip + " prochains coups d'ange sur lui passent à côté. Ne tombe pas à la fin du tour." : "Le prochain coup d'ange sur lui passe à côté. Ne tombe pas à la fin du tour.");

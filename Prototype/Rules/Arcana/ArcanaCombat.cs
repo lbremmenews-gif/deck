@@ -223,6 +223,7 @@ namespace Deck.Rules.Arcana
             {
                 Foe d = f.Def;
                 if (Boss != null && Boss.Unit == f) { f.Intent = null; f.IntentTarget = -1; continue; }
+                if (Duel != null) { f.Intent = Asleep; f.Shape = Asleep; f.IntentTarget = -1; continue; }   // un corps, une ombre : rien à annoncer
                 if (!f.Enraged && d.EnrageBelowPercent > 0 && f.Hp * 100 <= f.MaxHp * d.EnrageBelowPercent)
                 {
                     f.Enraged = true; f.PatternIndex = 0;
@@ -273,7 +274,7 @@ namespace Deck.Rules.Arcana
             if (m == null) return "";
             string hits = m.Hits > 1 ? " x" + m.Hits : "";
             string who = Hero(target)?.Name ?? "?";
-            string own = TraitMoveText(f, m, who);
+            string own = TraitMoveText(f, m, who) ?? HostMoveText(f, m, who);
             if (own != null) return own;
             if (m.Op == MoveOp.Attack && Is(f, Trait.Regard))
                 return "attaque le premier qui jouera une carte pour " + FoeHit(f, m.Amount) * f.Def.TraitValue / 100 + hits;
@@ -317,6 +318,7 @@ namespace Deck.Rules.Arcana
                 foreach (HeroUnit j in Heroes.Where(x => x.Alive && !x.Ended)) j.Ended = true;
                 EndHeroPhase();
             }
+            Duel?.Sync();
             return true;
         }
 
@@ -377,8 +379,18 @@ namespace Deck.Rules.Arcana
                 }
             }
             if (CheckEnd()) return;
+            HostEndOfHeroTurn();
+            if (CheckEnd()) return;
+            // La Révélation en duel : pas d'anges. C'est à l'autre camp de jouer ; ce combat reprendra (AfterMonsters) quand il aura fini.
+            if (Duel != null) { Duel.EndOfTurn(this); return; }
             MonsterTurn();
             if (CheckEnd()) return;
+            AfterMonsters();
+        }
+
+        /// Après le tour des anges : ce que les héros ont posé sur eux s'use, puis le tour suivant commence.
+        private void AfterMonsters()
+        {
             foreach (FoeUnit f in AliveFoes)
             {
                 if (f.Marks[(int)Suit.Epee] > 0) f.Marks[(int)Suit.Epee]--;
@@ -493,6 +505,7 @@ namespace Deck.Rules.Arcana
             _zeroPlay = cost == 0 && !c.Def.CostX;
             Resolve(h, c, targetId, picked, x, false);
             _zeroPlay = false;
+            Duel?.Sync();
             // Un héros peut tomber sur sa propre carte (cartes payées en PV, épines) : si plus personne n'a la main, les anges jouent.
             if (!Over && !Announcing && !h.Alive && Heroes.Any(q => q.Alive) && Heroes.All(q => q.Ended || !q.Alive)) EndHeroPhase();
             return true;
@@ -1103,6 +1116,13 @@ namespace Deck.Rules.Arcana
         private int HitFoe(HeroUnit h, FoeUnit f, int amount, bool attack, string vfx)
         {
             if (!f.Alive) return 0;
+            if (attack && f.Slip > 0)
+            {
+                // Melchisédech porté par le Poisson : l'Attaque passe à côté, quelle que soit sa force.
+                f.Slip--;
+                Emit(AEvent.Buffed, actor: h.Id, target: f.Id, amount: f.Slip, vfx: "esquive", text: f.Name + " glisse : le coup de " + h.Name + " passe à côté." + (f.Slip > 0 ? " Encore " + f.Slip + "." : ""));
+                return 0;
+            }
             int v = amount;
             if (attack)
             {
@@ -1112,10 +1132,15 @@ namespace Deck.Rules.Arcana
                 f.HitBy.Add(h.Id);
             }
             v = Math.Max(0, TraitOnFoeHit(h, f, Math.Max(0, v), attack));
-            int blocked = Math.Min(f.Armor, v);
-            f.Armor -= blocked;
-            int dealt = v - blocked;
-            f.Hp = Math.Max(0, f.Hp - dealt);
+            int blocked, dealt;
+            if (Duel != null) dealt = Duel.Strike(this, h, f, v, out blocked);   // la Révélation : le coup arrive sur le vrai héros, dans l'autre combat
+            else
+            {
+                blocked = Math.Min(f.Armor, v);
+                f.Armor -= blocked;
+                dealt = v - blocked;
+                f.Hp = Math.Max(0, f.Hp - dealt);
+            }
             Emit(AEvent.Damaged, actor: h.Id, target: f.Id, amount: dealt, vfx: vfx,
                 text: f.Name + " subit " + dealt + (blocked > 0 ? " (" + blocked + " parés)" : "") + ".");
             if (attack && f.Alive && h.BurnOnHit > 0) AddMark(h, f, Suit.Baton, h.BurnOnHit);
@@ -1123,12 +1148,22 @@ namespace Deck.Rules.Arcana
             if (!f.Alive) OnFoeDeath(f);
             else TrySeizeNow(f);
             TraitAfterFoeHit(h, f, dealt, attack);
+            if (attack && f.Thorns > 0) Prick(f, h);   // Melchisédech porté par le Crapaud
+            Duel?.Sync();
             return dealt;
         }
 
         private void LoseHp(FoeUnit f, int n, string vfx, string text)
         {
             if (!f.Alive || n <= 0) return;
+            if (Duel != null)
+            {
+                // la Révélation : ces PV sont perdus par le vrai héros, dans l'autre combat
+                Emit(AEvent.Damaged, target: f.Id, amount: n, vfx: vfx, text: text);
+                Duel.Bleed(this, f, n, vfx == "burn_tick" ? "la Brûlure" : vfx == "verrues" || vfx == "peau_de_crapaud" ? "les Piquants" : "blessure");
+                Duel.Sync();
+                return;
+            }
             f.Hp = Math.Max(0, f.Hp - n);
             Emit(AEvent.Damaged, target: f.Id, amount: n, vfx: vfx, text: text);
             if (!f.Alive) OnFoeDeath(f); else { CageDamage(null, f, n); RefreshFingers(f); }
@@ -1142,11 +1177,12 @@ namespace Deck.Rules.Arcana
             HeroHpLost += Math.Min(n, h.Hp);
             h.Hp = Math.Max(0, h.Hp - n);
             Emit(AEvent.Damaged, target: h.Id, amount: n, vfx: "stigmate", text: h.Name + " perd " + n + " PV (" + why + ").");
-            if (!h.Alive) Down(h);
+            if (!h.Alive) Down(h); else HeroSeize(h);
         }
 
         private void OnFoeDeath(FoeUnit f)
         {
+            if (Duel != null && !Duel.FirstDeath(f)) return;   // une ombre ne tombe qu'une fois
             int carried = f.Marks.Sum();
             int[] left = (int[])f.Marks.Clone();
             bool[] tags = (bool[])f.Tagged.Clone();
@@ -1178,6 +1214,8 @@ namespace Deck.Rules.Arcana
         private void Down(HeroUnit h)
         {
             h.Armor = 0; h.Ended = true; h.Familiar = null; h.Jailed = 0; h.Bubbles.Clear(); h.Slip = 0;
+            h.Gage = 0; h.Burn = 0; h.DarkBubble = 0;
+            if (BossPrey == h.Id) BossPrey = -1;
             EverDowned.Add(h.Id);
             Emit(AEvent.Downed, target: h.Id, vfx: "chute", text: h.Name + " tombe à terre.");
             if (AliveHeroes.Any() && !FreeHeroes.Any()) ReleaseAll("Plus personne ne lui tient tête : la Main lâche {0}.");
@@ -1198,6 +1236,7 @@ namespace Deck.Rules.Arcana
         public void GainArmor(HeroUnit h, int n, bool fromOwnCard, string vfx = "armure")
         {
             if (h == null || !h.Alive || n <= 0) return;
+            if (Duel != null && Duel.Solo == this && B.DuelArmorPercent != 100) n = Math.Max(1, n * B.DuelArmorPercent / 100);
             // Plafond (Double Peau sous Carapace Éternelle doublait sans fin) : 999 Armure au plus.
             n = Math.Min(n, Math.Max(0, ArmorCap - h.Armor));
             if (n <= 0) return;
@@ -1327,7 +1366,7 @@ namespace Deck.Rules.Arcana
         public void Emit(AEvent kind, int actor = -1, int target = -1, int amount = 0, string card = null, string vfx = null,
             string text = null, Visibility vis = Visibility.Public, int forPlayer = -1)
         {
-            Log.Add(new ArcanaEvent { Kind = kind, Actor = actor, Target = target, Amount = amount, Card = card, Vfx = vfx, Text = Tidy(text), Visibility = vis, ForPlayer = forPlayer });
+            Log.Add(new ArcanaEvent { Kind = kind, Actor = actor, Target = target, Amount = amount, Card = card, Vfx = vfx, Text = Tidy(text), Visibility = vis, ForPlayer = forPlayer, Seq = Duel != null ? Duel.NextSeq() : 0 });
         }
 
         /// Les noms portent leur article (« Le Rat », « Les Trônes ») : on contracte « de Le » en « du », « à Le » en « au », etc.

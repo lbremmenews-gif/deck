@@ -543,20 +543,64 @@ namespace Deck.Rules.Tests
                 Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.Reveal)));
                 Assert.True(g.ViewFor(poss).grid.canReveal);
                 Assert.False(g.ViewFor(loyal).grid.canReveal);
+                Assert.Equal(0, g.ViewFor(loyal).grid.revealPool);
                 foreach (HeroLoadout l in g.Run.Party) { l.MaxHp = 400; }
+                int poolSeen = g.ViewFor(poss).grid.revealPool;
+                Assert.True(poolSeen > 0);
                 Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Reveal)));
                 Assert.True(g.InRevelation);
                 FlowView lv = g.ViewFor(loyal), pv = g.ViewFor(poss);
                 Assert.True(lv.grid.revelation); Assert.Equal(poss, lv.grid.revealer);
-                Assert.True(pv.combat.iAmBoss);                      // il joue la place des anges
-                Assert.Equal(ArcanaGame.RevealDamageByFloor[Math.Min(g.Floor, 3)], g.Combat.EaseDamagePercent);   // il grandit avec les étages
-                Assert.Equal(3, lv.combat.heroes.Count);             // les trois autres contre lui
+                // Demande de Loïc du 12 décembre : il combat avec SON deck, pas avec celui de Melchisédech.
+                Assert.NotNull(g.Duel);
+                Assert.False(pv.combat.iAmBoss); Assert.False(pv.combat.final); Assert.Empty(pv.combat.bossHand);
+                Assert.True(pv.combat.duel && lv.combat.duel);
+                Assert.Equal(poss, lv.combat.duelRogue);
+                Assert.Equal(g.Run.Party[poss].Deck.Count, g.Duel.Rogue.Deck.Count);
+                Assert.Same(g.Run.Party[poss].Deck[0], g.Duel.Rogue.Deck[0]);
+                // sa réserve de PV se mesure à la table : deux fois les PV qu'il reste aux trois autres (il la lisait avant de se révéler)
+                int others = Enumerable.Range(0, 4).Where(x => x != poss).Sum(x => g.Duel.Table.Hero(g.Run.FinalSeats[x]).Hp);
+                Assert.Equal(Math.Max(ArcanaGame.RevealHpMin, others * ArcanaGame.RevealHpByFloor[Math.Min(g.Floor, 3)] / 100), g.Duel.Rogue.MaxHp);
+                Assert.Equal(g.Duel.Rogue.MaxHp, poolSeen);
+                // lui : un écran de héros, seul, avec en face les trois autres
+                Assert.Single(pv.combat.heroes); Assert.Equal(poss, pv.combat.heroes[0].player); Assert.Equal(pv.combat.heroes[0].id, pv.combat.myHero);
+                Assert.Equal(3, pv.combat.foes.Count);
+                Assert.All(pv.combat.foes, f => { Assert.NotEqual(poss, f.heroPlayer); Assert.Equal(g.Run.Party[f.heroPlayer].ClassId, f.heroClass); });
+                // eux : les trois autres contre lui, un seul ennemi qui porte sa classe
+                Assert.Equal(3, lv.combat.heroes.Count);
+                Assert.Single(lv.combat.foes);
+                Assert.Equal(g.Run.Party[poss].ClassId, lv.combat.foes[0].heroClass);
+                Assert.Equal(poss, lv.combat.foes[0].heroPlayer);
+                // la table joue d'abord, puis lui
+                Assert.True(pv.combat.announcing); Assert.False(lv.combat.announcing); Assert.False(lv.combat.duelRogueTurn);
+                Assert.Empty(pv.combat.hand);
+                Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.EndTurn)));
+                foreach (int seat in Enumerable.Range(0, 4).Where(x => x != poss)) Assert.True(g.Apply(FlowIntent.Of(seat, IntentKind.EndTurn)));
+                pv = g.ViewFor(poss); lv = g.ViewFor(loyal);
+                Assert.False(pv.combat.announcing); Assert.True(lv.combat.announcing); Assert.True(lv.combat.duelRogueTurn);
+                Assert.NotEmpty(pv.combat.hand);                     // sa main : ses cartes à lui
+                Assert.All(pv.combat.hand, c => Assert.NotEqual("boss", c.kind));
+                Assert.False(g.Apply(FlowIntent.Of(loyal, IntentKind.EndTurn)));
+                g.Drain();
+                // il joue une carte : lui seul lit son journal, la table lit la carte et ses coups
+                CardV card = pv.combat.hand.FirstOrDefault(c => c.playable && c.aim == 1);
+                if (card != null)
+                {
+                    Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.PlayCard, card.index, pv.combat.foes[0].id)));
+                    List<FlowEvent> said = g.Drain();
+                    Assert.Contains(said, e => e.kind == "CardPlayed" && e.card == card.id && ArcanaGame.Visible(e, poss) && !ArcanaGame.Visible(e, loyal) && e.actor == pv.combat.myHero);
+                    Assert.Contains(said, e => e.kind == "CardPlayed" && e.card == card.id && ArcanaGame.Visible(e, loyal) && !ArcanaGame.Visible(e, poss) && e.actor == lv.combat.foes[0].id);
+                }
+                Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.EndTurn)));
+                Assert.False(g.ViewFor(loyal).combat.announcing);
                 Assert.False(g.Apply(FlowIntent.Of(poss, IntentKind.Reveal)));   // une seule fois
                 // on donne la victoire à la table : le révélé tombe
-                g.Combat.Boss.Unit.Hp = 1;
+                if (g.Phase == FlowPhase.Over) return;   // il a fait tomber la table d'une seule carte : la partie finit là
+                g.Duel.Rogue.Hp = 1; g.Duel.Sync();
                 Play(g, 91, x => !x.InRevelation);
                 if (g.Phase == FlowPhase.Over) return;   // la table a tout de même perdu : la partie finit là
                 Assert.False(g.Final);
+                Assert.Null(g.Duel);
                 HeroLoadout back = g.Run.Party[poss];
                 Assert.Equal(ArcanaContent.Build().Classes[back.ClassId].Starter.Count, back.Deck.Count);   // un jeu de départ, rien d'autre
                 Assert.InRange(g.Run.Possessed, 0, 3);                // quelqu'un est possédé, peut-être lui encore
@@ -587,7 +631,7 @@ namespace Deck.Rules.Tests
                     foreach (HeroLoadout l in g.Run.Party) { l.MaxHp = 400; }
                     Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Reveal)));
                     g.Drain();
-                    g.Combat.Boss.Unit.Hp = 1;
+                    g.Duel.Rogue.Hp = 1; g.Duel.Sync();
                     var events = new List<FlowEvent>();
                     Play(g, seed, x => !x.InRevelation, x => events.AddRange(x.Drain()));
                     events.AddRange(g.Drain());

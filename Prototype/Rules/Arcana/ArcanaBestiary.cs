@@ -170,6 +170,9 @@ namespace Deck.Rules.Arcana
                 M(MoveOp.Attack, 90), M(MoveOp.Point), M(MoveOp.AttackAll, 44), M(MoveOp.Armor, 40), M(MoveOp.Attack, 16, 3));
             // Exception voulue à « un ange frappe toute la table » : le Pouce et l'Auriculaire ne visent qu'un héros (demande de Loïc : un coup différent par doigt).
             main.Pattern[0].Op = MoveOp.Attack; main.Pattern[4].Op = MoveOp.Attack;
+            // La Révélation en duel (ArcanaDuel.cs) : le corps du révélé et l'ombre d'un héros. Ils ne font rien d'eux-mêmes.
+            c.Add(new Foe { Unstoppable = true, Id = ArcanaDuel.BodyFoe, Name = "Le possédé révélé", Hp = 1, Text = "Un héros, et quelque chose dedans. Il joue son propre deck.", Pattern = { M(MoveOp.Wait) } });
+            c.Add(new Foe { Unstoppable = true, Id = ArcanaDuel.ShadeFoe, Name = "Un héros", Hp = 1, Text = "Celui que tu as trahi.", Pattern = { M(MoveOp.Wait) } });
             c.Add(new Foe { Unstoppable = true, Id = "diable", Name = "Melchisédech", Hp = 1200, Text = "Boss final. Roi de Salem, prêtre sans père ni mère, sans commencement ni fin.",
                 Pattern = { M(MoveOp.Attack, 38), M(MoveOp.JamAll, 1), M(MoveOp.AttackAll, 19), M(MoveOp.Shadow), M(MoveOp.Attack, 21, 2), M(MoveOp.Strengthen, 4) },
                 EnrageBelowPercent = 35, EnragePattern = { M(MoveOp.AttackAll, 25), M(MoveOp.Attack, 50), M(MoveOp.Shadow), M(MoveOp.Attack, 25, 2) } });

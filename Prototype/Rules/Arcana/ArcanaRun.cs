@@ -272,6 +272,12 @@ namespace Deck.Rules.Arcana
                 bl.Notes.Add("Les reliques de l'hôte rentrent au Paradis (" + n + ") : +" + n * b.FinalRelicHpPercent + " % de PV.");
             }
             if (Possessed >= 0 && b.FinalHostHpPercent.TryGetValue(Party[Possessed].ClassId, out int host)) bl.HpPercent = bl.HpPercent * host / 100;
+            // Les cartes d'hôte (demande de Loïc du 12 décembre) : ce que Melchisédech a pris au héros qui le porte entre dans son jeu.
+            if (Possessed >= 0 && Catalog.HostDeck.TryGetValue(Party[Possessed].ClassId, out List<string> hostCards) && hostCards.Count > 0)
+            {
+                bl.HostClass = Party[Possessed].ClassId;
+                bl.Notes.Add("Il porte " + Catalog.Classes[bl.HostClass].Name + " : " + string.Join(" et ", hostCards.Distinct().Select(id => "« " + Catalog.BossCards[id].Name + " »")) + " entrent dans son jeu.");
+            }
             return bl;
         }
 
@@ -294,6 +300,52 @@ namespace Deck.Rules.Arcana
             if (bl.FezPlayer >= 0) bl.FezHero = FinalSeats[bl.FezPlayer];
             k.StartFinal(bl);
             return k;
+        }
+
+        /// La Révélation (demande de Loïc du 12 décembre : « il faut que le héros qui se révèle et qui va affronter les autres joueurs, le
+        /// fasse avec son deck, pas celui de Melchisédech »). Le possédé quitte la table et l'affronte avec SON deck, ses reliques et ses
+        /// fioles ; pool : sa réserve de PV pour ce combat (celle d'un adversaire de toute une table, pas celle d'un héros).
+        /// FinalSeats dit, comme au combat final, quel héros de la table tient chaque siège (BossPlayerId : le révélé).
+        public ArcanaDuel StartDuel(int pool)
+        {
+            if (Possessed < 0) return null;
+            var table = new ArcanaCombat(Catalog, Rng) { Dime = DimeGauge };
+            var solo = new ArcanaCombat(Catalog, Rng);
+            FinalSeats = new int[Party.Count];
+            for (int i = 0; i < Party.Count; i++)
+            {
+                if (i == Possessed) { FinalSeats[i] = ArcanaCombat.BossPlayerId; continue; }
+                HeroLoadout l = Party[i];
+                FinalSeats[i] = table.AddHero(l).Id;
+                l.FirstTurnEnergy = 0; l.VoiceDelta = 0; if (l.AnointFights > 0) l.AnointFights--;
+            }
+            Objective = null;
+            HeroLoadout me = Party[Possessed];
+            HeroUnit rogue = solo.AddHero(me);
+            me.FirstTurnEnergy = 0; me.VoiceDelta = 0; if (me.AnointFights > 0) me.AnointFights--;
+            // il ne se cache plus : plus de Voix. Sa réserve de PV est celle d'un adversaire de toute une table, pas celle d'un héros.
+            rogue.Possessed = false; rogue.Voices = 0;
+            pool = Math.Max(1, pool);
+            rogue.MaxHp = pool; rogue.Hp = pool; rogue.StartHp = pool;
+            var d = new ArcanaDuel(table, solo);
+            d.Start(rogue, me.Name + ", révélé");
+            return d;
+        }
+
+        /// Après une Révélation gagnée par la table : ce que le combat a changé chez chacun reste (PV, fioles bues, Ventre, cartes coupées).
+        public void AfterDuel(ArcanaDuel d)
+        {
+            if (d == null || FinalSeats == null) return;
+            for (int i = 0; i < Party.Count; i++)
+            {
+                HeroUnit h = FinalSeats[i] == ArcanaCombat.BossPlayerId ? d.Rogue : d.Table.Hero(FinalSeats[i]);
+                if (h == null) continue;
+                HeroLoadout l = Party[i];
+                if (h != d.Rogue) l.Hp = Math.Max(1, h.Hp);
+                l.Belly = h.Belly;
+                l.Fioles = h.Fioles.Select(f => f.Id).ToList();
+                foreach (CardInst lost in h.Cut) l.Deck.Remove(lost);
+            }
         }
 
         /// Genre du dernier combat gagné : 0 ordinaire, 1 élite, 2 boss de chapitre. Décide des chances de rareté des souvenirs.

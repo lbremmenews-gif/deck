@@ -121,7 +121,7 @@ namespace Deck.Rules.Arcana
             }
         }
 
-        public static int Incoming(ArcanaCombat k, HeroUnit h) => k.IncomingFor(h);
+        public static int Incoming(ArcanaCombat k, HeroUnit h) => k.Duel != null ? k.Duel.Expected(k, h) : k.IncomingFor(h);
 
         /// Joue le tour d'annonce de Melchisédech quand personne ne tient le siège (simulations,
         /// joueur absent, temps écoulé). Glouton : frappe le plus fragile, se soigne et se renforce à propos.
@@ -135,20 +135,31 @@ namespace Deck.Rules.Arcana
                 List<HeroUnit> alive = k.AliveHeroes.ToList();
                 if (alive.Count == 0) break;
                 HeroUnit weak = alive.OrderBy(h => h.Hp + h.Armor).First();
+                // Sa Proie, tant qu'elle est debout : c'est elle qu'il vise.
+                HeroUnit prey = k.Hero(k.BossPrey);
+                HeroUnit focus = prey != null && prey.Alive ? prey : weak;
+                bool canHide = s.VeilAll || s.HiddenLeft > 0;
+                bool hasSwoop = s.Hand.Any(c => c.Move.Op == MoveOp.Swoop && c.Cost <= s.Energy);
+                bool attackLeft = s.Hand.Any(c => c.Move.IsAttack && c.Cost <= s.Energy);
+                bool struck = s.Committed.Any(p => p.Card.Move.IsAttack);
+                BossPlay last = k.FetchedBy(null);
                 int best = -1; double bestScore = 0.5; int bestTarget = -1;
                 for (int i = 0; i < s.Hand.Count; i++)
                 {
                     BossCard c = s.Hand[i];
                     if (c.Cost > s.Energy) continue;
                     Move m = c.Move;
-                    double sc = 0; int target = c.NeedsTarget ? weak.Id : -1;
+                    double sc = 0; int target = c.NeedsTarget ? focus.Id : -1;
                     switch (m.Op)
                     {
                         case MoveOp.Attack:
+                        case MoveOp.Anvil:
+                        case MoveOp.Swoop:
                             {
-                                int d = k.HitValue(s.Unit, m.Amount) * m.Hits;
-                                int already = s.Committed.Where(p => p.Target == weak.Id && p.Card.Move.Op == MoveOp.Attack).Sum(p => k.HitValue(s.Unit, p.Card.Move.Amount) * p.Card.Move.Hits);
-                                sc = d + (d + already >= weak.Hp + weak.Armor ? 25 : 0);
+                                int d = (k.HitValue(s.Unit, m.Amount) * (m.Op == MoveOp.Swoop && canHide ? 2 : 1) + (focus.Id == k.BossPrey ? k.BossPreyBonus : 0)) * m.Hits;
+                                int already = s.Committed.Where(p => p.Target == focus.Id && p.Card.Move.IsAttack && p.Card.Move.Op != MoveOp.AttackAll).Sum(p => k.BossPlayHit(p) * p.Card.Move.Hits);
+                                sc = d + (d + already >= focus.Hp + focus.Armor ? 25 : 0);
+                                if (m.Op == MoveOp.Anvil) sc += k.Round <= 6 ? 14 : 6;
                                 break;
                             }
                         case MoveOp.AttackAll: sc = k.HitValue(s.Unit, m.Amount) * m.Hits * alive.Count * 0.85; break;
@@ -165,14 +176,38 @@ namespace Deck.Rules.Arcana
                         case MoveOp.Stigma: sc = 11; target = alive[rng.Next(alive.Count)].Id; break;
                         case MoveOp.NumbAll: sc = 13 * alive.Count; break;
                         case MoveOp.Numb: sc = 13; target = alive.OrderByDescending(h => h.Hand.Count).First().Id; break;
+                        // ----- les cartes d'hôte -----
+                        case MoveOp.Shell: sc = s.Unit.Thorns > 0 ? m.Amount * 0.45 : m.Amount * 0.45 + m.Extra * 4; break;
+                        // le vol ne vaut que posé avant ses coups : il passe en tête tant qu'aucun coup n'est posé
+                        case MoveOp.Steal: sc = !struck && attackLeft ? 60 : struck ? 0 : 9; break;
+                        case MoveOp.Pawn: sc = focus.Hp - focus.Gage <= m.Amount + 14 ? 40 : 16; break;
+                        case MoveOp.Veil: sc = s.VeilAll || s.Committed.Count > 0 ? 0 : hasSwoop ? 80 : attackLeft ? 70 : 0; break;
+                        case MoveOp.Scorch: sc = m.Amount * (m.Amount + 1) / 2.0 * alive.Count * 0.85; break;
+                        case MoveOp.Bellows: sc = alive.Sum(h => h.Burn * (3 * h.Burn + 1) / 2.0) * 0.85; break;
+                        case MoveOp.DarkBubble: sc = k.HitValue(s.Unit, m.Amount) * 0.9; break;
+                        case MoveOp.Eel: sc = s.Unit.Slip > 0 ? 6 : 22; break;
+                        case MoveOp.Hunt: sc = prey != null && prey.Alive ? 0 : !struck ? 65 : 12; target = weak.Id; break;
+                        case MoveOp.Fetch:
+                            {
+                                // elle rejoue la carte posée juste avant : il la pose derrière son meilleur coup
+                                if (last == null) { sc = 0; break; }
+                                Move lm = last.Card.Move;
+                                if (lm.Op == MoveOp.AttackAll) sc = k.BossPlayHit(last) * lm.Hits * alive.Count * 0.85 + 2;
+                                else if (lm.IsAttack) sc = k.BossPlayHit(last) * lm.Hits + 2;
+                                else if (lm.Op == MoveOp.Armor || lm.Op == MoveOp.Shell) sc = lm.Amount * 0.45;
+                                else sc = 6;
+                                break;
+                            }
                         default: sc = 5; break;
                     }
-                    sc /= Math.Max(1, c.Cost) * 0.6 + 0.4;
+                    if (m.Op != MoveOp.Veil && m.Op != MoveOp.Steal && m.Op != MoveOp.Hunt) sc /= Math.Max(1, c.Cost) * 0.6 + 0.4;
                     sc += rng.Next(100) / 100.0;
                     if (sc > bestScore) { bestScore = sc; best = i; bestTarget = target; }
                 }
                 if (best < 0) break;
-                bool hide = s.HiddenLeft > 0 && s.Hand[best].Move.IsAttack && rng.Next(100) < 50;
+                Move bm = s.Hand[best].Move;
+                // Une seule carte cachée par tour : elle va aux Serres du Hibou s'il les tient.
+                bool hide = s.HiddenLeft > 0 && bm.IsAttack && (bm.Op == MoveOp.Swoop || (!hasSwoop && rng.Next(100) < 50));
                 if (!k.BossPlayCard(best, bestTarget, hide)) break;
             }
             k.BossCommit();

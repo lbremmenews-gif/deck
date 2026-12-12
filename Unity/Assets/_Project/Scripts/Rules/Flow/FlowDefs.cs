@@ -93,7 +93,8 @@ namespace Deck.Rules.Flow
             => new FlowIntent { player = player, kind = (int)kind, a = a, b = b, c = c };
     }
 
-    /// Une ligne du journal. vis = 0 : tout le monde ; 1 : forPlayer seulement.
+    /// Une ligne du journal. vis = 0 : tout le monde ; 1 : forPlayer seulement ; 2 : tout le monde sauf forPlayer (la Révélation en duel :
+    /// le révélé ne lit pas le journal de la table, il a le sien).
     /// kind « voix_off » : key dit quelle réplique du narrateur jouer.
     [Serializable]
     public sealed class FlowEvent
@@ -407,6 +408,8 @@ namespace Deck.Rules.Flow
         public string rule = "";
         public string ruleState = "";
         public int bound = -1;                        // héros auquel l'ange est lié (-1 : aucun)
+        public string heroClass = "";                 // la Révélation en duel : cet ennemi est un héros (foeId « revele » ou « ombre_heros »), sa classe ; vide sinon
+        public int heroPlayer = -1;                   // et le siège de ce joueur (-1 sinon)
         public string link = "";                      // le dessin du héros que sa règle désigne : coeur (son préféré), miroir (son modèle), regard, echo ; vide : personne
         public int linkHero = -1;                     // … et ce héros (id d'unité), -1 sinon
         public string linkTitle = "";                 // pour la bulle au survol de ce dessin : un titre…
@@ -448,11 +451,19 @@ namespace Deck.Rules.Flow
         public bool final;
         public int bossPlayer = -1;       // au combat final, tout le monde sait qui tient Melchisédech
         public bool wager;                // Le Pari est tenu : anges plus forts, souvenirs meilleurs si la table gagne
-        public bool announcing;           // Melchisédech pose ses cartes : les héros attendent
+        public bool announcing;           // Melchisédech pose ses cartes : les héros attendent. En duel (Révélation) : c'est à l'autre camp de jouer, j'attends
+        /// La Révélation en duel (12 déc.) : le possédé révélé combat la table avec son propre deck. final et iAmBoss restent faux :
+        /// chacun a un écran de héros ordinaire. Pour la table, un seul ennemi : lui (FoeV.heroClass = sa classe). Pour lui, un ennemi
+        /// par héros loyal (leurs « ombres » : mêmes PV, même Armure). duelRogue : le siège du révélé ; duelRogueTurn : c'est son tour.
+        public bool duel;
+        public int duelRogue = -1;
+        public bool duelRogueTurn;
         public bool iAmBoss;
         public int bossEnergy;
         public int bossEnergyMax;
         public int bossHiddenLeft;
+        /// Les Yeux du Hibou (carte d'hôte) : ce tour, toutes les cartes que Melchisédech pose sont cachées d'office.
+        public bool bossVeil;
         public int bossDraw;
         public int bossDiscard;
         public List<CardV> bossHand = new List<CardV>();   // pour celui qui tient Melchisédech seulement
