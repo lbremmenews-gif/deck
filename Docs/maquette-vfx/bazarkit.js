@@ -76,6 +76,31 @@
   O.pieces.fiche_mention = fiche;
   Object.keys(ART).forEach((k, i) => { O.pieces['mention_' + k] = () => stamp(911 + i * 13, ART[k]); });
 
+  // ---------- le grain des panneaux de papier (fenêtres, plaques, comptes rendus) : jusqu'ici un aplat crème tout nu. Une image
+  // transparente, posée par-dessus l'aplat et étirée à sa taille : des taches chaudes très douces, les bords un peu brunis, quelques fibres.
+  // Rien d'opaque : le texte du panneau reste aussi lisible qu'avant (au plus 14 % de brun, et seulement tout au bord).
+  function grain() {
+    const S = 512;
+    return mk(S, S, x => {
+      const r = K.rnd(4127);
+      x.save(); x.filter = 'blur(22px)';
+      for (let i = 0; i < 46; i++) { x.globalAlpha = 0.03 + r() * 0.05; x.fillStyle = r() < 0.75 ? '#8b683c' : '#fff8e6'; x.beginPath(); x.ellipse(r() * S, r() * S, 30 + r() * 90, 20 + r() * 60, r() * TAU, 0, TAU); x.fill(); }
+      x.restore();
+      [[0, 0, 0, 70], [0, S, 0, S - 70], [0, 0, 70, 0], [S, 0, S - 70, 0]].forEach(q => { const g = x.createLinearGradient(q[0], q[1], q[2], q[3]); g.addColorStop(0, 'rgba(122,86,42,0.14)'); g.addColorStop(0.45, 'rgba(122,86,42,0.04)'); g.addColorStop(1, 'rgba(122,86,42,0)'); x.fillStyle = g; x.fillRect(0, 0, S, S); });
+      for (let i = 0; i < 260; i++) { x.globalAlpha = 0.03 + r() * 0.05; x.strokeStyle = '#6d5230'; x.lineWidth = 0.8; const sx = r() * S, sy = r() * S, a = r() * TAU, l = 4 + r() * 12; x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l * 0.4); x.stroke(); }
+    });
+  }
+  O.pieces.papier_panneau = grain;
+  O.mocks.papier_panneau = () => mk(1300, 520, x => {
+    x.fillStyle = '#2b2733'; x.fillRect(0, 0, 1300, 520);
+    [[40, 'avant'], [670, 'après']].forEach((q, i) => {
+      x.fillStyle = '#efe4c8'; x.fillRect(q[0], 60, 590, 400); if (i) x.drawImage(grain(), q[0], 60, 590, 400);
+      x.lineWidth = 5; x.strokeStyle = INK; x.strokeRect(q[0], 60, 590, 400);
+      x.fillStyle = INK; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = 'bold 30px "SerifB", Georgia, serif'; x.fillText('JOURNAL', q[0] + 295, 110);
+      x.font = 'italic 22px "Serif", Georgia, serif'; x.fillText('Dans l\'urne : 4 pour « Plateau de gauche ».', q[0] + 295, 220); x.fillText('Elle penche à gauche. Chacun récupère 8 PV.', q[0] + 295, 256);
+      x.fillStyle = '#cfc6ae'; x.font = '16px "Serif", Georgia, serif'; x.fillText(q[1], q[0] + 295, 490); });
+  });
+
   // ---------- la maquette de l'armoire : deux fiches, comme le jeu les pose
   const M = [['vorace', 'Vorace', '+6 dégâts. Dévore les Marques de la cible.'], ['vive', 'Vive', 'Coûte 1 de moins.'], ['lourde', 'Lourde', '+3 dégâts ou Armure.'], ['veilleuse', 'Veilleuse', 'Reste en main d\'un tour à l\'autre.'], ['marquee', 'Marquée', 'Pose 1 de ta Marque sur la cible.'], ['brouillonne', 'Brouillonne', 'Coûte 1 de moins. La cible est tirée au hasard.']];
   O.mocks.bazar_mentions = () => mk(1290, 560, x => {

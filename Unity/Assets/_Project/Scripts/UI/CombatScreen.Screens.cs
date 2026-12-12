@@ -624,6 +624,7 @@ namespace Deck.UI
             PlaceTL(sheet.rectTransform, 340f, top, 1240f, sheetH);
             UiKit.InkOutline(sheet.gameObject, 4f);
             sheet.raycastTarget = false;
+            PaperGrain(sheet.rectTransform);
             Image rib = Img(_noticeLayer, "ruban_titre", "Ruban");
             Place(rib.rectTransform, 960, top - 54f, 780, 84);
             rib.color = UiKit.Hex(0xe8573f);

@@ -479,7 +479,10 @@ namespace Deck.UI
             }
             else if (c.announcing)
             {
-                RectTransform box = PaperPanel(_finalRt, 960, 190, 620, 70);
+                // Au-dessus de celui qui choisit, à droite : au milieu (960, 190) le panneau passait sous le ruban des annonces
+                // (« Règne de N combats… », y 155 à 245) et les deux textes se lisaient l'un sur l'autre (capture du 12 décembre).
+                RectTransform box = PaperPanel(_finalRt, 1510, 316, 460, 50);
+                box.name = "Il choisit";
                 string who = InRevelation(f) && f.grid.revealer >= 0 ? Caps(SeatName(f.grid.revealer)) : "MELCHISÉDECH";
                 TextMeshProUGUI t = Txt(box, who + " CHOISIT…", 28, UiKit.Red, true, TextAlignmentOptions.Center, 8);
                 t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 28; // un nom de joueur long tient dans le panneau
