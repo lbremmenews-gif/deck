@@ -592,10 +592,21 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>
+        /// Tous les « Destroy(x) » de l'écran passent par ici (cette méthode cache celle d'Unity dans toute la classe). En jeu, rien ne
+        /// change. Hors lecture (les essais EditMode qui dessinent les écrans), Unity interdit Destroy et écrit une erreur qui fait
+        /// tomber l'essai : on détruit alors tout de suite.
+        /// </summary>
+        private static new void Destroy(UnityEngine.Object o)
+        {
+            if (o == null) return;
+            if (Application.isPlaying) UnityEngine.Object.Destroy(o); else DestroyImmediate(o);
+        }
+
         private static void DestroyAsset(UnityEngine.Object o)
         {
             if (o == null) return;
-            if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
+            Destroy(o);
         }
 
         /// <summary>Retire tous les enfants de ce nom, même ceux qui attendent leur destruction (deux mises à jour dans la même image).</summary>
@@ -615,7 +626,7 @@ namespace Deck.UI
         {
             if (go == null) return;
             go.SetActive(false);
-            if (Application.isPlaying) Destroy(go); else DestroyImmediate(go);
+            Destroy(go);
         }
 
         // ------------------------------------------------------------------ héros et anges
