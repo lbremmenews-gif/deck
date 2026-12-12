@@ -307,7 +307,23 @@ namespace Deck.UI
         private void DrawCounter(F.FlowView f)
         {
             F.HotelV ho = f.hotel;
-            if (_pendingBuy >= 0) { DrawDeckPick(f, "QUELLE CARTE ?", c => true, c => { int item = _pendingBuy; _pendingBuy = -1; _hotelView = 1; PlayFlow(FK.Buy, item, c.index); }); return; }
+            if (_pendingBuy >= 0)
+            {
+                // On dit ce que l'on est en train de faire, et l'on ne montre que les cartes qui peuvent le recevoir (12 décembre : « pas clair »).
+                F.ShopItemV buying = ho.shop.FirstOrDefault(s => s.index == _pendingBuy);
+                bool stamp = buying != null && buying.kind == "mention";
+                string word = stamp ? MentionWord(buying.name) : "";
+                DrawDeckPick(f, stamp ? "TAMPONNER « " + Caps(word) + " » SUR QUELLE CARTE ?" : "QUELLE CARTE OUBLIER ?",
+                    c => !stamp || MentionMayFit(buying.id, c),
+                    c => { int item = _pendingBuy; _pendingBuy = -1; _hotelView = 1; PlayFlow(FK.Buy, item, c.index); });
+                if (stamp)
+                {
+                    TextMeshProUGUI why = Txt(_phase, buying.text + "   ·   " + MentionWho(buying.id) + " Une seule mention par carte.", 19, UiKit.Ink, false);
+                    Place(why.rectTransform, 960, 192, 1500, 28);
+                    why.enableAutoSizing = true; why.fontSizeMin = 13; why.fontSizeMax = 19;
+                }
+                return;
+            }
             HotelOverlay("LE BAZAR DE SALEM", 640, "bazar_salem");
             var cards = ho.shop.Where(s => s.kind == "carte").ToList();
             var bin = ho.shop.Where(s => s.kind == "retrait").ToList();
@@ -338,10 +354,20 @@ namespace Deck.UI
             ArriveCards("comptoir|" + string.Join(",", cards.Select(c => c.card.id)), arrivals);
             // Au bazar : l'armoire de droite, deux colonnes (x 1500 et 1700), trois planches (articles à y 280, 470, 660 ; étiquettes à y + 118).
             float[,] spots = _bazar ? new float[,] { { 1500, 280 }, { 1700, 280 }, { 1500, 470 }, { 1700, 470 } } : new float[,] { { 1500, 330 }, { 1680, 330 }, { 1770, 560 }, { 1410, 560 } };
-            for (int i = 0; i < stamps.Count && i < 4; i++)
+            // Les mentions : une fiche par planche de l'armoire, toute la largeur (CombatScreen.HotelV2.cs, MentionSlip). Sans le dessin
+            // de la fiche (Resources/Ui/fiche_mention), les anciens tampons ronds restent.
+            int rows = 0;
+            DebugMentionSlips = 0;
+            if (_bazar && _art != null && _art.Ui("fiche_mention") != null)
+            {
+                foreach (F.ShopItemV it in stamps.Where(x => x.kind == "mention").Take(2)) { MentionSlip(f, it, 1605f, 282f + rows * 190f); rows++; }
+                stamps = stamps.Where(x => x.kind != "mention").ToList();
+            }
+            int used = rows * 2;
+            for (int i = 0; i < stamps.Count && i + used < 4; i++)
             {
                 F.ShopItemV it = stamps[i];
-                float cx = spots[i, 0], cy = spots[i, 1];
+                float cx = spots[i + used, 0], cy = spots[i + used, 1];
                 bool ok = it.price <= f.gold;
                 Image st = Img(_phase, "tampon_mention", "Tampon " + it.name);
                 Place(st.rectTransform, cx, cy, 140, 140);
@@ -358,7 +384,7 @@ namespace Deck.UI
                 if (!it.sold && ok) { F.ShopItemV item = it; MakeClickable(st, () => BuyItem(item)); HoverLift.Add(st, st.rectTransform, new Vector2(0f, -6f)); }
                 PriceTag(cx + 6f, cy + (_bazar ? 118f : 98f), it.price, ok, it.sold);
             }
-            DrawShopFioles(f, flasks, stamps.Count);
+            DrawShopFioles(f, flasks, used + stamps.Count);
             if (nights.Count > 0) DrawNight(f, nights[0]);
             if (bin.Count > 0)
             {
@@ -395,12 +421,90 @@ namespace Deck.UI
             Place(h2.rectTransform, hx, _bazar ? 756 : 753, 1000, 32);
             if (stamps.Count > 0 || bin.Count > 0)
             {
+                // les mentions sur fiche disent déjà tout : elles ne sont plus répétées ici (stamps ne garde que les tampons ronds)
                 string desc = string.Join("   ·   ", nights.Concat(stamps).Concat(bin).Concat(flasks).Where(s => !s.sold).Select(s => s.name + " : " + s.text));
                 TextMeshProUGUI d = Txt(_phase, desc, 17, UiKit.Muted, false);
                 Place(d.rectTransform, hx, _bazar ? 812 : 810, _bazar ? 1180 : 1500, 58); // deux lignes au plus : la ligne seule sortait de l'écran des deux côtés
                 d.color = UiKit.Hex(0x6f6559);
                 d.enableAutoSizing = true; d.fontSizeMin = 11; d.fontSizeMax = 17; d.textWrappingMode = TextWrappingModes.Normal;
             }
+        }
+
+        /// <summary>Tests : le nombre de fiches de mention posées dans l'armoire du bazar.</summary>
+        public int DebugMentionSlips;
+
+        /// <summary>« Mention « Vorace » » : le mot seul.</summary>
+        private static string MentionWord(string name)
+        {
+            string w = name ?? "";
+            if (w.ToLowerInvariant().StartsWith("mention ")) w = w.Substring(8);
+            return w.Trim(' ', '«', '»', '\u00a0', '\u202f');
+        }
+
+        /// <summary>Sur quelles cartes la mention se pose, en une phrase (règle : ArcanaRun.MentionFits).</summary>
+        private static string MentionWho(string id)
+        {
+            switch (id)
+            {
+                case "vive": return "Sur une carte qui coûte 2 ou plus.";
+                case "lourde": return "Sur une carte qui fait des dégâts ou donne de l'Armure.";
+                case "veilleuse": return "Sur une carte qui ne reste pas déjà en main.";
+                case "marquee": return "Sur une carte qui vise un ennemi.";
+                case "vorace": return "Sur une carte qui frappe un ennemi.";
+                case "brouillonne": return "Sur une carte qui vise un ennemi et coûte 2 ou plus.";
+                default: return "Sur une carte de ton deck.";
+            }
+        }
+
+        /// <summary>
+        /// La carte peut-elle recevoir la mention ? On n'écarte que ce dont on est sûr d'ici (déjà tamponnée, Malédiction, Pouvoir, pas de
+        /// cible ennemie, coût trop bas) ; les règles gardent le dernier mot.
+        /// </summary>
+        private static bool MentionMayFit(string id, F.CardV c)
+        {
+            if (!string.IsNullOrEmpty(c.mention) || c.kind == "malediction" || c.kind == "pouvoir") return false;
+            switch (id)
+            {
+                case "vive": return c.cost >= 2 || c.up;
+                case "marquee": case "vorace": return c.aim == 1;
+                case "brouillonne": return c.aim == 1 && (c.cost >= 2 || c.up);
+                default: return true;
+            }
+        }
+
+        /// <summary>
+        /// Une mention du bazar (demande de Loïc du 12 décembre : « les mentions ne sont pas claires et c'est vraiment laid ») : une fiche
+        /// de papier (Resources/Ui/fiche_mention, 400 x 156) avec son tampon dessiné (mention_&lt;id&gt;), son nom, ce qu'elle fait en clair
+        /// et « à tamponner sur une de tes cartes ». L'étiquette du prix reste sur le bord de la planche. Dessins : Docs/maquette-vfx/bazarkit.js.
+        /// </summary>
+        private void MentionSlip(F.FlowView f, F.ShopItemV it, float cx, float cy)
+        {
+            bool ok = it.price <= f.gold;
+            Image slip = Img(_phase, "fiche_mention", "Fiche " + it.name);
+            Place(slip.rectTransform, cx, cy, 400, 156);
+            RectTransform rt = slip.rectTransform;
+            Image st = Img(rt, "mention_" + it.id, "Tampon " + it.name);
+            if (st.sprite == null) st.sprite = _art.Ui("tampon_mention");
+            Local(st.rectTransform, -128, -2, 116, 116);
+            st.raycastTarget = false;
+            TextMeshProUGUI head = Txt(rt, "MENTION", 12, UiKit.Red, true, TextAlignmentOptions.MidlineLeft, 5);
+            Local(head.rectTransform, 52, -52, 220, 18);
+            TextMeshProUGUI nm = Txt(rt, MentionWord(it.name), 28, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+            Local(nm.rectTransform, 52, -19, 220, 36);
+            nm.enableAutoSizing = true; nm.fontSizeMin = 18; nm.fontSizeMax = 28;
+            TextMeshProUGUI tx = Txt(rt, it.text, 16, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
+            Local(tx.rectTransform, 50, 17, 216, 40);
+            tx.textWrappingMode = TextWrappingModes.Normal;
+            tx.enableAutoSizing = true; tx.fontSizeMin = 11; tx.fontSizeMax = 16;
+            TextMeshProUGUI foot = Txt(rt, "à tamponner sur une de tes cartes", 12, UiKit.Muted, false, TextAlignmentOptions.MidlineLeft);
+            foot.fontStyle = FontStyles.Italic;
+            Local(foot.rectTransform, 52, 52, 220, 16);
+            foreach (TextMeshProUGUI t in new[] { head, nm, tx, foot }) t.raycastTarget = false;
+            if (it.sold) { var cg = slip.gameObject.AddComponent<CanvasGroup>(); cg.alpha = 0.35f; }
+            else if (ok) { F.ShopItemV item = it; MakeClickable(slip, () => BuyItem(item)); HoverLift.Add(slip, rt, new Vector2(0f, -6f)); }
+            TipOnText(rt, it.name, it.text + "\n" + MentionWho(it.id) + "\nTu choisis ensuite la carte : elle garde cette mention jusqu'à la fin de la partie. Une seule mention par carte.");
+            PriceTag(cx + 6f, cy + 118f, it.price, ok, it.sold);
+            DebugMentionSlips++;
         }
 
         /// <summary>

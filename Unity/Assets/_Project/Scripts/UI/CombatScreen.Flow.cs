@@ -454,17 +454,15 @@ namespace Deck.UI
                 // Ses bonus, en marge, et la carte qu'il peut poser face cachée.
                 if (c.bossNotes.Count > 0)
                 {
-                    // La boîte grandit avec le texte (marges de 40 px), rien ne déborde.
-                    string notes = "<b>TES BONUS</b>\n" + string.Join("\n", c.bossNotes.Take(6).Select(x => "• " + x));
-                    TextMeshProUGUI t = Txt(_finalRt, notes, 16, UiKit.Ink, false, TextAlignmentOptions.TopLeft);
-                    t.textWrappingMode = TextWrappingModes.Normal;
-                    float th = t.GetPreferredValues(notes, 460f, 0f).y;
-                    // sous le ruban des annonces (y 150 à 245) quand la boîte est courte : le ruban « Pour toujours… » la coupait
-                    float top = th + 60f <= 160f ? 252f : 170f;
-                    RectTransform box = PaperPanel(_finalRt, 300, top + (th + 60f) * 0.5f, 540, th + 60f);
+                    // Une plaque « TES BONUS » sous la feuille des autres joueurs ; le détail vient en bulle au survol. La grande boîte
+                    // d'avant (jusqu'à 540 x 190) passait sous le ruban des annonces et touchait les cartes (capture du 12 décembre).
+                    string notes = string.Join("\n", c.bossNotes.Take(6).Select(x => "• " + x));
+                    RectTransform box = PaperPanel(_finalRt, 150, 304, 240, 40);
                     box.name = "Bonus de Melchisédech";
-                    t.transform.SetParent(box, false);
-                    Local(t.rectTransform, 0, 0, 460, th + 4f);
+                    TextMeshProUGUI t = Txt(box, "TES BONUS  ·  " + c.bossNotes.Count, 16, UiKit.Ink, true, TextAlignmentOptions.Center, 3);
+                    Local(t.rectTransform, 0, 0, 230, 34);
+                    t.raycastTarget = true;
+                    TipOnText(t.rectTransform, "Tes bonus", notes);
                 }
                 if (c.announcing && c.bossHiddenLeft > 0)
                 {

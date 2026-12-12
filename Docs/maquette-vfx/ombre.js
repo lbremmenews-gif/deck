@@ -16,7 +16,7 @@ if (!OUT) { console.log('usage : node ombre.js <Resources/Ui> [maquettes]'); pro
   await p.setContent('<html><head><style>' + css + '</style></head><body style="margin:0"></body></html>');
   await p.evaluate(async names => { await Promise.all(names.map(n => document.fonts.load('30px "' + n + '"'))); await document.fonts.ready; }, Object.keys(F));
   await p.evaluate(async src => { const img = new Image(); img.src = src; await img.decode(); window.__papier = img; }, 'data:image/png;base64,' + fs.readFileSync(path.join(HERE, 'outils/papier.png')).toString('base64'));
-  for (const f of ['cards.js', 'ui.js', 'peinture.js', 'ombrekit.js']) await p.addScriptTag({ path: path.join(HERE, f) });
+  for (const f of ['cards.js', 'ui.js', 'peinture.js', 'ombrekit.js', 'bazarkit.js']) await p.addScriptTag({ path: path.join(HERE, f) });
   const names = await p.evaluate(() => Object.keys(window.OMBRE.pieces));
   const metaOf = file => { if (fs.existsSync(file + '.meta')) return; const m = fs.readFileSync(path.join(OUT, 'porte_neon.png.meta'), 'utf8').replace(/^guid: .*$/m, 'guid: ' + crypto.randomBytes(16).toString('hex')); fs.writeFileSync(file + '.meta', m); };
   for (const n of names) {

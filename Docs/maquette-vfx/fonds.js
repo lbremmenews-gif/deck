@@ -49,6 +49,8 @@ if (!OUT) { console.log('usage : node fonds.js <Resources/Decors> [contrôle|-] 
   }
   if (CTL) {
     fs.mkdirSync(CTL, { recursive: true });
+    // la peinture de l'écran de démarrage, sans ses traits d'encre (outils/titre.py les repose)
+    fs.writeFileSync(path.join(CTL, 'titre_peint.png'), Buffer.from((await p.evaluate(() => window.FONDS.titre().toDataURL('image/png'))).split(',')[1], 'base64'));
     const groups = {}; want.forEach(id => { const g = /^ch\d/.test(id) ? id.slice(0, 3) : 'autres'; (groups[g] = groups[g] || []).push(id); });
     for (const g of Object.keys(groups)) {
       const d = await p.evaluate(list => window.FONDS.sheet(list).toDataURL('image/jpeg', 0.88), groups[g]);
