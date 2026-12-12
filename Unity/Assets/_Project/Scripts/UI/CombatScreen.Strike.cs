@@ -20,10 +20,11 @@ namespace Deck.UI
         //  - l'image d'impact est tenue 2 images de plus (le coup se lit) ; tout passe à 12 i/s, plus de coups suivants en double vitesse ;
         //  - un coup sur une carte coupe le précédent sur la même carte : jamais deux planches l'une sur l'autre ;
         //  - le coup suivant d'un même ange part 4 images après l'impact du précédent ; sur toute la table, une carte après l'autre
-        //    (0,1 s), chaque planche gardée dans la largeur de sa carte (elles débordent de 195 px de chaque côté et se recouvraient) ;
+        //    (0,15 s) : une cascade qui se lit (les planches débordent de leur carte, c'est voulu : poussière, éclats) ; arrêt sur image et éclair
+        //    au premier coup de la vague seulement (douze éclairs crème lavaient l'écran) ;
         //  - l'ange suivant attend que le coup du précédent soit fini, puis une petite pause.
         private const int StrikeHold = 2, StrikeShown = 12;
-        private const float StrikeRepeatGap = 4f / 12f, StrikeAllStagger = 0.1f;
+        private const float StrikeRepeatGap = 4f / 12f, StrikeAllStagger = 0.15f;
         /// <summary>La pause entre deux anges, une fois le coup du précédent fini (secondes d'écran).</summary>
         public const float FoePause = 0.25f;
         private static float StrikeImpactTime => StrikeImpact / StrikeFps;
@@ -232,8 +233,9 @@ namespace Deck.UI
             float hit = t0 + StrikeImpactTime;
             int target = l.targetId, amount = l.amount;
             string name = s.name;
-            if (!string.IsNullOrEmpty(name)) SpawnStrike(name, target, t0, s.all, s.slot);
-            At(hit, () => StrikeImpactAt(target, amount, name));
+            if (!string.IsNullOrEmpty(name)) SpawnStrike(name, target, t0, s.slot);
+            bool lead = k == 0;
+            At(hit, () => StrikeImpactAt(target, amount, name, lead));
             s.lastHit = Mathf.Max(s.lastHit, hit);
             _strikesUntil = Mathf.Max(_strikesUntil, t0 + StrikeShownTime);
             return hit;
@@ -254,10 +256,10 @@ namespace Deck.UI
         }
 
         /// <summary>
-        /// La planche du coup, ancrée sur la carte du héros (boîte x 195..445, y 275..665 de l'image). clip : coup sur toute la table,
-        /// la planche reste dans la largeur de sa carte. Un coup sur une carte coupe la planche précédente de cette carte.
+        /// La planche du coup, ancrée sur la carte du héros (boîte x 195..445, y 275..665 de l'image). Un coup sur une carte coupe
+        /// la planche précédente de cette carte (jamais deux planches l'une sur l'autre).
         /// </summary>
-        private void SpawnStrike(string name, int targetId, float t0, bool clip, int slot)
+        private void SpawnStrike(string name, int targetId, float t0, int slot)
         {
             Texture2D sheet = StrikeSheet(name);
             if (sheet == null || !_unitsById.TryGetValue(targetId, out UnitW uw)) return;
@@ -266,8 +268,7 @@ namespace Deck.UI
             ri.texture = sheet; ri.raycastTarget = false;
             ri.uvRect = new Rect(0, 0, 0, 0);
             float k = uw.w / 250f;
-            float cw = clip ? 250f / 640f : 1f;
-            Place(rt, uw.center.x, uw.center.y - 70f * k, 640f * k * cw, 800f * k);
+            Place(rt, uw.center.x, uw.center.y - 70f * k, 640f * k, 800f * k);
             var fx = new Fx { rt = rt, t0 = t0, life = StrikeLife + 0.05f };
             if (_strikeOn.TryGetValue(targetId, out Fx prev) && prev.rt != null && prev.t0 < t0) prev.life = Mathf.Min(prev.life, t0 - prev.t0);
             _strikeOn[targetId] = fx;
@@ -282,23 +283,23 @@ namespace Deck.UI
                 int fr = d <= StrikeImpact ? d : d <= StrikeImpact + StrikeHold ? StrikeImpact : d - StrikeHold;
                 fr = Mathf.Clamp(fr, 0, StrikeFrames - 1);
                 int col = fr % StrikeCols, row = fr / StrikeCols;
-                ri.uvRect = new Rect((col + (1f - cw) * 0.5f) / StrikeCols, 1f - (row + 1) / (float)StrikeRows, cw / StrikeCols, 1f / StrikeRows);
+                ri.uvRect = new Rect(col / (float)StrikeCols, 1f - (row + 1) / (float)StrikeRows, 1f / StrikeCols, 1f / StrikeRows);
                 if (_unitsById.TryGetValue(targetId, out UnitW u) && u.root != null)
-                    Place(rt, u.center.x, u.center.y - 70f * k, 640f * k * cw, 800f * k);
+                    Place(rt, u.center.x, u.center.y - 70f * k, 640f * k, 800f * k);
             };
             _fxList.Add(fx);
         }
 
         /// <summary>L'impact : arrêt sur image, secousse selon les dégâts, éclair, carte écrasée qui recule, poussière ; fissures si l'Armure a tout pris.</summary>
-        private void StrikeImpactAt(int targetId, int amount, string name)
+        private void StrikeImpactAt(int targetId, int amount, string name, bool lead = true)
         {
             if (!_unitsById.TryGetValue(targetId, out UnitW uw)) return;
             if (Application.isPlaying)
             {
-                Juice.HitStop(0.09f);
+                if (lead) Juice.HitStop(0.09f);
                 Juice.Shake(name == "poing" ? 28f : amount <= 0 ? 4f : amount < 10 ? 6f : amount <= 20 ? 12f : 18f, name == "poing" ? 0.55f : 0.3f);
                 if (name == "poing") Juice.HitStop(0.12f);
-                Juice.Flash(UiKit.Cream, 0.45f, 1f / 12f);
+                if (lead) Juice.Flash(UiKit.Cream, 0.45f, 1f / 12f);
             }
             if (amount > 0)
             {

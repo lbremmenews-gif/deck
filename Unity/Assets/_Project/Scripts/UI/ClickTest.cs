@@ -337,7 +337,7 @@ namespace Deck.UI
                     while (!Screen.DebugStrikesPlaying && Time.realtimeSinceStartup - t2 < 0.9f) yield return null;
                     if (!Screen.DebugStrikesPlaying) continue;
                     float ts = Screen.DebugTimeShift;
-                    yield return Key(Key.Space);
+                    yield return Key(UnityEngine.InputSystem.Key.Space);
                     yield return new WaitForSecondsRealtime(0.3f);
                     fastSeen = true;
                     Check(Screen.DebugStrikeFastSeen && Screen.DebugTimeShift - ts > 0.2f, "Espace pendant les coups des anges les accélère (+" + (Screen.DebugTimeShift - ts).ToString("0.00") + " s)");
@@ -3789,6 +3789,7 @@ namespace Deck.UI
             if (LocalGameController.BotsAfterMe && mine != null && foeV != null)
                 Check(LocalGameController.DebugPacedSteps == 0 && LocalGameController.DebugBotsWaited, "en combat, les robots attendent que j'aie fini mon tour (" + LocalGameController.DebugPacedSteps + " geste(s) pendant mon tour)");
             Screen.DebugLastAllyStart = -1f; Screen.DebugFirstAngelStart = -1f;
+            Screen.DebugClearFoeSlots();
             int myUnit = View(me).myUnitId;
             int hpBefore = Screen.DebugHpState(myUnit).shown;
             if (View(me).phase == "Combat" && !View(me).endedTurn) _c.Submit(PlayerIntent.Of(me, IntentKind.EndTurn));
@@ -3811,17 +3812,39 @@ namespace Deck.UI
                 Debug.Log("[CLIC] lot S : vie de mon héros à l'arrivée des coups : avant " + hpBefore + ", montrée " + st.shown + ", vraie " + real + ", coups en route " + st.pending);
                 if (real >= 0 && hpBefore >= 0 && real < hpBefore)
                     Check(st.shown == hpBefore && st.pending > 0, "la vie de mon héros ne baisse pas avant l'impact des coups (montrée " + st.shown + ", avant " + hpBefore + ", vraie " + real + ", " + st.pending + " coup(s) en route)");
-                // une volée d'anges en images : toutes les 0,25 s sur 3 s, avec la vie montrée de chaque héros (elle doit descendre coup par coup)
-                for (int k = 0; k < 12; k++)
+                // une volée d'anges en images : toutes les 0,35 s sur 7 s (le tour des anges, un ange à la fois, depuis le 13 décembre),
+                // avec la vie montrée de chaque héros (elle doit descendre coup par coup)
+                for (int k = 0; k < 20; k++)
                 {
-                    Debug.Log("[CLIC] lot S : volée " + k + " (" + (k * 0.25f).ToString("0.00") + " s) : vie montrée " + string.Join(" · ", View(me).heroes.Select(h => h.id + "=" + Screen.DebugHpState(h.id).shown + (Screen.DebugHpState(h.id).pending > 0 ? "(" + Screen.DebugHpState(h.id).pending + " en route, vraie " + h.hp + ")" : ""))));
+                    Debug.Log("[CLIC] lot S : volée " + k + " (" + (k * 0.35f).ToString("0.00") + " s) : vie montrée " + string.Join(" · ", View(me).heroes.Select(h => h.id + "=" + Screen.DebugHpState(h.id).shown + (Screen.DebugHpState(h.id).pending > 0 ? "(" + Screen.DebugHpState(h.id).pending + " en route, vraie " + h.hp + ")" : ""))));
                     yield return Shot("../animations/unity_volee_" + k.ToString("00") + ".png");
-                    yield return new WaitForSecondsRealtime(0.25f);
+                    yield return new WaitForSecondsRealtime(0.35f);
                 }
                 float tw = Time.realtimeSinceStartup;
-                while (Screen.DebugHpState(myUnit).pending > 0 && Time.realtimeSinceStartup - tw < 8f) yield return null;
+                while (Screen.DebugHpState(myUnit).pending > 0 && Time.realtimeSinceStartup - tw < 12f) yield return null;
                 var end = Screen.DebugHpState(myUnit);
                 if (real >= 0) Check(end.shown == real, "après les coups, la vie montrée est la vraie (" + end.shown + " / " + real + ", dernier pas : " + Screen.DebugLastHpStep + ")");
+                // Retour de Loïc du 12 décembre (« trop rapide, illisible, les attaques se superposent ») : un ennemi à la fois, une petite
+                // pause entre deux, et jamais deux planches de coup l'une sur l'autre (deux ennemis, ou deux coups sur la même carte).
+                tw = Time.realtimeSinceStartup;
+                while (Screen.DebugStrikesPlaying && Time.realtimeSinceStartup - tw < 15f) yield return null;
+                var slots = Screen.DebugFoeSlots.ToList();
+                string gaps = "";
+                bool inOrder = slots.Count > 0;
+                for (int i = 1; i < slots.Count; i++)
+                {
+                    float gap = slots[i].from - slots[i - 1].to;
+                    gaps += (gaps.Length > 0 ? ", " : "") + gap.ToString("0.00");
+                    if (gap < CombatScreen.FoePause - 0.02f) inOrder = false;
+                }
+                string slotList = string.Join(" ; ", slots.Select(s => s.who + (s.strikes ? " coups " : " geste ") + s.from.ToString("0.00") + "→" + s.to.ToString("0.00")));
+                Debug.Log("[CLIC] lot S : moments des ennemis : " + slotList + (slots.Count > 0 ? " (tour des anges : " + (slots[slots.Count - 1].to - slots[0].from).ToString("0.0") + " s)" : ""));
+                if (slots.Count > 0)
+                {
+                    Check(inOrder, "un ennemi à la fois : " + slots.Count + " moment(s), chacun après la fin du précédent et une pause (écarts " + (gaps.Length > 0 ? gaps : "—") + " s)");
+                    string over = Screen.DebugStrikeOverlaps();
+                    Check(over.Length == 0, "les coups des anges ne se superposent plus" + (over.Length > 0 ? " (" + over + ")" : ""));
+                }
             }
             t0 = Time.realtimeSinceStartup;
             while (!Screen.DebugStrikesPlaying && Screen.DebugAngelActs == 0 && Time.realtimeSinceStartup - t0 < 6f) yield return null;
