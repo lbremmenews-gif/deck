@@ -275,6 +275,8 @@ namespace Deck.UI
         private RectTransform _intentZone;
         public Vector2 DebugIntentTipPos => _intentZone != null ? StageRectOf(_intentZone).center : new Vector2(-1f, -1f);
         /// <summary>Pour le test : le plus haut bord des bulles d'intention montrées (repère de l'écran, y vers le bas ; 9999 : aucune).</summary>
+        /// <summary>Pour le test : le plus haut bord des cartes de héros (cadre doré compris) sous la bande x0..x1 (repère de l'écran, y vers le bas ; 9999 : aucune).</summary>
+        public float DebugHeroTopUnder(float x0, float x1) { float top = 9999f; foreach (UnitW u in _unitsById.Values) { if (!u.hero || u.root == null) continue; Rect r = StageRectOf(u.root); Rect c = new Rect(u.center.x - u.w * 0.5f - 6f, u.center.y - u.h * 0.5f - 6f, u.w + 12f, u.h + 12f); float l = Mathf.Min(r.xMin, c.xMin), rr = Mathf.Max(r.xMax, c.xMax); if (rr < x0 || l > x1) continue; top = Mathf.Min(top, Mathf.Min(r.yMin, c.yMin)); } return top; }
         public float DebugIntentTop { get { float top = 9999f; foreach (UnitW u in _unitsById.Values) if (u.bubble != null && u.bubble.gameObject.activeInHierarchy) top = Mathf.Min(top, StageRectOf(u.bubble).yMin); return top; } }
         public string DebugIntentTipTitle = "", DebugIntentTipText = "";
         public readonly List<string> DebugIntentPictos = new List<string>();

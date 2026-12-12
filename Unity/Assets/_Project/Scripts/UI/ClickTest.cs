@@ -3822,6 +3822,11 @@ namespace Deck.UI
             Debug.Log("[CLIC] bulle de Salem « " + key + " » : x " + Mathf.RoundToInt(b.anchoredPosition.x) + " à " + Mathf.RoundToInt(b.anchoredPosition.x + b.sizeDelta.x)
                       + ", y " + Mathf.RoundToInt(-b.anchoredPosition.y) + " à " + Mathf.RoundToInt(-b.anchoredPosition.y + b.sizeDelta.y) + (Screen.DebugGuideHidden > 0 ? " ; phrases cachées sous la bulle : " + Screen.DebugGuideHidden : ""));
             yield return Shot("../salem/unity_bulle_" + shot + ".png");
+            if (key == "possede_reveler")
+            {
+                float bx0 = b.anchoredPosition.x, bx1 = bx0 + b.sizeDelta.x, by1 = -b.anchoredPosition.y + b.sizeDelta.y, ht = Screen.DebugHeroTopUnder(bx0, bx1);
+                Check(by1 + 6f <= ht, "Salem « possede_reveler » : le bas de la bulle (" + Mathf.RoundToInt(by1) + ") reste au-dessus du haut de la carte du héros, cadre doré compris (" + Mathf.RoundToInt(ht) + "), avec au moins 6 px de vide");
+            }
             if (!_stripShots && b.sizeDelta.y < 100f)
             {
                 // la bande basse : trois captures à 1 s d'écart (la queue ne doit pas toucher le mot SALEM)
