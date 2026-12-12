@@ -42,11 +42,13 @@ namespace Deck.UI
             if (g.floors > 1 && g.floor != _stepLastFloor)
             {
                 if (!GridPhaseOf((F.FlowPhase)f.phase)) return;   // un combat, un coffre, le Conseil : la pancarte attendra la carte
+                bool climbed = _stepLastFloor >= 0 && g.floor == _stepLastFloor + 1;   // la table vient de passer une Porte (pas une partie reprise en route)
                 _stepLastFloor = g.floor;
                 _stepLastSteps = g.steps; _stepLastPos = pos;
                 _stepSeen.Clear();
                 foreach (F.GridCaseV c in g.cases) if (c.kind != 0) _stepSeen.Add(c.x + c.y * n);
-                if (GridStepScene && !v.over) GridFloorShow(g);
+                // on vient de monter : le film du passage (la page du Livre se tourne) ; sans film, la pancarte
+                if (GridStepScene && !v.over && !(climbed && PassageFilm(f, g))) GridFloorShow(g);
                 return;
             }
             bool stepped = _stepLastSteps >= 0 && g.steps == _stepLastSteps + 1 && pos != _stepLastPos && _stepLastPos >= 0;
