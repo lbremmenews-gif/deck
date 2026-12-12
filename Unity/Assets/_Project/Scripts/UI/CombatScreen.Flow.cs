@@ -392,7 +392,7 @@ namespace Deck.UI
                     string state = IsHand(foe.foeId) ? HandState(foe.ruleState) : foe.ruleState;
                     // un état long passe sur sa propre ligne, au lieu de se couper à côté du nom
                     bool longState = !string.IsNullOrEmpty(state) && state.Length > 20;
-                    if (!string.IsNullOrEmpty(state)) line += (line.Length == 0 ? "" : longState ? "\n" : "  ") + "<color=#c2412b>" + state + "</color>";
+                    if (!string.IsNullOrEmpty(state)) line += (line.Length == 0 ? "" : longState ? "\n" : "  ") + "<color=#a3301e>" + state + "</color>"; // un rouge plus sombre : il se lit aussi sur un sol gris-bleu
                     // la Main dit déjà qui elle montre : pas de « lié à » en plus
                     if (foe.bound >= 0 && foe.foeId != "main_dieu")
                     {
@@ -484,11 +484,15 @@ namespace Deck.UI
                 // Seul en face (la Révélation) : un panneau large au-dessus de sa carte. Avec ses anges (le dernier combat à trois) : un
                 // panneau étroit sur deux lignes, juste au-dessus de SA carte, la première du rang ; large, il couvrait les intentions
                 // des deux anges voisins (x 1440 à 1800, y 250 à 330, capture du 12 décembre).
-                int foes = Mathf.Clamp(v != null && v.monsters != null ? v.monsters.Count(u => u.alive) : 1, 1, 4);
-                bool alone = foes <= 1;
-                float fw = foes <= 3 ? 212f : 186f, fg = foes <= 3 ? 22f : 20f;
-                float cx = alone ? 1510f : (foes <= 3 ? 1510f : 1490f) - (foes * fw + (foes - 1) * fg) * 0.5f + fw * 0.5f;
-                RectTransform box = alone ? PaperPanel(_finalRt, cx, 316, 460, 50) : PaperPanel(_finalRt, cx, 306, fw + 14f, 68);
+                // Les cartes vraiment à l'écran (au combat de la Révélation comme au dernier, les ennemis du déroulé ne sont pas dans
+                // v.monsters : compter là donnait « seul » à trois, capture du 12 décembre). Celui qui choisit est le premier du rang.
+                var foeCards = _unitsById.Values.Where(u => u.monster && u.root != null).OrderBy(u => u.center.x).ToList();
+                bool alone = foeCards.Count <= 1;
+                UnitW chooser = foeCards.FirstOrDefault();
+                float cx = chooser != null ? chooser.center.x : 1510f;
+                float top = chooser != null ? chooser.center.y - chooser.h * 0.5f : 366f;
+                float fw = chooser != null ? chooser.w : 212f;
+                RectTransform box = alone ? PaperPanel(_finalRt, cx, top - 50f, 460, 50) : PaperPanel(_finalRt, cx, top - 46f, fw + 14f, 68);
                 box.name = "Il choisit";
                 string who = InRevelation(f) && f.grid.revealer >= 0 ? Caps(SeatName(f.grid.revealer)) : "MELCHISÉDECH";
                 TextMeshProUGUI t = Txt(box, who + (alone ? " CHOISIT…" : "\nCHOISIT…"), alone ? 28 : 20, UiKit.Red, true, TextAlignmentOptions.Center, alone ? 8 : 4);

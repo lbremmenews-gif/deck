@@ -133,7 +133,13 @@ namespace Deck.UI
             // sous un panneau (choix de table, réglages, message du vocal), les quatre cartes au pied de l'échelle se rangent :
             // leur bas dépassait sous les panneaux
             bool veiled = p == Page.Mode || p == Page.Table || p == Page.Settings || p == Page.Discord;
-            foreach (var fc in _footCards) if (fc.rt != null) fc.rt.gameObject.SetActive(!veiled);
+            FootCards(!veiled);
+        }
+
+        /// <summary>Montre ou range les quatre cartes au pied de l'échelle.</summary>
+        private void FootCards(bool on)
+        {
+            foreach (var fc in _footCards) if (fc.rt != null && fc.rt.gameObject.activeSelf != on) fc.rt.gameObject.SetActive(on);
         }
 
         /// <summary>Devant le livre fermé : mon signe, mon nom et la version, à l'encre claire sur la table.</summary>
@@ -149,8 +155,8 @@ namespace Deck.UI
             Place(sign.rectTransform, sx, sy, 46, 46);
             TextMeshProUGUI nick = Txt(_page, Caps(PlayerPrefs.GetString("pseudo", "Toi")), 21, ink, true, TextAlignmentOptions.MidlineLeft, 3);
             Place(nick.rectTransform, sx + 32 + 200, sy, 400, 40);
-            TextMeshProUGUI ver = Txt(_page, "version " + BuildStampText(), 15, pale, false, TextAlignmentOptions.MidlineRight);
-            Place(ver.rectTransform, (onTable ? 1880f : 1812f) - 200f, onTable ? 1048f : 1018f, 400, 24);
+            TextMeshProUGUI ver = Txt(_page, "version " + BuildStampText(), onTable ? 15 : 16, pale, false, TextAlignmentOptions.MidlineRight);
+            Place(ver.rectTransform, (onTable ? 1880f : 1812f) - 200f, onTable ? 1048f : 1004f, 400, 24); // dans le Livre : au-dessus de l'ombre du bas de page
         }
 
         /// <summary>Ouvre le Livre : la couverture se lève autour du dos, le livre ouvert monte vers nous. « instant » : sans l'animation.</summary>

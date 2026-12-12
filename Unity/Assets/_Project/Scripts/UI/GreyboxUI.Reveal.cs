@@ -56,7 +56,9 @@ namespace Deck.UI
             Image rib = Pic(stage, "ruban_titre", "Ruban");
             At(rib.rectTransform, 1310, 196, 760, 92);
             rib.color = UiKit.Hex(0xc2412b);
-            Label(rib.rectTransform, "LE SORT EST TOMBÉ SUR TOI", 34, UiKit.Cream, true, 0, -2, 660, 60, 8f);
+            // 600 px et un espacement de 5 : à 8, le titre remplissait tout le ruban et touchait sa pointe de droite (capture du 12 décembre)
+            TextMeshProUGUI ribT = Label(rib.rectTransform, "LE SORT EST TOMBÉ SUR TOI", 34, UiKit.Cream, true, 0, -2, 600, 60, 5f);
+            ribT.enableAutoSizing = true; ribT.fontSizeMin = 24f; ribT.fontSizeMax = 34f;
 
             string phrase = TraitorRevealText.StartsWith("Le sort est tombé sur toi. ") ? TraitorRevealText.Substring(27) : TraitorRevealText;
             phrase = phrase.Replace("toujours, ", "toujours,\n");

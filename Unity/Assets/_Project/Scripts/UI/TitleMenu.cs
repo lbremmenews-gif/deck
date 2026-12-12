@@ -271,7 +271,7 @@ namespace Deck.UI
                 a.enabled = b.enabled = false;
                 _words.Add((w, a, b, WordY(i)));
             }
-            DrawIdentity(UiKit.Ink, _hasBook ? new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.62f) : UiKit.Muted, !_hasBook);
+            DrawIdentity(UiKit.Ink, _hasBook ? new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0.9f) : UiKit.Muted, !_hasBook);
             SalemWelcome();
         }
 
@@ -281,9 +281,12 @@ namespace Deck.UI
             SalemGuide.Tip tip = SalemGuide.Get("accueil");
             if (tip == null || !SalemGuide.Enabled || SalemGuide.Seen(tip.key)) return;
             RectTransform bubble = null;
-            void Close() { if (bubble != null) Destroy(bubble.gameObject); }
+            void Close() { if (bubble != null) Destroy(bubble.gameObject); if (_hasBook && _current == Page.Title) FootCards(true); }
             bubble = SalemGuide.Build(_page, _art, tip, () => { SalemGuide.MarkSeen(tip.key); Close(); }, () => { SalemGuide.Wanted = false; Close(); }, out float h);
             SalemGuide.Place(bubble, tip, h, StageW, StageH);
+            // Dans le Livre, la bulle (x 1080 à 1800, y 640 à 872) tombe sur les quatre cartes au pied de l'échelle : Salem prend leur
+            // place le temps de parler, elles reviennent quand on range la bulle (capture du 12 décembre).
+            if (_hasBook) FootCards(false);
         }
 
         private void DrawPanels(string[] titles, string[] texts, int[] dots, bool[] on)
