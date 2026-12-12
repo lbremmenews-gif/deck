@@ -420,7 +420,10 @@ namespace Deck.Rules.Arcana
         public int ImpatienceRound = 20, ImpatienceForce = 5;
         public int FirstFightHp = 75, FirstFightDamage = 80;
         public int AwakeHp = 94, AwakeHpStep = 5, AwakeDamage = 23, AwakeDamageStep = 1;
-        public int AwakeFinalHp = 48, AwakeFinalHpStep = 8, AwakeFinalDamage = 38, AwakeFinalDamageStep = 5;
+        /// Melchisédech sur la grande carte : PV et coups en % selon les pas faits. Demande de Loïc du 12 décembre (« le boss final n'est pas
+        /// assez fort, il faut que ce soit un vrai challenge ») : ses coups passent de 38 à 48 %, avec les cartes d'hôte (ArcanaHost.cs).
+        /// Robots : la table qui l'atteint le bat 57 fois sur 100 avec les quatre héros de départ (78 avant), voir Docs/COMBAT.md section 16.
+        public int AwakeFinalHp = 48, AwakeFinalHpStep = 8, AwakeFinalDamage = 48, AwakeFinalDamageStep = 5;
         public int BagChoices = 3;
         /// « L'Enlèvement » : chance, par partie, que l'événement arrive (ArcanaRun.AbductionDue), et nombre de cartes OVNI rapportées.
         public int AbductionPercent = 20;
@@ -599,9 +602,10 @@ namespace Deck.Rules.Arcana
         /// La même chose en partie courte (deux chapitres).
         public int FinalShortHpPercent = 168;
         public int FinalShortDamagePercent = 124;
-        /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe,
-        /// et toutes les absences ne pèsent pas pareil (sans le Rat, la table frappe beaucoup moins fort).
-        public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 100 }, { "rat", 74 }, { "hibou", 100 }, { "serpent", 105 }, { "poisson", 100 }, { "chien", 95 } };
+        /// PV de Melchisédech selon la classe de celui qui le tient : au combat final, la table joue sans cette classe, et toutes les absences
+        /// ne pèsent pas pareil. Refait le 12 décembre avec les cartes d'hôte (le Serpent brûle toute la table, le Poisson aide peu), sur
+        /// 8 tablées de robots : avant { crapaud 100, rat 74, hibou 100, serpent 105, poisson 100, chien 95 }.
+        public Dictionary<string, int> FinalHostHpPercent = new Dictionary<string, int> { { "crapaud", 97 }, { "rat", 95 }, { "hibou", 92 }, { "serpent", 82 }, { "poisson", 130 }, { "chien", 95 } };
         /// Le Conseil : un Atout piégé par le possédé fait perdre ceci à chaque héros la première fois qu'on le joue ; ce que le piège lui coûte en Dîme ;
         /// nombre d'Atouts mis sur la table à chaque Conseil ; pièces données par un titre du Bilan.
         public int TrapHpLoss = 6;

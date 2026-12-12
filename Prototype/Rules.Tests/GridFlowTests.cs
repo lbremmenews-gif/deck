@@ -558,9 +558,11 @@ namespace Deck.Rules.Tests
                 Assert.Equal(poss, lv.combat.duelRogue);
                 Assert.Equal(g.Run.Party[poss].Deck.Count, g.Duel.Rogue.Deck.Count);
                 Assert.Same(g.Run.Party[poss].Deck[0], g.Duel.Rogue.Deck[0]);
-                // sa réserve de PV se mesure à la table : deux fois les PV qu'il reste aux trois autres (il la lisait avant de se révéler)
+                // sa réserve de PV se mesure à la table : deux fois et demie les PV qu'il reste aux trois autres, corrigée selon son héros
+                // (il la lisait avant de se révéler)
                 int others = Enumerable.Range(0, 4).Where(x => x != poss).Sum(x => g.Duel.Table.Hero(g.Run.FinalSeats[x]).Hp);
-                Assert.Equal(Math.Max(ArcanaGame.RevealHpMin, others * ArcanaGame.RevealHpByFloor[Math.Min(g.Floor, 3)] / 100), g.Duel.Rogue.MaxHp);
+                int host = ArcanaGame.RevealHostPercent.TryGetValue(g.Run.Party[poss].ClassId, out int hp100) ? hp100 : 100;
+                Assert.Equal(Math.Max(ArcanaGame.RevealHpMin, others * ArcanaGame.RevealHpByFloor[Math.Min(g.Floor, 3)] / 100 * host / 100), g.Duel.Rogue.MaxHp);
                 Assert.Equal(g.Duel.Rogue.MaxHp, poolSeen);
                 // lui : un écran de héros, seul, avec en face les trois autres
                 Assert.Single(pv.combat.heroes); Assert.Equal(poss, pv.combat.heroes[0].player); Assert.Equal(pv.combat.heroes[0].id, pv.combat.myHero);

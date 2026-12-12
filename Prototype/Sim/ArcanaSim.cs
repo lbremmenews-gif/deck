@@ -194,7 +194,12 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("FDMG")) != null) cat.Balance.FinalLongDamagePercent = int.Parse(v);
             // La Révélation en duel : DUEL=coups,armure,crainte (en % de ce qui est écrit sur les cartes du révélé ; ce qu'un robot craint de lui au premier tour)
             if ((v = Environment.GetEnvironmentVariable("DUEL")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.DuelDamagePercent = t[0]; if (t.Length > 1) cat.Balance.DuelArmorPercent = t[1]; if (t.Length > 2) cat.Balance.DuelGuess = t[2]; }
-            if ((v = Environment.GetEnvironmentVariable("HOST")) != null) { string[] hv = v.Split(','); string[] hk = { "crapaud", "rat", "hibou", "serpent" }; for (int i = 0; i < hk.Length && i < hv.Length; i++) cat.Balance.FinalHostHpPercent[hk[i]] = int.Parse(hv[i]); }
+            if ((v = Environment.GetEnvironmentVariable("HOST")) != null)
+            {
+                // HOST=100,74,100,105 (crapaud, rat, hibou, serpent) ou HOST=rat:85,poisson:108 : PV de Melchisédech selon son hôte, en %
+                string[] hv = v.Split(','); string[] hk = { "crapaud", "rat", "hibou", "serpent" };
+                for (int i = 0; i < hv.Length; i++) { if (hv[i].Contains(':')) cat.Balance.FinalHostHpPercent[hv[i].Split(':')[0]] = int.Parse(hv[i].Split(':')[1]); else if (i < hk.Length) cat.Balance.FinalHostHpPercent[hk[i]] = int.Parse(hv[i]); }
+            }
             if ((v = Environment.GetEnvironmentVariable("SHP")) != null) foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter == 0)) e.HpPercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("SDMG")) != null) foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter == 0)) e.DamagePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("CHHP")) != null) { int[] t = v.Split(',').Select(int.Parse).ToArray(); foreach (Encounter e in cat.Encounters.Values.Where(e => e.Chapter > 0)) e.HpPercent = t[e.Chapter - 1]; }

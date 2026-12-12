@@ -753,8 +753,11 @@ namespace Deck.Rules.Flow
         // (index d'étage : 0 = premier), RevealHpMin au moins. Une table déjà à genoux ne lui donne donc presque rien, et elle frappe la
         // première : se révéler n'achève pas une table blessée, ça se joue deck contre decks.
         public const int RevealFirstFloor = 1;
-        public static int[] RevealHpByFloor = { 0, 200, 200, 200 };
+        public static int[] RevealHpByFloor = { 0, 250, 250, 250 };
         public static int RevealHpMin = 60;
+        /// Tous les héros ne valent pas la même chose seuls contre trois (le Serpent brûle à travers l'Armure, le Hibou soigne surtout
+        /// les autres) : la réserve du révélé est corrigée selon sa classe, en % (mesuré aux robots, voir Docs/COMBAT.md section 16).
+        public static Dictionary<string, int> RevealHostPercent = new Dictionary<string, int> { { "crapaud", 140 }, { "rat", 80 }, { "hibou", 200 }, { "serpent", 62 }, { "poisson", 135 }, { "chien", 120 } };
         public static readonly int[] RevealDamageByFloor = { 0, 65, 80, 95 };
         /// La réserve de PV qu'aurait le possédé s'il se révélait maintenant, dans ce combat.
         public int RevealPool()
@@ -762,7 +765,8 @@ namespace Deck.Rules.Flow
             if (Combat == null || Grid == null) return 0;
             int hp = 0;
             for (int i = 0; i < N && i < Combat.Heroes.Count; i++) if (i != Run.Possessed) hp += Math.Max(1, Combat.Heroes[i].Hp);
-            return Math.Max(RevealHpMin, hp * RevealHpByFloor[Math.Min(Grid.Floor, RevealHpByFloor.Length - 1)] / 100);
+            int host = Run.Possessed >= 0 && Run.Possessed < Run.Party.Count && RevealHostPercent.TryGetValue(Run.Party[Run.Possessed].ClassId, out int hp100) ? hp100 : 100;
+            return Math.Max(RevealHpMin, hp * RevealHpByFloor[Math.Min(Grid.Floor, RevealHpByFloor.Length - 1)] / 100 * host / 100);
         }
         public static bool BotsReveal = true;
         /// Le robot du possédé se révèle quand la table est sous ce pourcentage de ses PV.

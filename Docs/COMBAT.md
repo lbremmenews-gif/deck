@@ -3,6 +3,12 @@
 Version du 8 décembre 2026, au soir. Ce document remplace l'ancien système (4 cartes à recharge), abandonné à la demande de Loïc.
 Le code est dans `Prototype/Rules/Arcana/`. Tout ce qui est écrit ici est codé, testé (316 tests) et équilibré par simulation.
 
+Ce qui a changé le 12 décembre, à la demande de Loïc (« le boss final n'est pas assez fort, il faut que ce soit un vrai challenge », « je veux aussi que le boss final ait en plus des cartes qui lui sont propres en fonction de quel héros le contrôle, que ce soit le rat, le poisson, le serpent etc. », « il faut que le héros qui se révèle et qui va affronter les autres joueurs le fasse avec son deck, pas celui de Melchisédech ») :
+
+- **Les cartes d'hôte** : au combat final, Melchisédech ajoute à son jeu trois cartes du héros qu'il porte (deux cartes différentes par héros, 12 en tout). Elles retournent contre la table ce que ce héros savait faire : la Carapace du Crapaud, les doigts du Rat, les yeux du Hibou, les Brûlures du Serpent, les bulles du Poisson, le flair du Chien (section 11).
+- **Melchisédech frappe plus fort** : ses coups passent de 38 à 48 % (+5 par pas, `Balance.AwakeFinalDamage`), et ses PV selon l'hôte sont refaits avec ces cartes (`FinalHostHpPercent`). Chez les robots, la table qui l'atteint le bat environ 6 fois sur 10 avec les quatre héros de départ (8 sur 10 avant), 4 sur 10 avec le Poisson et le Chien (section 16).
+- **La Révélation se joue avec son propre deck** : le possédé qui se révèle garde ses cartes, ses reliques et ses fioles, et affronte la table chacun son tour, la table d'abord. Ses coups passent par les défenses des vrais héros. Sa réserve de PV vaut deux fois et demie les PV qu'il reste à la table, corrigée selon son héros : se révéler devant une table à genoux ne rapporte presque rien (section 7).
+
 Ce qui a changé le 11 décembre au soir, à la demande de Loïc (« certaines cartes n'ont pas d'amélioration », « la carte les vases communicants n'a pas fonctionné », « quand le traître qui se dévoile perd, il faut que les gentils aient un gros bonus, une relique très rare, spéciale, qu'on ne peut avoir que de cette manière ») :
 
 - **Toute carte a une vraie amélioration, qui se lit sur la carte** : 19 cartes sur 314 ne gagnaient rien de lisible, elles sont corrigées (section 14).
@@ -370,7 +376,15 @@ Il a le même deck que les autres et il gagne si la table tombe. Ses outils :
 
 **La Dîme.** Il gagne une monnaie secrète et s'en sert pour renforcer les anges ou préparer le combat final, où c'est lui qui joue Melchisédech (sections 10 et 11).
 
-**La Révélation.** Une fois par partie, à partir du deuxième étage, en plein combat contre des anges (jamais devant un gardien, jamais au combat final), le possédé peut se révéler. Les anges s'écartent et il prend leur place : il joue Melchisédech en plus faible (40 % de ses PV au deuxième étage, 50 % au troisième ; ses coups à 65 puis 80 %). Les blessures du combat interrompu restent. S'il fait tomber la table, la partie est finie et il a gagné. S'il perd, il est délivré : il revient parmi les siens avec son jeu du premier jour, sa Dîme est coupée en deux, et Melchisédech entre en secret dans l'un des joueurs, lui compris (`ArcanaGame.Map.cs` : `GridReveal`, `GridEndRevelation`).
+**La Révélation.** Une fois par partie, à partir du deuxième étage, en plein combat contre des anges (jamais devant un gardien, jamais au combat final), le possédé peut se révéler. Les anges s'écartent et il prend leur place, **avec son propre deck** (demande de Loïc du 12 décembre : « il faut que le héros qui se révèle et qui va affronter les autres joueurs le fasse avec son deck, pas celui de Melchisédech ») :
+
+- Il garde ses cartes, ses reliques, ses fioles et son énergie. Il pioche, joue et défausse comme un héros ordinaire, avec les vraies règles de ses cartes.
+- En face de lui, une « ombre » de chacun des trois autres : ses coups touchent le vrai héros, à travers son Armure, son Glissant, sa Garde. Les coups de la table touchent son « corps », à travers sa propre Armure. Une Marque posée sur son corps se lit sur sa pastille.
+- Chacun son tour : la table joue d'abord, puis lui. Pendant que l'un joue, l'autre attend et voit chaque carte jouée.
+- Sa réserve de PV vaut deux fois et demie les PV qu'il reste aux trois autres au moment où il se révèle (60 au moins, `RevealHpByFloor`, `RevealHpMin`), corrigée selon son héros parce qu'ils ne valent pas la même chose seuls contre trois (`RevealHostPercent` : Crapaud 140 %, Rat 80, Hibou 200, Serpent 62, Poisson 135, Chien 120). Il la lit avant de se décider (`GridV.revealPool`). Se révéler devant une table à genoux ne rapporte donc presque rien : ça se joue deck contre decks.
+- Le Hibou de la table voit sa prochaine main (« Sa prochaine main : … »), comme il voit les cartes cachées de Melchisédech.
+- Les blessures du combat interrompu restent. S'il fait tomber la table, la partie est finie et il a gagné. S'il perd, il est délivré : il revient parmi les siens avec son jeu du premier jour, sa Dîme est coupée en deux, et Melchisédech entre en secret dans l'un des joueurs, lui compris (`ArcanaGame.Map.cs` : `GridReveal`, `RevealPool`, `GridEndRevelation` ; le duel : `ArcanaDuel.cs`).
+- Avant le 12 décembre, il jouait Melchisédech en plus faible (40 % de ses PV au deuxième étage, 50 % au troisième ; ses coups à 65 puis 80 %).
 
 **Le trophée de la Révélation : Le Diable par la Queue.** Demande de Loïc du 11 décembre : « quand le traître qui se dévoile perd, il faut que les gentils aient un gros bonus, une relique très rare, spéciale, qu'on ne peut avoir que de cette manière ». Chacun des vainqueurs du possédé révélé reçoit cette relique : **+1 énergie à chaque tour**, jusqu'à la fin de la partie, sans contrepartie. C'est la plus forte du jeu (Le Suaire à Carreaux donne la même énergie contre une carte de moins par tour).
 
@@ -563,6 +577,25 @@ C'est ce qui garde la lecture d'intentions de Slay the Spire, avec un joueur en 
 | Les Roues du Trône | 2 | 8 dégâts à tous, deux fois. | ajoutées à mi-combat |
 | Sans Père ni Mère | 2 | Efface toutes les Marques. Mue. | « Pour toujours » seulement |
 | La Poignée de Main | 1 | Chaque héros a 1 énergie de moins à son prochain tour. Mue. | 2, seulement s'il porte le Fez |
+
+**Les cartes d'hôte** (demande de Loïc du 12 décembre : « je veux aussi que le boss final ait en plus des cartes qui lui sont propres en fonction de quel héros le contrôle »). Melchisédech ajoute à son jeu trois cartes du héros qu'il porte : deux cartes différentes, l'une en deux exemplaires. Elles retournent contre la table ce que ce héros savait faire. Sur l'illustration, ce qu'il a pris au héros sort de ses habits vides.
+
+| Héros porté | Carte | Coût | Effet | Exemplaires |
+|---|---|---|---|---|
+| Crapaud | Le Dos du Crapaud | 1 | 14 Armure. Jusqu'à son prochain tour, chaque Attaque qui le touche rend 3 dégâts. | 2 |
+| Crapaud | L'Enclume du Crapaud | 2 | 14 dégâts à un héros. +1 Force pour tout le combat. | 1 |
+| Rat | Les Doigts du Rat | 1 | Vole toute l'Armure d'un héros. | 2 |
+| Rat | La Dette du Rat | 1 | 10 Gage sur un héros : dès que ses PV descendent à son Gage, il tombe. | 1 |
+| Hibou | Les Serres du Hibou | 1 | 10 dégâts à un héros. Le double si elle est posée face cachée. | 2 |
+| Hibou | Les Yeux du Hibou | 0 | Ce tour, toutes ses cartes sont posées face cachée. | 1 |
+| Serpent | La Langue du Serpent | 1 | 3 Brûlures sur chaque héros. | 2 |
+| Serpent | Le Souffle du Serpent | 1 | Double les Brûlures de chaque héros. | 1 |
+| Poisson | La Bulle du Poisson | 1 | Une bulle de 18 sur un héros : elle éclate à la fin de son prochain tour. | 2 |
+| Poisson | La Peau du Poisson | 1 | Glissant 2 : les 2 prochaines Attaques contre lui passent à côté. | 1 |
+| Chien | Le Flair du Chien | 1 | Un héros devient la Proie : chaque coup lui fait +3 dégâts. | 1 |
+| Chien | La Balle du Chien | 1 | Rejoue la carte posée juste avant celle-ci. | 2 |
+
+Les dégâts suivent la force de Melchisédech, comme ses autres cartes. Les états posés sur les héros (Gage, Brûlure, Bulle, Proie) et sur lui (Épines, Glissant) s'affichent en clair sur les pastilles (`ArcanaStatus.cs`). Code : `ArcanaHost.cs` (`HostDeck`, `BossCard.HostClass`) ; illustrations `Resources/CardArt/hote_*.png`, dessinées par `Docs/maquette-vfx/cardart.js`.
 
 **À la moitié de ses PV, les roues du Trône tournent** : il gagne 1 énergie par tour et deux cartes « Les Roues du Trône ». (Le lore : on frappe les vêtements de l'enfant, jamais l'enfant.)
 
@@ -1110,7 +1143,30 @@ Difficulté par chapitre (partie complète), en pourcentage des PV et des dégâ
 
 ## 16. Équilibrage
 
-**Réglage en cours (11 décembre, 23 h 30) : anges à 89 % de PV et 95 % de dégâts** (`Balance.FoeHpPercent`, `FoeDamagePercent`), deck sans limite, sans Maîtrise, avec le trophée de la Révélation. Parties entières de robots sur la grande carte (`cartejeu 600`), trois jeux de graines (`SEEDOFF` 0, 5000, 10000) :
+**Réglage du 12 décembre : Melchisédech plus dur, cartes d'hôte, Révélation avec son propre deck.** Parties entières de robots sur la grande carte (`cartejeu 600`), dernier étage de 6 sur 6, trois jeux de graines (`SEEDOFF` 0, 5000, 10000) avec les quatre héros de départ, et trois tablées avec le Poisson et le Chien.
+
+| Réglage | La table gagne | Combat final atteint | La table le gagne | Révélation | La table y survit |
+|---|---|---|---|---|---|
+| Avant (11 décembre, dernier étage de 6 sur 6) | 61, 56 et 62 % | 72 à 79 % | 77 à 79 % | 35 à 39 % des parties | 75 à 77 % |
+| Cartes d'hôte seules, sans Révélation (jeu A) | 48 % | | 58 % | | |
+| **Retenu : héros de départ** | **45, 48 et 49 %** | 75 à 77 % | **58, 65 et 64 %** | 35 à 39 % | **73, 74 et 79 %** |
+| Retenu, sans Révélation (jeu A) | 46 % | 82 % | 56 % | | |
+| Retenu, robot qui se révèle sous 60 % des PV de la table (jeu A) | 37 % | 66 % | 55 % | 84 % | 75 % |
+| Retenu : Poisson, Chien, Rat, Hibou | 30 % | 72 % | 41 % | 43 % | 72 % |
+| Retenu : Poisson, Chien, Crapaud, Serpent | 27 % | 68 % | 40 % | 42 % | 72 % |
+| Retenu : Hibou, Serpent, Poisson, Chien | 39 % | 76 % | 51 % | 43 % | 74 % |
+
+Ce que ces parties disent :
+
+- **C'est l'écart contre l'Armure qu'il fallait combler, pas les PV.** Avant, Melchisédech (environ 1 560 PV) tombait en 10 manches et ne prenait à la table qu'un quart de ses PV : ses coups ne passaient plus l'Armure de fin de partie. Les cartes d'hôte (vol d'Armure, Brûlures, Gage, bulle, Proie) frappent là où l'Armure ne protège pas ; ses coups passent de 38 à 48 %. Le combat ne s'allonge pas : 9,5 à 10 manches quand la table gagne, comme avant.
+- **Les PV selon l'hôte sont refaits sur 8 tablées** (`FinalHostHpPercent` : Crapaud 97, Rat 95, Hibou 92, Serpent 82, Poisson 130, Chien 95 ; avant 100, 74, 100, 105, 100, 95). Le Serpent brûle toute la table, il a donc moins de PV ; la table qui joue sans le Poisson est plus forte, Melchisédech en a donc plus. L'écart entre hôtes est d'une dizaine de points (52 à 73 % selon l'hôte et la graine), contre trente avant ce réglage.
+- **La Révélation reste aussi dangereuse qu'avant** (la table survit 3 fois sur 4), mais elle se joue deck contre decks : sa réserve de PV suit ce qu'il reste à la table (deux fois et demie, corrigée selon le héros), donc le moment où il se révèle compte peu. Le duel dure 2 à 3 manches devant une table à 19 % de ses PV, 4 manches devant une table à 45 %. Le Rat seul reste le révélé le plus dangereux (la table survit 56 à 68 %), le Serpent et le Crapaud les moins (76 à 91 %).
+- **Les tablées avec le Poisson et le Chien gagnent moins**, déjà en chemin (27 à 31 % de tables mortes avant le combat final, contre 22 à 25 %) : c'est la force de ces deux héros chez les robots, pas celle de Melchisédech. À revoir à part.
+- Avec un premier essai, la réserve fixe d'avant (40 à 60 % des PV de Melchisédech, avec son propre deck) écrasait une table blessée : la table ne survivait que 17 à 19 fois sur 100. Avec deux fois les PV de la table, 80 % ; trois fois, 61 à 66 %.
+
+Pour relancer : `cartejeu 600`, avec `AFINAL=pv,pvParPas,dégâts,dégâtsParPas` (Melchisédech), `HOST=rat:95,serpent:82` (PV selon l'hôte), `REVELE_PV=250,250,250` (réserve du révélé en % des PV de la table, par étage), `REVELE_HOTE=rat:80,hibou:200` (correction selon le héros), `REVELE_SEUIL`, `REVELE=0`, `DUEL=coups,armure` (en %), `HEROS=poisson,chien,rat,hibou`, `SEEDOFF`. Le rapport donne trois lignes sur le combat final (PV de la table à l'entrée, manches, qui gagne selon l'hôte) et trois sur la Révélation (réserve, manches, qui survit selon le révélé).
+
+**Réglage du 11 décembre (23 h 30) : anges à 89 % de PV et 95 % de dégâts** (`Balance.FoeHpPercent`, `FoeDamagePercent`), deck sans limite, sans Maîtrise, avec le trophée de la Révélation. Parties entières de robots sur la grande carte (`cartejeu 600`), trois jeux de graines (`SEEDOFF` 0, 5000, 10000) :
 
 | Réglage | La table gagne | Révélation | La table y survit |
 |---|---|---|---|
@@ -1155,7 +1211,7 @@ Pour relancer : `cartejeu 600`, avec `REVELE=0` (les robots ne se révèlent jam
 
 Réglages (9 décembre au soir) : partie courte, anges à 110 % de PV et 35 % de dégâts, Melchisédech à 168 % / 124 %. Six chapitres : `ChapterHp` {82, 110, 140, 172, 202, 232}, `ChapterDamage` {24, 28, 33, 38, 44, 50}, Melchisédech à 190 % / 120 %. Le format qui compte désormais est la grande carte ; les deux autres ne sont plus réglés au point près.
 
-**La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 94 % de PV + 5 par pas, 23 % de dégâts + 1 par pas. Melchisédech : 48 % de PV + 8 par pas, 38 % de dégâts + 5 par pas (`Balance.Awake...`, réglage du 9 décembre pour la partie à 16 combats : un peu moins de morts en chemin, un combat final un peu plus dur). Pour comparer avec l'ancien réglage dans le simulateur : `SOIN=15,30,0` (soin après combat, soin de l'hôtel, plafond des soins). Les chiffres du tableau sont pris avec les proportions de cases du fil « grande carte » (près d'un pas sur deux est un combat). Pour que le deck change vite, **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
+**La grande carte ouverte (l'Éveil).** Sur la carte 9x9 il n'y a plus de chapitres : le déroulé écrit `run.Steps` (le nombre de pas faits) et la force suit ce chiffre. Anges : 94 % de PV + 5 par pas, 23 % de dégâts + 1 par pas. Melchisédech : 48 % de PV + 8 par pas, 48 % de dégâts + 5 par pas depuis le 12 décembre (38 avant) (`Balance.Awake...`, réglage du 9 décembre pour la partie à 16 combats : un peu moins de morts en chemin, un combat final un peu plus dur). Pour comparer avec l'ancien réglage dans le simulateur : `SOIN=15,30,0` (soin après combat, soin de l'hôtel, plafond des soins). Les chiffres du tableau sont pris avec les proportions de cases du fil « grande carte » (près d'un pas sur deux est un combat). Pour que le deck change vite, **chaque paquet y fait sortir deux cartes de base au lieu d'une** (`Balance.PackRemoveMap`, `run.PackRemoveNow`, `CardPack.Remove`) : même en 7 pas, plus de la moitié du deck a été choisie. Se presser coûte (deck maigre), traîner aussi (Paradis réveillé). Mesure : `dotnet run --project Prototype/Sim -- arcanes carte 300 pas`.
 
 Ce qui suit date du 8 décembre à midi et n'est gardé que pour l'historique des réglages.
 
@@ -1184,6 +1240,9 @@ Pour relancer : `dotnet run -c Release --project Prototype/Sim -- arcanes vite 6
 
 ## 17. Pour brancher le jeu (fil Unity)
 
+- **Ajouts du 12 décembre** (Révélation en duel, cartes d'hôte) :
+  - Révélation : `ArcanaGame.Duel` (null hors Révélation) ; `combat.final` et `combat.iAmBoss` sont faux pendant une Révélation. `CombatV.duel`, `duelRogue` (siège du révélé), `duelRogueTurn` (c'est à lui de jouer). Le révélé reçoit un écran de héros ordinaire : un seul héros (lui, son vrai deck), trois ennemis d'identifiant `ombre_heros` qui portent `FoeV.heroClass` et `heroPlayer` (le héros qu'ils représentent). La table voit un seul ennemi, `revele`, avec `heroClass`. `announcing` est vrai pour le camp qui attend. Journal : `vis = 2` = tout le monde sauf `forPlayer` ; chaque carte jouée d'un camp est montrée à l'autre (clé `duel`, acteur = une ombre ou le corps). Passage de tour : `MonsterTurn` de clé `duel`. `GridV.revealPool` : la réserve de PV, à écrire sur le bouton SE RÉVÉLER ; ligne privée `revelation_regle`. `encounterId` reste `final`.
+  - Cartes d'hôte : 12 cartes de Melchisédech d'identifiant `hote_…` (illustrations dans `Resources/CardArt`), ajoutées à sa pioche selon `BossCard.HostClass`. États neufs sur les héros : `gage`, `brulure`, `bulles`, `proie` ; sur lui : `epines`, `glissant`. Intentions : `IntentV.picto` pour les coups propres ; `bossVeil` quand toutes ses cartes du tour sont face cachée. Clés d'effet : `vol_armure`, `gage_heros`, `saisie_heros`, `brulure_heros`, `burn_tick`, `bulle_noire`, `bulle_noire_eclate`, `piquants`, `glissant`, `proie_heros`, `balle`, `armure`, `force`.
 - `ArcanaCombat` : `AddHero`, `Start(rencontre)`, `Play(joueur, carte en main, cible, choix)`, `EndTurn(joueur)`, `UseVoice(joueur, voix, cible)`. Le tour des anges part tout seul quand tous les héros ont terminé.
 - `ViewFor(joueur)` donne ce que ce joueur a le droit de voir : sa main, le nombre de cartes des autres, les intentions (cachées ou non). Rien ne suppose une taille de main.
 - `Drain()` donne les événements depuis le dernier appel. Chacun a une visibilité (public, privé pour un joueur) et une clé `Vfx` : le nom de la carte jouée, ou un effet de règle (`grand_arcane`, `saisie`, `marque_epee`, `voix_murmure`…). La liste est dans `Docs/VFX.md`.

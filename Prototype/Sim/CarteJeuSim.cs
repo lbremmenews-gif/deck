@@ -54,6 +54,8 @@ namespace Deck.Sim
                 string[] vals = (Environment.GetEnvironmentVariable(name) ?? "").Split(',').Where(x => x.Length > 0).ToArray();
                 for (int i = 0; i < vals.Length && i + 1 < arr.Length; i++) arr[i + 1] = int.Parse(vals[i]);
             }
+            // REVELE_HOTE=crapaud:140,rat:80 : la réserve du révélé selon sa classe, en %.
+            foreach (string kv in (Environment.GetEnvironmentVariable("REVELE_HOTE") ?? "").Split(',').Where(x => x.Contains(':'))) ArcanaGame.RevealHostPercent[kv.Split(':')[0]] = int.Parse(kv.Split(':')[1]);
             var revAt = new int[8]; var revOk = new int[8]; int gamesNoRev = 0, wonNoRev = 0, gamesRevOk = 0, wonRevOk = 0, trophies = 0;
             // le combat de la Révélation : PV de la table à l'entrée et à la sortie (en % de ses PV max), PV du révélé, manches
             long revHpIn = 0, revHpOut = 0, revBossHp = 0, revRounds = 0; int revFights = 0, revDone = 0;
@@ -103,7 +105,7 @@ namespace Deck.Sim
                 string curEv = null; double[] evSnap = null; var seenEv = new HashSet<string>(); ArcanaCombat lastK = null;
                 int hpAtFight = 0, lastStE = -1; bool inTrial = false; string encId = null; int encFloor = 0;
                 var stepsOn = new int[8]; int lastSt = -1;
-                int f = 0; bool inFight = false, final = false; int guard = 0, lastRound = 0; int revFloor = -1; bool revIn = false; int revWho = -1, revLastRound = 0; string revClass = null;
+                int f = 0; bool inFight = false, final = false; int guard = 0, lastRound = 0; int revFloor = -1; bool revIn = false; int revWho = -1, revLastRound = 0, revRoundsOf = 0, revPoolOf = 0; string revClass = null;
                 bool finIn = false; int finLastRound = 0; ArcanaCombat finK = null; string finHost = null;
                 while (g.Phase != FlowPhase.Over && guard++ < 60000)
                 {
@@ -166,14 +168,14 @@ namespace Deck.Sim
                         {
                             revFloor = g.Grid.Floor; revFights++;
                             revHpIn += 100 * g.Run.Party.Where((l, i) => i != g.Run.Possessed).Sum(l => Math.Max(0, l.Hp)) / Math.Max(1, Enumerable.Range(0, 4).Where(i => i != g.Run.Possessed).Sum(i => g.Run.MaxHpOf(i)));
-                            if (g.Duel != null) revBossHp += g.Duel.Rogue.MaxHp;
+                            if (g.Duel != null) { revBossHp += g.Duel.Rogue.MaxHp; revPoolOf = g.Duel.Rogue.MaxHp; }
                             else if (g.Combat != null && g.Combat.Boss != null) revBossHp += g.Combat.Boss.Unit.MaxHp;
                             revIn = true; revWho = g.Run.Possessed; revClass = g.Run.Party[revWho].ClassId;
                         }
                         if (revIn && g.InRevelation && g.Combat != null) revLastRound = g.Combat.Round;
                         if (revIn && !g.InRevelation)
                         {
-                            revIn = false; revDone++; revRounds += revLastRound;
+                            revIn = false; revDone++; revRounds += revLastRound; revRoundsOf = revLastRound;
                             revHpOut += 100 * g.Run.Party.Where((l, i) => i != revWho).Sum(l => Math.Max(0, l.Hp)) / Math.Max(1, Enumerable.Range(0, 4).Where(i => i != revWho).Sum(i => g.Run.MaxHpOf(i)));
                         }
                         if (g.Grid != null) { int fl = g.Grid.Floor; if (g.Grid.Steps > stepsOn[fl]) stepsOn[fl] = g.Grid.Steps; }
@@ -187,8 +189,8 @@ namespace Deck.Sim
                 if (g.RevelationUsed)
                 {
                     reveals++; if (!g.InRevelation) revealWon++;
-                    int[] rw = revByHost.TryGetValue(revClass ?? "?", out var rw0) ? rw0 : (revByHost[revClass ?? "?"] = new int[2]);
-                    rw[0]++; if (!g.InRevelation) rw[1]++;
+                    int[] rw = revByHost.TryGetValue(revClass ?? "?", out var rw0) ? rw0 : (revByHost[revClass ?? "?"] = new int[5]);
+                    rw[0]++; if (!g.InRevelation) { rw[1]++; rw[2] += revRoundsOf; rw[4]++; } rw[3] += revPoolOf;
                 }
                 bool won = g.Run.Outcome == RunOutcome.Table;
                 if (g.RevelationUsed) { int rf = Math.Max(0, Math.Min(7, revFloor)); revAt[rf]++; if (!g.InRevelation) { revOk[rf]++; gamesRevOk++; if (won) wonRevOk++; } }
@@ -230,7 +232,7 @@ namespace Deck.Sim
             Console.WriteLine("  Révélation                : " + pc(reveals) + " des parties, la table y survit " + (100 * revealWon / Math.Max(1, reveals)) + " % des fois");
             Console.WriteLine("    par étage               : " + string.Join(", ", Enumerable.Range(0, 4).Where(i => revAt[i] > 0).Select(i => "étage " + (i + 1) + " : " + revAt[i] + " fois, la table survit " + (100 * revOk[i] / revAt[i]) + " %")));
             if (revFights > 0) Console.WriteLine("    le combat               : la table y entre à " + (revHpIn / revFights) + " % de ses PV, le révélé a " + (revBossHp / revFights) + " PV ; vaincu en " + (revDone == 0 ? 0 : revRounds * 10 / revDone / 10.0) + " manches, la table en sort à " + (revDone == 0 ? 0 : revHpOut / revDone) + " % de ses PV");
-            if (revByHost.Count > 0) Console.WriteLine("    selon le révélé         : " + string.Join(", ", revByHost.Select(kv => kv.Key + " " + (100 * kv.Value[1] / Math.Max(1, kv.Value[0])) + " % (" + kv.Value[0] + ")")) + " (part des Révélations où la table survit)");
+            if (revByHost.Count > 0) Console.WriteLine("    selon le révélé         : " + string.Join(", ", revByHost.Select(kv => kv.Key + " " + (100 * kv.Value[1] / Math.Max(1, kv.Value[0])) + " % (" + kv.Value[0] + " fois, " + (kv.Value[3] / Math.Max(1, kv.Value[0])) + " PV, vaincu en " + (kv.Value[2] * 10 / Math.Max(1, kv.Value[4]) / 10.0) + " manches)")) + " (part des Révélations où la table survit)");
             Console.WriteLine("    la table gagne          : sans Révélation " + (100 * wonNoRev / Math.Max(1, gamesNoRev)) + " % (" + gamesNoRev + " parties), après une Révélation vaincue " + (100 * wonRevOk / Math.Max(1, gamesRevOk)) + " % (" + gamesRevOk + " parties) ; trophées portés à la fin : " + (trophies * 100 / games) / 100.0 + " par partie");
             Console.WriteLine("  Carte au trésor           : " + (tMaps * 100 / games) / 100.0 + " par partie, trésor pris " + (100 * tTaken / Math.Max(1, tMaps)) + " % des fois, gâté " + (100 * tSpoiled / Math.Max(1, tMaps)) + " %");
             Console.WriteLine("  sabotages du possédé      : cases " + (sDone * 100 / games) / 100.0 + " par partie, boule " + (sFog * 100 / games) / 100.0 + " ; Pain rompu " + (sBread * 100 / games) / 100.0 + " par partie, sabotages rendus " + (sBack * 100 / games) / 100.0);

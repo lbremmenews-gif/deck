@@ -480,7 +480,7 @@
     spark(ctx, r, 268, 50, 0.9, YELLOW); spark(ctx, r, 60, 54, 0.6, YELLOW); };
 
   // ----- Les cartes de Melchisédech (combat final) : des habits vides sur une chaise haute, un œil qui flotte, une couronne trop grande -----
-  // melch : o.armL / o.armR = où va la manchette (repère du personnage, sol en 0, il fait 210 de haut), mad (l'œil rayonne), noCrown
+  // melch : o.armL / o.armR = où va la manchette (repère du personnage, sol en 0, il fait 210 de haut), mad (l'œil rayonne), noCrown, noEye
   function melch(ctx, r, x, y, k, o) {
     o = o || {};
     at(ctx, x, y, 0, k, () => {
@@ -495,7 +495,7 @@
         limb(ctx, r, [[sx, sy], [mx, my], c], 15, RED); K.blob(ctx, r, c[0], c[1], 13, 7, CREAM, 3.5); K.blob(ctx, r, c[0], c[1], 7.5, 3.2, INK, 0); });
       K.blob(ctx, r, 0, -128, 20, 8, CREAM, 4); K.blob(ctx, r, 0, -129, 12, 4, INK, 0);
       if (o.mad) for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; K.line(ctx, r, [[Math.cos(a) * 26, -152 + Math.sin(a) * 20], [Math.cos(a) * 40, -152 + Math.sin(a) * 31]], 3, RED, 0.2); }
-      K.almond(ctx, r, 0, -152, o.mad ? 22 : 18, o.mad ? 14 : 11, RED, 0, 1, 1);
+      if (!o.noEye) K.almond(ctx, r, 0, -152, o.mad ? 22 : 18, o.mad ? 14 : 11, RED, 0, 1, 1);
       if (!o.noCrown) at(ctx, 2, -176, -0.12, 0.95, () => { K.shape(ctx, r, [[-22, 0], [-26, -24], [-12, -10], [0, -30], [12, -10], [26, -24], [22, 0]], YELLOW, 4); dot(ctx, r, 0, -8, 3, RED); });
     });
   }
@@ -534,6 +534,139 @@
     at(ctx, 148, G, 0.08, 1.0, () => { K.shape(ctx, r, [[-22, 0], [-26, -24], [-12, -10], [0, -30], [12, -10], [26, -24], [22, 0]], YELLOW, 4); dot(ctx, r, 0, -8, 3, RED); });
     [[204, G], [230, G + 2]].forEach(sh => K.shape(ctx, r, [[sh[0] - 11, sh[1] - 13], [sh[0] - 2, sh[1] - 13], [sh[0], sh[1] - 5], [sh[0] + 13, sh[1] - 2], [sh[0] + 14, sh[1]], [sh[0] - 11, sh[1]]], RED, 3)); };
 
+
+  // ----- Les cartes d'hôte (12 décembre) : au combat final, Melchisédech joue aussi deux cartes du héros qu'il porte. -----
+  // Une idée par vignette : ce qu'il a pris au héros (son dos, ses doigts, ses yeux, sa langue…) sort des habits vides.
+  // la serre du Hibou : la patte part de l'origine vers le bas, trois doigts, trois griffes
+  const talon = (ctx, r, x, y, rot, k) => at(ctx, x, y, rot, k || 1, () => {
+    limb(ctx, r, [[0, -22], [0, 0]], 5, YELLOW);
+    [[-15, 15, -11, 5], [0, 21, 0, 8], [15, 15, 11, 5]].forEach(t => { limb(ctx, r, [[0, 0], [t[2], t[3]], [t[0], t[1]]], 4, YELLOW); tri(ctx, r, [t[0] - 3.5, t[1]], [t[0] + 3.5, t[1]], [t[0], t[1] + 10], INK, 0); });
+  });
+  // le museau du Chien, qui sort d'une manche ou du col (origine : là où il sort), tourné vers la droite ; hold : ce qu'il tient dans la gueule
+  const muzzle = (ctx, r, x, y, rot, k, hold) => at(ctx, x, y, rot || 0, k || 1, () => {
+    K.shape(ctx, r, [[-4, -11], [14, -13], [38, -5], [40, 7], [12, 11], [-4, 9]], FLESH, 3.5);
+    dot(ctx, r, 39, -2, 4.4); K.line(ctx, r, [[16, 6], [28, 8], [38, 5]], 2.2, INK, 0.2);
+    if (hold) at(ctx, 34, 12, 0, 1, () => hold(ctx, r));
+  });
+  // la main du Crapaud, ouverte : quatre doigts aux bouts ronds (origine : le poignet, doigts vers le haut)
+  const toadHand = (ctx, r, x, y, rot, k) => at(ctx, x, y, rot || 0, k || 1, () => {
+    [[-0.95, 15], [-0.32, 18], [0.32, 18], [0.95, 15]].forEach(f => { const ex = Math.sin(f[0]) * f[1], ey = -4 - Math.cos(f[0]) * f[1]; limb(ctx, r, [[0, -4], [ex, ey]], 3.2, GREEN); K.blob(ctx, r, ex, ey, 3.6, 3.6, GREEN, 2.2); });
+    K.blob(ctx, r, 0, -2, 9, 7.5, GREEN, 3);
+  });
+  // la tête du Chien seule (celle de dogH, oreille bleue, casquette à hélice), museau à droite ; o : mouth, noHat, hold
+  const dogHead = (ctx, r, x, y, rot, k, o) => at(ctx, x, y, rot || 0, k || 1, () => {
+    o = o || {};
+    if (o.mouth) { K.shape(ctx, r, [[6, 8], [34, 8], [28, 24], [10, 18]], INK, 3); K.blob(ctx, r, 22, 17, 6, 4, RED, 0); }
+    K.shape(ctx, r, [[-13, -15], [12, -16], [36, -5], [37, 8], [8, 11], [-13, 8]], FLESH, 4);
+    if (!o.mouth) K.line(ctx, r, [[14, 6], [26, 8], [35, 5]], 2.2, INK, 0.2);
+    K.shape(ctx, r, [[-11, -13], [-23, -4], [-19, 17], [-6, 10]], BLUE, 3.5);
+    K.blob(ctx, r, 7, -4, 6, 6, YELLOW, 2.2); dot(ctx, r, 8, -4, 2.4);
+    dot(ctx, r, 36, -3, 4.2);
+    if (!o.noHat) {
+      K.shape(ctx, r, [[10, -17], [26, -15], [24, -10], [10, -12]], BLUE, 2.5);
+      K.shape(ctx, r, [[-13, -15], [-10, -25], [-1, -30], [8, -26], [12, -16]], RED, 3);
+      K.shape(ctx, r, [[-5, -16], [-3, -28], [2, -29], [4, -16]], YELLOW, 2);
+      K.line(ctx, r, [[0, -30], [0, -37]], 2.5, INK, 0.1);
+      K.blob(ctx, r, -8, -38, 8, 3, YELLOW, 2.5); K.blob(ctx, r, 8, -38, 8, 3, RED, 2.5); dot(ctx, r, 0, -38, 2.2);
+    }
+    if (o.hold) at(ctx, 34, 10, 0, 1, () => o.hold(ctx, r));
+  });
+  // la langue fourchue du Serpent, le long d'un chemin
+  const forked = (ctx, r, pts, w) => { limb(ctx, r, pts, w || 4.5, RED); const a = pts[pts.length - 2], b = pts[pts.length - 1], an = Math.atan2(b[1] - a[1], b[0] - a[0]);
+    [-0.5, 0.5].forEach(d => limb(ctx, r, [b, [b[0] + Math.cos(an + d) * 16, b[1] + Math.sin(an + d) * 16]], (w || 4.5) - 1.2, RED)); };
+
+  // Le Dos du Crapaud : il a mis la peau du Crapaud à l'envers par-dessus la robe, les verrues et les piquants dehors ; le Rat s'y pique
+  S.hote_dos = (ctx, r) => { paper(ctx, r);
+    melch(ctx, r, 104, G, 0.66, { armL: [-88, -36], armR: [88, -36] });
+    at(ctx, 104, G, 0, 0.66, () => {
+      [[-60, -108, -2.45], [-74, -70, -3.0], [-66, -30, 2.75], [60, -108, -0.7], [74, -70, -0.14], [66, -30, 0.4]].forEach(q => at(ctx, q[0], q[1], q[2], 1, () => tri(ctx, r, [-8, -9], [22, 0], [-8, 9], CREAM, 3)));
+      K.shape(ctx, r, [[-22, -124], [22, -124], [52, -102], [64, -62], [54, -18], [0, -8], [-54, -18], [-64, -62], [-52, -102]], GREEN, 4.5);
+      [[-30, -94, 8], [-4, -72, 10], [28, -92, 7], [36, -52, 9], [-36, -48, 8], [2, -32, 7], [4, -106, 5]].forEach(q => K.blob(ctx, r, q[0], q[1], q[2], q[2] - 1.5, null, 2.5));
+    });
+    flip(ctx, 234, G, 0.42, () => rat(ctx, r, 0, 0, 1, { armR: -0.25, head: -0.1 }));
+    bang(ctx, r, 194, 140, 0.5, RED); sweat(ctx, r, 252, 92); };
+  // L'Enclume du Crapaud : la manche levée vient de lâcher l'enclume au-dessus d'un héros
+  S.hote_enclume = (ctx, r) => { paper(ctx, r);
+    at(ctx, 230, G, 0, 0.42, () => owl(ctx, r, 0, 0, 1, { wingL: 1.1, wingR: 1.1 }));
+    melch(ctx, r, 92, G, 0.62, { armR: [100, -160] });
+    toadHand(ctx, r, 162, 76, 1.0, 1.45);
+    anvil(ctx, r, 230, 98, 0.95);
+    [[212, 52, 13], [230, 44, 19], [248, 52, 13]].forEach(q => speed(ctx, r, q[0], q[1], q[2], 1, -Math.PI / 2));
+    sweat(ctx, r, 262, 116); };
+  // Les Doigts du Rat : des doigts sortent de la manche vide et emportent le bouclier d'un héros
+  S.hote_doigts = (ctx, r) => { paper(ctx, r);
+    at(ctx, 246, G, 0, 0.42, () => toad(ctx, r, 0, 0, 1, { mouth: true }));
+    dashed(ctx, r, [[201, 139], [223, 139], [223, 153], [212, 166], [201, 153], [201, 139]], INK, 2);
+    melch(ctx, r, 92, G, 0.62, { armR: [126, -116] });
+    shieldPic(ctx, r, 204, 106, 1.0, BLUE);
+    [[[174, 104], [188, 89], [195, 88], [196, 99]], [[176, 106], [193, 90], [203, 88], [204, 99]], [[177, 109], [199, 92], [211, 90], [212, 101]]].forEach(f => limb(ctx, r, f, 3, FLESH));
+    limb(ctx, r, [[176, 113], [187, 119], [195, 115]], 3, FLESH);
+    speed(ctx, r, 248, 96, 16, 3); };
+  // La Dette du Rat : une étiquette de gage nouée au cou d'un héros, la ficelle tenue par deux doigts dans la manche
+  S.hote_dette = (ctx, r) => { paper(ctx, r);
+    at(ctx, 240, G, 0, 0.6, () => owl(ctx, r, 0, 0, 1, {}));
+    melch(ctx, r, 92, G, 0.62, { armR: [124, -120] });
+    K.line(ctx, r, [[172, 105], [196, 124], [222, 128]], 2.2, INK, 0.3);
+    K.line(ctx, r, [[204, 126], [200, 140]], 2.2, INK, 0.2);
+    at(ctx, 198, 154, 0.12, 0.9, () => ticket(ctx, r, 0, 0, 0));
+    [[[170, 103], [178, 100], [181, 105]], [[170, 108], [178, 111], [181, 106]]].forEach(f => limb(ctx, r, f, 3, FLESH)); };
+  // Les Serres du Hibou : des serres sortent de la manche, au-dessus d'un héros qui n'entend rien
+  S.hote_serres = (ctx, r) => { paper(ctx, r);
+    at(ctx, 236, G, 0, 0.46, () => rat(ctx, r, 0, 0, 1, { armR: 0.9 }));
+    melch(ctx, r, 92, G, 0.62, { armR: [136, -150] });
+    talon(ctx, r, 190, 100, -0.55, 1.0);
+    feather(ctx, r, 146, 62, 0.5, 0.45, RED); feather(ctx, r, 222, 66, -0.4, 0.4, RED); };
+  // Les Yeux du Hibou : tout est noir ; il ne reste que les deux yeux du Hibou au-dessus du col, et ses cartes posées face cachée
+  S.hote_yeux = (ctx, r) => { paper(ctx, r, { night: true });
+    melch(ctx, r, 112, G, 0.7, { noEye: true });
+    ctx.save(); ctx.globalAlpha = 0.8; K.shape(ctx, r, [[10, 10], [314, 10], [314, 214], [10, 214]], SHADE, 0); ctx.restore();
+    [-14, 14].forEach(e => { K.blob(ctx, r, 112 + e, 73, 13, 13, CREAM, 3); K.blob(ctx, r, 112 + e, 73, 8, 8, YELLOW, 2.5); dot(ctx, r, 113 + e, 73, 3.4); });
+    [[196, 130, -0.18], [228, 122, 0.02], [260, 130, 0.2]].forEach(q => at(ctx, q[0], q[1], q[2], 1.3, () => { K.shape(ctx, r, [[-11, -16], [11, -16], [11, 16], [-11, 16]], NIGHT, 2.5); K.line(ctx, r, [[-5, -1], [0, 3], [5, -1]], 1.8, CREAM, 0.1); })); };
+  // La Langue du Serpent : la langue fourchue sort du col et goûte l'air au-dessus des héros, qui brûlent
+  S.hote_langue = (ctx, r) => { paper(ctx, r);
+    minis(ctx, r, [196, 228, 260], 0.3, 0.25);
+    melch(ctx, r, 92, G, 0.62, {});
+    forked(ctx, r, [[98, 101], [130, 92], [168, 104], [206, 94], [236, 98]]);
+    [[196, 136], [228, 132], [260, 136]].forEach(q => flame(ctx, r, q[0], q[1], 0.7)); };
+  // Le Souffle du Serpent : il souffle sur les braises, chaque flamme en donne une deuxième, plus grande
+  S.hote_souffle = (ctx, r) => { paper(ctx, r);
+    minis(ctx, r, [214, 256], 0.32, 0.2);
+    melch(ctx, r, 92, G, 0.62, {});
+    forked(ctx, r, [[98, 101], [110, 100]], 3.5);
+    [[124, 88, 170, 80], [128, 98, 182, 98], [124, 108, 172, 114]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2 - 4], [q[2], q[3]]], 2.5, INK, 0.3));
+    [[204, 134, 0.75], [226, 128, 1.3], [246, 138, 0.75], [268, 130, 1.3]].forEach(q => flame(ctx, r, q[0], q[1], q[2])); };
+  // La Bulle du Poisson : le Poisson, dans la manche, souffle une bulle sombre ; elle monte au-dessus d'un héros, avec son sablier
+  S.hote_bulle = (ctx, r) => { paper(ctx, r);
+    at(ctx, 234, G, 0, 0.46, () => toad(ctx, r, 0, 0, 1, {}));
+    melch(ctx, r, 92, G, 0.62, { armR: [104, -150] });
+    ctx.save(); ctx.beginPath(); ctx.rect(158, 60, 60, 60); ctx.clip(); fishBody(ctx, r, 160, 88, 0.62, -0.3, { mouth: true, noHat: true }); ctx.restore();
+    bub(ctx, r, 186, 74, 5); bub(ctx, r, 198, 64, 7);
+    K.blob(ctx, r, 234, 80, 27, 27, NIGHT, 3.5); K.line(ctx, r, [[218, 76], [225, 64]], 2.5, CREAM, 0.2);
+    hourglass(ctx, r, 235, 94, 0.55);
+    [[234, 112], [234, 120]].forEach(q => dot(ctx, r, q[0], q[1], 1.8)); };
+  // La Peau du Poisson : les habits sont mouillés, couverts d'écailles ; le couteau du Rat glisse dessus et passe à côté
+  S.hote_peau = (ctx, r) => { paper(ctx, r);
+    flip(ctx, 250, G, 0.44, () => rat(ctx, r, 0, 0, 1, { armR: -0.3, head: 0.1 }));
+    melch(ctx, r, 106, G, 0.66, {});
+    at(ctx, 106, G, 0, 0.66, () => { for (let j = 0; j < 6; j++) { const y = -106 + j * 15, w = 17 + j * 4.4; for (let x = 15; x < w; x += 9) [-x, x].forEach(xx => K.line(ctx, r, [[xx - 4.5, y], [xx, y + 5], [xx + 4.5, y]], 2, CREAM, 0.1)); } });
+    [[62, 160, 0.7], [150, 162, 0.7], [84, 176, 0.5], [132, 176, 0.5]].forEach(q => drop(ctx, r, q[0], q[1], q[2], BLUE));
+    dashed(ctx, r, [[224, 134], [190, 128], [150, 122]], INK, 2); dashed(ctx, r, [[146, 116], [152, 96], [166, 78]], INK, 2);
+    at(ctx, 172, 70, -0.95, 0.8, () => knife(ctx, r));
+    [[138, 118], [144, 132]].forEach(q => drop(ctx, r, q[0], q[1], 0.45, BLUE)); };
+  // Le Flair du Chien : la truffe du Chien sort du col et suit l'odeur jusqu'au héros, cerclé de rouge : c'est la Proie
+  S.hote_flair = (ctx, r) => { paper(ctx, r);
+    at(ctx, 256, G, 0, 0.5, () => owl(ctx, r, 0, 0, 1, {}));
+    arc(ctx, r, 256, 138, 32, 44, 0, Math.PI * 2, 3, RED, [8, 7]);
+    melch(ctx, r, 92, G, 0.62, { armR: [100, -96] });
+    dogHead(ctx, r, 165, 118, -0.05, 0.74, { noHat: false });
+    dashed(ctx, r, [[222, 128], [212, 120], [204, 126], [196, 116]], INK, 2);
+    [[198, 100, -0.5], [200, 92, -0.9]].forEach(q => at(ctx, q[0], q[1], q[2], 1, () => K.line(ctx, r, [[0, 0], [9, 0]], 2, INK, 0.1))); };
+  // La Balle du Chien : une manche lève la balle, personne ne la lance ; dans l'autre, le Chien rapporte la carte d'avant
+  S.hote_balle = (ctx, r) => { paper(ctx, r);
+    melch(ctx, r, 104, G, 0.62, { armL: [-72, -150], armR: [104, -104] });
+    K.blob(ctx, r, 58, 70, 14, 14, RED, 3.5); arc(ctx, r, 46, 70, 9, 12, -1.1, 1.1, 2.2, CREAM); arc(ctx, r, 70, 70, 9, 12, 2.04, 4.24, 2.2, CREAM);
+    dogHead(ctx, r, 180, 114, 0.04, 0.82, { hold: (c, rr) => card(c, rr, 8, 4, 0.35, 1.25, RED) });
+    speed(ctx, r, 272, 98, 20, 3); };
 
   // ---------- les familiers du Serpent (8 décembre) : Couleuvre, Hydre, Basilic. Origine aux pieds. ----------
   // la petite tête commune : gueule fermée (langue) ou ouverte (un croc)
