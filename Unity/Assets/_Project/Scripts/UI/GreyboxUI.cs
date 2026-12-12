@@ -314,6 +314,7 @@ namespace Deck.UI
             TickAnimations();
             TickCinematic();
             TickFilms();
+            if (_cinema == CinemaState.NotPlayed && _view != null && !IntroHoldsTheStart) MaybeStartCinematic(); // l'intro est passée : la possession
             // le possédé révélé vient d'être vaincu : la cinématique du nouvel hôte attend que le trophée ait fini de se montrer
             if (_possessionAfterTrophy && (_combat == null || !_combat.TrophyOpen))
             {
@@ -496,6 +497,9 @@ namespace Deck.UI
         private void MaybeStartCinematic()
         {
             if (_cinema != CinemaState.NotPlayed || _view == null || _view.over || !Application.isPlaying) return;
+            // l'intro d'abord (GreyboxUI.Films.cs) : elle part ici, et la cinématique attend qu'elle ait fini ou qu'on l'ait passée
+            if (!_introFilmDone) TickFilms();
+            if (IntroHoldsTheStart) return;
             if (_art == null || _art.possession == null || _cinemaLayer == null) { _cinema = CinemaState.Done; return; }
             PlayCinematic(PossessionPlan.For(_view), 0f, true);
         }
@@ -661,6 +665,8 @@ namespace Deck.UI
             UiKit.Clear(_overlay);
             PlayerView v = _view;
             if (v == null || !v.isTraitor || v.over || _revealSeen.Contains(v.playerId) || _cinema == CinemaState.Playing) return;
+            // en jeu, le rôle ne se lit qu'après la cinématique ; elle-même attend l'intro du début de partie
+            if (Application.isPlaying && _cinema == CinemaState.NotPlayed && _art != null && _art.possession != null && _cinemaLayer != null) return;
             DrawRevealV2(v.playerId);
         }
 

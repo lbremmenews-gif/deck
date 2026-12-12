@@ -23,7 +23,7 @@ namespace Deck.UI
         public event Action<bool, string> SoloChosen;
         public event Action CreateTable, JoinTable;
 
-        private enum Page { Title, Mode, Table, Hero, Settings, Discord }
+        private enum Page { Title, Mode, Table, Hero, Settings, Discord, Cover }
 
         private GreyboxArt _art;
         private Camera _cam;
@@ -97,12 +97,15 @@ namespace Deck.UI
             _lavisB = Raw(_stage, "Lavis (fondu)", null); Stretch(_lavisB.rectTransform);
             _lavisA.enabled = _lavisB.enabled = false;
 
+            BuildBookBack(); // la table sous le Livre (TitleMenu.Book.cs)
             _scene = UiKit.Rect("Scène", _stage); Stretch(_scene);
             BuildScene();
+            BuildBookFront(); // le cadre du livre ouvert, puis le livre fermé
             _veil = Img(_stage, null, "Voile");
             Stretch(_veil.rectTransform);
             _veil.color = Veil;
             _page = UiKit.Rect("Page", _stage); Stretch(_page);
+            PageFadeGroup();
             _nextBlink = Time.time + 3f;
             MusicPlayer.Set("menu");
             Show(DiscordAtLaunch() ? Page.Discord : Page.Title);
@@ -127,24 +130,26 @@ namespace Deck.UI
         private void BuildScene()
         {
             Texture2D fond = DecorTex("fond_titre");
+            Transform host = BookImageHost(); // dans le Livre, l'image est réduite à la place des deux pages
             if (fond != null)
             {
-                RawImage f = Raw(_scene, "Fond du titre", fond); Stretch(f.rectTransform);
+                RawImage f = Raw(host, "Fond du titre", fond); Stretch(f.rectTransform);
                 // le fond est peint (12 décembre : le petit matin sur les blés) : un peu de pollen passe dans la lumière, comme en combat
                 if (CombatScreen.AmbienceOn) BackdropLife.Make(f.rectTransform, Resources.Load<Sprite>("Ui/fond_grain"), Resources.Load<Sprite>("Ui/fond_eclat"), "ch1_titre");
             }
-            _pupil = Img(_scene, "titre_pupille", "Pupille");
+            _pupil = Img(host, "titre_pupille", "Pupille");
             Place(_pupil.rectTransform, 1470, 214, 88, 88);
             float[] xs = { 1160f, 1266f, 1594f, 1700f };
             float[] tilt = { 1.5f, -1f, 2f, -1.5f };
             _footCards.Clear();
-            for (int i = 0; i < 4; i++) _footCards.Add((HeroCard(_scene, Classes[i], xs[i], 902f - 72f, 92f, tilt[i]), xs[i], 902f - 72f));
+            for (int i = 0; i < 4; i++) _footCards.Add((HeroCard(host, Classes[i], xs[i], 902f - 72f, 92f, tilt[i]), xs[i], 902f - 72f));
         }
 
         // ------------------------------------------------------------------ pages
 
         private void Show(Page p)
         {
+            if (p == Page.Title && _hasBook && !_bookOpen) p = Page.Cover; // le Livre est fermé : on est devant sa couverture
             if (p == Page.Settings && _current != Page.Settings) _settingsFrom = _current;
             _current = p;
             UiKit.Clear(_page);
@@ -152,13 +157,14 @@ namespace Deck.UI
             _flips.RemoveAll(f => f.img == null);
             for (int i = _flips.Count - 1; i >= 0; i--) if (_flips[i].img.transform.IsChildOf(_page)) _flips.RemoveAt(i);
             _hoverPanel = -1;
-            _scene.gameObject.SetActive(p != Page.Hero);
+            SyncBook(p);
             _veil.gameObject.SetActive(p == Page.Mode || p == Page.Table || p == Page.Settings || p == Page.Discord);
             _lavisA.enabled = p == Page.Hero;
             _lavisB.enabled = false;
             switch (p)
             {
                 case Page.Title: DrawTitle(); break;
+                case Page.Cover: DrawCover(); break;
                 case Page.Mode: DrawPanels(new[] { "PARTIE COURTE", "PARTIE COMPLÈTE" },
                     new[] { "Deux chapitres :\nL'Échelle, puis Salem.\nPour découvrir.", "Six chapitres, de\nL'Échelle jusqu'à Salem." },
                     new[] { 2, 6 }, new[] { true, true }); break;
@@ -245,28 +251,26 @@ namespace Deck.UI
 
         private void DrawTitle()
         {
-            TextMeshProUGUI title = Txt(_page, "MELCHISEDEC", 100, UiKit.Ink, true, TextAlignmentOptions.Center, 10);
-            Place(title.rectTransform, 660, 330, 1200, 130);
-            Image l1 = Img(_page, null, "Trait"); l1.color = UiKit.Ink; Place(l1.rectTransform, 425, 416, 310, 4);
-            Image l2 = Img(_page, null, "Trait"); l2.color = UiKit.Ink; Place(l2.rectTransform, 895, 416, 310, 4);
-            Image eye = Img(_page, "picto_oeil", "Œil"); Place(eye.rectTransform, 660, 416, 80, 52);
+            // dans le Livre, le titre et les choix tiennent sur la page de gauche (rien ne passe sur le pli)
+            float x = MenuX;
+            TextMeshProUGUI title = Txt(_page, "MELCHISEDEC", _hasBook ? 76 : 100, UiKit.Ink, true, TextAlignmentOptions.Center, _hasBook ? 8 : 10);
+            Place(title.rectTransform, x, _hasBook ? 310 : 330, _hasBook ? 840 : 1200, 130);
+            float ly = _hasBook ? 396f : 416f;
+            Image l1 = Img(_page, null, "Trait"); l1.color = UiKit.Ink; Place(l1.rectTransform, x - 235, ly, 310, 4);
+            Image l2 = Img(_page, null, "Trait"); l2.color = UiKit.Ink; Place(l2.rectTransform, x + 235, ly, 310, 4);
+            Image eye = Img(_page, "picto_oeil", "Œil"); Place(eye.rectTransform, x, ly, 80, 52);
             TextMeshProUGUI sub = Txt(_page, Tagline, 27, UiKit.Ink, false);
-            Place(sub.rectTransform, 660, 470, 900, 40);
+            Place(sub.rectTransform, x, _hasBook ? 448 : 470, _hasBook ? 820 : 900, 40);
             for (int i = 0; i < TitleWords.Length; i++)
             {
                 TextMeshProUGUI w = Txt(_page, TitleWords[i], 34, UiKit.Ink, true, TextAlignmentOptions.Center, 4);
-                Place(w.rectTransform, 660, TitleY[i], 700, 56);
+                Place(w.rectTransform, x, WordY(i), 700, 56);
                 Image a = Img(_page, "picto_oeil", "Œil gauche"), b = Img(_page, "picto_oeil", "Œil droit");
                 a.rectTransform.sizeDelta = b.rectTransform.sizeDelta = new Vector2(46, 30);
                 a.enabled = b.enabled = false;
-                _words.Add((w, a, b, TitleY[i]));
+                _words.Add((w, a, b, WordY(i)));
             }
-            Image sign = Img(_page, "signe_" + PlayerPrefs.GetString("derniere_classe", "rat"), "Ma classe");
-            Place(sign.rectTransform, 46, 44, 46, 46);
-            TextMeshProUGUI nick = Txt(_page, Caps(PlayerPrefs.GetString("pseudo", "Toi")), 21, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft, 3);
-            Place(nick.rectTransform, 78 + 200, 44, 400, 40);
-            TextMeshProUGUI ver = Txt(_page, "version " + BuildStampText(), 15, UiKit.Muted, false, TextAlignmentOptions.MidlineRight);
-            Place(ver.rectTransform, 1880 - 200, 1048, 400, 24);
+            DrawIdentity(UiKit.Ink, UiKit.Muted, !_hasBook);
             SalemWelcome();
         }
 
@@ -600,10 +604,13 @@ namespace Deck.UI
             bool click = _simPointer == null && mouse != null && mouse.leftButton.wasPressedThisFrame;
             if (NameTyping) kb = null; // on écrit son nom : les flèches, Entrée et Échap sont pour la case, pas pour le menu
 
+            if (TickBook()) return; // le Livre s'ouvre : rien d'autre ne bouge
+
             // La pupille suit la souris et l'œil cligne de temps en temps.
             if (_pupil != null && _scene.gameObject.activeSelf)
             {
-                Vector2 c = new Vector2(1470, 214), d = m - c;
+                Vector2 pm = ToPage(m); // la souris dans le repère de l'image (réduite dans le Livre)
+                Vector2 c = new Vector2(1470, 214), d = pm - c;
                 Vector2 off = d.sqrMagnitude > 1f ? d.normalized * Mathf.Min(26f, d.magnitude * 0.05f) : Vector2.zero;
                 Place(_pupil.rectTransform, c.x + off.x, c.y + off.y, 88, 88);
                 if (Time.time > _nextBlink) { _blinkUntil = Time.time + 0.12f; _nextBlink = Time.time + UnityEngine.Random.Range(6f, 9f); }
@@ -611,10 +618,10 @@ namespace Deck.UI
                 // les jouets : un clic sur l'œil, il cligne ; un clic sur une carte au pied de l'échelle, elle saute
                 if (click && _current == Page.Title)
                 {
-                    if (Mathf.Abs(m.x - 1470f) < 180f && Mathf.Abs(m.y - 214f) < 105f) { _blinkUntil = Time.time + 0.3f; Sfx.Varied("paupiere", 0.7f, 0.05f); }
+                    if (Mathf.Abs(pm.x - 1470f) < 180f && Mathf.Abs(pm.y - 214f) < 105f) { _blinkUntil = Time.time + 0.3f; Sfx.Varied("paupiere", 0.7f, 0.05f); }
                     else
                         for (int i = 0; i < _footCards.Count && i < _footHopAt.Length; i++)
-                            if (Mathf.Abs(m.x - _footCards[i].x) < 50f && Mathf.Abs(m.y - _footCards[i].y) < 76f) { _footHopAt[i] = Time.time; Sfx.Varied("carte_pioche", 0.5f, 0.05f); }
+                            if (Mathf.Abs(pm.x - _footCards[i].x) < 50f && Mathf.Abs(pm.y - _footCards[i].y) < 76f) { _footHopAt[i] = Time.time; Sfx.Varied("carte_pioche", 0.5f, 0.05f); }
                 }
                 for (int i = 0; i < _footCards.Count && i < _footHopAt.Length; i++)
                 {
@@ -628,10 +635,11 @@ namespace Deck.UI
 
             switch (_current)
             {
+                case Page.Cover: TickCover(m, click, kb); break;
                 case Page.Title:
                 {
                     int hover = -1;
-                    for (int i = 0; i < _words.Count; i++) if (Mathf.Abs(m.x - 660f) < 300f && Mathf.Abs(m.y - _words[i].y) < 28f) hover = i;
+                    for (int i = 0; i < _words.Count; i++) if (Mathf.Abs(m.x - MenuX) < 300f && Mathf.Abs(m.y - _words[i].y) < 28f) hover = i;
                     if (hover >= 0 && hover != _sel) { _sel = hover; Sfx.Varied("survol", 0.4f, 0.08f); }
                     if (kb != null && kb.downArrowKey.wasPressedThisFrame) { _sel = (_sel + 1) % _words.Count; Sfx.Varied("survol", 0.4f, 0.08f); }
                     if (kb != null && kb.upArrowKey.wasPressedThisFrame) { _sel = (_sel + _words.Count - 1) % _words.Count; Sfx.Varied("survol", 0.4f, 0.08f); }
@@ -645,8 +653,8 @@ namespace Deck.UI
                         if (on)
                         {
                             float half = w.t.preferredWidth * 0.5f;
-                            Place(w.left.rectTransform, 660f - half - 52f, w.y, 46, 30);
-                            Place(w.right.rectTransform, 660f + half + 52f, w.y, 46, 30);
+                            Place(w.left.rectTransform, MenuX - half - 52f, w.y, 46, 30);
+                            Place(w.right.rectTransform, MenuX + half + 52f, w.y, 46, 30);
                         }
                     }
                     if ((click && hover >= 0) || (kb != null && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))) Activate(_sel);
@@ -712,7 +720,11 @@ namespace Deck.UI
                 _lavisB.color = new Color(1, 1, 1, 1f - a);
                 if (a >= 1f) _lavisB.enabled = false;
             }
-            if (kb != null && kb.escapeKey.wasPressedThisFrame && _current != Page.Title) Back();
+            if (kb != null && kb.escapeKey.wasPressedThisFrame)
+            {
+                if (_current == Page.Title) CloseBook(); // Échap devant le menu : le Livre se referme
+                else if (_current != Page.Cover) Back();
+            }
         }
 
         private int _kbPanel;
@@ -751,7 +763,23 @@ namespace Deck.UI
             Directory.CreateDirectory(dir);
             yield return new WaitForSecondsRealtime(1.2f);
             _sel = 0;
-            _simPointer = new Vector2(660, 620);
+            if (_hasBook)
+            {
+                // le Livre fermé sur la table (la souris sur l'œil), puis son ouverture, puis le menu sur la double page
+                if (_bookOpen) { _bookOpen = false; Show(Page.Cover); }
+                _simPointer = DebugCoverEye + new Vector2(70f, 20f);
+                yield return new WaitForSecondsRealtime(0.5f);
+                Debug.Log("[TITRE] Livre fermé : devant la couverture " + DebugOnCover + ", ouvert " + _bookOpen + ", phrase « " + CoverHintText + " »");
+                yield return Shot(Path.Combine(dir, "unity_couverture.png"));
+                OpenBook(false);
+                yield return new WaitForSecondsRealtime(BookOpenSeconds * 0.5f);
+                yield return Shot(Path.Combine(dir, "unity_livre_s_ouvre.png"));
+                float until = Time.realtimeSinceStartup + 3f;
+                while (DebugBookOpening && Time.realtimeSinceStartup < until) yield return null;
+                yield return new WaitForSecondsRealtime(0.5f);
+                Debug.Log("[TITRE] Livre ouvert : " + _bookOpen + ", page " + _current + ", " + _words.Count + " choix, le premier à x " + MenuX + ", y " + WordY(0));
+            }
+            _simPointer = new Vector2(MenuX, WordY(0));
             yield return new WaitForSecondsRealtime(0.4f);
             yield return Shot(Path.Combine(dir, "unity_demarrage.png"));
             Debug.Log("[TITRE] son : musique de l'accueil « " + MusicPlayer.CurrentKey + " », audible " + MusicPlayer.Audible + ", volumes musique " + MusicPlayer.Volume.ToString("0.00") + " et bruitages " + Sfx.Volume.ToString("0.00")
@@ -782,7 +810,7 @@ namespace Deck.UI
                 Show(Page.Title);
                 yield return new WaitForSecondsRealtime(0.4f);
             }
-            _simPointer = new Vector2(660, 620);
+            _simPointer = new Vector2(MenuX, WordY(0));
             // les jouets de l'accueil : l'œil cligne, une carte au pied de l'échelle saute (comme après un clic)
             _blinkUntil = Time.time + 0.3f; if (_footHopAt.Length > 1) _footHopAt[1] = Time.time;
             yield return new WaitForSecondsRealtime(0.12f);

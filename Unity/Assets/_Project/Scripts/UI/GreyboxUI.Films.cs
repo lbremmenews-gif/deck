@@ -36,30 +36,51 @@ namespace Deck.UI
         private void FilmsForNewGame()
         {
             _introFilmDone = false;
+            DebugIntroBeforePossession = false;
             _fusionFilmDone = false;
             _possessionAfterFilm = false;
             _possessionAfterTrophy = false;
             FilmPlayer.Stop();
         }
 
-        /// <summary>À chaque image : l'intro part dès que la possession est passée (une fois par partie et par écran).</summary>
+        /// <summary>
+        /// À chaque image : l'intro part au début de la partie, AVANT la cinématique qui désigne le possédé (demande de Loïc du 12 décembre :
+        /// « après la sélection des personnages la cinématique se lance, puis la cinématique qui choisit le traître, puis le jeu commence »).
+        /// Avant, c'était l'inverse : la possession, le rôle à lire, puis l'intro. Une fois par partie et par écran.
+        /// </summary>
         private void TickFilms()
         {
             if (_introFilmDone || !Application.isPlaying) return;
             PlayerView v = _view;
             if (v == null) return;
             if (v.over || !FilmPlayer.Enabled) { _introFilmDone = true; return; }
-            if (_cinema != CinemaState.Done || _entracte != null || FilmPlayer.Playing) return;
-            if (v.isTraitor && !_revealSeen.Contains(v.playerId)) return; // le possédé lit d'abord son rôle ; l'intro vient après « j'accepte »
+            if (_cinema == CinemaState.Playing || _entracte != null || FilmPlayer.Playing) return;
             _introFilmDone = true;
             // partie déjà entamée (retour après une coupure, partie chargée) : pas d'intro
             // sur la grande carte, le premier étage (le Jardin) a déjà chapterOrder 1 : on regarde l'étage et les pas faits
             // (l'hôte d'une partie à 2 perdait l'intro quand sa cinématique finissait après le passage au Jardin, 11 déc.)
             bool started = v.hasFlow && v.flow != null && (v.flow.grid != null && v.flow.grid.on ? v.flow.grid.floor > 0 || v.flow.grid.totalSteps > 0 : v.flow.chapterOrder > 0);
             if (v.phase == "Combat" || started) return;
-            if (FilmPlayer.Play(FilmNames.Intro(TableClasses(v)), null))
-                ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + IntroBallHold);
+            if (FilmPlayer.Play(FilmNames.Intro(TableClasses(v)), AfterIntroFilm))
+            {
+                DebugIntroBeforePossession = _cinema == CinemaState.NotPlayed;
+                // le décompte de la boule attend l'intro, puis la cinématique de la possession qui la suit
+                ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + IntroBallHold + Deck.Vfx.PossessionCinematic.Duration + 2f);
+            }
         }
+
+        /// <summary>Pour les essais : l'intro de cette partie est partie avant la cinématique de la possession.</summary>
+        public bool DebugIntroBeforePossession { get; private set; }
+
+        /// <summary>L'intro est finie ou passée : la cinématique qui désigne le possédé prend la suite.</summary>
+        private void AfterIntroFilm()
+        {
+            MaybeStartCinematic();
+            Redraw();
+        }
+
+        /// <summary>Vrai tant que l'intro du début de partie n'a pas rendu la main : la cinématique de la possession et le rôle attendent.</summary>
+        private bool IntroHoldsTheStart => Application.isPlaying && (!_introFilmDone || (FilmPlayer.Playing && FilmPlayer.Current.StartsWith("intro_", StringComparison.Ordinal)));
 
         /// <summary>Début du combat final : le possédé sort de sa carte et fusionne avec Melchisédech. Faux s'il n'y a pas de film à jouer.</summary>
         private bool PlayFusionFilm(PlayerView v)
