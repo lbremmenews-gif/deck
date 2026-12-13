@@ -1330,15 +1330,28 @@ namespace Deck.UI
                     DebugTarget("grid:case" + d, target);
                     float hx = x0 + (g.x + 0.5f) * cell, hy = y0 + (g.y + 0.5f) * cell;
                     Image arrow = Img(parent, "picto_fleche", "Vers le " + GridDirNames[d].ToLowerInvariant());
-                    // à cheval sur le bord : sa tige s'arrête au-dessus de la tête de l'épingle, sa pointe avant le dessin de la case voisine.
-                    // La direction choisie ne grandit plus (44 : elle mordait sur l'épingle et sur la case d'à côté) : elle reste pleine,
-                    // les autres pâlissent.
-                    float size = 32f * kk, off = cell * 0.5f + 0.6f * kk;
+                    // à cheval sur le bord, entre l'épingle et la case voisine : sa tige s'arrête au-dessus de la tête de l'épingle, sa pointe
+                    // dans l'espace entre les cases, avant le bord de la voisine (capture du PC, 13 décembre : à 32, la pointe mordait de 2 ou
+                    // 3 px sur ce bord). La direction choisie ne grandit plus (44 : elle mordait sur l'épingle) : elle reste pleine, les autres pâlissent.
+                    GridArrowFit(s, cell, kk, out float size, out float off);
                     Place(arrow.rectTransform, hx + GridDx[d] * off, hy + GridDy[d] * off, size, size);
                     arrow.rectTransform.localEulerAngles = new Vector3(0f, 0f, -90f * d);
                     if (myDir >= 0 && myDir != d) arrow.color = new Color(1f, 1f, 1f, 0.45f);
                 }
             }
+        }
+
+        /// <summary>
+        /// La taille et la place (distance au centre de la case) des flèches de direction. Mesuré sur la capture du PC du 13 décembre
+        /// (carte de 7, case de 95) : la tête de l'épingle monte à 0,384 de la case, le bord dessiné de la case voisine commence à
+        /// cell − 0,468 de la case ; l'image picto_fleche va de 0,383 (bout de la tige) à 0,398 (pointe) de sa taille autour de son centre.
+        /// La flèche tient entre les deux, avec 2 px côté épingle et 1,5 px côté voisine ; au plus 32 (carte de 5 : 39, de 7 : 28, de 9 : 20).
+        /// </summary>
+        private static void GridArrowFit(float s, float cell, float kk, out float size, out float off)
+        {
+            float inner = 0.384f * s + 2f, tip = cell - 0.468f * s - 1.5f;
+            size = Mathf.Clamp((tip - inner) / 0.781f, 12f, 32f * kk);
+            off = inner + 0.383f * size + Mathf.Max(0f, (tip - inner) - 0.781f * size) * 0.5f;
         }
 
         // L'étiquette « ICI » et l'annonce de la case où est la table : chacune dans un coin du haut, en dedans du cadre rouge
