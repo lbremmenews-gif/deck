@@ -110,7 +110,7 @@ namespace Deck.Rules.Flow
             if (_suiteBuyer < 0 || _suiteDeposed < 0 || N < 2) return false;
             Info("Coup d'État", new[]
             {
-                NameOf(_suiteBuyer) + " a poussé la porte de la Suite présidentielle et payé " + Suite.Price + " pièces à Napoléon : il est Chef de l'étage, jusqu'à la Porte.",
+                NameOf(_suiteBuyer) + " a poussé la porte de la Suite présidentielle et payé " + Suite.Price + " pièces à Napoléon : nouveau Chef de l'étage, jusqu'à la Porte.",
                 NameOf(_suiteDeposed) + " perd sa couronne, et touche un parachute doré de " + Suite.Share + " pièces.",
                 "Pourquoi payer si cher pour lire une boule ? À vous de voir.",
             }, "coup_d_etat");
@@ -136,7 +136,7 @@ namespace Deck.Rules.Flow
                 : s.deposedMe ? "« Votre couronne ? Vendue. Ne faites pas cette tête : voici votre parachute doré, " + Suite.Share + " pièces. Le Président vous remercie de vos services. »"
                 : s.isChief ? "« Vous êtes déjà Chef. Fermez la porte en sortant, vous laissez entrer le peuple. »"
                 : s.sold ? "« Complet. La couronne est partie ce soir. Repassez à l'étage suivant : elles reviennent toujours. »"
-                : s.missing > 0 ? "« " + Suite.Price + " pièces, mon ami. La démocratie a un prix, et c'est celui-là. Le Manchot, en bas, est très généreux avec les futurs Chefs. »"
+                : s.missing > 0 ? "« " + Suite.Price + " pièces, l'ami. La démocratie a un prix, et c'est celui-là. Le Manchot, en bas, est très généreux avec les futurs Chefs. »"
                 : "« Entrez, entrez. Tous les animaux sont égaux ; certains sont Chefs. " + Suite.Price + " pièces, et la couronne de l'étage est à vous, tout de suite. Vous vous la poserez vous-même : ça se fait, chez moi. »";
         }
     }

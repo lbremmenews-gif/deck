@@ -72,12 +72,12 @@ namespace Deck.Rules.Flow
             var lines = new List<string>
             {
                 NameOf(p) + " conteste : « Je conteste ! » La boule de voyance s'affiche pour toute la table.",
-                "Elle montrait à " + NameOf(chief) + " : la Porte à " + Pas(read) + ". Il avait annoncé " + Pas(said) + ".",
+                "La boule montrait à " + NameOf(chief) + " : la Porte à " + Pas(read) + ". L'annonce du Chef : " + Pas(said) + ".",
             };
             if (lied)
             {
                 ContestFalls++;
-                lines.Add(NameOf(chief) + " a menti. Il perd sa place de Chef : on élit un autre Chef pour l'étage, sans lui.");
+                lines.Add("Menteur : " + NameOf(chief) + " perd la place de Chef. On élit un autre Chef pour l'étage, et ce ne sera pas " + NameOf(chief) + ".");
                 Notice("Je conteste !", lines);
                 Narrate("conteste_menteur");
                 DropAnnounce();

@@ -77,7 +77,7 @@ namespace Deck.Rules.Tests
             Assert.NotNull(c);
             Assert.Equal((0, 2, read + 2, read, true), (c.by, c.chief, c.said, c.ball, c.lied));
             List<FlowEvent> ev = g.Drain();
-            Assert.Contains(ev, e => e.vis == 0 && e.text.Contains("J3 a menti"));
+            Assert.Contains(ev, e => e.vis == 0 && e.text.Contains("Menteur : J3 perd la place de Chef"));
             Assert.False(g.Apply(FlowIntent.Of(0, IntentKind.Elect, 2)));        // le menteur ne peut pas être réélu tout de suite
             Assert.True(g.Apply(FlowIntent.Of(0, IntentKind.Elect, 1)));
             Assert.True(g.Apply(FlowIntent.Of(1, IntentKind.Elect, 3)));
