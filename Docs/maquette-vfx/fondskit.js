@@ -1,3 +1,5 @@
+// REMPLACÉ le 13 décembre par fondslivre.js et fondslivrekit.js (les combats dans le Livre ; Loïc trouvait ces fonds laids et chargés
+// derrière les cartes). Ne plus lancer cet outil : il écraserait les fonds du jeu (Resources/Decors/fond_combat_*.jpg).
 // Les lieux peints des combats (voir fonds.js). Un lieu par étage du Paradis, cinq humeurs par lieu (a, b, c, élite, gardien).
 // Règles de lisibilité, tenues par tous les lieux :
 //   - la bande du sol, de y 700 à 860, reste claire et calme : on y lit les PV, les états et la règle de chaque ange, écrits à l'encre ;
