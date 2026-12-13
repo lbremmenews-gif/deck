@@ -1294,8 +1294,10 @@ namespace Deck.UI
                     UiKit.Stretch(nt.rectTransform);
                 }
             }
-            // 3 bis. les traits de feutre de tous, par-dessus les cases ; chaque case reçoit les gestes du feutre (pas dans la scène du pas)
-            FeltLayer(parent, x0, y0, n * cell, noHere ? null : backs.Values);
+            // 3 bis. les traits de feutre de tous, par-dessus les cases ; chaque case reçoit les gestes du feutre (pas dans la scène du pas),
+            //    et la feuille dessous aussi : un trait commencé entre deux cases ou sur le bord ne partait pas (Loïc, 13 décembre :
+            //    « on ne peut dessiner sur la carte que si on commence à le faire depuis une case, entre ça bug »)
+            FeltLayer(parent, x0, y0, n * cell, noHere ? null : backs.Values.Append(sheet));
             // 4. les directions : une flèche sur le bord de la case, et la case voisine se clique
             F.GridCoupV sab = vote ? GridCoupPicked(g) : null;
             if (sab != null)
