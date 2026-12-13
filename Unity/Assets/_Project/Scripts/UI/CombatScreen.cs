@@ -1576,6 +1576,7 @@ namespace Deck.UI
                 if (cancel || _pickCard.root == null) { _pickCard = null; ShowPickPrompt(false); return; }
                 CardW h = HitHand(m);
                 _hover = h != _pickCard ? h : null;
+                if (_hover != null) GameCursor.Over();
                 if (up && _hover != null)
                 {
                     CardW pc = _pickCard; int t = _pickTarget, chosen = _hover.data.instanceId;
@@ -1591,6 +1592,7 @@ namespace Deck.UI
                 ICollection<int> valid = AimTargets();
                 int target = HitUnit(m, valid);
                 _aimHover = target;
+                if (target >= 0) GameCursor.Aim(); // la main d'ange vise : ses rayons rougissent
                 if (_aimByClick ? down : up)
                 {
                     if (target >= 0) ResolveAim(target);
@@ -1601,6 +1603,7 @@ namespace Deck.UI
             }
             if (_drag != null)
             {
+                GameCursor.Hold();
                 if (cancel) { _drag = null; return; }
                 if (up)
                 {
@@ -1613,6 +1616,7 @@ namespace Deck.UI
 
             CardW wasHover = _hover;
             _hover = HitHand(m);
+            if (_hover != null) GameCursor.Over(); // les cartes de la main ne passent pas par l'EventSystem : la main d'ange l'apprend ici
             if (_hover != null && _hover != wasHover) Sfx.Varied("survol", 0.4f, 0.08f);
             if (down && _hover != null) { _press = _hover; _pressAt = m; if (_hover.data.playable) Sfx.Play("carte_prise", 0.7f); }
             if (_press != null && held && (m - _pressAt).magnitude > 18f)

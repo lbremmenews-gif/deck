@@ -178,6 +178,7 @@ namespace Deck.UI
                 if (lots.Contains("TR")) yield return LotTrophee(me);
                 if (lots.Contains("BEAU")) yield return LotBeau(me);
                 if (lots.Contains("DEBUT")) yield return LotDebut(me);
+                if (lots.Contains("CU")) yield return LotCurseur(me);
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -4558,6 +4559,131 @@ namespace Deck.UI
                 if (cur is IEnumerator inner) { stack.Push(inner); continue; }
                 yield return cur;
             }
+        }
+
+        // ------------------------------------------------------------------ lot CU : le curseur du jeu (la main d'ange à l'œil)
+        // « -deck-click-lots CU » : pendant le lot, la main se montre (GameCursor.ForceShow) ; captures rapprochées et écrans dans <dossier>/curseur/.
+
+        private static readonly string[] GazeNames = { "au centre", "à droite", "en haut à droite", "en haut", "en haut à gauche", "à gauche", "en bas à gauche", "en bas", "en bas à droite" };
+        private static string Gz(int d) => d >= 0 && d < GazeNames.Length ? GazeNames[d] : "?";
+
+        /// <summary>Capture l'écran (toile du curseur comprise, ce que Shot ne voit pas) : un gros plan autour du bout du doigt et l'écran entier.</summary>
+        private IEnumerator Grab(string name, GameCursor gc)
+        {
+            yield return new WaitForEndOfFrame();
+            Texture2D full = ScreenCapture.CaptureScreenshotAsTexture();
+            Vector2 tip = gc.DebugTip;
+            int w = Mathf.Min(320, full.width), h = Mathf.Min(220, full.height);
+            int x0 = Mathf.Clamp(Mathf.RoundToInt(tip.x) - 110, 0, full.width - w), y0 = Mathf.Clamp(Mathf.RoundToInt(tip.y) - 150, 0, full.height - h);
+            var crop = new Texture2D(w, h, TextureFormat.RGB24, false);
+            crop.SetPixels(full.GetPixels(x0, y0, w, h));
+            crop.Apply();
+            string d = Path.Combine(_dir, "curseur");
+            Directory.CreateDirectory(d);
+            File.WriteAllBytes(Path.Combine(d, name + ".png"), crop.EncodeToPNG());
+            File.WriteAllBytes(Path.Combine(d, name + "_ecran.jpg"), full.EncodeToJPG(90));
+            Destroy(crop);
+            Destroy(full);
+        }
+
+        private IEnumerator LotCurseur(int me)
+        {
+            GameCursor gc = GameCursor.Instance;
+            Check(gc != null && gc.Ready && gc.DebugCells == 40, "le curseur du jeu existe et sa planche se charge (" + (gc != null ? gc.DebugCells : 0) + " cellules sur 40)");
+            if (gc == null || !gc.Ready) yield break;
+            Check(!gc.Active && !gc.DebugShown, "pendant un essai, la main d'ange se cache et laisse la souris de Windows");
+            bool bots = _c.botsForOtherSeats, full = _c.fullGame;
+            _c.fullGame = false;
+            _c.botsForOtherSeats = false;
+            _c.NewGame(17);
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            if (!_c.AdvanceUntil(me, v => v.phase == "Combat" && !v.over && v.hand.Count > 0 && !v.endedTurn))
+            {
+                Check(false, "lot CU : un combat commence");
+                _c.botsForOtherSeats = bots; _c.fullGame = full;
+                yield break;
+            }
+            yield return new WaitForSecondsRealtime(2.5f);
+            Settle(); Screen.DebugCloseMemory();
+            yield return new WaitForSecondsRealtime(0.5f);
+            GameCursor.ForceShow = true;
+
+            // 1. au repos sur la table : la main remplace la souris de Windows, le bout du doigt est pile sous la souris
+            Vector2 empty = new Vector2(860f, 770f);
+            yield return Move(empty);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Vector2 tipScr = Screen.DebugStageToScreen(empty);
+            Check(gc.DebugShown && !Cursor.visible, "à l'écran, la main d'ange remplace la souris de Windows (main " + gc.DebugShown + ", souris de Windows " + Cursor.visible + ", cellule de " + gc.DebugSize + " px)");
+            Check((gc.DebugTip - tipScr).magnitude < 1.5f, "le bout du doigt est pile sous la souris (écart " + (gc.DebugTip - tipScr).magnitude.ToString("0.0") + " px)");
+            Check(!gc.DebugHover && !gc.DebugRays, "sur la table vide, pas de rayons (survol " + gc.DebugHover + ", cible « " + gc.DebugTarget + " »)");
+            yield return Grab("curseur_1_repos", gc);
+
+            // 2. l'œil regarde où va la souris
+            for (int i = 1; i <= 10; i++) yield return Move(empty + new Vector2(i * 24f, 0f));
+            int right = gc.DebugGaze;
+            yield return Grab("curseur_2_regarde_a_droite", gc);
+            for (int i = 1; i <= 12; i++) yield return Move(empty + new Vector2(240f - i * 30f, 0f));
+            int left = gc.DebugGaze;
+            yield return Grab("curseur_3_regarde_a_gauche", gc);
+            for (int i = 1; i <= 8; i++) yield return Move(empty + new Vector2(-120f, -i * 24f));
+            int up = gc.DebugGaze;
+            Check((right == 1 || right == 2 || right == 8) && left >= 4 && left <= 6 && up >= 2 && up <= 4,
+                  "l'œil regarde où va la souris (vers la droite : " + Gz(right) + ", vers la gauche : " + Gz(left) + ", vers le haut : " + Gz(up) + ")");
+
+            // 3. survol d'une carte de la main : l'œil la fixe, le doigt rayonne
+            int slot = Screen.DebugHandCount / 2;
+            Vector2 card = Screen.DebugHandPos(slot);
+            yield return Move(card + new Vector2(-10f, 0f));
+            yield return new WaitForSecondsRealtime(0.45f);
+            bool hovered = Screen.DebugHovering, rays = gc.DebugRays, fix = gc.DebugFix;
+            yield return Grab("curseur_4_survol_carte", gc);
+            Check(hovered && gc.DebugHover && rays && fix, "sur une carte de la main, le doigt rayonne et l'œil la fixe (carte survolée " + hovered + ", rayons " + rays + ", fente fine " + fix + ", regard " + Gz(gc.DebugGaze) + ")");
+
+            // 4. survol d'un bouton (FIN DU TOUR, par l'EventSystem)
+            Vector2 endBtn = new Vector2(1715f, 890f);
+            yield return Move(endBtn + new Vector2(-30f, 10f));
+            yield return new WaitForSecondsRealtime(0.4f);
+            Check(gc.DebugHover && gc.DebugRays, "sur le bouton « FIN DU TOUR », le doigt rayonne aussi (cible « " + gc.DebugTarget + " »)");
+            yield return Grab("curseur_5_survol_bouton", gc);
+
+            // 5. clic sur la table : la main s'enfonce, la tache d'encre éclate
+            yield return Move(empty);
+            yield return new WaitForSecondsRealtime(0.4f);
+            SendMouse(empty, true, false);
+            yield return new WaitForSecondsRealtime(0.1f);
+            float pressed = gc.DebugBodyScale; int splash = gc.DebugSplashFrame;
+            yield return Grab("curseur_6_clic", gc);
+            yield return new WaitForSecondsRealtime(0.1f);
+            yield return Grab("curseur_7_tache", gc);
+            SendMouse(empty, false, false);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Check(pressed < 0.95f && splash >= 0 && splash < 4 && gc.DebugSplashFrame < 0, "au clic, la main s'enfonce (× " + pressed.ToString("0.00") + "), une tache d'encre éclate (image " + splash + ") puis s'efface");
+
+            // 6. le crayon de la carte remplace la main le temps de dessiner
+            GameCursor.Pencil = true; yield return Frames(3);
+            bool pencilHides = !gc.DebugShown && !Cursor.visible;
+            GameCursor.Pencil = false; yield return Frames(3);
+            Check(pencilHides && gc.DebugShown, "le crayon de la carte remplace la main le temps de dessiner, puis elle revient");
+
+            // 7. immobile : l'œil cligne, s'assoupit (8 s), s'endort (14 s) ; un mouvement le réveille en sursaut
+            float t0 = Time.realtimeSinceStartup; bool blinked = false;
+            while (Time.realtimeSinceStartup - t0 < 9f) { if (gc.DebugLid > 0 && Time.realtimeSinceStartup - t0 < 7.5f) blinked = true; yield return null; }
+            int doze = gc.DebugLid;
+            yield return Grab("curseur_8_assoupi", gc);
+            while (Time.realtimeSinceStartup - t0 < 15.5f) yield return null;
+            bool asleep = gc.DebugAsleep && gc.DebugLid == 2;
+            yield return Grab("curseur_9_endormi", gc);
+            yield return Move(empty + new Vector2(40f, -10f));
+            yield return new WaitForSecondsRealtime(0.35f);
+            Check(blinked && doze == 1 && asleep && !gc.DebugAsleep && gc.DebugLid == 0 && gc.DebugFix,
+                  "immobile, l'œil cligne (" + blinked + "), s'assoupit (paupière " + doze + ") puis s'endort (" + asleep + ") ; la souris bouge : il se réveille en sursaut (paupière " + gc.DebugLid + ", fixe " + gc.DebugFix + ")");
+            yield return Grab("curseur_10_reveil", gc);
+
+            // 8. hors du lot, la main se cache de nouveau (essai) et rend la souris de Windows
+            GameCursor.ForceShow = false;
+            yield return Frames(3);
+            Check(!gc.DebugShown && Cursor.visible, "après le lot, la main se cache et rend la souris de Windows");
+            _c.botsForOtherSeats = bots; _c.fullGame = full;
         }
 
         // ------------------------------------------------------------------ lot DEBUT : l'ordre du début d'une partie
