@@ -146,7 +146,9 @@ namespace Deck.Rules.Tests
                     else if (i == seller) Assert.Contains("C'est ta place qu'il a vendue", gv.privateLine);
                     else Assert.Equal("", gv.privateLine);
                 }
-                Assert.Equal(ArcanaGame.PactLines.Length, g.ViewFor(witness).grid.lines.Count);
+                // une ligne de plus : la Porte de l'étage a changé de place (GrandMap.PactDoor)
+                Assert.Equal(1, g.DevilDoorMoves);
+                Assert.Equal(ArcanaGame.PactLines.Concat(new[] { ArcanaGame.PactDoorLine }), g.ViewFor(witness).grid.lines);
                 // chacun dit « vu », et la table repart
                 for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
                 Assert.NotEqual(FlowPhase.MapInfo, g.Phase);
@@ -157,6 +159,72 @@ namespace Deck.Rules.Tests
             for (int i = 0; i < 4; i++) Assert.True(h.Apply(FlowIntent.Of(i, IntentKind.HotelReady)));
             Assert.NotEqual(FlowPhase.MapInfo, h.Phase);
             Assert.DoesNotContain(h.Drain(), e => e.kind == ArcanaGame.PactFilm);
+        }
+
+        /// Loïc, 13 décembre : « quand quelqu'un achète la place du traître, la place de la porte change d'emplacement ». La Porte part en quittant
+        /// l'hôtel, avec l'avis : loin de la place que l'ancien possédé connaissait, à peu près à la même distance de la table.
+        [Fact]
+        public void Au_pacte_la_Porte_de_l_etage_part_loin_de_la_place_que_l_ancien_possede_connaissait()
+        {
+            int total = 0, far = 0, same = 0;
+            for (ulong seed = 31; seed <= 60; seed++)
+            {
+                ArcanaGame g = Hotel(seed, 300);
+                GrandMap m = g.Grid;
+                MapCase before = m.Door, pos = m.Pos;
+                int d0 = GrandMap.Dist(pos, before);
+                m.Announce(-1, d0, true);      // une distance sûre déjà inscrite sur la carte
+                int seller = g.Run.Possessed, buyer = Loyal(g), witness = Loyal(g, buyer);
+                Assert.Equal((before.X, before.Y), (g.ViewFor(seller).grid.doorX, g.ViewFor(seller).grid.doorY));
+                Assert.Equal(-1, g.ViewFor(buyer).grid.doorX);
+
+                Assert.True(Sign(g, buyer));
+                Assert.Same(before, m.Door);                     // rien ne bouge avant la sortie de l'hôtel
+                for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.HotelReady)));
+                Assert.Equal(FlowPhase.MapInfo, g.Phase);
+
+                MapCase after = m.Door;
+                Assert.NotSame(before, after);
+                Assert.Equal(CaseKind.Porte, after.Kind);
+                Assert.Equal(CaseKind.Nuee, before.Kind);
+                Assert.Single(m.Cases, c => c.Kind == CaseKind.Porte);
+                Assert.False(after.Seen || after.Done);
+                Assert.True(GrandMap.Dist(pos, after) >= 2);
+                Assert.True(GrandMap.Dist(before, after) >= 2);
+                total++;
+                if (GrandMap.Dist(before, after) >= m.K.PactAway) far++;
+                if (Math.Abs(GrandMap.Dist(pos, after) - d0) <= 1) same++;
+                Assert.Equal(1, g.DevilDoorMoves);
+
+                // les annonces d'avant ne valent plus rien ; on élira un Chef
+                Assert.NotEmpty(m.Announces);
+                Assert.All(m.Announces, a => Assert.True(a.Old));
+                Assert.True(m.NeedsElection);
+                // le nouveau possédé voit la nouvelle place ; l'ancien, plus rien
+                Assert.Equal((after.X, after.Y), (g.ViewFor(buyer).grid.doorX, g.ViewFor(buyer).grid.doorY));
+                Assert.Equal(-1, g.ViewFor(seller).grid.doorX);
+                Assert.Equal(-1, g.ViewFor(witness).grid.doorX);
+                // l'avis le dit à tous, sans nom ; l'acheteur lit en plus qu'il voit la nouvelle place
+                Assert.Contains(ArcanaGame.PactDoorLine, g.ViewFor(witness).grid.lines);
+                Assert.Contains("nouvelle place de la Porte", g.ViewFor(buyer).grid.privateLine);
+                Assert.DoesNotContain("nouvelle place", g.ViewFor(seller).grid.privateLine);
+
+                // l'avis lu par tous : on élit un nouveau Chef
+                for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
+                Assert.Equal(FlowPhase.Election, g.Phase);
+            }
+            Assert.Equal(total, far);                       // toujours loin de l'ancienne place sur ces graines
+            Assert.True(same * 10 >= total * 8, same + " sur " + total + " à la même distance de la table, à un pas près");
+        }
+
+        [Fact]
+        public void Sans_pacte_la_Porte_ne_bouge_pas()
+        {
+            ArcanaGame g = Hotel(61, 300);
+            MapCase before = g.Grid.Door;
+            for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.HotelReady)));
+            Assert.Same(before, g.Grid.Door);
+            Assert.Equal(0, g.DevilDoorMoves);
         }
 
         [Fact]

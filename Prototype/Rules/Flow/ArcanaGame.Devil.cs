@@ -19,6 +19,9 @@ namespace Deck.Rules.Flow
     ///     le lézard du Manchot, le Règne, les Sceaux). Il voit toute la carte. Une odeur de soufre lui reste : CrumbSigned miettes pour la Pesée.
     ///   L'ancien possédé est délivré : il garde son deck, ses reliques, ses fioles, et trouve sous sa porte sa part du marché (Share pièces).
     ///     Il l'apprend tout de suite, à l'oreille (« diable_vendu »). Il se souvient de tout (la carte comprise) : à lui de le dire, si on le croit.
+    ///   La Porte de l'étage change de place (Loïc, 13 décembre : « quand quelqu'un achète la place du traître, la place de la porte change
+    ///     d'emplacement ») : en quittant l'hôtel, avec l'avis, elle part loin de sa place (GrandMap.PactDoor : PactAway cases au moins, à un pas
+    ///     près à la même distance de la table). Ce que l'ancien possédé savait d'elle ne vaut plus rien ; les annonces non plus : on élit un Chef.
     ///   L'acheteur voit son pacte en film (« film_pacte_signe »), puis lit son rôle.
     ///   La table l'apprend en quittant l'hôtel (demande de Loïc du 12 décembre, 23 h 49 : « une animation qui explique à tous que quelqu'un a pactisé
     ///     avec le diable pour devenir traître à la place du traître ») : le film « film_pacte » pour tous, puis l'avis « Le pacte ». JAMAIS qui a signé,
@@ -39,6 +42,8 @@ namespace Deck.Rules.Flow
         public int CrumbSigned = 2;
         /// Vrai : il sort aussi au dernier étage (ou au dernier chapitre d'une partie à chapitres).
         public bool LastFloor;
+        /// Faux : la Porte de l'étage reste à sa place après un pacte (pour mesurer : DIABLE_PORTE=0 dans le Sim).
+        public bool MovesDoor = true;
     }
 
     /// Le Diable vu d'un joueur (dans HotelV). Tout le monde reçoit open et price ; le reste ne dit que ce que ce joueur sait.
@@ -79,6 +84,10 @@ namespace Deck.Rules.Flow
             "Il a payé pour porter Melchisédech à la place du possédé. L'ancien possédé est délivré : il redevient l'un des vôtres.",
             "Personne ne sait qui a signé, ni qui a été délivré. À vous de le trouver.",
         };
+        /// La ligne de l'avis quand la Porte de l'étage est partie ailleurs (sur la grande carte).
+        public const string PactDoorLine = "La Porte de l'étage a changé de place : ce que l'ancien possédé savait d'elle ne vaut plus rien, les annonces d'avant non plus. On élit un nouveau Chef.";
+        /// Les Portes déplacées par un pacte (pour le Sim et les tests).
+        public int DevilDoorMoves { get; private set; }
 
         private bool _devilSoldThisVisit, _devilAnnounced;
         private int _devilBuyer = -1, _devilSeller = -1;
@@ -147,9 +156,14 @@ namespace Deck.Rules.Flow
             _devilAnnounced = true;
             _events.Add(new FlowEvent { kind = PactFilm, text = "", vis = 0, target = -1 });
             if (!GridOn) { foreach (string s in PactLines) Say("pacte", s); return false; }
-            Info("Le pacte", PactLines, "pacte");
+            // la Porte part loin de la place que l'ancien possédé connaissait (GrandMap.PactDoor)
+            bool moved = Devil.MovesDoor && Grid != null && Grid.PactDoor();
+            if (moved) DevilDoorMoves++;
+            Info("Le pacte", moved ? PactLines.Concat(new[] { PactDoorLine }) : PactLines, "pacte");
             _gPrivate = new string[N];
-            if (_devilBuyer >= 0 && _devilBuyer < N) _gPrivate[_devilBuyer] = "C'est toi qui as signé. Melchisédech est en toi : sers-le sans te montrer.";
+            if (_devilBuyer >= 0 && _devilBuyer < N) _gPrivate[_devilBuyer] = moved
+                ? "C'est toi qui as signé. Melchisédech est en toi : tu vois toute la carte, et la nouvelle place de la Porte. Sers-le sans te montrer."
+                : "C'est toi qui as signé. Melchisédech est en toi : sers-le sans te montrer.";
             if (_devilSeller >= 0 && _devilSeller < N) _gPrivate[_devilSeller] = "C'est ta place qu'il a vendue. Tu es délivré, et ta part t'attendait sous ta porte : " + Devil.Share + " pièces.";
             return true;
         }

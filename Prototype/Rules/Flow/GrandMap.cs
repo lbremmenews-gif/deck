@@ -103,6 +103,9 @@ namespace Deck.Rules.Flow
         public int BrasOneIn = 5, RepousseMin = 3, RepousseMax = 6;
         /// Une Lanterne brouillée ment de FogShift pas ; la Porte déplacée glisse de DoorShift cases.
         public int FogShift = 2, DoorShift = 2;
+        /// Le pacte du Diable (ArcanaGame.Devil.cs ; Loïc, 13 décembre : « quand quelqu'un achète la place du traître, la place de la porte
+        /// change d'emplacement ») : la Porte part à PactAway cases au moins de son ancienne place, que l'ancien possédé connaissait.
+        public int PactAway = 3;
         public int CostFog = 3, CostAmbush = 1, CostSlip = 1, CostMoveDoor = 3;
         /// L'Éveil : PV et dégâts des anges en pour cent, selon le nombre de pas (courbe provisoire, le fil combat règle run.Steps).
         public int HpBase = 88, HpStep = 3, DmgBase = 34, DmgStep = 1;
@@ -240,6 +243,25 @@ namespace Deck.Rules.Flow
             var opts = Cases.Where(c => c != Door && !c.Done && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden && Dist(c, Door) >= 2 && Dist(c, Pos) >= 2).ToList();
             if (opts.Count == 0) return false;
             MapCase to = Pick(opts);
+            Door.Kind = CaseKind.Nuee; to.Kind = CaseKind.Porte; to.Encounter = null; to.Seen = false; Door = to; Moved++;
+            foreach (MapAnnounce a in Announces) a.Old = true;
+            Since = K.Mandate;
+            return true;
+        }
+
+        /// Le pacte du Diable : la Porte part loin de sa place (PactAway cases au moins), sur une case que la table n'a pas encore vue,
+        /// à un pas près à la même distance de la table qu'avant : l'ancien possédé ne sait plus où elle est, la table ne perd ni ne gagne
+        /// de chemin. Sinon, la place la plus proche de ce vœu. Comme JumpDoor : annonces périmées, élection.
+        public bool PactDoor()
+        {
+            int d0 = Dist(Pos, Door);
+            var opts = Cases.Where(c => c != Door && !c.Done && !c.Rigged && c != Pos && Plain(c) && c.Mask == CaseKind.Hidden && Dist(c, Pos) >= 2).ToList();
+            var far = opts.Where(c => Dist(c, Door) >= K.PactAway).ToList();
+            MapCase to = Pick(far.Where(c => !c.Seen && Math.Abs(Dist(c, Pos) - d0) <= 1).ToList())
+                ?? Pick(far.Where(c => Math.Abs(Dist(c, Pos) - d0) <= 1).ToList())
+                ?? Pick(far)
+                ?? Pick(opts.Where(c => Dist(c, Door) >= 2).ToList());
+            if (to == null) return false;
             Door.Kind = CaseKind.Nuee; to.Kind = CaseKind.Porte; to.Encounter = null; to.Seen = false; Door = to; Moved++;
             foreach (MapAnnounce a in Announces) a.Old = true;
             Since = K.Mandate;

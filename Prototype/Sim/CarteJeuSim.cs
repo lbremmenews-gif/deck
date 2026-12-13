@@ -72,9 +72,10 @@ namespace Deck.Sim
             var dGold = new Dictionary<string, List<int>>(); var dEarned = new Dictionary<string, List<int>>(); var dRich = new Dictionary<string, List<int>>();
             // DIABLE=0 : pas de Diable dans le couloir ; DIABLE=1 : les robots loyaux qui ont de quoi signent (une fois sur DIABLE_HUMEUR passages) ;
             // DIABLE_PRIX=250, DIABLE_PART=50 : son prix et la part laissée à l'ancien possédé
+            // DIABLE_PORTE=0 : la Porte de l'étage ne change pas de place après un pacte
             FlowBot.DevilBuyers = Environment.GetEnvironmentVariable("DIABLE") == "1";
             if (int.TryParse(Environment.GetEnvironmentVariable("DIABLE_HUMEUR"), out int dWhim)) FlowBot.DevilWhim = dWhim;
-            int dSales = 0, dGames = 0, dWon = 0, noSaleGames = 0, noSaleWon = 0; var dFloors = new int[8];
+            int dSales = 0, dDoors = 0, dGames = 0, dWon = 0, noSaleGames = 0, noSaleWon = 0; var dFloors = new int[8];
             for (int n = 0; n < games; n++)
             {
                 ulong seed = (ulong)(1000 + n + (int.TryParse(Environment.GetEnvironmentVariable("SEEDOFF"), out int so) ? so : 0)); if (Environment.GetEnvironmentVariable("GRAINE") != null) seed = ulong.Parse(Environment.GetEnvironmentVariable("GRAINE"));
@@ -114,6 +115,7 @@ namespace Deck.Sim
                 if (Environment.GetEnvironmentVariable("DIABLE") == "0") g.Devil.Open = false;
                 if (int.TryParse(Environment.GetEnvironmentVariable("DIABLE_PRIX"), out int dPrice)) g.Devil.Price = dPrice;
                 if (int.TryParse(Environment.GetEnvironmentVariable("DIABLE_PART"), out int dShare)) g.Devil.Share = dShare;
+                if (Environment.GetEnvironmentVariable("DIABLE_PORTE") == "0") g.Devil.MovesDoor = false;
                 int start = g.Run.Party[0].Deck.Count;
                 var rng = new Rng(seed * 7919 + 1);
                 string curEv = null; double[] evSnap = null; var seenEv = new HashSet<string>(); ArcanaCombat lastK = null;
@@ -224,7 +226,7 @@ namespace Deck.Sim
                     rw[0]++; if (!g.InRevelation) { rw[1]++; rw[2] += revRoundsOf; rw[4]++; } rw[3] += revPoolOf;
                 }
                 bool won = g.Run.Outcome == RunOutcome.Table;
-                dSales += g.DevilSales; foreach (int fl in g.DevilSaleFloors) dFloors[Math.Max(0, Math.Min(7, fl))]++;
+                dSales += g.DevilSales; dDoors += g.DevilDoorMoves; foreach (int fl in g.DevilSaleFloors) dFloors[Math.Max(0, Math.Min(7, fl))]++;
                 if (g.DevilSales > 0) { dGames++; if (won) dWon++; } else { noSaleGames++; if (won) noSaleWon++; }
                 if (g.RevelationUsed) { int rf = Math.Max(0, Math.Min(7, revFloor)); revAt[rf]++; if (!g.InRevelation) { revOk[rf]++; gamesRevOk++; if (won) wonRevOk++; } }
                 else { gamesNoRev++; if (won) wonNoRev++; }
@@ -271,7 +273,7 @@ namespace Deck.Sim
             Console.WriteLine("  sabotages du possédé      : cases " + (sDone * 100 / games) / 100.0 + " par partie, boule " + (sFog * 100 / games) / 100.0 + " ; Pain rompu " + (sBread * 100 / games) / 100.0 + " par partie, sabotages rendus " + (sBack * 100 / games) / 100.0);
             if (hVisits > 0) Console.WriteLine("  Carole Hotel              : " + (hVisits * 10 / games / 4) / 10.0 + " passages par joueur, il arrive avec " + (hDeck * 10 / hVisits) / 10.0 + " cartes et " + (hGold / hVisits) + " pièces ; Grand Oubli : " + (tBought * 100 / games) + " achats pour 100 parties, " + (tBought == 0 ? 0 : tCut * 10 / tBought / 10.0) + " cartes oubliées à chaque fois ; decks à la fin : " + (deckEnd * 10 / games / 4) / 10.0 + " cartes");
             Console.WriteLine("  le Manchot                : " + (mPulls * 10 / games) / 10.0 + " tirages par partie, cagnotte tombée " + (mJack * 100 / games) + " fois sur 100 parties (" + (mJack == 0 ? 0 : mJackGold / mJack) + " pièces en moyenne), morsures " + (mBites * 100 / games) + " pour 100 parties dont " + (mRig * 100 / games) + " par le lézard du possédé (glissé " + (mRigs * 100 / games) + " fois pour 100 parties) ; pièces rendues " + (mIn == 0 ? 0 : 100 * mOut / mIn) + " pour 100 misées (sans les fioles ni les PV)");
-            Console.WriteLine("  le Diable de la 145       : " + (dSales * 100 / games) / 100.0 + " places vendues par partie (" + string.Join(", ", Enumerable.Range(0, 4).Where(i => dFloors[i] > 0).Select(i => "étage " + (i + 1) + " : " + dFloors[i])) + ") ; la table gagne " + (100 * dWon / Math.Max(1, dGames)) + " % des parties avec une vente (" + dGames + "), " + (100 * noSaleWon / Math.Max(1, noSaleGames)) + " % sans (" + noSaleGames + ")");
+            Console.WriteLine("  le Diable de la 145       : " + (dSales * 100 / games) / 100.0 + " places vendues par partie (" + string.Join(", ", Enumerable.Range(0, 4).Where(i => dFloors[i] > 0).Select(i => "étage " + (i + 1) + " : " + dFloors[i])) + ") ; Portes déplacées : " + dDoors + " ; la table gagne " + (100 * dWon / Math.Max(1, dGames)) + " % des parties avec une vente (" + dGames + "), " + (100 * noSaleWon / Math.Max(1, noSaleGames)) + " % sans (" + noSaleGames + ")");
             Console.WriteLine("  combats par partie        : " + (fights * 10 / games) / 10.0);
             Console.WriteLine("  Conseils par partie       : " + (councils * 10 / games) / 10.0);
             Console.WriteLine("  cartes par deck à la fin  : " + (deck * 10 / games / 4) / 10.0 + " (dont gagnées " + (gained * 10 / games / 4) / 10.0 + ")");

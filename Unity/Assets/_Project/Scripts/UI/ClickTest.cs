@@ -1617,8 +1617,9 @@ namespace Deck.UI
             Settle(); yield return new WaitForSecondsRealtime(3.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
             var missingArt = DiableUi.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
             if (Resources.Load<Texture2D>("Decors/diable_chambre") == null) missingArt.Add("Decors/diable_chambre");
+            if (Resources.Load<Texture2D>("Decors/diable_chambre_avis") == null) missingArt.Add("Decors/diable_chambre_avis");
             if (Resources.Load<Texture2D>("CardFlips/flip_diable") == null) missingArt.Add("CardFlips/flip_diable");
-            Check(missingArt.Count == 0, "les 12 dessins du Diable se chargent" + (missingArt.Count > 0 ? " (manquent : " + string.Join(", ", missingArt) + ")" : ""));
+            Check(missingArt.Count == 0, "les 13 dessins du Diable se chargent" + (missingArt.Count > 0 ? " (manquent : " + string.Join(", ", missingArt) + ")" : ""));
             var missingSfx = DiableSons.Where(k => Resources.Load<AudioClip>("Audio/Sons/" + k) == null).ToList();
             Check(missingSfx.Count == 0, "les 4 bruits du Diable se chargent" + (missingSfx.Count > 0 ? " (manquent : " + string.Join(", ", missingSfx) + ")" : ""));
             var d0 = View(buyer).flow.hotel.devil;
@@ -1662,6 +1663,7 @@ namespace Deck.UI
             yield return Shot("../diable/unity_diable_vendu.png");
             // en quittant l'hôtel : l'avis « Le pacte », le même pour tous, qui ne nomme personne
             int witness = _c.Authority.Players.First(p => p != buyer && p != poss);
+            var doorWas = game.Grid != null ? game.Grid.Door : null;
             foreach (int p in _c.Authority.Players) _c.Authority.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.HotelReady));
             _c.SelectSeat(witness); Settle(); yield return new WaitForSecondsRealtime(1.0f);
             var fw = View(witness).flow;
@@ -1675,9 +1677,19 @@ namespace Deck.UI
                 string said = string.Join(" ", fw.grid.lines.Take(Deck.Rules.Flow.ArcanaGame.PactLines.Length));
                 string nb = fw.seats.First(x => x.player == buyer).name, np = fw.seats.First(x => x.player == poss).name;
                 Check(!said.Contains(nb) && !said.Contains(np), "l'avis ne nomme ni celui qui a signé (" + nb + "), ni l'ancien possédé (" + np + ")");
+                // Loïc, 13 décembre : la Porte de l'étage change de place ; l'avis le dit, dans la chambre du Diable (lieu_pacte)
+                var door = game.Grid.Door;
+                var gb = View(buyer).flow.grid;
+                Check(doorWas != null && door != doorWas && fw.grid.lines.Contains(Deck.Rules.Flow.ArcanaGame.PactDoorLine),
+                    "la Porte de l'étage a changé de place (" + (doorWas != null ? doorWas.X + "," + doorWas.Y : "?") + " → " + door.X + "," + door.Y + ") et l'avis le dit");
+                Check(gb != null && gb.doorX == door.X && gb.doorY == door.Y && fw.grid.doorX < 0,
+                    "le nouveau possédé voit la nouvelle place de la Porte, la table ne la voit pas");
+                Check(Screen.DebugMapSceneId == "lieu_pacte", "l'avis « Le pacte » s'affiche dans la chambre 145, le contrat signé au mur (lieu « " + Screen.DebugMapSceneId + " »)");
             }
             else Check(View(witness).flow != null, "partie à chapitres : l'avis du pacte passe dans le journal");
             yield return Shot("../diable/unity_diable_annonce.png");
+            // l'avis le plus long : celui de l'acheteur, qui lit en plus sa ligne à lui (la nouvelle place de la Porte)
+            if (grid) { _c.SelectSeat(buyer); Settle(); yield return new WaitForSecondsRealtime(0.6f); yield return Shot("../diable/unity_diable_annonce_acheteur.png"); }
             _c.SelectSeat(me);
             _c.botsForOtherSeats = botsD;
             Settle();

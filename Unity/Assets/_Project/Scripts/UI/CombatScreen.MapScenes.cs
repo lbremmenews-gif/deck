@@ -32,6 +32,8 @@ namespace Deck.UI
             { "Le Trésor", "lieu_tresor" }, { "La Carte au trésor", "lieu_carte_tresor" }, { "Le Gardien parle", "lieu_gardien" },
             { "La Porte", "lieu_porte" }, { "La Porte de l'étage", "lieu_porte" }, { "La Cloche", "lieu_cloche" }, { "Case faussée", "lieu_faussee" },
             { "La nuée", "lieu_nuee" },
+            // l'avis du pacte du Diable (ArcanaGame.Devil.cs) : sa chambre, le contrat signé au mur (Resources/Scenes/scene_lieu_pacte.json, écrit à la main)
+            { "Le pacte", "lieu_pacte" },
         };
 
         /// <summary>Pour les tests : le lieu de la carte à l'écran (« lieu_peage »…), dans un vote, un compte rendu ou un avis.</summary>
