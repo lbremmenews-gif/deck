@@ -2603,17 +2603,17 @@ namespace Deck.UI
             if (View(me).flow.phase == Move && View(me).flow.grid.dirs.Count > 0)
             {
                 int d = View(me).flow.grid.dirs[0];
+                // la flèche choisie pleine, les autres pâles : les robots votent avant moi et le pas part dès mon clic, on la montre donc
+                // choisie avant de cliquer (CombatScreen.DebugForceMyDir), le temps d'une capture
+                CombatScreen.DebugForceMyDir = d; _c.SelectSeat(me);
+                SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.4f);
+                yield return Shot("../grande-carte/unity_direction_choisie.png");
+                CombatScreen.DebugForceMyDir = -1; _c.SelectSeat(me);
+                yield return new WaitForSecondsRealtime(0.2f);
                 yield return Click(Screen.DebugTargetStage("grid:case" + d));
                 yield return new WaitForSecondsRealtime(0.5f);
                 PlayerView v2 = View(me);
                 Check(v2.flow.phase != Move || v2.flow.grid.steps > 0 || (me < v2.flow.grid.votes.Count && v2.flow.grid.votes[me] == d), "un clic sur une case voisine montre cette direction");
-                // le vote encore ouvert (les robots n'ont pas tous montré) : la flèche choisie pleine, les autres pâles
-                if (v2.flow.phase == Move && me < v2.flow.grid.votes.Count && v2.flow.grid.votes[me] == d)
-                {
-                    SendMouse(new Vector2(1500f, 760f), false, false); yield return new WaitForSecondsRealtime(0.3f);
-                    yield return Shot("../grande-carte/unity_direction_choisie.png");
-                }
-                else Debug.Log("[CLIC] direction : le pas est parti aussitôt (les robots avaient voté), pas de capture de la flèche choisie");
                 // si les robots avaient déjà voté, le pas part aussitôt : on photographie l'arrivée, pas la transition
                 Settle(); yield return new WaitForSecondsRealtime(0.6f); Settle(); yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot("../grande-carte/unity_direction_votee.png");

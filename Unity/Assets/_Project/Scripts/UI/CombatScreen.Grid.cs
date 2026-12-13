@@ -1168,6 +1168,7 @@ namespace Deck.UI
             string motif = g.floors > 1 && g.theme >= 1 && g.theme <= 6 ? "motif_etage_" + g.theme : null;
             List<F.GridAnnounceV> lit = g.announces.Where(a => !a.old && _gridChecked.Contains(GridAnnKey(a))).ToList();
             int myDir = vote && me >= 0 && me < g.votes.Count ? g.votes[me] : -2;
+            if (vote && DebugForceMyDir >= 0) myDir = DebugForceMyDir;
             Sprite sheetArt = intro && _art != null ? _art.Ui("plateau_feuille") : null;
             Image sheet = GridBox(parent, sheetArt != null ? Color.white : GridDark, "Plateau");
             if (sheetArt != null)
@@ -1341,15 +1342,19 @@ namespace Deck.UI
             }
         }
 
+        /// <summary>Tests (lot V) : montre cette direction comme choisie par moi pendant le vote (−1 : le vrai vote).</summary>
+        public static int DebugForceMyDir = -1;
+
         /// <summary>
         /// La taille et la place (distance au centre de la case) des flèches de direction. Mesuré sur la capture du PC du 13 décembre
         /// (carte de 7, case de 95) : la tête de l'épingle monte à 0,384 de la case, le bord dessiné de la case voisine commence à
         /// cell − 0,468 de la case ; l'image picto_fleche va de 0,383 (bout de la tige) à 0,398 (pointe) de sa taille autour de son centre.
-        /// La flèche tient entre les deux, avec 2 px côté épingle et 1,5 px côté voisine ; au plus 32 (carte de 5 : 39, de 7 : 28, de 9 : 20).
+        /// La flèche tient entre les deux, avec 2 px côté épingle et 3 px côté voisine ; au plus 32 (carte de 5 : 37, de 7 : 26, de 9 : 18).
         /// </summary>
         private static void GridArrowFit(float s, float cell, float kk, out float size, out float off)
         {
-            float inner = 0.384f * s + 2f, tip = cell - 0.468f * s - 1.5f;
+            // 3 px côté voisine : son bord dessiné ondule, à 1,5 la flèche de l'ouest le touchait (PC, 13 décembre)
+            float inner = 0.384f * s + 2f, tip = cell - 0.468f * s - 3f;
             size = Mathf.Clamp((tip - inner) / 0.781f, 12f, 32f * kk);
             off = inner + 0.383f * size + Mathf.Max(0f, (tip - inner) - 0.781f * size) * 0.5f;
         }
