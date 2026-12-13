@@ -1,0 +1,118 @@
+{
+ "id": "pyramides",
+ "layout": "objets",
+ "decor": "scene_pyramides",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_pyramides_bloc",
+   "x": 230,
+   "y": 805,
+   "w": 300,
+   "h": 170,
+   "tagX": 230,
+   "tagY": 950,
+   "tagW": 330,
+   "tagH": 110,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "gros_coup"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_pyramides_chaise_longue",
+   "x": 665,
+   "y": 740,
+   "w": 330,
+   "h": 280,
+   "tagX": 640,
+   "tagY": 950,
+   "tagW": 330,
+   "tagH": 110,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "souffle"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_rais"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 790,
+   "y": 250,
+   "w": 840,
+   "h": 840,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 8,
+   "rotT": 30,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.3,
+   "alphaT": 5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_pyramides_chaleur_0",
+    "scene_pyramides_chaleur_1"
+   ],
+   "durees": [
+    0.4,
+    0.4
+   ],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 685,
+   "w": 880,
+   "h": 90,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.3,
+   "alphaT": 2,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_pyramides_soucoupe"
+   ],
+   "durees": [
+    6
+   ],
+   "sons": [
+    "ovni"
+   ],
+   "volume": 0.12,
+   "x": 450,
+   "y": 350,
+   "w": 300,
+   "h": 120,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 10,
+   "bobT": 3.2,
+   "bx": 14,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

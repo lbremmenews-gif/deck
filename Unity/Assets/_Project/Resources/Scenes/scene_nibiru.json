@@ -1,0 +1,163 @@
+{
+ "id": "nibiru",
+ "layout": "objets",
+ "decor": "scene_nibiru",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_nibiru_gateau",
+   "x": 210,
+   "y": 820,
+   "w": 280,
+   "h": 160,
+   "tagX": 210,
+   "tagY": 950,
+   "tagW": 330,
+   "tagH": 110,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "bonus"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_nibiru_pelle",
+   "x": 650,
+   "y": 760,
+   "w": 300,
+   "h": 280,
+   "tagX": 640,
+   "tagY": 950,
+   "tagW": 330,
+   "tagH": 110,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "chemin"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_halo_rouge"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 710,
+   "y": 270,
+   "w": 600,
+   "h": 600,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.4,
+   "alphaT": 3.6,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_nibiru_cendre_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 650,
+   "w": 880,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 60,
+   "bobT": 9,
+   "bx": -30,
+   "alphaMin": 0.2,
+   "alphaT": 4,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_nibiru_cendre_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 440,
+   "y": 650,
+   "w": 880,
+   "h": 700,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 80,
+   "bobT": 12,
+   "bx": -40,
+   "alphaMin": 0.1,
+   "alphaT": 5,
+   "phase": 2,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_nibiru_planete"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 710,
+   "y": 270,
+   "w": 300,
+   "h": 300,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": -6,
+   "bobT": 4,
+   "bx": 0,
+   "alphaMin": 0.75,
+   "alphaT": 4,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    6.8
+   ],
+   "sons": [
+    "grillons",
+    ""
+   ],
+   "volume": 0.2,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  }
+ ]
+}

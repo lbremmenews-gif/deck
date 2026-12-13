@@ -1,0 +1,288 @@
+{
+ "id": "archives",
+ "layout": "objets",
+ "decor": "scene_archives",
+ "objets": [
+  {
+   "option": 0,
+   "sprite": "scene_archives_tiroir",
+   "x": 265,
+   "y": 390,
+   "w": 470,
+   "h": 200,
+   "tagX": 690,
+   "tagY": 420,
+   "tagW": 330,
+   "tagH": 122,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "feuilles"
+  },
+  {
+   "option": 1,
+   "sprite": "scene_archives_tiroirs_bas",
+   "x": 260,
+   "y": 885,
+   "w": 440,
+   "h": 230,
+   "tagX": 270,
+   "tagY": 690,
+   "tagW": 330,
+   "tagH": 122,
+   "bob": 0,
+   "bobT": 3,
+   "phase": 0,
+   "son": "feuilles"
+  }
+ ],
+ "calques": [
+  {
+   "frames": [
+    "scene_halo_or"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 690,
+   "y": 130,
+   "w": 340,
+   "h": 340,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.5,
+   "alphaT": 2.3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_or"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 690,
+   "y": 250,
+   "w": 200,
+   "h": 200,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.3,
+   "alphaT": 0.4,
+   "phase": 1,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_or"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 690,
+   "y": 330,
+   "w": 120,
+   "h": 120,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.5,
+   "alphaT": 3.1,
+   "phase": 2,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_archives_feuille_0"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 690,
+   "y": 360,
+   "w": 260,
+   "h": 320,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 14,
+   "rotT": 4,
+   "bob": 40,
+   "bobT": 9,
+   "bx": 18,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_archives_feuille_1"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 690,
+   "y": 360,
+   "w": 260,
+   "h": 320,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": -18,
+   "rotT": 5,
+   "bob": -34,
+   "bobT": 11,
+   "bx": -22,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 3,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_archives_feuille_2"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 690,
+   "y": 360,
+   "w": 260,
+   "h": 320,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 10,
+   "rotT": 3.4,
+   "bob": 26,
+   "bobT": 7,
+   "bx": 14,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 5,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_archives_gardien_0",
+    "scene_archives_gardien_1",
+    "scene_archives_gardien_0"
+   ],
+   "durees": [
+    6,
+    1.3,
+    0.1
+   ],
+   "sons": [
+    "",
+    "paupiere",
+    ""
+   ],
+   "volume": 0.25,
+   "x": 695,
+   "y": 665,
+   "w": 310,
+   "h": 210,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_archives_zzz"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 810,
+   "y": 555,
+   "w": 140,
+   "h": 110,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 6,
+   "bobT": 2.5,
+   "bx": 0,
+   "alphaMin": 0.15,
+   "alphaT": 2.5,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "scene_halo_feu"
+   ],
+   "durees": [],
+   "sons": [],
+   "volume": 0.4,
+   "x": 830,
+   "y": 680,
+   "w": 340,
+   "h": 340,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 0.6,
+   "alphaT": 0.7,
+   "phase": 0,
+   "devant": false
+  },
+  {
+   "frames": [
+    "",
+    ""
+   ],
+   "durees": [
+    0.2,
+    4
+   ],
+   "sons": [
+    "ronflement",
+    ""
+   ],
+   "volume": 0.2,
+   "x": 0,
+   "y": 0,
+   "w": 1,
+   "h": 1,
+   "px": 0.5,
+   "py": 0.5,
+   "rot": 0,
+   "rotT": 4,
+   "bob": 0,
+   "bobT": 3,
+   "bx": 0,
+   "alphaMin": 1,
+   "alphaT": 3,
+   "phase": 0.3,
+   "devant": false
+  }
+ ]
+}

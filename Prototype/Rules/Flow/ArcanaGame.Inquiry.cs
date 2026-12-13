@@ -1,0 +1,333 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Deck.Rules.Arcana;
+
+namespace Deck.Rules.Flow
+{
+    // L'enquête, tout au long de la partie (demande de Loïc du 8 décembre : « il manque le côté enquête pour découvrir qui est le traître »).
+    //  - Après chaque combat gagné : un procès-verbal public (qui a fait quoi) et UNE piste, vraie, glissée à un seul joueur.
+    //    La piste dit où le possédé n'est pas dans ce procès-verbal ; elle écarte donc un ou deux joueurs. Le porteur la répète, ou ment.
+    //  - À tout moment : chacun peut épingler un soupçon sur un joueur, à la vue de tous. Le plus soupçonné ne reçoit pas de piste.
+    //  - Le carnet recoupe tout seul : pour chaque joueur, combien de mes fiches l'écartent.
+    public sealed partial class ArcanaGame
+    {
+        public const int KindPiste = 3;
+        public const int StatDamage = 0, StatHelp = 1, StatHurt = 2, StatCards = 3, StatIdle = 4, StatHeldUp = 5, StatCover = 6, StatJail = 7, StatCount = 8;
+        public const int FormNotFirst = 0, FormNotLast = 1, FormTopTwo = 2, FormBottomTwo = 3;
+        public const int PinsToBeShunned = 2;
+        public const int ReportsKept = 12;
+
+        private sealed class FightLog { public int Number; public int[][] Stats = new int[StatCount][]; public int Holder = -1; public FightReportV View; }
+
+        private readonly List<FightLog> _fightLogs = new List<FightLog>();
+        private int[] _pin = new int[0];
+        private bool[][] _notes = new bool[0][];   // _notes[moi][lui] : j'ai noté que je l'écarte (privé)
+        private int _pisteTurn;
+        private Rng _inqRng = new Rng(77);
+
+        private void InitInquiry(ulong seed)
+        {
+            _pin = Enumerable.Repeat(-1, N).ToArray();
+            _notes = Enumerable.Range(0, N).Select(_ => new bool[N]).ToArray();
+            _inqRng = new Rng(seed * 2654435761UL + 99);
+            _pisteTurn = _inqRng.Next(Math.Max(1, N));
+        }
+
+        private int PinOf(int seat) => seat >= 0 && seat < _pin.Length ? _pin[seat] : -1;
+        private int PinnedBy(int seat) => _pin.Count(x => x == seat);
+
+        /// Pour les tests : la dernière piste glissée (porteur, joueurs écartés), ou null.
+        public (int holder, List<int> cleared)? LastPiste()
+        {
+            FightLog f = _fightLogs.LastOrDefault();
+            if (f == null || f.Holder < 0) return null;
+            Fiche p = _carnet[f.Holder].LastOrDefault(x => x.Kind == KindPiste && x.Answer == f.Number);
+            return p == null ? ((int, List<int>)?)null : (f.Holder, ClearedBy(p));
+        }
+
+        /// Les joueurs qu'une piste écarte, d'après le procès-verbal du combat. Null si le procès-verbal ne permet pas de la formuler (égalité à la frontière).
+        private List<int> PisteCleared(FightLog f, int stat, int form)
+        {
+            if (f == null || stat < 0 || stat >= StatCount || N < 3) return null;
+            int[] v = f.Stats[stat];
+            List<int> o = Enumerable.Range(0, N).OrderByDescending(i => v[i]).ToList();
+            switch (form)
+            {
+                case FormNotFirst: return v[o[0]] > v[o[1]] ? new List<int> { o[0] } : null;
+                case FormNotLast: return v[o[N - 1]] < v[o[N - 2]] ? new List<int> { o[N - 1] } : null;
+                case FormTopTwo: return N >= 4 && v[o[1]] > v[o[2]] ? o.Skip(2).OrderBy(i => i).ToList() : null;
+                case FormBottomTwo: return N >= 4 && v[o[N - 2]] < v[o[N - 3]] ? o.Take(N - 2).OrderBy(i => i).ToList() : null;
+            }
+            return null;
+        }
+
+        /// Les joueurs qu'une fiche écarte (piste, ou Flair), si on la croit.
+        private List<int> ClearedBy(Fiche f) => f.Cleared ?? (f.Cleared = ComputeCleared(f));
+
+        private List<int> ComputeCleared(Fiche f)
+        {
+            if (f.Kind == KindPiste) return PisteCleared(_fightLogs.FirstOrDefault(x => x.Number == f.Answer), f.A, f.B) ?? new List<int>();
+            if (f.Kind == KindFlair)
+                return f.Answer == 0 ? new List<int> { f.A, f.B }.Where(i => i >= 0).ToList() : Enumerable.Range(0, N).Where(i => i != f.A && i != f.B).ToList();
+            return new List<int>();
+        }
+
+        private static readonly string[] StatMost = { "porté le plus de dégâts", "donné le plus d'armure et de soins", "perdu le plus de PV", "joué le plus de cartes", "laissé le plus d'énergie sur la table", "fait attendre l'Assaut général le plus souvent", "le plus couvert le héros que la Main visait seul", "le plus frappé la Main pour libérer un allié enfermé" };
+        private static readonly string[] StatLeast = { "porté le moins de dégâts", "donné le moins d'armure et de soins", "perdu le moins de PV", "joué le moins de cartes", "laissé le moins d'énergie sur la table", "fait attendre l'Assaut général le moins souvent", "le moins couvert le héros que la Main visait seul", "le moins frappé la Main pour libérer un allié enfermé" };
+
+        /// La piste dit le fait, jamais les noms (Loïc, 8 décembre : « il ne faut pas donner la réponse au joueur, ça suffit de dire
+        /// que c'est le joueur qui a le moins de cartes »). À chacun de retrouver qui, dans le procès-verbal du combat.
+        private string PisteText(int stat, int form, int fight)
+        {
+            string head = "Combat n° " + fight + " : ";
+            if (form == FormNotFirst || form == FormNotLast)
+                return head + "le possédé n'est pas celui qui a " + (form == FormNotFirst ? StatMost : StatLeast)[stat] + ".";
+            return head + "le possédé est l'un des deux qui ont " + (form == FormTopTwo ? StatMost : StatLeast)[stat] + ".";
+        }
+
+        /// Fin d'un combat gagné : le procès-verbal est affiché, et la Taupe glisse une piste à un joueur.
+        private void EndFightInquiry(ArcanaCombat k)
+        {
+            var f = new FightLog { Number = _fightLogs.Count + 1 };
+            f.Stats[StatDamage] = _led.Select(l => l.FDamage).ToArray();
+            f.Stats[StatHelp] = _led.Select(l => l.FHelp).ToArray();
+            f.Stats[StatHurt] = _led.Select(l => l.FHurt).ToArray();
+            f.Stats[StatCards] = _led.Select(l => l.FCards).ToArray();
+            f.Stats[StatIdle] = _led.Select(l => l.FIdle).ToArray();
+            // les deux compteurs du fil combat : qui a fait attendre l'Assaut général, qui a couvert le héros montré du doigt par la Main de Dieu
+            f.Stats[StatHeldUp] = new int[N]; f.Stats[StatCover] = new int[N]; f.Stats[StatJail] = new int[N];
+            if (k != null)
+                for (int h = 0; h < k.Heroes.Count; h++)
+                {
+                    int seat = SeatOf(h);
+                    if (seat < 0 || seat >= N) continue;
+                    f.Stats[StatHeldUp][seat] = k.Heroes[h].AssaultHeldUp; f.Stats[StatCover][seat] = k.Heroes[h].ShownCover; f.Stats[StatJail][seat] = k.Heroes[h].JailBreak;
+                }
+            _fightLogs.Add(f);
+
+            // à qui le tour : on tourne, en sautant celui que la table soupçonne le plus (s'il est seul en tête, avec au moins deux épingles)
+            int shunned = -1, most = _pin.Length == 0 ? 0 : Enumerable.Range(0, N).Max(PinnedBy);
+            if (most >= PinsToBeShunned && Enumerable.Range(0, N).Count(i => PinnedBy(i) == most) == 1) shunned = Enumerable.Range(0, N).First(i => PinnedBy(i) == most);
+            int holder = _pisteTurn % N;
+            if (holder == shunned) holder = (holder + 1) % N;
+            _pisteTurn = holder + 1;
+
+            int P = Run.Possessed;
+            var cands = new List<(int stat, int form, int w)>();
+            for (int s = 0; s < StatCount; s++)
+                for (int form = 0; form < 4; form++)
+                {
+                    List<int> c = PisteCleared(f, s, form);
+                    if (c == null || c.Contains(P)) continue;                       // une piste est toujours vraie
+                    if (holder != P && c.All(i => i == holder)) continue;           // elle doit apprendre quelque chose à celui qui la reçoit
+                    cands.Add((s, form, form <= FormNotLast ? 2 : 1));
+                }
+            if (cands.Count == 0)
+            {
+                Say("piste", "Combat n° " + f.Number + " : la Taupe a balayé, et n'a rien trouvé.", 0, -1, "piste_rien");
+                Narrate("piste_rien");
+                return;
+            }
+            int roll = _inqRng.Next(cands.Sum(c => c.w)), pick = 0;
+            while (roll >= cands[pick].w) { roll -= cands[pick].w; pick++; }
+            f.Holder = holder;
+            Say("piste", "Combat n° " + f.Number + " : la Taupe a trouvé quelque chose. Elle le glisse à " + NameOf(holder) + ".", 0, -1, "piste");
+            Narrate("piste");
+            GiveFiche(holder, new Fiche { Night = _night, Kind = KindPiste, A = cands[pick].stat, B = cands[pick].form, Answer = f.Number });
+        }
+
+        /// La question de la nuit : une piste de plus sur un combat choisi. Retouchée, elle ment : elle écarte le possédé (et l'encre est fraîche).
+        private Fiche NightPiste(int seat, int fight, bool lie, out bool lied)
+        {
+            lied = false;
+            int P = Run.Possessed;
+            // le combat demandé d'abord, puis les autres du plus récent au plus ancien si la Taupe n'a plus rien à en dire
+            foreach (FightLog f in _fightLogs.OrderBy(x => x.Number == fight ? 0 : 1).ThenByDescending(x => x.Number))
+            {
+                var cands = new List<(int stat, int form, int w)>();
+                for (int s = 0; s < StatCount; s++)
+                    for (int form = 0; form < 4; form++)
+                    {
+                        List<int> c = PisteCleared(f, s, form);
+                        if (c == null || c.Contains(P) != lie) continue;
+                        if (!lie && seat != P && c.All(i => i == seat)) continue;
+                        if (_carnet[seat].Any(x => x.Kind == KindPiste && x.Answer == f.Number && x.A == s && x.B == form)) continue;
+                        cands.Add((s, form, form <= FormNotLast ? 2 : 1));
+                    }
+                if (cands.Count == 0) continue;
+                int roll = _inqRng.Next(cands.Sum(c => c.w)), pick = 0;
+                while (roll >= cands[pick].w) { roll -= cands[pick].w; pick++; }
+                lied = lie;
+                return new Fiche { Night = _night, Kind = KindPiste, A = cands[pick].stat, B = cands[pick].form, Answer = f.Number, Nightly = true };
+            }
+            // rien à falsifier : la retouche tombe à l'eau, la Taupe dit vrai
+            return lie ? NightPiste(seat, fight, false, out _) : null;
+        }
+
+        // ----- Les pistes gagnées dans un événement (« l'enquête ou la puissance du deck », demande de Loïc du 8 décembre) -----
+
+        private readonly List<Fiche> _publicPistes = new List<Fiche>();
+
+        /// Une piste vraie pour ce joueur seul, sur un combat déjà joué (le plus récent d'abord). Comme une piste d'après combat : sûre, jamais retouchée.
+        /// « announce » : la table lit « la Taupe glisse une piste à X » (faux pour les casiers, où l'on ne doit pas savoir qui a pris l'enveloppe).
+        /// Rend faux s'il n'y a plus rien de neuf à dire (aucun combat joué, ou tout a déjà été dit à ce joueur).
+        public bool GivePisteTo(int seat, bool announce = true)
+        {
+            if (!CluesOn || seat < 0 || seat >= N || _fightLogs.Count == 0) return false;
+            Fiche f = NightPiste(seat, _fightLogs[_fightLogs.Count - 1].Number, false, out _);
+            if (f == null) return false;
+            f.Nightly = false;
+            if (announce) Say("piste", "La Taupe glisse une piste à " + NameOf(seat) + ".", 0, -1, "piste_designe");
+            GiveFiche(seat, f);
+            return true;
+        }
+
+        /// Une piste vraie lue par toute la table : personne ne peut la déformer. Elle reste affichée (view.publicPistes). Rend faux s'il n'y a rien de neuf à dire.
+        public bool ShowPublicPiste()
+        {
+            if (!CluesOn || _fightLogs.Count == 0) return false;
+            int P = Run.Possessed;
+            foreach (FightLog f in Enumerable.Reverse(_fightLogs))
+            {
+                var cands = new List<(int stat, int form, int w)>();
+                for (int s = 0; s < StatCount; s++)
+                    for (int form = 0; form < 4; form++)
+                    {
+                        List<int> c = PisteCleared(f, s, form);
+                        if (c == null || c.Contains(P)) continue;
+                        if (_publicPistes.Any(x => x.Answer == f.Number && x.A == s && x.B == form)) continue;
+                        cands.Add((s, form, form <= FormNotLast ? 2 : 1));
+                    }
+                if (cands.Count == 0) continue;
+                int roll = _inqRng.Next(cands.Sum(c => c.w)), pick = 0;
+                while (roll >= cands[pick].w) { roll -= cands[pick].w; pick++; }
+                var fi = new Fiche { Night = _night, Kind = KindPiste, A = cands[pick].stat, B = cands[pick].form, Answer = f.Number };
+                _publicPistes.Add(fi);
+                Say("piste", "La Taupe lit une piste à voix haute, pour toute la table. " + FicheText(fi.Kind, fi.A, fi.B, fi.Answer), 0, -1, "piste_publique");
+                return true;
+            }
+            return false;
+        }
+
+        // ----- Sous la porte : les pistes sans annonce (demande de Loïc du 8 décembre : « que le traître puisse glisser de fausses pistes ») -----
+        // Après un combat, il arrive qu'un joueur trouve une piste sous sa porte, sans que la table le sache. Une fois sur deux elle vient de la Taupe (vraie).
+        // Le possédé peut en glisser une de son choix (une tous les deux combats) : elle arrive au même moment, et rien ne la distingue.
+
+        public const int DoorOdds = 2;              // un combat sur deux, la Taupe glisse une vraie piste sous une porte
+        public const int FightsPerPlant = 2;        // le possédé gagne une fausse piste tous les deux combats
+        public const int SharesPerChapter = 1;
+
+        private readonly List<(int target, Fiche f)> _plantQueue = new List<(int, Fiche)>();
+        private int _plantsUsed;
+        private int[] _shares = new int[0];
+
+        private int PlantsLeft => Math.Max(0, (_fightLogs.Count + 1) / FightsPerPlant - _plantsUsed);
+        private int SharesOf(int seat) => seat >= 0 && seat < _shares.Length ? _shares[seat] : 0;
+        private void RefillShares() { _shares = Enumerable.Repeat(SharesPerChapter, Math.Max(N, 0)).ToArray(); }
+
+        /// Le possédé glisse une piste de son choix sous la porte d'un joueur. Elle doit coller à un procès-verbal ; vraie ou fausse, c'est lui qui choisit.
+        private bool Plant(int p, int target, int[] q)
+        {
+            if (!CluesOn || p != Run.Possessed || target < 0 || target >= N || target == p || q == null || q.Length < 3 || PlantsLeft <= 0) return false;
+            if (PisteCleared(_fightLogs.FirstOrDefault(x => x.Number == q[2]), q[0], q[1]) == null) return false;
+            _plantsUsed++;
+            _plantQueue.Add((target, new Fiche { Night = _night, Kind = KindPiste, A = q[0], B = q[1], Answer = q[2], Slipped = true }));
+            return true;
+        }
+
+        /// Après le combat : ce qui attendait sous les portes. Rien de public.
+        private void DeliverDoor()
+        {
+            if (_fightLogs.Count == 0) return;
+            if (_inqRng.Next(DoorOdds) == 0)
+            {
+                int holder = _fightLogs[_fightLogs.Count - 1].Holder, seat = _inqRng.Next(N);
+                if (seat == holder) seat = (seat + 1) % N;
+                Fiche real = NightPiste(seat, _fightLogs[_fightLogs.Count - 1].Number, false, out _);
+                if (real != null) { real.Nightly = false; real.Slipped = true; GiveFiche(seat, real); }
+            }
+            foreach ((int target, Fiche f) in _plantQueue) GiveFiche(target, f);
+            _plantQueue.Clear();
+        }
+
+        /// Montrer une de ses fiches à un autre joueur : il en reçoit la copie exacte (une preuve, pas une parole). Une fois par chapitre ; personne d'autre ne le sait (Loïc, 11 déc. : « pas besoin que les autres sachent »).
+        private bool Share(int p, int index, int target)
+        {
+            if (!CluesOn || target < 0 || target >= N || target == p || SharesOf(p) <= 0 || index < 0 || index >= _carnet[p].Count) return false;
+            Fiche f = _carnet[p][index];
+            _shares[p]--;
+            // privé : celui qui la reçoit (l'écran lui fait tomber un billet) et celui qui la montre ; les autres n'en savent rien (Loïc, 11 déc.)
+            _events.Add(new FlowEvent { kind = "partage", text = NameOf(p) + " te montre une fiche.", vis = 1, forPlayer = target, key = "partage", actor = p, target = target });
+            _events.Add(new FlowEvent { kind = "partage", text = ArcanaCombat.Tidy("Tu montres une fiche à " + NameOf(target) + "."), vis = 1, forPlayer = p, key = "partage", actor = p, target = target });
+            GiveFiche(target, new Fiche { Night = f.Night, Kind = f.Kind, A = f.A, B = f.B, Answer = f.Answer, Nightly = f.Nightly, Slipped = f.Slipped, From = f.From >= 0 ? f.From : p });
+            return true;
+        }
+
+        private void FillDoor(FlowView v, int seat)
+        {
+            if (seat != Run.Possessed) return;
+            v.plantsLeft = PlantsLeft;
+            if (v.plantsLeft <= 0) return;
+            foreach (FightLog f in _fightLogs.Skip(Math.Max(0, _fightLogs.Count - 3)))
+                for (int s = 0; s < StatCount; s++)
+                    for (int form = 0; form < 4; form++)
+                    {
+                        List<int> c = PisteCleared(f, s, form);
+                        if (c != null) v.plantOptions.Add(new PlantOptionV { fight = f.Number, stat = s, form = form, text = PisteText(s, form, f.Number), lie = c.Contains(seat) });
+                    }
+        }
+
+        /// Épingler un soupçon, à la vue de tous (a = joueur, -1 pour retirer son épingle).
+        private bool Pin(int p, int target)
+        {
+            if (!CluesOn || _pin.Length != N || target == p || target < -1 || target >= N || _pin[p] == target) return false;
+            _pin[p] = target;
+            Say("soupcon", target < 0 ? NameOf(p) + " retire son épingle." : NameOf(p) + " épingle un soupçon sur " + NameOf(target) + ".", 0, -1, "soupcon");
+            if (target >= 0) Narrate("soupcon");
+            return true;
+        }
+
+        private void ClearPins() { for (int i = 0; i < _pin.Length; i++) _pin[i] = -1; foreach (bool[] n in _notes) Array.Clear(n, 0, n.Length); }
+
+        /// Noter pour soi seul qu'on écarte un joueur (bascule). Rien n'est dit à la table : c'est le joueur qui tient son enquête,
+        /// le jeu ne coche plus rien à sa place.
+        private bool Note(int p, int target)
+        {
+            if (!CluesOn || _notes.Length != N || target == p || target < 0 || target >= N) return false;
+            _notes[p][target] = !_notes[p][target];
+            return true;
+        }
+
+        private void FillInquiry(FlowView v, int seat)
+        {
+            FillDoor(v, seat);
+            for (int i = 0; i < N; i++)
+            {
+                var row = new BoardRowV { player = i, pin = PinOf(i), pinnedBy = PinnedBy(i) };
+                // seul le Flair coche tout seul (sa réponse nomme déjà les joueurs) ; une piste ne coche rien : au joueur de lire le procès-verbal
+                if (seat < _carnet.Length) row.cleared = _carnet[seat].Count(f => f.Kind == KindFlair && ClearedBy(f).Contains(i));
+                if (seat >= 0 && seat < _notes.Length) row.noted = _notes[seat][i];
+                v.board.Add(row);
+            }
+            // les derniers procès-verbaux, et ceux dont parlent mes pistes ou les dépositions : une piste doit toujours pouvoir se vérifier
+            var wanted = new HashSet<int>();
+            if (seat >= 0 && seat < _carnet.Length) foreach (Fiche fi in _carnet[seat]) if (fi.Kind == KindPiste) wanted.Add(fi.Answer);
+            if (_depo != null) foreach (Fiche d in _depo) if (d != null && d.Kind == KindPiste) wanted.Add(d.Answer);
+            foreach (Fiche pp in _publicPistes) { wanted.Add(pp.Answer); v.publicPistes.Add(FicheOf(pp, -1)); }
+            for (int k = 0; k < _fightLogs.Count; k++)
+            {
+                FightLog f = _fightLogs[k];
+                if (k < _fightLogs.Count - ReportsKept && !wanted.Contains(f.Number)) continue;
+                if (f.View == null || f.View.holder != f.Holder)
+                {
+                    var r = new FightReportV { number = f.Number, holder = f.Holder };
+                    for (int i = 0; i < N; i++)
+                        r.rows.Add(new FightRowV { player = i, damage = f.Stats[StatDamage][i], help = f.Stats[StatHelp][i], hpLost = f.Stats[StatHurt][i], cards = f.Stats[StatCards][i], energyLeft = f.Stats[StatIdle][i], heldUp = f.Stats[StatHeldUp][i], cover = f.Stats[StatCover][i], jailBreak = f.Stats[StatJail][i] });
+                    f.View = r;
+                }
+                v.reports.Add(f.View);
+            }
+        }
+    }
+}
