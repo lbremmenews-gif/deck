@@ -341,6 +341,33 @@
     if (t >= 3) spark(ctx, r, sx + 14, q.top + 22, 0.6, YELLOW);
     if (t >= 4) { spark(ctx, r, sx + 4, q.top + 66, 0.7, YELLOW); spark(ctx, r, q.x - q.gw - 10, q.top - 22, 0.55, YELLOW); }
   }; });
+  // « La Cuirasse » (demande de Loïc du 13 décembre : à la Forge maximale, une carte de super armure arrive dans la main du Crapaud, d'où
+  // l'armure qu'il porte sur sa carte de héros). Le Crapaud, bombé dans la cuirasse bleue de sa carte de héros (bande rouge en col, liseré
+  // doré, deux rivets, épaulières), se tape le plastron du poing (le métal sonne et brille) ; l'épée de la Forge maximale est plantée à côté.
+  S.cuirasse = (ctx, r) => {
+    paper(ctx, r);
+    const q = (() => { let o; at(ctx, 40, 4, 0, 1, () => { o = swordF(ctx, r, 4); }); return o; })();
+    [[-14, 2], [14, 2], [-24, 6], [22, 7]].forEach(d => K.line(ctx, r, [[q.x + 40 + d[0] * 0.5, G + 1], [q.x + 40 + d[0], G + d[1]]], 2, INK, 0.2));
+    spark(ctx, r, q.x + 40 + q.gw + 10, q.top - 20, 0.75, YELLOW);
+    const X = 120, k = 1.02, L = -0.05;
+    toad(ctx, r, X, G, k, { crown: -0.14, lean: L });
+    at(ctx, X, G, L, k, () => {
+      // le plastron, sous la bande rouge qui devient le col
+      K.shape(ctx, r, [[-32, -44], [44, -46], [46, -28], [32, -12], [6, -5], [-22, -12], [-32, -28]], BLUE, 3.5);
+      K.line(ctx, r, [[7, -43], [7, -8]], 2, INK, 0.3);
+      K.line(ctx, r, [[-27, -22], [-8, -15], [7, -13], [24, -15], [41, -25]], 3.5, YELLOW, 0.3);
+      [[-17, -35], [31, -36]].forEach(p => K.blob(ctx, r, p[0], p[1], 3.4, 3.4, YELLOW, 2));
+      // l'épaulière de derrière
+      K.shape(ctx, r, [[-22, -38], [-24, -54], [-38, -61], [-52, -54], [-55, -40], [-40, -35]], BLUE, 3.5);
+      // le bras plié : le poing frappe le plastron, qui sonne (un éclat jaune sous le poing) ; le métal neuf brille
+      [[[-25, -27], [-17, -39]], [[-25, -18], [-22, -23]]].forEach(g => K.line(ctx, r, g, 2.5, CREAM, 0.2));
+      bang(ctx, r, 16, -29, 0.72, YELLOW);
+      limb(ctx, r, [[38, -44], [58, -24], [26, -27]], 7, GREEN); K.blob(ctx, r, 24, -27, 7, 6.5, GREEN, 2.5);
+      // l'épaulière de devant, sur l'épaule
+      K.shape(ctx, r, [[24, -38], [26, -54], [40, -62], [55, -56], [59, -40], [44, -34]], BLUE, 3.5);
+      K.line(ctx, r, [[27, -42], [42, -40], [57, -44]], 2.5, YELLOW, 0.3);
+    });
+  };
   S.coup_d_enclume = (ctx, r) => { paper(ctx, r); angel(ctx, r, 266, 100, 0.7, { tilt: 0.15 }); toad(ctx, r, 100, G, 0.88, { mad: true, armR: -0.2, hold: hammer }); anvil(ctx, r, 184, G, 1.1); bang(ctx, r, 182, 138, 0.5, YELLOW); [[214, 112, 0.7], [232, 128, 0.6], [224, 88, 0.6], [244, 104, 0.5]].forEach(q => spark(ctx, r, q[0], q[1], q[2], RED)); };
   S.fourneau = (ctx, r) => { paper(ctx, r); toad(ctx, r, 132, G, 1.0, { mouth: true, armR: -0.5 }); K.blob(ctx, r, 138, 150, 28, 21, RED, 3); flame(ctx, r, 138, 164, 0.8); sword(ctx, r, 200, 152, 0.5, 0.8); [[196, 92], [212, 80], [226, 96]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 14, q[1] - 6]], 2.5, INK, 0.6)); };
   S.main_sur_la_garde = (ctx, r) => { paper(ctx, r); sword(ctx, r, 214, 96, Math.PI, 1.0); toad(ctx, r, 126, G, 0.95, { back: true }); limb(ctx, r, [[168, 132], [206, 100]], 7, GREEN); K.blob(ctx, r, 208, 98, 7, 7, GREEN, 2.5); };

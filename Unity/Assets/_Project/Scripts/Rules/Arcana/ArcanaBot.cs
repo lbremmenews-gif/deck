@@ -587,6 +587,8 @@ namespace Deck.Rules.Arcana
                 }
             }
             if (d.Kind == CardKind.Pouvoir && d.Passive != PassiveKind.None) s += (k.Round <= 2 ? 11 : k.Round <= 5 ? 7 : 3) + d.Cost * 1.5;
+            // La Cuirasse : de l'Armure à chaque tour, autant que la Forge ; une seconde ne sert à rien
+            if (d.Passive == PassiveKind.ForgeArmor) s += h.Has(PassiveKind.ForgeArmor) ? -30 : 10 + h.Forge * 0.6;
             if (tf != null && tf.Marks[(int)Suit.Coupe] > 0 && !h.AveuUsed.Contains(tf.Id)) s += ArmorValue(k, h, tf.Marks[(int)Suit.Coupe]);
             if (st == BotStyle.Solo && d.Accord) s -= 4;
             return s;

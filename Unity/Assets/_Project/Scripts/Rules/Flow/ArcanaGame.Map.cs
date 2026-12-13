@@ -683,7 +683,7 @@ namespace Deck.Rules.Flow
                     }
                     else
                     {
-                        Notice("La Longue-Vue", new[] { "La table fouille la malle : un paquet de cartes pour chacun." });
+                        Notice("La Longue-Vue", new[] { "La table fouille la malle : " + (Run.PacksNow ? "un paquet de cartes pour chacun." : "une carte pour chacun, au choix.") });
                         StartReward(false, 1, null, false, true);
                     }
                     break;

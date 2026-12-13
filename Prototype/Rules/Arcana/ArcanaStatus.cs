@@ -71,6 +71,7 @@ namespace Deck.Rules.Arcana
             int sky = DuelForce(h), force = h.Force + h.TempForce + sky;
             if (force > 0) Put(l, "force", "Force", force, false, "Chacune de ses attaques fait +" + force + " dégât" + (force > 1 ? "s" : "") + (h.TempForce > 0 ? " (dont " + h.TempForce + " pour ce tour seulement)" : "") + (sky > 0 ? " (dont " + sky + " : le Ciel s'impatiente)" : "") + ".");
             // La Forge du Crapaud, en chiffre sous sa carte (question de Loïc du 9 décembre : « que le joueur sache »)
+            if (h.Has(PassiveKind.ForgeArmor)) Put(l, "cuirasse", "Cuirasse", CuirasseArmor(h), false, "À la fin de son tour, il gagne " + CuirasseArmor(h) + " Armure (" + (B.CuirassePercent == 100 ? "autant que sa Forge" : B.CuirassePercent == 50 ? "la moitié de sa Forge" : B.CuirassePercent + " % de sa Forge") + ").");
             if (h.Forge > 0) Put(l, "forge", "Forge", h.Forge, false, "L'Épée fait " + h.Forge + " dégât" + (h.Forge > 1 ? "s" : "") + " de plus, jusqu'à la fin du combat. Le chiffre écrit sur la carte « L'Épée » le compte déjà.");
             if (h.Slip > 0) Put(l, "glissant", "Glissant", h.Slip, false, h.Slip > 1 ? "Les " + h.Slip + " prochains coups d'ange sur lui passent à côté. Ne tombe pas à la fin du tour." : "Le prochain coup d'ange sur lui passe à côté. Ne tombe pas à la fin du tour.");
             if (h.Bubbles.Count > 0)

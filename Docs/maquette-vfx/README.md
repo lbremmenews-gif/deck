@@ -481,3 +481,7 @@ Refonte du possédé (Docs/POSSEDE.md). Dessins : `node yeux.js <maquettes> 1 <R
   que les yeux (96 px, y 190 ; les trois yeux passent à 120 px tous les 128) ; `porte_barre`, `porte_barre_faite` (72) dans le bouton du bas de la carte
   (à la place du sceau, anneau `oeil_vise` quand le Murmure la souffle), dans la ligne vue de toute la table au bas de la carte (barrée une fois faite)
   et à droite des yeux dans la barre du haut (x 596, 42 px). Lot YX : captures 03b à 03f.
+
+## « La Cuirasse » du Crapaud (13 décembre)
+
+Demande de Loïc : à la Forge maximale, une carte spéciale de super armure arrive dans la main du Crapaud, « d'où le fait qu'il ait une armure sur lui sur la carte ». Scène `S.cuirasse` de `cardart.js` : le Crapaud porte la cuirasse bleue de sa carte de héros à Forge 20 (bande rouge en col, liseré doré, deux rivets, deux épaulières), se tape le plastron du poing (éclat jaune, le métal neuf brille), et l'épée de la Forge maximale (`swordF(…, 4)`) est plantée à côté. Exportée par `node artsheet.js <planche.png> <dossier> 1.5 cuirasse` vers `Resources/CardArt/cuirasse.png` (486 × 336). Règle, chiffres et branchement : `Docs/COMBAT.md` (sections 5, 14, 16 et 17).

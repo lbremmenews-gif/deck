@@ -182,6 +182,12 @@ namespace Deck.Sim
             if ((v = Environment.GetEnvironmentVariable("PSIZE")) != null) cat.Balance.PackSize = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("PLONG")) != null) cat.Balance.PackSizeLong = v.Split(',').Select(int.Parse).ToArray();
             if ((v = Environment.GetEnvironmentVariable("PREM")) != null) cat.Balance.PackRemove = int.Parse(v);
+            // PAQUETS_DEBUT=k : les k premières récompenses de combat sont des paquets, ensuite une carte (-1 : des paquets toute la partie)
+            if ((v = Environment.GetEnvironmentVariable("PAQUETS_DEBUT")) != null) cat.Balance.PackEarly = int.Parse(v);
+            // CUIRASSE=n : la Forge qui fait arriver « La Cuirasse » dans la main du Crapaud (0 : jamais)
+            if ((v = Environment.GetEnvironmentVariable("CUIRASSE")) != null) cat.Balance.CuirasseForge = int.Parse(v);
+            // CUIRASSE_PCT=p : « La Cuirasse » donne p % de la Forge en Armure à chaque fin de tour (100 par défaut)
+            if ((v = Environment.GetEnvironmentVariable("CUIRASSE_PCT")) != null) cat.Balance.CuirassePercent = int.Parse(v);
             if ((v = Environment.GetEnvironmentVariable("FIRST")) != null) { int[] a = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.FirstFightHp = a[0]; cat.Balance.FirstFightDamage = a[1]; }
             // La vie rare : SOIN=apres,hotel,plafond (par défaut 0,30,1). SOIN=15,30,0 = l'ancien réglage.
             if ((v = Environment.GetEnvironmentVariable("SOIN")) != null) { int[] a = v.Split(',').Select(int.Parse).ToArray(); cat.Balance.HealAfterFightPercent = a[0]; cat.Balance.HotelHealPercent = a[1]; cat.Balance.HealOnlyFightWounds = a[2] != 0; }

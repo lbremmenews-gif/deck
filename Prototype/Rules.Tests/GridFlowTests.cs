@@ -557,6 +557,9 @@ namespace Deck.Rules.Tests
                 foreach (HeroLoadout l in g.Run.Party) { l.MaxHp = 400; }
                 int poolSeen = g.ViewFor(poss).grid.revealPool;
                 Assert.True(poolSeen > 0);
+                // les PV des trois autres au moment où il se révèle (un héros à terre compte pour 1 PV, ArcanaGame.RevealPool) : ceux du
+                // combat interrompu, pas ceux du duel (une relique de début de combat peut déjà les avoir changés)
+                int others = Enumerable.Range(0, 4).Where(x => x != poss).Sum(x => Math.Max(1, g.Combat.Heroes[x].Hp));
                 Assert.True(g.Apply(FlowIntent.Of(poss, IntentKind.Reveal)));
                 Assert.True(g.InRevelation);
                 FlowView lv = g.ViewFor(loyal), pv = g.ViewFor(poss);
@@ -570,7 +573,6 @@ namespace Deck.Rules.Tests
                 Assert.Same(g.Run.Party[poss].Deck[0], g.Duel.Rogue.Deck[0]);
                 // sa réserve de PV se mesure à la table : deux fois et demie les PV qu'il reste aux trois autres, corrigée selon son héros
                 // (il la lisait avant de se révéler)
-                int others = Enumerable.Range(0, 4).Where(x => x != poss).Sum(x => g.Duel.Table.Hero(g.Run.FinalSeats[x]).Hp);
                 int host = ArcanaGame.RevealHostPercent.TryGetValue(g.Run.Party[poss].ClassId, out int hp100) ? hp100 : 100;
                 Assert.Equal(Math.Max(ArcanaGame.RevealHpMin, others * ArcanaGame.RevealHpByFloor[Math.Min(g.Floor, 3)] / 100 * host / 100), g.Duel.Rogue.MaxHp);
                 Assert.Equal(g.Duel.Rogue.MaxHp, poolSeen);

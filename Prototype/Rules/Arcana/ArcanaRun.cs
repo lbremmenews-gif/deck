@@ -67,6 +67,8 @@ namespace Deck.Rules.Arcana
         /// La grande carte ouverte : le nombre de pas déjà faits (0 au départ). -1 : pas de grande carte (parties à chapitres).
         /// Dès qu'il vaut 0 ou plus, la force des anges et de Melchisédech suit ce chiffre (Balance.Awake...), plus la rencontre.
         public int Steps = -1;
+        /// Récompenses de combat déjà données à la table (grande carte) : les Balance.PackEarly premières sont des paquets, les suivantes une carte.
+        public int CombatRewards;
         /// Le nombre de combats déjà lancés dans cette partie (le premier est adouci : Balance.FirstFightHp / FirstFightDamage).
         public int Fights;
         /// Au combat final : pour chaque siège, l'identifiant du héros dans le combat, ou

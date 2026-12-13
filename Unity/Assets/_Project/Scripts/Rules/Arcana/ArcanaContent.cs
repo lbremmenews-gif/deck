@@ -84,6 +84,9 @@ namespace Deck.Rules.Arcana
             b.Exhaust = true;
             ArcanaCard ep = Card(c, Crapaud, Rarity.Jeton, "forge", "epee", "L'Épée", 2, A, Aim.Enemy, "Veille. {0} dégâts.", DmgS(8, Scale.Forge, 1));
             ep.Retain = true;
+            // « La Cuirasse » : elle arrive dans la main à la Forge maximale (Balance.CuirasseForge), une fois par combat (demande de Loïc du
+            // 13 décembre : « une sorte de super armure, d'où le fait qu'il ait une armure sur lui sur la carte »).
+            Power(c, Crapaud, Rarity.Jeton, "forge", "cuirasse", "La Cuirasse", 1, "À la fin de ton tour : Armure égale à ta Forge.", PassiveKind.ForgeArmor, 1, true);
             c.Add(new ArcanaCard { Id = "stigmate", ClassId = "", Rarity = Rarity.Jeton, Name = "Stigmate", Kind = CardKind.Malediction, Unplayable = true, EndTurnHpLoss = 2,
                 Text = "Injouable. Si elle est dans ta main à la fin du tour : perds 2 PV." });
             c.Add(new ArcanaCard { Id = "parasite", ClassId = "", Rarity = Rarity.Jeton, Name = "Membre fantôme", Kind = CardKind.Malediction, Unplayable = true, Exhaust = true,
@@ -429,6 +432,7 @@ namespace Deck.Rules.Arcana
             var scenes = new Dictionary<string, string>
             {
                 { "epee", "Le crapaud tient à deux pattes une épée trop grande pour lui, plantée devant lui." },
+                { "cuirasse", "Le crapaud, bombé dans une cuirasse bleue rivetée, se tape fièrement le plastron ; l'épée forgée est plantée à côté." },
                 { "coup_d_enclume", "Le crapaud abat un marteau sur une enclume ; des étincelles sautent vers l'ange." },
                 { "fourneau", "Le crapaud, ventre rougi comme un poêle, souffle sur la lame qu'il tient contre lui." },
                 { "main_sur_la_garde", "Le crapaud, de dos, pose la patte sur la garde de l'épée restée plantée dans le sol." },
