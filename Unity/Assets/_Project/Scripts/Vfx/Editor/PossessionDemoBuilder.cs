@@ -97,6 +97,74 @@ namespace Deck.Vfx.Editor
             Shot(cam, cine, 7.5f, 2, false, Path.Combine(outDir, "possession_loyal.png"));
         }
 
+        /// <summary>
+        /// Les yeux de Melchisédech sur chacun des six héros (retour de Loïc du 13 décembre : « pourquoi un seul œil ? », sur le Chien) :
+        /// une planche composée comme à une table qui a ce héros (GreyboxUI.CinemaAtlas), le héros à une place différente à chaque fois,
+        /// la séquence figée à 8 s. Écrit ArtDirection/vfx/possession_yeux_&lt;héros&gt;.png. Sans -nographics (il faut le GPU).
+        /// -executeMethod Deck.Vfx.Editor.PossessionDemoBuilder.CaptureEyes
+        /// </summary>
+        [MenuItem("Deck/Capturer les yeux de la possession")]
+        public static void CaptureEyes()
+        {
+            EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
+            Camera cam = Camera.main;
+            var cine = Object.FindFirstObjectByType<PossessionCinematic>();
+            cine.enabled = false;
+            Material mat = cine.target != null ? cine.target.sharedMaterial : null;
+            if (mat == null) throw new System.InvalidOperationException("La scène de la possession n'a pas de matériau.");
+            Texture keep = mat.GetTexture("_MainTex");
+            string outDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../../ArtDirection/vfx"));
+            Directory.CreateDirectory(outDir);
+            string[] heroes = { "rat", "crapaud", "hibou", "serpent", "poisson", "chien" };
+            var atlas = new RenderTexture(2048, 800, 0, RenderTextureFormat.ARGB32) { name = "Planche des yeux", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            try
+            {
+                for (int h = 0; h < heroes.Length; h++)
+                {
+                    int slot = h % 4;
+                    var order = new string[4];
+                    order[slot] = heroes[h];
+                    int k = 0;
+                    foreach (string o in heroes)
+                    {
+                        if (o == heroes[h]) continue;
+                        while (k < 4 && order[k] != null) k++;
+                        if (k >= 4) break;
+                        order[k] = o;
+                    }
+                    RenderTexture prev = RenderTexture.active;
+                    RenderTexture.active = atlas;
+                    GL.Clear(false, true, new Color(0.94f, 0.9f, 0.82f));
+                    GL.PushMatrix();
+                    GL.LoadPixelMatrix(0, 2048, 800, 0);
+                    for (int i = 0; i < 4; i++)
+                    {
+                        Texture2D card = HeroCard(order[i]);
+                        if (card != null) Graphics.DrawTexture(new Rect(i * 512, 0, 512, 800), card);
+                    }
+                    GL.PopMatrix();
+                    RenderTexture.active = prev;
+                    mat.SetTexture("_MainTex", atlas);
+                    cine.slots = order;
+                    Shot(cam, cine, 8.0f, slot, true, Path.Combine(outDir, "possession_yeux_" + heroes[h] + ".png"));
+                    Debug.Log("[YEUX] " + heroes[h] + " à la place " + slot + " (" + string.Join(",", order) + ") : œil de " + cine.ChosenHero);
+                }
+            }
+            finally
+            {
+                mat.SetTexture("_MainTex", keep);
+                cine.slots = null;
+                Object.DestroyImmediate(atlas);
+            }
+        }
+
+        /// <summary>La carte d'un héros, comme GreyboxArt.HeroCard : les quatre d'entrée dans Art/Placeholders, les deux à débloquer dans Resources/Heroes.</summary>
+        private static Texture2D HeroCard(string id)
+        {
+            string path = id == "poisson" || id == "chien" ? Root + "/Resources/Heroes/carte_" + id + ".png" : Root + "/Art/Placeholders/carte_" + id + ".png";
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        }
+
         private static void Shot(Camera cam, PossessionCinematic cine, float t, int chosen, bool traitor, string file)
         {
             var rt = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };

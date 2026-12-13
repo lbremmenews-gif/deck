@@ -17,6 +17,8 @@ Shader "Deck/Possession"
         _Chosen ("Carte désignée (0 à 3)", Range(0, 3)) = 2
         _Reveal ("Désigner la carte (1 traître, 0 loyal)", Range(0, 1)) = 1
         _Aspect ("Largeur / hauteur du carré", Float) = 1.7778
+        _Eye0 ("Premier œil sur la carte : x, y, taille", Vector) = (-0.0431, 0.1318, 0.046, 0)
+        _Eye1 ("Second œil sur la carte : x, y, taille", Vector) = (0.0422, 0.1327, 0.046, 0)
     }
     SubShader
     {
@@ -42,6 +44,8 @@ Shader "Deck/Possession"
                 float _Chosen;
                 float _Reveal;
                 float _Aspect;
+                float4 _Eye0;
+                float4 _Eye1;
             CBUFFER_END
 
             struct Attributes { float4 positionOS : POSITION; float2 uv : TEXCOORD0; };
@@ -174,16 +178,16 @@ Shader "Deck/Possession"
                     col = lerp(col, cc, mask);
                 }
 
-                // les yeux du héros désigné deviennent ceux de Melchisédech (positions relevées sur chaque carte)
-                float2 e0 = chosen < 0.5 ? float2(0.0404, 0.1354) : chosen < 1.5 ? float2(-0.0790, 0.1263) : chosen < 2.5 ? float2(-0.0422, 0.1318) : float2(0.0918, 0.1409);
-                float2 e1 = chosen < 0.5 ? float2(0.0404, 0.1354) : chosen < 1.5 ? float2(0.0790, 0.1263) : chosen < 2.5 ? float2(0.0422, 0.1318) : float2(0.0918, 0.1409);
-                float eSize = chosen < 0.5 ? 0.024 : chosen < 1.5 ? 0.044 : chosen < 2.5 ? 0.046 : 0.023;
+                // les DEUX yeux du héros désigné deviennent ceux de Melchisédech. Les places viennent du héros de la carte choisie
+                // (_Eye0, _Eye1 : x, y dans le repère de la carte, taille ; PossessionCinematic.EyesFor), plus de la place sur la planche :
+                // avec le Chien ou le Poisson à la table, la planche change d'ordre (retour de Loïc du 13 décembre : un seul œil, mal placé).
                 for (int m = 0; m < 2; m++)
                 {
                     float fm = float(m);
-                    float2 e = cC + InkRotate(m == 0 ? e0 : e1, rC);
+                    float4 eh = m == 0 ? _Eye0 : _Eye1;
+                    float2 e = cC + InkRotate(eh.xy, rC);
                     float born = 5.4 + 0.25 * fm;
-                    float4 ey = Eye(pw, e, eSize, rC, InkEase((t - born) / 0.3) * (1.0 - off) * reveal, float2(0.0, 0.0), INK_RED * (1.0 + 0.2 * sin(clock * 9.0)), 0.6, 1.0);
+                    float4 ey = Eye(pw, e, max(eh.z, 0.005), rC, InkEase((t - born) / 0.3) * (1.0 - off) * reveal, float2(0.0, 0.0), INK_RED * (1.0 + 0.2 * sin(clock * 9.0)), 0.6, 1.0);
                     col = lerp(col, ey.rgb * (0.93 + 0.10 * tooth), ey.a * step(born, t) * (1.0 - off) * reveal);
                 }
 

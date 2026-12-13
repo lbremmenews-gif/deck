@@ -49,6 +49,8 @@ namespace Deck.UI
 
         // HUD
         private TextMeshProUGUI _chapterT, _roundT, _corrT, _journalT, _energyT, _drawT, _discardT, _pioLabel, _defLabel, _endT;
+        /// <summary>Pour le test : le compte d'énergie, écrit dans le soleil (bas à gauche).</summary>
+        public TextMeshProUGUI DebugEnergyText;
         private Image _corrFill, _endImg;
         private Button _endBtn;
         private RectTransform _endRt, _powersRt, _journalRt;
@@ -347,10 +349,16 @@ namespace Deck.UI
             _journalT.overflowMode = TextOverflowModes.Ellipsis;
 
             // Énergie au-dessus de la pioche, en bas à gauche ; défausse en bas à droite ; fin du tour au-dessus.
+            // Le soleil plus grand (Loïc, 13 décembre : « le 3/3 sort de l'icône du soleil ») : 160 au lieu de 122, et le compte tient
+            // dans le disque crème du milieu (41 % du dessin : 64 px), en se resserrant seul pour « 10/10 ».
             Image orb = Img(_hud, "orbe_energie", "Orbe d'énergie");
-            Place(orb.rectTransform, 163, 890, 122, 122);
-            _energyT = Txt(orb.transform, "", 34, UiKit.Ink, true);
-            UiKit.Stretch(_energyT.rectTransform);
+            Place(orb.rectTransform, 163, 890, 160, 160);
+            _energyT = Txt(orb.transform, "", 32, UiKit.Ink, true);
+            Local(_energyT.rectTransform, 0, 0, 58, 44);
+            _energyT.enableAutoSizing = true; _energyT.fontSizeMin = 12; _energyT.fontSizeMax = 32;
+            _energyT.textWrappingMode = TextWrappingModes.NoWrap;
+            _energyT.margin = Vector4.zero;
+            DebugEnergyText = _energyT;
 
             Image draw = Img(_hud, "pile_pioche", "Pioche");
             Place(draw.rectTransform, 62, 1008, 72, 88);
