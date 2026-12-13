@@ -41,7 +41,7 @@ namespace Deck.UI
         private int _errors, _shots;
         private bool _fezVote, _fezFlight, _fezWorn, _fezFinal;
         private readonly HashSet<string> _hostCards = new HashSet<string>();
-        private bool _veilShot;
+        private bool _veilShot, _finalEyesSeen;
         private readonly List<string> _trail = new List<string>();
         // le guide de Salem (« -deck-guide ») : une capture par bulle, puis « COMPRIS » ; « NE PLUS M'AIDER » essayé une fois
         private readonly HashSet<string> _guides = new HashSet<string>();
@@ -244,10 +244,17 @@ namespace Deck.UI
                     if (scr != null && _gageShot == 0 && scr.DebugGageMarks > 0) { _gageShot = 1; Debug.Log("[SOLO] trait doré du Gage à " + scr.DebugGageAt.ToString("0.00")); yield return BadgeShot("gage_trait"); }
                     if (scr != null && _bothShot == 0 && scr.DebugGageMarks > 0 && scr.DebugGobbleMarks > 0) { _bothShot = 1; Debug.Log("[SOLO] trait doré " + scr.DebugGageAt.ToString("0.00") + " et croc vert " + scr.DebugGobbleAt.ToString("0.00") + " sur les barres"); yield return BadgeShot("gage_et_croc"); }
                     // le combat final tenu par moi, possédé (12 décembre) : les cartes d'hôte de mon héros dans la main de Melchisédech, et le bouton grisé des Yeux du Hibou
+                    // les trois yeux de Melchisédech (13 décembre) : au final, ceux qui restent sont des cartes en main dès le 1er tour
+                    if (cb.final && !_finalEyesSeen && v.flow.eyesOn)
+                    {
+                        _finalEyesSeen = true;
+                        Debug.Log("[SOLO] combat final : yeux de Melchisédech restants " + v.flow.eyes.Count(e => !e.lost) + " sur " + v.flow.eyes.Count + " (" + string.Join(", ", v.flow.eyes.Select(e => e.id + (e.lost ? " perdu" : ""))) + ")" + (cb.iAmBoss ? " ; je tiens Melchisédech" : ""));
+                    }
                     if (cb.final && cb.iAmBoss)
                     {
                         foreach (var hc in cb.bossHand.ToList())
                             if ((hc.id ?? "").StartsWith("hote_") && _hostCards.Add(hc.id)) { Debug.Log("[SOLO] combat final : carte d'hôte en main « " + hc.name + " » (" + hc.id + ")"); if (_hostCards.Count <= 2) yield return HoverShot(cb.bossHand.IndexOf(hc), "carte_" + hc.id); }
+                            else if ((hc.id ?? "").StartsWith("oeil_") && _hostCards.Add(hc.id)) { Debug.Log("[SOLO] combat final : œil en main « " + hc.name + " » (" + hc.id + ")"); if (!_hostCards.Any(x => x != hc.id && x.StartsWith("oeil_"))) yield return HoverShot(cb.bossHand.IndexOf(hc), "carte_" + hc.id); }
                         // les Yeux du Hibou : le robot les pose en dernier (coût 0) et parle aussitôt ; l'essai les pose d'abord, pour voir l'écran sous les Yeux (sans bouton « face cachée »)
                         var eyes = cb.announcing && !_veilShot ? cb.bossHand.Find(b => b.id == "hote_yeux" && b.playable) : null;
                         if (eyes != null)
