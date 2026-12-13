@@ -1594,7 +1594,8 @@ namespace Deck.UI
         /// Lot DI, le Diable de la chambre 145 (demande de Loïc du 12 décembre : « un personnage qui, en échange d'une grosse somme d'argent, permet
         /// de devenir traître à la place du traître ») : la porte 145 dans le hall, la bulle de Salem, la chambre, SIGNER en deux clics (le premier
         /// demande « vraiment ? »), la place qui change de main (250 pièces payées, 50 laissées à l'ancien possédé), le murmure chez l'ancien possédé,
-        /// puis l'avis « Le pacte » pour toute la table en quittant l'hôtel, qui ne nomme personne. Les films sont coupés pendant les essais.
+        /// puis l'avis « Le pacte » pour toute la table en quittant l'hôtel, qui ne nomme personne, et la Porte de l'étage qui change de place.
+        /// Sur la grande carte (comme les vraies parties ; sans elle, l'avis et la Porte ne se vérifient pas). Les films sont coupés pendant les essais.
         /// Sur demande seulement (-deck-click-lots DI). Captures ArtDirection/diable/unity_*.png.
         /// </summary>
         private static readonly string[] DiableUi = { "diable_porte", "diable_lueur", "diable_tete", "diable_paupieres", "diable_main_a", "diable_main_b", "diable_bulle", "diable_ampoule", "diable_contrat", "diable_contrat_signe" };
@@ -1603,6 +1604,7 @@ namespace Deck.UI
 
         private IEnumerator LotDiable(int me)
         {
+            bool grandD = Deck.Authority.ArcanaAuthority.GrandMapMode; Deck.Authority.ArcanaAuthority.GrandMapMode = true;   // la grande carte : la Porte, l'avis dans son lieu
             _c.NewGame(47);
             bool botsD = _c.botsForOtherSeats; _c.botsForOtherSeats = false;   // les robots attendent : ils repartiraient de l'hôtel avant nous
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
@@ -1626,7 +1628,10 @@ namespace Deck.UI
             Check(poss >= 0 && d0.open && d0.price == game.Devil.Price && d0.canSign && !d0.possessed,
                 "au Carole Hotel, la porte 145 est là : le Diable vend la place du possédé " + d0.price + " pièces, et je peux signer (ouvert " + d0.open + ", peut signer " + d0.canSign + ")");
             Check(Screen.DebugDevilHall, "la porte 145 est dans le hall, à gauche du couloir");
-            yield return new WaitForSecondsRealtime(1.6f);   // la bulle « Pssst… » part 1,4 s après l'arrivée
+            // la bulle « Pssst… » part 1,4 s après l'arrivée, reste 2 s et revient toutes les 7,5 s : la capture l'attend (temps réel)
+            float bubbleBy = Time.realtimeSinceStartup + 9f;
+            while (Screen.DebugDevilBubble < 0.99f && Time.realtimeSinceStartup < bubbleBy) yield return null;
+            Check(Screen.DebugDevilBubble >= 0.99f, "la bulle « Pssst… » se montre au-dessus de la porte 145");
             yield return Shot("../diable/unity_diable_hall.png");
             // ce qui prend le clic : la porte ; les cartes des héros, posées devant, gardent les leurs
             string atDoor = HitsAt(DiableDoor), atCard = HitsAt(new Vector2(320f, 640f));
@@ -1668,6 +1673,7 @@ namespace Deck.UI
             _c.SelectSeat(witness); Settle(); yield return new WaitForSecondsRealtime(1.0f);
             var fw = View(witness).flow;
             bool grid = fw.grid != null && fw.grid.on;
+            Check(grid, "la partie du lot se joue sur la grande carte (sinon ni l'avis dans la chambre ni la Porte ne se vérifient)");
             if (grid)
             {
                 bool same = fw.grid.lines != null && fw.grid.lines.Count >= Deck.Rules.Flow.ArcanaGame.PactLines.Length
@@ -1692,6 +1698,7 @@ namespace Deck.UI
             if (grid) { _c.SelectSeat(buyer); Settle(); yield return new WaitForSecondsRealtime(0.6f); yield return Shot("../diable/unity_diable_annonce_acheteur.png"); }
             _c.SelectSeat(me);
             _c.botsForOtherSeats = botsD;
+            Deck.Authority.ArcanaAuthority.GrandMapMode = grandD;
             Settle();
         }
 

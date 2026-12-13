@@ -29,6 +29,8 @@ namespace Deck.UI
         public bool DebugDevilHall, DebugDevilScreen, DebugDevilSignButton, DebugDevilCard;
         public string DebugDevilLabel = "", DebugDevilWhisper = "";
         public int DebugDevilSigns;
+        /// <summary>Pour le test : la bulle « Pssst… » du hall, 1 quand elle est là en entier (elle part 1,4 s après l'arrivée, reste 2 s, revient toutes les 7,5 s).</summary>
+        public float DebugDevilBubble;
 
         private const float DevilConfirmSecs = 4f;
 
@@ -45,7 +47,7 @@ namespace Deck.UI
         /// </summary>
         private void DevilHall(F.FlowView f)
         {
-            DebugDevilHall = false;
+            DebugDevilHall = false; DebugDevilBubble = 0f;
             F.DevilV d = f.hotel?.devil;
             if (d == null || !d.open) return;
             RectTransform box = UiKit.Rect("Le Diable (hall)", _phase);
@@ -120,6 +122,7 @@ namespace Deck.UI
                     bubble.rectTransform.localScale = Vector3.one * Mathf.Max(0.01f, sc);
                     bubble.color = new Color(1f, 1f, 1f, al);
                     if (ps != null) ps.alpha = al;
+                    DebugDevilBubble = k >= 0.28f ? al : 0f;
                 }
             });
         }
