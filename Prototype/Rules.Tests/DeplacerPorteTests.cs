@@ -11,6 +11,8 @@ namespace Deck.Rules.Tests
     /// « Déplacer la Porte » (Loïc, 13 décembre au soir : « je veux que le traître ait la possibilité une fois de changer l'emplacement de la
     /// porte dans la game aussi ») : avec les trois yeux, une fois dans la partie, d'un clic pendant le vote de direction, le possédé fait partir
     /// la Porte de l'étage loin de sa place et loin de la table. Toute la table le voit, jamais qui ; les annonces tombent, on élit un Chef.
+    /// Même collection que GridFlowTests, qui coupe un moment les sabotages des robots (ArcanaGame.BotsSabotage, partagé).
+    [Collection("Robots de la carte")]
     public class DeplacerPorteTests
     {
         /// Une partie sur la grande carte, arrêtée au premier vote de direction.
