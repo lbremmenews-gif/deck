@@ -137,6 +137,9 @@ namespace Deck.UI
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             if (!_mouse.enabled) InputSystem.EnableDevice(_mouse); // la vraie souris, coupée si la fenêtre a perdu le focus avant ce réglage
             _kb = InputSystem.AddDevice<Keyboard>("Clavier du test au clic");
+            // Les lots écrits avant les trois yeux de Melchisédech (13 décembre) gardent l'ancien possédé (Conseil, Dîme, objectifs, Voix) ;
+            // seul le lot YX joue les yeux, comme le vrai jeu.
+            ArcanaAuthority.EyesMode = false;
             foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             Settle();
             int me = Seat;
@@ -183,6 +186,7 @@ namespace Deck.UI
                 if (lots.Contains("FD")) yield return LotFonds(me);
                 if (lots.Contains("VX")) { _parkPointer = true; yield return LotVoix(me); _parkPointer = false; }
                 if (lots.Contains("CH")) yield return LotCoupsChienPoisson(me);
+                if (lots.Contains("YX")) yield return LotYeux(me);
                 SoundReport();
                 Debug.Log("[CLIC] fin (lots " + args[li + 1] + ") : " + _oks + " OK, " + _fails + " échecs");
                 yield return new WaitForSecondsRealtime(0.5f);
@@ -6254,6 +6258,179 @@ namespace Deck.UI
                 }
                 if (!done) BeauMiss("combat_final_melchisedech, fin_de_partie_victoire (aucune partie courte n'arrive au combat final)");
             }
+        }
+
+        /// <summary>
+        /// Lot YX : les trois yeux de Melchisédech (refonte du possédé, 13 décembre), sur la grande carte comme « JOUER ». La barre du haut montre
+        /// trois yeux à la place de la Dîme ; au bas de la carte, un seul coup, l'Œil qui piège ; la page noire montre les trois yeux et le Murmure,
+        /// sans carte d'objectif ; La Cène se joue dans son lieu, sans « Personne », et le possédé empoisonne son pain ; en combat, l'Œil qui frappe
+        /// se clique dans la page noire puis sur un héros (l'œil s'ouvre sur sa carte, le bandeau, la pastille VISÉ), l'Œil qui réveille passe par
+        /// « Les yeux de Melchisédech » et un ange blessé. Captures dans ArtDirection/yeux/.
+        /// </summary>
+        private IEnumerator LotYeux(int me)
+        {
+            const string dir = "../yeux/";
+            const int Move = (int)Deck.Rules.Flow.FlowPhase.GrandMap, Ev = (int)Deck.Rules.Flow.FlowPhase.Event;
+            bool full = _c.fullGame, bots = _c.botsForOtherSeats, grand = ArcanaAuthority.GrandMapMode, eyes = ArcanaAuthority.EyesMode,
+                 sab = Deck.Rules.Flow.ArcanaGame.BotsSabotage, rev = Deck.Rules.Flow.ArcanaGame.BotsReveal, ball = ArcanaAuthority.BallTimer, park = _parkPointer;
+            System.Action restore = () =>
+            {
+                ArcanaAuthority.GrandMapMode = grand; ArcanaAuthority.EyesMode = eyes; _c.fullGame = full; _c.botsForOtherSeats = bots;
+                Deck.Rules.Flow.ArcanaGame.BotsSabotage = sab; Deck.Rules.Flow.ArcanaGame.BotsReveal = rev; ArcanaAuthority.BallTimer = ball; _parkPointer = park;
+            };
+            ArcanaAuthority.GrandMapMode = true; ArcanaAuthority.EyesMode = true; _c.fullGame = true; _c.botsForOtherSeats = false;
+            Deck.Rules.Flow.ArcanaGame.BotsSabotage = false; Deck.Rules.Flow.ArcanaGame.BotsReveal = false; ArcanaAuthority.BallTimer = false;
+            _parkPointer = true;
+
+            // 0) les dessins
+            string[] sprites = { "oeil_pret", "oeil_ferme", "oeil_perdu", "oeil_vise", "oeil_puce", "oeil_murmure", "oeil_barre_ouvert", "oeil_barre_ferme", "oeil_barre_perdu", "etat_mauvais_oeil", "oeil_ciel_rouge", "oeil_ciel_or" };
+            var noSprite = sprites.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
+            Check(noSprite.Count == 0, "lot YX : les " + sprites.Length + " dessins des yeux se chargent" + (noSprite.Count > 0 ? " (manquent : " + string.Join(", ", noSprite) + ")" : ""));
+            var noArt = new[] { "oeil_frappe", "oeil_reveil", "oeil_piege" }.Where(id => Resources.Load<Texture2D>("CardArt/" + id) == null).ToList();
+            Check(noArt.Count == 0, "lot YX : les trois cartes des yeux du combat final ont leur illustration" + (noArt.Count > 0 ? " (manquent : " + string.Join(", ", noArt) + ")" : ""));
+            Check(CombatScreen.SceneOf("cene") != null, "lot YX : La Cène a son lieu (Resources/Scenes/scene_cene)");
+
+            // 1) la partie, la barre du haut, l'Œil qui piège au bas de la carte
+            _c.NewGame(31);
+            int poss = BeauPoss();
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            _c.SelectSeat(poss);
+            yield return BeauCalm(1.0f);
+            var f0 = View(poss).flow;
+            Check(f0.eyesOn && f0.eyes.Count == 3 && f0.secret.active && f0.secret.eyesOn && f0.secret.eyes.Count == 3 && f0.dimeMax == 0,
+                "lot YX : la partie sur la grande carte joue les trois yeux (eyesOn " + f0.eyesOn + ", " + f0.eyes.Count + " yeux publics, page noire " + f0.secret.eyesOn + ", Dîme max " + f0.dimeMax + ")");
+            bool moving = _c.AdvanceUntil(poss, v => v.over || (v.hasFlow && v.flow.phase == Move && v.flow.possessed), 3000) && !View(poss).over;
+            if (!moving) { Check(false, "lot YX : le possédé arrive sur la carte"); restore(); yield break; }
+            _c.SelectSeat(poss);
+            yield return BeauCalm(2.0f);
+            Check(Screen.DebugTopEyes == "ouvert,ouvert,ouvert", "lot YX : la barre du haut montre les trois yeux ouverts, à la place de la Dîme (« " + Screen.DebugTopEyes + " »)");
+            SendMouse(new Vector2(1400f, 800f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            yield return Shot(dir + "unity_yeux_01_carte_barre.png");
+            var coups = View(poss).flow.grid.coups;
+            var trap = coups.FirstOrDefault(c => c.id == Deck.Rules.Flow.ArcanaGame.CoupSpoil);
+            Check(trap != null && coups.Count == 1 && trap.name == "L'Œil qui piège", "lot YX : au bas de la carte, un seul coup, l'Œil qui piège (« " + (trap != null ? trap.name : "aucun") + " », " + coups.Count + " coups)");
+            Vector2 at = trap != null ? Screen.DebugTargetStage("grid:coup" + trap.id) : new Vector2(-999f, -999f);
+            if (at.x > -900f && trap.can)
+            {
+                yield return Click(at); yield return new WaitForSecondsRealtime(0.6f);
+                SendMouse(new Vector2(1400f, 600f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+                yield return Shot(dir + "unity_yeux_02_oeil_qui_piege_choisi.png");
+                Vector2 cancel = Screen.DebugTargetStage("grid:sabcancel");
+                if (cancel.x > -900f) { yield return Click(cancel); yield return new WaitForSecondsRealtime(0.4f); }
+            }
+            else Debug.Log("[CLIC] lot YX : l'Œil qui piège n'a pas de case à viser ici (pas de capture)");
+
+            // 2) la page noire sur la carte
+            yield return Click(new Vector2(1806f, 104f)); yield return new WaitForSecondsRealtime(0.6f);
+            Check(Screen.DebugShadowOpen && Screen.DebugShadowObjective == "", "lot YX : l'onglet sombre ouvre la page noire des yeux, sans carte d'objectif (ouverte " + Screen.DebugShadowOpen + ", objectif « " + Screen.DebugShadowObjective + " »)");
+            string[] st = Screen.DebugShadowEyeStates.Split(',');
+            string trapWant = trap != null && trap.can ? "pret" : "reserve";
+            Check(st.Length == 3 && st[0] == "reserve" && st[1] == "reserve" && st[2] == trapWant,
+                "lot YX : sur la carte, la page noire dit les deux yeux de combat en réserve et l'Œil qui piège « " + trapWant + " » (« " + Screen.DebugShadowEyeStates + " »)");
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            yield return Shot(dir + "unity_yeux_03_page_noire_carte.png");
+            Screen.DebugClosePopup(); yield return new WaitForSecondsRealtime(0.3f);
+
+            // 3) La Cène, dans son lieu ; le possédé empoisonne son pain
+            int other = _c.Authority.Players.First(p => p != poss);
+            _c.Authority.Game.ForceEvent("cene");
+            _c.SelectSeat(other); _c.SelectSeat(poss);
+            Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+            var ce = View(poss).flow.evt;
+            if (ce == null || ce.id != "cene" || View(poss).flow.phase != Ev) Check(false, "lot YX : La Cène s'ouvre (à l'écran : « " + (ce != null ? ce.id : "?") + " », phase " + View(poss).flow.phase + ")");
+            else
+            {
+                Check(Screen.DebugSceneOn && Screen.DebugSceneId == "cene", "lot YX : La Cène se joue dans son lieu (« " + Screen.DebugSceneId + " »)");
+                Check(ce.options.All(o => o.index >= 0) && Screen.DebugBlankSlot.x < -900f, "lot YX : La Cène n'a ni « Rien à déclarer » ni carte « Personne » (" + ce.options.Count + " noms, carte blanche à " + Screen.DebugBlankSlot + ")");
+                Check(ce.canSpoil && ce.spoilLabel == "Empoisonner mon pain" && _c.Authority.Players.Where(p => p != poss).All(p => !View(p).flow.evt.canSpoil),
+                    "lot YX : seul le possédé a le bouton « " + ce.spoilLabel + " »");
+                yield return new WaitForSecondsRealtime(2.4f); // les cartes des joueurs entrent en marchant
+                yield return Shot(dir + "unity_yeux_04_la_cene_possede.png");
+                Vector2 sp = Screen.DebugTargetStage("spoil");
+                if (sp.x > -900f) { yield return Click(sp); yield return new WaitForSecondsRealtime(0.6f); }
+                Check(View(poss).flow.evt.spoil, "lot YX : un clic sur « Empoisonner mon pain » l'empoisonne (bouton à " + sp + ")");
+                yield return Shot(dir + "unity_yeux_05_pain_empoisonne.png");
+                _c.SelectSeat(other); yield return new WaitForSecondsRealtime(2.6f);
+                yield return Shot(dir + "unity_yeux_06_la_cene_vue_par_un_autre.png");
+                _c.SelectSeat(poss);
+                bool done = _c.AdvanceUntil(poss, v => v.over || !(v.hasFlow && v.flow.phase == Ev && v.flow.evt != null && v.flow.evt.id == "cene" && v.flow.evt.stage == 0), 600);
+                Settle(); yield return new WaitForSecondsRealtime(1.0f);
+                Check(done && !View(poss).over, "lot YX : tout le monde tend son pain, La Cène se termine (phase " + View(poss).flow.phase + ")");
+                yield return Shot(dir + "unity_yeux_07_la_cene_apres.png");
+            }
+
+            // 4) en combat : la page noire, l'Œil qui frappe, l'Œil qui réveille
+            bool fight = _c.AdvanceUntil(poss, v => v.over || (v.phase == "Combat" && !v.endedTurn && v.hand.Count > 0 && v.isTraitor && v.hasFlow && v.flow.combat != null
+                && !v.flow.combat.final && !v.flow.combat.duel && !v.flow.combat.announcing), 8000) && !View(poss).over;
+            if (!fight) { Check(false, "lot YX : le possédé arrive à un combat"); restore(); yield break; }
+            _c.SelectSeat(poss); Settle(); yield return new WaitForSecondsRealtime(1.5f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            for (float w = 0f; (Screen.DebugAbductionOpen || _c.Ui.CinematicPlaying) && w < 8f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            Deck.Rules.Arcana.ArcanaCombat k = _c.Authority.Game.Combat;
+            Deck.Rules.Arcana.HeroUnit rogue = k != null ? k.Heroes.FirstOrDefault(h => h.Possessed) : null;
+            if (rogue == null || !k.EyesMode) { Check(false, "lot YX : le possédé est dans un combat des yeux"); restore(); yield break; }
+            // les deux yeux de combat pour l'essai (un robot a pu en ouvrir un avant), et un ange blessé pour l'Œil qui réveille
+            foreach (var op in new[] { Deck.Rules.Arcana.ShadowOp.OeilFrappe, Deck.Rules.Arcana.ShadowOp.OeilReveil }) if (!k.EyesLeft.Contains(op)) k.EyesLeft.Add(op);
+            rogue.Voices = k.EyesLeft.Count;
+            Deck.Rules.Arcana.FoeUnit hurt = k.Foes.Where(x => x.Alive).OrderByDescending(x => x.MaxHp).First();
+            if (hurt.Hp > hurt.MaxHp / 2) hurt.Hp = System.Math.Max(1, hurt.MaxHp / 2);
+            _c.SelectSeat(other); _c.SelectSeat(poss); yield return new WaitForSecondsRealtime(0.8f);
+
+            yield return Click(new Vector2(1806f, 104f)); yield return new WaitForSecondsRealtime(0.6f);
+            st = Screen.DebugShadowEyeStates.Split(',');
+            Check(Screen.DebugShadowOpen && st.Length == 3 && st[0] == "pret" && st[1] == "pret",
+                "lot YX : en combat, la page noire dit les deux yeux de combat prêts (« " + Screen.DebugShadowEyeStates + " », murmure « " + Screen.DebugShadowWhisper + " », œil soufflé " + Screen.DebugShadowWhisperEye + ")");
+            SendMouse(new Vector2(960f, 1060f), false, false); yield return new WaitForSecondsRealtime(0.3f);
+            yield return Shot(dir + "unity_yeux_08_page_noire_combat.png");
+            Vector2 eyeAt = Screen.DebugTargetStage("oeil_0");
+            int target = k.Heroes.Where(h => h.Alive && h.Id != rogue.Id).Select(h => h.Id).DefaultIfEmpty(-1).First();
+            if (eyeAt.x < -900f || target < 0) { Check(false, "lot YX : l'Œil qui frappe se clique dans la page noire (" + eyeAt + ", cible " + target + ")"); Screen.DebugClosePopup(); }
+            else
+            {
+                yield return Click(eyeAt); yield return new WaitForSecondsRealtime(0.4f);
+                Check(!Screen.DebugPopupOpen, "lot YX : un clic sur l'œil ferme la page noire pour viser");
+                float t0 = Time.realtimeSinceStartup;
+                yield return Click(Screen.DebugUnitCenter(target));
+                while (k.EyesLeft.Contains(Deck.Rules.Arcana.ShadowOp.OeilFrappe) && Time.realtimeSinceStartup - t0 < 3f) yield return new WaitForSecondsRealtime(0.1f);
+                Deck.Rules.Arcana.HeroUnit th = k.Heroes.First(h => h.Id == target);
+                Check(!k.EyesLeft.Contains(Deck.Rules.Arcana.ShadowOp.OeilFrappe) && th.EvilEyeRound == k.Round, "lot YX : l'Œil qui frappe s'ouvre sur " + th.Name + " (tour visé " + th.EvilEyeRound + ", tour " + k.Round + ")");
+                while (!(Screen.DebugEyeFx == "mauvais_oeil" && Screen.DebugEyeFxTarget == target) && Time.realtimeSinceStartup - t0 < 5f) yield return null;
+                Check(Screen.DebugEyeFx == "mauvais_oeil" && Screen.DebugEyeFxTarget == target && Screen.DebugEyeStrip.StartsWith("L'ŒIL QUI FRAPPE"),
+                    "lot YX : l'œil rouge s'ouvre sur la carte visée, avec son bandeau (« " + Screen.DebugEyeStrip + " »)");
+                yield return new WaitForSecondsRealtime(0.45f);
+                yield return Shot(dir + "unity_yeux_09_oeil_qui_frappe.png", false);
+                yield return new WaitForSecondsRealtime(2.2f);
+                string states = StatesOf("héros", target);
+                Check(states.IndexOf("VISÉ", System.StringComparison.OrdinalIgnoreCase) >= 0, "lot YX : sous la carte visée, la pastille VISÉ (« " + states + " »)");
+                Check(Screen.DebugTopEyes.StartsWith("ferme"), "lot YX : dans la barre du haut, l'Œil qui frappe est maintenant fermé (« " + Screen.DebugTopEyes + " »)");
+                yield return Shot(dir + "unity_yeux_10_pastille_visee.png");
+                _c.SelectSeat(other); yield return new WaitForSecondsRealtime(1.2f);
+                Check(Screen.DebugTopEyes.StartsWith("ferme") && !View(other).flow.secret.active, "lot YX : un autre joueur voit aussi l'œil fermé, sans page noire (« " + Screen.DebugTopEyes + " »)");
+                yield return Shot(dir + "unity_yeux_11_vu_par_un_autre.png");
+                _c.SelectSeat(poss); yield return new WaitForSecondsRealtime(0.6f);
+            }
+
+            Vector2 powers = Screen.DebugTargetStage("pouvoirs");
+            if (powers.x > -900f) { yield return Click(powers); yield return new WaitForSecondsRealtime(0.5f); }
+            Vector2 wake = Screen.DebugTargetStage("pouvoir_" + (int)Deck.Rules.Arcana.ShadowOp.OeilReveil);
+            if (wake.x < -900f) { Check(false, "lot YX : « Les yeux de Melchisédech » propose l'Œil qui réveille (bouton POUVOIRS à " + powers + ")"); Screen.DebugClosePopup(); }
+            else
+            {
+                yield return Shot(dir + "unity_yeux_12_feuille_des_yeux.png");
+                int hp0 = hurt.Hp; float t1 = Time.realtimeSinceStartup;
+                yield return Click(wake); yield return new WaitForSecondsRealtime(0.35f);
+                yield return Click(Screen.DebugUnitCenter(hurt.Id));
+                while (k.EyesLeft.Contains(Deck.Rules.Arcana.ShadowOp.OeilReveil) && Time.realtimeSinceStartup - t1 < 3f) yield return new WaitForSecondsRealtime(0.1f);
+                Check(!k.EyesLeft.Contains(Deck.Rules.Arcana.ShadowOp.OeilReveil) && hurt.Hp > hp0, "lot YX : l'Œil qui réveille rend des PV à " + hurt.Name + " (" + hp0 + " → " + hurt.Hp + ")");
+                while (!(Screen.DebugEyeFx == "oeil_reveil" && Screen.DebugEyeFxTarget == hurt.Id) && Time.realtimeSinceStartup - t1 < 5f) yield return null;
+                Check(Screen.DebugEyeFx == "oeil_reveil" && Screen.DebugEyeFxTarget == hurt.Id && Screen.DebugEyeStrip.StartsWith("L'ŒIL QUI RÉVEILLE"),
+                    "lot YX : l'œil d'or s'ouvre sur l'ange, avec son bandeau (« " + Screen.DebugEyeStrip + " »)");
+                yield return new WaitForSecondsRealtime(0.45f);
+                yield return Shot(dir + "unity_yeux_13_oeil_qui_reveille.png", false);
+                yield return new WaitForSecondsRealtime(2.4f);
+                Check(Screen.DebugTopEyes.StartsWith("ferme,ferme"), "lot YX : les deux yeux de combat sont fermés dans la barre du haut (« " + Screen.DebugTopEyes + " »)");
+                yield return Shot(dir + "unity_yeux_14_apres_les_deux_yeux.png");
+            }
+            restore();
         }
 
         // ------------------------------------------------------------------ lot CH : les coups du Chien et du Poisson (retour de Loïc du 13 décembre)

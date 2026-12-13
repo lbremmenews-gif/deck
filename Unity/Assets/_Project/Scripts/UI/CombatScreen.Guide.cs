@@ -105,7 +105,7 @@ namespace Deck.UI
                 case F.FlowPhase.GrandMap:
                     if (f.grid == null) return null;
                     return First(f.possessed ? "possede" : null, f.possessed ? "possede_carte" : null,
-                        f.possessed && f.grid.coups.Exists(c => c.can) ? "possede_sabotage" : null, PossDime(f), PossFinal(f),
+                        f.possessed && f.grid.coups.Exists(c => c.can) ? (f.eyesOn ? "possede_oeil_piege" : "possede_sabotage") : null, PossDime(f), PossFinal(f),
                         "carte", f.grid.totalSteps >= 1 ? "carte_hotel" : null);
                 case F.FlowPhase.Place:
                     return First("lieu");
@@ -122,7 +122,8 @@ namespace Deck.UI
                     // dans l'ordre : jouer une carte, lire les anges, finir son tour ; au tour suivant, les mots expliqués au survol
                     // le possédé : son objectif secret, après sa première carte (il sait déjà jouer)
                     bool obj = f.possessed && f.secret != null && !string.IsNullOrEmpty(f.secret.objectiveName) && (me.played >= 1 || stuck);
-                    return First("combat_cartes", f.grid != null && f.grid.canReveal ? "possede_reveler" : null, obj ? "possede_objectif" : null, me.played >= 1 || stuck ? "combat_anges" : null, stuck ? "combat_fin" : null,
+                    bool eye = f.possessed && f.secret != null && f.secret.eyesOn && f.secret.eyeReady && (me.played >= 1 || stuck);
+                    return First("combat_cartes", f.grid != null && f.grid.canReveal ? "possede_reveler" : null, obj ? "possede_objectif" : null, eye ? "possede_yeux" : null, me.played >= 1 || stuck ? "combat_anges" : null, stuck ? "combat_fin" : null,
                         c.round >= 2 ? "combat_mots" : null);
                 }
                 case F.FlowPhase.Reward:
@@ -155,7 +156,7 @@ namespace Deck.UI
         private static string PossDime(F.FlowView f) => f.possessed && f.secret != null && f.secret.active && f.secret.dime > 0 ? "possede_dime" : null;
 
         /// <summary>Le possédé arrive au dernier étage : ce qui rendra son Melchisédech plus fort.</summary>
-        private static string PossFinal(F.FlowView f) => f.possessed && f.grid != null && f.grid.on && f.grid.floors > 1 && f.grid.floor >= f.grid.floors - 1 ? "possede_final" : null;
+        private static string PossFinal(F.FlowView f) => f.possessed && f.grid != null && f.grid.on && f.grid.floors > 1 && f.grid.floor >= f.grid.floors - 1 ? (f.eyesOn ? "possede_final_yeux" : "possede_final") : null;
 
         /// <summary>À chaque image : la bulle qui va avec l'écran, son arrivée, sa respiration, sa sortie.</summary>
         private void TickGuide(float now)

@@ -1,9 +1,12 @@
 // Les maquettes des « trois yeux de Melchisédech » (refonte du possédé, 13 décembre). Voir yeuxkit.js.
 //   node yeux.js <dossier de sortie> [échelle]
 // Écrit les_trois_yeux_page_noire.jpg et oeil_qui_frappe_vu_par_la_table.jpg (1920 x 1080 x échelle).
-const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
+//   node yeux.js <dossier de sortie> <échelle> <Resources/Ui d'Unity>
+// écrit aussi les pièces du jeu (window.YEUX.pieces, fond transparent) dans Resources/Ui, et une planche yeux_pieces.png dans le dossier de sortie.
+// Les .meta des fichiers nouveaux sont copiés d'un voisin (porte_neon.png.meta), avec un guid neuf.
+const { chromium } = require('playwright'); const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const HERE = __dirname, UNITY = path.resolve(HERE, '../../Unity/Assets/_Project'), ART = path.resolve(HERE, '../../ArtDirection');
-const OUT = process.argv[2], SCALE = +(process.argv[3] || 1);
+const OUT = process.argv[2], SCALE = +(process.argv[3] || 1), UI = process.argv[4];
 if (!OUT) { console.log('usage : node yeux.js <sortie> [échelle]'); process.exit(1); }
 (async () => {
   const b = await chromium.launch({ args: ['--force-color-profile=srgb'] }); const p = await b.newPage();
@@ -22,6 +25,18 @@ if (!OUT) { console.log('usage : node yeux.js <sortie> [échelle]'); process.exi
   for (const m of await p.evaluate(() => Object.keys(window.YEUX.mocks))) {
     const d = await p.evaluate(a => { const c = window.YEUX.mocks[a[0]](); if (a[1] === 1) return c.toDataURL('image/jpeg', 0.92); const o = document.createElement('canvas'); o.width = c.width * a[1]; o.height = c.height * a[1]; const x = o.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, o.width, o.height); return o.toDataURL('image/jpeg', 0.92); }, [m, SCALE]);
     fs.writeFileSync(path.join(OUT, m + '.jpg'), Buffer.from(d.split(',')[1], 'base64')); console.log(m);
+  }
+  if (UI) {
+    const names = await p.evaluate(() => Object.keys(window.YEUX.pieces)), metaSrc = path.join(UI, 'porte_neon.png.meta');
+    for (const n of names) {
+      const d = await p.evaluate(n => window.YEUX.pieces[n]().toDataURL('image/png'), n);
+      const file = path.join(UI, n + '.png'); fs.writeFileSync(file, Buffer.from(d.split(',')[1], 'base64'));
+      if (!fs.existsSync(file + '.meta') && fs.existsSync(metaSrc)) fs.writeFileSync(file + '.meta', fs.readFileSync(metaSrc, 'utf8').replace(/^guid: .*$/m, 'guid: ' + crypto.randomBytes(16).toString('hex')));
+    }
+    const sheet = await p.evaluate(names => { const c = document.createElement('canvas'); c.width = 1500; c.height = 760; const x = c.getContext('2d'); x.fillStyle = '#5a5262'; x.fillRect(0, 0, 750, 760); x.fillStyle = '#d8ccb0'; x.fillRect(750, 0, 750, 760);
+      let px = 10, py = 10, rowH = 0; names.forEach(n => { const k = window.YEUX.pieces[n](); if (px + k.width > 1490) { px = 10; py += rowH + 24; rowH = 0; } x.drawImage(k, px, py); x.fillStyle = '#fff'; x.font = '13px sans-serif'; x.fillText(n, px, py + k.height + 14); px += k.width + 14; rowH = Math.max(rowH, k.height); });
+      return c.toDataURL('image/png'); }, names);
+    fs.writeFileSync(path.join(OUT, 'yeux_pieces.png'), Buffer.from(sheet.split(',')[1], 'base64')); console.log(names.length + ' pièces');
   }
   await b.close();
 })();

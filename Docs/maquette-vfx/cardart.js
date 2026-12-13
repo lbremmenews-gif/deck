@@ -1217,6 +1217,27 @@
   S.peau_de_crapaud = (ctx, r) => { paper(ctx, r); toad(ctx, r, 106, G, 0.95, {}); angel(ctx, r, 238, 106, 0.95, { tilt: -0.35, halo: -0.3 });
     [[202, 88], [196, 98], [208, 100], [190, 90]].forEach(q => K.blob(ctx, r, q[0], q[1], 3.6, 3.6, RED, 1.5)); sweat(ctx, r, 262, 66); [[178, 136], [184, 152]].forEach(q => K.line(ctx, r, [[q[0], q[1]], [q[0] + 12, q[1] + 2]], 2.5, INK, 0.3)); };
 
+  // Les trois yeux de Melchisédech (refonte du possédé, 13 déc.) : au dernier combat, ceux qui lui restent sont dans sa main dès le premier tour.
+  // L'Œil qui frappe : son œil fixe un héros, un regard rouge en pointillé, et le héros prend double
+  S.oeil_frappe = (ctx, r) => { paper(ctx, r);
+    at(ctx, 236, G, 0, 0.5, () => toad(ctx, r, 0, 0, 1, {}));
+    melch(ctx, r, 86, G, 0.62, { mad: true });
+    ctx.save(); ctx.setLineDash([9, 6]); K.line(ctx, r, [[104, 86], [170, 104], [222, 128]], 3, RED, 0.3); ctx.restore();
+    K.line(ctx, r, K.ellipsePts(236, 150, 40, 34, 18).concat([[276, 150]]), 3.5, RED, 0.4);
+    bang(ctx, r, 214, 112, 0.42, RED); bang(ctx, r, 262, 118, 0.42, RED); };
+  // L'Œil qui réveille : son œil se pose sur un ange blessé, qui se relève dans une pluie d'étincelles dorées
+  S.oeil_reveil = (ctx, r) => { paper(ctx, r);
+    melch(ctx, r, 86, G, 0.62, {});
+    at(ctx, 236, 116, 0, 1.0, () => angel(ctx, r, 0, 0, 1, {}));
+    ctx.save(); ctx.setLineDash([9, 6]); K.line(ctx, r, [[104, 86], [150, 78], [200, 100]], 3, YELLOW, 0.3); ctx.restore();
+    [[200, 60, 1.1], [276, 70, 1.2], [214, 152, 0.9], [270, 150, 1.0], [236, 54, 0.8]].forEach(q => spark(ctx, r, q[0], q[1], q[2], YELLOW)); };
+  // L'Œil qui piège : sur la carte, une case voisine change en douce ; la table voit encore l'ancienne
+  S.oeil_piege = (ctx, r) => { paper(ctx, r, { night: true, noGround: true, zoom: 1 });
+    melch(ctx, r, 78, G + 18, 0.62, { armR: [104, -96] });
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const x0 = 160 + i * 44, y0 = 66 + j * 50, trap = i === 2 && j === 0;
+      K.shape(ctx, r, [[x0, y0], [x0 + 38, y0], [x0 + 38, y0 + 42], [x0, y0 + 42]], trap ? RED : PAPER, 3);
+      if (trap) omen(ctx, r, x0 + 19, y0 + 22, 0.62); else dot(ctx, r, x0 + 19, y0 + 21, 2.4, INK); }
+    [[246, 54, 0.8], [290, 58, 0.9], [302, 104, 0.7]].forEach(q => spark(ctx, r, q[0], q[1], q[2], RED)); };
   window.cardArtNames = Object.keys(S);
   window.drawCardArt = function (ctx, id, seed) { const f = S[id]; if (!f) return false; ctx.save(); f(ctx, K.rnd(seed || 41)); ctx.restore(); K.shape(ctx, K.rnd(77), FRAME, null, 4.5); return true; };
   window.cardArtSize = [W, H];

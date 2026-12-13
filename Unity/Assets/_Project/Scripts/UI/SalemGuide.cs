@@ -139,6 +139,10 @@ namespace Deck.UI
             Low("possede", "Psst. Cette partie, c'est toi le possédé. Tu gagnes si la table tombe, ou au combat final, où tu joueras Melchisédech. D'ici là, joue comme les autres et fais-les perdre sans te faire voir. Tout est dans l'ONGLET SOMBRE, en haut à droite."),
             // au possédé seul (demande de Loïc du 11 déc.) : il voit la carte dévoilée, les autres non
             // le possédé, chaque chose à son heure (retour de Loïc du 11 déc. : « Salem n'aide pas assez le traître », la Dîme et les objectifs)
+            // les trois yeux de Melchisédech (refonte du possédé, 13 décembre) : plus de sabotages ni de Dîme
+            Map("possede_oeil_piege", "Ton Œil qui piège est au bas de la carte : choisis-le, puis une case voisine. Elle devient un piège, et la table voit toujours l'ancienne case. Une fois par étage, et personne ne saura que c'est toi."),
+            Map("possede_final_yeux", "Dernier étage. À la Porte, tu joueras Melchisédech contre eux, et les yeux qui lui restent seront dans ta main dès le premier tour."),
+            Fight("possede_yeux", "Un œil de Melchisédech peut s'ouvrir. Clique-le dans l'ONGLET SOMBRE, en haut à droite, puis vise. Toute la table verra ce qu'il fait, personne ne saura que c'est toi."),
             Map("possede_sabotage", "Tes sabotages sont au bas de la carte : gâter un événement, lâcher un ange majeur, fausser la Porte. Gratuits, une fois chacun. Choisis-en un, puis une case voisine. Personne ne saura que c'est toi."),
             Map("possede_dime", "Ta Dîme a monté. Elle vient de chaque élection, de chaque Conseil qui ne te surveille pas, et de tes objectifs réussis. Garde-la : au combat final, chaque point rend Melchisédech plus solide."),
             Map("possede_final", "Dernier étage. À la Porte, tu joueras Melchisédech contre eux. Il sera plus fort pour chaque combat où tu es resté caché, pour ta Dîme gardée, et encore plus si on ne t'a jamais démasqué."),

@@ -449,3 +449,19 @@ Demande de Loïc : « l'écran du menu principal soit le livre, qu'on clique sur
 - `livreouvre.js` (`node livreouvre.js <Resources> <sortie> [fps]`) : la même ouverture hors d'Unity, mêmes nombres (les triangles en WebGL, comme le jeu ; les ombres mélangées en espace linéaire) : planches de l'ouverture et de la fermeture, film `livre_ouvre.mp4`. À relancer si on change un nombre dans `TitleMenu.Book.cs`.
 - `GreyboxUI.Films.cs` : l'intro part au début de la partie, avant la cinématique de la possession, qui attend sa fin (ou qu'on la passe) ; le rôle du possédé ne se lit qu'après.
 - Contrôle : `-deck-title-shots` (captures `unity_couverture.png`, `unity_livre_s_ouvre_1.png` à `_5.png` à 0,45, 0,72, 0,84, 1 et 1,4 s, `unity_livre_se_ferme.png`, `unity_demarrage.png` ; lignes « [TITRE] le Livre s'ouvre … couverture à N° »).
+
+## Les trois yeux de Melchisédech à l'écran (13 décembre, soir)
+
+Refonte du possédé (Docs/POSSEDE.md). Dessins : `node yeux.js <maquettes> 1 <Resources/Ui>` écrit les maquettes et les pièces du jeu
+(`window.YEUX.pieces` de yeuxkit.js, fond transparent, .meta copiés de porte_neon) :
+
+- `oeil_pret`, `oeil_ferme`, `oeil_perdu` (180) : les trois états d'un œil sur la page noire ; `oeil_vise` : l'anneau rouge de l'œil que souffle le Murmure ;
+  `oeil_puce` (48) : la puce des lignes « ce que sait la table » ; `oeil_murmure` (660 x 150) : la bulle rouge du Murmure, sans texte (texte posé par Unity
+  à partir de x 94, sur 496 de large).
+- `oeil_barre_ouvert|ferme|perdu` (72) : les yeux de la barre du haut, à la place de la jauge de la Dîme (CombatScreen.Top.cs, x 441, 501, 561, 46 px).
+- `etat_mauvais_oeil` (128) : la pastille de « L'Œil qui frappe » (nom court VISÉ, chiffre « ×2 »).
+- `oeil_ciel_rouge`, `oeil_ciel_or` (420 x 300) : l'œil qui s'ouvre sur la carte visée en combat (rouge : l'Œil qui frappe sur un héros ; or : l'Œil
+  qui réveille sur un ange), la paupière s'ouvre de haut en bas (CombatScreen.Eyes.cs, EyeOpens). Il reste sur la carte : rien d'autre n'est recouvert.
+  Le bandeau qui dit ce qu'il fait : 900 px de large, de y 96 à 236 au plus (avant les bulles des anges).
+- Cartes du combat final : `oeil_frappe`, `oeil_reveil`, `oeil_piege` dans cardart.js (Resources/CardArt, 486 x 336 par `node artsheet.js`).
+- La Cène : scenes/cene.js (vote « heros », la table à gauche, pas de carte « Personne »).

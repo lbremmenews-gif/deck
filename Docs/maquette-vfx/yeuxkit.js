@@ -166,5 +166,28 @@
     });
   }
 
-  window.YEUX = { mocks: { les_trois_yeux_page_noire: mockPage, oeil_qui_frappe_vu_par_la_table: mockFrappe }, closedEye, eye };
+  // ===================== les pièces pour Unity (Resources/Ui, fond transparent) : node yeux.js <maquettes> [échelle] <Resources/Ui>
+  // oeil_pret / oeil_ferme / oeil_perdu / oeil_vise (180) : les trois états d'un œil sur la page noire, et l'anneau rouge de l'œil soufflé ;
+  // oeil_puce (48) : la puce des lignes « ce que sait la table » ; oeil_barre_<ouvert|ferme|perdu> (72) : les yeux de la barre du haut, sur un rond de nuit ;
+  // etat_mauvais_oeil (128) : la pastille de l'état ; oeil_ciel_rouge / oeil_ciel_or (420 x 300) : l'œil qui s'ouvre dans le ciel du combat ;
+  // oeil_murmure (660 x 150) : la bulle rouge du murmure, sans texte.
+  const PIECES = {
+    oeil_pret: () => mk(180, 180, x => { halo(x, 90, 90, 86); rays(x, K.rnd(60), 90, 90, 64, 82, 14, 'rgba(224,172,53,0.7)', 3); eye(x, K.rnd(50), 90, 90, 48, { line: CREAM, lw: 4.5, white: '#efe4c8' }); }),
+    oeil_ferme: () => mk(180, 180, x => closedEye(x, K.rnd(51), 90, 82, 46, { line: DIM })),
+    oeil_perdu: () => mk(180, 180, x => closedEye(x, K.rnd(52), 90, 82, 46, { line: '#8f8276', scar: true })),
+    oeil_vise: () => mk(180, 180, x => bl(x, K.rnd(40), 90, 90, 76, 76, null, 4.5, RED)),
+    oeil_puce: () => mk(48, 48, x => eye(x, K.rnd(70), 24, 25, 16, { line: CREAM, lw: 2.2, white: '#e9dcc0' })),
+    oeil_barre_ouvert: () => mk(72, 72, x => { bl(x, K.rnd(80), 36, 36, 32, 32, NIGHT, 3, CREAM); eye(x, K.rnd(81), 36, 37, 20, { line: CREAM, lw: 2.4, white: '#efe4c8' }); }),
+    oeil_barre_ferme: () => mk(72, 72, x => { bl(x, K.rnd(82), 36, 36, 32, 32, NIGHT, 3, DIM); closedEye(x, K.rnd(83), 36, 31, 19, { line: DIM, lw: 3 }); }),
+    oeil_barre_perdu: () => mk(72, 72, x => { bl(x, K.rnd(84), 36, 36, 32, 32, NIGHT, 3, '#8f8276'); closedEye(x, K.rnd(85), 36, 31, 19, { line: '#8f8276', lw: 3, scar: true }); }),
+    etat_mauvais_oeil: () => mk(128, 128, x => { rays(x, K.rnd(90), 64, 64, 48, 60, 10, RED, 5); eye(x, K.rnd(91), 64, 66, 44, { line: NIGHT, lw: 6.5, white: CREAM }); }),
+    oeil_ciel_rouge: () => mk(420, 300, x => { halo(x, 210, 150, 148, 'rgba(194,65,43,0.55)'); rays(x, K.rnd(31), 210, 150, 104, 142, 18, 'rgba(239,228,200,0.75)', 4); eye(x, K.rnd(29), 210, 150, 84, { line: NIGHT, lw: 7, white: CREAM, look: -1 }); }),
+    oeil_ciel_or: () => mk(420, 300, x => { halo(x, 210, 150, 148, 'rgba(224,172,53,0.6)'); rays(x, K.rnd(32), 210, 150, 104, 142, 18, 'rgba(239,228,200,0.8)', 4); eye(x, K.rnd(30), 210, 150, 84, { line: NIGHT, lw: 7, white: CREAM, iris: OCHRE }); }),
+    oeil_murmure: () => mk(660, 150, x => { const r = K.rnd(9), x0 = 16, y0 = 12, w = 624, h = 120, pts = rect(x0, y0, x0 + w, y0 + h);
+      x.save(); x.globalAlpha = 0.5; x.filter = 'blur(6px)'; sh(x, r, pts.map(q => [q[0] + 5, q[1] + 8]), '#000', 0); x.restore();
+      sh(x, r, pts, BLOOD, 4, CREAM, 1.5);
+      x.save(); K.wobblyPath(x, pts, r, 1.5, true); x.clip(); const g = x.createLinearGradient(0, y0, 0, y0 + h); g.addColorStop(0, 'rgba(255,170,140,0.18)'); g.addColorStop(1, 'rgba(0,0,0,0.12)'); x.fillStyle = g; x.fillRect(x0, y0, w, h); x.restore();
+      eye(x, r, x0 + 42, y0 + h / 2, 22, { line: CREAM, lw: 2.5, white: '#e9dcc0' }); }),
+  };
+  window.YEUX = { mocks: { les_trois_yeux_page_noire: mockPage, oeil_qui_frappe_vu_par_la_table: mockFrappe }, pieces: PIECES, closedEye, eye };
 })();
