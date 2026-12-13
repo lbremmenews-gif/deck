@@ -94,8 +94,8 @@ const save = (dataUrl, file) => fs.writeFileSync(file, Buffer.from(dataUrl.split
           for (let k = 0; k < IDLE + ATTACK; k++) {
             const idle = k < IDLE, time = k / FPS;
             ox.setTransform(1, 0, 0, 1, 0, 0); ox.globalAlpha = 1; ox.globalCompositeOperation = 'source-over'; ox.clearRect(0, 0, 512, 800);
-            CN.G.ctx = ox; CN.G.u = 1; CN.G.lwk = 1; CN.G.t = time; CN.G.boil = 0;
-            CN.Fu.card(an, idle ? CN.Fu.idle(time) : CN.Fu.poseAt(T0 + (k - IDLE) / FPS, time), { k: 1 });
+            CN.G.ctx = ox; CN.G.u = 1; CN.G.lwk = 1; CN.G.t = time; CN.G.boil = 0; CN.G.loop = 1;   // G.loop : la boucle de repos se referme sans saut (fusion.js)
+            try { CN.Fu.card(an, idle ? CN.Fu.idle(time) : CN.Fu.poseAt(T0 + (k - IDLE) / FPS, time), { k: 1 }); } finally { CN.G.loop = 0; }
             sx.drawImage(one, (k % COLS) * FW, Math.floor(k / COLS) * FH, FW, FH);
           }
           return sheet.toDataURL('image/png');

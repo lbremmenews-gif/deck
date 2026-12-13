@@ -8,6 +8,10 @@
 
   function rnd(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 
+  // Trait « posé » (drawCard le met à 1 le temps d'une carte) : chaque segment ne prend qu'un seul tirage au hasard, quel que soit son découpage,
+  // et un œil fermé en use autant qu'un œil ouvert. Une forme qui grandit ou un clignement ne font donc plus trembler tout le reste de la carte
+  // à cette image-là : seule la chose qui bouge change. Hors des cartes (inkKit pour les autres outils), le trait reste celui d'avant, au tirage près.
+  let STEADY = 0;
   // Trait à la main : on découpe le segment et on le fait trembler un peu.
   function wobblyPath(ctx, pts, r, amp, closed, keep) {
     if (!keep) ctx.beginPath();
@@ -15,10 +19,11 @@
     for (let i = 0; i < (closed ? n : n - 1); i++) {
       const a = pts[i], b = pts[(i + 1) % n];
       const steps = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 14));
+      const rr = STEADY ? rnd(1 + Math.floor(r() * 2147483645)) : r;
       for (let k = 0; k <= steps; k++) {
         const t = k / steps;
-        const x = a[0] + (b[0] - a[0]) * t + (r() - 0.5) * amp;
-        const y = a[1] + (b[1] - a[1]) * t + (r() - 0.5) * amp;
+        const x = a[0] + (b[0] - a[0]) * t + (rr() - 0.5) * amp;
+        const y = a[1] + (b[1] - a[1]) * t + (rr() - 0.5) * amp;
         if (i === 0 && k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
     }
@@ -105,6 +110,18 @@
   function grp(ctx, px, py, ang, dx, dy, sx, sy, fn) {
     ctx.save(); ctx.translate(px + (dx || 0), py + (dy || 0)); ctx.rotate(ang || 0); ctx.scale(sx || 1, sy || 1); ctx.translate(-px, -py); fn(); ctx.restore();
   }
+  // ---------- Boucles de repos parfaites (demande de Loïc du 13 décembre : « je veux que les animations des cartes comme celle du diable soient des loops parfaites ») ----------
+  // Le jeu rejoue sans fin les 12 premières images d'une planche (une seconde à 12 images/s) ; une carte d'événement, ses 36 images (2π secondes).
+  // Tout ce qui vit au repos doit donc retomber exactement sur sa première image au bout de la boucle : un balancement fait un nombre entier
+  // d'allers-retours par boucle (osc), une roue tourne d'un nombre entier de crans, un œil cligne toujours à la même image, ce qui monte ou tombe
+  // naît et s'efface sans à-coup, et rien ne change le tremblé du reste de la carte (voir STEADY, closedLike).
+  // Contrôle : node outils/boucles.js tout (l'image d'après la dernière doit redonner l'image 0, au pixel près, et le cadre ne doit jamais bouger).
+  let LOOP = 1;   // durée de la boucle de repos de la carte en train d'être dessinée : drawCard la règle (1 s, ou 2π s pour une carte d'événement)
+  const TAU1 = Math.PI * 2;
+  // n allers-retours par boucle, déphasés de ph ; sur une carte figée (P.t = 0) il vaut sin(ph), comme les sinus qu'il remplace
+  const osc = (P, n, ph) => Math.sin((P.t || 0) * TAU1 / LOOP * (n || 1) + (ph || 0));
+  // l'horloge de la planche (image k : k / 12 s), la même pendant l'action que pendant le repos : après un coup, la vie de repos reprend sans saut
+  const loopT = P => (P.lc !== undefined ? P.lc : (P.t || 0));
   // Pose d'une carte : an = élan avant le coup, st = coup porté (retombe vite), act = effet tenu,
   // hop = petit sursaut, t = temps local, f = numéro d'image (le trait « bout » sur 3 variantes).
   const Z = { an: 0, st: 0, act: 0, hop: 0, t: 0, f: 0 };
@@ -137,7 +154,7 @@
   // la petite antenne à ampoule rouge : elle clignote doucement
   function tinBulb(ctx, r, x, y, dx, dy, P) {
     line(ctx, r, [[x, y], [x + dx, y + dy]], 4, INK, 0.5);
-    const on = 0.5 + 0.5 * Math.sin((P.t || 0) * Math.PI * 2);
+    const on = 0.5 + 0.5 * Math.sin(loopT(P) * Math.PI * 2);
     blob(ctx, r, x + dx, y + dy, 8 + 1.5 * on, 8 + 1.5 * on, RED, 3.5);
     blob(ctx, r, x + dx - 2, y + dy - 2, 2.2, 2.2, CREAM, 0);
   }
@@ -151,7 +168,7 @@
   }
   // le membre arraché, couché au premier plan. c1 : la manche ou la peau ; c2 : la main, la patte ou le bout ; toes : des doigts au bout
   function torn(ctx, r, cx, cy, c1, c2, toes, P, dots) {
-    const t = P.t || 0;
+    const t = loopT(P);
     ctx.save(); ctx.translate(cx, cy); ctx.scale(1.2, 1.2); ctx.translate(-cx, -cy);
     grp(ctx, cx, cy, -0.05, 0, 0, 1, 1, () => {
       // le bout : main, patte ou pointe
@@ -461,22 +478,43 @@
   }
   function limb(ctx, r, pts, lw, color) { line(ctx, r, pts, lw + 5, INK, 0); line(ctx, r, pts, lw, color, 0); }
 
+  // Un œil fermé (clignement) use autant de hasard que l'œil ouvert : le trait tremblé du reste de la carte ne bouge pas à cette image.
+  // openDraw(rr) dessine la version ouverte, closedDraw(rr) la version fermée ; rr est le hasard à utiliser.
+  function closedLike(ctx, r, openDraw, closedDraw) {
+    if (!STEADY) { closedDraw(r); return; }
+    let n = 0; ctx.save(); ctx.globalAlpha = 0; openDraw(() => (n++, 0.5)); ctx.restore();
+    let m = 0; closedDraw(() => (m++, r()));
+    for (; m < n; m++) r();
+  }
   // Œil en amande qui fixe le joueur.
-  function almond(ctx, r, cx, cy, w, h, iris, rot, slit, open) {
-    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot || 0);
-    const old = AMP; AMP = Math.min(2.2, w * 0.06);
-    if (open !== undefined && open < 0.25) { line(ctx, r, [[-w, 0], [-w * 0.5, h * 0.35], [w * 0.5, h * 0.35], [w, 0]], Math.max(2.5, w * 0.13), INK, AMP); AMP = old; ctx.restore(); return; }
-    const k = open === undefined ? 1 : Math.min(1.25, open);
+  function almondOpen(ctx, r, w, h, iris, slit, k) {
     shape(ctx, r, [[-w, 0], [-w * 0.55, -h * 0.8 * k], [0, -h * k], [w * 0.55, -h * 0.8 * k], [w, 0], [w * 0.55, h * 0.8 * k], [0, h * k], [-w * 0.55, h * 0.8 * k]], CREAM, Math.max(2.5, w * 0.13));
     blob(ctx, r, 0, 0, h * 0.8, h * 0.8 * Math.min(1, k), iris, Math.max(1.5, w * 0.07));
     if (slit) blob(ctx, r, 0, 0, h * 0.17, h * 0.62 * Math.min(1, k), INK, 0); else blob(ctx, r, 0, 0, h * 0.36, h * 0.36 * Math.min(1, k), INK, 0);
+  }
+  function almond(ctx, r, cx, cy, w, h, iris, rot, slit, open) {
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot || 0);
+    const old = AMP; AMP = Math.min(2.2, w * 0.06);
+    if (open !== undefined && open < 0.25) {
+      closedLike(ctx, r, rr => almondOpen(ctx, rr, w, h, iris, slit, 1), rr => line(ctx, rr, [[-w, 0], [-w * 0.5, h * 0.35], [w * 0.5, h * 0.35], [w, 0]], Math.max(2.5, w * 0.13), INK, AMP));
+      AMP = old; ctx.restore(); return;
+    }
+    almondOpen(ctx, r, w, h, iris, slit, open === undefined ? 1 : Math.min(1.25, open));
     AMP = old; ctx.restore();
   }
-  // Clignement : chaque œil a son rythme ; pendant l'action, tous restent grands ouverts.
+  // Clignement : chaque œil a son heure ; pendant l'action, tous restent grands ouverts.
+  // Une fois par boucle de repos (trois fois sur une carte d'événement), toujours à la même image : la boucle se referme sans saut.
   function blink(P, i) {
     if (!P.t && !P.f) return 1;
-    const ph = (P.t * 0.55 + (i * 0.618) % 1) % 1;
+    const ph = (P.t / LOOP * (LOOP > 2 ? 3 : 1) + (i * 0.618) % 1) % 1;
     return ph > 0.9 ? 0 : 1 + 0.2 * P.act;
+  }
+  // Un œil posé sur une roue qui tourne : il se ferme en passant devant le repère a0 (demi-largeur w, en radians).
+  // Un clignement lié à son rang ne se refermerait pas : au bout de la boucle la roue a tourné d'un cran, chaque œil a pris la place de son voisin.
+  function ringBlink(P, a, a0, w) {
+    if (!P.t && !P.f) return 1;
+    const d = ((a - a0) % TAU1 + TAU1) % TAU1;
+    return Math.min(d, TAU1 - d) < w ? 0 : 1 + 0.2 * P.act;
   }
 
   function feather(ctx, r, x, y, ang, len, wid, fill, lw, iris) {
@@ -491,7 +529,7 @@
   const DEVIL_TAIL = '#6f6878';   // la queue de diable du Rat révélé : le gris de son corps (un rouge se perdait dans le ciel rouge)
   let DEMON = 0;   // 1 : le héros est dessiné sous sa forme démoniaque (la Révélation du possédé) : ciel rouge, corps sombre, cornes, yeux fendus
   let FORGE = 0;   // 0 à 4 : la taille de l'épée du Crapaud (planches flip_crapaud_forge1 à 4)
-  const tass = (P, k) => (k || 1) * (7 * Math.sin((P.t || 0) * Math.PI * 2) + 16 * P.st - 10 * P.an);
+  const tass = (P, k) => (k || 1) * (7 * Math.sin(loopT(P) * Math.PI * 2) + 16 * P.st - 10 * P.an);
   function fan(ctx, r, x, y, a0, a1, n, len0, len1, wid, fills, lw, iris) {
     for (let i = 0; i < n; i++) {
       const t = n > 1 ? i / (n - 1) : 0;
@@ -538,7 +576,7 @@
   }
 
   function gabriel(ctx, P) {
-    P = CUR = P || Z; const fl = 5 * Math.sin(P.t * 3) * (P.t ? 1 : 0) + 10 * P.act - 6 * P.an;
+    P = CUR = P || Z; const fl = 5 * osc(P, 1) * (P.t ? 1 : 0) + 10 * P.act - 6 * P.an;
     card(ctx, 71, 'XX', 'GABRIEL', '#f1e7cf', r => {
       rays(ctx, r, 256, 226, 58, 98 + 30 * P.act, 124 + 40 * P.act, 18, YELLOW, RED); blob(ctx, r, 256, 226, 62, 62, YELLOW, 5);
       fan(ctx, r, 214, 344, 140 - fl * 0.3, 255 + fl, 7, 120, 190, 25, [CREAM], 5, BLUE);
@@ -551,7 +589,7 @@
         .forEach((e, i) => almond(ctx, r, e[0], e[1], e[2], e[3], P.act > 0.5 ? RED : e[4], (re() - 0.5) * 0.5, e[5] || P.act > 0.5, blink(P, i)));
       // bras gauche qui pend, main aux doigts trop longs
       shape(ctx, r, [[206, 328], [182, 336], [136, 440], [160, 452], [216, 374]], YELLOW, 5);
-      const fk = 1 + 0.45 * P.act + 0.06 * Math.sin(P.t * 5) * (P.t ? 1 : 0);
+      const fk = 1 + 0.45 * P.act + 0.06 * osc(P, 1, 1.4) * (P.t ? 1 : 0);
       [[134, 470, 118, 540], [142, 474, 134, 552], [150, 476, 150, 558], [158, 474, 166, 550], [164, 468, 180, 534]].forEach(f => limb(ctx, r, [[f[0], f[1]], [f[0] + (f[2] - f[0]) * fk, f[1] + (f[3] - f[1]) * fk]], 5, FLESH));
       blob(ctx, r, 148, 458, 19, 19, FLESH, 5); almond(ctx, r, 148, 458, 11, 7, RED, 0, 1, blink(P, 31));
       // tête sans visage : un seul œil
@@ -564,7 +602,7 @@
         const bl = 1 + 0.22 * P.act;
         shape(ctx, r, [[406, 176], [430, 210], [430 + 40 * bl, 210 - 8 * bl], [406 + 34 * bl, 176 - 38 * bl]], YELLOW, 6);
         blob(ctx, r, 456, 170, 9, 30, INK, 0);
-        shape(ctx, r, [[372, 222], [410, 204], [420, 276 + 6 * Math.sin(P.t * 6)], [396, 260], [382, 286 + 6 * Math.sin(P.t * 6 + 1)]], RED, 5);
+        shape(ctx, r, [[372, 222], [410, 204], [420, 276 + 6 * osc(P, 1)], [396, 260], [382, 286 + 6 * osc(P, 1, 1)]], RED, 5);
         almond(ctx, r, 396, 240, 10, 6, YELLOW, 1.2);
         shape(ctx, r, [[300, 326], [328, 334], [366, 252], [344, 238]], YELLOW, 5);
         blob(ctx, r, 354, 238, 14, 14, FLESH, 5);
@@ -576,13 +614,15 @@
   function wheel(ctx, P) {
     P = CUR = P || Z;
     card(ctx, 83, 'X', 'LA ROUE', '#f1e7cf', r => {
-      const cx = 256, cy = 362, sp = P.t * 0.5 + P.act * P.t * 1.2, fl = (P.f % 2) * 10 * (P.t ? 1 : 0);
+      // trois roues l'une dans l'autre, chacune tourne d'un cran entier par seconde (l'anneau d'yeux d'un œil, les rayons d'un rayon) : la boucle se referme
+      const cx = 256, cy = 362, tt = P.t || 0, sp = tt * TAU1 / 12 + P.act * tt * 1.2, spIn = tt * TAU1 / 12 + P.act * tt * 0.84, spR = tt * TAU1 / 8 + P.act * tt * 1.2, fl = (P.f % 2) * 10 * (P.t ? 1 : 0);
       rays(ctx, r, cx, cy, 150, 198 + fl + 20 * P.act, 226 - fl + 26 * P.act, 24, RED, YELLOW);
       ring(ctx, r, cx, cy, 78, 190, 48, 160, BLUE, 6);
-      for (let i = 0; i < 12; i++) { const a = (i + 0.5) / 12 * Math.PI * 2 - sp * 0.7; almond(ctx, r, cx + Math.cos(a) * 63, cy + Math.sin(a) * 175, 13, 8, YELLOW, Math.atan2(175 * Math.cos(a), -63 * Math.sin(a)), 0, blink(P, i)); }
-      for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + 0.39 + sp; limb(ctx, r, [[cx + Math.cos(a) * 50, cy + Math.sin(a) * 50], [cx + Math.cos(a) * 118, cy + Math.sin(a) * 118]], 5, RED); }
+      const nT = Math.floor(tt);   // crans entiers déjà tournés : l'ordre de dessin suit les places
+      for (let e = 0; e < 12; e++) { const i = (e + nT) % 12, a = (i + 0.5) / 12 * Math.PI * 2 - spIn; almond(ctx, r, cx + Math.cos(a) * 63, cy + Math.sin(a) * 175, 13, 8, YELLOW, Math.atan2(175 * Math.cos(a), -63 * Math.sin(a)), 0, ringBlink(P, a, 0, 0.05)); }
+      for (let e = 0; e < 8; e++) { const i = ((e - nT) % 8 + 8) % 8, a = i / 8 * Math.PI * 2 + 0.39 + spR; limb(ctx, r, [[cx + Math.cos(a) * 50, cy + Math.sin(a) * 50], [cx + Math.cos(a) * 118, cy + Math.sin(a) * 118]], 5, RED); }
       ring(ctx, r, cx, cy, 152, 152, 114, 114, YELLOW, 7);
-      for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2 + sp; almond(ctx, r, cx + Math.cos(a) * 133, cy + Math.sin(a) * 133, 16, 10, P.act > 0.5 ? RED : BLUE, a + Math.PI / 2, 0, blink(P, i + 12)); }
+      for (let e = 0; e < 12; e++) { const i = ((e - nT) % 12 + 12) % 12, a = i / 12 * Math.PI * 2 + sp; almond(ctx, r, cx + Math.cos(a) * 133, cy + Math.sin(a) * 133, 16, 10, P.act > 0.5 ? RED : BLUE, a + Math.PI / 2, 0, Math.min(ringBlink(P, a, 2.2, 0.05), ringBlink(P, a, 5.6, 0.05))); }
       blob(ctx, r, cx, cy, 62 + 6 * P.act, 62 + 6 * P.act, INK, 0);
       almond(ctx, r, cx, cy, 52 + 6 * P.act, 33, RED, 0, 1, 1 + 0.25 * P.act - 0.85 * P.an);
       clouds(ctx, r, 618);
@@ -590,7 +630,7 @@
   }
 
   function seraph(ctx, P) {
-    P = CUR = P || Z; const fl = 4 * Math.sin(P.t * 4) * (P.t ? 1 : 0), op = 30 * P.act - 6 * P.an;
+    P = CUR = P || Z; const fl = 4 * osc(P, 1) * (P.t ? 1 : 0), op = 30 * P.act - 6 * P.an;
     card(ctx, 97, 'XIV', 'LE SERAPHIN', '#f1e7cf', r => {
       rays(ctx, r, 256, 356, 150, 186 + 24 * P.act, 206 + 30 * P.act, 28, YELLOW, P.act > 0.5 ? RED : YELLOW, 2.5);
       blob(ctx, r, 256, 356, 154, 154, YELLOW, 5);
@@ -598,7 +638,7 @@
       fan(ctx, r, 238, 380, 162 - fl, 200 + fl, 3, 170, 196, 30, [RED], 5, YELLOW);
       fan(ctx, r, 274, 380, 18 + fl, -20 - fl, 3, 170, 196, 30, [RED], 5, YELLOW);
       // pieds nus, puis les ailes du bas qui les cachent mal
-      const kick = 8 * Math.sin(P.t * 5) * (P.t ? 1 : 0);
+      const kick = 8 * osc(P, 1, 1.2) * (P.t ? 1 : 0);
       shape(ctx, r, [[236, 580], [252, 580], [252, 650 + kick], [216, 662 + kick], [214, 646 + kick], [236, 638 + kick]], FLESH, 5);
       shape(ctx, r, [[276, 580], [260, 580], [260, 650 - kick], [296, 662 - kick], [298, 646 - kick], [276, 638 - kick]], FLESH, 5);
       fan(ctx, r, 244, 400, 124 + fl, 101, 3, 196, 226, 31, [RED], 5);
@@ -619,7 +659,7 @@
   }
 
   function cherub(ctx, P) {
-    P = CUR = P || Z; const fl = 5 * Math.sin(P.t * 3.5) * (P.t ? 1 : 0) + 8 * P.act, bob = 4 * Math.sin(P.t * 2.5) * (P.t ? 1 : 0);
+    P = CUR = P || Z; const fl = 5 * osc(P, 1) * (P.t ? 1 : 0) + 8 * P.act, bob = 4 * osc(P, 1, 2) * (P.t ? 1 : 0);
     card(ctx, 109, 'XXI', 'LE CHERUBIN', '#f1e7cf', r => {
       blob(ctx, r, 256, 266, 132, 132, YELLOW, 5);
       fan(ctx, r, 212, 376, 185 - fl * 0.4, 245 + fl, 5, 150, 195, 25, [CREAM], 5);
@@ -685,14 +725,16 @@
   // (chasuble rouge, manches trop longues), un seul œil là où devrait être le visage. On ne voit jamais personne.
   function melchisedech(ctx, P) {
     P = CUR = P || Z; const live = P.t ? 1 : 0, TAU = Math.PI * 2;
-    const sway = 0.03 * Math.sin(P.t * 1.7) * live, lift = 46 * P.act, breathe = 3 * Math.sin(P.t * 2.1) * live;
+    const sway = 0.03 * osc(P, 1) * live, lift = 46 * P.act, breathe = 3 * osc(P, 1, 1) * live;
     card(ctx, 131, null, 'MELCHISEDECH', '#f1e7cf', r => {
       // les deux roues d'yeux, derrière : lentes au repos, folles quand il agit
       [[128, 262, 1], [384, 262, -1]].forEach((w, wi) => {
-        const rot = w[2] * (P.t * 0.35 + P.act * 2.4);
+        // un œil par seconde : au bout de la boucle, chaque œil a pris la place de son voisin ; huit rayons, pour qu'eux aussi se retrouvent
+        const rot = w[2] * (P.t * TAU / 8 + P.act * 2.4);
         ring(ctx, r, w[0], w[1], 96, 96, 62, 62, YELLOW, 6);
-        for (let i = 0; i < 8; i++) { const a = rot + i * TAU / 8; almond(ctx, r, w[0] + Math.cos(a) * 79, w[1] + Math.sin(a) * 79, 13, 8, RED, a + Math.PI / 2, 0, P.act > 0.3 ? 1 : blink(P, i + wi * 8)); }
-        for (let i = 0; i < 4; i++) { const a = rot + i * TAU / 4 + 0.4; line(ctx, r, [[w[0] + Math.cos(a) * 20, w[1] + Math.sin(a) * 20], [w[0] + Math.cos(a) * 60, w[1] + Math.sin(a) * 60]], 4, INK, 1); }
+        const nT = Math.floor(P.t || 0) * w[2];   // crans entiers déjà tournés : l'ordre de dessin suit les places
+        for (let e = 0; e < 8; e++) { const i = ((e - nT) % 8 + 8) % 8, a = rot + i * TAU / 8; almond(ctx, r, w[0] + Math.cos(a) * 79, w[1] + Math.sin(a) * 79, 13, 8, RED, a + Math.PI / 2, 0, P.act > 0.3 ? 1 : ringBlink(P, a, Math.PI / 2 + wi * 0.4, 0.07)); }
+        for (let e = 0; e < 8; e++) { const i = ((e - nT) % 8 + 8) % 8, a = rot + i * TAU / 8 + 0.4; line(ctx, r, [[w[0] + Math.cos(a) * 20, w[1] + Math.sin(a) * 20], [w[0] + Math.cos(a) * 60, w[1] + Math.sin(a) * 60]], 3, INK, 1); }
         blob(ctx, r, w[0], w[1], 20, 20, RED, 5);
       });
       // sol
@@ -707,7 +749,7 @@
       blob(ctx, r, 214, 176, 8, 8, RED, 3); blob(ctx, r, 298, 176, 8, 8, RED, 3);
       // les fils qui pendent d'une manche, et les quatre âmes, minuscules
       const cuffL = [142 - 10 * P.act, 548 - lift], cuffR = [370 + 10 * P.act, 548 - lift];
-      const tx = 96 + live * 5 * Math.sin(P.t * 6) * (0.3 + P.act), ty = 648 - 16 * P.act - 10 * P.hop * (P.act > 0 ? 1 : 0);
+      const tx = 96 + live * 5 * osc(P, 1) * (0.3 + P.act), ty = 648 - 16 * P.act - 10 * P.hop * (P.act > 0 ? 1 : 0);
       [-10, -4, 2, 8].forEach((o, i) => line(ctx, r, [[cuffL[0] + o, cuffL[1] + 8], [tx + (i - 1.5) * 9, ty - 34 - (i % 2) * 8]], 2, INK, 0));
       mini(ctx, r, 1, tx, ty, RED); mini(ctx, r, 0, 404, 650, CREAM); mini(ctx, r, 2, 444, 652, CREAM); mini(ctx, r, 3, 54, 652, CREAM);
       // deux petites chaussures, bien rangées devant le trône
@@ -744,16 +786,16 @@
 
   // La Taupe, tenancière du Carole Hotel (IX, l'Hermite) : les yeux cousus d'un point soigneux, la lanterne, la bobine dans le gilet.
   function mole(ctx, P) {
-    P = CUR = P || Z; const live = P.t ? 1 : 0, sw = 0.16 * Math.sin(P.t * 2.4) * live, bob = 3 * Math.sin(P.t * 2.0) * live, up = 60 * P.act;
+    P = CUR = P || Z; const live = P.t ? 1 : 0, sw = 0.16 * osc(P, 1) * live, bob = 3 * osc(P, 1, 0.8) * live, up = 60 * P.act;
     card(ctx, 163, 'IX', 'LA TAUPE', '#f1e7cf', r => {
       // le tableau des clés : il en manque une
       shape(ctx, r, [[92, 118], [420, 118], [420, 214], [92, 214]], YELLOW, 5);
-      for (let i = 0; i < 6; i++) { const x = 122 + i * 54; blob(ctx, r, x, 138, 4, 4, INK, 0); if (i !== 4) { const a = 0.08 * Math.sin(P.t * 3 + i) * live; grp(ctx, x, 138, a, 0, 0, 1, 1, () => { line(ctx, r, [[x, 140], [x, 176]], 4, INK, 0.5); ring(ctx, r, x, 186, 10, 10, 5, 5, CREAM, 3); line(ctx, r, [[x, 160], [x + 8, 160]], 3, INK, 0.3); line(ctx, r, [[x, 168], [x + 6, 168]], 3, INK, 0.3); }); } }
+      for (let i = 0; i < 6; i++) { const x = 122 + i * 54; blob(ctx, r, x, 138, 4, 4, INK, 0); if (i !== 4) { const a = 0.08 * osc(P, 1, i) * live; grp(ctx, x, 138, a, 0, 0, 1, 1, () => { line(ctx, r, [[x, 140], [x, 176]], 4, INK, 0.5); ring(ctx, r, x, 186, 10, 10, 5, 5, CREAM, 3); line(ctx, r, [[x, 160], [x + 8, 160]], 3, INK, 0.3); line(ctx, r, [[x, 168], [x + 6, 168]], 3, INK, 0.3); }); } }
       // sol : la moquette
       shape(ctx, r, [[42, 600], [470, 596], [470, 686], [42, 686]], RED, 4); hatch(ctx, r, 60, 640, 450, 644, 20, 22, 0.5);
       // la lanterne, au bout du bras
       const lx = 388 + 14 * sw * 3, ly = 386 - up + 6 * Math.abs(sw) * 4;
-      if (P.act > 0.05 || live) rays(ctx, r, lx, ly + 34, 38, 52 + 16 * P.act + 3 * Math.sin(P.t * 9) * live, 70 + 40 * P.act, 14, CREAM, YELLOW, 2);
+      if (P.act > 0.05 || live) rays(ctx, r, lx, ly + 34, 38, 52 + 16 * P.act + 3 * osc(P, 1) * live, 70 + 40 * P.act, 14, CREAM, YELLOW, 2);
       limb(ctx, r, [[326, 392], [362, 372 - up * 0.6], [lx, ly - 8]], 12, '#45424d');
       line(ctx, r, [[lx, ly - 8], [lx, ly + 8]], 3, INK, 0.3);
       shape(ctx, r, [[lx - 22, ly + 8], [lx + 22, ly + 8], [lx + 18, ly + 62], [lx - 18, ly + 62]], YELLOW, 5); shape(ctx, r, [[lx - 26, ly], [lx + 26, ly], [lx + 22, ly + 10], [lx - 22, ly + 10]], INK, 3); shape(ctx, r, [[lx - 22, ly + 60], [lx + 22, ly + 60], [lx + 24, ly + 70], [lx - 24, ly + 70]], INK, 3);
@@ -777,7 +819,7 @@
       shape(ctx, r, [[218, 330 + bob], [270, 330 + bob], [262, 388 + bob + 4 * P.act], [244, 400 + bob + 6 * P.act], [226, 388 + bob + 4 * P.act]], FLESH, 5);
       blob(ctx, r, 244, 394 + bob + 6 * P.act, 13, 10, RED, 4);
       [[-1, 0], [1, 0]].forEach(sd => { const x = 244 + sd[0] * 44, y = 306 + bob; line(ctx, r, [[x - 20, y], [x + 20, y + sd[0] * 2]], 3.5, CREAM, 0.6); for (let k = -2; k <= 2; k++) line(ctx, r, [[x + k * 8 - 3, y - 6], [x + k * 8 + 3, y + 6]], 2.5, CREAM, 0.3); });
-      [[-1], [1]].forEach(sd => { for (let k = 0; k < 3; k++) line(ctx, r, [[244 + sd[0] * 28, 366 + k * 7 + bob], [244 + sd[0] * (64 + 6 * Math.sin(P.t * 5 + k) * live), 360 + k * 12 + bob]], 2, CREAM, 0.3); });
+      [[-1], [1]].forEach(sd => { for (let k = 0; k < 3; k++) line(ctx, r, [[244 + sd[0] * 28, 366 + k * 7 + bob], [244 + sd[0] * (64 + 6 * osc(P, 1, k) * live), 360 + k * 12 + bob]], 2, CREAM, 0.3); });
       // le calot de la réception
       shape(ctx, r, [[196, 262 + bob], [292, 262 + bob], [286, 222 + bob], [202, 222 + bob]], BLUE, 5); line(ctx, r, [[198, 250 + bob], [290, 250 + bob]], 3, YELLOW, 0.5); blob(ctx, r, 244, 220 + bob, 7, 7, YELLOW, 3);
     });
@@ -785,7 +827,7 @@
 
   // Le Colporteur : le chat qui tient boutique derrière la vitre de la réception de nuit, avec ses bocaux.
   function peddler(ctx, P) {
-    P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 2.5 * Math.sin(P.t * 2.2) * live, tail = Math.sin(P.t * 3.1) * live + 1.5 * P.act;
+    P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 2.5 * osc(P, 1) * live, tail = osc(P, 1, 1.2) * live + 1.5 * P.act;
     card(ctx, 167, ' ', 'SALEM', '#45424d', r => {
       // les étagères et les bocaux : dans chacun, quelque chose
       [[150, 0], [276, 1]].forEach(sh => {
@@ -793,14 +835,14 @@
         for (let i = 0; i < 4; i++) { const x = 100 + i * 104 + (sh[1] ? 14 : 0), y = sh[0];
           if (sh[1] && (i === 1 || i === 2)) continue;
           shape(ctx, r, [[x - 24, y + 10], [x + 24, y + 10], [x + 28, y + 70], [x - 28, y + 70]], '#cfe0d8', 4); shape(ctx, r, [[x - 20, y], [x + 20, y], [x + 20, y + 12], [x - 20, y + 12]], RED, 3);
-          const k = (i + sh[1] * 2) % 4, fl = 4 * Math.sin(P.t * 1.6 + i * 2) * live;
+          const k = (i + sh[1] * 2) % 4, fl = 4 * osc(P, 1, i * 2) * live;
           if (k === 0) almond(ctx, r, x, y + 42 + fl, 15, 9, BLUE, 0, 1, blink(P, i + 40));
           else if (k === 1) { shape(ctx, r, [[x - 5, y + 28 + fl], [x + 5, y + 28 + fl], [x + 6, y + 58 + fl], [x - 6, y + 58 + fl]], FLESH, 3); line(ctx, r, [[x - 4, y + 44 + fl], [x + 4, y + 44 + fl]], 2, INK, 0.2); }
           else if (k === 2) shape(ctx, r, [[x - 9, y + 32 + fl], [x + 9, y + 32 + fl], [x + 7, y + 48 + fl], [x + 3, y + 58 + fl], [x, y + 46 + fl], [x - 3, y + 58 + fl], [x - 7, y + 48 + fl]], CREAM, 3);
           else { blob(ctx, r, x, y + 44 + fl, 11, 9, RED, 3); line(ctx, r, [[x - 6, y + 40 + fl], [x + 6, y + 48 + fl]], 2, INK, 0.2); }
         } });
       // la queue, derrière
-      { const pts = []; for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push([330 + 70 * u + 26 * tail * u * u, 560 - 190 * u + 18 * Math.sin(u * 5 + P.t * 3) * live * u]); } limb(ctx, r, pts, 12, INK); }
+      { const pts = []; for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push([330 + 70 * u + 26 * tail * u * u, 560 - 190 * u + 18 * osc(P, 1, u * 5) * live * u]); } limb(ctx, r, pts, 12, INK); }
       // le chat : noir, assis bien droit
       shape(ctx, r, [[196, 380 + bob], [316, 380 + bob], [352, 600], [160, 600]], INK, 6);
       blob(ctx, r, 256, 330 + bob, 74, 62, INK, 6);
@@ -823,7 +865,7 @@
   }
 
   function possessed(ctx, P) {
-    P = CUR = P || Z; const live = P.t ? 1 : 0, sway = 0.035 * Math.sin(P.t * 2.2) * live + 0.05 * P.st;
+    P = CUR = P || Z; const live = P.t ? 1 : 0, sway = 0.035 * osc(P, 1) * live + 0.05 * P.st;
     card(ctx, 151, 'XV', 'LE POSSEDE', '#f1e7cf', r => {
       heroGround(ctx, r, YELLOW);
       // l'ombre n'est pas la sienne
@@ -851,7 +893,7 @@
       almond(ctx, r, 242, 358, 10, 6.5, P.act > 0.5 ? RED : YELLOW, 0, P.act > 0.5, blink(P, 7)); almond(ctx, r, 271, 358, 10 + 3 * P.act, 6.5 + 2 * P.act, RED, 0, 1);
       line(ctx, r, [[240, 380], [256, 389], [272, 380]], 3, CREAM, 1);
       // la main qui salue
-      grp(ctx, 220, 420, 0.35 * Math.sin(P.t * 7) * live * (1 - P.act), 0, 0, 1, 1, () => { shape(ctx, r, [[214, 402], [158, 452], [174, 472], [228, 438]], BLUE, 6); blob(ctx, r, 162, 450, 14, 14, FLESH, 5); });
+      grp(ctx, 220, 420, 0.35 * osc(P, 1, 0.6) * live * (1 - P.act), 0, 0, 1, 1, () => { shape(ctx, r, [[214, 402], [158, 452], [174, 472], [228, 438]], BLUE, 6); blob(ctx, r, 162, 450, 14, 14, FLESH, 5); });
       ctx.restore();
     });
   }
@@ -872,7 +914,7 @@
 
   // L'Affamé : une tête de poupon ailée, sereine, avec beaucoup trop de dents.
   function hungry(ctx, P) {
-    P = CUR = P || Z; const live = P.t ? 1 : 0, fl = 0.22 * Math.sin(P.t * 9) * live + 0.3 * P.st, bob = 6 * Math.sin(P.t * 2.4) * live - 12 * P.an + 16 * P.st;
+    P = CUR = P || Z; const live = P.t ? 1 : 0, fl = 0.22 * osc(P, 1) * live + 0.3 * P.st, bob = 6 * osc(P, 1, Math.PI / 2) * live - 12 * P.an + 16 * P.st;
     const open = 0.10 + 0.9 * P.act + 0.12 * P.an;
     card(ctx, 163, 'XI', "L'AFFAME", '#f1e7cf', r => {
       rays(ctx, r, 256, 336, 168, 204 + 16 * P.act, 228 + 22 * P.act, 20, YELLOW, P.act > 0.5 ? RED : YELLOW, 2.5);
@@ -902,7 +944,7 @@
 
   // Le Clairon : un ange dont la tête est une trompette.
   function bugle(ctx, P) {
-    P = CUR = P || Z; const live = P.t ? 1 : 0, sw = -0.42 + 0.03 * Math.sin(P.t * 3) * live - 0.2 * P.an + 0.12 * P.st, fl = 5 * Math.sin(P.t * 3.5) * live;
+    P = CUR = P || Z; const live = P.t ? 1 : 0, sw = -0.42 + 0.03 * osc(P, 1) * live - 0.2 * P.an + 0.12 * P.st, fl = 5 * osc(P, 1, 0.8) * live;
     const px = 200, py = 404, rot = (x, y) => { const c = Math.cos(sw), n = Math.sin(sw); return [px + (x - px) * c - (y - py) * n, py + (x - px) * n + (y - py) * c]; };
     card(ctx, 173, 'XVI', 'LE CLAIRON', '#f1e7cf', r => {
       rays(ctx, r, 200, 330, 130, 166 + 14 * P.act, 184 + 20 * P.act, 20, YELLOW, P.act > 0.5 ? RED : YELLOW, 2.5);
@@ -920,7 +962,7 @@
         blob(ctx, r, 287, 324, 11, 11, CREAM, 3); blob(ctx, r, 287, 324, 4, 4, INK, 0);
         const k = 1 + 0.22 * P.st;
         shape(ctx, r, [[184, 252], [306, 248], [384, 256 - 66 * k], [404, 256], [384, 256 + 66 * k], [306, 290], [184, 294]], YELLOW, 7);
-        for (let i = 0; i < 3; i++) { const dn = live ? 5 * Math.max(0, Math.sin(P.t * 8 + i * 2.1)) : 0; shape(ctx, r, [[224 + i * 26, 226 + dn], [240 + i * 26, 226 + dn], [240 + i * 26, 250], [224 + i * 26, 250]], CREAM, 4); blob(ctx, r, 232 + i * 26, 222 + dn, 11, 6, RED, 3); }
+        for (let i = 0; i < 3; i++) { const dn = live ? 5 * Math.max(0, osc(P, 1, i * 2.1)) : 0; shape(ctx, r, [[224 + i * 26, 226 + dn], [240 + i * 26, 226 + dn], [240 + i * 26, 250], [224 + i * 26, 250]], CREAM, 4); blob(ctx, r, 232 + i * 26, 222 + dn, 11, 6, RED, 3); }
         blob(ctx, r, 390, 256, 21, 66 * k, INK, 0);
         almond(ctx, r, 390, 256, 42 * k, 12, RED, Math.PI / 2, 1, P.act > 0.3 ? 1.2 : blink(P, 4));
         if (P.act > 0.15) for (let i = 0; i < 3; i++) { const g = ((P.t * 2.2 + i / 3) % 1); line(ctx, r, ellipsePts(420 + g * 80, 256, 12 + g * 18, 46 + g * 90, 12, -1.15, 1.15), 6 - g * 3, RED, 1.5); }
@@ -947,13 +989,13 @@
       // les trois cous et les trois têtes
       const heads = [[168, 316, 216], [256, 250, 256], [344, 316, 296]];
       heads.forEach((h, i) => {
-        const sw = 7 * Math.sin(P.t * 2.2 + i * 2.1) * live, x = h[0] + sw, y = h[1] - 12 * P.act + 6 * P.an;
+        const sw = 7 * osc(P, 1, i * 2.1) * live, x = h[0] + sw, y = h[1] - 12 * P.act + 6 * P.an;
         limb(ctx, r, [[h[2], 446], [(h[2] + x) / 2 + (i - 1) * 6, (446 + y) / 2 + 30], [x, y + 36]], 15, CREAM);
         ring(ctx, r, x, y - 52, 40, 12, 28, 5, YELLOW, 4);
         blob(ctx, r, x, y, 44, 46, CREAM, 6);
         if (P.act > 0.4) { blob(ctx, r, x - 16, y - 10, 7, 7, RED, 3); blob(ctx, r, x + 16, y - 10, 7, 7, RED, 3); }
         else { line(ctx, r, [[x - 25, y - 12], [x - 16, y - 6], [x - 7, y - 12]], 3.5, INK, 1); line(ctx, r, [[x + 7, y - 12], [x + 16, y - 6], [x + 25, y - 12]], 3.5, INK, 1); }
-        const m = 7 + 4 * Math.max(0, Math.sin(P.t * 6 + i * 2.1)) * live + 10 * P.act;
+        const m = 7 + 4 * Math.max(0, osc(P, 1, i * 2.1 + 1.2)) * live + 10 * P.act;
         blob(ctx, r, x, y + 18, m * 0.85, m, INK, 0);
         blob(ctx, r, x - 28, y + 6, 5, 4, RED, 0); blob(ctx, r, x + 28, y + 6, 5, 4, RED, 0);
         // les notes qui soignent
@@ -971,7 +1013,7 @@
 
   // Le Greffier : il tient le registre du Paradis et raye les noms.
   function clerk(ctx, P) {
-    P = CUR = P || Z; const live = P.t ? 1 : 0, arm = 0.05 * Math.sin(P.t * 10) * live * (1 - P.act) - 0.55 * P.an + 0.5 * P.st, GREY = '#45424d';
+    P = CUR = P || Z; const live = P.t ? 1 : 0, arm = 0.05 * osc(P, 2) * live * (1 - P.act) - 0.55 * P.an + 0.5 * P.st, GREY = '#45424d';
     card(ctx, 191, 'IV', 'LE GREFFIER', '#f1e7cf', r => {
       fan(ctx, r, 206, 400, 160, 222, 4, 120, 168, 25, [CREAM], 5);
       fan(ctx, r, 306, 400, 20, -42, 4, 120, 168, 25, [CREAM], 5);
@@ -1008,7 +1050,7 @@
 
   // La Voix sans Bouche : une robe vide, des rubans de paroles, et un œil qui n'est pas à elle.
   function voice(ctx, P) {
-    P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 7 * Math.sin(P.t * 1.8) * live - 10 * P.an, GREY = '#45424d', ext = 0.55 + 0.45 * P.act + 0.1 * P.an;
+    P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 7 * osc(P, 1) * live - 10 * P.an, GREY = '#45424d', ext = 0.55 + 0.45 * P.act + 0.1 * P.an;
     card(ctx, 199, 'XVII', 'LA VOIX', '#f1e7cf', r => {
       rays(ctx, r, 256, 290, 120, 176 + 20 * P.act, 204 + 28 * P.act, 18, CREAM, P.act > 0.5 ? RED : YELLOW, 2.5);
       ctx.save(); ctx.translate(0, bob);
@@ -1017,12 +1059,12 @@
       shape(ctx, r, [[178, 356], [118, 470], [150, 500], [204, 420]], GREY, 6); blob(ctx, r, 134, 486, 20, 11, INK, 0);
       shape(ctx, r, [[334, 356], [394, 470], [362, 500], [308, 420]], GREY, 6); blob(ctx, r, 378, 486, 20, 11, INK, 0);
       // robe qui flotte, sans pieds
-      const hw = 5 * Math.sin(P.t * 3) * live;
+      const hw = 5 * osc(P, 1, 1) * live;
       shape(ctx, r, [[256, 168], [326, 226], [342, 330], [384, 556], [350, 604 + hw], [320, 566], [290, 616 - hw], [256, 574], [222, 616 + hw], [192, 566], [162, 604 - hw], [128, 556], [170, 330], [186, 226]], GREY, 7);
       hatch(ctx, r, 180, 400, 150, 540, 9, 30, 1.3); hatch(ctx, r, 332, 400, 362, 540, 9, 30, 1.8);
       blob(ctx, r, 256, 288, 56, 74, INK, 0);
       // les rubans sortent là où il devrait y avoir une bouche
-      const rib = (dir, len, ph) => { const pts = []; const n = Math.max(3, Math.round(9 * len)); for (let i = 0; i <= n; i++) { const u = i / 9; pts.push([256 + dir * (20 + 190 * u - 60 * u * u), 322 + 150 * u * (1 - u * 1.25) * 1.2 - 190 * u * u + 12 * Math.sin(P.t * 3 + u * 7 + ph) * live * u]); } ribbon(ctx, r, pts, 15, CREAM); };
+      const rib = (dir, len, ph) => { const pts = []; const n = Math.max(3, Math.round(9 * len)); for (let i = 0; i <= n; i++) { const u = i / 9; pts.push([256 + dir * (20 + 190 * u - 60 * u * u), 322 + 150 * u * (1 - u * 1.25) * 1.2 - 190 * u * u + 12 * osc(P, 1, u * 7 + ph) * live * u]); } ribbon(ctx, r, pts, 15, CREAM); };
       rib(-1, ext, 0); rib(1, ext, 2);
       if (P.act > 0.2) { const pts = []; for (let i = 0; i <= 7; i++) { const u = i / 7; pts.push([256 + 26 * Math.sin(u * 6 + P.t * 3), 330 + 230 * u * P.act]); } ribbon(ctx, r, pts, 15, CREAM); }
       // l'œil
@@ -1034,7 +1076,7 @@
 
   // ---------- Les anges des six cieux (bestiaire du 7 décembre, deuxième série) ----------
   function delta(ctx, P) {
-    P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 8 * Math.sin(P.t * 1.6) * live - 14 * P.an + 10 * P.st, tilt = 0.04 * Math.sin(P.t * 1.1) * live, sway = 10 * Math.sin(P.t * 2.2) * live;
+    P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 8 * osc(P, 1) * live - 14 * P.an + 10 * P.st, tilt = 0.04 * osc(P, 1, 0.7) * live, sway = 10 * osc(P, 1, 1.9) * live;
     card(ctx, 211, 'XIX', 'LE DELTA', '#f1e7cf', r => {
       rays(ctx, r, 256, 340 + bob, 150, 200 + 16 * P.act, 232 + 26 * P.act, 24, CREAM, P.act > 0.5 ? RED : YELLOW, 2.5);
       if (P.act > 0.2) { ctx.save(); ctx.globalAlpha = 0.55 * P.act; shape(ctx, r, [[232, 440 + bob], [280, 440 + bob], [350, 700], [162, 700]], RED, 0); ctx.restore(); }
@@ -1053,7 +1095,7 @@
   }
 
   function hanged(ctx, P) {
-    P = CUR = P || Z; const live = P.t ? 1 : 0, sway = 0.07 * Math.sin(P.t * 1.4) * live - 0.2 * P.an + 0.28 * P.st;
+    P = CUR = P || Z; const live = P.t ? 1 : 0, sway = 0.07 * osc(P, 1) * live - 0.2 * P.an + 0.28 * P.st;
     card(ctx, 223, 'XII', 'LE PENDU', '#f1e7cf', r => {
       [84, 400].forEach(x => { shape(ctx, r, [[x, 120], [x + 28, 120], [x + 28, 700], [x, 700]], YELLOW, 6); for (let k = 0; k < 4; k++) blob(ctx, r, x + (x < 200 ? 30 : -2), 220 + k * 110, 9, 9, RED, 3); });
       shape(ctx, r, [[66, 132], [446, 132], [446, 160], [66, 160]], YELLOW, 6);
@@ -1079,7 +1121,7 @@
   }
 
   function lovers(ctx, P) {
-    P = CUR = P || Z; const live = P.t ? 1 : 0, lean = 6 * Math.sin(P.t * 1.5) * live + 10 * P.an, beat = 1 + 0.08 * Math.sin(P.t * 6) * live + 0.3 * P.act, drop = 12 * P.an * -1 + 150 * P.st + 110 * P.act;
+    P = CUR = P || Z; const live = P.t ? 1 : 0, lean = 6 * osc(P, 1) * live + 10 * P.an, beat = 1 + 0.08 * osc(P, 1, 1) * live + 0.3 * P.act, drop = 12 * P.an * -1 + 150 * P.st + 110 * P.act;
     card(ctx, 229, 'VI', 'L\'AMOUREUX', '#f1e7cf', r => {
       rays(ctx, r, 256, 166, 30, 54, 66, 14, YELLOW, RED, 2); blob(ctx, r, 256, 166, 30, 30, YELLOW, 5); almond(ctx, r, 256, 166, 16, 9, BLUE, 0, 0, blink(P, 1));
       fan(ctx, r, 172, 410, 160, 220, 4, 104, 146, 24, [CREAM], 5);
@@ -1104,7 +1146,7 @@
   }
 
   function popess(ctx, P) {
-    P = CUR = P || Z; const live = P.t ? 1 : 0, open = 0.12 * Math.sin(P.t * 1.3) * live + 0.5 * P.an + 0.9 * P.act;
+    P = CUR = P || Z; const live = P.t ? 1 : 0, open = 0.12 * osc(P, 1) * live + 0.5 * P.an + 0.9 * P.act;
     card(ctx, 233, 'II', 'LA PAPESSE', '#f1e7cf', r => {
       [92, 390].forEach(x => { shape(ctx, r, [[x, 196], [x + 30, 196], [x + 30, 700], [x, 700]], BLUE, 6); shape(ctx, r, [[x - 8, 172], [x + 38, 172], [x + 38, 198], [x - 8, 198]], YELLOW, 5); });
       shape(ctx, r, [[122, 204], [390, 204], [390, 330], [256, 296], [122, 330]], CREAM, 5); hatch(ctx, r, 140, 232, 372, 232, 12, 34, 1.57);
@@ -1131,7 +1173,7 @@
   function supper(ctx, P) {
     P = CUR = P || Z; const live = P.t ? 1 : 0, GREY = '#45424d', rise = 14 * P.an + 30 * P.act;
     card(ctx, 239, ' ', 'LA TABLÉE', '#f1e7cf', r => {
-      [[146, 0], [256, 1], [366, 2]].forEach(a => { const x = a[0], i = a[1], up = i === 1 ? 26 : 0, b = 5 * Math.sin(P.t * 1.6 + i * 2) * live;
+      [[146, 0], [256, 1], [366, 2]].forEach(a => { const x = a[0], i = a[1], up = i === 1 ? 26 : 0, b = 5 * osc(P, 1, i * 2) * live;
         ring(ctx, r, x, 196 + b - up, 36, 10, 26, 5, YELLOW, 3);
         shape(ctx, r, [[x, 214 + b - up], [x + 62, 304 + b], [x + 72, 480], [x - 72, 480], [x - 62, 304 + b]], GREY, 7);
         blob(ctx, r, x, 322 + b - up * 0.5, 34, 44, INK, 0);
@@ -1155,7 +1197,7 @@
   }
 
   function moon(ctx, P) {
-    P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 6 * Math.sin(P.t * 1.2) * live - 12 * P.an, cy = 304 + bob;
+    P = CUR = P || Z; const live = P.t ? 1 : 0, bob = 6 * osc(P, 1) * live - 12 * P.an, cy = 304 + bob;
     card(ctx, 241, 'XVIII', 'LA LUNE', '#f1e7cf', r => {
       rays(ctx, r, 256, cy, 132, 172 + 14 * P.act, 204 + 24 * P.act, 22, CREAM, P.act > 0.5 ? RED : YELLOW, 2.5);
       blob(ctx, r, 256, cy, 126, 126, BLUE, 7);
@@ -1167,8 +1209,10 @@
       almond(ctx, r, 180, cy - 26, 24, 14, RED, 0.15, 1, P.act > 0.3 ? 1.25 : 0.1 + 0.5 * P.an);
       line(ctx, r, [[178, cy + 52], [204, cy + 58]], 3.5, INK, 1);
       // ce qui en tombe
-      for (let i = 0; i < 7; i++) { const x = 118 + i * 46, ph = live ? ((P.t * 0.6 + i * 0.37) % 1) : ((i * 0.37) % 1), y = 458 + 170 * ph;
-        shape(ctx, r, [[x, y - 15], [x + 8, y + 3], [x, y + 12], [x - 8, y + 3]], P.act > 0.5 ? RED : (i % 2 ? YELLOW : BLUE), 3); }
+      // une chute par boucle pour chacune : elle naît toute petite sous la lune et fond avant d'arriver en bas (ni apparition ni disparition d'un coup)
+      for (let i = 0; i < 7; i++) { const x = 118 + i * 46, ph = live ? ((P.t + i * 0.37) % 1) : ((i * 0.37) % 1), y = 458 + 170 * ph, k = Math.min(1, ph / 0.18, (1 - ph) / 0.18);
+        const dr = rr => shape(ctx, rr, [[x, y - 15 * k], [x + 8 * k, y + 3 * k], [x, y + 12 * k], [x - 8 * k, y + 3 * k]], P.act > 0.5 ? RED : (i % 2 ? YELLOW : BLUE), 3 * Math.min(1, k * 2));
+        if (k > 0.04) dr(r); else closedLike(ctx, r, dr, () => {}); }   // une goutte trop petite pour se voir use quand même son hasard
       // les deux tours
       [80, 372].forEach(x => { shape(ctx, r, [[x, 566], [x + 60, 566], [x + 60, 700], [x, 700]], CREAM, 6);
         shape(ctx, r, [[x - 6, 544], [x + 10, 544], [x + 10, 556], [x + 22, 556], [x + 22, 544], [x + 38, 544], [x + 38, 556], [x + 50, 556], [x + 50, 544], [x + 66, 544], [x + 66, 568], [x - 6, 568]], YELLOW, 5);
@@ -1178,7 +1222,7 @@
   }
 
   function justice(ctx, P) {
-    P = CUR = P || Z; const live = P.t ? 1 : 0, tip = 0.06 * Math.sin(P.t * 1.5) * live + 0.3 * P.an - 0.45 * P.act, sw = -0.35 * P.an + 0.8 * P.st + 0.25 * P.act;
+    P = CUR = P || Z; const live = P.t ? 1 : 0, tip = 0.06 * osc(P, 1) * live + 0.3 * P.an - 0.45 * P.act, sw = -0.35 * P.an + 0.8 * P.st + 0.25 * P.act;
     card(ctx, 251, 'VIII', 'LA JUSTICE', '#f1e7cf', r => {
       shape(ctx, r, [[150, 214], [362, 214], [362, 700], [150, 700]], YELLOW, 7); shape(ctx, r, [[170, 234], [342, 234], [342, 700], [170, 700]], null, 3);
       blob(ctx, r, 150, 212, 12, 12, RED, 4); blob(ctx, r, 362, 212, 12, 12, RED, 4);
@@ -1389,7 +1433,8 @@
         const neck = []; for (let j = 0; j <= 8; j++) { const u = j / 8; neck.push([186 + 200 * Math.sin(u * Math.PI * 0.6), 176 + 250 * u * u]); }
         line(ctx, r, neck, 14, INK, 1); line(ctx, r, neck, 7, YELLOW, 1); line(ctx, r, [neck[8], [186, 596]], 12, INK, 1); line(ctx, r, [neck[8], [186, 596]], 6, YELLOW, 1);
         // les cordes manquent : on ne voit que leurs trous, et, quand elle joue, leur tremblement
-        for (let k = 0; k < 6; k++) { const x = 214 + k * 26; blob(ctx, r, x, 210 + k * 22, 4, 4, INK, 0); if (vib > 0.15 || lp(P, 1, k) > 0.85) line(ctx, r, [[x, 214 + k * 22], [x + 8 * Math.sin(P.t * 40 + k), 380], [x - 20 + k * 2, 560 - k * 8]], 2, vib > 0.15 ? RED : GREYA, 2); }
+        for (let k = 0; k < 6; k++) { const x = 214 + k * 26; blob(ctx, r, x, 210 + k * 22, 4, 4, INK, 0); const st = rr => line(ctx, rr, [[x, 214 + k * 22], [x + 8 * osc(P, 6, k), 380], [x - 20 + k * 2, 560 - k * 8]], 2, vib > 0.15 ? RED : GREYA, 2);
+          if (vib > 0.15 || lp(P, 1, k) > 0.85) st(r); else closedLike(ctx, r, st, () => {}); }   // corde cachée : elle use quand même son hasard
         almond(ctx, r, 170, 300, 13, 22, P.act > 0.4 ? RED : BLUE, Math.PI / 2, 1, blink(P, 9));
         blob(ctx, r, 172, 160, 16, 16, YELLOW, 5); ring(ctx, r, 172, 130, 40, 10, 28, 4, YELLOW, 4);
       });
@@ -1456,7 +1501,7 @@
     });
   }
   function sleeper(ctx, P) {
-    P = CUR = P || Z; const open = P.act > 0.25 ? 0.4 + P.act : (P.an > 0.3 ? 0.3 : 0), br = 1 + 0.03 * lp(P, 0.5);
+    P = CUR = P || Z; const open = P.act > 0.25 ? 0.4 + P.act : (P.an > 0.3 ? 0.3 : 0), br = 1 + 0.03 * lp(P, 1);
     card(ctx, 314, 'XXXV', "L'ŒIL FERMÉ", '#ece2c4', r => {
       soil(ctx, r, 620, CREAM);
       rays(ctx, r, 256, 360, 150, 190 + 30 * P.act, 214 + 40 * P.act, 20, CREAM, P.act > 0.4 ? RED : YELLOW, 2.5);
@@ -1511,8 +1556,8 @@
   function godHand(ctx, P, pose, bare) {
     P = CUR = P || Z;
     const fist = pose === 1, point = pose === 'index', n = point ? 0 : pose;
-    const dy = 5 * lp(P, 0.5) - 40 * P.an + (fist ? 190 : 120) * P.st, sh = P.st > 0.25 ? 5 * lp(P, 6) : 0;
-    const drawHand = r => grp(ctx, 256, 96, 0.02 * lp(P, 0.5, 1), sh, dy, 1.2, 1.2, () => {
+    const dy = 5 * lp(P, 1) - 40 * P.an + (fist ? 190 : 120) * P.st, sh = P.st > 0.25 ? 5 * lp(P, 6) : 0;
+    const drawHand = r => grp(ctx, 256, 96, 0.02 * lp(P, 1, 1), sh, dy, 1.2, 1.2, () => {
       if (fist) {
         shape(ctx, r, [[206, -240], [306, -240], [330, 190], [182, 190]], FLESH, 7);
         shape(ctx, r, [[160, 170], [352, 170], [362, 340], [336, 384], [176, 384], [150, 340]], FLESH, 7);
@@ -1604,9 +1649,16 @@
         star8(ctx, r, 284, 292, 6, 14, 0.3);
       });
     });
-    // les bulles : elles montent et sortent du bocal ; la plus haute grossit quand il souffle
-    const up = (P.t * 30) % 30;
-    bubble(ctx, r, 384, 392 - up * 0.4, 9); bubble(ctx, r, 398, 340 - up * 0.5, 13);
+    // les bulles : elles naissent à la bouche, montent, sortent du bocal et se fondent dans la grosse bulle (qui grossit quand il souffle).
+    // Trois bulles qui mettent 3 s chacune : au bout d'une seconde, chacune a pris la place de la suivante, la boucle d'une seconde revient pile à son image.
+    // Elles sont dessinées de la plus basse à la plus haute, pour que le trait tremblé soit lui aussi le même d'une boucle à l'autre.
+    const bu = [0, 1, 2].map(j => (((P.t || 0) / 3 + j / 3) % 1 + 1) % 1).sort((a, b) => a - b);
+    bu.forEach(u => {
+      const g = Math.min(1, u / 0.1) * (u > 0.8 ? Math.max(0, (1 - u) / 0.2) : 1);
+      ctx.save(); ctx.globalAlpha *= Math.min(1, u / 0.05);
+      bubble(ctx, r, 368 + 20 * u + 16 * Math.sin(Math.PI * u) * (1 - 0.3 * u), 426 - 204 * u, Math.max(0.5, (5 + 10 * u) * g));
+      ctx.restore();
+    });
     bubble(ctx, r, 388, 222 - 10 * P.act, 20 + 12 * P.act); bubble(ctx, r, 430, 268, 8);
     // le bord du verre par-dessus, et ses reflets
     wobblyPath(ctx, ellipsePts(256, 404, 152, 148, 28), r, 2, true); ctx.lineWidth = 7; ctx.strokeStyle = INK; ctx.stroke();
@@ -1677,7 +1729,7 @@
           line(ctx, r, dome(0, Math.PI), 6, INK, 0.4);
           shape(ctx, r, [[196, 198], [316, 198], [300, 222], [256, 230], [212, 222]], BLUE, 5);
           line(ctx, r, [[256, 126], [256, 100]], 6, INK, 0.3);
-          const sp = Math.cos(P.t * 16 + P.f * 1.3), w = 20 + 44 * Math.abs(sp), tl = 0.12 * sp;
+          const sp = Math.cos((P.t || 0) * TAU1 * 2 + P.f * 1.3), w = 20 + 44 * Math.abs(sp), tl = 0.12 * sp;
           grp(ctx, 256, 98, tl, 0, 0, 1, 1, () => { blob(ctx, r, 256 - w * 0.55, 98, w * 0.55, 11, YELLOW, 5); blob(ctx, r, 256 + w * 0.55, 98, w * 0.55, 11, RED, 5); });
           blob(ctx, r, 256, 98, 9, 9, CREAM, 4);
         });
@@ -1706,10 +1758,11 @@
   }
   function devil(ctx, P) {
     P = CUR = P || Z; const live = P.t ? 1 : 0;
-    const bob = 2.5 * Math.sin(P.t * 2.1) * live - 8 * P.st;
-    const beck = live && P.act < 0.3 ? 0.5 + 0.5 * Math.sin(P.t * 5.2) : 0;   // 0 : l'index tendu ; 1 : replié (« viens »)
-    const swing = 0.12 * Math.sin(P.t * 1.3) * live + 0.1 * P.st;
-    const tw = Math.sin(P.t * 2.6) * live + 1.2 * P.act;
+    // une seconde de vie, qui se referme sur elle-même : il se balance, l'index fait « viens » une fois, l'ampoule et la queue vont et reviennent
+    const bob = 2.5 * osc(P, 1) * live - 8 * P.st;
+    const beck = live && P.act < 0.3 ? 0.5 - 0.5 * osc(P, 1, Math.PI / 2) : 0;   // 0 : l'index tendu ; 1 : replié (« viens »)
+    const swing = 0.12 * osc(P, 1, 2) * live + 0.1 * P.st;
+    const tw = osc(P, 1, 0.9) * live + 1.2 * P.act;
     const FUR = '#211c26', FUR2 = '#3d3448', GOWN = GREEN, WOOD = '#3a2b2c', BRASS = '#d9a531', BONE = '#efe4c8';
     card(ctx, 145, 'CXLV', 'LE DIABLE', HOT, r => {
       // le papier peint de la chambre : des rayures sang sur le rouge
@@ -1728,7 +1781,7 @@
       // tout le personnage, un peu plus grand que nature, posé sur la moquette
       grp(ctx, 262, 642, 0, 0, 0, 1.04, 1.04, () => {
         // la queue, derrière : elle balance, et finit en pointe de flèche
-        { const pts = []; for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push([336 + 96 * u + 10 * tw * u * u, 548 - 30 * u - 50 * u * u - 14 * tw * u * u + 10 * Math.sin(u * 4 + P.t * 2.6) * live * u]); }
+        { const pts = []; for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push([336 + 96 * u + 10 * tw * u * u, 548 - 30 * u - 50 * u * u - 14 * tw * u * u + 10 * osc(P, 1, u * 4) * live * u]); }
           limb(ctx, r, pts, 9, FUR); const e = pts[8], d = pts[7], an = Math.atan2(e[1] - d[1], e[0] - d[0]);
           grp(ctx, e[0], e[1], an, 0, 0, 1, 1, () => shape(ctx, r, [[e[0] - 6, e[1]], [e[0] - 10, e[1] - 16], [e[0] + 24, e[1]], [e[0] - 10, e[1] + 16]], FUR, 4)); }
         // les pattes de bouc et les sabots fendus
@@ -1743,7 +1796,7 @@
         // la ceinture nouée, ses deux glands
         shape(ctx, r, [[166, 486], [358, 482], [360, 504], [164, 508]], YELLOW, 4);
         blob(ctx, r, 300, 496, 15, 13, YELLOW, 4);
-        [[292, 2], [310, -2]].forEach((q, i) => { const sw = 5 * Math.sin(P.t * 3 + i) * live; line(ctx, r, [[q[0], 506], [q[0] + q[1] + sw, 540]], 4, INK, 0.5); shape(ctx, r, [[q[0] + q[1] + sw - 7, 536], [q[0] + q[1] + sw + 7, 536], [q[0] + q[1] + sw + 9, 556], [q[0] + q[1] + sw - 9, 556]], YELLOW, 3); });
+        [[292, 2], [310, -2]].forEach((q, i) => { const sw = 5 * osc(P, 1, i) * live; line(ctx, r, [[q[0], 506], [q[0] + q[1] + sw, 540]], 4, INK, 0.5); shape(ctx, r, [[q[0] + q[1] + sw - 7, 536], [q[0] + q[1] + sw + 7, 536], [q[0] + q[1] + sw + 9, 556], [q[0] + q[1] + sw - 9, 556]], YELLOW, 3); });
         // le bras qui tient le contrat (et la plume) ; à l'action, il le tend, et la feuille se déroule
         const reach = 30 * P.act + 12 * P.st, ux = 168 - reach * 0.4, uy = 486 - reach;
         limb(ctx, r, [[196, 404 + bob], [136, 450], [ux, uy]], 22, GOWN);
@@ -1775,7 +1828,7 @@
           limb(ctx, r, [b0, b1, b2], 9, FUR);
           grp(ctx, b2[0], b2[1], a2, 0, 0, 1, 1, () => shape(ctx, r, [[b2[0] - 2, b2[1] - 6], [b2[0] + 18, b2[1]], [b2[0] - 2, b2[1] + 6]], BONE, 2.2)); }
         // la tête de bouc
-        grp(ctx, 262, 300, 0.04 * Math.sin(P.t * 1.1) * live - 0.06 * P.an, 0, bob, 1.1, 1.1, () => {
+        grp(ctx, 262, 300, 0.04 * osc(P, 1, 1.4) * live - 0.06 * P.an, 0, bob, 1.1, 1.1, () => {
           // à l'action, une lueur rouge derrière la tête
           if (P.act > 0.05) { ctx.save(); ctx.globalAlpha = 0.55 * P.act; blob(ctx, r, 262, 270, 92 + 14 * P.act, 96 + 14 * P.act, YELLOW, 0); ctx.globalAlpha = 0.7 * P.act; blob(ctx, r, 262, 270, 72, 76, '#f6e7a8', 0); ctx.restore(); }
           devilHorn(ctx, r, -1, BONE); devilHorn(ctx, r, 1, BONE);
@@ -1788,16 +1841,17 @@
           shape(ctx, r, [[246, 338], [278, 338], [274, 358], [262, 368], [250, 358]], FUR2, 3);
           blob(ctx, r, 255, 350, 3.5, 2.5, INK, 0); blob(ctx, r, 269, 350, 3.5, 2.5, INK, 0);
           // la barbiche
-          shape(ctx, r, [[250, 364], [274, 364], [272, 392], [262, 420 + 4 * Math.sin(P.t * 2) * live], [254, 388]], FUR, 4);
+          shape(ctx, r, [[250, 364], [274, 364], [272, 392], [262, 420 + 4 * osc(P, 1, 0.5) * live], [254, 388]], FUR, 4);
           // le sourire : fin au repos, plein de dents à l'action
           if (P.act > 0.25) { shape(ctx, r, [[238, 322], [286, 322], [278, 338], [246, 338]], '#5a2733', 3); for (let i = 0; i < 6; i++) shape(ctx, r, [[241 + i * 7.5, 323], [248 + i * 7.5, 323], [244.5 + i * 7.5, 331]], BONE, 1.4); }
           else line(ctx, r, [[240, 320], [250, 328], [262, 330], [274, 328], [284, 320]], 3, '#5a2733', 0.5);
           // les yeux : jaunes, les pupilles couchées
           [[243, 0.18], [281, -0.18]].forEach((e, i) => { const op = P.act > 0.2 ? 1 : blink(P, 145);
             grp(ctx, e[0], 284, e[1], 0, 0, 1, 1, () => {
-              if (op < 0.25) { line(ctx, r, [[e[0] - 13, 285], [e[0] + 13, 285]], 3.5, YELLOW, 0.4); return; }
-              blob(ctx, r, e[0], 284, 14 + 2 * P.act, 9 + 2 * P.act, YELLOW, 3.5);
-              shape(ctx, r, [[e[0] - 9, 282], [e[0] + 9, 282], [e[0] + 9, 286.5], [e[0] - 9, 286.5]], INK, 0); }); });
+              const openEye = rr => { blob(ctx, rr, e[0], 284, 14 + 2 * P.act, 9 + 2 * P.act, YELLOW, 3.5);
+                shape(ctx, rr, [[e[0] - 9, 282], [e[0] + 9, 282], [e[0] + 9, 286.5], [e[0] - 9, 286.5]], INK, 0); };
+              if (op < 0.25) { closedLike(ctx, r, openEye, rr => line(ctx, rr, [[e[0] - 13, 285], [e[0] + 13, 285]], 3.5, YELLOW, 0.4)); return; }
+              openEye(r); }); });
         });
       });
     });
@@ -1853,7 +1907,8 @@
       [[250, RED], [214, YELLOW], [178, BLUE], [142, GREEN], [106, RED], [70, YELLOW], [34, SKY]].forEach((b, i) => { const pts = []; for (let k = 0; k <= 20; k++) { const a = Math.PI * (1 + k / 20); pts.push([256 + b[0] * Math.cos(a), 600 + b[0] * 1.5 * Math.sin(a)]); } pts.push([256 + b[0], 610], [256 - b[0], 610]); shape(ctx, r, pts, b[1], i === 6 ? 4 : 3.5); });
       // un morceau manque déjà
       shape(ctx, r, [[372, 300], [446, 318], [426, 392], [356, 366]], SKY, 0); line(ctx, r, [[372, 300], [384, 322], [366, 338], [380, 356], [356, 366]], 3, INK, 1); line(ctx, r, [[446, 318], [434, 344], [448, 364], [426, 392]], 3, INK, 1);
-      const dy = ((P.t / Math.PI) % 1) * 120 * live; blob(ctx, r, 404, 420 + dy, 5, 8, RED, 2);
+      { const u = live ? (P.t / Math.PI) % 1 : 0, k = live ? Math.min(1, u / 0.15, (1 - u) / 0.15) : 1;
+        ctx.save(); ctx.globalAlpha *= Math.min(1, 2 * k); blob(ctx, r, 404, 420 + 120 * u * u, Math.max(0.5, 5 * k), Math.max(0.5, 8 * k), RED, 2); ctx.restore(); }
       blob(ctx, r, 256, 606, 22, 8, CREAM, 3);
     });
   }
@@ -1936,7 +1991,7 @@
       shape(ctx, r, [[-52, -20], [52, -20], [52, 90], [-52, 90]], YELLOW, 3); shape(ctx, r, [[-26, -176], [26, -176], [26, -148], [-26, -148]], FLESH, 4);
       ctx.restore();
       const hx = 134, hy = 400; blob(ctx, r, hx, hy + 14, 9, 12, YELLOW, 3);
-      if (live) blob(ctx, r, hx, hy + 34 + 160 * dy * dy, 8, 12 + 6 * dy, YELLOW, 3);
+      if (live) { const k = Math.min(1, dy / 0.15, (1 - dy) / 0.1); ctx.save(); ctx.globalAlpha *= Math.min(1, 2 * k); blob(ctx, r, hx, hy + 34 + 160 * dy * dy, Math.max(0.5, 8 * k), Math.max(0.5, (12 + 6 * dy) * k), YELLOW, 3); ctx.restore(); }
       blob(ctx, r, 134, 612, 40 + 6 * Math.sin(P.t * 4) * live, 10, YELLOW, 3);
       // un front attend : juste un bandeau de lin plié
       shape(ctx, r, [[290, 590], [430, 584], [436, 620], [296, 628]], CREAM, 4); line(ctx, r, [[300, 606], [430, 600]], 2, INK, 0.3);
@@ -1953,7 +2008,7 @@
       shape(ctx, r, [[236, 486], [276, 486], [284, 560], [228, 560]], YELLOW, 5); shape(ctx, r, [[230, 474], [282, 474], [276, 488], [236, 488]], INK, 3); line(ctx, r, [[256, 474], [256, 452]], 3, CREAM, 0.3); shape(ctx, r, [[224, 560], [288, 560], [292, 574], [220, 574]], INK, 3);
       // trois qui dorment
       [[110, 610, BLUE], [392, 606, GREEN], [330, 646, CREAM]].forEach((s, i) => { const br = 3 * Math.sin(P.t * 2 + i * 2) * live; blob(ctx, r, s[0], s[1], 54, 20 + br, s[2], 5); line(ctx, r, [[s[0] - 26, s[1] - 4], [s[0] - 12, s[1] - 1]], 2.5, INK, 0.2); });
-      ctx.fillStyle = CREAM; ctx.font = 'bold 22px Georgia, "DejaVu Serif", serif'; ctx.textAlign = 'center'; const zz = ((P.t / Math.PI) % 1); ctx.globalAlpha = live ? 1 - zz : 1; ctx.fillText('z', 150 + 20 * zz, 570 - 50 * zz); ctx.fillText('z', 430 + 14 * zz, 566 - 40 * zz); ctx.globalAlpha = 1;
+      ctx.fillStyle = CREAM; ctx.font = 'bold 22px Georgia, "DejaVu Serif", serif'; ctx.textAlign = 'center'; const zz = ((P.t / Math.PI) % 1); ctx.globalAlpha = live ? Math.min(1, zz / 0.15) * (1 - zz) : 1; ctx.fillText('z', 150 + 20 * zz, 570 - 50 * zz); ctx.fillText('z', 430 + 14 * zz, 566 - 40 * zz); ctx.globalAlpha = 1;
       // celui qui veille : on ne voit que ses yeux
       almond(ctx, r, 230, 350, 20, 12, YELLOW, 0, 1, blink(P, 8)); almond(ctx, r, 286, 350, 20, 12, YELLOW, 0, 1, blink(P, 8));
       // et, dans le rideau, un œil de trop
@@ -1965,7 +2020,8 @@
     card(ctx, 710, ' ', 'LA FOUILLE', SKY, r => {
       ground(ctx, r, 590, '#d8ccb0');
       shape(ctx, r, [[120, 180], [392, 180], [392, 600], [336, 600], [336, 240], [176, 240], [176, 600], [120, 600]], BLUE, 7);
-      blob(ctx, r, 256, 168, 22, 16, on ? RED : CREAM, 5); if (on && live) rays(ctx, r, 256, 164, 26, 44, 54, 9, RED, RED, 2);
+      blob(ctx, r, 256, 168, 22, 16, on ? RED : CREAM, 5);
+      if (live) { const rz = rr => rays(ctx, rr, 256, 164, 26, 44, 54, 9, RED, RED, 2); if (on) rz(r); else closedLike(ctx, r, rz, () => {}); }
       almond(ctx, r, 148, 300, 15, 9, CREAM, 1.57, 1, blink(P, 1)); almond(ctx, r, 364, 300, 15, 9, CREAM, 1.57, 1, blink(P, 2));
       // les poches vidées, devant tout le monde
       blob(ctx, r, 96, 640, 13, 13, YELLOW, 3); blob(ctx, r, 124, 656, 13, 13, YELLOW, 3);
@@ -2025,7 +2081,8 @@
       // le plafond : des dalles, trois néons
       shape(ctx, r, [[30, 90], [482, 90], [482, 152], [30, 152]], CREAM, 4);
       [142, 256, 370].forEach(x => line(ctx, r, [[x - 57, 96], [x - 57, 150]], 2, '#b9ac8f', 0.2));
-      [[86, true], [256, on], [426, true]].forEach(n => { shape(ctx, r, [[n[0] - 34, 114], [n[0] + 34, 114], [n[0] + 34, 130], [n[0] - 34, 130]], n[1] ? '#fffdf2' : '#8f8a80', 3.5); if (n[1]) for (let k = -1; k <= 1; k++) line(ctx, r, [[n[0] + k * 26, 138], [n[0] + k * 32, 152 + 6 * Math.abs(k)]], 1.8, '#fff7d0', 0.2); });
+      [[86, true], [256, on], [426, true]].forEach(n => { shape(ctx, r, [[n[0] - 34, 114], [n[0] + 34, 114], [n[0] + 34, 130], [n[0] - 34, 130]], n[1] ? '#fffdf2' : '#8f8a80', 3.5); const glow = rr => { for (let k = -1; k <= 1; k++) line(ctx, rr, [[n[0] + k * 26, 138], [n[0] + k * 32, 152 + 6 * Math.abs(k)]], 1.8, '#fff7d0', 0.2); };
+        if (n[1]) glow(r); else closedLike(ctx, r, glow, () => {}); });   // néon éteint : sa lueur use quand même son hasard
       // la moquette humide
       shape(ctx, r, [[30, 566], [482, 562], [482, 700], [30, 700]], CARPET, 5); hatch(ctx, r, 60, 600, 452, 604, 16, 20, 0.5);
       blob(ctx, r, 396, 648, 52, 14, '#8f6a2a', 0);
@@ -2066,9 +2123,9 @@
       blob(ctx, r, 325, 440, 40, 40, CREAM, 5); line(ctx, r, [[325, 440], [325 + 30 * Math.cos(P.t * 2 * live), 440 + 30 * Math.sin(P.t * 2 * live)]], 5, RED, 0.3); blob(ctx, r, 325, 440, 7, 7, INK, 0);
       shape(ctx, r, [[400, 380], [446, 380], [446, 200], [420, 200], [420, 356], [400, 356]], BLUE, 5);
       // les nuages sortent du tuyau, un par un
-      for (let i = 0; i < 3; i++) { const u = live ? (ph + i / 3) % 1 : 0.2 + i * 0.3; ctx.save(); ctx.globalAlpha = u > 0.85 ? (1 - u) / 0.15 : 1; puff(ctx, r, 432 - 60 * u * u, 190 - 40 * u, 0.5 + u * 0.7); ctx.restore(); }
+      for (let i = 0; i < 3; i++) { const u = live ? (ph + i / 3) % 1 : 0.2 + i * 0.3; ctx.save(); ctx.globalAlpha = live ? Math.min(1, u / 0.12, (1 - u) / 0.15) : 1; puff(ctx, r, 432 - 60 * u * u, 190 - 40 * u, 0.5 + u * 0.7); ctx.restore(); }
       // le tapis, et les tas : ce qui reste quand on efface
-      shape(ctx, r, [[60, 520], [250, 500], [250, 520], [60, 542]], NIGHT, 4); for (let i = 0; i < 6; i++) { const u = live ? (i / 6 + ph) % 1 : i / 6; blob(ctx, r, 70 + 170 * u, 512 - 20 * u, 7, 5, CREAM, 2.5); }
+      shape(ctx, r, [[60, 520], [250, 500], [250, 520], [60, 542]], NIGHT, 4); for (let i = 0; i < 6; i++) { const u = live ? (i / 6 + ph) % 1 : i / 6, k = live ? Math.min(1, u / 0.1, (1 - u) / 0.1) : 1; ctx.save(); ctx.globalAlpha *= Math.min(1, 2 * k); blob(ctx, r, 70 + 170 * u, 512 - 20 * u, Math.max(0.5, 7 * k), Math.max(0.5, 5 * k), CREAM, 2.5); ctx.restore(); }
       [[100, 610, 62, 54], [186, 616, 44, 34]].forEach(t => shape(ctx, r, [[t[0] - t[2], t[1]], [t[0] - t[2] * 0.4, t[1] - t[3] * 0.8], [t[0], t[1] - t[3]], [t[0] + t[2] * 0.5, t[1] - t[3] * 0.7], [t[0] + t[2], t[1]]], CREAM, 5));
       // dans un tas : une monture de lunettes
       blob(ctx, r, 86, 584, 9, 8, null, 2.5); blob(ctx, r, 110, 580, 9, 8, null, 2.5); line(ctx, r, [[95, 583], [101, 581]], 2.5, INK, 0.2);
@@ -2089,7 +2146,8 @@
       { const st = []; for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * Math.PI * 2 / 5; st.push([360 + 64 * Math.cos(a), 400 + 64 * Math.sin(a)]); } line(ctx, r, [st[0], st[2]], 5, RED, 1.5); line(ctx, r, [st[2], st[4]], 5, RED, 1.5); line(ctx, r, [st[4], st[1]], 5, RED, 1.5); blob(ctx, r, st[1][0] + 8, st[1][1] + 6, 7, 4, RED, 2); }
       // le rouleau, le seau de blanc
       line(ctx, r, [[96, 620], [124, 470]], 6, YELLOW, 0.5); shape(ctx, r, [[92, 430], [168, 444], [162, 474], [86, 460]], CREAM, 5);
-      const d = live ? ((P.t / (Math.PI * 2)) * 2) % 1 : 0.4; blob(ctx, r, 128, 478 + d * 120, 4, 6, '#fbf6e6', 2.5);
+      { const d = live ? ((P.t / (Math.PI * 2)) * 2) % 1 : 0.4, k = live ? Math.min(1, d / 0.15, (1 - d) / 0.15) : 1;
+        ctx.save(); ctx.globalAlpha *= Math.min(1, 2 * k); blob(ctx, r, 128, 478 + d * 120, Math.max(0.5, 4 * k), Math.max(0.5, 6 * k), '#fbf6e6', 2.5); ctx.restore(); }
       shape(ctx, r, [[176, 560], [248, 560], [240, 620], [184, 620]], BLUE, 5); blob(ctx, r, 212, 560, 36, 8, '#fbf6e6', 3.5);
     });
   }
@@ -2125,7 +2183,7 @@
       [[300, 470], [322, 486], [344, 468], [316, 452]].forEach((k, i) => { ring(ctx, r, k[0], k[1], 10, 10, 5, 5, YELLOW, 2.5); line(ctx, r, [[k[0] + 8, k[1] + 6], [k[0] + 24, k[1] + 20]], 3.5, YELLOW, 0.2); }); tag(350, 486, sw * 0.8);
       shape(ctx, r, [[196, 520], [236, 510], [252, 524], [300, 524], [316, 510], [356, 520], [344, 548], [312, 540], [306, 580], [246, 580], [240, 540], [208, 548]], BLUE, 4); tag(300, 572, -sw);
       // un reflet qui passe
-      const g = live ? ((P.t / (Math.PI * 2)) % 1) : 0.3; ctx.save(); ctx.globalAlpha = 0.6; line(ctx, r, [[60 + 360 * g, 200], [20 + 360 * g, 300]], 6, '#ffffff', 0.5); ctx.restore();
+      const g = live ? ((P.t / (Math.PI * 2)) % 1) : 0.3; ctx.save(); ctx.globalAlpha = live ? 0.6 * Math.sin(Math.PI * g) : 0.6; line(ctx, r, [[60 + 360 * g, 200], [20 + 360 * g, 300]], 6, '#ffffff', 0.5); ctx.restore();
     });
   }
   // La Cité : la Treizième Porte. Une porte de service, « LOGE », un mot : « Je reviens. » Et le courrier, jamais ouvert.
@@ -2138,7 +2196,7 @@
       shape(ctx, r, [[196, 216], [294, 216], [294, 250], [196, 250]], CREAM, 3.5); lab(ctx, 'LOGE', 245, 234, 20);
       ctx.save(); ctx.translate(245, 300); ctx.rotate(-0.06); shape(ctx, r, [[-48, -22], [48, -22], [48, 22], [-48, 22]], CREAM, 3); ctx.fillStyle = INK; ctx.font = 'italic 17px Georgia, "DejaVu Serif", serif'; ctx.textAlign = 'center'; ctx.fillText('Je reviens.', 0, 2); blob(ctx, r, 0, -20, 4, 4, RED, 2); ctx.restore();
       // la fente : une lettre de plus
-      shape(ctx, r, [[206, 452], [284, 452], [284, 464], [206, 464]], INK, 0); ctx.save(); ctx.globalAlpha = d > 0.8 ? (1 - d) * 5 : 1; ctx.translate(245, 470 + d * 120); ctx.rotate(d * 1.4); shape(ctx, r, [[-22, -14], [22, -14], [22, 14], [-22, 14]], CREAM, 3); line(ctx, r, [[-22, -14], [0, 2], [22, -14]], 2, INK, 0.2); ctx.restore();
+      shape(ctx, r, [[206, 452], [284, 452], [284, 464], [206, 464]], INK, 0); ctx.save(); ctx.globalAlpha = live ? Math.min(1, d / 0.1) * (d > 0.8 ? (1 - d) * 5 : 1) : 1; ctx.translate(245, 470 + d * 120); ctx.rotate(d * 1.4); shape(ctx, r, [[-22, -14], [22, -14], [22, 14], [-22, 14]], CREAM, 3); line(ctx, r, [[-22, -14], [0, 2], [22, -14]], 2, INK, 0.2); ctx.restore();
       // le tableau de clés : il en manque une
       shape(ctx, r, [[370, 220], [462, 220], [462, 340], [370, 340]], YELLOW, 5);
       [[390, 250], [416, 250], [442, 250], [390, 296], [442, 296]].forEach((k, i) => { ctx.save(); ctx.translate(k[0], k[1]); ctx.rotate(i === 2 ? sw : 0); blob(ctx, r, 0, 0, 4, 4, INK, 0); ring(ctx, r, 0, 12, 7, 7, 3, 3, CREAM, 2); line(ctx, r, [[0, 19], [0, 34]], 3, INK, 0.2); ctx.restore(); }); blob(ctx, r, 416, 296, 4, 4, INK, 0);
@@ -2173,14 +2231,20 @@
   Object.keys(EVENTS).forEach(k => { ALL['evt_' + k] = EVENTS[k]; });
   window.drawCard = function (name, ctx, mode, time, tl, f) {
     let P;
-    if (mode === 'attack') { P = poseAt(tl, f); if (window.cardNames.indexOf(name.replace(/_fez$/, '')) > 3) P.t = time + 0.001; }
+    LOOP = name.indexOf('evt_') === 0 ? Math.PI * 2 : 1;   // la boucle de repos : 12 images en 1 s, ou 36 images en 2π s (cartes d'événement)
+    // Pendant l'action, les quatre héros d'origine (et leurs variantes : Fez, forme démoniaque, Forge, fer-blanc) vivent sur le temps du geste ;
+    // toutes les autres cartes, Poisson et Chien compris, sur le temps de la planche (image k = k / 12 s) : leur vie de repos continue pendant le coup.
+    const hero = /^(rat|crapaud|hibou|serpent)(_|$)/.test(name);
+    if (mode === 'attack') { P = poseAt(tl, f); if (!hero) P.t = time + 0.001; }
     else P = { an: 0, st: 0, act: 0, hop: 0, t: time + 0.001, f: f };
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); ALL[name](ctx, P); ctx.restore(); CUR = Z;
+    P.lc = time + 0.001;   // l'horloge de la planche (loopT)
+    try { STEADY = 1; ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip(); ALL[name](ctx, P); ctx.restore(); }
+    finally { CUR = Z; LOOP = 1; STEADY = 0; }
   };
   window.cardPoseAt = poseAt;
   // La main seule, sans sa carte (pour l'écran du chemin) : même repère 512 × 800, poignet en haut. pose : 5, 4, 3, 2, 1 (poing) ou 'index'.
   window.drawGodHand = function (ctx, pose, time, tl, f) { const P = tl ? poseAt(tl, f) : { an: 0, st: 0, act: 0, hop: 0, t: (time || 0) + 0.001, f: f || 0 }; if (tl) P.t = (time || 0) + 0.001; godHand(ctx, P, pose, true); CUR = Z; };
   // Boîte à outils du trait, pour dessiner l'interface dans le même style (ui.js).
   window.inkKit = { W: W, H: H, rnd: rnd, wobblyPath: wobblyPath, shape: shape, blob: blob, line: line, limb: limb, almond: almond, hatch: hatch, rays: rays, ring: ring, ellipsePts: ellipsePts, grp: grp, fez: fez,
-    setAmp: v => { AMP = v; }, INK: INK, CREAM: CREAM, RED: RED, GREEN: GREEN, BLUE: BLUE, YELLOW: YELLOW, FLESH: FLESH };
+    setAmp: v => { AMP = v; }, steady: v => { STEADY = v ? 1 : 0; }, INK: INK, CREAM: CREAM, RED: RED, GREEN: GREEN, BLUE: BLUE, YELLOW: YELLOW, FLESH: FLESH };
 })();
