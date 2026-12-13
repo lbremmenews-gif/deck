@@ -3,7 +3,7 @@ using UnityEditor;
 namespace Deck.Vfx.Editor
 {
     /// <summary>
-    /// Réglages d'import des planches d'animation des cartes (Art/Cards/flip_*.png) :
+    /// Réglages d'import des planches d'animation des cartes (Resources/CardFlips/flip_*.png, evt_*.png ; Art/Cards avant le 13 décembre) :
     /// pas de mipmaps (les images voisines baveraient), bilinéaire, sRGB, Clamp, taille réelle (non carrée), compression haute qualité.
     /// </summary>
     public sealed class CardSheetImporter : AssetPostprocessor
@@ -11,7 +11,9 @@ namespace Deck.Vfx.Editor
         private void OnPreprocessTexture()
         {
             string p = assetPath.Replace((char)92, '/');
-            if (!p.Contains("/_Project/Art/Cards/flip_") && !p.Contains("/_Project/Art/Cards/evt_")) return;
+            bool sheet = p.Contains("/_Project/Art/Cards/flip_") || p.Contains("/_Project/Art/Cards/evt_")
+                || p.Contains("/_Project/Resources/CardFlips/flip_") || p.Contains("/_Project/Resources/CardFlips/evt_");
+            if (!sheet) return;
             var ti = (TextureImporter)assetImporter;
             ti.textureType = TextureImporterType.Default;
             ti.mipmapEnabled = false;

@@ -27,7 +27,9 @@ namespace Deck.Vfx.Editor
                 mat = new Material(Shader.Find("Deck/CardInk"));
                 AssetDatabase.CreateAsset(mat, path);
             }
-            mat.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Art/Cards/flip_" + name + ".png");
+            // planches rangées dans Resources/CardFlips depuis le 13 décembre (« jeu trop lourd ») ; Art/Cards avant
+            mat.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Resources/CardFlips/flip_" + name + ".png")
+                ?? AssetDatabase.LoadAssetAtPath<Texture2D>(Root + "/Art/Cards/flip_" + name + ".png");
             mat.SetFloat("_Cols", CardFlipbook.Columns);
             mat.SetFloat("_Rows", CardFlipbook.Rows);
             mat.SetFloat("_Frame", 0);

@@ -193,6 +193,22 @@ namespace Deck.UI
 
         public void Submit(PlayerIntent intent) => OnIntent(intent);
 
+        /// <summary>
+        /// Tests : le geste d'un autre siège que celui qu'on regarde, sans changer d'écran. Submit fait toujours parler le siège affiché
+        /// (« jamais un autre ») : un essai qui jouait la carte d'un héros loyal en regardant l'écran du révélé la jouait en fait pour le
+        /// révélé, refusée (13 décembre, lot TR). Rend vrai si l'hôte l'accepte.
+        /// </summary>
+        public bool SubmitAs(PlayerIntent intent)
+        {
+            AuthorityUpdate u = _authority.Submit(intent);
+            DebugLastIntent = intent.kind + " (siège " + intent.playerId + ")" + (u.Ok ? " accepté" : " refusé : " + u.Error);
+            if (!u.Ok && !u.Duplicate) Debug.Log("[PARTIE] " + DebugLastIntent);
+            Absorb(u);
+            RunBots();
+            Refresh();
+            return u.Ok;
+        }
+
         /// <summary>Tests : tout ce qu'un siège a reçu depuis le début de la partie (lignes privées comprises).</summary>
         public IReadOnlyList<EventLine> LogOf(int seat) => _logs.TryGetValue(seat, out List<EventLine> l) ? l : new List<EventLine>();
 

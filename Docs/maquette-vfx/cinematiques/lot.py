@@ -13,7 +13,7 @@ CLASSE = dict(snake='serpent', toad='crapaud', rat='rat', owl='hibou', fish='poi
 BASE = ['snake', 'toad', 'rat', 'owl']
 SEQ = ['owl', 'snake', 'fish', 'dog', 'toad', 'rat']          # comme victoire.js : l'ordre des alliés
 CARRY = ['toad', 'dog', 'owl', 'rat', 'snake', 'fish']        # qui porte la Taupe : le premier présent
-CRF = os.environ.get('CRF', '34'); PRESET = os.environ.get('PRESET', 'slow')
+CRF = os.environ.get('CRF', '37'); PRESET = os.environ.get('PRESET', 'slower')   # 13 déc. (« jeu trop lourd ») : 27 % plus léger qu'en CRF 34 slow, image quasi identique
 PASSAGES = [(2, 1), (2, 2), (2, 3), (2, 4), (2, 5), (3, 6)]   # (étage d'arrivée, lieu) : le jeu a trois étages (GrandMapRules.Floors), le dernier est Salem
 SORTIE = os.path.join(ICI, 'lot'); os.makedirs(SORTIE, exist_ok=True)
 JOURNAL = os.path.join(SORTIE, 'journal.txt')

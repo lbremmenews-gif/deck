@@ -13,5 +13,6 @@ old = Image.open(io.BytesIO(subprocess.run(['git', '-C', ROOT, 'show', SOURCE + 
 new = Image.open(sys.argv[1]).convert('RGBA')
 # l'ancien fond n'était que des traits sur du vide (le papier du jeu passait dessous) : on les repose sur la peinture
 res = Image.alpha_composite(new, old)
-res.save(os.path.join(ROOT, REL), optimize=True)
+# le fond est passé de Art/Decors (chemin de l'original dans git) à Resources/Decors le 13 décembre (« jeu trop lourd »)
+res.save(os.path.join(ROOT, REL.replace('/Art/Decors/', '/Resources/Decors/')), optimize=True)
 print('fond_titre', res.size)

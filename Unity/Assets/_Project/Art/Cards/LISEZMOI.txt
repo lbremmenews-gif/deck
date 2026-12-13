@@ -1,0 +1,4 @@
+Les planches animées des cartes (flip_*) et des événements (evt_*) sont dans Resources/CardFlips depuis le 13 décembre 2026
+(« jeu trop lourd ») : elles sont chargées à la demande (GreyboxArt.FlipFor, EventSheet, CombatScreen.FlipNamed) au lieu d'être
+toutes en mémoire dès le lancement (environ 740 Mo). Mettre les nouvelles planches dans Resources/CardFlips (réglages : CardSheetImporter).
+Une planche posée ici marche encore, mais elle est chargée dès le lancement.

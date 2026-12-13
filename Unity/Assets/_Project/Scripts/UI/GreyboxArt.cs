@@ -99,30 +99,37 @@ namespace Deck.UI
             return others[((unitId % 4) + 4) % 4];
         }
 
-        [Tooltip("Décors animés des chapitres (Art/Decors/decor_carte_*.png, decor_combat_*.png).")]
+        // 13 décembre (« jeu trop lourd ») : les planches des cartes, des événements et des décors de chapitre ne sont plus
+        // posées dans la scène (près d'1 Go d'images chargées dès l'ouverture du jeu) : elles sont rangées dans Resources
+        // (CardFlips, Decors) et lues à la demande par Extra. Les listes ci-dessous restent vides, sauf scène ancienne.
+
+        [Tooltip("Décors animés des chapitres (Resources/Decors/decor_carte_*.png, decor_combat_*.png ; Art/Decors avant le 13 décembre).")]
         public Texture2D[] decors = new Texture2D[0];
 
         /// <summary>La planche de décor d'un chapitre : Decor("carte", "echelle"), ou null.</summary>
         public Texture2D Decor(string kind, string chapterId)
         {
-            if (decors == null || string.IsNullOrEmpty(chapterId)) return null;
+            if (string.IsNullOrEmpty(chapterId)) return null;
             string want = "decor_" + kind + "_" + chapterId;
-            foreach (Texture2D t in decors) if (t != null && t.name == want) return t;
-            return null;
+            if (decors != null)
+                foreach (Texture2D t in decors) if (t != null && t.name == want) return t;
+            return Extra("Decors/" + want);
         }
 
-        [Tooltip("Cartes animees des evenements (Art/Cards/evt_*.png, 6 x 6).")]
+        [Tooltip("Cartes animees des evenements (Resources/CardFlips/evt_*.png, 6 x 6 ; Art/Cards avant le 13 décembre).")]
         public Texture2D[] events = new Texture2D[0];
 
         public Texture2D EventSheet(string id)
         {
-            if (events == null || string.IsNullOrEmpty(id)) return null;
-            foreach (Texture2D t in events) if (t != null && t.name == "evt_" + id) return t;
-            // Cartes ajoutées sans refaire la scène (Les Backrooms) : Resources/CardArt/evt_<id>.png
-            return Extra("CardArt/evt_" + id);
+            if (string.IsNullOrEmpty(id)) return null;
+            if (events != null)
+                foreach (Texture2D t in events) if (t != null && t.name == "evt_" + id) return t;
+            // Planches rangées dans Resources/CardFlips (13 décembre) ; cartes ajoutées sans refaire la scène (Les Backrooms) :
+            // Resources/CardArt/evt_<id>.png
+            return Extra("CardFlips/evt_" + id) ?? Extra("CardArt/evt_" + id);
         }
 
-        [Tooltip("Planches d'animation (Art/Cards/flip_*.png).")]
+        [Tooltip("Planches d'animation (Resources/CardFlips/flip_*.png ; Art/Cards avant le 13 décembre).")]
         public Texture2D[] flips = new Texture2D[0];
 
         /// <summary>La planche animée qui correspond à une carte fixe (carte_rat → flip_rat), ou null.</summary>

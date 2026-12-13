@@ -1803,6 +1803,25 @@ namespace Deck.UI
             Check(eo != null && eo.id == "onction" && eo.myVote == 0, "un clic sur la fiole de gauche vote pour elle (vote " + (eo != null ? eo.myVote : -9) + ")");
             yield return Move(new Vector2(1400f, 160f));
             yield return Shot("../scenes/unity_onction_choisi.png");
+            // le Fez joué jusqu'au bout (13 décembre : le fez vide n'était capturé par aucun lot) : tout le monde désigne le même joueur,
+            // la carte de l'événement passe au fez vide (planche evt_fez_vide, lue dans Resources/CardFlips) et le fez s'envole vers son écusson
+            game.ForceEvent("fez");
+            _c.SelectSeat(other); _c.SelectSeat(me);
+            Settle(); yield return new WaitForSecondsRealtime(1.2f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+            var ef = View(me).flow.evt;
+            if (ef == null || ef.id != "fez") Check(false, "le Fez s'ouvre pour être joué jusqu'au bout (à l'écran : « " + (ef != null ? ef.id : "?") + " »)");
+            else
+            {
+                int chosen = ef.options.Any(x => x.index == other) ? other : ef.options.Count > 0 ? ef.options[0].index : -1;
+                int flights0 = Screen.DebugFezFlights;
+                foreach (int p in _c.Authority.Players) _c.SubmitAs(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.VoteEvent, chosen, -1, -1));
+                Settle();
+                for (float w = 0f; Screen.DebugFezFlights == flights0 && w < 4f; w += 0.1f) { Settle(); yield return new WaitForSecondsRealtime(0.1f); }
+                Check(Screen.DebugFezFlights > flights0 && Screen.DebugFezEmptyCard && View(me).flow.fez == chosen,
+                    "le Fez désigne son porteur : la carte passe au fez vide et le fez s'envole (envol " + (Screen.DebugFezFlights - flights0) + ", fez vide " + Screen.DebugFezEmptyCard + ", porteur " + View(me).flow.fez + ", voulu " + chosen + ")");
+                yield return new WaitForSecondsRealtime(0.6f); // le fez part 0,5 s après le résultat : la capture le prend au départ, au-dessus de la carte vide
+                yield return Shot("../scenes/unity_fez_vide.png");
+            }
             _c.botsForOtherSeats = botsL;
             Settle();
         }
@@ -2108,7 +2127,7 @@ namespace Deck.UI
                 var vider = ev != null ? ev.options.FirstOrDefault(o => o.label.Contains("Vider")) : null;
                 Debug.Log("[CLIC] lot P : Archives ouvertes " + (ev != null && ev.id == "archives") + ", option « Vider les tiroirs » " + (vider != null ? vider.index : -1));
                 if (vider != null)
-                    foreach (int p in _c.Authority.Players) _c.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.VoteEvent, vider.index, -1, -1));
+                    foreach (int p in _c.Authority.Players) _c.SubmitAs(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.VoteEvent, vider.index, -1, -1));
                 _c.botsForOtherSeats = botsP;
                 single = vider != null && _c.AdvanceUntil(me, v => v.over || (v.phase == "Reward" && v.rewardPending && v.hasFlow && v.flow.reward != null && v.flow.reward.packSize <= 1 && v.flow.reward.offers.Count > 0), 3000) && View(me).phase == "Reward";
                 if (single)
@@ -2720,6 +2739,8 @@ namespace Deck.UI
                     yield return Shot("../grande-carte/unity_christ_cosmique_partie.png");
                 }
                 else Debug.Log("[CLIC] (le lieu lu n'est pas le Christ cosmique : « " + Screen.DebugGridTitle + " »)");
+                // avec les films (-deck-films), un film ou une cinématique pouvait encore couvrir le lieu : le clic tombait dessus (13 décembre)
+                if (FilmPlayer.Playing || _c.Ui.CinematicPlaying) { yield return SkipFilms(); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f); }
                 yield return Click(Screen.DebugTargetStage("grid:ack"));
                 yield return new WaitForSecondsRealtime(0.4f);
                 Check(View(me).flow.phase != Info || View(me).flow.grid.acked, "CONTINUER referme le lieu (« " + Screen.DebugGridTitle + " »)");
@@ -2952,6 +2973,11 @@ namespace Deck.UI
                     int chief = View(me).flow.grid.chief;
                     int watcher = _c.Authority.Players.First(p => p != chief);
                     _c.SelectSeat(chief); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+                    // partie neuve : avec les films (-deck-films), le film d'intro passait encore devant la boule et le décompte ne partait pas (13 décembre)
+                    yield return SkipFilms(); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+                    // en partie, le décompte attend toute la durée de l'intro et de la cinématique (BallClock.HoldUntil, environ 105 s), même
+                    // passées : un Chef qui la regarde ne perd pas sa place. L'essai les a passées : il lève cette attente.
+                    Deck.Authority.ArcanaAuthority.BallClock.HoldUntil = -1f;
                     Deck.Authority.ArcanaAuthority.BallTimer = true; // l'hôte et l'écran partent ensemble, comme en jeu
                     yield return new WaitForSecondsRealtime(3f); Settle(); yield return null;
                     int leftSeen = Screen.DebugBallLeft;
@@ -3107,8 +3133,8 @@ namespace Deck.UI
             var foe = cv?.foes.FirstOrDefault(f => f.alive);
             if (atk == null || foe == null) return false;
             card = atk.id;
-            _c.Submit(PlayerIntent.Flow(seat, Deck.Rules.Flow.IntentKind.PlayCard, atk.index, foe.id, -1));
-            return true;
+            // le siège qui joue n'est pas celui qu'on regarde : SubmitAs, sinon la carte partait au nom du siège affiché (refusée)
+            return _c.SubmitAs(PlayerIntent.Flow(seat, Deck.Rules.Flow.IntentKind.PlayCard, atk.index, foe.id, -1));
         }
 
         /// <summary>
@@ -3124,6 +3150,20 @@ namespace Deck.UI
             var foes = parts.Where(x => x[0] == 'm').ToList();
             if (rogueView) return heroes.Count == 1 && X(heroes[0]) > 1200 && Right(heroes[0]) && foes.Count == shades && foes.All(f => X(f) < 900 && !Right(f));
             return heroes.Count >= 2 && heroes.All(h => X(h) < 900 && !Right(h)) && foes.Count == 1 && X(foes[0]) > 1200 && Right(foes[0]);
+        }
+
+        /// <summary>Passe les films et les cinématiques encore à l'écran (lots joués avec -deck-films), puis laisse l'écran se redessiner.</summary>
+        private IEnumerator SkipFilms(float max = 10f)
+        {
+            // l'intro passée, la cinématique de la possession la suit un instant plus tard : on attend 0,6 s sans rien à l'écran
+            float idle = 0f;
+            for (float w = 0f; w < max && idle < 0.6f; w += 0.2f)
+            {
+                if (FilmPlayer.Playing) { FilmPlayer.Skip(); idle = 0f; }
+                else if (_c.Ui.CinematicPlaying) { _c.Ui.SkipCinematic(); idle = 0f; }
+                else idle += 0.2f;
+                yield return new WaitForSecondsRealtime(0.2f);
+            }
         }
 
         private IEnumerator LotTrophee(int me)
@@ -3192,7 +3232,9 @@ namespace Deck.UI
                     if (DuelAttack(loyal, out string loyalCard))
                     {
                         for (float w = 0f; Screen.DebugDuelHits == hits0 && w < 5f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
-                        for (float w = 0f; Screen.DebugNow < Screen.DebugDuelHitAt + 0.03f && w < 5f; w += 0.02f) yield return null;
+                        // en temps réel : compté en images, l'attente finissait avant l'impact quand le jeu hors écran tourne très vite
+                        // (13 décembre : captures sans coup dessiné, PV encore pleins)
+                        { float t0 = Time.realtimeSinceStartup; while (Screen.DebugNow < Screen.DebugDuelHitAt + 0.03f && Time.realtimeSinceStartup - t0 < 6f) yield return null; }
                         Check(Screen.DebugDuelHits > hits0 && Screen.DebugHitsMirrored == mir0 && Screen.DebugAngelActs == angels0,
                             "lot TR : chez le révélé, le coup d'une ombre est un coup de héros, celui de la carte jouée (« " + Screen.DebugDuelLastHit + " », " + loyalCard + "), venu de la gauche, sans coup de la Main");
                         yield return Shot(dir + "unity_duel_coup_sur_le_revele.png");
@@ -3212,14 +3254,16 @@ namespace Deck.UI
                     yield return Shot(dir + "unity_duel_vu_de_la_table.png");
                     // la table finit son tour, le révélé joue une attaque : chez la table, son corps fait son pas et le coup de sa carte
                     // tombe sur un héros, la planche retournée (il frappe depuis la droite)
-                    foreach (int p in _c.Authority.Players) if (p != poss && View(p).phase == "Combat" && !View(p).endedTurn) _c.Submit(PlayerIntent.Of(p, IntentKind.EndTurn));
+                    foreach (int p in _c.Authority.Players) if (p != poss && View(p).phase == "Combat" && !View(p).endedTurn) _c.SubmitAs(PlayerIntent.Of(p, IntentKind.EndTurn));
                     for (float w = 0f; View(poss).flow.combat.announcing && w < 4f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
                     yield return new WaitForSecondsRealtime(1.5f);
                     int th0 = Screen.DebugDuelHits, tm0 = Screen.DebugHitsMirrored, ta0 = Screen.DebugAngelActs;
                     if (DuelAttack(poss, out string rogueCard))
                     {
                         for (float w = 0f; Screen.DebugDuelHits == th0 && w < 5f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
-                        for (float w = 0f; Screen.DebugNow < Screen.DebugDuelHitAt + 0.03f && w < 5f; w += 0.02f) yield return null;
+                        // en temps réel : compté en images, l'attente finissait avant l'impact quand le jeu hors écran tourne très vite
+                        // (13 décembre : captures sans coup dessiné, PV encore pleins)
+                        { float t0 = Time.realtimeSinceStartup; while (Screen.DebugNow < Screen.DebugDuelHitAt + 0.03f && Time.realtimeSinceStartup - t0 < 6f) yield return null; }
                         Check(Screen.DebugDuelHits > th0 && Screen.DebugHitsMirrored > tm0 && Screen.DebugAngelActs == ta0,
                             "lot TR : chez la table, le coup du révélé est celui de sa carte (« " + Screen.DebugDuelLastHit + " », " + rogueCard + "), retourné : il vient de la droite, sans coup de la Main");
                         yield return Shot(dir + "unity_duel_coup_du_revele.png");
@@ -3651,7 +3695,13 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(2.5f);
                 Check(!Screen.DebugOmenOpen, "le bandeau de la menace s'en va tout seul");
             }
-            // e. le Péage, g. le Tri : on avance la partie et on prend ce qui vient
+            // e. le Péage, g. le Tri : on avance la partie et on prend ce qui vient.
+            // Depuis la décision de Loïc du 11 décembre (deck sans limite), un paquet ne fait plus rien sortir et le Tri ne s'ouvre plus
+            // en partie (Balance.PackRemoveMap = 0). Son écran reste dans le jeu : ce lot le vérifie avec l'ancien réglage (2 cartes qui sortent),
+            // remis à la fin (13 décembre : « ÉCHEC lot M : un Tri au clic », aucun paquet à Tri n'arrivait plus).
+            var triBalance = _c.Authority.Game.Run.Catalog.Balance;
+            int removeMap0 = triBalance.PackRemoveMap;
+            triBalance.PackRemoveMap = 2;
             bool peage = false, triSmall = false, triBig = false;
             int omensSeen = Screen.DebugOmens;
             for (int guard = 0; guard < 40 && !_c.Over && !(peage && triSmall && triBig); guard++)
@@ -3711,8 +3761,9 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(1.2f);
                 Check(Screen.DebugTriSent > sent0 && !Screen.DebugTriOpen, "« SORTIR CES CARTES » envoie le Tri (deck " + deckBefore + " → " + View(me).flow.deck.Count + ")");
             }
+            triBalance.PackRemoveMap = removeMap0;
             Check(peage, "lot M : la partie croise un Péage");
-            Check(triSmall, "lot M : un Tri au clic");
+            Check(triSmall, "lot M : un Tri au clic (avec l'ancien réglage : 2 cartes sortent par paquet)");
             if (!triBig) Debug.Log("[CLIC] lot M : pas de second Tri avec un gros jeu (fin " + _c.Over + ")");
             Debug.Log("[CLIC] lot M : menaces pendant la partie des robots : " + (Screen.DebugOmens - omensSeen));
             // le dernier coup (CombatScreen.Finale.cs) : la scène du combat reste le temps que le dernier ange brûle, puis la feuille

@@ -4,7 +4,7 @@ using UnityEngine;
 namespace Deck.Vfx
 {
     /// <summary>
-    /// Anime une carte à partir de sa planche (Art/Cards/flip_*.png, décrite par flipbooks.json) :
+    /// Anime une carte à partir de sa planche (Resources/CardFlips/flip_*.png, Art/Cards avant le 13 décembre ; découpage dans Art/Cards/flipbooks.json) :
     /// boucle de repos en continu, et PlayAttack() joue l'action une fois puis revient au repos.
     /// Les images avancent par pas de 1/12 s, comme le trait saccadé d'InkClock.
     /// Pilote soit un Renderer (bloc de propriétés), soit un matériau (interface).
