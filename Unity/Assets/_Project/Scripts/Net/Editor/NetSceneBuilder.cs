@@ -99,7 +99,10 @@ namespace Deck.Net.Editor
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
                 locationPathName = BuildExe,
                 target = BuildTarget.StandaloneWindows64,
-                options = BuildOptions.None,
+                // Données du jeu rangées compressées (LZ4 haute compression) dans Melchisedec_Data/data.unity3d, décompressées
+                // à la lecture : sans aucune perte, le dossier du jeu passe d'environ 4 Go à environ 2 Go (images en aplats et
+                // planches d'animation très compressibles). Les films de StreamingAssets restent des fichiers à part (13 déc., « jeu trop lourd »).
+                options = BuildOptions.CompressWithLz4HC,
             };
             BuildReport report = BuildPipeline.BuildPlayer(options);
             Debug.Log("[BUILD] " + report.summary.result + " · " + report.summary.totalErrors + " erreur(s) · " + (report.summary.totalSize / (1024 * 1024)) + " Mo · " + BuildExe);

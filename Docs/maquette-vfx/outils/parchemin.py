@@ -52,4 +52,5 @@ if __name__ == '__main__':
         raw = subprocess.run(['git', '-C', ROOT, 'show', SOURCE + ':' + rel], capture_output=True)
         if raw.returncode: print('absent', rel); continue
         src = Image.open(io.BytesIO(raw.stdout)); out = reteinte(src, 7 + i)
-        out.save(os.path.join(ROOT, rel), optimize=True); print(rel, src.size, src.mode)
+        # fond_vote est passé de Art/Decors à Resources/Decors le 13 décembre (« jeu trop lourd ») ; l'original reste lu à son ancien chemin
+        out.save(os.path.join(ROOT, rel.replace('/Art/Decors/', '/Resources/Decors/')), optimize=True); print(rel, src.size, src.mode)

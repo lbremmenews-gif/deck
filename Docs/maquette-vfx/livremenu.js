@@ -198,7 +198,7 @@ function kit() {
   await p.evaluate(async names => { await Promise.all(names.map(n => document.fonts.load('30px "' + n + '"'))); await document.fonts.ready; }, Object.keys(F));
   const img = async (name, file) => p.evaluate(async a => { const i = new Image(); i.src = a.src; await i.decode(); window[a.name] = i; }, { name, src: 'data:image/png;base64,' + fs.readFileSync(file).toString('base64') });
   await img('__papier', path.join(HERE, 'outils/papier.png'));
-  await img('__titre', path.join(UNITY, 'Art/Decors/fond_titre.png'));
+  await img('__titre', [path.join(UNITY, 'Resources/Decors/fond_titre.png'), path.join(UNITY, 'Art/Decors/fond_titre.png')].find(f => fs.existsSync(f))); // rangé dans Resources/Decors le 13 décembre
   for (const f of ['cards.js', 'ui.js', 'peinture.js']) await p.addScriptTag({ path: path.join(HERE, f) });
   await p.evaluate('(' + kit.toString() + ')()');
   const meta = (file, model) => { if (fs.existsSync(file + '.meta') || !fs.existsSync(model)) return; fs.writeFileSync(file + '.meta', fs.readFileSync(model, 'utf8').replace(/^guid: .*$/m, 'guid: ' + crypto.randomBytes(16).toString('hex'))); };

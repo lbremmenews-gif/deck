@@ -36,9 +36,11 @@ namespace Deck.UI
 
         private Texture2D DecorTex(string name)
         {
-            if (_art == null || _art.decors == null) return null;
-            foreach (Texture2D t in _art.decors) if (t != null && t.name == name) return t;
-            return null;
+            if (_art != null && _art.decors != null)
+                foreach (Texture2D t in _art.decors) if (t != null && t.name == name) return t;
+            // Les décors de Art/Decors sont rangés dans Resources/Decors depuis le 13 décembre (« jeu trop lourd ») :
+            // chargés à la demande au lieu d'être tous en mémoire dès l'ouverture de la scène.
+            return string.IsNullOrEmpty(name) ? null : GreyboxArt.Extra("Decors/" + name);
         }
 
         private Texture2D FlipNamed(string id)

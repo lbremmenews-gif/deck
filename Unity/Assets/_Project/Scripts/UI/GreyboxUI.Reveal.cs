@@ -29,6 +29,7 @@ namespace Deck.UI
             Texture2D flip = null;
             if (_art != null && _art.flips != null)
                 foreach (Texture2D t in _art.flips) if (t != null && t.name == "flip_possede") flip = t;
+            if (flip == null) flip = GreyboxArt.Extra("CardFlips/flip_possede"); // planches rangées dans Resources/CardFlips (13 décembre)
             RectTransform card = UiKit.Rect("Le Possédé", stage);
             At(card, 340 + 250, 170 + 390, 500, 781);
             card.localEulerAngles = new Vector3(0, 0, 1f);
