@@ -453,6 +453,7 @@ namespace Deck.UI
             Vector2 c = new Vector2(CoverEyeX, CoverEyeY), d = m - c;
             bool over = d.magnitude < CoverEyeRadius; // tout le soleil de la couverture
             if (over != _eyeHover) { _eyeHover = over; if (over) Sfx.Varied("survol", 0.4f, 0.08f); }
+            if (over) GameCursor.Over(); // l'œil n'est pas un bouton : on dit à la main d'ange de rayonner, c'est lui qu'on clique
             Vector2 off = d.sqrMagnitude > 1f ? d.normalized * Mathf.Min(30f, d.magnitude * 0.06f) : Vector2.zero;
             _pupilOff = new Vector2(off.x, off.y * 0.35f) / ClosedScale; // à l'écran, puis en pixels du livre
             if (Time.time > _coverNextBlink) { _coverBlinkUntil = Time.time + 0.12f; _coverNextBlink = Time.time + UnityEngine.Random.Range(5f, 8f); }

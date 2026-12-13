@@ -649,6 +649,7 @@ namespace Deck.UI
                     int hover = -1;
                     for (int i = 0; i < _words.Count; i++) if (Mathf.Abs(m.x - MenuX) < 300f && Mathf.Abs(m.y - _words[i].y) < 28f) hover = i;
                     if (hover >= 0 && hover != _sel) { _sel = hover; Sfx.Varied("survol", 0.4f, 0.08f); }
+                    if (hover >= 0) GameCursor.Over(); // les mots du menu ne sont pas des boutons : la main d'ange rayonne quand même
                     if (kb != null && kb.downArrowKey.wasPressedThisFrame) { _sel = (_sel + 1) % _words.Count; Sfx.Varied("survol", 0.4f, 0.08f); }
                     if (kb != null && kb.upArrowKey.wasPressedThisFrame) { _sel = (_sel + _words.Count - 1) % _words.Count; Sfx.Varied("survol", 0.4f, 0.08f); }
                     for (int i = 0; i < _words.Count; i++)
@@ -673,6 +674,7 @@ namespace Deck.UI
                 {
                     int hover = -1;
                     for (int i = 0; i < _panels.Count; i++) if (Mathf.Abs(m.x - _panels[i].x) < 190f && Mathf.Abs(m.y - _panels[i].y) < 310f) hover = i;
+                    if (hover >= 0) GameCursor.Over();
                     if (hover != _hoverPanel)
                     {
                         _hoverPanel = hover;
@@ -699,6 +701,7 @@ namespace Deck.UI
                         Vector2 c = new Vector2(t.rt.anchoredPosition.x, -t.rt.anchoredPosition.y);
                         if (Mathf.Abs(m.x - c.x) < 56f && Mathf.Abs(m.y - c.y) < 70f) over = t.cls;
                     }
+                    if (over != null) GameCursor.Over();
                     if (click && over != null) { Pick(over); break; }
                     string want = over ?? _cls;
                     if (want != _shownCls) { _shownCls = want; _cardIn = Time.time; Show(Page.Hero); break; }
