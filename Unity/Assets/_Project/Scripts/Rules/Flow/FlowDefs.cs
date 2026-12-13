@@ -37,6 +37,8 @@ namespace Deck.Rules.Flow
         SlotPull = 60, SlotRig = 61,
         // Le Diable de la chambre 145 (ArcanaGame.Devil.cs) : 62 signer son contrat, prendre la place du possédé (Price pièces ; pas le possédé lui-même).
         DevilSign = 62,
+        // La Suite présidentielle (ArcanaGame.Suite.cs) : 63 acheter la place de Chef de l'étage à Napoléon (Price pièces ; pas le Chef lui-même).
+        SuiteBuy = 63,
         VotePath = 0,     // a = index de l'option
         PlayCard = 1,     // a = index dans la main, b = cible (id d'unité, -1 sinon), c = carte choisie (-1 sinon)
         EndTurn = 2,
@@ -159,7 +161,8 @@ namespace Deck.Rules.Flow
         public bool Grid;
         public GrandMapRules Map = new GrandMapRules();
         public static FlowOptions Full() => new FlowOptions();
-        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, Council = false };
+        /// La partie du jeu : la grande carte, les trois yeux, et (essai du 13 décembre au soir) un Chef par étage avec deux Conclaves par étage.
+        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, Council = false, Map = new GrandMapRules { ChiefPerFloor = true, Conclaves = 2 } };
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
     }
 
@@ -684,6 +687,7 @@ namespace Deck.Rules.Flow
         public List<ShopItemV> shop = new List<ShopItemV>();
         public SlotV slot = new SlotV();  // le Manchot, la machine à sous du hall (ArcanaGame.Slot.cs)
         public DevilV devil = new DevilV(); // le Diable de la chambre 145, dans le couloir (ArcanaGame.Devil.cs)
+        public SuiteV suite = new SuiteV(); // Napoléon, la Suite présidentielle au bout du couloir : il vend la place de Chef (ArcanaGame.Suite.cs)
     }
 
     [Serializable]

@@ -90,7 +90,7 @@ namespace Deck.Rules.Flow
             {
                 // La partie en étages (demande de Loïc du 9 décembre) : une Porte par étage, le Chef seul voit autour et lit la boule de voyance,
                 // la vie rare et les Carole Hotels vus de tous, les sabotages.
-                var m = new GrandMapRules();
+                var m = FlowOptions.GrandMap().Map;
                 GrandMapRules small = m.ForFloor(0), last = m.ForFloor(m.Floors - 1);
                 return new List<HowToV>
                 {
@@ -99,7 +99,10 @@ namespace Deck.Rules.Flow
                     P("Les anges", "Ils annoncent leur coup au-dessus de leur tête, puis ils frappent toute la table. Chacun pare pour soi. L'Armure ne tient qu'un tour : elle retombe à zéro au début du tour suivant. Plus la table a marché, plus les anges sont forts."),
                     P("Les Marques et les états", marks),
                     P("Les étages", "Un étage est une carte de cases cachées, départ au milieu. La table ne voit que les cases traversées et les Carole Hotels. Dessine dessus au feutre. À chaque pas, on vote une direction, et les anges deviennent plus forts : ne traînez pas. Parfois, un Péage barre la route : payer, porter un fardeau ou se battre."),
-                    P("Le Chef et la boule", "On élit un Chef à chaque étage, puis tous les " + small.Mandate + " pas. Lui seul voit les cases autour de la table. À chaque case, il clique la boule de voyance : elle lui dit à combien de pas est la Porte. Il annonce un chiffre, le vrai ou un autre. Les annonces restent écrites : coche-en une pour voir les cases qu'elle désigne."),
+                    // un Chef par étage, le Conclave, la Suite présidentielle (essai du 13 décembre au soir, ArcanaGame.Chief.cs et ArcanaGame.Suite.cs)
+                    m.ChiefPerFloor
+                    ? P("Le Chef et la boule", "On élit un Chef pour tout l'étage : choisissez quelqu'un de confiance. Lui seul voit les cases autour. À chaque case, il touche la boule de voyance, qui lui dit à combien de pas est la Porte, et donne un chiffre, le vrai ou un autre. " + (m.Conclaves == 2 ? "Deux" : m.Conclaves.ToString()) + " Conclaves par étage permettent de le changer. Trop lent, il est remplacé.")
+                    : P("Le Chef et la boule", "On élit un Chef à chaque étage, puis tous les " + small.Mandate + " pas. Lui seul voit les cases autour de la table. À chaque case, il clique la boule de voyance : elle lui dit à combien de pas est la Porte. Il annonce un chiffre, le vrai ou un autre. Les annonces restent écrites : coche-en une pour voir les cases qu'elle désigne."),
                     // la bourse secrète et le Diable de la chambre 145 (demande de Loïc du 12 décembre, ArcanaGame.Devil.cs) : les pages sont pleines (330 signes)
                     // paquets au début, puis une carte (demande de Loïc du 13 décembre, Balance.PackEarly)
                     P("Ton deck et ta vie", "Tu pars avec des attaques et des armures simples. " + (b.PackEarly < 0 ? "Après chaque combat, un paquet de " + b.PackSize + " cartes rejoint ton deck." : "Après " + (b.PackEarly > 1 ? "chacun des " + b.PackEarly + " premiers combats" : "le premier combat") + ", tu prends un paquet de " + b.PackSize + " cartes ; ensuite, une seule carte au choix.") + " Les cartes d'un même style vont ensemble. La vie est rare : presque rien ne soigne. Le Carole Hotel soigne, et toute la table le voit. Tes pièces, toi seul les vois."),

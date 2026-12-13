@@ -78,7 +78,9 @@ namespace Deck.Rules.Flow
         public List<int> dirs = new List<int>();           // phase GrandMap : directions permises (0 nord, 1 est, 2 sud, 3 ouest)
         public List<int> votes = new List<int>();          // les votes à patte levée de la phase en cours (-2 : pas encore)
         public List<int> lastVotes = new List<int>();      // le dernier vote de direction
-        public int outgoing = -1; // phase Election : le Chef sortant, qu'on ne peut pas réélire tout de suite
+        public int outgoing = -1; // phase Election : le Chef sortant, qu'on ne peut pas réélire tout de suite (-1 au Conclave : le Chef en place est rééligible)
+        public bool chiefPerFloor; // un Chef par étage (essai du 13 décembre) : élu en arrivant à l'étage, il le reste jusqu'à la Porte, sauf Conclave, Suite présidentielle ou lenteur
+        public bool conclave;     // phase Election : c'est le Conclave (on revote pour le Chef en place, rééligible ; à égalité, il reste) ; règle : ArcanaGame.ConclaveRules
         public int floor, floors = 1;   // l'étage (0 = le premier) et le nombre d'étages
         public int theme;         // 1 à 6 : le ciel de cet étage (décor, anges) ; 5 = La Douane du Paradis, 6 = Salem
         public string floorName = "";
@@ -93,6 +95,8 @@ namespace Deck.Rules.Flow
         public bool ballReady;    // phase Lantern, Chef seulement : la boule de voyance attend son clic (MapAck) ; ensuite lantern donne la distance
         public int lantern = -1;  // phase Lantern, Chef seulement : la distance que montre la Lanterne
         public bool ballWaiting;  // phase Lantern, pour tous : le Chef n'a pas encore touché la boule (l'écran montre le décompte de BallSeconds)
+        public bool announceWaiting; // phase Lantern, pour tous : le Chef a lu la boule, la table attend son nombre de pas (décompte de AnnounceSeconds)
+        public int waitSeconds;   // phase Lantern : la durée du décompte en cours (BallSeconds avant le clic, AnnounceSeconds ensuite) ; 0 hors de la phase
         public string placeId = "";                        // phase Place : sacre, longue_vue, bras, peage, christ
         public string privateLine = "";                    // phase MapInfo : la ligne que ce siège est seul à lire (la lucarne du Christ cosmique), aussi au bout de lines
         public string title = "", text = "";               // phases Place et MapInfo
@@ -268,6 +272,7 @@ namespace Deck.Rules.Flow
             if (_gDoorWon) { _gDoorWon = false; NextFloor(); return; }
             if (_gToFinal) { _gToFinal = false; GridFinal(); return; }
             if (_gToDoor) { _gToDoor = false; GridDoorFight(Grid.NightFallen); return; }
+            if (SuiteNews()) return;   // la Suite présidentielle a vendu la place de Chef à ce passage : l'avis « Coup d'État » (ArcanaGame.Suite.cs)
             MapCase c = Grid.Pos;
             if (!c.Done)
             {
@@ -319,9 +324,11 @@ namespace Deck.Rules.Flow
         private void StartElection()
         {
             if (N < 2) { Grid.Appoint(0); Chief = 0; StartLantern(); return; }
+            if (ExplainChief()) return;   // un Chef par étage : la règle, dite à toute la table avant la toute première élection (ArcanaGame.Chief.cs)
             Phase = FlowPhase.Election;
+            _gConclave = false;
             ResetVotes();
-            Say("election", Grid.Chief < 0 ? "On élit un Chef. Lui seul lira la boule de voyance et verra les cases autour." : "Le mandat de " + NameOf(Grid.Chief) + " est fini. On élit un nouveau Chef.", 0, -1, "election");
+            Say("election", ElectionLine(), 0, -1, "election");
             Narrate("election");
         }
 
@@ -329,9 +336,11 @@ namespace Deck.Rules.Flow
         {
             int p = it.player;
             if (it.Kind != IntentKind.Elect || _gVotes[p] != -2) return false;
-            if (it.a != -1 && (it.a < 0 || it.a >= N || it.a == p || it.a == Grid.Chief)) return false;
+            // au Conclave, le Chef en place est rééligible : voter pour lui, c'est le garder
+            if (it.a != -1 && (it.a < 0 || it.a >= N || it.a == p || (!_gConclave && it.a == Grid.Chief))) return false;
             _gVotes[p] = it.a;
             if (_gVotes.Any(v => v == -2)) return true;
+            if (_gConclave) { EndConclave(); return true; }
             int chief = Grid.Elect(_gVotes);
             Chief = chief;
             var parts = new List<string>();
@@ -352,26 +361,48 @@ namespace Deck.Rules.Flow
         }
 
         /// Demande de Loïc (9 décembre au soir, après la bêta) : « mets un décompte : si le chef ne clique pas sur la boule de la voyante au
-        /// bout de 15 s, ça donne le rôle de chef à un autre joueur aléatoire ». Les règles ne comptent pas le temps : c'est l'hôte (la table
-        /// en ligne, la partie solo) qui appelle BallTimeout quand BallWaitKey n'a pas changé depuis BallSeconds secondes.
+        /// bout de 15 s, ça donne le rôle de chef à un autre joueur aléatoire ». Puis (13 décembre au soir, avec le Chef d'étage) : « gardons
+        /// l'idée du timer : s'il met trop longtemps à cliquer sur la boule ou à donner le nombre de pas, ça élit un nouveau chef pour ne pas
+        /// bloquer la game ». Les règles ne comptent pas le temps : c'est l'hôte (la table en ligne, la partie solo) qui appelle BallTimeout
+        /// quand BallWaitKey n'a pas changé depuis BallWaitSeconds secondes.
         public const int BallSeconds = 15;
+        /// Le temps de donner le nombre de pas, une fois la boule lue (on peut en discuter au vocal avant de le dire).
+        public const int AnnounceSeconds = 30;
+        /// La durée de l'attente en cours : BallSeconds avant le clic sur la boule, AnnounceSeconds ensuite.
+        public int BallWaitSeconds => _gBallSeen ? AnnounceSeconds : BallSeconds;
 
-        /// Non nul tant que la boule attend le clic du Chef ; change à chaque nouvelle attente (autre case, autre Chef).
-        public string BallWaitKey => GridOn && Grid != null && Phase == FlowPhase.Lantern && !_gBallSeen && Grid.Chief >= 0
-            ? Grid.Floor + ":" + Grid.TotalSteps + ":" + Grid.Moved + ":" + Grid.Chief + ":" + _gBallPasses : null;
+        /// Non nul tant que la boule attend le Chef (son clic, puis son nombre de pas) ; change à chaque nouvelle attente (autre case, autre Chef,
+        /// boule lue).
+        public string BallWaitKey => GridOn && Grid != null && Phase == FlowPhase.Lantern && Grid.Chief >= 0
+            ? Grid.Floor + ":" + Grid.TotalSteps + ":" + Grid.Moved + ":" + Grid.Chief + ":" + _gBallPasses + (_gBallSeen ? ":annonce" : "") : null;
         private int _gBallPasses;
 
-        /// Le Chef n'a pas touché la boule à temps : un autre joueur, tiré au sort, devient Chef et la boule l'attend à son tour.
+        /// Le Chef n'a pas touché la boule, ou pas donné le nombre de pas, à temps : on élit un autre Chef, sans lui (il ne vote pas et ne peut pas
+        /// être élu : il est le Chef sortant). À deux, l'autre devient Chef tout de suite. Le nouveau Chef lit la boule à son tour.
         public bool BallTimeout()
         {
             if (BallWaitKey == null || N < 2) return false;
             int old = Grid.Chief;
-            var others = Enumerable.Range(0, N).Where(i => i != old).ToList();
-            int next = others[Rng.Next(others.Count)];
-            Grid.Appoint(next); Chief = next;
+            bool late = _gBallSeen;   // il avait lu la boule, mais n'a rien dit
+            if (late) AnnounceTimeouts++; else ChiefTimeouts++;
             _gBallPasses++;
-            Say("election", NameOf(old) + " n'a pas touché la boule à temps. Le sort désigne " + NameOf(next) + " : nouveau Chef.", 0, -1, "chef_elu");
-            StartLantern();
+            _gRead = -1;
+            string why = NameOf(old) + (late ? " n'a pas donné le nombre de pas à temps." : " n'a pas touché la boule à temps.");
+            if (N == 2)
+            {
+                int next = 1 - old;
+                Grid.Appoint(next); Chief = next;
+                Say("election", why + " " + NameOf(next) + " devient Chef" + (ChiefPerFloor ? " de l'étage." : "."), 0, -1, "chef_trop_lent");
+                Narrate("chef_trop_lent");
+                StartLantern();
+                return true;
+            }
+            Phase = FlowPhase.Election;
+            _gConclave = false;
+            ResetVotes();
+            _gVotes[old] = -1;
+            Say("election", why + " On élit un autre Chef" + (ChiefPerFloor ? " pour l'étage." : ".") + " " + NameOf(old) + " ne vote pas cette fois.", 0, -1, "chef_trop_lent");
+            Narrate("chef_trop_lent");
             return true;
         }
 
@@ -427,7 +458,7 @@ namespace Deck.Rules.Flow
                 if (Grid.JumpDoor())
                 {
                     _gFacts.Clear();   // les faits de la Longue-Vue parlaient de l'ancienne place de la Porte
-                    Say("carte", "Le sol sonne creux : cette case était faussée. La Porte a sauté ailleurs sur la carte. Les annonces d'avant ne valent plus rien, on élira un nouveau Chef.", 0, -1, "porte_deplacee");
+                    Say("carte", "Le sol sonne creux : cette case était faussée. La Porte a sauté ailleurs sur la carte. Les annonces d'avant ne valent plus rien. " + DoorChiefLine, 0, -1, "porte_deplacee");
                     Narrate("porte_deplacee");
                     Notice("Case faussée", new[] { "Le possédé avait faussé cette case. La Porte a sauté ailleurs sur la carte.", "Toutes les annonces d'avant ne valent plus rien.", SabSpent(CoupRig) });
                 }
@@ -466,6 +497,7 @@ namespace Deck.Rules.Flow
                     if (!StartTreasure()) GridResume();
                     break;
                 case CaseKind.Hotel: StartHotel(false); break;
+                case CaseKind.Conclave: StartConclave(); break;   // on revote pour le Chef de l'étage (ArcanaGame.Chief.cs)
                 case CaseKind.Sacre:
                     {
                         var opts = new List<string>();
@@ -486,7 +518,7 @@ namespace Deck.Rules.Flow
                         bool moved = Grid.MoveDoor();
                         if (moved) _gFacts.Clear();   // les faits de la Longue-Vue parlaient de l'ancienne place de la Porte
                         Info("La Cloche", moved
-                            ? new[] { "La cloche sonne. Quelque part, la Porte a bougé de " + Grid.K.DoorShift + " cases.", "Toutes les annonces d'avant ne valent plus rien. On élit un nouveau Chef." }
+                            ? new[] { "La cloche sonne. Quelque part, la Porte a bougé de " + Grid.K.DoorShift + " cases.", "Toutes les annonces d'avant ne valent plus rien. " + DoorChiefLine }
                             : new[] { "La cloche sonne dans le vide. Rien ne bouge." }, "cloche");
                         break;
                     }
@@ -1111,9 +1143,12 @@ namespace Deck.Rules.Flow
             // le Christ cosmique : chacun choisit en secret ; on voit qui a choisi (-3), pas quoi
             if (Phase == FlowPhase.Place && _gPlace == "christ")
                 for (int i = 0; i < g.votes.Count; i++) if (i != seat && g.votes[i] != -2) g.votes[i] = -3;
-            if (Phase == FlowPhase.Election) g.outgoing = m.Chief;
+            g.chiefPerFloor = m.K.ChiefPerFloor;
+            if (Phase == FlowPhase.Election) { g.conclave = _gConclave; g.outgoing = _gConclave ? -1 : m.Chief; }
             if (Phase == FlowPhase.Lantern && seat == m.Chief) { g.ballReady = !_gBallSeen; if (_gBallSeen) g.lantern = _gRead; }
             g.ballWaiting = Phase == FlowPhase.Lantern && !_gBallSeen;
+            g.announceWaiting = Phase == FlowPhase.Lantern && _gBallSeen;
+            g.waitSeconds = Phase == FlowPhase.Lantern ? BallWaitSeconds : 0;
             if (Phase == FlowPhase.Place) { g.placeId = _gPlace; g.title = _gTitle; g.text = _gText; g.options.AddRange(_gOptions); }
             if (Phase == FlowPhase.MapInfo)
             {
@@ -1162,6 +1197,14 @@ namespace Deck.Rules.Flow
                     {
                         SeatV me = v.seats.FirstOrDefault(s => s.player == p);
                         if (me != null && me.ready) return null;
+                        // le Conclave : un loyal garde le Chef en place, sauf s'il a été pris à mentir ; le possédé vote pour un autre ; le Chef vote blanc
+                        if (g.conclave && g.chief >= 0)
+                        {
+                            if (p == g.chief) return FlowIntent.Of(p, IntentKind.Elect, -1);
+                            if (!v.possessed && !Liar(g, g.chief)) return FlowIntent.Of(p, IntentKind.Elect, g.chief);
+                            List<int> alt = Enumerable.Range(0, v.playerCount).Where(i => i != p && i != g.chief && (v.possessed || !Liar(g, i))).ToList();
+                            return FlowIntent.Of(p, IntentKind.Elect, alt.Count == 0 ? -1 : alt[rng.Next(alt.Count)]);
+                        }
                         List<int> ok = Enumerable.Range(0, v.playerCount).Where(i => i != p && i != g.outgoing).ToList();
                         // on ne réélit pas volontiers un Chef dont l'annonce a été démentie par une distance sûre
                         List<int> clean = ok.Where(i => !Liar(g, i)).ToList();
@@ -1225,7 +1268,7 @@ namespace Deck.Rules.Flow
         }
 
         /// Un Chef est pris en faute quand une distance sûre, dite de la même case, dément son annonce.
-        private static bool Liar(GridV g, int seat)
+        public static bool Liar(GridV g, int seat)
         {
             foreach (GridAnnounceV a in g.announces)
                 if (a.by == seat && !a.old)
@@ -1250,7 +1293,11 @@ namespace Deck.Rules.Flow
             GridCaseV seenDoor = g.cases.FirstOrDefault(c => c.kind == (int)CaseKind.Porte && !c.done);
             // le Trésor vaut le détour quand la table est entamée et qu'il n'est pas trop loin (chaque pas renforce les anges)
             bool hurt = v.seats.Average(s => s.hp * 100.0 / Math.Max(1, s.maxHp)) < ArcanaGame.BotsTresorHp;
+            // un Chef pris à mentir : un Conclave tout proche, pour le faire tomber
+            GridCaseV conc = g.chief >= 0 && g.chief != v.player && Liar(g, g.chief)
+                ? g.cases.Where(c => c.kind == (int)CaseKind.Conclave && !c.done && Dist(g.x, g.y, c.x, c.y) <= 3).OrderBy(c => Dist(g.x, g.y, c.x, c.y)).FirstOrDefault() : null;
             if (seenDoor != null) { tx = seenDoor.x; ty = seenDoor.y; }
+            else if (conc != null) { tx = conc.x; ty = conc.y; }
             else if (g.questX >= 0 && !g.questDone && hurt && (g.night > 0 ? g.steps + Dist(g.x, g.y, g.questX, g.questY) < g.night : Dist(g.x, g.y, g.questX, g.questY) <= 6)) { tx = g.questX; ty = g.questY; }
             else
             {

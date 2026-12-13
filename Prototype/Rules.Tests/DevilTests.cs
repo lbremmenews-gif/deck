@@ -148,7 +148,7 @@ namespace Deck.Rules.Tests
                 }
                 // une ligne de plus : la Porte de l'étage a changé de place (GrandMap.PactDoor)
                 Assert.Equal(1, g.DevilDoorMoves);
-                Assert.Equal(ArcanaGame.PactLines.Concat(new[] { ArcanaGame.PactDoorLine }), g.ViewFor(witness).grid.lines);
+                Assert.Equal(ArcanaGame.PactLines.Concat(new[] { ArcanaGame.PactDoorLine, ArcanaGame.ChiefAfterDoor(true) }), g.ViewFor(witness).grid.lines);
                 // chacun dit « vu », et la table repart
                 for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
                 Assert.NotEqual(FlowPhase.MapInfo, g.Phase);
@@ -196,10 +196,10 @@ namespace Deck.Rules.Tests
                 if (Math.Abs(GrandMap.Dist(pos, after) - d0) <= 1) same++;
                 Assert.Equal(1, g.DevilDoorMoves);
 
-                // les annonces d'avant ne valent plus rien ; on élira un Chef
+                // les annonces d'avant ne valent plus rien ; un Chef par étage : le pacte ne force plus d'élection, le Chef relira la boule
                 Assert.NotEmpty(m.Announces);
                 Assert.All(m.Announces, a => Assert.True(a.Old));
-                Assert.True(m.NeedsElection);
+                Assert.True(m.Since < m.K.Mandate);
                 // le nouveau possédé voit la nouvelle place ; l'ancien, plus rien
                 Assert.Equal((after.X, after.Y), (g.ViewFor(buyer).grid.doorX, g.ViewFor(buyer).grid.doorY));
                 Assert.Equal(-1, g.ViewFor(seller).grid.doorX);
@@ -209,9 +209,9 @@ namespace Deck.Rules.Tests
                 Assert.Contains("nouvelle place de la Porte", g.ViewFor(buyer).grid.privateLine);
                 Assert.DoesNotContain("nouvelle place", g.ViewFor(seller).grid.privateLine);
 
-                // l'avis lu par tous : on élit un nouveau Chef
+                // l'avis lu par tous : sans Chef encore élu (l'hôtel est ouvert d'office avant la première élection), on l'élit
                 for (int i = 0; i < 4; i++) Assert.True(g.Apply(FlowIntent.Of(i, IntentKind.MapAck)));
-                Assert.Equal(FlowPhase.Election, g.Phase);
+                Assert.Equal(m.Chief < 0 ? FlowPhase.Election : FlowPhase.Lantern, g.Phase);
             }
             Assert.Equal(total, far);                       // toujours loin de l'ancienne place sur ces graines
             Assert.True(same * 10 >= total * 8, same + " sur " + total + " à la même distance de la table, à un pas près");
