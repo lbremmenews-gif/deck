@@ -7,10 +7,12 @@ namespace Deck.UI
 {
     /// <summary>
     /// Les fonds de combat peints (demande de Loïc du 12 décembre : « le fond dans les combats aussi, tout le jeu doit être plus beau »).
-    /// Avant : du papier pâle et un décor au trait presque effacé. Chaque combat a maintenant son lieu peint, comme les lieux des événements :
-    /// Resources/Decors/fond_combat_&lt;rencontre&gt;.jpg (1920 x 1080, Docs/maquette-vfx/fonds.js). L'image porte déjà le décor du combat,
-    /// la feuille claire sous la colonne des autres joueurs, le sol clair où se lisent les PV et l'ombre sous la main : la planche animée
-    /// au trait n'est plus posée par-dessus. Quelques grains passent dans la lumière (BackdropLife). Sans image, l'ancien décor reste.
+    /// Avant : du papier pâle et un décor au trait presque effacé. Chaque combat a maintenant son lieu peint :
+    /// Resources/Decors/fond_combat_&lt;rencontre&gt;.jpg (1920 x 1080). Depuis le 13 décembre (Loïc : « c'est laid… il y a plein de choses
+    /// derrière les cartes »), le combat se joue dans le Livre de l'intro (Docs/maquette-vfx/fondslivre.js) : la double page ouverte sur
+    /// la table, le ciel du lieu peint en haut des pages et dans le pli, rien derrière les cartes, la page nue sous les PV, la main sur la
+    /// table sombre. La planche animée au trait n'est plus posée par-dessus. Quelques grains passent dans la lumière (BackdropLife).
+    /// Sans image, l'ancien décor reste.
     /// </summary>
     public sealed partial class CombatScreen
     {

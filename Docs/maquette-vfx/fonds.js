@@ -1,3 +1,5 @@
+// REMPLACÉ le 13 décembre par fondslivre.js et fondslivrekit.js (les combats dans le Livre ; Loïc trouvait ces fonds laids et chargés
+// derrière les cartes). Ne plus lancer cet outil : il écraserait les fonds du jeu (Resources/Decors/fond_combat_*.jpg).
 // Les fonds de combat peints (demande de Loïc, 12 décembre : « le fond dans les combats aussi, tout le jeu doit être plus beau »).
 // Avant : du papier pâle et un décor au trait presque effacé. Maintenant, chaque combat a son lieu peint comme les lieux des événements :
 // un ciel, une lumière, des plans qui s'éloignent, un sol clair où les cartes se tiennent, et le décor du combat (decors.js) posé dedans
