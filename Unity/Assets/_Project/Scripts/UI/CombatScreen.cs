@@ -1942,7 +1942,7 @@ namespace Deck.UI
                         float st = FoeSlotStart(now, cursor);
                         bool stunned = l.kind == "Stunned";
                         int kind = l.kind == "Blocked" ? 1 : 2;
-                        float until = st + (stunned ? 0.9f : hitDelay + 0.55f);
+                        float until = st + (stunned ? 0.75f : hitDelay + 0.4f); // 13 décembre : « quasiment pas de pause entre les attaques des ennemis »
                         if (actor >= 0)
                         {
                             int a = actor;
@@ -1999,7 +1999,7 @@ namespace Deck.UI
                         if (foeCardHere)
                         {
                             // une carte d'ennemi sans coup (armure, pouvoir) : son moment à elle, comme un ange, avant la suivante
-                            float until = hit + 0.55f;
+                            float until = hit + 0.4f;
                             At(start, () => Lift(src, until));
                             DimFoeSlot(start, until);
                             NoteFoeSlot(src, start, until, false);
@@ -2094,7 +2094,7 @@ namespace Deck.UI
                             int src = l.sourceId;
                             if (DebugFirstAngelStart < 0f) { DebugFirstAngelStart = start; DebugFirstAngelRound = _v.round; }
                             hit = start + hitDelay;
-                            float until = hit + 0.45f;
+                            float until = hit + 0.35f;
                             At(start, () => { Lift(src, until); StartAttack(src, Now); Act(src, 0); });
                             DimFoeSlot(start, until);
                             NoteFoeSlot(src, start, until, false);

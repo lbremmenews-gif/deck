@@ -4081,12 +4081,17 @@ namespace Deck.UI
                 var slots = Screen.DebugFoeSlots.ToList();
                 string gaps = "";
                 bool inOrder = slots.Count > 0;
+                float minGap = float.MaxValue;
                 for (int i = 1; i < slots.Count; i++)
                 {
                     float gap = slots[i].from - slots[i - 1].to;
                     gaps += (gaps.Length > 0 ? ", " : "") + gap.ToString("0.00");
                     if (gap < CombatScreen.FoePause - 0.02f) inOrder = false;
+                    minGap = Mathf.Min(minGap, gap);
                 }
+                // retour de Loïc du 13 décembre (« quasiment pas de pause entre les attaques des ennemis, c'est trop long là ») :
+                // deux anges qui se suivent dans le même tour, le second part presque aussitôt
+                if (slots.Count >= 2) Check(minGap <= CombatScreen.FoePause + 0.12f, "presque pas de pause entre deux anges (plus petit écart " + minGap.ToString("0.00") + " s, pause voulue " + CombatScreen.FoePause.ToString("0.00") + " s)");
                 string slotList = string.Join(" ; ", slots.Select(s => s.who + (s.strikes ? " coups " : " geste ") + s.from.ToString("0.00") + "→" + s.to.ToString("0.00")));
                 Debug.Log("[CLIC] lot S : moments des ennemis : " + slotList + (slots.Count > 0 ? " (tour des anges : " + (slots[slots.Count - 1].to - slots[0].from).ToString("0.0") + " s)" : ""));
                 if (slots.Count > 0)
