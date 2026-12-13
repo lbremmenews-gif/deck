@@ -279,6 +279,7 @@ namespace Deck.UI
             if (phase != F.FlowPhase.Lantern) _gridFogWas = g.fog;
             DebugGridPhase = phase.ToString();
             DebugGridDirs = 0; DebugGridCoups = 0; DebugGridAnnounces = 0; DebugGridSabDirs = 0; DebugGridRigged = 0; DebugGridCoupsDone = 0; DebugGridSabLeft = -1; DebugGridSeals = 0; DebugGridDoorButton = ""; DebugGridDoorLine = ""; DebugGridSixCoups = false; DebugGridSabDrops = -1;
+            DebugContestButton = ""; DebugContestLabel = ""; DebugRouteLine = "";   // chez le Chef, ni bouton ni ligne d'un écran d'avant (6e passage)
             PaperBack(_phase);
             // le Christ cosmique dans sa chambre, en plein écran (10 déc. au soir) ; sans ses images, la carte reste
             if (DrawChrist(v, f)) return;

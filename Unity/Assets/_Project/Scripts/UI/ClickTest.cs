@@ -2845,9 +2845,11 @@ namespace Deck.UI
                 else Debug.Log("[CLIC] (le lieu lu n'est pas le Christ cosmique : « " + Screen.DebugGridTitle + " »)");
                 // avec les films (-deck-films), un film ou une cinématique pouvait encore couvrir le lieu : le clic tombait dessus (13 décembre)
                 if (FilmPlayer.Playing || _c.Ui.CinematicPlaying) { yield return SkipFilms(); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.5f); }
+                string infoTitle = View(me).flow.grid.title;
                 yield return Click(Screen.DebugTargetStage("grid:ack"));
                 yield return new WaitForSecondsRealtime(0.4f);
-                Check(View(me).flow.phase != Info || View(me).flow.grid.acked, "CONTINUER referme le lieu (« " + Screen.DebugGridTitle + " »)");
+                // un autre lieu peut s'ouvrir juste derrière (6e passage du 14 déc. : « La Carte au trésor », puis « La Porte de l'étage ») : il compte comme refermé
+                Check(View(me).flow.phase != Info || View(me).flow.grid.acked || View(me).flow.grid.title != infoTitle, "CONTINUER referme le lieu (« " + infoTitle + " », puis « " + View(me).flow.grid.title + " »)");
             }
             if (!_c.Over && _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == Place, 6000))
             {
@@ -6596,7 +6598,10 @@ namespace Deck.UI
             var doorCoup = coups.FirstOrDefault(c => c.id == Deck.Rules.Flow.ArcanaGame.CoupDoor);
             Check(doorCoup != null && doorCoup.direct && doorCoup.can && !doorCoup.used && Screen.DebugGridDoorButton.StartsWith("pret"),
                 "lot YX : au bas de la carte, « Déplacer la Porte » part d'un clic et se clique (bouton « " + Screen.DebugGridDoorButton + " »)");
-            Check(trap != null && coups.Count == 2 && trap.name == "L'Œil qui piège", "lot YX : au bas de la carte, deux coups, l'Œil qui piège puis la Porte (« " + (trap != null ? trap.name : "aucun") + " », " + coups.Count + " coups)");
+            // depuis le 13 décembre au soir, les quatre sabotages de la carte sont remis à côté des yeux (FlowOptions.EyesSabotages) : six coups
+            int wantCoups = coups.Any(c => c.id >= Deck.Rules.Flow.ArcanaGame.SabEyesBase) ? 6 : 2;
+            Check(trap != null && coups.Count == wantCoups && coups[0] == trap && coups[coups.Count - 1] == doorCoup && trap.name == "L'Œil qui piège",
+                "lot YX : au bas de la carte, " + wantCoups + " coups, l'Œil qui piège en premier, la Porte en dernier (« " + (trap != null ? trap.name : "aucun") + " », " + coups.Count + " coups)");
             Vector2 at = trap != null ? Screen.DebugTargetStage("grid:coup" + trap.id) : new Vector2(-999f, -999f);
             if (at.x > -900f && trap.can)
             {
@@ -6929,6 +6934,8 @@ namespace Deck.UI
             // en revenant sur la carte : l'avis « Coup d'État », le même pour tous, avec le nom de l'acheteur
             int witness = _c.Authority.Players.First(p => p != buyer && p != T);
             foreach (int p in _c.Authority.Players) _c.Authority.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.HotelReady));
+            // les lignes du retour sur la carte (dont celle qui lance le film) ne sont « fraîches » que pour le siège affiché : on le garde le temps qu'elles arrivent
+            yield return new WaitForSecondsRealtime(0.5f);
             _c.SelectSeat(witness); yield return new WaitForSecondsRealtime(1.0f); Screen.DebugCloseMemory(); yield return null;
             // avec les films (-deck-films) : le film « Coup d'État » de l'acheteur passe d'abord, pour toute la table
             if (FilmPlayer.Enabled)
@@ -7021,7 +7028,7 @@ namespace Deck.UI
             var c1 = View(loyal).flow.grid.contest;
             Check(c1 != null && !c1.lied && c1.by == loyal && c1.ball == read && run.Party[loyal].Hp == System.Math.Max(1, hp0 - Deck.Rules.Flow.ArcanaGame.ContestHurt),
                 "lot TC : le second clic conteste ; le Chef avait dit vrai, le contestataire perd " + Deck.Rules.Flow.ArcanaGame.ContestHurt + " PV (" + hp0 + " → " + run.Party[loyal].Hp + ")");
-            Settle(); yield return new WaitForSecondsRealtime(0.5f);
+            yield return new WaitForSecondsRealtime(0.5f);   // pas de Settle() ici : il referme l'avis (DebugDismissNotice)
             Check(Screen.DebugContestCard && Screen.DebugContestBall == read, "lot TC : la scène « Je conteste ! » montre la boule à toute la table (" + Screen.DebugContestBall + " pas)");
             { float ts = Time.realtimeSinceStartup; while (!Screen.DebugContestStamped && Time.realtimeSinceStartup - ts < 4f) yield return null; }
             yield return new WaitForSecondsRealtime(0.5f);
@@ -7040,7 +7047,7 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.5f);
             var fm = View(loyal).flow;
             Check(fm.grid.contest != null && fm.grid.contest.lied && fm.phase == Elec && fm.grid.outgoing == chief, "lot TC : le Chef avait menti : il tombe et la table élit un autre Chef, sans lui (phase " + (Deck.Rules.Flow.FlowPhase)fm.phase + ")");
-            _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(0.5f);
+            _c.SelectSeat(loyal); yield return new WaitForSecondsRealtime(0.5f);   // sans Settle() : l'avis doit rester
             { float ts = Time.realtimeSinceStartup; while (!Screen.DebugContestStamped && Time.realtimeSinceStartup - ts < 4f) yield return null; }
             yield return new WaitForSecondsRealtime(0.5f);
             Check(Screen.DebugContestCard && Screen.DebugContestStamped && Screen.DebugContestStamp == "MENTEUR", "lot TC : le tampon « " + Screen.DebugContestStamp + " »");

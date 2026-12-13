@@ -49,7 +49,7 @@ namespace Deck.UI
             if (rack == null) return;
             DebugEnvHall = true;
             string tip = e.sent
-                ? "Ton enveloppe est partie à ce passage : " + e.sentAmount + " pièces sous la porte de " + SeatName(f, e.sentTo) + ". Personne ne saura qu'elle vient de toi."
+                ? "Ton enveloppe est partie à ce passage : " + e.sentAmount + " pièces sous la porte " + (141 + e.sentTo) + ", chez " + SeatName(f, e.sentTo) + ". Personne ne saura qu'elle vient de toi."
                 : "Glisse une enveloppe sous la porte d'un autre joueur : 25, 50 ou 100 pièces, une fois par passage. Il l'apprend à l'oreille, sans ton nom ; "
                   + "en repartant, toute la table lira qui a reçu combien, jamais de qui.";
             if (e.received > 0) tip += " Cette nuit, une enveloppe a glissé sous TA porte : " + e.received + " pièces. Tu ne sais pas de qui.";
@@ -98,17 +98,13 @@ namespace Deck.UI
                 float cx = 960f + (i - (n - 1) * 0.5f) * 380f;
                 doorAt[seat] = cx;
                 bool picked = can && _envPickSeat == seat, mine = e.sent && e.sentTo == seat;
-                if (picked || mine)
-                {
-                    Image wash = Img(box, "lavis_jaune", "Porte choisie");
-                    wash.raycastTarget = false;
-                    if (wash.sprite != null) wash.color = new Color(1f, 1f, 1f, 0.9f); else wash.color = new Color(1f, 0.85f, 0.35f, 0.35f);
-                    Place(wash.rectTransform, cx, 445f, 310f, 520f);
-                }
+                // la porte choisie reste pleine, les autres pâlissent (un lavis derrière la porte ne laissait voir que deux
+                // traînées jaunes de part et d'autre : 6e passage)
+                bool dim = (e.sent && !mine) || (can && _envPickSeat >= 0 && !picked);
                 Image door = ToyPiece(box, "enveloppe_porte", cx - 125f, 210f, 250f, 470f);
                 if (door == null) { door = Img(box, "__aucun", "Porte"); door.sprite = null; door.color = new Color(0.48f, 0.18f, 0.15f, 1f); PlaceTL(door.rectTransform, cx - 125f, 210f, 250f, 470f); }
                 door.name = "Porte de " + s.name;
-                if (e.sent && !mine) door.color = new Color(1f, 1f, 1f, 0.6f);
+                if (dim) door.color = new Color(1f, 1f, 1f, 0.6f);
                 // la plaque de laiton : le signe du héros et le numéro de sa chambre (141 à 144 : la 145 est celle du Diable)
                 Image sign = Img(box, "signe_" + s.classId, "Signe");
                 sign.raycastTarget = false;
@@ -119,12 +115,12 @@ namespace Deck.UI
                 // le nom sur un carton, sur la moquette devant la porte (et, chez moi seul, ce que j'y ai glissé)
                 Image tag = Img(box, "carton_note", "Nom");
                 tag.raycastTarget = false;
-                Place(tag.rectTransform, cx, 706f, 250f, 42f);
+                Place(tag.rectTransform, cx, 706f, mine ? 320f : 250f, 42f);   // « nom · 100 pièces » tient sans toucher les bords
                 if (tag.sprite == null) tag.color = UiKit.Cream;
                 TextMeshProUGUI nm = Txt(tag.rectTransform, mine ? s.name + "  ·  " + e.sentAmount + " pièces" : s.name, 19, picked || mine ? UiKit.Red : UiKit.Ink, picked || mine);
                 nm.enableAutoSizing = true; nm.fontSizeMin = 12; nm.fontSizeMax = 19;
                 nm.textWrappingMode = TextWrappingModes.NoWrap;
-                Local(nm.rectTransform, 0, -1, 226, 34);
+                Local(nm.rectTransform, 0, -1, mine ? 292 : 226, 34);
                 if (can)
                 {
                     MakeClickable(door, () => { _envPickSeat = seat; Sfx.Play("suite_porte", 0.25f, 1.25f); Redraw(); });
@@ -255,7 +251,7 @@ namespace Deck.UI
         private string EnvelopeExplain(F.FlowView f, F.EnvelopeV e, int gold)
         {
             string got = e.received > 0 ? " Cette nuit, une enveloppe a glissé sous ta porte : " + e.received + " pièces. Tu ne sais pas de qui." : "";
-            if (e.sent) return "Ton enveloppe a glissé sous la porte de " + SeatName(f, e.sentTo) + " : " + e.sentAmount + " pièces. Personne ne saura qu'elle vient de toi." + got;
+            if (e.sent) return "Ton enveloppe a glissé sous la porte " + (141 + e.sentTo) + ", chez " + SeatName(f, e.sentTo) + " : " + e.sentAmount + " pièces. Personne ne saura qu'elle vient de toi." + got;
             if (f.hotel.ready) return "Tu repars : plus d'enveloppe à ce passage." + got;
             if (!e.canSend) return "Il faut au moins " + (e.amounts.Count > 0 ? e.amounts[0] : 25) + " pièces pour remplir une enveloppe. Tu en as " + gold + "." + got;
             return "Choisis une porte et une somme : l'enveloppe part tout de suite. Celui qui la reçoit l'apprend à l'oreille, sans ton nom. En repartant, toute la table lira qui a reçu combien, jamais de qui." + got;

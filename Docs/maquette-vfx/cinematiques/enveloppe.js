@@ -39,24 +39,25 @@
     begin(6300); shape([[0, 0], [1920, 0], [1920, 54], [0, 58]], WOOD, 5);
     for (let x = 10; x < 1920; x += 38) { begin(6301 + x); shape([[x, 54], [x + 22, 54], [x + 22, 70], [x, 70]], WOOD2, 2); }
     // la lumière jaune des appliques, en flaques sur le mur (l'écran pose les portes entre elles)
-    [180, 1740].forEach(lx => { const g = c.createRadialGradient(lx, 250, 10, lx, 250, 330); g.addColorStop(0, 'rgba(255,214,140,0.42)'); g.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = g; c.fillRect(lx - 340, 0, 680, F); });
-    // deux appliques aux bords, abat-jour jaune, comme dans le hall
-    [180, 1740].forEach((lx, i) => {
-      begin(6400 + i); shape([[lx - 6, 262], [lx + 6, 262], [lx + 6, 316], [lx - 6, 316]], GOLD2, 2.4);
-      begin(6410 + i); shape([[lx - 30, 300], [lx + 30, 300], [lx + 22, 330], [lx - 22, 330]], WOOD, 3);
-      begin(6420 + i); shape([[lx - 34, 196], [lx + 34, 196], [lx + 48, 262], [lx - 48, 262]], '#f0c24a', 4);
-      begin(6430 + i); line([[lx - 40, 256], [lx + 40, 256]], 2, '#c99a2a', 0.4);
+    [330, 1590].forEach(lx => { const g = c.createRadialGradient(lx, 350, 10, lx, 350, 330); g.addColorStop(0, 'rgba(255,214,140,0.42)'); g.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = g; c.fillRect(lx - 340, 0, 680, F); });
+    // deux appliques entre les bords et les portes, abat-jour jaune, comme dans le hall ; plus bas que les barres de vie
+    // de la table (à gauche, jusqu'à x 240 et y 270) : rien du décor ne passe sous elles (7e passage)
+    [330, 1590].forEach((lx, i) => {
+      begin(6400 + i); shape([[lx - 6, 362], [lx + 6, 362], [lx + 6, 416], [lx - 6, 416]], GOLD2, 2.4);
+      begin(6410 + i); shape([[lx - 30, 400], [lx + 30, 400], [lx + 22, 430], [lx - 22, 430]], WOOD, 3);
+      begin(6420 + i); shape([[lx - 34, 296], [lx + 34, 296], [lx + 48, 362], [lx - 48, 362]], '#f0c24a', 4);
+      begin(6430 + i); line([[lx - 40, 356], [lx + 40, 356]], 2, '#c99a2a', 0.4);
     });
     // le papier qui se décolle, une fissure, une tache d'humidité : c'est toujours le Carole Hotel
     // un lambeau de papier peint qui retombe : le plâtre gris dessous, le papier roulé sur lui-même, un losange à l'envers
-    begin(6500); shape([[1600, 404], [1662, 396], [1690, 430], [1676, 486], [1622, 494], [1598, 452]], '#bdb39a', 3);
-    begin(6501); hatch(1610, 440, 1660, 470, 6, 10, 0.4, 1.2, '#8e8670');
-    begin(6502); shape([[1662, 396], [1690, 430], [1706, 512], [1688, 540], [1668, 500], [1672, 452]], PAPER, 3);
-    begin(6503); line([[1676, 420], [1690, 520]], 8, STRIPE, 0.6);
-    begin(6504); line([[1690, 430], [1708, 514], [1688, 540]], 2.4, '#7a6a4a', 0.4);
-    diamond(1684, 478, 0.7, 6505);
-    begin(6510); line([[262, 80], [270, 130], [258, 176], [276, 226], [266, 268]], 2.4, INK, 0.6);
-    { const g = c.createRadialGradient(330, 520, 10, 330, 520, 120); g.addColorStop(0, 'rgba(120,96,48,0.22)'); g.addColorStop(1, 'rgba(120,96,48,0)'); c.fillStyle = g; c.fillRect(200, 400, 260, 240); }
+    begin(6500); shape([[1750, 404], [1812, 396], [1840, 430], [1826, 486], [1772, 494], [1748, 452]], '#bdb39a', 3);
+    begin(6501); hatch(1760, 440, 1810, 470, 6, 10, 0.4, 1.2, '#8e8670');
+    begin(6502); shape([[1812, 396], [1840, 430], [1856, 512], [1838, 540], [1818, 500], [1822, 452]], PAPER, 3);
+    begin(6503); line([[1826, 420], [1840, 520]], 8, STRIPE, 0.6);
+    begin(6504); line([[1840, 430], [1858, 514], [1838, 540]], 2.4, '#7a6a4a', 0.4);
+    diamond(1834, 478, 0.7, 6505);
+    begin(6510); line([[402, 80], [410, 116], [398, 150], [414, 186]], 2.4, INK, 0.6);
+    { const g = c.createRadialGradient(250, 620, 10, 250, 620, 120); g.addColorStop(0, 'rgba(120,96,48,0.22)'); g.addColorStop(1, 'rgba(120,96,48,0)'); c.fillStyle = g; c.fillRect(120, 500, 260, 240); }
     // le soubassement de bois sombre, sa cimaise de laiton, ses panneaux
     begin(6600); shape([[0, F - 150], [1920, F - 152], [1920, F], [0, F]], WOOD, 5);
     begin(6601); line([[0, F - 142], [1920, F - 144]], 6, BRASS, 0.6);
