@@ -9,7 +9,9 @@ namespace Deck.Rules.Flow
     /// pour parier son argent »). Un ange à qui il ne reste qu'un bras ; la Taupe l'a branché dans le hall. On glisse une pièce, on lui
     /// serre la main (c'est le levier), ses trois roues tournent. Le tirage se décide ici, chez l'hôte : l'écran déroule les roues sur le résultat.
     ///
-    ///   trois Yeux      LA CAGNOTTE : la moitié de chaque mise perdue depuis le début de la partie (l'autre moitié va à la Taupe), 50 au départ
+    ///   trois Yeux      LA CAGNOTTE : 250 pièces, toujours, une fois sur cent. Juste le prix de la place du possédé chez le Diable de la
+    ///                   chambre 145 (Loïc, 13 décembre : « je veux que la cagnotte du manchot soit de 250 exactement, ce qui permettrait
+    ///                   d'acheter la place du possédé auprès du Diable »). Elle ne grossit plus avec les mises perdues.
     ///   trois Fez       50 pièces
     ///   trois Terres    30 pièces (la terre est plate : tout glisse vers toi)
     ///   trois Fioles    une fiole au hasard (poches pleines : la Taupe la rachète 25 pièces)
@@ -17,7 +19,8 @@ namespace Deck.Rules.Flow
     ///   trois Lézards   il mord : −5 PV (jamais en dessous de 1)
     ///   deux pareils    la pièce revient
     ///
-    /// Cinq tirages par passage et par joueur. En moyenne la machine rend 85 pièces sur 100, cagnotte comprise : un jeu, pas une rente.
+    /// Cinq tirages par passage et par joueur. En moyenne la machine rend un peu moins qu'elle ne prend (environ 94 pièces sur 100, cagnotte,
+    /// fioles et PV comptés) : un jeu, pas une rente.
     /// Les PV gagnés au pain et perdus au lézard s'annulent en moyenne : la vie reste rare (décision de Loïc du 8 décembre).
     ///
     /// Le possédé y joue comme tout le monde. Une fois par partie, en secret et gratuitement, il peut glisser un lézard dans la machine :
@@ -35,12 +38,15 @@ namespace Deck.Rules.Flow
         public bool Open = true;
         public int Stake = 10;
         public int PullsPerVisit = 5;
-        public int PotStart = 50;
-        /// Ce qu'une mise perdue met dans la cagnotte (le reste va à la Taupe).
-        public int PotFeed = 5;
+        /// La cagnotte : 250 pièces, le prix de la place du possédé (DevilRules.Price ; Loïc, 13 décembre). Les deux vont ensemble.
+        public int PotStart = 250;
+        /// Ce qu'une mise perdue met dans la cagnotte : rien depuis le 13 décembre, elle vaut toujours 250 (avant : 5, partant de 50 ;
+        /// le Sim peut la refaire grossir avec MANCHOT_NOURRIT).
+        public int PotFeed = 0;
         public int FezGold = 50, TerreGold = 30, FioleGold = 25, PainHp = 5, LezardHp = 5;
         /// Tirage pour mille : la cagnotte, trois fez, trois terres, trois fioles, trois pains, trois lézards, une paire ; le reste : rien.
-        public int WJackpot = 18, WFez = 30, WTerre = 50, WFiole = 40, WPain = 40, WLezard = 40, WPair = 290;
+        /// Trois yeux : 10 pour mille depuis que la cagnotte vaut 250 (à 18, comme avant, la machine aurait rendu 114 pièces sur 100).
+        public int WJackpot = 10, WFez = 30, WTerre = 50, WFiole = 40, WPain = 40, WLezard = 40, WPair = 290;
     }
 
     /// Le Manchot vu d'un joueur (dans HotelV). La cagnotte, la queue du lézard et les nouvelles sont publiques ; le reste est à moi.
@@ -193,7 +199,9 @@ namespace Deck.Rules.Flow
                         case SlotRules.Oeil:
                             gold = _slotPot; _slotPot = Slot.PotStart;
                             outcome = "cagnotte";
-                            text = "TROIS YEUX. Le Manchot te regarde de tous ses yeux, puis il vomit la cagnotte : +" + gold + " pièces.";
+                            text = "TROIS YEUX. Le Manchot te regarde de tous ses yeux, puis il vomit la cagnotte : +" + gold + " pièces."
+                                // de quoi signer chez le Diable, s'il est là et qu'on n'est pas déjà à lui
+                                + (DevilHere && p != Run.Possessed && gold >= Devil.Price ? " Pile le prix d'une signature, chambre 145." : "");
                             news = "Quelqu'un tire le bras du Manchot : TROIS YEUX. La cagnotte tombe, " + gold + " pièces. Dans quelle poche ? Il ne le dit pas.";
                             anon = true;
                             newsKind = "cagnotte";
@@ -282,7 +290,7 @@ namespace Deck.Rules.Flow
                         "Rien. Ses roues s'arrêtent. Ses yeux aussi.",
                         "Rien. Derrière le comptoir, la Taupe compte au toucher.",
                         "Rien. Quelque part dans la machine, quelque chose digère.",
-                        "Rien. La moitié pour la cagnotte, la moitié pour la Taupe."
+                        "Rien. Ta pièce file droit dans la poche de la Taupe."
                     };
                     text = nothing[_slotSerial[p] % nothing.Length];
                 }

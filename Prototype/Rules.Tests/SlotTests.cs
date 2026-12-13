@@ -52,7 +52,7 @@ namespace Deck.Rules.Tests
                 SlotV s = g.ViewFor(i).hotel.slot;
                 Assert.True(s.open);
                 Assert.Equal(10, s.stake);
-                Assert.Equal(50, s.pot);
+                Assert.Equal(250, s.pot);
                 Assert.Equal(5, s.pullsLeft);
                 Assert.Equal(5, s.pullsMax);
                 Assert.Equal(0, s.serial);
@@ -129,8 +129,8 @@ namespace Deck.Rules.Tests
         {
             ArcanaGame g = Hotel(7, s => { Only("rien")(s); });
             int me = Loyal(g), other = Loyal(g, me);
-            for (int i = 0; i < 4; i++) Assert.True(Pull(g, other));   // quatre mises perdues : la moitié de chacune dans la cagnotte
-            Assert.Equal(50 + 4 * 5, g.SlotPot);
+            for (int i = 0; i < 4; i++) Assert.True(Pull(g, other));   // quatre mises perdues : la cagnotte ne grossit plus (13 décembre)
+            Assert.Equal(250, g.SlotPot);
             Only("cagnotte")(g.Slot);
             int gold0 = g.Run.Party[me].Gold;
             g.Drain();
@@ -138,9 +138,9 @@ namespace Deck.Rules.Tests
             SlotV s = g.ViewFor(me).hotel.slot;
             Assert.Equal("cagnotte", s.outcome);
             Assert.Equal(new[] { 0, 0, 0 }, s.reels);
-            Assert.Equal(70, s.gold);
-            Assert.Equal(gold0 - 10 + 70, g.Run.Party[me].Gold);
-            Assert.Equal(50, g.SlotPot);    // elle repart à 50
+            Assert.Equal(250, s.gold);
+            Assert.Equal(gold0 - 10 + 250, g.Run.Party[me].Gold);
+            Assert.Equal(250, g.SlotPot);    // elle reste à 250
             List<FlowEvent> ev = g.Drain();
             FlowEvent news = Assert.Single(ev, e => e.kind == "manchot");
             Assert.Equal(0, news.vis);
@@ -153,8 +153,41 @@ namespace Deck.Rules.Tests
                 Assert.Equal("cagnotte", v.newsKind);
                 Assert.Equal(i == me ? me : -1, v.newsPlayer);
                 Assert.Equal(1, v.newsSerial);
-                Assert.Equal(50, v.pot);
+                Assert.Equal(250, v.pot);
             }
+        }
+
+        /// Loïc, 13 décembre : « je veux que la cagnotte du manchot soit de 250 exactement, ce qui permettrait d'acheter la place du possédé
+        /// auprès du Diable ». Elle vaut le prix du Diable, ne bouge pas, et le gagnant loyal l'apprend s'il y a un Diable dans le couloir.
+        [Fact]
+        public void La_cagnotte_vaut_juste_la_place_du_possede_chez_le_Diable()
+        {
+            Assert.Equal(new DevilRules().Price, new SlotRules().PotStart);
+            Assert.Equal(250, new SlotRules().PotStart);
+            Assert.Equal(0, new SlotRules().PotFeed);
+            ArcanaGame g = Hotel(11, Only("cagnotte"));
+            Assert.True(g.DevilHere);
+            int me = Loyal(g), poss = g.Run.Possessed;
+            g.Run.Party[me].Gold = 10;   // tout juste de quoi tirer une fois
+            Assert.True(Pull(g, me));
+            SlotV s = g.ViewFor(me).hotel.slot;
+            Assert.Equal(250, s.gold);
+            Assert.Equal(250, g.Run.Party[me].Gold);
+            Assert.Contains("chambre 145", s.text);
+            DevilV d = g.ViewFor(me).hotel.devil;
+            Assert.True(d.open && d.canSign && d.missing == 0);   // de quoi signer tout de suite
+            // le possédé gagne aussi, mais la chambre 145 ne lui vend rien : pas de clin d'œil
+            Assert.True(poss >= 0);
+            Assert.True(Pull(g, poss));
+            Assert.DoesNotContain("chambre 145", g.ViewFor(poss).hotel.slot.text);
+            // sans Diable dans le couloir, la cagnotte paie pareil, sans clin d'œil
+            ArcanaGame h = Hotel(12, Only("cagnotte"));
+            h.Devil.Open = false;
+            int m2 = Loyal(h);
+            Assert.True(Pull(h, m2));
+            Assert.Equal(250, h.ViewFor(m2).hotel.slot.gold);
+            Assert.DoesNotContain("chambre 145", h.ViewFor(m2).hotel.slot.text);
+            Assert.Equal(250, h.SlotPot);
         }
 
         [Fact]
@@ -243,7 +276,7 @@ namespace Deck.Rules.Tests
         }
 
         [Fact]
-        public void En_moyenne_la_machine_rend_environ_85_pieces_sur_100()
+        public void En_moyenne_la_machine_rend_un_peu_moins_qu_elle_ne_prend()
         {
             // 4 joueurs, 3 passages, 5 tirages chacun : 60 tirages par partie, sur 300 parties
             long paid = 0, back = 0; int jackpots = 0, pvNet = 0;
@@ -276,8 +309,8 @@ namespace Deck.Rules.Tests
                 }
             }
             double rtp = back / (double)paid;
-            Assert.InRange(rtp, 0.78, 0.95);
-            Assert.InRange(jackpots, 150, 500);      // 1,8 % de 18 000 tirages, environ 324
+            Assert.InRange(rtp, 0.85, 0.99);         // environ 94 pièces sur 100 : un jeu, pas une rente (la cagnotte vaut 250 depuis le 13 décembre)
+            Assert.InRange(jackpots, 120, 250);      // 1 % de 18 000 tirages, environ 180
             Assert.InRange(pvNet / 300.0, -6.0, 6.0); // la machine ne soigne pas la table, en moyenne
             foreach (string o in new[] { "rien", "paire", "cagnotte", "fez", "terre", "fiole", "pain", "lezard" }) Assert.Contains(o, seen);
         }

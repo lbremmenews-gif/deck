@@ -8,7 +8,7 @@ Demande de Loïc du 10 décembre : « j'aimerais qu'il y ait une machine à sous
 - **Qui c'est** : un ange à qui il ne reste qu'un bras ; la Taupe l'a branché dans le hall. On glisse une pièce, on lui serre la main (c'est le levier), ses trois roues tournent. Une auréole flotte au-dessus, ses yeux dorment fermés, une bouche à dents rend les gains, et une étiquette dit « NE PAS NOURRIR ».
 - **Mise** : 10 pièces le tirage, 5 tirages par joueur et par passage à l'hôtel.
 - **Ce que rend la machine** (peint à gauche de l'écran) :
-  - trois Yeux : **la cagnotte**. Elle commence à 50, et chaque mise perdue y met 5 pièces (l'autre moitié va à la Taupe). Elle reste d'un hôtel à l'autre, pour toute la table ;
+  - trois Yeux : **la cagnotte, 250 pièces, toujours** : juste le prix de la place du possédé chez le Diable de la chambre 145 (demande de Loïc du 13 décembre : « je veux que la cagnotte du manchot soit de 250 exactement, ce qui permettrait d'acheter la place du possédé auprès du Diable »). Une fois sur cent. Elle ne grossit plus avec les mises perdues (avant : 50 au départ, +5 par mise perdue). Le gagnant loyal lit « Pile le prix d'une signature, chambre 145 » quand le Diable est dans le couloir ;
   - trois Fez : 50 pièces ;
   - trois Terres (plates) : 30 pièces ;
   - trois Fioles : une fiole au hasard (poches pleines : la Taupe la rachète 25 pièces) ;
@@ -16,7 +16,7 @@ Demande de Loïc du 10 décembre : « j'aimerais qu'il y ait une machine à sous
   - trois Lézards : il mord, −5 PV (jamais en dessous de 1) ;
   - deux pareils : la pièce revient ;
   - sinon rien : il avale la pièce.
-- En moyenne il rend un peu moins qu'il ne prend (de 66 à 85 pièces sur 100 selon le jeu de la table), cagnotte comprise : c'est un jeu, pas une rente. Les PV du pain et du lézard s'annulent en moyenne : la vie reste rare (décision du 8 décembre).
+- En moyenne il rend un peu moins qu'il ne prend (environ 94 pièces sur 100, cagnotte, fioles et PV comptés ; à 18 pour mille comme avant, une cagnotte de 250 en aurait rendu 114) : c'est un jeu, pas une rente. Les PV du pain et du lézard s'annulent en moyenne : la vie reste rare (décision du 8 décembre).
 - **Le possédé** y joue comme tout le monde. Une fois par partie, en secret et gratuitement, il peut **glisser un lézard** dans la machine : le prochain qui tire le bras (n'importe qui, lui compris) est mordu, et toute la table l'apprend (« Quelqu'un avait glissé un lézard dans le Manchot »), sans savoir qui. Ça laisse deux miettes sur le possédé. Tant que le lézard attend, le bout de sa queue dépasse du bac à pièces : qui regarde bien le voit.
 - **La table l'entend** : quand un autre joueur tire, les ampoules de la machine du hall courent et son bras descend ; une cagnotte, un gros gain ou une morsure s'entend dans le hall et s'écrit en bas de l'écran (et dans le journal).
 - **Mais la bourse est secrète** (demande de Loïc du 12 décembre, avec le Diable de la chambre 145 : voir `Docs/DIABLE.md`) : un gain de pièces (cagnotte, fez, terre plate, fiole revendue) s'annonce sans nom (« quelqu'un empoche 50 pièces »), et `SlotV.newsPlayer` vaut -1 chez les autres. Ce qui se voit reste nommé : une morsure ou un pain (les PV de chacun sont publics), une fiole gagnée (les poches sont publiques).
@@ -35,3 +35,11 @@ Demande de Loïc du 10 décembre : « j'aimerais qu'il y ait une machine à sous
 - Film d'aperçu avec le son : `python3 Docs/maquette-vfx/film_manchot.py <Unity/Assets/_Project> <maquettes> <film.mp4>` (après `node manchotshot.js <maquettes>`), avec les vraies pièces du jeu posées et animées comme dans `CombatScreen.Slot.cs`.
 - Tests : `Prototype/Rules.Tests/SlotTests.cs`. Test au clic : `-deck-click-lots J` (captures `ArtDirection/manchot/unity_manchot_*.png`).
 - Mesure : `cartejeu 600` affiche une ligne « le Manchot ». `MANCHOT=0` : pas de machine ; `MANCHOT=2` : les robots jouent toute leur monnaie. Le 10 décembre : la table gagne 55-57 % avec ou sans la machine, 53-54 % quand les robots y jouent tout (choix des joueurs).
+
+## La cagnotte à 250 (13 décembre)
+
+- Réglages : `SlotRules.PotStart` = 250 (= `DevilRules.Price`, un essai vérifie qu'ils vont ensemble), `PotFeed` = 0, `WJackpot` = 10 pour mille.
+  Le Sim : `MANCHOT_CAGNOTTE`, `MANCHOT_NOURRIT`, `MANCHOT_YEUX`.
+- Robots, 600 parties (avec le Diable, `DIABLE=1`) : la table gagne 48 % avant comme après. Les robots jouent peu (0,3 tirage par partie).
+  Quand ils jouent tout (`MANCHOT=2`, 6,4 tirages par partie) : cagnotte tombée 5 fois sur 100 parties (11 avant, à 76 pièces en moyenne),
+  la table gagne 47 % (47 avant), places vendues au Diable 0,13 par partie (0,12 avant).
