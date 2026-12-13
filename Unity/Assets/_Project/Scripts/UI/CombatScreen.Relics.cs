@@ -108,7 +108,10 @@ namespace Deck.UI
 
         // ------------------------------------------------------------------ barre du haut : mes reliques, le Pari
 
-        /// <summary>À droite de la barre du haut, avant la carte : le jeton « Pari tenu » puis mes reliques. Rend le bord gauche occupé.</summary>
+        /// <summary>
+        /// À droite de la barre du haut, avant la carte : mes trois poches de fioles à place fixe (x 1486 à 1654, les crochets du combat),
+        /// puis, vers la gauche, mes reliques, le jeton « Pari tenu » et le carnet. Rend le bord gauche occupé.
+        /// </summary>
         private float DrawMyRelics(PlayerView v)
         {
             F.FlowView f = v.flow;
@@ -124,7 +127,7 @@ namespace Deck.UI
             _myRelicsSig = sig;
             if (_myRelics == null) { _myRelics = UiKit.Rect("Mes reliques", _banner); UiKit.Stretch(_myRelics); }
             UiKit.Clear(_myRelics);
-            float x = 1740f;
+            float x = DrawMyFioleRack(v);
             if (me != null)
                 for (int i = me.relics.Count - 1; i >= 0; i--)
                 {
@@ -146,7 +149,6 @@ namespace Deck.UI
                     return new List<F.KeywordV> { k ?? new F.KeywordV { id = "", name = "Pari tenu", text = "La table a tenu le Pari : les anges frappent plus fort, et les souvenirs sont meilleurs si elle gagne ce combat.", classId = "" } };
                 }, false);
             }
-            x = DrawMyFioleRack(v, x);
             x = CarnetIcon(_myRelics, f, x);
             _myRelicsLeft = x;
             return x;
