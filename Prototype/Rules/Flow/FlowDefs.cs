@@ -151,12 +151,15 @@ namespace Deck.Rules.Flow
         public bool Backrooms = true;
         /// « Le Jugement » : une fois par étage de la grande carte (sauf l'étage du tribunal), la table désigne qui elle juge. Faux : jamais.
         public bool Judgement = true;
+        /// Les trois yeux de Melchisédech (refonte du possédé du 13 décembre, sur la grande carte) : à la place des objectifs, de la Dîme,
+        /// des Voix et du Conseil (ArcanaGame.Eyes.cs, Arcana/ArcanaEyes.cs). Faux : le possédé d'avant.
+        public bool Eyes;
 
         /// La grande carte : plus de chapitres, une carte de cases face cachée, un Chef et sa Lanterne (ArcanaGame.Map.cs).
         public bool Grid;
         public GrandMapRules Map = new GrandMapRules();
         public static FlowOptions Full() => new FlowOptions();
-        public static FlowOptions GrandMap() => new FlowOptions { Grid = true };
+        public static FlowOptions GrandMap() => new FlowOptions { Grid = true, Eyes = true, Council = false };
         public static FlowOptions Short() => new FlowOptions { Chapters = new List<int> { 0, 5 }, ChapterEncounters = false, DimeMax = 12, UniqueOdds = 2, WagerOdds = 4 };
     }
 
@@ -636,6 +639,15 @@ namespace Deck.Rules.Flow
         public List<string> seals = new List<string>();
         public List<string> pending = new List<string>();
         public List<string> finalNotes = new List<string>();
+        // Les trois yeux (eyesOn) : ce que le possédé peut ouvrir, et le Murmure (ArcanaGame.Eyes.cs).
+        // Les anciens champs (dime, objectif, boutique) restent vides.
+        public bool eyesOn;
+        public string rules = "";         // la règle du possédé, en une page
+        public List<EyeV> eyes = new List<EyeV>();   // les trois yeux, avec ready (ouvrable maintenant) et a (l'intention à envoyer)
+        public bool eyeReady;             // un œil peut s'ouvrir maintenant : le bouton de l'onglet sombre rougeoie
+        public string whisper = "";       // le Murmure : la bulle rouge (vide : rien à souffler)
+        public int whisperEye = -1;       // l'œil soufflé (ArcanaRun.Eye*), -1 : un simple rappel
+        public int whisperTarget = -1;    // en combat : l'id du héros ou de l'ange soufflé ; sur la carte : la direction (l'Œil qui piège) ; -1 sinon
     }
 
     [Serializable]
@@ -902,6 +914,8 @@ namespace Deck.Rules.Flow
         public bool lastChapter;
         public int dime;
         public int dimeMax;
+        public bool eyesOn;               // les trois yeux de Melchisédech sont en jeu (pas de Dîme : dime et dimeMax restent à 0)
+        public List<EyeV> eyes = new List<EyeV>();      // les trois yeux, publics : déjà ouverts à cet étage, perdus pour toujours
         public bool possessed;            // toi, maintenant
         public int gold;                  // MA bourse : secrète, personne d'autre ne la voit (SeatV n'a pas de pièces)
         public int hp;

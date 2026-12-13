@@ -6,6 +6,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using F = Deck.Rules.Flow;
+using KW = Deck.Rules.Flow.KeywordV;
+using Glossary = Deck.Rules.Flow.FlowGlossary;
 
 namespace Deck.UI
 {
@@ -42,9 +44,17 @@ namespace Deck.UI
             // La Dîme : un œil, une petite jauge et le nombre.
             Image dime = Img(_banner, "dime_fond", "Fond de la Dîme");
             Place(dime.rectTransform, 501, 32, 290, 52);
-            TipOnWord(dime.rectTransform, "dime");
+            // Avec les trois yeux de Melchisédech (refonte du possédé, 13 décembre), il n'y a plus de Dîme : le même cadre montre les trois yeux.
+            TipOn(dime.rectTransform, () =>
+            {
+                if (Flow != null && Flow.eyesOn) return new List<KW> { new KW { id = "", name = "Les yeux de Melchisédech", text = EyesTopText } };
+                KW k = Glossary.Get("dime"); return k != null ? new List<KW> { k } : new List<KW>();
+            }, false);
             Image eye = Img(_banner, "picto_oeil", "Œil de la Dîme");
             Place(eye.rectTransform, 392, 32, 34, 34);
+            _dimeEye = eye;
+            _eyesTop = UiKit.Rect("Yeux de Melchisédech", _banner);
+            UiKit.Stretch(_eyesTop);
             _corrTrack = UiKit.Rect("Jauge de la Dîme", _banner);
             PlaceTL(_corrTrack, 424, 23, 150, 18);
             Image track = Img(_corrTrack, "__aucun", "Fond"); track.sprite = null; track.color = TopTrack; UiKit.Stretch(track.rectTransform);
@@ -158,6 +168,10 @@ namespace Deck.UI
             int thr = Mathf.Max(1, f.dimeMax);
             SetDime(f.dime / (float)thr);
             _corrT.text = f.dime.ToString();
+            bool eyes = f.eyesOn;
+            _corrTrack.gameObject.SetActive(!eyes); _corrT.gameObject.SetActive(!eyes);
+            if (_dimeEye != null) _dimeEye.gameObject.SetActive(!eyes);
+            DrawTopEyes(f);
             F.NodeV here = null;
             foreach (F.NodeV n in f.map.nodes) if (n.state == 2) here = n;
             _stepPicto.enabled = here != null;
@@ -171,9 +185,50 @@ namespace Deck.UI
             DrawOthers(v);
         }
 
+        private Image _dimeEye;
+        private RectTransform _eyesTop;
+        private string _eyesTopSig = "";
+
+        private const string EyesTopText = "Melchisédech a trois yeux. Chacun s'ouvre une fois par étage : l'Œil qui frappe et l'Œil qui réveille en combat, "
+            + "l'Œil qui piège sur la carte. Toute la table voit ce que fait un œil, personne ne sait qui l'a ouvert. Démasquer le possédé lui en fait perdre un pour toujours.";
+
+        /// <summary>Pour le test : les yeux dessinés dans la barre du haut (« ouvert », « ferme », « perdu », dans l'ordre), vide sans les yeux.</summary>
+        public string DebugTopEyes = "";
+
+        /// <summary>
+        /// Barre du haut, avec les trois yeux : à la place de la jauge de la Dîme, un petit rond par œil. Œil ouvert : il peut encore servir à cet étage ;
+        /// paupière fermée : déjà ouvert, il revient à l'étage suivant ; paupière cousue : perdu pour toujours. Au survol, son nom et ce qu'il fait.
+        /// </summary>
+        private void DrawTopEyes(F.FlowView f)
+        {
+            if (_eyesTop == null) return;
+            var sb = new StringBuilder();
+            if (f.eyesOn) foreach (F.EyeV e in f.eyes) sb.Append(e.id).Append(e.used ? 'u' : '-').Append(e.lost ? 'l' : '-');
+            string sig = sb.ToString();
+            if (sig == _eyesTopSig) return;
+            _eyesTopSig = sig;
+            UiKit.Clear(_eyesTop);
+            var drawn = new List<string>();
+            if (f.eyesOn)
+                for (int i = 0; i < f.eyes.Count && i < 3; i++)
+                {
+                    F.EyeV e = f.eyes[i];
+                    string st = e.lost ? "perdu" : e.used ? "ferme" : "ouvert";
+                    drawn.Add(st);
+                    Image im = Img(_eyesTop, "oeil_barre_" + st, e.name);
+                    Place(im.rectTransform, 441f + i * 60f, 32f, 46f, 46f);
+                    string state = e.lost ? "Perdu pour toujours : le possédé a été démasqué."
+                        : e.used ? "Déjà ouvert à cet étage. Il se rouvre à l'étage suivant."
+                        : "Pas encore ouvert à cet étage.";
+                    TipOnText(im.rectTransform, e.name, state + " " + e.text);
+                }
+            DebugTopEyes = string.Join(",", drawn);
+        }
+
         /// <summary>Les icônes de la barre du haut grossissent de 10 % au survol ; C et D les ouvrent.</summary>
         private void TickTopIcons()
         {
+            TickEyeGlow();
             if (_mapIcon == null) return;
             Vector2 m = MouseMock();
             foreach (RectTransform rt in new[] { _mapIcon, _deckIcon })

@@ -2122,8 +2122,15 @@ namespace Deck.UI
                         feelAt = hit;
                         break;
                     case "Healed":
-                        if (l.amount > 0) Pop(l.targetId, "+" + l.amount, UiKit.Green, "picto_coeur", Mathf.Max(hit, now), false);
-                        feelAt = hit;
+                        {
+                            // l'Œil qui réveille s'ouvre sur l'ange, puis ses PV remontent
+                            float ht = l.vfx == "oeil_reveil" ? EyeOpens(l, Mathf.Max(hit, now)) : Mathf.Max(hit, now);
+                            if (l.amount > 0) Pop(l.targetId, "+" + l.amount, UiKit.Green, "picto_coeur", ht, false);
+                            feelAt = l.vfx == "oeil_reveil" ? ht : hit;
+                        }
+                        break;
+                    case "Voice":
+                        if (l.vfx == "oeil_reveil") feelAt = EyeOpens(l, Mathf.Max(hit, now)); // Melchisédech ouvre l'Œil qui réveille, personne n'est blessé
                         break;
                     case "Marked":
                         if (!string.IsNullOrEmpty(l.hit) && _unitsById.TryGetValue(l.targetId, out UnitW marked) && marked.monster) { float tm = ScheduleHeroHit(l, hit, true); Pop(l.targetId, "", UiKit.Ink, "picto_oeil", tm, false); feelAt = tm; break; }
@@ -2151,6 +2158,7 @@ namespace Deck.UI
                         break;
                     case "Weakened": case "Cursed": case "Stunned":
                         if (l.vfx == "atout_piege") { TrapNotice(l.text, Mathf.Max(hit, now)); feelAt = Mathf.Max(hit, now); break; }
+                        if (l.vfx == "mauvais_oeil" && l.kind == "Cursed") { feelAt = EyeOpens(l, Mathf.Max(hit, now)); break; } // l'Œil qui frappe s'ouvre sur le héros
                         if (HandFx(l, Mathf.Max(hit, now))) feelAt = Mathf.Max(hit, now);
                         break;
                     case "FoeDied":
@@ -2891,8 +2899,10 @@ namespace Deck.UI
         {
             if (_v == null || !_v.isTraitor) return;
             // La feuille noire du possédé (CombatScreen.Shadow.cs), comme l'onglet sombre : encre de nuit, écriture crème, boutons rouges.
-            string sub = !_v.canUsePower ? "Indisponible ce tour." : _v.traitorCharges + (_v.traitorCharges > 1 ? " charges. " : " charge. ") + "Choisis un pouvoir, puis vise.";
-            RectTransform panel = OpenShadowPopup("Pouvoirs maudits", "ombre_feuille", 1000, 640, sub);
+            bool eyes = Flow != null && Flow.eyesOn;
+            string sub = !_v.canUsePower ? "Indisponible ce tour." : eyes ? "Chacun s'ouvre une fois par étage. Choisis-en un, puis vise."
+                : _v.traitorCharges + (_v.traitorCharges > 1 ? " charges. " : " charge. ") + "Choisis un pouvoir, puis vise.";
+            RectTransform panel = OpenShadowPopup(eyes ? "Les yeux de Melchisédech" : "Pouvoirs maudits", "ombre_feuille", 1000, 640, sub);
             float y = -118f;
             foreach (OptionView o in _v.powers)
             {

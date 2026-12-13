@@ -89,6 +89,7 @@ namespace Deck.UI
             F.FlowView f = v != null && v.hasFlow ? v.flow : null;
             DrawMemory(v, newLines);
             SyncSecretTab(f);
+            SyncEyeGlow(f);
             SyncReveal(v, f, newLines);
             if (_finalRt != null) { DestroyNow(_finalRt.gameObject); _finalRt = null; }
             if (f == null) { UpdateFezTop(v); ClearNotice(); return; }
@@ -795,7 +796,8 @@ namespace Deck.UI
             int me = v.playerId;
             bool open = e.mode == 0 || e.mode == 2;
             var opts = new List<F.OptionV>(e.options);
-            if (e.stage == 0 && e.mode == 5 && opts.All(o => o.index != -1)) opts.Add(new F.OptionV { index = -1, label = "Rien à déclarer" });
+            // La Cène (les trois yeux) : son pain va forcément à quelqu'un, pas de « Rien à déclarer »
+            if (e.stage == 0 && e.mode == 5 && e.id != "cene" && opts.All(o => o.index != -1)) opts.Add(new F.OptionV { index = -1, label = "Rien à déclarer" });
             int rows = e.stage == 1 ? (e.judge == me ? 2 : 0) : opts.Count;
             float h = 330f + rows * (e.stage == 1 ? 110f : 92f) + (e.canExtra && !e.extraCast ? 92f : 0f);
             h = Mathf.Min(h, 900f);

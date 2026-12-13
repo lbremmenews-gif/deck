@@ -80,7 +80,8 @@ namespace Deck.Rules.Flow
         public static bool HowToGrandMap = true;
 
         /// <summary>« Comment jouer » : le jeu expliqué à quelqu'un qui s'assoit à la table pour la première fois. Les chiffres viennent des règles.</summary>
-        public static List<HowToV> HowTo(Balance b, bool grid = true)
+        /// eyes (par défaut) : le possédé des trois yeux (refonte du 13 décembre) ; faux : l'ancien (sabotages, boule troublée).
+        public static List<HowToV> HowTo(Balance b, bool grid = true, bool eyes = true)
         {
             HowToV P(string title, string text) => new HowToV { title = title, text = text };
             string turn = "Tu pioches " + b.HandSize + " cartes et tu reçois " + b.Energy + " énergies. Chaque carte coûte de l'énergie. Tout le monde joue en même temps, dans l'ordre qu'il veut : parlez-vous, c'est là que naissent les combos. Ce que tu ne joues pas part à la défausse.";
@@ -101,7 +102,10 @@ namespace Deck.Rules.Flow
                     P("Le Chef et la boule", "On élit un Chef à chaque étage, puis tous les " + small.Mandate + " pas. Lui seul voit les cases autour de la table. À chaque case, il clique la boule de voyance : elle lui dit à combien de pas est la Porte. Il annonce un chiffre, le vrai ou un autre. Les annonces restent écrites : coche-en une pour voir les cases qu'elle désigne."),
                     // la bourse secrète et le Diable de la chambre 145 (demande de Loïc du 12 décembre, ArcanaGame.Devil.cs) : les pages sont pleines (330 signes)
                     P("Ton deck et ta vie", "Tu pars avec des attaques et des armures simples. Après chaque combat, un paquet de 3 cartes rejoint ton deck, sans limite" + (b.PackRemoveMap > 0 ? ", et " + b.PackRemoveMap + " en sortent" : "") + ". Les cartes d'un même style vont ensemble : c'est ainsi qu'un deck devient fort. La vie est rare : presque rien ne soigne. Le Carole Hotel soigne, et toute la table le voit. Tes pièces, toi seul les vois."),
+                    // les trois yeux (refonte du possédé du 13 décembre, ArcanaGame.Eyes.cs) : la page garde la Révélation et le Diable
+                    eyes ? P("Le possédé", "Il voit toute la carte et peut mentir sur la boule. Melchisédech lui prête trois yeux, chacun une fois par étage : l'un double les coups des anges sur un héros, l'un soigne un ange, l'un piège une case. On voit l'œil s'ouvrir, pas qui l'a voulu. Dès le 2e étage, il peut se révéler. Le Diable de la 145 vend sa place.") :
                     P("Le possédé", "Il voit toute la carte. Chef, il peut mentir sur la boule. Trois sabotages de cases ; " + (BallSabotages == 2 ? "deux" : BallSabotages.ToString()) + " fois, il trouble la boule. La table voit ce qu'il en reste. Dès le 2e étage, il peut se révéler en combat. Au Carole Hotel, le Diable de la 145 vend sa place " + new DevilRules().Price + " pièces : on saura, pas qui. Si c'est toi : aide assez pour qu'on te croie."),
+                    eyes ? P("L'enquête, le tribunal et la fin", "Après chaque combat, un procès-verbal dit ce que chacun a fait, et la Taupe glisse une piste vraie à un joueur ; le possédé, de fausses. À l'étage " + (m.TribunalFloor + 1) + ", le tribunal vote pour délivrer celui que la table croit possédé : démasqué, il coûte un œil à Melchisédech. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous.") :
                     P("L'enquête, le tribunal et la fin", "Après chaque combat, un procès-verbal dit ce que chacun a fait, et la Taupe glisse une piste vraie à un joueur ; le possédé en glisse de fausses. En arrivant à l'étage " + (m.TribunalFloor + 1) + ", le tribunal : la table vote pour délivrer celui qu'elle croit possédé. À la dernière Porte, il joue Melchisédech : battez-le, ou tombez tous."),
                 };
             }
@@ -176,7 +180,7 @@ namespace Deck.Rules.Flow
             }
             v.foes = v.foes.OrderBy(f => f.chapter == 0 ? 99 : f.chapter).ThenBy(f => f.boss).ThenBy(f => f.elite).ThenBy(f => f.name, StringComparer.Ordinal).ToList();
             v.keywords = FlowGlossary.All;
-            v.howTo = HowTo(Cat.Balance, Opt.Grid || HowToGrandMap);
+            v.howTo = HowTo(Cat.Balance, Opt.Grid || HowToGrandMap, !Opt.Grid || Opt.Eyes);
             return v;
         }
     }

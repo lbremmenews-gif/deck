@@ -1,0 +1,82 @@
+# Le possédé : les trois yeux de Melchisédech
+
+Demande de Loïc du 13 décembre (17 h 19, ses mots résumés) : l'onglet sombre propose des objectifs irréalisables ; il n'aime ni la Dîme,
+ni la fin d'étage où l'on élit un Chef, ni la phase où l'on pioche des cartes dans le deck des autres ; il faut inciter le possédé à se
+servir de ses pouvoirs ; « passe en mode super gamedesigner, étonne-moi ». Puis (17 h 20) : « je ne veux pas que ça alourdisse le
+gameplay », et certains événements doivent tirer davantage parti du traître.
+
+Une première version (« Finis ton assiette » : cuillères, assiette, Faim, Repas) a été refusée le 13 décembre à 18 h 31 : « ça alourdit
+trop le jeu, c'est trop complexe le truc des cuillères, je veux quelque chose de plus simple et plus impactant ». Leçon : un seul concept,
+des effets immédiats et visibles, ni compteur ni jauge. D'où les trois yeux.
+
+## La règle, en clair
+
+- Melchisédech prête au possédé **trois yeux**. Chacun s'ouvre **une fois par étage**. Quand un œil s'ouvre, **toute la table voit
+  l'effet, jamais qui l'a voulu**.
+  - **L'Œil qui frappe** (en combat) : ce tour-ci, les anges font **double dégâts** au héros choisi (lui-même compris : se viser
+    soi-même est une bonne fausse piste).
+  - **L'Œil qui réveille** (en combat) : un ange blessé, au choix, regagne **la moitié de la vie qu'il a perdue**.
+  - **L'Œil qui piège** (sur la grande carte) : une case voisine de la table devient un piège. Un combat y devient un ange majeur, un
+    mystère ou un trésor y est gâché. La table voit toujours l'ancienne case, et lit seulement qu'un piège a été posé.
+- **Un œil qui n'a pas servi avant la Porte est perdu pour l'étage.** Au nouvel étage, les yeux qui restent se rouvrent.
+- **Le murmure** : sur sa page noire, le possédé lit à chaque instant le bon moment, chiffres compris (« Maintenant. L'Œil qui frappe
+  sur le Crapaud : les anges vont lui faire 14, et 28 avec l'œil. », « … n'a plus que 30 PV. L'Œil qui réveille lui en rendrait 60. »,
+  « L'Œil qui piège sur la case au nord : c'est par là que la table voudra passer. », et, s'il traîne, « Tes deux yeux de combat n'ont
+  pas encore servi à cet étage. À la Porte, ils se refermeront pour rien. »). C'est l'incitation demandée : il n'a jamais à calculer.
+- **Démasqué** (tribunal, Jugement, Révélation vaincue) : **Melchisédech perd un œil pour toujours**, tiré au hasard parmi ceux qui lui
+  restent. **Un innocent condamné** lui rend un œil (un œil perdu revient ; sinon un œil déjà ouvert à cet étage se rouvre).
+- **Le combat final** : Melchisédech garde dans sa main, dès le premier tour, **les yeux qui lui restent**, en cartes à 0 énergie
+  qu'il joue quand il veut (une fois chacune) : l'Œil qui frappe (annoncé au-dessus du héros visé), l'Œil qui réveille (le plus blessé
+  de son camp, lui compris, regagne la moitié de ce qu'il a perdu), l'Œil qui piège (Le Greffier le rejoint). Ses PV de base : 900 (au lieu du Règne, de la
+  Dîme, de l'Alliance et des Sceaux).
+
+## Ce qui disparaît (en mode « yeux », celui de la grande carte)
+
+Les objectifs secrets de l'onglet sombre, la Dîme et sa boutique, les cinq Voix (Murmure, Grippe, Dissonance, Faux pas, Maléfice), le
+Conseil après chaque gardien (l'élection du Chef qui réquisitionne une carte dans le deck d'un autre, l'épinglage) et les bonus
+invisibles de la fin. Les Atouts que le Conseil faisait voter sont donnés **derrière la Porte** : un chacun, sans vote.
+
+L'élection du Chef de la grande carte (celui qui voit autour et lit la boule) reste : c'est la carte, pas le possédé.
+
+## Ce qui reste
+
+La Révélation, le Diable de la chambre 145 (l'acheteur hérite des yeux comme ils sont), le Manchot, les fausses pistes, le tribunal,
+le Jugement. Les événements qui parlaient de Dîme parlent des yeux : là où « la Dîme montait », **un œil déjà ouvert se rouvre**
+(ArcanaGame.Eyes.cs, EyesReword). Le Tour de Garde confié au possédé renforce toujours les anges du combat suivant ; l'avis dit
+« Cette nuit, quelqu'un a ouvert la porte ».
+
+## La Cène (un événement qui joue avec le traître)
+
+Une longue table, treize couverts, un pain devant chaque assiette. Chacun tend son pain, **en secret**, à un autre joueur ; **chaque pain
+reçu rend 6 PV**. Le possédé peut **empoisonner le sien** : celui qui le mange **perd 10 PV** au lieu d'en gagner. La table lit combien de
+pains chacun a reçus et qui a mordu dans le pain empoisonné, **jamais qui l'a tendu**. Mais chacun sait à qui il a donné le sien : si
+deux joueurs jurent avoir nourri celui qui n'a reçu qu'un pain, l'un des deux ment. Seulement en mode « yeux », à 3 joueurs au moins.
+
+## Les chiffres (Balance)
+
+`EvilEyePercent = 100` (double dégâts), `WakePercent = 50`, `EyesFinalHp = 900`, `CeneBread = 6`, `CenePoison = 10`.
+Robots (Sim) : `ArcanaBot.EyeFrappeOdds = 30`, `EyeReveilOdds = 35`, `EyeSelfOdds = 12` (variables FRAPPE, REVEIL, SOI ; YEUX=0 pour
+l'ancien possédé).
+
+## Mesures (600 parties de robots, grande carte)
+
+| | la table gagne | final atteint / gagné | Melchisédech |
+|---|---|---|---|
+| ancien possédé (YEUX=0) | 49 % | 77 % / 64 % | 1 546 PV |
+| trois yeux, 900 PV | 48 à 49 % | 73 à 76 % / 64 à 65 % | ~1 170 PV |
+| trois yeux + La Cène | 47 à 50 % | 73 à 77 % / 64 à 65 % | ~1 172 PV |
+
+Yeux ouverts par partie : frappe 2,3, réveille 2,05, piège 2,4. Au final, Melchisédech a 1,96 œil en moyenne : la table gagne le final
+66 à 69 % contre 2 yeux, 48 à 56 % contre 3. Les yeux pèsent, l'équilibre d'ensemble ne bouge pas.
+
+## Où c'est écrit
+
+- Règles : `Prototype/Rules/Arcana/ArcanaEyes.cs` (yeux, combat, cartes du final), `Prototype/Rules/Flow/ArcanaGame.Eyes.cs` (déroulé,
+  murmure, page noire, carte), `ArcanaEvents.cs` (`ResolveBread`), `ArcanaContent.cs` (événement « cene ») ; copie exacte dans
+  `Unity/Assets/_Project/Scripts/Rules`.
+- Vues : `SecretV.eyesOn / eyes / eyeReady / whisper / whisperEye / whisperTarget`, `FlowView.eyesOn / eyes`, `EyeV`.
+  Voix d'écran : `voiceOptions` 5 (Œil qui frappe, cible un héros) et 6 (Œil qui réveille, cible un ange blessé).
+  Carte : le coup `GridCoupV` d'id 0 (« L'Œil qui piège »). La Cène : `evt.mode = 5` (noms), sans « Rien à déclarer »,
+  `evt.canSpoil / spoil / spoilLabel` pour le poison du possédé.
+- Lecteur : `oeil_frappe`, `oeil_reveil`, `oeil_piege`, `cene_poison`, `cene_bonne` (sous-titres, `Audio/voix_off.json`).
+- Essais : `Prototype/Rules.Tests/EyesTests.cs`, `CeneTests.cs`.

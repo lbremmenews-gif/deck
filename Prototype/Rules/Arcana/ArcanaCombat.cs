@@ -106,10 +106,12 @@ namespace Deck.Rules.Arcana
         private void AnnounceBuys()
         {
             if (WagerHpPercent > 0 || WagerDamagePercent > 0) Emit(AEvent.Voice, amount: WagerHpPercent, vfx: "pari", text: "Le Pari est tenu : les anges ont " + WagerHpPercent + " % de PV en plus et frappent " + WagerDamagePercent + " % plus fort.");
-            if (FoeHpBonusPercent > 0) Emit(AEvent.Voice, amount: FoeHpBonusPercent, vfx: "dime_benir", text: "Quelqu'un a payé la Dîme : les anges ont " + FoeHpBonusPercent + " % de PV en plus.");
-            if (FoeForceBonus > 0) Emit(AEvent.Voice, amount: FoeForceBonus, vfx: "dime_aiguiser", text: "Quelqu'un a payé la Dîme : les anges frappent plus fort (+" + FoeForceBonus + " Force).");
-            if (ExtraFoes.Count > 0) Emit(AEvent.Voice, amount: ExtraFoes.Count, vfx: "dime_renfort", text: "Quelqu'un a payé la Dîme : un ange de plus vous attendait.");
-            if (GuardianArmor > 0 && Foes.Any(f => f.Def.Unstoppable)) Emit(AEvent.Voice, amount: GuardianArmor, vfx: "dime_sacre", text: "Quelqu'un a payé la Dîme : le gardien est sacré (" + GuardianArmor + " Armure).");
+            // les trois yeux : plus de Dîme à payer ; seul le Tour de Garde confié au possédé renforce encore les anges (il a « ouvert la porte » la nuit)
+            string who = EyesMode ? "Cette nuit, quelqu'un a ouvert la porte" : "Quelqu'un a payé la Dîme";
+            if (FoeHpBonusPercent > 0) Emit(AEvent.Voice, amount: FoeHpBonusPercent, vfx: "dime_benir", text: who + " : les anges ont " + FoeHpBonusPercent + " % de PV en plus.");
+            if (FoeForceBonus > 0) Emit(AEvent.Voice, amount: FoeForceBonus, vfx: "dime_aiguiser", text: who + " : les anges frappent plus fort (+" + FoeForceBonus + " Force).");
+            if (ExtraFoes.Count > 0) Emit(AEvent.Voice, amount: ExtraFoes.Count, vfx: "dime_renfort", text: who + " : un ange de plus vous attendait.");
+            if (GuardianArmor > 0 && Foes.Any(f => f.Def.Unstoppable)) Emit(AEvent.Voice, amount: GuardianArmor, vfx: "dime_sacre", text: who + " : le gardien est sacré (" + GuardianArmor + " Armure).");
         }
 
         /// La cloche a sonné ce tour : les attaques ennemies frappent tout le monde.

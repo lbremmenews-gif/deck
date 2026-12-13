@@ -128,6 +128,11 @@ namespace Deck.Rules.Arcana
                     break;
                 case MoveOp.Veil:
                     break;   // déjà fait au moment où la carte a été posée
+                case MoveOp.Glare:
+                    break;   // l'Œil qui frappe : déjà posé sur le héros au moment de l'annonce (ArcanaFinal.BossPlayCard)
+                case MoveOp.Mend:
+                    MendMove(f, m);
+                    break;
                 case MoveOp.Scorch:
                     foreach (HeroUnit h in AliveHeroes.ToList()) h.Burn += m.Amount;
                     Emit(AEvent.Cursed, actor: f.Id, amount: m.Amount, vfx: "brulure_heros", text: f.Name + " passe la langue sur la table : " + m.Amount + " Brûlures sur chaque héros.");
@@ -245,6 +250,8 @@ namespace Deck.Rules.Arcana
                 case MoveOp.Eel: return "va devenir Glissant (" + m.Amount + ")";
                 case MoveOp.Hunt: return "va faire de " + who + " sa Proie (+" + m.Amount + " par coup)";
                 case MoveOp.Fetch: return "va rejouer la carte posée juste avant";
+                case MoveOp.Glare: return "ouvre l'Œil qui frappe sur " + who + " : ses coups lui font double dégâts ce tour";
+                case MoveOp.Mend: return "va ouvrir l'Œil qui réveille : lui, ou l'ange le plus blessé à ses côtés, regagnera " + m.Amount + " % de la vie perdue";
                 default: return null;
             }
         }
@@ -292,6 +299,12 @@ namespace Deck.Rules.Arcana
                 case MoveOp.Fetch:
                     title = "Rapporte";
                     return name + " va rejouer la carte qu'il a posée juste avant celle-ci, sur la même cible.";
+                case MoveOp.Glare:
+                    title = "L'Œil qui frappe";
+                    return name + " a ouvert l'Œil qui frappe sur " + who + " : ce tour-ci, ses coups et ceux de ses anges lui font " + (B.EvilEyePercent == 100 ? "double dégâts" : B.EvilEyePercent + " % de dégâts en plus") + ". Protégez-le.";
+                case MoveOp.Mend:
+                    title = "L'Œil qui réveille";
+                    return name + " va ouvrir l'Œil qui réveille après votre tour : lui, ou l'ange le plus blessé à ses côtés, regagnera " + m.Amount + " % de la vie qu'il a perdue. Frappez fort avant.";
                 default: return null;
             }
         }

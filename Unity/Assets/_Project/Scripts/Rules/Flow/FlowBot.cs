@@ -163,6 +163,19 @@ namespace Deck.Rules.Flow
                         // la Gamelle (on attend son tour, sauf un gourmand de temps en temps ; le possédé se sert parfois), l'Onction (le possédé sait laquelle est bonne).
                         if (e.id == "balance" && ok.Count == 2) return FlowIntent.Of(p, IntentKind.VoteEvent, v.possessed && rng.Next(2) == 0 ? 1 - p % 2 : p % 2);
                         if (e.id == "gamelle" && ok.Count == 2) return FlowIntent.Of(p, IntentKind.VoteEvent, rng.Next(100) < (v.possessed ? 40 : 12) ? 1 : 0);
+                        // La Cène : on nourrit le plus blessé des autres ; le possédé tend son pain (empoisonné ou non, décidé plus haut) au hasard
+                        if (e.id == "cene")
+                        {
+                            List<OptionV> others = ok.Where(o => o.index >= 0 && o.index != p).ToList();
+                            if (others.Count > 0 && v.possessed) return FlowIntent.Of(p, IntentKind.VoteEvent, others[rng.Next(others.Count)].index);
+                            if (others.Count > 0)
+                            {
+                                double Ratio(OptionV o) { SeatV s = v.seats.FirstOrDefault(x => x.player == o.index); return s == null || s.maxHp <= 0 ? 1.0 : (double)s.hp / s.maxHp; }
+                                double low = others.Min(Ratio);
+                                List<OptionV> weak = others.Where(o => Ratio(o) <= low + 0.05).ToList();
+                                return FlowIntent.Of(p, IntentKind.VoteEvent, weak[rng.Next(weak.Count)].index);
+                            }
+                        }
                         if (e.id == "onction" && v.possessed)
                         {
                             OptionV good = ok.FirstOrDefault(o => o.text.StartsWith("Tu le sais"));

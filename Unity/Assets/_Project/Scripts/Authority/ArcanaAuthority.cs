@@ -37,6 +37,8 @@ namespace Deck.Authority
         public static bool RelicScreens = true;
         /// Le Conseil d'après gardien (phase 9, FlowView.council) : à passer à true quand son écran existe dans le jeu. Tant que c'est false, les parties sautent le Conseil.
         public static bool CouncilScreens = true;
+        /// Vrai (le jeu) : sur la grande carte, le possédé a les trois yeux de Melchisédech (FlowOptions.Eyes). Faux : l'ancien possédé.
+        public static bool EyesMode = true;
         /// Le Bagage (phase 10, FlowView.bag) : le choix d'un bonus de départ avant le premier chemin. Tant que c'est false, chaque siège reçoit d'office le bagage que prendrait un robot.
         /// <summary>
         /// La grande carte (refonte décidée par Loïc le 8 décembre : plus de chapitres, une carte de 9 x 9 cases, départ au centre).
@@ -107,7 +109,10 @@ namespace Deck.Authority
         {
             FlowOptions opt = GrandMapMode ? FlowOptions.GrandMap() : full ? FlowOptions.Full() : FlowOptions.Short();
             opt.Clues = CluesEnabled; opt.AutoRelics = !RelicScreens;
-            opt.Council = CouncilScreens;
+            // Les trois yeux de Melchisédech (refonte du possédé, 13 décembre) remplacent le Conseil, la Dîme, les objectifs et les Voix sur la
+            // grande carte. EyesMode faux : l'ancien possédé (le test au clic le garde pour ses lots écrits avant, sauf le lot YX des yeux).
+            if (!EyesMode) opt.Eyes = false;
+            opt.Council = CouncilScreens && !opt.Eyes;
             opt.AutoBags = !BagScreens;
             _game = new ArcanaGame(Deck.Rules.Arcana.ArcanaContent.Build(), seed, opt) { ForcedPossessed = forcedPossessed };
             Lecteur = new Lecteur(unchecked((int)seed), classIds.Count);

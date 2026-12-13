@@ -57,6 +57,7 @@ namespace Deck.UI
             if (key != _ballotKey) { _ballotKey = key; _ballotShownFor = -2; _ballotAnimAt = -10f; _previewVote = -2; }
             if (_votePreview) { myVote = _previewVote; vote = p => { _previewVote = p; Redraw(); }; }
             DebugVoteCards.Clear();
+            DebugBlankSlot = new Vector2(-999f, -999f);   // reposé par DrawBlankSlot : la Cène n'a pas de carte « Personne »
             int n = f.seats.Count;
             for (int i = 0; i < n; i++)
             {
@@ -241,9 +242,11 @@ namespace Deck.UI
             F.OptionV none = e.options.FirstOrDefault(o => o.index < 0);
             Func<int, List<string>> voters = null;
             if (open) voters = p => e.ballots.Where(b => b.option == p).Select(b => ClassOf(f, b.player)).Where(c => c.Length > 0).ToList();
+            // La Cène : son pain va forcément à quelqu'un, pas de carte « Personne »
+            bool cene = e.id == "cene";
             VoteCards(f, me, "evt|" + e.id + "|" + e.title, p => opts.TryGetValue(p, out bool a) && a, e.myVote < 0 && e.myVote != -2 ? -1 : e.myVote,
                 p => PlayFlow(FK.VoteEvent, p == -1 && none != null ? none.index : p), false,
-                none != null ? none.label : "Personne", "tu ne nommes personne", voters, true,
+                none != null ? none.label : "Personne", "tu ne nommes personne", voters, !cene,
                 page ? ArrivedAt(F.FlowPhase.Event + "/" + e.id + "|" + e.title) : -1f);
             if (e.canExtra && !e.extraCast)
             {
@@ -252,7 +255,7 @@ namespace Deck.UI
                 Ticket(_phase, cut > 0 ? lab.Substring(0, cut) : "Bulletin en plus", cut > 0 ? lab.Substring(cut + 3) : lab, "", 1660, 900, 360, 120, 1.2f,
                     () => PlayFlow(FK.ExtraBallot), false, true);
             }
-            string foot = e.mode == 5 ? "Personne ne voit le nom que tu écris." : "En cas d'égalité, le sort décide.";
+            string foot = cene ? "Personne ne saura à qui tu as tendu ton pain." : e.mode == 5 ? "Personne ne voit le nom que tu écris." : "En cas d'égalité, le sort décide.";
             // sur la page du vote, la ligne remonte au-dessus du bord du livre (y 996) et passe à droite du bouton du possédé (x 355 à 825)
             if (page) WaitLine(_phase, foot, 962f, 1160f, 620f); else WaitLine(_phase, foot, 1000f);
         }

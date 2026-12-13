@@ -852,6 +852,35 @@ namespace Deck.Authority
                 new Line { id = "revelation_vaincue_1", four = false, text = "Vaincu. Délivré. Ne vous embrassez pas trop vite : Melchisédech n'est pas parti. Il a changé de chaise." },
                 new Line { id = "revelation_vaincue_2", four = false, text = "Une bête de sauvée, une autre de prise. Je ne dirai pas laquelle. Ce serait moins drôle." },
             } },
+            new Trigger { id = "oeil_frappe", priority = 2, chance = 60, lines = new[]
+            {
+                new Line { id = "oeil_frappe_1", four = false, text = "Un œil s'ouvre au plafond. Il a choisi quelqu'un. Il ne dira pas qui le lui a demandé." },
+                new Line { id = "oeil_frappe_2", four = false, text = "Quelqu'un a souhaité que ça fasse mal à l'un de vous. Le souhait a été entendu." },
+                new Line { id = "oeil_frappe_3", four = false, text = "Regardez où il regarde. Puis regardez qui, parmi vous, ne lève pas la tête." },
+            } },
+            new Trigger { id = "oeil_reveil", priority = 2, chance = 60, lines = new[]
+            {
+                new Line { id = "oeil_reveil_1", four = false, text = "L'ange se relève. Ses plaies se referment comme une page qu'on tourne à l'envers." },
+                new Line { id = "oeil_reveil_2", four = false, text = "Quelqu'un, ici, préfère les anges en bonne santé. Je ne juge pas. Je note." },
+                new Line { id = "oeil_reveil_3", four = false, text = "Il était presque à terre. On lui a rendu de quoi tenir. Ce n'est pas le ciel qui a fait ça." },
+            } },
+            new Trigger { id = "oeil_piege", priority = 2, chance = 70, lines = new[]
+            {
+                new Line { id = "oeil_piege_1", four = false, text = "Une case, tout près, a changé d'avis sur vous. Laquelle, je ne le dirai pas." },
+                new Line { id = "oeil_piege_2", four = false, text = "Quelque part à côté, le chemin s'est mis à attendre quelqu'un." },
+                new Line { id = "oeil_piege_3", four = false, text = "Un œil s'est ouvert sur la carte. Marchez doucement." },
+            } },
+            new Trigger { id = "cene_poison", priority = 3, chance = 100, lines = new[]
+            {
+                new Line { id = "cene_poison_1", four = false, text = "Un pain avait un goût de cuivre. Celui qui l'a tendu souriait. Tout le monde souriait, d'ailleurs." },
+                new Line { id = "cene_poison_2", four = false, text = "Treize couverts, et un pain trop amer. Comptez les pains, puis comptez les menteurs." },
+                new Line { id = "cene_poison_3", four = false, text = "On mange ensemble, on se regarde, et l'un de vous a glissé quelque chose dans la mie." },
+            } },
+            new Trigger { id = "cene_bonne", priority = 2, chance = 70, lines = new[]
+            {
+                new Line { id = "cene_bonne_1", four = false, text = "Tous les pains étaient bons. C'est presque décevant." },
+                new Line { id = "cene_bonne_2", four = false, text = "Personne n'a rien glissé dans la mie. Cette fois. Notez la date." },
+            } },
         };
     }
 }

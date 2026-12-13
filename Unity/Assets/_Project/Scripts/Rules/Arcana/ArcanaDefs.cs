@@ -207,9 +207,15 @@ namespace Deck.Rules.Arcana
         /// Scorch : Amount Brûlures sur chaque héros. Bellows : double les Brûlures de chaque héros.
         /// DarkBubble : une bulle de Amount sur un héros, qui éclate à la fin de son prochain tour. Eel : Glissant Amount (les prochaines Attaques ratent).
         /// Hunt : un héros devient la Proie (chaque coup lui fait +Amount). Fetch : rejoue la carte posée juste avant.
-        Shell, Anvil, Steal, Pawn, Swoop, Veil, Scorch, Bellows, DarkBubble, Eel, Hunt, Fetch }
+        Shell, Anvil, Steal, Pawn, Swoop, Veil, Scorch, Bellows, DarkBubble, Eel, Hunt, Fetch,
+        /// Les trois yeux de Melchisédech au combat final (refonte du possédé du 13 décembre, ArcanaEyes.cs). Glare : l'Œil qui frappe,
+        /// ce tour-ci ses coups font double dégâts au héros visé (posé dès l'annonce). Mend : l'Œil qui réveille, lui ou l'ange le plus
+        /// blessé à ses côtés regagne Amount % de la vie qu'il a perdue.
+        Glare, Mend }
 
-    public enum ShadowOp { Murmure, Grippe, Dissonance, FauxPas, Malefice }
+    /// Les Voix du possédé (anciennes règles) ; OeilFrappe et OeilReveil : les deux yeux de Melchisédech qui s'ouvrent en combat
+    /// (refonte du possédé du 13 décembre, ArcanaEyes.cs).
+    public enum ShadowOp { Murmure, Grippe, Dissonance, FauxPas, Malefice, OeilFrappe, OeilReveil }
 
     public sealed class Move
     {
@@ -263,6 +269,8 @@ namespace Deck.Rules.Arcana
         public string Flavor;
         /// Carte d'hôte : la classe du héros que Melchisédech porte quand il a cette carte (null : une carte à lui).
         public string HostClass;
+        /// Gardée en main d'un tour à l'autre jusqu'à ce qu'il la joue, sans compter dans sa main (les yeux du combat final).
+        public bool Retain;
     }
 
     public enum BuyKind { Benir, Aiguiser, Renfort, Sacre, Voix, SceauChair, SceauColere, SceauHate, SceauTrone, SceauSilence }
@@ -456,6 +464,14 @@ namespace Deck.Rules.Arcana
         public int LoucheOfferPercent = 22;
         public int AccordOfferPercent = 18;
         public int VoiceCharges = 3;
+        /// Les trois yeux de Melchisédech (refonte du possédé du 13 décembre, ArcanaEyes.cs). L'Œil qui frappe : +EvilEyePercent % aux coups
+        /// sur le héros visé, ce tour-là (100 : double dégâts). L'Œil qui réveille : l'ange visé regagne WakePercent % de la vie qu'il a perdue.
+        /// La Cène : CeneBread PV par pain reçu, CenePoison PV de moins pour le pain empoisonné du possédé.
+        public int EvilEyePercent = 100, WakePercent = 50;
+        public int CeneBread = 6, CenePoison = 10;
+        /// Les PV de base de Melchisédech avec les trois yeux (FinalHp sinon) : plus de Règne, d'Alliance, de Dîme ni de Sceaux ;
+        /// à la place, les yeux qui lui restent, dans sa main dès le premier tour.
+        public int EyesFinalHp = 900;
         /// L'Assaut général (l'ancien « Grand Arcane ») : dès qu'un ange a été marqué par tous les héros debout,
         /// il perd AssaultPercent % de ses PV max (AssaultBossPercent pour un boss), il est sonné un tour (un boss est Affaibli
         /// ArcaneWeakTurns tours), et chaque héros debout pioche AssaultDraw carte. Les Marques restent ; il faut le marquer à nouveau.

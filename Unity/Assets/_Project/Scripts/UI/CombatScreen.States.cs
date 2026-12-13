@@ -79,6 +79,7 @@ namespace Deck.UI
                 case "pioche": return s.bad ? "MAIN −" : "MAIN +";
                 case "ombre": return "OMBRE";
                 case "bras_droit": return "SANS BRAS";
+                case "mauvais_oeil": return "VISÉ";
                 default: return Caps(s.name ?? "");
             }
         }
@@ -151,7 +152,9 @@ namespace Deck.UI
                 Local(p.rectTransform, num ? -pw * 0.5f + ps * 0.5f + 3f * scale : 0f, -1f * scale, ps, ps);
                 if (num)
                 {
-                    TextMeshProUGUI t = Txt(cell, s.amount.ToString(), 25f * scale, UiKit.Ink, true, TextAlignmentOptions.Center);
+                    // l'Œil qui frappe : « ×2 » (ou « +50 % ») plutôt que son pourcentage brut
+                    string amt = s.id == "mauvais_oeil" ? (s.amount == 100 ? "×2" : "+" + s.amount + "%") : s.amount.ToString();
+                    TextMeshProUGUI t = Txt(cell, amt, 25f * scale, UiKit.Ink, true, TextAlignmentOptions.Center);
                     Local(t.rectTransform, ps * 0.5f, -1.5f * scale, pw - ps - 6f * scale, ph);
                     t.enableAutoSizing = true; t.fontSizeMin = 8f; t.fontSizeMax = 25f * scale;
                     t.textWrappingMode = TextWrappingModes.NoWrap;
@@ -166,7 +169,7 @@ namespace Deck.UI
                     nm.outlineWidth = 0.2f; nm.outlineColor = UiKit.Cream;
                     nm.raycastTarget = false;
                 }
-                TipOnText(cell, s.name + (num ? " " + s.amount : ""), s.text);
+                TipOnText(cell, s.name + (num && s.id != "mauvais_oeil" ? " " + s.amount : ""), s.text);
                 if (grown != null && grown.Contains(s.id))
                 {
                     // la pastille qui arrive ou grossit saute (l'effet tient tant que la pastille existe : elle est refaite à chaque affichage)

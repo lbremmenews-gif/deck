@@ -17,9 +17,9 @@ namespace Deck.Rules.Tests
         private static bool Act(ArcanaGame g, int seat, IntentKind k, int a = -1) => g.Apply(FlowIntent.Of(seat, k, a));
 
         /// Une partie sur la grande carte, l'événement ouvert, tout le monde à 30 PV, sans bouteilles vides par accident.
-        private static ArcanaGame Open(ulong seed = 5, int mishap = 0)
+        private static ArcanaGame Open(ulong seed = 5, int mishap = 0, FlowOptions opt = null)
         {
-            ArcanaGame g = GridFlowTests.NewGame(seed);
+            ArcanaGame g = GridFlowTests.NewGame(seed, opt);
             g.Run.Catalog.Balance.BackroomsMishapPercent = mishap;
             foreach (HeroLoadout l in g.Run.Party) l.Hp = 30;
             g.ForceEvent(ArcanaGame.BackroomsId);
@@ -117,7 +117,7 @@ namespace Deck.Rules.Tests
         [Fact]
         public void Le_possede_qui_retrouve_quelqu_un_peut_avoir_tout_bu_et_rien_ne_le_nomme()
         {
-            ArcanaGame g = Open();
+            ArcanaGame g = Open(opt: GridFlowTests.OldPossessed());   // le possédé d'avant : boire coûte 1 Dîme
             int p = g.Run.Possessed, ally = Loyal(g), other = Loyal(g, ally);
             int last = Enumerable.Range(0, 4).First(i => i != p && i != ally && i != other);
             g.Run.Dime = 2;
@@ -139,6 +139,24 @@ namespace Deck.Rules.Tests
             Assert.Equal(seen, string.Join(" ", g.ViewFor(p).notice.lines));
             Assert.DoesNotContain("possédé", seen);
             Assert.DoesNotContain("Dîme", seen);
+        }
+
+        [Fact]
+        public void Avec_les_trois_yeux_tout_boire_ne_coute_rien_au_possede()
+        {
+            ArcanaGame g = Open();
+            Assert.True(g.Run.Eyes);
+            int p = g.Run.Possessed, ally = Loyal(g), other = Loyal(g, ally);
+            int last = Enumerable.Range(0, 4).First(i => i != p && i != ally && i != other);
+            Assert.True(Act(g, p, IntentKind.Spoil, 1));
+            Assert.True(Act(g, p, IntentKind.VoteEvent, 1));
+            Assert.True(Act(g, ally, IntentKind.VoteEvent, 1));
+            Assert.True(Act(g, other, IntentKind.VoteEvent, 0));
+            Assert.True(Act(g, last, IntentKind.VoteEvent, 0));
+            Assert.Equal(0, g.Run.Dime);
+            Assert.Equal(30, g.Run.Party[ally].Hp);      // les bouteilles étaient vides
+            Assert.Equal(40, g.Run.Party[other].Hp);
+            Assert.DoesNotContain("Dîme", string.Join(" ", g.ViewFor(ally).notice.lines));
         }
 
         [Fact]
