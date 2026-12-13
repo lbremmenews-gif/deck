@@ -685,16 +685,42 @@ namespace Deck.UI
                 if (p.rt != null) p.rt.localScale = Vector3.one * (k >= 1f ? 1f : 1f + 0.35f * Mathf.Sin(Mathf.Clamp01(k) * Mathf.PI) * (1f - k * 0.5f));
                 if (k >= 1f) _punchSlot = -1;
             }
+            if (_arrivals.Count == 0 && _arriving == null) return;
+            // En combat ou à la fin de la partie : plus de fiche (en combat, la fiole pend déjà à son crochet).
+            bool fight = RackOn(_v) || (_v != null && _v.over);
+            if (fight || ArrivalCeremony())
+            {
+                // Pendant le Conseil, le tribunal, l'élection ou la Lanterne, on ne reçoit jamais de fiole : une annonce en attente vient
+                // d'un écran sauté (essais, vue en retard). Elle se range sans fiche ; celle qui est à l'écran finit son vol (le voile
+                // ne bloque rien), sauf en combat où elle file tout de suite.
+                if (_arrivals.Count > 0) { foreach (Arrival a in _arrivals) _arrivingSlots.Remove(a.slot); _arrivals.Clear(); DebugArrivalsDropped++; _myRelicsSig = ""; UpdateBanner(); }
+                if (_arriving != null && fight) { FinishArrival(now); return; }
+            }
             if (_arriving == null)
             {
                 if (_arrivals.Count == 0 || _arriveLayer == null) return;
                 Arrival next = _arrivals.Peek();
-                bool slotBusy = SlotRolling(now) || (_slotReveal > -50f && now < _slotReveal + 0.9f);
-                if (now < next.readyAt || now < _finaleUntil || InputBlocked || _popupOpen || slotBusy) return;
+                if (now < next.readyAt || ArrivalWaits(now)) return;
                 _arriving = _arrivals.Dequeue();
                 StartArrival(_arriving, now);
             }
             if (_arriving != null) StepArrival(now);
+        }
+
+        /// <summary>Un écran où l'on ne reçoit jamais de fiole et où chacun doit voter ou lire : pas d'annonce.</summary>
+        private bool ArrivalCeremony()
+        {
+            if (_v == null || !_v.hasFlow || _v.flow == null) return false;
+            var ph = (F.FlowPhase)_v.flow.phase;
+            return ph == F.FlowPhase.Council || ph == F.FlowPhase.Tribunal || ph == F.FlowPhase.Election || ph == F.FlowPhase.Lantern;
+        }
+
+        /// <summary>Quelque chose couvre l'écran (compte rendu, souvenir, fenêtre, film, le pas sur la carte, le Manchot qui tourne) : l'annonce attend.</summary>
+        private bool ArrivalWaits(float now)
+        {
+            bool slotBusy = SlotRolling(now) || (_slotReveal > -50f && now < _slotReveal + 0.9f);
+            return now < _finaleUntil || InputBlocked || _popupOpen || _colOpen || slotBusy || NoticeOpen || DebugMemoryShown || DebugBoardOpen
+                || _stepLayer != null || _shareLayer != null;
         }
 
         private void StartArrival(Arrival a, float now)
@@ -710,8 +736,9 @@ namespace Deck.UI
                 _arriveVeil = Img(_arriveRt, "__aucun", "Voile"); _arriveVeil.sprite = null;
                 _arriveVeil.color = new Color(UiKit.Ink.r, UiKit.Ink.g, UiKit.Ink.b, 0f);
                 PlaceTL(_arriveVeil.rectTransform, -400f, 64f, StageW + 800f, StageH + 400f);
-                _arriveVeil.raycastTarget = true;
-                MakeClickable(_arriveVeil, () => { if (_arriveFlyAt < 0f) _arriveFlyAt = Now; }); // un clic : elle file tout de suite
+                // Le voile ne prend aucun clic : l'écran dessous reste jouable (13 déc. : au Conseil, il couvrait le bouton « vu » du Bilan).
+                // Un clic n'importe où fait filer la fiole (StepArrival) ; un clic sur la fiche aussi, sans rien toucher dessous.
+                _arriveVeil.raycastTarget = false;
 
                 _arriveSlip = UiKit.Rect("Fiche", _arriveRt);
                 Place(_arriveSlip, 960f, 470f, 640f, 300f);
@@ -721,6 +748,7 @@ namespace Deck.UI
                 Local(border.rectTransform, 0f, 0f, 640f, 300f);
                 Image paper = Img(_arriveSlip, "__aucun", "Papier"); paper.sprite = null; paper.color = FiolePaper;
                 Local(paper.rectTransform, 0f, 0f, 634f, 294f);
+                MakeClickable(paper, () => { if (_arriveFlyAt < 0f) _arriveFlyAt = Now; });
                 if (a.rare || a.louche)
                 {
                     Image band = Img(_arriveSlip, "__aucun", a.louche ? "Louche" : "Rare"); band.sprite = null;
@@ -778,6 +806,11 @@ namespace Deck.UI
             Arrival a = _arriving;
             float t = now - _arriveT0;
             if (_arriveFlyAt < 0f && t >= ArriveHold) _arriveFlyAt = now;
+            if (_arriveFlyAt < 0f && t > 0.25f && Application.isPlaying)
+            {
+                var mouse = UnityEngine.InputSystem.Mouse.current;
+                if (mouse != null && (mouse.leftButton.wasPressedThisFrame || mouse.rightButton.wasPressedThisFrame)) _arriveFlyAt = now; // le clic va aussi à l'écran dessous
+            }
             float s0 = a.shop ? 120f : 184f;
             Vector2 from = a.shop ? a.shopFrom : new Vector2(960f - 170f, 476f);
             int slots = 3;
@@ -851,7 +884,9 @@ namespace Deck.UI
         public int DebugHangCount => _hangs.Count(h => h.root != null);
         public bool DebugRackSmall => _rackSmall;
         public string DebugFioleNote = "", DebugFioleNoteId = "";
-        public int DebugFioleNotes, DebugArrivalsQueued, DebugArrivalsDone;
+        public int DebugFioleNotes, DebugArrivalsQueued, DebugArrivalsDone, DebugArrivalsDropped;
+        /// <summary>Le voile de la fiche d'arrivée prend-il les clics ? (jamais : l'écran dessous reste jouable)</summary>
+        public bool DebugArrivalVeilBlocks => _arriveVeil != null && _arriveVeil.raycastTarget;
         public Rect DebugFioleNoteRect;
         public string DebugArriving = "";
         public bool DebugRackLanded => _hangs.Count > 0 && _hangs.All(h => h.landed);

@@ -5149,7 +5149,12 @@ namespace Deck.UI
                 "lot FI : hors combat, plus rien ne pend ; chaque fiole est dans sa poche de la barre (" + seat.fioles.Count + " fioles : " + string.Join(", ", seat.fioles.Select(q => q.id)) + ")");
             yield return Shot(dir + "unity_fioles_poches.png");
 
-            // 6. une fiole reçue : elle s'annonce au milieu (« NOUVELLE FIOLE »), puis file dans sa poche ; un clic sur le voile l'y envoie tout de suite
+            // 6. une fiole reçue : elle s'annonce au milieu (« NOUVELLE FIOLE »), puis file dans sa poche ; un clic sur la fiche l'y envoie tout de suite.
+            // Pas pendant le Conseil, le tribunal, l'élection ou la Lanterne (l'annonce s'y range sans fiche) : on attend un écran calme.
+            System.Func<PlayerView, bool> calm = v => v.over || (v.hasFlow && v.flow != null && v.phase != "Combat" && v.flow.phase != 9 && v.flow.phase != 5 && v.flow.phase != 21 && v.flow.phase != 22);
+            if (!calm(View(me))) { _c.botsForOtherSeats = true; _c.AdvanceUntil(me, calm, 4000); _c.botsForOtherSeats = false; Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(1f); }
+            if (View(me).over) { Check(false, "lot FI : un écran calme après le combat (fin de partie)"); _c.botsForOtherSeats = bots; _c.fullGame = full; yield break; }
+            seat = View(me).flow.seats.First(s => s.player == me);
             var party = _c.Authority.Game.Run.Party[me];
             if (party.Fioles.Count >= Mathf.Max(1, seat.fioleSlots)) party.Fioles.RemoveAt(party.Fioles.Count - 1);
             party.Fioles.Add("huile_de_coude");
@@ -5157,15 +5162,18 @@ namespace Deck.UI
             _c.SelectSeat(me);
             for (float w = 0f; Screen.DebugArriving != "huile_de_coude" && w < 8f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
             yield return new WaitForSecondsRealtime(0.9f);
-            Check(Screen.DebugArriving == "huile_de_coude", "lot FI : une fiole reçue s'annonce au milieu de l'écran (« " + Screen.DebugArriving + " »)");
+            Check(Screen.DebugArriving == "huile_de_coude", "lot FI : une fiole reçue s'annonce au milieu de l'écran (« " + Screen.DebugArriving + " », phase " + View(me).phase + ")");
             yield return Shot(dir + "unity_fiole_nouvelle.png");
-            yield return Click(new Vector2(300f, 900f));
+            // le voile ne prend aucun clic : l'écran dessous reste jouable (13 déc. : au Conseil, il couvrait le bouton « vu » du Bilan)
+            string under = HitsAt(new Vector2(1835f, 950f));
+            Check(!Screen.DebugArrivalVeilBlocks && !FirstHit(under).StartsWith("Voile"), "lot FI : le voile de la fiche laisse passer les clics vers l'écran dessous (sous (1835, 950) : " + under + ")");
+            yield return Click(new Vector2(1180f, 598f)); // sur la fiche (x 640 à 1280, y 320 à 620), hors des textes
             for (float w = 0f; Screen.DebugArrivalsDone == done0 && w < 5f; w += 0.1f) yield return new WaitForSecondsRealtime(0.1f);
             yield return new WaitForSecondsRealtime(0.5f);
             seat = View(me).flow.seats.First(s => s.player == me);
             Deck.Rules.Flow.FioleV hu = seat.fioles.FirstOrDefault(q => q.id == "huile_de_coude");
             Check(Screen.DebugArrivalsDone > done0 && hu != null && Screen.DebugFiolePos(hu.slot).x >= 0f,
-                "lot FI : un clic sur le voile, et elle file dans sa poche (poche " + (hu != null ? hu.slot.ToString() : "?") + ", " + (hu != null ? Screen.DebugFiolePos(hu.slot).ToString() : "") + ")");
+                "lot FI : un clic sur la fiche, et elle file dans sa poche (poche " + (hu != null ? hu.slot.ToString() : "?") + ", " + (hu != null ? Screen.DebugFiolePos(hu.slot).ToString() : "") + ")");
             yield return Shot(dir + "unity_fiole_dans_sa_poche.png");
             _c.botsForOtherSeats = bots; _c.fullGame = full;
         }
