@@ -144,3 +144,13 @@ ANGES_PV=n.
 - Les coups du possédé en mode yeux sont maintenant 6 (Œil qui piège, 4 sabotages, Déplacer la Porte) : la barre en montrait 4.
 - Au Carole Hotel : l'enveloppe (choisir un joueur et une somme, un clic pour glisser), le murmure à celui qui reçoit, l'avis
   « Les enveloppes » en revenant sur la carte.
+
+## Film « Coup d'État » (demande de Loïc, 13 décembre, 23 h 16 : « une animation qui annonce qu'il y a un nouveau chef si quelqu'un paye Napoléon »)
+
+- Atelier : `Docs/maquette-vfx/cinematiques/coup.js` (film `coup_d_etat`, option `buyer`), son `son_coup.py` (bruits du jeu).
+- Six films de 6,6 s, un par héros acheteur : `StreamingAssets/Cinematiques/coup_d_etat_<rat|crapaud|hibou|serpent|poisson|chien>.mp4`
+  (CRF 34 slow, -g 240, AAC 128k ; 1,2 Mo chacun).
+- À brancher (fil prototype) : pour toute la table, en revenant sur la carte après une vente de la Suite, juste avant l'avis
+  « Coup d'État » (SuiteNews) ; la classe de l'acheteur choisit le film.
+- Déroulé : la carte de l'acheteur se pose, paie (pluie d'or, « 250 »), tampon « VENDU », Napoléon joue son geste, la couronne
+  quitte l'affiche et se pose sur la carte de l'acheteur (éclat, fanfare, bulletins), un parachute doré « 50 » descend pour le Chef déchu.

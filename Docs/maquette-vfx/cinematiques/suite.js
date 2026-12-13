@@ -274,7 +274,7 @@
   }
   function hallSheet() { return png(1920, 1080, () => { hallGlow(); hallCarpet(); hallDoor(); }); }
   window.PIECES = window.PIECES || {};
-  window.PIECES.suite = { pieces, hallSheet, HALLS, AV, PRICE, LUSTRE };
+  window.PIECES.suite = { pieces, hallSheet, HALLS, AV, PRICE, LUSTRE, room, aVendre, crown, coinStack, lustre, text };   // le film « Coup d'État » (coup.js) reprend la chambre
 
   // un aperçu : la chambre, le chevalet et le lustre à leur place (la carte, les cartons et le bouton sont posés par l'écran)
   window.FILMS = window.FILMS || {};
