@@ -105,18 +105,32 @@
   "ko": 1719
  },
  {
-  "cle": "final",
-  "duree": 95.4,
-  "lufs": -19.0,
-  "boucle": true,
-  "ko": 1309
- },
- {
-  "cle": "final_2",
+  "cle": "revelation",
   "duree": 117.03,
   "lufs": -18.0,
   "boucle": true,
-  "ko": 1642
+  "ko": 1856
+ },
+ {
+  "cle": "revelation_2",
+  "duree": 117.03,
+  "lufs": -17.0,
+  "boucle": true,
+  "ko": 1907
+ },
+ {
+  "cle": "melchisedech",
+  "duree": 117.03,
+  "lufs": -18.0,
+  "boucle": true,
+  "ko": 1655
+ },
+ {
+  "cle": "melchisedech_2",
+  "duree": 117.03,
+  "lufs": -17.0,
+  "boucle": true,
+  "ko": 1666
  },
  {
   "cle": "hotel",
