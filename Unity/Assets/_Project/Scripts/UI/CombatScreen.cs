@@ -2125,7 +2125,8 @@ namespace Deck.UI
                         {
                             // l'Œil qui réveille s'ouvre sur l'ange, puis ses PV remontent
                             float ht = l.vfx == "oeil_reveil" ? EyeOpens(l, Mathf.Max(hit, now)) : Mathf.Max(hit, now);
-                            if (l.amount > 0) Pop(l.targetId, "+" + l.amount, UiKit.Green, "picto_coeur", ht, false);
+                            // le « +14 » sort quand l'œil d'or s'est refermé (capture du PC, 13 décembre : il passait sur l'œil)
+                            if (l.amount > 0) Pop(l.targetId, "+" + l.amount, UiKit.Green, "picto_coeur", l.vfx == "oeil_reveil" ? ht + EyeCloseAfter : ht, false);
                             feelAt = l.vfx == "oeil_reveil" ? ht : hit;
                         }
                         break;

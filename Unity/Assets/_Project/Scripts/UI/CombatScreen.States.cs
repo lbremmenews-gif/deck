@@ -206,7 +206,9 @@ namespace Deck.UI
                     if (grown == null) grown = new HashSet<string>();
                     grown.Add(s.id);
                     int diff = had ? s.amount - old : s.amount;
-                    if (rank < 3) StateWord(uw, (diff > 0 ? "+" + diff + " " : "") + StateLabel(s), s.bad, StatePicto(s.id), rank++); // trois mots au plus par carte : les autres états sautent seulement dans leur pastille
+                    // l'Œil qui frappe : son chiffre est un pourcentage (100 = double dégâts), le mot dit « VISÉ ×2 » et pas « +100 VISÉ » (capture du PC, 13 décembre)
+                    string word = s.id == "mauvais_oeil" ? StateLabel(s) + (s.amount == 100 ? " ×2" : s.amount > 0 ? " +" + s.amount + " %" : "") : (diff > 0 ? "+" + diff + " " : "") + StateLabel(s);
+                    if (rank < 3) StateWord(uw, word, s.bad, StatePicto(s.id), rank++); // trois mots au plus par carte : les autres états sautent seulement dans leur pastille
                 }
                 _stateWordRank = rank;
             }

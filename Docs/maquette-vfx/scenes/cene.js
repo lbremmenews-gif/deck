@@ -6,7 +6,8 @@ window.SCENES.cene = S => {
   const { C, K, P } = S;
   S.layout('heros'); S.sansFiche();
   // la table, vue de trois quarts : le bord proche en bas (y 892), le bout du fond à y 596 ; tout tient dans x 40 à 470
-  const T = { fx0: 56, fx1: 464, fy: 892, bx0: 140, bx1: 380, by: 596 };
+  // DY : toute la table remonte de 40 (capture du PC, 13 décembre : le bouton « Empoisonner mon pain », y 960, touchait ses pieds)
+  const DY = -40, T = { fx0: 56, fx1: 464, fy: 892 + DY, bx0: 140, bx1: 380, by: 596 + DY };
   const lerp = (a, b, t) => a + (b - a) * t;
   // un point sur la nappe : u de 0 (gauche) à 1 (droite), v de 0 (devant) à 1 (au fond)
   const at = (u, v) => { const y = lerp(T.fy, T.by, Math.pow(v, 0.8)), x0 = lerp(T.fx0, T.bx0, Math.pow(v, 0.8)), x1 = lerp(T.fx1, T.bx1, Math.pow(v, 0.8)); return [lerp(x0, x1, u), y, (x1 - x0) / (T.fx1 - T.fx0)]; };
@@ -50,12 +51,12 @@ window.SCENES.cene = S => {
     K.line(x, r, [[mx - 26 * mk, my - 60 * mk], [mx + 26 * mk, my - 60 * mk]], 4 * mk, C.BRASS, 0.2);
     [-26, 26].forEach(d => K.shape(x, r, [[mx + d * mk - 4 * mk, my - 60 * mk], [mx + d * mk + 4 * mk, my - 60 * mk], [mx + d * mk + 4 * mk, my - 86 * mk], [mx + d * mk - 4 * mk, my - 86 * mk]], '#f4ecd6', 2));
     // la carte du menu, debout sur le devant de la table
-    P.ombre(x, 262, 884, 30, 5, 0.3);
-    K.shape(x, r, [[234, 824], [284, 821], [287, 880], [237, 883]], '#f6efdc', 3);
-    S.text(x, 'MENU', 260, 838, 10, C.RED, { spacing: 2, rot: -0.04 }); [854, 864].forEach(yy => K.line(x, r, [[244, yy], [278, yy - 2]], 1.2, C.INK, 0.2));
+    P.ombre(x, 262, 884 + DY, 30, 5, 0.3);
+    K.shape(x, r, [[234, 824 + DY], [284, 821 + DY], [287, 880 + DY], [237, 883 + DY]], '#f6efdc', 3);
+    S.text(x, 'MENU', 260, 838 + DY, 10, C.RED, { spacing: 2, rot: -0.04 }); [854 + DY, 864 + DY].forEach(yy => K.line(x, r, [[244, yy], [278, yy - 2]], 1.2, C.INK, 0.2));
     // le soir : tout se dore, les coins tombent dans le violet
     P.voile(x, '#ff9a60', 0.08, 'soft-light');
-    P.lumiere(x, { ombre: '#24143a', force: 0.28, feux: [{ x: 1320, y: 640, r: 1100, k: 1 }, { x: 260, y: 700, r: 440, k: 1, c: '255,250,236', a: 0.3 }, { x: mx, y: my - 80, r: 220, k: 0.9, c: '255,210,140', a: 0.2 }, { x: 1035, y: 748, r: 760, sy: 0.18, k: 0.8 }] });
+    P.lumiere(x, { ombre: '#24143a', force: 0.28, feux: [{ x: 1320, y: 640, r: 1100, k: 1 }, { x: 260, y: 700 + DY, r: 440, k: 1, c: '255,250,236', a: 0.3 }, { x: mx, y: my - 80, r: 220, k: 0.9, c: '255,210,140', a: 0.2 }, { x: 1035, y: 748, r: 760, sy: 0.18, k: 0.8 }] });
     S.fiche(x);
     S.enseigne(x, r, 'pierre');
     S.cartel(x, r);
@@ -64,12 +65,12 @@ window.SCENES.cene = S => {
     T.c1 = [mx - 26 * mk, my - 86 * mk, mk]; T.c2 = [mx + 26 * mk, my - 86 * mk, mk];
   });
   // la nappe trop blanche luit doucement, comme si elle attendait
-  S.halo(260, 760, 250, { c: 'blanc', min: 0.35, T: 3.5, sy: 0.6 });
+  S.halo(260, 760 + DY, 250, { c: 'blanc', min: 0.35, T: 3.5, sy: 0.6 });
   // une seule bougie brûle (l'autre est éteinte)
   S.flamme(T.c1[0], T.c1[1] + 2, 26 * T.c1[2] + 12);
   S.halo(T.c1[0], T.c1[1] - 10, 60, { c: 'feu', min: 0.6, T: 1.3 });
   // la vapeur des pains les plus proches : trois fils qui montent et se défont
-  const steam = k => S.piece('vapeur_' + k, 60, 560, 420, 380, (x, r) => {
+  const steam = k => S.piece('vapeur_' + k, 60, 560 + DY, 420, 380, (x, r) => {
     x.save(); x.globalAlpha = 0.5;
     seats.filter(sv => sv[1] < 0.5).forEach((sv, i) => { const [cx, cy, s] = at(sv[0], sv[1]); const h = 60 * s, ph = (k + i) % 3;
       K.line(x, r, [[cx, cy - 16 * s], [cx + (ph - 1) * 6 * s, cy - 16 * s - h * 0.5], [cx + (1 - ph) * 5 * s, cy - 16 * s - h]], 2.2 * s, '#fffaf0', 1.4); });

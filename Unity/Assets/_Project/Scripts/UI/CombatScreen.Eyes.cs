@@ -119,7 +119,7 @@ namespace Deck.UI
                     : "Rien à glisser pour l'instant : tu gagnes une piste à écrire tous les deux combats.");
             }
             bool plant = f.clues && f.plantsLeft > 0 && f.plantOptions.Count > 0;
-            ShadowText(panel, string.Join("\n", low), 15, UiKit.Cream, lx, 258f, lw, plant ? 102f : 134f);
+            ShadowText(panel, string.Join("\n", low), 15, UiKit.Cream, lx, 258f, lw - 60f, plant ? 102f : 134f);   // 60 de moins : le bouton FERMER commence à x 865
             if (plant)
             {
                 Button b = KitButton(panel, "bouton_sombre", "GLISSER UNE PISTE SOUS UNE PORTE", 0, 0, 440, 60, 16, UiKit.Cream, () => { ClosePopup(); _plantPick = -1; ShowPlantPopup(); });
@@ -288,6 +288,9 @@ namespace Deck.UI
         }
 
         /// <summary>L'œil sur la carte : centré sur elle, un peu plus large qu'elle ; il ne sort pas de la carte en hauteur.</summary>
+        /// <summary>Après le retour d'EyeOpens (0,35 s après l'ouverture), le temps qu'il reste à l'œil sur la carte avant d'être refermé (0,32 + 1,5 + 0,3).</summary>
+        private const float EyeCloseAfter = 1.8f;
+
         private void EyeOnCard(UnitW uw, bool red)
         {
             Image eye = Img(uw.root, red ? "oeil_ciel_rouge" : "oeil_ciel_or", "Œil qui s'ouvre");
@@ -346,6 +349,9 @@ namespace Deck.UI
             {
                 if (strip == null) return false;
                 float k = now - start;
+                // la bande du Lecteur est au même endroit en combat : sa phrase attend, cachée, comme pour une bulle de Salem
+                // (capture du PC, 13 décembre : la phrase du Lecteur dépassait derrière le bandeau de l'Œil qui réveille)
+                if (k < seconds) Narrator.Yield = true;
                 cg.alpha = k < 0.3f ? k / 0.3f : k > seconds - 0.5f ? Mathf.Clamp01(1f - (k - seconds + 0.5f) / 0.5f) : 1f;
                 if (k > seconds) { Destroy(strip.gameObject); if (_eyeStripRt == strip) _eyeStripRt = null; return false; }
                 return true;
