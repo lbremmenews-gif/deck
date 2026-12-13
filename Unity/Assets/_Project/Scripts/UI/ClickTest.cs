@@ -1725,7 +1725,7 @@ namespace Deck.UI
                 for (float w = 0f; Screen.DebugFezFlights == flights0 && w < 4f; w += 0.1f) { Settle(); yield return new WaitForSecondsRealtime(0.1f); }
                 Check(Screen.DebugFezFlights > flights0 && Screen.DebugFezEmptyCard && View(me).flow.fez == chosen,
                     "le Fez désigne son porteur : la carte passe au fez vide et le fez s'envole (envol " + (Screen.DebugFezFlights - flights0) + ", fez vide " + Screen.DebugFezEmptyCard + ", porteur " + View(me).flow.fez + ", voulu " + chosen + ")");
-                yield return new WaitForSecondsRealtime(0.75f); // le fez part 0,5 s après le résultat : la capture le prend en l'air, au-dessus de la carte vide
+                yield return new WaitForSecondsRealtime(0.6f); // le fez part 0,5 s après le résultat : la capture le prend au départ, au-dessus de la carte vide
                 yield return Shot("../scenes/unity_fez_vide.png");
             }
             _c.botsForOtherSeats = botsL;
@@ -2881,6 +2881,9 @@ namespace Deck.UI
                     _c.SelectSeat(chief); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
                     // partie neuve : avec les films (-deck-films), le film d'intro passait encore devant la boule et le décompte ne partait pas (13 décembre)
                     yield return SkipFilms(); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.3f);
+                    // en partie, le décompte attend toute la durée de l'intro et de la cinématique (BallClock.HoldUntil, environ 105 s), même
+                    // passées : un Chef qui la regarde ne perd pas sa place. L'essai les a passées : il lève cette attente.
+                    Deck.Authority.ArcanaAuthority.BallClock.HoldUntil = -1f;
                     Deck.Authority.ArcanaAuthority.BallTimer = true; // l'hôte et l'écran partent ensemble, comme en jeu
                     yield return new WaitForSecondsRealtime(3f); Settle(); yield return null;
                     int leftSeen = Screen.DebugBallLeft;
@@ -3056,11 +3059,15 @@ namespace Deck.UI
         }
 
         /// <summary>Passe les films et les cinématiques encore à l'écran (lots joués avec -deck-films), puis laisse l'écran se redessiner.</summary>
-        private IEnumerator SkipFilms(float max = 8f)
+        private IEnumerator SkipFilms(float max = 10f)
         {
-            for (float w = 0f; (FilmPlayer.Playing || _c.Ui.CinematicPlaying) && w < max; w += 0.2f)
+            // l'intro passée, la cinématique de la possession la suit un instant plus tard : on attend 0,6 s sans rien à l'écran
+            float idle = 0f;
+            for (float w = 0f; w < max && idle < 0.6f; w += 0.2f)
             {
-                if (FilmPlayer.Playing) FilmPlayer.Skip(); else _c.Ui.SkipCinematic();
+                if (FilmPlayer.Playing) { FilmPlayer.Skip(); idle = 0f; }
+                else if (_c.Ui.CinematicPlaying) { _c.Ui.SkipCinematic(); idle = 0f; }
+                else idle += 0.2f;
                 yield return new WaitForSecondsRealtime(0.2f);
             }
         }
@@ -3131,7 +3138,9 @@ namespace Deck.UI
                     if (DuelAttack(loyal, out string loyalCard))
                     {
                         for (float w = 0f; Screen.DebugDuelHits == hits0 && w < 5f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
-                        for (float w = 0f; Screen.DebugNow < Screen.DebugDuelHitAt + 0.03f && w < 5f; w += 0.02f) yield return null;
+                        // en temps réel : compté en images, l'attente finissait avant l'impact quand le jeu hors écran tourne très vite
+                        // (13 décembre : captures sans coup dessiné, PV encore pleins)
+                        { float t0 = Time.realtimeSinceStartup; while (Screen.DebugNow < Screen.DebugDuelHitAt + 0.03f && Time.realtimeSinceStartup - t0 < 6f) yield return null; }
                         Check(Screen.DebugDuelHits > hits0 && Screen.DebugHitsMirrored == mir0 && Screen.DebugAngelActs == angels0,
                             "lot TR : chez le révélé, le coup d'une ombre est un coup de héros, celui de la carte jouée (« " + Screen.DebugDuelLastHit + " », " + loyalCard + "), venu de la gauche, sans coup de la Main");
                         yield return Shot(dir + "unity_duel_coup_sur_le_revele.png");
@@ -3158,7 +3167,9 @@ namespace Deck.UI
                     if (DuelAttack(poss, out string rogueCard))
                     {
                         for (float w = 0f; Screen.DebugDuelHits == th0 && w < 5f; w += 0.05f) yield return new WaitForSecondsRealtime(0.05f);
-                        for (float w = 0f; Screen.DebugNow < Screen.DebugDuelHitAt + 0.03f && w < 5f; w += 0.02f) yield return null;
+                        // en temps réel : compté en images, l'attente finissait avant l'impact quand le jeu hors écran tourne très vite
+                        // (13 décembre : captures sans coup dessiné, PV encore pleins)
+                        { float t0 = Time.realtimeSinceStartup; while (Screen.DebugNow < Screen.DebugDuelHitAt + 0.03f && Time.realtimeSinceStartup - t0 < 6f) yield return null; }
                         Check(Screen.DebugDuelHits > th0 && Screen.DebugHitsMirrored > tm0 && Screen.DebugAngelActs == ta0,
                             "lot TR : chez la table, le coup du révélé est celui de sa carte (« " + Screen.DebugDuelLastHit + " », " + rogueCard + "), retourné : il vient de la droite, sans coup de la Main");
                         yield return Shot(dir + "unity_duel_coup_du_revele.png");
