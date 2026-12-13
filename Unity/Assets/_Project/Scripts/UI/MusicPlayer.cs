@@ -5,7 +5,7 @@ namespace Deck.UI
 {
     /// <summary>
     /// La musique de fond : charge Resources/Audio/Musique/&lt;clé&gt; s'il existe (menu, carte_&lt;chapitre&gt;, combat_&lt;chapitre&gt;, elite,
-    /// boss_&lt;chapitre&gt;, final, final_2, evenement, zone_secrete, hotel, boutique, tribunal, fin_restes, fin_melchisedech) et l'enchaîne
+    /// boss_&lt;chapitre&gt;, revelation, revelation_2, melchisedech, melchisedech_2, evenement, zone_secrete, hotel, boutique, tribunal, fin_restes, fin_melchisedech) et l'enchaîne
     /// en fondu ; sans fichier, elle se tait. Elle s'efface quand le Lecteur parle (Duck) et pendant un jingle (Jingle).
     /// </summary>
     public sealed class MusicPlayer : MonoBehaviour
@@ -58,8 +58,8 @@ namespace Deck.UI
             if (_instance != null && _instance._key == key) return;
             if (_instance == null && key.Length == 0) return;
             MusicPlayer m = Instance;
-            // vers final_2 (Melchisédech s'emballe) : fondu de 2 secondes
-            m._fadeTime = key == "final_2" ? 2f : FadeTime;
+            // vers la seconde moitié de la Révélation ou de Melchisédech (le combat s'emballe) : fondu de 2 secondes
+            m._fadeTime = key == "revelation_2" || key == "melchisedech_2" ? 2f : FadeTime;
             m._key = key;
             AudioClip clip = key.Length > 0 ? Resources.Load<AudioClip>("Audio/Musique/" + key) : null;
             if (key.Length > 0) { Asked.Add(key); if (clip == null) Missing.Add(key); }
