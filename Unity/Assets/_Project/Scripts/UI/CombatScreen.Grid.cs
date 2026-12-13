@@ -1338,7 +1338,7 @@ namespace Deck.UI
                     GridArrowFit(s, cell, kk, out float size, out float off);
                     Place(arrow.rectTransform, hx + GridDx[d] * off, hy + GridDy[d] * off, size, size);
                     arrow.rectTransform.localEulerAngles = new Vector3(0f, 0f, -90f * d);
-                    if (myDir >= 0 && myDir != d) arrow.color = new Color(1f, 1f, 1f, 0.45f);
+                    if (myDir >= 0 && myDir != d) arrow.color = new Color(1f, 1f, 1f, 0.6f);   // à 0,45 on les devinait à peine sur le cadre rouge (PC, 13 déc.)
                 }
             }
         }
