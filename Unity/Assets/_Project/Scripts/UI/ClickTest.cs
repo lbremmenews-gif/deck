@@ -2555,6 +2555,16 @@ namespace Deck.UI
                 yield return new WaitForSecondsRealtime(0.5f);
                 var mineFelt = View(o1).flow.grid.strokes.Where(x => x.player == me).ToList();
                 Check(mineFelt.Count == 1 && mineFelt[0].pts.Count >= 8, "mon trait de feutre est arrivé chez l'hôte et dans la vue d'un autre joueur (" + mineFelt.Count + " trait, " + (mineFelt.Count > 0 ? mineFelt[0].pts.Count / 2 : 0) + " points, envoyés : " + Screen.DebugFeltSent + ")");
+                // un trait commencé ENTRE deux cases (sur la feuille, pas sur une case) part aussi (Loïc, 13 décembre : « on ne peut dessiner
+                // sur la carte que si on commence à le faire depuis une case, entre ça bug »)
+                var gapFelt = new List<Vector2>();
+                for (int i = 0; i <= 20; i++) { float t = i / 20f; gapFelt.Add(Screen.DebugGridPoint(2.0f + 2.0f * t, 2.5f + 1.2f * t + 0.3f * Mathf.Sin(t * 5f))); }
+                Debug.Log("[CLIC] feutre : départ entre deux cases à " + gapFelt[0] + " : " + HitsAt(gapFelt[0]));
+                yield return Drag(gapFelt);
+                yield return new WaitForSecondsRealtime(0.5f);
+                int mineGap = View(o1).flow.grid.strokes.Count(x => x.player == me);
+                Check(mineGap == 2, "un trait commencé entre deux cases part aussi (" + mineGap + " traits à moi chez un autre joueur, envoyés : " + Screen.DebugFeltSent + ")");
+                yield return Shot("../grande-carte/unity_feutre_entre_deux_cases.png");
                 int vote1 = me < View(me).flow.grid.votes.Count ? View(me).flow.grid.votes[me] : -2;
                 Check(View(me).flow.phase != Move || vote1 == vote0, "dessiner ne vote pas une direction (vote avant " + vote0 + ", après " + vote1 + ")");
                 // les autres joueurs dessinent aussi (chacun sa couleur) : une croix, une flèche, un rond
@@ -2572,8 +2582,8 @@ namespace Deck.UI
                 }
                 _c.SelectSeat(me); // les traits arrivent par l'hôte : la vue de mon siège est redemandée, comme quand l'hôte renvoie les vues en ligne
                 yield return new WaitForSecondsRealtime(0.6f);
-                int others = View(me).flow.grid.strokes.Count(x => x.player != me);
-                Check(others >= 3 && Screen.DebugFeltStrokes == others + 1 && Screen.DebugFeltInk, "les traits des autres joueurs se voient chez moi (" + others + " traits des autres, " + Screen.DebugFeltStrokes + " à l'écran)");
+                int others = View(me).flow.grid.strokes.Count(x => x.player != me), mineNow = View(me).flow.grid.strokes.Count(x => x.player == me);
+                Check(others >= 3 && Screen.DebugFeltStrokes == others + mineNow && Screen.DebugFeltInk, "les traits des autres joueurs se voient chez moi (" + others + " traits des autres, " + mineNow + " à moi, " + Screen.DebugFeltStrokes + " à l'écran)");
                 Screen.SimulatedPointer = new Vector2(1500f, 760f);
                 yield return new WaitForSecondsRealtime(0.3f);
                 yield return Shot("../grande-carte/unity_feutre.png");
@@ -2588,7 +2598,7 @@ namespace Deck.UI
                 yield return Click(Screen.DebugGridPoint(fn - 0.5f, fn - 0.5f), true);
                 yield return new WaitForSecondsRealtime(0.4f);
                 int mineLeft = View(o1).flow.grid.strokes.Count(x => x.player == me), othersLeft = View(o1).flow.grid.strokes.Count(x => x.player != me);
-                Check(mineLeft == 0 && othersLeft == others, "un clic droit sur la carte efface mon dernier trait, pas ceux des autres (à moi : " + mineLeft + ", aux autres : " + othersLeft + ")");
+                Check(mineLeft == mineNow - 1 && othersLeft == others, "un clic droit sur la carte efface mon dernier trait, pas ceux des autres (à moi : " + mineNow + " → " + mineLeft + ", aux autres : " + othersLeft + ")");
             }
             if (View(me).flow.phase == Move && View(me).flow.grid.dirs.Count > 0)
             {
