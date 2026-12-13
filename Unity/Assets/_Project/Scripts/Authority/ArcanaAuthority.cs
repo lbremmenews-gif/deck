@@ -524,7 +524,7 @@ namespace Deck.Authority
             }
             v.traitorCharges = c.voices;
             v.canUsePower = c.voices > 0 && !c.announcing;
-            foreach (OptionV o in c.voiceOptions) v.powers.Add(new OptionView { index = o.index, label = o.label, text = o.text, allowed = o.allowed });
+            foreach (OptionV o in c.voiceOptions) v.powers.Add(new OptionView { index = o.index, label = o.label, text = o.text, allowed = o.allowed, targets = new List<int>(o.targets) });
         }
     }
 }

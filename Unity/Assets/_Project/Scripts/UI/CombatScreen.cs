@@ -1611,8 +1611,12 @@ namespace Deck.UI
             if (_aimCard != null) return _aimCard.data.validTargets;
             if (_aimPower >= 0)
             {
-                if (_aimPowerHero < 0) return _v.heroes.Where(h => h.alive).Select(h => h.id).ToList();
-                return _v.monsters.Select(x => x.id).ToList();
+                // Chaque Voix dit ce qu'elle peut viser (règles : OptionV.targets) : un ange pour Murmure, Parjure et Faux pas, un héros
+                // pour Grippe et Maléfice. Avant, toutes visaient des héros (reste du premier prototype) : les règles refusaient Murmure,
+                // Parjure et Faux pas (retour de Loïc du 13 décembre, « Faux pas » : « ça marche pas ça »).
+                OptionView voice = _v.powers.FirstOrDefault(o => o.index == _aimPower);
+                if (voice != null && voice.targets != null) return voice.targets;
+                return Array.Empty<int>();
             }
             return Array.Empty<int>();
         }
@@ -1622,11 +1626,10 @@ namespace Deck.UI
             if (_aimCard != null) { CardW c = _aimCard; CancelAim(); PlayCard(c, target); return; }
             if (_aimPower >= 0)
             {
-                if (_aimPower == 0 && _aimPowerHero < 0) { _aimPowerHero = target; return; } // Murmure : il faut aussi un ange
-                int power = _aimPower, hero = _aimPowerHero;
+                // une seule cible par Voix : a = la Voix, b = l'unité visée (ArcanaAuthority.ToFlow en fait UseVoice)
+                int power = _aimPower;
                 CancelAim();
-                if (power == 0) Emit(PlayerIntent.Of(_v.playerId, IntentKind.UsePower, power, hero, target));
-                else Emit(PlayerIntent.Of(_v.playerId, IntentKind.UsePower, power, target));
+                Emit(PlayerIntent.Of(_v.playerId, IntentKind.UsePower, power, target));
             }
         }
 
