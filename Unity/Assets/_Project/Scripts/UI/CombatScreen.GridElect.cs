@@ -89,13 +89,20 @@ namespace Deck.UI
                 nm.enableAutoSizing = true; nm.fontSizeMin = 13; nm.fontSizeMax = 20;
                 Place(nm.rectTransform, cx, ElectNameY, 176f, 28f);
                 float tw = Mathf.Min(176f, nm.GetPreferredValues(label).x);
-                Image mark = Img(_phase, s.ready ? "coche_encre" : "attente_encre", s.ready ? "A voté" : "Réfléchit encore");
-                Place(mark.rectTransform, cx + tw * 0.5f + 17f, ElectNameY, 22f, 22f);
+                // Chef par étage : un Chef sortant l'est parce qu'il a été trop lent ; il ne vote pas (bulletin blanc d'office) : pas de coche, la note le dit
+                bool silent = outgoing && g.chiefPerFloor;
+                if (!silent)
+                {
+                    Image mark = Img(_phase, s.ready ? "coche_encre" : "attente_encre", s.ready ? "A voté" : "Réfléchit encore");
+                    Place(mark.rectTransform, cx + tw * 0.5f + 17f, ElectNameY, 22f, 22f);
+                }
                 if (outgoing)
                 {
-                    TextMeshProUGUI no = Txt(_phase, "Chef sortant", 16, UiKit.Red, false);
+                    TextMeshProUGUI no = Txt(_phase, silent ? "Chef sortant · ne vote pas" : "Chef sortant", 16, UiKit.Red, false);
                     no.fontStyle = FontStyles.Italic;
-                    Place(no.rectTransform, cx, ElectNoteY, 200f, 22f);
+                    no.textWrappingMode = TextWrappingModes.NoWrap;
+                    no.enableAutoSizing = true; no.fontSizeMin = 12; no.fontSizeMax = 16;
+                    Place(no.rectTransform, cx, ElectNoteY, 210f, 22f);
                 }
                 else if (g.conclave && s.player == g.chief)
                 {

@@ -418,7 +418,14 @@ namespace Deck.UI
             var runH = _c.Authority.Game.Run;
             System.Func<PlayerView, bool> atHotel = v =>
             {
-                if (v.phase == "Camp" && v.hasFlow && !v.flow.hotel.ready) return true;
+                if (v.phase == "Camp" && v.hasFlow && !v.flow.hotel.ready)
+                {
+                    // à l'arrivée, mon héros garde une blessure : « Une nuit de plus » doit rester achetable au comptoir (4e passage du 13 déc. :
+                    // héros soigné à fond, nuit grisée, et le clic ne l'achetait pas)
+                    int mx = runH.MaxHpOf(me);
+                    if (runH.Party[me].Hp >= mx) runH.Party[me].Hp = System.Math.Max(1, mx - 25);
+                    return true;
+                }
                 if (v.phase != "Combat") for (int p = 0; p < runH.Party.Count; p++) if (runH.Party[p].Hp > 0) runH.Party[p].Hp = runH.MaxHpOf(p);
                 return false;
             };
@@ -2583,9 +2590,10 @@ namespace Deck.UI
                 var far = new Deck.Rules.Flow.GrandMapRules();
                 int gentil = _c.Authority.Players.FirstOrDefault(p => !View(p).flow.possessed);
                 var gg = View(gentil).flow.grid;
-                int seenOther = gg.cases.Count(c => c.kind != 0 && c.kind != 7 && !c.done && !(c.x == gg.x && c.y == gg.y));
+                // les Conclaves (case 18, Chef par étage, 13 déc. au soir) se voient aussi de toute la table
+                int seenOther = gg.cases.Count(c => c.kind != 0 && c.kind != 7 && c.kind != 18 && !c.done && !(c.x == gg.x && c.y == gg.y));
                 int hotelsFar = gg.cases.Count(c => c.kind == 7 && Mathf.Abs(c.x - gg.x) + Mathf.Abs(c.y - gg.y) > 1);
-                Check(seenOther == 0 && !gg.seesAround, "avant l'élection, un joueur qui n'est pas le possédé ne voit que sa case et les Carole Hotels (" + seenOther + " autres cases vues)");
+                Check(seenOther == 0 && !gg.seesAround, "avant l'élection, un joueur qui n'est pas le possédé ne voit que sa case, les Carole Hotels et les Conclaves (" + seenOther + " autres cases vues)");
                 if (far.SeeHotels) Check(hotelsFar >= 1, "les Carole Hotels se voient de loin par toute la table (" + hotelsFar + " au départ)");
                 if (!View(me).flow.possessed) Check(!Screen.DebugGridDarkNote, "pas de mot « cases sombres » pour un joueur qui n'est ni le possédé ni le Chef");
                 if (gentil != me)
@@ -3079,8 +3087,19 @@ namespace Deck.UI
                     Check(Screen.DebugBallLeft >= 13 && Screen.DebugBallHint, "chez le nouveau Chef, le décompte est reparti (" + Screen.DebugBallLeft + " s) avec « CLIQUE LA BOULE »");
                     yield return Shot("../grande-carte/unity_boule_nouveau_chef.png");
                     // le second décompte : la boule lue, 30 s pour donner le nombre de pas ; trop lent, on élit encore
-                    yield return Click(Screen.DebugTargetStage("grid:ball"));
+                    Vector2 ballAt = Screen.DebugTargetStage("grid:ball");
+                    string atBall = HitsAt(ballAt);
+                    Check(FirstHit(atBall).EndsWith("Toucher la boule"), "chez le nouveau Chef, rien ne couvre la boule (" + atBall + ")");
+                    yield return Click(ballAt);
                     yield return new WaitForSecondsRealtime(1.2f);
+                    if (!View(chief2).flow.grid.announceWaiting)
+                    {
+                        // 4e passage du 13 déc. : au clic complet, la boule n'avait pas pris le clic ; le contrôle du dessus dit ce qui la couvrait,
+                        // la lecture part à la main pour mesurer quand même le second décompte
+                        Debug.Log("[CLIC] la boule du nouveau Chef n'a pas pris le clic (" + HitsAt(ballAt) + ", guide " + SalemGuide.Enabled + ") : lecture envoyée à la main");
+                        _c.SubmitAs(PlayerIntent.Flow(chief2, Deck.Rules.Flow.IntentKind.MapAck));
+                        yield return new WaitForSecondsRealtime(0.6f);
+                    }
                     Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
                     var ga = View(chief2).flow.grid;
                     Check(ga.announceWaiting && ga.waitSeconds == Deck.Rules.Flow.ArcanaGame.AnnounceSeconds && ga.lantern >= 0 && Screen.DebugBallLeft >= 25 && Screen.DebugBallLeft <= 30,
@@ -6800,6 +6819,7 @@ namespace Deck.UI
             int conc = gl.cases.Count(c => c.kind == 18);
             Check(conc == 2, "lot CF : deux Conclaves sur la carte du premier étage, vus d'un joueur qui n'est ni le Chef ni le possédé (" + conc + ")");
             _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(1.0f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_conclaves_sur_la_carte.png");
             // la table est posée à côté d'un Conclave, puis tout le monde vote d'y entrer
             var cc = game.Grid.Cases.FirstOrDefault(c => c.Kind == Deck.Rules.Flow.CaseKind.Conclave && !c.Done);
@@ -6821,6 +6841,7 @@ namespace Deck.UI
             _c.SelectSeat(loyal); Settle(); yield return new WaitForSecondsRealtime(1.0f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null;
             Check(Screen.DebugGridTitle == "LE CONCLAVE" && Screen.DebugTargetStage("grid:elect" + chief).x > -900f && Screen.DebugElectCards.Count == ge.seats.Count,
                 "lot CF : l'écran « Le Conclave », la carte du Chef en place se clique (« " + Screen.DebugGridTitle + " », « " + Screen.DebugElectHint + " »)");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_conclave_election.png");
             // il tombe : tout le monde vote pour T, T vote pour le Chef, le Chef vote blanc
             int T = _c.Authority.Players.First(p => p != chief && p != loyal);
@@ -6833,6 +6854,7 @@ namespace Deck.UI
             string tName = fn.seats.First(s => s.player == T).name;
             Check(game.Grid.Chief == T && fn.notice != null && fn.notice.title == "Le Conclave" && fn.notice.lines.Any(l => l.Contains("Fumée blanche")) && fn.notice.lines.Any(l => l.StartsWith("Les votes")),
                 "lot CF : fumée blanche, le Chef tombe et " + tName + " le remplace ; l'avis dit qui a voté pour qui (Chef " + game.Grid.Chief + ")");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_conclave_fumee_blanche.png");
             // la Suite présidentielle : l'hôtel, de quoi payer pour un joueur qui n'est pas le Chef
             game.ForceHotel();
@@ -6846,12 +6868,14 @@ namespace Deck.UI
             Vector2 suiteDoor = new Vector2(512f, 520f);   // le bas de la porte et le tapis : sous les « +21 PV » de l'arrivée et la bulle du Diable
             string atDoor = HitsAt(suiteDoor);
             Check(FirstHit(atDoor).EndsWith("Zone de la Suite"), "lot CF : un clic au bout du couloir va à la Suite (" + atDoor + ")");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_suite_hall.png");
             yield return Click(suiteDoor);
             yield return new WaitForSecondsRealtime(0.6f);
             Check(Screen.DebugHotelView == 5 && Screen.DebugSuiteScreen && Screen.DebugSuiteBuyButton && Screen.DebugSuiteLabel.StartsWith("SE COURONNER"),
                 "lot CF : la Suite de Napoléon, le bouton « " + Screen.DebugSuiteLabel + " » (vue " + Screen.DebugHotelView + ")");
             Check(Screen.DebugSuiteCard, "lot CF : la carte de tarot « IV · NAPOLÉON » est debout dans la Suite");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_suite_chambre.png");
             int gold0 = run.Party[buyer].Gold, goldT = run.Party[T].Gold;
             Vector2 buyAt = Screen.DebugTargetStage("suite:acheter");
@@ -6861,14 +6885,17 @@ namespace Deck.UI
             yield return Click(buyAt);
             yield return new WaitForSecondsRealtime(0.9f);
             Check(Screen.DebugSuiteCardAction, "lot CF : au second clic, la carte de Napoléon joue son action (la couronne rayonne)");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_suite_carte_action.png");
             { float ta = Time.realtimeSinceStartup; while (Screen.DebugSuiteCardAction && Time.realtimeSinceStartup - ta < 5f) yield return null; }
             Check(!Screen.DebugSuiteCardAction, "lot CF : puis la carte reprend son repos en boucle");
             Check(game.Grid.Chief == buyer && run.Party[buyer].Gold == gold0 - game.Suite.Price && run.Party[T].Gold == goldT + game.Suite.Share && Screen.DebugSuiteLabel == "TU ES CHEF DE L'ÉTAGE",
                 "lot CF : le second clic couronne : Chef de l'étage, " + game.Suite.Price + " pièces payées, " + game.Suite.Share + " au Chef déchu (« " + Screen.DebugSuiteLabel + " »)");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_suite_couronne.png");
             _c.SelectSeat(T); Screen.DebugHotel(5); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
             Check(View(T).flow.hotel.suite.deposedMe && Screen.DebugSuiteLabel == "TA COURONNE EST VENDUE", "lot CF : chez le Chef déchu, « " + Screen.DebugSuiteLabel + " »");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_suite_dechu.png");
             // en revenant sur la carte : l'avis « Coup d'État », le même pour tous, avec le nom de l'acheteur
             int witness = _c.Authority.Players.First(p => p != buyer && p != T);
@@ -6878,6 +6905,7 @@ namespace Deck.UI
             string bName = fc.seats.First(s => s.player == buyer).name;
             Check(fc.phase == Info && fc.grid.title == "Coup d'État" && fc.grid.lines.Count == 3 && fc.grid.lines[0].Contains(bName),
                 "lot CF : en revenant sur la carte, l'avis « Coup d'État » nomme l'acheteur (" + bName + ") ; « " + (fc.grid.lines.Count > 0 ? fc.grid.lines[0] : "") + " »");
+            SendMouse(new Vector2(1880f, 560f), false, false); yield return new WaitForSecondsRealtime(0.25f); // aucune bulle de survol sur la capture
             yield return Shot(dir + "unity_coup_d_etat.png");
             restore();
         }

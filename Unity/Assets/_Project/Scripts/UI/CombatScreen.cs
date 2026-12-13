@@ -3261,6 +3261,8 @@ namespace Deck.UI
         {
             _hover = index >= 0 && index < _handOrder.Count ? _handOrder[index] : null;
             if (_hover != null) { HandTarget(_hover, out Vector2 p, out _, out _); SimulatedPointer = p; }
+            else SimulatedPointer = null; // DebugHover(-1) rend la vraie souris : la souris simulée restait sur la carte, et toutes les bulles de survol
+                                          // suivantes la suivaient (lot TR, 4e passage du 13 déc. : bulle « Gage » de la main au lieu de la pastille)
         }
 
         /// <summary>Commence la visée avec la carte de rang i, la souris en (x, y) (captures).</summary>
