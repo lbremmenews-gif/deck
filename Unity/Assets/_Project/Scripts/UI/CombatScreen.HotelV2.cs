@@ -15,7 +15,7 @@ namespace Deck.UI
     /// </summary>
     public sealed partial class CombatScreen
     {
-        private int _hotelView;          // 0 la scène, 1 le comptoir, 2 l'amélioration, 3 le Manchot (CombatScreen.Slot.cs), 4 la chambre du Diable (CombatScreen.Devil.cs)
+        private int _hotelView;          // 0 la scène, 1 le comptoir, 2 l'amélioration, 3 le Manchot (CombatScreen.Slot.cs), 4 la chambre du Diable (CombatScreen.Devil.cs), 5 la Suite de Napoléon (CombatScreen.Suite.cs)
         private int _upPick = -1;        // carte choisie dans l'amélioration (index du deck)
         private bool _hotelArrived;
         private float _hotelArriveAt;
@@ -30,8 +30,9 @@ namespace Deck.UI
             // Sans les images du hall (Resources/Decors/hall_carole), l'ancien écran reste tel quel.
             bool hall = SceneBack(_phase, "hall_carole");
             if (hall) HallToys();
-            // la porte 145 et son Diable, sur le mur à gauche du couloir : avant les héros, qui passent devant (CombatScreen.Devil.cs)
-            if (hall && _hotelView == 0) DevilHall(f);
+            // la porte 145 et son Diable, sur le mur à gauche du couloir : avant les héros, qui passent devant (CombatScreen.Devil.cs) ;
+            // avant lui, tout au bout du couloir, la double porte dorée de la Suite présidentielle (CombatScreen.Suite.cs) : la bulle du Diable passe devant
+            if (hall && _hotelView == 0) { SuiteHall(f); DevilHall(f); }
             Image sign = Img(_phase, hall ? "hotel_enseigne_neon" : "hotel_enseigne", "Enseigne");
             if (hall && sign.sprite != null)
             {
@@ -78,6 +79,7 @@ namespace Deck.UI
             else if (_hotelView == 2) DrawUpgrade(f);
             else if (_hotelView == 3) DrawSlot(f);
             else if (_hotelView == 4) DrawDevil(f);
+            else if (_hotelView == 5) DrawSuite(f);
         }
 
         /// <summary>Les héros de la table, aux mêmes places qu'au combat, posés sur le sol de l'hôtel ; « +16 PV » monte au-dessus à l'arrivée.</summary>

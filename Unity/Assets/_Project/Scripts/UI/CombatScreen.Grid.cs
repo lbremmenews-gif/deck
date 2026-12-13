@@ -92,6 +92,7 @@ namespace Deck.UI
                 case 15: return "Le Bras droit";
                 case 16: return "La Repousse";
                 case 17: return "Le Trésor";
+                case 18: return "Le Conclave";
                 default: return "Face cachée";
             }
         }
@@ -117,6 +118,7 @@ namespace Deck.UI
                 case 15: return "BRAS";
                 case 16: return "REPOUSSE";
                 case 17: return "TRÉSOR";
+                case 18: return "CONCLAVE";
                 default: return "";
             }
         }
@@ -142,6 +144,7 @@ namespace Deck.UI
                 case 15: return "etat_bras_droit";
                 case 16: return "picto_goutte";
                 case 17: return "case_tresor";
+                case 18: return "case_conclave";
                 default: return "";
             }
         }
@@ -175,6 +178,7 @@ namespace Deck.UI
                 case 14: return "Melchisédech la garde. Y entrer lance le combat final.";
                 case 15: return "La table peut y donner le bras de l'un des siens, contre une relique et des cartes améliorées.";
                 case 16: return "Une source tiède : le bras donné y repousse.";
+                case 18: return "Le Conclave, vu de toute la table. En y entrant, on revote pour le Chef de l'étage : il reste si la table vote pour lui, ou à égalité ; sinon, un autre prend sa place jusqu'à la Porte.";
                 case 17: return "La croix de la Carte au trésor, vue de toute la table. Là-bas, chacun se soigne de " + F.ArcanaGame.TresorHeal + " PV et améliore une carte, et la table ouvre un coffre à relique. Y aller coûte des pas, et chaque pas rend les anges plus forts.";
                 default: return "On ne voit que les cases voisines de la table. " + GridFarSight();
             }
@@ -239,7 +243,7 @@ namespace Deck.UI
         {
             F.GridV g = f.grid;
             var sb = new StringBuilder();
-            sb.Append(g.floor).Append('/').Append(g.n).Append('/').Append(g.theme).Append(g.seesAround ? 'v' : '-').Append(g.ballReady ? 'b' : '-').Append('|');
+            sb.Append(g.floor).Append('/').Append(g.n).Append('/').Append(g.theme).Append(g.seesAround ? 'v' : '-').Append(g.ballReady ? 'b' : '-').Append(g.announceWaiting ? 'a' : '-').Append(g.conclave ? 'C' : '-').Append('|');
             sb.Append(g.x).Append(',').Append(g.y).Append('|').Append(g.steps).Append('|').Append(g.chief).Append('|').Append(g.since).Append('|').Append(g.doorMoves)
               .Append('|').Append(g.lantern).Append('|').Append(g.placeId).Append('|').Append(g.title).Append('|').Append(g.acked).Append('|').Append(g.dime).Append(g.fog)
               .Append('|').Append(g.outgoing).Append('|').Append(g.lostArm).Append('|').Append(g.doorX).Append(',').Append(g.doorY).Append('|');
@@ -353,10 +357,20 @@ namespace Deck.UI
                         : "Seul le Chef voit les cases autour : demande-lui ce qu'il voit. Chacun montre une direction ; la majorité l'emporte.";
                     break;
                 case F.FlowPhase.Election:
+                    if (g.conclave)
+                    {
+                        // le Conclave (Chef de l'étage, 13 décembre au soir) : on revote pour le Chef en place, rééligible ; les votes seront lus en clair
+                        title = "LE CONCLAVE"; plain = "Le Conclave";
+                        sub = "On revote pour le Chef de l'étage. Votez pour lui pour le garder. Les votes seront lus.";
+                        subTip = F.ArcanaGame.ConclaveRules + " On ne vote pas pour soi ; on peut voter blanc. À la fin, toute la table lit qui a voté pour qui.";
+                        break;
+                    }
                     title = "QUI SERA CHEF ?"; plain = "Qui sera Chef ?";
                     // Loïc, 13 décembre : « c'est vraiment laid, rends ça beau » ; une ligne courte, la règle entière au survol
-                    sub = floors ? "Lui seul lira la boule de voyance et verra les cases autour. Vote secret." : "Lui seul lira la boule de voyance. Vote secret.";
-                    subTip = "Le Chef lit seul la boule de voyance : elle dit à combien de pas se trouve la Porte" + (floors ? " de l'étage. Lui seul voit les cases autour" : "") + ". On ne vote pas pour soi" + (g.outgoing >= 0 ? ", ni pour le Chef sortant" : "") + ". Le vote est secret : chacun ne voit que son bulletin.";
+                    sub = g.chiefPerFloor ? "Chef pour tout l'étage, jusqu'à la Porte. Lui seul verra les cases autour. Vote secret."
+                        : floors ? "Lui seul lira la boule de voyance et verra les cases autour. Vote secret." : "Lui seul lira la boule de voyance. Vote secret.";
+                    subTip = g.chiefPerFloor ? string.Join(" ", F.ArcanaGame.ChiefRules) + " On ne vote pas pour soi" + (g.outgoing >= 0 ? ", ni pour le Chef sortant" : "") + ". Le vote est secret."
+                        : "Le Chef lit seul la boule de voyance : elle dit à combien de pas se trouve la Porte" + (floors ? " de l'étage. Lui seul voit les cases autour" : "") + ". On ne vote pas pour soi" + (g.outgoing >= 0 ? ", ni pour le Chef sortant" : "") + ". Le vote est secret : chacun ne voit que son bulletin.";
                     break;
                 case F.FlowPhase.Lantern:
                     title = "LA BOULE DE VOYANCE"; plain = "La boule de voyance";
@@ -395,7 +409,9 @@ namespace Deck.UI
             }
             // l'élection : les cartes des héros portent les noms et qui a voté, la rangée des joueurs se retire (elle redisait la même chose)
             bool electCards = phase == F.FlowPhase.Election && GridElectStage;
-            if (electCards) GridCrownTrack(g); else GridSeats(f, g, me);
+            // l'avis « Le Chef de l'étage » (13 décembre au soir) prend toute la page de droite : quatre lignes à lire avant la première élection
+            bool chiefInfo = phase == F.FlowPhase.MapInfo && GridChiefInfo(g);
+            if (electCards || chiefInfo) GridCrownTrack(g); else GridSeats(f, g, me);
             switch (phase)
             {
                 case F.FlowPhase.GrandMap: GridMoveZone(f, g, me); break;
@@ -594,14 +610,14 @@ namespace Deck.UI
                     left.textWrappingMode = TextWrappingModes.NoWrap;
                     left.enableAutoSizing = true; left.fontSizeMin = 14; left.fontSizeMax = 20;
                     Place(left.rectTransform, 1415f, 632f, 520f, 28f);
-                    BallCountdown(g, left, "Encore {0} s, sinon le sort choisit un autre Chef.");
+                    BallCountdown(g, left, "Encore {0} s, sinon " + TimeoutWho(f) + ".");
                     return;
                 }
                 GridBall(_phase, 1415f, 446f, 260f, false, -1, troubled);
                 string wait = troubled ? "Tu as troublé la boule : elle ment de 2 pas à ce Chef, sans qu'il le sache."
                     : g.ballWaiting ? "Le Chef doit cliquer la boule, puis annoncer un chiffre à la table." : "Le Chef a lu la boule. La table attend son annonce.";
                 TextMeshProUGUI wl = WaitLine(_phase, wait, 612f, 1415f, 900f);
-                if (g.ballWaiting) BallCountdown(g, wl, wait + " Encore {0} s, sinon le sort choisit un autre Chef.");
+                if (g.ballWaiting || g.announceWaiting) BallCountdown(g, wl, wait + " Encore {0} s, sinon " + TimeoutWho(f) + ".");
                 return;
             }
             // le Chef a touché la boule : le chiffre s'allume (une seule fois par lecture, même si l'écran se redessine entre-temps)
@@ -624,7 +640,21 @@ namespace Deck.UI
                 DebugTarget("grid:say" + k, b.targetGraphic);
                 DebugBallSays++;
             }
+            // le second décompte (Loïc, 13 décembre au soir : « s'il met trop longtemps […] à donner le nombre de pas, ça élit un nouveau chef ») :
+            // sous la dernière rangée de chiffres, au-dessus de « Annonces » (y 663)
+            if (g.announceWaiting)
+            {
+                int rows = (max + 3) / 4;
+                TextMeshProUGUI left = Txt(_phase, "", 19, UiKit.Ink, true, TextAlignmentOptions.MidlineLeft);
+                left.textWrappingMode = TextWrappingModes.NoWrap;
+                left.enableAutoSizing = true; left.fontSizeMin = 13; left.fontSizeMax = 19;
+                PlaceTL(left.rectTransform, 1270f, 420f + (rows - 1) * 58f + 34f, 600f, 26f);
+                BallCountdown(g, left, "Encore {0} s pour donner le nombre de pas, sinon " + TimeoutWho(f) + ".");
+            }
         }
+
+        /// <summary>Ce qui arrive à un Chef trop lent : à deux, l'autre devient Chef ; sinon la table en élit un autre (13 décembre au soir).</summary>
+        private static string TimeoutWho(F.FlowView f) => f.seats.Count <= 2 ? "l'autre devient Chef" : "la table élit un autre Chef";
 
         /// <summary>Pour le test : l'indication « clique la boule » est à l'écran, à gauche de la boule ; secondes du décompte affichées.</summary>
         public bool DebugBallHint;
@@ -638,8 +668,9 @@ namespace Deck.UI
         /// depuis qu'il voit cette attente (même case, même Chef) et réécrit « format » chaque seconde ({0} = secondes restantes).</summary>
         private void BallCountdown(F.GridV g, TextMeshProUGUI t, string format)
         {
-            string key = g.floor + ":" + g.totalSteps + ":" + g.x + "," + g.y + ":" + g.doorMoves + ":" + g.chief;
+            string key = g.floor + ":" + g.totalSteps + ":" + g.x + "," + g.y + ":" + g.doorMoves + ":" + g.chief + (g.announceWaiting ? ":annonce" : "");
             if (key != _ballClockKey) { _ballClockKey = key; _ballClockAt = Now; }
+            int secs = g.waitSeconds > 0 ? g.waitSeconds : F.ArcanaGame.BallSeconds;   // 15 s pour la boule, puis 30 s pour l'annonce
             float at = _ballClockAt;
             int shown = -1;
             _fezAnim.Add(now =>
@@ -647,7 +678,7 @@ namespace Deck.UI
                 if (t == null) return false;
                 // un film à l'écran, ou l'intro de la partie (FilmPlayer) : le décompte attend, comme celui de l'hôte (BallClock.HoldUntil)
                 if (Time.unscaledTime < Deck.Authority.ArcanaAuthority.BallClock.HoldUntil) { at = now; _ballClockAt = now; }
-                int left = Mathf.Max(0, Mathf.CeilToInt(F.ArcanaGame.BallSeconds - (now - at)));
+                int left = Mathf.Max(0, Mathf.CeilToInt(secs - (now - at)));
                 if (left != shown)
                 {
                     shown = left; DebugBallLeft = left;
@@ -877,8 +908,54 @@ namespace Deck.UI
         /// <summary>La case du Christ cosmique où sa flûte a déjà joué (une fois par arrivée, pas à chaque redessin).</summary>
         private string _christTune = "";
 
+        /// <summary>L'avis « Le Chef de l'étage » (ArcanaGame.ChiefRules), lu par toute la table avant la toute première élection.</summary>
+        private static bool GridChiefInfo(F.GridV g) => g.title == "Le Chef de l'étage" && g.lines.Count == F.ArcanaGame.ChiefRules.Length;
+
+        /// <summary>Pour le test : l'avis du Chef de l'étage est dessiné en quatre lignes (0 sinon) ; la plus petite taille de texte qu'il a prise.</summary>
+        public int DebugChiefInfoRows;
+        public float DebugChiefInfoSize;
+
+        /// <summary>
+        /// L'avis « Le Chef de l'étage » (demande de Loïc du 13 décembre au soir : « expliquons bien au début du jeu qu'on va élire un chef, que c'est
+        /// pour tout l'étage […] explique bien aussi que seul le chef peut voir les cases alentour et donner le nombre de pas »). Quatre lignes
+        /// numérotées sur la page de droite, chacune avec son dessin (la couronne, la boule, l'œil du possédé, la chapelle du Conclave), la première
+        /// phrase en gras ; la troisième (le possédé peut mentir) en rouge. CONTINUER dessous, au-dessus de « Ce qui a été dit sur la Porte » (y 658).
+        /// </summary>
+        private void GridChiefInfoZone(F.GridV g)
+        {
+            string[] icons = { "picto_couronne", "picto_boule", "picto_oeil", "case_conclave" };
+            const float top = 176f, step = 98f, iconX = GridRx + 34f;
+            float tx = GridRx + 78f, tw = GridRw - 98f;
+            DebugChiefInfoRows = 0; DebugChiefInfoSize = 99f;
+            for (int i = 0; i < g.lines.Count && i < 4; i++)
+            {
+                float cy = top + i * step + step * 0.5f - 6f;
+                Image ic = Img(_phase, icons[i], "Dessin " + (i + 1));
+                if (ic.sprite == null) ic.enabled = false;
+                Place(ic.rectTransform, iconX, cy, 56f, 56f);
+                ic.raycastTarget = false;
+                string line = g.lines[i];
+                bool warn = i == 2;
+                int cut = line.IndexOf(". ");
+                string rich = warn ? "<b>" + line + "</b>" : cut > 0 ? "<b>" + line.Substring(0, cut + 1) + "</b>" + line.Substring(cut + 1) : "<b>" + line + "</b>";
+                TextMeshProUGUI t = Txt(_phase, rich, 21, warn ? UiKit.Red : UiKit.Ink, false, TextAlignmentOptions.MidlineLeft);
+                t.textWrappingMode = TextWrappingModes.Normal;
+                t.enableAutoSizing = true; t.fontSizeMin = 15; t.fontSizeMax = 21;
+                t.lineSpacing = 2f;
+                PlaceTL(t.rectTransform, tx, top + i * step, tw, step - 12f);
+                t.ForceMeshUpdate();
+                DebugChiefInfoSize = Mathf.Min(DebugChiefInfoSize, t.fontSize);
+                DebugChiefInfoRows++;
+            }
+            if (g.acked) { WaitLine(_phase, "En attente des autres…", 612f, 1415f, 900f); return; }
+            Button b = KitButton(_phase, "bouton_jaune", "CONTINUER", 1415f, 616f, 300f, 66f, 24f, UiKit.Ink, () => PlayFlow(FK.MapAck));
+            DebugTarget("grid:ack", b.targetGraphic);
+        }
+
         private void GridInfoZone(F.FlowView f, F.GridV g, int me)
         {
+            DebugChiefInfoRows = 0;
+            if (GridChiefInfo(g)) { GridChiefInfoZone(g); return; }
             // Le faux Christ cosmique a sa carte (une caricature dessinée, sans nom ni photo) : elle se pose à gauche du texte.
             float tx = GridRx, tw = GridRw - 30f;
             F.GridCaseV here = g.cases.FirstOrDefault(c => c.x == g.x && c.y == g.y);
@@ -1190,7 +1267,7 @@ namespace Deck.UI
             PlaceTL(t.rectTransform, GridRx + 38f, y, w - 38f, 28f);
             TipOnText(t.rectTransform, "Déplacer la Porte", (left ? "Le possédé ne l'a pas encore fait. " : "Le possédé l'a déjà fait : plus jamais de la partie. ")
                 + "Une fois dans la partie, pendant le vote de direction, il peut faire partir la Porte de l'étage loin d'ici, sur une case que la table n'a pas vue. "
-                + "Les annonces tombent et on élit un nouveau Chef. Personne ne sait qui l'a fait.");
+                + (f.grid != null && f.grid.chiefPerFloor ? "Les annonces tombent, et le Chef doit relire la boule." : "Les annonces tombent et on élit un nouveau Chef.") + " Personne ne sait qui l'a fait.");
             DebugGridDoorLine = left ? "encore" : "fait";
         }
 

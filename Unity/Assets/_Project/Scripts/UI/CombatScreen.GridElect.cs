@@ -97,6 +97,13 @@ namespace Deck.UI
                     no.fontStyle = FontStyles.Italic;
                     Place(no.rectTransform, cx, ElectNoteY, 200f, 22f);
                 }
+                else if (g.conclave && s.player == g.chief)
+                {
+                    // le Conclave : le Chef en place est rééligible (sa carte reste nette et cliquable) ; voter pour lui, c'est le garder
+                    TextMeshProUGUI no = Txt(_phase, "Chef en place", 16, UiKit.Ink, true);
+                    no.fontStyle = FontStyles.Italic;
+                    Place(no.rectTransform, cx, ElectNoteY, 200f, 22f);
+                }
                 if (can && !voted)
                 {
                     int target = s.player;
@@ -119,7 +126,7 @@ namespace Deck.UI
 
             // une ligne sous le sol : ce qu'on fait, ou qui on attend ; à droite, le vote blanc (quelques mots soulignés et un petit bulletin)
             List<string> waiting = f.seats.Where(s => !s.ready && s.player != me).Select(s => ClueName(f, s.player, me)).ToList();
-            string hint = !voted ? "Clique la carte de celui que tu veux pour Chef."
+            string hint = !voted ? (g.conclave ? (g.chief == me ? "Tu es le Chef en place : vote pour un autre, ou blanc." : "Clique la carte de ton Chef : celle du Chef en place pour le garder.") : "Clique la carte de celui que tu veux pour Chef.")
                 : waiting.Count == 0 ? "Tout le monde a voté."
                 : (myVote == -1 ? "Tu votes blanc. " : "Ton bulletin est posé. ") + "On attend " + JoinEt(waiting) + ".";
             DebugElectHint = hint;

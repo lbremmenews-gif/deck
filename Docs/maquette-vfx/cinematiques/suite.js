@@ -300,4 +300,50 @@
 
   window.FILMS = window.FILMS || {};
   window.FILMS.suite_napoleon = { dur: 6, fps: 24, draw(c, t, opt) { scene(c, t, opt || {}); } };
+
+  // ---------------------------------------------------------------- les images de l'écran (Unity : UI/CombatScreen.Suite.cs)
+  //   node rendu.js pieces suite <Resources/Decors> <Resources/Ui>   → suite_chambre (décor plein écran, sans bulle), suite_porte, suite_lueur,
+  //                                                                    suite_tapis (le hall), et leurs .meta (un .meta déjà là est gardé)
+  //   node rendu.js pieces suite                                     → out/pieces_suite/ et un aperçu des pièces du hall
+  // Le hall (hall_carole) : tout au bout du couloir « CHAMBRES 101 À 144 », le mur du fond (x 480 à 548, y 343 à 480) reçoit une double porte
+  // dorée qui s'écaille, une petite couronne au linteau, de la lumière dessous ; un tapis rouge mangé aux mites remonte le couloir jusqu'à elle.
+  // Chaque pièce du hall est découpée à sa place d'écran (coin haut gauche, taille : HALLS) ; l'écran la repose au même endroit.
+  const HALLS = { suite_lueur: [424, 330, 180, 200], suite_porte: [478, 368, 72, 116], suite_tapis: [440, 474, 150, 132] };
+  function hallGlow() {
+    const c = G.ctx, g = c.createRadialGradient(514, 438, 6, 514, 438, 92);
+    g.addColorStop(0, 'rgba(255,214,120,0.62)'); g.addColorStop(0.45, 'rgba(240,180,80,0.26)'); g.addColorStop(1, 'rgba(240,180,80,0)');
+    c.fillStyle = g; c.fillRect(424, 330, 180, 200);
+  }
+  function hallDoor() {
+    // le chambranle doré, les deux battants, leurs panneaux, la dorure qui s'écaille (le bois sombre dessous), les poignées
+    begin(9500); shape([[486, 392], [542, 392], [542, 480], [486, 480]], GOLD2, 2.6);
+    begin(9501); shape([[490, 397], [513, 397], [513, 479], [490, 479]], GOLD, 2);
+    begin(9502); shape([[515, 397], [538, 397], [538, 479], [515, 479]], GOLD, 2);
+    [[493, 402, 510, 432], [518, 402, 535, 432], [493, 440, 510, 474], [518, 440, 535, 474]].forEach((b, i) => { begin(9503 + i); shape([[b[0], b[1]], [b[2], b[1]], [b[2], b[3]], [b[0], b[3]]], null, 1.3, true, GOLD2); });
+    [[497, 418, 3.2, 2.4], [532, 455, 3.6, 2.6], [506, 463, 2.4, 2], [524, 409, 2.6, 2]].forEach((b, i) => { begin(9510 + i); blob(b[0], b[1], b[2], b[3], WOOD2, 0.8); });
+    begin(9515); dot(510, 446, 2.2, ENAMEL); begin(9516); dot(518, 446, 2.2, ENAMEL);
+    // la lumière qui passe sous les battants
+    begin(9517); line([[491, 479], [537, 479]], 2.4, '#fff1c2', 0.9);
+    // la petite couronne au linteau
+    at(514, 384, 0, 1, () => { begin(9520); shape([[-11, 6], [-11, -3], [-6, 1], [0, -7], [6, 1], [11, -3], [11, 6]], GOLD, 1.8); begin(9521); dot(0, 2, 1.8, RED); });
+  }
+  function hallCarpet() {
+    // le tapis rouge : du seuil de la Suite (y 480) vers le hall, en perspective, bordé d'or, troué par les mites
+    begin(9530); shape([[501, 480], [527, 480], [568, 604], [460, 604]], ROBE, 2.2);
+    begin(9531); line([[504, 482], [468, 602]], 1.6, GOLD, 0.8); begin(9532); line([[524, 482], [560, 602]], 1.6, GOLD, 0.8);
+    [[512, 512, 2.4, 1.6], [497, 548, 3.2, 2], [530, 570, 3.6, 2.2], [508, 590, 2.6, 1.6]].forEach((b, i) => { begin(9533 + i); blob(b[0], b[1], b[2], b[3], '#2a2530', 0.6); });
+  }
+  function png(w, h, fn) { const cv = CN.canvas(w, h), x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); const o = G.ctx; G.ctx = x; G.u = 1; G.lwk = 1; G.t = 0; G.boil = 0; try { fn(x); } finally { G.ctx = o; } return cv.toDataURL('image/png'); }
+  const crop = (box, fn) => png(box[2], box[3], x => { x.translate(-box[0], -box[1]); fn(); });
+  function pieces() {
+    const r = {};
+    r['suite_lueur'] = crop(HALLS.suite_lueur, hallGlow);
+    r['suite_porte'] = crop(HALLS.suite_porte, hallDoor);
+    r['suite_tapis'] = crop(HALLS.suite_tapis, hallCarpet);
+    r['D:suite_chambre'] = png(1920, 1080, x => scene(x, 0, { noText: true }));
+    return r;
+  }
+  function hallSheet() { return png(1920, 1080, () => { hallGlow(); hallCarpet(); hallDoor(); }); }
+  window.PIECES = window.PIECES || {};
+  window.PIECES.suite = { pieces, hallSheet, HALLS };
 })();

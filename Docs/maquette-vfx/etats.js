@@ -206,6 +206,24 @@ const { chromium } = require('playwright'); const fs = require('fs'), path = req
       K.line(c, r, [[8, -20], [32, 6]], 9, RED, 1); K.line(c, r, [[32, -20], [8, 6]], 9, RED, 1);
     };
     mk('case_tresor', 128, 128, x => U.at(x, 64, 64, 1.05, () => CASES.tresor(x, K.rnd(13))));
+    // ---------- le Conclave (Chef de l'étage, demande de Loïc du 13 décembre au soir) : une petite chapelle fermée à clé, sa cheminée
+    // crache la fumée blanche (on revote pour le Chef). Murs crème, toit rouge, porte en ogive avec sa serrure, trois bouffées blanches.
+    CASES.conclave = (c, r) => {
+      // les murs, hauts et étroits, et le toit pointu
+      K.shape(c, r, [[-28, 2], [28, 2], [28, 46], [-28, 46]], CREAM, 6);
+      K.shape(c, r, [[-38, 6], [0, -24], [38, 6]], RED, 6);
+      // le clocheton sur le faîte : sa cloche jaune, sa flèche
+      K.shape(c, r, [[-9, -20], [9, -20], [9, -38], [-9, -38]], CREAM, 4);
+      K.blob(c, r, 0, -29, 4, 5, YELLOW, 2);
+      K.shape(c, r, [[-13, -36], [0, -54], [13, -36]], RED, 4);
+      // la cheminée sur le pan droit, devant le toit, et la fumée blanche qui monte en grossissant
+      K.shape(c, r, [[20, -10], [29, -10], [29, 4], [20, 4]], GREY, 4);
+      K.blob(c, r, 27, -19, 6, 5, CREAM, 3); K.blob(c, r, 35, -30, 8, 7, CREAM, 3); K.blob(c, r, 44, -43, 10, 8, CREAM, 3);
+      // la porte en ogive, fermée, sa serrure
+      K.shape(c, r, [[-11, 46], [-11, 26], [-7, 17], [0, 12], [7, 17], [11, 26], [11, 46]], '#3a2b2c', 5);
+      K.blob(c, r, 5, 34, 2.6, 2.6, YELLOW, 0);
+    };
+    mk('case_conclave', 128, 128, x => U.at(x, 64, 66, 1.05, () => CASES.conclave(x, K.rnd(17))));
     // ---------- la soucoupe de « L'Enlèvement » (Resources/Ovni/soucoupe.png) : fer-blanc, hublots jaunes, la trappe vert acide dessous ----------
     const TIN = '#b9c2c4', TIN2 = '#8b979b', ALIEN = '#a6d13c', GLASS = '#d7e7e4';
     const saucer = (c, r) => {
