@@ -89,6 +89,9 @@ namespace Deck.Rules.Arcana
         /// « Le Guichet » : chacun écrit un nom en secret ; nommé au moins NamingThreshold fois, on paie.
         public bool Naming;
         public int NamingThreshold = 2;
+        /// « La Cène » (avec Naming) : chacun tend son pain à un autre joueur, en secret. Chaque pain reçu rend Balance.CeneBread PV ; le possédé
+        /// peut empoisonner le sien (Spoiled.Label = son bouton) : celui qui le reçoit perd Balance.CenePoison PV à la place (ArcanaRun.ResolveBread).
+        public bool Bread;
         /// Événement de confiance (vote Designate) : ce qui arrive à la place d'Options[0] quand le désigné trahit.
         /// Seul le possédé peut trahir (VoteSession.SetSpoil), et cela lui coûte Balance.SpoilCost de Dîme, en secret.
         public VoteOption Spoiled;
@@ -214,7 +217,7 @@ namespace Deck.Rules.Arcana
 
         /// Les événements déjà joués dans cette partie, et le droit de proposer celui-ci (les uniques ne reviennent pas).
         public readonly HashSet<string> SeenEvents = new HashSet<string>();
-        public bool CanOffer(VoteEvent ev) => !(ev.Unique && SeenEvents.Contains(ev.Id));
+        public bool CanOffer(VoteEvent ev) => !(ev.Unique && SeenEvents.Contains(ev.Id)) && !(ev.Bread && (!Eyes || Party.Count < 3));
 
         public EventOutcome ResolveEvent(VoteEvent ev, VoteSession vote)
         {
@@ -315,6 +318,32 @@ namespace Deck.Rules.Arcana
                 }
             }
             if (o.Named.Count == 0) o.Lines.Add("Personne n'a été dénoncé deux fois. Il ne se passe rien, le guichet ferme.");
+            return o;
+        }
+
+        /// « La Cène » : gifts[joueur] = celui à qui il tend son pain. La table lit combien de pains chacun a reçus et qui a mordu dans le pain
+        /// empoisonné (Designated), jamais qui a tendu quoi. Le pain du possédé n'est empoisonné que s'il l'a voulu (poisoned).
+        public EventOutcome ResolveBread(VoteEvent ev, IDictionary<int, int> gifts, bool poisoned)
+        {
+            Balance b = Catalog.Balance;
+            var o = new EventOutcome();
+            SeenEvents.Add(ev.Id);
+            var got = new int[Party.Count];
+            int victim = -1;
+            foreach (KeyValuePair<int, int> g in gifts)
+            {
+                if (g.Value < 0 || g.Value >= Party.Count || g.Value == g.Key) continue;
+                if (poisoned && g.Key == Possessed) victim = g.Value; else got[g.Value]++;
+            }
+            o.Lines.Add("Pains reçus : " + string.Join(", ", Enumerable.Range(0, Party.Count).Select(i => Party[i].Name + " " + (got[i] + (i == victim ? 1 : 0)))) + ".");
+            for (int i = 0; i < Party.Count; i++) if (got[i] > 0) HealPlayer(i, got[i] * b.CeneBread);
+            if (victim >= 0)
+            {
+                Party[victim].Hp = Math.Max(1, Party[victim].Hp - b.CenePoison);
+                o.Designated = victim;
+                o.Lines.Add(Party[victim].Name + " a mordu dans un pain empoisonné : " + b.CenePoison + " PV de moins. Quelqu'un, à cette table, le lui a tendu en souriant.");
+            }
+            else o.Lines.Add("Tous les pains étaient bons : chacun regagne " + b.CeneBread + " PV par pain reçu.");
             return o;
         }
 

@@ -676,6 +676,17 @@ namespace Deck.Rules.Arcana
                     + "S'il était vraiment possédé, sa bourse secrète perd 1 Dîme (bon pour la table). S'il était innocent, la bourse du possédé gagne 1 Dîme (bon pour Melchisédech). "
                     + "Le guichet ne dit jamais si vous avez visé juste, ni qui a écrit quoi : vous voyez seulement combien de fois chacun a été dénoncé.",
                 Why = "Dénoncer a un vrai prix : dénoncé deux fois, on est maudit, et la bourse du possédé bouge selon qu'on a visé juste. Rien de public ne confirme le soupçon : le guichet ne démasque personne." });
+            // La Cène (refonte du possédé, 13 déc. : « certains événements doivent tirer parti du traître ») : seulement avec les trois yeux
+            // (ArcanaRun.CanOffer). Comme le Guichet, chacun nomme quelqu'un en secret ; ici on lui tend son pain (ArcanaRun.ResolveBread).
+            c.Add(new VoteEvent { Id = "cene", Name = "La Cène", Mode = VoteMode.Secret, Naming = true, Bread = true, Vocal = true, DiscussSeconds = 40,
+                Text = "Une longue table dressée au milieu de nulle part, treize couverts, une nappe trop blanche. Devant chaque assiette, un pain encore chaud. "
+                    + "Sur la carte du menu, une seule ligne : « Que chacun nourrisse son prochain. »",
+                Rules = "Chacun tend son pain, en secret, à un autre joueur. Chaque pain reçu rend " + c.Balance.CeneBread + " PV. Le possédé peut empoisonner le sien : "
+                    + "celui qui le mange perd " + c.Balance.CenePoison + " PV au lieu d'en gagner. On saura combien de pains chacun a reçus, et qui a mordu dans le pain empoisonné. "
+                    + "Jamais qui l'a tendu.",
+                Why = "Un geste qui sert toujours la table, et que le possédé retourne en secret. Le pain empoisonné ne dit pas qui l'a tendu, mais chacun sait à qui il a donné "
+                    + "le sien : on se demande des comptes, et si deux joueurs jurent avoir nourri celui qui n'a reçu qu'un pain, l'un des deux ment.",
+                Spoiled = Opt("Empoisonner mon pain", "Celui qui le reçoit perd " + c.Balance.CenePoison + " PV au lieu d'en gagner " + c.Balance.CeneBread + ".", "") });
             c.Add(new VoteEvent { Id = "marteau", Name = "Le Marteau", Mode = VoteMode.Designate, Vocal = true, DiscussSeconds = 45,
                 Text = "Un marteau de juge posé sur une souche, trop lourd pour une seule patte. Celui qui le soulève devra frapper quelqu'un.",
                 Why = "La table confie un pouvoir à un joueur, qui punit celui qu'il soupçonne. Si elle le confie au possédé, il frappe un innocent.",

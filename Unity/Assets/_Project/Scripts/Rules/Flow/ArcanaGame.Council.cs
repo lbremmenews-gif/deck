@@ -83,7 +83,11 @@ namespace Deck.Rules.Flow
         /// Le gardien du chapitre est tombé, les souvenirs et le trésor sont pris : le Conseil, puis le Carole Hotel.
         private void AfterGuardian()
         {
-            if (CouncilOn) StartCouncil(); else StartHotel(true);
+            if (CouncilOn) { StartCouncil(); return; }
+            // la grande carte sans Conseil : on remonte sur la carte (l'étage suivant), sans hôtel d'entre deux chapitres.
+            // les trois yeux : le Conseil n'existe plus, ses Atouts se trouvent derrière la Porte.
+            if (GridOn) { if (EyesOn) DoorAtouts(); BackToMap(); return; }
+            StartHotel(true);
         }
 
         private void StartCouncil()

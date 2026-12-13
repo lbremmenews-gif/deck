@@ -239,7 +239,7 @@ namespace Deck.Rules.Flow
                 case "tronc":
                     return "Un tronc d'église vissé au mur, fente vers le haut. Chacun y glisse en secret de 0 à " + TroncMaxPains + " pains (" + TroncPainPrice
                         + " pièces le pain). S'il y en a " + TroncGoal + " ou plus, toute la table récupère " + TroncHeal
-                        + " PV et le plus généreux gagne un bon pour la Taupe. Sinon, tout est perdu et la Dîme monte. Chacun verra la patte de son voisin de gauche, et de lui seul.";
+                        + " PV et le plus généreux gagne un bon pour la Taupe. Sinon, tout est perdu et " + (EyesOn ? "un œil de Melchisédech déjà ouvert se rouvre" : "la Dîme monte") + ". Chacun verra la patte de son voisin de gauche, et de lui seul.";
                 case "corde":
                     return _trialStage == 0
                         ? "Un puits, une corde, un sac au fond. Il faut deux volontaires encordés l'un à l'autre. Désignez-les : les deux plus nommés descendent."
@@ -317,8 +317,8 @@ namespace Deck.Rules.Flow
             }
             else
             {
-                Run.DimeGauge++; if (Run.Possessed >= 0) Run.Dime++;
-                lines.Add("Pas assez. Le tronc garde tout, et la Dîme monte d'un cran.");
+                TableSlip();
+                lines.Add("Pas assez. Le tronc garde tout, et " + (EyesOn ? "un œil de Melchisédech déjà ouvert se rouvre." : "la Dîme monte d'un cran."));
                 Narrate("dime_monte");
             }
             lines.Add("Chacun a vu la patte de son voisin de gauche. À lui de dire ce qu'il a vu.");
@@ -367,8 +367,8 @@ namespace Deck.Rules.Flow
                 if (db) Crumb(b, CrumbRopeDropped);
                 if (da && db)
                 {
-                    Run.DimeGauge++; if (Run.Possessed >= 0) Run.Dime++;
-                    lines.Add("Les deux ont lâché. Le sac est resté au fond, et la Dîme monte d'un cran.");
+                    TableSlip();
+                    lines.Add("Les deux ont lâché. Le sac est resté au fond, et " + (EyesOn ? "un œil de Melchisédech déjà ouvert se rouvre." : "la Dîme monte d'un cran."));
                 }
                 else
                 {

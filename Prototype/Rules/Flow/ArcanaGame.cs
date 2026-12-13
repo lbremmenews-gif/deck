@@ -64,6 +64,8 @@ namespace Deck.Rules.Flow
         private VoteEvent _ev;
         private VoteSession _evVote;
         private int[] _evBallot = new int[0];
+        /// La Cène : le possédé a empoisonné son pain (décidé en secret pendant le vote, comme un événement de confiance).
+        private bool _cenePoison;
         private bool _extraCast;
         private int _evStage;
         private bool _evSecret;
@@ -1049,7 +1051,7 @@ namespace Deck.Rules.Flow
             Phase = FlowPhase.Event;
             _evSecret = secret; if (secret) Narrate("zone_secrete");
             _evStage = 0; _chest = null; _insignes = null; _insigneFor = -1; _eventCardTier = -1; _eventCardsFor = null;
-            _extraCast = false;
+            _extraCast = false; _cenePoison = false;
             _evLines.Clear();
             _evCard = null;
             _evBallot = Enumerable.Repeat(-2, N).ToArray();
@@ -1147,6 +1149,8 @@ namespace Deck.Rules.Flow
             }
             if (it.Kind == IntentKind.Spoil)
             {
+                // La Cène : le possédé empoisonne (ou non) son pain, tant que tout le monde n'a pas tendu le sien
+                if (_ev.Bread) { if (_evStage != 0 || p != Run.Possessed) return false; _cenePoison = it.a != 0; return true; }
                 // événement de confiance : le possédé décide en secret, pendant le vote, de gâcher la récompense s'il est désigné
                 if (_evStage != 0 || _evVote == null || _ev.Spoiled == null || p != Run.Possessed) return false;
                 return _evVote.SetSpoil(p, it.a != 0);
@@ -1162,11 +1166,19 @@ namespace Deck.Rules.Flow
             if (it.Kind != IntentKind.VoteEvent) return false;
             if (_ev.Naming)
             {
-                if (it.a < -1 || it.a >= N || it.a == p) return false;
+                if (it.a < (_ev.Bread ? 0 : -1) || it.a >= N || it.a == p) return false;   // La Cène : son pain va forcément à un autre
                 _evBallot[p] = it.a;
                 if (_evBallot.Any(b => b == -2)) return true;
                 var names = new Dictionary<int, int>();
                 for (int i = 0; i < N; i++) names[i] = _evBallot[i];
+                if (_ev.Bread)
+                {
+                    EventOutcome bread = Run.ResolveBread(_ev, names, _cenePoison && Run.Possessed >= 0);
+                    _evLines.AddRange(bread.Lines);
+                    Narrate(bread.Designated >= 0 ? "cene_poison" : "cene_bonne");
+                    FinishEvent(-1);
+                    return true;
+                }
                 EventOutcome o = Run.ResolveNaming(_ev, names);
                 _evLines.AddRange(o.Lines);
                 if (o.Named.Count == 0) Narrate("vote_desaccord");
@@ -2231,7 +2243,7 @@ namespace Deck.Rules.Flow
                 if (_ev.Options.Count > 0 && string.IsNullOrEmpty(_ev.Rules)) e.text += " " + _ev.Options[0].Text;
                 for (int i = 0; i < N; i++)
                     e.options.Add(new OptionV { index = i, label = Run.Party[i].Name, text = Run.Party[i].ClassId, allowed = !_ev.Naming || i != seat });
-                if (_ev.Naming) e.options.Add(new OptionV { index = -1, label = "Rien à déclarer", text = "" });
+                if (_ev.Naming && !_ev.Bread) e.options.Add(new OptionV { index = -1, label = "Rien à déclarer", text = "" });
             }
             else if (_ev.Doors && _doorOrder != null && seat >= 0 && seat < _doorOrder.Length)
                 foreach (int i in _doorOrder[seat])
@@ -2253,6 +2265,8 @@ namespace Deck.Rules.Flow
             }
             e.rules = _ev.Rules ?? ""; e.beforeCombat = _ev.BeforeCombat;
             if (seat == Run.Possessed && _ev.Spoiled != null && _evStage == 0 && _evVote != null) { e.canSpoil = true; e.spoil = _evVote.Spoil; e.spoilLabel = _ev.Doors || _ev.Ordeal || _ev.ColdBlood ? _ev.Spoiled.Label : ""; }
+            // La Cène : le bouton du possédé pour empoisonner son pain (pas de vote ouvert : c'est un tour de noms, comme le Guichet)
+            if (seat == Run.Possessed && _ev.Bread && _evStage == 0) { e.canSpoil = true; e.spoil = _cenePoison; e.spoilLabel = _ev.Spoiled.Label; }
             // L'Onction : seul le possédé sait quelle fiole est la bonne (tirée à l'ouverture du vote).
             if (_ev.Vials && seat == Run.Possessed && _evStage == 0)
                 foreach (OptionV o in e.options) if (o.index == Run.VialGood) o.text = "Tu le sais, toi : c'est la bonne. " + o.text;

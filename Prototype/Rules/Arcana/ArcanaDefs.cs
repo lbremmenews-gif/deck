@@ -466,9 +466,9 @@ namespace Deck.Rules.Arcana
         public int VoiceCharges = 3;
         /// Les trois yeux de Melchisédech (refonte du possédé du 13 décembre, ArcanaEyes.cs). L'Œil qui frappe : +EvilEyePercent % aux coups
         /// sur le héros visé, ce tour-là (100 : double dégâts). L'Œil qui réveille : l'ange visé regagne WakePercent % de la vie qu'il a perdue.
-        /// La Cène : CeneBread PV par morceau de pain, CenePoison PV de moins pour le morceau empoisonné.
+        /// La Cène : CeneBread PV par pain reçu, CenePoison PV de moins pour le pain empoisonné du possédé.
         public int EvilEyePercent = 100, WakePercent = 50;
-        public int CeneBread = 6, CenePoison = 6;
+        public int CeneBread = 6, CenePoison = 10;
         /// Les PV de base de Melchisédech avec les trois yeux (FinalHp sinon) : plus de Règne, d'Alliance, de Dîme ni de Sceaux ;
         /// à la place, les yeux qui lui restent, dans sa main dès le premier tour.
         public int EyesFinalHp = 900;
