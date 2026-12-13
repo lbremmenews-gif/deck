@@ -730,6 +730,7 @@ namespace Deck.UI
                     Check(Screen.DebugClueScreen == "depositions", "les dépositions ont leur écran");
                     Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return null; yield return Shot("../indices/unity_depositions.png");
                     yield return GuideOverlay("depositions", "depositions");
+                    yield return GuideOverlay("tribunal_tableau", "tribunal_tableau"); // le trait d'encre vers l'icône du tableau d'enquête
                     _c.StepSeat(me);
                     if (_c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase == 5 && v.flow.tribunal.stage == 1))
                     {

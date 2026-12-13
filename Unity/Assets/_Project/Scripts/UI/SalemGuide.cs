@@ -118,6 +118,7 @@ namespace Deck.UI
             public float w;          // largeur (0 : W) ; Salem compris
             public bool reader;      // posée dans la bande du Lecteur (combat) : sa phrase attend sous la bulle
             public bool strip;       // une bande basse sur une ligne ou deux (66 de haut), pour les écrans pleins : Salem dépasse au-dessus, à gauche
+            public string okLabel;   // le bouton de droite (vide : « COMPRIS ») ; « OUVRIR LE TABLEAU » au tribunal
             public bool catIn;       // bande : Salem assis dedans, en petit (sous la barre du haut, il n'a pas la place de dépasser)
 
             public Tip At(float nx, float ny, bool nbottom) => new Tip { key = key, text = text, x = nx, y = ny, bottom = nbottom, w = w, reader = false };
@@ -191,6 +192,9 @@ namespace Deck.UI
             // la Veillée : en haut à droite, sur la lune (décor) et la fin de la phrase d'aide ; « Nuit 1 » (x 1090), le carnet (y 268) et les fiches du bas libres
             new Tip { key = "veillee", x = 1180f, y = 70f, w = 720f, text = "La Veillée : la Taupe répond en secret, dans ton carnet. Une piste peut mentir." },
             // les dépositions : la page de droite est vide au-dessus du banc (cartes jusqu'à x 1165, banc à y 555)
+            // le tribunal, avant tout le reste (demande de Loïc du 13 déc.) : Salem montre le tableau d'enquête (un trait d'encre vers son icône,
+            // dans la barre du haut) et le bouton de la bulle l'ouvre. Même place que les dépositions, la page de droite vide au-dessus du banc.
+            new Tip { key = "tribunal_tableau", x = 1170f, y = 300f, okLabel = "OUVRIR LE TABLEAU", text = "C'est le tribunal. Ouvre ton tableau d'enquête, là-haut : tes fiches de la Taupe, les procès-verbaux, tes soupçons. À toi de voir si tu montres une fiche à quelqu'un, ou si tu la gardes." },
             new Tip { key = "depositions", x = 1170f, y = 300f, text = "Le tribunal commence. Chacun peut poser devant la table une fiche de la Taupe, vraie ou fausse, ou ne rien poser. Elles seront toutes retournées en même temps." },
             // le vote : en haut, sur le titre et la phrase d'aide (elle dit la même chose), au-dessus du compte des bulletins (y 280) ;
             // les cartes des héros (y 400 à 720), la fiche blanche et les fiches du bas (y 805) restent libres. Deux lignes : la bulle est large (x 540 à 1400, la pendule à x 1497).
@@ -245,11 +249,13 @@ namespace Deck.UI
 
             // en bas : couper le guide (à gauche, discret), et « compris » (à droite)
             float by = h - 16f - 50f;
+            string okText = string.IsNullOrEmpty(tip.okLabel) ? "COMPRIS" : tip.okLabel;
+            float okW = Mathf.Max(170f, 40f + okText.Length * 13f);
             if (onOff != null)
             {
                 Image off = Box(root, "Ne plus m'aider", new Color(0f, 0f, 0f, 0f));
                 // bulle étroite : le bouton s'arrête avant « COMPRIS »
-                TL(off.rectTransform, textX - 6f, by, Mathf.Min(230f, bw - pad - 170f - (textX - 6f) - 6f), 50f);
+                TL(off.rectTransform, textX - 6f, by, Mathf.Min(230f, bw - pad - okW - (textX - 6f) - 6f), 50f);
                 TextMeshProUGUI offT = Label(off.transform, art, "<u>NE PLUS M'AIDER</u>", 15f, UiKit.Muted, true, TextAlignmentOptions.MidlineLeft);
                 offT.characterSpacing = 3f; UiKit.Stretch(offT.rectTransform); offT.margin = new Vector4(6f, 0f, 0f, 0f);
                 Click(off, onOff);
@@ -259,8 +265,8 @@ namespace Deck.UI
             Image ok = Box(root, "Compris", kit != null ? Color.white : UiKit.Ochre);
             ok.sprite = kit;
             if (kit == null) UiKit.InkOutline(ok.gameObject, 3f);
-            TL(ok.rectTransform, bw - pad - 170f, by, 170f, 50f);
-            TextMeshProUGUI okT = Label(ok.transform, art, "COMPRIS", 18f, UiKit.Ink, true, TextAlignmentOptions.Center);
+            TL(ok.rectTransform, bw - pad - okW, by, okW, 50f);
+            TextMeshProUGUI okT = Label(ok.transform, art, okText, 18f, UiKit.Ink, true, TextAlignmentOptions.Center);
             okT.characterSpacing = 3f; UiKit.Stretch(okT.rectTransform);
             if (kit != null) okT.margin = new Vector4(8f, 0f, 14f, 8f); // les boutons du kit portent leur ombre en bas à droite
             Click(ok, onOk);
