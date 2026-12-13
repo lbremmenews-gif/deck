@@ -109,6 +109,14 @@ namespace Deck.UI
 
             ShadowRule(panel, lx, 246f, lw);
             var low = new List<string> { "<i><color=#b9ac8f>À la Porte, un œil qui n'a pas servi se referme pour rien. Au nouvel étage, ceux qui te restent se rouvrent.</color></i>" };
+            // les quatre sabotages remis à côté des yeux (13 décembre au soir) : ils se jouent au bas de la carte, une ligne ici pour s'en souvenir
+            if (f.grid != null && f.grid.on && f.grid.sabotagesLeft >= 0)
+            {
+                low.Add("<size=40%> </size>");
+                low.Add("<color=#c2412b><b><cspace=0.04em>TES QUATRE SABOTAGES</cspace></b></color>  " + (f.grid.sabotagesLeft > 0
+                    ? "au bas de la carte, pendant le vote : encore " + f.grid.sabotagesLeft + " dans la partie."
+                    : "tous partis."));
+            }
             if (s.finalNotes.Count > 0) { low.Add("<size=40%> </size>"); low.Add("<color=#c2412b><b><cspace=0.04em>POUR LE DERNIER COMBAT</cspace></b></color>"); low.AddRange(s.finalNotes.Select(x => "<color=#e0ac35>•</color> " + x)); }
             if (f.clues)
             {

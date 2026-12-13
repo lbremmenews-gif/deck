@@ -4314,11 +4314,14 @@ namespace Deck.UI
                 for (int i = 0; i < n; i++)
                 {
                     yield return Move(Screen.DebugHandPos(i) + new Vector2(0f, -100f));
-                    yield return new WaitForSecondsRealtime(0.35f);
+                    // attendre le survol en temps réel (5e passage du 13 déc. : juste après l'entracte, le jeu rame et 0,35 s ne suffisait pas)
+                    { float th = Time.realtimeSinceStartup; yield return new WaitForSecondsRealtime(0.35f); while (Screen.DebugHoverSlot != i && Time.realtimeSinceStartup - th < 1.5f) yield return null; }
                     if (Screen.DebugHoverSlot == i) hovered++; else missed.Add(i + "→" + Screen.DebugHoverSlot + " @" + Screen.DebugHandPos(i).ToString("0") + " vise " + Screen.DebugAimingCard);
                 }
                 yield return Move(new Vector2(960f, 300f));
                 yield return new WaitForSecondsRealtime(0.5f);
+                // plus aucune carte survolée avant de mesurer les bords : une voisine survolée écarte les autres de 20 à 46 px
+                { float tr = Time.realtimeSinceStartup; while (Screen.DebugHoverSlot >= 0 && Time.realtimeSinceStartup - tr < 1.5f) yield return null; }
                 Debug.Log("[CLIC] main de " + n + " cartes : écart mini " + minGap.ToString("0") + ", " + hovered + "/" + n + " survolées" + (missed.Count > 0 ? " (ratées : " + string.Join(", ", missed) + ")" : "") + ", gauche " + Screen.DebugHandPos(0).x.ToString("0") + ", droite " + Screen.DebugHandPos(n - 1).x.ToString("0"));
                 Check(hovered == n, "main de " + n + " cartes : chaque carte se survole (" + hovered + "/" + n + ")");
                 if (n <= 8) Check(minGap >= 190f, "main de " + n + " cartes : pas de recouvrement (écart " + minGap.ToString("0") + ")");

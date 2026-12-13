@@ -33,6 +33,8 @@ namespace Deck.UI
         {
             DebugGridRose = true;
             int mine = me >= 0 && me < g.votes.Count ? g.votes[me] : -2;
+            // « Le Chef tranche » : la rose ne se clique que chez le Chef ; les autres la lisent (ce qu'il y a derrière chaque branche)
+            bool route = g.chiefDecides && g.chief >= 0, pick = !route || g.chief == me;
             float k = RoseSize / 300f, tip = 136f * k;
             // la branche qu'on montre : un lavis rouge sous la rose
             if (mine >= 0 && mine < 4)
@@ -44,7 +46,7 @@ namespace Deck.UI
             var hover = new Image[4];
             for (int d = 0; d < 4; d++)
             {
-                if (!g.dirs.Contains(d) || d == mine) continue;
+                if (!g.dirs.Contains(d) || d == mine || !pick) continue;
                 hover[d] = Img(_phase, "rose_rouge_" + d, "Survol " + GridDirNames[d]);
                 Place(hover[d].rectTransform, RoseX, RoseY, RoseSize, RoseSize);
             }
@@ -67,7 +69,8 @@ namespace Deck.UI
                 float sx = d == 1 ? 1f : d == 3 ? -1f : 0f, sy = d == 2 ? 1f : d == 0 ? -1f : 0f;
                 Image hit = GridBox(_phase, new Color(1f, 1f, 1f, 0f), "Aller " + GridDirNames[d]);
                 Place(hit.rectTransform, RoseX + sx * (tip * 0.62f + 14f), RoseY + sy * (tip * 0.62f + 14f), vertical ? 96f : tip + 40f, vertical ? tip + 40f : 96f);
-                if (can)
+                if (!pick) hit.raycastTarget = false;
+                if (can && pick)
                 {
                     MakeClickable(hit, () => PlayFlow(FK.MapMove, dd));
                     if (hover[d] != null)
@@ -115,6 +118,7 @@ namespace Deck.UI
                     }
                 }
             }
+            if (route) { GridRouteHint(f, g, me, pick); return; }
             TextMeshProUGUI hint = Txt(_phase, mine >= 0 ? "Tu montres le " + GridDirNames[mine].ToLowerInvariant() + ". Tu peux encore changer." : "Clique une branche de la rose, ou une case voisine sur la carte.", 16, CountGrey, false, TextAlignmentOptions.TopLeft);
             hint.fontStyle = FontStyles.Italic;
             hint.textWrappingMode = TextWrappingModes.Normal;

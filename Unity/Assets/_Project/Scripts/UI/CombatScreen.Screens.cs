@@ -601,6 +601,8 @@ namespace Deck.UI
         {
             // un avis de la carte (Un ange majeur, le Trésor, le Sacre…) se lit dans son lieu, en plein écran (CombatScreen.MapScenes.cs)
             if (DrawNoticeScene(seat, notice)) return;
+            // « Je conteste ! » : la boule montrée à toute la table et le tampon MENTEUR ou VRAI (CombatScreen.Contest.cs)
+            if (DrawContestCard(seat, notice)) return;
             // le compte rendu d'un vote : en images, avec peu de mots (CombatScreen.Report.cs)
             if (DrawReportCard(seat, notice)) return;
             DebugNoticeSceneId = "";

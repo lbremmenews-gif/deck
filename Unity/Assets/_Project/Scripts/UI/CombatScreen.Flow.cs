@@ -109,6 +109,7 @@ namespace Deck.UI
             DrawFez(v, f, newLines, animate);
             DevilLines(newLines); // le Diable de la chambre 145, à l'oreille (CombatScreen.Devil.cs)
             SuiteLines(newLines); // Napoléon : la couronne achetée, ou vendue (CombatScreen.Suite.cs)
+            EnvelopeLines(newLines); // l'enveloppe du Carole Hotel : partie, ou arrivée (CombatScreen.Envelope.cs)
             DrawAbduction(f, newLines, v.playerId);
             DrawTrophy(f, newLines, v.playerId); // le possédé révélé vient d'être vaincu : le trophée (CombatScreen.Trophy.cs)
             DrawOmen(newLines);
@@ -697,7 +698,7 @@ namespace Deck.UI
             _vocalT = null;
             _bottomNotes.Clear();
             var phase = (F.FlowPhase)f.phase;
-            if (phase != F.FlowPhase.Hotel) { _pendingBuy = -1; _hotelView = 0; _upPick = -1; _hotelArrived = false; SlotLeave(); DevilLeave(); SuiteLeave(); TrimReset(); }
+            if (phase != F.FlowPhase.Hotel) { _pendingBuy = -1; _hotelView = 0; _upPick = -1; _hotelArrived = false; SlotLeave(); DevilLeave(); SuiteLeave(); EnvelopeLeave(); TrimReset(); }
             if (_arriveKey.Length > 0 && !_arriveKey.StartsWith(phase.ToString(), StringComparison.Ordinal)) _arriveKey = ""; // l'entrée en marchant d'un lieu (CombatScreen.Walk.cs) se rejoue à la prochaine visite
             if (phase == F.FlowPhase.Map || phase == F.FlowPhase.Event || phase == F.FlowPhase.Hotel) _fiolesFound.Clear();
             if (phase != F.FlowPhase.Reward) { _rewardSeen = false; _rewardIntroDone = false; }
