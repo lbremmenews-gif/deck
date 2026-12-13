@@ -13,6 +13,8 @@ namespace Deck.UI
     {
         public int columns = 4, rows = 6, frames = 24;
         public float fps = 12f;
+        /// <summary>Vrai : la planche ne suit plus l'horloge, l'appelant montre lui-même ses images (Show) ; ex. l'action de la carte de Napoléon.</summary>
+        public bool hold;
         private RawImage _img;
         private int _shown = -1;
 
@@ -29,7 +31,7 @@ namespace Deck.UI
             return p;
         }
 
-        private void Update() => Show(Mathf.FloorToInt(Time.realtimeSinceStartup * fps));
+        private void Update() { if (!hold) Show(Mathf.FloorToInt(Time.realtimeSinceStartup * fps)); }
 
         public void Show(int frame)
         {

@@ -6613,7 +6613,7 @@ namespace Deck.UI
                 yield return Shot(dir + "unity_yeux_03e_porte_deplacee_avis.png");
                 _c.SelectSeat(poss);
                 bool back = _c.AdvanceUntil(poss, v => v.over || (v.hasFlow && v.flow.phase == Move), 3000) && !View(poss).over;
-                Check(back, "lot YX : après l'avis et l'élection d'un nouveau Chef, la table revient au vote de direction (phase " + View(poss).flow.phase + ")");
+                Check(back, "lot YX : après l'avis (le Chef de l'étage relit la boule), la table revient au vote de direction (phase " + View(poss).flow.phase + ")");
                 _c.SelectSeat(poss); yield return BeauCalm(1.0f);
                 Check(Screen.DebugGridDoorButton == "fait" && View(poss).flow.secret.doorMove.used, "lot YX : le bouton du possédé dit maintenant « fait » (« " + Screen.DebugGridDoorButton + " »)");
                 _c.SelectSeat(other); yield return BeauCalm(1.0f);
@@ -6765,7 +6765,7 @@ namespace Deck.UI
             GameLaunch.Requested = req0; GameLaunch.ClassId = cls0; _c.fullGame = full;
         }
 
-        private static readonly string[] ChefUi = { "case_conclave", "suite_porte", "suite_lueur", "suite_tapis" };
+        private static readonly string[] ChefUi = { "case_conclave", "suite_porte", "suite_lueur", "suite_tapis", "suite_a_vendre", "suite_vendu", "suite_lustre" };
         private static readonly string[] ChefSons = { "suite_fanfare", "suite_porte", "suite_couronne" };
 
         /// <summary>
@@ -6782,7 +6782,8 @@ namespace Deck.UI
             Deck.Authority.ArcanaAuthority.GrandMapMode = true; Deck.Authority.ArcanaAuthority.BallTimer = false;
             var missingArt = ChefUi.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
             if (Resources.Load<Texture2D>("Decors/suite_chambre") == null) missingArt.Add("Decors/suite_chambre");
-            Check(missingArt.Count == 0, "lot CF : les 5 dessins du Conclave et de la Suite se chargent" + (missingArt.Count > 0 ? " (manquent : " + string.Join(", ", missingArt) + ")" : ""));
+            if (Resources.Load<Texture2D>("CardFlips/flip_napoleon") == null) missingArt.Add("CardFlips/flip_napoleon");
+            Check(missingArt.Count == 0, "lot CF : les 9 dessins du Conclave et de la Suite (carte de Napoléon comprise) se chargent" + (missingArt.Count > 0 ? " (manquent : " + string.Join(", ", missingArt) + ")" : ""));
             var missingSfx = ChefSons.Where(k => Resources.Load<AudioClip>("Audio/Sons/" + k) == null).ToList();
             Check(missingSfx.Count == 0, "lot CF : les 3 bruits de la Suite se chargent" + (missingSfx.Count > 0 ? " (manquent : " + string.Join(", ", missingSfx) + ")" : ""));
             _c.NewGame(31);
@@ -6850,6 +6851,7 @@ namespace Deck.UI
             yield return new WaitForSecondsRealtime(0.6f);
             Check(Screen.DebugHotelView == 5 && Screen.DebugSuiteScreen && Screen.DebugSuiteBuyButton && Screen.DebugSuiteLabel.StartsWith("SE COURONNER"),
                 "lot CF : la Suite de Napoléon, le bouton « " + Screen.DebugSuiteLabel + " » (vue " + Screen.DebugHotelView + ")");
+            Check(Screen.DebugSuiteCard, "lot CF : la carte de tarot « IV · NAPOLÉON » est debout dans la Suite");
             yield return Shot(dir + "unity_suite_chambre.png");
             int gold0 = run.Party[buyer].Gold, goldT = run.Party[T].Gold;
             Vector2 buyAt = Screen.DebugTargetStage("suite:acheter");
@@ -6858,6 +6860,10 @@ namespace Deck.UI
             Check(game.Grid.Chief == T && run.Party[buyer].Gold == gold0 && Screen.DebugSuiteLabel.StartsWith("VRAIMENT"), "lot CF : un premier clic demande « vraiment ? » et n'achète rien (« " + Screen.DebugSuiteLabel + " »)");
             yield return Click(buyAt);
             yield return new WaitForSecondsRealtime(0.9f);
+            Check(Screen.DebugSuiteCardAction, "lot CF : au second clic, la carte de Napoléon joue son action (la couronne rayonne)");
+            yield return Shot(dir + "unity_suite_carte_action.png");
+            { float ta = Time.realtimeSinceStartup; while (Screen.DebugSuiteCardAction && Time.realtimeSinceStartup - ta < 5f) yield return null; }
+            Check(!Screen.DebugSuiteCardAction, "lot CF : puis la carte reprend son repos en boucle");
             Check(game.Grid.Chief == buyer && run.Party[buyer].Gold == gold0 - game.Suite.Price && run.Party[T].Gold == goldT + game.Suite.Share && Screen.DebugSuiteLabel == "TU ES CHEF DE L'ÉTAGE",
                 "lot CF : le second clic couronne : Chef de l'étage, " + game.Suite.Price + " pièces payées, " + game.Suite.Share + " au Chef déchu (« " + Screen.DebugSuiteLabel + " »)");
             yield return Shot(dir + "unity_suite_couronne.png");
