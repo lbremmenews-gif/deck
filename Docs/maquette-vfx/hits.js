@@ -176,7 +176,7 @@
 
   // la tête du chien de profil, tournée vers la droite : charnière de la mâchoire en 0, 0 ; o = ouverture (radians) ; t = l'hélice qui tourne
   const dogHead = (ctx, r, o, t) => {
-    K.shape(ctx, r, [[-120, -60], [-30, 20], [-50, 170], [-420, 240], [-460, -20]], FLESH, 7);                     // le cou
+    K.shape(ctx, r, [[-120, -60], [-30, 20], [-50, 150], [-300, 200], [-330, -10]], FLESH, 7);                     // le cou (court : il ne couvre pas l'ange voisin)
     K.shape(ctx, r, [[-160, -40], [-112, -26], [-124, 160], [-176, 150]], RED, 6);                                // le collier
     [-10, 40, 90, 136].forEach(y => K.shape(ctx, r, [[-166, y - 12], [-198, y], [-168, y + 12]], YELLOW, 3.5));    // ses pointes
     K.blob(ctx, r, -60, -84, 122, 100, FLESH, 7);                                                                 // le crâne
@@ -210,17 +210,18 @@
     at(ctx, cx, cy - 102, 0.12 * sp, 1, () => { K.blob(ctx, r, -w * 0.55, 0, w * 0.55, 11, YELLOW, 5); K.blob(ctx, r, w * 0.55, 0, w * 0.55, 11, RED, 5); });
     K.blob(ctx, r, cx, cy - 102, 9, 9, CREAM, 4);
   };
-  const BITE = [[250, 452, 0], [276, 450, 0], [302, 449, 0], [328, 449, 0], [354, 450, 0], [384, 452, 1], [258, 496, 0], [284, 498, 0], [310, 499, 0], [336, 498, 0], [366, 496, 1]];
+  const BITE = [[262, 461, 0], [282, 460, 0], [302, 459, 0], [322, 459, 0], [342, 460, 0], [366, 461, 1], [266, 487, 0], [286, 488, 0], [306, 488, 0], [326, 487, 0], [352, 486, 1]];
+  const HK = 0.74;   // la tête à 74 % : en jeu, à 100 %, elle couvrait les anges voisins (captures du PC, 13 déc.)
   H.morsure = (ctx, f, r) => {
-    const hx = key(f, [[0, -130], [1, 20], [2, 130], [3, 196], [4, 192], [5, 202], [6, 194], [7, 150], [8, -40], [9, -320]]),
+    const hx = key(f, [[0, -60], [1, 70], [2, 170], [3, 236], [4, 232], [5, 242], [6, 234], [7, 190], [8, 40], [9, -220]]),
           o = key(f, [[0, 0.5], [1, 0.8], [2, 1.0], [3, 0], [6, 0.02], [7, 0.6], [8, 0.4], [9, 0.3]]),
           rot = f === 4 ? -0.07 : f === 5 ? 0.07 : f === 6 ? -0.04 : 0, hy = 474 + (f === 4 ? -6 : f === 5 ? 6 : 0);
     // les trous des dents, quand il lâche ; la bave qui tombe
     if (f >= 7) fade(ctx, key(f, [[7, 1], [9, 1], [11, 0]]), () => BITE.forEach(q => { K.blob(ctx, r, q[0], q[1], q[2] ? 10 : 7, q[2] ? 13 : 9, INK, 0); if (q[2]) { K.line(ctx, r, [[q[0], q[1] + 6], [q[0] + 1, q[1] + 6 + key(f, [[7, 8], [11, 40]])]], 6, INK, 0.3); K.line(ctx, r, [[q[0], q[1] + 6], [q[0] + 1, q[1] + 4 + key(f, [[7, 8], [11, 40]])]], 3, RED, 0.3); } }));
-    if (f === 3) { star(ctx, r, 400, 470, 1.5, YELLOW); star(ctx, r, 230, 470, 0.8, YELLOW); }
+    if (f === 3) { star(ctx, r, 386, 474, 1.3, YELLOW); star(ctx, r, 262, 474, 0.6, YELLOW); }
     if (f >= 4 && f <= 6) [[208, 300, -0.5], [430, 290, 0.5], [214, 650, 0.5], [436, 660, -0.5]].forEach(q => at(ctx, q[0], q[1], q[2], 1, () => { K.line(ctx, r, [[-22, -8], [22, -8]], 5, INK, 0.3); K.line(ctx, r, [[-14, 8], [14, 8]], 5, INK, 0.3); }));
-    if (f >= 4 && f <= 10) fade(ctx, key(f, [[4, 1], [10, 0]]), () => [[340, 0], [300, 1]].forEach((q, i) => { const y = 524 + (f - 4) * (26 + i * 8); K.line(ctx, r, [[q[0], 512], [q[0] + 2, y - 10]], 5, WATER, 0.3); K.blob(ctx, r, q[0] + 2, y, 8, 11, WATER, 3); }));
-    if (f <= 8) { if (f <= 2) streaks(ctx, r, hx - 140, hy - 40, 200, 4, 0, 40); at(ctx, hx, hy, rot, 1, () => dogHead(ctx, r, o, f * 1.7)); }
+    if (f >= 4 && f <= 10) fade(ctx, key(f, [[4, 1], [10, 0]]), () => [[330, 0], [296, 1]].forEach((q, i) => { const y = 512 + (f - 4) * (26 + i * 8); K.line(ctx, r, [[q[0], 500], [q[0] + 2, y - 10]], 5, WATER, 0.3); K.blob(ctx, r, q[0] + 2, y, 8, 11, WATER, 3); }));
+    if (f <= 8) { if (f <= 2) streaks(ctx, r, hx - 140, hy - 40, 200, 4, 0, 40); at(ctx, hx, hy, rot, HK, () => dogHead(ctx, r, o, f * 1.7)); }
   };
   INFO.morsure = { nom: 'La Morsure', quoi: 'la tête du chien arrive de la gauche, gueule ouverte, mord la carte, la secoue et la lâche : il reste les trous des dents' };
 
