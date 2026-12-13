@@ -325,7 +325,7 @@ namespace Deck.UI
     /// Le nom du fichier de chaque film, d'après les héros de la table (voir lot.py dans l'atelier) :
     /// intro_&lt;clé&gt;, fusion_&lt;clé&gt;_&lt;possédé&gt;, fin_&lt;clé&gt;_&lt;possédé&gt;, revelation_&lt;clé&gt;_&lt;possédé&gt;,
     /// delivrance_&lt;clé&gt;_&lt;démasqué&gt; (le possédé démasqué au tribunal ou au Jugement),
-    /// defaite_&lt;clé&gt;_&lt;possédé&gt; (Melchisédech l'emporte).
+    /// defaite_&lt;clé&gt;_&lt;possédé&gt; (Melchisédech l'emporte), pacte_&lt;clé&gt; et pacte_signe_&lt;classe&gt; (le Diable de la chambre 145).
     /// La clé : les quatre classes de la table dans l'ordre serpent, crapaud, rat, hibou, poisson, chien, jointes par « - ».
     /// Une version manque : celle des quatre héros d'entrée sert (si le possédé en fait partie), sinon pas de film.
     /// </summary>
@@ -364,6 +364,19 @@ namespace Deck.UI
             string k = Key(classIds);
             return k != null && FilmPlayer.Has("passage_" + k + tail) ? "passage_" + k + tail : "passage_" + BaseKey + tail;
         }
+
+        /// <summary>
+        /// Le pacte du Diable de la chambre 145 : pacte_&lt;clé&gt; pour toute la table en quittant l'hôtel (l'acheteur n'y est qu'une ombre,
+        /// la table de l'aube a ses quatre héros) ; sans version pour cette table, celle des quatre héros de départ.
+        /// </summary>
+        public static string Pacte(IEnumerable<string> classIds)
+        {
+            string k = Key(classIds);
+            return k != null && FilmPlayer.Has("pacte_" + k) ? "pacte_" + k : "pacte_" + BaseKey;
+        }
+
+        /// <summary>Celui qui signe voit son pacte : pacte_signe_&lt;sa classe&gt; (une version par héros, la table autour ne compte pas).</summary>
+        public static string PacteSigne(string hero) => string.IsNullOrEmpty(hero) ? null : "pacte_signe_" + ArcanaAuthority.ToArcana(hero);
 
         private static string Pick(string film, IEnumerable<string> classIds, string possessed)
         {

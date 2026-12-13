@@ -9,7 +9,8 @@ namespace Deck.UI
     /// <summary>
     /// Les films dessinés (FilmPlayer) côté table : l'intro muette une fois par partie, juste après la cinématique de la possession
     /// (et, pour le possédé, après « j'accepte » sur l'écran de son rôle) ; la fusion au début du combat final, à la place de l'entracte.
-    /// La Délivrance (le possédé démasqué au tribunal ou au Jugement) passe dès que les règles l'annoncent, avant le compte rendu.
+    /// La Délivrance (le possédé démasqué au tribunal ou au Jugement) passe dès que les règles l'annoncent, avant le compte rendu ;
+    /// de même les deux films du pacte du Diable (celui qui signe, puis toute la table en quittant l'hôtel).
     /// La fin et la Révélation se lancent depuis l'écran de combat (CombatScreen.Films.cs).
     /// </summary>
     public sealed partial class GreyboxUI
@@ -110,7 +111,39 @@ namespace Deck.UI
             ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + DeliveranceBallHold);
         }
 
-        private static bool DeliveranceFilmOn => FilmPlayer.Playing && FilmPlayer.Current.StartsWith("delivrance_", StringComparison.Ordinal);
+        /// <summary>
+        /// Le Diable de la chambre 145 a vendu la place du possédé (ArcanaGame.Devil.cs). Celui qui signe voit tout de suite son pacte
+        /// (ligne privée « film_pacte_signe », son siège en cible : la version de son héros), puis la cinématique de la possession et son rôle,
+        /// qui attendent la fin du film. En quittant l'hôtel, toute la table voit « film_pacte » (ligne publique, personne en cible) :
+        /// quelqu'un a signé, à la place du possédé, sans jamais dire qui ; l'avis « Le pacte » se dessine dessous.
+        /// </summary>
+        private void PactFilm(PlayerView v, IReadOnlyList<EventLine> fresh)
+        {
+            if (!Application.isPlaying || v == null || v.over || fresh == null || fresh.Count == 0) return;
+            EventLine own = fresh.LastOrDefault(x => x.kind == Deck.Rules.Flow.ArcanaGame.PactSignFilm && x.targetId >= 0);
+            string name = null;
+            if (own != null)
+            {
+                string hero = TableClass(v, own.targetId);
+                name = hero != null ? FilmNames.PacteSigne(hero) : null;
+            }
+            else if (fresh.Any(x => x.kind == Deck.Rules.Flow.ArcanaGame.PactFilm)) name = FilmNames.Pacte(TableClasses(v));
+            if (name == null || !FilmPlayer.Play(name, AfterDeliveranceFilm)) return;
+            DebugPactFilms++;
+            DebugPactFilm = name;
+            ArcanaAuthority.BallClock.HoldUntil = Mathf.Max(ArcanaAuthority.BallClock.HoldUntil, Time.unscaledTime + PactBallHold);
+        }
+
+        /// <summary>Le film du pacte pour la table dure 10,9 s (celui de l'acheteur 8,8 s) : la boule de voyance attend.</summary>
+        public const float PactBallHold = 12f;
+
+        /// <summary>Pour les essais : films du pacte lancés sur cet écran, et le nom du dernier.</summary>
+        public int DebugPactFilms { get; private set; }
+        public string DebugPactFilm { get; private set; } = "";
+
+        /// <summary>Un film qui retient la cinématique de la possession : la Délivrance, ou le pacte (celui de l'acheteur la précède).</summary>
+        private static bool DeliveranceFilmOn => FilmPlayer.Playing
+            && (FilmPlayer.Current.StartsWith("delivrance_", StringComparison.Ordinal) || FilmPlayer.Current.StartsWith("pacte_", StringComparison.Ordinal));
 
         private void AfterDeliveranceFilm()
         {

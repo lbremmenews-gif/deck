@@ -134,8 +134,8 @@ namespace Deck.UI
                     return First(f.evt.canSpoil && !f.evt.spoil ? "possede_gacher" : null, f.evt.myVote == -2 ? "evenement" : null);
                 case F.FlowPhase.Hotel:
                     if (f.hotel == null || f.hotel.ready) return null;
-                    bool slot = f.hotel.slot != null && f.hotel.slot.open;
-                    return _hotelView == 1 ? First("bazar") : _hotelView == 0 ? First("hotel", slot ? "manchot_hall" : null) : _hotelView == 3 && slot ? First("manchot") : null;
+                    bool slot = f.hotel.slot != null && f.hotel.slot.open, devil = f.hotel.devil != null && f.hotel.devil.open;
+                    return _hotelView == 1 ? First("bazar") : _hotelView == 0 ? First("hotel", slot ? "manchot_hall" : null, devil ? "diable_hall" : null) : _hotelView == 3 && slot ? First("manchot") : null;
                 case F.FlowPhase.Trial:
                     return First("epreuve");
                 case F.FlowPhase.Vigil:

@@ -345,6 +345,7 @@ namespace Deck.UI
                 case "moulin": return "picto_etoile";
                 case "dernier_mot": return "picto_crane";
                 case "paillasson": return "picto_coeur";
+                case "diable": return "picto_oeil";   // la chambre 145 : la place achetée au Diable
                 default: return "picto_couronne";
             }
         }

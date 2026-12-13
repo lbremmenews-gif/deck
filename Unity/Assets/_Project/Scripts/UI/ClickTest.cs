@@ -159,6 +159,7 @@ namespace Deck.UI
                 if (lots.Contains("E")) yield return LotEnlevement(me);
                 if (lots.Contains("B")) yield return LotBackrooms(me);
                 if (lots.Contains("J")) yield return LotManchot(me);
+                if (lots.Contains("DI")) yield return LotDiable(me);
                 if (lots.Contains("L")) yield return LotLieux(me);
                 if (lots.Contains("R")) yield return LotComplots(me);
                 if (lots.Contains("D")) yield return LotPorte(me);
@@ -1584,6 +1585,99 @@ namespace Deck.UI
             Debug.Log("[CLIC] lot J : " + how + " → " + s.text);
             yield return new WaitForSecondsRealtime(endDelay);
             if (shotEnd != null) yield return Shot(shotEnd);
+        }
+
+        /// <summary>
+        /// Lot DI, le Diable de la chambre 145 (demande de Loïc du 12 décembre : « un personnage qui, en échange d'une grosse somme d'argent, permet
+        /// de devenir traître à la place du traître ») : la porte 145 dans le hall, la bulle de Salem, la chambre, SIGNER en deux clics (le premier
+        /// demande « vraiment ? »), la place qui change de main (250 pièces payées, 50 laissées à l'ancien possédé), le murmure chez l'ancien possédé,
+        /// puis l'avis « Le pacte » pour toute la table en quittant l'hôtel, qui ne nomme personne. Les films sont coupés pendant les essais.
+        /// Sur demande seulement (-deck-click-lots DI). Captures ArtDirection/diable/unity_*.png.
+        /// </summary>
+        private static readonly string[] DiableUi = { "diable_porte", "diable_lueur", "diable_tete", "diable_paupieres", "diable_main_a", "diable_main_b", "diable_bulle", "diable_ampoule", "diable_contrat", "diable_contrat_signe" };
+        private static readonly string[] DiableSons = { "diable_pssst", "diable_porte", "diable_rire", "diable_plume" };
+        private static readonly Vector2 DiableDoor = new Vector2(232f, 420f), DiableSign = new Vector2(1300f, 952f);
+
+        private IEnumerator LotDiable(int me)
+        {
+            _c.NewGame(47);
+            bool botsD = _c.botsForOtherSeats; _c.botsForOtherSeats = false;   // les robots attendent : ils repartiraient de l'hôtel avant nous
+            foreach (int p in _c.Authority.Players) _c.Ui.MarkRevealSeen(p);
+            var game = _c.Authority.Game; var run = game.Run;
+            _c.AdvanceUntil(me, v => v.hasFlow && v.flow.phase != (int)Deck.Rules.Flow.FlowPhase.Bag && v.phase != "Combat", 2000);
+            game.ForceHotel();
+            int poss = run.Possessed;
+            int buyer = me != poss ? me : _c.Authority.Players.First(p => p != poss);
+            foreach (var l in run.Party) l.Gold = 120;
+            run.Party[buyer].Gold = game.Devil.Price + 30;
+            _c.SelectSeat(poss >= 0 ? poss : me); _c.SelectSeat(buyer);
+            Settle(); yield return new WaitForSecondsRealtime(3.0f); Settle(); Screen.DebugCloseMemory(); Screen.DebugDismissNotice(); yield return new WaitForSecondsRealtime(0.4f);
+            var missingArt = DiableUi.Where(n => Resources.Load<Sprite>("Ui/" + n) == null).ToList();
+            if (Resources.Load<Texture2D>("Decors/diable_chambre") == null) missingArt.Add("Decors/diable_chambre");
+            if (Resources.Load<Texture2D>("CardFlips/flip_diable") == null) missingArt.Add("CardFlips/flip_diable");
+            Check(missingArt.Count == 0, "les 12 dessins du Diable se chargent" + (missingArt.Count > 0 ? " (manquent : " + string.Join(", ", missingArt) + ")" : ""));
+            var missingSfx = DiableSons.Where(k => Resources.Load<AudioClip>("Audio/Sons/" + k) == null).ToList();
+            Check(missingSfx.Count == 0, "les 4 bruits du Diable se chargent" + (missingSfx.Count > 0 ? " (manquent : " + string.Join(", ", missingSfx) + ")" : ""));
+            var d0 = View(buyer).flow.hotel.devil;
+            Check(poss >= 0 && d0.open && d0.price == game.Devil.Price && d0.canSign && !d0.possessed,
+                "au Carole Hotel, la porte 145 est là : le Diable vend la place du possédé " + d0.price + " pièces, et je peux signer (ouvert " + d0.open + ", peut signer " + d0.canSign + ")");
+            Check(Screen.DebugDevilHall, "la porte 145 est dans le hall, à gauche du couloir");
+            yield return new WaitForSecondsRealtime(1.6f);   // la bulle « Pssst… » part 1,4 s après l'arrivée
+            yield return Shot("../diable/unity_diable_hall.png");
+            // ce qui prend le clic : la porte ; les cartes des héros, posées devant, gardent les leurs
+            string atDoor = HitsAt(DiableDoor), atCard = HitsAt(new Vector2(320f, 640f));
+            Check(FirstHit(atDoor).EndsWith("Zone du Diable"), "un clic sur la porte 145 va au Diable (" + atDoor + ")");
+            Check(!FirstHit(atCard).EndsWith("Zone du Diable"), "la carte du héros posée devant la porte garde son clic (" + atCard + ")");
+            yield return GuideOverlay("diable_hall", "diable_hall");
+            // la chambre : la carte du Diable, le contrat, le prix, SIGNER
+            yield return Click(DiableDoor);
+            yield return new WaitForSecondsRealtime(0.6f);
+            Check(Screen.DebugHotelView == 4 && Screen.DebugDevilScreen && Screen.DebugDevilCard, "un clic sur la porte : la chambre 145, la carte du Diable debout (vue " + Screen.DebugHotelView + ")");
+            Check(Screen.DebugDevilSignButton && Screen.DebugDevilLabel.StartsWith("SIGNER"), "le bouton dit SIGNER et son prix (« " + Screen.DebugDevilLabel + " »)");
+            yield return Shot("../diable/unity_diable_chambre.png");
+            // premier clic : il demande ; rien n'est signé
+            int gold0 = run.Party[buyer].Gold, goldP = run.Party[poss].Gold;
+            yield return Click(DiableSign);
+            yield return new WaitForSecondsRealtime(0.4f);
+            Check(run.Possessed == poss && run.Party[buyer].Gold == gold0 && Screen.DebugDevilLabel.StartsWith("VRAIMENT"),
+                "un premier clic sur SIGNER demande « vraiment ? » et ne signe rien (« " + Screen.DebugDevilLabel + " »)");
+            yield return Shot("../diable/unity_diable_vraiment.png");
+            // second clic : signé. La place change de main, l'argent aussi.
+            yield return Click(DiableSign);
+            yield return new WaitForSecondsRealtime(0.8f);
+            for (float w = 0f; _c.Ui.CinematicPlaying && w < 10f; w += 0.2f) { _c.Ui.SkipCinematic(); yield return new WaitForSecondsRealtime(0.2f); }
+            _c.Ui.MarkRevealSeen(buyer); Settle(); yield return new WaitForSecondsRealtime(0.5f);
+            Check(Screen.DebugDevilSigns >= 1 && run.Possessed == buyer && run.Party[buyer].Gold == gold0 - game.Devil.Price && run.Party[poss].Gold == goldP + game.Devil.Share,
+                "le second clic signe : je deviens le possédé (siège " + run.Possessed + "), " + game.Devil.Price + " pièces payées, " + game.Devil.Share + " laissées à l'ancien possédé (" + goldP + " → " + run.Party[poss].Gold + ")");
+            Check(View(buyer).isTraitor && View(buyer).flow.hotel.devil.boughtHere && !Screen.DebugDevilSignButton && Screen.DebugDevilLabel == "C'EST SIGNÉ",
+                "après la signature : le contrat est signé, le bouton dit « C'EST SIGNÉ » (« " + Screen.DebugDevilLabel + " »)");
+            yield return Shot("../diable/unity_diable_signe.png");
+            // l'ancien possédé : délivré, et le Diable le lui souffle
+            _c.SelectSeat(poss); Screen.DebugHotel(4); Settle(); yield return new WaitForSecondsRealtime(0.8f); Screen.DebugCloseMemory(); Screen.DebugDismissNotice();
+            var dp = View(poss).flow.hotel.devil;
+            Check(!View(poss).isTraitor && dp.soldMe && Screen.DebugDevilLabel == "TU ES DÉLIVRÉ", "chez l'ancien possédé : délivré, le bouton dit « TU ES DÉLIVRÉ » (« " + Screen.DebugDevilLabel + " »)");
+            yield return Shot("../diable/unity_diable_vendu.png");
+            // en quittant l'hôtel : l'avis « Le pacte », le même pour tous, qui ne nomme personne
+            int witness = _c.Authority.Players.First(p => p != buyer && p != poss);
+            foreach (int p in _c.Authority.Players) _c.Authority.Submit(PlayerIntent.Flow(p, Deck.Rules.Flow.IntentKind.HotelReady));
+            _c.SelectSeat(witness); Settle(); yield return new WaitForSecondsRealtime(1.0f);
+            var fw = View(witness).flow;
+            bool grid = fw.grid != null && fw.grid.on;
+            if (grid)
+            {
+                bool same = fw.grid.lines != null && fw.grid.lines.Count >= Deck.Rules.Flow.ArcanaGame.PactLines.Length
+                    && Deck.Rules.Flow.ArcanaGame.PactLines.Select((x, i) => fw.grid.lines[i] == x).All(b => b);
+                Check(fw.phase == (int)Deck.Rules.Flow.FlowPhase.MapInfo && fw.grid.title == "Le pacte" && same,
+                    "en quittant l'hôtel, toute la table lit « Le pacte » (phase " + fw.phase + ", titre « " + fw.grid.title + " »)");
+                string said = string.Join(" ", fw.grid.lines.Take(Deck.Rules.Flow.ArcanaGame.PactLines.Length));
+                string nb = fw.seats.First(x => x.player == buyer).name, np = fw.seats.First(x => x.player == poss).name;
+                Check(!said.Contains(nb) && !said.Contains(np), "l'avis ne nomme ni celui qui a signé (" + nb + "), ni l'ancien possédé (" + np + ")");
+            }
+            else Check(View(witness).flow != null, "partie à chapitres : l'avis du pacte passe dans le journal");
+            yield return Shot("../diable/unity_diable_annonce.png");
+            _c.SelectSeat(me);
+            _c.botsForOtherSeats = botsD;
+            Settle();
         }
 
         /// <summary>

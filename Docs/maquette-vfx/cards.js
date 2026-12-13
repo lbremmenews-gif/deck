@@ -1687,9 +1687,125 @@
     grp(ctx, 410, 628, -0.2, 0, 0, 1, 1, () => { shape(ctx, r, [[384, 622], [436, 622], [436, 634], [384, 634]], CREAM, 4); [[382, 620], [382, 636], [438, 620], [438, 636]].forEach(q => blob(ctx, r, q[0], q[1], 8, 8, CREAM, 4)); });
     if (ROBOT >= 0) torn(ctx, r, 230, 657, FLESH, FLESH, true, P);   // l'ancienne patte, à ses pieds
   }
+
+  // LE DIABLE de la chambre 145 (demande de Loïc du 12 décembre : « je vois bien le diable, qui sort d'une des portes en faisant pssst… »).
+  // Au Carole Hotel, les chambres vont de 101 à 144 ; la 145 n'existe pas, et pourtant il y loge. Un bouc noir en veste d'intérieur verte,
+  // le contrat dans une main, la plume avec ; de l'autre, il fait signe d'approcher. Yeux jaunes, pupilles couchées (c'est un bouc).
+  // Repos : l'index se plie et se déplie (« viens… »), la queue balance, l'ampoule nue se balance. Action : il tend le contrat, qui se déroule,
+  // la plume rougeoie, les yeux s'allument et il sourit de toutes ses dents. Règles : Prototype/Rules/Flow/ArcanaGame.Devil.cs.
+  function devilHorn(ctx, r, m, bone) {
+    // une corne en croissant : de la base (sur le front) vers la pointe, qui revient vers l'intérieur ; m = -1 à gauche, 1 à droite
+    const X = v => 262 + m * v, B = (u, a, c, e) => (1 - u) * (1 - u) * a + 2 * u * (1 - u) * c + u * u * e;
+    const C = u => [B(u, 22, 30, 86), B(u, 246, 168, 126)], outer = [], inner = [];
+    for (let k = 0; k <= 12; k++) {
+      const u = k / 12, p = C(u), q = C(Math.min(1, u + 0.02)), dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, w = 15 * (1 - u) + 2;
+      outer.push([X(p[0] + dy / l * w), p[1] - dx / l * w]); inner.push([X(p[0] - dy / l * w), p[1] + dx / l * w]);
+    }
+    shape(ctx, r, outer.concat(inner.reverse()), bone, 5);
+    for (let k = 1; k <= 4; k++) { const u = 0.12 + k * 0.15, p = C(u), w = 15 * (1 - u); line(ctx, r, [[X(p[0] - w * 0.8), p[1] + w * 0.35], [X(p[0] + w * 0.8), p[1] - w * 0.1]], 2.2, INK, 0.4); }
+  }
+  function devil(ctx, P) {
+    P = CUR = P || Z; const live = P.t ? 1 : 0;
+    const bob = 2.5 * Math.sin(P.t * 2.1) * live - 8 * P.st;
+    const beck = live && P.act < 0.3 ? 0.5 + 0.5 * Math.sin(P.t * 5.2) : 0;   // 0 : l'index tendu ; 1 : replié (« viens »)
+    const swing = 0.12 * Math.sin(P.t * 1.3) * live + 0.1 * P.st;
+    const tw = Math.sin(P.t * 2.6) * live + 1.2 * P.act;
+    const FUR = '#211c26', FUR2 = '#3d3448', GOWN = GREEN, WOOD = '#3a2b2c', BRASS = '#d9a531', BONE = '#efe4c8';
+    card(ctx, 145, 'CXLV', 'LE DIABLE', HOT, r => {
+      // le papier peint de la chambre : des rayures sang sur le rouge
+      for (let x = 62; x < 480; x += 66) line(ctx, r, [[x, 96], [x + 2, 596]], 24, '#a8372a', 1.5);
+      // la plinthe, la moquette du Carole et ses losanges de laiton
+      shape(ctx, r, [[40, 584], [472, 580], [472, 604], [40, 608]], WOOD, 4);
+      shape(ctx, r, [[40, 604], [472, 600], [472, 700], [40, 700]], '#7d2a22', 4);
+      for (let i = 0; i < 6; i++) { const x = 66 + i * 76; shape(ctx, r, [[x, 652], [x + 24, 636], [x + 48, 652], [x + 24, 668]], BRASS, 2.5); blob(ctx, r, x + 24, 652, 5, 4, WOOD, 0); }
+      // l'ampoule nue, au bout de son fil, qui se balance
+      grp(ctx, 96, 96, swing, 0, 0, 1, 1, () => {
+        line(ctx, r, [[96, 96], [96, 166]], 3, INK, 0.4);
+        shape(ctx, r, [[88, 164], [104, 164], [104, 178], [88, 178]], '#6b6475', 2.5);
+        rays(ctx, r, 96, 196, 22, 34 + 10 * P.act, 48 + 16 * P.act, 12, CREAM, YELLOW, 1.8);
+        blob(ctx, r, 96, 194, 16, 18, '#f6e7a8', 3.5);
+      });
+      // tout le personnage, un peu plus grand que nature, posé sur la moquette
+      grp(ctx, 262, 642, 0, 0, 0, 1.04, 1.04, () => {
+        // la queue, derrière : elle balance, et finit en pointe de flèche
+        { const pts = []; for (let k = 0; k <= 8; k++) { const u = k / 8; pts.push([336 + 96 * u + 10 * tw * u * u, 548 - 30 * u - 50 * u * u - 14 * tw * u * u + 10 * Math.sin(u * 4 + P.t * 2.6) * live * u]); }
+          limb(ctx, r, pts, 9, FUR); const e = pts[8], d = pts[7], an = Math.atan2(e[1] - d[1], e[0] - d[0]);
+          grp(ctx, e[0], e[1], an, 0, 0, 1, 1, () => shape(ctx, r, [[e[0] - 6, e[1]], [e[0] - 10, e[1] - 16], [e[0] + 24, e[1]], [e[0] - 10, e[1] + 16]], FUR, 4)); }
+        // les pattes de bouc et les sabots fendus
+        [[218, 204], [306, 318]].forEach(l => { limb(ctx, r, [[l[0], 556], [l[0] + (l[1] - l[0]) * 0.4, 600], [l[1], 626]], 15, FUR);
+          [-1, 1].forEach(m => shape(ctx, r, [[l[1] + m * 2, 622], [l[1] + m * 15, 624], [l[1] + m * 17, 642], [l[1] + m * 2, 642]], INK, 3)); });
+        // la veste d'intérieur : du velours vert, le col châle crème, une lavallière rouge
+        shape(ctx, r, [[186, 388 + bob], [338, 388 + bob], [372, 568], [152, 568]], GOWN, 6);
+        hatch(ctx, r, 170, 520, 188, 560, 5, 18, 1.4); hatch(ctx, r, 354, 520, 336, 560, 5, 18, 1.8);
+        shape(ctx, r, [[230, 390 + bob], [294, 390 + bob], [262, 470]], RED, 4);
+        shape(ctx, r, [[208, 388 + bob], [234, 388 + bob], [262, 476], [256, 498], [226, 470]], CREAM, 4);
+        shape(ctx, r, [[316, 388 + bob], [290, 388 + bob], [262, 476], [268, 498], [298, 470]], CREAM, 4);
+        // la ceinture nouée, ses deux glands
+        shape(ctx, r, [[166, 486], [358, 482], [360, 504], [164, 508]], YELLOW, 4);
+        blob(ctx, r, 300, 496, 15, 13, YELLOW, 4);
+        [[292, 2], [310, -2]].forEach((q, i) => { const sw = 5 * Math.sin(P.t * 3 + i) * live; line(ctx, r, [[q[0], 506], [q[0] + q[1] + sw, 540]], 4, INK, 0.5); shape(ctx, r, [[q[0] + q[1] + sw - 7, 536], [q[0] + q[1] + sw + 7, 536], [q[0] + q[1] + sw + 9, 556], [q[0] + q[1] + sw - 9, 556]], YELLOW, 3); });
+        // le bras qui tient le contrat (et la plume) ; à l'action, il le tend, et la feuille se déroule
+        const reach = 30 * P.act + 12 * P.st, ux = 168 - reach * 0.4, uy = 486 - reach;
+        limb(ctx, r, [[196, 404 + bob], [136, 450], [ux, uy]], 22, GOWN);
+        blob(ctx, r, ux + 4, uy + 2, 14, 10, YELLOW, 4);
+        { const roll = 30 + 100 * P.act;
+          shape(ctx, r, [[ux - 48, uy + 8], [ux + 72, uy + 8], [ux + 68, uy + 16 + roll], [ux - 44, uy + 16 + roll]], CREAM, 4);
+          for (let i = 0; i < 4; i++) { const yy = uy + 26 + i * 22; if (yy < uy + roll) line(ctx, r, [[ux - 32, yy], [ux + 50 - (i % 2) * 18, yy]], 2, INK, 0.6); }
+          if (roll > 100) { line(ctx, r, [[ux - 28, uy + roll - 6], [ux + 40, uy + roll - 6]], 2, INK, 0.3); line(ctx, r, [[ux - 24, uy + roll - 20], [ux - 10, uy + roll - 8]], 3.5, RED, 0.5); line(ctx, r, [[ux - 10, uy + roll - 20], [ux - 24, uy + roll - 8]], 3.5, RED, 0.5); }
+          shape(ctx, r, [[ux - 54, uy - 12], [ux + 78, uy - 12], [ux + 78, uy + 14], [ux - 54, uy + 14]], CREAM, 4);
+          blob(ctx, r, ux - 54, uy + 1, 8, 13, '#d8c9a4', 3.5); blob(ctx, r, ux + 78, uy + 1, 8, 13, '#d8c9a4', 3.5);
+          // le sceau de cire, au bout de son ruban
+          line(ctx, r, [[ux + 40, uy + 14], [ux + 46, uy + 46 + roll * 0.25]], 3, RED, 0.5); blob(ctx, r, ux + 46, uy + 54 + roll * 0.25, 12, 12, RED, 3.5); blob(ctx, r, ux + 46, uy + 54 + roll * 0.25, 4, 4, '#7d2a22', 0); }
+        // la main, et la plume dressée : sa pointe rougeoie quand il tend le contrat
+        { const qx = ux + 14, qy = uy - 10;
+          if (P.act > 0.05) { ctx.save(); ctx.globalAlpha = P.act; blob(ctx, r, qx + 1, qy + 6, 9 + 6 * P.act, 9 + 6 * P.act, YELLOW, 0); ctx.restore(); }
+          line(ctx, r, [[qx, qy + 6], [qx - 14, qy - 84]], 3, INK, 0.3);
+          feather(ctx, r, qx - 10, qy - 46, -1.72, 64, 13, CREAM, 3.5);
+          shape(ctx, r, [[qx - 3, qy], [qx + 3, qy], [qx + 1, qy + 12]], P.act > 0.3 ? RED : INK, 2);
+          blob(ctx, r, ux, uy, 16, 13, FUR, 4); [-9, 0, 9].forEach(o => blob(ctx, r, ux + o, uy - 10, 5.5, 5.5, FUR, 3)); }
+        // l'autre bras, levé : la paume vers nous, l'index fait « viens »
+        { const hx = 396, hy = 322 + bob * 0.5 - 14 * P.act;
+          limb(ctx, r, [[328, 404 + bob], [408, 432], [hx + 2, hy + 22]], 22, GOWN);
+          blob(ctx, r, hx + 2, hy + 26, 15, 10, YELLOW, 4);
+          shape(ctx, r, [[hx - 20, hy + 18], [hx - 22, hy - 6], [hx - 10, hy - 16], [hx + 14, hy - 16], [hx + 22, hy - 4], [hx + 18, hy + 18]], FUR, 4.5);   // le dos de la main
+          shape(ctx, r, [[hx - 13, hy + 12], [hx - 14, hy - 4], [hx - 4, hy - 10], [hx + 10, hy - 10], [hx + 14, hy - 2], [hx + 11, hy + 12]], FUR2, 0);   // la paume
+          shape(ctx, r, [[hx - 18, hy + 6], [hx - 38, hy - 4], [hx - 40, hy - 12], [hx - 20, hy - 8]], FUR, 3.5);   // le pouce
+          [[hx + 10, hy - 14], [hx + 20, hy - 8]].forEach(q => blob(ctx, r, q[0], q[1], 6, 6, FUR, 3));          // les doigts repliés
+          const a1 = -1.45 + 1.15 * beck, a2 = a1 - 0.1 + 2.1 * beck, b0 = [hx - 4, hy - 16], b1 = [b0[0] + 30 * Math.cos(a1), b0[1] + 30 * Math.sin(a1)], b2 = [b1[0] + 25 * Math.cos(a2), b1[1] + 25 * Math.sin(a2)];
+          limb(ctx, r, [b0, b1, b2], 9, FUR);
+          grp(ctx, b2[0], b2[1], a2, 0, 0, 1, 1, () => shape(ctx, r, [[b2[0] - 2, b2[1] - 6], [b2[0] + 18, b2[1]], [b2[0] - 2, b2[1] + 6]], BONE, 2.2)); }
+        // la tête de bouc
+        grp(ctx, 262, 300, 0.04 * Math.sin(P.t * 1.1) * live - 0.06 * P.an, 0, bob, 1.1, 1.1, () => {
+          // à l'action, une lueur rouge derrière la tête
+          if (P.act > 0.05) { ctx.save(); ctx.globalAlpha = 0.55 * P.act; blob(ctx, r, 262, 270, 92 + 14 * P.act, 96 + 14 * P.act, YELLOW, 0); ctx.globalAlpha = 0.7 * P.act; blob(ctx, r, 262, 270, 72, 76, '#f6e7a8', 0); ctx.restore(); }
+          devilHorn(ctx, r, -1, BONE); devilHorn(ctx, r, 1, BONE);
+          // les oreilles tombantes
+          [-1, 1].forEach(m => { const X = v => 262 + m * v;
+            shape(ctx, r, [[X(40), 262], [X(82), 268], [X(108), 290], [X(78), 300], [X(42), 286]], FUR, 4.5);
+            shape(ctx, r, [[X(54), 273], [X(82), 279], [X(95), 290], [X(76), 292], [X(54), 284]], RED, 0); });
+          // la tête : longue, un museau qui s'affine ; le bout du nez plus clair
+          shape(ctx, r, [[238, 238], [286, 238], [304, 268], [296, 312], [280, 352], [262, 368], [244, 352], [228, 312], [220, 268]], FUR, 6);
+          shape(ctx, r, [[246, 338], [278, 338], [274, 358], [262, 368], [250, 358]], FUR2, 3);
+          blob(ctx, r, 255, 350, 3.5, 2.5, INK, 0); blob(ctx, r, 269, 350, 3.5, 2.5, INK, 0);
+          // la barbiche
+          shape(ctx, r, [[250, 364], [274, 364], [272, 392], [262, 420 + 4 * Math.sin(P.t * 2) * live], [254, 388]], FUR, 4);
+          // le sourire : fin au repos, plein de dents à l'action
+          if (P.act > 0.25) { shape(ctx, r, [[238, 322], [286, 322], [278, 338], [246, 338]], '#5a2733', 3); for (let i = 0; i < 6; i++) shape(ctx, r, [[241 + i * 7.5, 323], [248 + i * 7.5, 323], [244.5 + i * 7.5, 331]], BONE, 1.4); }
+          else line(ctx, r, [[240, 320], [250, 328], [262, 330], [274, 328], [284, 320]], 3, '#5a2733', 0.5);
+          // les yeux : jaunes, les pupilles couchées
+          [[243, 0.18], [281, -0.18]].forEach((e, i) => { const op = P.act > 0.2 ? 1 : blink(P, 145);
+            grp(ctx, e[0], 284, e[1], 0, 0, 1, 1, () => {
+              if (op < 0.25) { line(ctx, r, [[e[0] - 13, 285], [e[0] + 13, 285]], 3.5, YELLOW, 0.4); return; }
+              blob(ctx, r, e[0], 284, 14 + 2 * P.act, 9 + 2 * P.act, YELLOW, 3.5);
+              shape(ctx, r, [[e[0] - 9, 282], [e[0] + 9, 282], [e[0] + 9, 286.5], [e[0] - 9, 286.5]], INK, 0); }); });
+        });
+      });
+    });
+  }
   const ALL = { rat: rat, crapaud: toad, hibou: owl, serpent: snake, gabriel: gabriel, roue: wheel, seraphin: seraph, cherubin: cherub, melchisedech: melchisedech, possede: possessed, affame: hungry, clairon: bugle, choriste: chorister, greffier: clerk, voix: voice, delta: delta, pendu: hanged, amoureux: lovers, papesse: popess, tablee: supper, lune: moon, justice: justice, taupe: mole, colporteur: peddler,
     epouvantail: scarecrow, moissonneur: reaper, eclusier: lockkeeper, luminaire: lamp, jardinier: gardener, raccrocheur: rehanger, piquet: stake, reflet: mirror, harpe: harp, braise: emberA, guetteur: watcher, guichetier: teller, tamponneur: stamper, oeil_ferme: sleeper, convive: guest, blanc: blank };
   ALL.poisson = fish; ALL.chien = dog;
+  ALL.diable = devil;   // le Diable de la chambre 145 (planche flip_diable)
   ALL.main = (c, P) => godHand(c, P, 5); ALL.main_4 = (c, P) => godHand(c, P, 4); ALL.main_3 = (c, P) => godHand(c, P, 3); ALL.main_2 = (c, P) => godHand(c, P, 2); ALL.main_poing = (c, P) => godHand(c, P, 1); ALL.main_index = (c, P) => godHand(c, P, 'index');
   window.cardNames = Object.keys(ALL);
   // les porteurs du Fez : même carte, le chapeau remplacé (planches flip_<nom>_fez)

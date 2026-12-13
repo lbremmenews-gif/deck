@@ -64,7 +64,7 @@ namespace Deck.Rules.Flow
         public int newsSerial;            // le dernier grand moment au Manchot, pour toute la table : la cagnotte, un triple, une morsure
         public string news = "";
         public string newsKind = "";      // cagnotte, gain, lezard, piege
-        public int newsPlayer = -1;
+        public int newsPlayer = -1;       // qui (moi seul le sais quand c'est un gain en pièces : -1 chez les autres)
         public int newsSymbol = -1;       // le symbole du triple
         public int tablePulls;            // tirages de toute la table depuis le début de la partie (la machine du hall clignote quand il bouge)
         // le tableau des gains peint à côté de la machine (les réglages de la partie, pour que l'écran dise les vrais chiffres)
@@ -95,6 +95,8 @@ namespace Deck.Rules.Flow
         private bool _slotRigged, _slotRigUsed;
         private int _slotNewsSerial, _slotNewsPlayer = -1, _slotNewsSymbol = -1, _slotTablePulls;
         private string _slotNews = "", _slotNewsKind = "";
+        // la nouvelle d'un gain en pièces ne dit pas qui : la bourse de chacun est secrète (demande de Loïc du 12 décembre, avec le Diable)
+        private bool _slotNewsAnon;
 
         /// Pour les tests et les captures : ouvre le Carole Hotel tout de suite (soin de la chambre compris).
         public void ForceHotel() { if (Started && Phase != FlowPhase.Over && Phase != FlowPhase.Bag) StartHotel(false); }
@@ -155,6 +157,7 @@ namespace Deck.Rules.Flow
             int max = Run.MaxHpOf(p);
             int gold = 0, hp = 0, sym = -1;
             string outcome, text, fiole = "", news = null, newsKind = "";
+            bool anon = false;   // un gain en pièces : la table l'entend, elle ne sait pas qui
             int[] reels;
             if (_slotRigged)
             {
@@ -191,20 +194,23 @@ namespace Deck.Rules.Flow
                             gold = _slotPot; _slotPot = Slot.PotStart;
                             outcome = "cagnotte";
                             text = "TROIS YEUX. Le Manchot te regarde de tous ses yeux, puis il vomit la cagnotte : +" + gold + " pièces.";
-                            news = who + " tire le bras du Manchot : TROIS YEUX. La cagnotte tombe, " + gold + " pièces.";
+                            news = "Quelqu'un tire le bras du Manchot : TROIS YEUX. La cagnotte tombe, " + gold + " pièces. Dans quelle poche ? Il ne le dit pas.";
+                            anon = true;
                             newsKind = "cagnotte";
                             SlotJackpots++; SlotJackpotGold += gold;
                             break;
                         case SlotRules.Fez:
                             gold = Slot.FezGold; outcome = "fez";
                             text = "Trois fez. La loge paie bien : +" + gold + " pièces.";
-                            news = who + " : trois fez au Manchot, +" + gold + " pièces.";
+                            news = "Trois fez au Manchot : quelqu'un empoche " + gold + " pièces.";
+                            anon = true;
                             newsKind = "gain";
                             break;
                         case SlotRules.Terre:
                             gold = Slot.TerreGold; outcome = "terre";
                             text = "Trois terres plates. Rien ne roule, tout glisse vers toi : +" + gold + " pièces.";
-                            news = who + " : trois terres plates au Manchot, +" + gold + " pièces.";
+                            news = "Trois terres plates au Manchot : quelqu'un empoche " + gold + " pièces.";
+                            anon = true;
                             newsKind = "gain";
                             break;
                         case SlotRules.Fiole:
@@ -222,7 +228,8 @@ namespace Deck.Rules.Flow
                                 {
                                     gold = Slot.FioleGold;
                                     text = "Trois fioles. Tes poches sont pleines : la Taupe te rachète la fiole, +" + gold + " pièces.";
-                                    news = who + " : trois fioles au Manchot, revendues " + gold + " pièces.";
+                                    news = "Trois fioles au Manchot, revendues à la Taupe : quelqu'un empoche " + gold + " pièces.";
+                                    anon = true;
                                 }
                                 newsKind = "gain";
                                 break;
@@ -291,7 +298,7 @@ namespace Deck.Rules.Flow
             if (news != null)
             {
                 _slotNewsSerial++;
-                _slotNews = news; _slotNewsKind = newsKind; _slotNewsPlayer = p; _slotNewsSymbol = sym;
+                _slotNews = news; _slotNewsKind = newsKind; _slotNewsPlayer = p; _slotNewsSymbol = sym; _slotNewsAnon = anon;
                 Say("manchot", news, 0, -1, newsKind);
             }
         }
@@ -317,7 +324,7 @@ namespace Deck.Rules.Flow
             s.newsSerial = _slotNewsSerial;
             s.news = _slotNews;
             s.newsKind = _slotNewsKind;
-            s.newsPlayer = _slotNewsPlayer;
+            s.newsPlayer = _slotNewsAnon && _slotNewsPlayer != seat ? -1 : _slotNewsPlayer;   // un gain en pièces : seul le gagnant sait que c'est lui
             s.newsSymbol = _slotNewsSymbol;
             s.tablePulls = _slotTablePulls;
             s.fezGold = Slot.FezGold; s.terreGold = Slot.TerreGold; s.fioleGold = Slot.FioleGold; s.painHp = Slot.PainHp; s.lezardHp = Slot.LezardHp;

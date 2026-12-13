@@ -75,6 +75,8 @@ namespace Deck.Rules.Flow
         private bool[] _hotelReady = new bool[0];
         private List<ShopItem>[] _shop = new List<ShopItem>[0];
         private bool _hotelBetween;
+        /// Le Carole Hotel d'entre deux étages (après le Conseil), pas celui d'une case de la carte.
+        public bool HotelBetween => _hotelBetween;
         // tribunal
         private Tribunal _trib;
         private bool _tribunalHeld;                 // un seul tribunal par partie, à la moitié du jeu (consigne de Loïc du 7 décembre)
@@ -774,6 +776,9 @@ namespace Deck.Rules.Flow
         {
             var list = new List<AwardV>();
             string Name(int seat) => seat >= 0 && seat < Run.Party.Count ? Run.Party[seat].Name : "";
+            // le Diable de la chambre 145 (ArcanaGame.Devil.cs) : en tête, l'écran n'en montre que cinq
+            AwardV devil = DevilAward();
+            if (devil != null) list.Add(devil);
             void Best(string key, string title, Dictionary<int, int> d, Func<int, string> text, int min)
             {
                 if (d.Count == 0) return;
@@ -792,7 +797,8 @@ namespace Deck.Rules.Flow
                 list.Add(new AwardV { key = "meilleur_tour", title = "LE MEILLEUR TOUR", player = -1, amount = BestRound, text = "La table : " + BestRound + " dégâts en un seul tour." });
             if (Run.Possessed >= 0)
                 list.Add(new AwardV { key = "pretre", title = "L'ORDONNÉ", player = Run.Possessed, amount = Run.DimeGauge,
-                    text = Name(Run.Possessed) + " : Dîme à " + Run.DimeGauge + (Run.Exorcisms > 0 ? ", " + Run.Exorcisms + " délivrance" + (Run.Exorcisms > 1 ? "s" : "") + " avant lui." : ", jamais pris.") });
+                    text = Name(Run.Possessed) + " : Dîme à " + Run.DimeGauge + (DevilBoughtHost ? ", place achetée au Diable."
+                        : Run.Exorcisms > 0 ? ", " + Run.Exorcisms + " délivrance" + (Run.Exorcisms > 1 ? "s" : "") + " avant lui." : ", jamais pris.") });
             return list;
         }
 
@@ -1280,6 +1286,7 @@ namespace Deck.Rules.Flow
                 _shop[i] = items;
             }
             SlotVisit();   // le Manchot, la machine à sous du hall (ArcanaGame.Slot.cs)
+            DevilVisit();  // le Diable de la chambre 145, dans le couloir (ArcanaGame.Devil.cs)
             Say("hotel", between ? "Le Carole Hotel. La Taupe a gardé vos chambres." : "Le Carole Hotel. Une chambre, une soupe, un comptoir.");
             Narrate("hotel");
         }
@@ -1331,6 +1338,8 @@ namespace Deck.Rules.Flow
                 case IntentKind.SlotPull:
                 case IntentKind.SlotRig:
                     return SlotIntent(it);
+                case IntentKind.DevilSign:
+                    return DevilIntent(it);
                 case IntentKind.HotelReady:
                     _hotelReady[p] = true;
                     if (_hotelReady.All(r => r))
@@ -1358,6 +1367,7 @@ namespace Deck.Rules.Flow
 
         private void AfterHotel()
         {
+            if (DevilAnnounce()) return;   // le Diable a vendu une place à ce passage : la table l'apprend avant de repartir (ArcanaGame.Devil.cs)
             if (_hotelBetween) EnterChapter(ChapterOrder + 1); else BackToMap();
         }
 
@@ -1856,6 +1866,7 @@ namespace Deck.Rules.Flow
                     v.hotel.shop.Add(sv);
                 }
                 FillSlot(v, seat);
+                FillDevil(v, seat);
             }
             if (Phase == FlowPhase.Tribunal)
             {

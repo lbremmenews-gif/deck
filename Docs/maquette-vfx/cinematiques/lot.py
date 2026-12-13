@@ -1,10 +1,10 @@
 # Rend toutes les versions des films, une par tablée (et par possédé pour la fusion et la fin), avec leur son.
 #   python3 lot.py                  → tout (on peut l'arrêter et le relancer : ce qui est fini n'est pas refait)
-#   python3 lot.py intro            → seulement les intros (ou : fusion, fin, revelation, delivrance, defaite, passage ; ces quatre-là ne sont pas dans « tout »)
+#   python3 lot.py intro            → seulement les intros (ou : fusion, fin, revelation, delivrance, defaite, passage, pacte, pacte_signe ; ces six-là ne sont pas dans « tout »)
 #   python3 lot.py tout serpent-crapaud-rat-hibou   → seulement cette tablée
 # Sortie : lot/intro_<tablée>.mp4, lot/fusion_<tablée>_<possédé>.mp4, lot/fin_<tablée>_<possédé>.mp4
 # <tablée> : ses classes dans l'ordre serpent, crapaud, rat, hibou, poisson, chien, jointes par « - ».
-# Avant : python3 son_intro.py toutes ; python3 son_fusion.py ; python3 son_victoire.py porteur_devant ; python3 son_victoire.py porteur_milieu ; python3 son_revelation.py tous ; python3 son_delivrance.py tous ; python3 son_defaite.py tous ; python3 son_passage.py toutes
+# Avant : python3 son_intro.py toutes ; python3 son_fusion.py ; python3 son_victoire.py porteur_devant ; python3 son_victoire.py porteur_milieu ; python3 son_revelation.py tous ; python3 son_delivrance.py tous ; python3 son_defaite.py tous ; python3 son_passage.py toutes ; python3 son_pacte.py
 import itertools, json, os, subprocess, sys, time
 
 ICI = os.path.dirname(os.path.abspath(__file__)); os.chdir(ICI)
@@ -36,6 +36,7 @@ def travaux(quoi='tout', seule=None):
         if seule and k != seule: continue
         opt = {'party': ','.join(p)}
         if quoi in ('tout', 'intro'): out.append(('intro_%s' % k, 'intro', opt, 'out/intro_%s.wav' % k))
+        if quoi == 'pacte': out.append(('pacte_%s' % k, 'pacte', opt, 'out/pacte.wav'))      # le Pacte vu par toute la table : une version par tablée (les quatre à l'aube)
         if quoi == 'passage':      # le passage d'un étage à l'autre : une version par étage d'arrivée (étage 2 : un des cinq premiers lieux ; étage 3 : Salem)
             for etage, lieu in PASSAGES: out.append(('passage_%s_%d_%d' % (k, etage, lieu), 'passage', dict(opt, floor=etage, theme=lieu), 'out/passage_%s_%d.wav' % (k, lieu)))
         for poss in p:
@@ -45,6 +46,8 @@ def travaux(quoi='tout', seule=None):
             if quoi == 'revelation': out.append(('revelation_%s_%s' % (k, CLASSE[poss]), 'revelation', o, 'out/revelation_%s.wav' % poss))
             if quoi == 'defaite': out.append(('defaite_%s_%s' % (k, CLASSE[poss]), 'defaite', o, 'out/defaite_w%d.wav' % sum(n in ('toad', 'rat') for n in p if n != poss)))
             if quoi == 'delivrance': out.append(('delivrance_%s_%s' % (k, CLASSE[poss]), 'delivrance', o, 'out/delivrance_%s_%s.wav' % (k, poss)))
+    if quoi == 'pacte_signe' and not seule:      # le Pacte vu par celui qui signe : une version par héros (lui seul à l'image)
+        for h in TOUS: out.append(('pacte_signe_%s' % CLASSE[h], 'pacte_signe', {'party': ','.join([x for x in BASE if x != h][:3] + [h]), 'poss': h}, 'out/pacte_signe_%s.wav' % h))
     return out
 
 

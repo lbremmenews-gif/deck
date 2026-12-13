@@ -35,6 +35,8 @@ namespace Deck.Rules.Flow
         Reveal = 46,
         // Le Manchot, la machine à sous du hall du Carole Hotel (ArcanaGame.Slot.cs) : 60 tirer le bras (une mise) ; 61 possédé seulement, glisser un lézard dans la machine (une fois par partie).
         SlotPull = 60, SlotRig = 61,
+        // Le Diable de la chambre 145 (ArcanaGame.Devil.cs) : 62 signer son contrat, prendre la place du possédé (Price pièces ; pas le possédé lui-même).
+        DevilSign = 62,
         VotePath = 0,     // a = index de l'option
         PlayCard = 1,     // a = index dans la main, b = cible (id d'unité, -1 sinon), c = carte choisie (-1 sinon)
         EndTurn = 2,
@@ -634,6 +636,7 @@ namespace Deck.Rules.Flow
         public int healAmount;            // PV rendus à l'arrivée (déjà appliqués)
         public List<ShopItemV> shop = new List<ShopItemV>();
         public SlotV slot = new SlotV();  // le Manchot, la machine à sous du hall (ArcanaGame.Slot.cs)
+        public DevilV devil = new DevilV(); // le Diable de la chambre 145, dans le couloir (ArcanaGame.Devil.cs)
     }
 
     [Serializable]
@@ -831,7 +834,7 @@ namespace Deck.Rules.Flow
     [Serializable]
     public sealed class AwardV
     {
-        public string key = "";           // main_lourde, coup_du_siecle, moulin, dernier_mot, paillasson, pretre, meilleur_tour
+        public string key = "";           // main_lourde, coup_du_siecle, moulin, dernier_mot, paillasson, pretre, meilleur_tour, diable (la chambre 145 : en tête)
         public string title = "";
         public int player = -1;           // -1 : toute la table
         public string text = "";
@@ -869,7 +872,7 @@ namespace Deck.Rules.Flow
         public int dime;
         public int dimeMax;
         public bool possessed;            // toi, maintenant
-        public int gold;
+        public int gold;                  // MA bourse : secrète, personne d'autre ne la voit (SeatV n'a pas de pièces)
         public int hp;
         public int maxHp;
         public string classId = "";

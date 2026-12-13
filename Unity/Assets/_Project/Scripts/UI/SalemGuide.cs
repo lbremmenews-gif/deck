@@ -176,6 +176,9 @@ namespace Deck.UI
             new Tip { key = "hotel", x = 280f, y = 220f, text = "Bienvenue au Carole Hotel. On t'a soigné en entrant. La Taupe améliore une de tes cartes, c'est offert. Moi, je vends : clique LE BAZAR DE SALEM. Pour repartir, la flèche rouge en bas à droite." },
             // le Manchot vu du hall : même place que la bulle d'accueil (le couloir), la machine est contre le mur à droite de Salem (x 1715 à 1914)
             new Tip { key = "manchot_hall", x = 280f, y = 220f, text = "Contre le mur, à droite de Salem : le Manchot, la machine à sous de la Taupe. Clique-le pour parier tes pièces. Il rend un peu moins qu'il ne prend." },
+            // la porte 145 vue du hall : à droite du couloir, sur le mur (le portrait, l'applique, le haut du tableau des clés) ; la porte, la tête du Diable
+            // et sa bulle (x 126 à 624) restent libres, ta carte (y 455) et celle de la Taupe (y 359, sous la bulle) aussi
+            new Tip { key = "diable_hall", x = 690f, y = 196f, text = "Cette porte-là, la 145, n'existe pas d'habitude. Le Diable y vend la place du possédé, contre une grosse somme. Tes pièces ne regardent que toi : personne ne voit ta bourse." },
             // devant la machine : en haut, sur le ruban LE MANCHOT et l'auréole (décor) ; le tableau des gains, le bras, la feuille et les boutons restent libres
             new Tip { key = "manchot", x = 600f, y = 64f, text = "Dix pièces le tirage, cinq tirages par passage. Serre-lui la main, c'est le levier, ou clique TIRER LE BRAS. Trois yeux : la cagnotte. Trois lézards : il mord." },
             Low("bazar", "Mon bazar. Des cartes, des mentions à coller sur tes cartes, des fioles, une nuit de plus. Tes pièces sont comptées en haut à gauche. Tout a un prix. Échap pour revenir au hall."),

@@ -12,6 +12,11 @@ namespace Deck.Rules.Flow
         /// devient la partie quand toute la table joue sa monnaie. Faux partout ailleurs (le jeu, les tests).
         public static bool SlotGambler;
 
+        /// Le Diable de la chambre 145 (ArcanaGame.Devil.cs). Faux (le jeu, les tests) : un robot ne signe jamais, pour ne pas prendre sa place
+        /// à un vrai joueur possédé. Vrai (Sim, DIABLE=1) : un loyal qui a de quoi payer signe une fois sur DevilWhim passages.
+        public static bool DevilBuyers;
+        public static int DevilWhim = 2;
+
         /// Faux : les robots n'achètent jamais « Oublier une carte » à l'hôtel (pour mesurer ce que cela change).
         public static bool ForgetCards = true;
 
@@ -171,6 +176,10 @@ namespace Deck.Rules.Flow
                             ShopItemV s = v.secret.shop.FirstOrDefault(x => !x.sold && x.price <= v.secret.dime);
                             if (s != null && rng.Next(2) == 0) return FlowIntent.Of(p, IntentKind.SecretBuy, s.index);
                         }
+                        // le Diable d'abord (avant de dépenser au comptoir) : décidé une fois par passage, sans tirage (le pas de la table et la bourse)
+                        DevilV dv = v.hotel.devil;
+                        if (DevilBuyers && dv != null && dv.open && dv.canSign && (p * 7 + v.grid.steps * 13 + v.gold / 10) % System.Math.Max(1, DevilWhim) == 0)
+                            return FlowIntent.Of(p, IntentKind.DevilSign);
                         if (v.hotel.action < 0)
                         {
                             CardV up = v.deck.FirstOrDefault(c => c.upgradable && c.rarity != "depart") ?? v.deck.FirstOrDefault(c => c.upgradable);

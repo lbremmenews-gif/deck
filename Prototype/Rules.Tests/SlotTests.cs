@@ -145,11 +145,13 @@ namespace Deck.Rules.Tests
             FlowEvent news = Assert.Single(ev, e => e.kind == "manchot");
             Assert.Equal(0, news.vis);
             Assert.Contains("TROIS YEUX", news.text);
+            // la bourse est secrète (demande de Loïc du 12 décembre) : la salle entend tomber la cagnotte, sans savoir dans quelle poche
+            Assert.DoesNotContain(g.Run.Party[me].Name, news.text);
             for (int i = 0; i < 4; i++)
             {
                 SlotV v = g.ViewFor(i).hotel.slot;
                 Assert.Equal("cagnotte", v.newsKind);
-                Assert.Equal(me, v.newsPlayer);
+                Assert.Equal(i == me ? me : -1, v.newsPlayer);
                 Assert.Equal(1, v.newsSerial);
                 Assert.Equal(50, v.pot);
             }

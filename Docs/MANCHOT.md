@@ -19,6 +19,7 @@ Demande de Loïc du 10 décembre : « j'aimerais qu'il y ait une machine à sous
 - En moyenne il rend un peu moins qu'il ne prend (de 66 à 85 pièces sur 100 selon le jeu de la table), cagnotte comprise : c'est un jeu, pas une rente. Les PV du pain et du lézard s'annulent en moyenne : la vie reste rare (décision du 8 décembre).
 - **Le possédé** y joue comme tout le monde. Une fois par partie, en secret et gratuitement, il peut **glisser un lézard** dans la machine : le prochain qui tire le bras (n'importe qui, lui compris) est mordu, et toute la table l'apprend (« Quelqu'un avait glissé un lézard dans le Manchot »), sans savoir qui. Ça laisse deux miettes sur le possédé. Tant que le lézard attend, le bout de sa queue dépasse du bac à pièces : qui regarde bien le voit.
 - **La table l'entend** : quand un autre joueur tire, les ampoules de la machine du hall courent et son bras descend ; une cagnotte, un gros gain ou une morsure s'entend dans le hall et s'écrit en bas de l'écran (et dans le journal).
+- **Mais la bourse est secrète** (demande de Loïc du 12 décembre, avec le Diable de la chambre 145 : voir `Docs/DIABLE.md`) : un gain de pièces (cagnotte, fez, terre plate, fiole revendue) s'annonce sans nom (« quelqu'un empoche 50 pièces »), et `SlotV.newsPlayer` vaut -1 chez les autres. Ce qui se voit reste nommé : une morsure ou un pain (les PV de chacun sont publics), une fiole gagnée (les poches sont publiques).
 
 ## Pour le code
 

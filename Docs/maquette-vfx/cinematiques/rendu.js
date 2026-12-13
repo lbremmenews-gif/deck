@@ -5,10 +5,12 @@
 //   node rendu.js zone <film> "t1,t2,…" "x,y,w,h" [colonnes] [agrandissement] [options json]      → out/<film>_zone.jpg (la même zone à plusieurs instants)
 //   node rendu.js calc x "<expression JS>"                                                           → la valeur, en JSON
 //   node rendu.js video <film> <dossier> [t0] [t1] [part] [parts] [options json]                    → <dossier>/%05d.jpg
+//   node rendu.js pieces <lot> [<Resources/Decors> <Resources/Ui>]                                    → les images d'un écran (window.PIECES.<lot>, ex. diable :
+//        pacte_pieces.js), en PNG transparents, avec leur .meta s'il manque ; sans dossiers : out/pieces_<lot>/ et un aperçu du hall
 // OUT=nom.jpg devant « planche » ou « image » change le nom du fichier (pour en rendre plusieurs à la fois).
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 const HERE = __dirname, VFX = require('path').resolve(__dirname, '..');
-const FILES = ['moteur.js', 'acteurs.js', 'gestes.js', 'fusion.js', 'livre.js', 'decor.js', 'victoire.js', 'victoire2.js', 'fusionfilm.js', 'revelation.js', 'introkit.js', 'intro.js', 'intro2.js', 'delivrance.js', 'defaite.js', 'passage.js', 'essai.js', 'cartes.js', 'apercus.js'];
+const FILES = ['moteur.js', 'acteurs.js', 'gestes.js', 'fusion.js', 'livre.js', 'decor.js', 'victoire.js', 'victoire2.js', 'fusionfilm.js', 'revelation.js', 'introkit.js', 'intro.js', 'intro2.js', 'delivrance.js', 'defaite.js', 'passage.js', 'pacte.js', 'pacte_pieces.js', 'essai.js', 'cartes.js', 'apercus.js'];
 // Les vraies pièces du jeu (images de l'interface, illustrations de cartes, polices) : l'intro les anime.
 const UNITY = path.resolve(VFX, '../../Unity/Assets/_Project');
 const UI = ['boule_socle', 'boule_verre', 'boule_brume', 'boule_reflet', 'boule_rayons', 'boule_lueur', 'boule_eclat', 'picto_coeur', 'picto_couronne', 'picto_crane', 'picto_epee', 'picto_bouclier', 'picto_eclair', 'picto_inconnu', 'picto_oeil', 'picto_fleche', 'picto_etoile',
@@ -100,6 +102,14 @@ const save = (dataUrl, file) => fs.writeFileSync(file, Buffer.from(dataUrl.split
         }, an);
         const out = path.join(dir, 'flip_melchisedech_' + FR[an] + '.png'); save(d, out); console.log(out);
       }
+    } else if (mode === 'pieces') {   // les images d'un écran : node rendu.js pieces <lot> [<Resources/Decors> <Resources/Ui>]
+      const outD = a[0], outU = a[1], files = await p.evaluate(n => window.PIECES[n].pieces(), film);
+      const crypto = require('crypto'), dirD = outD || path.join(HERE, 'out', 'pieces_' + film), dirU = outU || dirD; fs.mkdirSync(dirD, { recursive: true }); fs.mkdirSync(dirU, { recursive: true });
+      // le .meta d'une image nouvelle : copié sur un modèle du même dossier (décor = texture, pièce = sprite), un guid neuf ; jamais réécrit
+      const meta = (file, model, sprite) => { if (!outD || fs.existsSync(file + '.meta') || !fs.existsSync(model)) return; let m = fs.readFileSync(model, 'utf8'); m = m.replace(/guid: [0-9a-f]{32}/, 'guid: ' + crypto.randomBytes(16).toString('hex')); if (sprite) { const nm = path.basename(file, '.png') + '_0'; m = m.replace(/second: .*_0/, 'second: ' + nm).replace(/name: [a-z_]+_0/, 'name: ' + nm); } fs.writeFileSync(file + '.meta', m); };
+      let n = 0; for (const k in files) { const dec = k.startsWith('D:'), dir = dec ? dirD : dirU, file = path.join(dir, k.replace('D:', '') + '.png'); save(files[k], file); meta(file, dec ? path.join(dirD, 'lavis_chien.png.meta') : path.join(dirU, 'cle_chambre.png.meta'), !dec); n++; }
+      if (!outD) for (const beck of [0, 1]) save(await p.evaluate(([n, b]) => window.PIECES[n].hallSheet(b), [film, beck]), path.join(dirD, 'hall_' + beck + '.png'));
+      console.log(n, 'images dans', dirD, outU ? 'et ' + dirU : '');
     } else if (mode === 'video') {
       const dir = a[0]; fs.mkdirSync(dir, { recursive: true });
       const info = await p.evaluate(f => ({ dur: window.FILMS[f].dur, fps: window.FILMS[f].fps || 24 }), film);

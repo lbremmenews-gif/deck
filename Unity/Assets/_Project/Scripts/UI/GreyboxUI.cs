@@ -192,6 +192,7 @@ namespace Deck.UI
                 IReadOnlyList<EventLine> fresh = s0 == _lastLogSeat && _lastLogCount >= 0 && _log.Count > _lastLogCount
                     ? _log.Skip(_lastLogCount).ToList() : (IReadOnlyList<EventLine>)Array.Empty<EventLine>();
                 DeliveranceFilm(view, fresh); // avant l'écran de combat : ses bruitages se taisent, le compte rendu se pose sous le film (GreyboxUI.Films.cs)
+                PactFilm(view, fresh);        // le pacte du Diable : celui qui signe, puis toute la table (même fichier)
                 _combat.Render(view, _log, _seats, fresh, Application.isPlaying);
                 if (Application.isPlaying) FlowAudioAndCinematics(view, fresh);
                 DrawOverlay();

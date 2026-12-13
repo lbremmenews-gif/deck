@@ -50,6 +50,8 @@ namespace Deck.Rules.Arcana
         public int Reign;
         public int Exorcisms;
         public int WrongVerdicts;
+        /// Les places vendues par le Diable de la chambre 145 (ArcanaGame.Devil.cs) : l'hôte a changé sans exorcisme.
+        public int Sales;
         public int FirstPossessed = -1;
         public readonly List<int> FormerPossessed = new List<int>();
         /// Les Sceaux achetés pour le combat final. Ils restent à Melchisédech même s'il change d'hôte.
@@ -212,8 +214,8 @@ namespace Deck.Rules.Arcana
 
         // ---------- Le combat final ----------
 
-        /// « Pour toujours » : celui qui a été possédé au début l'est encore, sans jamais avoir été démasqué.
-        public bool Covenant => Possessed >= 0 && Exorcisms == 0 && Possessed == FirstPossessed;
+        /// « Pour toujours » : celui qui a été possédé au début l'est encore, sans jamais avoir été démasqué ni vendu par le Diable.
+        public bool Covenant => Possessed >= 0 && Exorcisms == 0 && Sales == 0 && Possessed == FirstPossessed;
 
         /// Ce que Melchisédech emporte au combat final : le Règne de son hôte, ses Sceaux, sa Dîme restante.
         public BossLoadout FinalLoadout()
